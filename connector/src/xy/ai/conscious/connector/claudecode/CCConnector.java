@@ -129,18 +129,14 @@ public class CCConnector implements IAIConnector<CCRequest, CCResponse> {
       if (req.arg.sessionUuid == null)
         req.arg.sessionUuid = session.getSessionUuid();
       session.setInPrompt(true);
+      String promptJson = null;
       if (command == null) {
         if (AgentProfile.MCPC.equals(session.getParameters().agentProfile) && !ts.control(() -> controlClient.isMCPCAvailable()))
           throw new IllegalStateException("MCPC not reachable for AgentProfile");
-        sub.setTaskName("Sending prompt");
-        String promptJson = requestBuilder.buildPromptJson(req.promptText);
-        long t0 = System.nanoTime();
-        session.writeLine(promptJson);
-        ts.ioMs += (System.nanoTime() - t0) / 1_000_000;
-        ts.sent++;
+        promptJson = requestBuilder.buildPromptJson(req.promptText);
       }
       sub.setTaskName("Waiting for answer");
-      return readUntilResult(req, session, sub.subProgress(), ts);
+      return readUntilResult(req, session, promptJson, sub.subProgress(), ts);
     } catch (IOException e) {
       throw new IllegalStateException("Claude Code CLI error", e);
     } finally {
@@ -148,10 +144,14 @@ public class CCConnector implements IAIConnector<CCRequest, CCResponse> {
     }
   }
 
-  private CCResponse readUntilResult(CCRequest req, CCSession session, IProgress mon, TimeStats ts) throws IOException {
+  /**
+   * @param promptJson sent once the session is idle and no control request is open; {@code null} to only read
+   */
+  private CCResponse readUntilResult(CCRequest req, CCSession session, String promptJson, IProgress mon, TimeStats ts) throws IOException {
     IProgress sub = mon.setTask("Reading Claude output", 10000);
     CCResponse resp = new CCResponse(req.id);
     String line;
+    String unsent = promptJson;
     long lastDataAt = System.nanoTime();
     long lastControlAt = 0;
     boolean errDead = false;
@@ -191,7 +191,8 @@ public class CCConnector implements IAIConnector<CCRequest, CCResponse> {
       }
       boolean idle = lastDataAt == before;
       if (idle && !resp.isReady()) {
-        // Check control endpoint (HTTP), rate limited to limit CPU spent on state lookups
+        // Check control endpoint (HTTP), rate limited to limit CPU spent on state lookups.
+        // lastControlAt starts at 0, so the first idle pass always checks before an unsent prompt goes out.
         long now = System.currentTimeMillis();
         if (now - lastControlAt >= CONTROL_CHECK_INTERVAL_MS) {
           lastControlAt = now;
@@ -200,19 +201,27 @@ public class CCConnector implements IAIConnector<CCRequest, CCResponse> {
             return null;
           });
         }
-        if (!resp.isReady()) {
-          long silentMs = (System.nanoTime() - lastDataAt) / 1_000_000;
-          if (silentMs > DEAD_TIMEOUT)
-            throw new IOException("Stuck detection: no data from STDOUT/STDERR for " + silentMs / 1000 + " seconds (session " + session.getID() + ", received=" + ts.received + ", lastLine=" + abbreviateForStatus(String.valueOf(session.getLastRawLine())) + ")");
-          try {
-            Thread.sleep(IDLE_WAIT_MS);
-          } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-            throw new IOException("Interrupted while waiting for Claude Code output (session " + session.getID() + ")", ie);
+        if (!resp.isReady())
+          if (unsent != null) {
+            writePrompt(session, unsent, ts);
+            unsent = null;
+            lastDataAt = System.nanoTime();
+          } else {
+            long silentMs = (System.nanoTime() - lastDataAt) / 1_000_000;
+            if (silentMs > DEAD_TIMEOUT)
+              throw new IOException("Stuck detection: no data from STDOUT/STDERR for " + silentMs / 1000 + " seconds (session " + session.getID() + ", received=" + ts.received + ", lastLine=" + abbreviateForStatus(String.valueOf(session.getLastRawLine())) + ")");
+            try {
+              Thread.sleep(IDLE_WAIT_MS);
+            } catch (InterruptedException ie) {
+              Thread.currentThread().interrupt();
+              throw new IOException("Interrupted while waiting for Claude Code output (session " + session.getID() + ")", ie);
+            }
           }
-        }
       }
       if (resp.isReady()) {
+        if (unsent != null)
+          // The previous turn is still open; a new message would desync request and result.
+          resp.resultText = "Prompt not sent: the previous turn is still open (e.g. an unanswered control request).\n" + resp.resultText;
         resp.sessionId = session.getID();
         ts.stop();
         session.time.add(ts);
@@ -224,6 +233,13 @@ public class CCConnector implements IAIConnector<CCRequest, CCResponse> {
       }
       sessionManager.onSessionChanged(session);
     }
+  }
+
+  private static void writePrompt(CCSession session, String promptJson, TimeStats ts) throws IOException {
+    long t0 = System.nanoTime();
+    session.writeLine(promptJson);
+    ts.ioMs += (System.nanoTime() - t0) / 1_000_000;
+    ts.sent++;
   }
 
   private static String abbreviateForStatus(String s) {
