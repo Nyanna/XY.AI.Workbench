@@ -22,8 +22,7 @@ fn walk_dir(dir: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
 }
 fn is_skipped_dir(path: &Path) -> bool {
     let name = path.file_name().and_then(|n| n.to_str()).unwrap_or_default();
-    name.starts_with('.') || matches!(name, "test" | "tests" | "target")
-        || path.join("Cargo.toml").is_file()
+    name.starts_with('.') || name == "target" || path.join("Cargo.toml").is_file()
 }
 #[cfg(test)]
 #[path = "test/files.rs"]

@@ -13,7 +13,7 @@ OUT_DIR="${OUT_DIR:-${TMPDIR:-/tmp}/rustir-resident}"
 RENDER_DIR="${RENDER_DIR:-$RUSTIR_DIR/testrag}"
 REUSE_EDGES="${REUSE_EDGES:-0}"
 RENDER_CHECK="${RENDER_CHECK:-0}"
-read -r -a RAG_CARGO_ARGS <<< "${RAG_CARGO_ARGS:---lib}"
+read -r -a RAG_CARGO_ARGS <<< "${RAG_CARGO_ARGS:---lib --profile test}"
 EDGES_FILE="$OUT_DIR/edges.txt"
 DRIVER_BIN="$DRIVER_DIR/target/release/rustir-driver"
 

@@ -1271,10 +1271,6 @@ mod alloc_zeros;
 mod any_ready;
 mod append_f16_row;
 pub mod arch_level_for;
-mod assert_send_sync;
-mod assert_send_sync_static2;
-mod assert_send_sync_static3;
-mod assert_send_sync_static4;
 pub mod assess;
 mod backend;
 mod batch_error;
@@ -2842,3 +2838,643 @@ pub use wrap_region::wrap_region;
 pub use write_embeddings::write_embeddings;
 pub use write_embeddings_gpu::write_embeddings_gpu;
 pub use write_kernel_source::write_kernel_source;
+
+#[cfg(test)]
+#[path = "../tests/background_pool.rs"]
+mod background_pool_test;
+
+#[cfg(test)]
+#[path = "../tests/batching.rs"]
+mod batching_test;
+
+#[cfg(test)]
+#[path = "../tests/capability_model.rs"]
+mod capability_model_test;
+
+#[cfg(test)]
+#[path = "../tests/change_stamp.rs"]
+mod change_stamp_test;
+
+#[cfg(test)]
+#[path = "../tests/combination.rs"]
+mod combination_test;
+
+#[cfg(test)]
+#[path = "../tests/completion_wait.rs"]
+mod completion_wait_test;
+
+#[cfg(test)]
+#[path = "../tests/device_lane_event.rs"]
+mod device_lane_event_test;
+
+#[cfg(test)]
+#[path = "../tests/extensions.rs"]
+mod extensions_test;
+
+#[cfg(test)]
+#[path = "../tests/float_codec.rs"]
+mod float_codec_test;
+
+#[cfg(test)]
+#[path = "../tests/layout.rs"]
+mod layout_test;
+
+#[cfg(test)]
+#[path = "../tests/page_advice.rs"]
+mod page_advice_test;
+
+#[cfg(test)]
+#[path = "../tests/queue.rs"]
+mod queue_test;
+
+#[cfg(test)]
+#[path = "../tests/region_pinning.rs"]
+mod region_pinning_test;
+
+#[cfg(test)]
+#[path = "../tests/scopes_and_entry_sets.rs"]
+mod scopes_and_entry_sets_test;
+
+#[cfg(test)]
+#[path = "../tests/statistics.rs"]
+mod statistics_test;
+
+#[cfg(test)]
+#[path = "../tests/sync_util.rs"]
+mod sync_util_test;
+
+#[cfg(test)]
+#[path = "../tests/target_env.rs"]
+mod target_env_test;
+
+#[cfg(test)]
+#[path = "../tests/arenas.rs"]
+mod arenas_test;
+
+#[cfg(test)]
+#[path = "../tests/cpu_compute.rs"]
+mod cpu_compute_test;
+
+#[cfg(test)]
+#[path = "../tests/index_contract.rs"]
+mod index_contract_test;
+
+#[cfg(test)]
+#[path = "../tests/kernel_sync.rs"]
+mod kernel_sync_test;
+
+#[cfg(test)]
+#[path = "../tests/memory_access.rs"]
+mod memory_access_test;
+
+#[cfg(test)]
+#[path = "../tests/model_descriptor.rs"]
+mod model_descriptor_test;
+
+#[cfg(test)]
+#[path = "../tests/pareto_profiles.rs"]
+mod pareto_profiles_test;
+
+#[cfg(test)]
+#[path = "../tests/supported_precisions.rs"]
+mod supported_precisions_test;
+
+#[cfg(test)]
+#[path = "../tests/task_model.rs"]
+mod task_model_test;
+
+#[cfg(test)]
+#[path = "../tests/bookkeeping.rs"]
+mod bookkeeping_test;
+
+#[cfg(test)]
+#[path = "../tests/calibration_run.rs"]
+mod calibration_run_test;
+
+#[cfg(test)]
+#[path = "../tests/index_open.rs"]
+mod index_open_test;
+
+#[cfg(test)]
+#[path = "../tests/kernel_layout.rs"]
+mod kernel_layout_test;
+
+#[cfg(test)]
+#[path = "../tests/pooling_norm.rs"]
+mod pooling_norm_test;
+
+#[cfg(test)]
+#[path = "../tests/reference_index.rs"]
+mod reference_index_test;
+
+#[cfg(test)]
+#[path = "../tests/region_handle.rs"]
+mod region_handle_test;
+
+#[cfg(test)]
+#[path = "../tests/result_kinds.rs"]
+mod result_kinds_test;
+
+#[cfg(test)]
+#[path = "../tests/tokenizer.rs"]
+mod tokenizer_test;
+
+#[cfg(test)]
+#[path = "../tests/weight_source.rs"]
+mod weight_source_test;
+
+#[cfg(test)]
+#[path = "../tests/task_context.rs"]
+mod task_context_test;
+
+#[cfg(test)]
+#[path = "../tests/allocator.rs"]
+mod allocator_test;
+
+#[cfg(test)]
+#[path = "../tests/kernel_batch.rs"]
+mod kernel_batch_test;
+
+#[cfg(test)]
+#[path = "../tests/library_adapter.rs"]
+mod library_adapter_test;
+
+#[cfg(test)]
+#[path = "../tests/resource_requirements.rs"]
+mod resource_requirements_test;
+
+#[cfg(test)]
+#[path = "../tests/slot_layout.rs"]
+mod slot_layout_test;
+
+#[cfg(test)]
+#[path = "../tests/embedding_task.rs"]
+mod embedding_task_test;
+
+#[cfg(test)]
+#[path = "../tests/operation.rs"]
+mod operation_test;
+
+#[cfg(test)]
+#[path = "../tests/similarity_task.rs"]
+mod similarity_task_test;
+
+#[cfg(test)]
+#[path = "../tests/index_residency.rs"]
+mod index_residency_test;
+
+#[cfg(test)]
+#[path = "../tests/encoder_interface.rs"]
+mod encoder_interface_test;
+
+#[cfg(test)]
+#[path = "../tests/projection_layer.rs"]
+mod projection_layer_test;
+
+#[cfg(test)]
+#[path = "../tests/transformer_model.rs"]
+mod transformer_model_test;
+
+#[cfg(test)]
+#[path = "../tests/batch_compute.rs"]
+mod batch_compute_test;
+
+#[cfg(test)]
+#[path = "../tests/cpu_backend.rs"]
+mod cpu_backend_test;
+
+#[cfg(test)]
+#[path = "../tests/expander.rs"]
+mod expander_test;
+
+#[cfg(test)]
+#[path = "../tests/gpu_backend.rs"]
+mod gpu_backend_test;
+
+#[cfg(test)]
+#[path = "../tests/load_meter.rs"]
+mod load_meter_test;
+
+#[cfg(test)]
+#[path = "../tests/memory_backend.rs"]
+mod memory_backend_test;
+
+#[cfg(test)]
+#[path = "../tests/operation_node.rs"]
+mod operation_node_test;
+
+#[cfg(test)]
+#[path = "../tests/segments.rs"]
+mod segments_test;
+
+#[cfg(test)]
+#[path = "../tests/similarity_report.rs"]
+mod similarity_report_test;
+
+#[cfg(test)]
+#[path = "../tests/step_completion.rs"]
+mod step_completion_test;
+
+#[cfg(test)]
+#[path = "../tests/table_swap.rs"]
+mod table_swap_test;
+
+#[cfg(test)]
+#[path = "../tests/query_batch.rs"]
+mod query_batch_test;
+
+#[cfg(test)]
+#[path = "../tests/addons.rs"]
+mod addons_test;
+
+#[cfg(test)]
+#[path = "../tests/address_map.rs"]
+mod address_map_test;
+
+#[cfg(test)]
+#[path = "../tests/chain_handover.rs"]
+mod chain_handover_test;
+
+#[cfg(test)]
+#[path = "../tests/consistency.rs"]
+mod consistency_test;
+
+#[cfg(test)]
+#[path = "../tests/materialization.rs"]
+mod materialization_test;
+
+#[cfg(test)]
+#[path = "../tests/resource_lifecycle.rs"]
+mod resource_lifecycle_test;
+
+#[cfg(test)]
+#[path = "../tests/segment_arena.rs"]
+mod segment_arena_test;
+
+#[cfg(test)]
+#[path = "../tests/doorbell.rs"]
+mod doorbell_test;
+
+#[cfg(test)]
+#[path = "../tests/encoder_build.rs"]
+mod encoder_build_test;
+
+#[cfg(test)]
+#[path = "../tests/topk.rs"]
+mod topk_test;
+
+#[cfg(test)]
+#[path = "../tests/index_build.rs"]
+mod index_build_test;
+
+#[cfg(test)]
+#[path = "../tests/kernel_register.rs"]
+mod kernel_register_test;
+
+#[cfg(test)]
+#[path = "../tests/manifest.rs"]
+mod manifest_test;
+
+#[cfg(test)]
+#[path = "../tests/mutation.rs"]
+mod mutation_test;
+
+#[cfg(test)]
+#[path = "../tests/notification_topology.rs"]
+mod notification_topology_test;
+
+#[cfg(test)]
+#[path = "../tests/reconcile.rs"]
+mod reconcile_test;
+
+#[cfg(test)]
+#[path = "../tests/text_normalization.rs"]
+mod text_normalization_test;
+
+#[cfg(test)]
+#[path = "../tests/tokenizer_loader.rs"]
+mod tokenizer_loader_test;
+
+#[cfg(test)]
+#[path = "../tests/reference_compare.rs"]
+mod reference_compare_test;
+
+#[cfg(test)]
+#[path = "../tests/work_chunks.rs"]
+mod work_chunks_test;
+
+#[cfg(test)]
+#[path = "../tests/device_transfer.rs"]
+mod device_transfer_test;
+
+#[cfg(test)]
+#[path = "../tests/staging_ring.rs"]
+mod staging_ring_test;
+
+#[cfg(test)]
+#[path = "../tests/communication_slot.rs"]
+mod communication_slot_test;
+
+#[cfg(test)]
+#[path = "../tests/hit_queues.rs"]
+mod hit_queues_test;
+
+#[cfg(test)]
+#[path = "../tests/hit_resolution.rs"]
+mod hit_resolution_test;
+
+#[cfg(test)]
+#[path = "../tests/embedding_output.rs"]
+mod embedding_output_test;
+
+#[cfg(test)]
+#[path = "../tests/segment_writer.rs"]
+mod segment_writer_test;
+
+#[cfg(test)]
+#[path = "../tests/capability_detection.rs"]
+mod capability_detection_test;
+
+#[cfg(test)]
+#[path = "../tests/cpu_kernels.rs"]
+mod cpu_kernels_test;
+
+#[cfg(test)]
+#[path = "../tests/encoding_schemata.rs"]
+mod encoding_schemata_test;
+
+#[cfg(test)]
+#[path = "../tests/index_format.rs"]
+mod index_format_test;
+
+#[cfg(test)]
+#[path = "../tests/kernel_scoring.rs"]
+mod kernel_scoring_test;
+
+#[cfg(test)]
+#[path = "../tests/launch_modes.rs"]
+mod launch_modes_test;
+
+#[cfg(test)]
+#[path = "../tests/meta_codec.rs"]
+mod meta_codec_test;
+
+#[cfg(test)]
+#[path = "../tests/parquet_decoder.rs"]
+mod parquet_decoder_test;
+
+#[cfg(test)]
+#[path = "../tests/text_encoding.rs"]
+mod text_encoding_test;
+
+#[cfg(test)]
+#[path = "../tests/update_queue.rs"]
+mod update_queue_test;
+
+#[cfg(test)]
+#[path = "../tests/subengine_loop.rs"]
+mod subengine_loop_test;
+
+#[cfg(test)]
+#[path = "../tests/gpu_kernel.rs"]
+mod gpu_kernel_test;
+
+#[cfg(test)]
+#[path = "../tests/max_similarity_operation.rs"]
+mod max_similarity_operation_test;
+
+#[cfg(test)]
+#[path = "../tests/entry_payload.rs"]
+mod entry_payload_test;
+
+#[cfg(test)]
+#[path = "../tests/index_save.rs"]
+mod index_save_test;
+
+#[cfg(test)]
+#[path = "../tests/calibration_store.rs"]
+mod calibration_store_test;
+
+#[cfg(test)]
+#[path = "../tests/change_detect.rs"]
+mod change_detect_test;
+
+#[cfg(test)]
+#[path = "../tests/entry_store.rs"]
+mod entry_store_test;
+
+#[cfg(test)]
+#[path = "../tests/gpu_completion.rs"]
+mod gpu_completion_test;
+
+#[cfg(test)]
+#[path = "../tests/lane_batching.rs"]
+mod lane_batching_test;
+
+#[cfg(test)]
+#[path = "../tests/manager_lifecycle.rs"]
+mod manager_lifecycle_test;
+
+#[cfg(test)]
+#[path = "../tests/model_registry.rs"]
+mod model_registry_test;
+
+#[cfg(test)]
+#[path = "../tests/residency_control.rs"]
+mod residency_control_test;
+
+#[cfg(test)]
+#[path = "../tests/embedding_batch.rs"]
+mod embedding_batch_test;
+
+#[cfg(test)]
+#[path = "../tests/write_pointer_region.rs"]
+mod write_pointer_region_test;
+
+#[cfg(test)]
+#[path = "../tests/bench_workload.rs"]
+mod bench_workload_test;
+
+#[cfg(test)]
+#[path = "../tests/calibration_adapter.rs"]
+mod calibration_adapter_test;
+
+#[cfg(test)]
+#[path = "../tests/cpu_measurer.rs"]
+mod cpu_measurer_test;
+
+#[cfg(test)]
+#[path = "../tests/gpu_measurer.rs"]
+mod gpu_measurer_test;
+
+#[cfg(test)]
+#[path = "../tests/hooks.rs"]
+mod hooks_test;
+
+#[cfg(test)]
+#[path = "../tests/measurement.rs"]
+mod measurement_test;
+
+#[cfg(test)]
+#[path = "../tests/result.rs"]
+mod result_test;
+
+#[cfg(test)]
+#[path = "../tests/planner.rs"]
+mod planner_test;
+
+#[cfg(test)]
+#[path = "../tests/backpressure.rs"]
+mod backpressure_test;
+
+#[cfg(test)]
+#[path = "../tests/engine.rs"]
+mod engine_test;
+
+#[cfg(test)]
+#[path = "../tests/processor.rs"]
+mod processor_test;
+
+#[cfg(test)]
+#[path = "../tests/subengine.rs"]
+mod subengine_test;
+
+#[cfg(test)]
+#[path = "../tests/subengine_core.rs"]
+mod subengine_core_test;
+
+#[cfg(test)]
+#[path = "../tests/worker_loop.rs"]
+mod worker_loop_test;
+
+#[cfg(test)]
+#[path = "../tests/worker_pool.rs"]
+mod worker_pool_test;
+
+#[cfg(test)]
+#[path = "../tests/file_lazy_index.rs"]
+mod file_lazy_index_test;
+
+#[cfg(test)]
+#[path = "../tests/manager.rs"]
+mod manager_test;
+
+#[cfg(test)]
+#[path = "../tests/driver_launcher.rs"]
+mod driver_launcher_test;
+
+#[cfg(test)]
+#[path = "../tests/driver_loader.rs"]
+mod driver_loader_test;
+
+#[cfg(test)]
+#[path = "../tests/nvcc_compiler.rs"]
+mod nvcc_compiler_test;
+
+#[cfg(test)]
+#[path = "../tests/config.rs"]
+mod config_test;
+
+#[cfg(test)]
+#[path = "../tests/device_manager.rs"]
+mod device_manager_test;
+
+#[cfg(test)]
+#[path = "../tests/error.rs"]
+mod error_test;
+
+#[cfg(test)]
+#[path = "../tests/fixture.rs"]
+mod fixture_test;
+
+#[cfg(test)]
+#[path = "../tests/index_services.rs"]
+mod index_services_test;
+
+#[cfg(test)]
+#[path = "../tests/policy.rs"]
+mod policy_test;
+
+#[cfg(test)]
+#[path = "../tests/subengine_2.rs"]
+mod subengine_2_test;
+
+#[cfg(test)]
+#[path = "../tests/vram.rs"]
+mod vram_test;
+
+#[cfg(test)]
+#[path = "../tests/ensure.rs"]
+mod ensure_test;
+
+#[cfg(test)]
+#[path = "../tests/fixture_2.rs"]
+mod fixture_2_test;
+
+#[cfg(test)]
+#[path = "../tests/gpu_manager.rs"]
+mod gpu_manager_test;
+
+#[cfg(test)]
+#[path = "../tests/lifecycle.rs"]
+mod lifecycle_test;
+
+#[cfg(test)]
+#[path = "../tests/load_aggregation.rs"]
+mod load_aggregation_test;
+
+#[cfg(test)]
+#[path = "../tests/placement.rs"]
+mod placement_test;
+
+#[cfg(test)]
+#[path = "../tests/reconcile_pass.rs"]
+mod reconcile_pass_test;
+
+#[cfg(test)]
+#[path = "../tests/scope_resolution.rs"]
+mod scope_resolution_test;
+
+#[cfg(test)]
+#[path = "../tests/slot_services.rs"]
+mod slot_services_test;
+
+#[cfg(test)]
+#[path = "../tests/types.rs"]
+mod types_test;
+
+#[cfg(test)]
+#[path = "../tests/vram_sync.rs"]
+mod vram_sync_test;
+
+#[cfg(test)]
+#[path = "../tests/write_back.rs"]
+mod write_back_test;
+
+#[cfg(test)]
+#[path = "../tests/load_strategy.rs"]
+mod load_strategy_test;
+
+#[cfg(test)]
+#[path = "../tests/profile_selection.rs"]
+mod profile_selection_test;
+
+#[cfg(test)]
+#[path = "../tests/eviction.rs"]
+mod eviction_test;
+
+#[cfg(test)]
+#[path = "../tests/index_ops.rs"]
+mod index_ops_test;
+
+#[cfg(test)]
+#[path = "../tests/cpu_subengine.rs"]
+mod cpu_subengine_test;
+
+#[cfg(test)]
+#[path = "../tests/cuda_backend.rs"]
+mod cuda_backend_test;
+
+#[cfg(test)]
+#[path = "../tests/scoring_plan.rs"]
+mod scoring_plan_test;

@@ -47,9 +47,6 @@ fn collect_scoped(
 ) {
     for item in items {
         let attrs = attributes(item);
-        if is_test_only(attrs) {
-            continue;
-        }
         let mut gates = scope.gates.clone();
         gates.extend(cfg_predicates(attrs));
         match item {
@@ -149,27 +146,6 @@ fn attributes(item: &Item) -> &[Attribute] {
         Item::Impl(i) => &i.attrs,
         _ => &[],
     }
-}
-fn is_test_only(attrs: &[Attribute]) -> bool {
-    attrs
-        .iter()
-        .any(|attr| {
-            if attr.path().is_ident("test") {
-                return true;
-            }
-            if !attr.path().is_ident("cfg") {
-                return false;
-            }
-            let tokens = attr
-                .meta
-                .require_list()
-                .map(|list| list.tokens.to_string())
-                .unwrap_or_default();
-            let words: Vec<&str> = tokens
-                .split(|c: char| !c.is_alphanumeric() && c != '_')
-                .collect();
-            words.contains(&"test") && !words.contains(&"not")
-        })
 }
 fn impl_target(block: &ItemImpl) -> Option<String> {
     let name = type_name(&block.self_ty)?;

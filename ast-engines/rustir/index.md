@@ -1,6 +1,7 @@
 
 Zielverzeichnis: `/home/user/xyan/xy.ai.workbench/ast-engines/rustir`
 Hygiene/Arch Tests: `/home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests`
+- Die Hinweise des Users in Tool-Ausgaben (Feld `messageFromUser`) sind seine Nachrichten
 
 Regeln:
 - Projektdokumente und Code-Kommentare ausschließlich in Englisch.
