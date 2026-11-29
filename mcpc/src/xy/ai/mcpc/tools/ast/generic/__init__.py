@@ -11,6 +11,7 @@ fallback (via :func:`fallback_engine`) for extensions no grammar covers.
 """
 from __future__ import annotations
 from xy.ai.mcpc.tools.ast.base import Engine
+from xy.ai.mcpc.tools.ast.generic._bash import BashEngine
 from xy.ai.mcpc.tools.ast.generic._css import CssEngine
 from xy.ai.mcpc.tools.ast.generic._engine import GenericEngine, TreeSitterEngine
 from xy.ai.mcpc.tools.ast.generic._html import HtmlEngine
@@ -24,6 +25,7 @@ from xy.ai.mcpc.tools.ast.generic._yaml import YamlEngine
 __all__ = [
     'TreeSitterEngine',
     'GenericEngine',
+    'BashEngine',
     'CssEngine',
     'HtmlEngine',
     'JavaEngine',
@@ -92,7 +94,8 @@ _ENGINE_CLASSES: dict[str,
                                        'css': CssEngine,
                                        'html': HtmlEngine,
                                        'javascript': JavaScriptEngine,
-                                       'xml': XmlEngine}
+                                       'xml': XmlEngine,
+                                       'bash': BashEngine}
 _ENGINES: dict[str, Engine] = {}
 
 def get_engine(symbol: str) -> Engine:

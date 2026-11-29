@@ -202,6 +202,25 @@ class TreeSitterEngine(Engine):
         self._splice(tree, len(tree.source.encode('utf-8')), len(tree.source.encode('utf-8')), sep + code)
         return 1
 _GENERIC_LEAF_LIMIT = 1500
+'#: Node-type fragments of definitions/keyed entries that never join a merged run.'
+_MERGE_UNIT_HINTS = (
+    'function',
+    'method',
+    'class',
+    'struct',
+    'enum',
+    'interface',
+    'module',
+    'namespace',
+    'trait',
+    'impl',
+    'union',
+    'template',
+    'table',
+    'pair',
+    'property',
+    'type_declaration',
+    'type_definition')
 
 class _GenericUnit:
     """One collapsed node: a leaf once its own text fits the size budget (or it
@@ -227,6 +246,10 @@ class _GenericUnit:
         """Delegate to the wrapped native node, so field-based naming keeps working."""
         return self._node.child_by_field_name(field)
 
+    def children_by_field_name(self, field: str) -> list[Any]:
+        """Every native child carrying ``field`` (e.g. a repeated ``condition``)."""
+        return self._node.children_by_field_name(field)
+
 def _generic_collapse(node: Any, source: bytes) -> _GenericUnit:
     """Collapse ``node`` into a leaf if its full text fits the budget or it has no
     named children, else into a branch over its own recursively collapsed children."""
@@ -237,12 +260,74 @@ def _generic_collapse(node: Any, source: bytes) -> _GenericUnit:
 
 class GenericEngine(TreeSitterEngine):
     """Fallback for every tree-sitter grammar without a dedicated engine (XML,
-    JSON, TOML, Go, Rust, ...): restructures the native tree into leaves
+    JSON, TOML, Go, Lua, ...): restructures the native tree into leaves
     collapsed to :data:`_GENERIC_LEAF_LIMIT` characters, instead of exposing
-    every single grammar node as its own address."""
+    every single grammar node as its own address.
+
+    Flat sibling lists (a shell script's top level is one node per line) would
+    still yield one address per statement, so consecutive small leaves are
+    merged into unnamed ``statements`` runs (see :meth:`_merge`), split at
+    blank lines and at :data:`_GENERIC_LEAF_LIMIT` characters. A file that
+    fits the budget altogether, but has several top-level nodes, is a single
+    node. Subclasses tune this through :meth:`_is_unit` (nodes that stay
+    addressable on their own) and :meth:`_merges_children` (merge below the
+    top level as well)."""
+
+    def _is_unit(self, node: Any, parent: Any=None) -> bool:
+        """Whether ``node`` keeps its own address instead of joining a run: it
+        has collapsed children of its own, or looks like a definition."""
+        return bool(node.named_children) or any((hint in node.type for hint in _MERGE_UNIT_HINTS))
+
+    def _merges_children(self, unit: Any) -> bool:
+        """Whether the children of the (non-root) ``unit`` are merged as well."""
+        return False
+
+    def _merge(self, children: list[Any], source: bytes, parent: Any=None) -> list[Any]:
+        """Fold runs of consecutive non-unit siblings into one leaf each."""
+        merged: list[Any] = []
+        run: list[Any] = []
+        length = 0
+
+        def flush() -> None:
+            nonlocal run, length
+            if len(run) == 1:
+                merged.append(run[0])
+            elif run:
+                group = _SynthNode('statements', run, source)
+                group.named_children = []
+                merged.append(group)
+            run = []
+            length = 0
+        for child in children:
+            if self._is_unit(child, parent):
+                flush()
+                merged.append(child)
+                continue
+            piece = child.end_byte - child.start_byte
+            blank_line = bool(run) and child.start_point[0] - run[-1].end_point[0] > 1
+            if run and (blank_line or length + piece > _GENERIC_LEAF_LIMIT):
+                flush()
+            run.append(child)
+            length += piece
+        flush()
+        return merged
+
+    def _collapse(self, node: Any, source: bytes) -> Any:
+        unit = _generic_collapse(node, source)
+        return self._merge_nested(unit, source)
+
+    def _merge_nested(self, unit: Any, source: bytes) -> Any:
+        if unit.named_children:
+            children = [self._merge_nested(child, source) for child in unit.named_children]
+            unit.named_children = self._merge(children, source, unit) if self._merges_children(unit) else children
+        return unit
 
     def locate_all(self, tree: Tree) -> list[Located]:
         source = tree.source.encode('utf-8')
-        children = [_generic_collapse(child, source) for child in tree.raw.root_node.named_children]
-        root = _RootHolder(children)
-        return self._locate_from(tree, root, lambda child, depth: True)
+        root_node = tree.raw.root_node
+        top = root_node.named_children
+        if len(top) > 1 and len(root_node.text.decode('utf-8', 'replace')) <= _GENERIC_LEAF_LIMIT:
+            children = [_GenericUnit(root_node, [], source)]
+        else:
+            children = self._merge([self._collapse(child, source) for child in top], source)
+        return self._locate_from(tree, _RootHolder(children), lambda child, depth: True)
