@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Render the `resident` module of rag into rustir sources.
+# Render a module of a Rust workspace into rustir sources.
 #
 # Every option can also be set through its environment variable;
 # command line arguments take precedence.
@@ -19,16 +19,19 @@ TOTAL_STEPS=5
 # Defaults (environment variables override, CLI arguments override both)
 # ---------------------------------------------------------------------------
 
-DEFAULT_RAG_DIR="$WORKBENCH_DIR/rag"
+DEFAULT_RAG_DIR="$WORKBENCH_DIR/rag/resident"
+DEFAULT_PACKAGE="xy-ai-resident"
 DEFAULT_PREFIX="resident"
 DEFAULT_TOOLCHAIN="nightly-2026-11-25"
 DEFAULT_OUT_DIR="${TMPDIR:-/tmp}/rustir-resident"
 DEFAULT_RENDER_DIR="$RUSTIR_DIR/testrag"
 DEFAULT_CARGO_ARGS="--lib --profile test"
+DEFAULT_CHECK_ARGS="--lib --profile test"
 DEFAULT_RUSTFLAGS="-A non_snake_case -A non_upper_case_globals"
 
 RAG_DIR="${RAG_DIR:-$DEFAULT_RAG_DIR}"
 SOURCE_DIR="${SOURCE_DIR:-}" # default depends on RAG_DIR, resolved after parsing
+PACKAGE="${RAG_PACKAGE:-$DEFAULT_PACKAGE}"
 PREFIX="${RUSTIR_PREFIX:-$DEFAULT_PREFIX}"
 TOOLCHAIN="${RAG_TOOLCHAIN:-$DEFAULT_TOOLCHAIN}"
 OUT_DIR="${OUT_DIR:-$DEFAULT_OUT_DIR}"
@@ -36,6 +39,7 @@ RENDER_DIR="${RENDER_DIR:-$DEFAULT_RENDER_DIR}"
 REUSE_EDGES="${REUSE_EDGES:-0}"
 RENDER_CHECK="${RENDER_CHECK:-0}"
 CARGO_ARGS_STR="${RAG_CARGO_ARGS:-$DEFAULT_CARGO_ARGS}"
+CHECK_ARGS_STR="${RENDER_CHECK_ARGS:-$DEFAULT_CHECK_ARGS}"
 RUSTFLAGS_VALUE="${RUSTIR_RUSTFLAGS:-$DEFAULT_RUSTFLAGS}"
 
 # ---------------------------------------------------------------------------
@@ -46,35 +50,41 @@ usage() {
     cat <<EOF
 Usage: $(basename "$0") [options]
 
-Render the resident sources of rag through rustir:
+Render the sources of a Rust workspace through rustir:
   1. check object names
   2. build rustir-driver
-  3. run the compiler over rag and collect edges
+  3. run the compiler over the workspace and collect edges
   4. render sources
   5. optionally compile the rendered crate
 
 Options:
-  --rag-dir DIR         Path to the rag workspace.
+  --rag-dir DIR         Path to the workspace to analyse.
                         [env: RAG_DIR]
                         (default: $DEFAULT_RAG_DIR)
   --source-dir DIR      Directory containing the sources to render.
                         [env: SOURCE_DIR]
                         (default: <rag-dir>/src/resident)
+  --package NAME        Cargo package id of the workspace member to compile.
+                        [env: RAG_PACKAGE]
+                        (default: $DEFAULT_PACKAGE)
   --prefix NAME         Object name prefix the driver records edges for.
                         [env: RUSTIR_PREFIX]
                         (default: $DEFAULT_PREFIX)
-  --toolchain NAME      Rust toolchain used for rag and the render check.
+  --toolchain NAME      Rust toolchain used for the workspace and the render check.
                         [env: RAG_TOOLCHAIN]
                         (default: $DEFAULT_TOOLCHAIN)
-  --out-dir DIR         Working directory for edges and the rag target dir.
+  --out-dir DIR         Working directory for edges and the workspace target dir.
                         [env: OUT_DIR]
                         (default: $DEFAULT_OUT_DIR)
   --render-dir DIR      Crate directory the sources are rendered into.
                         [env: RENDER_DIR]
                         (default: $DEFAULT_RENDER_DIR)
-  --cargo-args "ARGS"   Arguments passed to 'cargo check' for rag (space separated).
+  --cargo-args "ARGS"   Arguments passed to 'cargo check' for the workspace (space separated).
                         [env: RAG_CARGO_ARGS]
                         (default: "$DEFAULT_CARGO_ARGS")
+  --check-args "ARGS"   Arguments passed to 'cargo check' for the rendered crate (space separated).
+                        [env: RENDER_CHECK_ARGS]
+                        (default: "$DEFAULT_CHECK_ARGS")
   --rustflags "FLAGS"   RUSTFLAGS used while collecting edges.
                         [env: RUSTIR_RUSTFLAGS]
                         (default: "$DEFAULT_RUSTFLAGS")
@@ -102,11 +112,13 @@ parse_args() {
         case "$1" in
             --rag-dir)      require_value "$1" $#; RAG_DIR="$2";         shift 2 ;;
             --source-dir)   require_value "$1" $#; SOURCE_DIR="$2";      shift 2 ;;
+            --package)      require_value "$1" $#; PACKAGE="$2";         shift 2 ;;
             --prefix)       require_value "$1" $#; PREFIX="$2";          shift 2 ;;
             --toolchain)    require_value "$1" $#; TOOLCHAIN="$2";       shift 2 ;;
             --out-dir)      require_value "$1" $#; OUT_DIR="$2";         shift 2 ;;
             --render-dir)   require_value "$1" $#; RENDER_DIR="$2";      shift 2 ;;
             --cargo-args)   require_value "$1" $#; CARGO_ARGS_STR="$2";  shift 2 ;;
+            --check-args)   require_value "$1" $#; CHECK_ARGS_STR="$2";  shift 2 ;;
             --rustflags)    require_value "$1" $#; RUSTFLAGS_VALUE="$2"; shift 2 ;;
             --reuse-edges)  REUSE_EDGES=1; shift ;;
             --check)        RENDER_CHECK=1; shift ;;
@@ -120,6 +132,7 @@ resolve_paths() {
     SOURCE_DIR="${SOURCE_DIR:-$RAG_DIR/src/resident}"
     EDGES_FILE="$OUT_DIR/edges.txt"
     read -r -a CARGO_ARGS <<< "$CARGO_ARGS_STR"
+    read -r -a CHECK_ARGS <<< "$CHECK_ARGS_STR"
 }
 
 # ---------------------------------------------------------------------------
@@ -149,17 +162,17 @@ build_driver() {
 }
 
 collect_edges() {
-    step 3 "running the compiler over rag with toolchain $TOOLCHAIN"
+    step 3 "running the compiler over $PACKAGE with toolchain $TOOLCHAIN"
     rm -f "$EDGES_FILE"
     (
         cd "$RAG_DIR"
         export CARGO_TARGET_DIR="$OUT_DIR/rag-target"
-        cargo "+$TOOLCHAIN" clean --quiet -p xy-ai-rag
+        cargo "+$TOOLCHAIN" clean --quiet -p "$PACKAGE"
         RUSTC_WORKSPACE_WRAPPER="$DRIVER_BIN" \
         RUSTIR_OUT="$EDGES_FILE" \
         RUSTIR_PREFIX="$PREFIX" \
         RUSTFLAGS="$RUSTFLAGS_VALUE" \
-            cargo "+$TOOLCHAIN" check -p xy-ai-rag "${CARGO_ARGS[@]}"
+            cargo "+$TOOLCHAIN" check -p "$PACKAGE" "${CARGO_ARGS[@]}"
     )
     [ -s "$EDGES_FILE" ] \
         || die "the driver wrote no edges to $EDGES_FILE (check --prefix, currently '$PREFIX')"
@@ -183,7 +196,7 @@ render_sources() {
 check_render() {
     if [ "$RENDER_CHECK" = "1" ]; then
         step 5 "compiling $RENDER_DIR with toolchain $TOOLCHAIN"
-        (cd "$RENDER_DIR" && cargo "+$TOOLCHAIN" check --lib --profile test)
+        (cd "$RENDER_DIR" && cargo "+$TOOLCHAIN" check "${CHECK_ARGS[@]}")
     else
         step 5 "compile check skipped (use --check to enable)"
     fi

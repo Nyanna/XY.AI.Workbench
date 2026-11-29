@@ -96,7 +96,11 @@ fn scratch(name: &str) -> std::path::PathBuf {
 fn render_writes_a_layered_crate() {
     let dir = scratch("render-in");
     let target = scratch("render-out").join("crate");
-    std::fs::write(dir.join("a.rs"), "pub struct One { t: Two } struct Two;").unwrap();
+    std::fs::write(
+            dir.join("a.rs"),
+            "pub struct One { t: Two }\nstruct Two {\n    a: u8,\n    b: u8,\n    c: u8,\n    d: u8,\n    e: u8,\n    f: u8,\n    g: u8,\n    h: u8,\n}",
+        )
+        .unwrap();
     let (code, out, err) = invoke(
         &["render", dir.to_str().unwrap(), "--out", target.to_str().unwrap()],
     );

@@ -66,6 +66,15 @@ fn keep_changes_nothing() {
     assert_eq!(expose("struct S { a: u8 }", Exposure::Keep), "struct S { a: u8 }");
 }
 #[test]
+fn later_items_follow_an_exposed_first_item() {
+    let text = "struct A;\n\nstruct B;";
+    assert_eq!(
+        expose(text, Exposure::Crate), "pub(crate) struct A;\n\npub(crate) struct B;"
+    );
+    assert_eq!(expose(text, Exposure::Public), "pub struct A;\n\npub(crate) struct B;");
+    assert_eq!(expose(text, Exposure::Keep), text);
+}
+#[test]
 fn only_the_first_item_is_exposed_but_every_impl_is_widened() {
     let source = "struct S; impl S { fn a() {} }\nimpl S { fn b() {} }";
     assert_eq!(

@@ -1,5 +1,6 @@
 mod declare;
 mod edits;
+mod fold;
 mod imports;
 mod layout;
 mod module;

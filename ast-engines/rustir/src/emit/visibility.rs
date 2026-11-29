@@ -1,23 +1,19 @@
 use proc_macro2::Span;
 use syn::spanned::Spanned;
 use syn::{Field, File, ImplItem, Item, ItemTrait, Visibility};
-
 use crate::emit::edits::{Edit, Source};
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Exposure {
     Keep,
     Crate,
     Public,
 }
-
 pub fn is_public(file: &File) -> bool {
     file.items
         .first()
         .and_then(own_visibility)
         .is_some_and(|vis| matches!(vis, Visibility::Public(_)))
 }
-
 fn own_visibility(item: &Item) -> Option<&Visibility> {
     match item {
         Item::Struct(i) => Some(&i.vis),
@@ -31,19 +27,17 @@ fn own_visibility(item: &Item) -> Option<&Visibility> {
         _ => None,
     }
 }
-
 pub fn visibility_edits(file: &File, source: &Source, exposure: Exposure) -> Vec<Edit> {
     let mut edits = Vec::new();
     if exposure == Exposure::Keep {
         return edits;
     }
     for (index, item) in file.items.iter().enumerate() {
-        let own = if index == 0 { exposure } else { Exposure::Keep };
+        let own = if index == 0 { exposure } else { Exposure::Crate };
         item_edits(item, source, own, &mut edits);
     }
     edits
 }
-
 fn item_edits(item: &Item, source: &Source, own: Exposure, out: &mut Vec<Edit>) {
     match item {
         Item::Struct(i) => {
@@ -68,7 +62,6 @@ fn item_edits(item: &Item, source: &Source, own: Exposure, out: &mut Vec<Edit>) 
         _ => {}
     }
 }
-
 fn trait_anchor(item: &ItemTrait) -> Span {
     item.unsafety
         .as_ref()
@@ -76,8 +69,11 @@ fn trait_anchor(item: &ItemTrait) -> Span {
         .or_else(|| item.auto_token.as_ref().map(|token| token.span))
         .unwrap_or(item.trait_token.span)
 }
-
-fn field_edits<'a>(fields: impl Iterator<Item = &'a Field>, source: &Source, out: &mut Vec<Edit>) {
+fn field_edits<'a>(
+    fields: impl Iterator<Item = &'a Field>,
+    source: &Source,
+    out: &mut Vec<Edit>,
+) {
     for field in fields {
         let anchor = field
             .ident
@@ -86,7 +82,6 @@ fn field_edits<'a>(fields: impl Iterator<Item = &'a Field>, source: &Source, out
         claim(&field.vis, anchor, source, Exposure::Crate, out);
     }
 }
-
 fn member_edits(member: &ImplItem, source: &Source, out: &mut Vec<Edit>) {
     match member {
         ImplItem::Fn(f) => {
@@ -104,8 +99,13 @@ fn member_edits(member: &ImplItem, source: &Source, out: &mut Vec<Edit>) {
         _ => {}
     }
 }
-
-fn claim(vis: &Visibility, anchor: Span, source: &Source, wanted: Exposure, out: &mut Vec<Edit>) {
+fn claim(
+    vis: &Visibility,
+    anchor: Span,
+    source: &Source,
+    wanted: Exposure,
+    out: &mut Vec<Edit>,
+) {
     let keyword = match wanted {
         Exposure::Keep => return,
         Exposure::Crate => "pub(crate)",
@@ -122,7 +122,8 @@ fn claim(vis: &Visibility, anchor: Span, source: &Source, wanted: Exposure, out:
             });
         }
         Visibility::Restricted(restricted) => {
-            let crate_wide = restricted.in_token.is_none() && restricted.path.is_ident("crate");
+            let crate_wide = restricted.in_token.is_none()
+                && restricted.path.is_ident("crate");
             if crate_wide && wanted == Exposure::Crate {
                 return;
             }
@@ -134,7 +135,6 @@ fn claim(vis: &Visibility, anchor: Span, source: &Source, wanted: Exposure, out:
         }
     }
 }
-
 #[cfg(test)]
 #[path = "test/visibility.rs"]
 mod tests;

@@ -74,6 +74,20 @@ impl<'tcx> References<'tcx> {
             self.push_at(id, span);
         }
     }
+    fn record_inferred(&mut self, hir_id: HirId, span: Span) {
+        let Some(ty) = self.results.and_then(|results| results.node_type_opt(hir_id))
+        else {
+            return;
+        };
+        for argument in ty.walk() {
+            let ty::GenericArgKind::Type(inner) = argument.kind() else { continue };
+            if let ty::Adt(definition, _) = inner.kind() {
+                if definition.did().is_local() {
+                    self.push_at(definition.did(), span);
+                }
+            }
+        }
+    }
 }
 impl<'tcx> Visitor<'tcx> for References<'tcx> {
     type NestedFilter = nested_filter::All;
@@ -126,11 +140,13 @@ impl<'tcx> Visitor<'tcx> for References<'tcx> {
     fn visit_expr(&mut self, expr: &'tcx Expr<'tcx>) {
         self.note_macros(expr.span);
         self.record_resolved(expr.hir_id, expr.span);
+        self.record_inferred(expr.hir_id, expr.span);
         intravisit::walk_expr(self, expr);
     }
     fn visit_pat(&mut self, pat: &'tcx Pat<'tcx>) {
         self.note_macros(pat.span);
         self.record_resolved(pat.hir_id, pat.span);
+        self.record_inferred(pat.hir_id, pat.span);
         intravisit::walk_pat(self, pat);
     }
 }

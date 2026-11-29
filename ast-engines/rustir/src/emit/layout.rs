@@ -219,6 +219,11 @@ impl Layout {
     pub fn module(&self, object: &str) -> Option<&str> {
         self.modules.get(object).map(String::as_str)
     }
+    pub fn share_module(&mut self, object: &str, host: &str) {
+        if let Some(module) = self.modules.get(host).cloned() {
+            self.modules.insert(object.to_string(), module);
+        }
+    }
     pub fn children(&self, dir: &str) -> &[Child] {
         self.children.get(dir).map(Vec::as_slice).unwrap_or(&[])
     }

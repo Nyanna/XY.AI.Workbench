@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use crate::emit::declare::{module_declarations, Declaration};
+use crate::emit::fold::fold_small;
 use crate::emit::layout::Layout;
 use crate::emit::module::{module_source, test_declarations};
 use crate::emit::root::{
@@ -117,7 +118,12 @@ fn write_directory(
     Ok((text, total))
 }
 fn write_modules(project: &Project, src: &Path) -> Result<Option<String>> {
-    let layout = Layout::new(&project.objects, &project.gates);
+    let folded = fold_small(project);
+    let project = &folded.project;
+    let mut layout = Layout::new(&project.objects, &project.gates);
+    for (object, host) in &folded.hosts {
+        layout.share_module(object, host);
+    }
     let incoming = dependents(&project.objects);
     fs::create_dir_all(src)?;
     let mut declared = Vec::new();

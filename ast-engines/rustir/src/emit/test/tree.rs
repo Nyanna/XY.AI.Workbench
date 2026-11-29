@@ -1,6 +1,8 @@
 use super::*;
 use crate::ir::Object;
 use std::path::PathBuf;
+const BETA: &str = "//\n//\n//\n//\n//\n//\n//\n//\n//\nstruct Beta;";
+const BETA_FILE: &str = "//\n//\n//\n//\n//\n//\n//\n//\n//\npub(crate) struct Beta;\n";
 fn scratch(name: &str) -> PathBuf {
     let dir = std::env::temp_dir()
         .join(format!("rustir-emit-{name}-{}", std::process::id()));
@@ -11,7 +13,7 @@ fn sample() -> Project {
     let mut project = Project::new(PathBuf::from("/work/demo"));
     let objects = [
         ("Alpha", ObjectKind::Struct, "pub struct Alpha { b: Beta }", vec!["Beta"]),
-        ("Beta", ObjectKind::Struct, "struct Beta;", vec![]),
+        ("Beta", ObjectKind::Struct, BETA, vec![]),
         ("main", ObjectKind::Function, "fn main() {}", vec![]),
     ];
     for (name, kind, body, dependencies) in objects {
@@ -35,7 +37,7 @@ fn every_object_gets_a_module_file_in_its_layer() {
         read("a/alpha/alpha.rs"),
         "use crate::a::alpha::a::beta::Beta;\n\npub struct Alpha { b: Beta }\n"
     );
-    assert_eq!(read("a/alpha/a/beta.rs"), "pub(crate) struct Beta;\n");
+    assert_eq!(read("a/alpha/a/beta.rs"), BETA_FILE);
     assert_eq!(read("a/main_.rs"), "pub fn main() {}\n");
 }
 #[test]
@@ -75,6 +77,28 @@ fn hosted_tests_land_in_their_own_file_below_the_test_folder_of_their_module() {
         test, "use crate::a::alpha::alpha::Alpha;\n\n#[test]\nfn alpha_works() {}\n"
     );
     assert!(! dir.join("src/a/alpha_works.rs").exists());
+}
+#[test]
+fn small_exclusive_objects_share_the_module_of_their_user() {
+    let dir = scratch("folded");
+    let mut project = sample();
+    project
+        .objects
+        .insert(Object {
+            name: "Tiny".into(),
+            kind: ObjectKind::Struct,
+            body: "struct Tiny;".into(),
+            dependencies: Vec::new(),
+        });
+    project.objects.set_dependencies("Alpha", vec!["Beta".into(), "Tiny".into()]);
+    write_crate(&project, &dir).unwrap();
+    let read = |name: &str| fs::read_to_string(dir.join("src").join(name)).unwrap();
+    assert_eq!(
+        read("a/alpha/alpha.rs"),
+        "use crate::a::alpha::a::beta::Beta;\n\npub struct Alpha { b: Beta }\n\nstruct Tiny;\n"
+    );
+    assert_eq!(read("a/alpha/a/mod.rs"), "pub(crate) mod beta;\n");
+    assert!(! dir.join("src/a/alpha/a/tiny.rs").exists());
 }
 #[test]
 fn modules_without_tests_have_no_test_folder() {

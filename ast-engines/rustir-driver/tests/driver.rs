@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use std::process::Command;
 const SAMPLE: &str = r#"
 pub mod resident {
+    use std::collections::HashMap;
     pub struct Config;
     pub trait Loader {
         fn load(&self) -> Config;
@@ -13,7 +14,7 @@ pub mod resident {
         }
     }
     pub struct Holder {
-        pub map: std::collections::HashMap<u8, Config>,
+        pub map: HashMap<u8, Config>,
     }
     pub fn run(v: Vec<u8>) -> Config {
         v.load()
@@ -42,6 +43,21 @@ pub mod resident {
         fn describe(&self) -> u8 {
             self.max
         }
+    }
+    pub struct Hidden {
+        pub n: u8,
+    }
+    pub struct Store {
+        hidden: Hidden,
+    }
+    impl Store {
+        pub fn get(&self) -> &Hidden {
+            &self.hidden
+        }
+    }
+    pub fn reads(store: &Store) -> u8 {
+        let hidden = store.get();
+        hidden.n
     }
     pub type Slot = u64;
     impl From<Config> for Slot {
@@ -111,6 +127,13 @@ fn method_calls_resolve_to_the_exact_trait() {
     let run = deps_of(&edges, "run");
     assert!(run.contains(& "Loader"), "{run:?}");
     assert!(run.contains(& "Config"), "{run:?}");
+}
+#[test]
+fn inferred_types_count_as_dependencies() {
+    let edges = analyze("inferred", "resident");
+    let reads = deps_of(&edges, "reads");
+    assert!(reads.contains(& "Store"), "{reads:?}");
+    assert!(reads.contains(& "Hidden"), "{reads:?}");
 }
 #[test]
 fn foreign_trait_impl_body_counts_for_the_type() {

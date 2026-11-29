@@ -247,7 +247,12 @@ fn tests_live_in_the_test_folder_of_their_module() {
         let leaf = if file_name(parent) == "test" {
             parent.parent().unwrap().join(file_name(test_file))
         } else {
-            parent.parent().unwrap().parent().unwrap().join(file_name(parent))
+            parent
+                .parent()
+                .unwrap()
+                .parent()
+                .unwrap()
+                .join(format!("{}.rs", file_name(parent)))
         };
         assert!(leaf.is_file(), "orphan test file {}", test_file.display());
     }

@@ -212,6 +212,15 @@ fn module_names_are_queryable() {
     assert!(! layout.is_module_name("Foo"));
 }
 #[test]
+fn shared_modules_resolve_to_the_module_of_their_host() {
+    let mut layout = layout_of(&table(&[("run", ObjectKind::Function)]));
+    layout.share_module("limit", "run");
+    layout.share_module("other", "absent");
+    assert_eq!(layout.module("limit"), layout.module("run"));
+    assert_eq!(layout.rewritable("limit"), Some("a::run"));
+    assert_eq!(layout.module("other"), None);
+}
+#[test]
 fn hosted_tests_get_their_own_module_below_their_host() {
     let table = linked(
         &[
