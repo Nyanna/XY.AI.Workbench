@@ -22,3 +22,5 @@ Vordefinierte Tool Kommandos ("run_command")
 - "runTests": Führt einen Cargo Testlauf durch.
 - "read.Cargo.toml": Gibt den Inhalt der `Cargo.toml` wieder.
 - "renderResident": Führt das Rendering durch den IR durch
+
+[include](`/home/user/xyan/xy.ai.workbench/ast-engines/rustir/README.md`)
