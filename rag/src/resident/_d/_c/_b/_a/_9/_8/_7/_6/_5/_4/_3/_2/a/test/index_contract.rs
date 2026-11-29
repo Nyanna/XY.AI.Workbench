@@ -6,7 +6,7 @@ fn types_are_send_sync() {
     fn assert_send_sync<T: Send + Sync>() {}
     assert_send_sync::<StampSignal>();
     assert_send_sync::<StampObserver>();
-    assert_send_sync::<Payload2>();
+    assert_send_sync::<Payload>();
     assert_send_sync::<IndexError>();
 }
 struct MemIndex {

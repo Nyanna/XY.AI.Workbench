@@ -12,7 +12,7 @@ fn public_types_are_send_sync() {
     check::<IndexSpec>();
     check::<EnsureSummary>();
     check::<ReconcileSummary>();
-    check::<ResidencyError3>();
+    check::<ResidencyError>();
 }
 const ENTRIES: [u64; 3] = [1, 2, 3];
 fn id(name: &str) -> IndexId {
@@ -276,8 +276,7 @@ fn reconcile_forwards_to_active_backend() {
     assert_eq!(controller.reconcile(& id("a")), Ok(ReconcileSummary::default()));
     *lock(&backend.reconcile_result) = Some(Err("boom".to_string()));
     assert_eq!(
-        controller.reconcile(& id("a")), Err(ResidencyError::Backend("boom"
-        .to_string()))
+        controller.reconcile(& id("a")), Err(ResidencyError::Backend("boom".to_string()))
     );
     assert_eq!(backend.reconcile_calls.load(Ordering::SeqCst), 3);
 }

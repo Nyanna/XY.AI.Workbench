@@ -11,7 +11,7 @@ fn types_are_send_sync() {
     fn assert_send_sync<T: Send + Sync + 'static>() {}
     assert_send_sync::<EnqueueError>();
     assert_send_sync::<SimilarityJob>();
-    assert_send_sync::<Stage3>();
+    assert_send_sync::<Stage>();
     assert_send_sync::<AddonError>();
     assert_send_sync::<TextQuery>();
 }

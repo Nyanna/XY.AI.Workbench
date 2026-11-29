@@ -11,13 +11,13 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::layout:
 fn manifest_types_are_send_sync() {
     fn check<T: Send + Sync>() {}
     check::<Manifest>();
-    check::<Lease3>();
+    check::<Lease>();
     check::<SegmentSpec>();
     check::<ChangeEvent>();
     check::<Subscriber>();
     check::<ManifestStore>();
     check::<ManifestError>();
-    check::<SyncError3>();
+    check::<SyncError>();
 }
 fn region(offset: u64, len: u64, gen: u64) -> RegionHandle {
     RegionHandle::new(ArenaKind::IndexSegments, offset, len, Generation(gen)).unwrap()

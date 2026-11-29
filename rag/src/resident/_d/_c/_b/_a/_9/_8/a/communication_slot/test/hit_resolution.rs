@@ -18,7 +18,7 @@ fn hit_resolution_types_are_send_sync() {
     check::<HitLocation>();
     check::<ResolvedHit>();
     check::<HitResolveError>();
-    check::<Resolution2>();
+    check::<Resolution>();
 }
 const SLOT_BYTES: u64 = 512;
 #[derive(Default)]
@@ -131,8 +131,7 @@ fn locate_fixed_segment() {
     );
     assert_eq!(locate(& m, & dir, hit(0x10000, 1.0)).unwrap().slot, Slot(0));
     assert_eq!(
-        locate(& m, & dir, hit(0x10000 + 4 * SLOT_BYTES - 1, 1.0)).unwrap().slot,
-        Slot(3)
+        locate(& m, & dir, hit(0x10000 + 4 * SLOT_BYTES - 1, 1.0)).unwrap().slot, Slot(3)
     );
     assert_eq!(
         locate(& m, & dir, hit(0x10000 + 4 * SLOT_BYTES, 1.0)),
@@ -223,8 +222,8 @@ fn resolve_location_cases() {
     );
     assert_eq!(
         resolve_location(& m, & dir, Generation(3), Slot(99)),
-        Err(HitResolveError::MissingMapping { generation : Generation(3), slot :
-        Slot(99) })
+        Err(HitResolveError::MissingMapping { generation : Generation(3), slot : Slot(99)
+        })
     );
     assert_eq!(
         resolve_location(& m, & dir, Generation(9), Slot(1)),

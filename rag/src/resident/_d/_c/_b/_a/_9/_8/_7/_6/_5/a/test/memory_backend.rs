@@ -2,7 +2,7 @@ use super::*;
 #[test]
 fn backend_error_is_send_sync() {
     fn check<T: Send + Sync>() {}
-    check::<BackendError2>();
+    check::<BackendError>();
 }
 #[test]
 fn memory_backend_is_object_safe() {
@@ -54,8 +54,8 @@ fn allocator_errors_map_one_to_one() {
         free: 3,
     };
     assert_eq!(
-        BackendError::from(oom), BackendError::OutOfMemory { arena :
-        ArenaKind::Weights, requested : 5, free : 3 }
+        BackendError::from(oom), BackendError::OutOfMemory { arena : ArenaKind::Weights,
+        requested : 5, free : 3 }
     );
     assert_eq!(
         BackendError::from(AllocatorError::AllocationFailed),

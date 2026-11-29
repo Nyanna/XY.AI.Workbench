@@ -4,7 +4,7 @@ use super::*;
 fn gpu_manager_is_send_sync() {
     fn check<T: Send + Sync>() {}
     check::<GpuManager>();
-    check::<Inner8>();
+    check::<Inner>();
 }
 fn build_with(
     cfg: GpuManagerConfig,

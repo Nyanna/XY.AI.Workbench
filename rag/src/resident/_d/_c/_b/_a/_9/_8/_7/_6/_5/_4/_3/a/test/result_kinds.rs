@@ -4,7 +4,7 @@ use std::collections::hash_map::DefaultHasher;
 fn types_are_send_sync() {
     fn assert_send_sync<T: Send + Sync + 'static>() {}
     assert_send_sync::<ResultKind>();
-    assert_send_sync::<Hit2>();
+    assert_send_sync::<Hit>();
     assert_send_sync::<TaskResult>();
 }
 fn h<T: Hash>(t: &T) -> u64 {

@@ -4,7 +4,7 @@ use std::collections::HashMap;
 #[test]
 fn types_are_send_sync() {
     fn assert_send_sync<T: Send + Sync + 'static>() {}
-    assert_send_sync::<Target2>();
+    assert_send_sync::<Target>();
     assert_send_sync::<Combination>();
     assert_send_sync::<CalibrationConfig>();
     assert_send_sync::<CalibrationReport>();

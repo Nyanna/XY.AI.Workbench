@@ -14,7 +14,7 @@ fn types_are_send_sync() {
     assert_shareable::<PlannedOperation>();
     assert_shareable::<OperationConfig>();
     assert_shareable::<ConfigError>();
-    assert_shareable::<ExpandError2>();
+    assert_shareable::<ExpandError>();
 }
 const MODEL: &str = "e5";
 fn descriptor() -> ModelDescriptor {

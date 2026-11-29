@@ -11,7 +11,7 @@ fn types_are_send_sync() {
     assert_send_sync::<SimilarityOutput>();
     assert_send_sync::<SimilarityError>();
 }
-struct Fixed(Vec<Candidate2>);
+struct Fixed(Vec<Candidate>);
 impl CandidateSource for Fixed {
     fn candidates(
         &self,
