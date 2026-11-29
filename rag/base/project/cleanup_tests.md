@@ -1,1 +1,0 @@
-Die `/home/user/xyan/xy.ai.workbench/rag/base/Cargo.toml` muss überprüft und bereinigt werden. Eine Menge Code wurd ausgelagert und mit ihm sind die Abhängigkeiten verschwunden.
