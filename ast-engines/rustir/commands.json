@@ -2,8 +2,6 @@
   "commands": {
     "runTests": {"script": "scripts/test-compact.sh", "spill_to_disk": false},
     "read.Cargo.toml": {"script": "cat Cargo.toml", "spill_to_disk": false},
-		"runResident": {"script": "scripts/resident-ir.sh", "spill_to_disk": false},
-		"renderResident": {"script": "scripts/render-resident.sh", "spill_to_disk": false},
-		"renderCheckResident": {"script": "REUSE_EDGES=1 RENDER_CHECK=1 scripts/render-resident.sh", "spill_to_disk": false}
+		"renderResident": {"script": "scripts/render.sh", "spill_to_disk": false}
   }
 }

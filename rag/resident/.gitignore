@@ -1,0 +1,9 @@
+.env.sh
+.bin
+.idea
+.claude
+.xyrag
+/model/*
+!/model/README.md
+/src/resident_old
+/src/.resident_old
