@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
-use syn::{Attribute, Item, ItemImpl, Type, UseTree};
+use syn::{Attribute, Item, ItemImpl, Type};
 use crate::ir::{Object, ObjectKind};
 use crate::parser::dependencies::item_names;
 use crate::parser::source::item_text;
@@ -22,7 +22,6 @@ pub struct Collected {
     pub objects: Vec<Located>,
     pub impls: Vec<ImplBlock>,
     pub modules: BTreeSet<String>,
-    pub renames: Vec<(String, String)>,
 }
 struct Scope {
     gates: Vec<String>,
@@ -49,9 +48,6 @@ fn collect_scoped(
                     let inner_scope = Scope { gates };
                     collect_scoped(file, source, inner, &inner_scope, out);
                 }
-            }
-            Item::Use(declaration) => {
-                collect_renames(&declaration.tree, &mut out.renames)
             }
             Item::Impl(block) => {
                 out.impls
@@ -80,20 +76,6 @@ fn collect_scoped(
                 }
             }
         }
-    }
-}
-fn collect_renames(tree: &UseTree, out: &mut Vec<(String, String)>) {
-    match tree {
-        UseTree::Rename(rename) if rename.ident != "self" => {
-            out.push((rename.ident.to_string(), rename.rename.to_string()))
-        }
-        UseTree::Path(step) => collect_renames(&step.tree, out),
-        UseTree::Group(group) => {
-            for item in &group.items {
-                collect_renames(item, out);
-            }
-        }
-        _ => {}
     }
 }
 fn cfg_predicates(attrs: &[Attribute]) -> Vec<String> {

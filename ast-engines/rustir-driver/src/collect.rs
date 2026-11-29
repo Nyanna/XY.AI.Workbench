@@ -182,7 +182,12 @@ fn gather(tcx: TyCtxt<'_>, prefix: &str) -> (Edges, Aliases) {
             }
         }
         for (spelled, id) in &references.spelled {
-            if let Some(target) = aliased_target(tcx, *id, spelled, prefix) {
+            if let Some(module) = aliased_module(tcx, *id, spelled, prefix) {
+                aliases
+                    .entry(owner.clone())
+                    .or_default()
+                    .insert((module, spelled.clone()));
+            } else if let Some(target) = aliased_target(tcx, *id, spelled, prefix) {
                 aliases
                     .entry(owner.clone())
                     .or_default()
@@ -193,6 +198,20 @@ fn gather(tcx: TyCtxt<'_>, prefix: &str) -> (Edges, Aliases) {
         }
     }
     (edges, aliases)
+}
+fn aliased_module(
+    tcx: TyCtxt<'_>,
+    id: DefId,
+    spelled: &str,
+    prefix: &str,
+) -> Option<String> {
+    if !id.is_local() || id.is_crate_root() || !matches!(tcx.def_kind(id), DefKind::Mod)
+        || matches!(spelled, "crate" | "self" | "super")
+    {
+        return None;
+    }
+    let name = tcx.item_name(id).to_string();
+    (name != spelled && in_prefix(&local_path(tcx, id), prefix)).then_some(name)
 }
 fn aliased_target(
     tcx: TyCtxt<'_>,

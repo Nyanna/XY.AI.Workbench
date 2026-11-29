@@ -9,15 +9,28 @@ pub fn load_edges(project: &mut Project, file: &Path) -> Result<()> {
     }
     let text = fs::read_to_string(file)?;
     let edges = read_edges(file, &text)?;
-    for (owner, dependencies) in edges.dependencies {
+    for (owner, mut dependencies) in edges.dependencies {
+        dependencies.retain(|name| !is_module(project, name));
         project.objects.set_dependencies(&owner, dependencies);
     }
     for (owner, aliases) in edges.aliases {
-        if project.objects.contains(&owner) {
-            project.aliases.insert(owner, aliases);
+        if !project.objects.contains(&owner) {
+            continue;
+        }
+        let (modules, objects): (BTreeMap<_, _>, BTreeMap<_, _>) = aliases
+            .into_iter()
+            .partition(|(_, target)| is_module(project, target));
+        if !modules.is_empty() {
+            project.module_aliases.insert(owner.clone(), modules.into_keys().collect());
+        }
+        if !objects.is_empty() {
+            project.aliases.insert(owner, objects);
         }
     }
     Ok(())
+}
+fn is_module(project: &Project, name: &str) -> bool {
+    project.qualifiers.contains(name) && !project.objects.contains(name)
 }
 #[derive(Debug, Default)]
 struct Edges {

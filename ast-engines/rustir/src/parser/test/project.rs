@@ -137,15 +137,6 @@ fn declared_modules_become_qualifiers() {
     assert!(project.qualifiers.contains("a") && project.qualifiers.contains("b"));
 }
 #[test]
-fn renamed_modules_become_qualifiers() {
-    let dir = scratch("module-rename");
-    write(&dir, "lib.rs", "mod a; mod b;");
-    write(&dir, "a.rs", "use crate::b as bb;\npub fn f() { bb::g(); }");
-    write(&dir, "b.rs", "pub fn g() {}");
-    let project = parse_project(&dir).unwrap();
-    assert!(project.qualifiers.contains("bb"));
-}
-#[test]
 fn root_directory_name_is_a_qualifier_without_manifest() {
     let dir = scratch("root_name");
     write(&dir, "resident/lib.rs", "pub struct Bar;");

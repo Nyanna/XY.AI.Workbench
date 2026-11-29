@@ -41,13 +41,6 @@ pub fn parse_project(root: &Path) -> Result<Project> {
         }
     }
     project.qualifiers = collected.modules;
-    let mut pending = collected.renames;
-    while let Some(position) = pending
-        .iter()
-        .position(|(leaf, _)| project.qualifiers.contains(leaf))
-    {
-        project.qualifiers.insert(pending.swap_remove(position).1);
-    }
     if let Some(package) = &project.manifest.package {
         project.qualifiers.insert(package.replace('-', "_"));
     } else if let Some(name) = root_module(root) {

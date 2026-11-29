@@ -106,16 +106,6 @@ fn module_declarations_are_remembered_including_test_modules() {
     assert_eq!(modules, vec!["a", "b", "tests"]);
 }
 #[test]
-fn renames_of_use_declarations_are_recorded() {
-    let collected = collect(
-        "use crate::a::b as base; use std::io::{self as sio, Read as R};",
-    );
-    let expected = vec![
-        ("b".to_string(), "base".to_string()), ("Read".to_string(), "R".to_string())
-    ];
-    assert_eq!(collected.renames, expected);
-}
-#[test]
 fn cfg_of_modules_and_items_accumulates_into_the_gate() {
     let collected = collect(
         "#[cfg(unix)] mod m { #[cfg(target_pointer_width = \"64\")] pub fn a() {} pub fn b() {} } pub fn c() {}",

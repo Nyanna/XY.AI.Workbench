@@ -74,6 +74,33 @@ fn loaded_aliases_are_kept_for_known_owners_only() {
     assert_eq!(project.objects.get("A").unwrap().dependencies, vec!["B".to_string()]);
 }
 #[test]
+fn module_aliases_are_kept_apart_from_object_aliases() {
+    let dir = scratch("module-aliases");
+    let file = dir.join("edges.txt");
+    fs::write(&file, "A\t_6\tbase\nA\tB\tOther\nGhost\t_6\tbase\n").unwrap();
+    let mut project = project_with(&[("A", &[]), ("B", &[])]);
+    project.qualifiers.insert("_6".into());
+    load_edges(&mut project, &file).unwrap();
+    assert_eq!(
+        project.module_aliases["A"].iter().collect::< Vec < _ >> (), vec!["base"]
+    );
+    assert_eq!(project.aliases["A"].len(), 1);
+    assert_eq!(project.aliases["A"] ["Other"], "B");
+    assert!(! project.module_aliases.contains_key("Ghost"));
+    assert_eq!(project.objects.get("A").unwrap().dependencies, vec!["B".to_string()]);
+}
+#[test]
+fn an_object_sharing_a_module_name_keeps_its_alias_as_object_alias() {
+    let dir = scratch("shared-name");
+    let file = dir.join("edges.txt");
+    fs::write(&file, "A\tB\tOther\n").unwrap();
+    let mut project = project_with(&[("A", &[]), ("B", &[])]);
+    project.qualifiers.insert("B".into());
+    load_edges(&mut project, &file).unwrap();
+    assert_eq!(project.aliases["A"] ["Other"], "B");
+    assert!(project.module_aliases.is_empty());
+}
+#[test]
 fn edges_of_unknown_objects_are_ignored() {
     let dir = scratch("unknown");
     let file = dir.join("edges.txt");

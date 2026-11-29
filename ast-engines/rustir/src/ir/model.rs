@@ -53,6 +53,7 @@ pub struct Project {
     pub qualifiers: BTreeSet<String>,
     pub gates: BTreeMap<String, String>,
     pub aliases: BTreeMap<String, BTreeMap<String, String>>,
+    pub module_aliases: BTreeMap<String, BTreeSet<String>>,
     pub manifest: Manifest,
 }
 impl Project {
@@ -64,6 +65,7 @@ impl Project {
             qualifiers: BTreeSet::new(),
             gates: BTreeMap::new(),
             aliases: BTreeMap::new(),
+            module_aliases: BTreeMap::new(),
             manifest: Manifest::default(),
         }
     }

@@ -8,7 +8,7 @@ struct PathRewriter<'a> {
     source: &'a Source<'a>,
     layout: &'a Layout,
     qualifiers: &'a BTreeSet<String>,
-    module_aliases: BTreeSet<String>,
+    module_aliases: &'a BTreeSet<String>,
     edits: Vec<Edit>,
 }
 impl PathRewriter<'_> {
@@ -87,12 +87,11 @@ impl<'ast> Visit<'ast> for PathRewriter<'_> {
         if !internal {
             return;
         }
-        let mut renames = Vec::new();
-        collect_renames(&item.tree, &mut renames);
-        if !renames.iter().all(|(leaf, _)| self.qualifiers.contains(leaf)) {
+        let mut leaves = Vec::new();
+        renamed_leaves(&item.tree, &mut leaves);
+        if !leaves.iter().all(|leaf| self.qualifiers.contains(leaf)) {
             return;
         }
-        self.module_aliases.extend(renames.into_iter().map(|(_, alias)| alias));
         let first = item
             .attrs
             .first()
@@ -118,15 +117,13 @@ fn leading_module(tree: &UseTree) -> Option<String> {
         _ => None,
     }
 }
-fn collect_renames(tree: &UseTree, out: &mut Vec<(String, String)>) {
+fn renamed_leaves(tree: &UseTree, out: &mut Vec<String>) {
     match tree {
-        UseTree::Rename(rename) => {
-            out.push((rename.ident.to_string(), rename.rename.to_string()))
-        }
-        UseTree::Path(step) => collect_renames(&step.tree, out),
+        UseTree::Rename(rename) => out.push(rename.ident.to_string()),
+        UseTree::Path(step) => renamed_leaves(&step.tree, out),
         UseTree::Group(group) => {
             for item in &group.items {
-                collect_renames(item, out);
+                renamed_leaves(item, out);
             }
         }
         _ => {}
@@ -137,16 +134,15 @@ pub fn path_edits(
     source: &Source,
     layout: &Layout,
     qualifiers: &BTreeSet<String>,
+    module_aliases: &BTreeSet<String>,
 ) -> Vec<Edit> {
     let mut rewriter = PathRewriter {
         source,
         layout,
         qualifiers,
-        module_aliases: BTreeSet::new(),
+        module_aliases,
         edits: Vec::new(),
     };
-    rewriter.visit_file(file);
-    rewriter.edits.clear();
     rewriter.visit_file(file);
     rewriter.edits
 }

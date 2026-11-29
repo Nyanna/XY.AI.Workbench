@@ -2,6 +2,9 @@ use super::*;
 use crate::emit::edits::apply_edits;
 use crate::ir::{Object, ObjectKind, ObjectTable};
 fn rewrite(source: &str) -> String {
+    rewrite_with(source, &[])
+}
+fn rewrite_with(source: &str, aliases: &[&str]) -> String {
     let mut table = ObjectTable::new();
     for (name, kind) in [
         ("Object", ObjectKind::Struct),
@@ -22,12 +25,14 @@ fn rewrite(source: &str) -> String {
         .iter()
         .map(|q| q.to_string())
         .collect();
+    let aliases: BTreeSet<String> = aliases.iter().map(|a| a.to_string()).collect();
     let file = syn::parse_file(source).unwrap();
     let edits = path_edits(
         &file,
         &Source::new(source),
         &Layout::new(&table),
         &qualifiers,
+        &aliases,
     );
     apply_edits(source, edits)
 }
@@ -112,14 +117,26 @@ fn renamed_and_foreign_local_uses_are_kept() {
 #[test]
 fn renamed_modules_are_dropped_and_their_paths_rewritten() {
     assert_eq!(
-        rewrite("fn f() { use demo::cli as c; c::run(); }"),
+        rewrite_with("fn f() { use demo::cli as c; c::run(); }", & ["c"]),
         "fn f() {  crate::run::run(); }"
     );
 }
 #[test]
 fn uses_through_a_module_alias_are_dropped() {
     assert_eq!(
-        rewrite("fn f() { use demo::cli as c; use c::run; run(); }"),
+        rewrite_with("fn f() { use demo::cli as c; use c::run; run(); }", & ["c"]),
         "fn f() {   run(); }"
     );
+}
+#[test]
+fn aliases_known_for_the_object_resolve_without_a_local_use() {
+    assert_eq!(
+        rewrite_with("fn f() { use base::run; base::run(); }", & ["base"]),
+        "fn f() {  crate::run::run(); }"
+    );
+}
+#[test]
+fn unknown_aliases_are_left_alone() {
+    let source = "fn f() { use base::run; base::run(); }";
+    assert_eq!(rewrite(source), source);
 }
