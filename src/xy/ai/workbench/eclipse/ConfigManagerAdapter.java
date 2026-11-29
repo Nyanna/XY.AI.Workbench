@@ -46,7 +46,7 @@ public class ConfigManagerAdapter extends ConfigManager {
     if (Objects.equals(activeEditorKey, key))
       return;
     activeEditorKey = key;
-    SessionConfig target = key == null ? defaultCfg : editorConfigs.getOrDefault(key, cfg);
+    SessionConfig target = key == null ? defaultCfg : editorConfigs.getOrDefault(key, defaultCfg);
     cm.applyConfig(target);
   }
 

@@ -92,6 +92,7 @@ public class ConfigManager {
     topPObs.forEach(c -> c.accept(cfg.topP));
     outputModeObs.forEach(c -> c.accept(cfg.ouputMode));
     ruleSettingsObs.forEach(c -> c.accept(getRuleSettings()));
+    enabledToolsObs.forEach(c -> c.accept(cfg.getEnabledTools()));
     updateEnabledModels(cfg.keys != null ? cfg.keys.split(",") : new String[0]);
   }
 
@@ -206,6 +207,7 @@ public class ConfigManager {
   public void setEnabledTools(String[] enabledTools) {
     if (Arrays.equals(cfg.getEnabledTools(), enabledTools))
       return;
+    ensureOwnConfig();
     cfg.setEnabledTools(enabledTools);
     enabledToolsObs.forEach(c -> c.accept(enabledTools));
   }
