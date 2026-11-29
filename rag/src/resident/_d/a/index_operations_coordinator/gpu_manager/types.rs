@@ -76,12 +76,12 @@ impl std::error::Error for GpuManagerError {}
 #[derive(Clone, Copy, Debug)]
 pub struct LoadedBinding {
     pub entry: EntryRef,
-    pub slot: Slot5,
+    pub slot: Slot,
     pub stamp: Stamp,
 }
 
 /// A filled segment that is not yet visible to readers.
-pub struct LoadedSegment3 {
+pub struct LoadedSegment {
     pub segment: Segment,
     pub view: SegmentView,
     pub device_base: Addr,
@@ -95,15 +95,15 @@ pub struct LoadedSegment3 {
 /// FIFO queue of reported segments. Clones share the queue.
 #[derive(Clone, Default)]
 pub struct LoadedQueue {
-    queue: Arc<Mutex<VecDeque<LoadedSegment3>>>,
+    queue: Arc<Mutex<VecDeque<LoadedSegment>>>,
 }
 
 impl LoadedQueue {
-    pub fn report(&self, seg: LoadedSegment3) {
+    pub fn report(&self, seg: LoadedSegment) {
         lock(&self.queue).push_back(seg);
     }
 
-    pub fn drain(&self) -> Vec<LoadedSegment3> {
+    pub fn drain(&self) -> Vec<LoadedSegment> {
         lock(&self.queue).drain(..).collect()
     }
 
@@ -140,7 +140,7 @@ pub struct ReconcileOutcome {
 }
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
-pub struct GapReport3 {
+pub struct GapReport {
     pub slots_hidden: usize,
     pub reclaimed: usize,
 }

@@ -65,15 +65,15 @@ impl Attempt {
     }
 }
 
-enum Phase2 {
+enum Phase {
     Inactive,
     Initializing(Arc<Attempt>),
     Active,
 }
 
-struct State6 {
+struct State {
     index: Option<Arc<dyn Index>>,
-    phase: Phase2,
+    phase: Phase,
 }
 
 /// Marks the lifetime of one cycle. Dropping it ends the cycle scope, also while unwinding.
@@ -109,11 +109,11 @@ impl CycleObserver for TracingCycleObserver {
 
 pub struct IndexManager {
     index_id: IndexId,
-    state: Mutex<State6>,
+    state: Mutex<State>,
     observer: Arc<dyn CycleObserver>,
 }
 
-enum Role3 {
+enum Role {
     Done,
     Initializer(Arc<Attempt>),
     Waiter(Arc<Attempt>),
@@ -127,9 +127,9 @@ impl IndexManager {
     pub fn with_observer(index_id: IndexId, observer: Arc<dyn CycleObserver>) -> Self {
         IndexManager {
             index_id,
-            state: Mutex::new(State6 {
+            state: Mutex::new(State {
                 index: None,
-                phase: Phase2::Inactive,
+                phase: Phase::Inactive,
             }),
             observer,
         }
@@ -139,7 +139,7 @@ impl IndexManager {
         &self.index_id
     }
 
-    fn lock(&self) -> MutexGuard<'_, State6> {
+    fn lock(&self) -> MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(|e| e.into_inner())
     }
 
@@ -174,12 +174,12 @@ impl IndexManager {
             let mut state = self.lock();
             let index = state.index.clone().ok_or_else(|| self.unavailable())?;
             let role = match &state.phase {
-                Phase2::Active => Role3::Done,
-                Phase2::Initializing(attempt) => Role3::Waiter(Arc::clone(attempt)),
-                Phase2::Inactive => {
+                Phase::Active => Role::Done,
+                Phase::Initializing(attempt) => Role::Waiter(Arc::clone(attempt)),
+                Phase::Inactive => {
                     let attempt = Attempt::new();
-                    state.phase = Phase2::Initializing(Arc::clone(&attempt));
-                    Role3::Initializer(attempt)
+                    state.phase = Phase::Initializing(Arc::clone(&attempt));
+                    Role::Initializer(attempt)
                 }
             };
             (index, role)
@@ -189,9 +189,9 @@ impl IndexManager {
             reason,
         };
         match role {
-            Role3::Done => Ok(()),
-            Role3::Waiter(attempt) => attempt.wait().map_err(failed),
-            Role3::Initializer(attempt) => {
+            Role::Done => Ok(()),
+            Role::Waiter(attempt) => attempt.wait().map_err(failed),
+            Role::Initializer(attempt) => {
                 let outcome = match catch_unwind(AssertUnwindSafe(|| init(&index))) {
                     Ok(result) => result,
                     Err(_) => Err("init panicked".to_string()),
@@ -199,9 +199,9 @@ impl IndexManager {
                 {
                     let mut state = self.lock();
                     state.phase = if outcome.is_ok() {
-                        Phase2::Active
+                        Phase::Active
                     } else {
-                        Phase2::Inactive
+                        Phase::Inactive
                     };
                 }
                 attempt.finish(outcome.clone());
@@ -213,7 +213,7 @@ impl IndexManager {
     pub fn status(&self) -> ManagerStatus {
         let (index, active) = {
             let state = self.lock();
-            (state.index.clone(), matches!(state.phase, Phase2::Active))
+            (state.index.clone(), matches!(state.phase, Phase::Active))
         };
         ManagerStatus {
             index_id: self.index_id.clone(),

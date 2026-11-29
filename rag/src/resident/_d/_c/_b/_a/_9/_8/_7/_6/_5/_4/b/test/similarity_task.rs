@@ -6,8 +6,8 @@ fn types_are_send_sync() {
     assert_send_sync::<Scoring>();
     assert_send_sync::<Precision>();
     assert_send_sync::<SimilarityParams>();
-    assert_send_sync::<Candidate2>();
-    assert_send_sync::<SourceError2>();
+    assert_send_sync::<Candidate>();
+    assert_send_sync::<SourceError>();
     assert_send_sync::<SimilarityOutput>();
     assert_send_sync::<SimilarityError>();
 }
@@ -19,7 +19,7 @@ impl CandidateSource for Fixed {
         _: &Scope,
         _: Precision,
         _: &Extensions,
-    ) -> Result<Vec<Candidate2>, SourceError2> {
+    ) -> Result<Vec<Candidate>, SourceError> {
         Ok(self.0.clone())
     }
 }
@@ -31,12 +31,12 @@ impl CandidateSource for Failing {
         _: &Scope,
         _: Precision,
         _: &Extensions,
-    ) -> Result<Vec<Candidate2>, SourceError2> {
-        Err(SourceError2("boom".into()))
+    ) -> Result<Vec<Candidate>, SourceError> {
+        Err(SourceError("boom".into()))
     }
 }
-fn cand(id: u64, v: &[f32], stale: bool) -> Candidate2 {
-    Candidate2 {
+fn cand(id: u64, v: &[f32], stale: bool) -> Candidate {
+    Candidate {
         id: EntryId(id),
         vector: v.to_vec(),
         stale,
@@ -66,7 +66,7 @@ fn empty_query_vector_errors_before_source() {
 #[test]
 fn source_error_propagates() {
     let r = run_similarity(&Failing, &[vec![1.0]], &params());
-    assert_eq!(r.unwrap_err(), SimilarityError::Source(SourceError2("boom".into())));
+    assert_eq!(r.unwrap_err(), SimilarityError::Source(SourceError("boom".into())));
 }
 #[test]
 fn ranking_ties_stale_and_dimension() {

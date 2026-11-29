@@ -130,16 +130,16 @@ pub trait Measure: Send + Sync {
     fn time_probe(&self, combo: &Combination) -> Result<TimeProbe, MeasureError>;
 }
 /// Admits one measurement call at a time without holding a mutex while the call runs.
-struct Gate3 {
+struct Gate {
     busy: Mutex<bool>,
     freed: Condvar,
 }
 struct GateGuard<'a> {
-    gate: &'a Gate3,
+    gate: &'a Gate,
 }
-impl Gate3 {
+impl Gate {
     fn new() -> Self {
-        Gate3 {
+        Gate {
             busy: Mutex::new(false),
             freed: Condvar::new(),
         }
@@ -190,7 +190,7 @@ fn preflight<T>(
     let checked = precision(combo)?;
     Ok((n, checked))
 }
-fn incompatible6(text: String) -> DeviationOutcome {
+fn incompatible(text: String) -> DeviationOutcome {
     let text = if text.is_empty() {
         "combination cannot be processed".to_string()
     } else {
@@ -219,7 +219,7 @@ fn outcome_of(assessment: Assessment) -> DeviationOutcome {
     }
 }
 /// Judges a candidate score matrix against the cached reference.
-fn judge3(
+fn judge(
     workload: &Workload,
     references: &ReferenceCache,
     cfg: &DeviationConfig,

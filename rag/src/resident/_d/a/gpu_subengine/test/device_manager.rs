@@ -17,7 +17,7 @@ fn build(
     devices: Option<Vec<u32>>,
 ) -> Result<GpuDeviceManager, GpuError> {
     GpuDeviceManager::new(
-        Arc::clone(backend) as Arc<dyn GpuBackend3>,
+        Arc::clone(backend) as Arc<dyn GpuBackend>,
         shared(),
         manager_cfg(devices),
     )
@@ -121,7 +121,7 @@ fn the_configuration_is_validated_first() {
     let mut cfg = manager_cfg(None);
     cfg.gpu.worker_lanes = 0;
     let err = GpuDeviceManager::new(
-            Arc::clone(&backend) as Arc<dyn GpuBackend3>,
+            Arc::clone(&backend) as Arc<dyn GpuBackend>,
             shared(),
             cfg,
         )

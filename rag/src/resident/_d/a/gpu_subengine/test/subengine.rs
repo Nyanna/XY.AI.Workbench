@@ -168,7 +168,7 @@ fn model_rig() -> ModelRig {
     let backend = MockBackend::single();
     let sub = GpuSubengine::new(
             device(0),
-            Arc::clone(&backend) as Arc<dyn GpuBackend3>,
+            Arc::clone(&backend) as Arc<dyn GpuBackend>,
             shared_with(registry(&calls, descriptor(&dir, "bert"))),
             model_cfg(),
         )
@@ -261,7 +261,7 @@ fn new_validates_before_it_touches_the_backend() {
     cfg.default_dtype = DType::BF16;
     let err = GpuSubengine::new(
             device(0),
-            Arc::clone(&backend) as Arc<dyn GpuBackend3>,
+            Arc::clone(&backend) as Arc<dyn GpuBackend>,
             shared(),
             cfg,
         )
@@ -275,7 +275,7 @@ fn new_reports_a_failed_capability_detection() {
     lock(&backend.no_context).insert(0);
     let err = GpuSubengine::new(
             device(0),
-            Arc::clone(&backend) as Arc<dyn GpuBackend3>,
+            Arc::clone(&backend) as Arc<dyn GpuBackend>,
             shared(),
             config(),
         )
@@ -393,7 +393,7 @@ fn the_scorer_is_registered_at_activation_but_not_loaded_without_its_kernel() {
     let shared = shared();
     let sub = GpuSubengine::new(
             device(0),
-            Arc::clone(&backend) as Arc<dyn GpuBackend3>,
+            Arc::clone(&backend) as Arc<dyn GpuBackend>,
             shared.clone(),
             config(),
         )

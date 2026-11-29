@@ -1,26 +1,26 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Condvar, Mutex, PoisonError};
 use log::warn;
-use super::backend::GpuBackend3;
+use super::backend::GpuBackend;
 use super::config::GpuConfig;
 use super::deps::*;
 use super::error::GpuError;
 /// Result of a successful reservation; lives as long as the arenas.
-pub(super) struct Reserved2 {
+pub(super) struct Reserved {
     regions: HashMap<ArenaKind, AccessRegion>,
     bookkeeping: Arc<Bookkeeping>,
     allocators: Arc<AllocatorSet>,
     weights: Arena,
 }
-impl Reserved2 {
+impl Reserved {
     pub(super) fn allocators(&self) -> &Arc<AllocatorSet> {
         &self.allocators
     }
 }
-enum Phase3 {
+enum Phase {
     Idle,
     Reserving,
-    Ready(Arc<Reserved2>),
+    Ready(Arc<Reserved>),
 }
 /// Resets a reservation that did not finish, so that waiters and later calls retry.
 struct ReserveGuard<'a> {
@@ -30,7 +30,7 @@ struct ReserveGuard<'a> {
 impl Drop for ReserveGuard<'_> {
     fn drop(&mut self) {
         if self.armed {
-            *lock(&self.owner.phase) = Phase3::Idle;
+            *lock(&self.owner.phase) = Phase::Idle;
             self.owner.changed.notify_all();
         }
     }
@@ -41,7 +41,7 @@ pub struct WeightSet {
     weights: LoadedWeights,
     extent: Option<RegionHandle>,
     bytes: u64,
-    owner: Option<Arc<Reserved2>>,
+    owner: Option<Arc<Reserved>>,
 }
 impl WeightSet {
     pub fn tensors(&self) -> &LoadedWeights {
@@ -68,14 +68,14 @@ impl Drop for WeightSet {
 /// Manages the VRAM of one GPU: reserves the six arenas once and places model weights.
 pub struct VramManager {
     ordinal: u32,
-    backend: Arc<dyn GpuBackend3>,
+    backend: Arc<dyn GpuBackend>,
     capacities: ArenaCapacities,
     headroom: u64,
     generations: u32,
-    phase: Mutex<Phase3>,
+    phase: Mutex<Phase>,
     changed: Condvar,
 }
-fn align_up5(value: u64) -> Option<u64> {
+fn align_up(value: u64) -> Option<u64> {
     value.checked_add(WEIGHT_ALIGN - 1).map(|v| v & !(WEIGHT_ALIGN - 1))
 }
 /// End of the last selected tensor under the layout rule of `WeightFile::copy_to_arena`,
@@ -86,7 +86,7 @@ fn required_size(file: &WeightFile, select: &dyn Fn(&str) -> bool) -> Option<u64
         if !select(&info.name) {
             continue;
         }
-        let start = align_up5(cursor)?;
+        let start = align_up(cursor)?;
         cursor = start.checked_add(info.data_end - info.data_begin)?;
     }
     Some(cursor)
@@ -94,7 +94,7 @@ fn required_size(file: &WeightFile, select: &dyn Fn(&str) -> bool) -> Option<u64
 impl VramManager {
     pub(super) fn new(
         ordinal: u32,
-        backend: Arc<dyn GpuBackend3>,
+        backend: Arc<dyn GpuBackend>,
         cfg: &GpuConfig,
     ) -> Arc<Self> {
         Arc::new(VramManager {
@@ -103,7 +103,7 @@ impl VramManager {
             capacities: cfg.arenas,
             headroom: cfg.headroom,
             generations: cfg.generations.max(1),
-            phase: Mutex::new(Phase3::Idle),
+            phase: Mutex::new(Phase::Idle),
             changed: Condvar::new(),
         })
     }
@@ -115,42 +115,42 @@ impl VramManager {
         self.reserved().map(|_| ())
     }
     pub fn arenas_ready(&self) -> bool {
-        matches!(&* lock(& self.phase), Phase3::Ready(_))
+        matches!(&* lock(& self.phase), Phase::Ready(_))
     }
     /// Region of a reserved arena (clone); `None` before `ensure_arenas`.
     pub fn arena_region(&self, kind: ArenaKind) -> Option<AccessRegion> {
         match &*lock(&self.phase) {
-            Phase3::Ready(r) => r.regions.get(&kind).cloned(),
+            Phase::Ready(r) => r.regions.get(&kind).cloned(),
             _ => None,
         }
     }
-    pub(super) fn reserved(&self) -> Result<Arc<Reserved2>, GpuError> {
+    pub(super) fn reserved(&self) -> Result<Arc<Reserved>, GpuError> {
         let mut phase = lock(&self.phase);
         loop {
             match &*phase {
-                Phase3::Ready(r) => return Ok(Arc::clone(r)),
-                Phase3::Reserving => {
+                Phase::Ready(r) => return Ok(Arc::clone(r)),
+                Phase::Reserving => {
                     phase = self
                         .changed
                         .wait(phase)
                         .unwrap_or_else(PoisonError::into_inner);
                 }
-                Phase3::Idle => break,
+                Phase::Idle => break,
             }
         }
-        *phase = Phase3::Reserving;
+        *phase = Phase::Reserving;
         drop(phase);
         let mut guard = ReserveGuard {
             owner: self,
             armed: true,
         };
         let reserved = Arc::new(self.reserve_all()?);
-        *lock(&self.phase) = Phase3::Ready(Arc::clone(&reserved));
+        *lock(&self.phase) = Phase::Ready(Arc::clone(&reserved));
         guard.armed = false;
         self.changed.notify_all();
         Ok(reserved)
     }
-    fn reserve_all(&self) -> Result<Reserved2, GpuError> {
+    fn reserve_all(&self) -> Result<Reserved, GpuError> {
         let query = self.backend.memory_query(self.ordinal);
         let budget = Budget::from_query(
                 &*query,
@@ -181,7 +181,7 @@ impl VramManager {
                 &[(weights, DeviceKind::Gpu), (segments, DeviceKind::Gpu)],
             )
             .map_err(|e| GpuError::InvalidConfig(e.to_string()))?;
-        Ok(Reserved2 {
+        Ok(Reserved {
             regions,
             bookkeeping,
             allocators: Arc::new(allocators),
@@ -216,7 +216,7 @@ impl VramManager {
                 }),
             );
         }
-        let reserve_len = align_up5(required).ok_or_else(overflow)?;
+        let reserve_len = align_up(required).ok_or_else(overflow)?;
         let allocator = reserved
             .allocators
             .shared(ArenaKind::Weights)
@@ -258,7 +258,7 @@ impl VramManager {
     /// Sum of the live extent sizes.
     pub fn weights_used(&self) -> u64 {
         match &*lock(&self.phase) {
-            Phase3::Ready(r) => r.bookkeeping.live_bytes(ArenaKind::Weights),
+            Phase::Ready(r) => r.bookkeeping.live_bytes(ArenaKind::Weights),
             _ => 0,
         }
     }

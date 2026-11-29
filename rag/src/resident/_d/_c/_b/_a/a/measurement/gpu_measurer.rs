@@ -11,8 +11,8 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::device_
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::layout::DType;
 use super::bench_workload::{DeviationConfig, Workload};
 use super::{
-    incompatible6, judge3, lock, preflight, sample_ns, Combination, DeviationOutcome,
-    Gate3, Hooks, Measure, MeasureConfig, MeasureError, ReferenceCache, TimeProbe,
+    incompatible, judge, lock, preflight, sample_ns, Combination, DeviationOutcome,
+    Gate, Hooks, Measure, MeasureConfig, MeasureError, ReferenceCache, TimeProbe,
     GPU_FLUSH_BYTES, GPU_WARMUP_NS, MAX_REPS, MIN_REPS, MIN_SAMPLE_NS,
 };
 /// Slots of the first warm-up launch, before the launch rate is known.
@@ -82,7 +82,7 @@ impl Plan {
         }
     }
 }
-struct GpuState3 {
+struct GpuState {
     lane: Lane,
     plans: HashMap<(String, usize), Plan>,
     warmed: bool,
@@ -100,8 +100,8 @@ pub struct GpuMeasurer<const DIM: usize> {
     cfg: MeasureConfig,
     hooks: Hooks,
     docs: u32,
-    gate: Gate3,
-    state: Mutex<GpuState3>,
+    gate: Gate,
+    state: Mutex<GpuState>,
     references: ReferenceCache,
 }
 fn dtype_of(value: &Value) -> Option<DType> {
@@ -193,8 +193,8 @@ impl<const DIM: usize> GpuMeasurer<DIM> {
             cfg,
             hooks,
             docs,
-            gate: Gate3::new(),
-            state: Mutex::new(GpuState3 {
+            gate: Gate::new(),
+            state: Mutex::new(GpuState {
                 lane,
                 plans: HashMap::new(),
                 warmed: false,
@@ -207,7 +207,7 @@ impl<const DIM: usize> GpuMeasurer<DIM> {
     /// complete when this returns. Returns the event time of the launch if `timed`.
     fn launch(
         &self,
-        st: &mut GpuState3,
+        st: &mut GpuState,
         dtype: DType,
         params: &KernelParams,
         timed: bool,
@@ -328,14 +328,14 @@ impl<const DIM: usize> Measure for GpuMeasurer<DIM> {
         let max_queries = self.workload.config().max_queries;
         let (n, dtype) = match preflight(combo, max_queries, gpu_dtype) {
             Ok(checked) => checked,
-            Err(text) => return Ok(incompatible6(text)),
+            Err(text) => return Ok(incompatible(text)),
         };
         let dev_cfg = self.cfg.deviation_config()?;
         let scores = self
             .warm_up(dtype, n, false)
             .and_then(|_| self.execute(dtype, n))
             .map_err(|e| e.cause_text());
-        judge3(
+        judge(
             &self.workload,
             &self.references,
             &dev_cfg,

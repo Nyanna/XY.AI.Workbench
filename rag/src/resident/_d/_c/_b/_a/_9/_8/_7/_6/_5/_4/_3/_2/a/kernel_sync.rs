@@ -35,7 +35,7 @@ pub enum ChangeError {
     Cancelled,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SyncError2 {
+pub enum SyncError {
     Closed,
     QueueFull,
 }
@@ -49,7 +49,7 @@ pub enum ChangeStatus {
 const PHASE_PENDING: u8 = 0;
 const PHASE_RUNNING: u8 = 1;
 const PHASE_CANCELLED: u8 = 2;
-struct Entry3 {
+struct Entry {
     phase: AtomicU8,
     change: Mutex<Option<Change>>,
     status: Mutex<ChangeStatus>,
@@ -57,7 +57,7 @@ struct Entry3 {
     signal: EventSignal,
     live: Arc<AtomicUsize>,
 }
-impl Entry3 {
+impl Entry {
     fn finish(&self, status: ChangeStatus) {
         *self.status.lock() = status;
         self.signal.signal();
@@ -96,7 +96,7 @@ impl Entry3 {
     }
 }
 pub struct ChangeHandle {
-    entry: Arc<Entry3>,
+    entry: Arc<Entry>,
 }
 impl ChangeHandle {
     pub fn status(&self) -> ChangeStatus {
@@ -110,7 +110,7 @@ impl ChangeHandle {
     }
 }
 struct LaneState {
-    queue: SegQueue<Arc<Entry3>>,
+    queue: SegQueue<Arc<Entry>>,
     live: Arc<AtomicUsize>,
     open: AtomicBool,
 }
@@ -163,9 +163,9 @@ impl KernelSync {
         &self,
         lane: &Lane,
         change: Change,
-    ) -> Result<ChangeHandle, SyncError2> {
+    ) -> Result<ChangeHandle, SyncError> {
         if self.closed.load(Ordering::Acquire) {
-            return Err(SyncError2::Closed);
+            return Err(SyncError::Closed);
         }
         let state = self.lane_state_or_insert(lane_key(lane));
         let reserved = state
@@ -176,10 +176,10 @@ impl KernelSync {
                 |n| { if n < self.capacity { Some(n + 1) } else { None } },
             );
         if reserved.is_err() {
-            return Err(SyncError2::QueueFull);
+            return Err(SyncError::QueueFull);
         }
         let (event, signal) = Event::cpu();
-        let entry = Arc::new(Entry3 {
+        let entry = Arc::new(Entry {
             phase: AtomicU8::new(PHASE_PENDING),
             change: Mutex::new(Some(change)),
             status: Mutex::new(ChangeStatus::Pending),
@@ -190,7 +190,7 @@ impl KernelSync {
         state.queue.push(entry.clone());
         if self.closed.load(Ordering::Acquire) {
             entry.try_cancel();
-            return Err(SyncError2::Closed);
+            return Err(SyncError::Closed);
         }
         Ok(ChangeHandle { entry })
     }

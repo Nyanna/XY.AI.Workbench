@@ -1,9 +1,9 @@
 use std::fmt;
 use std::sync::{Condvar, Mutex, MutexGuard};
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::a::gpu_backend::{
-    GpuBackend2, PinnedBuffer,
+    GpuBackend, PinnedBuffer,
 };
-use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::a::memory_backend::BackendError2;
+use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::a::memory_backend::BackendError;
 pub use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::a::memory_backend::TransferDirection;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::arenas::{
     Arena, ArenaKind,
@@ -30,7 +30,7 @@ pub enum StagingError {
     InvalidSlot,
     Transfer(TransferError),
     InvalidConfig,
-    Backend(BackendError2),
+    Backend(BackendError),
 }
 impl fmt::Display for TransferError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -50,39 +50,39 @@ impl fmt::Display for StagingError {
     }
 }
 impl std::error::Error for StagingError {}
-enum Payload3 {
+enum Payload {
     Heap(Box<[u8]>),
     Pinned(PinnedBuffer),
 }
-impl Payload3 {
+impl Payload {
     fn bytes_mut(&mut self) -> &mut [u8] {
         match self {
-            Payload3::Heap(bytes) => bytes,
-            Payload3::Pinned(buffer) => buffer.as_mut_slice(),
+            Payload::Heap(bytes) => bytes,
+            Payload::Pinned(buffer) => buffer.as_mut_slice(),
         }
     }
     fn as_mut_ptr(&mut self) -> *mut u8 {
         self.bytes_mut().as_mut_ptr()
     }
 }
-struct Slot8 {
+struct Slot {
     state: SlotState,
     event: Option<Event>,
     seq: u64,
-    payload: Payload3,
+    payload: Payload,
 }
-struct Inner7 {
-    slots: Vec<Slot8>,
+struct Inner {
+    slots: Vec<Slot>,
     last: usize,
     next_seq: u64,
 }
 pub struct StagingRing {
     slot_size: usize,
-    inner: Mutex<Inner7>,
+    inner: Mutex<Inner>,
     /// Signalled when a slot is released or starts a transfer.
     changed: Condvar,
 }
-impl Inner7 {
+impl Inner {
     fn reclaim(&mut self) {
         for slot in self.slots.iter_mut() {
             if slot.state != SlotState::InFlight {
@@ -105,7 +105,7 @@ impl Inner7 {
             .min_by_key(|(_, s)| s.seq)
             .and_then(|(i, s)| s.event.clone().map(|e| (i, s.seq, e)))
     }
-    fn occupied_mut(&mut self, slot: SlotId) -> Result<&mut Slot8, StagingError> {
+    fn occupied_mut(&mut self, slot: SlotId) -> Result<&mut Slot, StagingError> {
         match self.slots.get_mut(slot.0) {
             Some(s) if s.state == SlotState::Occupied => Ok(s),
             _ => Err(StagingError::InvalidSlot),
@@ -121,16 +121,16 @@ impl StagingRing {
             return Err(StagingError::InvalidConfig);
         }
         let slots = (0..slot_count)
-            .map(|_| Slot8 {
+            .map(|_| Slot {
                 state: SlotState::Free,
                 event: None,
                 seq: 0,
-                payload: Payload3::Heap(vec![0u8; slot_size].into_boxed_slice()),
+                payload: Payload::Heap(vec![0u8; slot_size].into_boxed_slice()),
             })
             .collect();
         Ok(StagingRing {
             slot_size,
-            inner: Mutex::new(Inner7 {
+            inner: Mutex::new(Inner {
                 slots,
                 last: slot_count - 1,
                 next_seq: 0,
@@ -151,7 +151,7 @@ impl StagingRing {
     }
     /// Slots backed by pinned host memory, so uploads from a slot stay asynchronous.
     pub fn pinned(
-        backend: &GpuBackend2,
+        backend: &GpuBackend,
         slot_count: usize,
         slot_size: usize,
     ) -> Result<StagingRing, StagingError> {
@@ -164,16 +164,16 @@ impl StagingRing {
                 .allocate_pinned(slot_size)
                 .map_err(StagingError::Backend)?;
             slots
-                .push(Slot8 {
+                .push(Slot {
                     state: SlotState::Free,
                     event: None,
                     seq: 0,
-                    payload: Payload3::Pinned(buffer),
+                    payload: Payload::Pinned(buffer),
                 });
         }
         Ok(StagingRing {
             slot_size,
-            inner: Mutex::new(Inner7 {
+            inner: Mutex::new(Inner {
                 slots,
                 last: slot_count - 1,
                 next_seq: 0,
@@ -181,7 +181,7 @@ impl StagingRing {
             changed: Condvar::new(),
         })
     }
-    fn lock(&self) -> MutexGuard<'_, Inner7> {
+    fn lock(&self) -> MutexGuard<'_, Inner> {
         self.inner.lock().unwrap_or_else(|p| p.into_inner())
     }
     pub fn slot_count(&self) -> usize {

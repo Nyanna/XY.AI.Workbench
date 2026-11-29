@@ -20,15 +20,15 @@ pub(crate) mod fixture;
 pub use services::{GpuServices, StructureGuard, StructureLock};
 pub use slot_services::SlotUpdates;
 pub use types::{
-    EnsureReport, GapReport3, GpuIndexStats, GpuManagerConfig, GpuManagerError,
-    LoadedBinding, LoadedQueue, LoadedSegment3, MirrorItem, MirrorReport,
+    EnsureReport, GapReport, GpuIndexStats, GpuManagerConfig, GpuManagerError,
+    LoadedBinding, LoadedQueue, LoadedSegment, MirrorItem, MirrorReport,
     ReconcileOutcome, ReleasedSegment, VramTable,
 };
 use deps::*;
-use state::{Inner8, State10};
+use state::{Inner, State};
 /// Memory manager of one index. All methods take `&self` and may be called from any thread.
 pub struct GpuManager {
-    inner: Arc<Inner8>,
+    inner: Arc<Inner>,
 }
 impl GpuManager {
     /// Validates only. Loads nothing, allocates nothing and does not call `LazyIndex::get`.
@@ -62,7 +62,7 @@ impl GpuManager {
         }
         let row_bytes = cfg.dim as usize * cfg.dtype.size_in_bytes();
         Ok(GpuManager {
-            inner: Arc::new(Inner8 {
+            inner: Arc::new(Inner {
                 services,
                 index,
                 resolver,
@@ -71,7 +71,7 @@ impl GpuManager {
                 cfg,
                 slot_bytes,
                 row_bytes,
-                state: Mutex::new(State10::default()),
+                state: Mutex::new(State::default()),
                 place_lock: Mutex::new(()),
                 deferred: Mutex::new(Vec::new()),
                 sync: Mutex::new(None),
@@ -97,7 +97,7 @@ impl GpuManager {
     }
     /// Live bytes of the eviction view.
     pub fn resident_bytes(&self) -> u64 {
-        self.inner.services.eviction().bytes(Tier2::Vram)
+        self.inner.services.eviction().bytes(Tier::Vram)
     }
     pub fn pending_updates(&self) -> usize {
         self.inner.services.updates().depth()
@@ -123,7 +123,7 @@ impl GpuManager {
                 })?;
             (Arc::clone(&record.assignment), slot - record.first_slot)
         };
-        assignment.lookup(Slot5(local))
+        assignment.lookup(Slot(local))
     }
 }
 #[cfg(test)]

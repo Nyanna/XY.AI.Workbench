@@ -58,7 +58,7 @@ struct CpuState {
     cv: Condvar,
 }
 #[derive(Debug)]
-struct GpuState2 {
+struct GpuState {
     device: u32,
     backend: Box<dyn GpuEventBackend>,
     completed: AtomicBool,
@@ -75,15 +75,15 @@ struct MockState {
     cv: Condvar,
 }
 #[derive(Debug)]
-enum Inner3 {
+enum Inner {
     Cpu(Arc<CpuState>),
-    Gpu(GpuState2),
+    Gpu(GpuState),
     Mock(Arc<MockState>),
 }
 /// Opaque completion marker. Clones share the same underlying marker.
 #[derive(Clone)]
 pub struct Event {
-    inner: Arc<Inner3>,
+    inner: Arc<Inner>,
 }
 impl Event {
     pub fn cpu() -> (Event, EventSignal) {
@@ -92,14 +92,14 @@ impl Event {
             cv: Condvar::new(),
         });
         let event = Event {
-            inner: Arc::new(Inner3::Cpu(state.clone())),
+            inner: Arc::new(Inner::Cpu(state.clone())),
         };
         (event, EventSignal { state })
     }
     pub fn gpu(device: u32, backend: Box<dyn GpuEventBackend>) -> Event {
         Event {
             inner: Arc::new(
-                Inner3::Gpu(GpuState2 {
+                Inner::Gpu(GpuState {
                     device,
                     backend,
                     completed: AtomicBool::new(false),
@@ -113,14 +113,14 @@ impl Event {
             cv: Condvar::new(),
         });
         let event = Event {
-            inner: Arc::new(Inner3::Mock(state.clone())),
+            inner: Arc::new(Inner::Mock(state.clone())),
         };
         (event, MockEventControl { state })
     }
     pub fn is_complete(&self) -> Result<bool, EventError> {
         match &*self.inner {
-            Inner3::Cpu(s) => Ok(*lock(&s.done)),
-            Inner3::Gpu(g) => {
+            Inner::Cpu(s) => Ok(*lock(&s.done)),
+            Inner::Gpu(g) => {
                 if g.completed.load(Ordering::Acquire) {
                     return Ok(true);
                 }
@@ -133,7 +133,7 @@ impl Event {
                     Err(cause) => Err(gpu_error(g.device, cause)),
                 }
             }
-            Inner3::Mock(m) => {
+            Inner::Mock(m) => {
                 match &*lock(&m.status) {
                     MockStatus::Pending => Ok(false),
                     MockStatus::Complete => Ok(true),
@@ -144,14 +144,14 @@ impl Event {
     }
     pub fn wait(&self) -> Result<(), EventError> {
         match &*self.inner {
-            Inner3::Cpu(s) => {
+            Inner::Cpu(s) => {
                 let mut done = lock(&s.done);
                 while !*done {
                     done = s.cv.wait(done).unwrap_or_else(|e| e.into_inner());
                 }
                 Ok(())
             }
-            Inner3::Gpu(g) => {
+            Inner::Gpu(g) => {
                 if g.completed.load(Ordering::Acquire) {
                     return Ok(());
                 }
@@ -163,7 +163,7 @@ impl Event {
                     Err(cause) => Err(gpu_error(g.device, cause)),
                 }
             }
-            Inner3::Mock(m) => {
+            Inner::Mock(m) => {
                 let mut status = lock(&m.status);
                 loop {
                     match &*status {
@@ -182,7 +182,7 @@ impl Event {
     }
     pub fn device(&self) -> DeviceHandle {
         match &*self.inner {
-            Inner3::Gpu(g) => DeviceHandle::Gpu(g.device),
+            Inner::Gpu(g) => DeviceHandle::Gpu(g.device),
             _ => DeviceHandle::Cpu,
         }
     }

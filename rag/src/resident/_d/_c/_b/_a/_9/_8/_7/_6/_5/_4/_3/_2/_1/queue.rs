@@ -5,32 +5,32 @@ use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, AtomicUsize};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 use crossbeam::epoch::{self, Atomic, Guard, Owned, Shared};
-const PENDING2: u8 = 0;
+const PENDING: u8 = 0;
 const RUNNING: u8 = 1;
 const SUCCEEDED: u8 = 2;
 const FAILED: u8 = 3;
 const ABANDONED: u8 = 4;
 /// Item lifecycle. Transitions only forward.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum State2 {
+pub enum State {
     Pending,
     Running,
     Succeeded,
     Failed,
     Abandoned,
 }
-impl State2 {
-    fn from_raw(raw: u8) -> State2 {
+impl State {
+    fn from_raw(raw: u8) -> State {
         match raw {
-            PENDING2 => State2::Pending,
-            RUNNING => State2::Running,
-            SUCCEEDED => State2::Succeeded,
-            FAILED => State2::Failed,
-            _ => State2::Abandoned,
+            PENDING => State::Pending,
+            RUNNING => State::Running,
+            SUCCEEDED => State::Succeeded,
+            FAILED => State::Failed,
+            _ => State::Abandoned,
         }
     }
     pub fn is_final(self) -> bool {
-        matches!(self, State2::Succeeded | State2::Failed | State2::Abandoned)
+        matches!(self, State::Succeeded | State::Failed | State::Abandoned)
     }
 }
 /// Per-instance notification channels.
@@ -40,21 +40,21 @@ pub enum Channel {
     Completed,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ResultError2 {
+pub enum ResultError {
     NotReady,
     Taken,
     Abandoned,
 }
 /// Epoch counter with parking support. Bumping never blocks unless a waiter exists.
-struct Notifier2 {
+struct Notifier {
     epoch: AtomicU64,
     waiters: AtomicUsize,
     lock: Mutex<()>,
     cv: Condvar,
 }
-impl Notifier2 {
+impl Notifier {
     fn new() -> Self {
-        Notifier2 {
+        Notifier {
             epoch: AtomicU64::new(0),
             waiters: AtomicUsize::new(0),
             lock: Mutex::new(()),
@@ -107,8 +107,8 @@ impl Notifier2 {
     }
 }
 struct Channels {
-    available: Notifier2,
-    completed: Notifier2,
+    available: Notifier,
+    completed: Notifier,
 }
 struct Item<M, P, R, E> {
     meta: M,
@@ -116,7 +116,7 @@ struct Item<M, P, R, E> {
     payload: UnsafeCell<Option<P>>,
     result: UnsafeCell<Option<Result<R, E>>>,
     result_taken: AtomicBool,
-    notifier: Notifier2,
+    notifier: Notifier,
 }
 unsafe impl<M: Send + Sync, P: Send, R: Send, E: Send> Send for Item<M, P, R, E> {}
 unsafe impl<M: Send + Sync, P: Send, R: Send, E: Send> Sync for Item<M, P, R, E> {}
@@ -125,7 +125,7 @@ impl<M, P, R, E> Item<M, P, R, E> {
         self.state.load(Acquire)
     }
     fn try_claim(&self) -> bool {
-        self.state.compare_exchange(PENDING2, RUNNING, SeqCst, Relaxed).is_ok()
+        self.state.compare_exchange(PENDING, RUNNING, SeqCst, Relaxed).is_ok()
     }
 }
 struct Node<M, P, R, E> {
@@ -164,8 +164,8 @@ where
             tail,
             pending: AtomicUsize::new(0),
             channels: Arc::new(Channels {
-                available: Notifier2::new(),
-                completed: Notifier2::new(),
+                available: Notifier::new(),
+                completed: Notifier::new(),
             }),
         }
     }
@@ -173,11 +173,11 @@ where
     pub fn push(&self, meta: M, payload: P) -> Ticket<M, P, R, E> {
         let item = Arc::new(Item {
             meta,
-            state: AtomicU8::new(PENDING2),
+            state: AtomicU8::new(PENDING),
             payload: UnsafeCell::new(Some(payload)),
             result: UnsafeCell::new(None),
             result_taken: AtomicBool::new(false),
-            notifier: Notifier2::new(),
+            notifier: Notifier::new(),
         });
         self.pending.fetch_add(1, SeqCst);
         {
@@ -214,23 +214,23 @@ where
         Ticket { item }
     }
     /// Claim the oldest Pending item.
-    pub fn take(&self) -> Option<Claim2<M, P, R, E>> {
+    pub fn take(&self) -> Option<Claim<M, P, R, E>> {
         self.take_where(|_| true)
     }
     /// Claim the oldest Pending item accepted by `pred`.
     pub fn take_where<F: FnMut(&M) -> bool>(
         &self,
         mut pred: F,
-    ) -> Option<Claim2<M, P, R, E>> {
+    ) -> Option<Claim<M, P, R, E>> {
         let guard = &epoch::pin();
         let head = self.head.load(Acquire, guard);
         let mut cur = unsafe { head.deref() }.next.load(Acquire, guard);
         while let Some(node) = unsafe { cur.as_ref() } {
             if let Some(item) = node.item.as_ref() {
-                if item.state() == PENDING2 && pred(&item.meta) && item.try_claim() {
+                if item.state() == PENDING && pred(&item.meta) && item.try_claim() {
                     self.pending.fetch_sub(1, SeqCst);
                     let payload = unsafe { (*item.payload.get()).take() };
-                    let claim = Claim2 {
+                    let claim = Claim {
                         item: item.clone(),
                         payload,
                         channels: self.channels.clone(),
@@ -254,7 +254,7 @@ where
                 return;
             };
             if let Some(item) = next_ref.item.as_ref() {
-                if item.state() == PENDING2 {
+                if item.state() == PENDING {
                     return;
                 }
             }
@@ -282,7 +282,7 @@ where
     pub fn wait_change(&self, ch: Channel, seen: u64, timeout: Option<Duration>) -> u64 {
         self.notifier(ch).wait_change(seen, timeout)
     }
-    fn notifier(&self, ch: Channel) -> &Notifier2 {
+    fn notifier(&self, ch: Channel) -> &Notifier {
         match ch {
             Channel::Available => &self.channels.available,
             Channel::Completed => &self.channels.completed,
@@ -311,7 +311,7 @@ impl<M, P, R, E> Drop for Queue<M, P, R, E> {
                 if let Some(item) = owned.item.as_ref() {
                     if item
                         .state
-                        .compare_exchange(PENDING2, ABANDONED, SeqCst, Relaxed)
+                        .compare_exchange(PENDING, ABANDONED, SeqCst, Relaxed)
                         .is_ok()
                     {
                         drop((*item.payload.get()).take());
@@ -334,30 +334,30 @@ impl<M, P, R, E> Clone for Ticket<M, P, R, E> {
     }
 }
 impl<M, P, R, E> Ticket<M, P, R, E> {
-    pub fn state(&self) -> State2 {
-        State2::from_raw(self.item.state())
+    pub fn state(&self) -> State {
+        State::from_raw(self.item.state())
     }
     pub fn meta(&self) -> &M {
         &self.item.meta
     }
     /// Move the result out (once).
-    pub fn take_result(&self) -> Result<Result<R, E>, ResultError2> {
+    pub fn take_result(&self) -> Result<Result<R, E>, ResultError> {
         match self.item.state() {
-            PENDING2 | RUNNING => Err(ResultError2::NotReady),
-            ABANDONED => Err(ResultError2::Abandoned),
+            PENDING | RUNNING => Err(ResultError::NotReady),
+            ABANDONED => Err(ResultError::Abandoned),
             _ => {
                 if self.item.result_taken.swap(true, SeqCst) {
-                    return Err(ResultError2::Taken);
+                    return Err(ResultError::Taken);
                 }
                 match unsafe { (*self.item.result.get()).take() } {
                     Some(result) => Ok(result),
-                    None => Err(ResultError2::Taken),
+                    None => Err(ResultError::Taken),
                 }
             }
         }
     }
     /// Block until the item is final or the timeout expires.
-    pub fn wait(&self, timeout: Option<Duration>) -> State2 {
+    pub fn wait(&self, timeout: Option<Duration>) -> State {
         let deadline = timeout.and_then(|t| Instant::now().checked_add(t));
         loop {
             let seen = self.item.notifier.epoch();
@@ -380,13 +380,13 @@ impl<M, P, R, E> Ticket<M, P, R, E> {
     }
 }
 /// Exclusive consumer-side ownership of one Running item.
-pub struct Claim2<M, P, R, E> {
+pub struct Claim<M, P, R, E> {
     item: Arc<Item<M, P, R, E>>,
     payload: Option<P>,
     channels: Arc<Channels>,
     done: bool,
 }
-impl<M, P, R, E> Claim2<M, P, R, E> {
+impl<M, P, R, E> Claim<M, P, R, E> {
     pub fn meta(&self) -> &M {
         &self.item.meta
     }
@@ -414,7 +414,7 @@ impl<M, P, R, E> Claim2<M, P, R, E> {
         self.channels.completed.bump();
     }
 }
-impl<M, P, R, E> Drop for Claim2<M, P, R, E> {
+impl<M, P, R, E> Drop for Claim<M, P, R, E> {
     fn drop(&mut self) {
         self.finish(ABANDONED, None);
     }

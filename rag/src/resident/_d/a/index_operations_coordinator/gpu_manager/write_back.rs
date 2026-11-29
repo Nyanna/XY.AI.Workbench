@@ -1,7 +1,7 @@
 //! Write-back of processed GPU results and the index wrapper for the Communication-Slot.
 use std::sync::{Arc, TryLockError};
 use super::deps::*;
-use super::state::{entry_ref, Inner8};
+use super::state::{entry_ref, Inner};
 use super::types::*;
 use super::GpuManager;
 impl GpuManager {
@@ -78,7 +78,7 @@ impl GpuManager {
         )
     }
 }
-impl Inner8 {
+impl Inner {
     /// Called after a successful index write through the wrapper. The residency mutex may be
     /// held by the caller of the wrapper, so it is never waited for: a busy mutex defers the
     /// decision to `SlotUpdates::apply`, which receives the directory.
@@ -98,7 +98,7 @@ impl Inner8 {
 }
 /// Forwards every call; adds the bind of GPU-built entries after a write.
 struct MirroredIndex {
-    inner: Arc<Inner8>,
+    inner: Arc<Inner>,
     base: Arc<dyn Index>,
 }
 impl Index for MirroredIndex {
@@ -114,7 +114,7 @@ impl Index for MirroredIndex {
     fn stamps(&self) -> Vec<(EntryId, Stamp)> {
         self.base.stamps()
     }
-    fn read(&self, id: EntryId) -> Payload2 {
+    fn read(&self, id: EntryId) -> Payload {
         self.base.read(id)
     }
     fn write(&self, id: EntryId, payload: PayloadRef<'_>) -> Result<Stamp, IndexError> {
@@ -138,7 +138,7 @@ impl Index for MirroredIndex {
     fn subscribe(&self) -> StampObserver {
         self.base.subscribe()
     }
-    fn summary(&self, node: NodeId) -> Result<Summary2, IndexError> {
+    fn summary(&self, node: NodeId) -> Result<Summary, IndexError> {
         self.base.summary(node)
     }
     fn children(&self, node: NodeId) -> Result<Vec<NodeId>, IndexError> {

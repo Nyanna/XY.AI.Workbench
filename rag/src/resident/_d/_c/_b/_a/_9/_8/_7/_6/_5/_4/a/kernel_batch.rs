@@ -181,7 +181,7 @@ pub trait BatchExecutor: Send + Sync {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum BatchError3 {
+pub enum BatchError {
     UnknownBatch(BatchId),
     InvalidSpec(String),
     /// A run is already in flight.
@@ -193,20 +193,20 @@ pub enum BatchError3 {
     Executor(String),
 }
 
-impl fmt::Display for BatchError3 {
+impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            BatchError3::UnknownBatch(id) => write!(f, "unknown batch {}", id.0),
-            BatchError3::InvalidSpec(msg) => write!(f, "invalid batch spec: {msg}"),
-            BatchError3::Busy => write!(f, "batch is running"),
-            BatchError3::NeedsRanges => write!(f, "batch needs new ranges"),
-            BatchError3::AlreadyFinished => write!(f, "batch already finished"),
-            BatchError3::Executor(msg) => write!(f, "executor failed: {msg}"),
+            BatchError::UnknownBatch(id) => write!(f, "unknown batch {}", id.0),
+            BatchError::InvalidSpec(msg) => write!(f, "invalid batch spec: {msg}"),
+            BatchError::Busy => write!(f, "batch is running"),
+            BatchError::NeedsRanges => write!(f, "batch needs new ranges"),
+            BatchError::AlreadyFinished => write!(f, "batch already finished"),
+            BatchError::Executor(msg) => write!(f, "executor failed: {msg}"),
         }
     }
 }
 
-impl std::error::Error for BatchError3 {}
+impl std::error::Error for BatchError {}
 
 struct BatchState {
     spec: Arc<BatchSpec>,
@@ -239,9 +239,9 @@ impl<E: BatchExecutor> BatchInterface<E> {
         }
     }
 
-    pub fn begin(&self, spec: BatchSpec, mode: BatchMode) -> Result<BatchId, BatchError3> {
+    pub fn begin(&self, spec: BatchSpec, mode: BatchMode) -> Result<BatchId, BatchError> {
         if spec.query_count == 0 {
-            return Err(BatchError3::InvalidSpec("query_count must be greater than zero".to_string()));
+            return Err(BatchError::InvalidSpec("query_count must be greater than zero".to_string()));
         }
         let (event, signal) = match mode {
             BatchMode::Normal => {
@@ -268,31 +268,31 @@ impl<E: BatchExecutor> BatchInterface<E> {
         Ok(id)
     }
 
-    pub fn assign_ranges(&self, id: BatchId, ranges: &[RegionHandle]) -> Result<(), BatchError3> {
+    pub fn assign_ranges(&self, id: BatchId, ranges: &[RegionHandle]) -> Result<(), BatchError> {
         let mut map = self.lock();
-        let state = map.get_mut(&id).ok_or(BatchError3::UnknownBatch(id))?;
+        let state = map.get_mut(&id).ok_or(BatchError::UnknownBatch(id))?;
         if state.running {
-            return Err(BatchError3::Busy);
+            return Err(BatchError::Busy);
         }
         if state.finished {
-            return Err(BatchError3::AlreadyFinished);
+            return Err(BatchError::AlreadyFinished);
         }
         state.ranges.extend(ranges.iter().copied().map(RangeCursor::new));
         Ok(())
     }
 
-    pub fn run(&self, id: BatchId, inputs: &BatchInputs) -> Result<RunOutcome, BatchError3> {
+    pub fn run(&self, id: BatchId, inputs: &BatchInputs) -> Result<RunOutcome, BatchError> {
         let (spec, first, mut cursors, done) = {
             let mut map = self.lock();
-            let state = map.get_mut(&id).ok_or(BatchError3::UnknownBatch(id))?;
+            let state = map.get_mut(&id).ok_or(BatchError::UnknownBatch(id))?;
             if state.running {
-                return Err(BatchError3::Busy);
+                return Err(BatchError::Busy);
             }
             if state.finished {
-                return Err(BatchError3::AlreadyFinished);
+                return Err(BatchError::AlreadyFinished);
             }
             if state.fresh_start >= state.ranges.len() {
-                return Err(BatchError3::NeedsRanges);
+                return Err(BatchError::NeedsRanges);
             }
             state.running = true;
             (
@@ -312,9 +312,9 @@ impl<E: BatchExecutor> BatchInterface<E> {
         };
 
         let mut map = self.lock();
-        let state = map.get_mut(&id).ok_or(BatchError3::UnknownBatch(id))?;
+        let state = map.get_mut(&id).ok_or(BatchError::UnknownBatch(id))?;
         state.running = false;
-        let outcome = result.map_err(BatchError3::Executor)?;
+        let outcome = result.map_err(BatchError::Executor)?;
 
         let end = first + cursors.len();
         state.ranges[first..end].copy_from_slice(&cursors);
@@ -339,9 +339,9 @@ impl<E: BatchExecutor> BatchInterface<E> {
         }
     }
 
-    pub fn progress(&self, id: BatchId) -> Result<u64, BatchError3> {
+    pub fn progress(&self, id: BatchId) -> Result<u64, BatchError> {
         let mut map = self.lock();
-        let state = map.get_mut(&id).ok_or(BatchError3::UnknownBatch(id))?;
+        let state = map.get_mut(&id).ok_or(BatchError::UnknownBatch(id))?;
         let total = u64::from(state.spec.query_count);
         let current = match &state.mode {
             BatchMode::Normal => u64::from(state.queries_done),
@@ -352,22 +352,22 @@ impl<E: BatchExecutor> BatchInterface<E> {
     }
 
     /// Normal mode: the batch event. Persistent mode: `InvalidSpec`.
-    pub fn event(&self, id: BatchId) -> Result<Event, BatchError3> {
+    pub fn event(&self, id: BatchId) -> Result<Event, BatchError> {
         let map = self.lock();
-        let state = map.get(&id).ok_or(BatchError3::UnknownBatch(id))?;
+        let state = map.get(&id).ok_or(BatchError::UnknownBatch(id))?;
         state.event.clone().ok_or_else(|| {
-            BatchError3::InvalidSpec("persistent batches have no event".to_string())
+            BatchError::InvalidSpec("persistent batches have no event".to_string())
         })
     }
 
-    pub fn end(&self, id: BatchId) -> Result<Vec<UsedRange>, BatchError3> {
+    pub fn end(&self, id: BatchId) -> Result<Vec<UsedRange>, BatchError> {
         let mut map = self.lock();
         match map.get(&id) {
-            None => return Err(BatchError3::UnknownBatch(id)),
-            Some(state) if state.running => return Err(BatchError3::Busy),
+            None => return Err(BatchError::UnknownBatch(id)),
+            Some(state) if state.running => return Err(BatchError::Busy),
             Some(_) => {}
         }
-        let state = map.remove(&id).ok_or(BatchError3::UnknownBatch(id))?;
+        let state = map.remove(&id).ok_or(BatchError::UnknownBatch(id))?;
         Ok(state
             .ranges
             .iter()

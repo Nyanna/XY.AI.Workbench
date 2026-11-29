@@ -10,7 +10,7 @@ fn types_are_send_sync() {
     assert_send_sync::<IndexError>();
 }
 struct MemIndex {
-    state: Mutex<(u64, BTreeMap<u64, (Stamp, Payload2)>)>,
+    state: Mutex<(u64, BTreeMap<u64, (Stamp, Payload)>)>,
     signal: Arc<StampSignal>,
 }
 impl MemIndex {
@@ -35,7 +35,7 @@ impl Index for MemIndex {
         let g = self.state.lock().unwrap();
         g.1.iter().map(|(k, v)| (EntryId(*k), v.0)).collect()
     }
-    fn read(&self, id: EntryId) -> Payload2 {
+    fn read(&self, id: EntryId) -> Payload {
         self.state.lock().unwrap().1.get(&id.0).map(|e| e.1.clone()).unwrap_or_default()
     }
     fn write(&self, id: EntryId, p: PayloadRef<'_>) -> Result<Stamp, IndexError> {
@@ -49,7 +49,7 @@ impl Index for MemIndex {
         let mut g = self.state.lock().unwrap();
         g.0 += 1;
         let stamp = Stamp(g.0);
-        let payload = Payload2 {
+        let payload = Payload {
             vector: p.vector.into(),
             meta: p.meta.into(),
         };
@@ -83,7 +83,7 @@ fn write_read_delete() {
     assert_eq!(&* idx.read(EntryId(7)).meta, b"m");
     let s2 = idx.delete(EntryId(7)).unwrap().unwrap();
     assert!(s2 > s1);
-    assert_eq!(idx.read(EntryId(7)), Payload2::default());
+    assert_eq!(idx.read(EntryId(7)), Payload::default());
     assert_eq!(idx.delete(EntryId(7)).unwrap(), None);
     assert_eq!(idx.subscribe().current(), s2);
 }

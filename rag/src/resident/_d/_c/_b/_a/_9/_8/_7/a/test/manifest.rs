@@ -96,7 +96,7 @@ fn display_texts() {
     };
     assert_eq!(e.to_string(), "stale Generation");
     assert!(ManifestError::DuplicateSegment(SegmentId(9)).to_string().contains('9'));
-    assert!(SyncError3 { cause : "boom".into() } .to_string().contains("boom"));
+    assert!(SyncError { cause : "boom".into() } .to_string().contains("boom"));
 }
 #[test]
 fn successor_generation_and_order() {

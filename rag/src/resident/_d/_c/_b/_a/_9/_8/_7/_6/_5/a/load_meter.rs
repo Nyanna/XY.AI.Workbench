@@ -20,7 +20,7 @@ pub trait LoadReporting: Send + Sync {
     fn report(&self) -> LoadReport;
 }
 #[derive(Clone, Copy, Debug)]
-struct State4 {
+struct State {
     capacity: usize,
     throughput: f64,
     seeded: bool,
@@ -31,7 +31,7 @@ pub struct LoadMeter {
     kind: ResourceKind,
     device: DeviceHandle,
     alpha: f64,
-    state: Mutex<State4>,
+    state: Mutex<State>,
 }
 impl LoadMeter {
     pub fn new(kind: ResourceKind, device: DeviceHandle, capacity: usize) -> Self {
@@ -53,7 +53,7 @@ impl LoadMeter {
             kind,
             device,
             alpha,
-            state: Mutex::new(State4 {
+            state: Mutex::new(State {
                 capacity,
                 throughput: 0.0,
                 seeded: false,
@@ -96,7 +96,7 @@ impl LoadMeter {
     pub fn throughput(&self) -> f64 {
         self.lock().throughput
     }
-    fn lock(&self) -> MutexGuard<'_, State4> {
+    fn lock(&self) -> MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }

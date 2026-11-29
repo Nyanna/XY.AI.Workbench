@@ -187,27 +187,27 @@ impl Arena {
     }
 }
 
-struct State3 {
+struct State {
     caps: ArenaCapacities,
     arenas: [Option<Arena>; ARENA_COUNT],
 }
 
 /// Thread-safe arena set; arenas are created lazily and exactly once.
 pub struct ArenaSet {
-    state: Mutex<State3>,
+    state: Mutex<State>,
 }
 
 impl ArenaSet {
     pub fn new(caps: ArenaCapacities) -> Self {
         ArenaSet {
-            state: Mutex::new(State3 {
+            state: Mutex::new(State {
                 caps,
                 arenas: [None; ARENA_COUNT],
             }),
         }
     }
 
-    fn lock(&self) -> MutexGuard<'_, State3> {
+    fn lock(&self) -> MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(|e| e.into_inner())
     }
 
