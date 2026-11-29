@@ -39,7 +39,7 @@ impl CountingLoader {
     }
 }
 impl ResourceLoader<u32> for CountingLoader {
-    fn loadResource(&self) -> Result<u32, String> {
+    fn load(&self) -> Result<u32, String> {
         let n = self.calls.fetch_add(1, Ordering::SeqCst) as u32;
         if self.panic {
             panic!("boom");
@@ -415,7 +415,9 @@ fn fail_batch_completes_every_task_with_error() {
 #[test]
 fn fail_batch_reports_rejected_tasks_and_continues() {
     let unclaimed = TestTaskResource::new(0, TaskParams::default());
-    let batch = vec![(1, claimed_taskResource()), (2, unclaimed.clone()), (3, claimed_taskResource())];
+    let batch = vec![
+        (1, claimed_taskResource()), (2, unclaimed.clone()), (3, claimed_taskResource())
+    ];
     let rejected = fail_batch(&batch, "x", |reason| reason.to_string());
     assert_eq!(rejected, vec![(2, CompleteError::NotClaimed(TaskState::Enqueued))]);
     assert_eq!(batch[0].1.state(), TaskState::Completed);
