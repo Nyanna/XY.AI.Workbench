@@ -109,3 +109,17 @@ fn renamed_and_foreign_local_uses_are_kept() {
     let source = "fn f() { use cli::run as go; use Object::*; go(); }";
     assert_eq!(rewrite(source), source);
 }
+#[test]
+fn renamed_modules_are_dropped_and_their_paths_rewritten() {
+    assert_eq!(
+        rewrite("fn f() { use demo::cli as c; c::run(); }"),
+        "fn f() {  crate::run::run(); }"
+    );
+}
+#[test]
+fn uses_through_a_module_alias_are_dropped() {
+    assert_eq!(
+        rewrite("fn f() { use demo::cli as c; use c::run; run(); }"),
+        "fn f() {   run(); }"
+    );
+}

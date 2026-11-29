@@ -8,11 +8,13 @@ struct PathRewriter<'a> {
     source: &'a Source<'a>,
     layout: &'a Layout,
     qualifiers: &'a BTreeSet<String>,
+    module_aliases: BTreeSet<String>,
     edits: Vec<Edit>,
 }
 impl PathRewriter<'_> {
     fn is_relative(&self, name: &str) -> bool {
         matches!(name, "crate" | "self" | "super") || self.qualifiers.contains(name)
+            || self.module_aliases.contains(name)
     }
     fn rewrite(&self, idents: &[Ident]) -> Option<Edit> {
         let first = idents.first()?;
@@ -81,19 +83,26 @@ impl<'ast> Visit<'ast> for PathRewriter<'_> {
     }
     fn visit_item_use(&mut self, item: &'ast ItemUse) {
         let internal = leading_module(&item.tree)
-            .is_some_and(|name| self.qualifiers.contains(&name));
-        if internal && !has_rename(&item.tree) {
-            let first = item
-                .attrs
-                .first()
-                .map_or(item.use_token.span, |attr| attr.pound_token.span);
-            self.edits
-                .push(Edit {
-                    start: self.source.start_of(first),
-                    end: self.source.end_of(item.semi_token.span),
-                    text: String::new(),
-                });
+            .is_some_and(|name| self.is_relative(&name));
+        if !internal {
+            return;
         }
+        let mut renames = Vec::new();
+        collect_renames(&item.tree, &mut renames);
+        if !renames.iter().all(|(leaf, _)| self.qualifiers.contains(leaf)) {
+            return;
+        }
+        self.module_aliases.extend(renames.into_iter().map(|(_, alias)| alias));
+        let first = item
+            .attrs
+            .first()
+            .map_or(item.use_token.span, |attr| attr.pound_token.span);
+        self.edits
+            .push(Edit {
+                start: self.source.start_of(first),
+                end: self.source.end_of(item.semi_token.span),
+                text: String::new(),
+            });
     }
 }
 fn leading_module(tree: &UseTree) -> Option<String> {
@@ -109,12 +118,18 @@ fn leading_module(tree: &UseTree) -> Option<String> {
         _ => None,
     }
 }
-fn has_rename(tree: &UseTree) -> bool {
+fn collect_renames(tree: &UseTree, out: &mut Vec<(String, String)>) {
     match tree {
-        UseTree::Rename(_) => true,
-        UseTree::Path(step) => has_rename(&step.tree),
-        UseTree::Group(group) => group.items.iter().any(has_rename),
-        _ => false,
+        UseTree::Rename(rename) => {
+            out.push((rename.ident.to_string(), rename.rename.to_string()))
+        }
+        UseTree::Path(step) => collect_renames(&step.tree, out),
+        UseTree::Group(group) => {
+            for item in &group.items {
+                collect_renames(item, out);
+            }
+        }
+        _ => {}
     }
 }
 pub fn path_edits(
@@ -127,8 +142,11 @@ pub fn path_edits(
         source,
         layout,
         qualifiers,
+        module_aliases: BTreeSet::new(),
         edits: Vec::new(),
     };
+    rewriter.visit_file(file);
+    rewriter.edits.clear();
     rewriter.visit_file(file);
     rewriter.edits
 }

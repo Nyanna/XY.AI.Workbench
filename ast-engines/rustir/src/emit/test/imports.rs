@@ -9,15 +9,10 @@ fn object(name: &str, kind: ObjectKind, dependencies: &[&str]) -> Object {
         dependencies: dependencies.iter().map(|d| d.to_string()).collect(),
     }
 }
-fn project(objects: Vec<Object>, imports: &[(&str, &[&str])]) -> Project {
+fn project(objects: Vec<Object>) -> Project {
     let mut project = Project::new(PathBuf::from("/p"));
     for object in objects {
         project.objects.insert(object);
-    }
-    for (owner, paths) in imports {
-        project
-            .imports
-            .insert(owner.to_string(), paths.iter().map(|p| p.to_string()).collect());
     }
     project
 }
@@ -39,20 +34,32 @@ fn internal_dependencies_become_module_imports() {
             object("Alpha", ObjectKind::Struct, & ["Beta", "Gamma"]), object("Beta",
             ObjectKind::Struct, & []), object("Gamma", ObjectKind::Function, & []),
         ],
-        &[],
     );
     assert_eq!(
         block(& project, "Alpha"), "use crate::beta::Beta;\nuse crate::gamma::Gamma;\n\n"
     );
 }
 #[test]
-fn unknown_self_and_macro_dependencies_are_skipped() {
+fn self_and_macro_dependencies_are_skipped() {
     let project = project(
         vec![
-            object("Alpha", ObjectKind::Struct, & ["Alpha", "std::fmt::Display",
-            "shout"]), object("shout", ObjectKind::Macro, & []),
+            object("Alpha", ObjectKind::Struct, & ["Alpha", "shout"]), object("shout",
+            ObjectKind::Macro, & []),
         ],
-        &[],
+    );
+    assert_eq!(block(& project, "Alpha"), "");
+}
+#[test]
+fn external_dependencies_become_imports() {
+    let project = project(
+        vec![object("Alpha", ObjectKind::Struct, & ["std::fmt::Display", "Unknown"])],
+    );
+    assert_eq!(block(& project, "Alpha"), "use std::fmt::Display;\n\n");
+}
+#[test]
+fn local_paths_outside_the_project_are_not_imported() {
+    let project = project(
+        vec![object("Alpha", ObjectKind::Struct, & ["crate::other::Thing"])],
     );
     assert_eq!(block(& project, "Alpha"), "");
 }
@@ -60,10 +67,9 @@ fn unknown_self_and_macro_dependencies_are_skipped() {
 fn external_imports_follow_the_internal_ones_sorted() {
     let project = project(
         vec![
-            object("Alpha", ObjectKind::Struct, & ["Beta"]), object("Beta",
-            ObjectKind::Struct, & [])
+            object("Alpha", ObjectKind::Struct, & ["Beta", "std::path::PathBuf",
+            "std::fmt"]), object("Beta", ObjectKind::Struct, & [])
         ],
-        &[("Alpha", &["std::path::PathBuf", "std::fmt"])],
     );
     assert_eq!(
         block(& project, "Alpha"),
@@ -74,22 +80,17 @@ fn external_imports_follow_the_internal_ones_sorted() {
 fn internal_names_win_over_external_imports() {
     let project = project(
         vec![
-            object("Alpha", ObjectKind::Struct, & ["Result"]), object("Result",
-            ObjectKind::TypeAlias, & [])
+            object("Alpha", ObjectKind::Struct, & ["Result", "std::fmt::Result",
+            "std::fmt::Write"]), object("Result", ObjectKind::TypeAlias, & [])
         ],
-        &[("Alpha", &["std::fmt::Result", "std::fmt::Write as _"])],
     );
     assert_eq!(
-        block(& project, "Alpha"),
-        "use crate::result::Result;\nuse std::fmt::Write as _;\n\n"
+        block(& project, "Alpha"), "use crate::result::Result;\nuse std::fmt::Write;\n\n"
     );
 }
 #[test]
 fn an_import_named_like_the_object_itself_is_dropped() {
-    let project = project(
-        vec![object("Alpha", ObjectKind::Struct, & [])],
-        &[("Alpha", &["other::Alpha"])],
-    );
+    let project = project(vec![object("Alpha", ObjectKind::Struct, & ["other::Alpha"])]);
     assert_eq!(block(& project, "Alpha"), "");
 }
 #[test]
@@ -99,7 +100,6 @@ fn gated_dependencies_carry_their_gate() {
             object("Alpha", ObjectKind::Struct, & ["Beta", "Gamma"]), object("Beta",
             ObjectKind::Struct, & []), object("Gamma", ObjectKind::Function, & []),
         ],
-        &[],
     );
     project.gates.insert("Beta".into(), "unix".into());
     assert_eq!(
@@ -121,7 +121,6 @@ fn aliases_import_their_target_under_the_alias() {
             object("Alpha", ObjectKind::Struct, & ["Beta"]), object("Beta",
             ObjectKind::Struct, & []),
         ],
-        &[],
     );
     with_alias(&mut project, "Alpha", "Class", "Beta");
     assert_eq!(block(& project, "Alpha"), "use crate::beta::Beta as Class;\n\n");
@@ -133,7 +132,6 @@ fn aliased_targets_keep_the_plain_import_when_the_body_names_them() {
             object("Alpha", ObjectKind::Struct, & ["Beta"]), object("Beta",
             ObjectKind::Struct, & []),
         ],
-        &[],
     );
     project.objects.attach("Alpha", "fn x(_: Beta, _: Class) {}", Vec::new());
     with_alias(&mut project, "Alpha", "Class", "Beta");
@@ -149,7 +147,6 @@ fn gated_alias_targets_carry_their_gate() {
             object("Alpha", ObjectKind::Struct, & ["Beta"]), object("Beta",
             ObjectKind::Struct, & []),
         ],
-        &[],
     );
     project.gates.insert("Beta".into(), "unix".into());
     with_alias(&mut project, "Alpha", "Class", "Beta");

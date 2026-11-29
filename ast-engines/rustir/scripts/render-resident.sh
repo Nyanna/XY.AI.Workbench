@@ -42,6 +42,7 @@ else
         RUSTC_WORKSPACE_WRAPPER="$DRIVER_BIN" \
             RUSTIR_OUT="$EDGES_FILE" \
             RUSTIR_PREFIX="$PREFIX" \
+						RUSTFLAGS="-A non_snake_case -A non_upper_case_globals" \
             cargo "+$TOOLCHAIN" check -p xy-ai-rag "${RAG_CARGO_ARGS[@]}"
     )
     if [ ! -s "$EDGES_FILE" ]; then
@@ -55,7 +56,7 @@ rustir render "$SOURCE_DIR" --edges "$EDGES_FILE" --out "$RENDER_DIR" --sources-
 
 if [ "$RENDER_CHECK" = "1" ]; then
     echo "[5/5] compiling $RENDER_DIR with toolchain $TOOLCHAIN"
-    (cd "$RENDER_DIR" && cargo "+$TOOLCHAIN" check --lib)
+    (cd "$RENDER_DIR" && cargo "+$TOOLCHAIN" check --lib --profile test)
 else
     echo "[5/5] compile check skipped (set RENDER_CHECK=1 to enable)"
 fi

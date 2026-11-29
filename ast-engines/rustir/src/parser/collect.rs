@@ -1,20 +1,17 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
-use syn::{Attribute, Item, ItemImpl, Type};
+use syn::{Attribute, Item, ItemImpl, Type, UseTree};
 use crate::ir::{Object, ObjectKind};
 use crate::parser::dependencies::item_names;
-use crate::parser::imports::{flatten_use, Import};
 use crate::parser::source::item_text;
 #[derive(Debug)]
 pub struct Located {
     pub object: Object,
     pub file: PathBuf,
-    pub scope: PathBuf,
     pub gate: Option<String>,
 }
 #[derive(Debug)]
 pub struct ImplBlock {
-    pub scope: PathBuf,
     pub self_name: Option<String>,
     pub trait_name: Option<String>,
     pub names: Vec<String>,
@@ -24,18 +21,14 @@ pub struct ImplBlock {
 pub struct Collected {
     pub objects: Vec<Located>,
     pub impls: Vec<ImplBlock>,
-    pub imports: Vec<Import>,
     pub modules: BTreeSet<String>,
+    pub renames: Vec<(String, String)>,
 }
 struct Scope {
-    key: PathBuf,
     gates: Vec<String>,
 }
 pub fn collect_items(file: &Path, source: &str, items: &[Item], out: &mut Collected) {
-    let scope = Scope {
-        key: file.to_path_buf(),
-        gates: Vec::new(),
-    };
+    let scope = Scope { gates: Vec::new() };
     collect_scoped(file, source, items, &scope, out);
 }
 fn collect_scoped(
@@ -53,20 +46,16 @@ fn collect_scoped(
             Item::Mod(module) => {
                 out.modules.insert(module.ident.to_string());
                 if let Some((_, inner)) = &module.content {
-                    let inner_scope = Scope {
-                        key: scope.key.join(module.ident.to_string()),
-                        gates,
-                    };
+                    let inner_scope = Scope { gates };
                     collect_scoped(file, source, inner, &inner_scope, out);
                 }
             }
             Item::Use(declaration) => {
-                out.imports.extend(flatten_use(&scope.key, &declaration.tree))
+                collect_renames(&declaration.tree, &mut out.renames)
             }
             Item::Impl(block) => {
                 out.impls
                     .push(ImplBlock {
-                        scope: scope.key.clone(),
                         self_name: impl_target(block),
                         trait_name: impl_trait(block),
                         names: item_names(item).into_iter().collect(),
@@ -86,12 +75,25 @@ fn collect_scoped(
                                 dependencies: names.into_iter().collect(),
                             },
                             file: file.to_path_buf(),
-                            scope: scope.key.clone(),
                             gate: join_gates(&gates),
                         });
                 }
             }
         }
+    }
+}
+fn collect_renames(tree: &UseTree, out: &mut Vec<(String, String)>) {
+    match tree {
+        UseTree::Rename(rename) if rename.ident != "self" => {
+            out.push((rename.ident.to_string(), rename.rename.to_string()))
+        }
+        UseTree::Path(step) => collect_renames(&step.tree, out),
+        UseTree::Group(group) => {
+            for item in &group.items {
+                collect_renames(item, out);
+            }
+        }
+        _ => {}
     }
 }
 fn cfg_predicates(attrs: &[Attribute]) -> Vec<String> {

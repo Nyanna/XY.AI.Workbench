@@ -106,7 +106,7 @@ fn all_conflicts_are_reported_together() {
     assert_eq!(parse_project(& dir), Err(Error::NameConflicts(expected)));
 }
 #[test]
-fn test_directories_and_test_modules_do_not_conflict() {
+fn test_items_take_part_in_name_conflicts() {
     let dir = scratch("tests");
     write(
         &dir,
@@ -115,7 +115,11 @@ fn test_directories_and_test_modules_do_not_conflict() {
     );
     write(&dir, "test/a.rs", "pub fn shared() {}");
     write(&dir, "b.rs", "#[cfg(test)]\nmod tests { pub fn helper() {} }");
-    assert_eq!(parse_project(& dir).unwrap().objects.len(), 1);
+    let Err(Error::NameConflicts(conflicts)) = parse_project(&dir) else {
+        panic!("expected name conflicts");
+    };
+    let names: Vec<&str> = conflicts.iter().map(|c| c.name.as_str()).collect();
+    assert_eq!(names, vec!["helper", "shared"]);
 }
 #[test]
 fn invalid_syntax_is_a_parse_error() {
@@ -124,32 +128,22 @@ fn invalid_syntax_is_a_parse_error() {
     assert!(matches!(parse_project(& dir), Err(Error::Parse { .. })));
 }
 #[test]
-fn external_imports_follow_the_objects_that_use_them() {
-    let dir = scratch("imports");
-    write(
-        &dir,
-        "a.rs",
-        "use std::collections::BTreeMap;\nuse std::fmt;\npub struct Foo { m: BTreeMap<u8, u8> }",
-    );
-    let project = parse_project(&dir).unwrap();
-    let expected = vec![
-        "std::collections::BTreeMap".to_string(), "std::fmt".to_string()
-    ];
-    assert_eq!(project.imports["Foo"], expected);
-}
-#[test]
-fn internal_uses_are_not_external_imports() {
+fn declared_modules_become_qualifiers() {
     let dir = scratch("internal");
     write(&dir, "lib.rs", "mod a; mod b;");
-    write(
-        &dir,
-        "a.rs",
-        "use crate::b::Bar;\nuse b::Bar as Other;\npub fn f() -> Bar { todo!() }",
-    );
+    write(&dir, "a.rs", "use crate::b::Bar;\npub fn f() -> Bar { todo!() }");
     write(&dir, "b.rs", "pub struct Bar;");
     let project = parse_project(&dir).unwrap();
-    assert!(project.imports.is_empty());
     assert!(project.qualifiers.contains("a") && project.qualifiers.contains("b"));
+}
+#[test]
+fn renamed_modules_become_qualifiers() {
+    let dir = scratch("module-rename");
+    write(&dir, "lib.rs", "mod a; mod b;");
+    write(&dir, "a.rs", "use crate::b as bb;\npub fn f() { bb::g(); }");
+    write(&dir, "b.rs", "pub fn g() {}");
+    let project = parse_project(&dir).unwrap();
+    assert!(project.qualifiers.contains("bb"));
 }
 #[test]
 fn root_directory_name_is_a_qualifier_without_manifest() {
@@ -166,18 +160,6 @@ fn root_directory_name_is_ignored_when_it_is_not_an_identifier() {
     assert!(project.qualifiers.is_empty());
 }
 #[test]
-fn impl_blocks_contribute_the_imports_of_their_file() {
-    let dir = scratch("impl-imports");
-    write(&dir, "a.rs", "pub struct Foo;");
-    write(
-        &dir,
-        "b.rs",
-        "use std::fmt;\nimpl fmt::Display for Foo { fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { todo!() } }",
-    );
-    let project = parse_project(&dir).unwrap();
-    assert_eq!(project.imports["Foo"], vec!["std::fmt".to_string()]);
-}
-#[test]
 fn manifest_provides_package_and_dependencies() {
     let dir = scratch("manifest");
     write(
@@ -189,18 +171,6 @@ fn manifest_provides_package_and_dependencies() {
     assert_eq!(project.manifest.package.as_deref(), Some("demo-app"));
     assert!(project.manifest.dependencies.contains("syn = \"2\""));
     assert!(project.qualifiers.contains("demo_app"));
-}
-#[test]
-fn module_imports_stay_with_the_objects_of_that_module() {
-    let dir = scratch("module-imports");
-    write(
-        &dir,
-        "a.rs",
-        "use std::fmt;\nmod m { use std::io::Write; pub struct A(Box<dyn Write>); }\npub struct B(Box<dyn fmt::Debug>);",
-    );
-    let project = parse_project(&dir).unwrap();
-    assert_eq!(project.imports["A"], vec!["std::io::Write".to_string()]);
-    assert_eq!(project.imports["B"], vec!["std::fmt".to_string()]);
 }
 #[test]
 fn gates_are_recorded_per_object() {

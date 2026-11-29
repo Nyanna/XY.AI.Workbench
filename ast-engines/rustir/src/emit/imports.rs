@@ -64,11 +64,10 @@ pub fn use_block(project: &Project, layout: &Layout, object: &Object) -> String 
         })
         .collect();
     lines.extend(aliased);
-    let external: BTreeSet<String> = project
-        .imports
-        .get(&object.name)
-        .into_iter()
-        .flatten()
+    let external: BTreeSet<String> = object
+        .dependencies
+        .iter()
+        .filter(|path| path.contains("::") && !path.starts_with("crate::"))
         .filter(|path| {
             local_name(path)
                 .map_or(true, |local| local != object.name && !internal.contains(local))

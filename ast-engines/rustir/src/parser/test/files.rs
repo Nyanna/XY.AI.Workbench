@@ -20,14 +20,18 @@ fn finds_rust_files_recursively_in_sorted_order() {
     assert_eq!(files, vec![dir.join("a/mod.rs"), dir.join("b.rs")]);
 }
 #[test]
-fn skips_test_target_and_hidden_directories() {
+fn skips_target_and_hidden_directories_but_keeps_test_directories() {
     let dir = scratch("skipped");
     touch(&dir.join("keep.rs"));
     touch(&dir.join("test/x.rs"));
     touch(&dir.join("tests/x.rs"));
     touch(&dir.join("target/x.rs"));
     touch(&dir.join(".git/x.rs"));
-    assert_eq!(source_files(& dir).unwrap(), vec![dir.join("keep.rs")]);
+    let mut files = source_files(&dir).unwrap();
+    files.sort();
+    assert_eq!(
+        files, vec![dir.join("keep.rs"), dir.join("test/x.rs"), dir.join("tests/x.rs")]
+    );
 }
 #[test]
 fn skips_nested_packages() {

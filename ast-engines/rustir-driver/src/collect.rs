@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use rustc_driver::{Callbacks, Compilation};
 use rustc_hir::def::{CtorOf, DefKind, Res};
 use rustc_hir::def_id::{DefId, LOCAL_CRATE};
@@ -7,6 +7,7 @@ use rustc_hir::{BodyId, Expr, HirId, ItemKind, Pat, PathSegment, QPath, TyKind};
 use rustc_interface::interface::Compiler;
 use rustc_middle::hir::nested_filter;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeckResults};
+use rustc_span::Span;
 use crate::render::{render_aliases, render_edges};
 pub struct Collect {
     prefix: String,
@@ -35,6 +36,7 @@ struct References<'tcx> {
     tcx: TyCtxt<'tcx>,
     found: Vec<DefId>,
     spelled: Vec<(String, DefId)>,
+    variants: Vec<DefId>,
     results: Option<&'tcx TypeckResults<'tcx>>,
 }
 impl<'tcx> References<'tcx> {
@@ -43,12 +45,33 @@ impl<'tcx> References<'tcx> {
             self.found.push(id);
         }
     }
-    fn record_resolved(&mut self, hir_id: HirId) {
+    fn note_macros(&mut self, span: Span) {
+        let mut site = span;
+        let mut outermost = None;
+        while site.from_expansion() {
+            let data = site.ctxt().outer_expn_data();
+            if data.macro_def_id.is_some() {
+                outermost = data.macro_def_id;
+            }
+            site = data.call_site;
+        }
+        if let Some(mac) = outermost {
+            self.push(mac);
+        }
+    }
+    fn push_at(&mut self, id: DefId, span: Span) {
+        self.note_macros(span);
+        if span.from_expansion() && !id.is_local() {
+            return;
+        }
+        self.push(id);
+    }
+    fn record_resolved(&mut self, hir_id: HirId, span: Span) {
         let resolved = self
             .results
             .and_then(|results| results.type_dependent_def_id(hir_id));
         if let Some(id) = resolved {
-            self.push(id);
+            self.push_at(id, span);
         }
     }
 }
@@ -59,13 +82,36 @@ impl<'tcx> Visitor<'tcx> for References<'tcx> {
     }
     fn visit_path(&mut self, path: &rustc_hir::Path<'tcx>, _id: HirId) {
         if let Res::Def(_, id) = path.res {
-            self.push(id);
+            if id.is_local() {
+                self.push_at(id, path.span);
+            } else {
+                self.note_macros(path.span);
+            }
+        }
+        if let Some(first) = path
+            .segments
+            .first()
+            .filter(|_| !path.span.from_expansion())
+        {
+            match first.res {
+                Res::Def(DefKind::Mod, id) if !id.is_local() && !id.is_crate_root() => {
+                    self.push(id);
+                }
+                Res::Def(
+                    DefKind::Variant | DefKind::Ctor(CtorOf::Variant, _),
+                    id,
+                ) if !id.is_local() => self.variants.push(id),
+                Res::Def(_, id) if !id.is_local() && !id.is_crate_root() => self.push(id),
+                _ => {}
+            }
         }
         intravisit::walk_path(self, path);
     }
     fn visit_path_segment(&mut self, segment: &'tcx PathSegment<'tcx>) {
-        if let Res::Def(_, id) = segment.res {
-            self.spelled.push((segment.ident.name.to_string(), id));
+        if !segment.ident.span.from_expansion() {
+            if let Res::Def(_, id) = segment.res {
+                self.spelled.push((segment.ident.name.to_string(), id));
+            }
         }
         intravisit::walk_path_segment(self, segment);
     }
@@ -78,11 +124,13 @@ impl<'tcx> Visitor<'tcx> for References<'tcx> {
         self.results = previous;
     }
     fn visit_expr(&mut self, expr: &'tcx Expr<'tcx>) {
-        self.record_resolved(expr.hir_id);
+        self.note_macros(expr.span);
+        self.record_resolved(expr.hir_id, expr.span);
         intravisit::walk_expr(self, expr);
     }
     fn visit_pat(&mut self, pat: &'tcx Pat<'tcx>) {
-        self.record_resolved(pat.hir_id);
+        self.note_macros(pat.span);
+        self.record_resolved(pat.hir_id, pat.span);
         intravisit::walk_pat(self, pat);
     }
 }
@@ -91,6 +139,7 @@ type Aliases = BTreeMap<String, BTreeSet<(String, String)>>;
 fn gather(tcx: TyCtxt<'_>, prefix: &str) -> (Edges, Aliases) {
     let mut edges = Edges::new();
     let mut aliases = Aliases::new();
+    let paths = importable_paths(tcx);
     for item_id in tcx.hir_free_items() {
         let item = tcx.hir_item(item_id);
         let def_id = item.owner_id.def_id.to_def_id();
@@ -105,6 +154,7 @@ fn gather(tcx: TyCtxt<'_>, prefix: &str) -> (Edges, Aliases) {
             tcx,
             found: Vec::new(),
             spelled: Vec::new(),
+            variants: Vec::new(),
             results: None,
         };
         references.visit_item(item);
@@ -116,10 +166,19 @@ fn gather(tcx: TyCtxt<'_>, prefix: &str) -> (Edges, Aliases) {
         let Some(owner) = owner else { continue };
         let entry = edges.entry(owner.clone()).or_default();
         for target in &references.found {
-            if let Some(name) = dependency_name(tcx, *target, prefix) {
+            if let Some(name) = dependency_name(tcx, *target, prefix, &paths) {
                 if name != owner {
                     entry.insert(name);
                 }
+            }
+        }
+        for variant in &references.variants {
+            let variant = match tcx.def_kind(*variant) {
+                DefKind::Ctor(..) => tcx.parent(*variant),
+                _ => *variant,
+            };
+            if let Some(path) = external_path(tcx, variant, &paths) {
+                entry.insert(path);
             }
         }
         for (spelled, id) in &references.spelled {
@@ -128,6 +187,8 @@ fn gather(tcx: TyCtxt<'_>, prefix: &str) -> (Edges, Aliases) {
                     .entry(owner.clone())
                     .or_default()
                     .insert((target, spelled.clone()));
+            } else if let Some(renamed) = external_rename(tcx, *id, spelled, &paths) {
+                entry.insert(renamed);
             }
         }
     }
@@ -246,7 +307,18 @@ fn item_of(tcx: TyCtxt<'_>, mut id: DefId) -> Option<DefId> {
         }
     }
 }
-fn dependency_name(tcx: TyCtxt<'_>, def_id: DefId, prefix: &str) -> Option<String> {
+fn dependency_name(
+    tcx: TyCtxt<'_>,
+    def_id: DefId,
+    prefix: &str,
+    paths: &Importable,
+) -> Option<String> {
+    if matches!(tcx.def_kind(def_id), DefKind::Mod) {
+        return external_path(tcx, def_id, paths);
+    }
+    if matches!(tcx.def_kind(def_id), DefKind::Macro(_)) {
+        return external_macro(tcx, def_id, paths);
+    }
     let item = item_of(tcx, def_id)?;
     if item.is_local() {
         let path = local_path(tcx, item);
@@ -256,6 +328,105 @@ fn dependency_name(tcx: TyCtxt<'_>, def_id: DefId, prefix: &str) -> Option<Strin
             Some(format!("crate::{path}"))
         }
     } else {
-        Some(rustc_middle::ty::print::with_no_trimmed_paths!(tcx.def_path_str(item)))
+        external_path(tcx, item, paths)
     }
+}
+type Importable = HashMap<DefId, String>;
+fn importable_paths(tcx: TyCtxt<'_>) -> Importable {
+    let mut roots: Vec<_> = tcx
+        .crates(())
+        .iter()
+        .copied()
+        .filter(|krate| tcx.extern_crate(*krate).is_some_and(|found| found.is_direct()))
+        .collect();
+    roots
+        .sort_by_key(|krate| match tcx.crate_name(*krate).as_str() {
+            "std" => 0,
+            "core" | "alloc" => 2,
+            _ => 1,
+        });
+    let mut found = Importable::new();
+    let mut queue = VecDeque::new();
+    for krate in roots {
+        queue.push_back((krate.as_def_id(), tcx.crate_name(krate).to_string()));
+    }
+    while let Some((module, prefix)) = queue.pop_front() {
+        for child in tcx.module_children(module) {
+            let Some(id) = child.res.opt_def_id() else { continue };
+            if !child.vis.is_public() || found.contains_key(&id) {
+                continue;
+            }
+            if tcx.lookup_stability(id).is_some_and(|stability| stability.is_unstable())
+            {
+                continue;
+            }
+            let path = format!("{prefix}::{}", child.ident.name);
+            found.insert(id, path.clone());
+            if matches!(tcx.def_kind(id), DefKind::Mod) {
+                queue.push_back((id, path));
+            }
+        }
+    }
+    found
+}
+fn external_path(tcx: TyCtxt<'_>, def_id: DefId, paths: &Importable) -> Option<String> {
+    if def_id.is_local() {
+        return None;
+    }
+    if matches!(tcx.def_kind(def_id), DefKind::Variant) {
+        let parent = external_path(tcx, tcx.parent(def_id), paths)?;
+        return Some(format!("{parent}::{}", tcx.item_name(def_id)));
+    }
+    paths
+        .get(&def_id)
+        .cloned()
+        .or_else(|| {
+            Some(
+                rustc_middle::ty::print::with_no_trimmed_paths!(tcx.def_path_str(def_id)),
+            )
+        })
+}
+fn external_macro(tcx: TyCtxt<'_>, def_id: DefId, paths: &Importable) -> Option<String> {
+    if matches!(tcx.crate_name(def_id.krate).as_str(), "core" | "alloc" | "std") {
+        let parent = tcx.parent(def_id);
+        let in_prelude = parent.is_crate_root()
+            || tcx
+                .opt_item_name(parent)
+                .is_some_and(|name| matches!(name.as_str(), "macros" | "builtin"));
+        if in_prelude {
+            return None;
+        }
+    }
+    external_path(tcx, def_id, paths)
+}
+fn external_rename(
+    tcx: TyCtxt<'_>,
+    id: DefId,
+    spelled: &str,
+    paths: &Importable,
+) -> Option<String> {
+    if id.is_local() || spelled == "_" {
+        return None;
+    }
+    if id.is_crate_root() {
+        let name = tcx.crate_name(id.krate).to_string();
+        if name == spelled {
+            return None;
+        }
+        let path = paths.get(&id).cloned().unwrap_or(name);
+        return Some(
+            match path.rsplit("::").next() {
+                Some(last) if last == spelled => path,
+                _ => format!("{path} as {spelled}"),
+            },
+        );
+    }
+    let module = matches!(tcx.def_kind(id), DefKind::Mod);
+    if !(module || item_of(tcx, id) == Some(id)) {
+        return None;
+    }
+    if tcx.item_name(id).as_str() == spelled {
+        return None;
+    }
+    external_path(tcx, id, paths).map(|path| format!("{path} as {spelled}"))
 }

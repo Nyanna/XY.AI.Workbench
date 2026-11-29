@@ -38,12 +38,20 @@ fn location_is_recorded_outside_the_object() {
     assert_eq!(collected.objects[0].file, PathBuf::from("x.rs"));
 }
 #[test]
-fn skips_test_only_items_and_modules() {
+fn test_only_items_are_collected_with_a_test_gate() {
     let collected = collect(
         "fn kept() {} #[cfg(test)] fn hidden() {} #[test] fn case() {} \
          #[cfg(test)] mod tests { pub fn inner() {} }",
     );
-    assert_eq!(names(& collected), vec!["kept"]);
+    let gated: Vec<(&str, Option<&str>)> = collected
+        .objects
+        .iter()
+        .map(|l| (l.object.name.as_str(), l.gate.as_deref()))
+        .collect();
+    assert_eq!(
+        gated, vec![("kept", None), ("hidden", Some("test")), ("case", None), ("inner",
+        Some("test"))]
+    );
 }
 #[test]
 fn keeps_items_under_cfg_not_test() {
@@ -92,38 +100,20 @@ fn generic_parameter_is_not_an_impl_target() {
     assert_eq!(block.trait_name.as_deref(), Some("Describe"));
 }
 #[test]
-fn use_declarations_are_flattened_with_their_file() {
-    let collected = collect(
-        "use std::fmt; use std::io::{self, Write}; use crate::x::Y;",
-    );
-    let paths: Vec<&str> = collected.imports.iter().map(|i| i.path.as_str()).collect();
-    assert_eq!(paths, vec!["std::fmt", "std::io", "std::io::Write", "crate::x::Y"]);
-    assert!(collected.imports.iter().all(| i | i.file == PathBuf::from("x.rs")));
-}
-#[test]
-fn module_declarations_are_remembered_except_test_modules() {
+fn module_declarations_are_remembered_including_test_modules() {
     let collected = collect("mod a; pub mod b { fn f() {} } #[cfg(test)] mod tests;");
     let modules: Vec<&str> = collected.modules.iter().map(String::as_str).collect();
-    assert_eq!(modules, vec!["a", "b"]);
+    assert_eq!(modules, vec!["a", "b", "tests"]);
 }
 #[test]
-fn impl_blocks_remember_their_file() {
-    let collected = collect("impl Target {}");
-    assert_eq!(collected.impls[0].scope, PathBuf::from("x.rs"));
-}
-#[test]
-fn nested_modules_have_their_own_scope() {
+fn renames_of_use_declarations_are_recorded() {
     let collected = collect(
-        "use std::fmt; mod m { use std::io; pub struct A; } struct B;",
+        "use crate::a::b as base; use std::io::{self as sio, Read as R};",
     );
-    let scopes: Vec<&Path> = collected
-        .objects
-        .iter()
-        .map(|l| l.scope.as_path())
-        .collect();
-    assert_eq!(scopes, vec![Path::new("x.rs/m"), Path::new("x.rs")]);
-    let files: Vec<&Path> = collected.imports.iter().map(|i| i.file.as_path()).collect();
-    assert_eq!(files, vec![Path::new("x.rs"), Path::new("x.rs/m")]);
+    let expected = vec![
+        ("b".to_string(), "base".to_string()), ("Read".to_string(), "R".to_string())
+    ];
+    assert_eq!(collected.renames, expected);
 }
 #[test]
 fn cfg_of_modules_and_items_accumulates_into_the_gate() {
