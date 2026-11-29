@@ -1,24 +1,24 @@
 use super::*;
 use super::super::bench_workload::{Validity, ValidityKind};
 use std::sync::Mutex;
-struct Script {
+struct ScriptCalibration {
     deviation: Mutex<Option<Result<DeviationOutcome, MeasureError>>>,
     time: Mutex<Option<Result<TimeProbe, MeasureError>>>,
     seen: Mutex<Vec<Vec<usize>>>,
 }
-impl Script {
+impl ScriptCalibration {
     fn new(
         deviation: Result<DeviationOutcome, MeasureError>,
         time: Result<TimeProbe, MeasureError>,
-    ) -> Arc<Script> {
-        Arc::new(Script {
+    ) -> Arc<ScriptCalibration> {
+        Arc::new(ScriptCalibration {
             deviation: Mutex::new(Some(deviation)),
             time: Mutex::new(Some(time)),
             seen: Mutex::new(Vec::new()),
         })
     }
 }
-impl Measure for Script {
+impl Measure for ScriptCalibration {
     fn deviation(&self, combo: &Combination) -> Result<DeviationOutcome, MeasureError> {
         self.seen.lock().unwrap().push(combo.seq_lens.clone());
         self.deviation.lock().unwrap().take().expect("scripted once")
@@ -34,7 +34,7 @@ fn validity(kind: ValidityKind) -> Validity {
         text: String::new(),
     }
 }
-fn backend(script: &Arc<Script>) -> MeasureBackend {
+fn backendCalibrationAdapter(script: &Arc<ScriptCalibration>) -> MeasureBackend {
     let measure: Arc<dyn Measure> = script.clone();
     MeasureBackend::new(measure)
 }
@@ -48,38 +48,38 @@ fn no_deviation() -> Result<DeviationOutcome, MeasureError> {
     })
 }
 fn deviation_error(error: MeasureError) -> ProbeError {
-    let script = Script::new(Err(error), no_time());
-    backend(&script).deviation(&Combination::new(), &[]).unwrap_err()
+    let script = ScriptCalibration::new(Err(error), no_time());
+    backendCalibrationAdapter(&script).deviation(&Combination::new(), &[]).unwrap_err()
 }
 #[test]
 fn measured_deviation_is_passed_through_with_the_sequence_lengths() {
-    let script = Script::new(
+    let script = ScriptCalibration::new(
         Ok(DeviationOutcome::Measured {
             deviation: 0.25,
             validity: validity(ValidityKind::Valid),
         }),
         no_time(),
     );
-    let value = backend(&script).deviation(&Combination::new(), &[16, 64]).unwrap();
+    let value = backendCalibrationAdapter(&script).deviation(&Combination::new(), &[16, 64]).unwrap();
     assert_eq!(value, 0.25);
     assert_eq!(* script.seen.lock().unwrap(), vec![vec![16, 64]]);
 }
 #[test]
 fn incompatible_deviation_is_rejected() {
     let validity = validity(ValidityKind::NonFinite);
-    let script = Script::new(
+    let script = ScriptCalibration::new(
         Ok(DeviationOutcome::Incompatible {
             validity,
         }),
         no_time(),
     );
-    let error = backend(&script).deviation(&Combination::new(), &[]).unwrap_err();
+    let error = backendCalibrationAdapter(&script).deviation(&Combination::new(), &[]).unwrap_err();
     assert!(matches!(error, ProbeError::Rejected(_)));
 }
 #[test]
 fn time_is_converted_from_nanoseconds() {
-    let script = Script::new(no_deviation(), Ok(TimeProbe::Time(2_500.0)));
-    let t = backend(&script)
+    let script = ScriptCalibration::new(no_deviation(), Ok(TimeProbe::Time(2_500.0)));
+    let t = backendCalibrationAdapter(&script)
         .time(
             &Combination::new(),
             &[8],
@@ -92,8 +92,8 @@ fn time_is_converted_from_nanoseconds() {
 }
 #[test]
 fn interrupted_probe_maps_to_interrupted() {
-    let script = Script::new(no_deviation(), Ok(TimeProbe::Interrupted));
-    let error = backend(&script)
+    let script = ScriptCalibration::new(no_deviation(), Ok(TimeProbe::Interrupted));
+    let error = backendCalibrationAdapter(&script)
         .time(&Combination::new(), &[], Duration::ZERO, Duration::ZERO)
         .unwrap_err();
     assert_eq!(error, ProbeError::Interrupted);
@@ -101,8 +101,8 @@ fn interrupted_probe_maps_to_interrupted() {
 #[test]
 fn non_finite_and_negative_times_fail() {
     for bad in [f64::NAN, f64::INFINITY, -1.0] {
-        let script = Script::new(no_deviation(), Ok(TimeProbe::Time(bad)));
-        let error = backend(&script)
+        let script = ScriptCalibration::new(no_deviation(), Ok(TimeProbe::Time(bad)));
+        let error = backendCalibrationAdapter(&script)
             .time(&Combination::new(), &[], Duration::ZERO, Duration::ZERO)
             .unwrap_err();
         assert!(matches!(error, ProbeError::Failed(_)));
@@ -126,11 +126,11 @@ fn measure_errors_map_to_probe_errors() {
 }
 #[test]
 fn time_errors_map_like_deviation_errors() {
-    let script = Script::new(
+    let script = ScriptCalibration::new(
         no_deviation(),
         Err(MeasureError::Capability("no gpu".into())),
     );
-    let error = backend(&script)
+    let error = backendCalibrationAdapter(&script)
         .time(&Combination::new(), &[], Duration::ZERO, Duration::ZERO)
         .unwrap_err();
     assert_eq!(error, ProbeError::Unavailable);

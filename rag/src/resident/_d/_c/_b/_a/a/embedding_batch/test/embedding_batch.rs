@@ -15,14 +15,14 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::arenas::
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::device_lane_event::DeviceKind;
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncEmbeddingBatch() {
     fn assert_send_sync<T: Send + Sync + 'static>() {}
     assert_send_sync::<ExecConfig>();
     assert_send_sync::<BatchInput>();
     assert_send_sync::<BatchSuccess>();
     assert_send_sync::<ExecError>();
 }
-fn arena(capacity: u64) -> SegmentArena<Arc<Allocator>> {
+fn arenaEmbedding(capacity: u64) -> SegmentArena<Arc<Allocator>> {
     let mut caps = ArenaCapacities::default();
     caps.set(ArenaKind::IndexSegments, capacity);
     let set = Arc::new(ArenaSet::new(caps));
@@ -34,16 +34,16 @@ fn arena(capacity: u64) -> SegmentArena<Arc<Allocator>> {
     let seg = set.ensure(ArenaKind::IndexSegments, &budget).unwrap();
     let bk = Arc::new(Bookkeeping::new(set));
     let alloc = Arc::new(Allocator::new(seg, DeviceKind::Gpu, bk));
-    let config = SegmentArenaConfig {
+    let configEmbedding = SegmentArenaConfig {
         reserve_bp: 0,
         ..SegmentArenaConfig::default()
     };
-    SegmentArena::new(alloc, config).unwrap()
+    SegmentArena::new(alloc, configEmbedding).unwrap()
 }
 fn input_region(len: u64) -> RegionHandle {
     RegionHandle::new(ArenaKind::MappedHost, 4096, len, Generation(0)).unwrap()
 }
-fn spec() -> BatchSpec {
+fn specEmbedding() -> BatchSpec {
     BatchSpec {
         segments: vec![
             SegmentDesc { base : 0, entries : 4, layout : SegmentLayout::Fixed { stride :
@@ -61,11 +61,11 @@ fn config(range_len: u64, max_ranges: usize) -> ExecConfig {
     }
 }
 #[derive(Default)]
-struct Script {
+struct ScriptEmbedding {
     outcomes: Mutex<VecDeque<Result<LaunchOutcome, String>>>,
     inputs: Mutex<Vec<RegionHandle>>,
 }
-impl BatchExecutor for Arc<Script> {
+impl BatchExecutor for Arc<ScriptEmbedding> {
     fn launch(
         &self,
         _id: BatchId,
@@ -85,8 +85,8 @@ impl BatchExecutor for Arc<Script> {
             .unwrap_or(Ok(LaunchOutcome::Hits { hits: 0 }))
     }
 }
-fn scripted(outcomes: Vec<Result<LaunchOutcome, String>>) -> Arc<Script> {
-    Arc::new(Script {
+fn scriptedEmbedding(outcomes: Vec<Result<LaunchOutcome, String>>) -> Arc<ScriptEmbedding> {
+    Arc::new(ScriptEmbedding {
         outcomes: Mutex::new(outcomes.into()),
         inputs: Mutex::new(Vec::new()),
     })
@@ -100,11 +100,11 @@ fn partial() -> Result<LaunchOutcome, String> {
 fn hits(n: u64) -> Result<LaunchOutcome, String> {
     Ok(LaunchOutcome::Hits { hits: n })
 }
-struct Fixed(Vec<Result<u64, String>>, Mutex<usize>);
-fn fixed(values: Vec<Result<u64, String>>) -> Fixed {
-    Fixed(values, Mutex::new(0))
+struct FixedEmbedding(Vec<Result<u64, String>>, Mutex<usize>);
+fn fixedEmbedding(values: Vec<Result<u64, String>>) -> FixedEmbedding {
+    FixedEmbedding(values, Mutex::new(0))
 }
-impl StepProgress for Fixed {
+impl StepProgress for FixedEmbedding {
     fn write_result(&self, range: RegionHandle) -> Result<WriteResult, String> {
         let mut at = self.1.lock().unwrap();
         let v = self.0.get(*at).cloned().unwrap_or(Ok(0));
@@ -115,28 +115,28 @@ impl StepProgress for Fixed {
         })
     }
 }
-fn begun(script: &Arc<Script>) -> (BatchInterface<Arc<Script>>, BatchId) {
+fn begun(script: &Arc<ScriptEmbedding>) -> (BatchInterface<Arc<ScriptEmbedding>>, BatchId) {
     let batch = BatchInterface::new(Arc::clone(script));
-    let id = batch.begin(spec(), BatchMode::Normal).unwrap();
+    let id = batch.begin(specEmbedding(), BatchMode::Normal).unwrap();
     (batch, id)
 }
-fn assert_ended(batch: &BatchInterface<Arc<Script>>, id: BatchId) {
-    assert_eq!(batch.end(id), Err(BatchError::UnknownBatch(id)));
+fn assert_ended(batch: &BatchInterface<Arc<ScriptEmbedding>>, id: BatchId) {
+    assert_eq!(batch.end(id), Err(BatchErrorKernel::UnknownBatch(id)));
 }
 #[test]
 fn hits_in_first_step() {
-    let arena = arena(1 << 20);
-    let script = scripted(vec![hits(5)]);
+    let arena = arenaEmbedding(1 << 20);
+    let script = scriptedEmbedding(vec![hits(5)]);
     let (batch, id) = begun(&script);
     let ok = execute_embedding_batch(
-            &batch,
-            &arena,
-            &fixed(vec![]),
-            id,
-            BatchInput {
+        &batch,
+        &arena,
+        &fixedEmbedding(vec![]),
+        id,
+        BatchInput {
                 region: input_region(1000),
             },
-            &config(1000, 4),
+        &config(1000, 4),
         )
         .unwrap();
     assert_eq!(ok.partials, 0);
@@ -152,18 +152,18 @@ fn hits_in_first_step() {
 }
 #[test]
 fn partials_resume_behind_processed_bytes() {
-    let arena = arena(1 << 20);
-    let script = scripted(vec![partial(), partial(), hits(9)]);
+    let arena = arenaEmbedding(1 << 20);
+    let script = scriptedEmbedding(vec![partial(), partial(), hits(9)]);
     let (batch, id) = begun(&script);
     let ok = execute_embedding_batch(
-            &batch,
-            &arena,
-            &fixed(vec![Ok(100), Ok(50)]),
-            id,
-            BatchInput {
+        &batch,
+        &arena,
+        &fixedEmbedding(vec![Ok(100), Ok(50)]),
+        id,
+        BatchInput {
                 region: input_region(1000),
             },
-            &config(512, 4),
+        &config(512, 4),
         )
         .unwrap();
     assert_eq!(ok.partials, 2);
@@ -184,18 +184,18 @@ fn partials_resume_behind_processed_bytes() {
 }
 #[test]
 fn max_ranges_exhausted_releases_everything() {
-    let arena = arena(1 << 20);
-    let script = scripted(vec![partial(), partial(), partial()]);
+    let arena = arenaEmbedding(1 << 20);
+    let script = scriptedEmbedding(vec![partial(), partial(), partial()]);
     let (batch, id) = begun(&script);
     let err = execute_embedding_batch(
-            &batch,
-            &arena,
-            &fixed(vec![Ok(1), Ok(1), Ok(1)]),
-            id,
-            BatchInput {
+        &batch,
+        &arena,
+        &fixedEmbedding(vec![Ok(1), Ok(1), Ok(1)]),
+        id,
+        BatchInput {
                 region: input_region(1000),
             },
-            &config(512, 2),
+        &config(512, 2),
         )
         .unwrap_err();
     assert_eq!(err, ExecError::ArenaExhausted { max_ranges : 2 });
@@ -207,18 +207,18 @@ fn max_ranges_exhausted_releases_everything() {
 #[test]
 fn invalid_config_ends_without_reserving() {
     for cfg in [config(0, 4), config(512, 0)] {
-        let arena = arena(1 << 20);
-        let script = scripted(vec![]);
+        let arena = arenaEmbedding(1 << 20);
+        let script = scriptedEmbedding(vec![]);
         let (batch, id) = begun(&script);
         let err = execute_embedding_batch(
-                &batch,
-                &arena,
-                &fixed(vec![]),
-                id,
-                BatchInput {
+            &batch,
+            &arena,
+            &fixedEmbedding(vec![]),
+            id,
+            BatchInput {
                     region: input_region(10),
                 },
-                &cfg,
+            &cfg,
             )
             .unwrap_err();
         assert_eq!(err, ExecError::InvalidConfig);
@@ -229,54 +229,54 @@ fn invalid_config_ends_without_reserving() {
 }
 #[test]
 fn executor_error_is_reported_first() {
-    let arena = arena(1 << 20);
-    let script = scripted(vec![partial(), Err("boom".to_string())]);
+    let arena = arenaEmbedding(1 << 20);
+    let script = scriptedEmbedding(vec![partial(), Err("boom".to_string())]);
     let (batch, id) = begun(&script);
     let err = execute_embedding_batch(
-            &batch,
-            &arena,
-            &fixed(vec![Ok(10)]),
-            id,
-            BatchInput {
+        &batch,
+        &arena,
+        &fixedEmbedding(vec![Ok(10)]),
+        id,
+        BatchInput {
                 region: input_region(100),
             },
-            &config(512, 4),
+        &config(512, 4),
         )
         .unwrap_err();
-    assert_eq!(err, ExecError::Batch(BatchError::Executor("boom".to_string())));
+    assert_eq!(err, ExecError::Batch(BatchErrorKernel::Executor("boom".to_string())));
     assert_eq!(arena.stats().live_segments, 0);
     assert_ended(&batch, id);
 }
 #[test]
 fn progress_errors() {
-    let arena = arena(1 << 20);
-    let script = scripted(vec![partial()]);
+    let arena = arenaEmbedding(1 << 20);
+    let script = scriptedEmbedding(vec![partial()]);
     let (batch, id) = begun(&script);
     let err = execute_embedding_batch(
-            &batch,
-            &arena,
-            &fixed(vec![Err("no result".to_string())]),
-            id,
-            BatchInput {
+        &batch,
+        &arena,
+        &fixedEmbedding(vec![Err("no result".to_string())]),
+        id,
+        BatchInput {
                 region: input_region(100),
             },
-            &config(512, 4),
+        &config(512, 4),
         )
         .unwrap_err();
     assert_eq!(err, ExecError::Progress("no result".to_string()));
     assert_eq!(arena.stats().live_segments, 0);
     assert_ended(&batch, id);
-    let script = scripted(vec![partial()]);
+    let script = scriptedEmbedding(vec![partial()]);
     let (batch, id) = begun(&script);
     let err = execute_embedding_batch(
-            &batch,
-            &arena,
-            &fixed(vec![Ok(101)]),
-            id,
-            BatchInput {
+        &batch,
+        &arena,
+        &fixedEmbedding(vec![Ok(101)]),
+        id,
+        BatchInput {
                 region: input_region(100),
             },
-            &config(512, 4),
+        &config(512, 4),
         )
         .unwrap_err();
     assert_eq!(err, ExecError::ProgressOutOfRange { processed : 101, input_len : 100 });
@@ -285,18 +285,18 @@ fn progress_errors() {
 }
 #[test]
 fn processed_equal_to_input_gives_empty_input() {
-    let arena = arena(1 << 20);
-    let script = scripted(vec![partial(), hits(1)]);
+    let arena = arenaEmbedding(1 << 20);
+    let script = scriptedEmbedding(vec![partial(), hits(1)]);
     let (batch, id) = begun(&script);
     let ok = execute_embedding_batch(
-            &batch,
-            &arena,
-            &fixed(vec![Ok(100)]),
-            id,
-            BatchInput {
+        &batch,
+        &arena,
+        &fixedEmbedding(vec![Ok(100)]),
+        id,
+        BatchInput {
                 region: input_region(100),
             },
-            &config(512, 4),
+        &config(512, 4),
         )
         .unwrap();
     assert_eq!(ok.partials, 1);
@@ -305,18 +305,18 @@ fn processed_equal_to_input_gives_empty_input() {
 }
 #[test]
 fn arena_failure_releases_earlier_segments() {
-    let arena = arena(4096);
-    let script = scripted(vec![partial(), partial(), partial(), partial(), partial()]);
+    let arena = arenaEmbedding(4096);
+    let script = scriptedEmbedding(vec![partial(), partial(), partial(), partial(), partial()]);
     let (batch, id) = begun(&script);
     let err = execute_embedding_batch(
-            &batch,
-            &arena,
-            &fixed(vec![Ok(0); 8]),
-            id,
-            BatchInput {
+        &batch,
+        &arena,
+        &fixedEmbedding(vec![Ok(0); 8]),
+        id,
+        BatchInput {
                 region: input_region(100),
             },
-            &config(1024, 16),
+        &config(1024, 16),
         )
         .unwrap_err();
     match &err {
@@ -329,54 +329,54 @@ fn arena_failure_releases_earlier_segments() {
 }
 #[test]
 fn unknown_batch_reports_first_error() {
-    let arena = arena(1 << 20);
-    let script = scripted(vec![]);
+    let arena = arenaEmbedding(1 << 20);
+    let script = scriptedEmbedding(vec![]);
     let (batch, id) = begun(&script);
     let bogus = BatchId(id.0 + 100);
     let err = execute_embedding_batch(
-            &batch,
-            &arena,
-            &fixed(vec![]),
-            bogus,
-            BatchInput {
+        &batch,
+        &arena,
+        &fixedEmbedding(vec![]),
+        bogus,
+        BatchInput {
                 region: input_region(10),
             },
-            &config(512, 2),
+        &config(512, 2),
         )
         .unwrap_err();
-    assert_eq!(err, ExecError::Batch(BatchError::UnknownBatch(bogus)));
+    assert_eq!(err, ExecError::Batch(BatchErrorKernel::UnknownBatch(bogus)));
     assert_eq!(arena.stats().live_segments, 0);
     assert!(batch.end(id).is_ok());
 }
 #[test]
 fn release_failure_does_not_change_the_error() {
-    let arena = arena(1 << 20);
-    let script = scripted(vec![Err("boom".to_string())]);
+    let arena = arenaEmbedding(1 << 20);
+    let script = scriptedEmbedding(vec![Err("boom".to_string())]);
     let (batch, id) = begun(&script);
     let err = execute_embedding_batch(
-            &batch,
-            &arena,
-            &fixed(vec![]),
-            id,
-            BatchInput {
+        &batch,
+        &arena,
+        &fixedEmbedding(vec![]),
+        id,
+        BatchInput {
                 region: input_region(10),
             },
-            &config(512, 2),
+        &config(512, 2),
         )
         .unwrap_err();
-    assert_eq!(err, ExecError::Batch(BatchError::Executor("boom".to_string())));
+    assert_eq!(err, ExecError::Batch(BatchErrorKernel::Executor("boom".to_string())));
     let seg = arena.allocate(512).unwrap();
     assert!(arena.release(& seg, Readers::None).is_ok());
     release_all(&arena, &[seg]);
 }
 #[test]
 fn different_ids_run_in_parallel_threads() {
-    let arena = Arc::new(arena(1 << 22));
-    let script = Arc::new(Script::default());
+    let arena = Arc::new(arenaEmbedding(1 << 22));
+    let script = Arc::new(ScriptEmbedding::default());
     let batch = Arc::new(BatchInterface::new(Arc::clone(&script)));
     let mut workers = Vec::new();
     for _ in 0..4 {
-        let id = batch.begin(spec(), BatchMode::Normal).unwrap();
+        let id = batch.begin(specEmbedding(), BatchMode::Normal).unwrap();
         let (arena, batch) = (Arc::clone(&arena), Arc::clone(&batch));
         workers
             .push(
@@ -384,7 +384,7 @@ fn different_ids_run_in_parallel_threads() {
                     execute_embedding_batch(
                         &batch,
                         &arena,
-                        &fixed(vec![]),
+                        &fixedEmbedding(vec![]),
                         id,
                         BatchInput {
                             region: input_region(64),
@@ -400,11 +400,11 @@ fn different_ids_run_in_parallel_threads() {
     }
     assert_eq!(arena.stats().live_segments, 4);
 }
-struct Gate {
+struct GateEmbedding {
     entered: Mutex<Sender<()>>,
     resume: Mutex<Receiver<()>>,
 }
-impl BatchExecutor for Arc<Gate> {
+impl BatchExecutor for Arc<GateEmbedding> {
     fn launch(
         &self,
         _id: BatchId,
@@ -420,22 +420,22 @@ impl BatchExecutor for Arc<Gate> {
 }
 #[test]
 fn same_id_concurrently_is_busy() {
-    let arena = Arc::new(arena(1 << 20));
+    let arena = Arc::new(arenaEmbedding(1 << 20));
     let (entered_tx, entered_rx) = channel();
     let (resume_tx, resume_rx) = channel();
-    let gate = Arc::new(Gate {
+    let gate = Arc::new(GateEmbedding {
         entered: Mutex::new(entered_tx),
         resume: Mutex::new(resume_rx),
     });
     let batch = Arc::new(BatchInterface::new(gate));
-    let id = batch.begin(spec(), BatchMode::Normal).unwrap();
+    let id = batch.begin(specEmbedding(), BatchMode::Normal).unwrap();
     let first = {
         let (arena, batch) = (Arc::clone(&arena), Arc::clone(&batch));
         thread::spawn(move || {
             execute_embedding_batch(
                 &batch,
                 &arena,
-                &fixed(vec![]),
+                &fixedEmbedding(vec![]),
                 id,
                 BatchInput {
                     region: input_region(64),
@@ -446,17 +446,17 @@ fn same_id_concurrently_is_busy() {
     };
     entered_rx.recv().unwrap();
     let err = execute_embedding_batch(
-            &batch,
-            &arena,
-            &fixed(vec![]),
-            id,
-            BatchInput {
+        &batch,
+        &arena,
+        &fixedEmbedding(vec![]),
+        id,
+        BatchInput {
                 region: input_region(64),
             },
-            &config(512, 2),
+        &config(512, 2),
         )
         .unwrap_err();
-    assert_eq!(err, ExecError::Batch(BatchError::Busy));
+    assert_eq!(err, ExecError::Batch(BatchErrorKernel::Busy));
     resume_tx.send(()).unwrap();
     let ok = first.join().unwrap().unwrap();
     assert_eq!(ok.hits, 3);

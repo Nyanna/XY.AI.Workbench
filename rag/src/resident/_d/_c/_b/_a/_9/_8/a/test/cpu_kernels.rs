@@ -5,8 +5,8 @@ fn cpu_kernel_register_is_send_sync() {
     fn check<T: Send + Sync>() {}
     check::<CpuKernelRegister>();
 }
-struct Lcg(u64);
-impl Lcg {
+struct LcgCpu(u64);
+impl LcgCpu {
     fn next(&mut self) -> f32 {
         self.0 = self
             .0
@@ -24,13 +24,13 @@ impl CpuScoreKernel for ConstKernel {
         out.fill(self.0);
     }
 }
-fn dot_ref(q: &[f32], x: &[f32]) -> f64 {
+fn dot_refCpu(q: &[f32], x: &[f32]) -> f64 {
     q.iter().zip(x).map(|(a, b)| *a as f64 * *b as f64).sum()
 }
-fn negl2_ref(q: &[f32], x: &[f32]) -> f64 {
+fn negl2_refCpu(q: &[f32], x: &[f32]) -> f64 {
     -q.iter().zip(x).map(|(a, b)| (*a as f64 - *b as f64).powi(2)).sum::<f64>()
 }
-fn assert_close(actual: f32, expected: f64) {
+fn assert_closeCpu(actual: f32, expected: f64) {
     let tolerance = 1e-4 * (1.0 + expected.abs());
     assert!(
         (actual as f64 - expected).abs() <= tolerance,
@@ -53,7 +53,7 @@ fn builtin_kernels_match_the_reference_for_many_dimensions() {
     let register = CpuKernelRegister::with_builtin();
     let dot = register.request_at("score_dot", DType::F32, Instant::now()).unwrap();
     let negl2 = register.request_at("score_negl2", DType::F32, Instant::now()).unwrap();
-    let mut rng = Lcg(7);
+    let mut rng = LcgCpu(7);
     for dim in [
         1usize, 2, 3, 4, 7, 8, 9, 15, 16, 17, 23, 31, 32, 33, 63, 64, 65, 100, 384, 385,
     ] {
@@ -64,15 +64,15 @@ fn builtin_kernels_match_the_reference_for_many_dimensions() {
         let l = run_kernel(negl2.as_ref(), &query, &rows, dim);
         for i in 0..rows_n {
             let row = &rows[i * dim..(i + 1) * dim];
-            assert_close(d[i], dot_ref(&query, row));
-            assert_close(l[i], negl2_ref(&query, row));
+            assert_closeCpu(d[i], dot_refCpu(&query, row));
+            assert_closeCpu(l[i], negl2_refCpu(&query, row));
         }
     }
 }
 #[test]
 fn simd_and_scalar_paths_agree() {
     let detected = Isa::detect();
-    let mut rng = Lcg(11);
+    let mut rng = LcgCpu(11);
     for dim in [3usize, 8, 17, 64, 384] {
         let query = rng.vector(dim);
         let row = rng.vector(dim);

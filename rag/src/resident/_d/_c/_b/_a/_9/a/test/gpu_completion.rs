@@ -18,25 +18,25 @@ fn tracker() -> (GpuCompletion, Arc<AtomicUsize>) {
     (GpuCompletion::new(topo.notifier(0).unwrap()), count)
 }
 
-fn lane() -> Lane {
+fn laneGpuCompletion() -> Lane {
     Lane::new(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu), None)
 }
 
-fn submit(gc: &GpuCompletion, tag: u64) -> (CompletionCallback, MockEventControl) {
+fn submitGpu(gc: &GpuCompletion, tag: u64) -> (CompletionCallback, MockEventControl) {
     let (event, ctl) = Event::mock();
-    (gc.submit(lane(), event, tag), ctl)
+    (gc.submit(laneGpuCompletion(), event, tag), ctl)
 }
 
-fn assert_send<T: Send>() {}
+fn assert_sendGpu<T: Send>() {}
 
 fn assert_sync<T: Sync>() {}
 
 #[test]
-fn types_are_send_and_sync() {
-    assert_send::<GpuCompletion>();
+fn types_are_send_and_syncGpu() {
+    assert_sendGpu::<GpuCompletion>();
     assert_sync::<GpuCompletion>();
-    assert_send::<CompletionCallback>();
-    assert_send::<FinishedLane>();
+    assert_sendGpu::<CompletionCallback>();
+    assert_sendGpu::<FinishedLane>();
 }
 
 #[test]
@@ -49,7 +49,7 @@ fn empty_poll_returns_nothing() {
 #[test]
 fn pending_lane_stays_tracked() {
     let (gc, count) = tracker();
-    let (_cb, _ctl) = submit(&gc, 1);
+    let (_cb, _ctl) = submitGpu(&gc, 1);
     assert!(gc.poll().is_empty());
     assert_eq!(gc.in_flight(), 1);
     assert_eq!(count.load(Ordering::SeqCst), 0);
@@ -58,7 +58,7 @@ fn pending_lane_stays_tracked() {
 #[test]
 fn callback_hands_over_lane() {
     let (gc, count) = tracker();
-    let (cb, _ctl) = submit(&gc, 7);
+    let (cb, _ctl) = submitGpu(&gc, 7);
     cb.fire();
     assert_eq!(count.load(Ordering::SeqCst), 1);
     let done = gc.poll();
@@ -73,7 +73,7 @@ fn callback_hands_over_lane() {
 #[test]
 fn missed_callback_is_found_by_event_query() {
     let (gc, count) = tracker();
-    let (_cb, ctl) = submit(&gc, 3);
+    let (_cb, ctl) = submitGpu(&gc, 3);
     ctl.complete();
     let done = gc.poll();
     assert_eq!(done.len(), 1);
@@ -85,7 +85,7 @@ fn missed_callback_is_found_by_event_query() {
 #[test]
 fn failed_event_still_hands_over_lane() {
     let (gc, _) = tracker();
-    let (_cb, ctl) = submit(&gc, 4);
+    let (_cb, ctl) = submitGpu(&gc, 4);
     ctl.fail("boom");
     let done = gc.poll();
     assert_eq!(done.len(), 1);
@@ -97,7 +97,7 @@ fn failed_event_still_hands_over_lane() {
 #[test]
 fn done_slot_makes_no_event_query() {
     let (gc, _) = tracker();
-    let (cb, ctl) = submit(&gc, 5);
+    let (cb, ctl) = submitGpu(&gc, 5);
     ctl.fail("ignored");
     cb.fire();
     let done = gc.poll();
@@ -108,7 +108,7 @@ fn done_slot_makes_no_event_query() {
 #[test]
 fn late_callback_after_take_is_harmless_but_notifies() {
     let (gc, count) = tracker();
-    let (cb, ctl) = submit(&gc, 6);
+    let (cb, ctl) = submitGpu(&gc, 6);
     ctl.complete();
     assert_eq!(gc.poll().len(), 1);
     cb.fire();
@@ -120,7 +120,7 @@ fn late_callback_after_take_is_harmless_but_notifies() {
 #[test]
 fn dropped_callback_does_nothing() {
     let (gc, count) = tracker();
-    let (cb, _ctl) = submit(&gc, 8);
+    let (cb, _ctl) = submitGpu(&gc, 8);
     drop(cb);
     assert_eq!(count.load(Ordering::SeqCst), 0);
     assert!(gc.poll().is_empty());
@@ -130,10 +130,10 @@ fn dropped_callback_does_nothing() {
 #[test]
 fn finished_lanes_are_returned_in_submit_order() {
     let (gc, _) = tracker();
-    let (cb0, _c0) = submit(&gc, 0);
-    let (_cb1, c1) = submit(&gc, 1);
-    let (_cb2, _c2) = submit(&gc, 2);
-    let (cb3, _c3) = submit(&gc, 3);
+    let (cb0, _c0) = submitGpu(&gc, 0);
+    let (_cb1, c1) = submitGpu(&gc, 1);
+    let (_cb2, _c2) = submitGpu(&gc, 2);
+    let (cb3, _c3) = submitGpu(&gc, 3);
     cb3.fire();
     c1.complete();
     cb0.fire();
@@ -150,7 +150,7 @@ fn callback_and_poll_race_hands_over_exactly_once() {
     let mut callbacks = Vec::new();
     let mut ctls = Vec::new();
     for tag in 0..n {
-        let (cb, ctl) = submit(&gc, tag);
+        let (cb, ctl) = submitGpu(&gc, tag);
         callbacks.push(cb);
         ctls.push(ctl);
     }
@@ -189,7 +189,7 @@ fn callback_and_poll_race_hands_over_exactly_once() {
 #[test]
 fn fire_works_on_another_thread() {
     let (gc, count) = tracker();
-    let (cb, _ctl) = submit(&gc, 9);
+    let (cb, _ctl) = submitGpu(&gc, 9);
     thread::spawn(move || cb.fire()).join().unwrap();
     assert_eq!(count.load(Ordering::SeqCst), 1);
     assert_eq!(gc.poll().len(), 1);

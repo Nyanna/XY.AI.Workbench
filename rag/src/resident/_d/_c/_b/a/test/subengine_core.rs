@@ -31,22 +31,22 @@ fn core_types_are_send_sync() {
     check::<QueueRegistrations>();
 }
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncSubengine() {
     fn assert_static<T: Send + Sync + 'static>() {}
     fn assert_send_sync<T: Send + Sync>() {}
     assert_static::<SubengineError>();
     assert_send_sync::<Registration>();
 }
 #[derive(Debug)]
-struct MockStream {
+struct MockStreamSubengine {
     live: Arc<AtomicUsize>,
 }
-impl Drop for MockStream {
+impl Drop for MockStreamSubengine {
     fn drop(&mut self) {
         self.live.fetch_sub(1, Ordering::SeqCst);
     }
 }
-impl StreamBackend for MockStream {
+impl StreamBackend for MockStreamSubengine {
     fn record_event(&self) -> Result<Box<dyn GpuEventBackend>, String> {
         Err("mock stream".to_string())
     }
@@ -90,7 +90,7 @@ impl LaneFactory for TestFactory {
         {
             self.live_streams.fetch_add(1, Ordering::SeqCst);
             Some(
-                Box::new(MockStream {
+                Box::new(MockStreamSubengine {
                     live: Arc::clone(&self.live_streams),
                 }),
             )
@@ -116,8 +116,8 @@ impl PathPolicy for TestPolicy {
         (req.kind() == ResourceKind::Scorer).then(|| self.answer.clone())
     }
 }
-struct StubCompiler;
-impl KernelCompiler for StubCompiler {
+struct StubCompilerSubengine;
+impl KernelCompiler for StubCompilerSubengine {
     fn compile(&self, _req: &CompileRequest) -> Result<CodeImage, CompilerError> {
         Ok(CodeImage {
             kind: CodeKind::Ptx,
@@ -135,10 +135,10 @@ impl KernelFunction for MockFunction {
         self
     }
 }
-struct StubLoader {
+struct StubLoaderSubengine {
     capability: Option<ComputeCapability>,
 }
-impl ModuleLoader for StubLoader {
+impl ModuleLoader for StubLoaderSubengine {
     fn device_capability(&self) -> Option<ComputeCapability> {
         self.capability
     }
@@ -154,8 +154,8 @@ fn cpu_register() -> Arc<KernelRegister> {
     Arc::new(
         KernelRegister::new(
             DeviceHandle::Cpu,
-            Arc::new(StubCompiler),
-            Arc::new(StubLoader { capability: None }),
+            Arc::new(StubCompilerSubengine),
+            Arc::new(StubLoaderSubengine { capability: None }),
             library_kernel_source(),
         ),
     )
@@ -163,8 +163,8 @@ fn cpu_register() -> Arc<KernelRegister> {
 fn gpu_register() -> Arc<KernelRegister> {
     let register = KernelRegister::new(
         DeviceHandle::Gpu(0),
-        Arc::new(StubCompiler),
-        Arc::new(StubLoader {
+        Arc::new(StubCompilerSubengine),
+        Arc::new(StubLoaderSubengine {
             capability: Some(ArchLevel::Sm75.capability()),
         }),
         library_kernel_source(),
@@ -207,7 +207,7 @@ fn all_offers() -> Vec<ResourceKind> {
         ResourceKind::Tokenizer,
     ]
 }
-fn config(name: &str, device: DeviceHandle) -> SubengineConfig {
+fn configSubengine(name: &str, device: DeviceHandle) -> SubengineConfig {
     SubengineConfig {
         name: name.to_string(),
         device,
@@ -232,13 +232,13 @@ fn scorer_path() -> ComputePath {
         lane: LaneKind::Query,
     }
 }
-struct Rig {
+struct RigSubengine {
     core: SubengineCore,
     regs: Arc<QueueRegistrations>,
     factory: Arc<TestFactory>,
     policy: Arc<TestPolicy>,
 }
-fn rig_with(cfg: SubengineConfig, regs: Arc<QueueRegistrations>) -> Rig {
+fn rig_with(cfg: SubengineConfig, regs: Arc<QueueRegistrations>) -> RigSubengine {
     let gpu = cfg.device.kind() == DeviceKind::Gpu;
     let factory = TestFactory::new(gpu);
     let policy = Arc::new(TestPolicy {
@@ -254,16 +254,16 @@ fn rig_with(cfg: SubengineConfig, regs: Arc<QueueRegistrations>) -> Rig {
             regs.clone(),
         )
         .unwrap_or_else(|e| panic!("valid configuration rejected: {e}"));
-    Rig { core, regs, factory, policy }
+    RigSubengine { core, regs, factory, policy }
 }
-fn rig(cfg: SubengineConfig) -> Rig {
+fn rigSubengine(cfg: SubengineConfig) -> RigSubengine {
     rig_with(cfg, Arc::new(QueueRegistrations::new()))
 }
-fn cpu_rig() -> Rig {
-    rig(config("cpu0", DeviceHandle::Cpu))
+fn cpu_rig() -> RigSubengine {
+    rigSubengine(configSubengine("cpu0", DeviceHandle::Cpu))
 }
-fn gpu_rig() -> Rig {
-    rig(config("gpu0", DeviceHandle::Gpu(0)))
+fn gpu_rig() -> RigSubengine {
+    rigSubengine(configSubengine("gpu0", DeviceHandle::Gpu(0)))
 }
 fn config_error(cfg: SubengineConfig) -> SubengineError {
     let result = SubengineCore::new(
@@ -300,7 +300,7 @@ fn summary(
         })
         .collect()
 }
-fn segment(index: &str, offset: u64, rows: usize) -> IndexSegment {
+fn segmentSubengine(index: &str, offset: u64, rows: usize) -> IndexSegment {
     IndexSegment {
         index: IndexId::new(index),
         region: RegionHandle::new(ArenaKind::IndexSegments, offset, 4096, Generation(0))
@@ -310,39 +310,39 @@ fn segment(index: &str, offset: u64, rows: usize) -> IndexSegment {
 }
 #[test]
 fn rejects_shared_and_mismatching_own_queue() {
-    let mut cfg = config("x", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("x", DeviceHandle::Cpu);
     cfg.own_queue = QueueKind::Shared;
     assert!(invalid_text(config_error(cfg)).contains("own queue"));
-    let mut cfg = config("x", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("x", DeviceHandle::Cpu);
     cfg.own_queue = QueueKind::Gpu;
     assert!(matches!(config_error(cfg), SubengineError::InvalidConfig(_)));
-    let mut cfg = config("x", DeviceHandle::Gpu(0));
+    let mut cfg = configSubengine("x", DeviceHandle::Gpu(0));
     cfg.own_queue = QueueKind::Cpu;
     assert!(matches!(config_error(cfg), SubengineError::InvalidConfig(_)));
 }
 #[test]
 fn rejects_shared_beyond_own() {
-    let mut cfg = config("x", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("x", DeviceHandle::Cpu);
     cfg.own_capabilities = shared_caps();
     cfg.shared_capabilities = own_caps();
     assert!(invalid_text(config_error(cfg)).contains("shared"));
 }
 #[test]
 fn rejects_capabilities_beyond_the_reference() {
-    let mut cfg = config("x", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("x", DeviceHandle::Cpu);
     cfg.own_capabilities = own_caps().with(axes::operands(), "fp128");
     assert!(invalid_text(config_error(cfg)).contains("reference"));
-    let mut cfg = config("x", DeviceHandle::Gpu(0));
+    let mut cfg = configSubengine("x", DeviceHandle::Gpu(0));
     cfg.own_capabilities = own_caps().with(axes::scoring(), values::int8_vnni());
     assert!(invalid_text(config_error(cfg)).contains("reference"));
 }
 #[test]
 fn tuning_axes_are_not_bounded_by_the_reference() {
     for device in [DeviceHandle::Cpu, DeviceHandle::Gpu(0)] {
-        let mut cfg = config("x", device);
+        let mut cfg = configSubengine("x", device);
         cfg.own_capabilities = own_caps()
-            .with(axes::batch_size(), "1")
-            .with(axes::batch_size(), "4096")
+            .with(axes::batch_sizeCapability(), "1")
+            .with(axes::batch_sizeCapability(), "4096")
             .with(axes::tile_size(), "64")
             .with(axes::thread_count(), "12");
         cfg.shared_capabilities = own_caps();
@@ -358,38 +358,38 @@ fn tuning_axes_are_not_bounded_by_the_reference() {
         );
         assert!(result.is_ok(), "{device:?}");
     }
-    let mut cfg = config("x", DeviceHandle::Gpu(0));
+    let mut cfg = configSubengine("x", DeviceHandle::Gpu(0));
     cfg.own_capabilities = own_caps()
-        .with(axes::batch_size(), "8")
+        .with(axes::batch_sizeCapability(), "8")
         .with(axes::operands(), "fp128");
     assert!(invalid_text(config_error(cfg)).contains("reference"));
 }
 #[test]
 fn rejects_foreign_and_duplicate_lanes() {
-    let mut cfg = config("x", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("x", DeviceHandle::Cpu);
     cfg.lanes.push(LaneConfig::preset(LaneKind::Update, DeviceHandle::Gpu(0)));
     assert!(invalid_text(config_error(cfg)).contains("configured for device"));
-    let mut cfg = config("x", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("x", DeviceHandle::Cpu);
     cfg.lanes.push(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu));
     assert!(invalid_text(config_error(cfg)).contains("twice"));
 }
 #[test]
 fn rejects_empty_name() {
-    let cfg = config("", DeviceHandle::Cpu);
+    let cfg = configSubengine("", DeviceHandle::Cpu);
     assert!(invalid_text(config_error(cfg)).contains("name"));
 }
 #[test]
 fn first_configuration_error_wins() {
-    let mut cfg = config("", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("", DeviceHandle::Cpu);
     cfg.own_queue = QueueKind::Shared;
     cfg.lanes.push(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu));
     assert!(invalid_text(config_error(cfg)).contains("own queue"));
-    let mut cfg = config("", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("", DeviceHandle::Cpu);
     cfg.own_capabilities = shared_caps();
     cfg.shared_capabilities = own_caps();
     cfg.lanes.push(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu));
     assert!(invalid_text(config_error(cfg)).contains("shared"));
-    let mut cfg = config("", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("", DeviceHandle::Cpu);
     cfg.lanes.push(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu));
     assert!(invalid_text(config_error(cfg)).contains("twice"));
 }
@@ -418,9 +418,9 @@ fn capabilities_list_own_and_shared() {
 }
 #[test]
 fn empty_shared_capabilities_are_omitted() {
-    let mut cfg = config("cpu0", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("cpu0", DeviceHandle::Cpu);
     cfg.shared_capabilities = CapabilitySet::new();
-    let r = rig(cfg);
+    let r = rigSubengine(cfg);
     assert!(r.core.capabilities() == vec![(QueueKind::Cpu, own_caps())]);
     r.core.adopt_scorer();
     r.core.activate().unwrap();
@@ -429,9 +429,9 @@ fn empty_shared_capabilities_are_omitted() {
 }
 #[test]
 fn offers_are_unchanged_and_without_duplicates() {
-    let mut cfg = config("cpu0", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("cpu0", DeviceHandle::Cpu);
     cfg.offers = vec![ResourceKind::Scorer, ResourceKind::Encoder, ResourceKind::Scorer];
-    let r = rig(cfg);
+    let r = rigSubengine(cfg);
     assert_eq!(r.core.offers(), vec![ResourceKind::Scorer, ResourceKind::Encoder]);
     r.core.activate().unwrap();
     assert_eq!(r.core.offers(), vec![ResourceKind::Scorer, ResourceKind::Encoder]);
@@ -610,20 +610,20 @@ fn registered_lanes_are_the_cores_lanes() {
 }
 #[test]
 fn not_offered_kinds_are_rejected_or_owned_unregistered() {
-    let mut cfg = config("cpu0", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("cpu0", DeviceHandle::Cpu);
     cfg.offers = vec![ResourceKind::Encoder];
-    let r = rig(cfg);
+    let r = rigSubengine(cfg);
     assert!(
-        matches!(r.core.adopt_index_segment(segment("i", 0, 2)),
+        matches!(r.core.adopt_index_segment(segmentSubengine("i", 0, 2)),
         Err(SubengineError::Incompatible(_)))
     );
     r.core.adopt_scorer();
     r.core.activate().unwrap();
     assert!(r.regs.entries(QueueKind::Cpu).is_empty());
     assert!(! r.core.is_loaded(ResourceKind::Scorer, None));
-    let mut cfg = config("cpu1", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("cpu1", DeviceHandle::Cpu);
     cfg.offers = vec![ResourceKind::Scorer];
-    let r = rig(cfg);
+    let r = rigSubengine(cfg);
     assert!(
         matches!(r.core.adopt_encoder(ModelId::new("m"), real_encoder()),
         Err(SubengineError::Incompatible(_)))
@@ -657,16 +657,16 @@ fn encoders_are_owned_registered_and_replaced_in_place() {
 fn index_segments_are_owned_per_index_and_replaced_by_region() {
     let r = cpu_rig();
     let i1 = IndexId::new("i1");
-    r.core.adopt_index_segment(segment("i1", 0, 2)).unwrap();
-    r.core.adopt_index_segment(segment("i1", 4096, 2)).unwrap();
-    r.core.adopt_index_segment(segment("i2", 0, 2)).unwrap();
-    r.core.adopt_index_segment(segment("i1", 0, 8)).unwrap();
+    r.core.adopt_index_segment(segmentSubengine("i1", 0, 2)).unwrap();
+    r.core.adopt_index_segment(segmentSubengine("i1", 4096, 2)).unwrap();
+    r.core.adopt_index_segment(segmentSubengine("i2", 0, 2)).unwrap();
+    r.core.adopt_index_segment(segmentSubengine("i1", 0, 8)).unwrap();
     let segs = r.core.index_segments(&i1);
     assert_eq!(segs.len(), 2);
     assert_eq!(segs[0].layout, Layout::contiguous(& [8, 4], DType::F32));
     assert!(r.core.index_segments(& IndexId::new("none")).is_empty());
     r.core.activate().unwrap();
-    r.core.adopt_index_segment(segment("i1", 8192, 1)).unwrap();
+    r.core.adopt_index_segment(segmentSubengine("i1", 8192, 1)).unwrap();
     let own = r.regs.entries_of(QueueKind::Cpu, ResourceKind::Index);
     assert_eq!(
         summary(& own), vec![(ResourceKind::Index, None, Some("i1".to_string())),
@@ -687,7 +687,7 @@ fn is_loaded_follows_ownership_and_never_activates() {
         assert!(! r.core.is_loaded(kind, None));
     }
     r.core.adopt_encoder(m.clone(), real_encoder()).unwrap();
-    r.core.adopt_index_segment(segment("i", 0, 1)).unwrap();
+    r.core.adopt_index_segment(segmentSubengine("i", 0, 1)).unwrap();
     assert!(r.core.is_loaded(ResourceKind::Encoder, Some(& m)));
     assert!(r.core.is_loaded(ResourceKind::Encoder, None));
     assert!(! r.core.is_loaded(ResourceKind::Encoder, Some(& ModelId::new("other"))));
@@ -844,7 +844,7 @@ fn registrations_outlive_the_core() {
     let r = cpu_rig();
     r.core.adopt_scorer();
     r.core.activate().unwrap();
-    let Rig { core, regs, .. } = r;
+    let RigSubengine { core, regs, .. } = r;
     let reg = regs.entries(QueueKind::Cpu).remove(0);
     drop(core);
     assert_eq!(reg.lanes.len(), 2);
@@ -854,8 +854,8 @@ fn registrations_outlive_the_core() {
 #[test]
 fn sub_engines_share_one_registration_store() {
     let regs = Arc::new(QueueRegistrations::new());
-    let a = rig_with(config("cpu0", DeviceHandle::Cpu), regs.clone());
-    let b = rig_with(config("gpu0", DeviceHandle::Gpu(0)), regs.clone());
+    let a = rig_with(configSubengine("cpu0", DeviceHandle::Cpu), regs.clone());
+    let b = rig_with(configSubengine("gpu0", DeviceHandle::Gpu(0)), regs.clone());
     for r in [&b, &a] {
         r.core.adopt_scorer();
         r.core.activate().unwrap();
@@ -872,8 +872,8 @@ fn equal_inputs_give_equal_registrations() {
     let build = || {
         let r = gpu_rig();
         r.core.adopt_scorer();
-        r.core.adopt_index_segment(segment("i", 0, 2)).unwrap();
-        r.core.adopt_index_segment(segment("j", 0, 2)).unwrap();
+        r.core.adopt_index_segment(segmentSubengine("i", 0, 2)).unwrap();
+        r.core.adopt_index_segment(segmentSubengine("j", 0, 2)).unwrap();
         r.core.activate().unwrap();
         (
             summary(&r.regs.entries(QueueKind::Gpu)),

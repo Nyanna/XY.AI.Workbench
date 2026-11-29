@@ -1,4 +1,4 @@
-use super::super::memory_backend::MAX_ALIGN;
+use super::super::memory_backend::MAX_ALIGNMemory;
 use super::super::super::_4::_3::a::region_handle::Generation;
 use super::*;
 #[test]
@@ -8,7 +8,7 @@ fn cpu_backend_is_send_sync() {
 }
 const KIB: u64 = 1024;
 const G: u64 = ALLOC_GRANULE;
-fn caps() -> ArenaCapacities {
+fn capsCpu() -> ArenaCapacities {
     let mut c = ArenaCapacities::default();
     c.set(ArenaKind::Weights, 64 * KIB);
     c.set(ArenaKind::IndexSegments, 64 * KIB);
@@ -17,12 +17,12 @@ fn caps() -> ArenaCapacities {
     c.set(ArenaKind::MappedHost, 16 * KIB);
     c
 }
-fn backend() -> CpuBackend {
-    CpuBackend::new(caps(), 4).unwrap()
+fn backendCpu() -> CpuBackend {
+    CpuBackend::new(capsCpu(), 4).unwrap()
 }
 #[test]
 fn new_arenas_are_zeroed() {
-    let b = backend();
+    let b = backendCpu();
     let r = b.allocate(ArenaKind::Weights, 1000, 1).unwrap();
     let mut buf = vec![0xAAu8; r.len() as usize];
     b.read(&r, 0, &mut buf).unwrap();
@@ -30,10 +30,10 @@ fn new_arenas_are_zeroed() {
 }
 #[test]
 fn allocation_is_rounded_and_aligned() {
-    let b = backend();
+    let b = backendCpu();
     let r1 = b.allocate(ArenaKind::Weights, 1, 64).unwrap();
     let r2 = b.allocate(ArenaKind::Weights, G + 1, 32).unwrap();
-    let r3 = b.allocate(ArenaKind::Weights, 1, MAX_ALIGN).unwrap();
+    let r3 = b.allocate(ArenaKind::Weights, 1, MAX_ALIGNMemory).unwrap();
     assert_eq!(r1.len(), G);
     assert_eq!(r2.len(), 2 * G);
     assert_eq!(r3.len(), G);
@@ -44,23 +44,23 @@ fn allocation_is_rounded_and_aligned() {
 }
 #[test]
 fn invalid_allocation_arguments() {
-    let b = backend();
+    let b = backendCpu();
     let w = ArenaKind::Weights;
-    assert_eq!(b.allocate(w, 0, 1), Err(BackendError::AllocationFailed));
-    assert_eq!(b.allocate(w, 8, 0), Err(BackendError::AllocationFailed));
-    assert_eq!(b.allocate(w, 8, 3), Err(BackendError::AllocationFailed));
-    assert_eq!(b.allocate(w, 8, MAX_ALIGN * 2), Err(BackendError::AllocationFailed));
-    assert_eq!(b.allocate(w, u64::MAX, 1), Err(BackendError::AllocationFailed));
+    assert_eq!(b.allocate(w, 0, 1), Err(BackendErrorMemory::AllocationFailed));
+    assert_eq!(b.allocate(w, 8, 0), Err(BackendErrorMemory::AllocationFailed));
+    assert_eq!(b.allocate(w, 8, 3), Err(BackendErrorMemory::AllocationFailed));
+    assert_eq!(b.allocate(w, 8, MAX_ALIGNMemory * 2), Err(BackendErrorMemory::AllocationFailed));
+    assert_eq!(b.allocate(w, u64::MAX, 1), Err(BackendErrorMemory::AllocationFailed));
     assert_eq!(
-        b.allocate(ArenaKind::Staging, 8, 1), Err(BackendError::AllocationFailed)
+        b.allocate(ArenaKind::Staging, 8, 1), Err(BackendErrorMemory::AllocationFailed)
     );
 }
 #[test]
 fn exhaustion_reports_out_of_memory() {
-    let b = backend();
+    let b = backendCpu();
     let r = b.allocate(ArenaKind::ParameterBlock, 4 * KIB, 1).unwrap();
     assert_eq!(
-        b.allocate(ArenaKind::ParameterBlock, 100, 1), Err(BackendError::OutOfMemory {
+        b.allocate(ArenaKind::ParameterBlock, 100, 1), Err(BackendErrorMemory::OutOfMemory {
         arena : ArenaKind::ParameterBlock, requested : G, free : 0, })
     );
     b.free(&r).unwrap();
@@ -68,18 +68,18 @@ fn exhaustion_reports_out_of_memory() {
 }
 #[test]
 fn zero_capacity_arena_is_empty() {
-    let mut c = caps();
+    let mut c = capsCpu();
     c.set(ArenaKind::Workspace, 0);
     let b = CpuBackend::new(c, 1).unwrap();
     assert!(
-        matches!(b.allocate(ArenaKind::Workspace, 1, 1), Err(BackendError::OutOfMemory {
+        matches!(b.allocate(ArenaKind::Workspace, 1, 1), Err(BackendErrorMemory::OutOfMemory {
         free : 0, .. }))
     );
     assert_eq!(b.available(ArenaKind::Workspace), Ok(0));
 }
 #[test]
 fn write_read_roundtrip_with_offset() {
-    let b = backend();
+    let b = backendCpu();
     let r = b.allocate(ArenaKind::IndexSegments, 256, 1).unwrap();
     b.write(&r, 10, &[1, 2, 3, 4]).unwrap();
     let mut out = [0u8; 6];
@@ -88,53 +88,53 @@ fn write_read_roundtrip_with_offset() {
 }
 #[test]
 fn out_of_range_access_changes_nothing() {
-    let b = backend();
+    let b = backendCpu();
     let r = b.allocate(ArenaKind::Weights, G, 1).unwrap();
     let next = b.allocate(ArenaKind::Weights, G, 1).unwrap();
     b.write(&next, 0, &[7; G as usize]).unwrap();
-    assert_eq!(b.write(& r, G - 4, & [1; 8]), Err(BackendError::StaleRegion));
-    assert_eq!(b.write(& r, u64::MAX, & [1; 8]), Err(BackendError::StaleRegion));
-    assert_eq!(b.write(& r, G + 1, & []), Err(BackendError::StaleRegion));
+    assert_eq!(b.write(& r, G - 4, & [1; 8]), Err(BackendErrorMemory::StaleRegion));
+    assert_eq!(b.write(& r, u64::MAX, & [1; 8]), Err(BackendErrorMemory::StaleRegion));
+    assert_eq!(b.write(& r, G + 1, & []), Err(BackendErrorMemory::StaleRegion));
     let mut out = [0u8; G as usize];
     b.read(&r, 0, &mut out).unwrap();
     assert!(out.iter().all(|& x | x == 0));
     b.read(&next, 0, &mut out).unwrap();
     assert!(out.iter().all(|& x | x == 7));
     let mut big = [0u8; G as usize + 1];
-    assert_eq!(b.read(& r, 0, & mut big), Err(BackendError::StaleRegion));
+    assert_eq!(b.read(& r, 0, & mut big), Err(BackendErrorMemory::StaleRegion));
 }
 #[test]
 fn zero_length_access_is_noop() {
-    let b = backend();
+    let b = backendCpu();
     let r = b.allocate(ArenaKind::Weights, G, 1).unwrap();
     assert_eq!(b.write(& r, G, & []), Ok(()));
     assert_eq!(b.read(& r, 0, & mut []), Ok(()));
     b.free(&r).unwrap();
-    assert_eq!(b.write(& r, 0, & []), Err(BackendError::StaleRegion));
+    assert_eq!(b.write(& r, 0, & []), Err(BackendErrorMemory::StaleRegion));
 }
 #[test]
 fn access_to_freed_region_is_stale() {
-    let b = backend();
+    let b = backendCpu();
     let r = b.allocate(ArenaKind::Weights, G, 1).unwrap();
     b.free(&r).unwrap();
     let mut out = [0u8; 4];
-    assert_eq!(b.read(& r, 0, & mut out), Err(BackendError::StaleRegion));
-    assert_eq!(b.write(& r, 0, & out), Err(BackendError::StaleRegion));
-    assert_eq!(b.free(& r), Err(BackendError::StaleRegion));
+    assert_eq!(b.read(& r, 0, & mut out), Err(BackendErrorMemory::StaleRegion));
+    assert_eq!(b.write(& r, 0, & out), Err(BackendErrorMemory::StaleRegion));
+    assert_eq!(b.free(& r), Err(BackendErrorMemory::StaleRegion));
 }
 #[test]
 fn foreign_region_is_stale() {
-    let b = backend();
-    let other = backend();
+    let b = backendCpu();
+    let other = backendCpu();
     let r = other.allocate(ArenaKind::Weights, G, 1).unwrap();
-    assert_eq!(b.free(& r), Err(BackendError::StaleRegion));
+    assert_eq!(b.free(& r), Err(BackendErrorMemory::StaleRegion));
     let staging = RegionHandle::new(ArenaKind::Staging, 0, G, Generation(0)).unwrap();
-    assert_eq!(b.free(& staging), Err(BackendError::StaleRegion));
-    assert_eq!(b.access(& staging).unwrap_err(), BackendError::StaleRegion);
+    assert_eq!(b.free(& staging), Err(BackendErrorMemory::StaleRegion));
+    assert_eq!(b.access(& staging).unwrap_err(), BackendErrorMemory::StaleRegion);
 }
 #[test]
 fn reused_space_keeps_old_bytes() {
-    let b = backend();
+    let b = backendCpu();
     let r = b.allocate(ArenaKind::Weights, G, 1).unwrap();
     b.write(&r, 0, &[9; G as usize]).unwrap();
     b.free(&r).unwrap();
@@ -145,8 +145,8 @@ fn reused_space_keeps_old_bytes() {
     assert!(out.iter().all(|& x | x == 9));
 }
 #[test]
-fn deferred_free_waits_for_event() {
-    let b = backend();
+fn deferred_free_waits_for_eventCpu() {
+    let b = backendCpu();
     let r = b.allocate(ArenaKind::ParameterBlock, 4 * KIB, 1).unwrap();
     let (ev, ctl) = Event::mock();
     b.free_deferred(&r, ev.clone()).unwrap();
@@ -155,21 +155,21 @@ fn deferred_free_waits_for_event() {
     assert_eq!(b.available(ArenaKind::ParameterBlock), Ok(0));
     let mut out = [0u8; 4];
     assert!(b.read(& r, 0, & mut out).is_ok());
-    assert_eq!(b.free(& r), Err(BackendError::StaleRegion));
-    assert_eq!(b.free_deferred(& r, ev), Err(BackendError::StaleRegion));
+    assert_eq!(b.free(& r), Err(BackendErrorMemory::StaleRegion));
+    assert_eq!(b.free_deferred(& r, ev), Err(BackendErrorMemory::StaleRegion));
     assert_eq!(b.reap(), 0);
     assert!(
         matches!(b.allocate(ArenaKind::ParameterBlock, 64, 1),
-        Err(BackendError::OutOfMemory { .. }))
+        Err(BackendErrorMemory::OutOfMemory { .. }))
     );
     ctl.complete();
     assert_eq!(b.reap(), 1);
-    assert_eq!(b.read(& r, 0, & mut out), Err(BackendError::StaleRegion));
+    assert_eq!(b.read(& r, 0, & mut out), Err(BackendErrorMemory::StaleRegion));
     assert!(b.allocate(ArenaKind::ParameterBlock, 64, 1).is_ok());
 }
 #[test]
 fn allocate_reaps_completed_deferred_frees() {
-    let b = backend();
+    let b = backendCpu();
     let r = b.allocate(ArenaKind::ParameterBlock, 4 * KIB, 1).unwrap();
     let (ev, ctl) = Event::mock();
     b.free_deferred(&r, ev).unwrap();
@@ -178,7 +178,7 @@ fn allocate_reaps_completed_deferred_frees() {
 }
 #[test]
 fn copy_within_arena_and_leaves_tail() {
-    let b = backend();
+    let b = backendCpu();
     let src = b.allocate(ArenaKind::Weights, G, 1).unwrap();
     let dst = b.allocate(ArenaKind::Weights, 2 * G, 1).unwrap();
     let pattern: Vec<u8> = (0..G as usize).map(|i| i as u8).collect();
@@ -192,7 +192,7 @@ fn copy_within_arena_and_leaves_tail() {
 }
 #[test]
 fn copy_to_same_region_is_noop() {
-    let b = backend();
+    let b = backendCpu();
     let r = b.allocate(ArenaKind::Weights, G, 1).unwrap();
     let pattern: Vec<u8> = (0..G as usize).map(|i| i as u8).collect();
     b.write(&r, 0, &pattern).unwrap();
@@ -203,7 +203,7 @@ fn copy_to_same_region_is_noop() {
 }
 #[test]
 fn copy_between_arenas() {
-    let b = backend();
+    let b = backendCpu();
     let src = b.allocate(ArenaKind::Weights, 100, 1).unwrap();
     let dst = b.allocate(ArenaKind::MappedHost, 100, 1).unwrap();
     let pattern: Vec<u8> = (0..src.len() as usize).map(|i| i as u8).collect();
@@ -215,27 +215,27 @@ fn copy_between_arenas() {
 }
 #[test]
 fn copy_with_smaller_destination_is_rejected() {
-    let b = backend();
+    let b = backendCpu();
     let src = b.allocate(ArenaKind::Weights, 2 * G, 1).unwrap();
     let dst = b.allocate(ArenaKind::Weights, G, 1).unwrap();
     b.write(&src, 0, &[5; 2 * G as usize]).unwrap();
-    assert_eq!(b.copy(& src, & dst), Err(BackendError::StaleRegion));
+    assert_eq!(b.copy(& src, & dst), Err(BackendErrorMemory::StaleRegion));
     let mut out = [1u8; G as usize];
     b.read(&dst, 0, &mut out).unwrap();
     assert!(out.iter().all(|& x | x == 0));
 }
 #[test]
 fn copy_with_stale_region_is_rejected() {
-    let b = backend();
+    let b = backendCpu();
     let src = b.allocate(ArenaKind::Weights, G, 1).unwrap();
     let dst = b.allocate(ArenaKind::Weights, G, 1).unwrap();
     b.free(&dst).unwrap();
-    assert_eq!(b.copy(& src, & dst), Err(BackendError::StaleRegion));
-    assert_eq!(b.copy(& dst, & src), Err(BackendError::StaleRegion));
+    assert_eq!(b.copy(& src, & dst), Err(BackendErrorMemory::StaleRegion));
+    assert_eq!(b.copy(& dst, & src), Err(BackendErrorMemory::StaleRegion));
 }
 #[test]
 fn copy_rejects_sub_regions_and_uses_memmove_semantics() {
-    let b = backend();
+    let b = backendCpu();
     let big = b.allocate(ArenaKind::Weights, 2 * G, 1).unwrap();
     let src = RegionHandle::new(ArenaKind::Weights, big.offset(), G, big.generation())
         .unwrap();
@@ -246,7 +246,7 @@ fn copy_rejects_sub_regions_and_uses_memmove_semantics() {
             big.generation(),
         )
         .unwrap();
-    assert_eq!(b.copy(& src, & dst), Err(BackendError::StaleRegion));
+    assert_eq!(b.copy(& src, & dst), Err(BackendErrorMemory::StaleRegion));
     let pattern: Vec<u8> = (0..=255).collect();
     let mut data = RawBuf::zeroed(256).unwrap();
     data.as_mut_slice().copy_from_slice(&pattern);
@@ -257,7 +257,7 @@ fn copy_rejects_sub_regions_and_uses_memmove_semantics() {
 fn buffers_are_aligned_and_zeroed() {
     let raw = RawBuf::zeroed(1000).unwrap();
     assert_eq!(raw.as_slice().as_ptr() as usize % BUFFER_ALIGN, 0);
-    assert_eq!(BUFFER_ALIGN as u64, MAX_ALIGN);
+    assert_eq!(BUFFER_ALIGN as u64, MAX_ALIGNMemory);
     assert!(raw.as_slice().iter().all(|& x | x == 0));
     assert!(RawBuf::zeroed(0).unwrap().as_slice().is_empty());
 }
@@ -266,18 +266,18 @@ fn huge_capacity_fails_without_abort() {
     let mut c = ArenaCapacities::default();
     c.set(ArenaKind::Weights, u64::MAX);
     assert_eq!(
-        CpuBackend::new(c, 1).unwrap_err(), BackendError::OutOfMemory { arena :
+        CpuBackend::new(c, 1).unwrap_err(), BackendErrorMemory::OutOfMemory { arena :
         ArenaKind::Weights, requested : u64::MAX, free : 0, }
     );
 }
 #[test]
 fn budget_tracks_allocations() {
-    let b = backend();
+    let b = backendCpu();
     let total = 64 * KIB + 64 * KIB + 16 * KIB + 4 * KIB + 16 * KIB;
     let before = b.budget().unwrap();
     assert_eq!(before.total, total);
     assert_eq!(before.free, total);
-    assert_eq!(before.generation_reserve, caps().generation_reserve(4));
+    assert_eq!(before.generation_reserve, capsCpu().generation_reserve(4));
     let r = b.allocate(ArenaKind::Weights, 1000, 1).unwrap();
     let after = b.budget().unwrap();
     assert_eq!(after.free, total - r.len());
@@ -287,7 +287,7 @@ fn budget_tracks_allocations() {
 }
 #[test]
 fn available_tracks_one_arena() {
-    let b = backend();
+    let b = backendCpu();
     assert_eq!(b.available(ArenaKind::Weights), Ok(64 * KIB));
     assert_eq!(b.available(ArenaKind::Staging), Ok(0));
     let r = b.allocate(ArenaKind::Weights, 1000, 1).unwrap();
@@ -298,7 +298,7 @@ fn available_tracks_one_arena() {
 }
 #[test]
 fn memory_query_matches_budget() {
-    let b = backend();
+    let b = backendCpu();
     let _r = b.allocate(ArenaKind::Workspace, 500, 1).unwrap();
     let info = b.query().unwrap();
     let budget = b.budget().unwrap();
@@ -307,7 +307,7 @@ fn memory_query_matches_budget() {
 }
 #[test]
 fn access_shares_bytes_with_backend() {
-    let b = backend();
+    let b = backendCpu();
     let r = b.allocate(ArenaKind::Weights, 200, 1).unwrap();
     let acc = b.access(&r).unwrap();
     assert_eq!(acc.len(), r.len() as usize);
@@ -324,7 +324,7 @@ fn access_shares_bytes_with_backend() {
 }
 #[test]
 fn access_region_addresses_its_own_bytes() {
-    let b = backend();
+    let b = backendCpu();
     let first = b.allocate(ArenaKind::Weights, G, 1).unwrap();
     let second = b.allocate(ArenaKind::Weights, G, 1).unwrap();
     b.access(&second).unwrap().write(0, &[3; G as usize]).unwrap();
@@ -339,7 +339,7 @@ fn access_region_addresses_its_own_bytes() {
 }
 #[test]
 fn access_reports_stale_after_free() {
-    let b = backend();
+    let b = backendCpu();
     let r = b.allocate(ArenaKind::Weights, G, 1).unwrap();
     let acc = b.access(&r).unwrap();
     b.free(&r).unwrap();
@@ -350,22 +350,22 @@ fn access_reports_stale_after_free() {
     assert_eq!(
         acc.write(0, & out), Err(AccessError::Backend("stale Region".to_string()))
     );
-    assert_eq!(b.access(& r).unwrap_err(), BackendError::StaleRegion);
+    assert_eq!(b.access(& r).unwrap_err(), BackendErrorMemory::StaleRegion);
 }
 #[test]
 fn stale_generations_are_rejected() {
-    let b = backend();
+    let b = backendCpu();
     let h = b.allocate(ArenaKind::Weights, G, 1).unwrap();
     let big = h.with_generation(Generation(u64::from(u32::MAX) + 1));
-    assert_eq!(b.free(& big), Err(BackendError::StaleRegion));
+    assert_eq!(b.free(& big), Err(BackendErrorMemory::StaleRegion));
     let wrong = h.with_generation(Generation(h.generation().0 + 1));
-    assert_eq!(b.access(& wrong).unwrap_err(), BackendError::StaleRegion);
+    assert_eq!(b.access(& wrong).unwrap_err(), BackendErrorMemory::StaleRegion);
     b.free(&h).unwrap();
-    assert_eq!(b.access(& h).unwrap_err(), BackendError::StaleRegion);
+    assert_eq!(b.access(& h).unwrap_err(), BackendErrorMemory::StaleRegion);
 }
 #[test]
 fn usable_as_trait_object() {
-    let b: Arc<dyn MemoryBackend> = Arc::new(backend());
+    let b: Arc<dyn MemoryBackend> = Arc::new(backendCpu());
     let r = b.allocate(ArenaKind::Weights, 10, 1).unwrap();
     assert_eq!(r.len(), G);
     assert_eq!(r.offset() % G, 0);
@@ -374,7 +374,7 @@ fn usable_as_trait_object() {
     assert_eq!(budget.free, budget.total - G);
     let (ev, ctl) = Event::mock();
     b.free_deferred(&r, ev).unwrap();
-    assert_eq!(b.free(& r), Err(BackendError::StaleRegion));
+    assert_eq!(b.free(& r), Err(BackendErrorMemory::StaleRegion));
     ctl.complete();
     let again = b.allocate(ArenaKind::Weights, 10, 1).unwrap();
     b.free(&again).unwrap();
@@ -382,7 +382,7 @@ fn usable_as_trait_object() {
 }
 #[test]
 fn concurrent_use_from_many_threads() {
-    let b = backend();
+    let b = backendCpu();
     std::thread::scope(|s| {
         for t in 0..8u8 {
             let b = &b;

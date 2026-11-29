@@ -11,7 +11,7 @@ fn allocator_types_are_send_sync() {
     check::<AllocatorSet>();
 }
 const CAP: u64 = 1024;
-fn setup() -> (Arc<Bookkeeping>, Allocator, Allocator) {
+fn setupAllocator() -> (Arc<Bookkeeping>, Allocator, Allocator) {
     let mut caps = ArenaCapacities::default();
     caps.set(ArenaKind::Weights, CAP);
     caps.set(ArenaKind::Staging, 512);
@@ -30,7 +30,7 @@ fn setup() -> (Arc<Bookkeeping>, Allocator, Allocator) {
 }
 #[test]
 fn accessors() {
-    let (_bk, a, b) = setup();
+    let (_bk, a, b) = setupAllocator();
     assert_eq!(a.arena(), ArenaKind::Weights);
     assert_eq!(a.capacity(), CAP);
     assert_eq!(a.device_kind(), DeviceKind::Gpu);
@@ -41,7 +41,7 @@ fn accessors() {
     assert_eq!(a.pending_count(), 0);
 }
 #[test]
-fn display_texts() {
+fn display_textsAllocator() {
     assert_eq!(
         AllocatorError::AllocationFailed.to_string(), "Allokation fehlgeschlagen"
     );
@@ -55,7 +55,7 @@ fn display_texts() {
 }
 #[test]
 fn allocate_and_available() {
-    let (_bk, a, _b) = setup();
+    let (_bk, a, _b) = setupAllocator();
     let r = a.allocate(100).unwrap();
     assert_eq!(r.arena(), ArenaKind::Weights);
     assert_eq!(r.len(), 100);
@@ -64,7 +64,7 @@ fn allocate_and_available() {
 }
 #[test]
 fn allocate_errors() {
-    let (_bk, a, _b) = setup();
+    let (_bk, a, _b) = setupAllocator();
     assert_eq!(a.allocate(0), Err(AllocatorError::AllocationFailed));
     let _r = a.allocate(1000).unwrap();
     assert_eq!(
@@ -75,7 +75,7 @@ fn allocate_errors() {
 }
 #[test]
 fn allocate_arena_not_created() {
-    let (bk, _a, _b) = setup();
+    let (bk, _a, _b) = setupAllocator();
     let lone = Allocator::new(
         Arena {
             kind: ArenaKind::Workspace,
@@ -88,7 +88,7 @@ fn allocate_arena_not_created() {
 }
 #[test]
 fn injected_fault_maps_to_out_of_memory() {
-    let (bk, a, _b) = setup();
+    let (bk, a, _b) = setupAllocator();
     bk.inject_alloc_failure(ArenaKind::Weights, 1);
     assert!(
         matches!(a.allocate(10), Err(AllocatorError::OutOfMemory { arena :
@@ -98,7 +98,7 @@ fn injected_fault_maps_to_out_of_memory() {
 }
 #[test]
 fn immediate_free() {
-    let (_bk, a, _b) = setup();
+    let (_bk, a, _b) = setupAllocator();
     let r = a.allocate(200).unwrap();
     assert_eq!(a.free(& r), Ok(()));
     assert_eq!(a.available(), CAP);
@@ -108,7 +108,7 @@ fn immediate_free() {
 }
 #[test]
 fn free_foreign_region_is_stale() {
-    let (_bk, a, b) = setup();
+    let (_bk, a, b) = setupAllocator();
     let r = b.allocate(64).unwrap();
     assert_eq!(a.free(& r), Err(AllocatorError::StaleRegion));
     let (ev, _c) = Event::mock();
@@ -117,8 +117,8 @@ fn free_foreign_region_is_stale() {
     assert_eq!(b.available(), 512 - 64);
 }
 #[test]
-fn deferred_free_waits_for_event() {
-    let (_bk, a, _b) = setup();
+fn deferred_free_waits_for_eventAllocator() {
+    let (_bk, a, _b) = setupAllocator();
     let r = a.allocate(300).unwrap();
     let (ev, ctl) = Event::mock();
     a.free_deferred(&r, ev).unwrap();
@@ -135,7 +135,7 @@ fn deferred_free_waits_for_event() {
 }
 #[test]
 fn deferred_free_with_completed_event_frees_immediately() {
-    let (_bk, a, _b) = setup();
+    let (_bk, a, _b) = setupAllocator();
     let r = a.allocate(300).unwrap();
     let (ev, ctl) = Event::mock();
     ctl.complete();
@@ -146,7 +146,7 @@ fn deferred_free_with_completed_event_frees_immediately() {
 }
 #[test]
 fn pending_region_blocks_free_and_refree() {
-    let (_bk, a, _b) = setup();
+    let (_bk, a, _b) = setupAllocator();
     let r = a.allocate(100).unwrap();
     let (ev, _ctl) = Event::mock();
     a.free_deferred(&r, ev.clone()).unwrap();
@@ -157,7 +157,7 @@ fn pending_region_blocks_free_and_refree() {
 }
 #[test]
 fn deferred_free_of_dead_region_is_stale() {
-    let (_bk, a, _b) = setup();
+    let (_bk, a, _b) = setupAllocator();
     let r = a.allocate(100).unwrap();
     a.free(&r).unwrap();
     let (ev, _ctl) = Event::mock();
@@ -166,7 +166,7 @@ fn deferred_free_of_dead_region_is_stale() {
 }
 #[test]
 fn pending_space_is_not_reused() {
-    let (_bk, a, _b) = setup();
+    let (_bk, a, _b) = setupAllocator();
     let r = a.allocate(CAP).unwrap();
     let (ev, ctl) = Event::mock();
     a.free_deferred(&r, ev).unwrap();
@@ -181,7 +181,7 @@ fn pending_space_is_not_reused() {
 }
 #[test]
 fn reset_makes_region_wait_again() {
-    let (_bk, a, _b) = setup();
+    let (_bk, a, _b) = setupAllocator();
     let r1 = a.allocate(10).unwrap();
     let r2 = a.allocate(10).unwrap();
     let (e1, c1) = Event::mock();
@@ -201,7 +201,7 @@ fn reset_makes_region_wait_again() {
 }
 #[test]
 fn failed_event_keeps_region_pending() {
-    let (_bk, a, _b) = setup();
+    let (_bk, a, _b) = setupAllocator();
     let r = a.allocate(50).unwrap();
     let (ev, ctl) = Event::mock();
     ctl.fail("boom");
@@ -216,7 +216,7 @@ fn failed_event_keeps_region_pending() {
 }
 #[test]
 fn cpu_event_signal() {
-    let (_bk, a, _b) = setup();
+    let (_bk, a, _b) = setupAllocator();
     let r = a.allocate(50).unwrap();
     let (ev, sig) = Event::cpu();
     a.free_deferred(&r, ev).unwrap();
@@ -227,7 +227,7 @@ fn cpu_event_signal() {
 }
 #[test]
 fn reap_drops_entry_for_invalid_region_without_counting() {
-    let (bk, a, _b) = setup();
+    let (bk, a, _b) = setupAllocator();
     let r = a.allocate(50).unwrap();
     let (ev, ctl) = Event::mock();
     a.free_deferred(&r, ev).unwrap();
@@ -239,7 +239,7 @@ fn reap_drops_entry_for_invalid_region_without_counting() {
 }
 #[test]
 fn allocate_reaps_completed() {
-    let (_bk, a, _b) = setup();
+    let (_bk, a, _b) = setupAllocator();
     let r = a.allocate(CAP).unwrap();
     let (ev, ctl) = Event::mock();
     a.free_deferred(&r, ev).unwrap();
@@ -249,7 +249,7 @@ fn allocate_reaps_completed() {
 }
 #[test]
 fn available_does_not_reap() {
-    let (_bk, a, _b) = setup();
+    let (_bk, a, _b) = setupAllocator();
     let r = a.allocate(100).unwrap();
     let (ev, ctl) = Event::mock();
     a.free_deferred(&r, ev).unwrap();
@@ -260,7 +260,7 @@ fn available_does_not_reap() {
 }
 #[test]
 fn concurrent_deferred_free_of_same_region_succeeds_once() {
-    let (_bk, a, _b) = setup();
+    let (_bk, a, _b) = setupAllocator();
     let a = Arc::new(a);
     let r = a.allocate(64).unwrap();
     let ok = Arc::new(AtomicUsize::new(0));
@@ -287,7 +287,7 @@ fn concurrent_deferred_free_of_same_region_succeeds_once() {
 }
 #[test]
 fn concurrent_reap_frees_each_region_once() {
-    let (_bk, a, _b) = setup();
+    let (_bk, a, _b) = setupAllocator();
     let a = Arc::new(a);
     let (ev, ctl) = Event::mock();
     for _ in 0..32 {
@@ -307,8 +307,8 @@ fn concurrent_reap_frees_each_region_once() {
     assert_eq!(a.available(), CAP);
 }
 #[test]
-fn poisoned_lock_is_recovered() {
-    let (_bk, a, _b) = setup();
+fn poisoned_lock_is_recoveredAllocator() {
+    let (_bk, a, _b) = setupAllocator();
     let a = Arc::new(a);
     let a2 = Arc::clone(&a);
     let _ = std::thread::spawn(move || {
@@ -326,7 +326,7 @@ fn poisoned_lock_is_recovered() {
 }
 #[test]
 fn set_construction_and_lookup() {
-    let (bk, a, _b) = setup();
+    let (bk, a, _b) = setupAllocator();
     let set = AllocatorSet::new(
             Arc::clone(&bk),
             &[
@@ -363,7 +363,7 @@ fn set_construction_and_lookup() {
 }
 #[test]
 fn shared_is_the_instance_of_the_set() {
-    let (bk, _a, _b) = setup();
+    let (bk, _a, _b) = setupAllocator();
     let set = AllocatorSet::new(
             bk,
             &[
@@ -390,7 +390,7 @@ fn shared_is_the_instance_of_the_set() {
 }
 #[test]
 fn set_rejects_duplicates_and_unknown_arena() {
-    let (bk, _a, _b) = setup();
+    let (bk, _a, _b) = setupAllocator();
     let arena = Arena {
         kind: ArenaKind::Weights,
         capacity: CAP,
@@ -407,7 +407,7 @@ fn set_rejects_duplicates_and_unknown_arena() {
 }
 #[test]
 fn empty_set() {
-    let (bk, _a, _b) = setup();
+    let (bk, _a, _b) = setupAllocator();
     let set = AllocatorSet::new(bk, &[]).unwrap();
     assert_eq!(set.len(), 0);
     assert!(set.is_empty());

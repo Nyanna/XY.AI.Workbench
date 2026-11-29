@@ -15,8 +15,8 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::device_
 };
 use std::sync::mpsc;
 use std::time::Duration;
-struct NullSink;
-impl TableSink for NullSink {
+struct NullSinkLaunch;
+impl TableSink for NullSinkLaunch {
     fn write_visible(
         &self,
         _region: &RegionHandle,
@@ -40,14 +40,14 @@ fn make_swap() -> Arc<TableSwap> {
     Arc::new(
         TableSwap::new(
             alloc,
-            Arc::new(NullSink) as Arc<dyn TableSink>,
+            Arc::new(NullSinkLaunch) as Arc<dyn TableSink>,
             Arc::new(HostRootSlot::new()) as Arc<dyn RootSlot>,
         ),
     )
 }
 fn publish(swap: &TableSwap) -> Epoch {
     let mut table = swap.next_table();
-    table.add(handle(0, 1));
+    table.add(handleLaunch(0, 1));
     swap.publish(table).unwrap()
 }
 struct Setup {
@@ -61,10 +61,10 @@ fn setup_with(warm: Arc<dyn WarmUp>) -> Setup {
     let launcher = Launcher::new(Arc::clone(&swap), reader, warm);
     Setup { swap, reader, launcher }
 }
-fn setup() -> Setup {
+fn setupLaunch() -> Setup {
     setup_with(Arc::new(NoWarmUp))
 }
-fn handle(offset: u64, generation: u64) -> RegionHandle {
+fn handleLaunch(offset: u64, generation: u64) -> RegionHandle {
     RegionHandle::new(ArenaKind::IndexSegments, offset, 64, Generation(generation))
         .unwrap()
 }
@@ -72,7 +72,7 @@ fn key_of(op: &str) -> LaunchKey {
     LaunchKey::new(
         op,
         100,
-        &[handle(0, 1)],
+        &[handleLaunch(0, 1)],
         DType::F32,
         Variant::default(),
         LaneKind::Query,
@@ -194,7 +194,7 @@ fn different_generation_gives_different_key() {
         LaunchKey::new(
             "op",
             10,
-            &[handle(0, generation)],
+            &[handleLaunch(0, generation)],
             DType::F32,
             Variant::default(),
             LaneKind::Query,
@@ -215,8 +215,8 @@ fn region_order_is_significant() {
             LaneKind::Query,
         )
     };
-    let a = handle(0, 1);
-    let b = handle(64, 1);
+    let a = handleLaunch(0, 1);
+    let b = handleLaunch(64, 1);
     assert_ne!(new(& [a, b]), new(& [b, a]));
     assert_eq!(new(& [a, b]).regions, vec![a, b]);
 }
@@ -290,7 +290,7 @@ fn rejection_does_not_touch_unknown_reader() {
 }
 #[test]
 fn first_launch_is_not_productive_then_productive() {
-    let s = setup();
+    let s = setupLaunch();
     let lane = RecordingLane::default();
     let key = key_of("op");
     let item = vec![1u8, 2];
@@ -317,13 +317,13 @@ fn warm_up_runs_exactly_once_per_key() {
 }
 #[test]
 fn new_generation_key_warms_up_again() {
-    let s = setup();
+    let s = setupLaunch();
     let lane = RecordingLane::default();
     let key = |generation| {
         LaunchKey::new(
             "op",
             10,
-            &[handle(0, generation)],
+            &[handleLaunch(0, generation)],
             DType::F32,
             Variant::default(),
             LaneKind::Query,
@@ -422,7 +422,7 @@ fn concurrent_first_launches_have_exactly_one_non_productive() {
 }
 #[test]
 fn no_table_yields_sentinel_args() {
-    let s = setup();
+    let s = setupLaunch();
     let lane = RecordingLane::default();
     let report = s
         .launcher
@@ -433,7 +433,7 @@ fn no_table_yields_sentinel_args() {
 }
 #[test]
 fn args_follow_publish_from_next_launch() {
-    let s = setup();
+    let s = setupLaunch();
     let lane = RecordingLane::default();
     let key = key_of("op");
     let item = vec![];
@@ -455,7 +455,7 @@ fn args_follow_publish_from_next_launch() {
 }
 #[test]
 fn lane_receives_same_item_and_reported_args() {
-    let s = setup();
+    let s = setupLaunch();
     publish(&s.swap);
     let lane = RecordingLane::default();
     let item = vec![7u8; 4];
@@ -470,7 +470,7 @@ fn lane_receives_same_item_and_reported_args() {
 }
 #[test]
 fn lane_error_becomes_kernel_error_without_retry() {
-    let s = setup();
+    let s = setupLaunch();
     let lane = RecordingLane {
         fail: Some("lane exploded".to_string()),
         ..RecordingLane::default()
@@ -501,7 +501,7 @@ fn unknown_reader_is_table_error_and_lane_is_skipped() {
 }
 #[test]
 fn launcher_reports_epoch_but_leaves_quiescence_to_caller() {
-    let s = setup();
+    let s = setupLaunch();
     let epoch = publish(&s.swap);
     assert_eq!(s.swap.reader_epoch(s.reader), Ok(0));
     let lane = RecordingLane::default();
@@ -522,7 +522,7 @@ impl LaunchLane<()> for GuardProbe {
 }
 #[test]
 fn guard_is_held_during_lane_call() {
-    let s = setup();
+    let s = setupLaunch();
     let first = publish(&s.swap);
     let probe = GuardProbe {
         swap: Arc::clone(&s.swap),
@@ -539,14 +539,14 @@ fn lane_may_hold_an_event_for_completion_tracking() {
         event: Some(event),
         ..RecordingLane::default()
     };
-    let s = setup();
+    let s = setupLaunch();
     s.launcher.launch(LaunchMode::Direct, &key_of("op"), &lane, &vec![]).unwrap();
     control.complete();
     assert_eq!(lane.event.as_ref().unwrap().is_complete(), Ok(true));
 }
 #[test]
 fn poisoned_seen_lock_is_taken_over() {
-    let s = setup();
+    let s = setupLaunch();
     let launcher = Arc::new(s.launcher);
     let poisoner = Arc::clone(&launcher);
     let _ = thread::spawn(move || {
@@ -563,7 +563,7 @@ fn poisoned_seen_lock_is_taken_over() {
 }
 #[test]
 fn parallel_launches_over_different_keys() {
-    let s = setup();
+    let s = setupLaunch();
     publish(&s.swap);
     let launcher = Arc::new(s.launcher);
     let lane = Arc::new(RecordingLane::default());
@@ -590,7 +590,7 @@ fn parallel_launches_over_different_keys() {
 }
 #[test]
 fn no_warm_up_still_reports_first_launch_as_non_productive() {
-    let s = setup();
+    let s = setupLaunch();
     let lane = RecordingLane::default();
     let key = key_of("op");
     let report = s.launcher.launch(LaunchMode::Direct, &key, &lane, &vec![]).unwrap();

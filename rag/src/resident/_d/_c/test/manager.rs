@@ -1,23 +1,23 @@
 use super::*;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::index_contract::{
-    AccessMethod, EntryId, IndexError, Payload, PayloadRef, Stamp, StampObserver,
+    AccessMethod, EntryId, IndexError, PayloadIndex, PayloadRef, Stamp, StampObserver,
     StampSignal,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::layout::DType;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Barrier, Mutex};
 use std::thread;
-struct FakeIndex {
+struct FakeIndexManagerTest {
     signal: Arc<StampSignal>,
 }
-impl FakeIndex {
+impl FakeIndexManagerTest {
     fn arc() -> Arc<dyn Index> {
-        Arc::new(FakeIndex {
+        Arc::new(FakeIndexManagerTest {
             signal: StampSignal::new(Stamp(0)),
         })
     }
 }
-impl Index for FakeIndex {
+impl Index for FakeIndexManagerTest {
     fn dtype(&self) -> DType {
         DType::F32
     }
@@ -30,8 +30,8 @@ impl Index for FakeIndex {
     fn stamps(&self) -> Vec<(EntryId, Stamp)> {
         Vec::new()
     }
-    fn read(&self, _id: EntryId) -> Payload {
-        Payload::default()
+    fn read(&self, _id: EntryId) -> PayloadIndex {
+        PayloadIndex::default()
     }
     fn write(
         &self,
@@ -91,7 +91,7 @@ impl LazyIndex for TestLazy {
         if failing {
             return Err("open failed".to_string());
         }
-        let fresh = FakeIndex::arc();
+        let fresh = FakeIndexManagerTest::arc();
         let mut slot = self.slot.lock().unwrap();
         Ok(Arc::clone(slot.get_or_insert(fresh)))
     }

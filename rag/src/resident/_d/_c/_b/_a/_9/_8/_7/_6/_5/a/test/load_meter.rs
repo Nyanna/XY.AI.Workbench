@@ -2,7 +2,7 @@ use super::*;
 use std::sync::Arc;
 use std::thread;
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncLoad() {
     fn assert_send_sync<T: Send + Sync + 'static>() {}
     assert_send_sync::<LoadMeter>();
     assert_send_sync::<LoadReport>();
@@ -114,7 +114,7 @@ fn trait_object_reports() {
     assert_eq!(m.report().capacity, 8);
 }
 #[test]
-fn poisoned_lock_is_recovered() {
+fn poisoned_lock_is_recoveredLoad() {
     let m = Arc::new(meter());
     let m2 = Arc::clone(&m);
     let _ = thread::spawn(move || {

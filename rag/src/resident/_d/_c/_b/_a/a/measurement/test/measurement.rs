@@ -2,7 +2,7 @@ use super::*;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use super::bench_workload::WorkloadConfig;
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncMeasurement() {
     fn assert_send_sync<T: Send + Sync>() {}
     assert_send_sync::<Combination>();
     assert_send_sync::<MeasurementResult>();
@@ -84,22 +84,22 @@ fn errors_convert_and_display() {
 }
 #[test]
 fn preflight_reports_the_first_failure() {
-    let ok = Combination::new().with(axes::batch_size(), "3").unwrap();
+    let ok = Combination::new().with(axes::batch_sizeCapability(), "3").unwrap();
     assert_eq!(preflight(& ok, 6, no_precision), Ok((3, ())));
     assert_eq!(preflight(& Combination::new(), 6, no_precision), Ok((6, ())));
     assert_eq!(preflight(& Combination::new(), 4, no_precision), Ok((4, ())));
     let both = Combination::new()
-        .with(axes::batch_size(), "0")
+        .with(axes::batch_sizeCapability(), "0")
         .unwrap()
         .with_seq_lens(vec![2, 0]);
     let text = preflight(&both, 6, |_| Err::<(), _>("precision".to_string()))
         .unwrap_err();
     assert!(text.contains("sequence length"));
-    let bad_batch = Combination::new().with(axes::batch_size(), "0").unwrap();
+    let bad_batch = Combination::new().with(axes::batch_sizeCapability(), "0").unwrap();
     let text = preflight(&bad_batch, 6, |_| Err::<(), _>("precision".to_string()))
         .unwrap_err();
     assert!(text.contains("batch size"));
-    let too_large = Combination::new().with(axes::batch_size(), "7").unwrap();
+    let too_large = Combination::new().with(axes::batch_sizeCapability(), "7").unwrap();
     assert!(preflight(& too_large, 6, no_precision).is_err());
     let text = preflight(&ok, 6, |_| Err::<(), _>("precision".to_string())).unwrap_err();
     assert_eq!(text, "precision");
@@ -109,14 +109,14 @@ fn preflight_ignores_other_axes() {
     let c = Combination::new()
         .with(axes::tile_size(), "zzz")
         .unwrap()
-        .with(axes::batch_size(), "2")
+        .with(axes::batch_sizeCapability(), "2")
         .unwrap();
     assert_eq!(preflight(& c, 6, no_precision), Ok((2, ())));
 }
 #[test]
 fn incompatible_outcomes_always_carry_text() {
     for text in ["why".to_string(), String::new()] {
-        match incompatible(text) {
+        match incompatibleMeasurement(text) {
             DeviationOutcome::Incompatible { validity } => {
                 assert_eq!(validity.kind, ValidityKind::Degenerate);
                 assert!(! validity.text.is_empty());
@@ -131,14 +131,14 @@ fn judge_maps_every_validity() {
     let cache = ReferenceCache::default();
     let cfg = DeviationConfig::new(1e-3).unwrap();
     let reference = workload.reference_scores(2).unwrap();
-    match judge(&workload, &cache, &cfg, 2, Ok(&reference)).unwrap() {
+    match judgeMeasurement(&workload, &cache, &cfg, 2, Ok(&reference)).unwrap() {
         DeviationOutcome::Measured { deviation, validity } => {
             assert_eq!(deviation, 0.0);
             assert_eq!(validity.kind, ValidityKind::Valid);
         }
         other => panic!("unexpected {other:?}"),
     }
-    let kind_of = |candidate: Result<&[f32], String>| match judge(
+    let kind_of = |candidate: Result<&[f32], String>| match judgeMeasurement(
             &workload,
             &cache,
             &cfg,
@@ -173,7 +173,7 @@ fn judge_matches_workload_evaluate() {
     }
     let assessment = workload.evaluate(3, Ok(&candidate), &cfg).unwrap();
     assert_eq!(
-        judge(& workload, & cache, & cfg, 3, Ok(& candidate)).unwrap(),
+        judgeMeasurement(& workload, & cache, & cfg, 3, Ok(& candidate)).unwrap(),
         outcome_of(assessment)
     );
 }
@@ -195,7 +195,7 @@ fn samples_are_normalized_and_floored() {
 }
 #[test]
 fn gate_admits_one_caller_at_a_time() {
-    let gate = Arc::new(Gate::new());
+    let gate = Arc::new(GateMeasurement::new());
     let inside = Arc::new(AtomicUsize::new(0));
     let handles: Vec<_> = (0..6)
         .map(|_| {
@@ -217,7 +217,7 @@ fn gate_admits_one_caller_at_a_time() {
 }
 #[test]
 fn gate_is_released_by_a_panicking_holder() {
-    let gate = Arc::new(Gate::new());
+    let gate = Arc::new(GateMeasurement::new());
     let other = Arc::clone(&gate);
     let result = std::thread::spawn(move || {
             let _turn = other.enter();

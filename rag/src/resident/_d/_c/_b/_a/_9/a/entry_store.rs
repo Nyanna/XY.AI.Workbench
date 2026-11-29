@@ -12,7 +12,7 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::a::index_open::
     LazyIndexFile, OpenError,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::index_contract::{
-    AccessMethod, EntryId, Index, IndexError, Payload, PayloadRef, SharedBytes, Stamp,
+    AccessMethod, EntryId, Index, IndexError, PayloadIndex, PayloadRef, SharedBytes, Stamp,
     StampObserver, StampSignal,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::change_stamp::{
@@ -68,7 +68,7 @@ struct Live {
     checksum: u64,
 }
 #[derive(Clone)]
-enum Slot {
+enum SlotEntry {
     Live(Live),
     Tombstone,
 }
@@ -84,7 +84,7 @@ pub struct EntryStore {
     header: IndexHeader,
     file: Option<Arc<LazyIndexFile>>,
     checksum: Arc<dyn ChecksumProvider>,
-    overlay: RwLock<BTreeMap<EntryId, Slot>>,
+    overlay: RwLock<BTreeMap<EntryId, SlotEntry>>,
     change_seq: AtomicU64,
     saved_seq: AtomicU64,
     runtime: OnceLock<Result<Runtime, OpenError>>,
@@ -121,8 +121,8 @@ impl EntryStore {
             None => false,
         };
         let exists = match overlay.get(&id) {
-            Some(Slot::Live(_)) => true,
-            Some(Slot::Tombstone) => false,
+            Some(SlotEntry::Live(_)) => true,
+            Some(SlotEntry::Tombstone) => false,
             None => in_file,
         };
         if !exists {
@@ -130,7 +130,7 @@ impl EntryStore {
         }
         let stamp = rt.counter.next()?;
         if in_file {
-            overlay.insert(id, Slot::Tombstone);
+            overlay.insert(id, SlotEntry::Tombstone);
         } else {
             overlay.remove(&id);
         }
@@ -141,8 +141,8 @@ impl EntryStore {
     }
     pub fn meta(&self, id: EntryId) -> Option<SharedBytes> {
         match self.overlay_lookup(id) {
-            Some(Slot::Live(live)) => Some(live.meta),
-            Some(Slot::Tombstone) => None,
+            Some(SlotEntry::Live(live)) => Some(live.meta),
+            Some(SlotEntry::Tombstone) => None,
             None => self.file.as_ref().and_then(|file| file.read_meta(id)),
         }
     }
@@ -226,7 +226,7 @@ impl EntryStore {
             self.export_file_rows(file, &overlay, &mut entries)?;
         }
         for (id, slot) in overlay {
-            if let Slot::Live(live) = slot {
+            if let SlotEntry::Live(live) = slot {
                 entries
                     .push(ExportedEntry {
                         id,
@@ -249,7 +249,7 @@ impl EntryStore {
     fn export_file_rows(
         &self,
         file: &LazyIndexFile,
-        overlay: &BTreeMap<EntryId, Slot>,
+        overlay: &BTreeMap<EntryId, SlotEntry>,
         out: &mut Vec<ExportedEntry>,
     ) -> Result<(), ExportError> {
         let rows: Vec<(EntryId, Stamp)> = file
@@ -327,7 +327,7 @@ impl EntryStore {
         overlay
             .insert(
                 id,
-                Slot::Live(Live {
+                SlotEntry::Live(Live {
                     vector: SharedBytes::from(vector),
                     meta,
                     stamp,
@@ -342,10 +342,10 @@ impl EntryStore {
         );
         Ok(stamp)
     }
-    fn kept_meta(&self, overlay: &BTreeMap<EntryId, Slot>, id: EntryId) -> SharedBytes {
+    fn kept_meta(&self, overlay: &BTreeMap<EntryId, SlotEntry>, id: EntryId) -> SharedBytes {
         match overlay.get(&id) {
-            Some(Slot::Live(live)) => live.meta.clone(),
-            Some(Slot::Tombstone) => SharedBytes::default(),
+            Some(SlotEntry::Live(live)) => live.meta.clone(),
+            Some(SlotEntry::Tombstone) => SharedBytes::default(),
             None => {
                 self.file
                     .as_ref()
@@ -365,13 +365,13 @@ impl EntryStore {
         let signal = StampSignal::new(Stamp(counter.max_raw().unwrap_or(0)));
         Ok(Runtime { counter, signal })
     }
-    fn overlay_read(&self) -> RwLockReadGuard<'_, BTreeMap<EntryId, Slot>> {
+    fn overlay_read(&self) -> RwLockReadGuard<'_, BTreeMap<EntryId, SlotEntry>> {
         self.overlay.read().unwrap_or_else(|e| e.into_inner())
     }
-    fn overlay_write(&self) -> RwLockWriteGuard<'_, BTreeMap<EntryId, Slot>> {
+    fn overlay_write(&self) -> RwLockWriteGuard<'_, BTreeMap<EntryId, SlotEntry>> {
         self.overlay.write().unwrap_or_else(|e| e.into_inner())
     }
-    fn overlay_lookup(&self, id: EntryId) -> Option<Slot> {
+    fn overlay_lookup(&self, id: EntryId) -> Option<SlotEntry> {
         self.overlay_read().get(&id).cloned()
     }
     fn file_stamps(&self) -> Vec<(EntryId, Stamp)> {
@@ -424,8 +424,8 @@ impl Index for EntryStore {
     }
     fn stamp(&self, id: EntryId) -> Option<Stamp> {
         match self.overlay_lookup(id) {
-            Some(Slot::Live(live)) => Some(live.stamp),
-            Some(Slot::Tombstone) => None,
+            Some(SlotEntry::Live(live)) => Some(live.stamp),
+            Some(SlotEntry::Tombstone) => None,
             None => {
                 let file = self.file.as_ref()?;
                 file.stamp(id)
@@ -445,21 +445,21 @@ impl Index for EntryStore {
             .overlay_read()
             .iter()
             .map(|(id, slot)| match slot {
-                Slot::Live(live) => (*id, Some(live.stamp)),
-                Slot::Tombstone => (*id, None),
+                SlotEntry::Live(live) => (*id, Some(live.stamp)),
+                SlotEntry::Tombstone => (*id, None),
             })
             .collect();
         merge_stamps(file, overlay)
     }
-    fn read(&self, id: EntryId) -> Payload {
+    fn read(&self, id: EntryId) -> PayloadIndex {
         match self.overlay_lookup(id) {
-            Some(Slot::Live(live)) => {
-                Payload {
+            Some(SlotEntry::Live(live)) => {
+                PayloadIndex {
                     vector: live.vector,
                     meta: live.meta,
                 }
             }
-            Some(Slot::Tombstone) => Payload::default(),
+            Some(SlotEntry::Tombstone) => PayloadIndex::default(),
             None => self.file.as_ref().map(|file| file.read(id)).unwrap_or_default(),
         }
     }

@@ -4,32 +4,32 @@ use std::sync::atomic::{AtomicU8, Ordering};
 use std::thread;
 use std::time::Instant;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::a::segments::SegmentId;
-use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::a::kernel_layout::Slot;
+use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::a::kernel_layout::SlotKernel;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::index_contract::{
     AccessMethod, IndexError, PayloadRef, StampSignal,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::layout::DType;
-struct MemIndex {
-    state: Mutex<(u64, BTreeMap<u64, (Stamp, Payload)>)>,
+struct MemIndexReconcile {
+    state: Mutex<(u64, BTreeMap<u64, (Stamp, PayloadIndex)>)>,
     signal: Arc<StampSignal>,
 }
-impl MemIndex {
-    fn new() -> Arc<MemIndex> {
-        Arc::new(MemIndex {
+impl MemIndexReconcile {
+    fn new() -> Arc<MemIndexReconcile> {
+        Arc::new(MemIndexReconcile {
             state: Mutex::new((0, BTreeMap::new())),
             signal: StampSignal::new(Stamp(0)),
         })
     }
-    fn put(&self, id: u64, tag: u8) -> Stamp {
+    fn put(&self, idReconcile: u64, tag: u8) -> Stamp {
         let stamp = {
             let mut st = self.state.lock().unwrap();
             st.0 += 1;
             let stamp = Stamp(st.0);
-            let payload = Payload {
+            let payload = PayloadIndex {
                 vector: vec![tag].into(),
                 meta: Vec::new().into(),
             };
-            st.1.insert(id, (stamp, payload));
+            st.1.insert(idReconcile, (stamp, payload));
             stamp
         };
         self.signal.publish(stamp);
@@ -46,7 +46,7 @@ impl MemIndex {
         Some(stamp)
     }
 }
-impl Index for MemIndex {
+impl Index for MemIndexReconcile {
     fn dtype(&self) -> DType {
         DType::F32
     }
@@ -60,7 +60,7 @@ impl Index for MemIndex {
         let st = self.state.lock().unwrap();
         st.1.iter().map(|(k, v)| (EntryId(*k), v.0)).collect()
     }
-    fn read(&self, id: EntryId) -> Payload {
+    fn read(&self, id: EntryId) -> PayloadIndex {
         let st = self.state.lock().unwrap();
         st.1.get(&id.0).map(|e| e.1.clone()).unwrap_or_default()
     }
@@ -111,10 +111,10 @@ impl Index for Scripted {
     fn stamps(&self) -> Vec<(EntryId, Stamp)> {
         Vec::new()
     }
-    fn read(&self, _id: EntryId) -> Payload {
+    fn read(&self, _id: EntryId) -> PayloadIndex {
         self.log.lock().unwrap().push("read");
         let n = self.reads.fetch_add(1, Ordering::SeqCst) + 1;
-        Payload {
+        PayloadIndex {
             vector: vec![n].into(),
             meta: Vec::new().into(),
         }
@@ -133,27 +133,27 @@ impl Index for Scripted {
         self.signal.observer()
     }
 }
-fn setup() -> (Arc<MemIndex>, Arc<dyn Index>) {
-    let mem = MemIndex::new();
+fn setupReconcile() -> (Arc<MemIndexReconcile>, Arc<dyn Index>) {
+    let mem = MemIndexReconcile::new();
     let idx: Arc<dyn Index> = mem.clone();
     (mem, idx)
 }
 fn slot(n: u32) -> SlotRef {
     SlotRef {
         segment: SegmentId(0),
-        slot: Slot(n),
+        slot: SlotKernel(n),
     }
 }
 fn id(n: u64) -> EntryId {
     EntryId(n)
 }
-fn assert_send_sync<T: Send + Sync>() {}
+fn assert_send_syncReconcile<T: Send + Sync>() {}
 #[test]
-fn types_are_send_sync() {
-    assert_send_sync::<ResidencyDirectory>();
-    assert_send_sync::<Reconciler>();
-    assert_send_sync::<Reconciliation>();
-    assert_send_sync::<LoadedEntry>();
+fn types_are_send_syncReconcile() {
+    assert_send_syncReconcile::<ResidencyDirectory>();
+    assert_send_syncReconcile::<Reconciler>();
+    assert_send_syncReconcile::<Reconciliation>();
+    assert_send_syncReconcile::<LoadedEntry>();
 }
 #[test]
 fn directory_insert_replace_remove() {
@@ -211,7 +211,7 @@ fn directory_survives_poisoned_lock() {
 }
 #[test]
 fn reconcile_empty_directory_is_clean() {
-    let (mem, idx) = setup();
+    let (mem, idx) = setupReconcile();
     mem.put(1, 1);
     let mut r = Reconciler::new(&idx);
     let dir = ResidencyDirectory::new();
@@ -222,7 +222,7 @@ fn reconcile_empty_directory_is_clean() {
 }
 #[test]
 fn reconcile_classifies_entries() {
-    let (mem, idx) = setup();
+    let (mem, idx) = setupReconcile();
     let dir = ResidencyDirectory::new();
     for n in 1..=5u64 {
         let s = mem.put(n, 1);
@@ -248,7 +248,7 @@ fn reconcile_classifies_entries() {
 }
 #[test]
 fn reconcile_stale_stamp_in_index_reloads() {
-    let (mem, idx) = setup();
+    let (mem, idx) = setupReconcile();
     mem.put(1, 1);
     let dir = ResidencyDirectory::new();
     dir.insert(id(1), slot(0), Stamp(1000));
@@ -258,7 +258,7 @@ fn reconcile_stale_stamp_in_index_reloads() {
 }
 #[test]
 fn reconcile_echo_suppression() {
-    let (mem, idx) = setup();
+    let (mem, idx) = setupReconcile();
     let dir = ResidencyDirectory::new();
     let mut r = Reconciler::new(&idx);
     let s = idx
@@ -290,7 +290,7 @@ fn reconcile_echo_suppression() {
 }
 #[test]
 fn reconcile_ordering_and_disjointness() {
-    let (mem, idx) = setup();
+    let (mem, idx) = setupReconcile();
     let dir = ResidencyDirectory::new();
     for n in [40u64, 7, 23, 3, 15, 31, 11, 2, 19, 27] {
         let s = mem.put(n, 1);
@@ -311,7 +311,7 @@ fn reconcile_ordering_and_disjointness() {
 }
 #[test]
 fn reconcile_acknowledges_signal() {
-    let (mem, idx) = setup();
+    let (mem, idx) = setupReconcile();
     mem.put(1, 1);
     let mut r = Reconciler::new(&idx);
     assert!(! r.pending());
@@ -329,7 +329,7 @@ fn reconcile_acknowledges_signal() {
 }
 #[test]
 fn wait_does_not_acknowledge() {
-    let (mem, idx) = setup();
+    let (mem, idx) = setupReconcile();
     let mut r = Reconciler::new(&idx);
     mem.put(1, 1);
     assert!(r.wait());
@@ -340,7 +340,7 @@ fn wait_does_not_acknowledge() {
 }
 #[test]
 fn wait_wakes_on_publish() {
-    let (mem, idx) = setup();
+    let (mem, idx) = setupReconcile();
     let mut r = Reconciler::new(&idx);
     let writer = mem.clone();
     let h = thread::spawn(move || {
@@ -352,7 +352,7 @@ fn wait_wakes_on_publish() {
 }
 #[test]
 fn wait_ends_when_index_dropped() {
-    let (mem, idx) = setup();
+    let (mem, idx) = setupReconcile();
     let mut r = Reconciler::new(&idx);
     let h = thread::spawn(move || r.wait());
     thread::sleep(Duration::from_millis(50));
@@ -364,7 +364,7 @@ fn wait_ends_when_index_dropped() {
 }
 #[test]
 fn reconcile_none_when_index_dropped() {
-    let (mem, idx) = setup();
+    let (mem, idx) = setupReconcile();
     let mut r = Reconciler::new(&idx);
     drop(idx);
     drop(mem);
@@ -373,7 +373,7 @@ fn reconcile_none_when_index_dropped() {
 }
 #[test]
 fn reconciler_holds_index_weakly() {
-    let (_mem, idx) = setup();
+    let (_mem, idx) = setupReconcile();
     let strong = Arc::strong_count(&idx);
     let _r = Reconciler::new(&idx);
     assert_eq!(Arc::strong_count(& idx), strong);
@@ -423,7 +423,7 @@ fn load_entry_missing_during_retry() {
 }
 #[test]
 fn load_entry_real_index() {
-    let (mem, idx) = setup();
+    let (mem, idx) = setupReconcile();
     let s = mem.put(3, 42);
     let got = load_entry(idx.as_ref(), id(3)).unwrap();
     assert_eq!(got.stamp, s);
@@ -435,7 +435,7 @@ fn directory_accepts_slot_refs() {
     use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::a::segments as store;
     let from_store: store::SlotRef = store::SlotRef {
         segment: store::SegmentId(3),
-        slot: Slot(4),
+        slot: SlotKernel(4),
     };
     let dir = ResidencyDirectory::new();
     dir.insert(id(1), from_store, Stamp(1));

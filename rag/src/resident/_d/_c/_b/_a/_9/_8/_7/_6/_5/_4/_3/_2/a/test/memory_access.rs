@@ -14,21 +14,21 @@ fn types_are_send_sync_and_owned() {
     assert_static::<AccessError>();
 }
 #[derive(Debug)]
-struct MemBackend {
+struct MemBackendMemory {
     bytes: Mutex<Vec<u8>>,
     calls: AtomicUsize,
     fail: Option<String>,
 }
-impl MemBackend {
-    fn new(len: usize) -> Arc<MemBackend> {
-        Arc::new(MemBackend {
+impl MemBackendMemory {
+    fn new(len: usize) -> Arc<MemBackendMemory> {
+        Arc::new(MemBackendMemory {
             bytes: Mutex::new(vec![0; len]),
             calls: AtomicUsize::new(0),
             fail: None,
         })
     }
-    fn failing(len: usize, text: &str) -> Arc<MemBackend> {
-        Arc::new(MemBackend {
+    fn failing(len: usize, text: &str) -> Arc<MemBackendMemory> {
+        Arc::new(MemBackendMemory {
             bytes: Mutex::new(vec![0; len]),
             calls: AtomicUsize::new(0),
             fail: Some(text.to_string()),
@@ -38,7 +38,7 @@ impl MemBackend {
         self.calls.load(Ordering::SeqCst)
     }
 }
-impl RegionBackend for MemBackend {
+impl RegionBackend for MemBackendMemory {
     fn len(&self) -> usize {
         self.bytes.lock().unwrap().len()
     }
@@ -61,8 +61,8 @@ impl RegionBackend for MemBackend {
         Ok(())
     }
 }
-fn region(len: usize) -> (AccessRegion, Arc<MemBackend>) {
-    let b = MemBackend::new(len);
+fn regionMemory(len: usize) -> (AccessRegion, Arc<MemBackendMemory>) {
+    let b = MemBackendMemory::new(len);
     (AccessRegion::new(b.clone()), b)
 }
 fn layout(shape: &[usize], strides: &[usize], dtype: DType) -> Layout {
@@ -70,15 +70,15 @@ fn layout(shape: &[usize], strides: &[usize], dtype: DType) -> Layout {
 }
 #[test]
 fn region_len_and_is_empty() {
-    let (r, _) = region(8);
+    let (r, _) = regionMemory(8);
     assert_eq!(r.len(), 8);
     assert!(! r.is_empty());
-    let (e, _) = region(0);
+    let (e, _) = regionMemory(0);
     assert!(e.is_empty());
 }
 #[test]
 fn write_then_read_roundtrip() {
-    let (r, _) = region(16);
+    let (r, _) = regionMemory(16);
     r.write(4, &[1, 2, 3, 4]).unwrap();
     let mut out = [0u8; 6];
     r.read(3, &mut out).unwrap();
@@ -86,7 +86,7 @@ fn write_then_read_roundtrip() {
 }
 #[test]
 fn read_your_writes_through_clone() {
-    let (r, _) = region(8);
+    let (r, _) = regionMemory(8);
     let c = r.clone();
     r.write(0, &[9, 8, 7]).unwrap();
     let mut out = [0u8; 3];
@@ -96,13 +96,13 @@ fn read_your_writes_through_clone() {
 }
 #[test]
 fn same_region_distinguishes_backends() {
-    let (a, _) = region(4);
-    let (b, _) = region(4);
+    let (a, _) = regionMemory(4);
+    let (b, _) = regionMemory(4);
     assert!(! a.same_region(& b));
 }
 #[test]
 fn full_region_access_is_allowed() {
-    let (r, _) = region(4);
+    let (r, _) = regionMemory(4);
     r.write(0, &[1, 2, 3, 4]).unwrap();
     let mut out = [0u8; 4];
     r.read(0, &mut out).unwrap();
@@ -110,7 +110,7 @@ fn full_region_access_is_allowed() {
 }
 #[test]
 fn out_of_bounds_read_does_not_call_backend() {
-    let (r, b) = region(4);
+    let (r, b) = regionMemory(4);
     let mut out = [0u8; 3];
     let err = r.read(2, &mut out).unwrap_err();
     assert_eq!(err, AccessError::OutOfBounds { offset : 2, len : 3, region_len : 4 });
@@ -118,7 +118,7 @@ fn out_of_bounds_read_does_not_call_backend() {
 }
 #[test]
 fn out_of_bounds_write_leaves_bytes_untouched() {
-    let (r, b) = region(4);
+    let (r, b) = regionMemory(4);
     let err = r.write(3, &[1, 1]).unwrap_err();
     assert!(matches!(err, AccessError::OutOfBounds { .. }));
     assert_eq!(b.calls(), 0);
@@ -128,7 +128,7 @@ fn out_of_bounds_write_leaves_bytes_untouched() {
 }
 #[test]
 fn offset_overflow_is_out_of_bounds() {
-    let (r, b) = region(4);
+    let (r, b) = regionMemory(4);
     let mut out = [0u8; 2];
     let err = r.read(usize::MAX, &mut out).unwrap_err();
     assert_eq!(
@@ -139,7 +139,7 @@ fn offset_overflow_is_out_of_bounds() {
 }
 #[test]
 fn zero_length_access_is_noop_without_backend_call() {
-    let (r, b) = region(4);
+    let (r, b) = regionMemory(4);
     r.read(4, &mut []).unwrap();
     r.write(0, &[]).unwrap();
     r.write(4, &[]).unwrap();
@@ -147,7 +147,7 @@ fn zero_length_access_is_noop_without_backend_call() {
 }
 #[test]
 fn zero_length_access_past_end_fails() {
-    let (r, b) = region(4);
+    let (r, b) = regionMemory(4);
     let err = r.read(5, &mut []).unwrap_err();
     assert_eq!(err, AccessError::OutOfBounds { offset : 5, len : 0, region_len : 4 });
     assert!(r.write(usize::MAX, & []).is_err());
@@ -155,7 +155,7 @@ fn zero_length_access_past_end_fails() {
 }
 #[test]
 fn backend_errors_pass_through_unchanged() {
-    let b = MemBackend::failing(8, "transfer failed");
+    let b = MemBackendMemory::failing(8, "transfer failed");
     let r = AccessRegion::new(b.clone());
     let mut out = [0u8; 2];
     assert_eq!(
@@ -183,7 +183,7 @@ fn access_error_display() {
 }
 #[test]
 fn concurrent_disjoint_writes_do_not_interfere() {
-    let (r, _) = region(8 * 1024);
+    let (r, _) = regionMemory(8 * 1024);
     let handles: Vec<_> = (0..8u8)
         .map(|i| {
             let r = r.clone();
@@ -209,7 +209,7 @@ fn concurrent_disjoint_writes_do_not_interfere() {
 }
 #[test]
 fn tensor_new_contiguous_fits_exactly() {
-    let (r, _) = region(24);
+    let (r, _) = regionMemory(24);
     let t = TensorRef::new(r.clone(), Layout::contiguous(&[2, 3], DType::F32)).unwrap();
     assert_eq!(t.offset_bytes(), 0);
     assert_eq!(t.end_bytes(), 24);
@@ -219,7 +219,7 @@ fn tensor_new_contiguous_fits_exactly() {
 }
 #[test]
 fn tensor_exceeding_region_is_rejected() {
-    let (r, _) = region(23);
+    let (r, _) = regionMemory(23);
     let err = TensorRef::new(r, Layout::contiguous(&[2, 3], DType::F32)).unwrap_err();
     assert_eq!(
         err, TensorRefError::ExceedsRegion { required_end : 24, region_len : 23 }
@@ -227,7 +227,7 @@ fn tensor_exceeding_region_is_rejected() {
 }
 #[test]
 fn tensor_with_offset_checks_end() {
-    let (r, _) = region(32);
+    let (r, _) = regionMemory(32);
     let l = Layout::contiguous(&[2, 3], DType::F32);
     let t = TensorRef::with_offset(r.clone(), l.clone(), 8).unwrap();
     assert_eq!(t.offset_bytes(), 8);
@@ -239,7 +239,7 @@ fn tensor_with_offset_checks_end() {
 }
 #[test]
 fn tensor_offset_overflow_reports_max() {
-    let (r, _) = region(32);
+    let (r, _) = regionMemory(32);
     let err = TensorRef::with_offset(r, Layout::contiguous(&[2], DType::F32), usize::MAX)
         .unwrap_err();
     assert_eq!(
@@ -248,7 +248,7 @@ fn tensor_offset_overflow_reports_max() {
 }
 #[test]
 fn tensor_stride_overflow_reports_max() {
-    let (r, _) = region(32);
+    let (r, _) = regionMemory(32);
     let l = layout(&[usize::MAX, 2], &[usize::MAX, 1], DType::U8);
     let err = TensorRef::new(r, l).unwrap_err();
     assert_eq!(
@@ -257,7 +257,7 @@ fn tensor_stride_overflow_reports_max() {
 }
 #[test]
 fn rank_zero_span_is_element_size() {
-    let (r, _) = region(8);
+    let (r, _) = regionMemory(8);
     let t = TensorRef::with_offset(r.clone(), Layout::contiguous(&[], DType::I64), 0)
         .unwrap();
     assert_eq!(t.end_bytes(), 8);
@@ -265,7 +265,7 @@ fn rank_zero_span_is_element_size() {
 }
 #[test]
 fn empty_tensor_valid_when_offset_within_region() {
-    let (r, _) = region(4);
+    let (r, _) = regionMemory(4);
     let l = Layout::contiguous(&[0, 5], DType::F32);
     let t = TensorRef::with_offset(r.clone(), l.clone(), 4).unwrap();
     assert_eq!(t.end_bytes(), 4);
@@ -276,20 +276,20 @@ fn empty_tensor_valid_when_offset_within_region() {
 }
 #[test]
 fn empty_tensor_in_empty_region() {
-    let (r, _) = region(0);
+    let (r, _) = regionMemory(0);
     let t = TensorRef::new(r, Layout::contiguous(&[0], DType::U8)).unwrap();
     assert_eq!(t.end_bytes(), 0);
 }
 #[test]
 fn non_contiguous_span_uses_strides() {
-    let (r, _) = region(64);
+    let (r, _) = regionMemory(64);
     let l = layout(&[3, 2], &[16, 4], DType::F32);
     let t = TensorRef::new(r, l).unwrap();
     assert_eq!(t.end_bytes(), 40);
 }
 #[test]
 fn non_contiguous_span_exceeding_region_fails() {
-    let (r, _) = region(39);
+    let (r, _) = regionMemory(39);
     let l = layout(&[3, 2], &[16, 4], DType::F32);
     assert_eq!(
         TensorRef::new(r, l).unwrap_err(), TensorRefError::ExceedsRegion { required_end :
@@ -298,7 +298,7 @@ fn non_contiguous_span_exceeding_region_fails() {
 }
 #[test]
 fn transpose_keeps_offset_and_region() {
-    let (r, _) = region(64);
+    let (r, _) = regionMemory(64);
     let t = TensorRef::with_offset(r.clone(), Layout::contiguous(&[2, 3], DType::F32), 8)
         .unwrap();
     let tt = t.transpose(0, 1).unwrap();
@@ -310,7 +310,7 @@ fn transpose_keeps_offset_and_region() {
 }
 #[test]
 fn transpose_layout_error_is_wrapped() {
-    let (r, _) = region(64);
+    let (r, _) = regionMemory(64);
     let t = TensorRef::new(r, Layout::contiguous(&[2, 3], DType::F32)).unwrap();
     assert_eq!(
         t.transpose(0, 2).unwrap_err(), TensorRefError::Layout(LayoutError::DimOutOfRange
@@ -319,7 +319,7 @@ fn transpose_layout_error_is_wrapped() {
 }
 #[test]
 fn narrow_moves_offset_by_start_stride() {
-    let (r, _) = region(64);
+    let (r, _) = regionMemory(64);
     let t = TensorRef::with_offset(r.clone(), Layout::contiguous(&[4, 3], DType::F32), 4)
         .unwrap();
     let n = t.narrow(0, 1, 2).unwrap();
@@ -333,7 +333,7 @@ fn narrow_moves_offset_by_start_stride() {
 }
 #[test]
 fn narrow_views_address_the_same_bytes() {
-    let (r, _) = region(24);
+    let (r, _) = regionMemory(24);
     let t = TensorRef::new(r.clone(), Layout::contiguous(&[3, 2], DType::F32)).unwrap();
     let n = t.narrow(0, 2, 1).unwrap();
     n.region().write(n.offset_bytes(), &[1, 2, 3, 4, 5, 6, 7, 8]).unwrap();
@@ -343,7 +343,7 @@ fn narrow_views_address_the_same_bytes() {
 }
 #[test]
 fn narrow_layout_errors_are_wrapped() {
-    let (r, _) = region(64);
+    let (r, _) = regionMemory(64);
     let t = TensorRef::new(r, Layout::contiguous(&[4, 3], DType::F32)).unwrap();
     assert_eq!(
         t.narrow(0, 3, 2).unwrap_err(),
@@ -357,7 +357,7 @@ fn narrow_layout_errors_are_wrapped() {
 }
 #[test]
 fn narrow_to_empty_at_end_is_valid() {
-    let (r, _) = region(48);
+    let (r, _) = regionMemory(48);
     let t = TensorRef::new(r, Layout::contiguous(&[4, 3], DType::F32)).unwrap();
     let n = t.narrow(0, 4, 0).unwrap();
     assert_eq!(n.offset_bytes(), 48);
@@ -365,7 +365,7 @@ fn narrow_to_empty_at_end_is_valid() {
 }
 #[test]
 fn narrow_offset_overflow_reports_max() {
-    let (r, _) = region(64);
+    let (r, _) = regionMemory(64);
     let l = layout(&[2, 0], &[1 << (usize::BITS - 1), 1], DType::U8);
     let t = TensorRef::new(r, l).unwrap();
     assert_eq!(
@@ -392,7 +392,7 @@ fn tensor_ref_error_conversion_and_display() {
 }
 #[test]
 fn tensor_clone_shares_region() {
-    let (r, b) = region(8);
+    let (r, b) = regionMemory(8);
     let t = TensorRef::new(r, Layout::contiguous(&[2], DType::F32)).unwrap();
     let c = t.clone();
     assert!(c.region().same_region(t.region()));

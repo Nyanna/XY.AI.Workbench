@@ -18,7 +18,7 @@ pub type Epoch = u64;
 /// Root value before the first table has been published.
 pub const ROOT_SENTINEL: u64 = u64::MAX;
 pub const TABLE_HEADER_BYTES: usize = 16;
-pub const SEGMENT_BYTES: usize = 24;
+pub const SEGMENT_BYTESTable: usize = 24;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TableSwapError {
     StaleMapping { expected: Epoch, got: Epoch },
@@ -99,7 +99,7 @@ impl SegmentTable {
         }
     }
     pub fn encoded_len(&self) -> usize {
-        TABLE_HEADER_BYTES + SEGMENT_BYTES * self.segments.len()
+        TABLE_HEADER_BYTES + SEGMENT_BYTESTable * self.segments.len()
     }
     /// Little endian: header `epoch u64, count u32, reserved u32`, then per segment
     /// `arena_id u32, generation u32, offset u64, len u64`. The generation is stored modulo 2^32.
@@ -129,7 +129,7 @@ impl SegmentTable {
                 ),
             );
         }
-        let epoch = read_u64(bytes, 0);
+        let epoch = read_u64Table(bytes, 0);
         let count = read_u32(bytes, 8);
         let reserved = read_u32(bytes, 12);
         if reserved != 0 {
@@ -137,7 +137,7 @@ impl SegmentTable {
         }
         let expected = usize::try_from(count)
             .ok()
-            .and_then(|c| c.checked_mul(SEGMENT_BYTES))
+            .and_then(|c| c.checked_mul(SEGMENT_BYTESTable))
             .and_then(|b| b.checked_add(TABLE_HEADER_BYTES))
             .ok_or_else(|| decode_err(format!("segment count {count} overflows")))?;
         if bytes.len() != expected {
@@ -150,17 +150,17 @@ impl SegmentTable {
                 ),
             );
         }
-        let mut segments = Vec::with_capacity(bytes.len() / SEGMENT_BYTES);
-        for chunk in bytes[TABLE_HEADER_BYTES..].chunks_exact(SEGMENT_BYTES) {
+        let mut segments = Vec::with_capacity(bytes.len() / SEGMENT_BYTESTable);
+        for chunk in bytes[TABLE_HEADER_BYTES..].chunks_exact(SEGMENT_BYTESTable) {
             let arena_id = read_u32(chunk, 0);
             let arena = ArenaKind::from_id(arena_id)
                 .ok_or_else(|| decode_err(format!("unknown arena id {arena_id}")))?;
             let generation = Generation(u64::from(read_u32(chunk, 4)));
             let region = RegionHandle::new(
-                    arena,
-                    read_u64(chunk, 8),
-                    read_u64(chunk, 16),
-                    generation,
+                arena,
+                read_u64Table(chunk, 8),
+                read_u64Table(chunk, 16),
+                generation,
                 )
                 .map_err(|e| decode_err(e.to_string()))?;
             segments.push(region);
@@ -173,7 +173,7 @@ fn read_u32(bytes: &[u8], at: usize) -> u32 {
     buf.copy_from_slice(&bytes[at..at + 4]);
     u32::from_le_bytes(buf)
 }
-fn read_u64(bytes: &[u8], at: usize) -> u64 {
+fn read_u64Table(bytes: &[u8], at: usize) -> u64 {
     let mut buf = [0u8; 8];
     buf.copy_from_slice(&bytes[at..at + 8]);
     u64::from_le_bytes(buf)
@@ -253,7 +253,7 @@ struct Published {
     table: Option<Arc<SegmentTable>>,
     region: Option<RegionHandle>,
 }
-struct Retired {
+struct RetiredTable {
     region: RegionHandle,
     retire_epoch: Epoch,
 }
@@ -264,7 +264,7 @@ pub struct TableSwap {
     publish_lock: Mutex<()>,
     state: Mutex<Published>,
     tracker: Mutex<Tracker>,
-    retired: Mutex<Vec<Retired>>,
+    retired: Mutex<Vec<RetiredTable>>,
 }
 impl TableSwap {
     /// Writes `ROOT_SENTINEL` into `root`; the published epoch starts at 0.
@@ -342,7 +342,7 @@ impl TableSwap {
             state.epoch = epoch;
             if let Some(old) = previous {
                 lock(&self.retired)
-                    .push(Retired {
+                    .push(RetiredTable {
                         region: old,
                         retire_epoch: epoch,
                     });

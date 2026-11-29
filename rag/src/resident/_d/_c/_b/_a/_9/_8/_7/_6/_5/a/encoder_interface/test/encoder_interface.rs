@@ -13,39 +13,39 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::device_
     DeviceHandle, LaneConfig, LaneKind,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::layout::Layout;
-const HIDDEN: usize = 16;
-const LAYERS: usize = 2;
-const HEADS: usize = 2;
-const INTERMEDIATE: usize = 32;
-const VOCAB: usize = 50;
-const MAX_POS: usize = 32;
-const SEQ: usize = 16;
+const HIDDENEncoder: usize = 16;
+const LAYERSEncoder: usize = 2;
+const HEADSEncoder: usize = 2;
+const INTERMEDIATEEncoder: usize = 32;
+const VOCABEncoder: usize = 50;
+const MAX_POSEncoder: usize = 32;
+const SEQEncoder: usize = 16;
 const OUT: usize = 4;
-static COUNTER: AtomicUsize = AtomicUsize::new(0);
+static COUNTEREncoder: AtomicUsize = AtomicUsize::new(0);
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncEncoder() {
     fn assert_send_sync<T: Send + Sync + 'static>() {}
     assert_send_sync::<Encoder>();
     assert_send_sync::<CompletionEvent>();
     assert_send_sync::<EncoderError>();
 }
-struct TestDir(PathBuf);
-impl TestDir {
-    fn new() -> TestDir {
-        let n = COUNTER.fetch_add(1, Ordering::SeqCst);
+struct TestDirEncoder(PathBuf);
+impl TestDirEncoder {
+    fn new() -> TestDirEncoder {
+        let n = COUNTEREncoder.fetch_add(1, Ordering::SeqCst);
         let path = std::env::temp_dir()
             .join(format!("encoder_interface_{}_{n}", std::process::id()));
         std::fs::create_dir_all(&path).unwrap();
-        TestDir(path)
+        TestDirEncoder(path)
     }
 }
-impl Drop for TestDir {
+impl Drop for TestDirEncoder {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.0);
     }
 }
-struct Rng(u64);
-impl Rng {
+struct RngEncoder(u64);
+impl RngEncoder {
     fn next(&mut self) -> f32 {
         self.0 = self
             .0
@@ -54,30 +54,30 @@ impl Rng {
         ((self.0 >> 40) as f32 / (1u64 << 24) as f32 - 0.5) * 0.4
     }
 }
-fn tensor_shapes() -> Vec<(String, Vec<usize>)> {
+fn tensor_shapesEncoder() -> Vec<(String, Vec<usize>)> {
     let mut v = vec![
-        ("embeddings.word_embeddings.weight".to_string(), vec![VOCAB, HIDDEN]),
-        ("embeddings.position_embeddings.weight".to_string(), vec![MAX_POS, HIDDEN]),
-        ("embeddings.token_type_embeddings.weight".to_string(), vec![2, HIDDEN]),
-        ("embeddings.LayerNorm.weight".to_string(), vec![HIDDEN]),
-        ("embeddings.LayerNorm.bias".to_string(), vec![HIDDEN]),
+        ("embeddings.word_embeddings.weight".to_string(), vec![VOCABEncoder, HIDDENEncoder]),
+        ("embeddings.position_embeddings.weight".to_string(), vec![MAX_POSEncoder, HIDDENEncoder]),
+        ("embeddings.token_type_embeddings.weight".to_string(), vec![2, HIDDENEncoder]),
+        ("embeddings.LayerNorm.weight".to_string(), vec![HIDDENEncoder]),
+        ("embeddings.LayerNorm.bias".to_string(), vec![HIDDENEncoder]),
     ];
-    for i in 0..LAYERS {
+    for i in 0..LAYERSEncoder {
         let dense = [
-            ("attention.self.query", HIDDEN, HIDDEN),
-            ("attention.self.key", HIDDEN, HIDDEN),
-            ("attention.self.value", HIDDEN, HIDDEN),
-            ("attention.output.dense", HIDDEN, HIDDEN),
-            ("intermediate.dense", INTERMEDIATE, HIDDEN),
-            ("output.dense", HIDDEN, INTERMEDIATE),
+            ("attention.self.query", HIDDENEncoder, HIDDENEncoder),
+            ("attention.self.key", HIDDENEncoder, HIDDENEncoder),
+            ("attention.self.value", HIDDENEncoder, HIDDENEncoder),
+            ("attention.output.dense", HIDDENEncoder, HIDDENEncoder),
+            ("intermediate.dense", INTERMEDIATEEncoder, HIDDENEncoder),
+            ("output.dense", HIDDENEncoder, INTERMEDIATEEncoder),
         ];
         for (part, out, inp) in dense {
             v.push((format!("encoder.layer.{i}.{part}.weight"), vec![out, inp]));
             v.push((format!("encoder.layer.{i}.{part}.bias"), vec![out]));
         }
         for part in ["attention.output.LayerNorm", "output.LayerNorm"] {
-            v.push((format!("encoder.layer.{i}.{part}.weight"), vec![HIDDEN]));
-            v.push((format!("encoder.layer.{i}.{part}.bias"), vec![HIDDEN]));
+            v.push((format!("encoder.layer.{i}.{part}.weight"), vec![HIDDENEncoder]));
+            v.push((format!("encoder.layer.{i}.{part}.bias"), vec![HIDDENEncoder]));
         }
     }
     v
@@ -111,9 +111,9 @@ fn safetensors_bytes(tensors: &[(String, Vec<usize>, Vec<f32>)]) -> Vec<u8> {
     file.extend_from_slice(&data);
     file
 }
-fn write_model(dir: &Path) {
-    let mut rng = Rng(42);
-    let weights: Vec<_> = tensor_shapes()
+fn write_modelEncoder(dir: &Path) {
+    let mut rng = RngEncoder(42);
+    let weights: Vec<_> = tensor_shapesEncoder()
         .into_iter()
         .map(|(name, shape)| {
             let n: usize = shape.iter().product();
@@ -125,35 +125,35 @@ fn write_model(dir: &Path) {
         })
         .collect();
     let config = json!(
-        { "model_type" : "bert", "hidden_size" : HIDDEN, "num_hidden_layers" : LAYERS,
-        "num_attention_heads" : HEADS, "intermediate_size" : INTERMEDIATE, "vocab_size" :
-        VOCAB, "max_position_embeddings" : MAX_POS, "hidden_act" : "gelu",
+        { "model_type" : "bert", "hidden_size" : HIDDENEncoder, "num_hidden_layers" : LAYERSEncoder,
+        "num_attention_heads" : HEADSEncoder, "intermediate_size" : INTERMEDIATEEncoder, "vocab_size" :
+        VOCABEncoder, "max_position_embeddings" : MAX_POSEncoder, "hidden_act" : "gelu",
         "layer_norm_eps" : 1e-12, "type_vocab_size" : 2 }
     );
     std::fs::write(dir.join("config.json"), config.to_string()).unwrap();
     std::fs::write(dir.join("model.safetensors"), safetensors_bytes(&weights)).unwrap();
 }
-fn load_model() -> (TestDir, Arc<TransformerModel>) {
-    let dir = TestDir::new();
-    write_model(&dir.0);
+fn load_model() -> (TestDirEncoder, Arc<TransformerModel>) {
+    let dir = TestDirEncoder::new();
+    write_modelEncoder(&dir.0);
     let mut desc = ModelDescriptor::e5_small_default(&dir.0, DType::F32);
-    desc.dimension = HIDDEN;
-    desc.max_seq_len = SEQ;
+    desc.dimension = HIDDENEncoder;
+    desc.max_seq_len = SEQEncoder;
     let model = TransformerModel::load(&desc, DeviceClass::Cpu).unwrap();
     (dir, Arc::new(model))
 }
 fn projection() -> Arc<Projection> {
-    let mut rng = Rng(7);
-    let w: Vec<f32> = (0..OUT * HIDDEN).map(|_| rng.next()).collect();
-    let bytes = safetensors_bytes(&[("proj.weight".to_string(), vec![OUT, HIDDEN], w)]);
+    let mut rng = RngEncoder(7);
+    let w: Vec<f32> = (0..OUT * HIDDENEncoder).map(|_| rng.next()).collect();
+    let bytes = safetensors_bytes(&[("proj.weight".to_string(), vec![OUT, HIDDENEncoder], w)]);
     let layer = ProjectionLayer {
         tensor_name: "proj.weight".to_string(),
     };
-    Arc::new(Projection::from_bytes(&bytes, &layer, HIDDEN, OUT).unwrap())
+    Arc::new(Projection::from_bytes(&bytes, &layer, HIDDENEncoder, OUT).unwrap())
 }
 #[derive(Debug)]
-struct MemBackend(Mutex<Vec<u8>>);
-impl RegionBackend for MemBackend {
+struct MemBackendEncoder(Mutex<Vec<u8>>);
+impl RegionBackend for MemBackendEncoder {
     fn len(&self) -> usize {
         self.0.lock().unwrap().len()
     }
@@ -168,31 +168,31 @@ impl RegionBackend for MemBackend {
         Ok(())
     }
 }
-fn region(len: usize) -> AccessRegion {
-    AccessRegion::new(Arc::new(MemBackend(Mutex::new(vec![0; len]))))
+fn regionEncoder(len: usize) -> AccessRegion {
+    AccessRegion::new(Arc::new(MemBackendEncoder(Mutex::new(vec![0; len]))))
 }
-fn lane() -> Lane {
+fn laneEncoder() -> Lane {
     Lane::new(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu), None)
 }
-fn tensor(shape: &[usize], dtype: DType) -> TensorRef {
+fn tensorEncoder(shape: &[usize], dtype: DType) -> TensorRef {
     let layout = Layout::contiguous(shape, dtype);
-    TensorRef::new(region(layout.byte_len()), layout).unwrap()
+    TensorRef::new(regionEncoder(layout.byte_len()), layout).unwrap()
 }
-fn batch(ids: &[u32], mask: &[u32], rows: usize, seq: usize) -> TensorRef {
-    let t = tensor(&[2, rows, seq], DType::U32);
+fn batchEncoder(ids: &[u32], mask: &[u32], rows: usize, seq: usize) -> TensorRef {
+    let t = tensorEncoder(&[2, rows, seq], DType::U32);
     let bytes: Vec<u8> = ids.iter().chain(mask).flat_map(|v| v.to_le_bytes()).collect();
     if !bytes.is_empty() {
         t.region().write(0, &bytes).unwrap();
     }
     t
 }
-fn sample(rows: usize, seq: usize) -> (Vec<u32>, Vec<u32>) {
+fn sampleEncoder(rows: usize, seq: usize) -> (Vec<u32>, Vec<u32>) {
     let mut ids = Vec::new();
     let mut mask = Vec::new();
     for r in 0..rows {
         let valid = seq - r.min(seq - 1);
         for s in 0..seq {
-            ids.push(((r * 7 + s * 3) % (VOCAB - 1) + 1) as u32);
+            ids.push(((r * 7 + s * 3) % (VOCABEncoder - 1) + 1) as u32);
             mask.push(u32::from(s < valid));
         }
     }
@@ -208,12 +208,12 @@ fn read_all(t: &TensorRef) -> Vec<u8> {
 fn f32s(bytes: &[u8]) -> Vec<f32> {
     bytes.chunks_exact(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect()
 }
-fn max_diff(a: &[f32], b: &[f32]) -> f32 {
+fn max_diffEncoder(a: &[f32], b: &[f32]) -> f32 {
     assert_eq!(a.len(), b.len());
     a.iter().zip(b).map(|(x, y)| (x - y).abs()).fold(0.0, f32::max)
 }
 #[test]
-fn error_display_strings() {
+fn error_display_stringsEncoder() {
     let e = EncoderError::Incompatible {
         what: "input",
         expected: "[2, 4, 32]".into(),
@@ -247,21 +247,21 @@ fn f16_rounding() {
         (f32::NEG_INFINITY, 0xFC00),
     ];
     for (v, bits) in cases {
-        assert_eq!(f32_to_f16_bits(v), bits, "value {v}");
+        assert_eq!(f32_to_f16_bitsEncoderInterface(v), bits, "value {v}");
     }
-    let nan = f32_to_f16_bits(f32::NAN);
+    let nan = f32_to_f16_bitsEncoderInterface(f32::NAN);
     assert_eq!(nan & 0x7C00, 0x7C00);
     assert_ne!(nan & 0x03FF, 0);
 }
 #[test]
 fn bf16_rounding() {
-    assert_eq!(f32_to_bf16_bits(1.0), 0x3F80);
-    assert_eq!(f32_to_bf16_bits(f32::from_bits(0x3F80_8000)), 0x3F80);
-    assert_eq!(f32_to_bf16_bits(f32::from_bits(0x3F81_8000)), 0x3F82);
-    assert_eq!(f32_to_bf16_bits(f32::from_bits(0x3F80_8001)), 0x3F81);
-    assert_eq!(f32_to_bf16_bits(f32::INFINITY), 0x7F80);
-    assert_eq!(f32_to_bf16_bits(f32::NEG_INFINITY), 0xFF80);
-    let nan = f32_to_bf16_bits(f32::NAN);
+    assert_eq!(f32_to_bf16_bitsEncoderInterface(1.0), 0x3F80);
+    assert_eq!(f32_to_bf16_bitsEncoderInterface(f32::from_bits(0x3F80_8000)), 0x3F80);
+    assert_eq!(f32_to_bf16_bitsEncoderInterface(f32::from_bits(0x3F81_8000)), 0x3F82);
+    assert_eq!(f32_to_bf16_bitsEncoderInterface(f32::from_bits(0x3F80_8001)), 0x3F81);
+    assert_eq!(f32_to_bf16_bitsEncoderInterface(f32::INFINITY), 0x7F80);
+    assert_eq!(f32_to_bf16_bitsEncoderInterface(f32::NEG_INFINITY), 0xFF80);
+    let nan = f32_to_bf16_bitsEncoderInterface(f32::NAN);
     assert_eq!(nan & 0x7F80, 0x7F80);
     assert_ne!(nan & 0x007F, 0);
 }
@@ -299,7 +299,7 @@ fn new_validates_arguments() {
             DType::F16,
         )
         .unwrap();
-    assert_eq!(e.output_dim(), HIDDEN);
+    assert_eq!(e.output_dim(), HIDDENEncoder);
     assert_eq!(e.storage_dtype(), DType::F16);
     let p = Encoder::new(
             model,
@@ -316,15 +316,15 @@ fn precheck_order_and_no_side_effects() {
     let (_d, model) = load_model();
     let enc = Encoder::new(model, None, Pooling::Mean, Normalization::L2, DType::F32)
         .unwrap();
-    let lane = lane();
-    let good_in = batch(&[1; 4], &[1; 4], 2, 2);
-    let good_out = tensor(&[2, HIDDEN], DType::F32);
+    let lane = laneEncoder();
+    let good_in = batchEncoder(&[1; 4], &[1; 4], 2, 2);
+    let good_out = tensorEncoder(&[2, HIDDENEncoder], DType::F32);
     let cases: Vec<(TensorRef, TensorRef, &str, &str, &str)> = vec![
-        (tensor(& [2, 2, 3], DType::U32), tensor(& [2, HIDDEN], DType::U8), "input",
-        "[2, 2, 2]", "[2, 2, 3]"), (tensor(& [2, 2, 2], DType::F32), tensor(& [3,
-        HIDDEN], DType::F32), "input", "U32", "F32"), (good_in.clone(), tensor(& [3,
-        HIDDEN], DType::U8), "output", "[2, 16]", "[3, 16]"), (good_in.clone(), tensor(&
-        [2, HIDDEN], DType::F16), "output", "F32", "F16"),
+        (tensorEncoder(& [2, 2, 3], DType::U32), tensorEncoder(& [2, HIDDENEncoder], DType::U8), "input",
+         "[2, 2, 2]", "[2, 2, 3]"), (tensorEncoder(& [2, 2, 2], DType::F32), tensorEncoder(& [3,
+            HIDDENEncoder], DType::F32), "input", "U32", "F32"), (good_in.clone(), tensorEncoder(& [3,
+            HIDDENEncoder], DType::U8), "output", "[2, 16]", "[3, 16]"), (good_in.clone(), tensorEncoder(&
+        [2, HIDDENEncoder], DType::F16), "output", "F32", "F16"),
     ];
     for (i, o, what, exp, act) in cases {
         let (tx, rx) = oneshot();
@@ -337,7 +337,7 @@ fn precheck_order_and_no_side_effects() {
         assert_eq!(rx.try_recv(), Err(TryRecvError::Disconnected));
     }
     let layout = Layout::new(vec![2, 2, 2], vec![32, 8, 4], DType::U32).unwrap();
-    let strided = TensorRef::new(region(128), layout).unwrap();
+    let strided = TensorRef::new(regionEncoder(128), layout).unwrap();
     match enc.encode_async(&lane, &strided, &good_out, 2, 2, vec![]) {
         Err(EncoderError::Incompatible { what, expected, actual }) => {
             assert_eq!(what, "input");
@@ -360,13 +360,13 @@ fn mean_pooling_matches_reference() {
         )
         .unwrap();
     let (rows, seq) = (3, 5);
-    let (ids, mask) = sample(rows, seq);
-    let input = batch(&ids, &mask, rows, seq);
-    let output = tensor(&[rows, HIDDEN], DType::F32);
+    let (ids, mask) = sampleEncoder(rows, seq);
+    let input = batchEncoder(&ids, &mask, rows, seq);
+    let output = tensorEncoder(&[rows, HIDDENEncoder], DType::F32);
     let (tx, rx) = oneshot();
     let (tx2, rx2) = oneshot();
     let done = enc
-        .encode_async(&lane(), &input, &output, rows, seq, vec![tx, tx2])
+        .encode_async(&laneEncoder(), &input, &output, rows, seq, vec![tx, tx2])
         .unwrap();
     done.wait().unwrap();
     assert_eq!(done.is_complete(), Ok(true));
@@ -375,12 +375,12 @@ fn mean_pooling_matches_reference() {
     assert_eq!(done.wait(), Ok(()));
     let hidden = model.encode(&ids, &mask, rows, seq).unwrap();
     let mask8: Vec<u8> = mask.iter().map(|&m| m as u8).collect();
-    let reference = PoolNorm::new(Pooling::Mean, Normalization::L2, HIDDEN)
+    let reference = PoolNorm::new(Pooling::Mean, Normalization::L2, HIDDENEncoder)
         .unwrap()
         .apply(&hidden, &mask8, rows, seq)
         .unwrap();
     let got = f32s(&read_all(&output));
-    assert!(max_diff(& got, & reference.vectors) < 1e-6);
+    assert!(max_diffEncoder(& got, & reference.vectors) < 1e-6);
 }
 #[test]
 fn projection_without_pooling_in_f16_and_offset() {
@@ -395,20 +395,20 @@ fn projection_without_pooling_in_f16_and_offset() {
         )
         .unwrap();
     let (rows, seq) = (2, 4);
-    let (ids, mask) = sample(rows, seq);
-    let input = batch(&ids, &mask, rows, seq);
+    let (ids, mask) = sampleEncoder(rows, seq);
+    let input = batchEncoder(&ids, &mask, rows, seq);
     let layout = Layout::contiguous(&[rows, seq, OUT], DType::F16);
     let offset = 8;
     let output = TensorRef::with_offset(
-            region(offset + layout.byte_len() + 8),
-            layout,
-            offset,
+        regionEncoder(offset + layout.byte_len() + 8),
+        layout,
+        offset,
         )
         .unwrap();
-    let done = enc.encode_async(&lane(), &input, &output, rows, seq, vec![]).unwrap();
+    let done = enc.encode_async(&laneEncoder(), &input, &output, rows, seq, vec![]).unwrap();
     done.wait().unwrap();
     let hidden = model.encode(&ids, &mask, rows, seq).unwrap();
-    let tokens: Vec<Vec<f32>> = hidden.chunks(HIDDEN).map(<[f32]>::to_vec).collect();
+    let tokens: Vec<Vec<f32>> = hidden.chunks(HIDDENEncoder).map(<[f32]>::to_vec).collect();
     let projected: Vec<f32> = proj
         .apply(&tokens)
         .unwrap()
@@ -431,13 +431,13 @@ fn processing_error_is_distributed_once() {
     let (_d, model) = load_model();
     let enc = Encoder::new(model, None, Pooling::Mean, Normalization::L2, DType::F32)
         .unwrap();
-    let input = batch(&[VOCAB as u32 + 3, 1], &[1, 1], 1, 2);
-    let output = tensor(&[1, HIDDEN], DType::F32);
+    let input = batchEncoder(&[VOCABEncoder as u32 + 3, 1], &[1, 1], 1, 2);
+    let output = tensorEncoder(&[1, HIDDENEncoder], DType::F32);
     let (tx, rx) = oneshot();
     let (tx_dropped, rx_dropped) = oneshot();
     drop(rx_dropped);
     let done = enc
-        .encode_async(&lane(), &input, &output, 1, 2, vec![tx_dropped, tx])
+        .encode_async(&laneEncoder(), &input, &output, 1, 2, vec![tx_dropped, tx])
         .unwrap();
     let clone = done.clone();
     let first = done.wait();
@@ -454,9 +454,9 @@ fn is_complete_does_not_consume_error() {
     let (_d, model) = load_model();
     let enc = Encoder::new(model, None, Pooling::Mean, Normalization::L2, DType::F32)
         .unwrap();
-    let input = batch(&[VOCAB as u32, 1], &[1, 1], 1, 2);
-    let output = tensor(&[1, HIDDEN], DType::F32);
-    let done = enc.encode_async(&lane(), &input, &output, 1, 2, vec![]).unwrap();
+    let input = batchEncoder(&[VOCABEncoder as u32, 1], &[1, 1], 1, 2);
+    let output = tensorEncoder(&[1, HIDDENEncoder], DType::F32);
+    let done = enc.encode_async(&laneEncoder(), &input, &output, 1, 2, vec![]).unwrap();
     done.event().wait().unwrap();
     assert_eq!(done.is_complete(), Ok(true));
     assert!(done.wait().is_err());
@@ -467,11 +467,11 @@ fn runs_on_calling_thread_and_is_complete_on_return() {
     let (_d, model) = load_model();
     let enc = Encoder::new(model, None, Pooling::Mean, Normalization::L2, DType::F32)
         .unwrap();
-    let (ids, mask) = sample(2, 3);
-    let input = batch(&ids, &mask, 2, 3);
-    let output = tensor(&[2, HIDDEN], DType::F32);
+    let (ids, mask) = sampleEncoder(2, 3);
+    let input = batchEncoder(&ids, &mask, 2, 3);
+    let output = tensorEncoder(&[2, HIDDENEncoder], DType::F32);
     let (tx, rx) = oneshot();
-    let done = enc.encode_async(&lane(), &input, &output, 2, 3, vec![tx]).unwrap();
+    let done = enc.encode_async(&laneEncoder(), &input, &output, 2, 3, vec![tx]).unwrap();
     assert_eq!(done.is_complete(), Ok(true));
     assert_eq!(rx.try_recv(), Ok(Ok(())));
     assert!(read_all(& output).iter().any(| b | * b != 0));
@@ -482,11 +482,11 @@ fn empty_batches_are_accepted() {
     let enc = Encoder::new(model, None, Pooling::Mean, Normalization::L2, DType::F32)
         .unwrap();
     for (rows, seq) in [(0usize, 3usize), (2, 0), (0, 0)] {
-        let input = batch(&[], &[], rows, seq);
-        let output = tensor(&[rows, HIDDEN], DType::F32);
+        let input = batchEncoder(&[], &[], rows, seq);
+        let output = tensorEncoder(&[rows, HIDDENEncoder], DType::F32);
         let (tx, rx) = oneshot();
         let done = enc
-            .encode_async(&lane(), &input, &output, rows, seq, vec![tx])
+            .encode_async(&laneEncoder(), &input, &output, rows, seq, vec![tx])
             .unwrap();
         let waited = done.wait();
         let sent = rx.try_recv();
@@ -504,14 +504,14 @@ fn concurrent_calls_share_encoder_and_lane() {
     let enc = Arc::new(
         Encoder::new(model, None, Pooling::Mean, Normalization::L2, DType::F32).unwrap(),
     );
-    let lane = Arc::new(lane());
+    let lane = Arc::new(laneEncoder());
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let (enc, lane) = (enc.clone(), lane.clone());
             std::thread::spawn(move || {
-                let (ids, mask) = sample(2, 4);
-                let input = batch(&ids, &mask, 2, 4);
-                let output = tensor(&[2, HIDDEN], DType::F32);
+                let (ids, mask) = sampleEncoder(2, 4);
+                let input = batchEncoder(&ids, &mask, 2, 4);
+                let output = tensorEncoder(&[2, HIDDENEncoder], DType::F32);
                 let done = enc
                     .encode_async(&lane, &input, &output, 2, 4, vec![])
                     .unwrap();

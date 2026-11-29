@@ -39,7 +39,7 @@ impl CountingLoader {
     }
 }
 impl ResourceLoader<u32> for CountingLoader {
-    fn load(&self) -> Result<u32, String> {
+    fn loadResource(&self) -> Result<u32, String> {
         let n = self.calls.fetch_add(1, Ordering::SeqCst) as u32;
         if self.panic {
             panic!("boom");
@@ -50,7 +50,7 @@ impl ResourceLoader<u32> for CountingLoader {
         }
     }
 }
-fn config() -> LifecycleConfig {
+fn configResource() -> LifecycleConfig {
     LifecycleConfig::new(RAM_TTL, VRAM_TTL, BACKOFF).unwrap()
 }
 fn registry_with(
@@ -58,7 +58,7 @@ fn registry_with(
     class: MemoryClass,
     loader: Arc<CountingLoader>,
 ) -> ResourceRegistry<u32> {
-    let registry = ResourceRegistry::new(config());
+    let registry = ResourceRegistry::new(configResource());
     registry.register(key.to_string(), class, loader).unwrap();
     registry
 }
@@ -100,7 +100,7 @@ fn register_twice_is_rejected() {
 }
 #[test]
 fn unknown_key_errors() {
-    let registry: ResourceRegistry<u32> = ResourceRegistry::new(config());
+    let registry: ResourceRegistry<u32> = ResourceRegistry::new(configResource());
     let now = Instant::now();
     assert_eq!(
         registry.set_enabled("x", false), Err(LifecycleError::UnknownResource("x"
@@ -247,7 +247,7 @@ fn stale_ticket_does_not_overwrite_reported_failure() {
 }
 #[test]
 fn eviction_respects_ttl_per_class() {
-    let registry = ResourceRegistry::new(config());
+    let registry = ResourceRegistry::new(configResource());
     registry.register("ram".into(), MemoryClass::Ram, CountingLoader::ok()).unwrap();
     registry.register("vram".into(), MemoryClass::Vram, CountingLoader::ok()).unwrap();
     let t0 = Instant::now();
@@ -311,7 +311,7 @@ fn request_init_refreshes_last_used() {
 }
 #[test]
 fn loading_and_backoff_are_never_evicted() {
-    let registry = ResourceRegistry::new(config());
+    let registry = ResourceRegistry::new(configResource());
     registry.register("loading".into(), MemoryClass::Ram, CountingLoader::ok()).unwrap();
     registry.register("backoff".into(), MemoryClass::Ram, CountingLoader::ok()).unwrap();
     let t0 = Instant::now();
@@ -367,7 +367,7 @@ fn slow_loader_does_not_block_other_resources() {
         }
     }
     let (tx, rx) = std::sync::mpsc::channel();
-    let registry = Arc::new(ResourceRegistry::new(config()));
+    let registry = Arc::new(ResourceRegistry::new(configResource()));
     registry
         .register(
             "slow".into(),
@@ -394,15 +394,15 @@ fn slow_loader_does_not_block_other_resources() {
     worker.join().unwrap();
     assert!(registry.is_loaded("slow"));
 }
-type TestTask = Task<u8, u32, String>;
-fn claimed_task() -> TestTask {
-    let task = TestTask::new(0, TaskParams::default());
+type TestTaskResource = Task<u8, u32, String>;
+fn claimed_taskResource() -> TestTaskResource {
+    let task = TestTaskResource::new(0, TaskParams::default());
     task.claim().unwrap();
     task
 }
 #[test]
 fn fail_batch_completes_every_task_with_error() {
-    let batch = vec![(1, claimed_task()), (2, claimed_task())];
+    let batch = vec![(1, claimed_taskResource()), (2, claimed_taskResource())];
     let rejected = fail_batch(&batch, "model missing", |reason| format!("E:{reason}"));
     assert!(rejected.is_empty());
     for (_, task) in &batch {
@@ -414,8 +414,8 @@ fn fail_batch_completes_every_task_with_error() {
 }
 #[test]
 fn fail_batch_reports_rejected_tasks_and_continues() {
-    let unclaimed = TestTask::new(0, TaskParams::default());
-    let batch = vec![(1, claimed_task()), (2, unclaimed.clone()), (3, claimed_task())];
+    let unclaimed = TestTaskResource::new(0, TaskParams::default());
+    let batch = vec![(1, claimed_taskResource()), (2, unclaimed.clone()), (3, claimed_taskResource())];
     let rejected = fail_batch(&batch, "x", |reason| reason.to_string());
     assert_eq!(rejected, vec![(2, CompleteError::NotClaimed(TaskState::Enqueued))]);
     assert_eq!(batch[0].1.state(), TaskState::Completed);
@@ -424,13 +424,13 @@ fn fail_batch_reports_rejected_tasks_and_continues() {
 }
 #[test]
 fn fail_batch_reports_cancelled_task() {
-    let task = TestTask::new(0, TaskParams::default());
+    let task = TestTaskResource::new(0, TaskParams::default());
     assert!(task.cancel());
     let rejected = fail_batch(&[(5, task)], "x", |reason| reason.to_string());
     assert_eq!(rejected, vec![(5, CompleteError::NotClaimed(TaskState::Cancelled))]);
 }
 #[test]
 fn fail_batch_empty_returns_empty() {
-    let batch: Vec<(u64, TestTask)> = Vec::new();
+    let batch: Vec<(u64, TestTaskResource)> = Vec::new();
     assert!(fail_batch(& batch, "x", | reason | reason.to_string()).is_empty());
 }

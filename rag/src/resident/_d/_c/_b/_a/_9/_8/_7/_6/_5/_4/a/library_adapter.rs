@@ -339,7 +339,7 @@ fn build_source() -> LibraryKernelSource {
     LibraryKernelSource {
         entries: vec![
             entry("matmul", 2, kernel_matmul), entry("add", 2, kernel_add), entry("mul",
-            2, kernel_mul), entry("softmax_last_dim", 1, kernel_softmax_last_dim),
+            2, kernel_mul), entry("softmax_last_dim", 1, kernel_softmax_last_dimLibrary),
         ],
     }
 }
@@ -413,7 +413,7 @@ fn kernel_mul(args: &[LibTensor]) -> Result<LibTensor, AdapterError> {
     check_same_shape("mul", a, b)?;
     (&a.tensor * &b.tensor).map(LibTensor::from_lib).map_err(lib_err)
 }
-fn kernel_softmax_last_dim(args: &[LibTensor]) -> Result<LibTensor, AdapterError> {
+fn kernel_softmax_last_dimLibrary(args: &[LibTensor]) -> Result<LibTensor, AdapterError> {
     let x = &args[0];
     check_supported("softmax_last_dim", x)?;
     if !is_float(x.tensor.dtype()) || x.tensor.rank() == 0 {

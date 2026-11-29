@@ -122,7 +122,7 @@ pub struct WeightFile {
     infos: Vec<WeightInfo>,
     index: HashMap<String, usize>,
 }
-fn invalid(path: &Path, reason: impl Into<String>) -> WeightError {
+fn invalidWeight(path: &Path, reason: impl Into<String>) -> WeightError {
     WeightError::InvalidFormat {
         path: path.to_path_buf(),
         reason: reason.into(),
@@ -134,7 +134,7 @@ fn io_err(path: &Path, e: std::io::Error) -> WeightError {
         reason: e.to_string(),
     }
 }
-fn align_up(v: u64) -> Option<u64> {
+fn align_upWeight(v: u64) -> Option<u64> {
     v.checked_add(WEIGHT_ALIGN - 1).map(|x| x & !(WEIGHT_ALIGN - 1))
 }
 impl WeightFile {
@@ -143,12 +143,12 @@ impl WeightFile {
         let file = File::open(path).map_err(|e| io_err(path, e))?;
         let file_len = file.metadata().map_err(|e| io_err(path, e))?.len();
         if file_len < 8 {
-            return Err(invalid(path, "file shorter than 8 bytes"));
+            return Err(invalidWeight(path, "file shorter than 8 bytes"));
         }
         let mmap = unsafe { Mmap::map(&file) }.map_err(|e| io_err(path, e))?;
         let total = mmap.len() as u64;
         if total < 8 {
-            return Err(invalid(path, "file shorter than 8 bytes"));
+            return Err(invalidWeight(path, "file shorter than 8 bytes"));
         }
         let mut len_bytes = [0u8; 8];
         len_bytes.copy_from_slice(&mmap[..8]);
@@ -156,12 +156,12 @@ impl WeightFile {
         let data_start64 = header_len
             .checked_add(8)
             .filter(|e| *e <= total)
-            .ok_or_else(|| invalid(path, "header length exceeds file size"))?;
+            .ok_or_else(|| invalidWeight(path, "header length exceeds file size"))?;
         let data_start = usize::try_from(data_start64)
-            .map_err(|_| invalid(path, "header length exceeds address space"))?;
+            .map_err(|_| invalidWeight(path, "header length exceeds address space"))?;
         let data_len = total - data_start64;
         let raw: RawHeader = serde_json::from_slice(&mmap[8..data_start])
-            .map_err(|e| invalid(path, format!("header JSON: {e}")))?;
+            .map_err(|e| invalidWeight(path, format!("header JSON: {e}")))?;
         let mut infos = Vec::with_capacity(raw.0.len());
         for (name, e) in raw.0 {
             let source = format!("{}:{}", path.display(), name);
@@ -170,7 +170,7 @@ impl WeightFile {
             let [begin, end] = e.data_offsets;
             if begin > end {
                 return Err(
-                    invalid(
+                    invalidWeight(
                         path,
                         format!("tensor {name}: begin offset exceeds end offset"),
                     ),
@@ -178,7 +178,7 @@ impl WeightFile {
             }
             if end > data_len {
                 return Err(
-                    invalid(
+                    invalidWeight(
                         path,
                         format!("tensor {name}: end offset beyond data section"),
                     ),
@@ -188,13 +188,13 @@ impl WeightFile {
                 .shape
                 .iter()
                 .try_fold(1u64, |acc, d| acc.checked_mul(*d as u64))
-                .ok_or_else(|| invalid(path, format!("tensor {name}: shape overflow")))?;
+                .ok_or_else(|| invalidWeight(path, format!("tensor {name}: shape overflow")))?;
             let expected = elems
                 .checked_mul(dtype.size_in_bytes() as u64)
-                .ok_or_else(|| invalid(path, format!("tensor {name}: size overflow")))?;
+                .ok_or_else(|| invalidWeight(path, format!("tensor {name}: size overflow")))?;
             if end - begin != expected {
                 return Err(
-                    invalid(
+                    invalidWeight(
                         path,
                         format!(
                             "tensor {name}: byte range does not match shape and dtype"
@@ -220,16 +220,16 @@ impl WeightFile {
         for i in &infos {
             if i.data_begin < cursor {
                 return Err(
-                    invalid(path, format!("tensor {} overlaps another tensor", i.name)),
+                    invalidWeight(path, format!("tensor {} overlaps another tensor", i.name)),
                 );
             }
             if i.data_begin > cursor {
-                return Err(invalid(path, format!("gap before tensor {}", i.name)));
+                return Err(invalidWeight(path, format!("gap before tensor {}", i.name)));
             }
             cursor = i.data_end;
         }
         if cursor != data_len {
-            return Err(invalid(path, "data section is not fully covered by tensors"));
+            return Err(invalidWeight(path, "data section is not fully covered by tensors"));
         }
         let index = infos.iter().enumerate().map(|(n, i)| (i.name.clone(), n)).collect();
         Ok(WeightFile {
@@ -289,7 +289,7 @@ impl WeightFile {
             if !select(&info.name) {
                 continue;
             }
-            let start = align_up(cursor).ok_or_else(|| exceeded(u64::MAX))?;
+            let start = align_upWeight(cursor).ok_or_else(|| exceeded(u64::MAX))?;
             let end = start
                 .checked_add(info.data_end - info.data_begin)
                 .ok_or_else(|| exceeded(u64::MAX))?;

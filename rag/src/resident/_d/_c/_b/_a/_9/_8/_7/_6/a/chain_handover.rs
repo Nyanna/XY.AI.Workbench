@@ -11,7 +11,7 @@ use super::super::_5::a::similarity_report::{
 use super::super::_5::_4::a::resource_requirements::HasResourceRequirements;
 use super::super::_5::_4::b::embedding_task::EmbeddingTask;
 use super::super::_5::_4::b::similarity_task::SimilarityParams;
-use super::super::_5::_4::_3::a::result_kinds::{Hit, TaskResult};
+use super::super::_5::_4::_3::a::result_kinds::{HitResult, TaskResult};
 use super::super::_5::_4::b::operation::{DataShape, RamData};
 use super::super::_5::_4::_3::b::task_context::{TaskContext, TaskId};
 use super::super::_5::_4::_3::_2::a::index_contract::EntryId;
@@ -67,54 +67,54 @@ pub enum CollectedResult {
     Report(RankedReport),
 }
 #[derive(Debug, Clone, PartialEq)]
-pub enum ResultError {
+pub enum ResultErrorChain {
     MissingResult,
     NotMaterialized,
     KindMismatch { task_kind: &'static str, found: DataShape },
     EmbeddingSplit { values: usize, texts: usize },
     Report(ReportError),
 }
-impl fmt::Display for ResultError {
+impl fmt::Display for ResultErrorChain {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ResultError::MissingResult => write!(f, "no result available"),
-            ResultError::NotMaterialized => write!(f, "result is still on the device"),
-            ResultError::KindMismatch { task_kind, found } => {
+            ResultErrorChain::MissingResult => write!(f, "no result available"),
+            ResultErrorChain::NotMaterialized => write!(f, "result is still on the device"),
+            ResultErrorChain::KindMismatch { task_kind, found } => {
                 write!(f, "{task_kind} task cannot convert {found:?} data")
             }
-            ResultError::EmbeddingSplit { values, texts } => {
+            ResultErrorChain::EmbeddingSplit { values, texts } => {
                 write!(f, "cannot split {values} values into {texts} embeddings")
             }
-            ResultError::Report(e) => write!(f, "report failed: {e:?}"),
+            ResultErrorChain::Report(e) => write!(f, "report failed: {e:?}"),
         }
     }
 }
-impl std::error::Error for ResultError {}
-impl ResultError {
+impl std::error::Error for ResultErrorChain {}
+impl ResultErrorChain {
     /// All result errors are planning configuration errors; retrying is not meaningful.
     pub fn is_configuration_error(&self) -> bool {
         true
     }
 }
-type Slot = Arc<Mutex<Option<StepOutput>>>;
+type SlotChain = Arc<Mutex<Option<StepOutput>>>;
 fn lock_slot(slot: &Mutex<Option<StepOutput>>) -> MutexGuard<'_, Option<StepOutput>> {
     slot.lock().unwrap_or_else(|p| p.into_inner())
 }
 /// Cloneable handle on the shared result slot. Clones share the same slot.
 #[derive(Clone)]
-pub struct Collector {
-    slot: Slot,
+pub struct CollectorChain {
+    slot: SlotChain,
     kind: ChainKind,
     task_id: TaskId,
     texts: usize,
 }
-impl Collector {
+impl CollectorChain {
     /// Takes the stored result (once) and converts it per `ChainKind`.
-    pub fn collect(&self) -> Result<CollectedResult, ResultError> {
-        let stored = lock_slot(&self.slot).take().ok_or(ResultError::MissingResult)?;
+    pub fn collect(&self) -> Result<CollectedResult, ResultErrorChain> {
+        let stored = lock_slot(&self.slot).take().ok_or(ResultErrorChain::MissingResult)?;
         let data = match stored {
             StepOutput::Ram(data) => data,
-            StepOutput::Device(_) => return Err(ResultError::NotMaterialized),
+            StepOutput::Device(_) => return Err(ResultErrorChain::NotMaterialized),
         };
         match &self.kind {
             ChainKind::Embedding(_) => self.collect_embeddings(data),
@@ -126,7 +126,7 @@ impl Collector {
                                 TaskResult::Hits(
                                     hits
                                         .into_iter()
-                                        .map(|(id, score)| Hit { id, score, stale: false })
+                                        .map(|(id, score)| HitResult { id, score, stale: false })
                                         .collect(),
                                 ),
                             ),
@@ -141,7 +141,7 @@ impl Collector {
                                 &*report.source_link,
                             )
                             .map(CollectedResult::Report)
-                            .map_err(ResultError::Report)
+                            .map_err(ResultErrorChain::Report)
                     }
                     other => Err(self.mismatch(&other)),
                 }
@@ -156,14 +156,14 @@ impl Collector {
             }
         }
     }
-    fn collect_embeddings(&self, data: RamData) -> Result<CollectedResult, ResultError> {
+    fn collect_embeddings(&self, data: RamData) -> Result<CollectedResult, ResultErrorChain> {
         let values = match data {
             RamData::Floats(values) => values,
             other => return Err(self.mismatch(&other)),
         };
         let texts = self.texts;
         if texts == 0 || values.len() % texts != 0 {
-            return Err(ResultError::EmbeddingSplit {
+            return Err(ResultErrorChain::EmbeddingSplit {
                 values: values.len(),
                 texts,
             });
@@ -174,8 +174,8 @@ impl Collector {
             .collect();
         Ok(CollectedResult::Task(TaskResult::Embeddings(vectors)))
     }
-    fn mismatch(&self, data: &RamData) -> ResultError {
-        ResultError::KindMismatch {
+    fn mismatch(&self, data: &RamData) -> ResultErrorChain {
+        ResultErrorChain::KindMismatch {
             task_kind: self.kind.name(),
             found: data.shape(),
         }
@@ -184,12 +184,12 @@ impl Collector {
 pub struct ChainStart<O, D, E> {
     /// `None` iff the chain is empty.
     pub first: Option<ChainNode<O, D, E>>,
-    pub collector: Collector,
+    pub collector: CollectorChain,
 }
 struct ChainPlan<O, E> {
     steps: Vec<StepFactory<O, E>>,
     context: Arc<TaskContext<E>>,
-    slot: Slot,
+    slot: SlotChain,
 }
 fn build_node<O, D, E>(
     plan: &Arc<ChainPlan<O, E>>,
@@ -259,8 +259,8 @@ where
             (ChainInput::TextPair(query.clone(), passage.clone()), 0)
         }
     };
-    let slot: Slot = Arc::new(Mutex::new(None));
-    let collector = Collector {
+    let slot: SlotChain = Arc::new(Mutex::new(None));
+    let collector = CollectorChain {
         slot: slot.clone(),
         kind,
         task_id: context.id(),

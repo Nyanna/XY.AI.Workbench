@@ -17,17 +17,17 @@ use super::super::super::_5::_4::_3::_2::_1::layout::{DType, Layout};
 fn chain_types_are_thread_safe() {
     fn check<T: Send + Sync>() {}
     fn check_clone<T: Send + Sync + Clone>() {}
-    check_clone::<Collector>();
+    check_clone::<CollectorChain>();
     check_clone::<ChainKind>();
     check_clone::<StepOutput>();
-    check::<ChainNode<TestOp, String, String>>();
+    check::<ChainNode<TestOpChain, String, String>>();
 }
 #[derive(Debug)]
-struct TestOp {
+struct TestOpChain {
     index: usize,
     requirements: ResourceRequirements,
 }
-impl TestOp {
+impl TestOpChain {
     fn new(index: usize) -> Self {
         Self {
             index,
@@ -38,20 +38,20 @@ impl TestOp {
         }
     }
 }
-impl HasResourceRequirements for TestOp {
+impl HasResourceRequirements for TestOpChain {
     fn resource_requirements(&self) -> &ResourceRequirements {
         &self.requirements
     }
 }
-impl HasOperationKind for TestOp {
+impl HasOperationKind for TestOpChain {
     fn operation_kind(&self) -> OperationKind {
         OperationKind::Embedding
     }
 }
-type TestTask = Task<String, StepOutput, String>;
-type Node = ChainNode<TestOp, String, String>;
-type Log = Arc<Mutex<Vec<(usize, ChainInput)>>>;
-fn claimed_task() -> TestTask {
+type TestTaskChain = Task<String, StepOutput, String>;
+type NodeChain = ChainNode<TestOpChain, String, String>;
+type LogChain = Arc<Mutex<Vec<(usize, ChainInput)>>>;
+fn claimed_taskChain() -> TestTaskChain {
     let task = Task::new("data".to_string(), TaskParams::default());
     task.claim().unwrap();
     task
@@ -59,19 +59,19 @@ fn claimed_task() -> TestTask {
 fn context(id: u64) -> Arc<TaskContext<String>> {
     TaskContext::new(TaskId(id), 3, 1)
 }
-fn steps(
+fn stepsChain(
     count: usize,
-    log: &Log,
+    log: &LogChain,
     built: &Arc<AtomicUsize>,
-) -> Vec<StepFactory<TestOp, String>> {
+) -> Vec<StepFactory<TestOpChain, String>> {
     (0..count)
         .map(|index| {
             let log = log.clone();
             let built = built.clone();
-            let factory: StepFactory<TestOp, String> = Arc::new(move |input, _ctx| {
+            let factory: StepFactory<TestOpChain, String> = Arc::new(move |input, _ctx| {
                 built.fetch_add(1, Ordering::SeqCst);
                 log.lock().unwrap().push((index, input.clone()));
-                TestOp::new(index)
+                TestOpChain::new(index)
             });
             factory
         })
@@ -113,14 +113,14 @@ fn floats(v: &[f32]) -> StepOutput {
 fn start(
     kind: ChainKind,
     count: usize,
-) -> (ChainStart<TestOp, String, String>, Log, Arc<AtomicUsize>, TestTask) {
-    let log: Log = Arc::new(Mutex::new(Vec::new()));
+) -> (ChainStart<TestOpChain, String, String>, LogChain, Arc<AtomicUsize>, TestTaskChain) {
+    let log: LogChain = Arc::new(Mutex::new(Vec::new()));
     let built = Arc::new(AtomicUsize::new(0));
-    let task = claimed_task();
-    let chain = start_chain(kind, steps(count, &log, &built), context(42), task.clone());
+    let task = claimed_taskChain();
+    let chain = start_chain(kind, stepsChain(count, &log, &built), context(42), task.clone());
     (chain, log, built, task)
 }
-fn run_chain(first: Node, outputs: &[StepOutput]) -> Vec<Node> {
+fn run_chain(first: NodeChain, outputs: &[StepOutput]) -> Vec<NodeChain> {
     let mut nodes = Vec::new();
     let mut current = first;
     for output in outputs {
@@ -164,7 +164,7 @@ fn device_output() -> StepOutput {
     let tensor = TensorRef::new(region, Layout::contiguous(&[4], DType::F32)).unwrap();
     StepOutput::Device(DeviceResult::new(handle, tensor))
 }
-fn store(chain: &ChainStart<TestOp, String, String>, output: StepOutput) {
+fn storeChain(chain: &ChainStart<TestOpChain, String, String>, output: StepOutput) {
     *chain.collector.slot.lock().unwrap() = Some(output);
 }
 #[test]
@@ -172,7 +172,7 @@ fn empty_chain_has_no_first_node_and_no_result() {
     let (chain, _, built, _) = start(inference_kind(), 0);
     assert!(chain.first.is_none());
     assert_eq!(built.load(Ordering::SeqCst), 0);
-    assert_eq!(chain.collector.collect(), Err(ResultError::MissingResult));
+    assert_eq!(chain.collector.collect(), Err(ResultErrorChain::MissingResult));
 }
 #[test]
 fn only_the_first_node_is_built_at_start() {
@@ -274,7 +274,7 @@ fn non_final_steps_leave_the_slot_empty() {
     let next = first.advance().unwrap();
     next[0].set_output(floats(&[2.0])).unwrap();
     let _ = next[0].advance().unwrap();
-    assert_eq!(chain.collector.collect(), Err(ResultError::MissingResult));
+    assert_eq!(chain.collector.collect(), Err(ResultErrorChain::MissingResult));
 }
 #[test]
 fn device_output_is_handed_over_unchanged() {
@@ -320,29 +320,29 @@ fn filled_slot_stays_unchanged_when_last_handler_runs_again() {
 #[test]
 fn collect_takes_the_result_once() {
     let (chain, _, _, _) = start(inference_kind(), 1);
-    store(&chain, floats(&[0.5]));
+    storeChain(&chain, floats(&[0.5]));
     assert!(chain.collector.collect().is_ok());
-    assert_eq!(chain.collector.collect(), Err(ResultError::MissingResult));
+    assert_eq!(chain.collector.collect(), Err(ResultErrorChain::MissingResult));
 }
 #[test]
 fn clones_share_the_same_slot() {
     let (chain, _, _, _) = start(inference_kind(), 1);
     let other = chain.collector.clone();
-    store(&chain, floats(&[0.5]));
+    storeChain(&chain, floats(&[0.5]));
     assert!(other.collect().is_ok());
-    assert_eq!(chain.collector.collect(), Err(ResultError::MissingResult));
+    assert_eq!(chain.collector.collect(), Err(ResultErrorChain::MissingResult));
 }
 #[test]
 fn failed_conversion_still_consumes_the_result() {
     let (chain, _, _, _) = start(inference_kind(), 1);
-    store(&chain, ram(RamData::HitList(Vec::new())));
+    storeChain(&chain, ram(RamData::HitList(Vec::new())));
     assert!(chain.collector.collect().is_err());
-    assert_eq!(chain.collector.collect(), Err(ResultError::MissingResult));
+    assert_eq!(chain.collector.collect(), Err(ResultErrorChain::MissingResult));
 }
 #[test]
 fn concurrent_collect_has_exactly_one_winner() {
     let (chain, _, _, _) = start(inference_kind(), 1);
-    store(&chain, floats(&[1.0]));
+    storeChain(&chain, floats(&[1.0]));
     let wins = Arc::new(AtomicUsize::new(0));
     let handles: Vec<_> = (0..8)
         .map(|_| {
@@ -352,7 +352,7 @@ fn concurrent_collect_has_exactly_one_winner() {
                 Ok(_) => {
                     wins.fetch_add(1, Ordering::SeqCst);
                 }
-                Err(e) => assert_eq!(e, ResultError::MissingResult),
+                Err(e) => assert_eq!(e, ResultErrorChain::MissingResult),
             })
         })
         .collect();
@@ -364,13 +364,13 @@ fn concurrent_collect_has_exactly_one_winner() {
 #[test]
 fn device_result_is_not_materialized() {
     let (chain, _, _, _) = start(inference_kind(), 1);
-    store(&chain, device_output());
-    assert_eq!(chain.collector.collect(), Err(ResultError::NotMaterialized));
+    storeChain(&chain, device_output());
+    assert_eq!(chain.collector.collect(), Err(ResultErrorChain::NotMaterialized));
 }
 #[test]
 fn embeddings_are_split_in_order() {
     let (chain, _, _, _) = start(embedding_kind(&["a", "b"]), 1);
-    store(&chain, floats(&[1.0, 2.0, 3.0, 4.0]));
+    storeChain(&chain, floats(&[1.0, 2.0, 3.0, 4.0]));
     assert_eq!(
         chain.collector.collect(),
         Ok(CollectedResult::Task(TaskResult::Embeddings(vec![vec![1.0, 2.0], vec![3.0,
@@ -380,25 +380,25 @@ fn embeddings_are_split_in_order() {
 #[test]
 fn embedding_split_rejects_uneven_values() {
     let (chain, _, _, _) = start(embedding_kind(&["a", "b"]), 1);
-    store(&chain, floats(&[1.0, 2.0, 3.0]));
+    storeChain(&chain, floats(&[1.0, 2.0, 3.0]));
     assert_eq!(
-        chain.collector.collect(), Err(ResultError::EmbeddingSplit { values : 3, texts :
+        chain.collector.collect(), Err(ResultErrorChain::EmbeddingSplit { values : 3, texts :
         2 })
     );
 }
 #[test]
 fn embedding_split_rejects_zero_texts() {
     let (chain, _, _, _) = start(embedding_kind(&[]), 1);
-    store(&chain, floats(&[]));
+    storeChain(&chain, floats(&[]));
     assert_eq!(
-        chain.collector.collect(), Err(ResultError::EmbeddingSplit { values : 0, texts :
+        chain.collector.collect(), Err(ResultErrorChain::EmbeddingSplit { values : 0, texts :
         0 })
     );
 }
 #[test]
 fn embedding_with_empty_values_gives_empty_vectors() {
     let (chain, _, _, _) = start(embedding_kind(&["a", "b"]), 1);
-    store(&chain, floats(&[]));
+    storeChain(&chain, floats(&[]));
     assert_eq!(
         chain.collector.collect(),
         Ok(CollectedResult::Task(TaskResult::Embeddings(vec![Vec::new(), Vec::new()])))
@@ -407,19 +407,19 @@ fn embedding_with_empty_values_gives_empty_vectors() {
 #[test]
 fn embedding_rejects_other_shapes() {
     let (chain, _, _, _) = start(embedding_kind(&["a"]), 1);
-    store(&chain, ram(RamData::HitList(Vec::new())));
+    storeChain(&chain, ram(RamData::HitList(Vec::new())));
     assert_eq!(
-        chain.collector.collect(), Err(ResultError::KindMismatch { task_kind :
+        chain.collector.collect(), Err(ResultErrorChain::KindMismatch { task_kind :
         "embedding", found : DataShape::HitList })
     );
 }
 #[test]
 fn similarity_hit_list_becomes_hits() {
     let (chain, _, _, _) = start(similarity_kind(vec![vec![1.0]], 5), 1);
-    store(&chain, ram(RamData::HitList(vec![(EntryId(7), 0.9), (EntryId(3), 0.1)])));
+    storeChain(&chain, ram(RamData::HitList(vec![(EntryId(7), 0.9), (EntryId(3), 0.1)])));
     let expected = TaskResult::Hits(
         vec![
-            Hit { id : EntryId(7), score : 0.9, stale : false }, Hit { id : EntryId(3),
+            HitResult { id : EntryId(7), score : 0.9, stale : false }, HitResult { id : EntryId(3),
             score : 0.1, stale : false },
         ],
     );
@@ -428,7 +428,7 @@ fn similarity_hit_list_becomes_hits() {
 #[test]
 fn similarity_scored_hits_become_a_ranked_report() {
     let (chain, _, _, _) = start(similarity_kind(vec![vec![1.0]], 2), 1);
-    let hit = |id, score| Hit {
+    let hit = |id, score| HitResult {
         id: EntryId(id),
         score,
         stale: false,
@@ -438,7 +438,7 @@ fn similarity_scored_hits_become_a_ranked_report() {
         dropped_count: 0,
         hits: vec![hit(1, 0.2), hit(2, 0.8), hit(3, 0.5)],
     };
-    store(&chain, ram(RamData::ScoredHitResult(result)));
+    storeChain(&chain, ram(RamData::ScoredHitResult(result)));
     match chain.collector.collect() {
         Ok(CollectedResult::Report(report)) => {
             assert_eq!(report.task_id, TaskId(42));
@@ -454,16 +454,16 @@ fn similarity_scored_hits_become_a_ranked_report() {
 #[test]
 fn similarity_rejects_other_shapes() {
     let (chain, _, _, _) = start(similarity_kind(Vec::new(), 1), 1);
-    store(&chain, floats(&[1.0]));
+    storeChain(&chain, floats(&[1.0]));
     assert_eq!(
-        chain.collector.collect(), Err(ResultError::KindMismatch { task_kind :
+        chain.collector.collect(), Err(ResultErrorChain::KindMismatch { task_kind :
         "similarity", found : DataShape::Floats })
     );
 }
 #[test]
 fn inference_floats_become_scores() {
     let (chain, _, _, _) = start(inference_kind(), 1);
-    store(&chain, floats(&[0.25, 0.75]));
+    storeChain(&chain, floats(&[0.25, 0.75]));
     assert_eq!(
         chain.collector.collect(), Ok(CollectedResult::Task(TaskResult::Scores(vec![0.25,
         0.75])))
@@ -472,26 +472,26 @@ fn inference_floats_become_scores() {
 #[test]
 fn inference_rejects_other_shapes() {
     let (chain, _, _, _) = start(inference_kind(), 1);
-    store(&chain, ram(RamData::TextList(Vec::new())));
+    storeChain(&chain, ram(RamData::TextList(Vec::new())));
     assert_eq!(
-        chain.collector.collect(), Err(ResultError::KindMismatch { task_kind :
+        chain.collector.collect(), Err(ResultErrorChain::KindMismatch { task_kind :
         "inference", found : DataShape::TextList })
     );
 }
 #[test]
 fn errors_display_and_are_configuration_errors() {
     let errors = [
-        ResultError::MissingResult,
-        ResultError::NotMaterialized,
-        ResultError::KindMismatch {
+        ResultErrorChain::MissingResult,
+        ResultErrorChain::NotMaterialized,
+        ResultErrorChain::KindMismatch {
             task_kind: "inference",
             found: DataShape::HitList,
         },
-        ResultError::EmbeddingSplit {
+        ResultErrorChain::EmbeddingSplit {
             values: 5,
             texts: 2,
         },
-        ResultError::Report(ReportError::MissingSearchParams),
+        ResultErrorChain::Report(ReportError::MissingSearchParams),
     ];
     for e in &errors {
         assert!(e.is_configuration_error());

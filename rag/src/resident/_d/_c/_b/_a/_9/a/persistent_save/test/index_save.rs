@@ -16,7 +16,7 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::a::index_open::
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::model_descriptor::ModelDescriptor;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::layout::DType;
-const DIM: usize = 4;
+const DIMIndex: usize = 4;
 #[test]
 fn save_types_are_send_sync() {
     fn check<T: Send + Sync>() {}
@@ -24,8 +24,8 @@ fn save_types_are_send_sync() {
     check::<SaveOutcome>();
     check::<SaveError>();
 }
-fn assert_static<T: Send + Sync + 'static>() {}
-fn header() -> IndexHeader {
+fn assert_staticIndex<T: Send + Sync + 'static>() {}
+fn headerIndexSave() -> IndexHeader {
     let mut h = IndexHeader::from_descriptor(
             &ModelDescriptor::e5_small_repo_default(DType::F16),
             "rev-1",
@@ -33,33 +33,33 @@ fn header() -> IndexHeader {
             "prep",
         )
         .unwrap();
-    h.dimension = DIM;
+    h.dimension = DIMIndex;
     h
 }
-struct TempDir(PathBuf);
-impl TempDir {
-    fn new(name: &str) -> TempDir {
+struct TempDirIndex(PathBuf);
+impl TempDirIndex {
+    fn new(name: &str) -> TempDirIndex {
         let dir = std::env::temp_dir()
             .join(format!("index_save_{}_{}", std::process::id(), name));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
-        TempDir(dir)
+        TempDirIndex(dir)
     }
     fn file(&self, name: &str) -> PathBuf {
         self.0.join(name)
     }
 }
-impl Drop for TempDir {
+impl Drop for TempDirIndex {
     fn drop(&mut self) {
         let _ = fs::remove_dir_all(&self.0);
     }
 }
 fn vector_bytes(seed: u64) -> Vec<u8> {
-    (0..DIM)
+    (0..DIMIndex)
         .flat_map(|i| f16::from_f32(seed as f32 + i as f32 * 0.5).to_le_bytes())
         .collect()
 }
-fn entry(id: u64, stamp: u64) -> SnapshotEntry {
+fn entryIndex(id: u64, stamp: u64) -> SnapshotEntry {
     SnapshotEntry {
         id: EntryId(id),
         stamp: Stamp(stamp),
@@ -70,7 +70,7 @@ fn entry(id: u64, stamp: u64) -> SnapshotEntry {
     }
 }
 fn snapshot(ids: impl IntoIterator<Item = u64>, token: u64) -> Snapshot {
-    let entries: Vec<SnapshotEntry> = ids.into_iter().map(|id| entry(id, id)).collect();
+    let entries: Vec<SnapshotEntry> = ids.into_iter().map(|id| entryIndex(id, id)).collect();
     let max_stamp = entries.iter().map(|e| e.stamp.0).max().unwrap_or(0);
     Snapshot {
         token: SnapshotToken(token),
@@ -124,22 +124,22 @@ impl SnapshotSource for MockSource {
         }
     }
 }
-fn saver(dir: &TempDir, source: Arc<MockSource>, row_group_rows: usize) -> IndexSaver {
+fn saver(dir: &TempDirIndex, source: Arc<MockSource>, row_group_rows: usize) -> IndexSaver {
     IndexSaver::new(
         SaveConfig {
             path: dir.file("index.parquet"),
-            header: header(),
+            header: headerIndexSave(),
             row_group_rows,
         },
         source,
     )
 }
-fn tmp_of(dir: &TempDir) -> PathBuf {
+fn tmp_of(dir: &TempDirIndex) -> PathBuf {
     dir.file("index.parquet.tmp")
 }
 fn reader() -> (Arc<ParquetDecoder>, ReadOptions) {
     let decoder = Arc::new(
-        ParquetDecoder::new(header(), Arc::new(compute_checksum_parts)),
+        ParquetDecoder::new(headerIndexSave(), Arc::new(compute_checksum_parts)),
     );
     let options = ReadOptions {
         verify: true,
@@ -147,12 +147,12 @@ fn reader() -> (Arc<ParquetDecoder>, ReadOptions) {
     };
     (decoder, options)
 }
-fn open(path: &Path) -> LazyIndexFile {
+fn openIndexSave(path: &Path) -> LazyIndexFile {
     let (decoder, options) = reader();
     LazyIndexFile::new(path, decoder, options)
 }
 fn assert_reads_back(path: &Path, expected: &Snapshot) {
-    let file = open(path);
+    let file = openIndexSave(path);
     file.ensure_open().unwrap();
     let stamps = file.stamps().unwrap();
     assert_eq!(stamps.len(), expected.entries.len());
@@ -178,14 +178,14 @@ fn unavailable_cause(result: Result<SaveOutcome, SaveError>, path: &Path) -> Str
     }
 }
 #[test]
-fn types_are_send_sync_static() {
-    assert_static::<IndexSaver>();
-    assert_static::<SaveOutcome>();
-    assert_static::<SaveError>();
+fn types_are_send_sync_staticIndex() {
+    assert_staticIndex::<IndexSaver>();
+    assert_staticIndex::<SaveOutcome>();
+    assert_staticIndex::<SaveError>();
 }
 #[test]
 fn unchanged_writes_nothing() {
-    let dir = TempDir::new("unchanged");
+    let dir = TempDirIndex::new("unchanged");
     let source = MockSource::with(None);
     let saver = saver(&dir, source.clone(), 8);
     assert_eq!(saver.save(), Ok(SaveOutcome::Unchanged));
@@ -195,7 +195,7 @@ fn unchanged_writes_nothing() {
 }
 #[test]
 fn writes_snapshot_and_marks_saved_once() {
-    let dir = TempDir::new("written");
+    let dir = TempDirIndex::new("written");
     let snap = snapshot([2, 5, 9], 7);
     let source = MockSource::with(Some(snap.clone()));
     let saver = saver(&dir, source.clone(), 8);
@@ -208,7 +208,7 @@ fn writes_snapshot_and_marks_saved_once() {
 }
 #[test]
 fn stored_checksum_is_kept_unchanged() {
-    let dir = TempDir::new("checksum");
+    let dir = TempDirIndex::new("checksum");
     let mut snap = snapshot([1], 1);
     snap.entries[0].data = EntryData::from_stored(
         snap.entries[0].data.vector.clone(),
@@ -234,7 +234,7 @@ fn stored_checksum_is_kept_unchanged() {
 }
 #[test]
 fn empty_snapshot_gives_header_only_file() {
-    let dir = TempDir::new("empty");
+    let dir = TempDirIndex::new("empty");
     let snap = Snapshot {
         token: SnapshotToken(3),
         max_stamp: 0,
@@ -251,7 +251,7 @@ fn empty_snapshot_gives_header_only_file() {
 }
 #[test]
 fn row_groups_are_full_except_the_last() {
-    let dir = TempDir::new("groups");
+    let dir = TempDirIndex::new("groups");
     let snap = snapshot(1..=10, 1);
     let source = MockSource::with(Some(snap.clone()));
     let saver = saver(&dir, source, 4);
@@ -266,7 +266,7 @@ fn row_groups_are_full_except_the_last() {
 }
 #[test]
 fn row_groups_span_internal_batches() {
-    let dir = TempDir::new("large");
+    let dir = TempDirIndex::new("large");
     let snap = snapshot(1..=5000, 1);
     let source = MockSource::with(Some(snap.clone()));
     let saver = saver(&dir, source, 4500);
@@ -279,7 +279,7 @@ fn row_groups_span_internal_batches() {
 }
 #[test]
 fn writer_properties_are_applied() {
-    let dir = TempDir::new("props");
+    let dir = TempDirIndex::new("props");
     let snap = snapshot(1..=6, 1);
     let source = MockSource::with(Some(snap.clone()));
     let saver = saver(&dir, source, 4);
@@ -287,7 +287,7 @@ fn writer_properties_are_applied() {
     let reader = SerializedFileReader::new(fs::File::open(saver.path()).unwrap())
         .unwrap();
     let metadata = reader.metadata();
-    let expected_kv = header().with_max_stamp(snap.max_stamp).to_kv();
+    let expected_kv = headerIndexSave().with_max_stamp(snap.max_stamp).to_kv();
     assert_eq!(expected_kv.len(), 16);
     let found = metadata.file_metadata().key_value_metadata().unwrap();
     for (key, value) in &expected_kv {
@@ -311,7 +311,7 @@ fn writer_properties_are_applied() {
     }
     assert!(seen_vector_leaf);
     assert_eq!(
-        vector_leaf_path(& header().column_schema().unwrap()).unwrap().string(),
+        vector_leaf_path(& headerIndexSave().column_schema().unwrap()).unwrap().string(),
         "vector.list.item"
     );
 }
@@ -334,7 +334,7 @@ fn invalid_snapshots_leave_target_untouched() {
         .into_iter()
         .enumerate()
     {
-        let dir = TempDir::new(&format!("invalid_{i}"));
+        let dir = TempDirIndex::new(&format!("invalid_{i}"));
         fs::write(dir.file("index.parquet"), b"OLD").unwrap();
         let source = MockSource::with(Some(snap));
         let saver = saver(&dir, source.clone(), 8);
@@ -347,11 +347,11 @@ fn invalid_snapshots_leave_target_untouched() {
 }
 #[test]
 fn invalid_configuration_is_reported() {
-    let dir = TempDir::new("config");
+    let dir = TempDirIndex::new("config");
     let source = MockSource::with(Some(snapshot([1], 1)));
     let zero_rows = saver(&dir, source.clone(), 0);
     unavailable_cause(zero_rows.save(), zero_rows.path());
-    let mut bad_header = header();
+    let mut bad_header = headerIndexSave();
     bad_header.dimension = 0;
     let zero_dim = IndexSaver::new(
         SaveConfig {
@@ -367,12 +367,12 @@ fn invalid_configuration_is_reported() {
 }
 #[test]
 fn missing_parent_directory_is_unavailable() {
-    let dir = TempDir::new("no_parent");
+    let dir = TempDirIndex::new("no_parent");
     let source = MockSource::with(Some(snapshot([1], 1)));
     let saver = IndexSaver::new(
         SaveConfig {
             path: dir.file("missing/index.parquet"),
-            header: header(),
+            header: headerIndexSave(),
             row_group_rows: 8,
         },
         source.clone(),
@@ -382,7 +382,7 @@ fn missing_parent_directory_is_unavailable() {
 }
 #[test]
 fn rename_failure_removes_temp_and_keeps_target() {
-    let dir = TempDir::new("rename");
+    let dir = TempDirIndex::new("rename");
     let target = dir.file("index.parquet");
     fs::create_dir(&target).unwrap();
     fs::write(target.join("keep"), b"x").unwrap();
@@ -396,7 +396,7 @@ fn rename_failure_removes_temp_and_keeps_target() {
 }
 #[test]
 fn directory_sync_failure_keeps_new_file_but_reports_error() {
-    let dir = TempDir::new("dirsync");
+    let dir = TempDirIndex::new("dirsync");
     let snap = snapshot([1, 2], 4);
     let source = MockSource::with(Some(snap.clone()));
     let saver = saver(&dir, source.clone(), 8);
@@ -411,7 +411,7 @@ fn directory_sync_failure_keeps_new_file_but_reports_error() {
 }
 #[test]
 fn stale_temp_file_is_overwritten() {
-    let dir = TempDir::new("stale");
+    let dir = TempDirIndex::new("stale");
     fs::write(tmp_of(&dir), vec![0xAB; 100_000]).unwrap();
     let snap = snapshot([1, 2, 3], 1);
     let source = MockSource::with(Some(snap.clone()));
@@ -422,7 +422,7 @@ fn stale_temp_file_is_overwritten() {
 }
 #[test]
 fn existing_target_is_replaced() {
-    let dir = TempDir::new("replace");
+    let dir = TempDirIndex::new("replace");
     fs::write(dir.file("index.parquet"), b"OLD").unwrap();
     let snap = snapshot([4, 8], 2);
     let source = MockSource::with(Some(snap.clone()));
@@ -432,7 +432,7 @@ fn existing_target_is_replaced() {
 }
 #[test]
 fn concurrent_saves_are_serialized() {
-    let dir = TempDir::new("concurrent");
+    let dir = TempDirIndex::new("concurrent");
     let source = Arc::new(MockSource {
         current: Mutex::new(Some(snapshot([1, 2, 3], 9))),
         delay: Duration::from_millis(30),
@@ -460,7 +460,7 @@ fn concurrent_saves_are_serialized() {
 }
 #[test]
 fn poisoned_lock_is_reused() {
-    let dir = TempDir::new("poison");
+    let dir = TempDirIndex::new("poison");
     let source = Arc::new(MockSource {
         current: Mutex::new(Some(snapshot([1], 1))),
         panic_once: AtomicBool::new(true),
@@ -472,9 +472,9 @@ fn poisoned_lock_is_reused() {
 }
 fn new_store() -> Arc<EntryStore> {
     let decoder = Arc::new(
-        ParquetDecoder::new(header(), Arc::new(compute_checksum_parts)),
+        ParquetDecoder::new(headerIndexSave(), Arc::new(compute_checksum_parts)),
     );
-    Arc::new(EntryStore::new(header(), None, Arc::new(PayloadChecksums::new(decoder))))
+    Arc::new(EntryStore::new(headerIndexSave(), None, Arc::new(PayloadChecksums::new(decoder))))
 }
 fn upsert(store: &EntryStore, id: u64) {
     let meta = meta_codec::encode_meta_parts(
@@ -486,12 +486,12 @@ fn upsert(store: &EntryStore, id: u64) {
 }
 #[test]
 fn store_source_round_trip() {
-    let dir = TempDir::new("store");
+    let dir = TempDirIndex::new("store");
     let store = new_store();
     let saver = IndexSaver::new(
         SaveConfig {
             path: dir.file("index.parquet"),
-            header: header(),
+            header: headerIndexSave(),
             row_group_rows: 2,
         },
         Arc::new(StoreSource::new(store.clone())),
@@ -503,7 +503,7 @@ fn store_source_round_trip() {
     assert_eq!(saver.save(), Ok(SaveOutcome::Written { rows : 3, row_groups : 2 }));
     assert!(! store.is_dirty());
     assert_eq!(saver.save(), Ok(SaveOutcome::Unchanged));
-    let file = open(saver.path());
+    let file = openIndexSave(saver.path());
     file.ensure_open().unwrap();
     let stamps = file.stamps().unwrap();
     let ids: Vec<u64> = stamps.iter().map(|(id, _)| id.0).collect();

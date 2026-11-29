@@ -9,8 +9,8 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::arenas::
     ArenaCapacities, ArenaKind, ArenaSet, Budget,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::device_lane_event::DeviceKind;
-struct NullSink;
-impl TableSink for NullSink {
+struct NullSinkSegment;
+impl TableSink for NullSinkSegment {
     fn write_visible(
         &self,
         _region: &RegionHandle,
@@ -40,11 +40,11 @@ fn allocators(capacity: u64) -> (Arc<Allocator>, Arc<Allocator>) {
 fn swap_for(table_alloc: Arc<Allocator>) -> TableSwap {
     TableSwap::new(
         table_alloc,
-        Arc::new(NullSink) as Arc<dyn TableSink>,
+        Arc::new(NullSinkSegment) as Arc<dyn TableSink>,
         Arc::new(HostRootSlot::new()) as Arc<dyn RootSlot>,
     )
 }
-fn arena(capacity: u64, config: SegmentArenaConfig) -> SegmentArena<Arc<Allocator>> {
+fn arenaSegment(capacity: u64, config: SegmentArenaConfig) -> SegmentArena<Arc<Allocator>> {
     SegmentArena::new(allocators(capacity).0, config).unwrap()
 }
 fn publish_initial(swap: &TableSwap, segs: &[&Segment]) -> Epoch {
@@ -55,7 +55,7 @@ fn publish_initial(swap: &TableSwap, segs: &[&Segment]) -> Epoch {
     swap.publish(t).unwrap()
 }
 #[test]
-fn config_validation() {
+fn config_validationSegment() {
     let (a, _) = allocators(65536);
     let bad = [
         SegmentArenaConfig {
@@ -85,7 +85,7 @@ fn config_validation() {
 }
 #[test]
 fn allocate_is_aligned_and_rounded() {
-    let arena = arena(65536, SegmentArenaConfig::default());
+    let arena = arenaSegment(65536, SegmentArenaConfig::default());
     let s = arena.allocate(1).unwrap();
     assert_eq!(s.len, 256);
     assert_eq!(s.offset % 256, 0);
@@ -96,7 +96,7 @@ fn allocate_is_aligned_and_rounded() {
 }
 #[test]
 fn allocate_overflow_is_exhausted() {
-    let arena = arena(65536, SegmentArenaConfig::default());
+    let arena = arenaSegment(65536, SegmentArenaConfig::default());
     assert!(
         matches!(arena.allocate(u64::MAX), Err(SegmentArenaError::Exhausted { .. }))
     );
@@ -107,14 +107,14 @@ fn reserve_is_never_granted() {
         reserve_bp: 5_000,
         ..Default::default()
     };
-    let arena = arena(4096, cfg);
+    let arena = arenaSegment(4096, cfg);
     assert_eq!(arena.budget().reserve, 2048);
     assert!(matches!(arena.allocate(2048), Err(SegmentArenaError::Exhausted { .. })));
     assert!(arena.allocate(256).is_ok());
 }
 #[test]
 fn headroom_is_planned_for_the_new_segment() {
-    let arena = arena(1500, SegmentArenaConfig::default());
+    let arena = arenaSegment(1500, SegmentArenaConfig::default());
     arena.allocate(256).unwrap();
     let err = arena.allocate(256).unwrap_err();
     assert_eq!(
@@ -177,7 +177,7 @@ fn running_replacement_is_not_pruned() {
 }
 #[test]
 fn budget_and_stats_follow_bookkeeping() {
-    let arena = arena(8192, SegmentArenaConfig::default());
+    let arena = arenaSegment(8192, SegmentArenaConfig::default());
     assert_eq!(arena.stats().largest_segment, 0);
     let a = arena.allocate(256).unwrap();
     let b = arena.allocate(512).unwrap();
@@ -199,7 +199,7 @@ fn budget_and_stats_follow_bookkeeping() {
 }
 #[test]
 fn release_rules() {
-    let arena = arena(8192, SegmentArenaConfig::default());
+    let arena = arenaSegment(8192, SegmentArenaConfig::default());
     let s = arena.allocate(256).unwrap();
     arena.release(&s, Readers::None).unwrap();
     assert_eq!(arena.release(& s, Readers::None), Err(SegmentArenaError::StaleRegion));
@@ -214,7 +214,7 @@ fn release_rules() {
 }
 #[test]
 fn release_of_foreign_segment_is_stale() {
-    let arena = arena(8192, SegmentArenaConfig::default());
+    let arena = arenaSegment(8192, SegmentArenaConfig::default());
     let other = SegmentArena::new(allocators(8192).0, SegmentArenaConfig::default())
         .unwrap();
     let s = other.allocate(256).unwrap();
@@ -264,7 +264,7 @@ fn finish_replace_errors_keep_replacement() {
 }
 #[test]
 fn discard_replacement_frees_copy() {
-    let arena = arena(8192, SegmentArenaConfig::default());
+    let arena = arenaSegment(8192, SegmentArenaConfig::default());
     let old = arena.allocate(256).unwrap();
     let before = arena.replacement_budget().live_bytes;
     let new = arena.begin_replace(&old).unwrap();
@@ -290,14 +290,14 @@ fn begin_replace_checks_swap_need() {
 }
 #[test]
 fn begin_replace_of_unknown_is_stale() {
-    let arena = arena(8192, SegmentArenaConfig::default());
+    let arena = arenaSegment(8192, SegmentArenaConfig::default());
     let s = arena.allocate(256).unwrap();
     arena.release(&s, Readers::None).unwrap();
     assert_eq!(arena.begin_replace(& s), Err(SegmentArenaError::StaleRegion));
 }
 #[test]
 fn bump_segment_claims() {
-    let arena = arena(8192, SegmentArenaConfig::default());
+    let arena = arenaSegment(8192, SegmentArenaConfig::default());
     let mut b = arena.allocate_bump(256).unwrap();
     let base = b.segment().offset;
     assert_eq!(b.claim(3, 1).unwrap(), base);
@@ -355,7 +355,7 @@ fn replacement_budget_math() {
 }
 #[test]
 fn parallel_release_succeeds_once() {
-    let arena = Arc::new(arena(8192, SegmentArenaConfig::default()));
+    let arena = Arc::new(arenaSegment(8192, SegmentArenaConfig::default()));
     let s = arena.allocate(256).unwrap();
     let handles: Vec<_> = (0..8)
         .map(|_| {
@@ -373,7 +373,7 @@ fn parallel_release_succeeds_once() {
 }
 #[test]
 fn parallel_allocate_respects_budget() {
-    let arena = Arc::new(arena(4096, SegmentArenaConfig::default()));
+    let arena = Arc::new(arenaSegment(4096, SegmentArenaConfig::default()));
     let handles: Vec<_> = (0..16)
         .map(|_| {
             let a = Arc::clone(&arena);
@@ -386,7 +386,7 @@ fn parallel_allocate_respects_budget() {
     assert!(b.live + b.headroom <= b.capacity);
 }
 #[test]
-fn error_display() {
+fn error_displaySegment() {
     assert_eq!(SegmentArenaError::StaleRegion.to_string(), "stale Region");
     assert_eq!(SegmentArenaError::NoReplacement.to_string(), "kein Replacement");
     assert!(

@@ -130,16 +130,16 @@ pub trait Measure: Send + Sync {
     fn time_probe(&self, combo: &Combination) -> Result<TimeProbe, MeasureError>;
 }
 /// Admits one measurement call at a time without holding a mutex while the call runs.
-struct Gate {
+struct GateMeasurement {
     busy: Mutex<bool>,
     freed: Condvar,
 }
 struct GateGuard<'a> {
-    gate: &'a Gate,
+    gate: &'a GateMeasurement,
 }
-impl Gate {
+impl GateMeasurement {
     fn new() -> Self {
-        Gate {
+        GateMeasurement {
             busy: Mutex::new(false),
             freed: Condvar::new(),
         }
@@ -185,12 +185,12 @@ fn preflight<T>(
     if let Some(i) = combo.seq_lens.iter().position(|len| *len == 0) {
         return Err(format!("sequence length at position {i} is zero"));
     }
-    let batch = combo.value(&axes::batch_size()).map(|v| v.as_str());
+    let batch = combo.value(&axes::batch_sizeCapability()).map(|v| v.as_str());
     let n = query_count_from_value(batch, max_queries).map_err(|e| e.to_string())?;
     let checked = precision(combo)?;
     Ok((n, checked))
 }
-fn incompatible(text: String) -> DeviationOutcome {
+fn incompatibleMeasurement(text: String) -> DeviationOutcome {
     let text = if text.is_empty() {
         "combination cannot be processed".to_string()
     } else {
@@ -219,7 +219,7 @@ fn outcome_of(assessment: Assessment) -> DeviationOutcome {
     }
 }
 /// Judges a candidate score matrix against the cached reference.
-fn judge(
+fn judgeMeasurement(
     workload: &Workload,
     references: &ReferenceCache,
     cfg: &DeviationConfig,

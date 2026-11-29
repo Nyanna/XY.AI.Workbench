@@ -8,11 +8,11 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use crate::resident::_d::_c::_b::_a::_9::_8::a::capability_detection::{
-    detect_cpu_features, CpuFeatures,
+    detect_cpu_featuresCapability, CpuFeatures,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::a::calibration_run::{
     run_calibration, CalibrationBackend, CalibrationConfig, CalibrationError,
-    CalibrationReport, Combination, DiscardReason, Outcome, Stage, Target,
+    CalibrationReport, Combination, DiscardReason, Outcome, StageCalibration, TargetCalibration,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::model_descriptor::ModelDescriptor;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::pareto_profiles::{
@@ -22,9 +22,9 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::backgro
     BackgroundPool, JobFuture,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::capability_model::{
-    axes, values, Axis, CapabilitySet, Name, Value,
+    axes, values, AxisCapability, CapabilitySet, Name, ValueCapability,
 };
-pub const SCHEMA_VERSION: u32 = 1;
+pub const SCHEMA_VERSIONCalibration: u32 = 1;
 const UNKNOWN: &str = "unknown";
 const FILE_SUFFIX: &str = ".calib.txt";
 static TMP_COUNTER: AtomicU64 = AtomicU64::new(0);
@@ -75,12 +75,12 @@ impl Fingerprint {
             (String::new(), String::new(), String::new())
         };
         Fingerprint {
-            schema_version: SCHEMA_VERSION,
+            schema_version: SCHEMA_VERSIONCalibration,
             subengine: subengine.to_string(),
             gpu_name,
             compute_capability,
             driver_version,
-            cpu_features: cpu_features_text(detect_cpu_features()),
+            cpu_features: cpu_features_text(detect_cpu_featuresCapability()),
             model_id: model_id.to_string(),
             engine_version: engine_version.to_string(),
         }
@@ -139,7 +139,7 @@ pub enum MissingResolution {
     Fallback(Combination),
     CalibrateCommand,
 }
-pub enum Resolution {
+pub enum ResolutionCalibration {
     Calibrated { record: CalibrationRecord },
     Stale {
         record: CalibrationRecord,
@@ -192,10 +192,10 @@ impl CalibrationStore {
         &self,
         req: &CalibrationRequest,
         policy: MissingPolicy,
-    ) -> Resolution {
+    ) -> ResolutionCalibration {
         let fp = &req.fingerprint;
         match self.load(&fp.subengine, &fp.model_id) {
-            Ok(record) if record.fingerprint == *fp => Resolution::Calibrated { record },
+            Ok(record) if record.fingerprint == *fp => ResolutionCalibration::Calibrated { record },
             Ok(record) => {
                 let recalibration = match self.request_calibration(req.clone()) {
                     Ok(future) => future,
@@ -207,7 +207,7 @@ impl CalibrationStore {
                         None
                     }
                 };
-                Resolution::Stale {
+                ResolutionCalibration::Stale {
                     record,
                     recalibration,
                 }
@@ -221,14 +221,14 @@ impl CalibrationStore {
                 }
                 match policy {
                     MissingPolicy::ExplicitCalibrate => {
-                        Resolution::Missing(MissingResolution::CalibrateCommand)
+                        ResolutionCalibration::Missing(MissingResolution::CalibrateCommand)
                     }
                     MissingPolicy::MostPreciseValid => {
                         log::warn!(
                             "no calibration subengine={} model_id={}; using most precise combination",
                             fp.subengine, fp.model_id
                         );
-                        Resolution::Missing(
+                        ResolutionCalibration::Missing(
                             MissingResolution::Fallback(
                                 most_precise_combination(&req.capabilities),
                             ),
@@ -258,7 +258,7 @@ impl CalibrationStore {
             .pool
             .submit(move || {
                 let _guard = guard;
-                run_job(&dir, &req)
+                run_jobCalibration(&dir, &req)
             });
         match submitted {
             Ok(future) => Ok(Some(future)),
@@ -266,7 +266,7 @@ impl CalibrationStore {
         }
     }
 }
-fn run_job(
+fn run_jobCalibration(
     dir: &Path,
     req: &CalibrationRequest,
 ) -> Result<CalibrationRecord, PersistError> {
@@ -299,7 +299,7 @@ fn run_job(
 pub fn calibrate_record(
     req: &CalibrationRequest,
 ) -> Result<CalibrationRecord, PersistError> {
-    let target = Target {
+    let target = TargetCalibration {
         subengine: req.fingerprint.subengine.clone(),
         model_id: req.fingerprint.model_id.clone(),
     };
@@ -347,7 +347,7 @@ pub fn record_from_report(
             Outcome::Measured {
                 stable: false,
                 ..
-            } if matches!(entry.stage, Stage::Verification | Stage::Full) => {
+            } if matches!(entry.stage, StageCalibration::Verification | StageCalibration::Full) => {
                 unstable = true;
             }
             Outcome::Discarded(reason) => {
@@ -375,10 +375,10 @@ pub fn record_from_report(
         pruned,
     })
 }
-fn is_precision_axis(axis: &Axis) -> bool {
+fn is_precision_axis(axis: &AxisCapability) -> bool {
     *axis == axes::operands() || *axis == axes::accumulator() || *axis == axes::scoring()
 }
-fn precision_rank(v: &Value) -> u8 {
+fn precision_rank(v: &ValueCapability) -> u8 {
     if *v == values::fp32() {
         4
     } else if *v == values::fp16_storage_fp32_compute() {
@@ -394,8 +394,8 @@ fn precision_rank(v: &Value) -> u8 {
     }
 }
 /// Numeric values first (ascending), then the rest in byte order.
-fn ordered_values(set: &BTreeSet<Value>) -> Vec<Value> {
-    let mut out: Vec<Value> = set.iter().cloned().collect();
+fn ordered_values(set: &BTreeSet<ValueCapability>) -> Vec<ValueCapability> {
+    let mut out: Vec<ValueCapability> = set.iter().cloned().collect();
     out.sort_by_cached_key(|v| {
         let n = v.as_str().parse::<u64>().ok();
         (n.is_none(), n.unwrap_or(0), v.clone())
@@ -414,7 +414,7 @@ fn most_precise_combination(caps: &CapabilitySet) -> Combination {
                 .iter()
                 .fold(
                     None,
-                    |best: Option<&Value>, v| match best {
+                    |best: Option<&ValueCapability>, v| match best {
                         Some(b) if precision_rank(b) >= precision_rank(v) => Some(b),
                         _ => Some(v),
                     },
@@ -485,13 +485,13 @@ fn unescape(s: &str) -> String {
     }
     String::from_utf8_lossy(&out).into_owned()
 }
-fn encode_pairs(map: &BTreeMap<Axis, Value>) -> String {
+fn encode_pairs(map: &BTreeMap<AxisCapability, ValueCapability>) -> String {
     map.iter()
         .map(|(a, v)| format!("{}={}", escape(a.as_str()), escape(v.as_str())))
         .collect::<Vec<_>>()
         .join(";")
 }
-fn decode_pairs(s: &str) -> Option<BTreeMap<Axis, Value>> {
+fn decode_pairs(s: &str) -> Option<BTreeMap<AxisCapability, ValueCapability>> {
     let mut map = BTreeMap::new();
     if s.is_empty() {
         return Some(map);

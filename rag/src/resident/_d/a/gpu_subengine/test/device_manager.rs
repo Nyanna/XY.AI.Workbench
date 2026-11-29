@@ -1,5 +1,5 @@
 use std::sync::atomic::Ordering;
-use super::super::fixture::{config, shared, MockBackend};
+use super::super::fixture::{configFixture, shared, MockBackendFixture};
 use super::*;
 #[test]
 fn device_manager_is_send_sync() {
@@ -9,15 +9,15 @@ fn device_manager_is_send_sync() {
 fn manager_cfg(devices: Option<Vec<u32>>) -> GpuDeviceManagerConfig {
     GpuDeviceManagerConfig {
         devices,
-        gpu: config(),
+        gpu: configFixture(),
     }
 }
-fn build(
-    backend: &Arc<MockBackend>,
+fn buildDevice(
+    backend: &Arc<MockBackendFixture>,
     devices: Option<Vec<u32>>,
 ) -> Result<GpuDeviceManager, GpuError> {
     GpuDeviceManager::new(
-        Arc::clone(backend) as Arc<dyn GpuBackend>,
+        Arc::clone(backend) as Arc<dyn GpuBackendBackend>,
         shared(),
         manager_cfg(devices),
     )
@@ -27,8 +27,8 @@ fn ordinals(manager: &GpuDeviceManager) -> Vec<u32> {
 }
 #[test]
 fn all_devices_are_used_in_ascending_order() {
-    let backend = MockBackend::new(&[2, 0, 1]);
-    let manager = build(&backend, None).unwrap();
+    let backend = MockBackendFixture::new(&[2, 0, 1]);
+    let manager = buildDevice(&backend, None).unwrap();
     assert_eq!(ordinals(& manager), vec![0, 1, 2]);
     let engines: Vec<u32> = manager
         .subengines()
@@ -41,8 +41,8 @@ fn all_devices_are_used_in_ascending_order() {
 }
 #[test]
 fn one_primary_context_is_retained_per_device() {
-    let backend = MockBackend::new(&[0, 1]);
-    let manager = build(&backend, None).unwrap();
+    let backend = MockBackendFixture::new(&[0, 1]);
+    let manager = buildDevice(&backend, None).unwrap();
     assert_eq!(backend.retain_count(0), 1);
     assert_eq!(backend.retain_count(1), 1);
     let _engines = manager.subengines();
@@ -50,8 +50,8 @@ fn one_primary_context_is_retained_per_device() {
 }
 #[test]
 fn construction_loads_nothing_and_reserves_no_memory() {
-    let backend = MockBackend::new(&[0, 1]);
-    let manager = build(&backend, None).unwrap();
+    let backend = MockBackendFixture::new(&[0, 1]);
+    let manager = buildDevice(&backend, None).unwrap();
     assert!(lock(& backend.reserved).is_empty());
     assert!(lock(& backend.streams).is_empty());
     for engine in manager.subengines() {
@@ -61,8 +61,8 @@ fn construction_loads_nothing_and_reserves_no_memory() {
 }
 #[test]
 fn an_explicit_list_selects_and_deduplicates() {
-    let backend = MockBackend::new(&[0, 1, 2]);
-    let manager = build(&backend, Some(vec![2, 0, 2])).unwrap();
+    let backend = MockBackendFixture::new(&[0, 1, 2]);
+    let manager = buildDevice(&backend, Some(vec![2, 0, 2])).unwrap();
     assert_eq!(ordinals(& manager), vec![0, 2]);
     assert_eq!(backend.retain_count(0), 1);
     assert_eq!(backend.retain_count(1), 0);
@@ -70,60 +70,60 @@ fn an_explicit_list_selects_and_deduplicates() {
 }
 #[test]
 fn a_missing_ordinal_retains_nothing() {
-    let backend = MockBackend::new(&[0, 1]);
-    let err = build(&backend, Some(vec![0, 5])).err().unwrap();
+    let backend = MockBackendFixture::new(&[0, 1]);
+    let err = buildDevice(&backend, Some(vec![0, 5])).err().unwrap();
     assert!(matches!(err, GpuError::InvalidConfig(_)), "{err:?}");
     assert!(lock(& backend.retained).is_empty());
 }
 #[test]
 fn enumeration_errors_are_backend_errors() {
-    let backend = MockBackend::single();
+    let backend = MockBackendFixture::single();
     backend.fail_devices.store(true, Ordering::SeqCst);
-    let err = build(&backend, None).err().unwrap();
+    let err = buildDevice(&backend, None).err().unwrap();
     assert!(matches!(err, GpuError::Backend(_)), "{err:?}");
 }
 #[test]
 fn unusable_devices_are_skipped_when_all_devices_are_requested() {
-    let backend = MockBackend::new(&[0, 1, 2]);
+    let backend = MockBackendFixture::new(&[0, 1, 2]);
     lock(&backend.fail_retain).insert(0);
     lock(&backend.no_context).insert(2);
-    let manager = build(&backend, None).unwrap();
+    let manager = buildDevice(&backend, None).unwrap();
     assert_eq!(ordinals(& manager), vec![1]);
     assert_eq!(backend.retain_count(0), 1);
     assert_eq!(backend.retain_count(1), 1);
 }
 #[test]
 fn an_explicit_device_that_fails_returns_the_error() {
-    let backend = MockBackend::new(&[0, 1]);
+    let backend = MockBackendFixture::new(&[0, 1]);
     lock(&backend.fail_retain).insert(1);
-    let err = build(&backend, Some(vec![0, 1])).err().unwrap();
+    let err = buildDevice(&backend, Some(vec![0, 1])).err().unwrap();
     assert!(matches!(err, GpuError::Backend(_)), "{err:?}");
-    let backend = MockBackend::new(&[0, 1]);
+    let backend = MockBackendFixture::new(&[0, 1]);
     lock(&backend.no_context).insert(1);
-    let err = build(&backend, Some(vec![1])).err().unwrap();
+    let err = buildDevice(&backend, Some(vec![1])).err().unwrap();
     assert!(
         matches!(err, GpuError::Capability(DetectError::NoDeviceContext)), "{err:?}"
     );
 }
 #[test]
 fn no_usable_device_is_an_error() {
-    let backend = MockBackend::new(&[]);
-    assert!(matches!(build(& backend, None).err().unwrap(), GpuError::NoDevice));
-    let backend = MockBackend::new(&[0]);
+    let backend = MockBackendFixture::new(&[]);
+    assert!(matches!(buildDevice(& backend, None).err().unwrap(), GpuError::NoDevice));
+    let backend = MockBackendFixture::new(&[0]);
     lock(&backend.fail_retain).insert(0);
-    assert!(matches!(build(& backend, None).err().unwrap(), GpuError::NoDevice));
-    let backend = MockBackend::new(&[0]);
-    assert!(matches!(build(& backend, Some(vec![])).err().unwrap(), GpuError::NoDevice));
+    assert!(matches!(buildDevice(& backend, None).err().unwrap(), GpuError::NoDevice));
+    let backend = MockBackendFixture::new(&[0]);
+    assert!(matches!(buildDevice(& backend, Some(vec![])).err().unwrap(), GpuError::NoDevice));
 }
 #[test]
 fn the_configuration_is_validated_first() {
-    let backend = MockBackend::single();
+    let backend = MockBackendFixture::single();
     let mut cfg = manager_cfg(None);
     cfg.gpu.worker_lanes = 0;
     let err = GpuDeviceManager::new(
-            Arc::clone(&backend) as Arc<dyn GpuBackend>,
-            shared(),
-            cfg,
+        Arc::clone(&backend) as Arc<dyn GpuBackendBackend>,
+        shared(),
+        cfg,
         )
         .err()
         .unwrap();
@@ -132,8 +132,8 @@ fn the_configuration_is_validated_first() {
 }
 #[test]
 fn every_subengine_carries_its_device_info() {
-    let backend = MockBackend::new(&[0, 1]);
-    let manager = build(&backend, None).unwrap();
+    let backend = MockBackendFixture::new(&[0, 1]);
+    let manager = buildDevice(&backend, None).unwrap();
     for (info, engine) in manager.devices().iter().zip(manager.subengines()) {
         assert_eq!(engine.info(), info);
         assert_eq!(engine.compute_units(), info.multiprocessors);

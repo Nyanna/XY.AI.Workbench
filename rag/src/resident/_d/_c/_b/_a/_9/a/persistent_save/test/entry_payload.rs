@@ -182,7 +182,7 @@ fn meta_round_trip_and_conversions() {
 }
 
 #[test]
-fn types_are_send_sync_static() {
+fn types_are_send_sync_staticEntry() {
     fn check<T: Send + Sync + 'static>() {}
     check::<SourceRef>();
     check::<EntryData>();

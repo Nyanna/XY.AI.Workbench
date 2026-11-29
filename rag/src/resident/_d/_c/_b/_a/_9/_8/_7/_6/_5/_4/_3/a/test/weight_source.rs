@@ -11,8 +11,8 @@ fn weight_types_are_send_sync() {
     check::<WeightError>();
 }
 #[derive(Debug)]
-struct MemBackend(Mutex<Vec<u8>>);
-impl RegionBackend for MemBackend {
+struct MemBackendWeight(Mutex<Vec<u8>>);
+impl RegionBackend for MemBackendWeight {
     fn len(&self) -> usize {
         self.0.lock().unwrap().len()
     }
@@ -25,8 +25,8 @@ impl RegionBackend for MemBackend {
         Ok(())
     }
 }
-fn region(len: usize) -> AccessRegion {
-    AccessRegion::new(Arc::new(MemBackend(Mutex::new(vec![0xEE; len]))))
+fn regionWeight(len: usize) -> AccessRegion {
+    AccessRegion::new(Arc::new(MemBackendWeight(Mutex::new(vec![0xEE; len]))))
 }
 fn weights_arena(capacity: u64) -> Arena {
     Arena {
@@ -34,34 +34,34 @@ fn weights_arena(capacity: u64) -> Arena {
         capacity,
     }
 }
-static COUNTER: AtomicUsize = AtomicUsize::new(0);
-fn temp_path() -> PathBuf {
-    let n = COUNTER.fetch_add(1, Ordering::SeqCst);
+static COUNTERWeight: AtomicUsize = AtomicUsize::new(0);
+fn temp_pathWeight() -> PathBuf {
+    let n = COUNTERWeight.fetch_add(1, Ordering::SeqCst);
     std::env::temp_dir()
         .join(format!("weight_source_{}_{}.safetensors", std::process::id(), n))
 }
-fn write_file(header: &str, data: &[u8]) -> PathBuf {
-    let p = temp_path();
+fn write_fileWeight(header: &str, data: &[u8]) -> PathBuf {
+    let p = temp_pathWeight();
     let mut bytes = (header.len() as u64).to_le_bytes().to_vec();
     bytes.extend_from_slice(header.as_bytes());
     bytes.extend_from_slice(data);
     std::fs::write(&p, bytes).unwrap();
     p
 }
-fn sample() -> (PathBuf, Vec<u8>) {
+fn sampleWeight() -> (PathBuf, Vec<u8>) {
     let header = r#"{"__metadata__":{"a":"b"},"a":{"dtype":"U8","shape":[3],"data_offsets":[0,3]},"z":{"dtype":"U8","shape":[0],"data_offsets":[3,3]},"b":{"dtype":"F32","shape":[2],"data_offsets":[3,11]}}"#;
     let data: Vec<u8> = (1..=11).collect();
-    (write_file(header, &data), data)
+    (write_fileWeight(header, &data), data)
 }
 fn open_err(header: &str, data: &[u8]) -> WeightError {
-    let p = write_file(header, data);
+    let p = write_fileWeight(header, data);
     let r = WeightFile::open(&p);
     std::fs::remove_file(&p).ok();
     r.unwrap_err()
 }
 #[test]
 fn open_and_raw_bytes() {
-    let (p, data) = sample();
+    let (p, data) = sampleWeight();
     let w = WeightFile::open(&p).unwrap();
     assert_eq!(w.tensors().len(), 3);
     assert_eq!(w.raw_bytes("a").unwrap(), & data[0..3]);
@@ -73,7 +73,7 @@ fn open_and_raw_bytes() {
 }
 #[test]
 fn empty_header_is_valid() {
-    let p = write_file("{}", &[]);
+    let p = write_fileWeight("{}", &[]);
     let w = WeightFile::open(&p).unwrap();
     assert!(w.tensors().is_empty());
     std::fs::remove_file(&p).ok();
@@ -98,7 +98,7 @@ fn invalid_formats() {
 }
 #[test]
 fn short_and_huge_header() {
-    let p = temp_path();
+    let p = temp_pathWeight();
     std::fs::write(&p, [1u8, 2, 3]).unwrap();
     assert!(matches!(WeightFile::open(& p), Err(WeightError::InvalidFormat { .. })));
     std::fs::write(&p, u64::MAX.to_le_bytes()).unwrap();
@@ -122,9 +122,9 @@ fn unknown_dtype() {
 }
 #[test]
 fn copy_aligned_and_verbatim() {
-    let (p, _) = sample();
+    let (p, _) = sampleWeight();
     let w = WeightFile::open(&p).unwrap();
-    let r = region(2048);
+    let r = regionWeight(2048);
     let calls = Mutex::new(Vec::new());
     let sel = |n: &str| {
         calls.lock().unwrap().push(n.to_owned());
@@ -150,9 +150,9 @@ fn copy_aligned_and_verbatim() {
 }
 #[test]
 fn copy_errors_and_empty_selection() {
-    let (p, _) = sample();
+    let (p, _) = sampleWeight();
     let w = WeightFile::open(&p).unwrap();
-    let r = region(1024);
+    let r = regionWeight(1024);
     let all = |_: &str| true;
     let bad = Arena {
         kind: ArenaKind::Staging,

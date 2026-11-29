@@ -19,7 +19,7 @@ impl ResultKind {
     }
 }
 #[derive(Debug, Clone, Copy)]
-pub struct Hit {
+pub struct HitResult {
     pub id: EntryId,
     pub score: f32,
     pub stale: bool,
@@ -29,7 +29,7 @@ pub struct Hit {
 pub enum TaskResult {
     Embeddings(Vec<Vec<f32>>),
     EntryRefs(Vec<EntryId>),
-    Hits(Vec<Hit>),
+    Hits(Vec<HitResult>),
     Scores(Vec<f32>),
 }
 impl TaskResult {
@@ -53,7 +53,7 @@ impl TaskResult {
             _ => None,
         }
     }
-    pub fn as_hits(&self) -> Option<&[Hit]> {
+    pub fn as_hits(&self) -> Option<&[HitResult]> {
         match self {
             TaskResult::Hits(v) => Some(v),
             _ => None,
@@ -75,14 +75,14 @@ fn hash_f32_slice<H: Hasher>(v: &[f32], state: &mut H) {
         x.to_bits().hash(state);
     }
 }
-impl PartialEq for Hit {
+impl PartialEq for HitResult {
     fn eq(&self, other: &Self) -> bool {
         self.id == other.id && self.score.to_bits() == other.score.to_bits()
             && self.stale == other.stale
     }
 }
-impl Eq for Hit {}
-impl Hash for Hit {
+impl Eq for HitResult {}
+impl Hash for HitResult {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.id.hash(state);
         self.score.to_bits().hash(state);

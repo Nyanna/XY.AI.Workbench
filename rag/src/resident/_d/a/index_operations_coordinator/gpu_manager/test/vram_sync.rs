@@ -9,17 +9,17 @@ fn u32_at(bytes: &[u8], at: usize) -> u32 {
 }
 #[test]
 fn empty_manager_writes_nothing() {
-    let f = Fixture::new();
-    let mut lane = lane();
+    let f = FixtureFixture::new();
+    let mut lane = laneFixture();
     let table = f.manager.sync_to_vram(&mut lane).unwrap();
     assert_eq!(table, VramTable { segments_addr : 0, segment_count : 0, version : 0 });
     assert!(lock(& f.services.tables).is_empty());
 }
 #[test]
 fn table_holds_one_record_per_segment() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     f.resident(12);
-    let mut lane = lane();
+    let mut lane = laneFixture();
     let table = f.manager.sync_to_vram(&mut lane).unwrap();
     assert_eq!(table.segment_count, 2);
     assert_eq!(table.version, 2);
@@ -31,10 +31,10 @@ fn table_holds_one_record_per_segment() {
     let base = lock(&f.manager.inner.state).records[0].device_base.0;
     assert_eq!(u64_at(bytes, 0), base);
     assert_eq!(u64_at(bytes, 8), 0);
-    assert_eq!(u64_at(bytes, 16), SLOT_BYTES);
+    assert_eq!(u64_at(bytes, 16), SLOT_BYTESFixture);
     assert_eq!(u32_at(bytes, 24), 0);
     assert_eq!(u32_at(bytes, 28), SLOTS_PER_SEGMENT);
-    assert_eq!(u32_at(bytes, 32), MAX_TOKENS);
+    assert_eq!(u32_at(bytes, 32), MAX_TOKENSFixture);
     assert_eq!(u32_at(bytes, 36), 0);
     assert_eq!(u32_at(bytes, 40 + 24), SLOTS_PER_SEGMENT);
     assert_eq!(u32_at(bytes, 40 + 28), SLOTS_PER_SEGMENT);
@@ -42,9 +42,9 @@ fn table_holds_one_record_per_segment() {
 }
 #[test]
 fn unchanged_state_is_not_written_again() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     f.resident(3);
-    let mut lane = lane();
+    let mut lane = laneFixture();
     let first = f.manager.sync_to_vram(&mut lane).unwrap();
     let second = f.manager.sync_to_vram(&mut lane).unwrap();
     assert_eq!(first, second);
@@ -58,9 +58,9 @@ fn unchanged_state_is_not_written_again() {
 }
 #[test]
 fn a_changed_segment_set_is_written() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     f.resident(3);
-    let mut lane = lane();
+    let mut lane = laneFixture();
     let first = f.manager.sync_to_vram(&mut lane).unwrap();
     f.manager.release_segment(SegmentId(0)).unwrap();
     let second = f.manager.sync_to_vram(&mut lane).unwrap();
@@ -70,9 +70,9 @@ fn a_changed_segment_set_is_written() {
 }
 #[test]
 fn failed_write_keeps_the_cache_and_is_retried() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     f.resident(3);
-    let mut lane = lane();
+    let mut lane = laneFixture();
     f.services.fail_kernel_table.store(true, Ordering::SeqCst);
     let err = f.manager.sync_to_vram(&mut lane).unwrap_err();
     assert_eq!(err, GpuManagerError::VramSync("kernel table write failed".to_string()));

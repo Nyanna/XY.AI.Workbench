@@ -10,16 +10,16 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::target_
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::a::kernel_register::{
     CodeImage, CodeKind, KernelFunction, LoadFailure, ModuleLoader,
 };
-fn text(e: drv::DriverError) -> String {
+fn textDriver(e: drv::DriverError) -> String {
     e.to_string()
 }
-struct ModuleOwner {
+struct ModuleOwnerDriver {
     ctx: Arc<CudaContext>,
     raw: sys::CUmodule,
 }
-unsafe impl Send for ModuleOwner {}
-unsafe impl Sync for ModuleOwner {}
-impl Drop for ModuleOwner {
+unsafe impl Send for ModuleOwnerDriver {}
+unsafe impl Sync for ModuleOwnerDriver {}
+impl Drop for ModuleOwnerDriver {
     fn drop(&mut self) {
         if self.ctx.bind_to_thread().is_ok() {
             let _ = unsafe { drv::module::unload(self.raw) };
@@ -27,14 +27,14 @@ impl Drop for ModuleOwner {
     }
 }
 /// A kernel entry point; keeps its module loaded for as long as it lives.
-pub struct DriverFunction {
+pub struct DriverFunctionDriver {
     symbol: String,
     raw: sys::CUfunction,
-    module: Arc<ModuleOwner>,
+    module: Arc<ModuleOwnerDriver>,
 }
-unsafe impl Send for DriverFunction {}
-unsafe impl Sync for DriverFunction {}
-impl DriverFunction {
+unsafe impl Send for DriverFunctionDriver {}
+unsafe impl Sync for DriverFunctionDriver {}
+impl DriverFunctionDriver {
     pub(super) fn raw(&self) -> sys::CUfunction {
         self.raw
     }
@@ -42,12 +42,12 @@ impl DriverFunction {
         &self.module.ctx
     }
 }
-impl fmt::Debug for DriverFunction {
+impl fmt::Debug for DriverFunctionDriver {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "DriverFunction({})", self.symbol)
     }
 }
-impl KernelFunction for DriverFunction {
+impl KernelFunction for DriverFunctionDriver {
     fn symbol(&self) -> &str {
         &self.symbol
     }
@@ -55,21 +55,21 @@ impl KernelFunction for DriverFunction {
         self
     }
 }
-pub struct DriverLoader {
+pub struct DriverLoaderDriver {
     ctx: Arc<CudaContext>,
     capability: ComputeCapability,
 }
-impl DriverLoader {
+impl DriverLoaderDriver {
     /// Retains the primary context of device `ordinal`.
-    pub fn new(ordinal: u32) -> Result<DriverLoader, String> {
+    pub fn new(ordinal: u32) -> Result<DriverLoaderDriver, String> {
         let ctx = catch_unwind(AssertUnwindSafe(|| CudaContext::new(ordinal as usize)))
             .map_err(|_| "CUDA driver could not be loaded".to_string())?
-            .map_err(text)?;
-        DriverLoader::from_context(ctx)
+            .map_err(textDriver)?;
+        DriverLoaderDriver::from_context(ctx)
     }
-    pub fn from_context(ctx: Arc<CudaContext>) -> Result<DriverLoader, String> {
-        let (major, minor) = ctx.compute_capability().map_err(text)?;
-        Ok(DriverLoader {
+    pub fn from_context(ctx: Arc<CudaContext>) -> Result<DriverLoaderDriver, String> {
+        let (major, minor) = ctx.compute_capability().map_err(textDriver)?;
+        Ok(DriverLoaderDriver {
             ctx,
             capability: ComputeCapability::new(major as u32, minor as u32),
         })
@@ -78,7 +78,7 @@ impl DriverLoader {
         &self.ctx
     }
 }
-impl ModuleLoader for DriverLoader {
+impl ModuleLoader for DriverLoaderDriver {
     fn device_capability(&self) -> Option<ComputeCapability> {
         Some(self.capability)
     }
@@ -88,18 +88,18 @@ impl ModuleLoader for DriverLoader {
         symbol: &str,
     ) -> Result<Arc<dyn KernelFunction>, LoadFailure> {
         let name = CString::new(symbol).map_err(|e| LoadFailure::Other(e.to_string()))?;
-        self.ctx.bind_to_thread().map_err(|e| LoadFailure::Other(text(e)))?;
+        self.ctx.bind_to_thread().map_err(|e| LoadFailure::Other(textDriver(e)))?;
         let mut data = image.bytes.clone();
         data.push(0);
         let raw = unsafe { drv::module::load_data(data.as_ptr().cast()) }
             .map_err(|e| {
                 if image.kind == CodeKind::Ptx {
-                    LoadFailure::PtxRejected(text(e))
+                    LoadFailure::PtxRejected(textDriver(e))
                 } else {
-                    LoadFailure::Other(text(e))
+                    LoadFailure::Other(textDriver(e))
                 }
             })?;
-        let module = Arc::new(ModuleOwner {
+        let module = Arc::new(ModuleOwnerDriver {
             ctx: Arc::clone(&self.ctx),
             raw,
         });
@@ -108,11 +108,11 @@ impl ModuleLoader for DriverLoader {
                 if e.0 == sys::CUresult::CUDA_ERROR_NOT_FOUND {
                     LoadFailure::MissingSymbol(symbol.to_string())
                 } else {
-                    LoadFailure::Other(text(e))
+                    LoadFailure::Other(textDriver(e))
                 }
             })?;
         Ok(
-            Arc::new(DriverFunction {
+            Arc::new(DriverFunctionDriver {
                 symbol: symbol.to_string(),
                 raw: function,
                 module,

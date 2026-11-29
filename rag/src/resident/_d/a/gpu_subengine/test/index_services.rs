@@ -2,19 +2,19 @@ use std::sync::atomic::Ordering;
 
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::a::region_handle::Generation;
 
-use super::super::fixture::{config, MockBackend, SEGMENTS_BASE};
+use super::super::fixture::{configFixture, MockBackendFixture, SEGMENTS_BASE};
 use super::super::vram::VramManager;
 use super::*;
 
-struct Rig {
-    backend: Arc<MockBackend>,
+struct RigIndex {
+    backend: Arc<MockBackendFixture>,
     shared: Arc<IndexShared>,
     _vram: Arc<VramManager>,
 }
 
-fn rig() -> Rig {
-    let backend = MockBackend::single();
-    let vram = VramManager::new(0, Arc::clone(&backend) as Arc<dyn GpuBackend>, &config());
+fn rigIndex() -> RigIndex {
+    let backend = MockBackendFixture::single();
+    let vram = VramManager::new(0, Arc::clone(&backend) as Arc<dyn GpuBackendBackend>, &configFixture());
     let reserved = vram.reserved().unwrap();
     let shared = IndexShared::new(
             Arc::clone(reserved.allocators()),
@@ -22,14 +22,14 @@ fn rig() -> Rig {
             backend.root_slot(0),
         )
         .unwrap();
-    Rig {
+    RigIndex {
         backend,
         shared: Arc::new(shared),
         _vram: vram,
     }
 }
 
-fn services(rig: &Rig, ordinal: u32, label: &str) -> IndexServices {
+fn services(rig: &RigIndex, ordinal: u32, label: &str) -> IndexServices {
     let store = Arc::new(MappingStore::new());
     let eviction = Arc::new(
         Eviction::new(
@@ -43,14 +43,14 @@ fn services(rig: &Rig, ordinal: u32, label: &str) -> IndexServices {
     );
     IndexServices::new(
         ordinal,
-        Arc::clone(&rig.backend) as Arc<dyn GpuBackend>,
+        Arc::clone(&rig.backend) as Arc<dyn GpuBackendBackend>,
         Arc::clone(&rig.shared),
         store,
         eviction,
     )
 }
 
-fn segment_handle(rig: &Rig) -> RegionHandle {
+fn segment_handle(rig: &RigIndex) -> RegionHandle {
     rig.shared
         .allocators()
         .shared(ArenaKind::IndexSegments)
@@ -61,16 +61,16 @@ fn segment_handle(rig: &Rig) -> RegionHandle {
 
 #[test]
 fn the_shared_structures_use_the_index_segments_allocator() {
-    let rig = rig();
+    let rig = rigIndex();
     let allocator = rig.shared.allocators().shared(ArenaKind::IndexSegments).unwrap();
-    assert_eq!(allocator.capacity(), config().arenas.get(ArenaKind::IndexSegments));
+    assert_eq!(allocator.capacity(), configFixture().arenas.get(ArenaKind::IndexSegments));
 }
 
 #[test]
 fn a_set_without_the_index_segments_allocator_is_rejected() {
     let arenas = Arc::new(ArenaSet::new(ArenaCapacities::default()));
     let empty = AllocatorSet::new(Arc::new(Bookkeeping::new(arenas)), &[]).unwrap();
-    let backend = MockBackend::single();
+    let backend = MockBackendFixture::single();
     let err = IndexShared::new(Arc::new(empty), backend.table_sink(0), backend.root_slot(0))
         .err()
         .unwrap();
@@ -79,7 +79,7 @@ fn a_set_without_the_index_segments_allocator_is_rejected() {
 
 #[test]
 fn services_forward_to_the_backend_with_their_ordinal() {
-    let rig = rig();
+    let rig = rigIndex();
     let handle = segment_handle(&rig);
     let s0 = services(&rig, 0, "a");
     let s3 = services(&rig, 3, "b");
@@ -99,7 +99,7 @@ const MIB_BEYOND: u64 = 1 << 40;
 
 #[test]
 fn the_kernel_table_goes_through_the_backend() {
-    let rig = rig();
+    let rig = rigIndex();
     let s = services(&rig, 0, "a");
     let mut lane = Lane::new(LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)), None);
     let first = s.write_kernel_table(&mut lane, &[9, 9]).unwrap();
@@ -110,7 +110,7 @@ fn the_kernel_table_goes_through_the_backend() {
 
 #[test]
 fn indexes_share_the_table_and_the_arena_but_nothing_else() {
-    let rig = rig();
+    let rig = rigIndex();
     let a = services(&rig, 0, "a");
     let b = services(&rig, 0, "b");
     assert!(Arc::ptr_eq(a.table_swap(), b.table_swap()));
@@ -125,7 +125,7 @@ fn indexes_share_the_table_and_the_arena_but_nothing_else() {
 
 #[test]
 fn handles_of_the_arena_are_current_generation_zero() {
-    let rig = rig();
+    let rig = rigIndex();
     let handle = segment_handle(&rig);
     assert_eq!(handle.generation(), Generation::INITIAL);
 }

@@ -10,8 +10,8 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::{
     device_lane_event::DeviceHandle, target_env::ComputeCapability,
 };
 #[derive(Debug)]
-struct Func(String);
-impl KernelFunction for Func {
+struct FuncKernelScoring(String);
+impl KernelFunction for FuncKernelScoring {
     fn symbol(&self) -> &str {
         &self.0
     }
@@ -19,10 +19,10 @@ impl KernelFunction for Func {
         self
     }
 }
-struct MockCompiler {
+struct MockCompilerKernelScoring {
     requests: Mutex<Vec<CompileRequest>>,
 }
-impl KernelCompiler for MockCompiler {
+impl KernelCompiler for MockCompilerKernelScoring {
     fn compile(&self, req: &CompileRequest) -> Result<CodeImage, CompilerError> {
         self.requests.lock().unwrap().push(req.clone());
         Ok(CodeImage {
@@ -31,10 +31,10 @@ impl KernelCompiler for MockCompiler {
         })
     }
 }
-struct MockLoader {
+struct MockLoaderKernelScoring {
     cc: Option<ComputeCapability>,
 }
-impl ModuleLoader for MockLoader {
+impl ModuleLoader for MockLoaderKernelScoring {
     fn device_capability(&self) -> Option<ComputeCapability> {
         self.cc
     }
@@ -43,18 +43,18 @@ impl ModuleLoader for MockLoader {
         _: &CodeImage,
         symbol: &str,
     ) -> Result<Arc<dyn KernelFunction>, LoadFailure> {
-        Ok(Arc::new(Func(symbol.to_string())))
+        Ok(Arc::new(FuncKernelScoring(symbol.to_string())))
     }
 }
-struct Env {
+struct EnvKernel {
     register: Arc<KernelRegister>,
-    compiler: Arc<MockCompiler>,
+    compiler: Arc<MockCompilerKernelScoring>,
 }
-fn env_with(register_kernels: bool) -> Env {
-    let compiler = Arc::new(MockCompiler {
+fn env_withKernel(register_kernels: bool) -> EnvKernel {
+    let compiler = Arc::new(MockCompilerKernelScoring {
         requests: Mutex::new(Vec::new()),
     });
-    let loader = Arc::new(MockLoader {
+    let loader = Arc::new(MockLoaderKernelScoring {
         cc: Some(ComputeCapability::new(7, 5)),
     });
     let register = Arc::new(
@@ -68,10 +68,10 @@ fn env_with(register_kernels: bool) -> Env {
     if register_kernels {
         register_score_kernels(&register).unwrap();
     }
-    Env { register, compiler }
+    EnvKernel { register, compiler }
 }
-fn env() -> Env {
-    env_with(true)
+fn envKernel() -> EnvKernel {
+    env_withKernel(true)
 }
 fn variant(dim: u32) -> Variant {
     Variant {
@@ -86,7 +86,7 @@ fn metric_kernel_names() {
 }
 #[test]
 fn register_adds_two_sources_and_rejects_a_second_call() {
-    let e = env_with(false);
+    let e = env_withKernel(false);
     register_score_kernels(&e.register).unwrap();
     for name in [KERNEL_SCORE_DOT, KERNEL_SCORE_NEGL2] {
         for dtype in [DType::F32, DType::F16] {
@@ -119,8 +119,8 @@ fn kernel_bodies_use_only_the_prelude() {
     }
 }
 #[test]
-fn jit_source_carries_dim_and_no_tile() {
-    let e = env();
+fn jit_source_carries_dim_and_no_tileKernel() {
+    let e = envKernel();
     e.register.request(KERNEL_SCORE_NEGL2, DType::F32, variant(4)).unwrap();
     let sources = e.compiler.requests.lock().unwrap();
     assert_eq!(sources.len(), 1);
@@ -144,7 +144,7 @@ fn jit_sources_compile_with_nvcc_when_available() {
         (Metric::NegL2Sq, DType::F32, 33),
         (Metric::NegL2Sq, DType::F16, 1),
     ] {
-        let e = env();
+        let e = envKernel();
         e.register.request(metric.kernel_name(), dtype, variant(dim)).unwrap();
         let req = e.compiler.requests.lock().unwrap()[0].clone();
         let src = dir.join(format!("{}_{:?}_{dim}.cu", metric.kernel_name(), dtype));

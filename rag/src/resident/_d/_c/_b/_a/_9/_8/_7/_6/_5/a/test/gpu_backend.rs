@@ -2,66 +2,66 @@ use super::super::super::_4::_3::_2::_1::layout::{DType, Layout};
 use super::*;
 fn assert_thread_safe<T: Send + Sync + 'static>() {}
 #[test]
-fn types_are_send_sync_static() {
-    assert_thread_safe::<GpuBackend>();
+fn types_are_send_sync_staticGpu() {
+    assert_thread_safe::<GpuBackendGpu>();
     assert_thread_safe::<PinnedBuffer>();
-    assert_thread_safe::<BackendError>();
+    assert_thread_safe::<BackendErrorMemory>();
 }
-const TEST_MIB: u64 = 1024 * 1024;
-fn caps() -> ArenaCapacities {
+const TEST_MIBGpu: u64 = 1024 * 1024;
+fn capsGpu() -> ArenaCapacities {
     let mut caps = ArenaCapacities::default();
-    caps.set(ArenaKind::Weights, 8 * TEST_MIB);
-    caps.set(ArenaKind::IndexSegments, 8 * TEST_MIB);
-    caps.set(ArenaKind::Workspace, 8 * TEST_MIB);
-    caps.set(ArenaKind::Staging, 4 * TEST_MIB);
-    caps.set(ArenaKind::ParameterBlock, TEST_MIB);
-    caps.set(ArenaKind::MappedHost, 2 * TEST_MIB);
+    caps.set(ArenaKind::Weights, 8 * TEST_MIBGpu);
+    caps.set(ArenaKind::IndexSegments, 8 * TEST_MIBGpu);
+    caps.set(ArenaKind::Workspace, 8 * TEST_MIBGpu);
+    caps.set(ArenaKind::Staging, 4 * TEST_MIBGpu);
+    caps.set(ArenaKind::ParameterBlock, TEST_MIBGpu);
+    caps.set(ArenaKind::MappedHost, 2 * TEST_MIBGpu);
     caps
 }
 /// `None` when no usable Nvidia device is present.
-fn backend() -> Option<GpuBackend> {
-    match GpuBackend::new(DeviceHandle::Gpu(0), caps(), TEST_MIB) {
+fn backendGpu() -> Option<GpuBackendGpu> {
+    match GpuBackendGpu::new(DeviceHandle::Gpu(0), capsGpu(), TEST_MIBGpu) {
         Ok(b) => Some(b),
-        Err(BackendError::DeviceMemoryUnavailable(reason)) => {
+        Err(BackendErrorMemory::DeviceMemoryUnavailable(reason)) => {
             eprintln!("skipped, no device: {reason}");
             None
         }
         Err(e) => panic!("unexpected error: {e}"),
     }
 }
-fn pinned(b: &GpuBackend, data: &[u8]) -> PinnedBuffer {
+fn pinned(b: &GpuBackendGpu, data: &[u8]) -> PinnedBuffer {
     let mut buf = b.allocate_pinned(data.len()).unwrap();
     buf.as_mut_slice().copy_from_slice(data);
     buf
 }
 #[test]
 fn cpu_device_is_unavailable() {
-    let err = GpuBackend::new(DeviceHandle::Cpu, caps(), 0).unwrap_err();
-    assert!(matches!(err, BackendError::DeviceMemoryUnavailable(_)));
+    let err = GpuBackendGpu::new(DeviceHandle::Cpu, capsGpu(), 0).unwrap_err();
+    assert!(matches!(err, BackendErrorMemory::DeviceMemoryUnavailable(_)));
 }
 #[test]
-fn error_display_texts() {
-    let e = BackendError::Transfer {
+fn error_display_textsGpu() {
+    let e = BackendErrorMemory::Transfer {
         direction: TransferDirection::D2D,
         reason: "same arena".to_string(),
     };
     assert_eq!(e.to_string(), "transfer D2D failed: same arena");
-    assert_eq!(BackendError::StaleRegion.to_string(), "stale Region");
+    assert_eq!(BackendErrorMemory::StaleRegion.to_string(), "stale Region");
     assert_eq!(
-        BackendError::DeviceMemoryUnavailable("x".into()).to_string(),
+        BackendErrorMemory::DeviceMemoryUnavailable("x".into()).to_string(),
         "Device-Speicher nicht verfügbar: x"
     );
 }
 #[test]
 fn creation_reports_layout_and_zeroed_state() {
-    let Some(b) = backend() else { return };
+    let Some(b) = backendGpu() else { return };
     let c = b.capacities();
     assert_eq!(c.get(ArenaKind::Staging), 0);
-    assert_eq!(c.get(ArenaKind::Weights), 8 * TEST_MIB);
+    assert_eq!(c.get(ArenaKind::Weights), 8 * TEST_MIBGpu);
     assert!(b.mapped_device_addr().is_some());
     assert_eq!(b.device(), DeviceHandle::Gpu(0));
     assert_eq!(b.available(ArenaKind::Staging), Ok(0));
-    assert_eq!(b.available(ArenaKind::Weights), Ok(8 * TEST_MIB));
+    assert_eq!(b.available(ArenaKind::Weights), Ok(8 * TEST_MIBGpu));
     let budget = b.budget().unwrap();
     assert!(budget.total >= budget.free && budget.total > 0);
     assert_eq!(budget.generation_reserve, 0);
@@ -70,37 +70,37 @@ fn creation_reports_layout_and_zeroed_state() {
 fn oversized_request_does_not_fit() {
     let mut caps = ArenaCapacities::default();
     caps.set(ArenaKind::Weights, u64::MAX / 2);
-    match GpuBackend::new(DeviceHandle::Gpu(0), caps, 0) {
-        Err(BackendError::Budget(_)) | Err(BackendError::DeviceMemoryUnavailable(_)) => {}
+    match GpuBackendGpu::new(DeviceHandle::Gpu(0), caps, 0) {
+        Err(BackendErrorMemory::Budget(_)) | Err(BackendErrorMemory::DeviceMemoryUnavailable(_)) => {}
         other => panic!("unexpected: {other:?}"),
     }
 }
 #[test]
 fn allocation_rounds_and_validates() {
-    let Some(b) = backend() else { return };
+    let Some(b) = backendGpu() else { return };
     let r = b.allocate(ArenaKind::Weights, 100, 16).unwrap();
     assert_eq!(r.len(), 256);
     assert_eq!(r.offset() % 256, 0);
     for (size, align) in [(0, 1), (8, 0), (8, 3), (8, 512), (u64::MAX, 1)] {
         assert_eq!(
             b.allocate(ArenaKind::Weights, size, align),
-            Err(BackendError::AllocationFailed)
+            Err(BackendErrorMemory::AllocationFailed)
         );
     }
     assert!(
-        matches!(b.allocate(ArenaKind::Weights, 16 * TEST_MIB, 1),
-        Err(BackendError::OutOfMemory { .. }))
+        matches!(b.allocate(ArenaKind::Weights, 16 * TEST_MIBGpu, 1),
+        Err(BackendErrorMemory::OutOfMemory { .. }))
     );
     assert!(
-        matches!(b.allocate(ArenaKind::Staging, 256, 1), Err(BackendError::OutOfMemory {
+        matches!(b.allocate(ArenaKind::Staging, 256, 1), Err(BackendErrorMemory::OutOfMemory {
         .. }))
     );
     b.free(&r).unwrap();
-    assert_eq!(b.free(& r), Err(BackendError::StaleRegion));
+    assert_eq!(b.free(& r), Err(BackendErrorMemory::StaleRegion));
 }
 #[test]
 fn upload_download_roundtrip_pinned_and_pageable() {
-    let Some(b) = backend() else { return };
+    let Some(b) = backendGpu() else { return };
     let region = b.allocate(ArenaKind::Weights, 1024, 1).unwrap();
     let data: Vec<u8> = (0..1024u32).map(|i| (i % 251) as u8).collect();
     b.upload(&region, HostSource::Pageable(&data)).unwrap().wait().unwrap();
@@ -116,7 +116,7 @@ fn upload_download_roundtrip_pinned_and_pageable() {
 }
 #[test]
 fn fresh_blocks_are_zeroed() {
-    let Some(b) = backend() else { return };
+    let Some(b) = backendGpu() else { return };
     let region = b.allocate(ArenaKind::Workspace, 512, 1).unwrap();
     let out = pinned(&b, &vec![0xFF; 512]);
     b.download(&region, &out).unwrap().wait().unwrap();
@@ -124,38 +124,38 @@ fn fresh_blocks_are_zeroed() {
 }
 #[test]
 fn transfer_error_ordering() {
-    let Some(b) = backend() else { return };
+    let Some(b) = backendGpu() else { return };
     let a = b.allocate(ArenaKind::Weights, 256, 1).unwrap();
     let a2 = b.allocate(ArenaKind::Weights, 256, 1).unwrap();
     let w = b.allocate(ArenaKind::Workspace, 256, 1).unwrap();
     let same = b.copy_d2d(&a, &a2, 16).unwrap_err();
     assert_eq!(
-        same, BackendError::Transfer { direction : TransferDirection::D2D, reason :
+        same, BackendErrorMemory::Transfer { direction : TransferDirection::D2D, reason :
         "same arena".to_string() }
     );
     assert!(
-        matches!(b.copy_d2d(& a, & w, 257), Err(BackendError::Transfer { direction :
+        matches!(b.copy_d2d(& a, & w, 257), Err(BackendErrorMemory::Transfer { direction :
         TransferDirection::D2D, .. }))
     );
     assert!(
         matches!(b.upload(& a, HostSource::Pageable(& [0u8; 300])),
-        Err(BackendError::Transfer { direction : TransferDirection::H2D, .. }))
+        Err(BackendErrorMemory::Transfer { direction : TransferDirection::H2D, .. }))
     );
     let big = pinned(&b, &vec![0; 300]);
     assert!(
-        matches!(b.download(& a, & big), Err(BackendError::Transfer { direction :
+        matches!(b.download(& a, & big), Err(BackendErrorMemory::Transfer { direction :
         TransferDirection::D2H, .. }))
     );
     b.free(&w).unwrap();
-    assert_eq!(b.copy_d2d(& a, & w, 16).unwrap_err(), BackendError::StaleRegion);
+    assert_eq!(b.copy_d2d(& a, & w, 16).unwrap_err(), BackendErrorMemory::StaleRegion);
     assert_eq!(
         b.upload(& w, HostSource::Pageable(& [0u8; 4])).unwrap_err(),
-        BackendError::StaleRegion
+        BackendErrorMemory::StaleRegion
     );
 }
 #[test]
 fn d2d_copies_and_zero_length_returns_event() {
-    let Some(b) = backend() else { return };
+    let Some(b) = backendGpu() else { return };
     let src = b.allocate(ArenaKind::Weights, 256, 1).unwrap();
     let dst = b.allocate(ArenaKind::IndexSegments, 256, 1).unwrap();
     let data: Vec<u8> = (0..256u32).map(|i| i as u8).collect();
@@ -168,7 +168,7 @@ fn d2d_copies_and_zero_length_returns_event() {
 }
 #[test]
 fn mapped_access_checks_in_order() {
-    let Some(b) = backend() else { return };
+    let Some(b) = backendGpu() else { return };
     let m = b.allocate(ArenaKind::MappedHost, 512, 1).unwrap();
     b.mapped_write(&m, 10, &[1, 2, 3]).unwrap();
     let mut got = [0u8; 3];
@@ -177,24 +177,24 @@ fn mapped_access_checks_in_order() {
     b.mapped_write(&m, 0, &[]).unwrap();
     let w = b.allocate(ArenaKind::Weights, 256, 1).unwrap();
     assert_eq!(
-        b.mapped_read(& w, 0, & mut got), Err(BackendError::ArenaMismatch { expected :
+        b.mapped_read(& w, 0, & mut got), Err(BackendErrorMemory::ArenaMismatch { expected :
         ArenaKind::MappedHost, found : ArenaKind::Weights })
     );
     assert_eq!(
         b.mapped_write(& m, 510, & [0; 4]),
-        Err(BackendError::Access(AccessError::OutOfBounds { offset : 510, len : 4,
+        Err(BackendErrorMemory::Access(AccessError::OutOfBounds { offset : 510, len : 4,
         region_len : 512 }))
     );
     assert!(
         matches!(b.mapped_write(& m, usize::MAX, & [0; 4]),
-        Err(BackendError::Access(AccessError::OutOfBounds { .. })))
+        Err(BackendErrorMemory::Access(AccessError::OutOfBounds { .. })))
     );
     b.free(&m).unwrap();
-    assert_eq!(b.mapped_read(& m, 0, & mut got), Err(BackendError::StaleRegion));
+    assert_eq!(b.mapped_read(& m, 0, & mut got), Err(BackendErrorMemory::StaleRegion));
 }
 #[test]
 fn deferred_free_keeps_region_live_until_event_completes() {
-    let Some(b) = backend() else { return };
+    let Some(b) = backendGpu() else { return };
     let r = b.allocate(ArenaKind::Weights, 256, 1).unwrap();
     let (event, control) = Event::mock();
     let before = b.available(ArenaKind::Weights).unwrap();
@@ -206,19 +206,19 @@ fn deferred_free_keeps_region_live_until_event_completes() {
 }
 #[test]
 fn pinned_buffers_are_zeroed_and_sized() {
-    let Some(b) = backend() else { return };
+    let Some(b) = backendGpu() else { return };
     let buf = b.allocate_pinned(4096).unwrap();
     assert_eq!(buf.len(), 4096);
     assert!(buf.as_slice().iter().all(|& v | v == 0));
     assert!(b.allocate_pinned(0).unwrap().is_empty());
     assert!(
         matches!(b.allocate_pinned(usize::MAX),
-        Err(BackendError::DeviceMemoryUnavailable(_)))
+        Err(BackendErrorMemory::DeviceMemoryUnavailable(_)))
     );
 }
 #[test]
 fn wrap_tensor_views_device_memory() {
-    let Some(b) = backend() else { return };
+    let Some(b) = backendGpu() else { return };
     let region = b.allocate(ArenaKind::Weights, 16, 4).unwrap();
     let values = [1.0f32, 2.0, 3.0, 4.0];
     let bytes: Vec<u8> = values.iter().flat_map(|v| v.to_le_bytes()).collect();
@@ -231,12 +231,12 @@ fn wrap_tensor_views_device_memory() {
     b.free(&region).unwrap();
     assert!(
         matches!(unsafe { b.wrap_tensor(& region, & layout) },
-        Err(BackendError::StaleRegion))
+        Err(BackendErrorMemory::StaleRegion))
     );
 }
 #[test]
 fn shutdown_invalidates_everything_and_is_idempotent() {
-    let Some(b) = backend() else { return };
+    let Some(b) = backendGpu() else { return };
     let r = b.allocate(ArenaKind::Weights, 256, 1).unwrap();
     let m = b.allocate(ArenaKind::MappedHost, 256, 1).unwrap();
     b.shutdown();
@@ -244,14 +244,14 @@ fn shutdown_invalidates_everything_and_is_idempotent() {
     assert_eq!(b.mapped_device_addr(), None);
     assert_eq!(
         b.upload(& r, HostSource::Pageable(& [1])).unwrap_err(),
-        BackendError::StaleRegion
+        BackendErrorMemory::StaleRegion
     );
-    assert_eq!(b.mapped_write(& m, 0, & [1]), Err(BackendError::StaleRegion));
+    assert_eq!(b.mapped_write(& m, 0, & [1]), Err(BackendErrorMemory::StaleRegion));
     assert_eq!(b.available(ArenaKind::Weights), Ok(0));
 }
 #[test]
 fn concurrent_transfers_are_covered_by_their_events() {
-    let Some(b) = backend() else { return };
+    let Some(b) = backendGpu() else { return };
     let b = Arc::new(b);
     let handles: Vec<_> = (0..4u8)
         .map(|i| {

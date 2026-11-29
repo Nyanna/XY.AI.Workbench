@@ -1,5 +1,5 @@
 use super::*;
-fn cfg(budget: usize, max: usize) -> BatchConfig {
+fn cfgBatching(budget: usize, max: usize) -> BatchConfig {
     BatchConfig {
         token_budget: budget,
         max_seq_len: max,
@@ -16,14 +16,14 @@ fn padded_len_examples() {
 }
 #[test]
 fn invalid_config_and_empty() {
-    assert_eq!(build_batches(& [], & cfg(0, 8)), Err(BatchError::InvalidConfig));
-    assert_eq!(build_batches(& [], & cfg(8, 0)), Err(BatchError::InvalidConfig));
-    assert_eq!(build_batches(& [], & cfg(8, 8)), Ok(vec![]));
+    assert_eq!(build_batches(& [], & cfgBatching(0, 8)), Err(BatchErrorBatching::InvalidConfig));
+    assert_eq!(build_batches(& [], & cfgBatching(8, 0)), Err(BatchErrorBatching::InvalidConfig));
+    assert_eq!(build_batches(& [], & cfgBatching(8, 8)), Ok(vec![]));
 }
 #[test]
 fn groups_sorted_with_padding() {
     let seqs = vec![vec![1, 2, 3], vec![], vec![4]];
-    let b = build_batches(&seqs, &cfg(1000, 100)).unwrap();
+    let b = build_batches(&seqs, &cfgBatching(1000, 100)).unwrap();
     assert_eq!(b.len(), 1);
     let b = &b[0];
     assert_eq!(b.rows(), 3);
@@ -37,7 +37,7 @@ fn groups_sorted_with_padding() {
 #[test]
 fn splits_by_budget_and_oversize_single() {
     let seqs = vec![vec![1; 10], vec![1; 10], vec![1; 100]];
-    let b = build_batches(&seqs, &cfg(64, 200)).unwrap();
+    let b = build_batches(&seqs, &cfgBatching(64, 200)).unwrap();
     assert_eq!(b.len(), 2);
     assert_eq!(b[0].rows(), 2);
     assert_eq!(b[1].rows(), 1);
@@ -46,7 +46,7 @@ fn splits_by_budget_and_oversize_single() {
 #[test]
 fn truncates() {
     let seqs = vec![vec![1, 2, 3, 4, 5]];
-    let b = build_batches(&seqs, &cfg(100, 3)).unwrap();
+    let b = build_batches(&seqs, &cfgBatching(100, 3)).unwrap();
     assert_eq!(b[0].seq_len(), 3);
     assert_eq!(b[0].input_ids(), & [1, 2, 3]);
     assert_eq!(b[0].attention_mask(), & [1, 1, 1]);
@@ -54,7 +54,7 @@ fn truncates() {
 #[test]
 fn serialization() {
     let seqs = vec![vec![1, 2]];
-    let b = build_batches(&seqs, &cfg(100, 2)).unwrap();
+    let b = build_batches(&seqs, &cfgBatching(100, 2)).unwrap();
     let bytes = b[0].to_bytes();
     assert_eq!(bytes.len(), 2 * 2 * 4);
     assert_eq!(& bytes[..4], & 1u32.to_le_bytes());
@@ -62,7 +62,7 @@ fn serialization() {
     assert_eq!(b[0].positions_to_bytes(), 0u32.to_le_bytes().to_vec());
 }
 #[test]
-fn batch_size() {
+fn batch_sizeBatching() {
     let none = ClassDeadline {
         max_batch_duration: None,
         cost_per_token: Duration::from_micros(1),

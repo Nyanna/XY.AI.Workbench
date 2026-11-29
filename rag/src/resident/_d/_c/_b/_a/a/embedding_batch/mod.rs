@@ -8,7 +8,7 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::a::segment_arena::{
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::a::allocator::Allocator;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::a::kernel_batch::{
-    BatchError, BatchExecutor, BatchId, BatchInputs, BatchInterface, LaunchOutcome,
+    BatchErrorKernel, BatchExecutor, BatchId, BatchInputs, BatchInterface, LaunchOutcome,
     UsedRange,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::a::region_handle::{
@@ -47,7 +47,7 @@ pub enum ExecError {
     InvalidConfig,
     Arena(SegmentArenaError),
     Region(RegionError),
-    Batch(BatchError),
+    Batch(BatchErrorKernel),
     Progress(String),
     ProgressOutOfRange { processed: u64, input_len: u64 },
 }

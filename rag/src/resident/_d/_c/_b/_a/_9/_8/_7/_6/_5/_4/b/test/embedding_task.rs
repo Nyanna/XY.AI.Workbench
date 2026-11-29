@@ -2,23 +2,23 @@ use super::*;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncEmbedding() {
     fn assert_send_sync<T: Send + Sync + 'static>() {}
     assert_send_sync::<EmbeddingMode>();
     assert_send_sync::<Precision>();
     assert_send_sync::<EmbeddingInput>();
     assert_send_sync::<EntryMetadata>();
-    assert_send_sync::<BackendError>();
+    assert_send_sync::<BackendErrorEmbedding>();
     assert_send_sync::<TargetError>();
     assert_send_sync::<EmbeddingTask>();
     assert_send_sync::<EmbeddingError>();
 }
-struct MockBackend {
+struct MockBackendEmbedding {
     calls: AtomicUsize,
     fail: bool,
     wrong_count: bool,
 }
-impl MockBackend {
+impl MockBackendEmbedding {
     fn new() -> Self {
         Self {
             calls: AtomicUsize::new(0),
@@ -27,7 +27,7 @@ impl MockBackend {
         }
     }
 }
-impl EmbeddingBackend for MockBackend {
+impl EmbeddingBackend for MockBackendEmbedding {
     fn embed(
         &self,
         _model: &ModelId,
@@ -35,10 +35,10 @@ impl EmbeddingBackend for MockBackend {
         _precision: Precision,
         texts: &[String],
         _extensions: &Extensions,
-    ) -> Result<Vec<Vec<f32>>, BackendError> {
+    ) -> Result<Vec<Vec<f32>>, BackendErrorEmbedding> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         if self.fail {
-            return Err(BackendError("boom".into()));
+            return Err(BackendErrorEmbedding("boom".into()));
         }
         let mut out: Vec<Vec<f32>> = texts
             .iter()
@@ -84,13 +84,13 @@ fn task(input: impl Into<EmbeddingInput>) -> EmbeddingTask {
 }
 #[test]
 fn single_text_yields_list_of_one() {
-    let b = MockBackend::new();
+    let b = MockBackendEmbedding::new();
     let r = task("abc").run(&b).unwrap();
     assert_eq!(r.as_embeddings().unwrap(), & [vec![3.0, 1.0]]);
 }
 #[test]
 fn many_preserves_order_and_duplicates() {
-    let b = MockBackend::new();
+    let b = MockBackendEmbedding::new();
     let t = task(vec!["a".to_string(), "bbb".to_string(), "a".to_string()]);
     let r = t.run(&b).unwrap();
     let v = r.as_embeddings().unwrap();
@@ -101,7 +101,7 @@ fn many_preserves_order_and_duplicates() {
 }
 #[test]
 fn empty_input_skips_backend_and_target() {
-    let b = MockBackend::new();
+    let b = MockBackendEmbedding::new();
     let r = task(Vec::<String>::new()).run(&b).unwrap();
     assert_eq!(r.as_embeddings().unwrap().len(), 0);
     let tg = Arc::new(MockTarget::default());
@@ -112,13 +112,13 @@ fn empty_input_skips_backend_and_target() {
 }
 #[test]
 fn empty_string_is_passed_to_backend() {
-    let b = MockBackend::new();
+    let b = MockBackendEmbedding::new();
     let r = task("").run(&b).unwrap();
     assert_eq!(r.as_embeddings().unwrap(), & [vec![0.0, 1.0]]);
 }
 #[test]
 fn target_returns_entry_refs_with_metadata() {
-    let b = MockBackend::new();
+    let b = MockBackendEmbedding::new();
     let tg = Arc::new(MockTarget::default());
     let t = task(vec!["x".to_string(), "y".to_string()]).with_target(tg.clone());
     let r = t.run(&b).unwrap();
@@ -132,23 +132,23 @@ fn target_returns_entry_refs_with_metadata() {
 }
 #[test]
 fn backend_error_skips_target() {
-    let mut b = MockBackend::new();
+    let mut b = MockBackendEmbedding::new();
     b.fail = true;
     let tg = Arc::new(MockTarget::default());
     let e = task("a").with_target(tg.clone()).run(&b).unwrap_err();
-    assert_eq!(e, EmbeddingError::Backend(BackendError("boom".into())));
+    assert_eq!(e, EmbeddingError::Backend(BackendErrorEmbedding("boom".into())));
     assert_eq!(tg.calls.load(Ordering::SeqCst), 0);
 }
 #[test]
 fn backend_count_mismatch() {
-    let mut b = MockBackend::new();
+    let mut b = MockBackendEmbedding::new();
     b.wrong_count = true;
     let e = task(vec!["a".to_string(), "b".to_string()]).run(&b).unwrap_err();
     assert_eq!(e, EmbeddingError::CountMismatch { expected : 2, got : 1 });
 }
 #[test]
 fn target_error_and_count_mismatch() {
-    let b = MockBackend::new();
+    let b = MockBackendEmbedding::new();
     let tg = Arc::new(MockTarget {
         fail: true,
         ..Default::default()
@@ -182,7 +182,7 @@ fn input_accessors() {
 }
 #[test]
 fn concurrent_runs_are_independent() {
-    let b = MockBackend::new();
+    let b = MockBackendEmbedding::new();
     let t = task("abcd");
     std::thread::scope(|s| {
         for _ in 0..4 {

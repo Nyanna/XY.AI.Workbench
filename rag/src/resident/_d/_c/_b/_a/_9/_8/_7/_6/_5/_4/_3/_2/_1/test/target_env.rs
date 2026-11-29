@@ -42,7 +42,7 @@ fn display_contents() {
 }
 
 #[test]
-fn send_sync() {
+fn send_syncTarget() {
     fn check<T: Send + Sync + 'static>() {}
     check::<ComputeCapability>();
     check::<TargetEnvError>();

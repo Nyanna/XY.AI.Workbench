@@ -1,6 +1,6 @@
 use super::*;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::index_contract::{
-    AccessMethod, EntryId, IndexError, Payload, PayloadRef, Stamp, StampObserver,
+    AccessMethod, EntryId, IndexError, PayloadIndex, PayloadRef, Stamp, StampObserver,
     StampSignal,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::layout::DType;
@@ -9,21 +9,21 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
 
-struct FakeIndex {
+struct FakeIndexManager {
     entries: usize,
     signal: Arc<StampSignal>,
 }
 
-impl FakeIndex {
+impl FakeIndexManager {
     fn arc(entries: usize) -> Arc<dyn Index> {
-        Arc::new(FakeIndex {
+        Arc::new(FakeIndexManager {
             entries,
             signal: StampSignal::new(Stamp(0)),
         })
     }
 }
 
-impl Index for FakeIndex {
+impl Index for FakeIndexManager {
     fn dtype(&self) -> DType {
         DType::F32
     }
@@ -40,8 +40,8 @@ impl Index for FakeIndex {
         (0..self.entries as u64).map(|i| (EntryId(i), Stamp(i + 1))).collect()
     }
 
-    fn read(&self, _id: EntryId) -> Payload {
-        Payload::default()
+    fn read(&self, _id: EntryId) -> PayloadIndex {
+        PayloadIndex::default()
     }
 
     fn write(
@@ -61,7 +61,7 @@ impl Index for FakeIndex {
     }
 }
 
-fn manager() -> IndexManager {
+fn managerManager() -> IndexManager {
     IndexManager::with_observer(IndexId::new("idx"), Arc::new(NoCycleObserver))
 }
 
@@ -84,8 +84,8 @@ impl CycleObserver for RecordingObserver {
 }
 
 #[test]
-fn initial_state() {
-    let m = manager();
+fn initial_stateManager() {
+    let m = managerManager();
     let s = m.status();
     assert!(! s.attached && ! s.active);
     assert_eq!(s.resident_entries, 0);
@@ -94,24 +94,24 @@ fn initial_state() {
 
 #[test]
 fn attach_once() {
-    let m = manager();
-    let first = FakeIndex::arc(3);
+    let m = managerManager();
+    let first = FakeIndexManager::arc(3);
     assert!(m.attach(Arc::clone(& first)));
     assert!(! m.attach(Arc::clone(& first)));
-    assert!(! m.attach(FakeIndex::arc(5)));
+    assert!(! m.attach(FakeIndexManager::arc(5)));
     assert_eq!(m.status().resident_entries, 3);
     assert!(Arc::ptr_eq(& m.index().unwrap(), & first));
 }
 
 #[test]
 fn concurrent_attach_single_winner() {
-    let m = Arc::new(manager());
+    let m = Arc::new(managerManager());
     let wins = Arc::new(AtomicUsize::new(0));
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let (m, wins) = (Arc::clone(&m), Arc::clone(&wins));
             thread::spawn(move || {
-                if m.attach(FakeIndex::arc(1)) {
+                if m.attach(FakeIndexManager::arc(1)) {
                     wins.fetch_add(1, Ordering::SeqCst);
                 }
             })
@@ -125,7 +125,7 @@ fn concurrent_attach_single_winner() {
 
 #[test]
 fn unavailable_without_index() {
-    let m = manager();
+    let m = managerManager();
     let err = ManagerError::IndexUnavailable {
         index_id: m.index_id().clone(),
     };
@@ -138,8 +138,8 @@ fn unavailable_without_index() {
 
 #[test]
 fn activate_once() {
-    let m = manager();
-    m.attach(FakeIndex::arc(2));
+    let m = managerManager();
+    m.attach(FakeIndexManager::arc(2));
     let calls = AtomicUsize::new(0);
     for _ in 0..3 {
         m.activate(|_| {
@@ -154,8 +154,8 @@ fn activate_once() {
 
 #[test]
 fn failure_then_retry() {
-    let m = manager();
-    m.attach(FakeIndex::arc(0));
+    let m = managerManager();
+    m.attach(FakeIndexManager::arc(0));
     let err = m.activate(|_| Err("boom".to_string())).unwrap_err();
     assert!(
         matches!(& err, ManagerError::InitFailed { reason, .. } if reason == "boom")
@@ -174,8 +174,8 @@ fn failure_then_retry() {
 
 #[test]
 fn waiters_share_result_and_status_does_not_block() {
-    let m = Arc::new(manager());
-    m.attach(FakeIndex::arc(4));
+    let m = Arc::new(managerManager());
+    m.attach(FakeIndexManager::arc(4));
     let (started_tx, started_rx) = mpsc::channel();
     let (release_tx, release_rx) = mpsc::channel::<()>();
     let init_m = Arc::clone(&m);
@@ -206,8 +206,8 @@ fn waiters_share_result_and_status_does_not_block() {
 
 #[test]
 fn run_cycle_returns_value_without_activation() {
-    let m = manager();
-    m.attach(FakeIndex::arc(2));
+    let m = managerManager();
+    m.attach(FakeIndexManager::arc(2));
     let n = m.run_cycle("sweep", |i| i.stamps().len()).unwrap();
     assert_eq!(n, 2);
 }
@@ -225,7 +225,7 @@ fn cycle_body_runs_between_observer_enter_and_exit() {
         IndexId::new("idx"),
         Arc::new(RecordingObserver(Arc::clone(&events))),
     );
-    m.attach(FakeIndex::arc(1));
+    m.attach(FakeIndexManager::arc(1));
     m.run_cycle("sweep", |_| events.lock().unwrap().push("body".to_string())).unwrap();
     events.lock().unwrap().push("after".to_string());
     assert_eq!(
@@ -241,7 +241,7 @@ fn cycle_span_closes_when_closure_panics() {
         IndexId::new("idx"),
         Arc::new(RecordingObserver(Arc::clone(&events))),
     );
-    m.attach(FakeIndex::arc(1));
+    m.attach(FakeIndexManager::arc(1));
     let result = catch_unwind(
         AssertUnwindSafe(|| {
             let _ = m.run_cycle("boom", |_| -> () { panic!("cycle failure") });
@@ -253,8 +253,8 @@ fn cycle_span_closes_when_closure_panics() {
 
 #[test]
 fn attach_after_activation_is_rejected_and_keeps_index() {
-    let m = manager();
-    let first = FakeIndex::arc(2);
+    let m = managerManager();
+    let first = FakeIndexManager::arc(2);
     m.attach(Arc::clone(&first));
     m.activate(|_| Ok(())).unwrap();
     assert!(! m.attach(Arc::clone(& first)));

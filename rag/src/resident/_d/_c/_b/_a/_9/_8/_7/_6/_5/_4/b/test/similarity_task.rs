@@ -1,53 +1,53 @@
 use super::*;
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncSimilarity() {
     fn assert_send_sync<T: Send + Sync + 'static>() {}
     assert_send_sync::<IndexId>();
     assert_send_sync::<Scoring>();
     assert_send_sync::<Precision>();
     assert_send_sync::<SimilarityParams>();
-    assert_send_sync::<Candidate>();
-    assert_send_sync::<SourceError>();
+    assert_send_sync::<CandidateSimilarity>();
+    assert_send_sync::<SourceErrorSimilarity>();
     assert_send_sync::<SimilarityOutput>();
     assert_send_sync::<SimilarityError>();
 }
-struct Fixed(Vec<Candidate>);
-impl CandidateSource for Fixed {
+struct FixedSimilarity(Vec<CandidateSimilarity>);
+impl CandidateSource for FixedSimilarity {
     fn candidates(
         &self,
         _: &IndexId,
         _: &Scope,
         _: Precision,
         _: &Extensions,
-    ) -> Result<Vec<Candidate>, SourceError> {
+    ) -> Result<Vec<CandidateSimilarity>, SourceErrorSimilarity> {
         Ok(self.0.clone())
     }
 }
-struct Failing;
-impl CandidateSource for Failing {
+struct FailingSimilarity;
+impl CandidateSource for FailingSimilarity {
     fn candidates(
         &self,
         _: &IndexId,
         _: &Scope,
         _: Precision,
         _: &Extensions,
-    ) -> Result<Vec<Candidate>, SourceError> {
-        Err(SourceError("boom".into()))
+    ) -> Result<Vec<CandidateSimilarity>, SourceErrorSimilarity> {
+        Err(SourceErrorSimilarity("boom".into()))
     }
 }
-fn cand(id: u64, v: &[f32], stale: bool) -> Candidate {
-    Candidate {
+fn candSimilarity(id: u64, v: &[f32], stale: bool) -> CandidateSimilarity {
+    CandidateSimilarity {
         id: EntryId(id),
         vector: v.to_vec(),
         stale,
     }
 }
-fn params() -> SimilarityParams {
+fn paramsSimilarity() -> SimilarityParams {
     SimilarityParams::new(IndexId::new("1"))
 }
 #[test]
 fn defaults() {
-    let p = params();
+    let p = paramsSimilarity();
     assert_eq!(p.top_k, 10);
     assert_eq!(p.scoring, Scoring::Cosine);
     assert_eq!(p.precision, Precision::F32);
@@ -55,28 +55,28 @@ fn defaults() {
 }
 #[test]
 fn empty_queries_ok() {
-    let out = run_similarity(&Failing, &[], &params()).unwrap();
+    let out = run_similarity(&FailingSimilarity, &[], &paramsSimilarity()).unwrap();
     assert!(out.per_query.is_empty());
 }
 #[test]
 fn empty_query_vector_errors_before_source() {
-    let r = run_similarity(&Failing, &[vec![1.0], vec![]], &params());
+    let r = run_similarity(&FailingSimilarity, &[vec![1.0], vec![]], &paramsSimilarity());
     assert_eq!(r.unwrap_err(), SimilarityError::EmptyQueryVector { query : 1 });
 }
 #[test]
 fn source_error_propagates() {
-    let r = run_similarity(&Failing, &[vec![1.0]], &params());
-    assert_eq!(r.unwrap_err(), SimilarityError::Source(SourceError("boom".into())));
+    let r = run_similarity(&FailingSimilarity, &[vec![1.0]], &paramsSimilarity());
+    assert_eq!(r.unwrap_err(), SimilarityError::Source(SourceErrorSimilarity("boom".into())));
 }
 #[test]
 fn ranking_ties_stale_and_dimension() {
-    let src = Fixed(
+    let src = FixedSimilarity(
         vec![
-            cand(3, & [1.0, 0.0], false), cand(2, & [1.0, 0.0], true), cand(1, & [0.0,
-            1.0], false), cand(9, & [1.0], false), cand(2, & [0.0, 1.0], false),
+            candSimilarity(3, & [1.0, 0.0], false), candSimilarity(2, & [1.0, 0.0], true), candSimilarity(1, & [0.0,
+            1.0], false), candSimilarity(9, & [1.0], false), candSimilarity(2, & [0.0, 1.0], false),
         ],
     );
-    let out = run_similarity(&src, &[vec![1.0, 0.0]], &params().with_top_k(2)).unwrap();
+    let out = run_similarity(&src, &[vec![1.0, 0.0]], &paramsSimilarity().with_top_k(2)).unwrap();
     let h = &out.per_query[0];
     assert_eq!(h.len(), 2);
     assert_eq!(h[0].id, EntryId(2));
@@ -85,10 +85,10 @@ fn ranking_ties_stale_and_dimension() {
 }
 #[test]
 fn scoring_variants() {
-    let src = Fixed(vec![cand(1, & [3.0, 4.0], false)]);
+    let src = FixedSimilarity(vec![candSimilarity(1, & [3.0, 4.0], false)]);
     let q = vec![vec![0.0, 0.0]];
     let s = |sc| {
-        run_similarity(&src, &q, &params().with_scoring(sc))
+        run_similarity(&src, &q, &paramsSimilarity().with_scoring(sc))
             .unwrap()
             .per_query[0][0]
             .score
@@ -99,22 +99,22 @@ fn scoring_variants() {
 }
 #[test]
 fn nan_last_and_top_k_zero() {
-    let src = Fixed(vec![cand(1, & [f32::NAN], false), cand(2, & [1.0], false)]);
+    let src = FixedSimilarity(vec![candSimilarity(1, & [f32::NAN], false), candSimilarity(2, & [1.0], false)]);
     let out = run_similarity(
-            &src,
-            &[vec![1.0]],
-            &params().with_scoring(Scoring::DotProduct),
+        &src,
+        &[vec![1.0]],
+        &paramsSimilarity().with_scoring(Scoring::DotProduct),
         )
         .unwrap();
     assert_eq!(out.per_query[0] [0].id, EntryId(2));
     assert_eq!(out.per_query[0] [1].id, EntryId(1));
-    let out = run_similarity(&src, &[vec![1.0]], &params().with_top_k(0)).unwrap();
+    let out = run_similarity(&src, &[vec![1.0]], &paramsSimilarity().with_top_k(0)).unwrap();
     assert!(out.per_query[0].is_empty());
 }
 #[test]
 fn rerank_and_task_result() {
-    let src = Fixed(vec![cand(1, & [1.0], false), cand(2, & [2.0], true)]);
-    let p = params();
+    let src = FixedSimilarity(vec![candSimilarity(1, & [1.0], false), candSimilarity(2, & [2.0], true)]);
+    let p = paramsSimilarity();
     let out = run_similarity(&src, &[vec![1.0], vec![1.0]], &p).unwrap();
     let r = p.rerank(&out, Scoring::DotProduct);
     assert_eq!(r.scoring, Scoring::DotProduct);

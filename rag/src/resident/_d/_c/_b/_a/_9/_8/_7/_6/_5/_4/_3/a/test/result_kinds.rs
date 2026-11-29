@@ -1,10 +1,10 @@
 use super::*;
 use std::collections::hash_map::DefaultHasher;
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncResult() {
     fn assert_send_sync<T: Send + Sync + 'static>() {}
     assert_send_sync::<ResultKind>();
-    assert_send_sync::<Hit>();
+    assert_send_sync::<HitResult>();
     assert_send_sync::<TaskResult>();
 }
 fn h<T: Hash>(t: &T) -> u64 {
@@ -62,7 +62,7 @@ fn order_and_length_sensitive() {
 }
 #[test]
 fn hits_compare_and_hash() {
-    let hit = Hit {
+    let hit = HitResult {
         id: EntryId(3),
         score: 0.5,
         stale: false,
@@ -72,9 +72,9 @@ fn hits_compare_and_hash() {
     assert_eq!(a, b);
     assert_eq!(h(& a), h(& b));
     assert_ne!(
-        a, TaskResult::Hits(vec![Hit { id : EntryId(3), score : 0.6, stale : false }])
+        a, TaskResult::Hits(vec![HitResult { id : EntryId(3), score : 0.6, stale : false }])
     );
-    let stale = TaskResult::Hits(vec![Hit { stale : true, ..hit }]);
+    let stale = TaskResult::Hits(vec![HitResult { stale : true, ..hit }]);
     assert_ne!(a, stale);
     assert_ne!(h(& a), h(& stale));
 }

@@ -6,7 +6,7 @@ use std::sync::Mutex;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::a::region_handle::Generation;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::arenas::ArenaCapacities;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::index_contract::{
-    Payload, PayloadRef, StampObserver, StampSignal,
+    PayloadIndex, PayloadRef, StampObserver, StampSignal,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::device_lane_event::DeviceHandle;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::layout::DType;
@@ -15,35 +15,35 @@ fn device_transfer_is_send_sync() {
     fn check<T: Send + Sync>() {}
     check::<DeviceTransfer>();
 }
-fn id(n: u64) -> EntryId {
+fn idDevice(n: u64) -> EntryId {
     EntryId(n)
 }
-fn ids(range: std::ops::Range<u64>) -> Vec<EntryId> {
+fn idsDevice(range: std::ops::Range<u64>) -> Vec<EntryId> {
     range.map(EntryId).collect()
 }
-fn region(offset: u64, len: u64) -> RegionHandle {
+fn regionDevice(offset: u64, len: u64) -> RegionHandle {
     RegionHandle::new(ArenaKind::IndexSegments, offset, len, Generation(0)).unwrap()
 }
 fn range(first: u64, count: u64, offset: u64, len: u64) -> IndexByteRange {
     IndexByteRange {
-        first: id(first),
+        first: idDevice(first),
         count,
         offset,
         len,
     }
 }
-fn assert_send_sync<T: Send + Sync>() {}
+fn assert_send_syncDevice<T: Send + Sync>() {}
 #[test]
-fn types_are_send_sync() {
-    assert_send_sync::<DeviceTransfer>();
-    assert_send_sync::<LoadedSegment>();
-    assert_send_sync::<DeviceTransferError>();
-    assert_send_sync::<TransferConfig>();
-    assert_send_sync::<Arc<dyn IndexArenaSource>>();
-    assert_send_sync::<Arc<dyn SegmentSink>>();
+fn types_are_send_syncDevice() {
+    assert_send_syncDevice::<DeviceTransfer>();
+    assert_send_syncDevice::<LoadedSegmentDeviceTransfer>();
+    assert_send_syncDevice::<DeviceTransferError>();
+    assert_send_syncDevice::<TransferConfig>();
+    assert_send_syncDevice::<Arc<dyn IndexArenaSource>>();
+    assert_send_syncDevice::<Arc<dyn SegmentSinkDeviceTransfer>>();
 }
 #[test]
-fn error_display_texts() {
+fn error_display_textsDevice() {
     assert_eq!(
         DeviceTransferError::GatherNoProgress.to_string(), "Gather ohne Fortschritt"
     );
@@ -56,8 +56,8 @@ fn error_display_texts() {
         "sink rejected segment: full"
     );
     assert_eq!(
-        DeviceTransferError::Backend(BackendError::StaleRegion).to_string(),
-        BackendError::StaleRegion.to_string()
+        DeviceTransferError::Backend(BackendErrorMemory::StaleRegion).to_string(),
+        BackendErrorMemory::StaleRegion.to_string()
     );
     assert_eq!(
         DeviceTransferError::Staging(StagingError::Exhausted).to_string(),
@@ -88,7 +88,7 @@ fn default_config_is_valid() {
     assert_eq!(check_config(& config), Ok(()));
 }
 #[test]
-fn config_validation() {
+fn config_validationDevice() {
     for align in [1u64, 2, 4, 8, 16, 32, 64, 128, 256] {
         assert_eq!(check_config(& TransferConfig { align }), Ok(()), "{align}");
     }
@@ -101,11 +101,11 @@ fn config_validation() {
 }
 #[test]
 fn align_up_and_place() {
-    assert_eq!(align_up(0, 16), Some(0));
-    assert_eq!(align_up(1, 16), Some(16));
-    assert_eq!(align_up(16, 16), Some(16));
-    assert_eq!(align_up(17, 1), Some(17));
-    assert_eq!(align_up(u64::MAX, 16), None);
+    assert_eq!(align_upDeviceTransfer(0, 16), Some(0));
+    assert_eq!(align_upDeviceTransfer(1, 16), Some(16));
+    assert_eq!(align_upDeviceTransfer(16, 16), Some(16));
+    assert_eq!(align_upDeviceTransfer(17, 1), Some(17));
+    assert_eq!(align_upDeviceTransfer(u64::MAX, 16), None);
     assert_eq!(place(0, 64, 16, 64), Some(0));
     assert_eq!(place(0, 65, 16, 64), None);
     assert_eq!(place(10, 48, 16, 64), Some(16));
@@ -117,9 +117,9 @@ fn align_up_and_place() {
 #[test]
 fn normalize_sorts_and_dedups() {
     assert_eq!(
-        normalize(& [id(5), id(1), id(5), id(3), id(1)]), vec![id(1), id(3), id(5)]
+        normalizeDeviceTransfer(& [idDevice(5), idDevice(1), idDevice(5), idDevice(3), idDevice(1)]), vec![idDevice(1), idDevice(3), idDevice(5)]
     );
-    assert!(normalize(& []).is_empty());
+    assert!(normalizeDeviceTransfer(& []).is_empty());
 }
 #[test]
 fn arena_bytes_len() {
@@ -131,14 +131,14 @@ fn arena_bytes_len() {
 }
 #[test]
 fn direct_plan_accepts_dense_aligned_range() {
-    let entries = ids(4..12);
+    let entries = idsDevice(4..12);
     let plan = plan_direct(&[range(4, 8, 256, 8 * 32)], &entries, 16).unwrap();
     assert_eq!(plan.stride, 32);
     assert_eq!(plan.range.offset, 256);
 }
 #[test]
 fn direct_plan_rejections() {
-    let entries = ids(4..12);
+    let entries = idsDevice(4..12);
     let good = range(4, 8, 256, 256);
     assert!(plan_direct(& [good], & entries, 16).is_some());
     assert!(plan_direct(& [], & entries, 16).is_none());
@@ -147,7 +147,7 @@ fn direct_plan_rejections() {
     assert!(plan_direct(& [range(4, 9, 256, 288)], & entries, 16).is_none());
     assert!(plan_direct(& [range(4, 7, 256, 224)], & entries, 16).is_none());
     assert!(plan_direct(& [range(4, 8, 256, 0)], & entries, 16).is_none());
-    assert!(plan_direct(& [range(4, 0, 256, 256)], & ids(4..4), 16).is_none());
+    assert!(plan_direct(& [range(4, 0, 256, 256)], & idsDevice(4..4), 16).is_none());
     assert!(plan_direct(& [range(4, 8, 256, 255)], & entries, 16).is_none());
     assert!(plan_direct(& [range(4, 8, 250, 256)], & entries, 16).is_none());
     assert!(plan_direct(& [range(4, 8, 256, 8 * 24)], & entries, 16).is_none());
@@ -156,8 +156,8 @@ fn direct_plan_rejections() {
 }
 #[test]
 fn segment_bounds_and_bindings() {
-    let region = region(512, 256);
-    let entries = vec![id(2), id(3), id(4)];
+    let region = regionDevice(512, 256);
+    let entries = vec![idDevice(2), idDevice(3), idDevice(4)];
     let stamps = vec![Some(Stamp(7)), None, Some(Stamp(9))];
     let segment = build_segment(region, entries.clone(), &stamps, &[0, 32, 64], 96);
     assert_eq!(segment.region, region);
@@ -166,16 +166,16 @@ fn segment_bounds_and_bindings() {
     assert_eq!(segment.bounds.len(), segment.entries.len() + 1);
     assert_eq!(segment.bounds[0], region.offset());
     assert_eq!(
-        segment.bindings, vec![Binding { entry : id(2), slot : 0, stamp : Stamp(7) },
-        Binding { entry : id(4), slot : 2, stamp : Stamp(9) },]
+        segment.bindings, vec![Binding { entry : idDevice(2), slot : 0, stamp : Stamp(7) },
+                               Binding { entry : idDevice(4), slot : 2, stamp : Stamp(9) },]
     );
 }
 #[test]
 fn segment_with_equal_bounds_for_empty_slot() {
     let stamps = vec![Some(Stamp(1)), Some(Stamp(2))];
     let segment = build_segment(
-        region(256, 256),
-        vec![id(0), id(1)],
+        regionDevice(256, 256),
+        vec![idDevice(0), idDevice(1)],
         &stamps,
         &[0, 16],
         16,
@@ -201,7 +201,7 @@ impl Vectors {
 }
 fn items(ids: &[u64], removed: &[u64]) -> Vec<(EntryId, Option<Stamp>)> {
     ids.iter()
-        .map(|&n| (id(n), (!removed.contains(&n)).then_some(Stamp(n + 1))))
+        .map(|&n| (idDevice(n), (!removed.contains(&n)).then_some(Stamp(n + 1))))
         .collect()
 }
 fn pack(
@@ -232,7 +232,7 @@ fn pack_fills_slot_in_order_and_keeps_overflow_payload() {
     let all = items(&[0, 1, 2], &[]);
     let mut pending = None;
     let run = pack(&ring, slot, &all, &mut pending, &vectors, 16).unwrap();
-    assert_eq!(run.entries, vec![id(0), id(1)]);
+    assert_eq!(run.entries, vec![idDevice(0), idDevice(1)]);
     assert_eq!(run.offsets, vec![0, 16]);
     assert_eq!(run.end, 36);
     assert_eq!(run.removed, 0);
@@ -246,7 +246,7 @@ fn pack_fills_slot_in_order_and_keeps_overflow_payload() {
     ring.release(slot).unwrap();
     let slot = ring.acquire().unwrap();
     let run = pack(&ring, slot, &all[2..], &mut pending, &vectors, 16).unwrap();
-    assert_eq!(run.entries, vec![id(2)]);
+    assert_eq!(run.entries, vec![idDevice(2)]);
     assert_eq!(run.offsets, vec![0]);
     assert_eq!(run.end, 30);
     assert_eq!(vectors.reads.get(), 3, "the kept payload is not read again");
@@ -271,7 +271,7 @@ fn pack_skips_removed_entries_without_space() {
     let vectors = Vectors::new(&[(1, 16), (3, 16)]);
     let run = pack(&ring, slot, &items(&[0, 1, 2, 3], &[0, 2]), &mut None, &vectors, 16)
         .unwrap();
-    assert_eq!(run.entries, vec![id(1), id(3)]);
+    assert_eq!(run.entries, vec![idDevice(1), idDevice(3)]);
     assert_eq!(run.offsets, vec![0, 16]);
     assert_eq!(run.removed, 2);
     assert_eq!(run.done(), 4);
@@ -298,11 +298,11 @@ fn pack_empty_vector_takes_a_slot_but_no_space() {
     let vectors = Vectors::new(&[(0, 8), (1, 0), (2, 8)]);
     let run = pack(&ring, slot, &items(&[0, 1, 2], &[]), &mut None, &vectors, 16)
         .unwrap();
-    assert_eq!(run.entries, vec![id(0), id(1), id(2)]);
+    assert_eq!(run.entries, vec![idDevice(0), idDevice(1), idDevice(2)]);
     assert_eq!(run.offsets, vec![0, 16, 16]);
     assert_eq!(run.end, 24);
     let segment = build_segment(
-        region(256, 256),
+        regionDevice(256, 256),
         run.entries,
         &run.stamps,
         &run.offsets,
@@ -337,7 +337,7 @@ fn pack_entry_exactly_slot_size_fits() {
     let mut pending = None;
     let run = pack(&ring, slot, &items(&[0, 1], &[]), &mut pending, &vectors, 16)
         .unwrap();
-    assert_eq!(run.entries, vec![id(0)]);
+    assert_eq!(run.entries, vec![idDevice(0)]);
     assert_eq!(run.end, 64);
     assert!(pending.is_some());
 }
@@ -353,13 +353,13 @@ fn pack_removed_entry_behind_overflow_is_left_for_next_run() {
     ring.release(slot).unwrap();
     let slot = ring.acquire().unwrap();
     let run = pack(&ring, slot, &all[1..], &mut pending, &vectors, 16).unwrap();
-    assert_eq!(run.entries, vec![id(1)]);
+    assert_eq!(run.entries, vec![idDevice(1)]);
     assert_eq!(run.removed, 1);
     assert_eq!(run.done(), 2);
     ring.release(slot).unwrap();
     let slot = ring.acquire().unwrap();
     let run = pack(&ring, slot, &all[3..], &mut pending, &vectors, 16).unwrap();
-    assert_eq!(run.entries, vec![id(3)]);
+    assert_eq!(run.entries, vec![idDevice(3)]);
     assert_eq!(run.removed, 0);
 }
 #[test]
@@ -391,18 +391,18 @@ fn lease_releases_slot_unless_handed_over() {
     drop(lease);
     assert_eq!(ring.slot_state(slot), Some(staging_ring::SlotState::Occupied));
 }
-const TEST_MIB: u64 = 1024 * 1024;
-fn backend() -> Option<Arc<GpuBackend>> {
+const TEST_MIBDevice: u64 = 1024 * 1024;
+fn backendDevice() -> Option<Arc<GpuBackendGpu>> {
     let mut caps = ArenaCapacities::default();
-    caps.set(ArenaKind::Weights, 8 * TEST_MIB);
-    caps.set(ArenaKind::IndexSegments, 8 * TEST_MIB);
-    caps.set(ArenaKind::Workspace, 8 * TEST_MIB);
-    caps.set(ArenaKind::Staging, 4 * TEST_MIB);
-    caps.set(ArenaKind::ParameterBlock, TEST_MIB);
-    caps.set(ArenaKind::MappedHost, 2 * TEST_MIB);
-    match GpuBackend::new(DeviceHandle::Gpu(0), caps, TEST_MIB) {
+    caps.set(ArenaKind::Weights, 8 * TEST_MIBDevice);
+    caps.set(ArenaKind::IndexSegments, 8 * TEST_MIBDevice);
+    caps.set(ArenaKind::Workspace, 8 * TEST_MIBDevice);
+    caps.set(ArenaKind::Staging, 4 * TEST_MIBDevice);
+    caps.set(ArenaKind::ParameterBlock, TEST_MIBDevice);
+    caps.set(ArenaKind::MappedHost, 2 * TEST_MIBDevice);
+    match GpuBackendGpu::new(DeviceHandle::Gpu(0), caps, TEST_MIBDevice) {
         Ok(b) => Some(Arc::new(b)),
-        Err(BackendError::DeviceMemoryUnavailable(reason)) => {
+        Err(BackendErrorMemory::DeviceMemoryUnavailable(reason)) => {
             eprintln!("skipped, no device: {reason}");
             None
         }
@@ -450,18 +450,18 @@ impl Index for MemSource {
     }
     fn stamps(&self) -> Vec<(EntryId, Stamp)> {
         (0..self.vectors.len() as u64)
-            .filter_map(|i| self.stamp(id(i)).map(|s| (id(i), s)))
+            .filter_map(|i| self.stamp(idDevice(i)).map(|s| (idDevice(i), s)))
             .collect()
     }
-    fn read(&self, entry: EntryId) -> Payload {
+    fn read(&self, entry: EntryId) -> PayloadIndex {
         match self.vectors.get(entry.0 as usize) {
             Some(Some(v)) => {
-                Payload {
+                PayloadIndex {
                     vector: SharedBytes::from(v.clone()),
                     meta: SharedBytes::default(),
                 }
             }
-            _ => Payload::default(),
+            _ => PayloadIndex::default(),
         }
     }
     fn write(&self, _: EntryId, _: PayloadRef<'_>) -> Result<Stamp, IndexError> {
@@ -505,11 +505,11 @@ impl IndexArenaSource for MemSource {
 }
 #[derive(Default)]
 struct CollectSink {
-    segments: Mutex<Vec<LoadedSegment>>,
+    segments: Mutex<Vec<LoadedSegmentDeviceTransfer>>,
     fail: AtomicBool,
 }
-impl SegmentSink for CollectSink {
-    fn accept(&self, segment: LoadedSegment) -> Result<(), SinkError> {
+impl SegmentSinkDeviceTransfer for CollectSink {
+    fn accept(&self, segment: LoadedSegmentDeviceTransfer) -> Result<(), SinkError> {
         if self.fail.load(Ordering::SeqCst) {
             return Err(SinkError("refused".into()));
         }
@@ -517,13 +517,13 @@ impl SegmentSink for CollectSink {
         Ok(())
     }
 }
-struct Fixture {
-    backend: Arc<GpuBackend>,
+struct FixtureDevice {
+    backend: Arc<GpuBackendGpu>,
     sink: Arc<CollectSink>,
     transfer: Arc<DeviceTransfer>,
 }
-fn fixture(source: Arc<MemSource>, slots: usize, slot_size: usize) -> Option<Fixture> {
-    let backend = backend()?;
+fn fixtureDevice(source: Arc<MemSource>, slots: usize, slot_size: usize) -> Option<FixtureDevice> {
+    let backend = backendDevice()?;
     let sink = Arc::new(CollectSink::default());
     let ring = Arc::new(StagingRing::pinned(&backend, slots, slot_size).unwrap());
     let transfer = Arc::new(
@@ -536,11 +536,11 @@ fn fixture(source: Arc<MemSource>, slots: usize, slot_size: usize) -> Option<Fix
             )
             .unwrap(),
     );
-    Some(Fixture { backend, sink, transfer })
+    Some(FixtureDevice { backend, sink, transfer })
 }
 #[test]
 fn pinned_ring_slots_hold_zeroed_writable_payload() {
-    let Some(b) = backend() else { return };
+    let Some(b) = backendDevice() else { return };
     let ring = StagingRing::pinned(&b, 2, 64).unwrap();
     assert_eq!((ring.slot_count(), ring.slot_size()), (2, 64));
     let slot = ring.acquire().unwrap();
@@ -551,12 +551,12 @@ fn pinned_ring_slots_hold_zeroed_writable_payload() {
     );
     assert_eq!(StagingRing::pinned(& b, 0, 8).err(), Some(StagingError::InvalidConfig));
 }
-fn device_bytes(backend: &GpuBackend, segment: &LoadedSegment) -> Vec<u8> {
+fn device_bytes(backend: &GpuBackendGpu, segment: &LoadedSegmentDeviceTransfer) -> Vec<u8> {
     let buffer = backend.allocate_pinned(segment.region.len() as usize).unwrap();
     backend.download(&segment.region, &buffer).unwrap().wait().unwrap();
     buffer.as_slice().to_vec()
 }
-fn check_contents(f: &Fixture, source: &MemSource, segment: &LoadedSegment) {
+fn check_contents(f: &FixtureDevice, source: &MemSource, segment: &LoadedSegmentDeviceTransfer) {
     let data = device_bytes(&f.backend, segment);
     let base = segment.region.offset();
     for (slot, entry) in segment.entries.iter().enumerate() {
@@ -567,14 +567,14 @@ fn check_contents(f: &Fixture, source: &MemSource, segment: &LoadedSegment) {
         assert_eq!(& data[start..start + expected.len()], & expected[..]);
     }
 }
-fn free_all(f: &Fixture) {
+fn free_all(f: &FixtureDevice) {
     for segment in f.sink.segments.lock().unwrap().drain(..) {
         f.backend.free(&segment.region).unwrap();
     }
 }
 #[test]
 fn new_rejects_invalid_alignment() {
-    let Some(backend) = backend() else { return };
+    let Some(backend) = backendDevice() else { return };
     let source = MemSource::uniform(1, 16, false);
     for align in [0u64, 3, 512] {
         let result = DeviceTransfer::new(
@@ -589,7 +589,7 @@ fn new_rejects_invalid_alignment() {
 }
 #[test]
 fn empty_list_does_nothing() {
-    let Some(f) = fixture(MemSource::uniform(4, 32, true), 2, 64) else { return };
+    let Some(f) = fixtureDevice(MemSource::uniform(4, 32, true), 2, 64) else { return };
     assert_eq!(f.transfer.load_segment_blocking(& []), Ok(TransferReport::default()));
     assert_eq!(f.transfer.load_mapped_blocking(& []), Ok(TransferReport::default()));
     assert!(f.sink.segments.lock().unwrap().is_empty());
@@ -597,10 +597,10 @@ fn empty_list_does_nothing() {
 #[test]
 fn direct_copy_of_dense_range() {
     let source = MemSource::uniform(8, 32, true);
-    let Some(f) = fixture(source.clone(), 2, 64) else { return };
+    let Some(f) = fixtureDevice(source.clone(), 2, 64) else { return };
     let unsorted: Vec<EntryId> = [3u64, 1, 0, 2, 7, 6, 5, 4, 3]
         .iter()
-        .map(|&n| id(n))
+        .map(|&n| idDevice(n))
         .collect();
     let report = f.transfer.load_segment_blocking(&unsorted).unwrap();
     assert_eq!(report, TransferReport { bytes : 256, segments : 1, entries_done : 8 });
@@ -608,7 +608,7 @@ fn direct_copy_of_dense_range() {
     assert_eq!(segments.len(), 1);
     let segment = &segments[0];
     assert_eq!(segment.region.arena(), ArenaKind::IndexSegments);
-    assert_eq!(segment.entries, ids(0..8));
+    assert_eq!(segment.entries, idsDevice(0..8));
     let base = segment.region.offset();
     let expected: Vec<u64> = (0..=8).map(|i| base + i * 32).collect();
     assert_eq!(segment.bounds, expected);
@@ -620,13 +620,13 @@ fn direct_copy_of_dense_range() {
 #[test]
 fn gather_when_no_range_access() {
     let source = MemSource::uniform(8, 32, false);
-    let Some(f) = fixture(source.clone(), 2, 64) else { return };
-    let report = f.transfer.load_segment_blocking(&ids(0..8)).unwrap();
+    let Some(f) = fixtureDevice(source.clone(), 2, 64) else { return };
+    let report = f.transfer.load_segment_blocking(&idsDevice(0..8)).unwrap();
     assert_eq!(report, TransferReport { bytes : 256, segments : 4, entries_done : 8 });
     let segments = f.sink.segments.lock().unwrap().clone();
     assert_eq!(segments.len(), 4);
     for (i, segment) in segments.iter().enumerate() {
-        assert_eq!(segment.entries, ids(2 * i as u64..2 * i as u64 + 2));
+        assert_eq!(segment.entries, idsDevice(2 * i as u64..2 * i as u64 + 2));
         assert_eq!(segment.bounds.len(), 3);
         assert_eq!(segment.bounds[1] - segment.bounds[0], 32);
         assert_eq!(segment.bounds[2] - segment.bounds[1], 32);
@@ -641,13 +641,13 @@ fn gather_skips_removed_entries() {
         .collect();
     vectors[3] = None;
     let source = MemSource::new(vectors, false);
-    let Some(f) = fixture(source.clone(), 2, 64) else { return };
-    let report = f.transfer.load_segment_blocking(&ids(0..8)).unwrap();
+    let Some(f) = fixtureDevice(source.clone(), 2, 64) else { return };
+    let report = f.transfer.load_segment_blocking(&idsDevice(0..8)).unwrap();
     assert_eq!(report.entries_done, 8);
     assert_eq!(report.bytes, 7 * 32);
     let segments = f.sink.segments.lock().unwrap().clone();
     let all: Vec<EntryId> = segments.iter().flat_map(|s| s.entries.clone()).collect();
-    assert_eq!(all, vec![id(0), id(1), id(2), id(4), id(5), id(6), id(7)]);
+    assert_eq!(all, vec![idDevice(0), idDevice(1), idDevice(2), idDevice(4), idDevice(5), idDevice(6), idDevice(7)]);
     for segment in &segments {
         assert_eq!(segment.bindings.len(), segment.entries.len());
         check_contents(&f, &source, segment);
@@ -657,9 +657,9 @@ fn gather_skips_removed_entries() {
 #[test]
 fn gather_with_oversized_entry_is_exhausted() {
     let source = MemSource::uniform(2, 32, false);
-    let Some(f) = fixture(source, 1, 16) else { return };
+    let Some(f) = fixtureDevice(source, 1, 16) else { return };
     assert_eq!(
-        f.transfer.load_segment_blocking(& ids(0..2)),
+        f.transfer.load_segment_blocking(& idsDevice(0..2)),
         Err(DeviceTransferError::ArenaExhausted)
     );
     assert!(f.sink.segments.lock().unwrap().is_empty());
@@ -668,8 +668,8 @@ fn gather_with_oversized_entry_is_exhausted() {
 #[test]
 fn only_removed_entries_produce_no_segment() {
     let source = MemSource::new(vec![None, None, None], false);
-    let Some(f) = fixture(source, 1, 64) else { return };
-    let report = f.transfer.load_segment_blocking(&ids(0..3)).unwrap();
+    let Some(f) = fixtureDevice(source, 1, 64) else { return };
+    let report = f.transfer.load_segment_blocking(&idsDevice(0..3)).unwrap();
     assert_eq!(report, TransferReport { bytes : 0, segments : 0, entries_done : 3 });
     assert!(f.sink.segments.lock().unwrap().is_empty());
     assert!(f.transfer.ring.acquire().is_ok());
@@ -677,11 +677,11 @@ fn only_removed_entries_produce_no_segment() {
 #[test]
 fn sink_error_frees_region() {
     let source = MemSource::uniform(4, 32, true);
-    let Some(f) = fixture(source, 2, 64) else { return };
+    let Some(f) = fixtureDevice(source, 2, 64) else { return };
     let before = f.backend.available(ArenaKind::IndexSegments).unwrap();
     f.sink.fail.store(true, Ordering::SeqCst);
     assert_eq!(
-        f.transfer.load_segment_blocking(& ids(0..4)),
+        f.transfer.load_segment_blocking(& idsDevice(0..4)),
         Err(DeviceTransferError::Sink(SinkError("refused".into())))
     );
     assert_eq!(f.backend.available(ArenaKind::IndexSegments).unwrap(), before);
@@ -689,11 +689,11 @@ fn sink_error_frees_region() {
 #[test]
 fn mapped_load() {
     let source = MemSource::uniform(3, 20, false);
-    let Some(f) = fixture(source.clone(), 2, 64) else { return };
+    let Some(f) = fixtureDevice(source.clone(), 2, 64) else { return };
     if f.backend.mapped_device_addr().is_none() {
         return;
     }
-    let report = f.transfer.load_mapped_blocking(&ids(0..3)).unwrap();
+    let report = f.transfer.load_mapped_blocking(&idsDevice(0..3)).unwrap();
     assert_eq!(report, TransferReport { bytes : 84, segments : 1, entries_done : 3 });
     let segments = f.sink.segments.lock().unwrap().clone();
     assert_eq!(segments.len(), 1);
@@ -717,20 +717,20 @@ fn mapped_load() {
 #[test]
 fn mapped_without_data_falls_back_to_gather() {
     let source = MemSource::new(vec![None, None], false);
-    let Some(f) = fixture(source, 1, 64) else { return };
-    let report = f.transfer.load_mapped_blocking(&ids(0..2)).unwrap();
+    let Some(f) = fixtureDevice(source, 1, 64) else { return };
+    let report = f.transfer.load_mapped_blocking(&idsDevice(0..2)).unwrap();
     assert_eq!(report, TransferReport { bytes : 0, segments : 0, entries_done : 2 });
 }
 #[tokio::test]
 async fn async_variants_run_in_blocking_pool() {
     let source = MemSource::uniform(4, 32, true);
-    let Some(f) = fixture(source, 2, 64) else { return };
-    let report = f.transfer.load_segment(ids(0..4)).await.unwrap();
+    let Some(f) = fixtureDevice(source, 2, 64) else { return };
+    let report = f.transfer.load_segment(idsDevice(0..4)).await.unwrap();
     assert_eq!(report.segments, 1);
     assert_eq!(report.entries_done, 4);
     free_all(&f);
     if f.backend.mapped_device_addr().is_some() {
-        let report = f.transfer.load_mapped(ids(0..2)).await.unwrap();
+        let report = f.transfer.load_mapped(idsDevice(0..2)).await.unwrap();
         assert_eq!(report.segments, 1);
         free_all(&f);
     }
@@ -738,9 +738,9 @@ async fn async_variants_run_in_blocking_pool() {
 #[tokio::test]
 async fn concurrent_loads_get_distinct_slots() {
     let source = MemSource::uniform(16, 32, false);
-    let Some(f) = fixture(source.clone(), 3, 64) else { return };
-    let a = f.transfer.load_segment(ids(0..8));
-    let b = f.transfer.load_segment(ids(8..16));
+    let Some(f) = fixtureDevice(source.clone(), 3, 64) else { return };
+    let a = f.transfer.load_segment(idsDevice(0..8));
+    let b = f.transfer.load_segment(idsDevice(8..16));
     let (a, b) = tokio::join!(a, b);
     assert_eq!(a.unwrap().entries_done, 8);
     assert_eq!(b.unwrap().entries_done, 8);
@@ -750,7 +750,7 @@ async fn concurrent_loads_get_distinct_slots() {
         .flat_map(|s| s.entries.clone())
         .collect();
     all.sort();
-    assert_eq!(all, ids(0..16));
+    assert_eq!(all, idsDevice(0..16));
     for segment in &segments {
         check_contents(&f, &source, segment);
     }
@@ -759,9 +759,9 @@ async fn concurrent_loads_get_distinct_slots() {
 #[tokio::test]
 async fn more_concurrent_loads_than_slots_all_succeed() {
     let source = MemSource::uniform(24, 32, false);
-    let Some(f) = fixture(source.clone(), 1, 64) else { return };
+    let Some(f) = fixtureDevice(source.clone(), 1, 64) else { return };
     let loads: Vec<_> = (0..6u64)
-        .map(|i| f.transfer.load_segment(ids(4 * i..4 * i + 4)))
+        .map(|i| f.transfer.load_segment(idsDevice(4 * i..4 * i + 4)))
         .collect();
     for result in futures::future::join_all(loads).await {
         assert_eq!(result.unwrap().entries_done, 4);
@@ -772,7 +772,7 @@ async fn more_concurrent_loads_than_slots_all_succeed() {
         .flat_map(|s| s.entries.clone())
         .collect();
     all.sort();
-    assert_eq!(all, ids(0..24));
+    assert_eq!(all, idsDevice(0..24));
     for segment in &segments {
         check_contents(&f, &source, segment);
     }

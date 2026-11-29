@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::time::Instant;
 use log::warn;
-use super::backend::{GpuBackend, GpuDeviceInfo};
+use super::backend::{GpuBackendBackend, GpuDeviceInfo};
 use super::config::{default_kernel_names, GpuConfig, GpuShared};
 use super::deps::*;
 use super::error::GpuError;
@@ -18,7 +18,7 @@ pub struct IndexMemory {
 /// The sub-engine of one GPU.
 pub struct GpuSubengine {
     info: GpuDeviceInfo,
-    backend: Arc<dyn GpuBackend>,
+    backend: Arc<dyn GpuBackendBackend>,
     cfg: GpuConfig,
     detected: DetectedCapabilities,
     shared: GpuShared,
@@ -45,7 +45,7 @@ impl GpuSubengine {
     /// and loads nothing.
     pub fn new(
         info: GpuDeviceInfo,
-        backend: Arc<dyn GpuBackend>,
+        backend: Arc<dyn GpuBackendBackend>,
         shared: GpuShared,
         cfg: GpuConfig,
     ) -> Result<Arc<GpuSubengine>, GpuError> {
@@ -61,7 +61,7 @@ impl GpuSubengine {
     }
     pub(super) fn build(
         info: GpuDeviceInfo,
-        backend: Arc<dyn GpuBackend>,
+        backend: Arc<dyn GpuBackendBackend>,
         shared: GpuShared,
         cfg: GpuConfig,
         detected: DetectedCapabilities,

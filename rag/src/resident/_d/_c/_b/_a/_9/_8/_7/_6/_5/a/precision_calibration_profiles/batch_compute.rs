@@ -257,15 +257,15 @@ mod gpu {
         device: Device,
         source: LibraryKernelSource,
     }
-    fn unavailable(what: impl std::fmt::Display) -> ComputeError {
+    fn unavailableBatch(what: impl std::fmt::Display) -> ComputeError {
         ComputeError::GpuUnavailable(what.to_string())
     }
-    fn backend(what: impl std::fmt::Display) -> ComputeError {
+    fn backendBatch(what: impl std::fmt::Display) -> ComputeError {
         ComputeError::Backend(what.to_string())
     }
     impl From<AdapterError> for ComputeError {
         fn from(e: AdapterError) -> Self {
-            backend(e)
+            backendBatch(e)
         }
     }
     impl GpuBatchCompute {
@@ -273,18 +273,18 @@ mod gpu {
         pub fn new() -> Result<Self, ComputeError> {
             match catch_unwind(AssertUnwindSafe(Self::try_new)) {
                 Ok(r) => r,
-                Err(_) => Err(unavailable("panic during gpu initialisation")),
+                Err(_) => Err(unavailableBatch("panic during gpu initialisation")),
             }
         }
         fn try_new() -> Result<Self, ComputeError> {
-            let cuda = CudaDevice::new_with_stream(0).map_err(unavailable)?;
+            let cuda = CudaDevice::new_with_stream(0).map_err(unavailableBatch)?;
             if let Ok((major, minor)) = cuda.cuda_stream().context().compute_capability()
             {
                 let cc = ComputeCapability::new(
                     u32::try_from(major).unwrap_or(0),
                     u32::try_from(minor).unwrap_or(0),
                 );
-                jit_target_for(cc).map_err(unavailable)?;
+                jit_target_for(cc).map_err(unavailableBatch)?;
             }
             let this = Self {
                 device: Device::Cuda(cuda),
@@ -298,16 +298,16 @@ mod gpu {
             let b = FloatBatch::new(1, 1, vec![2.25])?;
             let out = self
                 .exec(BatchKernel::Add, &[&a, &b], (1, 1))
-                .map_err(unavailable)?;
+                .map_err(unavailableBatch)?;
             if out.as_slice() != [3.75f32] {
-                return Err(unavailable("init test returned a wrong value"));
+                return Err(unavailableBatch("init test returned a wrong value"));
             }
             Ok(())
         }
         fn upload(&self, batch: &FloatBatch) -> Result<LibTensor, ComputeError> {
             Tensor::from_vec(batch.data.clone(), (batch.rows, batch.cols), &self.device)
                 .map(LibTensor::from_lib)
-                .map_err(backend)
+                .map_err(backendBatch)
         }
         fn exec(
             &self,
@@ -323,7 +323,7 @@ mod gpu {
             let mut outputs = (entry.run)(&tensors)?;
             if outputs.len() != 1 {
                 return Err(
-                    backend(
+                    backendBatch(
                         format!(
                             "{}: expected 1 result, got {}", kernel.name(), outputs.len()
                         ),
@@ -333,7 +333,7 @@ mod gpu {
             let out = outputs.remove(0);
             if out.dims() != [rows, cols] {
                 return Err(
-                    backend(
+                    backendBatch(
                         format!(
                             "{}: result shape {:?}, expected [{rows}, {cols}]", kernel
                             .name(), out.dims()
@@ -345,7 +345,7 @@ mod gpu {
             let size = std::mem::size_of::<f32>();
             if bytes.len() % size != 0 || bytes.len() / size != rows * cols {
                 return Err(
-                    backend(
+                    backendBatch(
                         format!(
                             "{}: result holds {} bytes, expected {} f32 values", kernel
                             .name(), bytes.len(), rows * cols
@@ -375,7 +375,7 @@ mod gpu {
             }
             match catch_unwind(AssertUnwindSafe(|| self.exec(kernel, inputs, shape))) {
                 Ok(r) => r,
-                Err(_) => Err(backend("panic inside the gpu library")),
+                Err(_) => Err(backendBatch("panic inside the gpu library")),
             }
         }
     }

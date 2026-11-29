@@ -51,35 +51,35 @@ pub trait BackendFactory: Send + Sync {
     ) -> Result<Arc<dyn ResidencyBackend>, String>;
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ResidencyError {
+pub enum ResidencyErrorResidency {
     UnknownIndex(IndexId),
     AlreadyRegistered(IndexId),
     InvalidSpec,
     Backend(String),
 }
-impl fmt::Display for ResidencyError {
+impl fmt::Display for ResidencyErrorResidency {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ResidencyError::UnknownIndex(id) => {
+            ResidencyErrorResidency::UnknownIndex(id) => {
                 write!(f, "unknown index: {}", id.as_str())
             }
-            ResidencyError::AlreadyRegistered(id) => {
+            ResidencyErrorResidency::AlreadyRegistered(id) => {
                 write!(f, "index already registered: {}", id.as_str())
             }
-            ResidencyError::InvalidSpec => write!(f, "invalid index spec"),
-            ResidencyError::Backend(msg) => write!(f, "backend error: {msg}"),
+            ResidencyErrorResidency::InvalidSpec => write!(f, "invalid index spec"),
+            ResidencyErrorResidency::Backend(msg) => write!(f, "backend error: {msg}"),
         }
     }
 }
-impl std::error::Error for ResidencyError {}
-struct Gate {
+impl std::error::Error for ResidencyErrorResidency {}
+struct GateResidency {
     closed: bool,
 }
 struct IndexEntry {
     index: Arc<IndexManager>,
     spec: IndexSpec,
     /// Serializes `ensure`, `reconcile` and `unregister` of one index.
-    gate: Mutex<Gate>,
+    gate: Mutex<GateResidency>,
     /// Readable without the gate so that `pending` and `run_gap` never wait on `ensure`.
     backend: RwLock<Option<Arc<dyn ResidencyBackend>>>,
 }
@@ -105,8 +105,8 @@ impl ResidencyController {
     fn find(&self, id: &IndexId) -> Option<Arc<IndexEntry>> {
         self.registry.read().unwrap_or_else(PoisonError::into_inner).get(id).cloned()
     }
-    fn require(&self, id: &IndexId) -> Result<Arc<IndexEntry>, ResidencyError> {
-        self.find(id).ok_or_else(|| ResidencyError::UnknownIndex(id.clone()))
+    fn require(&self, id: &IndexId) -> Result<Arc<IndexEntry>, ResidencyErrorResidency> {
+        self.find(id).ok_or_else(|| ResidencyErrorResidency::UnknownIndex(id.clone()))
     }
     fn entries(&self) -> Vec<Arc<IndexEntry>> {
         self.registry
@@ -121,15 +121,15 @@ impl ResidencyController {
         id: IndexId,
         index: Arc<IndexManager>,
         spec: IndexSpec,
-    ) -> Result<(), ResidencyError> {
+    ) -> Result<(), ResidencyErrorResidency> {
         let needed = slot_size(spec.class, spec.dim, spec.dtype)
-            .map_err(|_| ResidencyError::InvalidSpec)?;
+            .map_err(|_| ResidencyErrorResidency::InvalidSpec)?;
         if spec.dim == 0 || spec.segment_bytes < u64::from(needed) {
-            return Err(ResidencyError::InvalidSpec);
+            return Err(ResidencyErrorResidency::InvalidSpec);
         }
         let mut registry = self.registry.write().unwrap_or_else(PoisonError::into_inner);
         if registry.contains_key(&id) {
-            return Err(ResidencyError::AlreadyRegistered(id));
+            return Err(ResidencyErrorResidency::AlreadyRegistered(id));
         }
         registry
             .insert(
@@ -137,18 +137,18 @@ impl ResidencyController {
                 Arc::new(IndexEntry {
                     index,
                     spec,
-                    gate: Mutex::new(Gate { closed: false }),
+                    gate: Mutex::new(GateResidency { closed: false }),
                     backend: RwLock::new(None),
                 }),
             );
         Ok(())
     }
-    pub fn unregister(&self, id: &IndexId) -> Result<usize, ResidencyError> {
+    pub fn unregister(&self, id: &IndexId) -> Result<usize, ResidencyErrorResidency> {
         let entry = self.require(id)?;
         let released = {
             let mut gate = lock(&entry.gate);
             if gate.closed {
-                return Err(ResidencyError::UnknownIndex(id.clone()));
+                return Err(ResidencyErrorResidency::UnknownIndex(id.clone()));
             }
             let released = match entry.backend() {
                 Some(backend) => {
@@ -156,7 +156,7 @@ impl ResidencyController {
                         .shutdown()
                         .map_err(|msg| {
                             warn!("shutdown of index {} failed: {msg}", id.as_str());
-                            ResidencyError::Backend(msg)
+                            ResidencyErrorResidency::Backend(msg)
                         })?
                 }
                 None => 0,
@@ -175,11 +175,11 @@ impl ResidencyController {
         &self,
         id: &IndexId,
         scope: &Scope,
-    ) -> Result<EnsureSummary, ResidencyError> {
+    ) -> Result<EnsureSummary, ResidencyErrorResidency> {
         let entry = self.require(id)?;
         let gate = lock(&entry.gate);
         if gate.closed {
-            return Err(ResidencyError::UnknownIndex(id.clone()));
+            return Err(ResidencyErrorResidency::UnknownIndex(id.clone()));
         }
         let backend = match entry.backend() {
             Some(backend) => backend,
@@ -191,19 +191,19 @@ impl ResidencyController {
                         warn!(
                             "backend creation for index {} failed: {msg}", id.as_str()
                         );
-                        ResidencyError::Backend(msg)
+                        ResidencyErrorResidency::Backend(msg)
                     })?;
                 entry.set_backend(Some(Arc::clone(&backend)));
                 backend
             }
         };
-        backend.ensure(scope).map_err(ResidencyError::Backend)
+        backend.ensure(scope).map_err(ResidencyErrorResidency::Backend)
     }
-    pub fn reconcile(&self, id: &IndexId) -> Result<ReconcileSummary, ResidencyError> {
+    pub fn reconcile(&self, id: &IndexId) -> Result<ReconcileSummary, ResidencyErrorResidency> {
         let entry = self.require(id)?;
         let gate = lock(&entry.gate);
         if gate.closed {
-            return Err(ResidencyError::UnknownIndex(id.clone()));
+            return Err(ResidencyErrorResidency::UnknownIndex(id.clone()));
         }
         let Some(backend) = entry.backend() else {
             return Ok(ReconcileSummary::default());
@@ -211,9 +211,9 @@ impl ResidencyController {
         backend
             .reconcile()
             .map(Option::unwrap_or_default)
-            .map_err(ResidencyError::Backend)
+            .map_err(ResidencyErrorResidency::Backend)
     }
-    pub fn pending(&self, id: &IndexId) -> Result<bool, ResidencyError> {
+    pub fn pending(&self, id: &IndexId) -> Result<bool, ResidencyErrorResidency> {
         let entry = self.require(id)?;
         Ok(entry.backend().is_some_and(|b| b.pending()))
     }

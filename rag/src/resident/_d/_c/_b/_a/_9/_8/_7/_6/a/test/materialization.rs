@@ -14,21 +14,21 @@ fn materialization_types_are_send_sync() {
     check::<MaterializeError>();
 }
 #[derive(Debug)]
-struct Counting {
+struct CountingMaterialization {
     data: Mutex<Vec<u8>>,
     reads: AtomicUsize,
     fail: bool,
 }
-impl Counting {
-    fn new(data: Vec<u8>, fail: bool) -> Arc<Counting> {
-        Arc::new(Counting {
+impl CountingMaterialization {
+    fn new(data: Vec<u8>, fail: bool) -> Arc<CountingMaterialization> {
+        Arc::new(CountingMaterialization {
             data: Mutex::new(data),
             reads: AtomicUsize::new(0),
             fail,
         })
     }
 }
-impl RegionBackend for Counting {
+impl RegionBackend for CountingMaterialization {
     fn len(&self) -> usize {
         self.data.lock().unwrap().len()
     }
@@ -45,17 +45,17 @@ impl RegionBackend for Counting {
         Ok(())
     }
 }
-fn handle() -> RegionHandle {
+fn handleMaterialization() -> RegionHandle {
     RegionHandle::new(ArenaKind::Workspace, 0, 64, Generation(1)).unwrap()
 }
-fn device(backend: &Arc<Counting>, layout: Layout) -> DeviceResult {
+fn deviceMaterialization(backend: &Arc<CountingMaterialization>, layout: Layout) -> DeviceResult {
     let region = AccessRegion::new(backend.clone());
-    DeviceResult::new(handle(), TensorRef::new(region, layout).unwrap())
+    DeviceResult::new(handleMaterialization(), TensorRef::new(region, layout).unwrap())
 }
 #[test]
 fn keep_on_device_does_not_touch_backend() {
-    let b = Counting::new((0..16).collect(), false);
-    let r = device(&b, Layout::contiguous(&[4], DType::F32));
+    let b = CountingMaterialization::new((0..16).collect(), false);
+    let r = deviceMaterialization(&b, Layout::contiguous(&[4], DType::F32));
     let m = materialize(Materialization::KeepOnDevice, r.clone()).unwrap();
     assert!(m.is_device() && ! m.is_host());
     assert_eq!(m.handle(), Some(r.handle()));
@@ -64,8 +64,8 @@ fn keep_on_device_does_not_touch_backend() {
 }
 #[test]
 fn to_host_copies_bytes_independently() {
-    let b = Counting::new((0..16).collect(), false);
-    let src = device(&b, Layout::contiguous(&[2, 2], DType::F32));
+    let b = CountingMaterialization::new((0..16).collect(), false);
+    let src = deviceMaterialization(&b, Layout::contiguous(&[2, 2], DType::F32));
     let m = materialize(Materialization::ToHost, src.clone()).unwrap();
     assert!(m.is_host());
     assert_eq!(m.handle(), None);
@@ -81,9 +81,9 @@ fn to_host_copies_bytes_independently() {
 }
 #[test]
 fn to_host_keeps_strides_and_gap_bytes() {
-    let b = Counting::new((0..32).collect(), false);
+    let b = CountingMaterialization::new((0..32).collect(), false);
     let layout = Layout::new(vec![2, 2], vec![12, 4], DType::F32).unwrap();
-    let src = device(&b, layout.clone());
+    let src = deviceMaterialization(&b, layout.clone());
     let m = materialize(Materialization::ToHost, src).unwrap();
     let t = m.tensor();
     assert_eq!(t.layout(), & layout);
@@ -94,16 +94,16 @@ fn to_host_keeps_strides_and_gap_bytes() {
 }
 #[test]
 fn to_host_empty_does_not_read() {
-    let b = Counting::new(vec![0; 8], false);
-    let src = device(&b, Layout::contiguous(&[0], DType::F32));
+    let b = CountingMaterialization::new(vec![0; 8], false);
+    let src = deviceMaterialization(&b, Layout::contiguous(&[0], DType::F32));
     let m = materialize(Materialization::ToHost, src).unwrap();
     assert_eq!(m.tensor().region().len(), 0);
     assert_eq!(b.reads.load(Ordering::SeqCst), 0);
 }
 #[test]
 fn to_host_propagates_backend_error() {
-    let b = Counting::new(vec![0; 8], true);
-    let src = device(&b, Layout::contiguous(&[2], DType::F32));
+    let b = CountingMaterialization::new(vec![0; 8], true);
+    let src = deviceMaterialization(&b, Layout::contiguous(&[2], DType::F32));
     let e = materialize(Materialization::ToHost, src).unwrap_err();
     assert_eq!(e, MaterializeError::Access(AccessError::Backend("boom".into())));
     assert!(! e.to_string().is_empty());

@@ -3,7 +3,7 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::capabil
     cpu_reference, gpu_reference,
 };
 
-const ALL: [DType; 6] = [
+const ALLSupported: [DType; 6] = [
     DType::F32,
     DType::F16,
     DType::BF16,
@@ -40,7 +40,7 @@ fn dtype_values() {
         assert!(dtype_value(d).is_none());
     }
     for k in KINDS {
-        for d in ALL {
+        for d in ALLSupported {
             if scoring_dtypes(k).contains(&d) {
                 assert!(dtype_value(d).is_some());
             }

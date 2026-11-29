@@ -2,14 +2,14 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::str::FromStr;
 
-use super::capability_model::{Axis, CapabilitySet, Value};
+use super::capability_model::{AxisCapability, CapabilitySet, ValueCapability};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CombinationError {
     /// Empty, containing ',' or '=', or with leading/trailing whitespace.
     InvalidName(String),
-    DuplicateAxis(Axis),
-    NotSingleValued { axis: Axis, count: usize },
+    DuplicateAxis(AxisCapability),
+    NotSingleValued { axis: AxisCapability, count: usize },
     Parse(String),
 }
 
@@ -31,7 +31,7 @@ impl std::error::Error for CombinationError {}
 /// One value per axis, plus the sequence lengths of the test set.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
 pub struct Combination {
-    values: BTreeMap<Axis, Value>,
+    values: BTreeMap<AxisCapability, ValueCapability>,
     pub seq_lens: Vec<usize>,
 }
 
@@ -53,7 +53,7 @@ impl Combination {
     }
 
     /// Validates every name; `seq_lens` stays empty.
-    pub fn from_values(values: BTreeMap<Axis, Value>) -> Result<Self, CombinationError> {
+    pub fn from_values(values: BTreeMap<AxisCapability, ValueCapability>) -> Result<Self, CombinationError> {
         for (axis, value) in &values {
             check_name(axis.as_str())?;
             check_name(value.as_str())?;
@@ -67,8 +67,8 @@ impl Combination {
     /// Replaces an existing value of the axis.
     pub fn set(
         &mut self,
-        axis: impl Into<Axis>,
-        value: impl Into<Value>,
+        axis: impl Into<AxisCapability>,
+        value: impl Into<ValueCapability>,
     ) -> Result<(), CombinationError> {
         let axis = axis.into();
         let value = value.into();
@@ -80,8 +80,8 @@ impl Combination {
 
     pub fn with(
         mut self,
-        axis: impl Into<Axis>,
-        value: impl Into<Value>,
+        axis: impl Into<AxisCapability>,
+        value: impl Into<ValueCapability>,
     ) -> Result<Self, CombinationError> {
         self.set(axis, value)?;
         Ok(self)
@@ -92,16 +92,16 @@ impl Combination {
         self
     }
 
-    pub fn value(&self, axis: &Axis) -> Option<&Value> {
+    pub fn value(&self, axis: &AxisCapability) -> Option<&ValueCapability> {
         self.values.get(axis)
     }
 
-    pub fn values(&self) -> &BTreeMap<Axis, Value> {
+    pub fn values(&self) -> &BTreeMap<AxisCapability, ValueCapability> {
         &self.values
     }
 
     /// Ascending by axis.
-    pub fn iter(&self) -> impl Iterator<Item = (&Axis, &Value)> {
+    pub fn iter(&self) -> impl Iterator<Item = (&AxisCapability, &ValueCapability)> {
         self.values.iter()
     }
 
@@ -162,11 +162,11 @@ impl FromStr for Combination {
             if axis.is_empty() || value.is_empty() {
                 return Err(CombinationError::Parse(format!("pair {pair:?} has an empty part")));
             }
-            let axis = Axis::new(axis);
+            let axis = AxisCapability::new(axis);
             if combo.value(&axis).is_some() {
                 return Err(CombinationError::DuplicateAxis(axis));
             }
-            combo.set(axis, Value::new(value))?;
+            combo.set(axis, ValueCapability::new(value))?;
         }
         Ok(combo)
     }

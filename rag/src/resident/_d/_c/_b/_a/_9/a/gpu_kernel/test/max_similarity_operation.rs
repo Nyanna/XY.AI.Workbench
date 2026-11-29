@@ -16,12 +16,12 @@ fn max_similarity_types_are_send_sync() {
     check::<MaxSimError>();
     check::<TopKRequest<'static>>();
 }
-const DIM: usize = 4;
-const SEG: SegmentId = SegmentId(7);
+const DIMMax: usize = 4;
+const SEGMax: SegmentId = SegmentId(7);
 fn lib(e: candle_core::Error) -> AdapterError {
     AdapterError::Library(e.to_string())
 }
-fn region(n: u64, len: u64) -> RegionHandle {
+fn regionMax(n: u64, len: u64) -> RegionHandle {
     RegionHandle::new(ArenaKind::MappedHost, n * 4096, len, Generation(0)).unwrap()
 }
 #[derive(Default)]
@@ -49,7 +49,7 @@ impl TileOps for CpuOps {
     ) -> Result<LibTensor, AdapterError> {
         let t = docs.lib().narrow(0, row_start, rows).map_err(lib)?;
         let t = if tile > rows {
-            let pad = Tensor::zeros((tile - rows, DIM), t.dtype(), t.device())
+            let pad = Tensor::zeros((tile - rows, DIMMax), t.dtype(), t.device())
                 .map_err(lib)?;
             Tensor::cat(&[&t, &pad], 0).map_err(lib)?
         } else {
@@ -113,18 +113,18 @@ fn tiled(ops: &Arc<CpuOps>, tile: usize) -> TiledMaxSim {
 fn val(seed: usize) -> f32 {
     ((seed * 37 % 17) as f32 - 8.0) / 8.0
 }
-struct Fixture {
+struct FixtureMax {
     src: RamSource,
     slots: Vec<Vec<f32>>,
     offsets: Vec<u64>,
     tensor: LibTensor,
 }
-fn fixture(tokens: &[usize]) -> Fixture {
+fn fixtureMax(tokens: &[usize]) -> FixtureMax {
     let mut counter = 0;
     let slots: Vec<Vec<f32>> = tokens
         .iter()
         .map(|&t| {
-            (0..t * DIM)
+            (0..t * DIMMax)
                 .map(|_| {
                     counter += 1;
                     val(counter)
@@ -132,29 +132,29 @@ fn fixture(tokens: &[usize]) -> Fixture {
                 .collect()
         })
         .collect();
-    let mut src = RamSource::new(DIM as u32).unwrap();
-    src.insert_segment(SEG, slots.iter().cloned().map(Some).collect()).unwrap();
+    let mut src = RamSource::new(DIMMax as u32).unwrap();
+    src.insert_segment(SEGMax, slots.iter().cloned().map(Some).collect()).unwrap();
     let mut offsets = vec![0u64];
     for s in &slots {
         offsets.push(offsets.last().unwrap() + s.len() as u64 * 4);
     }
     let flat: Vec<f32> = slots.iter().flatten().copied().collect();
-    let rows = flat.len() / DIM;
-    let t = Tensor::from_vec(flat, (rows, DIM), &Device::Cpu).unwrap();
-    Fixture {
+    let rows = flat.len() / DIMMax;
+    let t = Tensor::from_vec(flat, (rows, DIMMax), &Device::Cpu).unwrap();
+    FixtureMax {
         src,
         slots,
         offsets,
         tensor: LibTensor::from_lib(t),
     }
 }
-impl Fixture {
+impl FixtureMax {
     fn variable(&self) -> SegmentDesc {
         SegmentDesc {
             base: 0,
             entries: self.slots.len() as u64,
             layout: SegmentLayout::Variable {
-                offsets: region(9, 64),
+                offsets: regionMax(9, 64),
             },
         }
     }
@@ -174,7 +174,7 @@ impl Fixture {
     ) -> TopKRequest<'a> {
         TopKRequest {
             src: &self.src,
-            segment: SEG,
+            segment: SEGMax,
             docs: DocSegment {
                 desc,
                 offsets: &self.offsets,
@@ -182,7 +182,7 @@ impl Fixture {
             },
             range,
             queries,
-            dim: DIM,
+            dim: DIMMax,
             k,
         }
     }
@@ -193,7 +193,7 @@ impl Fixture {
                 range
                     .clone()
                     .map(|i| {
-                        cpu_compute::max_sim(q, &self.slots[i as usize], DIM).unwrap()
+                        cpu_compute::max_sim(q, &self.slots[i as usize], DIMMax).unwrap()
                     })
                     .collect()
             })
@@ -220,7 +220,7 @@ impl Fixture {
             .collect()
     }
 }
-fn assert_hits(got: &[Vec<Hit>], want: &[Vec<(u64, f32)>]) {
+fn assert_hits(got: &[Vec<HitTopk>], want: &[Vec<(u64, f32)>]) {
     assert_eq!(got.len(), want.len());
     for (g, w) in got.iter().zip(want) {
         assert_eq!(g.len(), w.len());
@@ -234,13 +234,13 @@ fn assert_hits(got: &[Vec<Hit>], want: &[Vec<(u64, f32)>]) {
     }
 }
 fn queries() -> (Vec<f32>, Vec<f32>, Vec<f32>) {
-    let q0: Vec<f32> = (0..2 * DIM).map(|i| val(i + 101)).collect();
-    let q1: Vec<f32> = (0..DIM).map(|i| val(i + 202)).collect();
+    let q0: Vec<f32> = (0..2 * DIMMax).map(|i| val(i + 101)).collect();
+    let q1: Vec<f32> = (0..DIMMax).map(|i| val(i + 202)).collect();
     (q0, q1, Vec::new())
 }
 #[test]
 fn variable_layout_matches_reference_for_all_tile_sizes() {
-    let f = fixture(&[3, 0, 5, 2]);
+    let f = fixtureMax(&[3, 0, 5, 2]);
     let (q0, q1, q2) = queries();
     let qs: Vec<&[f32]> = vec![& q0, & q1, & q2];
     for tile in [1, 2, 3, 4, 5, 100] {
@@ -254,7 +254,7 @@ fn variable_layout_matches_reference_for_all_tile_sizes() {
 }
 #[test]
 fn fixed_layout_matches_reference_on_subrange() {
-    let f = fixture(&[3, 3, 3, 3]);
+    let f = fixtureMax(&[3, 3, 3, 3]);
     let (q0, q1, _) = queries();
     let qs: Vec<&[f32]> = vec![& q0, & q1];
     let ops = Arc::new(CpuOps::default());
@@ -264,7 +264,7 @@ fn fixed_layout_matches_reference_on_subrange() {
 }
 #[test]
 fn empty_entry_scores_mask_value_without_library_call() {
-    let f = fixture(&[0, 2]);
+    let f = fixtureMax(&[0, 2]);
     let (q0, _, _) = queries();
     let qs: Vec<&[f32]> = vec![& q0];
     let ops = Arc::new(CpuOps::default());
@@ -277,7 +277,7 @@ fn empty_entry_scores_mask_value_without_library_call() {
 }
 #[test]
 fn empty_query_scores_zero() {
-    let f = fixture(&[0, 2]);
+    let f = fixtureMax(&[0, 2]);
     let empty: Vec<f32> = Vec::new();
     let qs: Vec<&[f32]> = vec![& empty];
     let op = tiled(&Arc::new(CpuOps::default()), 4);
@@ -287,40 +287,40 @@ fn empty_query_scores_zero() {
 }
 #[test]
 fn trivial_requests_give_empty_lists() {
-    let f = fixture(&[3, 2]);
+    let f = fixtureMax(&[3, 2]);
     let (q0, q1, _) = queries();
     let qs: Vec<&[f32]> = vec![& q0, & q1];
     let op = tiled(&Arc::new(CpuOps::default()), 2);
     assert_eq!(
-        op.top_k(& f.req(f.variable(), 0..2, & qs, 0)).unwrap(), vec![Vec::< Hit
+        op.top_k(& f.req(f.variable(), 0..2, & qs, 0)).unwrap(), vec![Vec::<HitTopk
         >::new(); 2]
     );
     assert_eq!(
-        op.top_k(& f.req(f.variable(), 1..1, & qs, 3)).unwrap(), vec![Vec::< Hit
+        op.top_k(& f.req(f.variable(), 1..1, & qs, 3)).unwrap(), vec![Vec::<HitTopk
         >::new(); 2]
     );
     let none: Vec<&[f32]> = Vec::new();
     assert!(op.top_k(& f.req(f.variable(), 0..2, & none, 3)).unwrap().is_empty());
 }
-struct HoleSource(RamSource);
-impl DocSource for HoleSource {
+struct HoleSourceMax(RamSource);
+impl DocSource for HoleSourceMax {
     fn dim(&self) -> u32 {
         self.0.dim()
     }
     fn slot_count(&self, s: SegmentId) -> u32 {
         self.0.slot_count(s)
     }
-    fn slot_offset(&self, s: SegmentId, slot: Slot) -> Option<u64> {
+    fn slot_offset(&self, s: SegmentId, slot: SlotKernel) -> Option<u64> {
         if slot.0 == 1 { None } else { self.0.slot_offset(s, slot) }
     }
-    fn slot_vectors(&self, s: SegmentId, slot: Slot) -> Option<&[f32]> {
+    fn slot_vectors(&self, s: SegmentId, slot: SlotKernel) -> Option<&[f32]> {
         self.0.slot_vectors(s, slot)
     }
 }
 #[test]
 fn missing_slot_offset_is_skipped() {
-    let f = fixture(&[2, 2, 2]);
-    let hole = HoleSource(f.src.clone());
+    let f = fixtureMax(&[2, 2, 2]);
+    let hole = HoleSourceMax(f.src.clone());
     let (q0, _, _) = queries();
     let qs: Vec<&[f32]> = vec![& q0];
     let op = tiled(&Arc::new(CpuOps::default()), 2);
@@ -360,9 +360,9 @@ fn construction_rules() {
 }
 #[test]
 fn validation_errors_in_order_and_before_library_calls() {
-    let f = fixture(&[3, 3, 3, 3]);
+    let f = fixtureMax(&[3, 3, 3, 3]);
     let (q0, _, _) = queries();
-    let bad_q: Vec<f32> = vec![0.0; DIM + 1];
+    let bad_q: Vec<f32> = vec![0.0; DIMMax + 1];
     let ok: Vec<&[f32]> = vec![& q0];
     let bad: Vec<&[f32]> = vec![& q0, & bad_q];
     let ops = Arc::new(CpuOps::default());
@@ -379,7 +379,8 @@ fn validation_errors_in_order_and_before_library_calls() {
     let r = f.req(f.fixed(48), 0..4, &bad, 3);
     assert_eq!(
         op.top_k(& r), Err(MaxSimError::Shape { what : "query", index : 1, len : 5, dim :
-        DIM })
+        DIMMax
+        })
     );
     let r = f.req(f.fixed(50), 0..4, &ok, 3);
     assert!(matches!(op.top_k(& r), Err(MaxSimError::Shape { what : "stride", .. })));
@@ -409,7 +410,7 @@ fn validation_errors_in_order_and_before_library_calls() {
     r.docs.tokens = &three;
     assert!(matches!(op.top_k(& r), Err(MaxSimError::Mismatch(_))));
     let cube = LibTensor::from_lib(
-        Tensor::zeros((2, 2, DIM), candle_core::DType::F32, &Device::Cpu).unwrap(),
+        Tensor::zeros((2, 2, DIMMax), candle_core::DType::F32, &Device::Cpu).unwrap(),
     );
     let mut r = f.req(f.fixed(48), 0..4, &ok, 3);
     r.docs.tokens = &cube;
@@ -417,8 +418,8 @@ fn validation_errors_in_order_and_before_library_calls() {
     assert_eq!(ops.matmuls.load(Ordering::SeqCst), 0);
 }
 #[test]
-fn concurrent_calls_agree() {
-    let f = fixture(&[3, 4, 5]);
+fn concurrent_calls_agreeMax() {
+    let f = fixtureMax(&[3, 4, 5]);
     let (q0, q1, _) = queries();
     let qs: Vec<&[f32]> = vec![& q0, & q1];
     let op = tiled(&Arc::new(CpuOps::default()), 2);
@@ -473,7 +474,7 @@ impl MockIo {
         })
     }
     fn fresh(&self) -> RegionHandle {
-        region(self.next.fetch_add(1, Ordering::SeqCst) as u64 + 20, 16)
+        regionMax(self.next.fetch_add(1, Ordering::SeqCst) as u64 + 20, 16)
     }
 }
 impl FusedIo for MockIo {
@@ -527,11 +528,11 @@ fn flat(m: &[Vec<f32>]) -> Vec<f32> {
 }
 #[test]
 fn fused_fixed_subrange() {
-    let f = fixture(&[3, 3, 3, 3]);
+    let f = fixtureMax(&[3, 3, 3, 3]);
     let (q0, q1, _) = queries();
     let qs: Vec<&[f32]> = vec![& q0, & q1];
     let io = MockIo::new(flat(&f.score_matrix(1..4, &qs)));
-    let params = Some(region(5, 8));
+    let params = Some(regionMax(5, 8));
     let (op, specs) = fused(Ok(LaunchOutcome::Hits { hits: 0 }), &io, params);
     let got = op.top_k(&f.req(f.fixed(48), 1..4, &qs, 2)).unwrap();
     assert_hits(&got, &f.expected(1..4, &qs, 2));
@@ -546,7 +547,7 @@ fn fused_fixed_subrange() {
 }
 #[test]
 fn fused_variable_scores_whole_segment() {
-    let f = fixture(&[3, 0, 5, 2]);
+    let f = fixtureMax(&[3, 0, 5, 2]);
     let (q0, q1, _) = queries();
     let qs: Vec<&[f32]> = vec![& q0, & q1];
     let io = MockIo::new(flat(&f.score_matrix(0..4, &qs)));
@@ -558,7 +559,7 @@ fn fused_variable_scores_whole_segment() {
 }
 #[test]
 fn fused_failures_release_regions() {
-    let f = fixture(&[3, 3]);
+    let f = fixtureMax(&[3, 3]);
     let (q0, _, _) = queries();
     let qs: Vec<&[f32]> = vec![& q0];
     for outcome in [
@@ -597,7 +598,7 @@ fn fused_failures_release_regions() {
 }
 #[test]
 fn fused_validates_and_short_circuits_before_io() {
-    let f = fixture(&[3, 3]);
+    let f = fixtureMax(&[3, 3]);
     let (q0, _, _) = queries();
     let qs: Vec<&[f32]> = vec![& q0];
     let io = MockIo::new(vec![]);
@@ -613,7 +614,7 @@ fn fused_validates_and_short_circuits_before_io() {
     let none: Vec<&[f32]> = Vec::new();
     assert!(op.top_k(& f.req(f.fixed(48), 0..2, & none, 2)).unwrap().is_empty());
     assert_eq!(
-        op.top_k(& f.req(f.fixed(48), 0..2, & qs, 0)).unwrap(), vec![Vec::< Hit
+        op.top_k(& f.req(f.fixed(48), 0..2, & qs, 0)).unwrap(), vec![Vec::<HitTopk
         >::new()]
     );
     assert_eq!(io.uploads.load(Ordering::SeqCst), 0);

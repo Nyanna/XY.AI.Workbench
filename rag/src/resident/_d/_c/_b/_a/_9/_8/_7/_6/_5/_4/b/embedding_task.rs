@@ -60,7 +60,7 @@ pub struct EntryMetadata {
     pub precision: Precision,
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct BackendError(pub String);
+pub struct BackendErrorEmbedding(pub String);
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TargetError(pub String);
 pub trait EmbeddingTarget: Send + Sync {
@@ -79,7 +79,7 @@ pub trait EmbeddingBackend: Send + Sync {
         precision: Precision,
         texts: &[String],
         extensions: &Extensions,
-    ) -> Result<Vec<Vec<f32>>, BackendError>;
+    ) -> Result<Vec<Vec<f32>>, BackendErrorEmbedding>;
 }
 #[derive(Clone)]
 pub struct EmbeddingTask {
@@ -175,7 +175,7 @@ impl fmt::Debug for EmbeddingTask {
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EmbeddingError {
-    Backend(BackendError),
+    Backend(BackendErrorEmbedding),
     Target(TargetError),
     CountMismatch { expected: usize, got: usize },
 }

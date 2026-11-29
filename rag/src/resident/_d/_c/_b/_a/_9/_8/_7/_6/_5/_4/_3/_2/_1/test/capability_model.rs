@@ -53,7 +53,7 @@ fn reference_sets() {
     assert!(cpu.is_within(&cpu));
     assert!(!cpu.is_within(&gpu));
     assert!(CapabilitySet::new().with(axes::scoring(), values::int8_dp4a()).is_within(&gpu));
-    assert!(cpu.values(&axes::batch_size()).is_none());
+    assert!(cpu.values(&axes::batch_sizeCapability()).is_none());
     assert!(gpu.values(&axes::density()).is_none());
     assert_eq!(gpu.values(&axes::scoring()).unwrap().len(), 3);
     assert_eq!(cpu.values(&axes::scoring()).unwrap().len(), 3);
@@ -74,7 +74,7 @@ fn serde_round_trip_and_errors() {
 }
 
 #[test]
-fn send_sync() {
+fn send_syncCapability() {
     fn check<T: Send + Sync>() {}
     check::<Name>();
     check::<CapabilitySet>();

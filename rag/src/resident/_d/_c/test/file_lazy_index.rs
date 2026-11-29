@@ -8,9 +8,9 @@ use super::super::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::index_contract::Ent
 use super::super::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::model_descriptor::ModelDescriptor;
 use super::super::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::layout::DType;
 
-static COUNTER: AtomicUsize = AtomicUsize::new(0);
+static COUNTERFile: AtomicUsize = AtomicUsize::new(0);
 
-fn header(dim: usize) -> IndexHeader {
+fn headerFile(dim: usize) -> IndexHeader {
     let mut h = IndexHeader::from_descriptor(
         &ModelDescriptor::e5_small_repo_default(DType::F16),
         "rev-1",
@@ -23,13 +23,13 @@ fn header(dim: usize) -> IndexHeader {
 }
 
 fn missing_path() -> PathBuf {
-    let n = COUNTER.fetch_add(1, Ordering::SeqCst);
+    let n = COUNTERFile.fetch_add(1, Ordering::SeqCst);
     std::env::temp_dir().join(format!("file_lazy_index_missing_{}_{n}.parquet", std::process::id()))
 }
 
 #[test]
 fn first_get_opens_and_later_gets_return_the_same_instance() {
-    let lazy = FileLazyIndex::new(missing_path(), header(8), OpenOptions::default(), IndexSlot::default());
+    let lazy = FileLazyIndex::new(missing_path(), headerFile(8), OpenOptions::default(), IndexSlot::default());
     assert!(lazy.slot().get().is_none());
     let a = lazy.get().unwrap();
     let b = lazy.get().unwrap();
@@ -39,7 +39,7 @@ fn first_get_opens_and_later_gets_return_the_same_instance() {
 
 #[test]
 fn missing_file_gives_an_empty_index() {
-    let lazy = FileLazyIndex::new(missing_path(), header(8), OpenOptions::default(), IndexSlot::default());
+    let lazy = FileLazyIndex::new(missing_path(), headerFile(8), OpenOptions::default(), IndexSlot::default());
     let index = lazy.get().unwrap();
     assert!(index.read(EntryId(1)).vector.is_empty());
 }
@@ -47,11 +47,11 @@ fn missing_file_gives_an_empty_index() {
 #[test]
 fn a_filled_slot_wins_over_opening() {
     let slot = IndexSlot::default();
-    let preset = FileLazyIndex::new(missing_path(), header(8), OpenOptions::default(), IndexSlot::default())
+    let preset = FileLazyIndex::new(missing_path(), headerFile(8), OpenOptions::default(), IndexSlot::default())
         .get()
         .unwrap();
     slot.set(Arc::clone(&preset)).ok().unwrap();
-    let lazy = FileLazyIndex::new(missing_path(), header(8), OpenOptions::default(), slot);
+    let lazy = FileLazyIndex::new(missing_path(), headerFile(8), OpenOptions::default(), slot);
     assert!(Arc::ptr_eq(&lazy.get().unwrap(), &preset));
 }
 
@@ -59,7 +59,7 @@ fn a_filled_slot_wins_over_opening() {
 fn an_unreadable_file_is_an_error_and_leaves_the_slot_empty() {
     let path = missing_path();
     std::fs::write(&path, b"not a parquet file").unwrap();
-    let lazy = FileLazyIndex::new(path.clone(), header(8), OpenOptions::default(), IndexSlot::default());
+    let lazy = FileLazyIndex::new(path.clone(), headerFile(8), OpenOptions::default(), IndexSlot::default());
     assert!(lazy.get().is_err());
     assert!(lazy.slot().get().is_none());
     let _ = std::fs::remove_file(path);
@@ -68,6 +68,6 @@ fn an_unreadable_file_is_an_error_and_leaves_the_slot_empty() {
 #[test]
 fn the_type_is_a_lazy_index_object() {
     let lazy: Arc<dyn LazyIndex> =
-        Arc::new(FileLazyIndex::new(missing_path(), header(8), OpenOptions::default(), IndexSlot::default()));
+        Arc::new(FileLazyIndex::new(missing_path(), headerFile(8), OpenOptions::default(), IndexSlot::default()));
     assert!(lazy.get().is_ok());
 }

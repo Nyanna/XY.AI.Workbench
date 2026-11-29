@@ -1,7 +1,7 @@
 use super::*;
 use futures::executor::block_on;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::index_contract::{
-    AccessMethod, CellId, IndexError, NodeId, Payload, PayloadRef, Stamp, StampObserver,
+    AccessMethod, CellId, IndexError, NodeId, PayloadIndex, PayloadRef, Stamp, StampObserver,
     StampSignal,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::layout::DType;
@@ -10,7 +10,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::AtomicUsize;
 use std::sync::Barrier;
 use std::time::{Duration, Instant};
-struct FakeIndex {
+struct FakeIndexLoad {
     entries: BTreeMap<u64, u64>,
     signal: Arc<StampSignal>,
     reads: Mutex<Vec<u64>>,
@@ -18,7 +18,7 @@ struct FakeIndex {
     rendezvous: Option<Arc<AtomicUsize>>,
     met: Mutex<bool>,
 }
-impl FakeIndex {
+impl FakeIndexLoad {
     fn new(ids: &[u64]) -> Self {
         Self {
             entries: ids.iter().map(|&i| (i, i + 100)).collect(),
@@ -57,7 +57,7 @@ impl FakeIndex {
         *self.met.lock().unwrap() = true;
     }
 }
-impl Index for FakeIndex {
+impl Index for FakeIndexLoad {
     fn dtype(&self) -> DType {
         DType::F32
     }
@@ -72,11 +72,11 @@ impl Index for FakeIndex {
         self.touches.fetch_add(1, Ordering::SeqCst);
         self.entries.iter().map(|(&i, &s)| (EntryId(i), Stamp(s))).collect()
     }
-    fn read(&self, id: EntryId) -> Payload {
+    fn read(&self, id: EntryId) -> PayloadIndex {
         self.touches.fetch_add(1, Ordering::SeqCst);
         self.meet();
         self.reads.lock().unwrap().push(id.0);
-        Payload::default()
+        PayloadIndex::default()
     }
     fn write(
         &self,
@@ -98,50 +98,50 @@ impl Index for FakeIndex {
         Err(IndexError::NotFound)
     }
 }
-fn set(ids: &[u64]) -> Scope {
+fn setLoad(ids: &[u64]) -> Scope {
     Scope::Set(EntrySet::from_ids(ids.iter().copied()))
 }
-fn request(index: u32, scope: Scope) -> LoadRequest<u32> {
+fn requestLoad(index: u32, scope: Scope) -> LoadRequest<u32> {
     LoadRequest { index, scope }
 }
-fn registry() -> ScopeResolverRegistry {
+fn registryLoad() -> ScopeResolverRegistry {
     ScopeResolverRegistry::with_defaults()
 }
-fn loaded_ids(loaded: &Loaded) -> Vec<u64> {
+fn loaded_ids(loaded: &LoadedLoad) -> Vec<u64> {
     loaded.iter().map(|(id, _)| id.0).collect()
 }
-fn run(
+fn runLoad(
     requests: Vec<LoadRequest<u32>>,
-    indexes: &HashMap<u32, Arc<FakeIndex>>,
+    indexes: &HashMap<u32, Arc<FakeIndexLoad>>,
 ) -> Vec<IndexLoad<u32>> {
-    let lookup = |key: &u32| indexes.get(key).map(|i| Arc::clone(i) as Arc<dyn Index>);
-    load_aggregated(requests, &registry(), &lookup, None)
+    let lookup = |keyLoad: &u32| indexes.get(keyLoad).map(|i| Arc::clone(i) as Arc<dyn Index>);
+    load_aggregated(requests, &registryLoad(), &lookup, None)
 }
-fn indexes(list: Vec<(u32, FakeIndex)>) -> HashMap<u32, Arc<FakeIndex>> {
+fn indexes(list: Vec<(u32, FakeIndexLoad)>) -> HashMap<u32, Arc<FakeIndexLoad>> {
     list.into_iter().map(|(k, i)| (k, Arc::new(i))).collect()
 }
 #[test]
-fn types_are_send_and_sync() {
+fn types_are_send_and_syncLoad() {
     fn sync_send<T: Send + Sync>() {}
     fn send<T: Send>() {}
-    sync_send::<Collector<u32>>();
+    sync_send::<CollectorLoad<u32>>();
     sync_send::<SingleFlight<String, u32, String>>();
-    sync_send::<Flight<u32, String>>();
+    sync_send::<FlightLoad<u32, String>>();
     send::<FlightCompleter<String, u32, String>>();
 }
 #[test]
 fn collector_counts_and_drains_in_order() {
-    let c = Collector::new();
+    let c = CollectorLoad::new();
     assert!(c.is_empty());
     assert_eq!(c.len(), 0);
-    c.push(request(2, set(&[1])));
-    c.push(request(1, set(&[2])));
-    c.push(request(2, set(&[1])));
+    c.push(requestLoad(2, setLoad(&[1])));
+    c.push(requestLoad(1, setLoad(&[2])));
+    c.push(requestLoad(2, setLoad(&[1])));
     assert_eq!(c.len(), 3);
     assert!(! c.is_empty());
     let drained = c.drain();
     assert_eq!(
-        drained, vec![request(2, set(& [1])), request(1, set(& [2])), request(2, set(&
+        drained, vec![requestLoad(2, setLoad(& [1])), requestLoad(1, setLoad(& [2])), requestLoad(2, setLoad(&
         [1]))]
     );
     assert!(c.is_empty());
@@ -149,18 +149,18 @@ fn collector_counts_and_drains_in_order() {
 }
 #[test]
 fn collector_default_is_empty() {
-    let c: Collector<u32> = Collector::default();
+    let c: CollectorLoad<u32> = CollectorLoad::default();
     assert_eq!(c.len(), 0);
 }
 #[test]
 fn collector_concurrent_pushes_are_neither_lost_nor_duplicated() {
-    let c = Collector::new();
+    let c = CollectorLoad::new();
     std::thread::scope(|s| {
         for t in 0..8u32 {
             let c = &c;
             s.spawn(move || {
                 for n in 0..100u64 {
-                    c.push(request(t, set(&[n])));
+                    c.push(requestLoad(t, setLoad(&[n])));
                 }
             });
         }
@@ -182,13 +182,13 @@ fn collector_concurrent_pushes_are_neither_lost_nor_duplicated() {
 }
 #[test]
 fn aggregated_empty_input_yields_empty() {
-    let out = run(Vec::new(), &HashMap::new());
+    let out = runLoad(Vec::new(), &HashMap::new());
     assert!(out.is_empty());
 }
 #[test]
 fn aggregated_unions_scopes_and_loads_each_entry_once() {
-    let idx = indexes(vec![(1, FakeIndex::new(& [1, 2, 3, 4, 9]))]);
-    let out = run(vec![request(1, set(& [3, 1, 2])), request(1, set(& [3, 4]))], &idx);
+    let idx = indexes(vec![(1, FakeIndexLoad::new(& [1, 2, 3, 4, 9]))]);
+    let out = runLoad(vec![requestLoad(1, setLoad(& [3, 1, 2])), requestLoad(1, setLoad(& [3, 4]))], &idx);
     assert_eq!(out.len(), 1);
     let loaded = out[0].result.as_ref().unwrap();
     assert_eq!(loaded_ids(loaded), vec![1, 2, 3, 4]);
@@ -199,8 +199,8 @@ fn aggregated_unions_scopes_and_loads_each_entry_once() {
 }
 #[test]
 fn aggregated_marks_missing_entries_as_none() {
-    let idx = indexes(vec![(1, FakeIndex::new(& [2]))]);
-    let out = run(vec![request(1, set(& [5, 2]))], &idx);
+    let idx = indexes(vec![(1, FakeIndexLoad::new(& [2]))]);
+    let out = runLoad(vec![requestLoad(1, setLoad(& [5, 2]))], &idx);
     let loaded = out[0].result.as_ref().unwrap();
     assert_eq!(loaded_ids(loaded), vec![2, 5]);
     assert!(loaded[0].1.is_some());
@@ -208,22 +208,22 @@ fn aggregated_marks_missing_entries_as_none() {
 }
 #[test]
 fn aggregated_all_scope_loads_every_entry() {
-    let idx = indexes(vec![(1, FakeIndex::new(& [7, 3, 5]))]);
-    let out = run(vec![request(1, Scope::All)], &idx);
+    let idx = indexes(vec![(1, FakeIndexLoad::new(& [7, 3, 5]))]);
+    let out = runLoad(vec![requestLoad(1, Scope::All)], &idx);
     assert_eq!(loaded_ids(out[0].result.as_ref().unwrap()), vec![3, 5, 7]);
 }
 #[test]
 fn aggregated_orders_results_by_first_appearance() {
     let idx = indexes(
         vec![
-            (1, FakeIndex::new(& [1])), (2, FakeIndex::new(& [2])), (3, FakeIndex::new(&
+            (1, FakeIndexLoad::new(& [1])), (2, FakeIndexLoad::new(& [2])), (3, FakeIndexLoad::new(&
             [3])),
         ],
     );
-    let out = run(
+    let out = runLoad(
         vec![
-            request(3, set(& [3])), request(1, set(& [1])), request(3, set(& [3])),
-            request(2, set(& [2])),
+            requestLoad(3, setLoad(& [3])), requestLoad(1, setLoad(& [1])), requestLoad(3, setLoad(& [3])),
+            requestLoad(2, setLoad(& [2])),
         ],
         &idx,
     );
@@ -232,17 +232,17 @@ fn aggregated_orders_results_by_first_appearance() {
 }
 #[test]
 fn aggregated_calls_lookup_once_per_index() {
-    let idx = indexes(vec![(1, FakeIndex::new(& [1, 2])), (2, FakeIndex::new(& [1]))]);
+    let idx = indexes(vec![(1, FakeIndexLoad::new(& [1, 2])), (2, FakeIndexLoad::new(& [1]))]);
     let calls = Mutex::new(Vec::new());
     let lookup = |key: &u32| {
         calls.lock().unwrap().push(*key);
         idx.get(key).map(|i| Arc::clone(i) as Arc<dyn Index>)
     };
     let requests = vec![
-        request(1, set(& [1])), request(2, set(& [1])), request(1, set(& [2])),
-        request(1, Scope::All),
+        requestLoad(1, setLoad(& [1])), requestLoad(2, setLoad(& [1])), requestLoad(1, setLoad(& [2])),
+        requestLoad(1, Scope::All),
     ];
-    let out = load_aggregated(requests, &registry(), &lookup, None);
+    let out = load_aggregated(requests, &registryLoad(), &lookup, None);
     assert_eq!(out.len(), 2);
     let mut calls = calls.into_inner().unwrap();
     calls.sort_unstable();
@@ -250,19 +250,19 @@ fn aggregated_calls_lookup_once_per_index() {
 }
 #[test]
 fn aggregated_unavailable_index_does_not_affect_others() {
-    let idx = indexes(vec![(2, FakeIndex::new(& [1]))]);
-    let out = run(vec![request(1, set(& [1])), request(2, set(& [1]))], &idx);
+    let idx = indexes(vec![(2, FakeIndexLoad::new(& [1]))]);
+    let out = runLoad(vec![requestLoad(1, setLoad(& [1])), requestLoad(2, setLoad(& [1]))], &idx);
     assert_eq!(out[0].index, 1);
     assert_eq!(out[0].result.as_ref().unwrap_err(), & ResolveError::IndexUnavailable);
     assert_eq!(loaded_ids(out[1].result.as_ref().unwrap()), vec![1]);
 }
 #[test]
 fn aggregated_resolve_failure_loads_nothing_for_that_index() {
-    let idx = indexes(vec![(1, FakeIndex::new(& [1, 2])), (2, FakeIndex::new(& [1]))]);
-    let out = run(
+    let idx = indexes(vec![(1, FakeIndexLoad::new(& [1, 2])), (2, FakeIndexLoad::new(& [1]))]);
+    let out = runLoad(
         vec![
-            request(1, set(& [1])), request(1, Scope::Subtree { root : 1 }), request(2,
-            set(& [1])),
+            requestLoad(1, setLoad(& [1])), requestLoad(1, Scope::Subtree { root : 1 }), requestLoad(2,
+                                                                                                     setLoad(& [1])),
         ],
         &idx,
     );
@@ -272,11 +272,11 @@ fn aggregated_resolve_failure_loads_nothing_for_that_index() {
 }
 #[test]
 fn aggregated_empty_union_does_not_touch_index() {
-    let idx = indexes(vec![(1, FakeIndex::new(& [1, 2]))]);
-    let out = run(
+    let idx = indexes(vec![(1, FakeIndexLoad::new(& [1, 2]))]);
+    let out = runLoad(
         vec![
-            request(1, Scope::Set(EntrySet::empty())), request(1,
-            Scope::Set(EntrySet::empty())),
+            requestLoad(1, Scope::Set(EntrySet::empty())), requestLoad(1,
+                                                                       Scope::Set(EntrySet::empty())),
         ],
         &idx,
     );
@@ -288,11 +288,11 @@ fn aggregated_runs_indexes_concurrently() {
     let counter = Arc::new(AtomicUsize::new(0));
     let idx = indexes(
         vec![
-            (1, FakeIndex::new(& [1]).with_rendezvous(Arc::clone(& counter))), (2,
-            FakeIndex::new(& [1]).with_rendezvous(Arc::clone(& counter))),
+            (1, FakeIndexLoad::new(& [1]).with_rendezvous(Arc::clone(& counter))), (2,
+                                                                                    FakeIndexLoad::new(& [1]).with_rendezvous(Arc::clone(& counter))),
         ],
     );
-    let out = run(vec![request(1, set(& [1])), request(2, set(& [1]))], &idx);
+    let out = runLoad(vec![requestLoad(1, setLoad(& [1])), requestLoad(2, setLoad(& [1]))], &idx);
     assert_eq!(out.len(), 2);
     assert!(idx[& 1].rendezvous_met());
     assert!(idx[& 2].rendezvous_met());
@@ -303,13 +303,13 @@ fn aggregated_propagates_thread_panics() {
         if *key == 2 {
             panic!("lookup failed");
         }
-        Some(Arc::new(FakeIndex::new(&[1])))
+        Some(Arc::new(FakeIndexLoad::new(&[1])))
     };
     let outcome = catch_unwind(
         AssertUnwindSafe(|| {
             load_aggregated(
-                vec![request(1, set(& [1])), request(2, set(& [1]))],
-                &registry(),
+                vec![requestLoad(1, setLoad(& [1])), requestLoad(2, setLoad(& [1]))],
+                &registryLoad(),
                 &lookup,
                 None,
             )
@@ -320,8 +320,8 @@ fn aggregated_propagates_thread_panics() {
 #[derive(Debug, PartialEq)]
 struct NoClone(String);
 type Flights = SingleFlight<String, u32, NoClone>;
-type Slot = Mutex<Option<FlightCompleter<String, u32, NoClone>>>;
-fn park(slot: &Slot) -> impl FnOnce(FlightCompleter<String, u32, NoClone>) + '_ {
+type SlotLoad = Mutex<Option<FlightCompleter<String, u32, NoClone>>>;
+fn park(slot: &SlotLoad) -> impl FnOnce(FlightCompleter<String, u32, NoClone>) + '_ {
     move |completer| *slot.lock().unwrap() = Some(completer)
 }
 fn key() -> String {
@@ -330,7 +330,7 @@ fn key() -> String {
 #[test]
 fn starter_calls_start_once_and_joiner_never() {
     let sf = Flights::new();
-    let slot: Slot = Mutex::new(None);
+    let slot: SlotLoad = Mutex::new(None);
     let starts = AtomicUsize::new(0);
     let a = sf
         .join_or_start(
@@ -359,7 +359,7 @@ fn starter_calls_start_once_and_joiner_never() {
 #[test]
 fn all_handles_share_the_result() {
     let sf = Flights::new();
-    let slot: Slot = Mutex::new(None);
+    let slot: SlotLoad = Mutex::new(None);
     let a = sf.join_or_start(key(), park(&slot));
     let b = sf.join_or_start(key(), |_| unreachable!());
     let c = b.clone();
@@ -373,7 +373,7 @@ fn all_handles_share_the_result() {
 #[test]
 fn failure_is_shared_without_cloning() {
     let sf = Flights::new();
-    let slot: Slot = Mutex::new(None);
+    let slot: SlotLoad = Mutex::new(None);
     let a = sf.join_or_start(key(), park(&slot));
     let b = sf.join_or_start(key(), |_| unreachable!());
     slot.lock().unwrap().take().unwrap().finish(Err(NoClone("boom".into())));
@@ -389,7 +389,7 @@ fn failure_is_shared_without_cloning() {
 #[test]
 fn entry_is_removed_before_waiters_see_the_result() {
     let sf = Flights::new();
-    let slot: Slot = Mutex::new(None);
+    let slot: SlotLoad = Mutex::new(None);
     let a = sf.join_or_start(key(), park(&slot));
     slot.lock().unwrap().take().unwrap().finish(Ok(1));
     assert_eq!(sf.in_flight(), 0);
@@ -399,7 +399,7 @@ fn entry_is_removed_before_waiters_see_the_result() {
 #[test]
 fn new_caller_after_finish_starts_a_new_flight_without_caching() {
     let sf = Flights::new();
-    let slot: Slot = Mutex::new(None);
+    let slot: SlotLoad = Mutex::new(None);
     let first = sf.join_or_start(key(), park(&slot));
     slot.lock().unwrap().take().unwrap().finish(Err(NoClone("x".into())));
     let second = sf.join_or_start(key(), park(&slot));
@@ -424,7 +424,7 @@ fn different_keys_are_independent() {
 fn dropping_the_completer_cancels_and_removes_the_entry() {
     let sf = Flights::new();
     let a = sf.join_or_start(key(), |c| drop(c));
-    let slot: Slot = Mutex::new(None);
+    let slot: SlotLoad = Mutex::new(None);
     assert_eq!(sf.in_flight(), 0);
     assert_eq!(block_on(a.wait()), Err(TaskError::Cancelled));
     let b = sf.join_or_start(key(), park(&slot));
@@ -435,7 +435,7 @@ fn dropping_the_completer_cancels_and_removes_the_entry() {
 #[test]
 fn dropping_a_parked_completer_cancels_joiners() {
     let sf = Flights::new();
-    let slot: Slot = Mutex::new(None);
+    let slot: SlotLoad = Mutex::new(None);
     let _a = sf.join_or_start(key(), park(&slot));
     let b = sf.join_or_start(key(), |_| unreachable!());
     drop(slot.lock().unwrap().take());
@@ -458,7 +458,7 @@ fn panic_in_start_propagates_and_cancels() {
     );
     assert!(outcome.is_err());
     assert_eq!(sf.in_flight(), 0);
-    let slot: Slot = Mutex::new(None);
+    let slot: SlotLoad = Mutex::new(None);
     let again = sf.join_or_start(key(), park(&slot));
     assert_eq!(again.role(), FlightRole::Starter);
     slot.lock().unwrap().take().unwrap().finish(Ok(1));
@@ -466,7 +466,7 @@ fn panic_in_start_propagates_and_cancels() {
 #[test]
 fn stale_id_does_not_remove_a_newer_entry() {
     let sf = Flights::new();
-    let slot: Slot = Mutex::new(None);
+    let slot: SlotLoad = Mutex::new(None);
     let _a = sf.join_or_start(key(), park(&slot));
     sf.shared.remove_if_current(&key(), 9_999);
     assert!(sf.is_in_flight(& key()));
@@ -476,7 +476,7 @@ fn stale_id_does_not_remove_a_newer_entry() {
 #[test]
 fn flight_ids_are_monotonic() {
     let sf = Flights::new();
-    let slot: Slot = Mutex::new(None);
+    let slot: SlotLoad = Mutex::new(None);
     let mut last = None;
     for _ in 0..3 {
         let _f = sf.join_or_start(key(), park(&slot));
@@ -491,7 +491,7 @@ fn flight_ids_are_monotonic() {
 #[test]
 fn externally_cancelled_task_does_not_break_finish() {
     let sf = Flights::new();
-    let slot: Slot = Mutex::new(None);
+    let slot: SlotLoad = Mutex::new(None);
     let a = sf.join_or_start(key(), park(&slot));
     assert!(a.task().cancel());
     slot.lock().unwrap().take().unwrap().finish(Ok(1));
@@ -502,7 +502,7 @@ fn externally_cancelled_task_does_not_break_finish() {
 fn clones_of_single_flight_share_state() {
     let sf = Flights::default();
     let other = sf.clone();
-    let slot: Slot = Mutex::new(None);
+    let slot: SlotLoad = Mutex::new(None);
     let _a = sf.join_or_start(key(), park(&slot));
     let b = other.join_or_start(key(), |_| unreachable!());
     assert_eq!(b.role(), FlightRole::Joiner);
@@ -512,7 +512,7 @@ fn clones_of_single_flight_share_state() {
 #[test]
 fn waiter_blocked_before_finish_is_woken() {
     let sf = Flights::new();
-    let slot: Slot = Mutex::new(None);
+    let slot: SlotLoad = Mutex::new(None);
     let a = sf.join_or_start(key(), park(&slot));
     let b = sf.join_or_start(key(), |_| unreachable!());
     std::thread::scope(|s| {
@@ -526,7 +526,7 @@ fn waiter_blocked_before_finish_is_woken() {
 #[test]
 fn dropping_a_wait_future_does_not_affect_the_flight() {
     let sf = Flights::new();
-    let slot: Slot = Mutex::new(None);
+    let slot: SlotLoad = Mutex::new(None);
     let a = sf.join_or_start(key(), park(&slot));
     {
         let fut = a.wait();
@@ -540,10 +540,10 @@ fn dropping_a_wait_future_does_not_affect_the_flight() {
 fn concurrent_callers_produce_exactly_one_starter() {
     const THREADS: usize = 16;
     let sf = Flights::new();
-    let slot: Slot = Mutex::new(None);
+    let slot: SlotLoad = Mutex::new(None);
     let starts = AtomicUsize::new(0);
     let barrier = Barrier::new(THREADS);
-    let flights: Vec<Flight<u32, NoClone>> = std::thread::scope(|s| {
+    let flights: Vec<FlightLoad<u32, NoClone>> = std::thread::scope(|s| {
         let handles: Vec<_> = (0..THREADS)
             .map(|_| {
                 s.spawn(|| {

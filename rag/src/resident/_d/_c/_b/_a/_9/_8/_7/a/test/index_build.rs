@@ -10,7 +10,7 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::arenas::
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::device_lane_event::DeviceKind;
 
-fn arena(capacity: u64) -> SegmentArena<Arc<Alloc>> {
+fn arenaIndex(capacity: u64) -> SegmentArena<Arc<Alloc>> {
     let mut caps = ArenaCapacities::default();
     caps.set(ArenaKind::IndexSegments, capacity);
     let set = Arc::new(ArenaSet::new(caps));
@@ -27,7 +27,7 @@ fn arena(capacity: u64) -> SegmentArena<Arc<Alloc>> {
 
 #[test]
 fn begin_errors_leave_nothing_allocated() {
-    let a = arena(8192);
+    let a = arenaIndex(8192);
     assert_eq!(
         IndexBuild::begin(&a, 0).err(),
         Some(IndexBuildError::Arena(SegmentArenaError::ZeroLength))
@@ -41,7 +41,7 @@ fn begin_errors_leave_nothing_allocated() {
 
 #[test]
 fn spans_are_aligned_disjoint_and_accounted() {
-    let a = arena(8192);
+    let a = arenaIndex(8192);
     let mut b = IndexBuild::begin(&a, 1000).unwrap();
     let seg = *b.segment();
     assert_eq!(b.remaining(), seg.len);
@@ -58,7 +58,7 @@ fn spans_are_aligned_disjoint_and_accounted() {
 
 #[test]
 fn failed_reserve_keeps_cursor() {
-    let a = arena(8192);
+    let a = arenaIndex(8192);
     let mut b = IndexBuild::begin(&a, 512).unwrap();
     b.reserve(10, 1).unwrap();
     let w = b.written();
@@ -85,7 +85,7 @@ fn failed_reserve_keeps_cursor() {
 
 #[test]
 fn finish_keeps_segment_live_and_builds_handle() {
-    let a = arena(8192);
+    let a = arenaIndex(8192);
     let mut b = IndexBuild::begin(&a, 512).unwrap();
     b.reserve(100, 8).unwrap();
     let built = b.finish();
@@ -102,7 +102,7 @@ fn finish_keeps_segment_live_and_builds_handle() {
 
 #[test]
 fn empty_handle_and_overflow() {
-    let a = arena(8192);
+    let a = arenaIndex(8192);
     let built = IndexBuild::begin(&a, 256).unwrap().finish();
     assert_eq!(built.written, 0);
     assert!(built.handle(Generation(1)).unwrap().is_empty());
@@ -117,7 +117,7 @@ fn empty_handle_and_overflow() {
 
 #[test]
 fn abort_releases_and_double_release_is_stale() {
-    let a = arena(8192);
+    let a = arenaIndex(8192);
     let b = IndexBuild::begin(&a, 512).unwrap();
     let seg = *b.segment();
     b.abort(Readers::None).unwrap();
@@ -130,7 +130,7 @@ fn abort_releases_and_double_release_is_stale() {
 
 #[test]
 fn builds_are_disjoint_and_error_displays() {
-    let a = arena(8192);
+    let a = arenaIndex(8192);
     let b1 = IndexBuild::begin(&a, 512).unwrap();
     let b2 = IndexBuild::begin(&a, 512).unwrap();
     let (s1, s2) = (*b1.segment(), *b2.segment());

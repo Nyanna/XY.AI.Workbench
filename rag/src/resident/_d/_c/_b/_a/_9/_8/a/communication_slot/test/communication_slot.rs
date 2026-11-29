@@ -10,7 +10,7 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::a::slot_layout::{
     EntryRef, SegmentView, SlotAssignment, SlotClass, SlotStates,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::a::kernel_layout::{
-    KernelHit, Slot,
+    KernelHit, SlotKernel,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::a::reference_index::ReferenceIndex;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::a::region_handle::{
@@ -18,7 +18,7 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::a::region_handl
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::arenas::ArenaKind;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::index_contract::{
-    AccessMethod, IndexError, Payload, Stamp, StampObserver,
+    AccessMethod, IndexError, PayloadIndex, Stamp, StampObserver,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::layout::DType;
 use self::hit_queues::{channel, HitProducer, WriteProducer};
@@ -32,34 +32,34 @@ fn slot_types_are_thread_safe() {
     check_send_sync::<SlotReport>();
     check_send_sync::<CompletionError>();
 }
-const SLOT_BYTES: u64 = 512;
+const SLOT_BYTESCommunication: u64 = 512;
 const SEG1_BASE: u64 = 0x10000;
 const SEG2_BASE: u64 = 0x20000;
 const RECLAIMED: usize = 3;
-type Log = Arc<Mutex<Vec<String>>>;
-fn note(log: &Log, text: impl Into<String>) {
+type LogCommunication = Arc<Mutex<Vec<String>>>;
+fn note(log: &LogCommunication, text: impl Into<String>) {
     log.lock().unwrap().push(text.into());
 }
-fn events(log: &Log) -> Vec<String> {
+fn events(log: &LogCommunication) -> Vec<String> {
     log.lock().unwrap().clone()
 }
 fn read_event(addr: u64) -> String {
-    format!("read {:#x} {}", addr, SLOT_BYTES)
+    format!("read {:#x} {}", addr, SLOT_BYTESCommunication)
 }
 fn fill_for(addr: Addr) -> u8 {
     (addr.0 % 251) as u8
 }
-fn entry(n: u64) -> EntryRef {
+fn entryCommunication(n: u64) -> EntryRef {
     EntryRef {
         entry: EntryId(n),
         section: 0,
     }
 }
 fn seg1(slot: u32) -> u64 {
-    SEG1_BASE + u64::from(slot) * SLOT_BYTES
+    SEG1_BASE + u64::from(slot) * SLOT_BYTESCommunication
 }
 struct MockReadback {
-    log: Log,
+    log: LogCommunication,
     failing: Mutex<BTreeSet<u64>>,
 }
 impl DeviceReadback for MockReadback {
@@ -73,13 +73,13 @@ impl DeviceReadback for MockReadback {
     }
 }
 #[derive(Default)]
-struct Dir(HashMap<SegmentId, SegmentBinding>);
-impl SegmentDirectory for Dir {
+struct DirCommunication(HashMap<SegmentId, SegmentBinding>);
+impl SegmentDirectory for DirCommunication {
     fn binding(&self, id: SegmentId) -> Option<SegmentBinding> {
         self.0.get(&id).cloned()
     }
 }
-struct Held(Log);
+struct Held(LogCommunication);
 impl StructureHold for Held {}
 impl Drop for Held {
     fn drop(&mut self) {
@@ -88,7 +88,7 @@ impl Drop for Held {
 }
 struct MockMapping {
     snap: Mutex<MappingSnapshot>,
-    log: Log,
+    log: LogCommunication,
 }
 impl MappingSource for MockMapping {
     fn snapshot(&self) -> MappingSnapshot {
@@ -106,7 +106,7 @@ impl MappingSource for MockMapping {
 }
 struct MockUpdates {
     pending: BTreeSet<EntryId>,
-    log: Log,
+    log: LogCommunication,
 }
 impl UpdateApplier for MockUpdates {
     fn depth(&self) -> usize {
@@ -139,7 +139,7 @@ impl Index for FlakyIndex {
     fn stamps(&self) -> Vec<(EntryId, Stamp)> {
         self.inner.stamps()
     }
-    fn read(&self, id: EntryId) -> Payload {
+    fn read(&self, id: EntryId) -> PayloadIndex {
         self.inner.read(id)
     }
     fn write(&self, id: EntryId, payload: PayloadRef<'_>) -> Result<Stamp, IndexError> {
@@ -155,17 +155,17 @@ impl Index for FlakyIndex {
         self.inner.subscribe()
     }
 }
-fn region(len: u64) -> RegionHandle {
+fn regionCommunication(len: u64) -> RegionHandle {
     RegionHandle::new(ArenaKind::IndexSegments, 0, len, Generation(0)).unwrap()
 }
-fn fixed(dir: &mut Dir, id: u64, generation: u64, base: u64, slots: u32) -> SegmentSpec {
+fn fixedCommunication(dir: &mut DirCommunication, id: u64, generation: u64, base: u64, slots: u32) -> SegmentSpec {
     let view = SegmentView::new(
-            region(u64::from(slots) * SLOT_BYTES),
-            slots,
-            SlotClass::C32,
-            4,
-            DType::F32,
-            Generation(generation),
+        regionCommunication(u64::from(slots) * SLOT_BYTESCommunication),
+        slots,
+        SlotClass::C32,
+        4,
+        DType::F32,
+        Generation(generation),
         )
         .unwrap();
     let spec = SegmentSpec::from_view(SegmentId(id), &view, Addr(base)).unwrap();
@@ -179,10 +179,10 @@ fn fixed(dir: &mut Dir, id: u64, generation: u64, base: u64, slots: u32) -> Segm
         );
     spec
 }
-fn make_specs(dir: &mut Dir) -> Vec<SegmentSpec> {
-    vec![fixed(dir, 1, 1, SEG1_BASE, 4), fixed(dir, 2, 2, SEG2_BASE, 2),]
+fn make_specs(dir: &mut DirCommunication) -> Vec<SegmentSpec> {
+    vec![fixedCommunication(dir, 1, 1, SEG1_BASE, 4), fixedCommunication(dir, 2, 2, SEG2_BASE, 2),]
 }
-fn chain(specs: Vec<Vec<SegmentSpec>>) -> Vec<Manifest> {
+fn chainCommunication(specs: Vec<Vec<SegmentSpec>>) -> Vec<Manifest> {
     let store = ManifestStore::new(StoreConfig::default());
     let mut out: Vec<Manifest> = Vec::new();
     for next_specs in specs {
@@ -195,26 +195,26 @@ fn chain(specs: Vec<Vec<SegmentSpec>>) -> Vec<Manifest> {
     }
     out
 }
-struct Env {
+struct EnvCommunication {
     slot: CommunicationSlot,
     writes: WriteProducer,
     hits: HitProducer,
-    dir: Arc<Dir>,
+    dir: Arc<DirCommunication>,
     updates: Arc<Mutex<MockUpdates>>,
     residency: Arc<Mutex<ResidencyDirectory>>,
     readback: Arc<MockReadback>,
     index: Arc<FlakyIndex>,
     manifests: Vec<Arc<Manifest>>,
-    log: Log,
+    log: LogCommunication,
 }
-impl Env {
-    fn new(generations: usize) -> Env {
-        let log = Log::default();
-        let mut dir = Dir::default();
+impl EnvCommunication {
+    fn new(generations: usize) -> EnvCommunication {
+        let log = LogCommunication::default();
+        let mut dir = DirCommunication::default();
         let specs: Vec<Vec<SegmentSpec>> = (0..generations)
             .map(|_| make_specs(&mut dir))
             .collect();
-        let manifests: Vec<Arc<Manifest>> = chain(specs)
+        let manifests: Vec<Arc<Manifest>> = chainCommunication(specs)
             .into_iter()
             .map(Arc::new)
             .collect();
@@ -252,7 +252,7 @@ impl Env {
             updates.clone(),
             residency.clone(),
         );
-        Env {
+        EnvCommunication {
             slot,
             writes,
             hits,
@@ -265,8 +265,8 @@ impl Env {
             log,
         }
     }
-    fn attached(generations: usize) -> Env {
-        let mut env = Env::new(generations);
+    fn attached(generations: usize) -> EnvCommunication {
+        let mut env = EnvCommunication::new(generations);
         env.slot.attach_index(env.index.clone());
         env
     }
@@ -275,9 +275,9 @@ impl Env {
     }
     fn bind(&self, seg: u64, slot: u32, entry_id: u64, valid: bool) {
         let binding = &self.dir.0[&SegmentId(seg)];
-        binding.assignment.bind(Slot(slot), entry(entry_id)).unwrap();
+        binding.assignment.bind(SlotKernel(slot), entryCommunication(entry_id)).unwrap();
         if valid {
-            binding.states.set_filled(Slot(slot), 1).unwrap();
+            binding.states.set_filled(SlotKernel(slot), 1).unwrap();
         }
         self.residency
             .lock()
@@ -286,7 +286,7 @@ impl Env {
                 EntryId(entry_id),
                 SlotRef {
                     segment: SegmentId(seg),
-                    slot: Slot(slot),
+                    slot: SlotKernel(slot),
                 },
                 Stamp(1),
             );
@@ -302,7 +302,7 @@ impl Env {
         let w = EmbeddingWrite {
             entry: EntryId(entry_id),
             segment: SegmentId(seg),
-            slot: Slot(slot),
+            slot: SlotKernel(slot),
         };
         assert!(self.writes.push(w).is_ok());
     }
@@ -321,13 +321,13 @@ impl Env {
     }
 }
 #[test]
-fn error_display() {
+fn error_displayCommunication() {
     assert_eq!(CompletionError::NoIndexAttached.to_string(), "no index attached");
     assert_eq!(CompletionError::StaleMapping.to_string(), "stale mapping");
 }
 #[test]
 fn without_index_nothing_happens() {
-    let mut env = Env::new(1);
+    let mut env = EnvCommunication::new(1);
     env.bind(1, 0, 1, true);
     env.push_write(1, 1, 0);
     env.push_hit(seg1(0), 0.5);
@@ -344,7 +344,7 @@ fn without_index_nothing_happens() {
 }
 #[test]
 fn writes_are_read_back_and_upserted() {
-    let mut env = Env::attached(1);
+    let mut env = EnvCommunication::attached(1);
     env.bind(1, 0, 1, true);
     env.bind(2, 1, 2, true);
     env.seed(1, b"meta");
@@ -355,16 +355,16 @@ fn writes_are_read_back_and_upserted() {
     let r = &out.report;
     assert_eq!((r.writes_applied, r.writes_skipped, r.writes_failed), (2, 0, 0));
     assert_eq!(r.writes_deferred, 0);
-    assert_eq!(r.progress_bytes, 2 * SLOT_BYTES);
+    assert_eq!(r.progress_bytes, 2 * SLOT_BYTESCommunication);
     assert_eq!(r.write_queue_depth, 2);
     assert!(! r.retried_after_stale_mapping);
     assert_eq!(r.reclaimed, 0);
     let p1 = env.index.read(EntryId(1));
-    assert_eq!(p1.vector.len(), SLOT_BYTES as usize);
+    assert_eq!(p1.vector.len(), SLOT_BYTESCommunication as usize);
     assert!(p1.vector.iter().all(|& b | b == fill_for(Addr(seg1(0)))));
     assert_eq!(&* p1.meta, b"meta");
     let p2 = env.index.read(EntryId(2));
-    assert!(p2.vector.iter().all(|& b | b == fill_for(Addr(SEG2_BASE + SLOT_BYTES))));
+    assert!(p2.vector.iter().all(|& b | b == fill_for(Addr(SEG2_BASE + SLOT_BYTESCommunication))));
     for id in [1u64, 2] {
         let stamp = env.index.stamp(EntryId(id)).unwrap();
         let known = env.residency.lock().unwrap().get(EntryId(id)).unwrap().stamp;
@@ -372,12 +372,12 @@ fn writes_are_read_back_and_upserted() {
     }
     assert_eq!(
         events(& env.log), vec!["snapshot".to_string(), read_event(seg1(0)),
-        read_event(SEG2_BASE + SLOT_BYTES), "apply".to_string(),]
+                                read_event(SEG2_BASE + SLOT_BYTESCommunication), "apply".to_string(),]
     );
 }
 #[test]
 fn assignment_decides_the_entry() {
-    let mut env = Env::attached(1);
+    let mut env = EnvCommunication::attached(1);
     env.bind(1, 0, 1, true);
     env.push_write(99, 1, 0);
     let batch = env.batch();
@@ -388,7 +388,7 @@ fn assignment_decides_the_entry() {
 }
 #[test]
 fn rewrite_of_not_resident_entry_is_ignored() {
-    let mut env = Env::attached(1);
+    let mut env = EnvCommunication::attached(1);
     env.bind(1, 0, 1, true);
     env.residency.lock().unwrap().remove(EntryId(1));
     env.push_write(1, 1, 0);
@@ -399,7 +399,7 @@ fn rewrite_of_not_resident_entry_is_ignored() {
 }
 #[test]
 fn unbound_and_out_of_range_slots_are_skipped() {
-    let mut env = Env::attached(1);
+    let mut env = EnvCommunication::attached(1);
     env.bind(1, 0, 1, true);
     env.push_write(5, 1, 3);
     env.push_write(6, 1, 99);
@@ -408,12 +408,12 @@ fn unbound_and_out_of_range_slots_are_skipped() {
     let out = env.slot.complete(&batch).unwrap();
     let r = &out.report;
     assert_eq!((r.writes_applied, r.writes_skipped, r.writes_deferred), (1, 2, 0));
-    assert_eq!(r.progress_bytes, 2 + SLOT_BYTES);
+    assert_eq!(r.progress_bytes, 2 + SLOT_BYTESCommunication);
     assert_eq!(events(& env.log).iter().filter(| e | e.starts_with("read")).count(), 1);
 }
 #[test]
 fn unmapped_address_defers_rest_but_hits_and_updates_still_run() {
-    let mut env = Env::attached(1);
+    let mut env = EnvCommunication::attached(1);
     env.bind(1, 0, 1, true);
     env.bind(1, 1, 2, true);
     env.seed(1, b"");
@@ -430,10 +430,10 @@ fn unmapped_address_defers_rest_but_hits_and_updates_still_run() {
     assert_eq!(env.slot.deferred_len(), 2);
     assert_eq!(
         r.defer_reason, Some(DeferReason::UnmappedAddress(EmbeddingWrite { entry :
-        EntryId(9), segment : SegmentId(77), slot : Slot(0), }))
+        EntryId(9), segment : SegmentId(77), slot : SlotKernel(0), }))
     );
     assert_eq!(out.hits.len(), 1);
-    assert_eq!(out.hits[0].entry, entry(1));
+    assert_eq!(out.hits[0].entry, entryCommunication(1));
     assert_eq!(out.hits[0].score, 0.25);
     assert_eq!(r.updates_applied, 1);
     let out = env.slot.complete(&batch).unwrap();
@@ -444,7 +444,7 @@ fn unmapped_address_defers_rest_but_hits_and_updates_still_run() {
 }
 #[test]
 fn readback_error_defers_and_recovers_in_order() {
-    let mut env = Env::attached(1);
+    let mut env = EnvCommunication::attached(1);
     env.bind(1, 0, 1, true);
     env.bind(1, 1, 2, true);
     env.bind(1, 2, 3, true);
@@ -478,7 +478,7 @@ fn readback_error_defers_and_recovers_in_order() {
 }
 #[test]
 fn failed_index_write_consumes_the_write() {
-    let mut env = Env::attached(1);
+    let mut env = EnvCommunication::attached(1);
     env.bind(1, 0, 1, true);
     env.bind(1, 1, 2, true);
     env.index.failing.lock().unwrap().insert(EntryId(1));
@@ -488,14 +488,14 @@ fn failed_index_write_consumes_the_write() {
     let out = env.slot.complete(&batch).unwrap();
     let r = &out.report;
     assert_eq!((r.writes_applied, r.writes_failed, r.writes_deferred), (1, 1, 0));
-    assert_eq!(r.progress_bytes, 2 * SLOT_BYTES);
+    assert_eq!(r.progress_bytes, 2 * SLOT_BYTESCommunication);
     assert_eq!(env.slot.deferred_len(), 0);
     let known = env.residency.lock().unwrap().get(EntryId(1)).unwrap().stamp;
     assert_eq!(known, Stamp(1));
 }
 #[test]
 fn every_write_is_accounted_for() {
-    let mut env = Env::attached(1);
+    let mut env = EnvCommunication::attached(1);
     env.bind(1, 0, 1, true);
     env.bind(1, 1, 2, true);
     env.bind(1, 2, 3, true);
@@ -518,7 +518,7 @@ fn every_write_is_accounted_for() {
 }
 #[test]
 fn hits_are_filtered_flagged_and_keep_order() {
-    let mut env = Env::attached(1);
+    let mut env = EnvCommunication::attached(1);
     env.bind(1, 0, 1, true);
     env.bind(1, 1, 2, true);
     env.bind(1, 2, 3, true);
@@ -538,7 +538,7 @@ fn hits_are_filtered_flagged_and_keep_order() {
         .map(|h| (h.entry, h.score, h.stale))
         .collect();
     assert_eq!(
-        seen, vec![(entry(3), 0.3, true), (entry(1), 0.9, false), (entry(3), 0.1, true)]
+        seen, vec![(entryCommunication(3), 0.3, true), (entryCommunication(1), 0.9, false), (entryCommunication(3), 0.1, true)]
     );
     let r = &out.report;
     assert_eq!(r.hits_resolved, 3);
@@ -550,7 +550,7 @@ fn hits_are_filtered_flagged_and_keep_order() {
 }
 #[test]
 fn empty_queues_still_apply_updates() {
-    let mut env = Env::attached(1);
+    let mut env = EnvCommunication::attached(1);
     env.pend(4);
     env.pend(5);
     let batch = env.batch();
@@ -566,7 +566,7 @@ fn empty_queues_still_apply_updates() {
 }
 #[test]
 fn stale_mapping_is_reported_without_side_effects() {
-    let mut env = Env::attached(2);
+    let mut env = EnvCommunication::attached(2);
     env.bind(1, 0, 1, true);
     env.push_write(1, 1, 0);
     env.push_hit(seg1(0) + 16, 0.5);
@@ -581,7 +581,7 @@ fn stale_mapping_is_reported_without_side_effects() {
 }
 #[test]
 fn complete_repeats_under_structure_lock() {
-    let mut env = Env::attached(2);
+    let mut env = EnvCommunication::attached(2);
     env.bind(1, 0, 1, true);
     env.seed(1, b"");
     env.push_write(1, 1, 0);
@@ -603,7 +603,7 @@ fn complete_repeats_under_structure_lock() {
 }
 #[test]
 fn current_batch_is_not_stale_and_does_not_reclaim() {
-    let mut env = Env::attached(2);
+    let mut env = EnvCommunication::attached(2);
     env.bind(1, 0, 1, true);
     env.seed(1, b"");
     env.push_hit(seg1(0) + 16, 0.5);
@@ -615,8 +615,8 @@ fn current_batch_is_not_stale_and_does_not_reclaim() {
     assert!(! events(& env.log).contains(& "lock_structure".to_string()));
 }
 #[test]
-fn poisoned_locks_are_taken_over() {
-    let mut env = Env::attached(1);
+fn poisoned_locks_are_taken_overCommunication() {
+    let mut env = EnvCommunication::attached(1);
     env.bind(1, 0, 1, true);
     env.push_write(1, 1, 0);
     let updates = Arc::clone(&env.updates);
@@ -635,7 +635,7 @@ fn poisoned_locks_are_taken_over() {
 }
 #[test]
 fn slot_can_move_between_threads() {
-    let mut env = Env::attached(1);
+    let mut env = EnvCommunication::attached(1);
     env.bind(1, 0, 1, true);
     env.push_write(1, 1, 0);
     let batch = env.batch();

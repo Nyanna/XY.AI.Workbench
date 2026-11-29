@@ -11,7 +11,7 @@ impl Wake for CountWaker {
     }
 }
 
-fn counting() -> (Arc<CountWaker>, Waker) {
+fn countingCompletion() -> (Arc<CountWaker>, Waker) {
     let c = Arc::new(CountWaker(AtomicUsize::new(0)));
     (c.clone(), Waker::from(c))
 }
@@ -41,7 +41,7 @@ fn notify_before_first_poll_is_observed() {
     let n = CompletionNotifier::new();
     let mut sub = n.subscribe();
     n.notify_all();
-    let (_, w) = counting();
+    let (_, w) = countingCompletion();
     let mut cx = Context::from_waker(&w);
     assert_eq!(Pin::new(&mut sub).poll(&mut cx), Poll::Ready(()));
     assert_eq!(Pin::new(&mut sub).poll(&mut cx), Poll::Ready(()));
@@ -52,7 +52,7 @@ fn notify_before_subscribe_is_ignored() {
     let n = CompletionNotifier::new();
     n.notify_all();
     let mut sub = n.subscribe();
-    let (_, w) = counting();
+    let (_, w) = countingCompletion();
     let mut cx = Context::from_waker(&w);
     assert_eq!(Pin::new(&mut sub).poll(&mut cx), Poll::Pending);
 }
@@ -62,9 +62,9 @@ fn wakes_all_waiters_and_latest_waker() {
     let n = CompletionNotifier::new();
     let mut a = n.subscribe();
     let mut b = n.subscribe();
-    let (ca, wa) = counting();
-    let (ca2, wa2) = counting();
-    let (cb, wb) = counting();
+    let (ca, wa) = countingCompletion();
+    let (ca2, wa2) = countingCompletion();
+    let (cb, wb) = countingCompletion();
     assert_eq!(Pin::new(&mut a).poll(&mut Context::from_waker(&wa)), Poll::Pending);
     assert_eq!(Pin::new(&mut a).poll(&mut Context::from_waker(&wa2)), Poll::Pending);
     assert_eq!(Pin::new(&mut b).poll(&mut Context::from_waker(&wb)), Poll::Pending);
@@ -78,7 +78,7 @@ fn wakes_all_waiters_and_latest_waker() {
 fn drop_deregisters() {
     let n = CompletionNotifier::new();
     let mut a = n.subscribe();
-    let (_, w) = counting();
+    let (_, w) = countingCompletion();
     let _ = Pin::new(&mut a).poll(&mut Context::from_waker(&w));
     drop(a);
     assert!(n.shared.lock().slots.is_empty());
@@ -88,7 +88,7 @@ fn drop_deregisters() {
 fn already_terminal_is_ready_immediately() {
     let n = CompletionNotifier::new();
     let mut fut = Box::pin(n.wait_for_terminal(|| Some(7)));
-    let (_, w) = counting();
+    let (_, w) = countingCompletion();
     assert_eq!(fut.as_mut().poll(&mut Context::from_waker(&w)), Poll::Ready(7));
     drop(fut);
     assert!(n.shared.lock().slots.is_empty());
@@ -106,7 +106,7 @@ fn spurious_wakeup_rechecks() {
             None
         }
     }));
-    let (cw, w) = counting();
+    let (cw, w) = countingCompletion();
     let mut cx = Context::from_waker(&w);
     assert_eq!(fut.as_mut().poll(&mut cx), Poll::Pending);
     n.notify_all();
@@ -134,8 +134,8 @@ fn dropping_one_waiter_does_not_affect_others() {
     let n = CompletionNotifier::new();
     let mut a = n.subscribe();
     let mut b = n.subscribe();
-    let (_, wa) = counting();
-    let (cb, wb) = counting();
+    let (_, wa) = countingCompletion();
+    let (cb, wb) = countingCompletion();
     let _ = Pin::new(&mut a).poll(&mut Context::from_waker(&wa));
     let _ = Pin::new(&mut b).poll(&mut Context::from_waker(&wb));
     drop(a);
@@ -148,12 +148,12 @@ fn subscription_outlives_notifier() {
     let n = CompletionNotifier::new();
     let mut sub = n.subscribe();
     drop(n);
-    let (_, w) = counting();
+    let (_, w) = countingCompletion();
     assert_eq!(Pin::new(&mut sub).poll(&mut Context::from_waker(&w)), Poll::Pending);
 }
 
 #[test]
-fn auto_traits() {
+fn auto_traitsCompletion() {
     fn send_sync<T: Send + Sync + Unpin>() {}
     fn is_send<T: Send>(_: &T) {}
     send_sync::<CompletionNotifier>();

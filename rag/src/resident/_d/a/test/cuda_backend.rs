@@ -2,7 +2,7 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
-use super::super::gpu_subengine::fixture::{config, shared, MIB};
+use super::super::gpu_subengine::fixture::{configFixture, shared, MIBFixture};
 use super::super::gpu_subengine::{
     GpuConfig, GpuDeviceManager, GpuDeviceManagerConfig, GpuError, GpuSubengine,
 };
@@ -32,7 +32,7 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::a::resource_require
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::a::slot_layout::SlotClass;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::a::resource_lifecycle::{
-    InitRequest, LifecycleConfig, Lease, MemoryClass, ResourceLoader, ResourceRegistry,
+    InitRequest, LifecycleConfig, LeaseResource, MemoryClass, ResourceLoader, ResourceRegistry,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::a::notification_topology::NotificationTopology;
 use crate::resident::_d::_c::_b::_a::_9::a::gpu_completion::GpuCompletion;
@@ -44,7 +44,7 @@ use crate::resident::_d::_c::_b::_a::_9::a::manager_lifecycle::IndexManager;
 use crate::resident::_d::_c::_b::_a::_9::a::residency_control::IndexSpec;
 use crate::resident::_d::_c::_b::_a::_9::_8::subengine_loop::ResourceExec;
 use crate::resident::_d::_c::_b::_a::a::planner::Subengine;
-static COUNTER: AtomicUsize = AtomicUsize::new(0);
+static COUNTERCuda: AtomicUsize = AtomicUsize::new(0);
 fn real() -> Arc<CudaBackend> {
     let backend = Arc::new(CudaBackend::new());
     let devices = backend.devices().expect("CUDA driver is available");
@@ -57,11 +57,11 @@ fn retained() -> (Arc<CudaBackend>, GpuDeviceInfo) {
     backend.retain_primary_context(info.ordinal).unwrap();
     (backend, info)
 }
-fn arena(kind: ArenaKind, capacity: u64) -> Arena {
+fn arenaCuda(kind: ArenaKind, capacity: u64) -> Arena {
     Arena { kind, capacity }
 }
-fn as_dyn(backend: &Arc<CudaBackend>) -> Arc<dyn GpuBackend> {
-    Arc::clone(backend) as Arc<dyn GpuBackend>
+fn as_dyn(backend: &Arc<CudaBackend>) -> Arc<dyn GpuBackendBackend> {
+    Arc::clone(backend) as Arc<dyn GpuBackendBackend>
 }
 #[test]
 fn the_real_card_is_enumerated() {
@@ -72,7 +72,7 @@ fn the_real_card_is_enumerated() {
     assert!(! card.name.is_empty());
     assert!(card.compute_capability.major >= 5, "{card:?}");
     assert!(card.multiprocessors > 0);
-    assert!(card.total_memory > 1024 * MIB);
+    assert!(card.total_memory > 1024 * MIBFixture);
 }
 #[test]
 fn the_primary_context_is_retained_idempotently() {
@@ -130,10 +130,10 @@ fn the_stream_calls_back_when_its_work_is_done() {
 fn device_arenas_are_real_zeroed_vram() {
     let (backend, _) = retained();
     let before = backend.memory_query(0).query().unwrap().free;
-    let region = backend.reserve_arena(0, arena(ArenaKind::Weights, 256 * MIB)).unwrap();
+    let region = backend.reserve_arena(0, arenaCuda(ArenaKind::Weights, 256 * MIBFixture)).unwrap();
     let during = backend.memory_query(0).query().unwrap().free;
-    assert!(during + 200 * MIB <= before, "before {before}, during {during}");
-    assert_eq!(region.len() as u64, 256 * MIB);
+    assert!(during + 200 * MIBFixture <= before, "before {before}, during {during}");
+    assert_eq!(region.len() as u64, 256 * MIBFixture);
     let mut probe = vec![0xAAu8; 4096];
     region.read(1000, &mut probe).unwrap();
     assert!(probe.iter().all(| b | * b == 0));
@@ -147,13 +147,13 @@ fn device_arenas_are_real_zeroed_vram() {
     assert!(region.read(last, & mut [0u8; 1]).is_err());
     drop(region);
     let after = backend.memory_query(0).query().unwrap().free;
-    assert!(after + 100 * MIB >= before, "before {before}, after {after}");
+    assert!(after + 100 * MIBFixture >= before, "before {before}, after {after}");
 }
 #[test]
 fn host_arenas_are_pinned_memory() {
     let (backend, _) = retained();
     for kind in [ArenaKind::Staging, ArenaKind::MappedHost] {
-        let region = backend.reserve_arena(0, arena(kind, MIB)).unwrap();
+        let region = backend.reserve_arena(0, arenaCuda(kind, MIBFixture)).unwrap();
         let mut zero = [1u8; 16];
         region.read(0, &mut zero).unwrap();
         assert_eq!(zero, [0u8; 16]);
@@ -161,17 +161,17 @@ fn host_arenas_are_pinned_memory() {
         let mut back = [0u8; 6];
         region.read(100, &mut back).unwrap();
         assert_eq!(& back, b"pinned");
-        assert!(region.write(MIB as usize - 2, & [1, 2, 3]).is_err());
+        assert!(region.write(MIBFixture as usize - 2, & [1, 2, 3]).is_err());
     }
-    let empty = backend.reserve_arena(0, arena(ArenaKind::Staging, 0)).unwrap();
+    let empty = backend.reserve_arena(0, arenaCuda(ArenaKind::Staging, 0)).unwrap();
     assert!(empty.is_empty());
-    let empty = backend.reserve_arena(0, arena(ArenaKind::Workspace, 0)).unwrap();
+    let empty = backend.reserve_arena(0, arenaCuda(ArenaKind::Workspace, 0)).unwrap();
     assert!(empty.is_empty());
 }
 #[test]
 fn a_write_becomes_visible_and_its_event_completes() {
     let (backend, _) = retained();
-    let region = backend.reserve_arena(0, arena(ArenaKind::IndexSegments, MIB)).unwrap();
+    let region = backend.reserve_arena(0, arenaCuda(ArenaKind::IndexSegments, MIBFixture)).unwrap();
     let handle = RegionHandle::new(
             ArenaKind::IndexSegments,
             256,
@@ -201,7 +201,7 @@ fn device_addresses_follow_the_region_offsets() {
         Generation::INITIAL).unwrap()).is_none()
     );
     let _region = backend
-        .reserve_arena(0, arena(ArenaKind::IndexSegments, MIB))
+        .reserve_arena(0, arenaCuda(ArenaKind::IndexSegments, MIBFixture))
         .unwrap();
     let at = |offset: u64| {
         let handle = RegionHandle::new(
@@ -217,10 +217,10 @@ fn device_addresses_follow_the_region_offsets() {
     assert_ne!(base, 0);
     assert_eq!(at(4096), base + 4096);
     let beyond = RegionHandle::new(
-            ArenaKind::IndexSegments,
-            MIB,
-            256,
-            Generation::INITIAL,
+        ArenaKind::IndexSegments,
+        MIBFixture,
+        256,
+        Generation::INITIAL,
         )
         .unwrap();
     assert!(backend.device_base(0, & beyond).is_none());
@@ -232,7 +232,7 @@ fn device_addresses_follow_the_region_offsets() {
 fn kernel_tables_alternate_between_two_halves() {
     let (backend, _) = retained();
     let region = backend
-        .reserve_arena(0, arena(ArenaKind::ParameterBlock, 4096))
+        .reserve_arena(0, arenaCuda(ArenaKind::ParameterBlock, 4096))
         .unwrap();
     let mut lane = Lane::new(
         LaneConfig::preset(LaneKind::Update, DeviceHandle::Gpu(0)),
@@ -258,7 +258,7 @@ fn kernel_tables_alternate_between_two_halves() {
 #[test]
 fn the_table_sink_writes_into_the_segment_arena() {
     let (backend, _) = retained();
-    let region = backend.reserve_arena(0, arena(ArenaKind::IndexSegments, MIB)).unwrap();
+    let region = backend.reserve_arena(0, arenaCuda(ArenaKind::IndexSegments, MIBFixture)).unwrap();
     let sink = backend.table_sink(0);
     let handle = RegionHandle::new(
             ArenaKind::IndexSegments,
@@ -272,10 +272,10 @@ fn the_table_sink_writes_into_the_segment_arena() {
     region.read(512, &mut back).unwrap();
     assert_eq!(back, [7u8; 64]);
     let beyond = RegionHandle::new(
-            ArenaKind::IndexSegments,
-            MIB - 8,
-            8,
-            Generation::INITIAL,
+        ArenaKind::IndexSegments,
+        MIBFixture - 8,
+        8,
+        Generation::INITIAL,
         )
         .unwrap();
     assert!(sink.write_visible(& beyond, & [0u8; 16]).is_err());
@@ -297,7 +297,7 @@ fn an_unretained_device_fails_every_write() {
         .unwrap();
     assert!(backend.table_sink(0).write_visible(& handle, & [1]).is_err());
     assert!(backend.write_visible(0, & handle, 0, & [1]).is_err());
-    assert!(backend.reserve_arena(0, arena(ArenaKind::Weights, 16)).is_err());
+    assert!(backend.reserve_arena(0, arenaCuda(ArenaKind::Weights, 16)).is_err());
 }
 fn real_manager() -> (Arc<CudaBackend>, GpuDeviceManager) {
     let backend = real();
@@ -306,7 +306,7 @@ fn real_manager() -> (Arc<CudaBackend>, GpuDeviceManager) {
             shared(),
             GpuDeviceManagerConfig {
                 devices: None,
-                gpu: config(),
+                gpu: configFixture(),
             },
         )
         .unwrap();
@@ -342,7 +342,7 @@ fn activation_reserves_real_arenas_and_creates_five_real_lanes() {
     sub.activate().unwrap();
     sub.activate().unwrap();
     assert!(sub.core().is_active());
-    let caps = config().arenas;
+    let caps = configFixture().arenas;
     for kind in ArenaKind::ALL {
         let region = sub.vram().arena_region(kind).unwrap();
         assert_eq!(region.len() as u64, caps.get(kind), "{kind:?}");
@@ -368,14 +368,14 @@ fn an_oversized_configuration_is_rejected_by_the_real_budget() {
     let backend = real();
     backend.retain_primary_context(0).unwrap();
     let info = backend.devices().unwrap().remove(0);
-    let mut cfg = config();
-    cfg.arenas.set(ArenaKind::Weights, info.total_memory + MIB);
+    let mut cfg = configFixture();
+    cfg.arenas.set(ArenaKind::Weights, info.total_memory + MIBFixture);
     let sub = GpuSubengine::new(info, as_dyn(&backend), shared(), cfg).unwrap();
     let err = sub.activate().unwrap_err();
     assert!(err.contains("Budget"), "{err}");
     assert!(! sub.vram().arenas_ready());
 }
-fn write_weights(path: &std::path::Path) {
+fn write_weightsCuda(path: &std::path::Path) {
     let tensors: [(&str, usize); 3] = [("a", 100), ("b", 10), ("c", 64)];
     let mut header = String::from("{");
     let mut data: Vec<u8> = Vec::new();
@@ -407,10 +407,10 @@ fn write_weights(path: &std::path::Path) {
 }
 #[test]
 fn weights_are_copied_into_vram_and_freed_with_the_set() {
-    let n = COUNTER.fetch_add(1, Ordering::SeqCst);
+    let n = COUNTERCuda.fetch_add(1, Ordering::SeqCst);
     let path = std::env::temp_dir()
         .join(format!("cuda_backend_{}_{n}.safetensors", std::process::id()));
-    write_weights(&path);
+    write_weightsCuda(&path);
     let file = WeightFile::open(&path).unwrap();
     let (_backend, sub) = real_subengine();
     let set = sub.vram().stage_weights(&file, &|_| true).unwrap();
@@ -428,7 +428,7 @@ fn weights_are_copied_into_vram_and_freed_with_the_set() {
     assert_eq!(sub.vram().weights_used(), 0);
     let _ = std::fs::remove_file(path);
 }
-fn index_spec() -> IndexSpec {
+fn index_specCuda() -> IndexSpec {
     IndexSpec {
         class: SlotClass::custom(2).unwrap(),
         dim: 4,
@@ -436,7 +436,7 @@ fn index_spec() -> IndexSpec {
         segment_bytes: 1024,
     }
 }
-fn vector(id: u64) -> Vec<u8> {
+fn vectorCuda(id: u64) -> Vec<u8> {
     (0..8).flat_map(|i| (id as f32 * 10.0 + i as f32).to_le_bytes()).collect()
 }
 #[test]
@@ -447,10 +447,10 @@ fn index_entries_arrive_in_the_vram_of_the_card() {
     let manager = Arc::new(IndexManager::new(id.clone()));
     let index = ReferenceIndex::new_shared(DType::F32);
     assert!(manager.attach(Arc::clone(& index) as Arc < dyn Index >));
-    let memory = sub.attach_index(id.clone(), manager, index_spec()).unwrap();
+    let memory = sub.attach_index(id.clone(), manager, index_specCuda()).unwrap();
     let ids: Vec<EntryId> = (1..=6).map(EntryId).collect();
     for entry in &ids {
-        let bytes = vector(entry.0);
+        let bytes = vectorCuda(entry.0);
         index
             .write(
                 *entry,
@@ -469,7 +469,7 @@ fn index_entries_arrive_in_the_vram_of_the_card() {
     let mut arena = vec![0u8; region.len()];
     region.read(0, &mut arena).unwrap();
     for entry in &ids {
-        let bytes = vector(entry.0);
+        let bytes = vectorCuda(entry.0);
         assert!(
             arena.windows(bytes.len()).any(| w | w == bytes.as_slice()), "entry {}",
             entry.0
@@ -485,9 +485,9 @@ fn the_kernel_table_of_an_index_is_written_to_vram() {
     let manager = Arc::new(IndexManager::new(id.clone()));
     let index = ReferenceIndex::new_shared(DType::F32);
     assert!(manager.attach(Arc::clone(& index) as Arc < dyn Index >));
-    let memory = sub.attach_index(id.clone(), manager, index_spec()).unwrap();
+    let memory = sub.attach_index(id.clone(), manager, index_specCuda()).unwrap();
     for entry in 1..=3u64 {
-        let bytes = vector(entry);
+        let bytes = vectorCuda(entry);
         index
             .write(
                 EntryId(entry),
@@ -511,8 +511,8 @@ fn the_kernel_table_of_an_index_is_written_to_vram() {
     region.read(0, &mut head).unwrap();
     assert!(head.iter().any(| b | * b != 0), "the table is empty");
 }
-struct Job;
-impl BatchPayload for Job {
+struct JobCuda;
+impl BatchPayload for JobCuda {
     fn batch_key(&self) -> Option<BatchKey> {
         None
     }
@@ -520,10 +520,10 @@ impl BatchPayload for Job {
         &[]
     }
 }
-struct Meta {
+struct MetaCuda {
     requirements: ResourceRequirements,
 }
-impl BatchMeta for Meta {
+impl BatchMeta for MetaCuda {
     fn batch_key(&self) -> Option<BatchKey> {
         None
     }
@@ -531,7 +531,7 @@ impl BatchMeta for Meta {
         &[]
     }
 }
-impl HasResourceRequirements for Meta {
+impl HasResourceRequirements for MetaCuda {
     fn resource_requirements(&self) -> &ResourceRequirements {
         &self.requirements
     }
@@ -542,8 +542,8 @@ struct Recorder {
     collects: AtomicUsize,
     streams: AtomicUsize,
 }
-impl BatchRunner<Job> for Recorder {
-    fn run(&self, lane: &mut Lane, _batch: &mut ExecBatch<Job>) -> Launch {
+impl BatchRunner<JobCuda> for Recorder {
+    fn run(&self, lane: &mut Lane, _batch: &mut ExecBatch<JobCuda>) -> Launch {
         self.runs.fetch_add(1, Ordering::SeqCst);
         if lane.stream().is_some() {
             self.streams.fetch_add(1, Ordering::SeqCst);
@@ -553,7 +553,7 @@ impl BatchRunner<Job> for Recorder {
     fn collect(
         &self,
         _lane: &mut Lane,
-        _batch: ExecBatch<Job>,
+        _batch: ExecBatch<JobCuda>,
         result: Result<
             (),
             crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::device_lane_event::EventError,
@@ -563,10 +563,10 @@ impl BatchRunner<Job> for Recorder {
         self.collects.fetch_add(1, Ordering::SeqCst);
     }
 }
-type Res = LaneResource<Meta, Job>;
-struct OnceLoader(Mutex<Option<Arc<Res>>>);
-impl ResourceLoader<Res> for OnceLoader {
-    fn load(&self) -> Result<Res, String> {
+type ResCuda = LaneResource<MetaCuda, JobCuda>;
+struct OnceLoaderCuda(Mutex<Option<Arc<ResCuda>>>);
+impl ResourceLoader<ResCuda> for OnceLoaderCuda {
+    fn load(&self) -> Result<ResCuda, String> {
         let arc = lock(&self.0).take().ok_or("loaded twice")?;
         Arc::try_unwrap(arc).map_err(|_| "resource is shared".to_string())
     }
@@ -584,21 +584,21 @@ fn a_batch_runs_on_real_streams_and_finishes_through_the_stream_callback() {
     );
     let notifier = topology.notifier(0).unwrap();
     let completion = Arc::new(GpuCompletion::new(notifier.clone()));
-    let own: Arc<Queue<Meta, Job, (), ()>> = Arc::new(Queue::new());
+    let own: Arc<Queue<MetaCuda, JobCuda, (), ()>> = Arc::new(Queue::new());
     let runner = Arc::new(Recorder::default());
     let resource = sub
         .build_lane_resource(
             LaneResourceConfig {
                 own: Arc::clone(&own),
                 shared: None,
-                filter: Arc::new(|_: &Meta| true),
+                filter: Arc::new(|_: &MetaCuda| true),
                 completion: Some(Arc::clone(&completion)),
                 limit: BatchLimit::Tasks(4),
                 notifier,
                 kind: ResourceKind::Scorer,
                 device: DeviceHandle::Gpu(0),
             },
-            Arc::clone(&runner) as Arc<dyn BatchRunner<Job>>,
+            Arc::clone(&runner) as Arc<dyn BatchRunner<JobCuda>>,
         )
         .unwrap();
     assert_eq!(resource.lane_count(), 2);
@@ -616,7 +616,7 @@ fn a_batch_runs_on_real_streams_and_finishes_through_the_stream_callback() {
         .register(
             "lanes".to_string(),
             MemoryClass::Ram,
-            Arc::new(OnceLoader(Mutex::new(Some(resource)))),
+            Arc::new(OnceLoaderCuda(Mutex::new(Some(resource)))),
         )
         .unwrap();
     let now = Instant::now();
@@ -624,19 +624,19 @@ fn a_batch_runs_on_real_streams_and_finishes_through_the_stream_callback() {
         panic!("load not started");
     };
     ticket.run(now).unwrap();
-    let lease = |registry: &ResourceRegistry<Res>| -> Lease<Res> {
+    let lease = |registry: &ResourceRegistry<ResCuda>| -> LeaseResource<ResCuda> {
         match registry.request_init("lanes", 2, Instant::now()) {
             InitRequest::Ready(lease) => lease,
             _ => panic!("not ready"),
         }
     };
-    let meta = Meta {
+    let meta = MetaCuda {
         requirements: ResourceRequirements::new(
             ResourceKind::Scorer,
             ExecutionEnvironment::Any,
         ),
     };
-    let task = own.push(meta, Job);
+    let task = own.push(meta, JobCuda);
     let claim = own.take().expect("queue is empty");
     let held = lease(&registry);
     let resource = Arc::clone(held.handle());
@@ -658,7 +658,7 @@ fn a_batch_runs_on_real_streams_and_finishes_through_the_stream_callback() {
     assert!(woken.load(Ordering::SeqCst) >= 1);
     assert_eq!(
         task.state(), crate
-        ::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::queue::State::Succeeded
+        ::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::queue::StateQueue::Succeeded
     );
 }
 #[test]
@@ -669,16 +669,16 @@ fn lane_resources_get_streams_of_their_own() {
     let build = |device: DeviceHandle| {
         sub.build_lane_resource(
             LaneResourceConfig {
-                own: Arc::new(Queue::<Meta, Job, (), ()>::new()),
+                own: Arc::new(Queue::<MetaCuda, JobCuda, (), ()>::new()),
                 shared: None,
-                filter: Arc::new(|_: &Meta| true),
+                filter: Arc::new(|_: &MetaCuda| true),
                 completion: Some(Arc::new(GpuCompletion::new(notifier.clone()))),
                 limit: BatchLimit::Tasks(1),
                 notifier: notifier.clone(),
                 kind: ResourceKind::Scorer,
                 device,
             },
-            Arc::new(Recorder::default()) as Arc<dyn BatchRunner<Job>>,
+            Arc::new(Recorder::default()) as Arc<dyn BatchRunner<JobCuda>>,
         )
     };
     assert!(matches!(build(DeviceHandle::Cpu), Err(GpuError::InvalidConfig(_))));

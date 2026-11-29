@@ -1,7 +1,7 @@
 use super::*;
 use std::collections::hash_map::DefaultHasher;
 use std::collections::BTreeSet;
-fn hash_of(s: &EntrySet) -> u64 {
+fn hash_ofScopes(s: &EntrySet) -> u64 {
     let mut h = DefaultHasher::new();
     s.hash(&mut h);
     h.finish()
@@ -84,7 +84,7 @@ fn bitmap_equals_ranges() {
         len: ids.len() as u128,
     };
     assert_eq!(a, b);
-    assert_eq!(hash_of(& a), hash_of(& b));
+    assert_eq!(hash_ofScopes(& a), hash_ofScopes(& b));
     assert_eq!(a.iter().collect::< Vec < _ >> (), ids);
     assert_eq!(a.runs().len(), ids.len());
     assert!(a.contains(3) && ! a.contains(4));

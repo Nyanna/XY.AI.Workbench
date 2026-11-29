@@ -7,7 +7,7 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::a::kernel_register::{
 };
 static NEXT_JOB: AtomicU64 = AtomicU64::new(0);
 #[derive(Debug, Clone)]
-pub struct NvccCompiler {
+pub struct NvccCompilerNvcc {
     nvcc: PathBuf,
     work_dir: PathBuf,
 }
@@ -19,12 +19,12 @@ impl Drop for Scratch {
         }
     }
 }
-fn unavailable(e: impl ToString) -> CompilerError {
+fn unavailableNvcc(e: impl ToString) -> CompilerError {
     CompilerError::Unavailable(e.to_string())
 }
-impl NvccCompiler {
+impl NvccCompilerNvcc {
     pub fn new(nvcc: impl Into<PathBuf>, work_dir: impl Into<PathBuf>) -> Self {
-        NvccCompiler {
+        NvccCompilerNvcc {
             nvcc: nvcc.into(),
             work_dir: work_dir.into(),
         }
@@ -45,10 +45,10 @@ impl NvccCompiler {
                     .filter(|o| o.status.success())
                     .map(|_| PathBuf::from("nvcc"))
             })?;
-        Some(NvccCompiler::new(nvcc, work_dir))
+        Some(NvccCompilerNvcc::new(nvcc, work_dir))
     }
 }
-impl KernelCompiler for NvccCompiler {
+impl KernelCompiler for NvccCompilerNvcc {
     fn compile(&self, req: &CompileRequest) -> Result<CodeImage, CompilerError> {
         let name = &req.file_name;
         if name.is_empty() || name == "." || name == ".." || name.contains(['/', '\\']) {
@@ -60,14 +60,14 @@ impl KernelCompiler for NvccCompiler {
             CodeKind::Ptx => ("-ptx", "ptx", req.arch.replacen("sm_", "compute_", 1)),
             CodeKind::Cubin => ("-cubin", "cubin", req.arch.clone()),
         };
-        std::fs::create_dir_all(&self.work_dir).map_err(unavailable)?;
+        std::fs::create_dir_all(&self.work_dir).map_err(unavailableNvcc)?;
         let job = format!(
             "{}_{}_{name}", std::process::id(), NEXT_JOB.fetch_add(1, Ordering::Relaxed)
         );
         let src = self.work_dir.join(&job);
         let out = self.work_dir.join(format!("{job}.{ext}"));
         let _scratch = Scratch(vec![src.clone(), out.clone()]);
-        std::fs::write(&src, &req.source).map_err(unavailable)?;
+        std::fs::write(&src, &req.source).map_err(unavailableNvcc)?;
         let output = Command::new(&self.nvcc)
             .args(["-x", "cu", mode])
             .arg(format!("-arch={arch}"))
@@ -75,7 +75,7 @@ impl KernelCompiler for NvccCompiler {
             .arg(&out)
             .arg(&src)
             .output()
-            .map_err(unavailable)?;
+            .map_err(unavailableNvcc)?;
         if !output.status.success() {
             let mut log = String::from_utf8_lossy(&output.stderr).into_owned();
             if log.trim().is_empty() {
@@ -83,7 +83,7 @@ impl KernelCompiler for NvccCompiler {
             }
             return Err(CompilerError::Failed { log });
         }
-        let bytes = std::fs::read(&out).map_err(unavailable)?;
+        let bytes = std::fs::read(&out).map_err(unavailableNvcc)?;
         Ok(CodeImage { kind: req.kind, bytes })
     }
 }

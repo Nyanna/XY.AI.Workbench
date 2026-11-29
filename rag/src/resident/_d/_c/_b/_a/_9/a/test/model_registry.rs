@@ -9,39 +9,39 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::a::resource_lifecycle::{
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::model_descriptor::Pooling;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::layout::DType;
-const HIDDEN: usize = 16;
-const LAYERS: usize = 2;
-const HEADS: usize = 2;
-const INTERMEDIATE: usize = 32;
-const VOCAB: usize = 50;
-const MAX_POS: usize = 32;
-const SEQ: usize = 16;
-static COUNTER: AtomicUsize = AtomicUsize::new(0);
+const HIDDENModel: usize = 16;
+const LAYERSModel: usize = 2;
+const HEADSModel: usize = 2;
+const INTERMEDIATEModel: usize = 32;
+const VOCABModel: usize = 50;
+const MAX_POSModel: usize = 32;
+const SEQModel: usize = 16;
+static COUNTERModel: AtomicUsize = AtomicUsize::new(0);
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncModelRegistry() {
     fn assert_send_sync<T: Send + Sync + 'static>() {}
     assert_send_sync::<LoadedEncoder>();
     assert_send_sync::<ModelRegistry>();
     assert_send_sync::<EncoderResource>();
     assert_send_sync::<RegistryError>();
 }
-struct TestDir(PathBuf);
-impl TestDir {
-    fn new() -> TestDir {
-        let n = COUNTER.fetch_add(1, Ordering::SeqCst);
+struct TestDirModel(PathBuf);
+impl TestDirModel {
+    fn new() -> TestDirModel {
+        let n = COUNTERModel.fetch_add(1, Ordering::SeqCst);
         let path = std::env::temp_dir()
             .join(format!("model_registry_{}_{n}", std::process::id()));
         std::fs::create_dir_all(&path).unwrap();
-        TestDir(path)
+        TestDirModel(path)
     }
 }
-impl Drop for TestDir {
+impl Drop for TestDirModel {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.0);
     }
 }
-struct Rng(u64);
-impl Rng {
+struct RngModel(u64);
+impl RngModel {
     fn next(&mut self) -> f32 {
         self.0 = self
             .0
@@ -50,35 +50,35 @@ impl Rng {
         ((self.0 >> 40) as f32 / (1u64 << 24) as f32 - 0.5) * 0.4
     }
 }
-fn tensor_shapes() -> Vec<(String, Vec<usize>)> {
+fn tensor_shapesModel() -> Vec<(String, Vec<usize>)> {
     let mut v: Vec<(String, Vec<usize>)> = vec![
-        ("embeddings.word_embeddings.weight".into(), vec![VOCAB, HIDDEN]),
-        ("embeddings.position_embeddings.weight".into(), vec![MAX_POS, HIDDEN]),
-        ("embeddings.token_type_embeddings.weight".into(), vec![2, HIDDEN]),
-        ("embeddings.LayerNorm.weight".into(), vec![HIDDEN]),
-        ("embeddings.LayerNorm.bias".into(), vec![HIDDEN]),
+        ("embeddings.word_embeddings.weight".into(), vec![VOCABModel, HIDDENModel]),
+        ("embeddings.position_embeddings.weight".into(), vec![MAX_POSModel, HIDDENModel]),
+        ("embeddings.token_type_embeddings.weight".into(), vec![2, HIDDENModel]),
+        ("embeddings.LayerNorm.weight".into(), vec![HIDDENModel]),
+        ("embeddings.LayerNorm.bias".into(), vec![HIDDENModel]),
     ];
-    for i in 0..LAYERS {
+    for i in 0..LAYERSModel {
         let dense = [
-            ("attention.self.query", HIDDEN, HIDDEN),
-            ("attention.self.key", HIDDEN, HIDDEN),
-            ("attention.self.value", HIDDEN, HIDDEN),
-            ("attention.output.dense", HIDDEN, HIDDEN),
-            ("intermediate.dense", INTERMEDIATE, HIDDEN),
-            ("output.dense", HIDDEN, INTERMEDIATE),
+            ("attention.self.query", HIDDENModel, HIDDENModel),
+            ("attention.self.key", HIDDENModel, HIDDENModel),
+            ("attention.self.value", HIDDENModel, HIDDENModel),
+            ("attention.output.dense", HIDDENModel, HIDDENModel),
+            ("intermediate.dense", INTERMEDIATEModel, HIDDENModel),
+            ("output.dense", HIDDENModel, INTERMEDIATEModel),
         ];
         for (part, out, inp) in dense {
             v.push((format!("encoder.layer.{i}.{part}.weight"), vec![out, inp]));
             v.push((format!("encoder.layer.{i}.{part}.bias"), vec![out]));
         }
         for part in ["attention.output.LayerNorm", "output.LayerNorm"] {
-            v.push((format!("encoder.layer.{i}.{part}.weight"), vec![HIDDEN]));
-            v.push((format!("encoder.layer.{i}.{part}.bias"), vec![HIDDEN]));
+            v.push((format!("encoder.layer.{i}.{part}.weight"), vec![HIDDENModel]));
+            v.push((format!("encoder.layer.{i}.{part}.bias"), vec![HIDDENModel]));
         }
     }
     v
 }
-fn write_safetensors(path: &Path, tensors: &[(String, Vec<usize>, Vec<f32>)]) {
+fn write_safetensorsModel(path: &Path, tensors: &[(String, Vec<usize>, Vec<f32>)]) {
     let mut header = String::from("{");
     let mut data: Vec<u8> = Vec::new();
     for (i, (name, shape, values)) in tensors.iter().enumerate() {
@@ -107,9 +107,9 @@ fn write_safetensors(path: &Path, tensors: &[(String, Vec<usize>, Vec<f32>)]) {
     file.extend_from_slice(&data);
     std::fs::write(path, file).unwrap();
 }
-fn weights() -> Vec<(String, Vec<usize>, Vec<f32>)> {
-    let mut rng = Rng(42);
-    tensor_shapes()
+fn weightsModel() -> Vec<(String, Vec<usize>, Vec<f32>)> {
+    let mut rng = RngModel(42);
+    tensor_shapesModel()
         .into_iter()
         .map(|(name, shape)| {
             let n: usize = shape.iter().product();
@@ -121,26 +121,26 @@ fn weights() -> Vec<(String, Vec<usize>, Vec<f32>)> {
         })
         .collect()
 }
-fn config_json() -> serde_json::Value {
+fn config_jsonModel() -> serde_json::Value {
     json!(
-        { "model_type" : "bert", "hidden_size" : HIDDEN, "num_hidden_layers" : LAYERS,
-        "num_attention_heads" : HEADS, "intermediate_size" : INTERMEDIATE, "vocab_size" :
-        VOCAB, "max_position_embeddings" : MAX_POS, "hidden_act" : "gelu",
+        { "model_type" : "bert", "hidden_size" : HIDDENModel, "num_hidden_layers" : LAYERSModel,
+        "num_attention_heads" : HEADSModel, "intermediate_size" : INTERMEDIATEModel, "vocab_size" :
+        VOCABModel, "max_position_embeddings" : MAX_POSModel, "hidden_act" : "gelu",
         "layer_norm_eps" : 1e-12, "type_vocab_size" : 2 }
     )
 }
-struct Fixture {
-    _dir: TestDir,
+struct FixtureModel {
+    _dir: TestDirModel,
     desc: ModelDescriptor,
 }
-fn fixture() -> Fixture {
-    let dir = TestDir::new();
-    std::fs::write(dir.0.join("config.json"), config_json().to_string()).unwrap();
-    write_safetensors(&dir.0.join("model.safetensors"), &weights());
+fn fixtureModel() -> FixtureModel {
+    let dir = TestDirModel::new();
+    std::fs::write(dir.0.join("config.json"), config_jsonModel().to_string()).unwrap();
+    write_safetensorsModel(&dir.0.join("model.safetensors"), &weightsModel());
     let mut desc = ModelDescriptor::e5_small_default(&dir.0, DType::F32);
-    desc.dimension = HIDDEN;
-    desc.max_seq_len = SEQ;
-    Fixture { _dir: dir, desc }
+    desc.dimension = HIDDENModel;
+    desc.max_seq_len = SEQModel;
+    FixtureModel { _dir: dir, desc }
 }
 struct CountingFactory {
     calls: Arc<AtomicUsize>,
@@ -160,8 +160,8 @@ impl EncoderFactory for CountingFactory {
         }
     }
 }
-fn counting(
-    fx: &Fixture,
+fn countingModel(
+    fx: &FixtureModel,
     fail: Option<&str>,
 ) -> (Arc<CountingFactory>, Arc<AtomicUsize>) {
     let calls = Arc::new(AtomicUsize::new(0));
@@ -172,21 +172,21 @@ fn counting(
     });
     (factory, calls)
 }
-fn custom_descriptor(fx: &Fixture) -> ModelDescriptor {
+fn custom_descriptor(fx: &FixtureModel) -> ModelDescriptor {
     let mut desc = fx.desc.clone();
     desc.architecture = "custom".to_string();
     desc
 }
 fn registry_with_custom(
-    fx: &Fixture,
+    fx: &FixtureModel,
     fail: Option<&str>,
 ) -> (ModelRegistry, Arc<AtomicUsize>) {
-    let (factory, calls) = counting(fx, fail);
+    let (factory, calls) = countingModel(fx, fail);
     let mut registry = ModelRegistry::new();
     registry.register_architecture("custom", factory);
     (registry, calls)
 }
-fn expect_err(result: Result<LoadedEncoder, RegistryError>) -> RegistryError {
+fn expect_errModel(result: Result<LoadedEncoder, RegistryError>) -> RegistryError {
     match result {
         Ok(_) => panic!("expected an error"),
         Err(e) => e,
@@ -219,9 +219,9 @@ fn with_builtin_contains_only_bert() {
 }
 #[test]
 fn registration_returns_replaced_factory() {
-    let fx = fixture();
-    let (first, _) = counting(&fx, None);
-    let (second, _) = counting(&fx, None);
+    let fx = fixtureModel();
+    let (first, _) = countingModel(&fx, None);
+    let (second, _) = countingModel(&fx, None);
     let first: Arc<dyn EncoderFactory> = first;
     let second: Arc<dyn EncoderFactory> = second;
     let mut registry = ModelRegistry::new();
@@ -234,10 +234,10 @@ fn registration_returns_replaced_factory() {
 }
 #[test]
 fn architectures_are_sorted_and_lookup_is_case_sensitive() {
-    let fx = fixture();
+    let fx = fixtureModel();
     let mut registry = ModelRegistry::new();
     for id in ["zeta", "alpha", "Mid"] {
-        registry.register_architecture(id, counting(&fx, None).0);
+        registry.register_architecture(id, countingModel(&fx, None).0);
     }
     assert_eq!(registry.architectures(), vec!["Mid", "alpha", "zeta"]);
     assert!(registry.supports_architecture("alpha"));
@@ -246,13 +246,13 @@ fn architectures_are_sorted_and_lookup_is_case_sensitive() {
 }
 #[test]
 fn registration_does_not_call_the_factory() {
-    let fx = fixture();
+    let fx = fixtureModel();
     let (registry, calls) = registry_with_custom(&fx, None);
     assert!(registry.supports_architecture("custom"));
     assert_eq!(calls.load(Ordering::SeqCst), 0);
 }
 #[test]
-fn error_display_strings() {
+fn error_display_stringsModel() {
     assert_eq!(
         RegistryError::UnsupportedArchitecture("foo".into()).to_string(),
         "nicht unterstützte Architektur: foo"
@@ -268,60 +268,60 @@ fn error_display_strings() {
 }
 #[test]
 fn load_returns_descriptor_class_and_encoder() {
-    let fx = fixture();
+    let fx = fixtureModel();
     let (registry, calls) = registry_with_custom(&fx, None);
     let desc = custom_descriptor(&fx);
     let loaded = registry.load_encoder(&desc, DeviceClass::Cpu).ok().unwrap();
     assert_eq!(loaded.descriptor(), & desc);
     assert_eq!(loaded.device_class(), DeviceClass::Cpu);
-    assert_eq!(loaded.encoder().output_dim(), HIDDEN);
+    assert_eq!(loaded.encoder().output_dim(), HIDDENModel);
     assert_eq!(loaded.encoder().storage_dtype(), DType::F32);
     assert_eq!(calls.load(Ordering::SeqCst), 1);
 }
 #[test]
 fn invalid_descriptor_fails_before_the_factory() {
-    let fx = fixture();
+    let fx = fixtureModel();
     let (registry, calls) = registry_with_custom(&fx, None);
     let mut desc = custom_descriptor(&fx);
     desc.dimension = 0;
     let expected = desc.validate().err().unwrap();
-    let e = expect_err(registry.load_encoder(&desc, DeviceClass::Cpu));
+    let e = expect_errModel(registry.load_encoder(&desc, DeviceClass::Cpu));
     assert_eq!(e, RegistryError::Config(expected));
     assert_eq!(calls.load(Ordering::SeqCst), 0);
 }
 #[test]
 fn validation_wins_over_unknown_architecture() {
-    let fx = fixture();
+    let fx = fixtureModel();
     let mut desc = custom_descriptor(&fx);
     desc.architecture = "unknown".to_string();
     desc.max_seq_len = 0;
-    let e = expect_err(ModelRegistry::new().load_encoder(&desc, DeviceClass::Cpu));
+    let e = expect_errModel(ModelRegistry::new().load_encoder(&desc, DeviceClass::Cpu));
     assert!(matches!(e, RegistryError::Config(_)));
 }
 #[test]
 fn unknown_architecture_names_the_id() {
-    let fx = fixture();
+    let fx = fixtureModel();
     let mut desc = fx.desc.clone();
     desc.architecture = "mystery".to_string();
-    let e = expect_err(ModelRegistry::new().load_encoder(&desc, DeviceClass::Cpu));
+    let e = expect_errModel(ModelRegistry::new().load_encoder(&desc, DeviceClass::Cpu));
     assert_eq!(e, RegistryError::UnsupportedArchitecture("mystery".to_string()));
     assert!(e.to_string().contains("mystery"));
 }
 #[test]
 fn empty_architecture_is_unsupported() {
-    let fx = fixture();
+    let fx = fixtureModel();
     let mut desc = fx.desc.clone();
     desc.architecture = String::new();
-    let e = expect_err(
+    let e = expect_errModel(
         ModelRegistry::with_builtin().load_encoder(&desc, DeviceClass::Cpu),
     );
     assert_eq!(e, RegistryError::UnsupportedArchitecture(String::new()));
 }
 #[test]
 fn factory_error_becomes_load_error() {
-    let fx = fixture();
+    let fx = fixtureModel();
     let (registry, calls) = registry_with_custom(&fx, Some("kein Speicher"));
-    let e = expect_err(registry.load_encoder(&custom_descriptor(&fx), DeviceClass::Cpu));
+    let e = expect_errModel(registry.load_encoder(&custom_descriptor(&fx), DeviceClass::Cpu));
     assert_eq!(
         e, RegistryError::Load { architecture : "custom".into(), reason : "kein Speicher"
         .into() }
@@ -335,7 +335,7 @@ fn factory_panic_is_not_caught() {
         panic!("boom")
     };
     registry.register_architecture("custom", Arc::new(boom));
-    let fx = fixture();
+    let fx = fixtureModel();
     let desc = custom_descriptor(&fx);
     let outcome = catch_unwind(
         AssertUnwindSafe(|| registry.load_encoder(&desc, DeviceClass::Cpu).is_ok()),
@@ -344,7 +344,7 @@ fn factory_panic_is_not_caught() {
 }
 #[test]
 fn closure_factory_receives_descriptor_and_class() {
-    let fx = fixture();
+    let fx = fixtureModel();
     let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
     let source = fx.desc.clone();
     let log = Arc::clone(&seen);
@@ -359,30 +359,30 @@ fn closure_factory_receives_descriptor_and_class() {
 }
 #[test]
 fn output_dimension_is_not_checked_against_the_descriptor() {
-    let fx = fixture();
+    let fx = fixtureModel();
     let (registry, _) = registry_with_custom(&fx, None);
     let mut desc = custom_descriptor(&fx);
-    desc.dimension = HIDDEN + 5;
+    desc.dimension = HIDDENModel + 5;
     let loaded = registry.load_encoder(&desc, DeviceClass::Cpu).ok().unwrap();
-    assert_eq!(loaded.encoder().output_dim(), HIDDEN);
-    assert_eq!(loaded.descriptor().dimension, HIDDEN + 5);
+    assert_eq!(loaded.encoder().output_dim(), HIDDENModel);
+    assert_eq!(loaded.descriptor().dimension, HIDDENModel + 5);
 }
 #[test]
 fn builtin_bert_loads_on_cpu() {
-    let fx = fixture();
+    let fx = fixtureModel();
     let loaded = ModelRegistry::with_builtin()
         .load_encoder(&fx.desc, DeviceClass::Cpu)
         .ok()
         .unwrap();
-    assert_eq!(loaded.encoder().output_dim(), HIDDEN);
+    assert_eq!(loaded.encoder().output_dim(), HIDDENModel);
     assert_eq!(loaded.descriptor(), & fx.desc);
 }
 #[test]
 fn builtin_bert_rejects_cls_pooling() {
-    let fx = fixture();
+    let fx = fixtureModel();
     let mut desc = fx.desc.clone();
     desc.pooling = Pooling::Cls;
-    let e = expect_err(
+    let e = expect_errModel(
         ModelRegistry::with_builtin().load_encoder(&desc, DeviceClass::Cpu),
     );
     match e {
@@ -395,10 +395,10 @@ fn builtin_bert_rejects_cls_pooling() {
 }
 #[test]
 fn builtin_bert_reports_missing_weights() {
-    let fx = fixture();
+    let fx = fixtureModel();
     let mut desc = fx.desc.clone();
     desc.weight_paths = vec![fx._dir.0.join("absent.safetensors")];
-    let e = expect_err(
+    let e = expect_errModel(
         ModelRegistry::with_builtin().load_encoder(&desc, DeviceClass::Cpu),
     );
     assert!(
@@ -408,7 +408,7 @@ fn builtin_bert_reports_missing_weights() {
 }
 #[test]
 fn resource_carries_key_cost_and_loads_nothing() {
-    let fx = fixture();
+    let fx = fixtureModel();
     let (registry, calls) = registry_with_custom(&fx, None);
     let registry = Arc::new(registry);
     let desc = Arc::new(custom_descriptor(&fx));
@@ -422,7 +422,7 @@ fn resource_carries_key_cost_and_loads_nothing() {
 #[test]
 fn resource_for_unknown_architecture_fails_only_on_load() {
     let registry = Arc::new(ModelRegistry::new());
-    let fx = fixture();
+    let fx = fixtureModel();
     let mut desc = fx.desc.clone();
     desc.architecture = "ghost".to_string();
     let resource = registry.encoder_resource(Arc::new(desc), DeviceClass::Cpu);
@@ -432,7 +432,7 @@ fn resource_for_unknown_architecture_fails_only_on_load() {
 }
 #[test]
 fn loader_builds_a_new_encoder_on_every_call() {
-    let fx = fixture();
+    let fx = fixtureModel();
     let (registry, calls) = registry_with_custom(&fx, None);
     let resource = Arc::new(registry)
         .encoder_resource(Arc::new(custom_descriptor(&fx)), DeviceClass::Cpu);
@@ -444,7 +444,7 @@ fn loader_builds_a_new_encoder_on_every_call() {
 }
 #[test]
 fn loader_maps_errors_to_display_text() {
-    let fx = fixture();
+    let fx = fixtureModel();
     let (registry, _) = registry_with_custom(&fx, Some("defekt"));
     let resource = Arc::new(registry)
         .encoder_resource(Arc::new(custom_descriptor(&fx)), DeviceClass::Cpu);
@@ -453,7 +453,7 @@ fn loader_maps_errors_to_display_text() {
         "Encoder-Laden fehlgeschlagen (custom): defekt"
     );
 }
-fn lifecycle() -> ResourceRegistry<LoadedEncoder> {
+fn lifecycleModel() -> ResourceRegistry<LoadedEncoder> {
     let config = LifecycleConfig::new(
             Duration::from_secs(60),
             Duration::from_secs(120),
@@ -464,12 +464,12 @@ fn lifecycle() -> ResourceRegistry<LoadedEncoder> {
 }
 #[test]
 fn resource_loads_through_the_lifecycle_registry() {
-    let fx = fixture();
+    let fx = fixtureModel();
     let (registry, calls) = registry_with_custom(&fx, None);
     let desc = Arc::new(custom_descriptor(&fx));
     let resource = Arc::new(registry)
         .encoder_resource(Arc::clone(&desc), DeviceClass::Cpu);
-    let lifecycle = lifecycle();
+    let lifecycle = lifecycleModel();
     lifecycle.register(resource.key.clone(), MemoryClass::Ram, resource.loader).unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     let now = Instant::now();
@@ -493,10 +493,10 @@ fn loader_panic_is_caught_by_the_ticket() {
         panic!("boom")
     };
     registry.register_architecture("custom", Arc::new(boom));
-    let fx = fixture();
+    let fx = fixtureModel();
     let resource = Arc::new(registry)
         .encoder_resource(Arc::new(custom_descriptor(&fx)), DeviceClass::Cpu);
-    let lifecycle = lifecycle();
+    let lifecycle = lifecycleModel();
     lifecycle.register(resource.key.clone(), MemoryClass::Ram, resource.loader).unwrap();
     let now = Instant::now();
     match lifecycle.request_init(&resource.key, 1, now) {
@@ -507,7 +507,7 @@ fn loader_panic_is_caught_by_the_ticket() {
 }
 #[test]
 fn concurrent_loads_are_not_serialized_or_shared() {
-    let fx = fixture();
+    let fx = fixtureModel();
     let (registry, calls) = registry_with_custom(&fx, None);
     let registry = Arc::new(registry);
     let desc = Arc::new(custom_descriptor(&fx));
@@ -526,7 +526,7 @@ fn concurrent_loads_are_not_serialized_or_shared() {
         })
         .collect();
     for h in handles {
-        assert_eq!(h.join().unwrap(), HIDDEN);
+        assert_eq!(h.join().unwrap(), HIDDENModel);
     }
     assert_eq!(calls.load(Ordering::SeqCst), 4);
 }

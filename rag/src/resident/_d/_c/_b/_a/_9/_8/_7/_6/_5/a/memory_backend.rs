@@ -9,7 +9,7 @@ use super::super::_4::_3::_2::_1::device_lane_event::Event;
 /// Every allocation length is rounded up to a multiple of this value, so every region offset is one too.
 pub const ALLOC_GRANULE: u64 = 256;
 /// Largest supported alignment (power of two).
-pub const MAX_ALIGN: u64 = 256;
+pub const MAX_ALIGNMemory: u64 = 256;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TransferDirection {
     D2D,
@@ -17,7 +17,7 @@ pub enum TransferDirection {
     D2H,
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum BackendError {
+pub enum BackendErrorMemory {
     /// Exhaustion. `requested` is the rounded length, `free` is `Allocator::available`.
     OutOfMemory { arena: ArenaKind, requested: u64, free: u64 },
     /// Invalid request or a failure that is not exhaustion.
@@ -30,73 +30,73 @@ pub enum BackendError {
     Access(AccessError),
     Adapter(AdapterError),
 }
-impl fmt::Display for BackendError {
+impl fmt::Display for BackendErrorMemory {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            BackendError::OutOfMemory { arena, requested, free } => {
+            BackendErrorMemory::OutOfMemory { arena, requested, free } => {
                 write!(
                     f,
                     "out of memory in arena {arena:?}: requested {requested}, free {free}"
                 )
             }
-            BackendError::AllocationFailed => f.write_str("Allokation fehlgeschlagen"),
-            BackendError::StaleRegion => f.write_str("stale Region"),
-            BackendError::DeviceMemoryUnavailable(reason) => {
+            BackendErrorMemory::AllocationFailed => f.write_str("Allokation fehlgeschlagen"),
+            BackendErrorMemory::StaleRegion => f.write_str("stale Region"),
+            BackendErrorMemory::DeviceMemoryUnavailable(reason) => {
                 write!(f, "Device-Speicher nicht verfügbar: {reason}")
             }
-            BackendError::Transfer { direction, reason } => {
+            BackendErrorMemory::Transfer { direction, reason } => {
                 write!(f, "transfer {direction:?} failed: {reason}")
             }
-            BackendError::ArenaMismatch { expected, found } => {
+            BackendErrorMemory::ArenaMismatch { expected, found } => {
                 write!(f, "arena mismatch: expected {expected:?}, found {found:?}")
             }
-            BackendError::Budget(e) => write!(f, "budget: {e}"),
-            BackendError::Access(e) => write!(f, "access: {e}"),
-            BackendError::Adapter(e) => write!(f, "adapter: {e}"),
+            BackendErrorMemory::Budget(e) => write!(f, "budget: {e}"),
+            BackendErrorMemory::Access(e) => write!(f, "access: {e}"),
+            BackendErrorMemory::Adapter(e) => write!(f, "adapter: {e}"),
         }
     }
 }
-impl std::error::Error for BackendError {}
-impl From<AllocatorError> for BackendError {
+impl std::error::Error for BackendErrorMemory {}
+impl From<AllocatorError> for BackendErrorMemory {
     fn from(e: AllocatorError) -> Self {
         match e {
             AllocatorError::OutOfMemory { arena, requested, free } => {
-                BackendError::OutOfMemory {
+                BackendErrorMemory::OutOfMemory {
                     arena,
                     requested,
                     free,
                 }
             }
-            AllocatorError::AllocationFailed => BackendError::AllocationFailed,
-            AllocatorError::StaleRegion => BackendError::StaleRegion,
+            AllocatorError::AllocationFailed => BackendErrorMemory::AllocationFailed,
+            AllocatorError::StaleRegion => BackendErrorMemory::StaleRegion,
         }
     }
 }
-impl From<BudgetError> for BackendError {
+impl From<BudgetError> for BackendErrorMemory {
     fn from(e: BudgetError) -> Self {
-        BackendError::Budget(e)
+        BackendErrorMemory::Budget(e)
     }
 }
-impl From<AccessError> for BackendError {
+impl From<AccessError> for BackendErrorMemory {
     fn from(e: AccessError) -> Self {
-        BackendError::Access(e)
+        BackendErrorMemory::Access(e)
     }
 }
-impl From<AdapterError> for BackendError {
+impl From<AdapterError> for BackendErrorMemory {
     fn from(e: AdapterError) -> Self {
-        BackendError::Adapter(e)
+        BackendErrorMemory::Adapter(e)
     }
 }
 /// Validates an allocation request and returns the length rounded up to `ALLOC_GRANULE`.
 ///
 /// `size` must be non-zero, `align` a power of two in `1..=MAX_ALIGN`, and the rounding must not overflow.
-pub fn rounded_len(size: u64, align: u64) -> Result<u64, BackendError> {
-    if size == 0 || !align.is_power_of_two() || align > MAX_ALIGN {
-        return Err(BackendError::AllocationFailed);
+pub fn rounded_len(size: u64, align: u64) -> Result<u64, BackendErrorMemory> {
+    if size == 0 || !align.is_power_of_two() || align > MAX_ALIGNMemory {
+        return Err(BackendErrorMemory::AllocationFailed);
     }
     let padded = size
         .checked_add(ALLOC_GRANULE - 1)
-        .ok_or(BackendError::AllocationFailed)?;
+        .ok_or(BackendErrorMemory::AllocationFailed)?;
     Ok(padded / ALLOC_GRANULE * ALLOC_GRANULE)
 }
 /// Allocation interface common to all backends.
@@ -111,20 +111,20 @@ pub trait MemoryBackend: Send + Sync {
         arena: ArenaKind,
         size: u64,
         align: u64,
-    ) -> Result<RegionHandle, BackendError>;
+    ) -> Result<RegionHandle, BackendErrorMemory>;
     /// `StaleRegion` for foreign, not live, already pending or already freed regions.
-    fn free(&self, region: &RegionHandle) -> Result<(), BackendError>;
+    fn free(&self, region: &RegionHandle) -> Result<(), BackendErrorMemory>;
     /// The region stays live and counts as used until `event` completes.
     fn free_deferred(
         &self,
         region: &RegionHandle,
         event: Event,
-    ) -> Result<(), BackendError>;
+    ) -> Result<(), BackendErrorMemory>;
     /// Memory budget as the backend measures it: arena sums on the CPU, the driver's view on the GPU.
     /// Only compare values taken from the same backend.
-    fn budget(&self) -> Result<Budget, BackendError>;
+    fn budget(&self) -> Result<Budget, BackendErrorMemory>;
     /// Free bytes of one arena; 0 for an arena without capacity.
-    fn available(&self, arena: ArenaKind) -> Result<u64, BackendError>;
+    fn available(&self, arena: ArenaKind) -> Result<u64, BackendErrorMemory>;
 }
 #[cfg(test)]
 #[path = "test/memory_backend.rs"]

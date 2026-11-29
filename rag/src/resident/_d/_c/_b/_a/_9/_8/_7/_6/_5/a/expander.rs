@@ -22,7 +22,7 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::capabil
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::device_lane_event::DeviceKind;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::layout::DType;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::scopes_and_entry_sets::Scope;
-const EXPECTED_TASK_KINDS: &str = "Embedding/Similarity";
+const EXPECTED_TASK_KINDSExpander: &str = "Embedding/Similarity";
 const CROSS_ENCODER_AXIS: &str = "cross_encoder";
 #[non_exhaustive]
 #[derive(Clone)]
@@ -92,43 +92,43 @@ impl fmt::Display for ConfigError {
 }
 impl std::error::Error for ConfigError {}
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum ExpandError {
+pub enum ExpandErrorExpander {
     ForeignTaskKind { expected: String, got: String },
     UnknownModel { model: String },
     Config(ConfigError),
     ScoringUnavailable { scorer: String },
 }
-impl fmt::Display for ExpandError {
+impl fmt::Display for ExpandErrorExpander {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ExpandError::ForeignTaskKind { expected, got } => {
+            ExpandErrorExpander::ForeignTaskKind { expected, got } => {
                 write!(f, "fremde Task-Art: erwartet {expected}, erhalten {got}")
             }
-            ExpandError::UnknownModel { model } => {
+            ExpandErrorExpander::UnknownModel { model } => {
                 write!(f, "unbekanntes Modell: {model}")
             }
-            ExpandError::Config(e) => write!(f, "Konfigurationsfehler: {e}"),
-            ExpandError::ScoringUnavailable { scorer } => {
+            ExpandErrorExpander::Config(e) => write!(f, "Konfigurationsfehler: {e}"),
+            ExpandErrorExpander::ScoringUnavailable { scorer } => {
                 write!(f, "Scoring-Verfahren nicht verfügbar: {scorer}")
             }
         }
     }
 }
-impl std::error::Error for ExpandError {}
+impl std::error::Error for ExpandErrorExpander {}
 pub fn expand(
     task: &TaskSpec,
     models: &ModelDescriptors,
     capabilities: &CapabilitySet,
     idle: Option<&IdleNotification>,
-) -> Result<Vec<PlannedOperation>, ExpandError> {
+) -> Result<Vec<PlannedOperation>, ExpandErrorExpander> {
     let (label, chain) = match task {
         TaskSpec::Embedding { task, target_index } => {
             ("embedding", expand_embedding(task, target_index.as_ref(), models, idle)?)
         }
         TaskSpec::Similarity(spec) => expand_similarity(spec, models, capabilities)?,
         TaskSpec::Other { kind } => {
-            return Err(ExpandError::ForeignTaskKind {
-                expected: EXPECTED_TASK_KINDS.to_string(),
+            return Err(ExpandErrorExpander::ForeignTaskKind {
+                expected: EXPECTED_TASK_KINDSExpander.to_string(),
                 got: kind.clone(),
             });
         }
@@ -139,10 +139,10 @@ pub fn expand(
 fn lookup_model<'a>(
     models: &'a ModelDescriptors,
     model: &str,
-) -> Result<&'a ModelDescriptor, ExpandError> {
+) -> Result<&'a ModelDescriptor, ExpandErrorExpander> {
     models
         .get(model)
-        .ok_or_else(|| ExpandError::UnknownModel {
+        .ok_or_else(|| ExpandErrorExpander::UnknownModel {
             model: model.to_string(),
         })
 }
@@ -158,7 +158,7 @@ fn encoder_environment(idle: Option<&IdleNotification>) -> ExecutionEnvironment 
         _ => ExecutionEnvironment::Any,
     }
 }
-fn requirements(
+fn requirementsExpander(
     resource_kind: ResourceKind,
     environment: ExecutionEnvironment,
     model: &ModelId,
@@ -171,7 +171,7 @@ fn requirements(
         None => resource,
     }
 }
-fn plan(
+fn planExpander(
     kind: OperationKind,
     params: OperationParams,
     config: OperationConfig,
@@ -183,7 +183,7 @@ fn expand_embedding(
     target_index: Option<&IndexId>,
     models: &ModelDescriptors,
     idle: Option<&IdleNotification>,
-) -> Result<Vec<PlannedOperation>, ExpandError> {
+) -> Result<Vec<PlannedOperation>, ExpandErrorExpander> {
     let descriptor = lookup_model(models, task.model.as_str())?;
     let model = &task.model;
     let mode = task.mode;
@@ -197,13 +197,13 @@ fn expand_embedding(
         environment: ExecutionEnvironment,
         index: Option<&IndexId>|
     {
-        OperationParams::new(requirements(resource_kind, environment, model, index))
+        OperationParams::new(requirementsExpander(resource_kind, environment, model, index))
             .with_mode(mode)
     };
     let mut chain = Vec::with_capacity(5);
     chain
         .push(
-            plan(
+            planExpander(
                 OperationKind::Tokenization,
                 params(ResourceKind::Tokenizer, ExecutionEnvironment::CpuOnly, None),
                 OperationConfig {
@@ -215,7 +215,7 @@ fn expand_embedding(
         );
     chain
         .push(
-            plan(
+            planExpander(
                 OperationKind::Embedding,
                 params(ResourceKind::Encoder, encoder_env, None)
                     .with_dimension(descriptor.dimension),
@@ -228,7 +228,7 @@ fn expand_embedding(
     if descriptor.pooling != Pooling::PerToken {
         chain
             .push(
-                plan(
+                planExpander(
                     OperationKind::Pooling,
                     params(ResourceKind::Encoder, encoder_env, None),
                     OperationConfig {
@@ -241,7 +241,7 @@ fn expand_embedding(
     if descriptor.normalization == Normalization::L2 {
         chain
             .push(
-                plan(
+                planExpander(
                     OperationKind::L2Normalization,
                     params(ResourceKind::Encoder, encoder_env, None),
                     OperationConfig::default(),
@@ -251,7 +251,7 @@ fn expand_embedding(
     if let Some(index) = target_index {
         chain
             .push(
-                plan(
+                planExpander(
                     OperationKind::IndexWrite,
                     params(ResourceKind::Index, ExecutionEnvironment::Any, Some(index)),
                     OperationConfig::default(),
@@ -264,14 +264,14 @@ fn expand_similarity(
     spec: &SimilaritySpec,
     models: &ModelDescriptors,
     capabilities: &CapabilitySet,
-) -> Result<(&'static str, Vec<PlannedOperation>), ExpandError> {
+) -> Result<(&'static str, Vec<PlannedOperation>), ExpandErrorExpander> {
     let descriptor = lookup_model(models, spec.model.as_str())?;
     if spec.params.top_k == 0 {
-        return Err(ExpandError::Config(ConfigError::ZeroTopK));
+        return Err(ExpandErrorExpander::Config(ConfigError::ZeroTopK));
     }
     if let ScorerChoice::CrossEncoder(name) = &spec.scorer {
         if !capabilities.contains(&Name::new(CROSS_ENCODER_AXIS), &Name::new(name)) {
-            return Err(ExpandError::ScoringUnavailable {
+            return Err(ExpandErrorExpander::ScoringUnavailable {
                 scorer: name.clone(),
             });
         }
@@ -284,32 +284,32 @@ fn expand_similarity(
         resource_kind: ResourceKind,
         environment: ExecutionEnvironment,
         index: Option<&IndexId>|
-    { OperationParams::new(requirements(resource_kind, environment, model, index)) };
+    { OperationParams::new(requirementsExpander(resource_kind, environment, model, index)) };
     match &spec.scorer {
         ScorerChoice::Vector(scoring) => {
             let chain = vec![
-                plan(OperationKind::Similarity, params(ResourceKind::Scorer,
-                ExecutionEnvironment::Any, Some(& index)).with_dimension(descriptor
+                planExpander(OperationKind::Similarity, params(ResourceKind::Scorer,
+                                                               ExecutionEnvironment::Any, Some(& index)).with_dimension(descriptor
                 .dimension), OperationConfig { scorer : Some(format!("{scoring:?}")),
                 scope : Some(scope), dtype : Some(descriptor.storage_dtype),
-                ..OperationConfig::default() },), plan(OperationKind::TopK,
-                params(ResourceKind::Scorer, ExecutionEnvironment::Any, Some(& index))
+                ..OperationConfig::default() },), planExpander(OperationKind::TopK,
+                                                               params(ResourceKind::Scorer, ExecutionEnvironment::Any, Some(& index))
                 .with_top_k(top_k), OperationConfig::default(),),
             ];
             Ok(("similarity", chain))
         }
         ScorerChoice::CrossEncoder(name) => {
             let chain = vec![
-                plan(OperationKind::Tokenization, params(ResourceKind::Tokenizer,
-                ExecutionEnvironment::CpuOnly, Some(& index),), OperationConfig {
+                planExpander(OperationKind::Tokenization, params(ResourceKind::Tokenizer,
+                                                                 ExecutionEnvironment::CpuOnly, Some(& index),), OperationConfig {
                 max_seq_len : Some(descriptor.max_seq_len), scope : Some(scope.clone()),
-                ..OperationConfig::default() },), plan(OperationKind::Inference,
-                params(ResourceKind::CrossEncoder, ExecutionEnvironment::Any, None),
-                OperationConfig { scorer : Some(name.clone()), dtype : Some(descriptor
+                ..OperationConfig::default() },), planExpander(OperationKind::Inference,
+                                                               params(ResourceKind::CrossEncoder, ExecutionEnvironment::Any, None),
+                                                               OperationConfig { scorer : Some(name.clone()), dtype : Some(descriptor
                 .storage_dtype), ..OperationConfig::default() },),
-                plan(OperationKind::Similarity, params(ResourceKind::CrossEncoder,
-                ExecutionEnvironment::Any, Some(& index)).with_top_k(top_k),
-                OperationConfig { scorer : Some(name.clone()), scope : Some(scope),
+                planExpander(OperationKind::Similarity, params(ResourceKind::CrossEncoder,
+                                                               ExecutionEnvironment::Any, Some(& index)).with_top_k(top_k),
+                             OperationConfig { scorer : Some(name.clone()), scope : Some(scope),
                 ..OperationConfig::default() },),
             ];
             Ok(("similarity/cross-encoder", chain))

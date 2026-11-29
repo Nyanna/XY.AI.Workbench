@@ -1,7 +1,7 @@
 use super::super::fixture::*;
 use super::*;
 
-fn assert_send_sync<T: Send + Sync + 'static>() {}
+fn assert_send_syncTypes<T: Send + Sync + 'static>() {}
 
 #[test]
 fn error_messages_match_the_contract() {
@@ -18,15 +18,15 @@ fn error_messages_match_the_contract() {
 
 #[test]
 fn types_are_thread_safe() {
-    assert_send_sync::<GpuManagerError>();
-    assert_send_sync::<LoadedQueue>();
-    assert_send_sync::<LoadedSegment>();
-    assert_send_sync::<EnsureReport>();
+    assert_send_syncTypes::<GpuManagerError>();
+    assert_send_syncTypes::<LoadedQueue>();
+    assert_send_syncTypes::<LoadedSegmentTypes>();
+    assert_send_syncTypes::<EnsureReport>();
 }
 
 #[test]
 fn queue_keeps_order_and_is_shared_between_clones() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     for id in 1..=20 {
         f.put(id, 2, id as f32);
     }

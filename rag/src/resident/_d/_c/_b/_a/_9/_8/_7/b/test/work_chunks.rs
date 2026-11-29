@@ -3,20 +3,20 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::query_batch::{
     Query, RamSource,
 };
 
-const SEG: SegmentId = SegmentId(1);
+const SEGWork: SegmentId = SegmentId(1);
 
-fn fixed(len: u32) -> ChunkSizer {
+fn fixedWork(len: u32) -> ChunkSizer {
     ChunkSizer::with_limits(len, len, DEFAULT_TARGET)
 }
 
-fn source(slots: usize) -> RamSource {
+fn sourceWork(slots: usize) -> RamSource {
     let mut src = RamSource::new(1).unwrap();
-    src.insert_segment(SEG, (0..slots).map(|_| Some(vec![0.0f32])).collect())
+    src.insert_segment(SEGWork, (0..slots).map(|_| Some(vec![0.0f32])).collect())
         .unwrap();
     src
 }
 
-fn batch(queries: usize) -> QueryBatch {
+fn batchWork(queries: usize) -> QueryBatch {
     let qs = (0..queries)
         .map(|_| Query::new(1, vec![1.0]).unwrap())
         .collect();
@@ -76,7 +76,7 @@ fn gate_counts_guards() {
 fn empty_range_runs_nothing() {
     let g = PreemptionGate::new();
     let r = Workspace::new(5, 5);
-    let out = run_chunks::<(), _>(&mut fixed(4), r, Duration::ZERO, TaskClass::Query, &g, |_| {
+    let out = run_chunks::<(), _>(&mut fixedWork(4), r, Duration::ZERO, TaskClass::Query, &g, |_| {
         panic!("no chunk expected")
     })
     .unwrap();
@@ -90,7 +90,7 @@ fn completes_without_stop() {
     let g = PreemptionGate::new();
     let mut seen = Vec::new();
     let out = run_chunks::<(), _>(
-        &mut fixed(4),
+        &mut fixedWork(4),
         Workspace::new(2, 12),
         Duration::from_secs(60),
         TaskClass::Indexing,
@@ -112,7 +112,7 @@ fn zero_budget_runs_one_chunk() {
     let g = PreemptionGate::new();
     let _q = g.enter_query();
     let out = run_chunks::<(), _>(
-        &mut fixed(4),
+        &mut fixedWork(4),
         Workspace::new(0, 10),
         Duration::ZERO,
         TaskClass::Indexing,
@@ -130,7 +130,7 @@ fn preemption_stops_indexing_only() {
     let g = PreemptionGate::new();
     let _q = g.enter_query();
     let out = run_chunks::<(), _>(
-        &mut fixed(4),
+        &mut fixedWork(4),
         Workspace::new(0, 10),
         Duration::from_secs(60),
         TaskClass::Indexing,
@@ -143,7 +143,7 @@ fn preemption_stops_indexing_only() {
     assert_eq!(out.rest, Workspace::new(4, 10));
 
     let out = run_chunks::<(), _>(
-        &mut fixed(4),
+        &mut fixedWork(4),
         Workspace::new(0, 10),
         Duration::from_secs(60),
         TaskClass::Query,
@@ -160,7 +160,7 @@ fn last_chunk_is_never_stopped() {
     let g = PreemptionGate::new();
     let _q = g.enter_query();
     let out = run_chunks::<(), _>(
-        &mut fixed(4),
+        &mut fixedWork(4),
         Workspace::new(0, 4),
         Duration::ZERO,
         TaskClass::Indexing,
@@ -175,7 +175,7 @@ fn last_chunk_is_never_stopped() {
 #[test]
 fn chunk_error_is_immediate_and_not_observed() {
     let g = PreemptionGate::new();
-    let mut sizer = fixed(4);
+    let mut sizer = fixedWork(4);
     let mut calls = 0;
     let r = run_chunks(
         &mut sizer,
@@ -194,7 +194,7 @@ fn chunk_error_is_immediate_and_not_observed() {
     );
     assert_eq!(r.unwrap_err(), "boom");
     assert_eq!(calls, 2);
-    let mut fresh = fixed(4);
+    let mut fresh = fixedWork(4);
     fresh.observe(4, Duration::from_millis(1));
     assert!(sizer.throughput().is_some());
 }
@@ -239,16 +239,16 @@ impl TileScorer for Ramp {
 
 #[test]
 fn score_range_accumulates_all_chunks() {
-    let src = source(10);
-    let b = batch(2);
+    let src = sourceWork(10);
+    let b = batchWork(2);
     let g = PreemptionGate::new();
     let mut rs = RangeScorer::new(2, 3);
     let out = score_range(
-        &mut fixed(3),
+        &mut fixedWork(3),
         &Ramp { fail_at: None, queries: 2 },
         &src,
         &b,
-        SEG,
+        SEGWork,
         Workspace::new(0, 10),
         Duration::from_secs(60),
         TaskClass::Query,
@@ -266,16 +266,16 @@ fn score_range_accumulates_all_chunks() {
 
 #[test]
 fn score_error_stops_with_prior_chunks_kept() {
-    let src = source(10);
-    let b = batch(1);
+    let src = sourceWork(10);
+    let b = batchWork(1);
     let g = PreemptionGate::new();
     let mut rs = RangeScorer::new(1, 20);
     let r = score_range(
-        &mut fixed(3),
+        &mut fixedWork(3),
         &Ramp { fail_at: Some(6), queries: 1 },
         &src,
         &b,
-        SEG,
+        SEGWork,
         Workspace::new(0, 10),
         Duration::from_secs(60),
         TaskClass::Query,
@@ -288,16 +288,16 @@ fn score_error_stops_with_prior_chunks_kept() {
 
 #[test]
 fn topk_errors_are_mapped() {
-    let src = source(4);
-    let b = batch(1);
+    let src = sourceWork(4);
+    let b = batchWork(1);
     let g = PreemptionGate::new();
     let mut rs = RangeScorer::new(2, 3);
     let r = score_range(
-        &mut fixed(2),
+        &mut fixedWork(2),
         &Ramp { fail_at: None, queries: 1 },
         &src,
         &b,
-        SEG,
+        SEGWork,
         Workspace::new(0, 4),
         Duration::from_secs(60),
         TaskClass::Query,
@@ -308,11 +308,11 @@ fn topk_errors_are_mapped() {
 
     let mut rs = RangeScorer::new(1, 3);
     let r = score_range(
-        &mut fixed(2),
+        &mut fixedWork(2),
         &Ramp { fail_at: None, queries: 1 },
         &src,
         &b,
-        SEG,
+        SEGWork,
         Workspace::new(0, 9),
         Duration::from_secs(60),
         TaskClass::Query,

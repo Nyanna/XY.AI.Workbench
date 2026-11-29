@@ -12,11 +12,11 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::b::task_context
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::b::task_model::{
     CompleteError, Task, TaskParams, TaskState,
 };
-use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::queue::State;
-struct TestOp {
+use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::queue::StateQueue;
+struct TestOpStep {
     requirements: ResourceRequirements,
 }
-impl TestOp {
+impl TestOpStep {
     fn new() -> Self {
         Self {
             requirements: ResourceRequirements::new(
@@ -26,45 +26,45 @@ impl TestOp {
         }
     }
 }
-impl HasResourceRequirements for TestOp {
+impl HasResourceRequirements for TestOpStep {
     fn resource_requirements(&self) -> &ResourceRequirements {
         &self.requirements
     }
 }
-impl HasOperationKind for TestOp {
+impl HasOperationKind for TestOpStep {
     fn operation_kind(&self) -> OperationKind {
         OperationKind::Embedding
     }
 }
-type TestTask = Task<String, String, String>;
-type Node = OperationNode<TestOp, u32, String, String, String>;
-type Payload = StepPayload<u32, TestOp, u32, String, String, String>;
+type TestTaskStep = Task<String, String, String>;
+type NodeStep = OperationNode<TestOpStep, u32, String, String, String>;
+type PayloadStep = StepPayload<u32, TestOpStep, u32, String, String, String>;
 type Context = TaskContext<String>;
-struct Fixture {
-    task: TestTask,
+struct FixtureStep {
+    task: TestTaskStep,
     context: Arc<Context>,
 }
-fn fixture(open: usize) -> Fixture {
+fn fixtureStep(open: usize) -> FixtureStep {
     let task = Task::new("data".to_string(), TaskParams::default());
     task.claim().unwrap();
-    Fixture {
+    FixtureStep {
         task,
         context: TaskContext::new(TaskId(1), 0, open),
     }
 }
-fn node(task: &TestTask, input: u32) -> Node {
-    OperationNode::new(TaskId(1), TestOp::new(), input, false, task.clone())
+fn node(task: &TestTaskStep, input: u32) -> NodeStep {
+    OperationNode::new(TaskId(1), TestOpStep::new(), input, false, task.clone())
 }
-fn handler<F>(f: F) -> ContinuationHandler<TestOp, u32, String, String, String>
+fn handlerStep<F>(f: F) -> ContinuationHandler<TestOpStep, u32, String, String, String>
 where
-    F: Fn(&String, &TestTask) -> Vec<Node> + Send + Sync + 'static,
+    F: Fn(&String, &TestTaskStep) -> Vec<NodeStep> + Send + Sync + 'static,
 {
     Arc::new(f)
 }
-fn steps(
-    fx: &Fixture,
+fn stepsStep(
+    fx: &FixtureStep,
     range: std::ops::Range<u32>,
-) -> Vec<PlannedStep<u32, TestOp, u32, String, String, String>> {
+) -> Vec<PlannedStep<u32, TestOpStep, u32, String, String, String>> {
     range
         .map(|i| PlannedStep {
             placement: i,
@@ -72,12 +72,12 @@ fn steps(
         })
         .collect()
 }
-fn chain(fx: &Fixture, len: u32) -> Payload {
-    StepPayload::new(node(&fx.task, 0), Arc::clone(&fx.context), steps(fx, 1..len))
+fn chainStep(fx: &FixtureStep, len: u32) -> PayloadStep {
+    StepPayload::new(node(&fx.task, 0), Arc::clone(&fx.context), stepsStep(fx, 1..len))
 }
 struct RecordingSink {
     context: Arc<Context>,
-    items: Mutex<Vec<(Option<u32>, Payload)>>,
+    items: Mutex<Vec<(Option<u32>, PayloadStep)>>,
     open_at_submit: Mutex<Vec<usize>>,
 }
 impl RecordingSink {
@@ -89,25 +89,25 @@ impl RecordingSink {
         }
     }
 }
-impl FollowUpSink<u32, Payload> for RecordingSink {
-    fn submit(&self, placement: Option<u32>, payload: Payload) {
+impl FollowUpSink<u32, PayloadStep> for RecordingSink {
+    fn submit(&self, placement: Option<u32>, payload: PayloadStep) {
         self.open_at_submit.lock().unwrap().push(self.context.open_operations());
         self.items.lock().unwrap().push((placement, payload));
     }
 }
 struct QueueSink {
-    queue: Queue<u32, Payload, (), ()>,
+    queue: Queue<u32, PayloadStep, (), ()>,
 }
-impl FollowUpSink<u32, Payload> for QueueSink {
-    fn submit(&self, placement: Option<u32>, payload: Payload) {
+impl FollowUpSink<u32, PayloadStep> for QueueSink {
+    fn submit(&self, placement: Option<u32>, payload: PayloadStep) {
         self.queue.push(placement.unwrap_or(u32::MAX), payload);
     }
 }
 #[test]
 fn planned_chain_is_released_step_by_step() {
-    let fx = fixture(1);
+    let fx = fixtureStep(1);
     let sink = QueueSink { queue: Queue::new() };
-    sink.submit(Some(0), chain(&fx, 3));
+    sink.submit(Some(0), chainStep(&fx, 3));
     assert_eq!(sink.queue.len(), 1);
     for i in 0..3u32 {
         let mut claim = sink.queue.take().expect("a runnable step");
@@ -126,14 +126,14 @@ fn planned_chain_is_released_step_by_step() {
 }
 #[test]
 fn new_with_rest_clears_chain_end_flag() {
-    let fx = fixture(1);
-    assert!(! chain(& fx, 2).node().ends_chain());
-    assert!(chain(& fx, 1).node().ends_chain());
+    let fx = fixtureStep(1);
+    assert!(! chainStep(& fx, 2).node().ends_chain());
+    assert!(chainStep(& fx, 1).node().ends_chain());
 }
 #[test]
 fn new_with_empty_rest_keeps_the_flag() {
-    let fx = fixture(1);
-    let kept: Payload = StepPayload::new(
+    let fx = fixtureStep(1);
+    let kept: PayloadStep = StepPayload::new(
         node(&fx.task, 0).with_ends_chain(false),
         Arc::clone(&fx.context),
         Vec::new(),
@@ -142,8 +142,8 @@ fn new_with_empty_rest_keeps_the_flag() {
 }
 #[test]
 fn replace_rest_returns_old_rest_and_updates_flag() {
-    let fx = fixture(1);
-    let mut payload = chain(&fx, 3);
+    let fx = fixtureStep(1);
+    let mut payload = chainStep(&fx, 3);
     assert_eq!(payload.rest().len(), 2);
     let old = payload.replace_rest(Vec::new());
     assert_eq!(old.len(), 2);
@@ -158,14 +158,14 @@ fn replace_rest_returns_old_rest_and_updates_flag() {
 }
 #[test]
 fn finish_submits_run_time_nodes_after_registering_them() {
-    let fx = fixture(1);
+    let fx = fixtureStep(1);
     let n = node(&fx.task, 0)
         .with_continuation(
-            handler(|_, task| {
+            handlerStep(|_, task| {
                 vec![
-                    OperationNode::new(TaskId(1), TestOp::new(), 10, false, task
-                    .clone()), OperationNode::new(TaskId(1), TestOp::new(), 11, false,
-                    task.clone()),
+                    OperationNode::new(TaskId(1), TestOpStep::new(), 10, false, task
+                    .clone()), OperationNode::new(TaskId(1), TestOpStep::new(), 11, false,
+                                                  task.clone()),
                 ]
             }),
         );
@@ -186,16 +186,16 @@ fn finish_submits_run_time_nodes_after_registering_them() {
 }
 #[test]
 fn finish_submits_planned_next_before_run_time_nodes() {
-    let fx = fixture(1);
+    let fx = fixtureStep(1);
     let n = node(&fx.task, 0)
         .with_continuation(
-            handler(|_, task| {
+            handlerStep(|_, task| {
                 vec![
-                    OperationNode::new(TaskId(1), TestOp::new(), 10, false, task.clone())
+                    OperationNode::new(TaskId(1), TestOpStep::new(), 10, false, task.clone())
                 ]
             }),
         );
-    let mut payload = StepPayload::new(n, Arc::clone(&fx.context), steps(&fx, 1..3));
+    let mut payload = StepPayload::new(n, Arc::clone(&fx.context), stepsStep(&fx, 1..3));
     let sink = RecordingSink::new(&fx.context);
     let report = payload.finish("out".to_string(), &sink).unwrap();
     assert_eq!(report.follow_ups, 2);
@@ -211,9 +211,9 @@ fn finish_submits_planned_next_before_run_time_nodes() {
 }
 #[test]
 fn finish_on_cancelled_context_discards_the_result() {
-    let fx = fixture(1);
+    let fx = fixtureStep(1);
     fx.context.fail("boom".to_string());
-    let mut payload = chain(&fx, 3);
+    let mut payload = chainStep(&fx, 3);
     let sink = RecordingSink::new(&fx.context);
     let report = payload.finish("out".to_string(), &sink).unwrap();
     assert!(report.discarded);
@@ -225,8 +225,8 @@ fn finish_on_cancelled_context_discards_the_result() {
 }
 #[test]
 fn finish_with_output_already_set_changes_nothing() {
-    let fx = fixture(1);
-    let mut payload = chain(&fx, 3);
+    let fx = fixtureStep(1);
+    let mut payload = chainStep(&fx, 3);
     payload.node().set_output("early".to_string()).unwrap();
     let sink = RecordingSink::new(&fx.context);
     assert_eq!(
@@ -239,7 +239,7 @@ fn finish_with_output_already_set_changes_nothing() {
 }
 #[test]
 fn finish_with_failing_advance_changes_no_counter() {
-    let task: TestTask = Task::new("data".to_string(), TaskParams::default());
+    let task: TestTaskStep = Task::new("data".to_string(), TaskParams::default());
     let context = TaskContext::new(TaskId(1), 0, 1);
     let mut payload = StepPayload::new(node(&task, 0), Arc::clone(&context), Vec::new());
     let sink = RecordingSink::new(&context);
@@ -252,9 +252,9 @@ fn finish_with_failing_advance_changes_no_counter() {
 }
 #[test]
 fn first_fail_completes_the_task_and_drops_the_rest() {
-    let fx = fixture(2);
-    let mut first = chain(&fx, 3);
-    let mut second: Payload = StepPayload::new(
+    let fx = fixtureStep(2);
+    let mut first = chainStep(&fx, 3);
+    let mut second: PayloadStep = StepPayload::new(
         node(&fx.task, 9),
         Arc::clone(&fx.context),
         Vec::new(),
@@ -281,17 +281,17 @@ fn first_fail_completes_the_task_and_drops_the_rest() {
 }
 #[test]
 fn fail_counts_withdrawn_items() {
-    let fx = fixture(3);
-    let mut payload = chain(&fx, 1);
+    let fx = fixtureStep(3);
+    let mut payload = chainStep(&fx, 1);
     let report = payload.fail("err".to_string(), || 2);
     assert!(! report.task_finished);
     assert_eq!(fx.context.open_operations(), 0);
 }
 #[test]
 fn fail_on_completed_task_does_not_panic() {
-    let fx = fixture(1);
+    let fx = fixtureStep(1);
     fx.task.complete(Ok("done".to_string())).unwrap();
-    let mut payload = chain(&fx, 1);
+    let mut payload = chainStep(&fx, 1);
     payload.fail("err".to_string(), || 0);
     assert_eq!(fx.task.state(), TaskState::Completed);
     assert_eq!(fx.context.open_operations(), 0);
@@ -320,9 +320,9 @@ fn withdraw_pending_removes_only_matching_pending_items() {
     let (queue, tickets) = filled_queue();
     let claimed = queue.take_where(|m| *m == 1).unwrap();
     assert_eq!(withdraw_pending(& queue, | m | * m == 1), 2);
-    assert_eq!(tickets[0].state(), State::Running);
-    assert_eq!(tickets[2].state(), State::Abandoned);
-    assert_eq!(tickets[4].state(), State::Abandoned);
+    assert_eq!(tickets[0].state(), StateQueue::Running);
+    assert_eq!(tickets[2].state(), StateQueue::Abandoned);
+    assert_eq!(tickets[4].state(), StateQueue::Abandoned);
     assert_eq!(queue.len(), 2);
     assert_eq!(withdraw_pending(& queue, | m | * m == 1), 0);
     let mut first = queue.take().unwrap();

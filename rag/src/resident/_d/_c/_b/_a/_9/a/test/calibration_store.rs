@@ -1,14 +1,14 @@
 use super::*;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::a::calibration_run::{
-    BudgetStatus, Counters, FrontPoint, ProbeError, ReportEntry, SkipReason, Summary,
+    BudgetStatus, Counters, FrontPoint, ProbeError, ReportEntry, SkipReason, SummaryCalibration,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::model_descriptor::E5_SMALL_MODEL_ID;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::layout::DType;
 use std::sync::Condvar;
 use std::time::Duration;
-struct TempDir(PathBuf);
-impl TempDir {
-    fn new(tag: &str) -> TempDir {
+struct TempDirCalibration(PathBuf);
+impl TempDirCalibration {
+    fn new(tag: &str) -> TempDirCalibration {
         static N: AtomicU64 = AtomicU64::new(0);
         let p = std::env::temp_dir()
             .join(
@@ -18,22 +18,22 @@ impl TempDir {
                 ),
             );
         let _ = fs::remove_dir_all(&p);
-        TempDir(p)
+        TempDirCalibration(p)
     }
 }
-impl Drop for TempDir {
+impl Drop for TempDirCalibration {
     fn drop(&mut self) {
         let _ = fs::remove_dir_all(&self.0);
         let _ = fs::remove_file(&self.0);
     }
 }
-struct Gate {
+struct GateCalibration {
     open: Mutex<bool>,
     cv: Condvar,
 }
-impl Gate {
-    fn new() -> Arc<Gate> {
-        Arc::new(Gate {
+impl GateCalibration {
+    fn new() -> Arc<GateCalibration> {
+        Arc::new(GateCalibration {
             open: Mutex::new(false),
             cv: Condvar::new(),
         })
@@ -49,7 +49,7 @@ impl Gate {
 }
 #[derive(Default)]
 struct TestBackend {
-    gate: Option<Arc<Gate>>,
+    gate: Option<Arc<GateCalibration>>,
     fail: bool,
     panic: bool,
 }
@@ -73,13 +73,13 @@ impl CalibrationBackend for TestBackend {
         if let Some(g) = &self.gate {
             g.pass();
         }
-        let fast = c.value(&axes::batch_size()).map(|v| v.as_str()) == Some("8");
+        let fast = c.value(&axes::batch_sizeCapability()).map(|v| v.as_str()) == Some("8");
         Ok(Duration::from_micros(if fast { 100 } else { 200 }))
     }
 }
-fn fingerprint(engine: &str) -> Fingerprint {
+fn fingerprintCalibration(engine: &str) -> Fingerprint {
     Fingerprint {
-        schema_version: SCHEMA_VERSION,
+        schema_version: SCHEMA_VERSIONCalibration,
         subengine: "cpu".into(),
         cpu_features: "avx2".into(),
         model_id: E5_SMALL_MODEL_ID.into(),
@@ -87,16 +87,16 @@ fn fingerprint(engine: &str) -> Fingerprint {
         ..Fingerprint::default()
     }
 }
-fn caps() -> CapabilitySet {
+fn capsCalibrationStore() -> CapabilitySet {
     CapabilitySet::new()
-        .with(axes::batch_size(), "1")
-        .with(axes::batch_size(), "8")
+        .with(axes::batch_sizeCapability(), "1")
+        .with(axes::batch_sizeCapability(), "8")
         .with(axes::tile_size(), "16")
 }
-fn request(engine: &str, backend: TestBackend) -> CalibrationRequest {
+fn requestCalibration(engine: &str, backend: TestBackend) -> CalibrationRequest {
     CalibrationRequest {
-        fingerprint: fingerprint(engine),
-        capabilities: caps(),
+        fingerprint: fingerprintCalibration(engine),
+        capabilities: capsCalibrationStore(),
         model: ModelDescriptor::e5_small_repo_default(DType::F32),
         backend: Arc::new(backend),
         config: CalibrationConfig {
@@ -105,22 +105,22 @@ fn request(engine: &str, backend: TestBackend) -> CalibrationRequest {
         },
     }
 }
-fn store(dir: &TempDir) -> CalibrationStore {
+fn storeCalibration(dir: &TempDirCalibration) -> CalibrationStore {
     let pool = Arc::new(BackgroundPool::new("calib-test", 1).unwrap());
     CalibrationStore::new(dir.0.clone(), pool)
 }
-fn cfg(pairs: &[(&str, &str)]) -> BTreeMap<Axis, Value> {
+fn cfgCalibration(pairs: &[(&str, &str)]) -> BTreeMap<AxisCapability, ValueCapability> {
     pairs.iter().map(|(a, v)| (Name::new(a), Name::new(v))).collect()
 }
 fn comb(pairs: &[(&str, &str)]) -> Combination {
-    Combination::from_values(cfg(pairs)).unwrap()
+    Combination::from_values(cfgCalibration(pairs)).unwrap()
 }
-fn record(engine: &str) -> CalibrationRecord {
+fn recordCalibration(engine: &str) -> CalibrationRecord {
     CalibrationRecord {
-        fingerprint: fingerprint(engine),
+        fingerprint: fingerprintCalibration(engine),
         profiles: vec![
-            PrecisionProfile { position : 0.0, config : cfg(& [("batch_size", "8")]), },
-            PrecisionProfile { position : 1.0, config : cfg(& [("batch_size", "1")]), },
+            PrecisionProfile { position : 0.0, config : cfgCalibration(& [("batch_size", "8")]), },
+            PrecisionProfile { position : 1.0, config : cfgCalibration(& [("batch_size", "1")]), },
         ],
         unstable: false,
         discarded: vec![],
@@ -150,7 +150,7 @@ fn store_is_send_and_sync() {
 }
 #[test]
 fn encode_has_specified_layout() {
-    let mut r = record("1.0");
+    let mut r = recordCalibration("1.0");
     r.unstable = true;
     r.discarded
         .push(Annotated {
@@ -173,13 +173,13 @@ fn encode_has_specified_layout() {
 }
 #[test]
 fn roundtrip_with_special_characters() {
-    let mut r = record("v|1;2=3%4\n\r5");
+    let mut r = recordCalibration("v|1;2=3%4\n\r5");
     r.fingerprint.gpu_name = "GTX 1660 | SUPER = é".into();
     r.unstable = true;
     r.profiles = vec![
-        PrecisionProfile { position : 0.0, config : cfg(& [("a|b", "c;d"), ("e=f",
-        "g%h")]), }, PrecisionProfile { position : 1.0 / 3.0, config : cfg(& []), },
-        PrecisionProfile { position : 1.0, config : cfg(& [("x", "")]), },
+        PrecisionProfile { position : 0.0, config : cfgCalibration(& [("a|b", "c;d"), ("e=f",
+                                                                                       "g%h")]), }, PrecisionProfile { position : 1.0 / 3.0, config : cfgCalibration(& []), },
+        PrecisionProfile { position : 1.0, config : cfgCalibration(& [("x", "")]), },
     ];
     r.discarded
         .push(Annotated {
@@ -244,8 +244,8 @@ fn equal_positions_keep_file_order() {
 }
 #[test]
 fn path_for_encodes_model_id() {
-    let t = TempDir::new("path");
-    let s = store(&t);
+    let t = TempDirCalibration::new("path");
+    let s = storeCalibration(&t);
     let p = s.path_for("cpu", "intfloat/multilingual-e5-small");
     assert_eq!(
         p.file_name().unwrap().to_str().unwrap(),
@@ -259,20 +259,20 @@ fn path_for_encodes_model_id() {
 }
 #[test]
 fn new_and_load_create_nothing() {
-    let t = TempDir::new("nothing");
-    let s = store(&t);
+    let t = TempDirCalibration::new("nothing");
+    let s = storeCalibration(&t);
     assert_eq!(s.dir(), t.0.as_path());
     assert_eq!(s.load("cpu", "m"), Err(PersistError::NotFound));
     assert!(! t.0.exists());
 }
 #[test]
 fn save_then_load_roundtrips_and_creates_directories() {
-    let t = TempDir::new("save");
+    let t = TempDirCalibration::new("save");
     let s = CalibrationStore::new(
         t.0.join("nested").join("dir"),
         Arc::new(BackgroundPool::new("calib-test", 1).unwrap()),
     );
-    let r = record("1");
+    let r = recordCalibration("1");
     s.save(&r).unwrap();
     assert_eq!(s.load("cpu", E5_SMALL_MODEL_ID).unwrap(), r);
     let mut r2 = r.clone();
@@ -283,8 +283,8 @@ fn save_then_load_roundtrips_and_creates_directories() {
 }
 #[test]
 fn load_reports_unreadable_content() {
-    let t = TempDir::new("unreadable");
-    let s = store(&t);
+    let t = TempDirCalibration::new("unreadable");
+    let s = storeCalibration(&t);
     fs::create_dir_all(&t.0).unwrap();
     fs::write(s.path_for("cpu", "a"), "nothing useful\n").unwrap();
     assert!(matches!(s.load("cpu", "a"), Err(PersistError::Unreadable(_))));
@@ -295,26 +295,26 @@ fn load_reports_unreadable_content() {
 }
 #[test]
 fn failed_save_keeps_target_and_removes_temp_file() {
-    let t = TempDir::new("failsave");
-    let s = store(&t);
+    let t = TempDirCalibration::new("failsave");
+    let s = storeCalibration(&t);
     fs::create_dir_all(&t.0).unwrap();
     let target = s.path_for("cpu", E5_SMALL_MODEL_ID);
     fs::create_dir(&target).unwrap();
-    assert!(matches!(s.save(& record("1")), Err(PersistError::Io(_))));
+    assert!(matches!(s.save(& recordCalibration("1")), Err(PersistError::Io(_))));
     assert!(target.is_dir());
     assert_eq!(leftover_tmp_files(& t.0), 0);
 }
 #[test]
 fn save_fails_when_directory_is_a_file() {
-    let t = TempDir::new("filedir");
+    let t = TempDirCalibration::new("filedir");
     fs::write(&t.0, "x").unwrap();
-    let s = store(&t);
-    assert!(matches!(s.save(& record("1")), Err(PersistError::Io(_))));
+    let s = storeCalibration(&t);
+    assert!(matches!(s.save(& recordCalibration("1")), Err(PersistError::Io(_))));
 }
 #[test]
 fn concurrent_saves_never_corrupt() {
-    let t = TempDir::new("concurrent");
-    let s = Arc::new(store(&t));
+    let t = TempDirCalibration::new("concurrent");
+    let s = Arc::new(storeCalibration(&t));
     let readers_ok = Arc::new(std::sync::atomic::AtomicBool::new(true));
     let mut handles = Vec::new();
     for i in 0..6 {
@@ -324,7 +324,7 @@ fn concurrent_saves_never_corrupt() {
             .push(
                 std::thread::spawn(move || {
                     for j in 0..15 {
-                        let r = record(&format!("{i}-{j}"));
+                        let r = recordCalibration(&format!("{i}-{j}"));
                         s.save(&r).unwrap();
                         match s.load("cpu", E5_SMALL_MODEL_ID) {
                             Ok(l) if l.profiles.len() == 2 => {}
@@ -367,10 +367,10 @@ fn cpu_features_text_uses_fixed_order() {
 fn detect_fingerprint_cpu_ignores_driver() {
     let d = FakeDriver(Some("X".into()), Some((7, 5)), Some("1".into()));
     let fp = Fingerprint::detect("cpu", "m", "e1", Some(&d));
-    assert_eq!(fp.schema_version, SCHEMA_VERSION);
+    assert_eq!(fp.schema_version, SCHEMA_VERSIONCalibration);
     assert_eq!((fp.gpu_name.as_str(), fp.compute_capability.as_str()), ("", ""));
     assert_eq!(fp.driver_version, "");
-    assert_eq!(fp.cpu_features, cpu_features_text(detect_cpu_features()));
+    assert_eq!(fp.cpu_features, cpu_features_text(detect_cpu_featuresCapability()));
     assert_eq!((fp.model_id.as_str(), fp.engine_version.as_str()), ("m", "e1"));
 }
 #[test]
@@ -385,7 +385,7 @@ fn detect_fingerprint_gpu_uses_driver_and_unknown() {
         (none.gpu_name.as_str(), none.compute_capability.as_str(), none.driver_version
         .as_str()), ("unknown", "unknown", "unknown")
     );
-    assert_eq!(none.cpu_features, cpu_features_text(detect_cpu_features()));
+    assert_eq!(none.cpu_features, cpu_features_text(detect_cpu_featuresCapability()));
 }
 #[test]
 fn fallback_prefers_precision_and_first_value() {
@@ -398,9 +398,9 @@ fn fallback_prefers_precision_and_first_value() {
         .with(axes::scoring(), values::int8_vnni())
         .with(axes::scoring(), values::int8())
         .with(axes::scoring(), "zzz")
-        .with(axes::batch_size(), "16")
-        .with(axes::batch_size(), "4")
-        .with(axes::batch_size(), "8")
+        .with(axes::batch_sizeCapability(), "16")
+        .with(axes::batch_sizeCapability(), "4")
+        .with(axes::batch_sizeCapability(), "8")
         .with(axes::fusion(), "b")
         .with(axes::fusion(), "a")
         .with(axes::fusion(), "10");
@@ -408,7 +408,7 @@ fn fallback_prefers_precision_and_first_value() {
     assert_eq!(m[& axes::operands()], values::fp32());
     assert_eq!(m[& axes::accumulator()], values::fp16_storage_fp32_compute());
     assert_eq!(m[& axes::scoring()], values::int8());
-    assert_eq!(m[& axes::batch_size()].as_str(), "4");
+    assert_eq!(m[& axes::batch_sizeCapability()].as_str(), "4");
     assert_eq!(m[& axes::fusion()].as_str(), "10");
     assert_eq!(m.len(), 5);
     for (axis, value) in &m {
@@ -421,7 +421,7 @@ fn fallback_numeric_precision_ties_take_first_and_empty_is_empty() {
     assert_eq!(most_precise_combination(& c), comb(& [("scoring", "1")]));
     assert_eq!(most_precise_combination(& CapabilitySet::new()), comb(& []));
 }
-fn measured(stable: bool) -> Outcome {
+fn measuredCalibration(stable: bool) -> Outcome {
     Outcome::Measured {
         time: Duration::from_micros(100),
         deviation: 0.0,
@@ -430,7 +430,7 @@ fn measured(stable: bool) -> Outcome {
         uncertainty: 0.0,
     }
 }
-fn entry(stage: Stage, c: Combination, outcome: Outcome) -> ReportEntry {
+fn entryCalibration(stage: StageCalibration, c: Combination, outcome: Outcome) -> ReportEntry {
     ReportEntry {
         stage,
         combination: c,
@@ -439,7 +439,7 @@ fn entry(stage: Stage, c: Combination, outcome: Outcome) -> ReportEntry {
 }
 fn report(entries: Vec<ReportEntry>, front: Vec<FrontPoint>) -> CalibrationReport {
     CalibrationReport {
-        target: Target {
+        target: TargetCalibration {
             subengine: "cpu".into(),
             model_id: "m".into(),
         },
@@ -451,7 +451,7 @@ fn report(entries: Vec<ReportEntry>, front: Vec<FrontPoint>) -> CalibrationRepor
             exhausted: false,
         },
         runtime: Duration::ZERO,
-        summary: Summary {
+        summary: SummaryCalibration {
             front,
             candidate_count: 0,
         },
@@ -470,18 +470,18 @@ fn front() -> Vec<FrontPoint> {
 #[test]
 fn report_conversion_collects_annotations() {
     let entries = vec![
-        entry(Stage::Axis, comb(& [("a", "1")]), measured(false)), entry(Stage::Axis,
-        comb(& [("a", "2")]), Outcome::Dominated), entry(Stage::Verification, comb(&
+        entryCalibration(StageCalibration::Axis, comb(& [("a", "1")]), measuredCalibration(false)), entryCalibration(StageCalibration::Axis,
+                                                                                                                     comb(& [("a", "2")]), Outcome::Dominated), entryCalibration(StageCalibration::Verification, comb(&
         [("a", "3")]), Outcome::Discarded(DiscardReason::Failed("x".into())),),
-        entry(Stage::Full, comb(& [("a", "4")]),
-        Outcome::Discarded(DiscardReason::NonFinite),), entry(Stage::Full, comb(& [("a",
-        "5")]), Outcome::Discarded(DiscardReason::ExceedsMax),), entry(Stage::Full,
-        comb(& [("a", "6")]), Outcome::Discarded(DiscardReason::Other("custom"
-        .into())),), entry(Stage::Full, comb(& [("a", "7")]),
-        Outcome::Skipped(SkipReason::Budget),), entry(Stage::Full, comb(& [("a", "8")]),
-        Outcome::Dominated),
+        entryCalibration(StageCalibration::Full, comb(& [("a", "4")]),
+                         Outcome::Discarded(DiscardReason::NonFinite),), entryCalibration(StageCalibration::Full, comb(& [("a",
+                                                                                                                           "5")]), Outcome::Discarded(DiscardReason::ExceedsMax),), entryCalibration(StageCalibration::Full,
+                                                                                                                                                                                                     comb(& [("a", "6")]), Outcome::Discarded(DiscardReason::Other("custom"
+        .into())),), entryCalibration(StageCalibration::Full, comb(& [("a", "7")]),
+                                      Outcome::Skipped(SkipReason::Budget),), entryCalibration(StageCalibration::Full, comb(& [("a", "8")]),
+                                                                                               Outcome::Dominated),
     ];
-    let fp = fingerprint("9");
+    let fp = fingerprintCalibration("9");
     let r = record_from_report(fp.clone(), &report(entries, front())).unwrap();
     assert_eq!(r.fingerprint, fp);
     assert!(! r.unstable, "unstable axis-stage entry must not count");
@@ -508,39 +508,39 @@ fn report_conversion_collects_annotations() {
 }
 #[test]
 fn report_conversion_flags_unstable_in_verification_and_full() {
-    for stage in [Stage::Verification, Stage::Full] {
-        let e = vec![entry(stage, comb(& [("a", "1")]), measured(false))];
+    for stage in [StageCalibration::Verification, StageCalibration::Full] {
+        let e = vec![entryCalibration(stage, comb(& [("a", "1")]), measuredCalibration(false))];
         assert!(
-            record_from_report(fingerprint("1"), & report(e, front())).unwrap().unstable
+            record_from_report(fingerprintCalibration("1"), & report(e, front())).unwrap().unstable
         );
     }
-    let e = vec![entry(Stage::Full, comb(& [("a", "1")]), measured(true))];
+    let e = vec![entryCalibration(StageCalibration::Full, comb(& [("a", "1")]), measuredCalibration(true))];
     assert!(
-        ! record_from_report(fingerprint("1"), & report(e, front())).unwrap().unstable
+        ! record_from_report(fingerprintCalibration("1"), & report(e, front())).unwrap().unstable
     );
 }
 #[test]
 fn report_without_front_yields_no_profiles() {
     assert_eq!(
-        record_from_report(fingerprint("1"), & report(vec![], vec![])),
+        record_from_report(fingerprintCalibration("1"), & report(vec![], vec![])),
         Err(PersistError::NoProfiles)
     );
 }
 #[test]
 fn calibrate_record_runs_calibration() {
-    let r = calibrate_record(&request("1", TestBackend::default())).unwrap();
-    assert_eq!(r.fingerprint, fingerprint("1"));
+    let r = calibrate_record(&requestCalibration("1", TestBackend::default())).unwrap();
+    assert_eq!(r.fingerprint, fingerprintCalibration("1"));
     assert!(! r.profiles.is_empty());
 }
 #[test]
 fn calibrate_record_maps_errors() {
-    let mut req = request("1", TestBackend::default());
+    let mut req = requestCalibration("1", TestBackend::default());
     req.capabilities = CapabilitySet::new();
     assert_eq!(
         calibrate_record(& req),
         Err(PersistError::Calibration(CalibrationError::Capability))
     );
-    let req = request(
+    let req = requestCalibration(
         "1",
         TestBackend {
             fail: true,
@@ -554,15 +554,15 @@ fn calibrate_record_maps_errors() {
 }
 #[test]
 fn resolve_missing_follows_policy_and_writes_nothing() {
-    let t = TempDir::new("missing");
-    let s = store(&t);
-    let req = request("1", TestBackend::default());
+    let t = TempDirCalibration::new("missing");
+    let s = storeCalibration(&t);
+    let req = requestCalibration("1", TestBackend::default());
     match s.resolve(&req, MissingPolicy::ExplicitCalibrate) {
-        Resolution::Missing(MissingResolution::CalibrateCommand) => {}
+        ResolutionCalibration::Missing(MissingResolution::CalibrateCommand) => {}
         _ => panic!("expected calibrate command"),
     }
     match s.resolve(&req, MissingPolicy::MostPreciseValid) {
-        Resolution::Missing(MissingResolution::Fallback(c)) => {
+        ResolutionCalibration::Missing(MissingResolution::Fallback(c)) => {
             assert_eq!(c, comb(& [("batch_size", "1"), ("tile_size", "16")]));
         }
         _ => panic!("expected fallback"),
@@ -572,55 +572,55 @@ fn resolve_missing_follows_policy_and_writes_nothing() {
 }
 #[test]
 fn resolve_unreadable_file_is_missing() {
-    let t = TempDir::new("unreadable_resolve");
-    let s = store(&t);
+    let t = TempDirCalibration::new("unreadable_resolve");
+    let s = storeCalibration(&t);
     fs::create_dir_all(&t.0).unwrap();
-    let req = request("1", TestBackend::default());
+    let req = requestCalibration("1", TestBackend::default());
     let path = s.path_for("cpu", E5_SMALL_MODEL_ID);
     fs::write(&path, "garbage").unwrap();
     assert!(
         matches!(s.resolve(& req, MissingPolicy::ExplicitCalibrate),
-        Resolution::Missing(MissingResolution::CalibrateCommand))
+        ResolutionCalibration::Missing(MissingResolution::CalibrateCommand))
     );
     assert_eq!(fs::read_to_string(& path).unwrap(), "garbage");
 }
 #[test]
 fn resolve_calibrated_starts_nothing() {
-    let t = TempDir::new("calibrated");
-    let s = store(&t);
-    let r = record("1");
+    let t = TempDirCalibration::new("calibrated");
+    let s = storeCalibration(&t);
+    let r = recordCalibration("1");
     s.save(&r).unwrap();
-    let req = request("1", TestBackend::default());
+    let req = requestCalibration("1", TestBackend::default());
     match s.resolve(&req, MissingPolicy::ExplicitCalibrate) {
-        Resolution::Calibrated { record } => assert_eq!(record, r),
+        ResolutionCalibration::Calibrated { record } => assert_eq!(record, r),
         _ => panic!("expected calibrated"),
     }
     assert!(lock(& s.in_flight).is_empty());
 }
 #[test]
 fn resolve_stale_recalibrates_in_background() {
-    let t = TempDir::new("stale");
-    let s = store(&t);
-    let old = record("old");
+    let t = TempDirCalibration::new("stale");
+    let s = storeCalibration(&t);
+    let old = recordCalibration("old");
     s.save(&old).unwrap();
-    let req = request("new", TestBackend::default());
-    let Resolution::Stale { record, recalibration } = s
+    let req = requestCalibration("new", TestBackend::default());
+    let ResolutionCalibration::Stale { record, recalibration } = s
         .resolve(&req, MissingPolicy::ExplicitCalibrate) else {
         panic!("expected stale");
     };
     assert_eq!(record, old);
     let new = finish(recalibration.expect("job started")).unwrap();
-    assert_eq!(new.fingerprint, fingerprint("new"));
+    assert_eq!(new.fingerprint, fingerprintCalibration("new"));
     assert_eq!(s.load("cpu", E5_SMALL_MODEL_ID).unwrap(), new);
     assert!(
         matches!(s.resolve(& req, MissingPolicy::ExplicitCalibrate),
-        Resolution::Calibrated { .. })
+        ResolutionCalibration::Calibrated { .. })
     );
 }
 #[test]
 fn defaulted_fingerprint_fields_count_as_stale() {
-    let t = TempDir::new("defaulted");
-    let s = store(&t);
+    let t = TempDirCalibration::new("defaulted");
+    let s = storeCalibration(&t);
     fs::create_dir_all(&t.0).unwrap();
     fs::write(
             s.path_for("cpu", E5_SMALL_MODEL_ID),
@@ -629,8 +629,8 @@ fn defaulted_fingerprint_fields_count_as_stale() {
             ),
         )
         .unwrap();
-    let req = request("1", TestBackend::default());
-    let Resolution::Stale { recalibration, .. } = s
+    let req = requestCalibration("1", TestBackend::default());
+    let ResolutionCalibration::Stale { recalibration, .. } = s
         .resolve(&req, MissingPolicy::ExplicitCalibrate) else {
         panic!("expected stale");
     };
@@ -638,12 +638,12 @@ fn defaulted_fingerprint_fields_count_as_stale() {
 }
 #[test]
 fn stale_with_running_job_returns_no_second_future() {
-    let t = TempDir::new("inflight");
-    let s = store(&t);
-    let old = record("old");
+    let t = TempDirCalibration::new("inflight");
+    let s = storeCalibration(&t);
+    let old = recordCalibration("old");
     s.save(&old).unwrap();
-    let gate = Gate::new();
-    let slow = request(
+    let gate = GateCalibration::new();
+    let slow = requestCalibration(
         "new",
         TestBackend {
             gate: Some(Arc::clone(&gate)),
@@ -652,7 +652,7 @@ fn stale_with_running_job_returns_no_second_future() {
     );
     let first = s.request_calibration(slow.clone()).unwrap().expect("started");
     assert!(s.request_calibration(slow.clone()).unwrap().is_none());
-    let Resolution::Stale { recalibration, .. } = s
+    let ResolutionCalibration::Stale { recalibration, .. } = s
         .resolve(&slow, MissingPolicy::ExplicitCalibrate) else {
         panic!("expected stale");
     };
@@ -665,10 +665,10 @@ fn stale_with_running_job_returns_no_second_future() {
 }
 #[test]
 fn other_keys_run_independently() {
-    let t = TempDir::new("keys");
-    let s = store(&t);
-    let gate = Gate::new();
-    let slow = request(
+    let t = TempDirCalibration::new("keys");
+    let s = storeCalibration(&t);
+    let gate = GateCalibration::new();
+    let slow = requestCalibration(
         "1",
         TestBackend {
             gate: Some(Arc::clone(&gate)),
@@ -686,11 +686,11 @@ fn other_keys_run_independently() {
 }
 #[test]
 fn failed_run_keeps_old_file_and_frees_key() {
-    let t = TempDir::new("failrun");
-    let s = store(&t);
-    let old = record("old");
+    let t = TempDirCalibration::new("failrun");
+    let s = storeCalibration(&t);
+    let old = recordCalibration("old");
     s.save(&old).unwrap();
-    let req = request(
+    let req = requestCalibration(
         "new",
         TestBackend {
             fail: true,
@@ -707,9 +707,9 @@ fn failed_run_keeps_old_file_and_frees_key() {
 }
 #[test]
 fn panicking_run_surfaces_on_future_and_frees_key() {
-    let t = TempDir::new("panicrun");
-    let s = store(&t);
-    let req = request(
+    let t = TempDirCalibration::new("panicrun");
+    let s = storeCalibration(&t);
+    let req = requestCalibration(
         "new",
         TestBackend {
             panic: true,
@@ -726,18 +726,18 @@ fn panicking_run_surfaces_on_future_and_frees_key() {
 }
 #[test]
 fn shut_down_pool_rejects_requests() {
-    let t = TempDir::new("shutdown");
+    let t = TempDirCalibration::new("shutdown");
     let pool = Arc::new(BackgroundPool::new("calib-test", 1).unwrap());
     let s = CalibrationStore::new(t.0.clone(), Arc::clone(&pool));
-    s.save(&record("old")).unwrap();
+    s.save(&recordCalibration("old")).unwrap();
     pool.shutdown();
-    let req = request("new", TestBackend::default());
+    let req = requestCalibration("new", TestBackend::default());
     assert!(matches!(s.request_calibration(req.clone()), Err(PersistError::Pool(_))));
     assert!(lock(& s.in_flight).is_empty());
-    let Resolution::Stale { record: stale, recalibration } = s
+    let ResolutionCalibration::Stale { record: stale, recalibration } = s
         .resolve(&req, MissingPolicy::ExplicitCalibrate) else {
         panic!("expected stale");
     };
     assert!(recalibration.is_none());
-    assert_eq!(stale, self::record("old"));
+    assert_eq!(stale, self::recordCalibration("old"));
 }

@@ -30,10 +30,10 @@ impl GpuEventBackend for FakeGpuEvent {
     }
 }
 #[derive(Debug)]
-struct FakeStream {
+struct FakeStreamDevice {
     fail: bool,
 }
-impl StreamBackend for FakeStream {
+impl StreamBackend for FakeStreamDevice {
     fn record_event(&self) -> Result<Box<dyn GpuEventBackend>, String> {
         if self.fail {
             return Err("no record".into());
@@ -177,11 +177,11 @@ fn lane_record_event() {
     assert_eq!(cpu_lane.record_event().unwrap_err(), LaneError::NoStreamBackend);
     assert!(cpu_lane.last_event().is_none());
     let cfg = LaneConfig::preset(LaneKind::CopyH2D, DeviceHandle::Gpu(2));
-    let lane = Lane::new(cfg.clone(), Some(Box::new(FakeStream { fail: false })));
+    let lane = Lane::new(cfg.clone(), Some(Box::new(FakeStreamDevice { fail: false })));
     let ev = lane.record_event().unwrap();
     assert_eq!(ev.device(), DeviceHandle::Gpu(2));
     assert!(lane.last_event().is_some());
-    let bad = Lane::new(cfg, Some(Box::new(FakeStream { fail: true })));
+    let bad = Lane::new(cfg, Some(Box::new(FakeStreamDevice { fail: true })));
     match bad.record_event().unwrap_err() {
         LaneError::Record(e) => {
             assert_eq!(e.device, DeviceHandle::Gpu(2));
@@ -192,5 +192,5 @@ fn lane_record_event() {
 }
 #[test]
 fn streams_hide_their_type_unless_the_binding_opts_in() {
-    assert!(FakeStream { fail : false } .as_any().is_none());
+    assert!(FakeStreamDevice { fail : false } .as_any().is_none());
 }

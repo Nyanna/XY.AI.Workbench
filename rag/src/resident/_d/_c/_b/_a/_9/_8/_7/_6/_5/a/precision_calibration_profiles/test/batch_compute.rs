@@ -10,7 +10,7 @@ fn compute_types_are_send_sync() {
     check::<CpuBatchCompute>();
     check::<GpuBatchCompute>();
 }
-const ALL: [BatchKernel; 4] = [
+const ALLBatch: [BatchKernel; 4] = [
     BatchKernel::MatMul,
     BatchKernel::Add,
     BatchKernel::Mul,
@@ -25,7 +25,7 @@ fn pattern(rows: usize, cols: usize, seed: f32) -> FloatBatch {
         .collect();
     FloatBatch::new(rows, cols, data).unwrap()
 }
-fn close(a: &[f32], b: &[f32]) -> bool {
+fn closeBatch(a: &[f32], b: &[f32]) -> bool {
     a.len() == b.len()
         && a
             .iter()
@@ -59,7 +59,7 @@ fn kernel_names_and_arity() {
     assert_eq!(BatchKernel::SoftmaxLastDim.arity(), 1);
 }
 #[test]
-fn error_display_is_nonempty() {
+fn error_display_is_nonemptyBatch() {
     let errs = [
         ComputeError::Mismatch("m".into()),
         ComputeError::Overflow,
@@ -121,13 +121,13 @@ fn cpu_softmax_matches_formula() {
     let c = CpuBatchCompute::new();
     let out = c.run(BatchKernel::SoftmaxLastDim, &[&fb(1, 2, &[0.0, 1.0])]).unwrap();
     let e = std::f32::consts::E;
-    assert!(close(out.as_slice(), & [1.0 / (1.0 + e), e / (1.0 + e)]));
+    assert!(closeBatch(out.as_slice(), & [1.0 / (1.0 + e), e / (1.0 + e)]));
 }
 #[test]
 fn arity_mismatch_for_every_kernel() {
     let c = CpuBatchCompute::new();
     let a = fb(1, 1, &[1.0]);
-    for k in ALL {
+    for k in ALLBatch {
         let too_many = vec![& a; k.arity() + 1];
         let none: [&FloatBatch; 0] = [];
         assert!(matches!(c.run(k, & too_many), Err(ComputeError::Mismatch(_))));
@@ -156,7 +156,7 @@ fn inputs_are_unchanged() {
     let a = pattern(3, 3, 0.5);
     let b = pattern(3, 3, 1.5);
     let (a0, b0) = (a.clone(), b.clone());
-    for k in ALL {
+    for k in ALLBatch {
         let ins: Vec<&FloatBatch> = [&a, &b].into_iter().take(k.arity()).collect();
         c.run(k, &ins).unwrap();
     }
@@ -229,7 +229,7 @@ mod gpu_parity {
         }
     }
     #[test]
-    fn gpu_matches_cpu() {
+    fn gpu_matches_cpuBatch() {
         let Some(gpu) = gpu_or_skip() else { return };
         assert_eq!(gpu.kind(), DeviceKind::Gpu);
         let cpu = CpuBatchCompute::new();
@@ -245,7 +245,7 @@ mod gpu_parity {
             let g = gpu.run(k, &ins).unwrap();
             let c = cpu.run(k, &ins).unwrap();
             assert_eq!((g.rows(), g.cols()), (c.rows(), c.cols()), "{k:?}");
-            assert!(close(g.as_slice(), c.as_slice()), "{k:?}");
+            assert!(closeBatch(g.as_slice(), c.as_slice()), "{k:?}");
         }
     }
     #[test]
@@ -283,7 +283,7 @@ mod gpu_parity {
             })
             .collect();
         for h in handles {
-            assert!(close(h.join().unwrap().as_slice(), expected.as_slice()));
+            assert!(closeBatch(h.join().unwrap().as_slice(), expected.as_slice()));
         }
     }
 }

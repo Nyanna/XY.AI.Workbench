@@ -1,9 +1,9 @@
 use super::*;
-fn eid(n: u64) -> EntryId {
+fn eidKernel(n: u64) -> EntryId {
     EntryId(n)
 }
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncKernel() {
     fn check<T: Send + Sync>() {}
     check::<AddrLayout>();
     check::<SlotMap>();
@@ -21,13 +21,13 @@ fn fixed_lookup() {
     let l = AddrLayout::Fixed(FixedLayout::new(100, 10, 3).unwrap());
     assert_eq!(l.len(), 3);
     assert_eq!(l.slot_of(Addr(99)), None);
-    assert_eq!(l.slot_of(Addr(100)), Some(Slot(0)));
-    assert_eq!(l.slot_of(Addr(109)), Some(Slot(0)));
-    assert_eq!(l.slot_of(Addr(110)), Some(Slot(1)));
-    assert_eq!(l.slot_of(Addr(129)), Some(Slot(2)));
+    assert_eq!(l.slot_of(Addr(100)), Some(SlotKernel(0)));
+    assert_eq!(l.slot_of(Addr(109)), Some(SlotKernel(0)));
+    assert_eq!(l.slot_of(Addr(110)), Some(SlotKernel(1)));
+    assert_eq!(l.slot_of(Addr(129)), Some(SlotKernel(2)));
     assert_eq!(l.slot_of(Addr(130)), None);
-    assert_eq!(l.slot_range(Slot(1)), Some(110..120));
-    assert_eq!(l.slot_range(Slot(3)), None);
+    assert_eq!(l.slot_range(SlotKernel(1)), Some(110..120));
+    assert_eq!(l.slot_range(SlotKernel(3)), None);
 }
 #[test]
 fn lengths_offsets_and_lookup() {
@@ -36,13 +36,13 @@ fn lengths_offsets_and_lookup() {
     let l = AddrLayout::Variable(v);
     assert_eq!(l.len(), 5);
     assert_eq!(l.slot_of(Addr(9)), None);
-    assert_eq!(l.slot_of(Addr(10)), Some(Slot(0)));
-    assert_eq!(l.slot_of(Addr(13)), Some(Slot(0)));
-    assert_eq!(l.slot_of(Addr(14)), Some(Slot(3)));
-    assert_eq!(l.slot_of(Addr(19)), Some(Slot(3)));
+    assert_eq!(l.slot_of(Addr(10)), Some(SlotKernel(0)));
+    assert_eq!(l.slot_of(Addr(13)), Some(SlotKernel(0)));
+    assert_eq!(l.slot_of(Addr(14)), Some(SlotKernel(3)));
+    assert_eq!(l.slot_of(Addr(19)), Some(SlotKernel(3)));
     assert_eq!(l.slot_of(Addr(20)), None);
-    assert_eq!(l.slot_range(Slot(1)), Some(14..14));
-    assert_eq!(l.slot_range(Slot(5)), None);
+    assert_eq!(l.slot_range(SlotKernel(1)), Some(14..14));
+    assert_eq!(l.slot_range(SlotKernel(5)), None);
 }
 #[test]
 fn lengths_empty_and_overflow() {
@@ -70,14 +70,14 @@ fn extents_lookup_in_input_order() {
     assert!(v.offsets().is_none());
     let l = AddrLayout::Variable(v);
     assert_eq!(l.len(), 4);
-    assert_eq!(l.slot_of(Addr(0)), Some(Slot(1)));
-    assert_eq!(l.slot_of(Addr(5)), Some(Slot(3)));
-    assert_eq!(l.slot_of(Addr(24)), Some(Slot(3)));
+    assert_eq!(l.slot_of(Addr(0)), Some(SlotKernel(1)));
+    assert_eq!(l.slot_of(Addr(5)), Some(SlotKernel(3)));
+    assert_eq!(l.slot_of(Addr(24)), Some(SlotKernel(3)));
     assert_eq!(l.slot_of(Addr(25)), None);
-    assert_eq!(l.slot_of(Addr(55)), Some(Slot(0)));
+    assert_eq!(l.slot_of(Addr(55)), Some(SlotKernel(0)));
     assert_eq!(l.slot_of(Addr(60)), None);
-    assert_eq!(l.slot_range(Slot(0)), Some(50..60));
-    assert_eq!(l.slot_range(Slot(2)), Some(5..5));
+    assert_eq!(l.slot_range(SlotKernel(0)), Some(50..60));
+    assert_eq!(l.slot_range(SlotKernel(2)), Some(5..5));
 }
 #[test]
 fn extents_errors() {
@@ -118,26 +118,26 @@ fn choose_rules() {
 fn slot_map_resolution() {
     let l = choose_layout(0, &[4, 8, 2], 0).unwrap();
     assert_eq!(
-        l.clone().into_slot_map(vec![eid(1)]), Err(AddrLayoutError::CountMismatch {
+        l.clone().into_slot_map(vec![eidKernel(1)]), Err(AddrLayoutError::CountMismatch {
         expected : 3, got : 1 })
     );
-    let m = l.into_slot_map(vec![eid(10), eid(20), eid(30)]).unwrap();
+    let m = l.into_slot_map(vec![eidKernel(10), eidKernel(20), eidKernel(30)]).unwrap();
     assert_eq!(m.layout().len(), 3);
-    assert_eq!(m.entry_of(Addr(3)), Some(eid(10)));
-    assert_eq!(m.entry_of(Addr(4)), Some(eid(20)));
-    assert_eq!(m.entry_of(Addr(11)), Some(eid(20)));
-    assert_eq!(m.entry_of(Addr(12)), Some(eid(30)));
+    assert_eq!(m.entry_of(Addr(3)), Some(eidKernel(10)));
+    assert_eq!(m.entry_of(Addr(4)), Some(eidKernel(20)));
+    assert_eq!(m.entry_of(Addr(11)), Some(eidKernel(20)));
+    assert_eq!(m.entry_of(Addr(12)), Some(eidKernel(30)));
     assert_eq!(m.entry_of(Addr(14)), None);
-    assert_eq!(m.entry_of_slot(Slot(3)), None);
+    assert_eq!(m.entry_of_slot(SlotKernel(3)), None);
     let hit = KernelHit {
         addr: Addr(13),
         score: 0.5,
     };
-    assert_eq!(m.resolve(hit), Some((eid(30), 0.5)));
+    assert_eq!(m.resolve(hit), Some((eidKernel(30), 0.5)));
     assert_eq!(m.resolve(KernelHit { addr : Addr(99), score : 1.0 }), None);
 }
 #[test]
-fn error_display() {
+fn error_displayKernel() {
     assert!(! AddrLayoutError::Overlap.to_string().is_empty());
     assert!(
         AddrLayoutError::CountMismatch { expected : 1, got : 2 } .to_string()

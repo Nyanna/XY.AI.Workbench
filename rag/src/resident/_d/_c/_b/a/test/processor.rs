@@ -10,12 +10,12 @@ impl std::fmt::Display for PErr {
     }
 }
 impl std::error::Error for PErr {}
-struct TestPlanner {
+struct TestPlannerProcessor {
     kinds: Vec<QueueKind>,
     fail: bool,
     calls: AtomicUsize,
 }
-impl TaskPlanner<u32, u32, (), u32, u32> for TestPlanner {
+impl TaskPlanner<u32, u32, (), u32, u32> for TestPlannerProcessor {
     type Error = PErr;
     fn expand(&self, _t: &Task<u32, u32, ()>) -> Result<Vec<PlannedOp<u32, u32>>, PErr> {
         self.calls.fetch_add(1, Ordering::SeqCst);
@@ -36,9 +36,9 @@ impl TaskPlanner<u32, u32, (), u32, u32> for TestPlanner {
         )
     }
 }
-type P = Processor<u32, u32, (), u32, u32, (), (), TestPlanner>;
+type P = Processor<u32, u32, (), u32, u32, (), (), TestPlannerProcessor>;
 fn make(kinds: Vec<QueueKind>, fail: bool) -> Arc<P> {
-    Processor::new(TestPlanner {
+    Processor::new(TestPlannerProcessor {
         kinds,
         fail,
         calls: AtomicUsize::new(0),
@@ -94,7 +94,7 @@ fn expand_empty_and_error() {
     assert!(p.expand(& t).unwrap().is_empty());
     let p = make(vec![QueueKind::Cpu], true);
     let t = p.submit(1, TaskParams::default(), None);
-    assert!(matches!(p.expand(& t), Err(ExpandError::Planner(PErr))));
+    assert!(matches!(p.expand(& t), Err(ExpandErrorProcessor::Planner(PErr))));
     assert_eq!(p.ops_queue(QueueKind::Cpu).len(), 0);
 }
 #[test]

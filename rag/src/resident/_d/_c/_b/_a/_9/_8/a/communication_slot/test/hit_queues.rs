@@ -22,14 +22,14 @@ fn queue_endpoints_are_not_clone() {
     assert!(! implements_clone!(QueueConsumer));
     assert!(implements_clone!(String));
 }
-fn write(n: u64) -> EmbeddingWrite {
+fn writeHit(n: u64) -> EmbeddingWrite {
     EmbeddingWrite {
         entry: EntryId(n),
         segment: SegmentId(n),
-        slot: Slot(n as u32),
+        slot: SlotKernel(n as u32),
     }
 }
-fn hit(n: u64) -> KernelHit {
+fn hitHit(n: u64) -> KernelHit {
     KernelHit {
         addr: Addr(n),
         score: n as f32,
@@ -40,19 +40,19 @@ fn zero_capacity_becomes_one() {
     let (mut w, h, _c) = channel(0, 0);
     assert_eq!(w.capacity(), 1);
     assert_eq!(h.capacity(), 1);
-    assert!(w.push(write(1)).is_ok());
-    assert!(w.push(write(2)).is_err());
+    assert!(w.push(writeHit(1)).is_ok());
+    assert!(w.push(writeHit(2)).is_err());
 }
 #[test]
 fn full_returns_item_and_keeps_queue() {
     let (mut w, _h, mut c) = channel(2, 2);
-    w.push(write(1)).unwrap();
-    w.push(write(2)).unwrap();
-    let err = w.push(write(3)).unwrap_err();
-    assert_eq!(err, PushError { item : write(3), error : QueueError::Full });
+    w.push(writeHit(1)).unwrap();
+    w.push(writeHit(2)).unwrap();
+    let err = w.push(writeHit(3)).unwrap_err();
+    assert_eq!(err, PushError { item : writeHit(3), error : QueueError::Full });
     assert_eq!(err.to_string(), "queue full");
     assert_eq!(w.depth(), 2);
-    assert_eq!(c.drain().writes, vec![write(1), write(2)]);
+    assert_eq!(c.drain().writes, vec![writeHit(1), writeHit(2)]);
 }
 #[test]
 fn fifo_with_wraparound() {
@@ -60,21 +60,21 @@ fn fifo_with_wraparound() {
     let mut next = 0;
     for round in 0..10 {
         for _ in 0..3 {
-            w.push(write(next)).unwrap();
-            h.push(hit(next)).unwrap();
+            w.push(writeHit(next)).unwrap();
+            h.push(hitHit(next)).unwrap();
             next += 1;
         }
         let d = c.drain();
         let base = round * 3;
-        assert_eq!(d.writes, (base..base + 3).map(write).collect::< Vec < _ >> ());
-        assert_eq!(d.hits, (base..base + 3).map(hit).collect::< Vec < _ >> ());
+        assert_eq!(d.writes, (base..base + 3).map(writeHit).collect::< Vec < _ >> ());
+        assert_eq!(d.hits, (base..base + 3).map(hitHit).collect::< Vec < _ >> ());
     }
 }
 #[test]
 fn depth_tracking() {
     let (mut w, mut h, mut c) = channel(4, 4);
-    w.push(write(1)).unwrap();
-    h.push(hit(1)).unwrap();
+    w.push(writeHit(1)).unwrap();
+    h.push(hitHit(1)).unwrap();
     assert_eq!((w.depth(), h.depth()), (1, 1));
     assert_eq!((c.write_depth(), c.hit_depth()), (1, 1));
     c.drain();
@@ -88,14 +88,14 @@ fn drain_empty_is_default() {
 #[test]
 fn endpoints_survive_peer_drop() {
     let (mut w, h, mut c) = channel(2, 2);
-    w.push(write(7)).unwrap();
+    w.push(writeHit(7)).unwrap();
     drop(w);
     drop(h);
-    assert_eq!(c.drain().writes, vec![write(7)]);
+    assert_eq!(c.drain().writes, vec![writeHit(7)]);
     let (mut w, mut h, c) = channel(2, 2);
     drop(c);
-    assert!(w.push(write(1)).is_ok());
-    assert!(h.push(hit(1)).is_ok());
+    assert!(w.push(writeHit(1)).is_ok());
+    assert!(h.push(hitHit(1)).is_ok());
 }
 #[test]
 fn threaded_write_before_hit_order() {
@@ -103,10 +103,10 @@ fn threaded_write_before_hit_order() {
     const N: u64 = 20_000;
     let wt = std::thread::spawn(move || {
         for i in 0..N {
-            while w.push(write(i)).is_err() {
+            while w.push(writeHit(i)).is_err() {
                 std::thread::yield_now();
             }
-            while h.push(hit(i)).is_err() {
+            while h.push(hitHit(i)).is_err() {
                 std::thread::yield_now();
             }
         }
@@ -116,11 +116,11 @@ fn threaded_write_before_hit_order() {
     while seen_hits < N {
         let d = c.drain();
         for (i, x) in d.writes.iter().enumerate() {
-            assert_eq!(* x, write(seen_writes + i as u64));
+            assert_eq!(* x, writeHit(seen_writes + i as u64));
         }
         seen_writes += d.writes.len() as u64;
         for (i, x) in d.hits.iter().enumerate() {
-            assert_eq!(* x, hit(seen_hits + i as u64));
+            assert_eq!(* x, hitHit(seen_hits + i as u64));
         }
         seen_hits += d.hits.len() as u64;
         assert!(seen_writes >= seen_hits);

@@ -1,6 +1,6 @@
 use super::*;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::index_contract::{
-    Payload, PayloadRef, Stamp, StampObserver, StampSignal,
+    PayloadIndex, PayloadRef, Stamp, StampObserver, StampSignal,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::layout::DType;
 use std::collections::BTreeMap;
@@ -12,7 +12,7 @@ const ALL_METHODS: [AccessMethod; 4] = [
     AccessMethod::Subtree,
     AccessMethod::Range,
 ];
-struct FakeIndex {
+struct FakeIndexScope {
     methods: Vec<AccessMethod>,
     entries: BTreeMap<u64, u64>,
     tree: BTreeMap<u64, Vec<u64>>,
@@ -21,7 +21,7 @@ struct FakeIndex {
     reads: Mutex<Vec<u64>>,
     touches: AtomicUsize,
 }
-impl FakeIndex {
+impl FakeIndexScope {
     fn new(methods: &[AccessMethod]) -> Self {
         Self {
             methods: methods.to_vec(),
@@ -33,8 +33,8 @@ impl FakeIndex {
             touches: AtomicUsize::new(0),
         }
     }
-    fn with_entries(mut self, ids: &[u64]) -> Self {
-        self.entries = ids.iter().map(|&i| (i, i + 100)).collect();
+    fn with_entries(mut self, idsScope: &[u64]) -> Self {
+        self.entries = idsScope.iter().map(|&i| (i, i + 100)).collect();
         self
     }
     fn touches(&self) -> usize {
@@ -44,7 +44,7 @@ impl FakeIndex {
         self.touches.fetch_add(1, Ordering::SeqCst);
     }
 }
-impl Index for FakeIndex {
+impl Index for FakeIndexScope {
     fn dtype(&self) -> DType {
         DType::F32
     }
@@ -59,10 +59,10 @@ impl Index for FakeIndex {
         self.touch();
         self.entries.iter().map(|(&i, &s)| (EntryId(i), Stamp(s))).collect()
     }
-    fn read(&self, id: EntryId) -> Payload {
+    fn read(&self, id: EntryId) -> PayloadIndex {
         self.touch();
         self.reads.lock().unwrap().push(id.0);
-        Payload::default()
+        PayloadIndex::default()
     }
     fn write(
         &self,
@@ -124,7 +124,7 @@ impl CellSelector for FakeSelector {
     }
 }
 fn ctx<'a>(
-    index: &'a FakeIndex,
+    index: &'a FakeIndexScope,
     selector: Option<&'a FakeSelector>,
 ) -> ResolveContext<'a> {
     ResolveContext {
@@ -140,8 +140,8 @@ fn unsupported_err(method: &str) -> ResolveError {
         method: method.to_string(),
     }
 }
-fn tree_index() -> FakeIndex {
-    let mut index = FakeIndex::new(&ALL_METHODS).with_entries(&[1, 2, 3]);
+fn tree_index() -> FakeIndexScope {
+    let mut index = FakeIndexScope::new(&ALL_METHODS).with_entries(&[1, 2, 3]);
     index.tree.insert(10, vec![3, 5, 9]);
     index.tree.insert(11, vec![]);
     index.cells.insert(1, vec![1, 2]);
@@ -151,7 +151,7 @@ fn tree_index() -> FakeIndex {
     index
 }
 #[test]
-fn types_are_send_and_sync() {
+fn types_are_send_and_syncScope() {
     fn check<T: Send + Sync>() {}
     check::<ScopeResolverRegistry>();
     check::<ResolveError>();
@@ -168,7 +168,7 @@ fn method_names() {
     assert_eq!(method_name(AccessMethod::Range), "range");
 }
 #[test]
-fn error_display_is_descriptive() {
+fn error_display_is_descriptiveScope() {
     assert!(unsupported_err("prefix").to_string().contains("prefix"));
     assert!(! ResolveError::IndexUnavailable.to_string().is_empty());
     assert!(
@@ -211,7 +211,7 @@ fn non_set_scopes_require_index() {
 }
 #[test]
 fn all_lists_stamps_without_reading_and_needs_no_method() {
-    let index = FakeIndex::new(&[]).with_entries(&[7, 2, 9]);
+    let index = FakeIndexScope::new(&[]).with_entries(&[7, 2, 9]);
     let registry = ScopeResolverRegistry::new();
     let out = registry.resolve(&Scope::All, &ctx(&index, None)).unwrap();
     assert_eq!(ids(& out), vec![2, 7, 9]);
@@ -219,7 +219,7 @@ fn all_lists_stamps_without_reading_and_needs_no_method() {
 }
 #[test]
 fn all_on_empty_index_is_empty() {
-    let index = FakeIndex::new(&[]);
+    let index = FakeIndexScope::new(&[]);
     let out = ScopeResolverRegistry::new()
         .resolve(&Scope::All, &ctx(&index, None))
         .unwrap();
@@ -227,7 +227,7 @@ fn all_on_empty_index_is_empty() {
 }
 #[test]
 fn range_is_half_open_and_unfiltered() {
-    let index = FakeIndex::new(&[AccessMethod::Range]).with_entries(&[1]);
+    let index = FakeIndexScope::new(&[AccessMethod::Range]).with_entries(&[1]);
     let registry = ScopeResolverRegistry::default();
     let out = registry
         .resolve(&Scope::Range { start: 3, end: 6 }, &ctx(&index, None))
@@ -237,7 +237,7 @@ fn range_is_half_open_and_unfiltered() {
 }
 #[test]
 fn range_empty_and_reversed_yield_empty() {
-    let index = FakeIndex::new(&[AccessMethod::Range]);
+    let index = FakeIndexScope::new(&[AccessMethod::Range]);
     let registry = ScopeResolverRegistry::default();
     for (start, end) in [(5, 5), (9, 2), (u64::MAX, u64::MAX), (u64::MAX, 0)] {
         let out = registry
@@ -248,7 +248,7 @@ fn range_empty_and_reversed_yield_empty() {
 }
 #[test]
 fn range_requires_declared_method() {
-    let index = FakeIndex::new(&[AccessMethod::Prefix]);
+    let index = FakeIndexScope::new(&[AccessMethod::Prefix]);
     let out = ScopeResolverRegistry::default()
         .resolve(&Scope::Range { start: 0, end: 4 }, &ctx(&index, None));
     assert_eq!(out, Err(unsupported_err("range")));
@@ -274,13 +274,13 @@ fn subtree_passes_index_errors_through() {
 }
 #[test]
 fn subtree_requires_declared_method() {
-    let index = FakeIndex::new(&[AccessMethod::Range]);
+    let index = FakeIndexScope::new(&[AccessMethod::Range]);
     let out = ScopeResolverRegistry::default()
         .resolve(&Scope::Subtree { root: 1 }, &ctx(&index, None));
     assert_eq!(out, Err(unsupported_err("subtree")));
 }
 fn prefix(bytes: &[u8]) -> EntrySet {
-    let index = FakeIndex::new(&[AccessMethod::Prefix]);
+    let index = FakeIndexScope::new(&[AccessMethod::Prefix]);
     let out = ScopeResolverRegistry::default()
         .resolve(
             &Scope::Prefix {
@@ -333,7 +333,7 @@ fn prefix_empty_matches_everything_and_long_matches_nothing() {
 }
 #[test]
 fn prefix_requires_declared_method() {
-    let index = FakeIndex::new(&[AccessMethod::Range]);
+    let index = FakeIndexScope::new(&[AccessMethod::Range]);
     let out = ScopeResolverRegistry::default()
         .resolve(&Scope::Prefix { bytes: vec![1] }, &ctx(&index, None));
     assert_eq!(out, Err(unsupported_err("prefix")));
@@ -453,7 +453,7 @@ fn centroid_check_order() {
     };
     let registry = ScopeResolverRegistry::default();
     let selector = FakeSelector::new(&[1]);
-    let undeclared = FakeIndex::new(&[AccessMethod::Range]);
+    let undeclared = FakeIndexScope::new(&[AccessMethod::Range]);
     assert_eq!(
         registry.resolve(& scope, & ctx(& undeclared, Some(& selector))),
         Err(unsupported_err("centroid"))
@@ -593,7 +593,7 @@ fn all_and_set_are_always_taken() {
 fn custom_resolver_is_dispatched_after_registration() {
     let mut registry = ScopeResolverRegistry::new();
     registry.register(Arc::new(ClaimsKind(ScopeKind::Subtree))).unwrap();
-    let index = FakeIndex::new(&[AccessMethod::Range]);
+    let index = FakeIndexScope::new(&[AccessMethod::Range]);
     let out = registry.resolve(&Scope::Subtree { root: 1 }, &ctx(&index, None)).unwrap();
     assert_eq!(ids(& out), vec![42]);
 }
@@ -644,7 +644,7 @@ fn registry_is_shareable_across_threads() {
 }
 #[test]
 fn load_candidates_visits_exactly_the_set_ascending() {
-    let index = FakeIndex::new(&[]).with_entries(&[1, 2, 3, 4, 5, 6]);
+    let index = FakeIndexScope::new(&[]).with_entries(&[1, 2, 3, 4, 5, 6]);
     let candidates = EntrySet::from_ids([5, 2, 4, 99]);
     let mut seen = Vec::new();
     load_candidates(
@@ -662,7 +662,7 @@ fn load_candidates_visits_exactly_the_set_ascending() {
 }
 #[test]
 fn load_candidates_with_empty_set_does_not_touch_index() {
-    let index = FakeIndex::new(&[]).with_entries(&[1, 2]);
+    let index = FakeIndexScope::new(&[]).with_entries(&[1, 2]);
     let mut calls = 0;
     load_candidates(&index, &EntrySet::empty(), |_, _| calls += 1);
     assert_eq!(calls, 0);

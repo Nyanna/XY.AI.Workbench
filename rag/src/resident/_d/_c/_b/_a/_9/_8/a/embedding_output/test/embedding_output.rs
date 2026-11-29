@@ -35,8 +35,8 @@ fn output_types_are_send_sync() {
     check::<OutputError>();
     check::<WriteReport>();
 }
-fn assert_static<T: 'static>() {}
-fn f16_to_f32(h: u16) -> f32 {
+fn assert_staticEmbedding<T: 'static>() {}
+fn f16_to_f32Embedding(h: u16) -> f32 {
     let sign = if h & 0x8000 != 0 { -1.0f32 } else { 1.0 };
     let exp = ((h >> 10) & 0x1F) as i32;
     let man = (h & 0x3FF) as f32;
@@ -47,14 +47,14 @@ fn f16_to_f32(h: u16) -> f32 {
         _ => sign * (1.0 + man / 1024.0) * 2f32.powi(exp - 15),
     }
 }
-fn bf16_to_f32(h: u16) -> f32 {
+fn bf16_to_f32Embedding(h: u16) -> f32 {
     f32::from_bits((h as u32) << 16)
 }
-fn f16_table() -> Vec<f64> {
-    (0..=0x7BFFu16).map(|h| f16_to_f32(h) as f64).collect()
+fn f16_tableEmbedding() -> Vec<f64> {
+    (0..=0x7BFFu16).map(|h| f16_to_f32Embedding(h) as f64).collect()
 }
-struct Lcg(u64);
-impl Lcg {
+struct LcgEmbedding(u64);
+impl LcgEmbedding {
     fn next(&mut self) -> u32 {
         self.0 = self
             .0
@@ -77,9 +77,9 @@ fn supported_output_dtypes() {
 }
 #[test]
 fn error_types_are_send_sync_static() {
-    assert_static::<OutputError>();
-    assert_static::<WriteReport>();
-    assert_static::<GpuWriteTicket>();
+    assert_staticEmbedding::<OutputError>();
+    assert_staticEmbedding::<WriteReport>();
+    assert_staticEmbedding::<GpuWriteTicket>();
 }
 #[test]
 fn encode_is_little_endian_and_sized() {
@@ -144,12 +144,12 @@ fn error_display_and_conversions() {
     );
 }
 #[derive(Debug)]
-struct MemBackend {
+struct MemBackendEmbedding {
     data: Mutex<Vec<u8>>,
     writes: AtomicUsize,
     fail: Option<String>,
 }
-impl RegionBackend for MemBackend {
+impl RegionBackend for MemBackendEmbedding {
     fn len(&self) -> usize {
         self.data.lock().unwrap().len()
     }
@@ -166,21 +166,21 @@ impl RegionBackend for MemBackend {
         Ok(())
     }
 }
-fn mem_with(len: usize, fail: Option<&str>) -> (AccessRegion, Arc<MemBackend>) {
-    let b = Arc::new(MemBackend {
+fn mem_with(len: usize, fail: Option<&str>) -> (AccessRegion, Arc<MemBackendEmbedding>) {
+    let b = Arc::new(MemBackendEmbedding {
         data: Mutex::new(vec![0xAA; len]),
         writes: AtomicUsize::new(0),
         fail: fail.map(str::to_string),
     });
     (AccessRegion::new(b.clone()), b)
 }
-fn mem(len: usize) -> (AccessRegion, Arc<MemBackend>) {
+fn mem(len: usize) -> (AccessRegion, Arc<MemBackendEmbedding>) {
     mem_with(len, None)
 }
-fn pn(norm: Normalization, dim: usize) -> PoolNorm {
+fn pnEmbedding(norm: Normalization, dim: usize) -> PoolNorm {
     PoolNorm::new(Pooling::Mean, norm, dim).unwrap()
 }
-fn bytes(b: &MemBackend) -> Vec<u8> {
+fn bytes(b: &MemBackendEmbedding) -> Vec<u8> {
     b.data.lock().unwrap().clone()
 }
 #[test]
@@ -188,7 +188,7 @@ fn host_f32_without_normalization_is_copied_bitwise() {
     let (r, b) = mem(64);
     let mut v = vec![1.0f32, 2.0, 3.0, f32::from_bits(0x7FC0_0001), 5.0, 6.0];
     let orig = v.clone();
-    let rep = write_embeddings(&r, 8, &mut v, &pn(Normalization::None, 3), DType::F32)
+    let rep = write_embeddings(&r, 8, &mut v, &pnEmbedding(Normalization::None, 3), DType::F32)
         .unwrap();
     assert_eq!(
         rep, WriteReport { num_vectors : 2, bytes_written : 24, degenerate_count : 0, }
@@ -207,7 +207,7 @@ fn host_l2_normalizes_in_place_and_writes_dense_vectors() {
         let es = dtype.size_in_bytes();
         let (r, b) = mem(64);
         let mut v = vec![3.0f32, 4.0, 0.0, 1.0, 0.0, 2.0];
-        let rep = write_embeddings(&r, 4, &mut v, &pn(Normalization::L2, 2), dtype)
+        let rep = write_embeddings(&r, 4, &mut v, &pnEmbedding(Normalization::L2, 2), dtype)
             .unwrap();
         assert_eq!(rep.num_vectors, 3);
         assert_eq!(rep.bytes_written, 6 * es);
@@ -225,7 +225,7 @@ fn host_vector_i_sits_at_offset_plus_i_dim_elem() {
     let (r, b) = mem(128);
     let mut v: Vec<f32> = (0..15).map(|i| i as f32 + 1.0).collect();
     let src = v.clone();
-    write_embeddings(&r, 10, &mut v, &pn(Normalization::None, 5), DType::F16).unwrap();
+    write_embeddings(&r, 10, &mut v, &pnEmbedding(Normalization::None, 5), DType::F16).unwrap();
     let d = bytes(&b);
     for i in 0..3 {
         let want = encode_f32_slice(&src[i * 5..i * 5 + 5], DType::F16).unwrap();
@@ -237,7 +237,7 @@ fn host_vector_i_sits_at_offset_plus_i_dim_elem() {
 fn host_degenerate_vectors_are_counted_but_succeed() {
     let (r, b) = mem(64);
     let mut v = vec![0.0f32, 0.0, 3.0, 4.0, 1e-20, 0.0, f32::NAN, 1.0];
-    let rep = write_embeddings(&r, 0, &mut v, &pn(Normalization::L2, 2), DType::F32)
+    let rep = write_embeddings(&r, 0, &mut v, &pnEmbedding(Normalization::L2, 2), DType::F32)
         .unwrap();
     assert_eq!(rep.degenerate_count, 2);
     assert_eq!(rep.num_vectors, 4);
@@ -254,14 +254,14 @@ fn host_degenerate_vectors_are_counted_but_succeed() {
 fn host_degenerate_not_counted_without_normalization() {
     let (r, _b) = mem(16);
     let mut v = vec![0.0f32; 4];
-    let rep = write_embeddings(&r, 0, &mut v, &pn(Normalization::None, 2), DType::F32)
+    let rep = write_embeddings(&r, 0, &mut v, &pnEmbedding(Normalization::None, 2), DType::F32)
         .unwrap();
     assert_eq!(rep.degenerate_count, 0);
 }
 #[test]
 fn host_empty_input_succeeds_without_write() {
     let (r, b) = mem(8);
-    let rep = write_embeddings(&r, 1000, &mut [], &pn(Normalization::L2, 4), DType::F16)
+    let rep = write_embeddings(&r, 1000, &mut [], &pnEmbedding(Normalization::L2, 4), DType::F16)
         .unwrap();
     assert_eq!(
         rep, WriteReport { num_vectors : 0, bytes_written : 0, degenerate_count : 0, }
@@ -273,12 +273,12 @@ fn host_empty_input_succeeds_without_write() {
 fn host_shape_mismatch_is_a_pool_norm_error() {
     let (r, b) = mem(64);
     let mut v = vec![1.0f32; 5];
-    let e = write_embeddings(&r, 0, &mut v, &pn(Normalization::L2, 2), DType::F32)
+    let e = write_embeddings(&r, 0, &mut v, &pnEmbedding(Normalization::L2, 2), DType::F32)
         .unwrap_err();
     assert!(matches!(e, OutputError::PoolNorm(PoolNormError::ShapeMismatch(_))));
     assert_eq!(b.writes.load(Ordering::SeqCst), 0);
     assert_eq!(v, vec![1.0f32; 5]);
-    let e = write_embeddings(&r, 0, &mut v, &pn(Normalization::None, 2), DType::F32)
+    let e = write_embeddings(&r, 0, &mut v, &pnEmbedding(Normalization::None, 2), DType::F32)
         .unwrap_err();
     assert!(matches!(e, OutputError::PoolNorm(PoolNormError::ShapeMismatch(_))));
 }
@@ -299,13 +299,13 @@ fn host_incompatible_dtype_touches_nothing() {
     for d in [DType::U8, DType::U32, DType::I64] {
         let (r, b) = mem(64);
         let mut v = vec![3.0f32, 4.0, 5.0];
-        let e = write_embeddings(&r, 0, &mut v, &pn(Normalization::L2, 3), d)
+        let e = write_embeddings(&r, 0, &mut v, &pnEmbedding(Normalization::L2, 3), d)
             .unwrap_err();
         assert_eq!(e, OutputError::Incompatible(d));
         assert_eq!(v, vec![3.0, 4.0, 5.0]);
         assert_eq!(b.writes.load(Ordering::SeqCst), 0);
         let mut bad_shape = vec![1.0f32; 4];
-        let e = write_embeddings(&r, 0, &mut bad_shape, &pn(Normalization::L2, 3), d)
+        let e = write_embeddings(&r, 0, &mut bad_shape, &pnEmbedding(Normalization::L2, 3), d)
             .unwrap_err();
         assert_eq!(e, OutputError::Incompatible(d));
     }
@@ -314,7 +314,7 @@ fn host_incompatible_dtype_touches_nothing() {
 fn host_out_of_bounds_is_passed_through() {
     let (r, b) = mem(7);
     let mut v = vec![1.0f32, 2.0];
-    let e = write_embeddings(&r, 0, &mut v, &pn(Normalization::None, 2), DType::F32)
+    let e = write_embeddings(&r, 0, &mut v, &pnEmbedding(Normalization::None, 2), DType::F32)
         .unwrap_err();
     assert_eq!(
         e, OutputError::Memory(AccessError::OutOfBounds { offset : 0, len : 8, region_len
@@ -322,11 +322,11 @@ fn host_out_of_bounds_is_passed_through() {
     );
     assert_eq!(bytes(& b), vec![0xAA; 7]);
     let e = write_embeddings(
-            &r,
-            usize::MAX,
-            &mut v,
-            &pn(Normalization::None, 2),
-            DType::F16,
+        &r,
+        usize::MAX,
+        &mut v,
+        &pnEmbedding(Normalization::None, 2),
+        DType::F16,
         )
         .unwrap_err();
     assert!(matches!(e, OutputError::Memory(AccessError::OutOfBounds { .. })));
@@ -335,7 +335,7 @@ fn host_out_of_bounds_is_passed_through() {
 fn host_backend_error_is_passed_through() {
     let (r, b) = mem_with(64, Some("disk gone"));
     let mut v = vec![1.0f32, 2.0];
-    let e = write_embeddings(&r, 0, &mut v, &pn(Normalization::None, 2), DType::F32)
+    let e = write_embeddings(&r, 0, &mut v, &pnEmbedding(Normalization::None, 2), DType::F32)
         .unwrap_err();
     assert_eq!(e, OutputError::Memory(AccessError::Backend("disk gone".into())));
     assert_eq!(b.writes.load(Ordering::SeqCst), 1);
@@ -349,11 +349,11 @@ fn host_parallel_writes_to_disjoint_ranges() {
             std::thread::spawn(move || {
                 let mut v = vec![t as f32 + 1.0; 4];
                 write_embeddings(
-                        &r,
-                        t * 16,
-                        &mut v,
-                        &pn(Normalization::None, 4),
-                        DType::F32,
+                    &r,
+                    t * 16,
+                    &mut v,
+                    &pnEmbedding(Normalization::None, 4),
+                    DType::F32,
                     )
                     .unwrap();
             })
@@ -369,8 +369,8 @@ fn host_parallel_writes_to_disjoint_ranges() {
     }
 }
 #[derive(Debug)]
-struct Func(String);
-impl KernelFunction for Func {
+struct FuncEmbedding(String);
+impl KernelFunction for FuncEmbedding {
     fn symbol(&self) -> &str {
         &self.0
     }
@@ -378,11 +378,11 @@ impl KernelFunction for Func {
         self
     }
 }
-struct MockCompiler {
+struct MockCompilerEmbedding {
     requests: Mutex<Vec<CompileRequest>>,
     fail: Option<CompilerError>,
 }
-impl KernelCompiler for MockCompiler {
+impl KernelCompiler for MockCompilerEmbedding {
     fn compile(&self, req: &CompileRequest) -> Result<CodeImage, CompilerError> {
         self.requests.lock().unwrap().push(req.clone());
         match &self.fail {
@@ -396,8 +396,8 @@ impl KernelCompiler for MockCompiler {
         }
     }
 }
-struct MockLoader;
-impl ModuleLoader for MockLoader {
+struct MockLoaderEmbedding;
+impl ModuleLoader for MockLoaderEmbedding {
     fn device_capability(&self) -> Option<ComputeCapability> {
         Some(ComputeCapability::new(7, 5))
     }
@@ -406,24 +406,24 @@ impl ModuleLoader for MockLoader {
         _: &CodeImage,
         symbol: &str,
     ) -> Result<Arc<dyn KernelFunction>, LoadFailure> {
-        Ok(Arc::new(Func(symbol.to_string())))
+        Ok(Arc::new(FuncEmbedding(symbol.to_string())))
     }
 }
-type Log = Arc<Mutex<Vec<&'static str>>>;
+type LogEmbedding = Arc<Mutex<Vec<&'static str>>>;
 #[derive(Debug, Clone)]
-struct Call {
+struct CallEmbedding {
     symbol: String,
     key_dtype: DType,
     key_variant: Variant,
     args: WriteKernelArgs,
     dims: Vec<usize>,
 }
-struct MockLauncher {
-    calls: Mutex<Vec<Call>>,
+struct MockLauncherEmbedding {
+    calls: Mutex<Vec<CallEmbedding>>,
     fail: Option<String>,
-    log: Log,
+    log: LogEmbedding,
 }
-impl WriteKernelLauncher for MockLauncher {
+impl WriteKernelLauncher for MockLauncherEmbedding {
     fn launch(
         &self,
         _lane: &Lane,
@@ -435,7 +435,7 @@ impl WriteKernelLauncher for MockLauncher {
         self.calls
             .lock()
             .unwrap()
-            .push(Call {
+            .push(CallEmbedding {
                 symbol: kernel.function.symbol().to_string(),
                 key_dtype: kernel.key.dtype,
                 key_variant: kernel.key.variant,
@@ -449,11 +449,11 @@ impl WriteKernelLauncher for MockLauncher {
     }
 }
 #[derive(Debug)]
-struct FakeEvent {
+struct FakeEventEmbedding {
     ready: Arc<AtomicBool>,
     syncs: Arc<AtomicUsize>,
 }
-impl GpuEventBackend for FakeEvent {
+impl GpuEventBackend for FakeEventEmbedding {
     fn query(&self) -> Result<bool, String> {
         Ok(self.ready.load(Ordering::SeqCst))
     }
@@ -464,40 +464,40 @@ impl GpuEventBackend for FakeEvent {
     }
 }
 #[derive(Debug)]
-struct FakeStream {
+struct FakeStreamEmbedding {
     ready: Arc<AtomicBool>,
     syncs: Arc<AtomicUsize>,
     fail_record: bool,
-    log: Log,
+    log: LogEmbedding,
 }
-impl StreamBackend for FakeStream {
+impl StreamBackend for FakeStreamEmbedding {
     fn record_event(&self) -> Result<Box<dyn GpuEventBackend>, String> {
         self.log.lock().unwrap().push("record");
         if self.fail_record {
             return Err("record failed".to_string());
         }
         Ok(
-            Box::new(FakeEvent {
+            Box::new(FakeEventEmbedding {
                 ready: self.ready.clone(),
                 syncs: self.syncs.clone(),
             }),
         )
     }
 }
-struct Env {
+struct EnvEmbedding {
     register: KernelRegister,
-    compiler: Arc<MockCompiler>,
-    launcher: MockLauncher,
-    log: Log,
+    compiler: Arc<MockCompilerEmbedding>,
+    launcher: MockLauncherEmbedding,
+    log: LogEmbedding,
     ready: Arc<AtomicBool>,
     syncs: Arc<AtomicUsize>,
 }
-impl Env {
+impl EnvEmbedding {
     fn lane_with(&self, fail_record: bool) -> Lane {
         Lane::new(
             LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
             Some(
-                Box::new(FakeStream {
+                Box::new(FakeStreamEmbedding {
                     ready: self.ready.clone(),
                     syncs: self.syncs.clone(),
                     fail_record,
@@ -509,34 +509,34 @@ impl Env {
     fn lane(&self) -> Lane {
         self.lane_with(false)
     }
-    fn calls(&self) -> Vec<Call> {
+    fn calls(&self) -> Vec<CallEmbedding> {
         self.launcher.calls.lock().unwrap().clone()
     }
 }
-fn env_with(
+fn env_withEmbedding(
     device: DeviceHandle,
     register_kernel: bool,
     compile_fail: Option<CompilerError>,
     launch_fail: Option<&str>,
-) -> Env {
-    let compiler = Arc::new(MockCompiler {
+) -> EnvEmbedding {
+    let compiler = Arc::new(MockCompilerEmbedding {
         requests: Mutex::new(Vec::new()),
         fail: compile_fail,
     });
     let register = KernelRegister::new(
         device,
         compiler.clone(),
-        Arc::new(MockLoader),
+        Arc::new(MockLoaderEmbedding),
         library_kernel_source(),
     );
     if register_kernel {
         register_write_kernel(&register).unwrap();
     }
-    let log: Log = Arc::new(Mutex::new(Vec::new()));
-    Env {
+    let log: LogEmbedding = Arc::new(Mutex::new(Vec::new()));
+    EnvEmbedding {
         register,
         compiler,
-        launcher: MockLauncher {
+        launcher: MockLauncherEmbedding {
             calls: Mutex::new(Vec::new()),
             fail: launch_fail.map(str::to_string),
             log: log.clone(),
@@ -546,8 +546,8 @@ fn env_with(
         syncs: Arc::new(AtomicUsize::new(0)),
     }
 }
-fn env() -> Env {
-    env_with(DeviceHandle::Gpu(0), true, None, None)
+fn envEmbedding() -> EnvEmbedding {
+    env_withEmbedding(DeviceHandle::Gpu(0), true, None, None)
 }
 fn tensor_of(dtype: candle_core::DType, shape: &[usize]) -> LibTensor {
     LibTensor::from_lib(
@@ -557,7 +557,7 @@ fn tensor_of(dtype: candle_core::DType, shape: &[usize]) -> LibTensor {
 fn result(n: usize, dim: usize) -> LibTensor {
     tensor_of(candle_core::DType::F32, &[n, dim])
 }
-fn writer() -> SegmentWriter {
+fn writerEmbedding() -> SegmentWriter {
     let region = RegionHandle::new(
             ArenaKind::IndexSegments,
             4096,
@@ -570,7 +570,7 @@ fn writer() -> SegmentWriter {
     SegmentWriter::new(view, Addr(1 << 20)).unwrap()
 }
 fn reservation(bytes: u64) -> Reservation {
-    let mut res = writer()
+    let mut res = writerEmbedding()
         .reserve(
             EntryRef {
                 entry: EntryId(1),
@@ -589,23 +589,23 @@ fn gpu_err(r: Result<GpuWriteTicket, OutputError>) -> OutputError {
         Err(e) => e,
     }
 }
-fn assert_untouched(env: &Env) {
+fn assert_untouched(env: &EnvEmbedding) {
     assert!(env.calls().is_empty());
     assert!(! env.log.lock().unwrap().contains(& "record"));
 }
 #[test]
 fn gpu_success_launches_once_then_records_the_event() {
-    let e = env();
+    let e = envEmbedding();
     let res = reservation(1024);
     let r = result(3, 4);
     let t = write_embeddings_gpu(
-            &e.register,
-            &e.launcher,
-            &e.lane(),
-            &r,
-            &pn(Normalization::L2, 4),
-            DType::F16,
-            &res,
+        &e.register,
+        &e.launcher,
+        &e.lane(),
+        &r,
+        &pnEmbedding(Normalization::L2, 4),
+        DType::F16,
+        &res,
         )
         .unwrap();
     let calls = e.calls();
@@ -628,19 +628,19 @@ fn gpu_success_launches_once_then_records_the_event() {
 }
 #[test]
 fn gpu_normalize_flag_follows_the_normalization() {
-    let e = env();
+    let e = envEmbedding();
     let res = reservation(1024);
     let r = result(1, 4);
     e.ready.store(true, Ordering::SeqCst);
     for (norm, want) in [(Normalization::None, false), (Normalization::L2, true)] {
         write_embeddings_gpu(
-                &e.register,
-                &e.launcher,
-                &e.lane(),
-                &r,
-                &pn(norm, 4),
-                DType::F32,
-                &res,
+            &e.register,
+            &e.launcher,
+            &e.lane(),
+            &r,
+            &pnEmbedding(norm, 4),
+            DType::F32,
+            &res,
             )
             .unwrap();
         assert_eq!(e.calls().last().unwrap().args.normalize, want);
@@ -663,7 +663,7 @@ fn gpu_dtype_codes() {
 }
 #[test]
 fn gpu_incompatible_dtype_comes_first() {
-    let e = env_with(DeviceHandle::Gpu(0), false, None, None);
+    let e = env_withEmbedding(DeviceHandle::Gpu(0), false, None, None);
     let res = reservation(0);
     let bad = tensor_of(candle_core::DType::F16, &[2, 3]);
     for d in [DType::U8, DType::U32, DType::I64] {
@@ -673,7 +673,7 @@ fn gpu_incompatible_dtype_comes_first() {
                 &e.launcher,
                 &e.lane(),
                 &bad,
-                &pn(Normalization::L2, 4),
+                &pnEmbedding(Normalization::L2, 4),
                 d,
                 &res,
             ),
@@ -684,9 +684,9 @@ fn gpu_incompatible_dtype_comes_first() {
 }
 #[test]
 fn gpu_result_must_be_f32_n_by_dim() {
-    let e = env();
+    let e = envEmbedding();
     let res = reservation(1 << 20);
-    let norm = pn(Normalization::L2, 4);
+    let norm = pnEmbedding(Normalization::L2, 4);
     for bad in [
         tensor_of(candle_core::DType::F16, &[2, 4]),
         tensor_of(candle_core::DType::U8, &[2, 4]),
@@ -711,7 +711,7 @@ fn gpu_result_must_be_f32_n_by_dim() {
 }
 #[test]
 fn gpu_zero_dim_is_a_pool_norm_error() {
-    let e = env();
+    let e = envEmbedding();
     let norm = PoolNorm {
         pooling: Pooling::Mean,
         normalization: Normalization::None,
@@ -733,9 +733,9 @@ fn gpu_zero_dim_is_a_pool_norm_error() {
 }
 #[test]
 fn gpu_slot_size_is_checked_per_output_dtype() {
-    let e = env();
+    let e = envEmbedding();
     let r = result(3, 4);
-    let norm = pn(Normalization::None, 4);
+    let norm = pnEmbedding(Normalization::None, 4);
     for (dtype, need) in [(DType::F32, 48u64), (DType::F16, 24), (DType::BF16, 24)] {
         let err = gpu_err(
             write_embeddings_gpu(
@@ -766,7 +766,7 @@ fn gpu_slot_size_is_checked_per_output_dtype() {
 }
 #[test]
 fn gpu_inverted_slot_range_counts_as_too_small() {
-    let e = env();
+    let e = envEmbedding();
     let mut res = reservation(0);
     res.target = 200..100;
     let err = gpu_err(
@@ -775,7 +775,7 @@ fn gpu_inverted_slot_range_counts_as_too_small() {
             &e.launcher,
             &e.lane(),
             &result(1, 4),
-            &pn(Normalization::None, 4),
+            &pnEmbedding(Normalization::None, 4),
             DType::F32,
             &res,
         ),
@@ -785,14 +785,14 @@ fn gpu_inverted_slot_range_counts_as_too_small() {
 }
 #[test]
 fn gpu_slot_check_runs_before_the_kernel_request() {
-    let e = env();
+    let e = envEmbedding();
     let err = gpu_err(
         write_embeddings_gpu(
             &e.register,
             &e.launcher,
             &e.lane(),
             &result(1, 4),
-            &pn(Normalization::None, 4),
+            &pnEmbedding(Normalization::None, 4),
             DType::F32,
             &reservation(1),
         ),
@@ -802,14 +802,14 @@ fn gpu_slot_check_runs_before_the_kernel_request() {
 }
 #[test]
 fn gpu_unregistered_kernel_is_reported() {
-    let e = env_with(DeviceHandle::Gpu(0), false, None, None);
+    let e = env_withEmbedding(DeviceHandle::Gpu(0), false, None, None);
     let err = gpu_err(
         write_embeddings_gpu(
             &e.register,
             &e.launcher,
             &e.lane(),
             &result(1, 4),
-            &pn(Normalization::None, 4),
+            &pnEmbedding(Normalization::None, 4),
             DType::F32,
             &reservation(64),
         ),
@@ -822,7 +822,7 @@ fn gpu_unregistered_kernel_is_reported() {
 }
 #[test]
 fn gpu_compile_error_is_passed_through() {
-    let e = env_with(
+    let e = env_withEmbedding(
         DeviceHandle::Gpu(0),
         true,
         Some(CompilerError::Failed {
@@ -836,7 +836,7 @@ fn gpu_compile_error_is_passed_through() {
             &e.launcher,
             &e.lane(),
             &result(1, 4),
-            &pn(Normalization::None, 4),
+            &pnEmbedding(Normalization::None, 4),
             DType::F32,
             &reservation(64),
         ),
@@ -848,14 +848,14 @@ fn gpu_compile_error_is_passed_through() {
 }
 #[test]
 fn gpu_cpu_device_register_reports_unavailable() {
-    let e = env_with(DeviceHandle::Cpu, true, None, None);
+    let e = env_withEmbedding(DeviceHandle::Cpu, true, None, None);
     let err = gpu_err(
         write_embeddings_gpu(
             &e.register,
             &e.launcher,
             &e.lane(),
             &result(1, 4),
-            &pn(Normalization::None, 4),
+            &pnEmbedding(Normalization::None, 4),
             DType::F32,
             &reservation(64),
         ),
@@ -865,14 +865,14 @@ fn gpu_cpu_device_register_reports_unavailable() {
 }
 #[test]
 fn gpu_launch_failure_becomes_a_memory_error_without_event() {
-    let e = env_with(DeviceHandle::Gpu(0), true, None, Some("launch refused"));
+    let e = env_withEmbedding(DeviceHandle::Gpu(0), true, None, Some("launch refused"));
     let err = gpu_err(
         write_embeddings_gpu(
             &e.register,
             &e.launcher,
             &e.lane(),
             &result(2, 4),
-            &pn(Normalization::None, 4),
+            &pnEmbedding(Normalization::None, 4),
             DType::F32,
             &reservation(64),
         ),
@@ -882,15 +882,15 @@ fn gpu_launch_failure_becomes_a_memory_error_without_event() {
 }
 #[test]
 fn gpu_zero_vectors_skip_the_launch_but_record_the_event() {
-    let e = env();
+    let e = envEmbedding();
     let t = write_embeddings_gpu(
-            &e.register,
-            &e.launcher,
-            &e.lane(),
-            &result(0, 4),
-            &pn(Normalization::L2, 4),
-            DType::BF16,
-            &reservation(0),
+        &e.register,
+        &e.launcher,
+        &e.lane(),
+        &result(0, 4),
+        &pnEmbedding(Normalization::L2, 4),
+        DType::BF16,
+        &reservation(0),
         )
         .unwrap();
     assert!(e.calls().is_empty());
@@ -899,14 +899,14 @@ fn gpu_zero_vectors_skip_the_launch_but_record_the_event() {
 }
 #[test]
 fn gpu_record_failure_is_a_lane_error() {
-    let e = env();
+    let e = envEmbedding();
     let err = gpu_err(
         write_embeddings_gpu(
             &e.register,
             &e.launcher,
             &e.lane_with(true),
             &result(1, 4),
-            &pn(Normalization::None, 4),
+            &pnEmbedding(Normalization::None, 4),
             DType::F32,
             &reservation(64),
         ),
@@ -922,7 +922,7 @@ fn gpu_record_failure_is_a_lane_error() {
             &e.launcher,
             &cpu_lane,
             &result(1, 4),
-            &pn(Normalization::None, 4),
+            &pnEmbedding(Normalization::None, 4),
             DType::F32,
             &reservation(64),
         ),
@@ -931,43 +931,43 @@ fn gpu_record_failure_is_a_lane_error() {
 }
 #[test]
 fn gpu_kernel_is_built_once_per_dim() {
-    let e = env();
+    let e = envEmbedding();
     let res = reservation(1 << 16);
     for _ in 0..3 {
         write_embeddings_gpu(
-                &e.register,
-                &e.launcher,
-                &e.lane(),
-                &result(1, 8),
-                &pn(Normalization::None, 8),
-                DType::F32,
-                &res,
+            &e.register,
+            &e.launcher,
+            &e.lane(),
+            &result(1, 8),
+            &pnEmbedding(Normalization::None, 8),
+            DType::F32,
+            &res,
             )
             .unwrap();
     }
     write_embeddings_gpu(
-            &e.register,
-            &e.launcher,
-            &e.lane(),
-            &result(1, 16),
-            &pn(Normalization::None, 16),
-            DType::F32,
-            &res,
+        &e.register,
+        &e.launcher,
+        &e.lane(),
+        &result(1, 16),
+        &pnEmbedding(Normalization::None, 16),
+        DType::F32,
+        &res,
         )
         .unwrap();
     assert_eq!(e.compiler.requests.lock().unwrap().len(), 2);
 }
 #[test]
 fn ticket_drop_waits_for_an_incomplete_event() {
-    let e = env();
+    let e = envEmbedding();
     let t = write_embeddings_gpu(
-            &e.register,
-            &e.launcher,
-            &e.lane(),
-            &result(1, 4),
-            &pn(Normalization::None, 4),
-            DType::F32,
-            &reservation(64),
+        &e.register,
+        &e.launcher,
+        &e.lane(),
+        &result(1, 4),
+        &pnEmbedding(Normalization::None, 4),
+        DType::F32,
+        &reservation(64),
         )
         .unwrap();
     assert_eq!(e.syncs.load(Ordering::SeqCst), 0);
@@ -976,15 +976,15 @@ fn ticket_drop_waits_for_an_incomplete_event() {
 }
 #[test]
 fn ticket_drop_does_not_wait_for_a_completed_event() {
-    let e = env();
+    let e = envEmbedding();
     let t = write_embeddings_gpu(
-            &e.register,
-            &e.launcher,
-            &e.lane(),
-            &result(1, 4),
-            &pn(Normalization::None, 4),
-            DType::F32,
-            &reservation(64),
+        &e.register,
+        &e.launcher,
+        &e.lane(),
+        &result(1, 4),
+        &pnEmbedding(Normalization::None, 4),
+        DType::F32,
+        &reservation(64),
         )
         .unwrap();
     e.ready.store(true, Ordering::SeqCst);
@@ -994,15 +994,15 @@ fn ticket_drop_does_not_wait_for_a_completed_event() {
 }
 #[test]
 fn ticket_event_clone_shares_the_state() {
-    let e = env();
+    let e = envEmbedding();
     let t = write_embeddings_gpu(
-            &e.register,
-            &e.launcher,
-            &e.lane(),
-            &result(1, 4),
-            &pn(Normalization::None, 4),
-            DType::F32,
-            &reservation(64),
+        &e.register,
+        &e.launcher,
+        &e.lane(),
+        &result(1, 4),
+        &pnEmbedding(Normalization::None, 4),
+        DType::F32,
+        &reservation(64),
         )
         .unwrap();
     let ev = t.event().clone();
@@ -1012,20 +1012,20 @@ fn ticket_event_clone_shares_the_state() {
 }
 #[test]
 fn gpu_writes_from_many_threads_with_separate_lanes() {
-    let e = Arc::new(env());
+    let e = Arc::new(envEmbedding());
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let e = e.clone();
             std::thread::spawn(move || {
                 for _ in 0..20 {
                     let t = write_embeddings_gpu(
-                            &e.register,
-                            &e.launcher,
-                            &e.lane(),
-                            &result(2, 4),
-                            &pn(Normalization::L2, 4),
-                            DType::F16,
-                            &reservation(64),
+                        &e.register,
+                        &e.launcher,
+                        &e.lane(),
+                        &result(2, 4),
+                        &pnEmbedding(Normalization::L2, 4),
+                        DType::F16,
+                        &reservation(64),
                         )
                         .unwrap();
                     t.wait().unwrap();
@@ -1058,13 +1058,13 @@ fn kernel_source_describes_the_write_kernel() {
 }
 #[test]
 fn register_write_kernel_rejects_a_second_registration() {
-    let e = env();
+    let e = envEmbedding();
     assert!(
         matches!(register_write_kernel(& e.register), Err(KernelError::Unavailable(_)))
     );
 }
 fn captured_source(dim: u32) -> CompileRequest {
-    let e = env();
+    let e = envEmbedding();
     e.register
         .request(
             WRITE_KERNEL_NAME,
@@ -1079,14 +1079,14 @@ fn captured_source(dim: u32) -> CompileRequest {
     req
 }
 #[test]
-fn jit_source_carries_dim_and_no_tile() {
+fn jit_source_carries_dim_and_no_tileEmbedding() {
     let req = captured_source(384);
     assert!(req.source.contains("#define DIM 384"));
     assert!(! req.source.contains("#define TILE"));
     assert!(req.source.contains("typedef float T;"));
     assert!(req.source.contains("embedding_write"));
 }
-fn find_nvcc() -> Option<String> {
+fn find_nvccEmbedding() -> Option<String> {
     let candidates = [
         std::env::var("CUDA_HOME").map(|h| format!("{h}/bin/nvcc")).unwrap_or_default(),
         "/usr/local/cuda-13.3/bin/nvcc".to_string(),
@@ -1112,7 +1112,7 @@ fn scratch_dir(tag: &str) -> std::path::PathBuf {
 }
 #[test]
 fn jit_source_compiles_with_nvcc_when_available() {
-    let Some(nvcc) = find_nvcc() else {
+    let Some(nvcc) = find_nvccEmbedding() else {
         eprintln!("skipped: nvcc not found");
         return;
     };
@@ -1136,7 +1136,7 @@ fn jit_source_compiles_with_nvcc_when_available() {
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
-const HARNESS: &str = r#"
+const HARNESSEmbedding: &str = r#"
 #include <cstdio>
 #include <cstdlib>
 #include <vector>
@@ -1179,11 +1179,11 @@ struct GpuRun {
     dir: std::path::PathBuf,
 }
 fn build_gpu_run(dim: u32, tag: &str) -> Option<GpuRun> {
-    let nvcc = find_nvcc()?;
+    let nvcc = find_nvccEmbedding()?;
     let dir = scratch_dir(tag);
     let req = captured_source(dim);
     let src = dir.join("run.cu");
-    std::fs::write(&src, format!("{}\n{}", req.source, HARNESS)).unwrap();
+    std::fs::write(&src, format!("{}\n{}", req.source, HARNESSEmbedding)).unwrap();
     let exe = dir.join("run");
     let out = std::process::Command::new(nvcc)
         .arg(format!("-arch={}", req.arch))
@@ -1241,14 +1241,14 @@ fn gpu_run(dim: u32, tag: &str) -> Option<GpuRun> {
 fn kernel_conversion_is_bit_exact_on_the_device() {
     let dim = 40usize;
     let Some(run) = gpu_run(dim as u32, "exact") else { return };
-    let table = f16_table();
+    let table = f16_tableEmbedding();
     let mut input: Vec<f32> = Vec::new();
     for lo in (0..0x7BFFusize).step_by(7) {
         let mid = ((table[lo] + table[lo + 1]) / 2.0) as f32;
         let b = mid.to_bits();
         input.extend([f32::from_bits(b - 1), mid, f32::from_bits(b + 1)]);
     }
-    let mut rng = Lcg(99);
+    let mut rng = LcgEmbedding(99);
     for _ in 0..30_000 {
         input.push(f32::from_bits(rng.next()));
     }
@@ -1289,7 +1289,7 @@ fn kernel_conversion_is_bit_exact_on_the_device() {
 fn kernel_normalization_matches_the_host_on_the_device() {
     let dim = 33usize;
     let Some(run) = gpu_run(dim as u32, "norm") else { return };
-    let mut rng = Lcg(5);
+    let mut rng = LcgEmbedding(5);
     let mut input: Vec<f32> = Vec::new();
     for _ in 0..40 {
         let scale = [1e-3f32, 1.0, 50.0][(rng.next() % 3) as usize];
@@ -1301,7 +1301,7 @@ fn kernel_normalization_matches_the_host_on_the_device() {
     input.extend(with_nan);
     input.extend((0..dim).map(|i| if i == 0 { 1e-20 } else { 0.0 }));
     let n = input.len() / dim;
-    let norm = pn(Normalization::L2, dim);
+    let norm = pnEmbedding(Normalization::L2, dim);
     let mut host = input.clone();
     norm.normalize(&mut host).unwrap();
     for dtype in [DType::F32, DType::F16, DType::BF16] {
@@ -1313,8 +1313,8 @@ fn kernel_normalization_matches_the_host_on_the_device() {
             let c = &body[i * es..i * es + es];
             let got = match dtype {
                 DType::F32 => f32::from_le_bytes(c.try_into().unwrap()),
-                DType::F16 => f16_to_f32(u16::from_le_bytes(c.try_into().unwrap())),
-                _ => bf16_to_f32(u16::from_le_bytes(c.try_into().unwrap())),
+                DType::F16 => f16_to_f32Embedding(u16::from_le_bytes(c.try_into().unwrap())),
+                _ => bf16_to_f32Embedding(u16::from_le_bytes(c.try_into().unwrap())),
             };
             if h.is_nan() {
                 assert!(got.is_nan(), "{dtype:?} #{i}");

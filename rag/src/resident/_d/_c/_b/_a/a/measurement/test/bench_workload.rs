@@ -49,14 +49,14 @@ fn query_count_rules() {
     assert_eq!(query_count_from_value(None, 32), Ok(8));
     assert_eq!(query_count_from_value(None, 4), Ok(4));
     assert_eq!(query_count_from_value(Some("016"), 32), Ok(16));
-    assert_eq!(query_count_from_value(Some("0"), 32), Err(BatchError::Zero));
-    assert!(matches!(query_count_from_value(Some(""), 32), Err(BatchError::NotNumeric { .. })));
-    assert!(matches!(query_count_from_value(Some("+3"), 32), Err(BatchError::NotNumeric { .. })));
-    assert!(matches!(query_count_from_value(Some(" 3"), 32), Err(BatchError::NotNumeric { .. })));
-    assert!(matches!(query_count_from_value(Some("33"), 32), Err(BatchError::TooLarge { .. })));
+    assert_eq!(query_count_from_value(Some("0"), 32), Err(BatchErrorBench::Zero));
+    assert!(matches!(query_count_from_value(Some(""), 32), Err(BatchErrorBench::NotNumeric { .. })));
+    assert!(matches!(query_count_from_value(Some("+3"), 32), Err(BatchErrorBench::NotNumeric { .. })));
+    assert!(matches!(query_count_from_value(Some(" 3"), 32), Err(BatchErrorBench::NotNumeric { .. })));
+    assert!(matches!(query_count_from_value(Some("33"), 32), Err(BatchErrorBench::TooLarge { .. })));
     assert!(matches!(
         query_count_from_value(Some("99999999999999999999999"), 32),
-        Err(BatchError::TooLarge { .. })
+        Err(BatchErrorBench::TooLarge { .. })
     ));
 }
 
@@ -64,12 +64,12 @@ fn query_count_rules() {
 fn query_count_from_combo() {
     let empty = CapabilitySet::default();
     assert_eq!(query_count(&empty, 32), Ok(8));
-    let one = CapabilitySet::default().with(axes::batch_size(), "4");
+    let one = CapabilitySet::default().with(axes::batch_sizeCapability(), "4");
     assert_eq!(query_count(&one, 32), Ok(4));
     let two = CapabilitySet::default()
-        .with(axes::batch_size(), "4")
-        .with(axes::batch_size(), "8");
-    assert_eq!(query_count(&two, 32), Err(BatchError::Ambiguous { count: 2 }));
+        .with(axes::batch_sizeCapability(), "4")
+        .with(axes::batch_sizeCapability(), "8");
+    assert_eq!(query_count(&two, 32), Err(BatchErrorBench::Ambiguous { count: 2 }));
 }
 
 #[test]

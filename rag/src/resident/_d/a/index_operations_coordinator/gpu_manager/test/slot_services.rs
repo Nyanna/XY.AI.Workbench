@@ -5,7 +5,7 @@ use super::super::fixture::*;
 use super::super::GpuServices;
 use super::*;
 
-fn queued(f: &Fixture, count: u64) {
+fn queued(f: &FixtureFixture, count: u64) {
     for id in 1..=count {
         f.put(id, 2, id as f32);
     }
@@ -16,7 +16,7 @@ fn queued(f: &Fixture, count: u64) {
 
 #[test]
 fn the_adapter_reports_and_applies_the_queue() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     queued(&f, 3);
     let mut updates = f.manager.slot_updates();
     assert_eq!(updates.depth(), 3);
@@ -33,7 +33,7 @@ fn the_adapter_reports_and_applies_the_queue() {
 
 #[test]
 fn applying_does_not_change_the_manifest_generation() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     queued(&f, 3);
     let before = f.services.manifests().current().generation();
     f.apply();
@@ -42,7 +42,7 @@ fn applying_does_not_change_the_manifest_generation() {
 
 #[test]
 fn the_snapshot_holds_the_current_and_the_previous_manifest() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     let source = f.manager.mapping_source();
     f.resident(3);
     let first = source.snapshot();
@@ -58,7 +58,7 @@ fn the_snapshot_holds_the_current_and_the_previous_manifest() {
 
 #[test]
 fn the_structure_lock_blocks_structure_changes() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     f.resident(3);
     let source = f.manager.mapping_source();
     let finished = AtomicBool::new(false);
@@ -78,7 +78,7 @@ fn the_structure_lock_blocks_structure_changes() {
 
 #[test]
 fn deferred_regions_are_reclaimed_without_the_structure_lock() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     f.resident(3);
     let source = f.manager.mapping_source();
     f.manager.release_segment(SegmentId(0)).unwrap();
@@ -89,15 +89,15 @@ fn deferred_regions_are_reclaimed_without_the_structure_lock() {
 
 #[test]
 fn the_directory_resolves_published_segments_only() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     f.resident(3);
     let directory = f.manager.segment_directory();
     let binding = directory.binding(SegmentId(0)).unwrap();
     assert_eq!(
-        binding.assignment.lookup(Slot(0)),
+        binding.assignment.lookup(SlotKernel(0)),
         Some(EntryRef { entry: EntryId(1), section: 0 })
     );
-    assert!(binding.states.is_valid(Slot(0)));
+    assert!(binding.states.is_valid(SlotKernel(0)));
     assert!(directory.binding(SegmentId(5)).is_none());
     f.manager.release_segment(SegmentId(0)).unwrap();
     assert!(directory.binding(SegmentId(0)).is_none());

@@ -27,24 +27,24 @@ impl StateSnapshot {
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Claim {
+pub enum ClaimWrite {
     Ok { offset: u64 },
     Invalid,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ClaimError {
+pub enum ClaimErrorWrite {
     LengthMismatch { lens: usize, out: usize },
 }
-impl std::fmt::Display for ClaimError {
+impl std::fmt::Display for ClaimErrorWrite {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            ClaimError::LengthMismatch { lens, out } => {
+            ClaimErrorWrite::LengthMismatch { lens, out } => {
                 write!(f, "group claim length mismatch: {lens} lengths, {out} outputs")
             }
         }
     }
 }
-impl std::error::Error for ClaimError {}
+impl std::error::Error for ClaimErrorWrite {}
 fn le_u64(image: &[u8; STATE_SIZE], at: usize) -> u64 {
     let mut bytes = [0u8; 8];
     bytes.copy_from_slice(&image[at..at + 8]);
@@ -78,20 +78,20 @@ impl WriteState {
             overflow: u32::from_le_bytes(flag) != 0,
         }
     }
-    pub fn claim(&self, len: u64) -> Claim {
+    pub fn claim(&self, len: u64) -> ClaimWrite {
         let old = self.ptr.fetch_add(len, Ordering::AcqRel);
         match old.checked_add(len) {
-            Some(end) if end <= self.capacity => Claim::Ok { offset: old },
+            Some(end) if end <= self.capacity => ClaimWrite::Ok { offset: old },
             _ => {
                 self.record_overflow(old, len);
-                Claim::Invalid
+                ClaimWrite::Invalid
             }
         }
     }
     /// One pointer update for the whole group; a failed member fails all later ones.
-    pub fn claim_group(&self, lens: &[u64], out: &mut [u64]) -> Result<(), ClaimError> {
+    pub fn claim_group(&self, lens: &[u64], out: &mut [u64]) -> Result<(), ClaimErrorWrite> {
         if lens.len() != out.len() {
-            return Err(ClaimError::LengthMismatch {
+            return Err(ClaimErrorWrite::LengthMismatch {
                 lens: lens.len(),
                 out: out.len(),
             });

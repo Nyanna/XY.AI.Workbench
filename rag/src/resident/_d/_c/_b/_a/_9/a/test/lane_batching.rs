@@ -16,20 +16,20 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::device_
     Event, GpuEventBackend, LaneConfig, LaneKind, StreamBackend,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::queue::{
-    State, Ticket,
+    StateQueue, Ticket,
 };
 #[test]
 fn lane_resource_is_send_sync() {
     fn check<T: Send + Sync>() {}
-    check::<LaneResource<TestMeta, TestPayload>>();
+    check::<LaneResource<TestMetaLane, TestPayload>>();
 }
-struct TestMeta {
+struct TestMetaLane {
     key: Option<BatchKey>,
     lens: Vec<usize>,
     allowed: bool,
     requirements: ResourceRequirements,
 }
-impl BatchMeta for TestMeta {
+impl BatchMeta for TestMetaLane {
     fn batch_key(&self) -> Option<BatchKey> {
         self.key.clone()
     }
@@ -37,7 +37,7 @@ impl BatchMeta for TestMeta {
         &self.lens
     }
 }
-impl HasResourceRequirements for TestMeta {
+impl HasResourceRequirements for TestMetaLane {
     fn resource_requirements(&self) -> &ResourceRequirements {
         &self.requirements
     }
@@ -55,16 +55,16 @@ impl BatchPayload for TestPayload {
         &self.seqs
     }
 }
-type Res = LaneResource<TestMeta, TestPayload>;
-type Q = Queue<TestMeta, TestPayload, (), ()>;
-type Tk = Ticket<TestMeta, TestPayload, (), ()>;
-struct Gate {
+type ResLane = LaneResource<TestMetaLane, TestPayload>;
+type QLane = Queue<TestMetaLane, TestPayload, (), ()>;
+type Tk = Ticket<TestMetaLane, TestPayload, (), ()>;
+struct GateLane {
     open: Mutex<bool>,
     cv: Condvar,
 }
-impl Gate {
+impl GateLane {
     fn new() -> Self {
-        Gate {
+        GateLane {
             open: Mutex::new(false),
             cv: Condvar::new(),
         }
@@ -90,7 +90,7 @@ struct RunLog {
 struct TestRunner {
     launch: Launch,
     gated: HashSet<u32>,
-    gate: Gate,
+    gate: GateLane,
     entered: AtomicUsize,
     sleep: Vec<(LaneKind, Duration)>,
     panic_run: bool,
@@ -103,7 +103,7 @@ impl TestRunner {
         TestRunner {
             launch,
             gated: HashSet::new(),
-            gate: Gate::new(),
+            gate: GateLane::new(),
             entered: AtomicUsize::new(0),
             sleep: Vec::new(),
             panic_run: false,
@@ -157,26 +157,26 @@ impl BatchRunner<TestPayload> for TestRunner {
     }
 }
 #[derive(Debug)]
-struct MockStream {
+struct MockStreamLane {
     done: Arc<AtomicBool>,
     fail: Arc<AtomicBool>,
 }
 #[derive(Debug)]
-struct MockEvent {
+struct MockEventLane {
     done: Arc<AtomicBool>,
     fail: Arc<AtomicBool>,
 }
-impl StreamBackend for MockStream {
+impl StreamBackend for MockStreamLane {
     fn record_event(&self) -> Result<Box<dyn GpuEventBackend>, String> {
         Ok(
-            Box::new(MockEvent {
+            Box::new(MockEventLane {
                 done: self.done.clone(),
                 fail: self.fail.clone(),
             }),
         )
     }
 }
-impl GpuEventBackend for MockEvent {
+impl GpuEventBackend for MockEventLane {
     fn query(&self) -> Result<bool, String> {
         if self.fail.load(Ordering::SeqCst) {
             return Err("device lost".to_string());
@@ -190,11 +190,11 @@ impl GpuEventBackend for MockEvent {
         Ok(())
     }
 }
-fn cpu_lane(kind: LaneKind) -> Lane {
+fn cpu_laneLane(kind: LaneKind) -> Lane {
     Lane::new(LaneConfig::preset(kind, DeviceHandle::Cpu), None)
 }
 fn gpu_lane(done: &Arc<AtomicBool>, fail: &Arc<AtomicBool>) -> Lane {
-    let stream = MockStream {
+    let stream = MockStreamLane {
         done: done.clone(),
         fail: fail.clone(),
     };
@@ -210,33 +210,33 @@ fn tokens(token_budget: usize, max_seq_len: usize) -> BatchLimit {
         pad_token_id: 0,
     }
 }
-struct OnceLoader(Mutex<Option<Arc<Res>>>);
-impl ResourceLoader<Res> for OnceLoader {
-    fn load(&self) -> Result<Res, String> {
+struct OnceLoaderLane(Mutex<Option<Arc<ResLane>>>);
+impl ResourceLoader<ResLane> for OnceLoaderLane {
+    fn load(&self) -> Result<ResLane, String> {
         let arc = self.0.lock().unwrap().take().ok_or("loaded twice")?;
         Arc::try_unwrap(arc).map_err(|_| "resource is shared".to_string())
     }
 }
-fn lease_from(registry: &ResourceRegistry<Res>) -> Lease<Res> {
+fn lease_from(registry: &ResourceRegistry<ResLane>) -> LeaseResource<ResLane> {
     match registry.request_init("lanes", 1, Instant::now()) {
         InitRequest::Ready(lease) => lease,
         _ => panic!("resource not ready"),
     }
 }
-struct Fx {
-    res: Arc<Res>,
-    registry: Arc<ResourceRegistry<Res>>,
-    own: Arc<Q>,
-    shared: Arc<Q>,
+struct FxLane {
+    res: Arc<ResLane>,
+    registry: Arc<ResourceRegistry<ResLane>>,
+    own: Arc<QLane>,
+    shared: Arc<QLane>,
     runner: Arc<TestRunner>,
     wakes: Arc<AtomicUsize>,
     completion: Option<Arc<GpuCompletion>>,
 }
-impl Fx {
-    fn lease(&self) -> Lease<Res> {
+impl FxLane {
+    fn lease(&self) -> LeaseResource<ResLane> {
         lease_from(&self.registry)
     }
-    fn exec(&self, queue: &Q) {
+    fn exec(&self, queue: &QLane) {
         let claim = queue.take().expect("queue is empty");
         self.res.execute(claim, self.lease());
     }
@@ -244,12 +244,12 @@ impl Fx {
         self.exec(&self.own);
     }
 }
-fn build(
+fn buildLane(
     limit: BatchLimit,
     lanes: Vec<Lane>,
     runner: TestRunner,
     with_completion: bool,
-) -> Fx {
+) -> FxLane {
     let wakes = Arc::new(AtomicUsize::new(0));
     let w = wakes.clone();
     let topology = NotificationTopology::new(
@@ -261,20 +261,20 @@ fn build(
     let notifier = topology.notifier(0).unwrap();
     let completion = with_completion
         .then(|| Arc::new(GpuCompletion::new(notifier.clone())));
-    let own = Arc::new(Q::new());
-    let shared = Arc::new(Q::new());
+    let own = Arc::new(QLane::new());
+    let shared = Arc::new(QLane::new());
     let runner = Arc::new(runner);
     let cfg = LaneResourceConfig {
         own: own.clone(),
         shared: Some(shared.clone()),
-        filter: Arc::new(|m: &TestMeta| m.allowed),
+        filter: Arc::new(|m: &TestMetaLane| m.allowed),
         completion: completion.clone(),
         limit,
         notifier,
         kind: ResourceKind::Encoder,
         device: if with_completion { DeviceHandle::Gpu(0) } else { DeviceHandle::Cpu },
     };
-    let res = Res::new(cfg, lanes, runner.clone()).unwrap();
+    let res = ResLane::new(cfg, lanes, runner.clone()).unwrap();
     let config = LifecycleConfig::new(
             Duration::from_secs(60),
             Duration::from_secs(120),
@@ -286,7 +286,7 @@ fn build(
         .register(
             "lanes".to_string(),
             MemoryClass::Ram,
-            Arc::new(OnceLoader(Mutex::new(Some(res)))),
+            Arc::new(OnceLoaderLane(Mutex::new(Some(res)))),
         )
         .unwrap();
     let now = Instant::now();
@@ -295,7 +295,7 @@ fn build(
     };
     ticket.run(now).unwrap();
     let res = lease_from(&registry).handle().clone();
-    Fx {
+    FxLane {
         res,
         registry,
         own,
@@ -305,23 +305,23 @@ fn build(
         completion,
     }
 }
-fn cpu_fx(limit: BatchLimit) -> Fx {
-    build(
+fn cpu_fx(limit: BatchLimit) -> FxLane {
+    buildLane(
         limit,
-        vec![cpu_lane(LaneKind::Query)],
+        vec![cpu_laneLane(LaneKind::Query)],
         TestRunner::new(Launch::Finished),
         false,
     )
 }
 fn entry_with(
-    queue: &Q,
+    queue: &QLane,
     id: u32,
     key: Option<&str>,
     lens: &[usize],
     allowed: bool,
 ) -> Tk {
     let key = key.map(|k| BatchKey(k.to_string()));
-    let meta = TestMeta {
+    let meta = TestMetaLane {
         key: key.clone(),
         lens: lens.to_vec(),
         allowed,
@@ -333,10 +333,10 @@ fn entry_with(
     let seqs = lens.iter().map(|&l| vec![7u32; l]).collect();
     queue.push(meta, TestPayload { id, key, seqs })
 }
-fn entry(queue: &Q, id: u32, key: Option<&str>, lens: &[usize]) -> Tk {
+fn entryLane(queue: &QLane, id: u32, key: Option<&str>, lens: &[usize]) -> Tk {
     entry_with(queue, id, key, lens, true)
 }
-fn wait_until(cond: impl Fn() -> bool) {
+fn wait_untilLane(cond: impl Fn() -> bool) {
     for _ in 0..2000 {
         if cond() {
             return;
@@ -345,23 +345,23 @@ fn wait_until(cond: impl Fn() -> bool) {
     }
     panic!("condition not reached");
 }
-fn try_new(limit: BatchLimit, lanes: Vec<Lane>) -> Result<Arc<Res>, LaneSetError> {
+fn try_new(limit: BatchLimit, lanes: Vec<Lane>) -> Result<Arc<ResLane>, LaneSetError> {
     let topology = NotificationTopology::new(1, Arc::new(|| {}));
     let cfg = LaneResourceConfig {
-        own: Arc::new(Q::new()),
+        own: Arc::new(QLane::new()),
         shared: None,
-        filter: Arc::new(|_: &TestMeta| true),
+        filter: Arc::new(|_: &TestMetaLane| true),
         completion: None,
         limit,
         notifier: topology.notifier(0).unwrap(),
         kind: ResourceKind::Encoder,
         device: DeviceHandle::Cpu,
     };
-    Res::new(cfg, lanes, Arc::new(TestRunner::new(Launch::Finished)))
+    ResLane::new(cfg, lanes, Arc::new(TestRunner::new(Launch::Finished)))
 }
 #[test]
 fn construction_is_validated() {
-    let lane = || vec![cpu_lane(LaneKind::Query)];
+    let lane = || vec![cpu_laneLane(LaneKind::Query)];
     assert_eq!(try_new(BatchLimit::Tasks(1), vec![]).err(), Some(LaneSetError::NoLanes));
     assert_eq!(try_new(tokens(0, 8), lane()).err(), Some(LaneSetError::InvalidLimit));
     assert_eq!(try_new(tokens(8, 0), lane()).err(), Some(LaneSetError::InvalidLimit));
@@ -369,8 +369,8 @@ fn construction_is_validated() {
         try_new(BatchLimit::Tasks(0), lane()).err(), Some(LaneSetError::InvalidLimit)
     );
     let res = try_new(
-            tokens(8, 8),
-            vec![cpu_lane(LaneKind::Query), cpu_lane(LaneKind::Insert)],
+        tokens(8, 8),
+        vec![cpu_laneLane(LaneKind::Query), cpu_laneLane(LaneKind::Insert)],
         )
         .unwrap();
     assert_eq!(res.lane_count(), 2);
@@ -380,26 +380,26 @@ fn construction_is_validated() {
 #[test]
 fn unbatchable_seed_runs_alone() {
     let fx = cpu_fx(BatchLimit::Tasks(8));
-    entry(&fx.own, 1, None, &[]);
-    let t2 = entry(&fx.own, 2, Some("a"), &[]);
-    entry(&fx.own, 3, Some("a"), &[]);
+    entryLane(&fx.own, 1, None, &[]);
+    let t2 = entryLane(&fx.own, 2, Some("a"), &[]);
+    entryLane(&fx.own, 3, Some("a"), &[]);
     fx.exec_own();
     assert_eq!(fx.runner.run_ids(), vec![vec![1]]);
-    assert_eq!(t2.state(), State::Pending);
+    assert_eq!(t2.state(), StateQueue::Pending);
 }
 #[test]
 fn single_task_limit_runs_alone() {
     let fx = cpu_fx(BatchLimit::Tasks(1));
-    entry(&fx.own, 1, Some("a"), &[]);
-    let t2 = entry(&fx.own, 2, Some("a"), &[]);
+    entryLane(&fx.own, 1, Some("a"), &[]);
+    let t2 = entryLane(&fx.own, 2, Some("a"), &[]);
     fx.exec_own();
     assert_eq!(fx.runner.run_ids(), vec![vec![1]]);
-    assert_eq!(t2.state(), State::Pending);
+    assert_eq!(t2.state(), StateQueue::Pending);
 }
 #[test]
 fn task_limit_joins_in_claim_order_and_reports_once() {
     let fx = cpu_fx(BatchLimit::Tasks(3));
-    let tickets: Vec<Tk> = (1..=5).map(|i| entry(&fx.own, i, Some("a"), &[2])).collect();
+    let tickets: Vec<Tk> = (1..=5).map(|i| entryLane(&fx.own, i, Some("a"), &[2])).collect();
     fx.exec_own();
     assert_eq!(fx.runner.run_ids(), vec![vec![1, 2, 3]]);
     let log = &fx.runner.runs()[0];
@@ -408,10 +408,10 @@ fn task_limit_joins_in_claim_order_and_reports_once() {
         log.spans, vec![RowSpan { first_row : 0, rows : 1 }, RowSpan { first_row : 1,
         rows : 1 }, RowSpan { first_row : 2, rows : 1 },]
     );
-    let states: Vec<State> = tickets.iter().map(Ticket::state).collect();
+    let states: Vec<StateQueue> = tickets.iter().map(Ticket::state).collect();
     assert_eq!(
-        states, vec![State::Succeeded, State::Succeeded, State::Succeeded,
-        State::Pending, State::Pending]
+        states, vec![StateQueue::Succeeded, StateQueue::Succeeded, StateQueue::Succeeded,
+                     StateQueue::Pending, StateQueue::Pending]
     );
     assert_eq!(fx.wakes.load(Ordering::SeqCst), 1);
     assert_eq!(fx.res.idle_lanes(), 1);
@@ -419,34 +419,34 @@ fn task_limit_joins_in_claim_order_and_reports_once() {
 #[test]
 fn keys_are_not_mixed_and_filter_is_honoured() {
     let fx = cpu_fx(BatchLimit::Tasks(10));
-    entry(&fx.own, 1, Some("a"), &[]);
-    let other_key = entry(&fx.own, 2, Some("b"), &[]);
+    entryLane(&fx.own, 1, Some("a"), &[]);
+    let other_key = entryLane(&fx.own, 2, Some("b"), &[]);
     let filtered = entry_with(&fx.own, 3, Some("a"), &[], false);
-    entry(&fx.own, 4, Some("a"), &[]);
+    entryLane(&fx.own, 4, Some("a"), &[]);
     fx.exec_own();
     assert_eq!(fx.runner.run_ids(), vec![vec![1, 4]]);
-    assert_eq!(other_key.state(), State::Pending);
-    assert_eq!(filtered.state(), State::Pending);
+    assert_eq!(other_key.state(), StateQueue::Pending);
+    assert_eq!(filtered.state(), StateQueue::Pending);
 }
 #[test]
 fn own_queue_is_scanned_before_shared_queue() {
     let fx = cpu_fx(BatchLimit::Tasks(10));
-    entry(&fx.own, 1, Some("a"), &[]);
-    entry(&fx.shared, 2, Some("a"), &[]);
-    entry(&fx.own, 3, Some("a"), &[]);
-    entry(&fx.shared, 4, Some("a"), &[]);
+    entryLane(&fx.own, 1, Some("a"), &[]);
+    entryLane(&fx.shared, 2, Some("a"), &[]);
+    entryLane(&fx.own, 3, Some("a"), &[]);
+    entryLane(&fx.shared, 4, Some("a"), &[]);
     fx.exec_own();
     assert_eq!(fx.runner.run_ids(), vec![vec![1, 3, 2, 4]]);
 }
 #[test]
 fn token_budget_rejection_does_not_end_scan() {
     let fx = cpu_fx(tokens(128, 512));
-    entry(&fx.own, 1, Some("a"), &[10]);
-    let too_many = entry(&fx.own, 2, Some("a"), &[10, 10, 10, 10]);
-    entry(&fx.own, 3, Some("a"), &[10]);
-    let too_long = entry(&fx.own, 4, Some("a"), &[100]);
-    entry(&fx.own, 5, Some("a"), &[]);
-    entry(&fx.own, 6, Some("a"), &[10]);
+    entryLane(&fx.own, 1, Some("a"), &[10]);
+    let too_many = entryLane(&fx.own, 2, Some("a"), &[10, 10, 10, 10]);
+    entryLane(&fx.own, 3, Some("a"), &[10]);
+    let too_long = entryLane(&fx.own, 4, Some("a"), &[100]);
+    entryLane(&fx.own, 5, Some("a"), &[]);
+    entryLane(&fx.own, 6, Some("a"), &[10]);
     fx.exec_own();
     let runs = fx.runner.runs();
     assert_eq!(runs[0].ids, vec![1, 3, 5, 6]);
@@ -462,15 +462,15 @@ fn token_budget_rejection_does_not_end_scan() {
     let mut positions = batches[0].positions().to_vec();
     positions.sort_unstable();
     assert_eq!(positions, vec![0, 1, 2]);
-    assert_eq!(too_many.state(), State::Pending);
-    assert_eq!(too_long.state(), State::Pending);
+    assert_eq!(too_many.state(), StateQueue::Pending);
+    assert_eq!(too_long.state(), StateQueue::Pending);
 }
 #[test]
 fn seed_over_budget_is_accepted_and_nothing_joins() {
     let fx = cpu_fx(tokens(64, 512));
-    entry(&fx.own, 1, Some("a"), &[10; 5]);
-    let row = entry(&fx.own, 2, Some("a"), &[10]);
-    entry(&fx.own, 3, Some("a"), &[]);
+    entryLane(&fx.own, 1, Some("a"), &[10; 5]);
+    let row = entryLane(&fx.own, 2, Some("a"), &[10]);
+    entryLane(&fx.own, 3, Some("a"), &[]);
     fx.exec_own();
     let runs = fx.runner.runs();
     assert_eq!(runs[0].ids, vec![1, 3]);
@@ -482,17 +482,17 @@ fn seed_over_budget_is_accepted_and_nothing_joins() {
         .collect();
     positions.sort_unstable();
     assert_eq!(positions, vec![0, 1, 2, 3, 4]);
-    assert_eq!(row.state(), State::Pending);
+    assert_eq!(row.state(), StateQueue::Pending);
 }
 #[test]
 fn seed_without_payload_runs_nothing() {
     let fx = cpu_fx(BatchLimit::Tasks(4));
-    let t = entry(&fx.own, 1, Some("a"), &[]);
+    let t = entryLane(&fx.own, 1, Some("a"), &[]);
     let mut claim = fx.own.take().unwrap();
     assert!(claim.take_payload().is_some());
     fx.res.execute(claim, fx.lease());
     assert!(fx.runner.runs().is_empty());
-    assert_eq!(t.state(), State::Abandoned);
+    assert_eq!(t.state(), StateQueue::Abandoned);
     assert_eq!(fx.res.idle_lanes(), 1);
     assert_eq!(fx.wakes.load(Ordering::SeqCst), 0);
 }
@@ -501,20 +501,20 @@ fn faster_lane_gets_more_work() {
     let mut runner = TestRunner::new(Launch::Finished);
     runner.gated = [1].into();
     runner.sleep = vec![(LaneKind::Insert, Duration::from_millis(1))];
-    let fx = build(
+    let fx = buildLane(
         BatchLimit::Tasks(1),
-        vec![cpu_lane(LaneKind::Query), cpu_lane(LaneKind::Insert)],
+        vec![cpu_laneLane(LaneKind::Query), cpu_laneLane(LaneKind::Insert)],
         runner,
         false,
     );
     for id in 1..=3 {
-        entry(&fx.own, id, Some("a"), &[1]);
+        entryLane(&fx.own, id, Some("a"), &[1]);
     }
     let claim = fx.own.take().unwrap();
     let lease = fx.lease();
     let res = fx.res.clone();
     let worker = thread::spawn(move || res.execute(claim, lease));
-    wait_until(|| fx.runner.entered.load(Ordering::SeqCst) == 1);
+    wait_untilLane(|| fx.runner.entered.load(Ordering::SeqCst) == 1);
     assert_eq!(fx.res.idle_lanes(), 1);
     assert!(fx.res.has_capacity());
     fx.exec_own();
@@ -529,14 +529,14 @@ fn faster_lane_gets_more_work() {
 fn busy_lane_makes_execute_wait() {
     let mut runner = TestRunner::new(Launch::Finished);
     runner.gated = [1].into();
-    let fx = build(BatchLimit::Tasks(1), vec![cpu_lane(LaneKind::Query)], runner, false);
-    let t1 = entry(&fx.own, 1, Some("a"), &[]);
-    let t2 = entry(&fx.own, 2, Some("b"), &[]);
+    let fx = buildLane(BatchLimit::Tasks(1), vec![cpu_laneLane(LaneKind::Query)], runner, false);
+    let t1 = entryLane(&fx.own, 1, Some("a"), &[]);
+    let t2 = entryLane(&fx.own, 2, Some("b"), &[]);
     let first = fx.own.take().unwrap();
     let first_lease = fx.lease();
     let res = fx.res.clone();
     let a = thread::spawn(move || res.execute(first, first_lease));
-    wait_until(|| fx.runner.entered.load(Ordering::SeqCst) == 1);
+    wait_untilLane(|| fx.runner.entered.load(Ordering::SeqCst) == 1);
     assert!(! fx.res.has_capacity());
     assert_eq!(fx.res.idle_lanes(), 0);
     let second = fx.own.take().unwrap();
@@ -545,36 +545,36 @@ fn busy_lane_makes_execute_wait() {
     let b = thread::spawn(move || res.execute(second, second_lease));
     thread::sleep(Duration::from_millis(40));
     assert_eq!(fx.runner.runs().len(), 1);
-    assert_eq!(t2.state(), State::Running);
+    assert_eq!(t2.state(), StateQueue::Running);
     fx.runner.gate.open();
     a.join().unwrap();
     b.join().unwrap();
     assert_eq!(fx.runner.run_ids(), vec![vec![1], vec![2]]);
-    assert_eq!(t1.state(), State::Succeeded);
-    assert_eq!(t2.state(), State::Succeeded);
+    assert_eq!(t1.state(), StateQueue::Succeeded);
+    assert_eq!(t2.state(), StateQueue::Succeeded);
     assert_eq!(fx.res.idle_lanes(), 1);
 }
 fn gpu_fx(
     limit: BatchLimit,
     runner: TestRunner,
-) -> (Fx, Arc<AtomicBool>, Arc<AtomicBool>) {
+) -> (FxLane, Arc<AtomicBool>, Arc<AtomicBool>) {
     let done = Arc::new(AtomicBool::new(false));
     let fail = Arc::new(AtomicBool::new(false));
-    let fx = build(limit, vec![gpu_lane(& done, & fail)], runner, true);
+    let fx = buildLane(limit, vec![gpu_lane(& done, & fail)], runner, true);
     (fx, done, fail)
 }
 #[test]
 fn gpu_batch_is_finished_by_on_finished() {
     let (fx, done, _) = gpu_fx(BatchLimit::Tasks(2), TestRunner::new(Launch::Pending));
-    let t1 = entry(&fx.own, 1, Some("a"), &[3]);
-    let t2 = entry(&fx.own, 2, Some("a"), &[3]);
+    let t1 = entryLane(&fx.own, 1, Some("a"), &[3]);
+    let t2 = entryLane(&fx.own, 2, Some("a"), &[3]);
     fx.exec_own();
     let completion = fx.completion.clone().unwrap();
     assert_eq!(completion.in_flight(), 1);
     assert_eq!(fx.res.idle_lanes(), 0);
     assert!(! fx.res.has_capacity());
-    assert_eq!(t1.state(), State::Running);
-    assert_eq!(t2.state(), State::Running);
+    assert_eq!(t1.state(), StateQueue::Running);
+    assert_eq!(t2.state(), StateQueue::Running);
     assert!(fx.runner.collects.lock().unwrap().is_empty());
     assert_eq!(fx.wakes.load(Ordering::SeqCst), 0);
     assert!(completion.poll().is_empty());
@@ -586,8 +586,8 @@ fn gpu_batch_is_finished_by_on_finished() {
     assert_eq!(collects.len(), 1);
     assert_eq!(collects[0].0, vec![1, 2]);
     assert!(collects[0].1.is_ok());
-    assert_eq!(t1.state(), State::Succeeded);
-    assert_eq!(t2.state(), State::Succeeded);
+    assert_eq!(t1.state(), StateQueue::Succeeded);
+    assert_eq!(t2.state(), StateQueue::Succeeded);
     assert_eq!(fx.res.idle_lanes(), 1);
     assert_eq!(fx.wakes.load(Ordering::SeqCst), 1);
     assert_eq!(completion.in_flight(), 0);
@@ -595,7 +595,7 @@ fn gpu_batch_is_finished_by_on_finished() {
 #[test]
 fn failed_event_reaches_collect() {
     let (fx, _, fail) = gpu_fx(BatchLimit::Tasks(1), TestRunner::new(Launch::Pending));
-    entry(&fx.own, 1, Some("a"), &[]);
+    entryLane(&fx.own, 1, Some("a"), &[]);
     fx.exec_own();
     fail.store(true, Ordering::SeqCst);
     let mut finished = fx.completion.clone().unwrap().poll();
@@ -608,7 +608,7 @@ fn failed_event_reaches_collect() {
 fn unknown_tag_is_rejected() {
     let fx = cpu_fx(BatchLimit::Tasks(1));
     let finished = FinishedLane {
-        lane: cpu_lane(LaneKind::Query),
+        lane: cpu_laneLane(LaneKind::Query),
         event: Event::mock().0,
         tag: u64::MAX,
         result: Ok(()),
@@ -622,31 +622,31 @@ fn unknown_tag_is_rejected() {
 fn pending_without_tracker_is_finished_inline() {
     let done = Arc::new(AtomicBool::new(true));
     let fail = Arc::new(AtomicBool::new(false));
-    let fx = build(
+    let fx = buildLane(
         BatchLimit::Tasks(1),
         vec![gpu_lane(& done, & fail)],
         TestRunner::new(Launch::Pending),
         false,
     );
-    let t = entry(&fx.own, 1, Some("a"), &[]);
+    let t = entryLane(&fx.own, 1, Some("a"), &[]);
     fx.exec_own();
     assert_eq!(fx.runner.collects.lock().unwrap().len(), 1);
     assert!(fx.runner.collects.lock().unwrap() [0].1.is_ok());
-    assert_eq!(t.state(), State::Succeeded);
+    assert_eq!(t.state(), StateQueue::Succeeded);
     assert_eq!(fx.res.idle_lanes(), 1);
 }
 #[test]
 fn pending_on_lane_without_stream_collects_with_error() {
-    let fx = build(
+    let fx = buildLane(
         BatchLimit::Tasks(1),
-        vec![cpu_lane(LaneKind::Query)],
+        vec![cpu_laneLane(LaneKind::Query)],
         TestRunner::new(Launch::Pending),
         true,
     );
-    let t = entry(&fx.own, 1, Some("a"), &[]);
+    let t = entryLane(&fx.own, 1, Some("a"), &[]);
     fx.exec_own();
     assert!(fx.runner.collects.lock().unwrap() [0].1.is_err());
-    assert_eq!(t.state(), State::Succeeded);
+    assert_eq!(t.state(), StateQueue::Succeeded);
     assert_eq!(fx.res.idle_lanes(), 1);
     assert_eq!(fx.completion.clone().unwrap().in_flight(), 0);
 }
@@ -654,12 +654,12 @@ fn pending_on_lane_without_stream_collects_with_error() {
 fn run_panic_abandons_claims_and_frees_lane() {
     let mut runner = TestRunner::new(Launch::Finished);
     runner.panic_run = true;
-    let fx = build(BatchLimit::Tasks(2), vec![cpu_lane(LaneKind::Query)], runner, false);
-    let t1 = entry(&fx.own, 1, Some("a"), &[]);
-    let t2 = entry(&fx.own, 2, Some("a"), &[]);
+    let fx = buildLane(BatchLimit::Tasks(2), vec![cpu_laneLane(LaneKind::Query)], runner, false);
+    let t1 = entryLane(&fx.own, 1, Some("a"), &[]);
+    let t2 = entryLane(&fx.own, 2, Some("a"), &[]);
     fx.exec_own();
-    assert_eq!(t1.state(), State::Abandoned);
-    assert_eq!(t2.state(), State::Abandoned);
+    assert_eq!(t1.state(), StateQueue::Abandoned);
+    assert_eq!(t2.state(), StateQueue::Abandoned);
     assert_eq!(fx.res.idle_lanes(), 1);
     assert_eq!(fx.wakes.load(Ordering::SeqCst), 1);
 }
@@ -668,25 +668,25 @@ fn collect_panic_abandons_claims_and_frees_lane() {
     let mut runner = TestRunner::new(Launch::Pending);
     runner.panic_collect = true;
     let (fx, done, _) = gpu_fx(BatchLimit::Tasks(1), runner);
-    let t = entry(&fx.own, 1, Some("a"), &[]);
+    let t = entryLane(&fx.own, 1, Some("a"), &[]);
     fx.exec_own();
     done.store(true, Ordering::SeqCst);
     let mut finished = fx.completion.clone().unwrap().poll();
     assert!(fx.res.on_finished(finished.remove(0)).is_ok());
-    assert_eq!(t.state(), State::Abandoned);
+    assert_eq!(t.state(), StateQueue::Abandoned);
     assert_eq!(fx.res.idle_lanes(), 1);
 }
 #[test]
 fn report_tracks_capacity_and_throughput() {
     let mut runner = TestRunner::new(Launch::Finished);
     runner.sleep = vec![(LaneKind::Query, Duration::from_millis(5))];
-    let fx = build(BatchLimit::Tasks(1), vec![cpu_lane(LaneKind::Query)], runner, false);
+    let fx = buildLane(BatchLimit::Tasks(1), vec![cpu_laneLane(LaneKind::Query)], runner, false);
     let before = fx.res.report();
     assert_eq!(before.throughput, 0.0);
     assert_eq!(before.capacity, 1);
     assert_eq!(before.kind, ResourceKind::Encoder);
     assert_eq!(before.device, DeviceHandle::Cpu);
-    entry(&fx.own, 1, Some("a"), &[4]);
+    entryLane(&fx.own, 1, Some("a"), &[4]);
     fx.exec_own();
     let after = fx.res.report();
     assert!(after.throughput.is_finite() && after.throughput > 0.0);
@@ -694,13 +694,13 @@ fn report_tracks_capacity_and_throughput() {
 }
 #[test]
 fn concurrent_execution_completes_each_entry_once() {
-    let fx = build(
+    let fx = buildLane(
         BatchLimit::Tasks(4),
-        vec![cpu_lane(LaneKind::Query), cpu_lane(LaneKind::Insert)],
+        vec![cpu_laneLane(LaneKind::Query), cpu_laneLane(LaneKind::Insert)],
         TestRunner::new(Launch::Finished),
         false,
     );
-    let tickets: Vec<Tk> = (0..60).map(|i| entry(&fx.own, i, Some("a"), &[2])).collect();
+    let tickets: Vec<Tk> = (0..60).map(|i| entryLane(&fx.own, i, Some("a"), &[2])).collect();
     let workers: Vec<_> = (0..4)
         .map(|_| {
             let res = fx.res.clone();
@@ -716,7 +716,7 @@ fn concurrent_execution_completes_each_entry_once() {
     for w in workers {
         w.join().unwrap();
     }
-    assert!(tickets.iter().all(| t | t.state() == State::Succeeded));
+    assert!(tickets.iter().all(| t | t.state() == StateQueue::Succeeded));
     let mut ids: Vec<u32> = fx.runner.run_ids().into_iter().flatten().collect();
     ids.sort_unstable();
     assert_eq!(ids, (0..60).collect::< Vec < u32 >> ());
@@ -726,7 +726,7 @@ fn concurrent_execution_completes_each_entry_once() {
 #[test]
 fn owns_tag_follows_the_batch_in_flight() {
     let (fx, done, _) = gpu_fx(BatchLimit::Tasks(1), TestRunner::new(Launch::Pending));
-    entry(&fx.own, 1, Some("a"), &[]);
+    entryLane(&fx.own, 1, Some("a"), &[]);
     fx.exec_own();
     done.store(true, Ordering::SeqCst);
     let mut finished = fx.completion.clone().unwrap().poll();
@@ -739,15 +739,15 @@ fn owns_tag_follows_the_batch_in_flight() {
 #[test]
 fn abort_in_flight_abandons_claims_and_releases_leases() {
     let (fx, done, _) = gpu_fx(BatchLimit::Tasks(2), TestRunner::new(Launch::Pending));
-    let t1 = entry(&fx.own, 1, Some("a"), &[]);
-    let t2 = entry(&fx.own, 2, Some("a"), &[]);
+    let t1 = entryLane(&fx.own, 1, Some("a"), &[]);
+    let t2 = entryLane(&fx.own, 2, Some("a"), &[]);
     fx.exec_own();
-    assert_eq!(t1.state(), State::Running);
+    assert_eq!(t1.state(), StateQueue::Running);
     let holders = Arc::strong_count(&fx.res);
     assert_eq!(fx.res.abort_in_flight(), 1);
     assert_eq!(Arc::strong_count(& fx.res), holders - 1);
-    assert_eq!(t1.state(), State::Abandoned);
-    assert_eq!(t2.state(), State::Abandoned);
+    assert_eq!(t1.state(), StateQueue::Abandoned);
+    assert_eq!(t2.state(), StateQueue::Abandoned);
     assert_eq!(fx.res.abort_in_flight(), 0);
     done.store(true, Ordering::SeqCst);
     let mut finished = fx.completion.clone().unwrap().poll();

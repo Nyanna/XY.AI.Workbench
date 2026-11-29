@@ -2,7 +2,7 @@ use super::*;
 
 fn m(prec: &str, time: f64, deviation: f64) -> Measurement {
     let mut config = BTreeMap::new();
-    config.insert(Axis::from("operands"), Value::from(prec));
+    config.insert(AxisCapability::from("operands"), ValueCapability::from(prec));
     Measurement { config, time, deviation }
 }
 
@@ -97,7 +97,7 @@ fn order_independent_and_bounded_count() {
 }
 
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncPareto() {
     fn check<T: Send + Sync>() {}
     check::<Measurement>();
     check::<PrecisionProfile>();

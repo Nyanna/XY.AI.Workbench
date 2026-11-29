@@ -1,12 +1,12 @@
 use super::*;
 use std::collections::HashSet;
 use std::sync::Arc;
-fn assert_send_sync<T: Send + Sync>() {}
+fn assert_send_syncChange<T: Send + Sync>() {}
 fn assert_copy<T: Copy>() {}
 #[test]
-fn auto_traits() {
-    assert_send_sync::<StampCounter>();
-    assert_send_sync::<Stamp>();
+fn auto_traitsChange() {
+    assert_send_syncChange::<StampCounter>();
+    assert_send_syncChange::<Stamp>();
     assert_copy::<Stamp>();
 }
 #[test]

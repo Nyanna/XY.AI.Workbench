@@ -27,7 +27,7 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::b::task_mod
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::device_lane_event::DeviceKind;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::layout::DType;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::scopes_and_entry_sets::Scope;
-type Payload = StepPayload<
+type PayloadPlanner = StepPayload<
     OpMeta,
     PlannedOperation,
     ChainInput,
@@ -35,17 +35,17 @@ type Payload = StepPayload<
     TaskSpec,
     String,
 >;
-type TestTask = Task<TaskSpec, StepOutput, String>;
-type TestPlanner = Planner<TaskSpec, StepOutput, String, Payload>;
-type TestBuilder = PlannerBuilder<TaskSpec, StepOutput, String, Payload>;
-type Log = Arc<Mutex<Vec<String>>>;
-type Planned = PlannedOp<OpMeta, Payload>;
+type TestTaskPlanner = Task<TaskSpec, StepOutput, String>;
+type TestPlannerPlanner = Planner<TaskSpec, StepOutput, String, PayloadPlanner>;
+type TestBuilderPlanner = PlannerBuilder<TaskSpec, StepOutput, String, PayloadPlanner>;
+type LogPlanner = Arc<Mutex<Vec<String>>>;
+type Planned = PlannedOp<OpMeta, PayloadPlanner>;
 #[test]
 fn planner_types_are_thread_safe() {
     fn check<T: Send + Sync>() {}
     fn check_error<T: Send + Sync + std::error::Error>() {}
     check_error::<PlanError>();
-    check::<TestPlanner>();
+    check::<TestPlannerPlanner>();
 }
 struct MockEngine {
     name: String,
@@ -54,12 +54,12 @@ struct MockEngine {
     loaded: AtomicBool,
     start_error: Option<String>,
     activate_error: Option<String>,
-    log: Log,
+    log: LogPlanner,
     starts: AtomicUsize,
     activations: AtomicUsize,
 }
 impl MockEngine {
-    fn new(name: &str, queue: QueueKind, offers: &[ResourceKind], log: &Log) -> Self {
+    fn new(name: &str, queue: QueueKind, offers: &[ResourceKind], log: &LogPlanner) -> Self {
         Self {
             name: name.to_string(),
             caps: vec![(queue, CapabilitySet::new())],
@@ -127,9 +127,9 @@ impl Subengine for MockEngine {
         self.loaded.load(Ordering::SeqCst)
     }
 }
-struct FixedResolver;
-impl TaskResolver<TaskSpec, StepOutput, String> for FixedResolver {
-    fn resolve(&self, _task: &TestTask, data: &TaskSpec) -> (TaskId, TaskSpec) {
+struct FixedResolverPlanner;
+impl TaskResolver<TaskSpec, StepOutput, String> for FixedResolverPlanner {
+    fn resolve(&self, _task: &TestTaskPlanner, data: &TaskSpec) -> (TaskId, TaskSpec) {
         (TaskId(7), data.clone())
     }
 }
@@ -149,14 +149,14 @@ impl ChainBuilder {
         self.seen.lock().unwrap().len()
     }
 }
-impl ValueBuilder<TaskSpec, StepOutput, String, Payload> for ChainBuilder {
+impl ValueBuilder<TaskSpec, StepOutput, String, PayloadPlanner> for ChainBuilder {
     fn build(
         &self,
-        task: &TestTask,
+        task: &TestTaskPlanner,
         _data: TaskSpec,
         spec: &TaskSpec,
         steps: &[PlanStep],
-    ) -> (Payload, Option<BatchInfo>) {
+    ) -> (PayloadPlanner, Option<BatchInfo>) {
         self.seen.lock().unwrap().push(spec.clone());
         let id = steps[0].meta.task_id;
         let context = TaskContext::new(id, steps[0].meta.priority, 1);
@@ -198,7 +198,7 @@ impl Expander for DelegatingExpander {
         &self,
         spec: &TaskSpec,
         ctx: &ExpansionContext<'_>,
-    ) -> Result<Vec<PlannedOperation>, ExpandError> {
+    ) -> Result<Vec<PlannedOperation>, ExpandErrorExpander> {
         self.seen_models.lock().unwrap().push(requested_model(spec));
         StandardExpander.expand(spec, ctx)
     }
@@ -209,7 +209,7 @@ impl Expander for RequireExpander {
         &self,
         spec: &TaskSpec,
         ctx: &ExpansionContext<'_>,
-    ) -> Result<Vec<PlannedOperation>, ExpandError> {
+    ) -> Result<Vec<PlannedOperation>, ExpandErrorExpander> {
         let chain = StandardExpander.expand(spec, ctx)?;
         Ok(
             chain
@@ -242,17 +242,17 @@ impl Expander for EmptyExpander {
         &self,
         _spec: &TaskSpec,
         _ctx: &ExpansionContext<'_>,
-    ) -> Result<Vec<PlannedOperation>, ExpandError> {
+    ) -> Result<Vec<PlannedOperation>, ExpandErrorExpander> {
         Ok(Vec::new())
     }
 }
-fn new_log() -> Log {
+fn new_logPlanner() -> LogPlanner {
     Arc::new(Mutex::new(Vec::new()))
 }
-fn descriptor() -> ModelDescriptor {
+fn descriptorPlanner() -> ModelDescriptor {
     ModelDescriptor::e5_small_default(Path::new("/tmp/model"), DType::F16)
 }
-fn registry() -> Arc<ModelRegistry> {
+fn registryPlanner() -> Arc<ModelRegistry> {
     Arc::new(ModelRegistry::with_builtin())
 }
 fn config_err<T>(result: Result<T, PlannerConfigError>) -> PlannerConfigError {
@@ -261,9 +261,9 @@ fn config_err<T>(result: Result<T, PlannerConfigError>) -> PlannerConfigError {
         Err(e) => e,
     }
 }
-fn builder(engines: &[Arc<MockEngine>], values: &Arc<ChainBuilder>) -> TestBuilder {
-    let mut b = PlannerBuilder::new(registry(), Arc::new(FixedResolver), values.clone())
-        .model(descriptor())
+fn builder(engines: &[Arc<MockEngine>], values: &Arc<ChainBuilder>) -> TestBuilderPlanner {
+    let mut b = PlannerBuilder::new(registryPlanner(), Arc::new(FixedResolverPlanner), values.clone())
+        .model(descriptorPlanner())
         .unwrap()
         .default_model(E5_SMALL_MODEL_ID)
         .unwrap();
@@ -272,7 +272,7 @@ fn builder(engines: &[Arc<MockEngine>], values: &Arc<ChainBuilder>) -> TestBuild
     }
     b
 }
-fn trio(log: &Log) -> [Arc<MockEngine>; 3] {
+fn trioPlanner(log: &LogPlanner) -> [Arc<MockEngine>; 3] {
     use ResourceKind::*;
     [
         Arc::new(
@@ -296,12 +296,12 @@ fn trio(log: &Log) -> [Arc<MockEngine>; 3] {
         ),
     ]
 }
-fn started(engines: &[Arc<MockEngine>], values: &Arc<ChainBuilder>) -> TestPlanner {
+fn startedPlanner(engines: &[Arc<MockEngine>], values: &Arc<ChainBuilder>) -> TestPlannerPlanner {
     let planner = builder(engines, values).build();
     planner.start().unwrap();
     planner
 }
-fn embedding_spec(model: &str, target: Option<&str>) -> TaskSpec {
+fn embedding_specPlanner(model: &str, target: Option<&str>) -> TaskSpec {
     TaskSpec::Embedding {
         task: EmbeddingTask::new(
             "hello".to_string(),
@@ -312,7 +312,7 @@ fn embedding_spec(model: &str, target: Option<&str>) -> TaskSpec {
         target_index: target.map(IndexId::new),
     }
 }
-fn similarity_spec(scorer: ScorerChoice, top_k: usize) -> TaskSpec {
+fn similarity_specPlanner(scorer: ScorerChoice, top_k: usize) -> TaskSpec {
     TaskSpec::Similarity(SimilaritySpec {
         params: SimilarityParams::new(IndexId::new("42"))
             .with_top_k(top_k)
@@ -322,9 +322,9 @@ fn similarity_spec(scorer: ScorerChoice, top_k: usize) -> TaskSpec {
     })
 }
 fn vector_spec() -> TaskSpec {
-    similarity_spec(ScorerChoice::Vector(Scoring::Cosine), 5)
+    similarity_specPlanner(ScorerChoice::Vector(Scoring::Cosine), 5)
 }
-fn new_task(spec: TaskSpec) -> TestTask {
+fn new_taskPlanner(spec: TaskSpec) -> TestTaskPlanner {
     Task::new(
         spec,
         TaskParams {
@@ -365,16 +365,16 @@ fn queues(op: &Planned) -> Vec<QueueKind> {
 fn flags(op: &Planned) -> Vec<bool> {
     chain_metas(op).iter().map(|m| m.materialize).collect()
 }
-fn entries(log: &Log) -> Vec<String> {
+fn entriesPlanner(log: &LogPlanner) -> Vec<String> {
     log.lock().unwrap().clone()
 }
-fn count(log: &Log, suffix: &str) -> usize {
-    entries(log).iter().filter(|e| e.contains(suffix)).count()
+fn count(log: &LogPlanner, suffix: &str) -> usize {
+    entriesPlanner(log).iter().filter(|e| e.contains(suffix)).count()
 }
 #[test]
 fn config_rejects_duplicates_and_invalid_models() {
-    let log = new_log();
-    let [cpu, ..] = trio(&log);
+    let log = new_logPlanner();
+    let [cpu, ..] = trioPlanner(&log);
     let values = ChainBuilder::new(None);
     let b = builder(&[cpu.clone()], &values);
     assert_eq!(
@@ -382,17 +382,17 @@ fn config_rejects_duplicates_and_invalid_models() {
         PlannerConfigError::DuplicateSubengine("cpu".to_string())
     );
     let fresh = || PlannerBuilder::new(
-        registry(),
-        Arc::new(FixedResolver),
+        registryPlanner(),
+        Arc::new(FixedResolverPlanner),
         ChainBuilder::new(None),
     );
-    let mut unsupported = descriptor();
+    let mut unsupported = descriptorPlanner();
     unsupported.architecture = "unknown-arch".to_string();
     assert_eq!(
         config_err(fresh().model(unsupported)),
         PlannerConfigError::InvalidModel(E5_SMALL_MODEL_ID.to_string())
     );
-    let mut invalid = descriptor();
+    let mut invalid = descriptorPlanner();
     invalid.dimension = 0;
     assert_eq!(
         config_err(fresh().model(invalid)),
@@ -405,25 +405,25 @@ fn config_rejects_duplicates_and_invalid_models() {
 }
 #[test]
 fn build_starts_nothing_and_start_follows_configuration_order() {
-    let log = new_log();
-    let engines = trio(&log);
+    let log = new_logPlanner();
+    let engines = trioPlanner(&log);
     let values = ChainBuilder::new(None);
     let planner = builder(&engines, &values).build();
     assert!(! planner.is_started());
-    assert!(entries(& log).is_empty());
+    assert!(entriesPlanner(& log).is_empty());
     planner.start().unwrap();
     assert!(planner.is_started());
-    assert_eq!(entries(& log), ["cpu:start", "gpu:start", "shared:start"]);
+    assert_eq!(entriesPlanner(& log), ["cpu:start", "gpu:start", "shared:start"]);
     planner.start().unwrap();
-    assert_eq!(entries(& log).len(), 3);
+    assert_eq!(entriesPlanner(& log).len(), 3);
     for engine in &engines {
         assert_eq!(engine.starts(), 1);
     }
 }
 #[test]
 fn failed_start_keeps_planner_stopped() {
-    let log = new_log();
-    let [cpu, gpu, shared] = trio(&log);
+    let log = new_logPlanner();
+    let [cpu, gpu, shared] = trioPlanner(&log);
     let broken = Arc::new(
         MockEngine::new("broken", QueueKind::Gpu, &[], &log).failing_start("no device"),
     );
@@ -437,13 +437,13 @@ fn failed_start_keeps_planner_stopped() {
     assert_eq!(cpu.starts(), 1);
     assert_eq!(gpu.starts(), 0);
     assert_eq!(
-        plan_err(planner.expand(& new_task(vector_spec()))), PlanError::NotStarted
+        plan_err(planner.expand(& new_taskPlanner(vector_spec()))), PlanError::NotStarted
     );
     assert!(planner.capabilities().is_empty());
 }
 #[test]
 fn capabilities_are_unions_per_queue_and_overall() {
-    let log = new_log();
+    let log = new_logPlanner();
     let cpu = Arc::new(
         MockEngine::new("cpu", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log)
             .with_caps(QueueKind::Cpu, CapabilitySet::new().with("operands", "fp32")),
@@ -457,7 +457,7 @@ fn capabilities_are_unions_per_queue_and_overall() {
             .with_caps(QueueKind::Gpu, CapabilitySet::new().with("fusion", "on")),
     );
     let values = ChainBuilder::new(None);
-    let planner = started(&[cpu, gpu_a, gpu_b], &values);
+    let planner = startedPlanner(&[cpu, gpu_a, gpu_b], &values);
     let gpu_caps = planner.queue_capabilities(QueueKind::Gpu);
     assert!(gpu_caps.contains(& "operands".into(), & "fp16".into()));
     assert!(gpu_caps.contains(& "fusion".into(), & "on".into()));
@@ -470,8 +470,8 @@ fn capabilities_are_unions_per_queue_and_overall() {
 }
 #[test]
 fn offers_only_grow_and_keep_early_additions() {
-    let log = new_log();
-    let engines = trio(&log);
+    let log = new_logPlanner();
+    let engines = trioPlanner(&log);
     let values = ChainBuilder::new(None);
     let planner = builder(&engines, &values).build();
     assert_eq!(planner.offers("gpu"), Some(Vec::new()));
@@ -493,11 +493,11 @@ fn offers_only_grow_and_keep_early_additions() {
 }
 #[test]
 fn resource_status_reports_available_and_loaded() {
-    let log = new_log();
-    let engines = trio(&log);
+    let log = new_logPlanner();
+    let engines = trioPlanner(&log);
     let values = ChainBuilder::new(None);
     let planner = builder(&engines, &values).build();
-    let status = |p: &TestPlanner, kind| p.resource_status(kind, None);
+    let status = |p: &TestPlannerPlanner, kind| p.resource_status(kind, None);
     assert_eq!(
         status(& planner, ResourceKind::Tokenizer), ResourceStatus { available : false,
         loaded : false }
@@ -520,16 +520,16 @@ fn resource_status_reports_available_and_loaded() {
 }
 #[test]
 fn first_resource_kind_matches_the_first_planned_operation() {
-    let log = new_log();
-    let engines = trio(&log);
+    let log = new_logPlanner();
+    let engines = trioPlanner(&log);
     let values = ChainBuilder::new(None);
-    let planner = started(&engines, &values);
+    let planner = startedPlanner(&engines, &values);
     let specs = [
-        (embedding_spec("m", None), Some(ResourceKind::Tokenizer)),
-        (embedding_spec("m", Some("idx")), Some(ResourceKind::Tokenizer)),
+        (embedding_specPlanner("m", None), Some(ResourceKind::Tokenizer)),
+        (embedding_specPlanner("m", Some("idx")), Some(ResourceKind::Tokenizer)),
         (vector_spec(), Some(ResourceKind::Scorer)),
         (
-            similarity_spec(ScorerChoice::CrossEncoder("minilm".to_string()), 3),
+            similarity_specPlanner(ScorerChoice::CrossEncoder("minilm".to_string()), 3),
             Some(ResourceKind::Tokenizer),
         ),
         (
@@ -541,7 +541,7 @@ fn first_resource_kind_matches_the_first_planned_operation() {
     ];
     let caps = CapabilitySet::new().with("cross_encoder", "minilm");
     let mut models = ModelDescriptors::new();
-    models.insert(E5_SMALL_MODEL_ID.to_string(), descriptor());
+    models.insert(E5_SMALL_MODEL_ID.to_string(), descriptorPlanner());
     for (spec, expected) in specs {
         assert_eq!(planner.first_resource_kind(& spec), expected);
         if expected.is_some() {
@@ -553,10 +553,10 @@ fn first_resource_kind_matches_the_first_planned_operation() {
 }
 #[test]
 fn embedding_prefers_the_shared_queue() {
-    let log = new_log();
+    let log = new_logPlanner();
     let values = ChainBuilder::new(None);
-    let planner = started(&trio(&log), &values);
-    let op = one(planner.expand(&new_task(embedding_spec("m", Some("idx")))));
+    let planner = startedPlanner(&trioPlanner(&log), &values);
+    let op = one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", Some("idx")))));
     assert_eq!(op.kind, QueueKind::Cpu);
     assert_eq!(op.meta.kind(), OperationKind::Tokenization);
     use QueueKind::*;
@@ -565,27 +565,27 @@ fn embedding_prefers_the_shared_queue() {
 }
 #[test]
 fn gpu_idle_keeps_encoder_steps_on_the_device() {
-    let log = new_log();
+    let log = new_logPlanner();
     let values = ChainBuilder::new(None);
-    let planner = started(&trio(&log), &values);
+    let planner = startedPlanner(&trioPlanner(&log), &values);
     planner.set_idle(gpu_idle());
-    let op = one(planner.expand(&new_task(embedding_spec("m", Some("idx")))));
+    let op = one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", Some("idx")))));
     use QueueKind::*;
     assert_eq!(queues(& op), [Cpu, Gpu, Gpu, Gpu, Shared]);
     assert_eq!(flags(& op), [true, false, false, true, true]);
-    let op = one(planner.expand(&new_task(embedding_spec("m", None))));
+    let op = one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", None))));
     assert_eq!(queues(& op), [Cpu, Gpu, Gpu, Gpu]);
     assert_eq!(flags(& op), [true, false, false, true]);
 }
 #[test]
 fn set_idle_affects_only_later_expansions() {
-    let log = new_log();
+    let log = new_logPlanner();
     let values = ChainBuilder::new(None);
-    let planner = started(&trio(&log), &values);
+    let planner = startedPlanner(&trioPlanner(&log), &values);
     planner.set_idle(cpu_idle());
-    let first = one(planner.expand(&new_task(embedding_spec("m", None))));
+    let first = one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", None))));
     planner.set_idle(gpu_idle());
-    let second = one(planner.expand(&new_task(embedding_spec("m", None))));
+    let second = one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", None))));
     use QueueKind::*;
     assert_eq!(queues(& first), [Cpu, Cpu, Cpu, Cpu]);
     assert_eq!(queues(& second), [Cpu, Gpu, Gpu, Gpu]);
@@ -593,21 +593,21 @@ fn set_idle_affects_only_later_expansions() {
 }
 #[test]
 fn gpu_is_preferred_over_cpu_when_no_shared_engine_offers_the_kind() {
-    let log = new_log();
-    let [cpu, gpu, _] = trio(&log);
+    let log = new_logPlanner();
+    let [cpu, gpu, _] = trioPlanner(&log);
     let shared = Arc::new(
         MockEngine::new("shared", QueueKind::Shared, &[ResourceKind::Index], &log),
     );
     let values = ChainBuilder::new(None);
-    let planner = started(&[cpu, gpu, shared], &values);
-    let op = one(planner.expand(&new_task(embedding_spec("m", Some("idx")))));
+    let planner = startedPlanner(&[cpu, gpu, shared], &values);
+    let op = one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", Some("idx")))));
     use QueueKind::*;
     assert_eq!(queues(& op), [Cpu, Gpu, Gpu, Gpu, Shared]);
 }
 #[test]
 fn queue_capabilities_must_satisfy_the_requirements() {
-    let log = new_log();
-    let [cpu, _, shared] = trio(&log);
+    let log = new_logPlanner();
+    let [cpu, _, shared] = trioPlanner(&log);
     let gpu = Arc::new(
         MockEngine::new("gpu", QueueKind::Gpu, &[ResourceKind::Encoder], &log)
             .with_caps(QueueKind::Gpu, CapabilitySet::new().with("operands", "fp16")),
@@ -617,17 +617,17 @@ fn queue_capabilities_must_satisfy_the_requirements() {
         .expander(E5_SMALL_MODEL_ID, TaskKindTag::Embedding, Arc::new(RequireExpander))
         .build();
     planner.start().unwrap();
-    let op = one(planner.expand(&new_task(embedding_spec("m", None))));
+    let op = one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", None))));
     use QueueKind::*;
     assert_eq!(queues(& op), [Cpu, Gpu, Gpu, Gpu]);
-    let log = new_log();
-    let engines = trio(&log);
+    let log = new_logPlanner();
+    let engines = trioPlanner(&log);
     let planner = builder(&engines, &values)
         .expander(E5_SMALL_MODEL_ID, TaskKindTag::Embedding, Arc::new(RequireExpander))
         .build();
     planner.start().unwrap();
     assert_eq!(
-        plan_err(planner.expand(& new_task(embedding_spec("m", None)))),
+        plan_err(planner.expand(& new_taskPlanner(embedding_specPlanner("m", None)))),
         PlanError::MissingPlanningCapability { kind : OperationKind::Embedding, resource
         : ResourceKind::Encoder, }
     );
@@ -636,12 +636,12 @@ fn queue_capabilities_must_satisfy_the_requirements() {
 }
 #[test]
 fn missing_queue_for_a_gpu_only_step_fails_without_side_effects() {
-    let log = new_log();
-    let [cpu, _, shared] = trio(&log);
+    let log = new_logPlanner();
+    let [cpu, _, shared] = trioPlanner(&log);
     let values = ChainBuilder::new(None);
-    let planner = started(&[cpu, shared], &values);
+    let planner = startedPlanner(&[cpu, shared], &values);
     planner.set_idle(gpu_idle());
-    let task = new_task(embedding_spec("m", None));
+    let task = new_taskPlanner(embedding_specPlanner("m", None));
     assert_eq!(
         plan_err(planner.expand(& task)), PlanError::MissingPlanningCapability { kind :
         OperationKind::Embedding, resource : ResourceKind::Encoder, }
@@ -653,42 +653,42 @@ fn missing_queue_for_a_gpu_only_step_fails_without_side_effects() {
 }
 #[test]
 fn expand_before_start_claims_nothing() {
-    let log = new_log();
+    let log = new_logPlanner();
     let values = ChainBuilder::new(None);
-    let planner = builder(&trio(&log), &values).build();
-    let task = new_task(vector_spec());
+    let planner = builder(&trioPlanner(&log), &values).build();
+    let task = new_taskPlanner(vector_spec());
     assert_eq!(plan_err(planner.expand(& task)), PlanError::NotStarted);
     assert_eq!(task.state(), TaskState::Enqueued);
     assert_eq!(count(& log, "activate"), 0);
 }
 #[test]
 fn claimed_and_cancelled_tasks_are_rejected() {
-    let log = new_log();
+    let log = new_logPlanner();
     let values = ChainBuilder::new(None);
-    let planner = started(&trio(&log), &values);
-    let task = new_task(vector_spec());
+    let planner = startedPlanner(&trioPlanner(&log), &values);
+    let task = new_taskPlanner(vector_spec());
     one(planner.expand(&task));
     assert_eq!(
         plan_err(planner.expand(& task)),
-        PlanError::TaskNotClaimable(ClaimError::NotEnqueued(TaskState::Claimed))
+        PlanError::TaskNotClaimable(ClaimErrorTask::NotEnqueued(TaskState::Claimed))
     );
-    let cancelled = new_task(vector_spec());
+    let cancelled = new_taskPlanner(vector_spec());
     assert!(cancelled.cancel());
     assert_eq!(
         plan_err(planner.expand(& cancelled)),
-        PlanError::TaskNotClaimable(ClaimError::Cancelled)
+        PlanError::TaskNotClaimable(ClaimErrorTask::Cancelled)
     );
 }
 #[test]
 fn foreign_task_kind_is_an_expand_error_and_leaves_the_task_claimed() {
-    let log = new_log();
+    let log = new_logPlanner();
     let values = ChainBuilder::new(None);
-    let planner = started(&trio(&log), &values);
-    let task = new_task(TaskSpec::Other {
+    let planner = startedPlanner(&trioPlanner(&log), &values);
+    let task = new_taskPlanner(TaskSpec::Other {
         kind: "ocr".to_string(),
     });
     assert_eq!(
-        plan_err(planner.expand(& task)), PlanError::Expand(ExpandError::ForeignTaskKind
+        plan_err(planner.expand(& task)), PlanError::Expand(ExpandErrorExpander::ForeignTaskKind
         { expected : "Embedding/Similarity".to_string(), got : "ocr".to_string(), })
     );
     assert_eq!(task.state(), TaskState::Claimed);
@@ -696,19 +696,19 @@ fn foreign_task_kind_is_an_expand_error_and_leaves_the_task_claimed() {
 }
 #[test]
 fn model_is_always_the_default_model() {
-    let log = new_log();
+    let log = new_logPlanner();
     let values = ChainBuilder::new(None);
     let recorder = Arc::new(DelegatingExpander {
         seen_models: Mutex::new(Vec::new()),
     });
-    let planner = builder(&trio(&log), &values)
+    let planner = builder(&trioPlanner(&log), &values)
         .expander(E5_SMALL_MODEL_ID, TaskKindTag::Embedding, recorder.clone())
         .expander(E5_SMALL_MODEL_ID, TaskKindTag::Similarity, recorder.clone())
         .build();
     planner.start().unwrap();
-    let op = one(planner.expand(&new_task(embedding_spec("ghost", None))));
+    let op = one(planner.expand(&new_taskPlanner(embedding_specPlanner("ghost", None))));
     assert_eq!(op.meta.resource().model().map(ModelId::as_str), Some(E5_SMALL_MODEL_ID));
-    one(planner.expand(&new_task(vector_spec())));
+    one(planner.expand(&new_taskPlanner(vector_spec())));
     let seen = recorder.seen_models.lock().unwrap().clone();
     assert_eq!(seen, [E5_SMALL_MODEL_ID, E5_SMALL_MODEL_ID]);
     let built: Vec<String> = values
@@ -722,55 +722,55 @@ fn model_is_always_the_default_model() {
 }
 #[test]
 fn unknown_model_without_default_or_expander() {
-    let log = new_log();
+    let log = new_logPlanner();
     let values = ChainBuilder::new(None);
     let no_default = PlannerBuilder::new(
-            registry(),
-            Arc::new(FixedResolver),
-            values.clone(),
+        registryPlanner(),
+        Arc::new(FixedResolverPlanner),
+        values.clone(),
         )
-        .model(descriptor())
+        .model(descriptorPlanner())
         .unwrap()
-        .subengine(trio(&log)[0].clone())
+        .subengine(trioPlanner(&log)[0].clone())
         .unwrap()
         .build();
     no_default.start().unwrap();
     assert_eq!(
-        plan_err(no_default.expand(& new_task(embedding_spec("ghost", None)))),
+        plan_err(no_default.expand(& new_taskPlanner(embedding_specPlanner("ghost", None)))),
         PlanError::UnknownModel { model : "ghost".to_string() }
     );
-    let planner = builder(&trio(&log), &values)
+    let planner = builder(&trioPlanner(&log), &values)
         .without_expander(E5_SMALL_MODEL_ID, TaskKindTag::Similarity)
         .build();
     planner.start().unwrap();
-    let error = plan_err(planner.expand(&new_task(vector_spec())));
+    let error = plan_err(planner.expand(&new_taskPlanner(vector_spec())));
     assert_eq!(error, PlanError::UnknownModel { model : E5_SMALL_MODEL_ID.to_string() });
     assert!(error.to_string().contains(E5_SMALL_MODEL_ID));
-    one(planner.expand(&new_task(embedding_spec("m", None))));
+    one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", None))));
 }
 #[test]
 fn expander_errors_are_wrapped() {
-    let log = new_log();
+    let log = new_logPlanner();
     let values = ChainBuilder::new(None);
-    let planner = started(&trio(&log), &values);
-    let zero = new_task(similarity_spec(ScorerChoice::Vector(Scoring::Cosine), 0));
+    let planner = startedPlanner(&trioPlanner(&log), &values);
+    let zero = new_taskPlanner(similarity_specPlanner(ScorerChoice::Vector(Scoring::Cosine), 0));
     assert_eq!(
         plan_err(planner.expand(& zero)),
-        PlanError::Expand(ExpandError::Config(ConfigError::ZeroTopK))
+        PlanError::Expand(ExpandErrorExpander::Config(ConfigError::ZeroTopK))
     );
-    let cross = new_task(
-        similarity_spec(ScorerChoice::CrossEncoder("minilm".to_string()), 3),
+    let cross = new_taskPlanner(
+        similarity_specPlanner(ScorerChoice::CrossEncoder("minilm".to_string()), 3),
     );
     assert_eq!(
         plan_err(planner.expand(& cross)),
-        PlanError::Expand(ExpandError::ScoringUnavailable { scorer : "minilm"
+        PlanError::Expand(ExpandErrorExpander::ScoringUnavailable { scorer : "minilm"
         .to_string() })
     );
     assert_eq!(count(& log, "activate"), 0);
 }
 #[test]
 fn cross_encoder_chain_is_planned_when_capable() {
-    let log = new_log();
+    let log = new_logPlanner();
     let values = ChainBuilder::new(None);
     let cpu = Arc::new(
         MockEngine::new("cpu", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log)
@@ -782,9 +782,9 @@ fn cross_encoder_chain_is_planned_when_capable() {
     let gpu = Arc::new(
         MockEngine::new("gpu", QueueKind::Gpu, &[ResourceKind::CrossEncoder], &log),
     );
-    let planner = started(&[cpu, gpu], &values);
-    let spec = similarity_spec(ScorerChoice::CrossEncoder("minilm".to_string()), 3);
-    let op = one(planner.expand(&new_task(spec)));
+    let planner = startedPlanner(&[cpu, gpu], &values);
+    let spec = similarity_specPlanner(ScorerChoice::CrossEncoder("minilm".to_string()), 3);
+    let op = one(planner.expand(&new_taskPlanner(spec)));
     use QueueKind::*;
     assert_eq!(queues(& op), [Cpu, Gpu, Gpu]);
     let kinds: Vec<_> = chain_metas(&op).iter().map(|m| m.kind()).collect();
@@ -795,14 +795,14 @@ fn cross_encoder_chain_is_planned_when_capable() {
 }
 #[test]
 fn announces_everything_before_activating_each_engine_once() {
-    let log = new_log();
+    let log = new_logPlanner();
     let values = ChainBuilder::new(None);
-    let engines = trio(&log);
-    let planner = started(&engines, &values);
+    let engines = trioPlanner(&log);
+    let planner = startedPlanner(&engines, &values);
     planner.set_idle(gpu_idle());
     log.lock().unwrap().clear();
-    one(planner.expand(&new_task(embedding_spec("m", Some("idx")))));
-    let log = entries(&log);
+    one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", Some("idx")))));
+    let log = entriesPlanner(&log);
     let last_announce = log.iter().rposition(|e| e.contains("announce")).unwrap();
     let first_activate = log.iter().position(|e| e.contains("activate")).unwrap();
     assert!(last_announce < first_activate);
@@ -818,16 +818,16 @@ fn announces_everything_before_activating_each_engine_once() {
 }
 #[test]
 fn activation_failure_stops_at_the_first_failing_engine() {
-    let log = new_log();
-    let [cpu, _, shared] = trio(&log);
+    let log = new_logPlanner();
+    let [cpu, _, shared] = trioPlanner(&log);
     let gpu = Arc::new(
         MockEngine::new("gpu", QueueKind::Gpu, &[ResourceKind::Encoder], &log)
             .failing_activate("boom"),
     );
     let values = ChainBuilder::new(None);
-    let planner = started(&[cpu.clone(), gpu, shared.clone()], &values);
+    let planner = startedPlanner(&[cpu.clone(), gpu, shared.clone()], &values);
     planner.set_idle(gpu_idle());
-    let task = new_task(embedding_spec("m", Some("idx")));
+    let task = new_taskPlanner(embedding_specPlanner("m", Some("idx")));
     assert_eq!(
         plan_err(planner.expand(& task)), PlanError::Activation { subengine : "gpu"
         .to_string(), reason : "boom".to_string() }
@@ -839,24 +839,24 @@ fn activation_failure_stops_at_the_first_failing_engine() {
 }
 #[test]
 fn meta_carries_the_planned_values() {
-    let log = new_log();
+    let log = new_logPlanner();
     let batch = BatchInfo {
         key: BatchKey("k".to_string()),
         seq_lengths: vec![4, 9],
     };
     let values = ChainBuilder::new(Some(batch.clone()));
-    let planner = started(&trio(&log), &values);
-    let op = one(planner.expand(&new_task(embedding_spec("m", Some("idx")))));
+    let planner = startedPlanner(&trioPlanner(&log), &values);
+    let op = one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", Some("idx")))));
     let models = {
         let mut m = ModelDescriptors::new();
-        m.insert(E5_SMALL_MODEL_ID.to_string(), descriptor());
+        m.insert(E5_SMALL_MODEL_ID.to_string(), descriptorPlanner());
         m
     };
     let expected = expander::expand(
-            &with_model(embedding_spec("m", Some("idx")), E5_SMALL_MODEL_ID),
-            &models,
-            &CapabilitySet::new(),
-            Some(&IdleNotification::default()),
+        &with_model(embedding_specPlanner("m", Some("idx")), E5_SMALL_MODEL_ID),
+        &models,
+        &CapabilitySet::new(),
+        Some(&IdleNotification::default()),
         )
         .unwrap();
     let metas = chain_metas(&op);
@@ -880,11 +880,11 @@ fn meta_carries_the_planned_values() {
 }
 #[test]
 fn payload_follows_the_chain_wiring() {
-    let log = new_log();
+    let log = new_logPlanner();
     let values = ChainBuilder::new(None);
-    let planner = started(&trio(&log), &values);
+    let planner = startedPlanner(&trioPlanner(&log), &values);
     planner.set_idle(gpu_idle());
-    let op = one(planner.expand(&new_task(embedding_spec("m", Some("idx")))));
+    let op = one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", Some("idx")))));
     let payload = &op.values;
     assert_eq!(payload.rest().len(), 4);
     assert!(! payload.node().ends_chain());
@@ -902,43 +902,43 @@ fn payload_follows_the_chain_wiring() {
 }
 #[test]
 fn equal_inputs_give_equal_meta_chains() {
-    let log = new_log();
+    let log = new_logPlanner();
     let values = ChainBuilder::new(None);
-    let planner = started(&trio(&log), &values);
+    let planner = startedPlanner(&trioPlanner(&log), &values);
     planner.set_idle(gpu_idle());
-    let a = one(planner.expand(&new_task(embedding_spec("m", Some("idx")))));
-    let b = one(planner.expand(&new_task(embedding_spec("m", Some("idx")))));
+    let a = one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", Some("idx")))));
+    let b = one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", Some("idx")))));
     assert_eq!(format!("{:?}", chain_metas(& a)), format!("{:?}", chain_metas(& b)));
 }
 #[test]
 fn empty_expander_result_is_an_error() {
-    let log = new_log();
+    let log = new_logPlanner();
     let values = ChainBuilder::new(None);
-    let planner = builder(&trio(&log), &values)
+    let planner = builder(&trioPlanner(&log), &values)
         .expander(E5_SMALL_MODEL_ID, TaskKindTag::Embedding, Arc::new(EmptyExpander))
         .build();
     planner.start().unwrap();
     assert_eq!(
-        plan_err(planner.expand(& new_task(embedding_spec("m", None)))),
+        plan_err(planner.expand(& new_taskPlanner(embedding_specPlanner("m", None)))),
         PlanError::EmptyChain
     );
 }
 #[test]
 fn place_step_places_and_announces_without_activating() {
-    let log = new_log();
+    let log = new_logPlanner();
     let values = ChainBuilder::new(None);
-    let engines = trio(&log);
+    let engines = trioPlanner(&log);
     let planner = builder(&engines, &values).build();
     let models = {
         let mut m = ModelDescriptors::new();
-        m.insert(E5_SMALL_MODEL_ID.to_string(), descriptor());
+        m.insert(E5_SMALL_MODEL_ID.to_string(), descriptorPlanner());
         m
     };
     let chain = expander::expand(
-            &with_model(embedding_spec("m", Some("idx")), E5_SMALL_MODEL_ID),
-            &models,
-            &CapabilitySet::new(),
-            Some(&gpu_idle()),
+        &with_model(embedding_specPlanner("m", Some("idx")), E5_SMALL_MODEL_ID),
+        &models,
+        &CapabilitySet::new(),
+        Some(&gpu_idle()),
         )
         .unwrap();
     assert_eq!(
@@ -960,7 +960,7 @@ fn place_step_places_and_announces_without_activating() {
     assert!(before_index.materialize);
     assert_eq!(count(& log, "announce"), 3);
     assert_eq!(count(& log, "activate"), 0);
-    let narrow = started(&[trio(&new_log())[0].clone()], &values);
+    let narrow = startedPlanner(&[trioPlanner(&new_logPlanner())[0].clone()], &values);
     assert_eq!(
         narrow.place_step(TaskId(1), 0, & chain[1], None).unwrap_err(),
         PlanError::MissingPlanningCapability { kind : OperationKind::Embedding, resource
@@ -969,15 +969,15 @@ fn place_step_places_and_announces_without_activating() {
 }
 #[test]
 fn concurrent_expansions_share_one_planner() {
-    let log = new_log();
+    let log = new_logPlanner();
     let values = ChainBuilder::new(None);
-    let planner = Arc::new(started(&trio(&log), &values));
+    let planner = Arc::new(startedPlanner(&trioPlanner(&log), &values));
     planner.set_idle(gpu_idle());
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let planner = planner.clone();
             thread::spawn(move || {
-                let task = new_task(embedding_spec("m", Some("idx")));
+                let task = new_taskPlanner(embedding_specPlanner("m", Some("idx")));
                 let ops = planner.expand(&task).unwrap();
                 (ops.len(), queues(&ops[0]))
             })
@@ -992,7 +992,7 @@ fn concurrent_expansions_share_one_planner() {
     assert_eq!(values.built(), 8);
 }
 #[test]
-fn error_messages() {
+fn error_messagesPlanner() {
     assert_eq!(PlanError::NotStarted.to_string(), "Planner nicht gestartet");
     assert_eq!(
         PlanError::UnknownModel { model : "m".to_string() } .to_string(),
@@ -1008,10 +1008,10 @@ fn error_messages() {
         .to_string() } .to_string(), "Subengine gpu nicht aktivierbar: boom"
     );
     assert_eq!(
-        PlanError::TaskNotClaimable(ClaimError::Cancelled).to_string(),
+        PlanError::TaskNotClaimable(ClaimErrorTask::Cancelled).to_string(),
         "Task nicht beanspruchbar: Cancelled"
     );
-    let inner = ExpandError::UnknownModel {
+    let inner = ExpandErrorExpander::UnknownModel {
         model: "m".to_string(),
     };
     assert_eq!(PlanError::Expand(inner.clone()).to_string(), inner.to_string());

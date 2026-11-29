@@ -7,16 +7,16 @@ use std::sync::atomic::AtomicBool;
 use std::sync::Mutex;
 use std::thread;
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncMutation() {
     fn assert_send_sync<T: Send + Sync + 'static>() {}
     assert_send_sync::<PtrCell>();
     assert_send_sync::<MutationError>();
 }
 #[derive(Debug)]
-struct MockBackend {
+struct MockBackendMutation {
     data: Mutex<Vec<u8>>,
 }
-impl RegionBackend for MockBackend {
+impl RegionBackend for MockBackendMutation {
     fn len(&self) -> usize {
         self.data.lock().unwrap().len()
     }
@@ -33,7 +33,7 @@ impl RegionBackend for MockBackend {
 }
 fn mock_region(len: usize) -> AccessRegion {
     AccessRegion::new(
-        Arc::new(MockBackend {
+        Arc::new(MockBackendMutation {
             data: Mutex::new(vec![0; len]),
         }),
     )
@@ -248,7 +248,7 @@ fn persistent_torn_read_yields_only_old_or_new_elements() {
     gap.close();
 }
 #[test]
-fn error_display_and_source() {
+fn error_display_and_sourceMutation() {
     let e = MutationError::Misaligned {
         value: 5,
     };

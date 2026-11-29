@@ -4,14 +4,14 @@ use std::io::{self, Cursor};
 fn at(secs: u64) -> SystemTime {
     UNIX_EPOCH + Duration::from_secs(secs)
 }
-fn meta(size: u64, mtime: u64, ctime: Option<u64>) -> FileMeta {
+fn metaChange(size: u64, mtime: u64, ctime: Option<u64>) -> FileMeta {
     FileMeta {
         size,
         mtime: at(mtime),
         ctime: ctime.map(at),
     }
 }
-fn record(m: FileMeta) -> FileRecord {
+fn recordChange(m: FileMeta) -> FileRecord {
     FileRecord {
         meta: m,
         reference: at(10_000),
@@ -19,7 +19,7 @@ fn record(m: FileMeta) -> FileRecord {
         content_hash: None,
     }
 }
-fn header(algorithm: HashAlgorithm, version: u64) -> IndexHeader {
+fn headerChange(algorithm: HashAlgorithm, version: u64) -> IndexHeader {
     let base = sample_header();
     IndexHeader {
         hash_algorithm: algorithm,
@@ -62,7 +62,7 @@ fn reason_of(c: ChangeCheck) -> CheckReason {
     }
 }
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncChange() {
     fn assert_traits<T: Send + Sync + 'static>() {}
     assert_traits::<FileMeta>();
     assert_traits::<FileRecord>();
@@ -76,7 +76,7 @@ fn racy_window_is_two_seconds() {
 }
 #[test]
 fn racy_boundaries() {
-    let mut r = record(meta(1, 0, None));
+    let mut r = recordChange(metaChange(1, 0, None));
     r.reference = at(100);
     for (mtime, expected) in [
         (97, false),
@@ -91,7 +91,7 @@ fn racy_boundaries() {
 }
 #[test]
 fn racy_uses_later_of_mtime_and_ctime() {
-    let mut r = record(meta(1, 10, Some(99)));
+    let mut r = recordChange(metaChange(1, 10, Some(99)));
     r.reference = at(100);
     assert!(r.is_racy());
     r.meta.ctime = Some(at(10));
@@ -111,7 +111,7 @@ fn racy_underflow_is_not_racy() {
         }
     }
     let earliest = UNIX_EPOCH - Duration::from_secs(lo);
-    let mut r = record(FileMeta {
+    let mut r = recordChange(FileMeta {
         size: 1,
         mtime: earliest,
         ctime: None,
@@ -122,14 +122,14 @@ fn racy_underflow_is_not_racy() {
 }
 #[test]
 fn unchanged_requires_equal_meta_and_not_racy() {
-    let m = meta(5, 100, Some(100));
-    let r = record(m);
+    let m = metaChange(5, 100, Some(100));
+    let r = recordChange(m);
     assert_eq!(check_file(& r, & m, None), ChangeCheck::Unchanged);
 }
 #[test]
 fn equal_stamp_alone_is_not_enough() {
-    let m = meta(5, 100, Some(100));
-    let mut r = record(m);
+    let m = metaChange(5, 100, Some(100));
+    let mut r = recordChange(m);
     r.stamp = Some(Stamp(7));
     r.reference = at(101);
     let c = check_file(&r, &m, Some(Stamp(7)));
@@ -137,10 +137,10 @@ fn equal_stamp_alone_is_not_enough() {
 }
 #[test]
 fn stamp_difference_wins_over_everything() {
-    let m = meta(5, 100, Some(100));
-    let mut r = record(m);
+    let m = metaChange(5, 100, Some(100));
+    let mut r = recordChange(m);
     r.stamp = Some(Stamp(1));
-    let other = meta(6, 101, None);
+    let other = metaChange(6, 101, None);
     match check_file(&r, &other, Some(Stamp(2))) {
         ChangeCheck::ContentCheckRequired { reason, diagnostic } => {
             assert_eq!(reason, CheckReason::StampDiffers);
@@ -151,8 +151,8 @@ fn stamp_difference_wins_over_everything() {
 }
 #[test]
 fn missing_stamp_on_either_side_falls_through() {
-    let m = meta(5, 100, Some(100));
-    let mut r = record(m);
+    let m = metaChange(5, 100, Some(100));
+    let mut r = recordChange(m);
     r.stamp = Some(Stamp(1));
     assert_eq!(check_file(& r, & m, None), ChangeCheck::Unchanged);
     r.stamp = None;
@@ -160,45 +160,45 @@ fn missing_stamp_on_either_side_falls_through() {
 }
 #[test]
 fn size_then_mtime_then_ctime_order() {
-    let r = record(meta(5, 100, Some(100)));
+    let r = recordChange(metaChange(5, 100, Some(100)));
     assert_eq!(
-        reason_of(check_file(& r, & meta(6, 101, Some(101)), None)),
+        reason_of(check_file(& r, & metaChange(6, 101, Some(101)), None)),
         CheckReason::SizeDiffers
     );
     assert_eq!(
-        reason_of(check_file(& r, & meta(5, 101, Some(101)), None)),
+        reason_of(check_file(& r, & metaChange(5, 101, Some(101)), None)),
         CheckReason::MtimeDiffers
     );
     assert_eq!(
-        reason_of(check_file(& r, & meta(5, 100, Some(101)), None)),
+        reason_of(check_file(& r, & metaChange(5, 100, Some(101)), None)),
         CheckReason::CtimeDiffers
     );
 }
 #[test]
 fn mtime_comparison_is_exact() {
-    let r = record(meta(5, 100, None));
-    let mut cur = meta(5, 100, None);
+    let r = recordChange(metaChange(5, 100, None));
+    let mut cur = metaChange(5, 100, None);
     cur.mtime += Duration::from_nanos(1);
     assert_eq!(reason_of(check_file(& r, & cur, None)), CheckReason::MtimeDiffers);
 }
 #[test]
 fn ctime_option_comparison() {
-    let none = record(meta(5, 100, None));
-    assert_eq!(check_file(& none, & meta(5, 100, None), None), ChangeCheck::Unchanged);
+    let none = recordChange(metaChange(5, 100, None));
+    assert_eq!(check_file(& none, & metaChange(5, 100, None), None), ChangeCheck::Unchanged);
     assert_eq!(
-        reason_of(check_file(& none, & meta(5, 100, Some(100)), None)),
+        reason_of(check_file(& none, & metaChange(5, 100, Some(100)), None)),
         CheckReason::CtimeDiffers
     );
-    let some = record(meta(5, 100, Some(100)));
+    let some = recordChange(metaChange(5, 100, Some(100)));
     assert_eq!(
-        reason_of(check_file(& some, & meta(5, 100, None), None)),
+        reason_of(check_file(& some, & metaChange(5, 100, None), None)),
         CheckReason::CtimeDiffers
     );
 }
 #[test]
 fn racy_diagnostic_names_values() {
-    let m = meta(5, 100, None);
-    let mut r = record(m);
+    let m = metaChange(5, 100, None);
+    let mut r = recordChange(m);
     r.reference = at(101);
     match check_file(&r, &m, None) {
         ChangeCheck::ContentCheckRequired { reason, diagnostic } => {
@@ -219,7 +219,7 @@ fn pre_epoch_times_do_not_panic() {
         mtime: before,
         ctime: Some(before),
     };
-    let mut r = record(m);
+    let mut r = recordChange(m);
     r.reference = before;
     let cur = FileMeta { size: 2, ..m };
     assert_eq!(reason_of(check_file(& r, & cur, None)), CheckReason::SizeDiffers);
@@ -270,33 +270,33 @@ fn reader_retries_on_interrupted() {
     };
     assert_eq!(content_hash_reader(r).unwrap(), content_hash(& data));
 }
-struct Failing;
-impl Read for Failing {
+struct FailingChange;
+impl Read for FailingChange {
     fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
         Err(io::Error::new(ErrorKind::PermissionDenied, "denied"))
     }
 }
 #[test]
 fn reader_propagates_other_errors() {
-    let err = content_hash_reader(Failing).unwrap_err();
+    let err = content_hash_reader(FailingChange).unwrap_err();
     assert_eq!(err.kind(), ErrorKind::PermissionDenied);
 }
 #[test]
 fn header_matching() {
-    assert!(hash_matches_header(& header(HASH_ALGORITHM, HASH_VERSION)));
-    assert!(! hash_matches_header(& header(HashAlgorithm::Fast128, HASH_VERSION)));
-    assert!(! hash_matches_header(& header(HASH_ALGORITHM, HASH_VERSION + 1)));
+    assert!(hash_matches_header(& headerChange(HASH_ALGORITHM, HASH_VERSION)));
+    assert!(! hash_matches_header(& headerChange(HashAlgorithm::Fast128, HASH_VERSION)));
+    assert!(! hash_matches_header(& headerChange(HASH_ALGORITHM, HASH_VERSION + 1)));
 }
 #[test]
 fn compare_content_results() {
-    let good = header(HASH_ALGORITHM, HASH_VERSION);
-    let mut r = record(meta(1, 1, None));
+    let good = headerChange(HASH_ALGORITHM, HASH_VERSION);
+    let mut r = recordChange(metaChange(1, 1, None));
     assert_eq!(compare_content(& r, & good, 5), ContentCheck::NoComparableHash);
     r.content_hash = Some(5);
     assert_eq!(compare_content(& r, & good, 5), ContentCheck::Unchanged);
     assert_eq!(compare_content(& r, & good, 6), ContentCheck::Changed);
-    let wrong_algo = header(HashAlgorithm::Cryptographic, HASH_VERSION);
+    let wrong_algo = headerChange(HashAlgorithm::Cryptographic, HASH_VERSION);
     assert_eq!(compare_content(& r, & wrong_algo, 5), ContentCheck::NoComparableHash);
-    let wrong_version = header(HASH_ALGORITHM, HASH_VERSION + 1);
+    let wrong_version = headerChange(HASH_ALGORITHM, HASH_VERSION + 1);
     assert_eq!(compare_content(& r, & wrong_version, 5), ContentCheck::NoComparableHash);
 }

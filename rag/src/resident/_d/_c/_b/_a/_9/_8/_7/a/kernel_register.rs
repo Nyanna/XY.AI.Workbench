@@ -178,13 +178,13 @@ impl fmt::Debug for Kernel {
     }
 }
 type BuildResult = Result<Arc<GpuKernel>, KernelError>;
-struct Flight {
+struct FlightKernel {
     result: Mutex<Option<BuildResult>>,
     ready: Condvar,
 }
-impl Flight {
-    fn new() -> Flight {
-        Flight {
+impl FlightKernel {
+    fn new() -> FlightKernel {
+        FlightKernel {
             result: Mutex::new(None),
             ready: Condvar::new(),
         }
@@ -203,13 +203,13 @@ impl Flight {
         }
     }
 }
-enum Slot {
+enum SlotKernelRegister {
     Ready(Arc<GpuKernel>),
-    Pending(Arc<Flight>),
+    Pending(Arc<FlightKernel>),
 }
-enum Role {
-    Lead(Arc<Flight>),
-    Wait(Arc<Flight>),
+enum RoleKernel {
+    Lead(Arc<FlightKernel>),
+    Wait(Arc<FlightKernel>),
 }
 fn dtype_name(dtype: DType) -> &'static str {
     match dtype {
@@ -278,7 +278,7 @@ pub struct KernelRegister {
     loader: Arc<dyn ModuleLoader>,
     library: LibraryKernelSource,
     sources: Mutex<HashMap<&'static str, KernelSource>>,
-    slots: Mutex<HashMap<KernelKey, Slot>>,
+    slots: Mutex<HashMap<KernelKey, SlotKernelRegister>>,
 }
 impl KernelRegister {
     pub fn new(
@@ -375,25 +375,25 @@ impl KernelRegister {
         let role = {
             let mut slots = lock(&self.slots);
             match slots.get(key) {
-                Some(Slot::Ready(k)) => return Ok(Kernel::Gpu(k.clone())),
-                Some(Slot::Pending(f)) => Role::Wait(f.clone()),
+                Some(SlotKernelRegister::Ready(k)) => return Ok(Kernel::Gpu(k.clone())),
+                Some(SlotKernelRegister::Pending(f)) => RoleKernel::Wait(f.clone()),
                 None => {
-                    let f = Arc::new(Flight::new());
-                    slots.insert(key.clone(), Slot::Pending(f.clone()));
-                    Role::Lead(f)
+                    let f = Arc::new(FlightKernel::new());
+                    slots.insert(key.clone(), SlotKernelRegister::Pending(f.clone()));
+                    RoleKernel::Lead(f)
                 }
             }
         };
         match role {
-            Role::Wait(f) => f.wait().map(Kernel::Gpu),
-            Role::Lead(f) => {
+            RoleKernel::Wait(f) => f.wait().map(Kernel::Gpu),
+            RoleKernel::Lead(f) => {
                 let started = Instant::now();
                 let result = self.build(key, &src);
                 {
                     let mut slots = lock(&self.slots);
                     match &result {
                         Ok(k) => {
-                            slots.insert(key.clone(), Slot::Ready(k.clone()));
+                            slots.insert(key.clone(), SlotKernelRegister::Ready(k.clone()));
                         }
                         Err(_) => {
                             slots.remove(key);
@@ -419,13 +419,13 @@ impl KernelRegister {
                 .iter()
                 .any(|(key, slot)| {
                     key.name == name && key.dtype == dtype
-                        && matches!(slot, Slot::Ready(_))
+                        && matches!(slot, SlotKernelRegister::Ready(_))
                 });
         }
         self.library.get(name).is_ok()
     }
     pub fn len(&self) -> usize {
-        lock(&self.slots).values().filter(|s| matches!(s, Slot::Ready(_))).count()
+        lock(&self.slots).values().filter(|s| matches!(s, SlotKernelRegister::Ready(_))).count()
     }
     pub fn is_empty(&self) -> bool {
         self.len() == 0
@@ -433,7 +433,7 @@ impl KernelRegister {
     pub fn clear(&self) -> usize {
         let mut slots = lock(&self.slots);
         let before = slots.len();
-        slots.retain(|_, s| matches!(s, Slot::Pending(_)));
+        slots.retain(|_, s| matches!(s, SlotKernelRegister::Pending(_)));
         before - slots.len()
     }
     fn library_kernel(&self, name: &str) -> Result<Kernel, KernelError> {

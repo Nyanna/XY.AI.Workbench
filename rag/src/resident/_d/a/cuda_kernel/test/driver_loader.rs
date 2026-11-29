@@ -1,29 +1,29 @@
 //! These tests run on the real card. Without a CUDA device they fail instead of skipping.
-use super::super::nvcc_compiler::NvccCompiler;
+use super::super::nvcc_compiler::NvccCompilerNvcc;
 use super::*;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::a::kernel_register::{CompileRequest, KernelCompiler};
 use std::sync::atomic::{AtomicU64, Ordering};
-const PROBE: &str = "extern \"C\" __global__ void probe(float* p) { p[0] = 1.0f; }\n";
-static DIRS: AtomicU64 = AtomicU64::new(0);
-fn loader() -> DriverLoader {
-    DriverLoader::new(0).expect("CUDA device 0 is available")
+const PROBEDriver: &str = "extern \"C\" __global__ void probe(float* p) { p[0] = 1.0f; }\n";
+static DIRSDriverLoader: AtomicU64 = AtomicU64::new(0);
+fn loader() -> DriverLoaderDriver {
+    DriverLoaderDriver::new(0).expect("CUDA device 0 is available")
 }
-fn image(loader: &DriverLoader, kind: CodeKind) -> CodeImage {
+fn image(loader: &DriverLoaderDriver, kind: CodeKind) -> CodeImage {
     let dir = std::env::temp_dir()
         .join(
             format!(
-                "xy_driver_loader_{}_{}", std::process::id(), DIRS.fetch_add(1,
-                Ordering::SeqCst)
+                "xy_driver_loader_{}_{}", std::process::id(), DIRSDriverLoader.fetch_add(1,
+                                                                                         Ordering::SeqCst)
             ),
         );
-    let compiler = NvccCompiler::discover(&dir)
-        .unwrap_or_else(|| NvccCompiler::new("/usr/local/cuda-13.3/bin/nvcc", &dir));
+    let compiler = NvccCompilerNvcc::discover(&dir)
+        .unwrap_or_else(|| NvccCompilerNvcc::new("/usr/local/cuda-13.3/bin/nvcc", &dir));
     let arch = loader.device_capability().unwrap().jit_arch();
     let image = compiler
         .compile(
             &CompileRequest {
                 file_name: "probe.cu".to_string(),
-                source: PROBE.to_string(),
+                source: PROBEDriver.to_string(),
                 arch,
                 kind,
             },
@@ -42,14 +42,14 @@ fn capability_matches_the_device() {
 }
 #[test]
 fn unknown_device_is_an_error() {
-    assert!(DriverLoader::new(99).is_err());
+    assert!(DriverLoaderDriver::new(99).is_err());
 }
 #[test]
 fn ptx_loads_and_resolves_the_entry() {
     let loader = loader();
     let function = loader.load(&image(&loader, CodeKind::Ptx), "probe").unwrap();
     assert_eq!(function.symbol(), "probe");
-    assert!(function.as_any().downcast_ref::< DriverFunction > ().is_some());
+    assert!(function.as_any().downcast_ref::<DriverFunctionDriver> ().is_some());
 }
 #[test]
 fn cubin_loads_and_resolves_the_entry() {
@@ -64,8 +64,8 @@ fn the_same_image_can_be_loaded_twice() {
     let first = loader.load(&image, "probe").unwrap();
     let second = loader.load(&image, "probe").unwrap();
     let (a, b) = (
-        first.as_any().downcast_ref::<DriverFunction>().unwrap(),
-        second.as_any().downcast_ref::<DriverFunction>().unwrap(),
+        first.as_any().downcast_ref::<DriverFunctionDriver>().unwrap(),
+        second.as_any().downcast_ref::<DriverFunctionDriver>().unwrap(),
     );
     assert_ne!(a.raw(), b.raw());
 }

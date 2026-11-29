@@ -12,12 +12,12 @@ fn requirement_types_are_send_sync() {
     check::<IndexId>();
     check::<Affinity>();
 }
-fn base() -> ResourceRequirements {
+fn baseResource() -> ResourceRequirements {
     ResourceRequirements::new(ResourceKind::Encoder, ExecutionEnvironment::Any)
 }
 #[test]
 fn new_has_defaults() {
-    let r = base();
+    let r = baseResource();
     assert!(r.model().is_none() && r.index().is_none() && r.affinity().is_none());
     assert!(r.capabilities().is_empty());
 }
@@ -32,18 +32,18 @@ fn environment_accepts() {
 }
 #[test]
 fn satisfiability_ignores_affinity() {
-    let a = base().with_capability("a", "x");
+    let a = baseResource().with_capability("a", "x");
     let b = a.clone().with_affinity(Affinity::Device(DeviceHandle::Gpu(1)));
     let dev = CapabilitySet::new().with("a", "x");
     assert!(a.is_satisfied_by(DeviceKind::Cpu, & dev));
     assert!(b.is_satisfied_by(DeviceKind::Cpu, & dev));
     assert!(! a.is_satisfied_by(DeviceKind::Cpu, & CapabilitySet::new()));
-    assert!(base().is_satisfied_by(DeviceKind::Gpu, & CapabilitySet::new()));
+    assert!(baseResource().is_satisfied_by(DeviceKind::Gpu, & CapabilitySet::new()));
 }
 #[test]
 fn builder_order_and_merge() {
-    let x = base().with_capability("a", "1").with_capability("b", "2");
-    let y = base()
+    let x = baseResource().with_capability("a", "1").with_capability("b", "2");
+    let y = baseResource()
         .with_capabilities(CapabilitySet::new().with("b", "2"))
         .with_capability("a", "1");
     assert_eq!(x, y);
@@ -53,8 +53,8 @@ fn builder_order_and_merge() {
 }
 #[test]
 fn ordering_rules() {
-    let none = base();
-    let some = base().with_model(ModelId::from("m"));
+    let none = baseResource();
+    let some = baseResource().with_model(ModelId::from("m"));
     assert!(none < some);
     let r = Affinity::Region(
         RegionHandle::new(ArenaKind::Weights, 0, 1, Generation(0)).unwrap(),
@@ -63,7 +63,7 @@ fn ordering_rules() {
     let g0 = Affinity::Device(DeviceHandle::Gpu(0));
     let g1 = Affinity::Device(DeviceHandle::Gpu(1));
     assert!(r < c && c < g0 && g0 < g1);
-    assert!(base() < base().with_affinity(c));
+    assert!(baseResource() < baseResource().with_affinity(c));
     assert!(
         ResourceRequirements::new(ResourceKind::Tokenizer, ExecutionEnvironment::Any) <
         ResourceRequirements::new(ResourceKind::Index, ExecutionEnvironment::CpuOnly)
@@ -71,7 +71,7 @@ fn ordering_rules() {
 }
 #[test]
 fn usable_as_map_key() {
-    let k = base().with_index(IndexId::new("i"));
+    let k = baseResource().with_index(IndexId::new("i"));
     let mut h = HashMap::new();
     h.insert(k.clone(), 1);
     let mut b = BTreeMap::new();
@@ -88,6 +88,6 @@ impl HasResourceRequirements for Op {
 }
 #[test]
 fn accessor_trait() {
-    let op = Op(base());
+    let op = Op(baseResource());
     assert_eq!(op.resource_requirements(), op.resource_requirements());
 }

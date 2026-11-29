@@ -4,11 +4,11 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::arenas::
 use std::collections::VecDeque;
 use std::sync::Condvar;
 
-fn region(offset: u64, len: u64) -> RegionHandle {
+fn regionKernel(offset: u64, len: u64) -> RegionHandle {
     RegionHandle::new(ArenaKind::MappedHost, offset, len, Generation(0)).unwrap()
 }
 
-fn spec(queries: u32) -> BatchSpec {
+fn specKernel(queries: u32) -> BatchSpec {
     BatchSpec {
         segments: vec![SegmentDesc {
             base: 0,
@@ -21,17 +21,17 @@ fn spec(queries: u32) -> BatchSpec {
     }
 }
 
-fn inputs() -> BatchInputs {
+fn inputsKernel() -> BatchInputs {
     BatchInputs { regions: Vec::new() }
 }
 
-struct Script {
+struct ScriptKernel {
     outcomes: Mutex<VecDeque<Result<LaunchOutcome, String>>>,
     calls: Mutex<Vec<(u32, Vec<u64>, Duration)>>,
     write: u64,
 }
 
-impl BatchExecutor for Arc<Script> {
+impl BatchExecutor for Arc<ScriptKernel> {
     fn launch(
         &self,
         _id: BatchId,
@@ -52,8 +52,8 @@ impl BatchExecutor for Arc<Script> {
     }
 }
 
-fn scripted(write: u64, outcomes: Vec<Result<LaunchOutcome, String>>) -> Arc<Script> {
-    Arc::new(Script {
+fn scriptedKernel(write: u64, outcomes: Vec<Result<LaunchOutcome, String>>) -> Arc<ScriptKernel> {
+    Arc::new(ScriptKernel {
         outcomes: Mutex::new(outcomes.into()),
         calls: Mutex::new(Vec::new()),
         write,
@@ -84,12 +84,12 @@ impl BatchExecutor for PanicExec {
     }
 }
 
-struct Gate {
+struct GateKernel {
     entered: (Mutex<bool>, Condvar),
     release: (Mutex<bool>, Condvar),
 }
 
-impl BatchExecutor for Arc<Gate> {
+impl BatchExecutor for Arc<GateKernel> {
     fn launch(
         &self,
         _id: BatchId,
@@ -130,7 +130,7 @@ fn variable_entry_of() {
     let d = SegmentDesc {
         base: 100,
         entries: 4,
-        layout: SegmentLayout::Variable { offsets: region(0, 40) },
+        layout: SegmentLayout::Variable { offsets: regionKernel(0, 40) },
     };
     let offsets = [0u64, 10, 10, 25, 40];
     assert!(d.offsets_valid(&offsets));
@@ -160,7 +160,7 @@ fn variable_entry_of() {
 
 #[test]
 fn cursor_advance() {
-    let mut c = RangeCursor::new(region(0, 10));
+    let mut c = RangeCursor::new(regionKernel(0, 10));
     assert_eq!((c.used(), c.remaining()), (0, 10));
     assert_eq!(c.advance(4), Ok(0));
     assert_eq!(c.advance(6), Ok(4));
@@ -168,47 +168,47 @@ fn cursor_advance() {
     assert_eq!(c.advance(0), Ok(10));
     assert_eq!(c.used(), 10);
 
-    let mut c = RangeCursor::new(region(0, 10));
+    let mut c = RangeCursor::new(regionKernel(0, 10));
     assert_eq!(c.advance(3), Ok(0));
     assert_eq!(c.advance(u64::MAX), Err(RangeFull { requested: u64::MAX, remaining: 7 }));
     assert_eq!(c.used(), 3);
-    assert_eq!(c.region(), region(0, 10));
+    assert_eq!(c.region(), regionKernel(0, 10));
 }
 
 #[test]
 fn begin_ids_and_validation() {
-    let bi = BatchInterface::new(scripted(0, vec![]));
-    assert!(matches!(bi.begin(spec(0), BatchMode::Normal), Err(BatchError::InvalidSpec(_))));
-    let a = bi.begin(spec(1), BatchMode::Normal).unwrap();
-    let b = bi.begin(spec(1), BatchMode::Normal).unwrap();
+    let bi = BatchInterface::new(scriptedKernel(0, vec![]));
+    assert!(matches!(bi.begin(specKernel(0), BatchMode::Normal), Err(BatchErrorKernel::InvalidSpec(_))));
+    let a = bi.begin(specKernel(1), BatchMode::Normal).unwrap();
+    let b = bi.begin(specKernel(1), BatchMode::Normal).unwrap();
     assert!(a < b);
 }
 
 #[test]
 fn run_without_ranges_needs_ranges() {
-    let exec = scripted(0, vec![]);
+    let exec = scriptedKernel(0, vec![]);
     let bi = BatchInterface::new(Arc::clone(&exec));
-    let id = bi.begin(spec(2), BatchMode::Normal).unwrap();
-    assert_eq!(bi.run(id, &inputs()), Err(BatchError::NeedsRanges));
+    let id = bi.begin(specKernel(2), BatchMode::Normal).unwrap();
+    assert_eq!(bi.run(id, &inputsKernel()), Err(BatchErrorKernel::NeedsRanges));
     assert!(exec.calls.lock().unwrap().is_empty());
 }
 
 #[test]
 fn normal_hits_flow() {
-    let exec = scripted(4, vec![Ok(LaunchOutcome::Hits { hits: 9 })]);
+    let exec = scriptedKernel(4, vec![Ok(LaunchOutcome::Hits { hits: 9 })]);
     let bi = BatchInterface::new(Arc::clone(&exec));
-    let id = bi.begin(spec(3), BatchMode::Normal).unwrap();
-    let (r1, r2) = (region(0, 16), region(16, 16));
+    let id = bi.begin(specKernel(3), BatchMode::Normal).unwrap();
+    let (r1, r2) = (regionKernel(0, 16), regionKernel(16, 16));
     bi.assign_ranges(id, &[r1, r2]).unwrap();
     let event = bi.event(id).unwrap();
     assert_eq!(event.is_complete(), Ok(false));
     assert_eq!(bi.progress(id), Ok(0));
 
-    assert_eq!(bi.run(id, &inputs()), Ok(LaunchOutcome::Hits { hits: 9 }));
+    assert_eq!(bi.run(id, &inputsKernel()), Ok(LaunchOutcome::Hits { hits: 9 }));
     assert_eq!(event.is_complete(), Ok(true));
     assert_eq!(bi.progress(id), Ok(3));
-    assert_eq!(bi.run(id, &inputs()), Err(BatchError::AlreadyFinished));
-    assert_eq!(bi.assign_ranges(id, &[r1]), Err(BatchError::AlreadyFinished));
+    assert_eq!(bi.run(id, &inputsKernel()), Err(BatchErrorKernel::AlreadyFinished));
+    assert_eq!(bi.assign_ranges(id, &[r1]), Err(BatchErrorKernel::AlreadyFinished));
     assert_eq!(
         exec.calls.lock().unwrap().as_slice(),
         &[(0, vec![16, 16], Duration::from_millis(7))]
@@ -219,16 +219,16 @@ fn normal_hits_flow() {
         used,
         vec![UsedRange { region: r1, used: 4 }, UsedRange { region: r2, used: 4 }]
     );
-    assert_eq!(bi.end(id), Err(BatchError::UnknownBatch(id)));
-    assert_eq!(bi.progress(id), Err(BatchError::UnknownBatch(id)));
-    assert!(matches!(bi.event(id), Err(BatchError::UnknownBatch(_))));
-    assert_eq!(bi.run(id, &inputs()), Err(BatchError::UnknownBatch(id)));
-    assert_eq!(bi.assign_ranges(id, &[]), Err(BatchError::UnknownBatch(id)));
+    assert_eq!(bi.end(id), Err(BatchErrorKernel::UnknownBatch(id)));
+    assert_eq!(bi.progress(id), Err(BatchErrorKernel::UnknownBatch(id)));
+    assert!(matches!(bi.event(id), Err(BatchErrorKernel::UnknownBatch(_))));
+    assert_eq!(bi.run(id, &inputsKernel()), Err(BatchErrorKernel::UnknownBatch(id)));
+    assert_eq!(bi.assign_ranges(id, &[]), Err(BatchErrorKernel::UnknownBatch(id)));
 }
 
 #[test]
 fn partial_then_resume() {
-    let exec = scripted(
+    let exec = scriptedKernel(
         8,
         vec![
             Ok(LaunchOutcome::Partial { queries_done: 3, hits: 5 }),
@@ -236,18 +236,18 @@ fn partial_then_resume() {
         ],
     );
     let bi = BatchInterface::new(Arc::clone(&exec));
-    let id = bi.begin(spec(10), BatchMode::Normal).unwrap();
-    let (r1, r2) = (region(0, 8), region(8, 20));
+    let id = bi.begin(specKernel(10), BatchMode::Normal).unwrap();
+    let (r1, r2) = (regionKernel(0, 8), regionKernel(8, 20));
     bi.assign_ranges(id, &[r1]).unwrap();
     let event = bi.event(id).unwrap();
 
-    assert_eq!(bi.run(id, &inputs()), Ok(LaunchOutcome::Partial { queries_done: 3, hits: 5 }));
+    assert_eq!(bi.run(id, &inputsKernel()), Ok(LaunchOutcome::Partial { queries_done: 3, hits: 5 }));
     assert_eq!(event.is_complete(), Ok(false));
     assert_eq!(bi.progress(id), Ok(3));
-    assert_eq!(bi.run(id, &inputs()), Err(BatchError::NeedsRanges));
+    assert_eq!(bi.run(id, &inputsKernel()), Err(BatchErrorKernel::NeedsRanges));
 
     bi.assign_ranges(id, &[r2]).unwrap();
-    assert_eq!(bi.run(id, &inputs()), Ok(LaunchOutcome::Hits { hits: 2 }));
+    assert_eq!(bi.run(id, &inputsKernel()), Ok(LaunchOutcome::Hits { hits: 2 }));
     assert_eq!(event.is_complete(), Ok(true));
     assert_eq!(bi.progress(id), Ok(10));
     assert_eq!(
@@ -265,14 +265,14 @@ fn partial_then_resume() {
 
 #[test]
 fn executor_error_keeps_state() {
-    let exec = scripted(4, vec![Err("boom".to_string())]);
+    let exec = scriptedKernel(4, vec![Err("boom".to_string())]);
     let bi = BatchInterface::new(Arc::clone(&exec));
-    let id = bi.begin(spec(2), BatchMode::Normal).unwrap();
-    let r = region(0, 16);
+    let id = bi.begin(specKernel(2), BatchMode::Normal).unwrap();
+    let r = regionKernel(0, 16);
     bi.assign_ranges(id, &[r]).unwrap();
     let event = bi.event(id).unwrap();
 
-    assert_eq!(bi.run(id, &inputs()), Err(BatchError::Executor("boom".to_string())));
+    assert_eq!(bi.run(id, &inputsKernel()), Err(BatchErrorKernel::Executor("boom".to_string())));
     assert_eq!(event.is_complete(), Ok(false));
     assert_eq!(bi.progress(id), Ok(0));
     assert_eq!(bi.end(id).unwrap(), vec![UsedRange { region: r, used: 0 }]);
@@ -281,21 +281,21 @@ fn executor_error_keeps_state() {
 #[test]
 fn executor_panic_becomes_error() {
     let bi = BatchInterface::new(PanicExec);
-    let id = bi.begin(spec(2), BatchMode::Normal).unwrap();
-    bi.assign_ranges(id, &[region(0, 16)]).unwrap();
-    assert!(matches!(bi.run(id, &inputs()), Err(BatchError::Executor(_))));
-    assert!(matches!(bi.run(id, &inputs()), Err(BatchError::Executor(_))));
+    let id = bi.begin(specKernel(2), BatchMode::Normal).unwrap();
+    bi.assign_ranges(id, &[regionKernel(0, 16)]).unwrap();
+    assert!(matches!(bi.run(id, &inputsKernel()), Err(BatchErrorKernel::Executor(_))));
+    assert!(matches!(bi.run(id, &inputsKernel()), Err(BatchErrorKernel::Executor(_))));
     assert!(bi.end(id).is_ok());
 }
 
 #[test]
 fn persistent_progress_is_monotonic_and_clamped() {
-    let bi = BatchInterface::new(scripted(0, vec![]));
+    let bi = BatchInterface::new(scriptedKernel(0, vec![]));
     let counter = Arc::new(Counter::default());
     let id = bi
-        .begin(spec(10), BatchMode::Persistent { counter: counter.clone() })
+        .begin(specKernel(10), BatchMode::Persistent { counter: counter.clone() })
         .unwrap();
-    assert!(matches!(bi.event(id), Err(BatchError::InvalidSpec(_))));
+    assert!(matches!(bi.event(id), Err(BatchErrorKernel::InvalidSpec(_))));
     assert_eq!(bi.progress(id), Ok(0));
     counter.0.store(5, Ordering::SeqCst);
     assert_eq!(bi.progress(id), Ok(5));
@@ -307,29 +307,29 @@ fn persistent_progress_is_monotonic_and_clamped() {
 
 #[test]
 fn persistent_run_finishes_without_event() {
-    let exec = scripted(1, vec![Ok(LaunchOutcome::Hits { hits: 1 })]);
+    let exec = scriptedKernel(1, vec![Ok(LaunchOutcome::Hits { hits: 1 })]);
     let bi = BatchInterface::new(Arc::clone(&exec));
     let counter = Arc::new(Counter::default());
-    let id = bi.begin(spec(4), BatchMode::Persistent { counter }).unwrap();
-    bi.assign_ranges(id, &[region(0, 4)]).unwrap();
-    assert_eq!(bi.run(id, &inputs()), Ok(LaunchOutcome::Hits { hits: 1 }));
+    let id = bi.begin(specKernel(4), BatchMode::Persistent { counter }).unwrap();
+    bi.assign_ranges(id, &[regionKernel(0, 4)]).unwrap();
+    assert_eq!(bi.run(id, &inputsKernel()), Ok(LaunchOutcome::Hits { hits: 1 }));
     assert_eq!(bi.progress(id), Ok(4));
 }
 
 #[test]
 fn concurrent_run_is_busy() {
-    let gate = Arc::new(Gate {
+    let gate = Arc::new(GateKernel {
         entered: (Mutex::new(false), Condvar::new()),
         release: (Mutex::new(false), Condvar::new()),
     });
     let bi = Arc::new(BatchInterface::new(Arc::clone(&gate)));
-    let id = bi.begin(spec(2), BatchMode::Normal).unwrap();
-    let other = bi.begin(spec(2), BatchMode::Normal).unwrap();
-    bi.assign_ranges(id, &[region(0, 8)]).unwrap();
+    let id = bi.begin(specKernel(2), BatchMode::Normal).unwrap();
+    let other = bi.begin(specKernel(2), BatchMode::Normal).unwrap();
+    bi.assign_ranges(id, &[regionKernel(0, 8)]).unwrap();
 
     let worker = {
         let bi = Arc::clone(&bi);
-        std::thread::spawn(move || bi.run(id, &inputs()))
+        std::thread::spawn(move || bi.run(id, &inputsKernel()))
     };
     {
         let mut entered = gate.entered.0.lock().unwrap();
@@ -338,9 +338,9 @@ fn concurrent_run_is_busy() {
         }
     }
 
-    assert_eq!(bi.run(id, &inputs()), Err(BatchError::Busy));
-    assert_eq!(bi.assign_ranges(id, &[region(8, 8)]), Err(BatchError::Busy));
-    assert_eq!(bi.end(id), Err(BatchError::Busy));
+    assert_eq!(bi.run(id, &inputsKernel()), Err(BatchErrorKernel::Busy));
+    assert_eq!(bi.assign_ranges(id, &[regionKernel(8, 8)]), Err(BatchErrorKernel::Busy));
+    assert_eq!(bi.end(id), Err(BatchErrorKernel::Busy));
     assert_eq!(bi.progress(id), Ok(0));
     assert_eq!(bi.event(id).unwrap().is_complete(), Ok(false));
     assert_eq!(bi.progress(other), Ok(0));
@@ -355,9 +355,9 @@ fn concurrent_run_is_busy() {
 
 #[test]
 fn end_without_finishing_reports_unused() {
-    let bi = BatchInterface::new(scripted(0, vec![]));
-    let id = bi.begin(spec(2), BatchMode::Normal).unwrap();
-    let (r1, r2) = (region(0, 4), region(4, 4));
+    let bi = BatchInterface::new(scriptedKernel(0, vec![]));
+    let id = bi.begin(specKernel(2), BatchMode::Normal).unwrap();
+    let (r1, r2) = (regionKernel(0, 4), regionKernel(4, 4));
     bi.assign_ranges(id, &[r1, r2]).unwrap();
     assert_eq!(
         bi.end(id).unwrap(),
@@ -368,6 +368,6 @@ fn end_without_finishing_reports_unused() {
 #[test]
 fn interface_is_send_sync() {
     fn check<T: Send + Sync>() {}
-    check::<BatchInterface<Arc<Script>>>();
+    check::<BatchInterface<Arc<ScriptKernel>>>();
     check::<BatchMode>();
 }

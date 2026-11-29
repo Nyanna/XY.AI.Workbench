@@ -7,7 +7,7 @@ use super::super::fixture::*;
 use super::super::GpuServices;
 use super::*;
 
-fn ids(list: &[EntryId]) -> Vec<u64> {
+fn idsLifecycle(list: &[EntryId]) -> Vec<u64> {
     list.iter().map(|id| id.0).collect()
 }
 
@@ -18,7 +18,7 @@ fn wanted(count: u64) -> EntrySet {
 
 #[test]
 fn publish_assigns_ascending_ids_and_queues_the_binds() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     for id in 1..=12 {
         f.put(id, 2, id as f32);
     }
@@ -43,7 +43,7 @@ fn publish_assigns_ascending_ids_and_queues_the_binds() {
 
 #[test]
 fn failed_publish_releases_the_segment_and_consumes_no_id() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     for id in 1..=3 {
         f.put(id, 2, id as f32);
     }
@@ -63,20 +63,20 @@ fn failed_publish_releases_the_segment_and_consumes_no_id() {
 
 #[test]
 fn unknown_segments_cannot_be_released() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     let err = f.manager.release_segment(SegmentId(7)).unwrap_err();
     assert_eq!(err, GpuManagerError::UnknownSegment(7));
 }
 
 #[test]
 fn release_removes_the_segment_everywhere() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     f.resident(3);
     let region = f.services.table_swap().current_table().unwrap().segments()[0];
     let released = f.manager.release_segment(SegmentId(0)).unwrap();
     assert_eq!(released.id, SegmentId(0));
     assert_eq!(released.region, region);
-    assert_eq!(ids(&released.cleared), vec![1, 2, 3]);
+    assert_eq!(idsLifecycle(&released.cleared), vec![1, 2, 3]);
     assert_eq!(f.manager.segment_count(), 0);
     assert!(f.manager.slot_of(EntryId(1)).is_none());
     assert!(f.services.mapping_store().current().get(SegmentId(0)).is_none());
@@ -92,7 +92,7 @@ fn release_removes_the_segment_everywhere() {
 
 #[test]
 fn queued_updates_of_a_released_segment_fail_harmlessly() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     for id in 1..=3 {
         f.put(id, 2, id as f32);
     }
@@ -106,7 +106,7 @@ fn queued_updates_of_a_released_segment_fail_harmlessly() {
 
 #[test]
 fn global_slots_of_released_segments_are_never_reused() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     f.resident(SLOTS_PER_SEGMENT as u64);
     f.manager.release_segment(SegmentId(0)).unwrap();
     f.put(100, 2, 1.0);
@@ -119,12 +119,12 @@ fn global_slots_of_released_segments_are_never_reused() {
 
 #[test]
 fn idle_segments_are_evicted_and_cleaned_up() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     f.resident(3);
     f.services
         .eviction()
         .set_policy(
-            Tier::Vram,
+            TierEviction::Vram,
             EvictionPolicy { high: 0.9, low: 0.75, idle: Duration::from_secs(1) },
         );
     let quiet = f.manager.evict_step(Instant::now());
@@ -143,7 +143,7 @@ fn idle_segments_are_evicted_and_cleaned_up() {
 
 #[test]
 fn make_room_evicts_until_the_need_fits() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     f.resident(3);
     let err = f.manager.make_room(u64::MAX / 2).unwrap_err();
     assert!(matches!(err, EvictionError::Exhausted { .. }));
@@ -157,7 +157,7 @@ fn make_room_evicts_until_the_need_fits() {
 
 #[test]
 fn make_room_without_need_changes_nothing() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     f.resident(3);
     let outcome = f.manager.make_room(1).unwrap();
     assert!(outcome.decisions.is_empty());

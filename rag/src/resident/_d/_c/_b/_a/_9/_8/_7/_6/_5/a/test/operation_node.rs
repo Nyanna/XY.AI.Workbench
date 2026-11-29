@@ -11,11 +11,11 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::b::operation::{
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::b::task_model::{
     TaskParams, TaskState,
 };
-struct TestOp {
+struct TestOpOperation {
     kind: OperationKind,
     requirements: ResourceRequirements,
 }
-impl TestOp {
+impl TestOpOperation {
     fn new(kind: ResourceKind) -> Self {
         Self::with_kinds(OperationKind::Embedding, kind)
     }
@@ -26,36 +26,36 @@ impl TestOp {
         }
     }
 }
-impl HasResourceRequirements for TestOp {
+impl HasResourceRequirements for TestOpOperation {
     fn resource_requirements(&self) -> &ResourceRequirements {
         &self.requirements
     }
 }
-impl HasOperationKind for TestOp {
+impl HasOperationKind for TestOpOperation {
     fn operation_kind(&self) -> OperationKind {
         self.kind
     }
 }
-type Node = OperationNode<TestOp, u32, String, String, String>;
-type TestTask = Task<String, String, String>;
-fn new_task() -> TestTask {
+type NodeOperation = OperationNode<TestOpOperation, u32, String, String, String>;
+type TestTaskOperation = Task<String, String, String>;
+fn new_taskOperation() -> TestTaskOperation {
     Task::new("data".to_string(), TaskParams::default())
 }
-fn claimed_task() -> TestTask {
-    let task = new_task();
+fn claimed_taskOperation() -> TestTaskOperation {
+    let task = new_taskOperation();
     task.claim().unwrap();
     task
 }
-fn node_with(task: TestTask) -> Node {
-    OperationNode::new(TaskId(7), TestOp::new(ResourceKind::Encoder), 42, true, task)
+fn node_with(task: TestTaskOperation) -> NodeOperation {
+    OperationNode::new(TaskId(7), TestOpOperation::new(ResourceKind::Encoder), 42, true, task)
 }
-fn handler<F>(f: F) -> ContinuationHandler<TestOp, u32, String, String, String>
+fn handlerOperation<F>(f: F) -> ContinuationHandler<TestOpOperation, u32, String, String, String>
 where
-    F: Fn(&String, &TestTask) -> Vec<Node> + Send + Sync + 'static,
+    F: Fn(&String, &TestTaskOperation) -> Vec<NodeOperation> + Send + Sync + 'static,
 {
     Arc::new(f)
 }
-fn result_of(task: &TestTask) -> Option<Result<String, String>> {
+fn result_of(task: &TestTaskOperation) -> Option<Result<String, String>> {
     task.result()
         .map(|r| match r {
             Ok(v) => Ok(v.clone()),
@@ -64,7 +64,7 @@ fn result_of(task: &TestTask) -> Option<Result<String, String>> {
 }
 #[test]
 fn new_node_has_given_parts_and_empty_output() {
-    let node = node_with(new_task());
+    let node = node_with(new_taskOperation());
     assert_eq!(* node.input(), 42);
     assert!(node.materialize());
     assert_eq!(node.task_id(), TaskId(7));
@@ -76,7 +76,7 @@ fn new_node_has_given_parts_and_empty_output() {
 }
 #[test]
 fn set_output_is_write_once() {
-    let node = node_with(new_task());
+    let node = node_with(new_taskOperation());
     assert_eq!(node.set_output("first".to_string()), Ok(()));
     assert_eq!(node.set_output("second".to_string()), Err("second".to_string()));
     assert_eq!(node.output().map(String::as_str), Some("first"));
@@ -84,7 +84,7 @@ fn set_output_is_write_once() {
 }
 #[test]
 fn concurrent_set_output_has_single_winner() {
-    let node = Arc::new(node_with(new_task()));
+    let node = Arc::new(node_with(new_taskOperation()));
     let wins = Arc::new(AtomicUsize::new(0));
     let threads: Vec<_> = (0..8)
         .map(|i| {
@@ -111,9 +111,9 @@ fn concurrent_set_output_has_single_winner() {
 fn advance_without_output_fails_without_side_effects() {
     let calls = Arc::new(AtomicUsize::new(0));
     let counter = Arc::clone(&calls);
-    let node = node_with(claimed_task())
+    let node = node_with(claimed_taskOperation())
         .with_continuation(
-            handler(move |_, _| {
+            handlerOperation(move |_, _| {
                 counter.fetch_add(1, Ordering::SeqCst);
                 Vec::new()
             }),
@@ -124,28 +124,28 @@ fn advance_without_output_fails_without_side_effects() {
 }
 #[test]
 fn advance_without_handler_completes_task() {
-    let node = node_with(claimed_task());
+    let node = node_with(claimed_taskOperation());
     node.set_output("out".to_string()).unwrap();
     assert!(node.advance().unwrap().is_empty());
     assert_eq!(result_of(node.task()), Some(Ok("out".to_string())));
 }
 #[test]
 fn advance_with_empty_handler_result_completes_task() {
-    let node = node_with(claimed_task()).with_continuation(handler(|_, _| Vec::new()));
+    let node = node_with(claimed_taskOperation()).with_continuation(handlerOperation(|_, _| Vec::new()));
     node.set_output("out".to_string()).unwrap();
     assert!(node.advance().unwrap().is_empty());
     assert_eq!(result_of(node.task()), Some(Ok("out".to_string())));
 }
 #[test]
 fn advance_with_follow_up_nodes_does_not_complete_task() {
-    let node = node_with(claimed_task())
+    let node = node_with(claimed_taskOperation())
         .with_continuation(
-            handler(|out, task| {
+            handlerOperation(|out, task| {
                 assert_eq!(out, "out");
                 vec![
-                    OperationNode::new(TaskId(8), TestOp::new(ResourceKind::Scorer), 1,
-                    false, task.clone()), OperationNode::new(TaskId(9),
-                    TestOp::new(ResourceKind::Index), 2, true, task.clone()),
+                    OperationNode::new(TaskId(8), TestOpOperation::new(ResourceKind::Scorer), 1,
+                                       false, task.clone()), OperationNode::new(TaskId(9),
+                                                                                TestOpOperation::new(ResourceKind::Index), 2, true, task.clone()),
                 ]
             }),
         );
@@ -161,7 +161,7 @@ fn advance_with_follow_up_nodes_does_not_complete_task() {
 }
 #[test]
 fn advance_chain_end_on_unclaimed_task_reports_error() {
-    let node = node_with(new_task());
+    let node = node_with(new_taskOperation());
     node.set_output("out".to_string()).unwrap();
     assert_eq!(
         node.advance().err(),
@@ -172,7 +172,7 @@ fn advance_chain_end_on_unclaimed_task_reports_error() {
 #[test]
 #[should_panic(expected = "completed more than once")]
 fn repeated_chain_end_panics_in_debug_builds() {
-    let node = node_with(claimed_task());
+    let node = node_with(claimed_taskOperation());
     node.set_output("out".to_string()).unwrap();
     node.advance().unwrap();
     let _ = node.advance();
@@ -180,7 +180,7 @@ fn repeated_chain_end_panics_in_debug_builds() {
 #[cfg(not(debug_assertions))]
 #[test]
 fn repeated_chain_end_reports_already_completed() {
-    let node = node_with(claimed_task());
+    let node = node_with(claimed_taskOperation());
     node.set_output("out".to_string()).unwrap();
     node.advance().unwrap();
     assert_eq!(
@@ -192,13 +192,13 @@ fn repeated_chain_end_reports_already_completed() {
 fn advance_invokes_handler_on_every_call() {
     let calls = Arc::new(AtomicUsize::new(0));
     let counter = Arc::clone(&calls);
-    let node = node_with(claimed_task())
+    let node = node_with(claimed_taskOperation())
         .with_continuation(
-            handler(move |_, task| {
+            handlerOperation(move |_, task| {
                 counter.fetch_add(1, Ordering::SeqCst);
                 vec![
-                    OperationNode::new(TaskId(1), TestOp::new(ResourceKind::Tokenizer),
-                    0, false, task.clone(),)
+                    OperationNode::new(TaskId(1), TestOpOperation::new(ResourceKind::Tokenizer),
+                                       0, false, task.clone(),)
                 ]
             }),
         );
@@ -209,21 +209,21 @@ fn advance_invokes_handler_on_every_call() {
 }
 #[test]
 fn latest_handler_wins() {
-    let mut node = node_with(claimed_task());
+    let mut node = node_with(claimed_taskOperation());
     node.set_continuation(
-        handler(|_, task| {
+        handlerOperation(|_, task| {
             vec![
-                OperationNode::new(TaskId(1), TestOp::new(ResourceKind::Tokenizer), 1,
-                false, task.clone(),)
+                OperationNode::new(TaskId(1), TestOpOperation::new(ResourceKind::Tokenizer), 1,
+                                   false, task.clone(),)
             ]
         }),
     );
     assert!(node.has_continuation());
     node.set_continuation(
-        handler(|_, task| {
+        handlerOperation(|_, task| {
             vec![
-                OperationNode::new(TaskId(2), TestOp::new(ResourceKind::Tokenizer), 2,
-                false, task.clone(),)
+                OperationNode::new(TaskId(2), TestOpOperation::new(ResourceKind::Tokenizer), 2,
+                                   false, task.clone(),)
             ]
         }),
     );
@@ -233,9 +233,9 @@ fn latest_handler_wins() {
 }
 #[test]
 fn shared_handler_can_serve_several_nodes_concurrently() {
-    let shared = handler(|out, task| {
+    let shared = handlerOperation(|out, task| {
         vec![
-            OperationNode::new(TaskId(1), TestOp::new(ResourceKind::Scorer), out.len() as
+            OperationNode::new(TaskId(1), TestOpOperation::new(ResourceKind::Scorer), out.len() as
             u32, false, task.clone(),)
         ]
     });
@@ -243,7 +243,7 @@ fn shared_handler_can_serve_several_nodes_concurrently() {
         .map(|_| {
             let shared = Arc::clone(&shared);
             std::thread::spawn(move || {
-                let node = node_with(claimed_task()).with_continuation(shared);
+                let node = node_with(claimed_taskOperation()).with_continuation(shared);
                 node.set_output("abc".to_string()).unwrap();
                 let next = node.advance().unwrap();
                 assert_eq!(* next[0].input(), 3);
@@ -257,12 +257,12 @@ fn shared_handler_can_serve_several_nodes_concurrently() {
 #[test]
 fn node_is_send_and_sync() {
     fn assert_send_sync<X: Send + Sync>() {}
-    assert_send_sync::<Node>();
+    assert_send_sync::<NodeOperation>();
     assert_send_sync::<OutputHandle<String>>();
 }
 #[test]
 fn ends_chain_defaults_to_true_and_can_be_changed() {
-    let mut node = node_with(new_task());
+    let mut node = node_with(new_taskOperation());
     assert!(node.ends_chain());
     node.set_ends_chain(false);
     assert!(! node.ends_chain());
@@ -272,7 +272,7 @@ fn ends_chain_defaults_to_true_and_can_be_changed() {
 }
 #[test]
 fn chain_middle_without_handler_leaves_task_untouched() {
-    let node = node_with(claimed_task()).with_ends_chain(false);
+    let node = node_with(claimed_taskOperation()).with_ends_chain(false);
     node.set_output("out".to_string()).unwrap();
     assert!(node.advance().unwrap().is_empty());
     assert!(node.advance().unwrap().is_empty());
@@ -283,10 +283,10 @@ fn chain_middle_without_handler_leaves_task_untouched() {
 fn chain_middle_with_empty_handler_result_leaves_task_untouched() {
     let calls = Arc::new(AtomicUsize::new(0));
     let counter = Arc::clone(&calls);
-    let node = node_with(claimed_task())
+    let node = node_with(claimed_taskOperation())
         .with_ends_chain(false)
         .with_continuation(
-            handler(move |_, _| {
+            handlerOperation(move |_, _| {
                 counter.fetch_add(1, Ordering::SeqCst);
                 Vec::new()
             }),
@@ -299,13 +299,13 @@ fn chain_middle_with_empty_handler_result_leaves_task_untouched() {
 }
 #[test]
 fn chain_middle_with_follow_up_nodes_returns_them_without_completing() {
-    let node = node_with(claimed_task())
+    let node = node_with(claimed_taskOperation())
         .with_ends_chain(false)
         .with_continuation(
-            handler(|_, task| {
+            handlerOperation(|_, task| {
                 vec![
-                    OperationNode::new(TaskId(8), TestOp::new(ResourceKind::Scorer), 1,
-                    false, task.clone(),)
+                    OperationNode::new(TaskId(8), TestOpOperation::new(ResourceKind::Scorer), 1,
+                                       false, task.clone(),)
                 ]
             }),
         );
@@ -315,14 +315,14 @@ fn chain_middle_with_follow_up_nodes_returns_them_without_completing() {
 }
 #[test]
 fn only_the_last_of_three_nodes_completes_the_task() {
-    let task = claimed_task();
+    let task = claimed_taskOperation();
     let make = |ends: bool| {
         OperationNode::new(
-                TaskId(7),
-                TestOp::new(ResourceKind::Encoder),
-                0,
-                false,
-                task.clone(),
+            TaskId(7),
+            TestOpOperation::new(ResourceKind::Encoder),
+            0,
+            false,
+            task.clone(),
             )
             .with_ends_chain(ends)
     };
@@ -338,7 +338,7 @@ fn only_the_last_of_three_nodes_completes_the_task() {
 }
 #[test]
 fn output_handle_follows_the_output_cell() {
-    let node = node_with(new_task());
+    let node = node_with(new_taskOperation());
     let handle = node.output_handle();
     let clone = handle.clone();
     assert!(handle.get().is_none());
@@ -352,7 +352,7 @@ fn output_handle_follows_the_output_cell() {
 }
 #[test]
 fn output_handle_outlives_the_node() {
-    let node = node_with(new_task());
+    let node = node_with(new_taskOperation());
     let handle = node.output_handle();
     node.set_output("kept".to_string()).unwrap();
     drop(node);
@@ -361,9 +361,9 @@ fn output_handle_outlives_the_node() {
 #[test]
 fn output_handle_debug_does_not_need_debug_on_output() {
     struct Opaque;
-    let cell: OperationNode<TestOp, u32, Opaque, (), ()> = OperationNode::new(
+    let cell: OperationNode<TestOpOperation, u32, Opaque, (), ()> = OperationNode::new(
         TaskId(1),
-        TestOp::new(ResourceKind::Encoder),
+        TestOpOperation::new(ResourceKind::Encoder),
         0,
         false,
         Task::new((), TaskParams::default()),
@@ -375,12 +375,12 @@ fn output_handle_debug_does_not_need_debug_on_output() {
 }
 #[test]
 fn successor_reads_predecessor_output_through_its_input() {
-    type Chained = OperationNode<TestOp, OutputHandle<String>, String, String, String>;
-    let task = claimed_task();
+    type Chained = OperationNode<TestOpOperation, OutputHandle<String>, String, String, String>;
+    let task = claimed_taskOperation();
     let first = node_with(task.clone()).with_ends_chain(false);
     let second: Chained = OperationNode::new(
         TaskId(7),
-        TestOp::new(ResourceKind::Scorer),
+        TestOpOperation::new(ResourceKind::Scorer),
         first.output_handle(),
         true,
         task,
@@ -412,7 +412,7 @@ fn planned_operation_provides_both_traits() {
         operation,
         5,
         true,
-        new_task(),
+        new_taskOperation(),
     );
     assert_eq!(node.task_id(), TaskId(3));
     assert_eq!(node.operation().operation_kind(), OperationKind::Similarity);
@@ -438,12 +438,12 @@ fn new_logs_one_debug_record() {
         return;
     }
     log::set_max_level(log::LevelFilter::Debug);
-    let _node: Node = OperationNode::new(
+    let _node: NodeOperation = OperationNode::new(
         TaskId(987_654_321),
-        TestOp::with_kinds(OperationKind::Pooling, ResourceKind::Scorer),
+        TestOpOperation::with_kinds(OperationKind::Pooling, ResourceKind::Scorer),
         0,
         true,
-        new_task(),
+        new_taskOperation(),
     );
     let records = LOGGER.records.lock().unwrap();
     let matching: Vec<_> = records

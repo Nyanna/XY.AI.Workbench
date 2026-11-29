@@ -6,17 +6,17 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::a::resource_lifecycle::{
     InitRequest, LifecycleConfig, MemoryClass, ResourceRegistry,
 };
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncText() {
     fn assert_send_sync<T: Send + Sync>() {}
     assert_send_sync::<TextPreprocessor>();
     assert_send_sync::<NormalizerLoader>();
     assert_send_sync::<ResolvedNormalization>();
 }
-struct Upper {
+struct UpperText {
     steps: NormalizationParams,
     calls: AtomicUsize,
 }
-impl Upper {
+impl UpperText {
     fn new(steps: NormalizationParams) -> Arc<Self> {
         Arc::new(Self {
             steps,
@@ -24,7 +24,7 @@ impl Upper {
         })
     }
 }
-impl TextNormalizer for Upper {
+impl TextNormalizer for UpperText {
     fn normalize<'a>(&self, text: &'a str) -> Result<Cow<'a, str>, NormalizeError> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         Ok(Cow::Owned(text.to_uppercase()))
@@ -33,8 +33,8 @@ impl TextNormalizer for Upper {
         self.steps
     }
 }
-struct Failing;
-impl TextNormalizer for Failing {
+struct FailingText;
+impl TextNormalizer for FailingText {
     fn normalize<'a>(&self, _text: &'a str) -> Result<Cow<'a, str>, NormalizeError> {
         Err(NormalizeError("bad input".into()))
     }
@@ -72,7 +72,7 @@ fn apply_empty_text_passes_through() {
 }
 #[test]
 fn apply_returns_external_result_exactly_once() {
-    let upper = Upper::new(NormalizationParams::default());
+    let upper = UpperText::new(NormalizationParams::default());
     let pre = TextPreprocessor::new(Some(upper.clone()));
     assert_eq!(pre.apply("abc").unwrap(), "ABC");
     assert_eq!(upper.calls.load(Ordering::SeqCst), 1);
@@ -85,7 +85,7 @@ fn apply_never_performs_tokenizer_steps() {
 }
 #[test]
 fn apply_propagates_error_unchanged() {
-    let pre = TextPreprocessor::new(Some(Arc::new(Failing)));
+    let pre = TextPreprocessor::new(Some(Arc::new(FailingText)));
     assert_eq!(pre.apply("x"), Err(NormalizeError("bad input".into())));
     assert_eq!(pre.apply("x"), Err(NormalizeError("bad input".into())));
 }
@@ -120,7 +120,7 @@ fn resolve_removes_declared_unicode_form() {
         unicode_form: UnicodeForm::Nfc,
         ..Default::default()
     };
-    let pre = TextPreprocessor::new(Some(Upper::new(steps)));
+    let pre = TextPreprocessor::new(Some(UpperText::new(steps)));
     let resolved = pre.resolve(&all_steps());
     assert_eq!(resolved.unicode_form, UnicodeForm::None);
     assert!(resolved.lowercase);
@@ -132,7 +132,7 @@ fn resolve_removes_declared_lowercase() {
         lowercase: true,
         ..Default::default()
     };
-    let pre = TextPreprocessor::new(Some(Upper::new(steps)));
+    let pre = TextPreprocessor::new(Some(UpperText::new(steps)));
     let resolved = pre.resolve(&all_steps());
     assert_eq!(resolved.unicode_form, UnicodeForm::Nfkc);
     assert!(! resolved.lowercase);
@@ -144,7 +144,7 @@ fn resolve_removes_declared_strip_accents() {
         strip_accents: true,
         ..Default::default()
     };
-    let pre = TextPreprocessor::new(Some(Upper::new(steps)));
+    let pre = TextPreprocessor::new(Some(UpperText::new(steps)));
     let resolved = pre.resolve(&all_steps());
     assert_eq!(resolved.unicode_form, UnicodeForm::Nfkc);
     assert!(resolved.lowercase);
@@ -152,12 +152,12 @@ fn resolve_removes_declared_strip_accents() {
 }
 #[test]
 fn resolve_removes_all_when_all_declared() {
-    let pre = TextPreprocessor::new(Some(Upper::new(all_steps())));
+    let pre = TextPreprocessor::new(Some(UpperText::new(all_steps())));
     assert_eq!(pre.resolve(& all_steps()), ResolvedNormalization::default());
 }
 #[test]
 fn resolve_does_not_enable_steps_missing_from_params() {
-    let pre = TextPreprocessor::new(Some(Upper::new(all_steps())));
+    let pre = TextPreprocessor::new(Some(UpperText::new(all_steps())));
     let resolved = pre.resolve(&NormalizationParams::default());
     assert_eq!(resolved, ResolvedNormalization::default());
 }
@@ -167,7 +167,7 @@ fn resolve_is_deterministic_and_idempotent() {
         lowercase: true,
         ..Default::default()
     };
-    let pre = TextPreprocessor::new(Some(Upper::new(steps)));
+    let pre = TextPreprocessor::new(Some(UpperText::new(steps)));
     let first = pre.resolve(&all_steps());
     assert_eq!(first, pre.resolve(& all_steps()));
     let again = pre
@@ -182,7 +182,7 @@ fn resolve_is_deterministic_and_idempotent() {
 }
 #[test]
 fn constructors_do_no_work() {
-    let upper = Upper::new(all_steps());
+    let upper = UpperText::new(all_steps());
     let pre = TextPreprocessor::new(Some(upper.clone()));
     let _loader = NormalizerLoader::new(all_steps(), pre);
     assert_eq!(upper.calls.load(Ordering::SeqCst), 0);
@@ -193,7 +193,7 @@ fn loader_returns_resolved_and_is_repeatable() {
         lowercase: true,
         ..Default::default()
     };
-    let pre = TextPreprocessor::new(Some(Upper::new(steps)));
+    let pre = TextPreprocessor::new(Some(UpperText::new(steps)));
     let expected = pre.resolve(&all_steps());
     let loader = NormalizerLoader::new(all_steps(), pre);
     assert_eq!(loader.load(), Ok(expected));
@@ -236,7 +236,7 @@ fn loader_works_through_registry() {
 }
 #[test]
 fn clones_share_normalizer_and_work_concurrently() {
-    let upper = Upper::new(NormalizationParams::default());
+    let upper = UpperText::new(NormalizationParams::default());
     let pre = TextPreprocessor::new(Some(upper.clone()));
     let handles: Vec<_> = (0..8)
         .map(|_| {

@@ -59,7 +59,7 @@ fn ram_data_shapes() {
 }
 
 #[test]
-fn send_sync() {
+fn send_syncOperation() {
     fn check<T: Send + Sync>() {}
     check::<OperationDescriptor>();
     check::<OperationParams>();

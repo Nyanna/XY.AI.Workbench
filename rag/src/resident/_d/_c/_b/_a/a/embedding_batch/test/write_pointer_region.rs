@@ -5,14 +5,14 @@ use std::thread;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::a::region_handle::Generation;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::arenas::ArenaKind;
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncWrite() {
     fn assert_send_sync<T: Send + Sync + 'static>() {}
     assert_send_sync::<WriteState>();
     assert_send_sync::<WritePointerRegion>();
     assert_send_sync::<WriteResult>();
     assert_send_sync::<StateSnapshot>();
 }
-fn handle(len: u64) -> RegionHandle {
+fn handleWrite(len: u64) -> RegionHandle {
     RegionHandle::new(ArenaKind::Workspace, 4096, len, Generation(3)).unwrap()
 }
 struct Capture {
@@ -90,13 +90,13 @@ fn snapshot_from_image_reads_device_fields() {
 #[test]
 fn single_claims_form_a_gapless_prefix_until_overflow() {
     let state = WriteState::new(100);
-    assert_eq!(state.claim(30), Claim::Ok { offset : 0 });
-    assert_eq!(state.claim(30), Claim::Ok { offset : 30 });
-    assert_eq!(state.claim(30), Claim::Ok { offset : 60 });
+    assert_eq!(state.claim(30), ClaimWrite::Ok { offset : 0 });
+    assert_eq!(state.claim(30), ClaimWrite::Ok { offset : 30 });
+    assert_eq!(state.claim(30), ClaimWrite::Ok { offset : 60 });
     assert!(! state.snapshot().overflow);
-    assert_eq!(state.claim(20), Claim::Invalid);
-    assert_eq!(state.claim(5), Claim::Invalid);
-    assert_eq!(state.claim(0), Claim::Invalid);
+    assert_eq!(state.claim(20), ClaimWrite::Invalid);
+    assert_eq!(state.claim(5), ClaimWrite::Invalid);
+    assert_eq!(state.claim(0), ClaimWrite::Invalid);
     let s = state.snapshot();
     assert!(s.overflow);
     assert_eq!(s.ptr, 115);
@@ -106,13 +106,13 @@ fn single_claims_form_a_gapless_prefix_until_overflow() {
 #[test]
 fn claim_filling_capacity_exactly_succeeds() {
     let state = WriteState::new(64);
-    assert_eq!(state.claim(64), Claim::Ok { offset : 0 });
+    assert_eq!(state.claim(64), ClaimWrite::Ok { offset : 0 });
     let s = state.snapshot();
     assert!(! s.overflow);
     assert_eq!(s.valid_len(), 64);
-    assert_eq!(state.claim(0), Claim::Ok { offset : 64 });
+    assert_eq!(state.claim(0), ClaimWrite::Ok { offset : 64 });
     assert!(! state.snapshot().overflow);
-    assert_eq!(state.claim(1), Claim::Invalid);
+    assert_eq!(state.claim(1), ClaimWrite::Invalid);
     let s = state.snapshot();
     assert_eq!(s.overflow_min, 64);
     assert_eq!(s.valid_len(), 64);
@@ -120,18 +120,18 @@ fn claim_filling_capacity_exactly_succeeds() {
 #[test]
 fn zero_length_claim_succeeds_while_pointer_is_within_capacity() {
     let state = WriteState::new(10);
-    assert_eq!(state.claim(0), Claim::Ok { offset : 0 });
-    assert_eq!(state.claim(10), Claim::Ok { offset : 0 });
-    assert_eq!(state.claim(0), Claim::Ok { offset : 10 });
-    assert_eq!(WriteState::new(0).claim(0), Claim::Ok { offset : 0 });
-    assert_eq!(WriteState::new(0).claim(1), Claim::Invalid);
+    assert_eq!(state.claim(0), ClaimWrite::Ok { offset : 0 });
+    assert_eq!(state.claim(10), ClaimWrite::Ok { offset : 0 });
+    assert_eq!(state.claim(0), ClaimWrite::Ok { offset : 10 });
+    assert_eq!(WriteState::new(0).claim(0), ClaimWrite::Ok { offset : 0 });
+    assert_eq!(WriteState::new(0).claim(1), ClaimWrite::Invalid);
 }
 #[test]
 fn pointer_wrap_is_overflow_and_valid_len_stays_bounded() {
     let state = WriteState::new(10);
-    assert_eq!(state.claim(u64::MAX), Claim::Invalid);
+    assert_eq!(state.claim(u64::MAX), ClaimWrite::Invalid);
     assert_eq!(state.snapshot().ptr, u64::MAX);
-    assert_eq!(state.claim(1), Claim::Invalid);
+    assert_eq!(state.claim(1), ClaimWrite::Invalid);
     let s = state.snapshot();
     assert_eq!(s.ptr, 0);
     assert!(s.overflow);
@@ -141,7 +141,7 @@ fn pointer_wrap_is_overflow_and_valid_len_stays_bounded() {
 #[test]
 fn group_overflowing_mid_group_keeps_leading_members_valid() {
     let state = WriteState::new(100);
-    assert_eq!(state.claim(10), Claim::Ok { offset : 0 });
+    assert_eq!(state.claim(10), ClaimWrite::Ok { offset : 0 });
     let lens = [30, 30, 40, 10];
     let mut out = [0u64; 4];
     state.claim_group(&lens, &mut out).unwrap();
@@ -166,7 +166,7 @@ fn group_within_capacity_gets_exclusive_prefix_offsets() {
 #[test]
 fn group_after_overflow_fails_completely() {
     let state = WriteState::new(10);
-    assert_eq!(state.claim(11), Claim::Invalid);
+    assert_eq!(state.claim(11), ClaimWrite::Invalid);
     let mut out = [0u64; 2];
     state.claim_group(&[1, 2], &mut out).unwrap();
     assert_eq!(out, [INVALID_OFFSET; 2]);
@@ -190,7 +190,7 @@ fn group_length_mismatch_leaves_state_unchanged() {
     let before = state.snapshot();
     let mut out = [123u64; 2];
     let err = state.claim_group(&[1, 2, 3], &mut out).unwrap_err();
-    assert_eq!(err, ClaimError::LengthMismatch { lens : 3, out : 2 });
+    assert_eq!(err, ClaimErrorWrite::LengthMismatch { lens : 3, out : 2 });
     assert_eq!(out, [123, 123]);
     assert_eq!(state.snapshot(), before);
     assert!(err.to_string().contains('3'));
@@ -212,7 +212,7 @@ fn reset_restores_the_initial_state() {
     state.reset();
     assert_eq!(state.snapshot(), WriteState::new(8).snapshot());
     assert_eq!(state.logged.load(Ordering::Relaxed), 0);
-    assert_eq!(state.claim(8), Claim::Ok { offset : 0 });
+    assert_eq!(state.claim(8), ClaimWrite::Ok { offset : 0 });
 }
 #[test]
 fn valid_len_is_the_minimum_of_the_three_values() {
@@ -259,7 +259,7 @@ fn run_threads(capacity: u64, threads: usize, per_thread: usize, group: bool) {
                                 i += 4;
                             } else {
                                 let len = ((t + i) % 7 + 1) as u64;
-                                if let Claim::Ok { offset } = state.claim(len) {
+                                if let ClaimWrite::Ok { offset } = state.claim(len) {
                                     won.push((offset, len));
                                 }
                                 i += 1;
@@ -312,7 +312,7 @@ fn only_one_caller_wins_the_log_slot() {
 fn overflow_is_logged_exactly_once_per_state() {
     const CAPACITY: u64 = 7_770_001;
     let installed = capture_installed();
-    let region = WritePointerRegion::new(handle(CAPACITY));
+    let region = WritePointerRegion::new(handleWrite(CAPACITY));
     thread::scope(|scope| {
         for _ in 0..4 {
             scope
@@ -336,7 +336,7 @@ fn overflow_is_logged_exactly_once_per_state() {
 fn result_logs_a_device_reported_overflow_once() {
     const CAPACITY: u64 = 7_770_002;
     let installed = capture_installed();
-    let region = WritePointerRegion::new(handle(CAPACITY));
+    let region = WritePointerRegion::new(handleWrite(CAPACITY));
     region.result();
     assert_eq!(region.state().logged.load(Ordering::Relaxed), 0);
     region.state().overflow_flag.store(1, Ordering::Release);
@@ -354,7 +354,7 @@ fn result_logs_a_device_reported_overflow_once() {
 fn no_log_without_overflow() {
     const CAPACITY: u64 = 7_770_003;
     let installed = capture_installed();
-    let region = WritePointerRegion::new(handle(CAPACITY));
+    let region = WritePointerRegion::new(handleWrite(CAPACITY));
     region.state().claim(CAPACITY);
     region.result();
     assert_eq!(region.state().logged.load(Ordering::Relaxed), 0);
@@ -364,7 +364,7 @@ fn no_log_without_overflow() {
 }
 #[test]
 fn from_snapshot_builds_complete_and_partial_results() {
-    let region = handle(100);
+    let region = handleWrite(100);
     let ok = StateSnapshot {
         ptr: 60,
         overflow_min: NO_OVERFLOW,
@@ -388,14 +388,14 @@ fn from_snapshot_builds_complete_and_partial_results() {
 }
 #[test]
 fn region_wraps_the_handle_unchanged_and_uses_its_length_as_capacity() {
-    let h = handle(256);
+    let h = handleWrite(256);
     let region = WritePointerRegion::new(h);
     assert_eq!(region.region(), h);
     assert_eq!(region.region().generation(), Generation(3));
     assert_eq!(region.state().snapshot().capacity, 256);
     assert_eq!(region.result(), WriteResult::Complete { region : h, len : 0 });
-    assert_eq!(region.state().claim(200), Claim::Ok { offset : 0 });
-    assert_eq!(region.state().claim(100), Claim::Invalid);
+    assert_eq!(region.state().claim(200), ClaimWrite::Ok { offset : 0 });
+    assert_eq!(region.state().claim(100), ClaimWrite::Invalid);
     assert_eq!(
         region.result(), WriteResult::Partial { region : h, valid_len : 200, overflow_pos
         : 200 }
@@ -423,7 +423,7 @@ fn device_source_has_no_shared_memory_and_one_pointer_atomic_per_warp() {
     assert_eq!(warp.matches("atomicAdd").count(), 1);
     assert_eq!(warp.matches("atomicAdd(&s->ptr").count(), 1);
 }
-const HARNESS: &str = r#"
+const HARNESSWrite: &str = r#"
 #include <cstdio>
 #include <cstdlib>
 #include <vector>
@@ -529,7 +529,7 @@ int main() {
   return rc;
 }
 "#;
-fn find_nvcc() -> Option<std::path::PathBuf> {
+fn find_nvccWrite() -> Option<std::path::PathBuf> {
     let fixed = std::path::PathBuf::from("/usr/local/cuda-13.3/bin/nvcc");
     if fixed.exists() {
         return Some(fixed);
@@ -543,7 +543,7 @@ fn find_nvcc() -> Option<std::path::PathBuf> {
 }
 #[test]
 fn device_source_compiles_and_claims_correctly_on_gpu() {
-    let Some(nvcc) = find_nvcc() else {
+    let Some(nvcc) = find_nvccWrite() else {
         return;
     };
     let dir = std::env::temp_dir()
@@ -552,7 +552,7 @@ fn device_source_compiles_and_claims_correctly_on_gpu() {
     std::fs::create_dir_all(&dir).unwrap();
     let src = dir.join("harness.cu");
     let exe = dir.join("harness");
-    std::fs::write(&src, format!("{WRITE_POINTER_DEVICE_SRC}\n{HARNESS}")).unwrap();
+    std::fs::write(&src, format!("{WRITE_POINTER_DEVICE_SRC}\n{HARNESSWrite}")).unwrap();
     let build = std::process::Command::new(&nvcc)
         .arg("-arch=sm_75")
         .arg("-o")

@@ -3,7 +3,7 @@ use std::fmt;
 
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::a::region_handle::RegionHandle;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::capability_model::{
-    Axis, CapabilitySet, Requirements, Value,
+    AxisCapability, CapabilitySet, Requirements, ValueCapability,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::device_lane_event::{
     DeviceHandle, DeviceKind,
@@ -168,7 +168,7 @@ impl ResourceRequirements {
         self
     }
 
-    pub fn with_capability(mut self, axis: impl Into<Axis>, value: impl Into<Value>) -> Self {
+    pub fn with_capability(mut self, axis: impl Into<AxisCapability>, value: impl Into<ValueCapability>) -> Self {
         self.capabilities.add(axis, value);
         self
     }

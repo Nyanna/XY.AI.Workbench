@@ -78,7 +78,7 @@ pub fn detect_capabilities(
 ) -> Result<DetectedCapabilities, DetectError> {
     let kind = device.kind();
     let (mut caps, subengine) = match kind {
-        DeviceKind::Cpu => (cpu_capabilities(detect_cpu_features(), logical_cores()), "cpu"),
+        DeviceKind::Cpu => (cpu_capabilities(detect_cpu_featuresCapability(), logical_cores()), "cpu"),
         DeviceKind::Gpu => (detect_gpu(gpu)?, "gpu"),
         #[allow(unreachable_patterns)]
         other => return Err(DetectError::UnsupportedDevice(format!("{other:?}"))),
@@ -124,7 +124,7 @@ fn detect_gpu(gpu: Option<&dyn GpuProbe>) -> Result<CapabilitySet, DetectError> 
 }
 
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
-pub fn detect_cpu_features() -> CpuFeatures {
+pub fn detect_cpu_featuresCapability() -> CpuFeatures {
     CpuFeatures {
         avx2: is_x86_feature_detected!("avx2"),
         f16c: is_x86_feature_detected!("f16c"),
@@ -134,7 +134,7 @@ pub fn detect_cpu_features() -> CpuFeatures {
 }
 
 #[cfg(not(any(target_arch = "x86", target_arch = "x86_64")))]
-pub fn detect_cpu_features() -> CpuFeatures {
+pub fn detect_cpu_featuresCapabilityDetection() -> CpuFeatures {
     CpuFeatures::default()
 }
 
@@ -177,7 +177,7 @@ pub fn gpu_capabilities(cc: ComputeCapability) -> CapabilitySet {
         caps.add(axes::scoring(), values::int8_dp4a());
     }
     caps.add(axes::fusion(), values::on());
-    caps.add(axes::fusion(), values::off());
+    caps.add(axes::fusion(), values::offCapability());
     caps
 }
 
@@ -224,7 +224,7 @@ pub fn builtin_catalog(kind: DeviceKind) -> CapabilitySet {
             catalog.add(axes::accumulator(), values::fp32());
             catalog.add(axes::accumulator(), values::fp16());
             catalog.add(axes::fusion(), values::on());
-            catalog.add(axes::fusion(), values::off());
+            catalog.add(axes::fusion(), values::offCapability());
         }
         #[allow(unreachable_patterns)]
         _ => {}
@@ -278,7 +278,7 @@ fn add_numeric_axes(caps: &mut CapabilitySet, cfg: &CapabilityConfig) -> u32 {
         }
         keep
     });
-    add_axis(caps, axes::batch_size(), batches);
+    add_axis(caps, axes::batch_sizeCapability(), batches);
 
     let tiles = tile_sizes.iter().copied().filter(|&t| {
         let keep = t > 0 && t <= max_seq_len;

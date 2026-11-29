@@ -34,14 +34,14 @@ pub struct ManagerStatus {
 }
 
 /// Outcome slot shared by the initializer and the callers waiting on its attempt.
-struct Attempt {
+struct AttemptManager {
     result: Mutex<Option<Result<(), String>>>,
     done: Condvar,
 }
 
-impl Attempt {
+impl AttemptManager {
     fn new() -> Arc<Self> {
-        Arc::new(Attempt {
+        Arc::new(AttemptManager {
             result: Mutex::new(None),
             done: Condvar::new(),
         })
@@ -65,15 +65,15 @@ impl Attempt {
     }
 }
 
-enum Phase {
+enum PhaseManager {
     Inactive,
-    Initializing(Arc<Attempt>),
+    Initializing(Arc<AttemptManager>),
     Active,
 }
 
-struct State {
+struct StateManager {
     index: Option<Arc<dyn Index>>,
-    phase: Phase,
+    phase: PhaseManager,
 }
 
 /// Marks the lifetime of one cycle. Dropping it ends the cycle scope, also while unwinding.
@@ -109,14 +109,14 @@ impl CycleObserver for TracingCycleObserver {
 
 pub struct IndexManager {
     index_id: IndexId,
-    state: Mutex<State>,
+    state: Mutex<StateManager>,
     observer: Arc<dyn CycleObserver>,
 }
 
-enum Role {
+enum RoleManager {
     Done,
-    Initializer(Arc<Attempt>),
-    Waiter(Arc<Attempt>),
+    Initializer(Arc<AttemptManager>),
+    Waiter(Arc<AttemptManager>),
 }
 
 impl IndexManager {
@@ -127,9 +127,9 @@ impl IndexManager {
     pub fn with_observer(index_id: IndexId, observer: Arc<dyn CycleObserver>) -> Self {
         IndexManager {
             index_id,
-            state: Mutex::new(State {
+            state: Mutex::new(StateManager {
                 index: None,
-                phase: Phase::Inactive,
+                phase: PhaseManager::Inactive,
             }),
             observer,
         }
@@ -139,7 +139,7 @@ impl IndexManager {
         &self.index_id
     }
 
-    fn lock(&self) -> MutexGuard<'_, State> {
+    fn lock(&self) -> MutexGuard<'_, StateManager> {
         self.state.lock().unwrap_or_else(|e| e.into_inner())
     }
 
@@ -174,12 +174,12 @@ impl IndexManager {
             let mut state = self.lock();
             let index = state.index.clone().ok_or_else(|| self.unavailable())?;
             let role = match &state.phase {
-                Phase::Active => Role::Done,
-                Phase::Initializing(attempt) => Role::Waiter(Arc::clone(attempt)),
-                Phase::Inactive => {
-                    let attempt = Attempt::new();
-                    state.phase = Phase::Initializing(Arc::clone(&attempt));
-                    Role::Initializer(attempt)
+                PhaseManager::Active => RoleManager::Done,
+                PhaseManager::Initializing(attempt) => RoleManager::Waiter(Arc::clone(attempt)),
+                PhaseManager::Inactive => {
+                    let attempt = AttemptManager::new();
+                    state.phase = PhaseManager::Initializing(Arc::clone(&attempt));
+                    RoleManager::Initializer(attempt)
                 }
             };
             (index, role)
@@ -189,9 +189,9 @@ impl IndexManager {
             reason,
         };
         match role {
-            Role::Done => Ok(()),
-            Role::Waiter(attempt) => attempt.wait().map_err(failed),
-            Role::Initializer(attempt) => {
+            RoleManager::Done => Ok(()),
+            RoleManager::Waiter(attempt) => attempt.wait().map_err(failed),
+            RoleManager::Initializer(attempt) => {
                 let outcome = match catch_unwind(AssertUnwindSafe(|| init(&index))) {
                     Ok(result) => result,
                     Err(_) => Err("init panicked".to_string()),
@@ -199,9 +199,9 @@ impl IndexManager {
                 {
                     let mut state = self.lock();
                     state.phase = if outcome.is_ok() {
-                        Phase::Active
+                        PhaseManager::Active
                     } else {
-                        Phase::Inactive
+                        PhaseManager::Inactive
                     };
                 }
                 attempt.finish(outcome.clone());
@@ -213,7 +213,7 @@ impl IndexManager {
     pub fn status(&self) -> ManagerStatus {
         let (index, active) = {
             let state = self.lock();
-            (state.index.clone(), matches!(state.phase, Phase::Active))
+            (state.index.clone(), matches!(state.phase, PhaseManager::Active))
         };
         ManagerStatus {
             index_id: self.index_id.clone(),

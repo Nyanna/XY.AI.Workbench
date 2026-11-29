@@ -1,6 +1,6 @@
 use super::*;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::capability_model::{
-    cpu_reference, gpu_reference, Axis, Value,
+    cpu_reference, gpu_reference, AxisCapability, ValueCapability,
 };
 #[test]
 fn capability_types_are_thread_safe() {
@@ -29,15 +29,15 @@ fn reference_probe() -> FakeProbe {
         name: Some("NVIDIA GeForce GTX 1660 SUPER".to_owned()),
     }
 }
-fn has(caps: &CapabilitySet, axis: Axis, value: Value) -> bool {
+fn has(caps: &CapabilitySet, axis: AxisCapability, value: ValueCapability) -> bool {
     caps.contains(&axis, &value)
 }
-fn nums(caps: &CapabilitySet, axis: &Axis) -> Vec<u64> {
+fn nums(caps: &CapabilitySet, axis: &AxisCapability) -> Vec<u64> {
     caps.values(axis)
         .map(|vs| vs.iter().map(|v| v.as_str().parse().unwrap()).collect())
         .unwrap_or_default()
 }
-fn sorted(mut v: Vec<u64>) -> Vec<u64> {
+fn sortedCapability(mut v: Vec<u64>) -> Vec<u64> {
     v.sort_unstable();
     v
 }
@@ -76,7 +76,7 @@ fn cpu_default_features_has_fp32_only() {
     assert_eq!(nums(& caps, & axes::thread_count()), vec![1]);
     assert!(caps.values(& axes::accumulator()).is_none());
     assert!(caps.values(& axes::fusion()).is_none());
-    assert!(caps.values(& axes::batch_size()).is_none());
+    assert!(caps.values(& axes::batch_sizeCapability()).is_none());
     assert!(caps.values(& axes::tile_size()).is_none());
 }
 #[test]
@@ -121,7 +121,7 @@ fn cpu_feature_dependent_values() {
 #[test]
 fn cpu_full_features_within_reference_ignoring_threads() {
     let mut caps = cpu_capabilities(all_features(), 6);
-    assert_eq!(sorted(nums(& caps, & axes::thread_count())), vec![1, 2, 4, 6]);
+    assert_eq!(sortedCapability(nums(& caps, & axes::thread_count())), vec![1, 2, 4, 6]);
     let reduced = reduce_to_kernels(caps.clone(), &cpu_reference(), "cpu");
     assert_eq!(
         reduced.values(& axes::thread_count()), caps.values(& axes::thread_count())
@@ -146,7 +146,7 @@ fn gpu_capabilities_by_cc() {
         let caps = gpu_capabilities(ComputeCapability::new(cc.0, cc.1));
         assert!(caps.is_within(& gpu_reference()));
         assert!(has(& caps, axes::fusion(), values::on()));
-        assert!(has(& caps, axes::fusion(), values::off()));
+        assert!(has(& caps, axes::fusion(), values::offCapability()));
         assert!(caps.values(& axes::thread_count()).is_none());
     }
 }
@@ -175,7 +175,7 @@ fn builtin_catalog_contents() {
     assert_eq!(cpu, cpu_reference());
     let gpu = builtin_catalog(DeviceKind::Gpu);
     assert_eq!(gpu, gpu_reference());
-    for axis in [axes::batch_size(), axes::tile_size(), axes::thread_count()] {
+    for axis in [axes::batch_sizeCapability(), axes::tile_size(), axes::thread_count()] {
         assert!(cpu.values(& axis).is_none());
         assert!(gpu.values(& axis).is_none());
     }
@@ -218,9 +218,9 @@ fn gpu_reference_device_default_catalog() {
     assert!(has(c, axes::operands(), values::fp16()));
     assert!(has(c, axes::scoring(), values::int8_dp4a()));
     assert!(has(c, axes::fusion(), values::on()));
-    assert!(has(c, axes::fusion(), values::off()));
-    assert_eq!(sorted(nums(c, & axes::batch_size())), vec![1, 8, 32]);
-    assert_eq!(sorted(nums(c, & axes::tile_size())), vec![16, 32, 64, 128, 256, 512]);
+    assert!(has(c, axes::fusion(), values::offCapability()));
+    assert_eq!(sortedCapability(nums(c, & axes::batch_sizeCapability())), vec![1, 8, 32]);
+    assert_eq!(sortedCapability(nums(c, & axes::tile_size())), vec![16, 32, 64, 128, 256, 512]);
     assert!(c.values(& axes::thread_count()).is_none());
     assert_eq!(c.axes().count(), 6);
     assert_eq!(c.iter().count(), 18);
@@ -276,9 +276,9 @@ fn numeric_axes_filtering_and_dedup() {
     };
     let det = detect_capabilities(DeviceHandle::Gpu(0), Some(&probe), &cfg).unwrap();
     assert_eq!(det.max_seq_len, 200);
-    assert_eq!(sorted(nums(& det.capabilities, & axes::batch_size())), vec![2, 4]);
+    assert_eq!(sortedCapability(nums(& det.capabilities, & axes::batch_sizeCapability())), vec![2, 4]);
     assert_eq!(
-        sorted(nums(& det.capabilities, & axes::tile_size())), vec![24, 100, 200]
+        sortedCapability(nums(& det.capabilities, & axes::tile_size())), vec![24, 100, 200]
     );
 }
 #[test]
@@ -291,7 +291,7 @@ fn empty_numeric_axes_are_not_created() {
         kernels: None,
     };
     let det = detect_capabilities(DeviceHandle::Gpu(0), Some(&probe), &cfg).unwrap();
-    assert!(det.capabilities.values(& axes::batch_size()).is_none());
+    assert!(det.capabilities.values(& axes::batch_sizeCapability()).is_none());
     assert!(det.capabilities.values(& axes::tile_size()).is_none());
     assert!(has(& det.capabilities, axes::scoring(), values::fp32()));
 }
@@ -300,7 +300,7 @@ fn given_kernels_replace_catalog_including_numeric_axes() {
     let probe = reference_probe();
     let kernels = CapabilitySet::new()
         .with(axes::scoring(), values::fp32())
-        .with(axes::batch_size(), Name::from_number(8))
+        .with(axes::batch_sizeCapability(), Name::from_number(8))
         .with(axes::tile_size(), Name::from_number(64));
     let cfg = CapabilityConfig {
         kernels: Some(kernels),
@@ -308,7 +308,7 @@ fn given_kernels_replace_catalog_including_numeric_axes() {
     };
     let det = detect_capabilities(DeviceHandle::Gpu(0), Some(&probe), &cfg).unwrap();
     let c = &det.capabilities;
-    assert_eq!(nums(c, & axes::batch_size()), vec![8]);
+    assert_eq!(nums(c, & axes::batch_sizeCapability()), vec![8]);
     assert_eq!(nums(c, & axes::tile_size()), vec![64]);
     assert!(has(c, axes::scoring(), values::fp32()));
     assert!(! has(c, axes::scoring(), values::fp16()));

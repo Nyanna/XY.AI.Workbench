@@ -10,9 +10,9 @@ fn error_is_send_sync() {
     fn assert_send_sync<T: Send + Sync>() {}
     assert_send_sync::<TextEncodingError>();
 }
-const PAD: u32 = 1;
-const MASK: u32 = 9;
-const VOCAB: [(&str, u32); 10] = [
+const PADText: u32 = 1;
+const MASKText: u32 = 9;
+const VOCABText: [(&str, u32); 10] = [
     ("[UNK]", 0),
     ("[PAD]", 1),
     ("hello", 2),
@@ -24,8 +24,8 @@ const VOCAB: [(&str, u32); 10] = [
     ("P", 8),
     ("[MASK]", 9),
 ];
-fn word_level() -> Tokenizer {
-    let entries: Vec<String> = VOCAB
+fn word_levelText() -> Tokenizer {
+    let entries: Vec<String> = VOCABText
         .iter()
         .map(|(t, i)| format!("\"{t}\":{i}"))
         .collect();
@@ -37,12 +37,12 @@ fn word_level() -> Tokenizer {
     );
     Tokenizer::from_bytes(json.as_bytes()).unwrap()
 }
-fn loaded(max_seq_len: usize) -> LoadedTokenizer {
+fn loadedText(max_seq_len: usize) -> LoadedTokenizer {
     let schema = TokenizerSchema {
         query_prefix: "query: ".to_string(),
         passage_prefix: "passage: ".to_string(),
     };
-    LoadedTokenizer::from_tokenizer(word_level(), "test", schema, max_seq_len).unwrap()
+    LoadedTokenizer::from_tokenizer(word_levelText(), "test", schema, max_seq_len).unwrap()
 }
 fn identity() -> TextPreprocessor {
     TextPreprocessor::new(None)
@@ -61,24 +61,24 @@ fn multi_with_markers(
         document_marker: document_marker.to_string(),
         max_query_len,
         max_document_len,
-        mask_token_id: MASK,
+        mask_token_id: MASKText,
     })
 }
-fn config() -> BatchConfig {
+fn configText() -> BatchConfig {
     BatchConfig {
         token_budget: 64,
         max_seq_len: 32,
-        pad_token_id: PAD,
+        pad_token_id: PADText,
     }
 }
-struct Upper;
-impl TextNormalizer for Upper {
+struct UpperTextEncoding;
+impl TextNormalizer for UpperTextEncoding {
     fn normalize<'a>(&self, text: &'a str) -> Result<Cow<'a, str>, NormalizeError> {
         Ok(Cow::Owned(text.replace("HELLO", "hello")))
     }
 }
-struct Failing;
-impl TextNormalizer for Failing {
+struct FailingTextEncoding;
+impl TextNormalizer for FailingTextEncoding {
     fn normalize<'a>(&self, text: &'a str) -> Result<Cow<'a, str>, NormalizeError> {
         if text.contains("bad") {
             Err(NormalizeError("boom".to_string()))
@@ -89,7 +89,7 @@ impl TextNormalizer for Failing {
 }
 #[test]
 fn empty_input_is_error() {
-    let t = loaded(16);
+    let t = loadedText(16);
     let texts: [&str; 0] = [];
     let err = encode_texts(
             &t,
@@ -101,19 +101,19 @@ fn empty_input_is_error() {
         .unwrap_err();
     assert_eq!(err, TextEncodingError::NoInputTexts);
     let err = encode_and_batch(
-            &t,
-            &identity(),
-            &EncodingSchema::Prefix,
-            &texts,
-            EmbedMode::Query,
-            &config(),
+        &t,
+        &identity(),
+        &EncodingSchema::Prefix,
+        &texts,
+        EmbedMode::Query,
+        &configText(),
         )
         .unwrap_err();
     assert_eq!(err, TextEncodingError::NoInputTexts);
 }
 #[test]
 fn prefix_schema_prepends_prefix_by_mode() {
-    let t = loaded(16);
+    let t = loadedText(16);
     let schema = EncodingSchema::Prefix;
     let q = encode_texts(&t, &identity(), &schema, &["hello"], EmbedMode::Query)
         .unwrap();
@@ -124,7 +124,7 @@ fn prefix_schema_prepends_prefix_by_mode() {
 }
 #[test]
 fn result_keeps_input_order_and_accepts_owned_strings() {
-    let t = loaded(16);
+    let t = loadedText(16);
     let texts = vec![
         "hello world hello".to_string(), "world".to_string(), "hello".to_string()
     ];
@@ -143,18 +143,18 @@ fn result_keeps_input_order_and_accepts_owned_strings() {
 }
 #[test]
 fn multi_vector_uses_markers_and_pads_only_queries() {
-    let t = loaded(16);
+    let t = loadedText(16);
     let schema = multi(5);
     let q = encode_texts(&t, &identity(), &schema, &["hello"], EmbedMode::Query)
         .unwrap();
-    assert_eq!(q, vec![vec![7, 2, MASK, MASK, MASK]]);
+    assert_eq!(q, vec![vec![7, 2, MASKText, MASKText, MASKText]]);
     let p = encode_texts(&t, &identity(), &schema, &["hello"], EmbedMode::Passage)
         .unwrap();
     assert_eq!(p, vec![vec![8, 2]]);
 }
 #[test]
 fn long_queries_are_cut_to_max_query_len() {
-    let t = loaded(16);
+    let t = loadedText(16);
     let out = encode_texts(
             &t,
             &identity(),
@@ -167,14 +167,14 @@ fn long_queries_are_cut_to_max_query_len() {
 }
 #[test]
 fn query_padding_equal_length_is_unchanged() {
-    let t = loaded(16);
+    let t = loadedText(16);
     let out = encode_texts(&t, &identity(), &multi(2), &["hello"], EmbedMode::Query)
         .unwrap();
     assert_eq!(out, vec![vec![7, 2]]);
 }
 #[test]
 fn empty_marker_adds_nothing() {
-    let t = loaded(16);
+    let t = loadedText(16);
     let schema = multi_with_markers("", "", 1, 1);
     let out = encode_texts(&t, &identity(), &schema, &["hello"], EmbedMode::Query)
         .unwrap();
@@ -182,7 +182,7 @@ fn empty_marker_adds_nothing() {
 }
 #[test]
 fn truncation_limits_to_max_seq_len() {
-    let t = loaded(3);
+    let t = loadedText(3);
     let out = encode_texts(
             &t,
             &identity(),
@@ -195,7 +195,7 @@ fn truncation_limits_to_max_seq_len() {
 }
 #[test]
 fn query_padding_applies_after_truncation_up_to_query_len() {
-    let t = loaded(3);
+    let t = loadedText(3);
     let out = encode_texts(
             &t,
             &identity(),
@@ -204,12 +204,12 @@ fn query_padding_applies_after_truncation_up_to_query_len() {
             EmbedMode::Query,
         )
         .unwrap();
-    assert_eq!(out, vec![vec![7, 2, 3, MASK, MASK]]);
+    assert_eq!(out, vec![vec![7, 2, 3, MASKText, MASKText]]);
 }
 #[test]
 fn external_preprocessor_runs_before_prefixing() {
-    let t = loaded(16);
-    let pre = TextPreprocessor::new(Some(Arc::new(Upper)));
+    let t = loadedText(16);
+    let pre = TextPreprocessor::new(Some(Arc::new(UpperTextEncoding)));
     let out = encode_texts(
             &t,
             &pre,
@@ -222,8 +222,8 @@ fn external_preprocessor_runs_before_prefixing() {
 }
 #[test]
 fn normalizer_failure_is_passed_through() {
-    let t = loaded(16);
-    let pre = TextPreprocessor::new(Some(Arc::new(Failing)));
+    let t = loadedText(16);
+    let pre = TextPreprocessor::new(Some(Arc::new(FailingTextEncoding)));
     let err = encode_texts(
             &t,
             &pre,
@@ -234,20 +234,20 @@ fn normalizer_failure_is_passed_through() {
         .unwrap_err();
     assert_eq!(err, TextEncodingError::Normalize(NormalizeError("boom".to_string())));
     let err = encode_and_batch(
-            &t,
-            &pre,
-            &EncodingSchema::Prefix,
-            &["bad"],
-            EmbedMode::Query,
-            &config(),
+        &t,
+        &pre,
+        &EncodingSchema::Prefix,
+        &["bad"],
+        EmbedMode::Query,
+        &configText(),
         )
         .unwrap_err();
     assert_eq!(err, TextEncodingError::Normalize(NormalizeError("boom".to_string())));
 }
 #[test]
 fn invalid_schema_is_reported_before_any_encoding() {
-    let t = loaded(16);
-    let pre = TextPreprocessor::new(Some(Arc::new(Failing)));
+    let t = loadedText(16);
+    let pre = TextPreprocessor::new(Some(Arc::new(FailingTextEncoding)));
     for schema in [
         multi_with_markers("Q", "P", 0, 4),
         multi_with_markers("Q", "P", 4, 0),
@@ -261,24 +261,24 @@ fn invalid_schema_is_reported_before_any_encoding() {
 }
 #[test]
 fn padded_query_positions_stay_attended_in_batches() {
-    let t = loaded(16);
+    let t = loadedText(16);
     let batches = encode_and_batch(
-            &t,
-            &identity(),
-            &multi(5),
-            &["hello"],
-            EmbedMode::Query,
-            &config(),
+        &t,
+        &identity(),
+        &multi(5),
+        &["hello"],
+        EmbedMode::Query,
+        &configText(),
         )
         .unwrap();
     assert_eq!(batches.len(), 1);
     let b = &batches[0];
-    assert_eq!(& b.input_ids() [..5], & [7, 2, MASK, MASK, MASK]);
+    assert_eq!(& b.input_ids() [..5], & [7, 2, MASKText, MASKText, MASKText]);
     assert_eq!(& b.attention_mask() [..5], & [1, 1, 1, 1, 1]);
     assert_eq!(b.attention_mask().iter().sum::< u32 > (), 5);
 }
 #[test]
-fn error_display_texts() {
+fn error_display_textsText() {
     assert_eq!(TextEncodingError::NoInputTexts.to_string(), "keine Eingabetexte");
     assert_eq!(
         TextEncodingError::Normalize(NormalizeError("x".to_string())).to_string(),
@@ -293,17 +293,17 @@ fn error_display_texts() {
         }).to_string(), "ungültiges Encoding-Schema: z"
     );
     assert_eq!(
-        TextEncodingError::Batch(BatchError::InvalidConfig).to_string(),
+        TextEncodingError::Batch(BatchErrorBatching::InvalidConfig).to_string(),
         "Batch-Bildung fehlgeschlagen: InvalidConfig"
     );
 }
 #[test]
 fn invalid_batch_config_is_wrapped() {
-    let t = loaded(16);
+    let t = loadedText(16);
     let cfg = BatchConfig {
         token_budget: 0,
         max_seq_len: 32,
-        pad_token_id: PAD,
+        pad_token_id: PADText,
     };
     let err = encode_and_batch(
             &t,
@@ -314,11 +314,11 @@ fn invalid_batch_config_is_wrapped() {
             &cfg,
         )
         .unwrap_err();
-    assert_eq!(err, TextEncodingError::Batch(BatchError::InvalidConfig));
+    assert_eq!(err, TextEncodingError::Batch(BatchErrorBatching::InvalidConfig));
 }
 #[test]
 fn batches_cover_every_input_index_exactly_once() {
-    let t = loaded(64);
+    let t = loadedText(64);
     let texts: Vec<String> = (0..7).map(|i| "hello ".repeat(i + 1)).collect();
     let ids = encode_texts(
             &t,
@@ -331,7 +331,7 @@ fn batches_cover_every_input_index_exactly_once() {
     let cfg = BatchConfig {
         token_budget: 64,
         max_seq_len: 64,
-        pad_token_id: PAD,
+        pad_token_id: PADText,
     };
     let batches = encode_and_batch(
             &t,

@@ -3,21 +3,21 @@ use std::hash::Hash;
 use std::sync::{Arc, Mutex, MutexGuard};
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::{
     a::{
-        arenas::{Budget, MIB},
-        index_contract::{Index, IndexError, NodeId, Summary},
+        arenas::{Budget, MIBArenas},
+        index_contract::{Index, IndexError, NodeId, SummaryIndex},
         pareto_profiles::PrecisionProfile,
     },
     _1::{capability_model::axes, scopes_and_entry_sets::EntrySet},
 };
 pub mod profile_selection;
 pub const DEFAULT_DENSITY: f64 = 0.12;
-pub const DEFAULT_SEGMENT_BYTES: u64 = 64 * MIB;
+pub const DEFAULT_SEGMENT_BYTES: u64 = 64 * MIBArenas;
 pub const DEFAULT_DIRECT_MAP_MAX_BYTES: u64 = 64 * 1024;
-const MIN_SEGMENT_BYTES: u64 = 4 * MIB;
-const MAX_SEGMENT_BYTES: u64 = 256 * MIB;
+const MIN_SEGMENT_BYTES: u64 = 4 * MIBArenas;
+const MAX_SEGMENT_BYTES: u64 = 256 * MIBArenas;
 const SUMMARY_OVERHEAD_BYTES: u64 = 24;
 /// Replaceable layout of entries within segments.
-pub trait Geometry: Send + Sync {
+pub trait GeometryLoadStrategy: Send + Sync {
     fn segment_of(&self, entry: u64) -> u64;
     fn entry_size(&self, entry: u64) -> u64;
     fn segment_size(&self, segment: u64) -> u64;
@@ -44,7 +44,7 @@ impl UniformGeometry {
         Self::new(entry_bytes, capacity)
     }
 }
-impl Geometry for UniformGeometry {
+impl GeometryLoadStrategy for UniformGeometry {
     fn segment_of(&self, entry: u64) -> u64 {
         entry / self.entries_per_segment
     }
@@ -122,7 +122,7 @@ impl LoadPolicy {
 /// `available / 8`, clamped to [4 MiB, 256 MiB], rounded down to whole MiB.
 pub fn segment_bytes_for_budget(available: u64) -> u64 {
     let clamped = (available / 8).clamp(MIN_SEGMENT_BYTES, MAX_SEGMENT_BYTES);
-    clamped / MIB * MIB
+    clamped / MIBArenas * MIBArenas
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum LoadPlan {
@@ -157,7 +157,7 @@ struct SegmentGroup {
 pub fn plan_loads(
     set: &EntrySet,
     access: Access,
-    geometry: &dyn Geometry,
+    geometry: &dyn GeometryLoadStrategy,
     policy: &LoadPolicy,
 ) -> Vec<LoadPlan> {
     if set.is_empty() {
@@ -240,24 +240,24 @@ pub fn execute_plans<E>(
     Ok(total)
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Tier {
+pub enum TierLoadStrategy {
     Summary,
     Vector,
     NotLoaded,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Resident {
+pub enum ResidentLoadStrategy {
     Summary(NodeId),
     Segment(u64),
 }
-struct Slot<V> {
+struct SlotLoadStrategy<V> {
     value: V,
     bytes: u64,
     tick: u64,
 }
 /// Map with least-recently-used ordering.
 struct LruMap<K, V> {
-    slots: HashMap<K, Slot<V>>,
+    slots: HashMap<K, SlotLoadStrategy<V>>,
     order: BTreeMap<u64, K>,
     clock: u64,
 }
@@ -285,7 +285,7 @@ impl<K: Copy + Eq + Hash, V> LruMap<K, V> {
         }
         let tick = self.next_tick();
         self.order.insert(tick, key);
-        self.slots.insert(key, Slot { value, bytes, tick });
+        self.slots.insert(key, SlotLoadStrategy { value, bytes, tick });
     }
     fn insert_if_absent(&mut self, key: K, value: V, bytes: u64) -> bool {
         if self.contains(&key) {
@@ -315,37 +315,37 @@ impl<K: Copy + Eq + Hash, V> LruMap<K, V> {
         self.slots.values().fold(0u64, |acc, s| acc.saturating_add(s.bytes))
     }
 }
-struct State {
-    summaries: LruMap<NodeId, Summary>,
+struct StateLoadStrategy {
+    summaries: LruMap<NodeId, SummaryIndex>,
     segments: LruMap<u64, ()>,
 }
-fn summary_bytes(summary: &Summary) -> u64 {
+fn summary_bytes(summary: &SummaryIndex) -> u64 {
     (summary.centroid.len() as u64).saturating_add(SUMMARY_OVERHEAD_BYTES)
 }
 /// Thread-safe tiering: summaries first and longest, vector segments warm and evictable.
 pub struct LoadManager {
     index: Arc<dyn Index>,
-    geometry: Arc<dyn Geometry>,
+    geometry: Arc<dyn GeometryLoadStrategy>,
     policy: LoadPolicy,
-    state: Mutex<State>,
+    state: Mutex<StateLoadStrategy>,
 }
 impl LoadManager {
     pub fn new(
         index: Arc<dyn Index>,
-        geometry: Arc<dyn Geometry>,
+        geometry: Arc<dyn GeometryLoadStrategy>,
         policy: LoadPolicy,
     ) -> Self {
         Self {
             index,
             geometry,
             policy,
-            state: Mutex::new(State {
+            state: Mutex::new(StateLoadStrategy {
                 summaries: LruMap::new(),
                 segments: LruMap::new(),
             }),
         }
     }
-    fn lock(&self) -> MutexGuard<'_, State> {
+    fn lock(&self) -> MutexGuard<'_, StateLoadStrategy> {
         self.state.lock().unwrap_or_else(|e| e.into_inner())
     }
     pub fn policy(&self) -> LoadPolicy {
@@ -374,7 +374,7 @@ impl LoadManager {
         }
         Ok(loaded)
     }
-    pub fn summary(&self, node: NodeId) -> Option<Summary> {
+    pub fn summary(&self, node: NodeId) -> Option<SummaryIndex> {
         self.lock().summaries.get(&node).cloned()
     }
     /// Like `plan_loads`, minus segments (and their entries) that are already resident.
@@ -402,14 +402,14 @@ impl LoadManager {
     pub fn touch_segment(&self, segment: u64) {
         self.lock().segments.touch(&segment);
     }
-    pub fn tier(&self, r: Resident) -> Tier {
+    pub fn tier(&self, r: ResidentLoadStrategy) -> TierLoadStrategy {
         let st = self.lock();
         match r {
-            Resident::Summary(node) if st.summaries.contains(&node) => Tier::Summary,
-            Resident::Segment(segment) if st.segments.contains(&segment) => {
-                Tier::Vector
+            ResidentLoadStrategy::Summary(node) if st.summaries.contains(&node) => TierLoadStrategy::Summary,
+            ResidentLoadStrategy::Segment(segment) if st.segments.contains(&segment) => {
+                TierLoadStrategy::Vector
             }
-            _ => Tier::NotLoaded,
+            _ => TierLoadStrategy::NotLoaded,
         }
     }
     pub fn resident_bytes(&self) -> u64 {
@@ -440,7 +440,7 @@ impl LoadManager {
 fn prune_resident(
     plan: LoadPlan,
     resident: &HashSet<u64>,
-    geometry: &dyn Geometry,
+    geometry: &dyn GeometryLoadStrategy,
 ) -> Option<LoadPlan> {
     let keep_entry = |e: &u64| !resident.contains(&geometry.segment_of(*e));
     let entry_bytes = |entries: &[u64]| {

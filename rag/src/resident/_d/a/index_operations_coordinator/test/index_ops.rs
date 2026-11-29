@@ -1,7 +1,7 @@
 use super::*;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
-use super::super::gpu_manager::fixture::{config, set, vector, FakeServices};
+use super::super::gpu_manager::fixture::{configFixtureTest, set, vectorFixture, FakeServices};
 use super::super::gpu_manager::scope_resolution::ScopeResolverRegistry;
 use super::super::gpu_manager::GpuServices;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::index_contract::PayloadRef;
@@ -17,8 +17,8 @@ fn index_operation_types_are_send_sync() {
     check::<ManagedIndex>();
     check::<IndexOperations>();
 }
-const MIB: u64 = 1 << 20;
-struct Rig {
+const MIBIndex: u64 = 1 << 20;
+struct RigIndexOps {
     manager: Arc<IndexManager>,
     index: Arc<ReferenceIndex>,
     services: Arc<FakeServices>,
@@ -26,18 +26,18 @@ struct Rig {
     queue: LoadedQueue,
     ops: IndexOperations,
 }
-fn assemble(manager: Arc<IndexManager>, capacity: u64) -> Rig {
+fn assemble(manager: Arc<IndexManager>, capacity: u64) -> RigIndexOps {
     let services = FakeServices::new(capacity);
     let index = ReferenceIndex::new_shared(DType::F32);
     let queue = LoadedQueue::default();
     let gpu = Arc::new(
         GpuManager::new(
-                Arc::clone(&services) as Arc<dyn GpuServices>,
-                Arc::new(ManagedIndex::new(Arc::clone(&manager))),
-                Arc::new(ScopeResolverRegistry::with_defaults()),
-                None,
-                queue.clone(),
-                config(),
+            Arc::clone(&services) as Arc<dyn GpuServices>,
+            Arc::new(ManagedIndex::new(Arc::clone(&manager))),
+            Arc::new(ScopeResolverRegistry::with_defaults()),
+            None,
+            queue.clone(),
+            configFixtureTest(),
             )
             .unwrap(),
     );
@@ -46,7 +46,7 @@ fn assemble(manager: Arc<IndexManager>, capacity: u64) -> Rig {
         Arc::clone(&gpu),
         queue.clone(),
     );
-    Rig {
+    RigIndexOps {
         manager,
         index,
         services,
@@ -55,19 +55,19 @@ fn assemble(manager: Arc<IndexManager>, capacity: u64) -> Rig {
         ops,
     }
 }
-fn rig(capacity: u64) -> Rig {
+fn rigIndexOps(capacity: u64) -> RigIndexOps {
     let r = assemble(Arc::new(IndexManager::new(IndexId::new("test"))), capacity);
     assert!(r.manager.attach(Arc::clone(& r.index) as Arc < dyn Index >));
     r
 }
-impl Rig {
+impl RigIndexOps {
     fn put(&self, ids: std::ops::RangeInclusive<u64>) {
         for id in ids {
             self.index
                 .write(
                     EntryId(id),
                     PayloadRef {
-                        vector: &vector(2, id as f32),
+                        vector: &vectorFixture(2, id as f32),
                         meta: b"meta",
                     },
                 )
@@ -87,7 +87,7 @@ impl Rig {
     }
 }
 #[test]
-fn types_are_send_and_sync() {
+fn types_are_send_and_syncIndex() {
     fn check<T: Send + Sync + 'static>() {}
     check::<IndexOpError>();
     check::<ManagedIndex>();
@@ -139,12 +139,12 @@ fn managed_index_follows_the_manager() {
 }
 #[test]
 fn publish_pending_of_an_empty_queue_is_zero() {
-    let r = rig(MIB);
+    let r = rigIndexOps(MIBIndex);
     assert_eq!(r.ops.publish_pending(), Ok(0));
 }
 #[test]
 fn publish_pending_publishes_in_queue_order_once() {
-    let r = rig(MIB);
+    let r = rigIndexOps(MIBIndex);
     r.put(1..=20);
     r.gpu.ensure(&r.range(1..=20)).unwrap();
     assert_eq!(r.queue.len(), 3);
@@ -158,7 +158,7 @@ fn publish_pending_publishes_in_queue_order_once() {
 }
 #[test]
 fn failing_publications_are_all_tried_and_return_the_first_error() {
-    let r = rig(MIB);
+    let r = rigIndexOps(MIBIndex);
     r.put(1..=20);
     r.gpu.ensure(&r.range(1..=20)).unwrap();
     r.services.sink.fail.store(true, Ordering::SeqCst);
@@ -172,7 +172,7 @@ fn failing_publications_are_all_tried_and_return_the_first_error() {
 }
 #[test]
 fn load_publishes_the_reported_segments_on_success() {
-    let r = rig(MIB);
+    let r = rigIndexOps(MIBIndex);
     r.put(1..=3);
     let report = r.ops.load(|_, _| Ok(r.gpu.ensure(&r.range(1..=3))?)).unwrap();
     assert_eq!(report.loaded.len(), 3);
@@ -181,7 +181,7 @@ fn load_publishes_the_reported_segments_on_success() {
 }
 #[test]
 fn load_publishes_even_when_the_operation_fails() {
-    let r = rig(MIB);
+    let r = rigIndexOps(MIBIndex);
     r.put(1..=3);
     let calls = AtomicUsize::new(0);
     let err = r
@@ -199,7 +199,7 @@ fn load_publishes_even_when_the_operation_fails() {
 }
 #[test]
 fn publish_error_after_a_successful_operation_is_returned() {
-    let r = rig(MIB);
+    let r = rigIndexOps(MIBIndex);
     r.put(1..=3);
     r.services.sink.fail.store(true, Ordering::SeqCst);
     let err = r.ops.load(|_, _| Ok(r.gpu.ensure(&r.range(1..=3))?)).unwrap_err();
@@ -208,7 +208,7 @@ fn publish_error_after_a_successful_operation_is_returned() {
 }
 #[test]
 fn publish_error_does_not_hide_the_operation_error() {
-    let r = rig(MIB);
+    let r = rigIndexOps(MIBIndex);
     r.put(1..=3);
     r.services.sink.fail.store(true, Ordering::SeqCst);
     let err = r
@@ -222,7 +222,7 @@ fn publish_error_does_not_hide_the_operation_error() {
 }
 #[test]
 fn load_without_an_index_does_not_call_the_operation() {
-    let r = assemble(Arc::new(IndexManager::new(IndexId::new("none"))), MIB);
+    let r = assemble(Arc::new(IndexManager::new(IndexId::new("none"))), MIBIndex);
     let calls = AtomicUsize::new(0);
     let err = r
         .ops
@@ -238,7 +238,7 @@ fn load_without_an_index_does_not_call_the_operation() {
 }
 #[test]
 fn exhaustion_makes_room_and_retries_once() {
-    let r = rig(MIB);
+    let r = rigIndexOps(MIBIndex);
     r.put(1..=3);
     r.ops.ensure(&r.scope(&[1, 2, 3])).unwrap();
     assert_eq!(r.gpu.segment_count(), 1);
@@ -261,7 +261,7 @@ fn exhaustion_makes_room_and_retries_once() {
 }
 #[test]
 fn second_exhaustion_is_returned_without_a_third_attempt() {
-    let r = rig(MIB);
+    let r = rigIndexOps(MIBIndex);
     r.put(1..=3);
     r.ops.ensure(&r.scope(&[1, 2, 3])).unwrap();
     let calls = AtomicUsize::new(0);
@@ -281,7 +281,7 @@ fn second_exhaustion_is_returned_without_a_third_attempt() {
 }
 #[test]
 fn unsatisfiable_need_is_not_retried() {
-    let r = rig(MIB);
+    let r = rigIndexOps(MIBIndex);
     r.put(1..=3);
     r.ops.ensure(&r.scope(&[1, 2, 3])).unwrap();
     let calls = AtomicUsize::new(0);
@@ -300,7 +300,7 @@ fn unsatisfiable_need_is_not_retried() {
 }
 #[test]
 fn pending_segments_are_published_before_room_is_made() {
-    let r = rig(MIB);
+    let r = rigIndexOps(MIBIndex);
     r.put(1..=3);
     let calls = AtomicUsize::new(0);
     let out = r
@@ -322,7 +322,7 @@ fn pending_segments_are_published_before_room_is_made() {
 }
 #[test]
 fn reconcile_iteration_publishes_and_returns_the_value() {
-    let r = rig(MIB);
+    let r = rigIndexOps(MIBIndex);
     r.put(1..=3);
     let out = r
         .ops
@@ -337,7 +337,7 @@ fn reconcile_iteration_publishes_and_returns_the_value() {
 }
 #[test]
 fn reconcile_iteration_returns_the_operation_error_and_does_not_retry() {
-    let r = rig(MIB);
+    let r = rigIndexOps(MIBIndex);
     r.put(1..=3);
     r.services.sink.fail.store(true, Ordering::SeqCst);
     let out: Result<(), _> = r
@@ -354,7 +354,7 @@ fn reconcile_iteration_returns_the_operation_error_and_does_not_retry() {
 }
 #[test]
 fn reconcile_iteration_returns_the_publish_error() {
-    let r = rig(MIB);
+    let r = rigIndexOps(MIBIndex);
     r.put(1..=3);
     r.services.sink.fail.store(true, Ordering::SeqCst);
     let out = r.ops.reconcile_iteration(|_, _| Ok(r.gpu.ensure(&r.range(1..=3))?));
@@ -363,7 +363,7 @@ fn reconcile_iteration_returns_the_publish_error() {
 }
 #[test]
 fn backend_ensure_reports_the_list_lengths() {
-    let r = rig(MIB);
+    let r = rigIndexOps(MIBIndex);
     r.put(1..=3);
     let first = ResidencyBackend::ensure(&r.ops, &r.scope(&[1, 2, 3, 99])).unwrap();
     assert_eq!(
@@ -379,13 +379,13 @@ fn backend_ensure_reports_the_list_lengths() {
 }
 #[test]
 fn backend_ensure_errors_become_text() {
-    let r = assemble(Arc::new(IndexManager::new(IndexId::new("none"))), MIB);
+    let r = assemble(Arc::new(IndexManager::new(IndexId::new("none"))), MIBIndex);
     let err = ResidencyBackend::ensure(&r.ops, &r.scope(&[1])).unwrap_err();
     assert!(! err.is_empty());
 }
 #[test]
 fn backend_residency_follows_the_applied_bindings() {
-    let r = rig(MIB);
+    let r = rigIndexOps(MIBIndex);
     r.put(1..=3);
     ResidencyBackend::ensure(&r.ops, &r.scope(&[1, 2, 3])).unwrap();
     assert!(! r.ops.is_resident(EntryId(1)));
@@ -395,7 +395,7 @@ fn backend_residency_follows_the_applied_bindings() {
 }
 #[test]
 fn backend_reconcile_reports_a_summary() {
-    let r = rig(MIB);
+    let r = rigIndexOps(MIBIndex);
     r.put(1..=3);
     ResidencyBackend::ensure(&r.ops, &r.scope(&[1, 2, 3])).unwrap();
     r.apply();
@@ -405,7 +405,7 @@ fn backend_reconcile_reports_a_summary() {
 }
 #[test]
 fn backend_run_gap_publishes_first() {
-    let r = rig(MIB);
+    let r = rigIndexOps(MIBIndex);
     r.put(1..=3);
     r.gpu.ensure(&r.range(1..=3)).unwrap();
     assert_eq!(r.queue.len(), 1);
@@ -415,7 +415,7 @@ fn backend_run_gap_publishes_first() {
 }
 #[test]
 fn backend_shutdown_releases_every_segment() {
-    let r = rig(MIB);
+    let r = rigIndexOps(MIBIndex);
     r.put(1..=26);
     ResidencyBackend::ensure(&r.ops, &r.scope(&(1..=24).collect::<Vec<_>>())).unwrap();
     r.gpu.ensure(&r.range(25..=26)).unwrap();
@@ -429,7 +429,7 @@ fn backend_shutdown_releases_every_segment() {
 }
 #[test]
 fn concurrent_loads_publish_every_segment_once() {
-    let r = Arc::new(rig(MIB));
+    let r = Arc::new(rigIndexOps(MIBIndex));
     r.put(1..=32);
     let handles: Vec<_> = (0..4u64)
         .map(|i| {

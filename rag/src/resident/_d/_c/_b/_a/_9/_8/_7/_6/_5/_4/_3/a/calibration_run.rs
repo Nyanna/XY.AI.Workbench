@@ -3,16 +3,16 @@ use std::collections::HashSet;
 use std::fmt;
 use std::time::{Duration, Instant};
 use super::super::_2::a::model_descriptor::{ModelConfigError, ModelDescriptor};
-use super::super::_2::_1::capability_model::{axes, Axis, CapabilitySet, Value};
+use super::super::_2::_1::capability_model::{axes, AxisCapability, CapabilitySet, ValueCapability};
 use super::super::_2::_1::combination::check_name;
 pub use super::super::_2::_1::combination::{Combination, CombinationError};
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Target {
+pub struct TargetCalibration {
     pub subengine: String,
     pub model_id: String,
 }
 /// Sets a value on a combination whose names were validated before the run.
-fn put(c: &mut Combination, axis: &Axis, value: &Value) {
+fn putCalibration(c: &mut Combination, axis: &AxisCapability, value: &ValueCapability) {
     let _ = c.set(axis.clone(), value.clone());
 }
 #[derive(Debug, Clone, PartialEq)]
@@ -29,7 +29,7 @@ pub struct CalibrationConfig {
     pub max_duration: Option<Duration>,
     pub total_budget: Option<Duration>,
     pub dominance_margin: f64,
-    pub separable_axes: Vec<Axis>,
+    pub separable_axes: Vec<AxisCapability>,
     pub full_product: bool,
     pub seq_start: usize,
     pub seq_factor: usize,
@@ -50,7 +50,7 @@ impl Default for CalibrationConfig {
             total_budget: Some(Duration::from_secs(600)),
             dominance_margin: 0.10,
             separable_axes: vec![
-                axes::batch_size(), axes::tile_size(), axes::thread_count()
+                axes::batch_sizeCapability(), axes::tile_size(), axes::thread_count()
             ],
             full_product: false,
             seq_start: 16,
@@ -77,7 +77,7 @@ pub trait CalibrationBackend: Send + Sync {
     ) -> Result<Duration, ProbeError>;
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Stage {
+pub enum StageCalibration {
     Axis,
     Verification,
     Full,
@@ -109,7 +109,7 @@ pub enum Outcome {
 }
 #[derive(Debug, Clone, PartialEq)]
 pub struct ReportEntry {
-    pub stage: Stage,
+    pub stage: StageCalibration,
     pub combination: Combination,
     pub outcome: Outcome,
 }
@@ -137,18 +137,18 @@ pub struct Counters {
     pub interruptions: usize,
 }
 #[derive(Debug, Clone, PartialEq)]
-pub struct Summary {
+pub struct SummaryCalibration {
     pub front: Vec<FrontPoint>,
     pub candidate_count: usize,
 }
 #[derive(Debug, Clone, PartialEq)]
 pub struct CalibrationReport {
-    pub target: Target,
+    pub target: TargetCalibration,
     pub entries: Vec<ReportEntry>,
     pub product_size: usize,
     pub budget: BudgetStatus,
     pub runtime: Duration,
-    pub summary: Summary,
+    pub summary: SummaryCalibration,
     pub counters: Counters,
     pub log: Vec<String>,
 }
@@ -195,9 +195,9 @@ pub fn sequence_lengths(max_seq_len: usize, start: usize, factor: usize) -> Vec<
     }
     out
 }
-fn sort_values(set: &std::collections::BTreeSet<Value>) -> Vec<Value> {
-    let mut numeric: Vec<(u64, Value)> = Vec::new();
-    let mut other: Vec<Value> = Vec::new();
+fn sort_values(set: &std::collections::BTreeSet<ValueCapability>) -> Vec<ValueCapability> {
+    let mut numeric: Vec<(u64, ValueCapability)> = Vec::new();
+    let mut other: Vec<ValueCapability> = Vec::new();
     for v in set {
         let s = v.as_str();
         let parsed = if !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()) {
@@ -214,14 +214,14 @@ fn sort_values(set: &std::collections::BTreeSet<Value>) -> Vec<Value> {
     other.sort_by(|a, b| a.as_str().as_bytes().cmp(b.as_str().as_bytes()));
     numeric.into_iter().map(|(_, v)| v).chain(other).collect()
 }
-fn product(axes: &[(Axis, Vec<Value>)]) -> Vec<Combination> {
+fn product(axes: &[(AxisCapability, Vec<ValueCapability>)]) -> Vec<Combination> {
     let mut cur = vec![Combination::new()];
     for (axis, values) in axes {
         let mut next = Vec::with_capacity(cur.len().saturating_mul(values.len()));
         for c in &cur {
             for v in values {
                 let mut m = c.clone();
-                put(&mut m, axis, v);
+                putCalibration(&mut m, axis, v);
                 next.push(m);
             }
         }
@@ -235,7 +235,7 @@ fn describe(c: &Combination) -> String {
         .collect::<Vec<_>>()
         .join(",")
 }
-struct Slot {
+struct SlotCalibration {
     samples: Vec<f64>,
     ratios: Vec<f64>,
     attempts: usize,
@@ -243,9 +243,9 @@ struct Slot {
     deviation: f64,
     result: Option<Outcome>,
 }
-impl Slot {
+impl SlotCalibration {
     fn new() -> Self {
-        Slot {
+        SlotCalibration {
             samples: Vec::new(),
             ratios: Vec::new(),
             attempts: 0,
@@ -291,14 +291,14 @@ impl<'a> Runner<'a> {
             && statistics::dispersion(series, self.cfg.dispersion)
                 <= self.cfg.stability_threshold
     }
-    fn at_cap(&self, s: &Slot) -> bool {
+    fn at_cap(&self, s: &SlotCalibration) -> bool {
         s.attempts >= self.cfg.max_attempts
             || match (self.cfg.max_duration, s.first) {
                 (Some(max), Some(first)) => first.elapsed() >= max,
                 _ => false,
             }
     }
-    fn measured(&self, s: &Slot, stable: bool) -> Outcome {
+    fn measured(&self, s: &SlotCalibration, stable: bool) -> Outcome {
         if s.samples.is_empty() {
             return Outcome::Skipped(SkipReason::DeviceUnavailable);
         }
@@ -334,10 +334,10 @@ impl<'a> Runner<'a> {
     fn measure_group(
         &mut self,
         group: &[Combination],
-        stage: Stage,
+        stage: StageCalibration,
     ) -> Result<Vec<Outcome>, CalibrationError> {
         self.log.push(format!("group start: stage={:?} size={}", stage, group.len()));
-        let mut slots: Vec<Slot> = group.iter().map(|_| Slot::new()).collect();
+        let mut slots: Vec<SlotCalibration> = group.iter().map(|_| SlotCalibration::new()).collect();
         for (c, slot) in group.iter().zip(slots.iter_mut()) {
             self.deviation_phase(c, slot)?;
         }
@@ -359,7 +359,7 @@ impl<'a> Runner<'a> {
     fn deviation_phase(
         &mut self,
         c: &Combination,
-        slot: &mut Slot,
+        slot: &mut SlotCalibration,
     ) -> Result<(), CalibrationError> {
         let backend = self.backend;
         let mut tries = 0usize;
@@ -411,7 +411,7 @@ impl<'a> Runner<'a> {
             }
         }
     }
-    fn finish_on_budget(&self, slots: &mut [Slot]) {
+    fn finish_on_budget(&self, slots: &mut [SlotCalibration]) {
         for i in 0..slots.len() {
             if slots[i].result.is_none() {
                 let outcome = if slots[i].samples.is_empty() {
@@ -423,7 +423,7 @@ impl<'a> Runner<'a> {
             }
         }
     }
-    fn decide_non_anchor(&self, i: usize, slots: &[Slot]) -> Option<Outcome> {
+    fn decide_non_anchor(&self, i: usize, slots: &[SlotCalibration]) -> Option<Outcome> {
         let s = &slots[i];
         let min = self.cfg.min_repeats;
         if s.samples.len() >= min {
@@ -450,7 +450,7 @@ impl<'a> Runner<'a> {
         }
         None
     }
-    fn decide_anchor(&self, a: usize, slots: &[Slot]) -> Option<Outcome> {
+    fn decide_anchor(&self, a: usize, slots: &[SlotCalibration]) -> Option<Outcome> {
         let mut any_stable = false;
         let mut any_unstable = false;
         for (j, o) in slots.iter().enumerate() {
@@ -476,7 +476,7 @@ impl<'a> Runner<'a> {
     fn time_phase(
         &mut self,
         group: &[Combination],
-        slots: &mut [Slot],
+        slots: &mut [SlotCalibration],
     ) -> Result<(), CalibrationError> {
         let n = group.len();
         let backend = self.backend;
@@ -584,7 +584,7 @@ impl<'a> Runner<'a> {
         }
     }
 }
-fn pareto_winners(points: &[(Value, Duration, f64)]) -> Vec<Value> {
+fn pareto_winners(points: &[(ValueCapability, Duration, f64)]) -> Vec<ValueCapability> {
     points
         .iter()
         .filter(|(_, t, d)| {
@@ -600,7 +600,7 @@ fn build_front(
     let mut points: Vec<FrontPoint> = Vec::new();
     let mut count = 0usize;
     for e in entries {
-        if e.stage == Stage::Axis {
+        if e.stage == StageCalibration::Axis {
             continue;
         }
         count += 1;
@@ -633,7 +633,7 @@ fn build_front(
     (front, count)
 }
 pub fn run_calibration(
-    target: Target,
+    target: TargetCalibration,
     capabilities: &CapabilitySet,
     model: &ModelDescriptor,
     backend: &dyn CalibrationBackend,
@@ -651,7 +651,7 @@ pub fn run_calibration(
     if capabilities.is_empty() {
         return Err(CalibrationError::Capability);
     }
-    let all_axes: Vec<(Axis, Vec<Value>)> = capabilities
+    let all_axes: Vec<(AxisCapability, Vec<ValueCapability>)> = capabilities
         .axes()
         .filter_map(|a| {
             capabilities
@@ -683,7 +683,7 @@ pub fn run_calibration(
     };
     if cfg.full_product {
         let all = product(&all_axes);
-        runner.measure_group(&all, Stage::Full)?;
+        runner.measure_group(&all, StageCalibration::Full)?;
     } else {
         let (sep, core): (Vec<_>, Vec<_>) = all_axes
             .iter()
@@ -694,24 +694,24 @@ pub fn run_calibration(
         for core_combo in product(&core) {
             let mut base = core_combo.clone();
             for (a, vals) in &sep {
-                put(&mut base, a, &vals[0]);
+                putCalibration(&mut base, a, &vals[0]);
             }
             let mut group = vec![base.clone()];
             for (a, vals) in &sep {
                 for v in vals {
                     let mut c = base.clone();
-                    put(&mut c, a, v);
+                    putCalibration(&mut c, a, v);
                     if !group.contains(&c) {
                         group.push(c);
                     }
                 }
             }
             if runner.out_of_budget() {
-                runner.measure_group(&group, Stage::Axis)?;
+                runner.measure_group(&group, StageCalibration::Axis)?;
                 continue;
             }
-            let outcomes = runner.measure_group(&group, Stage::Axis)?;
-            let mut winners: Vec<(Axis, Vec<Value>)> = Vec::new();
+            let outcomes = runner.measure_group(&group, StageCalibration::Axis)?;
+            let mut winners: Vec<(AxisCapability, Vec<ValueCapability>)> = Vec::new();
             let mut missing = false;
             for (a, vals) in &sep {
                 let won = if vals.len() == 1 {
@@ -720,7 +720,7 @@ pub fn run_calibration(
                     let mut points = Vec::new();
                     for v in vals {
                         let mut c = base.clone();
-                        put(&mut c, a, v);
+                        putCalibration(&mut c, a, v);
                         if let Some(pos) = group.iter().position(|g| *g == c) {
                             if let Outcome::Measured { time, deviation, .. } = &outcomes[pos]
                             {
@@ -753,7 +753,7 @@ pub fn run_calibration(
                 for c in &expanded {
                     for v in won {
                         let mut m = c.clone();
-                        put(&mut m, a, v);
+                        putCalibration(&mut m, a, v);
                         next.push(m);
                     }
                 }
@@ -766,7 +766,7 @@ pub fn run_calibration(
             }
         }
         if !candidates.is_empty() {
-            runner.measure_group(&candidates, Stage::Verification)?;
+            runner.measure_group(&candidates, StageCalibration::Verification)?;
         }
     }
     let (front, candidate_count) = build_front(&runner.entries, &mut runner.log);
@@ -798,7 +798,7 @@ pub fn run_calibration(
             exhausted,
         },
         runtime: elapsed,
-        summary: Summary { front, candidate_count },
+        summary: SummaryCalibration { front, candidate_count },
         counters,
         log: runner.log,
     })

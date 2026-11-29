@@ -11,18 +11,18 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::a::allocator::Alloc
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::a::bookkeeping::Bookkeeping;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::a::reference_index::ReferenceIndex;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::arenas::{
-    ArenaCapacities, ArenaSet, Budget, MIB,
+    ArenaCapacities, ArenaSet, Budget, MIBArenas,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::device_lane_event::{
     DeviceHandle, DeviceKind, LaneConfig, LaneKind,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::a::manifest::StoreConfig;
 use super::super::eviction::TierBudget;
-pub const DIM: u32 = 4;
-pub const MAX_TOKENS: u32 = 2;
-pub const SLOT_BYTES: u64 = (MAX_TOKENS * DIM * 4) as u64;
-pub const SEGMENT_BYTES: u64 = 256;
-pub const SLOTS_PER_SEGMENT: u32 = (SEGMENT_BYTES / SLOT_BYTES) as u32;
+pub const DIMFixture: u32 = 4;
+pub const MAX_TOKENSFixture: u32 = 2;
+pub const SLOT_BYTESFixture: u64 = (MAX_TOKENSFixture * DIMFixture * 4) as u64;
+pub const SEGMENT_BYTESFixture: u64 = 256;
+pub const SLOTS_PER_SEGMENT: u32 = (SEGMENT_BYTESFixture / SLOT_BYTESFixture) as u32;
 pub const DEVICE_ORIGIN: u64 = 0x1_0000_0000;
 pub struct SwitchSink {
     pub fail: AtomicBool,
@@ -55,7 +55,7 @@ pub struct FakeServices {
     pub fail_visible: AtomicBool,
     pub fail_kernel_table: AtomicBool,
 }
-fn budget() -> Budget {
+fn budgetFixture() -> Budget {
     Budget {
         free: u64::MAX / 2,
         total: u64::MAX / 2,
@@ -65,15 +65,15 @@ fn budget() -> Budget {
 fn allocator_set(capacity: u64) -> Arc<AllocatorSet> {
     let mut caps = ArenaCapacities::default();
     caps.set(ArenaKind::IndexSegments, capacity);
-    let set = Arc::new(ArenaSet::new(caps));
-    let arena = set.ensure(ArenaKind::IndexSegments, &budget()).unwrap();
-    let bookkeeping = Arc::new(Bookkeeping::new(set));
+    let setFixture = Arc::new(ArenaSet::new(caps));
+    let arena = setFixture.ensure(ArenaKind::IndexSegments, &budgetFixture()).unwrap();
+    let bookkeeping = Arc::new(Bookkeeping::new(setFixture));
     Arc::new(AllocatorSet::new(bookkeeping, &[(arena, DeviceKind::Gpu)]).unwrap())
 }
 impl FakeServices {
     pub fn new(capacity: u64) -> Arc<FakeServices> {
         let allocators = allocator_set(capacity);
-        let table_allocators = allocator_set(8 * MIB);
+        let table_allocators = allocator_set(8 * MIBArenas);
         let sink = Arc::new(SwitchSink {
             fail: AtomicBool::new(false),
         });
@@ -206,62 +206,62 @@ pub fn reference_index(dtype: DType) -> Arc<ReferenceIndex> {
     ReferenceIndex::new_shared(dtype)
 }
 /// A manager over fresh services and the given index source.
-pub fn build(index: Arc<dyn LazyIndex>) -> (Arc<FakeServices>, LoadedQueue, GpuManager) {
-    let services = FakeServices::new(MIB);
+pub fn buildFixture(index: Arc<dyn LazyIndex>) -> (Arc<FakeServices>, LoadedQueue, GpuManager) {
+    let services = FakeServices::new(MIBArenas);
     let queue = LoadedQueue::default();
     let manager = GpuManager::new(
-            Arc::clone(&services) as Arc<dyn GpuServices>,
-            index,
-            Arc::new(ScopeResolverRegistry::with_defaults()),
-            None,
-            queue.clone(),
-            config(),
+        Arc::clone(&services) as Arc<dyn GpuServices>,
+        index,
+        Arc::new(ScopeResolverRegistry::with_defaults()),
+        None,
+        queue.clone(),
+        configFixtureTest(),
         )
         .unwrap();
     (services, queue, manager)
 }
-pub fn config() -> GpuManagerConfig {
+pub fn configFixtureTest() -> GpuManagerConfig {
     GpuManagerConfig {
-        class: SlotClass::custom(MAX_TOKENS).unwrap(),
-        dim: DIM,
+        class: SlotClass::custom(MAX_TOKENSFixture).unwrap(),
+        dim: DIMFixture,
         dtype: DType::F32,
-        segment_bytes: SEGMENT_BYTES,
+        segment_bytes: SEGMENT_BYTESFixture,
     }
 }
-pub fn lane() -> Lane {
+pub fn laneFixture() -> Lane {
     Lane::new(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu), None)
 }
 /// `tokens` rows of `DIM` values `seed, seed + 1, ...` as little-endian f32.
-pub fn vector(tokens: usize, seed: f32) -> Vec<u8> {
-    (0..tokens * DIM as usize).flat_map(|i| (seed + i as f32).to_le_bytes()).collect()
+pub fn vectorFixture(tokens: usize, seed: f32) -> Vec<u8> {
+    (0..tokens * DIMFixture as usize).flat_map(|i| (seed + i as f32).to_le_bytes()).collect()
 }
 pub fn set(ids: &[u64]) -> EntrySet {
     EntrySet::from_ids(ids.iter().copied())
 }
-pub struct Fixture {
+pub struct FixtureFixture {
     pub services: Arc<FakeServices>,
     pub index: Arc<ReferenceIndex>,
     pub queue: LoadedQueue,
     pub manager: GpuManager,
 }
-impl Fixture {
-    pub fn new() -> Fixture {
-        Fixture::with_capacity(MIB)
+impl FixtureFixture {
+    pub fn new() -> FixtureFixture {
+        FixtureFixture::with_capacity(MIBArenas)
     }
-    pub fn with_capacity(capacity: u64) -> Fixture {
+    pub fn with_capacity(capacity: u64) -> FixtureFixture {
         let services = FakeServices::new(capacity);
         let index = ReferenceIndex::new_shared(DType::F32);
         let queue = LoadedQueue::default();
         let manager = GpuManager::new(
-                Arc::clone(&services) as Arc<dyn GpuServices>,
-                Arc::new(FixedIndex(Arc::clone(&index) as Arc<dyn Index>)),
-                Arc::new(ScopeResolverRegistry::with_defaults()),
-                None,
-                queue.clone(),
-                config(),
+            Arc::clone(&services) as Arc<dyn GpuServices>,
+            Arc::new(FixedIndex(Arc::clone(&index) as Arc<dyn Index>)),
+            Arc::new(ScopeResolverRegistry::with_defaults()),
+            None,
+            queue.clone(),
+            configFixtureTest(),
             )
             .unwrap();
-        Fixture {
+        FixtureFixture {
             services,
             index,
             queue,
@@ -274,7 +274,7 @@ impl Fixture {
             .write(
                 EntryId(id),
                 PayloadRef {
-                    vector: &vector(tokens, seed),
+                    vector: &vectorFixture(tokens, seed),
                     meta: b"meta",
                 },
             )
@@ -305,7 +305,7 @@ impl Fixture {
         self.apply();
     }
 }
-impl Fixture {
+impl FixtureFixture {
     pub fn is_valid(&self, slot: SlotRef) -> bool {
         lock(&self.manager.inner.state)
             .records
@@ -320,7 +320,7 @@ impl Fixture {
             let record = state.records.iter().find(|r| r.id == slot.segment).unwrap();
             record.assignment.device_addr(slot.slot).unwrap()
         };
-        self.services.read_device(addr.0, SLOT_BYTES as usize)
+        self.services.read_device(addr.0, SLOT_BYTESFixture as usize)
     }
     /// Commits a slot for `id` in the first published segment, like the kernel does.
     pub fn fill_slot(&self, id: u64) -> SlotRef {

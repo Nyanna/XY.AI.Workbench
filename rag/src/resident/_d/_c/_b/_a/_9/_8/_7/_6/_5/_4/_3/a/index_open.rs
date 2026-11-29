@@ -3,12 +3,12 @@ use std::ops::Deref;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 use tracing::{error, info, warn};
-use super::super::_2::a::index_contract::{EntryId, Payload, SharedBytes, Stamp};
+use super::super::_2::a::index_contract::{EntryId, PayloadIndex, SharedBytes, Stamp};
 use super::super::_2::_1::change_stamp::StampCounter;
 use super::super::_2::_1::page_advice::{
     advise, Advice, AdviceSlot, MmapAdvisor, PageRange,
 };
-pub const BATCH_ROWS: usize = 4096;
+pub const BATCH_ROWSIndex: usize = 4096;
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum OpenError {
     #[error("Index nicht verfügbar: {path}: {cause}")]
@@ -75,16 +75,16 @@ impl Backing {
         }
     }
 }
-struct Entry {
+struct EntryIndex {
     id: EntryId,
     stamp: Stamp,
     row: u64,
 }
-struct Loaded {
+struct LoadedIndex {
     info: FileInfo,
     access: AccessKind,
     backing: Backing,
-    entries: Vec<Entry>,
+    entries: Vec<EntryIndex>,
     counter: Arc<StampCounter>,
     batches: Vec<OnceLock<Result<DecodedBatch, String>>>,
 }
@@ -93,7 +93,7 @@ pub struct LazyIndexFile {
     path: PathBuf,
     decoder: Arc<dyn FormatDecoder>,
     options: OpenOptions,
-    state: OnceLock<Result<Loaded, OpenError>>,
+    state: OnceLock<Result<LoadedIndex, OpenError>>,
     advice: Arc<AdviceSlot>,
 }
 enum RowLookup<'a> {
@@ -161,24 +161,24 @@ impl LazyIndexFile {
             _ => None,
         }
     }
-    pub fn read(&self, id: EntryId) -> Payload {
+    pub fn read(&self, id: EntryId) -> PayloadIndex {
         match self.lookup(id) {
             RowLookup::Found(batch, i) => {
-                Payload {
+                PayloadIndex {
                     vector: batch.vectors.get(i).cloned().unwrap_or_default(),
                     meta: batch.metas.get(i).cloned().unwrap_or_default(),
                 }
             }
-            _ => Payload::default(),
+            _ => PayloadIndex::default(),
         }
     }
-    fn loaded(&self) -> Result<&Loaded, OpenError> {
+    fn loaded(&self) -> Result<&LoadedIndex, OpenError> {
         match self.state.get_or_init(|| self.open()) {
             Ok(loaded) => Ok(loaded),
             Err(err) => Err(err.clone()),
         }
     }
-    fn find(loaded: &Loaded, id: EntryId) -> Option<usize> {
+    fn find(loaded: &LoadedIndex, id: EntryId) -> Option<usize> {
         loaded.entries.binary_search_by(|e| e.id.cmp(&id)).ok()
     }
     fn lookup(&self, id: EntryId) -> RowLookup<'_> {
@@ -196,9 +196,9 @@ impl LazyIndexFile {
             return RowLookup::Unknown;
         };
         let row = loaded.entries[pos].row;
-        let batch_no = (row / BATCH_ROWS as u64) as usize;
-        let start = batch_no as u64 * BATCH_ROWS as u64;
-        let end = (start + BATCH_ROWS as u64).min(loaded.info.rows);
+        let batch_no = (row / BATCH_ROWSIndex as u64) as usize;
+        let start = batch_no as u64 * BATCH_ROWSIndex as u64;
+        let end = (start + BATCH_ROWSIndex as u64).min(loaded.info.rows);
         let result = loaded
             .batches[batch_no]
             .get_or_init(|| {
@@ -259,7 +259,7 @@ impl LazyIndexFile {
             Err(err) => Err(self.fail(format!("read failed: {err}"))),
         }
     }
-    fn open(&self) -> Result<Loaded, OpenError> {
+    fn open(&self) -> Result<LoadedIndex, OpenError> {
         let (backing, access) = self.load_backing()?;
         let bytes = backing.bytes();
         let info = self.decoder.read_info(bytes).map_err(|c| self.fail(c))?;
@@ -279,10 +279,10 @@ impl LazyIndexFile {
             );
         }
         let highest = pairs.iter().map(|&(_, s)| s).max();
-        let mut entries: Vec<Entry> = pairs
+        let mut entries: Vec<EntryIndex> = pairs
             .iter()
             .enumerate()
-            .map(|(row, &(id, stamp))| Entry {
+            .map(|(row, &(id, stamp))| EntryIndex {
                 id: EntryId(id),
                 stamp: Stamp(stamp),
                 row: row as u64,
@@ -296,7 +296,7 @@ impl LazyIndexFile {
         if self.options.verify {
             self.decoder.verify(bytes, &info).map_err(|c| self.fail(c))?;
         }
-        let batch_count = (info.rows as usize).div_ceil(BATCH_ROWS);
+        let batch_count = (info.rows as usize).div_ceil(BATCH_ROWSIndex);
         let batches = (0..batch_count).map(|_| OnceLock::new()).collect();
         info!(
             path = % self.path.display(), schema_version = info.schema_version, model_id
@@ -304,7 +304,7 @@ impl LazyIndexFile {
             row_groups = info.row_groups, checksum = if self.options.verify { "ok" } else
             { "übersprungen" }, "index opened"
         );
-        Ok(Loaded {
+        Ok(LoadedIndex {
             info,
             access,
             backing,

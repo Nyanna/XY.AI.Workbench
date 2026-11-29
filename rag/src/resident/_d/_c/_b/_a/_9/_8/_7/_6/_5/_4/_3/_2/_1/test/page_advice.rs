@@ -1,11 +1,11 @@
 use super::*;
 use std::sync::Mutex;
-struct Mock {
+struct MockPage {
     len: u64,
     calls: Mutex<Vec<(Advice, PageRange)>>,
     fail: bool,
 }
-impl Mock {
+impl MockPage {
     fn new(len: u64, fail: bool) -> Self {
         Self {
             len,
@@ -14,7 +14,7 @@ impl Mock {
         }
     }
 }
-impl AdviceTarget for Mock {
+impl AdviceTarget for MockPage {
     fn len(&self) -> u64 {
         self.len
     }
@@ -32,23 +32,23 @@ fn r(start: u64, end: u64) -> PageRange {
 }
 #[test]
 fn check_range_cases() {
-    assert!(check_range(r(0, 10), 10).is_ok());
-    assert!(check_range(r(5, 5), 10).is_ok());
+    assert!(check_rangePage(r(0, 10), 10).is_ok());
+    assert!(check_rangePage(r(5, 5), 10).is_ok());
     assert!(
-        matches!(check_range(r(6, 5), 10), Err(AdviceError::StartAfterEnd { start : 6,
+        matches!(check_rangePage(r(6, 5), 10), Err(AdviceError::StartAfterEnd { start : 6,
         end : 5 }))
     );
     assert!(
-        matches!(check_range(r(0, 11), 10), Err(AdviceError::EndBeyondLen { end : 11, len
+        matches!(check_rangePage(r(0, 11), 10), Err(AdviceError::EndBeyondLen { end : 11, len
         : 10 }))
     );
     assert!(
-        matches!(check_range(r(20, 15), 10), Err(AdviceError::StartAfterEnd { .. }))
+        matches!(check_rangePage(r(20, 15), 10), Err(AdviceError::StartAfterEnd { .. }))
     );
 }
 #[test]
 fn advise_forwards_once_and_skips_empty() {
-    let m = Mock::new(100, false);
+    let m = MockPage::new(100, false);
     advise(&m, Advice::Random, r(10, 20)).unwrap();
     advise(&m, Advice::Random, r(30, 30)).unwrap();
     assert_eq!(* m.calls.lock().unwrap(), vec![(Advice::Random, r(10, 20))]);
@@ -57,12 +57,12 @@ fn advise_forwards_once_and_skips_empty() {
 }
 #[test]
 fn advise_passes_error_through() {
-    let m = Mock::new(100, true);
+    let m = MockPage::new(100, true);
     assert!(matches!(advise(& m, Advice::Cold, r(0, 10)), Err(AdviceError::Os(_))));
 }
 #[test]
 fn prefetch_is_will_need() {
-    let m = Mock::new(100, false);
+    let m = MockPage::new(100, false);
     prefetch(&m, r(1, 2)).unwrap();
     assert_eq!(* m.calls.lock().unwrap(), vec![(Advice::WillNeed, r(1, 2))]);
 }
@@ -100,7 +100,7 @@ async fn read_blocking_panic_is_error() {
 }
 #[tokio::test]
 async fn read_with_advice_default_and_order() {
-    let m = Arc::new(Mock::new(100, false));
+    let m = Arc::new(MockPage::new(100, false));
     let src: Arc<dyn AdviceTarget> = m.clone();
     let m2 = m.clone();
     let seen = read_with_advice(
@@ -116,7 +116,7 @@ async fn read_with_advice_default_and_order() {
 }
 #[tokio::test]
 async fn read_with_advice_runs_despite_failures_and_none() {
-    let m = Arc::new(Mock::new(100, true));
+    let m = Arc::new(MockPage::new(100, true));
     let src: Arc<dyn AdviceTarget> = m.clone();
     assert_eq!(
         read_with_advice(Some(src.clone()), r(0, 10), Some(Advice::Cold), || 1). await

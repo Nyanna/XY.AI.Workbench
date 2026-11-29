@@ -67,14 +67,14 @@ impl RootSlot for FakeRoot {
         self.inner.load_acquire()
     }
 }
-struct Fixture {
+struct FixtureTable {
     swap: TableSwap,
     sink: Arc<FakeSink>,
     root: Arc<FakeRoot>,
     alloc: Arc<Allocator>,
     journal: Arc<Journal>,
 }
-fn make_allocator(capacity: u64) -> Arc<Allocator> {
+fn make_allocatorTable(capacity: u64) -> Arc<Allocator> {
     let mut caps = ArenaCapacities::default();
     caps.set(ArenaKind::IndexSegments, capacity);
     let set = Arc::new(ArenaSet::new(caps));
@@ -87,7 +87,7 @@ fn make_allocator(capacity: u64) -> Arc<Allocator> {
     let bookkeeping = Arc::new(Bookkeeping::new(set));
     Arc::new(Allocator::new(arena, DeviceKind::Gpu, bookkeeping))
 }
-fn fixture(capacity: u64) -> Fixture {
+fn fixtureTable(capacity: u64) -> FixtureTable {
     let journal = Arc::new(Journal::default());
     let sink = Arc::new(FakeSink {
         journal: Arc::clone(&journal),
@@ -100,13 +100,13 @@ fn fixture(capacity: u64) -> Fixture {
         inner: HostRootSlot::new(),
         journal: Arc::clone(&journal),
     });
-    let alloc = make_allocator(capacity);
+    let alloc = make_allocatorTable(capacity);
     let swap = TableSwap::new(
         Arc::clone(&alloc),
         Arc::clone(&sink) as Arc<dyn TableSink>,
         Arc::clone(&root) as Arc<dyn RootSlot>,
     );
-    Fixture {
+    FixtureTable {
         swap,
         sink,
         root,
@@ -114,13 +114,13 @@ fn fixture(capacity: u64) -> Fixture {
         journal,
     }
 }
-fn seg(offset: u64) -> RegionHandle {
+fn segTable(offset: u64) -> RegionHandle {
     RegionHandle::new(ArenaKind::IndexSegments, offset, 64, Generation(1)).unwrap()
 }
-fn publish_n(f: &Fixture, n: usize) {
+fn publish_n(f: &FixtureTable, n: usize) {
     for _ in 0..n {
         let mut table = f.swap.next_table();
-        table.add(seg(table.epoch() * 64));
+        table.add(segTable(table.epoch() * 64));
         f.swap.publish(table).unwrap();
     }
 }
@@ -142,7 +142,7 @@ fn encode_layout_and_roundtrip() {
             RegionHandle::new(ArenaKind::Weights, 8, 16, Generation(u64::from(u32::MAX)))
                 .unwrap(),
         );
-    table.add(seg(512));
+    table.add(segTable(512));
     let bytes = table.encode();
     assert_eq!(bytes.len(), 16 + 24 * 3);
     assert_eq!(bytes.len(), table.encoded_len());
@@ -167,8 +167,8 @@ fn empty_table_roundtrip() {
 #[test]
 fn decode_rejects_malformed_input() {
     let mut table = SegmentTable::new(2);
-    table.add(seg(0));
-    table.add(seg(64));
+    table.add(segTable(0));
+    table.add(segTable(64));
     let good = table.encode();
     assert!(
         matches!(SegmentTable::decode(& good[..15]), Err(TableSwapError::Decode(_)))
@@ -197,34 +197,34 @@ fn decode_rejects_malformed_input() {
 #[test]
 fn add_keeps_order() {
     let mut table = SegmentTable::new(1);
-    table.add(seg(0));
-    table.add(seg(64));
-    table.add(seg(0));
+    table.add(segTable(0));
+    table.add(segTable(64));
+    table.add(segTable(0));
     assert_eq!(table.len(), 3);
-    assert_eq!(table.segments(), & [seg(0), seg(64), seg(0)]);
+    assert_eq!(table.segments(), & [segTable(0), segTable(64), segTable(0)]);
 }
 #[test]
 fn replace_hits_first_occurrence_in_place() {
     let mut table = SegmentTable::new(1);
-    table.add(seg(0));
-    table.add(seg(64));
-    table.add(seg(0));
-    assert!(table.replace(& seg(0), seg(128)));
-    assert_eq!(table.segments(), & [seg(128), seg(64), seg(0)]);
+    table.add(segTable(0));
+    table.add(segTable(64));
+    table.add(segTable(0));
+    assert!(table.replace(& segTable(0), segTable(128)));
+    assert_eq!(table.segments(), & [segTable(128), segTable(64), segTable(0)]);
     let before = table.clone();
-    assert!(! table.replace(& seg(999), seg(1)));
+    assert!(! table.replace(& segTable(999), segTable(1)));
     assert_eq!(table, before);
 }
 #[test]
 fn remove_hits_first_occurrence_and_keeps_order() {
     let mut table = SegmentTable::new(1);
-    table.add(seg(0));
-    table.add(seg(64));
-    table.add(seg(0));
-    assert!(table.remove(& seg(0)));
-    assert_eq!(table.segments(), & [seg(64), seg(0)]);
+    table.add(segTable(0));
+    table.add(segTable(64));
+    table.add(segTable(0));
+    assert!(table.remove(& segTable(0)));
+    assert_eq!(table.segments(), & [segTable(64), segTable(0)]);
     let before = table.clone();
-    assert!(! table.remove(& seg(999)));
+    assert!(! table.remove(& segTable(999)));
     assert_eq!(table, before);
 }
 #[test]
@@ -236,8 +236,8 @@ fn stale_mapping_display() {
     assert_eq!(e.to_string(), "stale Mapping");
 }
 #[test]
-fn initial_state() {
-    let f = fixture(1 << 16);
+fn initial_stateTable() {
+    let f = fixtureTable(1 << 16);
     assert_eq!(f.swap.root_value(), ROOT_SENTINEL);
     assert_eq!(f.swap.published_epoch(), 0);
     assert!(f.swap.current_table().is_none());
@@ -249,10 +249,10 @@ fn initial_state() {
 }
 #[test]
 fn first_publish_sets_root_and_content() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     let mut table = f.swap.next_table();
-    table.add(seg(0));
-    table.add(seg(64));
+    table.add(segTable(0));
+    table.add(segTable(64));
     assert_eq!(f.swap.publish(table.clone()), Ok(1));
     let region = f.sink.regions()[0];
     assert_eq!(f.swap.root_value(), region.offset());
@@ -265,7 +265,7 @@ fn first_publish_sets_root_and_content() {
 }
 #[test]
 fn content_is_written_before_root_is_stored() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     f.journal.take();
     publish_n(&f, 1);
     let offset = f.sink.regions()[0].offset();
@@ -273,16 +273,16 @@ fn content_is_written_before_root_is_stored() {
 }
 #[test]
 fn new_writes_sentinel_to_root() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     assert_eq!(f.journal.take(), vec![format!("store:{ROOT_SENTINEL}")]);
     assert_eq!(f.root.load_acquire(), ROOT_SENTINEL);
 }
 #[test]
 fn epoch_rises_by_one_and_previous_region_is_retired() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     for expected in 1..=4u64 {
         let mut table = f.swap.next_table();
-        table.add(seg(expected));
+        table.add(segTable(expected));
         assert_eq!(f.swap.publish(table), Ok(expected));
         assert_eq!(f.swap.published_epoch(), expected);
         assert_eq!(f.swap.retired_count(), (expected - 1) as usize);
@@ -293,25 +293,25 @@ fn epoch_rises_by_one_and_previous_region_is_retired() {
 }
 #[test]
 fn next_table_is_independent_copy_with_next_epoch() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     publish_n(&f, 2);
     let current = f.swap.current_table().unwrap();
     let mut next = f.swap.next_table();
     assert_eq!(next.epoch(), 3);
     assert_eq!(next.segments(), current.segments());
-    next.add(seg(4096));
+    next.add(segTable(4096));
     assert_eq!(current.len(), 2);
     assert_eq!(f.swap.current_table().unwrap().len(), 2);
     assert_eq!(f.swap.published_epoch(), 2);
 }
 #[test]
 fn only_one_of_two_tables_with_same_base_is_published() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     publish_n(&f, 1);
     let mut a = f.swap.next_table();
     let mut b = f.swap.next_table();
-    a.add(seg(1000));
-    b.add(seg(2000));
+    a.add(segTable(1000));
+    b.add(segTable(2000));
     assert_eq!(f.swap.publish(a), Ok(2));
     let retired = f.swap.retired_count();
     let root = f.swap.root_value();
@@ -324,7 +324,7 @@ fn only_one_of_two_tables_with_same_base_is_published() {
 }
 #[test]
 fn wrong_epochs_are_rejected_without_side_effects() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     let available = f.alloc.available();
     f.journal.take();
     for epoch in [0u64, 2, 99] {
@@ -339,14 +339,14 @@ fn wrong_epochs_are_rejected_without_side_effects() {
 }
 #[test]
 fn write_failure_frees_region_and_keeps_state() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     publish_n(&f, 1);
     let available = f.alloc.available();
     let root = f.swap.root_value();
     f.journal.take();
     f.sink.fail.store(true, Ordering::SeqCst);
     let mut table = f.swap.next_table();
-    table.add(seg(5));
+    table.add(segTable(5));
     assert_eq!(f.swap.publish(table), Err(TableSwapError::Write("boom".to_string())));
     assert_eq!(f.alloc.available(), available);
     assert_eq!(f.swap.root_value(), root);
@@ -355,14 +355,14 @@ fn write_failure_frees_region_and_keeps_state() {
     assert!(f.journal.take().is_empty());
     f.sink.fail.store(false, Ordering::SeqCst);
     let mut table = f.swap.next_table();
-    table.add(seg(5));
+    table.add(segTable(5));
     assert_eq!(f.swap.publish(table), Ok(2));
 }
 #[test]
 fn allocation_failure_keeps_state() {
-    let f = fixture(16);
+    let f = fixtureTable(16);
     let mut table = f.swap.next_table();
-    table.add(seg(0));
+    table.add(segTable(0));
     let err = f.swap.publish(table).unwrap_err();
     assert!(
         matches!(err, TableSwapError::Allocation(AllocatorError::OutOfMemory { .. }))
@@ -374,7 +374,7 @@ fn allocation_failure_keeps_state() {
 }
 #[test]
 fn publish_survives_poisoned_locks() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     f.sink.panic_next.store(true, Ordering::SeqCst);
     let result = std::panic::catch_unwind(
         std::panic::AssertUnwindSafe(|| { f.swap.publish(f.swap.next_table()) }),
@@ -385,7 +385,7 @@ fn publish_survives_poisoned_locks() {
 }
 #[test]
 fn registered_reader_starts_quiescent_at_published_epoch() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     publish_n(&f, 2);
     let id = f.swap.register_reader();
     assert_eq!(f.swap.reader_epoch(id), Ok(2));
@@ -395,14 +395,14 @@ fn registered_reader_starts_quiescent_at_published_epoch() {
 }
 #[test]
 fn min_reader_epoch_without_readers_is_published() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     assert_eq!(f.swap.min_reader_epoch(), 0);
     publish_n(&f, 3);
     assert_eq!(f.swap.min_reader_epoch(), 3);
 }
 #[test]
 fn report_epoch_is_monotonic_and_bounded() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     let id = f.swap.register_reader();
     publish_n(&f, 3);
     f.swap.set_quiescent(id, false).unwrap();
@@ -420,7 +420,7 @@ fn report_epoch_is_monotonic_and_bounded() {
 }
 #[test]
 fn quiescent_reader_counts_as_published() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     let id = f.swap.register_reader();
     publish_n(&f, 3);
     assert_eq!(f.swap.reader_epoch(id), Ok(0));
@@ -432,7 +432,7 @@ fn quiescent_reader_counts_as_published() {
 }
 #[test]
 fn unknown_reader_is_reported() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     publish_n(&f, 1);
     let ghost = ReaderId(4242);
     assert_eq!(f.swap.report_epoch(ghost, 1), Err(TableSwapError::UnknownReader(ghost)));
@@ -447,7 +447,7 @@ fn unknown_reader_is_reported() {
 }
 #[test]
 fn unregistered_reader_no_longer_holds_back_min() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     let id = f.swap.register_reader();
     f.swap.set_quiescent(id, false).unwrap();
     publish_n(&f, 2);
@@ -458,13 +458,13 @@ fn unregistered_reader_no_longer_holds_back_min() {
 }
 #[test]
 fn acquire_without_table_fails() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     let id = f.swap.register_reader();
     assert!(matches!(f.swap.acquire(id), Err(TableSwapError::NoTable)));
 }
 #[test]
 fn acquire_pins_root_epoch_and_table() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     let id = f.swap.register_reader();
     publish_n(&f, 3);
     assert_eq!(f.swap.reader_epoch(id), Ok(0));
@@ -482,7 +482,7 @@ fn acquire_pins_root_epoch_and_table() {
 }
 #[test]
 fn guard_drop_reports_epoch_and_ignores_unknown_reader() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     let id = f.swap.register_reader();
     publish_n(&f, 2);
     let guard = f.swap.acquire(id).unwrap();
@@ -492,7 +492,7 @@ fn guard_drop_reports_epoch_and_ignores_unknown_reader() {
 }
 #[test]
 fn guard_keeps_its_table_unreclaimable() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     let id = f.swap.register_reader();
     publish_n(&f, 1);
     let guard = f.swap.acquire(id).unwrap();
@@ -508,7 +508,7 @@ fn guard_keeps_its_table_unreclaimable() {
 }
 #[test]
 fn quiescent_reader_does_not_block_reclaim() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     let id = f.swap.register_reader();
     publish_n(&f, 1);
     let guard = f.swap.acquire(id).unwrap();
@@ -519,7 +519,7 @@ fn quiescent_reader_does_not_block_reclaim() {
 }
 #[test]
 fn reclaim_respects_up_to_and_is_idempotent() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     publish_n(&f, 3);
     let regions = f.sink.regions();
     assert_eq!(f.swap.retired_count(), 2);
@@ -536,7 +536,7 @@ fn reclaim_respects_up_to_and_is_idempotent() {
 }
 #[test]
 fn reclaim_drops_stale_entries_without_counting_them() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     publish_n(&f, 2);
     let first = f.sink.regions()[0];
     f.alloc.free(&first).unwrap();
@@ -546,7 +546,7 @@ fn reclaim_drops_stale_entries_without_counting_them() {
 }
 #[test]
 fn reclaim_without_entries_returns_zero() {
-    let f = fixture(1 << 16);
+    let f = fixtureTable(1 << 16);
     assert_eq!(f.swap.reclaim(u64::MAX), 0);
     publish_n(&f, 1);
     assert_eq!(f.swap.reclaim(u64::MAX), 0);
@@ -554,7 +554,7 @@ fn reclaim_without_entries_returns_zero() {
 }
 #[test]
 fn parallel_reclaim_frees_each_entry_once() {
-    let f = Arc::new(fixture(1 << 20));
+    let f = Arc::new(fixtureTable(1 << 20));
     publish_n(&f, 21);
     assert_eq!(f.swap.retired_count(), 20);
     let handles: Vec<_> = (0..8)
@@ -569,7 +569,7 @@ fn parallel_reclaim_frees_each_entry_once() {
 }
 #[test]
 fn parallel_publish_has_one_winner_per_epoch() {
-    let f = Arc::new(fixture(1 << 20));
+    let f = Arc::new(fixtureTable(1 << 20));
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let f = Arc::clone(&f);
@@ -577,7 +577,7 @@ fn parallel_publish_has_one_winner_per_epoch() {
                 let mut wins = 0u64;
                 for _ in 0..25 {
                     let mut table = f.swap.next_table();
-                    table.add(seg(table.epoch()));
+                    table.add(segTable(table.epoch()));
                     match f.swap.publish(table) {
                         Ok(_) => wins += 1,
                         Err(TableSwapError::StaleMapping { .. }) => {}
@@ -596,7 +596,7 @@ fn parallel_publish_has_one_winner_per_epoch() {
 }
 #[test]
 fn pinned_content_matches_epoch_under_concurrent_publish_and_reclaim() {
-    let f = Arc::new(fixture(1 << 20));
+    let f = Arc::new(fixtureTable(1 << 20));
     let stop = Arc::new(AtomicBool::new(false));
     let reader = {
         let f = Arc::clone(&f);
@@ -624,7 +624,7 @@ fn pinned_content_matches_epoch_under_concurrent_publish_and_reclaim() {
     };
     for _ in 0..300 {
         let mut table = f.swap.next_table();
-        table.add(seg(table.epoch()));
+        table.add(segTable(table.epoch()));
         f.swap.publish(table).unwrap();
         f.swap.reclaim(u64::MAX);
     }
@@ -648,7 +648,7 @@ impl RegionBackend for VecBackend {
         Ok(())
     }
 }
-fn backend(size: usize) -> Arc<VecBackend> {
+fn backendTable(size: usize) -> Arc<VecBackend> {
     Arc::new(VecBackend {
         data: Mutex::new(vec![0; size]),
     })
@@ -667,16 +667,16 @@ fn access_sink(
 }
 #[test]
 fn access_sink_writes_and_waits_for_event() {
-    let store = backend(64);
+    let store = backendTable(64);
     let (event, control) = Event::mock();
     control.complete();
     let sink = access_sink(&store, Box::new(move || Ok(Some(event.clone()))));
-    sink.write_visible(&seg(0), &[1, 2, 3, 4]).unwrap();
+    sink.write_visible(&segTable(0), &[1, 2, 3, 4]).unwrap();
     assert_eq!(& lock(& store.data) [..5], & [1, 2, 3, 4, 0]);
 }
 #[test]
 fn access_sink_blocks_until_event_completes() {
-    let store = backend(16);
+    let store = backendTable(16);
     let (event, control) = Event::mock();
     let completed = Arc::new(AtomicBool::new(false));
     let completer = {
@@ -688,13 +688,13 @@ fn access_sink_blocks_until_event_completes() {
         })
     };
     let sink = access_sink(&store, Box::new(move || Ok(Some(event.clone()))));
-    sink.write_visible(&seg(0), &[9; 8]).unwrap();
+    sink.write_visible(&segTable(0), &[9; 8]).unwrap();
     assert!(completed.load(Ordering::SeqCst));
     completer.join().unwrap();
 }
 #[test]
 fn access_sink_without_event_only_runs_flush() {
-    let store = backend(16);
+    let store = backendTable(16);
     let flushed = Arc::new(AtomicBool::new(false));
     let flag = Arc::clone(&flushed);
     let sink = access_sink(
@@ -704,37 +704,37 @@ fn access_sink_without_event_only_runs_flush() {
             Ok(None)
         }),
     );
-    sink.write_visible(&seg(0), &[7; 4]).unwrap();
+    sink.write_visible(&segTable(0), &[7; 4]).unwrap();
     assert!(flushed.load(Ordering::SeqCst));
     assert_eq!(& lock(& store.data) [..4], & [7; 4]);
 }
 #[test]
 fn access_sink_reports_failures() {
-    let store = backend(4);
+    let store = backendTable(4);
     let unresolved = AccessSink::new(Box::new(|_| None), Box::new(|| Ok(None)));
-    assert!(unresolved.write_visible(& seg(0), & [1]).is_err());
+    assert!(unresolved.write_visible(& segTable(0), & [1]).is_err());
     let too_long = access_sink(&store, Box::new(|| Ok(None)));
-    assert!(too_long.write_visible(& seg(0), & [0; 8]).is_err());
+    assert!(too_long.write_visible(& segTable(0), & [0; 8]).is_err());
     let after_fail = access_sink(&store, Box::new(|| Err("flush failed".to_string())));
     assert_eq!(
-        after_fail.write_visible(& seg(0), & [1]), Err("flush failed".to_string())
+        after_fail.write_visible(& segTable(0), & [1]), Err("flush failed".to_string())
     );
     let (event, control) = Event::mock();
     control.fail("copy failed");
     let failed_event = access_sink(&store, Box::new(move || Ok(Some(event.clone()))));
-    assert!(failed_event.write_visible(& seg(0), & [1]).is_err());
+    assert!(failed_event.write_visible(& segTable(0), & [1]).is_err());
 }
 #[test]
 fn access_sink_publishes_through_table_swap() {
-    let store = backend(4096);
+    let store = backendTable(4096);
     let sink = access_sink(&store, Box::new(|| Ok(None)));
     let swap = TableSwap::new(
-        make_allocator(4096),
+        make_allocatorTable(4096),
         Arc::new(sink),
         Arc::new(HostRootSlot::new()),
     );
     let mut table = swap.next_table();
-    table.add(seg(0));
+    table.add(segTable(0));
     swap.publish(table.clone()).unwrap();
     let bytes = lock(&store.data)[..table.encoded_len()].to_vec();
     assert_eq!(SegmentTable::decode(& bytes).unwrap(), table);
@@ -772,7 +772,7 @@ mod device_protocol {
         let root = Arc::new(HostRootSlot::new());
         let swap = Arc::new(
             TableSwap::new(
-                make_allocator(ARENA_BYTES),
+                make_allocatorTable(ARENA_BYTES),
                 Arc::new(SharedMemorySink {
                     words: Arc::clone(&words),
                 }),
@@ -795,7 +795,7 @@ mod device_protocol {
                     let base = (offset / 8) as usize;
                     let count = (words[base + 1].load(Ordering::Relaxed) & 0xffff_ffff)
                         as usize;
-                    let total_words = (TABLE_HEADER_BYTES + SEGMENT_BYTES * count) / 8;
+                    let total_words = (TABLE_HEADER_BYTES + SEGMENT_BYTESTable * count) / 8;
                     let mut bytes = Vec::with_capacity(total_words * 8);
                     for w in &words[base..base + total_words] {
                         bytes
@@ -812,7 +812,7 @@ mod device_protocol {
         };
         for _ in 0..300 {
             let mut table = swap.next_table();
-            table.add(seg(table.epoch()));
+            table.add(segTable(table.epoch()));
             swap.publish(table).unwrap();
         }
         stop.store(true, Ordering::Release);

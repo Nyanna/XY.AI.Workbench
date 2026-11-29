@@ -12,11 +12,11 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::a::kernel_register::{
     CodeImage, CodeKind, CompileRequest, CompilerError, KernelCompiler, KernelFunction,
     LoadFailure, ModuleLoader,
 };
-use super::backend::{GpuBackend, GpuDeviceInfo};
+use super::backend::{GpuBackendBackend, GpuDeviceInfo};
 use super::config::{GpuConfig, GpuShared};
 use super::deps::*;
 use super::subengine::GpuSubengine;
-pub const MIB: u64 = 1 << 20;
+pub const MIBFixture: u64 = 1 << 20;
 pub const SEGMENTS_BASE: u64 = 0x7000_0000;
 #[derive(Debug)]
 struct MemRegion {
@@ -53,8 +53,8 @@ impl GpuProbe for MockProbe {
     }
 }
 #[derive(Debug)]
-struct MockStream;
-impl StreamBackend for MockStream {
+struct MockStreamFixture;
+impl StreamBackend for MockStreamFixture {
     fn record_event(
         &self,
     ) -> Result<
@@ -78,8 +78,8 @@ impl MemoryQuery for MockQuery {
         })
     }
 }
-struct NullSink;
-impl TableSink for NullSink {
+struct NullSinkFixture;
+impl TableSink for NullSinkFixture {
     fn write_visible(
         &self,
         _region: &RegionHandle,
@@ -88,7 +88,7 @@ impl TableSink for NullSink {
         Ok(())
     }
 }
-pub fn device(ordinal: u32) -> GpuDeviceInfo {
+pub fn deviceFixture(ordinal: u32) -> GpuDeviceInfo {
     GpuDeviceInfo {
         ordinal,
         name: format!("mock gpu {ordinal}"),
@@ -97,11 +97,11 @@ pub fn device(ordinal: u32) -> GpuDeviceInfo {
             minor: 5,
         },
         multiprocessors: 22,
-        total_memory: 6 * 1024 * MIB,
+        total_memory: 6 * 1024 * MIBFixture,
     }
 }
 /// Backend over host memory that records every call.
-pub struct MockBackend {
+pub struct MockBackendFixture {
     pub devices: Mutex<Vec<GpuDeviceInfo>>,
     pub fail_devices: AtomicBool,
     pub retained: Mutex<Vec<u32>>,
@@ -120,10 +120,10 @@ pub struct MockBackend {
     pub visible_writes: AtomicUsize,
     memory: Mutex<HashMap<(u32, ArenaKind), Weak<MemRegion>>>,
 }
-impl MockBackend {
-    pub fn new(ordinals: &[u32]) -> Arc<MockBackend> {
-        Arc::new(MockBackend {
-            devices: Mutex::new(ordinals.iter().map(|o| device(*o)).collect()),
+impl MockBackendFixture {
+    pub fn new(ordinals: &[u32]) -> Arc<MockBackendFixture> {
+        Arc::new(MockBackendFixture {
+            devices: Mutex::new(ordinals.iter().map(|o| deviceFixture(*o)).collect()),
             fail_devices: AtomicBool::new(false),
             retained: Mutex::new(Vec::new()),
             fail_retain: Mutex::new(HashSet::new()),
@@ -134,7 +134,7 @@ impl MockBackend {
             }),
             streams: Mutex::new(Vec::new()),
             streams_before_failure: AtomicUsize::new(usize::MAX),
-            free: Arc::new(AtomicU64::new(64 * MIB)),
+            free: Arc::new(AtomicU64::new(64 * MIBFixture)),
             reserved: Mutex::new(Vec::new()),
             fail_reserve: Mutex::new(None),
             shrink: Mutex::new(None),
@@ -144,8 +144,8 @@ impl MockBackend {
             memory: Mutex::new(HashMap::new()),
         })
     }
-    pub fn single() -> Arc<MockBackend> {
-        MockBackend::new(&[0])
+    pub fn single() -> Arc<MockBackendFixture> {
+        MockBackendFixture::new(&[0])
     }
     pub fn retain_count(&self, ordinal: u32) -> usize {
         lock(&self.retained).iter().filter(|o| **o == ordinal).count()
@@ -163,7 +163,7 @@ impl MockBackend {
         out
     }
 }
-impl GpuBackend for MockBackend {
+impl GpuBackendBackend for MockBackendFixture {
     fn devices(&self) -> Result<Vec<GpuDeviceInfo>, String> {
         if self.fail_devices.load(Ordering::SeqCst) {
             return Err("enumeration failed".to_string());
@@ -195,12 +195,12 @@ impl GpuBackend for MockBackend {
             return Err("stream limit reached".to_string());
         }
         streams.push((ordinal, priority));
-        Ok(Box::new(MockStream))
+        Ok(Box::new(MockStreamFixture))
     }
     fn memory_query(&self, _ordinal: u32) -> Arc<dyn MemoryQuery> {
         Arc::new(MockQuery {
             free: Arc::clone(&self.free),
-            total: 6 * 1024 * MIB,
+            total: 6 * 1024 * MIBFixture,
         })
     }
     fn reserve_arena(&self, ordinal: u32, arena: Arena) -> Result<AccessRegion, String> {
@@ -256,14 +256,14 @@ impl GpuBackend for MockBackend {
         Ok(0x2000_0000 + tables.len() as u64 * 0x1000)
     }
     fn table_sink(&self, _ordinal: u32) -> Arc<dyn TableSink> {
-        Arc::new(NullSink)
+        Arc::new(NullSinkFixture)
     }
     fn root_slot(&self, _ordinal: u32) -> Arc<dyn RootSlot> {
         Arc::new(HostRootSlot::new())
     }
 }
-struct StubCompiler;
-impl KernelCompiler for StubCompiler {
+struct StubCompilerFixture;
+impl KernelCompiler for StubCompilerFixture {
     fn compile(&self, _req: &CompileRequest) -> Result<CodeImage, CompilerError> {
         Ok(CodeImage {
             kind: CodeKind::Ptx,
@@ -281,8 +281,8 @@ impl KernelFunction for StubFunction {
         self
     }
 }
-struct StubLoader;
-impl ModuleLoader for StubLoader {
+struct StubLoaderFixture;
+impl ModuleLoader for StubLoaderFixture {
     fn device_capability(&self) -> Option<ComputeCapability> {
         None
     }
@@ -299,8 +299,8 @@ pub fn shared_with(registry: ModelRegistry) -> GpuShared {
         kernels: Arc::new(
             KernelRegister::new(
                 DeviceHandle::Gpu(0),
-                Arc::new(StubCompiler),
-                Arc::new(StubLoader),
+                Arc::new(StubCompilerFixture),
+                Arc::new(StubLoaderFixture),
                 library_kernel_source(),
             ),
         ),
@@ -314,10 +314,10 @@ pub fn shared() -> GpuShared {
     shared_with(ModelRegistry::with_builtin())
 }
 /// Small arenas that fit the mock device.
-pub fn config() -> GpuConfig {
+pub fn configFixture() -> GpuConfig {
     let mut cfg = GpuConfig::default();
-    cfg.arenas.set(ArenaKind::Weights, MIB);
-    cfg.arenas.set(ArenaKind::IndexSegments, 2 * MIB);
+    cfg.arenas.set(ArenaKind::Weights, MIBFixture);
+    cfg.arenas.set(ArenaKind::IndexSegments, 2 * MIBFixture);
     cfg.arenas.set(ArenaKind::Workspace, 64 * 1024);
     cfg.arenas.set(ArenaKind::Staging, 64 * 1024);
     cfg.arenas.set(ArenaKind::ParameterBlock, 64 * 1024);
@@ -325,15 +325,15 @@ pub fn config() -> GpuConfig {
     cfg.headroom = 0;
     cfg
 }
-pub fn subengine_with(backend: &Arc<MockBackend>, cfg: GpuConfig) -> Arc<GpuSubengine> {
+pub fn subengine_with(backend: &Arc<MockBackendFixture>, cfg: GpuConfig) -> Arc<GpuSubengine> {
     GpuSubengine::new(
-            device(0),
-            Arc::clone(backend) as Arc<dyn GpuBackend>,
-            shared(),
-            cfg,
+        deviceFixture(0),
+        Arc::clone(backend) as Arc<dyn GpuBackendBackend>,
+        shared(),
+        cfg,
         )
         .unwrap()
 }
-pub fn subengine(backend: &Arc<MockBackend>) -> Arc<GpuSubengine> {
-    subengine_with(backend, config())
+pub fn subengine(backend: &Arc<MockBackendFixture>) -> Arc<GpuSubengine> {
+    subengine_with(backend, configFixture())
 }

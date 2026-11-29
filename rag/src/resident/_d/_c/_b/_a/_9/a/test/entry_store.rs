@@ -22,8 +22,8 @@ fn entry_store_is_send_sync() {
     fn check<T: Send + Sync>() {}
     check::<EntryStore>();
 }
-const DIM: usize = 4;
-fn header() -> IndexHeader {
+const DIMEntry: usize = 4;
+fn headerEntry() -> IndexHeader {
     let mut h = IndexHeader::from_descriptor(
             &ModelDescriptor::e5_small_repo_default(DType::F16),
             "rev-1",
@@ -31,11 +31,11 @@ fn header() -> IndexHeader {
             "prep",
         )
         .unwrap();
-    h.dimension = DIM;
+    h.dimension = DIMEntry;
     h
 }
 fn vec_of(b: u8) -> Vec<u8> {
-    vec![b; DIM * 2]
+    vec![b; DIMEntry * 2]
 }
 fn file_meta(id: u64) -> Vec<u8> {
     vec![id as u8; 3]
@@ -150,7 +150,7 @@ impl FormatDecoder for MockDecoder {
         Ok(())
     }
 }
-fn temp_file(name: &str, bytes: &[u8]) -> PathBuf {
+fn temp_fileEntry(name: &str, bytes: &[u8]) -> PathBuf {
     let path = std::env::temp_dir()
         .join(format!("entry_store_{}_{}", std::process::id(), name));
     std::fs::write(&path, bytes).unwrap();
@@ -158,7 +158,7 @@ fn temp_file(name: &str, bytes: &[u8]) -> PathBuf {
 }
 fn bare() -> (EntryStore, Arc<MockChecksums>) {
     let checks = Arc::new(MockChecksums::new(Vec::new()));
-    (EntryStore::new(header(), None, checks.clone()), checks)
+    (EntryStore::new(headerEntry(), None, checks.clone()), checks)
 }
 fn with_file(rows: &[(u64, u64)], name: &str) -> (EntryStore, Arc<MockChecksums>) {
     with_decoder(MockDecoder::new(rows), name)
@@ -173,20 +173,20 @@ fn with_decoder(decoder: MockDecoder, name: &str) -> (EntryStore, Arc<MockChecks
         .collect();
     let checks = Arc::new(MockChecksums::new(stored));
     let file = LazyIndexFile::new(
-        temp_file(name, b"dummy"),
+        temp_fileEntry(name, b"dummy"),
         Arc::new(decoder),
         OpenOptions::default(),
     );
-    (EntryStore::new(header(), Some(Arc::new(file)), checks.clone()), checks)
+    (EntryStore::new(headerEntry(), Some(Arc::new(file)), checks.clone()), checks)
 }
-fn unavailable() -> EntryStore {
+fn unavailableEntry() -> EntryStore {
     let file = LazyIndexFile::new(
         "/nonexistent/entry_store/missing",
         Arc::new(MockDecoder::new(&[])),
         OpenOptions::default(),
     );
     EntryStore::new(
-        header(),
+        headerEntry(),
         Some(Arc::new(file)),
         Arc::new(MockChecksums::new(Vec::new())),
     )
@@ -225,10 +225,10 @@ fn index_contract_basics() {
 fn schema_errors_change_nothing() {
     let (s, _) = bare();
     let mut observer = s.subscribe();
-    for len in [0, 2, DIM * 2 - 1, DIM * 2 + 1] {
+    for len in [0, 2, DIMEntry * 2 - 1, DIMEntry * 2 + 1] {
         assert_eq!(
             s.upsert(EntryId(1), & vec![0u8; len], b""), Err(EntryError::Schema {
-            expected : DIM * 2, found : len })
+            expected : DIMEntry * 2, found : len })
         );
     }
     assert_eq!(s.change_seq(), 0);
@@ -272,7 +272,7 @@ fn remove_of_missing_entry_changes_nothing() {
     s.upsert(EntryId(7), &vec_of(7), b"").unwrap();
     assert_eq!(s.remove(EntryId(7)), Ok(Some(Stamp(2))));
     assert_eq!(s.remove(EntryId(7)), Ok(None));
-    assert_eq!(s.read(EntryId(7)), Payload::default());
+    assert_eq!(s.read(EntryId(7)), PayloadIndex::default());
     assert_eq!(s.meta(EntryId(7)), None);
     assert_eq!(s.stamp(EntryId(7)), None);
     assert!(s.stamps().is_empty());
@@ -300,7 +300,7 @@ fn file_entries_are_overlaid_and_removed() {
     );
     assert_eq!(s.stamp(EntryId(5)), None);
     assert_eq!(s.stamp(EntryId(3)), Some(Stamp(11)));
-    assert_eq!(s.read(EntryId(5)), Payload::default());
+    assert_eq!(s.read(EntryId(5)), PayloadIndex::default());
     assert_eq!(s.meta(EntryId(5)), None);
     assert_eq!(bytes_of(& s.read(EntryId(3)).vector), vec_of(9));
     assert_eq!(s.meta(EntryId(3)).map(| m | bytes_of(& m)), Some(b"r".to_vec()));
@@ -366,7 +366,7 @@ fn write_keeps_existing_meta() {
 #[test]
 fn write_with_wrong_length_panics_without_effect() {
     let (s, _) = bare();
-    for len in [0, 3, DIM * 2 + 2] {
+    for len in [0, 3, DIMEntry * 2 + 2] {
         let bad = vec![0u8; len];
         let result = catch_unwind(
             AssertUnwindSafe(|| {
@@ -416,7 +416,7 @@ fn write_many_and_delete_follow_the_contract() {
 }
 #[test]
 fn unavailable_file_degrades_gracefully() {
-    let s = unavailable();
+    let s = unavailableEntry();
     assert!(
         matches!(s.upsert(EntryId(1), & vec_of(1), b""), Err(EntryError::Unavailable(_)))
     );
@@ -431,7 +431,7 @@ fn unavailable_file_degrades_gracefully() {
     assert_eq!(s.header().max_stamp, 0);
     assert!(s.stamps().is_empty());
     assert_eq!(s.stamp(EntryId(1)), None);
-    assert_eq!(s.read(EntryId(1)), Payload::default());
+    assert_eq!(s.read(EntryId(1)), PayloadIndex::default());
     assert_eq!(s.meta(EntryId(1)), None);
     assert!(! s.is_dirty());
     assert!(matches!(s.verify(), Err(VerifyError::Unavailable(_))));
@@ -439,7 +439,7 @@ fn unavailable_file_degrades_gracefully() {
 }
 #[test]
 fn schema_error_precedes_unavailable() {
-    let s = unavailable();
+    let s = unavailableEntry();
     assert!(matches!(s.upsert(EntryId(1), & [], b""), Err(EntryError::Schema { .. })));
 }
 #[test]
@@ -629,7 +629,7 @@ fn concurrent_writers_get_unique_stamps() {
 }
 fn payload_checksums() -> PayloadChecksums {
     PayloadChecksums::new(
-        Arc::new(ParquetDecoder::new(header(), Arc::new(compute_checksum_parts))),
+        Arc::new(ParquetDecoder::new(headerEntry(), Arc::new(compute_checksum_parts))),
     )
 }
 #[test]
@@ -647,7 +647,7 @@ fn payload_checksums_use_the_entry_checksum() {
     );
     assert!(c.checksum(EntryId(1), & vector, b"xyz").is_err());
     assert!(c.stored_checksums(Path::new("/nonexistent/entry_store/missing")).is_err());
-    let garbage = temp_file("garbage", b"not a parquet file");
+    let garbage = temp_fileEntry("garbage", b"not a parquet file");
     assert!(c.stored_checksums(& garbage).is_err());
 }
 struct FileRow {
@@ -683,7 +683,7 @@ impl FileRow {
     }
 }
 fn f16_vector(seed: f32) -> Vec<u8> {
-    (0..DIM).flat_map(|i| f16::from_f32(seed + i as f32 * 0.5).to_le_bytes()).collect()
+    (0..DIMEntry).flat_map(|i| f16::from_f32(seed + i as f32 * 0.5).to_le_bytes()).collect()
 }
 fn parquet_bytes(rows: &[FileRow], max_stamp: u64) -> Vec<u8> {
     let flat: Vec<f16> = rows
@@ -696,10 +696,10 @@ fn parquet_bytes(rows: &[FileRow], max_stamp: u64) -> Vec<u8> {
         })
         .collect();
     let list = FixedSizeListArray::try_new(
-            Arc::new(Field::new("item", DataType::Float16, false)),
-            DIM as i32,
-            Arc::new(Float16Array::from(flat)),
-            None,
+        Arc::new(Field::new("item", DataType::Float16, false)),
+        DIMEntry as i32,
+        Arc::new(Float16Array::from(flat)),
+        None,
         )
         .unwrap();
     let columns: Vec<ArrayRef> = vec![
@@ -711,8 +711,8 @@ fn parquet_bytes(rows: &[FileRow], max_stamp: u64) -> Vec<u8> {
         .source.2))), Arc::new(UInt64Array::from_iter_values(rows.iter().map(| r | r
         .stored_checksum()),)),
     ];
-    let schema = Arc::new(column_schema(DIM).unwrap());
-    let kv: Vec<KeyValue> = header()
+    let schema = Arc::new(column_schema(DIMEntry).unwrap());
+    let kv: Vec<KeyValue> = headerEntry()
         .with_max_stamp(max_stamp)
         .to_kv()
         .into_iter()
@@ -727,9 +727,9 @@ fn parquet_bytes(rows: &[FileRow], max_stamp: u64) -> Vec<u8> {
     out
 }
 fn real_store(rows: &[FileRow], name: &str, verify_on_open: bool) -> EntryStore {
-    let path = temp_file(name, &parquet_bytes(rows, 3));
+    let path = temp_fileEntry(name, &parquet_bytes(rows, 3));
     let decoder = Arc::new(
-        ParquetDecoder::new(header(), Arc::new(compute_checksum_parts)),
+        ParquetDecoder::new(headerEntry(), Arc::new(compute_checksum_parts)),
     );
     let file = LazyIndexFile::new(
         path,
@@ -740,7 +740,7 @@ fn real_store(rows: &[FileRow], name: &str, verify_on_open: bool) -> EntryStore 
         },
     );
     EntryStore::new(
-        header(),
+        headerEntry(),
         Some(Arc::new(file)),
         Arc::new(PayloadChecksums::new(decoder)),
     )

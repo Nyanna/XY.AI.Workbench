@@ -4,7 +4,7 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::device_
 };
 use std::sync::atomic::AtomicUsize;
 
-fn lane() -> Lane {
+fn laneKernel() -> Lane {
     Lane::new(LaneConfig::preset(LaneKind::Update, DeviceHandle::Cpu), None)
 }
 
@@ -21,7 +21,7 @@ const LONG: Duration = Duration::from_secs(5);
 #[test]
 fn nothing_runs_without_gap() {
     let sync = KernelSync::new(4);
-    let l = lane();
+    let l = laneKernel();
     let log = Arc::new(Mutex::new(Vec::new()));
     let h = sync.submit(&l, ok_change(&log, 1)).unwrap();
     assert_eq!(h.status(), ChangeStatus::Pending);
@@ -32,7 +32,7 @@ fn nothing_runs_without_gap() {
 #[test]
 fn fifo_and_event_signalled() {
     let sync = KernelSync::new(8);
-    let l = lane();
+    let l = laneKernel();
     let log = Arc::new(Mutex::new(Vec::new()));
     let hs: Vec<_> = (0..3)
         .map(|i| sync.submit(&l, ok_change(&log, i)).unwrap())
@@ -50,8 +50,8 @@ fn fifo_and_event_signalled() {
 #[test]
 fn lanes_are_independent() {
     let sync = KernelSync::new(8);
-    let a = lane();
-    let b = lane();
+    let a = laneKernel();
+    let b = laneKernel();
     let log = Arc::new(Mutex::new(Vec::new()));
     sync.submit(&a, ok_change(&log, 1)).unwrap();
     let hb = sync.submit(&b, ok_change(&log, 2)).unwrap();
@@ -63,12 +63,12 @@ fn lanes_are_independent() {
 #[test]
 fn queue_full_and_cancel_frees_slot() {
     let sync = KernelSync::new(1);
-    let l = lane();
+    let l = laneKernel();
     let log = Arc::new(Mutex::new(Vec::new()));
     let h = sync.submit(&l, ok_change(&log, 1)).unwrap();
     assert_eq!(
         sync.submit(&l, ok_change(&log, 2)).err(),
-        Some(SyncError::QueueFull)
+        Some(SyncErrorKernel::QueueFull)
     );
     assert!(h.cancel());
     assert!(!h.cancel());
@@ -82,7 +82,7 @@ fn queue_full_and_cancel_frees_slot() {
 #[test]
 fn zero_budget_applies_nothing() {
     let sync = KernelSync::new(4);
-    let l = lane();
+    let l = laneKernel();
     let log = Arc::new(Mutex::new(Vec::new()));
     let h = sync.submit(&l, ok_change(&log, 1)).unwrap();
     assert_eq!(sync.gap_begin(&l, GapKind::BatchEnd, Duration::ZERO), 0);
@@ -94,7 +94,7 @@ fn zero_budget_applies_nothing() {
 #[test]
 fn budget_exhaustion_keeps_order() {
     let sync = KernelSync::new(8);
-    let l = lane();
+    let l = laneKernel();
     let log = Arc::new(Mutex::new(Vec::new()));
     let slow_log = log.clone();
     sync.submit(
@@ -121,7 +121,7 @@ fn budget_exhaustion_keeps_order() {
 #[test]
 fn failure_and_panic_do_not_stop_gap() {
     let sync = KernelSync::new(8);
-    let l = lane();
+    let l = laneKernel();
     let log = Arc::new(Mutex::new(Vec::new()));
     let h1 = sync
         .submit(&l, Box::new(|_| Err(ChangeError::Failed("x".into()))))
@@ -137,7 +137,7 @@ fn failure_and_panic_do_not_stop_gap() {
 #[test]
 fn nested_gap_begin_is_noop_and_gap_end_reopens() {
     let sync = Arc::new(KernelSync::new(8));
-    let l = lane();
+    let l = laneKernel();
     let log = Arc::new(Mutex::new(Vec::new()));
     sync.gap_end(&l);
     let inner = Arc::new(AtomicUsize::new(99));
@@ -162,7 +162,7 @@ fn nested_gap_begin_is_noop_and_gap_end_reopens() {
 #[test]
 fn close_cancels_pending_and_rejects_submit() {
     let sync = KernelSync::new(4);
-    let l = lane();
+    let l = laneKernel();
     let log = Arc::new(Mutex::new(Vec::new()));
     let h = sync.submit(&l, ok_change(&log, 1)).unwrap();
     sync.close();
@@ -170,7 +170,7 @@ fn close_cancels_pending_and_rejects_submit() {
     assert!(h.event().is_complete().unwrap());
     assert_eq!(
         sync.submit(&l, ok_change(&log, 2)).err(),
-        Some(SyncError::Closed)
+        Some(SyncErrorKernel::Closed)
     );
     assert_eq!(sync.gap_begin(&l, GapKind::BatchEnd, LONG), 0);
 }
@@ -178,7 +178,7 @@ fn close_cancels_pending_and_rejects_submit() {
 #[test]
 fn remaining_is_bounded_by_budget() {
     let sync = KernelSync::new(4);
-    let l = lane();
+    let l = laneKernel();
     let seen = Arc::new(Mutex::new(None));
     let s = seen.clone();
     sync.submit(

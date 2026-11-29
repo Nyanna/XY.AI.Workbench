@@ -4,7 +4,7 @@ use super::*;
 fn gpu_manager_is_send_sync() {
     fn check<T: Send + Sync>() {}
     check::<GpuManager>();
-    check::<Inner>();
+    check::<InnerState>();
 }
 fn build_with(
     cfg: GpuManagerConfig,
@@ -19,7 +19,7 @@ fn build_with(
         cfg,
     )
 }
-fn invalid(cfg: GpuManagerConfig) -> GpuManagerError {
+fn invalidGpuManager(cfg: GpuManagerConfig) -> GpuManagerError {
     build_with(cfg, Arc::new(MissingIndex))
         .err()
         .expect("configuration must be rejected")
@@ -28,40 +28,40 @@ fn invalid(cfg: GpuManagerConfig) -> GpuManagerError {
 fn zero_dimension_is_rejected() {
     let cfg = GpuManagerConfig {
         dim: 0,
-        ..config()
+        ..configFixtureTest()
     };
-    assert!(matches!(invalid(cfg), GpuManagerError::InvalidConfig(_)));
+    assert!(matches!(invalidGpuManager(cfg), GpuManagerError::InvalidConfig(_)));
 }
 #[test]
 fn unsupported_dtype_is_rejected() {
     let cfg = GpuManagerConfig {
         dtype: DType::U8,
-        ..config()
+        ..configFixtureTest()
     };
-    assert!(matches!(invalid(cfg), GpuManagerError::InvalidConfig(_)));
+    assert!(matches!(invalidGpuManager(cfg), GpuManagerError::InvalidConfig(_)));
 }
 #[test]
 fn segment_shorter_than_a_slot_is_rejected() {
     let cfg = GpuManagerConfig {
-        segment_bytes: SLOT_BYTES - 1,
-        ..config()
+        segment_bytes: SLOT_BYTESFixture - 1,
+        ..configFixtureTest()
     };
-    assert!(matches!(invalid(cfg), GpuManagerError::InvalidConfig(_)));
+    assert!(matches!(invalidGpuManager(cfg), GpuManagerError::InvalidConfig(_)));
 }
 #[test]
 fn oversized_slot_is_rejected() {
     let cfg = GpuManagerConfig {
         class: SlotClass::custom(65_535).unwrap(),
         dim: u32::MAX,
-        ..config()
+        ..configFixtureTest()
     };
-    assert!(matches!(invalid(cfg), GpuManagerError::InvalidConfig(_)));
+    assert!(matches!(invalidGpuManager(cfg), GpuManagerError::InvalidConfig(_)));
 }
 #[test]
 fn segment_of_exactly_one_slot_is_accepted() {
     let cfg = GpuManagerConfig {
-        segment_bytes: SLOT_BYTES,
-        ..config()
+        segment_bytes: SLOT_BYTESFixture,
+        ..configFixtureTest()
     };
     assert!(build_with(cfg, Arc::new(MissingIndex)).is_ok());
 }
@@ -69,12 +69,12 @@ fn segment_of_exactly_one_slot_is_accepted() {
 fn construction_neither_loads_nor_allocates() {
     let services = FakeServices::new(1 << 20);
     let manager = GpuManager::new(
-            Arc::clone(&services) as Arc<dyn GpuServices>,
-            Arc::new(MissingIndex),
-            Arc::new(ScopeResolverRegistry::with_defaults()),
-            None,
-            LoadedQueue::default(),
-            config(),
+        Arc::clone(&services) as Arc<dyn GpuServices>,
+        Arc::new(MissingIndex),
+        Arc::new(ScopeResolverRegistry::with_defaults()),
+        None,
+        LoadedQueue::default(),
+        configFixtureTest(),
         )
         .unwrap();
     assert_eq!(services.arena().stats().live_segments, 0);
@@ -82,7 +82,7 @@ fn construction_neither_loads_nor_allocates() {
 }
 #[test]
 fn empty_manager_reports_nothing() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     let m = &f.manager;
     assert!(m.segment_ids().is_empty());
     assert_eq!(
@@ -96,7 +96,7 @@ fn empty_manager_reports_nothing() {
 }
 #[test]
 fn global_slots_and_entries_are_exact_inverses() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     f.resident(12);
     let mut seen = Vec::new();
     for id in 1..=12u64 {
@@ -116,12 +116,12 @@ fn global_slots_and_entries_are_exact_inverses() {
 }
 #[test]
 fn stats_follow_the_published_segments() {
-    let f = Fixture::new();
+    let f = FixtureFixture::new();
     f.resident(3);
     let stats = f.manager.stats();
     assert_eq!(stats.segments, 1);
     assert_eq!(stats.pending_updates, 0);
-    assert!(stats.resident_bytes >= SEGMENT_BYTES);
+    assert!(stats.resident_bytes >= SEGMENT_BYTESFixture);
     assert_eq!(stats.resident_bytes, f.manager.resident_bytes());
     assert_eq!(f.manager.segment_count(), 1);
     assert_eq!(f.manager.pending_updates(), 0);

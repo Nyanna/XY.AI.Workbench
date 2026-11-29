@@ -10,7 +10,7 @@ fn is_a_thread_safe_error() {
     assert_error::<GpuError>();
 }
 #[test]
-fn display_texts() {
+fn display_textsError() {
     assert_eq!(GpuError::NoDevice.to_string(), "keine nutzbare GPU");
     assert_eq!(
         GpuError::InvalidConfig("x".to_string()).to_string(),

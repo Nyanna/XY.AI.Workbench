@@ -4,7 +4,7 @@ use tokenizers::Tokenizer;
 use super::*;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::a::tokenizer_loader::TokenizerSchema;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::model_descriptor::ComputeDTypes;
-fn tokenizer(extra: &str) -> Tokenizer {
+fn tokenizerIndex(extra: &str) -> Tokenizer {
     let json = format!(
         concat!("{{\"version\":\"1.0\",\"truncation\":null,\"padding\":null,\"added_tokens\":[],",
         "\"normalizer\":null,\"pre_tokenizer\":{{\"type\":\"Whitespace\"}},\"post_processor\":null,",
@@ -14,15 +14,15 @@ fn tokenizer(extra: &str) -> Tokenizer {
     );
     Tokenizer::from_bytes(json.as_bytes()).unwrap()
 }
-fn loaded(extra: &str, max_seq_len: usize) -> LoadedTokenizer {
+fn loadedIndex(extra: &str, max_seq_len: usize) -> LoadedTokenizer {
     let schema = TokenizerSchema {
         query_prefix: "query: ".to_string(),
         passage_prefix: "passage: ".to_string(),
     };
-    LoadedTokenizer::from_tokenizer(tokenizer(extra), "test", schema, max_seq_len)
+    LoadedTokenizer::from_tokenizer(tokenizerIndex(extra), "test", schema, max_seq_len)
         .unwrap()
 }
-fn descriptor() -> ModelDescriptor {
+fn descriptorIndex() -> ModelDescriptor {
     let mut d = ModelDescriptor::e5_small_repo_default(DType::F16);
     d.query_prefix = "query: ".to_string();
     d.passage_prefix = "passage: ".to_string();
@@ -32,16 +32,16 @@ fn descriptor() -> ModelDescriptor {
     };
     d
 }
-fn fingerprint() -> TokenizerFingerprint {
+fn fingerprintIndex() -> TokenizerFingerprint {
     TokenizerFingerprint::new(TOKENIZER_FP_ALGORITHM, 0x2a)
 }
-fn header() -> IndexHeader {
-    IndexHeader::from_descriptor(&descriptor(), "rev-1", fingerprint(), "prep").unwrap()
+fn headerIndex() -> IndexHeader {
+    IndexHeader::from_descriptor(&descriptorIndex(), "rev-1", fingerprintIndex(), "prep").unwrap()
 }
 fn keys(m: &[Mismatch]) -> Vec<&str> {
     m.iter().map(|m| m.key.as_str()).collect()
 }
-fn incompatible(r: Result<impl std::fmt::Debug, FormatError>) -> Vec<Mismatch> {
+fn incompatibleIndex(r: Result<impl std::fmt::Debug, FormatError>) -> Vec<Mismatch> {
     match r {
         Err(FormatError::SchemaIncompatible { mismatches }) => {
             assert!(! mismatches.is_empty());
@@ -67,7 +67,7 @@ fn schema_with(index: usize, replacement: Field) -> Schema {
     Schema::new(fields)
 }
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncIndexFormat() {
     fn check<T: Send + Sync + 'static>() {}
     check::<IndexHeader>();
     check::<TokenizerFingerprint>();
@@ -78,7 +78,7 @@ fn types_are_send_sync() {
 }
 #[test]
 fn constants_match_contract() {
-    assert_eq!(SCHEMA_VERSION, 1);
+    assert_eq!(SCHEMA_VERSIONIndex, 1);
     assert_eq!(HASH_ALGORITHM, HashAlgorithm::Fast64);
     assert_eq!(HASH_VERSION, 1);
     assert_eq!(TOKENIZER_FP_ALGORITHM, "fnv1a64");
@@ -111,11 +111,11 @@ fn column_schema_layout() {
 #[test]
 fn column_schema_rejects_invalid_dimension() {
     for dim in [0usize, i32::MAX as usize + 1, usize::MAX] {
-        let m = incompatible(column_schema(dim));
+        let m = incompatibleIndex(column_schema(dim));
         assert_eq!(keys(& m), [KEY_DIMENSION]);
         assert_eq!(m[0].found, dim.to_string());
         assert!(
-            incompatible(check_column_schema(& column_schema(1).unwrap(), dim)).len() ==
+            incompatibleIndex(check_column_schema(& column_schema(1).unwrap(), dim)).len() ==
             1
         );
     }
@@ -123,7 +123,7 @@ fn column_schema_rejects_invalid_dimension() {
 }
 #[test]
 fn header_column_schema_uses_dimension() {
-    let h = header();
+    let h = headerIndex();
     assert_eq!(h.column_schema().unwrap(), column_schema(h.dimension()).unwrap());
 }
 #[test]
@@ -194,9 +194,9 @@ fn check_column_schema_detects_order_and_count() {
 }
 #[test]
 fn fingerprint_format_and_parse() {
-    assert_eq!(fingerprint().as_str(), "fnv1a64:000000000000002a");
+    assert_eq!(fingerprintIndex().as_str(), "fnv1a64:000000000000002a");
     assert_eq!(TokenizerFingerprint::new("x", u64::MAX).as_str(), "x:ffffffffffffffff");
-    let fp = fingerprint();
+    let fp = fingerprintIndex();
     assert_eq!(TokenizerFingerprint::parse(fp.as_str()), Some(fp));
     assert!(TokenizerFingerprint::parse("a:b:0123456789abcdef").is_none());
     for bad in [
@@ -221,14 +221,14 @@ fn fnv1a64_known_vectors() {
 }
 #[test]
 fn fingerprint_from_loaded_is_deterministic_and_discriminating() {
-    let a = TokenizerFingerprint::from_loaded(&loaded("", 8)).unwrap();
-    let b = TokenizerFingerprint::from_loaded(&loaded("", 8)).unwrap();
+    let a = TokenizerFingerprint::from_loaded(&loadedIndex("", 8)).unwrap();
+    let b = TokenizerFingerprint::from_loaded(&loadedIndex("", 8)).unwrap();
     assert_eq!(a, b);
     assert!(a.as_str().starts_with("fnv1a64:"));
     assert_eq!(TokenizerFingerprint::parse(a.as_str()), Some(a.clone()));
-    let other = TokenizerFingerprint::from_loaded(&loaded(",\"world\":3", 8)).unwrap();
+    let other = TokenizerFingerprint::from_loaded(&loadedIndex(",\"world\":3", 8)).unwrap();
     assert_ne!(a, other);
-    let shared = Arc::new(loaded("", 8));
+    let shared = Arc::new(loadedIndex("", 8));
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let shared = Arc::clone(&shared);
@@ -243,8 +243,8 @@ fn fingerprint_from_loaded_is_deterministic_and_discriminating() {
 }
 #[test]
 fn from_descriptor_derives_fields() {
-    let d = descriptor();
-    let h = header();
+    let d = descriptorIndex();
+    let h = headerIndex();
     assert_eq!(h.schema_version, 1);
     assert_eq!(h.max_stamp, 0);
     assert_eq!(h.hash_algorithm, HashAlgorithm::Fast64);
@@ -259,16 +259,16 @@ fn from_descriptor_derives_fields() {
     assert_eq!(h.storage_dtype, DType::F16);
     assert_eq!(h.compute_dtype, "cpu=F32,gpu=F16");
     assert_eq!(h.max_seq_len, d.max_seq_len);
-    assert_eq!(h.tokenizer_fingerprint, fingerprint());
+    assert_eq!(h.tokenizer_fingerprint, fingerprintIndex());
     assert_eq!(h.preprocessing_id, "prep");
     assert_eq!(h.vector_bytes(), d.dimension * 2);
 }
 #[test]
 fn from_descriptor_keeps_prefixes_untrimmed_and_empty_preprocessing() {
-    let mut d = descriptor();
+    let mut d = descriptorIndex();
     d.query_prefix = "  q ".to_string();
     d.passage_prefix = String::new();
-    let h = IndexHeader::from_descriptor(&d, "", fingerprint(), "").unwrap();
+    let h = IndexHeader::from_descriptor(&d, "", fingerprintIndex(), "").unwrap();
     assert_eq!(h.query_prefix, "  q ");
     assert_eq!(h.passage_prefix, "");
     assert_eq!(h.model_revision, "");
@@ -276,32 +276,32 @@ fn from_descriptor_keeps_prefixes_untrimmed_and_empty_preprocessing() {
 }
 #[test]
 fn from_descriptor_rejects_cls_pooling() {
-    let mut d = descriptor();
+    let mut d = descriptorIndex();
     d.pooling = Pooling::Cls;
-    let m = incompatible(IndexHeader::from_descriptor(&d, "r", fingerprint(), ""));
+    let m = incompatibleIndex(IndexHeader::from_descriptor(&d, "r", fingerprintIndex(), ""));
     assert_eq!(keys(& m), [KEY_POOLING]);
 }
 #[test]
 fn from_descriptor_rejects_non_f16_storage() {
-    let mut d = descriptor();
+    let mut d = descriptorIndex();
     d.storage_dtype = DType::F32;
-    let m = incompatible(IndexHeader::from_descriptor(&d, "r", fingerprint(), ""));
+    let m = incompatibleIndex(IndexHeader::from_descriptor(&d, "r", fingerprintIndex(), ""));
     assert_eq!(keys(& m), [KEY_STORAGE_DTYPE]);
     assert_eq!(m[0].expected, "F16");
     assert_eq!(m[0].found, "F32");
 }
 #[test]
 fn from_descriptor_collects_all_violations() {
-    let mut d = descriptor();
+    let mut d = descriptorIndex();
     d.dimension = 0;
     d.pooling = Pooling::Cls;
     d.storage_dtype = DType::BF16;
-    let m = incompatible(IndexHeader::from_descriptor(&d, "r", fingerprint(), ""));
+    let m = incompatibleIndex(IndexHeader::from_descriptor(&d, "r", fingerprintIndex(), ""));
     assert_eq!(keys(& m), [KEY_DIMENSION, KEY_POOLING, KEY_STORAGE_DTYPE]);
 }
 #[test]
 fn derived_values() {
-    let h = header();
+    let h = headerIndex();
     assert_eq!(h.dimension(), h.dimension);
     let stamped = h.with_max_stamp(77);
     assert_eq!(stamped.max_stamp, 77);
@@ -314,7 +314,7 @@ fn derived_values() {
 }
 #[test]
 fn to_kv_has_sixteen_pairs_in_key_order() {
-    let kv = header().to_kv();
+    let kv = headerIndex().to_kv();
     let got: Vec<&str> = kv.iter().map(|(k, _)| k.as_str()).collect();
     assert_eq!(
         got, [KEY_SCHEMA_VERSION, KEY_MAX_STAMP, KEY_HASH_ALGORITHM, KEY_HASH_VERSION,
@@ -331,7 +331,7 @@ fn to_kv_has_sixteen_pairs_in_key_order() {
 }
 #[test]
 fn kv_roundtrip_is_lossless() {
-    let h = header();
+    let h = headerIndex();
     assert_eq!(IndexHeader::from_kv(& h.to_kv()), Ok(h.clone()));
     let mut odd = h.with_max_stamp(u64::MAX);
     odd.model_revision = String::new();
@@ -370,7 +370,7 @@ fn kv_roundtrip_is_lossless() {
 }
 #[test]
 fn from_kv_ignores_unknown_keys_and_last_duplicate_wins() {
-    let h = header();
+    let h = headerIndex();
     let mut kv = h.to_kv();
     kv.push(("ARROW:schema".to_string(), "blob".to_string()));
     kv.insert(0, (KEY_MODEL_ID.to_string(), "stale".to_string()));
@@ -380,7 +380,7 @@ fn from_kv_ignores_unknown_keys_and_last_duplicate_wins() {
 }
 #[test]
 fn from_kv_reports_every_missing_key() {
-    let m = incompatible(IndexHeader::from_kv(&[]));
+    let m = incompatibleIndex(IndexHeader::from_kv(&[]));
     assert_eq!(m.len(), 16);
     assert!(m.iter().all(| m | m.found == "<fehlt>"));
     let expected: HashMap<&str, &str> = m
@@ -389,12 +389,12 @@ fn from_kv_reports_every_missing_key() {
         .collect();
     assert_eq!(expected[KEY_SCHEMA_VERSION], "u64");
     assert_eq!(expected[KEY_POOLING], "masked_mean|per_token");
-    let order: Vec<String> = header().to_kv().into_iter().map(|(k, _)| k).collect();
+    let order: Vec<String> = headerIndex().to_kv().into_iter().map(|(k, _)| k).collect();
     assert_eq!(keys(& m), order);
 }
 #[test]
 fn from_kv_reports_invalid_numbers() {
-    let h = header();
+    let h = headerIndex();
     for bad in ["abc", "", "-1", "+5", " 5", "5 ", "1.5", "18446744073709551616"] {
         for key in [
             KEY_SCHEMA_VERSION,
@@ -403,7 +403,7 @@ fn from_kv_reports_invalid_numbers() {
             KEY_DIMENSION,
             KEY_MAX_SEQ_LEN,
         ] {
-            let m = incompatible(IndexHeader::from_kv(&with_kv(&h, key, bad)));
+            let m = incompatibleIndex(IndexHeader::from_kv(&with_kv(&h, key, bad)));
             assert_eq!(keys(& m), [key]);
             assert_eq!(m[0].found, bad);
         }
@@ -411,13 +411,13 @@ fn from_kv_reports_invalid_numbers() {
 }
 #[test]
 fn from_kv_reports_zero_dimension() {
-    let m = incompatible(IndexHeader::from_kv(&with_kv(&header(), KEY_DIMENSION, "0")));
+    let m = incompatibleIndex(IndexHeader::from_kv(&with_kv(&headerIndex(), KEY_DIMENSION, "0")));
     assert_eq!(keys(& m), [KEY_DIMENSION]);
     assert_eq!(m[0].found, "0");
 }
 #[test]
 fn from_kv_reports_unknown_enum_values_case_sensitive() {
-    let h = header();
+    let h = headerIndex();
     let cases = [
         (KEY_POOLING, "cls"),
         (KEY_POOLING, "MASKED_MEAN"),
@@ -427,16 +427,16 @@ fn from_kv_reports_unknown_enum_values_case_sensitive() {
         (KEY_STORAGE_DTYPE, "F64"),
     ];
     for (key, value) in cases {
-        let m = incompatible(IndexHeader::from_kv(&with_kv(&h, key, value)));
+        let m = incompatibleIndex(IndexHeader::from_kv(&with_kv(&h, key, value)));
         assert_eq!(keys(& m), [key]);
         assert_eq!(m[0].found, value);
     }
 }
 #[test]
 fn from_kv_reports_invalid_fingerprint() {
-    let m = incompatible(
+    let m = incompatibleIndex(
         IndexHeader::from_kv(
-            &with_kv(&header(), KEY_TOKENIZER_FINGERPRINT, "fnv1a64:XYZ"),
+            &with_kv(&headerIndex(), KEY_TOKENIZER_FINGERPRINT, "fnv1a64:XYZ"),
         ),
     );
     assert_eq!(keys(& m), [KEY_TOKENIZER_FINGERPRINT]);
@@ -444,7 +444,7 @@ fn from_kv_reports_invalid_fingerprint() {
 }
 #[test]
 fn from_kv_collects_all_problems_in_key_order() {
-    let h = header();
+    let h = headerIndex();
     let kv: Vec<(String, String)> = h
         .to_kv()
         .into_iter()
@@ -455,18 +455,18 @@ fn from_kv_collects_all_problems_in_key_order() {
             _ => (k, v),
         })
         .collect();
-    let m = incompatible(IndexHeader::from_kv(&kv));
+    let m = incompatibleIndex(IndexHeader::from_kv(&kv));
     assert_eq!(keys(& m), [KEY_MAX_STAMP, KEY_MODEL_ID, KEY_POOLING]);
 }
 #[test]
 fn from_kv_accepts_any_compute_dtype_text() {
-    let h = header();
+    let h = headerIndex();
     let parsed = IndexHeader::from_kv(&with_kv(&h, KEY_COMPUTE_DTYPE, "")).unwrap();
     assert_eq!(parsed.compute_dtype, "");
 }
 #[test]
 fn binding_accepts_identical_and_ignores_stamp_and_compute() {
-    let h = header();
+    let h = headerIndex();
     h.check_binding(&h).unwrap();
     let mut other = h.with_max_stamp(999);
     other.compute_dtype = "cpu=F16,gpu=F32".to_string();
@@ -475,7 +475,7 @@ fn binding_accepts_identical_and_ignores_stamp_and_compute() {
 }
 #[test]
 fn binding_reports_each_deviating_key_in_order() {
-    let expected = header();
+    let expected = headerIndex();
     let mut file = expected.clone();
     file.schema_version = 2;
     file.hash_algorithm = HashAlgorithm::Fast128;
@@ -491,7 +491,7 @@ fn binding_reports_each_deviating_key_in_order() {
     file.max_seq_len += 1;
     file.tokenizer_fingerprint = TokenizerFingerprint::new(TOKENIZER_FP_ALGORITHM, 1);
     file.preprocessing_id = "changed".to_string();
-    let m = incompatible(file.check_binding(&expected));
+    let m = incompatibleIndex(file.check_binding(&expected));
     assert_eq!(
         keys(& m), [KEY_SCHEMA_VERSION, KEY_HASH_ALGORITHM, KEY_HASH_VERSION,
         KEY_MODEL_ID, KEY_MODEL_REVISION, KEY_DIMENSION, KEY_POOLING, KEY_NORMALIZATION,
@@ -505,17 +505,17 @@ fn binding_reports_each_deviating_key_in_order() {
 }
 #[test]
 fn binding_detects_single_deviation() {
-    let expected = header();
+    let expected = headerIndex();
     let mut file = expected.clone();
     file.preprocessing_id = String::new();
-    let m = incompatible(file.check_binding(&expected));
+    let m = incompatibleIndex(file.check_binding(&expected));
     assert_eq!(keys(& m), [KEY_PREPROCESSING_ID]);
     assert_eq!(m[0].expected, "prep");
     assert_eq!(m[0].found, "");
 }
 #[test]
 fn display_names_all_details() {
-    let expected = header();
+    let expected = headerIndex();
     let mut file = expected.clone();
     file.model_id = "other".to_string();
     file.dimension = 7;

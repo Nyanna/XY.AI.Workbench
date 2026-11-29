@@ -1,6 +1,6 @@
 use super::*;
 
-const ALL: [DType; 6] = [
+const ALLLayout: [DType; 6] = [
     DType::F32,
     DType::F16,
     DType::BF16,
@@ -11,7 +11,7 @@ const ALL: [DType; 6] = [
 
 #[test]
 fn sizes_and_float() {
-    let sizes: Vec<usize> = ALL.iter().map(|d| d.size_in_bytes()).collect();
+    let sizes: Vec<usize> = ALLLayout.iter().map(|d| d.size_in_bytes()).collect();
     assert_eq!(sizes, vec![4, 2, 2, 1, 4, 8]);
     assert!(DType::BF16.is_float());
     assert!(!DType::I64.is_float());
@@ -19,7 +19,7 @@ fn sizes_and_float() {
 
 #[test]
 fn safetensors_roundtrip_and_errors() {
-    for d in ALL {
+    for d in ALLLayout {
         assert_eq!(DType::from_safetensors(d.to_safetensors(), "x"), Ok(d));
     }
     for bad in ["F64", "I32", "I16", "I8", "U16", "U64", "BOOL", "F8_E4M3", "", "f32"] {
@@ -138,7 +138,7 @@ fn narrow_offset() {
 }
 
 #[test]
-fn send_sync() {
+fn send_syncLayout() {
     fn check<T: Send + Sync>() {}
     check::<DType>();
     check::<Layout>();

@@ -9,14 +9,14 @@ fn index_residency_is_send_sync() {
     fn check<T: Send + Sync>() {}
     check::<IndexResidency>();
 }
-type Call = (u64, u64, Advice);
+type CallIndex = (u64, u64, Advice);
 #[derive(Default)]
 struct RecordingAdvisor {
-    calls: Mutex<Vec<Call>>,
+    calls: Mutex<Vec<CallIndex>>,
     fail: bool,
 }
 impl RecordingAdvisor {
-    fn calls(&self) -> Vec<Call> {
+    fn calls(&self) -> Vec<CallIndex> {
         self.calls.lock().unwrap().clone()
     }
 }
@@ -33,7 +33,7 @@ impl AdviceTarget for RecordingAdvisor {
         }
     }
 }
-struct MockIndex {
+struct MockIndexIndex {
     entries: HashMap<u64, (Vec<u8>, Vec<u8>)>,
     methods: Vec<AccessMethod>,
     ranges: Result<Vec<ByteRange>, IndexError>,
@@ -42,9 +42,9 @@ struct MockIndex {
     range_calls: Mutex<Vec<(u64, u64)>>,
     signal: Arc<StampSignal>,
 }
-impl MockIndex {
-    fn new(ids: &[u64]) -> MockIndex {
-        MockIndex {
+impl MockIndexIndex {
+    fn new(ids: &[u64]) -> MockIndexIndex {
+        MockIndexIndex {
             entries: ids
                 .iter()
                 .map(|&i| (i, (vec![i as u8; 4], vec![i as u8 + 100])))
@@ -57,13 +57,13 @@ impl MockIndex {
             signal: StampSignal::new(Stamp(0)),
         }
     }
-    fn with_ranges(mut self, ranges: Vec<ByteRange>) -> MockIndex {
+    fn with_ranges(mut self, ranges: Vec<ByteRange>) -> MockIndexIndex {
         self.methods = vec![AccessMethod::Range];
         self.ranges = Ok(ranges);
         self
     }
 }
-impl Index for MockIndex {
+impl Index for MockIndexIndex {
     fn dtype(&self) -> DType {
         DType::F32
     }
@@ -76,19 +76,19 @@ impl Index for MockIndex {
     fn stamps(&self) -> Vec<(EntryId, Stamp)> {
         Vec::new()
     }
-    fn read(&self, id: EntryId) -> Payload {
+    fn read(&self, id: EntryId) -> PayloadIndex {
         if self.panic_on == Some(id.0) {
             panic!("read failure");
         }
         self.reads.lock().unwrap().push(id.0);
         match self.entries.get(&id.0) {
             Some((v, m)) => {
-                Payload {
+                PayloadIndex {
                     vector: SharedBytes::from(v.clone()),
                     meta: SharedBytes::from(m.clone()),
                 }
             }
-            None => Payload::default(),
+            None => PayloadIndex::default(),
         }
     }
     fn write(
@@ -121,7 +121,7 @@ fn br(first: u64, count: u64, offset: u64, len: u64) -> ByteRange {
         len,
     }
 }
-fn slot_with(index: Option<Arc<MockIndex>>) -> IndexSlot {
+fn slot_with(index: Option<Arc<MockIndexIndex>>) -> IndexSlot {
     let slot: IndexSlot = Arc::new(OnceLock::new());
     if let Some(index) = index {
         let dynamic: Arc<dyn Index> = index;
@@ -130,7 +130,7 @@ fn slot_with(index: Option<Arc<MockIndex>>) -> IndexSlot {
     slot
 }
 fn residency(
-    index: Arc<MockIndex>,
+    index: Arc<MockIndexIndex>,
     advisor: &Arc<RecordingAdvisor>,
     idle_after: Duration,
 ) -> IndexResidency {
@@ -145,8 +145,8 @@ fn owned(i: u64) -> OwnedPayload {
 }
 #[test]
 fn residency_error_displays_its_text() {
-    assert_eq!(ResidencyError::NotAttached.to_string(), "index not attached");
-    assert_eq!(ResidencyError::TaskAborted.to_string(), "read task aborted");
+    assert_eq!(ResidencyErrorIndex::NotAttached.to_string(), "index not attached");
+    assert_eq!(ResidencyErrorIndex::TaskAborted.to_string(), "read task aborted");
 }
 #[test]
 fn plan_without_ranges_is_none() {
@@ -190,7 +190,7 @@ fn read_direct_without_index_is_none() {
 }
 #[test]
 fn read_direct_reads_on_calling_thread() {
-    let index = Arc::new(MockIndex::new(&[1]));
+    let index = Arc::new(MockIndexIndex::new(&[1]));
     let m = IndexResidency::new(slot_with(Some(index.clone())), None, Duration::ZERO);
     let p = m.read_direct(EntryId(1)).unwrap();
     assert_eq!(&* p.vector, & [1u8; 4] [..]);
@@ -202,14 +202,14 @@ fn later_filled_slot_becomes_effective() {
     let slot = slot_with(None);
     let m = IndexResidency::new(slot.clone(), None, Duration::ZERO);
     assert!(m.read_direct(EntryId(1)).is_none());
-    let index: Arc<dyn Index> = Arc::new(MockIndex::new(&[1]));
+    let index: Arc<dyn Index> = Arc::new(MockIndexIndex::new(&[1]));
     assert!(slot.set(index).is_ok());
     assert!(m.read_direct(EntryId(1)).is_some());
 }
 #[tokio::test]
 async fn read_entry_copies_payload() {
     let m = IndexResidency::new(
-        slot_with(Some(Arc::new(MockIndex::new(&[3])))),
+        slot_with(Some(Arc::new(MockIndexIndex::new(&[3])))),
         None,
         Duration::ZERO,
     );
@@ -218,7 +218,7 @@ async fn read_entry_copies_payload() {
 #[tokio::test]
 async fn read_entry_missing_is_empty_not_error() {
     let m = IndexResidency::new(
-        slot_with(Some(Arc::new(MockIndex::new(&[])))),
+        slot_with(Some(Arc::new(MockIndexIndex::new(&[])))),
         None,
         Duration::ZERO,
     );
@@ -227,7 +227,7 @@ async fn read_entry_missing_is_empty_not_error() {
 #[tokio::test]
 async fn read_entry_hints_will_need_and_tracks() {
     let advisor = Arc::new(RecordingAdvisor::default());
-    let m = residency(Arc::new(MockIndex::new(&[3])), &advisor, Duration::ZERO);
+    let m = residency(Arc::new(MockIndexIndex::new(&[3])), &advisor, Duration::ZERO);
     m.read_entry(EntryId(3), Some(br(3, 1, 64, 32))).await.unwrap();
     assert_eq!(advisor.calls(), vec![(64, 32, Advice::WillNeed)]);
     assert_eq!(m.mark_idle_cold(Instant::now()), 1);
@@ -236,7 +236,7 @@ async fn read_entry_hints_will_need_and_tracks() {
 #[tokio::test]
 async fn read_entry_ignores_empty_hint() {
     let advisor = Arc::new(RecordingAdvisor::default());
-    let m = residency(Arc::new(MockIndex::new(&[3])), &advisor, Duration::ZERO);
+    let m = residency(Arc::new(MockIndexIndex::new(&[3])), &advisor, Duration::ZERO);
     m.read_entry(EntryId(3), Some(br(3, 1, 64, 0))).await.unwrap();
     assert!(advisor.calls().is_empty());
     assert_eq!(m.mark_idle_cold(Instant::now()), 0);
@@ -244,14 +244,14 @@ async fn read_entry_ignores_empty_hint() {
 #[tokio::test]
 async fn read_entry_not_attached_fails() {
     let m = IndexResidency::new(slot_with(None), None, Duration::ZERO);
-    assert_eq!(m.read_entry(EntryId(1), None). await, Err(ResidencyError::NotAttached));
+    assert_eq!(m.read_entry(EntryId(1), None). await, Err(ResidencyErrorIndex::NotAttached));
 }
 #[tokio::test]
 async fn read_entry_panicking_task_reports_abort() {
-    let mut index = MockIndex::new(&[1]);
+    let mut index = MockIndexIndex::new(&[1]);
     index.panic_on = Some(1);
     let m = IndexResidency::new(slot_with(Some(Arc::new(index))), None, Duration::ZERO);
-    assert_eq!(m.read_entry(EntryId(1), None). await, Err(ResidencyError::TaskAborted));
+    assert_eq!(m.read_entry(EntryId(1), None). await, Err(ResidencyErrorIndex::TaskAborted));
 }
 #[tokio::test]
 async fn read_entry_survives_advisor_failure() {
@@ -259,7 +259,7 @@ async fn read_entry_survives_advisor_failure() {
         fail: true,
         ..Default::default()
     });
-    let m = residency(Arc::new(MockIndex::new(&[3])), &advisor, Duration::ZERO);
+    let m = residency(Arc::new(MockIndexIndex::new(&[3])), &advisor, Duration::ZERO);
     assert_eq!(m.read_entry(EntryId(3), Some(br(3, 1, 0, 8))). await, Ok(owned(3)));
 }
 #[tokio::test]
@@ -275,15 +275,15 @@ async fn read_entries_empty_is_ok_even_when_not_attached() {
 async fn read_entries_not_attached_fails() {
     let m = IndexResidency::new(slot_with(None), None, Duration::ZERO);
     assert_eq!(
-        m.read_entries(& [(EntryId(1), None)]). await, Err(ResidencyError::NotAttached)
+        m.read_entries(& [(EntryId(1), None)]). await, Err(ResidencyErrorIndex::NotAttached)
     );
     assert_eq!(
-        m.read_entries_auto(& [EntryId(1)]). await, Err(ResidencyError::NotAttached)
+        m.read_entries_auto(& [EntryId(1)]). await, Err(ResidencyErrorIndex::NotAttached)
     );
 }
 #[tokio::test]
 async fn read_entries_keeps_order_duplicates_and_missing() {
-    let index = Arc::new(MockIndex::new(&[1, 2, 3]));
+    let index = Arc::new(MockIndexIndex::new(&[1, 2, 3]));
     let m = IndexResidency::new(slot_with(Some(index.clone())), None, Duration::ZERO);
     let ids = [3u64, 1, 9, 3, 2];
     let entries: Vec<_> = ids.iter().map(|&i| (EntryId(i), None)).collect();
@@ -296,7 +296,7 @@ async fn read_entries_keeps_order_duplicates_and_missing() {
 #[tokio::test]
 async fn read_entries_dense_pattern_hints_span_sequentially() {
     let advisor = Arc::new(RecordingAdvisor::default());
-    let m = residency(Arc::new(MockIndex::new(&[1, 2])), &advisor, Duration::ZERO);
+    let m = residency(Arc::new(MockIndexIndex::new(&[1, 2])), &advisor, Duration::ZERO);
     let entries = [
         (EntryId(1), Some(br(1, 1, 0, 10))),
         (EntryId(2), Some(br(2, 1, 10, 10))),
@@ -309,7 +309,7 @@ async fn read_entries_dense_pattern_hints_span_sequentially() {
 #[tokio::test]
 async fn read_entries_scattered_pattern_hints_each_range_randomly() {
     let advisor = Arc::new(RecordingAdvisor::default());
-    let m = residency(Arc::new(MockIndex::new(&[1, 2])), &advisor, Duration::ZERO);
+    let m = residency(Arc::new(MockIndexIndex::new(&[1, 2])), &advisor, Duration::ZERO);
     let entries = [
         (EntryId(1), Some(br(1, 1, 0, 10))),
         (EntryId(2), Some(br(2, 1, 1000, 10))),
@@ -326,7 +326,7 @@ async fn read_entries_scattered_pattern_hints_each_range_randomly() {
 #[tokio::test]
 async fn read_entries_without_ranges_sets_no_hint() {
     let advisor = Arc::new(RecordingAdvisor::default());
-    let m = residency(Arc::new(MockIndex::new(&[1])), &advisor, Duration::ZERO);
+    let m = residency(Arc::new(MockIndexIndex::new(&[1])), &advisor, Duration::ZERO);
     m.read_entries(&[(EntryId(1), None), (EntryId(2), Some(br(2, 1, 5, 0)))])
         .await
         .unwrap();
@@ -334,19 +334,19 @@ async fn read_entries_without_ranges_sets_no_hint() {
 }
 #[tokio::test]
 async fn read_entries_panicking_task_reports_abort() {
-    let mut index = MockIndex::new(&[1, 2]);
+    let mut index = MockIndexIndex::new(&[1, 2]);
     index.panic_on = Some(2);
     let m = IndexResidency::new(slot_with(Some(Arc::new(index))), None, Duration::ZERO);
     assert_eq!(
         m.read_entries(& [(EntryId(1), None), (EntryId(2), None)]). await,
-        Err(ResidencyError::TaskAborted)
+        Err(ResidencyErrorIndex::TaskAborted)
     );
 }
 #[tokio::test]
 async fn auto_maps_entries_to_byte_ranges() {
     let advisor = Arc::new(RecordingAdvisor::default());
     let index = Arc::new(
-        MockIndex::new(&[10, 11, 12, 20])
+        MockIndexIndex::new(&[10, 11, 12, 20])
             .with_ranges(vec![br(10, 3, 0, 30), br(20, 1, 1000, 10),]),
     );
     let m = residency(index.clone(), &advisor, Duration::ZERO);
@@ -364,7 +364,7 @@ async fn auto_maps_entries_to_byte_ranges() {
 async fn auto_dense_range_hints_whole_span() {
     let advisor = Arc::new(RecordingAdvisor::default());
     let index = Arc::new(
-        MockIndex::new(&[1, 2]).with_ranges(vec![br(1, 1, 0, 10), br(2, 1, 10, 10)]),
+        MockIndexIndex::new(&[1, 2]).with_ranges(vec![br(1, 1, 0, 10), br(2, 1, 10, 10)]),
     );
     let m = residency(index, &advisor, Duration::ZERO);
     m.read_entries_auto(&[EntryId(1), EntryId(2)]).await.unwrap();
@@ -373,7 +373,7 @@ async fn auto_dense_range_hints_whole_span() {
 #[tokio::test]
 async fn auto_without_range_method_reads_without_hint() {
     let advisor = Arc::new(RecordingAdvisor::default());
-    let mut index = MockIndex::new(&[1]).with_ranges(vec![br(1, 1, 0, 10)]);
+    let mut index = MockIndexIndex::new(&[1]).with_ranges(vec![br(1, 1, 0, 10)]);
     index.methods = Vec::new();
     let index = Arc::new(index);
     let m = residency(index.clone(), &advisor, Duration::ZERO);
@@ -384,7 +384,7 @@ async fn auto_without_range_method_reads_without_hint() {
 #[tokio::test]
 async fn auto_range_lookup_error_reads_without_hint() {
     let advisor = Arc::new(RecordingAdvisor::default());
-    let mut index = MockIndex::new(&[1]);
+    let mut index = MockIndexIndex::new(&[1]);
     index.methods = vec![AccessMethod::Range];
     index.ranges = Err(IndexError::Backend("boom".to_string()));
     let m = residency(Arc::new(index), &advisor, Duration::ZERO);
@@ -394,7 +394,7 @@ async fn auto_range_lookup_error_reads_without_hint() {
 #[tokio::test]
 async fn auto_range_containment_is_exclusive_at_end() {
     let advisor = Arc::new(RecordingAdvisor::default());
-    let index = Arc::new(MockIndex::new(&[1, 2]).with_ranges(vec![br(1, 1, 0, 10)]));
+    let index = Arc::new(MockIndexIndex::new(&[1, 2]).with_ranges(vec![br(1, 1, 0, 10)]));
     let m = residency(index, &advisor, Duration::ZERO);
     m.read_entries_auto(&[EntryId(1), EntryId(2)]).await.unwrap();
     assert_eq!(advisor.calls(), vec![(0, 10, Advice::Sequential)]);
@@ -402,7 +402,7 @@ async fn auto_range_containment_is_exclusive_at_end() {
 #[test]
 fn secure_residency_hints_and_ignores_empty() {
     let advisor = Arc::new(RecordingAdvisor::default());
-    let m = residency(Arc::new(MockIndex::new(&[])), &advisor, Duration::ZERO);
+    let m = residency(Arc::new(MockIndexIndex::new(&[])), &advisor, Duration::ZERO);
     m.secure_residency(br(0, 1, 8, 16));
     m.secure_residency(br(0, 0, 8, 0));
     assert_eq!(advisor.calls(), vec![(8, 16, Advice::WillNeed)]);
@@ -410,7 +410,7 @@ fn secure_residency_hints_and_ignores_empty() {
 #[test]
 fn mark_idle_cold_respects_threshold() {
     let advisor = Arc::new(RecordingAdvisor::default());
-    let m = residency(Arc::new(MockIndex::new(&[])), &advisor, Duration::from_secs(10));
+    let m = residency(Arc::new(MockIndexIndex::new(&[])), &advisor, Duration::from_secs(10));
     m.secure_residency(br(0, 1, 0, 8));
     assert_eq!(m.mark_idle_cold(Instant::now()), 0);
     assert_eq!(m.mark_idle_cold(Instant::now() + Duration::from_secs(9)), 0);
@@ -422,7 +422,7 @@ fn mark_idle_cold_respects_threshold() {
 #[test]
 fn mark_idle_cold_refreshes_on_reuse() {
     let advisor = Arc::new(RecordingAdvisor::default());
-    let m = residency(Arc::new(MockIndex::new(&[])), &advisor, Duration::from_secs(10));
+    let m = residency(Arc::new(MockIndexIndex::new(&[])), &advisor, Duration::from_secs(10));
     m.secure_residency(br(0, 1, 0, 8));
     std::thread::sleep(Duration::from_millis(20));
     let first_use = Instant::now();
@@ -435,7 +435,7 @@ fn mark_idle_cold_drops_range_even_when_advisor_rejects() {
         fail: true,
         ..Default::default()
     });
-    let m = residency(Arc::new(MockIndex::new(&[])), &advisor, Duration::ZERO);
+    let m = residency(Arc::new(MockIndexIndex::new(&[])), &advisor, Duration::ZERO);
     m.secure_residency(br(0, 1, 0, 8));
     m.secure_residency(br(0, 1, 100, 8));
     assert_eq!(m.mark_idle_cold(Instant::now()), 2);
@@ -452,7 +452,7 @@ async fn concurrent_reads_are_supported() {
     let ids: Vec<u64> = (0..16).collect();
     let advisor = Arc::new(RecordingAdvisor::default());
     let m = Arc::new(
-        residency(Arc::new(MockIndex::new(&ids)), &advisor, Duration::ZERO),
+        residency(Arc::new(MockIndexIndex::new(&ids)), &advisor, Duration::ZERO),
     );
     let mut tasks = Vec::new();
     for i in 0..16u64 {
@@ -507,7 +507,7 @@ fn entry_store_with(ids: &[u64]) -> Arc<EntryStore> {
     }
     store
 }
-fn attached(index: Arc<EntryStore>) -> IndexSlot {
+fn attachedIndex(index: Arc<EntryStore>) -> IndexSlot {
     let slot: IndexSlot = Arc::new(OnceLock::new());
     let dynamic: Arc<dyn Index> = index;
     assert!(slot.set(dynamic).is_ok());
@@ -518,7 +518,7 @@ async fn entry_store_reads_without_hints_in_auto_mode() {
     let advisor = Arc::new(RecordingAdvisor::default());
     let advisor_dyn: Arc<dyn AdviceTarget> = advisor.clone();
     let m = IndexResidency::new(
-        attached(entry_store_with(&[1, 2])),
+        attachedIndex(entry_store_with(&[1, 2])),
         Some(advisor_dyn),
         Duration::ZERO,
     );
@@ -532,7 +532,7 @@ async fn entry_store_reads_without_hints_in_auto_mode() {
 }
 #[tokio::test]
 async fn entry_store_serves_single_and_direct_reads() {
-    let m = IndexResidency::new(attached(entry_store_with(&[4])), None, Duration::ZERO);
+    let m = IndexResidency::new(attachedIndex(entry_store_with(&[4])), None, Duration::ZERO);
     let single = m.read_entry(EntryId(4), None).await.unwrap();
     assert_eq!(single.vector, vec![4u8; 8]);
     assert_eq!(&* m.read_direct(EntryId(4)).unwrap().meta, & meta_of(4) [..]);

@@ -3,7 +3,7 @@ use candle_core::Device;
 use super::super::super::_3::a::region_handle::Generation;
 use super::super::super::_3::_2::a::arenas::ArenaKind;
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncLibrary() {
     fn assert_send_sync<T: Send + Sync + 'static>() {}
     assert_send_sync::<LibTensor>();
     assert_send_sync::<DeviceBlock>();
@@ -19,10 +19,10 @@ const ALL_DTYPES: [DType; 6] = [
     DType::U32,
     DType::I64,
 ];
-fn region(offset: u64, len: u64) -> RegionHandle {
+fn regionLibrary(offset: u64, len: u64) -> RegionHandle {
     RegionHandle::new(ArenaKind::Workspace, offset, len, Generation::INITIAL).unwrap()
 }
-fn f32_bytes(v: &[f32]) -> Vec<u8> {
+fn f32_bytesLibrary(v: &[f32]) -> Vec<u8> {
     v.iter().flat_map(|x| x.to_ne_bytes()).collect()
 }
 fn bytes_f32(b: &[u8]) -> Vec<f32> {
@@ -34,7 +34,7 @@ fn cpu_f32(v: Vec<f32>, shape: &[usize]) -> LibTensor {
 fn cpu_u32(v: Vec<u32>, shape: &[usize]) -> LibTensor {
     LibTensor::from_lib(Tensor::from_vec(v, shape, &Device::Cpu).unwrap())
 }
-fn run(name: &str, args: &[LibTensor]) -> Result<Vec<LibTensor>, AdapterError> {
+fn runLibrary(name: &str, args: &[LibTensor]) -> Result<Vec<LibTensor>, AdapterError> {
     let source = library_kernel_source();
     let entry = source.get(name).unwrap();
     (entry.run)(args)
@@ -89,15 +89,15 @@ fn size_conversions_are_inverse() {
 #[test]
 fn validate_accepts_exact_and_larger_region() {
     let layout = Layout::contiguous(&[2, 3], DType::F32);
-    assert_eq!(validate_wrap(1024, 256, & region(16, 24), & layout), Ok(()));
-    assert_eq!(validate_wrap(1024, 256, & region(16, 64), & layout), Ok(()));
-    assert_eq!(validate_wrap(40, 0, & region(16, 24), & layout), Ok(()));
+    assert_eq!(validate_wrap(1024, 256, & regionLibrary(16, 24), & layout), Ok(()));
+    assert_eq!(validate_wrap(1024, 256, & regionLibrary(16, 64), & layout), Ok(()));
+    assert_eq!(validate_wrap(40, 0, & regionLibrary(16, 24), & layout), Ok(()));
 }
 #[test]
 fn validate_out_of_bounds() {
     let layout = Layout::contiguous(&[2, 3], DType::F32);
     assert_eq!(
-        validate_wrap(32, 0, & region(16, 24), & layout), Err(AdapterError::OutOfBounds {
+        validate_wrap(32, 0, & regionLibrary(16, 24), & layout), Err(AdapterError::OutOfBounds {
         offset : 16, len : 24, block_len : 32 })
     );
 }
@@ -105,7 +105,7 @@ fn validate_out_of_bounds() {
 fn validate_not_contiguous() {
     let layout = Layout::new(vec![2, 3], vec![4, 8], DType::F32).unwrap();
     assert_eq!(
-        validate_wrap(1024, 0, & region(0, 64), & layout),
+        validate_wrap(1024, 0, & regionLibrary(0, 64), & layout),
         Err(AdapterError::NotContiguous)
     );
 }
@@ -113,7 +113,7 @@ fn validate_not_contiguous() {
 fn validate_layout_exceeds_region() {
     let layout = Layout::contiguous(&[2, 3], DType::F32);
     assert_eq!(
-        validate_wrap(1024, 0, & region(0, 20), & layout),
+        validate_wrap(1024, 0, & regionLibrary(0, 20), & layout),
         Err(AdapterError::LayoutExceedsRegion { required : 24, region_len : 20 })
     );
 }
@@ -121,21 +121,21 @@ fn validate_layout_exceeds_region() {
 fn validate_misaligned() {
     let layout = Layout::contiguous(&[2], DType::F32);
     assert_eq!(
-        validate_wrap(1024, 4, & region(2, 8), & layout), Err(AdapterError::Misaligned {
+        validate_wrap(1024, 4, & regionLibrary(2, 8), & layout), Err(AdapterError::Misaligned {
         addr : 6, align : 4 })
     );
     assert_eq!(
-        validate_wrap(1024, 2, & region(4, 8), & layout), Err(AdapterError::Misaligned {
+        validate_wrap(1024, 2, & regionLibrary(4, 8), & layout), Err(AdapterError::Misaligned {
         addr : 6, align : 4 })
     );
     let bytes = Layout::contiguous(&[3], DType::U8);
-    assert_eq!(validate_wrap(1024, 1, & region(1, 3), & bytes), Ok(()));
+    assert_eq!(validate_wrap(1024, 1, & regionLibrary(1, 3), & bytes), Ok(()));
 }
 #[test]
 fn validate_address_overflow() {
     let layout = Layout::contiguous(&[2], DType::U8);
     assert_eq!(
-        validate_wrap(1024, u64::MAX - 1, & region(4, 8), & layout),
+        validate_wrap(1024, u64::MAX - 1, & regionLibrary(4, 8), & layout),
         Err(AdapterError::Overflow)
     );
 }
@@ -143,33 +143,33 @@ fn validate_address_overflow() {
 fn validate_shape_overflow() {
     let layout = Layout::new(vec![usize::MAX, 4], vec![4, 1], DType::U8).unwrap();
     assert_eq!(
-        validate_wrap(1024, 0, & region(0, 8), & layout), Err(AdapterError::Overflow)
+        validate_wrap(1024, 0, & regionLibrary(0, 8), & layout), Err(AdapterError::Overflow)
     );
 }
 #[test]
 fn validate_first_violation_wins() {
     let strided = Layout::new(vec![2, 3], vec![4, 8], DType::F32).unwrap();
     assert!(
-        matches!(validate_wrap(8, 2, & region(0, 24), & strided),
+        matches!(validate_wrap(8, 2, & regionLibrary(0, 24), & strided),
         Err(AdapterError::OutOfBounds { .. }))
     );
     assert_eq!(
-        validate_wrap(1024, 2, & region(0, 4), & strided),
+        validate_wrap(1024, 2, & regionLibrary(0, 4), & strided),
         Err(AdapterError::NotContiguous)
     );
     let layout = Layout::contiguous(&[2, 3], DType::F32);
     assert!(
-        matches!(validate_wrap(1024, 2, & region(0, 4), & layout),
+        matches!(validate_wrap(1024, 2, & regionLibrary(0, 4), & layout),
         Err(AdapterError::LayoutExceedsRegion { .. }))
     );
 }
 #[test]
 fn validate_empty_layout_only_checks_bounds() {
     let empty = Layout::contiguous(&[0, 3], DType::F32);
-    assert_eq!(validate_wrap(64, 3, & region(64, 0), & empty), Ok(()));
-    assert_eq!(validate_wrap(64, 3, & region(5, 0), & empty), Ok(()));
+    assert_eq!(validate_wrap(64, 3, & regionLibrary(64, 0), & empty), Ok(()));
+    assert_eq!(validate_wrap(64, 3, & regionLibrary(5, 0), & empty), Ok(()));
     assert_eq!(
-        validate_wrap(64, 0, & region(65, 0), & empty), Err(AdapterError::OutOfBounds {
+        validate_wrap(64, 0, & regionLibrary(65, 0), & empty), Err(AdapterError::OutOfBounds {
         offset : 65, len : 0, block_len : 64 })
     );
     let huge_empty = Layout::new(
@@ -178,7 +178,7 @@ fn validate_empty_layout_only_checks_bounds() {
             DType::F32,
         )
         .unwrap();
-    assert_eq!(validate_wrap(64, 0, & region(0, 0), & huge_empty), Ok(()));
+    assert_eq!(validate_wrap(64, 0, & regionLibrary(0, 0), & huge_empty), Ok(()));
 }
 #[test]
 fn error_display_and_trait() {
@@ -192,7 +192,7 @@ fn from_lib_is_owned_and_reports_metadata() {
     assert!(! t.is_borrowed());
     assert_eq!(t.dims(), & [2, 3]);
     assert_eq!(t.dtype(), Ok(DType::F32));
-    assert_eq!(t.to_host_bytes().unwrap(), f32_bytes(& [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]));
+    assert_eq!(t.to_host_bytes().unwrap(), f32_bytesLibrary(& [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]));
     let lib = t.clone().into_lib();
     assert_eq!(lib.dims(), & [2, 3]);
     assert_eq!(t.lib().dims(), & [2, 3]);
@@ -316,16 +316,16 @@ fn kernel_source_listing() {
 fn kernel_matmul_add_mul() {
     let a = cpu_f32(vec![1.0, 2.0, 3.0, 4.0], &[2, 2]);
     let b = cpu_f32(vec![5.0, 6.0, 7.0, 8.0], &[2, 2]);
-    let out = run("matmul", &[a.clone(), b.clone()]).unwrap();
+    let out = runLibrary("matmul", &[a.clone(), b.clone()]).unwrap();
     assert_eq!(out.len(), 1);
     assert!(! out[0].is_borrowed());
     assert_eq!(
         bytes_f32(& out[0].to_host_bytes().unwrap()), vec![19.0, 22.0, 43.0, 50.0]
     );
-    let out = run("add", &[a.clone(), b.clone()]).unwrap();
+    let out = runLibrary("add", &[a.clone(), b.clone()]).unwrap();
     assert!(! out[0].is_borrowed());
     assert_eq!(bytes_f32(& out[0].to_host_bytes().unwrap()), vec![6.0, 8.0, 10.0, 12.0]);
-    let out = run("mul", &[a, b]).unwrap();
+    let out = runLibrary("mul", &[a, b]).unwrap();
     assert!(! out[0].is_borrowed());
     assert_eq!(
         bytes_f32(& out[0].to_host_bytes().unwrap()), vec![5.0, 12.0, 21.0, 32.0]
@@ -333,7 +333,7 @@ fn kernel_matmul_add_mul() {
 }
 #[test]
 fn kernel_integer_add() {
-    let out = run("add", &[cpu_u32(vec![1, 2], &[2]), cpu_u32(vec![3, 4], &[2])])
+    let out = runLibrary("add", &[cpu_u32(vec![1, 2], &[2]), cpu_u32(vec![3, 4], &[2])])
         .unwrap();
     let expected: Vec<u8> = [4u32, 6].iter().flat_map(|x| x.to_ne_bytes()).collect();
     assert_eq!(out[0].to_host_bytes().unwrap(), expected);
@@ -342,7 +342,7 @@ fn kernel_integer_add() {
 fn kernel_matmul_batched_and_rectangular() {
     let a = cpu_f32((0..12).map(|x| x as f32).collect(), &[2, 2, 3]);
     let b = cpu_f32(vec![1.0; 12], &[2, 3, 2]);
-    let out = run("matmul", &[a, b]).unwrap();
+    let out = runLibrary("matmul", &[a, b]).unwrap();
     assert_eq!(out[0].dims(), & [2, 2, 2]);
     assert_eq!(
         bytes_f32(& out[0].to_host_bytes().unwrap()), vec![3.0, 3.0, 12.0, 12.0, 21.0,
@@ -350,9 +350,9 @@ fn kernel_matmul_batched_and_rectangular() {
     );
 }
 #[test]
-fn kernel_softmax_last_dim() {
+fn kernel_softmax_last_dimLibraryAdapter() {
     let x = cpu_f32(vec![0.0, 0.0, 1.0, 2.0], &[2, 2]);
-    let out = run("softmax_last_dim", &[x]).unwrap();
+    let out = runLibrary("softmax_last_dim", &[x]).unwrap();
     assert!(! out[0].is_borrowed());
     let v = bytes_f32(&out[0].to_host_bytes().unwrap());
     let e = 1.0f32.exp();
@@ -363,7 +363,7 @@ fn kernel_softmax_last_dim() {
     let empty = LibTensor::from_lib(
         Tensor::zeros((0, 3), candle_core::DType::F32, &Device::Cpu).unwrap(),
     );
-    let out = run("softmax_last_dim", &[empty]).unwrap();
+    let out = runLibrary("softmax_last_dim", &[empty]).unwrap();
     assert_eq!(out[0].dims(), & [0, 3]);
     assert!(! out[0].is_borrowed());
 }
@@ -374,42 +374,42 @@ fn kernel_operand_errors() {
     let u = cpu_u32(vec![1; 4], &[2, 2]);
     for name in ["matmul", "add", "mul", "softmax_last_dim"] {
         assert!(
-            matches!(run(name, & []), Err(AdapterError::Mismatch(_))), "{name} arity"
+            matches!(runLibrary(name, & []), Err(AdapterError::Mismatch(_))), "{name} arity"
         );
         assert!(
-            matches!(run(name, & [a.clone(), a.clone(), a.clone()]),
+            matches!(runLibrary(name, & [a.clone(), a.clone(), a.clone()]),
             Err(AdapterError::Mismatch(_))), "{name} arity"
         );
     }
-    assert!(matches!(run("add", & [a.clone()]), Err(AdapterError::Mismatch(_))));
+    assert!(matches!(runLibrary("add", & [a.clone()]), Err(AdapterError::Mismatch(_))));
     assert!(
-        matches!(run("softmax_last_dim", & [a.clone(), a.clone()]),
+        matches!(runLibrary("softmax_last_dim", & [a.clone(), a.clone()]),
         Err(AdapterError::Mismatch(_)))
     );
     assert!(
-        matches!(run("add", & [a.clone(), v.clone()]), Err(AdapterError::Mismatch(_)))
+        matches!(runLibrary("add", & [a.clone(), v.clone()]), Err(AdapterError::Mismatch(_)))
     );
     assert!(
-        matches!(run("mul", & [a.clone(), u.clone()]), Err(AdapterError::Mismatch(_)))
+        matches!(runLibrary("mul", & [a.clone(), u.clone()]), Err(AdapterError::Mismatch(_)))
     );
     assert!(
-        matches!(run("matmul", & [a.clone(), v.clone()]), Err(AdapterError::Mismatch(_)))
+        matches!(runLibrary("matmul", & [a.clone(), v.clone()]), Err(AdapterError::Mismatch(_)))
     );
     assert!(
-        matches!(run("matmul", & [u.clone(), u.clone()]), Err(AdapterError::Mismatch(_)))
+        matches!(runLibrary("matmul", & [u.clone(), u.clone()]), Err(AdapterError::Mismatch(_)))
     );
     let wide = cpu_f32(vec![1.0; 6], &[3, 2]);
     assert!(
-        matches!(run("matmul", & [a.clone(), wide]), Err(AdapterError::Mismatch(_)))
+        matches!(runLibrary("matmul", & [a.clone(), wide]), Err(AdapterError::Mismatch(_)))
     );
-    assert!(matches!(run("softmax_last_dim", & [u]), Err(AdapterError::Mismatch(_))));
+    assert!(matches!(runLibrary("softmax_last_dim", & [u]), Err(AdapterError::Mismatch(_))));
     let scalar = LibTensor::from_lib(Tensor::new(1f32, &Device::Cpu).unwrap());
     assert!(
-        matches!(run("softmax_last_dim", & [scalar]), Err(AdapterError::Mismatch(_)))
+        matches!(runLibrary("softmax_last_dim", & [scalar]), Err(AdapterError::Mismatch(_)))
     );
     let f64t = LibTensor::from_lib(Tensor::new(&[1f64, 2.0], &Device::Cpu).unwrap());
     assert!(
-        matches!(run("add", & [f64t.clone(), f64t]), Err(AdapterError::Mismatch(_)))
+        matches!(runLibrary("add", & [f64t.clone(), f64t]), Err(AdapterError::Mismatch(_)))
     );
 }
 #[test]
@@ -432,13 +432,13 @@ fn kernels_run_concurrently() {
 mod gpu {
     use super::*;
     use cudarc::driver::{CudaSlice, CudaStream, DevicePtr};
-    struct Fixture {
+    struct FixtureLibrary {
         device: CudaDevice,
         stream: Arc<CudaStream>,
         buf: CudaSlice<u8>,
         block: DeviceBlock,
     }
-    impl Fixture {
+    impl FixtureLibrary {
         fn read(&self) -> Vec<u8> {
             self.stream.clone_dtoh(&self.buf).unwrap()
         }
@@ -451,7 +451,7 @@ mod gpu {
             LibTensor::from_lib(t)
         }
     }
-    fn fixture(bytes: &[u8]) -> Option<Fixture> {
+    fn fixtureLibrary(bytes: &[u8]) -> Option<FixtureLibrary> {
         let device = std::panic::catch_unwind(|| CudaDevice::new_with_stream(0))
             .ok()?
             .ok()?;
@@ -466,7 +466,7 @@ mod gpu {
             base_addr,
             len_bytes: bytes.len() as u64,
         };
-        Some(Fixture {
+        Some(FixtureLibrary {
             device,
             stream,
             buf,
@@ -474,11 +474,11 @@ mod gpu {
         })
     }
     fn sequence() -> Vec<u8> {
-        f32_bytes(&(0..16).map(|x| x as f32).collect::<Vec<_>>())
+        f32_bytesLibrary(&(0..16).map(|x| x as f32).collect::<Vec<_>>())
     }
     macro_rules! fixture_or_skip {
         ($bytes:expr) => {
-            match fixture($bytes) { Some(f) => f, None => {
+            match fixtureLibrary($bytes) { Some(f) => f, None => {
             eprintln!("no CUDA device available, skipping"); return; } }
         };
     }
@@ -487,7 +487,7 @@ mod gpu {
         let bytes = sequence();
         let fx = fixture_or_skip!(& bytes);
         let layout = Layout::contiguous(&[2, 3], DType::F32);
-        let t = unsafe { wrap_region(&fx.block, &region(16, 24), &layout) }.unwrap();
+        let t = unsafe { wrap_region(&fx.block, &regionLibrary(16, 24), &layout) }.unwrap();
         assert!(t.is_borrowed());
         assert_eq!(t.dims(), & [2, 3]);
         assert_eq!(t.dtype(), Ok(DType::F32));
@@ -502,7 +502,7 @@ mod gpu {
             let size = d.size_in_bytes() as u64;
             let layout = Layout::contiguous(&[3], d);
             let t = unsafe {
-                wrap_region(&fx.block, &region(size * 2, size * 3), &layout)
+                wrap_region(&fx.block, &regionLibrary(size * 2, size * 3), &layout)
             }
                 .unwrap();
             assert_eq!(t.dtype(), Ok(d));
@@ -518,7 +518,7 @@ mod gpu {
         let bytes = sequence();
         let mut fx = fixture_or_skip!(& bytes);
         let layout = Layout::contiguous(&[4], DType::F32);
-        let t = unsafe { wrap_region(&fx.block, &region(8, 16), &layout) }.unwrap();
+        let t = unsafe { wrap_region(&fx.block, &regionLibrary(8, 16), &layout) }.unwrap();
         let clone = t.clone();
         let view = t.lib().narrow(0, 1, 2).unwrap();
         drop(t);
@@ -528,7 +528,7 @@ mod gpu {
         let fresh: Vec<u8> = (0u8..64).rev().collect();
         fx.write(&fresh);
         assert_eq!(fx.read(), fresh);
-        let again = unsafe { wrap_region(&fx.block, &region(8, 16), &layout) }.unwrap();
+        let again = unsafe { wrap_region(&fx.block, &regionLibrary(8, 16), &layout) }.unwrap();
         assert_eq!(again.to_host_bytes().unwrap(), fresh[8..24].to_vec());
     }
     #[test]
@@ -536,7 +536,7 @@ mod gpu {
         let bytes = sequence();
         let mut fx = fixture_or_skip!(& bytes);
         let layout = Layout::contiguous(&[2, 3], DType::F32);
-        let w = unsafe { wrap_region(&fx.block, &region(16, 24), &layout) }.unwrap();
+        let w = unsafe { wrap_region(&fx.block, &regionLibrary(16, 24), &layout) }.unwrap();
         let c = w.to_owned_copy().unwrap();
         assert!(! c.is_borrowed());
         assert_eq!(c.to_host_bytes().unwrap(), bytes[16..40].to_vec());
@@ -552,25 +552,25 @@ mod gpu {
         let bytes = sequence();
         let fx = fixture_or_skip!(& bytes);
         let layout = Layout::contiguous(&[2, 3], DType::F32);
-        let w = unsafe { wrap_region(&fx.block, &region(16, 24), &layout) }.unwrap();
+        let w = unsafe { wrap_region(&fx.block, &regionLibrary(16, 24), &layout) }.unwrap();
         let new = vec![100.0f32, 101.0, 102.0, 103.0, 104.0, 105.0];
         w.write_from(&fx.tensor(new.clone(), &[2, 3])).unwrap();
         let after = fx.read();
         assert_eq!(after[..16], bytes[..16]);
         assert_eq!(after[40..], bytes[40..]);
-        assert_eq!(after[16..40].to_vec(), f32_bytes(& new));
-        assert_eq!(w.to_host_bytes().unwrap(), f32_bytes(& new));
+        assert_eq!(after[16..40].to_vec(), f32_bytesLibrary(& new));
+        assert_eq!(w.to_host_bytes().unwrap(), f32_bytesLibrary(& new));
     }
     #[test]
     fn write_from_on_wrapped_view_leaves_neighbours() {
         let bytes = sequence();
         let fx = fixture_or_skip!(& bytes);
         let layout = Layout::contiguous(&[16], DType::F32);
-        let w = unsafe { wrap_region(&fx.block, &region(0, 64), &layout) }.unwrap();
+        let w = unsafe { wrap_region(&fx.block, &regionLibrary(0, 64), &layout) }.unwrap();
         let part = LibTensor::from_lib(w.lib().narrow(0, 5, 2).unwrap());
         part.write_from(&fx.tensor(vec![- 1.0, - 2.0], &[2])).unwrap();
         let mut expected = bytes.clone();
-        expected[20..28].copy_from_slice(&f32_bytes(&[-1.0, -2.0]));
+        expected[20..28].copy_from_slice(&f32_bytesLibrary(&[-1.0, -2.0]));
         assert_eq!(fx.read(), expected);
     }
     #[test]
@@ -578,7 +578,7 @@ mod gpu {
         let bytes = sequence();
         let fx = fixture_or_skip!(& bytes);
         let layout = Layout::contiguous(&[2], DType::F32);
-        let w = unsafe { wrap_region(&fx.block, &region(0, 8), &layout) }.unwrap();
+        let w = unsafe { wrap_region(&fx.block, &regionLibrary(0, 8), &layout) }.unwrap();
         let host = cpu_f32(vec![1.0, 2.0], &[2]);
         assert!(matches!(w.write_from(& host), Err(AdapterError::Mismatch(_))));
         assert!(
@@ -592,7 +592,7 @@ mod gpu {
         let bytes = sequence();
         let fx = fixture_or_skip!(& bytes);
         let layout = Layout::contiguous(&[0, 4], DType::F32);
-        let t = unsafe { wrap_region(&fx.block, &region(64, 0), &layout) }.unwrap();
+        let t = unsafe { wrap_region(&fx.block, &regionLibrary(64, 0), &layout) }.unwrap();
         assert!(t.is_borrowed());
         assert_eq!(t.dims(), & [0, 4]);
         assert!(t.to_host_bytes().unwrap().is_empty());
@@ -605,11 +605,11 @@ mod gpu {
         let fx = fixture_or_skip!(& bytes);
         let layout = Layout::contiguous(&[4], DType::F32);
         assert!(
-            matches!(unsafe { wrap_region(& fx.block, & region(56, 16), & layout) },
+            matches!(unsafe { wrap_region(& fx.block, & regionLibrary(56, 16), & layout) },
             Err(AdapterError::OutOfBounds { .. }))
         );
         assert!(
-            matches!(unsafe { wrap_region(& fx.block, & region(2, 16), & layout) },
+            matches!(unsafe { wrap_region(& fx.block, & regionLibrary(2, 16), & layout) },
             Err(AdapterError::Misaligned { .. }))
         );
     }
@@ -618,14 +618,14 @@ mod gpu {
         let bytes = sequence();
         let fx = fixture_or_skip!(& bytes);
         let layout = Layout::contiguous(&[2, 2], DType::F32);
-        let a = unsafe { wrap_region(&fx.block, &region(0, 16), &layout) }.unwrap();
-        let b = unsafe { wrap_region(&fx.block, &region(16, 16), &layout) }.unwrap();
-        let out = run("add", &[a.clone(), b.clone()]).unwrap();
+        let a = unsafe { wrap_region(&fx.block, &regionLibrary(0, 16), &layout) }.unwrap();
+        let b = unsafe { wrap_region(&fx.block, &regionLibrary(16, 16), &layout) }.unwrap();
+        let out = runLibrary("add", &[a.clone(), b.clone()]).unwrap();
         assert!(! out[0].is_borrowed());
         assert_eq!(
             bytes_f32(& out[0].to_host_bytes().unwrap()), vec![4.0, 6.0, 8.0, 10.0]
         );
-        let out = run("matmul", &[a, b]).unwrap();
+        let out = runLibrary("matmul", &[a, b]).unwrap();
         assert!(! out[0].is_borrowed());
         assert_eq!(
             bytes_f32(& out[0].to_host_bytes().unwrap()), vec![6.0, 7.0, 26.0, 31.0]
@@ -643,7 +643,7 @@ mod gpu {
                 s.spawn(move || {
                     let layout = Layout::contiguous(&[2], DType::F32);
                     let off = (i % 4) * 8;
-                    let t = unsafe { wrap_region(block, &region(off, 8), &layout) }
+                    let t = unsafe { wrap_region(block, &regionLibrary(off, 8), &layout) }
                         .unwrap();
                     let from = off as usize;
                     assert_eq!(

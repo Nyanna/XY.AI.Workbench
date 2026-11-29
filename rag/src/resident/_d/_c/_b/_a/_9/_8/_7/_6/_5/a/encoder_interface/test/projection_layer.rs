@@ -2,7 +2,7 @@ use super::*;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncProjection() {
     fn assert_send_sync<T: Send + Sync + 'static>() {}
     assert_send_sync::<Projection>();
     assert_send_sync::<ProjectionError>();
@@ -13,7 +13,7 @@ struct TensorSpec {
     shape: Vec<usize>,
     data: Vec<u8>,
 }
-fn spec(
+fn specProjection(
     name: &'static str,
     dtype: &'static str,
     shape: &[usize],
@@ -26,7 +26,7 @@ fn spec(
         data,
     }
 }
-fn f32_bytes(v: &[f32]) -> Vec<u8> {
+fn f32_bytesProjection(v: &[f32]) -> Vec<u8> {
     v.iter().flat_map(|x| x.to_le_bytes()).collect()
 }
 fn u16_bytes(v: &[u16]) -> Vec<u8> {
@@ -55,7 +55,7 @@ fn raw_file(header: &str, data: &[u8]) -> Vec<u8> {
     out.extend_from_slice(data);
     out
 }
-fn temp_file(bytes: &[u8]) -> PathBuf {
+fn temp_fileProjection(bytes: &[u8]) -> PathBuf {
     static COUNTER: AtomicUsize = AtomicUsize::new(0);
     let n = COUNTER.fetch_add(1, Ordering::SeqCst);
     let path = std::env::temp_dir()
@@ -63,17 +63,17 @@ fn temp_file(bytes: &[u8]) -> PathBuf {
     std::fs::write(&path, bytes).unwrap();
     path
 }
-fn layer(name: &str) -> ProjectionLayer {
+fn layerProjection(name: &str) -> ProjectionLayer {
     ProjectionLayer {
         tensor_name: name.to_owned(),
     }
 }
-const W: [f32; 6] = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
+const WProjection: [f32; 6] = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
 const B: [f32; 2] = [10.0, 20.0];
 fn f32_model(with_bias: bool) -> Vec<u8> {
-    let mut specs = vec![spec("proj.weight", "F32", & [2, 3], f32_bytes(& W))];
+    let mut specs = vec![specProjection("proj.weight", "F32", & [2, 3], f32_bytesProjection(&WProjection))];
     if with_bias {
-        specs.push(spec("proj.bias", "F32", &[2], f32_bytes(&B)));
+        specs.push(specProjection("proj.bias", "F32", &[2], f32_bytesProjection(&B)));
     }
     safetensors(&specs)
 }
@@ -88,7 +88,7 @@ fn bias_names() {
 #[test]
 fn f16_conversion_is_exact_for_all_values() {
     for h in 0..=u16::MAX {
-        let got = f16_to_f32(h);
+        let got = f16_to_f32Projection(h);
         let sign = if h & 0x8000 != 0 { -1.0f64 } else { 1.0 };
         let exp = ((h >> 10) & 0x1f) as i32;
         let man = (h & 0x3ff) as f64;
@@ -111,28 +111,28 @@ fn f16_conversion_is_exact_for_all_values() {
     }
 }
 #[test]
-fn f16_known_values() {
-    assert_eq!(f16_to_f32(0x3c00), 1.0);
-    assert_eq!(f16_to_f32(0xc000), - 2.0);
-    assert_eq!(f16_to_f32(0x7bff), 65504.0);
-    assert_eq!(f16_to_f32(0x0001), 2f32.powi(- 24));
-    assert!(f16_to_f32(0x8000).is_sign_negative());
-    assert_eq!(f16_to_f32(0x8000), 0.0);
-    assert_eq!(f16_to_f32(0x7c00), f32::INFINITY);
-    assert_eq!(f16_to_f32(0xfc00), f32::NEG_INFINITY);
-    assert!(f16_to_f32(0x7e00).is_nan());
+fn f16_known_valuesProjection() {
+    assert_eq!(f16_to_f32Projection(0x3c00), 1.0);
+    assert_eq!(f16_to_f32Projection(0xc000), - 2.0);
+    assert_eq!(f16_to_f32Projection(0x7bff), 65504.0);
+    assert_eq!(f16_to_f32Projection(0x0001), 2f32.powi(- 24));
+    assert!(f16_to_f32Projection(0x8000).is_sign_negative());
+    assert_eq!(f16_to_f32Projection(0x8000), 0.0);
+    assert_eq!(f16_to_f32Projection(0x7c00), f32::INFINITY);
+    assert_eq!(f16_to_f32Projection(0xfc00), f32::NEG_INFINITY);
+    assert!(f16_to_f32Projection(0x7e00).is_nan());
 }
 #[test]
 fn bf16_conversion() {
-    assert_eq!(bf16_to_f32(0x3f80), 1.0);
-    assert_eq!(bf16_to_f32(0xc000), - 2.0);
-    assert_eq!(bf16_to_f32(0x7f80), f32::INFINITY);
-    assert!(bf16_to_f32(0x7fc0).is_nan());
-    assert_eq!(bf16_to_f32(0x0001).to_bits(), 0x0001_0000);
+    assert_eq!(bf16_to_f32Projection(0x3f80), 1.0);
+    assert_eq!(bf16_to_f32Projection(0xc000), - 2.0);
+    assert_eq!(bf16_to_f32Projection(0x7f80), f32::INFINITY);
+    assert!(bf16_to_f32Projection(0x7fc0).is_nan());
+    assert_eq!(bf16_to_f32Projection(0x0001).to_bits(), 0x0001_0000);
 }
 #[test]
 fn from_bytes_f32_with_bias() {
-    let p = Projection::from_bytes(&f32_model(true), &layer("proj.weight"), 3, 2)
+    let p = Projection::from_bytes(&f32_model(true), &layerProjection("proj.weight"), 3, 2)
         .unwrap();
     assert_eq!(p.input_dim(), 3);
     assert_eq!(p.output_dim(), 2);
@@ -141,7 +141,7 @@ fn from_bytes_f32_with_bias() {
 }
 #[test]
 fn from_bytes_without_bias() {
-    let p = Projection::from_bytes(&f32_model(false), &layer("proj.weight"), 3, 2)
+    let p = Projection::from_bytes(&f32_model(false), &layerProjection("proj.weight"), 3, 2)
         .unwrap();
     assert_eq!(p.bias, None);
     let out = p.apply(&[vec![1.0, 1.0, 1.0]]).unwrap();
@@ -155,39 +155,39 @@ fn from_bytes_f16_and_bf16() {
     let bf16b = u16_bytes(&[0x4120, 0x41a0]);
     let a = safetensors(
         &[
-            spec("proj.weight", "F16", &[2, 3], f16w),
-            spec("proj.bias", "F16", &[2], f16b),
+            specProjection("proj.weight", "F16", &[2, 3], f16w),
+            specProjection("proj.bias", "F16", &[2], f16b),
         ],
     );
     let b = safetensors(
         &[
-            spec("proj.weight", "BF16", &[2, 3], bf16w),
-            spec("proj.bias", "BF16", &[2], bf16b),
+            specProjection("proj.weight", "BF16", &[2, 3], bf16w),
+            specProjection("proj.bias", "BF16", &[2], bf16b),
         ],
     );
-    let reference = Projection::from_bytes(&f32_model(true), &layer("proj.weight"), 3, 2)
+    let reference = Projection::from_bytes(&f32_model(true), &layerProjection("proj.weight"), 3, 2)
         .unwrap();
     assert_eq!(
-        Projection::from_bytes(& a, & layer("proj.weight"), 3, 2).unwrap(), reference
+        Projection::from_bytes(& a, & layerProjection("proj.weight"), 3, 2).unwrap(), reference
     );
     assert_eq!(
-        Projection::from_bytes(& b, & layer("proj.weight"), 3, 2).unwrap(), reference
+        Projection::from_bytes(& b, & layerProjection("proj.weight"), 3, 2).unwrap(), reference
     );
 }
 #[test]
 fn mixed_dtypes_between_weight_and_bias() {
     let bytes = safetensors(
         &[
-            spec("proj.weight", "F32", &[2, 3], f32_bytes(&W)),
-            spec("proj.bias", "BF16", &[2], u16_bytes(&[0x4120, 0x41a0])),
+            specProjection("proj.weight", "F32", &[2, 3], f32_bytesProjection(&WProjection)),
+            specProjection("proj.bias", "BF16", &[2], u16_bytes(&[0x4120, 0x41a0])),
         ],
     );
-    let p = Projection::from_bytes(&bytes, &layer("proj.weight"), 3, 2).unwrap();
+    let p = Projection::from_bytes(&bytes, &layerProjection("proj.weight"), 3, 2).unwrap();
     assert_eq!(p.bias, Some(vec![10.0, 20.0]));
 }
 #[test]
 fn missing_weight_is_name_mismatch() {
-    let err = Projection::from_bytes(&f32_model(true), &layer("other.weight"), 3, 2)
+    let err = Projection::from_bytes(&f32_model(true), &layerProjection("other.weight"), 3, 2)
         .unwrap_err();
     assert_eq!(
         err, ProjectionError::WeightNameMismatch { name : "other.weight".into() }
@@ -198,17 +198,17 @@ fn missing_weight_is_name_mismatch() {
 fn metadata_entry_is_not_a_tensor() {
     let header = r#"{"__metadata__":{"format":"pt"}}"#;
     let err = Projection::from_bytes(
-            &raw_file(header, &[]),
-            &layer("__metadata__"),
-            1,
-            1,
+        &raw_file(header, &[]),
+        &layerProjection("__metadata__"),
+        1,
+        1,
         )
         .unwrap_err();
     assert!(matches!(err, ProjectionError::WeightNameMismatch { .. }));
 }
 #[test]
 fn wrong_weight_shape() {
-    let err = Projection::from_bytes(&f32_model(true), &layer("proj.weight"), 2, 3)
+    let err = Projection::from_bytes(&f32_model(true), &layerProjection("proj.weight"), 2, 3)
         .unwrap_err();
     assert_eq!(
         err, ProjectionError::IncompatibleShape { tensor : "proj.weight".into(), actual :
@@ -221,15 +221,15 @@ fn wrong_weight_shape() {
 }
 #[test]
 fn shape_is_checked_before_dtype() {
-    let bytes = safetensors(&[spec("proj.weight", "F64", &[2, 3], vec![0; 48])]);
-    let err = Projection::from_bytes(&bytes, &layer("proj.weight"), 4, 2).unwrap_err();
+    let bytes = safetensors(&[specProjection("proj.weight", "F64", &[2, 3], vec![0; 48])]);
+    let err = Projection::from_bytes(&bytes, &layerProjection("proj.weight"), 4, 2).unwrap_err();
     assert!(matches!(err, ProjectionError::IncompatibleShape { .. }));
 }
 #[test]
 fn unsupported_weight_dtype() {
     for dtype in ["I64", "F64", "U8"] {
-        let bytes = safetensors(&[spec("proj.weight", dtype, &[2, 3], vec![0; 6])]);
-        let err = Projection::from_bytes(&bytes, &layer("proj.weight"), 3, 2)
+        let bytes = safetensors(&[specProjection("proj.weight", dtype, &[2, 3], vec![0; 6])]);
+        let err = Projection::from_bytes(&bytes, &layerProjection("proj.weight"), 3, 2)
             .unwrap_err();
         assert_eq!(
             err, ProjectionError::IncompatibleDType { tensor : "proj.weight".into(),
@@ -248,23 +248,23 @@ fn unsupported_weight_dtype() {
 fn bias_errors_name_the_bias_tensor() {
     let bad_shape = safetensors(
         &[
-            spec("proj.weight", "F32", &[2, 3], f32_bytes(&W)),
-            spec("proj.bias", "F32", &[3], f32_bytes(&[1.0, 2.0, 3.0])),
+            specProjection("proj.weight", "F32", &[2, 3], f32_bytesProjection(&WProjection)),
+            specProjection("proj.bias", "F32", &[3], f32_bytesProjection(&[1.0, 2.0, 3.0])),
         ],
     );
     assert_eq!(
-        Projection::from_bytes(& bad_shape, & layer("proj.weight"), 3, 2).unwrap_err(),
+        Projection::from_bytes(& bad_shape, & layerProjection("proj.weight"), 3, 2).unwrap_err(),
         ProjectionError::IncompatibleShape { tensor : "proj.bias".into(), actual :
         vec![3], expected : vec![2], }
     );
     let bad_dtype = safetensors(
         &[
-            spec("proj.weight", "F32", &[2, 3], f32_bytes(&W)),
-            spec("proj.bias", "I64", &[2], vec![0; 16]),
+            specProjection("proj.weight", "F32", &[2, 3], f32_bytesProjection(&WProjection)),
+            specProjection("proj.bias", "I64", &[2], vec![0; 16]),
         ],
     );
     assert_eq!(
-        Projection::from_bytes(& bad_dtype, & layer("proj.weight"), 3, 2).unwrap_err(),
+        Projection::from_bytes(& bad_dtype, & layerProjection("proj.weight"), 3, 2).unwrap_err(),
         ProjectionError::IncompatibleDType { tensor : "proj.bias".into(), dtype : "I64"
         .into() }
     );
@@ -273,11 +273,11 @@ fn bias_errors_name_the_bias_tensor() {
 fn weight_error_wins_over_bias_error() {
     let bytes = safetensors(
         &[
-            spec("proj.weight", "I64", &[2, 3], vec![0; 48]),
-            spec("proj.bias", "F32", &[5], vec![0; 20]),
+            specProjection("proj.weight", "I64", &[2, 3], vec![0; 48]),
+            specProjection("proj.bias", "F32", &[5], vec![0; 20]),
         ],
     );
-    let err = Projection::from_bytes(&bytes, &layer("proj.weight"), 3, 2).unwrap_err();
+    let err = Projection::from_bytes(&bytes, &layerProjection("proj.weight"), 3, 2).unwrap_err();
     assert!(
         matches!(err, ProjectionError::IncompatibleDType { ref tensor, .. } if tensor ==
         "proj.weight")
@@ -287,33 +287,33 @@ fn weight_error_wins_over_bias_error() {
 fn unread_tensors_are_ignored() {
     let bytes = safetensors(
         &[
-            spec("proj.weight", "F32", &[2, 3], f32_bytes(&W)),
-            spec("other", "WEIRD", &[7], vec![1, 2, 3]),
+            specProjection("proj.weight", "F32", &[2, 3], f32_bytesProjection(&WProjection)),
+            specProjection("other", "WEIRD", &[7], vec![1, 2, 3]),
         ],
     );
-    assert!(Projection::from_bytes(& bytes, & layer("proj.weight"), 3, 2).is_ok());
+    assert!(Projection::from_bytes(& bytes, & layerProjection("proj.weight"), 3, 2).is_ok());
 }
 #[test]
 fn zero_dimensions_follow_shape_rules() {
     let bytes = safetensors(
         &[
-            spec("proj.weight", "F32", &[2, 0], vec![]),
-            spec("proj.bias", "F32", &[2], f32_bytes(&B)),
+            specProjection("proj.weight", "F32", &[2, 0], vec![]),
+            specProjection("proj.bias", "F32", &[2], f32_bytesProjection(&B)),
         ],
     );
-    let p = Projection::from_bytes(&bytes, &layer("proj.weight"), 0, 2).unwrap();
+    let p = Projection::from_bytes(&bytes, &layerProjection("proj.weight"), 0, 2).unwrap();
     assert_eq!(
         p.apply(& [vec![], vec![]]).unwrap(), vec![vec![10.0, 20.0], vec![10.0, 20.0]]
     );
-    let bytes = safetensors(&[spec("proj.weight", "F32", &[0, 3], vec![])]);
-    let p = Projection::from_bytes(&bytes, &layer("proj.weight"), 3, 0).unwrap();
+    let bytes = safetensors(&[specProjection("proj.weight", "F32", &[0, 3], vec![])]);
+    let p = Projection::from_bytes(&bytes, &layerProjection("proj.weight"), 3, 0).unwrap();
     assert_eq!(p.apply(& [vec![1.0, 2.0, 3.0]]).unwrap(), vec![Vec::< f32 >::new()]);
-    let err = Projection::from_bytes(&bytes, &layer("proj.weight"), 3, 1).unwrap_err();
+    let err = Projection::from_bytes(&bytes, &layerProjection("proj.weight"), 3, 1).unwrap_err();
     assert!(matches!(err, ProjectionError::IncompatibleShape { .. }));
 }
 #[test]
 fn structural_errors_are_load_errors() {
-    let l = layer("proj.weight");
+    let l = layerProjection("proj.weight");
     let load = |bytes: &[u8]| match Projection::from_bytes(bytes, &l, 3, 2) {
         Err(ProjectionError::Load { path: None, .. }) => true,
         _ => false,
@@ -346,10 +346,10 @@ fn structural_errors_are_load_errors() {
 fn huge_shape_does_not_panic_or_allocate() {
     let header = r#"{"proj.weight":{"dtype":"F32","shape":[18446744073709551615,18446744073709551615],"data_offsets":[0,0]}}"#;
     let err = Projection::from_bytes(
-            &raw_file(header, &[]),
-            &layer("proj.weight"),
-            usize::MAX,
-            usize::MAX,
+        &raw_file(header, &[]),
+        &layerProjection("proj.weight"),
+        usize::MAX,
+        usize::MAX,
         )
         .unwrap_err();
     assert!(matches!(err, ProjectionError::Load { .. }));
@@ -358,19 +358,19 @@ fn huge_shape_does_not_panic_or_allocate() {
 fn arbitrary_truncations_never_panic() {
     let full = f32_model(true);
     for n in 0..full.len() {
-        let _ = Projection::from_bytes(&full[..n], &layer("proj.weight"), 3, 2);
+        let _ = Projection::from_bytes(&full[..n], &layerProjection("proj.weight"), 3, 2);
     }
     let mut corrupted = full.clone();
     for i in 0..corrupted.len() {
         let saved = corrupted[i];
         corrupted[i] = 0xff;
-        let _ = Projection::from_bytes(&corrupted, &layer("proj.weight"), 3, 2);
+        let _ = Projection::from_bytes(&corrupted, &layerProjection("proj.weight"), 3, 2);
         corrupted[i] = saved;
     }
 }
 #[test]
 fn apply_validates_dimensions() {
-    let p = Projection::from_bytes(&f32_model(true), &layer("proj.weight"), 3, 2)
+    let p = Projection::from_bytes(&f32_model(true), &layerProjection("proj.weight"), 3, 2)
         .unwrap();
     assert_eq!(p.apply(& []).unwrap(), Vec::< Vec < f32 >>::new());
     let err = p.apply(&[vec![1.0, 2.0, 3.0], vec![1.0, 2.0]]).unwrap_err();
@@ -379,7 +379,7 @@ fn apply_validates_dimensions() {
 }
 #[test]
 fn apply_is_deterministic_and_keeps_input() {
-    let p = Projection::from_bytes(&f32_model(true), &layer("proj.weight"), 3, 2)
+    let p = Projection::from_bytes(&f32_model(true), &layerProjection("proj.weight"), 3, 2)
         .unwrap();
     let input = vec![vec![0.1, 0.2, 0.3], vec![- 1.5, 2.5, 0.0]];
     let copy = input.clone();
@@ -393,13 +393,13 @@ fn apply_is_deterministic_and_keeps_input() {
 #[test]
 fn from_file_matches_from_bytes() {
     let bytes = f32_model(true);
-    let path = temp_file(&bytes);
-    let from_file = Projection::from_file(&path, &layer("proj.weight"), 3, 2).unwrap();
-    let from_bytes = Projection::from_bytes(&bytes, &layer("proj.weight"), 3, 2)
+    let path = temp_fileProjection(&bytes);
+    let from_file = Projection::from_file(&path, &layerProjection("proj.weight"), 3, 2).unwrap();
+    let from_bytes = Projection::from_bytes(&bytes, &layerProjection("proj.weight"), 3, 2)
         .unwrap();
     assert_eq!(from_file, from_bytes);
     let file = WeightFile::open(&path).unwrap();
-    let from_mapped = Projection::from_weight_file(&file, &layer("proj.weight"), 3, 2)
+    let from_mapped = Projection::from_weight_file(&file, &layerProjection("proj.weight"), 3, 2)
         .unwrap();
     drop(file);
     std::fs::remove_file(&path).unwrap();
@@ -409,19 +409,19 @@ fn from_file_matches_from_bytes() {
 fn file_path_error_mapping() {
     let bytes = safetensors(
         &[
-            spec("proj.weight", "I64", &[2, 3], vec![0; 48]),
-            spec("proj.bias", "F32", &[2], f32_bytes(&B)),
+            specProjection("proj.weight", "I64", &[2, 3], vec![0; 48]),
+            specProjection("proj.bias", "F32", &[2], f32_bytesProjection(&B)),
         ],
     );
-    let path = temp_file(&bytes);
-    let l = layer("proj.weight");
+    let path = temp_fileProjection(&bytes);
+    let l = layerProjection("proj.weight");
     assert_eq!(
         Projection::from_file(& path, & l, 3, 2).unwrap_err(),
         ProjectionError::IncompatibleDType { tensor : "proj.weight".into(), dtype : "I64"
         .into() }
     );
     assert!(
-        matches!(Projection::from_file(& path, & layer("nope.weight"), 3, 2)
+        matches!(Projection::from_file(& path, & layerProjection("nope.weight"), 3, 2)
         .unwrap_err(), ProjectionError::WeightNameMismatch { .. })
     );
     assert!(
@@ -433,7 +433,7 @@ fn file_path_error_mapping() {
 #[test]
 fn from_file_load_errors_carry_the_path() {
     let missing = std::env::temp_dir().join("projection_layer_missing_file.safetensors");
-    match Projection::from_file(&missing, &layer("proj.weight"), 3, 2).unwrap_err() {
+    match Projection::from_file(&missing, &layerProjection("proj.weight"), 3, 2).unwrap_err() {
         ProjectionError::Load { path, reason } => {
             assert_eq!(path.as_deref(), Some(missing.as_path()));
             assert!(! reason.is_empty());
@@ -442,12 +442,12 @@ fn from_file_load_errors_carry_the_path() {
     }
     let bytes = safetensors(
         &[
-            spec("proj.weight", "F32", &[2, 3], f32_bytes(&W)),
-            spec("other", "F64", &[1], vec![0; 8]),
+            specProjection("proj.weight", "F32", &[2, 3], f32_bytesProjection(&WProjection)),
+            specProjection("other", "F64", &[1], vec![0; 8]),
         ],
     );
-    let path = temp_file(&bytes);
-    let err = Projection::from_file(&path, &layer("proj.weight"), 3, 2).unwrap_err();
+    let path = temp_fileProjection(&bytes);
+    let err = Projection::from_file(&path, &layerProjection("proj.weight"), 3, 2).unwrap_err();
     assert!(matches!(err, ProjectionError::Load { path : Some(_), .. }));
     assert!(err.to_string().starts_with("Load-Error: "));
     std::fs::remove_file(&path).unwrap();
@@ -455,7 +455,7 @@ fn from_file_load_errors_carry_the_path() {
 #[test]
 fn concurrent_apply() {
     let p = Arc::new(
-        Projection::from_bytes(&f32_model(true), &layer("proj.weight"), 3, 2).unwrap(),
+        Projection::from_bytes(&f32_model(true), &layerProjection("proj.weight"), 3, 2).unwrap(),
     );
     let handles: Vec<_> = (0..8)
         .map(|t| {

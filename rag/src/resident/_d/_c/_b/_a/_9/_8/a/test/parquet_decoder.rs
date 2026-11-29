@@ -18,11 +18,11 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::a::index_open::
     LazyIndexFile, OpenOptions,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::index_contract::{
-    EntryId, Payload,
+    EntryId, PayloadIndex,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::model_descriptor::ModelDescriptor;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::layout::DType;
-const DIM: usize = 4;
+const DIMParquet: usize = 4;
 #[test]
 fn parquet_decoder_is_send_sync() {
     fn check<T: Send + Sync>() {}
@@ -43,7 +43,7 @@ fn checksum_of(vector: &[u8], file: &str, start: u64, end: u64) -> u64 {
     feed(&end.to_le_bytes());
     h
 }
-fn header(max_stamp: u64) -> IndexHeader {
+fn headerParquet(max_stamp: u64) -> IndexHeader {
     let mut h = IndexHeader::from_descriptor(
             &ModelDescriptor::e5_small_repo_default(DType::F16),
             "rev-1",
@@ -51,12 +51,12 @@ fn header(max_stamp: u64) -> IndexHeader {
             "prep",
         )
         .unwrap();
-    h.dimension = DIM;
+    h.dimension = DIMParquet;
     h.max_stamp = max_stamp;
     h
 }
 fn decoder() -> ParquetDecoder {
-    ParquetDecoder::new(header(0), Arc::new(checksum_of))
+    ParquetDecoder::new(headerParquet(0), Arc::new(checksum_of))
 }
 #[derive(Clone, Debug)]
 struct Row {
@@ -83,7 +83,7 @@ impl Row {
         }
     }
     fn new(id: u64, stamp: u64) -> Row {
-        Row::with_dim(id, stamp, DIM)
+        Row::with_dim(id, stamp, DIMParquet)
     }
     fn vector_bytes(&self) -> Vec<u8> {
         self.vector.iter().flat_map(|b| b.to_le_bytes()).collect()
@@ -162,11 +162,11 @@ fn write_kv(
         Compression::UNCOMPRESSED,
     )
 }
-fn write_file(max_stamp: u64, rows: &[Row], group_rows: usize) -> Vec<u8> {
-    write_kv(&header(max_stamp).to_kv(), DIM, rows, group_rows)
+fn write_fileParquet(max_stamp: u64, rows: &[Row], group_rows: usize) -> Vec<u8> {
+    write_kv(&headerParquet(max_stamp).to_kv(), DIMParquet, rows, group_rows)
 }
 fn kv_with(key: &str, value: &str) -> Vec<(String, String)> {
-    header(100)
+    headerParquet(100)
         .to_kv()
         .into_iter()
         .map(|(k, v)| if k == key { (k, value.to_string()) } else { (k, v) })
@@ -208,7 +208,7 @@ fn corrupt_chunk(bytes: &mut [u8], group: usize, root: usize) {
     let range = chunk(bytes, group, root);
     bytes[range].fill(0xAB);
 }
-fn temp_file(name: &str) -> PathBuf {
+fn temp_fileParquet(name: &str) -> PathBuf {
     std::env::temp_dir().join(format!("parquet_decoder_{}_{}", std::process::id(), name))
 }
 fn format_error(e: DecodeError) -> FormatError {
@@ -225,19 +225,19 @@ fn assert_data<T: std::fmt::Debug>(r: Result<T, DecodeError>) {
 }
 #[test]
 fn header_round_trip_with_all_keys() {
-    let h = header(42);
+    let h = headerParquet(42);
     assert_eq!(h.to_kv().len(), 16);
-    let bytes = write_file(42, &rows(3), 2);
+    let bytes = write_fileParquet(42, &rows(3), 2);
     assert_eq!(decoder().read_header(& bytes), Ok(h));
 }
 #[test]
 fn missing_key_reports_not_present() {
-    let kv: Vec<_> = header(5)
+    let kv: Vec<_> = headerParquet(5)
         .to_kv()
         .into_iter()
         .filter(|(k, _)| k != KEY_MODEL_ID)
         .collect();
-    let bytes = write_kv(&kv, DIM, &rows(2), 8);
+    let bytes = write_kv(&kv, DIMParquet, &rows(2), 8);
     match format_error(decoder().read_header(&bytes).unwrap_err()) {
         FormatError::SchemaIncompatible { mismatches } => {
             assert_eq!(mismatches.len(), 1);
@@ -249,15 +249,15 @@ fn missing_key_reports_not_present() {
 }
 #[test]
 fn extra_key_is_ignored() {
-    let mut kv = header(5).to_kv();
+    let mut kv = headerParquet(5).to_kv();
     kv.push(("unrelated".into(), "value".into()));
-    let bytes = write_kv(&kv, DIM, &rows(2), 8);
-    assert_eq!(decoder().read_header(& bytes), Ok(header(5)));
+    let bytes = write_kv(&kv, DIMParquet, &rows(2), 8);
+    assert_eq!(decoder().read_header(& bytes), Ok(headerParquet(5)));
 }
 #[test]
 fn wrong_dimension_in_schema_fails() {
     let kv = kv_with(KEY_DIMENSION, "8");
-    let bytes = write_kv(&kv, DIM, &rows(2), 8);
+    let bytes = write_kv(&kv, DIMParquet, &rows(2), 8);
     assert!(
         matches!(format_error(decoder().read_header(& bytes).unwrap_err()),
         FormatError::ColumnSchemaMismatch { .. })
@@ -265,19 +265,19 @@ fn wrong_dimension_in_schema_fails() {
 }
 #[test]
 fn deviating_columns_fail() {
-    let kv = header(5).to_kv();
+    let kv = headerParquet(5).to_kv();
     let data = rows(2);
-    let good = column_schema(DIM).unwrap();
+    let good = column_schema(DIMParquet).unwrap();
     let variants: Vec<(Schema, Vec<ArrayRef>)> = vec![
         { let mut fields : Vec < Field > = good.fields().iter().map(| f | f.as_ref()
         .clone()).collect(); fields[1] = fields[1].clone().with_name("stamp");
-        (Schema::new(fields), columns(& data, DIM)) }, { let mut fields : Vec < Field > =
+        (Schema::new(fields), columns(& data, DIMParquet)) }, { let mut fields : Vec < Field > =
         good.fields().iter().map(| f | f.as_ref().clone()).collect(); fields[4] =
         Field::new(COL_CHAR_START, DataType::Int64, false); let mut cols = columns(&
-        data, DIM); cols[4] = Arc::new(Int64Array::from(vec![1i64, 2]));
+        data, DIMParquet); cols[4] = Arc::new(Int64Array::from(vec![1i64, 2]));
         (Schema::new(fields), cols) }, { let mut fields : Vec < Field > = good.fields()
         .iter().map(| f | f.as_ref().clone()).collect(); fields[0] = fields[0].clone()
-        .with_nullable(true); (Schema::new(fields), columns(& data, DIM)) },
+        .with_nullable(true); (Schema::new(fields), columns(& data, DIMParquet)) },
     ];
     for (schema, cols) in variants {
         let bytes = write_parts(schema, cols, &kv, 8, Compression::UNCOMPRESSED);
@@ -337,7 +337,7 @@ fn each_bound_key_yields_exactly_its_mismatch() {
         .to_string()), (KEY_PREPROCESSING_ID, "changed".into()),
     ];
     for (key, value) in cases {
-        let bytes = write_kv(&kv_with(key, &value), DIM, &rows(2), 8);
+        let bytes = write_kv(&kv_with(key, &value), DIMParquet, &rows(2), 8);
         let text = d.read_info(&bytes).unwrap_err();
         let wanted = mismatch_text(&[(key, kv_value(d.expected(), key), value)]);
         assert_eq!(text, wanted, "{key}");
@@ -362,7 +362,7 @@ fn stamp_and_compute_dtype_differences_pass() {
             pair.1 = "cpu=F16,gpu=F32".into();
         }
     }
-    let bytes = write_kv(&kv, DIM, &rows(2), 8);
+    let bytes = write_kv(&kv, DIMParquet, &rows(2), 8);
     let info = decoder().read_info(&bytes).unwrap();
     assert_eq!(info.stored_max_stamp, Some(77));
 }
@@ -375,7 +375,7 @@ fn several_differences_are_reported_together() {
             pair.1 = "p".into();
         }
     }
-    let bytes = write_kv(&kv, DIM, &rows(2), 8);
+    let bytes = write_kv(&kv, DIMParquet, &rows(2), 8);
     let text = d.read_info(&bytes).unwrap_err();
     let wanted = mismatch_text(
         &[
@@ -395,18 +395,18 @@ fn format_error_display_is_unchanged() {
 }
 #[test]
 fn read_info_reports_counts() {
-    let bytes = write_file(9, &rows(5), 2);
+    let bytes = write_fileParquet(9, &rows(5), 2);
     let info = decoder().read_info(&bytes).unwrap();
     assert_eq!(info.rows, 5);
     assert_eq!(info.row_groups, 3);
     assert_eq!(info.stored_max_stamp, Some(9));
     assert_eq!(info.schema_version, 1);
-    assert_eq!(info.model_id, header(0).model_id);
+    assert_eq!(info.model_id, headerParquet(0).model_id);
     assert_eq!(info.model_revision, "rev-1");
 }
 #[test]
 fn read_info_for_zero_rows() {
-    let bytes = write_file(0, &[], 8);
+    let bytes = write_fileParquet(0, &[], 8);
     let d = decoder();
     let info = d.read_info(&bytes).unwrap();
     assert_eq!((info.rows, info.row_groups), (0, 0));
@@ -418,18 +418,18 @@ fn read_info_for_zero_rows() {
 }
 #[test]
 fn read_info_converts_schema_version() {
-    let mut expected = header(0);
+    let mut expected = headerParquet(0);
     expected.schema_version = 7;
     let d = ParquetDecoder::new(expected, Arc::new(checksum_of));
-    let bytes = write_kv(&kv_with(KEY_SCHEMA_VERSION, "7"), DIM, &rows(1), 8);
+    let bytes = write_kv(&kv_with(KEY_SCHEMA_VERSION, "7"), DIMParquet, &rows(1), 8);
     assert_eq!(d.read_info(& bytes).unwrap().schema_version, 7);
     let big = u64::from(u32::MAX) + 1;
-    let mut expected = header(0);
+    let mut expected = headerParquet(0);
     expected.schema_version = big;
     let d = ParquetDecoder::new(expected, Arc::new(checksum_of));
     let bytes = write_kv(
         &kv_with(KEY_SCHEMA_VERSION, &big.to_string()),
-        DIM,
+        DIMParquet,
         &rows(1),
         8,
     );
@@ -439,11 +439,11 @@ fn read_info_converts_schema_version() {
 #[test]
 fn compressed_files_are_accepted() {
     let data = rows(6);
-    let kv = header(6).to_kv();
+    let kv = headerParquet(6).to_kv();
     for compression in [Compression::SNAPPY, Compression::UNCOMPRESSED] {
         let bytes = write_parts(
-            column_schema(DIM).unwrap(),
-            columns(&data, DIM),
+            column_schema(DIMParquet).unwrap(),
+            columns(&data, DIMParquet),
             &kv,
             4,
             compression,
@@ -458,7 +458,7 @@ fn compressed_files_are_accepted() {
 #[test]
 fn ids_and_stamps_are_returned_in_file_order() {
     let data = vec![Row::new(50, 3), Row::new(7, 1), Row::new(90, 2), Row::new(20, 4)];
-    let bytes = write_file(4, &data, 3);
+    let bytes = write_fileParquet(4, &data, 3);
     let d = decoder();
     let info = d.read_info(&bytes).unwrap();
     assert_eq!(
@@ -469,7 +469,7 @@ fn ids_and_stamps_are_returned_in_file_order() {
 #[test]
 fn ids_and_stamps_never_read_the_vector_chunks() {
     let data = rows(7);
-    let mut bytes = write_file(7, &data, 3);
+    let mut bytes = write_fileParquet(7, &data, 3);
     let d = decoder();
     let info = d.read_info(&bytes).unwrap();
     let meta = load_metadata(&bytes).unwrap();
@@ -496,7 +496,7 @@ fn ids_and_stamps_never_read_the_vector_chunks() {
 #[test]
 fn decode_rows_never_reads_other_chunks() {
     let data = rows(7);
-    let mut bytes = write_file(7, &data, 3);
+    let mut bytes = write_fileParquet(7, &data, 3);
     let d = decoder();
     let info = d.read_info(&bytes).unwrap();
     for group in 0..info.row_groups {
@@ -510,7 +510,7 @@ fn decode_rows_never_reads_other_chunks() {
 #[test]
 fn decode_rows_copies_only_overlapping_row_groups() {
     let data = rows(9);
-    let mut bytes = write_file(9, &data, 3);
+    let mut bytes = write_fileParquet(9, &data, 3);
     let d = decoder();
     let info = d.read_info(&bytes).unwrap();
     corrupt_chunk(&mut bytes, 0, ROOT_VECTOR);
@@ -521,24 +521,24 @@ fn decode_rows_copies_only_overlapping_row_groups() {
 }
 #[test]
 fn ids_row_count_must_match_info() {
-    let bytes = write_file(3, &rows(3), 8);
+    let bytes = write_fileParquet(3, &rows(3), 8);
     assert_data(decoder().read_ids_stamps_inner(&bytes, &info_for(4)));
 }
 #[test]
 fn ids_with_nulls_or_missing_columns_are_data_errors() {
-    let mut fields: Vec<Field> = column_schema(DIM)
+    let mut fields: Vec<Field> = column_schema(DIMParquet)
         .unwrap()
         .fields()
         .iter()
         .map(|f| f.as_ref().clone())
         .collect();
     fields[0] = fields[0].clone().with_nullable(true);
-    let mut cols = columns(&rows(2), DIM);
+    let mut cols = columns(&rows(2), DIMParquet);
     cols[0] = Arc::new(UInt64Array::from(vec![Some(1u64), None]));
     let bytes = write_parts(
         Schema::new(fields),
         cols,
-        &header(2).to_kv(),
+        &headerParquet(2).to_kv(),
         8,
         Compression::UNCOMPRESSED,
     );
@@ -548,13 +548,13 @@ fn ids_with_nulls_or_missing_columns_are_data_errors() {
     let bytes = write_parts(
         schema,
         cols,
-        &header(1).to_kv(),
+        &headerParquet(1).to_kv(),
         8,
         Compression::UNCOMPRESSED,
     );
     assert_data(decoder().read_ids_stamps_inner(&bytes, &info_for(1)));
 }
-fn check_range(
+fn check_rangeParquet(
     d: &ParquetDecoder,
     bytes: &[u8],
     info: &FileInfo,
@@ -576,7 +576,7 @@ fn check_range(
 #[test]
 fn decode_rows_ranges() {
     let data = rows(10);
-    let bytes = write_file(10, &data, 4);
+    let bytes = write_fileParquet(10, &data, 4);
     let d = decoder();
     let info = d.read_info(&bytes).unwrap();
     assert_eq!(info.row_groups, 3);
@@ -592,13 +592,13 @@ fn decode_rows_ranges() {
         (4, 5),
         (8, 10),
     ] {
-        check_range(&d, &bytes, &info, &data, lo, hi);
+        check_rangeParquet(&d, &bytes, &info, &data, lo, hi);
     }
 }
 #[test]
 fn decode_rows_empty_and_invalid_ranges() {
     let data = rows(4);
-    let bytes = write_file(4, &data, 2);
+    let bytes = write_fileParquet(4, &data, 2);
     let d = decoder();
     let info = d.read_info(&bytes).unwrap();
     assert!(d.decode_rows(& bytes, & info, 2, 2).unwrap().vectors.is_empty());
@@ -618,7 +618,7 @@ fn decode_rows_is_bit_exact() {
         0xabcd, 0x0400,
     ];
     let data: Vec<Row> = patterns
-        .chunks(DIM)
+        .chunks(DIMParquet)
         .enumerate()
         .map(|(i, chunk)| {
             let mut row = Row::new(i as u64 + 1, i as u64 + 1);
@@ -626,10 +626,10 @@ fn decode_rows_is_bit_exact() {
             row
         })
         .collect();
-    let bytes = write_file(3, &data, 2);
+    let bytes = write_fileParquet(3, &data, 2);
     let d = decoder();
     let info = d.read_info(&bytes).unwrap();
-    check_range(&d, &bytes, &info, &data, 0, 3);
+    check_rangeParquet(&d, &bytes, &info, &data, 0, 3);
     d.verify(&bytes, &info).unwrap();
 }
 #[test]
@@ -641,17 +641,17 @@ fn decode_rows_metas_cover_default_and_unicode_sources() {
     data[1].file = "日本語/🦀\0x".into();
     data[1].start = 9;
     data[1].end = 2;
-    let bytes = write_file(3, &data, 8);
+    let bytes = write_fileParquet(3, &data, 8);
     let d = decoder();
     let info = d.read_info(&bytes).unwrap();
-    check_range(&d, &bytes, &info, &data, 0, 3);
+    check_rangeParquet(&d, &bytes, &info, &data, 0, 3);
     let batch = d.decode_rows(&bytes, &info, 0, 3).unwrap();
     assert!(batch.metas[0].is_empty());
 }
 #[test]
 fn decode_rows_rejects_other_dimension() {
-    let bytes = write_file(2, &rows(2), 8);
-    let mut expected = header(0);
+    let bytes = write_fileParquet(2, &rows(2), 8);
+    let mut expected = headerParquet(0);
     expected.dimension = 8;
     let d = ParquetDecoder::new(expected, Arc::new(checksum_of));
     assert_data(d.decode_rows_inner(&bytes, &info_for(2), 0, 2).map(|_| ()));
@@ -660,18 +660,18 @@ fn decode_rows_rejects_other_dimension() {
 fn decode_rows_spans_many_batches() {
     let n = (READ_BATCH_ROWS * 2 + 100) as u64;
     let data: Vec<Row> = (1..=n).map(|i| Row::new(i, i)).collect();
-    let bytes = write_file(n, &data, 3000);
+    let bytes = write_fileParquet(n, &data, 3000);
     let d = decoder();
     let info = d.read_info(&bytes).unwrap();
-    check_range(&d, &bytes, &info, &data, 2990, 6010);
-    check_range(&d, &bytes, &info, &data, 4090, 4100);
+    check_rangeParquet(&d, &bytes, &info, &data, 2990, 6010);
+    check_rangeParquet(&d, &bytes, &info, &data, 4090, 4100);
 }
 fn verify_error(bytes: &[u8], rows: u64) -> DecodeError {
     decoder().verify_inner(bytes, &info_for(rows)).unwrap_err()
 }
 #[test]
 fn verify_accepts_valid_file() {
-    let bytes = write_file(10, &rows(10), 4);
+    let bytes = write_fileParquet(10, &rows(10), 4);
     let d = decoder();
     let info = d.read_info(&bytes).unwrap();
     assert_eq!(d.verify(& bytes, & info), Ok(()));
@@ -683,7 +683,7 @@ fn verify_detects_checksum_deviations() {
     let mut flipped = clean.clone();
     flipped[3].checksum = Some(good);
     flipped[3].vector[1] ^= 0x0100;
-    let bytes = write_file(6, &flipped, 4);
+    let bytes = write_fileParquet(6, &flipped, 4);
     match verify_error(&bytes, 6) {
         DecodeError::Checksum { row, entry_id, stored, computed } => {
             assert_eq!((row, entry_id, stored), (3, 40, good));
@@ -694,7 +694,7 @@ fn verify_detects_checksum_deviations() {
     let mut moved = clean.clone();
     moved[5].checksum = Some(clean[5].stored_checksum());
     moved[5].end += 1;
-    match verify_error(&write_file(6, &moved, 4), 6) {
+    match verify_error(&write_fileParquet(6, &moved, 4), 6) {
         DecodeError::Checksum { row, entry_id, .. } => {
             assert_eq!((row, entry_id), (5, 60))
         }
@@ -702,7 +702,7 @@ fn verify_detects_checksum_deviations() {
     }
     let mut stored = clean.clone();
     stored[0].checksum = Some(clean[0].stored_checksum() ^ 1);
-    match verify_error(&write_file(6, &stored, 4), 6) {
+    match verify_error(&write_fileParquet(6, &stored, 4), 6) {
         DecodeError::Checksum { row, entry_id, stored: s, computed } => {
             assert_eq!((row, entry_id), (0, 10));
             assert_eq!(s, computed ^ 1);
@@ -727,30 +727,30 @@ fn checksum_error_text_is_formatted() {
 fn verify_rejects_inconsistent_data() {
     let mut unsorted = rows(4);
     unsorted.swap(1, 2);
-    assert_data(Err::<(), _>(verify_error(&write_file(4, &unsorted, 8), 4)));
+    assert_data(Err::<(), _>(verify_error(&write_fileParquet(4, &unsorted, 8), 4)));
     let mut duplicate = rows(4);
     duplicate[2].id = duplicate[1].id;
-    assert_data(Err::<(), _>(verify_error(&write_file(4, &duplicate, 3), 4)));
+    assert_data(Err::<(), _>(verify_error(&write_fileParquet(4, &duplicate, 3), 4)));
     let mut zero_stamp = rows(4);
     zero_stamp[1].stamp = 0;
-    assert_data(Err::<(), _>(verify_error(&write_file(4, &zero_stamp, 8), 4)));
+    assert_data(Err::<(), _>(verify_error(&write_fileParquet(4, &zero_stamp, 8), 4)));
     let mut high_stamp = rows(4);
     high_stamp[3].stamp = 5;
-    assert_data(Err::<(), _>(verify_error(&write_file(4, &high_stamp, 8), 4)));
-    let bytes = write_file(4, &rows(4), 8);
+    assert_data(Err::<(), _>(verify_error(&write_fileParquet(4, &high_stamp, 8), 4)));
+    let bytes = write_fileParquet(4, &rows(4), 8);
     assert_data(Err::<(), _>(verify_error(&bytes, 5)));
     assert_data(Err::<(), _>(verify_error(&bytes, 3)));
 }
 #[test]
 fn verify_accepts_stamp_equal_to_max_stamp() {
-    let bytes = write_file(4, &rows(4), 8);
+    let bytes = write_fileParquet(4, &rows(4), 8);
     assert_eq!(decoder().verify_inner(& bytes, & info_for(4)), Ok(()));
 }
 #[test]
 fn stored_checksums_in_file_order_without_binding() {
     let data = vec![Row::new(9, 1), Row::new(3, 2), Row::new(5, 3)];
-    let bytes = write_file(3, &data, 2);
-    let mut other = header(0);
+    let bytes = write_fileParquet(3, &data, 2);
+    let mut other = headerParquet(0);
     other.model_id = "another".into();
     let d = ParquetDecoder::new(other, Arc::new(checksum_of));
     assert!(d.read_info(& bytes).is_err());
@@ -767,7 +767,7 @@ fn stored_checksums_report_format_errors() {
     let bytes = write_parts(
         schema,
         cols,
-        &header(1).to_kv(),
+        &headerParquet(1).to_kv(),
         8,
         Compression::UNCOMPRESSED,
     );
@@ -777,7 +777,7 @@ fn stored_checksums_report_format_errors() {
 }
 #[test]
 fn truncated_files_give_footer_errors() {
-    let bytes = write_file(8, &rows(8), 3);
+    let bytes = write_fileParquet(8, &rows(8), 3);
     let len = bytes.len();
     let step = len / 150 + 1;
     let lengths: Vec<usize> = (0..len.min(64))
@@ -796,7 +796,7 @@ fn truncated_files_give_footer_errors() {
 }
 #[test]
 fn garbled_files_never_panic() {
-    let bytes = write_file(8, &rows(8), 3);
+    let bytes = write_fileParquet(8, &rows(8), 3);
     let d = decoder();
     let info = d.read_info(&bytes).unwrap();
     let len = bytes.len();
@@ -823,7 +823,7 @@ fn garbled_files_never_panic() {
 }
 #[test]
 fn garbled_data_pages_are_reported_not_panicked() {
-    let mut bytes = write_file(8, &rows(8), 3);
+    let mut bytes = write_fileParquet(8, &rows(8), 3);
     let d = decoder();
     let info = d.read_info(&bytes).unwrap();
     corrupt_chunk(&mut bytes, 1, ROOT_VECTOR);
@@ -832,7 +832,7 @@ fn garbled_data_pages_are_reported_not_panicked() {
 }
 #[test]
 fn column_chunks_outside_the_file_are_rejected() {
-    let bytes = write_file(4, &rows(4), 8);
+    let bytes = write_fileParquet(4, &rows(4), 8);
     let meta = load_metadata(&bytes).unwrap();
     let roots = root_indices(&meta, &[COL_VECTOR]).unwrap();
     assert_data(chunk_ranges(meta.metadata(), &[0], &roots, 10));
@@ -840,7 +840,7 @@ fn column_chunks_outside_the_file_are_rejected() {
 }
 #[test]
 fn missing_columns_are_data_errors() {
-    let bytes = write_file(4, &rows(4), 8);
+    let bytes = write_fileParquet(4, &rows(4), 8);
     let meta = load_metadata(&bytes).unwrap();
     assert_data(root_indices(&meta, &["nope"]));
 }
@@ -882,12 +882,12 @@ fn slice_source_is_bounds_checked() {
     assert!(reader.get_read(20).is_ok());
     assert!(reader.get_read(21).is_err());
 }
-fn write_temp(name: &str, bytes: &[u8]) -> PathBuf {
-    let path = temp_file(name);
+fn write_tempParquet(name: &str, bytes: &[u8]) -> PathBuf {
+    let path = temp_fileParquet(name);
     std::fs::write(&path, bytes).unwrap();
     path
 }
-fn open(
+fn openParquet(
     path: &PathBuf,
     d: ParquetDecoder,
     use_mmap: bool,
@@ -898,10 +898,10 @@ fn open(
 #[test]
 fn lazy_index_file_reads_decoded_rows() {
     let data = rows(9);
-    let path = write_temp("read", &write_file(30, &data, 4));
+    let path = write_tempParquet("read", &write_fileParquet(30, &data, 4));
     for use_mmap in [true, false] {
         for verify in [true, false] {
-            let file = open(&path, decoder(), use_mmap, verify);
+            let file = openParquet(&path, decoder(), use_mmap, verify);
             file.ensure_open().unwrap();
             for row in &data {
                 let payload = file.read(EntryId(row.id));
@@ -914,7 +914,7 @@ fn lazy_index_file_reads_decoded_rows() {
                 assert_eq!(&* file.read_meta(EntryId(row.id)).unwrap(), &* payload.meta);
             }
             assert!(file.read_meta(EntryId(5)).is_none());
-            assert_eq!(file.read(EntryId(5)), Payload::default());
+            assert_eq!(file.read(EntryId(5)), PayloadIndex::default());
             assert_eq!(file.stamp_counter().unwrap().max_raw(), Some(30));
         }
     }
@@ -924,8 +924,8 @@ fn lazy_index_file_reads_decoded_rows() {
 fn lazy_index_file_crosses_batch_boundaries() {
     let n = (BATCH_ROWS_FOR_TEST + 904) as u64;
     let data: Vec<Row> = (0..n).map(|i| Row::new(i * 2 + 1, i + 1)).collect();
-    let path = write_temp("batches", &write_file(n, &data, 1000));
-    let file = open(&path, decoder(), true, true);
+    let path = write_tempParquet("batches", &write_fileParquet(n, &data, 1000));
+    let file = openParquet(&path, decoder(), true, true);
     file.ensure_open().unwrap();
     for i in [0usize, 4095, 4096, 4100, n as usize - 1] {
         let payload = file.read(EntryId(data[i].id));
@@ -937,27 +937,27 @@ const BATCH_ROWS_FOR_TEST: usize = 4096;
 #[test]
 fn lazy_index_file_resumes_stamps_above_both_maxima() {
     let data = rows(7);
-    let path = write_temp("stamps_low", &write_file(3, &data, 4));
-    let file = open(&path, decoder(), true, false);
+    let path = write_tempParquet("stamps_low", &write_fileParquet(3, &data, 4));
+    let file = openParquet(&path, decoder(), true, false);
     assert_eq!(file.stamp_counter().unwrap().max_raw(), Some(7));
     let _ = std::fs::remove_file(path);
-    let path = write_temp("stamps_high", &write_file(20, &data, 4));
-    let file = open(&path, decoder(), true, false);
+    let path = write_tempParquet("stamps_high", &write_fileParquet(20, &data, 4));
+    let file = openParquet(&path, decoder(), true, false);
     assert_eq!(file.stamp_counter().unwrap().max_raw(), Some(20));
     let _ = std::fs::remove_file(path);
-    let path = write_temp("stamps_empty", &write_file(0, &[], 4));
-    let file = open(&path, decoder(), true, true);
+    let path = write_tempParquet("stamps_empty", &write_fileParquet(0, &[], 4));
+    let file = openParquet(&path, decoder(), true, true);
     file.ensure_open().unwrap();
     assert_eq!(file.stamp_counter().unwrap().max_raw(), None);
     let _ = std::fs::remove_file(path);
 }
 #[test]
 fn lazy_index_file_reports_binding_failure() {
-    let path = write_temp("binding", &write_file(5, &rows(3), 4));
-    let mut expected = header(0);
+    let path = write_tempParquet("binding", &write_fileParquet(5, &rows(3), 4));
+    let mut expected = headerParquet(0);
     expected.model_id = "another-model".into();
     let d = ParquetDecoder::new(expected, Arc::new(checksum_of));
-    let file = open(&path, d, true, true);
+    let file = openParquet(&path, d, true, true);
     let text = file.ensure_open().unwrap_err().to_string();
     assert!(text.contains("Indexdatei nicht kompatibel:"), "{text}");
     assert!(text.contains("[model_id: erwartet 'another-model'"), "{text}");
@@ -968,11 +968,11 @@ fn lazy_index_file_reports_binding_failure() {
 fn lazy_index_file_verify_reports_checksum_failure() {
     let mut data = rows(5);
     data[2].checksum = Some(1);
-    let path = write_temp("badsum", &write_file(5, &data, 4));
-    let strict = open(&path, decoder(), true, true);
+    let path = write_tempParquet("badsum", &write_fileParquet(5, &data, 4));
+    let strict = openParquet(&path, decoder(), true, true);
     let text = strict.ensure_open().unwrap_err().to_string();
     assert!(text.contains("checksum mismatch at row 2 (entry 30)"), "{text}");
-    let lax = open(&path, decoder(), true, false);
+    let lax = openParquet(&path, decoder(), true, false);
     lax.ensure_open().unwrap();
     assert_eq!(&* lax.read(EntryId(30)).vector, data[2].vector_bytes().as_slice());
     let _ = std::fs::remove_file(path);
@@ -981,15 +981,15 @@ fn lazy_index_file_verify_reports_checksum_failure() {
 fn lazy_index_file_rejects_duplicate_ids_and_legacy_files() {
     let mut data = rows(3);
     data[2].id = data[0].id;
-    let path = write_temp("dups", &write_file(5, &data, 4));
-    let text = open(&path, decoder(), true, false)
+    let path = write_tempParquet("dups", &write_fileParquet(5, &data, 4));
+    let text = openParquet(&path, decoder(), true, false)
         .ensure_open()
         .unwrap_err()
         .to_string();
     assert!(text.contains("duplicate id"), "{text}");
     let _ = std::fs::remove_file(path);
-    let path = write_temp("garbage", b"not a parquet file at all");
-    let text = open(&path, decoder(), false, false)
+    let path = write_tempParquet("garbage", b"not a parquet file at all");
+    let text = openParquet(&path, decoder(), false, false)
         .ensure_open()
         .unwrap_err()
         .to_string();
@@ -998,7 +998,7 @@ fn lazy_index_file_rejects_duplicate_ids_and_legacy_files() {
 }
 #[test]
 fn decoder_is_deterministic_and_parallel() {
-    let bytes = write_file(8, &rows(8), 3);
+    let bytes = write_fileParquet(8, &rows(8), 3);
     let d = Arc::new(decoder());
     let info = d.read_info(&bytes).unwrap();
     let first = d.decode_rows(&bytes, &info, 0, 8).unwrap();
@@ -1016,13 +1016,13 @@ fn decoder_is_deterministic_and_parallel() {
                 });
         }
     });
-    assert_eq!(d.expected(), & header(0));
+    assert_eq!(d.expected(), & headerParquet(0));
 }
 #[test]
 fn hash_algorithm_difference_is_a_binding_error() {
-    let mut expected = header(0);
+    let mut expected = headerParquet(0);
     expected.hash_algorithm = HashAlgorithm::Fast128;
     let d = ParquetDecoder::new(expected, Arc::new(checksum_of));
-    let bytes = write_file(2, &rows(2), 4);
+    let bytes = write_fileParquet(2, &rows(2), 4);
     assert!(d.read_info(& bytes).unwrap_err().contains(KEY_HASH_ALGORITHM));
 }

@@ -3,8 +3,8 @@
 use std::fmt;
 use std::sync::{Mutex, MutexGuard};
 
-pub const MIB: u64 = 1024 * 1024;
-pub const DEFAULT_HEADROOM: u64 = 512 * MIB;
+pub const MIBArenas: u64 = 1024 * 1024;
+pub const DEFAULT_HEADROOM: u64 = 512 * MIBArenas;
 
 const ARENA_COUNT: usize = 6;
 
@@ -187,27 +187,27 @@ impl Arena {
     }
 }
 
-struct State {
+struct StateArenas {
     caps: ArenaCapacities,
     arenas: [Option<Arena>; ARENA_COUNT],
 }
 
 /// Thread-safe arena set; arenas are created lazily and exactly once.
 pub struct ArenaSet {
-    state: Mutex<State>,
+    state: Mutex<StateArenas>,
 }
 
 impl ArenaSet {
     pub fn new(caps: ArenaCapacities) -> Self {
         ArenaSet {
-            state: Mutex::new(State {
+            state: Mutex::new(StateArenas {
                 caps,
                 arenas: [None; ARENA_COUNT],
             }),
         }
     }
 
-    fn lock(&self) -> MutexGuard<'_, State> {
+    fn lock(&self) -> MutexGuard<'_, StateArenas> {
         self.state.lock().unwrap_or_else(|e| e.into_inner())
     }
 

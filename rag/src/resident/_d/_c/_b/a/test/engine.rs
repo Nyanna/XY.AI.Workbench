@@ -19,7 +19,7 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::b::similarity_task:
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::b::operation::RamData;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::b::task_context::TaskContext;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::index_contract::{
-    AccessMethod, EntryId, IndexError, Payload, PayloadRef, Stamp, StampObserver,
+    AccessMethod, EntryId, IndexError, PayloadIndex, PayloadRef, Stamp, StampObserver,
     StampSignal,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::model_descriptor::E5_SMALL_MODEL_ID;
@@ -30,17 +30,17 @@ use crate::resident::_d::_c::_b::_a::_9::_8::subengine_loop::{
     IdleNotice, IterationOutcome,
 };
 use crate::resident::_d::_c::_b::_a::a::planner::PlanStep;
-type Step = EngineStep<TaskSpec, String>;
-type TestEngine = Engine<TaskSpec, StepOutput, String, Step, (), ()>;
-type TestBuilder = EngineBuilder<TaskSpec, StepOutput, String, Step, (), ()>;
-type TestTask = Task<TaskSpec, StepOutput, String>;
-type Log = Arc<Mutex<Vec<String>>>;
+type StepEngine = EngineStep<TaskSpec, String>;
+type TestEngine = Engine<TaskSpec, StepOutput, String, StepEngine, (), ()>;
+type TestBuilderEngine = EngineBuilder<TaskSpec, StepOutput, String, StepEngine, (), ()>;
+type TestTaskEngine = Task<TaskSpec, StepOutput, String>;
+type LogEngine = Arc<Mutex<Vec<String>>>;
 #[test]
 fn engine_is_send_sync() {
     fn check<T: Send + Sync>() {}
     check::<TestEngine>();
 }
-fn wait_until(f: impl Fn() -> bool) {
+fn wait_untilEngine(f: impl Fn() -> bool) {
     let end = Instant::now() + Duration::from_secs(10);
     while !f() {
         assert!(Instant::now() < end, "condition not reached in time");
@@ -51,7 +51,7 @@ struct Probe {
     name: String,
     queue: QueueKind,
     offers: Vec<ResourceKind>,
-    log: Log,
+    log: LogEngine,
     start_error: Option<String>,
     loaded: AtomicBool,
     activations: AtomicUsize,
@@ -59,7 +59,7 @@ struct Probe {
     wake: Condvar,
 }
 impl Probe {
-    fn new(name: &str, queue: QueueKind, offers: &[ResourceKind], log: &Log) -> Self {
+    fn new(name: &str, queue: QueueKind, offers: &[ResourceKind], log: &LogEngine) -> Self {
         Self {
             name: name.to_string(),
             queue,
@@ -166,9 +166,9 @@ impl Index for CountingIndex {
         self.hit();
         Vec::new()
     }
-    fn read(&self, _id: EntryId) -> Payload {
+    fn read(&self, _id: EntryId) -> PayloadIndex {
         self.hit();
-        Payload::default()
+        PayloadIndex::default()
     }
     fn write(
         &self,
@@ -187,23 +187,23 @@ impl Index for CountingIndex {
         self.signal.observer()
     }
 }
-struct FixedResolver;
-impl TaskResolver<TaskSpec, StepOutput, String> for FixedResolver {
-    fn resolve(&self, _task: &TestTask, data: &TaskSpec) -> (TaskId, TaskSpec) {
+struct FixedResolverEngine;
+impl TaskResolver<TaskSpec, StepOutput, String> for FixedResolverEngine {
+    fn resolve(&self, _task: &TestTaskEngine, data: &TaskSpec) -> (TaskId, TaskSpec) {
         (TaskId(7), data.clone())
     }
 }
 struct EngineValues {
     late: LateSink<TaskSpec, String>,
 }
-impl ValueBuilder<TaskSpec, StepOutput, String, Step> for EngineValues {
+impl ValueBuilder<TaskSpec, StepOutput, String, StepEngine> for EngineValues {
     fn build(
         &self,
-        task: &TestTask,
+        task: &TestTaskEngine,
         _data: TaskSpec,
         _spec: &TaskSpec,
         steps: &[PlanStep],
-    ) -> (Step, Option<BatchInfo>) {
+    ) -> (StepEngine, Option<BatchInfo>) {
         let id = steps[0].meta.task_id;
         let context = TaskContext::new(id, steps[0].meta.priority, 1);
         let mut next_input = Some(
@@ -241,19 +241,19 @@ impl ValueBuilder<TaskSpec, StepOutput, String, Step> for EngineValues {
         (step, None)
     }
 }
-fn new_log() -> Log {
+fn new_logEngine() -> LogEngine {
     Arc::new(Mutex::new(Vec::new()))
 }
-fn entries(log: &Log) -> Vec<String> {
+fn entriesEngine(log: &LogEngine) -> Vec<String> {
     lock(log).clone()
 }
-fn descriptor() -> ModelDescriptor {
+fn descriptorEngine() -> ModelDescriptor {
     ModelDescriptor::e5_small_default(
         &Path::new(env!("CARGO_MANIFEST_DIR")).join("model/multilingual-e5-small"),
         DType::F16,
     )
 }
-fn embedding_spec() -> TaskSpec {
+fn embedding_specEngine() -> TaskSpec {
     TaskSpec::Embedding {
         task: EmbeddingTask::new(
             "hello".to_string(),
@@ -264,7 +264,7 @@ fn embedding_spec() -> TaskSpec {
         target_index: None,
     }
 }
-fn similarity_spec() -> TaskSpec {
+fn similarity_specEngine() -> TaskSpec {
     TaskSpec::Similarity(SimilaritySpec {
         params: SimilarityParams::new(IndexId::new("42"))
             .with_top_k(5)
@@ -278,20 +278,20 @@ fn foreign_spec() -> TaskSpec {
         kind: "ocr".to_string(),
     }
 }
-fn params(priority: u8) -> TaskParams {
+fn paramsEngine(priority: u8) -> TaskParams {
     TaskParams {
         priority: priority.into(),
         ..TaskParams::default()
     }
 }
-fn base(late: &LateSink<TaskSpec, String>) -> TestBuilder {
+fn baseEngine(late: &LateSink<TaskSpec, String>) -> TestBuilderEngine {
     EngineBuilder::new()
-        .model(descriptor())
-        .task_resolver(Arc::new(FixedResolver))
+        .model(descriptorEngine())
+        .task_resolver(Arc::new(FixedResolverEngine))
         .value_builder(Arc::new(EngineValues { late: late.clone() }))
         .plan_error(Arc::new(|e: &PlanError| format!("plan:{e}")))
 }
-fn trio(log: &Log) -> [Arc<Probe>; 3] {
+fn trioEngine(log: &LogEngine) -> [Arc<Probe>; 3] {
     use ResourceKind::*;
     [
         Arc::new(
@@ -317,7 +317,7 @@ fn trio(log: &Log) -> [Arc<Probe>; 3] {
 }
 fn start_with(probes: &[Arc<Probe>]) -> TestEngine {
     let late = LateSink::new();
-    let mut builder = base(&late);
+    let mut builder = baseEngine(&late);
     for probe in probes {
         builder = builder.subengine(probe.clone());
     }
@@ -332,8 +332,8 @@ fn start_error(result: Result<TestEngine, EngineError>) -> EngineError {
     }
 }
 fn blocked_fixture() -> (TestEngine, Arc<Probe>, ReleaseOnDrop) {
-    let log = new_log();
-    let [cpu, gpu, shared] = trio(&log);
+    let log = new_logEngine();
+    let [cpu, gpu, shared] = trioEngine(&log);
     let cpu = Arc::new(
         Probe::new("cpu", QueueKind::Cpu, &cpu.offers.clone(), &log).blocking(),
     );
@@ -354,7 +354,7 @@ fn pending_first_kinds(engine: &TestEngine) -> Vec<Option<ResourceKind>> {
     seen
 }
 #[test]
-fn error_messages() {
+fn error_messagesEngine() {
     assert_eq!(
         EngineError::Config { field : "model" } .to_string(),
         "Konfigurationsfehler: Pflichtfeld 'model' fehlt"
@@ -385,22 +385,22 @@ fn error_messages() {
 #[test]
 fn required_fields_are_checked_in_order() {
     let late = LateSink::new();
-    let e = start_error(TestBuilder::new().start());
+    let e = start_error(TestBuilderEngine::new().start());
     assert_eq!(e, EngineError::Config { field : "model" });
     assert!(e.to_string().contains("model"));
-    let e = start_error(TestBuilder::new().model(descriptor()).start());
+    let e = start_error(TestBuilderEngine::new().model(descriptorEngine()).start());
     assert_eq!(e, EngineError::Config { field : "task_resolver" });
     let e = start_error(
-        TestBuilder::new()
-            .model(descriptor())
-            .task_resolver(Arc::new(FixedResolver))
+        TestBuilderEngine::new()
+            .model(descriptorEngine())
+            .task_resolver(Arc::new(FixedResolverEngine))
             .start(),
     );
     assert_eq!(e, EngineError::Config { field : "value_builder" });
     let e = start_error(
-        TestBuilder::new()
-            .model(descriptor())
-            .task_resolver(Arc::new(FixedResolver))
+        TestBuilderEngine::new()
+            .model(descriptorEngine())
+            .task_resolver(Arc::new(FixedResolverEngine))
             .value_builder(Arc::new(EngineValues { late: late.clone() }))
             .start(),
     );
@@ -410,12 +410,12 @@ fn required_fields_are_checked_in_order() {
 fn builder_creates_nothing_before_start() {
     let calls = Arc::new(AtomicUsize::new(0));
     let counter = Arc::clone(&calls);
-    let log = new_log();
+    let log = new_logEngine();
     let probe = Arc::new(
         Probe::new("cpu", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log),
     );
     let late = LateSink::new();
-    let builder = base(&late)
+    let builder = baseEngine(&late)
         .subengine(probe)
         .subengine_with(
             "gpu",
@@ -431,7 +431,7 @@ fn builder_creates_nothing_before_start() {
         });
     drop(builder);
     assert_eq!(calls.load(Ordering::SeqCst), 0);
-    assert!(entries(& log).is_empty());
+    assert!(entriesEngine(& log).is_empty());
 }
 #[test]
 fn duplicate_index_ids_fail_before_anything_is_created() {
@@ -439,7 +439,7 @@ fn duplicate_index_ids_fail_before_anything_is_created() {
     let counter = Arc::clone(&calls);
     let late = LateSink::new();
     let e = start_error(
-        base(&late)
+        baseEngine(&late)
             .subengine_with(
                 "gpu",
                 Box::new(move |_| {
@@ -458,18 +458,18 @@ fn duplicate_index_ids_fail_before_anything_is_created() {
 #[test]
 fn planner_configuration_errors_are_wrapped() {
     let late = LateSink::new();
-    let e = start_error(base(&late).default_model("no-such-model").start());
+    let e = start_error(baseEngine(&late).default_model("no-such-model").start());
     assert!(matches!(e, EngineError::Planner(_)));
 }
 #[test]
 fn start_creates_no_resources_and_registers_indexes() {
-    let log = new_log();
-    let [cpu, gpu, shared] = trio(&log);
+    let log = new_logEngine();
+    let [cpu, gpu, shared] = trioEngine(&log);
     let first = CountingIndex::new();
     let second = CountingIndex::new();
     let late = LateSink::new();
     let gpu_probe = gpu.clone();
-    let engine = base(&late)
+    let engine = baseEngine(&late)
         .subengine(cpu.clone())
         .subengine_with("gpu", Box::new(move |_| Ok(gpu_probe as Arc<dyn Subengine>)))
         .subengine(shared.clone())
@@ -477,7 +477,7 @@ fn start_creates_no_resources_and_registers_indexes() {
         .index(IndexId::new("a"), second.clone())
         .start()
         .unwrap();
-    assert_eq!(entries(& log), ["cpu:start", "gpu:start", "shared:start"]);
+    assert_eq!(entriesEngine(& log), ["cpu:start", "gpu:start", "shared:start"]);
     assert!(engine.is_running());
     assert_eq!(engine.index_ids(), [IndexId::new("b"), IndexId::new("a")]);
     let mut planned = engine.planner().indexes();
@@ -500,34 +500,34 @@ fn start_creates_no_resources_and_registers_indexes() {
 fn factory_failures_are_reported() {
     let late = LateSink::new();
     let e = start_error(
-        base(&late).subengine_with("gpu", Box::new(|_| Err("boom".to_string()))).start(),
+        baseEngine(&late).subengine_with("gpu", Box::new(|_| Err("boom".to_string()))).start(),
     );
     assert_eq!(
         e, EngineError::Subengine { name : "gpu".to_string(), reason : "boom"
         .to_string(), }
     );
-    let log = new_log();
+    let log = new_logEngine();
     let probe = Arc::new(
         Probe::new("other", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log),
     );
     let e = start_error(
-        base(&late)
+        baseEngine(&late)
             .subengine_with("gpu", Box::new(move |_| Ok(probe as Arc<dyn Subengine>)))
             .start(),
     );
     assert!(matches!(e, EngineError::Subengine { ref name, .. } if name == "gpu"));
-    assert!(entries(& log).is_empty());
+    assert!(entriesEngine(& log).is_empty());
 }
 #[test]
 fn factories_share_the_engine_queues() {
     let late = LateSink::new();
     let seen = Arc::new(Mutex::new(Vec::new()));
     let sink = Arc::clone(&seen);
-    let log = new_log();
+    let log = new_logEngine();
     let probe = Arc::new(
         Probe::new("cpu", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log),
     );
-    let engine = base(&late)
+    let engine = baseEngine(&late)
         .subengine_with(
             "cpu",
             Box::new(move |wiring| {
@@ -550,20 +550,20 @@ fn factories_share_the_engine_queues() {
     assert!(Arc::ptr_eq(& seen[0].0, & seen[0].1));
     assert!(! Arc::ptr_eq(& seen[1].0, & seen[1].1));
     assert!(Arc::ptr_eq(& seen[0].0, & engine.wiring().ops_queue(QueueKind::Cpu)));
-    assert_eq!(entries(& log), ["cpu:start"]);
+    assert_eq!(entriesEngine(& log), ["cpu:start"]);
 }
 #[test]
 fn failed_planner_start_aborts() {
-    let log = new_log();
+    let log = new_logEngine();
     let probe = Probe::new("cpu", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log)
         .failing_start("nope");
     let late = LateSink::new();
-    let e = start_error(base(&late).subengine(Arc::new(probe)).start());
+    let e = start_error(baseEngine(&late).subengine(Arc::new(probe)).start());
     assert!(matches!(e, EngineError::Planner(PlannerConfigError::StartFailed { .. })));
 }
 #[test]
 fn deferred_subengine_forwards_after_binding_only() {
-    let log = new_log();
+    let log = new_logEngine();
     let probe = Arc::new(
         Probe::new("cpu", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log),
     );
@@ -597,15 +597,15 @@ fn late_sink_binds_once() {
 #[test]
 fn enqueue_returns_enqueued_tasks_and_records_first_kind() {
     let (engine, cpu, _release) = blocked_fixture();
-    let first = engine.enqueue_embedding(embedding_spec(), params(1)).unwrap();
-    wait_until(|| cpu.activations() >= 1);
+    let first = engine.enqueue_embedding(embedding_specEngine(), paramsEngine(1)).unwrap();
+    wait_untilEngine(|| cpu.activations() >= 1);
     assert_eq!(first.state(), TaskState::Claimed);
-    let generic = engine.enqueue(foreign_spec(), params(2)).unwrap();
-    let embedding = engine.enqueue_embedding(embedding_spec(), params(3)).unwrap();
-    let similarity = engine.enqueue_similarity(similarity_spec(), params(4)).unwrap();
+    let generic = engine.enqueue(foreign_spec(), paramsEngine(2)).unwrap();
+    let embedding = engine.enqueue_embedding(embedding_specEngine(), paramsEngine(3)).unwrap();
+    let similarity = engine.enqueue_similarity(similarity_specEngine(), paramsEngine(4)).unwrap();
     for (task, priority) in [(&generic, 2), (&embedding, 3), (&similarity, 4)] {
         assert_eq!(task.state(), TaskState::Enqueued);
-        assert_eq!(task.params().priority, params(priority).priority);
+        assert_eq!(task.params().priority, paramsEngine(priority).priority);
     }
     assert_eq!(
         pending_first_kinds(& engine), [None, Some(ResourceKind::Tokenizer), None]
@@ -613,38 +613,38 @@ fn enqueue_returns_enqueued_tasks_and_records_first_kind() {
 }
 #[test]
 fn enqueued_task_is_expanded_by_a_worker() {
-    let log = new_log();
-    let probes = trio(&log);
+    let log = new_logEngine();
+    let probes = trioEngine(&log);
     let engine = start_with(&probes);
-    let task = engine.enqueue_embedding(embedding_spec(), params(1)).unwrap();
-    wait_until(|| task.state() == TaskState::Claimed);
+    let task = engine.enqueue_embedding(embedding_specEngine(), paramsEngine(1)).unwrap();
+    wait_untilEngine(|| task.state() == TaskState::Claimed);
     assert_eq!(engine.wiring().ops_queue(QueueKind::Cpu).len(), 1);
-    let log = entries(&log);
+    let log = entriesEngine(&log);
     let activations: Vec<_> = log.iter().filter(|e| e.ends_with(":activate")).collect();
     assert_eq!(activations, ["cpu:activate", "shared:activate"]);
     assert!(engine.processor.task_queue().is_empty());
 }
 #[test]
 fn expansion_error_completes_a_claimed_task() {
-    let log = new_log();
-    let engine = start_with(&trio(&log));
-    let task = engine.enqueue(foreign_spec(), params(1)).unwrap();
-    wait_until(|| task.state() == TaskState::Completed);
+    let log = new_logEngine();
+    let engine = start_with(&trioEngine(&log));
+    let task = engine.enqueue(foreign_spec(), paramsEngine(1)).unwrap();
+    wait_untilEngine(|| task.state() == TaskState::Completed);
     match task.result() {
         Some(Err(TaskError::Failed(message))) => assert!(message.starts_with("plan:")),
         _ => panic!("expected a plan error"),
     }
-    assert_eq!(entries(& log).iter().filter(| e | e.ends_with(":activate")).count(), 0);
+    assert_eq!(entriesEngine(& log).iter().filter(|e | e.ends_with(":activate")).count(), 0);
 }
 #[test]
 fn cancelled_task_is_not_expanded() {
     let (engine, cpu, release) = blocked_fixture();
-    let first = engine.enqueue_embedding(embedding_spec(), params(1)).unwrap();
-    wait_until(|| cpu.activations() >= 1);
-    let second = engine.enqueue_embedding(embedding_spec(), params(1)).unwrap();
+    let first = engine.enqueue_embedding(embedding_specEngine(), paramsEngine(1)).unwrap();
+    wait_untilEngine(|| cpu.activations() >= 1);
+    let second = engine.enqueue_embedding(embedding_specEngine(), paramsEngine(1)).unwrap();
     assert!(second.cancel());
     release.0.release();
-    wait_until(|| engine.processor.task_queue().is_empty());
+    wait_untilEngine(|| engine.processor.task_queue().is_empty());
     assert_eq!(second.state(), TaskState::Cancelled);
     assert_eq!(first.state(), TaskState::Claimed);
     assert_eq!(cpu.activations(), 1);
@@ -652,14 +652,14 @@ fn cancelled_task_is_not_expanded() {
 #[test]
 fn shutdown_cancels_tasks_no_worker_took() {
     let (engine, cpu, _release) = blocked_fixture();
-    let first = engine.enqueue_embedding(embedding_spec(), params(1)).unwrap();
-    wait_until(|| cpu.activations() >= 1);
-    let second = engine.enqueue_embedding(embedding_spec(), params(1)).unwrap();
-    let third = engine.enqueue_similarity(similarity_spec(), params(1)).unwrap();
+    let first = engine.enqueue_embedding(embedding_specEngine(), paramsEngine(1)).unwrap();
+    wait_untilEngine(|| cpu.activations() >= 1);
+    let second = engine.enqueue_embedding(embedding_specEngine(), paramsEngine(1)).unwrap();
+    let third = engine.enqueue_similarity(similarity_specEngine(), paramsEngine(1)).unwrap();
     let gate = Arc::clone(&engine.gate);
     let report = thread::scope(|s| {
         s.spawn(|| {
-            wait_until(|| gate.is_closed());
+            wait_untilEngine(|| gate.is_closed());
             cpu.release();
         });
         engine.shutdown()
@@ -675,28 +675,28 @@ fn shutdown_cancels_tasks_no_worker_took() {
 }
 #[test]
 fn shutdown_is_idempotent_and_closes_the_engine() {
-    let log = new_log();
-    let engine = start_with(&trio(&log));
+    let log = new_logEngine();
+    let engine = start_with(&trioEngine(&log));
     assert_eq!(engine.shutdown(), Ok(ShutdownReport { cancelled_tasks : 0 }));
     assert_eq!(engine.shutdown(), Ok(ShutdownReport { cancelled_tasks : 0 }));
     assert!(! engine.is_running());
     assert!(
-        matches!(engine.enqueue(foreign_spec(), params(1)), Err(EngineError::ShutDown))
+        matches!(engine.enqueue(foreign_spec(), paramsEngine(1)), Err(EngineError::ShutDown))
     );
     assert!(
-        matches!(engine.enqueue_embedding(embedding_spec(), params(1)),
+        matches!(engine.enqueue_embedding(embedding_specEngine(), paramsEngine(1)),
         Err(EngineError::ShutDown))
     );
     assert!(
-        matches!(engine.enqueue_similarity(similarity_spec(), params(1)),
+        matches!(engine.enqueue_similarity(similarity_specEngine(), paramsEngine(1)),
         Err(EngineError::ShutDown))
     );
     assert!(engine.processor.task_queue().is_empty());
 }
 #[test]
 fn concurrent_shutdowns_all_succeed() {
-    let log = new_log();
-    let engine = start_with(&trio(&log));
+    let log = new_logEngine();
+    let engine = start_with(&trioEngine(&log));
     let reports: Vec<_> = thread::scope(|s| {
         let handles: Vec<_> = (0..4).map(|_| s.spawn(|| engine.shutdown())).collect();
         handles.into_iter().map(|h| h.join().unwrap()).collect()
@@ -707,13 +707,13 @@ fn concurrent_shutdowns_all_succeed() {
 #[test]
 fn drop_cancels_pending_tasks() {
     let (engine, cpu, _release) = blocked_fixture();
-    engine.enqueue_embedding(embedding_spec(), params(1)).unwrap();
-    wait_until(|| cpu.activations() >= 1);
-    let pending = engine.enqueue_embedding(embedding_spec(), params(1)).unwrap();
+    engine.enqueue_embedding(embedding_specEngine(), paramsEngine(1)).unwrap();
+    wait_untilEngine(|| cpu.activations() >= 1);
+    let pending = engine.enqueue_embedding(embedding_specEngine(), paramsEngine(1)).unwrap();
     let gate = Arc::clone(&engine.gate);
     thread::scope(|s| {
         s.spawn(|| {
-            wait_until(|| gate.is_closed());
+            wait_untilEngine(|| gate.is_closed());
             cpu.release();
         });
         drop(engine);
@@ -722,24 +722,24 @@ fn drop_cancels_pending_tasks() {
 }
 #[test]
 fn no_accepted_task_is_lost_during_shutdown() {
-    let log = new_log();
+    let log = new_logEngine();
     let late = LateSink::new();
-    let mut builder = base(&late)
+    let mut builder = baseEngine(&late)
         .workers(PoolConfig {
             min_workers: 2,
             max_workers: Some(2),
         });
-    for probe in trio(&log) {
+    for probe in trioEngine(&log) {
         builder = builder.subengine(probe);
     }
     let engine = builder.start().unwrap();
-    let tasks: Vec<TestTask> = thread::scope(|s| {
+    let tasks: Vec<TestTaskEngine> = thread::scope(|s| {
         let handles: Vec<_> = (0..4)
             .map(|_| {
                 s.spawn(|| {
                     let mut accepted = Vec::new();
                     loop {
-                        match engine.enqueue(foreign_spec(), params(1)) {
+                        match engine.enqueue(foreign_spec(), paramsEngine(1)) {
                             Ok(task) => accepted.push(task),
                             Err(EngineError::ShutDown) => break accepted,
                             Err(other) => panic!("unexpected error: {other}"),
@@ -759,18 +759,18 @@ fn expansion_parts(
     probes: &[Arc<Probe>],
     started: bool,
 ) -> (
-    Expansion<TaskSpec, StepOutput, String, Step, (), ()>,
-    Arc<Proc<TaskSpec, StepOutput, String, Step, (), ()>>,
+    Expansion<TaskSpec, StepOutput, String, StepEngine, (), ()>,
+    Arc<Proc<TaskSpec, StepOutput, String, StepEngine, (), ()>>,
     Arc<ExpansionControl>,
     Arc<ClosedGate>,
 ) {
     let late = LateSink::new();
     let mut builder = PlannerBuilder::new(
-            Arc::new(ModelRegistry::with_builtin()),
-            Arc::new(FixedResolver),
-            Arc::new(EngineValues { late }),
+        Arc::new(ModelRegistry::with_builtin()),
+        Arc::new(FixedResolverEngine),
+        Arc::new(EngineValues { late }),
         )
-        .model(descriptor())
+        .model(descriptorEngine())
         .unwrap()
         .default_model(E5_SMALL_MODEL_ID)
         .unwrap();
@@ -781,7 +781,7 @@ fn expansion_parts(
     if started {
         planner.start().unwrap();
     }
-    let processor: Arc<Proc<TaskSpec, StepOutput, String, Step, (), ()>> = Processor::new(
+    let processor: Arc<Proc<TaskSpec, StepOutput, String, StepEngine, (), ()>> = Processor::new(
         PlannerHandle(planner),
     );
     let wake: Wake = Arc::new(|| {});
@@ -798,11 +798,11 @@ fn expansion_parts(
 }
 #[test]
 fn expansion_takes_tasks_in_order_and_stops_when_closed_or_empty() {
-    let log = new_log();
-    let (mut expansion, processor, _control, gate) = expansion_parts(&trio(&log), true);
+    let log = new_logEngine();
+    let (mut expansion, processor, _control, gate) = expansion_parts(&trioEngine(&log), true);
     assert!(! expansion.expand_next());
-    let first = processor.submit(embedding_spec(), params(1), None);
-    let second = processor.submit(embedding_spec(), params(1), None);
+    let first = processor.submit(embedding_specEngine(), paramsEngine(1), None);
+    let second = processor.submit(embedding_specEngine(), paramsEngine(1), None);
     assert!(expansion.expand_next());
     assert_eq!(first.state(), TaskState::Claimed);
     assert_eq!(second.state(), TaskState::Enqueued);
@@ -813,11 +813,11 @@ fn expansion_takes_tasks_in_order_and_stops_when_closed_or_empty() {
 }
 #[test]
 fn expansion_prefers_tasks_of_underserved_resources() {
-    let log = new_log();
-    let (mut expansion, processor, control, _gate) = expansion_parts(&trio(&log), true);
-    let plain = processor.submit(embedding_spec(), params(1), None);
+    let log = new_logEngine();
+    let (mut expansion, processor, control, _gate) = expansion_parts(&trioEngine(&log), true);
+    let plain = processor.submit(embedding_specEngine(), paramsEngine(1), None);
     let wanted = processor
-        .submit(embedding_spec(), params(1), Some(ResourceKind::Tokenizer));
+        .submit(embedding_specEngine(), paramsEngine(1), Some(ResourceKind::Tokenizer));
     let notice = IdleNotice {
         key: "k".to_string(),
         kind: ResourceKind::Scorer,
@@ -843,10 +843,10 @@ fn expansion_prefers_tasks_of_underserved_resources() {
 }
 #[test]
 fn expansion_without_matching_task_falls_back_to_the_oldest() {
-    let log = new_log();
-    let (mut expansion, processor, control, _gate) = expansion_parts(&trio(&log), true);
-    let oldest = processor.submit(embedding_spec(), params(1), None);
-    let newer = processor.submit(embedding_spec(), params(1), None);
+    let log = new_logEngine();
+    let (mut expansion, processor, control, _gate) = expansion_parts(&trioEngine(&log), true);
+    let oldest = processor.submit(embedding_specEngine(), paramsEngine(1), None);
+    let newer = processor.submit(embedding_specEngine(), paramsEngine(1), None);
     let notice = IdleNotice {
         key: "k".to_string(),
         kind: ResourceKind::Scorer,
@@ -869,16 +869,16 @@ fn expansion_without_matching_task_falls_back_to_the_oldest() {
 }
 #[test]
 fn expansion_skips_finished_tasks_and_cancels_unclaimed_failures() {
-    let log = new_log();
-    let (mut expansion, processor, _control, _gate) = expansion_parts(&trio(&log), true);
-    let cancelled = processor.submit(embedding_spec(), params(1), None);
+    let log = new_logEngine();
+    let (mut expansion, processor, _control, _gate) = expansion_parts(&trioEngine(&log), true);
+    let cancelled = processor.submit(embedding_specEngine(), paramsEngine(1), None);
     assert!(cancelled.cancel());
     assert!(expansion.expand_next());
     assert_eq!(cancelled.state(), TaskState::Cancelled);
-    assert!(entries(& log).iter().all(| e | ! e.ends_with(":activate")));
+    assert!(entriesEngine(& log).iter().all(|e | ! e.ends_with(":activate")));
     assert!(processor.task_queue().is_empty());
     let (mut idle_expansion, idle_processor, _c, _g) = expansion_parts(&[], false);
-    let unplanned = idle_processor.submit(embedding_spec(), params(1), None);
+    let unplanned = idle_processor.submit(embedding_specEngine(), paramsEngine(1), None);
     assert!(idle_expansion.expand_next());
     assert_eq!(unplanned.state(), TaskState::Cancelled);
 }

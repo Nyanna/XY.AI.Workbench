@@ -24,7 +24,7 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::a::calibration_
     Combination, ProbeError,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::index_contract::{
-    AccessMethod, ByteRange, IndexError, Payload, PayloadRef, SharedBytes, Stamp,
+    AccessMethod, ByteRange, IndexError, PayloadIndex, PayloadRef, SharedBytes, Stamp,
     StampObserver, StampSignal,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::a::memory_access::{
@@ -35,7 +35,7 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::capabil
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::layout::Layout;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::queue::{
-    Queue, State,
+    Queue, StateQueue,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::page_advice::{
     Advice, AdviceError, AdviceTarget, PageRange,
@@ -48,28 +48,28 @@ fn cpu_types_are_send_sync() {
     check::<CpuTopology>();
     check::<CpuError>();
 }
-const DIM: usize = 8;
-static COUNTER: AtomicUsize = AtomicUsize::new(0);
-struct TempDir(PathBuf);
-impl TempDir {
-    fn new() -> TempDir {
-        let n = COUNTER.fetch_add(1, Ordering::SeqCst);
+const DIMCpu: usize = 8;
+static COUNTERCpu: AtomicUsize = AtomicUsize::new(0);
+struct TempDirCpu(PathBuf);
+impl TempDirCpu {
+    fn new() -> TempDirCpu {
+        let n = COUNTERCpu.fetch_add(1, Ordering::SeqCst);
         let path = std::env::temp_dir()
             .join(format!("cpu_subengine_{}_{n}", std::process::id()));
         std::fs::create_dir_all(&path).unwrap();
-        TempDir(path)
+        TempDirCpu(path)
     }
     fn file(&self, name: &str) -> PathBuf {
         self.0.join(name)
     }
 }
-impl Drop for TempDir {
+impl Drop for TempDirCpu {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.0);
     }
 }
-struct Lcg(u64);
-impl Lcg {
+struct LcgCpuSubengine(u64);
+impl LcgCpuSubengine {
     fn next(&mut self) -> f32 {
         self.0 = self
             .0
@@ -81,7 +81,7 @@ impl Lcg {
         (0..len).map(|_| self.next()).collect()
     }
 }
-fn registry() -> Arc<ModelRegistry> {
+fn registryCpu() -> Arc<ModelRegistry> {
     Arc::new(ModelRegistry::with_builtin())
 }
 fn score_path() -> ComputePath {
@@ -100,19 +100,19 @@ fn deps(models: Arc<ModelRegistry>) -> (CpuDeps, Arc<QueueRegistrations>) {
     };
     (deps, registrations)
 }
-fn config() -> CpuSubengineConfig {
+fn configCpu() -> CpuSubengineConfig {
     CpuSubengineConfig::new("cpu0", CpuTopology::single_socket(2, 2).unwrap())
 }
 fn sub_with(cfg: CpuSubengineConfig, models: Arc<ModelRegistry>) -> Arc<CpuSubengine> {
     CpuSubengine::new(cfg, deps(models).0).unwrap()
 }
 fn sub() -> Arc<CpuSubengine> {
-    sub_with(config(), registry())
+    sub_with(configCpu(), registryCpu())
 }
-fn cpu_lane() -> Lane {
+fn cpu_laneCpu() -> Lane {
     Lane::new(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu), None)
 }
-fn header(dim: usize) -> IndexHeader {
+fn headerCpu(dim: usize) -> IndexHeader {
     let mut h = IndexHeader::from_descriptor(
             &ModelDescriptor::e5_small_repo_default(DType::F16),
             "rev-1",
@@ -153,7 +153,7 @@ fn write_index(path: &Path, header: &IndexHeader, rows: &[(u64, Vec<f32>)]) {
     );
     saver.save().unwrap();
 }
-fn spec(id: &str, path: PathBuf, header: IndexHeader) -> CpuIndexSpec {
+fn specCpu(id: &str, path: PathBuf, header: IndexHeader) -> CpuIndexSpec {
     CpuIndexSpec {
         index: IndexId::new(id),
         path,
@@ -163,24 +163,24 @@ fn spec(id: &str, path: PathBuf, header: IndexHeader) -> CpuIndexSpec {
         idle_after: Duration::from_secs(1),
     }
 }
-fn dot_ref(q: &[f32], x: &[f32]) -> f64 {
+fn dot_refCpuSubengine(q: &[f32], x: &[f32]) -> f64 {
     q.iter().zip(x).map(|(a, b)| *a as f64 * *b as f64).sum()
 }
-fn negl2_ref(q: &[f32], x: &[f32]) -> f64 {
+fn negl2_refCpuSubengine(q: &[f32], x: &[f32]) -> f64 {
     -q.iter().zip(x).map(|(a, b)| (*a as f64 - *b as f64).powi(2)).sum::<f64>()
 }
-fn assert_close(actual: f32, expected: f64) {
+fn assert_closeCpuSubengine(actual: f32, expected: f64) {
     let tolerance = 1e-4 * (1.0 + expected.abs());
     assert!(
         (actual as f64 - expected).abs() <= tolerance,
         "actual {actual} expected {expected}"
     );
 }
-struct MockIndex {
+struct MockIndexCpu {
     rows: HashMap<u64, Vec<u8>>,
     signal: Arc<StampSignal>,
 }
-impl MockIndex {
+impl MockIndexCpu {
     fn new(rows: Vec<(u64, Vec<u8>)>) -> Arc<Self> {
         Arc::new(Self {
             rows: rows.into_iter().collect(),
@@ -188,7 +188,7 @@ impl MockIndex {
         })
     }
 }
-impl Index for MockIndex {
+impl Index for MockIndexCpu {
     fn dtype(&self) -> DType {
         DType::F16
     }
@@ -201,15 +201,15 @@ impl Index for MockIndex {
     fn stamps(&self) -> Vec<(EntryId, Stamp)> {
         Vec::new()
     }
-    fn read(&self, id: EntryId) -> Payload {
+    fn read(&self, id: EntryId) -> PayloadIndex {
         match self.rows.get(&id.0) {
             Some(bytes) => {
-                Payload {
+                PayloadIndex {
                     vector: SharedBytes::from(bytes.clone()),
                     meta: SharedBytes::default(),
                 }
             }
-            None => Payload::default(),
+            None => PayloadIndex::default(),
         }
     }
     fn write(
@@ -245,7 +245,7 @@ fn topology_counts_and_validation() {
 }
 #[test]
 fn config_defaults() {
-    let cfg = config();
+    let cfg = configCpu();
     assert_eq!(cfg.name, "cpu0");
     assert_eq!(cfg.lifecycle.ram_ttl(), Duration::from_secs(30));
     assert_eq!(cfg.lifecycle.vram_ttl(), Duration::from_secs(300));
@@ -259,7 +259,7 @@ fn config_defaults() {
     assert_eq!(cfg.calibration_threads, 1);
 }
 #[test]
-fn error_display_texts() {
+fn error_display_textsCpu() {
     let id = IndexId::new("idx");
     let model = ModelId::new("m");
     assert_eq!(
@@ -336,8 +336,8 @@ fn lane_factory_and_path_policy() {
 }
 #[test]
 fn new_builds_a_cpu_core_and_loads_nothing() {
-    let (deps, _) = deps(registry());
-    let sub = CpuSubengine::new(config(), deps).unwrap();
+    let (deps, _) = deps(registryCpu());
+    let sub = CpuSubengine::new(configCpu(), deps).unwrap();
     let expected = precision_capabilities(DeviceKind::Cpu);
     let mut fp32 = CapabilitySet::new();
     fp32.add(axes::operands(), values::fp32());
@@ -348,7 +348,7 @@ fn new_builds_a_cpu_core_and_loads_nothing() {
         (QueueKind::Shared, expected)]
     );
     assert_eq!(Subengine::name(&* sub), "cpu0");
-    assert_eq!(Subengine::offers(&* sub), config().offers);
+    assert_eq!(Subengine::offers(&* sub), configCpu().offers);
     assert_eq!(sub.default_dtype(), DType::F32);
     assert_eq!(sub.topology().lane_count(), 4);
     assert_eq!(sub.core().device(), DeviceHandle::Cpu);
@@ -365,20 +365,20 @@ fn new_builds_a_cpu_core_and_loads_nothing() {
 }
 #[test]
 fn new_validates_configuration_first_error_wins() {
-    let models = registry();
-    let mut cfg = config();
+    let models = registryCpu();
+    let mut cfg = configCpu();
     cfg.name = String::new();
     assert!(
         matches!(CpuSubengine::new(cfg, deps(models.clone()).0),
         Err(CpuError::InvalidConfig(_)))
     );
-    let mut cfg = config();
+    let mut cfg = configCpu();
     cfg.extra_capabilities.add(axes::scoring(), values::fp16());
     assert!(
         matches!(CpuSubengine::new(cfg, deps(models.clone()).0),
         Err(CpuError::Subengine(SubengineError::InvalidConfig(_))))
     );
-    let mut cfg = config();
+    let mut cfg = configCpu();
     cfg.shared_capabilities = Some(
         CapabilitySet::new().with(axes::scoring(), values::int8()),
     );
@@ -389,18 +389,18 @@ fn new_validates_configuration_first_error_wins() {
 }
 #[test]
 fn extra_and_shared_capabilities_are_merged_into_the_core() {
-    let mut cfg = config();
+    let mut cfg = configCpu();
     cfg.extra_capabilities = CapabilitySet::new().with(axes::scoring(), values::int8());
-    let sub = sub_with(cfg, registry());
+    let sub = sub_with(cfg, registryCpu());
     let caps = Subengine::capabilities(&*sub);
     assert!(caps[0].1.contains(& axes::scoring(), & values::int8()));
     assert!(caps[0].1.contains(& axes::scoring(), & values::fp32()));
     assert!(caps[0].1.is_within(& cpu_reference()));
     assert_eq!(caps[1].1, caps[0].1);
-    let mut cfg = config();
+    let mut cfg = configCpu();
     cfg.extra_capabilities = CapabilitySet::new().with(axes::scoring(), values::int8());
     cfg.shared_capabilities = Some(precision_capabilities(DeviceKind::Cpu));
-    let sub = sub_with(cfg, registry());
+    let sub = sub_with(cfg, registryCpu());
     let caps = Subengine::capabilities(&*sub);
     assert_eq!(caps[1].1, precision_capabilities(DeviceKind::Cpu));
 }
@@ -417,8 +417,8 @@ fn the_scorer_is_loaded_while_its_cpu_kernel_is_live() {
 }
 #[test]
 fn trait_methods_delegate_and_activation_only_creates_lanes() {
-    let (deps, registrations) = deps(registry());
-    let sub = CpuSubengine::new(config(), deps).unwrap();
+    let (deps, registrations) = deps(registryCpu());
+    let sub = CpuSubengine::new(configCpu(), deps).unwrap();
     Subengine::start(&*sub).unwrap();
     Subengine::start(&*sub).unwrap();
     assert!(! sub.core().is_active());
@@ -451,10 +451,10 @@ fn trait_methods_delegate_and_activation_only_creates_lanes() {
     assert!(! sub.is_loaded(ResourceKind::Encoder, None));
 }
 #[test]
-fn kinds_outside_the_offers_are_never_loaded() {
-    let mut cfg = config();
+fn kinds_outside_the_offers_are_never_loadedCpu() {
+    let mut cfg = configCpu();
     cfg.offers = vec![ResourceKind::Scorer];
-    let sub = sub_with(cfg, registry());
+    let sub = sub_with(cfg, registryCpu());
     let _kernel = sub.core().kernel(&score_path()).unwrap();
     assert!(sub.is_loaded(ResourceKind::Scorer, None));
     assert!(! sub.is_loaded(ResourceKind::Index, None));
@@ -466,7 +466,7 @@ fn e5_dir() -> Option<PathBuf> {
     (dir.join("model.safetensors").exists() && dir.join("tokenizer.json").exists())
         .then_some(dir)
 }
-fn setup(descriptor: ModelDescriptor) -> ModelSetup {
+fn setupCpu(descriptor: ModelDescriptor) -> ModelSetup {
     ModelSetup {
         descriptor: Arc::new(descriptor),
         normalization: NormalizationParams::default(),
@@ -474,7 +474,7 @@ fn setup(descriptor: ModelDescriptor) -> ModelSetup {
     }
 }
 fn missing_model_setup() -> ModelSetup {
-    setup(
+    setupCpu(
         ModelDescriptor::e5_small_default(
             Path::new("/nonexistent/cpu_subengine_model"),
             DType::F16,
@@ -495,7 +495,7 @@ fn register_model_loads_nothing_and_rejects_duplicates() {
     assert!(! sub.is_loaded(ResourceKind::Encoder, Some(& model)));
     assert!(! sub.is_loaded(ResourceKind::Tokenizer, None));
     assert!(! sub.is_loaded(ResourceKind::Normalizer, Some(& model)));
-    let lane = cpu_lane();
+    let lane = cpu_laneCpu();
     let ctx = CpuContext::new(&sub, &lane);
     assert!(
         matches!(ctx.encoder(& ModelId::new("other")), Err(CpuError::UnknownModel(_)))
@@ -513,7 +513,7 @@ fn failed_loads_report_the_cause_and_then_back_off() {
     let sub = sub();
     let model = ModelId::new("e5");
     sub.register_model(model.clone(), missing_model_setup()).unwrap();
-    let lane = cpu_lane();
+    let lane = cpu_laneCpu();
     let ctx = CpuContext::new(&sub, &lane);
     assert!(matches!(ctx.encoder(& model), Err(CpuError::Load(_))));
     assert!(matches!(ctx.encoder(& model), Err(CpuError::Backoff { .. })));
@@ -546,7 +546,7 @@ fn preprocessing_uses_the_model_normalizer() {
     let mut with_external = missing_model_setup();
     with_external.external_normalizer = Some(Arc::new(Lowercaser));
     sub.register_model(lower.clone(), with_external).unwrap();
-    let lane = cpu_lane();
+    let lane = cpu_laneCpu();
     let ctx = CpuContext::new(&sub, &lane);
     assert!(matches!(ctx.preprocess(& plain, "Hello").unwrap(), Cow::Borrowed("Hello")));
     assert_eq!(ctx.preprocess(& lower, "Hello").unwrap(), "hello");
@@ -567,14 +567,14 @@ fn tokenizer_loads_lazily_once_and_is_evicted_after_the_ram_ttl() {
     let Some(dir) = e5_dir() else { return };
     let sub = sub();
     let model = ModelId::new("e5");
-    let mut model_setup = setup(ModelDescriptor::e5_small_default(&dir, DType::F16));
+    let mut model_setup = setupCpu(ModelDescriptor::e5_small_default(&dir, DType::F16));
     model_setup.normalization = NormalizationParams {
         lowercase: true,
         ..NormalizationParams::default()
     };
     model_setup.external_normalizer = Some(Arc::new(Lowercaser));
     sub.register_model(model.clone(), model_setup).unwrap();
-    let lane = cpu_lane();
+    let lane = cpu_laneCpu();
     let ctx = CpuContext::new(&sub, &lane);
     assert!(! sub.is_loaded(ResourceKind::Tokenizer, Some(& model)));
     let lease = ctx.tokenizer(&model).unwrap();
@@ -603,11 +603,11 @@ fn live_leases_and_kernels_in_use_are_not_evicted() {
     let sub = sub();
     let model = ModelId::new("e5");
     sub.register_model(
-            model.clone(),
-            setup(ModelDescriptor::e5_small_default(&dir, DType::F16)),
+        model.clone(),
+        setupCpu(ModelDescriptor::e5_small_default(&dir, DType::F16)),
         )
         .unwrap();
-    let lane = cpu_lane();
+    let lane = cpu_laneCpu();
     let ctx = CpuContext::new(&sub, &lane);
     let lease = ctx.tokenizer(&model).unwrap();
     let kernel = sub
@@ -661,8 +661,8 @@ fn concurrent_first_access_loads_once() {
     let sub = sub();
     let model = ModelId::new("e5");
     sub.register_model(
-            model.clone(),
-            setup(ModelDescriptor::e5_small_default(&dir, DType::F16)),
+        model.clone(),
+        setupCpu(ModelDescriptor::e5_small_default(&dir, DType::F16)),
         )
         .unwrap();
     let barrier = Arc::new(Barrier::new(6));
@@ -675,7 +675,7 @@ fn concurrent_first_access_loads_once() {
             );
             thread::spawn(move || {
                 barrier.wait();
-                let lane = cpu_lane();
+                let lane = cpu_laneCpu();
                 let lease = CpuContext::new(&sub, &lane).tokenizer(&model).unwrap();
                 Arc::clone(lease.handle())
             })
@@ -686,13 +686,13 @@ fn concurrent_first_access_loads_once() {
 }
 #[test]
 fn attach_is_lazy_and_opens_on_first_access() {
-    let dir = TempDir::new();
+    let dir = TempDirCpu::new();
     let sub = sub();
     let id = IndexId::new("idx");
     let path = dir.file("index.parquet");
-    sub.manager().attach(spec("idx", path.clone(), header(DIM))).unwrap();
+    sub.manager().attach(specCpu("idx", path.clone(), headerCpu(DIMCpu))).unwrap();
     assert!(
-        matches!(sub.manager().attach(spec("idx", path.clone(), header(DIM))),
+        matches!(sub.manager().attach(specCpu("idx", path.clone(), headerCpu(DIMCpu))),
         Err(CpuError::AlreadyAttached(ref i)) if * i == id)
     );
     assert!(! path.exists());
@@ -706,20 +706,20 @@ fn attach_is_lazy_and_opens_on_first_access() {
     let first = sub.manager().index(&id).unwrap();
     let second = sub.manager().index(&id).unwrap();
     assert!(Arc::ptr_eq(& first, & second));
-    assert_eq!(first.read(EntryId(1)), Payload::default());
+    assert_eq!(first.read(EntryId(1)), PayloadIndex::default());
     assert!(residency.read_direct(EntryId(1)).is_some());
-    let ctx_lane = cpu_lane();
+    let ctx_lane = cpu_laneCpu();
     let ctx = CpuContext::new(&sub, &ctx_lane);
     assert!(Arc::ptr_eq(& ctx.index(& id).unwrap(), & first));
 }
 #[test]
 fn open_failures_are_not_cached() {
-    let dir = TempDir::new();
+    let dir = TempDirCpu::new();
     let sub = sub();
     let id = IndexId::new("idx");
     let path = dir.file("index.parquet");
     std::fs::write(&path, b"definitely not a parquet file").unwrap();
-    sub.manager().attach(spec("idx", path.clone(), header(DIM))).unwrap();
+    sub.manager().attach(specCpu("idx", path.clone(), headerCpu(DIMCpu))).unwrap();
     let residency = sub.manager().residency(&id).unwrap();
     for _ in 0..2 {
         match sub.manager().index(&id) {
@@ -737,26 +737,26 @@ fn open_failures_are_not_cached() {
 }
 #[test]
 fn header_mismatch_is_reported_as_open_error() {
-    let dir = TempDir::new();
+    let dir = TempDirCpu::new();
     let path = dir.file("index.parquet");
-    write_index(&path, &header(DIM), &[(1, vec![0.5; DIM])]);
+    write_index(&path, &headerCpu(DIMCpu), &[(1, vec![0.5; DIMCpu])]);
     let sub = sub();
-    sub.manager().attach(spec("idx", path, header(DIM * 2))).unwrap();
+    sub.manager().attach(specCpu("idx", path, headerCpu(DIMCpu * 2))).unwrap();
     assert!(
         matches!(sub.manager().index(& IndexId::new("idx")), Err(CpuError::IndexOpen(_)))
     );
 }
 #[test]
 fn concurrent_first_access_shares_one_index_instance() {
-    let dir = TempDir::new();
+    let dir = TempDirCpu::new();
     let path = dir.file("index.parquet");
     let rows: Vec<(u64, Vec<f32>)> = (1..=20)
-        .map(|i| (i, vec![i as f32 / 20.0; DIM]))
+        .map(|i| (i, vec![i as f32 / 20.0; DIMCpu]))
         .collect();
-    write_index(&path, &header(DIM), &rows);
+    write_index(&path, &headerCpu(DIMCpu), &rows);
     let sub = sub();
     let id = IndexId::new("idx");
-    sub.manager().attach(spec("idx", path, header(DIM))).unwrap();
+    sub.manager().attach(specCpu("idx", path, headerCpu(DIMCpu))).unwrap();
     let barrier = Arc::new(Barrier::new(8));
     let handles: Vec<_> = (0..8)
         .map(|_| {
@@ -796,16 +796,16 @@ impl AdviceTarget for CountingAdvisor {
 fn idle_ranges_are_marked_cold_without_evicting_anything() {
     let advisor = Arc::new(CountingAdvisor(Mutex::new(Vec::new())));
     let sub = sub();
-    let mut with_advisor = spec(
+    let mut with_advisor = specCpu(
         "idx",
         PathBuf::from("/nonexistent/idx.parquet"),
-        header(DIM),
+        headerCpu(DIMCpu),
     );
     with_advisor.advisor = Some(advisor.clone());
     with_advisor.idle_after = Duration::from_secs(10);
     sub.manager().attach(with_advisor).unwrap();
     sub.manager()
-        .attach(spec("quiet", PathBuf::from("/nonexistent/q.parquet"), header(DIM)))
+        .attach(specCpu("quiet", PathBuf::from("/nonexistent/q.parquet"), headerCpu(DIMCpu)))
         .unwrap();
     let residency = sub.manager().residency(&IndexId::new("idx")).unwrap();
     residency
@@ -834,15 +834,15 @@ fn idle_ranges_are_marked_cold_without_evicting_anything() {
     assert_eq!(cold.len(), 2);
     assert_eq!(sub.manager().mark_idle_cold(later), 0);
 }
-fn attached(rows: &[(u64, Vec<f32>)]) -> (TempDir, Arc<CpuSubengine>, IndexId) {
-    let dir = TempDir::new();
+fn attachedCpu(rows: &[(u64, Vec<f32>)]) -> (TempDirCpu, Arc<CpuSubengine>, IndexId) {
+    let dir = TempDirCpu::new();
     let path = dir.file("index.parquet");
-    write_index(&path, &header(DIM), rows);
+    write_index(&path, &headerCpu(DIMCpu), rows);
     let sub = sub();
-    sub.manager().attach(spec("idx", path, header(DIM))).unwrap();
+    sub.manager().attach(specCpu("idx", path, headerCpu(DIMCpu))).unwrap();
     (dir, sub, IndexId::new("idx"))
 }
-fn request<'a>(
+fn requestCpu<'a>(
     id: &'a IndexId,
     metric: Metric,
     query: &'a [f32],
@@ -857,12 +857,12 @@ fn request<'a>(
 }
 #[test]
 fn scoring_reads_the_index_and_keeps_request_order() {
-    let mut rng = Lcg(3);
-    let rows: Vec<(u64, Vec<f32>)> = (1..=6).map(|i| (i, rng.vector(DIM))).collect();
-    let (_dir, sub, id) = attached(&rows);
-    let lane = cpu_lane();
+    let mut rng = LcgCpuSubengine(3);
+    let rows: Vec<(u64, Vec<f32>)> = (1..=6).map(|i| (i, rng.vector(DIMCpu))).collect();
+    let (_dir, sub, id) = attachedCpu(&rows);
+    let lane = cpu_laneCpu();
     let ctx = CpuContext::new(&sub, &lane);
-    let query = rng.vector(DIM);
+    let query = rng.vector(DIMCpu);
     let entries = [
         EntryId(4),
         EntryId(99),
@@ -874,7 +874,7 @@ fn scoring_reads_the_index_and_keeps_request_order() {
         EntryId(99),
     ];
     for metric in [Metric::Dot, Metric::NegL2Sq] {
-        let result = ctx.score(&request(&id, metric, &query, &entries)).unwrap();
+        let result = ctx.score(&requestCpu(&id, metric, &query, &entries)).unwrap();
         let order: Vec<u64> = result.scored.iter().map(|s| s.entry.0).collect();
         assert_eq!(order, vec![4, 2, 6, 1]);
         assert_eq!(result.absent, vec![EntryId(99), EntryId(77)]);
@@ -882,25 +882,25 @@ fn scoring_reads_the_index_and_keeps_request_order() {
         for scored in &result.scored {
             let row = f16_round(&rows[scored.entry.0 as usize - 1].1);
             let expected = match metric {
-                Metric::Dot => dot_ref(&query, &row),
-                Metric::NegL2Sq => negl2_ref(&query, &row),
+                Metric::Dot => dot_refCpuSubengine(&query, &row),
+                Metric::NegL2Sq => negl2_refCpuSubengine(&query, &row),
             };
-            assert_close(scored.score, expected);
+            assert_closeCpuSubengine(scored.score, expected);
         }
     }
-    let empty = ctx.score(&request(&id, Metric::Dot, &query, &[])).unwrap();
+    let empty = ctx.score(&requestCpu(&id, Metric::Dot, &query, &[])).unwrap();
     assert_eq!(empty, CpuScoreResult::default());
 }
 #[test]
 fn higher_scores_are_better_for_both_metrics() {
-    let rows = vec![(1, vec![1.0; DIM]), (2, vec![0.0; DIM]), (3, vec![- 1.0; DIM])];
-    let (_dir, sub, id) = attached(&rows);
-    let lane = cpu_lane();
+    let rows = vec![(1, vec![1.0; DIMCpu]), (2, vec![0.0; DIMCpu]), (3, vec![- 1.0; DIMCpu])];
+    let (_dir, sub, id) = attachedCpu(&rows);
+    let lane = cpu_laneCpu();
     let ctx = CpuContext::new(&sub, &lane);
-    let query = vec![1.0f32; DIM];
+    let query = vec![1.0f32; DIMCpu];
     let entries = [EntryId(1), EntryId(2), EntryId(3)];
     let by = |metric| -> Vec<f32> {
-        ctx.score(&request(&id, metric, &query, &entries))
+        ctx.score(&requestCpu(&id, metric, &query, &entries))
             .unwrap()
             .scored
             .iter()
@@ -915,54 +915,54 @@ fn higher_scores_are_better_for_both_metrics() {
 }
 #[test]
 fn scoring_validates_in_order() {
-    let rows = vec![(1, vec![0.5; DIM])];
-    let (_dir, sub, id) = attached(&rows);
-    let lane = cpu_lane();
+    let rows = vec![(1, vec![0.5; DIMCpu])];
+    let (_dir, sub, id) = attachedCpu(&rows);
+    let lane = cpu_laneCpu();
     let ctx = CpuContext::new(&sub, &lane);
     let unknown = IndexId::new("nope");
-    let query = vec![1.0f32; DIM];
+    let query = vec![1.0f32; DIMCpu];
     let entries = [EntryId(1)];
     assert!(
-        matches!(ctx.score(& request(& unknown, Metric::Dot, & [], & entries)),
+        matches!(ctx.score(& requestCpu(& unknown, Metric::Dot, & [], & entries)),
         Err(CpuError::UnknownIndex(_)))
     );
     assert!(
-        matches!(ctx.score(& request(& id, Metric::Dot, & [], & entries)),
-        Err(CpuError::QueryDimMismatch { query : 0, row_bytes }) if row_bytes == DIM * 2)
+        matches!(ctx.score(& requestCpu(& id, Metric::Dot, & [], & entries)),
+        Err(CpuError::QueryDimMismatch { query : 0, row_bytes }) if row_bytes == DIMCpu * 2)
     );
     assert!(
-        matches!(ctx.score(& request(& id, Metric::Dot, & query[..DIM - 1], & entries)),
-        Err(CpuError::QueryDimMismatch { query, .. }) if query == DIM - 1)
+        matches!(ctx.score(& requestCpu(& id, Metric::Dot, & query[..DIMCpu - 1], & entries)),
+        Err(CpuError::QueryDimMismatch { query, .. }) if query == DIMCpu - 1)
     );
-    assert!(ctx.score(& request(& id, Metric::Dot, & query, & entries)).is_ok());
-    let dir = TempDir::new();
+    assert!(ctx.score(& requestCpu(& id, Metric::Dot, & query, & entries)).is_ok());
+    let dir = TempDirCpu::new();
     let broken = dir.file("broken.parquet");
     std::fs::write(&broken, b"garbage").unwrap();
-    sub.manager().attach(spec("broken", broken, header(DIM))).unwrap();
+    sub.manager().attach(specCpu("broken", broken, headerCpu(DIMCpu))).unwrap();
     assert!(
-        matches!(ctx.score(& request(& IndexId::new("broken"), Metric::Dot, & [], &
+        matches!(ctx.score(& requestCpu(& IndexId::new("broken"), Metric::Dot, & [], &
         entries)), Err(CpuError::IndexOpen(_)))
     );
 }
 #[test]
 fn scoring_processes_more_rows_than_one_block() {
-    let mut rng = Lcg(5);
+    let mut rng = LcgCpuSubengine(5);
     let total = SCORE_BLOCK_ROWS * 2 + 37;
     let rows: Vec<(u64, Vec<f32>)> = (1..=total as u64)
-        .map(|i| (i, rng.vector(DIM)))
+        .map(|i| (i, rng.vector(DIMCpu)))
         .collect();
-    let (_dir, sub, id) = attached(&rows);
-    let lane = cpu_lane();
+    let (_dir, sub, id) = attachedCpu(&rows);
+    let lane = cpu_laneCpu();
     let ctx = CpuContext::new(&sub, &lane);
-    let query = rng.vector(DIM);
+    let query = rng.vector(DIMCpu);
     let entries: Vec<EntryId> = (1..=total as u64).rev().map(EntryId).collect();
-    let result = ctx.score(&request(&id, Metric::Dot, &query, &entries)).unwrap();
+    let result = ctx.score(&requestCpu(&id, Metric::Dot, &query, &entries)).unwrap();
     assert_eq!(result.scored.len(), total);
     for (scored, expected_id) in result.scored.iter().zip((1..=total as u64).rev()) {
         assert_eq!(scored.entry, EntryId(expected_id));
-        assert_close(
+        assert_closeCpuSubengine(
             scored.score,
-            dot_ref(&query, &f16_round(&rows[expected_id as usize - 1].1)),
+            dot_refCpuSubengine(&query, &f16_round(&rows[expected_id as usize - 1].1)),
         );
     }
 }
@@ -971,30 +971,30 @@ fn malformed_and_absent_entries_are_separated() {
     let sub = sub();
     let id = IndexId::new("idx");
     sub.manager()
-        .attach(spec("idx", PathBuf::from("/nonexistent/idx.parquet"), header(DIM)))
+        .attach(specCpu("idx", PathBuf::from("/nonexistent/idx.parquet"), headerCpu(DIMCpu)))
         .unwrap();
-    let good = f16_bytes(&vec![1.0; DIM]);
+    let good = f16_bytes(&vec![1.0; DIMCpu]);
     inject(
         &sub,
         &id,
-        MockIndex::new(
+        MockIndexCpu::new(
             vec![
                 (1, good.clone()), (2, vec![0u8; 3]), (3, good.iter().chain(& [0u8, 0u8])
                 .copied().collect()), (4, good.clone()),
             ],
         ),
     );
-    let lane = cpu_lane();
+    let lane = cpu_laneCpu();
     let ctx = CpuContext::new(&sub, &lane);
     let entries = [EntryId(2), EntryId(1), EntryId(5), EntryId(3), EntryId(4)];
     let result = ctx
-        .score(&request(&id, Metric::Dot, &vec![1.0; DIM], &entries))
+        .score(&requestCpu(&id, Metric::Dot, &vec![1.0; DIMCpu], &entries))
         .unwrap();
     assert_eq!(result.malformed, vec![EntryId(2), EntryId(3)]);
     assert_eq!(result.absent, vec![EntryId(5)]);
     assert_eq!(
-        result.scored, vec![CpuScored { entry : EntryId(1), score : DIM as f32 },
-        CpuScored { entry : EntryId(4), score : DIM as f32 },]
+        result.scored, vec![CpuScored { entry : EntryId(1), score : DIMCpu as f32 },
+                            CpuScored { entry : EntryId(4), score : DIMCpu as f32 },]
     );
 }
 #[test]
@@ -1002,21 +1002,21 @@ fn scoring_passes_nan_and_inf_of_the_index_through() {
     let sub = sub();
     let id = IndexId::new("idx");
     sub.manager()
-        .attach(spec("idx", PathBuf::from("/nonexistent/idx.parquet"), header(DIM)))
+        .attach(specCpu("idx", PathBuf::from("/nonexistent/idx.parquet"), headerCpu(DIMCpu)))
         .unwrap();
-    let mut with_nan = vec![1.0f32; DIM];
+    let mut with_nan = vec![1.0f32; DIMCpu];
     with_nan[2] = f32::NAN;
-    let mut with_inf = vec![1.0f32; DIM];
+    let mut with_inf = vec![1.0f32; DIMCpu];
     with_inf[0] = f32::INFINITY;
     inject(
         &sub,
         &id,
-        MockIndex::new(vec![(1, f16_bytes(& with_nan)), (2, f16_bytes(& with_inf))]),
+        MockIndexCpu::new(vec![(1, f16_bytes(& with_nan)), (2, f16_bytes(& with_inf))]),
     );
-    let lane = cpu_lane();
+    let lane = cpu_laneCpu();
     let ctx = CpuContext::new(&sub, &lane);
     let result = ctx
-        .score(&request(&id, Metric::Dot, &vec![1.0; DIM], &[EntryId(1), EntryId(2)]))
+        .score(&requestCpu(&id, Metric::Dot, &vec![1.0; DIMCpu], &[EntryId(1), EntryId(2)]))
         .unwrap();
     assert!(result.scored[0].score.is_nan());
     assert_eq!(result.scored[1].score, f32::INFINITY);
@@ -1041,7 +1041,7 @@ impl CpuPayload for ScoreJob {
     fn execute_batch(batch: ExecBatch<Self>, ctx: &CpuContext<'_>) {
         for job in batch.tasks {
             let result = ctx
-                .score(&request(&job.index, Metric::Dot, &job.query, &job.entries))
+                .score(&requestCpu(&job.index, Metric::Dot, &job.query, &job.entries))
                 .map_err(|e| e.to_string());
             lock(&job.log).push((job.id, thread::current().id(), result));
         }
@@ -1069,7 +1069,7 @@ fn job(id: u32, index: &IndexId, log: &JobLog, key: Option<&str>) -> ScoreJob {
     ScoreJob {
         id,
         index: index.clone(),
-        query: vec![1.0; DIM],
+        query: vec![1.0; DIMCpu],
         entries: vec![EntryId(1), EntryId(2)],
         key: key.map(|k| BatchKey(k.to_string())),
         log: Arc::clone(log),
@@ -1077,8 +1077,8 @@ fn job(id: u32, index: &IndexId, log: &JobLog, key: Option<&str>) -> ScoreJob {
 }
 #[test]
 fn runner_executes_the_whole_batch_synchronously_on_the_calling_thread() {
-    let rows = vec![(1, vec![1.0; DIM]), (2, vec![0.5; DIM])];
-    let (_dir, sub, id) = attached(&rows);
+    let rows = vec![(1, vec![1.0; DIMCpu]), (2, vec![0.5; DIMCpu])];
+    let (_dir, sub, id) = attachedCpu(&rows);
     let runner = cpu_runner::<ScoreJob>(Arc::clone(&sub));
     let log: JobLog = Arc::new(Mutex::new(Vec::new()));
     let mut batch = ExecBatch {
@@ -1086,7 +1086,7 @@ fn runner_executes_the_whole_batch_synchronously_on_the_calling_thread() {
         spans: Vec::new(),
         batches: None,
     };
-    let mut lane = cpu_lane();
+    let mut lane = cpu_laneCpu();
     assert_eq!(runner.run(& mut lane, & mut batch), Launch::Finished);
     assert!(batch.tasks.is_empty());
     let log = lock(&log);
@@ -1095,14 +1095,14 @@ fn runner_executes_the_whole_batch_synchronously_on_the_calling_thread() {
         assert_eq!(* thread_id, thread::current().id());
         let scored = &result.as_ref().unwrap().scored;
         assert_eq!(scored.len(), 2);
-        assert_close(scored[0].score, DIM as f64);
-        assert_close(scored[1].score, DIM as f64 * 0.5);
+        assert_closeCpuSubengine(scored[0].score, DIMCpu as f64);
+        assert_closeCpuSubengine(scored[1].score, DIMCpu as f64 * 0.5);
     }
 }
 #[test]
 fn lane_resource_has_one_lane_per_topology_lane_and_runs_claims() {
-    let rows = vec![(1, vec![1.0; DIM]), (2, vec![0.5; DIM])];
-    let (_dir, sub, id) = attached(&rows);
+    let rows = vec![(1, vec![1.0; DIMCpu]), (2, vec![0.5; DIMCpu])];
+    let (_dir, sub, id) = attachedCpu(&rows);
     let topology = NotificationTopology::new(1, Arc::new(|| {}));
     let own: Arc<Queue<JobMeta, ScoreJob, (), ()>> = Arc::new(Queue::new());
     let make_cfg = |device| LaneResourceConfig {
@@ -1134,7 +1134,7 @@ fn lane_resource_has_one_lane_per_topology_lane_and_runs_claims() {
     let tickets: Vec<_> = (1..=3)
         .map(|i| own.push(meta(), job(i, &id, &log, Some("k"))))
         .collect();
-    let registry = Arc::new(ResourceRegistry::new(config().lifecycle));
+    let registry = Arc::new(ResourceRegistry::new(configCpu().lifecycle));
     struct Once(Mutex<Option<Arc<LaneResource<JobMeta, ScoreJob>>>>);
     impl crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::a::resource_lifecycle::ResourceLoader<
         LaneResource<JobMeta, ScoreJob>,
@@ -1162,15 +1162,15 @@ fn lane_resource_has_one_lane_per_topology_lane_and_runs_claims() {
     let resource = Arc::clone(lease.handle());
     let claim = own.take().expect("queue is empty");
     resource.execute(claim, lease);
-    assert!(tickets.iter().all(| t | t.state() == State::Succeeded));
+    assert!(tickets.iter().all(| t | t.state() == StateQueue::Succeeded));
     let mut ids: Vec<u32> = lock(&log).iter().map(|(id, _, _)| *id).collect();
     ids.sort();
     assert_eq!(ids, vec![1, 2, 3]);
     assert_eq!(resource.idle_lanes(), 4);
 }
 #[derive(Debug)]
-struct MemBackend(Mutex<Vec<u8>>);
-impl RegionBackend for MemBackend {
+struct MemBackendCpu(Mutex<Vec<u8>>);
+impl RegionBackend for MemBackendCpu {
     fn len(&self) -> usize {
         lock(&self.0).len()
     }
@@ -1183,10 +1183,10 @@ impl RegionBackend for MemBackend {
         Ok(())
     }
 }
-fn tensor(shape: &[usize], dtype: DType) -> TensorRef {
+fn tensorCpu(shape: &[usize], dtype: DType) -> TensorRef {
     let layout = Layout::contiguous(shape, dtype);
     let region = AccessRegion::new(
-        Arc::new(MemBackend(Mutex::new(vec![0; layout.byte_len()]))),
+        Arc::new(MemBackendCpu(Mutex::new(vec![0; layout.byte_len()]))),
     );
     TensorRef::new(region, layout).unwrap()
 }
@@ -1210,12 +1210,12 @@ fn embed(ctx: &CpuContext<'_>, model: &ModelId, texts: &[&str]) -> Vec<Vec<f32>>
         }
     }
     let rows = texts.len();
-    let input = tensor(&[2, rows, seq], DType::U32);
+    let input = tensorCpu(&[2, rows, seq], DType::U32);
     let bytes: Vec<u8> = ids.iter().chain(&mask).flat_map(|v| v.to_le_bytes()).collect();
     input.region().write(0, &bytes).unwrap();
     let encoder = ctx.encoder(model).unwrap();
     let dimension = encoder.handle().encoder().output_dim();
-    let output = tensor(&[rows, dimension], DType::F16);
+    let output = tensorCpu(&[rows, dimension], DType::F16);
     encoder.release(Instant::now());
     ctx.encode(model, &input, &output, rows, seq).unwrap();
     let mut raw = vec![0u8; rows * dimension * 2];
@@ -1232,12 +1232,12 @@ fn embed(ctx: &CpuContext<'_>, model: &ModelId, texts: &[&str]) -> Vec<Vec<f32>>
 fn encoding_and_scoring_work_end_to_end_with_the_real_model() {
     let Some(dir) = e5_dir() else { return };
     let models = Arc::new(ModelRegistry::with_builtin());
-    let sub = sub_with(config(), models);
+    let sub = sub_with(configCpu(), models);
     let model = ModelId::new("e5");
     let descriptor = ModelDescriptor::e5_small_default(&dir, DType::F16);
     let dimension = descriptor.dimension;
-    sub.register_model(model.clone(), setup(descriptor.clone())).unwrap();
-    let lane = cpu_lane();
+    sub.register_model(model.clone(), setupCpu(descriptor.clone())).unwrap();
+    let lane = cpu_laneCpu();
     let ctx = CpuContext::new(&sub, &lane);
     assert!(! sub.is_loaded(ResourceKind::Encoder, Some(& model)));
     let passages = [
@@ -1254,9 +1254,9 @@ fn encoding_and_scoring_work_end_to_end_with_the_real_model() {
         let norm: f32 = v.iter().map(|x| x * x).sum::<f32>().sqrt();
         assert!((norm - 1.0).abs() < 0.01, "norm {norm}");
     }
-    let dir_index = TempDir::new();
+    let dir_index = TempDirCpu::new();
     let path = dir_index.file("index.parquet");
-    let head = header(dimension);
+    let head = headerCpu(dimension);
     let rows: Vec<(u64, Vec<f32>)> = vectors
         .iter()
         .enumerate()
@@ -1264,7 +1264,7 @@ fn encoding_and_scoring_work_end_to_end_with_the_real_model() {
         .collect();
     write_index(&path, &head, &rows);
     let id = IndexId::new("docs");
-    sub.manager().attach(spec("docs", path, head)).unwrap();
+    sub.manager().attach(specCpu("docs", path, head)).unwrap();
     let query = embed(
             &ctx,
             &model,
@@ -1272,7 +1272,7 @@ fn encoding_and_scoring_work_end_to_end_with_the_real_model() {
         )
         .remove(0);
     let entries = [EntryId(1), EntryId(2), EntryId(3)];
-    let result = ctx.score(&request(&id, Metric::Dot, &query, &entries)).unwrap();
+    let result = ctx.score(&requestCpu(&id, Metric::Dot, &query, &entries)).unwrap();
     let best = result.scored.iter().max_by(|a, b| a.score.total_cmp(&b.score)).unwrap();
     assert_eq!(best.entry, EntryId(1));
     let evicted = sub.evict_expired(Instant::now() + Duration::from_secs(31));
@@ -1286,14 +1286,14 @@ fn encode_reports_precheck_violations_without_running() {
     let sub = sub();
     let model = ModelId::new("e5");
     sub.register_model(
-            model.clone(),
-            setup(ModelDescriptor::e5_small_default(&dir, DType::F16)),
+        model.clone(),
+        setupCpu(ModelDescriptor::e5_small_default(&dir, DType::F16)),
         )
         .unwrap();
-    let lane = cpu_lane();
+    let lane = cpu_laneCpu();
     let ctx = CpuContext::new(&sub, &lane);
-    let input = tensor(&[2, 1, 4], DType::U32);
-    let wrong_output = tensor(&[1, 3], DType::F16);
+    let input = tensorCpu(&[2, 1, 4], DType::U32);
+    let wrong_output = tensorCpu(&[1, 3], DType::F16);
     let result = ctx.encode(&model, &input, &wrong_output, 1, 4);
     assert!(matches!(result, Err(CpuError::Encoder(EncoderError::Incompatible { .. }))));
     let mut untouched = vec![0u8; 6];

@@ -12,7 +12,7 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::device_
     DeviceHandle, Event, Lane, LaneConfig, LaneKind,
 };
 use crate::resident::_d::_c::_b::_a::_9::_8::subengine_loop::IterationOutcome;
-fn assert_send_sync<T: Send + Sync>() {}
+fn assert_send_syncSubengine<T: Send + Sync>() {}
 struct StubSubengine {
     name: &'static str,
     starts: AtomicUsize,
@@ -66,13 +66,13 @@ fn lane_with_tag(tag: u64) -> FinishedLane {
         via: TakenVia::Callback,
     }
 }
-struct Fixture {
+struct FixtureSubengineTest {
     handle: SubengineHandle,
     builds: Arc<AtomicUsize>,
     pulls: Arc<AtomicUsize>,
     handled: Arc<std::sync::Mutex<Vec<u64>>>,
 }
-fn fixture(device: DeviceKind, owned_tag: u64) -> Fixture {
+fn fixtureSubengine(device: DeviceKind, owned_tag: u64) -> FixtureSubengineTest {
     let builds = Arc::new(AtomicUsize::new(0));
     let pulls = Arc::new(AtomicUsize::new(0));
     let handled = Arc::new(std::sync::Mutex::new(Vec::new()));
@@ -89,7 +89,7 @@ fn fixture(device: DeviceKind, owned_tag: u64) -> Fixture {
             Err(lane)
         }
     });
-    Fixture {
+    FixtureSubengineTest {
         handle: SubengineHandle::new(stub("stub"), device, feeds, router),
         builds,
         pulls,
@@ -98,12 +98,12 @@ fn fixture(device: DeviceKind, owned_tag: u64) -> Fixture {
 }
 #[test]
 fn handle_is_send_and_sync() {
-    assert_send_sync::<SubengineHandle>();
+    assert_send_syncSubengine::<SubengineHandle>();
 }
 #[test]
 fn exposes_device_kind() {
-    assert_eq!(fixture(DeviceKind::Gpu, 1).handle.device(), DeviceKind::Gpu);
-    assert_eq!(fixture(DeviceKind::Cpu, 1).handle.device(), DeviceKind::Cpu);
+    assert_eq!(fixtureSubengine(DeviceKind::Gpu, 1).handle.device(), DeviceKind::Gpu);
+    assert_eq!(fixtureSubengine(DeviceKind::Cpu, 1).handle.device(), DeviceKind::Cpu);
 }
 #[test]
 fn subengine_is_the_wrapped_instance_and_forwarded_unchanged() {
@@ -119,7 +119,7 @@ fn subengine_is_the_wrapped_instance_and_forwarded_unchanged() {
 }
 #[test]
 fn feeds_for_worker_builds_a_fresh_set_per_call() {
-    let fx = fixture(DeviceKind::Gpu, 1);
+    let fx = fixtureSubengine(DeviceKind::Gpu, 1);
     assert_eq!(fx.builds.load(Ordering::SeqCst), 0);
     let first = fx.handle.feeds_for_worker();
     let second = fx.handle.feeds_for_worker();
@@ -129,7 +129,7 @@ fn feeds_for_worker_builds_a_fresh_set_per_call() {
 }
 #[test]
 fn feeds_of_different_workers_share_the_same_underlying_state() {
-    let fx = fixture(DeviceKind::Cpu, 1);
+    let fx = fixtureSubengine(DeviceKind::Cpu, 1);
     let mut a = fx.handle.feeds_for_worker();
     let mut b = fx.handle.feeds_for_worker();
     let now = Instant::now();
@@ -147,13 +147,13 @@ fn empty_feed_set_is_allowed() {
 }
 #[test]
 fn owned_lane_is_handled() {
-    let fx = fixture(DeviceKind::Gpu, 7);
+    let fx = fixtureSubengine(DeviceKind::Gpu, 7);
     assert!(fx.handle.on_finished(lane_with_tag(7)).is_ok());
     assert_eq!(* fx.handled.lock().unwrap(), vec![7]);
 }
 #[test]
 fn foreign_lane_is_returned_unchanged() {
-    let fx = fixture(DeviceKind::Gpu, 7);
+    let fx = fixtureSubengine(DeviceKind::Gpu, 7);
     let back = fx.handle.on_finished(lane_with_tag(9)).err().unwrap();
     assert_eq!(back.tag, 9);
     assert_eq!(back.via, TakenVia::Callback);
@@ -162,15 +162,15 @@ fn foreign_lane_is_returned_unchanged() {
 }
 #[test]
 fn lane_is_offered_to_the_next_handle_after_rejection() {
-    let first = fixture(DeviceKind::Gpu, 1);
-    let second = fixture(DeviceKind::Gpu, 2);
+    let first = fixtureSubengine(DeviceKind::Gpu, 1);
+    let second = fixtureSubengine(DeviceKind::Gpu, 2);
     let lane = first.handle.on_finished(lane_with_tag(2)).err().unwrap();
     assert!(second.handle.on_finished(lane).is_ok());
     assert_eq!(* second.handled.lock().unwrap(), vec![2]);
 }
 #[test]
 fn usable_concurrently_from_many_threads() {
-    let fx = Arc::new(fixture(DeviceKind::Gpu, 5));
+    let fx = Arc::new(fixtureSubengine(DeviceKind::Gpu, 5));
     let joins: Vec<_> = (0..4)
         .map(|_| {
             let fx = fx.clone();

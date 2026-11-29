@@ -77,10 +77,10 @@ fn concurrent_notifications_are_not_lost() {
     assert_eq!(count.load(Ordering::SeqCst), 800);
 }
 
-fn assert_send_sync<T: Send + Sync>() {}
+fn assert_send_syncNotification<T: Send + Sync>() {}
 
 #[test]
-fn types_are_send_sync() {
-    assert_send_sync::<SubengineNotifier>();
-    assert_send_sync::<NotificationTopology>();
+fn types_are_send_syncNotification() {
+    assert_send_syncNotification::<SubengineNotifier>();
+    assert_send_syncNotification::<NotificationTopology>();
 }

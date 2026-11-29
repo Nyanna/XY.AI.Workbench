@@ -37,7 +37,7 @@ pub trait AdviceTarget: Send + Sync {
     fn advise(&self, advice: Advice, range: PageRange) -> Result<(), AdviceError>;
 }
 /// Validation only: start<=end, end<=len.
-pub fn check_range(range: PageRange, len: u64) -> Result<(), AdviceError> {
+pub fn check_rangePage(range: PageRange, len: u64) -> Result<(), AdviceError> {
     if range.start > range.end {
         return Err(AdviceError::StartAfterEnd {
             start: range.start,
@@ -58,7 +58,7 @@ pub fn advise(
     advice: Advice,
     range: PageRange,
 ) -> Result<(), AdviceError> {
-    check_range(range, target.len())?;
+    check_rangePage(range, target.len())?;
     if range.start == range.end {
         return Ok(());
     }

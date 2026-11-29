@@ -3,7 +3,7 @@ use std::path::Path;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::b::embedding_task::Precision as EmbeddingPrecision;
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::a::resource_requirements::IndexId;
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncExpander() {
     fn assert_shareable<T: Send + Sync + 'static>() {}
     assert_shareable::<TaskSpec>();
     assert_shareable::<SimilaritySpec>();
@@ -14,10 +14,10 @@ fn types_are_send_sync() {
     assert_shareable::<PlannedOperation>();
     assert_shareable::<OperationConfig>();
     assert_shareable::<ConfigError>();
-    assert_shareable::<ExpandError>();
+    assert_shareable::<ExpandErrorExpander>();
 }
 const MODEL: &str = "e5";
-fn descriptor() -> ModelDescriptor {
+fn descriptorExpander() -> ModelDescriptor {
     ModelDescriptor::e5_small_default(Path::new("/tmp/model"), DType::F16)
 }
 fn models_with(descriptor: ModelDescriptor) -> ModelDescriptors {
@@ -26,7 +26,7 @@ fn models_with(descriptor: ModelDescriptor) -> ModelDescriptors {
     map
 }
 fn models() -> ModelDescriptors {
-    models_with(descriptor())
+    models_with(descriptorExpander())
 }
 fn embedding(mode: EmbeddingMode, target: Option<&str>) -> TaskSpec {
     TaskSpec::Embedding {
@@ -54,7 +54,7 @@ fn cross_encoder_caps() -> CapabilitySet {
 fn kinds(ops: &[PlannedOperation]) -> Vec<OperationKind> {
     ops.iter().map(PlannedOperation::kind).collect()
 }
-fn idle(devices: &[DeviceKind]) -> IdleNotification {
+fn idleExpander(devices: &[DeviceKind]) -> IdleNotification {
     IdleNotification {
         idle_devices: devices.to_vec(),
     }
@@ -67,7 +67,7 @@ fn run_embedding(
 }
 #[test]
 fn descriptor_values_reach_operation_configs() {
-    let mut d = descriptor();
+    let mut d = descriptorExpander();
     d.pooling = Pooling::Cls;
     d.normalization = Normalization::None;
     d.storage_dtype = DType::F32;
@@ -156,7 +156,7 @@ fn embedding_modes_yield_distinct_descriptors() {
 }
 #[test]
 fn embedding_without_pooling_keeps_token_vectors() {
-    let mut cfg = descriptor();
+    let mut cfg = descriptorExpander();
     cfg.pooling = Pooling::PerToken;
     let ops = expand(
             &embedding(EmbeddingMode::Query, Some("idx")),
@@ -172,7 +172,7 @@ fn embedding_without_pooling_keeps_token_vectors() {
 }
 #[test]
 fn embedding_without_normalization_skips_l2() {
-    let mut cfg = descriptor();
+    let mut cfg = descriptorExpander();
     cfg.normalization = Normalization::None;
     let ops = expand(
             &embedding(EmbeddingMode::Query, Some("idx")),
@@ -188,7 +188,7 @@ fn embedding_without_normalization_skips_l2() {
 }
 #[test]
 fn embedding_minimal_chain_has_two_operations() {
-    let mut cfg = descriptor();
+    let mut cfg = descriptorExpander();
     cfg.pooling = Pooling::PerToken;
     cfg.normalization = Normalization::None;
     let ops = expand(
@@ -211,7 +211,7 @@ fn embedding_without_target_index_has_no_write() {
 #[test]
 fn embedding_unknown_model_id_conversion_is_verbatim() {
     let mut map = ModelDescriptors::new();
-    map.insert("org/Model-1".to_string(), descriptor());
+    map.insert("org/Model-1".to_string(), descriptorExpander());
     let spec = TaskSpec::Embedding {
         task: EmbeddingTask::new(
             "hello".to_string(),
@@ -231,10 +231,10 @@ fn embedding_unknown_model_id_conversion_is_verbatim() {
 fn encoder_environment_follows_idle_devices() {
     let spec = embedding(EmbeddingMode::Query, Some("idx"));
     let cases: Vec<(Option<IdleNotification>, ExecutionEnvironment)> = vec![
-        (None, ExecutionEnvironment::Any), (Some(idle(& [])), ExecutionEnvironment::Any),
-        (Some(idle(& [DeviceKind::Gpu])), ExecutionEnvironment::GpuOnly), (Some(idle(&
+        (None, ExecutionEnvironment::Any), (Some(idleExpander(& [])), ExecutionEnvironment::Any),
+        (Some(idleExpander(& [DeviceKind::Gpu])), ExecutionEnvironment::GpuOnly), (Some(idleExpander(&
         [DeviceKind::Gpu, DeviceKind::Gpu])), ExecutionEnvironment::GpuOnly,),
-        (Some(idle(& [DeviceKind::Cpu])), ExecutionEnvironment::CpuOnly), (Some(idle(&
+        (Some(idleExpander(& [DeviceKind::Cpu])), ExecutionEnvironment::CpuOnly), (Some(idleExpander(&
         [DeviceKind::Cpu, DeviceKind::Gpu])), ExecutionEnvironment::Any,),
     ];
     for (notification, expected) in cases {
@@ -307,7 +307,7 @@ fn top_k_is_clamped_to_u32() {
 #[test]
 fn similarity_ignores_idle_notification() {
     let spec = similarity(ScorerChoice::Vector(Scoring::Cosine), 3);
-    let gpu = idle(&[DeviceKind::Gpu]);
+    let gpu = idleExpander(&[DeviceKind::Gpu]);
     let ops = expand(&spec, &models(), &CapabilitySet::new(), Some(&gpu)).unwrap();
     assert!(
         ops.iter().all(| o | o.resource().environment() == ExecutionEnvironment::Any)
@@ -351,10 +351,10 @@ fn cross_encoder_chain() {
 fn cross_encoder_unavailable() {
     let spec = similarity(ScorerChoice::CrossEncoder("other".to_string()), 4);
     let err = expand(&spec, &models(), &cross_encoder_caps(), None).unwrap_err();
-    assert_eq!(err, ExpandError::ScoringUnavailable { scorer : "other".to_string() });
+    assert_eq!(err, ExpandErrorExpander::ScoringUnavailable { scorer : "other".to_string() });
     assert_eq!(err.to_string(), "Scoring-Verfahren nicht verfügbar: other");
     let err = expand(&spec, &models(), &CapabilitySet::new(), None).unwrap_err();
-    assert!(matches!(err, ExpandError::ScoringUnavailable { .. }));
+    assert!(matches!(err, ExpandErrorExpander::ScoringUnavailable { .. }));
 }
 #[test]
 fn cross_encoder_requires_the_dedicated_axis() {
@@ -368,7 +368,7 @@ fn zero_top_k_is_rejected_for_both_scorers() {
     let cross = similarity(ScorerChoice::CrossEncoder("minilm".to_string()), 0);
     for spec in [vector, cross] {
         let err = expand(&spec, &models(), &cross_encoder_caps(), None).unwrap_err();
-        assert_eq!(err, ExpandError::Config(ConfigError::ZeroTopK));
+        assert_eq!(err, ExpandErrorExpander::Config(ConfigError::ZeroTopK));
         assert_eq!(
             err.to_string(), "Konfigurationsfehler: top_k muss größer als 0 sein"
         );
@@ -384,7 +384,7 @@ fn unknown_model_for_embedding_and_similarity() {
             None,
         )
         .unwrap_err();
-    assert_eq!(err, ExpandError::UnknownModel { model : MODEL.to_string() });
+    assert_eq!(err, ExpandErrorExpander::UnknownModel { model : MODEL.to_string() });
     assert_eq!(err.to_string(), "unbekanntes Modell: e5");
     let err = expand(
             &similarity(ScorerChoice::Vector(Scoring::Cosine), 3),
@@ -393,7 +393,7 @@ fn unknown_model_for_embedding_and_similarity() {
             None,
         )
         .unwrap_err();
-    assert!(matches!(err, ExpandError::UnknownModel { .. }));
+    assert!(matches!(err, ExpandErrorExpander::UnknownModel { .. }));
 }
 #[test]
 fn foreign_task_kind() {
@@ -402,7 +402,7 @@ fn foreign_task_kind() {
     };
     let err = expand(&spec, &models(), &CapabilitySet::new(), None).unwrap_err();
     assert_eq!(
-        err, ExpandError::ForeignTaskKind { expected : "Embedding/Similarity"
+        err, ExpandErrorExpander::ForeignTaskKind { expected : "Embedding/Similarity"
         .to_string(), got : "Rerank".to_string() }
     );
     assert_eq!(
@@ -418,22 +418,22 @@ fn check_order_kind_then_model_then_top_k_then_scorer() {
     };
     assert!(
         matches!(expand(& foreign, & empty, & CapabilitySet::new(), None),
-        Err(ExpandError::ForeignTaskKind { .. }))
+        Err(ExpandErrorExpander::ForeignTaskKind { .. }))
     );
     let bad = similarity(ScorerChoice::CrossEncoder("nope".to_string()), 0);
     assert!(
         matches!(expand(& bad, & empty, & CapabilitySet::new(), None),
-        Err(ExpandError::UnknownModel { .. }))
+        Err(ExpandErrorExpander::UnknownModel { .. }))
     );
     assert_eq!(
         expand(& bad, & models(), & CapabilitySet::new(), None).unwrap_err(),
-        ExpandError::Config(ConfigError::ZeroTopK)
+        ExpandErrorExpander::Config(ConfigError::ZeroTopK)
     );
 }
 #[test]
 fn expand_is_pure() {
     let spec = embedding(EmbeddingMode::Query, Some("idx"));
-    let gpu = idle(&[DeviceKind::Gpu]);
+    let gpu = idleExpander(&[DeviceKind::Gpu]);
     let a = run_embedding(&spec, Some(&gpu));
     let b = run_embedding(&spec, Some(&gpu));
     assert_eq!(a, b);
@@ -450,7 +450,7 @@ fn descriptors_are_usable_as_keys() {
     assert_eq!(set.len(), ops.len());
 }
 #[test]
-fn concurrent_calls_agree() {
+fn concurrent_calls_agreeExpander() {
     let spec = std::sync::Arc::new(embedding(EmbeddingMode::Passage, Some("idx")));
     let models = std::sync::Arc::new(models());
     let caps = std::sync::Arc::new(CapabilitySet::new());
@@ -468,6 +468,6 @@ fn concurrent_calls_agree() {
 #[test]
 fn error_types_implement_error() {
     fn assert_error<E: std::error::Error>() {}
-    assert_error::<ExpandError>();
+    assert_error::<ExpandErrorExpander>();
     assert_error::<ConfigError>();
 }

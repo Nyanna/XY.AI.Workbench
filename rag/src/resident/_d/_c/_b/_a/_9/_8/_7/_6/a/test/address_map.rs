@@ -11,19 +11,19 @@ use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::layout:
 #[test]
 fn address_map_types_are_send_sync() {
     fn check<T: Send + Sync>() {}
-    check::<Entry>();
+    check::<EntryAddress>();
     check::<AddressMap>();
     check::<MappingStore>();
     check::<SegmentId>();
     check::<MapError>();
 }
-const SLOT_BYTES: u64 = 512;
-fn entry_at(id: u64, offset: u64, slots: u32) -> Entry {
+const SLOT_BYTESAddress: u64 = 512;
+fn entry_atAddress(id: u64, offset: u64, slots: u32) -> EntryAddress {
     let region = RegionHandle::new(
-            ArenaKind::IndexSegments,
-            offset,
-            u64::from(slots) * SLOT_BYTES,
-            Generation(1),
+        ArenaKind::IndexSegments,
+        offset,
+        u64::from(slots) * SLOT_BYTESAddress,
+        Generation(1),
         )
         .unwrap();
     let view = SegmentView::new(
@@ -37,59 +37,59 @@ fn entry_at(id: u64, offset: u64, slots: u32) -> Entry {
         .unwrap();
     let states = Arc::new(SlotStates::new(&view));
     let assignment = Arc::new(SlotAssignment::fixed(&view, Addr(offset)).unwrap());
-    Entry::new(SegmentId(id), view, Addr(offset), states, assignment).unwrap()
+    EntryAddress::new(SegmentId(id), view, Addr(offset), states, assignment).unwrap()
 }
 #[test]
 fn entry_range_and_slot_at() {
-    let e = entry_at(1, 1000, 3);
-    assert_eq!(e.range(), 1000..1000 + 3 * SLOT_BYTES);
+    let e = entry_atAddress(1, 1000, 3);
+    assert_eq!(e.range(), 1000..1000 + 3 * SLOT_BYTESAddress);
     assert_eq!(e.slot_at(999), None);
-    assert_eq!(e.slot_at(1000), Some(Slot(0)));
-    assert_eq!(e.slot_at(1000 + SLOT_BYTES - 1), Some(Slot(0)));
-    assert_eq!(e.slot_at(1000 + SLOT_BYTES), Some(Slot(1)));
-    assert_eq!(e.slot_at(1000 + 3 * SLOT_BYTES), None);
+    assert_eq!(e.slot_at(1000), Some(SlotKernel(0)));
+    assert_eq!(e.slot_at(1000 + SLOT_BYTESAddress - 1), Some(SlotKernel(0)));
+    assert_eq!(e.slot_at(1000 + SLOT_BYTESAddress), Some(SlotKernel(1)));
+    assert_eq!(e.slot_at(1000 + 3 * SLOT_BYTESAddress), None);
     assert_eq!(e.id(), SegmentId(1));
     assert_eq!(e.device_base(), Addr(1000));
 }
 #[test]
 fn entry_range_at_arena_end() {
     let region = RegionHandle::new(
-            ArenaKind::IndexSegments,
-            u64::MAX - SLOT_BYTES,
-            SLOT_BYTES,
-            Generation(0),
+        ArenaKind::IndexSegments,
+        u64::MAX - SLOT_BYTESAddress,
+        SLOT_BYTESAddress,
+        Generation(0),
         )
         .unwrap();
     let view = SegmentView::new(region, 1, SlotClass::C32, 4, DType::F32, Generation(0))
         .unwrap();
     let states = Arc::new(SlotStates::new(&view));
     let assignment = Arc::new(SlotAssignment::fixed(&view, Addr(0)).unwrap());
-    let e = Entry::new(SegmentId(1), view, Addr(0), states, assignment).unwrap();
+    let e = EntryAddress::new(SegmentId(1), view, Addr(0), states, assignment).unwrap();
     assert_eq!(e.range().end, u64::MAX);
     assert_eq!(e.slot_at(u64::MAX), None);
 }
 #[test]
 fn add_errors_in_order_and_unchanged() {
     let mut m = AddressMap::new(0);
-    assert_eq!(m.add(entry_at(1, 0, 0)), Err(MapError::EmptySegment));
-    m.add(entry_at(1, 1024, 2)).unwrap();
-    assert_eq!(m.add(entry_at(1, 0, 0)), Err(MapError::EmptySegment));
-    assert_eq!(m.add(entry_at(1, 8192, 1)), Err(MapError::DuplicateId(SegmentId(1))));
+    assert_eq!(m.add(entry_atAddress(1, 0, 0)), Err(MapError::EmptySegment));
+    m.add(entry_atAddress(1, 1024, 2)).unwrap();
+    assert_eq!(m.add(entry_atAddress(1, 0, 0)), Err(MapError::EmptySegment));
+    assert_eq!(m.add(entry_atAddress(1, 8192, 1)), Err(MapError::DuplicateId(SegmentId(1))));
     assert_eq!(
-        m.add(entry_at(2, 1024 + 512, 2)), Err(MapError::Overlap { with : SegmentId(1) })
+        m.add(entry_atAddress(2, 1024 + 512, 2)), Err(MapError::Overlap { with : SegmentId(1) })
     );
     assert_eq!(
-        m.add(entry_at(2, 512, 2)), Err(MapError::Overlap { with : SegmentId(1) })
+        m.add(entry_atAddress(2, 512, 2)), Err(MapError::Overlap { with : SegmentId(1) })
     );
-    assert_eq!(m.add(entry_at(2, 0, 8)), Err(MapError::Overlap { with : SegmentId(1) }));
+    assert_eq!(m.add(entry_atAddress(2, 0, 8)), Err(MapError::Overlap { with : SegmentId(1) }));
     assert_eq!(m.len(), 1);
 }
 #[test]
 fn adjacent_allowed_and_sorted() {
     let mut m = AddressMap::new(0);
-    m.add(entry_at(3, 2048, 2)).unwrap();
-    m.add(entry_at(1, 0, 2)).unwrap();
-    m.add(entry_at(2, 1024, 2)).unwrap();
+    m.add(entry_atAddress(3, 2048, 2)).unwrap();
+    m.add(entry_atAddress(1, 0, 2)).unwrap();
+    m.add(entry_atAddress(2, 1024, 2)).unwrap();
     let ids: Vec<u64> = m.segments().iter().map(|e| e.id().0).collect();
     assert_eq!(ids, vec![1, 2, 3]);
     assert_eq!(m.len(), 3);
@@ -98,8 +98,8 @@ fn adjacent_allowed_and_sorted() {
 #[test]
 fn lookup_and_get() {
     let mut m = AddressMap::new(0);
-    m.add(entry_at(1, 1024, 2)).unwrap();
-    m.add(entry_at(2, 4096, 2)).unwrap();
+    m.add(entry_atAddress(1, 1024, 2)).unwrap();
+    m.add(entry_atAddress(2, 4096, 2)).unwrap();
     assert!(m.lookup(1023).is_none());
     assert_eq!(m.lookup(1024).unwrap().id(), SegmentId(1));
     assert_eq!(m.lookup(2047).unwrap().id(), SegmentId(1));
@@ -112,8 +112,8 @@ fn lookup_and_get() {
 #[test]
 fn remove_behaviour() {
     let mut m = AddressMap::new(0);
-    m.add(entry_at(1, 0, 2)).unwrap();
-    m.add(entry_at(2, 1024, 2)).unwrap();
+    m.add(entry_atAddress(1, 0, 2)).unwrap();
+    m.add(entry_atAddress(2, 1024, 2)).unwrap();
     assert!(m.remove(SegmentId(1)));
     assert!(! m.remove(SegmentId(1)));
     assert_eq!(m.len(), 1);
@@ -122,9 +122,9 @@ fn remove_behaviour() {
 #[test]
 fn copy_on_write_isolation() {
     let mut m = AddressMap::new(0);
-    m.add(entry_at(1, 0, 2)).unwrap();
+    m.add(entry_atAddress(1, 0, 2)).unwrap();
     let snap = m.clone();
-    m.add(entry_at(2, 1024, 2)).unwrap();
+    m.add(entry_atAddress(2, 1024, 2)).unwrap();
     assert_eq!(snap.len(), 1);
     assert_eq!(m.len(), 2);
     let mut s2 = m.successor().unwrap();
@@ -135,7 +135,7 @@ fn copy_on_write_isolation() {
 #[test]
 fn epoch_rules() {
     let mut m = AddressMap::new(5);
-    m.add(entry_at(1, 0, 1)).unwrap();
+    m.add(entry_atAddress(1, 0, 1)).unwrap();
     assert_eq!(m.epoch(), 5);
     m.remove(SegmentId(1));
     assert_eq!(m.epoch(), 5);
@@ -147,15 +147,15 @@ fn epoch_rules() {
 #[test]
 fn shared_bindings_across_epochs() {
     let mut m = AddressMap::new(0);
-    let e = entry_at(1, 0, 2);
+    let e = entry_atAddress(1, 0, 2);
     m.add(e.clone()).unwrap();
     let next = m.successor().unwrap();
     let r = EntryRef {
         entry: EntryId(7),
         section: 0,
     };
-    e.assignment().bind(Slot(0), r).unwrap();
-    let seen = next.get(SegmentId(1)).unwrap().assignment().lookup(Slot(0));
+    e.assignment().bind(SlotKernel(0), r).unwrap();
+    let seen = next.get(SegmentId(1)).unwrap().assignment().lookup(SlotKernel(0));
     assert_eq!(seen, Some(r));
     assert!(
         Arc::ptr_eq(m.get(SegmentId(1)).unwrap().states(), next.get(SegmentId(1))
@@ -168,7 +168,7 @@ fn store_publish_flow() {
     assert_eq!(store.epoch(), 0);
     assert!(store.current().is_empty());
     let mut n = store.next().unwrap();
-    n.add(entry_at(1, 0, 2)).unwrap();
+    n.add(entry_atAddress(1, 0, 2)).unwrap();
     let old = store.snapshot(0).unwrap();
     assert_eq!(store.publish(n).unwrap(), 1);
     assert_eq!(store.epoch(), 1);

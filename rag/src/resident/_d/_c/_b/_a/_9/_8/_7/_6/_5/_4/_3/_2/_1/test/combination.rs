@@ -3,7 +3,7 @@ use super::super::capability_model::{axes, values};
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
-fn hash_of(c: &Combination) -> u64 {
+fn hash_ofCombination(c: &Combination) -> u64 {
     let mut h = DefaultHasher::new();
     c.hash(&mut h);
     h.finish()
@@ -23,7 +23,7 @@ fn text_is_sorted_and_independent_of_insertion_order() {
         .unwrap();
     assert_eq!(a.to_text(), "batch_size=4, scoring=fp16");
     assert_eq!(a, b);
-    assert_eq!(hash_of(&a), hash_of(&b));
+    assert_eq!(hash_ofCombination(&a), hash_ofCombination(&b));
     assert_eq!(a.to_string(), a.to_text());
     assert_eq!(Combination::new().to_text(), "");
 }
@@ -39,8 +39,8 @@ fn set_replaces_and_iterates_ascending() {
         .map(|(a, v)| (a.as_str().to_string(), v.as_str().to_string()))
         .collect();
     assert_eq!(pairs, vec![("a".into(), "2".into()), ("b".into(), "3".into())]);
-    assert_eq!(c.value(&Axis::new("b")), Some(&Value::new("3")));
-    assert_eq!(c.value(&Axis::new("z")), None);
+    assert_eq!(c.value(&AxisCapability::new("b")), Some(&ValueCapability::new("3")));
+    assert_eq!(c.value(&AxisCapability::new("z")), None);
 }
 
 #[test]
@@ -86,7 +86,7 @@ fn parse_errors() {
     assert!(matches!("a=1,".parse::<Combination>(), Err(CombinationError::Parse(_))));
     assert_eq!(
         "a=1, a=2".parse::<Combination>(),
-        Err(CombinationError::DuplicateAxis(Axis::new("a")))
+        Err(CombinationError::DuplicateAxis(AxisCapability::new("a")))
     );
 }
 
@@ -94,7 +94,7 @@ fn parse_errors() {
 fn capability_conversion() {
     let set = CapabilitySet::new()
         .with(axes::scoring(), values::fp16())
-        .with(axes::batch_size(), "4");
+        .with(axes::batch_sizeCapability(), "4");
     let c = Combination::from_capability(&set).unwrap();
     assert_eq!(c.value(&axes::scoring()), Some(&values::fp16()));
     assert!(c.seq_lens.is_empty());
@@ -123,12 +123,12 @@ fn from_capability_rejects_invalid_names() {
 #[test]
 fn from_values_validates_and_keeps_order() {
     let mut map = BTreeMap::new();
-    map.insert(Axis::new("b"), Value::new("1"));
-    map.insert(Axis::new("a"), Value::new("2"));
+    map.insert(AxisCapability::new("b"), ValueCapability::new("1"));
+    map.insert(AxisCapability::new("a"), ValueCapability::new("2"));
     let c = Combination::from_values(map.clone()).unwrap();
     assert_eq!(c.values(), &map);
     assert!(c.seq_lens.is_empty());
-    map.insert(Axis::new("c"), Value::new("x,y"));
+    map.insert(AxisCapability::new("c"), ValueCapability::new("x,y"));
     assert!(matches!(Combination::from_values(map), Err(CombinationError::InvalidName(_))));
 }
 
@@ -136,8 +136,8 @@ fn from_values_validates_and_keeps_order() {
 fn errors_display() {
     let texts = [
         CombinationError::InvalidName("a,b".into()).to_string(),
-        CombinationError::DuplicateAxis(Axis::new("a")).to_string(),
-        CombinationError::NotSingleValued { axis: Axis::new("a"), count: 2 }.to_string(),
+        CombinationError::DuplicateAxis(AxisCapability::new("a")).to_string(),
+        CombinationError::NotSingleValued { axis: AxisCapability::new("a"), count: 2 }.to_string(),
         CombinationError::Parse("x".into()).to_string(),
     ];
     assert!(texts.iter().all(|t| !t.is_empty()));

@@ -17,8 +17,8 @@ fn gpu_kernels_are_send_sync() {
     check::<GpuKernels<8>>();
 }
 #[derive(Debug)]
-struct Func(String);
-impl KernelFunction for Func {
+struct FuncGpu(String);
+impl KernelFunction for FuncGpu {
     fn symbol(&self) -> &str {
         &self.0
     }
@@ -40,10 +40,10 @@ impl KernelCompiler for CapturingCompiler {
         })
     }
 }
-struct MockLoader {
+struct MockLoaderGpu {
     cc: Option<ComputeCapability>,
 }
-impl ModuleLoader for MockLoader {
+impl ModuleLoader for MockLoaderGpu {
     fn device_capability(&self) -> Option<ComputeCapability> {
         self.cc
     }
@@ -52,12 +52,12 @@ impl ModuleLoader for MockLoader {
         _image: &CodeImage,
         symbol: &str,
     ) -> Result<Arc<dyn KernelFunction>, LoadFailure> {
-        Ok(Arc::new(Func(symbol.to_string())))
+        Ok(Arc::new(FuncGpu(symbol.to_string())))
     }
 }
 #[derive(Debug)]
-struct MockEvent;
-impl GpuEventBackend for MockEvent {
+struct MockEventGpu;
+impl GpuEventBackend for MockEventGpu {
     fn query(&self) -> Result<bool, String> {
         Ok(true)
     }
@@ -66,24 +66,24 @@ impl GpuEventBackend for MockEvent {
     }
 }
 #[derive(Debug)]
-struct MockStream;
-impl StreamBackend for MockStream {
+struct MockStreamGpu;
+impl StreamBackend for MockStreamGpu {
     fn record_event(&self) -> Result<Box<dyn GpuEventBackend>, String> {
-        Ok(Box::new(MockEvent))
+        Ok(Box::new(MockEventGpu))
     }
 }
 #[derive(Clone)]
-struct Call {
+struct CallGpu {
     symbol: String,
     cfg: LaunchConfig,
-    params: Vec<u8>,
+    paramsGpu: Vec<u8>,
 }
 #[derive(Default)]
-struct MockLauncher {
-    calls: StdMutex<Vec<Call>>,
+struct MockLauncherGpu {
+    calls: StdMutex<Vec<CallGpu>>,
     fail: StdMutex<Option<String>>,
 }
-impl GpuLauncher for MockLauncher {
+impl GpuLauncher for MockLauncherGpu {
     fn launch(
         &self,
         function: &Arc<dyn KernelFunction>,
@@ -97,23 +97,23 @@ impl GpuLauncher for MockLauncher {
         self.calls
             .lock()
             .unwrap()
-            .push(Call {
+            .push(CallGpu {
                 symbol: function.symbol().to_string(),
                 cfg: cfg.clone(),
-                params: params.to_vec(),
+                paramsGpu: params.to_vec(),
             });
         Ok(())
     }
 }
-struct Fixture<const DIM: usize> {
+struct FixtureGpu<const DIM: usize> {
     kernels: GpuKernels<DIM>,
     compiler: Arc<CapturingCompiler>,
-    launcher: Arc<MockLauncher>,
+    launcher: Arc<MockLauncherGpu>,
 }
 fn fixture_on<const DIM: usize>(
     device: DeviceHandle,
     cc: Option<ComputeCapability>,
-) -> Fixture<DIM> {
+) -> FixtureGpu<DIM> {
     let compiler = Arc::new(CapturingCompiler {
         calls: AtomicUsize::new(0),
         requests: StdMutex::new(Vec::new()),
@@ -122,25 +122,25 @@ fn fixture_on<const DIM: usize>(
         KernelRegister::new(
             device,
             compiler.clone(),
-            Arc::new(MockLoader { cc }),
+            Arc::new(MockLoaderGpu { cc }),
             library_kernel_source(),
         ),
     );
     register_gpu_kernels(&register).unwrap();
-    let launcher = Arc::new(MockLauncher::default());
-    Fixture {
+    let launcher = Arc::new(MockLauncherGpu::default());
+    FixtureGpu {
         kernels: GpuKernels::new(register, launcher.clone()),
         compiler,
         launcher,
     }
 }
-fn fixture<const DIM: usize>() -> Fixture<DIM> {
+fn fixtureGpu<const DIM: usize>() -> FixtureGpu<DIM> {
     fixture_on(DeviceHandle::Gpu(0), Some(ComputeCapability::new(7, 5)))
 }
-fn lane() -> Lane {
+fn laneGpu() -> Lane {
     Lane::new(
         LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
-        Some(Box::new(MockStream)),
+        Some(Box::new(MockStreamGpu)),
     )
 }
 fn params(head: u32, tail: u32) -> KernelParams {
@@ -159,7 +159,7 @@ fn params(head: u32, tail: u32) -> KernelParams {
         _reserved: 0,
     }
 }
-fn invalid(r: Result<Event, GpuKernelError>) -> String {
+fn invalidGpu(r: Result<Event, GpuKernelError>) -> String {
     match r {
         Err(GpuKernelError::InvalidParams(m)) => m,
         other => panic!("expected InvalidParams, got {other:?}"),
@@ -262,8 +262,8 @@ fn constants() {
 }
 #[test]
 fn first_batch_launches_and_writes_params() {
-    let f = fixture::<8>();
-    let mut lane = lane();
+    let f = fixtureGpu::<8>();
+    let mut lane = laneGpu();
     lane.params_mut()[100] = 0xAB;
     let p = params(0, 5);
     f.kernels.dense_dot(&mut lane, DType::F32, &p, 0).unwrap();
@@ -271,15 +271,15 @@ fn first_batch_launches_and_writes_params() {
     let calls = f.launcher.calls.lock().unwrap();
     assert_eq!(calls.len(), 1);
     assert_eq!(calls[0].symbol, "xy_dense_dot");
-    assert_eq!(calls[0].params, p.to_bytes().to_vec());
+    assert_eq!(calls[0].paramsGpu, p.to_bytes().to_vec());
     assert_eq!(& lane.params() [..72], & p.to_bytes() [..]);
     assert_eq!(lane.params() [100], 0xAB);
     assert_eq!(lane.params().len(), 256);
 }
 #[test]
 fn second_batch_requires_ack() {
-    let f = fixture::<8>();
-    let mut lane = lane();
+    let f = fixtureGpu::<8>();
+    let mut lane = laneGpu();
     let p = params(0, 2);
     f.kernels.dense_dot(&mut lane, DType::F32, &p, 0).unwrap();
     let err = f.kernels.dense_dot(&mut lane, DType::F32, &p, 0).unwrap_err();
@@ -291,8 +291,8 @@ fn second_batch_requires_ack() {
 }
 #[test]
 fn ack_check_spans_both_kernels() {
-    let f = fixture::<8>();
-    let mut lane = lane();
+    let f = fixtureGpu::<8>();
+    let mut lane = laneGpu();
     let p = params(0, 2);
     f.kernels.dense_dot(&mut lane, DType::F32, &p, 0).unwrap();
     let err = f.kernels.fused_max_sim(&mut lane, DType::F32, &p, 0).unwrap_err();
@@ -303,8 +303,8 @@ fn ack_check_spans_both_kernels() {
 }
 #[test]
 fn launch_config_follows_slot_total() {
-    let f = fixture::<8>();
-    let mut lane = lane();
+    let f = fixtureGpu::<8>();
+    let mut lane = laneGpu();
     let mut acked = 0;
     for (head, tail, grid) in [(0u32, 0u32, 1u32), (0, 1, 1), (3, 8, 5), (10, 10, 1)] {
         f.kernels
@@ -322,15 +322,15 @@ fn launch_config_follows_slot_total() {
 fn counters_wrap() {
     let p = params(u32::MAX - 1, 2);
     assert_eq!(p.slot_total(), 4);
-    let f = fixture::<8>();
-    let mut lane = lane();
+    let f = fixtureGpu::<8>();
+    let mut lane = laneGpu();
     f.kernels.dense_dot(&mut lane, DType::F32, &p, 0).unwrap();
     assert_eq!(f.launcher.calls.lock().unwrap() [0].cfg.grid, 4);
 }
 #[test]
 fn launcher_error_keeps_cause_and_counter() {
-    let f = fixture::<8>();
-    let mut lane = lane();
+    let f = fixtureGpu::<8>();
+    let mut lane = laneGpu();
     let p = params(0, 3);
     *f.launcher.fail.lock().unwrap() = Some(
         "CUDA_ERROR_LAUNCH_OUT_OF_RESOURCES".to_string(),
@@ -348,8 +348,8 @@ fn launcher_error_keeps_cause_and_counter() {
 }
 #[test]
 fn bf16_is_unsupported_and_nothing_is_fetched() {
-    let f = fixture::<8>();
-    let mut lane = lane();
+    let f = fixtureGpu::<8>();
+    let mut lane = laneGpu();
     let p = params(0, 2);
     for r in [
         f.kernels.dense_dot(&mut lane, DType::BF16, &p, 0),
@@ -368,8 +368,8 @@ fn bf16_is_unsupported_and_nothing_is_fetched() {
 }
 #[test]
 fn invalid_params_are_rejected_before_any_fetch() {
-    let f = fixture::<8>();
-    let mut lane = lane();
+    let f = fixtureGpu::<8>();
+    let mut lane = laneGpu();
     let ok = params(0, 2);
     let cases = [
         KernelParams { query_len: 0, ..ok },
@@ -387,8 +387,8 @@ fn invalid_params_are_rejected_before_any_fetch() {
         },
     ];
     for p in cases {
-        invalid(f.kernels.dense_dot(&mut lane, DType::F32, &p, 0));
-        invalid(f.kernels.fused_max_sim(&mut lane, DType::F16, &p, 0));
+        invalidGpu(f.kernels.dense_dot(&mut lane, DType::F32, &p, 0));
+        invalidGpu(f.kernels.fused_max_sim(&mut lane, DType::F16, &p, 0));
     }
     assert_eq!(f.compiler.calls.load(Ordering::SeqCst), 0);
     assert!(f.launcher.calls.lock().unwrap().is_empty());
@@ -396,8 +396,8 @@ fn invalid_params_are_rejected_before_any_fetch() {
 }
 #[test]
 fn empty_batch_needs_no_segments() {
-    let f = fixture::<8>();
-    let mut lane = lane();
+    let f = fixtureGpu::<8>();
+    let mut lane = laneGpu();
     let p = KernelParams {
         segment_count: 0,
         ..params(4, 4)
@@ -407,17 +407,17 @@ fn empty_batch_needs_no_segments() {
 }
 #[test]
 fn small_param_block_is_rejected() {
-    let f = fixture::<8>();
+    let f = fixtureGpu::<8>();
     let mut cfg = LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0));
     cfg.param_block_size = 64;
-    let mut lane = Lane::new(cfg, Some(Box::new(MockStream)));
-    invalid(f.kernels.dense_dot(&mut lane, DType::F32, &params(0, 1), 0));
+    let mut lane = Lane::new(cfg, Some(Box::new(MockStreamGpu)));
+    invalidGpu(f.kernels.dense_dot(&mut lane, DType::F32, &params(0, 1), 0));
     assert_eq!(f.compiler.calls.load(Ordering::SeqCst), 0);
 }
 #[test]
 fn ack_error_precedes_kernel_fetch() {
-    let f = fixture::<8>();
-    let mut lane = lane();
+    let f = fixtureGpu::<8>();
+    let mut lane = laneGpu();
     let p = params(0, 2);
     f.kernels.dense_dot(&mut lane, DType::F32, &p, 0).unwrap();
     let before = f.compiler.calls.load(Ordering::SeqCst);
@@ -427,7 +427,7 @@ fn ack_error_precedes_kernel_fetch() {
 #[test]
 fn unavailable_kernel_maps_to_kernel_error() {
     let f = fixture_on::<8>(DeviceHandle::Cpu, None);
-    let mut lane = lane();
+    let mut lane = laneGpu();
     let err = f.kernels.dense_dot(&mut lane, DType::F32, &params(0, 2), 0).unwrap_err();
     assert!(matches!(err, GpuKernelError::Kernel(KernelError::Unavailable(_))));
     assert_eq!(f.kernels.launched(), 0);
@@ -442,15 +442,15 @@ fn unregistered_source_maps_to_kernel_error() {
         KernelRegister::new(
             DeviceHandle::Gpu(0),
             compiler.clone(),
-            Arc::new(MockLoader {
+            Arc::new(MockLoaderGpu {
                 cc: Some(ComputeCapability::new(7, 5)),
             }),
             library_kernel_source(),
         ),
     );
-    let launcher = Arc::new(MockLauncher::default());
+    let launcher = Arc::new(MockLauncherGpu::default());
     let kernels = GpuKernels::<8>::new(register, launcher.clone());
-    let mut lane = lane();
+    let mut lane = laneGpu();
     let err = kernels
         .fused_max_sim(&mut lane, DType::F32, &params(0, 2), 0)
         .unwrap_err();
@@ -463,7 +463,7 @@ fn unregistered_source_maps_to_kernel_error() {
 }
 #[test]
 fn lane_without_stream_counts_the_batch() {
-    let f = fixture::<8>();
+    let f = fixtureGpu::<8>();
     let mut lane = Lane::new(
         LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
         None,
@@ -475,19 +475,19 @@ fn lane_without_stream_counts_the_batch() {
 }
 #[test]
 fn event_is_returned() {
-    let f = fixture::<8>();
-    let mut lane = lane();
+    let f = fixtureGpu::<8>();
+    let mut lane = laneGpu();
     let ev = f.kernels.fused_max_sim(&mut lane, DType::F32, &params(0, 2), 0).unwrap();
     assert!(ev.is_complete().unwrap());
 }
 #[test]
 fn second_registration_fails() {
-    let f = fixture::<8>();
+    let f = fixtureGpu::<8>();
     let register = Arc::new(
         KernelRegister::new(
             DeviceHandle::Gpu(0),
             f.compiler.clone(),
-            Arc::new(MockLoader {
+            Arc::new(MockLoaderGpu {
                 cc: Some(ComputeCapability::new(7, 5)),
             }),
             library_kernel_source(),
@@ -501,14 +501,14 @@ fn second_registration_fails() {
 }
 #[test]
 fn concurrent_calls_get_distinct_batch_numbers() {
-    let f = Arc::new(fixture::<8>());
+    let f = Arc::new(fixtureGpu::<8>());
     let mut handles = Vec::new();
     for _ in 0..4 {
         let f = f.clone();
         handles
             .push(
                 std::thread::spawn(move || {
-                    let mut lane = lane();
+                    let mut lane = laneGpu();
                     for _ in 0..25 {
                         f.kernels
                             .dense_dot(&mut lane, DType::F32, &params(0, 2), u64::MAX)
@@ -524,8 +524,8 @@ fn concurrent_calls_get_distinct_batch_numbers() {
     assert_eq!(f.launcher.calls.lock().unwrap().len(), 100);
 }
 fn requested_sources<const DIM: usize>() -> Vec<CompileRequest> {
-    let f = fixture::<DIM>();
-    let mut lane = lane();
+    let f = fixtureGpu::<DIM>();
+    let mut lane = laneGpu();
     let p = params(0, 2);
     for dtype in [DType::F32, DType::F16] {
         f.kernels.dense_dot(&mut lane, dtype, &p, u64::MAX).unwrap();
@@ -555,7 +555,7 @@ fn kernel_sources_are_dim_specific_and_static() {
     assert!(FUSED_MAXSIM_BODY.contains(ENTRY_FUSED_MAXSIM));
     assert!(DENSE_DOT_BODY.contains(& format!("#define BLOCK_THREADS {BLOCK_THREADS}")));
 }
-fn find_nvcc() -> Option<std::path::PathBuf> {
+fn find_nvccGpu() -> Option<std::path::PathBuf> {
     let fixed = std::path::PathBuf::from("/usr/local/cuda-13.3/bin/nvcc");
     if fixed.exists() {
         return Some(fixed);
@@ -569,7 +569,7 @@ fn find_nvcc() -> Option<std::path::PathBuf> {
 }
 #[test]
 fn kernel_sources_compile_with_nvcc() {
-    let nvcc = find_nvcc().unwrap();
+    let nvcc = find_nvccGpu().unwrap();
     let dir = std::env::temp_dir()
         .join(format!("xy_gpu_kernel_nvcc_{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
@@ -609,7 +609,7 @@ mod device {
     const SENTINEL: f32 = 12345.0;
     const POISON: f32 = 30_000.0;
     const SPIN_LIMIT: Duration = Duration::from_secs(20);
-    fn text(e: drv::DriverError) -> String {
+    fn textGpuKernel(e: drv::DriverError) -> String {
         e.to_string()
     }
     struct StreamHandle {
@@ -654,58 +654,58 @@ mod device {
     }
     impl GpuEventBackend for DriverEvent {
         fn query(&self) -> Result<bool, String> {
-            self.ctx.bind_to_thread().map_err(text)?;
+            self.ctx.bind_to_thread().map_err(textGpuKernel)?;
             match unsafe { drv::event::query(self.raw) } {
                 Ok(()) => Ok(true),
                 Err(e) if e.0 == sys::CUresult::CUDA_ERROR_NOT_READY => Ok(false),
-                Err(e) => Err(text(e)),
+                Err(e) => Err(textGpuKernel(e)),
             }
         }
         fn synchronize(&self) -> Result<(), String> {
-            self.ctx.bind_to_thread().map_err(text)?;
-            unsafe { drv::event::synchronize(self.raw) }.map_err(text)
+            self.ctx.bind_to_thread().map_err(textGpuKernel)?;
+            unsafe { drv::event::synchronize(self.raw) }.map_err(textGpuKernel)
         }
     }
     impl StreamBackend for DriverStream {
         fn record_event(&self) -> Result<Box<dyn GpuEventBackend>, String> {
             let ctx = &self.owner.ctx;
-            ctx.bind_to_thread().map_err(text)?;
+            ctx.bind_to_thread().map_err(textGpuKernel)?;
             let raw = drv::event::create(sys::CUevent_flags::CU_EVENT_DISABLE_TIMING)
-                .map_err(text)?;
+                .map_err(textGpuKernel)?;
             let event = DriverEvent {
                 ctx: Arc::clone(ctx),
                 raw,
             };
-            unsafe { drv::event::record(event.raw, self.owner.raw) }.map_err(text)?;
+            unsafe { drv::event::record(event.raw, self.owner.raw) }.map_err(textGpuKernel)?;
             Ok(Box::new(event))
         }
     }
-    struct ModuleOwner {
+    struct ModuleOwnerGpu {
         ctx: Arc<CudaContext>,
         raw: sys::CUmodule,
     }
-    unsafe impl Send for ModuleOwner {}
-    unsafe impl Sync for ModuleOwner {}
-    impl Drop for ModuleOwner {
+    unsafe impl Send for ModuleOwnerGpu {}
+    unsafe impl Sync for ModuleOwnerGpu {}
+    impl Drop for ModuleOwnerGpu {
         fn drop(&mut self) {
             if self.ctx.bind_to_thread().is_ok() {
                 let _ = unsafe { drv::module::unload(self.raw) };
             }
         }
     }
-    struct DriverFunction {
+    struct DriverFunctionGpu {
         symbol: String,
         raw: sys::CUfunction,
-        _module: Arc<ModuleOwner>,
+        _module: Arc<ModuleOwnerGpu>,
     }
-    unsafe impl Send for DriverFunction {}
-    unsafe impl Sync for DriverFunction {}
-    impl std::fmt::Debug for DriverFunction {
+    unsafe impl Send for DriverFunctionGpu {}
+    unsafe impl Sync for DriverFunctionGpu {}
+    impl std::fmt::Debug for DriverFunctionGpu {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
             write!(f, "DriverFunction({})", self.symbol)
         }
     }
-    impl KernelFunction for DriverFunction {
+    impl KernelFunction for DriverFunctionGpu {
         fn symbol(&self) -> &str {
             &self.symbol
         }
@@ -713,11 +713,11 @@ mod device {
             self
         }
     }
-    struct DriverLoader {
+    struct DriverLoaderGpu {
         ctx: Arc<CudaContext>,
         cc: ComputeCapability,
     }
-    impl ModuleLoader for DriverLoader {
+    impl ModuleLoader for DriverLoaderGpu {
         fn device_capability(&self) -> Option<ComputeCapability> {
             Some(self.cc)
         }
@@ -726,18 +726,18 @@ mod device {
             image: &CodeImage,
             symbol: &str,
         ) -> Result<Arc<dyn KernelFunction>, LoadFailure> {
-            self.ctx.bind_to_thread().map_err(|e| LoadFailure::Other(text(e)))?;
+            self.ctx.bind_to_thread().map_err(|e| LoadFailure::Other(textGpuKernel(e)))?;
             let mut data = image.bytes.clone();
             data.push(0);
             let raw = unsafe { drv::module::load_data(data.as_ptr().cast()) }
                 .map_err(|e| {
                     if image.kind == CodeKind::Ptx {
-                        LoadFailure::PtxRejected(text(e))
+                        LoadFailure::PtxRejected(textGpuKernel(e))
                     } else {
-                        LoadFailure::Other(text(e))
+                        LoadFailure::Other(textGpuKernel(e))
                     }
                 })?;
-            let module = Arc::new(ModuleOwner {
+            let module = Arc::new(ModuleOwnerGpu {
                 ctx: Arc::clone(&self.ctx),
                 raw,
             });
@@ -748,11 +748,11 @@ mod device {
                     if e.0 == sys::CUresult::CUDA_ERROR_NOT_FOUND {
                         LoadFailure::MissingSymbol(symbol.to_string())
                     } else {
-                        LoadFailure::Other(text(e))
+                        LoadFailure::Other(textGpuKernel(e))
                     }
                 })?;
             Ok(
-                Arc::new(DriverFunction {
+                Arc::new(DriverFunctionGpu {
                     symbol: symbol.to_string(),
                     raw: func,
                     _module: module,
@@ -760,11 +760,11 @@ mod device {
             )
         }
     }
-    struct NvccCompiler {
+    struct NvccCompilerGpu {
         nvcc: PathBuf,
         dir: PathBuf,
     }
-    impl KernelCompiler for NvccCompiler {
+    impl KernelCompiler for NvccCompilerGpu {
         fn compile(&self, req: &CompileRequest) -> Result<CodeImage, CompilerError> {
             let unavailable = |e: std::io::Error| CompilerError::Unavailable(
                 e.to_string(),
@@ -803,11 +803,11 @@ mod device {
             Ok(CodeImage { kind: req.kind, bytes })
         }
     }
-    struct DriverLauncher {
+    struct DriverLauncherGpu {
         ctx: Arc<CudaContext>,
         owner: Arc<StreamHandle>,
     }
-    impl GpuLauncher for DriverLauncher {
+    impl GpuLauncher for DriverLauncherGpu {
         fn launch(
             &self,
             function: &Arc<dyn KernelFunction>,
@@ -817,9 +817,9 @@ mod device {
         ) -> Result<(), String> {
             let f = function
                 .as_any()
-                .downcast_ref::<DriverFunction>()
+                .downcast_ref::<DriverFunctionGpu>()
                 .ok_or_else(|| "function was not loaded by this driver".to_string())?;
-            self.ctx.bind_to_thread().map_err(text)?;
+            self.ctx.bind_to_thread().map_err(textGpuKernel)?;
             let mut bytes = params.to_vec();
             let mut args = [bytes.as_mut_ptr().cast::<c_void>()];
             unsafe {
@@ -832,7 +832,7 @@ mod device {
                     &mut args,
                 )
             }
-                .map_err(text)
+                .map_err(textGpuKernel)
         }
     }
     struct MappedCell {
@@ -908,7 +908,7 @@ mod device {
             }
         }
     }
-    struct Rig<const DIM: usize> {
+    struct RigGpu<const DIM: usize> {
         ctx: Arc<CudaContext>,
         dtype: DType,
         kernels: GpuKernels<DIM>,
@@ -918,15 +918,15 @@ mod device {
         block_ctr: DevBuf,
         dir: PathBuf,
     }
-    impl<const DIM: usize> Drop for Rig<DIM> {
+    impl<const DIM: usize> Drop for RigGpu<DIM> {
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.dir);
         }
     }
     static RIG_COUNTER: AtomicUsize = AtomicUsize::new(0);
-    impl<const DIM: usize> Rig<DIM> {
-        fn new(dtype: DType) -> Rig<DIM> {
-            let nvcc = find_nvcc().unwrap();
+    impl<const DIM: usize> RigGpu<DIM> {
+        fn new(dtype: DType) -> RigGpu<DIM> {
+            let nvcc = find_nvccGpu().unwrap();
             let ctx = CudaContext::new(0).unwrap();
             ctx.bind_to_thread().unwrap();
             let (major, minor) = ctx.compute_capability().unwrap();
@@ -947,11 +947,11 @@ mod device {
             let register = Arc::new(
                 KernelRegister::new(
                     DeviceHandle::Gpu(0),
-                    Arc::new(NvccCompiler {
+                    Arc::new(NvccCompilerGpu {
                         nvcc,
                         dir: dir.clone(),
                     }),
-                    Arc::new(DriverLoader {
+                    Arc::new(DriverLoaderGpu {
                         ctx: Arc::clone(&ctx),
                         cc: ComputeCapability::new(major as u32, minor as u32),
                     }),
@@ -959,7 +959,7 @@ mod device {
                 ),
             );
             register_gpu_kernels(&register).unwrap();
-            let launcher = Arc::new(DriverLauncher {
+            let launcher = Arc::new(DriverLauncherGpu {
                 ctx: Arc::clone(&ctx),
                 owner: Arc::clone(&owner),
             });
@@ -972,7 +972,7 @@ mod device {
             let ptr = NonNull::new(cell.host.cast::<AtomicU64>()).unwrap();
             let completed = unsafe { DoorbellCell::from_raw(ptr, cell) };
             let block_ctr = DevBuf::zeroed(&ctx, 8);
-            Rig {
+            RigGpu {
                 ctx,
                 dtype,
                 kernels: GpuKernels::new(register, launcher),
@@ -1044,8 +1044,8 @@ mod device {
         EventAfterAckProbe,
         Spin,
     }
-    fn settle<const DIM: usize>(
-        rig: &mut Rig<DIM>,
+    fn settleGpu<const DIM: usize>(
+        rig: &mut RigGpu<DIM>,
         p: &KernelParams,
         ev: Event,
         wait: Wait,
@@ -1069,8 +1069,8 @@ mod device {
         }
         assert_eq!(rig.block_ctr.read::< u32 > (1) [0], 0);
     }
-    struct Lcg(u64);
-    impl Lcg {
+    struct LcgGpu(u64);
+    impl LcgGpu {
         fn next(&mut self) -> f32 {
             self.0 = self
                 .0
@@ -1103,7 +1103,7 @@ mod device {
             other => panic!("unexpected dtype {other:?}"),
         }
     }
-    fn random_doc(rng: &mut Lcg, dtype: DType, n: usize) -> Vec<f32> {
+    fn random_doc(rng: &mut LcgGpu, dtype: DType, n: usize) -> Vec<f32> {
         (0..n).map(|_| quantize(dtype, rng.next())).collect()
     }
     struct Seg {
@@ -1164,7 +1164,7 @@ mod device {
         }
         DevBuf::from_slice(ctx, &host)
     }
-    fn assert_close(got: &[f32], want: &[f64], what: &str) {
+    fn assert_closeGpu(got: &[f32], want: &[f64], what: &str) {
         assert_eq!(got.len(), want.len(), "{what}: length");
         for (i, (g, w)) in got.iter().zip(want).enumerate() {
             let tol = 1e-4 * (1.0 + w.abs());
@@ -1180,8 +1180,8 @@ mod device {
         query_len: u32,
     }
     fn run_dense<const DIM: usize>(
-        rig: &mut Rig<DIM>,
-        rng: &mut Lcg,
+        rig: &mut RigGpu<DIM>,
+        rng: &mut LcgGpu,
         spec: DenseSpec<'_>,
         wait: Wait,
     ) {
@@ -1220,7 +1220,7 @@ mod device {
             );
         assert_eq!(p.slot_total() as usize, total);
         let ev = rig.launch(false, &p).unwrap();
-        settle(rig, &p, ev, wait);
+        settleGpu(rig, &p, ev, wait);
         let got = out.read::<f32>(q * total + 1);
         assert_eq!(got[q * total], SENTINEL, "write past the output");
         let mut want = vec![0f64; q * total];
@@ -1234,7 +1234,7 @@ mod device {
                     .sum();
             }
         }
-        assert_close(&got[..q * total], &want, "dense_dot");
+        assert_closeGpu(&got[..q * total], &want, "dense_dot");
     }
     struct FusedSpec {
         segs: Vec<Seg>,
@@ -1244,8 +1244,8 @@ mod device {
         query_len: u32,
     }
     fn run_fused<const DIM: usize>(
-        rig: &mut Rig<DIM>,
-        rng: &mut Lcg,
+        rig: &mut RigGpu<DIM>,
+        rng: &mut LcgGpu,
         spec: FusedSpec,
         wait: Wait,
     ) {
@@ -1281,13 +1281,13 @@ mod device {
                 (spec.ring_cap, spec.head, total as u32, spec.query_len),
             );
         let ev = rig.launch(true, &p).unwrap();
-        settle(rig, &p, ev, wait);
+        settleGpu(rig, &p, ev, wait);
         let got = out.read::<f32>(total + 1);
         assert_eq!(got[total], SENTINEL, "write past the output");
         let want = fused_reference(&queries, &docs, &effective, &spec.order, q, DIM);
-        assert_close(&got[..total], &want, "fused_maxsim");
+        assert_closeGpu(&got[..total], &want, "fused_maxsim");
     }
-    fn run_empty<const DIM: usize>(rig: &mut Rig<DIM>, fused: bool) {
+    fn run_empty<const DIM: usize>(rig: &mut RigGpu<DIM>, fused: bool) {
         let ring = DevBuf::zeroed(&rig.ctx, 16);
         let query = DevBuf::from_slice(&rig.ctx, &[1.0f32; DIM]);
         let out = DevBuf::from_slice(&rig.ctx, &[SENTINEL; 4]);
@@ -1335,8 +1335,8 @@ mod device {
     /// output is reset to a sentinel before each launch, so a result that is not yet visible
     /// when `completed` advances shows up as a sentinel value.
     fn stress<const DIM: usize>(dtype: DType, iterations: usize) {
-        let mut rig = Rig::<DIM>::new(dtype);
-        let mut rng = Lcg(0xfeed_beef_0123_4567);
+        let mut rig = RigGpu::<DIM>::new(dtype);
+        let mut rng = LcgGpu(0xfeed_beef_0123_4567);
         let n = 1024u32;
         let docs: Vec<Vec<f32>> = (0..n)
             .map(|_| random_doc(&mut rng, dtype, DIM))
@@ -1369,7 +1369,7 @@ mod device {
             drop(rig.launch(false, &p).unwrap());
             rig.wait_by_spinning();
             let got = out.read::<f32>(n as usize);
-            assert_close(&got, &want, &format!("dense iteration {it}"));
+            assert_closeGpu(&got, &want, &format!("dense iteration {it}"));
         }
         let m = 512u32;
         let pad = 4u32;
@@ -1404,14 +1404,14 @@ mod device {
             drop(rig.launch(true, &fp).unwrap());
             rig.wait_by_spinning();
             let got = fout.read::<f32>(m as usize);
-            assert_close(&got, &fwant, &format!("fused iteration {it}"));
+            assert_closeGpu(&got, &fwant, &format!("fused iteration {it}"));
         }
         assert_eq!(rig.kernels.launched(), 2 * iterations as u64);
         assert_eq!(rig.doorbell.acked(), 2 * iterations as u64);
     }
     fn scenario<const DIM: usize>(dtype: DType) {
-        let mut rig = Rig::<DIM>::new(dtype);
-        let mut rng = Lcg(0x1234_5678_9abc_def0);
+        let mut rig = RigGpu::<DIM>::new(dtype);
+        let mut rng = LcgGpu(0x1234_5678_9abc_def0);
         run_dense(
             &mut rig,
             &mut rng,

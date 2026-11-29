@@ -44,15 +44,15 @@ impl fmt::Display for ManifestError {
 }
 impl std::error::Error for ManifestError {}
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct SyncError {
+pub struct SyncErrorManifest {
     pub cause: String,
 }
-impl fmt::Display for SyncError {
+impl fmt::Display for SyncErrorManifest {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "sync failed: {}", self.cause)
     }
 }
-impl std::error::Error for SyncError {}
+impl std::error::Error for SyncErrorManifest {}
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SegmentSpec {
     id: SegmentId,
@@ -119,11 +119,11 @@ impl SegmentSpec {
         self.bytes
     }
 }
-struct Retired {
+struct RetiredManifest {
     region: RegionHandle,
     markers: Vec<Event>,
 }
-type RetireQueue = Mutex<Vec<Retired>>;
+type RetireQueue = Mutex<Vec<RetiredManifest>>;
 struct Markers {
     events: Vec<Event>,
     prune_at: usize,
@@ -163,7 +163,7 @@ impl Drop for SegmentState {
         let markers = self.markers.get_mut().unwrap_or_else(PoisonError::into_inner);
         let markers = std::mem::take(&mut markers.events);
         lock(&self.retire)
-            .push(Retired {
+            .push(RetiredManifest {
                 region: self.region,
                 markers,
             });
@@ -240,13 +240,13 @@ impl fmt::Debug for Manifest {
             .finish()
     }
 }
-pub struct Lease {
+pub struct LeaseManifest {
     manifest: Manifest,
 }
-impl Lease {
-    fn new(manifest: Manifest) -> Lease {
+impl LeaseManifest {
+    fn new(manifest: Manifest) -> LeaseManifest {
         manifest.inner.leases.fetch_add(1, Ordering::AcqRel);
-        Lease { manifest }
+        LeaseManifest { manifest }
     }
     pub fn manifest(&self) -> &Manifest {
         &self.manifest
@@ -263,12 +263,12 @@ impl Lease {
         }
     }
 }
-impl Drop for Lease {
+impl Drop for LeaseManifest {
     fn drop(&mut self) {
         self.manifest.inner.leases.fetch_sub(1, Ordering::AcqRel);
     }
 }
-impl fmt::Debug for Lease {
+impl fmt::Debug for LeaseManifest {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Lease").field("generation", &self.generation()).finish()
     }
@@ -369,8 +369,8 @@ impl ManifestStore {
             inner: self.current.load_full(),
         }
     }
-    pub fn lease(&self) -> Lease {
-        Lease::new(self.current())
+    pub fn lease(&self) -> LeaseManifest {
+        LeaseManifest::new(self.current())
     }
     pub fn successor(
         &self,
@@ -464,14 +464,14 @@ impl ManifestStore {
         lane: &mut Lane,
         enqueue: F,
         next: Manifest,
-    ) -> Result<(), SyncError>
+    ) -> Result<(), SyncErrorManifest>
     where
         F: FnOnce(&mut Lane) -> Result<(), String>,
     {
-        enqueue(lane).map_err(|cause| SyncError { cause })?;
+        enqueue(lane).map_err(|cause| SyncErrorManifest { cause })?;
         let event = lane
             .record_event()
-            .map_err(|e| SyncError { cause: e.to_string() })?;
+            .map_err(|e| SyncErrorManifest { cause: e.to_string() })?;
         self.stage(next, event);
         Ok(())
     }

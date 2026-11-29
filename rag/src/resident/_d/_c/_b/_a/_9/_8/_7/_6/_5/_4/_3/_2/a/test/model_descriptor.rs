@@ -105,7 +105,7 @@ fn multi_vector_not_validated() {
 }
 
 #[test]
-fn types_are_send_sync() {
+fn types_are_send_syncModel() {
     fn check<T: Send + Sync + 'static>() {}
     check::<ModelDescriptor>();
     check::<ModelConfigError>();

@@ -1,16 +1,16 @@
 use super::*;
 use std::collections::HashMap;
 
-fn arena(kind: ArenaKind, capacity: u64) -> Arena {
+fn arenaRegion(kind: ArenaKind, capacity: u64) -> Arena {
     Arena { kind, capacity }
 }
 
-fn assert_send_sync<T: Send + Sync + 'static>() {}
+fn assert_send_syncRegion<T: Send + Sync + 'static>() {}
 
 #[test]
 fn static_properties() {
-    assert_send_sync::<RegionHandle>();
-    assert_send_sync::<Generation>();
+    assert_send_syncRegion::<RegionHandle>();
+    assert_send_syncRegion::<Generation>();
     assert!(std::mem::size_of::<RegionHandle>() <= 32);
 }
 
@@ -30,7 +30,7 @@ fn new_overflow_and_empty() {
 
 #[test]
 fn new_in_checks() {
-    let a = arena(ArenaKind::Workspace, 100);
+    let a = arenaRegion(ArenaKind::Workspace, 100);
     let g = Generation(3);
     let h = RegionHandle::new_in(&a, 40, 60, g).unwrap();
     assert_eq!(h.arena(), ArenaKind::Workspace);
@@ -41,19 +41,19 @@ fn new_in_checks() {
         Err(RegionError::OutOfBounds { offset: 41, len: 60, capacity: 100 })
     );
     assert_eq!(RegionHandle::new_in(&a, u64::MAX, 2, g), Err(RegionError::Overflow));
-    let z = arena(ArenaKind::Staging, 0);
+    let z = arenaRegion(ArenaKind::Staging, 0);
     assert!(RegionHandle::new_in(&z, 0, 0, g).is_ok());
 }
 
 #[test]
 fn check_in_order() {
-    let a = arena(ArenaKind::Weights, 100);
+    let a = arenaRegion(ArenaKind::Weights, 100);
     let h = RegionHandle::new(ArenaKind::Weights, 90, 20, Generation(1)).unwrap();
     assert_eq!(
         h.check_in(&a),
         Err(RegionError::OutOfBounds { offset: 90, len: 20, capacity: 100 })
     );
-    let other = arena(ArenaKind::Staging, 10);
+    let other = arenaRegion(ArenaKind::Staging, 10);
     assert_eq!(
         h.check_in(&other),
         Err(RegionError::ArenaMismatch {
@@ -98,7 +98,7 @@ fn key_and_ordering() {
 }
 
 #[test]
-fn error_display() {
+fn error_displayRegion() {
     assert!(!RegionError::Overflow.to_string().is_empty());
     let e: Box<dyn std::error::Error> = Box::new(RegionError::Overflow);
     assert!(!e.to_string().is_empty());

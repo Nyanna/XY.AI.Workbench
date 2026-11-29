@@ -1,9 +1,9 @@
 //! These tests run on the real card. Without a CUDA device they fail instead of skipping.
-use super::super::driver_loader::DriverLoader;
-use super::super::nvcc_compiler::NvccCompiler;
+use super::super::driver_loader::DriverLoaderDriver;
+use super::super::nvcc_compiler::NvccCompilerNvcc;
 use super::*;
 use crate::resident::_d::a::cuda_backend::CudaBackend;
-use crate::resident::_d::a::gpu_subengine::GpuBackend;
+use crate::resident::_d::a::gpu_subengine::GpuBackendBackend;
 use cudarc::driver::{sys, CudaContext};
 use crate::resident::_d::_c::_b::_a::_9::_8::_7::_6::_5::_4::_3::_2::_1::device_lane_event::{
     DeviceHandle, GpuEventBackend, LaneConfig, LaneKind, Priority, StreamBackend,
@@ -25,7 +25,7 @@ extern "C" __global__ void write_values(Params p) {
 "#;
 const COUNT: u32 = 1000;
 const SPIN_CYCLES: u64 = 300_000_000;
-static DIRS: AtomicU64 = AtomicU64::new(0);
+static DIRSDriver: AtomicU64 = AtomicU64::new(0);
 struct Buffer {
     ctx: Arc<CudaContext>,
     ptr: sys::CUdeviceptr,
@@ -55,14 +55,14 @@ impl Drop for Buffer {
         }
     }
 }
-struct Rig {
+struct RigDriver {
     _backend: CudaBackend,
     ctx: Arc<CudaContext>,
     lane: Lane,
     function: Arc<dyn KernelFunction>,
     buffer: Buffer,
 }
-fn rig() -> Rig {
+fn rigDriver() -> RigDriver {
     let backend = CudaBackend::new();
     assert!(! backend.devices().expect("CUDA driver is available").is_empty());
     backend.retain_primary_context(0).unwrap();
@@ -71,16 +71,16 @@ fn rig() -> Rig {
         LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
         Some(stream),
     );
-    let loader = DriverLoader::new(0).unwrap();
+    let loader = DriverLoaderDriver::new(0).unwrap();
     let dir = std::env::temp_dir()
         .join(
             format!(
-                "xy_driver_launcher_{}_{}", std::process::id(), DIRS.fetch_add(1,
-                Ordering::SeqCst)
+                "xy_driver_launcher_{}_{}", std::process::id(), DIRSDriver.fetch_add(1,
+                                                                                     Ordering::SeqCst)
             ),
         );
-    let compiler = NvccCompiler::discover(&dir)
-        .unwrap_or_else(|| NvccCompiler::new("/usr/local/cuda-13.3/bin/nvcc", &dir));
+    let compiler = NvccCompilerNvcc::discover(&dir)
+        .unwrap_or_else(|| NvccCompilerNvcc::new("/usr/local/cuda-13.3/bin/nvcc", &dir));
     let image = compiler
         .compile(
             &CompileRequest {
@@ -95,7 +95,7 @@ fn rig() -> Rig {
     let function = loader.load(&image, "write_values").unwrap();
     let ctx = Arc::clone(loader.context());
     let buffer = Buffer::new(&ctx, COUNT as usize);
-    Rig {
+    RigDriver {
         _backend: backend,
         ctx,
         lane,
@@ -103,7 +103,7 @@ fn rig() -> Rig {
         buffer,
     }
 }
-fn params(out: u64, value: u32, spin: u64) -> Vec<u8> {
+fn paramsDriver(out: u64, value: u32, spin: u64) -> Vec<u8> {
     let mut bytes = Vec::with_capacity(24);
     bytes.extend_from_slice(&out.to_ne_bytes());
     bytes.extend_from_slice(&value.to_ne_bytes());
@@ -111,23 +111,23 @@ fn params(out: u64, value: u32, spin: u64) -> Vec<u8> {
     bytes.extend_from_slice(&spin.to_ne_bytes());
     bytes
 }
-fn config() -> LaunchConfig {
+fn configDriver() -> LaunchConfig {
     LaunchConfig {
         grid: COUNT.div_ceil(128),
         block: 128,
         dynamic_shared: 0,
     }
 }
-fn run(rig: &Rig, value: u32, spin: u64) -> Result<(), String> {
-    DriverLauncher
+fn runDriver(rig: &RigDriver, value: u32, spin: u64) -> Result<(), String> {
+    DriverLauncherDriver
         .launch(
             &rig.function,
             &rig.lane,
-            &config(),
-            &params(rig.buffer.ptr as u64, value, spin),
+            &configDriver(),
+            &paramsDriver(rig.buffer.ptr as u64, value, spin),
         )
 }
-fn expect(rig: &Rig, base: u32) {
+fn expect(rig: &RigDriver, base: u32) {
     let got = rig.buffer.read(COUNT as usize);
     let want: Vec<u32> = (0..COUNT).map(|i| base + i).collect();
     assert_eq!(got, want);
@@ -149,24 +149,24 @@ impl StreamBackend for ForeignStream {
         Err("not a real stream".to_string())
     }
 }
-fn assert_rejected(rig: &Rig, result: Result<(), String>) {
+fn assert_rejected(rig: &RigDriver, result: Result<(), String>) {
     assert!(result.is_err());
     assert!(rig.buffer.read(COUNT as usize).iter().all(| w | * w == 0));
 }
 #[test]
 fn values_are_written_on_the_lane_stream() {
-    let rig = rig();
-    run(&rig, 7, 0).unwrap();
+    let rig = rigDriver();
+    runDriver(&rig, 7, 0).unwrap();
     rig.lane.record_event().unwrap().wait().unwrap();
     expect(&rig, 7);
 }
 #[test]
 fn launch_does_not_wait_for_the_kernel() {
-    let rig = rig();
-    run(&rig, 1, 0).unwrap();
+    let rig = rigDriver();
+    runDriver(&rig, 1, 0).unwrap();
     rig.lane.record_event().unwrap().wait().unwrap();
     let start = Instant::now();
-    run(&rig, 11, SPIN_CYCLES).unwrap();
+    runDriver(&rig, 11, SPIN_CYCLES).unwrap();
     let launch_time = start.elapsed();
     rig.lane.record_event().unwrap().wait().unwrap();
     let total_time = start.elapsed();
@@ -177,61 +177,61 @@ fn launch_does_not_wait_for_the_kernel() {
 }
 #[test]
 fn launches_run_in_order_within_the_lane() {
-    let rig = rig();
-    run(&rig, 100, SPIN_CYCLES).unwrap();
-    run(&rig, 500, 0).unwrap();
+    let rig = rigDriver();
+    runDriver(&rig, 100, SPIN_CYCLES).unwrap();
+    runDriver(&rig, 500, 0).unwrap();
     rig.lane.record_event().unwrap().wait().unwrap();
     expect(&rig, 500);
 }
 #[test]
 fn context_stays_usable_after_a_launch() {
-    let rig = rig();
-    run(&rig, 3, 0).unwrap();
+    let rig = rigDriver();
+    runDriver(&rig, 3, 0).unwrap();
     rig.lane.record_event().unwrap().wait().unwrap();
     rig.ctx.bind_to_thread().unwrap();
-    run(&rig, 4, 0).unwrap();
+    runDriver(&rig, 4, 0).unwrap();
     rig.lane.record_event().unwrap().wait().unwrap();
     expect(&rig, 4);
 }
 #[test]
 fn foreign_functions_are_rejected() {
-    let rig = rig();
+    let rig = rigDriver();
     let foreign: Arc<dyn KernelFunction> = Arc::new(ForeignFunction);
-    let result = DriverLauncher
-        .launch(&foreign, &rig.lane, &config(), &params(rig.buffer.ptr as u64, 1, 0));
+    let result = DriverLauncherDriver
+        .launch(&foreign, &rig.lane, &configDriver(), &paramsDriver(rig.buffer.ptr as u64, 1, 0));
     assert_rejected(&rig, result);
 }
 #[test]
 fn lane_without_a_stream_is_rejected() {
-    let rig = rig();
+    let rig = rigDriver();
     let lane = Lane::new(
         LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
         None,
     );
-    let result = DriverLauncher
-        .launch(&rig.function, &lane, &config(), &params(rig.buffer.ptr as u64, 1, 0));
+    let result = DriverLauncherDriver
+        .launch(&rig.function, &lane, &configDriver(), &paramsDriver(rig.buffer.ptr as u64, 1, 0));
     assert_rejected(&rig, result);
 }
 #[test]
 fn streams_of_other_bindings_are_rejected() {
-    let rig = rig();
+    let rig = rigDriver();
     let lane = Lane::new(
         LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
         Some(Box::new(ForeignStream)),
     );
-    let result = DriverLauncher
-        .launch(&rig.function, &lane, &config(), &params(rig.buffer.ptr as u64, 1, 0));
+    let result = DriverLauncherDriver
+        .launch(&rig.function, &lane, &configDriver(), &paramsDriver(rig.buffer.ptr as u64, 1, 0));
     assert_rejected(&rig, result);
 }
 #[test]
 fn invalid_configuration_is_rejected() {
-    let rig = rig();
+    let rig = rigDriver();
     let cfg = LaunchConfig {
         grid: 0,
         block: 128,
         dynamic_shared: 0,
     };
-    let result = DriverLauncher
-        .launch(&rig.function, &rig.lane, &cfg, &params(rig.buffer.ptr as u64, 1, 0));
+    let result = DriverLauncherDriver
+        .launch(&rig.function, &rig.lane, &cfg, &paramsDriver(rig.buffer.ptr as u64, 1, 0));
     assert_rejected(&rig, result);
 }
