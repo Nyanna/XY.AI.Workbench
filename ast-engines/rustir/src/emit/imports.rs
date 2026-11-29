@@ -20,6 +20,13 @@ fn mentions(body: &str, name: &str) -> bool {
         })
 }
 pub fn use_block(project: &Project, layout: &Layout, object: &Object) -> String {
+    let lines = use_lines(project, layout, object);
+    if lines.is_empty() {
+        return String::new();
+    }
+    format!("{}\n\n", lines.join("\n"))
+}
+pub fn use_lines(project: &Project, layout: &Layout, object: &Object) -> Vec<String> {
     let internal: BTreeSet<&str> = object
         .dependencies
         .iter()
@@ -75,10 +82,7 @@ pub fn use_block(project: &Project, layout: &Layout, object: &Object) -> String 
         .map(|path| format!("use {path};"))
         .collect();
     lines.extend(external);
-    if lines.is_empty() {
-        return String::new();
-    }
-    format!("{}\n\n", lines.join("\n"))
+    lines
 }
 #[cfg(test)]
 #[path = "test/imports.rs"]

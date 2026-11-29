@@ -1,8 +1,12 @@
 mod conflicts;
 mod graph;
+mod hosting;
 mod model;
 mod table;
+mod topology;
 pub use conflicts::Conflicts;
 pub use graph::dependents;
+pub use hosting::{host_tests, requires_test, Hosting};
 pub use model::{Manifest, Module, Object, ObjectKind, Project};
 pub use table::ObjectTable;
+pub use topology::{arrange, Node, Scope};

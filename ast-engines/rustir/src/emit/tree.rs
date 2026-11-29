@@ -1,7 +1,9 @@
+use std::collections::BTreeMap;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use crate::emit::declare::{module_declarations, Declaration};
 use crate::emit::layout::Layout;
-use crate::emit::module::module_source;
+use crate::emit::module::{module_source, test_source};
 use crate::emit::root::{
     cargo_source, lib_source, main_source, package_name, Declared, GENERATED_MARK,
 };
@@ -30,8 +32,81 @@ pub fn write_sources(project: &Project, target: &Path) -> Result<()> {
     write_modules(project, &src)?;
     Ok(())
 }
+fn module_file(src: &Path, module: &str) -> PathBuf {
+    let mut path = src.to_path_buf();
+    path.extend(module.split("::"));
+    path.set_extension("rs");
+    path
+}
+fn write_file(path: &Path, text: &str) -> Result<()> {
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    fs::write(path, text)?;
+    Ok(())
+}
+struct Summary {
+    public: bool,
+    macros: bool,
+}
+fn write_directory(
+    layout: &Layout,
+    declared: &BTreeMap<&str, &Declared>,
+    key: &str,
+    dir: &Path,
+    root: bool,
+) -> Result<(String, Summary)> {
+    let mut items = Vec::new();
+    let mut total = Summary {
+        public: false,
+        macros: false,
+    };
+    for child in layout.children(key) {
+        let (summary, gate) = match &child.object {
+            Some(object) => {
+                let item = declared[object.as_str()];
+                (
+                    Summary {
+                        public: item.public,
+                        macros: item.kind == ObjectKind::Macro,
+                    },
+                    item.gate.clone(),
+                )
+            }
+            None => {
+                let inner = if key.is_empty() {
+                    child.name.clone()
+                } else {
+                    format!("{key}::{}", child.name)
+                };
+                let (_, summary) = write_directory(
+                    layout,
+                    declared,
+                    &inner,
+                    &dir.join(&child.name),
+                    false,
+                )?;
+                (summary, None)
+            }
+        };
+        total.public |= summary.public;
+        total.macros |= summary.macros;
+        items
+            .push(Declaration {
+                name: child.name.clone(),
+                public: summary.public,
+                macros: summary.macros,
+                gate,
+            });
+    }
+    let text = module_declarations(&items);
+    if !root {
+        write_file(&dir.join("mod.rs"), &text)?;
+    }
+    Ok((text, total))
+}
 fn write_modules(project: &Project, src: &Path) -> Result<Option<String>> {
-    let layout = Layout::new(&project.objects);
+    let layout = Layout::new(&project.objects, &project.gates);
     let incoming = dependents(&project.objects);
     fs::create_dir_all(src)?;
     let mut declared = Vec::new();
@@ -42,7 +117,13 @@ fn write_modules(project: &Project, src: &Path) -> Result<Option<String>> {
         };
         let is_entry = object.name == "main" && object.kind == ObjectKind::Function;
         let rendered = module_source(project, &layout, &incoming, object, is_entry);
-        fs::write(src.join(format!("{module}.rs")), rendered.text)?;
+        let file = module_file(src, module);
+        write_file(&file, &rendered.text)?;
+        if let Some(text) = test_source(project, &layout, &incoming, module) {
+            let stem = module.rsplit("::").next().unwrap_or(module);
+            let folder = file.parent().unwrap_or(src).join("test");
+            write_file(&folder.join(format!("{stem}.rs")), &text)?;
+        }
         if is_entry {
             entry = Some(module.to_string());
         }
@@ -55,7 +136,12 @@ fn write_modules(project: &Project, src: &Path) -> Result<Option<String>> {
                 gate: project.gates.get(&object.name).cloned(),
             });
     }
-    fs::write(src.join("lib.rs"), lib_source(&declared, &layout))?;
+    let by_name: BTreeMap<&str, &Declared> = declared
+        .iter()
+        .map(|item| (item.name.as_str(), item))
+        .collect();
+    let (modules, _) = write_directory(&layout, &by_name, "", src, true)?;
+    fs::write(src.join("lib.rs"), lib_source(&modules, &declared, &layout))?;
     Ok(entry)
 }
 fn prepare_target(target: &Path) -> Result<()> {

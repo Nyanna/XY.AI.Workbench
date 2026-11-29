@@ -1,5 +1,6 @@
 use super::*;
 use crate::ir::{Object, ObjectTable};
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 fn declared(name: &str, module: &str, kind: ObjectKind, public: bool) -> Declared {
     Declared {
@@ -21,7 +22,7 @@ fn layout_of(names: &[(&str, ObjectKind)]) -> Layout {
                 dependencies: Vec::new(),
             });
     }
-    Layout::new(&table)
+    Layout::new(&table, &BTreeMap::new())
 }
 #[test]
 fn package_name_prefers_the_manifest() {
@@ -36,7 +37,7 @@ fn package_name_is_never_empty_or_numeric() {
     assert_eq!(package_name(& Project::new(PathBuf::from("/1st"))), "p_1st");
 }
 #[test]
-fn lib_declares_macros_first_and_reexports_public_objects() {
+fn lib_adds_the_header_declarations_and_reexports_of_public_objects() {
     let layout = layout_of(
         &[
             ("Alpha", ObjectKind::Struct),
@@ -45,16 +46,17 @@ fn lib_declares_macros_first_and_reexports_public_objects() {
         ],
     );
     let text = lib_source(
+        "#[macro_use]\npub(crate) mod a;\n",
         &[
-            declared("Alpha", "alpha", ObjectKind::Struct, true),
-            declared("run", "run", ObjectKind::Function, false),
-            declared("shout", "shout", ObjectKind::Macro, true),
+            declared("Alpha", "a::alpha", ObjectKind::Struct, true),
+            declared("run", "a::run", ObjectKind::Function, false),
+            declared("shout", "a::shout", ObjectKind::Macro, true),
         ],
         &layout,
     );
     assert_eq!(
         text,
-        "#![allow(unused_imports)]\n\n#[macro_use]\nmod shout;\npub mod alpha;\nmod run;\n\npub use alpha::Alpha;\n"
+        "#![allow(unused_imports)]\n\n#[macro_use]\npub(crate) mod a;\n\npub use a::alpha::Alpha;\n"
     );
 }
 #[test]
@@ -64,23 +66,27 @@ fn reexports_skip_main_and_type_names_that_equal_a_module() {
             ("foo", ObjectKind::TypeAlias),
             ("Foo", ObjectKind::Struct),
             ("main", ObjectKind::Function),
+            ("b", ObjectKind::Struct),
         ],
     );
     let text = lib_source(
+        "",
         &[
-            declared("Foo", "foo", ObjectKind::Struct, true),
-            declared("foo", "foo_type", ObjectKind::TypeAlias, true),
-            declared("main", "main_", ObjectKind::Function, true),
+            declared("Foo", "a::foo", ObjectKind::Struct, true),
+            declared("foo", "a::foo_type", ObjectKind::TypeAlias, true),
+            declared("main", "a::main_", ObjectKind::Function, true),
+            declared("b", "a::b_", ObjectKind::Struct, true),
         ],
         &layout,
     );
-    assert!(text.contains("pub use foo::Foo;"));
-    assert!(! text.contains("pub use foo_type::foo;"));
-    assert!(! text.contains("pub use main_::main;"));
+    assert!(text.contains("pub use a::foo::Foo;"));
+    assert!(! text.contains("pub use a::foo_type::foo;"));
+    assert!(! text.contains("pub use a::main_::main;"));
+    assert!(! text.contains("pub use a::b_::b;"));
 }
 #[test]
 fn main_source_imports_the_entry_point() {
-    assert_eq!(main_source("demo", "main_"), "use demo::main_::main;\n");
+    assert_eq!(main_source("demo", "a::main_"), "use demo::a::main_::main;\n");
 }
 #[test]
 fn cargo_source_carries_edition_and_dependencies() {
@@ -101,12 +107,12 @@ fn cargo_source_declares_the_binary_when_requested() {
     assert!(! text.contains("[dependencies]"));
 }
 #[test]
-fn gates_precede_modules_and_reexports() {
+fn gates_precede_reexports() {
     let layout = layout_of(&[("Alpha", ObjectKind::Struct)]);
-    let mut item = declared("Alpha", "alpha", ObjectKind::Struct, true);
+    let mut item = declared("Alpha", "a::alpha", ObjectKind::Struct, true);
     item.gate = Some("unix".into());
     assert_eq!(
-        lib_source(& [item], & layout),
-        "#![allow(unused_imports)]\n\n#[cfg(unix)]\npub mod alpha;\n\n#[cfg(unix)]\npub use alpha::Alpha;\n"
+        lib_source("pub mod a;\n", & [item], & layout),
+        "#![allow(unused_imports)]\n\npub mod a;\n\n#[cfg(unix)]\npub use a::alpha::Alpha;\n"
     );
 }

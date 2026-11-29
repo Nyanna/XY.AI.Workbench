@@ -1,19 +1,37 @@
 use super::*;
 use crate::ir::Object;
-
-fn table(entries: &[(&str, ObjectKind)]) -> ObjectTable {
+fn linked(entries: &[(&str, ObjectKind, &str, &[&str])]) -> ObjectTable {
     let mut table = ObjectTable::new();
-    for (name, kind) in entries {
-        table.insert(Object {
-            name: name.to_string(),
-            kind: *kind,
-            body: String::new(),
-            dependencies: Vec::new(),
-        });
+    for (name, kind, body, deps) in entries {
+        table
+            .insert(Object {
+                name: name.to_string(),
+                kind: *kind,
+                body: body.to_string(),
+                dependencies: deps.iter().map(|dep| dep.to_string()).collect(),
+            });
     }
     table
 }
-
+fn table(entries: &[(&str, ObjectKind)]) -> ObjectTable {
+    let mut table = ObjectTable::new();
+    for (name, kind) in entries {
+        table
+            .insert(Object {
+                name: name.to_string(),
+                kind: *kind,
+                body: String::new(),
+                dependencies: Vec::new(),
+            });
+    }
+    table
+}
+fn layout_of(table: &ObjectTable) -> Layout {
+    Layout::new(table, &BTreeMap::new())
+}
+fn child_names(layout: &Layout, dir: &str) -> Vec<String> {
+    layout.children(dir).iter().map(|child| child.name.clone()).collect()
+}
 #[test]
 fn snake_case_handles_words_acronyms_and_constants() {
     assert_eq!(snake_case("ObjectTable"), "object_table");
@@ -22,55 +40,201 @@ fn snake_case_handles_words_acronyms_and_constants() {
     assert_eq!(snake_case("parse_args"), "parse_args");
     assert_eq!(snake_case("Utf8Text"), "utf8_text");
 }
-
 #[test]
 fn names_starting_with_a_digit_get_a_prefix() {
     assert_eq!(snake_case("9lives"), "_9lives");
 }
-
 #[test]
-fn every_object_gets_a_module() {
-    let layout = Layout::new(&table(&[("Error", ObjectKind::Enum), ("run", ObjectKind::Function)]));
-    assert_eq!(layout.module("Error"), Some("error"));
-    assert_eq!(layout.module("run"), Some("run"));
+fn objects_without_dependencies_share_the_lowest_layer() {
+    let layout = layout_of(
+        &table(&[("Error", ObjectKind::Enum), ("run", ObjectKind::Function)]),
+    );
+    assert_eq!(layout.module("Error"), Some("a::error"));
+    assert_eq!(layout.module("run"), Some("a::run"));
     assert_eq!(layout.module("absent"), None);
+    assert_eq!(child_names(& layout, ""), vec!["a"]);
+    assert_eq!(child_names(& layout, "a"), vec!["error", "run"]);
 }
-
+#[test]
+fn users_sit_in_higher_layers_than_their_shared_dependencies() {
+    let layout = layout_of(
+        &linked(
+            &[
+                ("A", ObjectKind::Struct, "", &["Shared"]),
+                ("B", ObjectKind::Struct, "", &["Shared"]),
+                ("Shared", ObjectKind::Struct, "", &[]),
+            ],
+        ),
+    );
+    assert_eq!(layout.module("Shared"), Some("a::shared"));
+    assert_eq!(layout.module("A"), Some("b::a_"));
+    assert_eq!(layout.module("B"), Some("b::b_"));
+    assert_eq!(child_names(& layout, ""), vec!["a", "b"]);
+}
+#[test]
+fn exclusive_dependencies_move_into_a_directory_of_their_owner() {
+    let layout = layout_of(
+        &linked(
+            &[
+                ("Alpha", ObjectKind::Struct, "", &["Beta"]),
+                ("Beta", ObjectKind::Struct, "", &[]),
+            ],
+        ),
+    );
+    assert_eq!(layout.module("Alpha"), Some("a::alpha::alpha"));
+    assert_eq!(layout.module("Beta"), Some("a::alpha::a::beta"));
+    assert_eq!(child_names(& layout, "a"), vec!["alpha"]);
+    assert_eq!(child_names(& layout, "a::alpha"), vec!["a", "alpha"]);
+    assert_eq!(child_names(& layout, "a::alpha::a"), vec!["beta"]);
+    assert!(layout.children("a::alpha::a::beta").is_empty());
+}
+#[test]
+fn leaf_children_carry_their_object_and_directories_do_not() {
+    let layout = layout_of(
+        &linked(
+            &[
+                ("Alpha", ObjectKind::Struct, "", &["Beta"]),
+                ("Beta", ObjectKind::Struct, "", &[]),
+            ],
+        ),
+    );
+    let inner = layout.children("a::alpha");
+    assert_eq!(inner[0].object, None);
+    assert_eq!(inner[1].object.as_deref(), Some("Alpha"));
+}
+#[test]
+fn mutually_dependent_objects_share_a_directory() {
+    let layout = layout_of(
+        &linked(
+            &[
+                ("Ping", ObjectKind::Struct, "", &["Pong"]),
+                ("Pong", ObjectKind::Struct, "", &["Ping"]),
+                ("User", ObjectKind::Function, "", &["Ping"]),
+            ],
+        ),
+    );
+    assert_eq!(layout.module("User"), Some("a::user::user"));
+    assert_eq!(layout.module("Ping"), Some("a::user::a::ping"));
+    assert_eq!(layout.module("Pong"), Some("a::user::a::pong"));
+}
+#[test]
+fn more_than_26_layers_use_two_letter_names() {
+    let names: Vec<String> = (0..28).map(|number| format!("n{number:02}")).collect();
+    let mut table = ObjectTable::new();
+    for (position, name) in names.iter().enumerate() {
+        let deps = if position == 0 {
+            vec![]
+        } else {
+            vec![names[position - 1].clone()]
+        };
+        table
+            .insert(Object {
+                name: name.clone(),
+                kind: ObjectKind::Const,
+                body: String::new(),
+                dependencies: deps,
+            });
+    }
+    table
+        .insert(Object {
+            name: "hub".into(),
+            kind: ObjectKind::Function,
+            body: String::new(),
+            dependencies: names.clone(),
+        });
+    let layout = layout_of(&table);
+    assert_eq!(layout.module("n00"), Some("a::hub::aa::n00"));
+    assert_eq!(layout.module("n27"), Some("a::hub::bb::n27"));
+    assert_eq!(layout.children("a::hub").len(), 29);
+}
 #[test]
 fn colliding_module_names_are_made_unique_by_kind() {
-    let layout = Layout::new(&table(&[
-        ("FOO", ObjectKind::Const),
-        ("Foo", ObjectKind::Struct),
-        ("foo", ObjectKind::Function),
-    ]));
-    assert_eq!(layout.module("FOO"), Some("foo"));
-    assert_eq!(layout.module("Foo"), Some("foo_struct"));
-    assert_eq!(layout.module("foo"), Some("foo_fn"));
+    let layout = layout_of(
+        &table(
+            &[
+                ("FOO", ObjectKind::Const),
+                ("Foo", ObjectKind::Struct),
+                ("foo", ObjectKind::Function),
+            ],
+        ),
+    );
+    assert_eq!(layout.module("FOO"), Some("a::foo"));
+    assert_eq!(layout.module("Foo"), Some("a::foo_struct"));
+    assert_eq!(layout.module("foo"), Some("a::foo_fn"));
 }
-
 #[test]
 fn reserved_names_are_not_used_as_modules() {
-    let layout = Layout::new(&table(&[
-        ("main", ObjectKind::Function),
-        ("type", ObjectKind::Function),
-        ("Std", ObjectKind::Struct),
-    ]));
-    assert_eq!(layout.module("main"), Some("main_"));
-    assert_eq!(layout.module("type"), Some("type_"));
-    assert_eq!(layout.module("Std"), Some("std_"));
+    let layout = layout_of(
+        &table(
+            &[
+                ("main", ObjectKind::Function),
+                ("type", ObjectKind::Function),
+                ("Std", ObjectKind::Struct),
+                ("test", ObjectKind::Function),
+            ],
+        ),
+    );
+    assert_eq!(layout.module("main"), Some("a::main_"));
+    assert_eq!(layout.module("type"), Some("a::type_"));
+    assert_eq!(layout.module("Std"), Some("a::std_"));
+    assert_eq!(layout.module("test"), Some("a::test_"));
 }
-
+#[test]
+fn names_that_look_like_layers_are_not_used_as_modules() {
+    let layout = layout_of(
+        &table(
+            &[
+                ("a", ObjectKind::Function),
+                ("zz", ObjectKind::Function),
+                ("abc", ObjectKind::Function),
+            ],
+        ),
+    );
+    assert_eq!(layout.module("a"), Some("a::a_"));
+    assert_eq!(layout.module("zz"), Some("a::zz_"));
+    assert_eq!(layout.module("abc"), Some("a::abc"));
+    assert!(is_layer_name("ab") && ! is_layer_name("abc") && ! is_layer_name("a1"));
+}
 #[test]
 fn macros_are_not_rewritable() {
-    let layout = Layout::new(&table(&[("m", ObjectKind::Macro), ("f", ObjectKind::Function)]));
+    let layout = layout_of(
+        &table(&[("m", ObjectKind::Macro), ("f", ObjectKind::Function)]),
+    );
     assert!(layout.is_macro("m"));
     assert_eq!(layout.rewritable("m"), None);
-    assert_eq!(layout.rewritable("f"), Some("f"));
+    assert_eq!(layout.rewritable("f"), Some("a::f_"));
 }
-
 #[test]
 fn module_names_are_queryable() {
-    let layout = Layout::new(&table(&[("Foo", ObjectKind::Struct)]));
+    let layout = layout_of(&table(&[("Foo", ObjectKind::Struct)]));
     assert!(layout.is_module_name("foo"));
-    assert!(!layout.is_module_name("Foo"));
+    assert!(layout.is_module_name("a"));
+    assert!(! layout.is_module_name("Foo"));
+}
+#[test]
+fn hosted_tests_have_no_module_and_belong_to_their_host() {
+    let table = linked(
+        &[
+            ("parse", ObjectKind::Function, "fn parse() {}", &[]),
+            ("parses", ObjectKind::Function, "#[test]\nfn parses() {}", &["parse"]),
+        ],
+    );
+    let layout = layout_of(&table);
+    assert_eq!(layout.module("parses"), None);
+    let host = layout.module("parse").unwrap();
+    assert_eq!(layout.tests_in(host), ["parses".to_string()]);
+    assert!(layout.tests_in("a::other").is_empty());
+}
+#[test]
+fn gates_mark_objects_as_tests() {
+    let table = linked(
+        &[
+            ("parse", ObjectKind::Function, "fn parse() {}", &[]),
+            ("parses", ObjectKind::Function, "fn parses() {}", &["parse"]),
+        ],
+    );
+    let gates = BTreeMap::from([("parses".to_string(), "test".to_string())]);
+    let layout = Layout::new(&table, &gates);
+    assert_eq!(layout.module("parses"), None);
+    assert_eq!(layout.tests_in(layout.module("parse").unwrap()).len(), 1);
 }

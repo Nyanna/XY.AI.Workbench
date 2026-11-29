@@ -27,25 +27,66 @@ fn sample() -> Project {
     project
 }
 #[test]
-fn every_object_gets_a_flat_module_file() {
-    let dir = scratch("flat");
+fn every_object_gets_a_module_file_in_its_layer() {
+    let dir = scratch("layers");
     write_crate(&sample(), &dir).unwrap();
     let read = |name: &str| fs::read_to_string(dir.join("src").join(name)).unwrap();
     assert_eq!(
-        read("alpha.rs"), "use crate::beta::Beta;\n\npub struct Alpha { b: Beta }\n"
+        read("a/alpha/alpha.rs"),
+        "use crate::a::alpha::a::beta::Beta;\n\npub struct Alpha { b: Beta }\n"
     );
-    assert_eq!(read("beta.rs"), "pub(crate) struct Beta;\n");
-    assert_eq!(read("main_.rs"), "pub fn main() {}\n");
+    assert_eq!(read("a/alpha/a/beta.rs"), "pub(crate) struct Beta;\n");
+    assert_eq!(read("a/main_.rs"), "pub fn main() {}\n");
+}
+#[test]
+fn directories_only_declare_their_children() {
+    let dir = scratch("declarations");
+    write_crate(&sample(), &dir).unwrap();
+    let read = |name: &str| fs::read_to_string(dir.join("src").join(name)).unwrap();
+    assert_eq!(read("a/mod.rs"), "pub mod alpha;\npub mod main_;\n");
+    assert_eq!(read("a/alpha/mod.rs"), "pub(crate) mod a;\npub mod alpha;\n");
+    assert_eq!(read("a/alpha/a/mod.rs"), "pub(crate) mod beta;\n");
+}
+#[test]
+fn hosted_tests_land_in_the_test_folder_of_their_module() {
+    let dir = scratch("hosted");
+    let mut project = sample();
+    project
+        .objects
+        .insert(Object {
+            name: "alpha_works".into(),
+            kind: ObjectKind::Function,
+            body: "#[test]\nfn alpha_works() {}".into(),
+            dependencies: vec!["Alpha".into()],
+        });
+    write_crate(&project, &dir).unwrap();
+    let module = fs::read_to_string(dir.join("src/a/alpha/alpha.rs")).unwrap();
+    assert!(
+        module.ends_with("\n#[cfg(test)]\n#[path = \"test/alpha.rs\"]\nmod tests;\n")
+    );
+    let tests = fs::read_to_string(dir.join("src/a/alpha/test/alpha.rs")).unwrap();
+    assert_eq!(
+        tests,
+        "use super::*;\nuse crate::a::alpha::alpha::Alpha;\n\n#[test]\nfn alpha_works() {}\n"
+    );
+    assert!(! dir.join("src/a/alpha_works.rs").exists());
+}
+#[test]
+fn modules_without_tests_have_no_test_folder() {
+    let dir = scratch("no-tests");
+    write_crate(&sample(), &dir).unwrap();
+    assert!(! dir.join("src/a/alpha/test").exists());
 }
 #[test]
 fn root_files_are_written() {
     let dir = scratch("root");
     write_crate(&sample(), &dir).unwrap();
     let lib = fs::read_to_string(dir.join("src/lib.rs")).unwrap();
-    assert!(lib.contains("pub mod alpha;\nmod beta;\npub mod main_;\n"));
-    assert!(lib.contains("pub use alpha::Alpha;"));
+    assert!(lib.contains("pub mod a;\n"));
+    assert!(lib.contains("pub use a::alpha::alpha::Alpha;"));
     assert_eq!(
-        fs::read_to_string(dir.join("src/main.rs")).unwrap(), "use demo::main_::main;\n"
+        fs::read_to_string(dir.join("src/main.rs")).unwrap(),
+        "use demo::a::main_::main;\n"
     );
     let manifest = fs::read_to_string(dir.join("Cargo.toml")).unwrap();
     assert!(manifest.contains("name = \"demo\"") && manifest.contains("[[bin]]"));
@@ -80,7 +121,7 @@ fn a_generated_directory_is_regenerated_without_stale_modules() {
     fs::write(dir.join("src/stale.rs"), "").unwrap();
     write_crate(&sample(), &dir).unwrap();
     assert!(! dir.join("src/stale.rs").exists());
-    assert!(dir.join("src/alpha.rs").is_file());
+    assert!(dir.join("src/a/alpha/alpha.rs").is_file());
 }
 #[test]
 fn sources_only_requires_an_existing_manifest() {
@@ -105,6 +146,8 @@ fn sources_only_replaces_src_and_keeps_everything_else() {
     );
     assert_eq!(fs::read_to_string(dir.join("notes.txt")).unwrap(), "keep");
     assert!(! dir.join("src/stale.rs").exists());
-    assert!(dir.join("src/alpha.rs").is_file() && dir.join("src/lib.rs").is_file());
+    assert!(
+        dir.join("src/a/alpha/alpha.rs").is_file() && dir.join("src/lib.rs").is_file()
+    );
     assert!(! dir.join("src/main.rs").exists());
 }

@@ -1,41 +1,167 @@
 use std::collections::{BTreeMap, BTreeSet};
-
-use crate::ir::{ObjectKind, ObjectTable};
-
+use crate::ir::{arrange, host_tests, Node, ObjectKind, ObjectTable, Scope};
 const RESERVED: &[&str] = &[
-    "abstract", "alloc", "as", "async", "await", "become", "box", "break", "const", "continue",
-    "core", "crate", "do", "dyn", "else", "enum", "extern", "false", "final", "fn", "for", "gen",
-    "if", "impl", "in", "let", "lib", "loop", "macro", "main", "match", "mod", "move", "mut",
-    "override", "priv", "proc_macro", "pub", "ref", "return", "self", "static", "std", "struct",
-    "super", "trait", "true", "try", "type", "typeof", "unsafe", "unsized", "use", "virtual",
-    "where", "while", "yield",
+    "abstract",
+    "alloc",
+    "as",
+    "async",
+    "await",
+    "become",
+    "box",
+    "break",
+    "const",
+    "continue",
+    "core",
+    "crate",
+    "do",
+    "dyn",
+    "else",
+    "enum",
+    "extern",
+    "false",
+    "final",
+    "fn",
+    "for",
+    "gen",
+    "if",
+    "impl",
+    "in",
+    "let",
+    "lib",
+    "loop",
+    "macro",
+    "main",
+    "match",
+    "mod",
+    "move",
+    "mut",
+    "override",
+    "priv",
+    "proc_macro",
+    "pub",
+    "ref",
+    "return",
+    "self",
+    "static",
+    "std",
+    "struct",
+    "super",
+    "test",
+    "trait",
+    "true",
+    "try",
+    "type",
+    "typeof",
+    "unsafe",
+    "unsized",
+    "use",
+    "virtual",
+    "where",
+    "while",
+    "yield",
 ];
-
+const LETTERS: usize = 26;
 #[derive(Debug, Default)]
 pub struct Layout {
     modules: BTreeMap<String, String>,
     macros: BTreeSet<String>,
     used: BTreeSet<String>,
+    children: BTreeMap<String, Vec<Child>>,
+    tests: BTreeMap<String, Vec<String>>,
+    hosted: BTreeSet<String>,
 }
-
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Child {
+    pub name: String,
+    pub object: Option<String>,
+}
 impl Layout {
-    pub fn new(table: &ObjectTable) -> Self {
+    pub fn new(table: &ObjectTable, gates: &BTreeMap<String, String>) -> Self {
+        let hosting = host_tests(table, gates);
         let mut layout = Self::default();
-        for object in table.iter() {
+        let mut leaves = BTreeMap::new();
+        for object in table
+            .iter()
+            .filter(|object| !hosting.hosts.contains_key(&object.name))
+        {
             let mut base = snake_case(&object.name);
-            if RESERVED.contains(&base.as_str()) {
+            if RESERVED.contains(&base.as_str()) || is_layer_name(&base) {
                 base.push('_');
             }
             let module = layout.free_module(&base, object.kind);
             layout.used.insert(module.clone());
-            layout.modules.insert(object.name.clone(), module);
+            leaves.insert(object.name.clone(), module);
             if object.kind == ObjectKind::Macro {
                 layout.macros.insert(object.name.clone());
             }
         }
+        let top = layout.place_scope(&arrange(&hosting.edges), "", &leaves);
+        layout.children.insert(String::new(), top);
+        for (test, host) in &hosting.hosts {
+            if let Some(module) = layout.modules.get(host).cloned() {
+                layout.tests.entry(module).or_default().push(test.clone());
+            }
+        }
+        layout.hosted = hosting.hosts.keys().cloned().collect();
         layout
     }
-
+    fn place_scope(
+        &mut self,
+        scope: &Scope,
+        dir: &str,
+        leaves: &BTreeMap<String, String>,
+    ) -> Vec<Child> {
+        let width = layer_width(scope.layers.len());
+        let mut declared = Vec::new();
+        for (index, layer) in scope.layers.iter().enumerate() {
+            let name = layer_name(index, width);
+            let path = join(dir, &name);
+            let mut entries = Vec::new();
+            for node in layer {
+                self.place_node(node, &path, leaves, &mut entries);
+            }
+            self.children.insert(path, entries);
+            declared.push(Child { name, object: None });
+        }
+        declared
+    }
+    fn place_node(
+        &mut self,
+        node: &Node,
+        dir: &str,
+        leaves: &BTreeMap<String, String>,
+        entries: &mut Vec<Child>,
+    ) {
+        if node.inner.layers.is_empty() {
+            for member in &node.members {
+                self.place_leaf(member, dir, leaves, entries);
+            }
+            return;
+        }
+        let head = leaves[&node.members[0]].clone();
+        let scope_dir = join(dir, &head);
+        entries.push(Child { name: head, object: None });
+        let mut inside = self.place_scope(&node.inner, &scope_dir, leaves);
+        for member in &node.members {
+            self.place_leaf(member, &scope_dir, leaves, &mut inside);
+        }
+        self.children.insert(scope_dir, inside);
+    }
+    fn place_leaf(
+        &mut self,
+        member: &str,
+        dir: &str,
+        leaves: &BTreeMap<String, String>,
+        entries: &mut Vec<Child>,
+    ) {
+        let leaf = leaves[member].clone();
+        self.modules.insert(member.to_string(), join(dir, &leaf));
+        entries
+            .push(Child {
+                name: leaf,
+                object: Some(member.to_string()),
+            });
+    }
     fn free_module(&self, base: &str, kind: ObjectKind) -> String {
         let labelled = format!("{base}_{}", kind.label());
         [base.to_string(), labelled.clone()]
@@ -48,27 +174,56 @@ impl Layout {
             })
             .unwrap_or(labelled)
     }
-
     pub fn module(&self, object: &str) -> Option<&str> {
         self.modules.get(object).map(String::as_str)
     }
-
+    pub fn children(&self, dir: &str) -> &[Child] {
+        self.children.get(dir).map(Vec::as_slice).unwrap_or(&[])
+    }
+    pub fn tests_in(&self, module: &str) -> &[String] {
+        self.tests.get(module).map(Vec::as_slice).unwrap_or(&[])
+    }
+    pub fn is_hosted(&self, object: &str) -> bool {
+        self.hosted.contains(object)
+    }
     pub fn is_macro(&self, object: &str) -> bool {
         self.macros.contains(object)
     }
-
     pub fn rewritable(&self, object: &str) -> Option<&str> {
         if self.is_macro(object) {
             return None;
         }
         self.module(object)
     }
-
     pub fn is_module_name(&self, name: &str) -> bool {
-        self.used.contains(name)
+        self.used.contains(name) || is_layer_name(name)
     }
 }
-
+pub fn is_layer_name(name: &str) -> bool {
+    !name.is_empty() && name.len() <= 2
+        && name.bytes().all(|byte| byte.is_ascii_lowercase())
+}
+fn layer_width(layers: usize) -> usize {
+    let mut width = 1;
+    let mut capacity = LETTERS;
+    while capacity < layers {
+        width += 1;
+        capacity *= LETTERS;
+    }
+    width
+}
+fn layer_name(index: usize, width: usize) -> String {
+    let mut letters = vec!['a'; width];
+    let mut rest = index;
+    for slot in letters.iter_mut().rev() {
+        *slot = char::from(b'a' + (rest % LETTERS) as u8);
+        rest /= LETTERS;
+    }
+    letters.into_iter().collect()
+}
+fn join(dir: &str, name: &str) -> String {
+    if dir.is_empty() { name.to_string() } else { format!("{dir}::{name}") }
+}
 pub fn snake_case(name: &str) -> String {
     let chars: Vec<char> = name
         .chars()
@@ -79,12 +234,13 @@ pub fn snake_case(name: &str) -> String {
         if current.is_uppercase() {
             let previous = index.checked_sub(1).map(|p| chars[p]);
             let next = chars.get(index + 1);
-            let boundary = previous.is_some_and(|prev| {
-                prev != '_'
-                    && (prev.is_lowercase()
-                        || prev.is_ascii_digit()
-                        || (prev.is_uppercase() && next.is_some_and(|n| n.is_lowercase())))
-            });
+            let boundary = previous
+                .is_some_and(|prev| {
+                    prev != '_'
+                        && (prev.is_lowercase() || prev.is_ascii_digit()
+                            || (prev.is_uppercase()
+                                && next.is_some_and(|n| n.is_lowercase())))
+                });
             if boundary {
                 out.push('_');
             }
@@ -98,7 +254,6 @@ pub fn snake_case(name: &str) -> String {
     }
     out
 }
-
 #[cfg(test)]
 #[path = "test/layout.rs"]
 mod tests;

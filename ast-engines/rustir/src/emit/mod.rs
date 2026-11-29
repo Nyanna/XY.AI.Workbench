@@ -1,3 +1,4 @@
+mod declare;
 mod edits;
 mod imports;
 mod layout;

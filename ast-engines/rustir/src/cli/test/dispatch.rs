@@ -93,7 +93,7 @@ fn scratch(name: &str) -> std::path::PathBuf {
     dir
 }
 #[test]
-fn render_writes_a_flat_crate() {
+fn render_writes_a_layered_crate() {
     let dir = scratch("render-in");
     let target = scratch("render-out").join("crate");
     std::fs::write(dir.join("a.rs"), "pub struct One { t: Two } struct Two;").unwrap();
@@ -103,9 +103,10 @@ fn render_writes_a_flat_crate() {
     assert_eq!((code, err.as_str()), (0, ""));
     assert!(out.starts_with("wrote 2 modules to "));
     let lib = std::fs::read_to_string(target.join("src/lib.rs")).unwrap();
-    assert!(lib.contains("pub mod one;") && lib.contains("\nmod two;"));
-    let one = std::fs::read_to_string(target.join("src/one.rs")).unwrap();
-    assert!(one.starts_with("use crate::two::Two;"));
+    assert!(lib.contains("pub mod a;") && lib.contains("pub use a::one::one::One;"));
+    let one = std::fs::read_to_string(target.join("src/a/one/one.rs")).unwrap();
+    assert!(one.starts_with("use crate::a::one::a::two::Two;"));
+    assert!(target.join("src/a/one/a/two.rs").is_file());
 }
 #[test]
 fn render_refuses_a_foreign_directory() {
@@ -136,7 +137,7 @@ fn render_sources_only_keeps_the_manifest() {
         ],
     );
     assert_eq!((code, err.as_str()), (0, ""));
-    assert!(target.join("src/one.rs").is_file());
+    assert!(target.join("src/a/one.rs").is_file());
     assert_eq!(
         std::fs::read_to_string(target.join("Cargo.toml")).unwrap(),
         "[package]\nname = \"mine\"\n"

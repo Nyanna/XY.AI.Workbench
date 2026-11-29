@@ -39,17 +39,9 @@ fn is_reexported(item: &Declared, layout: &Layout) -> bool {
     item.public && item.kind != ObjectKind::Macro && item.name != "main"
         && !(lives_in_type_namespace(item.kind) && layout.is_module_name(&item.name))
 }
-pub fn lib_source(declared: &[Declared], layout: &Layout) -> String {
+pub fn lib_source(modules: &str, declared: &[Declared], layout: &Layout) -> String {
     let mut text = String::from("#![allow(unused_imports)]\n\n");
-    for item in declared.iter().filter(|d| d.kind == ObjectKind::Macro) {
-        let gate = gate_attribute(item.gate.as_deref());
-        text.push_str(&format!("{gate}#[macro_use]\nmod {};\n", item.module));
-    }
-    for item in declared.iter().filter(|d| d.kind != ObjectKind::Macro) {
-        let gate = gate_attribute(item.gate.as_deref());
-        let prefix = if item.public { "pub " } else { "" };
-        text.push_str(&format!("{gate}{prefix}mod {};\n", item.module));
-    }
+    text.push_str(modules);
     let reexports: Vec<String> = declared
         .iter()
         .filter(|item| is_reexported(item, layout))
