@@ -3,7 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use crate::emit::declare::{module_declarations, Declaration};
 use crate::emit::layout::Layout;
-use crate::emit::module::{module_source, test_source};
+use crate::emit::module::{module_source, test_declarations};
 use crate::emit::root::{
     cargo_source, lib_source, main_source, package_name, Declared, GENERATED_MARK,
 };
@@ -35,6 +35,17 @@ pub fn write_sources(project: &Project, target: &Path) -> Result<()> {
 fn module_file(src: &Path, module: &str) -> PathBuf {
     let mut path = src.to_path_buf();
     path.extend(module.split("::"));
+    path.set_extension("rs");
+    path
+}
+fn hosted_file(src: &Path, module: &str) -> PathBuf {
+    let mut parts: Vec<&str> = module.split("::").collect();
+    let leaf = parts.pop().unwrap_or(module);
+    parts.pop();
+    let host = parts.pop().unwrap_or(leaf);
+    let mut path = src.to_path_buf();
+    path.extend(parts);
+    path.extend(["test", host, leaf]);
     path.set_extension("rs");
     path
 }
@@ -117,9 +128,13 @@ fn write_modules(project: &Project, src: &Path) -> Result<Option<String>> {
         };
         let is_entry = object.name == "main" && object.kind == ObjectKind::Function;
         let rendered = module_source(project, &layout, &incoming, object, is_entry);
+        if layout.is_hosted(&object.name) {
+            write_file(&hosted_file(src, module), &rendered.text)?;
+            continue;
+        }
         let file = module_file(src, module);
         write_file(&file, &rendered.text)?;
-        if let Some(text) = test_source(project, &layout, &incoming, module) {
+        if let Some(text) = test_declarations(project, &layout, module) {
             let stem = module.rsplit("::").next().unwrap_or(module);
             let folder = file.parent().unwrap_or(src).join("test");
             write_file(&folder.join(format!("{stem}.rs")), &text)?;

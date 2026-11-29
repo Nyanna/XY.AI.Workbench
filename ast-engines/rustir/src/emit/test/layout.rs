@@ -212,7 +212,7 @@ fn module_names_are_queryable() {
     assert!(! layout.is_module_name("Foo"));
 }
 #[test]
-fn hosted_tests_have_no_module_and_belong_to_their_host() {
+fn hosted_tests_get_their_own_module_below_their_host() {
     let table = linked(
         &[
             ("parse", ObjectKind::Function, "fn parse() {}", &[]),
@@ -220,10 +220,56 @@ fn hosted_tests_have_no_module_and_belong_to_their_host() {
         ],
     );
     let layout = layout_of(&table);
-    assert_eq!(layout.module("parses"), None);
     let host = layout.module("parse").unwrap();
+    assert_eq!(
+        layout.module("parses"), Some(format!("{host}::tests::parses") .as_str())
+    );
     assert_eq!(layout.tests_in(host), ["parses".to_string()]);
+    assert!(layout.is_hosted("parses"));
     assert!(layout.tests_in("a::other").is_empty());
+}
+#[test]
+fn tests_with_unrelated_dependencies_still_live_below_a_host() {
+    let table = linked(
+        &[
+            ("A", ObjectKind::Struct, "struct A;", &[]),
+            ("B", ObjectKind::Struct, "struct B;", &[]),
+            ("t", ObjectKind::Function, "#[test]\nfn t() {}", &["A", "B"]),
+        ],
+    );
+    let layout = layout_of(&table);
+    let hosted = ["A", "B"]
+        .iter()
+        .filter(|name| !layout.tests_in(layout.module(name).unwrap()).is_empty())
+        .count();
+    assert_eq!(hosted, 1);
+    assert!(layout.module("t").unwrap().contains("::tests::"));
+}
+#[test]
+fn tests_of_one_host_get_distinct_modules() {
+    let table = linked(
+        &[
+            ("parse", ObjectKind::Function, "fn parse() {}", &[]),
+            ("one", ObjectKind::Function, "#[test]\nfn one() {}", &["parse"]),
+            ("two", ObjectKind::Function, "#[test]\nfn two() {}", &["parse"]),
+        ],
+    );
+    let layout = layout_of(&table);
+    assert_ne!(layout.module("one"), layout.module("two"));
+    assert_eq!(layout.tests_in(layout.module("parse").unwrap()).len(), 2);
+}
+#[test]
+fn macros_never_host_tests() {
+    let table = linked(
+        &[
+            ("shout", ObjectKind::Macro, "macro_rules! shout {}", &[]),
+            ("run", ObjectKind::Function, "fn run() {}", &[]),
+            ("t", ObjectKind::Function, "#[test]\nfn t() {}", &["shout", "run"]),
+        ],
+    );
+    let layout = layout_of(&table);
+    assert_eq!(layout.tests_in(layout.module("run").unwrap()), ["t".to_string()]);
+    assert!(layout.tests_in(layout.module("shout").unwrap()).is_empty());
 }
 #[test]
 fn gates_mark_objects_as_tests() {
@@ -235,6 +281,6 @@ fn gates_mark_objects_as_tests() {
     );
     let gates = BTreeMap::from([("parses".to_string(), "test".to_string())]);
     let layout = Layout::new(&table, &gates);
-    assert_eq!(layout.module("parses"), None);
+    assert!(layout.is_hosted("parses"));
     assert_eq!(layout.tests_in(layout.module("parse").unwrap()).len(), 1);
 }

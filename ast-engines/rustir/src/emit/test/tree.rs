@@ -48,7 +48,7 @@ fn directories_only_declare_their_children() {
     assert_eq!(read("a/alpha/a/mod.rs"), "pub(crate) mod beta;\n");
 }
 #[test]
-fn hosted_tests_land_in_the_test_folder_of_their_module() {
+fn hosted_tests_land_in_their_own_file_below_the_test_folder_of_their_module() {
     let dir = scratch("hosted");
     let mut project = sample();
     project
@@ -64,10 +64,15 @@ fn hosted_tests_land_in_the_test_folder_of_their_module() {
     assert!(
         module.ends_with("\n#[cfg(test)]\n#[path = \"test/alpha.rs\"]\nmod tests;\n")
     );
-    let tests = fs::read_to_string(dir.join("src/a/alpha/test/alpha.rs")).unwrap();
+    let declarations = fs::read_to_string(dir.join("src/a/alpha/test/alpha.rs"))
+        .unwrap();
     assert_eq!(
-        tests,
-        "use super::*;\nuse crate::a::alpha::alpha::Alpha;\n\n#[test]\nfn alpha_works() {}\n"
+        declarations, "#[path = \"alpha/alpha_works.rs\"]\npub(crate) mod alpha_works;\n"
+    );
+    let test = fs::read_to_string(dir.join("src/a/alpha/test/alpha/alpha_works.rs"))
+        .unwrap();
+    assert_eq!(
+        test, "use crate::a::alpha::alpha::Alpha;\n\n#[test]\nfn alpha_works() {}\n"
     );
     assert!(! dir.join("src/a/alpha_works.rs").exists());
 }

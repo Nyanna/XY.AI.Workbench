@@ -110,7 +110,10 @@ fn is_layer(name: &str) -> bool {
         && name.bytes().all(|byte| byte.is_ascii_lowercase())
 }
 fn in_test_dir(path: &Path) -> bool {
-    path.parent().is_some_and(|parent| file_name(parent) == "test")
+    let named = |dir: Option<&Path>| {
+        dir.and_then(Path::file_name).is_some_and(|name| name == "test")
+    };
+    named(path.parent()) || named(path.parent().and_then(Path::parent))
 }
 fn is_non_leaf(path: &Path) -> bool {
     matches!(file_name(path), "mod.rs" | "lib.rs")
@@ -178,11 +181,12 @@ fn the_demo_is_arranged_topologically_with_exclusive_dependencies_below_their_us
     let mut expected = vec![
         "a/mod.rs", "a/main_/mod.rs", "a/main_/main_.rs", "a/main_/a/mod.rs",
         "a/main_/a/top/mod.rs", "a/main_/a/top/top.rs", "a/main_/a/top/test/top.rs",
-        "a/main_/a/top/a/mod.rs", "a/main_/a/top/a/base.rs",
-        "a/main_/a/top/a/helper/mod.rs", "a/main_/a/top/a/helper/helper.rs",
-        "a/main_/a/top/a/helper/a/mod.rs", "a/main_/a/top/a/helper/a/twice.rs",
-        "a/main_/a/top/b/mod.rs", "a/main_/a/top/b/mid.rs",
-        "a/main_/a/top/b/test/mid.rs", "lib.rs", "main.rs",
+        "a/main_/a/top/test/top/top_sums_all_parts.rs", "a/main_/a/top/a/mod.rs",
+        "a/main_/a/top/a/base.rs", "a/main_/a/top/a/helper/mod.rs",
+        "a/main_/a/top/a/helper/helper.rs", "a/main_/a/top/a/helper/a/mod.rs",
+        "a/main_/a/top/a/helper/a/twice.rs", "a/main_/a/top/b/mod.rs",
+        "a/main_/a/top/b/mid.rs", "a/main_/a/top/b/test/mid.rs",
+        "a/main_/a/top/b/test/mid/mid_adds_one.rs", "lib.rs", "main.rs",
     ];
     expected.sort_unstable();
     let mut found = relative_files(&rendered().join("src"));
@@ -239,14 +243,39 @@ fn tests_live_in_the_test_folder_of_their_module() {
     }
     assert_eq!(with_tests, 2);
     for test_file in files.iter().filter(|file| in_test_dir(file)) {
-        let leaf = test_file
-            .parent()
-            .unwrap()
-            .parent()
-            .unwrap()
-            .join(file_name(test_file));
+        let parent = test_file.parent().unwrap();
+        let leaf = if file_name(parent) == "test" {
+            parent.parent().unwrap().join(file_name(test_file))
+        } else {
+            parent.parent().unwrap().parent().unwrap().join(file_name(parent))
+        };
         assert!(leaf.is_file(), "orphan test file {}", test_file.display());
     }
+}
+#[test]
+fn every_test_has_its_own_isolated_file() {
+    let src = rendered().join("src");
+    let mut isolated = 0;
+    for file in sources(&src).iter().filter(|file| in_test_dir(file)) {
+        let parent = file.parent().unwrap();
+        let text = fs::read_to_string(file).unwrap();
+        if file_name(parent) == "test" {
+            let stem = file_name(file).trim_end_matches(".rs");
+            assert!(
+                text.lines().all(| line | line.starts_with("#[") || line
+                .starts_with("pub(crate) mod "))
+            );
+            assert_eq!(
+                text.matches("#[path = \"").count(), text.matches(& format!("{stem}/"))
+                .count()
+            );
+        } else {
+            assert!(! text.contains("use super::"), "{}", file.display());
+            assert_eq!(text.matches("#[test]").count(), 1, "{}", file.display());
+            isolated += 1;
+        }
+    }
+    assert_eq!(isolated, 2);
 }
 #[test]
 fn dependencies_never_point_upwards() {

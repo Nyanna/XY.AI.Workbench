@@ -26,8 +26,6 @@ impl PathRewriter<'_> {
             let name = ident.to_string();
             if let Some(module) = self.layout.rewritable(&name) {
                 target = Some((ident.span(), format!("crate::{module}::{name}")));
-            } else if self.layout.is_hosted(&name) {
-                target = Some((ident.span(), name.clone()));
             }
             if !self.is_relative(&name) {
                 break;

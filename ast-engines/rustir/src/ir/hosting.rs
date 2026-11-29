@@ -1,8 +1,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 use crate::ir::{dependents, Object, ObjectKind, ObjectTable};
 #[derive(Debug, Default, PartialEq, Eq)]
+pub struct TestGroup {
+    pub tests: BTreeSet<String>,
+    pub uses: BTreeSet<String>,
+}
+#[derive(Debug, Default, PartialEq, Eq)]
 pub struct Hosting {
-    pub hosts: BTreeMap<String, String>,
+    pub groups: Vec<TestGroup>,
     pub edges: BTreeMap<String, BTreeSet<String>>,
 }
 pub fn requires_test(gate: &str) -> bool {
@@ -120,118 +125,24 @@ fn test_groups(
     }
     groups
 }
-struct Graph {
-    names: Vec<String>,
-    index: BTreeMap<String, usize>,
-    deps: Vec<Vec<usize>>,
-}
-impl Graph {
-    fn reach(&self, from: usize) -> Vec<bool> {
-        let mut seen = vec![false; self.names.len()];
-        let mut pending = vec![from];
-        while let Some(node) = pending.pop() {
-            for &next in &self.deps[node] {
-                if !seen[next] {
-                    seen[next] = true;
-                    pending.push(next);
-                }
-            }
-        }
-        seen
-    }
-}
-fn pick_host(
-    table: &ObjectTable,
-    graph: &Graph,
-    used: &[usize],
-    reach: &BTreeMap<usize, Vec<bool>>,
-) -> Option<usize> {
-    let size = |node: &usize| reach[node].iter().filter(|flag| **flag).count();
-    used.iter()
-        .copied()
-        .filter(|node| {
-            table.get(&graph.names[*node]).is_some_and(|o| o.kind != ObjectKind::Macro)
-        })
-        .filter(|node| {
-            used.iter()
-                .all(|other| {
-                    other == node || !reach[other][*node] || reach[node][*other]
-                })
-        })
-        .max_by(|left, right| {
-            size(left)
-                .cmp(&size(right))
-                .then_with(|| graph.names[*right].cmp(&graph.names[*left]))
-        })
-}
 pub fn host_tests(table: &ObjectTable, gates: &BTreeMap<String, String>) -> Hosting {
-    let edges = internal_edges(table);
+    let mut edges = internal_edges(table);
     let users = dependents(table);
     let tests = test_objects(table, gates, &users);
-    let names: Vec<String> = edges
-        .keys()
-        .filter(|name| !tests.contains(*name))
-        .cloned()
-        .collect();
-    let index: BTreeMap<String, usize> = names
-        .iter()
-        .enumerate()
-        .map(|(position, name)| (name.clone(), position))
-        .collect();
-    let deps = names
-        .iter()
-        .map(|name| {
-            edges[name].iter().filter_map(|dep| index.get(dep).copied()).collect()
+    let groups = test_groups(&tests, &edges)
+        .into_iter()
+        .map(|group| {
+            let uses = group
+                .iter()
+                .flat_map(|test| edges[test].iter())
+                .filter(|dep| !tests.contains(*dep))
+                .cloned()
+                .collect();
+            TestGroup { tests: group, uses }
         })
         .collect();
-    let mut graph = Graph { names, index, deps };
-    let mut hosts = BTreeMap::new();
-    let mut unhosted: BTreeSet<String> = BTreeSet::new();
-    for group in test_groups(&tests, &edges) {
-        let used: Vec<usize> = group
-            .iter()
-            .flat_map(|test| edges[test].iter())
-            .filter_map(|dep| graph.index.get(dep).copied())
-            .collect::<BTreeSet<usize>>()
-            .into_iter()
-            .collect();
-        let reach: BTreeMap<usize, Vec<bool>> = used
-            .iter()
-            .map(|node| (*node, graph.reach(*node)))
-            .collect();
-        let Some(host) = pick_host(table, &graph, &used, &reach) else {
-            unhosted.extend(group);
-            continue;
-        };
-        for other in used
-            .iter()
-            .filter(|other| **other != host && !reach[&host][**other])
-        {
-            graph.deps[host].push(*other);
-        }
-        for test in group {
-            hosts.insert(test, graph.names[host].clone());
-        }
-    }
-    let mut layout_edges: BTreeMap<String, BTreeSet<String>> = graph
-        .names
-        .iter()
-        .zip(&graph.deps)
-        .map(|(name, targets)| {
-            (
-                name.clone(),
-                targets.iter().map(|target| graph.names[*target].clone()).collect(),
-            )
-        })
-        .collect();
-    for name in unhosted {
-        let deps = edges[&name].clone();
-        layout_edges.insert(name, deps);
-    }
-    Hosting {
-        hosts,
-        edges: layout_edges,
-    }
+    edges.retain(|name, _| !tests.contains(name));
+    Hosting { groups, edges }
 }
 #[cfg(test)]
 #[path = "test/hosting.rs"]

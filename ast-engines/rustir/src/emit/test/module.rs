@@ -107,99 +107,61 @@ fn modules_without_hosted_tests_have_no_test_block() {
     assert!(! rendered.text.contains("mod tests;"));
 }
 #[test]
-fn test_files_import_the_dependencies_of_their_tests() {
+fn test_modules_import_their_own_dependencies() {
     let (project, layout, incoming) = hosted();
+    let parses = project.objects.get("parses").unwrap();
+    let rendered = module_source(&project, &layout, &incoming, parses, false);
     assert_eq!(
-        test_source(& project, & layout, & incoming, "a::parse").unwrap(),
-        "use super::*;\nuse crate::a::parse::parse;\n\n#[test]\nfn parses() { parse(); }\n"
+        rendered.text,
+        "use crate::a::parse::parse;\n\n#[test]\nfn parses() { parse(); }\n"
     );
 }
 #[test]
-fn modules_without_tests_have_no_test_file() {
-    let (project, layout, incoming) = hosted();
-    assert_eq!(test_source(& project, & layout, & incoming, "a::other"), None);
+fn test_declarations_list_one_module_per_test() {
+    let (project, layout, _) = hosted();
+    assert_eq!(
+        test_declarations(& project, & layout, "a::parse").unwrap(),
+        "#[path = \"parse/parses.rs\"]\npub(crate) mod parses;\n"
+    );
+}
+#[test]
+fn modules_without_tests_have_no_test_declarations() {
+    let (project, layout, _) = hosted();
+    assert_eq!(test_declarations(& project, & layout, "a::other"), None);
 }
 #[test]
 fn test_gates_beyond_the_test_cfg_are_kept() {
     let (mut project, _, _) = hosted();
     project.gates.insert("parses".into(), "all(test, unix)".into());
     let layout = Layout::new(&project.objects, &project.gates);
-    let incoming = dependents(&project.objects);
-    let text = test_source(&project, &layout, &incoming, "a::parse").unwrap();
-    assert!(text.contains("\n#[cfg(all(test, unix))]\n#[test]\nfn parses()"));
-}
-fn hosted_with(tests: &[(&str, &str, &[&str])]) -> String {
-    let mut project = Project::new(PathBuf::from("/p"));
-    project.objects.insert(object("parse", ObjectKind::Function, "fn parse() {}", &[]));
-    for (name, body, deps) in tests {
-        let mut all = vec!["parse"];
-        all.extend(deps.iter());
-        project.objects.insert(object(name, ObjectKind::Function, body, &all));
-    }
-    let layout = Layout::new(&project.objects, &project.gates);
-    let incoming = dependents(&project.objects);
-    test_source(&project, &layout, &incoming, "a::parse").unwrap()
+    let text = test_declarations(&project, &layout, "a::parse").unwrap();
+    assert!(text.starts_with("#[cfg(all(test, unix))]\n#[path = "));
 }
 #[test]
-fn imports_named_test_never_shadow_the_test_attribute() {
-    let text = hosted_with(
-        &[("t", "#[tokio::test]\nasync fn t() {}", &["tokio::test"])],
-    );
-    assert!(! text.contains("use tokio::test;"));
-    assert!(text.contains("#[tokio::test]"));
-}
-#[test]
-fn conflicting_imports_move_into_the_function_that_needs_them() {
-    let text = hosted_with(
-        &[
-            ("one", "#[test]\nfn one() {}", &["std::fmt::Result"]),
-            ("two", "#[test]\nfn two() {}", &["std::io::Result"]),
-        ],
-    );
-    assert!(text.contains("\nuse std::fmt::Result;\n"));
-    assert!(! text.contains("\nuse std::io::Result;\n"));
-    assert!(text.contains("fn two() {\n    use std::io::Result;\n}"));
-}
-#[test]
-fn identical_imports_are_shared() {
-    let text = hosted_with(
-        &[
-            ("one", "#[test]\nfn one() {}", &["std::fmt::Result"]),
-            ("two", "#[test]\nfn two() {}", &["std::fmt::Result"]),
-        ],
-    );
-    assert_eq!(text.matches("use std::fmt::Result;").count(), 1);
-}
-#[test]
-fn internal_imports_win_the_shared_header_over_external_ones() {
+fn tests_of_one_host_keep_their_own_imports() {
     let mut project = Project::new(PathBuf::from("/p"));
     for name in ["parse", "Index"] {
         project.objects.insert(object(name, ObjectKind::Trait, "trait X {}", &[]));
     }
-    project
-        .objects
-        .insert(object("helper", ObjectKind::Function, "fn helper() {}", &[]));
-    project.gates.insert("helper".into(), "test".into());
     for (name, extra) in [("one", "std::ops::Index"), ("two", "Index")] {
         let body = format!("#[test]\nfn {name}() {{}}");
-        let deps = ["helper", "parse", extra];
+        let deps = ["parse", extra];
         project.objects.insert(object(name, ObjectKind::Function, &body, &deps));
     }
     let layout = Layout::new(&project.objects, &project.gates);
     let incoming = dependents(&project.objects);
-    let module = ["parse", "Index"]
-        .iter()
-        .filter_map(|name| layout.module(name))
-        .find(|module| !layout.tests_in(module).is_empty())
-        .unwrap()
-        .to_string();
-    let text = test_source(&project, &layout, &incoming, &module).unwrap();
-    assert!(text.contains("use crate::") && text.contains("::Index;\n"), "{text}");
-    assert!(! text.contains("\nuse std::ops::Index;"), "{text}");
-    assert!(text.contains("fn one() {\n    use std::ops::Index;\n}"), "{text}");
+    let render = |name: &str| {
+        let test = project.objects.get(name).unwrap();
+        module_source(&project, &layout, &incoming, test, false).text
+    };
+    let (one, two) = (render("one"), render("two"));
+    assert!(one.contains("use std::ops::Index;"), "{one}");
+    assert!(! one.contains("::index::Index;"), "{one}");
+    assert!(two.contains("::Index;"), "{two}");
+    assert!(! two.contains("std::ops"), "{two}");
 }
 #[test]
-fn paths_to_hosted_helpers_become_plain_names() {
+fn paths_to_hosted_helpers_point_into_the_test_modules() {
     let mut project = Project::new(PathBuf::from("/p"));
     project.objects.insert(object("parse", ObjectKind::Function, "fn parse() {}", &[]));
     project
@@ -219,6 +181,9 @@ fn paths_to_hosted_helpers_become_plain_names() {
     project.qualifiers.insert("fixture".into());
     let layout = Layout::new(&project.objects, &project.gates);
     let incoming = dependents(&project.objects);
-    let text = test_source(&project, &layout, &incoming, "a::parse").unwrap();
-    assert!(text.contains("fn t() { helper(); }"), "{text}");
+    let test = project.objects.get("t").unwrap();
+    let text = module_source(&project, &layout, &incoming, test, false).text;
+    assert!(
+        text.contains("fn t() { crate::a::parse::tests::helper::helper(); }"), "{text}"
+    );
 }

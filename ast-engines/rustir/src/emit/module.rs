@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 use crate::emit::edits::{apply_edits, Source};
-use crate::emit::imports::{gate_attribute, local_name, use_block, use_lines};
+use crate::emit::imports::{gate_attribute, use_block};
 use crate::emit::layout::Layout;
 use crate::emit::paths::path_edits;
 use crate::emit::visibility::{is_public, visibility_edits, Exposure};
@@ -71,100 +71,30 @@ pub fn module_source(
     }
     ModuleSource { text, public }
 }
-pub fn test_source(
+pub fn test_declarations(
     project: &Project,
     layout: &Layout,
-    incoming: &BTreeMap<String, BTreeSet<String>>,
     module: &str,
 ) -> Option<String> {
-    let objects: Vec<&Object> = layout
-        .tests_in(module)
-        .iter()
-        .filter_map(|name| project.objects.get(name))
-        .collect();
-    if objects.is_empty() {
+    let names = layout.tests_in(module);
+    if names.is_empty() {
         return None;
     }
-    let (shared, local) = split_imports(project, layout, &objects);
-    let mut text = String::from("use super::*;\n");
-    for line in &shared {
-        text.push_str(line);
-        text.push('\n');
-    }
-    for (object, extra) in objects.into_iter().zip(local) {
-        let exposure = exposure_of(incoming, object, false);
-        let body = rewrite(project, layout, object, exposure)
-            .map_or_else(|| object.body.clone(), |rewritten| rewritten.text);
-        let body = inject_imports(&body, &extra);
+    let host = leaf_name(module);
+    let mut text = String::new();
+    for name in names {
+        let leaf = leaf_name(layout.module(name)?);
         let gate = project
             .gates
-            .get(&object.name)
+            .get(name)
             .map(String::as_str)
-            .filter(|g| *g != "test");
-        text.push('\n');
+            .filter(|gate| *gate != "test");
         text.push_str(&gate_attribute(gate));
-        text.push_str(&body);
-        text.push('\n');
+        text.push_str(
+            &format!("#[path = \"{host}/{leaf}.rs\"]\npub(crate) mod {leaf};\n"),
+        );
     }
     Some(text)
-}
-fn bound_name(line: &str) -> Option<&str> {
-    let statement = line.lines().last()?.strip_prefix("use ")?;
-    local_name(statement.trim_end_matches(';'))
-}
-fn split_imports(
-    project: &Project,
-    layout: &Layout,
-    objects: &[&Object],
-) -> (BTreeSet<String>, Vec<Vec<String>>) {
-    let mut shared = BTreeSet::new();
-    let mut bound: BTreeMap<String, String> = BTreeMap::new();
-    let mut local = vec![Vec::new(); objects.len()];
-    let lines: Vec<Vec<String>> = objects
-        .iter()
-        .map(|object| use_lines(project, layout, object))
-        .collect();
-    let is_internal = |line: &str| {
-        line.lines().last().is_some_and(|l| l.starts_with("use crate::"))
-    };
-    for internal in [true, false] {
-        for (position, group) in lines.iter().enumerate() {
-            for line in group.iter().filter(|line| is_internal(line) == internal) {
-                let Some(name) = bound_name(line).map(String::from) else {
-                    shared.insert(line.clone());
-                    continue;
-                };
-                if name == "test" || layout.is_hosted(&name) {
-                    continue;
-                }
-                match bound.get(&name) {
-                    None => {
-                        bound.insert(name, line.clone());
-                        shared.insert(line.clone());
-                    }
-                    Some(existing) if existing == line => {}
-                    Some(_) => local[position].push(line.clone()),
-                }
-            }
-        }
-    }
-    (shared, local)
-}
-fn inject_imports(body: &str, lines: &[String]) -> String {
-    if lines.is_empty() {
-        return body.to_string();
-    }
-    let Ok(file) = syn::parse_file(body) else {
-        return body.to_string();
-    };
-    let Some(syn::Item::Fn(function)) = file.items.first() else {
-        return body.to_string();
-    };
-    let source = Source::new(body);
-    let at = source.end_of(function.block.brace_token.span.open());
-    let tail = if body[at..].starts_with('\n') { "" } else { "\n" };
-    let insert = format!("\n    {}{tail}", lines.join("\n    "));
-    format!("{}{insert}{}", & body[..at], & body[at..])
 }
 #[cfg(test)]
 #[path = "test/module.rs"]

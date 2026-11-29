@@ -82,14 +82,11 @@ impl Layout {
         let mut leaves = BTreeMap::new();
         for object in table
             .iter()
-            .filter(|object| !hosting.hosts.contains_key(&object.name))
+            .filter(|object| {
+                !hosting.groups.iter().any(|group| group.tests.contains(&object.name))
+            })
         {
-            let mut base = snake_case(&object.name);
-            if RESERVED.contains(&base.as_str()) || is_layer_name(&base) {
-                base.push('_');
-            }
-            let module = layout.free_module(&base, object.kind);
-            layout.used.insert(module.clone());
+            let module = layout.claim_module(object.name.as_str(), object.kind);
             leaves.insert(object.name.clone(), module);
             if object.kind == ObjectKind::Macro {
                 layout.macros.insert(object.name.clone());
@@ -97,13 +94,49 @@ impl Layout {
         }
         let top = layout.place_scope(&arrange(&hosting.edges), "", &leaves);
         layout.children.insert(String::new(), top);
-        for (test, host) in &hosting.hosts {
-            if let Some(module) = layout.modules.get(host).cloned() {
-                layout.tests.entry(module).or_default().push(test.clone());
+        let order = layout.declaration_order();
+        for group in &hosting.groups {
+            let Some(parent) = layout.host_module(&group.uses, &order) else {
+                continue;
+            };
+            for name in &group.tests {
+                let Some(object) = table.get(name) else {
+                    continue;
+                };
+                let leaf = layout.claim_module(name, object.kind);
+                layout.modules.insert(name.clone(), format!("{parent}::tests::{leaf}"));
+                layout.tests.entry(parent.clone()).or_default().push(name.clone());
+                layout.hosted.insert(name.clone());
             }
         }
-        layout.hosted = hosting.hosts.keys().cloned().collect();
         layout
+    }
+    fn declaration_order(&self) -> Vec<String> {
+        let mut order = Vec::new();
+        self.collect_order("", &mut order);
+        order
+    }
+    fn collect_order(&self, key: &str, order: &mut Vec<String>) {
+        for child in self.children(key) {
+            match &child.object {
+                Some(object) => order.push(object.clone()),
+                None => self.collect_order(&join(key, &child.name), order),
+            }
+        }
+    }
+    fn host_module(&self, uses: &BTreeSet<String>, order: &[String]) -> Option<String> {
+        let last = uses
+            .iter()
+            .filter_map(|name| order.iter().position(|other| other == name))
+            .max()
+            .unwrap_or(0);
+        let hostable = |name: &&String| !self.macros.contains(*name);
+        order
+            .iter()
+            .skip(last)
+            .find(hostable)
+            .or_else(|| order[..last.min(order.len())].iter().rev().find(hostable))
+            .and_then(|host| self.modules.get(host).cloned())
     }
     fn place_scope(
         &mut self,
@@ -161,6 +194,15 @@ impl Layout {
                 name: leaf,
                 object: Some(member.to_string()),
             });
+    }
+    fn claim_module(&mut self, name: &str, kind: ObjectKind) -> String {
+        let mut base = snake_case(name);
+        if RESERVED.contains(&base.as_str()) || is_layer_name(&base) {
+            base.push('_');
+        }
+        let module = self.free_module(&base, kind);
+        self.used.insert(module.clone());
+        module
     }
     fn free_module(&self, base: &str, kind: ObjectKind) -> String {
         let labelled = format!("{base}_{}", kind.label());
