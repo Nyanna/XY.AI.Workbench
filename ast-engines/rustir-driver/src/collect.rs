@@ -143,6 +143,9 @@ fn gather(tcx: TyCtxt<'_>, prefix: &str) -> (Edges, Aliases) {
     for item_id in tcx.hir_free_items() {
         let item = tcx.hir_item(item_id);
         let def_id = item.owner_id.def_id.to_def_id();
+        if matches!(item.kind, ItemKind::Impl(_)) && inside_body(tcx, def_id) {
+            continue;
+        }
         let scope = match item.kind {
             ItemKind::Impl(_) => tcx.parent(def_id),
             _ => def_id,
@@ -228,6 +231,18 @@ fn aliased_target(
     }
     let name = tcx.item_name(target).to_string();
     (name != spelled && in_prefix(&local_path(tcx, target), prefix)).then_some(name)
+}
+fn inside_body(tcx: TyCtxt<'_>, def_id: DefId) -> bool {
+    let mut id = def_id;
+    while let Some(parent) = tcx.opt_parent(id) {
+        if matches!(
+            tcx.def_kind(parent), DefKind::Fn | DefKind::AssocFn | DefKind::Closure
+        ) {
+            return true;
+        }
+        id = parent;
+    }
+    false
 }
 fn is_object(tcx: TyCtxt<'_>, def_id: DefId) -> bool {
     let kind_matches = matches!(

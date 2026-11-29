@@ -2,6 +2,7 @@ mod collect;
 mod dependencies;
 mod edges;
 mod files;
+mod gates;
 mod manifest;
 mod project;
 mod source;

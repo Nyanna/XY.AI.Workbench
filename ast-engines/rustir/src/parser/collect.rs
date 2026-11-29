@@ -1,8 +1,9 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use syn::{Attribute, Item, ItemImpl, Type};
 use crate::ir::{Object, ObjectKind};
 use crate::parser::dependencies::item_names;
+use crate::parser::gates::cfg_predicates;
 use crate::parser::source::item_text;
 #[derive(Debug)]
 pub struct Located {
@@ -22,12 +23,14 @@ pub struct Collected {
     pub objects: Vec<Located>,
     pub impls: Vec<ImplBlock>,
     pub modules: BTreeSet<String>,
+    pub file_gates: BTreeMap<PathBuf, Vec<String>>,
 }
 struct Scope {
     gates: Vec<String>,
 }
 pub fn collect_items(file: &Path, source: &str, items: &[Item], out: &mut Collected) {
-    let scope = Scope { gates: Vec::new() };
+    let gates = out.file_gates.get(file).cloned().unwrap_or_default();
+    let scope = Scope { gates };
     collect_scoped(file, source, items, &scope, out);
 }
 fn collect_scoped(
@@ -77,14 +80,6 @@ fn collect_scoped(
             }
         }
     }
-}
-fn cfg_predicates(attrs: &[Attribute]) -> Vec<String> {
-    attrs
-        .iter()
-        .filter(|attr| attr.path().is_ident("cfg"))
-        .filter_map(|attr| attr.meta.require_list().ok())
-        .map(|list| list.tokens.to_string())
-        .collect()
 }
 fn join_gates(predicates: &[String]) -> Option<String> {
     match predicates {

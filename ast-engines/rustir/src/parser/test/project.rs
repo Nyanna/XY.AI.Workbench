@@ -137,6 +137,21 @@ fn declared_modules_become_qualifiers() {
     assert!(project.qualifiers.contains("a") && project.qualifiers.contains("b"));
 }
 #[test]
+fn objects_of_gated_out_of_line_modules_inherit_the_gate() {
+    let dir = scratch("gated-files");
+    write(&dir, "lib.rs", "mod a;\npub fn plain() {}");
+    write(
+        &dir,
+        "a.rs",
+        "pub fn f() {}\n#[cfg(test)]\n#[path = \"test/a.rs\"]\nmod tests;",
+    );
+    write(&dir, "test/a.rs", "pub fn helper() {}\nimpl Foo { fn t(&self) {} }");
+    let project = parse_project(&dir).unwrap();
+    assert_eq!(project.gates.get("helper").map(String::as_str), Some("test"));
+    assert!(! project.gates.contains_key("f"));
+    assert!(! project.gates.contains_key("plain"));
+}
+#[test]
 fn root_directory_name_is_a_qualifier_without_manifest() {
     let dir = scratch("root_name");
     write(&dir, "resident/lib.rs", "pub struct Bar;");

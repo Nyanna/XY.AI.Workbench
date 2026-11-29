@@ -4,12 +4,14 @@ use crate::error::{Error, Result};
 use crate::ir::{Conflicts, ObjectTable, Project};
 use crate::parser::collect::{collect_items, Collected, ImplBlock};
 use crate::parser::files::source_files;
+use crate::parser::gates::{declarations, file_gates};
 use crate::parser::manifest::read_manifest;
 pub fn parse_project(root: &Path) -> Result<Project> {
     if !root.is_dir() {
         return Err(Error::NotFound(root.to_path_buf()));
     }
-    let mut collected = Collected::default();
+    let mut parsed = Vec::new();
+    let mut declared = Vec::new();
     for file in source_files(root)? {
         let text = fs::read_to_string(&file)?;
         let ast = syn::parse_file(&text)
@@ -17,7 +19,13 @@ pub fn parse_project(root: &Path) -> Result<Project> {
                 path: file.clone(),
                 message: error.to_string(),
             })?;
-        collect_items(&file, &text, &ast.items, &mut collected);
+        declarations(&file, &ast.items, &mut declared);
+        parsed.push((file, text, ast));
+    }
+    let mut collected = Collected::default();
+    collected.file_gates = file_gates(&declared);
+    for (file, text, ast) in &parsed {
+        collect_items(file, text, &ast.items, &mut collected);
     }
     let mut origins = Conflicts::new();
     for located in &collected.objects {
