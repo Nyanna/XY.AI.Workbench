@@ -325,9 +325,9 @@ public class ClaudeCodeSessionView extends ViewPart {
       return "null";
     CRC32 crc = new CRC32();
     crc.update(s.getBytes());
-    String content = s.replaceAll("[\\[\\]{}\\n\\t]", "");
+    String content = s.replaceAll("[\\[\\]\\{\\}\\n\\t]", "");
     content = s.length() > 40 ? s.substring(0, 40) : s;
-	return String.format("(%d chars, %d) %s…", content.length(), crc.getValue(), content);
+	return String.format("(%d c; %03X) %s…",content.length(), crc.getValue() & 0xFFF, content);
   }
 
   private static String fileNameOf(String path) {

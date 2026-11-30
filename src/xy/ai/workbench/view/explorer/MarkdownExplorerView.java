@@ -40,31 +40,89 @@ import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.window.Window;
 import org.eclipse.ui.ISharedImages;
 import org.eclipse.ui.handlers.IHandlerService;
+import java.util.function.Consumer;
+import org.eclipse.core.resources.IResourceDelta;
+import org.eclipse.core.runtime.IAdaptable;
+import org.eclipse.jface.action.ActionContributionItem;
+import org.eclipse.jface.action.ContributionManager;
+import org.eclipse.jface.action.IAction;
+import org.eclipse.jface.action.IContributionItem;
+import org.eclipse.jface.action.IMenuManager;
+import org.eclipse.ui.IEditorDescriptor;
+import org.eclipse.ui.IMemento;
+import org.eclipse.ui.IViewSite;
 
 public class MarkdownExplorerView extends CommonNavigator {
+  private static final String FILTERS_ACTION_CLASS = "SelectFiltersAction";
+  private static final String DEFAULT_TEXT_EDITOR_ID = "org.eclipse.ui.DefaultTextEditor";
+  private final ExplorerConfiguration configuration = new ExplorerConfiguration();
+  private final Consumer<ExplorerProvider> configurationListener = this::onProviderChanged;
   private IResourceChangeListener resourceChangeListener;
   private IPartListener2 editorFocusListener;
+
+  @Override
+  public void init(IViewSite aSite, IMemento aMemento) throws PartInitException {
+    super.init(aSite, aMemento);
+    if (aMemento != null)
+      configuration.loadState(aMemento);
+  }
+
+  @Override
+  public void saveState(IMemento aMemento) {
+    super.saveState(aMemento);
+    configuration.saveState(aMemento);
+  }
+
+  // the configuration must be available before CNF sets the initial input
+  @Override
+  protected CommonViewer createCommonViewerObject(Composite aParent) {
+    CommonViewer viewer = super.createCommonViewerObject(aParent);
+    viewer.setData(ExplorerContentProvider.CONFIGURATION_KEY, configuration);
+    return viewer;
+  }
 
   @Override
   public void createPartControl(Composite aParent) {
     super.createPartControl(aParent);
     CommonViewer viewer = getCommonViewer();
+    viewer.setComparator(new ExplorerComparator(configuration));
     viewer.setInput(ResourcesPlugin.getWorkspace().getRoot());
-    viewer.setComparator(new ModificationDateComparator());
-    resourceChangeListener = new IResourceChangeListener() {
-
-      @Override
-      public void resourceChanged(IResourceChangeEvent event) {
-        Display.getDefault().asyncExec(() -> {
-          if (getCommonViewer() != null && !getCommonViewer().getControl().isDisposed())
-            getCommonViewer().refresh();
-        });
-      }
+    configuration.addListener(configurationListener);
+    resourceChangeListener = event -> {
+      refreshAffectedFilteredFiles(event.getDelta());
+      Display.getDefault().asyncExec(this::refreshViewer);
     };
     ResourcesPlugin.getWorkspace().addResourceChangeListener(resourceChangeListener, IResourceChangeEvent.POST_CHANGE);
     trackFocusedProject();
     createNewFileAction();
+    createRefreshAction();
+    replaceFiltersAction();
     registerRenameHandler();
+  }
+
+  private void refreshViewer() {
+    CommonViewer viewer = getCommonViewer();
+    if (viewer != null && !viewer.getControl().isDisposed())
+      viewer.refresh();
+  }
+
+  private void refreshAffectedFilteredFiles(IResourceDelta delta) {
+    if (delta == null)
+      return;
+    for (ExplorerProvider provider : configuration.getProviders()) if (provider instanceof FilteredFilesProvider && provider.isEnabled() && ((FilteredFilesProvider) provider).isAffectedBy(delta))
+      ((FilteredFilesProvider) provider).refresh();
+  }
+
+  private void onProviderChanged(ExplorerProvider provider) {
+    Display.getDefault().asyncExec(() -> {
+      CommonViewer viewer = getCommonViewer();
+      if (viewer == null || viewer.getControl().isDisposed())
+        return;
+      if (provider instanceof FilteredFilesProvider)
+        viewer.refresh(((FilteredFilesProvider) provider).getGroup());
+      else
+        viewer.refresh();
+    });
   }
 
   private void trackFocusedProject() {
@@ -106,6 +164,8 @@ public class MarkdownExplorerView extends CommonNavigator {
           Object element = ((IStructuredSelection) selection).getFirstElement();
           if (element instanceof IFile)
             openFile((IFile) element);
+          else if (element instanceof FilteredFileEntry)
+            openEntry((FilteredFileEntry) element);
         }
       }
     });
@@ -115,6 +175,20 @@ public class MarkdownExplorerView extends CommonNavigator {
     IWorkbenchPage page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
     try {
       IDE.openEditor(page, file);
+    } catch (PartInitException e) {
+      LOG.error(e.getMessage(), e);
+    }
+  }
+
+  private void openEntry(FilteredFileEntry entry) {
+    if (entry.getWorkspaceFile() != null) {
+      openFile(entry.getWorkspaceFile());
+      return;
+    }
+    IEditorDescriptor descriptor = PlatformUI.getWorkbench().getEditorRegistry().getDefaultEditor(entry.getName());
+    String editorId = descriptor != null ? descriptor.getId() : DEFAULT_TEXT_EDITOR_ID;
+    try {
+      IDE.openEditor(getSite().getPage(), entry.getPath().toUri(), editorId, true);
     } catch (PartInitException e) {
       LOG.error(e.getMessage(), e);
     }
@@ -134,12 +208,59 @@ public class MarkdownExplorerView extends CommonNavigator {
     getViewSite().getActionBars().updateActionBars();
   }
 
+  private void createRefreshAction() {
+    Action refreshAction = new Action("Refresh") {
+
+      @Override
+      public void run() {
+        for (ExplorerProvider provider : configuration.getProviders()) if (provider instanceof FilteredFilesProvider && provider.isEnabled())
+          ((FilteredFilesProvider) provider).refresh();
+        refreshViewer();
+      }
+    };
+    refreshAction.setToolTipText("Rescan the filtered files and refresh the explorer");
+    getViewSite().getActionBars().getMenuManager().add(refreshAction);
+  }
+
+  /**
+   * Replaces the CNF "Filters and Customizations" menu entry to open the extended dialog.
+   */
+  private void replaceFiltersAction() {
+    IMenuManager menu = getViewSite().getActionBars().getMenuManager();
+    Action action = new Action("Filters and Customizations...") {
+
+      @Override
+      public void run() {
+        new ExplorerCustomizationDialog(getCommonViewer(), configuration).open();
+      }
+    };
+    IContributionItem[] items = menu.getItems();
+    for (int i = 0; i < items.length; i++) {
+      if (!(items[i] instanceof ActionContributionItem))
+        continue;
+      IAction original = ((ActionContributionItem) items[i]).getAction();
+      if (original != null && FILTERS_ACTION_CLASS.equals(original.getClass().getSimpleName()) && menu instanceof ContributionManager) {
+        action.setText(original.getText());
+        action.setToolTipText(original.getToolTipText());
+        action.setImageDescriptor(original.getImageDescriptor());
+        menu.remove(items[i]);
+        ((ContributionManager) menu).insert(i, new ActionContributionItem(action));
+        getViewSite().getActionBars().updateActionBars();
+        return;
+      }
+    }
+    menu.add(action);
+    getViewSite().getActionBars().updateActionBars();
+  }
+
   private IResource getSelectedResource() {
     ISelection selection = getCommonViewer().getSelection();
     if (selection instanceof IStructuredSelection) {
       Object element = ((IStructuredSelection) selection).getFirstElement();
       if (element instanceof IResource)
         return (IResource) element;
+      if (element instanceof IAdaptable)
+        return ((IAdaptable) element).getAdapter(IResource.class);
     }
     return null;
   }
@@ -217,6 +338,8 @@ public class MarkdownExplorerView extends CommonNavigator {
       ResourcesPlugin.getWorkspace().removeResourceChangeListener(resourceChangeListener);
     if (editorFocusListener != null && getSite() != null && getSite().getPage() != null)
       getSite().getPage().removePartListener(editorFocusListener);
+    configuration.removeListener(configurationListener);
+    configuration.dispose();
     super.dispose();
   }
 }
