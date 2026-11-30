@@ -168,17 +168,20 @@ public class CCSession {
     }
   }
 
-  public synchronized void writeLine(String jsonLine) throws IOException {
+  public synchronized void prepare() throws IOException {
     if (lastSentAt != null && isExpired()) {
       if (isProcessAlive())
         terminate();
       throw new IllegalStateException("Session has expired and can no longer be used");
     }
-    Objects.requireNonNull(jsonLine, "line to write must not be null");
     // idempotent
     start();
     if (stdin == null)
       throw new IllegalStateException("STDIN unavailable after start(); process=" + process + ", uuid=" + uuid);
+  }
+  
+  public synchronized void writeLine(String jsonLine) throws IOException {
+	Objects.requireNonNull(jsonLine, "line to write must not be null");
     mirrorLine(jsonLine);
     stdin.println(jsonLine);
     stdin.flush();

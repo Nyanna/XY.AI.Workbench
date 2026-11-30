@@ -136,6 +136,7 @@ public class CCConnector implements IAIConnector<CCRequest, CCResponse> {
         promptJson = requestBuilder.buildPromptJson(req.promptText);
       }
       sub.setTaskName("Waiting for answer");
+      session.prepare();
       return readUntilResult(req, session, promptJson, sub.subProgress(), ts);
     } catch (IOException e) {
       throw new IllegalStateException("Claude Code CLI error", e);
