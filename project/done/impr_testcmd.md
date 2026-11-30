@@ -531,4 +531,3 @@ result:
         exit=101
 ```
 /answer 6513-1d5-1d4 allow
-[xy.ai.req:ClaudeCode:8c1aaf6d-1166-43f7-9249-df241b9339eb]
