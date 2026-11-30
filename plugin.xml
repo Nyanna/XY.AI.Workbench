@@ -79,16 +79,23 @@
 
 	<extension point="org.eclipse.ui.navigator.navigatorContent">
 		<navigatorContent
-			name="AI Content"
-            contentProvider="xy.ai.workbench.view.explorer.MarkdownContentProvider"
+			name="AI Explorer Providers"
+            contentProvider="xy.ai.workbench.view.explorer.ExplorerContentProvider"
 			labelProvider="xy.ai.workbench.view.explorer.MarkdownLabelProvider"
 			id="xy.ai.workbench.view.content.AIContent"
 			priority="normal">
 			<triggerPoints>
-				<instanceof value="org.eclipse.core.resources.IResource" />
+				<or>
+					<instanceof value="org.eclipse.core.resources.IResource" />
+					<instanceof value="xy.ai.workbench.view.explorer.FilteredFilesGroup" />
+				</or>
 			</triggerPoints>
 			<possibleChildren>
-				<instanceof value="org.eclipse.core.resources.IResource" />
+				<or>
+					<instanceof value="org.eclipse.core.resources.IResource" />
+					<instanceof value="xy.ai.workbench.view.explorer.FilteredFilesGroup" />
+					<instanceof value="xy.ai.workbench.view.explorer.FilteredFileEntry" />
+				</or>
 			</possibleChildren>
 	       <commonWizard
 	            type="new"
@@ -118,14 +125,14 @@
 		<commonFilter
 			id="xy.ai.workbench.view.filter.GitIgnore"
 			name="Git Ignored Resources"
-			description="Hides resources excluded by a &quot;.gitignore&quot; file."
+			description="Hides resources excluded by a &quot;.gitignore&quot; file (all providers)."
 			class="xy.ai.workbench.view.explorer.GitIgnoreViewerFilter"
 			activeByDefault="true">
 		</commonFilter>
 		<commonFilter
 			id="xy.ai.workbench.view.filter.Project"
 			name="Filter to Focused Project"
-			description="Limits the content to the project of the focused editor."
+			description="Markdown History: limits the content to the project of the focused editor."
 			class="xy.ai.workbench.view.explorer.ProjectFilter"
 			activeByDefault="true"
 			visibleInUI="true">
@@ -263,6 +270,13 @@
         inheritBindingsFromViewer="org.eclipse.ui.navigator.ProjectExplorer"
         popupMenuId="org.eclipse.ui.navigator.ProjectExplorer#PopupMenu"
         viewerId="xy.ai.workbench.view.AIExplorer">
+			<options>
+				<!-- replaced by the "Providers" tab of ExplorerCustomizationDialog -->
+				<property
+					name="org.eclipse.ui.navigator.hideAvailableExtensionsTab"
+					value="true">
+				</property>
+			</options>
   		</viewer>
 	   <viewerContentBinding viewerId="xy.ai.workbench.view.AIExplorer">
 	      <includes>
