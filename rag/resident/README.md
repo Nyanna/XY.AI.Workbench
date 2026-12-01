@@ -1,0 +1,35 @@
+# Resident Engine
+
+## What
+Resident is a long-running engine for **embedding** and **similarity** against indexes. A RAG app starts it. It can be used as a server, library, service, or via the CLI. Two subengines (**CPU**, **GPU**) pull their own work from queues. After initialization the engine holds no resources. Models, kernels, and indexes are loaded lazily and unloaded again after a timeout.
+
+Target environment: GTX 1660 SUPER (SM 7.5), CUDA 13.3, kernels compiled via JIT. First model: multilingual-e5-small (safetensors).
+
+## Components
+- **Engine:** facade. Configure, initialize, enqueue tasks.
+- **Processor:** workers (CPU cores − 1), task queue, and three op queues (CPU, GPU, shared).
+- **Planner:** assigns operations to queues.
+  - **Expander:** breaks a task down into a chain of operations.
+- **Subengine (CPU/GPU):** device, lanes, memory arenas, kernel registry, index manager.
+- **Shared resources:** model description, tokenizer, normalizer, weights.
+- **Task:** embedding or similarity. Gets expanded into operations.
+
+## Flow
+1. A task is enqueued.
+2. The expander builds the op chain, e.g. tokenization → encoder → pooling + L2 → similarity → top-k.
+3. The planner enqueues the ops and activates the subengines.
+4. Free lanes pull matching ops, load the resources they need lazily, form batches, and run them.
+5. The result can be fetched via notify.
+
+## Core concepts
+- **Queue:** a lock-free linked list in age order. States: queued → claimed → done, or cancelled.
+- **Lane:** execution context that pulls ops (on the GPU with its own stream, events, and workspace).
+- **Region/Layout:** memory handle (arena, offset, length, generation) and its shape.
+- **Index:** entries with ID, stamp, and payload, stored as Parquet. The RAM instance is primary; VRAM only holds a mirror.
+- **Manager:** part of the subengine. Maps entries to segments and slots, manages residency, and applies updates in the gaps between kernel batches.
+- **Kernel:** knows only segments and offsets and returns address plus score.
+- **Stamp:** version marker of an entry. Index and mirror stay in sync by comparing stamps.
+- **Precision:** a task states a wish between 0 (fast) and 1 (precise). Each subengine picks the closest of its own profiles. Profiles come from a one-time calibration per machine (Pareto front of runtime and deviation).
+
+## Future
+Inference, multiple models at once, fused MaxSim kernel, persistent kernel mode, additional access methods (centroid, prefix, subtree, range).
