@@ -1,4 +1,0 @@
-- verifiy run, globale objekte dein einem einzelnen objekt gehören zum kind machen
-- innere methoden/objekte auslagern wenn sie keine objekte aus dem scope verwenden
-- Post processing promptfile in runs beachten
-- test damit  a nicht b, also aufwärts referenziert
