@@ -2855,6 +2855,7 @@ dependencies = [
  "arc-swap",
  "arrow",
  "candle-core",
+ "candle-kernels",
  "candle-nn",
  "candle-transformers",
  "crossbeam",
