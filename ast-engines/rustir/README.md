@@ -14,6 +14,7 @@ The IR holds no original source files or original module structure. Everything t
 
 - `parse`: parse a project and report on its IR. Takes an optional edges file.
 - `render`: parse and write a crate to an output directory. Takes an optional edges file and a sources-only mode that replaces only `src/` of an existing generated crate.
+- `render --fold-below <lines>`: objects shorter than this with exactly one user are merged into that user (default 10, `0` disables merging). Methods and impl blocks are never merged.
 - Exact flags are defined in `src/cli/args.rs`.
 
 The output directory must be empty or previously generated. A foreign non-empty directory is refused.

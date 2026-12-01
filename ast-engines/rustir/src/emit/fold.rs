@@ -7,8 +7,8 @@ pub struct Folded {
     pub project: Project,
     pub hosts: BTreeMap<String, String>,
 }
-pub fn fold_small(project: &Project) -> Folded {
-    let mut hosts = direct_hosts(project);
+pub fn fold_small(project: &Project, below: usize) -> Folded {
+    let mut hosts = direct_hosts(project, below);
     break_cycles(&mut hosts);
     while let Some(victim) = clashing_member(project, &hosts) {
         hosts.remove(&victim);
@@ -24,7 +24,7 @@ pub fn fold_small(project: &Project) -> Folded {
 fn is_private_item(body: &str) -> bool {
     syn::parse_file(body).is_ok_and(|file| !is_public(&file))
 }
-fn direct_hosts(project: &Project) -> BTreeMap<String, String> {
+fn direct_hosts(project: &Project, below: usize) -> BTreeMap<String, String> {
     let table = &project.objects;
     let users = dependents(table);
     let tests: BTreeSet<String> = host_tests(table, &project.gates)
@@ -38,10 +38,11 @@ fn direct_hosts(project: &Project) -> BTreeMap<String, String> {
         .flat_map(|aliases| aliases.values().map(String::as_str))
         .collect();
     let foldable = |object: &Object| {
-        object.kind != ObjectKind::Macro
+        object.kind != ObjectKind::Macro && object.kind != ObjectKind::Impl
+            && !project.members.contains_key(&object.name)
             && !(object.kind == ObjectKind::Function && object.name == "main")
-            && object.body.lines().count() < FOLD_BELOW_LINES
-            && !tests.contains(&object.name) && !targets.contains(object.name.as_str())
+            && object.body.lines().count() < below && !tests.contains(&object.name)
+            && !targets.contains(object.name.as_str())
             && !project.gates.contains_key(&object.name)
             && !project.aliases.contains_key(&object.name)
             && !project.module_aliases.contains_key(&object.name)

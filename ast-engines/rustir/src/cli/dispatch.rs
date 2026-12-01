@@ -10,7 +10,7 @@ use crate::ir::Project;
 use crate::parser::load_edges;
 use crate::parser::parse_project;
 use crate::transform::apply_all;
-const USAGE: &str = "Usage:\n  rustir help\n  rustir parse <project-dir> [--edges <file>]\n  rustir render <project-dir> --out <dir> [--edges <file>] [--sources-only]\n";
+const USAGE: &str = "Usage:\n  rustir help\n  rustir parse <project-dir> [--edges <file>]\n  rustir render <project-dir> --out <dir> [--edges <file>] [--sources-only] [--fold-below <lines>]\n";
 fn load_project(path: &Path, edges: Option<&Path>) -> Result<Project> {
     let mut project = match parse_project(path) {
         Err(Error::NameConflicts(conflicts)) => {
@@ -32,12 +32,12 @@ pub fn execute(command: Command, out: &mut dyn Write) -> Result<()> {
             let project = load_project(&path, edges.as_deref())?;
             out.write_all(render(&project).as_bytes())?;
         }
-        Command::Render { path, output, edges, sources_only } => {
+        Command::Render { path, output, edges, sources_only, fold_below } => {
             let project = load_project(&path, edges.as_deref())?;
             if sources_only {
-                write_sources(&project, &output)?;
+                write_sources(&project, &output, fold_below)?;
             } else {
-                write_crate(&project, &output)?;
+                write_crate(&project, &output, fold_below)?;
             }
             writeln!(
                 out, "wrote {} modules to {}", project.objects.len(), output.display()

@@ -28,6 +28,7 @@ DEFAULT_RENDER_DIR="$RUSTIR_DIR/testrag"
 DEFAULT_CARGO_ARGS="--lib --profile test"
 DEFAULT_CHECK_ARGS="--lib --profile test"
 DEFAULT_RUSTFLAGS="-A non_snake_case -A non_upper_case_globals"
+DEFAULT_FOLD_BELOW="200"
 
 RAG_DIR="${RAG_DIR:-$DEFAULT_RAG_DIR}"
 SOURCE_DIR="${SOURCE_DIR:-}" # default depends on RAG_DIR, resolved after parsing
@@ -41,6 +42,7 @@ RENDER_CHECK="${RENDER_CHECK:-0}"
 CARGO_ARGS_STR="${RAG_CARGO_ARGS:-$DEFAULT_CARGO_ARGS}"
 CHECK_ARGS_STR="${RENDER_CHECK_ARGS:-$DEFAULT_CHECK_ARGS}"
 RUSTFLAGS_VALUE="${RUSTIR_RUSTFLAGS:-$DEFAULT_RUSTFLAGS}"
+FOLD_BELOW="${RUSTIR_FOLD_BELOW:-$DEFAULT_FOLD_BELOW}"
 
 # ---------------------------------------------------------------------------
 # CLI
@@ -88,6 +90,10 @@ Options:
   --rustflags "FLAGS"   RUSTFLAGS used while collecting edges.
                         [env: RUSTIR_RUSTFLAGS]
                         (default: "$DEFAULT_RUSTFLAGS")
+  --fold-below LINES    Objects shorter than LINES lines with a single user are merged
+                        into that user; 0 keeps every object in its own module.
+                        [env: RUSTIR_FOLD_BELOW]
+                        (default: $DEFAULT_FOLD_BELOW)
   --reuse-edges         Reuse an existing edges file instead of recollecting.
                         [env: REUSE_EDGES=1]
                         (default: off)
@@ -120,6 +126,7 @@ parse_args() {
             --cargo-args)   require_value "$1" $#; CARGO_ARGS_STR="$2";  shift 2 ;;
             --check-args)   require_value "$1" $#; CHECK_ARGS_STR="$2";  shift 2 ;;
             --rustflags)    require_value "$1" $#; RUSTFLAGS_VALUE="$2"; shift 2 ;;
+            --fold-below)   require_value "$1" $#; FOLD_BELOW="$2";     shift 2 ;;
             --reuse-edges)  REUSE_EDGES=1; shift ;;
             --check)        RENDER_CHECK=1; shift ;;
             -h|--help)      usage; exit 0 ;;
@@ -190,7 +197,8 @@ obtain_edges() {
 
 render_sources() {
     step 4 "rendering sources into $RENDER_DIR/src"
-    rustir render "$SOURCE_DIR" --edges "$EDGES_FILE" --out "$RENDER_DIR" --sources-only
+    rustir render "$SOURCE_DIR" --edges "$EDGES_FILE" --out "$RENDER_DIR" --sources-only \
+        --fold-below "$FOLD_BELOW"
 }
 
 check_render() {

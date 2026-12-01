@@ -10,5 +10,6 @@ mod root;
 mod tree;
 mod visibility;
 mod writer;
+pub use fold::FOLD_BELOW_LINES;
 pub use tree::{write_crate, write_sources};
 pub use writer::render;

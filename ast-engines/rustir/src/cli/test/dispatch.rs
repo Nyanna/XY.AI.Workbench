@@ -148,6 +148,29 @@ fn render_sources_only_keeps_the_manifest() {
     );
 }
 #[test]
+fn fold_below_decides_whether_small_objects_get_their_own_module() {
+    let source = "pub fn run() { limit(); }\nfn limit() {}\n";
+    let render = |name: &str, fold_below: &str| {
+        let dir = scratch(&format!("{name}-in"));
+        let target = scratch(&format!("{name}-out")).join("crate");
+        std::fs::write(dir.join("a.rs"), source).unwrap();
+        let (code, _, err) = invoke(
+            &[
+                "render",
+                dir.to_str().unwrap(),
+                "--out",
+                target.to_str().unwrap(),
+                "--fold-below",
+                fold_below,
+            ],
+        );
+        assert_eq!((code, err.as_str()), (0, ""));
+        target.join("src").join("a").join("run").join("a").join("limit.rs").is_file()
+    };
+    assert!(! render("fold-default", "10"));
+    assert!(render("fold-off", "0"));
+}
+#[test]
 fn render_sources_only_without_manifest_exits_with_one() {
     let dir = scratch("only-missing-in");
     let target = scratch("only-missing-out");

@@ -79,6 +79,7 @@ impl Layout {
     pub fn new(table: &ObjectTable, gates: &BTreeMap<String, String>) -> Self {
         let hosting = host_tests(table, gates);
         let mut layout = Self::default();
+        let crowded = crowded_stems(table);
         let mut leaves = BTreeMap::new();
         for object in table
             .iter()
@@ -86,7 +87,8 @@ impl Layout {
                 !hosting.groups.iter().any(|group| group.tests.contains(&object.name))
             })
         {
-            let module = layout.claim_module(object.name.as_str(), object.kind);
+            let module = layout
+                .claim_module(object.name.as_str(), object.kind, &crowded);
             leaves.insert(object.name.clone(), module);
             if object.kind == ObjectKind::Macro {
                 layout.macros.insert(object.name.clone());
@@ -103,7 +105,7 @@ impl Layout {
                 let Some(object) = table.get(name) else {
                     continue;
                 };
-                let leaf = layout.claim_module(name, object.kind);
+                let leaf = layout.claim_module(name, object.kind, &crowded);
                 layout.modules.insert(name.clone(), format!("{parent}::tests::{leaf}"));
                 layout.tests.entry(parent.clone()).or_default().push(name.clone());
                 layout.hosted.insert(name.clone());
@@ -195,8 +197,14 @@ impl Layout {
                 object: Some(member.to_string()),
             });
     }
-    fn claim_module(&mut self, name: &str, kind: ObjectKind) -> String {
-        let mut base = module_stem(name);
+    fn claim_module(
+        &mut self,
+        name: &str,
+        kind: ObjectKind,
+        crowded: &BTreeSet<String>,
+    ) -> String {
+        let short = module_stem(&strip_arguments(name));
+        let mut base = if crowded.contains(&short) { module_stem(name) } else { short };
         if RESERVED.contains(&base.as_str()) || is_layer_name(&base) {
             base.push('_');
         }
@@ -272,6 +280,32 @@ fn join(dir: &str, name: &str) -> String {
     if dir.is_empty() { name.to_string() } else { format!("{dir}::{name}") }
 }
 const MAX_STEM: usize = 80;
+fn strip_arguments(name: &str) -> String {
+    let mut out = String::new();
+    let mut depth = 0usize;
+    let mut previous = ' ';
+    for c in name.chars() {
+        match c {
+            '<' => depth += 1,
+            '>' if previous != '-' && depth > 0 => depth -= 1,
+            _ if depth == 0 => out.push(c),
+            _ => {}
+        }
+        previous = c;
+    }
+    out
+}
+fn crowded_stems(table: &ObjectTable) -> BTreeSet<String> {
+    let mut seen = BTreeSet::new();
+    let mut crowded = BTreeSet::new();
+    for object in table.iter() {
+        let stem = module_stem(&strip_arguments(&object.name));
+        if !seen.insert(stem.clone()) {
+            crowded.insert(stem);
+        }
+    }
+    crowded
+}
 fn module_stem(name: &str) -> String {
     if name.chars().all(|c| c.is_alphanumeric() || c == '_') {
         return snake_case(name);

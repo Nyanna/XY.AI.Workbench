@@ -52,7 +52,7 @@ fn render_takes_path_and_output() {
     assert_eq!(
         parse(& ["render", "/p", "--out", "/o"]), Ok(Command::Render { path :
         PathBuf::from("/p"), output : PathBuf::from("/o"), edges : None, sources_only :
-        false })
+        false, fold_below : FOLD_BELOW_LINES })
     );
 }
 #[test]
@@ -60,7 +60,31 @@ fn render_accepts_options_in_any_order() {
     assert_eq!(
         parse(& ["render", "/p", "--sources-only", "--edges", "/e.txt", "--out", "/o"]),
         Ok(Command::Render { path : PathBuf::from("/p"), output : PathBuf::from("/o"),
-        edges : Some(PathBuf::from("/e.txt")), sources_only : true })
+        edges : Some(PathBuf::from("/e.txt")), sources_only : true, fold_below :
+        FOLD_BELOW_LINES })
+    );
+}
+#[test]
+fn fold_below_takes_a_number() {
+    let command = parse(&["render", "/p", "--out", "/o", "--fold-below", "0"]);
+    assert!(matches!(command, Ok(Command::Render { fold_below : 0, .. })));
+}
+#[test]
+fn fold_below_rejects_missing_and_invalid_numbers() {
+    for tail in [
+        &["--fold-below"][..],
+        &["--fold-below", "many"],
+        &["--fold-below", "-1"],
+    ] {
+        let mut args = vec!["render", "/p", "--out", "/o"];
+        args.extend_from_slice(tail);
+        assert!(matches!(parse(& args), Err(Error::Usage(_))));
+    }
+}
+#[test]
+fn parse_does_not_accept_fold_below() {
+    assert!(
+        matches!(parse(& ["parse", "/p", "--fold-below", "3"]), Err(Error::Usage(_)))
     );
 }
 #[test]

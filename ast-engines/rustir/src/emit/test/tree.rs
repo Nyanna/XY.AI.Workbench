@@ -1,4 +1,5 @@
 use super::*;
+use crate::emit::fold::FOLD_BELOW_LINES;
 use crate::ir::Object;
 use std::path::PathBuf;
 const BETA: &str = "//\n//\n//\n//\n//\n//\n//\n//\n//\nstruct Beta;";
@@ -31,7 +32,7 @@ fn sample() -> Project {
 #[test]
 fn every_object_gets_a_module_file_in_its_layer() {
     let dir = scratch("layers");
-    write_crate(&sample(), &dir).unwrap();
+    write_crate(&sample(), &dir, FOLD_BELOW_LINES).unwrap();
     let read = |name: &str| fs::read_to_string(dir.join("src").join(name)).unwrap();
     assert_eq!(
         read("a/alpha/alpha.rs"),
@@ -43,7 +44,7 @@ fn every_object_gets_a_module_file_in_its_layer() {
 #[test]
 fn directories_only_declare_their_children() {
     let dir = scratch("declarations");
-    write_crate(&sample(), &dir).unwrap();
+    write_crate(&sample(), &dir, FOLD_BELOW_LINES).unwrap();
     let read = |name: &str| fs::read_to_string(dir.join("src").join(name)).unwrap();
     assert_eq!(read("a/mod.rs"), "pub(crate) mod alpha;\npub mod main_;\n");
     assert_eq!(read("a/alpha/mod.rs"), "pub(crate) mod a;\npub(crate) mod alpha;\n");
@@ -61,7 +62,7 @@ fn hosted_tests_land_in_their_own_file_below_the_test_folder_of_their_module() {
             body: "#[test]\nfn alpha_works() {}".into(),
             dependencies: vec!["Alpha".into()],
         });
-    write_crate(&project, &dir).unwrap();
+    write_crate(&project, &dir, FOLD_BELOW_LINES).unwrap();
     let module = fs::read_to_string(dir.join("src/a/alpha/alpha.rs")).unwrap();
     assert!(
         module.ends_with("\n#[cfg(test)]\n#[path = \"test/alpha.rs\"]\nmod tests;\n")
@@ -91,7 +92,7 @@ fn small_exclusive_objects_share_the_module_of_their_user() {
             dependencies: Vec::new(),
         });
     project.objects.set_dependencies("Alpha", vec!["Beta".into(), "Tiny".into()]);
-    write_crate(&project, &dir).unwrap();
+    write_crate(&project, &dir, FOLD_BELOW_LINES).unwrap();
     let read = |name: &str| fs::read_to_string(dir.join("src").join(name)).unwrap();
     assert_eq!(
         read("a/alpha/alpha.rs"),
@@ -167,7 +168,7 @@ fn method_visibility_follows_the_incoming_edges() {
         ],
         &[("impl Foo::make", "impl Foo"), ("impl Foo::unused", "impl Foo")],
     );
-    write_crate(&project, &dir).unwrap();
+    write_crate(&project, &dir, FOLD_BELOW_LINES).unwrap();
     let src = dir.join("src");
     let make = fs::read_to_string(find(&src, "impl_foo_make.rs").unwrap()).unwrap();
     assert!(
@@ -209,7 +210,7 @@ fn trait_impl_members_are_rendered_as_one_block() {
             ("impl Tr for Foo::b", "impl Tr for Foo"),
         ],
     );
-    write_crate(&project, &dir).unwrap();
+    write_crate(&project, &dir, FOLD_BELOW_LINES).unwrap();
     let src = dir.join("src");
     let block = fs::read_to_string(find(&src, "impl_tr_for_foo.rs").unwrap()).unwrap();
     assert!(
@@ -220,13 +221,13 @@ fn trait_impl_members_are_rendered_as_one_block() {
 #[test]
 fn modules_without_tests_have_no_test_folder() {
     let dir = scratch("no-tests");
-    write_crate(&sample(), &dir).unwrap();
+    write_crate(&sample(), &dir, FOLD_BELOW_LINES).unwrap();
     assert!(! dir.join("src/a/alpha/test").exists());
 }
 #[test]
 fn root_files_are_written() {
     let dir = scratch("root");
-    write_crate(&sample(), &dir).unwrap();
+    write_crate(&sample(), &dir, FOLD_BELOW_LINES).unwrap();
     let lib = fs::read_to_string(dir.join("src/lib.rs")).unwrap();
     assert!(lib.contains("pub mod a;\n"));
     assert!(! lib.contains("pub use"));
@@ -242,7 +243,7 @@ fn libraries_without_entry_point_have_no_main_file() {
     let dir = scratch("library");
     let mut project = sample();
     project.objects = crate::ir::ObjectTable::new();
-    write_crate(&project, &dir).unwrap();
+    write_crate(&project, &dir, FOLD_BELOW_LINES).unwrap();
     assert!(! dir.join("src/main.rs").exists());
     assert!(dir.join("src/lib.rs").is_file());
 }
@@ -251,21 +252,24 @@ fn a_foreign_non_empty_directory_is_refused() {
     let dir = scratch("foreign");
     fs::create_dir_all(&dir).unwrap();
     fs::write(dir.join("notes.txt"), "keep").unwrap();
-    assert_eq!(write_crate(& sample(), & dir), Err(Error::TargetNotEmpty(dir.clone())));
+    assert_eq!(
+        write_crate(& sample(), & dir, FOLD_BELOW_LINES), Err(Error::TargetNotEmpty(dir
+        .clone()))
+    );
     assert!(dir.join("notes.txt").is_file());
 }
 #[test]
 fn an_existing_empty_directory_is_accepted() {
     let dir = scratch("empty");
     fs::create_dir_all(&dir).unwrap();
-    assert_eq!(write_crate(& sample(), & dir), Ok(()));
+    assert_eq!(write_crate(& sample(), & dir, FOLD_BELOW_LINES), Ok(()));
 }
 #[test]
 fn a_generated_directory_is_regenerated_without_stale_modules() {
     let dir = scratch("again");
-    write_crate(&sample(), &dir).unwrap();
+    write_crate(&sample(), &dir, FOLD_BELOW_LINES).unwrap();
     fs::write(dir.join("src/stale.rs"), "").unwrap();
-    write_crate(&sample(), &dir).unwrap();
+    write_crate(&sample(), &dir, FOLD_BELOW_LINES).unwrap();
     assert!(! dir.join("src/stale.rs").exists());
     assert!(dir.join("src/a/alpha/alpha.rs").is_file());
 }
@@ -274,7 +278,8 @@ fn sources_only_requires_an_existing_manifest() {
     let dir = scratch("no-manifest");
     fs::create_dir_all(&dir).unwrap();
     assert_eq!(
-        write_sources(& sample(), & dir), Err(Error::NotFound(dir.join("Cargo.toml")))
+        write_sources(& sample(), & dir, FOLD_BELOW_LINES), Err(Error::NotFound(dir
+        .join("Cargo.toml")))
     );
     assert!(! dir.join("src").exists());
 }
@@ -285,7 +290,7 @@ fn sources_only_replaces_src_and_keeps_everything_else() {
     fs::write(dir.join("Cargo.toml"), "[package]\nname = \"mine\"\n").unwrap();
     fs::write(dir.join("notes.txt"), "keep").unwrap();
     fs::write(dir.join("src/stale.rs"), "").unwrap();
-    write_sources(&sample(), &dir).unwrap();
+    write_sources(&sample(), &dir, FOLD_BELOW_LINES).unwrap();
     assert_eq!(
         fs::read_to_string(dir.join("Cargo.toml")).unwrap(),
         "[package]\nname = \"mine\"\n"

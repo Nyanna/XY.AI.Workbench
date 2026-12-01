@@ -11,10 +11,10 @@ use crate::emit::root::{
 use crate::error::{Error, Result};
 use crate::ir::{dependents, ObjectKind, Project};
 use crate::emit::assemble::assemble;
-pub fn write_crate(project: &Project, target: &Path) -> Result<()> {
+pub fn write_crate(project: &Project, target: &Path, fold_below: usize) -> Result<()> {
     prepare_target(target)?;
     let package = package_name(project);
-    let entry = write_modules(project, &target.join("src"))?;
+    let entry = write_modules(project, &target.join("src"), fold_below)?;
     if let Some(module) = &entry {
         fs::write(target.join("src/main.rs"), main_source(&package, module))?;
     }
@@ -22,7 +22,7 @@ pub fn write_crate(project: &Project, target: &Path) -> Result<()> {
     fs::write(target.join("Cargo.toml"), manifest)?;
     Ok(())
 }
-pub fn write_sources(project: &Project, target: &Path) -> Result<()> {
+pub fn write_sources(project: &Project, target: &Path, fold_below: usize) -> Result<()> {
     let manifest = target.join("Cargo.toml");
     if !manifest.is_file() {
         return Err(Error::NotFound(manifest));
@@ -31,7 +31,7 @@ pub fn write_sources(project: &Project, target: &Path) -> Result<()> {
     if src.is_dir() {
         fs::remove_dir_all(&src)?;
     }
-    write_modules(project, &src)?;
+    write_modules(project, &src, fold_below)?;
     Ok(())
 }
 fn module_file(src: &Path, module: &str) -> PathBuf {
@@ -118,9 +118,13 @@ fn write_directory(
     }
     Ok((text, total))
 }
-fn write_modules(project: &Project, src: &Path) -> Result<Option<String>> {
+fn write_modules(
+    project: &Project,
+    src: &Path,
+    fold_below: usize,
+) -> Result<Option<String>> {
     let assembled = assemble(project);
-    let folded = fold_small(&assembled);
+    let folded = fold_small(&assembled, fold_below);
     let project = &folded.project;
     let mut layout = Layout::new(&project.objects, &project.gates);
     for (object, host) in &folded.hosts {

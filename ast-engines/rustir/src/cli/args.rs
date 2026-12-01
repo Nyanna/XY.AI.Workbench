@@ -1,4 +1,5 @@
 use std::path::PathBuf;
+use crate::emit::FOLD_BELOW_LINES;
 use crate::error::{Error, Result};
 #[derive(Debug, PartialEq, Eq)]
 pub enum Command {
@@ -9,6 +10,7 @@ pub enum Command {
         output: PathBuf,
         edges: Option<PathBuf>,
         sources_only: bool,
+        fold_below: usize,
     },
 }
 pub fn parse_args<I>(args: I) -> Result<Command>
@@ -38,9 +40,13 @@ where
             let mut edges = None;
             let mut output = None;
             let mut sources_only = false;
+            let mut fold_below = FOLD_BELOW_LINES;
             while let Some(argument) = args.next() {
                 match argument.as_str() {
                     "--sources-only" => sources_only = true,
+                    "--fold-below" => {
+                        fold_below = take_number(&mut args, "--fold-below")?;
+                    }
                     "--edges" => take_option(&mut args, &mut edges, "--edges", "a file")?,
                     "--out" => {
                         take_option(&mut args, &mut output, "--out", "a directory")?
@@ -55,6 +61,7 @@ where
                 output,
                 edges,
                 sources_only,
+                fold_below,
             })
         }
         other => Err(Error::Usage(format!("unknown command: {other}"))),
@@ -84,6 +91,17 @@ where
         return Err(Error::Usage(format!("{flag} given more than once")));
     }
     Ok(())
+}
+fn take_number<I>(args: &mut I, flag: &str) -> Result<usize>
+where
+    I: Iterator<Item = String>,
+{
+    let value = args
+        .next()
+        .ok_or_else(|| Error::Usage(format!("{flag} requires a number")))?;
+    value
+        .parse()
+        .map_err(|_| Error::Usage(format!("{flag} requires a number, got {value}")))
 }
 fn unexpected(argument: &str) -> Error {
     Error::Usage(format!("unexpected argument: {argument}"))

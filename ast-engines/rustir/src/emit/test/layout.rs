@@ -172,9 +172,28 @@ fn objects_with_symbols_in_their_names_get_plain_module_names() {
             ],
         ),
     );
-    assert_eq!(layout.module("impl Foo<A>::new"), Some("a::impl_foo_a_new"));
+    assert_eq!(layout.module("impl Foo<A>::new"), Some("a::impl_foo_new"));
     assert_eq!(
         layout.module("impl fmt::Display for Foo"), Some("a::impl_fmt_display_for_foo")
+    );
+}
+#[test]
+fn generic_arguments_stay_in_the_module_name_only_when_they_separate_objects() {
+    let layout = layout_of(
+        &table(
+            &[
+                ("impl Foo<u8>::new", ObjectKind::Function),
+                ("impl Foo<u16>::new", ObjectKind::Function),
+                ("impl Bar<A, B, C>::run", ObjectKind::Function),
+                ("impl Baz<Box<dyn Fn() -> X>>::go", ObjectKind::Function),
+            ],
+        ),
+    );
+    assert_eq!(layout.module("impl Foo<u8>::new"), Some("a::impl_foo_u8_new"));
+    assert_eq!(layout.module("impl Foo<u16>::new"), Some("a::impl_foo_u16_new"));
+    assert_eq!(layout.module("impl Bar<A, B, C>::run"), Some("a::impl_bar_run"));
+    assert_eq!(
+        layout.module("impl Baz<Box<dyn Fn() -> X>>::go"), Some("a::impl_baz_go")
     );
 }
 #[test]
