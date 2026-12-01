@@ -50,5 +50,14 @@
 				<arguments>1.0-name-matches-false-true-\.pydevproject.*</arguments>
 			</matcher>
 		</filter>
+		<filter>
+			<id>1796122546540</id>
+			<name>tools</name>
+			<type>26</type>
+			<matcher>
+				<id>org.eclipse.ui.ide.multiFilter</id>
+				<arguments>1.0-name-matches-false-false-eclipse</arguments>
+			</matcher>
+		</filter>
 	</filteredResources>
 </projectDescription>

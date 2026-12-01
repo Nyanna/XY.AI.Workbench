@@ -1,5 +1,6 @@
 package xy.ai.workbench.view;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -79,6 +80,7 @@ import xy.ai.workbench.view.ActionManager.ActionDescription;
  */
 public class ClaudeCodeSessionView extends ViewPart {
   public static final String ID = "xy.ai.workbench.views.ClaudeCodeSessionView";
+  private static final String B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
   private static final int TTL_REFRESH_INTERVAL_MS = 1_000;
   private static final int REFRESH_DEBOUNCE_MS = 500;
   private static final CCSession CNEW_LAUDE_CODE_SESSION = new CCSession(CCSessionManager.CREATE_NEW_MARKER, null, new CCSessionParameters(Path.of("", ""), "", null, Model.NONE, Reasoning.Disabled, AgentProfile.basic, "", CacheMode.Default, "none") {
@@ -324,10 +326,14 @@ public class ClaudeCodeSessionView extends ViewPart {
     if (s == null)
       return "null";
     CRC32 crc = new CRC32();
-    crc.update(s.getBytes());
-    String content = s.replaceAll("[\\[\\]\\{\\}\\n\\t]", "");
-    content = s.length() > 40 ? s.substring(0, 40) : s;
-	return String.format("(%d c; %03X) %s…",content.length(), crc.getValue() & 0xFFF, content);
+    crc.update(s.getBytes(StandardCharsets.UTF_8));
+    long v = crc.getValue() % (62L * 62 * 62);
+    char[] out = new char[3];
+    for (int i = 2; i >= 0; i--) {
+        out[i] = B62.charAt((int) (v % 62));
+        v /= 62;
+    }
+    return new String(out);
   }
 
   private static String fileNameOf(String path) {
