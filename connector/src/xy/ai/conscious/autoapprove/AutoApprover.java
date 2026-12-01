@@ -98,7 +98,7 @@ public class AutoApprover {
     if (decision.result() != ApprovalResult.Deny || item == null || (item.kind() != Kind.ToolResult && item.kind() != Kind.ControlResult))
       return;
     String text = AnswerParser.omitResult(ans.answer, item);
-    ans.answer = text != null ? text : "//denied: result " + item.id() + " omitted";
+    ans.answer = text != null ? text : "#: denied: result " + item.id() + " omitted";
   }
 
   public Optional<FollowUp> onIdle(String sessionId) {
@@ -248,7 +248,7 @@ public class AutoApprover {
     if (warnings.isEmpty())
       return;
     StringBuilder sb = new StringBuilder();
-    for (String w : warnings) sb.append("//warning: ").append(oneLine(w)).append('\n');
+    for (String w : warnings) sb.append("#: warning: ").append(oneLine(w)).append('\n');
     ans.answer = sb + (ans.answer == null ? "" : ans.answer);
   }
 
