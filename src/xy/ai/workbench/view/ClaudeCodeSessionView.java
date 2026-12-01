@@ -322,18 +322,24 @@ public class ClaudeCodeSessionView extends ViewPart {
     return title != null && !title.isBlank() ? title : "—";
   }
 
+  static String shortHash(String s) {
+	CRC32 crc = new CRC32();
+	crc.update(s.getBytes(StandardCharsets.UTF_8));
+	long v = crc.getValue() % (62L * 62 * 62);
+	char[] out = new char[3];
+	for (int i = 2; i >= 0; i--) {
+		out[i] = B62.charAt((int) (v % 62));
+		v /= 62;
+	}
+	return new String(out);
+  }
+  
   private static String abbreviateForDisplay(String s) {
     if (s == null)
       return "null";
-    CRC32 crc = new CRC32();
-    crc.update(s.getBytes(StandardCharsets.UTF_8));
-    long v = crc.getValue() % (62L * 62 * 62);
-    char[] out = new char[3];
-    for (int i = 2; i >= 0; i--) {
-        out[i] = B62.charAt((int) (v % 62));
-        v /= 62;
-    }
-    return new String(out);
+    String content = s.replaceAll("[\\[\\]{}\\r\\n\\t]", "");
+    String shown = content.length() > 40 ? content.substring(0, 40) + "…" : content;
+    return String.format("(%d c; %s) %s", s.length(), shortHash(s), shown);
   }
 
   private static String fileNameOf(String path) {
