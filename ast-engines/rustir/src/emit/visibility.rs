@@ -4,7 +4,7 @@ use syn::{Field, File, ImplItem, Item, ItemTrait, Visibility};
 use crate::emit::edits::{Edit, Source};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Exposure {
-    Keep,
+    Private,
     Crate,
     Public,
 }
@@ -29,25 +29,31 @@ fn own_visibility(item: &Item) -> Option<&Visibility> {
 }
 pub fn visibility_edits(file: &File, source: &Source, exposure: Exposure) -> Vec<Edit> {
     let mut edits = Vec::new();
-    if exposure == Exposure::Keep {
-        return edits;
-    }
     for (index, item) in file.items.iter().enumerate() {
-        let own = if index == 0 { exposure } else { Exposure::Crate };
+        let own = match exposure {
+            Exposure::Private => Exposure::Private,
+            _ if index == 0 => exposure,
+            _ => Exposure::Crate,
+        };
         item_edits(item, source, own, &mut edits);
     }
     edits
 }
 fn item_edits(item: &Item, source: &Source, own: Exposure, out: &mut Vec<Edit>) {
+    let fields = if own == Exposure::Private {
+        Exposure::Private
+    } else {
+        Exposure::Crate
+    };
     match item {
         Item::Struct(i) => {
             claim(&i.vis, i.struct_token.span, source, own, out);
-            field_edits(i.fields.iter(), source, out);
+            field_edits(i.fields.iter(), source, fields, out);
         }
         Item::Enum(i) => claim(&i.vis, i.enum_token.span, source, own, out),
         Item::Union(i) => {
             claim(&i.vis, i.union_token.span, source, own, out);
-            field_edits(i.fields.named.iter(), source, out);
+            field_edits(i.fields.named.iter(), source, fields, out);
         }
         Item::Trait(i) => claim(&i.vis, trait_anchor(i), source, own, out),
         Item::Type(i) => claim(&i.vis, i.type_token.span, source, own, out),
@@ -72,6 +78,7 @@ fn trait_anchor(item: &ItemTrait) -> Span {
 fn field_edits<'a>(
     fields: impl Iterator<Item = &'a Field>,
     source: &Source,
+    wanted: Exposure,
     out: &mut Vec<Edit>,
 ) {
     for field in fields {
@@ -79,7 +86,7 @@ fn field_edits<'a>(
             .ident
             .as_ref()
             .map_or_else(|| field.ty.span(), |ident| ident.span());
-        claim(&field.vis, anchor, source, Exposure::Crate, out);
+        claim(&field.vis, anchor, source, wanted, out);
     }
 }
 fn member_edits(
@@ -112,19 +119,28 @@ fn claim(
     out: &mut Vec<Edit>,
 ) {
     let keyword = match wanted {
-        Exposure::Keep => return,
+        Exposure::Private => "",
         Exposure::Crate => "pub(crate)",
         Exposure::Public => "pub",
     };
-    match vis {
-        Visibility::Public(_) => {}
+    let (start, end) = match vis {
         Visibility::Inherited => {
+            if keyword.is_empty() {
+                return;
+            }
             let at = source.start_of(anchor);
             out.push(Edit {
                 start: at,
                 end: at,
                 text: format!("{keyword} "),
             });
+            return;
+        }
+        Visibility::Public(token) => {
+            if wanted == Exposure::Public {
+                return;
+            }
+            (source.start_of(token.span), source.end_of(token.span))
         }
         Visibility::Restricted(restricted) => {
             let crate_wide = restricted.in_token.is_none()
@@ -132,12 +148,24 @@ fn claim(
             if crate_wide && wanted == Exposure::Crate {
                 return;
             }
-            out.push(Edit {
-                start: source.start_of(restricted.pub_token.span),
-                end: source.end_of(restricted.paren_token.span.close()),
-                text: keyword.to_string(),
-            });
+            (
+                source.start_of(restricted.pub_token.span),
+                source.end_of(restricted.paren_token.span.close()),
+            )
         }
+    };
+    if keyword.is_empty() {
+        out.push(Edit {
+            start,
+            end: source.start_of(anchor),
+            text: String::new(),
+        });
+    } else {
+        out.push(Edit {
+            start,
+            end,
+            text: keyword.to_string(),
+        });
     }
 }
 #[cfg(test)]

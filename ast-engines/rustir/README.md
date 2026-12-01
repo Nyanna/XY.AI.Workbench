@@ -54,6 +54,8 @@ The output directory must be empty or previously generated. A foreign non-empty 
 - Non-leaf files (`mod.rs`, `lib.rs`) contain only module declarations and re-exports.
 - Macros are not imported by path. Their modules carry `#[macro_use]` and are declared before their users.
 - Dependencies never point upwards. Imports use direct `crate::` paths without alias chains.
+- Visibility is derived only from the dependency edges. An object (or inherent member) with an incoming edge is `pub(crate)`, one without is private, and `main` is `pub`. Visibility written in the original source is replaced, never kept.
+- Fields follow their type: private for a private type, `pub(crate)` otherwise.
 
 ## Test hosting
 

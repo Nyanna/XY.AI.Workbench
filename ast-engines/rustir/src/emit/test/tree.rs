@@ -35,7 +35,7 @@ fn every_object_gets_a_module_file_in_its_layer() {
     let read = |name: &str| fs::read_to_string(dir.join("src").join(name)).unwrap();
     assert_eq!(
         read("a/alpha/alpha.rs"),
-        "use crate::a::alpha::a::beta::Beta;\n\npub struct Alpha { b: Beta }\n"
+        "use crate::a::alpha::a::beta::Beta;\n\nstruct Alpha { b: Beta }\n"
     );
     assert_eq!(read("a/alpha/a/beta.rs"), BETA_FILE);
     assert_eq!(read("a/main_.rs"), "pub fn main() {}\n");
@@ -45,8 +45,8 @@ fn directories_only_declare_their_children() {
     let dir = scratch("declarations");
     write_crate(&sample(), &dir).unwrap();
     let read = |name: &str| fs::read_to_string(dir.join("src").join(name)).unwrap();
-    assert_eq!(read("a/mod.rs"), "pub mod alpha;\npub mod main_;\n");
-    assert_eq!(read("a/alpha/mod.rs"), "pub(crate) mod a;\npub mod alpha;\n");
+    assert_eq!(read("a/mod.rs"), "pub(crate) mod alpha;\npub mod main_;\n");
+    assert_eq!(read("a/alpha/mod.rs"), "pub(crate) mod a;\npub(crate) mod alpha;\n");
     assert_eq!(read("a/alpha/a/mod.rs"), "pub(crate) mod beta;\n");
 }
 #[test]
@@ -95,7 +95,7 @@ fn small_exclusive_objects_share_the_module_of_their_user() {
     let read = |name: &str| fs::read_to_string(dir.join("src").join(name)).unwrap();
     assert_eq!(
         read("a/alpha/alpha.rs"),
-        "use crate::a::alpha::a::beta::Beta;\n\npub struct Alpha { b: Beta }\n\nstruct Tiny;\n"
+        "use crate::a::alpha::a::beta::Beta;\n\nstruct Alpha { b: Beta }\n\nstruct Tiny;\n"
     );
     assert_eq!(read("a/alpha/a/mod.rs"), "pub(crate) mod beta;\n");
     assert!(! dir.join("src/a/alpha/a/tiny.rs").exists());
@@ -229,7 +229,7 @@ fn root_files_are_written() {
     write_crate(&sample(), &dir).unwrap();
     let lib = fs::read_to_string(dir.join("src/lib.rs")).unwrap();
     assert!(lib.contains("pub mod a;\n"));
-    assert!(lib.contains("pub use a::alpha::alpha::Alpha;"));
+    assert!(! lib.contains("pub use"));
     assert_eq!(
         fs::read_to_string(dir.join("src/main.rs")).unwrap(),
         "use demo::a::main_::main;\n"

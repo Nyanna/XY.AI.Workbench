@@ -107,7 +107,7 @@ fn render_writes_a_layered_crate() {
     assert_eq!((code, err.as_str()), (0, ""));
     assert!(out.starts_with("wrote 2 modules to "));
     let lib = std::fs::read_to_string(target.join("src/lib.rs")).unwrap();
-    assert!(lib.contains("pub mod a;") && lib.contains("pub use a::one::one::One;"));
+    assert!(lib.contains("pub(crate) mod a;") && ! lib.contains("pub use"));
     let one = std::fs::read_to_string(target.join("src/a/one/one.rs")).unwrap();
     assert!(one.starts_with("use crate::a::one::a::two::Two;"));
     assert!(target.join("src/a/one/a/two.rs").is_file());

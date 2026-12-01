@@ -3,7 +3,7 @@ use crate::emit::edits::{apply_edits, Source};
 use crate::emit::imports::{gate_attribute, use_block};
 use crate::emit::layout::Layout;
 use crate::emit::paths::path_edits;
-use crate::emit::visibility::{is_public, visibility_edits, Exposure};
+use crate::emit::visibility::{visibility_edits, Exposure};
 use crate::ir::{Object, Project};
 pub struct ModuleSource {
     pub text: String,
@@ -23,7 +23,7 @@ fn exposure_of(
     } else if incoming.contains_key(&object.name) {
         Exposure::Crate
     } else {
-        Exposure::Keep
+        Exposure::Private
     }
 }
 fn rewrite(
@@ -41,7 +41,7 @@ fn rewrite(
         .extend(path_edits(&file, &source, layout, &project.qualifiers, module_aliases));
     Some(Rewritten {
         text: apply_edits(&object.body, edits),
-        public: is_public(&file) || exposure == Exposure::Public,
+        public: exposure == Exposure::Public,
     })
 }
 fn leaf_name(module: &str) -> &str {

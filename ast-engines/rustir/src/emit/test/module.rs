@@ -46,9 +46,24 @@ fn objects_without_dependents_keep_their_visibility() {
     );
 }
 #[test]
-fn public_objects_are_reported_public() {
+fn only_the_entry_is_reported_public() {
     let objects = vec![object("Alpha", ObjectKind::Struct, "pub struct Alpha;", & [])];
-    assert!(render_one(objects, "Alpha", false).public);
+    assert!(! render_one(objects.clone(), "Alpha", false).public);
+    assert!(render_one(objects, "Alpha", true).public);
+}
+#[test]
+fn member_visibility_follows_incoming_edges_only() {
+    let objects = vec![
+        object("Foo", ObjectKind::Struct, "pub struct Foo;", & []),
+        object("impl Foo::used", ObjectKind::Function,
+        "impl Foo {\n    pub fn used() {}\n}", & ["Foo"]), object("impl Foo::idle",
+        ObjectKind::Function, "impl Foo {\n    pub fn idle() {}\n}", & ["Foo"]),
+        object("user", ObjectKind::Function, "fn user() {}", & ["impl Foo::used"]),
+    ];
+    let used = render_one(objects.clone(), "impl Foo::used", false).text;
+    let idle = render_one(objects, "impl Foo::idle", false).text;
+    assert!(used.contains("    pub(crate) fn used() {}"));
+    assert!(idle.contains("    fn idle() {}") && ! idle.contains("pub"));
 }
 #[test]
 fn the_entry_object_is_made_public() {

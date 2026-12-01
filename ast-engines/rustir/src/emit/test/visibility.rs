@@ -31,8 +31,8 @@ fn attributes_stay_in_front_of_the_visibility() {
     );
 }
 #[test]
-fn public_items_are_kept() {
-    assert_eq!(crate_wide("pub fn f() {}"), "pub fn f() {}");
+fn public_items_are_narrowed_to_the_exposure() {
+    assert_eq!(crate_wide("pub fn f() {}"), "pub(crate) fn f() {}");
     assert_eq!(crate_wide("pub(crate) fn f() {}"), "pub(crate) fn f() {}");
 }
 #[test]
@@ -42,18 +42,18 @@ fn restricted_visibility_is_widened_to_the_crate() {
     assert_eq!(crate_wide("pub(self) fn f() {}"), "pub(crate) fn f() {}");
 }
 #[test]
-fn tuple_fields_are_widened() {
+fn tuple_fields_follow_the_type() {
     assert_eq!(
         crate_wide("struct S(u8, pub u16);"),
-        "pub(crate) struct S(pub(crate) u8, pub u16);"
+        "pub(crate) struct S(pub(crate) u8, pub(crate) u16);"
     );
 }
 #[test]
-fn inherent_members_are_widened_but_trait_impls_are_not() {
+fn inherent_members_are_set_but_trait_impls_are_not() {
     let source = "struct S; impl S { fn a() {} pub fn b() {} const C: u8 = 1; }\nimpl Tr for S { fn a() {} }";
     assert_eq!(
         crate_wide(source),
-        "pub(crate) struct S; impl S { pub(crate) fn a() {} pub fn b() {} pub(crate) const C: u8 = 1; }\nimpl Tr for S { fn a() {} }"
+        "pub(crate) struct S; impl S { pub(crate) fn a() {} pub(crate) fn b() {} pub(crate) const C: u8 = 1; }\nimpl Tr for S { fn a() {} }"
     );
 }
 #[test]
@@ -62,17 +62,23 @@ fn public_exposure_replaces_crate_visibility() {
     assert_eq!(expose("pub(crate) fn main() {}", Exposure::Public), "pub fn main() {}");
 }
 #[test]
-fn keep_changes_nothing() {
-    assert_eq!(expose("struct S { a: u8 }", Exposure::Keep), "struct S { a: u8 }");
+fn private_exposure_removes_every_visibility() {
+    assert_eq!(
+        expose("pub struct S { pub a: u8, pub(crate) b: u8 }", Exposure::Private),
+        "struct S { a: u8, b: u8 }"
+    );
+    assert_eq!(expose("pub(in crate::a) fn f() {}", Exposure::Private), "fn f() {}");
+    assert_eq!(expose("pub async fn f() {}", Exposure::Private), "async fn f() {}");
+    assert_eq!(expose("struct S(pub u8);", Exposure::Private), "struct S(u8);");
 }
 #[test]
-fn later_items_follow_an_exposed_first_item() {
+fn later_items_stay_crate_wide_behind_an_exposed_first_item() {
     let text = "struct A;\n\nstruct B;";
     assert_eq!(
         expose(text, Exposure::Crate), "pub(crate) struct A;\n\npub(crate) struct B;"
     );
     assert_eq!(expose(text, Exposure::Public), "pub struct A;\n\npub(crate) struct B;");
-    assert_eq!(expose(text, Exposure::Keep), text);
+    assert_eq!(expose(text, Exposure::Private), text);
 }
 #[test]
 fn only_the_first_item_is_exposed_but_every_impl_is_widened() {
@@ -86,14 +92,15 @@ fn only_the_first_item_is_exposed_but_every_impl_is_widened() {
 fn members_of_a_leading_inherent_impl_follow_the_exposure() {
     assert_eq!(
         crate_wide("impl S { fn a() {} pub fn b() {} }"),
-        "impl S { pub(crate) fn a() {} pub fn b() {} }"
+        "impl S { pub(crate) fn a() {} pub(crate) fn b() {} }"
     );
 }
 #[test]
-fn members_of_a_leading_impl_stay_private_without_exposure() {
-    let source = "impl S { fn a() {} }";
-    let file = syn::parse_file(source).unwrap();
-    assert!(visibility_edits(& file, & Source::new(source), Exposure::Keep).is_empty());
+fn members_of_a_leading_impl_become_private_without_exposure() {
+    assert_eq!(
+        expose("impl S { pub fn a() {} pub(crate) const C: u8 = 1; fn b() {} }",
+        Exposure::Private), "impl S { fn a() {} const C: u8 = 1; fn b() {} }"
+    );
 }
 #[test]
 fn macros_have_no_visibility() {
