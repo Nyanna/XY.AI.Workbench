@@ -1,4 +1,6 @@
 """Search tool – recursive extended-regex search for retrieval, for a batch of items."""
+import fnmatch
+import os
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -8,7 +10,7 @@ from xy.ai.mcpc.tools.tool_context import ToolContext
 from xy.ai.mcpc.tools.process import LaunchError, ProcessResult, run_process
 from xy.ai.mcpc.tools.function_registry import FunctionRegistry
 from xy.ai.mcpc.tools._tool_helpers import handle_batch_tool, batch_schema
-from xy.ai.mcpc.tools._mcpcignore import is_allowed
+from xy.ai.mcpc.tools._mcpcignore import is_allowed, is_excluded
 from xy.ai.mcpc.tools.results import BatchResult, ItemError, ItemResult
 import re
 from xy.ai.mcpc.tools.ast import core
@@ -33,6 +35,8 @@ _INTENTS = _INTENTS_WITHOUT_LOCATION + _INTENTS_WITH_LOCATION
 _DEFAULT_INTENT = 'survey'
 _MAX_LIMIT = 50
 _MAX_LINE_LENGTH = 300
+_MAX_ARGS_CHARS = 100000
+_FILE_ERROR_SUFFIXES = (': Permission denied', ': No such file or directory')
 
 class SearchError(Exception):
     """Raised when a search cannot be executed or its output cannot be parsed."""
@@ -69,7 +73,8 @@ class SearchItem:
     """One independent search to run.
 
     Attributes:
-        directory: Absolute paths of the directories to search recursively.
+        directory: Absolute paths of the directories to search recursively; an existing file is
+            searched on its own.
         pattern: Extended regular expression (grep -E syntax) to search for.
         file_exclude_mask: Globs on the file base name, passed to grep --exclude; files whose base name matches one are skipped.
         file_include_mask: Globs on the file base name, passed to grep --include; if given, only files whose base name matches one are searched.
@@ -186,16 +191,17 @@ def _as_list(value: list[str] | str | None) -> list[str]:
         return [value]
     return list(value)
 
-def _drop_permission_errors(result: ProcessResult) -> ProcessResult:
-    """Remove grep's ``Permission denied`` stderr lines; they are noise for the caller.
+def _drop_file_errors(result: ProcessResult) -> ProcessResult:
+    """Remove grep's per-file errors (unreadable or meanwhile vanished files); they are noise for the caller.
 
     If nothing but such lines was reported on stderr, grep's exit code 2 is mapped to
-    0 (matches found) or 1 (no matches), so unreadable entries do not fail the search.
+    0 (matches found) or 1 (no matches), so these entries do not fail the search.
     """
     if not result.stderr:
         return result
-    kept = [line for line in result.stderr.splitlines() if not line.endswith(': Permission denied')]
-    if len(kept) == len(result.stderr.splitlines()):
+    lines = result.stderr.splitlines()
+    kept = [line for line in lines if not line.endswith(_FILE_ERROR_SUFFIXES)]
+    if len(kept) == len(lines):
         return result
     stderr = '\n'.join(kept)
     exit_code = result.exit_code
@@ -212,27 +218,102 @@ class _DirMasks:
     def __init__(self, dir_exclude: list[str] | None, dir_include: list[str] | None) -> None:
         self._dir_exclude = self._spec(dir_exclude)
         self._dir_include = self._spec(dir_include)
+        '# A negated exclude may re-select something below an excluded directory.'
+        self._prunable = self._dir_exclude is not None and all(
+            (p.include is not False for p in self._dir_exclude.patterns))
 
     @staticmethod
     def _spec(masks: list[str] | str | None) -> PathSpec | None:
         lines = _as_list(masks)
         return PathSpec.from_lines('gitwildmatch', lines) if lines else None
 
+    @staticmethod
+    def _key(directory: Path) -> str:
+        return directory.as_posix().lstrip('/')
+
     def selects(self, path: Path) -> bool:
-        key = path.parent.as_posix().lstrip('/')
+        key = self._key(path.parent)
         if self._dir_exclude and self._dir_exclude.match_file(key):
             return False
         return not self._dir_include or self._dir_include.match_file(key)
 
+    def prunes(self, directory: Path) -> bool:
+        """Whether no file at or below ``directory`` can be selected."""
+        return self._prunable and bool(self._dir_exclude.match_file(self._key(directory)))
+
+def _file_selected(name: str, include: list[str], exclude: list[str]) -> bool:
+    """grep's ``--include``/``--exclude`` semantics on the base name, every exclude given after every include."""
+    if any((fnmatch.fnmatchcase(name, glob) for glob in exclude)):
+        return False
+    return not include or any((fnmatch.fnmatchcase(name, glob) for glob in include))
+
+def _candidate_files(paths: list[Path], dir_masks: _DirMasks, file_include: list[str], file_exclude: list[str]) -> list[Path]:
+    """Visible regular files at or below ``paths`` (a file path stands for itself), in a stable order.
+
+    Explicitly excluded directories and directories pruned by ``dir_masks`` are not entered, so large
+    ignored trees (build output, models, vendored sources) cost nothing. Symlinks are not followed.
+    """
+    found: dict[Path, None] = {}
+
+    def consider(file: Path) -> None:
+        if _file_selected(file.name, file_include, file_exclude) and dir_masks.selects(file) and is_allowed(file):
+            found.setdefault(file, None)
+    for path in paths:
+        if path.is_file():
+            consider(path)
+            continue
+        if is_excluded(path) or dir_masks.prunes(path):
+            continue
+        stack = [path]
+        while stack:
+            directory = stack.pop()
+            try:
+                with os.scandir(directory) as scan:
+                    entries = sorted(scan, key=lambda e: e.name)
+            except OSError:
+                continue
+            subdirs: list[Path] = []
+            for entry in entries:
+                try:
+                    if entry.is_dir(follow_symlinks=False):
+                        sub = Path(entry.path)
+                        if not is_excluded(sub) and (not dir_masks.prunes(sub)):
+                            subdirs.append(sub)
+                    elif entry.is_file(follow_symlinks=False):
+                        consider(Path(entry.path))
+                except OSError:
+                    continue
+            stack.extend(reversed(subdirs))
+    return list(found)
+
+def _arg_chunks(files: list[Path]) -> list[list[str]]:
+    """Split ``files`` into command-line chunks below :data:`_MAX_ARGS_CHARS`."""
+    chunks: list[list[str]] = []
+    chunk: list[str] = []
+    size = 0
+    for file in files:
+        arg = str(file)
+        if chunk and size + len(arg) + 1 > _MAX_ARGS_CHARS:
+            chunks.append(chunk)
+            chunk, size = ([], 0)
+        chunk.append(arg)
+        size += len(arg) + 1
+    if chunk:
+        chunks.append(chunk)
+    return chunks
+
 def _run_search(directory: list[str], pattern: str, *, file_exclude_mask: list[str] | None=None, file_include_mask: list[str] | None=None, dir_exclude_mask: list[str] | None=None, dir_include_mask: list[str] | None=None) -> ProcessResult:
     """Recursively search one or more directories for ``pattern`` (extended regexp).
 
+    Files are collected first (see :func:`_candidate_files`) and then handed to grep, so ignored
+    trees are neither traversed nor read.
+
     Args:
-        directory: Absolute paths of the directories to search (each must exist and
-            be a directory).
+        directory: Absolute paths of the directories to search; an existing file is searched on
+            its own, with its path reported relative to its parent directory.
         pattern: Extended regular expression (grep -E syntax).
-        file_exclude_mask: Globs on the file base name, passed to grep --exclude; files whose base name matches one are skipped.
-        file_include_mask: Globs on the file base name, passed to grep --include; if given, only files whose base name matches one are searched.
+        file_exclude_mask: Globs on the file base name (grep --exclude semantics); files whose base name matches one are skipped.
+        file_include_mask: Globs on the file base name (grep --include semantics); if given, only files whose base name matches one are searched.
         dir_exclude_mask: Gitignore-style glob masks; files whose absolute directory path matches one are skipped.
         dir_include_mask: Gitignore-style glob masks; if given, only files whose absolute directory path matches one are searched.
 
@@ -241,50 +322,57 @@ def _run_search(directory: list[str], pattern: str, *, file_exclude_mask: list[s
             exit_code: 0 if matches were found, 1 if none were found, >=2 on search error.
             stdout: Matching lines as 'path:line:content', with ``path`` relative to
                 whichever searched directory it was found under.
-            stderr: Standard error output (up to 3000 chars; see stderr_file if longer).
-            stdout_file: Absolute path to temp file with full stdout if to large.
-            stderr_file: Absolute path to temp file with full stderr if to large.
+            stderr: Standard error output.
 
     Raises:
         SearchError: If a directory is not absolute.
-        SearchError: If a directory does not exist or is not a directory.
+        SearchError: If a directory does not exist (neither directory nor file).
         SearchError: If no directory is given.
         SearchError: If pattern is empty.
         SearchError: If search binary cannot be launched.
     """
-    directory_paths = normalize_directories([Path(d) for d in _as_list(directory)])
-    if not directory_paths:
+    paths = list(dict.fromkeys((Path(d) for d in _as_list(directory))))
+    if not paths:
         raise SearchError('At least one directory is required.')
-    for directory_path in directory_paths:
-        if not directory_path.is_absolute():
+    for path in paths:
+        if not path.is_absolute():
             raise SearchError('directory must be an absolute path.')
-        if not directory_path.is_dir():
+        if not (path.is_dir() or path.is_file()):
             raise SearchError('Directory not found or not a directory.')
     if not pattern:
         raise SearchError('pattern must not be empty.')
-    cmd = ['grep', '--recursive', '--line-number', '--extended-regexp', '--binary-files=without-match', '--color=never']
-    for pattern_glob in _as_list(file_include_mask):
-        cmd.append(f'--include={pattern_glob}')
-    for pattern_glob in _as_list(file_exclude_mask):
-        cmd.append(f'--exclude={pattern_glob}')
-    cmd += ['--', pattern, *(str(p) for p in directory_paths)]
-    try:
-        result = run_process(cmd)
-    except LaunchError as exc:
-        raise SearchError(f'Failed to launch: {exc}') from exc
-    result = _drop_permission_errors(result)
-    masks = _DirMasks(dir_exclude_mask, dir_include_mask)
-    allowed_lines = []
-    for line in result.stdout.splitlines():
-        path = Path(line.partition(':')[0])
-        if masks.selects(path) and is_allowed(path):
-            allowed_lines.append(line)
-    result = ProcessResult(exit_code=result.exit_code if allowed_lines else min(
-        result.exit_code, 1), stdout='\n'.join(allowed_lines), stderr=result.stderr)
-    prefixes = sorted((str(p).rstrip('/') + '/' for p in directory_paths), key=len, reverse=True)
+    files = _candidate_files(
+        paths,
+        _DirMasks(
+            dir_exclude_mask,
+            dir_include_mask),
+        _as_list(file_include_mask),
+        _as_list(file_exclude_mask))
+    cmd = [
+        'grep',
+        '--with-filename',
+        '--line-number',
+        '--extended-regexp',
+        '--binary-files=without-match',
+        '--devices=skip',
+        '--color=never',
+        '--',
+        pattern]
+    results: list[ProcessResult] = []
+    '# Without files grep still runs on the (skipped) null device to report an invalid pattern.'
+    for chunk in _arg_chunks(files) or [[os.devnull]]:
+        try:
+            results.append(_drop_file_errors(run_process([*cmd, *chunk])))
+        except LaunchError as exc:
+            raise SearchError(f'Failed to launch: {exc}') from exc
+    worst = max((r.exit_code for r in results))
+    exit_code = worst if worst >= 2 else min((r.exit_code for r in results))
+    stdout = '\n'.join((r.stdout.rstrip('\n') for r in results if r.stdout))
+    stderr = '\n'.join((r.stderr.rstrip('\n') for r in results if r.stderr))
+    prefixes = sorted((str(p).rstrip('/') + '/' for p in normalize_directories(paths)), key=len, reverse=True)
     prefix_pattern = '|'.join((re.escape(p) for p in prefixes))
-    stdout = re.sub(f'^(?:{prefix_pattern})', '', result.stdout, flags=re.MULTILINE)
-    return ProcessResult(exit_code=result.exit_code, stdout=stdout, stderr=result.stderr)
+    stdout = re.sub(f'^(?:{prefix_pattern})', '', stdout, flags=re.MULTILINE)
+    return ProcessResult(exit_code=exit_code, stdout=stdout, stderr=stderr)
 
 def _search_one(item: SearchItem) -> SearchResult:
     if not 1 <= item.limit <= _MAX_LIMIT:
@@ -322,7 +410,8 @@ def _resolve_nodes(match: SearchMatch, roots: list[str]) -> SearchMatch:
     are returned unchanged. Lines not covered by any node stay in ``matches``.
     """
     relative = f'{match.directory}/{match.filename}' if match.directory else match.filename
-    path = next((str(Path(r) / relative) for r in roots if (Path(r) / relative).is_file()), None)
+    candidates = (r / relative for r in normalize_directories([Path(r) for r in roots]))
+    path = next((str(c) for c in candidates if c.is_file()), None)
     if path is None:
         return match
     try:
