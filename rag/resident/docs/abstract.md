@@ -1,23 +1,27 @@
 # Resident
 
 ## Zweck und Rahmen
+
 - Resident ist eine dauerhaft lauffähige Engine für Embedding und Similarity gegen einen Index.
-	- Perspektivisch kann sie um Inferenz ergänzt werden. 
+  - Perspektivisch kann sie um Inferenz ergänzt werden.
 - Eine RAG-Anwendung startet sie. Nutzbar ist sie als Server, Library, Dienst oder über die CLI.
 - Es gibt zwei Subengines (CPU, GPU). Beide ziehen ihre Arbeit selbstorganisiert aus Queues.
 - Speichereffizient: Nach der Initialisierung ist die Engine bereit, Ressourcen werden erst bei Bedarf geladen.
 
 ### Initiale Zielumgebung
-- GTX 1660 SUPER, SM 7.5 (Turing), Treiber 610.57.04, CUDA 13.3.73 (Build 38244171_0).
+
+- GTX 1660 SUPER, SM 7.5 (Turing), Treiber 610.57.04, CUDA 13.3.73 (Build 382441710).
 - Kernel werden zur Laufzeit (JIT) für die vorhandene Architektur übersetzt.
 - Turing reicht für die Acquire-Loads, die ab SM 7.0 verfügbar sind.
 
 ### Initiale Modelle, Formate, Abhängigkeiten
+
 - Erstes Modell multilingual-e5-small. Perspektivisch multiple simultan.
 - Der Modellsatz ist fest und wird vor der Initialisierung konfiguriert.
 - Modelle und Tokenizer liegen in kompatiblen Formaten vor, die Gewichte als safetensors.
 
 ## Leitprinzipien
+
 - **Selbstorganisation:** Lanes ziehen ihre Arbeit selbst. Schnellere Lanes holen mehr Tasks.
 - **Entkopplung:** Subengines, Kernel, Modelle und Indizes sind nicht gekoppelt.
 - **Variablen statt Garantien:**
@@ -32,6 +36,7 @@
 - **Besitz:** Speicher, Streams und Kernel gehören der Subengine. Jede externe Bibliothek ist an genau einer Stelle als Adapter angebunden.
 
 ## Komponentenstruktur
+
 - Engine (Fassade)
   - Processor: Worker, Queues, Notify, Backpressure
   - Planner: ordnet Operationen den Queues zu
@@ -47,6 +52,7 @@
 Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschaltete Chunk-Normalisierung.
 
 ## Typischer Ablauf
+
 1. Die App startet. Die Engine wird instanziiert und konfiguriert. Indizes sind konfigurierbar, werden aber noch nicht geladen.
 2. Bei der Initialisierung startet der Executor die Mindestzahl von Workern.
 3. Die Engine ist bereit, ohne Ressourcen zu verbrauchen.
@@ -61,34 +67,39 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
 8. Ergebnisse sind abholbar (Event/Notify).
 9. Unbenutzte Ressourcen werden nach Frist entladen, nicht deaktiviert. Im VRAM sind die Fristen wesentlich länger.
 
-
 ## Engine
+
 - Nach der Instanziierung konfigurierbar, danach initialisiert.
 - Reiht Embedding- und Similarity-Tasks ein.
 - Konfiguriert den Planner (Subengines, Indizes).
 
 ## Task
+
 - Kapselt Daten, Parameter, Ergebnis, Zustand und Operationen (mit Rückverweis auf den Task).
 - Das Parameterobjekt ist erweiterbar.
 - Priorität, kompatible Ressource, Modell und Modus sind Metadaten. Die Queue kennt sie nicht.
 - Der Expander zerlegt den Task in eine Operationskette.
 
 ### Task Issuer
+
 - Blockiert auf das Ergebnissignal und wacht zusätzlich periodisch auf, um den Zustand zu prüfen.
 - Reihenfolge: Notify anmelden → Zustand lesen → warten. So geht kein Notify verloren.
 - Timeout ist die eigene Deadline. „Abgebrochen“ wird lokal abgeleitet.
 
 ### Embedding-Task
+
 - Ein: Text. Parameter: Zielmodell, Präzision, weitere. Aus: Eintragsreferenzen oder Index-IDs.
 - Optional schreibt er Embedding und Metadaten direkt in den Index.
 
 ### Similarity-Task
+
 - Ein: Text. Parameter: Index, daraus abgeleitetes Modell, Präzision.
 - Aus: Referenzen oder IDs (Chunk, Zeile, Bereich, Datei, Index) mit Score.
 
 ## Planner, Expander, Operation
 
 ### Planner
+
 - Nimmt Tasks an, lässt sie expandieren und reiht die Operationen ein. Ohne passende Queue gibt es einen Fehler.
 - Queues: GPU, CPU, gemeinsam. Zuordnung nach Fähigkeiten, die gemeinsame wird bevorzugt.
 - Beim Erzeugen einer Operation:
@@ -98,12 +109,14 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
 - Schwere Ressourcen (Modelle, Indizes, Kernel) lädt nur die Iteration der Subengine, lazy.
 
 ### Expander
+
 - Erzeugt aus einem Task (Daten, Parameter) eine Folge von Operationen.
 - Übersetzt die Parameter in Index, Tokenizer, Modell, Scorer, Pooling und Präfix.
 - Nutzt nur Konfigurationsregeln und die Fähigkeiten der Subengines.
 - Eingaben: der Task sowie die Pipeline-Konfiguration je Modell (Präfixe, Pooling, Normalisierung, max. Sequenzlänge, Datentyp).
 
 ### Operation
+
 - Die Parameter sind unveränderlich und dienen zum Filtern vor der Übernahme. Sie liefern die Anforderung: Ressourcenart, Modell, Index, erlaubte Subengine.
 - Priorität und Task-ID sind Metadaten.
 - Flag „Materialisieren“: Das Ergebnis wird bei Abschluss in den RAM geholt oder bleibt als VRAM-Verweis.
@@ -114,22 +127,26 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
 - Similarity-Op: Vektoren → Scores plus Anzahl, Lücken, Streuung, Entropie, Knickpunkt. Parameter: Index, abgeleitetes Modell, Präzision.
 
 ### Expansionsregeln (Beispiele)
+
 - Embedding: Tokenisierung (CPU) → Embedding (CPU/GPU) → Pooling + L2 → optional Schreiben in den Index.
 - Anfrage-Similarity: Tokenisierung → Embedding → Similarity über den Scope → Top-k.
 - Cross-Encoder: Paare (Anfrage, Payload-Text) → Inferenz → Scores. Der Scope stammt aus einem früheren Ergebnis.
 
 ### Materialisieren
+
 - Wahr bei CPU-Nachfolger, Task-Ende oder nötiger Spiegelung in den Index.
 - Falsch bei GPU-Nachfolger: Das Ergebnis bleibt im VRAM.
 
 ## Processor
 
 ### Struktur
+
 - Besitzt die Task-Queue, drei Op-Queues (CPU, GPU, gemeinsam), den Worker-Parkplatz.
 - Ruft den Planner zur Expansion auf.
 - Eine Subengine bevorzugt erst die eigene Queue, dann die gemeinsame.
 
 ### Worker
+
 - Anzahl für die ganze Engine: CPU-Kerne − 1. Das ist eine Obergrenze für Kontextwechsel, kein Pinning.
 - Worker parken im Processor und wachen bei jeder Zustandsänderung auf.
 - CPU: Der Worker führt synchron aus und kehrt mit dem Ergebnis zurück.
@@ -137,29 +154,34 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
 - Blockiert ein Worker (Bibliothek oder deren Thread-Pool), ist das natürliches Backpressure ohne Sonderbehandlung.
 
 ### Worker-Schleife (Prioritätsreihenfolge, nach jeder Operation neu geprüft)
+
 1. GPU-Ergebnisse verarbeiten, Index zurückspiegeln.
 2. GPU füttern: Index in den VRAM synchronisieren, bei freier Lane starten.
 3. CPU füttern, ausführen, Ergebnis zurückgeben (auch Indizes).
 4. Neue Tasks expandieren.
 
 ### GPU-Abschluss
+
 - Der Stream-Callback legt nur einen Abschlusseintrag ab und löst Notify aus. Im Callback gibt es keine CUDA-Aufrufe.
 
 ## Queue
 
 ### Struktur
+
 - Genau eine einfach verkettete Liste, keine getrennten Listen je Priorität oder Ressource.
 - Nur Anhängen (CAS auf `next` des letzten Knotens) und Entlinken (CAS).
 - Altersreihenfolge. Keine Version, kein Snapshot, keine Sperre.
 - Die Queue kennt die Task-Parameter nicht.
 
 ### Knoten
+
 - Unveränderliche Parameter (Filter vor der Übernahme).
 - Geteiltes Zustandsobjekt des Tasks, zugleich Handle des Aufrufers: atomarer Zustand, einmal setzbares Ergebnis, Notify.
 - Geschütztes, optionales Payload-Fach, das bei der Übernahme geleert wird.
 - Atomar tauschbarer `next`-Verweis.
 
 ### Zustandsübergänge
+
 - **Übernahme:** CAS eingereiht → übernommen. Einzige Stelle, an der Abbruch zählt. Scheitert bei „abgebrochen“.
 - **Fertigstellung:** CAS übernommen → erledigt, Ergebnis setzen, Notify. Bei „abgebrochen“ wird das Ergebnis verworfen.
 - **Abbruch:** CAS eingereiht → abgebrochen, dann Notify. Nach der Übernahme wirkungslos.
@@ -167,6 +189,7 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
 ## Pull-Ausführung der Subengines
 
 ### Schleife und Iteration
+
 - Die Iteration läuft in Altersreihenfolge Knoten für Knoten:
   - Sind alle Ressourcen ausgelastet, endet sie.
   - Lehnt der Filter ab, wird übersprungen. Prioritätspräferenz entsteht über Filter und Reihenfolge, also aus Metadaten.
@@ -177,6 +200,7 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
 - Am Ende jeder Iteration werden ungenutzte Ressourcen verdrängt.
 
 ### Lanes, Batches, Ressourcen
+
 - Lanes ziehen Operationen. Die CPU-Lane ist ein Processor-Thread, der sich selbst bedient.
 - Batching: Ab der Ausgangsoperation geht die Ressource vorwärts durch die Liste, übernimmt alles, was der Filter akzeptiert und in den Batch passt, und startet dann.
 - Packen, Längen-Bucketing und Streams sind reine Ressourcenlogik.
@@ -184,27 +208,32 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
 - Ressourcenzustände: nicht initialisiert, lädt, bereit, Backoff nach Fehler.
 
 ### Notify-Topologie
+
 - Anhängen an eine Queue → Notify an jede Subengine.
 - Ergebnis, abgeschlossene Initialisierung, Verdrängungstimer → eigenes Notify der Subengine.
 - Iteration mit Fortschritt → eigenes Notify (die Schleife weckt sich selbst).
 
 ### Regeln
+
 - Verdrängen nur ohne laufende Operation und nach abgelaufener TTL (im VRAM deutlich länger).
 
 ## Subengines
 
 ### Gemeinsam
+
 - Jede Subengine liefert eine Fähigkeitenmenge und registriert Ressourcen und Lanes in den eigenen und gemeinsamen Queues.
 - Sie kalibriert ihre Hardware per Benchmark und leitet daraus Präzisionsprofile ab.
 - Sie implementiert ihre Rechenpfade hardwareoptimal und entscheidet selbst.
 
 ### Invarianten
+
 - In öffentlichen Signaturen kein Tensor und kein Rohzeiger, nur Region und Layout.
 - GPU-Arbeit läuft nur über einen Ausführungskontext, nie auf dem Default-Stream.
 - Kernel nur über das Kernel-Register. Bibliothekskernel sind dort nur eine weitere Implementierung.
 - Planung und Zuteilung kennen weder die NN-Bibliothek noch CUDA-Graphs.
 
 ### CPU
+
 - Gerät: CPU(s). Ressourcen: Kerne mit Lanes.
 - RAM-Verwaltung: lädt oder streamt Modelle und Indizes, kennt den freien RAM und lagert Modelle, Kernel und Ressourcen nach Bedarf aus und ein.
 - Kernel: eigenes Register.
@@ -219,6 +248,7 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
   - Standarddatentyp f32
 
 ### GPU
+
 - Gerät: GPU(s). Ressourcen: SMs mit Lanes.
 - VRAM-Manager:
   - lädt oder streamt Modelle und Indizes
@@ -234,6 +264,7 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
   - Standarddatentyp f16
 
 ### Gemeinsame Ressourcen (CPU-seitig, von beiden genutzt)
+
 - **Modell:**
   - Die Beschreibung stammt aus der Konfiguration (Architektur-ID, Mehrvektor-Konfiguration, Pfade). Sie beschreibt eine Pipeline und besitzt nichts.
   - Register: Architektur-ID → Encoder (z. B. BERT), Scoring-Art → Scorer (z. B. MaxSim). Neues Modell = neuer Eintrag.
@@ -250,12 +281,14 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
 ## Geräte, Lanes, Speicher
 
 ### Geräte und Kontexte
+
 - Gerätehandle: Ordinal bzw. CPU.
 - GPU: ein Prozess, ein Primärkontext, mehrere Streams.
 - Lane (Ausführungskontext): Stream, Priorität, Events, eigener Parameterblock, Workspace.
 - Übergaben zwischen Lanes nur über die Queue.
 
 ### Speicher
+
 - Der Allokator reserviert (Gerät, Bytes, Ausrichtung) als Region und gibt sie frei. Auflösen nur intern.
 - Region = Handle aus Arena, Offset, Länge und Generation, kein Zeiger. Die Generation entwertet Handles nach Verdrängen und Neuladen.
 - Layout: Form, Strides, Datentyp (eigene Enum).
@@ -277,6 +310,7 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
 ## Index, Manager, Synchronisation
 
 ### Index
+
 - Kann eine Struktur kapseln, eine mmap-Datei sein oder intern Bytepuffer bzw. Spaltenformate nutzen.
 - Hat ein eigenes Modell (Dateien, Gleitfenster, AST-Knoten, Chunks, Kaskaden, Fraktale). Der Kern kennt es nicht.
 - Eigenes Objekt: RAM- und persistente Darstellung sind dieselbe Instanz, der VRAM hält nur einen Spiegel. Die Richtungen sind agnostisch.
@@ -288,6 +322,7 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
 - Perspektivisch: Zugriffsmethoden Zentroid, Präfix, Teilbaum, Bereich.
 
 ### Drei Schichten
+
 - **Index:** Einträge, Vektoren, eigene Traversalstruktur.
 - **Manager:** Zuordnung Eintrag → Segment/Slot, Residenz, Update-Queue. Zuständig für Upload, Verdrängen, Update und die Rückabbildung Adresse → Eintrag.
 - **Kernel:** nur Segmente, Adressen und Offsets. Keine Eintragsidentität, keine Traversierung.
@@ -297,6 +332,7 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
   - Dafür gibt es Prefetch mit Hinweis an das Betriebssystem.
 
 ### Kernel-Schnittstelle und Layouts
+
 - Der Kernel liefert nur Adresse/Offset und Score. Die Form ist ein Implementierungsdetail. Während der Berechnung gibt es keine Kommunikation.
 - Festes Layout (Stride): Eintragsgrenzen per Arithmetik.
 - Variables Layout: Offset-Tabelle aus Präfixsummen, vom Manager gebaut.
@@ -305,6 +341,7 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
 - Rückabbildung durch den Manager: bei festem Layout per Arithmetik, bei variablem per Binärsuche oder Intervall-Map auf Arena-Offsets.
 
 ### Segmente und Slots
+
 - Segmentsicht: Basis (Region), Slot-Anzahl, Stride, Datentyp, Generation.
 - Slot fester Größe: max. Tokens × Dimension × Datentypgröße. Bei variabler Länge gibt es Slot-Klassen je Segment (z. B. 32/64/128), damit der Kernel ohne Lookup auskommt.
 - Je Slot: gültige Tokenzahl und Gültigkeitsbit (gelöscht, unbefüllt). Padding wird mit −∞ maskiert, nicht mit 0.
@@ -313,6 +350,7 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
 - Insert/Update: neuer Slot, danach das Bit des alten löschen.
 
 ### Manager-Disziplin (nie den Kernel blockieren)
+
 - Der Manager kennt den Laufzustand des Kernels und ändert nur in Lücken (Batch-Ende, Kommunikationsslot), nie unter dem Kernel.
 - Atomar getauscht wird nur ein 8-Byte-Zeiger:
   - Größere Strukturen werden per CoW neu angelegt, dann wird der Zeiger getauscht.
@@ -325,6 +363,7 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
 - Blockierende Index-Reads (Page Faults, I/O) laufen im Blocking-Pool, nicht im Async-Runtime-Thread. Prefetch überlappt I/O und Kernel.
 
 ### Kommunikationsslot (feste Reihenfolge)
+
 1. Kernel-Ausgaben lesen: Bereiche den Einträgen zuordnen, Commit am Index, eigene Stempel eintragen.
 2. Ergebnisse auflösen: Adresse → Eintrag.
 3. Update-Queue anwenden. Das ändert die Abbildung und kommt daher zuletzt.
@@ -337,12 +376,14 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
 - Änderungen bleiben in der Update-Queue, bis sie ausgeführt sind.
 
 ### Indexaufbau durch Kernel
+
 - Der Manager vergibt vorab einen Arena-Bereich. Der Kernel schreibt per Cursor hinein und allokiert nie.
 - Am Batch-Ende meldet der Kernel die belegten Bereiche. Reicht der Platz nicht, liefert er ein Teilergebnis und erhält den nächsten Bereich.
 - Im nächsten Kommunikationsslot: Zuordnung und Commit am Index.
 - Embedding-Ringe liefern Segmente, MaxSim-Ringe Treffer. Indexieren während der Suche geht, weil Schritt 1 vor Schritt 2 liegt.
 
 ### Synchronisation und Echo-Vermeidung
+
 - Zustandsbasiert: Das Signal weckt nur, der Manager vergleicht Stempel.
 - Verglichen werden nur residente Einträge. Nicht geladene brauchen nichts, weil das Laden ohnehin den aktuellen Stand liest. Der Managerzustand skaliert mit dem geladenen Teil.
 - Das Signal wird vor dem Scan quittiert, sonst geht eine Änderung während des Scans verloren.
@@ -357,6 +398,7 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
 - Mehrere Abonnenten (GPU-Manager, Persistenz-Timer, CPU-Manager) haben je eigenen Zustand.
 
 ### Residenz und Laden
+
 - Lazy und scope-getrieben: nur das, was ein Task braucht.
 - Granularität:
   - dicht → ganze Segmente
@@ -375,6 +417,7 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
 ## Encoder, Kernel, Scoring
 
 ### Encoder
+
 - Ein geladener Encoder ist Architektur (Code) plus Gewichte (Daten) auf einem Gerät, als Objekt entladbar.
 - Phase 1 nutzt Bibliotheks-Rümpfe (BERT, ModernBERT u. a.) über den Adapter. Für ColBERT-artige Modelle gibt es dort kein Modul, daher Rumpf plus eigener Projektionskopf.
 - Projektionskopf: lineare Schicht (z. B. 768 → 128), Gewichte aus dem Checkpoint. Wo das Modul liegt, ist je Checkpoint zu prüfen.
@@ -387,6 +430,7 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
 - Ergebnis über einen einmaligen Kanal je Task plus Event/Notify. Der Batch merkt sich die Zeilen-Offsets je Task.
 
 ### Kernel
+
 - Register: (Name, Datentyp, Architektur) → geladene Funktion. Quellen:
   - JIT für die Zielarchitektur
   - vorkompilierter Binär-Fallback bei zu altem Treiber
@@ -395,6 +439,7 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
 - Dynamisch über den Parameterblock: Slot-Indizes, Zähler, Segmenttabelle, Anfragelänge, Kopf und Ende.
 
 ### MaxSim und Top-k
+
 - Die Op erhält einen Slot-Bereich (Segment, von, bis) und einen Anfrage-Batch und liefert Scores je Slot.
 - Phase 1: Kachelkette aus Bibliotheksoperationen (MatMul, Maske, Max, laufendes Max über Token-Kacheln, Summe über Anfragetokens). Die Zwischenmatrix ist durch die Kachelgröße begrenzt.
 - Später ein fusionierter Kernel ohne Zwischenmatrix im VRAM, hinter derselben Op.
@@ -403,18 +448,41 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
 - Top-k wird je Abschnitt lokal reduziert, das Zusammenführen läuft auf der CPU.
 
 ### Arbeitsabschnitte und Anfrage-Batching
+
 - Ein Abschnitt ist die Planungseinheit mit Zeitbudget. Seine Größe richtet sich adaptiv nach dem gemessenen Durchsatz.
 - Unterbrechung nur an Abschnittsgrenzen. Anfragen überholen Indexier-Abschnitte.
 - Eine Kachel wird gegen alle wartenden Anfragen bewertet, um die Lesekosten zu amortisieren.
 
 ## Präzision, Kalibrierung, Profile
 
-### Prinzipien
-- Zwischen CPU und GPU gibt es keinen Rundungs- oder Datentypvertrag.
-- Präzision ist ein Wunsch, keine Zusicherung (Float 0–1, 0 = schnellste, 1 = präziseste).
+### Abstrakt
+
+Jede Subengine zeigt, welche Rechenvarianten ihre Hardware bietet (Fähigkeitenmenge). Die Kalibrierung misst je Modell die daraus gebildeten Kombinationen nach Laufzeit und Abweichung von einer f32-Referenz. Aus der Pareto-Front entstehen Profile: unbenannte Rechenkonfigurationen mit einer Position zwischen 0 (schnellste) und 1 (präziseste). Ein Task gibt die Präzision als Wunsch auf derselben Skala an, und die ausführende Subengine wählt das nächstliegende ihrer eigenen Profile. Das Ergebnis wird je Maschine gespeichert, gemessen wird also nur einmal.
+
+### Begriffe
+
+- **Achse:** einstellbarer Parameter eines Rechenpfads (z. B. Operanden-Datentyp, Kachelgröße).
+- **Kombination:** je Achse ein Wert, also ein konkreter Rechenpfad.
+- **Abweichung:** Distanz der Ausgabe einer Kombination zur f32-Referenz.
+- **Pareto-Front:** Kombinationen, die von keiner anderen zugleich in Zeit und Abweichung übertroffen werden.
+- **Profil:** aktivierte Kombination der Front mit Position 0–1, gültig je (Modell, Subengine).
+- **Wunsch:** Präzisionsparameter des Tasks, Float 0–1.
+
+### Invarianten
+
+- Zwischen CPU und GPU gibt es keinen Rundungs- oder Datentypvertrag. Bitgleiche Reproduzierbarkeit ist kein Ziel: Tests prüfen Schranken, nicht Gleichheit.
+- Präzision ist ein Wunsch, keine Zusicherung. Bei aktivem Profil ist der Wunsch immer erfüllbar, ohne Fehler und ohne Warten. Der einzige Fehler ist NaN.
+- Die Skala ist relativ je (Modell, Subengine). Derselbe Wert bedeutet auf CPU und GPU nicht dasselbe Genauigkeitsniveau.
+- Profile entstehen nur aus Messungen. Es gibt keine Profilnamen, keine Profil-Enum und keine künstlichen Profile.
+- Außerhalb der Subengine kennt niemand Profile, nur den Wunsch als Task-Parameter:
+  - Fassade, Task-API, Planner und Queue: kein Profil-Prädikat beim Claim, keine Konsistenzbedingung zwischen Tasks.
+  - Die Lastverteilung folgt allein dem realen Fortschritt der Lanes, nie den Durchsatzwerten aus der Kalibrierung.
+  - Index: Die einzige harte Bindung sind Modell-ID und Dimension. Ein „erzeugendes Profil“ ist höchstens Diagnose.
+- Rechenpfade werden nur über den Abgleich gewählt. Es gibt keine stille Ersetzung durch andere Rechenpfade und keine Laufzeitprüfung je Batch, denn ein Batch ändert weder Kernel noch Index noch Gewichte.
 
 ### Fähigkeitenmenge
-- Pro Parameterachse die verfügbaren Werte.
+
+- Je Achse die verfügbaren Werte. Achsen und Werte sind je Hardware erweiterbar, ohne Änderung an Fassade oder Task-API.
 - GPU (Beispiele):
   - Operanden f32/f16
   - Akkumulator f32/f16
@@ -425,33 +493,66 @@ Normalizer meint einmal den Modell Tokenizers als auch eine externe, vorgeschalt
   - Operanden f32, f16 mit Umrechnung auf f32
   - Scoring f32/int8
   - Threads, Kachelgröße
-- Keine vordefinierten Profilnamen und keine Profil-Enum. Achsen und Werte sind je Hardware erweiterbar, ohne Änderung an Fassade oder Task-API.
+- Zahlenachsen (Batch, Kachel, Dichte) haben einen gemessenen Wert statt einer statischen Werteliste.
+  - Dichte: Anteil (Promille) der angefragten Bytes eines Segments, ab dem der Manager das ganze Segment lädt, statt einzelne Einträge einzusammeln. Enthält ein Profil diese Achse, überschreibt es den Standardwert des Managers.
+
+### Kalibrierung
+
+- Eine eigene Komponente (Calibrator) übernimmt Aufzählung, Pruning, Messung, Pareto-Auswahl, Profilbildung und Persistenz.
+- Ablauf:
+  1. Kombinationen aus der Fähigkeitenmenge aufzählen (kartesisch, mit Pruning).
+  2. Jede Kombination als Mini-Benchmark messen und dabei Zeit und Abweichung erfassen.
+  3. Ungültige Kombinationen verwerfen: NaN/Inf, degenerierte Ausgabe (konstante Vektoren, Norm außerhalb des plausiblen Bereichs) und Abweichung über der konfigurierbaren Maximalabweichung. Verworfen heißt nur nicht aktiviert, es ist kein Fehler.
+  4. Die Pareto-Front aus Zeit und Abweichung bilden.
+  5. Profile ableiten und das Ergebnis speichern.
+- Messmethodik:
+  - Es zählen nur Relationen zwischen Kombinationen, keine Absolutwerte. Auch die Stabilität wird an Verhältnissen geprüft.
+  - Mindestens 3 Wiederholungen je Kombination, verschränkt gemessen (nicht A komplett, dann B), damit Lastschwankungen alle gleich treffen.
+  - Median oder Minimum statt Mittelwert, denn Last verzerrt nur nach oben.
+  - Adaptiv nach Streuung (Variationskoeffizient oder relative Spannweite):
+    - Streuung klein: stabil, fertig.
+    - Samples intern verrauscht: mehr Samples je Wiederholung.
+    - Wiederholungen driften auseinander, Samples stabil: ganzen Durchlauf wiederholen.
+  - Abbruch bei Stabilität, nicht nach fester Zeit. Harte Obergrenze (Wiederholungen oder Zeitbudget): Beim Erreichen gilt der beste Zwischenstand, als instabil markiert, ohne zu blockieren oder abzubrechen. Instabile Ergebnisse werden bei einer manuell gestarteten Kalibrierung nachgemessen.
+  - Niedrige Priorität. Die GPU kennt keine Preemption, daher bleiben Testset und Einzelläufe kurz, damit wartende Tasks nicht verzögert werden.
+  - Das Testset enthält Längenvarianz bis zur maximalen Sequenzlänge. Es prüft die Verarbeitbarkeit (Speicher, Überlauf), nicht die Retrieval-Qualität.
+- Pruning: Gebraucht wird nur die Front.
+  - Achsen mit unabhängigem Effekt getrennt messen (z. B. Batch und Kachel getrennt vom Datentyp), dann nur die Gewinner kombinieren.
+  - Dominierte Kombinationen früh abbrechen.
+- Die Messfunktion ist austauschbar: eine Attrappe für Tests, die realen Kernel im Betrieb.
 
 ### Profilbildung
+
 - Profile ergeben sich allein aus der Streuung der Pareto-Front, Anzahl 1 bis n.
-- Zu nahe Punkte werden zusammengefasst, künstliche Profile gibt es nicht.
+- Zu nahe Punkte werden zusammengefasst.
 - Die Streuungsschwelle ist die einzige Konfiguration für die Profilanzahl. Sie gilt auf der normierten Skala und ist damit modell- und hardwareunabhängig.
-- Redundante Profile (praktisch gleiche Zeit und gleiches Ergebnis, z. B. gleicher Emulationspfad) werden nicht aktiviert.
-- Profile sind unbenannte Indizes mit Position 0–1:
-  - Zeit (z. B. logarithmisch) und Abweichung werden auf 0–1 normiert.
-  - Die Bogenlänge entlang der Front wird berechnet.
-  - Schnellstes Profil = 0, genauestes = 1, die übrigen proportional zur kumulierten Distanz (nicht nach Rang, das verzerrt).
+- Redundante Punkte (praktisch gleiche Zeit und gleiches Ergebnis, z. B. gleicher Emulationspfad) werden nicht aktiviert.
+- Position:
+  - Zeit (z. B. logarithmisch) und Abweichung auf 0–1 normieren.
+  - Die Bogenlänge entlang der Front berechnen.
+  - Schnellstes Profil = 0, genauestes = 1, die übrigen proportional zur kumulierten Distanz (nicht nach Rang, das verzerrt die Abstände).
   - Bei genau einem Profil gilt 0,5.
 - Die Ordnung kommt aus der Messung. Reduzierte Genauigkeit, die durch Emulation langsamer ist, wird herabgestuft oder nicht aktiviert.
-- Ohne aktives Profil für ein Modell ist die Subengine für dieses Modell gesperrt.
 
 ### Wunsch und Abgleich
+
 - Werte außerhalb von 0–1 werden geklemmt, NaN ist ein Fehler.
-- Es gewinnt das Profil mit dem kleinsten Abstand zum Wunsch, bei Gleichstand deterministisch das genauere.
-- Jede Subengine gleicht gegen ihre eigenen Profile ab. Die Skala ist relativ: 0,5 bedeutet auf CPU und GPU nicht dasselbe.
-- Bei aktivem Profil ist der Wunsch immer erfüllbar, ohne Fehler und ohne Warten.
+- Es gewinnt das Profil mit dem kleinsten Abstand |Wunsch − Position|, bei Gleichstand deterministisch das genauere.
+- Jede Subengine gleicht nur gegen ihre eigenen Profile ab.
+
+### Laufzeit und Fehler
+
+- Ein inkompatibles oder gesperrtes Modell fällt erst beim ersten Task auf (lazy). Der Fehler geht an den wartenden Task zurück. Die Subengine merkt sich die Sperre für dieses Modell, Folgetasks prüfen nicht erneut.
+- Fehlerarten: inkompatibel, Kalibrierung instabil, kein aktives Profil, ungültige Präzision (NaN).
+- Protokoll: Ergebnis je Kombination, verworfene Kombinationen mit Grund, abgeleitete Profile (Anzahl, Positionen), gewähltes Profil je Task auf Debug-Ebene.
 
 ### Persistenz
-- Die Kalibrierung läuft einmal initial und wird je Maschine in einer Datei gespeichert.
+
+- Die Kalibrierung läuft einmal initial und wird je Maschine in einer Datei gespeichert. Die Erstkalibrierung darf deshalb lang sein.
 - Sie gilt je (Modell, Subengine), weil das Verhalten von Dimension und Sequenzlänge abhängt.
 - Fingerprint als Schlüssel: GPU-Modell, Treiber- und Plattformversion, CPU-Modell, Modell-ID, Engine-Version.
 - Zustände:
-  - **kalibriert:** laden und verwenden
-  - **veraltet** (Fingerprint weicht ab): mit dem alten Ergebnis starten
-  - **fehlend:** konservativer Standard (genaueste gültige Kombination, mit Warnung) oder expliziter Kalibrierbefehl
-- Zusätzlich gespeichert, für Diagnose und Nachmessung: Instabil-Markierungen, Verwerfungen wegen überschrittener Max-Abweichung, Pruning-Ergebnisse.
+  - **kalibriert:** laden und verwenden.
+  - **veraltet** (Fingerprint weicht ab): mit dem alten Ergebnis starten.
+  - **fehlend:** konservativer Standard mit Warnung oder expliziter Kalibrierbefehl. Der Standard ist die genaueste gültige Kombination und gilt als einziges aktives Profil.
+- Zusätzlich gespeichert, für Diagnose und Nachmessung: Instabil-Markierungen, Verwerfungen wegen überschrittener Maximalabweichung, Pruning-Ergebnisse.
