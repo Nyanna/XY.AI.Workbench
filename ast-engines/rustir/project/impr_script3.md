@@ -1,1 +1,0 @@
-Entferne die Projektspezifischen Default in `/home/user/xyan/xy.ai.workbench/ast-engines/rustir/scripts/render.sh` und lagere sie in einen Aufruf in ein separates Script aus "render-resident.sh".

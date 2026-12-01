@@ -4,6 +4,8 @@
 #
 # Every option can also be set through its environment variable;
 # command line arguments take precedence.
+#
+# Project specific defaults live in wrapper scripts, e.g. render-resident.sh.
 
 set -euo pipefail
 
@@ -19,23 +21,19 @@ TOTAL_STEPS=5
 # Defaults (environment variables override, CLI arguments override both)
 # ---------------------------------------------------------------------------
 
-DEFAULT_SOURCE_DIR="$WORKBENCH_DIR/rag/resident/src/resident"
-DEFAULT_PACKAGE="xy-ai-resident"
-DEFAULT_PREFIX="resident"
 DEFAULT_TOOLCHAIN="nightly-2026-11-25"
 DEFAULT_OUT_DIR="${TMPDIR:-/tmp}/rustir-project"
-DEFAULT_RENDER_DIR="$RUSTIR_DIR/testrag"
 DEFAULT_CARGO_ARGS="--lib --profile test"
 DEFAULT_CHECK_ARGS="--lib --profile test"
 DEFAULT_RUSTFLAGS="-A non_snake_case -A non_upper_case_globals"
 DEFAULT_FOLD_BELOW="200"
 
-SOURCE_DIR="${SOURCE_DIR:-$DEFAULT_SOURCE_DIR}"
-PACKAGE="${RUSTIR_PACKAGE:-$DEFAULT_PACKAGE}"
-PREFIX="${RUSTIR_PREFIX:-$DEFAULT_PREFIX}"
+SOURCE_DIR="${SOURCE_DIR:-}"
+PACKAGE="${RUSTIR_PACKAGE:-}"
+PREFIX="${RUSTIR_PREFIX:-}"
 TOOLCHAIN="${RUSTIR_TOOLCHAIN:-$DEFAULT_TOOLCHAIN}"
 OUT_DIR="${OUT_DIR:-$DEFAULT_OUT_DIR}"
-RENDER_DIR="${RENDER_DIR:-$DEFAULT_RENDER_DIR}"
+RENDER_DIR="${RENDER_DIR:-}"
 REUSE_EDGES="${REUSE_EDGES:-0}"
 RENDER_CHECK="${RENDER_CHECK:-0}"
 CARGO_ARGS_STR="${RUSTIR_CARGO_ARGS:-$DEFAULT_CARGO_ARGS}"
@@ -49,7 +47,7 @@ FOLD_BELOW="${RUSTIR_FOLD_BELOW:-$DEFAULT_FOLD_BELOW}"
 
 usage() {
     cat <<EOF
-Usage: $(basename "$0") [options]
+Usage: $(basename "$0") --source-dir DIR --package NAME --prefix NAME --render-dir DIR [options]
 
 Render the sources of a Rust workspace through rustir:
   1. check object names
@@ -58,26 +56,24 @@ Render the sources of a Rust workspace through rustir:
   4. render sources
   5. optionally compile the rendered crate
 
-Options:
+Required options:
   --source-dir DIR      Directory containing the sources to render. Must lie inside
                         the Cargo workspace that contains --package.
                         [env: SOURCE_DIR]
-                        (default: $DEFAULT_SOURCE_DIR)
   --package NAME        Cargo package id of the workspace member to compile.
                         [env: RUSTIR_PACKAGE]
-                        (default: $DEFAULT_PACKAGE)
   --prefix NAME         Object name prefix the driver records edges for.
                         [env: RUSTIR_PREFIX]
-                        (default: $DEFAULT_PREFIX)
+  --render-dir DIR      Crate directory the sources are rendered into.
+                        [env: RENDER_DIR]
+
+Optional options:
   --toolchain NAME      Rust toolchain used for the workspace and the render check.
                         [env: RUSTIR_TOOLCHAIN]
                         (default: $DEFAULT_TOOLCHAIN)
   --out-dir DIR         Working directory for edges and the workspace target dir.
                         [env: OUT_DIR]
                         (default: $DEFAULT_OUT_DIR)
-  --render-dir DIR      Crate directory the sources are rendered into.
-                        [env: RENDER_DIR]
-                        (default: $DEFAULT_RENDER_DIR)
   --cargo-args "ARGS"   Arguments passed to 'cargo check' for the workspace (space separated).
                         [env: RUSTIR_CARGO_ARGS]
                         (default: "$DEFAULT_CARGO_ARGS")
@@ -132,6 +128,10 @@ parse_args() {
 }
 
 resolve_paths() {
+    [ -n "$SOURCE_DIR" ] || die "--source-dir is required (see --help)"
+    [ -n "$PACKAGE" ] || die "--package is required (see --help)"
+    [ -n "$PREFIX" ] || die "--prefix is required (see --help)"
+    [ -n "$RENDER_DIR" ] || die "--render-dir is required (see --help)"
     [ -d "$SOURCE_DIR" ] || die "source directory not found: $SOURCE_DIR"
     EDGES_FILE="$OUT_DIR/edges.txt"
     read -r -a CARGO_ARGS <<< "$CARGO_ARGS_STR"
