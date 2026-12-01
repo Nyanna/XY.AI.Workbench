@@ -1,0 +1,9 @@
+use crate::a::encoder_build_error::EncoderBuildError;
+use std::convert::Into;
+use std::string::String;
+
+pub(crate) fn load_errorEncoder(reason: impl Into<String>) -> EncoderBuildError {
+    EncoderBuildError::Load {
+        reason: reason.into(),
+    }
+}

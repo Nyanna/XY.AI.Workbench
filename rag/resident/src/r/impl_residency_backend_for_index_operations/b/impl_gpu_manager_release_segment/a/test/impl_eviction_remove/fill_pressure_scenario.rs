@@ -1,0 +1,10 @@
+#[cfg(test)]
+use crate::l::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
+use crate::a::tier_eviction::TierEviction;
+use crate::c::track_spec::TrackSpec;
+
+pub(crate) fn fill_pressure_scenario(fx: &FxEviction) {
+    for i in 1..=9u64 {
+        fx.add(i, TierEviction::Vram, 100, (i * 10) as f64, 0);
+    }
+}

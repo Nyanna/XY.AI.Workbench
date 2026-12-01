@@ -1,0 +1,34 @@
+#[cfg(test)]
+use crate::n::impl_gpu_manager_sync_to_vram::a::segment_entry::tests::call_gpu::CallGpu;
+use crate::a::d_type::DType;
+use crate::a::device_handle::DeviceHandle;
+use crate::d::event::Event;
+#[cfg(test)]
+use crate::n::impl_gpu_manager_sync_to_vram::a::segment_entry::tests::fixture_gpu::FixtureGpu;
+use crate::d::gpu_kernel_error::GpuKernelError;
+use crate::h::gpu_kernels::GpuKernels;
+use crate::a::kernel_params::KernelParams;
+use crate::e::lane::Lane;
+use crate::b::lane_config::LaneConfig;
+use crate::c::lane_error::LaneError;
+use crate::a::lane_kind::LaneKind;
+#[cfg(test)]
+use crate::n::impl_gpu_manager_sync_to_vram::a::segment_entry::tests::mock_launcher_gpu::MockLauncherGpu;
+#[cfg(test)]
+use crate::n::impl_gpu_manager_sync_to_vram::a::segment_entry::tests::fixture_gpu_fn::fixtureGpu;
+#[cfg(test)]
+use crate::n::impl_gpu_manager_sync_to_vram::a::segment_entry::tests::params::params;
+use std::option::Option::None;
+
+#[test]
+fn lane_without_stream_counts_the_batch() {
+    let f = fixtureGpu::<8>();
+    let mut lane = Lane::new(
+        LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
+        None,
+    );
+    let err = f.kernels.dense_dot(&mut lane, DType::F32, &params(0, 2), 0).unwrap_err();
+    assert_eq!(err, GpuKernelError::Lane(LaneError::NoStreamBackend));
+    assert_eq!(f.kernels.launched(), 1);
+    assert_eq!(f.launcher.calls.lock().unwrap().len(), 1);
+}

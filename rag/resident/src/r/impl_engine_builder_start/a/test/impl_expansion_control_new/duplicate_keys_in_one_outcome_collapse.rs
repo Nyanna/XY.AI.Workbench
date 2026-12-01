@@ -1,0 +1,16 @@
+use crate::h::expansion_control::ExpansionControl;
+use crate::f::idle_notice::IdleNotice;
+use crate::g::iteration_outcome::IterationOutcome;
+use crate::a::resource_kind::ResourceKind;
+#[cfg(test)]
+use crate::r::impl_engine_builder_start::a::impl_expansion_control_new::tests::idle_backpressure::idleBackpressure;
+#[cfg(test)]
+use crate::r::impl_engine_builder_start::a::impl_expansion_control_new::tests::notice::notice;
+
+#[test]
+fn duplicate_keys_in_one_outcome_collapse() {
+    let control = ExpansionControl::new();
+    let kind = ResourceKind::Index;
+    control.report_iteration(kind, &idleBackpressure(vec![notice(kind, "a"), notice(kind, "a")]));
+    assert_eq!(control.notifications(kind).len(), 1);
+}

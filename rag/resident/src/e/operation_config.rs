@@ -1,0 +1,18 @@
+use crate::a::d_type::DType;
+use crate::a::pooling::Pooling;
+use crate::d::scope::Scope;
+use std::clone::Clone;
+use std::cmp::PartialEq;
+use std::default::Default;
+use std::option::Option;
+use std::string::String;
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct OperationConfig {
+    pub(crate) scorer: Option<String>,
+    pub(crate) pooling: Option<Pooling>,
+    pub(crate) prefix: Option<String>,
+    pub(crate) max_seq_len: Option<usize>,
+    pub(crate) dtype: Option<DType>,
+    pub(crate) scope: Option<Scope>,
+}

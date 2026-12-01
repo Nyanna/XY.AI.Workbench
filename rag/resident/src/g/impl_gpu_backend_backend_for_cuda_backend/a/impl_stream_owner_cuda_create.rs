@@ -1,0 +1,45 @@
+use crate::a::priority::Priority;
+use crate::a::stream_owner_cuda::StreamOwnerCuda;
+use crate::a::text_cuda::textCuda;
+use cudarc::driver::CudaContext;
+use cudarc::driver::sys::CUstream_flags_enum as CUstream_flags;
+use cudarc::driver::sys;
+use std::clone::Clone;
+use std::ptr;
+use std::result::Result::Ok;
+use std::result::Result;
+use std::string::String;
+use std::sync::Arc;
+
+impl StreamOwnerCuda {
+    pub(crate) fn create(
+        ctx: &Arc<CudaContext>,
+        priority: Priority,
+    ) -> Result<Arc<StreamOwnerCuda>, String> {
+        ctx.bind_to_thread().map_err(textCuda)?;
+        let (mut least, mut greatest) = (0i32, 0i32);
+        unsafe { sys::cuCtxGetStreamPriorityRange(&mut least, &mut greatest) }
+            .result()
+            .map_err(textCuda)?;
+        let level = match priority {
+            Priority::High => greatest,
+            Priority::Normal | Priority::Low => least,
+        };
+        let mut raw: sys::CUstream = ptr::null_mut();
+        unsafe {
+            sys::cuStreamCreateWithPriority(
+                &mut raw,
+                sys::CUstream_flags::CU_STREAM_NON_BLOCKING as u32,
+                level,
+            )
+        }
+            .result()
+            .map_err(textCuda)?;
+        Ok(
+            Arc::new(StreamOwnerCuda {
+                ctx: Arc::clone(ctx),
+                raw,
+            }),
+        )
+    }
+}

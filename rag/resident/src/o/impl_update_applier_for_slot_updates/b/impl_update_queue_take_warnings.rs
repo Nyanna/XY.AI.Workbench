@@ -1,0 +1,11 @@
+use crate::d::update_queue::UpdateQueue;
+use crate::c::warning::Warning;
+use std::ops::DerefMut;
+use std::vec::Vec;
+
+impl UpdateQueue {
+    /// Returns the warnings collected since the last call and clears them.
+    pub(crate) fn take_warnings(&self) -> Vec<Warning> {
+        std::mem::take(&mut *self.lock_warnings())
+    }
+}

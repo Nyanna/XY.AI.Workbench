@@ -1,0 +1,23 @@
+use crate::h::expansion_control::ExpansionControl;
+use crate::f::idle_notice::IdleNotice;
+use crate::g::iteration_outcome::IterationOutcome;
+use crate::a::resource_kind::ResourceKind;
+#[cfg(test)]
+use crate::r::impl_engine_builder_start::a::impl_expansion_control_new::tests::idle_backpressure::idleBackpressure;
+#[cfg(test)]
+use crate::r::impl_engine_builder_start::a::impl_expansion_control_new::tests::notice::notice;
+#[cfg(test)]
+use crate::r::impl_engine_builder_start::a::impl_expansion_control_new::tests::sorted_keys::sorted_keys;
+use std::default::Default;
+
+#[test]
+fn empty_idle_without_hit_changes_nothing() {
+    let control = ExpansionControl::new();
+    let kind = ResourceKind::Tokenizer;
+    control.report_iteration(kind, &idleBackpressure(vec![notice(kind, "a")]));
+    control.report_iteration(kind, &IterationOutcome::default());
+    assert_eq!(sorted_keys(control.snapshot()), vec!["a"]);
+    let fresh = ExpansionControl::new();
+    fresh.report_iteration(kind, &IterationOutcome::default());
+    assert!(! fresh.has_idle());
+}

@@ -1,0 +1,23 @@
+use crate::a::arena_kind::ArenaKind;
+use crate::b::backend_error_memory::BackendErrorMemory;
+use crate::d::event::Event;
+use crate::b::event_error::EventError;
+use crate::h::gpu_backend_gpu::GpuBackendGpu;
+use crate::e::memory_backend::MemoryBackend;
+use crate::a::pinned_buffer::PinnedBuffer;
+use crate::b::region_handle::RegionHandle;
+#[cfg(test)]
+use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena::a::impl_layout_contiguous::tests::backend_gpu::backendGpu;
+#[cfg(test)]
+use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena::a::impl_layout_contiguous::tests::pinned::pinned;
+use std::iter::Iterator;
+use std::option::Option::Some;
+
+#[test]
+fn fresh_blocks_are_zeroed() {
+    let Some(b) = backendGpu() else { return };
+    let region = b.allocate(ArenaKind::Workspace, 512, 1).unwrap();
+    let out = pinned(&b, &vec![0xFF; 512]);
+    b.download(&region, &out).unwrap().wait().unwrap();
+    assert!(out.as_slice().iter().all(|& v | v == 0));
+}

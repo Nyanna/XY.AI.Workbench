@@ -1,0 +1,2 @@
+#[path = "impl_scope_resolver_registry_register/register_accepts_each_kind_once_on_empty_registry.rs"]
+pub(crate) mod register_accepts_each_kind_once_on_empty_registry;

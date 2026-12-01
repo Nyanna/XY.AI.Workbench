@@ -1,0 +1,20 @@
+use crate::a::projection::Projection;
+use crate::a::projection_error::ProjectionError;
+use std::iter::Iterator;
+use std::option::Option::Some;
+use std::result::Result::Err;
+use std::result::Result::Ok;
+use std::result::Result;
+use std::vec::Vec;
+
+impl Projection {
+    pub(crate) fn apply(&self, vectors: &[Vec<f32>]) -> Result<Vec<Vec<f32>>, ProjectionError> {
+        if let Some(bad) = vectors.iter().find(|v| v.len() != self.input_dim) {
+            return Err(ProjectionError::InputDimMismatch {
+                expected: self.input_dim,
+                actual: bad.len(),
+            });
+        }
+        Ok(vectors.iter().map(|v| self.project(v)).collect())
+    }
+}

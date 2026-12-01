@@ -1,0 +1,12 @@
+#[path = "compute_checksum/default_checksum_is_fnv_over_32_zero_bytes.rs"]
+pub(crate) mod default_checksum_is_fnv_over_32_zero_bytes;
+#[path = "compute_checksum/matches_reference_for_sample_input.rs"]
+pub(crate) mod matches_reference_for_sample_input;
+#[path = "compute_checksum/reference_fnv.rs"]
+pub(crate) mod reference_fnv;
+#[path = "compute_checksum/reference_input.rs"]
+pub(crate) mod reference_input;
+#[path = "compute_checksum/file_name_is_not_normalized.rs"]
+pub(crate) mod file_name_is_not_normalized;
+#[path = "compute_checksum/length_prefixes_disambiguate_concatenation.rs"]
+pub(crate) mod length_prefixes_disambiguate_concatenation;

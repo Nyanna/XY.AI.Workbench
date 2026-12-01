@@ -1,0 +1,16 @@
+#[path = "impl_file_lazy_index_new/counter_file.rs"]
+pub(crate) mod counter_file;
+#[path = "impl_file_lazy_index_new/a_filled_slot_wins_over_opening.rs"]
+pub(crate) mod a_filled_slot_wins_over_opening;
+#[path = "impl_file_lazy_index_new/an_unreadable_file_is_an_error_and_leaves_the_slot_empty.rs"]
+pub(crate) mod an_unreadable_file_is_an_error_and_leaves_the_slot_empty;
+#[path = "impl_file_lazy_index_new/first_get_opens_and_later_gets_return_the_same_instance.rs"]
+pub(crate) mod first_get_opens_and_later_gets_return_the_same_instance;
+#[path = "impl_file_lazy_index_new/header_file.rs"]
+pub(crate) mod header_file;
+#[path = "impl_file_lazy_index_new/missing_file_gives_an_empty_index.rs"]
+pub(crate) mod missing_file_gives_an_empty_index;
+#[path = "impl_file_lazy_index_new/missing_path.rs"]
+pub(crate) mod missing_path;
+#[path = "impl_file_lazy_index_new/the_type_is_a_lazy_index_object.rs"]
+pub(crate) mod the_type_is_a_lazy_index_object;

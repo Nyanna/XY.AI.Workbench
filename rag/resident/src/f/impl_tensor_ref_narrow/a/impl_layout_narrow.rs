@@ -1,0 +1,33 @@
+use crate::b::layout::Layout;
+use crate::a::layout_error::LayoutError;
+use std::clone::Clone;
+use std::ops::Index;
+use std::ops::IndexMut;
+use std::option::Option::Some;
+use std::result::Result::Err;
+use std::result::Result::Ok;
+use std::result::Result;
+
+impl Layout {
+    pub(crate) fn narrow(&self, dim: usize, start: usize, len: usize) -> Result<Layout, LayoutError> {
+        let rank = self.rank();
+        if dim >= rank {
+            return Err(LayoutError::DimOutOfRange { dim, rank });
+        }
+        let size = self.shape[dim];
+        match start.checked_add(len) {
+            Some(end) if end <= size => {}
+            _ => {
+                return Err(LayoutError::NarrowOutOfRange {
+                    dim,
+                    start,
+                    len,
+                    size,
+                })
+            }
+        }
+        let mut out = self.clone();
+        out.shape[dim] = len;
+        Ok(out)
+    }
+}

@@ -1,0 +1,2 @@
+#[path = "impl_tier_budget_for_vram/budget_for_vram_uses_index_arena_and_generation_reserve.rs"]
+pub(crate) mod budget_for_vram_uses_index_arena_and_generation_reserve;

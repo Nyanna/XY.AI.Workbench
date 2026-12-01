@@ -1,0 +1,12 @@
+#[path = "fail_batch/test_task_resource.rs"]
+pub(crate) mod test_task_resource;
+#[path = "fail_batch/claimed_task_resource.rs"]
+pub(crate) mod claimed_task_resource;
+#[path = "fail_batch/fail_batch_completes_every_task_with_error.rs"]
+pub(crate) mod fail_batch_completes_every_task_with_error;
+#[path = "fail_batch/fail_batch_empty_returns_empty.rs"]
+pub(crate) mod fail_batch_empty_returns_empty;
+#[path = "fail_batch/fail_batch_reports_cancelled_task.rs"]
+pub(crate) mod fail_batch_reports_cancelled_task;
+#[path = "fail_batch/fail_batch_reports_rejected_tasks_and_continues.rs"]
+pub(crate) mod fail_batch_reports_rejected_tasks_and_continues;

@@ -1,0 +1,13 @@
+use crate::i::manifest::Manifest;
+use crate::j::manifest_store::ManifestStore;
+use std::fmt;
+
+impl fmt::Debug for ManifestStore {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ManifestStore")
+            .field("generation", &self.current().generation())
+            .field("staged", &self.staged_count())
+            .field("retired", &self.retired_count())
+            .finish()
+    }
+}

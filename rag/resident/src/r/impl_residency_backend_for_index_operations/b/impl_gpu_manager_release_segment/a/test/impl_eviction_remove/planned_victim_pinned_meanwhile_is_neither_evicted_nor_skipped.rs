@@ -1,0 +1,27 @@
+use crate::a::evict_key::EvictKey;
+use crate::a::evict_reason::EvictReason;
+use crate::i::eviction::Eviction;
+use crate::f::eviction_outcome::EvictionOutcome;
+#[cfg(test)]
+use crate::l::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
+use crate::b::pin::Pin;
+use crate::a::tier_eviction::TierEviction;
+use crate::c::track_spec::TrackSpec;
+#[cfg(test)]
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::victims::victims;
+use std::mem::drop;
+
+#[test]
+fn planned_victim_pinned_meanwhile_is_neither_evicted_nor_skipped() {
+    let fx = FxEviction::new();
+    fx.add(1, TierEviction::Ram, 100, 1.0, 0);
+    fx.add(2, TierEviction::Ram, 100, 2.0, 0);
+    let pin = fx.ev.pin(EvictKey(1)).unwrap();
+    let out = fx
+        .ev
+        .run(TierEviction::Ram, vec![EvictKey(1), EvictKey(2)], EvictReason::SpaceNeed);
+    assert_eq!(victims(& out), vec![2]);
+    assert!(out.skipped.is_empty());
+    assert!(fx.ev.contains(EvictKey(1)));
+    drop(pin);
+}

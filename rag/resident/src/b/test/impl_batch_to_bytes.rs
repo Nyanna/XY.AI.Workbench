@@ -1,0 +1,12 @@
+#[path = "impl_batch_to_bytes/cfg_batching.rs"]
+pub(crate) mod cfg_batching;
+#[path = "impl_batch_to_bytes/groups_sorted_with_padding.rs"]
+pub(crate) mod groups_sorted_with_padding;
+#[path = "impl_batch_to_bytes/invalid_config_and_empty.rs"]
+pub(crate) mod invalid_config_and_empty;
+#[path = "impl_batch_to_bytes/serialization.rs"]
+pub(crate) mod serialization;
+#[path = "impl_batch_to_bytes/splits_by_budget_and_oversize_single.rs"]
+pub(crate) mod splits_by_budget_and_oversize_single;
+#[path = "impl_batch_to_bytes/truncates.rs"]
+pub(crate) mod truncates;

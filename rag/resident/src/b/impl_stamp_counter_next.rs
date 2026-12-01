@@ -1,0 +1,18 @@
+use crate::a::stamp::Stamp;
+use crate::a::stamp_counter::StampCounter;
+use crate::a::stamp_error::StampError;
+use std::result::Result;
+use std::sync::atomic::Ordering;
+
+impl StampCounter {
+    pub(crate) fn next(&self) -> Result<Stamp, StampError> {
+        self.last
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |v| v.checked_add(1))
+            .map(|prev| Stamp(prev + 1))
+            .map_err(|_| StampError::Exhausted)
+    }
+}
+
+#[cfg(test)]
+#[path = "test/impl_stamp_counter_next.rs"]
+mod tests;

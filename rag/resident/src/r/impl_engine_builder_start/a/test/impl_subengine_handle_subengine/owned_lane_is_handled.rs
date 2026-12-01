@@ -1,0 +1,17 @@
+use crate::a::device_kind::DeviceKind;
+use crate::f::finished_lane::FinishedLane;
+#[cfg(test)]
+use crate::r::impl_engine_builder_start::a::impl_subengine_handle_subengine::tests::fixture_subengine_test::FixtureSubengineTest;
+use crate::j::subengine_handle::SubengineHandle;
+#[cfg(test)]
+use crate::r::impl_engine_builder_start::a::impl_subengine_handle_subengine::tests::fixture_subengine::fixtureSubengine;
+#[cfg(test)]
+use crate::r::impl_engine_builder_start::a::impl_subengine_handle_subengine::tests::lane_with_tag::lane_with_tag;
+use std::ops::Deref;
+
+#[test]
+fn owned_lane_is_handled() {
+    let fx = fixtureSubengine(DeviceKind::Gpu, 7);
+    assert!(fx.handle.on_finished(lane_with_tag(7)).is_ok());
+    assert_eq!(* fx.handled.lock().unwrap(), vec![7]);
+}

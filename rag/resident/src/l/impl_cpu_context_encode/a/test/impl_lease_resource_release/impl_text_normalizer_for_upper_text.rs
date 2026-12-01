@@ -1,0 +1,20 @@
+use crate::b::normalization_params::NormalizationParams;
+use crate::a::normalize_error::NormalizeError;
+use crate::c::text_normalizer::TextNormalizer;
+#[cfg(test)]
+use crate::l::impl_cpu_context_encode::a::impl_lease_resource_release::tests::upper_text::UpperText;
+use std::borrow::Cow;
+use std::result::Result::Ok;
+use std::result::Result;
+use std::sync::atomic::Ordering;
+
+impl TextNormalizer for UpperText {
+    fn normalize<'a>(&self, text: &'a str) -> Result<Cow<'a, str>, NormalizeError> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        Ok(Cow::Owned(text.to_uppercase()))
+    }
+
+    fn performed_steps(&self) -> NormalizationParams {
+        self.steps
+    }
+}

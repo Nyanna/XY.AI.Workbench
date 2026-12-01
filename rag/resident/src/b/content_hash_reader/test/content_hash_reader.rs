@@ -1,0 +1,14 @@
+#[path = "content_hash_reader/failing_change.rs"]
+pub(crate) mod failing_change;
+#[path = "content_hash_reader/impl_read_for_failing_change.rs"]
+pub(crate) mod impl_read_for_failing_change;
+#[path = "content_hash_reader/reader_propagates_other_errors.rs"]
+pub(crate) mod reader_propagates_other_errors;
+#[path = "content_hash_reader/flaky.rs"]
+pub(crate) mod flaky;
+#[path = "content_hash_reader/impl_read_for_flaky.rs"]
+pub(crate) mod impl_read_for_flaky;
+#[path = "content_hash_reader/reader_retries_on_interrupted.rs"]
+pub(crate) mod reader_retries_on_interrupted;
+#[path = "content_hash_reader/reader_matches_slice_hash_across_blocks.rs"]
+pub(crate) mod reader_matches_slice_hash_across_blocks;

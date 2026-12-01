@@ -1,0 +1,14 @@
+use crate::i::eviction::Eviction;
+use crate::b::eviction_decision::EvictionDecision;
+use crate::f::eviction_outcome::EvictionOutcome;
+#[cfg(test)]
+use crate::l::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
+use crate::a::tier_eviction::TierEviction;
+use crate::c::track_spec::TrackSpec;
+
+#[test]
+fn evict_idle_with_earlier_now_does_not_panic() {
+    let fx = FxEviction::new();
+    fx.add(1, TierEviction::Ram, 10, 1.0, 100);
+    assert!(fx.ev.evict_idle(TierEviction::Ram, fx.at(0)).decisions.is_empty());
+}

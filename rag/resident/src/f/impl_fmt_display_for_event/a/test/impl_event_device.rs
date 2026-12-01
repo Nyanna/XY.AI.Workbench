@@ -1,0 +1,16 @@
+#[path = "impl_event_device/fake_gpu_event.rs"]
+pub(crate) mod fake_gpu_event;
+#[path = "impl_event_device/fake_stream_device.rs"]
+pub(crate) mod fake_stream_device;
+#[path = "impl_event_device/gpu_event_errors_not_cached.rs"]
+pub(crate) mod gpu_event_errors_not_cached;
+#[path = "impl_event_device/gpu_event_query_caches_complete.rs"]
+pub(crate) mod gpu_event_query_caches_complete;
+#[path = "impl_event_device/impl_gpu_event_backend_for_fake_gpu_event.rs"]
+pub(crate) mod impl_gpu_event_backend_for_fake_gpu_event;
+#[path = "impl_event_device/impl_stream_backend_for_fake_stream_device.rs"]
+pub(crate) mod impl_stream_backend_for_fake_stream_device;
+#[path = "impl_event_device/lane_record_event.rs"]
+pub(crate) mod lane_record_event;
+#[path = "impl_event_device/streams_hide_their_type_unless_the_binding_opts_in.rs"]
+pub(crate) mod streams_hide_their_type_unless_the_binding_opts_in;

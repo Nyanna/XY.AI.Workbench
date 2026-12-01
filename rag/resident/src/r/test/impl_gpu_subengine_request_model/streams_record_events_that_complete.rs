@@ -1,0 +1,30 @@
+use crate::e::cuda_backend::CudaBackend;
+use crate::a::device_handle::DeviceHandle;
+use crate::d::event::Event;
+use crate::b::event_error::EventError;
+use crate::f::gpu_backend_backend::GpuBackendBackend;
+use crate::b::gpu_device_info::GpuDeviceInfo;
+use crate::e::lane::Lane;
+use crate::b::lane_config::LaneConfig;
+use crate::c::lane_error::LaneError;
+use crate::a::lane_kind::LaneKind;
+use crate::a::priority::Priority;
+#[cfg(test)]
+use crate::r::impl_gpu_subengine_request_model::tests::retained::retained;
+use std::option::Option::Some;
+
+#[test]
+fn streams_record_events_that_complete() {
+    let (backend, _) = retained();
+    for priority in [Priority::High, Priority::Normal, Priority::Low] {
+        let stream = backend.create_stream(0, priority).unwrap();
+        let lane = Lane::new(
+            LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
+            Some(stream),
+        );
+        let event = lane.record_event().unwrap();
+        event.wait().unwrap();
+        assert!(event.is_complete().unwrap());
+        assert_eq!(event.device(), DeviceHandle::Gpu(0));
+    }
+}

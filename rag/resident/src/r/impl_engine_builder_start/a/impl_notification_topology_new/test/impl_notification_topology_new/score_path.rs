@@ -1,0 +1,15 @@
+use crate::b::compute_path::ComputePath;
+use crate::a::d_type::DType;
+use crate::a::lane_kind::LaneKind;
+use crate::a::variant::Variant;
+use std::option::Option::None;
+use std::string::ToString;
+
+pub(crate) fn score_path() -> ComputePath {
+    ComputePath {
+        kernel: "score_dot".to_string(),
+        dtype: DType::F32,
+        variant: Variant { dim: None, tile: None },
+        lane: LaneKind::Query,
+    }
+}

@@ -1,0 +1,39 @@
+#[cfg(test)]
+use crate::r::impl_engine_builder_start::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::a::to_lib_dtype::tests::all_dtypes::ALL_DTYPES;
+use crate::a::adapter_error::AdapterError;
+use crate::a::d_type::DType;
+use crate::a::device_block::DeviceBlock;
+#[cfg(test)]
+use crate::k::fixture_or_skip::a::fixture_library_fn::a::fixture_library::FixtureLibrary;
+use crate::b::layout::Layout;
+use crate::a::lib_tensor::LibTensor;
+use crate::b::region_handle::RegionHandle;
+#[cfg(test)]
+use crate::k::fixture_or_skip::a::fixture_library_fn::fixture_library_fn::fixtureLibrary;
+#[cfg(test)]
+use crate::r::impl_engine_builder_start::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::a::to_lib_dtype::tests::region_library::regionLibrary;
+use crate::k::impl_gpu_backend_gpu_wrap_tensor::a::wrap_region::wrap_region::wrap_region;
+use std::iter::Iterator;
+use std::ops::Index;
+use std::result::Result::Ok;
+use std::vec::Vec;
+
+#[test]
+    fn wrap_all_dtypes_read_raw_bytes() {
+        let bytes: Vec<u8> = (0u8..64).collect();
+        let fx = fixture_or_skip!(& bytes);
+        for d in ALL_DTYPES {
+            let size = d.size_in_bytes() as u64;
+            let layout = Layout::contiguous(&[3], d);
+            let t = unsafe {
+                wrap_region(&fx.block, &regionLibrary(size * 2, size * 3), &layout)
+            }
+                .unwrap();
+            assert_eq!(t.dtype(), Ok(d));
+            let from = (size * 2) as usize;
+            assert_eq!(
+                t.to_host_bytes().unwrap(), bytes[from..from + (size * 3) as usize]
+                .to_vec()
+            );
+        }
+    }

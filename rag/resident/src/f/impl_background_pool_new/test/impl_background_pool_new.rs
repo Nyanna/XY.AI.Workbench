@@ -1,0 +1,10 @@
+#[path = "impl_background_pool_new/drop_runs_dropped_future_jobs.rs"]
+pub(crate) mod drop_runs_dropped_future_jobs;
+#[path = "impl_background_pool_new/shutdown_drains_and_rejects.rs"]
+pub(crate) mod shutdown_drains_and_rejects;
+#[path = "impl_background_pool_new/try_get_yields_once.rs"]
+pub(crate) mod try_get_yields_once;
+#[path = "impl_background_pool_new/wait_timeout_returns_future_then_succeeds.rs"]
+pub(crate) mod wait_timeout_returns_future_then_succeeds;
+#[path = "impl_background_pool_new/zero_threads_raised_to_one.rs"]
+pub(crate) mod zero_threads_raised_to_one;

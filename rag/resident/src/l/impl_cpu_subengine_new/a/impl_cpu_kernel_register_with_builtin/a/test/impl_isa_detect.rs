@@ -1,0 +1,16 @@
+#[path = "impl_isa_detect/detected_isa_matches_the_naive_sums.rs"]
+pub(crate) mod detected_isa_matches_the_naive_sums;
+#[path = "impl_isa_detect/naive_dot.rs"]
+pub(crate) mod naive_dot;
+#[path = "impl_isa_detect/naive_sq_dist.rs"]
+pub(crate) mod naive_sq_dist;
+#[path = "impl_isa_detect/ramp_fn.rs"]
+pub(crate) mod ramp_fn;
+#[path = "impl_isa_detect/scalar_kernels_match_the_naive_sums.rs"]
+pub(crate) mod scalar_kernels_match_the_naive_sums;
+#[path = "impl_isa_detect/dot_with_len_mismatch_panics.rs"]
+pub(crate) mod dot_with_len_mismatch_panics;
+#[path = "impl_isa_detect/kernels_reject_inconsistent_shapes_with_nan.rs"]
+pub(crate) mod kernels_reject_inconsistent_shapes_with_nan;
+#[path = "impl_isa_detect/sq_dist_with_len_mismatch_panics.rs"]
+pub(crate) mod sq_dist_with_len_mismatch_panics;

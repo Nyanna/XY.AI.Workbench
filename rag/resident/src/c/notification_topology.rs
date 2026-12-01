@@ -1,0 +1,12 @@
+use crate::b::subengine_notifier::SubengineNotifier;
+use crate::a::wake::Wake;
+use std::vec::Vec;
+
+pub(crate) struct NotificationTopology {
+    pub(crate) notifiers: Vec<SubengineNotifier>,
+    pub(crate) wake: Wake,
+}
+
+#[cfg(test)]
+#[path = "test/notification_topology.rs"]
+mod tests;

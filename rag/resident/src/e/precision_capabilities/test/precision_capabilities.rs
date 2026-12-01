@@ -1,0 +1,12 @@
+#[path = "precision_capabilities/all_supported.rs"]
+pub(crate) mod all_supported;
+#[path = "precision_capabilities/kinds.rs"]
+pub(crate) mod kinds;
+#[path = "precision_capabilities/dtype_values.rs"]
+pub(crate) mod dtype_values;
+#[path = "precision_capabilities/kernel_presence.rs"]
+pub(crate) mod kernel_presence;
+#[path = "precision_capabilities/only_two_axes_and_repeatable.rs"]
+pub(crate) mod only_two_axes_and_repeatable;
+#[path = "precision_capabilities/capabilities_exact.rs"]
+pub(crate) mod capabilities_exact;

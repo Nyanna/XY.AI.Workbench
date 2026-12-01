@@ -1,0 +1,12 @@
+#[path = "task_result/empty_lists_of_different_kinds_differ.rs"]
+pub(crate) mod empty_lists_of_different_kinds_differ;
+#[path = "task_result/float_equality_is_bitwise.rs"]
+pub(crate) mod float_equality_is_bitwise;
+#[path = "task_result/h_.rs"]
+pub(crate) mod h_;
+#[path = "task_result/hits_compare_and_hash.rs"]
+pub(crate) mod hits_compare_and_hash;
+#[path = "task_result/order_and_length_sensitive.rs"]
+pub(crate) mod order_and_length_sensitive;
+#[path = "task_result/types_are_send_sync_result.rs"]
+pub(crate) mod types_are_send_sync_result;

@@ -1,0 +1,16 @@
+pub(crate) mod engine;
+pub(crate) mod handle_factory;
+pub(crate) mod index_memory;
+pub(crate) mod subengine_factory;
+pub(crate) mod impl_engine_wiring_completion;
+pub(crate) mod impl_engine_wiring_expansion_control;
+pub(crate) mod impl_engine_wiring_notifier;
+pub(crate) mod impl_engine_wiring_notify_push;
+pub(crate) mod impl_engine_wiring_ops_queue;
+pub(crate) mod impl_expand_step_for_expansion;
+pub(crate) mod impl_gpu_manager_evict_step;
+pub(crate) mod impl_gpu_manager_global_slot_of;
+pub(crate) mod impl_index_for_mirrored_index;
+pub(crate) mod impl_index_operations_loaded_queue;
+pub(crate) mod impl_index_operations_publish_drained;
+pub(crate) mod impl_update_applier_for_slot_updates;

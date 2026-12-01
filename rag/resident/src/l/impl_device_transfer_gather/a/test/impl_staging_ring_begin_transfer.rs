@@ -1,0 +1,10 @@
+#[path = "impl_staging_ring_begin_transfer/acquire_blocks_until_complete.rs"]
+pub(crate) mod acquire_blocks_until_complete;
+#[path = "impl_staging_ring_begin_transfer/acquire_wait_follows_a_slot_that_starts_a_transfer.rs"]
+pub(crate) mod acquire_wait_follows_a_slot_that_starts_a_transfer;
+#[path = "impl_staging_ring_begin_transfer/acquire_wait_reports_failed_event.rs"]
+pub(crate) mod acquire_wait_reports_failed_event;
+#[path = "impl_staging_ring_begin_transfer/failed_event_reports_transfer_error.rs"]
+pub(crate) mod failed_event_reports_transfer_error;
+#[path = "impl_staging_ring_begin_transfer/transfer_reclaim_and_order.rs"]
+pub(crate) mod transfer_reclaim_and_order;

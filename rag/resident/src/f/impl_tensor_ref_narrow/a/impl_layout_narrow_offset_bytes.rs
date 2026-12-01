@@ -1,0 +1,25 @@
+use crate::b::layout::Layout;
+use crate::a::layout_error::LayoutError;
+use std::ops::Index;
+use std::result::Result::Err;
+use std::result::Result::Ok;
+use std::result::Result;
+
+impl Layout {
+    pub(crate) fn narrow_offset_bytes(&self, dim: usize, start: usize) -> Result<usize, LayoutError> {
+        let rank = self.rank();
+        if dim >= rank {
+            return Err(LayoutError::DimOutOfRange { dim, rank });
+        }
+        let size = self.shape[dim];
+        if start > size {
+            return Err(LayoutError::NarrowOutOfRange {
+                dim,
+                start,
+                len: 0,
+                size,
+            });
+        }
+        Ok(start * self.strides[dim])
+    }
+}

@@ -1,0 +1,9 @@
+use crate::f::batch_executor::BatchExecutor;
+use crate::a::d_type::DType;
+use crate::h::fused_max_sim::FusedMaxSim;
+
+impl<E: BatchExecutor> FusedMaxSim<E> {
+    fn precision(&self) -> DType {
+        self.precision
+    }
+}

@@ -1,0 +1,13 @@
+use crate::b::pool_norm::PoolNorm;
+use crate::a::pool_norm_error::PoolNormError;
+use crate::l::impl_cpu_context_encode::c::impl_encoder_encode_async::a::pool_norm_output::PoolNormOutput;
+use std::marker::Send;
+use std::marker::Sync;
+
+#[test]
+fn pooling_types_are_send_sync() {
+    fn check<T: Send + Sync>() {}
+    check::<PoolNorm>();
+    check::<PoolNormOutput>();
+    check::<PoolNormError>();
+}

@@ -1,0 +1,14 @@
+#[path = "impl_query_batch_from_queries/batch_from_queries.rs"]
+pub(crate) mod batch_from_queries;
+#[path = "impl_query_batch_from_queries/batch_from_queries_stops_at_first_error.rs"]
+pub(crate) mod batch_from_queries_stops_at_first_error;
+#[path = "impl_query_batch_from_queries/batch_out_of_range_is_none.rs"]
+pub(crate) mod batch_out_of_range_is_none;
+#[path = "impl_query_batch_from_queries/batch_push_keeps_order_and_indexes.rs"]
+pub(crate) mod batch_push_keeps_order_and_indexes;
+#[path = "impl_query_batch_from_queries/batch_push_rejects_dim_mismatch_and_stays_unchanged.rs"]
+pub(crate) mod batch_push_rejects_dim_mismatch_and_stays_unchanged;
+#[path = "impl_query_batch_from_queries/q_.rs"]
+pub(crate) mod q_;
+#[path = "impl_query_batch_from_queries/query_single_token.rs"]
+pub(crate) mod query_single_token;

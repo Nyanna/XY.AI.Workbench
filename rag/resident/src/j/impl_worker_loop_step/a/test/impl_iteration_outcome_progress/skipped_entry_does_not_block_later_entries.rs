@@ -1,0 +1,40 @@
+#[cfg(test)]
+use crate::j::impl_worker_loop_step::a::impl_iteration_outcome_progress::tests::fixture_subengine_struct::FixtureSubengine;
+use crate::g::iteration_outcome::IterationOutcome;
+use crate::d::queue::Queue;
+use crate::a::resource_kind::ResourceKind;
+use crate::d::impl_ticket_wait::a::state_queue::StateQueue;
+use crate::g::subengine_loop::SubengineLoop;
+#[cfg(test)]
+use crate::j::impl_worker_loop_step::a::impl_iteration_outcome_progress::tests::test_handle::TestHandle;
+#[cfg(test)]
+use crate::j::impl_worker_loop_step::a::impl_iteration_outcome_progress::tests::test_meta_subengine::TestMetaSubengine;
+use crate::c::ticket::Ticket;
+#[cfg(test)]
+use crate::j::impl_worker_loop_step::a::impl_iteration_outcome_progress::tests::allow_flag::allow_flag;
+#[cfg(test)]
+use crate::j::impl_worker_loop_step::a::impl_iteration_outcome_progress::tests::build_subengine::buildSubengine;
+#[cfg(test)]
+use crate::j::impl_worker_loop_step::a::impl_iteration_outcome_progress::tests::meta_subengine_fn::metaSubengine;
+#[cfg(test)]
+use crate::j::impl_worker_loop_step::a::impl_iteration_outcome_progress::tests::warm_fn::warm;
+use std::clone::Clone;
+use std::time::Instant;
+
+#[test]
+fn skipped_entry_does_not_block_later_entries() {
+    let f = buildSubengine(100, false, false, allow_flag());
+    let now = Instant::now();
+    warm(&f, now);
+    let mut blocked = metaSubengine(ResourceKind::Encoder);
+    blocked.allowed = false;
+    let skipped = f.own.push(blocked, 1);
+    f.own.push(metaSubengine(ResourceKind::Encoder), 2);
+    f.own.push(metaSubengine(ResourceKind::Scorer), 3);
+    let out = f.engine.run_iteration(now);
+    assert_eq!(out.claimed, 2);
+    assert_eq!(skipped.state(), StateQueue::Pending);
+    let mut log = f.log.lock().clone();
+    log.sort();
+    assert_eq!(log, vec![2, 3]);
+}

@@ -1,0 +1,14 @@
+#[path = "derive_profiles/empty_and_non_finite_give_empty.rs"]
+pub(crate) mod empty_and_non_finite_give_empty;
+#[path = "derive_profiles/filter_removes_slow_imprecise_neighbours.rs"]
+pub(crate) mod filter_removes_slow_imprecise_neighbours;
+#[path = "derive_profiles/m_.rs"]
+pub(crate) mod m_;
+#[path = "derive_profiles/order_independent_and_bounded_count.rs"]
+pub(crate) mod order_independent_and_bounded_count;
+#[path = "derive_profiles/single_gets_middle_position.rs"]
+pub(crate) mod single_gets_middle_position;
+#[path = "derive_profiles/zero_threshold_merges_nothing.rs"]
+pub(crate) mod zero_threshold_merges_nothing;
+#[path = "derive_profiles/invalid_threshold.rs"]
+pub(crate) mod invalid_threshold;

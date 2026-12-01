@@ -1,0 +1,17 @@
+use crate::d::built_encoder::BuiltEncoder;
+use crate::a::encoder_build_error::EncoderBuildError;
+#[cfg(test)]
+use crate::r::impl_engine_builder_start::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::impl_built_encoder_into_encoder::tests::fixture_encoder::FixtureEncoder;
+use crate::c::model_descriptor::ModelDescriptor;
+use crate::a::normalization::Normalization;
+use crate::r::impl_engine_builder_start::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::build_encoder::build_encoder;
+#[cfg(test)]
+use crate::r::impl_engine_builder_start::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::impl_built_encoder_into_encoder::tests::plain_encoder::plainEncoder;
+use crate::a::device_kind::DeviceKind as DeviceClass;
+
+#[test]
+fn normalization_none_is_accepted() {
+    let mut fx = plainEncoder();
+    fx.desc.normalization = Normalization::None;
+    assert!(build_encoder(& fx.desc, DeviceClass::Cpu).is_ok());
+}

@@ -1,0 +1,12 @@
+#[path = "plan_hints/plan_adjacent_ranges_is_dense_over_span.rs"]
+pub(crate) mod plan_adjacent_ranges_is_dense_over_span;
+#[path = "plan_hints/plan_below_half_coverage_is_scattered.rs"]
+pub(crate) mod plan_below_half_coverage_is_scattered;
+#[path = "plan_hints/plan_counts_overlaps_once.rs"]
+pub(crate) mod plan_counts_overlaps_once;
+#[path = "plan_hints/plan_half_coverage_is_dense.rs"]
+pub(crate) mod plan_half_coverage_is_dense;
+#[path = "plan_hints/plan_single_range_is_dense.rs"]
+pub(crate) mod plan_single_range_is_dense;
+#[path = "plan_hints/plan_without_ranges_is_none.rs"]
+pub(crate) mod plan_without_ranges_is_none;

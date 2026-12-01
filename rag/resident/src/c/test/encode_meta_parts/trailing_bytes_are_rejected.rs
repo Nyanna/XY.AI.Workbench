@@ -1,0 +1,12 @@
+use crate::a::meta_error::MetaError;
+use crate::a::meta_fields::MetaFields;
+use crate::c::decode_meta::decode_meta;
+use crate::c::encode_meta_parts::encode_meta_parts;
+use std::result::Result::Err;
+
+#[test]
+fn trailing_bytes_are_rejected() {
+    let mut bytes = encode_meta_parts("hello", 1, 2);
+    bytes.extend_from_slice(&[0, 0, 0]);
+    assert_eq!(decode_meta(&bytes), Err(MetaError::Trailing { extra: 3 }));
+}

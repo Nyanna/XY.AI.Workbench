@@ -1,0 +1,44 @@
+use crate::a::access_error::AccessError;
+use crate::c::access_region::AccessRegion;
+use crate::a::arena_kind::ArenaKind;
+#[cfg(test)]
+use crate::r::impl_gpu_subengine_request_model::tests::counter_cuda::COUNTERCuda;
+use crate::e::cuda_backend::CudaBackend;
+use crate::f::gpu_error::GpuError;
+use crate::p::gpu_subengine::GpuSubengine;
+use crate::e::loaded_weights::LoadedWeights;
+use crate::d::tensor_ref::TensorRef;
+use crate::j::vram_manager::VramManager;
+use crate::c::weight_error::WeightError;
+use crate::c::weight_file::WeightFile;
+use crate::i::weight_set::WeightSet;
+#[cfg(test)]
+use crate::r::impl_gpu_subengine_request_model::tests::real_subengine::real_subengine;
+#[cfg(test)]
+use crate::r::impl_gpu_subengine_request_model::tests::write_weights_cuda::write_weightsCuda;
+use std::mem::drop;
+use std::sync::atomic::Ordering;
+
+#[test]
+fn weights_are_copied_into_vram_and_freed_with_the_set() {
+    let n = COUNTERCuda.fetch_add(1, Ordering::SeqCst);
+    let path = std::env::temp_dir()
+        .join(format!("cuda_backend_{}_{n}.safetensors", std::process::id()));
+    write_weightsCuda(&path);
+    let file = WeightFile::open(&path).unwrap();
+    let (_backend, sub) = real_subengine();
+    let set = sub.vram().stage_weights(&file, &|_| true).unwrap();
+    assert_eq!(set.bytes(), 1024);
+    assert_eq!(sub.vram().weights_used(), 1024);
+    let region = sub.vram().arena_region(ArenaKind::Weights).unwrap();
+    for (name, expected) in [("a", 1.0f32), ("b", 2.0), ("c", 3.0)] {
+        let tensor = set.tensors().get(name).unwrap();
+        let mut first = [0u8; 4];
+        region.read(tensor.offset_bytes(), &mut first).unwrap();
+        assert_eq!(f32::from_le_bytes(first), expected, "{name}");
+        assert_eq!(tensor.offset_bytes() % 256, 0);
+    }
+    drop(set);
+    assert_eq!(sub.vram().weights_used(), 0);
+    let _ = std::fs::remove_file(path);
+}

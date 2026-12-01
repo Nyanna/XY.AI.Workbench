@@ -1,0 +1,11 @@
+use crate::a::d_type::DType;
+use crate::b::layout::Layout;
+
+#[test]
+fn scalar() {
+    let l = Layout::contiguous(&[], DType::I64);
+    assert_eq!(l.rank(), 0);
+    assert_eq!(l.elem_count(), 1);
+    assert_eq!(l.byte_len(), 8);
+    assert!(l.is_contiguous());
+}

@@ -1,0 +1,24 @@
+use crate::g::address_map::AddressMap;
+use crate::i::eviction::Eviction;
+#[cfg(test)]
+use crate::l::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
+use crate::b::map_error::MapError;
+use crate::h::mapping_store::MappingStore;
+use crate::a::segment_id::SegmentId;
+use crate::a::tier_eviction::TierEviction;
+use crate::c::track_spec::TrackSpec;
+
+#[test]
+fn publish_map_stops_when_segment_already_gone() {
+    let fx = FxEviction::new();
+    fx.add(1, TierEviction::Ram, 10, 1.0, 0);
+    let mut first = fx.store.next().unwrap();
+    assert!(first.remove(SegmentId(1)));
+    let mut other = fx.store.next().unwrap();
+    assert!(other.remove(SegmentId(1)));
+    fx.store.publish(other).unwrap();
+    let epoch = fx.store.epoch();
+    fx.ev.publish_map(first, SegmentId(1));
+    assert_eq!(fx.store.epoch(), epoch);
+    assert!(! fx.in_map(1));
+}

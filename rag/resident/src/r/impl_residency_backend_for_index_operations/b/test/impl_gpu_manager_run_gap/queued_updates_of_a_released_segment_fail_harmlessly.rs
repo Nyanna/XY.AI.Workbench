@@ -1,0 +1,27 @@
+use crate::f::ensure_report::EnsureReport;
+use crate::a::entry_id::EntryId;
+use crate::c::entry_set::EntrySet;
+#[cfg(test)]
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::fixture_fixture::FixtureFixture;
+use crate::m::gpu_manager::GpuManager;
+use crate::e::gpu_manager_error::GpuManagerError;
+use crate::r::impl_residency_backend_for_index_operations::a::released_segment::ReleasedSegment;
+use crate::a::segment_id::SegmentId;
+use crate::b::slot_ref::SlotRef;
+use crate::a::stamp::Stamp;
+#[cfg(test)]
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::wanted::wanted;
+
+#[test]
+fn queued_updates_of_a_released_segment_fail_harmlessly() {
+    let f = FixtureFixture::new();
+    for id in 1..=3 {
+        f.put(id, 2, id as f32);
+    }
+    f.manager.ensure(&wanted(3)).unwrap();
+    f.publish_queued();
+    f.manager.release_segment(SegmentId(0)).unwrap();
+    assert_eq!(f.apply(), 0);
+    assert!(f.manager.slot_of(EntryId(1)).is_none());
+    assert_eq!(f.manager.pending_updates(), 0);
+}

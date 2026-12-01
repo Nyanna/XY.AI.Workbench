@@ -1,0 +1,26 @@
+use crate::b::bit_iter::BitIter;
+use crate::c::iter_inner::IterInner;
+use crate::a::raw_entry_id::RawEntryId;
+use std::iter::Iterator;
+use std::option::Option::None;
+use std::option::Option::Some;
+use std::option::Option;
+
+impl Iterator for IterInner<'_> {
+    type Item = RawEntryId;
+
+    fn next(&mut self) -> Option<RawEntryId> {
+        match self {
+            IterInner::Runs { runs, cur } => {
+                loop {
+                    if let Some((n, e)) = *cur {
+                        *cur = if n == e { None } else { Some((n + 1, e)) };
+                        return Some(n);
+                    }
+                    *cur = Some(*runs.next()?);
+                }
+            }
+            IterInner::Bitmap(b) => b.next(),
+        }
+    }
+}

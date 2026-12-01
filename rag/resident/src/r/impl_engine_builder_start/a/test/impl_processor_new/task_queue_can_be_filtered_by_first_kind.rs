@@ -1,0 +1,32 @@
+use crate::b::claim_error_task::ClaimErrorTask;
+use crate::c::claim_queue::ClaimQueue;
+use crate::i::processor::Processor;
+use crate::d::queue::Queue;
+use crate::a::queue_kind::QueueKind;
+use crate::a::resource_kind::ResourceKind;
+use crate::f::task::Task;
+use crate::b::task_meta::TaskMeta;
+use crate::a::task_params::TaskParams;
+#[cfg(test)]
+use crate::r::impl_engine_builder_start::a::impl_processor_new::tests::test_planner_processor::TestPlannerProcessor;
+#[cfg(test)]
+use crate::r::impl_engine_builder_start::a::impl_processor_new::tests::make::make;
+use std::cmp::PartialEq;
+use std::default::Default;
+use std::option::Option::None;
+use std::option::Option::Some;
+
+#[test]
+fn task_queue_can_be_filtered_by_first_kind() {
+    let p = make(vec![], false);
+    p.submit(1, TaskParams::default(), Some(ResourceKind::Encoder));
+    p.submit(2, TaskParams::default(), None);
+    p.submit(3, TaskParams::default(), Some(ResourceKind::Scorer));
+    let mut claim = p
+        .task_queue()
+        .take_where(|m| m.first_kind == Some(ResourceKind::Scorer))
+        .unwrap();
+    let payload = claim.take_payload().unwrap();
+    assert_eq!(payload.claim().unwrap(), 3);
+    assert_eq!(p.task_queue().len(), 2);
+}

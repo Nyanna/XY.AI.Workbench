@@ -1,0 +1,10 @@
+#[path = "impl_write_state_claim/claim_filling_capacity_exactly_succeeds.rs"]
+pub(crate) mod claim_filling_capacity_exactly_succeeds;
+#[path = "impl_write_state_claim/pointer_wrap_is_overflow_and_valid_len_stays_bounded.rs"]
+pub(crate) mod pointer_wrap_is_overflow_and_valid_len_stays_bounded;
+#[path = "impl_write_state_claim/reset_restores_the_initial_state.rs"]
+pub(crate) mod reset_restores_the_initial_state;
+#[path = "impl_write_state_claim/single_claims_form_a_gapless_prefix_until_overflow.rs"]
+pub(crate) mod single_claims_form_a_gapless_prefix_until_overflow;
+#[path = "impl_write_state_claim/zero_length_claim_succeeds_while_pointer_is_within_capacity.rs"]
+pub(crate) mod zero_length_claim_succeeds_while_pointer_is_within_capacity;

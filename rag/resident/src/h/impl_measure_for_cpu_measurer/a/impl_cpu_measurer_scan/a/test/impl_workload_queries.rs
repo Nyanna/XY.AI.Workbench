@@ -1,0 +1,10 @@
+#[path = "impl_workload_queries/build_is_deterministic_and_normalized.rs"]
+pub(crate) mod build_is_deterministic_and_normalized;
+#[path = "impl_workload_queries/build_rejects_invalid_and_non_unique.rs"]
+pub(crate) mod build_rejects_invalid_and_non_unique;
+#[path = "impl_workload_queries/evaluate_paths.rs"]
+pub(crate) mod evaluate_paths;
+#[path = "impl_workload_queries/reference_shapes_and_limits.rs"]
+pub(crate) mod reference_shapes_and_limits;
+#[path = "impl_workload_queries/small_cfg.rs"]
+pub(crate) mod small_cfg;

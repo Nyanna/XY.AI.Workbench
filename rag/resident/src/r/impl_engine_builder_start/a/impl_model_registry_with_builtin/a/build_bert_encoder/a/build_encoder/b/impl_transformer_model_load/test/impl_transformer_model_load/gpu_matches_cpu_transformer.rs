@@ -1,0 +1,37 @@
+use crate::a::device_handle::DeviceHandle;
+#[cfg(test)]
+use crate::r::impl_engine_builder_start::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::fixture_transformer::FixtureTransformer;
+use crate::c::model_descriptor::ModelDescriptor;
+use crate::a::transformer_error::TransformerError;
+use crate::b::transformer_model::TransformerModel;
+#[cfg(test)]
+use crate::r::impl_engine_builder_start::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::fixture_transformer_fn::fixtureTransformer;
+#[cfg(test)]
+use crate::r::impl_engine_builder_start::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::inputs_transformer::inputsTransformer;
+#[cfg(test)]
+use crate::r::impl_engine_builder_start::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::load_cpu::load_cpu;
+#[cfg(test)]
+use crate::r::impl_engine_builder_start::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::max_diff_transformer::max_diffTransformer;
+use crate::a::device_kind::DeviceKind as DeviceClass;
+use std::ops::IndexMut;
+use std::result::Result::Err;
+use std::result::Result::Ok;
+
+#[test]
+    fn gpu_matches_cpuTransformer() {
+        let fx = fixtureTransformer();
+        let gpu = match TransformerModel::load(&fx.desc, DeviceClass::Gpu) {
+            Ok(m) => m,
+            Err(TransformerError::Load { .. }) => return,
+            Err(e) => panic!("unexpected: {e}"),
+        };
+        assert_eq!(gpu.device(), DeviceHandle::Gpu(0));
+        let cpu = load_cpu(&fx);
+        let (rows, seq) = (2, 6);
+        let (ids, mut mask) = inputsTransformer(rows, seq);
+        mask[5] = 0;
+        let a = gpu.encode(&ids, &mask, rows, seq).unwrap();
+        let b = cpu.encode(&ids, &mask, rows, seq).unwrap();
+        assert_eq!(a.len(), b.len());
+        assert!(max_diffTransformer(& a, & b) < 1e-3);
+    }

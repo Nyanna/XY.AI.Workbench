@@ -1,0 +1,16 @@
+#[path = "impl_queue_consumer_write_depth/depth_tracking.rs"]
+pub(crate) mod depth_tracking;
+#[path = "impl_queue_consumer_write_depth/endpoints_survive_peer_drop.rs"]
+pub(crate) mod endpoints_survive_peer_drop;
+#[path = "impl_queue_consumer_write_depth/fifo_with_wraparound.rs"]
+pub(crate) mod fifo_with_wraparound;
+#[path = "impl_queue_consumer_write_depth/full_returns_item_and_keeps_queue.rs"]
+pub(crate) mod full_returns_item_and_keeps_queue;
+#[path = "impl_queue_consumer_write_depth/hit_hit.rs"]
+pub(crate) mod hit_hit;
+#[path = "impl_queue_consumer_write_depth/threaded_write_before_hit_order.rs"]
+pub(crate) mod threaded_write_before_hit_order;
+#[path = "impl_queue_consumer_write_depth/write_hit.rs"]
+pub(crate) mod write_hit;
+#[path = "impl_queue_consumer_write_depth/zero_capacity_becomes_one.rs"]
+pub(crate) mod zero_capacity_becomes_one;

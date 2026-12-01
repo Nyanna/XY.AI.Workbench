@@ -1,0 +1,10 @@
+#[path = "impl_model_descriptor_validate/multi_vector_not_validated.rs"]
+pub(crate) mod multi_vector_not_validated;
+#[path = "impl_model_descriptor_validate/reason.rs"]
+pub(crate) mod reason;
+#[path = "impl_model_descriptor_validate/validate_dimension_first.rs"]
+pub(crate) mod validate_dimension_first;
+#[path = "impl_model_descriptor_validate/validate_max_seq_len.rs"]
+pub(crate) mod validate_max_seq_len;
+#[path = "impl_model_descriptor_validate/validate_prefixes.rs"]
+pub(crate) mod validate_prefixes;

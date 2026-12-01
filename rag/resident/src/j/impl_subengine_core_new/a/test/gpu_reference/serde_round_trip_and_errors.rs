@@ -1,0 +1,19 @@
+use crate::c::capability_set::CapabilitySet;
+use crate::a::name::Name;
+use crate::j::impl_subengine_core_new::a::gpu_reference::gpu_reference;
+#[cfg(test)]
+use crate::c::n_::n;
+use std::string::ToString;
+
+#[test]
+fn serde_round_trip_and_errors() {
+    let s = gpu_reference();
+    let json = serde_json::to_string(&s).unwrap();
+    assert_eq!(serde_json::from_str::<CapabilitySet>(&json).unwrap(), s);
+
+    let merged: CapabilitySet = serde_json::from_str(r#"{"a":["1","1"]}"#).unwrap();
+    assert_eq!(merged.values(&n("a")).unwrap().len(), 1);
+
+    let err = serde_json::from_str::<CapabilitySet>(r#"{"a":[]}"#).unwrap_err();
+    assert!(err.to_string().contains("empty value set"));
+}

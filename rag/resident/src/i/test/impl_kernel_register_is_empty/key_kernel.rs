@@ -1,0 +1,15 @@
+use crate::a::arch_level::ArchLevel;
+use crate::a::d_type::DType;
+use crate::b::kernel_key::KernelKey;
+use crate::a::variant::Variant;
+use std::default::Default;
+use std::string::ToString;
+
+pub(crate) fn keyKernel(name: &str) -> KernelKey {
+    KernelKey {
+        name: name.to_string(),
+        dtype: DType::F32,
+        arch: ArchLevel::Sm75,
+        variant: Variant::default(),
+    }
+}

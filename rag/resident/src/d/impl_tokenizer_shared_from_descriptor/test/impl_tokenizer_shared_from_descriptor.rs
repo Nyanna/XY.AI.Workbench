@@ -1,0 +1,16 @@
+#[path = "impl_tokenizer_shared_from_descriptor/batch_matches_single_and_preserves_order.rs"]
+pub(crate) mod batch_matches_single_and_preserves_order;
+#[path = "impl_tokenizer_shared_from_descriptor/descriptor_zero_seq_len_is_invalid.rs"]
+pub(crate) mod descriptor_zero_seq_len_is_invalid;
+#[path = "impl_tokenizer_shared_from_descriptor/empty_text_yields_only_special_tokens.rs"]
+pub(crate) mod empty_text_yields_only_special_tokens;
+#[path = "impl_tokenizer_shared_from_descriptor/encode_adds_special_tokens_and_is_deterministic.rs"]
+pub(crate) mod encode_adds_special_tokens_and_is_deterministic;
+#[path = "impl_tokenizer_shared_from_descriptor/load_tokenizer.rs"]
+pub(crate) mod load_tokenizer;
+#[path = "impl_tokenizer_shared_from_descriptor/model_dir_tokenizer.rs"]
+pub(crate) mod model_dir_tokenizer;
+#[path = "impl_tokenizer_shared_from_descriptor/truncation_keeps_trailing_special_token.rs"]
+pub(crate) mod truncation_keeps_trailing_special_token;
+#[path = "impl_tokenizer_shared_from_descriptor/zero_max_len_is_invalid.rs"]
+pub(crate) mod zero_max_len_is_invalid;
