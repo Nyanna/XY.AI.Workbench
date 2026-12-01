@@ -43,14 +43,12 @@ impl ObjectTable {
             None => false,
         }
     }
-    pub fn attach<I>(&mut self, owner: &str, body: &str, names: I) -> bool
+    pub fn add_dependencies<I>(&mut self, owner: &str, names: I) -> bool
     where
         I: IntoIterator<Item = String>,
     {
         match self.objects.get_mut(owner) {
             Some(object) => {
-                object.body.push_str("\n\n");
-                object.body.push_str(body);
                 object.dependencies.extend(names);
                 true
             }

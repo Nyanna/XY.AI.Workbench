@@ -2,10 +2,12 @@ use std::fs;
 use std::path::Path;
 use crate::error::{Error, Result};
 use crate::ir::{Conflicts, ObjectTable, Project};
-use crate::parser::collect::{collect_items, Collected, ImplBlock};
 use crate::parser::files::source_files;
 use crate::parser::gates::{declarations, file_gates};
 use crate::parser::manifest::read_manifest;
+use std::collections::BTreeMap;
+use crate::parser::collect::{collect_items, Collected, Member};
+use crate::parser::dependencies::usage;
 pub fn parse_project(root: &Path) -> Result<Project> {
     if !root.is_dir() {
         return Err(Error::NotFound(root.to_path_buf()));
@@ -43,11 +45,10 @@ pub fn parse_project(root: &Path) -> Result<Project> {
         }
         project.objects.insert(located.object);
     }
-    for block in collected.impls {
-        if let Some(owner) = owner_of(&block, &project.objects) {
-            project.objects.attach(&owner, &block.body, block.names);
-        }
+    for member in &collected.members {
+        project.members.insert(member.name.clone(), member.owner.clone());
     }
+    link_members(&mut project.objects, &collected.members);
     project.qualifiers = collected.modules;
     if let Some(package) = &project.manifest.package {
         project.qualifiers.insert(package.replace('-', "_"));
@@ -63,14 +64,32 @@ fn root_module(root: &Path) -> Option<String> {
         && name.chars().all(|c| c.is_alphanumeric() || c == '_');
     identifier.then(|| name.to_string())
 }
-fn owner_of(block: &ImplBlock, table: &ObjectTable) -> Option<String> {
-    block
-        .self_name
-        .iter()
-        .chain(block.trait_name.iter())
-        .chain(block.names.iter())
-        .find(|name| table.contains(name))
-        .cloned()
+fn link_members(table: &mut ObjectTable, members: &[Member]) {
+    let mut by_ident: BTreeMap<&str, Vec<&Member>> = BTreeMap::new();
+    for member in members.iter().filter(|member| member.inherent) {
+        by_ident.entry(member.ident.as_str()).or_default().push(member);
+    }
+    let mut links = Vec::new();
+    for object in table.iter() {
+        let Some(found) = usage(&object.body) else {
+            continue;
+        };
+        for ident in found.names.union(&found.calls) {
+            for member in by_ident.get(ident.as_str()).into_iter().flatten() {
+                let typed = member
+                    .target
+                    .as_ref()
+                    .is_some_and(|target| found.names.contains(target));
+                let called = found.calls.contains(ident);
+                if (called || typed) && member.name != object.name {
+                    links.push((object.name.clone(), member.name.clone()));
+                }
+            }
+        }
+    }
+    for (owner, dependency) in links {
+        table.add_dependencies(&owner, [dependency]);
+    }
 }
 #[cfg(test)]
 #[path = "test/project.rs"]

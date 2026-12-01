@@ -85,11 +85,12 @@ fn break_cycles(hosts: &mut BTreeMap<String, String>) {
         hosts.remove(&on_cycle);
     }
 }
-fn imported(object: &Object) -> BTreeSet<&str> {
+fn imported<'a>(table: &ObjectTable, object: &'a Object) -> BTreeSet<&'a str> {
     object
         .dependencies
         .iter()
         .filter(|path| path.contains("::") && !path.starts_with("crate::"))
+        .filter(|path| !table.contains(path))
         .filter_map(|path| local_name(path))
         .collect()
 }
@@ -116,7 +117,7 @@ fn clashing_member(
     }
     for (root, group) in &groups {
         for first in group {
-            let names = imported(first);
+            let names = imported(table, first);
             for second in group.iter().filter(|other| other.name != first.name) {
                 let taken = claimed(table, second);
                 if names.iter().any(|name| taken.contains(name)) {

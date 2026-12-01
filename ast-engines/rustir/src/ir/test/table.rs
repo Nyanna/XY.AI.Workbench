@@ -34,18 +34,18 @@ fn resolve_drops_unknown_and_self_and_duplicates() {
     assert_eq!(table.get("A").unwrap().dependencies, vec!["B".to_string()]);
 }
 #[test]
-fn attach_appends_body_and_dependencies_to_the_owner() {
+fn add_dependencies_extends_the_owner_and_keeps_its_body() {
     let mut table = ObjectTable::new();
     table.insert(object("A", "struct A;", &[]));
-    assert!(table.attach("A", "impl A {}", ["B".to_string()]));
+    assert!(table.add_dependencies("A", ["B".to_string()]));
     let owner = table.get("A").unwrap();
-    assert_eq!(owner.body, "struct A;\n\nimpl A {}");
+    assert_eq!(owner.body, "struct A;");
     assert_eq!(owner.dependencies, vec!["B".to_string()]);
 }
 #[test]
-fn attach_to_unknown_owner_is_rejected() {
+fn add_dependencies_to_unknown_owner_is_rejected() {
     let mut table = ObjectTable::new();
-    assert!(! table.attach("Unknown", "impl X {}", []));
+    assert!(! table.add_dependencies("Unknown", ["B".to_string()]));
     assert!(table.is_empty());
 }
 #[test]

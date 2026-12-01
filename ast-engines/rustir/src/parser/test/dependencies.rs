@@ -56,3 +56,40 @@ fn does_not_collect_the_defined_name_or_local_bindings() {
     assert!(! names.contains(& "local".to_string()));
     assert!(! names.contains(& "defined".to_string()));
 }
+#[test]
+fn header_names_cover_generics_target_and_trait_but_not_members() {
+    let file = syn::parse_file(
+            "impl<T: Bound> Contract for Target<T> { fn m() -> Hidden { todo!() } }",
+        )
+        .unwrap();
+    let Item::Impl(block) = &file.items[0] else {
+        panic!("expected an impl block");
+    };
+    let names = header_names(block);
+    for expected in ["Bound", "Contract", "Target"] {
+        assert!(names.contains(expected), "{names:?}");
+    }
+    assert!(! names.contains("Hidden"), "{names:?}");
+}
+#[test]
+fn member_names_cover_the_signature_and_the_body() {
+    let file = syn::parse_file("impl S { fn m(&self, _: In) -> Out { Helper::make() } }")
+        .unwrap();
+    let Item::Impl(block) = &file.items[0] else {
+        panic!("expected an impl block");
+    };
+    let names = member_names(&block.items[0]);
+    for expected in ["In", "Out", "Helper", "make"] {
+        assert!(names.contains(expected), "{names:?}");
+    }
+}
+#[test]
+fn usage_separates_method_calls_from_path_names() {
+    let found = usage("fn f() { Foo::make(); x.run(); }").unwrap();
+    assert!(found.names.contains("make") && found.names.contains("Foo"));
+    assert!(found.calls.contains("run") && ! found.calls.contains("make"));
+}
+#[test]
+fn usage_of_unparsable_text_is_absent() {
+    assert!(usage("fn f( {").is_none());
+}

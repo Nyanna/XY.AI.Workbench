@@ -10,6 +10,7 @@ use crate::emit::root::{
 };
 use crate::error::{Error, Result};
 use crate::ir::{dependents, ObjectKind, Project};
+use crate::emit::assemble::assemble;
 pub fn write_crate(project: &Project, target: &Path) -> Result<()> {
     prepare_target(target)?;
     let package = package_name(project);
@@ -118,7 +119,8 @@ fn write_directory(
     Ok((text, total))
 }
 fn write_modules(project: &Project, src: &Path) -> Result<Option<String>> {
-    let folded = fold_small(project);
+    let assembled = assemble(project);
+    let folded = fold_small(&assembled);
     let project = &folded.project;
     let mut layout = Layout::new(&project.objects, &project.gates);
     for (object, host) in &folded.hosts {

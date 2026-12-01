@@ -6,6 +6,7 @@ extern crate rustc_middle;
 extern crate rustc_span;
 mod args;
 mod collect;
+mod naming;
 mod render;
 use std::process::{Command, ExitCode};
 struct Passive;

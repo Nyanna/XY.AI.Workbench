@@ -1,6 +1,7 @@
 use std::collections::BTreeSet;
 use crate::emit::layout::Layout;
 use crate::ir::{Object, Project};
+use crate::ir::ObjectKind;
 pub fn gate_attribute(gate: Option<&str>) -> String {
     gate.map_or_else(String::new, |predicate| format!("#[cfg({predicate})]\n"))
 }
@@ -19,6 +20,13 @@ fn mentions(body: &str, name: &str) -> bool {
             !before.is_some_and(is_ident) && !after.is_some_and(is_ident)
         })
 }
+fn is_member(project: &Project, name: &str) -> bool {
+    project.members.contains_key(name)
+        || project
+            .objects
+            .get(name)
+            .is_some_and(|object| object.kind == ObjectKind::Impl)
+}
 pub fn use_block(project: &Project, layout: &Layout, object: &Object) -> String {
     let lines = use_lines(project, layout, object);
     if lines.is_empty() {
@@ -32,7 +40,7 @@ pub fn use_lines(project: &Project, layout: &Layout, object: &Object) -> Vec<Str
         .iter()
         .map(String::as_str)
         .filter(|name| *name != object.name && project.objects.contains(name))
-        .filter(|name| !layout.is_macro(name))
+        .filter(|name| !layout.is_macro(name) && !is_member(project, name))
         .collect();
     let alias_only = |name: &str| {
         project
@@ -75,6 +83,7 @@ pub fn use_lines(project: &Project, layout: &Layout, object: &Object) -> Vec<Str
         .dependencies
         .iter()
         .filter(|path| path.contains("::") && !path.starts_with("crate::"))
+        .filter(|path| !project.objects.contains(path))
         .filter(|path| {
             local_name(path)
                 .map_or(true, |local| local != object.name && !internal.contains(local))

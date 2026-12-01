@@ -63,6 +63,21 @@ fn loaded_edges_replace_provisional_dependencies() {
     assert_eq!(objects.get("C").unwrap().dependencies, vec!["A".to_string()]);
 }
 #[test]
+fn loaded_edges_keep_the_edge_from_a_member_to_its_impl() {
+    let dir = scratch("member");
+    let file = dir.join("edges.txt");
+    fs::write(&file, "impl A::f\tB\n").unwrap();
+    let mut project = project_with(
+        &[("impl A", &[]), ("impl A::f", &["impl A", "Old"]), ("B", &[])],
+    );
+    project.members.insert("impl A::f".into(), "impl A".into());
+    load_edges(&mut project, &file).unwrap();
+    assert_eq!(
+        project.objects.get("impl A::f").unwrap().dependencies, vec!["B".to_string(),
+        "impl A".to_string()]
+    );
+}
+#[test]
 fn loaded_aliases_are_kept_for_known_owners_only() {
     let dir = scratch("aliases");
     let file = dir.join("edges.txt");

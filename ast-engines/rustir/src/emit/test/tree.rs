@@ -100,6 +100,123 @@ fn small_exclusive_objects_share_the_module_of_their_user() {
     assert_eq!(read("a/alpha/a/mod.rs"), "pub(crate) mod beta;\n");
     assert!(! dir.join("src/a/alpha/a/tiny.rs").exists());
 }
+fn find(dir: &Path, name: &str) -> Option<PathBuf> {
+    for entry in fs::read_dir(dir).ok()? {
+        let path = entry.ok()?.path();
+        if path.is_dir() {
+            if let Some(found) = find(&path, name) {
+                return Some(found);
+            }
+        } else if path.file_name().is_some_and(|file| file == name) {
+            return Some(path);
+        }
+    }
+    None
+}
+fn with_objects(
+    objects: &[(&str, ObjectKind, &str, &[&str])],
+    members: &[(&str, &str)],
+) -> Project {
+    let mut project = Project::new(PathBuf::from("/work/demo"));
+    for (name, kind, body, dependencies) in objects {
+        project
+            .objects
+            .insert(Object {
+                name: name.to_string(),
+                kind: *kind,
+                body: body.to_string(),
+                dependencies: dependencies.iter().map(|d| d.to_string()).collect(),
+            });
+    }
+    for (member, owner) in members {
+        project.members.insert(member.to_string(), owner.to_string());
+    }
+    project
+}
+#[test]
+fn method_visibility_follows_the_incoming_edges() {
+    let dir = scratch("member-visibility");
+    let project = with_objects(
+        &[
+            ("Foo", ObjectKind::Struct, "struct Foo;", &[]),
+            ("impl Foo", ObjectKind::Impl, "impl Foo {}", &["Foo"]),
+            (
+                "impl Foo::make",
+                ObjectKind::Function,
+                "impl Foo {\n    fn make() -> Foo { Foo }\n}",
+                &["impl Foo"],
+            ),
+            (
+                "impl Foo::unused",
+                ObjectKind::Function,
+                "impl Foo {\n    fn unused() {}\n}",
+                &["impl Foo"],
+            ),
+            (
+                "run",
+                ObjectKind::Function,
+                "pub fn run() { Foo::make(); }",
+                &["impl Foo::make"],
+            ),
+            (
+                "walk",
+                ObjectKind::Function,
+                "pub fn walk() { Foo::make(); }",
+                &["impl Foo::make"],
+            ),
+        ],
+        &[("impl Foo::make", "impl Foo"), ("impl Foo::unused", "impl Foo")],
+    );
+    write_crate(&project, &dir).unwrap();
+    let src = dir.join("src");
+    let make = fs::read_to_string(find(&src, "impl_foo_make.rs").unwrap()).unwrap();
+    assert!(
+        make.contains("impl Foo {\n    pub(crate) fn make() -> Foo { Foo }\n}"), "{make}"
+    );
+    assert!(make.starts_with("use crate::"), "{make}");
+    let unused = fs::read_to_string(find(&src, "impl_foo_unused.rs").unwrap()).unwrap();
+    assert!(unused.contains("impl Foo {\n    fn unused() {}\n}"), "{unused}");
+    assert!(find(& src, "impl_foo.rs").is_none());
+}
+#[test]
+fn trait_impl_members_are_rendered_as_one_block() {
+    let dir = scratch("trait-block");
+    let project = with_objects(
+        &[
+            ("Foo", ObjectKind::Struct, "struct Foo;", &[]),
+            (
+                "Tr",
+                ObjectKind::Trait,
+                "trait Tr {\n    fn a(&self);\n    fn b(&self);\n}",
+                &[],
+            ),
+            ("impl Tr for Foo", ObjectKind::Impl, "impl Tr for Foo {}", &["Foo", "Tr"]),
+            (
+                "impl Tr for Foo::a",
+                ObjectKind::Function,
+                "impl Tr for Foo {\n    fn a(&self) {}\n}",
+                &["impl Tr for Foo"],
+            ),
+            (
+                "impl Tr for Foo::b",
+                ObjectKind::Function,
+                "impl Tr for Foo {\n    fn b(&self) {}\n}",
+                &["impl Tr for Foo"],
+            ),
+        ],
+        &[
+            ("impl Tr for Foo::a", "impl Tr for Foo"),
+            ("impl Tr for Foo::b", "impl Tr for Foo"),
+        ],
+    );
+    write_crate(&project, &dir).unwrap();
+    let src = dir.join("src");
+    let block = fs::read_to_string(find(&src, "impl_tr_for_foo.rs").unwrap()).unwrap();
+    assert!(
+        block.contains("fn a(&self) {}") && block.contains("fn b(&self) {}"), "{block}"
+    );
+    assert!(find(& src, "impl_tr_for_foo_a.rs").is_none());
+}
 #[test]
 fn modules_without_tests_have_no_test_folder() {
     let dir = scratch("no-tests");

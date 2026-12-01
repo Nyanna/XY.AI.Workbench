@@ -3,12 +3,16 @@ use rustc_driver::{Callbacks, Compilation};
 use rustc_hir::def::{CtorOf, DefKind, Res};
 use rustc_hir::def_id::{DefId, LOCAL_CRATE};
 use rustc_hir::intravisit::{self, Visitor};
-use rustc_hir::{BodyId, Expr, HirId, ItemKind, Pat, PathSegment, QPath, TyKind};
 use rustc_interface::interface::Compiler;
 use rustc_middle::hir::nested_filter;
 use rustc_middle::ty::{self, Ty, TyCtxt, TypeckResults};
 use rustc_span::Span;
 use crate::render::{render_aliases, render_edges};
+use rustc_hir::{
+    BodyId, Expr, HirId, ImplItemId, Item, ItemKind, Node, Pat, PathSegment, QPath,
+    TyKind,
+};
+use crate::naming::impl_name;
 pub struct Collect {
     prefix: String,
     out: String,
@@ -38,8 +42,19 @@ struct References<'tcx> {
     spelled: Vec<(String, DefId)>,
     variants: Vec<DefId>,
     results: Option<&'tcx TypeckResults<'tcx>>,
+    skip_members: bool,
 }
 impl<'tcx> References<'tcx> {
+    fn new(tcx: TyCtxt<'tcx>, skip_members: bool) -> Self {
+        Self {
+            tcx,
+            found: Vec::new(),
+            spelled: Vec::new(),
+            variants: Vec::new(),
+            results: None,
+            skip_members,
+        }
+    }
     fn push(&mut self, id: DefId) {
         if !self.found.contains(&id) {
             self.found.push(id);
@@ -93,6 +108,12 @@ impl<'tcx> Visitor<'tcx> for References<'tcx> {
     type NestedFilter = nested_filter::All;
     fn maybe_tcx(&mut self) -> TyCtxt<'tcx> {
         self.tcx
+    }
+    fn visit_nested_impl_item(&mut self, id: ImplItemId) {
+        if !self.skip_members {
+            let item = self.tcx.hir_impl_item(id);
+            self.visit_impl_item(item);
+        }
     }
     fn visit_path(&mut self, path: &rustc_hir::Path<'tcx>, _id: HirId) {
         if let Res::Def(_, id) = path.res {
@@ -169,13 +190,13 @@ fn gather(tcx: TyCtxt<'_>, prefix: &str) -> (Edges, Aliases) {
         if !in_prefix(&local_path(tcx, scope), prefix) {
             continue;
         }
-        let mut references = References {
-            tcx,
-            found: Vec::new(),
-            spelled: Vec::new(),
-            variants: Vec::new(),
-            results: None,
-        };
+        if matches!(item.kind, ItemKind::Impl(_)) && !item.span.from_expansion() {
+            if let Some(name) = impl_name_of(tcx, def_id) {
+                gather_impl(tcx, prefix, &paths, item, &name, &mut edges, &mut aliases);
+                continue;
+            }
+        }
+        let mut references = References::new(tcx, false);
         references.visit_item(item);
         let owner = match item.kind {
             ItemKind::Impl(_) => impl_owner(tcx, def_id, &references.found),
@@ -183,40 +204,106 @@ fn gather(tcx: TyCtxt<'_>, prefix: &str) -> (Edges, Aliases) {
             _ => None,
         };
         let Some(owner) = owner else { continue };
-        let entry = edges.entry(owner.clone()).or_default();
-        for target in &references.found {
-            if let Some(name) = dependency_name(tcx, *target, prefix, &paths) {
-                if name != owner {
-                    entry.insert(name);
-                }
-            }
+        record(tcx, prefix, &paths, &owner, &references, &mut edges, &mut aliases);
+    }
+    (edges, aliases)
+}
+fn gather_impl<'tcx>(
+    tcx: TyCtxt<'tcx>,
+    prefix: &str,
+    paths: &Importable,
+    item: &'tcx Item<'tcx>,
+    name: &str,
+    edges: &mut Edges,
+    aliases: &mut Aliases,
+) {
+    let mut header = References::new(tcx, true);
+    header.visit_item(item);
+    record(tcx, prefix, paths, name, &header, edges, aliases);
+    let impl_id = item.owner_id.def_id.to_def_id();
+    for member in tcx.associated_item_def_ids(impl_id) {
+        let Some(local) = member.as_local() else { continue };
+        if tcx.opt_rpitit_info(*member).is_some() {
+            continue;
         }
-        for variant in &references.variants {
-            let variant = match tcx.def_kind(*variant) {
-                DefKind::Ctor(..) => tcx.parent(*variant),
-                _ => *variant,
-            };
-            if let Some(path) = external_path(tcx, variant, &paths) {
-                entry.insert(path);
-            }
-        }
-        for (spelled, id) in &references.spelled {
-            if let Some(module) = aliased_module(tcx, *id, spelled, prefix) {
-                aliases
-                    .entry(owner.clone())
-                    .or_default()
-                    .insert((module, spelled.clone()));
-            } else if let Some(target) = aliased_target(tcx, *id, spelled, prefix) {
-                aliases
-                    .entry(owner.clone())
-                    .or_default()
-                    .insert((target, spelled.clone()));
-            } else if let Some(renamed) = external_rename(tcx, *id, spelled, &paths) {
-                entry.insert(renamed);
+        let Node::ImplItem(impl_item) = tcx.hir_node_by_def_id(local) else {
+            continue;
+        };
+        let mut references = References::new(tcx, false);
+        references.visit_impl_item(impl_item);
+        let owner = format!("{name}::{}", tcx.item_name(* member));
+        record(tcx, prefix, paths, &owner, &references, edges, aliases);
+        edges.entry(owner).or_default().insert(name.to_string());
+    }
+}
+fn record(
+    tcx: TyCtxt<'_>,
+    prefix: &str,
+    paths: &Importable,
+    owner: &str,
+    references: &References<'_>,
+    edges: &mut Edges,
+    aliases: &mut Aliases,
+) {
+    let entry = edges.entry(owner.to_string()).or_default();
+    for target in &references.found {
+        if let Some(name) = dependency_name(tcx, *target, prefix, paths) {
+            if name != owner {
+                entry.insert(name);
             }
         }
     }
-    (edges, aliases)
+    for variant in &references.variants {
+        let variant = match tcx.def_kind(*variant) {
+            DefKind::Ctor(..) => tcx.parent(*variant),
+            _ => *variant,
+        };
+        if let Some(path) = external_path(tcx, variant, paths) {
+            entry.insert(path);
+        }
+    }
+    for (spelled, id) in &references.spelled {
+        if let Some(module) = aliased_module(tcx, *id, spelled, prefix) {
+            aliases
+                .entry(owner.to_string())
+                .or_default()
+                .insert((module, spelled.clone()));
+        } else if let Some(target) = aliased_target(tcx, *id, spelled, prefix) {
+            aliases
+                .entry(owner.to_string())
+                .or_default()
+                .insert((target, spelled.clone()));
+        } else if let Some(renamed) = external_rename(tcx, *id, spelled, paths) {
+            entry.insert(renamed);
+        }
+    }
+}
+fn impl_name_of(tcx: TyCtxt<'_>, impl_id: DefId) -> Option<String> {
+    let item = tcx.hir_expect_item(impl_id.as_local()?);
+    let ItemKind::Impl(block) = item.kind else {
+        return None;
+    };
+    let map = tcx.sess.source_map();
+    let target = map.span_to_snippet(block.self_ty.span).ok()?;
+    let head = map.span_to_snippet(item.span.until(block.self_ty.span)).ok()?;
+    Some(impl_name(&head, &target))
+}
+fn is_member(tcx: TyCtxt<'_>, id: DefId) -> bool {
+    if !id.is_local()
+        || !matches!(
+            tcx.def_kind(id), DefKind::AssocFn | DefKind::AssocConst | DefKind::AssocTy
+        )
+    {
+        return false;
+    }
+    let parent = tcx.parent(id);
+    matches!(tcx.def_kind(parent), DefKind::Impl { .. })
+        && !tcx.def_span(parent).from_expansion() && !inside_body(tcx, parent)
+        && impl_name_of(tcx, parent).is_some()
+}
+fn member_name(tcx: TyCtxt<'_>, id: DefId) -> Option<String> {
+    let owner = impl_name_of(tcx, tcx.parent(id))?;
+    Some(format!("{owner}::{}", tcx.item_name(id)))
 }
 fn aliased_module(
     tcx: TyCtxt<'_>,
@@ -328,6 +415,9 @@ fn impl_owner(tcx: TyCtxt<'_>, impl_id: DefId, references: &[DefId]) -> Option<S
 }
 fn item_of(tcx: TyCtxt<'_>, mut id: DefId) -> Option<DefId> {
     loop {
+        if is_member(tcx, id) {
+            return Some(id);
+        }
         match tcx.def_kind(id) {
             DefKind::Impl { .. } => return impl_anchor(tcx, id),
             DefKind::Struct
@@ -370,6 +460,12 @@ fn dependency_name(
         return external_macro(tcx, def_id, paths);
     }
     let item = item_of(tcx, def_id)?;
+    if is_member(tcx, item) {
+        let module = tcx.parent(tcx.parent(item));
+        return in_prefix(&local_path(tcx, module), prefix)
+            .then(|| member_name(tcx, item))
+            .flatten();
+    }
     if item.is_local() {
         let path = local_path(tcx, item);
         if in_prefix(&path, prefix) {

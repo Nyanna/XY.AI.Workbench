@@ -11,6 +11,9 @@ pub fn load_edges(project: &mut Project, file: &Path) -> Result<()> {
     let edges = read_edges(file, &text)?;
     for (owner, mut dependencies) in edges.dependencies {
         dependencies.retain(|name| !is_module(project, name));
+        if let Some(parent) = project.members.get(&owner) {
+            dependencies.push(parent.clone());
+        }
         project.objects.set_dependencies(&owner, dependencies);
     }
     for (owner, aliases) in edges.aliases {

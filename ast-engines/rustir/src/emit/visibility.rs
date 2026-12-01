@@ -56,7 +56,7 @@ fn item_edits(item: &Item, source: &Source, own: Exposure, out: &mut Vec<Edit>) 
         Item::Static(i) => claim(&i.vis, i.static_token.span, source, own, out),
         Item::Impl(i) if i.trait_.is_none() => {
             for member in &i.items {
-                member_edits(member, source, out);
+                member_edits(member, source, own, out);
             }
         }
         _ => {}
@@ -82,19 +82,24 @@ fn field_edits<'a>(
         claim(&field.vis, anchor, source, Exposure::Crate, out);
     }
 }
-fn member_edits(member: &ImplItem, source: &Source, out: &mut Vec<Edit>) {
+fn member_edits(
+    member: &ImplItem,
+    source: &Source,
+    wanted: Exposure,
+    out: &mut Vec<Edit>,
+) {
     match member {
         ImplItem::Fn(f) => {
             let anchor = f.defaultness.as_ref().map_or_else(|| f.sig.span(), |d| d.span);
-            claim(&f.vis, anchor, source, Exposure::Crate, out);
+            claim(&f.vis, anchor, source, wanted, out);
         }
         ImplItem::Const(c) => {
             let anchor = c.defaultness.as_ref().map_or(c.const_token.span, |d| d.span);
-            claim(&c.vis, anchor, source, Exposure::Crate, out);
+            claim(&c.vis, anchor, source, wanted, out);
         }
         ImplItem::Type(t) => {
             let anchor = t.defaultness.as_ref().map_or(t.type_token.span, |d| d.span);
-            claim(&t.vis, anchor, source, Exposure::Crate, out);
+            claim(&t.vis, anchor, source, wanted, out);
         }
         _ => {}
     }

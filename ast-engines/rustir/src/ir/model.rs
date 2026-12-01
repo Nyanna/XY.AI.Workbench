@@ -16,6 +16,7 @@ pub enum ObjectKind {
     Const,
     Static,
     Macro,
+    Impl,
 }
 impl ObjectKind {
     pub fn label(self) -> &'static str {
@@ -29,6 +30,7 @@ impl ObjectKind {
             ObjectKind::Const => "const",
             ObjectKind::Static => "static",
             ObjectKind::Macro => "macro",
+            ObjectKind::Impl => "impl",
         }
     }
 }
@@ -54,6 +56,7 @@ pub struct Project {
     pub gates: BTreeMap<String, String>,
     pub aliases: BTreeMap<String, BTreeMap<String, String>>,
     pub module_aliases: BTreeMap<String, BTreeSet<String>>,
+    pub members: BTreeMap<String, String>,
     pub manifest: Manifest,
 }
 impl Project {
@@ -66,6 +69,7 @@ impl Project {
             gates: BTreeMap::new(),
             aliases: BTreeMap::new(),
             module_aliases: BTreeMap::new(),
+            members: BTreeMap::new(),
             manifest: Manifest::default(),
         }
     }

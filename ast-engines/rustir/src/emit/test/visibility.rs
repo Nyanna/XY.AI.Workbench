@@ -83,6 +83,19 @@ fn only_the_first_item_is_exposed_but_every_impl_is_widened() {
     );
 }
 #[test]
+fn members_of_a_leading_inherent_impl_follow_the_exposure() {
+    assert_eq!(
+        crate_wide("impl S { fn a() {} pub fn b() {} }"),
+        "impl S { pub(crate) fn a() {} pub fn b() {} }"
+    );
+}
+#[test]
+fn members_of_a_leading_impl_stay_private_without_exposure() {
+    let source = "impl S { fn a() {} }";
+    let file = syn::parse_file(source).unwrap();
+    assert!(visibility_edits(& file, & Source::new(source), Exposure::Keep).is_empty());
+}
+#[test]
 fn macros_have_no_visibility() {
     assert_eq!(crate_wide("macro_rules! m { () => {} }"), "macro_rules! m { () => {} }");
 }

@@ -2,9 +2,11 @@ use std::collections::BTreeSet;
 use proc_macro2::{TokenStream, TokenTree};
 use syn::visit::{self, Visit};
 use syn::Item;
+use syn::{ExprMethodCall, ImplItem, ItemImpl};
 #[derive(Default)]
 struct NameCollector {
     names: BTreeSet<String>,
+    calls: BTreeSet<String>,
 }
 impl NameCollector {
     fn insert_name(&mut self, name: &str) {
@@ -16,6 +18,7 @@ impl NameCollector {
         for tree in tokens {
             match tree {
                 TokenTree::Ident(ident) => {
+                    self.calls.insert(ident.to_string());
                     self.names.insert(ident.to_string());
                 }
                 TokenTree::Group(group) => self.scan_tokens(group.stream()),
@@ -66,11 +69,42 @@ impl<'ast> Visit<'ast> for NameCollector {
         self.visit_path(&mac.path);
         self.scan_tokens(mac.tokens.clone());
     }
+    fn visit_expr_method_call(&mut self, call: &'ast ExprMethodCall) {
+        self.calls.insert(call.method.to_string());
+        visit::visit_expr_method_call(self, call);
+    }
 }
 pub fn item_names(item: &Item) -> BTreeSet<String> {
     let mut collector = NameCollector::default();
     collector.visit_item(item);
     collector.names
+}
+pub fn header_names(block: &ItemImpl) -> BTreeSet<String> {
+    let mut collector = NameCollector::default();
+    collector.visit_generics(&block.generics);
+    collector.visit_type(&block.self_ty);
+    if let Some((_, path, _)) = &block.trait_ {
+        collector.visit_path(path);
+    }
+    collector.names
+}
+pub fn member_names(member: &ImplItem) -> BTreeSet<String> {
+    let mut collector = NameCollector::default();
+    collector.visit_impl_item(member);
+    collector.names
+}
+pub struct Usage {
+    pub names: BTreeSet<String>,
+    pub calls: BTreeSet<String>,
+}
+pub fn usage(body: &str) -> Option<Usage> {
+    let file = syn::parse_file(body).ok()?;
+    let mut collector = NameCollector::default();
+    collector.visit_file(&file);
+    Some(Usage {
+        names: collector.names,
+        calls: collector.calls,
+    })
 }
 #[cfg(test)]
 #[path = "test/dependencies.rs"]

@@ -58,6 +58,19 @@ fn external_dependencies_become_imports() {
     assert_eq!(block(& project, "Alpha"), "use std::fmt::Display;\n\n");
 }
 #[test]
+fn members_and_impl_objects_are_never_imported() {
+    let mut project = project(
+        vec![
+            object("Alpha", ObjectKind::Struct, & ["impl Alpha::new",
+            "impl Tr for Alpha", "Beta"],), object("impl Alpha::new",
+            ObjectKind::Function, & []), object("impl Tr for Alpha", ObjectKind::Impl, &
+            []), object("Beta", ObjectKind::Struct, & []),
+        ],
+    );
+    project.members.insert("impl Alpha::new".into(), "impl Alpha".into());
+    assert_eq!(block(& project, "Alpha"), "use crate::a::alpha::a::beta::Beta;\n\n");
+}
+#[test]
 fn local_paths_outside_the_project_are_not_imported() {
     let project = project(
         vec![object("Alpha", ObjectKind::Struct, & ["crate::other::Thing"])],
@@ -131,13 +144,9 @@ fn aliases_import_their_target_under_the_alias() {
 }
 #[test]
 fn aliased_targets_keep_the_plain_import_when_the_body_names_them() {
-    let mut project = project(
-        vec![
-            object("Alpha", ObjectKind::Struct, & ["Beta"]), object("Beta",
-            ObjectKind::Struct, & []),
-        ],
-    );
-    project.objects.attach("Alpha", "fn x(_: Beta, _: Class) {}", Vec::new());
+    let mut alpha = object("Alpha", ObjectKind::Struct, &["Beta"]);
+    alpha.body = "fn x(_: Beta, _: Class) {}".to_string();
+    let mut project = project(vec![alpha, object("Beta", ObjectKind::Struct, & [])]);
     with_alias(&mut project, "Alpha", "Class", "Beta");
     assert_eq!(
         block(& project, "Alpha"),

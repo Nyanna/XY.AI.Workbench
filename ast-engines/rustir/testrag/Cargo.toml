@@ -29,6 +29,8 @@ tokenizers = { version = "0.23.2", default-features = false, features = ["fancy-
 candle-core = { version = "0.11.0", default-features = false, features = ["cuda"] }
 candle-nn = { version = "0.11.0", default-features = false, features = ["cuda"] }
 candle-transformers = { version = "0.11.0", default-features = false, features = ["cuda"] }
+# Pinned so that [patch.crates-io] (third_party, 0.11.0) applies; a newer registry release would bypass the patch.
+candle-kernels = "=0.11.0"
 cudarc = "=0.19.9"
 futures = "0.3"
 

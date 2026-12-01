@@ -163,6 +163,28 @@ fn colliding_module_names_are_made_unique_by_kind() {
     assert_eq!(layout.module("foo"), Some("a::foo_fn"));
 }
 #[test]
+fn objects_with_symbols_in_their_names_get_plain_module_names() {
+    let layout = layout_of(
+        &table(
+            &[
+                ("impl Foo<A>::new", ObjectKind::Function),
+                ("impl fmt::Display for Foo", ObjectKind::Impl),
+            ],
+        ),
+    );
+    assert_eq!(layout.module("impl Foo<A>::new"), Some("a::impl_foo_a_new"));
+    assert_eq!(
+        layout.module("impl fmt::Display for Foo"), Some("a::impl_fmt_display_for_foo")
+    );
+}
+#[test]
+fn long_symbolic_names_are_shortened() {
+    let long = format!("impl Foo<{}>", "Segment".repeat(40));
+    let layout = layout_of(&table(&[(long.as_str(), ObjectKind::Impl)]));
+    let module = layout.module(&long).unwrap();
+    assert!(module.len() <= "a::".len() + 80, "{module}");
+}
+#[test]
 fn reserved_names_are_not_used_as_modules() {
     let layout = layout_of(
         &table(

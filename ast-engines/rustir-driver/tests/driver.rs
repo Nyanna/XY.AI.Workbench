@@ -136,27 +136,46 @@ fn inferred_types_count_as_dependencies() {
     assert!(reads.contains(& "Hidden"), "{reads:?}");
 }
 #[test]
-fn foreign_trait_impl_body_counts_for_the_type() {
+fn method_calls_depend_on_the_method_object() {
+    let edges = analyze("method_call", "resident");
+    let reads = deps_of(&edges, "reads");
+    assert!(reads.contains(& "impl Store::get"), "{reads:?}");
+}
+#[test]
+fn methods_depend_on_their_impl_and_the_impl_on_its_type() {
+    let edges = analyze("member_chain", "resident");
+    let get = deps_of(&edges, "impl Store::get");
+    assert!(get.contains(& "impl Store"), "{get:?}");
+    assert!(get.contains(& "Hidden"), "{get:?}");
+    let block = deps_of(&edges, "impl Store");
+    assert!(block.contains(& "Store"), "{block:?}");
+}
+#[test]
+fn foreign_trait_impl_body_counts_for_the_method() {
     let edges = analyze("colocated_body", "resident");
-    let limits = deps_of(&edges, "Limits");
-    assert!(limits.contains(& "DEFAULT_MAX"), "{limits:?}");
+    let default = deps_of(&edges, "impl Default for Limits::default");
+    assert!(default.contains(& "DEFAULT_MAX"), "{default:?}");
+    assert!(default.contains(& "impl Default for Limits"), "{default:?}");
 }
 #[test]
-fn local_trait_impl_header_counts_for_the_type() {
+fn local_trait_impl_header_depends_on_trait_and_type() {
     let edges = analyze("colocated_header", "resident");
-    let limits = deps_of(&edges, "Limits");
-    assert!(limits.contains(& "Describe"), "{limits:?}");
+    let block = deps_of(&edges, "impl Describe for Limits");
+    assert!(block.contains(& "Describe"), "{block:?}");
+    assert!(block.contains(& "Limits"), "{block:?}");
 }
 #[test]
-fn impl_for_a_local_alias_is_attributed_to_the_alias() {
+fn impl_for_a_local_alias_depends_on_the_alias() {
     let edges = analyze("alias_owner", "resident");
-    let slot = deps_of(&edges, "Slot");
-    assert!(slot.contains(& "Config"), "{slot:?}");
+    let block = deps_of(&edges, "impl From<Config> for Slot");
+    assert!(block.contains(& "Slot"), "{block:?}");
+    assert!(block.contains(& "Config"), "{block:?}");
 }
 #[test]
-fn impl_for_foreign_type_is_attributed_to_the_local_trait() {
+fn impl_for_foreign_type_depends_on_the_local_trait() {
     let edges = analyze("owner", "resident");
-    assert!(deps_of(& edges, "Loader").contains(& "Config"));
+    assert!(deps_of(& edges, "impl Loader for Vec<u8>").contains(& "Loader"));
+    assert!(deps_of(& edges, "impl Loader for Vec<u8>::load").contains(& "Config"));
 }
 #[test]
 fn external_dependencies_are_full_paths() {

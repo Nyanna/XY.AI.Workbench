@@ -1,6 +1,7 @@
 use super::*;
 use crate::error::NameConflict;
 use std::path::PathBuf;
+use crate::ir::ObjectKind;
 fn scratch(name: &str) -> PathBuf {
     let dir = std::env::temp_dir()
         .join(format!("rustir-parser-{name}-{}", std::process::id()));
@@ -48,29 +49,64 @@ fn unknown_names_are_not_dependencies() {
     assert!(project.objects.get("Foo").unwrap().dependencies.is_empty());
 }
 #[test]
-fn impl_block_joins_the_body_of_its_target_type() {
+fn impl_blocks_become_objects_depending_on_their_type() {
     let dir = scratch("impls");
     write(&dir, "a.rs", "pub struct Foo; pub trait Contract {} pub struct Out;");
     write(&dir, "b.rs", "impl Contract for Foo { fn get(&self) -> Out { todo!() } }");
     let project = parse_project(&dir).unwrap();
-    let foo = project.objects.get("Foo").unwrap();
-    assert_eq!(foo.dependencies, vec!["Contract".to_string(), "Out".to_string()]);
-    assert!(foo.body.starts_with("pub struct Foo;"));
-    assert!(foo.body.contains("impl Contract for Foo"));
+    assert_eq!(project.objects.get("Foo").unwrap().body, "pub struct Foo;");
+    let block = project.objects.get("impl Contract for Foo").unwrap();
+    assert_eq!(block.kind, ObjectKind::Impl);
+    assert_eq!(block.dependencies, vec!["Contract".to_string(), "Foo".to_string()]);
+    let member = project.objects.get("impl Contract for Foo::get").unwrap();
+    assert!(member.dependencies.contains(& "Out".to_string()));
+    assert!(member.dependencies.contains(& "impl Contract for Foo".to_string()));
+    assert_eq!(
+        project.members.get("impl Contract for Foo::get").map(String::as_str),
+        Some("impl Contract for Foo")
+    );
     assert_eq!(project.objects.get("Contract").unwrap().body, "pub trait Contract {}");
 }
 #[test]
-fn impl_for_foreign_type_belongs_to_the_local_trait() {
+fn method_calls_link_to_inherent_members_without_edges() {
+    let dir = scratch("method-links");
+    write(
+        &dir,
+        "a.rs",
+        "pub struct Foo; impl Foo { pub fn new() -> Foo { Foo } \
+         pub fn run(&self) { self.helper() } fn helper(&self) {} }",
+    );
+    let project = parse_project(&dir).unwrap();
+    let run = project.objects.get("impl Foo::run").unwrap();
+    assert!(run.dependencies.contains(& "impl Foo::helper".to_string()));
+    let new = project.objects.get("impl Foo::new").unwrap();
+    assert!(! new.dependencies.contains(& "impl Foo::helper".to_string()));
+}
+#[test]
+fn path_calls_link_to_members_when_the_type_is_named() {
+    let dir = scratch("path-links");
+    write(
+        &dir,
+        "a.rs",
+        "pub struct Foo; impl Foo { fn new() -> Foo { Foo } } \
+         pub fn make() -> Foo { Foo::new() }",
+    );
+    let project = parse_project(&dir).unwrap();
+    let make = project.objects.get("make").unwrap();
+    assert!(make.dependencies.contains(& "impl Foo::new".to_string()));
+}
+#[test]
+fn impl_for_foreign_type_depends_on_the_local_trait() {
     let dir = scratch("trait-owner");
     write(&dir, "a.rs", "pub trait Loader {}");
     write(&dir, "b.rs", "impl Loader for Vec<u8> {}");
     let project = parse_project(&dir).unwrap();
-    assert!(
-        project.objects.get("Loader").unwrap().body.contains("impl Loader for Vec<u8>")
-    );
+    let block = project.objects.get("impl Loader for Vec<u8>").unwrap();
+    assert_eq!(block.dependencies, vec!["Loader".to_string()]);
+    assert_eq!(project.objects.get("Loader").unwrap().body, "pub trait Loader {}");
 }
 #[test]
-fn impl_with_only_a_local_type_in_the_signature_belongs_to_that_type() {
+fn impl_with_only_a_local_type_in_the_signature_depends_on_that_type() {
     let dir = scratch("signature-owner");
     write(&dir, "a.rs", "pub struct Config;");
     write(
@@ -79,18 +115,19 @@ fn impl_with_only_a_local_type_in_the_signature_belongs_to_that_type() {
         "impl From<Config> for String { fn from(_: Config) -> String { todo!() } }",
     );
     let project = parse_project(&dir).unwrap();
-    assert!(
-        project.objects.get("Config").unwrap().body
-        .contains("impl From<Config> for String")
-    );
+    let block = project.objects.get("impl From<Config> for String").unwrap();
+    assert_eq!(block.dependencies, vec!["Config".to_string()]);
+    assert_eq!(project.objects.get("Config").unwrap().body, "pub struct Config;");
 }
 #[test]
-fn impl_without_any_local_name_is_dropped() {
+fn impl_without_any_local_name_is_kept_without_dependencies() {
     let dir = scratch("dropped");
     write(&dir, "a.rs", "pub struct Foo;");
     write(&dir, "b.rs", "impl Default for Vec<u8> {}");
     let project = parse_project(&dir).unwrap();
     assert_eq!(project.objects.get("Foo").unwrap().body, "pub struct Foo;");
+    let block = project.objects.get("impl Default for Vec<u8>").unwrap();
+    assert!(block.dependencies.is_empty());
 }
 #[test]
 fn all_conflicts_are_reported_together() {
@@ -148,6 +185,7 @@ fn objects_of_gated_out_of_line_modules_inherit_the_gate() {
     write(&dir, "test/a.rs", "pub fn helper() {}\nimpl Foo { fn t(&self) {} }");
     let project = parse_project(&dir).unwrap();
     assert_eq!(project.gates.get("helper").map(String::as_str), Some("test"));
+    assert_eq!(project.gates.get("impl Foo::t").map(String::as_str), Some("test"));
     assert!(! project.gates.contains_key("f"));
     assert!(! project.gates.contains_key("plain"));
 }

@@ -42,13 +42,19 @@ fn render(project: &Path, output: &Path, edges: Option<&Path>) {
 fn demo_edges() -> PathBuf {
     let dir = fresh("demo-edges");
     let lines = [
-        "Shape\tclamp",
-        "Shape\tdouble",
         "Shape\tstd::collections::BTreeMap",
-        "Shape\tstd::fmt",
-        "Shape\tstd::fmt::Display",
-        "Shape\tstd::fmt::Formatter",
-        "Shape\tstd::fmt::Result",
+        "impl Shape\tShape",
+        "impl Shape::new\tShape",
+        "impl Shape::new\tclamp",
+        "impl Shape::new\tstd::collections::BTreeMap",
+        "impl Shape::secret\t",
+        "impl Shape::total\tdouble",
+        "impl Shape::total\timpl Shape::secret",
+        "impl fmt::Display for Shape\tShape",
+        "impl fmt::Display for Shape\tstd::fmt",
+        "impl fmt::Display for Shape\tstd::fmt::Display",
+        "impl fmt::Display for Shape::fmt\tstd::fmt::Formatter",
+        "impl fmt::Display for Shape::fmt\tstd::fmt::Result",
     ];
     write(&dir, "edges.tsv", &format!("{}\n", lines.join("\n")));
     dir.join("edges.tsv")

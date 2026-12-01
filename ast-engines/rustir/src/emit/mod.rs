@@ -1,3 +1,4 @@
+mod assemble;
 mod declare;
 mod edits;
 mod fold;

@@ -196,7 +196,7 @@ impl Layout {
             });
     }
     fn claim_module(&mut self, name: &str, kind: ObjectKind) -> String {
-        let mut base = snake_case(name);
+        let mut base = module_stem(name);
         if RESERVED.contains(&base.as_str()) || is_layer_name(&base) {
             base.push('_');
         }
@@ -270,6 +270,26 @@ fn layer_name(index: usize, width: usize) -> String {
 }
 fn join(dir: &str, name: &str) -> String {
     if dir.is_empty() { name.to_string() } else { format!("{dir}::{name}") }
+}
+const MAX_STEM: usize = 80;
+fn module_stem(name: &str) -> String {
+    if name.chars().all(|c| c.is_alphanumeric() || c == '_') {
+        return snake_case(name);
+    }
+    let mut plain = String::new();
+    for c in name.chars() {
+        if c.is_alphanumeric() || c == '_' {
+            plain.push(c);
+        } else if !plain.ends_with('_') {
+            plain.push('_');
+        }
+    }
+    let snake = snake_case(plain.trim_end_matches('_'));
+    let shortened: String = snake.chars().take(MAX_STEM).collect();
+    match shortened.trim_end_matches('_') {
+        "" => "_".to_string(),
+        trimmed => trimmed.to_string(),
+    }
 }
 pub fn snake_case(name: &str) -> String {
     let chars: Vec<char> = name

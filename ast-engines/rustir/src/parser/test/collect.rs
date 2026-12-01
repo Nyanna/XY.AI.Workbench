@@ -76,28 +76,73 @@ fn dependencies_exclude_own_name() {
     assert!(! deps.contains(& "Node".to_string()));
 }
 #[test]
-fn inherent_impl_records_target_without_trait() {
+fn inherent_impl_becomes_a_node_and_member_objects() {
     let collected = collect("impl Target { fn make() -> Output { todo!() } }");
-    assert!(collected.objects.is_empty());
-    let block = &collected.impls[0];
-    assert_eq!(block.self_name.as_deref(), Some("Target"));
-    assert_eq!(block.trait_name, None);
-    assert!(block.names.contains(& "Output".to_string()));
-    assert!(block.body.starts_with("impl Target"));
+    assert_eq!(names(& collected), vec!["impl Target", "impl Target::make"]);
+    let node = &collected.objects[0].object;
+    assert_eq!(node.kind, ObjectKind::Impl);
+    assert_eq!(node.body, "impl Target {}");
+    let member = &collected.objects[1].object;
+    assert_eq!(member.kind, ObjectKind::Function);
+    assert!(member.body.starts_with("impl Target {\n    fn make()"));
+    assert!(member.dependencies.contains(& "Output".to_string()));
+    assert!(member.dependencies.contains(& "impl Target".to_string()));
+    let info = &collected.members[0];
+    assert_eq!(info.owner, "impl Target");
+    assert_eq!(info.ident, "make");
+    assert_eq!(info.target.as_deref(), Some("Target"));
+    assert!(info.inherent);
 }
 #[test]
-fn trait_impl_records_trait_and_target() {
+fn blocks_with_the_same_header_share_one_node() {
+    let collected = collect("impl Target { fn a() {} } impl Target { fn b() {} }");
+    assert_eq!(
+        names(& collected), vec!["impl Target", "impl Target::a", "impl Target::b"]
+    );
+}
+#[test]
+fn blocks_with_different_generic_arguments_are_distinct_nodes() {
+    let collected = collect("impl Wrap<A> { fn new() {} } impl Wrap<B> { fn new() {} }");
+    assert_eq!(
+        names(& collected), vec!["impl Wrap<A>", "impl Wrap<A>::new", "impl Wrap<B>",
+        "impl Wrap<B>::new"]
+    );
+}
+#[test]
+fn member_kinds_follow_the_item_kind() {
+    let collected = collect(
+        "impl Tr for S { type Out = u8; const N: u8 = 1; fn f() {} }",
+    );
+    let kinds: Vec<ObjectKind> = collected
+        .objects
+        .iter()
+        .map(|l| l.object.kind)
+        .collect();
+    assert_eq!(
+        kinds, vec![ObjectKind::Impl, ObjectKind::TypeAlias, ObjectKind::Const,
+        ObjectKind::Function]
+    );
+}
+#[test]
+fn member_attributes_contribute_to_the_member_gate_only() {
+    let collected = collect("impl S { #[cfg(unix)] fn f() {} }");
+    assert_eq!(collected.objects[0].gate, None);
+    assert_eq!(collected.objects[1].gate.as_deref(), Some("unix"));
+}
+#[test]
+fn trait_impl_node_names_trait_and_target_and_depends_on_both() {
     let collected = collect("impl Contract for &Target {}");
-    let block = &collected.impls[0];
-    assert_eq!(block.self_name.as_deref(), Some("Target"));
-    assert_eq!(block.trait_name.as_deref(), Some("Contract"));
+    assert_eq!(names(& collected), vec!["impl Contract for &Target"]);
+    let dependencies = &collected.objects[0].object.dependencies;
+    assert!(dependencies.contains(& "Contract".to_string()));
+    assert!(dependencies.contains(& "Target".to_string()));
 }
 #[test]
 fn generic_parameter_is_not_an_impl_target() {
-    let collected = collect("impl<T: Loader> Describe for T {}");
-    let block = &collected.impls[0];
-    assert_eq!(block.self_name, None);
-    assert_eq!(block.trait_name.as_deref(), Some("Describe"));
+    let collected = collect("impl<T: Loader> Describe for T { fn d(&self) {} }");
+    let info = &collected.members[0];
+    assert_eq!(info.target, None);
+    assert!(! info.inherent);
 }
 #[test]
 fn module_declarations_are_remembered_including_test_modules() {
@@ -121,6 +166,7 @@ fn cfg_of_modules_and_items_accumulates_into_the_gate() {
 }
 #[test]
 fn impls_in_gated_modules_carry_the_gate() {
-    let collected = collect("#[cfg(unix)] mod m { impl Target {} }");
-    assert_eq!(collected.impls[0].body, "#[cfg(unix)]\nimpl Target {}");
+    let collected = collect("#[cfg(unix)] mod m { impl Target { fn f() {} } }");
+    assert_eq!(collected.objects[0].gate.as_deref(), Some("unix"));
+    assert_eq!(collected.objects[1].gate.as_deref(), Some("unix"));
 }

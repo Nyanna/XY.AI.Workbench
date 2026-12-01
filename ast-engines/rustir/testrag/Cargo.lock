@@ -490,9 +490,7 @@ dependencies = [
 
 [[package]]
 name = "candle-kernels"
-version = "0.11.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8dc057aec95c3b1a0e595227cd039c1436da596f79ccc9e025ba17d070315851"
+version = "0.11.0"
 dependencies = [
  "cudaforge",
 ]
@@ -2476,6 +2474,7 @@ dependencies = [
  "arc-swap",
  "arrow",
  "candle-core",
+ "candle-kernels",
  "candle-nn",
  "candle-transformers",
  "crossbeam",
@@ -3143,7 +3142,3 @@ dependencies = [
  "cc",
  "pkg-config",
 ]
-
-[[patch.unused]]
-name = "candle-kernels"
-version = "0.11.0"
