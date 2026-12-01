@@ -19,27 +19,26 @@ TOTAL_STEPS=5
 # Defaults (environment variables override, CLI arguments override both)
 # ---------------------------------------------------------------------------
 
-DEFAULT_RAG_DIR="$WORKBENCH_DIR/rag/resident"
+DEFAULT_SOURCE_DIR="$WORKBENCH_DIR/rag/resident/src/resident"
 DEFAULT_PACKAGE="xy-ai-resident"
 DEFAULT_PREFIX="resident"
 DEFAULT_TOOLCHAIN="nightly-2026-11-25"
-DEFAULT_OUT_DIR="${TMPDIR:-/tmp}/rustir-resident"
+DEFAULT_OUT_DIR="${TMPDIR:-/tmp}/rustir-project"
 DEFAULT_RENDER_DIR="$RUSTIR_DIR/testrag"
 DEFAULT_CARGO_ARGS="--lib --profile test"
 DEFAULT_CHECK_ARGS="--lib --profile test"
 DEFAULT_RUSTFLAGS="-A non_snake_case -A non_upper_case_globals"
 DEFAULT_FOLD_BELOW="200"
 
-RAG_DIR="${RAG_DIR:-$DEFAULT_RAG_DIR}"
-SOURCE_DIR="${SOURCE_DIR:-}" # default depends on RAG_DIR, resolved after parsing
-PACKAGE="${RAG_PACKAGE:-$DEFAULT_PACKAGE}"
+SOURCE_DIR="${SOURCE_DIR:-$DEFAULT_SOURCE_DIR}"
+PACKAGE="${RUSTIR_PACKAGE:-$DEFAULT_PACKAGE}"
 PREFIX="${RUSTIR_PREFIX:-$DEFAULT_PREFIX}"
-TOOLCHAIN="${RAG_TOOLCHAIN:-$DEFAULT_TOOLCHAIN}"
+TOOLCHAIN="${RUSTIR_TOOLCHAIN:-$DEFAULT_TOOLCHAIN}"
 OUT_DIR="${OUT_DIR:-$DEFAULT_OUT_DIR}"
 RENDER_DIR="${RENDER_DIR:-$DEFAULT_RENDER_DIR}"
 REUSE_EDGES="${REUSE_EDGES:-0}"
 RENDER_CHECK="${RENDER_CHECK:-0}"
-CARGO_ARGS_STR="${RAG_CARGO_ARGS:-$DEFAULT_CARGO_ARGS}"
+CARGO_ARGS_STR="${RUSTIR_CARGO_ARGS:-$DEFAULT_CARGO_ARGS}"
 CHECK_ARGS_STR="${RENDER_CHECK_ARGS:-$DEFAULT_CHECK_ARGS}"
 RUSTFLAGS_VALUE="${RUSTIR_RUSTFLAGS:-$DEFAULT_RUSTFLAGS}"
 FOLD_BELOW="${RUSTIR_FOLD_BELOW:-$DEFAULT_FOLD_BELOW}"
@@ -60,20 +59,18 @@ Render the sources of a Rust workspace through rustir:
   5. optionally compile the rendered crate
 
 Options:
-  --rag-dir DIR         Path to the workspace to analyse.
-                        [env: RAG_DIR]
-                        (default: $DEFAULT_RAG_DIR)
-  --source-dir DIR      Directory containing the sources to render.
+  --source-dir DIR      Directory containing the sources to render. Must lie inside
+                        the Cargo workspace that contains --package.
                         [env: SOURCE_DIR]
-                        (default: <rag-dir>/src/resident)
+                        (default: $DEFAULT_SOURCE_DIR)
   --package NAME        Cargo package id of the workspace member to compile.
-                        [env: RAG_PACKAGE]
+                        [env: RUSTIR_PACKAGE]
                         (default: $DEFAULT_PACKAGE)
   --prefix NAME         Object name prefix the driver records edges for.
                         [env: RUSTIR_PREFIX]
                         (default: $DEFAULT_PREFIX)
   --toolchain NAME      Rust toolchain used for the workspace and the render check.
-                        [env: RAG_TOOLCHAIN]
+                        [env: RUSTIR_TOOLCHAIN]
                         (default: $DEFAULT_TOOLCHAIN)
   --out-dir DIR         Working directory for edges and the workspace target dir.
                         [env: OUT_DIR]
@@ -82,7 +79,7 @@ Options:
                         [env: RENDER_DIR]
                         (default: $DEFAULT_RENDER_DIR)
   --cargo-args "ARGS"   Arguments passed to 'cargo check' for the workspace (space separated).
-                        [env: RAG_CARGO_ARGS]
+                        [env: RUSTIR_CARGO_ARGS]
                         (default: "$DEFAULT_CARGO_ARGS")
   --check-args "ARGS"   Arguments passed to 'cargo check' for the rendered crate (space separated).
                         [env: RENDER_CHECK_ARGS]
@@ -116,7 +113,6 @@ require_value() {
 parse_args() {
     while [ $# -gt 0 ]; do
         case "$1" in
-            --rag-dir)      require_value "$1" $#; RAG_DIR="$2";         shift 2 ;;
             --source-dir)   require_value "$1" $#; SOURCE_DIR="$2";      shift 2 ;;
             --package)      require_value "$1" $#; PACKAGE="$2";         shift 2 ;;
             --prefix)       require_value "$1" $#; PREFIX="$2";          shift 2 ;;
@@ -136,7 +132,7 @@ parse_args() {
 }
 
 resolve_paths() {
-    SOURCE_DIR="${SOURCE_DIR:-$RAG_DIR/src/resident}"
+    [ -d "$SOURCE_DIR" ] || die "source directory not found: $SOURCE_DIR"
     EDGES_FILE="$OUT_DIR/edges.txt"
     read -r -a CARGO_ARGS <<< "$CARGO_ARGS_STR"
     read -r -a CHECK_ARGS <<< "$CHECK_ARGS_STR"
@@ -172,8 +168,9 @@ collect_edges() {
     step 3 "running the compiler over $PACKAGE with toolchain $TOOLCHAIN"
     rm -f "$EDGES_FILE"
     (
-        cd "$RAG_DIR"
-        export CARGO_TARGET_DIR="$OUT_DIR/rag-target"
+        # cargo locates the enclosing workspace from any directory below it
+        cd "$SOURCE_DIR"
+        export CARGO_TARGET_DIR="$OUT_DIR/workspace-target"
         cargo "+$TOOLCHAIN" clean --quiet -p "$PACKAGE"
         RUSTC_WORKSPACE_WRAPPER="$DRIVER_BIN" \
         RUSTIR_OUT="$EDGES_FILE" \
