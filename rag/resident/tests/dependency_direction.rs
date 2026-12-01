@@ -1,16 +1,25 @@
-//! Dependencies inside the resident tree must never point upward.
+//! Layer architecture of the resident crate.
 //!
-//! A module may only depend on modules of its own layer or of lower layers. The layer of a module is the number of its nearest `lNNN` path segment.
+//! Layers are the single-letter directories directly below `src`; `a` is the lowest layer.
+//! A module may only depend on its own layer or on lower layers: `b` only on `a`, `c` only on `a` and `b`, and so on.
 //! Test files and `#[cfg(test)]` items are not part of the check.
 use regex::Regex;
-use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
-type ModPath = Vec<String>;
 struct SourceFile {
     rel: String,
-    module: ModPath,
+    module: Vec<String>,
     text: String,
+}
+fn src_root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("src")
+}
+fn layer_rank(segment: &str) -> Option<u32> {
+    let mut chars = segment.chars();
+    match (chars.next(), chars.next()) {
+        (Some(c @ 'a'..='z'), None) => Some(c as u32 - 'a' as u32),
+        _ => None,
+    }
 }
 fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
     let mut entries: Vec<PathBuf> = fs::read_dir(dir)
@@ -33,12 +42,12 @@ fn is_test_file(rel: &Path) -> bool {
             name == "test" || name == "tests" || name == "tests.rs"
         })
 }
-fn module_of(rel: &Path) -> ModPath {
+fn module_of(rel: &Path) -> Vec<String> {
     let parts: Vec<String> = rel
         .components()
         .map(|c| c.as_os_str().to_string_lossy().into_owned())
         .collect();
-    let mut module = vec!["resident".to_string()];
+    let mut module = Vec::new();
     for (index, part) in parts.iter().enumerate() {
         if index + 1 == parts.len() {
             let stem = part.strip_suffix(".rs").unwrap_or(part);
@@ -51,38 +60,35 @@ fn module_of(rel: &Path) -> ModPath {
     }
     module
 }
-fn load_sources() -> (Vec<SourceFile>, BTreeSet<ModPath>) {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/resident");
+fn layer_dirs() -> Vec<String> {
+    let mut names: Vec<String> = fs::read_dir(src_root())
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.is_dir())
+        .filter_map(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
+        .filter(|n| layer_rank(n).is_some())
+        .collect();
+    names.sort();
+    names
+}
+fn load_sources() -> Vec<SourceFile> {
+    let root = src_root();
     let mut paths = Vec::new();
     collect(&root, &mut paths);
     let mut files = Vec::new();
-    let mut modules = BTreeSet::new();
     for path in paths {
         let rel = path.strip_prefix(&root).unwrap().to_path_buf();
-        if is_test_file(&rel) {
+        if rel.components().count() < 2 || is_test_file(&rel) {
             continue;
         }
-        let module = module_of(&rel);
-        modules.insert(module.clone());
         files
             .push(SourceFile {
                 rel: rel.to_string_lossy().replace('\\', "/"),
-                module,
+                module: module_of(&rel),
                 text: fs::read_to_string(&path).unwrap(),
             });
     }
-    (files, modules)
-}
-fn layer_number(segment: &str) -> Option<u32> {
-    let digits = segment.strip_prefix('l')?;
-    if digits.len() == 3 && digits.chars().all(|c| c.is_ascii_digit()) {
-        digits.parse().ok()
-    } else {
-        None
-    }
-}
-fn layer_of(module: &[String]) -> u32 {
-    module.iter().rev().find_map(|s| layer_number(s)).unwrap_or(u32::MAX)
+    files
 }
 fn blank(out: &mut String, c: char) {
     if c == '\n' {
@@ -350,9 +356,9 @@ fn expand_use(body: &str) -> Vec<Vec<String>> {
     expand(&tokens, &mut pos, &[], &mut out);
     out
 }
-fn resolve(path: &[String], source: &[String]) -> Option<ModPath> {
+fn resolve(path: &[String], source: &[String]) -> Option<Vec<String>> {
     let (head, tail) = path.split_first()?;
-    let (mut base, mut tail): (ModPath, &[String]) = match head.as_str() {
+    let (mut base, mut tail): (Vec<String>, &[String]) = match head.as_str() {
         "crate" => (Vec::new(), tail),
         "self" => (source.to_vec(), tail),
         "super" => {
@@ -367,28 +373,15 @@ fn resolve(path: &[String], source: &[String]) -> Option<ModPath> {
         tail = &tail[1..];
     }
     base.extend(tail.iter().cloned());
-    (base.first().map(String::as_str) == Some("resident")).then_some(base)
-}
-fn target_module(full: &[String], modules: &BTreeSet<ModPath>) -> Option<ModPath> {
-    (1..=full.len())
-        .rev()
-        .map(|k| full[..k].to_vec())
-        .find(|candidate| modules.contains(candidate))
-}
-fn violation(source: &[String], target: &[String]) -> Option<&'static str> {
-    if layer_of(target) > layer_of(source) {
-        return Some("higher layer");
-    }
-    None
+    Some(base)
 }
 fn line_at(text: &str, offset: usize) -> usize {
     text.as_bytes()[..offset].iter().filter(|b| **b == b'\n').count() + 1
 }
-fn analyze(
-    text: &str,
-    source: &[String],
-    modules: &BTreeSet<ModPath>,
-) -> Vec<(usize, ModPath, &'static str)> {
+fn analyze(text: &str, source: &[String]) -> Vec<(usize, Vec<String>)> {
+    let Some(own) = source.first().and_then(|s| layer_rank(s)) else {
+        return Vec::new();
+    };
     let cleaned = drop_cfg_test_items(&strip_comments_and_literals(text));
     let (uses, rest) = split_uses(&cleaned);
     let mut paths: Vec<(usize, Vec<String>)> = Vec::new();
@@ -404,82 +397,80 @@ fn analyze(
         let path = found.as_str().split("::").map(|s| s.trim().to_string()).collect();
         paths.push((line_at(&rest, found.start()), path));
     }
-    let mut found = Vec::new();
+    let mut violations = Vec::new();
     for (line, path) in paths {
         let Some(full) = resolve(&path, source) else {
             continue;
         };
-        let Some(target) = target_module(&full, modules) else {
-            continue;
-        };
-        if let Some(reason) = violation(source, &target) {
-            found.push((line, target, reason));
+        let target = full.first().and_then(|s| layer_rank(s));
+        if target.is_some_and(|rank| rank > own) {
+            violations.push((line, full));
         }
     }
-    found
+    violations
 }
 #[test]
-fn dependencies_never_point_upward() {
-    let (files, modules) = load_sources();
+fn higher_layers_import_only_from_lower_layers() {
+    let files = load_sources();
     assert!(! files.is_empty());
     let mut violations = Vec::new();
     for file in &files {
-        for (line, target, reason) in analyze(&file.text, &file.module, &modules) {
+        for (line, target) in analyze(&file.text, &file.module) {
             violations
                 .push(
                     format!(
-                        "{}:{line}: depends on {} ({reason})", file.rel, target
-                        .join("::")
+                        "{}:{line}: layer `{}` depends on higher layer via {}", file.rel,
+                        file.module[0], target.join("::")
                     ),
                 );
         }
     }
     violations.sort();
     violations.dedup();
-    assert!(violations.is_empty(), "upward dependencies:\n{}", violations.join("\n"));
-}
-#[test]
-fn layer_numbers_decrease_with_depth() {
-    let (_, modules) = load_sources();
-    let mut violations = Vec::new();
-    for module in &modules {
-        let numbers: Vec<u32> = module.iter().filter_map(|s| layer_number(s)).collect();
-        if numbers.windows(2).any(|w| w[0] <= w[1]) {
-            violations.push(module.join("::"));
-        }
-    }
     assert!(
-        violations.is_empty(), "layer numbers must strictly decrease:\n{}", violations
-        .join("\n")
+        violations.is_empty(), "{} upward dependencies:\n{}", violations.len(),
+        violations.join("\n")
     );
 }
-fn path_of(text: &str) -> ModPath {
+#[test]
+fn layers_form_a_contiguous_sequence_starting_at_a() {
+    let names = layer_dirs();
+    assert!(! names.is_empty());
+    let expected: Vec<String> = ('a'..)
+        .take(names.len())
+        .map(|c| c.to_string())
+        .collect();
+    assert_eq!(names, expected);
+}
+#[test]
+fn every_layer_directory_is_declared_in_lib() {
+    let lib = fs::read_to_string(src_root().join("lib.rs")).unwrap();
+    let declared = strip_comments_and_literals(&lib);
+    for name in layer_dirs() {
+        let declaration = Regex::new(&format!(r"\bmod\s+{name}\s*;")).unwrap();
+        assert!(
+            declaration.is_match(& declared), "layer `{name}` is not declared in lib.rs"
+        );
+    }
+}
+fn path_of(text: &str) -> Vec<String> {
     text.split("::").map(str::to_string).collect()
 }
-fn sample_modules() -> BTreeSet<ModPath> {
-    [
-        "resident",
-        "resident::l130",
-        "resident::l130::a",
-        "resident::l130::a::cpu",
-        "resident::l130::a::sibling",
-        "resident::l130::l120",
-        "resident::l130::l120::manager",
-        "resident::l130::l120::l110",
-        "resident::l130::l120::l110::a",
-        "resident::l130::l120::l110::a::engine",
-        "resident::l130::l120::l110::l100",
-        "resident::l130::l120::l110::l100::planner",
-    ]
-        .iter()
-        .map(|s| path_of(s))
+fn targets(source: &str, text: &str) -> Vec<String> {
+    analyze(text, &path_of(source))
+        .into_iter()
+        .map(|(_, target)| target.join("::"))
         .collect()
 }
-fn targets(source: &str, text: &str) -> Vec<String> {
-    analyze(text, &path_of(source), &sample_modules())
-        .into_iter()
-        .map(|(_, target, _)| target.join("::"))
-        .collect()
+#[test]
+fn layer_ranks_follow_the_alphabet() {
+    assert_eq!(layer_rank("a"), Some(0));
+    assert_eq!(layer_rank("b"), Some(1));
+    assert_eq!(layer_rank("s"), Some(18));
+    assert_eq!(layer_rank("ab"), None);
+    assert_eq!(layer_rank("A"), None);
+    assert_eq!(layer_rank(""), None);
+    assert_eq!(layer_rank("std"), None);
 }
 #[test]
 fn use_trees_are_expanded() {
@@ -491,63 +482,60 @@ fn use_trees_are_expanded() {
     );
 }
 #[test]
-fn detector_accepts_downward_and_sibling_dependencies() {
-    let cpu = "resident::l130::a::cpu";
-    assert!(
-        targets(cpu, "use crate::resident::l130::l120::manager::LazyIndex;").is_empty()
-    );
-    assert!(targets(cpu, "use super::sibling::Thing;").is_empty());
-    assert!(targets(cpu, "use super::super::l120::manager::Manager;").is_empty());
-    let engine = "resident::l130::l120::l110::a::engine";
-    assert!(
-        targets(engine,
-        "use crate::resident::l130::l120::l110::{self, l100::planner::Plan};").is_empty()
-    );
+fn detector_accepts_own_and_lower_layers() {
+    let text = "use crate::a::x::X;\nuse crate::b::y::Y;\nuse crate::c::z::Z;\n";
+    assert!(targets("c::foo", text).is_empty());
+    assert!(targets("c::foo::a::bar", text).is_empty());
+    assert!(targets("a::foo", "use crate::a::bar::Bar;").is_empty());
 }
 #[test]
-fn detector_flags_upward_dependencies() {
-    let manager = "resident::l130::l120::manager";
-    assert_eq!(
-        targets(manager, "use crate::resident::l130::a::cpu::Thing;"),
-        vec!["resident::l130::a::cpu"]
-    );
-    assert_eq!(
-        targets(manager,
-        "use crate::resident::l130::{a::cpu::Thing, l120::manager as own};"),
-        vec!["resident::l130::a::cpu"]
-    );
-    assert_eq!(
-        targets(manager, "fn f() { let _ = crate::resident::l130::a::cpu::build(); }"),
-        vec!["resident::l130::a::cpu"]
-    );
-    assert_eq!(
-        targets("resident::l130::l120::l110::l100::planner",
-        "use crate::resident::l130::l120::l110::a::engine::E;"),
-        vec!["resident::l130::l120::l110::a::engine"]
-    );
+fn detector_flags_every_higher_layer() {
+    assert_eq!(targets("a::foo", "use crate::b::x::X;"), vec!["b::x::X"]);
+    assert_eq!(targets("b::foo", "use crate::r::x::X;"), vec!["r::x::X"]);
+    assert_eq!(targets("r::foo", "use crate::s::x::X;"), vec!["s::x::X"]);
+    assert!(targets("r::foo", "use crate::q::x::X;").is_empty());
 }
 #[test]
-fn detector_accepts_enclosing_modules_of_the_same_layer() {
-    let cpu = "resident::l130::a::cpu";
-    assert!(targets(cpu, "use super::*;").is_empty());
-    assert!(targets(cpu, "use super::Shared;").is_empty());
-    assert!(targets(cpu, "use crate::resident::l130::Shared;").is_empty());
+fn detector_flags_only_the_higher_branches_of_use_trees() {
+    let text = "use crate::{a::X, e::Y, f::{g, h}};";
+    assert_eq!(targets("c::foo", text), vec!["e::Y", "f::g", "f::h"]);
+}
+#[test]
+fn detector_flags_reexports_and_inline_paths() {
+    assert_eq!(targets("b::foo", "pub(crate) use crate::c::X;"), vec!["c::X"]);
+    assert_eq!(targets("b::foo", "fn f() { crate::d::run(); }"), vec!["d::run"]);
+    assert!(targets("b::foo", "fn f() { crate::a::run(); }").is_empty());
+}
+#[test]
+fn detector_resolves_relative_paths() {
+    assert!(targets("c::foo", "use super::d::X;").is_empty());
+    assert!(targets("c::foo", "use self::d::X;").is_empty());
+    assert_eq!(targets("c", "use super::d::X;"), vec!["d::X"]);
+    assert_eq!(targets("c::foo", "use super::super::d::X;"), vec!["d::X"]);
+    assert!(targets("c::foo", "use super::super::a::X;").is_empty());
+}
+#[test]
+fn detector_ignores_foreign_paths_and_files_outside_layers() {
+    assert!(
+        targets("c::foo", "use std::collections::BTreeMap;\nuse tokio::sync::Mutex;")
+        .is_empty()
+    );
+    assert!(targets("c::foo", "use d::X;").is_empty());
+    assert!(targets("lib", "use crate::s::X;").is_empty());
 }
 #[test]
 fn detector_ignores_comments_literals_and_test_items() {
-    let text = "
-// use crate::resident::l130::a::cpu::X;
-/* use crate::resident::l130::a::cpu::X; */
-const S: &str = \"crate::resident::l130::a::cpu::X\";
-#[cfg(test)]
-mod tests {
-    use crate::resident::l130::a::cpu::X;
+    let text = concat!(
+        "// use crate::d::X;\n", "/* use crate::d::X; */\n",
+        "const S: &str = \"crate::d::X\";\n",
+        "const R: &str = r#\"use crate::d::X;\"#;\n", "#[cfg(test)]\n",
+        "use crate::d::X;\n", "#[cfg(test)]\n", "mod tests {\n    use crate::d::X;\n}\n",
+    );
+    assert!(targets("c::foo", text).is_empty());
 }
-#[cfg(test)]
-#[path = \"test/manager.rs\"]
-mod tests;
-#[cfg(test)]
-use crate::resident::l130::a::cpu::{X, Y};
-";
-    assert!(targets("resident::l130::l120::manager", text).is_empty());
+#[test]
+fn detector_reports_the_line_of_the_dependency() {
+    let found = analyze("use crate::a::X;\n\nuse crate::d::Y;\n", &path_of("c::foo"));
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].0, 3);
 }
