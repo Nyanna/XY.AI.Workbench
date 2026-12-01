@@ -130,6 +130,37 @@ fn member_attributes_contribute_to_the_member_gate_only() {
     assert_eq!(collected.objects[1].gate.as_deref(), Some("unix"));
 }
 #[test]
+fn cfg_alternatives_of_one_member_share_one_object() {
+    let collected = collect(
+        "impl S {\n    #[cfg(unix)]\n    fn f(&self) { a(); }\n    #[cfg(not(unix))]\n    fn f(&self) { b(); }\n}",
+    );
+    let members: Vec<_> = collected
+        .objects
+        .iter()
+        .filter(|l| l.object.name == "impl S::f")
+        .collect();
+    assert_eq!(members.len(), 1);
+    let member = members[0];
+    assert_eq!(member.gate.as_deref(), Some("any(unix, not(unix))"));
+    assert!(member.object.body.contains("#[cfg(unix)]"));
+    assert!(member.object.body.contains("#[cfg(not(unix))]"));
+    assert!(member.object.dependencies.contains(& "a".to_string()));
+    assert!(member.object.dependencies.contains(& "b".to_string()));
+    assert_eq!(collected.members.len(), 1);
+    let file = syn::parse_file(&member.object.body).unwrap();
+    assert_eq!(file.items.len(), 1);
+}
+#[test]
+fn an_ungated_alternative_removes_the_member_gate() {
+    let collected = collect("impl S { #[cfg(unix)] fn f() {} fn f() {} }");
+    let member = collected
+        .objects
+        .iter()
+        .find(|l| l.object.name == "impl S::f")
+        .unwrap();
+    assert_eq!(member.gate, None);
+}
+#[test]
 fn trait_impl_node_names_trait_and_target_and_depends_on_both() {
     let collected = collect("impl Contract for &Target {}");
     assert_eq!(names(& collected), vec!["impl Contract for &Target"]);

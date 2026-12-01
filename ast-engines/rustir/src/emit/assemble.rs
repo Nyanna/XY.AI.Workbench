@@ -128,8 +128,9 @@ fn member_item(body: &str) -> Option<String> {
         return None;
     };
     let source = Source::new(body);
-    let span = block.items.first()?.span();
-    Some(body[source.start_of(span)..source.end_of(span)].to_string())
+    let first = block.items.first()?.span();
+    let last = block.items.last()?.span();
+    Some(body[source.start_of(first)..source.end_of(last)].to_string())
 }
 fn merge_trait_impl(node: &Object, head: &str, members: &[&Object]) -> Option<Object> {
     let mut items = Vec::new();

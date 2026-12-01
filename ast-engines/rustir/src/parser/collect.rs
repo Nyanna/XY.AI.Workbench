@@ -144,6 +144,7 @@ fn collect_impl(
             });
     }
     let target = impl_target(block);
+    let opening = format!("{head} {{\n");
     for (index, item) in block.items.iter().enumerate() {
         let (ident, kind) = describe_member(item, index);
         let name = format!("{owner}::{ident}");
@@ -152,18 +153,37 @@ fn collect_impl(
         names.insert(owner.clone());
         let mut member_gates = gates.to_vec();
         member_gates.extend(cfg_predicates(member_attributes(item)));
+        let text = span_text(source, item.span());
+        let gate = join_gates(&member_gates);
+        let alternative = out
+            .objects
+            .iter_mut()
+            .find(|located| {
+                located.object.name == name && located.file == file
+                    && located.object.body.starts_with(&opening)
+            });
+        if let Some(existing) = alternative {
+            existing.object.body = append_item(&existing.object.body, &text);
+            let mut merged: BTreeSet<String> = existing
+                .object
+                .dependencies
+                .drain(..)
+                .collect();
+            merged.extend(names);
+            existing.object.dependencies = merged.into_iter().collect();
+            existing.gate = either_gate(existing.gate.take(), gate);
+            continue;
+        }
         out.objects
             .push(Located {
                 object: Object {
                     name: name.clone(),
                     kind,
-                    body: format!(
-                        "{head} {{\n    {}\n}}", span_text(source, item.span())
-                    ),
+                    body: format!("{opening}    {text}\n}}"),
                     dependencies: names.into_iter().collect(),
                 },
                 file: file.to_path_buf(),
-                gate: join_gates(&member_gates),
+                gate,
             });
         out.members
             .push(Member {
@@ -173,6 +193,17 @@ fn collect_impl(
                 target: target.clone(),
                 inherent: block.trait_.is_none(),
             });
+    }
+}
+fn append_item(body: &str, item: &str) -> String {
+    let open = body.strip_suffix("\n}").unwrap_or(body);
+    format!("{open}\n\n    {item}\n}}")
+}
+fn either_gate(first: Option<String>, second: Option<String>) -> Option<String> {
+    match (first, second) {
+        (Some(a), Some(b)) if a == b => Some(a),
+        (Some(a), Some(b)) => Some(format!("any({a}, {b})")),
+        _ => None,
     }
 }
 fn impl_name(source: &str, block: &ItemImpl) -> String {

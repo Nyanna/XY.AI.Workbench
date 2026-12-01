@@ -93,10 +93,6 @@ impl MmapAdvisor {
         }
         Ok(())
     }
-    #[cfg(not(target_os = "linux"))]
-    fn advise_cold(&self, _range: PageRange) -> Result<(), AdviceError> {
-        Ok(())
-    }
 }
 impl AdviceTarget for MmapAdvisor {
     fn len(&self) -> u64 {
