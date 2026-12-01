@@ -43,7 +43,7 @@ fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 fn sources() -> (PathBuf, Vec<PathBuf>) {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/resident");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut files = Vec::new();
     collect(&root, &mut files);
     (root, files)

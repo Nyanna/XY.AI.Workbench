@@ -4,8 +4,6 @@ pub(crate) mod mirrored_index;
 pub(crate) mod proc;
 pub(crate) mod slot_updates;
 pub(crate) mod cpu_runner_fn;
-#[cfg(target_arch = "aarch64")]
-pub(crate) mod dot_cpu_compute_a;
 pub(crate) mod execute_embedding_batch;
 pub(crate) mod impl_batch_runner_for_cpu_runner;
 pub(crate) mod impl_clone_for_late_sink;
@@ -49,5 +47,3 @@ pub(crate) mod impl_table_publisher_apply_with_mapping;
 pub(crate) mod impl_task_planner_for_planner;
 pub(crate) mod impl_task_planner_for_planner_handle;
 pub(crate) mod impl_vram_manager_stage_weights;
-#[cfg(target_arch = "aarch64")]
-pub(crate) mod sq_dist_cpu_compute_a;

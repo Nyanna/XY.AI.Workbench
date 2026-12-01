@@ -59,7 +59,7 @@ fn leaks(sig: &str) -> bool {
 }
 #[test]
 fn public_api_is_free_of_tensors_and_pointers() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/resident");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut files = Vec::new();
     sources(&root, &mut files);
     assert!(! files.is_empty());
