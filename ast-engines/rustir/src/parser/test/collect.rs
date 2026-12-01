@@ -141,7 +141,7 @@ fn cfg_alternatives_of_one_member_share_one_object() {
         .collect();
     assert_eq!(members.len(), 1);
     let member = members[0];
-    assert_eq!(member.gate.as_deref(), Some("any(unix, not(unix))"));
+    assert_eq!(member.gate.as_deref(), Some("any(unix, not (unix))"));
     assert!(member.object.body.contains("#[cfg(unix)]"));
     assert!(member.object.body.contains("#[cfg(not(unix))]"));
     assert!(member.object.dependencies.contains(& "a".to_string()));

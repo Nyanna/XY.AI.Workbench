@@ -82,17 +82,15 @@ fn trait_impl_members_merge_into_one_block() {
 }
 #[test]
 fn trait_impl_member_with_several_items_keeps_all_of_them() {
-    let mut project = trait_impl();
-    project
-        .objects
-        .insert(
-            object(
-                "impl Tr for Foo::a",
-                ObjectKind::Function,
-                "impl Tr for Foo {\n    #[cfg(unix)]\n    fn a(&self) {}\n\n    #[cfg(not(unix))]\n    fn a(&self) { x(); }\n}",
-                &["X", "impl Tr for Foo"],
-            ),
-        );
+    let project = project(
+        vec![
+            object("impl Tr for Foo", ObjectKind::Impl, "impl Tr for Foo {}", & ["Foo",
+            "Tr"]), object("impl Tr for Foo::a", ObjectKind::Function,
+            "impl Tr for Foo {\n    #[cfg(unix)]\n    fn a(&self) {}\n\n    #[cfg(not(unix))]\n    fn a(&self) { x(); }\n}",
+            & ["impl Tr for Foo"],),
+        ],
+        &[("impl Tr for Foo::a", "impl Tr for Foo")],
+    );
     let assembled = assemble(&project);
     let block = assembled.objects.get("impl Tr for Foo").unwrap();
     assert!(block.body.contains("#[cfg(unix)]"));
