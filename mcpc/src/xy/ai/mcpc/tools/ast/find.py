@@ -202,7 +202,7 @@ class FindItemError(ItemError):
 
 class FindBatchResult(BatchResult[FileNodes, FindItemError]):
     """One :class:`FileNodes` per input path."""
-AST_FIND_DESCRIPTION = 'Filter the AST-node tree of a list of files by type, name, id, line range, parent type, text substring or regexp (grep). Returns matches per file with their full source. Use this when looking up content without IDs or when retrieving the whole node for a term.'
+AST_FIND_DESCRIPTION = 'Filter the AST-node tree of a list of files by type, name, id, line range, parent type, text substring or regexp (grep). Returns matches per file with their full source. Use this when looking up content within known files, without IDs, or when retrieving the whole node for a term.'
 
 class FindNodesTool(ToolDefinition):
     name = 'ast_find'

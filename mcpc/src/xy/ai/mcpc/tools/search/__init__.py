@@ -467,7 +467,7 @@ def search(items: list[SearchItem], *, with_nodes: bool=False) -> SearchBatchRes
 def _check_intent(intent: str) -> None:
     if intent not in _INTENTS:
         raise SearchError(f'Invalid intent {intent!r}; expected one of {', '.join(_INTENTS)}.')
-SEARCH_DESCRIPTION = 'Run one or more independent searches with an extended regular expression, for a batch of items. Always use the file/dir include and exclude masks.'
+SEARCH_DESCRIPTION = 'Run one or more independent searches with an extended regular expression, for a batch of items. Always use the file/dir include and exclude masks. Within a known file use `ast_find`.'
 
 class SearchTool(ToolDefinition):
     name = 'search'
