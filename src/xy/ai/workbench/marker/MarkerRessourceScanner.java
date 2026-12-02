@@ -297,14 +297,19 @@ public class MarkerRessourceScanner implements IResourceChangeListener, IResourc
     return mode == OutputMode.Append || mode == OutputMode.Chat;
   }
 
-  private boolean shouldAutoFollow(ITextEditor editor, IDocument doc) {
+  public boolean shouldAutoFollow(ITextEditor editor, IDocument doc) {
     if (editor == null)
       return false;
     ISelection selection = editor.getSelectionProvider().getSelection();
     if (!(selection instanceof ITextSelection))
       return false;
     ITextSelection tsel = (ITextSelection) selection;
-    return tsel.getOffset() >= doc.getLength() - 1;
+    try {
+      int lastLine = doc.getLineOfOffset(doc.getLength());
+      return doc.getLineOfOffset(tsel.getOffset()) == lastLine && doc.getLineOfOffset(tsel.getOffset() + tsel.getLength()) == lastLine;
+    } catch (BadLocationException e) {
+      return false;
+    }
   }
 
   /**

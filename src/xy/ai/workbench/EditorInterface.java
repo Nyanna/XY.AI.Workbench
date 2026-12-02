@@ -109,17 +109,20 @@ public class EditorInterface implements IEditorInterface {
         IDocument doc = textEditor.getDocumentProvider().getDocument(textEditor.getEditorInput());
         ISelection selection = textEditor.getSelectionProvider().getSelection();
         ITextSelection tsel = selection instanceof ITextSelection ? (ITextSelection) selection : null;
+        boolean follow = markerScanner.shouldAutoFollow(textEditor, doc);
         try {
           String tag = generateTag(req);
           switch(outputMode) {
             case Chat:
               String replace = String.format("\n%s\n%s\n%s\n", AGENT, tag, USER);
               doc.replace(doc.getLength(), 0, replace);
-              exec.asyncExec(() -> textEditor.selectAndReveal(doc.getLength(), 0));
+              if (follow)
+                exec.asyncExec(() -> textEditor.selectAndReveal(doc.getLength(), 0));
               break;
             case Append:
               doc.replace(doc.getLength(), 0, "\n" + tag);
-              exec.asyncExec(() -> textEditor.selectAndReveal(doc.getLength(), 0));
+              if (follow)
+                exec.asyncExec(() -> textEditor.selectAndReveal(doc.getLength(), 0));
               break;
             case Replace:
               if (tsel != null)
