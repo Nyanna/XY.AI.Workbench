@@ -1,0 +1,5 @@
+{
+  "commands": {
+    "build": {"script": "build.sh", "spill_to_disk": false}
+  }
+}
