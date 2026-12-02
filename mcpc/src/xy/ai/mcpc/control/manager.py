@@ -65,7 +65,7 @@ class _PendingItem:
     def to_dict(self) -> dict[str, Any]:
         item: dict[str, Any] = {'id': self.id}
         if self.arguments is not None:
-            item['toolName'] = self.tool_name
+            item['tool'] = self.tool_name
             item['arguments'] = _reason_last(self.arguments)
         if self.result is not None:
             item['result'] = self.result
