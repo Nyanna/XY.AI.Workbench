@@ -1,0 +1,41 @@
+use crate::a::embedding_mode::EmbeddingMode;
+use crate::a::index_id::IndexId;
+use crate::a::model_id::ModelId;
+use crate::a::scoring::Scoring;
+use crate::t::index_write_request::IndexWriteRequest;
+use std::clone::Clone;
+use std::cmp::PartialEq;
+use std::option::Option;
+use std::string::String;
+use std::vec::Vec;
+
+/// Task data of the resident engine.
+///
+/// Operation I/O contract. `rows` comes from the input (texts, token sequences, write-plan
+/// entries); `dim` comes from `OperationParams::dimension` and, for steps without one, from the
+/// `ModelDescriptor::dimension` of the step's model. Floats are row-major.
+///
+/// | Operation       | Input                                  | Output                                        |
+/// |-----------------|----------------------------------------|-----------------------------------------------|
+/// | Tokenization    | `Ram(TextList)`                        | `Ram(TokenSequences)`, `OperationConfig::prefix` prepended, at most `max_seq_len` tokens |
+/// | Embedding       | `Ram(TokenSequences)`                  | `Device(..)` if `!materialize`, else `Ram(Floats)` rows×dim, already pooled and normalized as the model descriptor requires |
+/// | Pooling         | Embedding output                       | rows×dim; identity on pooled rows             |
+/// | L2Normalization | Pooling output                         | rows×dim, unit length; idempotent             |
+/// | DeviceToRam     | `Device(..)`                           | `Ram(Floats)`                                 |
+/// | IndexWrite      | `Ram(Floats)` rows×dim, rows = entries | `Ram(HitList)` with `(EntryId, 0.0)` per row  |
+/// | Similarity      | `Ram(Floats)` dim (one query)          | `Ram(HitList)`, every candidate, rank order   |
+/// | TopK            | `Ram(HitList)`                         | `Ram(HitList)`, rank order, at most `top_k`   |
+///
+/// The encoders fuse pooling and normalization, which is why their output is already rows×dim.
+/// Rank order: score descending, ties by entry id ascending, NaN last. Steps with
+/// `materialize == true` never emit `Device(..)`.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum ResidentTask {
+    Embed {
+        texts: Vec<String>,
+        mode: EmbeddingMode,
+        model: ModelId,
+        target: Option<IndexWriteRequest>,
+    },
+    Search { query: Vec<f32>, index: IndexId, model: ModelId, top_k: usize, scoring: Scoring },
+}

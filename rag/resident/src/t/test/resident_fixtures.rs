@@ -1,0 +1,14 @@
+#[path = "resident_fixtures/e5_descriptor.rs"]
+pub(crate) mod e5_descriptor;
+#[path = "resident_fixtures/e5_model.rs"]
+pub(crate) mod e5_model;
+#[path = "resident_fixtures/embed_task.rs"]
+pub(crate) mod embed_task;
+#[path = "resident_fixtures/plan_steps.rs"]
+pub(crate) mod plan_steps;
+#[path = "resident_fixtures/search_task.rs"]
+pub(crate) mod search_task;
+#[path = "resident_fixtures/task_handle.rs"]
+pub(crate) mod task_handle;
+#[path = "resident_fixtures/write_request.rs"]
+pub(crate) mod write_request;

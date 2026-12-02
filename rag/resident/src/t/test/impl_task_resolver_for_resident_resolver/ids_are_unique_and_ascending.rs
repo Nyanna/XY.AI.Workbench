@@ -1,0 +1,35 @@
+use crate::a::task_id::TaskId;
+use crate::h::task_resolver::TaskResolver;
+use crate::t::resident_fixtures::search_task::search_task;
+use crate::t::resident_fixtures::task_handle::task_handle;
+use crate::t::resident_resolver::ResidentResolver;
+use std::collections::HashSet;
+use std::sync::Arc;
+use std::thread;
+
+#[test]
+fn ids_are_unique_and_ascending() {
+    let resolver = ResidentResolver::new();
+    let data = search_task(1);
+    let task = task_handle(data.clone());
+    let (a, _) = resolver.resolve(&task, &data);
+    let (b, _) = resolver.resolve(&task, &data);
+    assert!(b > a);
+    let resolver = Arc::new(resolver);
+    let ids: Vec<TaskId> = (0..4)
+        .map(|_| {
+            let resolver = Arc::clone(&resolver);
+            thread::spawn(move || {
+                let data = search_task(1);
+                let task = task_handle(data.clone());
+                (0..50).map(|_| resolver.resolve(&task, &data).0).collect::<Vec<_>>()
+            })
+        })
+        .collect::<Vec<_>>()
+        .into_iter()
+        .flat_map(|h| h.join().unwrap())
+        .collect();
+    let unique: HashSet<TaskId> = ids.iter().copied().collect();
+    assert_eq!(unique.len(), ids.len());
+    assert!(!unique.contains(&a) && !unique.contains(&b));
+}

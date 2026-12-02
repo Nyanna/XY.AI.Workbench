@@ -9,7 +9,6 @@ use crate::i::step_payload::StepPayload;
 use std::marker::Send;
 use std::marker::Sync;
 use std::option::Option::Some;
-
 impl<D, T, E, V, R, OE> EngineBuilder<D, T, E, V, R, OE>
 where
     D: Send + 'static,
@@ -17,10 +16,11 @@ where
     E: Send + Sync + 'static,
     V: Send + 'static,
     R: Send + 'static,
-    OE: Send + 'static, {
+    OE: Send + 'static,
+{
     /// Optional. Sets `OpMeta::batch` of follow-up steps from their payload; without it the
     /// planned metadata is pushed unchanged.
-    fn batch_probe(mut self, f: BatchProbe<D, E>) -> Self {
+    pub(crate) fn batch_probe(mut self, f: BatchProbe<D, E>) -> Self {
         self.batch_probe = Some(f);
         self
     }
