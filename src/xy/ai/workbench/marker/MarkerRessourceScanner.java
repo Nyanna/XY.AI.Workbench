@@ -306,7 +306,7 @@ public class MarkerRessourceScanner implements IResourceChangeListener, IResourc
     ITextSelection tsel = (ITextSelection) selection;
     try {
       int lastLine = doc.getLineOfOffset(doc.getLength());
-      return doc.getLineOfOffset(tsel.getOffset()) == lastLine && doc.getLineOfOffset(tsel.getOffset() + tsel.getLength()) == lastLine;
+      return doc.getLineOfOffset(tsel.getOffset() + tsel.getLength()) == lastLine;
     } catch (BadLocationException e) {
       return false;
     }
@@ -352,17 +352,20 @@ public class MarkerRessourceScanner implements IResourceChangeListener, IResourc
     if (autoFollowListeners.containsKey(doc))
       return;
     IDocumentListener listener = new IDocumentListener() {
+      private boolean follow;
 
       @Override
       public void documentAboutToBeChanged(DocumentEvent event) {
-        // nothing to do
+        // Edits inside the last line (e.g. user typing) must not move the cursor.
+        follow = event.getOffset() + event.getLength() >= doc.getLength() && isAutoFollowModeEnabled() && shouldAutoFollow(editor, doc);
       }
 
       @Override
       public void documentChanged(DocumentEvent event) {
-        // Self-gating: only follow while the condition still holds.
-        if (isAutoFollowModeEnabled() && shouldAutoFollow(editor, doc))
+        if (follow) {
+          follow = false;
           tryMoveCursorToLastLineStart(editor, doc);
+        }
       }
     };
     doc.addDocumentListener(listener);
