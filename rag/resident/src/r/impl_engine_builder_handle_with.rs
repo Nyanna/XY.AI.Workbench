@@ -7,7 +7,6 @@ use std::convert::Into;
 use std::marker::Send;
 use std::marker::Sync;
 use std::string::String;
-
 impl<D, T, E, V, R, OE> EngineBuilder<D, T, E, V, R, OE>
 where
     D: Send + 'static,
@@ -15,10 +14,11 @@ where
     E: Send + Sync + 'static,
     V: Send + 'static,
     R: Send + 'static,
-    OE: Send + 'static, {
+    OE: Send + 'static,
+{
     /// Sub-engine handle created at `start` from the Engine's queues. `name` must equal the
     /// name of the handle's sub-engine.
-    fn handle_with(
+    pub(crate) fn handle_with(
         mut self,
         name: impl Into<String>,
         f: HandleFactory<D, T, E, V, R, OE>,

@@ -1,5 +1,5 @@
 # TODO
-
+- Tool loops und sessions mit deepseek
 - MCP Proxy für rustrover dynamisch anlegen können mit allen zielparametern wie script
   - direkt json als argumente übergeben
   - dynamischen schemavalidierung beim proxy

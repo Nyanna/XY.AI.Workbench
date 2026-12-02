@@ -5,6 +5,8 @@ Stufe 4a ist erledigt; Entwurf und Befunde: `project/turn_on/notes/04_cpu_design
 `04_cpu_executor.md` (Ziel, Stufen, Abnahme) – wo er vom Entwurf abweicht, gilt der Entwurf (W1–W6 unten).
 Ausgangslage Tests: 2723 bestanden, 3 ignoriert; in 4a wurde kein Code geändert.
 
+- Dokumente wurden angefügt
+
 ## Ziel
 
 Die CPU-Subengine führt alle Ops der Embedding- und Similarity-Kette für `ResidentStep =
@@ -143,3 +145,7 @@ Je Schlüssel: `ResourceSlot { key, requirements }` und ein `ResourceLoader`, de
   Vertragsänderung vorher als Frage melden.
 - Fragen an den Nutzer eigenständig formulieren (er hat nicht deinen Kontext): Hintergrund, Optionen, Empfehlung.
 - Jede Stufe endet mit grünem `runTests`, nicht weniger grünen Tests als vorher.
+
+[include](/home/user/xyan/xy.ai.workbench/rag/resident/project/turn_on/notes/04_cpu_design.md)
+
+[include](/home/user/xyan/xy.ai.workbench/rag/resident/project/turn_on/04_cpu_executor.md)
