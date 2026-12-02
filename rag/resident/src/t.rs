@@ -24,6 +24,7 @@ pub(crate) mod encode_runner;
 pub(crate) mod encode_vector;
 pub(crate) mod entry_id_for;
 pub(crate) mod floats_to_rows;
+pub(crate) mod gpu_shared_for;
 pub(crate) mod host_tensor;
 pub(crate) mod impl_batch_payload_for_engine_step;
 pub(crate) mod impl_batch_runner_for_encode_runner;
