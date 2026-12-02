@@ -106,6 +106,7 @@ pub(crate) mod load_report;
 pub(crate) mod lru_map;
 pub(crate) mod min_acquire_cc;
 pub(crate) mod min_bytes;
+pub(crate) mod extend_checksum;
 pub(crate) mod manager_error;
 pub(crate) mod manifest_error;
 pub(crate) mod map_error;
@@ -180,9 +181,9 @@ pub(crate) mod content_hash;
 pub(crate) mod content_hash_reader;
 pub(crate) mod derive_extensions;
 pub(crate) mod derive_params;
-#[cfg(any (target_arch = "x86" , target_arch = "x86_64"))]
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 pub(crate) mod detect_cpu_features_capability;
-#[cfg(not (any (target_arch = "x86" , target_arch = "x86_64")))]
+#[cfg(not(any(target_arch = "x86", target_arch = "x86_64")))]
 pub(crate) mod detect_cpu_features_capability_detection;
 pub(crate) mod from_lib_dtype;
 pub(crate) mod impl_arena_kind_all;

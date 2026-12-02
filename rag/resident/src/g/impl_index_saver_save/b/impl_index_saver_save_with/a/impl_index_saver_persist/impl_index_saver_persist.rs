@@ -54,7 +54,7 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::vec::Vec;
 use tracing::warn;
-
+use arrow::array::BinaryArray;
 impl IndexSaver {
     pub(crate) fn persist(
         &self,
@@ -96,9 +96,7 @@ impl IndexSaver {
         })
     }
 }
-
 pub(crate) const BATCH_ROWSIndexSave: usize = 4096;
-
 pub(crate) fn build_batch(
     schema: &SchemaRef,
     chunk: &[SnapshotEntry],
@@ -136,19 +134,18 @@ pub(crate) fn build_batch(
         Arc::new(UInt64Array::from_iter_values(chunk.iter().map(| e | e.data.source
         .char_start))), Arc::new(UInt64Array::from_iter_values(chunk.iter().map(| e | e
         .data.source.char_end))), Arc::new(UInt64Array::from_iter_values(chunk.iter()
-        .map(| e | e.data.checksum()))),
+        .map(| e | e.data.checksum()))), Arc::new(BinaryArray::from_iter_values(chunk
+        .iter().map(| e | e.data.source.extension.as_slice()))),
     ];
     RecordBatch::try_new(schema.clone(), columns)
         .map_err(|e| format!("cannot build batch: {e}"))
 }
-
 pub(crate) fn parent_dir(path: &Path) -> &Path {
     match path.parent() {
         Some(dir) if !dir.as_os_str().is_empty() => dir,
         _ => Path::new("."),
     }
 }
-
 pub(crate) fn remove_temp(tmp: &Path) {
     match fs::remove_file(tmp) {
         Ok(()) => {}
@@ -158,7 +155,6 @@ pub(crate) fn remove_temp(tmp: &Path) {
         }
     }
 }
-
 pub(crate) fn temp_pathIndex(path: &Path) -> Result<PathBuf, String> {
     let name = path
         .file_name()
@@ -167,8 +163,10 @@ pub(crate) fn temp_pathIndex(path: &Path) -> Result<PathBuf, String> {
     tmp_name.push(".tmp");
     Ok(path.with_file_name(tmp_name))
 }
-
-pub(crate) fn validateIndex(snapshot: &Snapshot, header: &IndexHeader) -> Result<(), String> {
+pub(crate) fn validateIndex(
+    snapshot: &Snapshot,
+    header: &IndexHeader,
+) -> Result<(), String> {
     let expected = header.vector_bytes();
     let mut previous: Option<EntryId> = None;
     for entry in &snapshot.entries {
@@ -204,7 +202,6 @@ pub(crate) fn validateIndex(snapshot: &Snapshot, header: &IndexHeader) -> Result
     }
     Ok(())
 }
-
 pub(crate) fn write_tempIndex(
     tmp: &Path,
     schema: &SchemaRef,
@@ -231,7 +228,6 @@ pub(crate) fn write_tempIndex(
     file.sync_all().map_err(|e| format!("fsync failed: {e}"))?;
     Ok((snapshot.entries.len() as u64, metadata.num_row_groups()))
 }
-
 pub(crate) fn writer_properties(
     config: &SaveConfig,
     snapshot: &Snapshot,

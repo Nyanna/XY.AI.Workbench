@@ -13,7 +13,7 @@ use std::iter::Iterator;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::vec::Vec;
-
+use arrow::array::BinaryArray;
 pub(crate) fn columns(rows: &[Row], dim: usize) -> Vec<ArrayRef> {
     let flat: Vec<f16> = rows
         .iter()
@@ -34,6 +34,7 @@ pub(crate) fn columns(rows: &[Row], dim: usize) -> Vec<ArrayRef> {
         .file.as_str()))), Arc::new(UInt64Array::from_iter_values(rows.iter().map(| r | r
         .start))), Arc::new(UInt64Array::from_iter_values(rows.iter().map(| r | r.end))),
         Arc::new(UInt64Array::from_iter_values(rows.iter().map(| r | r
-        .stored_checksum()))),
+        .stored_checksum()))), Arc::new(BinaryArray::from_iter_values(rows.iter().map(| _
+        | <& [u8] >::default()))),
     ]
 }

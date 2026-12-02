@@ -10,14 +10,14 @@ use crate::c::column_schema::column_schema;
 use arrow::datatypes::DataType;
 use std::iter::Iterator;
 use std::vec::Vec;
-
+use crate::a::col_meta_extension::COL_META_EXTENSION;
 #[test]
 fn column_schema_layout() {
     let s = column_schema(384).unwrap();
     let names: Vec<&str> = s.fields().iter().map(|f| f.name().as_str()).collect();
     assert_eq!(
         names, [COL_ENTRY_ID, COL_CHANGE_STAMP, COL_VECTOR, COL_TARGET_FILE,
-        COL_CHAR_START, COL_CHAR_END, COL_CHECKSUM]
+        COL_CHAR_START, COL_CHAR_END, COL_CHECKSUM, COL_META_EXTENSION]
     );
     assert!(s.fields().iter().all(| f | ! f.is_nullable()));
     assert_eq!(s.field(0).data_type(), & DataType::UInt64);
@@ -35,4 +35,5 @@ fn column_schema_layout() {
     for i in 4..7 {
         assert_eq!(s.field(i).data_type(), & DataType::UInt64);
     }
+    assert_eq!(s.field(7).data_type(), & DataType::Binary);
 }

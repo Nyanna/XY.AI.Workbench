@@ -11,12 +11,11 @@ use crate::g::impl_index_saver_save::b::impl_index_saver_save_with::a::impl_inde
 use crate::g::impl_index_saver_save::b::impl_index_saver_save_with::a::impl_index_saver_persist::a::impl_index_header_column_schema::tests::fingerprint_index::fingerprintIndex;
 #[cfg(test)]
 use crate::g::impl_index_saver_save::b::impl_index_saver_save_with::a::impl_index_saver_persist::a::impl_index_header_column_schema::tests::header_index::headerIndex;
-
 #[test]
 fn from_descriptor_derives_fields() {
     let d = descriptorIndex();
     let h = headerIndex();
-    assert_eq!(h.schema_version, 1);
+    assert_eq!(h.schema_version, 2);
     assert_eq!(h.max_stamp, 0);
     assert_eq!(h.hash_algorithm, HashAlgorithm::Fast64);
     assert_eq!(h.hash_version, 1);

@@ -42,6 +42,7 @@ pub(crate) mod col_char_end;
 pub(crate) mod col_char_start;
 pub(crate) mod col_checksum;
 pub(crate) mod col_entry_id;
+pub(crate) mod col_meta_extension;
 pub(crate) mod col_target_file;
 pub(crate) mod col_vector;
 pub(crate) mod completed;
@@ -395,7 +396,7 @@ pub(crate) mod f32_to_bf16_bits_float;
 pub(crate) mod f32_to_f16_bits_float;
 pub(crate) mod fnv1a64_extend;
 pub(crate) mod lock;
-#[cfg(not (target_os = "linux"))]
+#[cfg(not(target_os = "linux"))]
 pub(crate) mod lower_priority_background_pool;
 pub(crate) mod outside;
 pub(crate) mod padded_len;

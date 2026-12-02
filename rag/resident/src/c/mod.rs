@@ -125,6 +125,7 @@ pub(crate) mod contiguous_strides;
 pub(crate) mod copy_into;
 pub(crate) mod decode_meta;
 pub(crate) mod encode_meta_parts;
+pub(crate) mod encode_meta_extended;
 pub(crate) mod entry_ref_fn;
 pub(crate) mod extend_normalizer;
 pub(crate) mod fp16;

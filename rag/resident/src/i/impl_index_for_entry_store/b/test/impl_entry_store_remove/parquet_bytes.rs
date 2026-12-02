@@ -27,7 +27,7 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::vec::Vec;
-
+use arrow::array::BinaryArray;
 pub(crate) fn parquet_bytes(rows: &[FileRow], max_stamp: u64) -> Vec<u8> {
     let flat: Vec<f16> = rows
         .iter()
@@ -39,10 +39,10 @@ pub(crate) fn parquet_bytes(rows: &[FileRow], max_stamp: u64) -> Vec<u8> {
         })
         .collect();
     let list = FixedSizeListArray::try_new(
-        Arc::new(Field::new("item", DataType::Float16, false)),
-        DIMEntry as i32,
-        Arc::new(Float16Array::from(flat)),
-        None,
+            Arc::new(Field::new("item", DataType::Float16, false)),
+            DIMEntry as i32,
+            Arc::new(Float16Array::from(flat)),
+            None,
         )
         .unwrap();
     let columns: Vec<ArrayRef> = vec![
@@ -52,7 +52,8 @@ pub(crate) fn parquet_bytes(rows: &[FileRow], max_stamp: u64) -> Vec<u8> {
         .source.0.as_str()),)), Arc::new(UInt64Array::from_iter_values(rows.iter().map(|
         r | r.source.1))), Arc::new(UInt64Array::from_iter_values(rows.iter().map(| r | r
         .source.2))), Arc::new(UInt64Array::from_iter_values(rows.iter().map(| r | r
-        .stored_checksum()),)),
+        .stored_checksum()),)), Arc::new(BinaryArray::from_iter_values(rows.iter().map(|
+        _ | <& [u8] >::default()))),
     ];
     let schema = Arc::new(column_schema(DIMEntry).unwrap());
     let kv: Vec<KeyValue> = headerEntry()

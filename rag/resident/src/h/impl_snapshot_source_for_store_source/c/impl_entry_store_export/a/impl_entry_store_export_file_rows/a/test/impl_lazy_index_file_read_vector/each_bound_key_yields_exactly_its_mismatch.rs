@@ -37,13 +37,12 @@ use std::convert::Into;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-
 #[test]
 fn each_bound_key_yields_exactly_its_mismatch() {
     let d = decoder();
     let other_fp = TokenizerFingerprint::new(TOKENIZER_FP_ALGORITHM, 1);
     let cases: Vec<(&str, String)> = vec![
-        (KEY_SCHEMA_VERSION, "2".into()), (KEY_HASH_ALGORITHM, "fast_128_bit".into()),
+        (KEY_SCHEMA_VERSION, "3".into()), (KEY_HASH_ALGORITHM, "fast_128_bit".into()),
         (KEY_HASH_VERSION, "3".into()), (KEY_MODEL_ID, "other".into()),
         (KEY_MODEL_REVISION, "rev-2".into()), (KEY_POOLING, "per_token".into()),
         (KEY_NORMALIZATION, "none".into()), (KEY_QUERY_PREFIX, "q".into()),

@@ -30,12 +30,11 @@ use crate::g::impl_index_saver_save::b::impl_index_saver_save_with::a::impl_inde
 use std::clone::Clone;
 use std::ops::Index;
 use std::string::ToString;
-
 #[test]
 fn binding_reports_each_deviating_key_in_order() {
     let expected = headerIndex();
     let mut file = expected.clone();
-    file.schema_version = 2;
+    file.schema_version = 3;
     file.hash_algorithm = HashAlgorithm::Fast128;
     file.hash_version = 3;
     file.model_id = "other".to_string();
@@ -56,8 +55,8 @@ fn binding_reports_each_deviating_key_in_order() {
         KEY_QUERY_PREFIX, KEY_PASSAGE_PREFIX, KEY_STORAGE_DTYPE, KEY_MAX_SEQ_LEN,
         KEY_TOKENIZER_FINGERPRINT, KEY_PREPROCESSING_ID]
     );
-    assert_eq!(m[0].expected, "1");
-    assert_eq!(m[0].found, "2");
+    assert_eq!(m[0].expected, "2");
+    assert_eq!(m[0].found, "3");
     assert_eq!(m[3].expected, expected.model_id);
     assert_eq!(m[3].found, "other");
 }

@@ -13,7 +13,6 @@ use crate::f::impl_format_decoder_for_parquet_decoder::a::vector_column::VectorC
 use crate::d::batch_error::batch_error;
 use crate::f::impl_format_decoder_for_parquet_decoder::a::checked_add::checked_add;
 use crate::d::column::column;
-use crate::c::encode_meta_parts::encode_meta_parts;
 use crate::f::impl_format_decoder_for_parquet_decoder::a::group_rows::group_rows;
 use crate::d::load_metadata::load_metadata;
 use crate::d::open_reader::open_reader::open_reader;
@@ -31,7 +30,9 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-
+use crate::a::col_meta_extension::COL_META_EXTENSION;
+use arrow::array::BinaryArray;
+use crate::c::encode_meta_extended::encode_meta_extended;
 impl ParquetDecoder {
     pub(crate) fn decode_rows_inner(
         &self,
@@ -41,10 +42,11 @@ impl ParquetDecoder {
         end: u64,
     ) -> Result<DecodedBatch, DecodeError> {
         if start > end || end > info.rows {
-            return Err(DecodeError::Data(format!(
-                "row range {start}..{end} outside of {} rows",
-                info.rows
-            )));
+            return Err(
+                DecodeError::Data(
+                    format!("row range {start}..{end} outside of {} rows", info.rows),
+                ),
+            );
         }
         if start == end {
             return Ok(DecodedBatch {
@@ -66,14 +68,23 @@ impl ParquetDecoder {
             cursor = group_end;
         }
         let Some(mut position) = first_row.filter(|_| cursor >= end) else {
-            return Err(DecodeError::Data(format!(
-                "row range {start}..{end} outside of the {cursor} rows in the file"
-            )));
+            return Err(
+                DecodeError::Data(
+                    format!(
+                        "row range {start}..{end} outside of the {cursor} rows in the file"
+                    ),
+                ),
+            );
         };
-
         let roots = root_indices(
             &meta,
-            &[COL_VECTOR, COL_TARGET_FILE, COL_CHAR_START, COL_CHAR_END],
+            &[
+                COL_VECTOR,
+                COL_TARGET_FILE,
+                COL_CHAR_START,
+                COL_CHAR_END,
+                COL_META_EXTENSION,
+            ],
         )?;
         let reader = open_reader(bytes, &meta, groups, &roots)?;
         let wanted = usize::try_from(end - start)
@@ -82,7 +93,6 @@ impl ParquetDecoder {
         let mut vectors = Vec::with_capacity(capacity);
         let mut metas = Vec::with_capacity(capacity);
         let mut buffer = Vec::with_capacity(self.expected.vector_bytes());
-
         for batch in reader {
             let batch = batch.map_err(batch_error)?;
             let rows = batch.num_rows() as u64;
@@ -93,15 +103,22 @@ impl ParquetDecoder {
                 let files = column::<StringArray>(&batch, COL_TARGET_FILE)?;
                 let starts = column::<UInt64Array>(&batch, COL_CHAR_START)?;
                 let ends = column::<UInt64Array>(&batch, COL_CHAR_END)?;
+                let extensions = column::<BinaryArray>(&batch, COL_META_EXTENSION)?;
                 for row in (low - position) as usize..(high - position) as usize {
                     buffer.clear();
                     vector.append(row, &mut buffer)?;
                     vectors.push(SharedBytes::from(buffer.as_slice()));
-                    metas.push(SharedBytes::from(encode_meta_parts(
-                        files.value(row),
-                        starts.value(row),
-                        ends.value(row),
-                    )));
+                    metas
+                        .push(
+                            SharedBytes::from(
+                                encode_meta_extended(
+                                    files.value(row),
+                                    starts.value(row),
+                                    ends.value(row),
+                                    extensions.value(row),
+                                ),
+                            ),
+                        );
                 }
             }
             position = checked_add(position, rows)?;
@@ -110,10 +127,11 @@ impl ParquetDecoder {
             }
         }
         if vectors.len() != wanted {
-            return Err(DecodeError::Data(format!(
-                "decoded {} rows, expected {wanted}",
-                vectors.len()
-            )));
+            return Err(
+                DecodeError::Data(
+                    format!("decoded {} rows, expected {wanted}", vectors.len()),
+                ),
+            );
         }
         Ok(DecodedBatch { vectors, metas })
     }

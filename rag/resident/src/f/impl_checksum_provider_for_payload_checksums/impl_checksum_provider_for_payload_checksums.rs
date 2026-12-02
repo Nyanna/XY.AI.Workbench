@@ -15,20 +15,23 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-
+use crate::b::extend_checksum::extend_checksum;
 impl ChecksumProvider for PayloadChecksums {
     fn checksum(&self, _id: EntryId, vector: &[u8], meta: &[u8]) -> Result<u64, String> {
-        let fields = crate::c::decode_meta::decode_meta(meta).map_err(|e| e.to_string())?;
+        let fields = crate::c::decode_meta::decode_meta(meta)
+            .map_err(|e| e.to_string())?;
         Ok(
-            compute_checksum_parts(
-                vector,
-                &fields.target_file,
-                fields.char_start,
-                fields.char_end,
+            extend_checksum(
+                compute_checksum_parts(
+                    vector,
+                    &fields.target_file,
+                    fields.char_start,
+                    fields.char_end,
+                ),
+                &fields.extension,
             ),
         )
     }
-
     fn stored_checksums(&self, path: &Path) -> Result<Vec<(EntryId, u64)>, String> {
         let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
         self.decoder

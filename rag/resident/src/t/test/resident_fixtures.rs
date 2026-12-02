@@ -4,6 +4,14 @@ pub(crate) mod e5_descriptor;
 pub(crate) mod e5_model;
 #[path = "resident_fixtures/embed_task.rs"]
 pub(crate) mod embed_task;
+#[path = "resident_fixtures/extension_of.rs"]
+pub(crate) mod extension_of;
+#[path = "resident_fixtures/sample_meta.rs"]
+pub(crate) mod sample_meta;
+#[path = "resident_fixtures/sample_vector.rs"]
+pub(crate) mod sample_vector;
+#[path = "resident_fixtures/scratch_dir.rs"]
+pub(crate) mod scratch_dir;
 #[path = "resident_fixtures/plan_steps.rs"]
 pub(crate) mod plan_steps;
 #[path = "resident_fixtures/search_task.rs"]

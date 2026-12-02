@@ -22,7 +22,6 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::vec::Vec;
-
 #[test]
 fn to_kv_has_sixteen_pairs_in_key_order() {
     let kv = headerIndex().to_kv();
@@ -34,7 +33,7 @@ fn to_kv_has_sixteen_pairs_in_key_order() {
         KEY_MAX_SEQ_LEN, KEY_TOKENIZER_FINGERPRINT, KEY_PREPROCESSING_ID]
     );
     let map: HashMap<_, _> = kv.into_iter().collect();
-    assert_eq!(map[KEY_SCHEMA_VERSION], "1");
+    assert_eq!(map[KEY_SCHEMA_VERSION], "2");
     assert_eq!(map[KEY_HASH_ALGORITHM], "fast_64_bit");
     assert_eq!(map[KEY_POOLING], "masked_mean");
     assert_eq!(map[KEY_STORAGE_DTYPE], "F16");

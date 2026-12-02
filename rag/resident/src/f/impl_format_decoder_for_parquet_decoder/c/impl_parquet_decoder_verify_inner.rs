@@ -28,17 +28,24 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-
+use crate::a::col_meta_extension::COL_META_EXTENSION;
+use arrow::array::BinaryArray;
+use crate::b::extend_checksum::extend_checksum;
 impl ParquetDecoder {
-    pub(crate) fn verify_inner(&self, bytes: &[u8], info: &FileInfo) -> Result<(), DecodeError> {
+    pub(crate) fn verify_inner(
+        &self,
+        bytes: &[u8],
+        info: &FileInfo,
+    ) -> Result<(), DecodeError> {
         let (meta, header) = load_header(bytes)?;
         let counts = group_rows(meta.metadata())?;
         let declared = total_rows(&counts)?;
         if declared != info.rows {
-            return Err(DecodeError::Data(format!(
-                "row groups hold {declared} rows, expected {}",
-                info.rows
-            )));
+            return Err(
+                DecodeError::Data(
+                    format!("row groups hold {declared} rows, expected {}", info.rows),
+                ),
+            );
         }
         let roots = root_indices(
             &meta,
@@ -50,9 +57,9 @@ impl ParquetDecoder {
                 COL_CHAR_START,
                 COL_CHAR_END,
                 COL_CHECKSUM,
+                COL_META_EXTENSION,
             ],
         )?;
-
         let mut row = 0u64;
         let mut previous: Option<u64> = None;
         let mut buffer = Vec::with_capacity(self.expected.vector_bytes());
@@ -68,6 +75,7 @@ impl ParquetDecoder {
                 let starts = column::<UInt64Array>(&batch, COL_CHAR_START)?;
                 let ends = column::<UInt64Array>(&batch, COL_CHAR_END)?;
                 let sums = column::<UInt64Array>(&batch, COL_CHECKSUM)?;
+                let extensions = column::<BinaryArray>(&batch, COL_META_EXTENSION)?;
                 for i in 0..batch.num_rows() {
                     let id = ids.value(i);
                     let stamp = stamps.value(i);
@@ -75,21 +83,37 @@ impl ParquetDecoder {
                     vector.append(i, &mut buffer)?;
                     if let Some(prev) = previous {
                         if id <= prev {
-                            return Err(DecodeError::Data(format!(
-                                "entry ids not strictly ascending at row {row}: {id} after {prev}"
-                            )));
+                            return Err(
+                                DecodeError::Data(
+                                    format!(
+                                        "entry ids not strictly ascending at row {row}: {id} after {prev}"
+                                    ),
+                                ),
+                            );
                         }
                     }
                     previous = Some(id);
                     if stamp == 0 || stamp > header.max_stamp {
-                        return Err(DecodeError::Data(format!(
-                            "change stamp {stamp} at row {row} outside 1..={}",
-                            header.max_stamp
-                        )));
+                        return Err(
+                            DecodeError::Data(
+                                format!(
+                                    "change stamp {stamp} at row {row} outside 1..={}", header
+                                    .max_stamp
+                                ),
+                            ),
+                        );
                     }
                     let stored = sums.value(i);
-                    let computed =
-                        (self.checksum)(&buffer, files.value(i), starts.value(i), ends.value(i));
+                    let computed = extend_checksum(
+                        (self
+                            .checksum)(
+                            &buffer,
+                            files.value(i),
+                            starts.value(i),
+                            ends.value(i),
+                        ),
+                        extensions.value(i),
+                    );
                     if stored != computed {
                         return Err(DecodeError::Checksum {
                             row,
@@ -102,10 +126,14 @@ impl ParquetDecoder {
                 }
             }
             if row - group_first != count {
-                return Err(DecodeError::Data(format!(
-                    "row group {group} holds {} rows, declared {count}",
-                    row - group_first
-                )));
+                return Err(
+                    DecodeError::Data(
+                        format!(
+                            "row group {group} holds {} rows, declared {count}", row -
+                            group_first
+                        ),
+                    ),
+                );
             }
         }
         Ok(())
