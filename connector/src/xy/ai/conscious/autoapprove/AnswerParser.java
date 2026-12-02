@@ -105,7 +105,7 @@ public class AnswerParser {
     }
     if (node == null || !node.isObject())
       return null;
-    String tool = node.path("tool").asText(node.path("name").asText(node.path("toolName").asText("")));
+    String tool = node.path("tool").asText(node.path("name").asText(node.path("tool").asText("")));
     return new ApprovalItem(kind, node.path("id").asText(""), tool, node, yaml);
   }
   static final String OMITTED = "//denied: result omitted";
