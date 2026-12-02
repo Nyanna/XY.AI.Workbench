@@ -267,15 +267,43 @@ class ConfigManagerAdapterTest {
   }
 
   @Test
-  void unchangedValueInEditor_doesNotCreateOwnConfig() {
+  void unchangedEditor_keepsConfigItStartedFrom_whenDefaultChanges() {
     cm.setSystemFree("default");
     activate(EDITOR_A);
-    // same value: no change, so no editor config may be created
-    cm.setSystemFree("default");
+    // the editor got its own copy when it first appeared, even without a change
     activate(null);
     cm.setSystemFree("changed default");
     activate(EDITOR_A);
-    assertEquals("changed default", cm.getFreeText());
+    assertEquals("default", cm.getFreeText());
+  }
+
+  @Test
+  void changeInOtherEditor_doesNotAffectEditorWithoutOwnChanges() {
+    cm.setSystemFree("default");
+    double temperature = cm.getTemperature();
+    activate(EDITOR_A);
+    activate(EDITOR_B);
+    cm.setSystemFree("free B");
+    cm.setTemperature(0.9);
+    cm.setEnabledTools(new String[] { "tool" });
+    activate(EDITOR_A);
+    assertEquals("default", cm.getFreeText());
+    assertEquals(temperature, cm.getTemperature());
+    assertEquals(0, cm.getEnabledTools().length);
+    activate(EDITOR_B);
+    assertEquals("free B", cm.getFreeText());
+    assertEquals(1, cm.getEnabledTools().length);
+  }
+
+  @Test
+  void newEditor_startsFromActiveConfig_andIsIndependentAfterwards() {
+    activate(EDITOR_A);
+    cm.setSystemFree("free A");
+    activate(EDITOR_B);
+    assertEquals("free A", cm.getFreeText());
+    cm.setSystemFree("free B");
+    activate(EDITOR_A);
+    assertEquals("free A", cm.getFreeText());
   }
 
   @Test

@@ -23,6 +23,8 @@ import xy.ai.conscious.core.OutputMode;
 import xy.ai.conscious.core.SessionConfig;
 import xy.ai.workbench.ActiveEditorListener;
 import xy.ai.workbench.MementoConverter;
+import org.eclipse.ui.IEditorInput;
+import org.eclipse.ui.IFileEditorInput;
 
 public class ConfigManagerAdapter extends ConfigManager {
   private ConfigManager cm;
@@ -46,22 +48,17 @@ public class ConfigManagerAdapter extends ConfigManager {
     if (Objects.equals(activeEditorKey, key))
       return;
     activeEditorKey = key;
-    SessionConfig target = key == null ? defaultCfg : editorConfigs.getOrDefault(key, cfg);
+    // an editor gets its own copy of the active config when it first appears and keeps it from then on
+    SessionConfig target = key == null ? defaultCfg : editorConfigs.computeIfAbsent(key, k -> new SessionConfig(cfg));
     cm.applyConfig(target);
   }
 
   private static String resolveKey(IEditorPart editor) {
     if (editor == null)
       return null;
-    IFile file = ResourceUtil.getFile(editor.getEditorInput());
+    IEditorInput input = editor.getEditorInput();
+    IFile file = input instanceof IFileEditorInput ? ((IFileEditorInput) input).getFile() : ResourceUtil.getFile(input);
     return file != null ? file.getFullPath().toString() : null;
-  }
-
-  protected void ensureOwnConfig() {
-    if (activeEditorKey == null || editorConfigs.containsKey(activeEditorKey))
-      return;
-    cfg = new SessionConfig(cfg);
-    editorConfigs.put(activeEditorKey, cfg);
   }
 
   public void saveConfig(IMemento memento) {
