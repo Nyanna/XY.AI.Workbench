@@ -45,7 +45,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::vec::Vec;
-
 pub(crate) fn expand(
     task: &TaskSpec,
     models: &ModelDescriptors,
@@ -67,10 +66,10 @@ pub(crate) fn expand(
     log::debug!("expand: task kind {label}, {} operations", chain.len());
     Ok(chain)
 }
-
 pub(crate) const EXPECTED_TASK_KINDSExpander: &str = "Embedding/Similarity";
-
-pub(crate) fn encoder_environment(idle: Option<&IdleNotification>) -> ExecutionEnvironment {
+pub(crate) fn encoder_environment(
+    idle: Option<&IdleNotification>,
+) -> ExecutionEnvironment {
     let Some(idle) = idle else {
         return ExecutionEnvironment::Any;
     };
@@ -82,7 +81,6 @@ pub(crate) fn encoder_environment(idle: Option<&IdleNotification>) -> ExecutionE
         _ => ExecutionEnvironment::Any,
     }
 }
-
 pub(crate) fn expand_embedding(
     task: &EmbeddingTask,
     target_index: Option<&IndexId>,
@@ -102,7 +100,9 @@ pub(crate) fn expand_embedding(
         environment: ExecutionEnvironment,
         index: Option<&IndexId>|
     {
-        OperationParams::new(requirementsExpander(resource_kind, environment, model, index))
+        OperationParams::new(
+                requirementsExpander(resource_kind, environment, model, index),
+            )
             .with_mode(mode)
     };
     let mut chain = Vec::with_capacity(5);
@@ -165,7 +165,6 @@ pub(crate) fn expand_embedding(
     }
     Ok(chain)
 }
-
 pub(crate) fn expand_similarity(
     spec: &SimilaritySpec,
     models: &ModelDescriptors,
@@ -190,33 +189,38 @@ pub(crate) fn expand_similarity(
         resource_kind: ResourceKind,
         environment: ExecutionEnvironment,
         index: Option<&IndexId>|
-    { OperationParams::new(requirementsExpander(resource_kind, environment, model, index)) };
+    {
+        OperationParams::new(
+            requirementsExpander(resource_kind, environment, model, index),
+        )
+    };
     match &spec.scorer {
         ScorerChoice::Vector(scoring) => {
             let chain = vec![
                 planExpander(OperationKind::Similarity, params(ResourceKind::Scorer,
-                                                               ExecutionEnvironment::Any, Some(& index)).with_dimension(descriptor
+                ExecutionEnvironment::Any, Some(& index)).with_dimension(descriptor
                 .dimension), OperationConfig { scorer : Some(format!("{scoring:?}")),
-                scope : Some(scope), dtype : Some(descriptor.storage_dtype),
-                ..OperationConfig::default() },), planExpander(OperationKind::TopK,
-                                                               params(ResourceKind::Scorer, ExecutionEnvironment::Any, Some(& index))
-                .with_top_k(top_k), OperationConfig::default(),),
+                scope : Some(scope), dtype : Some(descriptor.storage_dtype), precision :
+                Some(spec.params.precision), ..OperationConfig::default() },),
+                planExpander(OperationKind::TopK, params(ResourceKind::Scorer,
+                ExecutionEnvironment::Any, Some(& index)).with_top_k(top_k),
+                OperationConfig::default(),),
             ];
             Ok(("similarity", chain))
         }
         ScorerChoice::CrossEncoder(name) => {
             let chain = vec![
                 planExpander(OperationKind::Tokenization, params(ResourceKind::Tokenizer,
-                                                                 ExecutionEnvironment::CpuOnly, Some(& index),), OperationConfig {
+                ExecutionEnvironment::CpuOnly, Some(& index),), OperationConfig {
                 max_seq_len : Some(descriptor.max_seq_len), scope : Some(scope.clone()),
                 ..OperationConfig::default() },), planExpander(OperationKind::Inference,
-                                                               params(ResourceKind::CrossEncoder, ExecutionEnvironment::Any, None),
-                                                               OperationConfig { scorer : Some(name.clone()), dtype : Some(descriptor
+                params(ResourceKind::CrossEncoder, ExecutionEnvironment::Any, None),
+                OperationConfig { scorer : Some(name.clone()), dtype : Some(descriptor
                 .storage_dtype), ..OperationConfig::default() },),
-                planExpander(OperationKind::Similarity, params(ResourceKind::CrossEncoder,
-                                                               ExecutionEnvironment::Any, Some(& index)).with_top_k(top_k),
-                             OperationConfig { scorer : Some(name.clone()), scope : Some(scope),
-                ..OperationConfig::default() },),
+                planExpander(OperationKind::Similarity,
+                params(ResourceKind::CrossEncoder, ExecutionEnvironment::Any, Some(&
+                index)).with_top_k(top_k), OperationConfig { scorer : Some(name.clone()),
+                scope : Some(scope), ..OperationConfig::default() },),
             ];
             Ok(("similarity/cross-encoder", chain))
         }

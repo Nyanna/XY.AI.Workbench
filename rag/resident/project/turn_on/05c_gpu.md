@@ -104,7 +104,7 @@ Entwurfsnotiz (aktuell, maßgeblich): design note (angehängt).
   - Tests: CPU vs. GPU, Kosinus ≥ 0.999 bei F32 bzw. kalibrierte Schwelle bei F16; unterschiedliche Längen;
     Event-Fehler über einen Mock.
 - **5d:** Similarity/TopK auf der GPU über den Mirror.
-  - Testaufbau: 1000 normierte Vektoren; Query = Kopie eines Eintrags → Rang 1 mit Score ≈ 1.
+  - Testaufbau: 100 normierte Vektoren; Query = Kopie eines Eintrags → Rang 1 mit Score ≈ 1.
   - Ergebnisgleichheit mit `run_similarity`; `HitResult.stale` durchreichen.
 - **5e:** `gpu_handle_factory`:
   - Kalibrierung blockierend beim Start, Arenen setzen, Indexe anhängen.
@@ -112,25 +112,11 @@ Entwurfsnotiz (aktuell, maßgeblich): design note (angehängt).
     `SubengineHandle::new(…, DeviceKind::Gpu, …)`.
   - End-to-End-Test mit Zählerbeleg.
 
-## Regeln (Kurzfassung)
-- Ein Typ pro Datei, eine Impl-Methode pro Datei (`impl_<type>_<method>.rs`), Hilfen in `impl_…/a/`.
-- Tests in `<layer>/test/<stem>/<case>.rs`, angebunden mit `#[cfg(test)] #[path = "test/<stem>.rs"] mod tests;`.
-- Kein `mod.rs` in neuen Dateien; Non-leaf-Module enthalten nur Deklarationen und Re-Exports.
-- Direkte `use`-Pfade, keine Alias-Ketten; keine Compile-Time-Assertions.
-- Kommentare minimal und ohne Plan-Referenzen.
-- Belege über Rückgabewerte und Zähler, nie über Logs.
-- `api_hygiene`: kein `Tensor`/`CudaSlice`/`CUdeviceptr`/Rohzeiger in `pub fn` (geprüft wird nur `pub fn`).
-- Abhängigkeitsrichtung: nur eigene oder niedrigere Schicht importieren (`tests/dependency_direction.rs`).
-- Keine neuen Crates oder Features ohne Rückfrage.
-- Build/Test: `run_command` mit `runTests`; Ausgabeverzeichnis ist `./.bin`.
 - Vor dem Umsetzen erst im Code und im README recherchieren: Speicher-Manager, Präzisionsprofile und
   Index-Sync sind vollständig vorhanden.
 
-## Werkzeug-Hinweise
-- `ast_retrieve.read` ohne IDs liefert nur die Gliederung. Ganze Dateien liest `find` mit `regexp: "[\\s\\S]"`.
-- Die Suche ist ERE: kein `(?i)`, für Groß-/Kleinschreibung `[Pp]areto` o. ä. verwenden.
-- Mit `dir_exclude_mask: ["**/test/**"]` lässt sich nach produktiven Aufrufern suchen.
-
 [include](/home/user/xyan/xy.ai.workbench/rag/resident/project/turn_on/notes/05_gpu_design.md)
+
+[include](/home/user/xyan/xy.ai.workbench/rag/resident/project/turn_on/05_gpu_executor.md)
 
 [include](/home/user/xyan/xy.ai.workbench/rag/resident/project/index.md)

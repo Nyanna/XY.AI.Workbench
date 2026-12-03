@@ -3,22 +3,18 @@ use crate::a::embedding_mode::EmbeddingMode;
 use crate::d::embedding_task::EmbeddingTask;
 use crate::a::extensions::Extensions;
 use crate::a::model_id::ModelId;
-use crate::a::precision::Precision;
 use std::convert::Into;
 use std::option::Option::None;
-
 impl EmbeddingTask {
     pub(crate) fn new(
         input: impl Into<EmbeddingInput>,
         model: ModelId,
         mode: EmbeddingMode,
-        precision: Precision,
     ) -> Self {
         Self {
             input: input.into(),
             model,
             mode,
-            precision,
             target: None,
             extensions: Extensions::new(),
         }

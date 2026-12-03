@@ -24,7 +24,8 @@ int main(int argc, char** argv) {
     if (cudaMalloc(&d_dst, total) != cudaSuccess) return 5;
     cudaMemcpy(d_src, h.data(), in_elems * 4, cudaMemcpyHostToDevice);
     cudaMemset(d_dst, 0xCD, total);
-    embedding_write<<<(unsigned int)n, 32>>>(d_src, d_dst + 3, n, normalize, dt);
+    EmbeddingWriteParams params = {d_src, d_dst + 3, n, normalize, dt};
+    embedding_write<<<(unsigned int)n, 32>>>(params);
     if (cudaGetLastError() != cudaSuccess) return 6;
     if (cudaDeviceSynchronize() != cudaSuccess) return 7;
     std::vector<unsigned char> o(total);

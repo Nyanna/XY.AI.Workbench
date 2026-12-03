@@ -9,7 +9,6 @@ use crate::a::entry_id::EntryId;
 use crate::b::entry_metadata::EntryMetadata;
 use crate::a::extensions::Extensions;
 use crate::a::model_id::ModelId;
-use crate::a::precision::Precision;
 use crate::a::target_error::TargetError;
 use crate::c::task_result::TaskResult;
 use std::clone::Clone;
@@ -20,7 +19,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-
 impl EmbeddingTask {
     pub(crate) fn run(
         &self,
@@ -36,7 +34,7 @@ impl EmbeddingTask {
             );
         }
         let vectors = backend
-            .embed(&self.model, self.mode, self.precision, texts, &self.extensions)
+            .embed(&self.model, self.mode, texts, &self.extensions)
             .map_err(EmbeddingError::Backend)?;
         if vectors.len() != texts.len() {
             return Err(EmbeddingError::CountMismatch {
@@ -54,7 +52,6 @@ impl EmbeddingTask {
                 text: t.clone(),
                 model: self.model.clone(),
                 mode: self.mode,
-                precision: self.precision,
             })
             .collect();
         let ids = target

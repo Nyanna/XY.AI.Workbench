@@ -1,0 +1,103 @@
+use crate::a::launch::Launch;
+use crate::a::lock::lock;
+use crate::a::operation_kind::OperationKind;
+use crate::b::event_error::EventError;
+use crate::b::exec_batch::ExecBatch;
+use crate::d::ram_data::RamData;
+use crate::e::lane::Lane;
+use crate::f::batch_runner::BatchRunner;
+use crate::t::embedding_outcome::embedding_outcome;
+use crate::t::gpu_encode_runner::GpuEncodeRunner;
+use crate::t::launch_encode::launch_encode;
+use crate::t::op_error::op_error;
+use crate::t::panic_reason::panic_reason;
+use crate::t::pooled_rows::pooled_rows;
+use crate::t::resident_engine_types::ResidentStep;
+use crate::t::resident_task_error::ResidentTaskError;
+use crate::t::rows_step::rows_step;
+use std::iter::IntoIterator;
+use std::iter::Iterator;
+use std::option::Option::None;
+use std::option::Option::Some;
+use std::panic::AssertUnwindSafe;
+use std::panic::catch_unwind;
+use std::result::Result::Err;
+use std::result::Result::Ok;
+use std::result::Result;
+use std::string::String;
+use std::time::Instant;
+use std::vec::Vec;
+
+impl BatchRunner<ResidentStep> for GpuEncodeRunner {
+    fn run(&self, lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
+        let Some(seed) = batch.tasks.first() else {
+            return Launch::Finished;
+        };
+        if seed.step.node.operation.kind() != OperationKind::Embedding {
+            let steps = std::mem::take(&mut batch.tasks);
+            self.closer.run_each(steps, |step| rows_step(step, self.dimension));
+            return Launch::Finished;
+        }
+        let key = seed.step.node.task_id;
+        let view: &ExecBatch<ResidentStep> = batch;
+        let launched = catch_unwind(AssertUnwindSafe(|| launch_encode(self, lane, view)))
+            .unwrap_or_else(|payload| Err(panic_reason(payload.as_ref())));
+        match launched {
+            Ok(pending) => {
+                lock(&self.pending).insert(key, pending);
+                Launch::Pending
+            }
+            Err(reason) => {
+                let error = op_error(self.closer.device, OperationKind::Embedding, reason);
+                for mut step in std::mem::take(&mut batch.tasks) {
+                    self.closer.close(&mut step, Err(error.clone()));
+                }
+                Launch::Finished
+            }
+        }
+    }
+
+    fn collect(
+        &self,
+        _lane: &mut Lane,
+        batch: ExecBatch<ResidentStep>,
+        result: Result<(), EventError>,
+    ) {
+        let ExecBatch { tasks, spans, .. } = batch;
+        let Some(key) = tasks.first().map(|step| step.step.node.task_id) else {
+            return;
+        };
+        let device = self.closer.device;
+        let fail = |reason: String| op_error(device, OperationKind::Embedding, reason);
+        let pending = lock(&self.pending).remove(&key);
+        let outcomes: Vec<Result<RamData, ResidentTaskError>> = match (pending, result) {
+            (None, _) => tasks.iter().map(|_| Err(fail("the batch was not launched".into()))).collect(),
+            (Some(_), Err(e)) => tasks.iter().map(|_| Err(fail(e.cause.clone()))).collect(),
+            (Some(pending), Ok(())) => {
+                let total = spans.iter().map(|span| span.rows).sum();
+                let dim = pending.lease.handle.encoder.pool_norm.dim;
+                let rows = catch_unwind(AssertUnwindSafe(|| pooled_rows(&pending, total)))
+                    .unwrap_or_else(|payload| Err(panic_reason(payload.as_ref())));
+                pending.lease.release(Instant::now());
+                match rows {
+                    Ok(rows) => {
+                        let missing = fail("row was not encoded".into());
+                        tasks
+                            .iter()
+                            .zip(&spans)
+                            .map(|(step, span)| embedding_outcome(step, *span, &rows, dim, device, &missing))
+                            .collect()
+                    }
+                    Err(reason) => tasks.iter().map(|_| Err(fail(reason.clone()))).collect(),
+                }
+            }
+        };
+        for (mut step, outcome) in tasks.into_iter().zip(outcomes) {
+            self.closer.close(&mut step, outcome);
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "test/impl_batch_runner_for_gpu_encode_runner.rs"]
+mod tests;

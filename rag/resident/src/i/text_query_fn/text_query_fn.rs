@@ -6,7 +6,6 @@ use crate::g::enqueue::Enqueue;
 use crate::a::enqueue_error::EnqueueError;
 use crate::a::extensions::Extensions;
 use crate::a::model_id::ModelId;
-use crate::a::precision::Precision;
 use crate::a::scoring::Scoring;
 use crate::i::text_query_fn::a::similarity_job::SimilarityJob;
 use crate::e::similarity_params::SimilarityParams;
@@ -29,7 +28,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-
 /// Embedding in Query mode, then similarity over the result vectors, then optional rerank.
 pub(crate) async fn text_query<D, T, E>(
     q: &dyn Enqueue<D, T, E>,
@@ -43,7 +41,6 @@ where
     let TextQuery {
         text,
         model,
-        precision,
         embed_extensions,
         search,
         embed_task_params,
@@ -51,7 +48,7 @@ where
         rerank_task_params,
         rerank,
     } = query;
-    let embed_job = EmbeddingTask::new(text, model, EmbeddingMode::Query, precision)
+    let embed_job = EmbeddingTask::new(text, model, EmbeddingMode::Query)
         .with_extensions(embed_extensions);
     let embedding = q.enqueue(D::from(embed_job), embed_task_params)?;
     let vectors: Vec<Vec<f32>> = {
@@ -93,7 +90,6 @@ where
         report,
     })
 }
-
 pub(crate) async fn settle_report<D, T, E>(
     task: &Task<D, T, E>,
     stage: StageAddons,

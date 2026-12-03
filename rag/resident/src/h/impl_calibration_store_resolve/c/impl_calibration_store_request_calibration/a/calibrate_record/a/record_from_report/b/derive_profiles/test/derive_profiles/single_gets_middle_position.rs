@@ -6,10 +6,10 @@ use crate::h::impl_calibration_store_resolve::c::impl_calibration_store_request_
 #[cfg(test)]
 use crate::h::impl_calibration_store_resolve::c::impl_calibration_store_request_calibration::a::calibrate_record::a::record_from_report::b::derive_profiles::derive_profiles::tests::m_::m;
 use std::ops::Index;
-
+use crate::a::precision::Precision;
 #[test]
 fn single_gets_middle_position() {
     let r = derive_profiles(&[m("a", 1.0, 0.1)], DEFAULT_MERGE_THRESHOLD).unwrap();
     assert_eq!(r.len(), 1);
-    assert_eq!(r[0].position, 0.5);
+    assert_eq!(r[0].position, Precision::new(128));
 }

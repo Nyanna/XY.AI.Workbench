@@ -1,5 +1,3 @@
-#[path = "gpu_shared_for/real_gpu.rs"]
-pub(crate) mod real_gpu;
 #[path = "gpu_shared_for/smoke_kernel.rs"]
 pub(crate) mod smoke_kernel;
 #[path = "gpu_shared_for/device_zero_is_a_turing_card_with_jit_arch_sm_75.rs"]

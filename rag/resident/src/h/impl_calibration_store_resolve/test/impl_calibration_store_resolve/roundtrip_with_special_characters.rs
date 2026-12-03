@@ -13,16 +13,17 @@ use crate::f::save_record::a::encode_record::encode_record::encode_record;
 #[cfg(test)]
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::record_calibration::recordCalibration;
 use std::convert::Into;
-
+use crate::a::precision::Precision;
 #[test]
 fn roundtrip_with_special_characters() {
     let mut r = recordCalibration("v|1;2=3%4\n\r5");
     r.fingerprint.gpu_name = "GTX 1660 | SUPER = é".into();
     r.unstable = true;
     r.profiles = vec![
-        PrecisionProfile { position : 0.0, config : cfgCalibration(& [("a|b", "c;d"), ("e=f",
-                                                                                       "g%h")]), }, PrecisionProfile { position : 1.0 / 3.0, config : cfgCalibration(& []), },
-        PrecisionProfile { position : 1.0, config : cfgCalibration(& [("x", "")]), },
+        PrecisionProfile { position : Precision::FASTEST, config : cfgCalibration(&
+        [("a|b", "c;d"), ("e=f", "g%h")]), }, PrecisionProfile { position :
+        Precision::new(85), config : cfgCalibration(& []) }, PrecisionProfile { position
+        : Precision::MOST_PRECISE, config : cfgCalibration(& [("x", "")]) },
     ];
     r.discarded
         .push(Annotated {

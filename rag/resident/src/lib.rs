@@ -22,6 +22,7 @@ pub(crate) mod r;
 pub(crate) mod s;
 pub(crate) mod t;
 pub(crate) mod u;
+pub use crate::a::precision::Precision;
 pub use crate::t::chunking_config::ChunkingConfig;
 pub use crate::t::device_class::DeviceClass;
 pub use crate::t::device_selection::DeviceSelection;

@@ -14,6 +14,8 @@ use crate::t::resident_fixtures::e5_model::e5_model;
 use crate::t::resident_fixtures::embed_task::embed_task;
 use crate::t::resident_task::ResidentTask;
 use std::fs;
+use crate::a::precision::Precision;
+use std::default::Default;
 #[test]
 fn search_ranks_the_matching_entry_first() {
     let (engine, store, counters, dir) = cpu_engine("cpu-handle-search");
@@ -47,6 +49,7 @@ fn search_ranks_the_matching_entry_first() {
         model: e5_model(),
         top_k: 2,
         scoring: Scoring::Cosine,
+        precision: Precision::default(),
     };
     let found = wait_output(engine.enqueue(search, TaskParams::default()).unwrap());
     let Ok(StepOutput::Ram(RamData::HitList(hits))) = &found else {

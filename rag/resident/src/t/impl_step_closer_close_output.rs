@@ -1,29 +1,26 @@
-use crate::d::ram_data::RamData;
 use crate::f::step_output::StepOutput;
 use crate::f::withdraw_pending::withdraw_pending;
 use crate::h::op_meta::OpMeta;
-use crate::t::cpu_step_closer::CpuStepCloser;
-use crate::t::device_class::DeviceClass;
 use crate::t::resident_engine_types::ResidentStep;
 use crate::t::resident_task_error::ResidentTaskError;
+use crate::t::step_closer::StepCloser;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 
-impl CpuStepCloser {
-    /// Finishes the step with `outcome` and counts it, or fails its task. A step whose chain
-    /// cannot continue fails with a contract error.
-    pub(crate) fn close(
+impl StepCloser {
+    /// Like `close`, for outputs that may stay on the device.
+    pub(crate) fn close_output(
         &self,
         step: &mut ResidentStep,
-        outcome: Result<RamData, ResidentTaskError>,
+        outcome: Result<StepOutput, ResidentTaskError>,
     ) {
         let kind = step.step.node.operation.kind();
         let error = match outcome {
-            Ok(data) => match step.step.finish(StepOutput::Ram(data), &*step.sink) {
+            Ok(output) => match step.step.finish(output, &*step.sink) {
                 Ok(_) => {
-                    self.counters.add(DeviceClass::Cpu, kind, 1);
+                    self.counters.add(self.device, kind, 1);
                     return;
                 }
                 Err(e) => ResidentTaskError::Contract(format!(

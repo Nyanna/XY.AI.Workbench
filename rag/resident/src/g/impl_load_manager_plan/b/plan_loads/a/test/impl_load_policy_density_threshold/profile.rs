@@ -4,10 +4,12 @@ use crate::c::precision_profile::PrecisionProfile;
 use crate::b::value_capability::ValueCapability;
 use std::collections::BTreeMap;
 use std::iter::Iterator;
-
-pub(crate) fn profile(entries: &[(AxisCapability, ValueCapability)]) -> PrecisionProfile {
+use crate::a::precision::Precision;
+pub(crate) fn profile(
+    entries: &[(AxisCapability, ValueCapability)],
+) -> PrecisionProfile {
     PrecisionProfile {
-        position: 0.5,
+        position: Precision::new(128),
         config: entries.iter().cloned().collect::<BTreeMap<_, _>>(),
     }
 }

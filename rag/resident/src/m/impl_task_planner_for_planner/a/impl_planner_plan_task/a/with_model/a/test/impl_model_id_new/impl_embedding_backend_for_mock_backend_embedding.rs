@@ -5,7 +5,6 @@ use crate::a::extensions::Extensions;
 #[cfg(test)]
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::mock_backend_embedding::MockBackendEmbedding;
 use crate::a::model_id::ModelId;
-use crate::a::precision::Precision;
 use std::convert::Into;
 use std::iter::Iterator;
 use std::result::Result::Err;
@@ -14,13 +13,11 @@ use std::result::Result;
 use std::string::String;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
-
 impl EmbeddingBackend for MockBackendEmbedding {
     fn embed(
         &self,
         _model: &ModelId,
         _mode: EmbeddingMode,
-        _precision: Precision,
         texts: &[String],
         _extensions: &Extensions,
     ) -> Result<Vec<Vec<f32>>, BackendErrorEmbedding> {

@@ -3,7 +3,6 @@ use crate::a::d_type::DType;
 use crate::b::kernel_source::KernelSource;
 use crate::a::write_kernel_name::WRITE_KERNEL_NAME;
 use crate::i::register_write_kernel::a::write_kernel_source::write_kernel_source;
-
 #[test]
 fn kernel_source_describes_the_write_kernel() {
     let s = write_kernel_source();
@@ -11,10 +10,19 @@ fn kernel_source_describes_the_write_kernel() {
     assert_eq!(s.entry, "embedding_write");
     assert_eq!(s.dtypes, & [DType::F32]);
     assert!(s.precompiled.is_none());
-    assert!(
-        s.body
-        .contains("extern \"C\" __global__ void embedding_write(\n    const T* src, unsigned char* dst, unsigned long long n,\n    unsigned int normalize, unsigned int out_dtype)")
-    );
+    let signature = "extern \"C\" __global__ void embedding_write(EmbeddingWriteParams p)";
+    assert!(s.body.contains(signature));
+    let params = [
+        "struct EmbeddingWriteParams {",
+        "    const T* src;",
+        "    unsigned char* dst;",
+        "    unsigned long long n;",
+        "    unsigned int normalize;",
+        "    unsigned int out_dtype;",
+        "};",
+    ]
+        .join("\n");
+    assert!(s.body.contains(& params));
     for used in ["DIM", "load_f", "warp_reduce_sum"] {
         assert!(s.body.contains(used), "{used}");
     }

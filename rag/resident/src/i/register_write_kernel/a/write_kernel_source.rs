@@ -3,7 +3,6 @@ use crate::a::d_type::DType;
 use crate::b::kernel_source::KernelSource;
 use crate::a::write_kernel_name::WRITE_KERNEL_NAME;
 use std::option::Option::None;
-
 pub(crate) fn write_kernel_source() -> KernelSource {
     KernelSource {
         name: WRITE_KERNEL_NAME,
@@ -13,7 +12,6 @@ pub(crate) fn write_kernel_source() -> KernelSource {
         precompiled: None,
     }
 }
-
 pub(crate) const WRITE_KERNEL_BODY: &str = r#"
 __device__ __forceinline__ unsigned int eo_f16_bits(float f) {
     unsigned int x = __float_as_uint(f);
@@ -43,11 +41,21 @@ __device__ __forceinline__ unsigned int eo_bf16_bits(float f) {
     return (x + 0x7FFFu + ((x >> 16) & 1u)) >> 16;
 }
 
-extern "C" __global__ void embedding_write(
-    const T* src, unsigned char* dst, unsigned long long n,
-    unsigned int normalize, unsigned int out_dtype) {
+struct EmbeddingWriteParams {
+    const T* src;
+    unsigned char* dst;
+    unsigned long long n;
+    unsigned int normalize;
+    unsigned int out_dtype;
+};
+
+extern "C" __global__ void embedding_write(EmbeddingWriteParams p) {
+    const T* src = p.src;
+    unsigned char* dst = p.dst;
+    unsigned int normalize = p.normalize;
+    unsigned int out_dtype = p.out_dtype;
     unsigned long long vec = blockIdx.x;
-    if (vec >= n || out_dtype > 2u) return;
+    if (vec >= p.n || out_dtype > 2u) return;
     unsigned int lane = threadIdx.x & 31u;
     const T* row = src + vec * DIM;
     float scale = 1.0f;
@@ -78,11 +86,8 @@ extern "C" __global__ void embedding_write(
     }
 }
 "#;
-
 pub(crate) const WRITE_KERNEL_DTYPES: &[DType] = &[DType::F32];
-
 pub(crate) const WRITE_KERNEL_ENTRY: &str = "embedding_write";
-
 #[cfg(test)]
 #[path = "test/write_kernel_source.rs"]
 mod tests;

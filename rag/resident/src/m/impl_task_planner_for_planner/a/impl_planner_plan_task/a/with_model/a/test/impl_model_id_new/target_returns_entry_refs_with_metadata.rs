@@ -8,7 +8,6 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 #[cfg(test)]
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::mock_target::MockTarget;
 use crate::a::model_id::ModelId;
-use crate::a::precision::Precision;
 use crate::c::task_result::TaskResult;
 #[cfg(test)]
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::task_fn::task;
@@ -18,7 +17,6 @@ use std::ops::Index;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-
 #[test]
 fn target_returns_entry_refs_with_metadata() {
     let b = MockBackendEmbedding::new();
@@ -30,6 +28,5 @@ fn target_returns_entry_refs_with_metadata() {
     assert_eq!(seen[1].text, "y");
     assert_eq!(seen[0].model, ModelId::new("m"));
     assert_eq!(seen[0].mode, EmbeddingMode::Passage);
-    assert_eq!(seen[0].precision, Precision::F32);
     assert_eq!(tg.calls.load(Ordering::SeqCst), 1);
 }

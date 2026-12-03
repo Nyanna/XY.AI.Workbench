@@ -21,7 +21,8 @@ use std::string::String;
 use std::string::ToString;
 use std::time::Instant;
 use std::vec::Vec;
-
+use crate::t::embedding_outcome::embedding_outcome;
+use crate::t::device_class::DeviceClass;
 /// Embeds the token sequences of an Embedding batch. `result[i]` belongs to `batch.tasks[i]`
 /// and holds its rows in input order.
 pub(crate) fn embed_batch(
@@ -35,7 +36,15 @@ pub(crate) fn embed_batch(
     let Some(seed) = batch.tasks.first() else {
         return Vec::new();
     };
-    let Some(model) = seed.step.node.operation.descriptor.params.requirements.model.clone() else {
+    let Some(model) = seed
+        .step
+        .node
+        .operation
+        .descriptor
+        .params
+        .requirements
+        .model
+        .clone() else {
         return fail_all("Embedding step without a model".to_string());
     };
     let Some(groups) = &batch.batches else {
@@ -71,39 +80,11 @@ pub(crate) fn embed_batch(
         .iter()
         .zip(&batch.spans)
         .map(|(task, span)| {
-            let op = &task.step.node.operation;
-            if op.kind() != kind {
-                return Err(cpu_op_error(op.kind(), "joined an Embedding batch"));
-            }
-            if !matches!(
-                step_input(&task.step.node.input),
-                Some(StepOutput::Ram(RamData::TokenSequences(_)))
-            ) {
-                return Err(ResidentTaskError::Contract(
-                    "Embedding expects token sequences".to_string(),
-                ));
-            }
-            if let Some(expected) = op.descriptor.params.dimension.filter(|d| *d != dim) {
-                return Err(ResidentTaskError::Contract(format!(
-                    "Embedding expects dimension {expected}, the encoder yields {dim}"
-                )));
-            }
-            let mut values = Vec::with_capacity(span.rows * dim);
-            for slot in rows.get(span.first_row..span.first_row + span.rows).unwrap_or(&[]) {
-                match slot {
-                    Some(row) => values.extend_from_slice(row),
-                    None => {
-                        return Err(cpu_op_error(
-                            kind,
-                            first_error.clone().unwrap_or_else(|| "row was not encoded".to_string()),
-                        ));
-                    }
-                }
-            }
-            if values.len() != span.rows * dim {
-                return Err(cpu_op_error(kind, "rows of the task are missing in the batch"));
-            }
-            Ok(RamData::Floats(values))
+            let missing = cpu_op_error(
+                kind,
+                first_error.clone().unwrap_or_else(|| "row was not encoded".to_string()),
+            );
+            embedding_outcome(task, *span, &rows, dim, DeviceClass::Cpu, &missing)
         })
         .collect()
 }

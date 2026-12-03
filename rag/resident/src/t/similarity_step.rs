@@ -23,7 +23,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-
 /// Similarity: one query vector against every candidate of the store, in rank order.
 pub(crate) fn similarity_step(
     store: &IndexStore,
@@ -32,28 +31,44 @@ pub(crate) fn similarity_step(
     let op = &step.step.node.operation;
     let kind = op.kind();
     if kind != OperationKind::Similarity {
-        return Err(cpu_op_error(kind, "the scorer resource runs Similarity and TopK only"));
+        return Err(
+            cpu_op_error(kind, "the scorer resource runs Similarity and TopK only"),
+        );
     }
-    let Some(StepOutput::Ram(RamData::Floats(query))) = step_input(&step.step.node.input) else {
-        return Err(ResidentTaskError::Contract("Similarity expects a query vector".to_string()));
+    let Some(StepOutput::Ram(RamData::Floats(query))) = step_input(&step.step.node.input)
+    else {
+        return Err(
+            ResidentTaskError::Contract("Similarity expects a query vector".to_string()),
+        );
     };
     if let Some(dim) = op.descriptor.params.dimension.filter(|d| *d != query.len()) {
-        return Err(ResidentTaskError::Contract(format!(
-            "Similarity expects a query of {dim} values, got {}",
-            query.len()
-        )));
+        return Err(
+            ResidentTaskError::Contract(
+                format!(
+                    "Similarity expects a query of {dim} values, got {}", query.len()
+                ),
+            ),
+        );
     }
     let scoring = match op.config.scorer.as_deref() {
         None => Scoring::default(),
-        Some(name) => parse_scoring(name)
-            .ok_or_else(|| cpu_op_error(kind, format!("unknown scoring {name:?}")))?,
+        Some(name) => {
+            parse_scoring(name)
+                .ok_or_else(|| cpu_op_error(kind, format!("unknown scoring {name:?}")))?
+        }
     };
     let params = SimilarityParams {
-        index: op.descriptor.params.requirements.index.clone().unwrap_or_else(|| store.id.clone()),
+        index: op
+            .descriptor
+            .params
+            .requirements
+            .index
+            .clone()
+            .unwrap_or_else(|| store.id.clone()),
         top_k: usize::MAX,
         scope: op.config.scope.clone().unwrap_or(Scope::All),
         scoring,
-        precision: Precision::default(),
+        precision: op.config.precision.unwrap_or_default(),
         extensions: Extensions::default(),
     };
     let output = run_similarity(store, std::slice::from_ref(query), &params)

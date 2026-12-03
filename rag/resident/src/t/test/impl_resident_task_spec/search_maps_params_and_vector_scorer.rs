@@ -6,7 +6,6 @@ use crate::d::scope::Scope;
 use crate::g::task_spec::TaskSpec;
 use crate::t::resident_fixtures::e5_model::e5_model;
 use crate::t::resident_fixtures::search_task::search_task;
-
 #[test]
 fn search_maps_params_and_vector_scorer() {
     let TaskSpec::Similarity(spec) = search_task(5).spec() else {
@@ -16,7 +15,7 @@ fn search_maps_params_and_vector_scorer() {
     assert_eq!(spec.params.top_k, 5);
     assert_eq!(spec.params.scope, Scope::All);
     assert_eq!(spec.params.scoring, Scoring::DotProduct);
-    assert_eq!(spec.params.precision, Precision::F32);
+    assert_eq!(spec.params.precision, Precision::new(64));
     assert_eq!(spec.model, e5_model());
     assert_eq!(spec.scorer, ScorerChoice::Vector(Scoring::DotProduct));
 }

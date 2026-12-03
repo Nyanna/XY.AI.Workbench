@@ -38,3 +38,17 @@ pub(crate) mod search_task;
 pub(crate) mod task_handle;
 #[path = "resident_fixtures/write_request.rs"]
 pub(crate) mod write_request;
+#[path = "resident_fixtures/real_gpu.rs"]
+pub(crate) mod real_gpu;
+#[path = "resident_fixtures/gpu_lane.rs"]
+pub(crate) mod gpu_lane;
+#[path = "resident_fixtures/padded_batch.rs"]
+pub(crate) mod padded_batch;
+#[path = "resident_fixtures/cosine.rs"]
+pub(crate) mod cosine;
+#[path = "resident_fixtures/cpu_pooled.rs"]
+pub(crate) mod cpu_pooled;
+#[path = "resident_fixtures/gpu_e5_subengine.rs"]
+pub(crate) mod gpu_e5_subengine;
+#[path = "resident_fixtures/token_steps.rs"]
+pub(crate) mod token_steps;

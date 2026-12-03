@@ -10,13 +10,16 @@ use std::iter::Iterator;
 use std::ops::Index;
 use std::string::ToString;
 use std::vec::Vec;
-
+use crate::a::precision::Precision;
 #[test]
 fn filter_removes_slow_imprecise_neighbours() {
     let ms = [m("fast", 1.0, 0.9), m("near", 1.01, 0.5), m("slow", 100.0, 0.01)];
     let r = derive_profiles(&ms, DEFAULT_MERGE_THRESHOLD).unwrap();
-    let names: Vec<_> = r.iter().map(|p| p.config.values().next().unwrap().as_str().to_string()).collect();
+    let names: Vec<_> = r
+        .iter()
+        .map(|p| p.config.values().next().unwrap().as_str().to_string())
+        .collect();
     assert_eq!(names, vec!["near", "slow"]);
-    assert_eq!(r[0].position, 0.0);
-    assert_eq!(r[1].position, 1.0);
+    assert_eq!(r[0].position, Precision::FASTEST);
+    assert_eq!(r[1].position, Precision::MOST_PRECISE);
 }

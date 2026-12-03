@@ -2,11 +2,10 @@ use crate::a::device_handle::DeviceHandle;
 use crate::a::device_kind::DeviceKind;
 use crate::a::model_id::ModelId;
 use crate::e::init_request::InitRequest;
-use crate::t::gpu_shared_for::tests::real_gpu::real_gpu;
+use crate::t::resident_fixtures::real_gpu::real_gpu;
 use crate::t::resident_fixtures::e5_descriptor::e5_descriptor;
 use std::sync::Arc;
 use std::time::Instant;
-
 #[test]
 fn the_e5_model_loads_onto_the_gpu_and_runs_a_forward_pass() {
     let (_shared, manager) = real_gpu();
@@ -16,7 +15,9 @@ fn the_e5_model_loads_onto_the_gpu_and_runs_a_forward_pass() {
     let dim = descriptor.dimension;
     sub.register_model(model.clone(), Arc::new(descriptor)).unwrap();
     match sub.request_model(&model, 1, Instant::now()).unwrap() {
-        InitRequest::Started(ticket) => sub.load_model(&model, ticket, Instant::now()).unwrap(),
+        InitRequest::Started(ticket) => {
+            sub.load_model(&model, ticket, Instant::now()).unwrap()
+        }
         _ => panic!("the first request starts the load"),
     }
     let lease = match sub.request_model(&model, 2, Instant::now()).unwrap() {
@@ -31,5 +32,5 @@ fn the_e5_model_loads_onto_the_gpu_and_runs_a_forward_pass() {
     let mask = [1u32; 5];
     let hidden = transformer.encode(&ids, &mask, 1, ids.len()).unwrap();
     assert_eq!(hidden.len(), ids.len() * dim);
-    assert!(hidden.iter().any(|v| *v != 0.0));
+    assert!(hidden.iter().any(| v | * v != 0.0));
 }

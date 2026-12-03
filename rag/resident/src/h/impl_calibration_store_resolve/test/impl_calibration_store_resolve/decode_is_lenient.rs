@@ -9,7 +9,9 @@ use crate::h::impl_calibration_store_resolve::b::load_file::a::decode_record::de
 use std::iter::Iterator;
 use std::ops::Index;
 use std::vec::Vec;
-
+use crate::a::precision::Precision;
+use std::option::Option;
+use std::option::Option::Some;
 #[test]
 fn decode_is_lenient() {
     let text = "# comment\n\ngarbage line\nunknown=1\nschema_version=1\nschema_version=2\n\
@@ -23,8 +25,14 @@ fn decode_is_lenient() {
     assert_eq!(r.fingerprint.model_id, "a/b");
     assert_eq!(r.fingerprint.engine_version, "");
     assert!(! r.unstable);
-    let positions: Vec<f64> = r.profiles.iter().map(|p| p.position).collect();
-    assert_eq!(positions, vec![0.1, 0.9]);
+    let positions: Vec<Option<Precision>> = r
+        .profiles
+        .iter()
+        .map(|p| Some(p.position))
+        .collect();
+    assert_eq!(
+        positions, vec![Precision::from_fraction(0.1), Precision::from_fraction(0.9)]
+    );
     assert_eq!(r.discarded.len(), 1);
     assert_eq!(r.discarded[0].combination, comb(& [("batch", "1")]));
     assert_eq!(r.discarded[0].reason, "failed= x");

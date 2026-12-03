@@ -1,10 +1,9 @@
-use crate::a::name::Name;
+use crate::a::precision::Precision;
 use crate::c::precision_profile::PrecisionProfile;
 use std::collections::BTreeMap;
-
-pub(crate) fn prof(position: f64) -> PrecisionProfile {
+pub(crate) fn prof(level: u8) -> PrecisionProfile {
     PrecisionProfile {
-        position,
+        position: Precision::new(level),
         config: BTreeMap::new(),
     }
 }

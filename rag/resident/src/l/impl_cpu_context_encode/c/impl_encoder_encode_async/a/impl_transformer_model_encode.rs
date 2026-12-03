@@ -14,7 +14,7 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-
+use crate::l::impl_cpu_context_encode::c::impl_encoder_encode_async::a::check_encode_input::check_encode_input;
 impl TransformerModel {
     pub(crate) fn encode(
         &self,
@@ -23,52 +23,8 @@ impl TransformerModel {
         rows: usize,
         seq_len: usize,
     ) -> Result<Vec<f32>, TransformerError> {
-        let cells = rows
-            .checked_mul(seq_len)
-            .ok_or_else(|| encoding_failed(format!("Überlauf: {rows} * {seq_len}")))?;
-        if ids.len() != cells {
-            return Err(
-                encoding_failed(
-                    format!(
-                        "ids hat {} Werte, erwartet {rows} * {seq_len} = {cells}", ids
-                        .len()
-                    ),
-                ),
-            );
-        }
-        if mask.len() != cells {
-            return Err(
-                encoding_failed(
-                    format!(
-                        "mask hat {} Werte, erwartet {rows} * {seq_len} = {cells}", mask
-                        .len()
-                    ),
-                ),
-            );
-        }
-        if seq_len > self.max_seq_len {
-            return Err(
-                encoding_failed(
-                    format!(
-                        "seq_len {seq_len} überschreitet max_seq_len {}", self
-                        .max_seq_len
-                    ),
-                ),
-            );
-        }
-        let vocab = self.config.vocab_size as u64;
-        if let Some(bad) = ids.iter().find(|&&id| u64::from(id) >= vocab) {
-            return Err(
-                encoding_failed(
-                    format!("Token-ID {bad} liegt außerhalb von vocab_size {vocab}"),
-                ),
-            );
-        }
-        let total = cells
-            .checked_mul(self.hidden)
-            .ok_or_else(|| encoding_failed(
-                format!("Überlauf: {cells} * {}", self.hidden),
-            ))?;
+        let cells = check_encode_input(self, ids, mask, rows, seq_len)?;
+        let total = cells * self.hidden;
         if cells == 0 {
             return Ok(Vec::new());
         }
@@ -93,7 +49,6 @@ impl TransformerModel {
         Ok(out)
     }
 }
-
 pub(crate) fn encoding_failed(reason: impl Into<String>) -> TransformerError {
     TransformerError::EncodingFailed {
         reason: reason.into(),

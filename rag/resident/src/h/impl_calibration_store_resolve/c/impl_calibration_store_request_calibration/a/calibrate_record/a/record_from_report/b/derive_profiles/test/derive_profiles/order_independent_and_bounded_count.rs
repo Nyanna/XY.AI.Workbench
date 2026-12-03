@@ -7,7 +7,6 @@ use crate::h::impl_calibration_store_resolve::c::impl_calibration_store_request_
 use crate::h::impl_calibration_store_resolve::c::impl_calibration_store_request_calibration::a::calibrate_record::a::record_from_report::b::derive_profiles::derive_profiles::tests::m_::m;
 use std::iter::Iterator;
 use std::vec::Vec;
-
 #[test]
 fn order_independent_and_bounded_count() {
     let mut ms: Vec<Measurement> = (0..50)
@@ -17,7 +16,6 @@ fn order_independent_and_bounded_count() {
     ms.reverse();
     let b = derive_profiles(&ms, DEFAULT_MERGE_THRESHOLD).unwrap();
     assert_eq!(a, b);
-    assert!(a.len() <= 11 && !a.is_empty());
-    assert!(a.windows(2).all(|w| w[0].position <= w[1].position));
-    assert!(a.iter().all(|p| (0.0..=1.0).contains(&p.position)));
+    assert!(a.len() <= 11 && ! a.is_empty());
+    assert!(a.windows(2).all(| w | w[0].position < w[1].position));
 }

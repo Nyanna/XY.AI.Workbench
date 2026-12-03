@@ -1,6 +1,7 @@
 use crate::a::embedding_mode::EmbeddingMode;
 use crate::a::index_id::IndexId;
 use crate::a::model_id::ModelId;
+use crate::a::precision::Precision;
 use crate::a::scoring::Scoring;
 use crate::t::index_write_request::IndexWriteRequest;
 use std::clone::Clone;
@@ -8,7 +9,6 @@ use std::cmp::PartialEq;
 use std::option::Option;
 use std::string::String;
 use std::vec::Vec;
-
 /// Task data of the resident engine.
 ///
 /// Operation I/O contract. `rows` comes from the input (texts, token sequences, write-plan
@@ -37,5 +37,13 @@ pub(crate) enum ResidentTask {
         model: ModelId,
         target: Option<IndexWriteRequest>,
     },
-    Search { query: Vec<f32>, index: IndexId, model: ModelId, top_k: usize, scoring: Scoring },
+    Search {
+        query: Vec<f32>,
+        index: IndexId,
+        model: ModelId,
+        top_k: usize,
+        scoring: Scoring,
+        /// Wish for the scoring steps; each sub-engine picks its closest calibrated profile.
+        precision: Precision,
+    },
 }

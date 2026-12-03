@@ -1,3 +1,4 @@
+pub(crate) mod check_encode_input;
 pub(crate) mod job_encoder_interface;
 pub(crate) mod pool_norm_output;
 pub(crate) mod impl_encoder_output_dim;
