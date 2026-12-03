@@ -1,0 +1,13 @@
+use crate::a::arena_kind::ArenaKind;
+use crate::t::resident_gpu_config::resident_gpu_config;
+
+#[test]
+fn index_and_workspace_arenas_take_the_given_capacities() {
+    let gpu = resident_gpu_config(3 << 20, 5 << 20);
+    assert_eq!(gpu.arenas.get(ArenaKind::IndexSegments), 3 << 20);
+    assert_eq!(gpu.arenas.get(ArenaKind::Workspace), 5 << 20);
+    for kind in [ArenaKind::Weights, ArenaKind::Staging, ArenaKind::ParameterBlock, ArenaKind::MappedHost] {
+        assert!(gpu.arenas.get(kind) > 0, "{kind:?} has no capacity");
+    }
+    assert!(gpu.validate().is_ok());
+}

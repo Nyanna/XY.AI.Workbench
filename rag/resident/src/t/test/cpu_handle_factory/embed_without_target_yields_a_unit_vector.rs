@@ -3,10 +3,10 @@ use crate::d::ram_data::RamData;
 use crate::f::step_output::StepOutput;
 use crate::t::device_class::DeviceClass;
 use crate::t::cpu_handle_factory::tests::cpu_engine::cpu_engine;
-use crate::t::cpu_handle_factory::tests::wait_output::wait_output;
 use crate::t::op_class::OpClass;
 use crate::t::resident_fixtures::embed_task::embed_task;
 use std::fs;
+use crate::t::resident_fixtures::wait_output::wait_output;
 #[test]
 fn embed_without_target_yields_a_unit_vector() {
     let (engine, store, counters, dir) = cpu_engine("cpu-handle-embed");

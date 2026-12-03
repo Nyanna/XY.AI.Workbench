@@ -21,9 +21,10 @@ use crate::t::resident_values::ResidentValues;
 use crate::t::write_plan_registry::WritePlanRegistry;
 use std::path::PathBuf;
 use std::sync::Arc;
-
 /// Started engine whose only sub-engine is the CPU handle, with the empty index `docs`.
-pub(crate) fn cpu_engine(tag: &str) -> (ResidentEngine, Arc<IndexStore>, Arc<DeviceCounters>, PathBuf) {
+pub(crate) fn cpu_engine(
+    tag: &str,
+) -> (ResidentEngine, Arc<IndexStore>, Arc<DeviceCounters>, PathBuf) {
     let dir = scratch_dir(tag);
     let descriptor = e5_descriptor();
     let store = Arc::new(IndexStore::open(&dir, "docs", &descriptor).unwrap());
@@ -37,7 +38,8 @@ pub(crate) fn cpu_engine(tag: &str) -> (ResidentEngine, Arc<IndexStore>, Arc<Dev
         tokenize_batch: 8,
         model: e5_model(),
         setup: e5_setup(),
-        indexes: vec![Arc::clone(&store)],
+        encode: true,
+        indexes: vec![Arc::clone(& store)],
         plans: plans.clone(),
         counters: Arc::clone(&counters),
     };
@@ -48,7 +50,12 @@ pub(crate) fn cpu_engine(tag: &str) -> (ResidentEngine, Arc<IndexStore>, Arc<Dev
     let engine = ResidentEngineBuilder::new()
         .model(descriptor)
         .task_resolver(Arc::new(ResidentResolver::new()))
-        .value_builder(Arc::new(ResidentValues { late: late.clone(), plans }))
+        .value_builder(
+            Arc::new(ResidentValues {
+                late: late.clone(),
+                plans,
+            }),
+        )
         .plan_error(resident_plan_error())
         .batch_probe(resident_batch_probe())
         .index(IndexId("docs".into()), store.index())

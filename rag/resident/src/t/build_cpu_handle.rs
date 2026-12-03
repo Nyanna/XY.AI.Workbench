@@ -141,20 +141,22 @@ pub(crate) fn build_cpu_handle(
             closer: closer.clone(),
         }),
     )?;
-    add_resource(
-        for_model(ResourceKind::Encoder),
-        BatchLimit::Tokens {
-            token_budget: cfg.token_budget,
-            max_seq_len: cfg.setup.descriptor.max_seq_len,
-            pad_token_id: 0,
-        },
-        Some(cfg.model.clone()),
-        Arc::new(EncodeRunner {
-            sub: Arc::clone(&sub),
-            closer: closer.clone(),
-            dimension,
-        }),
-    )?;
+    if cfg.encode {
+        add_resource(
+            for_model(ResourceKind::Encoder),
+            BatchLimit::Tokens {
+                token_budget: cfg.token_budget,
+                max_seq_len: cfg.setup.descriptor.max_seq_len,
+                pad_token_id: 0,
+            },
+            Some(cfg.model.clone()),
+            Arc::new(EncodeRunner {
+                sub: Arc::clone(&sub),
+                closer: closer.clone(),
+                dimension,
+            }),
+        )?;
+    }
     for store in &cfg.indexes {
         let for_index = |kind| for_model(kind).with_index(store.id.clone());
         add_resource(

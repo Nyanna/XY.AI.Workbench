@@ -6,7 +6,6 @@ use crate::d::ram_data::RamData;
 use crate::f::step_output::StepOutput;
 use crate::t::device_class::DeviceClass;
 use crate::t::cpu_handle_factory::tests::cpu_engine::cpu_engine;
-use crate::t::cpu_handle_factory::tests::wait_output::wait_output;
 use crate::t::index_write_request::IndexWriteRequest;
 use crate::t::op_class::OpClass;
 use crate::t::resident_fixtures::chunk_meta_for::chunk_meta_for;
@@ -16,6 +15,7 @@ use crate::t::resident_task::ResidentTask;
 use std::fs;
 use crate::a::precision::Precision;
 use std::default::Default;
+use crate::t::resident_fixtures::wait_output::wait_output;
 #[test]
 fn search_ranks_the_matching_entry_first() {
     let (engine, store, counters, dir) = cpu_engine("cpu-handle-search");

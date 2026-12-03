@@ -36,6 +36,8 @@ pub(crate) mod plan_steps;
 pub(crate) mod search_task;
 #[path = "resident_fixtures/task_handle.rs"]
 pub(crate) mod task_handle;
+#[path = "resident_fixtures/wait_output.rs"]
+pub(crate) mod wait_output;
 #[path = "resident_fixtures/write_request.rs"]
 pub(crate) mod write_request;
 #[path = "resident_fixtures/real_gpu.rs"]

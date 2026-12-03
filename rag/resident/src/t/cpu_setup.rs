@@ -5,7 +5,6 @@ use crate::t::index_store::IndexStore;
 use crate::t::write_plan_registry::WritePlanRegistry;
 use std::sync::Arc;
 use std::vec::Vec;
-
 /// Configuration of the resident CPU sub-engine handle.
 pub(crate) struct CpuSetup {
     pub(crate) cores: usize,
@@ -16,6 +15,8 @@ pub(crate) struct CpuSetup {
     pub(crate) tokenize_batch: usize,
     pub(crate) model: ModelId,
     pub(crate) setup: ModelSetup,
+    /// Whether the CPU encodes; off when a GPU encodes alone.
+    pub(crate) encode: bool,
     /// Indexes the CPU writes and scores.
     pub(crate) indexes: Vec<Arc<IndexStore>>,
     pub(crate) plans: WritePlanRegistry,
