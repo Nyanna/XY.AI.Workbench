@@ -794,16 +794,24 @@ def test_new_engine_instance_restarts_crashed_process() -> None:
     assert fresh.validate('# a\n') is None
     assert _PROCESS._process is not process
 
+class _FreePortProcess(MarkdownProcess):
+
+    def default_port(self) -> int:
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1', 0))
+            return sock.getsockname()[1]
+
 @requires_engine
 @pytest.mark.xfail(strict=True, reason='RpcEngine caches its client and only starts the process when the client is created, so an already used engine instance (e.g. from get_engine) never recovers from a crashed process.')
 def test_existing_engine_instance_recovers_after_process_crash() -> None:
-    used = MarkdownEngine()
-    used.validate('# warm\n')
-    process = _PROCESS._process
-    assert process is not None
-    os.kill(process.pid, signal.SIGKILL)
-    process.wait(timeout=5)
+    process = _FreePortProcess()
+    used = RpcEngine('markdown', process)
     try:
+        used.validate('# warm\n')
+        crashed = process._process
+        assert crashed is not None
+        os.kill(crashed.pid, signal.SIGKILL)
+        crashed.wait(timeout=5)
         assert used.validate('# a\n') is None
     finally:
-        MarkdownEngine().validate('# restore\n')
+        process._terminate()

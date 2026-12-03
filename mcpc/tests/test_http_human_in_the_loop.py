@@ -76,7 +76,7 @@ def test_http_tool_call_awaits_human_approval(hitl_server, tmp_path):
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             for item in control_poll():
-                if item.get('toolName') == tool_name or 'result' in item:
+                if item.get('tool') == tool_name or 'result' in item:
                     return item
             time.sleep(0.02)
         raise AssertionError(f'no pending control item for {tool_name!r} within {timeout}s')
@@ -97,7 +97,7 @@ def test_http_tool_call_awaits_human_approval(hitl_server, tmp_path):
     caller.start()
     '# -- phase 1: approve the request before execution ---------------------'
     request_item = wait_for_pending('bash')
-    assert request_item['toolName'] == 'bash'
+    assert request_item['tool'] == 'bash'
     assert request_item['arguments']['items'][0]['script'] == ['echo hitl-ok']
     control_poll([{'id': request_item['id']}])
     '# -- phase 2: approve the result, attaching a human hint ---------------'
@@ -142,7 +142,7 @@ def test_http_tool_call_rejected_by_human(hitl_server, tmp_path):
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             for item in control_poll():
-                if item.get('toolName') == tool_name:
+                if item.get('tool') == tool_name:
                     return item
             time.sleep(0.02)
         raise AssertionError(f'no pending control item for {tool_name!r} within {timeout}s')

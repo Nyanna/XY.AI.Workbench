@@ -27,8 +27,38 @@ def test_directories_are_removed_deepest_first_after_all_files(tmp_path: Path):
     _touch(tmp_path, *(f'p/d{i:02d}/f.txt' for i in range(30)))
     result = _list(tmp_path)
     assert result.entries[:3] == ['./p:', '7 files hidden', '7 subdirectories hidden']
-    assert result.entries[3:5] == ['./p/d07:', '1 file hidden']
+    assert result.entries[3:5] == ['./p/d07:', 'f.txt']
     assert len(result.entries) <= 50
+
+def test_a_single_hidden_file_is_listed_instead_of_a_pseudo_entry(tmp_path: Path):
+    _touch(tmp_path, *(f'a/f{i:02d}.txt' for i in range(47)))
+    _touch(tmp_path, 'b/only.txt', 'b/second.txt')
+    result = _list(tmp_path)
+    assert len(result.entries) <= 50
+    assert not any((e == '1 file hidden' for e in result.entries))
+    assert 'only.txt' in result.entries and 'second.txt' in result.entries
+
+def test_no_directory_ends_with_one_file_hidden(tmp_path: Path):
+    _touch(tmp_path, *(f'p/d{i:02d}/f.txt' for i in range(30)))
+    assert '1 file hidden' not in _list(tmp_path).entries
+    entries = _list(tmp_path, style='hierarchical').entries
+    assert '1 file hidden' not in str(entries)
+
+def test_file_counts_stay_complete_when_single_files_are_restored(tmp_path: Path):
+    _touch(tmp_path, *(f'a/b/c{i:02d}/d/f{j}.txt' for i in range(40) for j in range(3)))
+    entries = _list(tmp_path).entries
+    hidden = sum((int(e.split()[0]) for e in entries if e.endswith(' hidden') and 'file' in e))
+    shown = sum((1 for e in entries if e.endswith('.txt')))
+    assert hidden + shown == 120
+
+def test_a_single_removed_directory_is_named_instead_of_counted(tmp_path: Path):
+    _touch(tmp_path, *(f'a/d{i:02d}/f.txt' for i in range(2)))
+    _touch(tmp_path, 'b/own.txt', *(f'b/d{i:02d}/f.txt' for i in range(23)))
+    entries = _list(tmp_path).entries
+    assert len(entries) == 50
+    assert entries[:6] == ['./a:', '2 files hidden', '2 subdirectories hidden', './b:', '2 files hidden', 'd00/ hidden']
+    assert not any((e == '1 subdirectory hidden' for e in entries))
+    assert entries[6:8] == ['./b/d01:', 'f.txt']
 
 def test_branch_totals_roll_up_into_the_parent(tmp_path: Path):
     _touch(tmp_path, *(f'a/b/c{i:02d}/d/f{j}.txt' for i in range(40) for j in range(3)))

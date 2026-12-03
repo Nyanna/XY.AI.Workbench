@@ -16,8 +16,8 @@ Styles:
 Limit: a result has at most ``_MAX_ENTRIES`` entries (counted in the flat form: headers,
 files and pseudo entries). Beyond that, files are hidden first, one by one from the
 deepest level upwards and evenly across the directories of the same depth, leaving a
-``N files hidden`` entry. If that is not enough, the deepest directories are removed one
-by one, leaving ``N subdirectories hidden`` (and the files hidden below) in their parent.
+``N files hidden`` entry (a single file is never hidden this way, it stays listed). If that is not enough, the deepest directories are removed one
+by one, leaving ``N subdirectories hidden`` (and the files hidden below) in their parent; a single removed directory is named: ``name/ hidden``.
 Use ``pattern`` to narrow down large directories instead.
 """
 import os
@@ -122,6 +122,8 @@ class _Node:
     files: list[str] = field(default_factory=list)
     hidden_files: int = 0
     hidden_dirs: int = 0
+    first_hidden: str | None = None
+    first_hidden_dir: str | None = None
 
     def size(self) -> int:
         """Entries of the flat form: header plus files and pseudo entries; 0 if there are none."""
@@ -156,7 +158,8 @@ def _reduce(order: list[_Node], limit: int) -> int | None:
 
     Files go first: from the deepest level upwards, the last file of each directory of a
     level in turn. Then the deepest directories are removed one by one; their hidden
-    counts move to the parent.
+    counts move to the parent. Finally, a directory left with exactly one hidden file lists
+    that file again, as the pseudo entry would not be shorter.
     """
     total = sum((node.size() for node in order))
     original = total
@@ -173,7 +176,9 @@ def _reduce(order: list[_Node], limit: int) -> int | None:
                 if total <= limit:
                     break
                 before = node.size()
-                node.files.pop()
+                hidden = node.files.pop()
+                if not node.hidden_files:
+                    node.first_hidden = hidden
                 node.hidden_files += 1
                 total += node.size() - before
             level = [node for node in level if node.files]
@@ -183,18 +188,27 @@ def _reduce(order: list[_Node], limit: int) -> int | None:
                 break
             parent = node.parent
             before = node.size() + parent.size()
+            if not parent.hidden_dirs:
+                parent.first_hidden_dir = node.name
             parent.hidden_files += node.hidden_files
             parent.hidden_dirs += node.hidden_dirs + 1
             del parent.children[node.name]
             total += parent.size() - before
+    for node in order:
+        if node.hidden_files == 1 and node.first_hidden is not None:
+            node.files.append(node.first_hidden)
+            node.hidden_files = 0
+            node.first_hidden = None
     return original
 
 def _own_entries(node: _Node) -> list[Entry]:
     entries: list[Entry] = [*node.files]
     if node.hidden_files:
         entries.append(f'{node.hidden_files} file{('s' if node.hidden_files != 1 else '')} hidden')
-    if node.hidden_dirs:
-        entries.append(f'{node.hidden_dirs} {('subdirectories' if node.hidden_dirs != 1 else 'subdirectory')} hidden')
+    if node.hidden_dirs == 1 and node.first_hidden_dir is not None:
+        entries.append(f'{node.first_hidden_dir}/ hidden')
+    elif node.hidden_dirs:
+        entries.append(f'{node.hidden_dirs} subdirectories hidden')
     return entries
 
 def _render_flat(tree: _Node) -> list[Entry]:
@@ -398,7 +412,7 @@ def list(items: list[ListItem]) -> ListBatchResult:
 class ListTool(ToolDefinition):
     name = 'list'
     title = 'List directory contents'
-    description = "List all files below one or more absolute directory paths, recursively, for a batch of items. Filter each result with a regular expression. Limits apply per item, not per batch:"
+    description = 'List all files below one or more absolute directory paths, recursively, for a batch of items. Filter each result with a regular expression. Limits apply per item, not per batch:'
     _ITEM_PROPERTIES = {
         'path': {
             'type': 'string',
