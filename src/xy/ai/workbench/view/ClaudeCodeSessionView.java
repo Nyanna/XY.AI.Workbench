@@ -337,7 +337,7 @@ public class ClaudeCodeSessionView extends ViewPart {
   private static String abbreviateForDisplay(String s) {
     if (s == null)
       return "null";
-    String content = s.replaceAll("[\\[\\]{}\\r\\n\\t]\"", "");
+    String content = s.replaceAll("[\\[\\]{}\\r\\n\\t\"]", "");
     String shown = content.length() > 40 ? content.substring(0, 40) + "…" : content;
     return String.format("(%d c; %s) %s", s.length(), shortHash(s), shown);
   }
