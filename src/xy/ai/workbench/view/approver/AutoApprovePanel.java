@@ -358,7 +358,7 @@ public class AutoApprovePanel extends ViewPart {
         "Pass";
     };
     String tool = item == null ? "-" : isResult ? "Result" : item.tool();
-    String detail = item == null ? "" : isResult ? text(item.result()).replaceAll("[\\[\\]{}\\r\\n\\t]\"", "") : text(item.arguments());
+    String detail = item == null ? "" : isResult ? text(item.result()).replaceAll("[\\[\\]{}\\r\\n\\t\"]", "") : text(item.arguments());
     String reason = item == null || isResult ? "" : oneLine(item.arguments().path("reason").asText(""));
     String line = fit(d.sessionId(), SESSION_WIDTH) + " | " + fit(action, ACTION_WIDTH) + " | " + fit(tool, TOOL_WIDTH) + " | " + pad(Integer.toString(d.answerLength()), CHARS_WIDTH);
     if (reason.length() > 0)
