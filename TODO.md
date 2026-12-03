@@ -1,4 +1,6 @@
 # TODO
+- codex anschließen
+- neuer connector auf basis claude agent sdk
 - Tool loops und sessions mit deepseek
 - MCP Proxy für rustrover dynamisch anlegen können mit allen zielparametern wie script
   - direkt json als argumente übergeben

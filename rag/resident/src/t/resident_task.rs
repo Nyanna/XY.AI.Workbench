@@ -23,8 +23,8 @@ use std::vec::Vec;
 /// | L2Normalization | Pooling output                         | rows×dim, unit length; idempotent             |
 /// | DeviceToRam     | `Device(..)`                           | `Ram(Floats)`                                 |
 /// | IndexWrite      | `Ram(Floats)` or `Device(..)` rows×dim, rows = entries | `Ram(HitList)` with `(EntryId, 0.0)` per row |
-/// | Similarity      | `Ram(Floats)` dim (one query)          | `Ram(HitList)`, every candidate, rank order   |
-/// | TopK            | `Ram(HitList)`                         | `Ram(HitList)`, rank order, at most `top_k`   |
+/// | Similarity      | `Ram(Floats)` dim (one query)          | `Ram(HitList)` (CPU) or `Ram(ScoredHitResult)` (GPU, with stale flags), every candidate, rank order |
+/// | TopK            | `Ram(HitList)` or `Ram(ScoredHitResult)` | the input's form, rank order, at most `top_k` |
 ///
 /// The encoders fuse pooling and normalization, which is why their output is already rows×dim.
 /// Rank order: score descending, ties by entry id ascending, NaN last. Steps with

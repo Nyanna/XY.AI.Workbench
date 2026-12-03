@@ -10,7 +10,6 @@ use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-
 /// Reads the final step output of a task as its result.
 pub(crate) fn task_result(
     kind: TaskResultKind,
@@ -19,7 +18,9 @@ pub(crate) fn task_result(
     let StepOutput::Ram(data) = output else {
         return Err(
             ResidentTaskError::Contract(
-                format!("{kind:?} result is still on the device; the last step must materialize"),
+                format!(
+                    "{kind:?} result is still on the device; the last step must materialize"
+                ),
             ),
         );
     };
@@ -30,12 +31,23 @@ pub(crate) fn task_result(
         (TaskResultKind::EntryRefs, RamData::HitList(hits)) => {
             Ok(TaskResult::EntryRefs(hits.into_iter().map(|(id, _)| id).collect()))
         }
+        (TaskResultKind::EntryRefs, RamData::ScoredHitResult(scored)) => {
+            Ok(
+                TaskResult::EntryRefs(
+                    scored.hits.into_iter().map(|hit| hit.id).collect(),
+                ),
+            )
+        }
         (TaskResultKind::Hits, RamData::HitList(hits)) => {
             Ok(
                 TaskResult::Hits(
                     hits
                         .into_iter()
-                        .map(|(id, score)| HitResult { id, score, stale: false })
+                        .map(|(id, score)| HitResult {
+                            id,
+                            score,
+                            stale: false,
+                        })
                         .collect(),
                 ),
             )
@@ -48,11 +60,14 @@ pub(crate) fn task_result(
                 TaskResultKind::Embeddings { .. } => "Floats",
                 TaskResultKind::EntryRefs | TaskResultKind::Hits => "HitList",
             };
-            Err(ResidentTaskError::Contract(format!("{kind:?} result expects {expected}")))
+            Err(
+                ResidentTaskError::Contract(
+                    format!("{kind:?} result expects {expected}"),
+                ),
+            )
         }
     }
 }
-
 #[cfg(test)]
 #[path = "test/task_result.rs"]
 mod tests;
