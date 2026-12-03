@@ -19,7 +19,6 @@ use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
 use std::vec::Vec;
-
 /// The only place that touches CUDA. Implemented by the CUDA binding.
 pub(crate) trait GpuBackendBackend: Send + Sync {
     fn devices(&self) -> Result<Vec<GpuDeviceInfo>, String>;
@@ -36,7 +35,7 @@ pub(crate) trait GpuBackendBackend: Send + Sync {
     /// Reserves the memory of an arena once: VRAM for device arenas, pinned host memory for
     /// Staging and MappedHost. Dropping the region frees it. Offsets in the region start at 0.
     fn reserve_arena(&self, ordinal: u32, arena: Arena) -> Result<AccessRegion, String>;
-    /// Device address of byte 0 of a region of the IndexSegments arena.
+    /// Device address of byte 0 of a region of the IndexSegments or Workspace arena.
     fn device_base(&self, ordinal: u32, handle: &RegionHandle) -> Option<Addr>;
     /// Copies `bytes` into the region at `offset` on the CopyH2D path. The event completes when
     /// the content is visible to the device.

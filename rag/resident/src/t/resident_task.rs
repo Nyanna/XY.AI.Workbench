@@ -22,7 +22,7 @@ use std::vec::Vec;
 /// | Pooling         | Embedding output                       | rows×dim; identity on pooled rows             |
 /// | L2Normalization | Pooling output                         | rows×dim, unit length; idempotent             |
 /// | DeviceToRam     | `Device(..)`                           | `Ram(Floats)`                                 |
-/// | IndexWrite      | `Ram(Floats)` rows×dim, rows = entries | `Ram(HitList)` with `(EntryId, 0.0)` per row  |
+/// | IndexWrite      | `Ram(Floats)` or `Device(..)` rows×dim, rows = entries | `Ram(HitList)` with `(EntryId, 0.0)` per row |
 /// | Similarity      | `Ram(Floats)` dim (one query)          | `Ram(HitList)`, every candidate, rank order   |
 /// | TopK            | `Ram(HitList)`                         | `Ram(HitList)`, rank order, at most `top_k`   |
 ///

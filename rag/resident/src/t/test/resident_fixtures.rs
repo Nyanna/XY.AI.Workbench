@@ -52,3 +52,9 @@ pub(crate) mod cpu_pooled;
 pub(crate) mod gpu_e5_subengine;
 #[path = "resident_fixtures/token_steps.rs"]
 pub(crate) mod token_steps;
+#[path = "resident_fixtures/gpu_arena_subengine.rs"]
+pub(crate) mod gpu_arena_subengine;
+#[path = "resident_fixtures/device_step.rs"]
+pub(crate) mod device_step;
+#[path = "resident_fixtures/device_token_steps.rs"]
+pub(crate) mod device_token_steps;

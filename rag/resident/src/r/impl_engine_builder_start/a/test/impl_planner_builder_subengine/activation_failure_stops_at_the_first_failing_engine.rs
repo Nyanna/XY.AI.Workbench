@@ -37,13 +37,17 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;
 use std::sync::Arc;
-
 #[test]
 fn activation_failure_stops_at_the_first_failing_engine() {
     let log = new_logPlanner();
     let [cpu, _, shared] = trioPlanner(&log);
     let gpu = Arc::new(
-        MockEngine::new("gpu", QueueKind::Gpu, &[ResourceKind::Encoder], &log)
+        MockEngine::new(
+                "gpu",
+                QueueKind::Gpu,
+                &[ResourceKind::Encoder, ResourceKind::Index],
+                &log,
+            )
             .failing_activate("boom"),
     );
     let values = ChainBuilder::new(None);

@@ -1,0 +1,29 @@
+use crate::a::d_type::DType;
+use crate::b::layout::Layout;
+use crate::b::region_handle::RegionHandle;
+use crate::d::tensor_ref::TensorRef;
+use crate::e::device_result::DeviceResult;
+use crate::t::gpu_workspace::GpuWorkspace;
+use std::clone::Clone;
+use std::convert::TryFrom;
+use std::result::Result::Ok;
+use std::result::Result;
+use std::string::String;
+impl GpuWorkspace {
+    /// Device output of `rows` rows of `dim` F32 values held in `handle`.
+    pub(crate) fn device_result(
+        &self,
+        handle: RegionHandle,
+        rows: usize,
+        dim: usize,
+    ) -> Result<DeviceResult, String> {
+        let layout = Layout::contiguous(&[rows, dim], DType::F32);
+        let offset = usize::try_from(handle.offset())
+            .map_err(|_| {
+                format!("workspace offset {} exceeds the address space", handle.offset())
+            })?;
+        let tensor = TensorRef::with_offset(self.region.clone(), layout, offset)
+            .map_err(|e| format!("workspace region: {e}"))?;
+        Ok(DeviceResult { handle, tensor })
+    }
+}

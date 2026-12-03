@@ -8,3 +8,5 @@ pub(crate) mod an_event_error_fails_every_task_of_the_batch;
 pub(crate) mod an_unloaded_encoder_fails_the_batch_without_launching;
 #[path = "impl_batch_runner_for_gpu_encode_runner/pooling_and_l2_count_on_the_gpu.rs"]
 pub(crate) mod pooling_and_l2_count_on_the_gpu;
+#[path = "impl_batch_runner_for_gpu_encode_runner/embedding_outputs_stay_in_the_workspace.rs"]
+pub(crate) mod embedding_outputs_stay_in_the_workspace;

@@ -16,15 +16,15 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
 use std::vec::Vec;
-
 #[test]
 fn encoder_environment_follows_idle_devices() {
     let spec = embedding(EmbeddingMode::Query, Some("idx"));
     let cases: Vec<(Option<IdleNotification>, ExecutionEnvironment)> = vec![
-        (None, ExecutionEnvironment::Any), (Some(idleExpander(& [])), ExecutionEnvironment::Any),
-        (Some(idleExpander(& [DeviceKind::Gpu])), ExecutionEnvironment::GpuOnly), (Some(idleExpander(&
-        [DeviceKind::Gpu, DeviceKind::Gpu])), ExecutionEnvironment::GpuOnly,),
-        (Some(idleExpander(& [DeviceKind::Cpu])), ExecutionEnvironment::CpuOnly), (Some(idleExpander(&
+        (None, ExecutionEnvironment::Any), (Some(idleExpander(& [])),
+        ExecutionEnvironment::Any), (Some(idleExpander(& [DeviceKind::Gpu])),
+        ExecutionEnvironment::GpuOnly), (Some(idleExpander(& [DeviceKind::Gpu,
+        DeviceKind::Gpu])), ExecutionEnvironment::GpuOnly,), (Some(idleExpander(&
+        [DeviceKind::Cpu])), ExecutionEnvironment::CpuOnly), (Some(idleExpander(&
         [DeviceKind::Cpu, DeviceKind::Gpu])), ExecutionEnvironment::Any,),
     ];
     for (notification, expected) in cases {
@@ -34,7 +34,8 @@ fn encoder_environment_follows_idle_devices() {
             match op.kind() {
                 OperationKind::Embedding
                 | OperationKind::Pooling
-                | OperationKind::L2Normalization => assert_eq!(env, expected),
+                | OperationKind::L2Normalization
+                | OperationKind::IndexWrite => assert_eq!(env, expected),
                 OperationKind::Tokenization => {
                     assert_eq!(env, ExecutionEnvironment::CpuOnly)
                 }

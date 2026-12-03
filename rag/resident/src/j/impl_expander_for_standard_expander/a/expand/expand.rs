@@ -158,7 +158,7 @@ pub(crate) fn expand_embedding(
             .push(
                 planExpander(
                     OperationKind::IndexWrite,
-                    params(ResourceKind::Index, ExecutionEnvironment::Any, Some(index)),
+                    params(ResourceKind::Index, encoder_env, Some(index)),
                     OperationConfig::default(),
                 ),
             );

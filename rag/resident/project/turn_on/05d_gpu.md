@@ -16,12 +16,10 @@ In 5c sind Präzision, Write-Launcher und der GPU-Encoder-Pfad fertig. **Offen s
 # Übergabe: Turn-on Stufe 05 (GPU-Executor) – Fortsetzung 5c (IndexWrite/Device-Ausgabe), dann 5d/5e
 
 Projekt: `/home/user/xyan/xy.ai.workbench/rag/resident` (Rust, Projektsprache Englisch).
-Verbindlich: `README.md` („Core concepts“), `docs/abstract.md` (v. a. „Index, Manager, Synchronisation“,
-„Materialisieren“, „Encoder“, „Speicher“), Plan `project/turn_on/05_gpu_executor.md`,
-Notiz `project/turn_on/notes/05_gpu_design.md`.
-Testbasis: `runTests` → **2851 bestanden, 3 ignoriert**. Keine Stufe darf mit weniger enden.
-GPU-Pflicht in Tests (fehlt die GPU → Test schlägt fehl). Test-Fixtures: `t/test/resident_fixtures/`
-(`real_gpu`, `gpu_lane`, `gpu_e5_subengine(load)`, `token_steps`, `padded_batch`, `cosine`, `cpu_pooled`).
+Verbindlich: „Core concepts“ ist angefügt, Plan ist angefügt,
+Notiz "GPU executor – design note" ist angefügt.
+Testbasis: `runTests` → **2851 bestanden, 3 ignoriert**.
+GPU-Pflicht in Tests (fehlt die GPU → Test schlägt fehl).
 
 ## Erledigt (diese Session)
 - **Präzision:** `a/precision.rs`: `pub struct Precision(u8)` (0 = schnellste, `u8::MAX` = präziseste,
@@ -68,7 +66,7 @@ GPU-Pflicht in Tests (fehlt die GPU → Test schlägt fehl). Test-Fixtures: `t/t
    **bidirektional** VRAM ↔ RAM über Stamps („wer auch immer in seinen Index schreibt, es wird synchronisiert“).
    **Nichts neu bauen, was schon existiert:** Erst klären, welcher vorhandene Pfad das leistet.
 
-## Offen – als Erstes (Recherche, keine Implementierung vor Klärung mit dem Nutzer)
+## Offen
 - Vorhandenen Weg „Kernel schreibt in Index-VRAM → Commit in den RAM-Index“ vollständig nachvollziehen:
   - `l/communication_slot.rs` (`deferred: Vec<EmbeddingWrite>`, `QueueConsumer`, `DeviceReadback`)
   - `m/impl_communication_slot_complete/` (`complete`, `try_complete`, `run_pass` → `process_write` liest den
@@ -106,12 +104,6 @@ GPU-Pflicht in Tests (fehlt die GPU → Test schlägt fehl). Test-Fixtures: `t/t
   `owns_tag`/`on_finished`, `SubengineHandle::new(…, DeviceKind::Gpu, …)`; CPU-Handle für Tokenization ohne
   Encoder-Angebot). End-to-End-Test mit Zählerbeleg.
 
-## Regeln (unverändert)
-- Englisch in Code/Bezeichnern/Kommentaren; Kommentare minimal, keine Plan-Referenzen.
-- Ein Typ pro Datei, eine Impl-Methode pro Datei, Helfer in `impl_…/a/`, Tests in `<ebene>/test/<name>.rs`
-  mit `#[cfg(test)] #[path = "test/<name>.rs"] mod tests;`. Non-leaf-Module nur Deklarationen.
-- Direkte `use`-Pfade, keine Alias-Ketten; keine const/static assertions; keine Verifikation über Logging.
-- Hygiene-Tests: `dependency_direction`, `alias_chain_hygiene`, `api_hygiene` (nur `pub fn` ohne
-  Tensor/Zeiger), `module_layout_hygiene`.
-- Keine neuen Crates ohne Rückfrage. Fragen an den Nutzer auf Konzeptebene stellen.
-- Vordefinierte Kommandos: `runTests`, `read.Cargo.toml`.
+[include](/home/user/xyan/xy.ai.workbench/rag/resident/project/turn_on/notes/05_gpu_design.md)
+
+[include](/home/user/xyan/xy.ai.workbench/rag/resident/project/turn_on/README.md)

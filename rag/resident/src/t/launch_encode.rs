@@ -16,7 +16,9 @@ use std::string::String;
 use std::string::ToString;
 use std::time::Instant;
 use std::vec::Vec;
-
+use crate::t::stage_outputs::stage_outputs;
+use std::iter::Iterator;
+use std::option::Option::Some;
 /// Leases the encoder of the batch without blocking, enqueues forward pass and pooling of every
 /// token batch on the encoder's stream and orders `lane` behind that work.
 pub(crate) fn launch_encode(
@@ -42,7 +44,9 @@ pub(crate) fn launch_encode(
             return Err(format!("encoder {model} is not loaded"));
         }
         InitRequest::Loading => return Err(format!("encoder {model} is still loading")),
-        InitRequest::Backoff { .. } => return Err(format!("encoder {model} failed to load")),
+        InitRequest::Backoff { .. } => {
+            return Err(format!("encoder {model} failed to load"));
+        }
         InitRequest::Unavailable => return Err(format!("encoder {model} is unavailable")),
     };
     let encoder = &lease.handle.encoder;
@@ -53,11 +57,33 @@ pub(crate) fn launch_encode(
     for group in groups {
         let hidden = encoder
             .model
-            .forward_hidden(&group.input_ids, &group.attention_mask, group.rows, group.seq_len)
+            .forward_hidden(
+                &group.input_ids,
+                &group.attention_mask,
+                group.rows,
+                group.seq_len,
+            )
             .map_err(|e| format!("encoder {model}: {e:?}"))?;
         let rows = pool_on_device(&hidden, &group.attention_mask, &encoder.pool_norm)?;
         pooled.push((group.positions.clone(), rows));
     }
-    order_after_candle(&encoder.model.device, lane)?;
-    Ok(PendingEncode { groups: pooled, lease })
+    let staged = stage_outputs(
+        runner.workspace.as_deref(),
+        batch,
+        &pooled,
+        encoder.pool_norm.dim,
+    )?;
+    if let Err(e) = order_after_candle(&encoder.model.device, lane) {
+        if let Some(workspace) = runner.workspace.as_deref() {
+            for handle in staged.regions.iter().flatten() {
+                workspace.release(*handle);
+            }
+        }
+        return Err(e);
+    }
+    Ok(PendingEncode {
+        groups: pooled,
+        lease,
+        staged,
+    })
 }

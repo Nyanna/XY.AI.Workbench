@@ -57,7 +57,6 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-
 impl GpuBackendBackend for CudaBackend {
     fn create_stream(
         &self,
@@ -68,16 +67,13 @@ impl GpuBackendBackend for CudaBackend {
         let owner = StreamOwnerCuda::create(&state.ctx, priority)?;
         Ok(Box::new(CudaStream { owner }))
     }
-
     fn device_base(&self, ordinal: u32, handle: &RegionHandle) -> Option<Addr> {
-        if handle.arena() != ArenaKind::IndexSegments {
+        if !matches!(handle.arena(), ArenaKind::IndexSegments | ArenaKind::Workspace) {
             return None;
         }
-        let arena = device_region(&self.regions, ordinal, ArenaKind::IndexSegments)
-            .ok()?;
+        let arena = device_region(&self.regions, ordinal, handle.arena()).ok()?;
         (handle.end() <= arena.len as u64).then(|| Addr(arena.dev + handle.offset()))
     }
-
     fn devices(&self) -> Result<Vec<GpuDeviceInfo>, String> {
         ensure_driver()?;
         let count = drv::device::get_count().map_err(textCuda)?;
@@ -85,13 +81,11 @@ impl GpuBackendBackend for CudaBackend {
             .map(|ordinal| Self::describe(ordinal).map(|(info, _)| info))
             .collect()
     }
-
     fn memory_query(&self, ordinal: u32) -> Arc<dyn MemoryQuery> {
         Arc::new(DriverQueryCuda {
             state: self.state(ordinal).ok(),
         })
     }
-
     fn probe(&self, ordinal: u32) -> Arc<dyn GpuProbe> {
         let retained = lock(&self.devices).contains_key(&ordinal);
         let described = if retained { Self::describe(ordinal).ok() } else { None };
@@ -100,7 +94,6 @@ impl GpuBackendBackend for CudaBackend {
             name: described.map(|(info, _)| info.name),
         })
     }
-
     fn reserve_arena(&self, ordinal: u32, arena: Arena) -> Result<AccessRegion, String> {
         let state = self.state(ordinal)?;
         let len = usize::try_from(arena.capacity)
@@ -140,7 +133,6 @@ impl GpuBackendBackend for CudaBackend {
         lock(&self.regions).insert((ordinal, arena.kind), Arc::downgrade(&region));
         Ok(AccessRegion::new(region))
     }
-
     fn retain_primary_context(&self, ordinal: u32) -> Result<(), String> {
         ensure_driver()?;
         if lock(&self.devices).contains_key(&ordinal) {
@@ -161,18 +153,12 @@ impl GpuBackendBackend for CudaBackend {
         lock(&self.devices).entry(ordinal).or_insert(state);
         Ok(())
     }
-
     fn root_slot(&self, ordinal: u32) -> Arc<dyn RootSlot> {
         match self.state(ordinal) {
             Ok(state) => Arc::clone(&state.root) as Arc<dyn RootSlot>,
-            Err(_) => {
-                Arc::new(
-                    crate::a::host_root_slot::HostRootSlot::new(),
-                )
-            }
+            Err(_) => Arc::new(crate::a::host_root_slot::HostRootSlot::new()),
         }
     }
-
     fn table_sink(&self, ordinal: u32) -> Arc<dyn TableSink> {
         match self.state(ordinal) {
             Ok(state) => {
@@ -185,7 +171,6 @@ impl GpuBackendBackend for CudaBackend {
             Err(reason) => Arc::new(FailedSink(reason)),
         }
     }
-
     /// The table is written completely before the call returns, so it is ordered before any
     /// later work of `lane`. Two halves of the ParameterBlock arena alternate: the previous
     /// table stays intact until the next one is written.
@@ -212,7 +197,6 @@ impl GpuBackendBackend for CudaBackend {
         *next ^= 1;
         Ok(dst)
     }
-
     fn write_visible(
         &self,
         ordinal: u32,
@@ -234,9 +218,7 @@ impl GpuBackendBackend for CudaBackend {
         Ok(Event::gpu(ordinal, Box::new(event)))
     }
 }
-
 const TABLE_ALIGN: usize = 256;
-
 fn ensure_driver() -> Result<(), String> {
     match catch_unwind(AssertUnwindSafe(drv::init)) {
         Ok(Ok(())) => Ok(()),

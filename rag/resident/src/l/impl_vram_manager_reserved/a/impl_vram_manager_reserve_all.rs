@@ -22,7 +22,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
-
 impl VramManager {
     pub(crate) fn reserve_all(&self) -> Result<ReservedVram, GpuError> {
         let query = self.backend.memory_query(self.ordinal);
@@ -49,10 +48,15 @@ impl VramManager {
         };
         let weights = arena_of(ArenaKind::Weights)?;
         let segments = arena_of(ArenaKind::IndexSegments)?;
+        let workspace = arena_of(ArenaKind::Workspace)?;
         let bookkeeping = Arc::new(Bookkeeping::new(Arc::clone(&set)));
         let allocators = AllocatorSet::new(
                 Arc::clone(&bookkeeping),
-                &[(weights, DeviceKind::Gpu), (segments, DeviceKind::Gpu)],
+                &[
+                    (weights, DeviceKind::Gpu),
+                    (segments, DeviceKind::Gpu),
+                    (workspace, DeviceKind::Gpu),
+                ],
             )
             .map_err(|e| GpuError::InvalidConfig(e.to_string()))?;
         Ok(ReservedVram {

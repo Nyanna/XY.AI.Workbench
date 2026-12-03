@@ -61,29 +61,13 @@ eigenen Stufe dazu. So gibt es früh einen durchgehenden CPU-Lauf als Referenz f
 
 ## Globale Regeln für alle Prompts
 
-- Build und Tests: `runTests` (MCPC) bzw. `CARGO_TARGET_DIR=./.bin CUDA_HOME=/usr/local/cuda-13.3 cargo test`.
-  Ausgangslage: 2723 bestanden, 3 ignoriert. Keine Stufe endet mit weniger grünen Tests.
 - Hygiene-Tests gelten unverändert: `dependency_direction`, `alias_chain_hygiene`, `api_hygiene` (keine `Tensor`,
   `CudaSlice`, `CUdeviceptr`, Rohzeiger in `pub fn`), `module_layout_hygiene` (keine `mod.rs`/generischen Namen in
   **neuen** Dateien, Non-leaf-Module nur Deklarationen und Re-Exports, keine Compile-Time-Assertions).
-- Konventionen des Baums: ein Typ pro Datei (`<type_snake>.rs`), eine Impl-Methode pro Datei
-  (`impl_<type>_<method>.rs`), Hilfsfunktionen in Unterordnern `impl_…/a/`, Unit-Tests in
-  `<layer>/test/<impl_stem>/<case>.rs`, angebunden über
-  `#[cfg(test)] #[path = "test/<impl_stem>.rs"] mod tests;`.
-- Code, Bezeichner und Kommentare auf Englisch; Kommentare nur für nicht offensichtliche Gründe.
 - Keine neuen Crates oder Crate-Features ohne Rückfrage (vorhanden: `tokenizers`, `futures`, `serde_json`, `parquet`,
   `proptest`, `regex`).
 - Bestehende Verträge (`TaskResolver`, `ValueBuilder`, `Index`, `BatchRunner`, `CpuPayload`, `Subengine`) werden
   implementiert, nicht umgebaut. Eine nötige Änderung an einem Vertrag wird vor der Umsetzung als offene Frage gemeldet.
-- Belege über Rückgabewerte und Zähler, nicht über Logausgaben.
-
-## Entscheidungen (vom Nutzer bestätigen oder ändern)
-
-1. **GPU-Pflicht in Tests:** Der GPU-Smoke-Test schlägt fehl, wenn kein Gerät gefunden wird (Zielumgebung hat eine
-   GPU). Alternative: `#[ignore]` + manueller Lauf. A: Ja GPU ist Pflicht, Fehlschlag bei Absenz.
-2. **Entry-IDs:** stabiler 64-Bit-Hash (FNV-1a, lokal implementiert) über `(index, relativer Pfad, Chunk-Nr.)`;
-   `std::hash::DefaultHasher` ist nicht stabil über Rust-Versionen und scheidet aus. A: Scheidet nicht aus. Redindexing bei Rust Versionsänderung ist akzeptabel.
-3. **Erster Lauf = Vollindizierung.** Inkrementelles Re-Indexing ist eine optionale Stufe in `07`.
 
 ## Definition of Done (gesamt)
 

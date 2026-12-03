@@ -8,9 +8,11 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-
+use crate::t::gpu_workspace::GpuWorkspace;
+use std::option::Option;
 /// Runner of the GPU encoder resource: Embedding batches are encoded, pooled and normalized on
-/// the device; Pooling and L2Normalization act on the already pooled rows.
+/// the device; Pooling and L2Normalization act on the already pooled rows. Outputs of steps with
+/// `materialize == false` stay in the workspace.
 pub(crate) struct GpuEncodeRunner {
     pub(crate) sub: Arc<GpuSubengine>,
     pub(crate) closer: StepCloser,
@@ -20,4 +22,6 @@ pub(crate) struct GpuEncodeRunner {
     pub(crate) dimension: usize,
     /// Launched Embedding batches by the task of their seed step.
     pub(crate) pending: Mutex<HashMap<TaskId, PendingEncode>>,
+    /// Without a workspace every output is materialized.
+    pub(crate) workspace: Option<Arc<GpuWorkspace>>,
 }

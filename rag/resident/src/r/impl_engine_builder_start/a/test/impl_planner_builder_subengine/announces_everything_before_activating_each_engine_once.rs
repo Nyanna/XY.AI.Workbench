@@ -35,7 +35,6 @@ use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::vec::Vec;
-
 #[test]
 fn announces_everything_before_activating_each_engine_once() {
     let log = new_logPlanner();
@@ -52,10 +51,10 @@ fn announces_everything_before_activating_each_engine_once() {
     assert_eq!(
         log.iter().filter(| e | e.contains("announce")).cloned().collect::< Vec < _ >>
         (), ["cpu:announce:Tokenizer", "gpu:announce:Encoder", "gpu:announce:Encoder",
-        "gpu:announce:Encoder", "shared:announce:Index",]
+        "gpu:announce:Encoder", "gpu:announce:Index",]
     );
     assert_eq!(
         log.iter().filter(| e | e.contains("activate")).cloned().collect::< Vec < _ >>
-        (), ["cpu:activate", "gpu:activate", "shared:activate"]
+        (), ["cpu:activate", "gpu:activate"]
     );
 }

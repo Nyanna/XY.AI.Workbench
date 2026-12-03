@@ -3,7 +3,6 @@ use crate::a::lock::lock;
 use crate::a::operation_kind::OperationKind;
 use crate::b::event_error::EventError;
 use crate::b::exec_batch::ExecBatch;
-use crate::d::ram_data::RamData;
 use crate::e::lane::Lane;
 use crate::f::batch_runner::BatchRunner;
 use crate::t::embedding_outcome::embedding_outcome;
@@ -14,7 +13,6 @@ use crate::t::panic_reason::panic_reason;
 use crate::t::pooled_rows::pooled_rows;
 use crate::t::resident_engine_types::ResidentStep;
 use crate::t::resident_task_error::ResidentTaskError;
-use crate::t::rows_step::rows_step;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::option::Option::None;
@@ -27,7 +25,6 @@ use std::result::Result;
 use std::string::String;
 use std::time::Instant;
 use std::vec::Vec;
-
 impl BatchRunner<ResidentStep> for GpuEncodeRunner {
     fn run(&self, lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
         let Some(seed) = batch.tasks.first() else {
@@ -35,7 +32,12 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
         };
         if seed.step.node.operation.kind() != OperationKind::Embedding {
             let steps = std::mem::take(&mut batch.tasks);
-            self.closer.run_each(steps, |step| rows_step(step, self.dimension));
+            let workspace = self.workspace.as_deref();
+            self.closer
+                .run_each_output(
+                    steps,
+                    |step| device_rows_step(step, self.dimension, workspace),
+                );
             return Launch::Finished;
         }
         let key = seed.step.node.task_id;
@@ -48,7 +50,11 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
                 Launch::Pending
             }
             Err(reason) => {
-                let error = op_error(self.closer.device, OperationKind::Embedding, reason);
+                let error = op_error(
+                    self.closer.device,
+                    OperationKind::Embedding,
+                    reason,
+                );
                 for mut step in std::mem::take(&mut batch.tasks) {
                     self.closer.close(&mut step, Err(error.clone()));
                 }
@@ -56,7 +62,6 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
             }
         }
     }
-
     fn collect(
         &self,
         _lane: &mut Lane,
@@ -68,36 +73,85 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
             return;
         };
         let device = self.closer.device;
+        let workspace = self.workspace.as_deref();
         let fail = |reason: String| op_error(device, OperationKind::Embedding, reason);
-        let pending = lock(&self.pending).remove(&key);
-        let outcomes: Vec<Result<RamData, ResidentTaskError>> = match (pending, result) {
-            (None, _) => tasks.iter().map(|_| Err(fail("the batch was not launched".into()))).collect(),
-            (Some(_), Err(e)) => tasks.iter().map(|_| Err(fail(e.cause.clone()))).collect(),
-            (Some(pending), Ok(())) => {
-                let total = spans.iter().map(|span| span.rows).sum();
-                let dim = pending.lease.handle.encoder.pool_norm.dim;
-                let rows = catch_unwind(AssertUnwindSafe(|| pooled_rows(&pending, total)))
-                    .unwrap_or_else(|payload| Err(panic_reason(payload.as_ref())));
-                pending.lease.release(Instant::now());
-                match rows {
-                    Ok(rows) => {
-                        let missing = fail("row was not encoded".into());
-                        tasks
-                            .iter()
-                            .zip(&spans)
-                            .map(|(step, span)| embedding_outcome(step, *span, &rows, dim, device, &missing))
-                            .collect()
-                    }
-                    Err(reason) => tasks.iter().map(|_| Err(fail(reason.clone()))).collect(),
+        let release = |staged: &StagedOutputs| {
+            if let Some(workspace) = workspace {
+                for handle in staged.regions.iter().flatten() {
+                    workspace.release(*handle);
                 }
             }
         };
+        let pending = lock(&self.pending).remove(&key);
+        let outcomes: Vec<Result<StepOutput, ResidentTaskError>> = match (
+            pending,
+            result,
+        ) {
+            (None, _) => {
+                tasks
+                    .iter()
+                    .map(|_| Err(fail("the batch was not launched".into())))
+                    .collect()
+            }
+            (Some(pending), Err(e)) => {
+                release(&pending.staged);
+                pending.lease.release(Instant::now());
+                tasks.iter().map(|_| Err(fail(e.cause.clone()))).collect()
+            }
+            (Some(pending), Ok(())) => {
+                let total = spans.iter().map(|span| span.rows).sum();
+                let dim = pending.lease.handle.encoder.pool_norm.dim;
+                let rows = if pending.staged.regions.iter().any(Option::is_none) {
+                    catch_unwind(AssertUnwindSafe(|| pooled_rows(&pending, total)))
+                        .unwrap_or_else(|payload| Err(panic_reason(payload.as_ref())))
+                } else {
+                    Ok(Vec::new())
+                };
+                let PendingEncode { lease, staged, .. } = pending;
+                lease.release(Instant::now());
+                let missing = fail("row was not encoded".into());
+                tasks
+                    .iter()
+                    .zip(&spans)
+                    .zip(staged.regions)
+                    .map(|((step, span), region)| match (region, workspace) {
+                        (Some(handle), Some(workspace)) => {
+                            device_embedding_outcome(
+                                step,
+                                *span,
+                                handle,
+                                dim,
+                                device,
+                                workspace,
+                            )
+                        }
+                        (Some(_), None) => {
+                            Err(fail("a staged output has no workspace".into()))
+                        }
+                        (None, _) => {
+                            match &rows {
+                                Ok(rows) => {
+                                    embedding_outcome(step, *span, rows, dim, device, &missing)
+                                        .map(StepOutput::Ram)
+                                }
+                                Err(reason) => Err(fail(reason.clone())),
+                            }
+                        }
+                    })
+                    .collect()
+            }
+        };
         for (mut step, outcome) in tasks.into_iter().zip(outcomes) {
-            self.closer.close(&mut step, outcome);
+            self.closer.close_output(&mut step, outcome);
         }
     }
 }
-
 #[cfg(test)]
 #[path = "test/impl_batch_runner_for_gpu_encode_runner.rs"]
 mod tests;
+use crate::f::step_output::StepOutput;
+use crate::t::device_embedding_outcome::device_embedding_outcome;
+use crate::t::device_rows_step::device_rows_step;
+use crate::t::pending_encode::PendingEncode;
+use crate::t::staged_outputs::StagedOutputs;
+use std::option::Option;

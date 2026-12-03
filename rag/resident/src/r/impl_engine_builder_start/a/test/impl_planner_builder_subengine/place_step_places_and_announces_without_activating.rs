@@ -46,7 +46,6 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;
-
 #[test]
 fn place_step_places_and_announces_without_activating() {
     let log = new_logPlanner();
@@ -59,10 +58,10 @@ fn place_step_places_and_announces_without_activating() {
         m
     };
     let chain = crate::j::impl_expander_for_standard_expander::a::expand::expand::expand(
-        &with_model(embedding_specPlanner("m", Some("idx")), E5_SMALL_MODEL_ID),
-        &models,
-        &CapabilitySet::new(),
-        Some(&gpu_idle()),
+            &with_model(embedding_specPlanner("m", Some("idx")), E5_SMALL_MODEL_ID),
+            &models,
+            &CapabilitySet::new(),
+            Some(&gpu_idle()),
         )
         .unwrap();
     assert_eq!(
@@ -76,12 +75,12 @@ fn place_step_places_and_announces_without_activating() {
     assert_eq!((meta.task_id, meta.priority), (TaskId(1), 2));
     assert!(meta.batch.is_none());
     let last = planner.place_step(TaskId(1), 2, &chain[4], None).unwrap();
-    assert_eq!(last.queue, QueueKind::Shared);
+    assert_eq!(last.queue, QueueKind::Gpu);
     assert!(last.materialize);
     let before_index = planner
         .place_step(TaskId(1), 2, &chain[3], Some(&chain[4]))
         .unwrap();
-    assert!(before_index.materialize);
+    assert!(! before_index.materialize);
     assert_eq!(count(& log, "announce"), 3);
     assert_eq!(count(& log, "activate"), 0);
     let narrow = startedPlanner(&[trioPlanner(&new_logPlanner())[0].clone()], &values);

@@ -9,3 +9,4 @@ pub(crate) mod impl_engine_sink;
 pub(crate) mod impl_engine_submit;
 pub(crate) mod impl_engine_wiring;
 pub(crate) mod impl_index_operations_publish_pending;
+pub(crate) mod impl_index_operations_settle_kernel_slots;

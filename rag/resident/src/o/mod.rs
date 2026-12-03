@@ -1,6 +1,13 @@
 pub(crate) mod engine;
 pub(crate) mod handle_factory;
 pub(crate) mod index_memory;
+pub(crate) mod kernel_slot;
+pub(crate) mod impl_gpu_manager_abandon_kernel_slots;
+pub(crate) mod impl_gpu_manager_commit_kernel_slot;
+pub(crate) mod impl_gpu_manager_communication_slot;
+pub(crate) mod impl_gpu_manager_kernel_write;
+pub(crate) mod impl_gpu_manager_rebind_kernel_writes;
+pub(crate) mod impl_gpu_manager_reserve_kernel_slots;
 pub(crate) mod subengine_factory;
 pub(crate) mod impl_engine_wiring_completion;
 pub(crate) mod impl_engine_wiring_expansion_control;

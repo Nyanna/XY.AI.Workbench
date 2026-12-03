@@ -16,7 +16,6 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::vec::Vec;
-
 impl InnerState {
     /// Reports every unpublished segment with a committed slot to the queue; they are closed
     /// for new slots until published. Returns their number.
@@ -25,7 +24,7 @@ impl InnerState {
             let mut state = lock(&self.state);
             let (ready, open): (Vec<_>, Vec<_>) = std::mem::take(&mut state.unpublished)
                 .into_iter()
-                .partition(|u| !u.bindings.is_empty());
+                .partition(|u| !u.bindings.is_empty() || u.states.valid_count() > 0);
             state.unpublished = open;
             for segment in &ready {
                 state.first_slots.insert(segment.segment.region, segment.first_slot);

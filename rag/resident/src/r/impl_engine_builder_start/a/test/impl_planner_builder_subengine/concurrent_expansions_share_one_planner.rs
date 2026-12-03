@@ -38,7 +38,6 @@ use std::option::Option::Some;
 use std::sync::Arc;
 use std::thread;
 use std::vec::Vec;
-
 #[test]
 fn concurrent_expansions_share_one_planner() {
     let log = new_logPlanner();
@@ -59,7 +58,7 @@ fn concurrent_expansions_share_one_planner() {
     for handle in handles {
         let (len, placed) = handle.join().unwrap();
         assert_eq!(len, 1);
-        assert_eq!(placed, [Cpu, Gpu, Gpu, Gpu, Shared]);
+        assert_eq!(placed, [Cpu, Gpu, Gpu, Gpu, Gpu]);
     }
     assert_eq!(values.built(), 8);
 }
