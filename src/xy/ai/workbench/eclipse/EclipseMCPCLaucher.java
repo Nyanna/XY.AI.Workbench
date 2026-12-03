@@ -13,6 +13,7 @@ import xy.ai.conscious.api.ext.IMCPCLauncher;
 import xy.ai.conscious.core.LOG;
 
 public class EclipseMCPCLaucher implements IMCPCLauncher {
+	private static final int TIMEOUT = 5000;
 	private static final String MCPC_LAUNCH_NAME = "MCPC";
 
 	@Override
@@ -45,7 +46,7 @@ public class EclipseMCPCLaucher implements IMCPCLauncher {
 				cfg = wc.doSave();
 			}
 			cfg.launch(ILaunchManager.RUN_MODE, new NullProgressMonitor());
-			long end = System.currentTimeMillis() + 3000;
+			long end = System.currentTimeMillis() + TIMEOUT;
 			while (System.currentTimeMillis() < end) {
 				if (ping.ping())
 					return true;

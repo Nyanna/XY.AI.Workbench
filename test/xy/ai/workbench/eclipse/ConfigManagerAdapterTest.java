@@ -31,6 +31,10 @@ import xy.ai.conscious.model.Model;
 import xy.ai.conscious.model.Model.KeyPattern;
 import xy.ai.conscious.model.Reasoning;
 import xy.ai.workbench.ActiveEditorListener;
+import java.nio.file.Files;
+import org.eclipse.ui.IWorkbench;
+import org.eclipse.ui.IWorkbenchListener;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 /**
  * Tests the editor dependent configuration handling of
@@ -406,5 +410,125 @@ class ConfigManagerAdapterTest {
     restored.setModel(MODEL);
     restored.loadConfig(memento);
     assertEquals(0.3, restored.getTemperature());
+  }
+
+  private List<IWorkbenchListener> attachShutdownListener(ConfigManagerAdapter adapter) {
+    List<IWorkbenchListener> listeners = new ArrayList<>();
+    IWorkbench workbench = proxy(IWorkbench.class, (p, m, a) -> {
+      if (m.getName().equals("addWorkbenchListener")) {
+        listeners.add((IWorkbenchListener) a[0]);
+        return null;
+      }
+      return objectMethod(p, m, a);
+    });
+    adapter.attachShutdownListener(workbench);
+    adapter.attachShutdownListener(workbench);
+    return listeners;
+  }
+
+  private String savedJson(ConfigManagerAdapter adapter) {
+    IMemento memento = memento();
+    adapter.saveConfig(memento);
+    return memento.getChild("cfg").getString("json");
+  }
+
+  @Test
+  void attachShutdownListener_registersOnlyOnce() {
+    assertEquals(1, attachShutdownListener(cm).size());
+  }
+
+  @Test
+  void shutdown_savesConfigActiveBeforeEditorsAreClosed() {
+    List<IWorkbenchListener> listeners = attachShutdownListener(cm);
+    cm.setSystemFree("base-text");
+    activate(EDITOR_A);
+    cm.setSystemFree("free A");
+    listeners.get(0).preShutdown(null, false);
+    activate(null);
+    String json = savedJson(cm);
+    assertTrue(json.contains("free A"), json);
+    assertTrue(!json.contains("base-text"), json);
+  }
+
+  @Test
+  void shutdown_afterAllEditorsWereClosed_savesDefaultConfig() {
+    List<IWorkbenchListener> listeners = attachShutdownListener(cm);
+    activate(EDITOR_A);
+    cm.setSystemFree("free A");
+    activate(null);
+    cm.setSystemFree("default-text");
+    listeners.get(0).preShutdown(null, false);
+    String json = savedJson(cm);
+    assertTrue(json.contains("default-text"), json);
+    assertTrue(!json.contains("free A"), json);
+  }
+
+  @Test
+  void withoutShutdown_editorDeactivationSavesDefaultConfig() {
+    attachShutdownListener(cm);
+    cm.setSystemFree("base-text");
+    activate(EDITOR_A);
+    cm.setSystemFree("free A");
+    activate(null);
+    String json = savedJson(cm);
+    assertTrue(json.contains("base-text"), json);
+  }
+
+  @Test
+  void promptTriggered_withoutAutosaveFile_doesNothing() {
+    assertDoesNotThrow(() -> cm.promptTriggered());
+  }
+
+  @Test
+  void promptTriggered_savesActiveConfig_restoredWhenMementoHasNoConfig() {
+    File file = new File(tmp.toFile(), "autosave.xml");
+    cm.setAutosaveFile(file);
+    activate(EDITOR_A);
+    cm.setSystemFree("free A");
+    cm.promptTriggered();
+    assertTrue(file.isFile());
+    var restored = newAdapter(new CapturingListener());
+    restored.setAutosaveFile(file);
+    restored.loadConfig(memento());
+    assertEquals("free A", restored.getFreeText());
+  }
+
+  @Test
+  void promptTriggered_withinInterval_doesNotSaveAgain() {
+    File file = new File(tmp.toFile(), "autosave.xml");
+    cm.setAutosaveFile(file);
+    cm.setSystemFree("first");
+    cm.promptTriggered();
+    cm.setSystemFree("second");
+    cm.promptTriggered();
+    var restored = newAdapter(new CapturingListener());
+    restored.setAutosaveFile(file);
+    restored.loadConfig(null);
+    assertEquals("first", restored.getFreeText());
+  }
+
+  @Test
+  void loadConfig_mementoTakesPrecedenceOverAutosave() {
+    File file = new File(tmp.toFile(), "autosave.xml");
+    cm.setAutosaveFile(file);
+    cm.setSystemFree("autosaved");
+    cm.promptTriggered();
+    cm.setSystemFree("from memento");
+    IMemento memento = memento();
+    cm.saveConfig(memento);
+    var restored = newAdapter(new CapturingListener());
+    restored.setAutosaveFile(file);
+    restored.loadConfig(memento);
+    assertEquals("from memento", restored.getFreeText());
+  }
+
+  @Test
+  void loadConfig_withCorruptAutosave_keepsConfig() throws Exception {
+    File file = new File(tmp.toFile(), "autosave.xml");
+    Files.writeString(file.toPath(), "<not-xml");
+    cm.setSystemFree("kept");
+    cm.setAutosaveFile(file);
+    cm.loadConfig(null);
+    assertEquals("kept", cm.getFreeText());
   }
 }

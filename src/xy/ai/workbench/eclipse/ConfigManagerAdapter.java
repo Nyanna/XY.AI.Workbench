@@ -25,12 +25,25 @@ import xy.ai.workbench.ActiveEditorListener;
 import xy.ai.workbench.MementoConverter;
 import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.IFileEditorInput;
+import java.io.File;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import org.eclipse.ui.XMLMemento;
+import org.eclipse.ui.IWorkbench;
+import org.eclipse.ui.IWorkbenchListener;
 
 public class ConfigManagerAdapter extends ConfigManager {
   private ConfigManager cm;
   private String activeEditorKey;
   private Map<String, SessionConfig> editorConfigs = new HashMap<>();
   private SessionConfig defaultCfg = new SessionConfig();
+  private static final long AUTOSAVE_INTERVAL_MS = 10 * 60 * 1000L;
+  private long lastAutosave;
+  private SessionConfig shutdownCfg;
+  private boolean shutdownListenerAttached;
+  private File autosaveFile;
 
   public ConfigManagerAdapter(ActiveEditorListener editorListener, MCPClient mcpClient, IFileCache cache) {
     super(mcpClient, cache);
@@ -62,7 +75,65 @@ public class ConfigManagerAdapter extends ConfigManager {
   }
 
   public void saveConfig(IMemento memento) {
-    MementoConverter.saveConfig(memento, cfg);
+    MementoConverter.saveConfig(memento, shutdownCfg != null ? shutdownCfg : cfg);
+  }
+
+  /**
+   * Eclipse closes all editors while shutting down, which switches the active
+   * config to the default. The config shown right before that is the one to keep.
+   */
+  public void attachShutdownListener(IWorkbench workbench) {
+    if (shutdownListenerAttached)
+      return;
+    shutdownListenerAttached = true;
+    workbench.addWorkbenchListener(new IWorkbenchListener() {
+
+      @Override
+      public boolean preShutdown(IWorkbench wb, boolean forced) {
+        shutdownCfg = cfg;
+        return true;
+      }
+
+      @Override
+      public void postShutdown(IWorkbench wb) {
+      }
+    });
+  }
+
+  @Override
+  public synchronized void promptTriggered() {
+    long now = System.currentTimeMillis();
+    if (autosaveFile == null || now - lastAutosave < AUTOSAVE_INTERVAL_MS)
+      return;
+    lastAutosave = now;
+    try {
+      XMLMemento root = XMLMemento.createWriteRoot("config");
+      MementoConverter.saveConfig(root, cfg);
+      try (Writer w = Files.newBufferedWriter(autosaveFile.toPath(), StandardCharsets.UTF_8)) {
+        root.save(w);
+      }
+    } catch (Exception e) {
+      LOG.error("Unable to autosave config: " + e.getMessage(), e);
+    }
+  }
+
+  public void setAutosaveFile(File file) {
+    this.autosaveFile = file;
+  }
+
+  private MementoConverter.Snapshot resolveSnapshot(IMemento memento) {
+    MementoConverter.Snapshot snap = memento == null ? null : MementoConverter.loadConfig(memento);
+    if (snap != null)
+      return snap;
+    File f = autosaveFile;
+    if (f == null || !f.isFile())
+      return null;
+    try (Reader r = Files.newBufferedReader(f.toPath(), StandardCharsets.UTF_8)) {
+      return MementoConverter.loadConfig(XMLMemento.createReadRoot(r));
+    } catch (Exception e) {
+      LOG.error("Unable to read autosaved config: " + e.getMessage(), e);
+      return null;
+    }
   }
 
   public void loadConfig(IMemento memento) {
@@ -70,7 +141,7 @@ public class ConfigManagerAdapter extends ConfigManager {
     activeEditorKey = null;
     cfg = defaultCfg;
     try {
-      MementoConverter.Snapshot snap = MementoConverter.loadConfig(memento);
+      MementoConverter.Snapshot snap = resolveSnapshot(memento);
       if (snap == null)
         return;
       /*

@@ -46,10 +46,13 @@ public class ConfigManager {
     mcpClient.addConnectObserver(resolverRegistry);
   }
 
-  /**
-   * hook
-   */
   protected void ensureOwnConfig() {
+  }
+
+  /**
+   * hook, called whenever a prompt is triggered with the active config
+   */
+  public void promptTriggered() {
   }
 
   public void clearObserver() {

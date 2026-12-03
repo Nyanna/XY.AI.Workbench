@@ -41,6 +41,7 @@ public class PromptInputHandler {
     });
     for (String input : arg.inputs) if (IEditorInterface.containsPromptTag(input))
       throw new IllegalStateException("Prompt accidentally triggered on a line containing a prompt tag");
+    cfg.promptTriggered();
     FrozenConfig frozen = FrozenConfig.from(cfg);
     arg.processorEnabled = cfg.isInputEnabled(InputMode.Converter);
     if (arg.inputs.isEmpty() && (frozen.systemPrompt == null || frozen.systemPrompt.isBlank()) && arg.command == null)
