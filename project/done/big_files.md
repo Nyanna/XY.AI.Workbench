@@ -3772,7 +3772,7 @@ SystemInit:  id=c6e9fb7d-d30c-4fc3-86f8-f445c14689c2, cwd=/home/user/xyan/xy.ai.
    - `AITextEditor.createLineNumberRulerColumn()` liefert ihn.
    - Die alte Logik, die bei Dokumenten über `LIMIT` (512 KB) die Ruler-Spalten entfernt hat (`updateLineNumbers`, `ruler`, `decorators`), ist gelöscht. Damit entfallen auch die Änderungsbalken des alten Rulers.
 2. **Last-Line-Prüfung:** `intern/LastLine.contains(doc, offset)` sucht rückwärts nach dem letzten `\n` in den letzten 1000 Zeichen. `MarkerRessourceScanner.shouldAutoFollow` nutzt es statt `getLineOfOffset`.
-3. **Zeilengrenzen ohne LineTracker:** `intern/LineBounds` (`start`, `end`, `of`) sucht per `\n` mit einem Limit von 10.000 Zeichen in beide Richtungen. Es wirft `BadLocationException`, wenn im Limit kein `\n` und weder Dokumentanfang noch -ende erreicht werden. Umgestellt sind:
+3. **Zeilengrenzen ohne LineTracker:** `intern/LineBounds` (`start`, `end`, `of`) sucht per `\n` mit einem Limit von 1000 Zeichen in beide Richtungen. Es wirft `BadLocationException`, wenn im Limit kein `\n` und weder Dokumentanfang noch -ende erreicht werden. Umgestellt sind:
    - `NavigationHyperlinkDetector`
    - `IncludeContextParser`
    - `IncludeDropSupport`
