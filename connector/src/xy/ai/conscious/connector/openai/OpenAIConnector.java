@@ -78,6 +78,7 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
   static final String BASE_URL = "https://api.openai.com/v1";
   private final MCPClient mcpClient;
   private final ObjectMapper mapper = new ObjectMapper();
+  private final OpenAIBearerResolver bearerResolver = OpenAIBearerResolver.shared();
   private final SessionProcessor<ObjectNode> sessionProcessor;
 
   public OpenAIConnector(MCPClient mcpClient, SessionProcessor<ObjectNode> sessionProcessor) {
@@ -88,6 +89,13 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
   @Override
   public KeyPattern getSupportedKeyPattern() {
     return KeyPattern.OpenAI;
+  }
+
+  /**
+   * Resolves {@code oaiapp_*} client ids to a bearer token; other keys are returned unchanged.
+   */
+  public String resolveBearer(String key) {
+    return bearerResolver.resolve(key);
   }
 
   @Override
@@ -230,7 +238,7 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
 
       @Override
       protected void customizeRequest(HttpRequest.Builder builder) {
-        builder.header("Authorization", "Bearer " + req.getPrompt().config.keys);
+        builder.header("Authorization", "Bearer " + resolveBearer(req.getPrompt().config.keys));
       }
     };
     Responses resp = client.createResponse(req.request);

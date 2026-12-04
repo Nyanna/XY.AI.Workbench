@@ -74,7 +74,7 @@ public class OpenAIBatchConnector implements IAIBatchConnector {
     String key = apiKey;
     if (key == null)
       throw new IllegalStateException("No OpenAI key configured");
-    return key;
+    return connector.resolveBearer(key);
   }
 
   @Override

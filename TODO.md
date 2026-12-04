@@ -1,6 +1,5 @@
 # TODO
 - codex anschließen
-- code schlüssel aus datei holen, refresh auslosen
 
 - MCP Proxy für rustrover dynamisch anlegen können mit allen zielparametern wie script
   - direkt json als argumente übergeben
