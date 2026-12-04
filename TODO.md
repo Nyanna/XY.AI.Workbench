@@ -1,12 +1,6 @@
 # TODO
 - codex anschließen
-- CC Sessions werden zu AI Sessions, Zeigt danna auch DeepSeek an
-	- ebenso mirror file
-- openai SDK entfernen
-- openai braucht encrypted reasoning content für tool calls
 - code schlüssel aus datei holen, refresh auslosen
-
-
 
 - MCP Proxy für rustrover dynamisch anlegen können mit allen zielparametern wie script
   - direkt json als argumente übergeben
