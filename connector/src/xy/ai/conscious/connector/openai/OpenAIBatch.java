@@ -4,11 +4,10 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-
-import com.openai.models.batches.Batch;
-
 import xy.ai.conscious.batch.BatchState;
 import xy.ai.conscious.connector.IAIBatch;
+import xy.ai.conscious.connector.openapi.openai.components.Batch;
+import xy.ai.conscious.connector.openapi.openai.components.BatchRequestCounts;
 import xy.ai.conscious.model.AIAnswer;
 
 public class OpenAIBatch implements IAIBatch {
@@ -59,7 +58,7 @@ public class OpenAIBatch implements IAIBatch {
 
 	@Override
 	public String getID() {
-		return batch != null ? batch.id() : id;
+		return batch != null && batch.getId() != null ? batch.getId() : id;
 	}
 
 	@Override
@@ -81,28 +80,28 @@ public class OpenAIBatch implements IAIBatch {
 	}
 
 	public String getErrorFileID() {
-		return batch != null && batch.errorFileId().isPresent() ? batch.errorFileId().get() : null;
+		return batch != null ? batch.getErrorFileId() : null;
 	}
 
 	public String getOutputFileID() {
-		return batch != null && batch.outputFileId().isPresent() ? batch.outputFileId().get() : null;
+		return batch != null ? batch.getOutputFileId() : null;
 	}
 
 	public String getInputFileID() {
-		return batch != null ? batch.inputFileId() : "none";
+		return batch != null ? batch.getInputFileId() : "none";
 	}
 
 	@Override
 	public Date getExpires() {
-		return batch != null && batch.expiresAt().isPresent() ? new Date(batch.expiresAt().get()) : null;
+		return batch != null && batch.getExpiresAt() != null ? new Date(batch.getExpiresAt()) : null;
 	}
 
 	@Override
 	public int getTaskCount() {
 		if (batch != null) {
-			var count = batch.requestCounts().orElse(null);
-			if (count != null)
-				return (int) count.total();
+			BatchRequestCounts count = batch.getRequestCounts();
+			if (count != null && count.getTotal() != null)
+				return count.getTotal().intValue();
 		}
 		return -1;
 	}
@@ -110,10 +109,10 @@ public class OpenAIBatch implements IAIBatch {
 	@Override
 	public float getCompletion() {
 		if (batch != null) {
-			var count = batch.requestCounts().orElse(null);
-			if (count != null) {
-				long done = count.failed() + count.completed();
-				return done > 0 ? count.total() / done : 0f;
+			BatchRequestCounts count = batch.getRequestCounts();
+			if (count != null && count.getTotal() != null) {
+				long done = orZero(count.getFailed()) + orZero(count.getCompleted());
+				return done > 0 ? count.getTotal() / done : 0f;
 			}
 		}
 		return 0f;
@@ -121,19 +120,13 @@ public class OpenAIBatch implements IAIBatch {
 
 	@Override
 	public String[] getRequestIDs() {
-		if (batch != null) {
-			var meta = batch.metadata().orElse(null);
-			if (meta != null)
-				meta._additionalProperties();
-		} else {
-		}
 		return new String[0];
 	}
 
 	@Override
 	public String getBatchStatusString() {
-		if (batch != null)
-			return batch.status().asString();
+		if (batch != null && batch.getStatus() != null)
+			return batch.getStatus().rawValue();
 		return "n/a";
 	}
 
@@ -152,8 +145,6 @@ public class OpenAIBatch implements IAIBatch {
 				cs = s;
 			}
 		}
-		if (cd == null)
-			cd = getDate(BatchState.Prepared);
 		return cs;
 	}
 
@@ -163,36 +154,38 @@ public class OpenAIBatch implements IAIBatch {
 	}
 
 	private Date getDate(BatchState state) {
-		if (batch == null) {
-			switch (state) {
-			case Prepared:
-				return created;
-			default:
-			}
-		} else {
-			switch (state) {
-			case Prepared:
-				return created;
-			case Created:
-				return new Date(batch.createdAt());
-			case Cancelling:
-				return batch.cancellingAt().isPresent() ? new Date(batch.cancellingAt().get() * 1000) : null;
-			case Cancelled:
-				return batch.cancelledAt().isPresent() ? new Date(batch.cancelledAt().get() * 1000) : null;
-			case Proccessing:
-				return batch.inProgressAt().isPresent() ? new Date(batch.inProgressAt().get() * 1000) : null;
-			case Completed:
-				return batch.completedAt().isPresent() ? new Date(batch.completedAt().get() * 1000) : null;
-			case Failed:
-				return batch.failedAt().isPresent() ? new Date(batch.failedAt().get() * 1000) : null;
-			case Expired:
-				return batch.expiredAt().isPresent() ? new Date(batch.expiredAt().get() * 1000) : null;
-			case Finalizing:
-				return batch.finalizingAt().isPresent() ? new Date(batch.finalizingAt().get() * 1000) : null;
-			case Unknown:
-			}
+		if (batch == null)
+			return BatchState.Prepared.equals(state) ? created : null;
+		switch (state) {
+		case Prepared:
+			return created;
+		case Created:
+			return batch.getCreatedAt() != null ? new Date(batch.getCreatedAt()) : null;
+		case Cancelling:
+			return seconds(batch.getCancellingAt());
+		case Cancelled:
+			return seconds(batch.getCancelledAt());
+		case Proccessing:
+			return seconds(batch.getInProgressAt());
+		case Completed:
+			return seconds(batch.getCompletedAt());
+		case Failed:
+			return seconds(batch.getFailedAt());
+		case Expired:
+			return seconds(batch.getExpiredAt());
+		case Finalizing:
+			return seconds(batch.getFinalizingAt());
+		default:
+			return null;
 		}
-		return null;
+	}
+
+	private static Date seconds(Long epochSeconds) {
+		return epochSeconds != null ? new Date(epochSeconds * 1000) : null;
+	}
+
+	private static long orZero(Long value) {
+		return value != null ? value : 0L;
 	}
 
 	@Override

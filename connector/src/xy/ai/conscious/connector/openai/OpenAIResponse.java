@@ -1,13 +1,14 @@
 package xy.ai.conscious.connector.openai;
 
-import com.openai.models.responses.Response;
-
+import xy.ai.conscious.connector.openapi.openai.responses.Responses;
 import xy.ai.conscious.model.IModelResponse;
 
 public class OpenAIResponse implements IModelResponse {
-	public Response response;
+	public Responses response;
+	public final String id;
 
-	public OpenAIResponse(Response resp) {
-		response = resp;
+	public OpenAIResponse(Responses response, String id) {
+		this.response = response;
+		this.id = id;
 	}
 }

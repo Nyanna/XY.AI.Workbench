@@ -1,18 +1,19 @@
 package xy.ai.conscious.connector.openai;
 
-import com.openai.models.responses.ResponseCreateParams;
-
+import xy.ai.conscious.connector.openapi.openai.request.responses.post.json.AllOfBody;
 import xy.ai.conscious.model.AbstractModelRequest;
 
 public class OpenAIRequest extends AbstractModelRequest {
-	public ResponseCreateParams reqquest;
+	public AllOfBody request;
+	private final String id;
 
-	public OpenAIRequest(ResponseCreateParams params) {
-		this.reqquest = params;
+	public OpenAIRequest(AllOfBody request, String id) {
+		this.request = request;
+		this.id = id;
 	}
 
 	@Override
 	public String getID() {
-		return reqquest.safetyIdentifier().get();
+		return id;
 	}
 }

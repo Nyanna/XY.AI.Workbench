@@ -1,7 +1,13 @@
 # TODO
 - codex anschließen
-- neuer connector auf basis claude agent sdk
-- Tool loops und sessions mit deepseek
+- CC Sessions werden zu AI Sessions, Zeigt danna auch DeepSeek an
+	- ebenso mirror file
+- openai SDK entfernen
+- openai braucht encrypted reasoning content für tool calls
+- code schlüssel aus datei holen, refresh auslosen
+
+
+
 - MCP Proxy für rustrover dynamisch anlegen können mit allen zielparametern wie script
   - direkt json als argumente übergeben
   - dynamischen schemavalidierung beim proxy
@@ -19,6 +25,7 @@
   - vertikale scrollbar,newline index klein, byteoffset wenn groß
 
 - Stats, Tool schreiben zum auswerten der sessions, timestamp, alle token, alle projekte, aus logs oder mD?
+	- alle gefunden result zeiltn, unified, letzte zählt pro session, ts der datei 
 - Impro, verbesserte version des projekt Explorer, mit sortierung und sync scrolled nicht mit und expandiert immer wenn projekt offen
   - sortierung vielleicht in filter und customizations
 
