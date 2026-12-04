@@ -108,7 +108,7 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
     boolean oauth = OpenAIBearerResolver.isOAuth(fc.keys);
     if (oauth)
       ((ObjectNode) requestBody.node()).put("stream", true);
-    if (!oauth)
+    else
       props.setMaxToolCalls(new AnyOfLine(LongNode.valueOf(0)));
     CreateResponseAllOfPart part = requestBody.getCreateResponseAllOfPart();
     if (!oauth && fc.maxOutputTokens != null)
@@ -118,8 +118,9 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
     part.setStore(new AnyOfParallelToolCalls(BooleanNode.FALSE));
     if (fc.systemPrompt != null && !fc.systemPrompt.isBlank())
       part.setInstructions(new AnyOfParam(TextNode.valueOf(fc.systemPrompt)));
+    ModelResponseProperties modelProps = requestBody.getCreateModelResponsePropertiesAllOf().getModelResponseProperties();
+    modelProps.setPromptCacheKey(new AnyOfParam(TextNode.valueOf(prompt.sessionId())));
     if (!oauth) {
-      ModelResponseProperties modelProps = requestBody.getCreateModelResponsePropertiesAllOf().getModelResponseProperties();
       modelProps.setSafetyIdentifier(new AnyOfParam(TextNode.valueOf(reqId)));
       // temperature or top_p, the API recommends altering only one of them
       if (fc.model.cap.isSupportTemperature(fc.reasoning) && fc.temperature != null)
@@ -259,7 +260,8 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
   @Override
   public OpenAIResponse executeRequest(OpenAIRequest req, IProgress mon) {
     String keys = req.getPrompt().config.keys;
-    var client = new OpenAIResponsesClient(BASE_URL, resolveBearer(keys), OpenAIBearerResolver.isOAuth(keys));
+    boolean oauth = OpenAIBearerResolver.isOAuth(keys);
+    var client = new OpenAIResponsesClient(BASE_URL, resolveBearer(keys), oauth, req.getPrompt().sessionId());
     Responses resp = client.createResponse(req.request);
     return new OpenAIResponse(resp, req.getID());
   }
@@ -358,9 +360,6 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
     return res;
   }
 
-  /**
-   * Moves the texts of the given array elements into {@code texts}, leaving placeholders behind.
-   */
   private static void extractTexts(JsonNode array, List<String> texts) {
     for (JsonNode el : array) if (el instanceof ObjectNode obj) {
       texts.add(obj.path("text").asText(""));

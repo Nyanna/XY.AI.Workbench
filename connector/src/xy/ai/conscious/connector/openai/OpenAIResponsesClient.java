@@ -20,20 +20,24 @@ import xy.ai.conscious.connector.openapi.openai.responses.Responses;
  * server-sent event stream and folds it into the regular non-streaming response document.
  */
 class OpenAIResponsesClient extends BatchesResponsesClientImpl {
-
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private final String bearer;
   private final boolean stream;
+  private final String sessionId;
 
-  OpenAIResponsesClient(String baseUrl, String bearer, boolean stream) {
+  OpenAIResponsesClient(String baseUrl, String bearer, boolean stream, String sessionId) {
     super(baseUrl);
     this.bearer = bearer;
     this.stream = stream;
+    this.sessionId = sessionId;
   }
 
   @Override
   protected void customizeRequest(HttpRequest.Builder builder) {
     builder.header("Authorization", "Bearer " + bearer);
+    // the ChatGPT backend derives cache affinity from this header, independent of prompt_cache_key
+    if (stream && sessionId != null)
+      builder.header("session-id", sessionId);
   }
 
   @Override
