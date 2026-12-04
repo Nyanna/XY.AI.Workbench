@@ -295,7 +295,9 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
         res.stats.totalToken = usage.getTotalTokens();
       var ind = usage.getInputTokensDetails();
       if (ind != null) {
-        res.stats.cacheRead = Optional.ofNullable(ind.getCachedTokens()).orElse(0L);
+        Long cacheRead = ind.getCachedTokens();
+        res.stats.cacheRead = Optional.ofNullable(cacheRead).orElse(0L);
+        res.hasResultCacheRead = cacheRead != null;
         res.stats.cacheCreate = Optional.ofNullable(ind.getCacheWriteTokens()).orElse(0L);
       }
       var outd = usage.getOutputTokensDetails();

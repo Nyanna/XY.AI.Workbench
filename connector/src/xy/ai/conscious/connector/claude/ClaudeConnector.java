@@ -169,7 +169,9 @@ public class ClaudeConnector implements IAIConnector<ClaudeRequest, ClaudeRespon
     Usage usage = msg.getUsage();
     res.stats.inputToken = usage.getInputTokens();
     res.stats.outputToken = usage.getOutputTokens();
-    res.stats.cacheRead = tokenValue(usage.getCacheReadInputTokens());
+    var cacheRead = usage.getCacheReadInputTokens();
+    res.stats.cacheRead = tokenValue(cacheRead);
+    res.hasResultCacheRead = cacheRead != null && cacheRead.isInteger() && cacheRead.getInteger() != null;
     res.stats.cacheCreate = tokenValue(usage.getCacheCreationInputTokens());
     AnyOfOutputTokensDetails details = usage.getOutputTokensDetails();
     if (details != null && details.isOutputTokensDetails() && details.getOutputTokensDetails().getThinkingTokens() != null)

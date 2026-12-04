@@ -255,6 +255,7 @@ public class CCConnector implements IAIConnector<CCRequest, CCResponse> {
   public AIAnswer convertResponse(CCResponse resp, IProgress mon) {
     AIAnswer answer = new AIAnswer(resp.id);
     answer.showStats = resp.showStats;
+    answer.hasResultCacheRead = resp.hasResultCacheRead;
     answer.sessionId = resp.sessionId;
     answer.stats.inputToken = resp.stats.inputToken;
     answer.stats.outputToken = resp.stats.outputToken;

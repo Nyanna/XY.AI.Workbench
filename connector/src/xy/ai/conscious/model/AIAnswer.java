@@ -2,9 +2,7 @@ package xy.ai.conscious.model;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 import xy.ai.conscious.harness.Prompt;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,6 +17,10 @@ public class AIAnswer {
   public String instructions = "";
   public final List<ModelMessage> messages = new ArrayList<>();
   public boolean showStats = true;
+  /**
+   * Distinguishes a reported zero from a missing cache-read metric.
+   */
+  public boolean hasResultCacheRead;
   /**
    * Prompt that produced this answer; null once no longer available
    */
@@ -50,6 +52,7 @@ public class AIAnswer {
       return null;
     AIAnswer ans = new AIAnswer(idMatcher.group(1));
     ans.stats.add(stats);
+    ans.hasResultCacheRead = line.stripLeading().startsWith(RESULT);
     TimeStats t = TimeStats.fromString(rest);
     if (t != null)
       ans.time.add(t);

@@ -89,23 +89,27 @@ public class ProtocolParser {
       res.append(errorsText.strip()).append("\n");
     resp.resultText = res.toString();
     resp.isError = isError;
+    resp.showStats = true;
   }
 
   private void extractUsage(CCResponse resp, JsonNode node) {
-    // Extract token usage information
     JsonNode modelUsage = node.path("modelUsage");
     if (modelUsage.isObject()) {
       @SuppressWarnings("deprecation")
       Iterator<Entry<String, JsonNode>> fields = modelUsage.fields();
       TokenStats stats = new TokenStats();
-      fields.forEachRemaining(entry -> {
-        JsonNode usage = entry.getValue();
+      boolean hasCacheRead = fields.hasNext();
+      while (fields.hasNext()) {
+        JsonNode usage = fields.next().getValue();
+        JsonNode cacheRead = usage.path("cacheReadInputTokens");
+        hasCacheRead &= cacheRead.isIntegralNumber() && cacheRead.canConvertToLong();
         stats.inputToken += usage.path("inputTokens").asLong(0);
         stats.outputToken += usage.path("outputTokens").asLong(0);
-        stats.cacheRead += usage.path("cacheReadInputTokens").asLong(0);
+        stats.cacheRead += cacheRead.asLong(0);
         stats.cacheCreate += usage.path("cacheCreationInputTokens").asLong(0);
-      });
+      }
       resp.stats.add(stats);
+      resp.hasResultCacheRead = hasCacheRead;
     }
   }
 

@@ -15,6 +15,7 @@ import xy.ai.conscious.autoapprove.rules.ChainLimitRule;
 import xy.ai.conscious.autoapprove.rules.DenyOwnPromptFileRule;
 import xy.ai.conscious.autoapprove.rules.HoldOutsideProjectRule;
 import xy.ai.conscious.autoapprove.rules.SmallEditRule;
+import xy.ai.conscious.autoapprove.rules.CacheReadLossRule;
 
 /**
  * Ordered registry of rules.
@@ -27,6 +28,7 @@ public class RuleRegistry {
     register(new SmallResultRule());
     register(new SmallEditRule());
     register(new ChainLimitRule());
+    register(new CacheReadLossRule());
     register(new DeepPathReadRule());
     register(new DenyRootPathRule());
     register(new HoldOutsideProjectRule());

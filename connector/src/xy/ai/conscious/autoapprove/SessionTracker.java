@@ -17,6 +17,7 @@ final class SessionTracker {
 
   private static final class State {
     int turn;
+    long peakCacheRead;
     final TokenStats tokens = new TokenStats();
     Instant lastActivity;
     Prompt lastPrompt;
@@ -39,15 +40,19 @@ final class SessionTracker {
     String key = keyOf(ans);
     State s = sessions.computeIfAbsent(key, k -> new State());
     synchronized (s) {
-      if (ans.showStats)
+      long previousPeakCacheRead = s.peakCacheRead;
+      if (ans.showStats) {
         s.turn++;
+        if (ans.hasResultCacheRead)
+          s.peakCacheRead = Math.max(s.peakCacheRead, ans.stats.cacheRead);
+      }
       s.tokens.add(ans.stats);
       s.lastActivity = Instant.now();
       if (ans.prompt != null)
         s.lastPrompt = ans.prompt;
       TokenStats copy = new TokenStats();
       copy.add(s.tokens);
-      return new SessionSnapshot(key, s.turn, copy, s.lastActivity);
+      return new SessionSnapshot(key, s.turn, copy, s.lastActivity, previousPeakCacheRead);
     }
   }
 

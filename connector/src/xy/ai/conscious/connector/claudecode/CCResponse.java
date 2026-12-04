@@ -26,7 +26,8 @@ public class CCResponse implements IModelResponse {
   public final TimeStats time = new TimeStats();
   public final LinkedHashMap<String, String> events = new LinkedHashMap<>();
   public final List<ModelMessage> messages = new ArrayList<>();
-  public boolean showStats = true;
+  public boolean showStats;
+  public boolean hasResultCacheRead;
 
   public CCResponse(String id) {
     this.id = id;
