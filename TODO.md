@@ -1,6 +1,4 @@
 # TODO
-- result nicht automatisch gesendet /result send pseudocommando, macht nix außer promt starten
-	- reason steht am anfang vom tool call
 - cache read regel PASS wenn cache read ind er session schonmal größer als null war
 
 - MCP Proxy für rustrover dynamisch anlegen können mit allen zielparametern wie script
