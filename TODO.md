@@ -1,5 +1,4 @@
 # TODO
-- cache read regel PASS wenn cache read ind er session schonmal größer als null war
 
 - MCP Proxy für rustrover dynamisch anlegen können mit allen zielparametern wie script
   - direkt json als argumente übergeben
