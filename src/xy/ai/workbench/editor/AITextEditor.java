@@ -25,6 +25,7 @@ import org.eclipse.ui.IFileEditorInput;
 import org.eclipse.ui.IURIEditorInput;
 import xy.ai.workbench.editor.drag.IncludeDropSupport;
 import xy.ai.workbench.editor.intern.OffsetRulerColumn;
+import xy.ai.workbench.editor.intern.IdleMeasurement;
 
 public class AITextEditor extends TextEditor {
   private static final int LIMIT = 512 * 1024;
@@ -51,6 +52,8 @@ public class AITextEditor extends TextEditor {
   public void createPartControl(Composite parent) {
     super.createPartControl(parent);
     installPainter(getSourceViewer());
+    if (getSourceViewer().getTextWidget() != null)
+      IdleMeasurement.disable(getSourceViewer().getTextWidget());
     IncludeDropSupport.install(getSourceViewer());
     if (getSourceViewer().getDocument() != null)
       updateWordWrap(getSourceViewer().getDocument());
