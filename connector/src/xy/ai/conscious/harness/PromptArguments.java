@@ -17,6 +17,8 @@ public class PromptArguments {
   public boolean processorEnabled;
   // follow-ups, so they stay bound to their own session regardless of the (global) UI selection.
   public volatile String sessionUuid;
+  // Session prompt a /call sub-session was started from; links its result back to the session.
+  public Prompt origin;
 
   public void setEditor(Object editor) {
     this.editor = editor != null ? new WeakReference<>(editor) : null;

@@ -3,14 +3,9 @@ package xy.ai.conscious.commands;
 import java.util.List;
 
 public class CommandRegistry {
-	private static final List<Command> REGISTRY = List.of( //
-			new AnswerCommand(), //
-			new ControlRequestCommand(), //
-			new ResumeCommand(), //
-			new ExitCommand(), //
-			new ToolCommand(), //
-			new CallCommand(), //
-			new CallEditCommand());
+	private static final List<Command> REGISTRY = List.of(new AnswerCommand(), new ControlRequestCommand(),
+			new ResumeCommand(), new ExitCommand(), new ToolCommand(), new CallCommand(), new CallEditCommand(),
+			new PromptCommand());
 
 	public static Command detect(String line) {
 		for (Command prototype : REGISTRY)

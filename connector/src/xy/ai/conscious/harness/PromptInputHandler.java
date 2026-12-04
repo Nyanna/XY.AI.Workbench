@@ -12,6 +12,10 @@ import xy.ai.conscious.commands.CommandRegistry;
 import xy.ai.conscious.core.ConfigManager;
 import xy.ai.conscious.core.IEditorInterface;
 import xy.ai.conscious.core.InputMode;
+import java.util.Arrays;
+import xy.ai.conscious.commands.CallCommand;
+import xy.ai.conscious.commands.PromptCommand;
+import java.util.List;
 
 /**
  * Input handling extracted from {@link PromptHandler}: aggregates editor/config
@@ -48,18 +52,48 @@ public class PromptInputHandler {
       throw new IllegalArgumentException("Input and System Prompt and Command Empty");
     if (arg.getEditor() == null && !batch)
       throw new IllegalArgumentException("Result editor unset");
+    if (arg.command instanceof CallCommand)
+      arg.origin = new Prompt(List.of(), batch, frozen.copy(), contextOf(arg));
     return new Prompt(arg.inputs, batch, frozen, arg);
   }
 
   public Prompt followUp(Prompt origin, Selection sel) {
-    PromptArguments arg = new PromptArguments();
-    arg.setEditor(origin.arg.getEditor());
-    arg.absoluteFilePath = origin.arg.absoluteFilePath;
-    arg.project = origin.arg.project;
-    arg.processorEnabled = origin.arg.processorEnabled;
-    arg.sessionUuid = origin.arg.sessionUuid;
-    detectSelection(sel, arg);
+    PromptArguments arg = contextOf(origin.arg);
+    if (isPrompt(sel))
+      detectFullFile(withPrompt(editorListener.getFileContent(arg.absoluteFilePath), arg.absoluteFilePath), arg);
+    else
+      detectSelection(sel, arg);
+    if (arg.command instanceof CallCommand)
+      arg.origin = origin;
     return new Prompt(arg.inputs, origin.batch, origin.config.copy(), arg);
+  }
+
+  /**
+   * The session context of the arguments: where the prompt belongs to, without inputs and command.
+   */
+  private static PromptArguments contextOf(PromptArguments from) {
+    PromptArguments arg = new PromptArguments();
+    arg.setEditor(from.getEditor());
+    arg.absoluteFilePath = from.absoluteFilePath;
+    arg.project = from.project;
+    arg.processorEnabled = from.processorEnabled;
+    arg.sessionUuid = from.sessionUuid;
+    return arg;
+  }
+
+  private static boolean isPrompt(Selection sel) {
+    return sel != null && sel.selection() != null && sel.selection().length == 1 && CommandRegistry.detect(sel.selection()[0]) instanceof PromptCommand;
+  }
+
+  /**
+   * The file with a trailing /prompt line, as if triggered at the end of the file.
+   */
+  private static Selection withPrompt(Selection file, String path) {
+    if (file == null || file.selection() == null)
+      throw new IllegalStateException("File content unavailable: " + path);
+    String[] lines = Arrays.copyOf(file.selection(), file.selection().length + 1);
+    lines[lines.length - 1] = PromptCommand.CMD_PROMPT;
+    return new Selection(lines, null);
   }
 
   private void detectSelection(Selection sel, PromptArguments arg) {

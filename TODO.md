@@ -41,11 +41,10 @@
   - Include persist (`tools/search file`, all...) für lange Sessions – auf Basis Prompt-Objekt-Hash in Verzeichnis
   	- ist ein speicher hash prompt, zieldatei im cahe für session, eher backup als cache
   	- Erneutes Einlesen bestimmt sich aus Timestamp der gecachten Datei
-- Autoapprover: Deepseek kann gleichzeitig mehrere Tool-Calls senden – als ein Block ausgeben mit nur einem Call-Kommando und zwei YAML-Blöcken
+- Autoapprover: Deepseek kann gleichzeitig mehrere Tool-Calls senden – als ein Block ausgeben mit nur einem Call-Kommando und zwei YAML-Blöcken - also umverpacken über ein container toolcall, dieser liefert ein aggregiertes Ergebnis
 
 ### SDK
-- Google/OpenAI SDK entfernen und gegen eigene SDK tauschen
-- Bei OpenAI Cache-Breakpoint-Marker im Editor/Processor schreiben
+- Google SDK entfernen und gegen eigene SDK tauschen
 
 ## Ideas
 

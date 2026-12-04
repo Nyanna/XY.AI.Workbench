@@ -15,6 +15,7 @@ import xy.ai.conscious.core.LOG;
 import xy.ai.conscious.harness.Prompt;
 import xy.ai.conscious.model.AIAnswer;
 import xy.ai.conscious.connector.claudecode.ControlApproval;
+import xy.ai.conscious.commands.PromptCommand;
 
 public class AutoApprover {
   private final RuleRegistry registry;
@@ -165,6 +166,8 @@ public class AutoApprover {
     String hint = String.join("; ", hints);
     String instruction = String.join("\n", instructions);
     FollowUp followUp = followUpFor(ctx, result, reason, hint, instruction);
+    if (followUp == null && !deny && !hold)
+      followUp = resumeFor(ctx);
     if (followUp == null)
       result = ApprovalResult.Pass;
     return new Decision(ctx.session().id(), result, ctx.item(), reason, hint, warnings, instruction, votes, followUp, ctx.answer().answer == null ? 0 : ctx.answer().answer.length());
@@ -198,6 +201,16 @@ public class AutoApprover {
         withBlock(item, CallCommand.CMD_CALL + " " + item.id());
     };
     return lines == null ? null : new FollowUp(origin, selection(lines));
+  }
+
+  /**
+   * The answer of a /call sub-session starts the prompt of the session it was started from; only with the processor enabled.
+   */
+  private static FollowUp resumeFor(ApprovalContext ctx) {
+    Prompt call = ctx.prompt();
+    if (call == null || !(call.arg.command instanceof CallCommand) || call.arg.origin == null || !call.arg.origin.arg.processorEnabled)
+      return null;
+    return new FollowUp(call.arg.origin, selection(List.of(PromptCommand.CMD_PROMPT)));
   }
 
   private static List<String> withBlock(ApprovalItem item, String commandLine) {
