@@ -31,10 +31,15 @@ public class OpenAIModelResolver implements ModelResolver {
     try {
       String body = ModelHttpCache.get("openai-models-cache.json", () -> fetch(apiKey), cache);
       ObjectMapper om = new ObjectMapper();
-      JsonNode data = om.readTree(body).path("data");
+      JsonNode root = om.readTree(body);
+      // OAuth tokens return {"models":[{"slug":...}]} instead of {"data":[{"id":...}]}
+      boolean oauthSchema = root.path("models").isArray();
+      JsonNode data = oauthSchema ? root.path("models") : root.path("data");
       List<Model> result = new ArrayList<>();
       for (JsonNode entry : data) {
-        String id = entry.path("id").asText(null);
+        String id = entry.path(oauthSchema ? "slug" : "id").asText(null);
+        if (oauthSchema && (!"list".equals(entry.path("visibility").asText("list")) || !entry.path("supported_in_api").asBoolean(true)))
+          continue;
         JsonNode shutdown = entry.path("shutdown_date");
         boolean hasShutdownDate = !shutdown.isMissingNode() && !shutdown.isNull();
         if (id == null || hasShutdownDate)
