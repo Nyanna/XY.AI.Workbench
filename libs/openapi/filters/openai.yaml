@@ -7,6 +7,9 @@ ops:
   - op: keep-paths
     values:
       - /responses
+      - /batches
+      - /batches/{batch_id}
+      - /batches/{batch_id}/cancel
   - op: delete
     pointer: /webhooks
   # Wir benutzen kein Streaming; SSE-Content samt ResponseStreamEvent-
@@ -19,6 +22,12 @@ ops:
     pointer: /components/schemas/CreateResponse/allOf/2/properties/truncation
   - op: delete
     pointer: /components/schemas/CreateResponse/allOf/2/properties/include
+  - op: delete
+    pointer: /components/schemas/CreateResponse/allOf/2/properties/moderation
+  - op: delete
+    pointer: /components/schemas/CreateResponse/allOf/2/properties/context_management
+  - op: delete
+    pointer: /components/schemas/CreateResponse/allOf/2/properties/stream
 
   # --- Moderation nicht benötigt ---
   - op: strip-refs
@@ -90,48 +99,30 @@ ops:
       - SpecificProgrammaticToolCallingParam
       - SpecificApplyPatchParam
       - SpecificFunctionShellParam
-
-
-
-  # --- ResponseProperties: nicht unterstuetzte Top-Level-Parameter ---
-  - op: delete
-    pointer: /components/schemas/ResponseProperties/properties/previous_response_id
-  - op: delete
-    pointer: /components/schemas/ResponseProperties/properties/background
-  - op: delete
-    pointer: /components/schemas/ResponseProperties/properties/max_tool_calls
-  - op: delete
-    pointer: /components/schemas/ResponseProperties/properties/prompt
-
-  # --- ModelResponseProperties: nicht unterstuetzte Top-Level-Parameter ---
-  - op: delete
-    pointer: /components/schemas/ModelResponseProperties/properties/metadata
-  - op: delete
-    pointer: /components/schemas/ModelResponseProperties/properties/safety_identifier
-  - op: delete
-    pointer: /components/schemas/ModelResponseProperties/properties/prompt_cache_key
+      - CustomToolCall
+      - CustomToolCallOutput
+      - CustomToolCallOutputResource
+      - CustomToolCallResource
+      - CustomToolChatCompletions
+      - CustomToolParam
+      - ToolChoiceCustom
+      - ResponsePromptVariables
+      - Prompt
+      - ResponseStreamOptions
+      - ContextManagementParam
+      - Annotation
+      - InputImageContent
+      - InputImageContentParamAutoParam
+      - InputFileContent
+      - InputFileContentParam
+      
+  # ---Deprecated Parameter ---
   - op: delete
     pointer: /components/schemas/ModelResponseProperties/properties/prompt_cache_retention
-
-  # --- reasoning: summary wird akzeptiert, aber nie generiert ---
   - op: delete
-    pointer: /components/schemas/Reasoning/properties/summary
+    pointer: /components/schemas/ModelResponseProperties/properties/top_logprobes
   - op: delete
-    pointer: /components/schemas/Reasoning/properties/generate_summary
-
-  # --- text.verbosity: wird akzeptiert, hat aber keine Wirkung ---
-  - op: delete
-    pointer: /components/schemas/ResponseTextParam/properties/verbosity
-    
-  - op: delete
-    pointer: /components/schemas/ModelIdsResponses/anyOf/1
-  - op: delete
-    pointer: /components/schemas/ModelIdsShared/anyOf/1
-
-  # --- reasoning.effort: nur low/high/max unterstuetzt ---
-  - op: set
-    pointer: /components/schemas/ReasoningEffort/anyOf/0/enum
-    value: [none, low, high, max]
+    pointer: /components/schemas/ResponseProperties/properties/background
 
   # Alle durch obige Filter verwaisten Schemas/Parameter/Bodies entfernen.
   - op: prune-orphan-schemas

@@ -26,11 +26,14 @@ ops:
   - op: delete
     pointer: /components/schemas/CreateResponse/allOf/2/properties/store
   - op: delete
-    pointer: /components/schemas/CreateResponse/allOf/2/properties/stream_options
+    pointer: /components/schemas/CreateResponse/allOf/2/properties/stream
   - op: delete
     pointer: /components/schemas/CreateResponse/allOf/2/properties/conversation
   - op: delete
     pointer: /components/schemas/CreateResponse/allOf/2/properties/context_management
+  - op: delete
+    pointer: /components/schemas/CreateResponse/allOf/2/properties/moderation
+    
     # --- Caching laeuft automatisch, keine Konfiguration/Diagnose noetig ---
   - op: strip-refs
     values:
@@ -111,6 +114,21 @@ ops:
       - SpecificProgrammaticToolCallingParam
       - SpecificApplyPatchParam
       - SpecificFunctionShellParam
+      - CustomToolCall
+      - CustomToolCallOutput
+      - CustomToolCallOutputResource
+      - CustomToolCallResource
+      - CustomToolChatCompletions
+      - CustomToolParam
+      - ResponsePromptVariables
+      - Prompt
+      - ResponseStreamOptions
+      - ContextManagementParam
+      - Annotation
+      - InputImageContent
+      - InputImageContentParamAutoParam
+      - InputFileContent
+      - InputFileContentParam
 
 
 
