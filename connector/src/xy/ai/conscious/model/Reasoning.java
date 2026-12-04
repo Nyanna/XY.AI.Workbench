@@ -8,6 +8,6 @@ public enum Reasoning {
 
 	public static final Reasoning[] Budgets = new Reasoning[] { Reasoning.Unlimited, Reasoning.Budget,
 			Reasoning.Disabled };
-	public static final Reasoning[] OpenAI = new Reasoning[] { Reasoning.high, Reasoning.medium, Reasoning.low,
-			Reasoning.minimal };
+	public static final Reasoning[] OpenAI = new Reasoning[] { Reasoning.Disabled, Reasoning.low, Reasoning.medium,
+			Reasoning.medium, Reasoning.xhigh, Reasoning.max};
 }
