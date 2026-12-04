@@ -13,6 +13,7 @@ import org.eclipse.jface.text.ITextViewer;
 import org.eclipse.jface.text.Region;
 import org.eclipse.jface.text.hyperlink.AbstractHyperlinkDetector;
 import org.eclipse.jface.text.hyperlink.IHyperlink;
+import xy.ai.workbench.editor.intern.LineBounds;
 
 /**
  * Detects navigable references: file paths (backticked or as include argument) and
@@ -23,7 +24,6 @@ public class NavigationHyperlinkDetector extends AbstractHyperlinkDetector {
   private static final Pattern BACKTICK = Pattern.compile("`([^`]+)`");
   private static final Pattern ANSWER = Pattern.compile("^\\s*/answer\\s+(\\S+)\\s+(?:allow|deny|exec)\\b", Pattern.CASE_INSENSITIVE);
   private static final Pattern CALL_ID = Pattern.compile("([^-\\s]+)-\\d+-(\\d+)");
-
   private final Supplier<Path> baseDirectory;
 
   public NavigationHyperlinkDetector(Supplier<Path> baseDirectory) {
@@ -36,7 +36,7 @@ public class NavigationHyperlinkDetector extends AbstractHyperlinkDetector {
     if (document == null)
       return null;
     try {
-      IRegion line = document.getLineInformationOfOffset(region.getOffset());
+      IRegion line = LineBounds.of(document, region.getOffset());
       String text = document.get(line.getOffset(), line.getLength());
       int caret = region.getOffset() - line.getOffset();
       IHyperlink link = detectAnswer(viewer, text, caret, line.getOffset());
@@ -68,10 +68,8 @@ public class NavigationHyperlinkDetector extends AbstractHyperlinkDetector {
         continue;
       int start = include.start(2);
       int end = include.end(2);
-      while (start < end && isPadding(text.charAt(start)))
-        start++;
-      while (end > start && isPadding(text.charAt(end - 1)))
-        end--;
+      while (start < end && isPadding(text.charAt(start))) start++;
+      while (end > start && isPadding(text.charAt(end - 1))) end--;
       if (contains(start, end, caret))
         return fileLink(text.substring(start, end), lineOffset + start, end - start);
     }

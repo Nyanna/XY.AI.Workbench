@@ -1,4 +1,7 @@
 # TODO
+- Brauche dann extra zähler für token und zeilen
+
+
 
 - MCP Proxy für rustrover dynamisch anlegen können mit allen zielparametern wie script
   - direkt json als argumente übergeben

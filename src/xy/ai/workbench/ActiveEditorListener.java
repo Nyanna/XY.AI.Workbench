@@ -38,6 +38,7 @@ import xy.ai.workbench.view.PartListener2Adapter;
 import java.io.IOException;
 import java.nio.file.Files;
 import org.eclipse.ui.IEditorReference;
+import xy.ai.workbench.editor.intern.LineBounds;
 
 public class ActiveEditorListener extends PartListener2Adapter implements IPartListener2, IActiveEditor {
   private final EditorChangeListener editorListener = new EditorChangeListener();
@@ -119,10 +120,9 @@ public class ActiveEditorListener extends PartListener2Adapter implements IPartL
     if (tsel != null && !tsel.isEmpty() && tsel.getLength() > 1)
       return new Selection(tsel.getText().split("\n"), null);
     if (tsel != null) {
-      int line = tsel.getEndLine();
       IDocument doc = getLastTextEditor().getDocumentProvider().getDocument(getLastTextEditor().getEditorInput());
       try {
-        IRegion lineInfo = doc.getLineInformation(line);
+        IRegion lineInfo = LineBounds.of(doc, tsel.getOffset() + tsel.getLength());
         return new Selection(doc.get(lineInfo.getOffset(), lineInfo.getLength()).split("\n"), null);
       } catch (BadLocationException e1) {
         LOG.error("Exception", e1);

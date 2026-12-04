@@ -49,6 +49,7 @@ import xy.ai.conscious.core.LOG;
 import xy.ai.conscious.core.OutputMode;
 import xy.ai.conscious.model.AIAnswer;
 import xy.ai.workbench.editor.AISessionEditor;
+import xy.ai.workbench.editor.intern.LastLine;
 
 public class MarkerRessourceScanner implements IResourceChangeListener, IResourceDeltaVisitor {
   private static final String MARKER_ID = "xy.ai.workbench.promptmarker";
@@ -305,8 +306,7 @@ public class MarkerRessourceScanner implements IResourceChangeListener, IResourc
       return false;
     ITextSelection tsel = (ITextSelection) selection;
     try {
-      int lastLine = doc.getLineOfOffset(doc.getLength());
-      return doc.getLineOfOffset(tsel.getOffset() + tsel.getLength()) == lastLine;
+      return LastLine.contains(doc, tsel.getOffset() + tsel.getLength());
     } catch (BadLocationException e) {
       return false;
     }

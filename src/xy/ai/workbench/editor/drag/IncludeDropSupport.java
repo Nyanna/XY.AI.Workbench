@@ -20,15 +20,14 @@ import org.eclipse.swt.dnd.TransferData;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.widgets.Listener;
 import org.eclipse.swt.widgets.TypedListener;
+import xy.ai.workbench.editor.intern.LineBounds;
 
 /**
  * Accepts files and directories dropped on a source viewer and inserts one include tag per entry,
  * each on its own line. Other drops (e.g. text) are still handled by the existing listeners.
  */
 public final class IncludeDropSupport {
-
   private static final FileTransfer FILES = FileTransfer.getInstance();
-
   private final ISourceViewer viewer;
   private final StyledText widget;
 
@@ -44,17 +43,14 @@ public final class IncludeDropSupport {
 
   private void attach() {
     DropTarget target = widget.getData(DND.DROP_TARGET_KEY) instanceof DropTarget existing ? existing : new DropTarget(widget, DND.DROP_COPY | DND.DROP_MOVE);
-
     List<Transfer> transfers = new ArrayList<>(List.of(target.getTransfer()));
     if (!transfers.contains(FILES))
       transfers.add(FILES);
     target.setTransfer(transfers.toArray(Transfer[]::new));
-
     // The default text drop handler cannot cope with file data, so it is only called for non-file drops.
     List<DropTargetListener> previous = new ArrayList<>();
-    for (Listener listener : target.getListeners(DND.Drop))
-      if (listener instanceof TypedListener typed && typed.getEventListener() instanceof DropTargetListener drop)
-        previous.add(drop);
+    for (Listener listener : target.getListeners(DND.Drop)) if (listener instanceof TypedListener typed && typed.getEventListener() instanceof DropTargetListener drop)
+      previous.add(drop);
     previous.forEach(target::removeDropListener);
     target.addDropListener(new Dispatcher(previous));
   }
@@ -89,8 +85,7 @@ public final class IncludeDropSupport {
           insert(IncludeTags.of(paths), offsetAt(event));
         return;
       }
-      for (DropTargetListener listener : previous)
-        listener.drop(event);
+      for (DropTargetListener listener : previous) listener.drop(event);
     }
 
     private void accept(DropTargetEvent event) {
@@ -124,7 +119,7 @@ public final class IncludeDropSupport {
       return;
     try {
       String delimiter = TextUtilities.getDefaultLineDelimiter(document);
-      IRegion line = document.getLineInformationOfOffset(offset);
+      IRegion line = LineBounds.of(document, offset);
       boolean textBefore = !document.get(line.getOffset(), offset - line.getOffset()).isBlank();
       boolean textAfter = !document.get(offset, line.getOffset() + line.getLength() - offset).isBlank();
       String text = (textBefore ? delimiter : "") + String.join(delimiter, tags) + (textAfter ? delimiter : "");

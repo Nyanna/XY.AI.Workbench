@@ -1,12 +1,8 @@
 package xy.ai.workbench.editor;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
 import org.eclipse.jface.text.IDocument;
 import org.eclipse.jface.text.ITextViewerExtension2;
 import org.eclipse.jface.text.source.AnnotationPainter;
-import org.eclipse.jface.text.source.CompositeRuler;
 import org.eclipse.jface.text.source.ISourceViewer;
 import org.eclipse.jface.text.source.IVerticalRuler;
 import org.eclipse.jface.text.source.IVerticalRulerColumn;
@@ -28,13 +24,12 @@ import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.IFileEditorInput;
 import org.eclipse.ui.IURIEditorInput;
 import xy.ai.workbench.editor.drag.IncludeDropSupport;
+import xy.ai.workbench.editor.intern.OffsetRulerColumn;
 
 public class AITextEditor extends TextEditor {
   private static final int LIMIT = 512 * 1024;
   private boolean rulerVisible = true;
   private boolean wordWrapSuppressed;
-  private CompositeRuler ruler;
-  private List<IVerticalRulerColumn> decorators = new ArrayList<>();
   private final EditorManager manager = new EditorManager();
   private MarkdownOutlinePage outlinePage;
 
@@ -45,9 +40,7 @@ public class AITextEditor extends TextEditor {
 
   @Override
   protected ISourceViewer createSourceViewer(Composite parent, IVerticalRuler ruler, int styles) {
-    ISourceViewer sourceViewer = super.createSourceViewer(parent, ruler, styles);
-    if (ruler instanceof CompositeRuler)
-      this.ruler = (CompositeRuler) ruler;
+    ISourceViewer sourceViewer = super.createSourceViewer(parent, ruler, styles & ~(SWT.V_SCROLL | SWT.H_SCROLL));
     manager.addListener(new ManagerListener());
     manager.install(sourceViewer);
     new SpellCheckReconciler(sourceViewer, manager);
@@ -152,7 +145,6 @@ public class AITextEditor extends TextEditor {
         return;
       updateWordWrap(doc);
       updateRulerVisibility(doc);
-      updateLineNumbers(doc);
       refreshOutline();
     }
   }
@@ -182,18 +174,10 @@ public class AITextEditor extends TextEditor {
     }
   }
 
-  private void updateLineNumbers(IDocument document) {
-    if (ruler == null)
-      return;
-    long size = document.getLength();
-    Iterator<IVerticalRulerColumn> it = ruler.getDecoratorIterator();
-    IVerticalRulerColumn d;
-    if (size > LIMIT && it.hasNext()) {
-      while (it.hasNext() && (d = it.next()) != null) decorators.add(d);
-      for (var dec : decorators) ruler.removeDecorator(dec);
-    } else if (size < LIMIT && !it.hasNext() && !decorators.isEmpty()) {
-      for (var i = 0; i < decorators.size(); i++) ruler.addDecorator(i, decorators.get(i));
-      decorators.clear();
-    }
+  @Override
+  protected IVerticalRulerColumn createLineNumberRulerColumn() {
+    fLineNumberRulerColumn = new OffsetRulerColumn();
+    initializeLineNumberRulerColumn(fLineNumberRulerColumn);
+    return fLineNumberRulerColumn;
   }
 }
