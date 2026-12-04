@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 import java.util.stream.StreamSupport;
-
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -35,6 +34,10 @@ public final class OpenAIBearerResolver {
   private final ObjectMapper mapper = new ObjectMapper();
   private final Path directory;
   private static final OpenAIBearerResolver SHARED = new OpenAIBearerResolver();
+
+  public static boolean isOAuth(String key) {
+    return key != null && CLIENT_ID.matcher(key).matches();
+  }
 
   public static OpenAIBearerResolver shared() {
     return SHARED;

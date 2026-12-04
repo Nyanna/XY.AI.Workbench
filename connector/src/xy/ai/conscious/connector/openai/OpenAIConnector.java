@@ -76,6 +76,7 @@ import xy.ai.conscious.harness.ToolResult;
 
 public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIResponse> {
   static final String BASE_URL = "https://api.openai.com/v1";
+  static final String TOOL_NAMESPACE = "mcp";
   private final MCPClient mcpClient;
   private final ObjectMapper mapper = new ObjectMapper();
   private final OpenAIBearerResolver bearerResolver = OpenAIBearerResolver.shared();
@@ -106,22 +107,28 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
     String reqId = Integer.toString(new Random().nextInt(Integer.MAX_VALUE));
     ResponseProperties props = requestBody.getResponseProperties();
     props.setModel(new AnyOfModel(TextNode.valueOf(fc.model.apiName)));
-    props.setMaxToolCalls(new AnyOfLine(LongNode.valueOf(0)));
+    boolean oauth = OpenAIBearerResolver.isOAuth(fc.keys);
+    if (oauth)
+      ((ObjectNode) requestBody.node()).put("stream", true);
+    if (!oauth)
+      props.setMaxToolCalls(new AnyOfLine(LongNode.valueOf(0)));
     CreateResponseAllOfPart part = requestBody.getCreateResponseAllOfPart();
-    if (fc.maxOutputTokens != null)
+    if (!oauth && fc.maxOutputTokens != null)
       part.setMaxOutputTokens(new AnyOfLine(LongNode.valueOf(fc.maxOutputTokens)));
     part.setParallelToolCalls(new AnyOfParallelToolCalls(BooleanNode.FALSE));
     // stateless: reasoning items are replayed from the session via encrypted_content
     part.setStore(new AnyOfParallelToolCalls(BooleanNode.FALSE));
     if (fc.systemPrompt != null && !fc.systemPrompt.isBlank())
       part.setInstructions(new AnyOfParam(TextNode.valueOf(fc.systemPrompt)));
-    ModelResponseProperties modelProps = requestBody.getCreateModelResponsePropertiesAllOf().getModelResponseProperties();
-    modelProps.setSafetyIdentifier(new AnyOfParam(TextNode.valueOf(reqId)));
-    // temperature or top_p, the API recommends altering only one of them
-    if (fc.model.cap.isSupportTemperature(fc.reasoning) && fc.temperature != null)
-      modelProps.setTemperature(new AnyOfTemperature(DoubleNode.valueOf(fc.temperature)));
-    if (fc.model.cap.isSupportTopP(fc.reasoning) && fc.topP != null)
-      modelProps.setTopP(new AnyOfTemperature(DoubleNode.valueOf(fc.topP)));
+    if (!oauth) {
+      ModelResponseProperties modelProps = requestBody.getCreateModelResponsePropertiesAllOf().getModelResponseProperties();
+      modelProps.setSafetyIdentifier(new AnyOfParam(TextNode.valueOf(reqId)));
+      // temperature or top_p, the API recommends altering only one of them
+      if (fc.model.cap.isSupportTemperature(fc.reasoning) && fc.temperature != null)
+        modelProps.setTemperature(new AnyOfTemperature(DoubleNode.valueOf(fc.temperature)));
+      if (fc.model.cap.isSupportTopP(fc.reasoning) && fc.topP != null)
+        modelProps.setTopP(new AnyOfTemperature(DoubleNode.valueOf(fc.topP)));
+    }
     xy.ai.conscious.connector.openapi.openai.operators.Reasoning reasoning = new xy.ai.conscious.connector.openapi.openai.operators.Reasoning();
     EffortEnum effort = toEffort(fc.reasoning);
     if (effort != null)
@@ -132,16 +139,16 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
       ((ObjectNode) requestBody.node()).putArray("include").add("reasoning.encrypted_content");
     ArrayNode input = mapper.createArrayNode();
     if (prompt.inputs != null && !prompt.inputs.isEmpty())
-      for (ObjectNode item : sessionProcessor.process(prompt.inputs, prompt.arg.processorEnabled, new SessionRequestCallbacks())) input.add(item);
+      for (ObjectNode item : sessionProcessor.process(prompt.inputs, prompt.arg.processorEnabled, new SessionRequestCallbacks(oauth))) input.add(item);
     if (input.size() > 0)
       part.setInput(new OneOfInput(input));
     if (fc.tools != null && !fc.tools.isEmpty())
-      appendTools(requestBody, fc.tools);
+      appendTools(requestBody, fc.tools, oauth);
     sub.worked();
     return new OpenAIRequest(requestBody, reqId);
   }
 
-  private void appendTools(AllOfBody requestBody, List<String> tools) {
+  private void appendTools(AllOfBody requestBody, List<String> tools, boolean oauth) {
     ToolsList toolsList = new ToolsList(mapper.createArrayNode());
     for (String toolName : tools) {
       JsonNode tool = mcpClient.findTool(toolName);
@@ -156,12 +163,29 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
       ft.setStrict(new AnyOfParallelToolCalls(BooleanNode.FALSE));
       toolsList.add(new OneOfToolsElement(toolNode));
     }
-    if (toolsList.size() > 0)
-      requestBody.getResponseProperties().setTools(toolsList);
+    if (toolsList.size() == 0)
+      return;
+    if (oauth) {
+      ObjectNode namespace = mapper.createObjectNode();
+      namespace.put("type", "namespace");
+      namespace.put("name", TOOL_NAMESPACE);
+      namespace.put("description", "Tools provided by the workbench");
+      ArrayNode nested = namespace.putArray("tools");
+      for (int i = 0; i < toolsList.size(); i++) nested.add(toolsList.get(i).node());
+      ToolsList wrapped = new ToolsList(mapper.createArrayNode());
+      wrapped.add(new OneOfToolsElement(namespace));
+      toolsList = wrapped;
+    }
+    requestBody.getResponseProperties().setTools(toolsList);
   }
 
   private final class SessionRequestCallbacks implements SessionCallbacks<ObjectNode> {
+    private final boolean oauth;
     private String lastCallId;
+
+    SessionRequestCallbacks(boolean oauth) {
+      this.oauth = oauth;
+    }
 
     @Override
     public ObjectNode message(Role role, String text) {
@@ -180,6 +204,8 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
       ftc.setType(InputElementTypeEnum.FUNCTION_CALL);
       ftc.setCallId(lastCallId = call.id);
       ftc.setName(call.name);
+      if (oauth)
+        ftc.setNamespace(TOOL_NAMESPACE);
       ftc.setArguments(call.arguments == null ? "{}" : call.arguments.toString());
       return node;
     }
