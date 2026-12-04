@@ -13,8 +13,8 @@ import java.net.http.HttpResponse;
  */
 public class {{ class_name }} implements {{ interface_fqn }} {
 
-    private final String baseUrl;
-    private final HttpClient httpClient;
+    protected final String baseUrl;
+    protected final HttpClient httpClient;
 
     public {{ class_name }}(String baseUrl) {
         this(baseUrl, HttpClient.newHttpClient());

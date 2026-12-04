@@ -1,5 +1,4 @@
 # TODO
-- codex anschließen
 
 - MCP Proxy für rustrover dynamisch anlegen können mit allen zielparametern wie script
   - direkt json als argumente übergeben

@@ -1,6 +1,5 @@
 package xy.ai.conscious.connector.openai;
 
-import java.net.http.HttpRequest;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
@@ -15,7 +14,6 @@ import com.fasterxml.jackson.databind.node.TextNode;
 import xy.ai.conscious.api.IExecutor.IProgress;
 import xy.ai.conscious.connector.IAIConnector;
 import xy.ai.conscious.connector.mcp.MCPClient;
-import xy.ai.conscious.connector.openapi.openai.BatchesResponsesClientImpl;
 import xy.ai.conscious.connector.openapi.openai.components.AnyOfModel;
 import xy.ai.conscious.connector.openapi.openai.components.FunctionTool;
 import xy.ai.conscious.connector.openapi.openai.components.FunctionToolCall;
@@ -260,13 +258,8 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
 
   @Override
   public OpenAIResponse executeRequest(OpenAIRequest req, IProgress mon) {
-    var client = new BatchesResponsesClientImpl(BASE_URL) {
-
-      @Override
-      protected void customizeRequest(HttpRequest.Builder builder) {
-        builder.header("Authorization", "Bearer " + resolveBearer(req.getPrompt().config.keys));
-      }
-    };
+    String keys = req.getPrompt().config.keys;
+    var client = new OpenAIResponsesClient(BASE_URL, resolveBearer(keys), OpenAIBearerResolver.isOAuth(keys));
     Responses resp = client.createResponse(req.request);
     return new OpenAIResponse(resp, req.getID());
   }

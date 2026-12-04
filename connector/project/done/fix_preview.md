@@ -1179,4 +1179,614 @@ result:
             docstring: Builds a 503 / "application/json" response from an already-typed body value.
 ```
 /answer 3191-3c-3b allow
-[xy.ai.req:ClaudeCode:f54b7b93-8539-4c97-bc7d-45c8d9481dfb]
+Control Request:
+```yaml
+id: 3191-3d-0
+tool: ast_retrieve
+arguments:
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openapi/openai/responses/Responses.java
+    ids:
+    - Responses.from
+    - Responses.Responses_2
+    - Responses.body
+  reason: See how Responses.from parses the body and content type
+```
+/answer 3191-3d-0 allow
+Control Request:
+```yaml
+id: 3191-3e-3d
+result:
+  structuredContent:
+    read:
+      results:
+      - path: /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openapi/openai/responses/Responses.java
+        nodes:
+        - id: Responses.from
+          type: MethodDeclaration
+          code: |2
+                public static Responses from(String body, int statusCode, String contentType) {
+                    return new Responses(xy.ai.conscious.connector.openapi.openai.JsonSupport.parseBody(body, contentType), statusCode, contentType);
+                }
+        - id: Responses.Responses_2
+          type: ConstructorDeclaration
+          code: |2
+                private Responses(JsonNode node, int statusCode, String contentType) {
+                    this.node = node;
+                    this.statusCode = String.valueOf(statusCode);
+                    this.contentType = contentType;
+                }
+        - id: Responses.body
+          type: MethodDeclaration
+          code: |2
+                public String body() {
+                    return node == null ? "" : xy.ai.conscious.connector.openapi.openai.JsonSupport.writeBody(node, contentType);
+                }
+```
+/answer 3191-3e-3d allow
+Control Request:
+```yaml
+id: 3191-3f-0
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openapi/openai/responses/code200
+    pattern: contentType|isJson|text/event-stream|static .* from\(
+    limit: 20
+  reason: Check how the 200 wrapper treats content types
+```
+/answer 3191-3f-0 allow
+Control Request:
+```yaml
+id: 3191-40-3f
+result:
+  structuredContent:
+    search:
+      results:
+      - directory:
+        - /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openapi/openai/responses/code200
+        matches:
+        - path: json/ResponsesCode200Json.java
+          matches:
+          - private final String contentType;
+          - "public ResponsesCode200Json(JsonNode node, String contentType) {"
+          - this.contentType = contentType;
+          - "public String contentType() {"
+          - return contentType;
+          - "public boolean isJson() {"
+          - return "application/json".equals(contentType);
+          - "if (!isJson()) {"
+```
+/answer 3191-40-3f allow
+Control Request:
+```yaml
+id: 3191-41-0
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openapi/openai
+    pattern: parseBody|writeBody
+    file_include_mask:
+    - JsonSupport.java
+  reason: Locate JsonSupport body parsing
+```
+/answer 3191-41-0 allow
+Control Request:
+```yaml
+id: 3191-42-41
+result:
+  structuredContent:
+    search:
+      results:
+      - directory:
+        - /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openapi/openai
+        matches:
+        - path: JsonSupport.java
+          matches:
+          - "public static JsonNode parseBody(String body, String contentType) {"
+          - "public static String writeBody(JsonNode node, String contentType) {"
+```
+/answer 3191-42-41 allow
+Control Request:
+```yaml
+id: 3191-43-0
+tool: ast_retrieve
+arguments:
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openapi/openai/JsonSupport.java
+    name: parseBody
+  reason: Read parseBody behavior for non-JSON content types
+```
+/answer 3191-43-0 allow
+Control Request:
+```yaml
+id: 3191-44-43
+result:
+  structuredContent:
+    find:
+      results:
+      - path: /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openapi/openai/JsonSupport.java
+        nodes:
+        - id: JsonSupport.parseBody
+          code: |2
+                public static JsonNode parseBody(String body, String contentType) {
+                    if (!isJsonLines(contentType)) {
+                        return parse(body);
+                    }
+                    ArrayNode lines = MAPPER.createArrayNode();
+                    for (String line : body.split("\\R")) {
+                        if (!line.isBlank()) {
+                            lines.add(parse(line));
+                        }
+                    }
+                    return lines;
+                }
+```
+/answer 3191-44-43 allow
+Result Stats: id=1ee32122-1818-429b-9fef-a421e87695ac, total: 48666, in: 46, out: 13037, reason: 332, read: 520298, write: 35583, start: 1796384893010, end: 1796384906610, time: 13483, total: 138817, io: 0, control: 117, sent: 0, recv: 299
+ReasoningToken: 332
+Der OpenAPI-Stack lässt sich unverändert nutzen. Die SSE-Verarbeitung gehört nur um den HTTP-Aufruf herum. Ich habe nichts geändert.
+
+**Wie `createResponse` heute arbeitet**
+- Es baut die URL `baseUrl + "/responses"` und sendet den Request mit `request.toString()` als Body.
+- `customizeRequest(builder)` ist der Hook für Header. Den nutzt der Connector schon für `Authorization`.
+- Es liest die Antwort komplett als `String` (`BodyHandlers.ofString()`) und übergibt sie an `Responses.from(body, statusCode, contentType)`.
+- `Responses.from` ruft `JsonSupport.parseBody` auf. Das parst den Body als ein JSON-Dokument, außer bei JSON Lines, wo es Zeile für Zeile parst. SSE-Zeilen wie `event: ...` und `data: ...` sind kein gültiges JSON. Der Aufruf würde also scheitern.
+- `ResponsesCode200Json.isJson()` prüft zusätzlich `contentType == "application/json"`.
+
+**Daraus folgt**
+- Der SSE-Body muss vor `Responses.from` in ein einzelnes `response`-JSON umgewandelt werden.
+- Dann ruft man `Responses.from(json, 200, "application/json")` auf. `convertResponse` und alle typisierten Klassen bleiben unverändert.
+
+**Mögliche Umsetzung**
+- In `executeRequest` überschreibt man `createResponse` in der anonymen Unterklasse. Die Methode ist `public` und nicht `final`, und der Hook `customizeRequest` bleibt erhalten.
+- Das Feld `httpClient` ist `private`. Die Unterklasse braucht deshalb einen eigenen `HttpClient`. Der Konstruktor `(baseUrl, httpClient)` nimmt ihn entgegen.
+- Der Ablauf in der Überschreibung:
+  1. Sie baut denselben Request wie das Original, mit denselben Headern und demselben Body.
+  2. Sie sendet ihn mit `BodyHandlers.ofLines()` oder `ofInputStream()` und liest den Stream zeilenweise.
+  3. Bei `data:`-Zeilen parst sie das JSON, sammelt die `response.output_item.done`-Items und merkt sich `response.completed`, `response.failed` und `error`.
+  4. Sie setzt das `response`-Objekt zusammen: `response.completed` als Basis, `output[]` aus den gesammelten Items, falls es dort leer ist.
+  5. Dann ruft sie `Responses.from(json, 200, "application/json")` auf.
+- Bei einem Status ungleich 200 liest sie den Body wie bisher als String und gibt ihn unverändert weiter. Das passt zu der Fehlerbehandlung in `convertResponse`, die `statusCode()` und `body()` auswertet.
+- Bei `response.failed` oder `error` im Stream baut sie ein `response` mit `error`-Objekt. Dann läuft der bestehende Fehlerpfad.
+
+**Offene Punkte**
+- Ob `output[]` in `response.completed` bei dieser Route gefüllt ist, weiß ich nicht. Das Einsammeln der `output_item.done`-Items fängt beide Fälle ab.
+- Der Code für die Schleife ist klein (etwa 50 Zeilen). Er könnte in eine eigene Klasse, zum Beispiel `OpenAISseCollector`, damit er testbar bleibt und nicht im Connector steht.
+- Für Live-Ausgabe wäre derselbe Einstiegspunkt der richtige Ort, um die Deltas an einen Listener weiterzugeben.
+
+Soll ich das so bauen, mit einer separaten Collector-Klasse und der Überschreibung nur im OAuth-Fall?
+Ich denke das gehört in den HTTP Client. Dieser ist auch exklusiv für den Connector. Änder auch das private (zu protected) in der Super Klasse. Das ziehe ich im Codegenerator nach.
+SystemInit:  id=1ee32122-1818-429b-9fef-a421e87695ac, cwd=/home/user/xyan/xy.ai.workbench/connector, model=claude-sonnet-5-5
+Control Request:
+```yaml
+id: 3191-45-0
+tool: ast_retrieve
+arguments:
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openapi/openai/BatchesResponsesClientImpl.java
+    node_type: StatementGroup|FieldDeclaration
+  reason: Read field declarations to change visibility
+```
+/answer 3191-45-0 allow
+Control Request:
+```yaml
+id: 3191-46-45
+result:
+  structuredContent:
+    find:
+      results:
+      - path: /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openapi/openai/BatchesResponsesClientImpl.java
+        nodes:
+        - id: BatchesResponsesClientImpl.BiMwCI|6OOqKo
+          type: StatementGroup
+          code: |2
+                private final String baseUrl;
+                private final HttpClient httpClient;
+```
+/answer 3191-46-45 allow
+ReasoningToken: 241
+Control Request:
+```yaml
+id: 3191-47-0
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openai
+    pattern: ^import (xy\.ai\.conscious\.(harness\.)?(Logger|LOG)|.*Log)|LOG =
+    file_include_mask:
+    - OpenAIConnector.java
+  reason: See how LOG is obtained
+```
+/answer 3191-47-0 allow
+Control Request:
+```yaml
+id: 3191-48-47
+result:
+  structuredContent:
+    search:
+      results:
+      - directory:
+        - /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openai
+```
+/answer 3191-48-47 allow
+Control Request:
+```yaml
+id: 3191-49-0
+tool: ast_edit
+arguments:
+  replace:
+  - path: /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openapi/openai/BatchesResponsesClientImpl.java
+    id: BatchesResponsesClientImpl.BiMwCI|6OOqKo
+    source: |2
+          protected final String baseUrl;
+          protected final HttpClient httpClient;
+  create:
+  - path: /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openai/OpenAIResponsesClient.java
+    source: |
+      package xy.ai.conscious.connector.openai;
+
+      import java.io.IOException;
+      import java.net.URI;
+      import java.net.http.HttpClient;
+      import java.net.http.HttpRequest;
+      import java.net.http.HttpResponse;
+      import java.util.stream.Collectors;
+      import java.util.stream.Stream;
+      import com.fasterxml.jackson.databind.JsonNode;
+      import com.fasterxml.jackson.databind.ObjectMapper;
+      import com.fasterxml.jackson.databind.node.ArrayNode;
+      import com.fasterxml.jackson.databind.node.ObjectNode;
+      import xy.ai.conscious.connector.openapi.openai.BatchesResponsesClientImpl;
+      import xy.ai.conscious.connector.openapi.openai.request.responses.post.json.AllOfBody;
+      import xy.ai.conscious.connector.openapi.openai.responses.Responses;
+
+      /**
+       * Responses client that authenticates with a bearer token and, if requested, consumes the
+       * server-sent event stream and folds it into the regular non-streaming response document.
+       */
+      class OpenAIResponsesClient extends BatchesResponsesClientImpl {
+
+        private static final ObjectMapper MAPPER = new ObjectMapper();
+        private final String bearer;
+        private final boolean stream;
+
+        OpenAIResponsesClient(String baseUrl, String bearer, boolean stream) {
+          super(baseUrl);
+          this.bearer = bearer;
+          this.stream = stream;
+        }
+
+        @Override
+        protected void customizeRequest(HttpRequest.Builder builder) {
+          builder.header("Authorization", "Bearer " + bearer);
+        }
+
+        @Override
+        public Responses createResponse(AllOfBody request) {
+          if (!stream)
+            return super.createResponse(request);
+          HttpRequest.Builder builder = HttpRequest.newBuilder().uri(URI.create(baseUrl + "/responses")).header("Content-Type", "application/json").header("Accept", "text/event-stream").POST(HttpRequest.BodyPublishers.ofString(request.toString()));
+          customizeRequest(builder);
+          try {
+            HttpResponse<Stream<String>> http = httpClient.send(builder.build(), HttpResponse.BodyHandlers.ofLines());
+            try (Stream<String> lines = http.body()) {
+              if (http.statusCode() != 200)
+                return Responses.from(lines.collect(Collectors.joining("\n")), http.statusCode(), http.headers().firstValue("Content-Type").orElse(null));
+              return Responses.from(fold(lines).toString(), 200, "application/json");
+            }
+          } catch (IOException | InterruptedException e) {
+            throw new RuntimeException("request failed: createResponse", e);
+          }
+        }
+
+        private static JsonNode fold(Stream<String> lines) {
+          ArrayNode items = MAPPER.createArrayNode();
+          JsonNode finalResponse = null;
+          for (var it = lines.iterator(); it.hasNext(); ) {
+            String line = it.next();
+            if (!line.startsWith("data:"))
+              continue;
+            String data = line.substring(5).trim();
+            if (data.isEmpty() || data.equals("[DONE]"))
+              continue;
+            JsonNode event;
+            try {
+              event = MAPPER.readTree(data);
+            } catch (IOException e) {
+              throw new RuntimeException("invalid stream event: " + data, e);
+            }
+            switch(event.path("type").asText()) {
+              case "response.output_item.done":
+                items.add(event.path("item"));
+                break;
+              case "response.completed":
+              case "response.incomplete":
+              case "response.failed":
+                finalResponse = event.path("response");
+                break;
+              case "error":
+                ObjectNode failed = MAPPER.createObjectNode();
+                failed.put("status", "failed");
+                ObjectNode error = failed.putObject("error");
+                error.put("code", event.path("code").asText("server_error"));
+                error.put("message", event.path("message").asText(""));
+                finalResponse = failed;
+                break;
+              default:
+                break;
+            }
+          }
+          if (finalResponse == null || !finalResponse.isObject())
+            throw new RuntimeException("stream ended without a final response");
+          ObjectNode result = (ObjectNode) finalResponse;
+          if (result.path("output").isEmpty())
+            result.set("output", items);
+          return result;
+        }
+      }
+  reason: Make client fields protected and add a streaming-capable client subclass
+```
+/answer 3191-49-0 allow
+ReasoningToken: 636
+ReasoningToken: 66
+Control Request:
+```yaml
+id: 3191-4a-0
+tool: ast_edit
+arguments:
+  edit_block:
+  - path: /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openai/OpenAIConnector.java
+    id: OpenAIConnector.executeRequest
+    old_text: |2-
+          var client = new BatchesResponsesClientImpl(BASE_URL) {
+
+            @Override
+            protected void customizeRequest(HttpRequest.Builder builder) {
+              builder.header("Authorization", "Bearer " + resolveBearer(req.getPrompt().config.keys));
+            }
+          };
+    new_text: |2-
+          String keys = req.getPrompt().config.keys;
+          var client = new OpenAIResponsesClient(BASE_URL, resolveBearer(keys), OpenAIBearerResolver.isOAuth(keys));
+    removeImport:
+    - java.net.http.HttpRequest
+    - xy.ai.conscious.connector.openapi.openai.BatchesResponsesClientImpl
+  reason: Use the new client in executeRequest and drop unused imports
+```
+/answer 3191-4a-0 allow
+ReasoningToken: 29
+Control Request:
+```yaml
+id: 3191-4b-0
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openai
+    pattern: HttpRequest|BatchesResponsesClientImpl
+    file_include_mask:
+    - OpenAIConnector.java
+  reason: Verify imports are cleaned up
+```
+/answer 3191-4b-0 allow
+Control Request:
+```yaml
+id: 3191-4c-4b
+result:
+  structuredContent:
+    search:
+      results:
+      - directory:
+        - /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openai
+        matches:
+        - path: OpenAIConnector.java
+          matches:
+          - import java.net.http.HttpRequest;
+          - import xy.ai.conscious.connector.openapi.openai.BatchesResponsesClientImpl;
+```
+/answer 3191-4c-4b allow
+Control Request:
+```yaml
+id: 3191-4d-0
+tool: ast_edit
+arguments:
+  edit_block:
+  - path: /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openai/OpenAIConnector.java
+    id: eGlGFj|2RR7i9
+    old_text: import java.net.http.HttpRequest;
+    new_text: ""
+  - path: /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openai/OpenAIConnector.java
+    id: 6TmAcg|Pm7asw
+    old_text: import xy.ai.conscious.connector.openapi.openai.BatchesResponsesClientImpl;
+    new_text: ""
+  reason: Remove the two unused imports
+```
+/answer 3191-4d-0 allow
+Control Request:
+```yaml
+id: 3191-4e-4d
+result:
+  structuredContent:
+    edit_block:
+      results:
+      - path: /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openai/OpenAIConnector.java
+        id: eGlGFj|2RR7i9
+        new_id: TXnt9p|Q2FZgB
+      errors:
+      - path: /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openai/OpenAIConnector.java
+        id: 6TmAcg|Pm7asw
+        error: Text not found in node.
+        reason: not_found
+        next_step: reread_node
+```
+/answer 3191-4e-4d allow
+Control Request:
+```yaml
+id: 3191-4f-0
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openai
+    pattern: HttpRequest|BatchesResponsesClientImpl
+    file_include_mask:
+    - OpenAIConnector.java
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openai
+    pattern: ^import .*Responses;
+    file_include_mask:
+    - OpenAIConnector.java
+  reason: Locate the remaining import after the earlier node id went stale
+```
+/answer 3191-4f-0 allow
+Control Request:
+```yaml
+id: 3191-50-4f
+result:
+  structuredContent:
+    search:
+      results:
+      - directory:
+        - /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openai
+        matches:
+        - path: OpenAIConnector.java
+          matches:
+          - import xy.ai.conscious.connector.openapi.openai.BatchesResponsesClientImpl;
+      - directory:
+        - /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openai
+        matches:
+        - path: OpenAIConnector.java
+          matches:
+          - import xy.ai.conscious.connector.openapi.openai.responses.Responses;
+```
+/answer 3191-50-4f allow
+Control Request:
+```yaml
+id: 3191-51-0
+tool: ast_retrieve
+arguments:
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openai/OpenAIConnector.java
+    text: import xy.ai.conscious.connector.openapi.openai.BatchesResponsesClientImpl;
+    node_type: import|Import.*
+  reason: Get the node id of the remaining import
+```
+/answer 3191-51-0 allow
+Control Request:
+```yaml
+id: 3191-52-51
+result:
+  structuredContent:
+    find:
+      results:
+      - path: /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openai/OpenAIConnector.java
+        nodes:
+        - id: TXnt9p|Q2FZgB
+          type: ImportGroup
+          code: |
+            import java.util.List;
+            import java.util.Optional;
+            import java.util.Random;
+            import com.fasterxml.jackson.databind.JsonNode;
+            import com.fasterxml.jackson.databind.ObjectMapper;
+            import com.fasterxml.jackson.databind.node.ArrayNode;
+            import com.fasterxml.jackson.databind.node.BooleanNode;
+            import com.fasterxml.jackson.databind.node.DoubleNode;
+            import com.fasterxml.jackson.databind.node.LongNode;
+            import com.fasterxml.jackson.databind.node.ObjectNode;
+            import com.fasterxml.jackson.databind.node.TextNode;
+            import xy.ai.conscious.api.IExecutor.IProgress;
+            import xy.ai.conscious.connector.IAIConnector;
+            import xy.ai.conscious.connector.mcp.MCPClient;
+            import xy.ai.conscious.connector.openapi.openai.BatchesResponsesClientImpl;
+            import xy.ai.conscious.connector.openapi.openai.components.AnyOfModel;
+            import xy.ai.conscious.connector.openapi.openai.components.FunctionTool;
+            import xy.ai.conscious.connector.openapi.openai.components.FunctionToolCall;
+```
+/answer 3191-52-51 allow
+Control Request:
+```yaml
+id: 3191-53-0
+tool: ast_edit
+arguments:
+  edit_block:
+  - path: /home/user/xyan/xy.ai.workbench/connector/src/xy/ai/conscious/connector/openai/OpenAIConnector.java
+    id: TXnt9p|Q2FZgB
+    old_text: |
+      import xy.ai.conscious.connector.openapi.openai.BatchesResponsesClientImpl;
+    new_text: ""
+  reason: Remove the unused import
+```
+/answer 3191-53-0 allow
+Result Stats: id=1ee32122-1818-429b-9fef-a421e87695ac, total: 64687, in: 64, out: 19490, reason: 0, read: 894010, write: 45133, start: 1796385196219, end: 1796385203638, time: 7339, total: 190435, io: 0, control: 80, sent: 0, recv: 178
+Die SSE-Verarbeitung liegt jetzt in einer eigenen Client-Klasse, und die Felder sind `protected`. Kompiliert und getestet habe ich es nicht.
+
+**Geänderte Dateien**
+- **`BatchesResponsesClientImpl`:** `baseUrl` und `httpClient` sind jetzt `protected final`. Das ist die Änderung, die du im Codegenerator nachziehst.
+- **`OpenAIResponsesClient` (neu, im Paket `connector.openai`):** Die Klasse erbt vom generierten Client.
+  - `customizeRequest` setzt den `Authorization`-Header.
+  - Ohne Streaming ruft `createResponse` einfach `super.createResponse` auf.
+  - Mit Streaming sendet `createResponse` denselben Request mit `Accept: text/event-stream` und liest die Antwort zeilenweise. Dann baut sie daraus ein einzelnes `response`-JSON und übergibt es an `Responses.from(..., 200, "application/json")`. `convertResponse` bleibt unverändert.
+- **`OpenAIConnector.executeRequest`:** Die anonyme Unterklasse ist durch `new OpenAIResponsesClient(BASE_URL, bearer, isOAuth)` ersetzt. Die beiden nicht mehr genutzten Imports habe ich entfernt.
+
+**Wie der Stream zusammengesetzt wird**
+- `response.output_item.done` sammelt die fertigen Items in einer Liste.
+- `response.completed`, `response.incomplete` und `response.failed` liefern das Basis-`response` mit `usage`, `status` und `error`.
+- Ein `error`-Event wird zu einem `response` mit `status: failed` und einem `error`-Objekt. Dann läuft der bestehende Fehlerpfad.
+- Ist `output[]` im finalen Response leer, setzt der Client die gesammelten Items ein. Ist es gefüllt, bleibt es unverändert.
+- Endet der Stream ohne finales Response, wirft der Client eine `RuntimeException`.
+- Bei einem Status ungleich 200 liest der Client den Body als Text und gibt ihn mit dem echten Content-Type an `Responses.from`. Das passt zur bestehenden HTTP-Fehlerbehandlung.
+
+**Offen**
+- Bei einem `error`-Event lasse ich den Fehlercode des Servers unverändert durch. Wenn der generierte Enum für `ResponseErrorAnyOfPart.getCode().rawValue()` den Code nicht kennt, könnte `convertResponse` dort scheitern. Das habe ich nicht geprüft.
+- Die OAuth-Antworten habe ich nicht gegen den echten Endpoint getestet.
+Warum in einer eigenen? Ist der Client nicht auf Subclassing ausgelegt?
+Result Stats: id=1ee32122-1818-429b-9fef-a421e87695ac, total: 66641, in: 66, out: 20414, reason: 236, read: 939497, write: 46161, start: 1796385271966, end: 1796385280182, time: 8147, total: 198582, io: 0, control: 69, sent: 1, recv: 158
+SystemInit:  id=1ee32122-1818-429b-9fef-a421e87695ac, cwd=/home/user/xyan/xy.ai.workbench/connector, model=claude-sonnet-5-5
+ReasoningToken: 236
+Ja, der Client ist auf Subclassing ausgelegt, und `OpenAIResponsesClient` ist genau das: eine Unterklasse von `BatchesResponsesClientImpl`. Mit „eigene Klasse“ meinte ich nur eine eigene Datei für diese Unterklasse, nicht einen Ersatz für den Client.
+
+**Warum eine Unterklasse und kein Code in `BatchesResponsesClientImpl`:**
+- `BatchesResponsesClientImpl` ist generiert. Änderungen darin gehen bei der nächsten Generierung verloren, solange du sie nicht im Codegenerator nachziehst. Die Sichtbarkeit (`private` → `protected`) ist deshalb die einzige Änderung dort.
+- Der Client hat schon den Hook `customizeRequest`, den die vorherige anonyme Unterklasse im Connector benutzt hat. Die Unterklasse macht dasselbe, nur mit mehr Logik.
+- Die SSE-Verarbeitung ist OpenAI-spezifisch (Eventnamen, `output_item.done`, `response.completed`). Sie gehört nicht in einen generischen, aus der Spec erzeugten Client.
+
+**Was für eine benannte Klasse statt der anonymen sprach:**
+- Die Logik ist rund 60 Zeilen lang. Das wäre in einer anonymen Klasse in `executeRequest` unübersichtlich.
+- Die Klasse lässt sich einzeln testen, zum Beispiel `fold` mit einem aufgezeichneten Stream.
+
+Wenn du die Logik trotzdem direkt im generierten Client haben willst, müsste sie im Generator-Template stehen. Das würde ich nicht empfehlen, weil sie dann in jeden generierten Client wandert. Ich kann die Unterklasse auch als `private static` innere Klasse in den Connector zurückholen, falls dir die zusätzliche Datei nicht gefällt.
+Wie wird jetzt zwischen dem oauth fall und dem normalen unterschieden?
+Result Stats: id=1ee32122-1818-429b-9fef-a421e87695ac, total: 68559, in: 68, out: 21347, reason: 0, read: 986012, write: 47144, start: 1796385387565, end: 1796385394774, time: 7145, total: 205727, io: 0, control: 64, sent: 1, recv: 184
+SystemInit:  id=1ee32122-1818-429b-9fef-a421e87695ac, cwd=/home/user/xyan/xy.ai.workbench/connector, model=claude-sonnet-5-5
+Die Unterscheidung läuft über den konfigurierten Key (`fc.keys`). Nach dem Muster `^oaiapp_[A-Za-z0-9]+$` gilt er als OAuth, alles andere (z. B. `sk-proj-...`) als normaler API-Key. Das prüft `OpenAIBearerResolver.isOAuth(key)`. Ich habe die Methode neu angelegt. Sie nutzt das Muster, das der Resolver schon hatte.
+
+Der Check läuft an mehreren Stellen getrennt, jeweils auf demselben Key:
+
+**`createRequest`** (`boolean oauth = OpenAIBearerResolver.isOAuth(fc.keys)`)
+- **Nur OAuth:**
+  - `stream: true` wird gesetzt.
+  - Die Tools werden in den Namespace `mcp` verpackt.
+- **Nur normaler Key:**
+  - `max_tool_calls` wird gesetzt, bisher immer mit 0.
+  - `max_output_tokens`, `safety_identifier`, `temperature` und `top_p` werden gesetzt.
+- **Beide Fälle:** `store: false`, `instructions`, `reasoning` und `input`.
+
+**`SessionRequestCallbacks(oauth)`**
+- Das Flag wird an den Konstruktor übergeben. Bei OAuth bekommt jedes wiederholte `function_call`-Item den Namespace `mcp`.
+
+**`executeRequest`**
+- Er erzeugt `new OpenAIResponsesClient(BASE_URL, resolveBearer(keys), isOAuth(keys))`.
+- Das dritte Argument wird dort als `stream` gespeichert. Ist es `true`, liest `createResponse` den SSE-Stream und faltet ihn zu einem einzelnen Response-JSON. Sonst ruft es `super.createResponse` auf. Der normale Pfad bleibt damit unverändert.
+
+**Einschränkungen**
+- `resolveBearer` ist für beide Fälle derselbe Aufruf. Bei `oaiapp_*` wird der Client-ID-Key zum Access-Token aufgelöst, bei normalen Keys bleibt er unverändert.
+- „OAuth“ und „stream“ sind im Client über dasselbe Flag gekoppelt. Wenn du später Streaming auch für normale Keys willst, bräuchte der Client ein eigenes Flag. Im Moment wird das Flag nur an einer Stelle übergeben.
+- `OpenAIModelResolver` unterscheidet nicht. Er löst den Bearer auf und ruft `/v1/models` mit demselben Aufruf für beide Fälle auf.
