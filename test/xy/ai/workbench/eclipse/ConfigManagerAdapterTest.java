@@ -368,6 +368,7 @@ class ConfigManagerAdapterTest {
     source.setTemperature(0.6);
     IMemento memento = memento();
     source.saveConfig(memento);
+    cm.loadConfig(null);
     cm.setSystemFree("default");
     activate(EDITOR_A);
     cm.setSystemFree("free A");
@@ -388,6 +389,7 @@ class ConfigManagerAdapterTest {
 
   @Test
   void loadConfig_withoutPersistedData_keepsAllConfigs() {
+    cm.loadConfig(null);
     cm.setSystemFree("default");
     activate(EDITOR_A);
     cm.setSystemFree("free A");

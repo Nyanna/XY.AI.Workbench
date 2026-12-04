@@ -43,6 +43,7 @@ public class ConfigManagerAdapter extends ConfigManager {
   private long lastAutosave;
   private SessionConfig shutdownCfg;
   private boolean shutdownListenerAttached;
+  private boolean restored;
   private File autosaveFile;
 
   public ConfigManagerAdapter(ActiveEditorListener editorListener, MCPClient mcpClient, IFileCache cache) {
@@ -191,7 +192,16 @@ public class ConfigManagerAdapter extends ConfigManager {
       LOG.info("Unable to restore config", e);
     } finally {
       activeEditorKey = savedKey;
-      cfg = savedKey == null ? defaultCfg : editorConfigs.getOrDefault(savedKey, defaultCfg);
+      reseedEditorConfigs();
+      cm.applyConfig(savedKey == null ? defaultCfg : editorConfigs.getOrDefault(savedKey, defaultCfg));
     }
+  }
+
+  private void reseedEditorConfigs() {
+    if (restored)
+      return;
+    restored = true;
+    // config is only editable through the panel, so all copies made before the restore are untouched
+    editorConfigs.replaceAll((key, old) -> new SessionConfig(defaultCfg));
   }
 }
