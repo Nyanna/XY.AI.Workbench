@@ -26,9 +26,11 @@ import org.eclipse.ui.IURIEditorInput;
 import xy.ai.workbench.editor.drag.IncludeDropSupport;
 import xy.ai.workbench.editor.intern.OffsetRulerColumn;
 import xy.ai.workbench.editor.intern.IdleMeasurement;
+import org.eclipse.swt.widgets.Event;
 
 public class AITextEditor extends TextEditor {
   private static final int LIMIT = 512 * 1024;
+  private static final int WHEEL_SCROLL_LINES = 3;
   private boolean rulerVisible = true;
   private boolean wordWrapSuppressed;
   private final EditorManager manager = new EditorManager();
@@ -59,6 +61,20 @@ public class AITextEditor extends TextEditor {
       updateWordWrap(getSourceViewer().getDocument());
     if (getSourceViewer() != null && getSourceViewer().getTextWidget() instanceof StyledText widget)
       widget.addCaretListener(evt -> handleCaretMoved(evt.caretOffset));
+    if (getSourceViewer() != null && getSourceViewer().getTextWidget() instanceof StyledText widget)
+      widget.addListener(SWT.MouseWheel, evt -> handleMouseWheel(widget, evt));
+  }
+
+  /**
+   * Eigenes Mausrad-Scrolling, da ohne Scrollbars kein Standard-Handling erfolgt.
+   * Pro Rastung werden {@link #WHEEL_SCROLL_LINES} Zeilen gescrollt.
+   */
+  private void handleMouseWheel(StyledText widget, Event evt) {
+    if (evt.count == 0 || (evt.stateMask & (SWT.CTRL | SWT.SHIFT | SWT.ALT)) != 0)
+      return;
+    int delta = Integer.signum(evt.count) * WHEEL_SCROLL_LINES * widget.getLineHeight();
+    widget.setTopPixel(widget.getTopPixel() - delta);
+    evt.doit = false;
   }
 
   private void installPainter(ISourceViewer sourceViewer) {

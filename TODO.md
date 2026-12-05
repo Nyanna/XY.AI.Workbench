@@ -1,5 +1,5 @@
 # TODO
-- Brauche dann extra zähler für token und zeilen
+- LaneResource in GpuLaneResource
 
 
 
@@ -12,6 +12,8 @@
   - größer ID space, gerichteter graph, referencen.
   - code wird automatisch in dateien regeneriert bei jeder änderung
   - agent arbeitet auf den building block, methoden klassen module nur für grouping oder aber das grouping selber programatisch ableiten
+  - Da kannten bekannt, kann es ein Tool geben das direkt alle inbound oder oudbound kanten anzeigt, wäre IR auf Kantenebene
+  	- Es gibt dann nur insert(replace nichts mit etwas), delete(etwas mit nichts), replace
 
 - Bigger Editor, neues editorinterface, Editorrendering bei großen datein ändern
   - gleiche zeilenhöhe
