@@ -2,6 +2,8 @@
 pub(crate) mod basis_vector;
 #[path = "resident_fixtures/chunk_meta_for.rs"]
 pub(crate) mod chunk_meta_for;
+#[path = "resident_fixtures/core_config.rs"]
+pub(crate) mod core_config;
 #[path = "resident_fixtures/e5_setup.rs"]
 pub(crate) mod e5_setup;
 #[path = "resident_fixtures/e5_subengine.rs"]
@@ -30,6 +32,8 @@ pub(crate) mod sample_meta;
 pub(crate) mod sample_vector;
 #[path = "resident_fixtures/scratch_dir.rs"]
 pub(crate) mod scratch_dir;
+#[path = "resident_fixtures/passage_write.rs"]
+pub(crate) mod passage_write;
 #[path = "resident_fixtures/plan_steps.rs"]
 pub(crate) mod plan_steps;
 #[path = "resident_fixtures/search_task.rs"]

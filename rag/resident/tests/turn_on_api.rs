@@ -85,6 +85,7 @@ fn resident_config_new_has_sensible_defaults() {
     assert_eq!(config.index_dir, Path::new(".bin/index"));
     assert_eq!(config.devices, DeviceSelection::Dual);
     assert_eq!(config.workers, None);
+    assert!(config.indexes.is_empty());
     assert!(config.chunking.max_tokens > config.chunking.overlap_tokens);
     assert_eq!(config.filter, TreeFilter::default());
     for dir in [".git", "target", ".bin", "node_modules"] {
@@ -110,7 +111,9 @@ fn open_with_missing_model_dir_fails() {
         std::env::temp_dir().join("resident-index"),
     );
     match Resident::open(config) {
-        Err(ResidentError::Config(text)) => assert_eq!(text, "not wired"),
+        Err(ResidentError::Model(text)) => {
+            assert!(text.contains("/nonexistent/model"), "{text}")
+        }
         Err(other) => panic!("unexpected error: {other}"),
         Ok(_) => panic!("open must fail"),
     }
