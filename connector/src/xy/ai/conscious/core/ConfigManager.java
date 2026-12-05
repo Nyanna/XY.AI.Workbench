@@ -153,7 +153,21 @@ public class ConfigManager {
     CacheMode[] cacheModes = getCapabilities().getCacheMode();
     if (!Arrays.asList(cacheModes).contains(cfg.cacheMode))
       setCacheMode(cacheModes.length > 0 ? cacheModes[0] : CacheMode.Default);
+    retainAvailableTools();
     modelObs.forEach(c -> c.accept(model));
+  }
+
+  /**
+   * Keeps only those enabled tools that are still offered by the current model,
+   * so a model switch does not discard tools that remain available.
+   */
+  private void retainAvailableTools() {
+    String[] enabled = cfg.getEnabledTools();
+    if (enabled == null || enabled.length == 0)
+      return;
+    String[] avail = getCapabilities().getTools();
+    List<String> availList = avail != null ? Arrays.asList(avail) : List.of();
+    setEnabledTools(Arrays.stream(enabled).filter(availList::contains).toArray(String[]::new));
   }
 
   public void setReasoningBudget(Integer reasoningBudget) {

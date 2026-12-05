@@ -44,7 +44,6 @@ import xy.ai.workbench.editor.AISessionEditor;
 import xy.ai.workbench.view.PartListener2Adapter;
 import org.eclipse.ui.PlatformUI;
 import java.util.ArrayList;
-
 import xy.ai.conscious.model.AIAnswer;
 import xy.ai.conscious.model.ModelMessage;
 import java.util.List;
@@ -287,7 +286,7 @@ public class AutoApprovePanel extends ViewPart {
   }
 
   private static Entry toEntry(String sessionId, ModelMessage message) {
-    String line = fit(sessionId, SESSION_WIDTH) + " | " + fit(message.kind().name(), ACTION_WIDTH) + " | " + fit("-", TOOL_WIDTH) + " | " + pad(Integer.toString(message.text().length()), CHARS_WIDTH) + " | " + pad("", 15) + shorten(message.text(), DETAIL_MAX);
+    String line = fit(sessionId, SESSION_WIDTH) + " | " + shorten(message.text(), DETAIL_MAX);
     return new Entry(Filter.Message, sessionId, line, message.text());
   }
 
@@ -300,6 +299,7 @@ public class AutoApprovePanel extends ViewPart {
   }
 
   private void append(Entry entry) {
+    boolean follow = console.getLineAtOffset(console.getCaretOffset()) >= visible.size() - 1;
     buffer.addLast(entry);
     if (buffer.size() > MAX_LINES && isVisible(buffer.removeFirst())) {
       visible.remove(0);
@@ -308,7 +308,8 @@ public class AutoApprovePanel extends ViewPart {
     if (isVisible(entry)) {
       visible.add(entry);
       console.append(entry.line() + "\n");
-      scrollToEnd();
+      if (follow)
+        scrollToEnd();
       if (showOnChange)
         try {
           getSite().getPage().showView(ID, null, IWorkbenchPage.VIEW_VISIBLE);

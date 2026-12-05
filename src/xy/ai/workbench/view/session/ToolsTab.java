@@ -31,8 +31,10 @@ public class ToolsTab implements ToolSelection {
     gridData.heightHint = 100;
     toolsTable.setLayoutData(gridData);
     cfg.addModelObs(m -> {
-      if (m != null)
+      if (m != null) {
         toolsTable.setItems(m.cap.getTools());
+        toolsTable.setSelection(cfg.getEnabledTools());
+      }
     }, true);
     cfg.addEnabledToolsObs(t -> {
       if (!Arrays.equals(toolsTable.getSelection(), t))

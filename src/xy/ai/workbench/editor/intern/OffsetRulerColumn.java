@@ -10,6 +10,8 @@ import org.eclipse.swt.graphics.FontMetrics;
 import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.Color;
 
 /**
  * Ruler column that labels every {@link #INTERVAL} characters instead of every
@@ -18,6 +20,14 @@ import org.eclipse.swt.widgets.Display;
  */
 public class OffsetRulerColumn extends LineNumberRulerColumn {
   public static final int INTERVAL = 1000;
+  /**
+   * Estimated characters per token.
+   */
+  public static final double TOKEN_FACTOR = 1.25;
+  /**
+   * Offset distance between two token labels ({@code INTERVAL * TOKEN_FACTOR}).
+   */
+  private static final int TOKEN_INTERVAL = (int) Math.round(INTERVAL * TOKEN_FACTOR);
 
   @Override
   protected int computeNumberOfDigits() {
@@ -39,15 +49,38 @@ public class OffsetRulerColumn extends LineNumberRulerColumn {
     int end = toModelOffset(viewer, widgetEnd);
     if (start < 0 || end < 0)
       return;
-    int mark = Math.max(INTERVAL, (start + INTERVAL - 1) / INTERVAL * INTERVAL);
-    if (mark >= end)
-      return;
-    String label = Integer.toString(mark / INTERVAL);
+    String label;
+    boolean token;
+    int tokenMark = firstMark(start, TOKEN_INTERVAL);
+    if (tokenMark < end) {
+      label = Integer.toString(tokenMark / TOKEN_INTERVAL);
+      token = true;
+    } else {
+      int mark = firstMark(start, INTERVAL);
+      if (mark >= end)
+        return;
+      label = Integer.toString(mark / INTERVAL);
+      token = false;
+    }
     Point extent = gc.stringExtent(label);
     FontMetrics fm = gc.getFontMetrics();
     int bias = Math.max(0, widget.getBaseline(widgetStart) - (fm.getAscent() + fm.getLeading()));
     int x = Math.max(0, getWidth() - extent.x);
-    gc.drawString(label, x, y + bias + widget.getLineVerticalIndent(widgetLine), true);
+    Color previous = gc.getForeground();
+    if (token)
+      gc.setForeground(display.getSystemColor(SWT.COLOR_LINK_FOREGROUND));
+    try {
+      gc.drawString(label, x, y + bias + widget.getLineVerticalIndent(widgetLine), true);
+    } finally {
+      gc.setForeground(previous);
+    }
+  }
+
+  /**
+   * Smallest positive multiple of {@code interval} that is {@code >= start}.
+   */
+  private static int firstMark(int start, int interval) {
+    return Math.max(interval, (start + interval - 1) / interval * interval);
   }
 
   private static int toModelOffset(ITextViewer viewer, int widgetOffset) {
