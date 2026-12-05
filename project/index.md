@@ -1,7 +1,7 @@
 
 Project: `/home/user/xyan/xy.ai.workbench/`
 Sourcen: `/home/user/xyan/xy.ai.workbench/src`
-Tests: `/home/user/xyan/xy.ai.workbench/test`
+Tests: `/home/user/xyan/xy.ai.workbench/test` (Nur bei Aufforderung anlegen)
 
 Vordefinierte Tool Kommandos ("run_command")
 - "test": Führt einen Build und JUnit Testlauf durch.
