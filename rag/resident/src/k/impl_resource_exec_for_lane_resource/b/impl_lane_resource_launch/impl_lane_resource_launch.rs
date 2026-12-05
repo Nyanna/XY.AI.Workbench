@@ -6,7 +6,7 @@ use crate::b::exec_batch::ExecBatch;
 use crate::k::impl_resource_exec_for_lane_resource::a::formed::Formed;
 use crate::f::has_resource_requirements::HasResourceRequirements;
 use crate::e::lane::Lane;
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 use crate::a::launch::Launch;
 use crate::d::lease_resource::LeaseResource;
 use log::error;
@@ -19,7 +19,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::time::Instant;
 
-impl<M, P> LaneResource<M, P>
+impl<M, P> GpuLaneResource<M, P>
 where
     P: BatchPayload,
     M: BatchMeta + HasResourceRequirements + Send + Sync + 'static, {

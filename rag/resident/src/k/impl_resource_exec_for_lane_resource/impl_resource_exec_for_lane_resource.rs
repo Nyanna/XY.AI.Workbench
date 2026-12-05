@@ -4,7 +4,7 @@ use crate::c::claim_queue::ClaimQueue;
 use crate::k::impl_resource_exec_for_lane_resource::a::formed::Formed;
 use crate::f::has_resource_requirements::HasResourceRequirements;
 use crate::e::lane::Lane;
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 use crate::f::lane_slot::LaneSlot;
 use crate::d::lease_resource::LeaseResource;
 use crate::e::resource_exec::ResourceExec;
@@ -20,7 +20,7 @@ use std::panic::catch_unwind;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 
-impl<M, P> ResourceExec for LaneResource<M, P>
+impl<M, P> ResourceExec for GpuLaneResource<M, P>
 where
     P: BatchPayload,
     M: BatchMeta + HasResourceRequirements + Send + Sync + 'static, {

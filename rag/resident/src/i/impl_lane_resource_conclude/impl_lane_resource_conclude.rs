@@ -4,7 +4,7 @@ use crate::d::claim_of::ClaimOf;
 use crate::c::claim_queue::ClaimQueue;
 use crate::f::has_resource_requirements::HasResourceRequirements;
 use crate::e::lane::Lane;
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 use crate::f::lane_slot::LaneSlot;
 use crate::d::lease_resource::LeaseResource;
 use crate::b::load_meter::LoadMeter;
@@ -17,7 +17,7 @@ use std::result::Result::Ok;
 use std::time::Instant;
 use std::vec::Vec;
 
-impl<M, P> LaneResource<M, P>
+impl<M, P> GpuLaneResource<M, P>
 where
     P: BatchPayload,
     M: BatchMeta + HasResourceRequirements + Send + Sync + 'static, {

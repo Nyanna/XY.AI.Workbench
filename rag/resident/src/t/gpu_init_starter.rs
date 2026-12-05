@@ -1,7 +1,7 @@
 use crate::b::subengine_notifier::SubengineNotifier;
 use crate::d::load_ticket::LoadTicket;
 use crate::e::init_starter::InitStarter;
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 use crate::h::op_meta::OpMeta;
 use crate::t::resident_engine_types::ResidentStep;
 use std::result::Result::Err;
@@ -14,8 +14,8 @@ use std::time::Instant;
 pub(crate) fn gpu_init_starter(
     ordinal: u32,
     notifier: SubengineNotifier,
-) -> InitStarter<LaneResource<OpMeta, ResidentStep>> {
-    Arc::new(move |ticket: LoadTicket<LaneResource<OpMeta, ResidentStep>>| {
+) -> InitStarter<GpuLaneResource<OpMeta, ResidentStep>> {
+    Arc::new(move |ticket: LoadTicket<GpuLaneResource<OpMeta, ResidentStep>>| {
         let done = notifier.clone();
         let spawned = thread::Builder::new()
             .name(format!("gpu:{ordinal}:load"))

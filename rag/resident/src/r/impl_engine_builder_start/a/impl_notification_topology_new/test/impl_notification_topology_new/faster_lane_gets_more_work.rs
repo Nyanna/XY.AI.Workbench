@@ -6,7 +6,7 @@ use crate::r::impl_engine_builder_start::a::impl_notification_topology_new::impl
 use crate::r::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::gate_lane::GateLane;
 use crate::e::lane::Lane;
 use crate::a::lane_kind::LaneKind;
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 use crate::a::launch::Launch;
 use crate::d::lease_resource::LeaseResource;
 use crate::d::queue::Queue;

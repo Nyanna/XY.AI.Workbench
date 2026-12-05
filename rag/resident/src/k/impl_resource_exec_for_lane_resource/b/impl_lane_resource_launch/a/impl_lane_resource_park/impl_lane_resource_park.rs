@@ -12,7 +12,7 @@ use crate::f::has_resource_requirements::HasResourceRequirements;
 use crate::h::in_flight::InFlight;
 use crate::e::lane::Lane;
 use crate::c::lane_error::LaneError;
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 use crate::d::lease_resource::LeaseResource;
 use crate::a::lock::lock;
 use log::error;
@@ -29,7 +29,7 @@ use std::sync::atomic::Ordering;
 use std::time::Instant;
 use std::vec::Vec;
 
-impl<M, P> LaneResource<M, P>
+impl<M, P> GpuLaneResource<M, P>
 where
     P: BatchPayload,
     M: BatchMeta + HasResourceRequirements + Send + Sync + 'static, {

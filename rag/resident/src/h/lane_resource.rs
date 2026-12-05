@@ -14,7 +14,7 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
 
-pub(crate) struct LaneResource<M, P> {
+pub(crate) struct GpuLaneResource<M, P> {
     pub(crate) own: Arc<Queue<M, P, (), ()>>,
     pub(crate) shared: Option<Arc<Queue<M, P, (), ()>>>,
     pub(crate) filter: PullFilter<M>,

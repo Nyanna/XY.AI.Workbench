@@ -1,6 +1,6 @@
 use crate::a::batch_limit::BatchLimit;
 use crate::a::resource_loader::ResourceLoader;
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 use crate::h::lane_resource_config::LaneResourceConfig;
 use crate::h::op_meta::OpMeta;
 use crate::t::gpu_lane_loader::GpuLaneLoader;
@@ -14,8 +14,8 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
 
-impl ResourceLoader<LaneResource<OpMeta, ResidentStep>> for GpuLaneLoader {
-    fn load(&self) -> Result<LaneResource<OpMeta, ResidentStep>, String> {
+impl ResourceLoader<GpuLaneResource<OpMeta, ResidentStep>> for GpuLaneLoader {
+    fn load(&self) -> Result<GpuLaneResource<OpMeta, ResidentStep>, String> {
         let mut limit = self.limit.clone();
         for (position, model) in self.encoders.iter().enumerate() {
             let pad = load_gpu_encoder(&self.sub, model)?;

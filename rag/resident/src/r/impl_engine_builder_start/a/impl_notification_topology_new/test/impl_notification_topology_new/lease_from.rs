@@ -1,5 +1,5 @@
 use crate::e::init_request::InitRequest;
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 use crate::d::lease_resource::LeaseResource;
 #[cfg(test)]
 use crate::r::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::res_lane::ResLane;

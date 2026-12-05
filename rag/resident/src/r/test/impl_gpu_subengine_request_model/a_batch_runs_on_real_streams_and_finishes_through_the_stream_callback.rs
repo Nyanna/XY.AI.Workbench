@@ -11,7 +11,7 @@ use crate::p::gpu_subengine::GpuSubengine;
 use crate::e::init_request::InitRequest;
 #[cfg(test)]
 use crate::r::impl_gpu_subengine_request_model::tests::job_cuda::JobCuda;
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 use crate::h::lane_resource_config::LaneResourceConfig;
 use crate::d::lease_resource::LeaseResource;
 use crate::a::lifecycle_config::LifecycleConfig;

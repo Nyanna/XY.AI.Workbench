@@ -2,7 +2,7 @@ use crate::b::batch_meta::BatchMeta;
 use crate::b::batch_payload::BatchPayload;
 use crate::a::device_handle::DeviceHandle;
 use crate::f::has_resource_requirements::HasResourceRequirements;
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 use crate::f::lane_slot::LaneSlot;
 use crate::b::load_meter::LoadMeter;
 use crate::b::load_report::LoadReport;
@@ -12,7 +12,7 @@ use std::iter::Iterator;
 use std::marker::Send;
 use std::marker::Sync;
 
-impl<M, P> LoadReporting for LaneResource<M, P>
+impl<M, P> LoadReporting for GpuLaneResource<M, P>
 where
     P: BatchPayload,
     M: BatchMeta + HasResourceRequirements + Send + Sync + 'static, {

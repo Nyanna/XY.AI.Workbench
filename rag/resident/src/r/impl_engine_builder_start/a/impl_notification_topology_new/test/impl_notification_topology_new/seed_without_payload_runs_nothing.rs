@@ -2,7 +2,7 @@ use crate::a::batch_limit::BatchLimit;
 use crate::c::claim_queue::ClaimQueue;
 #[cfg(test)]
 use crate::r::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::fx_lane::FxLane;
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 use crate::d::lease_resource::LeaseResource;
 use crate::d::queue::Queue;
 use crate::e::resource_exec::ResourceExec;

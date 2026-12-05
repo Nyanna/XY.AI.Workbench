@@ -8,7 +8,7 @@ use crate::f::gpu_error::GpuError;
 use crate::p::gpu_subengine::GpuSubengine;
 #[cfg(test)]
 use crate::r::impl_gpu_subengine_request_model::tests::job_cuda::JobCuda;
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 use crate::h::lane_resource_config::LaneResourceConfig;
 #[cfg(test)]
 use crate::r::impl_gpu_subengine_request_model::tests::meta_cuda::MetaCuda;

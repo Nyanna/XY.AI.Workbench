@@ -1,14 +1,14 @@
 use crate::b::batch_meta::BatchMeta;
 use crate::b::batch_payload::BatchPayload;
 use crate::f::has_resource_requirements::HasResourceRequirements;
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 use crate::f::lane_slot::LaneSlot;
 use std::iter::Iterator;
 use std::marker::Send;
 use std::marker::Sync;
 use std::sync::atomic::Ordering;
 
-impl<M, P> LaneResource<M, P>
+impl<M, P> GpuLaneResource<M, P>
 where
     P: BatchPayload,
     M: BatchMeta + HasResourceRequirements + Send + Sync + 'static, {

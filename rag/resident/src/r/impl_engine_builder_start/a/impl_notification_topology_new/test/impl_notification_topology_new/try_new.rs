@@ -2,7 +2,7 @@ use crate::a::batch_limit::BatchLimit;
 use crate::a::device_handle::DeviceHandle;
 use crate::g::gpu_completion::GpuCompletion;
 use crate::e::lane::Lane;
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 use crate::h::lane_resource_config::LaneResourceConfig;
 use crate::a::lane_set_error::LaneSetError;
 use crate::a::launch::Launch;

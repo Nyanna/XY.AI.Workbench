@@ -1,7 +1,7 @@
 use crate::a::batch_limit::BatchLimit;
 use crate::e::lane::Lane;
 use crate::a::lane_kind::LaneKind;
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 use crate::a::lane_set_error::LaneSetError;
 use crate::e::resource_exec::ResourceExec;
 #[cfg(test)]

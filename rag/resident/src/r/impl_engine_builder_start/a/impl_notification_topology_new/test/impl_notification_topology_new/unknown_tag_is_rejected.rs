@@ -6,7 +6,7 @@ use crate::f::finished_lane::FinishedLane;
 use crate::r::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::fx_lane::FxLane;
 use crate::e::lane::Lane;
 use crate::a::lane_kind::LaneKind;
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 use crate::c::mock_event_control::MockEventControl;
 use crate::a::taken_via::TakenVia;
 #[cfg(test)]

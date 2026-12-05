@@ -1,4 +1,4 @@
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 #[cfg(test)]
 use crate::r::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::once_loader_lane::OnceLoaderLane;
 #[cfg(test)]

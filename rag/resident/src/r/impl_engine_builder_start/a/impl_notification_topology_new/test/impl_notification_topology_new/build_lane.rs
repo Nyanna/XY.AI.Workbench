@@ -5,7 +5,7 @@ use crate::r::impl_engine_builder_start::a::impl_notification_topology_new::impl
 use crate::g::gpu_completion::GpuCompletion;
 use crate::e::init_request::InitRequest;
 use crate::e::lane::Lane;
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 use crate::h::lane_resource_config::LaneResourceConfig;
 use crate::a::lane_set_error::LaneSetError;
 use crate::d::lease_resource::LeaseResource;

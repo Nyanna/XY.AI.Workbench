@@ -12,7 +12,7 @@ use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
 use crate::f::lane_factory::LaneFactory;
 use crate::a::lane_kind::LaneKind;
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 use crate::h::lane_resource_config::LaneResourceConfig;
 use crate::a::lane_set_error::LaneSetError;
 use crate::d::lane_config_fn::lane_config;
@@ -33,7 +33,7 @@ impl GpuSubengine {
         &self,
         cfg: LaneResourceConfig<M, P>,
         runner: Arc<dyn BatchRunner<P>>,
-    ) -> Result<Arc<LaneResource<M, P>>, GpuError>
+    ) -> Result<Arc<GpuLaneResource<M, P>>, GpuError>
     where
         P: BatchPayload,
         M: BatchMeta + HasResourceRequirements + Send + Sync + 'static,
@@ -64,6 +64,6 @@ impl GpuSubengine {
             .map(|_| self.lanes.create(&lane_cfg))
             .collect::<Result<Vec<Lane>, String>>()
             .map_err(GpuError::Backend)?;
-        LaneResource::new(cfg, lanes, runner).map_err(GpuError::LaneSet)
+        GpuLaneResource::new(cfg, lanes, runner).map_err(GpuError::LaneSet)
     }
 }

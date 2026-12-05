@@ -3,7 +3,7 @@ use crate::b::event_error::EventError;
 #[cfg(test)]
 use crate::r::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::fx_lane::FxLane;
 use crate::e::lane::Lane;
-use crate::h::lane_resource::LaneResource;
+use crate::h::lane_resource::GpuLaneResource;
 use crate::a::launch::Launch;
 use crate::d::queue::Queue;
 use crate::d::impl_ticket_wait::a::state_queue::StateQueue;
