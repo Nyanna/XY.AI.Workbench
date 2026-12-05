@@ -19,7 +19,6 @@ use crate::j::impl_worker_loop_step::a::impl_iteration_outcome_progress::tests::
 use crate::j::impl_worker_loop_step::a::impl_iteration_outcome_progress::tests::warm_fn::warm;
 use std::clone::Clone;
 use std::time::Instant;
-
 #[test]
 fn busy_key_is_skipped_in_shared_queue_but_others_continue() {
     let f = buildSubengine(1, false, false, allow_flag());
@@ -29,8 +28,9 @@ fn busy_key_is_skipped_in_shared_queue_but_others_continue() {
     f.own.push(metaSubengine(ResourceKind::Encoder), 2);
     f.shared.push(metaSubengine(ResourceKind::Encoder), 3);
     f.shared.push(metaSubengine(ResourceKind::Scorer), 4);
-    let out = f.engine.run_iteration(now);
-    assert_eq!(out.claimed, 2);
+    assert_eq!(f.engine.run_iteration(now).claimed, 1);
+    assert_eq!(f.engine.run_iteration(now).claimed, 1);
+    assert_eq!(f.engine.run_iteration(now).claimed, 0);
     let mut log = f.log.lock().clone();
     log.sort();
     assert_eq!(log, vec![1, 4]);

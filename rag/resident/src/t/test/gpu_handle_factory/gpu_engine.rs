@@ -25,10 +25,11 @@ use crate::t::resident_values::ResidentValues;
 use crate::t::write_plan_registry::WritePlanRegistry;
 use std::path::PathBuf;
 use std::sync::Arc;
-
 /// Started engine with the GPU handle of device 0 and a CPU handle that only tokenizes, with the
 /// empty index `docs` on the GPU.
-pub(crate) fn gpu_engine(tag: &str) -> (ResidentEngine, Arc<IndexStore>, Arc<DeviceCounters>, PathBuf) {
+pub(crate) fn gpu_engine(
+    tag: &str,
+) -> (ResidentEngine, Arc<IndexStore>, Arc<DeviceCounters>, PathBuf) {
     let dir = scratch_dir(tag);
     let descriptor = e5_descriptor();
     let store = Arc::new(IndexStore::open(&dir, "docs", &descriptor).unwrap());
@@ -36,8 +37,6 @@ pub(crate) fn gpu_engine(tag: &str) -> (ResidentEngine, Arc<IndexStore>, Arc<Dev
     let plans = WritePlanRegistry::new();
     let late = LateSink::new();
     let cpu = CpuSetup {
-        cores: 1,
-        lanes_per_core: 1,
         token_budget: 4096,
         tokenize_batch: 8,
         model: e5_model(),
@@ -60,7 +59,7 @@ pub(crate) fn gpu_engine(tag: &str) -> (ResidentEngine, Arc<IndexStore>, Arc<Dev
         descriptor: Arc::new(descriptor.clone()),
         encoder_dtypes: Vec::new(),
         segment_rows: 64,
-        indexes: vec![Arc::clone(&store)],
+        indexes: vec![Arc::clone(& store)],
         plans: plans.clone(),
         counters: Arc::clone(&counters),
         profiles: Vec::new(),
@@ -68,14 +67,21 @@ pub(crate) fn gpu_engine(tag: &str) -> (ResidentEngine, Arc<IndexStore>, Arc<Dev
     let engine = ResidentEngineBuilder::new()
         .model(descriptor)
         .task_resolver(Arc::new(ResidentResolver::new()))
-        .value_builder(Arc::new(ResidentValues { late: late.clone(), plans }))
+        .value_builder(
+            Arc::new(ResidentValues {
+                late: late.clone(),
+                plans,
+            }),
+        )
         .plan_error(resident_plan_error())
         .batch_probe(resident_batch_probe())
         .index(IndexId("docs".into()), store.index())
         .handle_with(CPU_SUBENGINE_NAME, cpu_handle_factory(cpu, deps))
         .handle_with(gpu_subengine_name(0), gpu_handle_factory(gpu))
         .start()
-        .unwrap_or_else(|e| panic!("the engine with the GPU handle did not start: {e:?}"));
+        .unwrap_or_else(|e| {
+            panic!("the engine with the GPU handle did not start: {e:?}")
+        });
     assert!(late.bind(engine.sink()));
     (engine, store, counters, dir)
 }

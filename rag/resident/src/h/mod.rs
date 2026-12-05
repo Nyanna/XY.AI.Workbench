@@ -8,6 +8,8 @@ pub(crate) mod fused_max_sim;
 pub(crate) mod gpu_backend_gpu;
 pub(crate) mod gpu_kernels;
 pub(crate) mod in_flight;
+pub(crate) mod batch_source;
+pub(crate) mod cpu_lane_resource;
 pub(crate) mod lane_resource;
 pub(crate) mod index_build;
 pub(crate) mod index_shared;

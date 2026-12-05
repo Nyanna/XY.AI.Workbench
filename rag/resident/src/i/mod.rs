@@ -72,6 +72,7 @@ pub(crate) mod impl_kernel_register_is_empty;
 pub(crate) mod impl_lane_resource_abandon;
 pub(crate) mod impl_lane_resource_abort_in_flight;
 pub(crate) mod impl_lane_resource_conclude;
+pub(crate) mod impl_cpu_lane_resource_new;
 pub(crate) mod impl_lane_resource_idle_lanes;
 pub(crate) mod impl_lane_resource_lane_count;
 pub(crate) mod impl_lane_resource_new;

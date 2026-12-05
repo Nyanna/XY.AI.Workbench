@@ -3,7 +3,6 @@ use crate::l::impl_cpu_subengine_new::a::cpu_deps::CpuDeps;
 use crate::c::cpu_error::CpuError;
 use crate::j::cpu_subengine::CpuSubengine;
 use crate::d::cpu_subengine_config::CpuSubengineConfig;
-use crate::a::cpu_topology::CpuTopology;
 use crate::a::d_type::DType;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::device_kind::DeviceKind;
@@ -28,7 +27,8 @@ use crate::c::scoring_fn::scoring;
 use std::clone::Clone;
 use std::ops::Deref;
 use std::option::Option::None;
-
+use crate::a::cpu_load::CpuLoad;
+use crate::f::detect_capabilities::a::logical_cores::logical_cores;
 #[test]
 fn new_builds_a_cpu_core_and_loads_nothing() {
     let (deps, _) = deps(registryCpu());
@@ -45,7 +45,9 @@ fn new_builds_a_cpu_core_and_loads_nothing() {
     assert_eq!(Subengine::name(&* sub), "cpu0");
     assert_eq!(Subengine::offers(&* sub), configCpu().offers);
     assert_eq!(sub.default_dtype(), DType::F32);
-    assert_eq!(sub.topology().lane_count(), 4);
+    assert_eq!(
+        sub.worker_load(), CpuLoad { active_workers : 0, cores : logical_cores() }
+    );
     assert_eq!(sub.core().device(), DeviceHandle::Cpu);
     assert!(! sub.core().is_active());
     for kind in [

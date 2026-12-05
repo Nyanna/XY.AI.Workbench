@@ -29,11 +29,11 @@ use std::sync::Condvar;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
 use std::vec::Vec;
-
 impl<M, P> LaneResource<M, P>
 where
     P: BatchPayload,
-    M: BatchMeta + HasResourceRequirements + Send + Sync + 'static, {
+    M: BatchMeta + HasResourceRequirements + Send + Sync + 'static,
+{
     /// Takes the lanes. Starts no threads.
     pub(crate) fn new(
         cfg: LaneResourceConfig<M, P>,
@@ -43,13 +43,7 @@ where
         if lanes.is_empty() {
             return Err(LaneSetError::NoLanes);
         }
-        let invalid = match &cfg.limit {
-            BatchLimit::Tokens { token_budget, max_seq_len, .. } => {
-                *token_budget == 0 || *max_seq_len == 0
-            }
-            BatchLimit::Tasks(n) => *n == 0,
-        };
-        if invalid {
+        if !cfg.limit.is_valid() {
             return Err(LaneSetError::InvalidLimit);
         }
         let slots = lanes

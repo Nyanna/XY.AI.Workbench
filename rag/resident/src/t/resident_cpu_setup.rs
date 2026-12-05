@@ -11,7 +11,6 @@ use std::default::Default;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::vec::Vec;
-
 /// CPU sub-engine setup of the resident engine; without `encode` the CPU only tokenizes, and
 /// `indexes` are the indexes it writes and scores.
 pub(crate) fn resident_cpu_setup(
@@ -22,8 +21,6 @@ pub(crate) fn resident_cpu_setup(
     counters: Arc<DeviceCounters>,
 ) -> CpuSetup {
     CpuSetup {
-        cores: if encode { 2 } else { 1 },
-        lanes_per_core: 1,
         token_budget: 4096,
         tokenize_batch: 8,
         model: ModelId(descriptor.model_id.clone()),

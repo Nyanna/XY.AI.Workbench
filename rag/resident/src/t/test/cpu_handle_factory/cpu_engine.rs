@@ -32,8 +32,6 @@ pub(crate) fn cpu_engine(
     let plans = WritePlanRegistry::new();
     let late = LateSink::new();
     let setup = CpuSetup {
-        cores: 2,
-        lanes_per_core: 1,
         token_budget: 4096,
         tokenize_batch: 8,
         model: e5_model(),

@@ -28,6 +28,7 @@ pub(crate) mod index_saver;
 pub(crate) mod inner_index;
 pub(crate) mod inner_staging;
 pub(crate) mod lane_factory;
+pub(crate) mod idle_lane;
 pub(crate) mod lane_slot;
 pub(crate) mod materialized;
 pub(crate) mod measure;

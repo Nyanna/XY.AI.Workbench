@@ -18,12 +18,13 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::time::Instant;
-
 impl<M, P, H> SubengineLoop<M, P, H>
 where
     M: HasResourceRequirements + Send + Sync + 'static,
     P: Send + 'static,
-    H: ResourceExec<Entry = ClaimQueue<M, P, (), ()>>, {
+    H: ResourceExec<Entry = ClaimQueue<M, P, (), ()>>,
+{
+    /// Executes at most one batch for `key`.
     pub(crate) fn serve_key(
         &self,
         queue: &Queue<M, P, (), ()>,
@@ -31,46 +32,33 @@ where
         now: Instant,
         state: &mut IterationState,
     ) {
-        loop {
-            match self.registry.request_init(key, 0, now) {
-                InitRequest::Ready(lease) => {
-                    let handle = Arc::clone(lease.handle());
-                    if !handle.has_capacity() {
-                        debug!("resource {key}: no capacity, marked busy");
-                        state.busy.insert(key.clone());
-                        return;
+        match self.registry.request_init(key, 0, now) {
+            InitRequest::Ready(lease) => {
+                let handle = Arc::clone(lease.handle());
+                if !handle.has_capacity() {
+                    debug!("resource {key}: no capacity, marked busy");
+                    state.busy.insert(key.clone());
+                    return;
+                }
+                state.free_observed.insert(key.clone());
+                match queue.take_where(|meta| self.matches(meta, key)) {
+                    Some(claim) => {
+                        handle.execute(claim, lease);
+                        state.claimed += 1;
                     }
-                    state.free_observed.insert(key.clone());
-                    match queue.take_where(|meta| self.matches(meta, key)) {
-                        Some(claim) => {
-                            handle.execute(claim, lease);
-                            state.claimed += 1;
-                        }
-                        None => {
-                            debug!("resource {key}: no claimable entry");
-                            return;
-                        }
-                    }
-                }
-                InitRequest::Started(ticket) => {
-                    debug!("resource {key}: lazy init started");
-                    (self.init)(ticket);
-                    state.inits_started += 1;
-                    return;
-                }
-                InitRequest::Loading => {
-                    debug!("resource {key}: loading, skipped");
-                    return;
-                }
-                InitRequest::Backoff { until } => {
-                    debug!("resource {key}: in backoff until {until:?}, skipped");
-                    return;
-                }
-                InitRequest::Unavailable => {
-                    debug!("resource {key}: unavailable, skipped");
-                    return;
+                    None => debug!("resource {key}: no claimable entry"),
                 }
             }
+            InitRequest::Started(ticket) => {
+                debug!("resource {key}: lazy init started");
+                (self.init)(ticket);
+                state.inits_started += 1;
+            }
+            InitRequest::Loading => debug!("resource {key}: loading, skipped"),
+            InitRequest::Backoff { until } => {
+                debug!("resource {key}: in backoff until {until:?}, skipped");
+            }
+            InitRequest::Unavailable => debug!("resource {key}: unavailable, skipped"),
         }
     }
 }

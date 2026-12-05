@@ -17,28 +17,29 @@ use std::marker::Send;
 use std::marker::Sync;
 use std::time::Instant;
 use std::vec::Vec;
-
 impl<M, P, H> SubengineLoop<M, P, H>
 where
     M: HasResourceRequirements + Send + Sync + 'static,
     P: Send + 'static,
-    H: ResourceExec<Entry = ClaimQueue<M, P, (), ()>>, {
-    /// One iteration. Never blocks, never panics by itself.
+    H: ResourceExec<Entry = ClaimQueue<M, P, (), ()>>,
+{
+    /// One iteration. Executes at most one batch, so the worker returns to its step after every
+    /// batch. Never waits for a lane, never panics by itself.
     pub(crate) fn run_iteration(&self, now: Instant) -> IterationOutcome {
         let mut state = IterationState::default();
         for queue in std::iter::once(&self.own).chain(self.shared.as_ref()) {
-            if self.all_busy(&state) {
+            if state.claimed > 0 || self.all_busy(&state) {
                 break;
             }
             self.process_queue(queue, now, &mut state);
         }
-
         let evicted = self.registry.evict_expired(now);
         let idle = if state.claimed == 0 {
             self.slots
                 .iter()
                 .filter(|slot| {
-                    state.free_observed.contains(&slot.key) && !state.busy.contains(&slot.key)
+                    state.free_observed.contains(&slot.key)
+                        && !state.busy.contains(&slot.key)
                 })
                 .map(|slot| IdleNotice {
                     key: slot.key.clone(),

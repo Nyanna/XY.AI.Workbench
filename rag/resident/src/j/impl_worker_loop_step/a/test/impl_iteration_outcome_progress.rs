@@ -44,6 +44,8 @@ pub(crate) mod lazy_init_starts_once_and_entry_stays_pending;
 pub(crate) mod meta_subengine_fn;
 #[path = "impl_iteration_outcome_progress/no_idle_report_when_nothing_visited.rs"]
 pub(crate) mod no_idle_report_when_nothing_visited;
+#[path = "impl_iteration_outcome_progress/iteration_ends_after_one_batch.rs"]
+pub(crate) mod iteration_ends_after_one_batch;
 #[path = "impl_iteration_outcome_progress/no_lazy_init_without_matching_entry.rs"]
 pub(crate) mod no_lazy_init_without_matching_entry;
 #[path = "impl_iteration_outcome_progress/own_queue_before_shared_oldest_first.rs"]

@@ -2,7 +2,6 @@ use crate::d::background_pool::BackgroundPool;
 use crate::c::capability_set::CapabilitySet;
 use crate::d::cpu_kernel_register::CpuKernelRegister;
 use crate::i::cpu_manager::CpuManager;
-use crate::a::cpu_topology::CpuTopology;
 use crate::d::loaded_encoder::LoadedEncoder;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::e::model_entry::ModelEntry;
@@ -17,10 +16,12 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::time::Duration;
 use std::vec::Vec;
-
 pub(crate) struct CpuSubengine {
     pub(crate) name: String,
-    pub(crate) topology: CpuTopology,
+    /// Workers currently executing a batch on one of the CPU lane resources.
+    pub(crate) active_workers: Arc<AtomicUsize>,
+    /// Logical cores of the machine.
+    pub(crate) cores: usize,
     pub(crate) core: Arc<SubengineCore>,
     pub(crate) models: Arc<ModelRegistry>,
     pub(crate) own_capabilities: CapabilitySet,
@@ -33,7 +34,7 @@ pub(crate) struct CpuSubengine {
     pub(crate) entries: Mutex<HashMap<ModelId, ModelEntry>>,
     pub(crate) calibration: BackgroundPool,
 }
-
 #[cfg(test)]
 #[path = "test/cpu_subengine.rs"]
 mod tests;
+use std::sync::atomic::AtomicUsize;

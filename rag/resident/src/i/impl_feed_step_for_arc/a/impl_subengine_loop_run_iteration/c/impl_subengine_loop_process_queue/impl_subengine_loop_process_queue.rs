@@ -7,19 +7,24 @@ use crate::g::subengine_loop::SubengineLoop;
 use std::marker::Send;
 use std::marker::Sync;
 use std::time::Instant;
-
 impl<M, P, H> SubengineLoop<M, P, H>
 where
     M: HasResourceRequirements + Send + Sync + 'static,
     P: Send + 'static,
-    H: ResourceExec<Entry = ClaimQueue<M, P, (), ()>>, {
-    pub(crate) fn process_queue(&self, queue: &Queue<M, P, (), ()>, now: Instant, state: &mut IterationState) {
+    H: ResourceExec<Entry = ClaimQueue<M, P, (), ()>>,
+{
+    pub(crate) fn process_queue(
+        &self,
+        queue: &Queue<M, P, (), ()>,
+        now: Instant,
+        state: &mut IterationState,
+    ) {
         for key in self.survey(queue) {
             if state.busy.contains(&key) {
                 continue;
             }
             self.serve_key(queue, &key, now, state);
-            if self.all_busy(state) {
+            if state.claimed > 0 || self.all_busy(state) {
                 return;
             }
         }

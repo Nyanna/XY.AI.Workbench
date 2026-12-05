@@ -101,7 +101,6 @@ pub(crate) mod impl_combination_new;
 pub(crate) mod impl_combination_to_text;
 pub(crate) mod impl_combination_value;
 pub(crate) mod impl_combination_values;
-pub(crate) mod impl_cpu_topology_single_socket;
 pub(crate) mod impl_default_for_calibration_config;
 pub(crate) mod impl_default_for_entry_data;
 pub(crate) mod impl_doorbell_acked;

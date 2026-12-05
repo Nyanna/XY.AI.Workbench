@@ -4,7 +4,6 @@ use crate::a::lane_kind::LaneKind;
 use crate::a::resource_loader::ResourceLoader;
 use crate::b::lane_config::LaneConfig;
 use crate::e::lane::Lane;
-use crate::h::lane_resource::LaneResource;
 use crate::h::lane_resource_config::LaneResourceConfig;
 use crate::h::op_meta::OpMeta;
 use crate::k::cpu_context::CpuContext;
@@ -18,12 +17,18 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
 use std::time::Instant;
-
-impl ResourceLoader<LaneResource<OpMeta, ResidentStep>> for CpuLaneLoader {
-    fn load(&self) -> Result<LaneResource<OpMeta, ResidentStep>, String> {
+use crate::h::cpu_lane_resource::CpuLaneResource;
+impl ResourceLoader<CpuLaneResource<OpMeta, ResidentStep>> for CpuLaneLoader {
+    fn load(&self) -> Result<CpuLaneResource<OpMeta, ResidentStep>, String> {
         let mut limit = self.limit.clone();
-        if let (Some(model), BatchLimit::Tokens { pad_token_id, .. }) = (&self.pad_model, &mut limit) {
-            let lane = Lane::new(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu), None);
+        if let (Some(model), BatchLimit::Tokens { pad_token_id, .. }) = (
+            &self.pad_model,
+            &mut limit,
+        ) {
+            let lane = Lane::new(
+                LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
+                None,
+            );
             let lease = CpuContext::new(&self.sub, &lane)
                 .tokenizer(model)
                 .map_err(|e| format!("pad token of {model}: {e}"))?;
@@ -40,7 +45,11 @@ impl ResourceLoader<LaneResource<OpMeta, ResidentStep>> for CpuLaneLoader {
             kind: self.kind,
             device: DeviceHandle::Cpu,
         };
-        let resource = self.sub.lane_resource(cfg, Arc::clone(&self.runner)).map_err(|e| e.to_string())?;
-        Arc::try_unwrap(resource).map_err(|_| "the new lane resource is already shared".to_string())
+        let resource = self
+            .sub
+            .lane_resource(cfg, Arc::clone(&self.runner))
+            .map_err(|e| e.to_string())?;
+        Arc::try_unwrap(resource)
+            .map_err(|_| "the new lane resource is already shared".to_string())
     }
 }

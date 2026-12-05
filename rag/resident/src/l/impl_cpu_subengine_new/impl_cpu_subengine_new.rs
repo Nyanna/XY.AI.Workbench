@@ -8,7 +8,6 @@ use crate::i::cpu_manager::CpuManager;
 use crate::a::cpu_path_policy::CpuPathPolicy;
 use crate::j::cpu_subengine::CpuSubengine;
 use crate::d::cpu_subengine_config::CpuSubengineConfig;
-use crate::a::cpu_topology::CpuTopology;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::device_kind::DeviceKind;
 use crate::e::kernel_provider::KernelProvider;
@@ -43,10 +42,14 @@ use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Mutex;
-
+use std::sync::atomic::AtomicUsize;
+use crate::f::detect_capabilities::a::logical_cores::logical_cores;
 impl CpuSubengine {
     /// Validates, builds the core, the registries and the calibration pool. Loads nothing.
-    pub(crate) fn new(cfg: CpuSubengineConfig, deps: CpuDeps) -> Result<Arc<Self>, CpuError> {
+    pub(crate) fn new(
+        cfg: CpuSubengineConfig,
+        deps: CpuDeps,
+    ) -> Result<Arc<Self>, CpuError> {
         if cfg.name.is_empty() {
             return Err(CpuError::InvalidConfig("name is empty".to_string()));
         }
@@ -89,7 +92,8 @@ impl CpuSubengine {
         Ok(
             Arc::new(Self {
                 name: cfg.name,
-                topology: cfg.topology,
+                active_workers: Arc::new(AtomicUsize::new(0)),
+                cores: logical_cores(),
                 core: Arc::new(core),
                 models: deps.models,
                 own_capabilities: own,

@@ -7,8 +7,6 @@ use std::sync::Arc;
 use std::vec::Vec;
 /// Configuration of the resident CPU sub-engine handle.
 pub(crate) struct CpuSetup {
-    pub(crate) cores: usize,
-    pub(crate) lanes_per_core: usize,
     /// Upper bound of rows × padded sequence length of one encoder batch.
     pub(crate) token_budget: usize,
     /// Tokenization tasks per batch.

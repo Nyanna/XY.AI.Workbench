@@ -20,7 +20,6 @@ use crate::j::impl_worker_loop_step::a::impl_iteration_outcome_progress::tests::
 use crate::j::impl_worker_loop_step::a::impl_iteration_outcome_progress::tests::warm_fn::warm;
 use std::clone::Clone;
 use std::time::Instant;
-
 #[test]
 fn skipped_entry_does_not_block_later_entries() {
     let f = buildSubengine(100, false, false, allow_flag());
@@ -31,8 +30,9 @@ fn skipped_entry_does_not_block_later_entries() {
     let skipped = f.own.push(blocked, 1);
     f.own.push(metaSubengine(ResourceKind::Encoder), 2);
     f.own.push(metaSubengine(ResourceKind::Scorer), 3);
-    let out = f.engine.run_iteration(now);
-    assert_eq!(out.claimed, 2);
+    assert_eq!(f.engine.run_iteration(now).claimed, 1);
+    assert_eq!(f.engine.run_iteration(now).claimed, 1);
+    assert_eq!(f.engine.run_iteration(now).claimed, 0);
     assert_eq!(skipped.state(), StateQueue::Pending);
     let mut log = f.log.lock().clone();
     log.sort();

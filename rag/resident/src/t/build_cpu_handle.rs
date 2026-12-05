@@ -1,5 +1,4 @@
 use crate::a::batch_limit::BatchLimit;
-use crate::a::cpu_topology::CpuTopology;
 use crate::a::device_kind::DeviceKind;
 use crate::a::execution_environment::ExecutionEnvironment;
 use crate::a::memory_class::MemoryClass;
@@ -21,7 +20,6 @@ use crate::f::step_output::StepOutput;
 use crate::g::finished_router::FinishedRouter;
 use crate::g::subengine_loop::SubengineLoop;
 use crate::h::feed_step::FeedStep;
-use crate::h::lane_resource::LaneResource;
 use crate::h::op_meta::OpMeta;
 use crate::i::feed_factory::FeedFactory;
 use crate::j::cpu_subengine::CpuSubengine;
@@ -55,6 +53,7 @@ use std::time::Instant;
 use std::vec::Vec;
 use crate::t::step_closer::StepCloser;
 use crate::t::device_class::DeviceClass;
+use crate::h::cpu_lane_resource::CpuLaneResource;
 /// Builds the CPU sub-engine with one lane resource per CPU resource key, all fed by one
 /// loop over the engine's CPU and shared operation queues.
 pub(crate) fn build_cpu_handle(
@@ -69,9 +68,7 @@ pub(crate) fn build_cpu_handle(
         (),
     >,
 ) -> Result<SubengineHandle, String> {
-    let topology = CpuTopology::single_socket(cfg.cores, cfg.lanes_per_core)
-        .map_err(|e| format!("cpu topology: {e}"))?;
-    let config = CpuSubengineConfig::new(CPU_SUBENGINE_NAME, topology);
+    let config = CpuSubengineConfig::new(CPU_SUBENGINE_NAME);
     let lifecycle = config.lifecycle.clone();
     let sub = CpuSubengine::new(config, deps)
         .map_err(|e| format!("cpu sub-engine: {e}"))?;
@@ -187,8 +184,8 @@ pub(crate) fn build_cpu_handle(
     let filter: PullFilter<OpMeta> = Arc::new(|meta: &OpMeta| {
         cpu_op_accepted(meta.descriptor.params.requirements.kind, meta.descriptor.kind)
     });
-    let init: InitStarter<LaneResource<OpMeta, ResidentStep>> = Arc::new(move |
-        ticket: LoadTicket<LaneResource<OpMeta, ResidentStep>>|
+    let init: InitStarter<CpuLaneResource<OpMeta, ResidentStep>> = Arc::new(move |
+        ticket: LoadTicket<CpuLaneResource<OpMeta, ResidentStep>>|
     {
         if let Err(e) = ticket.run(Instant::now()) {
             log::warn!("cpu sub-engine: loading a lane resource failed: {e:?}");

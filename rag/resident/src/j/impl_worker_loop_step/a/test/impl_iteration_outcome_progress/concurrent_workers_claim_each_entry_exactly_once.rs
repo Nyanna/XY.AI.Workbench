@@ -25,7 +25,6 @@ use std::sync::atomic::Ordering;
 use std::thread;
 use std::time::Instant;
 use std::vec::Vec;
-
 #[test]
 fn concurrent_workers_claim_each_entry_exactly_once() {
     let f = buildSubengine(10_000, false, true, allow_flag());
@@ -44,7 +43,14 @@ fn concurrent_workers_claim_each_entry_exactly_once() {
             let engine = engine.clone();
             let total = total.clone();
             thread::spawn(move || {
-                total.fetch_add(engine.run_iteration(now).claimed, Ordering::SeqCst);
+                loop {
+                    let claimed = engine.run_iteration(now).claimed;
+                    assert!(claimed <= 1, "an iteration executed {claimed} batches");
+                    if claimed == 0 {
+                        break;
+                    }
+                    total.fetch_add(claimed, Ordering::SeqCst);
+                }
             })
         })
         .collect();

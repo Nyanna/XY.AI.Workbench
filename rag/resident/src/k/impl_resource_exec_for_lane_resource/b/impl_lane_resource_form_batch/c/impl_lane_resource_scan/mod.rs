@@ -1,2 +1,2 @@
 pub(crate) mod a;
-pub(crate) mod impl_lane_resource_scan;
+pub(crate) mod impl_batch_source_scan;
