@@ -30,7 +30,7 @@ import org.eclipse.swt.widgets.Event;
 
 public class AITextEditor extends TextEditor {
   private static final int LIMIT = 512 * 1024;
-  private static final int WHEEL_SCROLL_LINES = 3;
+  private static final int WHEEL_SCROLL_LINES = 6;
   private boolean rulerVisible = true;
   private boolean wordWrapSuppressed;
   private final EditorManager manager = new EditorManager();
