@@ -53,13 +53,13 @@ public class OffsetRulerColumn extends LineNumberRulerColumn {
     boolean token;
     int tokenMark = firstMark(start, TOKEN_INTERVAL);
     if (tokenMark < end) {
-      label = Integer.toString(tokenMark / TOKEN_INTERVAL) + "k";
+      label = Integer.toString(tokenMark / TOKEN_INTERVAL);
       token = true;
     } else {
       int mark = firstMark(start, INTERVAL);
       if (mark >= end)
         return;
-      label = Integer.toString(mark / INTERVAL) + "b";
+      label = Integer.toString(mark / INTERVAL);
       token = false;
     }
     Point extent = gc.stringExtent(label);
