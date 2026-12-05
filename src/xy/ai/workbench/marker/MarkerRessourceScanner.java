@@ -50,6 +50,7 @@ import xy.ai.conscious.core.OutputMode;
 import xy.ai.conscious.model.AIAnswer;
 import xy.ai.workbench.editor.AISessionEditor;
 import xy.ai.workbench.editor.intern.LastLine;
+import org.eclipse.core.runtime.NullProgressMonitor;
 
 public class MarkerRessourceScanner implements IResourceChangeListener, IResourceDeltaVisitor {
   private static final String MARKER_ID = "xy.ai.workbench.promptmarker";
@@ -259,6 +260,7 @@ public class MarkerRessourceScanner implements IResourceChangeListener, IResourc
     try {
       boolean autoFollow = isAutoFollowModeEnabled() && shouldAutoFollow(editor, doc);
       doc.replace(range[0], range[1], ans.answer);
+      editor.doSave(new NullProgressMonitor());
       if (autoFollow)
         moveCursorToLastLineStart(editor, doc);
       return true;
