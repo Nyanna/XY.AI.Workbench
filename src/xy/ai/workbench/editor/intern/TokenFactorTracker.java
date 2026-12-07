@@ -9,7 +9,6 @@ import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import org.eclipse.jface.text.BadLocationException;
 import org.eclipse.jface.text.IDocument;
-import org.eclipse.jface.text.IRegion;
 import xy.ai.conscious.model.AIAnswer;
 import xy.ai.workbench.editor.mdast.nodes.Elements;
 import xy.ai.workbench.editor.mdast.nodes.Node;
@@ -85,8 +84,7 @@ public class TokenFactorTracker implements Consumer<AIAnswer> {
     if (offset <= 0)
       return;
     try {
-      IRegion line = doc.getLineInformationOfOffset(offset);
-      AIAnswer answer = AIAnswer.fromString(doc.get(offset, line.getOffset() + line.getLength() - offset));
+      AIAnswer answer = AIAnswer.fromString(doc.get(node.getOffset(), node.length()));
       if (answer != null && answer.stats.totalToken > 0)
         out.add((double) offset / answer.stats.totalToken);
     } catch (BadLocationException e) {

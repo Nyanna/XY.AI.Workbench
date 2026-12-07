@@ -178,10 +178,11 @@ public class AITextEditor extends TextEditor {
     private void seedTokenFactor(IDocument doc) {
       if (tokenFactorSeeded || doc.getLength() == 0)
         return;
-      tokenFactorSeeded = true;
       MarkdownDocument ast = manager.getAst();
-      if (ast != null)
-        tokenFactor.seed(ast.getRoot(), doc);
+      if (ast == null)
+    	  return;
+      tokenFactorSeeded = true;
+      tokenFactor.seed(ast.getRoot(), doc);
     }
 
     @Override
