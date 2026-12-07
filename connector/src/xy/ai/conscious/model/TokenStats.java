@@ -11,38 +11,68 @@ public class TokenStats {
 	public long cacheRead;
 	public long cacheCreate;
 
+	private static final Pattern PATTERN = Pattern.compile(
+			"\\b(total|in|out|reason|read|write)\\s*:\\s*(-?\\d+)\\b");
+
 	@Override
 	public String toString() {
 		return String.format(
-				"TokenStats [inputToken=%s, outputToken=%s, reasoningToken=%s, totalInToken=%s, cacheRead=%s, cacheCreate=%s]",
+				"TokenStats [inputToken=%s, outputToken=%s, reasoningToken=%s, totalToken=%s, cacheRead=%s, cacheCreate=%s]",
 				inputToken, outputToken, reasoningToken, totalToken, cacheRead, cacheCreate);
 	}
 
-	private static final Pattern PATTERN = Pattern
-			.compile("total: (\\d+), in: (\\d+), out: (\\d+), reason: (\\d+), read: (\\d+), write: (\\d+)");
-
 	public String print() {
-		return String.format("total: %s, in: %s, out: %s, reason: %s, read: %s, write: %s", totalToken, inputToken,
-				outputToken, reasoningToken, cacheRead, cacheCreate);
+		StringBuilder result = new StringBuilder("total: ").append(totalToken);
+		appendNonZero(result, "in", inputToken);
+		appendNonZero(result, "out", outputToken);
+		appendNonZero(result, "reason", reasoningToken);
+		appendNonZero(result, "read", cacheRead);
+		appendNonZero(result, "write", cacheCreate);
+		return result.toString();
 	}
 
-	/**
-	 * Parses stats previously produced by {@link #print()}, or {@code null} when
-	 * {@code s} does not contain such a fragment.
-	 */
+	private static void appendNonZero(StringBuilder result, String name, long value) {
+		if (value != 0) {
+			result.append(", ").append(name).append(": ").append(value);
+		}
+	}
+
 	public static TokenStats fromString(String s) {
-		if (s == null)
+		if (s == null) {
 			return null;
-		Matcher m = PATTERN.matcher(s);
-		if (!m.find())
-			return null;
-		TokenStats stats = new TokenStats();
-		stats.totalToken = Long.parseLong(m.group(1));
-		stats.inputToken = Long.parseLong(m.group(2));
-		stats.outputToken = Long.parseLong(m.group(3));
-		stats.reasoningToken = Long.parseLong(m.group(4));
-		stats.cacheRead = Long.parseLong(m.group(5));
-		stats.cacheCreate = Long.parseLong(m.group(6));
+		}
+
+		Matcher matcher = PATTERN.matcher(s);
+		TokenStats stats = null;
+
+		while (matcher.find()) {
+			if (stats == null) {
+				stats = new TokenStats();
+			}
+
+			long value = Long.parseLong(matcher.group(2));
+			switch (matcher.group(1)) {
+			case "total":
+				stats.totalToken = value;
+				break;
+			case "in":
+				stats.inputToken = value;
+				break;
+			case "out":
+				stats.outputToken = value;
+				break;
+			case "reason":
+				stats.reasoningToken = value;
+				break;
+			case "read":
+				stats.cacheRead = value;
+				break;
+			case "write":
+				stats.cacheCreate = value;
+				break;
+			}
+		}
+
 		return stats;
 	}
 

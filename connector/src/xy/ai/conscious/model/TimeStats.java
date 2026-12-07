@@ -3,6 +3,7 @@ package xy.ai.conscious.model;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.StringJoiner;
 
 public class TimeStats {
 	/** Epoch millis of the last prompt */
@@ -18,7 +19,7 @@ public class TimeStats {
 	public long received;
 
 	private static final Pattern PATTERN = Pattern.compile(
-			"start: (\\d+), end: (\\d+), time: (\\d+), total: (\\d+), io: (\\d+), control: (\\d+), sent: (\\d+), recv: (\\d+)");
+        "\\b(start|end|time|total|io|control|sent|recv):\\s*(-?\\d+)\\b");
 
 	public void start() {
 		startAt = System.currentTimeMillis();
@@ -56,26 +57,66 @@ public class TimeStats {
 	}
 
 	public String print() {
-		return String.format("start: %s, end: %s, time: %s, total: %s, io: %s, control: %s, sent: %s, recv: %s", startAt,
-				endAt, durationMs, totalMs, ioMs, controlMs, sent, received);
+	    StringJoiner fields = new StringJoiner(", ");
+	    addNonZero(fields, "start", startAt);
+	    addNonZero(fields, "end", endAt);
+	    addNonZero(fields, "time", durationMs);
+	    fields.add("total: " + totalMs);
+	    addNonZero(fields, "io", ioMs);
+	    addNonZero(fields, "control", controlMs);
+	    addNonZero(fields, "sent", sent);
+	    addNonZero(fields, "recv", received);
+	    return fields.toString();
+	}
+	
+	private static void addNonZero(StringJoiner fields, String name, long value) {
+	    if (value != 0) {
+	        fields.add(name + ": " + value);
+	    }
 	}
 
 	public static TimeStats fromString(String s) {
-		if (s == null)
-			return null;
-		Matcher m = PATTERN.matcher(s);
-		if (!m.find())
-			return null;
-		TimeStats t = new TimeStats();
-		t.startAt = Long.parseLong(m.group(1));
-		t.endAt = Long.parseLong(m.group(2));
-		t.durationMs = Long.parseLong(m.group(3));
-		t.totalMs = Long.parseLong(m.group(4));
-		t.ioMs = Long.parseLong(m.group(5));
-		t.controlMs = Long.parseLong(m.group(6));
-		t.sent = Long.parseLong(m.group(7));
-		t.received = Long.parseLong(m.group(8));
-		return t;
+	    if (s == null) {
+	        return null;
+	    }
+
+	    Matcher matcher = PATTERN.matcher(s);
+	    if (!matcher.find()) {
+	        return null;
+	    }
+
+	    TimeStats stats = new TimeStats();
+	    do {
+	        long value = Long.parseLong(matcher.group(2));
+	        switch (matcher.group(1)) {
+	            case "start":
+	                stats.startAt = value;
+	                break;
+	            case "end":
+	                stats.endAt = value;
+	                break;
+	            case "time":
+	                stats.durationMs = value;
+	                break;
+	            case "total":
+	                stats.totalMs = value;
+	                break;
+	            case "io":
+	                stats.ioMs = value;
+	                break;
+	            case "control":
+	                stats.controlMs = value;
+	                break;
+	            case "sent":
+	                stats.sent = value;
+	                break;
+	            case "recv":
+	                stats.received = value;
+	                break;
+	        }
+	    } while (matcher.find());
+
+	    return stats;
 	}
 
 	/** Accumulates a finished prompt into this (session) total. */
