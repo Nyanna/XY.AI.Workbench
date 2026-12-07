@@ -1,5 +1,9 @@
 # TODO
 
+- Wordwrap nicht mehr ausschalten bei großen dateien
+- Sol session prüfen, im detail, output verbessern, dateien die nicht existieren tool calls überprüfen, commiten und änderungen prüfen, warum so viel so groß und so lange
+- MCP autostart in anderen connectoren einbauen
+
 - MCP Proxy für rustrover dynamisch anlegen können mit allen zielparametern wie script
   - direkt json als argumente übergeben
   - dynamischen schemavalidierung beim proxy
@@ -11,12 +15,6 @@
   - agent arbeitet auf den building block, methoden klassen module nur für grouping oder aber das grouping selber programatisch ableiten
   - Da kannten bekannt, kann es ein Tool geben das direkt alle inbound oder oudbound kanten anzeigt, wäre IR auf Kantenebene
   	- Es gibt dann nur insert(replace nichts mit etwas), delete(etwas mit nichts), replace
-
-- Bigger Editor, neues editorinterface, Editorrendering bei großen datein ändern
-  - gleiche zeilenhöhe
-  - vertikales scrolling pro block oder screen nicht dateeiweit
-  - vertikale scrollbar auf basis von newline index
-  - vertikale scrollbar,newline index klein, byteoffset wenn groß
 
 - Stats, Tool schreiben zum auswerten der sessions, timestamp, alle token, alle projekte, aus logs oder mD?
 	- alle gefunden result zeiltn, unified, letzte zählt pro session, ts der datei 

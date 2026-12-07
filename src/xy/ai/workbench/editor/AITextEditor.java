@@ -32,7 +32,6 @@ public class AITextEditor extends TextEditor {
   private static final int LIMIT = 512 * 1024;
   private static final int WHEEL_SCROLL_LINES = 6;
   private boolean rulerVisible = true;
-  private boolean wordWrapSuppressed;
   private final EditorManager manager = new EditorManager();
   private MarkdownOutlinePage outlinePage;
 
@@ -57,8 +56,6 @@ public class AITextEditor extends TextEditor {
     if (getSourceViewer().getTextWidget() != null)
       IdleMeasurement.disable(getSourceViewer().getTextWidget());
     IncludeDropSupport.install(getSourceViewer());
-    if (getSourceViewer().getDocument() != null)
-      updateWordWrap(getSourceViewer().getDocument());
     if (getSourceViewer() != null && getSourceViewer().getTextWidget() instanceof StyledText widget)
       widget.addCaretListener(evt -> handleCaretMoved(evt.caretOffset));
     if (getSourceViewer() != null && getSourceViewer().getTextWidget() instanceof StyledText widget)
@@ -162,23 +159,8 @@ public class AITextEditor extends TextEditor {
       IDocument doc = manager.getDocument();
       if (doc == null)
         return;
-      updateWordWrap(doc);
       updateRulerVisibility(doc);
       refreshOutline();
-    }
-  }
-
-  // With word wrap, StyledText must lay out every line to size the scrollbar.
-  private void updateWordWrap(IDocument document) {
-    if (!(getSourceViewer().getTextWidget() instanceof StyledText widget))
-      return;
-    boolean large = document.getLength() > LIMIT;
-    if (large && !wordWrapSuppressed && widget.getWordWrap()) {
-      wordWrapSuppressed = true;
-      widget.setWordWrap(false);
-    } else if (!large && wordWrapSuppressed) {
-      wordWrapSuppressed = false;
-      widget.setWordWrap(true);
     }
   }
 
