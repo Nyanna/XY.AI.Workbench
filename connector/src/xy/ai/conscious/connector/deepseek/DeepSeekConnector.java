@@ -68,6 +68,7 @@ import xy.ai.workbench.connector.openapi.deepseek.responses.code200.json.Respons
 import xy.ai.workbench.connector.openapi.deepseek.responses.code200.json.ResponseErrorAnyOfPart;
 import xy.ai.workbench.connector.openapi.deepseek.responses.code200.json.ResponseUsage;
 import xy.ai.workbench.connector.openapi.deepseek.responses.code200.json.ResponsesCode200Json;
+import xy.ai.conscious.connector.mcp.MCPCEndpoint;
 
 /**
  * Connector for Deepseek's OpenAI-Responses-compatible API, based on the
@@ -79,10 +80,12 @@ import xy.ai.workbench.connector.openapi.deepseek.responses.code200.json.Respons
 public class DeepSeekConnector implements IAIConnector<DeepSeekRequest, DeepSeekResponse> {
   private static final String BASE_URL = "https://api.deepseek.com";
   private final MCPClient mcpClient;
+  private final MCPCEndpoint mcpc;
   private final SessionProcessor<ObjectNode> sessionProcessor;
 
-  public DeepSeekConnector(MCPClient mcpClient, SessionProcessor<ObjectNode> sessionProcessor) {
+  public DeepSeekConnector(MCPClient mcpClient, MCPCEndpoint mcpc, SessionProcessor<ObjectNode> sessionProcessor) {
     this.mcpClient = mcpClient;
+    this.mcpc = mcpc;
     this.sessionProcessor = sessionProcessor;
   }
 
@@ -122,8 +125,11 @@ public class DeepSeekConnector implements IAIConnector<DeepSeekRequest, DeepSeek
     ArrayNode input = mapper.createArrayNode();
     if (prompt.inputs != null)
       for (ObjectNode item : sessionProcessor.process(prompt.inputs, prompt.arg.processorEnabled, new SessionRequestCallbacks(mapper))) input.add(item);
-    if (fc.tools != null && !fc.tools.isEmpty())
+    if (fc.tools != null && !fc.tools.isEmpty()) {
+      if (!mcpc.isMCPCAvailable())
+        throw new IllegalStateException("MCPC not reachable for tools");
       appendTools(mapper, requestBody, fc.tools);
+    }
     if (input.size() > 0)
       part.setInput(new OneOfInput(input));
     sub.worked();

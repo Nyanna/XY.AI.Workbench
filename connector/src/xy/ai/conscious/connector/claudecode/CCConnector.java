@@ -8,7 +8,6 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.zip.CRC32;
 import xy.ai.conscious.api.IExecutor.IProgress;
-import xy.ai.conscious.api.ext.IMCPCLauncher;
 import xy.ai.conscious.commands.AnswerCommand;
 import xy.ai.conscious.commands.CallCommand;
 import xy.ai.conscious.commands.Command;
@@ -27,6 +26,7 @@ import xy.ai.conscious.model.AIAnswer;
 import xy.ai.conscious.model.TimeStats;
 import xy.ai.conscious.model.Model.KeyPattern;
 import java.util.function.Consumer;
+import xy.ai.conscious.connector.mcp.MCPCEndpoint;
 
 public class CCConnector implements IAIConnector<CCRequest, CCResponse> {
   private static final int DEAD_TIMEOUT = 180_000;
@@ -34,14 +34,16 @@ public class CCConnector implements IAIConnector<CCRequest, CCResponse> {
   private static final long IDLE_WAIT_MS = 50;
   private final CCRequestBuilder requestBuilder = new CCRequestBuilder();
   private final ProtocolParser jsonParser = new ProtocolParser();
+  private final MCPCEndpoint mcpc;
   private final CCControlClient controlClient;
   private final SessionCallbacks<String> callbacks = new SessionRequestCallbacks();
   private final CCSessionManager sessionManager;
   private final IncludeProcessor<String> includeProcessor;
 
-  public CCConnector(CCSessionManager sessionManager, IIncludeAdapter includeAdapter, IMCPCLauncher mcpc) {
+  public CCConnector(CCSessionManager sessionManager, IIncludeAdapter includeAdapter, MCPCEndpoint mcpc) {
     this.sessionManager = sessionManager;
     this.includeProcessor = new IncludeProcessor<>(includeAdapter);
+    this.mcpc = mcpc;
     this.controlClient = new CCControlClient(mcpc);
   }
 
@@ -131,7 +133,7 @@ public class CCConnector implements IAIConnector<CCRequest, CCResponse> {
       session.setInPrompt(true);
       String promptJson = null;
       if (command == null) {
-        if (AgentProfile.MCPC.equals(session.getParameters().agentProfile) && !ts.control(() -> controlClient.isMCPCAvailable()))
+        if (AgentProfile.MCPC.equals(session.getParameters().agentProfile) && !ts.control(() -> mcpc.isMCPCAvailable()))
           throw new IllegalStateException("MCPC not reachable for AgentProfile");
         promptJson = requestBuilder.buildPromptJson(req.promptText);
       }

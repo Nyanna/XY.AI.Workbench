@@ -33,14 +33,17 @@ import xy.ai.conscious.harness.SessionProcessor;
 import xy.ai.conscious.model.AIAnswer;
 import xy.ai.conscious.model.Reasoning;
 import xy.ai.conscious.model.Model.KeyPattern;
+import xy.ai.conscious.connector.mcp.MCPCEndpoint;
 
 public class GeminiConnector implements IAIConnector<GeminiRequest, GeminiResponse> {
   private final MCPClient mcpClient;
+  private final MCPCEndpoint mcpc;
   private final ObjectMapper mapper = new ObjectMapper();
   private final SessionProcessor<Void> sessionProcessor;
 
-  public GeminiConnector(MCPClient mcpClient, SessionProcessor<Void> sessionProcessor) {
+  public GeminiConnector(MCPClient mcpClient, MCPCEndpoint mcpc, SessionProcessor<Void> sessionProcessor) {
     this.mcpClient = mcpClient;
+    this.mcpc = mcpc;
     this.sessionProcessor = sessionProcessor;
   }
 
@@ -54,19 +57,12 @@ public class GeminiConnector implements IAIConnector<GeminiRequest, GeminiRespon
     IProgress sub = mon.setTask("BuildRequest", 1);
     FrozenConfig fc = prompt.config;
     boolean batchFix = prompt.batch;
-	int id = new Random().nextInt(Integer.MAX_VALUE);
-	List<SafetySetting> safetySettings = List.of(
-			SafetySetting.builder().category(HarmCategory.Known.HARM_CATEGORY_HATE_SPEECH)
-					.threshold(HarmBlockThreshold.Known.BLOCK_NONE).build(),
-			SafetySetting.builder().category(HarmCategory.Known.HARM_CATEGORY_DANGEROUS_CONTENT)
-					.threshold(HarmBlockThreshold.Known.BLOCK_NONE).build());
+    int id = new Random().nextInt(Integer.MAX_VALUE);
+    List<SafetySetting> safetySettings = List.of(SafetySetting.builder().category(HarmCategory.Known.HARM_CATEGORY_HATE_SPEECH).threshold(HarmBlockThreshold.Known.BLOCK_NONE).build(), SafetySetting.builder().category(HarmCategory.Known.HARM_CATEGORY_DANGEROUS_CONTENT).threshold(HarmBlockThreshold.Known.BLOCK_NONE).build());
     // not supported
     Map<String, String> labels = new HashMap<>();
-	labels.put(GeminiRequest.CUSTOM_ID, id + "");
-	Builder config = GenerateContentConfig.builder().seed(id)
-			.thinkingConfig(ThinkingConfig.builder().thinkingBudget(getThinkingBudget(fc.reasoning, fc)))
-			.candidateCount(1).temperature(fc.temperature.floatValue()).topP(fc.topP.floatValue())
-			.maxOutputTokens(fc.maxOutputTokens.intValue());
+    labels.put(GeminiRequest.CUSTOM_ID, id + "");
+    Builder config = GenerateContentConfig.builder().seed(id).thinkingConfig(ThinkingConfig.builder().thinkingBudget(getThinkingBudget(fc.reasoning, fc))).candidateCount(1).temperature(fc.temperature.floatValue()).topP(fc.topP.floatValue()).maxOutputTokens(fc.maxOutputTokens.intValue());
     if (!batchFix)
       config.safetySettings(safetySettings);
     List<Content> proccessedInputs = new ArrayList<>();
@@ -84,8 +80,11 @@ public class GeminiConnector implements IAIConnector<GeminiRequest, GeminiRespon
       };
       sessionProcessor.process(prompt.inputs, prompt.arg.processorEnabled, cb);
     }
-    if (fc.tools != null && !fc.tools.isEmpty())
+    if (fc.tools != null && !fc.tools.isEmpty()) {
+      if (!mcpc.isMCPCAvailable())
+        throw new IllegalStateException("MCPC not reachable for tools");
       appendTools(config, fc.tools);
+    }
     GenerateContentConfig contentConfig = config.build();
     sub.worked();
     return new GeminiRequest(fc.model, proccessedInputs, contentConfig, id + "");
@@ -99,8 +98,7 @@ public class GeminiConnector implements IAIConnector<GeminiRequest, GeminiRespon
         continue;
       JsonNode inputSchema = tool.path("inputSchema");
       Object schema = inputSchema.isObject() ? mapper.convertValue(inputSchema, Object.class) : Map.of();
-		declarations.add(FunctionDeclaration.builder().name(tool.path("name").asText(toolName))
-				.description(tool.path("description").asText("")).parametersJsonSchema(schema).build());
+      declarations.add(FunctionDeclaration.builder().name(tool.path("name").asText(toolName)).description(tool.path("description").asText("")).parametersJsonSchema(schema).build());
     }
     if (!declarations.isEmpty())
       config.tools(List.of(Tool.builder().functionDeclarations(declarations).build()));
@@ -121,8 +119,8 @@ public class GeminiConnector implements IAIConnector<GeminiRequest, GeminiRespon
 
   @Override
   public GeminiResponse executeRequest(GeminiRequest req, IProgress mon) {
-	var client = Client.builder().apiKey(req.getPrompt().config.keys).build();
-	GenerateContentResponse res = client.models.generateContent(req.model.apiName, req.prompt, req.config);
+    var client = Client.builder().apiKey(req.getPrompt().config.keys).build();
+    GenerateContentResponse res = client.models.generateContent(req.model.apiName, req.prompt, req.config);
     return new GeminiResponse(req.getID(), res);
   }
 

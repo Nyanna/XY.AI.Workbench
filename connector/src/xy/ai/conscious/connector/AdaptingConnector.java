@@ -42,6 +42,7 @@ import xy.ai.conscious.model.Model;
 import xy.ai.conscious.model.Model.KeyPattern;
 import java.util.function.Consumer;
 import xy.ai.conscious.connector.claudecode.ControlApproval;
+import xy.ai.conscious.connector.mcp.MCPCEndpoint;
 
 public class AdaptingConnector implements IAIConnector<IModelRequest, IModelResponse>, IAIBatchConnector {
   private ConfigManager cfg;
@@ -62,11 +63,12 @@ public class AdaptingConnector implements IAIConnector<IModelRequest, IModelResp
   public AdaptingConnector(ConfigManager cfg, CCSessionManager sessionManager, MCPClient mcpClient, IIncludeAdapter includeAdapter, IMCPCLauncher mcpc) {
     this.cfg = cfg;
     sessionProcessor = new SessionProcessor<>(includeAdapter);
-    batchChad = new OpenAIBatchConnector(cfg, chad = new OpenAIConnector(mcpClient, sessionProcessor));
-    batchGemini = new GeminiBatchConnector(cfg, gemini = new GeminiConnector(mcpClient, sessionProcessor));
-    batchClaude = new ClaudeBatchConnector(cfg, claude = new ClaudeConnector(mcpClient, sessionProcessor));
-    deepseek = new DeepSeekConnector(mcpClient, sessionProcessor);
-    claudeCode = new CCConnector(sessionManager, includeAdapter, mcpc);
+    MCPCEndpoint endpoint = new MCPCEndpoint(mcpc);
+    batchChad = new OpenAIBatchConnector(cfg, chad = new OpenAIConnector(mcpClient, endpoint, sessionProcessor));
+    batchGemini = new GeminiBatchConnector(cfg, gemini = new GeminiConnector(mcpClient, endpoint, sessionProcessor));
+    batchClaude = new ClaudeBatchConnector(cfg, claude = new ClaudeConnector(mcpClient, endpoint, sessionProcessor));
+    deepseek = new DeepSeekConnector(mcpClient, endpoint, sessionProcessor);
+    claudeCode = new CCConnector(sessionManager, includeAdapter, endpoint);
     mcp = new MCPConnector(mcpClient);
     newBatch = new NewBatchConnector();
   }

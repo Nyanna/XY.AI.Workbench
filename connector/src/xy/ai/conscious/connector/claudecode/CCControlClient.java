@@ -1,15 +1,5 @@
 package xy.ai.conscious.connector.claudecode;
 
-import java.io.IOException;
-import java.net.URI;
-import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpRequest.BodyPublishers;
-import java.net.http.HttpResponse;
-import java.net.http.HttpResponse.BodyHandlers;
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
@@ -18,34 +8,19 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import xy.ai.conscious.api.ext.IMCPCLauncher;
 import xy.ai.conscious.commands.AnswerCommand;
 import xy.ai.conscious.core.IEditorInterface;
 import xy.ai.conscious.core.LOG;
+import xy.ai.conscious.connector.mcp.MCPCEndpoint;
 
-/**
- * Minimal HTTP client for the MCPC human-in-the-loop tool-control endpoint
- * ({@code POST /control/tool}). Replaces the standalone {@code control.sh}
- * client: this class is used directly from the connector's retrieval loop to
- * poll for pending tool-call requests/results and to submit approval,
- * rejection, or modification decisions.
- *
- * <p>
- * Request body: {@code {"approvals":[...]}} (may be empty for a plain poll).
- * Response body: {@code {"pending":[...]}}.
- */
 public class CCControlClient {
-  private static final String CONTROL_URL = "http://localhost:9093/control/tool";
-  private static final Duration TIMEOUT = Duration.ofSeconds(5);
+  private final MCPCEndpoint endpoint;
   private final ObjectMapper mapper = JsonUtil.mapper();
   private YamlRenderer yaml = new YamlRenderer();
-  private final HttpClient http = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
-  private boolean launchAttempted;
-  private IMCPCLauncher mcpc;
   private final List<Consumer<ControlApproval>> approvalListeners = new CopyOnWriteArrayList<>();
 
-  public CCControlClient(IMCPCLauncher mcpc) {
-    this.mcpc = mcpc;
+  public CCControlClient(MCPCEndpoint endpoint) {
+    this.endpoint = endpoint;
   }
 
   /**
@@ -77,27 +52,6 @@ public class CCControlClient {
 
   public JsonNode fromYaml(String text) throws JsonProcessingException {
     return yaml.readTree(text);
-  }
-
-  public boolean isMCPCAvailable() {
-    if (ping())
-      return true;
-    synchronized (this) {
-      if (launchAttempted)
-        return false;
-      launchAttempted = true;
-    }
-    if (mcpc != null)
-      return mcpc.startMcpcLaunch(() -> ping());
-    return false;
-  }
-
-  private boolean ping() {
-    try {
-      return poll(null) != null;
-    } catch (IllegalStateException e) {
-      return false;
-    }
   }
 
   private ArrayNode poll(String sessionId) {
@@ -186,7 +140,7 @@ public class CCControlClient {
   private ArrayNode submit(ObjectNode approval) {
     ObjectNode body = mapper.createObjectNode();
     body.putArray("approvals").add(approval);
-    JsonNode root = send(body, null);
+    JsonNode root = endpoint.send(body, null);
     if (root != null)
       notifyApproval(approval);
     return pendingOf(root);
@@ -204,38 +158,11 @@ public class CCControlClient {
   }
 
   private ArrayNode post(ObjectNode body, String sessionId) {
-    return pendingOf(send(body, sessionId));
+    return pendingOf(endpoint.send(body, sessionId));
   }
 
   private ArrayNode pendingOf(JsonNode root) {
     JsonNode pending = root == null ? null : root.path("pending");
     return pending != null && pending.isArray() ? (ArrayNode) pending : mapper.createArrayNode();
-  }
-
-  /**
-   * The parsed response, or {@code null} if the endpoint did not answer successfully.
-   */
-  private JsonNode send(ObjectNode body, String sessionId) {
-    try {
-      String json = JsonUtil.write(body);
-      String url = sessionId == null ? CONTROL_URL : CONTROL_URL + "?session=" + URLEncoder.encode(sessionId, StandardCharsets.UTF_8);
-      HttpRequest request = HttpRequest.newBuilder().uri(URI.create(url)).timeout(TIMEOUT).header("Content-Type", "application/json").POST(BodyPublishers.ofString(json)).build();
-      HttpResponse<String> response = http.send(request, BodyHandlers.ofString());
-      if (response.statusCode() / 100 != 2) {
-        LOG.error("control endpoint returned status " + response.statusCode());
-        return null;
-      }
-      String responseBody = response.body();
-      if (responseBody == null || responseBody.isBlank()) {
-        LOG.error("control endpoint returned an empty body");
-        return null;
-      }
-      return JsonUtil.readTree(responseBody);
-    } catch (IOException | InterruptedException e) {
-      LOG.error("Control endpoint unreachable", e);
-      if (e instanceof InterruptedException)
-        Thread.currentThread().interrupt();
-      throw new IllegalStateException("Error on control endpoint", e);
-    }
   }
 }

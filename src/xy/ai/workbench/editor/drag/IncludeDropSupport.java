@@ -41,7 +41,8 @@ public final class IncludeDropSupport {
       new IncludeDropSupport(viewer, viewer.getTextWidget()).attach();
   }
 
-  private void attach() {
+@SuppressWarnings("removal")
+private void attach() {
     DropTarget target = widget.getData(DND.DROP_TARGET_KEY) instanceof DropTarget existing ? existing : new DropTarget(widget, DND.DROP_COPY | DND.DROP_MOVE);
     List<Transfer> transfers = new ArrayList<>(List.of(target.getTransfer()));
     if (!transfers.contains(FILES))

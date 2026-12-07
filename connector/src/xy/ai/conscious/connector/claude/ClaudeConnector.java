@@ -46,16 +46,19 @@ import xy.ai.conscious.harness.SessionProcessor;
 import xy.ai.conscious.model.AIAnswer;
 import xy.ai.conscious.model.Reasoning;
 import xy.ai.conscious.model.Model.KeyPattern;
+import xy.ai.conscious.connector.mcp.MCPCEndpoint;
 
 public class ClaudeConnector implements IAIConnector<ClaudeRequest, ClaudeResponse> {
   private static final String API_URL = "https://api.anthropic.com";
   private static final String API_VERSION = "2023-06-01";
   private final MCPClient mcpClient;
+  private final MCPCEndpoint mcpc;
   private final ObjectMapper mapper = new ObjectMapper();
   private final SessionProcessor<Void> sessionProcessor;
 
-  public ClaudeConnector(MCPClient mcpClient, SessionProcessor<Void> sessionProcessor) {
+  public ClaudeConnector(MCPClient mcpClient, MCPCEndpoint mcpc, SessionProcessor<Void> sessionProcessor) {
     this.mcpClient = mcpClient;
+    this.mcpc = mcpc;
     this.sessionProcessor = sessionProcessor;
   }
 
@@ -98,8 +101,11 @@ public class ClaudeConnector implements IAIConnector<ClaudeRequest, ClaudeRespon
     if (system.size() > 0)
       params.setSystem(new AnyOfSystem(system.node()));
     params.setMessages(new MessagesList());
-    if (fc.tools != null && !fc.tools.isEmpty())
+    if (fc.tools != null && !fc.tools.isEmpty()) {
+      if (!mcpc.isMCPCAvailable())
+        throw new IllegalStateException("MCPC not reachable for tools");
       appendTools(params, fc.tools);
+    }
     sub.worked();
     return new ClaudeRequest(params);
   }

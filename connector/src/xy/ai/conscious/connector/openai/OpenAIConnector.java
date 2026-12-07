@@ -71,17 +71,20 @@ import xy.ai.conscious.connector.openapi.openai.lists.OneOfOutput;
 import xy.ai.conscious.harness.SessionRenderer;
 import xy.ai.conscious.harness.ToolCall;
 import xy.ai.conscious.harness.ToolResult;
+import xy.ai.conscious.connector.mcp.MCPCEndpoint;
 
 public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIResponse> {
   static final String BASE_URL = "https://api.openai.com/v1";
   static final String TOOL_NAMESPACE = "mcp";
   private final MCPClient mcpClient;
+  private final MCPCEndpoint mcpc;
   private final ObjectMapper mapper = new ObjectMapper();
   private final OpenAIBearerResolver bearerResolver = OpenAIBearerResolver.shared();
   private final SessionProcessor<ObjectNode> sessionProcessor;
 
-  public OpenAIConnector(MCPClient mcpClient, SessionProcessor<ObjectNode> sessionProcessor) {
+  public OpenAIConnector(MCPClient mcpClient, MCPCEndpoint mcpc, SessionProcessor<ObjectNode> sessionProcessor) {
     this.mcpClient = mcpClient;
+    this.mcpc = mcpc;
     this.sessionProcessor = sessionProcessor;
   }
 
@@ -141,8 +144,11 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
       for (ObjectNode item : sessionProcessor.process(prompt.inputs, prompt.arg.processorEnabled, new SessionRequestCallbacks(oauth))) input.add(item);
     if (input.size() > 0)
       part.setInput(new OneOfInput(input));
-    if (fc.tools != null && !fc.tools.isEmpty())
+    if (fc.tools != null && !fc.tools.isEmpty()) {
+      if (!mcpc.isMCPCAvailable())
+        throw new IllegalStateException("MCPC not reachable for tools");
       appendTools(requestBody, fc.tools, oauth);
+    }
     sub.worked();
     return new OpenAIRequest(requestBody, reqId);
   }
