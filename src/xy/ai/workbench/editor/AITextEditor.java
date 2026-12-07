@@ -30,6 +30,7 @@ import org.eclipse.swt.widgets.Event;
 import xy.ai.workbench.Activator;
 import xy.ai.conscious.harness.PromptHandler;
 import xy.ai.workbench.editor.intern.TokenFactorTracker;
+import xy.ai.workbench.editor.mdast.MarkdownDocument;
 
 public class AITextEditor extends TextEditor {
   private static final int LIMIT = 512 * 1024;
@@ -172,9 +173,20 @@ public class AITextEditor extends TextEditor {
   }
 
   private class ManagerListener implements IManagerListener {
+    private boolean tokenFactorSeeded;
+
+    private void seedTokenFactor(IDocument doc) {
+      if (tokenFactorSeeded || doc.getLength() == 0)
+        return;
+      tokenFactorSeeded = true;
+      MarkdownDocument ast = manager.getAst();
+      if (ast != null)
+        tokenFactor.seed(ast.getRoot(), doc);
+    }
 
     @Override
     public void onDocumentChanged(IDocument oldDocument, IDocument newDocument) {
+      tokenFactorSeeded = false;
       if (newDocument == null)
         // clears the outline; onAstUpdated covers the non-null case
         refreshOutline();
@@ -185,6 +197,7 @@ public class AITextEditor extends TextEditor {
       IDocument doc = manager.getDocument();
       if (doc == null)
         return;
+      seedTokenFactor(doc);
       updateRulerVisibility(doc);
       refreshOutline();
     }
