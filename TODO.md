@@ -1,8 +1,8 @@
 # TODO
 
-- Wordwrap nicht mehr ausschalten bei großen dateien
 - Sol session prüfen, im detail, output verbessern, dateien die nicht existieren tool calls überprüfen, commiten und änderungen prüfen, warum so viel so groß und so lange
 - MCP autostart in anderen connectoren einbauen
+- Automarker Tokenmessung für ruling. Basiert auf results meldungen
 
 - MCP Proxy für rustrover dynamisch anlegen können mit allen zielparametern wie script
   - direkt json als argumente übergeben

@@ -1,6 +1,6 @@
 {
   "commands": {
-    "build": {"script": "scripts/build-compact.sh", "spill_to_disk": false},
-    "test": {"script": "scripts/test-compact.sh", "spill_to_disk": false}
+    "runBuild": {"script": "scripts/build-compact.sh", "spill_to_disk": false},
+    "runTests": {"script": "scripts/test-compact.sh", "spill_to_disk": false}
   }
 }
