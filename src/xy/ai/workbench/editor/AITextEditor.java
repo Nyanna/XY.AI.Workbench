@@ -178,6 +178,8 @@ public class AITextEditor extends TextEditor {
   @Override
   protected IVerticalRulerColumn createLineNumberRulerColumn() {
     fLineNumberRulerColumn = new OffsetRulerColumn();
+    Display display = getSourceViewer().getTextWidget().getDisplay();
+    fLineNumberRulerColumn.setBackground(display.getSystemColor(SWT.COLOR_GRAY));
     initializeLineNumberRulerColumn(fLineNumberRulerColumn);
     return fLineNumberRulerColumn;
   }

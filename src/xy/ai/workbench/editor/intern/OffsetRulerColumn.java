@@ -11,7 +11,6 @@ import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.SWT;
-import org.eclipse.swt.graphics.Color;
 
 /**
  * Ruler column that labels every {@link #INTERVAL} characters instead of every
@@ -66,13 +65,12 @@ public class OffsetRulerColumn extends LineNumberRulerColumn {
     FontMetrics fm = gc.getFontMetrics();
     int bias = Math.max(0, widget.getBaseline(widgetStart) - (fm.getAscent() + fm.getLeading()));
     int x = Math.max(0, getWidth() - extent.x);
-    Color previous = gc.getForeground();
     if (token)
       gc.setForeground(display.getSystemColor(SWT.COLOR_LINK_FOREGROUND));
     try {
       gc.drawString(label, x, y + bias + widget.getLineVerticalIndent(widgetLine), true);
     } finally {
-      gc.setForeground(previous);
+      gc.setForeground(display.getSystemColor(SWT.COLOR_DARK_GRAY));
     }
   }
 
