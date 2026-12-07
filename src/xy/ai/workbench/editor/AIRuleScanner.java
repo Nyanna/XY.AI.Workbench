@@ -130,8 +130,8 @@ public class AIRuleScanner implements ITokenScanner {
 		register(Elements.Agent.THINKING_META, new PrefixLineRule(EditorInterface.THINKING_META, commentToken, 3000));
 		register(Elements.Agent.THINKING, new PrefixLineRule(EditorInterface.THINKING, agentToken));
 		register(Elements.Agent.TEXT, new PrefixLineRule(EditorInterface.TEXT, agentToken));
-		register(Elements.Agent.TOOLUSE, new PrefixLineRule(EditorInterface.TOOLUSE, agentToken));
-		register(Elements.Agent.TOOLRESULT, new PrefixLineRule(EditorInterface.TOOLRESULT, agentToken));
+		register(Elements.Tools.TOOLUSE, new PrefixLineRule(EditorInterface.TOOLUSE, agentToken));
+		register(Elements.Tools.TOOLRESULT, new PrefixLineRule(EditorInterface.TOOLRESULT, agentToken));
 		register(Elements.Tools.ANSWER, new PrefixLineRule(AnswerCommand.CMD_ANSWER, commentDarkToken));
 		register(Elements.Tools.CALL, new PrefixLineRule(CallCommand.CMD_CALL, commentDarkToken));
 		register(Elements.Agent.REASONING_TOKEN, new PrefixLineRule(ProtocolParser.REASONING_TOKEN, commentDarkToken));

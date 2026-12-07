@@ -7,6 +7,6 @@ import xy.ai.workbench.editor.mdast.nodes.Elements;
 public class ToolUseFilter extends ElementFilter {
 	@Override
 	protected boolean matches(AbstractNode instance) {
-		return instance == Elements.Agent.TOOLUSE;
+		return instance == Elements.Tools.TOOLUSE;
 	}
 }

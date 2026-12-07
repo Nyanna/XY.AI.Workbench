@@ -50,13 +50,11 @@ public class Elements {
 				of(Basics.PARAGRAPH), of(NONE));
 		public static final LineSection TEXT = new LineSection(EditorInterface.TEXT, false, of(Basics.PARAGRAPH),
 				of(NONE)); // replaced
-		public static final PrefixBlock TOOLUSE = new PrefixBlock(EditorInterface.TOOLUSE, false);
-		public static final PrefixBlock TOOLRESULT = new PrefixBlock(EditorInterface.TOOLRESULT, false);
 		public static final PrefixBlock REASONING_TOKEN = new PrefixBlock(ProtocolParser.REASONING_TOKEN, false);
 		public static final PrefixBlock TOKEN_STATS = new PrefixBlock(ProtocolParser.TOKEN_STATS, false);
 		public static final PrefixBlock SYSTEM_INIT = new PrefixBlock(ProtocolParser.SYSTEM_INIT, false);
 		public static final PrefixBlock RESULT = new PrefixBlock(AIAnswer.RESULT, true);
-		public static final AbstractNode[] ALL = of(THINKING_META, THINKING, TEXT, TOOLUSE, TOOLRESULT, REASONING_TOKEN,
+		public static final AbstractNode[] ALL = of(THINKING_META, THINKING, TEXT, REASONING_TOKEN,
 				TOKEN_STATS, SYSTEM_INIT, RESULT);
 	}
 
@@ -64,11 +62,20 @@ public class Elements {
 		public static final PrefixBlock ANSWER = new PrefixBlock(AnswerCommand.CMD_ANSWER, true);
 		public static final PrefixBlock CALL = new PrefixBlock(CallCommand.CMD_CALL, true);
 		public static final LineSection CONTROL_REQUEST = new LineSection(EditorInterface.CONTROL_REQUEST, false, of(//
-				ANSWER, CALL, //
+				ANSWER, //
 				Basics.SCRIPTBLOCK), //
 				NONE// replaced later
 		);
-		public static final AbstractNode[] ALL = of(CONTROL_REQUEST);
+		public static final LineSection TOOLUSE = new LineSection(EditorInterface.TOOLUSE, false, of(//
+				CALL, //
+				Basics.SCRIPTBLOCK), //
+				NONE// replaced later
+		);
+		public static final LineSection TOOLRESULT = new LineSection(EditorInterface.TOOLRESULT, false, of(//
+				Basics.SCRIPTBLOCK), //
+				NONE// replaced later
+		);
+		public static final AbstractNode[] ALL = of(CONTROL_REQUEST, TOOLUSE, TOOLRESULT);
 	}
 
 	public static class Page {
@@ -105,8 +112,8 @@ public class Elements {
 				Agent.THINKING_META, //
 				Agent.THINKING, //
 				Agent.TEXT, //
-				Agent.TOOLUSE, //
-				Agent.TOOLRESULT, //
+				Tools.TOOLUSE, //
+				Tools.TOOLRESULT, //
 				Agent.REASONING_TOKEN, //
 				Agent.TOKEN_STATS, //
 				Agent.SYSTEM_INIT, //
@@ -130,8 +137,39 @@ public class Elements {
 					Headings.HEADINGS, //
 					of(Agent.THINKING, //
 							Agent.TEXT, //
-							Agent.TOOLUSE, //
-							Agent.TOOLRESULT, //
+							Tools.TOOLUSE, //
+							Tools.TOOLRESULT, //
+							Agent.REASONING_TOKEN, //
+							Agent.TOKEN_STATS, //
+							Agent.SYSTEM_INIT, //
+							Agent.RESULT, //
+							Basics.PARAGRAPH //
+					));
+			Tools.TOOLUSE.terminalNodes = concat(//
+					of(USER, AGENT, //
+							Tools.TOOLUSE //
+					), //
+					Headings.HEADINGS, //
+					of(Agent.THINKING, //
+							Agent.TEXT, //
+							Tools.CONTROL_REQUEST, //
+							Tools.TOOLRESULT, //
+							Agent.REASONING_TOKEN, //
+							Agent.TOKEN_STATS, //
+							Agent.SYSTEM_INIT, //
+							Agent.RESULT, //
+							Basics.PARAGRAPH //
+					));
+			Tools.TOOLRESULT.terminalNodes = concat(//
+					of(USER, AGENT, //
+							Tools.TOOLRESULT //
+					), //
+					Headings.HEADINGS, //
+					of(Agent.THINKING, //
+							Agent.TEXT, //
+							Tools.CONTROL_REQUEST, //
+							Tools.TOOLUSE, //
+							Tools.CONTROL_REQUEST, //
 							Agent.REASONING_TOKEN, //
 							Agent.TOKEN_STATS, //
 							Agent.SYSTEM_INIT, //
