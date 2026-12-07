@@ -14,7 +14,7 @@ public class NodeLabels {
 	public static String getText(Node node, IDocument doc) {
 		String prefix = "";
 		// no prefix
-		if (!Elements.Tools.ANSWER.equals(node.instance)) {
+		if (!Elements.Tools.ANSWER.equals(node.instance) && !Elements.Tools.CALL.equals(node.instance)) {
 			prefix = node.instance.toString();
 			if (!prefix.endsWith(":") && !prefix.endsWith(" "))
 				prefix += ":";

@@ -3,6 +3,7 @@ package xy.ai.workbench.editor.mdast.nodes;
 import java.util.stream.Stream;
 
 import xy.ai.conscious.commands.AnswerCommand;
+import xy.ai.conscious.commands.CallCommand;
 import xy.ai.conscious.connector.claudecode.ProtocolParser;
 import xy.ai.conscious.core.IEditorInterface;
 import xy.ai.conscious.model.AIAnswer;
@@ -61,8 +62,9 @@ public class Elements {
 
 	public static class Tools {
 		public static final PrefixBlock ANSWER = new PrefixBlock(AnswerCommand.CMD_ANSWER, true);
+		public static final PrefixBlock CALL = new PrefixBlock(CallCommand.CMD_CALL, true);
 		public static final LineSection CONTROL_REQUEST = new LineSection(EditorInterface.CONTROL_REQUEST, false, of(//
-				ANSWER, //
+				ANSWER, CALL, //
 				Basics.SCRIPTBLOCK), //
 				NONE// replaced later
 		);

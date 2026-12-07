@@ -7,6 +7,6 @@ import xy.ai.workbench.editor.mdast.nodes.Elements;
 public class AnswerFilter extends ElementFilter {
 	@Override
 	protected boolean matches(AbstractNode instance) {
-		return instance == Elements.Tools.ANSWER;
+		return instance == Elements.Tools.ANSWER || instance == Elements.Tools.CALL;
 	}
 }

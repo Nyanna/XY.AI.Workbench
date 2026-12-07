@@ -20,6 +20,7 @@ import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.widgets.Display;
 
 import xy.ai.conscious.commands.AnswerCommand;
+import xy.ai.conscious.commands.CallCommand;
 import xy.ai.conscious.connector.claudecode.ProtocolParser;
 import xy.ai.conscious.core.IEditorInterface;
 import xy.ai.conscious.model.AIAnswer;
@@ -132,6 +133,7 @@ public class AIRuleScanner implements ITokenScanner {
 		register(Elements.Agent.TOOLUSE, new PrefixLineRule(EditorInterface.TOOLUSE, agentToken));
 		register(Elements.Agent.TOOLRESULT, new PrefixLineRule(EditorInterface.TOOLRESULT, agentToken));
 		register(Elements.Tools.ANSWER, new PrefixLineRule(AnswerCommand.CMD_ANSWER, commentDarkToken));
+		register(Elements.Tools.CALL, new PrefixLineRule(CallCommand.CMD_CALL, commentDarkToken));
 		register(Elements.Agent.REASONING_TOKEN, new PrefixLineRule(ProtocolParser.REASONING_TOKEN, commentDarkToken));
 		register(Elements.Agent.TOKEN_STATS, new PrefixLineRule(ProtocolParser.TOKEN_STATS, commentDarkToken));
 		register(Elements.Agent.SYSTEM_INIT, new PrefixLineRule(ProtocolParser.SYSTEM_INIT, agentToken));
