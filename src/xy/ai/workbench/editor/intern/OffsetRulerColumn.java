@@ -28,7 +28,7 @@ public class OffsetRulerColumn extends LineNumberRulerColumn {
   /**
    * Default and lower bound of the estimated characters per token.
    */
-  public static final double DEFAULT_TOKEN_FACTOR = 1.25;
+  public static final double DEFAULT_TOKEN_FACTOR = 1.15;
   private DoubleSupplier tokenFactor = () -> DEFAULT_TOKEN_FACTOR;
   private static final RGB RULER_BACKGROUND = new RGB(236, 236, 236);
   private static final RGB TOKEN_BACKGROUND = new RGB(255, 205, 205);
