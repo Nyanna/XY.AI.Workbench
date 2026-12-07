@@ -16,10 +16,12 @@ import xy.ai.conscious.model.Model.KeyPattern;
 
 public class MCPConnector implements IAIConnector<MCPRequest, MCPResponse> {
   private final MCPClient client;
+  private final MCPCEndpoint endpoint;
   private final MCPControlClient control = new MCPControlClient();
 
-  public MCPConnector(MCPClient client) {
+  public MCPConnector(MCPClient client, MCPCEndpoint endpoint) {
     this.client = client;
+    this.endpoint = endpoint;
   }
 
   @Override
@@ -39,7 +41,15 @@ public class MCPConnector implements IAIConnector<MCPRequest, MCPResponse> {
   public MCPResponse executeRequest(MCPRequest req, IProgress mon) {
     if (req.command instanceof ExitCommand) {
       client.close();
-      return new MCPResponse(req.id, "MCP connection closed");
+      String restart = switch(endpoint.restart()) {
+        case RESTARTED ->
+          ", MCPC restarted";
+        case FAILED ->
+          ", MCPC restart failed";
+        case NOT_LAUNCHED ->
+          "";
+      };
+      return new MCPResponse(req.id, "MCP connection closed" + restart);
     }
     if (req.command instanceof ToolCommand tc) {
       JsonNode tool = client.findTool(tc.parameter(0));
@@ -50,26 +60,36 @@ public class MCPConnector implements IAIConnector<MCPRequest, MCPResponse> {
     if (req.command instanceof CallCommand) {
       if (req.yamlBlock == null || req.yamlBlock.isBlank())
         throw new IllegalArgumentException("No preceding ```yaml tool call block found before /call");
-      return invokeCall(req.id, control.parseYaml(req.yamlBlock));
+      return invokeCall(req, control.parseYaml(req.yamlBlock));
     }
     if (req.command instanceof CallEditCommand) {
       if (req.command.parameter(0) == null || req.command.parameter(0).isBlank())
         throw new IllegalArgumentException("No ```yaml tool call block found");
-      return invokeCall(req.id, control.parseYaml(req.command.parameter(0)));
+      return invokeCall(req, control.parseYaml(req.command.parameter(0)));
     }
     throw new UnsupportedOperationException("Unsupported command: " + req.command.prefix());
   }
 
-  private MCPResponse invokeCall(String id, JsonNode call) {
+  private MCPResponse invokeCall(MCPRequest req, JsonNode call) {
     String name = call.path("tool").asText(null);
     if (name == null || name.isBlank())
       throw new IllegalArgumentException("Tool call is missing the 'tool' field");
     JsonNode tool = client.findTool(name);
     JsonNode arguments = control.fillReason(tool, call.path("arguments"));
-    JsonNode result = client.callTool(name, arguments, call.path("id"));
+    JsonNode result = client.callTool(name, arguments, call.path("id"), sessionKeyOf(req.getPrompt()), req.tools);
     ObjectNode payload = ((ObjectNode) result).deepCopy();
     JsonNode toolCallId = payload.remove("id");
-    return new MCPResponse(id, control.renderToolResult(toolCallId, payload));
+    return new MCPResponse(req.id, control.renderToolResult(toolCallId, payload));
+  }
+
+  /**
+   * The session the call belongs to: the prompt that produced it, not the call prompt with its switched model.
+   */
+  private static String sessionKeyOf(Prompt prompt) {
+    if (prompt == null)
+      return null;
+    Prompt origin = prompt.arg != null ? prompt.arg.origin : null;
+    return (origin != null ? origin : prompt).sessionId();
   }
 
   @Override

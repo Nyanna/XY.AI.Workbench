@@ -69,7 +69,7 @@ public class AdaptingConnector implements IAIConnector<IModelRequest, IModelResp
     batchClaude = new ClaudeBatchConnector(cfg, claude = new ClaudeConnector(mcpClient, endpoint, sessionProcessor));
     deepseek = new DeepSeekConnector(mcpClient, endpoint, sessionProcessor);
     claudeCode = new CCConnector(sessionManager, includeAdapter, endpoint);
-    mcp = new MCPConnector(mcpClient);
+    mcp = new MCPConnector(mcpClient, endpoint);
     newBatch = new NewBatchConnector();
   }
 

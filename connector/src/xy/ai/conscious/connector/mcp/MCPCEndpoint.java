@@ -13,6 +13,7 @@ import java.time.Duration;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import xy.ai.conscious.api.ext.IMCPCLauncher;
+import xy.ai.conscious.api.ext.IMCPCLauncher.RestartResult;
 import xy.ai.conscious.connector.claudecode.JsonUtil;
 import xy.ai.conscious.core.LOG;
 
@@ -42,6 +43,21 @@ public class MCPCEndpoint {
     if (launcher != null)
       return launcher.startMcpcLaunch(() -> ping());
     return false;
+  }
+
+  /**
+   * Restarts MCPC if this instance launched it. A failed restart re-enables the
+   * automatic launch of {@link #isMCPCAvailable()}.
+   */
+  public RestartResult restart() {
+    if (launcher == null)
+      return RestartResult.NOT_LAUNCHED;
+    RestartResult result = launcher.restartMcpcLaunch(() -> ping());
+    if (result != RestartResult.NOT_LAUNCHED)
+      synchronized (this) {
+        launchAttempted = result == RestartResult.RESTARTED;
+      }
+    return result;
   }
 
   private boolean ping() {

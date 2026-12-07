@@ -8,256 +8,299 @@ import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.time.Duration;
+import java.nio.charset.StandardCharsets;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.CopyOnWriteArrayList;
-
+import java.util.concurrent.atomic.AtomicLong;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.TextNode;
-
 import xy.ai.conscious.connector.claudecode.JsonUtil;
 import xy.ai.conscious.connector.claudecode.YamlRenderer;
 import xy.ai.conscious.core.LOG;
 
-/**
- * Minimal MCP client over the Streamable-HTTP transport. Connection, session id
- * and tool cache live 1:1 in this instance; no shared manager.
- */
 public class MCPClient {
-	public static final String MCPC_REASON_ARGUMENT = "reason";
-	private static final String SERVER_URL = "http://localhost:9093/mcp";
-	private static final String PROTOCOL_VERSION = "2025-06-18";
-	private static final Duration TIMEOUT = Duration.ofSeconds(300);
+  public static final String MCPC_REASON_ARGUMENT = "reason";
+  private static final String SERVER_URL = "http://localhost:9093/mcp";
+  private static final String PROTOCOL_VERSION = "2025-06-18";
+  private static final Duration TIMEOUT = Duration.ofSeconds(300);
+  private static final String ALL_TOOLS = "all";
 
-	private final ObjectMapper mapper = JsonUtil.mapper();
-	private final YamlRenderer yaml = new YamlRenderer();
-	private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+  /**
+   * Server-side session as seen by the client; guarded by its own monitor while in use.
+   */
+  private static final class Session {
+    final String id;
+    volatile boolean initialized;
+    volatile String mcpSessionId;
 
-	/** Instance-stable session id sent as X-MCPC-SESSION-ID. */
-	private final String sessionId = UUID.randomUUID().toString();
-	private final List<IConnectObserver> connectObservers = new CopyOnWriteArrayList<>();
+    Session(String id) {
+      this.id = id;
+    }
+  }
+  private final ObjectMapper mapper = JsonUtil.mapper();
+  private final YamlRenderer yaml = new YamlRenderer();
+  private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+  /**
+   * Tool discovery and calls outside of a document session; always exposes all tools.
+   */
+  private final Session defaultSession = new Session(UUID.randomUUID().toString());
+  /**
+   * One server session per document session key, restricted to that session's tools.
+   */
+  private final ConcurrentMap<String, Session> callSessions = new ConcurrentHashMap<>();
+  private final List<IConnectObserver> connectObservers = new CopyOnWriteArrayList<>();
+  private volatile boolean connectNotified;
+  private volatile ArrayNode toolCache;
+  private final AtomicLong nextId = new AtomicLong(1);
 
-	private boolean initialized;
-	private boolean connectNotified;
-	private String mcpSessionId;
-	private ArrayNode toolCache;
-	private long nextId = 1;
+  public interface IConnectObserver {
 
-	public interface IConnectObserver {
-		void onConnect(MCPClient client);
-	}
+    void onConnect(MCPClient client);
+  }
 
-	public void addConnectObserver(IConnectObserver observer) {
-		connectObservers.add(observer);
-	}
+  public void addConnectObserver(IConnectObserver observer) {
+    connectObservers.add(observer);
+  }
 
-	public JsonNode findTool(String name) {
-		for (JsonNode tool : listTools())
-			if (name.equals(tool.path("name").asText()))
-				return tool;
-		return null;
-	}
+  public JsonNode findTool(String name) {
+    for (JsonNode tool : listTools()) if (name.equals(tool.path("name").asText()))
+      return tool;
+    return null;
+  }
 
-	public synchronized ArrayNode listTools() {
-		if (toolCache != null)
-			return toolCache;
-		ensureConnected();
-		JsonNode result = send(request("tools/list", mapper.createObjectNode()), true);
-		JsonNode tools = result.path("tools");
-		toolCache = tools.isArray() ? (ArrayNode) tools : mapper.createArrayNode();
-		return toolCache;
-	}
+  public ArrayNode listTools() {
+    ArrayNode cached = toolCache;
+    if (cached != null)
+      return cached;
+    synchronized (defaultSession) {
+      if (toolCache != null)
+        return toolCache;
+      ensureConnected(defaultSession, ALL_TOOLS);
+      JsonNode result = send(defaultSession, ALL_TOOLS, request("tools/list", mapper.createObjectNode()), true);
+      JsonNode tools = result.path("tools");
+      ArrayNode list = tools.isArray() ? (ArrayNode) tools : mapper.createArrayNode();
+      toolCache = list;
+      return list;
+    }
+  }
 
-	/**
-	 * Renders a model-issued tool call as a fenced ```yaml block, in the same shape
-	 * used for MCPC tool call round-trips ({@code tool}/{@code arguments}).
-	 */
-	public String renderToolCall(String name, JsonNode arguments) {
-		ObjectNode call = mapper.createObjectNode();
-		call.put("tool", name);
-		ObjectNode args = arguments != null && arguments.isObject() ? ((ObjectNode) arguments).deepCopy() : mapper.createObjectNode();
-		args.remove(MCPC_REASON_ARGUMENT);
-		call.set("arguments", args);
-		return yaml.toYamlBlock(call);
-	}
+  /**
+   * Renders a model-issued tool call as a fenced ```yaml block, in the same shape
+   * used for MCPC tool call round-trips ({@code tool}/{@code arguments}).
+   */
+  public String renderToolCall(String name, JsonNode arguments) {
+    ObjectNode call = mapper.createObjectNode();
+    call.put("tool", name);
+    ObjectNode args = arguments != null && arguments.isObject() ? ((ObjectNode) arguments).deepCopy() : mapper.createObjectNode();
+    args.remove(MCPC_REASON_ARGUMENT);
+    call.set("arguments", args);
+    return yaml.toYamlBlock(call);
+  }
 
-	public synchronized JsonNode callTool(String name, JsonNode arguments, JsonNode toolCallId) {
-		ensureConnected();
-		ObjectNode params = mapper.createObjectNode();
-		params.put("name", name);
-		params.set("arguments", arguments != null && arguments.isObject() ? arguments : mapper.createObjectNode());
-		JsonNode result = send(request("tools/call", params), true);
+  public JsonNode callTool(String name, JsonNode arguments, JsonNode toolCallId) {
+    return callTool(name, arguments, toolCallId, null, null);
+  }
 
-		boolean hasToolCallId = toolCallId != null && !toolCallId.isMissingNode() && !toolCallId.isNull();
-		boolean isError = result.path("isError").asBoolean(false);
-		if (!hasToolCallId && isError)
-			throw new IllegalArgumentException("MCP Error: " + extractErrorText(result));
+  /**
+   * Calls a tool inside the server session belonging to {@code sessionKey}. The
+   * session enables {@code sessionTools} plus the called tool, so manual calls of
+   * tools outside the session's set work as well. Without a key the default
+   * session with all tools is used.
+   */
+  public JsonNode callTool(String name, JsonNode arguments, JsonNode toolCallId, String sessionKey, Collection<String> sessionTools) {
+    Session session = sessionKey == null ? defaultSession : callSessions.computeIfAbsent(sessionKey, k -> new Session(toSessionUuid(k)));
+    String tools = sessionKey == null ? ALL_TOOLS : toolsHeader(name, sessionTools);
+    synchronized (session) {
+      ensureConnected(session, tools);
+      ObjectNode params = mapper.createObjectNode();
+      params.put("name", name);
+      params.set("arguments", arguments != null && arguments.isObject() ? arguments : mapper.createObjectNode());
+      JsonNode result = send(session, tools, request("tools/call", params), true);
+      boolean hasToolCallId = toolCallId != null && !toolCallId.isMissingNode() && !toolCallId.isNull();
+      boolean isError = result.path("isError").asBoolean(false);
+      if (!hasToolCallId && isError)
+        throw new IllegalArgumentException("MCP Error: " + extractErrorText(result));
+      JsonNode id = hasToolCallId ? toolCallId : TextNode.valueOf("call_" + UUID.randomUUID());
+      return withId(isError ? result : unwrapPayload(result), id);
+    }
+  }
 
-		JsonNode id = hasToolCallId ? toolCallId : TextNode.valueOf("call_" + UUID.randomUUID());
-		return withId(isError ? result : unwrapPayload(result), id);
-	}
+  private static String toolsHeader(String name, Collection<String> sessionTools) {
+    Set<String> tools = new LinkedHashSet<>();
+    if (sessionTools != null)
+      for (String tool : sessionTools) if (tool != null && !tool.isBlank())
+        tools.add(tool.strip());
+    tools.add(name);
+    return String.join(",", tools);
+  }
 
-	private JsonNode unwrapPayload(JsonNode result) {
-		JsonNode structured = result.path("structuredContent");
-		if (structured.isObject())
-			return structured;
-		JsonNode content = result.path("content");
-		if (content.isArray()) {
-			ObjectNode wrapped = mapper.createObjectNode();
-			wrapped.set("content", content);
-			return wrapped;
-		}
-		return result;
-	}
+  // The server only accepts UUIDs as session ids; derive a stable one per key.
+  private static String toSessionUuid(String key) {
+    return UUID.nameUUIDFromBytes(("mcp-call|" + key).getBytes(StandardCharsets.UTF_8)).toString();
+  }
 
-	private JsonNode withId(JsonNode payload, JsonNode id) {
-		ObjectNode out = mapper.createObjectNode();
-		out.set("id", id);
-		if (payload.isObject())
-			out.setAll((ObjectNode) payload);
-		else
-			out.set("value", payload);
-		return out;
-	}
+  private JsonNode unwrapPayload(JsonNode result) {
+    JsonNode structured = result.path("structuredContent");
+    if (structured.isObject())
+      return structured;
+    JsonNode content = result.path("content");
+    if (content.isArray()) {
+      ObjectNode wrapped = mapper.createObjectNode();
+      wrapped.set("content", content);
+      return wrapped;
+    }
+    return result;
+  }
 
-	private String extractErrorText(JsonNode result) {
-		JsonNode content = result.path("content");
-		if (!content.isArray())
-			return result.toString();
-		StringBuilder sb = new StringBuilder();
-		for (JsonNode c : content) {
-			if (sb.length() > 0)
-				sb.append("\n");
-			sb.append(c.path("text").asText(""));
-		}
-		return sb.toString();
-	}
+  private JsonNode withId(JsonNode payload, JsonNode id) {
+    ObjectNode out = mapper.createObjectNode();
+    out.set("id", id);
+    if (payload.isObject())
+      out.setAll((ObjectNode) payload);
+    else
+      out.set("value", payload);
+    return out;
+  }
 
-	public synchronized void close() {
-		initialized = false;
-		mcpSessionId = null;
-		toolCache = null;
-	}
+  private String extractErrorText(JsonNode result) {
+    JsonNode content = result.path("content");
+    if (!content.isArray())
+      return result.toString();
+    StringBuilder sb = new StringBuilder();
+    for (JsonNode c : content) {
+      if (sb.length() > 0)
+        sb.append("\n");
+      sb.append(c.path("text").asText(""));
+    }
+    return sb.toString();
+  }
 
-	private void ensureConnected() {
-		if (initialized)
-			return;
-		// Fresh (re)connect: drop stale session and cached tools.
-		mcpSessionId = null;
-		toolCache = null;
+  public void close() {
+    reset();
+    callSessions.clear();
+  }
 
-		ObjectNode params = mapper.createObjectNode();
-		params.put("protocolVersion", PROTOCOL_VERSION);
-		params.putObject("capabilities");
-		ObjectNode info = params.putObject("clientInfo");
-		info.put("name", "xy.ai.workbench");
-		info.put("version", "1.0");
+  /**
+   * Forces a new handshake on every session; also used after any transport error.
+   */
+  private void reset() {
+    defaultSession.initialized = false;
+    callSessions.values().forEach(s -> s.initialized = false);
+    toolCache = null;
+  }
 
-		send(request("initialize", params), true);
-		send(notification("notifications/initialized"), false);
-		initialized = true;
+  private void ensureConnected(Session session, String tools) {
+    if (session.initialized)
+      return;
+    session.mcpSessionId = null;
+    ObjectNode params = mapper.createObjectNode();
+    params.put("protocolVersion", PROTOCOL_VERSION);
+    params.putObject("capabilities");
+    ObjectNode info = params.putObject("clientInfo");
+    info.put("name", "xy.ai.workbench");
+    info.put("version", "1.0");
+    send(session, tools, request("initialize", params), true);
+    send(session, tools, notification("notifications/initialized"), false);
+    session.initialized = true;
+    if (session == defaultSession && !connectNotified) {
+      connectNotified = true;
+      new Thread(this::notifyConnected, "mcp-connect-notify").start();
+    }
+  }
 
-		if (!connectNotified) {
-			connectNotified = true;
-			new Thread(this::notifyConnected, "mcp-connect-notify").start();
-		}
-	}
+  private void notifyConnected() {
+    for (IConnectObserver observer : connectObservers) observer.onConnect(this);
+  }
 
-	private void notifyConnected() {
-		for (IConnectObserver observer : connectObservers)
-			observer.onConnect(this);
-	}
+  private JsonNode send(Session session, String tools, ObjectNode rpc, boolean expectResult) {
+    try {
+      String body = mapper.writeValueAsString(rpc);
+      HttpRequest.Builder builder = HttpRequest.newBuilder().uri(URI.create(SERVER_URL)).timeout(TIMEOUT).header("Content-Type", "application/json").header("Accept", "application/json, text/event-stream").header("X-MCPC-TOOLS", tools).header("X-MCPC-CONTROL", "off").header("X-MCPC-SESSION-ID", session.id);
+      String mcpSessionId = session.mcpSessionId;
+      if (mcpSessionId != null)
+        builder.header("Mcp-Session-Id", mcpSessionId);
+      HttpResponse<String> response = http.send(builder.POST(BodyPublishers.ofString(body)).build(), BodyHandlers.ofString());
+      response.headers().firstValue("Mcp-Session-Id").ifPresent(id -> session.mcpSessionId = id);
+      if (response.statusCode() / 100 != 2) {
+        reset();
+        throw new IllegalStateException("MCP server returned status " + response.statusCode());
+      }
+      if (!expectResult)
+        return null;
+      JsonNode message = parseMessage(response);
+      if (message.has("error"))
+        throw new IllegalArgumentException("MCP error: " + message.path("error").path("message").asText());
+      return message.path("result");
+    } catch (IOException | InterruptedException e) {
+      reset();
+      if (e instanceof InterruptedException)
+        Thread.currentThread().interrupt();
+      LOG.error("MCP server unreachable", e);
+      throw new IllegalStateException("MCP server unreachable", e);
+    }
+  }
 
-	private JsonNode send(ObjectNode rpc, boolean expectResult) {
-		try {
-			String body = mapper.writeValueAsString(rpc);
-			HttpRequest.Builder builder = HttpRequest.newBuilder().uri(URI.create(SERVER_URL)).timeout(TIMEOUT)
-					.header("Content-Type", "application/json").header("Accept", "application/json, text/event-stream")
-					.header("X-MCPC-TOOLS", "all").header("X-MCPC-CONTROL", "off")
-					.header("X-MCPC-SESSION-ID", sessionId);
-			if (mcpSessionId != null)
-				builder.header("Mcp-Session-Id", mcpSessionId);
+  private JsonNode parseMessage(HttpResponse<String> response) throws JsonProcessingException {
+    String contentType = response.headers().firstValue("Content-Type").orElse("");
+    String body = response.body();
+    if (!contentType.contains("text/event-stream"))
+      return JsonUtil.readTree(body);
+    // SSE: reassemble data: payloads and keep the frame carrying result/error.
+    JsonNode found = null;
+    StringBuilder data = new StringBuilder();
+    for (String raw : body.split("\n")) {
+      String line = raw.strip();
+      if (line.startsWith("data:")) {
+        if (data.length() > 0)
+          data.append("\n");
+        data.append(line.substring(5).strip());
+      } else if (line.isEmpty() && data.length() > 0) {
+        found = pickResponse(data.toString(), found);
+        data.setLength(0);
+      }
+    }
+    if (data.length() > 0)
+      found = pickResponse(data.toString(), found);
+    if (found == null)
+      throw new IllegalStateException("No JSON-RPC response in SSE stream");
+    return found;
+  }
 
-			HttpResponse<String> response = http.send(builder.POST(BodyPublishers.ofString(body)).build(),
-					BodyHandlers.ofString());
-			response.headers().firstValue("Mcp-Session-Id").ifPresent(id -> mcpSessionId = id);
+  private JsonNode pickResponse(String json, JsonNode current) {
+    try {
+      JsonNode node = mapper.readTree(json);
+      if (node != null && (node.has("result") || node.has("error")))
+        return node;
+    } catch (JsonProcessingException e) {
+      LOG.error("Ignoring malformed SSE frame", e);
+    }
+    return current;
+  }
 
-			if (response.statusCode() / 100 != 2) {
-				initialized = false;
-				throw new IllegalStateException("MCP server returned status " + response.statusCode());
-			}
-			if (!expectResult)
-				return null;
+  private ObjectNode request(String method, JsonNode params) {
+    ObjectNode rpc = mapper.createObjectNode();
+    rpc.put("jsonrpc", "2.0");
+    rpc.put("id", nextId.getAndIncrement());
+    rpc.put("method", method);
+    if (params != null)
+      rpc.set("params", params);
+    return rpc;
+  }
 
-			JsonNode message = parseMessage(response);
-			if (message.has("error"))
-				throw new IllegalArgumentException("MCP error: " + message.path("error").path("message").asText());
-			return message.path("result");
-		} catch (IOException | InterruptedException e) {
-			initialized = false;
-			if (e instanceof InterruptedException)
-				Thread.currentThread().interrupt();
-			LOG.error("MCP server unreachable", e);
-			throw new IllegalStateException("MCP server unreachable", e);
-		}
-	}
-
-	private JsonNode parseMessage(HttpResponse<String> response) throws JsonProcessingException {
-		String contentType = response.headers().firstValue("Content-Type").orElse("");
-		String body = response.body();
-		if (!contentType.contains("text/event-stream"))
-			return JsonUtil.readTree(body);
-
-		// SSE: reassemble data: payloads and keep the frame carrying result/error.
-		JsonNode found = null;
-		StringBuilder data = new StringBuilder();
-		for (String raw : body.split("\n")) {
-			String line = raw.strip();
-			if (line.startsWith("data:")) {
-				if (data.length() > 0)
-					data.append("\n");
-				data.append(line.substring(5).strip());
-			} else if (line.isEmpty() && data.length() > 0) {
-				found = pickResponse(data.toString(), found);
-				data.setLength(0);
-			}
-		}
-		if (data.length() > 0)
-			found = pickResponse(data.toString(), found);
-		if (found == null)
-			throw new IllegalStateException("No JSON-RPC response in SSE stream");
-		return found;
-	}
-
-	private JsonNode pickResponse(String json, JsonNode current) {
-		try {
-			JsonNode node = mapper.readTree(json);
-			if (node != null && (node.has("result") || node.has("error")))
-				return node;
-		} catch (JsonProcessingException e) {
-			LOG.error("Ignoring malformed SSE frame", e);
-		}
-		return current;
-	}
-
-	private ObjectNode request(String method, JsonNode params) {
-		ObjectNode rpc = mapper.createObjectNode();
-		rpc.put("jsonrpc", "2.0");
-		rpc.put("id", nextId++);
-		rpc.put("method", method);
-		if (params != null)
-			rpc.set("params", params);
-		return rpc;
-	}
-
-	private ObjectNode notification(String method) {
-		ObjectNode rpc = mapper.createObjectNode();
-		rpc.put("jsonrpc", "2.0");
-		rpc.put("method", method);
-		return rpc;
-	}
+  private ObjectNode notification(String method) {
+    ObjectNode rpc = mapper.createObjectNode();
+    rpc.put("jsonrpc", "2.0");
+    rpc.put("method", method);
+    return rpc;
+  }
 }
