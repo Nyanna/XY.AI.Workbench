@@ -6,7 +6,6 @@ pub(crate) mod impl_resident_core_shutdown;
 pub(crate) mod impl_resident_core_similarity;
 pub(crate) mod impl_resident_core_stats;
 pub(crate) mod impl_resident_core_store;
-pub(crate) mod impl_resident_index_tree;
 pub(crate) mod impl_resident_open;
 pub(crate) mod impl_resident_save;
 pub(crate) mod impl_resident_search;

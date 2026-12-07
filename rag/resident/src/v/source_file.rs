@@ -1,0 +1,8 @@
+use std::path::PathBuf;
+
+pub(crate) struct SourceFile {
+    pub(crate) rel_path: String,
+    pub(crate) abs_path: PathBuf,
+    pub(crate) len: u64,
+    pub(crate) mtime_secs: i64,
+}

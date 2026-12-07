@@ -18,7 +18,6 @@ use std::fs;
 use std::path::Path;
 use std::result::Result;
 use std::sync::Arc;
-
 impl IndexStore {
     /// Opens `<dir>/<name>.parquet`, or starts an empty index that is written there on save.
     /// An existing file is verified and must carry the header of `descriptor`.
@@ -31,7 +30,10 @@ impl IndexStore {
             return Err(ResidentError::Config(format!("invalid index name {name:?}")));
         }
         fs::create_dir_all(dir)
-            .map_err(|source| ResidentError::Io { path: dir.to_path_buf(), source })?;
+            .map_err(|source| ResidentError::Io {
+                path: dir.to_path_buf(),
+                source,
+            })?;
         let path = dir.join(format!("{name}.parquet"));
         let header = IndexStore::header_for(descriptor)?;
         let checksum: ChecksumFn = Arc::new(compute_checksum_parts);
@@ -58,10 +60,11 @@ impl IndexStore {
             id: IndexId(name.to_owned()),
             store,
             saver,
+            ingest: Mutex::new(()),
         })
     }
 }
-
 #[cfg(test)]
 #[path = "test/impl_index_store_open.rs"]
 mod tests;
+use parking_lot::Mutex;
