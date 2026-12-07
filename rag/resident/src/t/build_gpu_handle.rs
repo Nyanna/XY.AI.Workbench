@@ -55,7 +55,7 @@ use std::string::String;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-
+use crate::t::gpu_aborted_router::gpu_aborted_router;
 /// Builds the GPU sub-engine of `cfg.ordinal` over a device manager of its own: reserves the
 /// arenas, registers an encoder per compute dtype, attaches the indexes and registers one lane
 /// resource for the encoder and two per index, all fed by one loop over the engine's GPU and
@@ -73,27 +73,35 @@ pub(crate) fn build_gpu_handle(
 ) -> Result<SubengineHandle, String> {
     let name = gpu_subengine_name(cfg.ordinal);
     let backend = Arc::new(CudaBackend::new());
-    let shared = gpu_shared_for(cfg.ordinal, &cfg.work_dir).map_err(|e| format!("{name}: {e}"))?;
+    let shared = gpu_shared_for(cfg.ordinal, &cfg.work_dir)
+        .map_err(|e| format!("{name}: {e}"))?;
     let devices = GpuDeviceManager::new(
-        backend as Arc<dyn GpuBackendBackend>,
-        shared,
-        GpuDeviceManagerConfig {
-            devices: Some(vec![cfg.ordinal]),
-            gpu: cfg.gpu.clone(),
-        },
-    )
-    .map_err(|e| format!("{name}: {e:?}"))?;
+            backend as Arc<dyn GpuBackendBackend>,
+            shared,
+            GpuDeviceManagerConfig {
+                devices: Some(vec![cfg.ordinal]),
+                gpu: cfg.gpu.clone(),
+            },
+        )
+        .map_err(|e| format!("{name}: {e:?}"))?;
     let devices = Arc::new(devices);
     let sub = devices
         .subengine(cfg.ordinal)
         .ok_or_else(|| format!("{name} is not usable"))?;
     sub.activate().map_err(|e| format!("{name}: arena reservation: {e}"))?;
-    let encoders = register_gpu_encoders(&sub, &cfg.model, &cfg.descriptor, &cfg.encoder_dtypes)?;
+    let encoders = register_gpu_encoders(
+        &sub,
+        &cfg.model,
+        &cfg.descriptor,
+        &cfg.encoder_dtypes,
+    )?;
     let dimension = cfg.descriptor.dimension;
     for store in &cfg.indexes {
         attach_gpu_index(&sub, store, dimension, cfg.segment_rows)?;
     }
-    let workspace = Arc::new(gpu_workspace_for(&sub).map_err(|e| format!("{name}: {e}"))?);
+    let workspace = Arc::new(
+        gpu_workspace_for(&sub).map_err(|e| format!("{name}: {e}"))?,
+    );
     let position = wiring
         .names
         .iter()
@@ -146,9 +154,13 @@ pub(crate) fn build_gpu_handle(
         Ok(())
     };
     let for_model = |kind| {
-        ResourceRequirements::new(kind, ExecutionEnvironment::Any).with_model(cfg.model.clone())
+        ResourceRequirements::new(kind, ExecutionEnvironment::Any)
+            .with_model(cfg.model.clone())
     };
-    let load_first: Vec<ModelId> = encoders.iter().map(|(_, model)| model.clone()).collect();
+    let load_first: Vec<ModelId> = encoders
+        .iter()
+        .map(|(_, model)| model.clone())
+        .collect();
     add_resource(
         for_model(ResourceKind::Encoder),
         BatchLimit::Tokens {
@@ -176,7 +188,12 @@ pub(crate) fn build_gpu_handle(
             closer.clone(),
             dimension,
         )?;
-        add_resource(for_index(ResourceKind::Index), BatchLimit::Tasks(1), Vec::new(), Arc::new(writer))?;
+        add_resource(
+            for_index(ResourceKind::Index),
+            BatchLimit::Tasks(1),
+            Vec::new(),
+            Arc::new(writer),
+        )?;
         let scorer = gpu_score_runner_for(
             &sub,
             Arc::clone(store),
@@ -185,7 +202,12 @@ pub(crate) fn build_gpu_handle(
             dimension,
             cfg.profiles.clone(),
         )?;
-        add_resource(for_index(ResourceKind::Scorer), BatchLimit::Tasks(1), Vec::new(), Arc::new(scorer))?;
+        add_resource(
+            for_index(ResourceKind::Scorer),
+            BatchLimit::Tasks(1),
+            Vec::new(),
+            Arc::new(scorer),
+        )?;
     }
     let keys: Vec<ResourceKey> = slots.iter().map(|slot| slot.key.clone()).collect();
     let known: HashSet<ResourceKey> = keys.iter().cloned().collect();
@@ -196,10 +218,17 @@ pub(crate) fn build_gpu_handle(
         gpu_op_accepted(meta.descriptor.params.requirements.kind, meta.descriptor.kind)
     });
     let init = gpu_init_starter(cfg.ordinal, notifier);
+    let aborted = gpu_aborted_router(
+        Arc::clone(&registry),
+        keys.clone(),
+        Arc::clone(&devices),
+    );
     let router = gpu_finished_router(Arc::clone(&registry), keys, devices);
-    let feed_loop = Arc::new(SubengineLoop::new(own, shared, registry, slots, resolver, filter, init));
+    let feed_loop = Arc::new(
+        SubengineLoop::new(own, shared, registry, slots, resolver, filter, init),
+    );
     let feeds: FeedFactory = Arc::new(move || {
-        vec![Box::new(Arc::clone(&feed_loop)) as Box<dyn FeedStep>]
+        vec![Box::new(Arc::clone(& feed_loop)) as Box < dyn FeedStep >]
     });
-    Ok(SubengineHandle::new(sub, DeviceKind::Gpu, feeds, router))
+    Ok(SubengineHandle::new(sub, DeviceKind::Gpu, feeds, router).with_abort(aborted))
 }

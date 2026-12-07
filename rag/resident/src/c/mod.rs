@@ -237,6 +237,7 @@ pub(crate) mod impl_region_handle_offset;
 pub(crate) mod impl_region_handle_with_generation;
 pub(crate) mod impl_result_error_chain_is_configuration_error;
 pub(crate) mod impl_ring_tx_capacity;
+pub(crate) mod impl_task_context_cancel;
 pub(crate) mod impl_ring_tx_depth;
 pub(crate) mod impl_ring_tx_push;
 pub(crate) mod impl_send_for_driver_function_driver;

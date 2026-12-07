@@ -10,15 +10,16 @@ use std::marker::Send;
 use std::marker::Sync;
 use std::option::Option::None;
 use std::result::Result;
-
+use crate::a::abort_step::AbortStep;
 impl<D, T, E, V, R, OE> Engine<D, T, E, V, R, OE>
 where
     D: Send + 'static,
     T: Send + Sync + 'static,
     E: Send + Sync + 'static,
-    V: Send + 'static,
+    V: AbortStep + Send + 'static,
     R: Send + 'static,
-    OE: Send + 'static, {
+    OE: Send + 'static,
+{
     /// Generic entry. Pushes the task into the task queue and wakes the dispatcher workers.
     pub(crate) fn enqueue(
         &self,

@@ -145,6 +145,19 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
             self.closer.close_output(&mut step, outcome);
         }
     }
+    fn discard(&self, batch: &ExecBatch<ResidentStep>) {
+        let Some(key) = batch.tasks.first().map(|step| step.step.node.task_id) else {
+            return
+        };
+        if let Some(pending) = lock(&self.pending).remove(&key) {
+            if let Some(workspace) = self.workspace.as_deref() {
+                for handle in pending.staged.regions.iter().flatten() {
+                    workspace.release(*handle);
+                }
+            }
+            pending.lease.release(Instant::now());
+        }
+    }
 }
 #[cfg(test)]
 #[path = "test/impl_batch_runner_for_gpu_encode_runner.rs"]

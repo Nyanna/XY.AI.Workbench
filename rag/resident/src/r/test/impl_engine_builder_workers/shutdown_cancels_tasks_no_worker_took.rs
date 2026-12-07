@@ -34,14 +34,19 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::thread;
-
 #[test]
 fn shutdown_cancels_tasks_no_worker_took() {
     let (engine, cpu, _release) = blocked_fixture();
-    let first = engine.enqueue_embedding(embedding_specEngine(), paramsEngine(1)).unwrap();
+    let first = engine
+        .enqueue_embedding(embedding_specEngine(), paramsEngine(1))
+        .unwrap();
     wait_untilEngine(|| cpu.activations() >= 1);
-    let second = engine.enqueue_embedding(embedding_specEngine(), paramsEngine(1)).unwrap();
-    let third = engine.enqueue_similarity(similarity_specEngine(), paramsEngine(1)).unwrap();
+    let second = engine
+        .enqueue_embedding(embedding_specEngine(), paramsEngine(1))
+        .unwrap();
+    let third = engine
+        .enqueue_similarity(similarity_specEngine(), paramsEngine(1))
+        .unwrap();
     let gate = Arc::clone(&engine.gate);
     let report = thread::scope(|s| {
         s.spawn(|| {
@@ -52,7 +57,7 @@ fn shutdown_cancels_tasks_no_worker_took() {
     });
     assert_eq!(report, Ok(ShutdownReport { cancelled_tasks : 2 }));
     assert!(! engine.is_running());
-    assert_eq!(first.state(), TaskState::Claimed);
+    assert_eq!(first.state(), TaskState::Cancelled);
     for task in [&second, &third] {
         assert_eq!(task.state(), TaskState::Cancelled);
         assert!(matches!(task.result(), Some(Err(TaskError::Cancelled))));

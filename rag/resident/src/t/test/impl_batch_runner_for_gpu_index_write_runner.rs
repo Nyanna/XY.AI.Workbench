@@ -16,3 +16,5 @@ pub(crate) mod a_rewritten_resident_entry_moves_to_its_new_slot;
 pub(crate) mod host_rows_are_written_into_the_index_store;
 #[path = "impl_batch_runner_for_gpu_index_write_runner/an_event_error_gives_up_the_slots.rs"]
 pub(crate) mod an_event_error_gives_up_the_slots;
+#[path = "impl_batch_runner_for_gpu_index_write_runner/discard_releases_slots_and_input_without_publishing.rs"]
+mod discard_releases_slots_and_input_without_publishing;

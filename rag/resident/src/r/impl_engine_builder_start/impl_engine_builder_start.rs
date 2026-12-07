@@ -66,15 +66,16 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::OnceLock;
 use std::vec::Vec;
-
+use crate::a::abort_step::AbortStep;
 impl<D, T, E, V, R, OE> EngineBuilder<D, T, E, V, R, OE>
 where
     D: Send + 'static,
     T: Send + Sync + 'static,
     E: Send + Sync + 'static,
-    V: Send + 'static,
+    V: AbortStep + Send + 'static,
     R: Send + 'static,
-    OE: Send + 'static, {
+    OE: Send + 'static,
+{
     /// The explicit start call: validates, wires, initializes. Consumes the builder.
     pub(crate) fn start(self) -> Result<Engine<D, T, E, V, R, OE>, EngineError> {
         if self.models.is_empty() {
@@ -254,17 +255,16 @@ where
             indexes: self.indexes,
             subengines: Mutex::new(subengines),
             deferred,
+            routes,
             pool: Mutex::new(Some(pool)),
             shutdown_done: Mutex::new(false),
         })
     }
 }
-
 pub(crate) enum JobEngine<D, T, E, V, R, OE> {
     Plain(SubengineFactory<D, T, E, V, R, OE>),
     Handle(HandleFactory<D, T, E, V, R, OE>),
 }
-
 pub(crate) fn build_worker_loop<X: ExpandStep + 'static>(
     routes: &Arc<Vec<SubengineHandle>>,
     completion: &Arc<GpuCompletion>,

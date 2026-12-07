@@ -26,7 +26,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-
 impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
     fn run(&self, lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
         let device = self.closer.device;
@@ -38,19 +37,40 @@ impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
             let input = match step_input(&step.step.node.input) {
                 Some(StepOutput::Device(input)) => input.clone(),
                 _ => {
-                    let outcome = catch_unwind(AssertUnwindSafe(|| {
-                        index_write_step(&self.store, &self.plans, self.dimension, &step)
-                    }))
-                    .unwrap_or_else(|payload| {
-                        Err(op_error(device, OperationKind::IndexWrite, panic_reason(payload.as_ref())))
-                    });
+                    let outcome = catch_unwind(
+                            AssertUnwindSafe(|| {
+                                index_write_step(
+                                    &self.store,
+                                    &self.plans,
+                                    self.dimension,
+                                    &step,
+                                )
+                            }),
+                        )
+                        .unwrap_or_else(|payload| {
+                            Err(
+                                op_error(
+                                    device,
+                                    OperationKind::IndexWrite,
+                                    panic_reason(payload.as_ref()),
+                                ),
+                            )
+                        });
                     self.closer.close(&mut step, outcome);
                     continue;
                 }
             };
-            let started = catch_unwind(AssertUnwindSafe(|| launch_index_write(self, lane, &step, &input)))
+            let started = catch_unwind(
+                    AssertUnwindSafe(|| launch_index_write(self, lane, &step, &input)),
+                )
                 .unwrap_or_else(|payload| {
-                    Err(op_error(device, OperationKind::IndexWrite, panic_reason(payload.as_ref())))
+                    Err(
+                        op_error(
+                            device,
+                            OperationKind::IndexWrite,
+                            panic_reason(payload.as_ref()),
+                        ),
+                    )
                 });
             match started {
                 Ok(pending) => {
@@ -71,7 +91,6 @@ impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
         batch.spans = launched_spans;
         Launch::Pending
     }
-
     fn collect(
         &self,
         _lane: &mut Lane,
@@ -83,7 +102,15 @@ impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
         for step in batch.tasks {
             let pending = lock(&self.pending).remove(&step.step.node.task_id);
             let outcome = match (pending, &result) {
-                (None, _) => Err(op_error(device, OperationKind::IndexWrite, "the write was not launched")),
+                (None, _) => {
+                    Err(
+                        op_error(
+                            device,
+                            OperationKind::IndexWrite,
+                            "the write was not launched",
+                        ),
+                    )
+                }
                 (Some(pending), Err(e)) => {
                     self.memory.gpu.abandon_kernel_slots(pending.slots);
                     self.workspace.release(pending.input);
@@ -97,12 +124,23 @@ impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
             log::warn!("index {}: synchronization pass failed: {e}", self.store.id);
         }
         for (mut step, outcome) in finished {
-            let hits = outcome.map(|entries| RamData::HitList(entries.into_iter().map(|id| (id, 0.0)).collect()));
+            let hits = outcome
+                .map(|entries| RamData::HitList(
+                    entries.into_iter().map(|id| (id, 0.0)).collect(),
+                ));
             self.closer.close(&mut step, hits);
         }
     }
+    fn discard(&self, batch: &ExecBatch<ResidentStep>) {
+        for step in &batch.tasks {
+            if let Some(pending) = lock(&self.pending).remove(&step.step.node.task_id) {
+                self.memory.gpu.abandon_kernel_slots(pending.slots);
+                drop(pending.tickets);
+                self.workspace.release(pending.input);
+            }
+        }
+    }
 }
-
 #[cfg(test)]
 #[path = "test/impl_batch_runner_for_gpu_index_write_runner.rs"]
 mod tests;

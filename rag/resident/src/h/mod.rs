@@ -1,3 +1,4 @@
+pub(crate) mod impl_gpu_completion_drain;
 pub(crate) mod attached_index;
 pub(crate) mod collector_chain;
 pub(crate) mod entry_kernel;

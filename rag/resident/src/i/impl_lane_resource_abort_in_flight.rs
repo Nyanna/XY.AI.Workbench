@@ -7,16 +7,24 @@ use crate::a::lock::lock;
 use std::marker::Send;
 use std::marker::Sync;
 use std::ops::DerefMut;
-
+use crate::f::finished_lane::FinishedLane;
 impl<M, P> GpuLaneResource<M, P>
 where
     P: BatchPayload,
-    M: BatchMeta + HasResourceRequirements + Send + Sync + 'static, {
-    /// Drops all batches in flight: claims become `Abandoned`, leases are released. Lanes stay
-    /// with `GpuCompletion`. Only valid once the device no longer reads the batch data
-    /// (shutdown after stream synchronisation). Returns the number of dropped batches.
-    pub(crate) fn abort_in_flight(&self) -> usize {
-        let records = std::mem::take(&mut *lock(&self.in_flight));
-        records.len()
+    M: BatchMeta + HasResourceRequirements + Send + Sync + 'static,
+{
+    /// Requires device synchronization. Returns the discarded payloads and returns the lane
+    /// to its slot; claims become Abandoned and batch-owned resources are released.
+    pub(crate) fn abort_in_flight(
+        &self,
+        finished: FinishedLane,
+    ) -> Result<Vec<P>, FinishedLane> {
+        let Some(record) = lock(&self.in_flight).remove(&finished.tag) else {
+            return Err(finished);
+        };
+        self.runner.discard(&record.batch);
+        let tasks = record.batch.tasks;
+        self.abandon(record.slot, finished.lane, record.claims, record.lease);
+        Ok(tasks)
     }
 }

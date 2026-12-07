@@ -12,15 +12,16 @@ use std::convert::From;
 use std::marker::Send;
 use std::marker::Sync;
 use std::sync::Arc;
-
+use crate::a::abort_step::AbortStep;
 impl<D, T, E, V, R, OE> Engine<D, T, E, V, R, OE>
 where
     D: Send + 'static,
     T: Send + Sync + 'static,
     E: Clone + Send + Sync + 'static,
-    V: From<EngineStep<D, E>> + Send + 'static,
+    V: AbortStep + From<EngineStep<D, E>> + Send + 'static,
     R: Send + 'static,
-    OE: Send + 'static, {
+    OE: Send + 'static,
+{
     /// Sink that pushes follow-up steps into the Engine's operations queues.
     pub(crate) fn sink(&self) -> Arc<StepSink<D, E>> {
         self.wiring.sink()

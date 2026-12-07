@@ -29,15 +29,17 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-
+use crate::a::abort_step::AbortStep;
+use crate::a::queue_kind::QueueKind;
 impl<D, T, E, V, R, OE> Engine<D, T, E, V, R, OE>
 where
     D: Send + 'static,
     T: Send + Sync + 'static,
     E: Send + Sync + 'static,
-    V: Send + 'static,
+    V: AbortStep + Send + 'static,
     R: Send + 'static,
-    OE: Send + 'static, {
+    OE: Send + 'static,
+{
     /// Ordered shutdown, idempotent, blocking. Ok = positive feedback.
     pub(crate) fn shutdown(&self) -> Result<ShutdownReport, EngineError> {
         let mut done = lock(&self.shutdown_done);
@@ -54,6 +56,35 @@ where
         drop(pool);
         let mut cancelled = 0;
         let mut failures: Vec<String> = Vec::new();
+        for mut lane in self.wiring.completion.drain() {
+            if let Err(error) = &lane.result {
+                failures
+                    .push(format!("synchronizing a GPU batch failed: {}", error.cause));
+            }
+            let mut routed = false;
+            for handle in self.routes.iter() {
+                match handle.on_aborted(lane) {
+                    Ok(()) => {
+                        routed = true;
+                        break;
+                    }
+                    Err(unhandled) => lane = unhandled,
+                }
+            }
+            if !routed {
+                failures.push("a GPU lane has no abort route".to_string());
+            }
+        }
+        for kind in [QueueKind::Cpu, QueueKind::Gpu, QueueKind::Shared] {
+            let queue = self.wiring.ops_queue(kind);
+            while let Some(mut claim) = queue.take() {
+                if let Some(mut step) = claim.take_payload() {
+                    if catch_unwind(AssertUnwindSafe(|| step.abort_step())).is_err() {
+                        failures.push("aborting an operation panicked".to_string());
+                    }
+                }
+            }
+        }
         while let Some(mut claim) = self.processor.task_queue().take() {
             if let Some(task) = claim.take_payload() {
                 match catch_unwind(AssertUnwindSafe(|| task.cancel())) {

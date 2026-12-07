@@ -124,3 +124,7 @@ pub(crate) mod start_with;
 pub(crate) mod trio_engine;
 #[path = "impl_engine_builder_workers/wait_until_engine.rs"]
 pub(crate) mod wait_until_engine;
+#[path = "impl_engine_builder_workers/shutdown_aborts_waiting_operations.rs"]
+mod shutdown_aborts_waiting_operations;
+#[path = "impl_engine_builder_workers/shutdown_rejects_late_followups.rs"]
+mod shutdown_rejects_late_followups;

@@ -11,9 +11,11 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::atomic::Ordering;
-
+use crate::a::lock::lock;
+use crate::a::claimed::CLAIMED;
 impl<D, T, E> Task<D, T, E> {
     pub(crate) fn complete(&self, result: Result<T, E>) -> Result<(), CompleteError> {
+        let guard = lock(&self.inner.payload);
         let observed = self.state();
         if observed != TaskState::Claimed {
             warn!("complete rejected: task is {observed:?}, expected Claimed");
@@ -27,7 +29,14 @@ impl<D, T, E> Task<D, T, E> {
             debug_assert!(false, "task completed more than once");
             return Err(CompleteError::NotClaimed(TaskState::Completed));
         }
-        self.inner.state.store(COMPLETED, Ordering::Release);
+        if let Err(raw) = self
+            .inner
+            .state
+            .compare_exchange(CLAIMED, COMPLETED, Ordering::Release, Ordering::Acquire)
+        {
+            return Err(CompleteError::NotClaimed(TaskState::from_raw(raw)));
+        }
+        drop(guard);
         self.inner.notifier.notify_all();
         debug!("task completed");
         Ok(())

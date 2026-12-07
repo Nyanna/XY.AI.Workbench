@@ -112,6 +112,7 @@ pub(crate) mod impl_load_manager_touch_segment;
 pub(crate) mod impl_materialized_handle;
 pub(crate) mod impl_materialized_is_device;
 pub(crate) mod impl_materialized_is_host;
+pub(crate) mod impl_task_abort;
 pub(crate) mod impl_materialized_tensor;
 pub(crate) mod impl_measure_config_deviation_config;
 pub(crate) mod impl_model_registry_encoder_resource;

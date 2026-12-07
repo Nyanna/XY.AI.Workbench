@@ -34,7 +34,6 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
-
 impl<D, T, E, V, R, OE> FollowUpSink<OpMeta, EnginePayload<D, E>>
 for EngineSink<D, T, E, V, R, OE>
 where
@@ -43,8 +42,13 @@ where
     E: Clone + Send + Sync + 'static,
     V: From<EngineStep<D, E>> + Send + 'static,
     R: Send + 'static,
-    OE: Send + 'static, {
+    OE: Send + 'static,
+{
     fn submit(&self, placement: Option<OpMeta>, mut payload: EnginePayload<D, E>) {
+        if payload.context().is_cancelled() {
+            payload.abort();
+            return;
+        }
         let (Some(me), Some(planner)) = (self.me.upgrade(), self.planner.upgrade()) else {
             log::debug!("engine sink: engine gone, follow-up step dropped");
             return;
@@ -83,7 +87,6 @@ where
         self.topology.notify_push();
     }
 }
-
 fn queue_slot(kind: QueueKind) -> usize {
     match kind {
         QueueKind::Cpu => 0,

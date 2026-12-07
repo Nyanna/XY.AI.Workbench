@@ -99,6 +99,7 @@ pub(crate) mod impl_single_flight_in_flight;
 pub(crate) mod impl_single_flight_is_in_flight;
 pub(crate) mod impl_single_flight_join_or_start;
 pub(crate) mod impl_single_flight_keys_in_flight;
+pub(crate) mod impl_step_payload_abort;
 pub(crate) mod impl_staging_ring_acquire;
 pub(crate) mod impl_step_payload_context;
 pub(crate) mod impl_step_payload_finish;

@@ -216,6 +216,14 @@ pub(crate) mod run_log;
 pub(crate) mod test_meta_lane;
 #[path = "impl_notification_topology_new/test_payload.rs"]
 pub(crate) mod test_payload;
+#[path = "impl_notification_topology_new/idle_expansion.rs"]
+mod idle_expansion;
+#[path = "impl_notification_topology_new/shutdown_finishes_only_the_current_cpu_batch.rs"]
+mod shutdown_finishes_only_the_current_cpu_batch;
+#[path = "impl_notification_topology_new/gpu_shutdown_waits_before_abandoning_claims.rs"]
+mod gpu_shutdown_waits_before_abandoning_claims;
+#[path = "impl_notification_topology_new/lane_feeds.rs"]
+pub(crate) mod lane_feeds;
 #[path = "impl_notification_topology_new/test_runner.rs"]
 pub(crate) mod test_runner;
 #[path = "impl_notification_topology_new/tk_.rs"]

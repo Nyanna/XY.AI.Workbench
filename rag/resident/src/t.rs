@@ -1,3 +1,4 @@
+pub(crate) mod gpu_aborted_router;
 pub(crate) mod batch_info_for;
 pub(crate) mod batch_key_for;
 pub(crate) mod build_cpu_handle;

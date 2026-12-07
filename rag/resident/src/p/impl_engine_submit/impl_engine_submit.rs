@@ -18,15 +18,16 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::PoisonError;
-
+use crate::a::abort_step::AbortStep;
 impl<D, T, E, V, R, OE> Engine<D, T, E, V, R, OE>
 where
     D: Send + 'static,
     T: Send + Sync + 'static,
     E: Send + Sync + 'static,
-    V: Send + 'static,
+    V: AbortStep + Send + 'static,
     R: Send + 'static,
-    OE: Send + 'static, {
+    OE: Send + 'static,
+{
     pub(crate) fn submit(
         &self,
         data: D,

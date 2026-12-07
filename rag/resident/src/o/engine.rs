@@ -14,13 +14,14 @@ use std::option::Option;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-
+use crate::a::abort_step::AbortStep;
+use crate::j::subengine_handle::SubengineHandle;
 pub(crate) struct Engine<D, T, E, V, R, OE>
 where
     D: Send + 'static,
     T: Send + Sync + 'static,
     E: Send + Sync + 'static,
-    V: Send + 'static,
+    V: AbortStep + Send + 'static,
     R: Send + 'static,
     OE: Send + 'static,
 {
@@ -32,6 +33,7 @@ where
     pub(crate) indexes: Vec<(IndexId, Arc<dyn Index>)>,
     pub(crate) subengines: Mutex<Vec<Arc<dyn Subengine>>>,
     pub(crate) deferred: Vec<Arc<DeferredSubengine>>,
+    pub(crate) routes: Arc<Vec<SubengineHandle>>,
     pub(crate) pool: Mutex<Option<WorkerPool>>,
     pub(crate) shutdown_done: Mutex<bool>,
 }

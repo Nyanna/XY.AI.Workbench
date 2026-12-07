@@ -128,6 +128,20 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
             self.closer.close(&mut step, outcome.map(RamData::ScoredHitResult));
         }
     }
+    fn discard(&self, batch: &ExecBatch<ResidentStep>) {
+        let mut completed = 0;
+        for step in &batch.tasks {
+            if let Some(pending) = lock(&self.pending).remove(&step.step.node.task_id) {
+                self.workspace.release(pending.region);
+                completed += 1;
+            }
+        }
+        let mut in_flight = lock(&self.in_flight);
+        *in_flight = in_flight.saturating_sub(completed);
+        if *in_flight == 0 {
+            close_gap(self);
+        }
+    }
 }
 #[cfg(test)]
 #[path = "test/impl_batch_runner_for_gpu_score_runner.rs"]
