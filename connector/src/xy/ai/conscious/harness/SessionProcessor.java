@@ -16,6 +16,7 @@ import com.fasterxml.jackson.databind.node.TextNode;
 import xy.ai.conscious.commands.Command;
 import xy.ai.conscious.commands.CommandRegistry;
 import xy.ai.conscious.connector.claudecode.YamlRenderer;
+import xy.ai.conscious.connector.mcp.MCPClient;
 import xy.ai.conscious.core.IEditorInterface;
 import xy.ai.conscious.model.AIAnswer;
 
@@ -295,20 +296,20 @@ public class SessionProcessor<M> implements ISessionIncludeProcessor<M> {
     return i;
   }
 
-  private JsonNode reasonLast(JsonNode arguments) {
-    if (!(arguments instanceof ObjectNode) || !arguments.has("reason"))
+  private JsonNode reasonAsLast(JsonNode arguments) {
+    if (!(arguments instanceof ObjectNode) || !arguments.has(MCPClient.MCPC_REASON_ARGUMENT))
       return arguments;
     ObjectNode src = (ObjectNode) arguments;
     ObjectNode ordered = JsonNodeFactory.instance.objectNode();
-    JsonNode reason = src.get("reason");
+    JsonNode reason = src.get(MCPClient.MCPC_REASON_ARGUMENT);
     @SuppressWarnings("deprecation")
     Iterator<Map.Entry<String, JsonNode>> fields = src.fields();
     while (fields.hasNext()) {
       Map.Entry<String, JsonNode> entry = fields.next();
-      if (!"reason".equals(entry.getKey()))
+      if (!MCPClient.MCPC_REASON_ARGUMENT.equals(entry.getKey()))
         ordered.set(entry.getKey(), entry.getValue());
     }
-    ordered.set("reason", reason);
+    ordered.set(MCPClient.MCPC_REASON_ARGUMENT, reason);
     return ordered;
   }
 
@@ -317,7 +318,7 @@ public class SessionProcessor<M> implements ISessionIncludeProcessor<M> {
     if (range == null)
       return start;
     JsonNode node = readYaml(lines, range);
-    out.add(call.toolCall(new ToolCall(node.path("id").asText(""), node.path("tool").asText(""), reasonLast(node.path("arguments")))));
+    out.add(call.toolCall(new ToolCall(node.path("id").asText(""), node.path("tool").asText(""), reasonAsLast(node.path("arguments")))));
     return range[1] + 1;
   }
 

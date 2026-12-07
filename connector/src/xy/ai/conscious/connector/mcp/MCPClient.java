@@ -28,6 +28,7 @@ import xy.ai.conscious.core.LOG;
  * and tool cache live 1:1 in this instance; no shared manager.
  */
 public class MCPClient {
+	public static final String MCPC_REASON_ARGUMENT = "reason";
 	private static final String SERVER_URL = "http://localhost:9093/mcp";
 	private static final String PROTOCOL_VERSION = "2025-06-18";
 	private static final Duration TIMEOUT = Duration.ofSeconds(300);
@@ -79,7 +80,7 @@ public class MCPClient {
 		ObjectNode call = mapper.createObjectNode();
 		call.put("tool", name);
 		ObjectNode args = arguments != null && arguments.isObject() ? ((ObjectNode) arguments).deepCopy() : mapper.createObjectNode();
-		args.remove("reason");
+		args.remove(MCPC_REASON_ARGUMENT);
 		call.set("arguments", args);
 		return yaml.toYamlBlock(call);
 	}

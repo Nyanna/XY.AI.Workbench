@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import xy.ai.conscious.autoapprove.ApprovalItem;
 import xy.ai.conscious.autoapprove.AutoApprover;
 import xy.ai.conscious.autoapprove.Decision;
+import xy.ai.conscious.connector.mcp.MCPClient;
 import xy.ai.conscious.harness.PromptHandler;
 import xy.ai.workbench.Activator;
 import org.eclipse.ui.ISharedImages;
@@ -360,7 +361,7 @@ public class AutoApprovePanel extends ViewPart {
     };
     String tool = item == null ? "-" : isResult ? "Result" : item.tool();
     String detail = item == null ? "" : isResult ? text(item.result()).replaceAll("[\\[\\]{}\\r\\n\\t\"]", "") : text(item.arguments());
-    String reason = item == null || isResult ? "" : oneLine(item.arguments().path("reason").asText(""));
+    String reason = item == null || isResult ? "" : oneLine(item.arguments().path(MCPClient.MCPC_REASON_ARGUMENT).asText(""));
     String line = fit(d.sessionId(), SESSION_WIDTH) + " | " + fit(action, ACTION_WIDTH) + " | " + fit(tool, TOOL_WIDTH) + " | " + pad(Integer.toString(d.answerLength()), CHARS_WIDTH);
     if (reason.length() > 0)
       line += " | " + reason + ":   " + shorten(detail, DETAIL_MAX);
@@ -377,7 +378,7 @@ public class AutoApprovePanel extends ViewPart {
       JsonNode results = item.result().path("structuredContent").path("results");
       return join(d.reason(), pretty(results.isMissingNode() ? item.result() : results));
     }
-    String reason = item.arguments().path("reason").asText("");
+    String reason = item.arguments().path(MCPClient.MCPC_REASON_ARGUMENT).asText("");
     return join(reason.isBlank() ? d.reason() : reason, pretty(item.arguments()));
   }
 

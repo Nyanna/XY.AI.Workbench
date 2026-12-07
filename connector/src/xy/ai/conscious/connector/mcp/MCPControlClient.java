@@ -42,7 +42,7 @@ public class MCPControlClient {
       Iterator<Map.Entry<String, JsonNode>> it = props.fields();
       while (it.hasNext()) {
         Map.Entry<String, JsonNode> e = it.next();
-        if ("reason".equals(e.getKey()))
+        if (MCPClient.MCPC_REASON_ARGUMENT.equals(e.getKey()))
           continue;
         appendProperty(argsBody, e.getKey(), e.getValue(), required.contains(e.getKey()));
       }
@@ -122,8 +122,8 @@ public class MCPControlClient {
   public JsonNode fillReason(JsonNode tool, JsonNode arguments) {
     ObjectNode args = arguments != null && arguments.isObject() ? (ObjectNode) arguments : JsonUtil.mapper().createObjectNode();
     JsonNode props = tool == null ? null : tool.path("inputSchema").path("properties");
-    if (props != null && props.has("reason") && !args.has("reason"))
-      args.put("reason", "");
+    if (props != null && props.has(MCPClient.MCPC_REASON_ARGUMENT) && !args.has(MCPClient.MCPC_REASON_ARGUMENT))
+      args.put(MCPClient.MCPC_REASON_ARGUMENT, "");
     return args;
   }
 
