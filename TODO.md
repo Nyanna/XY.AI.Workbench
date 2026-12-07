@@ -1,7 +1,5 @@
 # TODO
 
-- Automarker Tokenmessung für ruling. Basiert auf results meldungen
-
 - MCP Proxy für rustrover dynamisch anlegen können mit allen zielparametern wie script
   - direkt json als argumente übergeben
   - dynamischen schemavalidierung beim proxy

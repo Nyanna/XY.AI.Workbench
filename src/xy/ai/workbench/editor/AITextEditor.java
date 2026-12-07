@@ -27,12 +27,16 @@ import xy.ai.workbench.editor.drag.IncludeDropSupport;
 import xy.ai.workbench.editor.intern.OffsetRulerColumn;
 import xy.ai.workbench.editor.intern.IdleMeasurement;
 import org.eclipse.swt.widgets.Event;
+import xy.ai.workbench.Activator;
+import xy.ai.conscious.harness.PromptHandler;
+import xy.ai.workbench.editor.intern.TokenFactorTracker;
 
 public class AITextEditor extends TextEditor {
   private static final int LIMIT = 512 * 1024;
   private static final int WHEEL_SCROLL_LINES = 6;
   private boolean rulerVisible = true;
   private final EditorManager manager = new EditorManager();
+  private final TokenFactorTracker tokenFactor = new TokenFactorTracker(this::absoluteFilePath, this::documentLength);
   private MarkdownOutlinePage outlinePage;
 
   public AITextEditor() {
@@ -60,6 +64,9 @@ public class AITextEditor extends TextEditor {
       widget.addCaretListener(evt -> handleCaretMoved(evt.caretOffset));
     if (getSourceViewer() != null && getSourceViewer().getTextWidget() instanceof StyledText widget)
       widget.addListener(SWT.MouseWheel, evt -> handleMouseWheel(widget, evt));
+    PromptHandler handler = Activator.getDefault().promptHandler;
+    if (handler != null)
+      handler.addAnswerObs(tokenFactor);
   }
 
   /**
@@ -92,6 +99,9 @@ public class AITextEditor extends TextEditor {
 
   @Override
   public void dispose() {
+    PromptHandler handler = Activator.getDefault().promptHandler;
+    if (handler != null)
+      handler.removeAnswerObs(tokenFactor);
     manager.uninstall();
     super.dispose();
   }
@@ -145,6 +155,22 @@ public class AITextEditor extends TextEditor {
     return null;
   }
 
+  private String absoluteFilePath() {
+    IEditorInput input = getEditorInput();
+    if (input instanceof IFileEditorInput fileInput) {
+      IPath location = fileInput.getFile().getLocation();
+      return location == null ? null : location.toFile().getAbsolutePath();
+    }
+    if (input instanceof IURIEditorInput uriInput && "file".equals(uriInput.getURI().getScheme()))
+      return Path.of(uriInput.getURI()).toFile().getAbsolutePath();
+    return null;
+  }
+
+  private int documentLength() {
+    IDocument doc = manager.getDocument();
+    return doc == null ? 0 : doc.getLength();
+  }
+
   private class ManagerListener implements IManagerListener {
 
     @Override
@@ -177,9 +203,9 @@ public class AITextEditor extends TextEditor {
 
   @Override
   protected IVerticalRulerColumn createLineNumberRulerColumn() {
-    fLineNumberRulerColumn = new OffsetRulerColumn();
-    Display display = getSourceViewer().getTextWidget().getDisplay();
-    fLineNumberRulerColumn.setBackground(display.getSystemColor(SWT.COLOR_GRAY));
+    OffsetRulerColumn ruler = new OffsetRulerColumn();
+    ruler.setTokenFactor(tokenFactor::factor);
+    fLineNumberRulerColumn = ruler;
     initializeLineNumberRulerColumn(fLineNumberRulerColumn);
     return fLineNumberRulerColumn;
   }

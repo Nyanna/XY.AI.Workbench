@@ -11,6 +11,12 @@ import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.SWT;
+import java.util.function.DoubleSupplier;
+import org.eclipse.jface.text.source.CompositeRuler;
+import org.eclipse.swt.graphics.Color;
+import org.eclipse.swt.graphics.RGB;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 
 /**
  * Ruler column that labels every {@link #INTERVAL} characters instead of every
@@ -20,13 +26,38 @@ import org.eclipse.swt.SWT;
 public class OffsetRulerColumn extends LineNumberRulerColumn {
   public static final int INTERVAL = 1000;
   /**
-   * Estimated characters per token.
+   * Default and lower bound of the estimated characters per token.
    */
-  public static final double TOKEN_FACTOR = 1.25;
+  public static final double DEFAULT_TOKEN_FACTOR = 1.25;
+  private DoubleSupplier tokenFactor = () -> DEFAULT_TOKEN_FACTOR;
+  private static final RGB RULER_BACKGROUND = new RGB(236, 236, 236);
+  private static final RGB TOKEN_BACKGROUND = new RGB(255, 205, 205);
+  private Color tokenBackground;
+
+  @Override
+  public Control createControl(CompositeRuler parentRuler, Composite parentControl) {
+    Control control = super.createControl(parentRuler, parentControl);
+    Display display = control.getDisplay();
+    Color rulerBackground = new Color(display, RULER_BACKGROUND);
+    tokenBackground = new Color(display, TOKEN_BACKGROUND);
+    setBackground(rulerBackground);
+    control.addDisposeListener(e -> {
+      rulerBackground.dispose();
+      tokenBackground.dispose();
+    });
+    return control;
+  }
+
+  public void setTokenFactor(DoubleSupplier tokenFactor) {
+    this.tokenFactor = tokenFactor;
+  }
+
   /**
-   * Offset distance between two token labels ({@code INTERVAL * TOKEN_FACTOR}).
+   * Offset distance between two token labels ({@code INTERVAL * token factor}).
    */
-  private static final int TOKEN_INTERVAL = (int) Math.round(INTERVAL * TOKEN_FACTOR);
+  private int tokenInterval() {
+    return (int) Math.round(INTERVAL * Math.max(DEFAULT_TOKEN_FACTOR, tokenFactor.getAsDouble()));
+  }
 
   @Override
   protected int computeNumberOfDigits() {
@@ -50,9 +81,10 @@ public class OffsetRulerColumn extends LineNumberRulerColumn {
       return;
     String label;
     boolean token;
-    int tokenMark = firstMark(start, TOKEN_INTERVAL);
+    int tokenInterval = tokenInterval();
+    int tokenMark = firstMark(start, tokenInterval);
     if (tokenMark < end) {
-      label = Integer.toString(tokenMark / TOKEN_INTERVAL);
+      label = Integer.toString(tokenMark / tokenInterval);
       token = true;
     } else {
       int mark = firstMark(start, INTERVAL);
@@ -65,12 +97,17 @@ public class OffsetRulerColumn extends LineNumberRulerColumn {
     FontMetrics fm = gc.getFontMetrics();
     int bias = Math.max(0, widget.getBaseline(widgetStart) - (fm.getAscent() + fm.getLeading()));
     int x = Math.max(0, getWidth() - extent.x);
-    if (token)
+    Color background = gc.getBackground();
+    if (token) {
+      gc.setBackground(tokenBackground);
+      gc.fillRectangle(0, y + widget.getLineVerticalIndent(widgetLine), getWidth(), widget.getLineHeight(widgetStart));
       gc.setForeground(display.getSystemColor(SWT.COLOR_LINK_FOREGROUND));
+    }
     try {
       gc.drawString(label, x, y + bias + widget.getLineVerticalIndent(widgetLine), true);
     } finally {
       gc.setForeground(display.getSystemColor(SWT.COLOR_DARK_GRAY));
+      gc.setBackground(background);
     }
   }
 
