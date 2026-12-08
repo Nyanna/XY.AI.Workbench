@@ -125,14 +125,11 @@ class StreamableHttpHandler(BaseHTTPRequestHandler):
         self.server.logger.debug('%s - %s', self.address_string(), fmt % args)
 
     def handle_one_request(self) -> None:
-        """# The client may reset the connection at any point."""
-        '# ``BaseHTTPRequestHandler`` does not guard against this, so it would'
-        '# otherwise bubble up as an unhandled exception in the request thread.'
         try:
             super().handle_one_request()
-        except ConnectionResetError as exc:
-            logger.debug('Connection reset by peer while handling request: %s', exc)
+        except (BrokenPipeError, ConnectionResetError) as exc:
             self.close_connection = True
+            logger.debug('Client disconnected while handling request: %s', exc)
     '# noqa: N802'
 
     def do_POST(self) -> None:
@@ -388,15 +385,12 @@ class StreamableHttpHandler(BaseHTTPRequestHandler):
             self.send_header(self.config.session_header, session_id)
 
     def _send_json(self, status: HTTPStatus, body: bytes, session_id: str | None) -> None:
-        try:
-            self.send_response(status)
-            self.send_header('Content-Type', 'application/json')
-            self.send_header('Content-Length', str(len(body)))
-            self._base_headers(session_id)
-            self.end_headers()
-            self.wfile.write(body)
-        except ConnectionResetError as exc:
-            logger.debug('Client disconnected before response could be sent: %s', exc)
+        self.send_response(status)
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Content-Length', str(len(body)))
+        self._base_headers(session_id)
+        self.end_headers()
+        self.wfile.write(body)
 
     def _send_accepted(self, session_id: str | None) -> None:
         self._send_empty(HTTPStatus.ACCEPTED, session_id)
