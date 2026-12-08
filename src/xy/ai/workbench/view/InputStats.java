@@ -4,12 +4,15 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
+
 import xy.ai.conscious.api.IActiveEditor;
 import xy.ai.conscious.core.ConfigManager;
 import xy.ai.conscious.core.InputMode;
 import xy.ai.workbench.ActiveEditorListener;
 import java.util.EnumSet;
 import java.util.Set;
+
+import org.eclipse.jface.text.BadLocationException;
 import org.eclipse.swt.widgets.Display;
 
 public class InputStats {
@@ -40,7 +43,7 @@ public class InputStats {
       obs.accept(inputStats);
   }
 
-  private String getInput(InputMode mode) {
+  private String getInput(InputMode mode) throws BadLocationException{
     switch(mode) {
       case SystemPrompt:
         StringBuffer systemPrompt = new StringBuffer();
@@ -64,10 +67,13 @@ public class InputStats {
     if (mode == InputMode.Tools) {
       String[] tools = cfg.getEnabledTools();
       inputStats[mode.ordinal()] = tools != null ? tools.length : 0;
-    } else {
-      String input = getInput(mode);
-      inputStats[mode.ordinal()] = input != null ? input.length() : -1;
-    }
+    } else
+		try {
+			String input = getInput(mode);
+			inputStats[mode.ordinal()] = input != null ? input.length() : -1;
+		} catch (BadLocationException e) {
+			// ignore
+		}
   }
 
   private void notifyObservers() {
