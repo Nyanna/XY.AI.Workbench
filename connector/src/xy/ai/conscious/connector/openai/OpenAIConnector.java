@@ -267,7 +267,7 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
   public OpenAIResponse executeRequest(OpenAIRequest req, IProgress mon) {
     String keys = req.getPrompt().config.keys;
     boolean oauth = OpenAIBearerResolver.isOAuth(keys);
-    var client = new OpenAIResponsesClient(BASE_URL, resolveBearer(keys), oauth, req.getPrompt().sessionId());
+    var client = new OpenAIResponsesClient(BASE_URL, resolveBearer(keys), oauth, req.getPrompt().sessionId(), mon);
     Responses resp = client.createResponse(req.request);
     return new OpenAIResponse(resp, req.getID());
   }

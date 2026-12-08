@@ -13,6 +13,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import xy.ai.conscious.connector.openapi.openai.BatchesResponsesClientImpl;
 import xy.ai.conscious.connector.openapi.openai.request.responses.post.json.AllOfBody;
 import xy.ai.conscious.connector.openapi.openai.responses.Responses;
+import xy.ai.conscious.api.IExecutor.IProgress;
 
 /**
  * Responses client that authenticates with a bearer token and, if requested, consumes the
@@ -23,12 +24,14 @@ class OpenAIResponsesClient extends BatchesResponsesClientImpl {
   private final String bearer;
   private final boolean stream;
   private final String sessionId;
+  private final IProgress progress;
 
-  OpenAIResponsesClient(String baseUrl, String bearer, boolean stream, String sessionId) {
+  OpenAIResponsesClient(String baseUrl, String bearer, boolean stream, String sessionId, IProgress progress) {
     super(baseUrl);
     this.bearer = bearer;
     this.stream = stream;
     this.sessionId = sessionId;
+    this.progress = progress;
   }
 
   @Override
@@ -50,16 +53,17 @@ class OpenAIResponsesClient extends BatchesResponsesClientImpl {
       try (Stream<String> lines = http.body()) {
         if (http.statusCode() != 200)
           return Responses.from(lines.collect(Collectors.joining("\n")), http.statusCode(), http.headers().firstValue("Content-Type").orElse(null));
-        return Responses.from(fold(lines).toString(), 200, "application/json");
+        return Responses.from(fold(lines, progress).toString(), 200, "application/json");
       }
     } catch (IOException | InterruptedException e) {
       throw new RuntimeException("request failed: createResponse", e);
     }
   }
 
-  private static JsonNode fold(Stream<String> lines) {
+  private static JsonNode fold(Stream<String> lines, IProgress progress) {
     ArrayNode items = MAPPER.createArrayNode();
     JsonNode finalResponse = null;
+    String lastTaskName = null;
     for (var it = lines.iterator(); it.hasNext(); ) {
       String line = it.next();
       if (!line.startsWith("data:"))
@@ -73,7 +77,15 @@ class OpenAIResponsesClient extends BatchesResponsesClientImpl {
       } catch (IOException e) {
         throw new RuntimeException("invalid stream event: " + data, e);
       }
-      switch(event.path("type").asText()) {
+      String type = event.path("type").asText();
+      if (progress != null && !type.isBlank()) {
+        String taskName = streamTaskName(type, event);
+        if (!taskName.equals(lastTaskName)) {
+          progress.setTaskName(taskName);
+          lastTaskName = taskName;
+        }
+      }
+      switch(type) {
         case "response.output_item.done":
           items.add(event.path("item"));
           break;
@@ -100,5 +112,25 @@ class OpenAIResponsesClient extends BatchesResponsesClientImpl {
     if (result.path("output").isEmpty())
       result.set("output", items);
     return result;
+  }
+
+  private static String streamTaskName(String type, JsonNode event) {
+    String detail = switch(type) {
+      case "response.output_text.delta", "response.refusal.delta", "response.reasoning_summary_text.delta" ->
+        event.path("delta").asText("");
+      case "response.output_item.added", "response.output_item.done" ->
+        {
+          JsonNode item = event.path("item");
+          yield item.path("name").asText(item.path("type").asText(""));
+        }
+      case "error" ->
+        event.path("code").asText("");
+      default ->
+        "";
+    };
+    detail = detail.replaceAll("[\\p{Cc}\\p{Zl}\\p{Zp}]+", " ").strip();
+    String label = "OpenAI: " + type + (detail.isEmpty() ? "" : " — " + detail);
+    int maxLength = 120;
+    return label.codePointCount(0, label.length()) > maxLength ? label.substring(0, label.offsetByCodePoints(0, maxLength - 1)) + "…" : label;
   }
 }

@@ -89,7 +89,7 @@ public class CCConnector implements IAIConnector<CCRequest, CCResponse> {
 
   @Override
   public CCResponse executeRequest(CCRequest req, IProgress mon) {
-    IProgress sub = mon.setTask("Executing prompt", 2);
+    IProgress sub = mon.setTask(String.format("CCCon: prompt [%s]", req.getID()), 2);
     CCSession session = null;
     TimeStats ts = new TimeStats();
     ts.start();
