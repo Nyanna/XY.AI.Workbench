@@ -32,7 +32,7 @@ public class MCPClient {
   public static final String MCPC_REASON_ARGUMENT = "reason";
   private static final String SERVER_URL = "http://localhost:9093/mcp";
   private static final String PROTOCOL_VERSION = "2025-06-18";
-  private static final Duration TIMEOUT = Duration.ofSeconds(300);
+  private static final Duration TIMEOUT = Duration.ofSeconds(600);
   private static final String ALL_TOOLS = "all";
 
   /**
