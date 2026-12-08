@@ -89,7 +89,9 @@ fn ingests_multiple_batches_with_exact_meta_and_replaces_the_same_ids() {
                 (chunk * text.len()) as u64, byte_end : ((chunk + 1) * text.len()) as
                 u64, line_start : chunk as u32 + 1, line_end : chunk as u32 + 2, chunk :
                 chunk as u32, file_len : stat.len(), mtime_secs : stat.modified()
-                .unwrap().duration_since(UNIX_EPOCH).unwrap().as_secs() as i64, }
+                .unwrap().duration_since(UNIX_EPOCH).unwrap().as_secs() as i64,
+                mtime_nanos : Some(stat.modified().unwrap().duration_since(UNIX_EPOCH)
+                .unwrap().subsec_nanos()), }
             );
         }
     }

@@ -1,6 +1,5 @@
 use crate::t::chunk_meta::ChunkMeta;
-use proptest::prelude::any;
-use proptest::prelude::proptest;
+use proptest::prelude::*;
 
 proptest! {
     #[test]
@@ -14,6 +13,7 @@ proptest! {
         chunk in any::<u32>(),
         file_len in any::<u64>(),
         mtime_secs in any::<i64>(),
+        mtime_nanos in proptest::option::of(0..1_000_000_000u32),
     ) {
         let meta = ChunkMeta {
             path,
@@ -25,6 +25,7 @@ proptest! {
             chunk,
             file_len,
             mtime_secs,
+            mtime_nanos,
         };
         assert_eq!(ChunkMeta::decode(&meta.encode()), Ok(meta));
     }

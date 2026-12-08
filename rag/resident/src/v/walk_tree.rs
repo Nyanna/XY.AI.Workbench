@@ -2,51 +2,63 @@ use crate::t::resident_error::ResidentError;
 use crate::t::tree_filter::TreeFilter;
 use crate::v::source_file::SourceFile;
 use std::collections::HashSet;
-use std::fs::{self, File, Metadata, ReadDir};
 use std::io::{self, Read};
 use std::path::{self, Path, PathBuf};
-use std::time::UNIX_EPOCH;
-
 const BINARY_PROBE_BYTES: usize = 8 * 1024;
-
-pub(crate) fn walk_tree(root: &Path, filter: &TreeFilter) -> Result<Vec<SourceFile>, ResidentError> {
+pub(crate) fn walk_tree(
+    root: &Path,
+    filter: &TreeFilter,
+) -> Result<Vec<SourceFile>, ResidentError> {
     let mut files = Vec::new();
-    visit_tree(root, filter, |file, _| {
-        files.push(file);
-        Ok(())
-    })?;
+    visit_tree(
+        root,
+        filter,
+        |file, _| {
+            files.push(file);
+            Ok(())
+        },
+    )?;
     Ok(files)
 }
-
 /// Visits readable text files and returns the number of skipped file candidates.
 pub(crate) fn visit_tree(
     root: &Path,
     filter: &TreeFilter,
     mut visit: impl FnMut(SourceFile, String) -> Result<(), ResidentError>,
 ) -> Result<usize, ResidentError> {
-    let root_error = |source| ResidentError::Io { path: root.to_path_buf(), source };
+    let root_error = |source| ResidentError::Io {
+        path: root.to_path_buf(),
+        source,
+    };
     let absolute = path::absolute(root).map_err(root_error)?;
     let meta = fs::symlink_metadata(&absolute).map_err(root_error)?;
     if !(meta.is_dir() || (meta.is_symlink() && filter.follow_symlinks)) {
-        return Err(root_error(io::Error::new(io::ErrorKind::InvalidInput, "expected a directory")));
+        return Err(
+            root_error(
+                io::Error::new(io::ErrorKind::InvalidInput, "expected a directory"),
+            ),
+        );
     }
     let dirs = fs::read_dir(&absolute).map_err(root_error)?;
     let mut visited = HashSet::new();
     if filter.follow_symlinks {
         visited.insert(fs::canonicalize(&absolute).map_err(root_error)?);
     }
-    let mut walker = TreeWalker { filter, visited, skipped: 0, visit: &mut visit };
+    let mut walker = TreeWalker {
+        filter,
+        visited,
+        skipped: 0,
+        visit: &mut visit,
+    };
     walker.directory(dirs, Path::new(""), Some(root))?;
     Ok(walker.skipped)
 }
-
 struct TreeWalker<'a, F> {
     filter: &'a TreeFilter,
     visited: HashSet<PathBuf>,
     skipped: usize,
     visit: &'a mut F,
 }
-
 impl<F: FnMut(SourceFile, String) -> Result<(), ResidentError>> TreeWalker<'_, F> {
     fn directory(
         &mut self,
@@ -58,10 +70,17 @@ impl<F: FnMut(SourceFile, String) -> Result<(), ResidentError>> TreeWalker<'_, F
         for entry in entries {
             match entry {
                 Ok(entry) => children.push(entry),
-                Err(source) => match root {
-                    Some(path) => return Err(ResidentError::Io { path: path.to_path_buf(), source }),
-                    None => self.skipped += 1,
-                },
+                Err(source) => {
+                    match root {
+                        Some(path) => {
+                            return Err(ResidentError::Io {
+                                path: path.to_path_buf(),
+                                source,
+                            });
+                        }
+                        None => self.skipped += 1,
+                    }
+                }
             }
         }
         children.sort_unstable_by_key(|entry| entry.file_name());
@@ -93,8 +112,10 @@ impl<F: FnMut(SourceFile, String) -> Result<(), ResidentError>> TreeWalker<'_, F
                 }
                 if self.filter.follow_symlinks {
                     match fs::canonicalize(&abs) {
-                        Ok(canonical) if !self.visited.insert(canonical.clone()) => continue,
-                        Ok(_) => (),
+                        Ok(canonical) if !self.visited.insert(canonical.clone()) => {
+                            continue;
+                        }
+                        Ok(_) => {}
                         Err(_) => {
                             self.skipped += 1;
                             continue;
@@ -118,16 +139,22 @@ impl<F: FnMut(SourceFile, String) -> Result<(), ResidentError>> TreeWalker<'_, F
         Ok(())
     }
 }
-
-fn read_source(abs_path: PathBuf, rel: &Path, filter: &TreeFilter) -> Option<(SourceFile, String)> {
+fn read_source(
+    abs_path: PathBuf,
+    rel: &Path,
+    filter: &TreeFilter,
+) -> Option<(SourceFile, String)> {
     if !filter.extensions.is_empty() {
         let ext = rel.extension()?.to_str()?;
         if !filter.extensions.iter().any(|allowed| ext.eq_ignore_ascii_case(allowed)) {
             return None;
         }
     }
-    let rel_path = rel.components().map(|part| part.as_os_str().to_str())
-        .collect::<Option<Vec<_>>>()?.join("/");
+    let rel_path = rel
+        .components()
+        .map(|part| part.as_os_str().to_str())
+        .collect::<Option<Vec<_>>>()?
+        .join("/");
     let file = File::open(&abs_path).ok()?;
     let meta = file.metadata().ok()?;
     if !meta.is_file() || meta.len() > filter.max_file_bytes {
@@ -135,7 +162,10 @@ fn read_source(abs_path: PathBuf, rel: &Path, filter: &TreeFilter) -> Option<(So
     }
     let mut reader = file.take(filter.max_file_bytes.saturating_add(1));
     let mut bytes = Vec::new();
-    Read::by_ref(&mut reader).take(BINARY_PROBE_BYTES as u64).read_to_end(&mut bytes).ok()?;
+    Read::by_ref(&mut reader)
+        .take(BINARY_PROBE_BYTES as u64)
+        .read_to_end(&mut bytes)
+        .ok()?;
     if bytes.contains(&0) {
         return None;
     }
@@ -144,20 +174,18 @@ fn read_source(abs_path: PathBuf, rel: &Path, filter: &TreeFilter) -> Option<(So
         return None;
     }
     let text = String::from_utf8(bytes).ok()?;
-    let source = SourceFile { rel_path, abs_path, len: meta.len(), mtime_secs: mtime_secs(&meta)? };
+    let (mtime_secs, mtime_nanos) = file_mtime(&meta)?;
+    let source = SourceFile {
+        rel_path,
+        abs_path,
+        len: meta.len(),
+        mtime_secs,
+        mtime_nanos,
+    };
     Some((source, text))
 }
-
-fn mtime_secs(meta: &Metadata) -> Option<i64> {
-    Some(match meta.modified().ok()?.duration_since(UNIX_EPOCH) {
-        Ok(elapsed) => i64::try_from(elapsed.as_secs()).ok()?,
-        Err(error) => {
-            let duration = error.duration();
-            i64::try_from(-i128::from(duration.as_secs()) - i128::from(duration.subsec_nanos() != 0)).ok()?
-        }
-    })
-}
-
 #[cfg(test)]
 #[path = "test/walk_tree.rs"]
 mod tests;
+use crate::v::file_mtime::file_mtime;
+use std::fs::{self, File, ReadDir};

@@ -7,7 +7,7 @@ use crate::t::resident_fixtures::sample_meta::sample_meta;
 fn wrong_version_is_rejected() {
     let meta = sample_meta();
     let mut extension = extension_of(&meta);
-    extension[0] = 2;
+    extension[0] = 99;
     let bytes = encode_meta_extended(
         &meta.path,
         meta.byte_start,
@@ -15,7 +15,7 @@ fn wrong_version_is_rejected() {
         &extension,
     );
     assert_eq!(
-        ChunkMeta::decode(& bytes), Err(MetaError::Version { expected : 1, found : 2 })
+        ChunkMeta::decode(& bytes), Err(MetaError::Version { expected : 1, found : 99 })
     );
 }
 #[test]

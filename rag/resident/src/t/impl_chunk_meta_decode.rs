@@ -5,7 +5,6 @@ use crate::t::chunk_meta_version::CHUNK_META_VERSION;
 use std::borrow::ToOwned;
 use std::convert::TryFrom;
 use std::result::Result;
-
 impl ChunkMeta {
     /// Inverse of `encode`. Truncation inside the extension is reported relative to the
     /// extension bytes.
@@ -16,13 +15,23 @@ impl ChunkMeta {
         let ext = fields.extension.as_slice();
         let have = ext.len();
         let Some(&version) = ext.first() else {
-            return Err(MetaError::Truncated { needed: HEAD as u64, have });
+            return Err(MetaError::Truncated {
+                needed: HEAD as u64,
+                have,
+            });
         };
-        if version != CHUNK_META_VERSION {
-            return Err(MetaError::Version { expected: CHUNK_META_VERSION, found: version });
+        if version != CHUNK_META_VERSION && version != CHUNK_META_VERSION_NANOS {
+            return Err(MetaError::Version {
+                expected: CHUNK_META_VERSION,
+                found: version,
+            });
         }
         let field = move |at: usize, len: usize| {
-            ext.get(at..at + len).ok_or(MetaError::Truncated { needed: (at + len) as u64, have })
+            ext.get(at..at + len)
+                .ok_or(MetaError::Truncated {
+                    needed: (at + len) as u64,
+                    have,
+                })
         };
         let u32_at = move |at: usize| {
             field(at, 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
@@ -37,12 +46,18 @@ impl ChunkMeta {
                 have,
             });
         };
-        let total = HEAD + root_len + TAIL;
+        let has_nanos = version == CHUNK_META_VERSION_NANOS;
+        let total = HEAD + root_len + TAIL + if has_nanos { 4 } else { 0 };
         if have < total {
-            return Err(MetaError::Truncated { needed: total as u64, have });
+            return Err(MetaError::Truncated {
+                needed: total as u64,
+                have,
+            });
         }
         if have > total {
-            return Err(MetaError::Trailing { extra: have - total });
+            return Err(MetaError::Trailing {
+                extra: have - total,
+            });
         }
         let root = std::str::from_utf8(&ext[HEAD..HEAD + root_len])
             .map_err(|_| MetaError::Utf8)?
@@ -58,10 +73,11 @@ impl ChunkMeta {
             chunk: u32_at(at + 8)?,
             file_len: u64::from_le_bytes(bytes8_at(at + 12)?),
             mtime_secs: i64::from_le_bytes(bytes8_at(at + 20)?),
+            mtime_nanos: if has_nanos { Some(u32_at(at + TAIL)?) } else { None },
         })
     }
 }
-
 #[cfg(test)]
 #[path = "test/impl_chunk_meta_decode.rs"]
 mod tests;
+use crate::t::chunk_meta_version::CHUNK_META_VERSION_NANOS;
