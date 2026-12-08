@@ -13,6 +13,7 @@ import xy.ai.conscious.connector.IAIConnector;
 import xy.ai.conscious.harness.Prompt;
 import xy.ai.conscious.model.AIAnswer;
 import xy.ai.conscious.model.Model.KeyPattern;
+import com.fasterxml.jackson.databind.node.TextNode;
 
 public class MCPConnector implements IAIConnector<MCPRequest, MCPResponse> {
   private final MCPClient client;
@@ -57,7 +58,10 @@ public class MCPConnector implements IAIConnector<MCPRequest, MCPResponse> {
         throw new IllegalArgumentException("Unknown tool: " + tc.parameter(0));
       return new MCPResponse(req.id, control.renderSchema(tool));
     }
-    if (req.command instanceof CallCommand) {
+    if (req.command instanceof CallCommand call) {
+      String denialMessage = call.denialMessage();
+      if (denialMessage != null)
+        return new MCPResponse(req.id, control.renderToolResult(TextNode.valueOf(call.parameter(0)), TextNode.valueOf(denialMessage)));
       if (req.yamlBlock == null || req.yamlBlock.isBlank())
         throw new IllegalArgumentException("No preceding ```yaml tool call block found before /call");
       return invokeCall(req, control.parseYaml(req.yamlBlock));
