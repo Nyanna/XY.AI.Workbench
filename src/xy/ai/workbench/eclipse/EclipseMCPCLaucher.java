@@ -1,5 +1,6 @@
 package xy.ai.workbench.eclipse;
 
+import java.util.Arrays;
 import java.util.function.BooleanSupplier;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.NullProgressMonitor;
@@ -9,11 +10,13 @@ import org.eclipse.debug.core.ILaunchConfiguration;
 import org.eclipse.debug.core.ILaunchConfigurationType;
 import org.eclipse.debug.core.ILaunchConfigurationWorkingCopy;
 import org.eclipse.debug.core.ILaunchManager;
+import org.eclipse.debug.core.model.IProcess;
 import xy.ai.conscious.api.ext.IMCPCLauncher;
 import xy.ai.conscious.core.LOG;
 
 public class EclipseMCPCLaucher implements IMCPCLauncher {
   private static final int TIMEOUT = 5000;
+  private static final int CONFIGURATION_TIMEOUT = 60000;
   private static final int RESTART_TIMEOUT = 15000;
   private static final int STOP_TIMEOUT = 10000;
   private static final String MCPC_LAUNCH_NAME = "MCPC";
@@ -30,6 +33,45 @@ public class EclipseMCPCLaucher implements IMCPCLauncher {
       LOG.error("Failed to start MCPC run configuration", e);
     }
     return false;
+  }
+
+  @Override
+  public void runLaunchConfiguration(String name) {
+    try {
+      ILaunchManager manager = DebugPlugin.getDefault().getLaunchManager();
+      var matches = Arrays.stream(manager.getLaunchConfigurations()).filter(config -> config.getName().equals(name)).toList();
+      if (matches.isEmpty())
+        throw new IllegalStateException("Launch configuration not found: " + name);
+      if (matches.size() > 1)
+        throw new IllegalStateException("Launch configuration name is ambiguous: " + name);
+      ILaunchConfiguration config = matches.getFirst();
+      ILaunch launch = config.launch(ILaunchManager.RUN_MODE, new NullProgressMonitor(), false, false);
+      IProcess[] processes = launch.getProcesses();
+      if (processes.length == 0)
+        throw new IllegalStateException("Launch configuration started no process: " + name);
+      try {
+        if (!waitUntil(() -> Arrays.stream(processes).allMatch(IProcess::isTerminated), CONFIGURATION_TIMEOUT))
+          throw new IllegalStateException("Launch configuration timed out: " + name);
+      } catch (InterruptedException | IllegalStateException e) {
+        try {
+          if (launch.canTerminate())
+            launch.terminate();
+        } catch (CoreException terminationFailure) {
+          e.addSuppressed(terminationFailure);
+        }
+        throw e;
+      }
+      for (IProcess process : processes) {
+        int exitCode = process.getExitValue();
+        if (exitCode != 0)
+          throw new IllegalStateException("Launch configuration failed with exit code " + exitCode + ": " + name);
+      }
+    } catch (CoreException e) {
+      throw new IllegalStateException("Launch configuration failed: " + name + ": " + e.getMessage(), e);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException("Interrupted while waiting for launch configuration: " + name, e);
+    }
   }
 
   @Override

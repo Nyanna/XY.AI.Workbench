@@ -1,8 +1,11 @@
 package xy.ai.conscious.api.ext;
 
+
 public interface IMCPCLauncher {
 
   boolean startMcpcLaunch(ProbeCallback ping);
+
+  void runLaunchConfiguration(String name);
 
   enum RestartResult {
 

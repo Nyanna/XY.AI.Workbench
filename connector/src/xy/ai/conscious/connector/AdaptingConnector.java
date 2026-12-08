@@ -64,7 +64,7 @@ public class AdaptingConnector implements IAIConnector<IModelRequest, IModelResp
     this.cfg = cfg;
     sessionProcessor = new SessionProcessor<>(includeAdapter);
     MCPCEndpoint endpoint = new MCPCEndpoint(mcpc);
-    batchChad = new OpenAIBatchConnector(cfg, chad = new OpenAIConnector(mcpClient, endpoint, sessionProcessor));
+    batchChad = new OpenAIBatchConnector(cfg, chad = new OpenAIConnector(mcpClient, endpoint, sessionProcessor, mcpc));
     batchGemini = new GeminiBatchConnector(cfg, gemini = new GeminiConnector(mcpClient, endpoint, sessionProcessor));
     batchClaude = new ClaudeBatchConnector(cfg, claude = new ClaudeConnector(mcpClient, endpoint, sessionProcessor));
     deepseek = new DeepSeekConnector(mcpClient, endpoint, sessionProcessor);
@@ -189,9 +189,9 @@ public class AdaptingConnector implements IAIConnector<IModelRequest, IModelResp
   @Override
   public IModelResponse executeRequest(IModelRequest request, IProgress mon) {
     @SuppressWarnings("rawtypes")
-	IAIConnector con = getConnector(request);
+    IAIConnector con = getConnector(request);
     mon.setTaskName(String.format("%s: prompting [%s]", con.getClass().getSimpleName(), request.getID()));
-	return con.executeRequest(request, mon);
+    return con.executeRequest(request, mon);
   }
 
   @Override

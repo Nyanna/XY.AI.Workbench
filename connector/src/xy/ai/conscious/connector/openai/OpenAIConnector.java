@@ -72,20 +72,25 @@ import xy.ai.conscious.harness.SessionRenderer;
 import xy.ai.conscious.harness.ToolCall;
 import xy.ai.conscious.harness.ToolResult;
 import xy.ai.conscious.connector.mcp.MCPCEndpoint;
+import xy.ai.conscious.api.ext.IMCPCLauncher;
+import xy.ai.conscious.connector.openai.OpenAIBearerResolver.ExpiredTokenException;
 
 public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIResponse> {
   static final String BASE_URL = "https://api.openai.com/v1";
   static final String TOOL_NAMESPACE = "mcp";
+  private static final String REFRESH_LAUNCH_NAME = "Refresh OpenAI";
   private final MCPClient mcpClient;
   private final MCPCEndpoint mcpc;
+  private final IMCPCLauncher launcher;
   private final ObjectMapper mapper = new ObjectMapper();
   private final OpenAIBearerResolver bearerResolver = OpenAIBearerResolver.shared();
   private final SessionProcessor<ObjectNode> sessionProcessor;
 
-  public OpenAIConnector(MCPClient mcpClient, MCPCEndpoint mcpc, SessionProcessor<ObjectNode> sessionProcessor) {
+  public OpenAIConnector(MCPClient mcpClient, MCPCEndpoint mcpc, SessionProcessor<ObjectNode> sessionProcessor, IMCPCLauncher launcher) {
     this.mcpClient = mcpClient;
     this.mcpc = mcpc;
     this.sessionProcessor = sessionProcessor;
+    this.launcher = launcher;
   }
 
   @Override
@@ -267,9 +272,57 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
   public OpenAIResponse executeRequest(OpenAIRequest req, IProgress mon) {
     String keys = req.getPrompt().config.keys;
     boolean oauth = OpenAIBearerResolver.isOAuth(keys);
-    var client = new OpenAIResponsesClient(BASE_URL, resolveBearer(keys), oauth, req.getPrompt().sessionId(), mon);
-    Responses resp = client.createResponse(req.request);
-    return new OpenAIResponse(resp, req.getID());
+    String bearer;
+    try {
+      bearer = resolveBearer(keys);
+    } catch (ExpiredTokenException e) {
+      return retryAfterRefresh(req, keys, null, mon);
+    }
+    Responses response = send(req, bearer, oauth, mon);
+    if (oauth && "401".equals(response.statusCode()))
+      return retryAfterRefresh(req, keys, bearer, mon);
+    return new OpenAIResponse(response, req.getID());
+  }
+
+  private Responses send(OpenAIRequest req, String bearer, boolean oauth, IProgress mon) {
+    var client = new OpenAIResponsesClient(BASE_URL, bearer, oauth, req.getPrompt().sessionId(), mon);
+    return client.createResponse(req.request);
+  }
+
+  private OpenAIResponse retryAfterRefresh(OpenAIRequest req, String key, String rejectedBearer, IProgress mon) {
+    mon.setTaskName("Refresh OpenAI OAuth token");
+    String bearer = refreshBearer(key, rejectedBearer);
+    mon.setTaskName("Retry OpenAI request");
+    Responses response = send(req, bearer, true, mon);
+    String failure = "OpenAI request failed after OAuth refresh: ";
+    if (!"200".equals(response.statusCode())) {
+      String body = response.body();
+      throw new IllegalStateException(failure + "HTTP " + response.statusCode() + (body == null || body.isBlank() ? "" : ": " + body));
+    }
+    ResponsesCode200Json code200 = response.getCode200();
+    if (code200 == null || !code200.isJson() || code200.getJson() == null)
+      throw new IllegalStateException(failure + "unexpected response content");
+    ResponseAllOfPart part = code200.getJson().getResponseAllOfPart();
+    AnyOfError error = part.getError();
+    if (error != null && !error.isNull())
+      throw new IllegalStateException(failure + error.node().path("message").asText("response reported an error"));
+    AnyOfIncompleteDetails incomplete = part.getIncompleteDetails();
+    if (incomplete != null && !incomplete.isNull())
+      throw new IllegalStateException(failure + "incomplete response: " + incomplete.node().path("reason").asText("unknown reason"));
+    return new OpenAIResponse(response, req.getID());
+  }
+
+  private synchronized String refreshBearer(String key, String rejectedBearer) {
+    try {
+      // A concurrent request may already have refreshed the token.
+      String current = bearerResolver.reload(key);
+      if (!current.equals(rejectedBearer))
+        return current;
+    } catch (ExpiredTokenException e) {
+      // The token on disk still needs refreshing.
+    }
+    launcher.runLaunchConfiguration(REFRESH_LAUNCH_NAME);
+    return bearerResolver.reload(key);
   }
 
   @Override

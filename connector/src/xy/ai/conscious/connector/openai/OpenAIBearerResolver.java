@@ -30,6 +30,14 @@ public final class OpenAIBearerResolver {
 
   private record Entry(String accessToken, Instant expiresAt, Instant lastAccess) {
   }
+
+  static final class ExpiredTokenException extends IllegalStateException {
+    private static final long serialVersionUID = 1L;
+
+    ExpiredTokenException(String key, Instant expiresAt) {
+      super("OpenAI OAuth token for " + key + " expired at " + expiresAt);
+    }
+  }
   private final Map<String, Entry> cache = new ConcurrentHashMap<>();
   private final ObjectMapper mapper = new ObjectMapper();
   private final Path directory;
@@ -52,10 +60,14 @@ public final class OpenAIBearerResolver {
   }
 
   public String resolve(String key) {
-    if (key == null || !CLIENT_ID.matcher(key).matches())
+    return resolve(key, false);
+  }
+
+  private String resolve(String key, boolean reload) {
+    if (!isOAuth(key))
       return key;
     Instant now = Instant.now();
-    Entry cached = cache.get(key);
+    Entry cached = reload ? null : cache.get(key);
     if (cached != null && Duration.between(cached.lastAccess, now).compareTo(MAX_IDLE) > 0) {
       cache.remove(key, cached);
       cached = null;
@@ -63,11 +75,15 @@ public final class OpenAIBearerResolver {
     if (cached == null || !now.isBefore(cached.expiresAt)) {
       cached = load(key);
       if (!now.isBefore(cached.expiresAt))
-        throw new IllegalStateException("OpenAI OAuth token for " + key + " expired at " + cached.expiresAt);
+        throw new ExpiredTokenException(key, cached.expiresAt);
     }
     Entry updated = new Entry(cached.accessToken, cached.expiresAt, now);
     cache.put(key, updated);
     return updated.accessToken;
+  }
+
+  String reload(String key) {
+    return resolve(key, true);
   }
 
   private Entry load(String clientId) {

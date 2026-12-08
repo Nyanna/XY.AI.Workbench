@@ -1,5 +1,5 @@
 # TODO
-
+- MCPC Memorry analyse und AST Lazy eviction für alle engines
 - MCP Proxy für rustrover dynamisch anlegen können mit allen zielparametern wie script
   - direkt json als argumente übergeben
   - dynamischen schemavalidierung beim proxy
