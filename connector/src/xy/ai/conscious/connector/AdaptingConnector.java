@@ -188,7 +188,10 @@ public class AdaptingConnector implements IAIConnector<IModelRequest, IModelResp
   @SuppressWarnings("unchecked")
   @Override
   public IModelResponse executeRequest(IModelRequest request, IProgress mon) {
-    return getConnector(request).executeRequest(request, mon);
+    @SuppressWarnings("rawtypes")
+	IAIConnector con = getConnector(request);
+    mon.setTaskName(String.format("%s: prompting [%s]", con.getClass().getSimpleName(), request.getID()));
+	return con.executeRequest(request, mon);
   }
 
   @Override

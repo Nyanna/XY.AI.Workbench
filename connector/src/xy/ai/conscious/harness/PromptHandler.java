@@ -163,7 +163,9 @@ public class PromptHandler {
 
   private AIAnswer executeInner(IExecutor exec, IModelRequest req, IProgress mon) {
     exec.asyncExec(() -> answerObs.forEach(c -> c.accept(null)));
+    mon.setTaskName("Execute request");
     IModelResponse resp = connector.executeRequest(req, mon);
+    mon.setTaskName("Convert response");
     AIAnswer res = connector.convertResponse(resp, mon);
     res.prompt = req.getPrompt();
     exec.asyncExec(() -> answerObs.forEach(c -> c.accept(res)));
