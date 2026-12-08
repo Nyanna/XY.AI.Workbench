@@ -1,3 +1,4 @@
+- Rsident tests brauchen zu lang
 - Methoden per script finden die nur von tests und nicht im code aufgerufen werden
 - Keine unittests mit logging als contract abbildung -> konvertieren
 - profiling läuft wohl nicht der profile
