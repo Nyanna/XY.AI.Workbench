@@ -21,10 +21,12 @@ A configuration whose file was removed stays in the chain and contributes no rul
 """
 from __future__ import annotations
 import os
+import re
 import threading
 import time
 from pathlib import Path
 from pathspec import PathSpec
+from collections.abc import Callable
 __all__ = [
     'CHECK_INTERVAL_SECONDS',
     'DEFAULT_EXCLUDED_DIRS',
@@ -55,6 +57,22 @@ DEFAULT_EXCLUDED_DIRS = (
     'dist',
     'build',
     '.cache')
+_NAMED_GROUP = re.compile('\\(\\?P<[^>]+>')
+
+def _matcher(lines: list[str]) -> Callable[[str], object] | None:
+    """One ``match`` callable for all patterns of ``lines``, or ``None`` if there are none.
+
+    pathspec tries pattern by pattern through several Python frames. Its compiled regexes are
+    merged into a single alternation instead; group names are dropped as they must be unique.
+    """
+    regexes = [pattern.regex for pattern in PathSpec.from_lines(
+        'gitwildmatch', lines).patterns if pattern.include is not None and pattern.regex is not None]
+    if not regexes:
+        return None
+    try:
+        return re.compile('|'.join(('(?:' + _NAMED_GROUP.sub('(?:', regex.pattern) + ')' for regex in regexes))).match
+    except re.error:
+        return lambda relative: any((regex.match(relative) for regex in regexes))
 
 class _Rules:
     """The rules of one file, split into allow and deny patterns (gitwildmatch, full relative path)."""
@@ -68,25 +86,31 @@ class _Rules:
                 deny.append(line[1:].rstrip('/'))
             else:
                 allow.append(line.rstrip('/'))
-        self._allow = PathSpec.from_lines('gitwildmatch', allow)
-        self._deny = PathSpec.from_lines('gitwildmatch', deny)
+        self._allow = _matcher(allow)
+        self._deny = _matcher(deny)
 
     def verdict(self, relative: str) -> bool | None:
         """False if any deny rule matches, else True if any allow rule matches, else None."""
-        if self._deny.match_file(relative):
+        deny = self._deny
+        if deny is not None and deny(relative):
             return False
-        if self._allow.match_file(relative):
+        allow = self._allow
+        if allow is not None and allow(relative):
             return True
         return None
-_DEFAULT_RULES = _Rules(['*', *(f'!{name}' for name in DEFAULT_EXCLUDED_DIRS)])
+_DEFAULT_EXCLUDED = frozenset(DEFAULT_EXCLUDED_DIRS)
 _POSIX = os.sep == '/'
 
-def _default_verdict(target: str) -> bool | None:
-    """The built-in default, applied to the full normalized absolute path."""
-    relative = (target if _POSIX else target.replace(os.sep, '/')).lstrip('/')
-    if not relative:
-        return None
-    return _DEFAULT_RULES.verdict(relative)
+def _default_denied(target: str) -> bool:
+    """The built-in default on the normalized absolute path: some component is a default excluded name."""
+    return not _DEFAULT_EXCLUDED.isdisjoint(target.split(os.sep))
+if _POSIX:
+
+    def _parent_dir(path: str) -> str:
+        """``os.path.dirname`` for normalized absolute paths (the root is its own parent)."""
+        return path[:path.rfind('/')] or '/'
+else:
+    _parent_dir = os.path.dirname
 
 class IgnoreConfiguration:
     """The rules of one ``.mcpcignore`` file plus delegation to its parent configuration.
@@ -152,7 +176,7 @@ class IgnoreConfiguration:
             with self._lock:
                 now = time.monotonic()
                 if now - self._parent_checked >= CHECK_INTERVAL_SECONDS:
-                    above = os.path.dirname(self._dir)
+                    above = _parent_dir(self._dir)
                     self._parent = None if above == self._dir else _ignore_for(above)
                     self._parent_checked = now
         return self._parent
@@ -188,12 +212,12 @@ class IgnoreConfiguration:
 
     def _allowed(self, target: str) -> bool:
         if not self._has_rules():
-            return _default_verdict(target) is not False
+            return not _default_denied(target)
         return self._verdict(target, True) is True
 
     def _excluded(self, target: str) -> bool:
         if not self._has_rules():
-            return _default_verdict(target) is False
+            return _default_denied(target)
         return self._verdict(target, False) is False
 
     def is_allowed(self, path: str | os.PathLike[str]) -> bool:
@@ -249,12 +273,17 @@ def _level(directory: str) -> IgnoreConfiguration | None:
 
 def _ignore_for(base: str) -> IgnoreConfiguration | None:
     """``ignore_for`` for an already normalized absolute directory."""
+    now = time.monotonic()
     current = base
     while True:
-        configuration = _level(current)
+        configuration = _registry.get(current)
+        if configuration is None:
+            checked = _absent.get(current)
+            if checked is None or now - checked >= CHECK_INTERVAL_SECONDS:
+                configuration = _level(current)
         if configuration is not None:
             return configuration
-        above = os.path.dirname(current)
+        above = _parent_dir(current)
         if above == current:
             return None
         current = above
@@ -266,15 +295,15 @@ def ignore_for(directory: str | os.PathLike[str]) -> IgnoreConfiguration | None:
 def is_allowed(path: str | os.PathLike[str]) -> bool:
     """Whether ``path`` (a file or a directory, no difference) is visible."""
     target = os.path.abspath(path)
-    configuration = _ignore_for(os.path.dirname(target))
+    configuration = _ignore_for(_parent_dir(target))
     if configuration is None:
-        return _default_verdict(target) is not False
+        return not _default_denied(target)
     return configuration._allowed(target)
 
 def is_excluded(directory: str | os.PathLike[str]) -> bool:
     """Whether ``directory`` is explicitly excluded (see module docstring); a shortcut for directory walks."""
     target = os.path.abspath(directory)
-    configuration = _ignore_for(os.path.dirname(target))
+    configuration = _ignore_for(_parent_dir(target))
     if configuration is None:
-        return _default_verdict(target) is False
+        return _default_denied(target)
     return configuration._excluded(target)
