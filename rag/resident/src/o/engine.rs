@@ -7,7 +7,6 @@ use crate::a::notifier_worker::NotifierWorker;
 use crate::k::planner::Planner;
 use crate::m::proc::Proc;
 use crate::f::subengine::Subengine;
-use crate::d::worker_pool::WorkerPool;
 use std::marker::Send;
 use std::marker::Sync;
 use std::option::Option;
@@ -34,6 +33,5 @@ where
     pub(crate) subengines: Mutex<Vec<Arc<dyn Subengine>>>,
     pub(crate) deferred: Vec<Arc<DeferredSubengine>>,
     pub(crate) routes: Arc<Vec<SubengineHandle>>,
-    pub(crate) pool: Mutex<Option<WorkerPool>>,
     pub(crate) shutdown_done: Mutex<bool>,
 }

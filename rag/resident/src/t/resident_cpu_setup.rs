@@ -23,7 +23,6 @@ pub(crate) fn resident_cpu_setup(
     CpuSetup {
         token_budget: 4096,
         tokenize_batch: 32,
-        parallel_gpu: false,
         model: ModelId(descriptor.model_id.clone()),
         setup: ModelSetup {
             descriptor: Arc::new(descriptor.clone()),

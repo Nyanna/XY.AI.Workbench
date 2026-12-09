@@ -11,11 +11,9 @@ pub(crate) struct WorkerLoop {
     pub(crate) gpu_feeds: Vec<Box<dyn FeedStep>>,
     pub(crate) cpu_feeds: Vec<Box<dyn FeedStep>>,
     pub(crate) expand: Box<dyn ExpandStep>,
-    pub(crate) expansion_quantum: usize,
-    pub(crate) dispatch_gate: Option<Arc<Mutex<()>>>,
+    pub(crate) gpu_turn: Arc<Mutex<()>>,
 }
 #[cfg(test)]
 #[path = "test/worker_loop.rs"]
 mod tests;
 use std::sync::Mutex;
-use std::option::Option;

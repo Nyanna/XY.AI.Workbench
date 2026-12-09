@@ -6,6 +6,7 @@ use crate::g::gpu_completion::GpuCompletion;
 use crate::i::worker_loop::WorkerLoop;
 use std::boxed::Box;
 use std::sync::Arc;
+use std::sync::Mutex;
 use std::vec::Vec;
 impl WorkerLoop {
     pub(crate) fn new(
@@ -21,8 +22,7 @@ impl WorkerLoop {
             gpu_feeds,
             cpu_feeds,
             expand,
-            expansion_quantum: 1,
-            dispatch_gate: None,
+            gpu_turn: Arc::new(Mutex::new(())),
         }
     }
 }

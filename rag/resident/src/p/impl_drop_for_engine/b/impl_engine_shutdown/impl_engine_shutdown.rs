@@ -49,16 +49,7 @@ where
             });
         }
         self.gate.close();
-        let pool = lock(&self.pool).take();
-        if let Some(pool) = &pool {
-            pool.stop();
-        }
-        drop(pool);
-        for handle in self.routes.iter() {
-            if let Some(executor) = &handle.cpu_executor {
-                executor.shutdown();
-            }
-        }
+        self.processor.stop_workers();
         let mut cancelled = 0;
         let mut failures: Vec<String> = Vec::new();
         for mut lane in self.wiring.completion.drain() {

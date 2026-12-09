@@ -65,7 +65,7 @@ pub(crate) fn expansion_parts(
     let control = Arc::new(ExpansionControl::new());
     let gate = Arc::new(ClosedGate::new());
     let expansion = Expansion {
-        processor: Arc::clone(&processor),
+        processor: Arc::downgrade(&processor),
         topology: Arc::new(NotificationTopology::new(1, wake)),
         control: Arc::clone(&control),
         gate: Arc::clone(&gate),

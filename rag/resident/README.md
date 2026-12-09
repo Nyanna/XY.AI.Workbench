@@ -41,6 +41,6 @@ Inference, multiple models at once, fused MaxSim kernel, persistent kernel mode,
 
 ## Dual ingest
 
-Dual is the production default. Ingest queues each file's chunks as independent tasks; devices form batches when they pull. The GPU gets first use of compatible Shared work. When GPU capacity is occupied, the CPU encoder takes work from the same queue and runs it separately from GPU dispatch and completion handling.
+Dual is the production default. Ingest queues all chunks from an admitted file as independent tasks; devices form batches when they pull. After CPU tokenization, both encoders can pull compatible work from the Shared queue. Each Processor worker first handles GPU completions and feeds the GPU, then tries expansion before CPU work if the GPU reported idle capacity. If no expansion is possible, the worker can still pull CPU work. It runs any CPU batch it claims to completion before returning to GPU service. Workers have no fixed device roles.
 
-Use `turn_on index <index_dir> <name> <root> --sample-seconds 3` to show windowed embedding and write completions while indexing. CPU-only and GPU-only are diagnostic controls. See [production results](project/turn_on/notes/10_results.md) for the bounded comparison.
+Use `turn_on index <index_dir> <name> <root> --sample-seconds 3` to show windowed embedding and write completions while indexing. CPU-only and GPU-only are diagnostic controls. See [production results](project/turn_on/notes/10_results.md) for the bounded single-pool run.

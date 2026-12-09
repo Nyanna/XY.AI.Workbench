@@ -54,8 +54,6 @@ use std::vec::Vec;
 use crate::t::step_closer::StepCloser;
 use crate::t::device_class::DeviceClass;
 use crate::h::cpu_lane_resource::CpuLaneResource;
-use crate::d::background_pool::BackgroundPool;
-use crate::r::impl_engine_builder_start::a::impl_pool_config_effective_workers::a::default_max_workers::default_max_workers;
 /// Builds the CPU sub-engine with one lane resource per CPU resource key, all fed by one
 /// loop over the engine's CPU and shared operation queues.
 pub(crate) fn build_cpu_handle(
@@ -85,12 +83,6 @@ pub(crate) fn build_cpu_handle(
         .topology
         .notifier(position)
         .ok_or_else(|| format!("no notifier for sub-engine {CPU_SUBENGINE_NAME}"))?;
-    let executor = cfg
-        .parallel_gpu
-        .then(|| BackgroundPool::new("resident-cpu-encoder", cpu_encoder_workers()))
-        .transpose()
-        .map_err(|e| format!("cpu encoder worker: {e}"))?
-        .map(Arc::new);
     let own = wiring.ops_queue(QueueKind::Cpu);
     let shared = Some(wiring.ops_queue(QueueKind::Shared));
     let closer = StepCloser {
@@ -125,10 +117,6 @@ pub(crate) fn build_cpu_handle(
             limit,
             notifier: notifier.clone(),
             kind: requirements.kind,
-            executor: executor
-                .as_ref()
-                .filter(|_| requirements.kind == ResourceKind::Encoder)
-                .map(Arc::downgrade),
             pad_model,
         };
         registry
@@ -211,10 +199,5 @@ pub(crate) fn build_cpu_handle(
         vec![Box::new(Arc::clone(& feed_loop)) as Box < dyn FeedStep >]
     });
     let router: FinishedRouter = Arc::new(|lane: FinishedLane| Err(lane));
-    let mut handle = SubengineHandle::new(sub, DeviceKind::Cpu, feeds, router);
-    handle.cpu_executor = executor;
-    Ok(handle)
-}
-fn cpu_encoder_workers() -> usize {
-    (default_max_workers() / candle_core::utils::get_num_threads().max(1)).max(1)
+    Ok(SubengineHandle::new(sub, DeviceKind::Cpu, feeds, router))
 }

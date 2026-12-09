@@ -31,7 +31,10 @@ where
         if matches!(task.state(), TaskState::Completed | TaskState::Cancelled) {
             return;
         }
-        match self.processor.expand(task) {
+        let Some(processor) = self.processor.upgrade() else {
+            return;
+        };
+        match processor.expand(task) {
             Ok(tickets) => {
                 drop(tickets);
                 self.topology.notify_push();

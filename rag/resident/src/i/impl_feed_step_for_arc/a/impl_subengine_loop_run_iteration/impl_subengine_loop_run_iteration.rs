@@ -60,12 +60,4 @@ where
             evicted,
         }
     }
-    pub(crate) fn run_dual_cpu_iteration(&self, now: Instant) -> IterationOutcome {
-        let mut state = IterationState::default();
-        if let Some(shared) = &self.shared {
-            self.process_queue(shared, now, &mut state);
-        }
-        self.process_queue(&self.own, now, &mut state);
-        self.finish_iteration(state, now)
-    }
 }

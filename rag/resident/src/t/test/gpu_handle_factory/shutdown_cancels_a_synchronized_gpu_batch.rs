@@ -16,7 +16,7 @@ use crate::t::resident_fixtures::embed_task::embed_task;
 #[test]
 fn shutdown_cancels_a_synchronized_gpu_batch() {
     let (engine, store, _, dir) = gpu_engine("gpu-shutdown-cancellation");
-    lock(&engine.pool).take().unwrap().stop();
+    engine.processor.stop_workers();
     let task = engine
         .enqueue(embed_task(&["A pending GPU embedding."], None), TaskParams::default())
         .unwrap();
@@ -24,7 +24,7 @@ fn shutdown_cancels_a_synchronized_gpu_batch() {
         &engine.routes,
         &engine.wiring.completion,
         Expansion {
-            processor: Arc::clone(&engine.processor),
+            processor: Arc::downgrade(&engine.processor),
             topology: Arc::clone(&engine.wiring.topology),
             control: Arc::clone(&engine.wiring.control),
             gate: Arc::clone(&engine.gate),

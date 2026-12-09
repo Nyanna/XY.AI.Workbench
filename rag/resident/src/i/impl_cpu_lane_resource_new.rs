@@ -29,8 +29,6 @@ impl<M, P> CpuLaneResource<M, P> {
                 notifier: cfg.notifier,
                 runner,
                 lanes,
-                executor: None,
-                in_flight: AtomicUsize::new(0),
                 active_workers,
             }),
         )

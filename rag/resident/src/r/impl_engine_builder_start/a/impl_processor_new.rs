@@ -7,6 +7,7 @@ use crate::g::task_planner::TaskPlanner;
 use std::marker::Send;
 use std::marker::Sync;
 use std::sync::Arc;
+use std::sync::Mutex;
 
 impl<D, T, E, O, V, R, OE, PL> Processor<D, T, E, O, V, R, OE, PL>
 where
@@ -21,6 +22,7 @@ where
     pub(crate) fn new(planner: PL) -> Arc<Self> {
         Arc::new(Self {
             planner,
+            pool: Mutex::new(None),
             queues: Queues {
                 task: Queue::new(),
                 cpu: Arc::new(Queue::new()),

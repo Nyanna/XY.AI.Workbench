@@ -87,59 +87,32 @@ GPU-only ingest was 9.1× as fast as CPU-only on this sample with the same defau
 
 All modes agreed on the top-1 path for every query and on the target ranks. The Parquet query did find the expected _file_ at rank 2 in all modes, but not the expected persistence code. A diagnostic GPU search with `--top-k 94` returned the `persist` and temporary-write chunk (lines 57–76) at rank 9 and the rename chunk (lines 73–102) at rank 10. The expected content survived save and reopen; the failure is the ranking of those chunks, not their absence from the index. Check chunking and query wording first; the cross-device agreement does not point to a device-specific precision issue. The prefix target returned at rank 2 on the sample but still missed the top five on the full tree.
 
-## Historical Dual ingest scheduling gap
+## Single-Processor-pool Dual ingest
 
-Dual is the production default. CPU-only and GPU-only here are diagnostic controls. End-to-end correctness does not satisfy the Dual load-distribution requirement. On the full tree the GPU ran 614 of 615 Embedding operations; this demonstrates GPU use, not sustained CPU spillover.
+The Processor owns the only engine worker pool. Workers check GPU completions and feeds before selecting expansion or CPU work. GPU idle notices from the feed pass can move expansion ahead of CPU work for that pass, but cannot veto an executable CPU pull or change device eligibility. A worker runs its claimed CPU batch synchronously. The default Dual pool size accounts for Candle's model thread count and has at least two workers, without reserving any of them. Explicit worker counts still override the default.
 
-Both sub-engines are wired to the Shared operation queue. The ingest producer, however, groups 32 chunks into one indivisible task and waits for the oldest pending task when four are outstanding. In addition, the default pool starts one worker, which runs CPU batches synchronously and cannot advance GPU feeds or task expansion while executing them. Thus a large corpus does not guarantee a backlog of independently claimable encoder operations. The exact contribution of each bottleneck was not measured. The Planner starts with an empty idle notification, and no production caller updates it; idle hints were not the cause in this run. The expander's ability to turn a single-device hint into a hard execution restriction is a separate mismatch with priority-only hint semantics.
+Channel-driven tests on the Processor pool observe the initial GPU pull, the competing CPU pull while the GPU lane is occupied, and a GPU completion and next GPU launch on another worker while the CPU batch remains blocked. They check worker identity, one write per chunk, expansion priority, CPU fallback, and unchanged compatibility with different idle hints. The full `cargo test --no-fail-fast -- --test-threads=2` run on `sm_75` passed (2,937 passed, 3 ignored), including Turn-on, hygiene, and the producer regression tests. Raw suite/build logs: `.bin/processor-workers-full.log` and `.bin/processor-workers-release.log`.
 
-Follow-up acceptance: make each file's chunks independently claimable on the Shared operation queue once dependencies are ready, form batches on the consuming sub-engine, and maintain a bounded backlog without waiting on the oldest task. Verify that CPU execution does not block expansion or GPU service. Use a short deterministic backlog test that checks GPU-first pull, CPU pull while the GPU lane is occupied, and continued GPU service while CPU work is active. Verify with state and counters, not logs; do not repeat the full-tree run merely to detect this scheduling regression.
+The release `turn_on` example ran with no `--devices` flag and no model-thread override, using `CARGO_TARGET_DIR=./.bin CUDA_HOME=/usr/local/cuda-13.3 CUDA_COMPUTE_CAP=75`. The exact existing 115-file sample (286,026 bytes) was hash-verified against its manifest. The hard process limits were 90 seconds for ingest and 15 seconds for reopen/search. No full-tree or GPU-only run was started. Raw logs and samples: `.bin/processor_workers_run.I3qs4Q/`.
 
-## Corrected Dual scheduling
-
-The producer now submits one passage task per chunk. Admission is checked between files at the previous 128-chunk watermark: one admitted file is submitted in full, even if it crosses the watermark. A completion stream frees slots in completion order and drains submitted tasks on error. Exact entry IDs are checked on completion. Chunk ranges, passage prefixes, metadata, overlay semantics, and Parquet layout did not change.
-
-Tokenization remains CPU-only. Encoder work with no device requirement goes to Shared; Idle notifications do not restrict eligibility. The dispatcher collects completed GPU lanes, fills available GPU capacity, then gives the CPU a Shared pull and an own-queue pull before advancing a bounded task-expansion quantum. Ready tokenization cannot crowd out Shared pulls. CPU encoder batches run synchronously in CPU-subengine execution workers rather than on the dispatcher. The GPU's existing lane handoff remains in place. At shutdown the dispatcher stops first, the CPU executor joins its work, and the engine then drains/aborts pending GPU and queue work.
-
-The CPU encoder batch count is budgeted using available logical CPUs minus one and Candle's internal matmul thread count, with a minimum of one batch. The measured 16-logical-CPU host uses one concurrent CPU encoder batch with Candle's default eight-thread team. This is a concurrency budget, not CPU affinity or a utilization claim. Model operations need not use the whole team; if a single team exceeds the budget, the minimum still permits progress and CPU jobs run on lower-priority execution workers.
-
-### Scheduling acceptance
-
-The deterministic Shared-queue test parks GPU work on mock events and blocks the real CPU lane runner on a channel. GPU claims chunk 1 before CPU claims chunk 2. With chunk 2 still running, expansion admits chunk 3, the dispatcher collects the first GPU completion and starts chunk 3 on the freed lane, then collects chunk 3 before releasing the CPU. The test checks claims, completions, and exactly one write per chunk. Planner tests compare empty, CPU, and GPU Idle hints and check explicit device constraints. Ingest tests hold an older task while a later completion admits new work, and index a 131-chunk file (above the watermark), checking every entry ID and range before save, and the saved cardinality and a representative row after reopen. A separate feed test confirms that CPU claims Shared work even with a ready own-queue backlog. The distinct-content test compares two chunks from one file with independent passage embeddings and checks their entry IDs and byte ranges. The collision test checks that an earlier valid write is drained, the foreign entry is unchanged, and no write plan remains.
-
-### Bounded measurement
-
-The fixed sample has 115 unchanged Rust source files (286,026 bytes, 578 chunks): the three target paths above and 112 files sized 1,600–5,200 bytes selected by ascending SHA-256 of their relative paths. The content-hash manifest and raw logs are under `./.bin/dual_dispatch_run.p4qfam/`. The release `turn_on` example used the local E5 model, the default chunk/filter settings, `sm_75`, and no CPU thread overrides. A 90-second hard cap was set for each ingest and 15 seconds for the separate reopen/search. All completed within budget; no full-tree run was started. The table uses the final `dual-final.*` files and the single `gpu.*` control from before the CPU own-queue fairness refinement. The earlier `dual.*` run is kept in the same directory and showed similar overlap.
-
-`--sample-seconds 3` reads completion counters live. Since ingest now submits one task per chunk, its Embedding and IndexWrite operation counts represent chunks, not device batches. The sample timeline starts just before `index_tree`; window rates are completed writes per elapsed second. The overall rate uses `IndexReport.elapsed`. GPU samples are device-wide at roughly one second and include process startup/shutdown and other device users. CPU values from `pidstat` are process-wide; 100% is one logical CPU.
-
-| Mode | Chunks / writes | Ingest (s) | Chunks/s | CPU / GPU embedding completions | GPU utilization mean / peak | Process CPU mean / peak |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Dual | 578 / 578 | 18.112 | 31.91 | 36 / 542 | 82.4% / 100% | 346% / 429% |
-| GPU-only control | 578 / 578 | 19.237 | 30.05 | 0 / 578 | 83.0% / 100% | 96% / 105% |
-
-| Dual interval (s) | CPU embedding Δ | GPU embedding Δ | Writes Δ | Written chunks/s |
+| Ingest interval (s) | CPU embedding Δ | GPU embedding Δ | Writes Δ | Written chunks/s |
 | --- | ---: | ---: | ---: | ---: |
-| 0.000–3.000 | 0 | 32 | 0 | 0.00 |
-| 3.000–6.000 | 8 | 97 | 129 | 43.00 |
-| 6.000–9.001 | 8 | 115 | 131 | 43.67 |
-| 9.001–12.001 | 4 | 84 | 0 | 0.00 |
-| 12.001–15.001 | 8 | 95 | 128 | 42.67 |
-| 15.001–18.001 | 8 | 91 | 130 | 43.33 |
-| 18.001–18.271 | 0 | 28 | 60 | 221.76 |
+| 0.000–3.000 | 6 | 3 | 9 | 3.00 |
+| 3.000–6.000 | 17 | 23 | 40 | 13.33 |
+| 6.000–9.001 | 17 | 32 | 49 | 16.33 |
+| 9.001–12.001 | 17 | 32 | 49 | 16.33 |
+| 12.001–15.001 | 16 | 29 | 45 | 15.00 |
+| 15.001–18.001 | 17 | 35 | 52 | 17.33 |
+| 18.001–21.001 | 16 | 21 | 37 | 12.33 |
+| 21.001–24.001 | 16 | 28 | 44 | 14.67 |
+| 24.001–27.001 | 16 | 31 | 47 | 15.67 |
+| 27.001–30.001 | 17 | 32 | 49 | 16.33 |
+| 30.001–33.001 | 16 | 22 | 38 | 12.67 |
+| 33.001–36.001 | 16 | 18 | 34 | 11.33 |
+| 36.001–39.002 | 17 | 26 | 43 | 14.33 |
+| 39.002–42.002 | 17 | 25 | 42 | 14.00 |
+| 42.002–42.133 | 0 | 0 | 0 | 0.00 |
 
-Both encoders made progress in all five full post-startup windows. Write completions were bursty even in the control: a pending embedding does not free an admission slot until pooling, normalization, and the write finish. A zero-write window was not a zero-work window. The measurements do not identify per-lane idle periods with runnable work; the controlled test supplies the causal evidence that CPU compute no longer blocks GPU service.
+Dual wrote 578 of 578 chunks in 41.977 seconds (13.77 chunks/s; 43.55 seconds process wall time) and saved `docs.parquet` in 11.135 ms. The two encoders completed 221 CPU and 357 GPU embeddings. Both registered completions in every full three-second window. The existing CLI sampler reads counters; the engine does not create a sampling thread. One-second, device-wide GPU utilization samples averaged 31.7%, with a 50% peak (44 samples). `pidstat` measured 616.9% mean and 676.0% peak process CPU usage (43 samples, 100% is one logical CPU). Neither this utilization sampling nor the chunk counters resolve lane wait times or which stages limited throughput. The run does not establish full utilization or a speedup.
 
-Dual wrote 6.2% more chunks/s than GPU-only on this sample. GPU embedding completions per overall ingest second were 29.93 vs. 30.05 (about 0.4% lower in Dual), while sampled GPU utilization was comparable. The single comparison shows a net gain with continued GPU progress, not proof of an unchanged GPU rate or full use of either device.
-
-### Functional proof
-
-Dual saved `docs.parquet` after 578 confirmed writes (save 10.974 ms). A new Dual process reopened it and returned the expected GPU lane builder first (lines 24–45, search 1,115 ms), without re-ingest or an IndexWrite operation. The GPU-only control also persisted its own snapshot. The earlier all-mode smoke runs remain correctness evidence only.
-
-The Release build and the complete `cargo test --no-fail-fast -- --test-threads=2` run succeeded on `sm_75`: 2,936 passed, 3 pre-existing ignores, including Turn-on and API/layer/module hygiene (`.bin/dual-test-delivery.log`). An earlier four-thread attempt had a CUDA JIT smoke-test output mismatch; that test passed in isolation and on the complete serial and two-thread runs.
-
-The distinct-content test added after the complete run and the strengthened collision test both passed in targeted runs (`.bin/dual-test-ingest-targeted.log`).
-
-### Ranking follow-up
-
-This work does not close the ranking issue: the Parquet persistence chunks still had ranks 9 and 10 in the earlier diagnostic, and the prefix target's full-tree miss remains open. See the prior ranking findings above; the bounded Dual reopen is not a new ranking baseline.
+A new process using the Dual default reopened the saved Parquet and searched for `where is the GPU lane resource built`. The expected chunk ranked first (lines 24–45, score 0.872229); open took 900.502 ms and search 1,103.295 ms (2.48 seconds process wall time). No re-ingest or IndexWrite occurred and the Parquet checksum was unchanged.

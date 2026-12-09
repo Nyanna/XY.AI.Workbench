@@ -17,7 +17,4 @@ where
     fn feed(&mut self, now: Instant) -> IterationOutcome {
         self.run_iteration(now)
     }
-    fn feed_dual_cpu(&mut self, now: Instant) -> IterationOutcome {
-        self.run_dual_cpu_iteration(now)
-    }
 }

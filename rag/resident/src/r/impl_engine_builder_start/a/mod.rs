@@ -20,3 +20,5 @@ pub(crate) mod impl_subengine_handle_on_finished;
 pub(crate) mod impl_subengine_handle_subengine;
 pub(crate) mod impl_worker_loop_new;
 pub(crate) mod impl_worker_pool_notifier;
+
+pub(crate) mod impl_processor_workers;

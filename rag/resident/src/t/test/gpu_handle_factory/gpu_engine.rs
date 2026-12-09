@@ -42,7 +42,6 @@ pub(crate) fn gpu_engine(
         model: e5_model(),
         setup: e5_setup(),
         encode: false,
-        parallel_gpu: false,
         indexes: Vec::new(),
         plans: plans.clone(),
         counters: Arc::clone(&counters),

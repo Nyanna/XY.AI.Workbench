@@ -18,7 +18,6 @@ use std::result::Result::Ok;
 use std::time::Instant;
 use crate::k::impl_resource_exec_for_lane_resource::a::formed::Formed;
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
 impl<M, P> ResourceExec for CpuLaneResource<M, P>
 where
     P: BatchPayload,
@@ -41,29 +40,10 @@ where
             error!("cpu lane batching: panic while forming a batch");
             return;
         };
-        let Some(executor) = &self.executor else {
-            Self::run_claimed(lease, formed);
-            return;
-        };
-        let Some(executor) = executor.upgrade() else {
-            return;
-        };
-        self.in_flight.fetch_add(1, Ordering::Release);
-        if executor.submit(move || Self::run_claimed(lease, formed)).is_err() {
-            self.in_flight.fetch_sub(1, Ordering::Release);
-            self.notifier.notify_result();
-        }
+        Self::run_claimed(lease, formed);
     }
     fn has_capacity(&self) -> bool {
-        self.executor
-            .as_ref()
-            .is_none_or(|executor| {
-                executor
-                    .upgrade()
-                    .is_some_and(|pool| {
-                        self.in_flight.load(Ordering::Acquire) < pool.thread_count()
-                    })
-            })
+        true
     }
 }
 impl<M, P> CpuLaneResource<M, P>
@@ -78,9 +58,6 @@ where
         handle.run(&mut lane, formed);
         handle.lanes.give_back(lane, Instant::now());
         drop(active);
-        if handle.executor.is_some() {
-            handle.in_flight.fetch_sub(1, Ordering::Release);
-        }
         drop(lease);
         handle.notifier.notify_result();
     }

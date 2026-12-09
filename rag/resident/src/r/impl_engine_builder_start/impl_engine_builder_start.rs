@@ -7,7 +7,6 @@ use crate::o::engine::Engine;
 use crate::q::engine_builder::EngineBuilder;
 use crate::b::engine_error::EngineError;
 use crate::n::engine_wiring::EngineWiring;
-use crate::j::engine_work::EngineWork;
 use crate::a::expand_step::ExpandStep;
 use crate::n::expansion::Expansion;
 use crate::h::expansion_control::ExpansionControl;
@@ -28,7 +27,6 @@ use crate::k::planner_builder::PlannerBuilder;
 use crate::a::planner_config_error::PlannerConfigError;
 use crate::l::planner_handle::PlannerHandle;
 use crate::a::pool_config::PoolConfig;
-use crate::a::pool_error::PoolError;
 use crate::m::proc::Proc;
 use crate::i::processor::Processor;
 use crate::f::step_output::StepOutput;
@@ -40,7 +38,6 @@ use crate::b::subengine_notifier::SubengineNotifier;
 use crate::p::subengine_spec::SubengineSpec;
 use crate::a::wake::Wake;
 use crate::i::worker_loop::WorkerLoop;
-use crate::d::worker_pool::WorkerPool;
 use log::warn;
 use std::boxed::Box;
 use std::clone::Clone;
@@ -225,31 +222,21 @@ where
         let routes: Arc<Vec<SubengineHandle>> = Arc::new(
             handles.into_iter().flatten().collect(),
         );
-        let dispatch_gate = routes
-            .iter()
-            .any(|h| h.device() == DeviceKind::Gpu)
-            .then(|| Arc::new(Mutex::new(())));
-        let loops = (0..cfg.effective_workers())
-            .map(|_| {
-                let mut worker = build_worker_loop(
+        let notifier = processor
+            .start_workers(cfg, || {
+                build_worker_loop(
                     &routes,
                     &completion,
                     Expansion {
-                        processor: Arc::clone(&processor),
+                        processor: Arc::downgrade(&processor),
                         topology: Arc::clone(&topology),
                         control: Arc::clone(&control),
                         gate: Arc::clone(&gate),
                         plan_error: Arc::clone(&plan_error),
                     },
-                );
-                worker.dispatch_gate = dispatch_gate.clone();
-                worker.expansion_quantum = 32;
-                Mutex::new(worker)
+                )
             })
-            .collect();
-        let pool = WorkerPool::start(cfg, Arc::new(EngineWork { loops }))
             .map_err(|e| EngineError::Pool(e.to_string()))?;
-        let notifier = pool.notifier();
         let _ = wake_target.set(notifier.clone());
         Ok(Engine {
             processor,
@@ -261,7 +248,6 @@ where
             subengines: Mutex::new(subengines),
             deferred,
             routes,
-            pool: Mutex::new(Some(pool)),
             shutdown_done: Mutex::new(false),
         })
     }

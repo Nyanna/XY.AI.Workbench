@@ -9,7 +9,7 @@ impl WorkSource for EngineWork {
         let Some(slot) = self.loops.get(worker) else {
             return StepWorker::Idle;
         };
-        if lock(slot).dispatch(Instant::now()) {
+        if lock(slot).step(Instant::now()).is_some() {
             StepWorker::Worked
         } else {
             StepWorker::Idle

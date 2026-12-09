@@ -59,8 +59,7 @@ impl ResidentCore {
             plans.clone(),
             Arc::clone(&counters),
         );
-        cpu.parallel_gpu = cfg.devices == DeviceSelection::Dual;
-        if cpu.parallel_gpu {
+        if cfg.devices == DeviceSelection::Dual {
             cpu.token_budget = 1024;
         }
         let deps = CpuDeps {
@@ -100,6 +99,10 @@ impl ResidentCore {
                     min_workers: workers,
                     max_workers: Some(workers),
                 });
+        } else if cfg.devices == DeviceSelection::Dual {
+            builder = builder.workers(PoolConfig::for_model_overlap(
+                candle_core::utils::get_num_threads(),
+            ));
         }
         let engine = builder
             .start()

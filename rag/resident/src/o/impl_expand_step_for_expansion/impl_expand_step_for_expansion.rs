@@ -25,11 +25,19 @@ where
     R: Send + 'static,
     OE: Send + 'static, {
     fn expand_next(&mut self) -> bool {
+        self.expand_with_hints(&[])
+    }
+
+    fn expand_with_hints(&mut self, gpu_idle: &[ResourceKind]) -> bool {
         if self.gate.is_closed() {
             return false;
         }
-        let queue = self.processor.task_queue();
-        let underserved = self.control.underserved();
+        let Some(processor) = self.processor.upgrade() else {
+            return false;
+        };
+        let queue = processor.task_queue();
+        let mut underserved = self.control.underserved();
+        underserved.extend_from_slice(gpu_idle);
         let preferred = if underserved.is_empty() {
             None
         } else {
