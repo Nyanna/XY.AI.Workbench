@@ -88,7 +88,7 @@ def bash(items: list[BashItem | dict[str, Any]]) -> list[ProcessResult | BashIte
 class BashTool(ToolDefinition):
     name = 'bash'
     title = 'Run Bash scripts'
-    description = f'Execute Bash scripts for a batch of items. Separate items run in parallel (recommended); Result holds exit code, stdout and stderr, or an error. Reduce the resulting token amount by filtering (grep, head, tail, wc -l). STDOUT and STDERR each have an output limit of {_MAX_STREAM_CHARS} characters per separate item.'
+    description = f'Execute Bash scripts for a batch of items. Separate items run in parallel. Always use separate items for independent tasks; Result holds exit code, stdout and stderr, or an error. Reduce the resulting token amount by filtering (grep, head, tail, wc -l). STDOUT and STDERR each have an output limit of {_MAX_STREAM_CHARS} characters per separate item.'
     _ITEM_PROPERTIES = {
         'cwd': {
             'type': 'string',
