@@ -12,7 +12,7 @@ use std::time::Instant;
 use tokenizers::Tokenizer;
 impl Resident {
     /// Writes passage embeddings to an open index. Reported writes are in the overlay until
-    /// `save` or `shutdown`. A failed batch stops new submissions but does not roll back writes.
+    /// `save` or `shutdown`. An observed task failure stops new submissions but does not roll back writes.
     pub fn index_tree(
         &self,
         index: &str,
@@ -69,6 +69,7 @@ impl Resident {
                         report.files_skipped += 1;
                         return Ok(());
                     }
+                    batches.admit_file()?;
                     for chunk in chunks {
                         let range_error = |_| {
                             ResidentError::Index(
@@ -99,10 +100,7 @@ impl Resident {
                     Ok(())
                 },
             )
-            .and_then(|skipped| {
-                report.files_skipped += skipped;
-                batches.submit()
-            });
+            .map(|skipped| report.files_skipped += skipped);
         let drained = batches.drain();
         report.entries_written = batches.entries_written;
         if let Err(error) = result.and(drained) {

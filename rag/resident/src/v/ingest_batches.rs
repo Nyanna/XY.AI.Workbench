@@ -11,95 +11,123 @@ use crate::t::resident_error::ResidentError;
 use crate::t::resident_task::ResidentTask;
 use crate::t::task_result_kind::TaskResultKind;
 use crate::u::resident_core::ResidentCore;
-use std::collections::{HashSet, VecDeque};
-use std::mem;
-
-const CHUNKS_PER_BATCH: usize = 32;
-const MAX_IN_FLIGHT: usize = 4;
-
+use futures::executor::block_on;
+use futures::future::BoxFuture;
+use futures::stream::{FuturesUnordered, StreamExt};
+use futures::FutureExt;
+use std::collections::HashSet;
+use std::future::Future;
+const FILE_ADMISSION_WATERMARK: usize = 128;
+type PendingWrite = (EntryId, TaskResultKind, ResidentTaskHandle);
 pub(crate) struct IngestBatches<'a> {
     core: &'a ResidentCore,
     store: &'a IndexStore,
-    planned: HashSet<EntryId>,
-    texts: Vec<String>,
-    entries: Vec<(EntryId, Vec<u8>)>,
-    pending: VecDeque<(TaskResultKind, ResidentTaskHandle, usize)>,
+    in_flight: HashSet<EntryId>,
+    pending: FuturesUnordered<BoxFuture<'static, PendingWrite>>,
     pub(crate) entries_written: usize,
 }
-
 impl<'a> IngestBatches<'a> {
     pub(crate) fn new(core: &'a ResidentCore, store: &'a IndexStore) -> Self {
         Self {
             core,
             store,
-            planned: HashSet::new(),
-            texts: Vec::new(),
-            entries: Vec::new(),
-            pending: VecDeque::new(),
+            in_flight: HashSet::new(),
+            pending: FuturesUnordered::new(),
             entries_written: 0,
         }
     }
-
-    pub(crate) fn push(&mut self, text: String, meta: &ChunkMeta) -> Result<(), ResidentError> {
-        let id = entry_id_for(&self.store.id.0, &meta.path, meta.chunk);
-        if !self.planned.insert(id) {
-            return Err(ResidentError::Index(format!(
-                "duplicate planned entry id {} for {}#{}", id.0, meta.path, meta.chunk
-            )));
-        }
-        check_entry_owner(self.store.store.as_ref(), id, meta)?;
-        self.texts.push(text);
-        self.entries.push((id, meta.encode()));
-        if self.texts.len() == CHUNKS_PER_BATCH {
-            self.submit()?;
+    pub(crate) fn admit_file(&mut self) -> Result<(), ResidentError> {
+        while let Some(write) = block_on(
+            next_for_admission(&mut self.pending, FILE_ADMISSION_WATERMARK),
+        ) {
+            self.finish(write)?;
         }
         Ok(())
     }
-
-    pub(crate) fn submit(&mut self) -> Result<(), ResidentError> {
-        if self.texts.is_empty() {
-            return Ok(());
+    pub(crate) fn push(
+        &mut self,
+        text: String,
+        meta: &ChunkMeta,
+    ) -> Result<(), ResidentError> {
+        let id = entry_id_for(&self.store.id.0, &meta.path, meta.chunk);
+        if self.in_flight.contains(&id) {
+            return Err(
+                ResidentError::Index(
+                    format!(
+                        "duplicate planned entry id {} for {}#{}", id.0, meta.path, meta
+                        .chunk
+                    ),
+                ),
+            );
         }
-        if self.pending.len() == MAX_IN_FLIGHT {
-            self.finish_next()?;
-        }
-        let count = self.texts.len();
+        check_entry_owner(self.store.store.as_ref(), id, meta)?;
         let task = ResidentTask::Embed {
-            texts: mem::take(&mut self.texts),
+            texts: vec![text],
             mode: EmbeddingMode::Passage,
             model: self.core.model.clone(),
             target: Some(IndexWriteRequest {
                 index: self.store.id.clone(),
-                entries: mem::take(&mut self.entries),
+                entries: vec![(id, meta.encode())],
             }),
         };
-        let (kind, task) = self.core.enqueue(task)
-            .map_err(|error| ResidentError::Task(format!("cannot enqueue index write: {error}")))?;
-        self.pending.push_back((kind, task, count));
+        let (kind, task) = self
+            .core
+            .enqueue(task)
+            .map_err(|error| ResidentError::Task(
+                format!("cannot enqueue index write: {error}"),
+            ))?;
+        self.in_flight.insert(id);
+        self.pending
+            .push(
+                async move {
+                    let _ = task.wait().await;
+                    (id, kind, task)
+                }
+                    .boxed(),
+            );
         Ok(())
     }
-
     pub(crate) fn drain(&mut self) -> Result<(), ResidentError> {
         let mut result = Ok(());
-        while !self.pending.is_empty() {
-            result = result.and(self.finish_next());
+        while let Some(write) = block_on(self.pending.next()) {
+            result = result.and(self.finish(write));
         }
         result
     }
-
-    fn finish_next(&mut self) -> Result<(), ResidentError> {
-        let Some((kind, task, expected)) = self.pending.pop_front() else {
-            return Ok(());
-        };
+    fn finish(&mut self, (id, kind, task): PendingWrite) -> Result<(), ResidentError> {
+        self.in_flight.remove(&id);
         match self.core.finish(kind, &task)? {
-            TaskResult::EntryRefs(refs) if refs.len() == expected => {
-                self.entries_written += refs.len();
+            TaskResult::EntryRefs(refs) if refs.len() == 1 && refs[0] == id => {
+                self.entries_written += 1;
                 Ok(())
             }
-            TaskResult::EntryRefs(refs) => Err(ResidentError::Task(format!(
-                "expected {expected} written entries, got {}", refs.len()
-            ))),
-            _ => Err(ResidentError::Task("index write must yield entry references".to_owned())),
+            TaskResult::EntryRefs(refs) => {
+                Err(
+                    ResidentError::Task(
+                        format!("expected one reference to entry {}, got {refs:?}", id.0),
+                    ),
+                )
+            }
+            _ => {
+                Err(
+                    ResidentError::Task(
+                        "index write must yield entry references".to_owned(),
+                    ),
+                )
+            }
         }
     }
 }
+async fn next_for_admission<F: Future>(
+    pending: &mut FuturesUnordered<F>,
+    watermark: usize,
+) -> Option<F::Output> {
+    if pending.len() >= watermark {
+        pending.next().await
+    } else {
+        pending.next().now_or_never().flatten()
+    }
+}
+#[cfg(test)]
+#[path = "test/ingest_batches.rs"]
+mod tests;

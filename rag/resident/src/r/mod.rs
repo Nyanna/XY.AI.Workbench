@@ -22,3 +22,6 @@ pub(crate) mod impl_gpu_subengine_load_model;
 pub(crate) mod impl_gpu_subengine_new;
 pub(crate) mod impl_gpu_subengine_request_model;
 pub(crate) mod impl_residency_backend_for_index_operations;
+#[cfg(test)]
+#[path = "test/dual_dispatch.rs"]
+mod dual_dispatch_tests;

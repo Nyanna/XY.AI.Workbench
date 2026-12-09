@@ -46,6 +46,7 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;
+use crate::a::execution_environment::ExecutionEnvironment;
 #[test]
 fn place_step_places_and_announces_without_activating() {
     let log = new_logPlanner();
@@ -70,22 +71,27 @@ fn place_step_places_and_announces_without_activating() {
     );
     planner.start().unwrap();
     let meta = planner.place_step(TaskId(1), 2, &chain[1], Some(&chain[2])).unwrap();
-    assert_eq!(meta.queue, QueueKind::Gpu);
-    assert!(! meta.materialize);
+    assert_eq!(meta.queue, QueueKind::Shared);
+    assert!(meta.materialize);
     assert_eq!((meta.task_id, meta.priority), (TaskId(1), 2));
     assert!(meta.batch.is_none());
     let last = planner.place_step(TaskId(1), 2, &chain[4], None).unwrap();
-    assert_eq!(last.queue, QueueKind::Gpu);
+    assert_eq!(last.queue, QueueKind::Shared);
     assert!(last.materialize);
     let before_index = planner
         .place_step(TaskId(1), 2, &chain[3], Some(&chain[4]))
         .unwrap();
-    assert!(! before_index.materialize);
+    assert!(before_index.materialize);
     assert_eq!(count(& log, "announce"), 3);
     assert_eq!(count(& log, "activate"), 0);
+    let mut gpu_only = chain[1].clone();
+    gpu_only.descriptor.params.requirements.environment = ExecutionEnvironment::GpuOnly;
+    assert_eq!(
+        planner.place_step(TaskId(1), 0, & gpu_only, None).unwrap().queue, QueueKind::Gpu
+    );
     let narrow = startedPlanner(&[trioPlanner(&new_logPlanner())[0].clone()], &values);
     assert_eq!(
-        narrow.place_step(TaskId(1), 0, & chain[1], None).unwrap_err(),
+        narrow.place_step(TaskId(1), 0, & gpu_only, None).unwrap_err(),
         PlanError::MissingPlanningCapability { kind : OperationKind::Embedding, resource
         : ResourceKind::Encoder, }
     );

@@ -37,6 +37,7 @@ pub(crate) fn cpu_engine(
         model: e5_model(),
         setup: e5_setup(),
         encode: true,
+        parallel_gpu: false,
         indexes: vec![Arc::clone(& store)],
         plans: plans.clone(),
         counters: Arc::clone(&counters),

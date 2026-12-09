@@ -2,7 +2,6 @@ use crate::j::impl_expander_for_standard_expander::a::expand::a::cross_encoder_a
 use crate::c::capability_set::CapabilitySet;
 use crate::a::config_error::ConfigError;
 use crate::a::d_type::DType;
-use crate::a::device_kind::DeviceKind;
 use crate::a::embedding_mode::EmbeddingMode;
 use crate::d::embedding_task::EmbeddingTask;
 use crate::a::execution_environment::ExecutionEnvironment;
@@ -67,25 +66,11 @@ pub(crate) fn expand(
     Ok(chain)
 }
 pub(crate) const EXPECTED_TASK_KINDSExpander: &str = "Embedding/Similarity";
-pub(crate) fn encoder_environment(
-    idle: Option<&IdleNotification>,
-) -> ExecutionEnvironment {
-    let Some(idle) = idle else {
-        return ExecutionEnvironment::Any;
-    };
-    let has_cpu = idle.idle_devices.iter().any(|d| *d == DeviceKind::Cpu);
-    let has_gpu = idle.idle_devices.iter().any(|d| *d == DeviceKind::Gpu);
-    match (has_cpu, has_gpu) {
-        (true, false) => ExecutionEnvironment::CpuOnly,
-        (false, true) => ExecutionEnvironment::GpuOnly,
-        _ => ExecutionEnvironment::Any,
-    }
-}
 pub(crate) fn expand_embedding(
     task: &EmbeddingTask,
     target_index: Option<&IndexId>,
     models: &ModelDescriptors,
-    idle: Option<&IdleNotification>,
+    _idle: Option<&IdleNotification>,
 ) -> Result<Vec<PlannedOperation>, ExpandErrorExpander> {
     let descriptor = lookup_model(models, task.model.as_str())?;
     let model = &task.model;
@@ -94,7 +79,7 @@ pub(crate) fn expand_embedding(
         EmbeddingMode::Query => &descriptor.query_prefix,
         EmbeddingMode::Passage => &descriptor.passage_prefix,
     };
-    let encoder_env = encoder_environment(idle);
+    let encoder_env = ExecutionEnvironment::Any;
     let params = |
         resource_kind: ResourceKind,
         environment: ExecutionEnvironment,

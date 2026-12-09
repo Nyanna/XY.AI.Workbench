@@ -33,6 +33,9 @@ where
             }
             self.process_queue(queue, now, &mut state);
         }
+        self.finish_iteration(state, now)
+    }
+    fn finish_iteration(&self, state: IterationState, now: Instant) -> IterationOutcome {
         let evicted = self.registry.evict_expired(now);
         let idle = if state.claimed == 0 {
             self.slots
@@ -56,5 +59,13 @@ where
             idle,
             evicted,
         }
+    }
+    pub(crate) fn run_dual_cpu_iteration(&self, now: Instant) -> IterationOutcome {
+        let mut state = IterationState::default();
+        if let Some(shared) = &self.shared {
+            self.process_queue(shared, now, &mut state);
+        }
+        self.process_queue(&self.own, now, &mut state);
+        self.finish_iteration(state, now)
     }
 }

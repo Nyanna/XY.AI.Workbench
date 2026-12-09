@@ -8,13 +8,16 @@ use std::marker::Send;
 use std::marker::Sync;
 use std::sync::Arc;
 use std::time::Instant;
-
 impl<M, P, H> FeedStep for Arc<SubengineLoop<M, P, H>>
 where
     M: HasResourceRequirements + Send + Sync + 'static,
     P: Send + 'static,
-    H: ResourceExec<Entry = ClaimQueue<M, P, (), ()>>, {
+    H: ResourceExec<Entry = ClaimQueue<M, P, (), ()>>,
+{
     fn feed(&mut self, now: Instant) -> IterationOutcome {
         self.run_iteration(now)
+    }
+    fn feed_dual_cpu(&mut self, now: Instant) -> IterationOutcome {
+        self.run_dual_cpu_iteration(now)
     }
 }

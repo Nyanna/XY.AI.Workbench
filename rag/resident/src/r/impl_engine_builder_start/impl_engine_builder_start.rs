@@ -225,21 +225,26 @@ where
         let routes: Arc<Vec<SubengineHandle>> = Arc::new(
             handles.into_iter().flatten().collect(),
         );
+        let dispatch_gate = routes
+            .iter()
+            .any(|h| h.device() == DeviceKind::Gpu)
+            .then(|| Arc::new(Mutex::new(())));
         let loops = (0..cfg.effective_workers())
             .map(|_| {
-                Mutex::new(
-                    build_worker_loop(
-                        &routes,
-                        &completion,
-                        Expansion {
-                            processor: Arc::clone(&processor),
-                            topology: Arc::clone(&topology),
-                            control: Arc::clone(&control),
-                            gate: Arc::clone(&gate),
-                            plan_error: Arc::clone(&plan_error),
-                        },
-                    ),
-                )
+                let mut worker = build_worker_loop(
+                    &routes,
+                    &completion,
+                    Expansion {
+                        processor: Arc::clone(&processor),
+                        topology: Arc::clone(&topology),
+                        control: Arc::clone(&control),
+                        gate: Arc::clone(&gate),
+                        plan_error: Arc::clone(&plan_error),
+                    },
+                );
+                worker.dispatch_gate = dispatch_gate.clone();
+                worker.expansion_quantum = 32;
+                Mutex::new(worker)
             })
             .collect();
         let pool = WorkerPool::start(cfg, Arc::new(EngineWork { loops }))

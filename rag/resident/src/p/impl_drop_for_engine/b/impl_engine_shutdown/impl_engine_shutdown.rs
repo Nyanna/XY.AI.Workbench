@@ -54,6 +54,11 @@ where
             pool.stop();
         }
         drop(pool);
+        for handle in self.routes.iter() {
+            if let Some(executor) = &handle.cpu_executor {
+                executor.shutdown();
+            }
+        }
         let mut cancelled = 0;
         let mut failures: Vec<String> = Vec::new();
         for mut lane in self.wiring.completion.drain() {

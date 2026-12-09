@@ -14,38 +14,74 @@ use std::mem::drop;
 use std::option::Option::Some;
 use std::panic::AssertUnwindSafe;
 use std::panic::catch_unwind;
-use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::time::Instant;
+use crate::k::impl_resource_exec_for_lane_resource::a::formed::Formed;
+use std::sync::Arc;
+use std::sync::atomic::Ordering;
 impl<M, P> ResourceExec for CpuLaneResource<M, P>
 where
     P: BatchPayload,
     M: BatchMeta + HasResourceRequirements + Send + Sync + 'static,
 {
     type Entry = ClaimQueue<M, P, (), ()>;
-    fn execute(&self, mut entry: ClaimQueue<M, P, (), ()>, lease: LeaseResource<Self>) {
+    fn execute(&self, mut entry: Self::Entry, lease: LeaseResource<Self>) {
         let Some(seed) = entry.take_payload() else {
             return;
         };
-        let active = ActiveWorker::enter(&self.active_workers);
-        let mut lane = self.lanes.take();
         let source = BatchSource {
             own: &self.own,
             shared: self.shared.as_deref(),
             filter: &self.filter,
             limit: &self.limit,
         };
-        match catch_unwind(AssertUnwindSafe(|| source.form_batch(entry, seed))) {
-            Ok(formed) => self.run(&mut lane, formed),
-            Err(_) => error!("cpu lane batching: panic while forming a batch"),
+        let Ok(formed) = catch_unwind(
+            AssertUnwindSafe(|| source.form_batch(entry, seed)),
+        ) else {
+            error!("cpu lane batching: panic while forming a batch");
+            return;
+        };
+        let Some(executor) = &self.executor else {
+            Self::run_claimed(lease, formed);
+            return;
+        };
+        let Some(executor) = executor.upgrade() else {
+            return;
+        };
+        self.in_flight.fetch_add(1, Ordering::Release);
+        if executor.submit(move || Self::run_claimed(lease, formed)).is_err() {
+            self.in_flight.fetch_sub(1, Ordering::Release);
+            self.notifier.notify_result();
+        }
+    }
+    fn has_capacity(&self) -> bool {
+        self.executor
+            .as_ref()
+            .is_none_or(|executor| {
+                executor
+                    .upgrade()
+                    .is_some_and(|pool| {
+                        self.in_flight.load(Ordering::Acquire) < pool.thread_count()
+                    })
+            })
+    }
+}
+impl<M, P> CpuLaneResource<M, P>
+where
+    P: BatchPayload,
+    M: BatchMeta + HasResourceRequirements + Send + Sync + 'static,
+{
+    fn run_claimed(lease: LeaseResource<Self>, formed: Formed<M, P>) {
+        let handle = Arc::clone(lease.handle());
+        let active = ActiveWorker::enter(&handle.active_workers);
+        let mut lane = handle.lanes.take();
+        handle.run(&mut lane, formed);
+        handle.lanes.give_back(lane, Instant::now());
+        drop(active);
+        if handle.executor.is_some() {
+            handle.in_flight.fetch_sub(1, Ordering::Release);
         }
         drop(lease);
-        self.lanes.give_back(lane, Instant::now());
-        drop(active);
-        self.notifier.notify_result();
-    }
-    /// Always true: a worker that executes gets a lane of its own.
-    fn has_capacity(&self) -> bool {
-        true
+        handle.notifier.notify_result();
     }
 }

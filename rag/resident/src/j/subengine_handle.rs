@@ -9,7 +9,9 @@ pub(crate) struct SubengineHandle {
     pub(crate) feeds: FeedFactory,
     pub(crate) on_finished: FinishedRouter,
     pub(crate) on_aborted: Option<FinishedRouter>,
+    pub(crate) cpu_executor: Option<Arc<BackgroundPool>>,
 }
 #[cfg(test)]
 #[path = "test/subengine_handle.rs"]
 mod tests;
+use crate::d::background_pool::BackgroundPool;

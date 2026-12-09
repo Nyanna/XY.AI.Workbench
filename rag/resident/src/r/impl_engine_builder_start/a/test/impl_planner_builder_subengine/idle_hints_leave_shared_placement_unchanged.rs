@@ -37,9 +37,8 @@ use crate::r::impl_engine_builder_start::a::impl_planner_builder_subengine::test
 #[cfg(test)]
 use crate::r::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::trio_planner::trioPlanner;
 use std::option::Option::None;
-
 #[test]
-fn set_idle_affects_only_later_expansions() {
+fn idle_hints_leave_shared_placement_unchanged() {
     let log = new_logPlanner();
     let values = ChainBuilder::new(None);
     let planner = startedPlanner(&trioPlanner(&log), &values);
@@ -48,7 +47,8 @@ fn set_idle_affects_only_later_expansions() {
     planner.set_idle(gpu_idle());
     let second = one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", None))));
     use QueueKind::*;
-    assert_eq!(queues(& first), [Cpu, Cpu, Cpu, Cpu]);
-    assert_eq!(queues(& second), [Cpu, Gpu, Gpu, Gpu]);
+    assert_eq!(queues(& first), [Cpu, Shared, Shared, Shared]);
+    assert_eq!(queues(& second), queues(& first));
+    assert_eq!(flags(& second), flags(& first));
     assert_eq!(flags(& first), [true; 4]);
 }

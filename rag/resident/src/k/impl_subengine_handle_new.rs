@@ -18,6 +18,7 @@ impl SubengineHandle {
             feeds,
             on_finished,
             on_aborted: None,
+            cpu_executor: None,
         }
     }
     pub(crate) fn with_abort(mut self, on_aborted: FinishedRouter) -> Self {

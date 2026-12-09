@@ -50,11 +50,11 @@ fn announces_everything_before_activating_each_engine_once() {
     assert!(last_announce < first_activate);
     assert_eq!(
         log.iter().filter(| e | e.contains("announce")).cloned().collect::< Vec < _ >>
-        (), ["cpu:announce:Tokenizer", "gpu:announce:Encoder", "gpu:announce:Encoder",
-        "gpu:announce:Encoder", "gpu:announce:Index",]
+        (), ["cpu:announce:Tokenizer", "shared:announce:Encoder",
+        "shared:announce:Encoder", "shared:announce:Encoder", "shared:announce:Index",]
     );
     assert_eq!(
         log.iter().filter(| e | e.contains("activate")).cloned().collect::< Vec < _ >>
-        (), ["cpu:activate", "gpu:activate"]
+        (), ["cpu:activate", "shared:activate"]
     );
 }

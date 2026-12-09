@@ -58,7 +58,7 @@ fn concurrent_expansions_share_one_planner() {
     for handle in handles {
         let (len, placed) = handle.join().unwrap();
         assert_eq!(len, 1);
-        assert_eq!(placed, [Cpu, Gpu, Gpu, Gpu, Gpu]);
+        assert_eq!(placed, [Cpu, Shared, Shared, Shared, Shared]);
     }
     assert_eq!(values.built(), 8);
 }

@@ -74,8 +74,8 @@ pub(crate) mod flags;
 pub(crate) mod foreign_task_kind_is_an_expand_error_and_leaves_the_task_claimed;
 #[path = "impl_planner_builder_subengine/gpu_idle.rs"]
 pub(crate) mod gpu_idle;
-#[path = "impl_planner_builder_subengine/gpu_idle_keeps_encoder_steps_on_the_device.rs"]
-pub(crate) mod gpu_idle_keeps_encoder_steps_on_the_device;
+#[path = "impl_planner_builder_subengine/gpu_idle_leaves_encoder_steps_shared.rs"]
+pub(crate) mod gpu_idle_leaves_encoder_steps_shared;
 #[path = "impl_planner_builder_subengine/gpu_is_preferred_over_cpu_when_no_shared_engine_offers_the_kind.rs"]
 pub(crate) mod gpu_is_preferred_over_cpu_when_no_shared_engine_offers_the_kind;
 #[path = "impl_planner_builder_subengine/impl_chain_builder_built.rs"]
@@ -108,8 +108,8 @@ pub(crate) mod impl_task_resolver_for_fixed_resolver_planner;
 pub(crate) mod impl_value_builder_for_chain_builder;
 #[path = "impl_planner_builder_subengine/meta_carries_the_planned_values.rs"]
 pub(crate) mod meta_carries_the_planned_values;
-#[path = "impl_planner_builder_subengine/missing_queue_for_a_gpu_only_step_fails_without_side_effects.rs"]
-pub(crate) mod missing_queue_for_a_gpu_only_step_fails_without_side_effects;
+#[path = "impl_planner_builder_subengine/missing_encoder_queue_fails_without_side_effects.rs"]
+pub(crate) mod missing_encoder_queue_fails_without_side_effects;
 #[path = "impl_planner_builder_subengine/model_is_always_the_default_model.rs"]
 pub(crate) mod model_is_always_the_default_model;
 #[path = "impl_planner_builder_subengine/new_log_planner.rs"]
@@ -136,8 +136,8 @@ pub(crate) mod queues_fn;
 pub(crate) mod registry_planner;
 #[path = "impl_planner_builder_subengine/resource_status_reports_available_and_loaded.rs"]
 pub(crate) mod resource_status_reports_available_and_loaded;
-#[path = "impl_planner_builder_subengine/set_idle_affects_only_later_expansions.rs"]
-pub(crate) mod set_idle_affects_only_later_expansions;
+#[path = "impl_planner_builder_subengine/idle_hints_leave_shared_placement_unchanged.rs"]
+pub(crate) mod idle_hints_leave_shared_placement_unchanged;
 #[path = "impl_planner_builder_subengine/similarity_spec_planner.rs"]
 pub(crate) mod similarity_spec_planner;
 #[path = "impl_planner_builder_subengine/started_planner.rs"]

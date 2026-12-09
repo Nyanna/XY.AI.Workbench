@@ -35,13 +35,16 @@ use crate::r::impl_engine_builder_start::a::impl_planner_builder_subengine::test
 #[cfg(test)]
 use crate::r::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::trio_planner::trioPlanner;
 use std::option::Option::None;
-
+use crate::a::queue_kind::QueueKind;
+use std::sync::Arc;
 #[test]
-fn missing_queue_for_a_gpu_only_step_fails_without_side_effects() {
+fn missing_encoder_queue_fails_without_side_effects() {
     let log = new_logPlanner();
-    let [cpu, _, shared] = trioPlanner(&log);
+    let cpu = Arc::new(
+        MockEngine::new("cpu", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log),
+    );
     let values = ChainBuilder::new(None);
-    let planner = startedPlanner(&[cpu, shared], &values);
+    let planner = startedPlanner(&[cpu], &values);
     planner.set_idle(gpu_idle());
     let task = new_taskPlanner(embedding_specPlanner("m", None));
     assert_eq!(

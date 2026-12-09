@@ -49,7 +49,9 @@ impl ResourceLoader<CpuLaneResource<OpMeta, ResidentStep>> for CpuLaneLoader {
             .sub
             .lane_resource(cfg, Arc::clone(&self.runner))
             .map_err(|e| e.to_string())?;
-        Arc::try_unwrap(resource)
-            .map_err(|_| "the new lane resource is already shared".to_string())
+        let mut resource = Arc::try_unwrap(resource)
+            .map_err(|_| "the new lane resource is already shared".to_string())?;
+        resource.executor = self.executor.clone();
+        Ok(resource)
     }
 }

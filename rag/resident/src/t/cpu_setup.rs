@@ -15,6 +15,7 @@ pub(crate) struct CpuSetup {
     pub(crate) setup: ModelSetup,
     /// Whether the CPU encodes; off when a GPU encodes alone.
     pub(crate) encode: bool,
+    pub(crate) parallel_gpu: bool,
     /// Indexes the CPU writes and scores.
     pub(crate) indexes: Vec<Arc<IndexStore>>,
     pub(crate) plans: WritePlanRegistry,

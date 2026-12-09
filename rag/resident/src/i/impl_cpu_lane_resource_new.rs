@@ -8,6 +8,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
+use std::option::Option::None;
 impl<M, P> CpuLaneResource<M, P> {
     /// Takes no lanes up front. Starts no threads.
     pub(crate) fn new(
@@ -28,6 +29,8 @@ impl<M, P> CpuLaneResource<M, P> {
                 notifier: cfg.notifier,
                 runner,
                 lanes,
+                executor: None,
+                in_flight: AtomicUsize::new(0),
                 active_workers,
             }),
         )

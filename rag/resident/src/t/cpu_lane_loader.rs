@@ -10,7 +10,8 @@ use crate::j::cpu_subengine::CpuSubengine;
 use crate::t::resident_engine_types::ResidentStep;
 use std::option::Option;
 use std::sync::Arc;
-
+use crate::d::background_pool::BackgroundPool;
+use std::sync::Weak;
 /// Loader of the lane resource of one CPU resource key. Every load builds a fresh lane
 /// resource, so the key loads again after an eviction.
 pub(crate) struct CpuLaneLoader {
@@ -22,6 +23,7 @@ pub(crate) struct CpuLaneLoader {
     pub(crate) limit: BatchLimit,
     pub(crate) notifier: SubengineNotifier,
     pub(crate) kind: ResourceKind,
+    pub(crate) executor: Option<Weak<BackgroundPool>>,
     /// Set for encoder resources: the pad token of a `Tokens` limit is taken from this
     /// model's tokenizer at load time.
     pub(crate) pad_model: Option<ModelId>,

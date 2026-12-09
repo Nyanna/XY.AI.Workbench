@@ -19,12 +19,13 @@ where
         now: Instant,
         state: &mut IterationState,
     ) {
+        let claimed = state.claimed;
         for key in self.survey(queue) {
             if state.busy.contains(&key) {
                 continue;
             }
             self.serve_key(queue, &key, now, state);
-            if state.claimed > 0 || self.all_busy(state) {
+            if state.claimed > claimed || self.all_busy(state) {
                 return;
             }
         }

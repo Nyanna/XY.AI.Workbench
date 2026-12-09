@@ -40,26 +40,26 @@ use std::sync::Arc;
 #[test]
 fn activation_failure_stops_at_the_first_failing_engine() {
     let log = new_logPlanner();
-    let [cpu, _, shared] = trioPlanner(&log);
-    let gpu = Arc::new(
+    let [cpu, gpu, _] = trioPlanner(&log);
+    let shared = Arc::new(
         MockEngine::new(
-                "gpu",
-                QueueKind::Gpu,
+                "shared",
+                QueueKind::Shared,
                 &[ResourceKind::Encoder, ResourceKind::Index],
                 &log,
             )
             .failing_activate("boom"),
     );
     let values = ChainBuilder::new(None);
-    let planner = startedPlanner(&[cpu.clone(), gpu, shared.clone()], &values);
+    let planner = startedPlanner(&[cpu.clone(), gpu.clone(), shared], &values);
     planner.set_idle(gpu_idle());
     let task = new_taskPlanner(embedding_specPlanner("m", Some("idx")));
     assert_eq!(
-        plan_err(planner.expand(& task)), PlanError::Activation { subengine : "gpu"
+        plan_err(planner.expand(& task)), PlanError::Activation { subengine : "shared"
         .to_string(), reason : "boom".to_string() }
     );
     assert_eq!(task.state(), TaskState::Claimed);
     assert_eq!(cpu.activations(), 1);
-    assert_eq!(shared.activations(), 0);
+    assert_eq!(gpu.activations(), 0);
     assert_eq!(values.built(), 0);
 }

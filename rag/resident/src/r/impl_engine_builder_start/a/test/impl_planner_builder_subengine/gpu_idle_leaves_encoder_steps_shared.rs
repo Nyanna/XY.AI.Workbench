@@ -37,7 +37,7 @@ use crate::r::impl_engine_builder_start::a::impl_planner_builder_subengine::test
 use std::option::Option::None;
 use std::option::Option::Some;
 #[test]
-fn gpu_idle_keeps_encoder_steps_on_the_device() {
+fn gpu_idle_leaves_encoder_steps_shared() {
     let log = new_logPlanner();
     let values = ChainBuilder::new(None);
     let planner = startedPlanner(&trioPlanner(&log), &values);
@@ -46,9 +46,9 @@ fn gpu_idle_keeps_encoder_steps_on_the_device() {
         planner.expand(&new_taskPlanner(embedding_specPlanner("m", Some("idx")))),
     );
     use QueueKind::*;
-    assert_eq!(queues(& op), [Cpu, Gpu, Gpu, Gpu, Gpu]);
-    assert_eq!(flags(& op), [true, false, false, false, true]);
+    assert_eq!(queues(& op), [Cpu, Shared, Shared, Shared, Shared]);
+    assert_eq!(flags(& op), [true; 5]);
     let op = one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", None))));
-    assert_eq!(queues(& op), [Cpu, Gpu, Gpu, Gpu]);
-    assert_eq!(flags(& op), [true, false, false, true]);
+    assert_eq!(queues(& op), [Cpu, Shared, Shared, Shared]);
+    assert_eq!(flags(& op), [true; 4]);
 }

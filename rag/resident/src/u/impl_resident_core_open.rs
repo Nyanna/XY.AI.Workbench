@@ -34,7 +34,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::vec::Vec;
-
 impl ResidentCore {
     /// Opens the indexes and starts the engine on the selected devices. A GPU selection without a
     /// usable GPU fails with `ResidentError::Device`; there is no fallback to the CPU.
@@ -46,19 +45,24 @@ impl ResidentCore {
         };
         let mut indexes = Vec::new();
         for name in index_names(&cfg.index_dir, &cfg.indexes)? {
-            indexes.push(Arc::new(IndexStore::open(&cfg.index_dir, &name, &descriptor)?));
+            indexes
+                .push(Arc::new(IndexStore::open(&cfg.index_dir, &name, &descriptor)?));
         }
         let counters = Arc::new(DeviceCounters::new());
         let plans = WritePlanRegistry::new();
         let late = ResidentLateSink::new();
         let cpu_encodes = cfg.devices != DeviceSelection::GpuOnly;
-        let cpu = resident_cpu_setup(
+        let mut cpu = resident_cpu_setup(
             &descriptor,
             cpu_encodes,
             if cpu_encodes { indexes.clone() } else { Vec::new() },
             plans.clone(),
             Arc::clone(&counters),
         );
+        cpu.parallel_gpu = cfg.devices == DeviceSelection::Dual;
+        if cpu.parallel_gpu {
+            cpu.token_budget = 1024;
+        }
         let deps = CpuDeps {
             models: Arc::new(ModelRegistry::with_builtin()),
             registrations: Arc::new(QueueRegistrations::new()),
@@ -66,7 +70,12 @@ impl ResidentCore {
         let mut builder = ResidentEngineBuilder::new()
             .model(descriptor.clone())
             .task_resolver(Arc::new(ResidentResolver::new()))
-            .value_builder(Arc::new(ResidentValues { late: late.clone(), plans: plans.clone() }))
+            .value_builder(
+                Arc::new(ResidentValues {
+                    late: late.clone(),
+                    plans: plans.clone(),
+                }),
+            )
             .plan_error(resident_plan_error())
             .batch_probe(resident_batch_probe());
         for store in &indexes {
@@ -81,20 +90,29 @@ impl ResidentCore {
                 plans.clone(),
                 Arc::clone(&counters),
             );
-            builder = builder.handle_with(gpu_subengine_name(ordinal), gpu_handle_factory(gpu));
+            builder = builder
+                .handle_with(gpu_subengine_name(ordinal), gpu_handle_factory(gpu));
         }
         if let Some(workers) = cfg.workers {
             let workers = workers.max(1);
-            builder = builder.workers(PoolConfig { min_workers: workers, max_workers: Some(workers) });
+            builder = builder
+                .workers(PoolConfig {
+                    min_workers: workers,
+                    max_workers: Some(workers),
+                });
         }
-        let engine = builder.start().map_err(|e| match e {
-            EngineError::Subengine { name, reason } if name != CPU_SUBENGINE_NAME => {
-                ResidentError::Device(format!("{name}: {reason}"))
-            }
-            other => resident_engine_error(other),
-        })?;
+        let engine = builder
+            .start()
+            .map_err(|e| match e {
+                EngineError::Subengine { name, reason } if name != CPU_SUBENGINE_NAME => {
+                    ResidentError::Device(format!("{name}: {reason}"))
+                }
+                other => resident_engine_error(other),
+            })?;
         if !late.bind(engine.sink()) {
-            return Err(ResidentError::Engine("the step sink was already bound".to_string()));
+            return Err(
+                ResidentError::Engine("the step sink was already bound".to_string()),
+            );
         }
         Ok(ResidentCore {
             engine,
@@ -106,7 +124,6 @@ impl ResidentCore {
         })
     }
 }
-
 #[cfg(test)]
 #[path = "test/impl_resident_core_open.rs"]
 mod tests;
