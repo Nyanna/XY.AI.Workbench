@@ -10,7 +10,6 @@ import xy.ai.conscious.commands.AnswerCommand;
 import xy.ai.conscious.commands.AnswerCommand.BlockType;
 import xy.ai.conscious.commands.CallCommand;
 import xy.ai.conscious.commands.Command;
-
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import xy.ai.conscious.connector.claudecode.YamlRenderer;
 import xy.ai.conscious.core.IEditorInterface;
@@ -184,6 +183,6 @@ public class AnswerParser {
       copy.put("result", OMITTED);
       node = copy;
     }
-    return new ToolResult(result.id, OMITTED, node, result.json);
+    return new ToolResult(result.id, OMITTED, node);
   }
 }

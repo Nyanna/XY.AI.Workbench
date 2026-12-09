@@ -309,7 +309,7 @@ public class SessionProcessor<M> implements ISessionIncludeProcessor<M> {
       return start;
     boolean json = "json".equalsIgnoreCase(fenceSpecifier(lines, range));
     JsonNode node = json ? readJson(lines, range) : readYaml(lines, range);
-    out.add(call.toolResult(new ToolResult(node.path("id").asText(""), compact(node.path("result")), node, json)));
+    out.add(call.toolResult(new ToolResult(node.path("id").asText(""), compact(node.path("result")), node)));
     return range[1] + 1;
   }
 

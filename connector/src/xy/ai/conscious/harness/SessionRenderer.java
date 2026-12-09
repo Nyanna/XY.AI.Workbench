@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import xy.ai.conscious.commands.CallCommand;
 import xy.ai.conscious.connector.claudecode.YamlRenderer;
 import xy.ai.conscious.core.IEditorInterface;
-import xy.ai.conscious.connector.claudecode.JsonUtil;
 
 /**
  * Renders {@link SessionCallbacks} turns back into the plain-text session
@@ -48,17 +47,12 @@ public class SessionRenderer {
   }
 
   public static String toolResult(ToolResult result) {
-    ObjectNode node = result.json && result.node instanceof ObjectNode block ? block : MAPPER.createObjectNode();
-    if (!node.has("id")) {
-      node.put("id", result.id == null ? "" : result.id);
+    ObjectNode node = MAPPER.createObjectNode();
+    node.put("id", result.id == null ? "" : result.id);
+    if (result.node != null && result.node.hasNonNull("result"))
+      node.set("result", result.node.get("result"));
+    else
       node.put("result", result.content == null ? "" : result.content);
-    }
-    if (result.json)
-      return IEditorInterface.TOOLRESULT + "\n```json\n" + toJson(node) + "\n```";
     return IEditorInterface.TOOLRESULT + "\n" + YAML.toYamlBlock(node);
-  }
-
-  private static String toJson(ObjectNode node) {
-    return JsonUtil.pretty(node);
   }
 }

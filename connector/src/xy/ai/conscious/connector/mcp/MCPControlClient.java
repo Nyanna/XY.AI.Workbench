@@ -88,7 +88,7 @@ public class MCPControlClient {
     ObjectNode out = JsonUtil.mapper().createObjectNode();
     out.set("id", id);
     out.set("result", resultNode(result));
-    return SessionRenderer.toolResult(new ToolResult(id.asText(""), null, out, true));
+    return SessionRenderer.toolResult(new ToolResult(id.asText(""), null, out));
   }
 
   private JsonNode resultNode(JsonNode result) {

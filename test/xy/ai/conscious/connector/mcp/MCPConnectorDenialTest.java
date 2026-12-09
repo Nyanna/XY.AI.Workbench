@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import xy.ai.conscious.commands.CommandRegistry;
 import xy.ai.conscious.core.IEditorInterface;
+import xy.ai.conscious.connector.claudecode.YamlRenderer;
 
 class MCPConnectorDenialTest {
   private static final String CALL_ID = "call_0c5bebd8c5764677a3042245a2b4777a";
@@ -32,11 +32,11 @@ class MCPConnectorDenialTest {
   private void assertDenial(String suffix, String yaml, String expected) throws Exception {
     MCPResponse response = connector.executeRequest(request(suffix, yaml), null);
     assertEquals("request", response.id);
-    String prefix = IEditorInterface.TOOLRESULT + "\n```json\n";
+    String prefix = IEditorInterface.TOOLRESULT + "\n```yaml\n";
     String closingFence = "\n```";
     assertTrue(response.resultText.startsWith(prefix));
     assertTrue(response.resultText.endsWith(closingFence));
-    JsonNode result = new ObjectMapper().readTree(response.resultText.substring(prefix.length(), response.resultText.length() - closingFence.length()));
+    JsonNode result = new YamlRenderer().readTree(response.resultText.substring(prefix.length(), response.resultText.length() - closingFence.length()));
     assertEquals(CALL_ID, result.path("id").asText());
     assertEquals(expected, result.path("result").asText());
   }
