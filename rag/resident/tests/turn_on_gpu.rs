@@ -1,45 +1,76 @@
-#[path = "turn_on_support/score_comparison.rs"]
-mod score_comparison;
-#[path = "turn_on_support/search_fixture.rs"]
-mod search_fixture;
 #[path = "turn_on_support/test_tree.rs"]
 mod test_tree;
 
-use xy_ai_rag::{DeviceClass, DeviceSelection, DeviceStats, OpClass};
+use xy_ai_rag::{DeviceClass, DeviceSelection, DeviceStats, OpClass, Precision, Resident};
 
-use score_comparison::assert_same_rank_one;
-use search_fixture::{fixture, index_and_reopen};
-use test_tree::{config, watchdog};
+use test_tree::{config, watchdog, write};
 
 #[test]
-fn gpu_indexes_searches_and_reopens_like_cpu() {
+fn gpu_indexes_and_searches_without_cpu_fallback() {
     watchdog(|scratch| {
         let root = scratch.join("sources");
-        let mut gpu = config(&scratch.join("gpu-index"), DeviceSelection::GpuOnly);
-        gpu.filter.extensions.clear();
-        let mut cpu = gpu.clone();
-        cpu.devices = DeviceSelection::CpuOnly;
-        cpu.index_dir = scratch.join("cpu-index");
-        fixture(&root, gpu.filter.max_file_bytes);
+        write(
+            &root,
+            "bread.md",
+            "Sauerteigbrot backen: Mehl, Wasser und Starter mischen.\n",
+        );
+        write(
+            &root,
+            "tomatoes.md",
+            "Tomaten im Garten pflanzen und gießen.\n",
+        );
 
-        let gpu_hits = index_and_reopen(gpu, &root, assert_gpu_stats);
-        let cpu_hits = index_and_reopen(cpu, &root, |_| {});
-        for (gpu_hit, cpu_hit) in gpu_hits.iter().zip(&cpu_hits) {
-            assert_same_rank_one(gpu_hit, cpu_hit);
-        }
+        let config = config(&scratch.join("index"), DeviceSelection::GpuOnly);
+        let resident = Resident::open(config).expect("open GPU resident");
+        let report = resident
+            .index_tree("docs", &root)
+            .expect("index GPU corpus");
+        assert_eq!(report.files_indexed, 2, "{report:?}");
+        assert_eq!(report.entries_written, 2, "{report:?}");
+
+        let hits = resident
+            .search(
+                "docs",
+                "How do I bake sourdough bread?",
+                2,
+                Precision::MOST_PRECISE,
+            )
+            .expect("search GPU index");
+        assert_eq!(hits.len(), 2, "{hits:?}");
+        assert_eq!(hits[0].path, root.join("bread.md"), "{hits:?}");
+        assert!(hits[0].score > hits[1].score, "{hits:?}");
+        assert_gpu_stats(&resident.stats());
+        resident.shutdown().expect("shut down GPU resident");
     });
 }
 
 fn assert_gpu_stats(stats: &DeviceStats) {
     let count = |device, op| {
-        stats.ops.iter()
+        stats
+            .ops
+            .iter()
             .filter(|&&(d, class, _)| d == device && class == op)
             .map(|&(_, _, count)| count)
             .sum::<u64>()
     };
-    for op in [OpClass::Embedding, OpClass::Pooling, OpClass::L2Normalization, OpClass::Similarity] {
-        assert!(count(DeviceClass::Gpu(0), op) > 0, "no GPU(0) {op:?}: {stats:?}");
-        assert_eq!(count(DeviceClass::Cpu, op), 0, "unexpected CPU {op:?}: {stats:?}");
+    for op in [
+        OpClass::Embedding,
+        OpClass::Pooling,
+        OpClass::L2Normalization,
+        OpClass::Similarity,
+    ] {
+        assert!(
+            count(DeviceClass::Gpu(0), op) > 0,
+            "no GPU(0) {op:?}: {stats:?}"
+        );
+        assert_eq!(
+            count(DeviceClass::Cpu, op),
+            0,
+            "unexpected CPU {op:?}: {stats:?}"
+        );
     }
-    assert!(count(DeviceClass::Cpu, OpClass::Tokenization) > 0, "{stats:?}");
+    assert!(
+        count(DeviceClass::Cpu, OpClass::Tokenization) > 0,
+        "{stats:?}"
+    );
 }

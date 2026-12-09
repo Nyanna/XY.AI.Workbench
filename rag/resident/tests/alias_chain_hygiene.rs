@@ -5,6 +5,7 @@ use regex::Regex;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
     let mut entries: Vec<_> = fs::read_dir(dir)
         .unwrap_or_else(|e| panic!("cannot read {}: {e}", dir.display()))
@@ -20,10 +21,12 @@ fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 fn strip_comments(text: &str) -> String {
-    let block = Regex::new(r"(?s)/\*.*?\*/").unwrap();
-    let line = Regex::new(r"(?m)//.*$").unwrap();
-    let text = block.replace_all(text, "");
-    line.replace_all(&text, "").into_owned()
+    static BLOCK_COMMENT: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?s)/\*.*?\*/").unwrap());
+    static LINE_COMMENT: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?m)//.*$").unwrap());
+    let text = BLOCK_COMMENT.replace_all(text, "");
+    LINE_COMMENT.replace_all(&text, "").into_owned()
 }
 fn line_at(text: &str, offset: usize) -> usize {
     text[..offset].bytes().filter(|b| *b == b'\n').count() + 1
@@ -34,11 +37,18 @@ fn is_bare_module_segment(segment: &str) -> bool {
         && chars.all(|c| c.is_ascii_alphanumeric())
 }
 fn alias_chain_violations(text: &str) -> Vec<(usize, String)> {
+    static USE: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?m)(?:^|[;{}\s])use\s+([^;]+);").unwrap());
+    static ALIAS: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"\bas\s+([A-Za-z_][A-Za-z0-9_]*)").unwrap());
+    static ROOT: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"^\s*(?:::)?\{?\s*([A-Za-z_][A-Za-z0-9_]*)").unwrap());
+    static SEGMENT: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"[A-Za-z_][A-Za-z0-9_]*").unwrap());
+    static ALIAS_SEGMENT: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"^l[0-9]{3}$").unwrap());
     let text = strip_comments(text);
-    let use_re = Regex::new(r"(?m)(?:^|[;{}\s])use\s+([^;]+);").unwrap();
-    let alias_re = Regex::new(r"\bas\s+([A-Za-z_][A-Za-z0-9_]*)").unwrap();
-    let root_re = Regex::new(r"^\s*(?:::)?\{?\s*([A-Za-z_][A-Za-z0-9_]*)").unwrap();
-    let uses: Vec<(usize, String)> = use_re
+    let uses: Vec<(usize, String)> = USE
         .captures_iter(&text)
         .map(|c| {
             let m = c.get(1).unwrap();
@@ -47,31 +57,29 @@ fn alias_chain_violations(text: &str) -> Vec<(usize, String)> {
         .collect();
     let mut aliases = BTreeSet::new();
     for (_, body) in &uses {
-        for c in alias_re.captures_iter(body) {
+        for c in ALIAS.captures_iter(body) {
             let name = c[1].to_string();
             if name != "_" {
                 aliases.insert(name);
             }
         }
     }
-    let segment_re = Regex::new(r"[A-Za-z_][A-Za-z0-9_]*").unwrap();
-    let alias_segment_re = Regex::new(r"^l[0-9]{3}$").unwrap();
     let mut found = Vec::new();
     for (offset, body) in &uses {
-        let Some(root) = root_re.captures(body).map(|c| c[1].to_string()) else {
+        let Some(root) = ROOT.captures(body).map(|c| c[1].to_string()) else {
             continue;
         };
         let compact = body.split_whitespace().collect::<Vec<_>>().join(" ");
         let line = line_at(&text, *offset);
         let path_part = body.split(" as ").next().unwrap_or(body);
-        let through_alias = segment_re
+        let through_alias = SEGMENT
             .find_iter(path_part)
             .skip(1)
-            .any(|m| alias_segment_re.is_match(m.as_str()));
+            .any(|m| ALIAS_SEGMENT.is_match(m.as_str()));
         if is_bare_module_segment(&root) {
             found
                 .push((line, format!("starts at bare module `{root}`: use {compact};")));
-        } else if aliases.contains(&root) && alias_re.is_match(body) {
+        } else if aliases.contains(&root) && ALIAS.is_match(body) {
             found
                 .push((
                     line,

@@ -6,6 +6,7 @@
 use regex::Regex;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 struct SourceFile {
     rel: String,
     module: Vec<String>,
@@ -217,6 +218,8 @@ fn matching(b: &[u8], start: usize, open: u8, close: u8) -> usize {
     b.len()
 }
 fn item_end(text: &str, start: usize) -> usize {
+    static USE_ITEM: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"^(pub(\s*\([^)]*\))?\s+)?use\b").unwrap());
     let b = text.as_bytes();
     let mut i = start;
     loop {
@@ -229,9 +232,7 @@ fn item_end(text: &str, start: usize) -> usize {
             break;
         }
     }
-    let is_use = Regex::new(r"^(pub(\s*\([^)]*\))?\s+)?use\b")
-        .unwrap()
-        .is_match(&text[i..]);
+    let is_use = USE_ITEM.is_match(&text[i..]);
     let mut depth = 0i32;
     while i < b.len() {
         match b[i] {
@@ -253,10 +254,11 @@ fn blank_range(bytes: &mut [u8], range: std::ops::Range<usize>) {
     }
 }
 fn drop_cfg_test_items(text: &str) -> String {
-    let attribute = Regex::new(r"#\s*\[\s*cfg\s*\(\s*test\s*\)\s*\]").unwrap();
+    static TEST_ATTRIBUTE: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"#\s*\[\s*cfg\s*\(\s*test\s*\)\s*\]").unwrap());
     let mut bytes = text.as_bytes().to_vec();
     let mut from = 0;
-    while let Some(found) = attribute.find_at(text, from) {
+    while let Some(found) = TEST_ATTRIBUTE.find_at(text, from) {
         let end = item_end(text, found.end());
         blank_range(&mut bytes, found.start()..end);
         from = end.max(found.end());
@@ -264,11 +266,12 @@ fn drop_cfg_test_items(text: &str) -> String {
     String::from_utf8(bytes).unwrap()
 }
 fn split_uses(text: &str) -> (Vec<(usize, String)>, String) {
-    let keyword = Regex::new(r"\buse\b").unwrap();
+    static USE_KEYWORD: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"\buse\b").unwrap());
     let mut rest = text.as_bytes().to_vec();
     let mut uses = Vec::new();
     let mut from = 0;
-    while let Some(found) = keyword.find_at(text, from) {
+    while let Some(found) = USE_KEYWORD.find_at(text, from) {
         let Some(len) = text[found.end()..].find(';') else {
             break;
         };
@@ -391,9 +394,9 @@ fn analyze(text: &str, source: &[String]) -> Vec<(usize, Vec<String>)> {
             paths.push((line, path));
         }
     }
-    let inline = Regex::new(r"\b(?:crate|super|self)(?:\s*::\s*[A-Za-z_][A-Za-z0-9_]*)+")
-        .unwrap();
-    for found in inline.find_iter(&rest) {
+    static INLINE_PATH: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"\b(?:crate|super|self)(?:\s*::\s*[A-Za-z_][A-Za-z0-9_]*)+").unwrap());
+    for found in INLINE_PATH.find_iter(&rest) {
         let path = found.as_str().split("::").map(|s| s.trim().to_string()).collect();
         paths.push((line_at(&rest, found.start()), path));
     }

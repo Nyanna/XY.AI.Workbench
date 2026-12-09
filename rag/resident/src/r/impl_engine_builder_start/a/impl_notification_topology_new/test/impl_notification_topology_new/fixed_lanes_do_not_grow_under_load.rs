@@ -19,11 +19,10 @@ use std::sync::atomic::Ordering;
 use std::thread;
 use std::time::Duration;
 use std::vec::Vec;
-
 #[test]
 fn fixed_lanes_do_not_grow_under_load() {
     let mut runner = TestRunner::new(Launch::Finished);
-    runner.gated = [1, 2].into();
+    runner.gated = [1, 2, 3].into();
     let lanes = vec![cpu_laneLane(LaneKind::Query), cpu_laneLane(LaneKind::Query)];
     let fx = buildLane(BatchLimit::Tasks(1), lanes, runner, false);
     for i in 1..=3 {

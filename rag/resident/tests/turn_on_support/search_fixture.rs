@@ -35,7 +35,7 @@ pub(crate) fn index_and_reopen(
     config: ResidentConfig,
     root: &Path,
     check_stats: impl Fn(&DeviceStats),
-) -> [SearchHit; 2] {
+) {
     let open = |config: ResidentConfig| {
         let devices = config.devices;
         Resident::open(config)
@@ -66,7 +66,6 @@ pub(crate) fn index_and_reopen(
     }
     check_stats(&reopened.stats());
     reopened.shutdown().expect("shut down reopened index");
-    before
 }
 fn top_hits(resident: &Resident, root: &Path) -> [SearchHit; 2] {
     QUERIES
