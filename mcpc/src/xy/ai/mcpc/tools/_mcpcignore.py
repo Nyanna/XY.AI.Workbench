@@ -79,10 +79,11 @@ class _Rules:
             return True
         return None
 _DEFAULT_RULES = _Rules(['*', *(f'!{name}' for name in DEFAULT_EXCLUDED_DIRS)])
+_POSIX = os.sep == '/'
 
-def _default_verdict(target: Path) -> bool | None:
-    """The built-in default, applied to the full absolute path."""
-    relative = target.as_posix().lstrip('/')
+def _default_verdict(target: str) -> bool | None:
+    """The built-in default, applied to the full normalized absolute path."""
+    relative = (target if _POSIX else target.replace(os.sep, '/')).lstrip('/')
     if not relative:
         return None
     return _DEFAULT_RULES.verdict(relative)
@@ -91,31 +92,38 @@ class IgnoreConfiguration:
     """The rules of one ``.mcpcignore`` file plus delegation to its parent configuration.
 
     Paths are evaluated lexically (no filesystem access, symlinks are not followed).
+    Internally everything is a normalized absolute ``str``; ``directory`` is the only ``Path``.
     """
 
-    def __init__(self, directory: Path) -> None:
-        self.directory = directory
-        self._file = directory / IGNORE_FILE_NAME
-        self._lock = threading.RLock()
+    def __init__(self, directory: str | os.PathLike[str]) -> None:
+        self._dir = os.path.abspath(directory)
+        self.directory = Path(self._dir)
+        self._prefix = self._dir if self._dir.endswith(os.sep) else self._dir + os.sep
+        self._file = os.path.join(self._dir, IGNORE_FILE_NAME)
+        self._lock = threading.Lock()
         self._rules: _Rules | None = None
         self._stamp: tuple[int, int] | None = None
         self._last_check = _NEVER
         self._parent: IgnoreConfiguration | None = None
         self._parent_checked = _NEVER
     '# -- lazy state ---------------------------------------------------------'
+    '# Both refreshes are double-checked: the common case takes no lock. The timestamp is'
+    '# written only after the new state is in place, so a concurrent reader either sees the'
+    '# complete old state or waits for the lock; it never sees a half-initialized one.'
 
     def _current_rules(self) -> _Rules | None:
         """Own rules; re-reads the file if (mtime, size) changed, checked at most every 5 s."""
-        with self._lock:
-            now = time.monotonic()
-            if now - self._last_check >= CHECK_INTERVAL_SECONDS:
-                self._last_check = now
-                self._reload_if_changed()
-            return self._rules
+        if time.monotonic() - self._last_check >= CHECK_INTERVAL_SECONDS:
+            with self._lock:
+                now = time.monotonic()
+                if now - self._last_check >= CHECK_INTERVAL_SECONDS:
+                    self._reload_if_changed()
+                    self._last_check = now
+        return self._rules
 
     def _reload_if_changed(self) -> None:
         try:
-            stat = self._file.stat()
+            stat = os.stat(self._file)
             stamp: tuple[int, int] | None = (stat.st_mtime_ns, stat.st_size)
         except OSError:
             stamp = None
@@ -127,7 +135,8 @@ class IgnoreConfiguration:
             self._stamp = None
             return
         try:
-            lines = self._file.read_text(encoding='utf-8').splitlines()
+            with open(self._file, encoding='utf-8-sig') as handle:
+                lines = handle.read().splitlines()
             self._rules = _Rules(lines)
             self._stamp = stamp
         except (OSError, ValueError):
@@ -139,13 +148,14 @@ class IgnoreConfiguration:
 
     def _parent_configuration(self) -> IgnoreConfiguration | None:
         """Nearest configuration above this one; searched again at most every 5 s."""
-        with self._lock:
-            now = time.monotonic()
-            if now - self._parent_checked >= CHECK_INTERVAL_SECONDS:
-                self._parent_checked = now
-                above = self.directory.parent
-                self._parent = None if above == self.directory else ignore_for(above)
-            return self._parent
+        if time.monotonic() - self._parent_checked >= CHECK_INTERVAL_SECONDS:
+            with self._lock:
+                now = time.monotonic()
+                if now - self._parent_checked >= CHECK_INTERVAL_SECONDS:
+                    above = os.path.dirname(self._dir)
+                    self._parent = None if above == self._dir else _ignore_for(above)
+                    self._parent_checked = now
+        return self._parent
     '# -- evaluation ---------------------------------------------------------'
 
     def _has_rules(self) -> bool:
@@ -154,11 +164,11 @@ class IgnoreConfiguration:
         parent = self._parent_configuration()
         return parent is not None and parent._has_rules()
 
-    def _verdict(self, path: Path, strict: bool) -> bool | None:
+    def _verdict(self, path: str, strict: bool) -> bool | None:
         """Parent first. ``strict``: a file with rules that neither allows nor denies the path counts as denying it.
 
-    Without ``strict`` only explicit denials yield False; None means no file had an opinion.
-    """
+        Without ``strict`` only explicit denials yield False; None means no file had an opinion.
+        """
         parent = self._parent_configuration()
         verdict = parent._verdict(path, strict) if parent is not None else None
         if verdict is False:
@@ -166,84 +176,105 @@ class IgnoreConfiguration:
         rules = self._current_rules()
         if rules is None:
             return verdict
-        try:
-            relative = path.relative_to(self.directory).as_posix()
-        except ValueError:
+        if path == self._dir or not path.startswith(self._prefix):
             return verdict
-        if relative == '.':
-            return verdict
+        relative = path[len(self._prefix):]
+        if not _POSIX:
+            relative = relative.replace(os.sep, '/')
         own = rules.verdict(relative)
         if own is None:
             return False if strict else verdict
         return own
 
-    def is_allowed(self, path: str | os.PathLike[str]) -> bool:
-        """Whether ``path`` (file or directory alike) is visible: every file in the chain must allow it."""
-        target = Path(os.path.abspath(path))
+    def _allowed(self, target: str) -> bool:
         if not self._has_rules():
             return _default_verdict(target) is not False
         return self._verdict(target, True) is True
 
-    def is_excluded(self, directory: str | os.PathLike[str]) -> bool:
-        """Whether ``directory`` is explicitly excluded, so that nothing below it can be visible."""
-        target = Path(os.path.abspath(directory))
+    def _excluded(self, target: str) -> bool:
         if not self._has_rules():
             return _default_verdict(target) is False
         return self._verdict(target, False) is False
-_registry: dict[Path, IgnoreConfiguration] = {}
-_absent: dict[Path, float] = {}
+
+    def is_allowed(self, path: str | os.PathLike[str]) -> bool:
+        """Whether ``path`` (file or directory alike) is visible: every file in the chain must allow it."""
+        return self._allowed(os.path.abspath(path))
+
+    def is_excluded(self, directory: str | os.PathLike[str]) -> bool:
+        """Whether ``directory`` is explicitly excluded, so that nothing below it can be visible."""
+        return self._excluded(os.path.abspath(directory))
+'# Reads are lock-free (single dict operations); every mutation holds _registry_lock.'
+_registry: dict[str, IgnoreConfiguration] = {}
+_absent: dict[str, float] = {}
 _registry_lock = threading.Lock()
 
 def _prune_registry() -> None:
-    """Drops configurations whose file is gone, or all of them if that frees nothing. Needs the registry lock."""
-    for directory in [d for d, configuration in _registry.items() if not configuration._file.is_file()]:
-        del _registry[directory]
-    if len(_registry) >= _MAX_REGISTRY:
-        _registry.clear()
+    """Drops configurations whose file is gone, or all of them if that frees nothing.
 
-def _level(directory: Path) -> IgnoreConfiguration | None:
-    """The configuration of exactly this directory, or ``None`` (re-checked after the interval)."""
+    The file checks run outside the registry lock.
+    """
     with _registry_lock:
-        known = _registry.get(directory)
-        if known is not None:
-            return known
-        checked = _absent.get(directory)
+        snapshot = list(_registry.items())
+    gone = [(d, c) for d, c in snapshot if not os.path.isfile(c._file)]
+    with _registry_lock:
+        for directory, configuration in gone:
+            if _registry.get(directory) is configuration:
+                del _registry[directory]
+        if len(_registry) >= _MAX_REGISTRY:
+            _registry.clear()
+
+def _level(directory: str) -> IgnoreConfiguration | None:
+    """The configuration of exactly this directory, or ``None`` (re-checked after the interval)."""
+    known = _registry.get(directory)
+    if known is not None:
+        return known
     now = time.monotonic()
+    checked = _absent.get(directory)
     if checked is not None and now - checked < CHECK_INTERVAL_SECONDS:
         return None
-    if (directory / IGNORE_FILE_NAME).is_file():
+    if os.path.isfile(os.path.join(directory, IGNORE_FILE_NAME)):
+        if len(_registry) >= _MAX_REGISTRY:
+            _prune_registry()
         with _registry_lock:
             _absent.pop(directory, None)
-            if directory not in _registry and len(_registry) >= _MAX_REGISTRY:
-                _prune_registry()
-            return _registry.setdefault(directory, IgnoreConfiguration(directory))
+            known = _registry.get(directory)
+            if known is None:
+                known = _registry[directory] = IgnoreConfiguration(directory)
+            return known
     with _registry_lock:
         if len(_absent) >= _MAX_ABSENT_CACHE:
             _absent.clear()
         _absent[directory] = now
     return None
 
-def ignore_for(directory: str | os.PathLike[str]) -> IgnoreConfiguration | None:
-    """First configuration at or above ``directory``, or ``None`` if there is no ``.mcpcignore``."""
-    base = Path(os.path.abspath(directory))
-    for candidate in (base, *base.parents):
-        configuration = _level(candidate)
+def _ignore_for(base: str) -> IgnoreConfiguration | None:
+    """``ignore_for`` for an already normalized absolute directory."""
+    current = base
+    while True:
+        configuration = _level(current)
         if configuration is not None:
             return configuration
-    return None
+        above = os.path.dirname(current)
+        if above == current:
+            return None
+        current = above
+
+def ignore_for(directory: str | os.PathLike[str]) -> IgnoreConfiguration | None:
+    """First configuration at or above ``directory``, or ``None`` if there is no ``.mcpcignore``."""
+    return _ignore_for(os.path.abspath(directory))
 
 def is_allowed(path: str | os.PathLike[str]) -> bool:
     """Whether ``path`` (a file or a directory, no difference) is visible."""
-    target = Path(os.path.abspath(path))
-    configuration = ignore_for(target.parent)
+    target = os.path.abspath(path)
+    configuration = _ignore_for(os.path.dirname(target))
     if configuration is None:
         return _default_verdict(target) is not False
-    return configuration.is_allowed(target)
+    return configuration._allowed(target)
 
 def is_excluded(directory: str | os.PathLike[str]) -> bool:
     """Whether ``directory`` is explicitly excluded (see module docstring); a shortcut for directory walks."""
-    target = Path(os.path.abspath(directory))
-    configuration = ignore_for(target.parent)
+    target = os.path.abspath(directory)
+    configuration = _ignore_for(os.path.dirname(target))
     if configuration is None:
         return _default_verdict(target) is False
-    return configuration.is_excluded(target)
+    return configuration._excluded(target)
