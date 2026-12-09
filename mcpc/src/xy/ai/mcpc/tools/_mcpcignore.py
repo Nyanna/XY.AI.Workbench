@@ -25,6 +25,7 @@ import re
 import threading
 import time
 from pathlib import Path
+from random import getrandbits
 from pathspec import PathSpec
 from collections.abc import Callable
 __all__ = [
@@ -39,6 +40,7 @@ IGNORE_FILE_NAME = '.mcpcignore'
 CHECK_INTERVAL_SECONDS = 5.0
 _MAX_ABSENT_CACHE = 8192
 _MAX_REGISTRY = 1024
+_MAX_RESULT_CACHE = 4096
 _NEVER = float('-inf')
 DEFAULT_EXCLUDED_DIRS = (
     '.git',
@@ -112,11 +114,37 @@ if _POSIX:
 else:
     _parent_dir = os.path.dirname
 
+class _RuleChain:
+    __slots__ = ('id', 'directory', 'prefix', 'rules', 'parent', 'has_rules')
+
+    def __init__(self, chain_id: int, directory: str, prefix: str, rules: _Rules | None, parent: _RuleChain | None) -> None:
+        self.id = chain_id
+        self.directory = directory
+        self.prefix = prefix
+        self.rules = rules
+        self.parent = parent
+        self.has_rules = rules is not None or (parent is not None and parent.has_rules)
+
+    def verdict(self, path: str, strict: bool) -> bool | None:
+        parent = self.parent
+        verdict = parent.verdict(path, strict) if parent is not None else None
+        if verdict is False:
+            return False
+        rules = self.rules
+        if rules is None or path == self.directory or (not path.startswith(self.prefix)):
+            return verdict
+        relative = path[len(self.prefix):]
+        if not _POSIX:
+            relative = relative.replace(os.sep, '/')
+        own = rules.verdict(relative)
+        if own is None:
+            return False if strict else verdict
+        return own
+
 class IgnoreConfiguration:
     """The rules of one ``.mcpcignore`` file plus delegation to its parent configuration.
 
     Paths are evaluated lexically (no filesystem access, symlinks are not followed).
-    Internally everything is a normalized absolute ``str``; ``directory`` is the only ``Path``.
     """
 
     def __init__(self, directory: str | os.PathLike[str]) -> None:
@@ -127,22 +155,9 @@ class IgnoreConfiguration:
         self._lock = threading.Lock()
         self._rules: _Rules | None = None
         self._stamp: tuple[int, int] | None = None
-        self._last_check = _NEVER
-        self._parent: IgnoreConfiguration | None = None
-        self._parent_checked = _NEVER
-    '# -- lazy state ---------------------------------------------------------'
-    '# Both refreshes are double-checked: the common case takes no lock. The timestamp is'
-    '# written only after the new state is in place, so a concurrent reader either sees the'
-    '# complete old state or waits for the lock; it never sees a half-initialized one.'
-
-    def _current_rules(self, now: float) -> _Rules | None:
-        """Own rules; re-reads the file if (mtime, size) changed, checked at most every 5 s."""
-        if now - self._last_check >= CHECK_INTERVAL_SECONDS:
-            with self._lock:
-                if now - self._last_check >= CHECK_INTERVAL_SECONDS:
-                    self._reload_if_changed()
-                    self._last_check = now
-        return self._rules
+        self._id = getrandbits(64)
+        self._checked = _NEVER
+        self._state: tuple[_RuleChain, dict[str, bool], dict[str, bool]] | None = None
 
     def _reload_if_changed(self) -> None:
         try:
@@ -152,7 +167,7 @@ class IgnoreConfiguration:
             stamp = None
         if stamp == self._stamp:
             return
-        '# file removed: stay in the hierarchy, contribute nothing'
+        self._id = getrandbits(64)
         if stamp is None:
             self._rules = None
             self._stamp = None
@@ -163,68 +178,62 @@ class IgnoreConfiguration:
             self._rules = _Rules(lines)
             self._stamp = stamp
         except (OSError, ValueError):
-            '# unreadable/invalid: fail closed and retry at the next check. Keep the'
-            '# previous rules; if there were none, deny everything below this directory.'
+            '# Keep previous rules; if there were none, fail closed.'
             if self._rules is None:
                 self._rules = _Rules(['!*'])
             self._stamp = stamp
 
-    def _parent_configuration(self, now: float) -> IgnoreConfiguration | None:
-        """Nearest configuration above this one; searched again at most every 5 s."""
-        if now - self._parent_checked >= CHECK_INTERVAL_SECONDS:
-            with self._lock:
-                if now - self._parent_checked >= CHECK_INTERVAL_SECONDS:
-                    above = _parent_dir(self._dir)
-                    self._parent = None if above == self._dir else _ignore_for(above, now)
-                    self._parent_checked = now
-        return self._parent
-    '# -- evaluation ---------------------------------------------------------'
+    def _refresh(self, now: float) -> None:
+        with self._lock:
+            if now - self._checked < CHECK_INTERVAL_SECONDS:
+                return
+            self._reload_if_changed()
+            above = _parent_dir(self._dir)
+            parent = None if above == self._dir else _ignore_for(above, now)
+            parent_chain = None
+            if parent is not None:
+                if now - parent._checked >= CHECK_INTERVAL_SECONDS:
+                    parent._refresh(now)
+                parent_state = parent._state
+                assert parent_state is not None
+                parent_chain = parent_state[0]
+            chain_id = hash((self._id, 0 if parent_chain is None else parent_chain.id))
+            if self._state is None or chain_id != self._state[0].id:
+                '# Misses use the rule snapshot belonging to their result caches.'
+                chain = _RuleChain(chain_id, self._dir, self._prefix, self._rules, parent_chain)
+                self._state = (chain, {}, {})
+            self._checked = now
 
-    def _has_rules(self, now: float) -> bool:
-        if self._current_rules(now) is not None:
-            return True
-        parent = self._parent_configuration(now)
-        return parent is not None and parent._has_rules(now)
-
-    def _verdict(self, path: str, strict: bool, now: float) -> bool | None:
-        """Parent first. ``strict``: a file with rules that neither allows nor denies the path counts as denying it.
-
-        Without ``strict`` only explicit denials yield False; None means no file had an opinion.
-        """
-        parent = self._parent_configuration(now)
-        verdict = parent._verdict(path, strict, now) if parent is not None else None
-        if verdict is False:
-            return False
-        rules = self._current_rules(now)
-        if rules is None:
-            return verdict
-        if path == self._dir or not path.startswith(self._prefix):
-            return verdict
-        relative = path[len(self._prefix):]
-        if not _POSIX:
-            relative = relative.replace(os.sep, '/')
-        own = rules.verdict(relative)
-        if own is None:
-            return False if strict else verdict
-        return own
-
-    def _allowed(self, target: str, now: float) -> bool:
-        if not self._has_rules(now):
-            return not _default_denied(target)
-        return self._verdict(target, True, now) is True
-
-    def _excluded(self, target: str, now: float) -> bool:
-        if not self._has_rules(now):
-            return _default_denied(target)
-        return self._verdict(target, False, now) is False
+    def _cached(self, target: str, now: float, excluded: bool) -> bool:
+        if now - self._checked >= CHECK_INTERVAL_SECONDS:
+            self._refresh(now)
+        state = self._state
+        assert state is not None
+        chain, allowed_cache, excluded_cache = state
+        cache = excluded_cache if excluded else allowed_cache
+        try:
+            return cache[target]
+        except KeyError:
+            pass
+        if not chain.has_rules:
+            result = _default_denied(target) == excluded
+        elif excluded:
+            result = chain.verdict(target, False) is False
+        else:
+            result = chain.verdict(target, True) is True
+        with self._lock:
+            if len(cache) >= _MAX_RESULT_CACHE and target not in cache:
+                cache.clear()
+            cache[target] = result
+        return result
 
     def is_allowed(self, path: str | os.PathLike[str]) -> bool:
         """Whether ``path`` (file or directory alike) is visible: every file in the chain must allow it."""
-        return self._allowed(os.path.abspath(path), time.monotonic())
+        return self._cached(os.path.abspath(path), time.monotonic(), False)
 
     def is_excluded(self, directory: str | os.PathLike[str]) -> bool:
         """Whether ``directory`` is explicitly excluded, so that nothing below it can be visible."""
-        return self._excluded(os.path.abspath(directory), time.monotonic())
+        return self._cached(os.path.abspath(directory), time.monotonic(), True)
 '# Reads are lock-free (single dict operations); every mutation holds _registry_lock.'
 _registry: dict[str, IgnoreConfiguration] = {}
 _absent: dict[str, float] = {}
@@ -295,7 +304,7 @@ def is_allowed(path: str | os.PathLike[str]) -> bool:
     configuration = _ignore_for(_parent_dir(target), now)
     if configuration is None:
         return not _default_denied(target)
-    return configuration._allowed(target, now)
+    return configuration._cached(target, now, False)
 
 def is_excluded(directory: str | os.PathLike[str]) -> bool:
     """Whether ``directory`` is explicitly excluded (see module docstring); a shortcut for directory walks."""
@@ -304,4 +313,4 @@ def is_excluded(directory: str | os.PathLike[str]) -> bool:
     configuration = _ignore_for(_parent_dir(target), now)
     if configuration is None:
         return _default_denied(target)
-    return configuration._excluded(target, now)
+    return configuration._cached(target, now, True)

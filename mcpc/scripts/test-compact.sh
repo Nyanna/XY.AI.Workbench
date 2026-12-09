@@ -22,7 +22,7 @@ work="$(mktemp -d "$DUMP_DIR/pytest-XXXXXX")" || exit 2
 out="$work/stdout.txt"
 err="$work/stderr.txt"
 
-python3 -m pytest tests -q --no-header --color=no -rfE -p no:cacheprovider "$@" >"$out" 2>"$err"
+python3 -m pytest tests -q --no-header -p no:platformdirs --color=no -rfE -p no:cacheprovider "$@" >"$out" 2>"$err"
 rc=$?
 
 # Counters from the final summary line, e.g. "1 failed, 12 passed, 2 warnings in 0.5s"

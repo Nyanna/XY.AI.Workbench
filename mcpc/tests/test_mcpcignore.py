@@ -5,6 +5,7 @@ import pytest
 from xy.ai.mcpc.tools import _mcpcignore as ignore
 from xy.ai.mcpc.tools.ast.read import ReadItem, ast_read
 from xy.ai.mcpc.tools.list import ListItem, list as list_directories
+from types import SimpleNamespace
 
 @pytest.fixture(autouse=True)
 def _fresh_registry(monkeypatch):
@@ -14,6 +15,132 @@ def _fresh_registry(monkeypatch):
 def _expire(monkeypatch, seconds: float=6.0) -> None:
     real = ignore.time.monotonic
     monkeypatch.setattr(ignore.time, 'monotonic', lambda: real() + seconds)
+
+@pytest.fixture
+def advance_ignore_clock(monkeypatch):
+    now = 100.0
+
+    def advance():
+        nonlocal now
+        now += ignore.CHECK_INTERVAL_SECONDS
+    monkeypatch.setattr(ignore, 'time', SimpleNamespace(monotonic=lambda: now))
+    return advance
+
+def test_result_cache_reuses_normalized_keys_across_entry_points(tmp_path, monkeypatch, advance_ignore_clock):
+    (tmp_path / ignore.IGNORE_FILE_NAME).write_text('*.py\n!blocked\n')
+    monkeypatch.chdir(tmp_path)
+    configuration = ignore.ignore_for(tmp_path)
+    assert configuration.is_allowed('entry.py')
+    assert not ignore.is_excluded('entry.py')
+    assert not configuration.is_allowed('entry.txt')
+    assert ignore.is_excluded('blocked')
+
+    def unexpected_verdict(*args):
+        pytest.fail('A cache hit reevaluated the ignore rules')
+    monkeypatch.setattr(ignore._RuleChain, 'verdict', unexpected_verdict)
+    for _ in range(3):
+        assert ignore.is_allowed('./entry.py')
+        assert not configuration.is_excluded(tmp_path / 'entry.py')
+        assert not ignore.is_allowed(tmp_path / 'entry.txt')
+        assert configuration.is_excluded('./blocked')
+        advance_ignore_clock()
+
+def test_result_cache_uses_the_absolute_target_after_chdir(tmp_path, monkeypatch):
+    (tmp_path / ignore.IGNORE_FILE_NAME).write_text('*\n!blocked/item\n')
+    allowed = tmp_path / 'allowed'
+    blocked = tmp_path / 'blocked'
+    allowed.mkdir()
+    blocked.mkdir()
+    for directory, expected in ((allowed, True), (blocked, False), (allowed, True)):
+        monkeypatch.chdir(directory)
+        assert ignore.is_allowed('item') is expected
+        assert ignore.is_excluded('item') is not expected
+
+def test_cached_verdicts_detect_an_intermediate_file_after_one_interval(tmp_path, advance_ignore_clock):
+    (tmp_path / ignore.IGNORE_FILE_NAME).write_text('*\n')
+    gap = tmp_path / 'gap'
+    leaf = gap / 'leaf'
+    leaf.mkdir(parents=True)
+    (leaf / ignore.IGNORE_FILE_NAME).write_text('*\n')
+    target = leaf / 'entry.py'
+    assert ignore.is_allowed(target)
+    assert not ignore.is_excluded(target)
+    intermediate_file = gap / ignore.IGNORE_FILE_NAME
+    intermediate_file.write_text('*\n!leaf/entry.py\n')
+    assert ignore.is_allowed(target)
+    assert not ignore.is_excluded(target)
+    advance_ignore_clock()
+    assert not ignore.is_allowed(target)
+    assert ignore.is_excluded(target)
+    intermediate_file.unlink()
+    advance_ignore_clock()
+    assert ignore.is_allowed(target)
+    assert not ignore.is_excluded(target)
+
+def test_children_share_the_current_parent_chain(tmp_path, monkeypatch, advance_ignore_clock):
+    parent_file = tmp_path / ignore.IGNORE_FILE_NAME
+    parent_file.write_text('*\n')
+    children = []
+    for name in ('left', 'right'):
+        child = tmp_path / name
+        child.mkdir()
+        (child / ignore.IGNORE_FILE_NAME).write_text('*\n')
+        children.append(ignore.ignore_for(child))
+    for configuration in children:
+        assert configuration.is_allowed(configuration.directory / 'entry.py')
+    parent = ignore.ignore_for(tmp_path)
+    parent_file.write_text('*\n!entry.py\n')
+    advance_ignore_clock()
+    reloads = []
+    reload_parent = parent._reload_if_changed
+
+    def track_parent_reload():
+        reloads.append(parent)
+        reload_parent()
+    monkeypatch.setattr(parent, '_reload_if_changed', track_parent_reload)
+    for configuration in children:
+        assert not configuration.is_allowed(configuration.directory / 'entry.py')
+    assert reloads == [parent]
+    left, right = children
+    assert left._state[0].parent is right._state[0].parent is parent._state[0]
+
+def test_result_caches_are_replaced_after_parent_registry_eviction(tmp_path, monkeypatch, advance_ignore_clock):
+    monkeypatch.setattr(ignore, '_MAX_REGISTRY', 2)
+    child, sibling = (tmp_path / 'child', tmp_path / 'sibling')
+    child.mkdir()
+    sibling.mkdir()
+    for directory in (tmp_path, child, sibling):
+        (directory / ignore.IGNORE_FILE_NAME).write_text('*\n')
+    parent = ignore.ignore_for(tmp_path)
+    configuration = ignore.ignore_for(child)
+    target = child / 'entry.py'
+    assert configuration.is_allowed(target)
+    assert not configuration.is_excluded(target)
+    _, old_allowed, old_excluded = configuration._state
+    ignore.ignore_for(sibling)
+    assert ignore.ignore_for(tmp_path) is not parent
+    advance_ignore_clock()
+    assert configuration.is_allowed(target)
+    assert not configuration.is_excluded(target)
+    _, new_allowed, new_excluded = configuration._state
+    assert new_allowed is not old_allowed
+    assert new_excluded is not old_excluded
+
+def test_filling_one_result_cache_does_not_clear_the_other(tmp_path, monkeypatch):
+    monkeypatch.setattr(ignore, '_MAX_RESULT_CACHE', 2)
+    (tmp_path / ignore.IGNORE_FILE_NAME).write_text('*\n')
+    configuration = ignore.ignore_for(tmp_path)
+    a, b, c = (str(tmp_path / name) for name in ('a', 'b', 'c'))
+    for target in (a, b):
+        assert configuration.is_allowed(target)
+        assert not configuration.is_excluded(target)
+    assert configuration.is_allowed(c)
+    _, allowed, excluded = configuration._state
+    assert allowed == {c: True}
+    assert excluded == {a: False, b: False}
+    assert not configuration.is_excluded(c)
+    assert allowed == {c: True}
+    assert excluded == {c: False}
 
 def test_without_any_file_ordinary_paths_are_allowed(tmp_path: Path):
     assert ignore.is_allowed(tmp_path / 'a.txt')
