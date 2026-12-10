@@ -84,10 +84,13 @@ public class PromptHandler {
       IProgress sub = mon.setTask("Executing prompt", 4);
       String reqId = null;
       Decision decision = null;
+      String path = preset.arg.absoluteFilePath;
+      boolean reserved = false;
       try {
         sub.setTaskName("Prepare inputs");
-        if (!activeFiles.add(preset.arg.absoluteFilePath))
-          throw new IllegalStateException("A prompt is already active for " + preset.arg.absoluteFilePath);
+        reserved = activeFiles.add(path);
+        if (!reserved)
+          throw new IllegalStateException("A prompt is already active for " + path);
         var req = prepareRequest(preset, sub);
         sub.worked();
         sub.setTaskName("Insert Tag");
@@ -110,7 +113,8 @@ public class PromptHandler {
           editIfc.replaceTag(error, sub);
         }
       } finally {
-        activeFiles.remove(preset.arg.absoluteFilePath);
+        if (reserved)
+          activeFiles.remove(path);
         mon.done();
       }
       if (decision != null && decision.followUp() != null)

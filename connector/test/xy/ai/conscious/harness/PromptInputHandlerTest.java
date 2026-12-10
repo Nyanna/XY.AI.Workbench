@@ -16,6 +16,8 @@ import java.util.List;
 import xy.ai.conscious.api.IExecutor.IProgress;
 import xy.ai.conscious.connector.openai.OpenAIConnector;
 import xy.ai.conscious.core.IEditorInterface;
+import xy.ai.conscious.commands.AnswerCommand;
+import xy.ai.conscious.core.InputMode;
 
 class PromptInputHandlerTest {
   private static final String[] CALL = { "```yaml", "id: c1", "tool: t", "```", "/call c1" };
@@ -24,6 +26,33 @@ class PromptInputHandlerTest {
   @BeforeEach
   void setUp() {
     session = new SessionFixture();
+  }
+
+  @Test
+  void manualCursorCommandUsesTheYamlBeforeTheCursor() {
+    session.cfg.setInputMode(InputMode.Selection, true);
+    String command = "/answer c1 allow";
+    session.editor.selection = new Selection(new String[] { command }, null);
+    session.editor.buffer = new String[] { "```yaml", "result: accepted", "```", command, "after the cursor" };
+    session.editor.cursorLine = 3;
+    Prompt prompt = session.handler.buildPrompt(SessionFixture.executor(), false);
+    AnswerCommand answer = assertInstanceOf(AnswerCommand.class, prompt.arg.command);
+    assertEquals(List.of(command), prompt.inputs);
+    assertEquals("result: accepted\n", answer.yaml());
+  }
+
+  @Test
+  void singleLineFollowUpDoesNotTakeYamlFromAnotherActiveFile() {
+    Prompt origin = session.sessionPrompt();
+    String command = "/answer c1 allow";
+    session.editor.activeFile = SessionFixture.PROJECT.resolve("another.md").toString();
+    session.editor.buffer = new String[] { "```yaml", "result: unrelated", "```", command };
+    session.editor.cursorLine = 3;
+    Prompt prompt = session.handler.followUp(origin, new Selection(new String[] { command }, null));
+    AnswerCommand answer = assertInstanceOf(AnswerCommand.class, prompt.arg.command);
+    assertEquals(SessionFixture.FILE, prompt.arg.absoluteFilePath);
+    assertNull(prompt.arg.yaml);
+    assertNull(answer.yaml());
   }
 
   @Test

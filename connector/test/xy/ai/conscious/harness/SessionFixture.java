@@ -144,6 +144,8 @@ public final class SessionFixture {
   public static final class StubEditor implements IActiveEditor {
     public String activeFile = FILE;
     public String[] buffer;
+    public Selection selection;
+    public Integer cursorLine;
     /**
      * Content of {@link SessionFixture#FILE}; null if unavailable.
      */
@@ -151,12 +153,12 @@ public final class SessionFixture {
 
     @Override
     public Selection getSelection() {
-      return null;
+      return selection;
     }
 
     @Override
     public Selection getFileContent() {
-      return buffer == null ? null : new Selection(buffer, null);
+      return buffer == null ? null : new Selection(buffer, cursorLine);
     }
 
     @Override

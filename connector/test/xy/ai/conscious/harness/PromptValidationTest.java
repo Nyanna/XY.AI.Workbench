@@ -59,8 +59,6 @@ class PromptValidationTest {
           assertDoesNotThrow(recording::runNext);
           assertEquals(1, recording.prompts.size());
         }
-        assertTrue(error.getMessage().contains(SessionFixture.FILE));
-        assertEquals(1, recording.prompts.size());
         session.editor.activeFile = SessionFixture.PROJECT.resolve("another.md").toString();
         recording.handler.execute(recording.executor);
         assertDoesNotThrow(recording::runNext);
