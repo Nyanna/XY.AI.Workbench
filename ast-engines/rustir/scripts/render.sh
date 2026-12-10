@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Render a module of a Rust workspace into rustir sources.
+# Render Rust workspace sources through rustir.
 #
 # Every option can also be set through its environment variable;
 # command line arguments take precedence.
@@ -47,7 +47,7 @@ FOLD_BELOW="${RUSTIR_FOLD_BELOW:-$DEFAULT_FOLD_BELOW}"
 
 usage() {
     cat <<EOF
-Usage: $(basename "$0") --source-dir DIR --package NAME --prefix NAME --render-dir DIR [options]
+Usage: $(basename "$0") --source-dir DIR --package NAME --render-dir DIR [options]
 
 Render the sources of a Rust workspace through rustir:
   1. check object names
@@ -62,12 +62,12 @@ Required options:
                         [env: SOURCE_DIR]
   --package NAME        Cargo package id of the workspace member to compile.
                         [env: RUSTIR_PACKAGE]
-  --prefix NAME         Object name prefix the driver records edges for.
-                        [env: RUSTIR_PREFIX]
   --render-dir DIR      Crate directory the sources are rendered into.
                         [env: RENDER_DIR]
 
 Optional options:
+  --prefix NAME         Limit edge collection to a path within the crate.
+                        [env: RUSTIR_PREFIX] (default: no filter)
   --toolchain NAME      Rust toolchain used for the workspace and the render check.
                         [env: RUSTIR_TOOLCHAIN]
                         (default: $DEFAULT_TOOLCHAIN)
@@ -130,7 +130,6 @@ parse_args() {
 resolve_paths() {
     [ -n "$SOURCE_DIR" ] || die "--source-dir is required (see --help)"
     [ -n "$PACKAGE" ] || die "--package is required (see --help)"
-    [ -n "$PREFIX" ] || die "--prefix is required (see --help)"
     [ -n "$RENDER_DIR" ] || die "--render-dir is required (see --help)"
     [ -d "$SOURCE_DIR" ] || die "source directory not found: $SOURCE_DIR"
     EDGES_FILE="$OUT_DIR/edges.txt"
@@ -179,7 +178,7 @@ collect_edges() {
             cargo "+$TOOLCHAIN" check -p "$PACKAGE" "${CARGO_ARGS[@]}"
     )
     [ -s "$EDGES_FILE" ] \
-        || die "the driver wrote no edges to $EDGES_FILE (check --prefix, currently '$PREFIX')"
+        || die "the driver wrote no edges to $EDGES_FILE"
 }
 
 obtain_edges() {
