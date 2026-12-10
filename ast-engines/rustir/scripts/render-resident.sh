@@ -11,7 +11,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RUSTIR_DIR="$(dirname "$SCRIPT_DIR")"
 WORKBENCH_DIR="$(cd "$RUSTIR_DIR/../.." && pwd)"
 
-export SOURCE_DIR="${SOURCE_DIR:-$WORKBENCH_DIR/rag/resident/src/resident}"
+export SOURCE_DIR="${SOURCE_DIR:-$WORKBENCH_DIR/rag/resident/src}"
 export RUSTIR_PACKAGE="${RUSTIR_PACKAGE:-xy-ai-resident}"
 export RUSTIR_PREFIX="${RUSTIR_PREFIX:-resident}"
 export RENDER_DIR="${RENDER_DIR:-$RUSTIR_DIR/testrag}"
