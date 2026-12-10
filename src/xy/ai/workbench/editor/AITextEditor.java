@@ -33,11 +33,10 @@ import xy.ai.workbench.editor.intern.TokenFactorTracker;
 import xy.ai.workbench.editor.mdast.MarkdownDocument;
 
 public class AITextEditor extends TextEditor {
-  private static final int LIMIT = 512 * 1024;
   private static final int WHEEL_SCROLL_LINES = 6;
-  private boolean rulerVisible = true;
+  private boolean overviewRulerVisible = true;
   private final EditorManager manager = new EditorManager();
-  private final TokenFactorTracker tokenFactor = new TokenFactorTracker(this::absoluteFilePath, this::documentLength);
+  private final TokenFactorTracker tokenFactor = new TokenFactorTracker(this::absoluteFilePath);
   private MarkdownOutlinePage outlinePage;
 
   public AITextEditor() {
@@ -103,6 +102,7 @@ public class AITextEditor extends TextEditor {
     PromptHandler handler = Activator.getDefault().promptHandler;
     if (handler != null)
       handler.removeAnswerObs(tokenFactor);
+    tokenFactor.seed(null, null);
     manager.uninstall();
     super.dispose();
   }
@@ -167,29 +167,13 @@ public class AITextEditor extends TextEditor {
     return null;
   }
 
-  private int documentLength() {
-    IDocument doc = manager.getDocument();
-    return doc == null ? 0 : doc.getLength();
-  }
-
   private class ManagerListener implements IManagerListener {
-    private boolean tokenFactorSeeded;
-
-    private void seedTokenFactor(IDocument doc) {
-      if (tokenFactorSeeded || doc.getLength() == 0)
-        return;
-      MarkdownDocument ast = manager.getAst();
-      if (ast == null)
-    	  return;
-      tokenFactorSeeded = true;
-      tokenFactor.seed(ast.getRoot(), doc);
-    }
 
     @Override
     public void onDocumentChanged(IDocument oldDocument, IDocument newDocument) {
-      tokenFactorSeeded = false;
+      MarkdownDocument ast = manager.getAst();
+      tokenFactor.seed(ast == null ? null : ast.getRoot(), newDocument);
       if (newDocument == null)
-        // clears the outline; onAstUpdated covers the non-null case
         refreshOutline();
     }
 
@@ -198,27 +182,24 @@ public class AITextEditor extends TextEditor {
       IDocument doc = manager.getDocument();
       if (doc == null)
         return;
-      seedTokenFactor(doc);
-      updateRulerVisibility(doc);
+      updateOverviewRulerVisibility(doc);
       refreshOutline();
     }
   }
 
-  private void updateRulerVisibility(IDocument document) {
-    boolean shouldShow = document.getLength() <= LIMIT;
-    if (shouldShow != rulerVisible) {
-      rulerVisible = shouldShow;
-      if (getSourceViewer() instanceof SourceViewer sv) {
-        sv.showAnnotations(shouldShow);
+  private void updateOverviewRulerVisibility(IDocument document) {
+    boolean shouldShow = TokenFactorTracker.usesFullHistory(document);
+    if (shouldShow != overviewRulerVisible) {
+      overviewRulerVisible = shouldShow;
+      if (getSourceViewer() instanceof SourceViewer sv)
         sv.showAnnotationsOverview(shouldShow);
-      }
     }
   }
 
   @Override
   protected IVerticalRulerColumn createLineNumberRulerColumn() {
     OffsetRulerColumn ruler = new OffsetRulerColumn();
-    ruler.setTokenFactor(tokenFactor::factor);
+    ruler.setTokenScale(tokenFactor.scale());
     fLineNumberRulerColumn = ruler;
     initializeLineNumberRulerColumn(fLineNumberRulerColumn);
     return fLineNumberRulerColumn;
