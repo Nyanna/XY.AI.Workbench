@@ -27,7 +27,7 @@ class ReplaceItem:
 
     Attributes:
         path: Absolute path to the file to modify.
-        source: Replacement source.
+        source: Replacement source. An empty string deletes the selected node.
         id: Unique id of the target node.
         add_import: Import statements to add if missing, applied after the node edit.
         remove_import: Import statements to remove if present, applied after the node edit.
@@ -79,13 +79,17 @@ def _replace_one(item: ReplaceItem) -> ReplaceResult:
     file_path = core.require_path(item.path)
     tree = core.CACHE.get_tree(file_path)
     target = select_by_path(tree, id=item.id)
-    new_id = core.replace_node(target, item.source)
+    new_id = None
+    if item.source == '':
+        core.delete_node(target)
+    else:
+        new_id = core.replace_node(target, item.source)
     imports = core.apply_imports(tree, item.add_import, item.remove_import)
     core.CACHE.save(file_path, tree)
     return ReplaceResult(path=item.path, id=item.id, new_id=new_id, imports=imports)
 
 def ast_replace(items: list[ReplaceItem]) -> ReplaceBatchResult:
-    """Replace one or more selected nodes with new source.
+    """Replace one or more selected nodes, or delete them if their source is empty.
 
     ``id`` and replacement ``source`` stay together per item, since replacing
     the same node twice makes no sense; several items may target the same or

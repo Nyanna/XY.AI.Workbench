@@ -1,4 +1,8 @@
 # TODO
+- in Outline topics und prompt filtern und selektieren und damit eine neue session eröffnen können
+	- modus von bracnhing in derselben sessiopn
+	- archive from here feature lagert ab punkt aus in nebengelagerte prompr datei
+	
 - MCPC Memorry analyse und AST Lazy eviction für alle engines
 - MCP Proxy für rustrover dynamisch anlegen können mit allen zielparametern wie script
   - direkt json als argumente übergeben

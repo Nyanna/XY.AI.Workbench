@@ -32,6 +32,9 @@ from xy.ai.mcpc.tools.ast.read import ReadItem, ast_read
 from xy.ai.mcpc.tools.ast.replace import ReplaceItem, ast_replace
 '# noqa: E402'
 from xy.ai.mcpc.tools.ast.validate import ast_validate
+from xy.ai.mcpc.server.session import Session
+from xy.ai.mcpc.tools.ast.edit import EditTool
+from xy.ai.mcpc.tools.tool_context import ToolContext
 PY_SOURCE = 'import os\n\nclass A:\n    def foo(self):\n        x = 1\n        return x\n\ndef bar():\n    return 2\n'
 JSON_SOURCE = '{\n  "name": "demo",\n  "deps": {\n    "a": 1,\n    "b": 2\n  }\n}\n'
 
@@ -107,6 +110,47 @@ def test_python_full_crud_roundtrip(py_file):
     assert 'return 99' in text
     assert 'z = 5' in text
     assert 'import os' not in text
+
+def test_ast_edit_empty_replace_deletes_node_with_imports(py_file: str) -> None:
+    result = EditTool().handle(ToolContext(session=Session(id='ast-edit-empty-replace'),
+                                           arguments={'replace': [{'path': py_file,
+                                                                   'id': 'A.foo',
+                                                                   'source': '',
+                                                                   'removeImport': ['import os']},
+                                                                  {'path': py_file,
+                                                                   'id': 'bar',
+                                                                   'source': 'def renamed():\n    return 42'}]}))
+    assert not result.is_error
+    assert result.structured_content is not None
+    assert result.structured_content.keys() == {'replace'}
+    replaced = result.structured_content['replace']
+    assert 'errors' not in replaced
+    deleted, renamed = replaced['results']
+    assert deleted == {'path': py_file, 'id': 'A.foo', 'imports': {'removed': ['import os']}}
+    assert renamed['id'] == 'bar'
+    assert renamed['new_id']
+    text = Path(py_file).read_text(encoding='utf-8')
+    assert 'class A:\n    pass' in text
+    assert 'def foo' not in text
+    assert 'import os' not in text
+    assert 'def renamed' in text
+    assert ast_validate([py_file]).all_ok
+
+@pytest.mark.parametrize('node_id', [None, 'no-such-node'])
+def test_empty_replace_requires_a_matching_node(py_file: str, node_id: str | None) -> None:
+    result = ast_replace([ReplaceItem(path=py_file, id=node_id, source='')])
+    assert not result.results
+    assert len(result.errors) == 1
+    assert result.errors[0].id == node_id
+    assert Path(py_file).read_text(encoding='utf-8') == PY_SOURCE
+
+def test_whitespace_only_replace_is_not_a_delete(tmp_path: Path) -> None:
+    path = tmp_path / 'x.unknownext'
+    path.write_text('original text', encoding='utf-8')
+    node_id = core.locate_all(core.CACHE.get_tree(path))[0].node_id
+    result = ast_replace([ReplaceItem(path=str(path), id=node_id, source=' \n')])
+    assert not result.errors
+    assert path.read_text(encoding='utf-8') == ' \n'
 '# --------------------------------------------------------------------------- #'
 '# Generic tree-sitter engine'
 '# --------------------------------------------------------------------------- #'
