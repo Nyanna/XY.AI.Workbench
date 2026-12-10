@@ -511,6 +511,7 @@ class SearchTool(ToolDefinition):
             'maximum': _MAX_LIMIT},
         'intent': {
             'type': 'string',
+            'description': 'Different intents deliver location information like node ID or line numbers',
             'enum': list(_INTENTS),
             'default': _DEFAULT_INTENT}}
     _ITEM_REQUIRED = ['directory', 'pattern']
