@@ -18,7 +18,3 @@ impl FileLazyIndex {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_file_lazy_index_new.rs"]
-mod tests;

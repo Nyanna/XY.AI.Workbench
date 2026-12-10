@@ -15,7 +15,3 @@ impl LazyIndexFile {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_lazy_index_file_read_vector.rs"]
-mod tests;

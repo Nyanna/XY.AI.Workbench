@@ -5,6 +5,7 @@ use crate::a::launch::Launch;
 use std::marker::Send;
 use std::marker::Sync;
 use std::result::Result;
+
 /// Executes a batch on a lane. The runner finishes or fails every task itself.
 pub(crate) trait BatchRunner<P>: Send + Sync + 'static {
     /// CPU: runs synchronously and returns `Finished`. GPU: launches on the lane's stream

@@ -1,5 +1,4 @@
 use crate::b::cpu_config::CpuConfig;
-use crate::c::impl_cpu_config_new::a::default_seed::DEFAULT_SEED;
 use crate::a::measure_config::MeasureConfig;
 
 impl CpuConfig {
@@ -11,3 +10,5 @@ impl CpuConfig {
         }
     }
 }
+
+pub(crate) const DEFAULT_SEED: u64 = 0x5EED_0127;

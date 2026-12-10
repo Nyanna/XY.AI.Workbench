@@ -9,7 +9,7 @@ use crate::a::open_error::OpenError;
 use crate::a::open_options::OpenOptions;
 use crate::c::parquet_decoder::ParquetDecoder;
 use crate::d::payload_checksums::PayloadChecksums;
-use crate::b::compute_checksum_parts::compute_checksum_parts::compute_checksum_parts;
+use crate::d::compute_checksum_parts::compute_checksum_parts;
 use std::clone::Clone;
 use std::option::Option::None;
 use std::option::Option::Some;

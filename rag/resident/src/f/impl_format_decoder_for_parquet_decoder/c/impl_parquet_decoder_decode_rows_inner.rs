@@ -1,5 +1,6 @@
 use crate::a::col_char_end::COL_CHAR_END;
 use crate::a::col_char_start::COL_CHAR_START;
+use crate::a::col_meta_extension::COL_META_EXTENSION;
 use crate::a::col_target_file::COL_TARGET_FILE;
 use crate::a::col_vector::COL_VECTOR;
 use crate::c::decode_error::DecodeError;
@@ -13,10 +14,12 @@ use crate::f::impl_format_decoder_for_parquet_decoder::a::vector_column::VectorC
 use crate::d::batch_error::batch_error;
 use crate::f::impl_format_decoder_for_parquet_decoder::a::checked_add::checked_add;
 use crate::d::column::column;
+use crate::c::encode_meta_extended::encode_meta_extended;
 use crate::f::impl_format_decoder_for_parquet_decoder::a::group_rows::group_rows;
 use crate::d::load_metadata::load_metadata;
 use crate::d::open_reader::open_reader::open_reader;
 use crate::d::root_indices::root_indices;
+use arrow::array::BinaryArray;
 use arrow::array::StringArray;
 use arrow::array::UInt64Array;
 use std::cmp::Ord;
@@ -30,9 +33,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::col_meta_extension::COL_META_EXTENSION;
-use arrow::array::BinaryArray;
-use crate::c::encode_meta_extended::encode_meta_extended;
+
 impl ParquetDecoder {
     pub(crate) fn decode_rows_inner(
         &self,

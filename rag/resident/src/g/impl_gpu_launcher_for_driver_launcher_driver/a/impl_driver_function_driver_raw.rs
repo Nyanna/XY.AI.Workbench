@@ -6,7 +6,3 @@ impl DriverFunctionDriver {
         self.raw
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_driver_function_driver_raw.rs"]
-mod tests;

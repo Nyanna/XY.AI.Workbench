@@ -33,7 +33,3 @@ pub(crate) fn register_score_kernels(register: &KernelRegister) -> Result<(), Ke
 }
 
 pub(crate) const SCORE_DTYPES: &[DType] = &[DType::F32, DType::F16];
-
-#[cfg(test)]
-#[path = "test/register_score_kernels.rs"]
-mod tests;

@@ -20,3 +20,7 @@ impl GpuBackendGpu {
         Ok(())
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_gpu_backend_gpu_mapped_write.rs"]
+mod tests;

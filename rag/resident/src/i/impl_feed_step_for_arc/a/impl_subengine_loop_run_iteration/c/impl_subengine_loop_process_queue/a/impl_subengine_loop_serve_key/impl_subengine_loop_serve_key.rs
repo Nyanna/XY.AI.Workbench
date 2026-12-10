@@ -6,7 +6,7 @@ use crate::d::lease_resource::LeaseResource;
 use crate::d::load_ticket::LoadTicket;
 use crate::d::queue::Queue;
 use crate::e::resource_exec::ResourceExec;
-use crate::a::resource_key_type::ResourceKey;
+use crate::a::resource_key::ResourceKey;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::g::subengine_loop::SubengineLoop;
 use log::debug;
@@ -18,12 +18,12 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::time::Instant;
+
 impl<M, P, H> SubengineLoop<M, P, H>
 where
     M: HasResourceRequirements + Send + Sync + 'static,
     P: Send + 'static,
-    H: ResourceExec<Entry = ClaimQueue<M, P, (), ()>>,
-{
+    H: ResourceExec<Entry = ClaimQueue<M, P, (), ()>>, {
     /// Executes at most one batch for `key`.
     pub(crate) fn serve_key(
         &self,

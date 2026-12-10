@@ -3,6 +3,8 @@ use std::cmp::Eq;
 use std::cmp::PartialEq;
 use std::default::Default;
 use std::string::String;
+use std::vec::Vec;
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
 pub(crate) struct SourceRef {
     pub(crate) target_file: String,

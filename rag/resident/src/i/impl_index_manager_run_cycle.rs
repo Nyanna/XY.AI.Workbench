@@ -18,7 +18,3 @@ impl IndexManager {
         Ok(f(&index))
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_index_manager_run_cycle.rs"]
-mod tests;

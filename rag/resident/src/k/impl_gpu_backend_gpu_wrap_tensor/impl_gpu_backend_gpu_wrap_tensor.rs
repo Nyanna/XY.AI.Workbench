@@ -9,7 +9,7 @@ use crate::a::lib_tensor::LibTensor;
 use crate::b::region_handle::RegionHandle;
 use crate::a::read_gpu::readGpu;
 use crate::c::slot_of::slot_of;
-use crate::k::impl_gpu_backend_gpu_wrap_tensor::a::wrap_region::wrap_region::wrap_region;
+use crate::e::wrap_region::wrap_region::wrap_region;
 use std::result::Result::Ok;
 use std::result::Result;
 

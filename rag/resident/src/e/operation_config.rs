@@ -7,6 +7,7 @@ use std::cmp::PartialEq;
 use std::default::Default;
 use std::option::Option;
 use std::string::String;
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct OperationConfig {
     pub(crate) scorer: Option<String>,

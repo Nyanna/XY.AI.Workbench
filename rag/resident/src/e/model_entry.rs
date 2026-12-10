@@ -1,4 +1,4 @@
-use crate::a::resource_key_type::ResourceKey;
+use crate::a::resource_key::ResourceKey;
 use crate::d::text_preprocessor::TextPreprocessor;
 
 pub(crate) struct ModelEntry {

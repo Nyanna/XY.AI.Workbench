@@ -1,0 +1,64 @@
+use crate::a::d_type::DType;
+use crate::a::device_class::DeviceClass;
+use crate::q::gpu_device_manager::GpuDeviceManager;
+use crate::f::gpu_error::GpuError;
+use crate::p::gpu_index_write_runner::GpuIndexWriteRunner;
+use crate::p::gpu_subengine::GpuSubengine;
+use crate::h::gpu_workspace::GpuWorkspace;
+use crate::d::index::Index;
+use crate::a::index_id::IndexId;
+use crate::f::index_manager::IndexManager;
+use crate::o::index_memory::IndexMemory;
+#[cfg(test)]
+use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::index_rig_index_rig::IndexRigIndexRig;
+use crate::b::index_spec::IndexSpec;
+use crate::g::index_store::IndexStore;
+use crate::c::model_descriptor::ModelDescriptor;
+use crate::a::resident_error::ResidentError;
+use crate::a::slot_class::SlotClass;
+use crate::c::slot_error::SlotError;
+use crate::n::step_closer::StepCloser;
+use crate::i::write_plan_registry::WritePlanRegistry;
+#[cfg(test)]
+use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_descriptor::e5_descriptor;
+#[cfg(test)]
+use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::gpu_arena_subengine::gpu_arena_subengine;
+use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::gpu_index_write_runner_for::gpu_index_write_runner_for;
+use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_workspace_for::gpu_workspace_for;
+#[cfg(test)]
+use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::scratch_dir_scratch_dir::scratch_dirScratchDir;
+#[cfg(test)]
+use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::test_closer::test_closer;
+use std::clone::Clone;
+use std::sync::Arc;
+
+/// Index `docs` of the e5 descriptor, attached to GPU 0 with single-row slots.
+pub(crate) fn index_rigIndexRig(tag: &str) -> IndexRigIndexRig {
+    let (manager, sub) = gpu_arena_subengine(false);
+    let dir = scratch_dirScratchDir(tag);
+    let store = Arc::new(IndexStore::open(&dir, "docs", &e5_descriptor()).unwrap());
+    let index_manager = Arc::new(IndexManager::new(store.id.clone()));
+    assert!(index_manager.attach(store.index()));
+    let dtype = store.index().dtype();
+    let spec = IndexSpec {
+        class: SlotClass::custom(1).unwrap(),
+        dim: 384,
+        dtype,
+        segment_bytes: 64 * 384 * dtype.size_in_bytes() as u64,
+    };
+    sub.attach_index(store.id.clone(), index_manager, spec).unwrap();
+    let workspace = Arc::new(gpu_workspace_for(&sub).unwrap());
+    let plans = WritePlanRegistry::new();
+    let mut closer = test_closer();
+    closer.device = DeviceClass::Gpu(0);
+    let runner = gpu_index_write_runner_for(
+        &sub,
+        Arc::clone(&store),
+        Arc::clone(&workspace),
+        plans.clone(),
+        closer,
+        384,
+    )
+    .unwrap();
+    IndexRigIndexRig { runner, workspace, plans, store, sub, _manager: manager, dir }
+}

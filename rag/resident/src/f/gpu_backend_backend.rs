@@ -19,6 +19,7 @@ use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
 use std::vec::Vec;
+
 /// The only place that touches CUDA. Implemented by the CUDA binding.
 pub(crate) trait GpuBackendBackend: Send + Sync {
     fn devices(&self) -> Result<Vec<GpuDeviceInfo>, String>;

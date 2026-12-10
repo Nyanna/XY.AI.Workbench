@@ -23,3 +23,7 @@ impl Layout {
         Ok(start * self.strides[dim])
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_layout_narrow_offset_bytes.rs"]
+mod tests;

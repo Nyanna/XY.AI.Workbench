@@ -1,9 +1,0 @@
-pub(crate) mod chunk;
-pub(crate) mod chunk_text;
-pub(crate) mod file_mtime;
-pub(crate) mod impl_resident_index_tree;
-pub(crate) mod impl_resident_search;
-pub(crate) mod ingest_batches;
-pub(crate) mod resolve_search_hits;
-pub(crate) mod source_file;
-pub(crate) mod walk_tree;

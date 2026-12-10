@@ -46,7 +46,3 @@ impl IndexResidency {
         idle.len()
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_index_residency_mark_idle_cold.rs"]
-mod tests;

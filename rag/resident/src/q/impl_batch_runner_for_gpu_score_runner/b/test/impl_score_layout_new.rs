@@ -1,0 +1,2 @@
+#[path = "impl_score_layout_new/every_buffer_is_aligned_in_device_memory_and_none_overlap.rs"]
+pub(crate) mod every_buffer_is_aligned_in_device_memory_and_none_overlap;

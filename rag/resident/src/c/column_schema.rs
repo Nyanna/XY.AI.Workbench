@@ -3,6 +3,7 @@ use crate::a::col_char_end::COL_CHAR_END;
 use crate::a::col_char_start::COL_CHAR_START;
 use crate::a::col_checksum::COL_CHECKSUM;
 use crate::a::col_entry_id::COL_ENTRY_ID;
+use crate::a::col_meta_extension::COL_META_EXTENSION;
 use crate::a::col_target_file::COL_TARGET_FILE;
 use crate::a::col_vector::COL_VECTOR;
 use crate::b::format_error::FormatError;
@@ -16,6 +17,7 @@ use std::convert::TryFrom;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
+
 pub(crate) fn column_schema(dimension: usize) -> Result<Schema, FormatError> {
     let size = i32::try_from(dimension)
         .ok()
@@ -37,7 +39,9 @@ pub(crate) fn column_schema(dimension: usize) -> Result<Schema, FormatError> {
         ),
     )
 }
+
 pub(crate) const EXPECTED_VECTOR_DIMENSION: &str = "1..=2147483647";
+
 pub(crate) fn dimension_error(dimension: usize) -> FormatError {
     FormatError::SchemaIncompatible {
         mismatches: vec![
@@ -46,7 +50,7 @@ pub(crate) fn dimension_error(dimension: usize) -> FormatError {
         ],
     }
 }
+
 #[cfg(test)]
 #[path = "test/column_schema.rs"]
 mod tests;
-use crate::a::col_meta_extension::COL_META_EXTENSION;

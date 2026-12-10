@@ -1,0 +1,21 @@
+use crate::a::d_type::DType;
+use crate::n::impl_inner_state_place::a::impl_inner_state_write_slot::a::decode_rows::decode_rows;
+use std::iter::Iterator;
+use std::vec::Vec;
+
+#[test]
+fn rows_are_decoded_for_every_supported_dtype() {
+    let values = [1.5f32, -2.0, 0.25];
+    let f32_bytes: Vec<u8> = values.iter().flat_map(|v| v.to_le_bytes()).collect();
+    let f16_bytes: Vec<u8> = values
+        .iter()
+        .flat_map(|v| half::f16::from_f32(*v).to_le_bytes())
+        .collect();
+    let bf16_bytes: Vec<u8> = values
+        .iter()
+        .flat_map(|v| half::bf16::from_f32(*v).to_le_bytes())
+        .collect();
+    assert_eq!(decode_rows(DType::F32, & f32_bytes), values);
+    assert_eq!(decode_rows(DType::F16, & f16_bytes), values);
+    assert_eq!(decode_rows(DType::BF16, & bf16_bytes), values);
+}

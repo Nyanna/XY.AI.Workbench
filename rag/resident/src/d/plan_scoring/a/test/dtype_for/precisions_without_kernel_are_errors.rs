@@ -3,6 +3,7 @@ use crate::a::precision_error::PrecisionError;
 use crate::d::plan_scoring::a::dtype_for::dtype_for;
 use std::result::Result::Err;
 use std::string::ToString;
+
 #[test]
 fn precisions_without_kernel_are_errors() {
     assert_eq!(dtype_for(DType::I64), Err(PrecisionError("I64")));

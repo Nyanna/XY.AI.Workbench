@@ -1,8 +1,0 @@
-use crate::g::impl_model_registry_encoder_resource::a::encoder_key::encoder_key;
-use crate::a::device_kind::DeviceKind as DeviceClass;
-
-#[test]
-fn key_format_per_class() {
-    assert_eq!(encoder_key("bert", DeviceClass::Gpu), "bert:gpu");
-    assert_eq!(encoder_key("bert", DeviceClass::Cpu), "bert:cpu");
-}

@@ -31,7 +31,3 @@ pub(crate) fn check_prefix(field: &str, value: &str) -> Result<(), ModelConfigEr
         )
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_model_descriptor_validate.rs"]
-mod tests;

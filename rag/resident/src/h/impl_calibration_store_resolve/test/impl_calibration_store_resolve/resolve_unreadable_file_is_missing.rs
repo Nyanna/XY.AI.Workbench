@@ -1,6 +1,6 @@
 use crate::h::impl_calibration_store_resolve::a::calibration_request::CalibrationRequest;
 use crate::e::calibration_store::CalibrationStore;
-use crate::d::impl_model_descriptor_e5_small_repo_default::a::impl_model_descriptor_e5_small_default::a::e5_small_model_id::E5_SMALL_MODEL_ID;
+use crate::d::impl_model_descriptor_e5_small_default::a::e5_small_model_id::E5_SMALL_MODEL_ID;
 use crate::h::impl_calibration_store_resolve::a::missing_policy::MissingPolicy;
 use crate::h::impl_calibration_store_resolve::a::missing_resolution::MissingResolution;
 use crate::h::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration;

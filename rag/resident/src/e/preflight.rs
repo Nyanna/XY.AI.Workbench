@@ -2,7 +2,7 @@ use crate::a::batch_error_bench::BatchErrorBench;
 use crate::c::combination::Combination;
 use crate::a::name::Name;
 use crate::c::batch_size_capability::batch_sizeCapability;
-use crate::b::query_count_from_value::query_count_from_value::query_count_from_value;
+use crate::b::query_count_from_value::query_count_from_value;
 use std::iter::Iterator;
 use std::ops::FnOnce;
 use std::option::Option::Some;

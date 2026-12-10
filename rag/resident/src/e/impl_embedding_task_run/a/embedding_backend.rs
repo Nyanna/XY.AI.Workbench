@@ -7,6 +7,7 @@ use std::marker::Sync;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
+
 pub(crate) trait EmbeddingBackend: Send + Sync {
     fn embed(
         &self,

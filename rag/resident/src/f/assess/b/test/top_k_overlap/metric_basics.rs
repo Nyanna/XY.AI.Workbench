@@ -1,6 +1,6 @@
 use crate::a::length_mismatch::LengthMismatch;
 use crate::f::assess::b::cosine_deviation::cosine_deviation;
-use crate::f::assess::a::is_noise::is_noise::is_noise;
+use crate::f::assess::a::is_noise::is_noise;
 use crate::f::assess::b::relative_error::relative_error;
 use crate::f::assess::b::top_k_overlap::top_k_overlap;
 use std::ops::Index;

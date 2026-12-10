@@ -14,8 +14,10 @@ use std::collections::HashMap;
 use std::string::String;
 use std::sync::Arc;
 use std::sync::Mutex;
+use std::sync::atomic::AtomicUsize;
 use std::time::Duration;
 use std::vec::Vec;
+
 pub(crate) struct CpuSubengine {
     pub(crate) name: String,
     /// Workers currently executing a batch on one of the CPU lane resources.
@@ -34,7 +36,3 @@ pub(crate) struct CpuSubengine {
     pub(crate) entries: Mutex<HashMap<ModelId, ModelEntry>>,
     pub(crate) calibration: BackgroundPool,
 }
-#[cfg(test)]
-#[path = "test/cpu_subengine.rs"]
-mod tests;
-use std::sync::atomic::AtomicUsize;

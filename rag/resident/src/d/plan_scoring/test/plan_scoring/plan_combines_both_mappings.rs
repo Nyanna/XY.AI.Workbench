@@ -6,6 +6,7 @@ use crate::a::scoring::Scoring;
 use crate::d::plan_scoring::a::scoring_plan::ScoringPlan;
 use crate::d::plan_scoring::plan_scoring::planScoring;
 use std::result::Result::Err;
+
 #[test]
 fn plan_combines_both_mappings() {
     let p = planScoring(Scoring::NegEuclidean, DType::F16).unwrap();

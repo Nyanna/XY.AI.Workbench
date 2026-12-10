@@ -1,0 +1,43 @@
+use crate::a::entry_id::EntryId;
+use crate::r::impl_resident_index_tree::b::ingest_batches::IngestBatches;
+use crate::r::impl_resident_index_tree::a::pending_write::PendingWrite;
+use crate::p::resident_core::resident_core::ResidentCore;
+use crate::a::resident_error::ResidentError;
+use crate::c::resident_task::ResidentTask;
+use crate::b::resident_task_error::ResidentTaskError;
+use crate::f::step_output::StepOutput;
+use crate::f::task::Task;
+use crate::c::task_result::TaskResult;
+use crate::a::task_result_kind::TaskResultKind;
+use std::borrow::ToOwned;
+use std::cmp::PartialEq;
+use std::ops::Index;
+use std::result::Result::Err;
+use std::result::Result::Ok;
+use std::result::Result;
+
+impl<'a> IngestBatches<'a> {
+    pub(crate) fn finish(&mut self, (id, kind, task): PendingWrite) -> Result<(), ResidentError> {
+        self.in_flight.remove(&id);
+        match self.core.finish(kind, &task)? {
+            TaskResult::EntryRefs(refs) if refs.len() == 1 && refs[0] == id => {
+                self.entries_written += 1;
+                Ok(())
+            }
+            TaskResult::EntryRefs(refs) => {
+                Err(
+                    ResidentError::Task(
+                        format!("expected one reference to entry {}, got {refs:?}", id.0),
+                    ),
+                )
+            }
+            _ => {
+                Err(
+                    ResidentError::Task(
+                        "index write must yield entry references".to_owned(),
+                    ),
+                )
+            }
+        }
+    }
+}

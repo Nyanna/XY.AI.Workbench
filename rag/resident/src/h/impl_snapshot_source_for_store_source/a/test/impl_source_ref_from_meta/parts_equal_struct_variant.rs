@@ -1,6 +1,6 @@
 use crate::a::source_ref::SourceRef;
-use crate::c::compute_checksum::compute_checksum;
-use crate::b::compute_checksum_parts::compute_checksum_parts::compute_checksum_parts;
+use crate::e::compute_checksum::compute_checksum;
+use crate::d::compute_checksum_parts::compute_checksum_parts;
 #[cfg(test)]
 use crate::h::impl_snapshot_source_for_store_source::a::impl_source_ref_from_meta::tests::src::src;
 

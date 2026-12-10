@@ -19,6 +19,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+
 impl EmbeddingTask {
     pub(crate) fn run(
         &self,

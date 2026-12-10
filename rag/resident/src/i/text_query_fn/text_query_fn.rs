@@ -28,6 +28,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+
 /// Embedding in Query mode, then similarity over the result vectors, then optional rerank.
 pub(crate) async fn text_query<D, T, E>(
     q: &dyn Enqueue<D, T, E>,
@@ -90,6 +91,7 @@ where
         report,
     })
 }
+
 pub(crate) async fn settle_report<D, T, E>(
     task: &Task<D, T, E>,
     stage: StageAddons,

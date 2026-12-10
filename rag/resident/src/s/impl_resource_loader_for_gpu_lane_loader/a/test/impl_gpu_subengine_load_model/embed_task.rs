@@ -1,0 +1,18 @@
+use crate::a::embedding_mode::EmbeddingMode;
+use crate::b::index_write_request::IndexWriteRequest;
+use crate::a::model_id::ModelId;
+use crate::c::resident_task::ResidentTask;
+#[cfg(test)]
+use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_model::e5_model;
+use std::iter::Iterator;
+use std::option::Option;
+use std::string::ToString;
+
+pub(crate) fn embed_task(texts: &[&str], target: Option<IndexWriteRequest>) -> ResidentTask {
+    ResidentTask::Embed {
+        texts: texts.iter().map(|t| t.to_string()).collect(),
+        mode: EmbeddingMode::Passage,
+        model: e5_model(),
+        target,
+    }
+}

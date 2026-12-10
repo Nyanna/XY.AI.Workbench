@@ -1,0 +1,25 @@
+use crate::a::chunk_meta::ChunkMeta;
+use crate::a::meta_error::MetaError;
+use crate::c::encode_meta_extended::encode_meta_extended;
+#[cfg(test)]
+use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::extension_of::extension_of;
+#[cfg(test)]
+use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::sample_meta::sample_meta;
+use std::ops::IndexMut;
+use std::result::Result::Err;
+
+#[test]
+fn wrong_version_is_rejected() {
+    let meta = sample_meta();
+    let mut extension = extension_of(&meta);
+    extension[0] = 99;
+    let bytes = encode_meta_extended(
+        &meta.path,
+        meta.byte_start,
+        meta.byte_end,
+        &extension,
+    );
+    assert_eq!(
+        ChunkMeta::decode(& bytes), Err(MetaError::Version { expected : 1, found : 99 })
+    );
+}

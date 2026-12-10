@@ -15,3 +15,7 @@ pub(crate) struct SimilarityParams {
     pub(crate) precision: Precision,
     pub(crate) extensions: Extensions,
 }
+
+#[cfg(test)]
+#[path = "test/similarity_params.rs"]
+mod tests;

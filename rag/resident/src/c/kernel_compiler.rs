@@ -8,7 +8,3 @@ use std::result::Result;
 pub(crate) trait KernelCompiler: Send + Sync {
     fn compile(&self, req: &CompileRequest) -> Result<CodeImage, CompilerError>;
 }
-
-#[cfg(test)]
-#[path = "test/kernel_compiler.rs"]
-mod tests;

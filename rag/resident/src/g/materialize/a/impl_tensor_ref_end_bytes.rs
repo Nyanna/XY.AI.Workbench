@@ -6,3 +6,7 @@ impl TensorRef {
         self.end_bytes
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_tensor_ref_end_bytes.rs"]
+mod tests;

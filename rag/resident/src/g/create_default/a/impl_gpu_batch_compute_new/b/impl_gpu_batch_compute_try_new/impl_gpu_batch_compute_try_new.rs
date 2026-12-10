@@ -4,7 +4,7 @@ use crate::e::gpu_batch_compute::GpuBatchCompute;
 use crate::d::library_kernel_source::LibraryKernelSource;
 use crate::b::target_env_error::TargetEnvError;
 use crate::g::create_default::a::impl_gpu_batch_compute_new::b::impl_gpu_batch_compute_try_new::a::jit_target_for::jit_target_for;
-use crate::g::create_default::a::impl_gpu_batch_compute_new::b::impl_gpu_batch_compute_try_new::a::library_kernel_source_fn::library_kernel_source_fn::library_kernel_source;
+use crate::e::library_kernel_source_fn::library_kernel_source_fn::library_kernel_source;
 use crate::g::create_default::a::impl_gpu_batch_compute_new::a::unavailable_batch::unavailableBatch;
 use candle_core::CudaDevice;
 use candle_core::Device;

@@ -9,7 +9,7 @@ use crate::o::index_memory::IndexMemory;
 use crate::h::index_shared::IndexShared;
 use crate::d::loaded_encoder::LoadedEncoder;
 use crate::a::model_id::ModelId;
-use crate::a::resource_key_type::ResourceKey;
+use crate::a::resource_key::ResourceKey;
 use crate::a::resource_kind::ResourceKind;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::i::subengine_core::SubengineCore;

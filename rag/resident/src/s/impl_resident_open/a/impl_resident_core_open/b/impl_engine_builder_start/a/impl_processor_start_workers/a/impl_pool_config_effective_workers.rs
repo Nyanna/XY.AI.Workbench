@@ -1,0 +1,11 @@
+use crate::a::pool_config::PoolConfig;
+use crate::s::impl_resident_open::a::impl_resident_core_open::a::default_max_workers::default_max_workers;
+use std::cmp::Ord;
+
+impl PoolConfig {
+    /// Number of worker threads `WorkerPool::start` spawns for this configuration.
+    pub(crate) fn effective_workers(&self) -> usize {
+        let limit = self.max_workers.unwrap_or_else(default_max_workers).max(1);
+        self.min_workers.clamp(1, limit)
+    }
+}

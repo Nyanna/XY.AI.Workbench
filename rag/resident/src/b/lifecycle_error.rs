@@ -1,4 +1,4 @@
-use crate::a::resource_key_type::ResourceKey;
+use crate::a::resource_key::ResourceKey;
 use std::clone::Clone;
 use std::cmp::Eq;
 use std::cmp::PartialEq;

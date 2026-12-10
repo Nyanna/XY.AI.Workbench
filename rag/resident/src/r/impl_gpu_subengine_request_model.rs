@@ -20,7 +20,3 @@ impl GpuSubengine {
         Ok(self.encoders.request_init(&key, task_id, now))
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_gpu_subengine_request_model.rs"]
-mod tests;

@@ -14,3 +14,7 @@ impl AccessRegion {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_access_region_write.rs"]
+mod tests;

@@ -1,7 +1,7 @@
 use crate::a::batch::Batch;
 use crate::a::batch_config::BatchConfig;
 use crate::a::batch_error_batching::BatchErrorBatching;
-use crate::a::padded_len::padded_len::padded_len;
+use crate::a::padded_len::padded_len;
 use std::cmp::Ord;
 use std::iter::Extend;
 use std::iter::Iterator;

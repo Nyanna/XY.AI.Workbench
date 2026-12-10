@@ -36,7 +36,3 @@ impl<E> TaskContext<E> {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_task_context_complete_operation.rs"]
-mod tests;

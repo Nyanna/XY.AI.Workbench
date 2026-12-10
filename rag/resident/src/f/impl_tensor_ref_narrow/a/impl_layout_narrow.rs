@@ -31,3 +31,7 @@ impl Layout {
         Ok(out)
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_layout_narrow.rs"]
+mod tests;

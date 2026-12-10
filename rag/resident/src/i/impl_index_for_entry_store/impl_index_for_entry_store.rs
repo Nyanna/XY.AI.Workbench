@@ -33,16 +33,20 @@ use std::result::Result;
 use std::string::ToString;
 use std::vec::Vec;
 use tracing::error;
+
 impl Index for EntryStore {
     fn access_methods(&self) -> &[AccessMethod] {
         &[]
     }
+
     fn delete(&self, id: EntryId) -> Result<Option<Stamp>, IndexError> {
         self.remove(id).map_err(|e| IndexError::Backend(e.to_string()))
     }
+
     fn dtype(&self) -> DType {
         DType::F16
     }
+
     fn read(&self, id: EntryId) -> PayloadIndex {
         match self.overlay_lookup(id) {
             Some(SlotEntry::Live(live)) => {
@@ -55,6 +59,7 @@ impl Index for EntryStore {
             None => self.file.as_ref().map(|file| file.read(id)).unwrap_or_default(),
         }
     }
+
     fn stamp(&self, id: EntryId) -> Option<Stamp> {
         match self.overlay_lookup(id) {
             Some(SlotEntry::Live(live)) => Some(live.stamp),
@@ -72,6 +77,7 @@ impl Index for EntryStore {
             }
         }
     }
+
     fn stamps(&self) -> Vec<(EntryId, Stamp)> {
         let file = self.file_stamps();
         let overlay: Vec<(EntryId, Option<Stamp>)> = self
@@ -84,12 +90,14 @@ impl Index for EntryStore {
             .collect();
         merge_stamps(file, overlay)
     }
+
     fn subscribe(&self) -> StampObserver {
         match self.runtime() {
             Ok(rt) => rt.signal.observer(),
             Err(_) => StampSignal::new(Stamp(0)).observer(),
         }
     }
+
     fn write(&self, id: EntryId, payload: PayloadRef<'_>) -> Result<Stamp, IndexError> {
         let expected = self.header.vector_bytes();
         assert_eq!(
@@ -100,6 +108,7 @@ impl Index for EntryStore {
             .map_err(|e| IndexError::Backend(e.to_string()))
     }
 }
+
 fn merge_stamps(
     file: Vec<(EntryId, Stamp)>,
     overlay: Vec<(EntryId, Option<Stamp>)>,

@@ -1,6 +1,6 @@
 use crate::b::inner_resource::InnerResource;
 use crate::a::memory_class::MemoryClass;
-use crate::a::resource_key_type::ResourceKey;
+use crate::a::resource_key::ResourceKey;
 use crate::a::resource_loader::ResourceLoader;
 use parking_lot::Mutex;
 use std::sync::Arc;

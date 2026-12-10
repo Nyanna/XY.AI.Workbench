@@ -1,0 +1,16 @@
+#[path = "impl_resident_open/temp_ingest.rs"]
+pub(crate) mod temp_ingest;
+#[path = "impl_resident_open/a_failed_batch_does_not_persist_the_overlay.rs"]
+pub(crate) mod a_failed_batch_does_not_persist_the_overlay;
+#[path = "impl_resident_open/distinct_chunks_from_one_file_keep_their_vector_and_metadata.rs"]
+pub(crate) mod distinct_chunks_from_one_file_keep_their_vector_and_metadata;
+#[path = "impl_resident_open/impl_drop_for_temp_ingest.rs"]
+pub(crate) mod impl_drop_for_temp_ingest;
+#[path = "impl_resident_open/impl_temp_ingest_config.rs"]
+pub(crate) mod impl_temp_ingest_config;
+#[path = "impl_resident_open/impl_temp_ingest_new.rs"]
+pub(crate) mod impl_temp_ingest_new;
+#[path = "impl_resident_open/ingests_multiple_batches_with_exact_meta_and_replaces_the_same_ids.rs"]
+pub(crate) mod ingests_multiple_batches_with_exact_meta_and_replaces_the_same_ids;
+#[path = "impl_resident_open/rejects_unknown_indexes_and_does_not_overwrite_foreign_entries.rs"]
+pub(crate) mod rejects_unknown_indexes_and_does_not_overwrite_foreign_entries;

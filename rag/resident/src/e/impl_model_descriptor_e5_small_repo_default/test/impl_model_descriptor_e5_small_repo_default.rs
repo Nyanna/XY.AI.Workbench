@@ -1,0 +1,12 @@
+#[path = "impl_model_descriptor_e5_small_repo_default/multi_vector_not_validated.rs"]
+pub(crate) mod multi_vector_not_validated;
+#[path = "impl_model_descriptor_e5_small_repo_default/reason.rs"]
+pub(crate) mod reason;
+#[path = "impl_model_descriptor_e5_small_repo_default/validate_dimension_first.rs"]
+pub(crate) mod validate_dimension_first;
+#[path = "impl_model_descriptor_e5_small_repo_default/validate_max_seq_len.rs"]
+pub(crate) mod validate_max_seq_len;
+#[path = "impl_model_descriptor_e5_small_repo_default/validate_prefixes.rs"]
+pub(crate) mod validate_prefixes;
+#[path = "impl_model_descriptor_e5_small_repo_default/repo_default_matches_dir_default.rs"]
+pub(crate) mod repo_default_matches_dir_default;

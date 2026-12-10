@@ -1,6 +1,6 @@
 use crate::a::meta_error::MetaError;
 use crate::a::meta_fields::MetaFields;
-use crate::c::decode_meta::decode_meta;
+use crate::c::decode_meta::decode_meta::decode_meta;
 #[cfg(test)]
 use crate::d::impl_source_ref_to_meta::a::encode_meta::tests::raw::raw;
 use std::result::Result::Err;

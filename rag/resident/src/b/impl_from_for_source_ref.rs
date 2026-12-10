@@ -1,6 +1,7 @@
 use crate::a::meta_fields::MetaFields;
 use crate::a::source_ref::SourceRef;
 use std::convert::From;
+
 impl From<MetaFields> for SourceRef {
     fn from(fields: MetaFields) -> Self {
         SourceRef {

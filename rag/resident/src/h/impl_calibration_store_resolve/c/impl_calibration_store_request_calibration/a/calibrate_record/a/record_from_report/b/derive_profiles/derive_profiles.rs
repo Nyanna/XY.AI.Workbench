@@ -1,4 +1,5 @@
 use crate::h::impl_calibration_store_resolve::c::impl_calibration_store_request_calibration::a::calibrate_record::a::record_from_report::a::measurement::Measurement;
+use crate::a::name::Name;
 use crate::a::precision::Precision;
 use crate::c::precision_profile::PrecisionProfile;
 use crate::a::profile_error::ProfileError;
@@ -9,11 +10,13 @@ use log::info;
 use std::clone::Clone;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
+use std::ops::Index;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+
 pub(crate) fn derive_profiles(
     measurements: &[Measurement],
     merge_threshold: f64,
@@ -84,6 +87,7 @@ pub(crate) fn derive_profiles(
             .collect(),
     )
 }
+
 #[cfg(test)]
 #[path = "test/derive_profiles.rs"]
 mod tests;

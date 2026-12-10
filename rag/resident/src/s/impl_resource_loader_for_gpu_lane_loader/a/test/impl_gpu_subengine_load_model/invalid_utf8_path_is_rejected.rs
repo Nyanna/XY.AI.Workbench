@@ -1,0 +1,16 @@
+use crate::a::chunk_meta::ChunkMeta;
+use crate::a::meta_error::MetaError;
+#[cfg(test)]
+use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::sample_meta::sample_meta;
+use std::convert::Into;
+use std::ops::IndexMut;
+use std::result::Result::Err;
+
+#[test]
+fn invalid_utf8_path_is_rejected() {
+    let mut meta = sample_meta();
+    meta.path = "ab".into();
+    let mut bytes = meta.encode();
+    bytes[8] = 0xfe;
+    assert_eq!(ChunkMeta::decode(& bytes), Err(MetaError::Utf8));
+}

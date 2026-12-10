@@ -19,7 +19,3 @@ impl SimilarityParams {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_similarity_params_rerank.rs"]
-mod tests;

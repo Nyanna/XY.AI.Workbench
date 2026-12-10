@@ -16,6 +16,7 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::vec::Vec;
+
 impl InnerState {
     /// Reports every unpublished segment with a committed slot to the queue; they are closed
     /// for new slots until published. Returns their number.

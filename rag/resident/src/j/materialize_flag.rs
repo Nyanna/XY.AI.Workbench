@@ -4,6 +4,7 @@ use crate::e::resource_requirements::ResourceRequirements;
 use std::cmp::PartialEq;
 use std::option::Option::Some;
 use std::option::Option;
+
 /// An operation keeps its device-side output only if it and its successor are GPU-only. A GPU-only
 /// IndexWrite writes such rows into the VRAM index of its sub-engine.
 pub(crate) fn materialize_flag(

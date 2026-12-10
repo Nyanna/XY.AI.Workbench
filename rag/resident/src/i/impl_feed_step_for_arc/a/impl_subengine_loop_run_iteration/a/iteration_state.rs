@@ -1,4 +1,4 @@
-use crate::a::resource_key_type::ResourceKey;
+use crate::a::resource_key::ResourceKey;
 use std::collections::HashSet;
 use std::default::Default;
 

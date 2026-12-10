@@ -1,7 +1,7 @@
 use crate::j::cpu_subengine::CpuSubengine;
 use crate::e::model_entry::ModelEntry;
 use crate::a::model_id::ModelId;
-use crate::a::resource_key_type::ResourceKey;
+use crate::a::resource_key::ResourceKey;
 use crate::a::lock::lock;
 use std::clone::Clone;
 use std::iter::IntoIterator;

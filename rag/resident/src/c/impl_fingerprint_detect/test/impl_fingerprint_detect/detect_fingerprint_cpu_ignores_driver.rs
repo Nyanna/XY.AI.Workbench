@@ -4,7 +4,7 @@ use crate::c::impl_fingerprint_detect::impl_fingerprint_detect::tests::fake_driv
 use crate::a::fingerprint::Fingerprint;
 use crate::c::impl_fingerprint_detect::a::schema_version_calibration::SCHEMA_VERSIONCalibration;
 use crate::c::impl_fingerprint_detect::a::cpu_features_text::cpu_features_text;
-#[cfg(any (target_arch = "x86" , target_arch = "x86_64"))]
+#[cfg(all(any (target_arch = "x86" , target_arch = "x86_64"), any (target_arch = "x86" , target_arch = "x86_64")))]
 use crate::b::detect_cpu_features_capability::detect_cpu_featuresCapability;
 use std::convert::Into;
 use std::option::Option::Some;

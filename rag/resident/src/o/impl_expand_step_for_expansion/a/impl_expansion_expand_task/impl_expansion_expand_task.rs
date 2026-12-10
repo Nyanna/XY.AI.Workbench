@@ -16,6 +16,7 @@ use std::marker::Send;
 use std::marker::Sync;
 use std::mem::drop;
 use std::ops::Fn;
+use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 

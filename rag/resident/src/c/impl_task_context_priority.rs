@@ -5,7 +5,3 @@ impl<E> TaskContext<E> {
         self.priority
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_task_context_priority.rs"]
-mod tests;

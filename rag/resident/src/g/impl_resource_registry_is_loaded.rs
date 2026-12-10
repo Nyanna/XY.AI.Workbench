@@ -10,3 +10,7 @@ impl<H: Send + Sync + 'static> ResourceRegistry<H> {
         self.state(key) == Some(ResourceState::Ready)
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_resource_registry_is_loaded.rs"]
+mod tests;

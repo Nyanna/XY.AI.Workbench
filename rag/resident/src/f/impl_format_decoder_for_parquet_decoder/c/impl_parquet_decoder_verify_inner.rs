@@ -3,6 +3,7 @@ use crate::a::col_char_end::COL_CHAR_END;
 use crate::a::col_char_start::COL_CHAR_START;
 use crate::a::col_checksum::COL_CHECKSUM;
 use crate::a::col_entry_id::COL_ENTRY_ID;
+use crate::a::col_meta_extension::COL_META_EXTENSION;
 use crate::a::col_target_file::COL_TARGET_FILE;
 use crate::a::col_vector::COL_VECTOR;
 use crate::c::decode_error::DecodeError;
@@ -12,11 +13,13 @@ use crate::c::parquet_decoder::ParquetDecoder;
 use crate::f::impl_format_decoder_for_parquet_decoder::a::vector_column::VectorColumn;
 use crate::d::batch_error::batch_error;
 use crate::d::column::column;
+use crate::b::extend_checksum::extend_checksum;
 use crate::f::impl_format_decoder_for_parquet_decoder::a::group_rows::group_rows;
 use crate::e::load_header::load_header::load_header;
 use crate::d::open_reader::open_reader::open_reader;
 use crate::d::root_indices::root_indices;
 use crate::f::impl_format_decoder_for_parquet_decoder::b::total_rows::total_rows;
+use arrow::array::BinaryArray;
 use arrow::array::StringArray;
 use arrow::array::UInt64Array;
 use std::iter::Iterator;
@@ -28,9 +31,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::col_meta_extension::COL_META_EXTENSION;
-use arrow::array::BinaryArray;
-use crate::b::extend_checksum::extend_checksum;
+
 impl ParquetDecoder {
     pub(crate) fn verify_inner(
         &self,

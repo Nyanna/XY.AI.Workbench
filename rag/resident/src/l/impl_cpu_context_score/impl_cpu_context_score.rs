@@ -16,7 +16,7 @@ use crate::a::metric::Metric;
 use crate::b::payload_index::PayloadIndex;
 use crate::l::impl_cpu_context_score::a::score_block_rows::SCORE_BLOCK_ROWS;
 use crate::a::shared_bytes::SharedBytes;
-use half::f16;
+use crate::a::append_f16_row::append_f16_row;
 use log::warn;
 use std::clone::Clone;
 use std::cmp::Ord;
@@ -105,8 +105,4 @@ impl<'a> CpuContext<'a> {
         flush(&mut ids, &mut rows, &mut result);
         Ok(result)
     }
-}
-
-pub(crate) fn append_f16_row(dst: &mut Vec<f32>, bytes: &[u8]) {
-    dst.extend(bytes.chunks_exact(2).map(|c| f16::from_le_bytes([c[0], c[1]]).to_f32()));
 }

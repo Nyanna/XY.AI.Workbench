@@ -12,6 +12,7 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use std::option::Option;
 use std::string::ToString;
 use std::sync::Arc;
+
 pub(crate) fn text_query_with(rerank: Option<Arc<RerankPolicy>>) -> TextQuery {
     TextQuery {
         text: "hello".to_string(),

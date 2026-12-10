@@ -7,3 +7,7 @@ impl AccessRegion {
         AccessRegion { backend }
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_access_region_new.rs"]
+mod tests;

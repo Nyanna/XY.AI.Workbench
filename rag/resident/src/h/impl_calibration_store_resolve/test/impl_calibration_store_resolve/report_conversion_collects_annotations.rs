@@ -8,6 +8,7 @@ use crate::d::front_point::FrontPoint;
 use crate::a::name::Name;
 use crate::b::outcome::Outcome;
 use crate::b::persist_error::PersistError;
+use crate::a::precision::Precision;
 use crate::c::precision_profile::PrecisionProfile;
 use crate::d::report_entry::ReportEntry;
 use crate::a::skip_reason::SkipReason;
@@ -27,6 +28,7 @@ use crate::h::impl_calibration_store_resolve::c::impl_calibration_store_request_
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::report::report;
 use std::clone::Clone;
 use std::cmp::PartialEq;
+use std::cmp::PartialOrd;
 use std::convert::Into;
 use std::iter::Iterator;
 use std::ops::Index;

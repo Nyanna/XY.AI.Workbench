@@ -34,3 +34,7 @@ pub(crate) fn materialize(
         }
     }
 }
+
+#[cfg(test)]
+#[path = "test/materialize.rs"]
+mod tests;

@@ -23,7 +23,3 @@ impl ScopeResolverRegistry {
         result
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_scope_resolver_registry_resolve.rs"]
-mod tests;

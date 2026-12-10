@@ -17,7 +17,3 @@ impl TokenizerFingerprint {
 }
 
 pub(crate) const FINGERPRINT_HEX_DIGITS: usize = 16;
-
-#[cfg(test)]
-#[path = "test/impl_tokenizer_fingerprint_parse.rs"]
-mod tests;

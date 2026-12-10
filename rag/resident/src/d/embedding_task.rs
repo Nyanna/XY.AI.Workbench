@@ -6,6 +6,7 @@ use crate::a::model_id::ModelId;
 use std::clone::Clone;
 use std::option::Option;
 use std::sync::Arc;
+
 #[derive(Clone)]
 pub(crate) struct EmbeddingTask {
     pub(crate) input: EmbeddingInput,
@@ -14,6 +15,7 @@ pub(crate) struct EmbeddingTask {
     pub(crate) target: Option<Arc<dyn EmbeddingTarget>>,
     pub(crate) extensions: Extensions,
 }
+
 #[cfg(test)]
 #[path = "test/embedding_task.rs"]
 mod tests;

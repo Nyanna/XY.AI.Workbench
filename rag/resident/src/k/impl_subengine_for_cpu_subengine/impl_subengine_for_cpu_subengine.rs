@@ -4,7 +4,7 @@ use crate::d::loaded_encoder::LoadedEncoder;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::a::model_id::ModelId;
 use crate::a::queue_kind::QueueKind;
-use crate::a::resource_key_type::ResourceKey;
+use crate::a::resource_key::ResourceKey;
 use crate::a::resource_kind::ResourceKind;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::e::resource_requirements::ResourceRequirements;

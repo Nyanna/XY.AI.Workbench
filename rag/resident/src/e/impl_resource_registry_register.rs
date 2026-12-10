@@ -3,7 +3,7 @@ use crate::a::lifecycle_config::LifecycleConfig;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::a::memory_class::MemoryClass;
 use crate::c::resource::Resource;
-use crate::a::resource_key_type::ResourceKey;
+use crate::a::resource_key::ResourceKey;
 use crate::a::resource_loader::ResourceLoader;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::a::resource_state::ResourceState;

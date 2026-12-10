@@ -1,5 +1,5 @@
-use crate::b::lane_config::LaneConfig;
 use crate::f::idle_lane::IdleLane;
+use crate::b::lane_config::LaneConfig;
 use std::sync::Mutex;
 use std::time::Duration;
 use std::vec::Vec;

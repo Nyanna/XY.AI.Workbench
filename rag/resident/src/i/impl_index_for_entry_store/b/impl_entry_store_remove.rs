@@ -46,7 +46,3 @@ impl EntryStore {
         Ok(Some(stamp))
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_entry_store_remove.rs"]
-mod tests;

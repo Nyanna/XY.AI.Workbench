@@ -5,8 +5,9 @@ use crate::a::meta_error::MetaError;
 use crate::a::meta_fields::MetaFields;
 use crate::c::parquet_decoder::ParquetDecoder;
 use crate::d::payload_checksums::PayloadChecksums;
-use crate::b::compute_checksum_parts::compute_checksum_parts::compute_checksum_parts;
-use crate::c::decode_meta::decode_meta;
+use crate::d::compute_checksum_parts::compute_checksum_parts;
+use crate::c::decode_meta::decode_meta::decode_meta;
+use crate::b::extend_checksum::extend_checksum;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::path::Path;
@@ -15,10 +16,10 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::b::extend_checksum::extend_checksum;
+
 impl ChecksumProvider for PayloadChecksums {
     fn checksum(&self, _id: EntryId, vector: &[u8], meta: &[u8]) -> Result<u64, String> {
-        let fields = crate::c::decode_meta::decode_meta(meta)
+        let fields = crate::c::decode_meta::decode_meta::decode_meta(meta)
             .map_err(|e| e.to_string())?;
         Ok(
             extend_checksum(
@@ -32,6 +33,7 @@ impl ChecksumProvider for PayloadChecksums {
             ),
         )
     }
+
     fn stored_checksums(&self, path: &Path) -> Result<Vec<(EntryId, u64)>, String> {
         let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
         self.decoder

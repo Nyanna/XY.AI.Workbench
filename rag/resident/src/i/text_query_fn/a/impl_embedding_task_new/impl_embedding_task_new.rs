@@ -5,6 +5,7 @@ use crate::a::extensions::Extensions;
 use crate::a::model_id::ModelId;
 use std::convert::Into;
 use std::option::Option::None;
+
 impl EmbeddingTask {
     pub(crate) fn new(
         input: impl Into<EmbeddingInput>,

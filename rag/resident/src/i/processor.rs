@@ -1,5 +1,6 @@
-use crate::d::worker_pool::WorkerPool;
 use crate::h::queues::Queues;
+use crate::d::worker_pool::WorkerPool;
+use std::option::Option;
 use std::sync::Mutex;
 
 pub(crate) struct Processor<D, T, E, O, V, R, OE, PL> {

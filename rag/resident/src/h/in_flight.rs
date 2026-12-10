@@ -1,6 +1,6 @@
 use crate::d::claim_of::ClaimOf;
 use crate::b::exec_batch::ExecBatch;
-use crate::h::lane_resource::GpuLaneResource;
+use crate::h::gpu_lane_resource::GpuLaneResource;
 use crate::d::lease_resource::LeaseResource;
 use std::time::Instant;
 use std::vec::Vec;

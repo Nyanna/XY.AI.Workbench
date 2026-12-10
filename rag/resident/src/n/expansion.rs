@@ -3,7 +3,8 @@ use crate::h::expansion_control::ExpansionControl;
 use crate::c::notification_topology::NotificationTopology;
 use crate::d::plan_error_fn::PlanErrorFn;
 use crate::m::proc::Proc;
-use std::sync::{Arc, Weak};
+use std::sync::Arc;
+use std::sync::Weak;
 
 pub(crate) struct Expansion<D, T, E, V, R, OE> {
     pub(crate) processor: Weak<Proc<D, T, E, V, R, OE>>,

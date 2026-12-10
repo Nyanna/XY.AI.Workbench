@@ -7,12 +7,12 @@ use crate::g::subengine_loop::SubengineLoop;
 use std::marker::Send;
 use std::marker::Sync;
 use std::time::Instant;
+
 impl<M, P, H> SubengineLoop<M, P, H>
 where
     M: HasResourceRequirements + Send + Sync + 'static,
     P: Send + 'static,
-    H: ResourceExec<Entry = ClaimQueue<M, P, (), ()>>,
-{
+    H: ResourceExec<Entry = ClaimQueue<M, P, (), ()>>, {
     pub(crate) fn process_queue(
         &self,
         queue: &Queue<M, P, (), ()>,

@@ -2,7 +2,7 @@ use crate::c::claim_queue::ClaimQueue;
 use crate::f::has_resource_requirements::HasResourceRequirements;
 use crate::d::queue::Queue;
 use crate::e::resource_exec::ResourceExec;
-use crate::a::resource_key_type::ResourceKey;
+use crate::a::resource_key::ResourceKey;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::g::subengine_loop::SubengineLoop;
 use std::clone::Clone;

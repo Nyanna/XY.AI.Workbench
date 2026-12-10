@@ -2,16 +2,17 @@ use crate::d::annotated::Annotated;
 use crate::e::calibration_record::CalibrationRecord;
 use crate::c::combination::Combination;
 use crate::a::fingerprint::Fingerprint;
+use crate::a::precision::Precision;
 use crate::c::precision_profile::PrecisionProfile;
 #[cfg(test)]
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::comb::comb;
 use crate::h::impl_calibration_store_resolve::b::load_file::a::decode_record::decode_record::decode_record;
 use std::iter::Iterator;
 use std::ops::Index;
-use std::vec::Vec;
-use crate::a::precision::Precision;
-use std::option::Option;
 use std::option::Option::Some;
+use std::option::Option;
+use std::vec::Vec;
+
 #[test]
 fn decode_is_lenient() {
     let text = "# comment\n\ngarbage line\nunknown=1\nschema_version=1\nschema_version=2\n\

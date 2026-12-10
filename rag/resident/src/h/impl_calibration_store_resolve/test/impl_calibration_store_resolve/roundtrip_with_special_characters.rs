@@ -3,6 +3,7 @@ use crate::e::calibration_record::CalibrationRecord;
 use crate::c::combination::Combination;
 use crate::a::fingerprint::Fingerprint;
 use crate::a::name::Name;
+use crate::a::precision::Precision;
 use crate::c::precision_profile::PrecisionProfile;
 #[cfg(test)]
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::cfg_calibration::cfgCalibration;
@@ -13,7 +14,7 @@ use crate::f::save_record::a::encode_record::encode_record::encode_record;
 #[cfg(test)]
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::record_calibration::recordCalibration;
 use std::convert::Into;
-use crate::a::precision::Precision;
+
 #[test]
 fn roundtrip_with_special_characters() {
     let mut r = recordCalibration("v|1;2=3%4\n\r5");

@@ -6,6 +6,7 @@ use crate::a::task_params::TaskParams;
 use std::option::Option;
 use std::string::String;
 use std::sync::Arc;
+
 pub(crate) struct TextQuery {
     pub(crate) text: String,
     pub(crate) model: ModelId,
@@ -17,6 +18,7 @@ pub(crate) struct TextQuery {
     pub(crate) rerank_task_params: TaskParams,
     pub(crate) rerank: Option<Arc<RerankPolicy>>,
 }
+
 #[cfg(test)]
 #[path = "test/text_query.rs"]
 mod tests;

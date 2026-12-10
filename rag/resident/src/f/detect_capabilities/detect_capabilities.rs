@@ -11,11 +11,11 @@ use crate::a::name::Name;
 use crate::c::batch_size_capability::batch_sizeCapability;
 use crate::f::detect_capabilities::a::builtin_catalog::builtin_catalog;
 use crate::f::detect_capabilities::a::cpu_capabilities::cpu_capabilities::cpu_capabilities;
-#[cfg(any (target_arch = "x86" , target_arch = "x86_64"))]
+#[cfg(all(any (target_arch = "x86" , target_arch = "x86_64"), any (target_arch = "x86" , target_arch = "x86_64")))]
 use crate::b::detect_cpu_features_capability::detect_cpu_featuresCapability;
 use crate::f::detect_capabilities::a::gpu_capabilities::gpu_capabilities;
 use crate::f::detect_capabilities::a::has_tensor_cores::has_tensor_cores;
-use crate::f::detect_capabilities::a::logical_cores::logical_cores;
+use crate::a::logical_cores::logical_cores;
 use crate::f::detect_capabilities::a::reduce_to_kernels::reduce_to_kernels;
 use crate::c::tile_size::tile_size;
 use log::info;

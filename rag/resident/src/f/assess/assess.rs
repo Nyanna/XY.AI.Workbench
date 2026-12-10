@@ -1,13 +1,12 @@
 use crate::c::assessment::Assessment;
 use crate::d::bench_error::BenchError;
-use crate::f::assess::a::constant_row_eps::CONSTANT_ROW_EPS;
 use crate::a::deviation_config::DeviationConfig;
 use crate::a::length_mismatch::LengthMismatch;
 use crate::a::row_metrics::RowMetrics;
 use crate::b::validity::Validity;
 use crate::a::validity_kind::ValidityKind;
 use crate::f::assess::b::cosine_deviation::cosine_deviation;
-use crate::f::assess::a::is_noise::is_noise::is_noise;
+use crate::f::assess::a::is_noise::is_noise;
 use crate::f::assess::a::norm::norm;
 use crate::f::assess::b::relative_error::relative_error;
 use crate::f::assess::b::top_k_overlap::top_k_overlap;
@@ -136,6 +135,8 @@ pub(crate) fn assess(
     };
     Assessment { validity: Validity { kind, text }, rows, worst_deviation: Some(worst) }
 }
+
+pub(crate) const CONSTANT_ROW_EPS: f64 = 1e-9;
 
 pub(crate) const INVALID_CONFIGURATION: &str = "invalid configuration";
 

@@ -1,0 +1,16 @@
+use crate::i::manifest::Manifest;
+use crate::j::manifest_store::ManifestStore;
+use crate::c::segment_spec::SegmentSpec;
+#[cfg(test)]
+use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::impl_manifest_store_new::impl_manifest_store_new::tests::publish_specs::publish_specs;
+#[cfg(test)]
+use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::impl_manifest_store_new::impl_manifest_store_new::tests::spec_manifest::specManifest;
+#[cfg(test)]
+use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::impl_manifest_store_new::impl_manifest_store_new::tests::store_manifest::storeManifest;
+
+#[test]
+fn publish_without_subscribers_succeeds() {
+    let s = storeManifest();
+    publish_specs(&s, vec![specManifest(1, 0, 10, 0)]);
+    assert_eq!(s.current().generation(), 1);
+}

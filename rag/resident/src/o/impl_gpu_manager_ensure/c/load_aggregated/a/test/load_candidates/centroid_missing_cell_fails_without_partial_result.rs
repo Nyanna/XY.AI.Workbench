@@ -1,0 +1,34 @@
+use crate::c::entry_set::EntrySet;
+#[cfg(test)]
+use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::fake_index_scope::FakeIndexScope;
+#[cfg(test)]
+use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::fake_selector::FakeSelector;
+use crate::b::index_error::IndexError;
+use crate::f::resolve_context::ResolveContext;
+use crate::c::resolve_error::ResolveError;
+use crate::d::scope::Scope;
+use crate::h::scope_resolver_registry::ScopeResolverRegistry;
+#[cfg(test)]
+use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::ctx::ctx;
+#[cfg(test)]
+use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::tree_index::tree_index;
+use std::default::Default;
+use std::option::Option::None;
+use std::option::Option::Some;
+use std::result::Result::Err;
+
+#[test]
+fn centroid_missing_cell_fails_without_partial_result() {
+    let mut index = tree_index();
+    index.cells.remove(&2);
+    let selector = FakeSelector::new(&[1, 2]);
+    let out = ScopeResolverRegistry::default()
+        .resolve(
+            &Scope::Centroid {
+                count: 2,
+                radius: None,
+            },
+            &ctx(&index, Some(&selector)),
+        );
+    assert_eq!(out, Err(ResolveError::Index(IndexError::NotFound)));
+}

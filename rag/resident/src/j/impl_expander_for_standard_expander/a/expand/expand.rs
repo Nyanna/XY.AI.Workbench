@@ -18,6 +18,7 @@ use crate::a::operation_kind::OperationKind;
 use crate::f::operation_params::OperationParams;
 use crate::h::planned_operation::PlannedOperation;
 use crate::a::pooling::Pooling;
+use crate::a::precision::Precision;
 use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::d::scope::Scope;
@@ -34,7 +35,6 @@ use std::clone::Clone;
 use std::cmp::Ord;
 use std::cmp::PartialEq;
 use std::default::Default;
-use std::iter::Iterator;
 use std::ops::Fn;
 use std::option::Option::None;
 use std::option::Option::Some;
@@ -44,6 +44,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::vec::Vec;
+
 pub(crate) fn expand(
     task: &TaskSpec,
     models: &ModelDescriptors,
@@ -65,7 +66,9 @@ pub(crate) fn expand(
     log::debug!("expand: task kind {label}, {} operations", chain.len());
     Ok(chain)
 }
+
 pub(crate) const EXPECTED_TASK_KINDSExpander: &str = "Embedding/Similarity";
+
 pub(crate) fn expand_embedding(
     task: &EmbeddingTask,
     target_index: Option<&IndexId>,
@@ -150,6 +153,7 @@ pub(crate) fn expand_embedding(
     }
     Ok(chain)
 }
+
 pub(crate) fn expand_similarity(
     spec: &SimilaritySpec,
     models: &ModelDescriptors,

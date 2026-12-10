@@ -67,7 +67,3 @@ impl GpuManager {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_gpu_manager_run_gap.rs"]
-mod tests;

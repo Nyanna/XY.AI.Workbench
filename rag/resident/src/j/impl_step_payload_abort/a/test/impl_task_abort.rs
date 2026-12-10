@@ -1,0 +1,14 @@
+#[path = "impl_task_abort/counting_wake.rs"]
+pub(crate) mod counting_wake;
+#[path = "impl_task_abort/abort_wakes_waiters.rs"]
+pub(crate) mod abort_wakes_waiters;
+#[path = "impl_task_abort/impl_wake_for_counting_wake.rs"]
+pub(crate) mod impl_wake_for_counting_wake;
+#[path = "impl_task_abort/abort_claimed.rs"]
+pub(crate) mod abort_claimed;
+#[path = "impl_task_abort/abort_enqueued.rs"]
+pub(crate) mod abort_enqueued;
+#[path = "impl_task_abort/complete_and_abort_race.rs"]
+pub(crate) mod complete_and_abort_race;
+#[path = "impl_task_abort/completion_wins.rs"]
+pub(crate) mod completion_wins;

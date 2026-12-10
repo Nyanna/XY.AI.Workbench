@@ -1,0 +1,21 @@
+#[cfg(test)]
+use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::fixture_step::FixtureStep;
+use crate::i::step_payload::StepPayload;
+use crate::a::step_report::StepReport;
+use crate::b::task_context::TaskContext;
+#[cfg(test)]
+use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::test_op_step::TestOpStep;
+#[cfg(test)]
+use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::chain_step::chainStep;
+#[cfg(test)]
+use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::fixture_step_fn::fixtureStep;
+use std::string::ToString;
+
+#[test]
+fn fail_counts_withdrawn_items() {
+    let fx = fixtureStep(3);
+    let mut payload = chainStep(&fx, 1);
+    let report = payload.fail("err".to_string(), || 2);
+    assert!(! report.task_finished);
+    assert_eq!(fx.context.open_operations(), 0);
+}

@@ -22,6 +22,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
+
 impl VramManager {
     pub(crate) fn reserve_all(&self) -> Result<ReservedVram, GpuError> {
         let query = self.backend.memory_query(self.ordinal);

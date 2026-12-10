@@ -3,6 +3,7 @@ use crate::a::col_char_end::COL_CHAR_END;
 use crate::a::col_char_start::COL_CHAR_START;
 use crate::a::col_checksum::COL_CHECKSUM;
 use crate::a::col_entry_id::COL_ENTRY_ID;
+use crate::a::col_meta_extension::COL_META_EXTENSION;
 use crate::a::col_target_file::COL_TARGET_FILE;
 use crate::a::col_vector::COL_VECTOR;
 use crate::b::format_error::FormatError;
@@ -10,7 +11,7 @@ use crate::c::column_schema::column_schema;
 use arrow::datatypes::DataType;
 use std::iter::Iterator;
 use std::vec::Vec;
-use crate::a::col_meta_extension::COL_META_EXTENSION;
+
 #[test]
 fn column_schema_layout() {
     let s = column_schema(384).unwrap();

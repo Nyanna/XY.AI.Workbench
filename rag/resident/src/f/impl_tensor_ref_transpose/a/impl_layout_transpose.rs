@@ -19,3 +19,7 @@ impl Layout {
         Ok(out)
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_layout_transpose.rs"]
+mod tests;

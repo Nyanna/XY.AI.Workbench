@@ -1,3 +1,4 @@
+use crate::a::abort_step::AbortStep;
 use crate::o::engine::Engine;
 use crate::b::engine_error::EngineError;
 use crate::l::engine_step::EngineStep;
@@ -10,7 +11,7 @@ use std::marker::Send;
 use std::marker::Sync;
 use std::option::Option::None;
 use std::result::Result;
-use crate::a::abort_step::AbortStep;
+
 impl<D, T, E, V, R, OE> Engine<D, T, E, V, R, OE>
 where
     D: Send + 'static,
@@ -18,8 +19,7 @@ where
     E: Send + Sync + 'static,
     V: AbortStep + Send + 'static,
     R: Send + 'static,
-    OE: Send + 'static,
-{
+    OE: Send + 'static, {
     /// Similarity task. `data` must resolve to a Similarity task.
     pub(crate) fn enqueue_similarity(
         &self,

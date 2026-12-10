@@ -7,6 +7,7 @@ use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+
 /// `dtype` if some device has a scoring kernel for it.
 pub(crate) fn dtype_for(dtype: DType) -> Result<DType, PrecisionError> {
     if [DeviceKind::Cpu, DeviceKind::Gpu]
@@ -18,6 +19,7 @@ pub(crate) fn dtype_for(dtype: DType) -> Result<DType, PrecisionError> {
         Err(PrecisionError(dtype.to_safetensors()))
     }
 }
+
 #[cfg(test)]
 #[path = "test/dtype_for.rs"]
 mod tests;

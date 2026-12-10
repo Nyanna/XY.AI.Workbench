@@ -7,6 +7,7 @@ use crate::a::model_id::ModelId;
 use crate::g::task_spec::TaskSpec;
 use std::option::Option;
 use std::string::ToString;
+
 pub(crate) fn embedding(mode: EmbeddingMode, target: Option<&str>) -> TaskSpec {
     TaskSpec::Embedding {
         task: EmbeddingTask::new("hello".to_string(), ModelId::new(MODEL), mode),

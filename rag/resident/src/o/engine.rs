@@ -1,3 +1,4 @@
+use crate::a::abort_step::AbortStep;
 use crate::a::closed_gate::ClosedGate;
 use crate::g::deferred_subengine::DeferredSubengine;
 use crate::n::engine_wiring::EngineWiring;
@@ -7,14 +8,13 @@ use crate::a::notifier_worker::NotifierWorker;
 use crate::k::planner::Planner;
 use crate::m::proc::Proc;
 use crate::f::subengine::Subengine;
+use crate::j::subengine_handle::SubengineHandle;
 use std::marker::Send;
 use std::marker::Sync;
-use std::option::Option;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-use crate::a::abort_step::AbortStep;
-use crate::j::subengine_handle::SubengineHandle;
+
 pub(crate) struct Engine<D, T, E, V, R, OE>
 where
     D: Send + 'static,

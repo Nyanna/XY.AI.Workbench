@@ -1,12 +1,21 @@
-use crate::a::lock::lock;
+use crate::b::expand_step::ExpandStep;
+use crate::h::feed_step::FeedStep;
+use crate::f::idle_notice::IdleNotice;
+use crate::g::iteration_outcome::IterationOutcome;
 use crate::a::resource_kind::ResourceKind;
 use crate::a::stage_worker::StageWorker;
-use crate::a::worker_report::WorkerReport;
-use crate::g::iteration_outcome::IterationOutcome;
-use crate::h::feed_step::FeedStep;
 use crate::i::worker_loop::WorkerLoop;
+use crate::a::worker_report::WorkerReport;
+use crate::a::lock::lock;
+use std::boxed::Box;
+use std::clone::Clone;
+use std::default::Default;
+use std::iter::Iterator;
+use std::option::Option::Some;
+use std::option::Option;
 use std::sync::Arc;
 use std::time::Instant;
+use std::vec::Vec;
 
 impl WorkerLoop {
     pub(crate) fn step(&mut self, now: Instant) -> Option<(StageWorker, WorkerReport)> {
@@ -48,18 +57,7 @@ impl WorkerLoop {
     }
 }
 
-fn feed_report(stage: StageWorker, claimed: usize) -> (StageWorker, WorkerReport) {
-    (
-        stage,
-        WorkerReport {
-            operations: 1,
-            claimed,
-            ..WorkerReport::default()
-        },
-    )
-}
-
-fn expanded_report() -> (StageWorker, WorkerReport) {
+pub(crate) fn expanded_report() -> (StageWorker, WorkerReport) {
     (
         StageWorker::Expand,
         WorkerReport {
@@ -70,7 +68,18 @@ fn expanded_report() -> (StageWorker, WorkerReport) {
     )
 }
 
-fn feed_until_progress(feeds: &mut [Box<dyn FeedStep>], now: Instant) -> IterationOutcome {
+pub(crate) fn feed_report(stage: StageWorker, claimed: usize) -> (StageWorker, WorkerReport) {
+    (
+        stage,
+        WorkerReport {
+            operations: 1,
+            claimed,
+            ..WorkerReport::default()
+        },
+    )
+}
+
+pub(crate) fn feed_until_progress(feeds: &mut [Box<dyn FeedStep>], now: Instant) -> IterationOutcome {
     let mut idle = Vec::new();
     for feed in feeds {
         let mut outcome = feed.feed(now);

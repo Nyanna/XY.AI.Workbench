@@ -1,8 +1,8 @@
 use crate::a::meta_error::MetaError;
 use crate::a::meta_fields::MetaFields;
-use crate::c::decode_meta::decode_meta;
+use crate::c::decode_meta::decode_meta::decode_meta;
 use crate::d::impl_source_ref_to_meta::a::encode_meta::encode_meta;
-use crate::c::encode_meta_parts::encode_meta_parts;
+use crate::d::encode_meta_parts::encode_meta_parts;
 use std::default::Default;
 use std::result::Result::Ok;
 
