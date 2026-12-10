@@ -20,7 +20,6 @@ import xy.ai.workbench.editor.intern.TokenFactorTracker.Totals;
 
 public class OffsetRulerColumn extends LineNumberRulerColumn {
   public static final int INTERVAL = 1000;
-  private static final int LANES = 3;
   private static final RGB RULER_BACKGROUND = new RGB(236, 236, 236);
   private static final RGB TOKEN_BACKGROUND = new RGB(255, 205, 205);
   private static final RGB CACHE_BACKGROUND = new RGB(205, 230, 255);
@@ -39,7 +38,7 @@ public class OffsetRulerColumn extends LineNumberRulerColumn {
     cacheBackground = new Color(display, CACHE_BACKGROUND);
     cacheForeground = new Color(display, CACHE_FOREGROUND);
     setBackground(rulerBackground);
-    control.setToolTipText("From left: characters, input + output tokens, cache read tokens (in thousands)");
+    control.setToolTipText("Marker priority: file size (characters), input + output tokens, cache read tokens (in thousands)");
     control.addDisposeListener(e -> {
       rulerBackground.dispose();
       tokenBackground.dispose();
@@ -62,7 +61,7 @@ public class OffsetRulerColumn extends LineNumberRulerColumn {
       Totals totals = tokenScale.at(length);
       max = Math.max(max, Math.max(units(totals.inputOutput()), units(totals.cacheRead())));
     }
-    return LANES * (Math.max(2, Long.toString(max).length()) + 1);
+    return Math.max(2, Long.toString(max).length()) + 1;
   }
 
   @Override
@@ -83,11 +82,12 @@ public class OffsetRulerColumn extends LineNumberRulerColumn {
       characters = 0;
     long tokens = 0;
     long cache = 0;
-    if (tokenScale.hasSamples() || TokenFactorTracker.usesFullHistory(viewer.getDocument())) {
+    if (characters == 0 && (tokenScale.hasSamples() || TokenFactorTracker.usesFullHistory(viewer.getDocument()))) {
       Totals before = tokenScale.at(start - 1);
       Totals after = tokenScale.at(last);
       tokens = lastCrossedMark(before.inputOutput(), after.inputOutput());
-      cache = lastCrossedMark(before.cacheRead(), after.cacheRead());
+      if (tokens == 0)
+        cache = lastCrossedMark(before.cacheRead(), after.cacheRead());
     }
     if (characters == 0 && tokens == 0 && cache == 0)
       return;
@@ -98,27 +98,27 @@ public class OffsetRulerColumn extends LineNumberRulerColumn {
     Color foreground = gc.getForeground();
     Color background = gc.getBackground();
     try {
-      paintMark(gc, 0, top, height, bias, characters, display.getSystemColor(SWT.COLOR_DARK_GRAY), null);
-      paintMark(gc, 1, top, height, bias, tokens, display.getSystemColor(SWT.COLOR_LINK_FOREGROUND), tokenBackground);
-      paintMark(gc, 2, top, height, bias, cache, cacheForeground, cacheBackground);
+      if (characters > 0)
+        paintMark(gc, top, height, bias, characters, display.getSystemColor(SWT.COLOR_DARK_GRAY), null);
+      else if (tokens > 0)
+        paintMark(gc, top, height, bias, tokens, display.getSystemColor(SWT.COLOR_LINK_FOREGROUND), tokenBackground);
+      else
+        paintMark(gc, top, height, bias, cache, cacheForeground, cacheBackground);
     } finally {
       gc.setForeground(foreground);
       gc.setBackground(background);
     }
   }
 
-  private void paintMark(GC gc, int lane, int y, int height, int bias, long mark, Color foreground, Color background) {
-    if (mark == 0)
-      return;
-    int left = getWidth() * lane / LANES;
-    int right = getWidth() * (lane + 1) / LANES;
+  private void paintMark(GC gc, int y, int height, int bias, long mark, Color foreground, Color background) {
+    int width = getWidth();
     if (background != null) {
       gc.setBackground(background);
-      gc.fillRectangle(left, y, right - left, height);
+      gc.fillRectangle(0, y, width, height);
     }
     String label = Long.toString(mark);
     gc.setForeground(foreground);
-    gc.drawString(label, Math.max(left, right - gc.stringExtent(label).x - 2), y + bias, true);
+    gc.drawString(label, Math.max(0, width - gc.stringExtent(label).x - 2), y + bias, true);
   }
 
   private static long lastCrossedMark(double before, double after) {
