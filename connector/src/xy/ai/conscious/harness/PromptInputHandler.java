@@ -44,6 +44,8 @@ public class PromptInputHandler {
   
   private void captureOperatorContext(PromptArguments arg) {
 	    arg.setEditor(editorListener.getLastTextEditor());
+	    if (arg.getEditor() == null)
+	        throw new IllegalArgumentException("Result editor unset");
 	    arg.absoluteFilePath = editorListener.resolveAbsoluteFilePath();
 	    arg.project = editorListener.resolveProjectPath();
   }
@@ -72,8 +74,6 @@ public class PromptInputHandler {
   private Prompt buildPrompt(PromptArguments arg, boolean batch, FrozenConfig frozen, Prompt origin) {
     if (arg.inputs.isEmpty() && (frozen.systemPrompt == null || frozen.systemPrompt.isBlank()) && arg.command == null)
       throw new IllegalArgumentException("Input and System Prompt and Command Empty");
-    if (arg.getEditor() == null && !batch)
-      throw new IllegalArgumentException("Result editor unset");
     if (arg.command instanceof CallCommand)
       arg.origin = origin != null ? origin : new Prompt(List.of(), batch, frozen.copy(), contextOf(arg));
     return new Prompt(arg.inputs, batch, frozen, arg);
