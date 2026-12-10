@@ -3,9 +3,8 @@ use crate::r::impl_engine_builder_start::a::impl_pool_config_effective_workers::
 use std::cmp::Ord;
 
 impl PoolConfig {
-    pub(crate) fn for_model_overlap(model_threads: usize) -> Self {
-        let budget = default_max_workers();
-        let workers = (budget / model_threads.max(1)).saturating_add(1).clamp(2, budget.max(2));
+    pub(crate) fn for_dual() -> Self {
+        let workers = default_max_workers();
         Self {
             min_workers: workers,
             max_workers: Some(workers),

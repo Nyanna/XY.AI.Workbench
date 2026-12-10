@@ -1,3 +1,5 @@
+use crate::a::resource_kind::ResourceKind;
+use crate::a::resource_state::ResourceState;
 use crate::c::claim_queue::ClaimQueue;
 use crate::h::feed_step::FeedStep;
 use crate::f::has_resource_requirements::HasResourceRequirements;
@@ -16,5 +18,15 @@ where
 {
     fn feed(&mut self, now: Instant) -> IterationOutcome {
         self.run_iteration(now)
+    }
+
+    fn has_idle_capacity(&self, kind: ResourceKind) -> bool {
+        self.slots.iter().filter(|slot| slot.requirements.kind() == kind).any(|slot| {
+            self.registry.find(&slot.key).is_some_and(|resource| {
+                let inner = resource.inner.lock();
+                inner.enabled && inner.state == ResourceState::Ready
+                    && inner.handle.as_ref().is_some_and(|handle| handle.has_capacity())
+            })
+        })
     }
 }

@@ -315,3 +315,9 @@ fn gpu_hints_prioritize_ready_expansion_without_excluding_a_compatible_device() 
         assert!(tickets.iter().all(|t| t.state() == StateQueue::Succeeded));
     }
 }
+
+#[test]
+fn dual_defaults_to_available_logical_cpus_minus_one() {
+    let available = thread::available_parallelism().map_or(1, |n| n.get());
+    assert_eq!(PoolConfig::for_dual().effective_workers(), available.saturating_sub(1).max(1));
+}

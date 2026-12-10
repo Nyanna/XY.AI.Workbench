@@ -1,4 +1,5 @@
 use crate::a::lock::lock;
+use crate::a::resource_kind::ResourceKind;
 use crate::a::stage_worker::StageWorker;
 use crate::a::worker_report::WorkerReport;
 use crate::g::iteration_outcome::IterationOutcome;
@@ -9,7 +10,7 @@ use std::time::Instant;
 
 impl WorkerLoop {
     pub(crate) fn step(&mut self, now: Instant) -> Option<(StageWorker, WorkerReport)> {
-        let gpu = {
+        let gpu_idle = {
             // Keep the GPU capacity check and pull together, never the CPU batch.
             let turn = Arc::clone(&self.gpu_turn);
             let _guard = lock(&turn);
@@ -24,12 +25,18 @@ impl WorkerLoop {
                     },
                 ));
             }
-            feed_until_progress(&mut self.gpu_feeds, now)
+            let gpu = feed_until_progress(&mut self.gpu_feeds, now);
+            if gpu.progress() {
+                return Some(feed_report(StageWorker::GpuFeed, gpu.claimed));
+            }
+            let mut idle: Vec<_> = gpu.idle.iter().map(|notice| notice.kind).collect();
+            if !idle.contains(&ResourceKind::Encoder)
+                && self.gpu_feeds.iter().any(|feed| feed.has_idle_capacity(ResourceKind::Encoder))
+            {
+                idle.push(ResourceKind::Encoder);
+            }
+            idle
         };
-        if gpu.progress() {
-            return Some(feed_report(StageWorker::GpuFeed, gpu.claimed));
-        }
-        let gpu_idle: Vec<_> = gpu.idle.iter().map(|notice| notice.kind).collect();
         if !gpu_idle.is_empty() && self.expand.expand_with_hints(&gpu_idle) {
             return Some(expanded_report());
         }

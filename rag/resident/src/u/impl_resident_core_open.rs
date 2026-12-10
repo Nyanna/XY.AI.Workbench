@@ -100,9 +100,7 @@ impl ResidentCore {
                     max_workers: Some(workers),
                 });
         } else if cfg.devices == DeviceSelection::Dual {
-            builder = builder.workers(PoolConfig::for_model_overlap(
-                candle_core::utils::get_num_threads(),
-            ));
+            builder = builder.workers(PoolConfig::for_dual());
         }
         let engine = builder
             .start()
