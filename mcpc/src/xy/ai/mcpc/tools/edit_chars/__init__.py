@@ -36,7 +36,7 @@ def edit_chars(path: str, offset: int, length: int, content: str) -> EditCharsRe
     if not file_path.is_absolute():
         raise EditCharsError('Path must be absolute.')
     if not file_path.exists():
-        raise EditCharsError('File not found.')
+        raise EditCharsError(f'File not found: {file_path}')
     if not file_path.is_file():
         raise EditCharsError('Not a regular file.')
     try:

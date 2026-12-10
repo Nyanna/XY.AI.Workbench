@@ -65,7 +65,7 @@ def _edit_lines_one(item: EditLinesItem) -> EditLinesResult:
     if not file_path.is_absolute():
         raise EditLinesError('Path must be absolute.')
     if not file_path.exists():
-        raise EditLinesError('File not found.')
+        raise EditLinesError(f'File not found: {file_path}')
     if not file_path.is_file():
         raise EditLinesError('Not a regular file.')
     try:

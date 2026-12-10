@@ -76,7 +76,7 @@ def _move_one(item: MoveItem) -> None:
     if not source.is_absolute():
         raise MoveError('Source must be an absolute path.')
     if not os.path.lexists(source):
-        raise MoveError('Source does not exist.')
+        raise MoveError(f'Source does not exist: {source}')
     target_text = item.target.strip()
     to_trash = not target_text or target_text.lower() == TRASH_KEYWORD
     try:

@@ -107,7 +107,7 @@ def _read_one(item: ReadItem) -> ReadResult:
     if not file_path.is_absolute():
         raise ReadError('Path must be absolute.')
     if not file_path.exists():
-        raise ReadError('File not found.')
+        raise ReadError(f'File not found: {file_path}')
     if not file_path.is_file():
         raise ReadError("Not a regular file. Don't read directories with this tool!")
     raw_bytes = file_path.read_bytes()

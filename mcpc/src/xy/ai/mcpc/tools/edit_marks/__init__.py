@@ -128,7 +128,7 @@ def _edit_marks_one(item: EditMarksItem) -> EditMarksResult:
     if not file_path.is_absolute():
         raise EditMarksError('Path must be absolute.')
     if not file_path.exists():
-        raise EditMarksError('File not found.')
+        raise EditMarksError(f'File not found: {file_path}')
     if not file_path.is_file():
         raise EditMarksError('Not a regular file.')
     text = file_path.read_text(encoding='utf-8')

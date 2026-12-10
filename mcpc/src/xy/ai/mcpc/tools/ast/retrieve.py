@@ -12,7 +12,7 @@ from xy.ai.mcpc.tools.ast.find import AST_FIND_DESCRIPTION, FindNodesTool
 from xy.ai.mcpc.tools.ast.outline import AST_OUTLINE_DESCRIPTION, OutlineNodesTool
 from xy.ai.mcpc.tools.ast.read import AST_READ_DESCRIPTION, ReadNodeTool
 from xy.ai.mcpc.tools.function_registry import FunctionRegistry
-from xy.ai.mcpc.tools.results import ItemError, RawPayload
+from xy.ai.mcpc.tools.results import BatchResult, ItemError, RawPayload
 from xy.ai.mcpc.tools.search import SEARCH_DESCRIPTION, SearchTool
 from xy.ai.mcpc.tools.tool_context import ToolContext
 from xy.ai.mcpc.tools.tool_registry import ToolDefinition, ToolFeature, ToolRegistry, ToolResult
@@ -32,6 +32,13 @@ class _SectionError(ItemError):
 
     def key(self) -> dict[str, Any]:
         return {}
+
+@dataclass(frozen=True, kw_only=True)
+class _FindQueryError(ItemError):
+    index: int
+
+    def key(self) -> dict[str, Any]:
+        return {'index': self.index}
 
 def _error_text(result: ToolResult) -> str:
     return ' '.join((str(c.get('text', '')) for c in result.content)) or 'Unknown error'
@@ -58,7 +65,6 @@ RETRIEVE_NOTES = 'The lists are processed independently.'
 def _tool_section(usage: str, tool_name: str, tool_description: str) -> str:
     """Usage line of a list parameter followed by the description of the tool it delegates to."""
     return f'{usage}\nDescription of `{tool_name}`: {tool_description}'
-
 RETRIEVE_DESCRIPTION = '\n\n'.join(
     (RETRIEVE_INTRO, _tool_section(
         RETRIEVE_SEARCH_USAGE, 'search', SEARCH_DESCRIPTION), _tool_section(
@@ -87,7 +93,6 @@ class RetrieveTool(ToolDefinition):
         sections: dict[str, Any] = {}
         warnings: list[str] = []
         approve = True
-        '# (key, tool, list of argument dicts for that tool)'
         calls: list[tuple[str, ToolDefinition, list[dict[str, Any]]]] = []
         if ctx.arguments.get('search'):
             calls.append(('search', SearchTool(ctx.registry), [{'items': ctx.arguments['search']}]))
@@ -99,13 +104,16 @@ class RetrieveTool(ToolDefinition):
             calls.append(('read', ReadNodeTool(), [{'items': ctx.arguments['read']}]))
         for key, tool, arg_list in calls:
             parts: list[dict[str, Any]] = []
-            for arguments in arg_list:
+            for index, arguments in enumerate(arg_list):
                 sub = tool.handle(ToolContext(session=ctx.session, arguments=arguments, registry=ctx.registry))
                 if sub.is_error:
-                    parts = []
-                    sections[key] = _SectionError(error=_error_text(sub)).to_dict()
+                    message = _error_text(sub)
+                    if key == 'find':
+                        parts.append(BatchResult(errors=[_FindQueryError(index=index, error=message)]).to_dict())
+                    else:
+                        sections[key] = _SectionError(error=message).to_dict()
                     approve = False
-                    break
+                    continue
                 parts.append(sub.structured_content or {})
                 warnings.extend(sub.warnings)
                 approve = approve and sub.auto_approve

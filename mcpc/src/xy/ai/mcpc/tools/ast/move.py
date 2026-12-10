@@ -184,7 +184,7 @@ def _move_file(item: MoveItem, src_path: Path, dst_path: Path, errors: list[Move
     source_imports = ImportOutcome(unchecked=True) if item.source_remove_import else None
     if not dst_path.exists() and src_path.suffix.lower() == dst_path.suffix.lower():
         if item.target_id:
-            raise core.AstError('Target file does not exist; omit targetId to create it.')
+            raise core.AstError(f'Target file does not exist: {dst_path}; omit targetId to create it.')
         '# Plain copy like ast_create: same text and engine give the same outline and ids.'
         dst_tree = core.parse_for(item.target, src_path.read_text(encoding='utf-8'))
         new_top = core.top_level_ids([loc.node_id for loc in core.locate_all(dst_tree)])
@@ -256,7 +256,7 @@ def _move_nodes(item: MoveItem, src_path: Path, dst_path: Path, errors: list[Mov
                 target = select_by_path(dst_tree, id=item.target_id) if item.target_id else None
             else:
                 if item.target_id:
-                    raise core.AstError('Target file does not exist; omit targetId to create it.')
+                    raise core.AstError(f'Target file does not exist: {dst_path}; omit targetId to create it.')
                 dst_tree = core.empty_tree(dst_path)
                 target = None
             '# Delete from the source in reverse document order so the remaining nodes stay addressed.'

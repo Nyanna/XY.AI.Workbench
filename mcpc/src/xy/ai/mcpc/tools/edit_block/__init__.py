@@ -85,7 +85,7 @@ def _edit_block_one(item: EditBlockItem) -> EditBlockResult:
     if not file_path.is_absolute():
         raise EditBlockError('Path must be absolute.')
     if not file_path.exists():
-        raise EditBlockError('File not found.')
+        raise EditBlockError(f'File not found: {file_path}')
     if not file_path.is_file():
         raise EditBlockError('Not a regular file.')
     text = file_path.read_text(encoding='utf-8')

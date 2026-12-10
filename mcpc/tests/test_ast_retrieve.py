@@ -51,6 +51,42 @@ def test_multiple_find_queries_are_merged(registry: ToolRegistry, tmp_path):
     assert not result.is_error
     assert len(result.structured_content['find']['results']) == 2
 
+def test_find_keeps_results_across_missing_paths_and_queries(registry: ToolRegistry, tmp_path):
+    path = _write_sample(tmp_path)
+    without_extension = str(tmp_path / 'sample')
+    missing = str(tmp_path / 'missing.py')
+    also_missing = str(tmp_path / 'also_missing.py')
+    result = _retrieve(registry, {'find': [{'paths': [path], 'text': 'needle'}, {'paths': [
+                       missing, without_extension, also_missing], 'name': 'f'}, {'paths': [path], 'name': 'f'}]})
+    assert not result.is_error
+    assert not result.auto_approve
+    found = result.structured_content['find']
+    assert [entry['path'] for entry in found['results']] == [path, without_extension, path]
+    assert all((entry['nodes'] for entry in found['results']))
+    assert found['errors'] == [{'path': missing, 'error': f'File not found: {missing}'},
+                               {'path': also_missing, 'error': f'File not found: {also_missing}'}]
+
+def test_find_keeps_results_across_invalid_queries(registry: ToolRegistry, tmp_path):
+    path = _write_sample(tmp_path)
+    result = _retrieve(registry, {'find': [{'paths': [path], 'name': 'f'}, {'paths': [path], 'regexp': '['}, {
+                       'paths': [path], 'node_type': '('}, {'paths': [path], 'text': 'needle'}]})
+    assert not result.is_error
+    assert not result.auto_approve
+    found = result.structured_content['find']
+    assert len(found['results']) == 2
+    assert [entry['index'] for entry in found['errors']] == [1, 2]
+    assert all((entry['error'].startswith('Invalid regexp:') for entry in found['errors']))
+
+def test_missing_files_use_item_errors_even_without_results(registry: ToolRegistry, tmp_path):
+    missing = str(tmp_path / 'missing.py')
+    result = _retrieve(registry, {'outline': [missing], 'find': [
+                       {'paths': [missing]}], 'read': [{'path': missing, 'ids': ['f']}]})
+    assert not result.is_error
+    assert not result.auto_approve
+    for section in ('outline', 'find', 'read'):
+        assert result.structured_content[section] == {'errors': [
+            {'path': missing, 'error': f'File not found: {missing}'}]}
+
 def test_failing_section_does_not_abort_others(registry: ToolRegistry, tmp_path):
     path = _write_sample(tmp_path)
     result = _retrieve(registry, {'outline': [path], 'search': [

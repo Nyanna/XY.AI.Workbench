@@ -23,7 +23,12 @@ if TYPE_CHECKING:
     from xy.ai.mcpc.tools.ast.imports import ImportOutcome
 
 class AstError(Exception):
-    """A user-facing, path-free error raised by the AST tools."""
+    """A user-facing error raised by the AST tools."""
+
+class AstFileNotFound(AstError):
+
+    def __init__(self, path: Path) -> None:
+        super().__init__(f'File not found: {path}')
 
 class AstAmbiguous(AstError):
     """Raised when a text-based node search (no id given) finds several
@@ -221,14 +226,8 @@ def node_outline(loc: Located, *, with_code: bool=False, with_lines: bool=True, 
                     loc.node)
         docstring = engine.docstring(loc.node)
         code = None
-    return OutlineNode(
-        id=loc.node_id,
-        type=loc.node_type if with_type else None,
-        lines=line_range(loc) if with_lines else None,
-        excert=excert,
-        docstring=docstring,
-        code=code,
-        children=children or [])
+    return OutlineNode(id=loc.node_id, type=loc.node_type if with_type else None, lines=line_range(
+        loc) if with_lines else None, excert=excert, docstring=docstring, code=code, children=children or [])
 
 def _compact(value: Any) -> Any:
     """Recursively drop ``None`` values and empty lists from a dataclass-derived structure."""
@@ -475,7 +474,7 @@ def require_path(path_str: str, *, must_exist: bool=True) -> Path:
         raise AstError('Path must be absolute.')
     if must_exist:
         if not path.exists():
-            raise AstError('File not found.')
+            raise AstFileNotFound(path)
         if not path.is_file():
             raise AstError('Not a regular file.')
     return path

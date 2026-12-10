@@ -43,6 +43,8 @@ def _check(path_str: str) -> FileCheck:
         return FileCheck(path=path_str, ok=False, error='Path must be absolute.')
     try:
         source = path.read_text(encoding='utf-8')
+    except FileNotFoundError:
+        return FileCheck(path=path_str, ok=False, error=f'File not found: {path}')
     except OSError:
         return FileCheck(path=path_str, ok=False, error='File not readable.')
     try:

@@ -1,9 +1,10 @@
 """``ast_find`` tool: find AST nodes by type, name, id, line range or parent type."""
+from __future__ import annotations
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-from xy.ai.mcpc.tools.tool_registry import ToolDefinition, ToolRegistry, ToolResult, text_content
+from xy.ai.mcpc.tools.tool_registry import ToolDefinition, ToolRegistry, ToolResult
 from xy.ai.mcpc.tools.tool_context import ToolContext
 from xy.ai.mcpc.tools.ast import core
 from xy.ai.mcpc.tools.ast.common import SELECTOR_PROPS
@@ -11,6 +12,7 @@ from xy.ai.mcpc.tools.function_registry import FunctionRegistry
 from xy.ai.mcpc.tools._tool_helpers import require_items
 from xy.ai.mcpc.tools.results import BatchResult, ItemError, ItemResult
 from xy.ai.mcpc.tools.tool_registry import ToolFeature
+from xy.ai.mcpc.tools.ast.base import AstFileNotFound
 __all__ = ['AST_FIND_DESCRIPTION', 'FileNodesResult', 'FindNodesResult', 'ast_find', 'FindNodesTool', 'register']
 
 @dataclass(frozen=True)
@@ -30,29 +32,23 @@ class FindNodesResult:
     """Result of :func:`ast_find`.
 
     Attributes:
-        files: One :class:`FileNodesResult` per input path, in order.
+        files: One :class:`FileNodesResult` per successfully searched path, in order.
+        errors: One :class:`FindItemError` per failed path, in order.
     """
     files: list[FileNodesResult]
+    errors: list[FindItemError] = field(default_factory=list)
 
 def _load_tolerant(path: str) -> core.Tree:
-    """Load *path*, tolerating a forgotten filename extension.
-
-    If *path* does not exist, its parent directory is searched for a single
-    file whose name (without extension) matches the given basename; if
-    exactly one such file exists, it is loaded instead (the reported result
-    path stays unchanged). Ambiguous or empty matches fall through to the
-    original 'File not found.' error.
-    """
+    """Try a unique filename with the given stem when the path is missing."""
     try:
         return core.load(path)[1]
-    except core.AstError as exc:
-        if str(exc) == 'File not found.':
-            parent = Path(path).parent
-            stem = Path(path).name
-            if parent.is_dir():
-                matches = [p for p in parent.iterdir() if p.is_file() and p.stem == stem]
-                if len(matches) == 1:
-                    return core.load(str(matches[0]))[1]
+    except AstFileNotFound:
+        parent = Path(path).parent
+        stem = Path(path).name
+        if parent.is_dir():
+            matches = [p for p in parent.iterdir() if p.is_file() and p.stem == stem]
+            if len(matches) == 1:
+                return core.load(str(matches[0]))[1]
         raise
 
 def _find_in_file(path: str, *, exact: dict[str, Any], lineno: int | None, end_lineno: int | None, no_selector: bool, pattern: re.Pattern[str] | None, with_lines: bool, with_type: bool) -> FileNodesResult:
@@ -141,13 +137,11 @@ def ast_find(paths: list[str], *, id: str | None=None, name: str | None=None, no
         with_lines: Whether to populate each match's line range.
 
     Returns:
-        FindNodesResult: One :class:`FileNodesResult` per path, in order. Any
+        FindNodesResult: Results and errors per file, each in input order. Any
         number of matches per file (including zero) is a normal, successful result.
 
     Raises:
-        core.AstError: If ``paths`` is empty, if any path is not absolute or does
-            not point to an existing regular file, if a file has a syntax error, or
-            if ``regexp`` is not a valid regular expression.
+        core.AstError: If ``paths`` is empty or a regular expression is invalid.
     """
     if not paths:
         raise core.AstError("'paths' must be a non-empty list.")
@@ -169,17 +163,23 @@ def ast_find(paths: list[str], *, id: str | None=None, name: str | None=None, no
         else:
             pattern = re.compile(re.escape(text), re.IGNORECASE)
     with_type = node_type is not None
-    files = [
-        _find_in_file(
-            p,
-            exact=exact,
-            lineno=lineno,
-            end_lineno=end_lineno,
-            no_selector=no_selector,
-            pattern=pattern,
-            with_lines=with_lines,
-            with_type=with_type) for p in paths]
-    return FindNodesResult(files=files)
+    files: list[FileNodesResult] = []
+    errors: list[FindItemError] = []
+    for path in paths:
+        try:
+            files.append(
+                _find_in_file(
+                    path,
+                    exact=exact,
+                    lineno=lineno,
+                    end_lineno=end_lineno,
+                    no_selector=no_selector,
+                    pattern=pattern,
+                    with_lines=with_lines,
+                    with_type=with_type))
+        except (core.AstError, OSError, UnicodeDecodeError) as exc:
+            errors.append(FindItemError(path=path, error=str(exc)))
+    return FindNodesResult(files=files, errors=errors)
 
 @dataclass(frozen=True)
 class FileNodes(ItemResult):
@@ -201,8 +201,8 @@ class FindItemError(ItemError):
         return {'path': self.path}
 
 class FindBatchResult(BatchResult[FileNodes, FindItemError]):
-    """One :class:`FileNodes` per input path."""
-AST_FIND_DESCRIPTION = 'Filter the AST-node tree of a list of files by type, name, id, line range, parent type, text substring or regexp (grep). Returns matches per file with their full source. Use this when looking up content within known files, without IDs, or when retrieving the whole node for a term.'
+    """One result or error per input path."""
+AST_FIND_DESCRIPTION = 'Filter the AST-node tree of a list of files by type, name, id, line range, parent type, text substring or regexp (grep). Returns matches per file with their full source and reports file failures separately. Use this when looking up content within known files, without IDs, or when retrieving the whole node for a term.'
 
 class FindNodesTool(ToolDefinition):
     name = 'ast_find'
@@ -252,7 +252,8 @@ class FindNodesTool(ToolDefinition):
                     FileNodes(
                         path=f.path,
                         nodes=[
-                            core.to_dict(n) for n in f.nodes]) for f in result.files]))
+                            core.to_dict(n) for n in f.nodes]) for f in result.files],
+                errors=result.errors))
 
 def register(registry: ToolRegistry, functions: FunctionRegistry) -> None:
     registry.register(FindNodesTool())

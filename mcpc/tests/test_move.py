@@ -75,4 +75,5 @@ def test_tool_reports_only_success_or_errors(tmp_path):
     ok = _call({'items': [{'source': str(tmp_path / 'a'), 'target': str(tmp_path / 'b')}]})
     assert ok.structured_content == {'result': 'success'}
     failed = _call({'items': [{'source': str(tmp_path / 'a'), 'target': str(tmp_path / 'c')}]})
-    assert failed.structured_content == {'errors': [{'source': str(tmp_path / 'a'), 'error': 'Source does not exist.'}]}
+    assert failed.structured_content == {'errors': [
+        {'source': str(tmp_path / 'a'), 'error': f'Source does not exist: {tmp_path / 'a'}'}]}

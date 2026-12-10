@@ -161,7 +161,7 @@ def _file_stats_one(item: FileStatsItem) -> FileStatsResult:
     if not file_path.is_absolute():
         raise FileStatsError('Path must be absolute.')
     if not file_path.exists():
-        raise FileStatsError('File not found.')
+        raise FileStatsError(f'File not found: {file_path}')
     if not file_path.is_file():
         raise FileStatsError('Not a regular file.')
     return compute_file_stats(file_path)
