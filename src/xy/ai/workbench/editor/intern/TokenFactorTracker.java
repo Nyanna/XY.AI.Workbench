@@ -43,7 +43,6 @@ public class TokenFactorTracker implements Consumer<AIAnswer> {
       scale.addRecent(length, answer.stats);
       return;
     }
-    scale.recentOnly = false;
     // The observer runs before the response replaces its request tag.
     var tags = IEditorInterface.PROMPT_TAG_PATTERN.matcher(document.get());
     int offset = length;
@@ -100,7 +99,6 @@ public class TokenFactorTracker implements Consumer<AIAnswer> {
     private final List<Sample> samples = new ArrayList<>();
     private long earlierInputOutput;
     private long earlierCacheRead;
-    private boolean recentOnly;
 
     private Scale() {
     }
@@ -113,27 +111,28 @@ public class TokenFactorTracker implements Consumer<AIAnswer> {
       samples.clear();
       earlierInputOutput = 0;
       earlierCacheRead = 0;
-      recentOnly = false;
     }
 
     private void addRecent(int offset, TokenStats stats) {
-      recentOnly = true;
       int size = samples.size();
-      int discard = size - RECENT_SAMPLE_LIMIT + 1;
+      // Large files use append offsets only; don't scan or reorder after earlier edits.
+      add(size == 0 ? offset : Math.max(offset, samples.get(size - 1).offset), stats);
+      int discard = samples.size() - RECENT_SAMPLE_LIMIT;
       if (discard > 0) {
         Sample lastDiscarded = samples.get(discard - 1);
         earlierInputOutput = lastDiscarded.inputOutput;
         earlierCacheRead = lastDiscarded.cacheRead;
         samples.subList(0, discard).clear();
       }
-      // Large files use append offsets only; don't scan or reorder after earlier edits.
-      add(size == 0 ? offset : Math.max(offset, samples.get(samples.size() - 1).offset), stats);
     }
 
     private void add(int offset, TokenStats stats) {
       int size = samples.size();
-      int index = size == 0 || samples.get(size - 1).offset <= offset ? size : lowerBound((long) offset + 1);
-      samples.add(index, new Sample(offset, stats));
+      int index = size == 0 || samples.get(size - 1).offset < offset ? size : lowerBound(offset);
+      if (index < size && samples.get(index).offset == offset)
+        samples.get(index).stats.add(stats);
+      else
+        samples.add(index, new Sample(offset, stats));
       long inputOutput = index == 0 ? earlierInputOutput : samples.get(index - 1).inputOutput;
       long cacheRead = index == 0 ? earlierCacheRead : samples.get(index - 1).cacheRead;
       for (int i = index; i < samples.size(); i++) {
@@ -146,44 +145,21 @@ public class TokenFactorTracker implements Consumer<AIAnswer> {
     }
 
     public Totals at(int offset) {
-      if (offset < 0)
+      if (offset <= 0)
         return ZERO;
       int size = samples.size();
-      if (size == 0)
+      if (size == 0 || samples.get(size - 1).offset == 0)
         return new Totals(offset / DEFAULT_CHARACTERS_PER_TOKEN, 0);
-      Sample last = samples.get(size - 1);
-      Sample from;
-      Sample to;
-      if (offset < last.offset) {
-        int right = lowerBound(offset);
-        from = right == 0 ? ORIGIN : samples.get(right - 1);
-        to = lastAtOffset(right);
-      } else {
-        to = last;
-        if (recentOnly && samples.get(0).offset < last.offset)
-          from = lastAtOffset(0);
-        else {
-          int left = size - 2;
-          if (left >= 0 && samples.get(left).offset == last.offset)
-            left = lowerBound(last.offset) - 1;
-          from = left < 0 ? ORIGIN : samples.get(left);
-        }
-      }
-      int span = to.offset - from.offset;
-      if (offset == to.offset || span == 0)
+      int right = offset >= samples.get(size - 1).offset ? size - 1 : lowerBound(offset);
+      Sample to = samples.get(right);
+      if (offset == to.offset)
         return new Totals(to.inputOutput, to.cacheRead);
-      int distance = offset - from.offset;
-      return new Totals(from.inputOutput + (double) (to.inputOutput - from.inputOutput) * distance / span, from.cacheRead + (double) (to.cacheRead - from.cacheRead) * distance / span);
+      Sample from = right == 0 || samples.get(right - 1).offset == 0 ? ORIGIN : samples.get(right - 1);
+      double position = (double) (offset - from.offset) / (to.offset - from.offset);
+      return new Totals(from.inputOutput + (to.inputOutput - from.inputOutput) * position, from.cacheRead + (to.cacheRead - from.cacheRead) * position);
     }
 
-    private Sample lastAtOffset(int index) {
-      Sample sample = samples.get(index);
-      if (index + 1 < samples.size() && samples.get(index + 1).offset == sample.offset)
-        return samples.get(lowerBound((long) sample.offset + 1) - 1);
-      return sample;
-    }
-
-    private int lowerBound(long offset) {
+    private int lowerBound(int offset) {
       int lo = 0;
       int hi = samples.size();
       while (lo < hi) {
