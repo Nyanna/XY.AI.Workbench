@@ -1,2 +1,4 @@
 #[cfg(target_arch = "x86_64")]
 pub(crate) mod dot_cpu_compute;
+#[cfg(target_arch = "aarch64")]
+pub(crate) mod dot_neon;

@@ -10,11 +10,10 @@ use std::convert::AsRef;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-
 impl Resident {
     /// Searches an open index and returns up to `top_k` hits, highest score first.
     /// Each sub-engine uses the calibrated scoring profile closest to `precision`.
-    fn search(
+    pub fn search(
         &self,
         index: &str,
         query: &str,

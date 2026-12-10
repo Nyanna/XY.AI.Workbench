@@ -1,9 +1,8 @@
 use std::io;
 use std::path::PathBuf;
 use std::string::String;
-
 #[derive(Debug)]
-pub(crate) enum ResidentError {
+pub enum ResidentError {
     Config(String),
     Io { path: PathBuf, source: io::Error },
     Model(String),
@@ -13,7 +12,6 @@ pub(crate) enum ResidentError {
     Task(String),
     ShutDown,
 }
-
 #[cfg(test)]
 #[path = "test/resident_error.rs"]
 mod tests;

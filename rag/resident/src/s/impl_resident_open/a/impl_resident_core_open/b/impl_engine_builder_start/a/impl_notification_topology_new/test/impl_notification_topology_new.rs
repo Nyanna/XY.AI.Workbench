@@ -36,6 +36,8 @@ pub(crate) mod impl_expand_step_for_scripted_expand;
 pub(crate) mod impl_feed_step_for_scripted_feed;
 #[path = "impl_notification_topology_new/impl_scripted_feed_boxed.rs"]
 pub(crate) mod impl_scripted_feed_boxed;
+#[path = "impl_notification_topology_new/impl_worker_loop_test_steps.rs"]
+pub(crate) mod impl_worker_loop_test_steps;
 #[path = "impl_notification_topology_new/inits_idle_and_evicted_alone_are_not_progress.rs"]
 pub(crate) mod inits_idle_and_evicted_alone_are_not_progress;
 #[path = "impl_notification_topology_new/new_gpu_result_during_feed_preempts_lower_stages.rs"]

@@ -1,6 +1,8 @@
 #[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_processor_start_workers::impl_processor_start_workers::tests::chunk_struct::Chunk;
-use crate::c::claim_queue::ClaimQueue;
+use crate::a::step_worker::StepWorker;
+use crate::b::work_source::WorkSource;
+use crate::j::engine_work::EngineWork;
 use crate::a::execution_environment::ExecutionEnvironment;
 #[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_processor_start_workers::impl_processor_start_workers::tests::expand_struct::Expand;
@@ -47,29 +49,49 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
 use std::sync::mpsc;
+use std::sync::Mutex;
 use std::vec::Vec;
-
 #[test]
 fn gpu_hints_prioritize_ready_expansion_without_excluding_a_compatible_device() {
-    use ExecutionEnvironment::{Any, CpuOnly, GpuOnly};
-
     for hint in [None, Some(ResourceKind::Encoder), Some(ResourceKind::Scorer)] {
-        let processor = Processor::<(), (), (), Meta, Chunk, (), (), NoPlanner>::new(NoPlanner);
-        let shared = Arc::clone(processor.ops_queue_arc(QueueKind::Shared));
-        let tickets = [CpuOnly, GpuOnly, Any, Any].into_iter().enumerate()
-            .map(|(i, env)| { let id = i as u32 + 1; shared.push(meta(env, id), Chunk(id)) })
+        let processor = Processor::<
+            (),
+            (),
+            (),
+            Meta,
+            Chunk,
+            (),
+            (),
+            NoPlanner,
+        >::new(NoPlanner);
+        let shared = processor.ops_queue_arc(QueueKind::Shared);
+        let tickets = [
+            ExecutionEnvironment::CpuOnly,
+            ExecutionEnvironment::GpuOnly,
+            ExecutionEnvironment::Any,
+            ExecutionEnvironment::Any,
+        ]
+            .into_iter()
+            .enumerate()
+            .map(|(i, env)| {
+                let id = i as u32 + 1;
+                shared.push(meta(env, id), Chunk(id))
+            })
             .collect::<Vec<_>>();
-        let expansion = Arc::new(AtomicBool::new(true));
         let (tx, rx) = mpsc::channel();
         let topology = NotificationTopology::new(1, Arc::new(|| {}));
         let completion = Arc::new(GpuCompletion::new(topology.notifier(0).unwrap()));
-        processor.start_workers(PoolConfig { min_workers: 1, max_workers: Some(1) }, || {
+        let make_loop = || {
             let mut pulls = 0;
-            let queue = Arc::clone(&shared);
+            let queue = Arc::clone(shared);
             let events = tx.clone();
             let gpu = Feed(move || {
                 if pulls < 2 {
-                    if let Some(mut claim) = queue.take_where(|m| m.0.environment() != CpuOnly) {
+                    if let Some(mut claim) = queue
+                        .take_where(|m| {
+                            m.0.environment() != ExecutionEnvironment::CpuOnly
+                        })
+                    {
                         pulls += 1;
                         events.send(("gpu", claim.take_payload().unwrap().0)).unwrap();
                         claim.complete(Ok(()));
@@ -77,42 +99,67 @@ fn gpu_hints_prioritize_ready_expansion_without_excluding_a_compatible_device() 
                     }
                 }
                 IterationOutcome {
-                    idle: hint.map(|kind| IdleNotice {
-                        key: "gpu".into(), kind,
-                        requirements: ResourceRequirements::new(kind, GpuOnly),
-                    }).into_iter().collect(),
+                    idle: hint
+                        .map(|kind| IdleNotice {
+                            key: "gpu".into(),
+                            kind,
+                            requirements: ResourceRequirements::new(
+                                kind,
+                                ExecutionEnvironment::GpuOnly,
+                            ),
+                        })
+                        .into_iter()
+                        .collect(),
                     ..IterationOutcome::default()
                 }
             });
-            let queue = Arc::clone(&shared);
+            let queue = Arc::clone(shared);
             let events = tx.clone();
             let cpu = Feed(move || {
-                let Some(mut claim) = queue.take_where(|m| m.0.environment() != GpuOnly) else {
+                let Some(mut claim) = queue
+                    .take_where(|m| m.0.environment() != ExecutionEnvironment::GpuOnly)
+                else {
                     return IterationOutcome::default();
                 };
                 events.send(("cpu", claim.take_payload().unwrap().0)).unwrap();
                 claim.complete(Ok(()));
                 worked()
             });
-            let ready = Arc::clone(&expansion);
+            let mut ready = true;
             let events = tx.clone();
             let expand = Expand(move |hints: &[ResourceKind]| {
                 assert_eq!(hints, hint.as_slice());
-                if !ready.swap(false, Ordering::SeqCst) {
+                if !ready {
                     return false;
                 }
+                ready = false;
                 events.send(("expand", 0)).unwrap();
                 true
             });
-            WorkerLoop::new(Arc::clone(&completion), Box::new(|_| panic!("no GPU event")),
-                vec![Box::new(gpu)], vec![Box::new(cpu)], Box::new(expand))
-        }).unwrap();
+            WorkerLoop::new(
+                Arc::clone(&completion),
+                Box::new(|_| panic!("no GPU event")),
+                vec![Box::new(gpu)],
+                vec![Box::new(cpu)],
+                Box::new(expand),
+            )
+        };
+        let work = EngineWork {
+            loops: vec![Mutex::new(make_loop()), Mutex::new(make_loop())],
+            gpu_idle: Some(Mutex::new(Vec::new())),
+        };
+        assert_eq!(work.run_once(0), StepWorker::Worked);
+        assert_eq!(work.run_once(0), StepWorker::Worked);
+        assert_eq!(work.run_once(0), StepWorker::Idle);
+        for _ in 0..3 {
+            assert_eq!(work.run_once(1), StepWorker::Worked);
+        }
+        assert_eq!(work.run_once(1), StepWorker::Idle);
         let observed: Vec<_> = (0..5).map(|_| receive(&rx)).collect();
-        processor.stop_workers();
         let mut expected = vec![("gpu", 2), ("gpu", 3), ("cpu", 1), ("cpu", 4)];
         expected.insert(if hint.is_some() { 2 } else { 4 }, ("expand", 0));
         assert_eq!(observed, expected);
         assert!(rx.try_recv().is_err());
-        assert!(tickets.iter().all(|t| t.state() == StateQueue::Succeeded));
+        assert!(tickets.iter().all(| t | t.state() == StateQueue::Succeeded));
     }
 }

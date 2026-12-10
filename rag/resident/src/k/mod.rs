@@ -66,8 +66,6 @@ pub(crate) mod impl_vram_manager_ordinal;
 pub(crate) mod impl_vram_manager_weights_capacity;
 pub(crate) mod impl_vram_manager_weights_used;
 pub(crate) mod impl_work_source_for_engine_work;
-pub(crate) mod impl_worker_loop_run_once;
-pub(crate) mod impl_worker_loop_run_until_idle;
 pub(crate) mod impl_fmt_debug_for_lease_manifest;
 pub(crate) mod impl_fmt_debug_for_manifest;
 pub(crate) mod resolve_with_binding;

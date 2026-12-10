@@ -6,8 +6,6 @@ pub(crate) mod resident_step;
 pub(crate) mod resident_values;
 pub(crate) mod slot_updates;
 pub(crate) mod cpu_runner;
-#[cfg(target_arch = "aarch64")]
-pub(crate) mod dot_cpu_compute_a;
 pub(crate) mod execute_embedding_batch;
 pub(crate) mod impl_abort_step_for_engine_step;
 pub(crate) mod impl_batch_payload_for_engine_step;
@@ -50,5 +48,3 @@ pub(crate) mod impl_table_publisher_apply_with_mapping;
 pub(crate) mod impl_task_planner_for_planner;
 pub(crate) mod impl_task_planner_for_planner_handle;
 pub(crate) mod impl_vram_manager_stage_weights;
-#[cfg(target_arch = "aarch64")]
-pub(crate) mod sq_dist_cpu_compute_a;

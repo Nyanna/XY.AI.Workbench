@@ -53,7 +53,6 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 use std::time::Instant;
-
 #[test]
 fn shutdown_cancels_a_synchronized_gpu_batch() {
     let (engine, store, _, dir) = gpu_engine("gpu-shutdown-cancellation");
@@ -61,7 +60,8 @@ fn shutdown_cancels_a_synchronized_gpu_batch() {
     let task = engine
         .enqueue(embed_task(&["A pending GPU embedding."], None), TaskParams::default())
         .unwrap();
-    let mut worker = build_worker_loop(
+    let make_worker = |gpu_worker| build_worker_loop(
+        gpu_worker,
         &engine.routes,
         &engine.wiring.completion,
         Expansion {
@@ -72,10 +72,13 @@ fn shutdown_cancels_a_synchronized_gpu_batch() {
             plan_error: Arc::clone(&engine.wiring.plan_error),
         },
     );
+    let mut gpu = make_worker(true);
+    let mut general = make_worker(false);
     let deadline = Instant::now() + Duration::from_secs(120);
     while lock(&engine.wiring.completion.entries).is_empty() {
         assert!(Instant::now() < deadline, "no GPU batch was launched");
-        worker.step(Instant::now());
+        let (_, hints) = gpu.step_gpu(Instant::now());
+        general.step_general(Instant::now(), &hints);
         thread::yield_now();
     }
     let (event, control) = Event::mock();
@@ -85,7 +88,8 @@ fn shutdown_cancels_a_synchronized_gpu_batch() {
         entries[0].event.wait().unwrap();
         entries[0].event = event;
     }
-    drop(worker);
+    drop(gpu);
+    drop(general);
     assert_eq!(task.state(), TaskState::Claimed);
     thread::scope(|scope| {
         let shutdown = scope.spawn(|| engine.shutdown());

@@ -14,8 +14,8 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::vec::Vec;
-
 pub(crate) fn build_worker_loop<X: ExpandStep + 'static>(
+    gpu_worker: bool,
     routes: &Arc<Vec<SubengineHandle>>,
     completion: &Arc<GpuCompletion>,
     expand: X,
@@ -23,8 +23,12 @@ pub(crate) fn build_worker_loop<X: ExpandStep + 'static>(
     let mut gpu_feeds = Vec::new();
     let mut cpu_feeds = Vec::new();
     for handle in routes.iter() {
+        let gpu = handle.device() == DeviceKind::Gpu;
+        if gpu != gpu_worker {
+            continue;
+        }
         let feeds = handle.feeds_for_worker();
-        if handle.device() == DeviceKind::Gpu {
+        if gpu {
             gpu_feeds.extend(feeds);
         } else {
             cpu_feeds.extend(feeds);

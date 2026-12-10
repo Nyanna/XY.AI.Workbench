@@ -1,8 +1,7 @@
-#[cfg(test)]
-use crate::c::n_::n;
+use std::arch::aarch64::{vaddq_f32, vaddvq_f32, vdupq_n_f32, vfmaq_f32, vld1q_f32, vsubq_f32};
 
 #[target_feature(enable = "neon")]
-unsafe fn sq_distCpuComputeA(a: &[f32], b: &[f32]) -> f32 {
+pub(crate) unsafe fn sq_dist_neon(a: &[f32], b: &[f32]) -> f32 {
     let n = a.len().min(b.len());
     let (pa, pb) = (a.as_ptr(), b.as_ptr());
     let mut acc0 = vdupq_n_f32(0.0);

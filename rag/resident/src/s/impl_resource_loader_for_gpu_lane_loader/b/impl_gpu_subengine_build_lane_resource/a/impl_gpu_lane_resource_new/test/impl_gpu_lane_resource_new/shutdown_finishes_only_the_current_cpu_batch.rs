@@ -47,20 +47,38 @@ use std::sync::Mutex;
 use std::sync::atomic::Ordering;
 use std::thread;
 use std::vec::Vec;
-
 #[test]
 fn shutdown_finishes_only_the_current_cpu_batch() {
     let mut runner = TestRunner::new(Launch::Finished);
     runner.gated = [1].into();
-    let fx = buildLane(BatchLimit::Tasks(1), vec![cpu_laneLane(LaneKind::Query)], runner, false);
+    let fx = buildLane(
+        BatchLimit::Tasks(1),
+        vec![cpu_laneLane(LaneKind::Query)],
+        runner,
+        false,
+    );
     let first = entryLane(&fx.own, 1, Some("a"), &[]);
     let second = entryLane(&fx.own, 2, Some("a"), &[]);
     let topology = NotificationTopology::new(1, Arc::new(|| {}));
     let completion = Arc::new(GpuCompletion::new(topology.notifier(0).unwrap()));
-    let worker = WorkerLoop::new(completion, Box::new(|_| panic!("no GPU batch")),
-        Vec::new(), lane_feeds(&fx)(), Box::new(IdleExpansion));
-    let pool = WorkerPool::start(PoolConfig { min_workers: 1, max_workers: Some(1) },
-        Arc::new(EngineWork { loops: vec![Mutex::new(worker)] })).unwrap();
+    let worker = WorkerLoop::new(
+        completion,
+        Box::new(|_| panic!("no GPU batch")),
+        Vec::new(),
+        lane_feeds(&fx)(),
+        Box::new(IdleExpansion),
+    );
+    let pool = WorkerPool::start(
+            PoolConfig {
+                min_workers: 1,
+                max_workers: Some(1),
+            },
+            Arc::new(EngineWork {
+                loops: vec![Mutex::new(worker)],
+                gpu_idle: None,
+            }),
+        )
+        .unwrap();
     wait_untilLane(|| fx.runner.entered.load(Ordering::SeqCst) == 1);
     thread::scope(|scope| {
         let shutdown = scope.spawn(|| pool.stop());

@@ -1,4 +1,5 @@
 use crate::a::abort_step::AbortStep;
+use crate::a::device_kind::DeviceKind;
 use crate::b::batch_info::BatchInfo;
 use crate::g::chain_input::ChainInput;
 use crate::a::closed_gate::ClosedGate;
@@ -59,7 +60,6 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::OnceLock;
 use std::vec::Vec;
-
 impl<D, T, E, V, R, OE> EngineBuilder<D, T, E, V, R, OE>
 where
     D: Send + 'static,
@@ -67,7 +67,8 @@ where
     E: Send + Sync + 'static,
     V: AbortStep + Send + 'static,
     R: Send + 'static,
-    OE: Send + 'static, {
+    OE: Send + 'static,
+{
     /// The explicit start call: validates, wires, initializes. Consumes the builder.
     pub(crate) fn start(self) -> Result<Engine<D, T, E, V, R, OE>, EngineError> {
         if self.models.is_empty() {
@@ -217,20 +218,26 @@ where
         let routes: Arc<Vec<SubengineHandle>> = Arc::new(
             handles.into_iter().flatten().collect(),
         );
+        let has_gpu = routes.iter().any(|handle| handle.device() == DeviceKind::Gpu);
         let notifier = processor
-            .start_workers(cfg, || {
-                build_worker_loop(
-                    &routes,
-                    &completion,
-                    Expansion {
-                        processor: Arc::downgrade(&processor),
-                        topology: Arc::clone(&topology),
-                        control: Arc::clone(&control),
-                        gate: Arc::clone(&gate),
-                        plan_error: Arc::clone(&plan_error),
-                    },
-                )
-            })
+            .start_workers(
+                cfg,
+                has_gpu,
+                |gpu_worker| {
+                    build_worker_loop(
+                        gpu_worker,
+                        &routes,
+                        &completion,
+                        Expansion {
+                            processor: Arc::downgrade(&processor),
+                            topology: Arc::clone(&topology),
+                            control: Arc::clone(&control),
+                            gate: Arc::clone(&gate),
+                            plan_error: Arc::clone(&plan_error),
+                        },
+                    )
+                },
+            )
             .map_err(|e| EngineError::Pool(e.to_string()))?;
         let _ = wake_target.set(notifier.clone());
         Ok(Engine {
@@ -247,12 +254,10 @@ where
         })
     }
 }
-
 pub(crate) enum JobEngine<D, T, E, V, R, OE> {
     Plain(SubengineFactory<D, T, E, V, R, OE>),
     Handle(HandleFactory<D, T, E, V, R, OE>),
 }
-
 #[cfg(test)]
 #[path = "test/impl_engine_builder_start.rs"]
 mod tests;
