@@ -47,6 +47,14 @@ public class MCPClient {
       this.id = id;
     }
   }
+
+  private static final class SessionNotInitializedException extends IllegalArgumentException {
+    private static final long serialVersionUID = 1L;
+
+    SessionNotInitializedException(String message) {
+      super(message);
+    }
+  }
   private final ObjectMapper mapper = JsonUtil.mapper();
   private final YamlRenderer yaml = new YamlRenderer();
   private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
@@ -85,8 +93,7 @@ public class MCPClient {
     synchronized (defaultSession) {
       if (toolCache != null)
         return toolCache;
-      ensureConnected(defaultSession, ALL_TOOLS);
-      JsonNode result = send(defaultSession, ALL_TOOLS, request("tools/list", mapper.createObjectNode()), true);
+      JsonNode result = sendRequest(defaultSession, ALL_TOOLS, "tools/list", mapper.createObjectNode());
       JsonNode tools = result.path("tools");
       ArrayNode list = tools.isArray() ? (ArrayNode) tools : mapper.createArrayNode();
       toolCache = list;
@@ -111,21 +118,14 @@ public class MCPClient {
     return callTool(name, arguments, toolCallId, null, null);
   }
 
-  /**
-   * Calls a tool inside the server session belonging to {@code sessionKey}. The
-   * session enables {@code sessionTools} plus the called tool, so manual calls of
-   * tools outside the session's set work as well. Without a key the default
-   * session with all tools is used.
-   */
   public JsonNode callTool(String name, JsonNode arguments, JsonNode toolCallId, String sessionKey, Collection<String> sessionTools) {
     Session session = sessionKey == null ? defaultSession : callSessions.computeIfAbsent(sessionKey, k -> new Session(toSessionUuid(k)));
     String tools = sessionKey == null ? ALL_TOOLS : toolsHeader(name, sessionTools);
     synchronized (session) {
-      ensureConnected(session, tools);
       ObjectNode params = mapper.createObjectNode();
       params.put("name", name);
       params.set("arguments", arguments != null && arguments.isObject() ? arguments : mapper.createObjectNode());
-      JsonNode result = send(session, tools, request("tools/call", params), true);
+      JsonNode result = sendRequest(session, tools, "tools/call", params);
       boolean hasToolCallId = toolCallId != null && !toolCallId.isMissingNode() && !toolCallId.isNull();
       boolean isError = result.path("isError").asBoolean(false);
       if (!hasToolCallId && isError)
@@ -222,6 +222,17 @@ public class MCPClient {
     for (IConnectObserver observer : connectObservers) observer.onConnect(this);
   }
 
+  private JsonNode sendRequest(Session session, String tools, String method, JsonNode params) {
+    ensureConnected(session, tools);
+    try {
+      return send(session, tools, request(method, params), true);
+    } catch (SessionNotInitializedException e) {
+      // MCPC rejected the request before dispatching it, so it is safe to retry once.
+      ensureConnected(session, tools);
+      return send(session, tools, request(method, params), true);
+    }
+  }
+
   private JsonNode send(Session session, String tools, ObjectNode rpc, boolean expectResult) {
     try {
       String body = mapper.writeValueAsString(rpc);
@@ -238,8 +249,16 @@ public class MCPClient {
       if (!expectResult)
         return null;
       JsonNode message = parseMessage(response);
-      if (message.has("error"))
-        throw new IllegalArgumentException("MCP error: " + message.path("error").path("message").asText());
+      if (message.has("error")) {
+        String error = message.path("error").path("message").asText();
+        if ("Session is not initialized; send an 'initialize' request first".equals(error)) {
+          session.initialized = false;
+          session.mcpSessionId = null;
+          toolCache = null;
+          throw new SessionNotInitializedException("MCP error: " + error);
+        }
+        throw new IllegalArgumentException("MCP error: " + error);
+      }
       return message.path("result");
     } catch (IOException | InterruptedException e) {
       reset();

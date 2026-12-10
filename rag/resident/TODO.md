@@ -2,7 +2,6 @@
 - in Outline topics und prompt filtern und selektieren und damit eine neue session eröffnen können
 	- modus von bracnhing in derselben sessiopn
 	- archive from here feature lagert ab punkt aus in nebengelagerte prompr datei
-- MCPC bei init fehler einmalig neu verbinden
 - Tokenruler ändern, wichtig ist Input plus output plus reasoning (ist output?) pro section, das total ist die Summe daraus
 Tool:
 ```yaml
