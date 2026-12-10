@@ -34,6 +34,7 @@ import xy.ai.conscious.model.AIAnswer;
 import xy.ai.conscious.model.Reasoning;
 import xy.ai.conscious.model.Model.KeyPattern;
 import xy.ai.conscious.connector.mcp.MCPCEndpoint;
+import xy.ai.conscious.harness.Role;
 
 public class GeminiConnector implements IAIConnector<GeminiRequest, GeminiResponse> {
   private final MCPClient mcpClient;
@@ -74,11 +75,16 @@ public class GeminiConnector implements IAIConnector<GeminiRequest, GeminiRespon
         proccessedInputs.add(systemInstruction.toBuilder().role("model").build());
     }
     if (prompt.inputs != null && !prompt.inputs.isEmpty()) {
-      SessionCallbacks<Void> cb = (role, text) -> {
-        proccessedInputs.add(Content.builder().parts(Part.fromText(text)).role("model").build());
-        return null;
+      SessionCallbacks.Request<Void> cb = new SessionCallbacks.Request<>() {
+
+        @Override
+        public Void message(Role role, String text) {
+          proccessedInputs.add(Content.builder().parts(Part.fromText(text)).role("model").build());
+          return null;
+        }
       };
       sessionProcessor.process(prompt.inputs, prompt.arg.processorEnabled, cb);
+      cb.assertFullfilledTool();
     }
     if (fc.tools != null && !fc.tools.isEmpty()) {
       if (!mcpc.isMCPCAvailable())

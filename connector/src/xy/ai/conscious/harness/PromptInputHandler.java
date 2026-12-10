@@ -35,38 +35,65 @@ public class PromptInputHandler {
   public Prompt buildPrompt(IExecutor exec, boolean batch) {
     PromptArguments arg = new PromptArguments();
     exec.syncExec(() -> {
-      arg.setEditor(editorListener.getLastTextEditor());
-      arg.absoluteFilePath = editorListener.resolveAbsoluteFilePath();
-      arg.project = editorListener.resolveProjectPath();
-      if (cfg.isInputEnabled(InputMode.Selection))
-        detectSelection(editorListener.getSelection(), arg);
-      else if (cfg.isInputEnabled(InputMode.Converter))
-        detectFullFile(editorListener.getFileContent(), arg);
+      captureOperatorContext(arg);
+      readOperatorInput(arg);
     });
-    for (String input : arg.inputs) if (IEditorInterface.containsPromptTag(input))
-      throw new IllegalStateException("Prompt accidentally triggered on a line containing a prompt tag");
     cfg.promptTriggered();
-    FrozenConfig frozen = FrozenConfig.from(cfg);
-    arg.processorEnabled = cfg.isInputEnabled(InputMode.Converter);
+    return buildPrompt(arg, batch, FrozenConfig.from(cfg), null);
+  }
+  
+  private void captureOperatorContext(PromptArguments arg) {
+	    arg.setEditor(editorListener.getLastTextEditor());
+	    arg.absoluteFilePath = editorListener.resolveAbsoluteFilePath();
+	    arg.project = editorListener.resolveProjectPath();
+  }
+  
+  private void readOperatorInput(PromptArguments arg) {
+	    arg.processorEnabled = cfg.isInputEnabled(InputMode.Converter);
+	    boolean useSelection = cfg.isInputEnabled(InputMode.Selection);
+	    if (!useSelection && !arg.processorEnabled)
+	      return;
+	    Selection selected = useSelection ? editorListener.getSelection() : editorListener.getFileContent();
+	    checkPromptTags(selected);
+	    if (useSelection)
+	      detectSelection(selected, arg, true);
+	    else
+	      detectFullFile(selected, arg);
+  }
+
+  private static void checkPromptTags(Selection selection) {
+    if (selection == null || selection.selection() == null)
+      return;
+    for (String line : selection.selection()) if (IEditorInterface.containsPromptTag(line))
+      throw new IllegalStateException("Prompt accidentally triggered on a line containing a prompt tag");
+  }
+  
+  
+  private Prompt buildPrompt(PromptArguments arg, boolean batch, FrozenConfig frozen, Prompt origin) {
     if (arg.inputs.isEmpty() && (frozen.systemPrompt == null || frozen.systemPrompt.isBlank()) && arg.command == null)
       throw new IllegalArgumentException("Input and System Prompt and Command Empty");
     if (arg.getEditor() == null && !batch)
       throw new IllegalArgumentException("Result editor unset");
     if (arg.command instanceof CallCommand)
-      arg.origin = new Prompt(List.of(), batch, frozen.copy(), contextOf(arg));
+      arg.origin = origin != null ? origin : new Prompt(List.of(), batch, frozen.copy(), contextOf(arg));
     return new Prompt(arg.inputs, batch, frozen, arg);
   }
 
   public Prompt followUp(Prompt origin, Selection sel) {
     PromptArguments arg = contextOf(origin.arg);
-    if (isPrompt(sel))
-      detectFullFile(withPrompt(editorListener.getFileContent(arg.absoluteFilePath), arg.absoluteFilePath), arg);
+    boolean fullFile = isPrompt(sel);
+    if (fullFile)
+      sel = withPrompt(editorListener.getFileContent(arg.absoluteFilePath), arg.absoluteFilePath);
+    checkPromptTags(sel);
+    if (fullFile)
+      detectFullFile(sel, arg);
     else
-      detectSelection(sel, arg);
-    if (arg.command instanceof CallCommand)
-      arg.origin = origin;
-    return new Prompt(arg.inputs, origin.batch, origin.config.copy(), arg);
+      detectSelection(sel, arg, false);
+    return buildPrompt(arg, origin.batch, origin.config.copy(), origin);
   }
+
+
+
 
   /**
    * The session context of the arguments: where the prompt belongs to, without inputs and command.
@@ -96,7 +123,7 @@ public class PromptInputHandler {
     return new Selection(lines, null);
   }
 
-  private void detectSelection(Selection sel, PromptArguments arg) {
+  private void detectSelection(Selection sel, PromptArguments arg, boolean useActiveCursor) {
     if (sel == null || sel.selection() == null || sel.selection().length == 0)
       return;
     String[] lines = sel.selection();
@@ -125,7 +152,7 @@ public class PromptInputHandler {
     // Cursor-only (no real selection): "lines" is just the current line, so a
     // preceding ```yaml block cannot be found within it. Fall back to the full
     // document to locate the block before the cursor line.
-    if (detectedCmd(lines[0], lines, 0, arg) && arg.yaml == null) {
+    if (detectedCmd(lines[0], lines, 0, arg) && arg.yaml == null && useActiveCursor) {
       Selection full = editorListener.getFileContent();
       if (full != null && full.selection() != null && full.cursorOffset() != null) {
         arg.yaml = captureYamlBlock(full.selection(), full.cursorOffset());
@@ -135,10 +162,6 @@ public class PromptInputHandler {
     }
   }
 
-  /*
-	 * Processor (full file) mode: the caret line is checked first, then the last
-	 * line of the file, matching a command appended after the generated content.
-	 */
   private void detectFullFile(Selection content, PromptArguments arg) {
     if (content == null || content.selection() == null || content.selection().length == 0)
       return;

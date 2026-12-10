@@ -145,8 +145,10 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
     if (effort != null && effort != EffortEnum.NONE)
       ((ObjectNode) requestBody.node()).putArray("include").add("reasoning.encrypted_content");
     ArrayNode input = mapper.createArrayNode();
+    SessionRequestCallbacks callbacks = new SessionRequestCallbacks(oauth);
     if (prompt.inputs != null && !prompt.inputs.isEmpty())
-      for (ObjectNode item : sessionProcessor.process(prompt.inputs, prompt.arg.processorEnabled, new SessionRequestCallbacks(oauth))) input.add(item);
+      for (ObjectNode item : sessionProcessor.process(prompt.inputs, prompt.arg.processorEnabled, callbacks)) input.add(item);
+    callbacks.assertFullfilledTool();
     if (input.size() > 0)
       part.setInput(new OneOfInput(input));
     if (fc.tools != null && !fc.tools.isEmpty()) {
@@ -189,7 +191,7 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
     requestBody.getResponseProperties().setTools(toolsList);
   }
 
-  private final class SessionRequestCallbacks implements SessionCallbacks<ObjectNode> {
+  private final class SessionRequestCallbacks extends SessionCallbacks.Request<ObjectNode> {
     private final boolean oauth;
     private String lastCallId;
 
@@ -208,7 +210,7 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
     }
 
     @Override
-    public ObjectNode toolCall(ToolCall call) {
+    protected ObjectNode renderToolCall(ToolCall call) {
       ObjectNode node = mapper.createObjectNode();
       FunctionToolCall ftc = new FunctionToolCall(node);
       ftc.setType(InputElementTypeEnum.FUNCTION_CALL);
@@ -221,7 +223,7 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
     }
 
     @Override
-    public ObjectNode toolResult(ToolResult result) {
+    protected ObjectNode renderToolResult(ToolResult result) {
       ObjectNode node = mapper.createObjectNode();
       FunctionCallOutputItemParam out = new FunctionCallOutputItemParam(node);
       out.setType(OutputElementTypeEnum.FUNCTION_CALL_OUTPUT);

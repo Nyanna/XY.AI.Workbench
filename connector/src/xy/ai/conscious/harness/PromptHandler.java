@@ -24,6 +24,8 @@ import xy.ai.conscious.model.AIAnswer;
 import xy.ai.conscious.model.IModelRequest;
 import xy.ai.conscious.model.IModelResponse;
 import xy.ai.conscious.model.Model;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Set;
 
 /**
  * Prompt-specific orchestration extracted from {@code AISessionManager}: drives
@@ -37,6 +39,7 @@ public class PromptHandler {
   private final PromptInputHandler input;
   private final IGitSupport gitSupport;
   private final AutoApprover approver = new AutoApprover();
+  private final Set<String> activeFiles = ConcurrentHashMap.newKeySet();
   private List<Consumer<AIAnswer>> answerObs = new ArrayList<>();
 
   public PromptHandler(ConfigManager cfg, IActiveEditor editorListener, AdaptingConnector connector, AIBatchManager batch, IEditorInterface editIfc, IGitSupport gitSupport) {
@@ -61,17 +64,14 @@ public class PromptHandler {
   }
 
   public void execute(IExecutor exec) {
-    exec.schedule("Starting Prompt", new PromptRun(exec));
+    Prompt prompt = input.buildPrompt(exec, false);
+    exec.schedule("Starting Prompt", new PromptRun(exec, prompt, 0));
   }
 
   private class PromptRun implements IMonitoredRunnable {
     private final IExecutor exec;
     private final Prompt preset;
     private final int turnDepth;
-
-    private PromptRun(IExecutor exec) {
-      this(exec, null, 0);
-    }
 
     private PromptRun(IExecutor exec, Prompt preset, int depth) {
       this.exec = exec;
@@ -86,7 +86,9 @@ public class PromptHandler {
       Decision decision = null;
       try {
         sub.setTaskName("Prepare inputs");
-        var req = prepareRequest(exec, false, preset, sub);
+        if (!activeFiles.add(preset.arg.absoluteFilePath))
+          throw new IllegalStateException("A prompt is already active for " + preset.arg.absoluteFilePath);
+        var req = prepareRequest(preset, sub);
         sub.worked();
         sub.setTaskName("Insert Tag");
         editIfc.insertTag(exec, req, sub);
@@ -102,13 +104,13 @@ public class PromptHandler {
         mon.worked();
       } catch (Exception e) {
         LOG.error(e.getMessage(), e);
-        // uncatched error case
         if (reqId != null) {
           AIAnswer error = new AIAnswer(reqId);
           error.answer = e.getMessage();
           editIfc.replaceTag(error, sub);
         }
       } finally {
+        activeFiles.remove(preset.arg.absoluteFilePath);
         mon.done();
       }
       if (decision != null && decision.followUp() != null)
@@ -125,7 +127,8 @@ public class PromptHandler {
   private void queueSync(IExecutor exec, IProgress mon) {
     IProgress sub = mon.setTask("Enqueue batch prompt", 3);
     sub.setTaskName("Prepare inputs");
-    var req = prepareRequest(exec, true, sub.subProgress());
+    Prompt prompt = input.buildPrompt(exec, true);
+    var req = prepareRequest(prompt, sub.subProgress());
     sub.setTaskName("Insert Tag");
     editIfc.insertTag(exec, req, sub.subProgress());
     sub.setTaskName("Enqueue prompt");
@@ -139,14 +142,9 @@ public class PromptHandler {
     });
   }
 
-  private IModelRequest prepareRequest(IExecutor exec, boolean batchFix, IProgress mon) {
-    return prepareRequest(exec, batchFix, null, mon);
-  }
-
-  private IModelRequest prepareRequest(IExecutor exec, boolean batchFix, Prompt preset, IProgress mon) {
+  private IModelRequest prepareRequest(Prompt prompt, IProgress mon) {
     IProgress sub = mon.setTask("Preparing Call", 1);
     sub.setTaskName("Preparing Call");
-    Prompt prompt = preset != null ? preset : input.buildPrompt(exec, batchFix);
     preprocessPrompt(prompt);
     IModelRequest req = connector.createRequest(prompt, sub);
     req.setPrompt(prompt);
@@ -173,11 +171,10 @@ public class PromptHandler {
     return res;
   }
 
-  /**
-   * Entry point for an external idle trigger.
-   */
   public void onIdle(IExecutor exec, String sessionId) {
-    approver.onIdle(sessionId).ifPresent(f -> scheduleFollowUp(exec, f, 1));
+    var followUp = approver.onIdle(sessionId);
+    if (followUp.isPresent())
+      scheduleFollowUp(exec, followUp.get(), 1);
   }
 
   private void scheduleFollowUp(IExecutor exec, FollowUp followUp, int depth) {

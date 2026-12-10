@@ -123,8 +123,10 @@ public class DeepSeekConnector implements IAIConnector<DeepSeekRequest, DeepSeek
       part.setReasoning(new AnyOfReasoning(reasoningNode));
     }
     ArrayNode input = mapper.createArrayNode();
+    SessionRequestCallbacks callbacks = new SessionRequestCallbacks(mapper);
     if (prompt.inputs != null)
-      for (ObjectNode item : sessionProcessor.process(prompt.inputs, prompt.arg.processorEnabled, new SessionRequestCallbacks(mapper))) input.add(item);
+      for (ObjectNode item : sessionProcessor.process(prompt.inputs, prompt.arg.processorEnabled, callbacks)) input.add(item);
+    callbacks.assertFullfilledTool();
     if (fc.tools != null && !fc.tools.isEmpty()) {
       if (!mcpc.isMCPCAvailable())
         throw new IllegalStateException("MCPC not reachable for tools");
@@ -163,11 +165,7 @@ public class DeepSeekConnector implements IAIConnector<DeepSeekRequest, DeepSeek
     return node;
   }
 
-  /**
-   * Turns {@link SessionProcessor} callbacks into DeepSeek Responses-API input
-   * items (full SDK-based implementation).
-   */
-  private final class SessionRequestCallbacks implements SessionCallbacks<ObjectNode> {
+  private final class SessionRequestCallbacks extends SessionCallbacks.Request<ObjectNode> {
     private final ObjectMapper mapper;
     private String lastCallId;
 
@@ -182,7 +180,7 @@ public class DeepSeekConnector implements IAIConnector<DeepSeekRequest, DeepSeek
     }
 
     @Override
-    public ObjectNode toolCall(ToolCall call) {
+    protected ObjectNode renderToolCall(ToolCall call) {
       ObjectNode node = mapper.createObjectNode();
       FunctionToolCall ftc = new FunctionToolCall(node);
       ftc.setType(FunctionCallEnum.FUNCTION_CALL);
@@ -194,7 +192,7 @@ public class DeepSeekConnector implements IAIConnector<DeepSeekRequest, DeepSeek
     }
 
     @Override
-    public ObjectNode toolResult(ToolResult result) {
+    protected ObjectNode renderToolResult(ToolResult result) {
       ObjectNode node = mapper.createObjectNode();
       FunctionCallOutputItemParam out = new FunctionCallOutputItemParam(node);
       out.setType(InputElementTypeEnum.FUNCTION_CALL_OUTPUT);

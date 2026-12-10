@@ -92,11 +92,16 @@ public class ClaudeConnector implements IAIConnector<ClaudeRequest, ClaudeRespon
     if (prompt.inputs != null && !prompt.inputs.isEmpty()) {
       // Session text (markers/includes) is parsed deterministically; unmarked plain
       // text still ends up as one system message per input, same as before.
-      SessionCallbacks<Void> cb = (role, text) -> {
-        system.add(textBlock(text));
-        return null;
+      SessionCallbacks.Request<Void> cb = new SessionCallbacks.Request<>() {
+
+        @Override
+        public Void message(xy.ai.conscious.harness.Role role, String text) {
+          system.add(textBlock(text));
+          return null;
+        }
       };
       sessionProcessor.process(prompt.inputs, prompt.arg.processorEnabled, cb);
+      cb.assertFullfilledTool();
     }
     if (system.size() > 0)
       params.setSystem(new AnyOfSystem(system.node()));
