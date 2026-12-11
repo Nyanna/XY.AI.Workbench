@@ -49,20 +49,11 @@ public class OffsetRulerColumn extends LineNumberRulerColumn {
     return control;
   }
 
-  public void setTokenScale(Scale tokenScale) {
-    this.tokenScale = tokenScale;
-  }
-
   @Override
   protected int computeNumberOfDigits() {
-    IDocument document = getParentRuler().getTextViewer().getDocument();
-    int length = document == null ? 0 : document.getLength();
-    long max = length / INTERVAL;
-    if (tokenScale.hasSamples() || TokenFactorTracker.usesFullHistory(document)) {
-      Totals totals = tokenScale.at(length);
-      max = Math.max(max, Math.max(units(totals.inputOutput()), units(totals.cacheRead())));
-    }
-    return Math.max(2, Long.toString(max).length()) + 1;
+      IDocument document = getParentRuler().getTextViewer().getDocument();
+      int marks = document == null ? 0 : document.getLength() / INTERVAL;
+      return marks >= 100 ? 3 : marks >= 10 ? 2 : 1;
   }
 
   @Override
