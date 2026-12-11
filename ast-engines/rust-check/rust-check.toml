@@ -1,5 +1,0 @@
-cfg_test_directory = "test"
-forbidden_file_stems = ["mod", "helpers"]
-declarations_only_in_non_leaf = true
-no_compile_time_assertions = true
-no_alias_chains = true

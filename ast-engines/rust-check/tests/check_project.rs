@@ -74,7 +74,7 @@ fn checks_configured_layer_order_grouped_reexports_and_relative_paths() {
     write(
         root,
         "rust-check.toml",
-        "[layers]\nordered = ['low', 'middle', 'high']\ncontiguous_directories = true\nentry_file = 'lib.rs'\n",
+        "disabled_rules = ['test-module-footer']\n[layers]\nordered = ['low', 'middle', 'high']\nentry_file = 'lib.rs'\n",
     );
     write(root, "src/lib.rs", "mod low;\n");
     write(
@@ -94,6 +94,44 @@ fn checks_configured_layer_order_grouped_reexports_and_relative_paths() {
     );
 }
 #[test]
+fn infers_alphabetic_layers_and_checks_for_gaps() {
+    let project = tempdir().unwrap();
+    let root = project.path();
+    write(root, "src/main.rs", "mod a;\n");
+    write(root, "src/a/item.rs", "use crate::c::item;\n");
+    write(root, "src/c/item.rs", "fn item() {}\n");
+    assert_rules(
+        &check_project(root).unwrap(),
+        &["layer-declarations", "layer-directories", "layer-direction"],
+    );
+    write(root, "src/main.rs", "mod a;\nmod b;\nmod c;\n");
+    write(root, "src/a/item.rs", "fn item() {}\n");
+    write(root, "src/b/item.rs", "use crate::a::item;\n");
+    assert!(check_project(root).unwrap().is_empty());
+}
+#[test]
+fn checks_default_test_layout_unless_rules_are_disabled() {
+    let project = tempdir().unwrap();
+    let root = project.path();
+    write(root, "src/helpers.rs", "#[cfg(test)] fn misplaced() {}\n");
+    write(root, "src/test/helpers.rs", "#![cfg(test)]\n");
+    assert_rules(
+        &check_project(root).unwrap(),
+        &["file-name", "nested-test-cfg", "test-module-footer"],
+    );
+    write(
+        root,
+        "rust-check.toml",
+        "disabled_rules = ['file-name', 'nested-test-cfg', 'test-module-footer']\n",
+    );
+    assert!(check_project(root).unwrap().is_empty());
+    write(root, "rust-check.toml", "disabled_rules = ['not-a-rule']\n");
+    assert_eq!(
+        check_project(root).unwrap_err().to_string(),
+        "unknown disabled rule `not-a-rule`"
+    );
+}
+#[test]
 fn checks_aliases_public_signatures_and_non_leaf_items() {
     let project = tempdir().unwrap();
     let root = project.path();
@@ -101,15 +139,10 @@ fn checks_aliases_public_signatures_and_non_leaf_items() {
         root,
         "rust-check.toml",
         r#"
-no_alias_chains = true
 forbidden_import_root = '^_legacy$'
 forbidden_import_segment = '^l[0-9]{3}$'
 forbidden_public_types = ['Internal']
-forbid_public_raw_pointers = true
 public_api_exceptions = ['interop.rs']
-forbidden_file_stems = ['helpers']
-declarations_only_in_non_leaf = true
-no_compile_time_assertions = true
 "#,
     );
     write(
@@ -166,7 +199,7 @@ fn checks_for_the_configured_entry_in_each_source_root() {
     write(
         root,
         "rust-check.toml",
-        "source_roots = ['first', 'second']\n[layers]\nordered = ['low']\nentry_file = 'lib.rs'\n",
+        "source_roots = ['first', 'second']\ndisabled_rules = ['layer-directories']\n[layers]\nordered = ['low']\nentry_file = 'lib.rs'\n",
     );
     write(root, "first/lib.rs", "mod low;\n");
     write(root, "first/low/item.rs", "fn item() {}\n");

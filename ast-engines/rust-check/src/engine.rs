@@ -11,8 +11,9 @@ pub fn check_project(project: &Path) -> Result<Vec<Diagnostic>, Box<dyn Error>> 
     if config.source_roots.is_empty() {
         return Err("source_roots must not be empty".into());
     }
-    let rules = rules();
-    for rule in rules {
+    config.validate()?;
+    let rules = rules(&config)?;
+    for rule in &rules {
         rule.validate(&config)?;
     }
     let mut parser = Parser::new();
@@ -27,12 +28,13 @@ pub fn check_project(project: &Path) -> Result<Vec<Diagnostic>, Box<dyn Error>> 
                 format!("no Rust sources found in {}", source_root.display()).into(),
             );
         }
+        let layers = config.layer_layout(&source_root);
         let root = SourceRoot {
-            config: &config,
+            layers: layers.as_ref(),
             path: &source_root,
             files: &files,
         };
-        for rule in rules {
+        for rule in &rules {
             rule.check_source_root(&root, &mut report);
         }
         for path in &files {
@@ -43,18 +45,18 @@ pub fn check_project(project: &Path) -> Result<Vec<Diagnostic>, Box<dyn Error>> 
                 .ok_or_else(|| format!("could not parse {}", path.display()))?;
             let file = SourceFile {
                 config: &config,
-                source_root: &source_root,
+                layers: layers.as_ref(),
                 path,
                 relative: path.strip_prefix(&source_root)?,
                 root: tree.root_node(),
                 source: &source,
             };
             if file.root.has_error() {
-                for rule in rules {
+                for rule in &rules {
                     rule.check_invalid_file(&file, &mut report);
                 }
             } else {
-                for rule in rules {
+                for rule in &rules {
                     rule.check_file(&file, &mut report);
                 }
             }

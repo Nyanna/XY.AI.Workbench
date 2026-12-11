@@ -1,4 +1,3 @@
-- Regeln in separates package auslagern mit shared trait interface
 - check auf sich selbst anwenden
 - Methoden per script finden die nur von tests und nicht im code aufgerufen werden
 	- IR datenbank als graph mit visualisierung
@@ -11,8 +10,6 @@
 - ignorierte tests wieder aktivieren, prüfen
 
 - keine use/imports woanders als im kopf
-- generische default `/home/user/xyan/xy.ai.workbench/rag/resident/rust-check.toml` (anpassen) in code verlagern
-- eigene `/home/user/xyan/xy.ai.workbench/ast-engines/rust-check/rust-check.toml`
 
 imports im body, dependencies abhängigkeit von limitieren aausgehend beliebig pro funktion, konstante in methode wenn alleinig verwendet, lib soll dateiweise basieren,, als server auf clio gleich beenden
 bereits im AST edit prüfbar

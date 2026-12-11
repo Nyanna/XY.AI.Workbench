@@ -5,9 +5,7 @@ use crate::syntax::{nodes, text};
 pub(crate) struct CompileTimeAssertion;
 impl Rule for CompileTimeAssertion {
     fn check_file(&self, file: &SourceFile<'_>, report: &mut Vec<Diagnostic>) {
-        if !file.config.no_compile_time_assertions
-            || file.config.is_test_path(file.relative)
-        {
+        if file.config.is_test_path(file.relative) {
             return;
         }
         for node in nodes(file.root)

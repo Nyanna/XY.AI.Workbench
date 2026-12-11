@@ -10,19 +10,34 @@ use crate::rules::non_leaf::NonLeaf;
 use crate::rules::public_api::PublicApi;
 use crate::rules::rust_syntax::RustSyntax;
 use crate::rules::test_module_footer::TestModuleFooter;
-
-pub(crate) fn rules() -> &'static [&'static dyn Rule] {
-    &[
-        &RustSyntax,
-        &NestedTestCfg,
-        &TestModuleFooter,
-        &FileName,
-        &NonLeaf,
-        &CompileTimeAssertion,
-        &ImportAlias,
-        &PublicApi,
-        &LayerDirectories,
-        &LayerDeclarations,
-        &LayerDirection,
-    ]
+use crate::config::Config;
+pub(crate) fn rules(config: &Config) -> Result<Vec<&'static dyn Rule>, String> {
+    let registered: &[(&str, &'static dyn Rule)] = &[
+        ("rust-syntax", &RustSyntax),
+        ("nested-test-cfg", &NestedTestCfg),
+        ("test-module-footer", &TestModuleFooter),
+        ("file-name", &FileName),
+        ("non-leaf", &NonLeaf),
+        ("compile-time-assertion", &CompileTimeAssertion),
+        ("import-alias", &ImportAlias),
+        ("public-api", &PublicApi),
+        ("layer-directories", &LayerDirectories),
+        ("layer-declarations", &LayerDeclarations),
+        ("layer-direction", &LayerDirection),
+    ];
+    for name in &config.disabled_rules {
+        if !registered.iter().any(|&(registered, _)| registered == name.as_str()) {
+            return Err(format!("unknown disabled rule `{name}`"));
+        }
+    }
+    Ok(
+        registered
+            .iter()
+            .copied()
+            .filter(|(name, _)| {
+                !config.disabled_rules.iter().any(|disabled| disabled.as_str() == *name)
+            })
+            .map(|(_, rule)| rule)
+            .collect(),
+    )
 }

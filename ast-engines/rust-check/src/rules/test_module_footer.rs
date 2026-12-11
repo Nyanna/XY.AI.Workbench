@@ -1,27 +1,11 @@
-use std::error::Error;
-use std::path::{Component, Path};
-use crate::config::{below_directory, Config};
 use crate::diagnostic::Diagnostic;
 use crate::rule::{Rule, SourceFile};
 use crate::syntax::{external_module, is_test_cfg, nodes};
+use crate::config::below_directory;
 pub(crate) struct TestModuleFooter;
 impl Rule for TestModuleFooter {
-    fn validate(&self, config: &Config) -> Result<(), Box<dyn Error>> {
-        if let Some(directory) = config.cfg_test_directory.as_deref() {
-            let mut components = Path::new(directory).components();
-            if !matches!(
-                components.next(), Some(Component::Normal(name)) if name == directory
-            ) || components.next().is_some()
-            {
-                return Err("cfg_test_directory must be a single directory name".into());
-            }
-        }
-        Ok(())
-    }
     fn check_file(&self, file: &SourceFile<'_>, report: &mut Vec<Diagnostic>) {
-        let Some(directory) = file.config.cfg_test_directory.as_deref() else {
-            return;
-        };
+        let directory = &file.config.cfg_test_directory;
         if below_directory(file.relative, directory) {
             return;
         }

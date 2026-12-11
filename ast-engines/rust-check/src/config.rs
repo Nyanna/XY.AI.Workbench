@@ -1,5 +1,6 @@
+use std::collections::BTreeSet;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use regex::Regex;
 use serde::Deserialize;
 #[derive(Deserialize)]
@@ -7,10 +8,9 @@ use serde::Deserialize;
 pub(crate) struct Config {
     pub source_roots: Vec<PathBuf>,
     pub test_directories: Vec<String>,
-    pub cfg_test_directory: Option<String>,
+    pub cfg_test_directory: String,
+    pub disabled_rules: Vec<String>,
     pub forbidden_file_stems: Vec<String>,
-    pub declarations_only_in_non_leaf: bool,
-    pub no_compile_time_assertions: bool,
     pub no_alias_chains: bool,
     #[serde(deserialize_with = "optional_regex")]
     pub forbidden_import_root: Option<Regex>,
@@ -26,15 +26,14 @@ impl Default for Config {
         Self {
             source_roots: vec![PathBuf::from("src")],
             test_directories: vec!["test".into(), "tests".into()],
-            cfg_test_directory: None,
-            forbidden_file_stems: Vec::new(),
-            declarations_only_in_non_leaf: false,
-            no_compile_time_assertions: false,
-            no_alias_chains: false,
+            cfg_test_directory: "test".into(),
+            disabled_rules: Vec::new(),
+            forbidden_file_stems: vec!["mod".into(), "helpers".into()],
+            no_alias_chains: true,
             forbidden_import_root: None,
             forbidden_import_segment: None,
             forbidden_public_types: Vec::new(),
-            forbid_public_raw_pointers: false,
+            forbid_public_raw_pointers: true,
             public_api_exceptions: Vec::new(),
             layers: None,
         }
@@ -43,19 +42,13 @@ impl Default for Config {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Layers {
-    pub ordered: Vec<String>,
-    #[serde(default)]
-    pub contiguous_directories: bool,
+    pub ordered: Option<Vec<String>>,
     pub entry_file: Option<PathBuf>,
 }
-impl Layers {
-    pub(crate) fn present_directories(&self, root: &Path) -> Vec<&str> {
-        self.ordered
-            .iter()
-            .filter(|name| root.join(name).is_dir())
-            .map(String::as_str)
-            .collect()
-    }
+pub(crate) struct LayerLayout<'a> {
+    pub ordered: Vec<&'a str>,
+    pub present: Vec<&'a str>,
+    pub entry_file: &'a Path,
 }
 fn optional_regex<'de, D>(deserializer: D) -> Result<Option<Regex>, D::Error>
 where
@@ -79,8 +72,67 @@ impl Config {
             Err(error) => Err(format!("{}: {error}", path.display()).into()),
         }
     }
+    pub(crate) fn validate(&self) -> Result<(), Box<dyn std::error::Error>> {
+        let directory = &self.cfg_test_directory;
+        let mut components = Path::new(directory).components();
+        if !matches!(
+            components.next(), Some(Component::Normal(name)) if name == directory
+            .as_str()
+        ) || components.next().is_some()
+        {
+            return Err("cfg_test_directory must be a single directory name".into());
+        }
+        if let Some(ordered) = self
+            .layers
+            .as_ref()
+            .and_then(|layers| layers.ordered.as_ref())
+        {
+            if ordered.is_empty()
+                || ordered.iter().collect::<BTreeSet<_>>().len() != ordered.len()
+            {
+                return Err("layers.ordered must contain distinct layer names".into());
+            }
+        }
+        Ok(())
+    }
     pub fn is_test_path(&self, path: &Path) -> bool {
-        self.test_directories.iter().any(|name| below_directory(path, name))
+        below_directory(path, &self.cfg_test_directory)
+            || self.test_directories.iter().any(|name| below_directory(path, name))
+    }
+    pub(crate) fn layer_layout(&self, root: &Path) -> Option<LayerLayout<'_>> {
+        let configured = self.layers.as_ref().and_then(|layers| layers.ordered.as_ref());
+        let ordered: Vec<_> = match configured {
+            Some(names) => names.iter().map(String::as_str).collect(),
+            None => {
+                "a b c d e f g h i j k l m n o p q r s t u v w x y z"
+                    .split_ascii_whitespace()
+                    .collect()
+            }
+        };
+        let present: Vec<_> = ordered
+            .iter()
+            .copied()
+            .filter(|name| root.join(name).is_dir())
+            .collect();
+        if configured.is_none() && present.is_empty() {
+            return None;
+        }
+        let entry_file = self
+            .layers
+            .as_ref()
+            .and_then(|layers| layers.entry_file.as_deref())
+            .unwrap_or_else(|| {
+                if !root.join("lib.rs").is_file() && root.join("main.rs").is_file() {
+                    Path::new("main.rs")
+                } else {
+                    Path::new("lib.rs")
+                }
+            });
+        Some(LayerLayout {
+            ordered,
+            present,
+            entry_file,
+        })
     }
 }
 pub(crate) fn below_directory(path: &Path, name: &str) -> bool {

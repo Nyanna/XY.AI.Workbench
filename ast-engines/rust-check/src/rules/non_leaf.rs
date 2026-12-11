@@ -4,8 +4,7 @@ use crate::syntax::{children, external_module, is_attribute, is_comment};
 pub(crate) struct NonLeaf;
 impl Rule for NonLeaf {
     fn check_file(&self, file: &SourceFile<'_>, report: &mut Vec<Diagnostic>) {
-        if !file.config.declarations_only_in_non_leaf
-            || file.config.is_test_path(file.relative)
+        if file.config.is_test_path(file.relative)
             || !(file.path.file_stem().is_some_and(|stem| stem == "mod")
                 || file.path.with_extension("").is_dir())
         {

@@ -5,9 +5,7 @@ use crate::syntax::{is_test_cfg, nodes};
 pub(crate) struct NestedTestCfg;
 impl Rule for NestedTestCfg {
     fn check_file(&self, file: &SourceFile<'_>, report: &mut Vec<Diagnostic>) {
-        let Some(directory) = file.config.cfg_test_directory.as_deref() else {
-            return;
-        };
+        let directory = &file.config.cfg_test_directory;
         if !below_directory(file.relative, directory) {
             return;
         }
