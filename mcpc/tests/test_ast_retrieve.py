@@ -66,6 +66,26 @@ def test_find_keeps_results_across_missing_paths_and_queries(registry: ToolRegis
     assert found['errors'] == [{'path': missing, 'error': f'File not found: {missing}'},
                                {'path': also_missing, 'error': f'File not found: {also_missing}'}]
 
+def test_find_rejects_oversized_log_node_without_losing_other_results(registry: ToolRegistry, tmp_path):
+    at_limit = tmp_path / 'at-limit.log'
+    oversized = tmp_path / 'oversized.log'
+    source = 'x' * 99 + '\n'
+    source *= 150
+    at_limit.write_text(source, encoding='utf-8')
+    oversized.write_text(source + '\n' * 10 + 'x', encoding='utf-8')
+    result = _retrieve(registry, {'find': [{'paths': [str(oversized)], 'lineno': 1,
+                       'end_lineno': 160}, {'paths': [str(at_limit)], 'lineno': 1}]})
+    assert not result.is_error
+    assert not result.auto_approve
+    found = result.structured_content['find']
+    assert [entry['path'] for entry in found['results']] == [str(at_limit)]
+    assert found['results'][0]['nodes'][0]['code'] == source
+    error, = found['errors']
+    assert error['path'] == str(oversized)
+    assert "Node 'file'" in error['error']
+    assert '15000' in error['error']
+    assert 'use search' in error['error']
+
 def test_find_keeps_results_across_invalid_queries(registry: ToolRegistry, tmp_path):
     path = _write_sample(tmp_path)
     result = _retrieve(registry, {'find': [{'paths': [path], 'name': 'f'}, {'paths': [path], 'regexp': '['}, {

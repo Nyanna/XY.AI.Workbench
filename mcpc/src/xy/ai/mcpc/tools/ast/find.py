@@ -50,12 +50,27 @@ def _load_tolerant(path: str) -> core.Tree:
             if len(matches) == 1:
                 return core.load(str(matches[0]))[1]
         raise
+_MAX_FIND_NODE_CHARS = 15000
+
+def _checked_file_result(path: str, nodes: list[core.OutlineNode]) -> FileNodesResult:
+    """Reject oversized node source before converting the result to MCP output."""
+    pending = list(nodes)
+    while pending:
+        node = pending.pop()
+        size = len(node.code) if node.code is not None else 0
+        if size > _MAX_FIND_NODE_CHARS:
+            detail = f'Node {node.id!r} has {size} source characters.'
+            limit = f'ast_find allows at most {_MAX_FIND_NODE_CHARS} per node.'
+            hint = 'Narrow the request to a smaller AST node or use search with a file filter, a specific pattern, and a low match limit.'
+            raise core.AstError(f'{detail} {limit} {hint}')
+        pending.extend(node.children)
+    return FileNodesResult(path=path, nodes=nodes)
 
 def _find_in_file(path: str, *, exact: dict[str, Any], lineno: int | None, end_lineno: int | None, no_selector: bool, pattern: re.Pattern[str] | None, with_lines: bool, with_type: bool) -> FileNodesResult:
     tree = _load_tolerant(path)
     if no_selector:
         nodes = core.build_outline(core.locate_all(tree), with_code=True, with_lines=with_lines, with_type=with_type)
-        return FileNodesResult(path=path, nodes=nodes)
+        return _checked_file_result(path, nodes)
     candidates = core.find(tree, **exact)
     if not candidates and exact.get('id') and (not any((v for k, v in exact.items() if k != 'id'))):
         fallback = core.resolve_by_prefix(core.locate_all(tree), exact['id'])
@@ -76,7 +91,7 @@ def _find_in_file(path: str, *, exact: dict[str, Any], lineno: int | None, end_l
                     hit_ids.add(loc.node_id)
                     hits.append(loc)
             nodes = core.build_outline(hits, with_code=True, with_lines=with_lines, with_type=True)
-            return FileNodesResult(path=path, nodes=nodes)
+            return _checked_file_result(path, nodes)
     if lineno is not None or end_lineno is not None:
         start = lineno if lineno is not None else end_lineno
         end = end_lineno if end_lineno is not None else lineno
@@ -91,7 +106,7 @@ def _find_in_file(path: str, *, exact: dict[str, Any], lineno: int | None, end_l
                         o.end_lineno <= c.end_lineno) for o in overlap))]
     if pattern is None:
         nodes = core.build_outline(candidates, with_code=True, with_lines=with_lines, with_type=with_type)
-        return FileNodesResult(path=path, nodes=nodes)
+        return _checked_file_result(path, nodes)
     source = tree.source
     seen: set[str] = set()
     ordered: list[core.Located] = []
@@ -103,7 +118,7 @@ def _find_in_file(path: str, *, exact: dict[str, Any], lineno: int | None, end_l
             seen.add(loc.node_id)
             ordered.append(loc)
     nodes = core.build_outline(ordered, with_code=True, with_lines=with_lines, with_type=with_type)
-    return FileNodesResult(path=path, nodes=nodes)
+    return _checked_file_result(path, nodes)
 
 def ast_find(paths: list[str], *, id: str | None=None, name: str | None=None, node_type: str | None=None, lineno: int | None=None, end_lineno: int | None=None, parent_type: str | None=None, text: str | None=None, regexp: str | None=None, with_lines: bool=True) -> FindNodesResult:
     """Find nodes by id, type, name, line range, parent type, text or regexp.
@@ -112,7 +127,8 @@ def ast_find(paths: list[str], *, id: str | None=None, name: str | None=None, no
     every other tool addresses nodes purely by ``id``. ``text``/``regexp`` are
     matched against each file's whole source, and each match is attributed to the
     most specific (smallest) enclosing node rather than to every ancestor whose
-    source happens to contain it. Matches are returned with their full source.
+    source happens to contain it. Matches are returned with their full source. If a node's source exceeds
+    15,000 characters, the file is reported as an error instead.
     Called with no selector at all, ``ast_find`` returns the whole node tree per
     file, nested like ``ast_outline`` but including source.
 
