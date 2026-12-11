@@ -8,6 +8,7 @@ use std::ffi::OsStr;
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct Config {
     pub source_roots: Vec<PathBuf>,
+    pub excluded_paths: Vec<PathBuf>,
     pub test_directories: Vec<String>,
     pub cfg_test_directory: String,
     pub disabled_rules: Vec<String>,
@@ -26,6 +27,7 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             source_roots: vec![PathBuf::from("src")],
+            excluded_paths: Vec::new(),
             test_directories: vec!["test".into(), "tests".into()],
             cfg_test_directory: "test".into(),
             disabled_rules: Vec::new(),
@@ -74,6 +76,13 @@ impl Config {
         }
     }
     pub(crate) fn validate(&self) -> Result<(), Box<dyn std::error::Error>> {
+        for path in &self.excluded_paths {
+            if path.as_os_str().is_empty()
+                || !path.components().all(|part| matches!(part, Component::Normal(_)))
+            {
+                return Err("excluded_paths must contain project-relative paths".into());
+            }
+        }
         let directory = &self.cfg_test_directory;
         let mut components = Path::new(directory).components();
         if !matches!(

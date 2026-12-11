@@ -13,6 +13,7 @@ cargo test --target-dir .bin
 
 All rules are enabled by default, even without `rust-check.toml`. Use `disabled_rules` to opt out by diagnostic name; unknown names are configuration errors. Rules that require a project-specific pattern or type list only enforce it when provided.
 
+- `excluded_paths` lists project-relative files or directories to skip when collecting Rust sources. An excluded directory is skipped recursively.
 - Source roots default to `src`. Set `source_roots` for other layouts or multiple crate source trees. Source roots are relative to the project; `entry_file` and exception paths are relative to each source root.
 - `cfg_test_directory` defaults to `test`. Below it, test cfg attributes are forbidden. Outside it, any file with a test cfg or a matching test file must have exactly one test cfg, in the final `#[cfg(test)]`, `#[path = "test/<file>.rs"]`, `mod tests;` block, and the path must identify an existing file.
 - `test_directories` defaults to `test` and `tests`. These directories and the configured module test directory are exempt from production-only file name, non-leaf, public API, and layer-direction rules. The default forbidden file stems are `mod` and `helpers`. Non-leaf modules are `mod.rs` files and files with a sibling directory of the same stem.
@@ -28,6 +29,7 @@ All rules are enabled by default, even without `rust-check.toml`. Use `disabled_
 Example `rust-check.toml`:
 
 ```toml
+excluded_paths = ["src/generated"]
 disabled_rules = ["non-leaf"]
 forbidden_import_root = '^_[a-zA-Z0-9]+$'
 forbidden_import_segment = '^l[0-9]{3}$'

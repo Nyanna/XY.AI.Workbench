@@ -10,10 +10,8 @@ use crate::engine::ast_engine_exception::{AstEngineException, AstResult, Kind};
 use crate::engine::document_cache::DocumentCache;
 use crate::engine::node_locator;
 use crate::engine::rust_ast_engine;
-use crate::generated::engine::components;
-use crate::generated::engine::request;
-use crate::generated::engine::response;
-use crate::generated::engine::AppendInfoNodesValidateServer::AppendInfoNodesValidateServer;
+use crate::xy::ai::mcpc::ast::openapi::AppendInfoNodesValidateServer::AppendInfoNodesValidateServer;
+use crate::xy::ai::mcpc::ast::openapi::{components, request, response};
 pub struct RustAstServer {
     cache: DocumentCache,
 }

@@ -193,6 +193,24 @@ fn reports_syntax_errors_without_running_file_rules_on_invalid_sources() {
     assert_eq!(findings[1].file, root.join("src/nested/helpers.rs"));
 }
 #[test]
+fn skips_excluded_paths_without_skipping_similarly_named_paths() {
+    let project = tempdir().unwrap();
+    let root = project.path();
+    write(
+        root,
+        "rust-check.toml",
+        "excluded_paths = ['src/generated', 'tests/generated.rs']\n",
+    );
+    write(root, "src/generated/nested/mod.rs", "fn broken( \n");
+    write(root, "src/generated_manual/helpers.rs", "fn valid() {}\n");
+    write(root, "tests/generated.rs", "fn broken( \n");
+    write(root, "tests/manual.rs", "fn broken( \n");
+    let findings = check_project(root).unwrap();
+    assert_rules(&findings, &["file-name", "rust-syntax"]);
+    assert_eq!(findings[0].file, root.join("src/generated_manual/helpers.rs"));
+    assert_eq!(findings[1].file, root.join("tests/manual.rs"));
+}
+#[test]
 fn checks_for_the_configured_entry_in_each_source_root() {
     let project = tempdir().unwrap();
     let root = project.path();

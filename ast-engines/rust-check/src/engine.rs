@@ -14,6 +14,11 @@ pub fn check_project(project: &Path) -> Result<Vec<Diagnostic>, Box<dyn Error>> 
         return Err("source_roots must not be empty".into());
     }
     config.validate()?;
+    let excluded: Vec<_> = config
+        .excluded_paths
+        .iter()
+        .map(|path| project.join(path))
+        .collect();
     let rules = rules(&config)?;
     for rule in &rules {
         rule.validate(&config)?;
@@ -25,7 +30,7 @@ pub fn check_project(project: &Path) -> Result<Vec<Diagnostic>, Box<dyn Error>> 
     for relative_root in &config.source_roots {
         let source_root = project.join(relative_root);
         let mut files = Vec::new();
-        read_sources(&source_root, &mut files)?;
+        read_sources(&source_root, &excluded, &mut files)?;
         if files.is_empty() {
             return Err(
                 format!("no Rust sources found in {}", source_root.display()).into(),
@@ -51,7 +56,7 @@ pub fn check_project(project: &Path) -> Result<Vec<Diagnostic>, Box<dyn Error>> 
             && (entry.file_name() == "test" || entry.file_name() == "tests"
                 || config.is_test_directory(&entry.file_name()))
         {
-            read_sources(&path, &mut tests)?;
+            read_sources(&path, &excluded, &mut tests)?;
         }
     }
     tests.retain(|path| !checked_files.contains(path));
@@ -99,15 +104,25 @@ fn check_files(
     }
     Ok(())
 }
-fn read_sources(dir: &Path, files: &mut Vec<PathBuf>) -> Result<(), Box<dyn Error>> {
+fn read_sources(
+    dir: &Path,
+    excluded: &[PathBuf],
+    files: &mut Vec<PathBuf>,
+) -> Result<(), Box<dyn Error>> {
+    if excluded.iter().any(|path| dir.starts_with(path)) {
+        return Ok(());
+    }
     let entries = fs::read_dir(dir)
         .map_err(|error| format!("{}: {error}", dir.display()))?;
     for entry in entries {
         let entry = entry?;
-        let file_type = entry.file_type()?;
         let path = entry.path();
+        if excluded.iter().any(|prefix| path.starts_with(prefix)) {
+            continue;
+        }
+        let file_type = entry.file_type()?;
         if file_type.is_dir() {
-            read_sources(&path, files)?;
+            read_sources(&path, excluded, files)?;
         } else if file_type.is_file()
             && path.extension().is_some_and(|extension| extension == "rs")
         {
