@@ -56,7 +56,6 @@ public class AITextEditor extends TextEditor {
 
   @Override
   public void createPartControl(Composite parent) {
-    tokenFactor = new TokenFactorTracker(absoluteFilePath());
     super.createPartControl(parent);
     installPainter(getSourceViewer());
     if (getSourceViewer().getTextWidget() != null)
@@ -67,6 +66,7 @@ public class AITextEditor extends TextEditor {
     if (getSourceViewer() != null && getSourceViewer().getTextWidget() instanceof StyledText widget)
       widget.addListener(SWT.MouseWheel, evt -> handleMouseWheel(widget, evt));
     PromptHandler handler = Activator.getDefault().promptHandler;
+    tokenFactor = new TokenFactorTracker(absoluteFilePath());
     if (handler != null)
       handler.addAnswerObs(tokenFactor);
   }
@@ -105,7 +105,6 @@ public class AITextEditor extends TextEditor {
       PromptHandler handler = Activator.getDefault().promptHandler;
       if (handler != null)
         handler.removeAnswerObs(tokenFactor);
-      tokenFactor.seed(null, null);
     }
     manager.uninstall();
     super.dispose();
@@ -176,7 +175,8 @@ public class AITextEditor extends TextEditor {
     @Override
     public void onDocumentChanged(IDocument oldDocument, IDocument newDocument) {
       MarkdownDocument ast = manager.getAst();
-      tokenFactor.seed(ast == null ? null : ast.getRoot(), newDocument);
+      if(ast != null)
+    	  tokenFactor.seed(ast.getRoot(), newDocument);
       if (newDocument == null)
         refreshOutline();
     }

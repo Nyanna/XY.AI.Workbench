@@ -15,8 +15,6 @@ import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
-import xy.ai.workbench.editor.intern.TokenFactorTracker.Scale;
-import xy.ai.workbench.editor.intern.TokenFactorTracker.Totals;
 
 public class OffsetRulerColumn extends LineNumberRulerColumn {
   public static final int INTERVAL = 1000;
@@ -28,6 +26,9 @@ public class OffsetRulerColumn extends LineNumberRulerColumn {
   private Color tokenBackground;
   private Color cacheBackground;
   private Color cacheForeground;
+
+  public OffsetRulerColumn(TokenFactorTracker tokenFactor) {
+  }
 
   @Override
   public Control createControl(CompositeRuler parentRuler, Composite parentControl) {

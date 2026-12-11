@@ -39,6 +39,10 @@ public class TokenFactorTracker implements Consumer<AIAnswer> {
   }
 
   public void seed(Node root, IDocument doc) {
+	if(doc != document) {
+		samples = new ArrayList<>(List.of(new OffsetStats(0)));
+		document = doc;
+	}
     if (doc == document && samples.size() > 1)
       return;
     document = doc;
@@ -84,11 +88,11 @@ public class TokenFactorTracker implements Consumer<AIAnswer> {
   public static class OffsetStats extends TokenStats {
     public int offset;
 
-    OffsetStats(int offset) {
+    public OffsetStats(int offset) {
       this.offset = offset;
     }
 
-    OffsetStats(int offset, TokenStats stats) {
+    public OffsetStats(int offset, TokenStats stats) {
       this(offset);
       add(stats);
     }
