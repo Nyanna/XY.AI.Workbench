@@ -14,12 +14,6 @@ Regeln:
 - Projektdokumente und Code-Kommentare ausschließlich in Englisch.
 - Alle Modul-, Datei-, Typ-, Struktur-, Muster- und Funktionsnamen sind englisch und von dir gewählt.
 - Kommentare minimal halten; keine Referenzen auf Planelemente und Plannummern in Kommentaren.
-- Direkte Kindbeziehung von Modulen sind in Unterverzeichnissen zu erstellen
-- Abhängikeiten nach oben sind nicht erlaubt
-- Tests dürfen Contracts niemals über Loging verifizieren
-- Keine const assertions und static_assertions. Diese gehören in Methoden in die Tests
-- Direkte Use Pfade keine unnötigen Alias Ketten, Alias Importe vermeiden 
-- Non-leaf modules sollen nur Moduldeklarationen und Re-Exports enthalten, keine Implementierungen
 - Die Tests eines Moduls liegen in `<ebene>/test/<name>.rs`. Am Ende der Quelldatei steht:
 ```rust
 #[cfg(test)]

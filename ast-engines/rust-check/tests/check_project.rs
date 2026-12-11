@@ -247,6 +247,44 @@ fn cli_distinguishes_clean_projects_findings_and_errors() {
     assert_eq!(exit_code(), Some(2));
 }
 #[test]
+fn allows_compile_time_assertions_only_in_function_bodies_under_test_directories() {
+    let project = tempdir().unwrap();
+    let root = project.path();
+    let source = r#"use static_assertions::assert_type_eq_all;
+const _: () = { assert!(true); };
+const VALUE: usize = { assert!(true); 1 };
+static_assertions::assert_cfg!(unix);
+const ORDINARY: usize = 1;
+fn runtime() { assert_eq!(ORDINARY, 1); }
+struct Checks;
+impl Checks {
+    fn verify() {
+        const { assert!(true); }
+        assert_type_eq_all!(u8, u8);
+    }
+}
+"#;
+    write(root, "src/lib.rs", source);
+    write(root, "src/test/unit.rs", source);
+    write(root, "tests/nested/integration.rs", source);
+    write(root, "src/testing/other.rs", "fn check() { const_assert!(true); }\n");
+    let findings = check_project(root).unwrap();
+    assert_rules(&findings, &["compile-time-assertion"; 13]);
+    for (path, expected) in [
+        ("src/lib.rs", &[1, 2, 3, 4, 10, 11][..]),
+        ("src/test/unit.rs", &[2, 3, 4]),
+        ("tests/nested/integration.rs", &[2, 3, 4]),
+        ("src/testing/other.rs", &[1]),
+    ] {
+        let lines: Vec<_> = findings
+            .iter()
+            .filter(|finding| finding.file.ends_with(path))
+            .map(|finding| finding.line)
+            .collect();
+        assert_eq!(lines, expected, "{path}");
+    }
+}
+#[test]
 fn rejects_logging_in_module_and_integration_tests_but_not_production() {
     let project = tempdir().unwrap();
     let root = project.path();

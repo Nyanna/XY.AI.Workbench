@@ -1,3 +1,7 @@
+- compact test scripte syncen
+
+- erst an allen anderen projekten testen
+
 - IR converter fixup: offentliche schnittstelle pubcrate irgendwo sicher für IR configurieren
 
 - bereits im AST edit prüfbar, integrieren in ast-rust
