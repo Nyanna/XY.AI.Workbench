@@ -66,9 +66,8 @@ public class AITextEditor extends TextEditor {
     if (getSourceViewer() != null && getSourceViewer().getTextWidget() instanceof StyledText widget)
       widget.addListener(SWT.MouseWheel, evt -> handleMouseWheel(widget, evt));
     PromptHandler handler = Activator.getDefault().promptHandler;
-    tokenFactor = new TokenFactorTracker(absoluteFilePath());
     if (handler != null)
-      handler.addAnswerObs(tokenFactor);
+      handler.addAnswerObs(tokenFactor());
   }
 
   /**
@@ -128,6 +127,15 @@ public class AITextEditor extends TextEditor {
     return super.getAdapter(adapter);
   }
 
+  /**
+   * Created on first use: the ruler column and the first document input are set up before createPartControl returns.
+   */
+  private TokenFactorTracker tokenFactor() {
+    if (tokenFactor == null)
+      tokenFactor = new TokenFactorTracker(absoluteFilePath());
+    return tokenFactor;
+  }
+
   private void refreshOutline() {
     if (outlinePage != null)
       outlinePage.refresh();
@@ -175,8 +183,8 @@ public class AITextEditor extends TextEditor {
     @Override
     public void onDocumentChanged(IDocument oldDocument, IDocument newDocument) {
       MarkdownDocument ast = manager.getAst();
-      if(ast != null)
-    	  tokenFactor.seed(ast.getRoot(), newDocument);
+      if (ast != null)
+        tokenFactor().seed(ast.getRoot(), newDocument);
       if (newDocument == null)
         refreshOutline();
     }
@@ -202,7 +210,7 @@ public class AITextEditor extends TextEditor {
 
   @Override
   protected IVerticalRulerColumn createLineNumberRulerColumn() {
-    OffsetRulerColumn ruler = new OffsetRulerColumn(tokenFactor);
+    OffsetRulerColumn ruler = new OffsetRulerColumn(tokenFactor());
     fLineNumberRulerColumn = ruler;
     initializeLineNumberRulerColumn(fLineNumberRulerColumn);
     return fLineNumberRulerColumn;

@@ -46,10 +46,9 @@ class TokenFactorTrackerTest {
   }
 
   private static void assertTotals(List<OffsetStats> samples, int offset, long inputAndOutputTokens, long cacheRead) {
-    var points = OffsetRulerColumn.buildPaintPoints(samples, offset, offset);
-    int right = OffsetRulerColumn.rightPoint(points, offset);
-    assertEquals(inputAndOutputTokens, OffsetRulerColumn.valueAt(points, right, offset, false));
-    assertEquals(cacheRead, OffsetRulerColumn.valueAt(points, right, offset, true));
+    var scale = OffsetRulerColumn.Scale.build(samples);
+    assertEquals(inputAndOutputTokens, Math.round(scale.inputOutputAt(offset)));
+    assertEquals(cacheRead, Math.round(scale.cacheReadAt(offset)));
   }
 
   private static List<OffsetStats> collectStats(int[] offsets, int[] input, int[] cache) throws Exception {
