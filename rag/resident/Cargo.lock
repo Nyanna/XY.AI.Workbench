@@ -2868,6 +2868,7 @@ dependencies = [
  "memmap2",
  "parking_lot",
  "parquet",
+ "proc-macro2",
  "proptest",
  "regex",
  "serde",
