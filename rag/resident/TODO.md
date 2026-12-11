@@ -1,4 +1,3 @@
-- Rule, keine commands.json lesen oder schreiben durfen, auch keine .mcpcignore, .gitignore (liste von ausschlüssen)
 - Methoden per script finden die nur von tests und nicht im code aufgerufen werden
 	- IR datenbank als graph mit visualisierung
 	- Archunit regeln in postcheck regeln für den IR graph edit konvertieren
