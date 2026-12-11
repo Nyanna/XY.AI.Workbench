@@ -986,4 +986,904 @@ arguments:
   reason: Tests nach der Stride-Änderung ausführen (Kommando-ID vom Nutzer genannt)
 ```
 /answer c790-46-0 allow
-[xy.ai.req:ClaudeCode:bca000c0-afb9-409c-8485-c04304e2b803]
+Control Request:
+```yaml
+id: c790-47-46
+result:
+  structuredContent:
+    results:
+    - index: 0
+      exit_code: 1
+      stdout: |
+        FAIL (exit 1): 4 failed, 32 passed - 0 errors, 0 warnings
+        Failed tests:
+          TokenFactorTrackerTest:extendsLastIntervalFromExactStatOffsets() => java.lang.ExceptionInInitializerError @ Elements.java:183
+          TokenFactorTrackerTest:combinesStatsAtTheSameOffsetBeforeExtendingLastInterval() => java.lang.NoClassDefFoundError: Could not initialize class xy.ai.workbench.editor.mdast.nodes.Elements$Agent @ TokenFactorTrackerTest.java:58
+          TokenFactorTrackerTest:extendsLastIntervalEvenWhenItIsShort() => java.lang.NoClassDefFoundError: Could not initialize class xy.ai.workbench.editor.mdast.nodes.Elements$Agent @ TokenFactorTrackerTest.java:58
+          TokenFactorTrackerTest:usesTheOriginWhenThereIsOnlyOneStat() => java.lang.NoClassDefFoundError: Could not initialize class xy.ai.workbench.editor.mdast.nodes.Elements$Agent @ TokenFactorTrackerTest.java:58
+        Full details: /tmp/junit-test-dump-20261211-124337.log
+```
+/answer c790-47-46 allow
+Control Request:
+```yaml
+id: c790-48-0
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /tmp
+    pattern: ExceptionInInitializerError|Caused by
+    file_include_mask:
+    - junit-test-dump-20261211-124337.log
+    intent: locate_error
+    limit: 10
+  reason: Ursache des ExceptionInInitializerError in Elements.java:183 im Testlog finden
+```
+/answer c790-48-0 allow
+ReasoningToken: 53
+Control Request:
+```yaml
+id: c790-49-48
+result:
+  structuredContent:
+    search:
+      results:
+      - directory:
+        - /tmp
+        matches:
+        - path: junit-test-dump-20261211-124337.log
+          nodes:
+          - id: file
+            matches:
+            - "Caused by: org.xml.sax.SAXParseException; lineNumber: 1; columnNumber: 9; XML document structures must start and end within the same entity."
+            - │  │  ├─ extendsLastIntervalFromExactStatOffsets() ✘ java.lang.ExceptionInInitializerError
+            - => java.lang.ExceptionInInitializerError
+            - "Caused by: java.lang.NullPointerException: Cannot read the array length because \"array\" is null"
+            - "Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.ExceptionInInitializerError [in thread \"main\"]"
+            - "Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.ExceptionInInitializerError [in thread \"main\"]"
+            - "Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.ExceptionInInitializerError [in thread \"main\"]"
+```
+/answer c790-49-48 allow
+Control Request:
+```yaml
+id: c790-4a-0
+tool: ast_retrieve
+arguments:
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/mdast/nodes/Elements.java
+  reason: Umgebung um Elements.java:183 ansehen
+```
+/answer c790-4a-0 allow
+Control Request:
+```yaml
+id: c790-4b-4a
+result:
+  structuredContent:
+    read:
+      results:
+      - path: /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/mdast/nodes/Elements.java
+        nodes:
+        - id: bTVMNX|45QbCW
+          excert: import java.util.stream.Stream;
+        - id: Elements
+          excert: "/*  * Sorting must be inverted, root on bottom contains all   */ public class E…"
+          children:
+          - id: Elements.Y9EXjM|HiUGIG
+            excert: "public static final AbstractNode[] NONE = new AbstractNode[0];"
+          - id: Elements.Basics
+            excert: "public static class Basics {"
+          - id: Elements.Headings
+            excert: "public static class Headings {"
+          - id: Elements.Agent
+            excert: "public static class Agent {"
+          - id: Elements.Tools
+            excert: "public static class Tools {"
+          - id: Elements.Page
+            excert: "public static class Page {"
+          - id: Elements.Chat
+            excert: "public static class Chat {"
+          - id: Elements.Roots
+            excert: "public static class Roots {"
+          - id: Elements.xGT0VH|2VA8hK
+            excert: public static final Root ROOT = Roots.ROOT;
+          - id: Elements.of
+            excert: "private static AbstractNode[] of(AbstractNode... nodes)"
+          - id: Elements.concat
+            excert: "private static AbstractNode[] concat(AbstractNode[]... s)"
+        warnings:
+        - "ast_read fell back to ast_outline: no ids were given; returning the full outline of /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/mdast/nodes/Elements.java instead."
+```
+/answer c790-4b-4a allow
+ReasoningToken: 199
+Control Request:
+```yaml
+id: c790-4c-0
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /tmp
+    pattern: SAXParseException|NullPointerException|at xy\.ai\.workbench
+    file_include_mask:
+    - junit-test-dump-20261211-124337.log
+    intent: locate_error
+    limit: 15
+  reason: "Stacktrace-Zeilen im Testlog ansehen, um zu klären, ob die Fehler mit OffsetRulerColumn zusammenhängen"
+```
+/answer c790-4c-0 allow
+Control Request:
+```yaml
+id: c790-4d-4c
+result:
+  structuredContent:
+    search:
+      results:
+      - directory:
+        - /tmp
+        matches:
+        - path: junit-test-dump-20261211-124337.log
+          nodes:
+          - id: file
+            matches:
+            - at xy.ai.workbench.eclipse.ConfigManagerAdapter.resolveSnapshot(ConfigManagerAdapter.java:133)
+            - at xy.ai.workbench.eclipse.ConfigManagerAdapter.loadConfig(ConfigManagerAdapter.java:145)
+            - at xy.ai.workbench.eclipse.ConfigManagerAdapterTest.loadConfig_withCorruptAutosave_keepsConfig(ConfigManagerAdapterTest.java:533)
+            - "Caused by: org.xml.sax.SAXParseException; lineNumber: 1; columnNumber: 9; XML document structures must start and end within the same entity."
+            - at org.apache.xerces.util.ErrorHandlerWrapper.createSAXParseException(Unknown Source)
+            - "Caused by: java.lang.NullPointerException: Cannot read the array length because \"array\" is null"
+```
+/answer c790-4d-4c allow
+Control Request:
+```yaml
+id: c790-4e-0
+tool: ast_retrieve
+arguments:
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/mdast/nodes/Elements.java
+    lineno: 183
+    end_lineno: 183
+  reason: "Code in Elements.java Zeile 183 lesen, an der die Klasseninitialisierung scheitert"
+```
+/answer c790-4e-0 allow
+ReasoningToken: 119
+Control Request:
+```yaml
+id: c790-4f-4e
+result:
+  structuredContent:
+    find:
+      results:
+      - path: /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/mdast/nodes/Elements.java
+        nodes:
+        - id: Elements.Roots.qu3pqF|mUkbdN
+          code: "\t\tprivate static final AbstractNode[] ROOT_ELEMENTS = concat( //\n\t\t\t\tof(Page.PAGE), //\n\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\tChat.ALL, //\n\t\t\t\tAgent.ALL, //\n\t\t\t\tTools.ALL, //\n\t\t\t\tBasics.ALL //\n\t\t);\n\n\t\tpublic static final Root ROOT = new Root(ROOT_ELEMENTS);\n\n\t\tstatic {\n\t\t\t// all execpt itself\n\t\t\tBasics.PARAGRAPH.terminals = Stream.of(ROOT_ELEMENTS).filter(e -> e != Basics.PARAGRAPH)\n\t\t\t\t\t.toArray(AbstractNode[]::new);\n\t\t}\n"
+```
+/answer c790-4f-4e allow
+Control Request:
+```yaml
+id: c790-50-0
+tool: run_command
+arguments:
+  items:
+  - id: gitStatus
+    cwd: /home/user/xyan/xy.ai.workbench
+  reason: "Prüfen, ob Elements.java oder verwandte Dateien lokal geändert sind"
+```
+/answer c790-50-0 allow
+Control Request:
+```yaml
+id: c790-51-50
+result:
+  structuredContent:
+    errors:
+    - index: 0
+      error: Unknown command id 'gitStatus'.
+```
+/answer c790-51-50 allow
+Result Stats: id=bc4a495a-01f7-4d14-aa42-27cd23da370b, total: 76143, in: 32, out: 27002, reason: 211, read: 477677, write: 49109, start: 1796989479523, end: 1796989487570, time: 7980, total: 244719, control: 67, recv: 169
+ReasoningToken: 211
+`runTests` meldet 4 fehlgeschlagene und 32 bestandene Tests. Die vier Fehler liegen alle in `TokenFactorTrackerTest`:
+- `extendsLastIntervalFromExactStatOffsets`
+- `combinesStatsAtTheSameOffsetBeforeExtendingLastInterval`
+- `extendsLastIntervalEvenWhenItIsShort`
+- `usesTheOriginWhenThereIsOnlyOneStat`
+
+Sie hängen wahrscheinlich nicht an meiner Änderung:
+- Der erste Test scheitert mit `ExceptionInInitializerError` bei der Initialisierung von `Elements.Roots`. Die anderen drei folgen mit `NoClassDefFoundError`, weil die Klasse danach unbrauchbar ist.
+- Auslöser ist eine `NullPointerException` ("array is null") in `Elements.java:183`. Dort baut `ROOT_ELEMENTS = concat(...)` die Liste aus `Page`, `Headings`, `Chat`, `Agent`, `Tools` und `Basics`. Ein Array ist dabei noch `null`. Das sieht nach einem zyklischen oder falsch geordneten Static-Init zwischen diesen Klassen aus.
+- `OffsetRulerColumn` taucht im Stacktrace nicht auf.
+- Die `SAXParseException` im Log gehört zu `ConfigManagerAdapterTest.loadConfig_withCorruptAutosave_keepsConfig`. Dieser Test prüft eine absichtlich kaputte Datei und ist nicht der Grund für die Fehlschläge.
+
+Ich habe aber keinen Lauf ohne meine Änderung gemacht, also ist das nicht bewiesen. Den Vergleich könnte ich mit `git stash` oder `git diff` machen, wenn du mir die passende Kommando-ID nennst oder mir das Stashen erlaubst. Dass die Tests mit meiner Änderung grün sind, kann ich nicht sagen. Ob es einen Test für `OffsetRulerColumn` oder `Scale` gibt, weiß ich nicht. Ich habe nicht danach gesucht.
+
+Soll ich den Fehler in `Elements` untersuchen?
+Ja untersuche die Fehlschläge
+SystemInit:  id=bc4a495a-01f7-4d14-aa42-27cd23da370b, cwd=/home/user/xyan/xy.ai.workbench, model=claude-sonnet-5-5
+Control Request:
+```yaml
+id: c790-52-0
+tool: ast_retrieve
+arguments:
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/mdast/nodes/Elements.java
+    node_type: ClassDeclaration|FieldDeclaration|MethodDeclaration
+    regexp: ALL|HEADINGS|PAGE|RESULT|concat|of\(
+  reason: "Static-Felder und Hilfsmethoden in Elements lesen, um die Initialisierungsreihenfolge zu klären"
+```
+/answer c790-52-0 allow
+Control Request:
+```yaml
+id: c790-53-52
+result:
+  structuredContent:
+    find:
+      results:
+      - path: /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/mdast/nodes/Elements.java
+        nodes:
+        - id: Elements.of
+          type: MethodDeclaration
+          code: "\tprivate static AbstractNode[] of(AbstractNode... nodes) {\n\t\treturn nodes;\n\t}\n"
+        - id: Elements.concat
+          type: MethodDeclaration
+          code: "\tprivate static AbstractNode[] concat(AbstractNode[]... s) {\n\t\tStream<AbstractNode> ss = Stream.of(s[0]);\n\t\tfor (int i = 1; i < s.length; i++)\n\t\t\tss = Stream.concat(ss, Stream.of(s[i]));\n\t\treturn ss.toArray(AbstractNode[]::new);\n\t}\n"
+```
+/answer c790-53-52 allow
+Control Request:
+```yaml
+id: c790-54-0
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /tmp
+    pattern: Elements|ExceptionInInitializerError|Caused by
+    file_include_mask:
+    - junit-test-dump-20261211-124337.log
+    intent: locate_error
+    limit: 50
+  reason: Den vollständigen Stacktrace der ersten Initialisierungsfehlers im Testlog lesen
+```
+/answer c790-54-0 allow
+Control Request:
+```yaml
+id: c790-55-54
+result:
+  structuredContent:
+    search:
+      results:
+      - directory:
+        - /tmp
+        matches:
+        - path: junit-test-dump-20261211-124337.log
+          nodes:
+          - id: file
+            matches:
+            - "Caused by: org.xml.sax.SAXParseException; lineNumber: 1; columnNumber: 9; XML document structures must start and end within the same entity."
+            - │  │  ├─ extendsLastIntervalFromExactStatOffsets() ✘ java.lang.ExceptionInInitializerError
+            - │  │  ├─ combinesStatsAtTheSameOffsetBeforeExtendingLastInterval() ✘ Could not initialize class xy.ai.workbench.editor.mdast.nodes.Elements$Agent
+            - │  │  ├─ extendsLastIntervalEvenWhenItIsShort() ✘ Could not initialize class xy.ai.workbench.editor.mdast.nodes.Elements$Agent
+            - │  │  └─ usesTheOriginWhenThereIsOnlyOneStat() ✘ Could not initialize class xy.ai.workbench.editor.mdast.nodes.Elements$Agent
+            - => java.lang.ExceptionInInitializerError
+            - xy.ai.workbench.editor.mdast.nodes.Elements$Roots.<clinit>(Elements.java:183)
+            - xy.ai.workbench.editor.mdast.nodes.Elements.<clinit>(Elements.java:202)
+            - xy.ai.workbench.editor.mdast.nodes.Elements$Agent.<clinit>(Elements.java:48)
+            - "Caused by: java.lang.NullPointerException: Cannot read the array length because \"array\" is null"
+            - xy.ai.workbench.editor.mdast.nodes.Elements.concat(Elements.java:211)
+            - xy.ai.workbench.editor.mdast.nodes.Elements$Page.<clinit>(Elements.java:90)
+            - "=> java.lang.NoClassDefFoundError: Could not initialize class xy.ai.workbench.editor.mdast.nodes.Elements$Agent"
+            - "Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.ExceptionInInitializerError [in thread \"main\"]"
+            - xy.ai.workbench.editor.mdast.nodes.Elements$Roots.<clinit>(Elements.java:183)
+            - xy.ai.workbench.editor.mdast.nodes.Elements.<clinit>(Elements.java:202)
+            - xy.ai.workbench.editor.mdast.nodes.Elements$Agent.<clinit>(Elements.java:48)
+            - "=> java.lang.NoClassDefFoundError: Could not initialize class xy.ai.workbench.editor.mdast.nodes.Elements$Agent"
+            - "Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.ExceptionInInitializerError [in thread \"main\"]"
+            - xy.ai.workbench.editor.mdast.nodes.Elements$Roots.<clinit>(Elements.java:183)
+            - xy.ai.workbench.editor.mdast.nodes.Elements.<clinit>(Elements.java:202)
+            - xy.ai.workbench.editor.mdast.nodes.Elements$Agent.<clinit>(Elements.java:48)
+            - "=> java.lang.NoClassDefFoundError: Could not initialize class xy.ai.workbench.editor.mdast.nodes.Elements$Agent"
+            - "Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.ExceptionInInitializerError [in thread \"main\"]"
+            - xy.ai.workbench.editor.mdast.nodes.Elements$Roots.<clinit>(Elements.java:183)
+            - xy.ai.workbench.editor.mdast.nodes.Elements.<clinit>(Elements.java:202)
+            - xy.ai.workbench.editor.mdast.nodes.Elements$Agent.<clinit>(Elements.java:48)
+```
+/answer c790-55-54 allow
+ReasoningToken: 183
+Control Request:
+```yaml
+id: c790-56-0
+tool: ast_retrieve
+arguments:
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/mdast/nodes/Elements.java
+    lineno: 30
+    end_lineno: 100
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/mdast/nodes/Elements.java
+    lineno: 195
+    end_lineno: 205
+  reason: "Code um Agent (Zeile 48), Page (Zeile 90) und Elements-Static-Init (Zeile 202) lesen"
+```
+/answer c790-56-0 allow
+Control Request:
+```yaml
+id: c790-57-56
+result:
+  structuredContent:
+    find:
+      results:
+      - path: /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/mdast/nodes/Elements.java
+        nodes:
+        - id: Elements
+          code: "public class Elements {\n\tpublic static final AbstractNode[] NONE = new AbstractNode[0];\n\n\tpublic static class Basics {\n\t\tpublic static final ScriptBlock SCRIPTBLOCK = new ScriptBlock();\n\t\tpublic static final LineCommentBlock LINE_COMMENT = new LineCommentBlock(IEditorInterface.LINE_COMMENT);\n\t\tpublic static final Paragraph PARAGRAPH = new Paragraph(NONE); // replaced later\n\t\tpublic static final AbstractNode[] ALL = of(SCRIPTBLOCK, LINE_COMMENT, PARAGRAPH);\n\t}\n\n\tpublic static class Headings {\n\t\tpublic static final HeadingSection[] HEADINGS = new HeadingSection[HeadingSection.MAX_ORDER];\n\t\tstatic {\n\t\t\tfor (int i = 0; i < HEADINGS.length; i++)\n\t\t\t\tHEADINGS[i] = new HeadingSection(HeadingSection.MAX_ORDER - i, NONE, HEADINGS); // None will be replaced\n\n\t\t\tfor (int i = 0; i < HEADINGS.length; i++) {\n\t\t\t\tAbstractNode[] childNodes = new AbstractNode[i];\n\t\t\t\tfor (int j = 0; j < i; j++)\n\t\t\t\t\tchildNodes[j] = HEADINGS[j];\n\n\t\t\t\tHEADINGS[i].childNodes = concat( //\n\t\t\t\t\t\tchildNodes, //\n\t\t\t\t\t\tof( //\n\t\t\t\t\t\t\t\tBasics.SCRIPTBLOCK, //\n\t\t\t\t\t\t\t\tBasics.LINE_COMMENT, //\n\t\t\t\t\t\t\t\tBasics.PARAGRAPH //\n\t\t\t\t\t\t));\n\t\t\t}\n\t\t}\n\t}\n\n\tpublic static class Agent {\n\t\tpublic static final PrefixBlock THINKING_META = new PrefixBlock(EditorInterface.THINKING_META, false);\n\t\tpublic static final LineSection THINKING = new LineSection(EditorInterface.THINKING, false,\n\t\t\t\tof(Basics.PARAGRAPH), of(NONE));\n\t\tpublic static final LineSection TEXT = new LineSection(EditorInterface.TEXT, false, of(Basics.PARAGRAPH),\n\t\t\t\tof(NONE)); // replaced\n\t\tpublic static final PrefixBlock REASONING_TOKEN = new PrefixBlock(ProtocolParser.REASONING_TOKEN, false);\n\t\tpublic static final PrefixBlock TOKEN_STATS = new PrefixBlock(ProtocolParser.TOKEN_STATS, false);\n\t\tpublic static final PrefixBlock SYSTEM_INIT = new PrefixBlock(ProtocolParser.SYSTEM_INIT, false);\n\t\tpublic static final PrefixBlock RESULT = new PrefixBlock(AIAnswer.RESULT, true);\n\t\tpublic static final AbstractNode[] ALL = of(THINKING_META, THINKING, TEXT, REASONING_TOKEN,\n\t\t\t\tTOKEN_STATS, SYSTEM_INIT, RESULT);\n\t}\n\n\tpublic static class Tools {\n\t\tpublic static final PrefixBlock ANSWER = new PrefixBlock(AnswerCommand.CMD_ANSWER, true);\n\t\tpublic static final PrefixBlock CALL = new PrefixBlock(CallCommand.CMD_CALL, true);\n\t\tpublic static final LineSection CONTROL_REQUEST = new LineSection(EditorInterface.CONTROL_REQUEST, false, of(//\n\t\t\t\tANSWER, //\n\t\t\t\tBasics.SCRIPTBLOCK), //\n\t\t\t\tNONE// replaced later\n\t\t);\n\t\tpublic static final LineSection TOOLUSE = new LineSection(EditorInterface.TOOLUSE, false, of(//\n\t\t\t\tCALL, //\n\t\t\t\tBasics.SCRIPTBLOCK), //\n\t\t\t\tNONE// replaced later\n\t\t);\n\t\tpublic static final LineSection TOOLRESULT = new LineSection(EditorInterface.TOOLRESULT, false, of(//\n\t\t\t\tBasics.SCRIPTBLOCK), //\n\t\t\t\tNONE// replaced later\n\t\t);\n\t\tpublic static final AbstractNode[] ALL = of(CONTROL_REQUEST, TOOLUSE, TOOLRESULT);\n\t}\n\n\tpublic static class Page {\n\t\tprivate static final AbstractNode[] PAGE_ELEMENTS = concat( //\n\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\tof(//\n\t\t\t\t\t\tBasics.PARAGRAPH //\n\t\t\t\t));\n\t\tpublic static final PageSection PAGE = new PageSection(PAGE_ELEMENTS);\n\t\tstatic {\n\t\t\tfor (int i = 0; i < Headings.HEADINGS.length; i++)\n\t\t\t\tHeadings.HEADINGS[i].terminals = concat( //\n\t\t\t\t\t\tof(PAGE), //\n\t\t\t\t\t\tTools.ALL, //\n\t\t\t\t\t\tAgent.ALL);\n\t\t}\n\t}\n\n\tpublic static class Chat {\n\t\tprivate static final AbstractNode[] USER_ELEMENTS = concat( //\n\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\tof( //\n\t\t\t\t\t\tBasics.SCRIPTBLOCK, //\n\t\t\t\t\t\tBasics.LINE_COMMENT, //\n\t\t\t\t\t\tPage.PAGE, //\n\t\t\t\t\t\tBasics.PARAGRAPH //\n\t\t\t\t));\n\n\t\tpublic static final LineSection USER = new LineSection(EditorInterface.USER, true, USER_ELEMENTS, //\n\t\t\t\tNONE); // later replaced\n\n\t\tprivate static final AbstractNode[] AGENT_ONLY = of( //\n\t\t\t\tTools.CONTROL_REQUEST, //\n\t\t\t\tAgent.THINKING_META, //\n\t\t\t\tAgent.THINKING, //\n\t\t\t\tAgent.TEXT, //\n\t\t\t\tTools.TOOLUSE, //\n\t\t\t\tTools.TOOLRESULT, //\n\t\t\t\tAgent.REASONING_TOKEN, //\n\t\t\t\tAgent.TOKEN_STATS, //\n\t\t\t\tAgent.SYSTEM_INIT, //\n\t\t\t\tAgent.RESULT //\n\t\t);\n\t\tprivate static final AbstractNode[] AGENT_ELEMENTS = concat( //\n\t\t\t\tAGENT_ONLY, //\n\t\t\t\tUSER_ELEMENTS //\n\t\t);\n\t\tpublic static final LineSection AGENT = new LineSection(EditorInterface.AGENT, false, AGENT_ELEMENTS, of(USER));\n\t\tpublic static final AbstractNode[] ALL = of(USER, AGENT);\n\n\t\tstatic {\n\t\t\tUSER.terminalNodes = of(AGENT);\n\t\t\tAgent.THINKING.terminalNodes = AGENT_ONLY;\n\t\t\tAgent.TEXT.terminalNodes = AGENT_ONLY;\n\t\t\tTools.CONTROL_REQUEST.terminalNodes = concat(//\n\t\t\t\t\tof(USER, AGENT, //\n\t\t\t\t\t\t\tTools.CONTROL_REQUEST //\n\t\t\t\t\t), //\n\t\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\t\tof(Agent.THINKING, //\n\t\t\t\t\t\t\tAgent.TEXT, //\n\t\t\t\t\t\t\tTools.TOOLUSE, //\n\t\t\t\t\t\t\tTools.TOOLRESULT, //\n\t\t\t\t\t\t\tAgent.REASONING_TOKEN, //\n\t\t\t\t\t\t\tAgent.TOKEN_STATS, //\n\t\t\t\t\t\t\tAgent.SYSTEM_INIT, //\n\t\t\t\t\t\t\tAgent.RESULT, //\n\t\t\t\t\t\t\tBasics.PARAGRAPH //\n\t\t\t\t\t));\n\t\t\tTools.TOOLUSE.terminalNodes = concat(//\n\t\t\t\t\tof(USER, AGENT, //\n\t\t\t\t\t\t\tTools.TOOLUSE //\n\t\t\t\t\t), //\n\t\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\t\tof(Agent.THINKING, //\n\t\t\t\t\t\t\tAgent.TEXT, //\n\t\t\t\t\t\t\tTools.CONTROL_REQUEST, //\n\t\t\t\t\t\t\tTools.TOOLRESULT, //\n\t\t\t\t\t\t\tAgent.REASONING_TOKEN, //\n\t\t\t\t\t\t\tAgent.TOKEN_STATS, //\n\t\t\t\t\t\t\tAgent.SYSTEM_INIT, //\n\t\t\t\t\t\t\tAgent.RESULT, //\n\t\t\t\t\t\t\tBasics.PARAGRAPH //\n\t\t\t\t\t));\n\t\t\tTools.TOOLRESULT.terminalNodes = concat(//\n\t\t\t\t\tof(USER, AGENT, //\n\t\t\t\t\t\t\tTools.TOOLRESULT //\n\t\t\t\t\t), //\n\t\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\t\tof(Agent.THINKING, //\n\t\t\t\t\t\t\tAgent.TEXT, //\n\t\t\t\t\t\t\tTools.CONTROL_REQUEST, //\n\t\t\t\t\t\t\tTools.TOOLUSE, //\n\t\t\t\t\t\t\tTools.CONTROL_REQUEST, //\n\t\t\t\t\t\t\tAgent.REASONING_TOKEN, //\n\t\t\t\t\t\t\tAgent.TOKEN_STATS, //\n\t\t\t\t\t\t\tAgent.SYSTEM_INIT, //\n\t\t\t\t\t\t\tAgent.RESULT, //\n\t\t\t\t\t\t\tBasics.PARAGRAPH //\n\t\t\t\t\t));\n\t\t}\n\t}\n\n\tpublic static class Roots {\n\t\tprivate static final AbstractNode[] ROOT_ELEMENTS = concat( //\n\t\t\t\tof(Page.PAGE), //\n\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\tChat.ALL, //\n\t\t\t\tAgent.ALL, //\n\t\t\t\tTools.ALL, //\n\t\t\t\tBasics.ALL //\n\t\t);\n\n\t\tpublic static final Root ROOT = new Root(ROOT_ELEMENTS);\n\n\t\tstatic {\n\t\t\t// all execpt itself\n\t\t\tBasics.PARAGRAPH.terminals = Stream.of(ROOT_ELEMENTS).filter(e -> e != Basics.PARAGRAPH)\n\t\t\t\t\t.toArray(AbstractNode[]::new);\n\t\t}\n\n\t}\n\n\tpublic static final Root ROOT = Roots.ROOT;\n\n\tprivate static AbstractNode[] of(AbstractNode... nodes) {\n\t\treturn nodes;\n\t}\n\n\tprivate static AbstractNode[] concat(AbstractNode[]... s) {\n\t\tStream<AbstractNode> ss = Stream.of(s[0]);\n\t\tfor (int i = 1; i < s.length; i++)\n\t\t\tss = Stream.concat(ss, Stream.of(s[i]));\n\t\treturn ss.toArray(AbstractNode[]::new);\n\t}\n}\n"
+      - path: /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/mdast/nodes/Elements.java
+        nodes:
+        - id: Elements
+          code: "public class Elements {\n\tpublic static final AbstractNode[] NONE = new AbstractNode[0];\n\n\tpublic static class Basics {\n\t\tpublic static final ScriptBlock SCRIPTBLOCK = new ScriptBlock();\n\t\tpublic static final LineCommentBlock LINE_COMMENT = new LineCommentBlock(IEditorInterface.LINE_COMMENT);\n\t\tpublic static final Paragraph PARAGRAPH = new Paragraph(NONE); // replaced later\n\t\tpublic static final AbstractNode[] ALL = of(SCRIPTBLOCK, LINE_COMMENT, PARAGRAPH);\n\t}\n\n\tpublic static class Headings {\n\t\tpublic static final HeadingSection[] HEADINGS = new HeadingSection[HeadingSection.MAX_ORDER];\n\t\tstatic {\n\t\t\tfor (int i = 0; i < HEADINGS.length; i++)\n\t\t\t\tHEADINGS[i] = new HeadingSection(HeadingSection.MAX_ORDER - i, NONE, HEADINGS); // None will be replaced\n\n\t\t\tfor (int i = 0; i < HEADINGS.length; i++) {\n\t\t\t\tAbstractNode[] childNodes = new AbstractNode[i];\n\t\t\t\tfor (int j = 0; j < i; j++)\n\t\t\t\t\tchildNodes[j] = HEADINGS[j];\n\n\t\t\t\tHEADINGS[i].childNodes = concat( //\n\t\t\t\t\t\tchildNodes, //\n\t\t\t\t\t\tof( //\n\t\t\t\t\t\t\t\tBasics.SCRIPTBLOCK, //\n\t\t\t\t\t\t\t\tBasics.LINE_COMMENT, //\n\t\t\t\t\t\t\t\tBasics.PARAGRAPH //\n\t\t\t\t\t\t));\n\t\t\t}\n\t\t}\n\t}\n\n\tpublic static class Agent {\n\t\tpublic static final PrefixBlock THINKING_META = new PrefixBlock(EditorInterface.THINKING_META, false);\n\t\tpublic static final LineSection THINKING = new LineSection(EditorInterface.THINKING, false,\n\t\t\t\tof(Basics.PARAGRAPH), of(NONE));\n\t\tpublic static final LineSection TEXT = new LineSection(EditorInterface.TEXT, false, of(Basics.PARAGRAPH),\n\t\t\t\tof(NONE)); // replaced\n\t\tpublic static final PrefixBlock REASONING_TOKEN = new PrefixBlock(ProtocolParser.REASONING_TOKEN, false);\n\t\tpublic static final PrefixBlock TOKEN_STATS = new PrefixBlock(ProtocolParser.TOKEN_STATS, false);\n\t\tpublic static final PrefixBlock SYSTEM_INIT = new PrefixBlock(ProtocolParser.SYSTEM_INIT, false);\n\t\tpublic static final PrefixBlock RESULT = new PrefixBlock(AIAnswer.RESULT, true);\n\t\tpublic static final AbstractNode[] ALL = of(THINKING_META, THINKING, TEXT, REASONING_TOKEN,\n\t\t\t\tTOKEN_STATS, SYSTEM_INIT, RESULT);\n\t}\n\n\tpublic static class Tools {\n\t\tpublic static final PrefixBlock ANSWER = new PrefixBlock(AnswerCommand.CMD_ANSWER, true);\n\t\tpublic static final PrefixBlock CALL = new PrefixBlock(CallCommand.CMD_CALL, true);\n\t\tpublic static final LineSection CONTROL_REQUEST = new LineSection(EditorInterface.CONTROL_REQUEST, false, of(//\n\t\t\t\tANSWER, //\n\t\t\t\tBasics.SCRIPTBLOCK), //\n\t\t\t\tNONE// replaced later\n\t\t);\n\t\tpublic static final LineSection TOOLUSE = new LineSection(EditorInterface.TOOLUSE, false, of(//\n\t\t\t\tCALL, //\n\t\t\t\tBasics.SCRIPTBLOCK), //\n\t\t\t\tNONE// replaced later\n\t\t);\n\t\tpublic static final LineSection TOOLRESULT = new LineSection(EditorInterface.TOOLRESULT, false, of(//\n\t\t\t\tBasics.SCRIPTBLOCK), //\n\t\t\t\tNONE// replaced later\n\t\t);\n\t\tpublic static final AbstractNode[] ALL = of(CONTROL_REQUEST, TOOLUSE, TOOLRESULT);\n\t}\n\n\tpublic static class Page {\n\t\tprivate static final AbstractNode[] PAGE_ELEMENTS = concat( //\n\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\tof(//\n\t\t\t\t\t\tBasics.PARAGRAPH //\n\t\t\t\t));\n\t\tpublic static final PageSection PAGE = new PageSection(PAGE_ELEMENTS);\n\t\tstatic {\n\t\t\tfor (int i = 0; i < Headings.HEADINGS.length; i++)\n\t\t\t\tHeadings.HEADINGS[i].terminals = concat( //\n\t\t\t\t\t\tof(PAGE), //\n\t\t\t\t\t\tTools.ALL, //\n\t\t\t\t\t\tAgent.ALL);\n\t\t}\n\t}\n\n\tpublic static class Chat {\n\t\tprivate static final AbstractNode[] USER_ELEMENTS = concat( //\n\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\tof( //\n\t\t\t\t\t\tBasics.SCRIPTBLOCK, //\n\t\t\t\t\t\tBasics.LINE_COMMENT, //\n\t\t\t\t\t\tPage.PAGE, //\n\t\t\t\t\t\tBasics.PARAGRAPH //\n\t\t\t\t));\n\n\t\tpublic static final LineSection USER = new LineSection(EditorInterface.USER, true, USER_ELEMENTS, //\n\t\t\t\tNONE); // later replaced\n\n\t\tprivate static final AbstractNode[] AGENT_ONLY = of( //\n\t\t\t\tTools.CONTROL_REQUEST, //\n\t\t\t\tAgent.THINKING_META, //\n\t\t\t\tAgent.THINKING, //\n\t\t\t\tAgent.TEXT, //\n\t\t\t\tTools.TOOLUSE, //\n\t\t\t\tTools.TOOLRESULT, //\n\t\t\t\tAgent.REASONING_TOKEN, //\n\t\t\t\tAgent.TOKEN_STATS, //\n\t\t\t\tAgent.SYSTEM_INIT, //\n\t\t\t\tAgent.RESULT //\n\t\t);\n\t\tprivate static final AbstractNode[] AGENT_ELEMENTS = concat( //\n\t\t\t\tAGENT_ONLY, //\n\t\t\t\tUSER_ELEMENTS //\n\t\t);\n\t\tpublic static final LineSection AGENT = new LineSection(EditorInterface.AGENT, false, AGENT_ELEMENTS, of(USER));\n\t\tpublic static final AbstractNode[] ALL = of(USER, AGENT);\n\n\t\tstatic {\n\t\t\tUSER.terminalNodes = of(AGENT);\n\t\t\tAgent.THINKING.terminalNodes = AGENT_ONLY;\n\t\t\tAgent.TEXT.terminalNodes = AGENT_ONLY;\n\t\t\tTools.CONTROL_REQUEST.terminalNodes = concat(//\n\t\t\t\t\tof(USER, AGENT, //\n\t\t\t\t\t\t\tTools.CONTROL_REQUEST //\n\t\t\t\t\t), //\n\t\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\t\tof(Agent.THINKING, //\n\t\t\t\t\t\t\tAgent.TEXT, //\n\t\t\t\t\t\t\tTools.TOOLUSE, //\n\t\t\t\t\t\t\tTools.TOOLRESULT, //\n\t\t\t\t\t\t\tAgent.REASONING_TOKEN, //\n\t\t\t\t\t\t\tAgent.TOKEN_STATS, //\n\t\t\t\t\t\t\tAgent.SYSTEM_INIT, //\n\t\t\t\t\t\t\tAgent.RESULT, //\n\t\t\t\t\t\t\tBasics.PARAGRAPH //\n\t\t\t\t\t));\n\t\t\tTools.TOOLUSE.terminalNodes = concat(//\n\t\t\t\t\tof(USER, AGENT, //\n\t\t\t\t\t\t\tTools.TOOLUSE //\n\t\t\t\t\t), //\n\t\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\t\tof(Agent.THINKING, //\n\t\t\t\t\t\t\tAgent.TEXT, //\n\t\t\t\t\t\t\tTools.CONTROL_REQUEST, //\n\t\t\t\t\t\t\tTools.TOOLRESULT, //\n\t\t\t\t\t\t\tAgent.REASONING_TOKEN, //\n\t\t\t\t\t\t\tAgent.TOKEN_STATS, //\n\t\t\t\t\t\t\tAgent.SYSTEM_INIT, //\n\t\t\t\t\t\t\tAgent.RESULT, //\n\t\t\t\t\t\t\tBasics.PARAGRAPH //\n\t\t\t\t\t));\n\t\t\tTools.TOOLRESULT.terminalNodes = concat(//\n\t\t\t\t\tof(USER, AGENT, //\n\t\t\t\t\t\t\tTools.TOOLRESULT //\n\t\t\t\t\t), //\n\t\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\t\tof(Agent.THINKING, //\n\t\t\t\t\t\t\tAgent.TEXT, //\n\t\t\t\t\t\t\tTools.CONTROL_REQUEST, //\n\t\t\t\t\t\t\tTools.TOOLUSE, //\n\t\t\t\t\t\t\tTools.CONTROL_REQUEST, //\n\t\t\t\t\t\t\tAgent.REASONING_TOKEN, //\n\t\t\t\t\t\t\tAgent.TOKEN_STATS, //\n\t\t\t\t\t\t\tAgent.SYSTEM_INIT, //\n\t\t\t\t\t\t\tAgent.RESULT, //\n\t\t\t\t\t\t\tBasics.PARAGRAPH //\n\t\t\t\t\t));\n\t\t}\n\t}\n\n\tpublic static class Roots {\n\t\tprivate static final AbstractNode[] ROOT_ELEMENTS = concat( //\n\t\t\t\tof(Page.PAGE), //\n\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\tChat.ALL, //\n\t\t\t\tAgent.ALL, //\n\t\t\t\tTools.ALL, //\n\t\t\t\tBasics.ALL //\n\t\t);\n\n\t\tpublic static final Root ROOT = new Root(ROOT_ELEMENTS);\n\n\t\tstatic {\n\t\t\t// all execpt itself\n\t\t\tBasics.PARAGRAPH.terminals = Stream.of(ROOT_ELEMENTS).filter(e -> e != Basics.PARAGRAPH)\n\t\t\t\t\t.toArray(AbstractNode[]::new);\n\t\t}\n\n\t}\n\n\tpublic static final Root ROOT = Roots.ROOT;\n\n\tprivate static AbstractNode[] of(AbstractNode... nodes) {\n\t\treturn nodes;\n\t}\n\n\tprivate static AbstractNode[] concat(AbstractNode[]... s) {\n\t\tStream<AbstractNode> ss = Stream.of(s[0]);\n\t\tfor (int i = 1; i < s.length; i++)\n\t\t\tss = Stream.concat(ss, Stream.of(s[i]));\n\t\treturn ss.toArray(AbstractNode[]::new);\n\t}\n}\n"
+```
+/answer c790-57-56 allow
+ReasoningToken: 2448
+Control Request:
+```yaml
+id: c790-58-0
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench
+    pattern: Elements\.ROOT|Elements\.NONE|Roots\.ROOT|import static .*Elements
+    file_include_mask:
+    - '*.java'
+    dir_exclude_mask:
+    - bin
+    - target
+    - build
+    intent: survey
+    limit: 40
+  reason: "Alle Verwendungen von Elements.ROOT und Elements.NONE finden, um den Umfang einer Korrektur der Initialisierungsreihenfolge abzuschätzen"
+```
+/answer c790-58-0 allow
+Control Request:
+```yaml
+id: c790-59-58
+result:
+  structuredContent:
+    search:
+      results:
+      - directory:
+        - /home/user/xyan/xy.ai.workbench
+        matches:
+        - path: src/xy/ai/workbench/editor/AIRuleScanner.java
+          matches:
+          - "register(Elements.ROOT, commentRule);"
+        - path: src/xy/ai/workbench/editor/mdast/MarkdownDocument.java
+          matches:
+          - "private Node root = new Node(null, Elements.ROOT);"
+          - "Node rn = new Node(null, Elements.ROOT);"
+          - "Elements.ROOT.scan(scanner, rn);"
+        - path: src/xy/ai/workbench/editor/mdast/nodes/Elements.java
+          matches:
+          - public static final Root ROOT = Roots.ROOT;
+        - path: src/xy/ai/workbench/editor/mdast/nodes/LineCommentBlock.java
+          matches:
+          - "super(Category.Block, Elements.NONE);"
+        - path: src/xy/ai/workbench/editor/mdast/nodes/Paragraph.java
+          matches:
+          - "super(Category.Section, Elements.NONE);"
+        - path: src/xy/ai/workbench/editor/mdast/nodes/PrefixBlock.java
+          matches:
+          - "super(Category.Block, Elements.NONE);"
+        - path: src/xy/ai/workbench/editor/mdast/nodes/ScriptBlock.java
+          matches:
+          - "super(Category.Block, Elements.NONE);"
+        - path: src/xy/ai/workbench/editor/outline/MarkdownOutlinePage.java
+          matches:
+          - if (node == null || node.instance == Elements.ROOT)
+          - "for (Node n = node; n != null && n.instance != Elements.ROOT; n = n.parent) {"
+```
+/answer c790-59-58 allow
+ReasoningToken: 578
+Control Request:
+```yaml
+id: c790-5a-0
+tool: ast_retrieve
+arguments:
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/test/xy/ai/workbench/editor/intern/TokenFactorTrackerTest.java
+    lineno: 1
+    end_lineno: 70
+  reason: "Testcode um Zeile 58 lesen, um zu bestätigen, dass Elements.Agent vor Elements/ROOT initialisiert wird"
+```
+/answer c790-5a-0 allow
+Control Request:
+```yaml
+id: c790-5b-5a
+result:
+  structuredContent:
+    find:
+      results:
+      - path: /home/user/xyan/xy.ai.workbench/test/xy/ai/workbench/editor/intern/TokenFactorTrackerTest.java
+        nodes:
+        - id: SkyzIX|T6il3X
+          code: |
+            import static org.junit.jupiter.api.Assertions.assertEquals;
+            import org.eclipse.jface.text.Document;
+            import org.junit.jupiter.api.Test;
+            import xy.ai.conscious.model.AIAnswer;
+            import xy.ai.workbench.editor.mdast.nodes.Elements;
+            import xy.ai.workbench.editor.mdast.nodes.Node;
+            import java.util.List;
+            import xy.ai.workbench.editor.intern.TokenFactorTracker.OffsetStats;
+        - id: TokenFactorTrackerTest.extendsLastIntervalFromExactStatOffsets
+          code: |2
+              @Test
+              void extendsLastIntervalFromExactStatOffsets() throws Exception {
+                var samples = collectStats(new int[] { 1000, 2000, 3000 }, new int[] { 1000, 1000, 2000 }, new int[] { 2000, 2000, 3000 });
+                assertTotals(samples, 2000, 2000, 4000);
+                assertTotals(samples, 2500, 3000, 5500);
+                assertTotals(samples, 3000, 4000, 7000);
+                assertTotals(samples, 5000, 8000, 13000);
+              }
+        - id: TokenFactorTrackerTest.extendsLastIntervalEvenWhenItIsShort
+          code: |2
+              @Test
+              void extendsLastIntervalEvenWhenItIsShort() throws Exception {
+                var samples = collectStats(new int[] { 1000, 2000, 2100 }, new int[] { 1000, 1000, 50000 }, new int[] { 2000, 2000, 100000 });
+                assertTotals(samples, 2050, 27000, 54000);
+                assertTotals(samples, 2100, 52000, 104000);
+                assertTotals(samples, 2150, 77000, 154000);
+                assertTotals(samples, 5000, 1502000, 3004000);
+              }
+        - id: TokenFactorTrackerTest.usesTheOriginWhenThereIsOnlyOneStat
+          code: |2
+              @Test
+              void usesTheOriginWhenThereIsOnlyOneStat() throws Exception {
+                var samples = collectStats(new int[] { 1000 }, new int[] { 500 }, new int[] { 2000 });
+                assertTotals(samples, 0, 0, 0);
+                assertTotals(samples, 500, 250, 1000);
+                assertTotals(samples, 1000, 500, 2000);
+                assertTotals(samples, 5000, 2500, 10000);
+              }
+        - id: TokenFactorTrackerTest.combinesStatsAtTheSameOffsetBeforeExtendingLastInterval
+          code: |2
+              @Test
+              void combinesStatsAtTheSameOffsetBeforeExtendingLastInterval() throws Exception {
+                var samples = collectStats(new int[] { 1000, 2000, 2000 }, new int[] { 1000, 750, 750 }, new int[] { 2000, 1500, 1500 });
+                assertTotals(samples, 2000, 2500, 5000);
+                assertTotals(samples, 3000, 4000, 8000);
+              }
+        - id: TokenFactorTrackerTest.assertTotals
+          code: |2
+              private static void assertTotals(List<OffsetStats> samples, int offset, long inputAndOutputTokens, long cacheRead) {
+                var scale = OffsetRulerColumn.Scale.build(samples);
+                assertEquals(inputAndOutputTokens, Math.round(scale.inputOutputAt(offset)));
+                assertEquals(cacheRead, Math.round(scale.cacheReadAt(offset)));
+              }
+        - id: TokenFactorTrackerTest.collectStats
+          code: |2
+              private static List<OffsetStats> collectStats(int[] offsets, int[] input, int[] cache) throws Exception {
+                Document document = new Document(" ".repeat(5000));
+                Node root = new Node(null, null);
+                for (int i = 0; i < offsets.length; i++) {
+                  Node result = new Node(root, Elements.Agent.RESULT);
+                  String text = AIAnswer.RESULT + "id=" + i + ", in: " + input[i] + ", read: " + cache[i];
+                  result.start = offsets[i];
+                  result.end = offsets[i] + text.length();
+                  document.replace(result.start, text.length(), text);
+                  root.children.add(result);
+                }
+                TokenFactorTracker tracker = new TokenFactorTracker(null);
+                tracker.seed(root, document);
+                return tracker.samples();
+              }
+```
+/answer c790-5b-5a allow
+Result Stats: id=bc4a495a-01f7-4d14-aa42-27cd23da370b, total: 101796, in: 42, out: 33318, reason: 506, read: 757731, write: 68436, start: 1796989600639, end: 1796989614323, time: 13605, total: 295712, control: 79, recv: 273
+ReasoningToken: 506
+Die vier Fehlschläge haben eine eindeutige Ursache, und sie liegt nicht in `OffsetRulerColumn`. Es ist ein zyklisches Static-Init in `Elements`, das davon abhängt, welche Klasse zuerst angesprochen wird.
+
+**Ablauf laut Stacktrace:**
+1. `TokenFactorTrackerTest.collectStats` greift als Erstes auf `Elements.Agent.RESULT` zu (Test Zeile 58). Damit beginnt `Agent.<clinit>`.
+2. In `Agent` (Zeile 48) steht `of(NONE)`. Das sind `Elements.of` und `Elements.NONE`, also muss `Elements.<clinit>` laufen.
+3. `Elements.<clinit>` führt `public static final Root ROOT = Roots.ROOT;` aus (Zeile 202). Das startet `Roots.<clinit>` (Zeile 183) und damit `Page.<clinit>`.
+4. `Page.<clinit>` ruft `concat(of(PAGE), Tools.ALL, Agent.ALL)` auf (Zeile 90).
+5. `Agent` ist im selben Thread noch mitten in der Initialisierung. Die JVM erlaubt den rekursiven Zugriff, aber `Agent.ALL` ist noch `null`. `concat` wirft in Zeile 211 die NPE "array is null", die Klasse ist danach `ExceptionInInitializerError`. Die drei weiteren Tests scheitern mit `NoClassDefFoundError`.
+
+Wird dagegen `Elements.ROOT` zuerst angesprochen (wie in `MarkdownDocument` und `AIRuleScanner`), läuft die Initialisierung in der richtigen Reihenfolge durch. Auch die Knoten-Konstruktoren (`ScriptBlock`, `Paragraph` und andere) lösen über `Elements.NONE` die Initialisierung von `Elements` aus. Deshalb wirkt der Fehler im Produktivbetrieb nicht, solange `ROOT` vorher benutzt wird. Im Test hängt es von der Reihenfolge ab, und `TokenFactorTrackerTest` kommt hier als Erstes dran.
+
+**Zusammenhang mit meiner Änderung:**
+- `OffsetRulerColumn` taucht im Stacktrace nicht auf.
+- `assertTotals` nutzt nur `Scale.build`, `inputOutputAt` und `cacheReadAt`. Die habe ich nicht angefasst. Die Tests scheitern schon in `collectStats`, bevor `Scale` überhaupt läuft.
+- Einen Lauf ohne meine Änderung habe ich weiterhin nicht gemacht. Der Befund stützt sich nur auf den Stacktrace und den Code.
+- Es gibt keine Tests für den neuen Stride. `lastCrossedMark` ist `private static`, und die Tests in `TokenFactorTrackerTest` decken nur `Scale` ab.
+
+**Mögliche Korrektur:** Den Zyklus an `Elements.ROOT` auflösen, am einfachsten so:
+- Das Feld `Elements.ROOT` löschen.
+- Die Aufrufer auf `Elements.Roots.ROOT` umstellen. Betroffen sind `AIRuleScanner` (1×), `MarkdownDocument` (3×) und `MarkdownOutlinePage` (2×).
+- Danach macht `Elements.<clinit>` nur noch `NONE`. Jede Nested-Klasse kann in beliebiger Reihenfolge initialisiert werden, weil keine mehr auf `Roots` zurückverweist.
+
+Das ändert drei Dateien außerhalb des Rulers. Soll ich es umsetzen und die Tests danach erneut laufen lassen? Ich kann auch einen Test für den Stride ergänzen, wenn du `lastCrossedMark` dafür package-private haben willst.
+Das halte ich für nicht plausibel. Prüf das erneut. Führe die tests erneut aus.
+SystemInit:  id=bc4a495a-01f7-4d14-aa42-27cd23da370b, cwd=/home/user/xyan/xy.ai.workbench, model=claude-sonnet-5-5
+Control Request:
+```yaml
+id: c790-5c-0
+tool: run_command
+arguments:
+  items:
+  - id: runTests
+    cwd: /home/user/xyan/xy.ai.workbench
+  reason: "Tests erneut ausführen, um das Ergebnis zu reproduzieren (Nutzerwunsch)"
+```
+/answer c790-5c-0 allow
+Control Request:
+```yaml
+id: c790-5d-5c
+result:
+  structuredContent:
+    results:
+    - index: 0
+      exit_code: 1
+      stdout: |
+        FAIL (exit 1): 4 failed, 32 passed - 0 errors, 0 warnings
+        Failed tests:
+          TokenFactorTrackerTest:extendsLastIntervalFromExactStatOffsets() => java.lang.ExceptionInInitializerError @ Elements.java:183
+          TokenFactorTrackerTest:combinesStatsAtTheSameOffsetBeforeExtendingLastInterval() => java.lang.NoClassDefFoundError: Could not initialize class xy.ai.workbench.editor.mdast.nodes.Elements$Agent @ TokenFactorTrackerTest.java:58
+          TokenFactorTrackerTest:extendsLastIntervalEvenWhenItIsShort() => java.lang.NoClassDefFoundError: Could not initialize class xy.ai.workbench.editor.mdast.nodes.Elements$Agent @ TokenFactorTrackerTest.java:58
+          TokenFactorTrackerTest:usesTheOriginWhenThereIsOnlyOneStat() => java.lang.NoClassDefFoundError: Could not initialize class xy.ai.workbench.editor.mdast.nodes.Elements$Agent @ TokenFactorTrackerTest.java:58
+        Full details: /tmp/junit-test-dump-20261211-124859.log
+```
+/answer c790-5d-5c allow
+ReasoningToken: 133
+Control Request:
+```yaml
+id: c790-5e-0
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /tmp
+    pattern: extendsLastIntervalFromExactStatOffsets|<clinit>|Caused by|TokenFactorTracker|Elements|OffsetRulerColumn
+    file_include_mask:
+    - junit-test-dump-20261211-124859.log
+    intent: locate_error
+    limit: 50
+  reason: Vollständigen Stacktrace des ersten Fehlers im neuen Testlog mit Reihenfolge der Frames lesen
+```
+/answer c790-5e-0 allow
+Control Request:
+```yaml
+id: c790-5f-5e
+result:
+  structuredContent:
+    search:
+      results:
+      - directory:
+        - /tmp
+        matches:
+        - path: junit-test-dump-20261211-124859.log
+          nodes:
+          - id: file
+            matches:
+            - "Caused by: org.xml.sax.SAXParseException; lineNumber: 1; columnNumber: 9; XML document structures must start and end within the same entity."
+            - │  ├─ TokenFactorTrackerTest ✔
+            - │  │  ├─ extendsLastIntervalFromExactStatOffsets() ✘ java.lang.ExceptionInInitializerError
+            - │  │  ├─ combinesStatsAtTheSameOffsetBeforeExtendingLastInterval() ✘ Could not initialize class xy.ai.workbench.editor.mdast.nodes.Elements$Agent
+            - │  │  ├─ extendsLastIntervalEvenWhenItIsShort() ✘ Could not initialize class xy.ai.workbench.editor.mdast.nodes.Elements$Agent
+            - │  │  └─ usesTheOriginWhenThereIsOnlyOneStat() ✘ Could not initialize class xy.ai.workbench.editor.mdast.nodes.Elements$Agent
+            - JUnit Jupiter:TokenFactorTrackerTest:extendsLastIntervalFromExactStatOffsets()
+            - "MethodSource [className = 'xy.ai.workbench.editor.intern.TokenFactorTrackerTest', methodName = 'extendsLastIntervalFromExactStatOffsets', methodParameterTypes = '']"
+            - xy.ai.workbench.editor.mdast.nodes.Elements$Roots.<clinit>(Elements.java:183)
+            - xy.ai.workbench.editor.mdast.nodes.Elements.<clinit>(Elements.java:202)
+            - xy.ai.workbench.editor.mdast.nodes.Elements$Agent.<clinit>(Elements.java:48)
+            - xy.ai.workbench.editor.intern.TokenFactorTrackerTest.collectStats(TokenFactorTrackerTest.java:58)
+            - "Caused by: java.lang.NullPointerException: Cannot read the array length because \"array\" is null"
+            - xy.ai.workbench.editor.mdast.nodes.Elements.concat(Elements.java:211)
+            - xy.ai.workbench.editor.mdast.nodes.Elements$Page.<clinit>(Elements.java:90)
+            - JUnit Jupiter:TokenFactorTrackerTest:combinesStatsAtTheSameOffsetBeforeExtendingLastInterval()
+            - "MethodSource [className = 'xy.ai.workbench.editor.intern.TokenFactorTrackerTest', methodName = 'combinesStatsAtTheSameOffsetBeforeExtendingLastInterval', methodParameterTypes = '']"
+            - "=> java.lang.NoClassDefFoundError: Could not initialize class xy.ai.workbench.editor.mdast.nodes.Elements$Agent"
+            - xy.ai.workbench.editor.intern.TokenFactorTrackerTest.collectStats(TokenFactorTrackerTest.java:58)
+            - xy.ai.workbench.editor.intern.TokenFactorTrackerTest.combinesStatsAtTheSameOffsetBeforeExtendingLastInterval(TokenFactorTrackerTest.java:43)
+            - "Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.ExceptionInInitializerError [in thread \"main\"]"
+            - xy.ai.workbench.editor.mdast.nodes.Elements$Roots.<clinit>(Elements.java:183)
+            - xy.ai.workbench.editor.mdast.nodes.Elements.<clinit>(Elements.java:202)
+            - xy.ai.workbench.editor.mdast.nodes.Elements$Agent.<clinit>(Elements.java:48)
+            - xy.ai.workbench.editor.intern.TokenFactorTrackerTest.collectStats(TokenFactorTrackerTest.java:58)
+            - JUnit Jupiter:TokenFactorTrackerTest:extendsLastIntervalEvenWhenItIsShort()
+            - "MethodSource [className = 'xy.ai.workbench.editor.intern.TokenFactorTrackerTest', methodName = 'extendsLastIntervalEvenWhenItIsShort', methodParameterTypes = '']"
+            - "=> java.lang.NoClassDefFoundError: Could not initialize class xy.ai.workbench.editor.mdast.nodes.Elements$Agent"
+            - xy.ai.workbench.editor.intern.TokenFactorTrackerTest.collectStats(TokenFactorTrackerTest.java:58)
+            - xy.ai.workbench.editor.intern.TokenFactorTrackerTest.extendsLastIntervalEvenWhenItIsShort(TokenFactorTrackerTest.java:25)
+            - "Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.ExceptionInInitializerError [in thread \"main\"]"
+            - xy.ai.workbench.editor.mdast.nodes.Elements$Roots.<clinit>(Elements.java:183)
+            - xy.ai.workbench.editor.mdast.nodes.Elements.<clinit>(Elements.java:202)
+            - xy.ai.workbench.editor.mdast.nodes.Elements$Agent.<clinit>(Elements.java:48)
+            - xy.ai.workbench.editor.intern.TokenFactorTrackerTest.collectStats(TokenFactorTrackerTest.java:58)
+            - JUnit Jupiter:TokenFactorTrackerTest:usesTheOriginWhenThereIsOnlyOneStat()
+            - "MethodSource [className = 'xy.ai.workbench.editor.intern.TokenFactorTrackerTest', methodName = 'usesTheOriginWhenThereIsOnlyOneStat', methodParameterTypes = '']"
+            - "=> java.lang.NoClassDefFoundError: Could not initialize class xy.ai.workbench.editor.mdast.nodes.Elements$Agent"
+            - xy.ai.workbench.editor.intern.TokenFactorTrackerTest.collectStats(TokenFactorTrackerTest.java:58)
+            - xy.ai.workbench.editor.intern.TokenFactorTrackerTest.usesTheOriginWhenThereIsOnlyOneStat(TokenFactorTrackerTest.java:34)
+            - "Caused by: java.lang.ExceptionInInitializerError: Exception java.lang.ExceptionInInitializerError [in thread \"main\"]"
+            - xy.ai.workbench.editor.mdast.nodes.Elements$Roots.<clinit>(Elements.java:183)
+            - xy.ai.workbench.editor.mdast.nodes.Elements.<clinit>(Elements.java:202)
+            - xy.ai.workbench.editor.mdast.nodes.Elements$Agent.<clinit>(Elements.java:48)
+            - xy.ai.workbench.editor.intern.TokenFactorTrackerTest.collectStats(TokenFactorTrackerTest.java:58)
+```
+/answer c790-5f-5e allow
+ReasoningToken: 2156
+Control Request:
+```yaml
+id: c790-60-0
+tool: ast_retrieve
+arguments:
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/mdast/nodes/Elements.java
+    lineno: 46
+    end_lineno: 50
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/mdast/nodes/Elements.java
+    lineno: 86
+    end_lineno: 92
+  reason: "Exakte Zeilen 48 und 90 in Elements.java lesen, um die Stacktrace-Interpretation zu verifizieren"
+```
+/answer c790-60-0 allow
+Control Request:
+```yaml
+id: c790-61-60
+result:
+  structuredContent:
+    find:
+      results:
+      - path: /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/mdast/nodes/Elements.java
+        nodes:
+        - id: Elements
+          code: "public class Elements {\n\tpublic static final AbstractNode[] NONE = new AbstractNode[0];\n\n\tpublic static class Basics {\n\t\tpublic static final ScriptBlock SCRIPTBLOCK = new ScriptBlock();\n\t\tpublic static final LineCommentBlock LINE_COMMENT = new LineCommentBlock(IEditorInterface.LINE_COMMENT);\n\t\tpublic static final Paragraph PARAGRAPH = new Paragraph(NONE); // replaced later\n\t\tpublic static final AbstractNode[] ALL = of(SCRIPTBLOCK, LINE_COMMENT, PARAGRAPH);\n\t}\n\n\tpublic static class Headings {\n\t\tpublic static final HeadingSection[] HEADINGS = new HeadingSection[HeadingSection.MAX_ORDER];\n\t\tstatic {\n\t\t\tfor (int i = 0; i < HEADINGS.length; i++)\n\t\t\t\tHEADINGS[i] = new HeadingSection(HeadingSection.MAX_ORDER - i, NONE, HEADINGS); // None will be replaced\n\n\t\t\tfor (int i = 0; i < HEADINGS.length; i++) {\n\t\t\t\tAbstractNode[] childNodes = new AbstractNode[i];\n\t\t\t\tfor (int j = 0; j < i; j++)\n\t\t\t\t\tchildNodes[j] = HEADINGS[j];\n\n\t\t\t\tHEADINGS[i].childNodes = concat( //\n\t\t\t\t\t\tchildNodes, //\n\t\t\t\t\t\tof( //\n\t\t\t\t\t\t\t\tBasics.SCRIPTBLOCK, //\n\t\t\t\t\t\t\t\tBasics.LINE_COMMENT, //\n\t\t\t\t\t\t\t\tBasics.PARAGRAPH //\n\t\t\t\t\t\t));\n\t\t\t}\n\t\t}\n\t}\n\n\tpublic static class Agent {\n\t\tpublic static final PrefixBlock THINKING_META = new PrefixBlock(EditorInterface.THINKING_META, false);\n\t\tpublic static final LineSection THINKING = new LineSection(EditorInterface.THINKING, false,\n\t\t\t\tof(Basics.PARAGRAPH), of(NONE));\n\t\tpublic static final LineSection TEXT = new LineSection(EditorInterface.TEXT, false, of(Basics.PARAGRAPH),\n\t\t\t\tof(NONE)); // replaced\n\t\tpublic static final PrefixBlock REASONING_TOKEN = new PrefixBlock(ProtocolParser.REASONING_TOKEN, false);\n\t\tpublic static final PrefixBlock TOKEN_STATS = new PrefixBlock(ProtocolParser.TOKEN_STATS, false);\n\t\tpublic static final PrefixBlock SYSTEM_INIT = new PrefixBlock(ProtocolParser.SYSTEM_INIT, false);\n\t\tpublic static final PrefixBlock RESULT = new PrefixBlock(AIAnswer.RESULT, true);\n\t\tpublic static final AbstractNode[] ALL = of(THINKING_META, THINKING, TEXT, REASONING_TOKEN,\n\t\t\t\tTOKEN_STATS, SYSTEM_INIT, RESULT);\n\t}\n\n\tpublic static class Tools {\n\t\tpublic static final PrefixBlock ANSWER = new PrefixBlock(AnswerCommand.CMD_ANSWER, true);\n\t\tpublic static final PrefixBlock CALL = new PrefixBlock(CallCommand.CMD_CALL, true);\n\t\tpublic static final LineSection CONTROL_REQUEST = new LineSection(EditorInterface.CONTROL_REQUEST, false, of(//\n\t\t\t\tANSWER, //\n\t\t\t\tBasics.SCRIPTBLOCK), //\n\t\t\t\tNONE// replaced later\n\t\t);\n\t\tpublic static final LineSection TOOLUSE = new LineSection(EditorInterface.TOOLUSE, false, of(//\n\t\t\t\tCALL, //\n\t\t\t\tBasics.SCRIPTBLOCK), //\n\t\t\t\tNONE// replaced later\n\t\t);\n\t\tpublic static final LineSection TOOLRESULT = new LineSection(EditorInterface.TOOLRESULT, false, of(//\n\t\t\t\tBasics.SCRIPTBLOCK), //\n\t\t\t\tNONE// replaced later\n\t\t);\n\t\tpublic static final AbstractNode[] ALL = of(CONTROL_REQUEST, TOOLUSE, TOOLRESULT);\n\t}\n\n\tpublic static class Page {\n\t\tprivate static final AbstractNode[] PAGE_ELEMENTS = concat( //\n\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\tof(//\n\t\t\t\t\t\tBasics.PARAGRAPH //\n\t\t\t\t));\n\t\tpublic static final PageSection PAGE = new PageSection(PAGE_ELEMENTS);\n\t\tstatic {\n\t\t\tfor (int i = 0; i < Headings.HEADINGS.length; i++)\n\t\t\t\tHeadings.HEADINGS[i].terminals = concat( //\n\t\t\t\t\t\tof(PAGE), //\n\t\t\t\t\t\tTools.ALL, //\n\t\t\t\t\t\tAgent.ALL);\n\t\t}\n\t}\n\n\tpublic static class Chat {\n\t\tprivate static final AbstractNode[] USER_ELEMENTS = concat( //\n\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\tof( //\n\t\t\t\t\t\tBasics.SCRIPTBLOCK, //\n\t\t\t\t\t\tBasics.LINE_COMMENT, //\n\t\t\t\t\t\tPage.PAGE, //\n\t\t\t\t\t\tBasics.PARAGRAPH //\n\t\t\t\t));\n\n\t\tpublic static final LineSection USER = new LineSection(EditorInterface.USER, true, USER_ELEMENTS, //\n\t\t\t\tNONE); // later replaced\n\n\t\tprivate static final AbstractNode[] AGENT_ONLY = of( //\n\t\t\t\tTools.CONTROL_REQUEST, //\n\t\t\t\tAgent.THINKING_META, //\n\t\t\t\tAgent.THINKING, //\n\t\t\t\tAgent.TEXT, //\n\t\t\t\tTools.TOOLUSE, //\n\t\t\t\tTools.TOOLRESULT, //\n\t\t\t\tAgent.REASONING_TOKEN, //\n\t\t\t\tAgent.TOKEN_STATS, //\n\t\t\t\tAgent.SYSTEM_INIT, //\n\t\t\t\tAgent.RESULT //\n\t\t);\n\t\tprivate static final AbstractNode[] AGENT_ELEMENTS = concat( //\n\t\t\t\tAGENT_ONLY, //\n\t\t\t\tUSER_ELEMENTS //\n\t\t);\n\t\tpublic static final LineSection AGENT = new LineSection(EditorInterface.AGENT, false, AGENT_ELEMENTS, of(USER));\n\t\tpublic static final AbstractNode[] ALL = of(USER, AGENT);\n\n\t\tstatic {\n\t\t\tUSER.terminalNodes = of(AGENT);\n\t\t\tAgent.THINKING.terminalNodes = AGENT_ONLY;\n\t\t\tAgent.TEXT.terminalNodes = AGENT_ONLY;\n\t\t\tTools.CONTROL_REQUEST.terminalNodes = concat(//\n\t\t\t\t\tof(USER, AGENT, //\n\t\t\t\t\t\t\tTools.CONTROL_REQUEST //\n\t\t\t\t\t), //\n\t\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\t\tof(Agent.THINKING, //\n\t\t\t\t\t\t\tAgent.TEXT, //\n\t\t\t\t\t\t\tTools.TOOLUSE, //\n\t\t\t\t\t\t\tTools.TOOLRESULT, //\n\t\t\t\t\t\t\tAgent.REASONING_TOKEN, //\n\t\t\t\t\t\t\tAgent.TOKEN_STATS, //\n\t\t\t\t\t\t\tAgent.SYSTEM_INIT, //\n\t\t\t\t\t\t\tAgent.RESULT, //\n\t\t\t\t\t\t\tBasics.PARAGRAPH //\n\t\t\t\t\t));\n\t\t\tTools.TOOLUSE.terminalNodes = concat(//\n\t\t\t\t\tof(USER, AGENT, //\n\t\t\t\t\t\t\tTools.TOOLUSE //\n\t\t\t\t\t), //\n\t\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\t\tof(Agent.THINKING, //\n\t\t\t\t\t\t\tAgent.TEXT, //\n\t\t\t\t\t\t\tTools.CONTROL_REQUEST, //\n\t\t\t\t\t\t\tTools.TOOLRESULT, //\n\t\t\t\t\t\t\tAgent.REASONING_TOKEN, //\n\t\t\t\t\t\t\tAgent.TOKEN_STATS, //\n\t\t\t\t\t\t\tAgent.SYSTEM_INIT, //\n\t\t\t\t\t\t\tAgent.RESULT, //\n\t\t\t\t\t\t\tBasics.PARAGRAPH //\n\t\t\t\t\t));\n\t\t\tTools.TOOLRESULT.terminalNodes = concat(//\n\t\t\t\t\tof(USER, AGENT, //\n\t\t\t\t\t\t\tTools.TOOLRESULT //\n\t\t\t\t\t), //\n\t\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\t\tof(Agent.THINKING, //\n\t\t\t\t\t\t\tAgent.TEXT, //\n\t\t\t\t\t\t\tTools.CONTROL_REQUEST, //\n\t\t\t\t\t\t\tTools.TOOLUSE, //\n\t\t\t\t\t\t\tTools.CONTROL_REQUEST, //\n\t\t\t\t\t\t\tAgent.REASONING_TOKEN, //\n\t\t\t\t\t\t\tAgent.TOKEN_STATS, //\n\t\t\t\t\t\t\tAgent.SYSTEM_INIT, //\n\t\t\t\t\t\t\tAgent.RESULT, //\n\t\t\t\t\t\t\tBasics.PARAGRAPH //\n\t\t\t\t\t));\n\t\t}\n\t}\n\n\tpublic static class Roots {\n\t\tprivate static final AbstractNode[] ROOT_ELEMENTS = concat( //\n\t\t\t\tof(Page.PAGE), //\n\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\tChat.ALL, //\n\t\t\t\tAgent.ALL, //\n\t\t\t\tTools.ALL, //\n\t\t\t\tBasics.ALL //\n\t\t);\n\n\t\tpublic static final Root ROOT = new Root(ROOT_ELEMENTS);\n\n\t\tstatic {\n\t\t\t// all execpt itself\n\t\t\tBasics.PARAGRAPH.terminals = Stream.of(ROOT_ELEMENTS).filter(e -> e != Basics.PARAGRAPH)\n\t\t\t\t\t.toArray(AbstractNode[]::new);\n\t\t}\n\n\t}\n\n\tpublic static final Root ROOT = Roots.ROOT;\n\n\tprivate static AbstractNode[] of(AbstractNode... nodes) {\n\t\treturn nodes;\n\t}\n\n\tprivate static AbstractNode[] concat(AbstractNode[]... s) {\n\t\tStream<AbstractNode> ss = Stream.of(s[0]);\n\t\tfor (int i = 1; i < s.length; i++)\n\t\t\tss = Stream.concat(ss, Stream.of(s[i]));\n\t\treturn ss.toArray(AbstractNode[]::new);\n\t}\n}\n"
+      - path: /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/mdast/nodes/Elements.java
+        nodes:
+        - id: Elements.Page.QGT6FC|5uCn82
+          code: "\t\tprivate static final AbstractNode[] PAGE_ELEMENTS = concat( //\n\t\t\t\tHeadings.HEADINGS, //\n\t\t\t\tof(//\n\t\t\t\t\t\tBasics.PARAGRAPH //\n\t\t\t\t));\n\t\tpublic static final PageSection PAGE = new PageSection(PAGE_ELEMENTS);\n\t\tstatic {\n\t\t\tfor (int i = 0; i < Headings.HEADINGS.length; i++)\n\t\t\t\tHeadings.HEADINGS[i].terminals = concat( //\n\t\t\t\t\t\tof(PAGE), //\n\t\t\t\t\t\tTools.ALL, //\n\t\t\t\t\t\tAgent.ALL);\n\t\t}\n"
+```
+/answer c790-61-60 allow
+ReasoningToken: 169
+Control Request:
+```yaml
+id: c790-62-0
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/mdast/nodes
+    pattern: "of\\(NONE\\)|Agent\\.ALL\\);|Roots\\.ROOT;|concat\\( //$|Stream\\.of\\(s\\[i\\]\\)"
+    file_include_mask:
+    - Elements.java
+    intent: locate_error
+    limit: 20
+  reason: "Zeilennummern der im Stacktrace genannten Stellen (48, 90, 183, 202, 211) in Elements.java bestimmen"
+```
+/answer c790-62-0 allow
+Control Request:
+```yaml
+id: c790-63-62
+result:
+  structuredContent:
+    search:
+      results:
+      - directory:
+        - /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/mdast/nodes
+        matches:
+        - path: Elements.java
+          nodes:
+          - id: Elements.Headings.M89I5Q|dCtB8z
+            matches:
+            - "HEADINGS[i].childNodes = concat( //"
+          - id: Elements.Agent.bTa76s|60qf8q
+            matches:
+            - "of(Basics.PARAGRAPH), of(NONE));"
+            - of(NONE)); // replaced
+          - id: Elements.Page.QGT6FC|5uCn82
+            matches:
+            - "private static final AbstractNode[] PAGE_ELEMENTS = concat( //"
+            - "Headings.HEADINGS[i].terminals = concat( //"
+            - Agent.ALL);
+          - id: Elements.Chat.aTKoho|tXEPuu
+            matches:
+            - "private static final AbstractNode[] USER_ELEMENTS = concat( //"
+            - "private static final AbstractNode[] AGENT_ELEMENTS = concat( //"
+          - id: Elements.Roots.qu3pqF|mUkbdN
+            matches:
+            - "private static final AbstractNode[] ROOT_ELEMENTS = concat( //"
+          - id: Elements.xGT0VH|2VA8hK
+            matches:
+            - public static final Root ROOT = Roots.ROOT;
+          - id: Elements.concat
+            matches:
+            - "ss = Stream.concat(ss, Stream.of(s[i]));"
+```
+/answer c790-63-62 allow
+Thinking:
+Die Stacktrace-Zeilen passen zu meiner Lesart; ich stelle meine Änderung an `OffsetRulerColumn.java` kurz auf den Originalstand zurück, um die Tests ohne sie zu laufen, und wende sie danach wieder an.
+
+
+ReasoningToken: 3129
+Control Request:
+```yaml
+id: c790-64-0
+tool: ast_edit
+arguments:
+  edit_block:
+  - path: /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/intern/OffsetRulerColumn.java
+    id: OffsetRulerColumn.kE063w|asCYQx
+    old_text: private static final int CACHE_MARK_LINE_DISTANCE = 20;
+    new_text: |-
+      private static final int CACHE_MARK_LINE_DISTANCE = 20;
+        private static final int NO_LINE = Integer.MIN_VALUE;
+  replace:
+  - path: /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/intern/OffsetRulerColumn.java
+    id: OffsetRulerColumn.SzwdbC|EMQBTt
+    source: |2
+        private int cursor;
+        private int lastPaintedLine = NO_LINE;
+        private int lastCacheLine = NO_LINE;
+  - path: /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/intern/OffsetRulerColumn.java
+    id: OffsetRulerColumn.paintLine
+    source: |2
+        @Override
+        protected void paintLine(int line, int y, int lineHeight, GC gc, Display display) {
+          if (line < lastPaintedLine)
+            lastCacheLine = NO_LINE;
+          lastPaintedLine = line;
+          ITextViewer viewer = getParentRuler().getTextViewer();
+          StyledText widget = viewer.getTextWidget();
+          int widgetLine = JFaceTextUtil.modelLineToWidgetLine(viewer, line);
+          if (widgetLine < 0 || widgetLine >= widget.getLineCount())
+            return;
+          int widgetStart = widget.getOffsetAtLine(widgetLine);
+          int widgetLast = widgetLine + 1 < widget.getLineCount() ? widget.getOffsetAtLine(widgetLine + 1) - 1 : widget.getCharCount();
+          int start = toModelOffset(viewer, widgetStart);
+          int last = toModelOffset(viewer, widgetLast);
+          if (start < 0 || last < start)
+            return;
+          long characters = Math.max(1, units(start - 1) + 1);
+          if (characters > units(last))
+            characters = 0;
+          long tokens = 0;
+          long cache = 0;
+          if (characters == 0 && refreshScale(viewer.getDocument())) {
+            int from = Math.max(0, start - 1);
+            selectWindow(viewer, from, last);
+            int low = scale.indexOf(from, scale.offsetAt(cursor) <= from ? cursor : windowLow, windowHigh);
+            int high = scale.indexOf(last, low, windowHigh);
+            cursor = high;
+            tokens = lastCrossedMark(scale.inputOutput(low, from), scale.inputOutput(high, last));
+            if (tokens == 0) {
+              cache = lastCrossedMark(scale.cacheRead(low, from), scale.cacheRead(high, last));
+              if (cache > 0 && !isCacheMarkAllowed(line))
+                cache = 0;
+              if (cache > 0)
+                lastCacheLine = line;
+            }
+          }
+          if (characters == 0 && tokens == 0 && cache == 0)
+            return;
+          FontMetrics fm = gc.getFontMetrics();
+          int bias = Math.max(0, widget.getBaseline(widgetStart) - (fm.getAscent() + fm.getLeading()));
+          int top = y + widget.getLineVerticalIndent(widgetLine);
+          int height = widget.getLineHeight(widgetStart);
+          Color foreground = gc.getForeground();
+          Color background = gc.getBackground();
+          try {
+            if (characters > 0)
+              paintMark(gc, top, height, bias, characters, display.getSystemColor(SWT.COLOR_DARK_GRAY), null);
+            else if (tokens > 0)
+              paintMark(gc, top, height, bias, tokens, display.getSystemColor(SWT.COLOR_LINK_FOREGROUND), tokenBackground);
+            else
+              paintMark(gc, top, height, bias, cache, cacheForeground, cacheBackground);
+          } finally {
+            gc.setForeground(foreground);
+            gc.setBackground(background);
+          }
+        }
+  - path: /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/intern/OffsetRulerColumn.java
+    id: OffsetRulerColumn.useScale
+    source: |2
+        private void useScale(Scale next) {
+          scale = next;
+          windowFrom = 1;
+          windowTo = 0;
+          cursor = 0;
+          lastCacheLine = NO_LINE;
+        }
+  - path: /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/intern/OffsetRulerColumn.java
+    id: OffsetRulerColumn.selectWindow
+    source: |2
+        private void selectWindow(ITextViewer viewer, int from, int to) {
+          if (from >= windowFrom && to <= windowTo)
+            return;
+          int top = viewer.getTopIndexStartOffset();
+          windowFrom = top < 0 ? from : Math.min(from, top);
+          windowTo = Math.max(to, viewer.getBottomIndexEndOffset());
+          windowLow = scale.floorIndex(windowFrom);
+          windowHigh = scale.ceilIndex(windowTo);
+          cursor = windowLow;
+        }
+  - path: /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/intern/OffsetRulerColumn.java
+    id: OffsetRulerColumn.lastCrossedMark
+    source: |2
+        private static long lastCrossedMark(double before, double after) {
+          long mark = units(after);
+          return mark > 0 && mark > units(before) ? mark : 0;
+        }
+  insert:
+  - path: /home/user/xyan/xy.ai.workbench/src/xy/ai/workbench/editor/intern/OffsetRulerColumn.java
+    id: OffsetRulerColumn.paintLine
+    position: after
+    source: |2
+
+        private boolean isCacheMarkAllowed(int line) {
+          return lastCacheLine == NO_LINE || line == lastCacheLine || Math.abs(line - lastCacheLine) >= CACHE_MARK_LINE_DISTANCE;
+        }
+  reason: "Temporär den ursprünglichen Stand von OffsetRulerColumn.java wiederherstellen, um die Tests als Baseline ohne meine Stride-Änderung laufen zu lassen; danach wird die Änderung wieder angewendet"
+```
+/answer c790-64-0 deny das ist nicht notwendig, ich denke das Problen ist der neue TokenFactorTrackerTest. Zur Laufzeit löst das keinen Fehler aus.
+Thinking:
+Ich ändere nur den Test, nicht `Elements`: Der Wurzelknoten bekommt `Elements.ROOT` als Instanz, wie in `MarkdownDocument`, und das initialisiert `Elements` in der richtigen Reihenfolge.
+
+
+ReasoningToken: 843
+Control Request:
+```yaml
+id: c790-65-0
+tool: ast_edit
+arguments:
+  edit_block:
+  - path: /home/user/xyan/xy.ai.workbench/test/xy/ai/workbench/editor/intern/TokenFactorTrackerTest.java
+    id: TokenFactorTrackerTest.collectStats
+    old_text: "Node root = new Node(null, null);"
+    new_text: "Node root = new Node(null, Elements.ROOT);"
+  reason: "Im neuen TokenFactorTrackerTest den Wurzelknoten mit Elements.ROOT erzeugen, damit Elements vor Elements.Agent initialisiert wird"
+```
+/answer c790-65-0 allow
+Control Request:
+```yaml
+id: c790-66-0
+tool: run_command
+arguments:
+  items:
+  - id: runTests
+    cwd: /home/user/xyan/xy.ai.workbench
+  reason: Tests nach der Testkorrektur erneut ausführen
+```
+/answer c790-66-0 allow
+Control Request:
+```yaml
+id: c790-67-66
+result:
+  structuredContent:
+    results:
+    - index: 0
+      stdout: |
+        OK: 36 tests passed
+```
+/answer c790-67-66 allow
+Result Stats: id=bc4a495a-01f7-4d14-aa42-27cd23da370b, total: 134941, in: 58, out: 44630, read: 1384440, write: 90253, start: 1796989924294, end: 1796989929241, time: 4890, total: 441617, control: 57, recv: 121
+Alle 36 Tests laufen durch, nachdem ich den Test korrigiert habe. Das stützt deine Diagnose: Das Problem lag im neuen `TokenFactorTrackerTest`, nicht im Ruler und nicht in `Elements`.
+
+**Ursache:** Der Test griff in `collectStats` zuerst auf `Elements.Agent.RESULT` zu. Dadurch lief die Static-Init-Kette in der falschen Reihenfolge, und `Agent.ALL` war noch `null`. Produktiv wird `Elements.ROOT` immer zuerst benutzt, deshalb tritt der Fehler zur Laufzeit nicht auf.
+
+**Änderung:** In `TokenFactorTrackerTest.collectStats` heißt es jetzt `new Node(null, Elements.ROOT)` statt `new Node(null, null)`. Das ist dieselbe Konstruktion wie in `MarkdownDocument`. `collect` ignoriert den Wurzelknoten und läuft nur über die Kinder, die Testlogik bleibt also gleich.
+
+Den Lauf ohne meine Stride-Änderung habe ich nicht gemacht, weil du ihn abgelehnt hast. Dass die vier Tests vorher aus demselben Grund gescheitert wären, ist deshalb aus Stacktrace und Code abgeleitet und nicht gemessen.
+
+Der Stride selbst ist durch diese Tests weiterhin nicht abgedeckt. Dafür bräuchte `lastCrossedMark` oder die Stride-Berechnung eine package-private Sichtbarkeit. Soll ich das ergänzen?
+Nein. Die objekte in Elements sind absichtlich so verkettet. Das erlaubt eine statische Abhängigkeitsprüfung.
+Result Stats: id=bc4a495a-01f7-4d14-aa42-27cd23da370b, total: 135761, in: 60, out: 44794, read: 1474693, write: 90907, start: 1796990013022, end: 1796990015485, time: 2412, total: 444029, control: 51, sent: 1, recv: 45
+SystemInit:  id=bc4a495a-01f7-4d14-aa42-27cd23da370b, cwd=/home/user/xyan/xy.ai.workbench, model=claude-sonnet-5-5
+Verstanden. Ich lasse `Elements` und die Verkettung der Objekte unverändert. Die Änderung blieb im Test, und `Elements.ROOT` als Wurzelknoten passt dazu, weil produktiv `ROOT` immer zuerst benutzt wird.
+
+Einen Test für den Stride ergänze ich nicht. Offen ist nur der Lauf ohne meine Änderung, den du abgelehnt hast. Den lasse ich weg.

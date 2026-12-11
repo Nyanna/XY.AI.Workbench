@@ -16,6 +16,7 @@ import xy.ai.conscious.autoapprove.rules.DenyOwnPromptFileRule;
 import xy.ai.conscious.autoapprove.rules.HoldOutsideProjectRule;
 import xy.ai.conscious.autoapprove.rules.SmallEditRule;
 import xy.ai.conscious.autoapprove.rules.CacheReadLossRule;
+import xy.ai.conscious.autoapprove.rules.HoldProtectedPathRule;
 
 /**
  * Ordered registry of rules.
@@ -34,6 +35,7 @@ public class RuleRegistry {
     register(new HoldOutsideProjectRule());
     register(new DenyOwnPromptFileRule());
     register(new HoldMarkdownRule());
+    register(new HoldProtectedPathRule());
   }
 
   public RuleRegistry(List<IApprovalRule> rules) {
