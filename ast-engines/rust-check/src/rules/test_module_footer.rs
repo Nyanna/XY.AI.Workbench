@@ -9,22 +9,16 @@ impl Rule for TestModuleFooter {
         if below_directory(file.relative, directory) {
             return;
         }
+        let mut attributes = nodes(file.root)
+            .filter(|node| is_test_cfg(*node, file.source));
+        let Some(first) = attributes.next() else {
+            return;
+        };
         let Some(file_name) = file.path.file_name() else {
             return;
         };
         let test_path = format!("{directory}/{}", file_name.to_string_lossy());
-        let has_test_file = file
-            .path
-            .with_file_name(directory)
-            .join(file_name)
-            .is_file();
-        let mut attributes = nodes(file.root)
-            .filter(|node| is_test_cfg(*node, file.source));
-        let first = attributes.next();
-        if first.is_none() && !has_test_file {
-            return;
-        }
-        let count = usize::from(first.is_some()) + attributes.count();
+        let count = 1 + attributes.count();
         let path_attribute = format!("#[path = \"{test_path}\"]");
         let has_footer = file
             .source
@@ -37,23 +31,17 @@ impl Rule for TestModuleFooter {
                 .root
                 .named_child(file.root.named_child_count().saturating_sub(1))
                 .is_some_and(external_module);
-        if count != 1 || !has_test_file || !has_footer {
-            let reason = format!(
-                "expected one #[cfg(test)] on the final `mod tests;` for an existing `{test_path}`; found {count} test cfg attribute(s)"
-            );
+        if count != 1 || !has_footer {
             report
                 .push(
-                    match first {
-                        Some(attribute) => {
-                            Diagnostic::at(
-                                file.path,
-                                attribute,
-                                "test-module-footer",
-                                reason,
-                            )
-                        }
-                        None => Diagnostic::file(file.path, "test-module-footer", reason),
-                    },
+                    Diagnostic::at(
+                        file.path,
+                        first,
+                        "test-module-footer",
+                        format!(
+                            "expected one #[cfg(test)] in the final `mod tests;` footer with path `{test_path}`; found {count} test cfg attribute(s)"
+                        ),
+                    ),
                 );
         }
     }

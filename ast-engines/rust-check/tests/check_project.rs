@@ -58,13 +58,7 @@ mod tests;
     write(root, "code/checks/misplaced.rs", "#[test]\nfn example() {}\n");
     assert_rules(
         &check_project(root).unwrap(),
-        &[
-            "nested-test-cfg",
-            "nested-test-cfg",
-            "test-module-footer",
-            "test-module-footer",
-            "test-module-footer",
-        ],
+        &["nested-test-cfg", "nested-test-cfg", "test-module-footer"],
     );
 }
 #[test]

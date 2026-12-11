@@ -7,6 +7,7 @@ pub(crate) mod layer_direction;
 pub(crate) mod layer_directories;
 pub(crate) mod nested_test_cfg;
 pub(crate) mod non_leaf;
+pub(crate) mod production_test_attribute;
 pub(crate) mod public_api;
 pub(crate) mod rust_syntax;
 pub(crate) mod target_arch;
