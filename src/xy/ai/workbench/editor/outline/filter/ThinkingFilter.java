@@ -7,6 +7,6 @@ import xy.ai.workbench.editor.mdast.nodes.Elements;
 public class ThinkingFilter extends ElementFilter {
 	@Override
 	protected boolean matches(AbstractNode instance) {
-		return instance == Elements.Agent.THINKING;
+		return instance == Elements.Agent.THINKING || instance == Elements.Agent.THINKING_META;
 	}
 }
