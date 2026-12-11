@@ -6,6 +6,8 @@ use crate::config::Config;
 use crate::diagnostic::Diagnostic;
 use crate::registry::rules;
 use crate::rule::{SourceFile, SourceRoot};
+use std::collections::BTreeSet;
+use crate::rule::Rule;
 pub fn check_project(project: &Path) -> Result<Vec<Diagnostic>, Box<dyn Error>> {
     let config = Config::load(project)?;
     if config.source_roots.is_empty() {
@@ -19,6 +21,7 @@ pub fn check_project(project: &Path) -> Result<Vec<Diagnostic>, Box<dyn Error>> 
     let mut parser = Parser::new();
     parser.set_language(&tree_sitter_rust::LANGUAGE.into())?;
     let mut report = Vec::new();
+    let mut checked_files = BTreeSet::new();
     for relative_root in &config.source_roots {
         let source_root = project.join(relative_root);
         let mut files = Vec::new();
@@ -37,34 +40,64 @@ pub fn check_project(project: &Path) -> Result<Vec<Diagnostic>, Box<dyn Error>> 
         for rule in &rules {
             rule.check_source_root(&root, &mut report);
         }
-        for path in &files {
-            let source = fs::read_to_string(path)
-                .map_err(|error| format!("{}: {error}", path.display()))?;
-            let tree = parser
-                .parse(&source, None)
-                .ok_or_else(|| format!("could not parse {}", path.display()))?;
-            let file = SourceFile {
-                config: &config,
-                layers: layers.as_ref(),
-                path,
-                relative: path.strip_prefix(&source_root)?,
-                root: tree.root_node(),
-                source: &source,
-            };
-            if file.root.has_error() {
-                for rule in &rules {
-                    rule.check_invalid_file(&file, &mut report);
-                }
-            } else {
-                for rule in &rules {
-                    rule.check_file(&file, &mut report);
-                }
-            }
+        check_files(project, &root, &config, &rules, &mut parser, &mut report)?;
+        checked_files.extend(files);
+    }
+    let mut tests = Vec::new();
+    for entry in fs::read_dir(project)? {
+        let entry = entry?;
+        let path = entry.path();
+        if entry.file_type()?.is_dir()
+            && (entry.file_name() == "test" || entry.file_name() == "tests"
+                || config.is_test_directory(&entry.file_name()))
+        {
+            read_sources(&path, &mut tests)?;
         }
     }
+    tests.retain(|path| !checked_files.contains(path));
+    let root = SourceRoot {
+        layers: None,
+        path: project,
+        files: &tests,
+    };
+    check_files(project, &root, &config, &rules, &mut parser, &mut report)?;
     report.sort();
     report.dedup();
     Ok(report)
+}
+fn check_files(
+    project: &Path,
+    root: &SourceRoot<'_>,
+    config: &Config,
+    rules: &[&dyn Rule],
+    parser: &mut Parser,
+    report: &mut Vec<Diagnostic>,
+) -> Result<(), Box<dyn Error>> {
+    for path in root.files {
+        let source = fs::read_to_string(path)
+            .map_err(|error| format!("{}: {error}", path.display()))?;
+        let tree = parser
+            .parse(&source, None)
+            .ok_or_else(|| format!("could not parse {}", path.display()))?;
+        let relative = path.strip_prefix(root.path)?;
+        let file = SourceFile {
+            config,
+            layers: root.layers,
+            path,
+            relative,
+            project_relative: path.strip_prefix(project).unwrap_or(relative),
+            root: tree.root_node(),
+            source: &source,
+        };
+        for rule in rules {
+            if file.root.has_error() {
+                rule.check_invalid_file(&file, report);
+            } else {
+                rule.check_file(&file, report);
+            }
+        }
+    }
+    Ok(())
 }
 fn read_sources(dir: &Path, files: &mut Vec<PathBuf>) -> Result<(), Box<dyn Error>> {
     let entries = fs::read_dir(dir)

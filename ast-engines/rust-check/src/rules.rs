@@ -1,6 +1,7 @@
 pub(crate) mod compile_time_assertion;
 pub(crate) mod file_name;
 pub(crate) mod import_alias;
+pub(crate) mod import_header;
 pub(crate) mod layer_declarations;
 pub(crate) mod layer_direction;
 pub(crate) mod layer_directories;
@@ -8,4 +9,6 @@ pub(crate) mod nested_test_cfg;
 pub(crate) mod non_leaf;
 pub(crate) mod public_api;
 pub(crate) mod rust_syntax;
+pub(crate) mod target_arch;
+pub(crate) mod test_logging;
 pub(crate) mod test_module_footer;

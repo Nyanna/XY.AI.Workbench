@@ -246,3 +246,119 @@ fn cli_distinguishes_clean_projects_findings_and_errors() {
     write(root, "rust-check.toml", "source_roots = []\n");
     assert_eq!(exit_code(), Some(2));
 }
+#[test]
+fn rejects_logging_in_module_and_integration_tests_but_not_production() {
+    let project = tempdir().unwrap();
+    let root = project.path();
+    write(root, "src/lib.rs", "fn run() { log::info!(\"running\"); }\n");
+    write(root, "src/test/unit.rs", "fn run() { println!(\"running\"); }\n");
+    write(
+        root,
+        "tests/nested/integration.rs",
+        r#"
+#[tracing_test::traced_test]
+fn run() {
+    tracing::info!("running");
+    assert!(logs_contain("running"));
+}
+fn structured() {
+    // eprintln!("not code");
+    assert_eq!(format!("{}!", "dbg"), "dbg!");
+}
+"#,
+    );
+    write(root, "test/standalone.rs", "fn run() { std::dbg!(42); }\n");
+    let findings = check_project(root).unwrap();
+    assert_rules(&findings, &["test-logging"; 5]);
+    assert_eq!(
+        findings.iter().filter(| finding | finding.file.ends_with("integration.rs"))
+        .count(), 3
+    );
+    assert!(findings.iter().any(| finding | finding.file.ends_with("src/test/unit.rs")));
+    assert!(
+        findings.iter().any(| finding | finding.file.ends_with("test/standalone.rs"))
+    );
+}
+#[test]
+fn checks_architecture_predicates_in_attributes_and_cfg_macros() {
+    let project = tempdir().unwrap();
+    let root = project.path();
+    write(
+        root,
+        "src/lib.rs",
+        r##"
+#![cfg(target_arch = "x86_64")]
+#[cfg(any(unix, all(target_arch /* comment */ = "aarch64", windows)))]
+fn alternative() {}
+#[cfg_attr(target_arch = "arm", allow(dead_code))]
+fn conditioned() {}
+#[cfg_attr(unix, cfg_attr(windows, cfg(not(target_arch = "riscv64"))))]
+fn nested_attribute() {}
+#[cfg_attr(target_arch = r#"x86_64"#, custom(target_arch = "other"))]
+fn allowed() {
+    let _ = cfg!(target_arch = "x86");
+    let _ = cfg!(all(target_arch = "x86_64", feature = "arm"));
+    let _ = "cfg!(target_arch = \"wasm32\")";
+}
+"##,
+    );
+    write(
+        root,
+        "tests/integration.rs",
+        "#[cfg(target_arch = \"wasm32\")] fn run() {}\n",
+    );
+    assert_rules(&check_project(root).unwrap(), &["target-arch"; 5]);
+}
+#[test]
+fn allows_imports_only_in_the_file_header() {
+    let project = tempdir().unwrap();
+    let root = project.path();
+    write(
+        root,
+        "src/lib.rs",
+        r#"
+//! Header documentation
+extern crate core;
+mod child;
+#[allow(unused_imports)]
+pub use crate::child::Item;
+fn run() {
+    use std::fs;
+    if true { use std::io; }
+    let _ = "use std::fmt;";
+}
+mod inline { use std::str; }
+use std::path::Path;
+"#,
+    );
+    write(root, "src/child.rs", "pub struct Item;\n");
+    write(root, "tests/integration.rs", "fn run() { extern crate core; }\n");
+    assert_rules(&check_project(root).unwrap(), &["import-header"; 5]);
+}
+#[test]
+fn applies_rules_when_tests_are_an_explicit_source_root_and_allows_opt_out() {
+    let project = tempdir().unwrap();
+    let root = project.path();
+    write(root, "rust-check.toml", "source_roots = ['tests']\n");
+    write(
+        root,
+        "tests/integration.rs",
+        r#"
+#[cfg(target_arch = "arm")]
+fn run() { use std::io; log::info!("running"); }
+"#,
+    );
+    assert_rules(
+        &check_project(root).unwrap(),
+        &["target-arch", "import-header", "test-logging"],
+    );
+    write(
+        root,
+        "rust-check.toml",
+        r#"
+source_roots = ['tests']
+disabled_rules = ['target-arch', 'import-header', 'test-logging']
+"#,
+    );
+    assert_rules(&check_project(root).unwrap(), &[]);
+}

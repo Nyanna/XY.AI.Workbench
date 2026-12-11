@@ -3,6 +3,7 @@ use std::fs;
 use std::path::{Component, Path, PathBuf};
 use regex::Regex;
 use serde::Deserialize;
+use std::ffi::OsStr;
 #[derive(Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct Config {
@@ -96,8 +97,12 @@ impl Config {
         Ok(())
     }
     pub fn is_test_path(&self, path: &Path) -> bool {
-        below_directory(path, &self.cfg_test_directory)
-            || self.test_directories.iter().any(|name| below_directory(path, name))
+        path.parent()
+            .is_some_and(|parent| parent.iter().any(|name| self.is_test_directory(name)))
+    }
+    pub fn is_test_directory(&self, name: &OsStr) -> bool {
+        name == self.cfg_test_directory.as_str()
+            || self.test_directories.iter().any(|directory| name == directory.as_str())
     }
     pub(crate) fn layer_layout(&self, root: &Path) -> Option<LayerLayout<'_>> {
         let configured = self.layers.as_ref().and_then(|layers| layers.ordered.as_ref());

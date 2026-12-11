@@ -22,6 +22,7 @@ pub(crate) struct SourceFile<'a> {
     pub layers: Option<&'a LayerLayout<'a>>,
     pub path: &'a Path,
     pub relative: &'a Path,
+    pub project_relative: &'a Path,
     pub root: Node<'a>,
     pub source: &'a str,
 }
