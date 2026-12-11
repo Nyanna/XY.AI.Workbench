@@ -3475,3 +3475,148 @@ Ja. Der Regressionstest `persist_checks_the_rendered_candidate_before_writing` p
 Zusätzliche Tests in `rust-check` prüfen eine noch nicht existierende Kandidatendatei und die Wahl der nächstgelegenen Konfiguration. Beide Cargo-Testläufe waren erfolgreich: **4 Tests im AST-Editor, 20 in `rust-check`**.
 
 Getestet wurde der gemeinsame `persist`-Pfad, nicht jeder der vier API-Endpunkte separat.
+
+Okay lass mich das testen. Erzeuge einen ungültigen Edit Tool Call.
+Result Stats: id=408864152, total: 43074, in: 484, out: 222, reason: 95, read: 42368, total: 0
+Thinking:
+**Locating config paths**
+Thinking Meta: {"type":"reasoning","id":"rs_0c68e25c0da199e7016b1c682a848487d29f5e28322f5f39a9","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHGgxrt2jBUsZcltm-qgwTT1LeLTp5F1FutrDYzbH-3KxlEJjid1kpg9ov1FUBcnzUn_S9Kc2SGL5h0dzptVDtFR9xdsDNT2Cfn8AHivBIa6KZTtWBQBA-H1UvuaNottoWoK68fzYUc-UrMfy8JFPMZNq8m363mYn7c7zeef1GkGU_srnwWngU7KdORjjEB56K5pq3Q19AIbRGOKbszrs3MCpr2bVjY0l-IjfWt1RC8OaKxIPxkUHqHNoH5Ji3b5QrU1dBZqV3BAIIZookGFbRzZMlt4KHSUm7m7RZwj5cs4u_l0sdu4FopSu3JZ5Hm-OwRorb5bCtuo9Bd1a4lob9xM4ctwIQD7G0bCRjr5BCZhyNGV-V0SD16iXttbR7jQVHdvm6VUeNla_28OCmCNx1cF0SptavMGygoBXRXQV4wy4p-DfEayJt2rtH_FG44cRuQT7-BKnAQ48xDVv0B9BhhjkqV-s5f5CgVJKG3NpCe4nwc9VQFTRdej6a_8Vgv8SznUHrHRF9FdWY4KxoK8MTu7YXcvQRmU50Wt55oQ_F6-USRg0JXMfeumrfRRTfxo6go37r4v3F11vr8QT5LEInJpe5ZFdsMrTJmbEX-NNlGEQw87BCipHHK6H1at_JYZWDxaZmmETIEDJwsW_NOflu1WgFBozSV4XbXmRGbyojbQeKjxdHYXjoH6b-LbMu0X83jIhN-85aZmEZhyLahEdrSRA9anB3LA32VSwcVjWwgCXi5X490EtBTAthA9NaCaC_kvVNk6fLj0bJVB1utacev3HbwS2UySIQYDB0ZtehNt8dxprbneRitB8ij5Kcuipb7p8W1n8bWGASPlOsDOu31CbBABb8lcPZm70z_OFeomtxM4A9ZzOrHXaDTImvPeza2f817N8jiqMlSm-1jHLVXzK_LEeAv1XIA_ihZva72TzjFQNBOFjrKEam1FhdIaN9yAl5HSWZL_FJjZpDl6mqRYkah1AUI7t6TpVtzJ8n_j6ktmn6t7-d8hsUyV6U5h0YcnSEiIQwwU4N25nIj_xrhiPSirAFrjfc_-wSLptBCALYuiHLQOFMrnQx2FIzP4etFdtOUVr6tCsH7Q6YaLw096KtIiInpq7Japajjh20qxzwLFfheiMpDIz17fMk2HkEiimuxucXRB9HQxcbNRP9zU6576_5tmV1WwN2bCjHNNB3d0x2sr2Q7UfQzIN5sqdAxV4admYHCA31T29tSg2YIkcSbkw3jnXxdvGFchauhzq9fiQng_szafvBEBNBdpzDRjyzyJUZlLj6_ry93tE3v-yPDzRg17PzvLQPTQbKUFGli08D6BytmJlvGMX2qBDgxI5GfoKoy4m_OV2qUCwg6BztFnnotHvptfh1Q9lkf-Ce9-tu1d9f8a1n07Uf0nKu4nGEOp5v1pfcof00-ljNtUIjQoE5Y7HBgc5FDZrIHkoIV0KClk9e3usmwHFVbcWiLYzIGwoCLT8jrqlq0qyrUZVtEDb_kipsRMZgkwk1TEkeIl8J303zf8OppsRN2ivJQ-pMRAz95STZKI_B04EplikA1taXnUQnx7WhV5SpWC8xq3bkPXFnabhYvVM7HM7y1_IzDJxPDXd4homy6yIOsAdNE_5rCGg8WCvAumJjrWGirt2d2yrTNfMUfDMOq2n-0uCWb40WW4cAT1-otueUESoF61piKFWmQNZZ7LRh0SIv-SA3aCBu7xtQXGwpg9s7fyt2y5DSlwcmbpBzQ8dnJsf6B8XkIOA-jmjB1Vo8fgf4p1LY3ZKam4CAoFwAUgVYnRt7325FT4TfVttSfaHljTCKjEqSm70HZZ9oAy6ndiuQFdHQuePTQ-BvfZMJCKxXAoL-7POZXS5LslA8TFcW6KLVVr0XsLyZeEir_qy2rBAu_jFSuckTNSD9tN6D5EwCzRQbVwv2kvpD0HqkxlxzjfluYQGG6__uUpOllL_MiQ2z0oCmoVGWFqgaqB3zhgf4EZ5b0XG_dp359Gc1UjIvzBsGeRhof30QKwNTOV-4jl9p_4aeTYxVd0hBO8QzBd2BZhs6ZKqbqW6EFsS49I3OkmQQAJr7aysxfg-oe5TZgpAbwOQtAzOhVs73YRx7wx7QXcLx4q-_lu7SQJ3mYUYDS6NSoh6v7ugSrnmunxu0C2XnUswgBdItd08tA-Ty3_f8Ckmztxe6WrNVebMauqqmmjY-ayI7VeVFIjV7y8U81nwxC820YsNrar9l76vXKs2-e_P2rmtVAq8ZvPCoUsTrbb1Zd65aDBWIdJwkMpoaX_OvUKnntqq2qkJWN4_MA20-uKX5DzR3MieOBuQpYpQK2aDmC9R1fhflKfSztzZ-Vo3mJhj2k2CVBpG1q5zTMulqb5IyqC-W1Vs6GGB5z3I_RM0G7Iq9uwGfxyEeQA-A6BPzSJMz_ZeuEXskZcVjsZZ8zm6i-1e6K1cl6WD_wNrAhWVtiwoNujoh8npcleer59i1lF5Z-PqURx6LrgVPo8lrPNgH-eGrv55j5HVk6yuAs-oO0fZPGvIj8hOkdt5zTr_bzJbGlDTBiQElk7sF-IJyKQhMiTQDDzEUfos_T2mwewmb1RpMQDToXI-AeDZ2Rp5pmt0rds5YijEk8hXOvJxIF_7dvKnQAtTdCDymc4UZ4PoBTvENjb3B1moCpQ4v0H8KFmlGFNvEodardHwer9FDtv5DIj8ZltMbULnpVH5rVbN1XhAi4pWftkOAksr2c-u4eNZYEz7lyaFVkuAuo3g_Zv5gtxapE571wBcgdWxlKI2TZHPzTV53yUGvv-gS3Ot5MaPDikdR9pAqOfR8pzlBoWangoOZZYJRwgDlPPdRheYOAE8eau815FIpRuzQm65zmG19YfxLH2U0oQCv3eNoxlAxaj4-UWGxmt0JeBIeOXKttoO1weUrCUNylppRuTeIGkqKZV2fz5XMLa7Z8iQngkqbqE9TmYsr4L8twz8QP4-L3dA1NCFnDMULCIvbVocVD95dDAMCAckJ48shcFdqAv0Sfc2Jm8jV2wiBqMWWHq_Syc_NnJ99eZaT2Yg7kK5CJax00V7sLs_ltuJZyHmfQRFLyWJhFRUA00F21IK9AJ2At59dT7Vjno_mdyAX6gl7AKtBVhUa2c-DJpZ9j9kvXtGDDXK5Z-JF2fvOxPxOKMMI3nsFZtObqNLMBGhBYrtWXosUzY4b6sOjDSyU9I23q6e5FHID4ekSS2ixoQgU4Xx8nMq8wpuMLV2jDldiaoyzw5oVw9cMO-toTfkFke08ZLHIoTRPed6bFR9wPgl3toDxOGMdCAP_1bcM2uKGCYHkVsAIQ5T-utd-ARfjhLzSWIhO-VgOHDSg2qXqCKYYabVNdDBGpYtlBMsCSktVq32c6lgVvXW-nWb2oIPu60GDQknH8N6a1lmgZRxq9PtBEZQKkFpmNrgaSkrF4HjMzS1xOXXoKViPyh6DS5Y_d-Q2Mo2A-HgPtXo67gQLmE1K9jn1Hl9Uv4DIo74NzDtt7OCjWShuA1ZT9ayxzbmLCYEQZ8-qj7CUpUK-jUt5gISAvLvRzDlsw-sCbG4myYx8HSxJTmAhGvENoVhXToUb2h0pANmprjP8oSgRJJ3FJVtXY-gIidJAC7EVr5qX2XmS4IUyPH5m48-ktlTHo1VmLBvNUK5YsQx4XhuzHct3f95cZg6J_gUFDSTW0AqUZpgwbHtOIrMRiDiUtstTGq170ONfdYJfWaDatrPgiQ_ZVc_-L0T5KHuzV-Sj_1RnOE5231xd-xGRj5K2e4ajaQvQWqd4tKpmp7UnT4z4ih9wTj7kFbgT7J4UQZCJ8PMjBXvtPrVbCxkd1FQTKeG42wLAUV9w6WuITPvzY1_khnhqwTuVz8hqNGSqLqzyHsphKYs-Orc_gB6NAlkgaEDWZRF7IzHa01-4U-zH-0jM4UqZXsIsVg3kf0Kyq2iAep-5XWyr3OwMBLC4rV0AY2hY3eFjSBsAzTLpta_McumQRfpnwXpO4Lzk0N1SSxyiIxeEPcR4EjwheqBv1Pa7EyRbXYAoCsQstFwf_JGzUIlIqyN8QT14EHAw8_sWEdfpi9uK-_yyeJ-es1Ic9knHqZdopIP5bGbb-my-FTR_U_uoYDOHwGCOucHFOtfecEeRv57pm-s4Zw00sNMHKcYY-53jvtuD6tMczkUYGqToKn60mcENFz19YS-RRU3mDQO8MjwB6iGsb0h8VoMaucpOJOWZyPMqI_w2QqPCB8pfBL4lL4Kbxj0yyvPKbOT2A4q4kXa306oyGovixM8DXWHqKecV6AjlyjxpI_fueCOkEPgKaOE3XiwE3nt_KVXnMuqI7gCOtQV8Vxk_2SMffxlbPb_3H2EplK-gmLguQT72meZTS2_ezuCXxSnfc7g5trM-LBPzvu1B0I5W0_e8WLw6zX4w6ECQbIPz7-wZnht_By35zs4oraq7Y0vcxC9ZT5RTStEnsqeSFrz9BuKIEigzuwosKx0WgGCwEEhygjNqLDaNfaEfH0anWQ-QAS2Jpn2Ir54j6mpxRt1snZfvoYV78ZGQ8FPHv6vQxQj9zALx4cqLgLbinwURSNTrq4t9aUL6sXKQoU9-ncAGcMJd7tVzdU56nuNxMBfMfOnYmucgbHiVNKoqrrDK24uUP0EGPSGMm_UaWYkdVy-N9aHaaM-Kr8mROuLZtAMDxTqa8A4o0zjxNW1eiaFU2vHxrE1Nr9CsGoFErBUFTvARbwqHExMsb1ZIjGIDxw7cFQ3j_s1bT4-GOtxEfCH9sSjzamFJHAZ8zoGRIiwynCyZLUMBN6gtn6sI2nVU14rUKof_vB5ePYMI48DFV4DBsvNVS7Y1qxOjjhfiVVQebZF3P9FvHo_Syv4vyQSzbKf-AjrvsAFIhUmiLMXzQAtX2MfEdkij2jtiUPWo0QtTTDfg2BoGWc6UpPVgOTAKpDXXYvpAmtAYyEZBAt3oTj5IadyhyvmJJEPeKhVIIPHw-QXTeVrBTwRUbuvhRbvKTIbwz-fVTT6RWiV2Xk8NzpeemvuVhqhNtOcEAbV8ovNAC1cWGNlm8NYw32sR3dSo0q-jvlZ4swVLOCjDVsOsmJEoonL1eyGaX7yzAxs5vj1W3VbBYnQtTeQz0r6UW6ROsDlztFFgY5_MV4FtmwwJyMiM8uYML29o18eRVemfqBE8tHUwBUfZ8FCKFXZI90i5hJd4OlJzYLM3nF2Rz9KLOu1wYhgoMi00OKccRUzghHuQmrOvKB5q3g-8R44Od57eTA2Np-AqSctHdkOAp3qiVE2EiEneQhsNJvhTOHVySFH2MJefeZDJXzmPTo9i6FJ4ssfx49c7jAQRedwXrchkBCpSaYyMg=="}
+Tool:
+```yaml
+id: call_c44d857d4f6c4453a3cff5d357ed514c
+tool: ast_retrieve
+arguments:
+  outline:
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/rust-check.toml
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rust/rust-check.toml
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/engine.rs
+  reason: "Ich suche ein Ziel mit aktiver Konfiguration und einen eindeutigen AST-Knoten für einen absichtlich regelwidrigen, aber syntaktisch gültigen Insert."
+```
+/call call_c44d857d4f6c4453a3cff5d357ed514c
+ToolResult:
+```yaml
+id: call_c44d857d4f6c4453a3cff5d357ed514c
+result:
+  outline:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust/rust-check.toml
+      nodes:
+      - id: 7cxfek|RDGYH3
+        excert: "excluded_paths = [\"src/generated\"]"
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/engine.rs
+      nodes:
+      - id: Xo3gkV|s1Iyd9
+        excert: use std::error::Error;
+      - id: check_project
+        excert: "pub fn check_project(project: &Path) -> Result<Vec<Diagnostic>, Box<dyn Error>>…"
+      - id: check_files
+        excert: "fn check_files(     project: &Path,     root: &SourceRoot<'_>,     config: &Con…"
+      - id: check_file_candidate
+        excert: "pub fn check_file_candidate(     path: &Path,     source: &str, ) -> Result<Vec…"
+        docstring: "Checks a virtual Rust file using the nearest ancestor `rust-check.toml`, if any."
+      - id: resolve_candidate_path
+        excert: "fn resolve_candidate_path(path: &Path) -> Result<PathBuf, Box<dyn Error>> {"
+      - id: find_candidate_config
+        excert: "fn find_candidate_config(     path: &Path, ) -> Result<Option<(&Path, Config)>,…"
+      - id: is_project_test_directory
+        excert: "fn is_project_test_directory(config: &Config, name: &std::ffi::OsStr) -> bool {"
+      - id: validated_rules
+        excert: "fn validated_rules(config: &Config) -> Result<Vec<&'static dyn Rule>, Box<dyn E…"
+      - id: rust_parser
+        excert: "fn rust_parser() -> Result<Parser, Box<dyn Error>> {"
+      - id: parse_source
+        excert: "fn parse_source(     parser: &mut Parser,     path: &Path,     source: &str, ) …"
+      - id: run_file_rules
+        excert: "fn run_file_rules(     file: &SourceFile<'_>,     rules: &[&dyn Rule],     repo…"
+      - id: read_sources
+        excert: "fn read_sources(     dir: &Path,     excluded: &[PathBuf],     files: &mut Vec<…"
+    errors:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/rust-check.toml
+      error: "File not found: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/rust-check.toml"
+```
+Result Stats: id=1794384316, total: 43820, in: 1014, out: 182, reason: 65, read: 42624, total: 0
+Thinking:
+**Checking rust_ast_server test target**
+Thinking Meta: {"type":"reasoning","id":"rs_0c68e25c0da199e7016b1c6845564887d28dc69752747fd25b","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHGhMMsaMxlYgse8mnFzVD6sEBLqtz6LW0OclbaaMyeF13ddDsNer9WjYo15Z2f-vza9T0MrfS9MhrCb73gheYNN5h2nWo4t9OldOBCV2RyadZ-O91Br4HKmKVoWTWf2V72u6Xw0BaSIyIJzXCYXgp5F26EFakfY3lUFtKJqEhWdXGuV0FL-DHxytWRec7PTELK1SfT0lC2wEEF0Tfj0x7P9jmUeq7Ixn_uV-nY40Z-Tc2EInYVW6AG_mfJkpzJeG5hdzaG_dBStPgDaDG-XEQZFJpEwt0MIEE0Dr1oNP2Os1bzh8sIA-0p1tfXlIk6cibtMvFOY-UuF95xn0OZ2j5Dry7-1zMn8DQ11qaJP3tq2dyS8bp4wPThvjfIzDsG2cvemUPYN6R_Pa6QO8SKyeFrjfsyKKPtMeRtWP47tw0T-ZLPlXw5vmIO4QTECyFkcg5R-j_Td2Vf0cBorC02VZJsyLwPZ5XhbxxO12W-YTPxgB-jsMlWX5ggCil3503bLm0HZWfecTQj4xUkLWhJo3NZiXwhPPjtdlOUsEdsXFV2ZcXzeuRE544wG8DtekUUIJyjhkeI9A1gUQ2BtGw0AZx-UMU6towTHceTgq_EKGjnwxcrOxEjvlXnqOWM95PzTX0OboN4sWd3LVbHugnu5phPNUkr0C0e07c26vcDT2EPB2rUbc24bPZ8Tclmzz8JmZ-Z0dnVwuJAfz30wXXRDwm3BdmwZGV-t1jsVQFszFgYd35bIo1GGowPVgrAxeZIh4wjX95J_1gLSSQsFjz46CaF8hzyKh264rXRLl7WIixA0tVc8T4JPasMuxR3wEX_rpFJ1CS7qxsglEPY7tFy885pUUHGaUbI0J1cGqvVs3y0JyKBtsOYDbRFXd2JwN7dwHs_Noh0-qv-7u8JHJ2AHMO4DY6qFJadrt9b557XRzulknYzCjV8uF_Z8vUc7JWjACozIAjQ7DoXeeDgMhxIc5Yuvtq-pPUKpyrGyKaloyHFXr7gBM14AVxme0Tw1te-8na7TGgMmN_CNUSMemCHmZlaTZyB0ldkw7-udZKKmSxSKeE6yIIccqyteVkUpIScG_jqfVgy_NmPMB7UidWDZr4Pk-gTwKtpEwvzHPXJ-qDMTQXDj7s-TMc5gKhEVZE1AJzx4O2P2B6-zmvkG4ENviuAeFffJkOsQNCq2qBPcP8n3JO-Gk4Hq02ANwVGuqzKrlMF9bdjIFdNThNA5hGsyDM-ONnbNEMs9XpqmBTc5eC6y7sN_Orp0cXAOdzQtre7JMzhtPQNasiW8FCESQVAWfjrZEtuPgCQDrNzGwFO1YcZENUuS22hYoD2DhFG3uHM6_FX0jn51qJDPspJsMjgUU7a8QnCxJuee4lyyTtE4NMbo2pYldrI6XIuoRKshPy_fPa9xtGv0cVLG5uIkgE5MTX5sg3msuEK-xN7KKwmZe4Jh-t5KMmfkPvX8gffdkhzXQwvQrcCLms_MsTTYkQgg97bQlAIsq6a9DDrJKfkI4QMLh6KmwKiaAT4YHUcenvKfMOWyskluJsPH6kUeI0WD8TLyD3TDjLZbOdrxwbxxnoPmuB7jvN7H6fw0dOg3fWUDh1hJd8vhrc10EJpF-j834soTJ2cCarp6MB6zfaKkhPsrl1ZF-VCMuklr__5pnsf4KgUIWGFLNrQVl1LUuqGt-0XClZRmLzJnJbs0iJSmiYO7fdD_uRmqLW1Xkpl-FJnY8IBXF74YeAca_qaqXR_FNOQnsQeilhHaOYCvHNds76mHJ0WQNhPik70GzLN57JqZcYE1Q1095d7kNudhQNJZ6erYtD6yuIcGPyFI6LenhgOqfVghmKqjO1lzD1Nrczd8rz6hQlac6jsrclgYBgBCI9fs_Y5oEirYFrGe24s9Wm-yXlfErNskA4x4U8EQYtmsADmp7FuQOiLWOYztiavRu8Q7FCSAHb2JvkrnZBCcHNPcph5khxDWp-UKUfePpU71kTOft0DQzwHBmDgn1l4YNkf6RmtGEAoZe6yFgezqt5BNu5khbABrBjKOwvRwqsO_5k5mWVymGVTnEiIbfdxhn5DiKPgwPSU5NWLn5Fq2hFKyCrtO535lTVq1mGUXxOcYNDJMHw-bGvNJt1PJgZgnOx8wC2VButllz1HlVj6LKNPensQ_31bWoRPTJMeH_v6yiL769dLDs-ZX5Z9X9JpjjhV8SYqzwFyuz-d0iz8eJ5m5h2Qyh2xK9ZOeqnyFPOPaBO4ElAzIQxP4BkC8xEu6EkKsbo9pKLaQoCTvrfv6_4UraPy11f3uMblqEsvCTjxSNcWk1L_UE0CeqehEA-cRLFgO38A_Nv8fALC4TiZifqEQVlnTEIisWPiP0nYdUPZAGWZDOiysiVME2yvPxK2e3NBi9L3q-H5bIWqYkYWujkgvGE5LO3-BH74l_B9SiQyTnCkS89Q3S1mrKrcO4ufOg6enoss24Z7hlg70pN0GhkISsEBLRrkEepHsZKYgWD2BVkDZ3TQ8ncgR_6po1NR07JsOhLxN1YyxLa2DDHbG3SgzbPbDyw49aLBAaipXgJt6GNhnILaMGnHYMxWWKd3GHL1AT3nj1FcJq2zpJ6DzfE2TbVscOi7uz7221A-L-0ENXsi99A68rAq9l4HTQIvDStB_1rHf3aY4O1tnL9vGOOwWTH24DA4SGb8_PzOTsw6XGRhW615SBsAwTJzUIpTu5cLcizHYiOAn7qhz2Hm5cNXwb2TlgCM-pvqYbuvkSGVWULMc1wyZtjZCe0YSANB_EqYi9a7G802p131UbBYkYustZwIKtUg8ZLE5CxC_RQaMIwoeTjNFDv1ySdYIVIsYUaBUHfjWXSghGu1_v2kAQU5v3JhSsreIzngQhJQgmhEnqvbQPTDtIBj1OKbdzOKO9pjyPTbX5uqV2bdb6aXZMr6uHjBC8vP3MivslrGjY3xIwD3Fmtze_6ZyOE3VURbXu9sLPaNdm7IdLeFvi5zcxXi6pNBrFAzdFhLRRPtzsWBxMaoQIzkR5kdCemolfWfvyftZQ4lyzgVneuqOT32LlHN5J4fVeyPs3lOcP5YYe8P84cdljKm0RJ8q9fMozjr787nRgl-gC2Bgc5cU7XaXfC7sofPxfzKOG0hquTn2JrXQEHN8owMgTGU67gD7DAbBLx0IeBPYMtAApRPv7V8uIHKkTLIJT4mCAFP9oDIaPeK5m5KUumnbGWE8W1WpRt3cSrTNh6BMsbYpArLJuzALqQlaeiN1hc2SNfnB70c8nO_8NsEAU1LWaz-hoWvSBL_pepQ7GKjGpguz-Kr5OhkpQYz6wKx6Z8uv-hUndQ9L2VjrmcxhkrPg7V6d42U4W7-8qZh9AzwhW0SIOgNSNaBCtat3guyDaYVTdZeqtPshH5QKnY33M9tBi_XGyocG1CSfYG1aI40jZq_79bwk8Jem3QSK9Jp4rkoSeQwHMjzvwEXsh_ogIcNDcSMKTs8ZikHG02kBILtCfCWuOm9UNM6jfACgkY2HMu17MFDjY0YsvvhikgEgPrAysvJqkUy1kb6WE2Vri3hCLQv2brmKGaz1blZfZAzr_fL-0NUMGs_LWyAYZ1ylWP724nR9E1JrlVoM5zH1ZnxZM3wSlFFcu1Jd41QN19kLOs5Re_kolwRiHBdp61N-FqswYLDbWp58DAep2vVN-0XG_6oi5Wn58dE8JfUSphTCk8TySXb8a9AnLOXYRMTs_bTkUKCIb30Up36A9Q3zTXTTrvsxIBweyHagh064dW1XZ9Eb60QsmOcQw0-SUCOjIpwSfdQHxH9IKQM1YRg3cT018aplcTNkmS2r3GzaWN_YBujcMVXqkR-qiK0YDkY1_vDMWrGIeWNlfhkeob3WAiXKYtvcmL4_iLMIq-9JoVZwdzs4oDfYr6HxEWRKkfXzooR5B695e5z4b12Dp1V0dYgIF_j5stAGeQit2D9LXKat5pawbmpZ3htvQOX5fTD9_k5WkfCE56kG1z8D-tHJc5JxYvr47xDlZKHZP7piTB8ipK3FUOJLKhouPsUyhLPI_T83Sm5yha3MSb621ia3V9y0zGoiQspzArwJb_b3Ck3cNGc0Ljlk4vMCnDscs4oqsc8Fb4tN5jh2O48RM7qF9zdb8gKNRvI5MjKpwE6xpextS2_-lOkw_RhLHM_LcUYgfyVJTKgQ5q8l-_tvcblt6taZ4wpSSdMF7_vw_XTruAbhhI1YwSKMcylALoOxQCHYRZa_1Tj0bNjulrYlBbymSx5Q5EiBOIC93JaXvYwFy9Tt9Et09MIkLkW3E7FgaW39UjXqK4Z-1gB0BhevG1bzDCLrlacJW48Jf8-2gou-KnbZEe_eyBlogzW9Dk2wG48ny3EmQaFZI3zIMaB-AEGDWn1AzvaVtfWbsRwjuIr0soKWnwlszUSmkLaHOdhhewxR3MUxh_9NxtLmYzXjICpQdNziNCbWjuaxC1QtRecSp9kOZHSwQ5Gy3LYOItOP-eABn8fmYU0UTvPp4mIvdKWME3KQeoA2jtRX8E2crLQkFQ6Flu5UQ6E48017H4WWHZuLP04vdHPzMAJPif3vuxYrkN3yhNS5oj102qNByRxm3dXFYMcMgL6ClU7ISHozTkDdkNY3czZi_14YZLeLY_nd6xZO3WWe1KAGMx-giaIrc6bX9cAlmsbBQnwZ3C8lAUM-JqRd_EypWe7WtrG3KQRs73qkFgFetkPuxoRReoJ6gp4A-cGYq_uJ3uEx7Qi5rpRRjyqhSNypfTQYveUmuEWIvoUnYzZP2wTA73UYlsnafpoafT0-hjQLVmtPN52w3aSLnqovUM4UYjORJW2Wd-XRaRkGFuIxPiqa_kUrlwRl_VnUc69pIr0zFWRQnSAxAr-EqSIFD_XVA6aPyCkepSYhlodIJ9TFRM5aNYO6Cg_QuxfhryqxxjXufxecqqMCcntWWAb8HOMMetlaCDmTh_yifo_dWwvFqT6d7TzAbKGLEV_E="}
+Tool:
+```yaml
+id: call_600d546ed64b4a13a8cb72c04210f550
+tool: ast_retrieve
+arguments:
+  outline:
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rust/src/engine/test/rust_ast_server.rs
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust/rust-check.toml
+    ids:
+    - 7cxfek|RDGYH3
+  reason: Ich verifiziere die konkrete Knoten-ID und dass die Testdatei nicht von der Architekturprüfung ausgenommen ist.
+```
+/call call_600d546ed64b4a13a8cb72c04210f550
+ToolResult:
+```yaml
+id: call_600d546ed64b4a13a8cb72c04210f550
+result:
+  outline:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust/src/engine/test/rust_ast_server.rs
+      nodes:
+      - id: bsioVH|wG4deA
+        excert: use std::fs;
+      - id: persist_checks_the_rendered_candidate_before_writing
+        excert: "fn persist_checks_the_rendered_candidate_before_writing() {"
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust/rust-check.toml
+      nodes:
+      - id: 7cxfek|RDGYH3
+        type: pair
+        code: "excluded_paths = [\"src/generated\"]"
+```
+Result Stats: id=901190355, total: 44168, in: 1874, out: 182, read: 42112, total: 0
+Führe diesen `mcp.ast_edit`-Call aus. Er versucht, einen syntaktisch gültigen `use`-Import **nach** einer Testfunktion einzufügen. Das verletzt die Regel `import-header`.
+
+```json
+{
+  "reason": "Verify that the architecture check rejects an import after a function.",
+  "insert": [
+    {
+      "path": "/home/user/xyan/xy.ai.workbench/ast-engines/rust/src/engine/test/rust_ast_server.rs",
+      "id": "persist_checks_the_rendered_candidate_before_writing",
+      "position": "after",
+      "source": "use std::path::PathBuf;"
+    }
+  ]
+}
+```
+
+**Erwartung:** Die Fehlermeldung enthält `[import-header]`, und die Datei bleibt unverändert. Ich habe den Call nicht ausgeführt.
+Führe den Call aus.
+Result Stats: id=1625379492, total: 44263, in: 271, out: 88, read: 43904, total: 0
+Tool:
+```yaml
+id: call_d3e53a90d7f34381abaf4545533bd64a
+tool: ast_edit
+arguments:
+  insert:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust/src/engine/test/rust_ast_server.rs
+    id: persist_checks_the_rendered_candidate_before_writing
+    position: after
+    source: use std::path::PathBuf;
+  reason: Verify that the architecture check rejects an import after a function.
+```
+/call call_d3e53a90d7f34381abaf4545533bd64a
+ToolResult:
+```yaml
+id: call_d3e53a90d7f34381abaf4545533bd64a
+result:
+  insert:
+    errors:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust/src/engine/test/rust_ast_server.rs
+      id: persist_checks_the_rendered_candidate_before_writing
+      error: |-
+        architecture check rejected edit:
+        /home/user/xyan/xy.ai.workbench/ast-engines/rust/src/engine/test/rust_ast_server.rs:37 [import-header] declare imports in the file header
+```
+Das sieht sehr gut aus, danke
+Result Stats: id=1667058078, total: 44406, in: 990, out: 24, read: 43392, total: 0
+Gern! Der Live-Test hat die erwartete Ablehnung mit `[import-header]` bestätigt.
