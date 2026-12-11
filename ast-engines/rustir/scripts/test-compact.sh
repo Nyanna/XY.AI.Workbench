@@ -19,7 +19,18 @@ work="$(mktemp -d "$DUMP_DIR/cargo-test-XXXXXX")" || exit 2
 out="$work/stdout.txt"
 err="$work/stderr.txt"
 
-cargo test --quiet "$@" >"$out" 2>"$err"
+checker="../rust-check"
+arch_report="$work/architecture.txt"
+cargo run --quiet --manifest-path "$checker/Cargo.toml" --target-dir "$checker/.bin" -- . >"$arch_report" 2>&1
+rc=$?
+if [ "$rc" -ne 0 ]; then
+    echo "Architecture check failed; Resident tests were not run."
+    head -n "$MAX_LINES" "$arch_report"
+    echo "Full details: $arch_report"
+    exit "$rc"
+fi
+
+cargo test --quiet --target-dir .bin "$@" >"$out" 2>"$err"
 rc=$?
 
 # Counters from all "test result:" lines (lib, bins, integration tests, doctests)

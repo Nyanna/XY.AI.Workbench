@@ -1,5 +1,6 @@
 /src
 /connector/src
+/ast-engines/rust
 /ast-engines/rustir
 /ast-engines/rustir-driver
 /ast-engines/rust-check
