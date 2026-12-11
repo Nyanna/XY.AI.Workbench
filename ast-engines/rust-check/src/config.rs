@@ -65,15 +65,19 @@ impl Config {
     pub fn load(project: &Path) -> Result<Self, Box<dyn std::error::Error>> {
         let path = project.join("rust-check.toml");
         match fs::read_to_string(&path) {
-            Ok(text) => {
-                toml::from_str(&text)
-                    .map_err(|error| format!("{}: {error}", path.display()).into())
-            }
+            Ok(text) => Self::parse(&path, &text),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
                 Ok(Self::default())
             }
             Err(error) => Err(format!("{}: {error}", path.display()).into()),
         }
+    }
+    pub(crate) fn parse(
+        path: &Path,
+        source: &str,
+    ) -> Result<Self, Box<dyn std::error::Error>> {
+        toml::from_str(source)
+            .map_err(|error| format!("{}: {error}", path.display()).into())
     }
     pub(crate) fn validate(&self) -> Result<(), Box<dyn std::error::Error>> {
         for path in &self.excluded_paths {
@@ -113,7 +117,11 @@ impl Config {
         name == self.cfg_test_directory.as_str()
             || self.test_directories.iter().any(|directory| name == directory.as_str())
     }
-    pub(crate) fn layer_layout(&self, root: &Path) -> Option<LayerLayout<'_>> {
+    pub(crate) fn layer_layout(
+        &self,
+        root: &Path,
+        candidate: Option<&Path>,
+    ) -> Option<LayerLayout<'_>> {
         let configured = self.layers.as_ref().and_then(|layers| layers.ordered.as_ref());
         let ordered: Vec<_> = match configured {
             Some(names) => names.iter().map(String::as_str).collect(),
@@ -136,7 +144,11 @@ impl Config {
             .as_ref()
             .and_then(|layers| layers.entry_file.as_deref())
             .unwrap_or_else(|| {
-                if !root.join("lib.rs").is_file() && root.join("main.rs").is_file() {
+                let is_file = |name| {
+                    let path = root.join(name);
+                    candidate == Some(path.as_path()) || path.is_file()
+                };
+                if !is_file("lib.rs") && is_file("main.rs") {
                     Path::new("main.rs")
                 } else {
                     Path::new("lib.rs")

@@ -1,8 +1,5 @@
 - IR converter fixup: offentliche schnittstelle pubcrate irgendwo sicher für IR configurieren
 
-- bereits im AST edit prüfbar, integrieren in ast-rust
-	- lib soll dateiweise basieren
-
 Cleanup:
 - Methoden per script finden die nur von tests und nicht im code aufgerufen werden
 - profiling läuft wohl nicht der profile, schnelle profilierung probieren

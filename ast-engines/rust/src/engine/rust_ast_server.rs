@@ -71,10 +71,36 @@ impl RustAstServer {
         })
     }
     fn persist(&self, resolved: Resolved) -> AstResult<String> {
-        match resolved.path {
-            Some(path) => self.cache.save(&path, resolved.file),
-            None => Ok(rust_ast_engine::print_file(&resolved.file)),
+        let source = rust_ast_engine::print_file(&resolved.file);
+        let Some(path) = resolved.path else {
+            return Ok(source);
+        };
+        let findings = rust_check::check_file_candidate(&path, &source)
+            .map_err(|error| {
+                AstEngineException::new(
+                    Kind::Syntax,
+                    format!("architecture check failed: {error}"),
+                )
+            })?;
+        if !findings.is_empty() {
+            let details = findings
+                .iter()
+                .map(|finding| {
+                    format!(
+                        "{}:{} [{}] {}", finding.file.display(), finding.line, finding
+                        .rule, finding.message
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+            return Err(
+                AstEngineException::new(
+                    Kind::Syntax,
+                    format!("architecture check rejected edit:\n{details}"),
+                ),
+            );
         }
+        self.cache.save(&path, source)
     }
     fn find(&self, file: &syn::File, node_id: &str) -> AstResult<AddressableNode> {
         let located = node_locator::locate_all(file);
@@ -381,3 +407,6 @@ impl AppendInfoNodesValidateServer for RustAstServer {
         response
     }
 }
+#[cfg(test)]
+#[path = "test/rust_ast_server.rs"]
+mod tests;

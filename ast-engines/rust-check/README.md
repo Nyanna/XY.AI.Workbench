@@ -43,6 +43,10 @@ ordered = ["core", "domain", "application"]
 
 Diagnostics go to stderr with path, line and rule name. Exit status: `0` clean, `1` findings, `2` configuration, usage, or I/O error. Tests and other Rust callers can use `rust_check::check_project` to inspect structured diagnostics directly.
 
+## AST edits
+
+The AST editor uses `rust_check::check_file_candidate` before writing. The nearest ancestor `rust-check.toml` enables the check and defines the project root. With no configuration file, edits are not architecture-checked. The checker applies file rules to the rendered candidate at its intended path; it does not read other Rust sources or run project-wide rules.
+
 ## Adding a rule
 
 1. Add one file in `src/rules/` and implement the shared `Rule` trait from `src/rule.rs`.

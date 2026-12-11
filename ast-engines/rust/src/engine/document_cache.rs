@@ -92,15 +92,14 @@ impl DocumentCache {
             );
         Ok(Entry { file, source })
     }
-    /// Serialises `file`, writes it to `path` and refreshes the cache entry from that text.
-    pub fn save(&self, path: &Path, file: syn::File) -> AstResult<String> {
-        let source = rust_ast_engine::print_file(&file);
+    /// Writes `source` to `path` and refreshes the cache entry from that text.
+    pub fn save(&self, path: &Path, source: String) -> AstResult<String> {
+        let normalized = rust_ast_engine::parse_file(&source)?;
         std::fs::write(path, &source)
             .map_err(|e| AstEngineException::new(
                 Kind::Syntax,
                 format!("cannot write {}: {}", path.display(), e),
             ))?;
-        let normalized = rust_ast_engine::parse_file(&source)?;
         let meta = std::fs::metadata(path)
             .map_err(|e| AstEngineException::new(
                 Kind::Syntax,
@@ -129,7 +128,7 @@ impl DocumentCache {
             );
         Ok(source)
     }
-		#[allow(dead_code)]
+    #[allow(dead_code)]
     pub fn invalidate(&self, path: &Path) {
         self.entries.lock().unwrap().remove(&path.to_string_lossy().into_owned());
     }

@@ -2,6 +2,7 @@
 - in Outline topics und prompt filtern und selektieren und damit eine neue session eröffnen können
 	- modus von bracnhing in derselben sessiopn
 	- archive from here feature lagert ab punkt aus in nebengelagerte prompr datei
+	- Session branching: extrakt to session splittet ab cursor offset in neue datei, neue datei beginnt mit einem special include tag, der die alte session datei included und deren dateiname für die cache session ID nimmt. Unit test sicher seession ID persistenz (processor)
 	
 - MCPC Memorry analyse und AST Lazy eviction für alle engines
 - MCP Proxy für rustrover dynamisch anlegen können mit allen zielparametern wie script

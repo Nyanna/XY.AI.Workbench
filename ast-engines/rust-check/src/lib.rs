@@ -6,6 +6,5 @@ mod registry;
 mod rule;
 mod rules;
 mod syntax;
-
 pub use crate::diagnostic::Diagnostic;
-pub use crate::engine::check_project;
+pub use crate::engine::{check_file_candidate, check_project};
