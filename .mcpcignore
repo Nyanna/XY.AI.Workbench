@@ -2,6 +2,7 @@
 /connector/src
 /ast-engines/rustir
 /ast-engines/rustir-driver
+/ast-engines/rust-check
 /mcpc
 /rag
 /test

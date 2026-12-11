@@ -1,4 +1,3 @@
 /src
-/model
 /tests
-/third_party
+rust-check.toml

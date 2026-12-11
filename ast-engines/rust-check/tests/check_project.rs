@@ -1,30 +1,20 @@
 use std::fs;
 use std::path::Path;
-use std::process::{Command, Output};
-
+use rust_check::{check_project, Diagnostic};
 use tempfile::tempdir;
-
+use std::process::{Command, Stdio};
 fn write(root: &Path, file: &str, source: &str) {
     let path = root.join(file);
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     fs::write(path, source).unwrap();
 }
-
-fn run(root: &Path) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_rust-check"))
-        .arg(root)
-        .output()
-        .unwrap()
+fn assert_rules(findings: &[Diagnostic], expected: &[&str]) {
+    let mut actual: Vec<_> = findings.iter().map(|finding| finding.rule).collect();
+    actual.sort_unstable();
+    let mut expected = expected.to_vec();
+    expected.sort_unstable();
+    assert_eq!(actual, expected, "{findings:#?}");
 }
-
-fn violations(root: &Path) -> String {
-    let output = run(root);
-    let stderr = String::from_utf8(output.stderr).unwrap();
-    assert_eq!(output.status.code(), Some(1), "{stderr}");
-    assert!(!stderr.contains("rust-syntax"), "{stderr}");
-    stderr
-}
-
 #[test]
 fn checks_matching_test_footers_and_ignores_comments_strings_and_macro_templates() {
     let project = tempdir().unwrap();
@@ -47,13 +37,7 @@ mod tests;
 "##,
     );
     write(root, "code/checks/feature.rs", "#[test]\nfn example() {}\n");
-    let output = run(root);
-    assert!(
-        output.status.success(),
-        "{}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-
+    assert!(check_project(root).unwrap().is_empty());
     write(
         root,
         "code/checks/helpers/nested.rs",
@@ -71,34 +55,44 @@ mod tests;
         "code/misplaced.rs",
         "#[cfg(test)]\n#[path = \"checks/misplaced.rs\"]\nmod tests;\nfn after_footer() {}\n",
     );
-    write(
-        root,
-        "code/checks/misplaced.rs",
-        "#[test]\nfn example() {}\n",
-    );
-    let findings = violations(root);
-    assert_eq!(findings.matches("nested-test-cfg").count(), 2, "{findings}");
-    assert_eq!(
-        findings.matches("test-module-footer").count(),
-        3,
-        "{findings}"
+    write(root, "code/checks/misplaced.rs", "#[test]\nfn example() {}\n");
+    assert_rules(
+        &check_project(root).unwrap(),
+        &[
+            "nested-test-cfg",
+            "nested-test-cfg",
+            "test-module-footer",
+            "test-module-footer",
+            "test-module-footer",
+        ],
     );
 }
-
 #[test]
 fn checks_configured_layer_order_grouped_reexports_and_relative_paths() {
     let project = tempdir().unwrap();
     let root = project.path();
-    write(root, "rust-check.toml", "[layers]\nordered = ['low', 'middle', 'high']\ncontiguous_directories = true\nentry_file = 'lib.rs'\n");
+    write(
+        root,
+        "rust-check.toml",
+        "[layers]\nordered = ['low', 'middle', 'high']\ncontiguous_directories = true\nentry_file = 'lib.rs'\n",
+    );
     write(root, "src/lib.rs", "mod low;\n");
-    write(root, "src/low/api.rs", "pub use crate::{low::X, high::Y};\nfn f() { super::super::high::go(); }\n#[cfg(test)] fn ignored() { crate::high::go(); }\n");
+    write(
+        root,
+        "src/low/api.rs",
+        "pub use crate::{low::X, high::Y};\nfn f() { super::super::high::go(); }\n#[cfg(test)] fn ignored() { crate::high::go(); }\n",
+    );
     write(root, "src/high/api.rs", "use crate::low::X;\n");
-    let findings = violations(root);
-    assert_eq!(findings.matches("layer-direction").count(), 2, "{findings}");
-    assert!(findings.contains("layer-directories"), "{findings}");
-    assert!(findings.contains("layer-declarations"), "{findings}");
+    assert_rules(
+        &check_project(root).unwrap(),
+        &[
+            "layer-declarations",
+            "layer-directories",
+            "layer-direction",
+            "layer-direction",
+        ],
+    );
 }
-
 #[test]
 fn checks_aliases_public_signatures_and_non_leaf_items() {
     let project = tempdir().unwrap();
@@ -124,11 +118,7 @@ no_compile_time_assertions = true
         "mod child;\npub use crate::api::export;\nfn implementation() {}\n",
     );
     write(root, "src/branch/child.rs", "\n");
-    write(
-        root,
-        "src/helpers.rs",
-        "const _: () = ();\nconst_assert!(true);\n",
-    );
+    write(root, "src/helpers.rs", "const _: () = ();\nconst_assert!(true);\n");
     write(root, "src/interop.rs", "pub fn exempt(_: Internal) {}\n");
     write(
         root,
@@ -141,14 +131,85 @@ pub(crate) fn private(_: Internal) {}
 pub fn body_only() { let _: Option<Internal> = None; }
 "#,
     );
-    let findings = violations(root);
-    assert_eq!(findings.matches("import-alias").count(), 3, "{findings}");
-    assert_eq!(findings.matches("public-api").count(), 2, "{findings}");
-    assert_eq!(findings.matches("non-leaf").count(), 1, "{findings}");
-    assert_eq!(findings.matches("file-name").count(), 1, "{findings}");
-    assert_eq!(
-        findings.matches("compile-time-assertion").count(),
-        2,
-        "{findings}"
+    assert_rules(
+        &check_project(root).unwrap(),
+        &[
+            "compile-time-assertion",
+            "compile-time-assertion",
+            "file-name",
+            "import-alias",
+            "import-alias",
+            "import-alias",
+            "non-leaf",
+            "public-api",
+            "public-api",
+        ],
     );
+}
+#[test]
+fn reports_syntax_errors_without_running_file_rules_on_invalid_sources() {
+    let project = tempdir().unwrap();
+    let root = project.path();
+    write(root, "rust-check.toml", "forbidden_file_stems = ['helpers']\n");
+    write(root, "src/helpers.rs", "fn broken( \n");
+    write(root, "src/nested/helpers.rs", "fn valid() {}\n");
+    let findings = check_project(root).unwrap();
+    assert_rules(&findings, &["rust-syntax", "file-name"]);
+    assert_eq!(findings[0].file, root.join("src/helpers.rs"));
+    assert_eq!(findings[0].line, 1);
+    assert_eq!(findings[1].file, root.join("src/nested/helpers.rs"));
+}
+#[test]
+fn checks_for_the_configured_entry_in_each_source_root() {
+    let project = tempdir().unwrap();
+    let root = project.path();
+    write(
+        root,
+        "rust-check.toml",
+        "source_roots = ['first', 'second']\n[layers]\nordered = ['low']\nentry_file = 'lib.rs'\n",
+    );
+    write(root, "first/lib.rs", "mod low;\n");
+    write(root, "first/low/item.rs", "fn item() {}\n");
+    write(root, "second/other.rs", "fn other() {}\n");
+    let findings = check_project(root).unwrap();
+    assert_rules(&findings, &["layer-declarations"]);
+    assert_eq!(findings[0].file, root.join("second/lib.rs"));
+}
+#[test]
+fn validates_rule_configuration_before_reading_sources() {
+    let project = tempdir().unwrap();
+    let root = project.path();
+    for (config, expected) in [
+        (
+            "cfg_test_directory = 'nested/tests'",
+            "cfg_test_directory must be a single directory name",
+        ),
+        (
+            "[layers]\nordered = ['low', 'low']",
+            "layers.ordered must contain distinct layer names",
+        ),
+    ] {
+        write(root, "rust-check.toml", config);
+        assert_eq!(check_project(root).unwrap_err().to_string(), expected);
+    }
+}
+#[test]
+fn cli_distinguishes_clean_projects_findings_and_errors() {
+    let project = tempdir().unwrap();
+    let root = project.path();
+    let exit_code = || {
+        Command::new(env!("CARGO_BIN_EXE_rust-check"))
+            .arg(root)
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .unwrap()
+            .code()
+    };
+    write(root, "src/lib.rs", "fn valid() {}\n");
+    assert_eq!(exit_code(), Some(0));
+    write(root, "src/lib.rs", "fn broken(\n");
+    assert_eq!(exit_code(), Some(1));
+    write(root, "rust-check.toml", "source_roots = []\n");
+    assert_eq!(exit_code(), Some(2));
 }
