@@ -68,6 +68,9 @@ public class AIRuleScanner implements ITokenScanner {
 			new Color(Display.getCurrent(), new RGB(200, 200, 200)), null, SWT.NONE);
 	private static final TextAttribute COMMENT_DARK_ATTR = new TextAttribute(
 			new Color(Display.getCurrent(), new RGB(130, 130, 130)), null, SWT.NONE);
+	private static final TextAttribute COMMENT_WARN = new TextAttribute(
+			Display.getCurrent().getSystemColor(SWT.COLOR_BLACK),
+			Display.getCurrent().getSystemColor(SWT.COLOR_YELLOW), SWT.BOLD);
 	private static final TextAttribute SPACER_ATTR = new TextAttribute(
 			Display.getCurrent().getSystemColor(SWT.COLOR_BLACK),
 			new Color(Display.getCurrent(), new RGB(200, 200, 200)), SWT.BOLD);
@@ -97,6 +100,7 @@ public class AIRuleScanner implements ITokenScanner {
 		IToken greyToken = new Token(GREY_ATTR);
 		IToken commentToken = new Token(COMMENT_ATTR);
 		IToken commentDarkToken = new Token(COMMENT_DARK_ATTR);
+		IToken commentWarn = new Token(COMMENT_WARN);
 		IToken spacerToken = new Token(SPACER_ATTR);
 		IToken normal = new Token(new TextAttribute(c, null, SWT.NORMAL));
 		IToken bold = new Token(new TextAttribute(c, null, SWT.BOLD));
@@ -138,6 +142,7 @@ public class AIRuleScanner implements ITokenScanner {
 		register(Elements.Agent.TOKEN_STATS, new PrefixLineRule(ProtocolParser.TOKEN_STATS, commentDarkToken));
 		register(Elements.Agent.SYSTEM_INIT, new PrefixLineRule(ProtocolParser.SYSTEM_INIT, agentToken));
 		register(Elements.Agent.RESULT, new PrefixLineRule(AIAnswer.RESULT, agentToken));
+		register(Elements.Basics.LINE_COMMENT, new PrefixLineRule(IEditorInterface.LINE_COMMENT + " warning:", commentWarn));
 		register(Elements.Basics.LINE_COMMENT, new PrefixLineRule(IEditorInterface.LINE_COMMENT, commentToken));
 
 		// block: fenced code, only valid inside a ScriptBlock
