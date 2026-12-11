@@ -31,6 +31,7 @@ fn rewrite(
     layout: &Layout,
     object: &Object,
     exposure: Exposure,
+    external_bindings: &BTreeSet<&str>,
 ) -> Option<Rewritten> {
     let file = syn::parse_file(&object.body).ok()?;
     let source = Source::new(&object.body);
@@ -38,7 +39,16 @@ fn rewrite(
     let no_aliases = BTreeSet::new();
     let module_aliases = project.module_aliases.get(&object.name).unwrap_or(&no_aliases);
     edits
-        .extend(path_edits(&file, &source, layout, &project.qualifiers, module_aliases));
+        .extend(
+            path_edits(
+                &file,
+                &source,
+                layout,
+                &project.qualifiers,
+                module_aliases,
+                external_bindings,
+            ),
+        );
     Some(Rewritten {
         text: apply_edits(&object.body, edits),
         public: exposure == Exposure::Public,
@@ -57,9 +67,15 @@ pub fn module_source(
     object: &Object,
     entry: bool,
 ) -> ModuleSource {
-    let header = use_block(project, layout, object);
+    let (header, external_bindings) = use_block(project, layout, object);
     let exposure = exposure_of(incoming, object, entry);
-    let (body, public) = match rewrite(project, layout, object, exposure) {
+    let (body, public) = match rewrite(
+        project,
+        layout,
+        object,
+        exposure,
+        &external_bindings,
+    ) {
         Some(rewritten) => (rewritten.text, rewritten.public),
         None => (object.body.clone(), false),
     };

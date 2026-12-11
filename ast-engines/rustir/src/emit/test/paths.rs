@@ -34,6 +34,7 @@ fn rewrite_with(source: &str, aliases: &[&str]) -> String {
         &Layout::new(&table, &BTreeMap::new()),
         &qualifiers,
         &aliases,
+        &BTreeSet::new(),
     );
     apply_edits(source, edits)
 }

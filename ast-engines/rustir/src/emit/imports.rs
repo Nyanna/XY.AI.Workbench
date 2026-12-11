@@ -27,14 +27,22 @@ fn is_member(project: &Project, name: &str) -> bool {
             .get(name)
             .is_some_and(|object| object.kind == ObjectKind::Impl)
 }
-pub fn use_block(project: &Project, layout: &Layout, object: &Object) -> String {
-    let lines = use_lines(project, layout, object);
+pub fn use_block<'a>(
+    project: &Project,
+    layout: &Layout,
+    object: &'a Object,
+) -> (String, BTreeSet<&'a str>) {
+    let (lines, external_bindings) = use_lines(project, layout, object);
     if lines.is_empty() {
-        return String::new();
+        return (String::new(), external_bindings);
     }
-    format!("{}\n\n", lines.join("\n"))
+    (format!("{}\n\n", lines.join("\n")), external_bindings)
 }
-pub fn use_lines(project: &Project, layout: &Layout, object: &Object) -> Vec<String> {
+fn use_lines<'a>(
+    project: &Project,
+    layout: &Layout,
+    object: &'a Object,
+) -> (Vec<String>, BTreeSet<&'a str>) {
     let internal: BTreeSet<&str> = object
         .dependencies
         .iter()
@@ -79,7 +87,7 @@ pub fn use_lines(project: &Project, layout: &Layout, object: &Object) -> Vec<Str
         })
         .collect();
     lines.extend(aliased);
-    let external: BTreeSet<String> = object
+    let external: BTreeSet<_> = object
         .dependencies
         .iter()
         .filter(|path| path.contains("::") && !path.starts_with("crate::"))
@@ -88,10 +96,14 @@ pub fn use_lines(project: &Project, layout: &Layout, object: &Object) -> Vec<Str
             local_name(path)
                 .map_or(true, |local| local != object.name && !internal.contains(local))
         })
-        .map(|path| format!("use {path};"))
+        .map(|path| (format!("use {path};"), local_name(path)))
         .collect();
-    lines.extend(external);
-    lines
+    let mut external_bindings = BTreeSet::new();
+    for (line, binding) in external {
+        lines.push(line);
+        external_bindings.extend(binding);
+    }
+    (lines, external_bindings)
 }
 #[cfg(test)]
 #[path = "test/imports.rs"]

@@ -166,17 +166,30 @@ build_driver() {
 collect_edges() {
     step 3 "running the compiler over $PACKAGE with toolchain $TOOLCHAIN"
     rm -f "$EDGES_FILE"
+
+    local stderr_log rc=0
+    stderr_log=$(mktemp "$OUT_DIR/collect-edges-stderr.XXXXXX") || return
     (
         # cargo locates the enclosing workspace from any directory below it
-        cd "$SOURCE_DIR"
+        cd "$SOURCE_DIR" || exit $?
         export CARGO_TARGET_DIR="$OUT_DIR/workspace-target"
-        cargo "+$TOOLCHAIN" clean --quiet -p "$PACKAGE"
+        cargo "+$TOOLCHAIN" clean --quiet -p "$PACKAGE" || exit $?
         RUSTC_WORKSPACE_WRAPPER="$DRIVER_BIN" \
         RUSTIR_OUT="$EDGES_FILE" \
         RUSTIR_PREFIX="$PREFIX" \
         RUSTFLAGS="$RUSTFLAGS_VALUE" \
             cargo "+$TOOLCHAIN" check -p "$PACKAGE" "${CARGO_ARGS[@]}"
-    )
+    ) 2>"$stderr_log" || rc=$?
+
+    if [ -s "$stderr_log" ] || [ "$rc" -ne 0 ]; then
+        { printf 'Compiler stderr (up to 15 final lines; full log: %s):\n' "$stderr_log"
+          tail -n 15 -- "$stderr_log"
+        } >&2 || :
+    else
+        rm -f -- "$stderr_log"
+    fi
+    [ "$rc" -eq 0 ] || return "$rc"
+
     [ -s "$EDGES_FILE" ] \
         || die "the driver wrote no edges to $EDGES_FILE"
 }

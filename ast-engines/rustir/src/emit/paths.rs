@@ -9,6 +9,7 @@ struct PathRewriter<'a> {
     layout: &'a Layout,
     qualifiers: &'a BTreeSet<String>,
     module_aliases: &'a BTreeSet<String>,
+    external_bindings: &'a BTreeSet<&'a str>,
     edits: Vec<Edit>,
 }
 impl PathRewriter<'_> {
@@ -18,7 +19,8 @@ impl PathRewriter<'_> {
     }
     fn rewrite(&self, idents: &[Ident]) -> Option<Edit> {
         let first = idents.first()?;
-        if !self.is_relative(&first.to_string()) {
+        let root = first.to_string();
+        if self.external_bindings.contains(root.as_str()) || !self.is_relative(&root) {
             return None;
         }
         let mut target = None;
@@ -82,6 +84,11 @@ impl<'ast> Visit<'ast> for PathRewriter<'_> {
         visit::visit_macro(self, mac);
     }
     fn visit_item_use(&mut self, item: &'ast ItemUse) {
+        if let UseTree::Path(step) = &item.tree {
+            if self.external_bindings.contains(step.ident.to_string().as_str()) {
+                return;
+            }
+        }
         let internal = leading_module(&item.tree)
             .is_some_and(|name| self.is_relative(&name));
         if !internal {
@@ -135,12 +142,14 @@ pub fn path_edits(
     layout: &Layout,
     qualifiers: &BTreeSet<String>,
     module_aliases: &BTreeSet<String>,
+    external_bindings: &BTreeSet<&str>,
 ) -> Vec<Edit> {
     let mut rewriter = PathRewriter {
         source,
         layout,
         qualifiers,
         module_aliases,
+        external_bindings,
         edits: Vec::new(),
     };
     rewriter.visit_file(file);

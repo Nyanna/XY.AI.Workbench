@@ -18,7 +18,7 @@ fn project(objects: Vec<Object>) -> Project {
 }
 fn block(project: &Project, name: &str) -> String {
     let layout = Layout::new(&project.objects, &project.gates);
-    use_block(project, &layout, project.objects.get(name).unwrap())
+    use_block(project, &layout, project.objects.get(name).unwrap()).0
 }
 #[test]
 fn local_names_follow_aliases_and_skip_globs() {

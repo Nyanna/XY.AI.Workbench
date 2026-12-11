@@ -83,6 +83,43 @@ fn paths_into_the_original_tree_are_rewritten() {
     assert!(alpha.text.contains("-> crate::a::alpha::a::beta::Beta {"));
 }
 #[test]
+fn external_module_bindings_are_not_rewritten_as_internal_paths() {
+    for (import, local) in [
+        ("futures::channel::oneshot", "oneshot"),
+        ("futures::channel::oneshot as receiver", "receiver"),
+    ] {
+        let mut project = Project::new(PathBuf::from("/p"));
+        project.qualifiers.insert(local.into());
+        let body = format!(
+            "fn check() {{ use {local}::Receiver; {local}::channel(); crate::{local}::channel(1, 2); }}"
+        );
+        project
+            .objects
+            .insert(object("check", ObjectKind::Function, &body, &[import, "channel"]));
+        project
+            .objects
+            .insert(
+                object(
+                    "channel",
+                    ObjectKind::Function,
+                    "fn channel(_: usize, _: usize) {}",
+                    &[],
+                ),
+            );
+        let layout = Layout::new(&project.objects, &project.gates);
+        let incoming = dependents(&project.objects);
+        let check = project.objects.get("check").unwrap();
+        let rendered = module_source(&project, &layout, &incoming, check, false);
+        let channel_module = layout.module("channel").unwrap();
+        assert!(rendered.text.contains(& format!("use {import};")));
+        assert!(rendered.text.contains(& format!("use {local}::Receiver;")));
+        assert!(
+            rendered.text.contains(&
+            format!("{local}::channel(); crate::{channel_module}::channel(1, 2);"))
+        );
+    }
+}
+#[test]
 fn unparsable_bodies_are_written_unchanged() {
     let objects = vec![object("Alpha", ObjectKind::Struct, "struct {", & [])];
     let rendered = render_one(objects, "Alpha", false);
