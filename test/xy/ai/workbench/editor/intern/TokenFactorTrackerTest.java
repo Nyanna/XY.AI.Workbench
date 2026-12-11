@@ -4,48 +4,55 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.eclipse.jface.text.Document;
 import org.junit.jupiter.api.Test;
 import xy.ai.conscious.model.AIAnswer;
-import xy.ai.workbench.editor.intern.TokenFactorTracker.Scale;
-import xy.ai.workbench.editor.intern.TokenFactorTracker.Totals;
 import xy.ai.workbench.editor.mdast.nodes.Elements;
 import xy.ai.workbench.editor.mdast.nodes.Node;
+import java.util.List;
+import xy.ai.workbench.editor.intern.TokenFactorTracker.OffsetStats;
 
 class TokenFactorTrackerTest {
 
   @Test
   void extendsLastIntervalFromExactStatOffsets() throws Exception {
-    Scale scale = scaleWithStats(new int[] { 1000, 2000, 3000 }, new int[] { 1000, 1000, 2000 }, new int[] { 2000, 2000, 3000 });
-    assertEquals(new Totals(2000, 4000), scale.at(2000));
-    assertEquals(new Totals(3000, 5500), scale.at(2500));
-    assertEquals(new Totals(4000, 7000), scale.at(3000));
-    assertEquals(new Totals(8000, 13000), scale.at(5000));
+    var samples = collectStats(new int[] { 1000, 2000, 3000 }, new int[] { 1000, 1000, 2000 }, new int[] { 2000, 2000, 3000 });
+    assertTotals(samples, 2000, 2000, 4000);
+    assertTotals(samples, 2500, 3000, 5500);
+    assertTotals(samples, 3000, 4000, 7000);
+    assertTotals(samples, 5000, 8000, 13000);
   }
 
   @Test
   void extendsLastIntervalEvenWhenItIsShort() throws Exception {
-    Scale scale = scaleWithStats(new int[] { 1000, 2000, 2100 }, new int[] { 1000, 1000, 50000 }, new int[] { 2000, 2000, 100000 });
-    assertEquals(new Totals(27000, 54000), scale.at(2050));
-    assertEquals(new Totals(52000, 104000), scale.at(2100));
-    assertEquals(new Totals(77000, 154000), scale.at(2150));
-    assertEquals(new Totals(1502000, 3004000), scale.at(5000));
+    var samples = collectStats(new int[] { 1000, 2000, 2100 }, new int[] { 1000, 1000, 50000 }, new int[] { 2000, 2000, 100000 });
+    assertTotals(samples, 2050, 27000, 54000);
+    assertTotals(samples, 2100, 52000, 104000);
+    assertTotals(samples, 2150, 77000, 154000);
+    assertTotals(samples, 5000, 1502000, 3004000);
   }
 
   @Test
   void usesTheOriginWhenThereIsOnlyOneStat() throws Exception {
-    Scale scale = scaleWithStats(new int[] { 1000 }, new int[] { 500 }, new int[] { 2000 });
-    assertEquals(new Totals(0, 0), scale.at(0));
-    assertEquals(new Totals(250, 1000), scale.at(500));
-    assertEquals(new Totals(500, 2000), scale.at(1000));
-    assertEquals(new Totals(2500, 10000), scale.at(5000));
+    var samples = collectStats(new int[] { 1000 }, new int[] { 500 }, new int[] { 2000 });
+    assertTotals(samples, 0, 0, 0);
+    assertTotals(samples, 500, 250, 1000);
+    assertTotals(samples, 1000, 500, 2000);
+    assertTotals(samples, 5000, 2500, 10000);
   }
 
   @Test
   void combinesStatsAtTheSameOffsetBeforeExtendingLastInterval() throws Exception {
-    Scale scale = scaleWithStats(new int[] { 1000, 2000, 2000 }, new int[] { 1000, 750, 750 }, new int[] { 2000, 1500, 1500 });
-    assertEquals(new Totals(2500, 5000), scale.at(2000));
-    assertEquals(new Totals(4000, 8000), scale.at(3000));
+    var samples = collectStats(new int[] { 1000, 2000, 2000 }, new int[] { 1000, 750, 750 }, new int[] { 2000, 1500, 1500 });
+    assertTotals(samples, 2000, 2500, 5000);
+    assertTotals(samples, 3000, 4000, 8000);
   }
 
-  private static Scale scaleWithStats(int[] offsets, int[] input, int[] cache) throws Exception {
+  private static void assertTotals(List<OffsetStats> samples, int offset, long inputAndOutputTokens, long cacheRead) {
+    var points = OffsetRulerColumn.buildPaintPoints(samples, offset, offset);
+    int right = OffsetRulerColumn.rightPoint(points, offset);
+    assertEquals(inputAndOutputTokens, OffsetRulerColumn.valueAt(points, right, offset, false));
+    assertEquals(cacheRead, OffsetRulerColumn.valueAt(points, right, offset, true));
+  }
+
+  private static List<OffsetStats> collectStats(int[] offsets, int[] input, int[] cache) throws Exception {
     Document document = new Document(" ".repeat(5000));
     Node root = new Node(null, null);
     for (int i = 0; i < offsets.length; i++) {
@@ -56,8 +63,8 @@ class TokenFactorTrackerTest {
       document.replace(result.start, text.length(), text);
       root.children.add(result);
     }
-    TokenFactorTracker tracker = new TokenFactorTracker(() -> null);
+    TokenFactorTracker tracker = new TokenFactorTracker(null);
     tracker.seed(root, document);
-    return tracker.scale();
+    return tracker.samples();
   }
 }
