@@ -1,0 +1,27 @@
+cfg_test_directory = "test"
+no_compile_time_assertions = true
+no_alias_chains = true
+forbidden_import_root = '^_[a-zA-Z0-9]+$'
+forbidden_import_segment = '^l[0-9]{3}$'
+forbidden_public_types = ["Tensor", "CudaSlice", "CUdeviceptr"]
+forbid_public_raw_pointers = true
+public_api_exceptions = [
+    "model/candle_adapter.rs",
+    "kernel/cuda.rs",
+    "kernel/maxsim.rs",
+    "_d/_c/_b/_a/_9/_8/_7/_6/_5/_4/a/library_adapter.rs",
+    "_d/_c/_b/_a/_9/_8/_7/_6/_5/_4/_3/_2/_1/consistent_snapshots.rs",
+    "_d/_c/_b/_a/_9/_8/a/communication_slot/device_transfer/staging_ring.rs",
+]
+
+# Disabled until existing file names and modules are migrated.
+declarations_only_in_non_leaf = false
+# forbidden_file_stems = ["mod", "deps", "dep", "lib", "util", "utils", "common",
+#     "misc", "helpers", "helper", "stuff", "base", "shared", "internal", "inner",
+#     "tmp", "temp", "foo", "bar", "types"]
+
+[layers]
+ordered = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m",
+    "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"]
+contiguous_directories = true
+entry_file = "lib.rs"
