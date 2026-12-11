@@ -23,7 +23,6 @@ import xy.ai.workbench.editor.intern.TokenFactorTracker.OffsetStats;
 public class OffsetRulerColumn extends LineNumberRulerColumn {
   public static final int INTERVAL = 1000;
   private static final int CACHE_MARK_LINE_DISTANCE = 20;
-  private static final int NO_LINE = Integer.MIN_VALUE;
   private static final RGB RULER_BACKGROUND = new RGB(236, 236, 236);
   private static final RGB TOKEN_BACKGROUND = new RGB(255, 205, 205);
   private static final RGB CACHE_BACKGROUND = new RGB(205, 230, 255);
@@ -42,8 +41,8 @@ public class OffsetRulerColumn extends LineNumberRulerColumn {
   private int windowLow;
   private int windowHigh;
   private int cursor;
-  private int lastPaintedLine = NO_LINE;
-  private int lastCacheLine = NO_LINE;
+  // Shows only every n-th cache mark, derived from the marks per line in the viewport.
+  private int cacheStride = 1;
 
   public OffsetRulerColumn(TokenFactorTracker tokenFactor) {
     this.tokenFactor = tokenFactor;
@@ -77,9 +76,6 @@ public class OffsetRulerColumn extends LineNumberRulerColumn {
 
   @Override
   protected void paintLine(int line, int y, int lineHeight, GC gc, Display display) {
-    if (line < lastPaintedLine)
-      lastCacheLine = NO_LINE;
-    lastPaintedLine = line;
     ITextViewer viewer = getParentRuler().getTextViewer();
     StyledText widget = viewer.getTextWidget();
     int widgetLine = JFaceTextUtil.modelLineToWidgetLine(viewer, line);
@@ -102,14 +98,9 @@ public class OffsetRulerColumn extends LineNumberRulerColumn {
       int low = scale.indexOf(from, scale.offsetAt(cursor) <= from ? cursor : windowLow, windowHigh);
       int high = scale.indexOf(last, low, windowHigh);
       cursor = high;
-      tokens = lastCrossedMark(scale.inputOutput(low, from), scale.inputOutput(high, last));
-      if (tokens == 0) {
-        cache = lastCrossedMark(scale.cacheRead(low, from), scale.cacheRead(high, last));
-        if (cache > 0 && !isCacheMarkAllowed(line))
-          cache = 0;
-        if (cache > 0)
-          lastCacheLine = line;
-      }
+      tokens = lastCrossedMark(scale.inputOutput(low, from), scale.inputOutput(high, last), 1);
+      if (tokens == 0)
+        cache = lastCrossedMark(scale.cacheRead(low, from), scale.cacheRead(high, last), cacheStride);
     }
     if (characters == 0 && tokens == 0 && cache == 0)
       return;
@@ -130,10 +121,6 @@ public class OffsetRulerColumn extends LineNumberRulerColumn {
       gc.setForeground(foreground);
       gc.setBackground(background);
     }
-  }
-
-  private boolean isCacheMarkAllowed(int line) {
-    return lastCacheLine == NO_LINE || line == lastCacheLine || Math.abs(line - lastCacheLine) >= CACHE_MARK_LINE_DISTANCE;
   }
 
   /**
@@ -176,7 +163,7 @@ public class OffsetRulerColumn extends LineNumberRulerColumn {
     windowFrom = 1;
     windowTo = 0;
     cursor = 0;
-    lastCacheLine = NO_LINE;
+    cacheStride = 1;
   }
 
   private void selectWindow(ITextViewer viewer, int from, int to) {
@@ -188,6 +175,9 @@ public class OffsetRulerColumn extends LineNumberRulerColumn {
     windowLow = scale.floorIndex(windowFrom);
     windowHigh = scale.ceilIndex(windowTo);
     cursor = windowLow;
+    int lines = viewer.getBottomIndex() - viewer.getTopIndex() + 1;
+    double marks = (scale.cacheReadAt(windowTo) - scale.cacheReadAt(windowFrom)) / INTERVAL;
+    cacheStride = lines <= 0 ? 1 : (int) Math.max(1, Math.ceil(marks * CACHE_MARK_LINE_DISTANCE / lines));
   }
 
   private void paintMark(GC gc, int y, int height, int bias, long mark, Color foreground, Color background) {
@@ -201,9 +191,10 @@ public class OffsetRulerColumn extends LineNumberRulerColumn {
     gc.drawString(label, Math.max(0, width - gc.stringExtent(label).x - 2), y + bias, true);
   }
 
-  private static long lastCrossedMark(double before, double after) {
+  private static long lastCrossedMark(double before, double after, int stride) {
     long mark = units(after);
-    return mark > 0 && mark > units(before) ? mark : 0;
+    long previous = units(before);
+    return mark > 0 && mark > previous && mark / stride * stride > previous ? mark : 0;
   }
 
   private static long units(double value) {

@@ -53,7 +53,7 @@ class TokenFactorTrackerTest {
 
   private static List<OffsetStats> collectStats(int[] offsets, int[] input, int[] cache) throws Exception {
     Document document = new Document(" ".repeat(5000));
-    Node root = new Node(null, null);
+    Node root = new Node(null, Elements.ROOT);
     for (int i = 0; i < offsets.length; i++) {
       Node result = new Node(root, Elements.Agent.RESULT);
       String text = AIAnswer.RESULT + "id=" + i + ", in: " + input[i] + ", read: " + cache[i];

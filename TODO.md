@@ -16,8 +16,6 @@
   - Da kannten bekannt, kann es ein Tool geben das direkt alle inbound oder oudbound kanten anzeigt, wäre IR auf Kantenebene
   	- Es gibt dann nur insert(replace nichts mit etwas), delete(etwas mit nichts), replace
 
-- Stats, Tool schreiben zum auswerten der sessions, timestamp, alle token, alle projekte, aus logs oder mD?
-	- alle gefunden result zeiltn, unified, letzte zählt pro session, ts der datei 
 - Impro, verbesserte version des projekt Explorer, mit sortierung und sync scrolled nicht mit und expandiert immer wenn projekt offen
   - sortierung vielleicht in filter und customizations
 
