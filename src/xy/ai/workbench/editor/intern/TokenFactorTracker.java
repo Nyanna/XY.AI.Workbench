@@ -3,10 +3,8 @@ package xy.ai.workbench.editor.intern;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 import org.eclipse.jface.text.BadLocationException;
 import org.eclipse.jface.text.IDocument;
-import xy.ai.conscious.core.IEditorInterface;
 import xy.ai.conscious.model.AIAnswer;
 import xy.ai.conscious.model.TokenStats;
 import xy.ai.workbench.editor.mdast.nodes.Elements;
@@ -14,60 +12,46 @@ import xy.ai.workbench.editor.mdast.nodes.Node;
 
 public class TokenFactorTracker implements Consumer<AIAnswer> {
   private static final int FULL_HISTORY_LENGTH_LIMIT = 512 * 1024;
-  private static final int RECENT_SAMPLE_LIMIT = 20;
-  private final Supplier<String> filePath;
-  private final Scale scale = new Scale();
+  private static final int RECENT_SAMPLE_LIMIT = 10;
+  private final String filePath;
   private IDocument document;
+  private List<OffsetStats> samples = new ArrayList<>(List.of(new OffsetStats(0)));
 
-  public TokenFactorTracker(Supplier<String> filePath) {
+  public TokenFactorTracker(String filePath) {
     this.filePath = filePath;
   }
 
-  public static boolean usesFullHistory(IDocument doc) {
+  private static boolean usesFullHistory(IDocument doc) {
     return doc != null && doc.getLength() <= FULL_HISTORY_LENGTH_LIMIT;
   }
 
-  public Scale scale() {
-    return scale;
+  public List<OffsetStats> samples() {
+    return samples;
   }
 
   @Override
   public void accept(AIAnswer answer) {
     if (document == null || answer == null || answer.prompt == null || answer.prompt.arg == null)
       return;
-    String path = filePath.get();
-    if (path == null || !path.equals(answer.prompt.arg.absoluteFilePath))
+    if (filePath == null || !filePath.equals(answer.prompt.arg.absoluteFilePath))
       return;
-    int length = document.getLength();
-    if (length > FULL_HISTORY_LENGTH_LIMIT) {
-      scale.addRecent(length, answer.stats);
-      return;
-    }
-    // The observer runs before the response replaces its request tag.
-    var tags = IEditorInterface.PROMPT_TAG_PATTERN.matcher(document.get());
-    int offset = length;
-    while (tags.find()) {
-      if (tags.group(2).equals(answer.id)) {
-        offset = tags.start();
-        break;
-      }
-    }
-    scale.add(offset, answer.stats);
+    add(new OffsetStats(document.getLength(), answer.stats));
   }
 
   public void seed(Node root, IDocument doc) {
+    if (doc == document && samples.size() > 1)
+      return;
     document = doc;
-    scale.reset();
-    if (root != null && usesFullHistory(doc))
-      collect(root, doc);
+    collect(root, doc);
   }
 
   private void collect(Node node, IDocument doc) {
     if (node.instance == Elements.Agent.RESULT) {
       try {
-        AIAnswer answer = AIAnswer.fromString(doc.get(node.getOffset(), node.length()));
+        int offset = node.getOffset();
+        AIAnswer answer = AIAnswer.fromString(doc.get(offset, node.length()));
         if (answer != null)
-          scale.add(node.getOffset(), answer.stats);
+          add(new OffsetStats(offset, answer.stats));
       } catch (BadLocationException | NumberFormatException e) {
         // Skip stale AST ranges and malformed stats.
       }
@@ -76,100 +60,37 @@ public class TokenFactorTracker implements Consumer<AIAnswer> {
     for (Node child : node.children) collect(child, doc);
   }
 
-  private static final class Sample {
-    final TokenStats stats = new TokenStats();
-    final int offset;
-    long inputOutput;
-    long cacheRead;
+  private void add(OffsetStats sample) {
+    if (usesFullHistory(document)) {
+      samples.add(sample);
+      return;
+    }
+    List<OffsetStats> window = new ArrayList<>(RECENT_SAMPLE_LIMIT);
+    if (samples.size() < RECENT_SAMPLE_LIMIT)
+      window.addAll(samples);
+    else {
+      int recent = samples.size() - (RECENT_SAMPLE_LIMIT - 4);
+      window.add(samples.get(0));
+      window.add(samples.get(1));
+      OffsetStats older = new OffsetStats(samples.get(recent - 1).offset);
+      for (int i = 2; i < recent; i++) older.add(samples.get(i));
+      window.add(older);
+      window.addAll(samples.subList(recent, samples.size()));
+    }
+    window.add(sample);
+    samples = window;
+  }
 
-    Sample(int offset, TokenStats stats) {
+  public static class OffsetStats extends TokenStats {
+    public int offset;
+
+    OffsetStats(int offset) {
       this.offset = offset;
-      this.stats.add(stats);
-    }
-  }
-
-  public record Totals(double inputOutput, double cacheRead) {
-  }
-
-  public static final class Scale {
-    static final Scale EMPTY = new Scale();
-    private static final Sample ORIGIN = new Sample(0, new TokenStats());
-    private static final Totals ZERO = new Totals(0, 0);
-    private static final double DEFAULT_CHARACTERS_PER_TOKEN = 1.15;
-    private final List<Sample> samples = new ArrayList<>();
-    private long earlierInputOutput;
-    private long earlierCacheRead;
-
-    private Scale() {
     }
 
-    boolean hasSamples() {
-      return !samples.isEmpty();
-    }
-
-    private void reset() {
-      samples.clear();
-      earlierInputOutput = 0;
-      earlierCacheRead = 0;
-    }
-
-    private void addRecent(int offset, TokenStats stats) {
-      int size = samples.size();
-      // Large files use append offsets only; don't scan or reorder after earlier edits.
-      add(size == 0 ? offset : Math.max(offset, samples.get(size - 1).offset), stats);
-      int discard = samples.size() - RECENT_SAMPLE_LIMIT;
-      if (discard > 0) {
-        Sample lastDiscarded = samples.get(discard - 1);
-        earlierInputOutput = lastDiscarded.inputOutput;
-        earlierCacheRead = lastDiscarded.cacheRead;
-        samples.subList(0, discard).clear();
-      }
-    }
-
-    private void add(int offset, TokenStats stats) {
-      int size = samples.size();
-      int index = size == 0 || samples.get(size - 1).offset < offset ? size : lowerBound(offset);
-      if (index < size && samples.get(index).offset == offset)
-        samples.get(index).stats.add(stats);
-      else
-        samples.add(index, new Sample(offset, stats));
-      long inputOutput = index == 0 ? earlierInputOutput : samples.get(index - 1).inputOutput;
-      long cacheRead = index == 0 ? earlierCacheRead : samples.get(index - 1).cacheRead;
-      for (int i = index; i < samples.size(); i++) {
-        Sample sample = samples.get(i);
-        inputOutput += sample.stats.inputToken + sample.stats.outputToken;
-        cacheRead += sample.stats.cacheRead;
-        sample.inputOutput = inputOutput;
-        sample.cacheRead = cacheRead;
-      }
-    }
-
-    public Totals at(int offset) {
-      if (offset <= 0)
-        return ZERO;
-      int size = samples.size();
-      if (size == 0 || samples.get(size - 1).offset == 0)
-        return new Totals(offset / DEFAULT_CHARACTERS_PER_TOKEN, 0);
-      int right = offset >= samples.get(size - 1).offset ? size - 1 : lowerBound(offset);
-      Sample to = samples.get(right);
-      if (offset == to.offset)
-        return new Totals(to.inputOutput, to.cacheRead);
-      Sample from = right == 0 || samples.get(right - 1).offset == 0 ? ORIGIN : samples.get(right - 1);
-      double position = (double) (offset - from.offset) / (to.offset - from.offset);
-      return new Totals(from.inputOutput + (to.inputOutput - from.inputOutput) * position, from.cacheRead + (to.cacheRead - from.cacheRead) * position);
-    }
-
-    private int lowerBound(int offset) {
-      int lo = 0;
-      int hi = samples.size();
-      while (lo < hi) {
-        int mid = (lo + hi) >>> 1;
-        if (samples.get(mid).offset < offset)
-          lo = mid + 1;
-        else
-          hi = mid;
-      }
-      return lo;
+    OffsetStats(int offset, TokenStats stats) {
+      this(offset);
+      add(stats);
     }
   }
 }

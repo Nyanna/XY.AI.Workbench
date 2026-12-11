@@ -125,7 +125,7 @@ public class ActiveEditorListener extends PartListener2Adapter implements IPartL
         IRegion lineInfo = LineBounds.of(doc, tsel.getOffset() + tsel.getLength());
         return new Selection(doc.get(lineInfo.getOffset(), lineInfo.getLength()).split("\n"), null);
       } catch (BadLocationException e1) {
-        LOG.error("Exception", e1);
+        // ignored
       }
     }
     return null;

@@ -33,10 +33,11 @@ import xy.ai.workbench.editor.intern.TokenFactorTracker;
 import xy.ai.workbench.editor.mdast.MarkdownDocument;
 
 public class AITextEditor extends TextEditor {
+  private static final int RULER_MAX_FILESIZE = 512 * 1024;
   private static final int WHEEL_SCROLL_LINES = 6;
   private boolean overviewRulerVisible = true;
   private final EditorManager manager = new EditorManager();
-  private final TokenFactorTracker tokenFactor = new TokenFactorTracker(this::absoluteFilePath);
+  private TokenFactorTracker tokenFactor;
   private MarkdownOutlinePage outlinePage;
 
   public AITextEditor() {
@@ -55,6 +56,7 @@ public class AITextEditor extends TextEditor {
 
   @Override
   public void createPartControl(Composite parent) {
+    tokenFactor = new TokenFactorTracker(absoluteFilePath());
     super.createPartControl(parent);
     installPainter(getSourceViewer());
     if (getSourceViewer().getTextWidget() != null)
@@ -99,10 +101,12 @@ public class AITextEditor extends TextEditor {
 
   @Override
   public void dispose() {
-    PromptHandler handler = Activator.getDefault().promptHandler;
-    if (handler != null)
-      handler.removeAnswerObs(tokenFactor);
-    tokenFactor.seed(null, null);
+    if (tokenFactor != null) {
+      PromptHandler handler = Activator.getDefault().promptHandler;
+      if (handler != null)
+        handler.removeAnswerObs(tokenFactor);
+      tokenFactor.seed(null, null);
+    }
     manager.uninstall();
     super.dispose();
   }
@@ -188,7 +192,7 @@ public class AITextEditor extends TextEditor {
   }
 
   private void updateOverviewRulerVisibility(IDocument document) {
-    boolean shouldShow = TokenFactorTracker.usesFullHistory(document);
+    boolean shouldShow = document != null && document.getLength() <= RULER_MAX_FILESIZE;
     if (shouldShow != overviewRulerVisible) {
       overviewRulerVisible = shouldShow;
       if (getSourceViewer() instanceof SourceViewer sv)
@@ -198,8 +202,7 @@ public class AITextEditor extends TextEditor {
 
   @Override
   protected IVerticalRulerColumn createLineNumberRulerColumn() {
-    OffsetRulerColumn ruler = new OffsetRulerColumn();
-    ruler.setTokenScale(tokenFactor.scale());
+    OffsetRulerColumn ruler = new OffsetRulerColumn(tokenFactor);
     fLineNumberRulerColumn = ruler;
     initializeLineNumberRulerColumn(fLineNumberRulerColumn);
     return fLineNumberRulerColumn;
