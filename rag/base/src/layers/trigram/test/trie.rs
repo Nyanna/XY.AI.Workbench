@@ -1,5 +1,6 @@
 use super::*;
 use std::collections::HashSet;
+use proptest::prelude::*;
 #[test]
 fn test_vector_bytes_and_mask() {
     let params = TrieParams::new(6, 0, 2).unwrap();
@@ -27,13 +28,7 @@ fn order_and_dup_invariance() {
 }
 #[test]
 fn edge_cases() {
-    for (kb, q, r) in [
-        (6u8, 0u8, 2u8),
-        (6, 0, 6),
-        (16, 0, 4),
-        (16, 4, 4),
-        (10, 0, 2),
-    ] {
+    for (kb, q, r) in [(6u8, 0u8, 2u8), (6, 0, 6), (16, 0, 4), (16, 4, 4), (10, 0, 2)] {
         let params = TrieParams::new(kb, q, r).unwrap();
         let maxk = (1u32 << kb) - 1;
         for keys in [vec![], vec![0u32], vec![maxk], vec![0, maxk]] {
@@ -111,40 +106,35 @@ fn corrected_threshold_for_collisions() {
     assert_eq!(q.n_cells, 1);
     assert_eq!(q.corrected_threshold(4), 1);
 }
-use proptest::prelude::*;
 proptest! {
-    #[test] fn prop_expand_equals_from_keys(keys in prop::collection::vec(0u32
-    ..65536, 0..200)) { let params = TrieParams::new(16, 0, 4).unwrap(); let trie =
+    #[test] fn prop_expand_equals_from_keys(keys in prop::collection::vec(0u32..65536, 0
+    ..200)) { let params = TrieParams::new(16, 0, 4).unwrap(); let trie =
     CompactTrie::build(params, keys.clone()).unwrap(); prop_assert_eq!(trie.expand(),
-    CellMask::from_keys(params, keys).unwrap()); } #[test] fn
-    prop_contains_all_keys(keys in prop::collection::vec(0u32..65536, 0..200)) { let
-    params = TrieParams::new(16, 0, 4).unwrap(); let mask =
-    CompactTrie::build(params, keys.clone()).unwrap().expand(); for k in keys {
-    prop_assert!(mask.contains_key(k)); } } #[test] fn
+    CellMask::from_keys(params, keys).unwrap()); } #[test] fn prop_contains_all_keys(keys
+    in prop::collection::vec(0u32..65536, 0..200)) { let params = TrieParams::new(16, 0,
+    4).unwrap(); let mask = CompactTrie::build(params, keys.clone()).unwrap().expand();
+    for k in keys { prop_assert!(mask.contains_key(k)); } } #[test] fn
     prop_matched_equals_naive_q0(fkeys in prop::collection::vec(0u32..4096, 0..200),
     qkeys in prop::collection::vec(0u32..4096, 0..60),) { let params =
     TrieParams::new(12, 0, 4).unwrap(); let file = CellMask::from_keys(params, fkeys
-    .clone()).unwrap(); let q = QueryMask::new(params, qkeys.clone()).unwrap(); let
-    fset : HashSet < u32 > = fkeys.into_iter().collect(); let qset : HashSet < u32 >
-    = qkeys.into_iter().collect(); let naive = qset.iter().filter(| k | fset
-    .contains(k)).count() as u32; prop_assert_eq!(matched_cells(& file, & q), naive);
-    } #[test] fn prop_matched_upper_bounds_real_qgt0(fkeys in
-    prop::collection::vec(0u32..65536, 0..200), qkeys in prop::collection::vec(0u32
-    ..65536, 0..60),) { let params = TrieParams::new(16, 4, 4).unwrap(); let file =
-    CellMask::from_keys(params, fkeys.clone()).unwrap(); let q =
-    QueryMask::new(params, qkeys.clone()).unwrap(); let fset : HashSet < u32 > =
-    fkeys.into_iter().collect(); let qset : HashSet < u32 > = qkeys.into_iter()
-    .collect(); let real = qset.iter().filter(| k | fset.contains(k)).count() as u32;
-    prop_assert!(matched_cells(& file, & q) >= real); } #[test] fn
-    prop_bytes_order_invariant(mut keys in prop::collection::vec(0u32..65536, 0
-    ..200)) { let params = TrieParams::new(16, 0, 4).unwrap(); let a =
-    CompactTrie::build(params, keys.clone()).unwrap().to_bytes(); keys.reverse();
-    keys.extend_from_within(..); let b = CompactTrie::build(params, keys).unwrap()
-    .to_bytes(); prop_assert_eq!(a, b); } #[test] fn
-    prop_matches_at_least_agrees(fkeys in prop::collection::vec(0u32..65536, 0..200),
-    qkeys in prop::collection::vec(0u32..65536, 0..60), t in 0u32..40,) { let params
-    = TrieParams::new(16, 0, 4).unwrap(); let file = CellMask::from_keys(params,
+    .clone()).unwrap(); let q = QueryMask::new(params, qkeys.clone()).unwrap(); let fset
+    : HashSet < u32 > = fkeys.into_iter().collect(); let qset : HashSet < u32 > = qkeys
+    .into_iter().collect(); let naive = qset.iter().filter(| k | fset.contains(k))
+    .count() as u32; prop_assert_eq!(matched_cells(& file, & q), naive); } #[test] fn
+    prop_matched_upper_bounds_real_qgt0(fkeys in prop::collection::vec(0u32..65536, 0
+    ..200), qkeys in prop::collection::vec(0u32..65536, 0..60),) { let params =
+    TrieParams::new(16, 4, 4).unwrap(); let file = CellMask::from_keys(params, fkeys
+    .clone()).unwrap(); let q = QueryMask::new(params, qkeys.clone()).unwrap(); let fset
+    : HashSet < u32 > = fkeys.into_iter().collect(); let qset : HashSet < u32 > = qkeys
+    .into_iter().collect(); let real = qset.iter().filter(| k | fset.contains(k)).count()
+    as u32; prop_assert!(matched_cells(& file, & q) >= real); } #[test] fn
+    prop_bytes_order_invariant(mut keys in prop::collection::vec(0u32..65536, 0..200)) {
+    let params = TrieParams::new(16, 0, 4).unwrap(); let a = CompactTrie::build(params,
+    keys.clone()).unwrap().to_bytes(); keys.reverse(); keys.extend_from_within(..); let b
+    = CompactTrie::build(params, keys).unwrap().to_bytes(); prop_assert_eq!(a, b); }
+    #[test] fn prop_matches_at_least_agrees(fkeys in prop::collection::vec(0u32..65536, 0
+    ..200), qkeys in prop::collection::vec(0u32..65536, 0..60), t in 0u32..40,) { let
+    params = TrieParams::new(16, 0, 4).unwrap(); let file = CellMask::from_keys(params,
     fkeys).unwrap(); let q = QueryMask::new(params, qkeys).unwrap();
-    prop_assert_eq!(matches_at_least(& file, & q, t), matched_cells(& file, & q) >=
-    t); }
+    prop_assert_eq!(matches_at_least(& file, & q, t), matched_cells(& file, & q) >= t); }
 }
