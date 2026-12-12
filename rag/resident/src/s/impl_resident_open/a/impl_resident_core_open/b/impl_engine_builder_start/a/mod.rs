@@ -1,4 +1,3 @@
-pub(crate) mod build_worker_loop;
 pub(crate) mod impl_closed_gate_new;
 pub(crate) mod impl_deferred_subengine_bind;
 pub(crate) mod impl_deferred_subengine_new;
@@ -14,4 +13,5 @@ pub(crate) mod impl_planner_builder_new;
 pub(crate) mod impl_planner_builder_subengine;
 pub(crate) mod impl_processor_new;
 pub(crate) mod impl_processor_start_workers;
+pub(crate) mod impl_subengine_handle_device;
 pub(crate) mod impl_subengine_handle_subengine;

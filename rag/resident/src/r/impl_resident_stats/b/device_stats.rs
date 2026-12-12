@@ -5,8 +5,9 @@ use std::cmp::Eq;
 use std::cmp::PartialEq;
 use std::default::Default;
 use std::vec::Vec;
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct DeviceStats {
+pub(crate) struct DeviceStats {
     /// Executed operation count per device and operation class.
-    pub ops: Vec<(DeviceClass, OpClass, u64)>,
+    pub(crate) ops: Vec<(DeviceClass, OpClass, u64)>,
 }

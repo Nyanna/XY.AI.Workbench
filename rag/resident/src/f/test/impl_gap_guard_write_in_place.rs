@@ -16,16 +16,12 @@ pub(crate) mod guard_does_not_close_gap;
 pub(crate) mod guard_leaves_acked_unchanged_before_close;
 #[path = "impl_gap_guard_write_in_place/host_writes_visible_after_ack.rs"]
 pub(crate) mod host_writes_visible_after_ack;
-#[cfg(all(test, test))]
 #[path = "impl_gap_guard_write_in_place/impl_doorbell_cell_share.rs"]
 pub(crate) mod impl_doorbell_cell_share;
-#[cfg(all(test, test))]
 #[path = "impl_gap_guard_write_in_place/impl_doorbell_cell_test_load.rs"]
 pub(crate) mod impl_doorbell_cell_test_load;
-#[cfg(all(test, test))]
 #[path = "impl_gap_guard_write_in_place/impl_doorbell_cell_test_store.rs"]
 pub(crate) mod impl_doorbell_cell_test_store;
-#[cfg(all(test, test))]
 #[path = "impl_gap_guard_write_in_place/impl_ptr_cell_share.rs"]
 pub(crate) mod impl_ptr_cell_share;
 #[path = "impl_gap_guard_write_in_place/impl_region_backend_for_mock_backend_mutation.rs"]

@@ -190,9 +190,9 @@ pub(crate) mod content_hash_reader;
 pub(crate) mod decode_vector;
 pub(crate) mod derive_extensions;
 pub(crate) mod derive_params;
-#[cfg(all(any (target_arch = "x86" , target_arch = "x86_64"), any (target_arch = "x86" , target_arch = "x86_64")))]
+#[cfg(any (target_arch = "x86" , target_arch = "x86_64"))]
 pub(crate) mod detect_cpu_features_capability;
-#[cfg(all(not (any (target_arch = "x86" , target_arch = "x86_64")), not (any (target_arch = "x86" , target_arch = "x86_64"))))]
+#[cfg(not (any (target_arch = "x86" , target_arch = "x86_64")))]
 pub(crate) mod detect_cpu_features_capability_detection;
 pub(crate) mod encoding_failed;
 pub(crate) mod extend_checksum;

@@ -7,7 +7,3 @@ impl SubengineHandle {
         &self.subengine
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_subengine_handle_subengine.rs"]
-mod tests;

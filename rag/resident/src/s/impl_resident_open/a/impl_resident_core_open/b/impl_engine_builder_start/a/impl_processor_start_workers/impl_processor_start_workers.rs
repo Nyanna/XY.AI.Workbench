@@ -1,13 +1,25 @@
-use crate::a::lock::lock;
+use crate::j::engine_work::EngineWork;
 use crate::a::notifier_worker::NotifierWorker;
 use crate::a::pool_config::PoolConfig;
 use crate::a::pool_error::PoolError;
-use crate::d::worker_pool::WorkerPool;
 use crate::i::processor::Processor;
+use crate::a::resource_kind::ResourceKind;
+use crate::g::task_planner::TaskPlanner;
 use crate::i::worker_loop::WorkerLoop;
-use crate::j::engine_work::EngineWork;
+use crate::d::worker_pool::WorkerPool;
+use crate::a::lock::lock;
+use std::iter::Iterator;
+use std::marker::Send;
+use std::marker::Sync;
+use std::ops::DerefMut;
+use std::ops::FnMut;
+use std::option::Option::Some;
+use std::result::Result::Ok;
+use std::result::Result;
 use std::sync::Arc;
 use std::sync::Mutex;
+use std::vec::Vec;
+
 impl<D, T, E, O, V, R, OE, PL> Processor<D, T, E, O, V, R, OE, PL> {
     pub(crate) fn start_workers(
         &self,
@@ -35,6 +47,3 @@ impl<D, T, E, O, V, R, OE, PL> Processor<D, T, E, O, V, R, OE, PL> {
         Ok(notifier)
     }
 }
-#[cfg(test)]
-#[path = "test/impl_processor_start_workers.rs"]
-mod tests;

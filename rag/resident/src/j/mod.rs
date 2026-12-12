@@ -119,7 +119,6 @@ pub(crate) mod impl_subengine_core_require_offer;
 pub(crate) mod impl_subengine_core_with_lane;
 pub(crate) mod impl_view_announce;
 pub(crate) mod impl_weight_set_tensors;
-pub(crate) mod impl_worker_loop_step;
 pub(crate) mod impl_write_plan_registry_discard;
 pub(crate) mod impl_write_plan_registry_len;
 pub(crate) mod impl_write_plan_registry_sweep;

@@ -1,9 +1,9 @@
 use crate::a::abort_step::AbortStep;
-use crate::a::device_kind::DeviceKind;
 use crate::b::batch_info::BatchInfo;
 use crate::g::chain_input::ChainInput;
 use crate::a::closed_gate::ClosedGate;
 use crate::g::deferred_subengine::DeferredSubengine;
+use crate::a::device_kind::DeviceKind;
 use crate::o::engine::Engine;
 use crate::q::engine_builder::EngineBuilder;
 use crate::b::engine_error::EngineError;
@@ -37,7 +37,7 @@ use crate::b::subengine_notifier::SubengineNotifier;
 use crate::p::subengine_spec::SubengineSpec;
 use crate::a::wake::Wake;
 use crate::i::worker_loop::WorkerLoop;
-use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::build_worker_loop::build_worker_loop::build_worker_loop;
+use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::build_worker_loop::build_worker_loop;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::iter::IntoIterator;
@@ -60,6 +60,7 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::OnceLock;
 use std::vec::Vec;
+
 impl<D, T, E, V, R, OE> EngineBuilder<D, T, E, V, R, OE>
 where
     D: Send + 'static,
@@ -67,8 +68,7 @@ where
     E: Send + Sync + 'static,
     V: AbortStep + Send + 'static,
     R: Send + 'static,
-    OE: Send + 'static,
-{
+    OE: Send + 'static, {
     /// The explicit start call: validates, wires, initializes. Consumes the builder.
     pub(crate) fn start(self) -> Result<Engine<D, T, E, V, R, OE>, EngineError> {
         if self.models.is_empty() {
@@ -254,10 +254,12 @@ where
         })
     }
 }
+
 pub(crate) enum JobEngine<D, T, E, V, R, OE> {
     Plain(SubengineFactory<D, T, E, V, R, OE>),
     Handle(HandleFactory<D, T, E, V, R, OE>),
 }
+
 #[cfg(test)]
 #[path = "test/impl_engine_builder_start.rs"]
 mod tests;

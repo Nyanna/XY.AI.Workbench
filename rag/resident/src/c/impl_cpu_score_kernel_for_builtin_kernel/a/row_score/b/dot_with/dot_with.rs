@@ -1,9 +1,8 @@
-use crate::a::dot_cpu::dotCpu;
 use crate::a::isa::Isa;
+use crate::a::dot_cpu::dotCpu;
 #[cfg(target_arch = "x86_64")]
-use super::a::dot_cpu_compute::dotCpuCompute;
-#[cfg(target_arch = "aarch64")]
-use super::a::dot_neon::dot_neon;
+use crate::c::impl_cpu_score_kernel_for_builtin_kernel::a::row_score::b::dot_with::a::dot_cpu_compute::dotCpuCompute;
+
 /// Dot product on `isa`; panics if `a.len() != b.len()`.
 pub(crate) fn dot_with(isa: Isa, a: &[f32], b: &[f32]) -> f32 {
     assert_eq!(a.len(), b.len(), "dot: length mismatch");

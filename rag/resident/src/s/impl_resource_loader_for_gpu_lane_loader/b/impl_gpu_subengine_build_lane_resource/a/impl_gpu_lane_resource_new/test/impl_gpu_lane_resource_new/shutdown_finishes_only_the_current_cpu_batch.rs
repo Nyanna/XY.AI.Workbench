@@ -16,6 +16,7 @@ use crate::c::notification_topology::NotificationTopology;
 use crate::a::pool_config::PoolConfig;
 use crate::a::pool_error::PoolError;
 use crate::d::queue::Queue;
+use crate::a::resource_kind::ResourceKind;
 use crate::c::shared_worker::SharedWorker;
 use crate::d::impl_ticket_wait::a::state_queue::StateQueue;
 use crate::b::subengine_notifier::SubengineNotifier;
@@ -41,12 +42,14 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_bu
 use std::boxed::Box;
 use std::convert::Into;
 use std::ops::Fn;
+use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::Ordering;
 use std::thread;
 use std::vec::Vec;
+
 #[test]
 fn shutdown_finishes_only_the_current_cpu_batch() {
     let mut runner = TestRunner::new(Launch::Finished);

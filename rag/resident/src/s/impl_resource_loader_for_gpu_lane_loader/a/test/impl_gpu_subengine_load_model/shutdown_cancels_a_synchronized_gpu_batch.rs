@@ -22,8 +22,9 @@ use crate::d::queue::Queue;
 use crate::a::queue_kind::QueueKind;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
+use crate::a::resource_kind::ResourceKind;
 use crate::a::shutdown_report::ShutdownReport;
-use crate::a::stage_worker::StageWorker;
+use crate::k::impl_work_source_for_engine_work::a::stage_worker::StageWorker;
 use crate::f::step_output::StepOutput;
 use crate::j::subengine_handle::SubengineHandle;
 use crate::f::task::Task;
@@ -32,7 +33,7 @@ use crate::a::task_params::TaskParams;
 use crate::a::task_state::TaskState;
 use crate::i::worker_loop::WorkerLoop;
 use crate::a::worker_report::WorkerReport;
-use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::build_worker_loop::build_worker_loop::build_worker_loop;
+use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::build_worker_loop::build_worker_loop;
 #[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::embed_task::embed_task;
 #[cfg(test)]
@@ -44,6 +45,7 @@ use std::default::Default;
 use std::fs;
 use std::mem::drop;
 use std::ops::Add;
+use std::ops::Fn;
 use std::ops::Index;
 use std::ops::IndexMut;
 use std::option::Option::None;
@@ -53,6 +55,7 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 use std::time::Instant;
+
 #[test]
 fn shutdown_cancels_a_synchronized_gpu_batch() {
     let (engine, store, _, dir) = gpu_engine("gpu-shutdown-cancellation");

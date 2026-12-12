@@ -3,7 +3,7 @@ use crate::a::pool_error::PoolError;
 use crate::c::pool_shared::PoolShared;
 use crate::b::queue_state::QueueState;
 use crate::a::lock::lock;
-#[cfg(all(target_os = "linux", target_os = "linux"))]
+#[cfg(target_os = "linux")]
 use crate::f::impl_background_pool_new::a::lower_priority_background::lower_priorityBackground;
 use std::clone::Clone;
 use std::cmp::Ord;

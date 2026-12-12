@@ -6,6 +6,7 @@ use futures::stream::FuturesUnordered;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
+
 #[test]
 fn a_later_completion_admits_work_while_the_first_is_pending() {
     let (release_first, first) = oneshot::channel();

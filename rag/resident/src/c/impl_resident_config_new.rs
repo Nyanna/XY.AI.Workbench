@@ -7,8 +7,9 @@ use std::default::Default;
 use std::option::Option::None;
 use std::path::PathBuf;
 use std::vec::Vec;
+
 impl ResidentConfig {
-    pub fn new(model_dir: impl Into<PathBuf>, index_dir: impl Into<PathBuf>) -> Self {
+    pub(crate) fn new(model_dir: impl Into<PathBuf>, index_dir: impl Into<PathBuf>) -> Self {
         Self {
             model_dir: model_dir.into(),
             index_dir: index_dir.into(),
@@ -20,6 +21,7 @@ impl ResidentConfig {
         }
     }
 }
+
 #[cfg(test)]
 #[path = "test/impl_resident_config_new.rs"]
 mod tests;

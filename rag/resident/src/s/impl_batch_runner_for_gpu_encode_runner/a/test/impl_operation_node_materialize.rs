@@ -234,10 +234,10 @@ pub(crate) mod planned_chain_is_released_step_by_step;
 pub(crate) mod planned_operation_fn;
 #[path = "impl_operation_node_materialize/planned_operation_provides_both_traits.rs"]
 pub(crate) mod planned_operation_provides_both_traits;
-#[cfg(all(test, all (test , debug_assertions), debug_assertions))]
+#[cfg(all(test, debug_assertions))]
 #[path = "impl_operation_node_materialize/repeated_chain_end_panics_in_debug_builds.rs"]
 pub(crate) mod repeated_chain_end_panics_in_debug_builds;
-#[cfg(all(test, all (test , not (debug_assertions)), not (debug_assertions)))]
+#[cfg(all(test, not (debug_assertions)))]
 #[path = "impl_operation_node_materialize/repeated_chain_end_reports_already_completed.rs"]
 pub(crate) mod repeated_chain_end_reports_already_completed;
 #[path = "impl_operation_node_materialize/replace_rest_returns_old_rest_and_updates_flag.rs"]

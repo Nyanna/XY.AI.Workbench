@@ -22,6 +22,7 @@ use std::ops::Deref;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+
 impl StepCloser {
     /// Like `close`, for outputs that may stay on the device.
     pub(crate) fn close_output(

@@ -200,10 +200,10 @@ pub(crate) mod reservation_fn;
 pub(crate) mod result;
 #[path = "register_write_kernel/scratch_dir_scratch.rs"]
 pub(crate) mod scratch_dir_scratch;
-#[cfg(all(test, all (test , not (debug_assertions)), not (debug_assertions)))]
+#[cfg(all(test, not (debug_assertions)))]
 #[path = "register_write_kernel/second_completion_keeps_first_result.rs"]
 pub(crate) mod second_completion_keeps_first_result;
-#[cfg(all(test, all (test , debug_assertions), debug_assertions))]
+#[cfg(all(test, debug_assertions))]
 #[path = "register_write_kernel/second_completion_panics_in_debug.rs"]
 pub(crate) mod second_completion_panics_in_debug;
 #[path = "register_write_kernel/single_text_yields_list_of_one.rs"]

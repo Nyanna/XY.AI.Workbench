@@ -338,7 +338,6 @@ pub(crate) mod source_ref;
 pub(crate) mod span;
 pub(crate) mod stage_addons;
 pub(crate) mod stage_calibration;
-pub(crate) mod stage_worker;
 pub(crate) mod stamp;
 pub(crate) mod stamp_counter;
 pub(crate) mod stamp_error;
@@ -420,7 +419,7 @@ pub(crate) mod fnv1a64_extend;
 pub(crate) mod l2_normalize_rows;
 pub(crate) mod lock;
 pub(crate) mod logical_cores;
-#[cfg(all(not (target_os = "linux"), not (target_os = "linux")))]
+#[cfg(not (target_os = "linux"))]
 pub(crate) mod lower_priority_background_pool;
 pub(crate) mod outside;
 pub(crate) mod padded_len;

@@ -4,9 +4,10 @@ use std::cmp::Ord;
 use std::cmp::PartialEq;
 use std::cmp::PartialOrd;
 use std::marker::Copy;
+
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum OpClass {
+pub(crate) enum OpClass {
     Tokenization,
     Embedding,
     Pooling,
