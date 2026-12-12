@@ -26,7 +26,7 @@ impl Rule for CompileTimeAssertion {
                             file.path,
                             node,
                             "compile-time-assertion",
-                            "put assertions in test function bodies",
+                            "put assertions only in test function bodies",
                         ),
                     );
             }

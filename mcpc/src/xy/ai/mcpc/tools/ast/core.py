@@ -104,12 +104,12 @@ def edit_node_source(loc: Located) -> str:
     return loc.tree.engine.node_code(loc.node)
 
 def relocate(tree: Tree, old: Located) -> Located | None:
-    """Find the node now occupying ``old``'s former slot after an in-place edit.
-
-    Matched by start line and parent type (unaffected by the edit itself), then
-    disambiguated by sibling index if several candidates share that line.
-    """
-    candidates = [loc for loc in locate_all(tree) if loc.lineno == old.lineno and loc.parent_type == old.parent_type]
+    """Find the node now occupying ``old``'s former slot after an in-place edit."""
+    locations = locate_all(tree)
+    if isinstance(tree.engine, python.PythonEngine):
+        "# Replacement fragments carry their own line numbers, not the file's."
+        return next((loc for loc in locations if loc.parent is old.parent and loc.index == old.index), None)
+    candidates = [loc for loc in locations if loc.lineno == old.lineno and loc.parent_type == old.parent_type]
     for loc in candidates:
         if loc.index == old.index:
             return loc

@@ -38,7 +38,7 @@ impl Rule for ImportAlias {
                 && entry.alias.is_some()
                 && aliases.contains(first)
             {
-                format!("import alias defined through alias `{first}`")
+                format!("import alias defined through alias `{first}` are forbidden")
             } else if let Some(segment) = entry.path.iter().skip(1).find(|segment| {
                 config
                     .forbidden_import_segment

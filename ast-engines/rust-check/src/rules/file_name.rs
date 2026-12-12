@@ -17,7 +17,7 @@ impl Rule for FileName {
                     Diagnostic::file(
                         file.path,
                         "file-name",
-                        format!("forbidden file stem `{stem}`"),
+                        format!("forbidden generic file stem `{stem}`, use a semantik name instead"),
                     ),
                 );
         }

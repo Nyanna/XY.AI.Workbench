@@ -26,7 +26,7 @@ impl Rule for ProductionTestAttribute {
                             file.path,
                             node,
                             "production-test-attribute",
-                            "#[test] is only allowed in test directories",
+                            "#[test] is only allowed in `test` subdirectories",
                         ),
                     );
             }

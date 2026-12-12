@@ -128,7 +128,7 @@ def test_ast_edit_empty_replace_deletes_node_with_imports(py_file: str) -> None:
     deleted, renamed = replaced['results']
     assert deleted == {'path': py_file, 'id': 'A.foo', 'imports': {'removed': ['import os']}}
     assert renamed['id'] == 'bar'
-    assert renamed['new_id']
+    assert renamed['new_id'] == 'renamed'
     text = Path(py_file).read_text(encoding='utf-8')
     assert 'class A:\n    pass' in text
     assert 'def foo' not in text

@@ -43,4 +43,4 @@ Inference, multiple models at once, fused MaxSim kernel, persistent kernel mode,
 
 Dual is the production default. Ingest queues all chunks from an admitted file as independent tasks; devices form batches when they pull. After CPU tokenization, both encoders can pull compatible work from the Shared queue. In GPU-only and dual mode, one Processor pool worker exclusively drains GPU completions and feeds GPU subengines. At least one other worker handles task expansion and CPU work, including tokenization. GPU capacity hints can prioritize expansion but do not change which devices can claim a task. In CPU-only mode, no worker is reserved.
 
-Use `turn_on index <index_dir> <name> <root> --sample-seconds 3` to show windowed embedding and write completions while indexing. CPU-only and GPU-only are diagnostic controls.
+Use `cargo run --release --example turn_on -- index <index_dir> <name> <root> --sample-seconds 3` to show windowed embedding and write completions while indexing. CPU-only and GPU-only are diagnostic controls.

@@ -205,11 +205,15 @@ class BatchResult(ToolPayload, Generic[R, E]):
     def to_dict(self, result_payload: Callable[[Any], dict[str, Any]] | None=None) -> dict[str, Any]:
         content: dict[str, Any] = {}
         if self.results:
-            content['results'] = [r.to_dict() if result_payload is None else r.to_dict(payload=result_payload(r))
-                                  for r in self.results]
+            rows = [r.to_dict() if result_payload is None else r.to_dict(payload=result_payload(r))
+                    for r in self.results]
+            content['results'] = self.render_results(rows)
         if self.errors:
             content['errors'] = [e.to_dict() for e in self.errors]
         return content
+
+    def render_results(self, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return rows
 
     @property
     def failed(self) -> bool:

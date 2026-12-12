@@ -25,7 +25,7 @@ impl Rule for NonLeaf {
                             file.path,
                             item,
                             "non-leaf",
-                            "only external module declarations and re-exports are allowed",
+                            "only external module declarations and re-exports are allowed in module declaraations",
                         ),
                     );
             }

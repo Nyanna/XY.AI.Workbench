@@ -1,7 +1,7 @@
 """``ast_replace`` tool: replace selected nodes with new source."""
 from dataclasses import dataclass
-from xy.ai.mcpc.tools.ast.imports import ImportCheckedBatchResult, ImportOutcome, parse_import_args
-from xy.ai.mcpc.tools.ast.outcomes import NodeError, edit_payload, node_key
+from xy.ai.mcpc.tools.ast.imports import ImportOutcome, parse_import_args
+from xy.ai.mcpc.tools.ast.outcomes import NodeEditBatchResult, NodeError, edit_payload, node_key
 from xy.ai.mcpc.tools.results import ItemResult
 from typing import Any
 from xy.ai.mcpc.tools.tool_registry import ToolDefinition, ToolRegistry, ToolResult
@@ -56,7 +56,7 @@ class ReplaceResult(ItemResult):
         return node_key(self.path, self.id)
 
     def payload(self) -> dict[str, Any]:
-        return edit_payload(new_id=self.new_id, imports=self.imports)
+        return edit_payload(id=self.id, new_id=self.new_id, imports=self.imports)
 
 class ReplaceError(NodeError):
     """Error applying a single node replacement.
@@ -67,7 +67,7 @@ class ReplaceError(NodeError):
         error: The error message.
     """
 
-class ReplaceBatchResult(ImportCheckedBatchResult[ReplaceResult, ReplaceError]):
+class ReplaceBatchResult(NodeEditBatchResult[ReplaceResult, ReplaceError]):
     """Result of :func:`ast_replace`.
 
     Attributes:

@@ -54,7 +54,7 @@ impl Rule for LayerDirection {
                                     node,
                                     "layer-direction",
                                     format!(
-                                        "layer `{own}` depends on higher layer `{target}` via `{}`",
+                                        "layer `{own}` depends on higher layer `{target}` via `{}`; layers should only depend on lower layers; refafctore and move",
                                         path.join("::")
                                     ),
                                 ),

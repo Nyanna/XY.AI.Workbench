@@ -15,7 +15,7 @@ impl Rule for ImportHeader {
                         file.path,
                         node,
                         "import-header",
-                        "declare imports in the file header",
+                        "declare imports only in the file header",
                     ));
                 }
             } else if at_file_scope

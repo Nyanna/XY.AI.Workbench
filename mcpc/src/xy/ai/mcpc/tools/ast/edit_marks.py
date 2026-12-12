@@ -5,8 +5,8 @@ from xy.ai.mcpc.tools.tool_registry import ToolDefinition, ToolRegistry, ToolRes
 from xy.ai.mcpc.tools.tool_context import ToolContext
 from xy.ai.mcpc.tools.ast import core
 from xy.ai.mcpc.tools.ast.common import IMPORT_PROPS, PATH_SELECTOR_PROPS, PATH_PROP, select_by_text
-from xy.ai.mcpc.tools.ast.imports import ImportCheckedBatchResult, ImportOutcome, parse_import_args
-from xy.ai.mcpc.tools.ast.outcomes import NodeError, edit_payload, node_key
+from xy.ai.mcpc.tools.ast.imports import ImportOutcome, parse_import_args
+from xy.ai.mcpc.tools.ast.outcomes import NodeEditBatchResult, NodeError, edit_payload, node_key
 from xy.ai.mcpc.tools.results import ItemResult
 from xy.ai.mcpc.tools._tool_helpers import batch_schema
 from xy.ai.mcpc.tools._text_match import replace_between, marks_line_preserving, TextMatchError
@@ -63,7 +63,7 @@ class EditMarksResult(ItemResult):
         return node_key(self.path, self.id)
 
     def payload(self) -> dict[str, Any]:
-        return edit_payload(new_id=self.new_id, imports=self.imports)
+        return edit_payload(id=self.id, new_id=self.new_id, imports=self.imports)
 
 @dataclass(frozen=True)
 class EditMarksError(NodeError):
@@ -93,7 +93,7 @@ class EditMarksError(NodeError):
                    'corrected_text': self.corrected_text, 'guess': self.guess, 'next_step': self.next_step}
         return {k: v for k, v in details.items() if v is not None}
 
-class EditMarksBatchResult(ImportCheckedBatchResult[EditMarksResult, EditMarksError]):
+class EditMarksBatchResult(NodeEditBatchResult[EditMarksResult, EditMarksError]):
     """Result of :func:`ast_edit_marks`.
 
     Attributes:

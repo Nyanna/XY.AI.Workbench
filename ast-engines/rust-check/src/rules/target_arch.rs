@@ -40,7 +40,7 @@ impl Rule for TargetArch {
                                 file.path,
                                 predicate,
                                 "target-arch",
-                                "target_arch predicates must use x86_64",
+                                "target_arch predicates must use x86_64; other targets are not supported",
                             ),
                         );
                 }
