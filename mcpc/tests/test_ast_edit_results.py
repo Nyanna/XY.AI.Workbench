@@ -19,14 +19,15 @@ def test_ast_edit_batch_compacts_adjacent_plain_results(batch_type, result_type)
                                     'check this',)), result_type(
                                         path=other, id='e', new_id='e'), result_type(
                                             path=path, id='f', new_id='f'), result_type(
-                                                path=path, id=None, new_id='g')], errors=[
-                                                    NodeError(
-                                                        path=path, id='failed', error='not found')])
+                                                path=path, id='f', new_id='f'), result_type(
+                                                    path=path, id=None, new_id='g')], errors=[
+                                                        NodeError(
+                                                            path=path, id='failed', error='not found')])
     assert batch.to_dict() == {
         'results': [
             {
                 'path': path, 'ids': [
-                    'a', 'b', 'a']}, {
+                    'a', 'b']}, {
                         'path': path, 'id': 'c', 'new_id': 'renamed'}, {
                             'path': path, 'id': 'd', 'warnings': ['check this']}, {
                                 'path': other, 'id': 'e'}, {

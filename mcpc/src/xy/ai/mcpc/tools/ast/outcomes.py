@@ -34,7 +34,8 @@ class NodeEditBatchResult(ImportCheckedBatchResult[R, E]):
         for path, group in groupby(rows, lambda row: row['path'] if row.keys() == {'path', 'id'} else None):
             run = list(group)
             if path is not None and len(run) > 1:
-                merged.append({'path': path, 'ids': [row['id'] for row in run]})
+                ids = list(dict.fromkeys((row['id'] for row in run)))
+                merged.append(run[0] if len(ids) == 1 else {'path': path, 'ids': ids})
             else:
                 merged.extend(run)
         return merged
