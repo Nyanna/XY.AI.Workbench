@@ -1,10 +1,10 @@
-Cleanup:
-- Methoden per script finden die nur von tests und nicht im code aufgerufen werden
 - profiling läuft wohl nicht der profile, schnelle profilierung probieren
 - step 10b ausführen und prüfen
 	- indizierung optimieren mit weniger genauigkeit
-- ignorierte tests wieder aktivieren, prüfen, inkrementielles refactoring
 
+Cleanup:
+- Methoden nur von tests und nicht im code aufgerufen werden bereinigen
+- ignorierte tests wieder aktivieren, prüfen, inkrementielles refactoring
 
 IR-Graph based Coding ideas:
 - IR datenbank als graph mit visualisierung

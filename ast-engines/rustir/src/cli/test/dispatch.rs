@@ -171,6 +171,34 @@ fn fold_below_decides_whether_small_objects_get_their_own_module() {
     assert!(render("fold-off", "0"));
 }
 #[test]
+fn render_writes_test_only_objects_to_a_report_without_changing_stdout() {
+    let dir = scratch("test-only-in");
+    let target = scratch("test-only-out").join("crate");
+    let source = dir.join("a.rs");
+    let report = target.join("test-only-objects.txt");
+    std::fs::write(
+            &source,
+            "fn zed() {}\nfn alpha() { zed(); }\nfn beta() {}\nfn unused() {}\n#[test]\nfn check() { alpha(); beta(); }\n",
+        )
+        .unwrap();
+    let args = ["render", dir.to_str().unwrap(), "--out", target.to_str().unwrap()];
+    let (code, out, err) = invoke(&args);
+    assert_eq!((code, err.as_str()), (0, ""));
+    assert_eq!(out, format!("wrote 5 modules to {}\n", target.display()));
+    assert_eq!(std::fs::read_to_string(& report).unwrap(), "alpha\nzed\nbeta\n");
+    let sources_only = [args.as_slice(), &["--sources-only", "--fold-below", "0"]]
+        .concat();
+    std::fs::write(&report, "stale\n").unwrap();
+    let (code, unfolded, err) = invoke(&sources_only);
+    assert_eq!((code, err.as_str()), (0, ""));
+    assert_eq!(out, unfolded);
+    assert_eq!(std::fs::read_to_string(& report).unwrap(), "zed\nalpha\nbeta\n");
+    std::fs::write(&source, "fn alpha() {}\n").unwrap();
+    let (code, _, err) = invoke(&sources_only);
+    assert_eq!((code, err.as_str()), (0, ""));
+    assert_eq!(std::fs::read_to_string(& report).unwrap(), "");
+}
+#[test]
 fn render_sources_only_without_manifest_exits_with_one() {
     let dir = scratch("only-missing-in");
     let target = scratch("only-missing-out");

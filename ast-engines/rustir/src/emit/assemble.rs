@@ -8,7 +8,7 @@ struct Plan {
     absorbed: BTreeMap<String, String>,
     merged: BTreeMap<String, Object>,
 }
-pub fn assemble(project: &Project) -> Project {
+pub fn assemble(project: &Project) -> (Project, BTreeMap<String, String>) {
     let plan = plan(project);
     let table = &project.objects;
     let mut objects = ObjectTable::new();
@@ -44,7 +44,7 @@ pub fn assemble(project: &Project) -> Project {
     let mut assembled = project.clone();
     assembled.objects = objects;
     carry_over(project, &plan, &mut assembled);
-    assembled
+    (assembled, plan.absorbed)
 }
 fn plan(project: &Project) -> Plan {
     let table = &project.objects;

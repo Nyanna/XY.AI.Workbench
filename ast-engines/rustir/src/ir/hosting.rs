@@ -1,5 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet};
-use crate::ir::{dependents, Object, ObjectKind, ObjectTable};
+use crate::ir::{dependents, Object, ObjectKind, ObjectTable, Project};
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct TestGroup {
     pub tests: BTreeSet<String>,
@@ -47,9 +47,8 @@ fn has_test_attribute(body: &str) -> bool {
         .any(|path| path == "test" || path.ends_with("::test"))
 }
 fn is_test(object: &Object, gate: Option<&String>) -> bool {
-    object.kind != ObjectKind::Macro
-        && (gate.is_some_and(|predicate| requires_test(predicate))
-            || has_test_attribute(&object.body))
+    gate.is_some_and(|predicate| requires_test(predicate))
+        || (object.kind != ObjectKind::Macro && has_test_attribute(&object.body))
 }
 fn internal_edges(table: &ObjectTable) -> BTreeMap<String, BTreeSet<String>> {
     table
@@ -74,7 +73,7 @@ fn test_objects(
     let mut tests: BTreeSet<String> = table
         .iter()
         .filter(|object| {
-            !roots.contains(object.name.as_str())
+            object.kind != ObjectKind::Macro && !roots.contains(object.name.as_str())
                 && is_test(object, gates.get(&object.name))
         })
         .map(|object| object.name.clone())
@@ -151,6 +150,57 @@ pub fn host_tests(
         .collect();
     edges.retain(|name, _| !tests.contains(name));
     Hosting { groups, edges }
+}
+pub fn test_only_dependencies(project: &Project) -> BTreeSet<&str> {
+    let tests: BTreeSet<&str> = project
+        .objects
+        .iter()
+        .filter(|object| is_test(object, project.gates.get(&object.name)))
+        .map(|object| object.name.as_str())
+        .collect();
+    let (test_exports, other_exports): (Vec<_>, Vec<_>) = project
+        .root_exports
+        .iter()
+        .partition(|export| export.gate.as_deref().is_some_and(requires_test));
+    let from_tests = reachable(
+        &project.objects,
+        tests
+            .iter()
+            .copied()
+            .chain(test_exports.iter().map(|export| export.target.as_str())),
+        &BTreeSet::new(),
+    );
+    let other_roots = project
+        .objects
+        .iter()
+        .map(|object| object.name.as_str())
+        .filter(|name| !from_tests.contains(name))
+        .chain(other_exports.iter().map(|export| export.target.as_str()))
+        .chain(project.binary_entry.as_deref());
+    let from_other_code = reachable(&project.objects, other_roots, &tests);
+    from_tests
+        .into_iter()
+        .filter(|name| !tests.contains(name) && !from_other_code.contains(name))
+        .collect()
+}
+fn reachable<'a>(
+    table: &'a ObjectTable,
+    roots: impl IntoIterator<Item = &'a str>,
+    excluded: &BTreeSet<&str>,
+) -> BTreeSet<&'a str> {
+    let mut pending: Vec<_> = roots.into_iter().collect();
+    let mut visited = BTreeSet::new();
+    while let Some(name) = pending.pop() {
+        if excluded.contains(name) {
+            continue;
+        }
+        if let Some(object) = table.get(name) {
+            if visited.insert(object.name.as_str()) {
+                pending.extend(object.dependencies.iter().map(String::as_str));
+            }
+        }
+    }
+    visited
 }
 #[cfg(test)]
 #[path = "test/hosting.rs"]

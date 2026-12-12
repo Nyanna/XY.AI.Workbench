@@ -10,18 +10,19 @@ use crate::emit::root::{
     GENERATED_MARK,
 };
 use crate::error::{Error, Result};
-use crate::ir::{dependents, ObjectKind, Project};
+use crate::ir::{dependents, test_only_dependencies, ObjectKind, Project};
 use crate::emit::assemble::assemble;
 pub fn write_crate(project: &Project, target: &Path, fold_below: usize) -> Result<()> {
     validate_exports(project)?;
     prepare_target(target)?;
     let package = package_name(project);
-    let entry = write_modules(project, &target.join("src"), fold_below)?;
+    let (entry, report) = write_modules(project, &target.join("src"), fold_below)?;
     if let Some(module) = &entry {
         fs::write(target.join("src/main.rs"), main_source(&package, module))?;
     }
     let manifest = cargo_source(project, &package, entry.is_some());
     fs::write(target.join("Cargo.toml"), manifest)?;
+    fs::write(target.join("test-only-objects.txt"), report)?;
     Ok(())
 }
 pub fn write_sources(project: &Project, target: &Path, fold_below: usize) -> Result<()> {
@@ -34,7 +35,8 @@ pub fn write_sources(project: &Project, target: &Path, fold_below: usize) -> Res
     if src.is_dir() {
         fs::remove_dir_all(&src)?;
     }
-    write_modules(project, &src, fold_below)?;
+    let (_, report) = write_modules(project, &src, fold_below)?;
+    fs::write(target.join("test-only-objects.txt"), report)?;
     Ok(())
 }
 fn validate_exports(project: &Project) -> Result<()> {
@@ -140,8 +142,9 @@ fn write_modules(
     project: &Project,
     src: &Path,
     fold_below: usize,
-) -> Result<Option<String>> {
-    let assembled = assemble(project);
+) -> Result<(Option<String>, String)> {
+    let test_only = test_only_dependencies(project);
+    let (assembled, absorbed) = assemble(project);
     let folded = fold_small(&assembled, fold_below);
     let project = &folded.project;
     let mut layout = if project.root_exports.is_empty() {
@@ -190,7 +193,37 @@ fn write_modules(
         .collect();
     let (modules, _) = write_directory(&layout, &by_name, "", src, true)?;
     fs::write(src.join("lib.rs"), lib_source(&modules, project, &layout)?)?;
-    Ok(entry)
+    Ok((entry, test_only_report(test_only, &layout, &absorbed)))
+}
+fn test_only_report<'a>(
+    names: impl IntoIterator<Item = &'a str>,
+    layout: &Layout,
+    absorbed: &BTreeMap<String, String>,
+) -> String {
+    let src = Path::new("");
+    let mut entries: Vec<_> = names
+        .into_iter()
+        .map(|name| {
+            let rendered = absorbed.get(name).map_or(name, String::as_str);
+            let path = layout
+                .module(rendered)
+                .map(|module| {
+                    if layout.is_hosted(rendered) {
+                        hosted_file(src, module)
+                    } else {
+                        module_file(src, module)
+                    }
+                });
+            (path.is_none(), path, name)
+        })
+        .collect();
+    entries.sort_unstable();
+    let mut report = String::new();
+    for (_, _, name) in entries {
+        report.push_str(name);
+        report.push('\n');
+    }
+    report
 }
 fn prepare_target(target: &Path) -> Result<()> {
     if target.exists() {

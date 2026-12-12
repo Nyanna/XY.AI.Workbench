@@ -52,7 +52,7 @@ fn trait_impl() -> Project {
 }
 #[test]
 fn inherent_impl_nodes_disappear_and_pass_their_dependencies_to_the_members() {
-    let assembled = assemble(&inherent());
+    let (assembled, _) = assemble(&inherent());
     assert!(! assembled.objects.contains("impl Foo"));
     let member = assembled.objects.get("impl Foo::a").unwrap();
     assert_eq!(member.dependencies, strings(& ["Foo", "Other"]));
@@ -60,14 +60,16 @@ fn inherent_impl_nodes_disappear_and_pass_their_dependencies_to_the_members() {
 }
 #[test]
 fn inherent_members_stay_registered_as_members() {
-    let assembled = assemble(&inherent());
+    let (assembled, _) = assemble(&inherent());
     assert_eq!(
         assembled.members.get("impl Foo::a").map(String::as_str), Some("impl Foo")
     );
 }
 #[test]
 fn trait_impl_members_merge_into_one_block() {
-    let assembled = assemble(&trait_impl());
+    let (assembled, absorbed) = assemble(&trait_impl());
+    assert_eq!(absorbed["impl Tr for Foo::a"], "impl Tr for Foo");
+    assert_eq!(absorbed["impl Tr for Foo::b"], "impl Tr for Foo");
     assert!(! assembled.objects.contains("impl Tr for Foo::a"));
     assert!(! assembled.objects.contains("impl Tr for Foo::b"));
     let block = assembled.objects.get("impl Tr for Foo").unwrap();
@@ -91,7 +93,7 @@ fn trait_impl_member_with_several_items_keeps_all_of_them() {
         ],
         &[("impl Tr for Foo::a", "impl Tr for Foo")],
     );
-    let assembled = assemble(&project);
+    let (assembled, _) = assemble(&project);
     let block = assembled.objects.get("impl Tr for Foo").unwrap();
     assert!(block.body.contains("#[cfg(unix)]"));
     assert!(block.body.contains("#[cfg(not(unix))]"));
@@ -108,7 +110,7 @@ fn trait_impl_without_members_is_kept() {
         ],
         &[],
     );
-    let assembled = assemble(&project);
+    let (assembled, _) = assemble(&project);
     let block = assembled.objects.get("impl Send for Foo").unwrap();
     assert_eq!(block.body, "impl Send for Foo {}");
     assert_eq!(block.dependencies, strings(& ["Foo"]));
@@ -121,7 +123,7 @@ fn dependencies_on_merged_members_point_to_the_block() {
         .insert(
             object("user", ObjectKind::Function, "fn user() {}", &["impl Tr for Foo::a"]),
         );
-    let assembled = assemble(&project);
+    let (assembled, _) = assemble(&project);
     let user = assembled.objects.get("user").unwrap();
     assert_eq!(user.dependencies, strings(& ["impl Tr for Foo"]));
 }
@@ -130,7 +132,7 @@ fn gates_of_removed_objects_are_dropped_and_the_block_keeps_its_own() {
     let mut project = trait_impl();
     project.gates.insert("impl Tr for Foo".into(), "unix".into());
     project.gates.insert("impl Tr for Foo::a".into(), "unix".into());
-    let assembled = assemble(&project);
+    let (assembled, _) = assemble(&project);
     assert_eq!(assembled.gates.len(), 1);
     assert!(assembled.gates.contains_key("impl Tr for Foo"));
 }
@@ -140,7 +142,7 @@ fn aliases_of_the_node_move_to_inherent_members() {
     let mut aliases = BTreeMap::new();
     aliases.insert("Alias".to_string(), "Foo".to_string());
     project.aliases.insert("impl Foo".into(), aliases);
-    let assembled = assemble(&project);
+    let (assembled, _) = assemble(&project);
     assert!(! assembled.aliases.contains_key("impl Foo"));
     assert_eq!(
         assembled.aliases["impl Foo::a"].get("Alias").map(String::as_str), Some("Foo")
@@ -152,7 +154,7 @@ fn aliases_of_merged_members_move_to_the_block() {
     let mut aliases = BTreeMap::new();
     aliases.insert("Alias".to_string(), "X".to_string());
     project.aliases.insert("impl Tr for Foo::a".into(), aliases);
-    let assembled = assemble(&project);
+    let (assembled, _) = assemble(&project);
     assert!(! assembled.aliases.contains_key("impl Tr for Foo::a"));
     assert_eq!(
         assembled.aliases["impl Tr for Foo"].get("Alias").map(String::as_str), Some("X")
@@ -164,6 +166,6 @@ fn unparsable_impl_nodes_are_left_alone() {
         vec![object("impl Broken", ObjectKind::Impl, "impl Broken {", & [])],
         &[],
     );
-    let assembled = assemble(&project);
+    let (assembled, _) = assemble(&project);
     assert!(assembled.objects.contains("impl Broken"));
 }

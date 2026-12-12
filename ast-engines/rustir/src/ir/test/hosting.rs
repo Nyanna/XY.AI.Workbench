@@ -1,4 +1,5 @@
 use super::*;
+use crate::ir::RootExport;
 fn table(entries: &[(&str, ObjectKind, &str, &[&str])]) -> ObjectTable {
     let mut table = ObjectTable::new();
     for (name, kind, body, deps) in entries {
@@ -136,4 +137,73 @@ fn macro_uses_are_recorded_without_linking_them_to_other_objects() {
     let hosting = host_tests(&table, &BTreeMap::new(), &BTreeSet::new());
     assert_eq!(group_of(& hosting, "t").unwrap().uses, names(& ["run", "shout"]));
     assert!(hosting.edges["run"].is_empty());
+}
+#[test]
+fn test_only_dependencies_follow_cycles_and_exclude_shared_and_unused_objects() {
+    let mut project = Project::new(Default::default());
+    project.objects = table(
+        &[
+            (
+                "test_case",
+                ObjectKind::Function,
+                "#[test]\nfn test_case() {}",
+                &["gated", "zed", "shared"],
+            ),
+            ("gated", ObjectKind::Function, "fn gated() {}", &["alpha"]),
+            ("zed", ObjectKind::Function, "fn zed() {}", &["alpha"]),
+            ("alpha", ObjectKind::Function, "fn alpha() {}", &["zed", "external::call"]),
+            ("regular", ObjectKind::Function, "fn regular() {}", &["relay"]),
+            ("relay", ObjectKind::Function, "fn relay() {}", &["shared"]),
+            ("shared", ObjectKind::Function, "fn shared() {}", &["common"]),
+            ("common", ObjectKind::Function, "fn common() {}", &[]),
+            ("unused", ObjectKind::Function, "fn unused() {}", &["unused"]),
+        ],
+    );
+    project.gates = gates(&[("gated", "all(test, unix)")]);
+    assert_eq!(
+        test_only_dependencies(& project).into_iter().collect::< Vec < _ >> (), ["alpha",
+        "zed"]
+    );
+}
+#[test]
+fn entry_and_exports_respect_their_roles_in_test_reachability() {
+    let mut project = Project::new(Default::default());
+    project.objects = table(
+        &[
+            (
+                "test_case",
+                ObjectKind::Function,
+                "#[test]\nfn test_case() {}",
+                &["main", "api", "test_macro"],
+            ),
+            ("main", ObjectKind::Function, "fn main() {}", &["entry_dep"]),
+            ("entry_dep", ObjectKind::Function, "fn entry_dep() {}", &[]),
+            ("api", ObjectKind::Function, "fn api() {}", &["api_dep"]),
+            ("api_dep", ObjectKind::Function, "fn api_dep() {}", &[]),
+            (
+                "test_macro",
+                ObjectKind::Macro,
+                "macro_rules! test_macro {}",
+                &["macro_dep"],
+            ),
+            ("macro_dep", ObjectKind::Function, "fn macro_dep() {}", &[]),
+            (
+                "exported_for_tests",
+                ObjectKind::Function,
+                "fn exported_for_tests() {}",
+                &[],
+            ),
+        ],
+    );
+    project.binary_entry = Some("main".into());
+    project.gates = gates(&[("test_macro", "test")]);
+    project.root_exports = vec![
+        RootExport { name : "api".into(), target : "api".into(), gate : None },
+        RootExport { name : "alias".into(), target : "exported_for_tests".into(), gate :
+        Some("test".into()) },
+    ];
+    assert_eq!(
+        test_only_dependencies(& project).into_iter().collect::< Vec < _ >> (),
+        ["exported_for_tests", "macro_dep"]
+    );
 }
