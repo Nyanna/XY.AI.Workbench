@@ -207,7 +207,7 @@ class FileNodes(ItemResult):
         return {'path': self.path}
 
     def payload(self) -> dict[str, Any]:
-        return {'nodes': self.nodes}
+        return {'nodes': self.nodes or 'no match'}
 
 @dataclass(frozen=True)
 class FindItemError(ItemError):

@@ -51,6 +51,17 @@ def test_multiple_find_queries_are_merged(registry: ToolRegistry, tmp_path):
     assert not result.is_error
     assert len(result.structured_content['find']['results']) == 2
 
+def test_find_reports_no_match_per_file(registry: ToolRegistry, tmp_path):
+    match = _write_sample(tmp_path)
+    no_match = tmp_path / 'other.py'
+    no_match.write_text('def g():\n    pass\n')
+    result = _retrieve(registry, {'find': [{'paths': [str(no_match), match], 'name': 'f'}]})
+    assert not result.is_error
+    empty, found = result.structured_content['find']['results']
+    assert empty == {'path': str(no_match), 'nodes': 'no match'}
+    assert found['path'] == match
+    assert isinstance(found['nodes'], list) and len(found['nodes']) == 1
+
 def test_find_keeps_results_across_missing_paths_and_queries(registry: ToolRegistry, tmp_path):
     path = _write_sample(tmp_path)
     without_extension = str(tmp_path / 'sample')
