@@ -2,13 +2,11 @@ use super::*;
 use crate::ir::{Object, ObjectTable};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
-fn declared(name: &str, module: &str, kind: ObjectKind, public: bool) -> Declared {
-    Declared {
+fn export(name: &str, target: &str, gate: Option<&str>) -> RootExport {
+    RootExport {
         name: name.into(),
-        module: module.into(),
-        kind,
-        public,
-        gate: None,
+        target: target.into(),
+        gate: gate.map(String::from),
     }
 }
 fn layout_of(names: &[(&str, ObjectKind)]) -> Layout {
@@ -37,52 +35,29 @@ fn package_name_is_never_empty_or_numeric() {
     assert_eq!(package_name(& Project::new(PathBuf::from("/1st"))), "p_1st");
 }
 #[test]
-fn lib_adds_the_header_declarations_and_reexports_of_public_objects() {
+fn lib_adds_the_header_declarations_and_explicit_reexports() {
     let layout = layout_of(
-        &[
-            ("Alpha", ObjectKind::Struct),
-            ("run", ObjectKind::Function),
-            ("shout", ObjectKind::Macro),
-        ],
+        &[("Alpha", ObjectKind::Struct), ("run", ObjectKind::Function)],
     );
-    let text = lib_source(
-        "#[macro_use]\npub(crate) mod a;\n",
-        &[
-            declared("Alpha", "a::alpha", ObjectKind::Struct, true),
-            declared("run", "a::run", ObjectKind::Function, false),
-            declared("shout", "a::shout", ObjectKind::Macro, true),
-        ],
-        &layout,
-    );
+    let mut project = Project::new("demo".into());
+    project.root_exports = vec![
+        export("Alias", "Alpha", None), export("Alpha", "Alpha", None)
+    ];
+    let text = lib_source("pub(crate) mod a;\n", &project, &layout).unwrap();
     assert_eq!(
         text,
-        "#![allow(unused_imports)]\n\n#[macro_use]\npub(crate) mod a;\n\npub use a::alpha::Alpha;\n"
+        "#![allow(unused_imports)]\n\npub(crate) mod a;\n\npub use crate::a::alpha::Alpha as Alias;\npub use crate::a::alpha::Alpha;\n"
     );
 }
 #[test]
-fn reexports_skip_main_and_type_names_that_equal_a_module() {
-    let layout = layout_of(
-        &[
-            ("foo", ObjectKind::TypeAlias),
-            ("Foo", ObjectKind::Struct),
-            ("main", ObjectKind::Function),
-            ("b", ObjectKind::Struct),
-        ],
+fn unresolved_export_targets_are_errors() {
+    let layout = layout_of(&[]);
+    let mut project = Project::new("demo".into());
+    project.root_exports.push(export("Alias", "Missing", None));
+    assert_eq!(
+        lib_source("", & project, & layout), Err(Error::InvalidExport { name : "Alias"
+        .into(), target : "Missing".into() })
     );
-    let text = lib_source(
-        "",
-        &[
-            declared("Foo", "a::foo", ObjectKind::Struct, true),
-            declared("foo", "a::foo_type", ObjectKind::TypeAlias, true),
-            declared("main", "a::main_", ObjectKind::Function, true),
-            declared("b", "a::b_", ObjectKind::Struct, true),
-        ],
-        &layout,
-    );
-    assert!(text.contains("pub use a::foo::Foo;"));
-    assert!(! text.contains("pub use a::foo_type::foo;"));
-    assert!(! text.contains("pub use a::main_::main;"));
-    assert!(! text.contains("pub use a::b_::b;"));
 }
 #[test]
 fn main_source_imports_the_entry_point() {
@@ -107,12 +82,14 @@ fn cargo_source_declares_the_binary_when_requested() {
     assert!(! text.contains("[dependencies]"));
 }
 #[test]
-fn gates_precede_reexports() {
+fn target_and_export_gates_are_combined() {
     let layout = layout_of(&[("Alpha", ObjectKind::Struct)]);
-    let mut item = declared("Alpha", "a::alpha", ObjectKind::Struct, true);
-    item.gate = Some("unix".into());
-    assert_eq!(
-        lib_source("pub mod a;\n", & [item], & layout),
-        "#![allow(unused_imports)]\n\npub mod a;\n\n#[cfg(unix)]\npub use a::alpha::Alpha;\n"
+    let mut project = Project::new("demo".into());
+    project.gates.insert("Alpha".into(), "unix".into());
+    project.root_exports.push(export("Alpha", "Alpha", Some("feature = \"api\"")));
+    let text = lib_source("", &project, &layout).unwrap();
+    assert!(
+        text
+        .contains("#[cfg(all(unix, feature = \"api\"))]\npub use crate::a::alpha::Alpha;")
     );
 }

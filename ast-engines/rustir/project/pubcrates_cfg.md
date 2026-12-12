@@ -396,3 +396,8046 @@ Auf `Project` würde ich eine Liste `root_exports` ergänzen: **Exportname, Ziel
 Der Renderer leitet daraus zwei Dinge ab: Er rendert das Ziel mit `pub` und schreibt in den generierten Root `pub use <generierter_pfad>::Client as ApiClient;`. Die generierten Modulpfade müssen dafür nicht öffentlich werden. Ein exportiertes Objekt bleibt auch ohne interne Nutzer erhalten und sollte nicht in einen Nutzer eingefaltet werden. Ist der Exportname mit einem **generierten** Modulnamen im selben Namespace im Konflikt, sollte das Layout den internen Modulnamen ändern, statt den Export still wegzulassen. `main` bleibt ein separater Binary-Einstiegspunkt, kein Library-Export.
 
 **Als ersten Schritt würde ich direkte öffentliche Root-Definitionen und auflösbare explizite Reexports einschließlich Alias und `cfg` unterstützen.** Öffentliche Modulpfade (`pub mod api`), Globs und die öffentliche Oberfläche von Feldern oder Methoden sind eigene Fragen. Insbesondere sollte `api::Client` nicht still zu `Client` abgeflacht werden: Das wäre eine API-Änderung, keine Layout-Änderung.
+
+Okay kommen wir zu den Einstiegen. Option 1. klingt gut. Was sind die Umsetzungsschritte?
+Result Stats: id=1702395527, total: 8340, in: 121, out: 155, reason: 16, read: 8064, total: 0
+Thinking:
+**Planning parser inspection**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c7b8752a487d28a0b601045047600","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHHuKF9CwcV24SlMLSBIqBkkvtobxzDI0fu3xKt1hfPebMM-VHdt-d9IrDU9K1LfhtTufIBfTE8evwiHsoIqaLr5O3pL6JwTZcDSI9g0j_yZzoBI4hDUDfwBK_UlOcdsuA8b6pHdc2YOUWJajyGdw37cr3n_-ZWaVu1S_AIBpmUx-_l1SaMQyK0QMseLu-y0dYNeLJEm1mUK0tmz-GWs6DSqPsxwBH7Z_PKyCWOFMjEjd9cC8HISBUFpSBCj3Kuuw-wr17GkGrwiXnUmILbBAgxAxYB_Mr6j0RZZbIeopRdiJHJsTZkeJ90IrtlGel7yRtxcild-fclOT9KpFQmepKvAsdebrVL9s1641FqoJwkp3tnH1vDktcfjHnV5YL-3jnkUr390Zo3sgDzASfAUWA1FybSY161hygAmm3Gkk42wWJRiVtrLCoW_cWSQSScosc7Hr6ZHJKI47sR_Sf4Lju4fTKCYkDaIrKOFuR8sD3vqNEVs7IUuxjkdy9gkhzLFkREfMb5665i0os-7Da6UqkZMrHBwXIjOpP9ZYWr32PHcsfPj_l-mVY8cbR2nwLMabCVS_-0wLjBK5tyfkLrwieblL3_7p9HoFctaKGOJm3bxHEzU8V-GoKeIGxowfMpVgmCOv_8BeJc6N5O90Yu0OubcnbOpFPsLRblL_r9K9hOC3ZKd42ljNj9cFFv0PH6pyVUCqkPbqof_QSwRLL7zXeKBQ09KHsXfnWgpUrZDaTXpFi2DJCHrmR_U5y8NKKiNJbuDB95cqj-bjJV7G2dOHOMeXEqZm9F_GOzCi_prMAqUjeo8TVWm_-YYnq3mxO43rd2FGTD1n0Pk8TvA_nXs8VVpR23b0Pui9Ga-TtwOkYa8b4uENj8iJHKrH3FNngFc917EaJRTS-h1rfAMyhPS4FpvAHK5hwwvOVRNar9ZzdaiSfNkOfzXwVn8Oo3CtwTVgq98RPAL6k1yJX4vkOor2ZDuDnRvBGZWYAsABejFrTSFx-yYqfe4LPYAsN5pgYi843KG0yEC1F1_Ti7tY6YhrBykUkyM3sjfkTPXJ-u6hdh-1SSGfRkPTKtYKM1ij0ggO3BeyJ-dFlFZXzJrY5F7GevBOSDL9BhWPMro4BgZmv1tuUS11TNSIrWKbhsEn-ABSxGyiNPia4Qro9Wbb7g-lECiWheJJ3MpQFGJFQ0efrbjgFaQvVPOPsmMlFsHUuhLnFoFfO4gt5lnW6DO1wavZaWJbIQ18blka88BN1NMkiwE1smcBN-O8RICmsM-PFZ4DlFEhYcfrhUBZkqAMLGNYWx4PRlLrvtnI74XdMuCxHBnBmbP26WmniPluDTHlItjub7LFfjSAcW2s4ILhi2JNKIhPSoJ2Haoop6l5giCdrh3RX5q-7NiQ9fLCNd1jJI6yJ847F0lgRIXGlL9yiuXB-AnDG5QHfa6JGq7YFqS6JtGQ9WdBBncNUzF11-KqJudepEZtrXIfKbe0xqeKrJHVde3h0vmd6s_dr6GalCGN2Vvyde-arns7O_0iZ2oxL2pjBNo5GBZykWoKdy_kQlBeH55vOmVXiw5LtD6N47q0PnT9hFGWhZKV4UnkmLkO74Tmm84fTkHvZH0Q0egOqFxW0PQtwCqhmNnLcaewdEr3-0AW8C8zJCcNYyuyyR4iN7SSwIJMNtPfTK6MuFPUEXqDXqDqAptqz9HgBsbH9X-1Gpp_JxOIugPquELymigw_X3e7gVIO7yfw_r7X6CEqfW0FnKzHgYsvVe3v4_WI2fAN6-dz-htmaa59JW3VwXNcuRnzytzEaFa3BbA4RGDMixLPQRFQrFQfJY6BteiETZcUE6tDH6U9uvQ36GQJor46UwqYS-N3wqLB9vAK2VlauPSM9_cgwbtWrCzLN41pCJrg6lgrH0w8GUzD7y4HkNGE-zgjm_jxjID0J2pv2YKI7sPRRdNFoE2WVTy_YOE5cfA9oCX9ydFahloYV3hYWjpaKN5QcCuvxmyDMUw1toVuFoT0bRXFgkHWOyojlMauBMPUACCxHFejUkayuVEevpQ6AtESYWR9rdSJi5S2FyOWyBVlK9SGnk6vxiHsvrkllt_F9sHACYKN168ljBNyksuCyn83RYr3Xc1zy8BU3qPDljiyaPlFC814dnrO7mpENNXdhosSmorFBpHGOjaD0Q_S-X1TRUd0Ci1GxzMDgqp8HnfCVK_kqk1HOaHR8Ds0tgOU4jLug3KJf_Zk13v_bYSZ1QYHs_8cm06GJYexM8Fg27DfGvIv8mJc6bET7EDPW2uFdpcSqtydQ5nW-r0zmI4lAMVUhfwPEAQYLJrcUV_ZRniKeJYNdGeX2zD9kCs_RKGrbP4ACpGET0tRIHIlfwWfyd0vFCPOQBJCXZylu7t7Ka91tC_JDQzkMZqm0664UiA8NskwJvaEEaybHC40FQoEINYBuhqfGbVXJEYhc2EqmCD9vgulIvI8cUa1paFsWEgFdvzgn0Z8JZlV1bT-eagXp7utzUpkxNdO4PUz3Op7Hwybqi2mxI1TefN1wVoCTEKoYHR-pgwxmRgEhJB3vv0iNblKPTGrvCRJRQN50ewK3nr1eoSAHpyR8xJ_3N9QSIQNrGqunithYOYxPPkucEcFNKGZGwte3JCtCx5SyDZOFE3H90oAnhi22_aCtTUPh3Q24SrA9O7NOc3y3HpP_uUg0LIoQXvNYq0agykBSbKsKhl0zMorcqgme9mwuO5JOlTQY1Sg_1GJSBOOjgzL4h-dgqhwI4B_cEnfN9Jn6xxP0HznDD7EDM5BmyLnSNBmPlm1n7HGodmJb1lZQnAcb-tvb9M2D6sCQEhWNdso6rxQ8I2yjpZV8N1Y3dOm68D8f95n_DupP8Iwvszmi9L7Er0GY6VKGJo5D-rLGTrbPj0x4FYnBZBQPu6-jPY7fgpophqaSZVQm6zIPda-c-LVNK_-8ekrHEMoM0xzhVAVzQoq1G0akFhnhCUuI_qKBpyqPQK72uMMTpHF4XP8hhChqIZWogVexiUpRzgtjeVjxA94idFUHpCEU_EonmoSqSRaUAk7zF8Sk5N31-hYK5PJozw7XfDxhZ483FiGXWYd3JnsW3LIHJAECRI9tEcu2j2jje8wT0ydCl0LZ3yquAHp1rJvMEzfowSRIORse3vSs3317glcl7R5tdB8xm2LGekJoQMb5sh5YlwglmLmAn4hym_EyaTrn9CvD7weu5ViJ9VzZAnLqIeLAdnPIJfIuyspQ-fa8OY3MzFgExIY_cIl8S2Nu5x2LNZt5kStMoByhqg004_rpL4QJOf-eIvFx42jXZuQq6KU2ZWfCPijTjEqXPv0ZxmPh0x9tvkq83SS_LlQ3R3sUT7ByXBupCljE5sbIduTJQedDeDIdqfQbHDIw1v-EeL2a0xAYnZD3XzC7mggyOzNYcbfhz0X30vdlmQ4hgyhSxSAZIpkiPMbRLauGzXEd_uAQ_1126FDLhXWNlPTBGIaVyvIlfqatIn641x_Y2bPgaTbOvyWW5TO4Cg7BvfKlTwGfzhzJQCy-8KuWLgTOdG0I6ipkxOfMBF9UHkqvPbaBfoEBvjLmInbVtPY8bZ-PVi857O7YmxCdo2tGao_6cDvZmCnj6AohEQXNg2LGXtHU1RzGPv6IInR00OpiWnwNa8re_OhHIengGfIPYnanA2LNhD1M-FhfKv40-PkjpDoQ_7LtJXaYTOnyoyYHeVzMMwZOurBoD7zGuAbnwwyXu0Xtx40zfb8QNanB8Y5NvqY2jSpiMZhEJtcLCxfV_MZTz0JL2ADJV3MAJ-VDap14-psfsUfHzp4Pqpr2t_A6WYP3jEAXQ="}
+Tool:
+```yaml
+id: call_428ec2ac654448c3930d770d63ba325b
+tool: ast_retrieve
+arguments:
+  outline:
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/manifest.rs
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/fold.rs
+  reason: "Ich ordne die Umsetzungsschritte den vorhandenen Parser-, Layout- und Fold-Modulen zu."
+```
+/call call_428ec2ac654448c3930d770d63ba325b
+ToolResult:
+```yaml
+id: call_428ec2ac654448c3930d770d63ba325b
+result:
+  outline:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+      nodes:
+      - id: BO1Qp5|2hU4LE
+        excert: use std::fs;
+      - id: parse_project
+        excert: "pub fn parse_project(root: &Path) -> Result<Project> {"
+      - id: root_module
+        excert: "fn root_module(root: &Path) -> Option<String> {"
+      - id: link_members
+        excert: "fn link_members(table: &mut ObjectTable, members: &[Member]) {"
+      - id: kQrRGY|hxuiDV
+        excert: "#[cfg(test)]"
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/manifest.rs
+      nodes:
+      - id: NxyGuB|8JeJQM
+        excert: use std::fs;
+      - id: read_manifest
+        excert: "pub fn read_manifest(root: &Path) -> Result<Manifest> {"
+      - id: scan_manifest
+        excert: "pub fn scan_manifest(text: &str) -> Manifest {"
+      - id: quoted_value
+        excert: "fn quoted_value(line: &str, key: &str) -> Option<String> {"
+      - id: B3SU38|t3zxuj
+        excert: "#[cfg(test)]"
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      nodes:
+      - id: GDfPov|G1YVZi
+        excert: "use std::collections::{BTreeMap, BTreeSet};"
+      - id: kqZzsc|bls9Rs
+        excert: "const RESERVED: &[&str] = &["
+      - id: Layout
+        excert: "pub struct Layout {"
+      - id: Child
+        excert: "pub struct Child {"
+      - id: impl_Layout
+        excert: "impl Layout {"
+        children:
+        - id: impl_Layout.new
+          excert: "pub fn new(table: &ObjectTable, gates: &BTreeMap<String, String>) -> Self {"
+        - id: impl_Layout.declaration_order
+          excert: "fn declaration_order(&self) -> Vec<String> {"
+        - id: impl_Layout.collect_order
+          excert: "fn collect_order(&self, key: &str, order: &mut Vec<String>) {"
+        - id: impl_Layout.host_module
+          excert: "fn host_module(&self, uses: &BTreeSet<String>, order: &[String]) -> Option<Stri…"
+        - id: impl_Layout.place_scope
+          excert: "fn place_scope(     &mut self,     scope: &Scope,     dir: &str,     leaves: &B…"
+        - id: impl_Layout.place_node
+          excert: "fn place_node(     &mut self,     node: &Node,     dir: &str,     leaves: &BTre…"
+        - id: impl_Layout.place_leaf
+          excert: "fn place_leaf(     &mut self,     member: &str,     dir: &str,     leaves: &BTr…"
+        - id: impl_Layout.claim_module
+          excert: "fn claim_module(     &mut self,     name: &str,     kind: ObjectKind,     crowd…"
+        - id: impl_Layout.free_module
+          excert: "fn free_module(&self, base: &str, kind: ObjectKind) -> String {"
+        - id: impl_Layout.module
+          excert: "pub fn module(&self, object: &str) -> Option<&str> {"
+        - id: impl_Layout.share_module
+          excert: "pub fn share_module(&mut self, object: &str, host: &str) {"
+        - id: impl_Layout.children
+          excert: "pub fn children(&self, dir: &str) -> &[Child] {"
+        - id: impl_Layout.tests_in
+          excert: "pub fn tests_in(&self, module: &str) -> &[String] {"
+        - id: impl_Layout.is_hosted
+          excert: "pub fn is_hosted(&self, object: &str) -> bool {"
+        - id: impl_Layout.is_macro
+          excert: "pub fn is_macro(&self, object: &str) -> bool {"
+        - id: impl_Layout.rewritable
+          excert: "pub fn rewritable(&self, object: &str) -> Option<&str> {"
+        - id: impl_Layout.is_module_name
+          excert: "pub fn is_module_name(&self, name: &str) -> bool {"
+      - id: is_layer_name
+        excert: "pub fn is_layer_name(name: &str) -> bool {"
+      - id: layer_width
+        excert: "fn layer_width(layers: usize) -> usize {"
+      - id: layer_name
+        excert: "fn layer_name(index: usize, width: usize) -> String {"
+      - id: join
+        excert: "fn join(dir: &str, name: &str) -> String {"
+      - id: z1GHSX|uOgEd0
+        excert: "const MAX_STEM: usize = 80;"
+      - id: strip_arguments
+        excert: "fn strip_arguments(name: &str) -> String {"
+      - id: crowded_stems
+        excert: "fn crowded_stems(table: &ObjectTable) -> BTreeSet<String> {"
+      - id: module_stem
+        excert: "fn module_stem(name: &str) -> String {"
+      - id: snake_case
+        excert: "pub fn snake_case(name: &str) -> String {"
+      - id: l3pivK|SaQRrA
+        excert: "#[cfg(test)]"
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/fold.rs
+      nodes:
+      - id: k1LjRy|Pg9Yz7
+        excert: "use std::collections::{BTreeMap, BTreeSet};"
+      - id: x09Vci|7Xtxh8
+        excert: "pub const FOLD_BELOW_LINES: usize = 10;"
+      - id: Folded
+        excert: "pub struct Folded {"
+      - id: fold_small
+        excert: "pub fn fold_small(project: &Project, below: usize) -> Folded {"
+      - id: is_private_item
+        excert: "fn is_private_item(body: &str) -> bool {"
+      - id: direct_hosts
+        excert: "fn direct_hosts(project: &Project, below: usize) -> BTreeMap<String, String> {"
+      - id: root_of
+        excert: "fn root_of<'a>(hosts: &'a BTreeMap<String, String>, name: &'a str) -> Option<&'…"
+      - id: break_cycles
+        excert: "fn break_cycles(hosts: &mut BTreeMap<String, String>) {"
+      - id: imported
+        excert: "fn imported<'a>(table: &ObjectTable, object: &'a Object) -> BTreeSet<&'a str> {"
+      - id: claimed
+        excert: "fn claimed<'a>(table: &ObjectTable, object: &'a Object) -> BTreeSet<&'a str> {"
+      - id: clashing_member
+        excert: "fn clashing_member(     project: &Project,     hosts: &BTreeMap<String, String>…"
+      - id: merge_objects
+        excert: "fn merge_objects(table: &ObjectTable, hosts: &BTreeMap<String, String>) -> Obje…"
+      - id: Qtmvj9|o5BmX4
+        excert: "#[cfg(test)]"
+```
+Result Stats: id=1161485940, total: 10060, in: 3164, out: 112, read: 6784, total: 0
+Tool:
+```yaml
+id: call_ce510a7a850b4e0cbd9b4d434eaa990c
+tool: ast_retrieve
+arguments:
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+    ids:
+    - parse_project
+    - root_module
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+    ids:
+    - Manifest
+  reason: "Ich prüfe, ob die Target-Auflösung neu eingeführt oder an eine bestehende Root-Erkennung angebunden werden muss."
+```
+/call call_ce510a7a850b4e0cbd9b4d434eaa990c
+ToolResult:
+```yaml
+id: call_ce510a7a850b4e0cbd9b4d434eaa990c
+result:
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+      nodes:
+      - id: parse_project
+        type: ItemFn
+        code: |
+          pub fn parse_project(root: &Path) -> Result<Project> {
+              if !root.is_dir() {
+                  return Err(Error::NotFound(root.to_path_buf()));
+              }
+              let mut parsed = Vec::new();
+              let mut declared = Vec::new();
+              for file in source_files(root)? {
+                  let text = fs::read_to_string(&file)?;
+                  let ast = syn::parse_file(&text)
+                      .map_err(|error| Error::Parse {
+                          path: file.clone(),
+                          message: error.to_string(),
+                      })?;
+                  declarations(&file, &ast.items, &mut declared);
+                  parsed.push((file, text, ast));
+              }
+              let mut collected = Collected::default();
+              collected.file_gates = file_gates(&declared);
+              for (file, text, ast) in &parsed {
+                  collect_items(file, text, &ast.items, &mut collected);
+              }
+              let mut origins = Conflicts::new();
+              for located in &collected.objects {
+                  origins.record(&located.object.name, &located.file);
+              }
+              let duplicates = origins.duplicates();
+              if !duplicates.is_empty() {
+                  return Err(Error::NameConflicts(duplicates));
+              }
+              let mut project = Project::new(root.to_path_buf());
+              project.manifest = read_manifest(root)?;
+              for located in collected.objects {
+                  if let Some(gate) = located.gate {
+                      project.gates.insert(located.object.name.clone(), gate);
+                  }
+                  project.objects.insert(located.object);
+              }
+              for member in &collected.members {
+                  project.members.insert(member.name.clone(), member.owner.clone());
+              }
+              link_members(&mut project.objects, &collected.members);
+              project.qualifiers = collected.modules;
+              if let Some(package) = &project.manifest.package {
+                  project.qualifiers.insert(package.replace('-', "_"));
+              } else if let Some(name) = root_module(root) {
+                  project.qualifiers.insert(name);
+              }
+              project.objects.resolve_dependencies();
+              Ok(project)
+          }
+      - id: root_module
+        type: ItemFn
+        code: |
+          fn root_module(root: &Path) -> Option<String> {
+              let name = root.file_name()?.to_str()?;
+              let identifier = !name.starts_with(|c: char| c.is_ascii_digit()) && !name.is_empty()
+                  && name.chars().all(|c| c.is_alphanumeric() || c == '_');
+              identifier.then(|| name.to_string())
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+      nodes:
+      - id: Manifest
+        type: ItemStruct
+        code: |
+          #[derive(Debug, Clone, Default, PartialEq, Eq)]
+          pub struct Manifest {
+              pub package: Option<String>,
+              pub edition: Option<String>,
+              pub dependencies: String,
+          }
+```
+Result Stats: id=803599435, total: 11650, in: 945, out: 849, read: 9856, total: 0
+Ich würde **zuerst einen kleinen Roundtrip für die flache Library-API** bauen: Der Parser liest die Exporte aus dem echten Library-Root, das IR speichert sie explizit, und der Renderer erzeugt daraus die neue `lib.rs`. Keine zusätzliche Konfiguration und keine künstlichen Abhängigkeitskanten.
+
+### 1. Library-Root bestimmen und Exporte erfassen
+
+In `parser/manifest.rs` und `parser/project.rs` den Library-Root bestimmen: `[lib].path` relativ zum Manifest, andernfalls `src/lib.rs`, sofern vorhanden. Ein reines Binary bekommt keine Library-Exporte; sein Einstieg bleibt unverändert. Ein explizit konfigurierter Root muss auch dann geparst werden, wenn er außerhalb des bisherigen Dateiscans liegt.
+
+Aus diesem Root zwei Fälle erfassen:
+
+- Direkt definierte `pub`-Objekte, etwa `pub fn run()`.
+- Explizite Reexports auf interne Objekte, etwa `pub use internal::Client as ApiClient;`, einschließlich gruppierter expliziter Einträge und `#[cfg]`.
+
+Den Reexport über seinen Quellpfad auflösen, **nicht über den letzten Namensteil raten**. Die dafür nötigen Modul- und Importinformationen bleiben im Parser. Nicht unterstützte öffentliche Konstrukte wie Globs oder `pub mod` in der ersten Version klar melden, statt sie still wegzulassen oder abzuflachen.
+
+### 2. Die Root-Schnittstelle im IR transportieren
+
+In `ir/model.rs` bekommt `Project` eine Liste `root_exports`. Ein Eintrag enthält **Exportname, Zielobjekt und optionales Export-`cfg`**. Das Ziel kann zunächst der projektweit eindeutige Objektname sein. Der Gate des Zielobjekts bleibt separat; im generierten Root darf ein Reexport nur aktiv sein, wenn sowohl das Ziel als auch der Export verfügbar sind.
+
+Die Liste ist unabhängig vom Graphen: Ein unbenutztes Objekt kann öffentliche API sein, und dasselbe Ziel kann mehrere öffentliche Namen haben. Vor dem Rendern sollte ein nach einer Transformation fehlendes Exportziel einen klaren Fehler ergeben.
+
+### 3. Rendering auf die Exportliste umstellen
+
+- **`emit/fold.rs`:** Exportziele ausdrücklich vom Folding ausschließen, auch wenn sie kurz sind und genau einen internen Nutzer haben.
+- **`emit/module.rs`:** Exportziele als `pub` rendern. Für andere Objekte bleiben die bisherige kantenbasierte Sichtbarkeit und der separate Binary-Einstieg bestehen.
+- **`emit/layout.rs`:** Öffentliche Namen bei der Vergabe von Root-Modulnamen berücksichtigen. Bei einer Kollision im selben Rust-Namespace weicht der generierte Modulname aus, nicht der API-Name.
+- **`emit/root.rs`:** Reexports aus `root_exports` und den fertigen Layout-Pfaden erzeugen. `Declared.public` entscheidet nicht mehr, was im Library-Root exportiert wird.
+
+Dabei die Sichtbarkeit von Feldern und Methoden nicht pauschal aus dem `pub` des Typs ableiten. Sonst würde ein neuer Root-Export unbeabsichtigt auch dessen Member-Schnittstelle ändern.
+
+### 4. Den Roundtrip von außen testen
+
+Parser- und Renderer-Unit-Tests nach dem bestehenden `<ebene>/test/<name>.rs`-Muster ergänzen. In `tests/arch.rs` würde ich zusätzlich einen kleinen Consumer gegen die gerenderte Crate kompilieren lassen. Der entscheidende Fall: `use generated::ApiClient;` funktioniert, obwohl `Client` ursprünglich in einem privaten Modul lag und intern nicht benutzt wird. Dazu gezielt `[lib].path`, `cfg`, Fold-Schutz, Namenskollisionen und ein Binary ohne Library-Root abdecken.
+
+**Erster sinnvoller Schnitt:** direkte öffentliche Root-Definitionen plus ein expliziter Reexport mit Alias, durchgehend vom Parser bis zum Consumer-Test. Danach `cfg`, gruppierte Reexports und die Layout-Kollisionen ergänzen, bevor die bisherige Reexport-Heuristik ganz entfällt.
+
+Warum Parser. Ist eine KOnvention nicht einfacher, es muss alles in lib und main eingetragen werden und diese wird einfach mit ausgewertet?
+Result Stats: id=1228795411, total: 12147, in: 3359, out: 468, reason: 60, read: 8320, total: 0
+Thinking:
+**Clarifying parser scope**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c7c0b6e0c87d293056a3351f4a75a","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHHwQ1Ne4bvFYgueE6YeXPLWBhGDggsAN6TiUU7doAqooydcr1n6DWqEHjEnd8RiL6EoxAxF5XgDDknO7dNOvm4AAPwNT6F7My5ZY_zde7H5yH2_juhLaQjUO6A0Sui8U5XwJCdNs1WXCGf6Ya5umARO3C4PcwH1x51Lyee2BLvWpwxEZxee--GFyTCkZnZKrYzLXfdYC5zwUcmh1DvJwwfemwDJg02kzNOF3yZVFRJpzRW6xkLJ_f79AJd_Pwog4vjAT6tHFAlJiGwf6Aox8M-YOi1dz5Ac8wOe0uwHg2hAE_LYPKhMbJfTeN4F8lPtfg5XGLo-rT0CIoaTNh-uNql2jfJijgmm9tFmx5dGNx3AqaMQDb-7RIUNoCzYqEL2iXrpoOAgNxk5N2GgM_Q-g1O-YV4qSLK4yJ1yL0nSeFURQ015cHeUNJWz1dT2WNK2clsAvgXaEX0xKFLccqh6KwskkAd-tON9I8SMh_CKb9Zi9eoOSMpIZhJzZDzoxym-AMlT3qVNFGv1grFSeb7AXcRjdAAoq5MCWXxpulCv8nInqjxTcJeYw-N8tCqoHryK45q1CrNexW7zn5kCR-Uhk_h851P7EOXI75Uz-zH4-ZY7RvgWf91vZRRQOrIXQeQXla3dUoeVmx2FOninKqEY4MsW5HLBAs4jDKTfOa4ImsGsyWPnzpodtGMYa8e5ZFyCEBH-Ugg7GTZ6ozFhC6ukxvroehnW-R1Lnc31ZLVA6qs-YE6jIEwJKyjvKDANWF-j0-gnnZb8CgS4nHcGCc9NRoxTpFFpFpHvbuYa-dMflJ1pY1eNpMq5yllxvefpywNFu3Q7lG2VUPSw9qCW6c7U1MqOYJX3cN3YT4byEPHq7RjaqV2MPhHImj0Gge_0Cep19QTBB5l5YZyt6PCKDK-_sk5dvmcaoqzov87j1IFBiEfDGZsu5CGW_b4dJECjFRuDixwdMBXxMyDG0HNGPDkedL9C4wTC_TfeYzb2iXLpE2wV0vNhyCPuin0iJwumWiek23Ae7-0rPTTA5x7GbIUWVbfsknmsK-ajJqRsQLiASIxvnlKI6SeKbsT-D0-KQL8KRE3_eY8cARJSxpEkWXww2c4maRWFWNv3O1NNezbOnz3zmtO3WwzjhFdx5wfqGQrkI1FN_T1NYngttd21qON6byo0AkD4raLg4HDXAlxHxHAVZ4L6amVt_AzZXYnVBhS3HsXpTPB9cHKdPZwiRBatv0bn-KmDGl2K1lmyMIgIYD_XdlvSukFLOeuf1zgKbAoYU_yA0aHR8Ah48w2_vkTqEzCBzdmv1vM6ja48EXOJdb5oKCbBzNHDGl7aCbtQEAePVSCm1QLfF5mGUJJo5JFNzBvrI3aoRSayFpD5EYRFlGss58qzpaLOMqckEKC8R22xuIqmYIevhbdPL03yQ4KRpdRsm1_oIrNVO_WUPgplXPDNr2DiHhpPyDEM_IAS_HTbi_c_wPme-9HfMJ0KA8so-4lT12NudUmB_AboSd8UKkRJQBDRsBpfkyXe3qMXhQrLKlfYFp5iiWDBclRCqyAFDdNiTf38TMLZj41XOetXYyPzdKbmydsT3fVvTGGIGlb71f2pS70vvzuGh8yB6CJe9YXlfrr73023Lc13J4l7sFtSS5xUnQ3MLn5cZL9w1_XMbKbNBkopEoBHN2u0_CKbjDJkYBJrJOFXTGSuuoj2dQSRqxhJVUXy19mtJRARdHykTQlqdR6fr8MkF8WdGAGXlQ4xFCqlLfZGzchUx9a1HENQavyGB_-INZnac2ZP4E0JXR6QdMIGU7wNfjrsi7AXh1_AaXhklEZK16XKgX2BTD7rEHWpPn_-GzGOe65vwjvYeR5zTd87Wie5Wh6N52eCNA0vBInWAVWRIEXUrs5GhuOt1JxHZ-LVkMVQVkezGZ65_Kw_QjDA9w8hhpu0UFIGW_eEgjg1wiOffdDIm5Ae3MAyutoL8kxzcmCmVzx8uqQpTFl2c6rljfMmPQ2zWhBC_2t961sIysy0gY0iX5LVUXoONromMpUlgh-19K6WPGJ09RVPoFtBdWlpBeiOBuGXpx4rdHreuQa9W-__0_Pez5ETHzuJV5oVIj6oW7DxAEeSL6u36HyHi7ohbPAkZNqIgTR4MiyVFlv7f2wyiiYgxzNvUjF7rtGu_5A-kc4SnuFeO26lHPOxC2vCyuSauYhlNSjw5B9cRLfUfdPALRGn79VG8VvUrW7W46zgQ5p7KYv9OcQo4Da-FaZDyFU7g8oxgzaVQUbZ8sPfFrWtYme1jEGdVxnRNwCkLsUTt7L5R7OcId7KBarFrKhDNY4M3BdeRyGhP_e6n-ObYnbNowefOqRS3_RF-OMLuY__ReoTPAD9CX6kuH8vs5hzXp8qdP-eQ9OFXJXEKEISrfKzEMs2wrg1HlWBydq52TbJkKUZnI462xguaJGy6lZ7pZZGVzYSOldb6aOkMdzCIT19YH_nAlZSewmeCi0cOr3pIvdZq2Vxi_O9t2F7-E43JdLAFrBYHlXtBlpxLSm7iZL8vdFk37B4VywQeBoRQRjUrGKnV_TaHxFFWpDwyzNI2gHUBYMuV6h3flXEJzQKwxfoMAf6cu03LbwbYh_Kw7Lywre-DE4u36HvDEuHni9l3SINXxXU7TwaMFom6udRhG9xTfOgmk3wp3mpqmJpFwSijScQWwNOKpt7QJPZbznQLgigog3ba0my_rKX7x0dZr_Qa_-5HK6On4aveT2loIKv0oGVEHw2xZ08PyuygR8GeJXqruskWva1OgrVXC5iI5zMWLlBvh_sq0X52JCa5ncyGR_KCBOI3sU5RvILRx4kmPjyo3PyRAt2efK78PVV7nutU3U40yTzfXZj7L8PcBO7JLyzFRef9X8HkvogJnKN4IDQkpgUzezMsmYyOf7ebqKrdWIUAjwEwjPfKtxsmDnTyQkr2BBkDV-Mm08q0632otqzdyXhJGAIg5ZB08dQJBTZDecRyBA4J9hHnqIKXEbnRM-B0Pv9gkPnIxDLpwH4FmYtKCHXvRICJddPXj_QylTOBbySo0duh7TDAkImzJb4c5N02UDz0D5rEPDkzwMLwSUL0tMg1S51HY_8HoQwrfBS60D_xE7uYxRDmlQniuTM1RdM3go3cHnMKxLQVVzQZQOrEVVJo17N0s0GwCT7tJoPYHPN11Uew974voeR9TiA2efgtUFbJ_dhR67CBvEbotx2kXnq2IVqvbOVAEtzprefP-pLbF9T3stN-oEQ84sJGuaUr77n5Azs2QcvjvxD9ku11xFKROFdhdpgpcjiAw9zuvlQhZznpgk5aN6obO4_RvixNmHDGskukIXBcDmVHbMBSvc3-bemNUj9-3gSXS8DESqrO8dOy3USg_ugS_er1LEjJJqAVhEUwHa7mHbmptyESOLWYK-tMRWeq3Ps2lVdidlwxSrRpD9CjW5e8yhJJOFb20OVRe_BXlu_yANQaUim42twnez58t92x2ypTKw1ARJQq1R4WbbiD_-9xo-O-3hXFAYTwY_48NpkDDppNoRL-zvzK4vhE_r_DV-rCoy5gyUP0n-UjqM76iwX4J9WRKx2zjtOnuky2dA3Rp7dFdlwpBPPnJq8A5hMBanfGbJ05JdtShA7yz0DHv4E3_Lh2Sc0C63EFe-HKZGgFd5JJzxIBk6HVS5RdjUR-qhG0L4vMCG45R57HXT82pb5aZO40uua2uJZuq8ac9PV3E35tgLqeNvP7dr1LLvcHUY7Y6aGgOBmT3xCYlP-Bs-tzcOZX3yjTUergA6uW5GpNGU0J5FYdLE-y9XCuwf0iZWH8h41iv-kfsPePnxw2wHS3FWXKrE7DtCkDZ-k9islKvUBbeOtHcSSR3_ggGGUCHj_WSIiyED56fNamCpX1FtJdbs6bGjcBBZrS2CYsOiRGSuLNTPxYFcmDwvCMCUeLt3TDDo9GNty29MOyDfOZfL4DpNVP4O56Ya2PYcFUOGvUwqmoIb-HxreTkd-FvYoKoQfnNlgpBBd1-VerB3heSOQ205zzCoNpZ0hJM2xMzk00H3Ys7TzdtfFyNtURNY4AzUrjmHdv6AOxRA8AjY7sUQXmma1uV4LfDSVyLX-yGH0gl0MEUzEkLk-Q8m61SANN-PX8M_FouFnuK4ItIdc9UODdzXVoi3Z-dycXowG4uIuwMS-718aN3JXINaJymrIiudwv54L_1zpxK4OdXSj5bzzcT4WdRllmUG7wPl_DzKJjfP1s_sF8kzPQR6onMB5_dGt0TqmfB0UJIk2qJEBXjM95c8c1_5Uc2vaIJdZV9sLZlFN9KKRL4tQva-tJ1zsA7z1f-hLUWEl-52TG8J-nc2tNM9lWYXhRcJBRkxpjaHLk2OeBKcCxUYDpe9-x28HB2TFXH1_DROO5BIPq1bV7jZxaRAAqO_k_E7HdM91wLFaIXpPovdSbAdHkTfSs7M3uefO2tYY9Ot6Ldd6MlEOE2BlHjSOhS8uasWpiXjNsRP3XYQ_UXwu2Jt88-yl-UqIc_aFSHzjVq0xEdtocXP8yM1cb5c3IyvpYRKESctnpo5970gDmZW7RR8YrZB_hlg=="}
+Ja. **Eine Konvention in `lib.rs` und `main.rs` ist einfacher als ein allgemeiner Resolver für die öffentliche Rust-API.** Mit „Parser“ meinte ich nur: rustir wertet die beiden Root-Dateien beim Einlesen mit aus. `parse_project` liest die Quelldateien bereits mit `syn`; wir müssen also keinen zweiten Parser bauen. Wir müssen nur festlegen, welche Einträge im Root als Einstieg gelten, und sie ins IR übernehmen.
+
+Ich würde die Konvention so schneiden:
+
+- **`lib.rs` ist die Fassade.** Ein Objekt gehört zur öffentlichen Root-API, wenn es dort direkt `pub` definiert oder explizit mit `pub use` reexportiert wird. Für den ersten Schnitt reichen einzelne, direkte Pfade wie `pub use crate::internal::Client as ApiClient;`. Kein Verfolgen von Importketten, keine Globs. Kann rustir einen solchen Pfad nicht eindeutig einem Objekt zuordnen, meldet es das, statt nach `Client` zu raten.
+- **`main.rs` ist der Programmeinstieg.** Hier ist `fn main()` bereits die Rust-Konvention. Dafür braucht es weder `pub` noch eine zusätzliche Exportliste. Ein `use` in `main.rs` macht das importierte Objekt nicht zur Library-API.
+
+Der Ablauf ist dann schlicht: **Root-Dateien erkennen → Library-Exporte und Binary-Einstieg beim Einlesen erfassen → im IR getrennt transportieren → Root-Dateien mit den neuen Layout-Pfaden erzeugen.** Der Graph entscheidet weiterhin über interne Sichtbarkeit; die Fassade entscheidet, was von außen erreichbar ist.
+
+Für den ersten Roundtrip würde ich genau zwei Fälle bauen: `pub use crate::internal::Client as ApiClient;` in einer Library und `fn main()` in einem reinen Binary. Damit testen wir die Konvention, ohne gleich allgemeine Rust-Namensauflösung einzuführen.
+
+Es gibt aktuelle nur eine lib und es gibt diesen Kommentar:
+Use `turn_on index <index_dir> <name> <root> --sample-seconds 3` to show windowed embedding and write completions while indexing
+
+Was bedeutet das. Irgendwie ist die resident engine ja schon ohne CLI ausführbar? (`/home/user/xyan/xy.ai.workbench/rag/resident`)
+
+Result Stats: id=1896479708, total: 12428, in: 68, out: 200, read: 12160, total: 0
+Tool:
+```yaml
+id: call_9b5a2874ca114fe9944e18c1bc619e3f
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/rag/resident
+    pattern: "show windowed embedding|sample-seconds|fn main|\\[\\[bin\\]\\]"
+    file_include_mask:
+    - '*.rs'
+    - '*.md'
+    - Cargo.toml
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    - .git
+    limit: 35
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/rag
+    pattern: name = "turn_on"|show windowed embedding
+    file_include_mask:
+    - Cargo.toml
+    - '*.md'
+    - '*.rs'
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    - .git
+    limit: 25
+  reason: "Ich suche die zitierte Stelle und das tatsächliche `turn_on`-Target, um Library und ausführbares Programm auseinanderzuhalten."
+```
+/call call_9b5a2874ca114fe9944e18c1bc619e3f
+ToolResult:
+```yaml
+id: call_9b5a2874ca114fe9944e18c1bc619e3f
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/rag/resident
+      matches:
+      - path: src/s/impl_resident_open/a/impl_resident_core_open/a/impl_model_registry_with_builtin/a/build_bert_encoder/a/test/impl_built_encoder_into_encoder/main_model_errors_are_mapped.rs
+        matches:
+        - "fn main_model_errors_are_mapped() {"
+      - path: src/s/impl_resident_open/a/impl_resident_core_open/a/impl_model_registry_with_builtin/a/build_bert_encoder/a/test/impl_built_encoder_into_encoder/main_model_is_loaded_before_the_projection.rs
+        matches:
+        - "fn main_model_is_loaded_before_the_projection() {"
+      - path: tests/turn_on_api.rs
+        matches:
+        - "snippet: \"fn main\".to_string(),"
+      - path: third_party/candle-kernels/build.rs
+        matches:
+        - "fn main() -> Result<()> {"
+      - path: third_party/candle-transformers/src/models/smol/mod.rs
+        matches:
+        - "//! # fn main() -> anyhow::Result<()> {"
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/rag
+```
+Result Stats: id=1971580386, total: 12748, in: 2057, out: 67, read: 10624, total: 0
+Tool:
+```yaml
+id: call_1acea0765c3e4c9eb9fd3d29d428f0b9
+tool: run_command
+arguments:
+  items:
+  - cwd: /home/user/xyan/xy.ai.workbench/rag/resident
+    id: read.Cargo.toml
+  reason: "Ich prüfe das Cargo-Manifest der Resident-Engine auf Library-, Binary- und Test-Targets."
+```
+/call call_1acea0765c3e4c9eb9fd3d29d428f0b9
+ToolResult:
+```yaml
+id: call_1acea0765c3e4c9eb9fd3d29d428f0b9
+result:
+  results:
+  - index: 0
+    stdout: |
+      [package]
+      name = "xy-ai-resident"
+      version = "0.1.0"
+      edition = "2021"
+      description = "xy.ai.rag.resident - Resident Engine"
+
+      [lib]
+      name = "xy_ai_rag"
+      path = "src/lib.rs"
+
+      [dependencies]
+      tokio = { version = "1", features = ["rt", "macros"] }
+      tokio-util = "0.7"
+      log = "0.4"
+      serde = "1"
+      serde_json = "1"
+      thiserror = "2.0.20"
+      tracing = "0.1.44"
+      crossbeam = "0.8.5"
+      crossbeam-queue = "0.3.14"
+      parking_lot = "0.12.5"
+      arc-swap = "1.9.2"
+      half = "2.7.1"
+      memmap2 = "0.9.3"
+      parquet = "60.0.0"
+      arrow = "60.0.0"
+      tokenizers = { version = "0.23.2", default-features = false, features = ["fancy-regex"] }
+      candle-core = { version = "0.11.0", default-features = false, features = ["cuda"] }
+      candle-nn = { version = "0.11.0", default-features = false, features = ["cuda"] }
+      candle-transformers = { version = "0.11.0", default-features = false, features = ["cuda"] }
+      # Pinned so that [patch.crates-io] (third_party, 0.11.0) applies; a newer registry release would bypass the patch.
+      candle-kernels = "=0.11.0"
+      cudarc = "=0.19.9"
+      futures = "0.3"
+
+      [target.'cfg(target_os = "linux")'.dependencies]
+      libc = "0.2"
+
+      [dev-dependencies]
+      proptest = "1"
+      futures = "0.3"
+
+      [patch.crates-io]
+      candle-kernels = { path = "third_party/candle-kernels" }
+      candle-transformers = { path = "third_party/candle-transformers" }
+```
+Result Stats: id=400296660, total: 13493, in: 606, out: 215, read: 12672, total: 0
+Tool:
+```yaml
+id: call_5d64d6f4c640460ca7808befc63e5070
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench
+    pattern: "show windowed embedding|sample-seconds|name[[:space:]]*=[[:space:]]*\"turn_on\""
+    file_include_mask:
+    - '*.rs'
+    - '*.md'
+    - '*.toml'
+    - '*.txt'
+    - '*.sh'
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    - .git
+    - third_party
+    - node_modules
+    limit: 35
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/rag/resident/src
+    pattern: ^pub use|pub fn turn_on|pub async fn turn_on
+    file_include_mask:
+    - lib.rs
+    - '*turn_on*.rs'
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    limit: 24
+  reason: "Ich suche im gesamten Workbench-Repository nach dem Dokumentationssatz und prüfe, welche API `resident` exportiert."
+```
+/call call_5d64d6f4c640460ca7808befc63e5070 deny nein
+ToolResult:
+```yaml
+id: call_5d64d6f4c640460ca7808befc63e5070
+result: nein
+```
+Result Stats: id=1832995480, total: 13863, in: 68, out: 355, reason: 39, read: 13440, total: 0
+Thinking:
+**Explaining runtime behavior**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c7d73d5e487d2a78e4266d2523ab0","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHH1433Sm6ek1XLEVOTfThE7fUAvAOdP-QhNZHhNpfCawhk9UHFyu1260lkD540y4g3I12vPhZh57qgS5BmXgHzNmgKRk7nnwxchjvwL2CbBukRKhZ0U1tGv1xdrlipkjw7oycQLol2m-WAIWOxYXaels-c7Q_z6gKylhaEq3JOcbzmx9LndeEWFyTxAp2yrodaKu8VC6cWJxhKidTLm_XCaQODBSYLTnQB4CV6rvGkwNdDRZDGopt92IUM2WJ2SGQtuueogMZ6lMATGRDQJ0c6b4Yh_uDxJuNbnwqLdO_gBcfPUOqRAFhdDFOcJ3EP9Fo_6bhTaf0Hk2Bmi5COLdSGYmOZodytP3wiOWCEzlQSp-V7cbbhFxaAUbcTH-trZPLoEM0yY4TWaYgytqR7hkSN6k8-xSJEoDZBmhoi6fpG89ZJYydkRQyN8prP6M6msssjOl9cptpUvhg17lUtTNFo5b7OrszEXm0jznOsp-SGZtCRWfp0O0knVGUSVEmJuTiSVhA0g-s62JRX9qJkhdw8O61JK4Dow7YSGUCZws42m_hwPi_PK2BF_sz82GgTwGF10XAyCyTOtcQfIvurlOFiC1CfPDsDu07JCFDYQbdkvlSO62Fk6lRdf_xY-yw5_2sDC15nSbB68BPjBriJ3qkPvTD9JF5amnh4XuvtkwKXcPRG7-uLGhJfICJg92zEmlxC3NOIO4O-0NWjKwU7Gdb9SF6zVfQp959rPetPGId4L7k54Zlm1rDQNlU-ME56IZj6UFfwrmhyDJJ6FVprRP2kYI-FADqDrrr2BejjY69aZqmLPca6fI0sLxsoBRoON-WImcZcO22xgBAnm8RY0TUS3KkGpQ83Psbb9lmkUVLeHe3vx88S4apE9q8r4x2m2Rgc2vbdqlwG4AQxWAafnmQd8lmrWTM2b-mtTzy5mbIWoOv6i7I4ZWsxBeO0QzyvzL_qjwpd_KgHWmUNJJE3hRv6QYbhkrxdeqvDe0NiNrk96zCaYs8nXtMRZoXAKJi7RSvX8v9ixkyBYZyxF-6WMbpur44BrAigotriD083vXJM_0fYwB6ZzCD3nMsPXcME9U3Vk0fbk_1jY9OdMrjZqO2hiIBekgVQGDxB_Lqgnhs3S5Me1QhNoLJ8k-WIWIn9TH9DuCdfUVwgnaZ6OImKwBweTP9FHEKz5DW3iPBjY48TBd6X8kkHG1L_gNowPJEu2zTv2vbH0BM1-4PuEfHIqJmf_wzlXiJYCdWKZC0k6mGhtxC0isIjiispRXgMAc8fjZ1a6DL6oMJOAfhNXy9nEUxiEUww2YkVsHqgDg_e6CEtG9TLaHsgcb_WvM79DwnuOvnHDXdjgn1n6VWHpCsFkEPPmK7zraJPL3DLwWdCs1kj_CcX2Ty6nbgYgwwLuxU9FQdLtWAn3A8n-N0MEwsnbHLfVL2C3l7mZ1faHS7yWKZrUVnc1rkGeDR0_ugKCitPaEfoXJGSm5gtfQcUXoGF2dxiYVka7B9WEBNeK6IJx8yJfHS6Xsykbk8qiWrnZi8OKN79XEm7WXGjD42lG482qzXcrZsSLSiWPLTVPRcn7Ok-op2rGoyX8wyQq43mzpTH5q9CSz-f5DYTLAHG7SQRNWZ0GkQscqoxfkepu5OAx3eenBM4A89mn6tbirPPs7LL3WuVNKhaEMXmXWknpcGuqdKtthvQXKCmEXy02TTiYwST2_7oh1YVvupMmqPvsimUv38Xlru7JOpUwUmsqe3qcgquJirxtsmtOwnqvKdwa8DYEGJfY_wFeWIH-74ixW1erjz_SUdtNNmSk9FKmxB6Plvw0tiZnmCnTQX_9kQvxmvizum3bEajYXDljMw9x7BmYdFBbaX9hklu-Yyec_hDWVZ_sPCDg-DxI8WVBUehp8NCiU9yi0cN3D_RGbZ1NwJmbmZ3PAf8OaGL3M41NzGfmZ37iCzTuzTVwIFUC3S_045KrdNxW5Om0mUG4CCiWOuC1M80yhuZYRBlBOFri4ahOLwy8vhIh_UmLmWmGSj0pDwbPSXpqfSC_VxrwzgJqfjoOzorCM0y04FqlkjyXIiNLW99gV80cSizDYe2mzHqNDthfROY1AyEXgDdFlz8SXjK_4F7K0WD_vv_Ib6tqJRv3GKmpuS1cR5Q9yi9fy_51TeUA0HNmzxtHQGLsPT8c7Z9enSvgcuSDboGDpz-iqsaeOe8hBSDe7DUA4pzI5QOm4vszzktrC-L9ZAiTwG1qQw-2q9_YTgH6dHilI33plyb6gtyry-KTLFUogg0TE0Z0cIJb2enHPXwNB9wyi-GA_rTMXBgHMVnIFj_b3Bvnsn1o-vQ0TnL9g0aqdggsoIDIvfqKjg7H_S8jnGegvlIwrjbal3Zzdk1NhXy3bXo8QnS-rW5Mr2pginJFZpK-e4O78VK2s57mucUePj_HKoRta4HfMAf5rCtmIyZ34ODHEUiWwzZ0lkfPsTkORRw0JAHXbJn-4RAQgMtOdMepzIJnC99J_TsPFmPz9xRP5XKUEoxgijXOybN_zST6in_cz1E70PsrCB7xgekl4fYAtKEqPtN4IZLRmMcgtUM5XGJhOSc9oN3ccSpSvlmntpS_picvM81AvTaSKxdA2X34H0MXSoLYPhOI7CjghlxsSnCkAx4G3ktMuLyjG4h06ytSvja8rsyq0GKo3sB_5iT6WvvtBfwVgwHh6C-OielKwRNyold0eIJn9MCBvAXwkGG8WiHjWilF-RUsHSfo2T3MCJbNnrZ3zh3sX03Te-Iu3YZ3Rc_TXnc26iI_xeXNWY2z6AUud9fcqBp9Gv-8RhDjsW1xMzUHtSXGWZAnHUmQ2adxO4aiKUgIVuqG4izzcP6xYgE0QO8hGCxaRHCh8cQ9gbZo1FPUSKFe_AAUF2H77lwh5rGB9lvKZhCG9OsqvzyJZDpEQHRS4jQ8-eFD8pk_vYH2SwBHWeoTQeMWzqvW4owiyK7RBOKNK45vQDvrlhXgZNdfv8pZlxMsEjYihpjwrEB3g3AgD7zhiWs-gDjBkLnhB_5nUUKkPJfOAOoxLXgwSBSDoFkYM_-bdduAFm2hsFDOUm0pjRVqDzwW5uBrben0leObPF6Nc1FLWMh350nSkb1R0cZFuN0UBGaJ4Rigvfnyy3B5TxeX2NpPAKH7r9nTsqijJVxMZJSM_Wtd1VD-Z9prl5c1Jssjyb8rO4kGlKEyqFlzTJQiCP91-zLISy695y4D2JlBbpGsqOupWXLvA8h52wa8ns4KU7nndxIXFR_Akk-5K2uzoBY85RFiNOUidWBKF0x7B5DFJcG-R8tCXkWfzK7zwUo9Yx67ePP-F93r4L_ogTJxZ47eYPE773EnwYgpOFPVbAHP4lIOPGc2eAkhMXonYUo04VOy6qPZASnnKV2H48oexQkmBwqNA4M7bxhG43p4epNK4vz9hqWRwbQR0TTnMhmGaTnpZMoGflS9oRReCeELlf0lYFILoZI3tiXRv_0qLnZrvxXI2edFbrt9c7uDl4Ikp0RIjbUt920veKH2IWUlqL3Js8p8EOOCEhFl7UCCMaA8iGpEBuJn1MTxGeBbp_IIFDPz-_icFDgbqUw45ToOoD1mjB78cLbdY2Vp7rLHnF58-CUg2FRuGONb2xtyetBP-o5EKpwATMbsJ3wBYEp7NSnF20RTTLttOKQPUhJKOVNx5qRlapLyphNHcUwlUZHSRzlvK7zCjJYS0IcX8eUs5cXsCzqkmDz-xnAg9CtxfSWddKRH0n_Wj_ap-Bu9elqMiUAsSPwcsZIpdd_ePrdVem5XG94u5HO1s8PHFaJskWpcxGCoTOkPuC6ZFcj0dc-vDnAEEpzWxYhtUG2n83LS0QDCZ4eOygCj9ppEZmL3kZ9tNZXFcNPg_xvhhEt9usu9Der7_8GBKsWOAF9--xDrJWAvgtuFH26Ao3bAOzskNVNmZJ1YPW7j-rjPqhj25n60j24Gv5kLup6HeMa8nfMqLNDLmUwD1QajVoRauyB9iNymL_2Ecof8baTPgT5Ln04rotoxdXlSiEJwGTbP-GSUGso4Zq4JDsMG-ulTn4J2fB-OM7z6evLtTmMFSirGiBgc1F1sV-5bfwNGfxgkr1_-WbWbdO2JYTfEF97KS_F1nQeCbYHSp15_SLI68JTd6hTnHB9Q-hzpj07omhTyhtcPTN5I3fyTVVxCbpYZ0AiTxQ5hhXYa_gQxadXQGgnlDf1bsAFBlYhgRvKCaFyul364tgg-c2dfPsWrtxAjzRqQntUeb2iHw6QD5ltImB-MasLrMoPCHExLsKhnmUAkQIoOqMrbFklYmKL5gUVr7BpW1I1vrWFm_mqOE2aUWjrFTepggZACL7tnicks5XmG1-lQy3rQD9zhc5veHrBSjEDGhnaEwr4p7RnUDDYyUeYRPjj1tdsHXptXzbQUaAEZv4uLH8tPDht_ZsE7GZydiR3Qi0Xp7HTIAJAC6ZIXmOac37FE="}
+Ja: **Die Resident Engine kann ohne eigene CLI arbeiten, ist aber keine eigenständig startbare Anwendung.** Ein anderes Programm oder ein Test kann die Library `xy_ai_rag` laden und ihre Funktionen aufrufen. Der Programmeinstieg liegt dann beim aufrufenden Programm, nicht bei `resident`.
+
+Im `Cargo.toml` von `resident` ist die Library mit `src/lib.rs` eingetragen. Ich habe dort keinen `[[bin]]`-Eintrag und in den eigentlichen Resident-Quellen auch kein `fn main()` gefunden. **Der Kommentar ist also kein Hinweis auf einen Programmeinstieg in `resident`.**
+
+Der zitierte Befehl beschreibt die Nutzung eines Kommandozeilenprogramms namens `turn_on`:
+
+```sh
+turn_on index <index_dir> <name> <root> --sample-seconds 3
+```
+
+`index` ist das Unterkommando. Laut Kommentar zeigt `--sample-seconds 3` während der Indexierung an, wie viele Embedding- und Schreibvorgänge in einem Drei-Sekunden-Fenster abgeschlossen wurden. Das ist eine Anzeigeoption, keine Startbedingung der Engine. Wo `turn_on` definiert ist oder ob der Hinweis noch aktuell ist, konnte ich nicht verifizieren.
+
+**Für rustir reicht bei `resident` damit die `lib.rs` als Fassade.** Sie sagt, welche API ein Consumer aufrufen kann. Einen Binary-Einstieg muss rustir für diese Crate weder erfassen noch erzeugen.
+
+Das könnte ein test sein `/home/user/xyan/xy.ai.workbench/rag/resident/tests`
+Result Stats: id=591869832, total: 13944, in: 445, out: 59, read: 13440, total: 0
+Tool:
+```yaml
+id: call_1b51e62671284b1dac29cf0462a2ab4b
+tool: list
+arguments:
+  items:
+  - path: /home/user/xyan/xy.ai.workbench/rag/resident/tests
+    recursive: false
+  reason: "Ich prüfe gezielt, welche Integrationstests im Resident-Verzeichnis liegen."
+```
+/call call_1b51e62671284b1dac29cf0462a2ab4b
+ToolResult:
+```yaml
+id: call_1b51e62671284b1dac29cf0462a2ab4b
+result:
+  results:
+  - path: /home/user/xyan/xy.ai.workbench/rag/resident/tests
+    entries:
+    - ".:"
+    - deps_smoke.rs
+    - turn_on_api.rs
+    - turn_on_cpu.rs
+    - turn_on_dual.rs
+    - turn_on_errors.rs
+    - turn_on_gpu.rs
+```
+Result Stats: id=976623755, total: 14162, in: 319, out: 147, read: 13696, total: 0
+Tool:
+```yaml
+id: call_f67b45bd9ae84f0089e92fdaa8568bb2
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/rag/resident/tests
+    pattern: "sample.seconds|windowed|Command::|CARGO_BIN_EXE|^use .*|^#\\[(tokio::)?test|^#\\[ignore|^(async )?fn .*"
+    file_include_mask:
+    - '*.rs'
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    - .git
+    limit: 50
+  reason: "Ich prüfe, ob die Tests die Library direkt aufrufen oder ein `turn_on`-Binary starten und ob sie das Sampling erwähnen."
+```
+/call call_f67b45bd9ae84f0089e92fdaa8568bb2
+ToolResult:
+```yaml
+id: call_f67b45bd9ae84f0089e92fdaa8568bb2
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/rag/resident/tests
+      matches:
+      - path: deps_smoke.rs
+        notice: 4 additional matches hidden
+        matches:
+        - use std::fs::File;
+        - use std::sync::Arc;
+        - "use arrow::array::{Array, FixedSizeListArray, Float16Array, RecordBatch};"
+        - "use arrow::datatypes::{DataType, Field, Schema};"
+        - use half::f16;
+        - use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
+        - use parquet::arrow::ArrowWriter;
+        - use tokenizers::models::wordlevel::WordLevel;
+        - use tokenizers::Tokenizer;
+        - "fn scratch(name: &str) -> std::path::PathBuf {"
+      - path: turn_on_api.rs
+        notice: 4 additional matches hidden
+        matches:
+        - use std::error::Error;
+        - use std::ops::Range;
+        - use std::path::Path;
+        - use std::path::PathBuf;
+        - use std::time::Duration;
+        - use xy_ai_rag::ChunkingConfig;
+        - use xy_ai_rag::DeviceClass;
+        - use xy_ai_rag::DeviceSelection;
+        - use xy_ai_rag::DeviceStats;
+        - use xy_ai_rag::IndexReport;
+        - use xy_ai_rag::OpClass;
+        - use xy_ai_rag::Precision;
+        - use xy_ai_rag::Resident;
+        - use xy_ai_rag::ResidentConfig;
+        - use xy_ai_rag::ResidentError;
+        - use xy_ai_rag::SearchHit;
+        - use xy_ai_rag::TreeFilter;
+        - "#[test]"
+        - "fn all_public_types_are_reachable() {"
+        - "fn precision_is_a_level_between_fastest_and_most_precise() {"
+        - "fn search_takes_a_precision_wish() {"
+        - "fn resident_config_new_has_sensible_defaults() {"
+        - "fn resident_error_is_a_std_error() {"
+      - path: turn_on_cpu.rs
+        notice: 4 additional matches hidden
+        matches:
+        - use std::fs;
+        - "use xy_ai_rag::{DeviceClass, DeviceSelection, OpClass, Precision, Resident};"
+        - "use search_fixture::{fixture, index_and_reopen};"
+        - "use test_tree::{config, watchdog, write};"
+      - path: turn_on_dual.rs
+        notice: 3 additional matches hidden
+        matches:
+        - "use xy_ai_rag::{DeviceSelection, Precision, Resident};"
+      - path: turn_on_errors.rs
+        notice: 4 additional matches hidden
+        matches:
+        - use std::io::ErrorKind;
+        - "use xy_ai_rag::{DeviceSelection, Precision, Resident, ResidentError};"
+        - "use test_tree::{config, watchdog, write};"
+      - path: turn_on_gpu.rs
+        notice: 4 additional matches hidden
+        matches:
+        - "use xy_ai_rag::{DeviceClass, DeviceSelection, DeviceStats, OpClass, Precision, Resident};"
+      - path: turn_on_support/search_fixture.rs
+        notice: 3 additional matches hidden
+        matches:
+        - use std::path::Path;
+      - path: turn_on_support/test_tree.rs
+        notice: 4 additional matches hidden
+        matches:
+        - use std::fs;
+        - "use std::path::{Path, PathBuf};"
+        - "use std::sync::atomic::{AtomicU64, Ordering};"
+      warnings:
+      - "Limit of 50 matches reached (total 80); narrow pattern, directory or the file/dir masks."
+```
+Result Stats: id=1948309300, total: 15012, in: 923, out: 137, read: 13952, total: 0
+Tool:
+```yaml
+id: call_f4bd05eb4c72478b825b74bc7b10f51e
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/rag/resident/tests
+    pattern: sample.seconds|windowed|Command::|CARGO_BIN_EXE|Resident::open|\.index\(|all_public_types_are_reachable
+    file_include_mask:
+    - '*.rs'
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    - .git
+    limit: 40
+  reason: Ich verifiziere die konkreten API-Aufrufe und suche separat nach dem zitierten CLI-Flag oder Binary-Aufrufen in den Tests.
+```
+/call call_f4bd05eb4c72478b825b74bc7b10f51e
+ToolResult:
+```yaml
+id: call_f4bd05eb4c72478b825b74bc7b10f51e
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/rag/resident/tests
+      matches:
+      - path: turn_on_api.rs
+        matches:
+        - "fn all_public_types_are_reachable() {"
+        - "match Resident::open(config) {"
+      - path: turn_on_cpu.rs
+        matches:
+        - let resident = Resident::open(config.clone()).unwrap();
+        - let reopened = Resident::open(config).unwrap();
+      - path: turn_on_dual.rs
+        matches:
+        - let resident = Resident::open(config).expect("open dual resident");
+      - path: turn_on_errors.rs
+        matches:
+        - "match Resident::open(config) {"
+        - "let resident = Resident::open(config(&scratch.join(\"index\"), DeviceSelection::CpuOnly)).unwrap();"
+      - path: turn_on_gpu.rs
+        matches:
+        - let resident = Resident::open(config).expect("open GPU resident");
+      - path: turn_on_support/search_fixture.rs
+        matches:
+        - Resident::open(config)
+```
+Result Stats: id=184382354, total: 15475, in: 254, out: 245, read: 14976, total: 0
+Ja, **die `turn_on_*.rs`-Dateien sind Cargo-Integrationstests, keine CLI.** Zum Beispiel ruft `tests/turn_on_cpu.rs` direkt `xy_ai_rag::Resident::open(...)` auf. Cargo erzeugt dafür ein ausführbares Testprogramm; der Einstieg kommt vom Test-Harness, nicht von einem `main.rs` der Resident Engine.
+
+Einen solchen Test startest du im `resident`-Verzeichnis mit:
+
+```sh
+cargo test --test turn_on_cpu
+```
+
+Der zitierte Befehl `turn_on index … --sample-seconds 3` ist davon zu unterscheiden: In den Tests habe ich weder das Flag noch einen Aufruf eines `turn_on`-Binaries gefunden. Der gemeinsame Name allein belegt also nicht, dass der Kommentar diese Tests meint.
+
+**Für rustir ist `tests/turn_on_api.rs` besonders interessant:** Der Test `all_public_types_are_reachable` importiert Typen direkt aus `xy_ai_rag`. Damit ist er ein vorhandener Consumer-Test für die öffentliche `lib.rs`-Fassade – kein weiterer Einstiegspunkt, den rustir im IR erfassen müsste.
+
+Schau mal hier drinnen: `/home/user/xyan/xy.ai.workbench/rag/resident/project/turn_on/notes/10_results.md` (outline)
+Result Stats: id=1146551899, total: 15583, in: 535, out: 72, read: 14976, total: 0
+Tool:
+```yaml
+id: call_e7e412a447ef456e9479cdd5bd4cf762
+tool: ast_retrieve
+arguments:
+  outline:
+  - /home/user/xyan/xy.ai.workbench/rag/resident/project/turn_on/notes/10_results.md
+  reason: Ich lese die Gliederung der Ergebnisnotizen und suche darin den Kontext zum `turn_on`-Befehl.
+```
+/call call_e7e412a447ef456e9479cdd5bd4cf762
+ToolResult:
+```yaml
+id: call_e7e412a447ef456e9479cdd5bd4cf762
+result:
+  outline:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/rag/resident/project/turn_on/notes/10_results.md
+      nodes:
+      - id: k2T4
+        excert: "# Resident production run"
+        children:
+        - id: k2T4.FAEq
+          excert: "## Corpus and expected locations"
+          docstring: "Corpus: /home/user/xyan/xy.ai.workbench/rag/resident/src (Rust sources). Model:…"
+        - id: k2T4.6rBo
+          excert: "## Method"
+          docstring: "Use CARGO_TARGET_DIR=./.bin CUDA_HOME=/usr/local/cuda-13.3 and an independent, …"
+        - id: k2T4.v4QA
+          excert: "## Ingest"
+          docstring: '| Mode | Files seen / indexed / skipped | Chunks / writes | Ingest (s) | Chunks…'
+        - id: k2T4.LvoB
+          excert: "## Search"
+          docstring: "Miss means the preselected location was absent from the returned top five, not …"
+        - id: k2T4.71x6
+          excert: "## DeviceStats"
+          docstring: '| Invocation | CPU | GPU 0 | | --- | --- | --- | | Dual ingest | Tokenization 6…'
+        - id: k2T4.r41K
+          excert: "## Findings and follow-ups"
+        - id: k2T4.kWov
+          excert: "## Bounded correctness run (all modes)"
+          docstring: The full-tree Dual run above proved that the engine can handle the real tree. T…
+        - id: k2T4.uvzI
+          excert: "## Single-Processor-pool Dual ingest"
+          docstring: The Processor owns the only engine worker pool. Workers check GPU completions a…
+```
+Result Stats: id=1737355903, total: 16191, in: 496, out: 207, reason: 37, read: 15488, total: 0
+Thinking:
+**Using specified outline**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c7ecd147487d28bc76f6f5f667a41","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHH7Rn_bQUGR-yx8DovFW2Kx0oKs9emp_mOev7L4fDviewnny9Qn3-mQvQirdWkMsghbDqbgrOZvsBhOTQJa3XMwDKPleGuU5fpG0y2psgL4h1JRTNuU5cqkCnrToU7wr1GvxbUUfxDUqZ45bPsIC1hAG9cETdeD84puJmWW5Urx0B04wUJMe5nuLC3i-UqkKriGIVcwKZtme2Hgjv_mPsxuYOEZaAqsu1HUlj1BIbR2_ZoafQ5ToQyPXecrad80R-xDbWDFjdbzBQTcaEXRw0mJHUy65x1kYWqGDthgy2dmv2Kc8gr1qAmGwA9BUMDUEtzn7vL3sA2kJmh42A_jF35vNiYCnEPGyQmXjrYpaUVL8HEaHJ9FHYUlV1Q1_w-GzcQjbmJ39JFM24F9nzGfVT1MnmAhJTrJIpZjSXszfkvT1r0Itm683AF_hvC_7Bmfd9IQWclaA0gCphhK_qnHez7iYpyy8tlWBJruvJH4t2xJU7ffWxx26ILp_BoO8ZIzJV6OR6SxlRNUJ8_30b_MCibePKEDCEto0tUGebQCJFu9kbG9hHp35r2WN1HPLNF-xQulMpAdUA5Fdwigq50PbZtSMPcixi-4FplOx9aP_k0_UTW_8DbHHODEKqxsRArBxystu2OQueKobtV0S7vqQ2RpB7--ouD2aBNMdSzSanwhQ4-eylWpXV_tQAqdYqwG932QvBXRtNkPmrCD4i2md7iyu0qWHo4j-SSi8gYqD8Bp6AZQ24shi2uXigOP1ujtUPH3jrj7yfrDwHZyhZFd6mzarMHzHtP7cBx4aazSvn9yJPEoFyjUQVFh9ouNuvOewNWpcum8ivBW9__QLUvdHhwooCSC-je6sVnIBn1N-i_s7ethOyXOHkxBo8k1vjW-pXfHrrfb1kJvvFB7H1FHfHZm4d4r1jXFgsopDGcRkz5z38aeUQxhhoT7Wwkpf8igmH8ShmLTxDciKS6X5dwpwyzVGCvhFiq7yRapW-f4pv1-s7RE-Z-6zP92I3irZXPlWdOmB1S57Ee4yjCjinkR7RMjT7IwPy3gc3SCrcahh08S7cOneI6h4NrYX_GnML9R3yiBYtaw88SbBMy7JrxwvgGsIzcE097mPfXFXzigHCUcjS0Lp0LoEhuggxxpIGmNM6p7qfUX6nKg3jXG9aYZC5QUbQbIndOxrg0Cpg1rWAbk5oZGyBTZLSTrOMRIFstWzz5qxYtWcZRwQPWtRHa3CCSUR7sLazR7LsdvnvzcBhApH10zIa0w2mDzDouH2PDhFM90JpplWdpeFDOlwbVRhGi5WlGDiv3GzZdMklVH_Wkb1ylxVMrD8UF9Y4bYYmFfttHRjB56M-4-gwJkF8bXvChiUA1Jici97Yzvq6opnkBMqAyLCRsogULst5kgoDRIxBtY-WD656FjpTSUcsK-DCOsBJUJGs3sRwKUV98pMxK_vW9lkqq5OTUsfdbaQenjZGPtWK7W9Hic4ARbRY4rKZfRBFBt6Kr7utALmi6MusmqCNWabxO84j1TSRn-uN2_bkRkkEKwP857Alw9Rt7OfeXogME2Dc5iUQkLTXdPtFJXpw6w8s5Ce7XwajaQBmFMAeR3v-X_DW4HO9ZP7P4eGwn2k9Kcx6P8d0_U23dT3HJdpRd5nbQFDMnVQRrUU4D9GvXQ1t3e5zHFfRzMCYzcL2wZF2c4G7R9hx3VsjbBy88hB8sFg2Mp6vK5ZqZsXh4OQYOyXbGr-KWVt26jmdyPcDCPpipA_GUq6B4oHCZXv7288IVLaXhyzxj41CZ8yb90YncHbJZ4spC9m96fYNk8SJzu4C0lzpMMvulnQ8ewniHPvV-W0h6avsbxC-jY5kp9pluo86cNRZ2f0VMp1EYytdYnjUGqBM4993W669fdLaWDeJoENnDcfDA24KF1TniQ7utssqzi-sAPuR5gE_6JHvYfZWO7gA5OQU-FmT1XTmQQ7AAV63MVvjMd97q1Hxrlyni91gA-2zZFte0bPVvJeocJQ2NoWnJM2byJqRBnYiYL3aDEueMsUACAOvC99I6WAiY9hb2ODMdXeVt1naRtGwYnHFFSeHYPf8SutnvANCcUB-FcWxfjICxMLUiU-VCrkyJDuE3APnjj4xfaqwgIL67LIvRAvruEkQQo3YmrLjPKkE1dOZmd9br0mnfFcf_hj__ts-86erSm5aLua_HzOz3VxHNnFrax4COq8AMzcRLTfyVETJdTMw6E6hzp3dCGNTJKCBOQIOahz5jNzz6NsW--bOp-LtY-N0Ou3KfUcM0BbTJEnZ3SOBTaoOkseqGJWujKLXR8-o_TDkAz92YSRVbP69h89R0HyLUdP3xaHQJZqDPrLAjq93X1xndsSXS6RIV3ToYDanXWgv9NdYMp_h7EYM3g85vfTjezQvleH541PdnYKMTwnuDHFm5NnoUkD8T2QU5x0--CiUVsI3D3MKlUn4F1YLd7P4gsq0yVETESML8NLya33BiljEBNpZG2bZt14hzW_xWUi1V5LJzN0jXpaK0pdrCbOY8Gug6xRfPfUJXKxg3AF1_IaW7tH9r4NdQm3IhjQzFnWKN2Owq4_WDxREspt3A4hjwBTdc8yPwIHHLBwB4Y8md2ApDjJRYfuyQch8iuCU43Iz-wwjD95TPZoWVYhm-Z6HTMFY5Y-JU5BLRn3LYnY5AbN6cPiccHTixVfv8WtYQBtt80Yr4MZZBTBC6MhTa7o6AUB3WZ1vgMlPKUAz7WNxjo7D422dhOGgtTB3JxVh9P0Lx3wEUnozNBfTmVIbs_2aNpQNooEayJNbccig7EWPCzun-xF8kGBjv9a3cuslSrkGV4Nmu6T8GfTc53KYtB_psLCvQqSZWm11cQFFaSxaDj1dGV383DmuOinyX34d0XKZBab1aP9FtTlaTrgN-2AnQUy_DXVz_2Y1QAGP6yiGqyrCryV5zC21hbnFspEs1LgjEV0K91B8iGo1gHkd9AgUm5Jt5MrrcM3qmX5VTmG6AudDYBeSM-UvSlamUH5u4tDyRZGea9i_Eva2s5ElCWfsXfhA6m5yBEcUmNB5iJ2vnSrUVis-MlzkyRQGhf2fAu0FR_iQwHP6k8fjgwqFm--3k2kfKQG0TewLUTCKCnBeNM8adygQLMfG53yUxHt6RzcYzca-TWlVNnO5HNp2oa91r3yNI4qUg6FPGMRKxgswOAlb45-N5ddBCv3QzkMUYEFE3--D3WcoNKFnl0FJY0v4fb0ogcuq6H2OCwIDhA0Dq9XcYUy0HrZhiNNg4EJani-YgbYMxY3JaFChSoUFNuv72Bzck2K96EW7Y6g7BNWK_F1KnD968W6OwKs7khi7pU1nY7WMFHlnVxMaPDjuaZV-KVDePrmSdsGNjh_F-TKk3qZT2INbez6EXEWqmlBDw-oHttbK9lk5EPAeZNUNXGiZ7jkZRBwchGwFWzujPglXgst4kf4WXkHHJgctdcI1055flYZvoNUOh86CQtd11xuGt9l2l5Fbz4mO9TY89K_1sxjjRmDedKlXIKqcjZnIXbuZuotbtOOEnoXrSMf3yaMAzII3-8OEoKqhqyhvHhVwNe1gZ9YtZTOxe4W5yRyOVKTuA5ZYTdUdzOMg_Jh805vCfiWu4jq-L6-8LPnJMS6DaDe__zGairVN9_i5oLxy9zNvvB2LW5sgc6koz-uxJ_2X9cqbXhyFmKRadaYq7KBBjzKExMDn_1e17RnWGXnpPDLDtVDViNSOb8Gh_2psNPv5FfOfnulF_OuVZZl38MgTarQbrAb3hwye-IYMK2bA7pC4jvYXFW2kyge52Zx3EIGAJ-h4Xff3cd2jaiXEvL7MJdYXTNi__LZc2txI02N5AzvdgJn1syxP3ivIDscOccaLlYnjiEERQOWYQ23YwpJ_4p_PX0PjKH2XZDAhffhOgbZcNB8zWePOThd44lWi6hMCw4o0hCqQh5B4xcmW3w_mZHDuptjbJVECGFFZ6uKP_4syTZ_rYyB_484JGhDqLBPphR7btk5mBCuPC0XrWsUyRoYPkNAXbgH3LosLunv17HFrGsPgPdrnt4m2xKcUhe558UUgHlwVTFFjc3u4SHwpUZMUv_9BErtkm1f5yYsvnsyflnKyRsMidc6aw2PkeF2emuwSicbs2OWtS0Gsfz_WPGQilfp431DIDbep8R2DbhVTEMVItCVEU1STQrmrOZZbP0Lq_GiXaYVzQE62JlqVs-dY10s3K2j_k9JFL9JjcF78V1pahGG5vSXGGClT3dxbRnAI0x8n29WhOAa1xuAilSrZ1ISYKRwXz2kw5PrS5DdOAN1dXUJ4JXv3JP3XiGOOsiYcu0k8HZfBS_ESSgdJm7MWZORZEZ0Ab_4WOfTlYgc_BkMYrHYTnpAmoaUmm1iq0vcZ5RB5EKp7Tjkg0VHsmG81J1PRsi58FIVuJV6inxXmTr3jlGJHWaT6V_nt0bnSx5lTgv74QivAzeBfRcqgIlwrxOC98YIgQ-ll5ZLWM_fTc-Xi_7ksNSO4Nb2etXDZk2SNqTNlPWXkhJd-Np2ImFOVzENvcTHChTs-dVyuuIq1Ri7JqZfOiChCAqikw4Nt0SWhqFanU0pM1ccIiT0D2sbUkr4fuHim8jrMRopilrUaThYDLWBhnWXZAVx4REEBx95VkcYzUlH-TgswovSfn_miDrkaJfVjY2I34P3rGOdxPqZeDcqtiEVDQ=="}
+Die Outline von `10_results.md` zeigt einen **„Resident production run“**: einen dokumentierten Lauf, der die Rust-Quellen unter `rag/resident/src` indexiert und anschließend Suche, Durchsatz und CPU-/GPU-Auslastung auswertet. Es gibt auch einen separaten „Bounded correctness run (all modes)“.
+
+Das passt eher zu einem **separaten Laufwerkzeug für die Library** als zu den `tests/turn_on_*.rs`. Die Outline allein zeigt aber nicht, wo das aufgerufene `turn_on` definiert ist. Der nächste gezielte Blick wäre der Abschnitt **„Method“**: Dort lässt sich prüfen, mit welchem Programm der Lauf gestartet wurde und ob der zitierte `--sample-seconds`-Befehl dazugehört.
+
+Lies den Block
+Result Stats: id=1141479693, total: 16282, in: 451, out: 87, read: 15744, total: 0
+Tool:
+```yaml
+id: call_4495c53319514dbcb84b4764bb683a2b
+tool: ast_retrieve
+arguments:
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/rag/resident/project/turn_on/notes/10_results.md
+    ids:
+    - k2T4.6rBo
+  reason: "Ich lese den vollständigen Abschnitt „Method“, um Ursprung und Rolle des `turn_on`-Programms zu klären."
+```
+/call call_4495c53319514dbcb84b4764bb683a2b
+ToolResult:
+```yaml
+id: call_4495c53319514dbcb84b4764bb683a2b
+result:
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/rag/resident/project/turn_on/notes/10_results.md
+      nodes:
+      - id: k2T4.6rBo
+        type: Section
+        code: |
+          ## Method
+
+          Use `CARGO_TARGET_DIR=./.bin CUDA_HOME=/usr/local/cuda-13.3` and an independent, initially empty index directory for each mode, in order `dual`, `cpu`, `gpu`. Search reopens the saved index in a new process for each query. The first call is process-cold (filesystem caches are not flushed); the second call (`--repeat 2`) uses the same Resident and query. Open time is reported separately. Ingest duration comes from `IndexReport.elapsed` and excludes open and save. `DeviceStats` is cumulative per invocation (both calls for search); omitted device/operation pairs have no counted operations. Counts are operation executions, not chunks.
+
+          Machine: AMD Ryzen 7 1800X (16 logical CPUs), GTX 1660 SUPER (6,144 MiB, `sm_75`), CUDA 13.3 (`nvcc` 13.3.73); `nvidia-smi` reported driver 615.71.09. VRAM is device-wide `memory.used`, sampled every 250 ms; quoted baselines are single readings before each invocation. Peaks include other GPU use and can miss short spikes. Raw stdout, stderr, and samples are under `./.bin/turn_on_run.b7V63b/`.
+```
+Result Stats: id=1570645863, total: 16938, in: 372, out: 310, read: 16256, total: 0
+Der Abschnitt **„Method“** beschreibt das Messverfahren für einen separaten Indexierungs- und Suchlauf. Er enthält aber **weder den eigentlichen Startbefehl noch die Definition des `turn_on`-Binaries**.
+
+- **Indexierung:** Für `dual`, `cpu` und `gpu` wurde jeweils ein eigenes, anfangs leeres Indexverzeichnis verwendet. Die gemessene Indexierungszeit stammt aus `IndexReport.elapsed` und schließt Öffnen und Speichern aus.
+- **Suche:** Für jede Suchanfrage wurde der gespeicherte Index in einem neuen Prozess geöffnet. Mit `--repeat 2` lief dieselbe Anfrage zweimal auf derselben `Resident`-Instanz. Der erste Aufruf war prozesskalt, aber der Dateisystem-Cache wurde nicht geleert.
+- **Messdaten:** Rohdaten liegen laut Notiz unter `./.bin/turn_on_run.b7V63b/`. Die dort beschriebenen **250 ms** sind das Abtastintervall für den GPU-Speicher. Das ist nicht das `--sample-seconds 3` aus dem anderen Hinweis; dieses Flag kommt im Method-Block nicht vor.
+
+Die Notiz belegt also einen prozessbasierten Messlauf, aber **keinen eigenen `main`-Einstieg der Resident-Library**. Sie ändert damit nichts an der Schlussfolgerung für rustir: Für `resident` ist `lib.rs` die API-Fassade.
+
+## Single-Processor-pool Dual ingest
+
+The Processor owns the only engine worker pool. Workers check GPU completions and feeds before selecting expansion or CPU work. GPU idle notices from the feed pass can move expansion ahead of CPU work for that pass, but cannot veto an executable CPU pull or change device eligibility. A worker runs its claimed CPU batch synchronously. Dual defaults to one fewer worker than the available logical CPUs (at least one). No workers are reserved, and explicit worker counts still override the default. The baseline runs in this section preceded this sizing change.
+
+Channel-driven tests on the Processor pool observe the initial GPU pull, the competing CPU pull while the GPU lane is occupied, and a GPU completion and next GPU launch on another worker while the CPU batch remains blocked. They check worker identity, one write per chunk, expansion priority, CPU fallback, and unchanged compatibility with different idle hints. The full `cargo test --no-fail-fast -- --test-threads=2` run on `sm_75` passed (2,937 passed, 3 ignored), including Turn-on, hygiene, and the producer regression tests. Raw suite/build logs: `.bin/processor-workers-full.log` and `.bin/processor-workers-release.log`.
+
+The release `turn_on` example ran with no `--devices` flag and no model-thread override, using `CARGO_TARGET_DIR=./.bin CUDA_HOME=/usr/local/cuda-13.3 CUDA_COMPUTE_CAP=75`. The exact existing 115-file sample (286,026 bytes) was hash-verified against its manifest. The hard process limits were 90 seconds for ingest and 15 seconds for reopen/search. No full-tree or GPU-only run was started. Raw logs and samples: `.bin/processor_workers_run.I3qs4Q/`.
+Result Stats: id=1271896274, total: 17583, in: 792, out: 279, reason: 34, read: 16512, total: 0
+Thinking:
+**Checking Cargo examples**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c7f1d8bc087d29e0f062ad8b7adb1","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHH8h9zwFyfkhZ9cjWcjtOhjFBRpiCIUaYRPv789kTV0QRM6QTiG2Vot24g4UaqBMiOt4DTAJVGtbksBi7utvIF29zaDye5ie2MIWz01wcqjeO9MwdKoMgoIYERKnETk55ChOJ_FMTUy3mKxja1EsOUXvQkGIvlkasBQPqLECJadkMhq-KeRgQg8-pXJkA6TZ7xFrpF1yiBQak2kk5eAWyGizUgCtKee8F3LGHSESjDkOgZBxCfU842ARjuaSxk-KL8WrbwkYw-66MpdAeMizbVr1ePTE1lG_J4FrPIeKgqk4Yg_Ygr05YCeXKoWKF-AxhjsVgk2x6F8JVDWZTvZAwGlcnLlOUbj-91_rrofjcZwieNbLicNuIjke7BRkCmtFOmbpgry5a6KAVD2_-N4qgneXgyRVH7jv7XVo1OTRoQH9aFh6XYz2wnLs1TgeH2Ax3c2Q3LPyy46ZnL6RCUgA_J3tzWxjg_y2dYKt6L1irQwR_HptzEurLtP3v6WnoICjOw8G0ioSf2JcBhvYTIPUcJXGU_9g8hMY9hgmNQ7XSg61HE33FEoSQYZsht12cJCkV9MHw-FI9mchOTjiglbXYohxbPoaDg9N_rjHkr5pUO3je4C-YG1GGcvLzCrWacoxW0fw6tknx8KGt-TF3eGKDmmcftWkytlbkaJNxxu56I_RteB8bEeIvx6HzCqDWXNOQQcO-8cYQB0xzMhM5KO7SCdJQPzJiZtCj86GZZQUUWuVqEYTve6XehFLpZVIb7sC9DLuxNO4pxrgfOzSbk7e9N_KRzQxhIspdrmrDN_JErW-TMx_5p5KM_5bU2CM8pkiFq3J4mCu7LdkLmyarhgxO-hxR1MzBk7ZdTW90EbcSOrnE3S2T3TF4fHfVRqhzShpxghIQZrY6GnBtx7IhelbVb_6OZd3RDD2Tnu3Ccqo4Vtc3K-WKbVL4jWNtrxyJJd4LA0jS6LlNZ1ZvX8z0e2SZbQO23gI0Po2ZK_x9z4HWI9t6YvPaHLKUcsA2Cy90Hh5aCUGt7F-oaPJ60jarBcuQUh5wQekjuziVVncPcu-BrpkZ0zpB_N4N5WzOaCXhJJGY1IQhbH6HUCwudBqSkPVaHiYsCOtM3n0xFEg-n5Nd6QB6iNcYV5ywWftbklixjuJT5sYtV8WbToI4nUZM-tfeGhnJ4vcgFlWqw-CvnRmPC9PvJpLUPqNsxmcpFcaVnXdIMZyjBWBjRPL_XjTF-y3ZVhv8hhvaRkYnD_-Rm0-UvXPCbOaL_BVi2um29UMdedxvEdZO-W1uZGIvNDvP9y1OzxSi69_f0VEoDYLpw8lzl45yTWuvJCbK_OICZsSXt5OUmMFDtH3kO8Y7uHf3gD3vqqSK3Z9PqOtKe6XBfs6KogFM91ChtV2WEpC2HKLrW0kvpZAMnRsKi-aTaN6skL9gL6gYTU5puhjMpFyiqLV-Cx1xWmk-uRBGLsj9srFn9a3LXREeVewaQfzFnEmUaihTqhQBAnYZvRSoaOKoHuYpLRpsfXmcCZhB0QHYvuetTfPNBsFIoiT0TCsevM708h_QVqhkhPTJPKj9kRAt2EThUhd94IXxD66T8LGq2v9pUsigAAIhRf2MepVB100r3YNNV2GtXPPQ5yQsE2EjQtTJhsRWJG7DFdKXt9rM3DdRqavfWct1m9sp7aUQdDl88YWY2Di8DSXwXUNlySv6_u4OmbSS35XJmlsCcyLl4GMZyJffL3tg371du9_fF90lOCZNntfUpb2eUoZBqeHYFjS80ZhIGQy436-Gf9phDEZmYdn-y-6DrH2SalhC8GtthHhBqYLosizCmTet2i6U9ynTCfHcE2vz1S7LJ5kLZuqxy5ExvNm_DuLQ5xZKWPrjMaz6uBQ-XPgap_hGlsuQVpYz3hrYjca-Y7pFIssMuYw3ydwhuM3rIjlToNE0OmGdQ3veznWV7zgBXpLYCsG3yJau80KiDmM4y0JsT-rkv8YSS2H8oBQN5uKa8Nw05fiKN4tgsbTeiIct90GB-GsKpbGkcyGQUfJvlUWtEsCf-jIKzzsIRt8olm1MS7aiKZjcGcQDZ9OzMgnxS2PA1scVHHdz9dxuBHnHMISDYrakbmRvV_GK0n--X_z0to-CaK4mmlLz7QYbliTLP6GiElabWinPiEiQBzf5oLulyF9iR1thmcESFr3hEgFTkw5juXPaNmYwloMfTQsYBxynT8UP9U-EHr6s7Xknk9YEptx_vkYeiROOgDdvDDjW-0TNpNTBOM05SgjLEnVil-TYWY3m2HNIbuBmybTbqgL3ujsZ0DQGIo4_v5IG3eDkof5vHpoM4FaWvkJPn7Wtoy95b_5rR_yFqcntPlhJl90LO-D3Zoai-D2kyQtvPIrE0Go4i_H9nkkMsaad04q31o6TMX-c45BPkuZm-cdI2wAkhW_tSKjk3zhQT5L5rPUmpRMXzqMET5elVBPsw5j7eWohNDLXRRq2-l1Tl69-C42Y8MDydmOogucSJTvRkaBUH1cF8XdDZz4KBDPNsWYinn6BU0U3xpKjtK9mcZx9FZbr2LVedxCdcR5RZmCMfFWm_LXh9MLUHm6tultr2cjwul9PdKS_dWV4RvRijx1OxpEjMdlek286eFiT32LZvzq3fOpQPxgXLAVNI-VASQAa0MU4S-hGbGEwBobAhw0e97eOPF0eQcBWjRvR7LxcHFqSdQPAhEh6JiITGIGlKiBTw6gEV3zPFuWmbbET8KYL3iZteWx-RNoKomUvtbQdYBjnTEqIp0EigiTOOSn1i7Li9B7MT2MZ4M3C-WwM6wRc4sbksTYGgXV5yz4_QcZNML95Cu2BpLP7KDdQ_gpx6UfrsX2SOEGALaIO9gdiyQzCPXrROfQN5W5oJ4R6gABsrjWvbGbg1Gee569v3aBTmxl_rtLNnJlviEb_la-aobpbPhtgXbsBLKaTbXpvRjaoMSAV-KfdhLy3FvWwrlmhaudReQejU0qGkScc_NsWEEhEq1nm62YFl3o_QPg8afUR9ZxUOe5BYDlE-EBnyEneGfFQEXiwPfbF2hfPcfmPz1BpDZPy7ZlVtO7rer26x2dy-I1mIyV1NnkRyHzFwgIazJQnR_x_lzrhVX9ECSGcivWDjLuXtvX9c2J2Iszop9QTEdn_RIlx5WmZD5pY5gdlLnbdfYPjvIDUzXiaFqHp4wu5gOz2Pzaq-iK6kzzjxRVorchw-c9xt5iIVj_tRN8Dmh_AcQHU5ebxr8w9ojxfGi3RK8FdHk_Zqw4LgglUliauF202-PWctCD7Ro92J2x4HsPUBVtVygrs5pS4X1oTbxqFifIfIeFqsQyP1x4Jf3O8A6brPqrePx2ZFGoLGV54pNWk9AI22FGl2VHlN_Z_hzBCYxyZJBjmLBLddBQoqBfhLOGexyKVl_Pq1zOHvwhvQyiAPtFcdjN4FWwHiZSsotxzTp5VRTHlyz4gZL_fHQpgg74SiK_Kqfxn4pmrBDYtKlybPV2aigQInXUXgWKqplCdkjbYlyti8YZ4Io9pWZRpEhnj13N-av0DCLhnxLHQtf33uXVFpJB_rc9BnVH3v_q8L8Wm5ZxMglqtCzja6vXSacKUg9P0jj5c-HPJUJeSw88ca4UP1qrXOayR6MsY1HNMQDMypS3ppunx6zveH6mWiUuNXvOy2_azdmw0zILTfh6_eS8jAlTVhaa_osQOrsJlRvXd-sUn5l6BUHyBazg5KxxeZSo-ggIL6LphzwEcwLCWluPAOZPzC5-rnq4EAlNclvCBtTZlVhFs1u5OeAxrUEKEXirCZhNfR0hiWB7h6l2yqAYbnZWGWF0fTFA7q-jEtrF67yyQ4cafZkmxQmxU33XjG5oYjfOtS3dNU8qWD0EQo-qpp03Thh54w7vZ2Wn3dx9ACT3NCuvthu5i4r7iQfATM38_IYDSyBHAqWAOJYRED19QgLB6WER7ViCo64OqF8iPky39hW97zvDCK8ymU6D1-BUWaSrma0mqsYtHJicGbz7ojN6zWKJrnhYlvPZhUx13OgOsPzHM_7F0xodc6zmsPCJXwcBMqZr2fUYYtS68mH2tKXqPLUtteTCFFWVOE3c5uQyeYuwW1lZKLZlFRaBbTlC5jvB_D85wJYEMwBfU2BYtkRxHH5YOBdgcm5nOyPMbM2TwQ4chggfdFkugVkhpy4Pkvo905sNibYMCcqW9EkImM8mvp5iOTDeVyyRhD_Pb_uoJ8XttAE1ZiW0Uqh3qEEzWchBSxFlJttSR9McY64mlkuq894hx2URVBQ="}
+Das klärt es: **`turn_on` ist laut Notiz ein ausführbares Cargo-Example, kein Integrationstest und kein reguläres Binary-Target.** Meine frühere Aussage war also zu pauschal: Die `resident`-Library selbst ist nicht direkt startbar, aber das Paket hat mit dem Example einen ausführbaren Aufrufer für die Engine.
+
+Der zitierte Befehl entspricht in Cargo-Form diesem Aufruf:
+
+```sh
+cargo run --release --example turn_on -- index <index_dir> <name> <root> --sample-seconds 3
+```
+
+Die Notiz unterscheidet den `cargo test`-Lauf mit den `turn_on_*`-Integrationstests ausdrücklich vom separaten Release-Lauf des Examples.
+
+**Für rustir bleiben das zwei verschiedene Roots:** `src/lib.rs` ist die Fassade der Library und bestimmt ihre öffentlichen Exporte. Das Example hat seinen eigenen Programmeinstieg. Wenn wir zunächst nur die Library rendern, muss rustir diesen Einstieg weder ins Library-IR übernehmen noch ein `src/main.rs` erzeugen. Das Example kann später als separater Consumer der gerenderten Library dienen.
+
+Ich frage mich nur ob unser Ansatz richtig ist. Das `tests` dir wird nicht erfasst, wie kommt das cargo run an seinen einstieg. Ist es sicher und reicht es wenn die lib.rs korrekt befüllt ist um die sichtbarkeit für alle dieser Ausführungsmöglichkeiten zu erhalten?
+Result Stats: id=2003283552, total: 17724, in: 361, out: 83, reason: 17, read: 17280, total: 0
+Thinking:
+**Explaining example convention**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c7fc631f087d29831cfb2c6478550","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHH_M1aOYcHc_2G3zhovKIWCM7W-eCseEW8BOJp7BmG4XEg7di9nCT1cwvIXXIvqmdSRm2SKrKffXe0rnrF__xXR1Yvogs-rCwJCYPuTEGbYy_05kdr6VqaLM_FDFYkoIfJrjyGSx8tQM81twj-SBrQ97nV1-Gl_Cl1oQKknzeDr1Jb1xEICktc_DyUuKslY-AmfX7kNAIw3EE28bwmjEyWc3462BUrlnlNco62Km-F4WxvI4DmHJ-bLpL3jsKlLmQ6P5T5_GWiaBKyV7qvfmVc18pjUum4d8M9nzMYlZ1-YwcQdj_EAcRcqR19uS-HFedE1ScvbplirvApJ6akrXFThB3TzALLf4PrJou67lDsu-dC-4q08CR4tO54ggkIk-0P9MHTW4Cm-2uxnrBwxcPltKUpsw2-BDajnms2UHbpTdPT5nGoz_r3Gk7CT6zUGU6pwb1QVgMew9aXMSEhoQo5SGHbau9FzHooHSPzQN6ET1REkMKEjSzSp4Rs4B6DiZkUZduPBG7F4j9FNq8_SYnGSPNT7wvNRPX0sLO9wBnUU9tfWUzSOKI6TRqXrnvqPiriQhLz1ZepGRp0Y5VLnSOZX_KhNpCqqLBxs6wzwzJ-UpIRSD1F67QgIO3vG5xq8-UBezCKehIgJQh3I6MwPvoP4di6Twl1CHK9HA6uHgPyVk3rEyf9s1ib3uiq4I0rbwZ6Hc4p4kTyaPHi6N7jRz0UhAmHI7fFNWo4iC7aYXsHSCF0QMBla_PSSAfkt0EYcoDNVUpsDx-kgeml4R-gpjORbrkB4vg6E8r7yDDNPKZoPWmvpAshKNfwQUSrBt_xZdVjSYQkMMjXKIz-NpwjPhBsP9yartxvx6G_CusZ6L5ogtd9tZf8adMz9cHkeyg0fyYOhDJQGwdVhjASt6BFHy5mfCMh4E2rmPLystV6NSweaSVN01rs1tBBdFl9aMcqMBuu94xxGuR24YrgA2LtebzLKjUf4o5Q2MmXMds5YYQasEh4PiaK3PKf0oH-BcuDAsl6u7JA7b4xohPlU0o6qylJW0DCsXcgVqlh9lHiFHrIM9m6JQq2mJ9Vzjahu9Xk5wyv9c5veNZT2k3qwEA5ShsX61Yf4gcK1lQmps8gYntfQY9jtb2_FK-o7fH_qu2Qh86gZvfreY8jQ-ebjndnobOc9mczfjUqLDyM5_vsSCUG_io8NgtR0nlNbr0WIEf8L_Xn82ZHcYKHgvjAWJvweL3N8-t0RSQ_p37qxqCXaMb-3YPvdXnZBbi79XMr55N7i30vLT2L5nI4gFs6QyauwD3gmoVAYYeLYzJnRGyM1oEXcOZnsqKXSMAGEuPwL5y3jidj2iD3xg-fPokPSBq0z9O6PLfE0_Rx9ZY1j029mJGZyFO_duPAwcmTayC0c2mFlfrDqYNH25SdInIzXP7YBjbGbGxaSkM7cBoGG6iwGnfm2Z9pxXLHSZrgNC54EyS85jo_20NLEnBkcaN5yudIrwEUCglPq8npAeTcLvlJMGiFqhMjiH6xeTS6D13zcKHlpLebt8S3ZteB80pvqabO-TJ22L-ii6e9OSxntDItmpuIhLaI9Kh_-m5zOz8wmxtg0AxZS79w-RixQUhTivxHY3LkU7fJqj0BT_RFWbLwtWvK5IQERgKL_IiZHV7ecPsN_Oyhn4xiKuMtQvTlFtgvnRbz9oDasK3rrXufmj7lkNJ1bbAw_w7sZHDZq9QoESmSFb2TlOaCgq2JgtmibTKZxKA8Q1WWwImNdILfsN5G2HEAIzUrTDhaf3J9c_yQap1bMi-sEss-UnJ9-qrqBPGglmjUlA3-jmAikUay1WNuS_A3QsAzuQaTf7pQ_VgFYvHJqQopmr5-Rk-YLOMK83Wpqq1iW2yFdC13Gsp4j7DOm7kYk5r22oOyfXJ47UpNb84bxLE_3SsHZp1_9kLWRfKFm25HDIDUYVBeHDCOBA80_1ObtlNo28tcPSoUiyCNg1kxTpSASIF8f_k7FCdNiqwjQrt7_kA7i00LxNLb_YfvBmjoz0fPkccSqBml-mOOtxCu92wzCgx30AzzixXPiU9-A3oryjchCoaSndOzwSBJCLZQya2PvVZZO5aOG3yy5du8QeTIYyHV5DpSWWGZj0Z7B3nnHdKoroEbkTcX5juI8ZW6FaLQ3I5Z0Su8cwupPxoBnhdyjWCNo-O-hn1W_3F700PgPJBnefBjPeF4BDqyfEYxiO6ZbwcJ7w1CYZL1qiEk6KDc54foBy1HJYr1SYgC9UIzGgqBfG73P6h5GpsoeahYr7btiWbpJmXYNVgKpgJlpN8ErXfswNp7cKlGgtkLCYG8O526_UCBr9TbgntcS5OOPDNsh6tB29OjewUPn6FWZQOpLyo12yH8NJA0igAryEiMHaH-vsNIZrYF5g2yWmntX1J8OCeLFkX6nl4KVLjghbuHOWOfLGV96uCejfc614etlStoQ59w2SbVgEoCv46v-jMDdr5u3X7S0f7ca5gcQklxZQs94u4hwKdDK2WWTMdffuQkSRdklrTXQ9luI2UqBN3uxVf8AQ1gLN8Ro7cwG_uVydjiWQrXz2-6Kr_CsnXglqnQFRk_tKqnmrTFTNTvktzllQG87usrHoIsI1SSSWwauXfgdAMN3YabmZo9FxTepDW2ACKcjvkIyzngS5Wf1EW9BvEJGY_Gx08CH3flW2HxdZfcFeXIdpGPBF-cPTYzGqJ17Qb0fH2f0hWknUgyD35FpU3uWra5le9R_pc5XTw5Qkr9VWbbLu9oCdaFLVckyw1IyC04P1qRtuVXj1V58om38skkblCKWl36nUGMyowcf_PZ_IU3etBaXzECFn22O3MJkqtqHYOXECuZOE1UytfOlb9R_pozGegGmbKV7lJA-EN9drTvQ8t1pgD3D2BmgSpsb36ZZyGcGN_dzc3iWWuX01PfOeVp0jrOVQBaPajMfCOGGNVYmKVS-GX9EnK1Wo7Hfk91HQ316Hw5jGRckRpA3OwajcYRxWwMdxjLfR_wJkgrqCDzIDEmPB1NDm72d7BXcD2WUYU_DI_neBOT3GaTUUjp-cKMTQMIWKcBKIr4qPhmTfgYbt-mrUzGZ6cwuVx26_4WmFgCvFfibzkhAQ3hh4hNEaw_x-oWACN47DN503mzIJ9UpJ7W5m7L2MuhQ7ulxrpRjF-nZJzI91xf9_1NMopuYE5yL6UI4Lskwi-zRw-UFak3_0cES0Pw5LACvpW7UAn5rteeqsJXSh4xf7wVHNcmTWOWkIzYjw4bsWrdQ-a5Qr4Tf3Ant_hdmVyhdO-mtXabvgLhIAUstaQLeweV8OrcBZC1whDjNqSKRErbZWFKf6CrK0F9hHLMkd_QBdUZPiUNEeaIsudngouqGJ_AowtGp1zDlzKa6GVa3TVO2O2JBd2FOoT4OfPRiFFRROOS4mB0heTp6rox4l8qAhqcmPHblvvJkFjikmox4l_QN0iq8q5GAKxM8by1P-9Z-KTlMh-V1NivpXWuH6sn2yq2pRn3opw5kl69hUiPv7hE_JzVgDnJiVgRTNB8NRNIU4XXIe-fA6u0p2RnEjn4RW7iJ_p3FBpz79J48YQW8v-ax-KISdg0yXQgrsdJVw5UwB6dky3XEvSvfi0dSdIb4aRJOD4awLw5f5Kbld560lcrCWWKO4lFHjp1NLJ5UWAjMHMaRANyuTJXJdvKFZ1KkcK7XX5WvrOuNTj5vSLSFXp0fTKaDCeBCViKlg4DfoG-ZlO1NJVSq-QTCXNAdf6kpq_nAjV3otJvUehOEyFNo3x8VRKW5Y7GUMXSjgUT60TEorgJmr-JU6h2VyDTnx58NDuJmeLEUxfUP7O00EbFFbaIpXzLQIxM6uc3nyLnd9jQUQhka-kd1m4kuI_d3zYVWE2mTXAZhz-Xwv5L-JLXu_cGV3"}
+Tool:
+```yaml
+id: call_ba10004e98ec4d0a8b06ea3a0b8772cd
+tool: list
+arguments:
+  items:
+  - path: /home/user/xyan/xy.ai.workbench/rag/resident/examples
+    recursive: false
+  reason: "Ich prüfe, ob Cargo das `turn_on`-Example über das Standardverzeichnis finden kann."
+```
+/call call_ba10004e98ec4d0a8b06ea3a0b8772cd deny enthält nur `/home/user/xyan/xy.ai.workbench/rag/resident/examples/turn_on.rs`
+ach wie lustig, da ist es ja. Was ist das für ein example verzeichnis. Ist das ein weiterer Startweg?
+
+ToolResult:
+```yaml
+id: call_ba10004e98ec4d0a8b06ea3a0b8772cd
+result: enthält nur `/home/user/xyan/xy.ai.workbench/rag/resident/examples/turn_on.rs`
+```
+Result Stats: id=427962159, total: 17918, in: 253, out: 129, reason: 19, read: 17536, total: 0
+Thinking:
+**Checking direct dependency**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c800e5e3c87d2824a33c68c3ef6d7","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIASMRbdhzVv30ZRNT5LsoC1AQlRlmqmnK-Bp2k2vO1jBdJ4Kjx_ELxq7xsxAi12a89nIMwb2pq0Iq-ONn-nVkyWYvu07ZAgC3A6LbHUZGBVSsKk-PUZR-FDudwYJ2A2suh2gQrhav-e7GBC0Ojo9-UCte5Xu2pPzTEonNyAfDAOyZB9pLggE3Gx9zFRPuJ27BPK--JhVgP3bJRVpCHj5YgHFSNLnS76SULqNeCv6rfkio6tUppUjy-u23GdeH4DOX-rsb0Oc0esGMBZ3DJiJjVLB5ET14DZwWov8kfYue-lgkR90nKwZ8AErw_x7LL_erHqGAyJHH5bkcKjqonQzg8U1WSfHM3TvJSaowR0X0QpqDlTXT0-sXWtdzx15UjrDwtV-0mC5261nqMxQbSTsdLd1OteJDByH0Hq5xoU6FEQje3mbQZRrey-7SYU0XlSefTEk6lI6Up_C3NC8Scgwf-XKbnDNhkUO-RlE1Nl9f7ZD0TNRz-j6ANWz1ZqqAina8PM1jKbgXWh-Jjt5BuQtzDuctAyHEBSz_5lcNz8eNi_RottN6gjpsObtL8e_bxC0EV2G3S7NyZJlX67Qxmq_bL0SIup4UfuVx3giVxkwmA8J6AaDZBS3E1qBA3Ip4D4m6_71a8DoobS_GOG9BwJlQxUWKt6MZ8yZFLvMqrAfEL_Jvt1GXTej_dQYq8TE_c0S8hi1AHbQ62rL0HTwrosVldSxcqgJzD8JKRR2z7cp6rCsVMy6-fzRFu7R94wRdHNFBld_aByG5IQFFs-F1-kHgM7t_ktV8UTilHjT_52zTf4ChUqtYY83MyNx-gTA-q_2Iy93skmxO5e-0oaJrlDNZBArC-lFAGPrThWFrBWP6gTbxWC8TKYx2dxnT3hso6MJYzN4DTgTHLXnIqjJyxIkCQ6-h56moqu7NnRydsAdqRdpAROUCdlJ1fFSivjbGxwJSkM3LMIVO0T9izJXIRyRY5HnFvnE2X2yuByf-kc6R0TEYT-OwnM0KMNaX-LotLfg-jzjXwCbSJ_ZZL1WYCgOfMcU-3pfa_eCZVcDZZmAzWnvBLwHRxxMDl7REO6pSl7zYsGxFe4xyoticXr_YI7uu8dChYHsGF9qGR4QbIO4vb1S22idV_EUw0Jz15eI3gMhB7BUovFZQVWkTRwGCO8mnU3-KIHVND9wc5j1CTH3HNtbM4bEUeLJ19kvExoaDAtuWH5m7j4t-pmE77RMZ2D0hvkeW146kwViEnlxhhB5GA8dU_UvdmptFnEXqZjVEoZUjN0qtqTPNNCP5kniNnvOaKtwU-2JBb_kbobc7qxH-H7wbdMDTfkN8zV_U-gTFHs0Ot8fimPPZjlqeN37YLLOpm2B5VFiGYZ-FJqqYaMsPm9WFK_-KtzPUKoRFLPAEanoPy9gNxNc9U2bQ5my5TIKKg8UVuyTIJqbQ10704AvEYd1M7KYYESCt2mRXWhKhOOr-GIMQfu_d0wrOu0n7zAjyVOpx5QS8U0f-c8GiTgz_PVta0r8H-r0pz9Qzp3Lv5TgmLmTGLyYkHSPvGVrG5dI57uVb86RQq-Nfn2IcMNumaWy_626bxVuYTFbNT8RYTl0M1q6viFaeDa7NA0rBUvuafYgXriFpLqJ0-f3my6wO01HcQLM7M8Is2MhLbNytxJztrumj1idMDMQugvUb6A2KziLzI_yL6LrpD3mZB69b8y2bIoCFUoiObh1LzvTBbS-HcKz_VP7i8jdYHmV3rga7VviCvn8lZGq1F-bwzPlJeWMLZFmhkUwFG0V58bVcF8B7IonjH4TIH6boGhGCqlWdTQ51kLFlAh-kyVkUf-3IGdTd1GChVtkDvX0QwCas4HlTkSjG9rEubmEn-UGGkLQ8S1b6Nz3C2O_CfEuIfANntvpkUZ1jSn03A3Y-tG7S-SEnG9xU8ZmwQF1CqnrTRruFAp41hNPF1w4bgExVGi5XxhbjzXGzvtaWZ3Et8OFbI3sjti1Oh5mLGkgSeu9SBJ18wCuz1Exttqy3bV0krCxZfUTAqmr_1LwUBVFZDIeEeDadY-baeD24PbWEcXRiFNXj3EIqO08u24Fjlq1MBMtQlxUEzvsHJEZzh1dUNSTktNBEwZVVxA0U6hfroXx79ppJ3lidIXVi-FmaE_2Y8M_ydfjEfjQzarYeZp_XlIFgJtwEbxLsYhtGRA36yf9LcFKtgZ6fQaeMi6idlIQKcW6vK5GL2QtoTnfCoenEZM1QUnzJ88d7gZq-jPLFfMBfcz9DtWICDR-3uyclRoWl6GrH_Xzx647rPXl_hVcpV1RZJtEbtX7TQU_DJPVUofWvP4mIcC31vp4rlwdEsg2b-5PN8MHBHk2kT_eT6gi5kPk6kdHIm640Fd1H7dRRfm-7CrvqTOv1oSosoCrhPtz1ikSw8NG-6PktCkIUnw0Hb18gPGqbKpxp0BycH1s9u95ii9eSDIDu-AIHMEqaXZ1epSjwU9rH5vssx8JO3fPCUMrNFfyUfB8aACmDb_h06CwDIK8gbJvYQGINK73VcYJBdzM8L7KAY0n96TlcACy6jrHecUaQu34psT2Nwp2CwtvanhVX14jQQJccpC9SRcRhtraG6peol8yFxCMxORjfJib9QoQG8v4tYH71In6-x5VVoxKqRT3eKYH7i3XC8YNIibru4zI6zys8iPJDsvpB20vxcW2m6wiML6pzCGZZIhmJrTlGPV_Y9xNeR4WAfUmhW0rxHv0eDatJ-KHU-UosCWT0Fj7UvVqB2vWwPRDy8TuvC0GBItQshwRWm0XV9c_WBncRxPnmVCEZrtQxooEkkRmLXjYIDyZ2KY6SnFZOIUllZDGCSW7xKvTUjGpNTMy9f8GnTn7oXdYLw5z7eOpDGLs_6y4pz20qsjweWIufgay1v2PqgZJABiyL5Wq-czT_CzzqC962P7h7ib6yJBTZycsKEG2CoB8dhJ5dbtE8QfKrlYRYC_SQY_COFEfZvcAc4-_93mQdzXhLP_3CVYVp6FjPhsSPmXXhXu1m8O_DOp2bUG1150Ba3erYdkDNQAf2fxT6Zfb41Nw8OAJb-xdOEMk_zuFFfMhDBQUxLb9go6L_0zpp5Hk__O5EZXbexhQFvlen6vE8D_GupT1wCcFsy9Q1CHKO_R6PKixQE-6JNpIY0TSCL9E2EFjrwai3EARTAUjoleYQeoJgxNVnrQSyZ91SFGIvnNLin-4ecMjJhzVbsDwlAad0nJKqoSWHrnuOvgpInDllCZ3tf5CezfLn3PndFLNYPS-p88vRJsicas8HBD4AVboa5oksN8SW1x9C9XXe-Gbb6kevBvejEQQfm-bzi3CgnfEg9Ri1o5bEIWU0Zw2rK62hIoS9nJPoiXPmweGF3xxqRZyxyPGrmv-Lo6xsBqgWALPuoVIKp3nyXgHrPpUvgyhu_9QqacLEydb-0yHOWyq7xcuegazRL73MagM9UvWFeJhoRhITZ6ue2RzsxzanisgilO7NU66h5-xSzq_PrelW8Ebgslsu_j5mAt1trN09Wybic63-FES9OjWXX37tLX4gU6QE29nw99Q8e5W6Rxqzi2YRT1Y3xBE6DoucnB07k_4DqHMmG8BI1IPtFvJcAvm65wdA1AEcUQdmC92uRrXke2ejRIL1w7kO526geaS1JP_C6VgwDaF_lllXoL4VqmWDR8a2xn3Tyz-53bXKVhSmUMh26WPtx7AWB7hh0quqK0qYzhIzbZ5gdd_G0q8ApAJiKSrm3cCV6u5vwdEdv98NdP3yA2wuegwF2wf7D6BNmB7er1sh_cm7HUU4Na8HrmonPo2xXWfoHuQ8rkPdWT-s31pQtAGtFufT1DUkFreQtSeXOc9K85UC1OHA28ZjhWTsuTB0QMew9SOJYXEkhm_ERTeNpjlUU1IorIMeS0T4yxlIOKEjCejhYSQRn_N0E8mK-4-q8p6OntPsK5sn32-t98mNpkqkP8T2hk_oZ8QfBGfE9ykVSHy7tMq-XNKzIBcPKnryIs59zv8oQ9Su0DU53isaqbF7eLyh01r7452qLxSP8NsmJ2i5OTqvyA5v1EgRejwe3O9xrVw52fTCjpXGEg6j74j6mwvRYxpv5QOfjufoz-zEI5M_-8g6qXFPD6rH91uextlaHQFPKmrKL9UfW4E6IIa-JL8mRD4_40Iboa"}
+Tool:
+```yaml
+id: call_29343782226a4a018851542ec73309e1
+tool: ast_retrieve
+arguments:
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/rag/resident/examples/turn_on.rs
+    name: main
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/rag/resident/examples/turn_on.rs
+    node_type: ItemUse
+    text: xy_ai_rag
+  reason: Ich prüfe den konkreten Einstieg und ob das Example die Library über ihre öffentliche Schnittstelle importiert.
+```
+/call call_29343782226a4a018851542ec73309e1
+ToolResult:
+```yaml
+id: call_29343782226a4a018851542ec73309e1
+result:
+  find:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/rag/resident/examples/turn_on.rs
+      nodes:
+      - id: main
+        code: |
+          fn main() -> ExitCode {
+              match run() {
+                  Ok(()) => ExitCode::SUCCESS,
+                  Err(error) => {
+                      eprintln!("{error}\n\n{USAGE}");
+                      ExitCode::FAILURE
+                  }
+              }
+          }
+    - path: /home/user/xyan/xy.ai.workbench/rag/resident/examples/turn_on.rs
+      nodes: []
+```
+Result Stats: id=1115382090, total: 18143, in: 272, out: 79, read: 17792, total: 0
+Tool:
+```yaml
+id: call_d21da73b75bd44278f487696ea7ff225
+tool: ast_retrieve
+arguments:
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/rag/resident/examples/turn_on.rs
+    text: xy_ai_rag
+    node_type: use|import
+  reason: "Ich verifiziere, welche Crate das Example für seine Engine-Aufrufe verwendet."
+```
+/call call_d21da73b75bd44278f487696ea7ff225
+ToolResult:
+```yaml
+id: call_d21da73b75bd44278f487696ea7ff225
+result:
+  find:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/rag/resident/examples/turn_on.rs
+      nodes:
+      - id: AU0xAu|dAw42z
+        type: ImportGroup
+        code: |
+          use std::env;
+          use std::error::Error;
+          use std::io;
+          use std::path::Path;
+          use std::process::ExitCode;
+          use std::time::Instant;
+          use xy_ai_rag::{
+              DeviceClass, DeviceSelection, DeviceStats, Precision, Resident, ResidentConfig,
+          };
+          use std::time::Duration;
+          use std::thread;
+          use std::sync::mpsc;
+          use xy_ai_rag::OpClass;
+          use xy_ai_rag::IndexReport;
+          use xy_ai_rag::ResidentError;
+```
+Result Stats: id=2000641752, total: 18793, in: 290, out: 455, read: 18048, total: 0
+Ja. **`examples/turn_on.rs` ist ein eigener, explizit auswählbarer Startweg.** Cargo erkennt `examples/<name>.rs` automatisch als ausführbares Example-Target. Die Datei enthält ein eigenes `fn main()`. `cargo run` kommt also über `--example turn_on` an seinen Einstieg – weder über `tests/` noch über `lib.rs`:
+
+```sh
+cargo run --release --example turn_on -- index <index_dir> <name> <root> --sample-seconds 3
+```
+
+Der Unterschied für `resident`:
+
+| Datei | Rolle |
+|---|---|
+| `src/lib.rs` | Öffentliche Schnittstelle der Library `xy_ai_rag`; kein Programmeinstieg |
+| `examples/turn_on.rs` | Separates Programm mit eigenem `main`, das `xy_ai_rag` importiert |
+| `tests/turn_on_*.rs` | Separate Integrationstests; Cargo erzeugt den Einstieg über den Test-Harness |
+
+**Für rustir reicht eine korrekt gerenderte `lib.rs` als Fassade.** Das Example importiert tatsächlich `Resident`, `ResidentConfig` und weitere Typen aus `xy_ai_rag`. Es und die Integrationstests haben keinen Sonderzugriff auf private Library-Module. Damit sie unverändert weiterkompilieren, muss rustir aber die **tatsächlich verwendete öffentliche API** erhalten: nicht nur die Root-Namen, sondern auch aufgerufene öffentliche Methoden und gegebenenfalls öffentliche Felder. Außerdem muss der Library-Name `xy_ai_rag` erhalten bleiben.
+
+Die Fassade erhält also die **Sichtbarkeit**, nicht die **Ausführungsmöglichkeiten**: Wenn rustir in ein neues Verzeichnis rendert und `examples/` sowie `tests/` nicht übernimmt, gibt es dort auch kein `turn_on`-Target und keine Integrationstests. Für den Roundtrip würde ich beide **außerhalb des IR lassen** und unverändert gegen die gerenderte Library kompilieren. Dafür eignen sich `cargo check --release --example turn_on` und `cargo test --test turn_on_api` – ohne einen Indexierungslauf zu starten.
+
+Sie bleiben außerhalb aber das verhält sich anders. Nach review wird resident über den IR zurück in sein originalverzeichnis geschoben, nur das `src` folder. Die ausführungwege muss danach weiter funktionieren. Kannst du prüfen ob die aktuelle `lib.rs` bereits alles notwendige enthält was die ausführungspfade brauchen?
+Result Stats: id=281085385, total: 19061, in: 555, out: 202, read: 18304, total: 0
+Tool:
+```yaml
+id: call_36279354b4b04cf6b840b82d02b67d29
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/rag/resident/src
+    pattern: ^pub use |^pub mod
+    file_include_mask:
+    - lib.rs
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    - test
+    limit: 50
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/rag/resident/examples
+    - /home/user/xyan/xy.ai.workbench/rag/resident/tests
+    pattern: "xy_ai_rag|#\\[path|include!"
+    file_include_mask:
+    - '*.rs'
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    limit: 50
+  reason: Ich vergleiche die aktuellen Root-Reexports mit den Library-Importen und möglichen direkten `src`-Verweisen der unverändert bleibenden Examples und Integrationstests.
+```
+/call call_36279354b4b04cf6b840b82d02b67d29
+ToolResult:
+```yaml
+id: call_36279354b4b04cf6b840b82d02b67d29
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/rag/resident/src
+      matches:
+      - path: lib.rs
+        matches:
+        - pub use crate::a::chunking_config::ChunkingConfig;
+        - pub use crate::a::device_class::DeviceClass;
+        - pub use crate::a::device_selection::DeviceSelection;
+        - pub use crate::a::precision::Precision;
+        - pub use crate::a::resident_error::ResidentError;
+        - pub use crate::a::tree_filter::TreeFilter;
+        - pub use crate::b::resident_config::ResidentConfig;
+        - pub use crate::q::resident::Resident;
+        - pub use crate::r::impl_resident_index_tree::a::index_report::IndexReport;
+        - pub use crate::r::impl_resident_search::a::search_hit::SearchHit;
+        - pub use crate::r::impl_resident_stats::a::op_class::OpClass;
+        - pub use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/rag/resident/examples
+      - /home/user/xyan/xy.ai.workbench/rag/resident/tests
+      matches:
+      - path: turn_on.rs
+        matches:
+        - "use xy_ai_rag::{"
+        - use xy_ai_rag::OpClass;
+        - use xy_ai_rag::IndexReport;
+        - use xy_ai_rag::ResidentError;
+      - path: turn_on_api.rs
+        matches:
+        - use xy_ai_rag::ChunkingConfig;
+        - use xy_ai_rag::DeviceClass;
+        - use xy_ai_rag::DeviceSelection;
+        - use xy_ai_rag::DeviceStats;
+        - use xy_ai_rag::IndexReport;
+        - use xy_ai_rag::OpClass;
+        - use xy_ai_rag::Precision;
+        - use xy_ai_rag::Resident;
+        - use xy_ai_rag::ResidentConfig;
+        - use xy_ai_rag::ResidentError;
+        - use xy_ai_rag::SearchHit;
+        - use xy_ai_rag::TreeFilter;
+      - path: turn_on_cpu.rs
+        matches:
+        - "#[path = \"turn_on_support/search_fixture.rs\"]"
+        - "#[path = \"turn_on_support/test_tree.rs\"]"
+        - "use xy_ai_rag::{DeviceClass, DeviceSelection, OpClass, Precision, Resident};"
+      - path: turn_on_dual.rs
+        matches:
+        - "#[path = \"turn_on_support/test_tree.rs\"]"
+        - "use xy_ai_rag::{DeviceSelection, Precision, Resident};"
+      - path: turn_on_errors.rs
+        matches:
+        - "#[path = \"turn_on_support/test_tree.rs\"]"
+        - "use xy_ai_rag::{DeviceSelection, Precision, Resident, ResidentError};"
+      - path: turn_on_gpu.rs
+        matches:
+        - "#[path = \"turn_on_support/test_tree.rs\"]"
+        - "use xy_ai_rag::{DeviceClass, DeviceSelection, DeviceStats, OpClass, Precision, Resident};"
+      - path: turn_on_support/search_fixture.rs
+        matches:
+        - "use xy_ai_rag::{DeviceStats, Precision, Resident, ResidentConfig, SearchHit};"
+      - path: turn_on_support/test_tree.rs
+        matches:
+        - "use xy_ai_rag::{DeviceSelection, ResidentConfig};"
+```
+Result Stats: id=1253283809, total: 20011, in: 929, out: 266, reason: 50, read: 18816, total: 0
+Thinking:
+**Reading library visibility**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c80ed8b8487d29af5bee125d9c638","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIDy1YWa1uoU7ulbAZ_iCqa1_2XWE5kjEB3CIWC7t3XJsa6Q6TNYPIXD5Sgx_NZwtTfAzjf3XuzX1BozibpyhG2DkulBjUBn3Jj4Bx8kZNq9xFx9nMpvEp9Mw4neXe7WCzf8gc7z52g3lWYcU99uZQl62x3DKUzpCj0-D2Y55IcYkX8hQp_DRk1CoLMo2p20ZHC2X0HdauVDzMPAsEWJ6Isa0MF2nVkE4_M1foSJlZki20AE0_j10pIu-r6To2ceiDhz2e1GQqBQobjpfxVLwE9Khsjm-R8k84F37IKcKGths8VdwkpPWYJbmxyzrMcJwmH1vUzAZslfIslt85b7qzP8TmHzZSfHm7x2JroAsL_FRMLyp3sD25K3lYDYJfQsesdN6gVWD_Gfi_9Rq7s-sUbDUhEQILTgpemC9sxfIPTMb53lhy4DgoUyK7Nv3OhMiIgeHG7pOpaZX5IsKZFvWo08IZtostoI3vaeq-EHK8ccGqkgBheBUGjxAN2hjBFRrOwBemYzXrGRkLKnM31oKdz3DvtfzO7smC390vcCWL-LRv6E_BVELmzfXU3Ra8SindVoxrA_c60GSXwPR7Qneo9Zd6MZP71NHUQ7fwSGYDsgvsoMC-mrQRlFCj1lujY48ACUA8nwR-1BKIa_z4Ju7SjBzF97ePGWvSrE1cay84W1GxTetlMwdfg1MQa6FEsqpj1gK1vc47hhPrOa8q28OfhcHKBeaFvDz80sW1htcq_URzouwr2gHU5P1n5hTbwgGrIEGYveH5oEd0Z_MeintpPbgBllrG16uuh8-gvT8QLqLoaKu5bt5id69YWVgFIlKwZiSOoIthDM-xODPQAWRrIDUmZQPB8Ke0WuW9R2BW_w9LgVMwuVsLNn4A_2-pRxLD61YWqlFZQMv2qaka5atgR5wpg8CKNP3ofjlYU_55tZbH2GQO1mhgHGKA09Z9NoVvyt1RaG8ZD7QuwlnM48Ukve_fD9Pg9jj23KaP2AcQrFVngbJvNLLwCCDuzgM_cSh_bar1FXOKyQ2WZY2BIETnz0gnQRzNMAxhFCKjh9pjVVQR6s_KwV43nWVwo_mYKHLno2bSxXHaBuN6d3OFb9yjFIXvp-nA0PjQ6DOPg7P0f0pLMqY-ChnjFhYhWL_n-WRM2mbDhGUquOyb4MXT4d_ba8B7je4YSkmWY9HR82WbxbyrewwjXi5DfS4u7A4d89JmbZKCjg3GISe7XmMbNH9MG7ynJjLa91H2HpHvcM-xxNfT-bxCoOEEGFtIOS6j6sm2E-MR6iCEDiwzjSxii3QTxYK42dKqhwpbtgqdlpkVzBJtOldBuY5i1JbL7_0qpRTc4OGFAlCmRxlz8qjToIlfYIkVwCzVmL9cB6DqkT5c4M-dhHKvsKeUmtcDgndT6pZi0AgCO6s1JLhkrULDKH42c2Foy6hmzDM21yHlJ--_7se0A3AH4G_GvScY3GMcpo3hodA5x1UebUhHedjUJ6zrdo7RbcK92Fq3NOpHWNg15ilqlk81DU-85Iyy3QZpX3SUytvKl-lsPog64EUf1w3YlfLAbZZ2NLr2GWJYvz2uRJeVHXNIuxr_vgQxRrGoJn9tVg4umbnG3Gl-C008U2piHF7crWXcBOqWmvGNq64Btfg-x1EiGw_qHil_V7HZaKVV9FTHEScIB9olw64LB_w8PFBFsp_WVbO6DqP8xXv-Z8_cU3DPqR5E2L3g9lGKV3P_qYIXpB_PtS4bvAWwIiqqed2JipHrsxQYiAKZsxRqD1aXqZCXA4BloRaIE6n6WmPcf8hg6s4BvhFyNsMgLgXnC5vtpvFJjNdz4XsZ8Qs30lJjTTIG1tSgOSq5sq6J8HG--7tR9fk1CW3WC1SPhWoVpBy-vX1ldCuxFDR449oMAHEk9GkP6gsC1cA5H2bzVOEtu9dkT9RYS59ZLqEAliUefO3ISz219QGPDOpd5-9mG6uSdIVD4rPTxSjXELhD3C98yxyjw6oNWeay8JjuCVHsTAxhNQO1Y0m0T3QAkk5ZPx5hbMAQckVbF8waS4c6pdozJnWS3ACNjve7o2oIU40cFFI-pG0Pf3RzObY7xFh2iXJsheuHO9ck9hVI0R0LW2gz3VUilQpeNvNXYtsCDrDapUUQRYjo_688-LASaNZQivlo3gZLL6NehwzEVDyRmKU6qkyvNEDi5HE7HxLwsya1P-Cn070MrZaujC0D4WrRYr4tdW9VS1tKJG4IGAmdK1Y1Zgkhg2hNHh6hlWF4C9sEiL6h3KxO83fajkThN6xk-ift5mPTEA4TI4D6scEIzHRD55APHmivoOvj9cTrYss8JVWILwX2SYPurGn4jdluN3LC_ASGIEODdM2R_npwD9MCS78elaN7HkBUiMQHOJ7u80lz0ShHJsRLUcoJB7kE83mUrZyGt29v2Nbk7yfDFrWt1f0Z22dofie3-c0dPGOIJS7xBMIvB7BsUxFJwv-9ctOcB2xcud9zZnflH-xhEKOkwQH-d_avF-Lbj0e48w6DuE_cunfxZ9KuIuRy5pO4R5cc8ZHTmU7Gzx6TZINjFxARtcB_doiE57rIUB6X6FTOaVEH_kYAUPmZYZyin0bILIKpetQpGU5lgIlicgiFc1VMf248Yia7mCUbdxnzFMf9-cRPaQr5Fqy5sOBq3V_zJ3pj0gAp79YIefBoVY8A6Y4iGbW32Yn6xtTZlHlK5a8RevhFXbLQtohcBPjTbSX3JZUahWyrtcP_eW7czaZJKsyfX6DNGqI5sRmeuSb4bpJDxfJauXn8mr2-WdW7AMJHFCAnmp06_bfwGcGttYElGR4l79Z7R3YEyji-0YA6yr8Uni5kCGwI0dG7ZcmWEo070xXq5gGA4DTq60NUmqDUFPdYll00RqpOQEwqMMRd-wleOdWd6xipyjuKKSmN9lgy3ZCDECfNlcf-4HIXb6kGJxSGiW4syYPFirdxsI69q-Ij1aMQYNEsNbAAlQcpl1LFrg83q_8xtb5qgcgR_rNKwtjEQc-Dd8TYytbO5JLlISJ_38X6Tp70LyewnzYSPoicKfOZLgS7_odaYkrhGGTWcCK1qZ73l0O6_bXxTvsMsmVSuFEzr75fEuZcbz7Zjv5_tSdyNonMTfb1R-dMkCTHXmSBxpbYszdO8TQ8fZ6uypWKzWJuMU0QAMf4bH9lr0dq4T0Gt7vYY-DQUbBvjPog3DrbpZ8mjIyOlPlhtrdSutO2D6Pk0oUDB3oHoQzFLj6FRgKUkmeo-Mcgq7E8OWWTXrx9qQ5K5c9Jgyz5gTe1ZiwEl1NZiFoBXoQXsM-7pUPTU907Vx0upAw16uuQQuigFhb-2BfA1iamVqlNsgMwjWjJ0HOx4o_D-b5q_tsdyIBuL-5_etgmjUIBfEb9m2RRqJZ35uJKFthX3STWbuFpjEDaB9ZmV71we25j3GCX7q69vkazC-RW4hWWslu-_gbep9297FszwSCvHvk59w3wIAIXyYEIYExLNQ5piLHa0vuDm-5YyWdmfCekGSoVMXmZjZVKsSIn2CiAECz-tLnu7x1RYN2ng-3SMLeRNBtBhWg0gHmwzzAEP9ojZvccmeDxcQbhFn6JSAOzRfuLYbrDdRs3RF4EuJgBbsdW1MJhrk0G3ZbrWcyjtbQY2-LHe3MM09AYSMTCLSXsK9eGH3wp2ymq8wpwTdkiRcji_WcWRARu247KP8DB1Fmb077OeQqpYpKLhWg5dIJTSZui2x3_x-1QtqvZr7QU3qS76dFUfbHZPRyejf_e43D20DEi1-Uab80siLgzC9XTkt3ef5PACjEvLQ-236KAtFdKbiTQHQ4Qc6HtPOMF38uVvO2r3F5F0zHAi4E5iE4hi-a-sJFo3532paPtQXCyTroA2pj2H-oUC69wp9yjJMqjTNZTXLbj_z9ADuaQolryqNI7jySLFvIkuulbTwIxZxNrPUrrINo51JdilzhePErT3nK3LAlUIY-PGimiKsBbzXaYpmOWuSotQZmgn5wwvJpo836cw5M8jVvfbWY2Grc5In6qyxPUFjsTfbp528wW6QJr3v6r1ks9faLTBcqSryndgqib_fTTndQ9YVQ49Ro0FcVXg8ZFxOY32HcOXeMwsRAa9NRTEfff1dnGHXxy2hIutmidSZ94BR5rMg5JVVhhXW4Cxy7zcd9PzLF92nQ5Ux967Wgzmk6OLUKxest9qlGJs_7Qd0llDR1nm86pnoC7Bl_VkaJUKGOFQAiqj95k9W0k9gZfSH8NU3o5oMmCgcldON-Kx0xBVv_jQOTjz2nvwv2UcwZJoNsZ13rTZRy3nuYcjM7LGXjgTn3xJ0vS_B5TXAeIwzEh1jTdBoa_73GQslD0bfUj-15n0467eqtieDO-WvZVmy4sivCD5LyTPVqB85spnjeNcKDE0epiqn8P0NejPKS3R1muerFCW2r4hgg6uaD6zwhSg4GQhfvEBaRxkUOxftzO4qZTdc9buyPAfzzLGaRufQHEGNKQmmouD1kErV8C0UwmdFFMvhgjFlzNA9ULlZ_yxA1ekpAm7XJgMzfNaQ6-jm9AUUikpxzWMJzIbIXbdjsQ9NdTVaRDk3eqkJixo5Apj1qqkIYoBPEgZmzP-aey7_7AZ7Q-OK5RCwuhqKptY20mni2CSVWLYRHFOYr2gcd73i6dWcvzGuZi94ok3L9Yfk5LDH-YnXokfzsokzhj3PRTlLVw41zekbi1pGV5fBFY9SF2wGyhHZSwAX9N3J07CH_pUxvc9yy-SnDp224UtxMjPfaVHKWZdEI-RgWkB9-MLTB1qqq-ym7y2H2bWYPzIfIWX2BSvT77MPi3OHNYDKmyKIE8jLP58ljPmKOhgHbVdjBClkWV2ucTITHJWU8LMNxjwb81MccuGU5RSR2Hykcmxkbg=="}
+Tool:
+```yaml
+id: call_7b41de07ed4c4bfcb15b8f55ab90891f
+tool: ast_retrieve
+arguments:
+  outline:
+  - /home/user/xyan/xy.ai.workbench/rag/resident/src/lib.rs
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+    ids:
+    - is_reexported
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/rag/resident/examples
+    - /home/user/xyan/xy.ai.workbench/rag/resident/tests
+    pattern: \.\./src|/src/|CARGO_MANIFEST_DIR|Resident::|\.index_tree\(|\.search\(|\.stats\(
+    file_include_mask:
+    - '*.rs'
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    limit: 35
+  reason: "Ich prüfe, ob die Consumer außer Root-Importen auch feste Quellpfade oder öffentliche Methoden benötigen, und gleiche das mit dem aktuellen Renderer ab."
+```
+/call call_7b41de07ed4c4bfcb15b8f55ab90891f
+ToolResult:
+```yaml
+id: call_7b41de07ed4c4bfcb15b8f55ab90891f
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/rag/resident/examples
+      - /home/user/xyan/xy.ai.workbench/rag/resident/tests
+      matches:
+      - path: turn_on.rs
+        matches:
+        - let resident = Resident::open(config)?;
+        - "let hits = resident.search(&name, &input, top_k, Precision::MOST_PRECISE)?;"
+        - print_stats(resident.stats());
+        - "return resident.index_tree(name, root);"
+        - "for (device, op, count) in resident.stats().ops {"
+        - "let result = resident.index_tree(name, root);"
+      - path: turn_on_api.rs
+        matches:
+        - ") -> Result<Vec<SearchHit>, ResidentError> = Resident::search;"
+        - "let index_tree: fn(&Resident, &str, &Path) -> Result<IndexReport, ResidentError> = Resident::index_tree;"
+        - "match Resident::open(config) {"
+      - path: turn_on_cpu.rs
+        matches:
+        - let resident = Resident::open(config.clone()).unwrap();
+        - "assert_eq!(resident.index_tree(\"docs\", &root).unwrap().entries_written, 2);"
+        - "resident.search(\"docs\", query, k, Precision::MOST_PRECISE).unwrap()"
+        - let reopened = Resident::open(config).unwrap();
+      - path: turn_on_dual.rs
+        matches:
+        - let resident = Resident::open(config).expect("open dual resident");
+        - "let report = resident.index_tree(\"docs\", &root).expect(\"index corpus\");"
+        - .search(
+      - path: turn_on_errors.rs
+        matches:
+        - "match Resident::open(config) {"
+        - "let resident = Resident::open(config(&scratch.join(\"index\"), DeviceSelection::CpuOnly)).unwrap();"
+        - "assert_eq!(resident.index_tree(\"docs\", &root).unwrap().files_indexed, 1);"
+        - let before = resident.stats();
+        - "let result = resident.index_tree(\"docs\", &missing);"
+        - "let search = |index, query, k| resident.search(index, query, k, Precision::MOST_PRECISE);"
+        - "assert_eq!(resident.stats(), before);"
+      - path: turn_on_gpu.rs
+        matches:
+        - let resident = Resident::open(config).expect("open GPU resident");
+        - ".index_tree(\"docs\", &root)"
+        - .search(
+        - assert_gpu_stats(&resident.stats());
+      - path: turn_on_support/search_fixture.rs
+        matches:
+        - Resident::open(config)
+        - "let report = resident.index_tree(\"docs\", root).expect(\"index fixture\");"
+        - check_stats(&resident.stats());
+        - check_stats(&reopened.stats());
+        - ".search(\"docs\", query, 3, Precision::MOST_PRECISE)"
+      - path: turn_on_support/test_tree.rs
+        matches:
+        - Path::new(env!("CARGO_MANIFEST_DIR")).join("model/multilingual-e5-small")
+  outline:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/rag/resident/src/lib.rs
+      nodes:
+      - id: ModuleDoc
+        excert: "#![allow(unused_imports)]"
+      - id: owWSA3|snU2Yy
+        excert: "#[macro_use]"
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+      nodes:
+      - id: is_reexported
+        type: ItemFn
+        code: |
+          fn is_reexported(item: &Declared, layout: &Layout) -> bool {
+              item.public && item.kind != ObjectKind::Macro && item.name != "main"
+                  && !(lives_in_type_namespace(item.kind) && layout.is_module_name(&item.name))
+          }
+```
+Result Stats: id=2002119417, total: 20979, in: 1210, out: 185, reason: 12, read: 19584, total: 0
+Thinking:
+**Checking public members**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c80fbcac087d289159f156962deef","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIEA6ZDmQV2qY-l3QWeeXcenhg046CdOtYQzJ_NBEkW6JZsvC9CQNPSIcAAHmgtC1BidCFGs92S-EKulF34RilEjAPUVnxUFZrUc1eK6E_jbdEWNtGqXRwe696mxH4LO8WRxoHfsL8s_TOA0a49NiEgjte4lB9pzC0yEzTwsKo21Lpt_Ztej5V2i3HVH019NbW5DSVd-rvpglNtZzOwDO8c3fEXxzqbqoqeI8zZEfvt3uf2vq05Ktv6C91JrUn9FG8ZriOMDfwk_EebG2THPArrGwwUxLk8igvN-vI6jph9tme21O1lODbHMgRaY6dl-kqbCdnra-F9Q-VGSijOWRCCLwZWFiPrb5_zBqGlaZ0YLLvXTBEAb87LcpMnttjsWz86m3XHSFTA6QC6lW8BkOau2fU0Kiz1shPa0cfYTlkGLKPkq3VpqH-uJmIoUXheUNRoKbxQ1jc6P_mHyY4vWsSt6TV64Myh4g1qNX9wYmFJeh3ejsX8FeOaY1NLDhSCRU1lZGBSvhv5XwhCb7oK5UEwqEwBLy3LXz_NJ-9XHlenMKTNTBsec1tyMjY6YQQbNwUu66-yfkTCfgUoXjtmEXXvqmb5FvPpDZ6N6UJsycjgIgbLAHbAhtD6dPLeFhLsHCLMDa3jKAWD0H1IDA1tfFGb27cVNZvek_OkqNfjz4sFlCPvo3sQwbqOiUR_1wr8v4U5tAwGcP7aw59YnnQS2HdYTR1vVIn1Lw58FdAbk26BV6o36zDLO9amcUqwvAf57O6G8srGSMIIsPWwcY2BYn9IUiqq2vIpu8xadrKHxcgF8Z9A3BteBjMYSACUVhY-FSHU9efWBaMQHsJ7fbaQBrUlKWutMqiZmOfqFVlIeZbz1H18WgmJS4cm1frLaOzvueeI-L0vT8wAjxxZsKzyzoCtZN6wPp-HfAibb9-6xiWiHtwnnoWWouRMKda_FmYkcQeZvyj96L0Up59MC-1_IMmTEq1OFOi8AAwoKZQIOx_HSvLGK9Kr8dlovv5XpuSCiUiMt8youmvUeH-8RENQNTv5MC-P0EvRwzxRKFVlRY2lyDfVHx_9_fER-eGRafrmI2RpFytJksrQFOZ3RH2ywQEZ3ewoBGKKrj-1dPVQIoT6ORsCd0WaiyLuGd6z93JnUhnLF4Rb6IWPlyDZdMHQkKOOXlW5-TZhCAYxt039cGsEIdbYHZAkEjM-_9DIHAuGIBiqpx-aJV1HH7Ki666eCyrGpKbQsD9EM765cfH3nU1-Buzrca6g96Z4CFu-ldysg8Wja699ug6FdZJP9jQlQrbu53mkwwDwlq8hQ4k1AbNQus1xFvYweKxYUgusWWksYh6uw2O89r-jyDfpBUEPII0OjGgIaktC5XJQEGLyAaxdnWLOmZqVGKKgcIre-H9zObkchuKVMCZuwZ-Z_qUeb90fJp5PURYjiMW42ljgcVxBgUzx1zTP-lPSuOQqQsUxkMjcpULq6EFKO2POcBqiFBt605StEApPBKUvkHWTPOcL9v5w-H6YzOK2_NZBnOvOulTkIWJ5hED7tmcg3mmWkFdsKO4lqXnfncNtNCREjh1MaompTYeOKd6mI71F7V0r4alFaJKU_qASm-V_AL9M9gEougIiQNc3qkrUrIv7Z-ZK8dmD4Jqi30bpIQBK94e3pDcBnvgwgidV5DZsYncqzmKMq-lp76qC1PuS3cQKiGbOlTJ1DlfKekj0-XaOLbDHzkmbm63To6DvdR8wS6uQpL07zaLGvxf3GWsP18WhKt-6uvhd7EN5pxieacov7giHJwV7Dmb4oEgitoYPqyx91SImYxvUNYoSwjRrYXUe1pyDiOCnMq-r8157xr-Ux_pOh6v5KYQqfNuSwWAxg__TKMuLOjm1fApL-dv1P8AQY3acgJQmiopX5nMaiWRRZZooliNRVl0m8iUJqlJLna0AcDzwMq7g1fuM1gvZNteI1TyggGRCf1q6VNOO_dpMkbq4t6ni47UhI7EF2u14ISPYbdZl-WxqcA_CfzvQilqerzMc_R36bqSuuQ7F5rH0fjscVbT0Ori1oF81xp-YSKO9uzdeavj9176icw6N8nkJFuCtWdO_Loy4sk4ABsYl_jQguHznd4dfy5cFFInJiVsh4QQsfkQNBPn87wJFsE18Oyvd7u91Im-X5oSvWZ5Bp2PAeJdr3RlwVPBDbNb4eS22At0r-TfUl6UIsJUPkAdowqzwqfdjCtJNs6gPJXMhh8cTZEaj44xTo57aDAvcKKz-yvkYa9FIDUKWTWAG6LA5tXuI2cJGoWh13ynp5HF4afbu2Z9Ya4X_H5ajEW8sCjG2se-ODE4pNZ4JLARFgZr7s4_G8i1II88VzysGhpekteofxze1ArZqPGsnoNb-1Zysh1VWlrZrKA9gHtB-AIh0K8_Ws6-_o8Gv4hnW1MD7-WwgrTw6yP-GcrHXU4WAOODbRJzdnHyg1i9soocphgPxrdCFOF_CQApQU579SUoSHxIrqXRQ8rHUj4fqyBmqsT_Q_QWqSXx2gbYJsHkK9cC3aInCtgVNyOszyCHxflt9rLuetTVvjeGPVyvtpq6J88PMIuZwnTRDmQ_-v2EPRZp0p5Db_TuCLMJJiCDtFTS1pE5OodYj8HBH-fcKXWx_G3GUUfZpU1rPOPgtsdLoTdY-jjpX-YQgrr0OhbOHXEu_L9TuuK9rMYNAbTD-pWhls_MooYPzWvmnRwVOwv6izBfWEKa72EzAQHhNy12L-htKza6bbzXR4AmkbKSG4SzfksQGiwtE-jit8UOUakt948nGH4cAAahR1Fo66x3iQbuOqF5WL9Z61V4qhoDqzXiy35o2SNtJDUxK04HSdPBJBDC6iBFZhaUkuyRbVOqyDwTrG8r2YYIHbBRcbE3D37-aQS4uTH-ZcyiZAZrNvLH25xH-P39sCjfHpII8hy4-q-1WsTPqZl7TDAnGNJo5u3UhJOyUEFI4S6Le-iYfxKxwpNUInZlBl0cAv9ssEJsxhBcft3Ciyes6eSY3c4oKjKjZv6hcjia0tabX6y70yaFqSk8oxoR2bs9PPxnbe7sKOEAXhdjSwCH3Whgt0H9FX0cgrfVheTzs-M-VAhhbqPaFC2MLJ-aHPebXEkR-5l6E2DJ9CGs2fCbOj3CdwH05y6PuiIqzIFJwTGLWuYtwGSmlKFSUlRd2kVTgAC70myAbrVoIDW7sagcQ-VHX0Vffu4gUbSwVnfumynR7ugnneZi8O3xt4tY4OPqC5SszeDnQf0cBjCrDHhSu_2z78Ryx2W6PqpSp0qfXw1jqlGhw-hfpf1CJVZ62IM_goyGtBYVARv0eV8o3X3xmZnNpKORHi0QCHLga3wMLiCMe6Blpif_IEYJS9GUgktiYJUv32nq3j0y_bWjXz3sX3oNeH-oVRQJzovpcxoPpG6yboFEpr4DhFXzM7wifDmGu47iJwBOeEALZIe-wpKl0xdD51-EZUQTZPByBbhNa4g4W4m-djKCnmePBGvPiZDZPpugub5-WA6VGpmNayn0ZApBFdt1uY0DWPPunFGkuqKiTYFCCqn12MXAk7nVzh8u5hzMk7ioOeyv_Br26SnAYDQeMM_tJUrmiD0uvAI_PbRZu_1zPU0AIJ37AL3xQ-KytqG5xwvkavLTHpTLkJoZ3P59HN4r_mhWiKgKgKB0ArYde6azOHtzCw1Yobg3mS3xHc6DbMMmt3sP641ce3Yy2ry0WYFuZbuACAlRke3EhBeHXuchTEPkrxcpiy7hCuAWKoA9dA4SJzTZMxd55QlXsCiXLsX0A5Wp6JBX5q0BEgOEazCHJVBMv2lv16KmH0zvjUVFbu8UjfxAHwbxyDnU95mSygjMx6xsMxxu37bEeO0wFiqwhQf0izgHY-NlnO9q4BeEfbDkN3Z_ighN9-L4n8J3o9UOqPQxXWiiqeGEecyjcRCAKkf18NZGyoM8IAAFFhjhC77ADkHJ72Ct-yP1PnMwfmMvgdYzuYbLyU3_SCGBEHUnOKofRImJlCDnq1mJ4EAn-kr6n0MEBuGMJiCz20X_G-i9ySyJw3PrFOKLrzW_RSuBGGfA8IY3Aq6Y7PYms="}
+Tool:
+```yaml
+id: call_c914c6ebf93d47969fabf4c03e4f60b2
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/rag/resident/src
+    pattern: pub fn (open|index_tree|search|stats)\(|pub (entries_written|files_indexed|ops):|pub const MOST_PRECISE
+    file_include_mask:
+    - impl_resident_open.rs
+    - impl_resident_index_tree.rs
+    - impl_resident_search.rs
+    - impl_resident_stats.rs
+    - index_report.rs
+    - device_stats.rs
+    - impl_precision*.rs
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    - test
+    limit: 25
+  reason: "Ich prüfe stichprobenartig, ob die von Example und Tests benutzten Methoden und Felder heute tatsächlich öffentlich sind."
+```
+/call call_c914c6ebf93d47969fabf4c03e4f60b2
+ToolResult:
+```yaml
+id: call_c914c6ebf93d47969fabf4c03e4f60b2
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/rag/resident/src
+      matches:
+      - path: b/impl_default_for_precision/a/impl_precision_most_precise.rs
+        matches:
+        - "pub const MOST_PRECISE: Precision = Precision(u8::MAX);"
+      - path: r/impl_resident_index_tree/impl_resident_index_tree.rs
+        matches:
+        - pub fn index_tree(
+      - path: r/impl_resident_index_tree/a/index_report.rs
+        matches:
+        - "pub files_indexed: usize,"
+        - "pub entries_written: usize,"
+      - path: r/impl_resident_search/impl_resident_search.rs
+        matches:
+        - pub fn search(
+      - path: r/impl_resident_stats/impl_resident_stats.rs
+        matches:
+        - "pub fn stats(&self) -> DeviceStats {"
+      - path: r/impl_resident_stats/b/device_stats.rs
+        matches:
+        - "pub ops: Vec<(DeviceClass, OpClass, u64)>,"
+      - path: s/impl_resident_open/impl_resident_open.rs
+        matches:
+        - "pub fn open(config: ResidentConfig) -> Result<Resident, ResidentError> {"
+```
+Result Stats: id=995201622, total: 21635, in: 375, out: 396, read: 20864, total: 0
+Ja. **Die aktuelle `resident/src/lib.rs` exportiert alle zwölf Root-Namen, die `examples/turn_on.rs` und die Integrationstests aus `xy_ai_rag` importieren.** Es fehlt kein Reexport. Die Consumer importieren keine internen Modulpfade wie `xy_ai_rag::a::…`, und ich habe in ihnen keine direkten Einbindungen aus `src/` gefunden. Die `#[path]`-Verweise der Tests zeigen auf Hilfsdateien unter `tests/`.
+
+Für den Austausch von **nur `src/`** heißt das: Cargo findet `examples/turn_on.rs` weiterhin über `--example turn_on` und die Integrationstests weiterhin unter `tests/`. Diese Einstiegspunkte müssen nicht ins IR. **Die vorhandene `lib.rs` reicht als Quelle für die Root-Exporte, aber die Reexports allein reichen nicht für die API-Kompatibilität.** Der Renderer muss auch die öffentliche Sichtbarkeit der verwendeten Methoden, Konstanten und Felder erhalten. Konkret nutzen die Consumer etwa `Resident::{open, index_tree, search, stats}`, `Precision::MOST_PRECISE`, `IndexReport::entries_written` und `DeviceStats::ops`. Diese sind heute `pub`. Fehlende interne Abhängigkeitskanten dürfen daran nichts ändern.
+
+Für die Freigabe würde ich den `src/`-Austausch zuerst in einer Kopie des Originalpakets prüfen, mit unverändertem `Cargo.toml`, `examples/` und `tests/`:
+
+```sh
+cargo check --release --example turn_on
+cargo test --tests --no-run
+```
+
+Damit prüfst du beide Ausführungswege gegen den **gerenderten** `src/`-Baum, ohne einen Indexierungslauf zu starten. Meine Prüfung war statisch; die beiden Cargo-Prüfungen habe ich nicht ausgeführt.
+
+Es ist aktuell noch getrennt. Was sind dann die umsetzungschritte? Du musst die richtige verarbeitung der lib.rs noch implementieren?
+Result Stats: id=2053015331, total: 22400, in: 9248, out: 736, reason: 77, read: 12416, total: 0
+Thinking:
+**Ich kläre die Umsetzungsschritte für lib.rs.**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c8163e70887d2ac0cbf89b6c37584","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIFqdLif0klrNlid-WvynKlbyhoGOtU5f1U1YcYtAfsS1vnn34t-oYdlGHIEjR5A_U0mPW4eO9PWa3yqYs-yOMBXI2Ltrq06pvEILl38roPheEPLNLxuejr7uh3WvN2-pkWSL07Xmu8GfFISyNFuCSAJjCLXeCzlajZC3stqeSLeSs4Skd-Kbt8hzU0bKest9IZt9Veq9kphLJ0wZHDO7N37EdFKVnqEZzXzOJ3_Qavnp4kJCmdCMmL_Fch629ag-5otMp0Kp1gYspQrsytXld_SKbqNYf-3Xy-2BHCMTYjEWitk4PUtOauMYsMuJ-ChtZD8Xnt0ybdZkXMiDxSCIQ5wJPvW0VJvgrfvqFA4B8Nnb5vZpufYjVG3-uCDOH3LN2CZHAUbHANkZGPQgr4N7kdXJnrr7ejr8U1Uo5Nl0VIggXpaQn55YHPcGhC6IwovSTYrof45zk0xRdL2Co595DqU9KKVrk6Ad031IX4TFPS1HEm0BovWQLeYJ74akqbk_JZ7fJKHYeZQ57IQT44fEOzC8Sl8SmSR_E6_8hM-low-BcFX6i3BSQq2GjmaGVC7YJDVdwgSof6A2CE0PHuVGRemu5SyXlGGj7ZA3Rzkog1_T-GangWbiJ9sumOYkv_ZFaXBsqV8HEwHIBJdnQOOaOvUM3swRo5z_g46CwfkBHt4nw7mhyWG4AVbAZ4gWBVGen-H0pNLL6rk5ezdMlJrR5RqVRR7baGck690D3skVuW1wN7elxyaUKTDeQzgqZDaEzcccgfCA4NcVFeJOBORRphW9EWJRk7kBrOJeFpmhtuqyATFoMriRi5B1wRPRb688-VRaTw1pW8dpa3vVqHJvzbzoEHlEilvqzCCbrFSuDaFKnHK6bO98OiZLQ5JDFfXxlzRsmlwVHHuiSYr526-ZCFGewUxyvOmfFsbBtXiDRz8KrTWx68dYtW3PfA_8RNYeQCOSqzT3I4k6t9x_BRX3_ae1AGY9AaQPZY2rN0MlYnNcwDs85-Gxj06SypRPV7GWpkVYwqzrHhLDHnaz-yJJrMRTovfDtfWsPuqdV50sg1teNf6t74Qfndfo5MevZ92DhFC1KojPdOpbzXRqkqaML2jfh2QTRoiwXAX7qxuVh8R3XWKg6GhDWeOoCVh16ewcA22FFgrFJbme_i5d0jBBPfX6qyeUAWQQvaQF-3bzRVR1gM2xhIiqOq0FsZULpBuzowg0MzPx8S6jrtFdKyaC2pPsTCsYTjgxeGIzcKnx1ImR9Q-Y5_KK-1Tdw9pvZHTPIpisrd3J_59Ru9fuHl5i88Y6EX0h6g7hfvrAavR3U_pXzLgl5i34jyziAaVxYxF5N-a_Yykf1g93cPW6SqmCKbDN2Dd3c3j5bV_ULJGtJOdkp1h0GEN1Sb9maTWuUkjWhJupwLWd92Eizt4QLrYrEILMc-hfws1lbgXtjP-z_W8EWxx9EF3twYP_ypPZMfKYEVXxTFtNDFR4ZTAwURZ9lnNSeWdwGrZmM1YSTec2ahBdmaZE44-mCS9BlKAQcA97jmo0N53HydNAw_xFGKiC1wZQx3lCQw-Zesaes46K7oFDadwAQmgX_dXxJNaqPApPxocoLYl2gq_M-Ft9PDVp-v02gJlbkTjYeTvvpYvwGRa-7IKkXy8Euimn9e4lt0Tl9qGx8m_ExUHpjxWxsQTkxX4Im5hTtgLIEAs_I0yrE5uvqhLxdbx4jhHOjjR2qiuJRVohbsHnq6d9SetIRezfh7939QnvdDE13hfXiEswK-0OE155hCDgI-ZVfTuD6yyDFu0rDKzXeUBmmUa9FzaZoapPNsSoRV22mqFIosTY5YZfWnd8UDwncOUDpqagC27yjsVjzC21GlSuKHF2-lvB-FiQVqc26TnSTfqz7rOTmBlpQ-Zb45-Y719TRmDPRVD1iWeH_eXgTCQZBs86Rx_GFn-MIO09qQB2_irmAK9Qdop-9yyCkXyeSe4l3_4EI3MdT9qeVQXktMaKYxbpKzb2uXssiR9BBTW0eoo7MF8AnNd93_iTqaWdIPGl4t0uDIpvdLBD0203T1HAY6JmDiHsRovmeV58TS3IhRx8JTBZ1mS21lnjxz9oCs3GLPsUPFw0vNe6l1yoLh0v7nzxaDKbaEUfzI99hYhXxDYjBa0jHuAO8OYPqZO6oxkWHuGO2QdVMTjGwQE5K3q6wPkPTDFu2wuoQNe56TSgq5LjavPAhK5P5q5k9VQNGSgAcaJPt6Zo2sR2LOVepspvHeVINwZ1cpTVIUH5mh2ypJGiwR1DdnbJfs4eCMdlJm8aIi32_l3uPSTMQIETytoj1bdXw4_fl1smROwYv11wYfsVyAVIsS9vkCXIMIONTEuBtoprBsocqps8o9i_10abiFLgI-xnYI0jf-Dpgsq588J7Ld2zSSDnh71wN42Bh4wFW5a0vJi5Gbq9SMdrxWWgXAgymApCNLeWrF3Kwr8kgsl6apu86gSFeI-JU0-b83-t8nzbDLM9cGMnGqHiN_p1e0mGnBuobF9AH4V5DKRjP_6cSgCZnsCNvKONlBc8ICSITbLtSkV2brGUnz1q6AGlxtLmhPtNtr8LGFk-IUDfm_86FNGDWtxpW4QIXdmb69nTUQx1Z8lVFSI3J421BEBcVzEXUcHsLv6DsnodXAs0mYnWuA2ior0REp_OuLiiR9zVwWGP-PgbUT-iMboFvmnNX0TH_6pepAjFjpN7Gxg0vpo0LOw859s3D4Zc1SdEs8BU8hzAZ1PVsveC2z0yQrn9979OiJcX5GUorla4yR-Y1vS_KbRxBVQKztNvE1JX9B6cn3DLsnyDSGx2Xk7ANtz50nE1_B5vBg2K3A0_1gR8OGTywiQRrIbnibv8pLhzdGyRIcwWJv7vgZiIX4TYHWqiNLLpfWeEa4UTt42z77cry45hWsYyxloiyr8KERCnm6Va52JP853Xt4XuUUOzCjQJTmJG3Z8S6QpPQhIy5PdHlo2COv3HP6Nb3gbI7ko58BWwWJpEp9GqILSwoXbWliV3bWPdRY4j_Lh1P67Y9RIcI5yRulAI8EiNNZ2ni7EoXAD3S5e6XsdDo2MxxjmMhJxo0kCEjrYfvfiyZ_DQyuEbmWEPpInLqkH2SY58StGJILjVSPBrRYgiKFAaWjt0bst6jaaV7eKvAYX_cnsqr3XaD5r2Obwer03mKeVYjhvvvwULHdSMS4ASLIJLrKsDSdCCnheO8XT1hkQjAwDHlYc8kkFaKGmmwnMeGB8PznQatkFjUEbUR4Q5mF3jBDSS93ea6lVxe8-0zQMD2vypQktxAp7O_W8tj5rJ7eN3YMOf3PxvQpFQxwv5ilpAebV0-VPmt0-hwJGQ2k0WhD5e5SY9fmZVx-LeaXefDwKCslw_xGw4Tq0IQQxeC7q7GtJVPfUIXw1whRgFasoXPC87zb7FmaPT3ZcfHhJTACodbCKHUyya2M6T-ezxZII_qOp0a2BvXBUJAbTMpwva3xhx0OizCsED_S1zqvQZBbaM_X4iOyoQTfro6QJgGzj750U9AQq_RpwOh0ZqnG2LDxnSz_DW6gDpacnkNoD-ijsigiv4jpTd9PN7tl8vL1W7C7MJZhu8y9l9eFZ9I-tke07RkYBp7a7TYH5B5aq9hVIzpSIqgrzq7lV9yL22NYgcV6xhuYZ1u1EWsEpeQo19MRSphKsSUpIXfaTHwgLx3O9KWYQJ8FABQCx1dBYIEmi_iZS1mnq-USLyyek7qwMBN-_wVg2i76bRRMU5Nu0rZtZ-NkX7NKl_ZiefJNM8VFfV_NcHEfio_PqpMZMUFNrmKoQhqCh4xNX7lLYj0ldvkcBSWorZR1dzsx6H1shBtLtefZBkvydmdj7Bsswi81Bs0-HCVTZ_jWbFVFyfPLsLaiSmeeMVa6Pzgdg7rN_G0plQUyPCIv686qLyQKIHEi3HVA9qvDX59eLV4f2FU8ryHe2NrJ-x7Pt4dn6PebC-QtA5xzLwcA8g1UitNNIVZDlr7j4_BukHEhKJK6SMyFxiy1OWzLf8fTH1J2K2166C7xJpueRYoKob4EMgWMW7g2-oBGh7E65HF5WXuiNVRPGzLqMMby3tSexSa_kZ24wnQWIwyREgYKRFbs_frX2C8qske1GOP-YMl9HPRslc50zm60ouq2h4w8MkFH35oWM-y2b6hDJVzIdfp4yWu7cvzjzVOKrdKBg4J63_GKAivU4mGEV7W6yxMqg-RMSyBod3W_g8hu8O6oFxuFtdc_f8ArXt4jNFDYOt1r3EV4nms1eKKsDKCwLcNZADb5nlXI0sBzZy5Ow5-yIJh9bGnwqsvH773GwrN7mR8Kb-yhPJFtNz3iT9kHE9dTAzeieR4s52g4XePPc1yqKS9qhlQWTyuG7Yd-6iO1ojgj-xqFJBOCD_OrEchbR8Ha3CvH3xVP7v5WFJ3Ij7aUFIudNfapqKDhlVSSi4hPixOc0rG38XW5o6LzdaSzrY_IiengEbjASXGiQf3og5SEwITkMmG0hX9lbEOLWkkVGPnVey_2kD6iJ16NrVe_gl8_O-DyjX1ko7ByKa1DlBlFGK0K00I8VciQaivGgQ7KUNgL8nkNu-Z6fESGDzieEbUh_GdFLNwkmj88qzo3_aylE0rqDHrlOJAzKNxMuCAzDv3Ftmm9_ChtJu_HXudveLijwQuYJb3kGH9WOXUKt0p52dlUeUGmot1ls3OsNqebSHoS3z7Klb1gsFynoaSDQjRzb4eWrjqHI7WB_dReHgHkwRI6toFTiLKIwH1I9BS71vyZVbkvJ-9Sp-VSoYak20cArox8pcb9fGBmc_5ca47w250dBWrv05PyBLTLOGIIpkwlLFV2eOIwsYv3s5XMYtiuhDSA1XpMJolR8OIG6jeFKCcgIhS5ckFNj2W14DqbC7SzFnrFLnPnzbKccJXj-cxH5V4w7jxNobyt4B347tnDY9UC5r4MKj2Hh50_XkR2WYVOKLA3uJAf3KS-anDXLlojJL8v5U2edk9henvMLaTKU-Uu88-NntDvlgstTij0aBSTAjTpo44Ay1J6Yuzf54blpYAshoXiEfD9uEgS1TqogSXm_tLXsLbvDH-RpaLycG_0a5oDY--ZYUxoXuJC4rtACxYLyo08T8RNgicClKE4Jj-TPs3yDFH8ozg=="}
+Ja. **Die Verarbeitung der `lib.rs` muss in rustir noch implementiert werden.** Die aktuelle `resident/src/lib.rs` enthält bereits alle zwölf Root-Exporte, die Example und Integrationstests importieren. Was fehlt, ist der Roundtrip: rustir muss diese Exporte beim Einlesen erfassen, im IR transportieren und nach dem Layout mit den neuen Pfaden wieder ausgeben. Heute leitet der Renderer die Reexports aus `Declared.public` ab; das ist nicht dasselbe wie die ursprüngliche öffentliche Fassade.
+
+### Umsetzungsschritte
+
+1. **`src/lib.rs` als Fassade einlesen.** Die Datei wird bereits mit `syn` geparst. Für `resident` reichen direkte öffentliche Definitionen und explizite `pub use crate::…::Objekt;`-Einträge. Den vollständigen Quellpfad dem Zielobjekt zuordnen, nicht nur den letzten Namensteil vergleichen. Alias und `cfg` als Teil des Exports erfassen. Nicht unterstützte öffentliche Konstrukte nicht still verwerfen.
+
+2. **Die Exporte explizit im IR speichern.** `Project.root_exports` enthält pro Eintrag den öffentlichen Namen, das Zielobjekt und gegebenenfalls den Gate des Exports. Ein Export ist keine Abhängigkeitskante: Das Ziel bleibt auch ohne interne Nutzer öffentlich und darf nicht eingefaltet werden. Fehlt es nach einer Transformation, bricht das Rendering mit einer klaren Fehlermeldung ab.
+
+3. **Die neue `lib.rs` aus dem IR rendern.** Die Exportziele mit `pub` ausgeben und ihre Reexports aus den fertigen Layout-Pfaden erzeugen. Bei einer Kollision weicht der generierte Modulname aus, nicht der API-Name. Für `resident` wird kein `main.rs` erzeugt; das `main` bleibt in `examples/turn_on.rs`.
+
+4. **Öffentliche Member unabhängig von internen Kanten erhalten.** Das ist für `resident` Teil desselben Roundtrips, nicht optional: Ein Reexport von `Resident` hilft nicht, wenn `Resident::open` danach privat ist. Dasselbe gilt für `Precision::MOST_PRECISE` und Felder wie `IndexReport::entries_written`. Bereits öffentliche Member der exportierten Typen öffentlich lassen, ohne private Member pauschal hochzustufen.
+
+5. **Den tatsächlichen Austausch von `src/` prüfen.** In einer Kopie des Originalpakets nur `src/` ersetzen. `Cargo.toml`, `examples/` und `tests/` bleiben unverändert und außerhalb des IR. Danach:
+   ```sh
+   cargo check --release --example turn_on
+   cargo test --tests --no-run
+   ```
+   Das prüft, dass Cargo beide Targets weiterhin findet und gegen die gerenderte Library bauen kann. Es startet keine Indexierung.
+
+**Der erste sinnvolle Schnitt ist damit ein vollständiger Resident-Roundtrip:** alle zwölf Exporte plus ihre öffentliche Member-Sichtbarkeit erhalten und beide unveränderten Consumer bauen lassen. Dafür brauchen wir weder eine TOML-Exportliste noch Unterstützung für Example- oder Test-Einstiege im IR.
+
+Ok,setze 1-4 um und Punkt5 teste ich danach allein.
+Result Stats: id=589637684, total: 22542, in: 784, out: 126, read: 21632, total: 0
+Tool:
+```yaml
+id: call_4dfe684d6e874aa490942d3d103667f2
+tool: list
+arguments:
+  items:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser
+    recursive: false
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit
+    recursive: false
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir
+    recursive: false
+  reason: "Ich lokalisiere die Parser-, IR- und Renderer-Module für die Umsetzung; Resident selbst bleibt unverändert."
+```
+/call call_4dfe684d6e874aa490942d3d103667f2
+ToolResult:
+```yaml
+id: call_4dfe684d6e874aa490942d3d103667f2
+result:
+  results:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser
+    entries:
+    - ".:"
+    - collect.rs
+    - dependencies.rs
+    - edges.rs
+    - files.rs
+    - gates.rs
+    - manifest.rs
+    - project.rs
+    - source.rs
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit
+    entries:
+    - ".:"
+    - assemble.rs
+    - declare.rs
+    - edits.rs
+    - fold.rs
+    - imports.rs
+    - layout.rs
+    - module.rs
+    - paths.rs
+    - root.rs
+    - tree.rs
+    - visibility.rs
+    - writer.rs
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir
+    entries:
+    - ".:"
+    - conflicts.rs
+    - graph.rs
+    - hosting.rs
+    - model.rs
+    - table.rs
+    - topology.rs
+```
+Result Stats: id=919066744, total: 22986, in: 326, out: 260, read: 22400, total: 0
+Tool:
+```yaml
+id: call_e70d3fcff6b14829a7da487d9f504abc
+tool: ast_retrieve
+arguments:
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/collect.rs
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/manifest.rs
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/assemble.rs
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/module.rs
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+  reason: "Ich lese die konkrete Datenerfassung und den Renderpfad, um Exporte und Member-Sichtbarkeit an den richtigen Stellen anzubinden."
+```
+/call call_e70d3fcff6b14829a7da487d9f504abc
+ToolResult:
+```yaml
+id: call_e70d3fcff6b14829a7da487d9f504abc
+result:
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+      nodes:
+      - id: BO1Qp5|2hU4LE
+        excert: use std::fs;
+      - id: parse_project
+        excert: "pub fn parse_project(root: &Path) -> Result<Project> {"
+      - id: root_module
+        excert: "fn root_module(root: &Path) -> Option<String> {"
+      - id: link_members
+        excert: "fn link_members(table: &mut ObjectTable, members: &[Member]) {"
+      - id: kQrRGY|hxuiDV
+        excert: "#[cfg(test)]"
+      warnings:
+      - "ast_read fell back to ast_outline: no ids were given; returning the full outline of /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs instead."
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/collect.rs
+      nodes:
+      - id: bseWcx|qwTptj
+        excert: "use std::collections::{BTreeMap, BTreeSet};"
+      - id: Located
+        excert: "pub struct Located {"
+      - id: Member
+        excert: "pub struct Member {"
+      - id: Collected
+        excert: "pub struct Collected {"
+      - id: Scope
+        excert: "struct Scope {"
+      - id: collect_items
+        excert: "pub fn collect_items(file: &Path, source: &str, items: &[Item], out: &mut Colle…"
+      - id: collect_scoped
+        excert: "fn collect_scoped(     file: &Path,     source: &str,     items: &[Item],     s…"
+      - id: join_gates
+        excert: "fn join_gates(predicates: &[String]) -> Option<String> {"
+      - id: describe
+        excert: "fn describe(item: &Item) -> Option<(String, ObjectKind)> {"
+      - id: attributes
+        excert: "fn attributes(item: &Item) -> &[Attribute] {"
+      - id: impl_target
+        excert: "fn impl_target(block: &ItemImpl) -> Option<String> {"
+      - id: collect_impl
+        excert: "fn collect_impl(     file: &Path,     source: &str,     block: &ItemImpl,     g…"
+      - id: append_item
+        excert: "fn append_item(body: &str, item: &str) -> String {"
+      - id: either_gate
+        excert: "fn either_gate(first: Option<String>, second: Option<String>) -> Option<String>…"
+      - id: impl_name
+        excert: "fn impl_name(source: &str, block: &ItemImpl) -> String {"
+      - id: squash
+        excert: "fn squash(text: &str) -> String {"
+      - id: describe_member
+        excert: "fn describe_member(item: &ImplItem, index: usize) -> (String, ObjectKind) {"
+      - id: member_attributes
+        excert: "fn member_attributes(item: &ImplItem) -> &[Attribute] {"
+      - id: type_name
+        excert: "fn type_name(ty: &Type) -> Option<String> {"
+      - id: qiyzBS|mPTvjA
+        excert: "#[cfg(test)]"
+      warnings:
+      - "ast_read fell back to ast_outline: no ids were given; returning the full outline of /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/collect.rs instead."
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+      nodes:
+      - id: fTv4rx|tgE2AS
+        excert: use std::collections::BTreeMap;
+      - id: Declaration
+        excert: "pub struct Declaration {"
+      - id: cfg_predicates
+        excert: "pub fn cfg_predicates(attrs: &[Attribute]) -> Vec<String> {"
+      - id: declarations
+        excert: "pub fn declarations(file: &Path, items: &[Item], out: &mut Vec<Declaration>) {"
+      - id: file_gates
+        excert: "pub fn file_gates(declarations: &[Declaration]) -> BTreeMap<PathBuf, Vec<String…"
+      - id: walk
+        excert: "fn walk(     file: &Path,     items: &[Item],     inherited: &[String],     nes…"
+      - id: module_dir
+        excert: "fn module_dir(file: &Path) -> PathBuf {"
+      - id: targets
+        excert: "fn targets(file: &Path, nest: &[String], module: &ItemMod) -> Vec<PathBuf> {"
+      - id: path_attribute
+        excert: "fn path_attribute(attrs: &[Attribute]) -> Option<String> {"
+      - id: sSsiok|ZZJvb6
+        excert: "#[cfg(test)]"
+      warnings:
+      - "ast_read fell back to ast_outline: no ids were given; returning the full outline of /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs instead."
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/manifest.rs
+      nodes:
+      - id: NxyGuB|8JeJQM
+        excert: use std::fs;
+      - id: read_manifest
+        excert: "pub fn read_manifest(root: &Path) -> Result<Manifest> {"
+      - id: scan_manifest
+        excert: "pub fn scan_manifest(text: &str) -> Manifest {"
+      - id: quoted_value
+        excert: "fn quoted_value(line: &str, key: &str) -> Option<String> {"
+      - id: B3SU38|t3zxuj
+        excert: "#[cfg(test)]"
+      warnings:
+      - "ast_read fell back to ast_outline: no ids were given; returning the full outline of /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/manifest.rs instead."
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/assemble.rs
+      nodes:
+      - id: k1LjRy|b9yBRb
+        excert: "use std::collections::{BTreeMap, BTreeSet};"
+      - id: Plan
+        excert: "struct Plan {"
+      - id: assemble
+        excert: "pub fn assemble(project: &Project) -> Project {"
+      - id: plan
+        excert: "fn plan(project: &Project) -> Plan {"
+      - id: carry_over
+        excert: "fn carry_over(project: &Project, plan: &Plan, assembled: &mut Project) {"
+      - id: impl_head
+        excert: "fn impl_head(body: &str) -> Option<(String, bool)> {"
+      - id: member_item
+        excert: "fn member_item(body: &str) -> Option<String> {"
+      - id: merge_trait_impl
+        excert: "fn merge_trait_impl(node: &Object, head: &str, members: &[&Object]) -> Option<O…"
+      - id: 6YiA8a|8aHTD3
+        excert: "#[cfg(test)]"
+      warnings:
+      - "ast_read fell back to ast_outline: no ids were given; returning the full outline of /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/assemble.rs instead."
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/module.rs
+      nodes:
+      - id: Xs32Lr|hT5UXq
+        excert: "use std::collections::{BTreeMap, BTreeSet};"
+      - id: ModuleSource
+        excert: "pub struct ModuleSource {"
+      - id: Rewritten
+        excert: "struct Rewritten {"
+      - id: exposure_of
+        excert: "fn exposure_of(     incoming: &BTreeMap<String, BTreeSet<String>>,     object: …"
+      - id: rewrite
+        excert: "fn rewrite(     project: &Project,     layout: &Layout,     object: &Object,   …"
+      - id: leaf_name
+        excert: "fn leaf_name(module: &str) -> &str {"
+      - id: test_block
+        excert: "fn test_block(module: &str) -> String {"
+      - id: module_source
+        excert: "pub fn module_source(     project: &Project,     layout: &Layout,     incoming:…"
+      - id: test_declarations
+        excert: "pub fn test_declarations(     project: &Project,     layout: &Layout,     modul…"
+      - id: UlxSs4|ZBTFZD
+        excert: "#[cfg(test)]"
+      warnings:
+      - "ast_read fell back to ast_outline: no ids were given; returning the full outline of /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/module.rs instead."
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      nodes:
+      - id: b2q2CR|jvuhLd
+        excert: use std::collections::BTreeMap;
+      - id: write_crate
+        excert: "pub fn write_crate(project: &Project, target: &Path, fold_below: usize) -> Resu…"
+      - id: write_sources
+        excert: "pub fn write_sources(project: &Project, target: &Path, fold_below: usize) -> Re…"
+      - id: module_file
+        excert: "fn module_file(src: &Path, module: &str) -> PathBuf {"
+      - id: hosted_file
+        excert: "fn hosted_file(src: &Path, module: &str) -> PathBuf {"
+      - id: write_file
+        excert: "fn write_file(path: &Path, text: &str) -> Result<()> {"
+      - id: Summary
+        excert: "struct Summary {"
+      - id: write_directory
+        excert: "fn write_directory(     layout: &Layout,     declared: &BTreeMap<&str, &Declare…"
+      - id: write_modules
+        excert: "fn write_modules(     project: &Project,     src: &Path,     fold_below: usize,…"
+      - id: prepare_target
+        excert: "fn prepare_target(target: &Path) -> Result<()> {"
+      - id: is_generated
+        excert: "fn is_generated(target: &Path) -> bool {"
+      - id: dM8LnU|SR2M9J
+        excert: "#[cfg(test)]"
+      warnings:
+      - "ast_read fell back to ast_outline: no ids were given; returning the full outline of /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs instead."
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+      nodes:
+      - id: cYxLWm|UBWMi5
+        excert: use proc_macro2::Span;
+      - id: Exposure
+        excert: "pub enum Exposure {"
+      - id: is_public
+        excert: "pub fn is_public(file: &File) -> bool {"
+      - id: own_visibility
+        excert: "fn own_visibility(item: &Item) -> Option<&Visibility> {"
+      - id: visibility_edits
+        excert: "pub fn visibility_edits(file: &File, source: &Source, exposure: Exposure) -> Ve…"
+      - id: item_edits
+        excert: "fn item_edits(item: &Item, source: &Source, own: Exposure, out: &mut Vec<Edit>)…"
+      - id: trait_anchor
+        excert: "fn trait_anchor(item: &ItemTrait) -> Span {"
+      - id: field_edits
+        excert: "fn field_edits<'a>(     fields: impl Iterator<Item = &'a Field>,     source: &S…"
+      - id: member_edits
+        excert: "fn member_edits(     member: &ImplItem,     source: &Source,     wanted: Exposu…"
+      - id: claim
+        excert: "fn claim(     vis: &Visibility,     anchor: Span,     source: &Source,     want…"
+      - id: d6uJou|npYyhC
+        excert: "#[cfg(test)]"
+      warnings:
+      - "ast_read fell back to ast_outline: no ids were given; returning the full outline of /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs instead."
+```
+Result Stats: id=800047515, total: 25910, in: 2710, out: 288, read: 22912, total: 0
+Tool:
+```yaml
+id: call_9761a0ca77f341bd98150e8743e9e878
+tool: ast_retrieve
+arguments:
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/collect.rs
+    ids:
+    - Located
+    - collect_scoped
+    - collect_impl
+    - join_gates
+    - describe
+    - attributes
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+    ids:
+    - targets
+    - module_dir
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+    ids:
+    - write_crate
+    - write_sources
+    - write_modules
+    - write_directory
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/module.rs
+    ids:
+    - rewrite
+    - module_source
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+    ids:
+    - visibility_edits
+    - item_edits
+    - field_edits
+    - member_edits
+    - own_visibility
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/assemble.rs
+    ids:
+    - assemble
+    - carry_over
+  reason: "Ich prüfe insbesondere Modulpfadauflösung, Weitergabe durch Assembly und die tatsächliche Absenkung öffentlicher Member."
+```
+/call call_9761a0ca77f341bd98150e8743e9e878
+ToolResult:
+```yaml
+id: call_9761a0ca77f341bd98150e8743e9e878
+result:
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/collect.rs
+      nodes:
+      - id: Located
+        type: ItemStruct
+        code: |
+          #[derive(Debug)]
+          pub struct Located {
+              pub object: Object,
+              pub file: PathBuf,
+              pub gate: Option<String>,
+          }
+      - id: collect_scoped
+        type: ItemFn
+        code: |
+          fn collect_scoped(
+              file: &Path,
+              source: &str,
+              items: &[Item],
+              scope: &Scope,
+              out: &mut Collected,
+          ) {
+              for item in items {
+                  let attrs = attributes(item);
+                  let mut gates = scope.gates.clone();
+                  gates.extend(cfg_predicates(attrs));
+                  match item {
+                      Item::Mod(module) => {
+                          out.modules.insert(module.ident.to_string());
+                          if let Some((_, inner)) = &module.content {
+                              let inner_scope = Scope { gates };
+                              collect_scoped(file, source, inner, &inner_scope, out);
+                          }
+                      }
+                      Item::Impl(block) => collect_impl(file, source, block, &gates, out),
+                      other => {
+                          if let Some((name, kind)) = describe(other) {
+                              let mut names = item_names(other);
+                              names.remove(&name);
+                              out.objects
+                                  .push(Located {
+                                      object: Object {
+                                          name,
+                                          kind,
+                                          body: item_text(source, other),
+                                          dependencies: names.into_iter().collect(),
+                                      },
+                                      file: file.to_path_buf(),
+                                      gate: join_gates(&gates),
+                                  });
+                          }
+                      }
+                  }
+              }
+          }
+      - id: collect_impl
+        type: ItemFn
+        code: |
+          fn collect_impl(
+              file: &Path,
+              source: &str,
+              block: &ItemImpl,
+              gates: &[String],
+              out: &mut Collected,
+          ) {
+              let head = text_before(source, block.span(), block.brace_token.span.open());
+              let head = head.trim_end();
+              let owner = impl_name(source, block);
+              if out.impl_nodes.insert(owner.clone()) {
+                  out.objects
+                      .push(Located {
+                          object: Object {
+                              name: owner.clone(),
+                              kind: ObjectKind::Impl,
+                              body: format!("{head} {{}}"),
+                              dependencies: header_names(block).into_iter().collect(),
+                          },
+                          file: file.to_path_buf(),
+                          gate: join_gates(gates),
+                      });
+              }
+              let target = impl_target(block);
+              let opening = format!("{head} {{\n");
+              for (index, item) in block.items.iter().enumerate() {
+                  let (ident, kind) = describe_member(item, index);
+                  let name = format!("{owner}::{ident}");
+                  let mut names = member_names(item);
+                  names.remove(&ident);
+                  names.insert(owner.clone());
+                  let mut member_gates = gates.to_vec();
+                  member_gates.extend(cfg_predicates(member_attributes(item)));
+                  let text = span_text(source, item.span());
+                  let gate = join_gates(&member_gates);
+                  let alternative = out
+                      .objects
+                      .iter_mut()
+                      .find(|located| {
+                          located.object.name == name && located.file == file
+                              && located.object.body.starts_with(&opening)
+                      });
+                  if let Some(existing) = alternative {
+                      existing.object.body = append_item(&existing.object.body, &text);
+                      let mut merged: BTreeSet<String> = existing
+                          .object
+                          .dependencies
+                          .drain(..)
+                          .collect();
+                      merged.extend(names);
+                      existing.object.dependencies = merged.into_iter().collect();
+                      existing.gate = either_gate(existing.gate.take(), gate);
+                      continue;
+                  }
+                  out.objects
+                      .push(Located {
+                          object: Object {
+                              name: name.clone(),
+                              kind,
+                              body: format!("{opening}    {text}\n}}"),
+                              dependencies: names.into_iter().collect(),
+                          },
+                          file: file.to_path_buf(),
+                          gate,
+                      });
+                  out.members
+                      .push(Member {
+                          name,
+                          owner: owner.clone(),
+                          ident,
+                          target: target.clone(),
+                          inherent: block.trait_.is_none(),
+                      });
+              }
+          }
+      - id: join_gates
+        type: ItemFn
+        code: |
+          fn join_gates(predicates: &[String]) -> Option<String> {
+              match predicates {
+                  [] => None,
+                  [only] => Some(only.clone()),
+                  many => Some(format!("all({})", many.join(", "))),
+              }
+          }
+      - id: describe
+        type: ItemFn
+        code: |
+          fn describe(item: &Item) -> Option<(String, ObjectKind)> {
+              let (ident, kind) = match item {
+                  Item::Struct(i) => (&i.ident, ObjectKind::Struct),
+                  Item::Enum(i) => (&i.ident, ObjectKind::Enum),
+                  Item::Union(i) => (&i.ident, ObjectKind::Union),
+                  Item::Trait(i) => (&i.ident, ObjectKind::Trait),
+                  Item::Type(i) => (&i.ident, ObjectKind::TypeAlias),
+                  Item::Fn(i) => (&i.sig.ident, ObjectKind::Function),
+                  Item::Const(i) => (&i.ident, ObjectKind::Const),
+                  Item::Static(i) => (&i.ident, ObjectKind::Static),
+                  Item::Macro(i) => (i.ident.as_ref()?, ObjectKind::Macro),
+                  _ => return None,
+              };
+              let name = ident.to_string();
+              (name != "_").then_some((name, kind))
+          }
+      - id: attributes
+        type: ItemFn
+        code: |
+          fn attributes(item: &Item) -> &[Attribute] {
+              match item {
+                  Item::Struct(i) => &i.attrs,
+                  Item::Enum(i) => &i.attrs,
+                  Item::Union(i) => &i.attrs,
+                  Item::Trait(i) => &i.attrs,
+                  Item::Type(i) => &i.attrs,
+                  Item::Fn(i) => &i.attrs,
+                  Item::Const(i) => &i.attrs,
+                  Item::Static(i) => &i.attrs,
+                  Item::Macro(i) => &i.attrs,
+                  Item::Mod(i) => &i.attrs,
+                  Item::Impl(i) => &i.attrs,
+                  _ => &[],
+              }
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+      nodes:
+      - id: targets
+        type: ItemFn
+        code: |
+          fn targets(file: &Path, nest: &[String], module: &ItemMod) -> Vec<PathBuf> {
+              let mut base = module_dir(file);
+              base.extend(nest);
+              if let Some(path) = path_attribute(&module.attrs) {
+                  let dir = if nest.is_empty() {
+                      file.parent().map(Path::to_path_buf).unwrap_or_default()
+                  } else {
+                      base
+                  };
+                  return vec![dir.join(path)];
+              }
+              let name = module.ident.to_string();
+              vec![base.join(format!("{name}.rs")), base.join(&name).join("mod.rs")]
+          }
+      - id: module_dir
+        type: ItemFn
+        code: |
+          fn module_dir(file: &Path) -> PathBuf {
+              let parent = file.parent().map(Path::to_path_buf).unwrap_or_default();
+              match file.file_stem().and_then(|stem| stem.to_str()) {
+                  Some("lib" | "main" | "mod") | None => parent,
+                  Some(stem) => parent.join(stem),
+              }
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      nodes:
+      - id: write_crate
+        type: ItemFn
+        code: |
+          pub fn write_crate(project: &Project, target: &Path, fold_below: usize) -> Result<()> {
+              prepare_target(target)?;
+              let package = package_name(project);
+              let entry = write_modules(project, &target.join("src"), fold_below)?;
+              if let Some(module) = &entry {
+                  fs::write(target.join("src/main.rs"), main_source(&package, module))?;
+              }
+              let manifest = cargo_source(project, &package, entry.is_some());
+              fs::write(target.join("Cargo.toml"), manifest)?;
+              Ok(())
+          }
+      - id: write_sources
+        type: ItemFn
+        code: |
+          pub fn write_sources(project: &Project, target: &Path, fold_below: usize) -> Result<()> {
+              let manifest = target.join("Cargo.toml");
+              if !manifest.is_file() {
+                  return Err(Error::NotFound(manifest));
+              }
+              let src = target.join("src");
+              if src.is_dir() {
+                  fs::remove_dir_all(&src)?;
+              }
+              write_modules(project, &src, fold_below)?;
+              Ok(())
+          }
+      - id: write_modules
+        type: ItemFn
+        code: |
+          fn write_modules(
+              project: &Project,
+              src: &Path,
+              fold_below: usize,
+          ) -> Result<Option<String>> {
+              let assembled = assemble(project);
+              let folded = fold_small(&assembled, fold_below);
+              let project = &folded.project;
+              let mut layout = Layout::new(&project.objects, &project.gates);
+              for (object, host) in &folded.hosts {
+                  layout.share_module(object, host);
+              }
+              let incoming = dependents(&project.objects);
+              fs::create_dir_all(src)?;
+              let mut declared = Vec::new();
+              let mut entry = None;
+              for object in project.objects.iter() {
+                  let Some(module) = layout.module(&object.name) else {
+                      continue;
+                  };
+                  let is_entry = object.name == "main" && object.kind == ObjectKind::Function;
+                  let rendered = module_source(project, &layout, &incoming, object, is_entry);
+                  if layout.is_hosted(&object.name) {
+                      write_file(&hosted_file(src, module), &rendered.text)?;
+                      continue;
+                  }
+                  let file = module_file(src, module);
+                  write_file(&file, &rendered.text)?;
+                  if let Some(text) = test_declarations(project, &layout, module) {
+                      let stem = module.rsplit("::").next().unwrap_or(module);
+                      let folder = file.parent().unwrap_or(src).join("test");
+                      write_file(&folder.join(format!("{stem}.rs")), &text)?;
+                  }
+                  if is_entry {
+                      entry = Some(module.to_string());
+                  }
+                  declared
+                      .push(Declared {
+                          name: object.name.clone(),
+                          module: module.to_string(),
+                          kind: object.kind,
+                          public: rendered.public,
+                          gate: project.gates.get(&object.name).cloned(),
+                      });
+              }
+              let by_name: BTreeMap<&str, &Declared> = declared
+                  .iter()
+                  .map(|item| (item.name.as_str(), item))
+                  .collect();
+              let (modules, _) = write_directory(&layout, &by_name, "", src, true)?;
+              fs::write(src.join("lib.rs"), lib_source(&modules, &declared, &layout))?;
+              Ok(entry)
+          }
+      - id: write_directory
+        type: ItemFn
+        code: |
+          fn write_directory(
+              layout: &Layout,
+              declared: &BTreeMap<&str, &Declared>,
+              key: &str,
+              dir: &Path,
+              root: bool,
+          ) -> Result<(String, Summary)> {
+              let mut items = Vec::new();
+              let mut total = Summary {
+                  public: false,
+                  macros: false,
+              };
+              for child in layout.children(key) {
+                  let (summary, gate) = match &child.object {
+                      Some(object) => {
+                          let item = declared[object.as_str()];
+                          (
+                              Summary {
+                                  public: item.public,
+                                  macros: item.kind == ObjectKind::Macro,
+                              },
+                              item.gate.clone(),
+                          )
+                      }
+                      None => {
+                          let inner = if key.is_empty() {
+                              child.name.clone()
+                          } else {
+                              format!("{key}::{}", child.name)
+                          };
+                          let (_, summary) = write_directory(
+                              layout,
+                              declared,
+                              &inner,
+                              &dir.join(&child.name),
+                              false,
+                          )?;
+                          (summary, None)
+                      }
+                  };
+                  total.public |= summary.public;
+                  total.macros |= summary.macros;
+                  items
+                      .push(Declaration {
+                          name: child.name.clone(),
+                          public: summary.public,
+                          macros: summary.macros,
+                          gate,
+                      });
+              }
+              let text = module_declarations(&items);
+              if !root {
+                  write_file(&dir.join("mod.rs"), &text)?;
+              }
+              Ok((text, total))
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/module.rs
+      nodes:
+      - id: rewrite
+        type: ItemFn
+        code: |
+          fn rewrite(
+              project: &Project,
+              layout: &Layout,
+              object: &Object,
+              exposure: Exposure,
+              external_bindings: &BTreeSet<&str>,
+          ) -> Option<Rewritten> {
+              let file = syn::parse_file(&object.body).ok()?;
+              let source = Source::new(&object.body);
+              let mut edits = visibility_edits(&file, &source, exposure);
+              let no_aliases = BTreeSet::new();
+              let module_aliases = project.module_aliases.get(&object.name).unwrap_or(&no_aliases);
+              edits
+                  .extend(
+                      path_edits(
+                          &file,
+                          &source,
+                          layout,
+                          &project.qualifiers,
+                          module_aliases,
+                          external_bindings,
+                      ),
+                  );
+              Some(Rewritten {
+                  text: apply_edits(&object.body, edits),
+                  public: exposure == Exposure::Public,
+              })
+          }
+      - id: module_source
+        type: ItemFn
+        code: |
+          pub fn module_source(
+              project: &Project,
+              layout: &Layout,
+              incoming: &BTreeMap<String, BTreeSet<String>>,
+              object: &Object,
+              entry: bool,
+          ) -> ModuleSource {
+              let (header, external_bindings) = use_block(project, layout, object);
+              let exposure = exposure_of(incoming, object, entry);
+              let (body, public) = match rewrite(
+                  project,
+                  layout,
+                  object,
+                  exposure,
+                  &external_bindings,
+              ) {
+                  Some(rewritten) => (rewritten.text, rewritten.public),
+                  None => (object.body.clone(), false),
+              };
+              let mut text = format!("{header}{body}\n");
+              if let Some(module) = layout.module(&object.name) {
+                  if !layout.tests_in(module).is_empty() {
+                      text.push_str(&test_block(module));
+                  }
+              }
+              ModuleSource { text, public }
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+      nodes:
+      - id: visibility_edits
+        type: ItemFn
+        code: |
+          pub fn visibility_edits(file: &File, source: &Source, exposure: Exposure) -> Vec<Edit> {
+              let mut edits = Vec::new();
+              for (index, item) in file.items.iter().enumerate() {
+                  let own = match exposure {
+                      Exposure::Private => Exposure::Private,
+                      _ if index == 0 => exposure,
+                      _ => Exposure::Crate,
+                  };
+                  item_edits(item, source, own, &mut edits);
+              }
+              edits
+          }
+      - id: item_edits
+        type: ItemFn
+        code: |
+          fn item_edits(item: &Item, source: &Source, own: Exposure, out: &mut Vec<Edit>) {
+              let fields = if own == Exposure::Private {
+                  Exposure::Private
+              } else {
+                  Exposure::Crate
+              };
+              match item {
+                  Item::Struct(i) => {
+                      claim(&i.vis, i.struct_token.span, source, own, out);
+                      field_edits(i.fields.iter(), source, fields, out);
+                  }
+                  Item::Enum(i) => claim(&i.vis, i.enum_token.span, source, own, out),
+                  Item::Union(i) => {
+                      claim(&i.vis, i.union_token.span, source, own, out);
+                      field_edits(i.fields.named.iter(), source, fields, out);
+                  }
+                  Item::Trait(i) => claim(&i.vis, trait_anchor(i), source, own, out),
+                  Item::Type(i) => claim(&i.vis, i.type_token.span, source, own, out),
+                  Item::Fn(i) => claim(&i.vis, i.sig.span(), source, own, out),
+                  Item::Const(i) => claim(&i.vis, i.const_token.span, source, own, out),
+                  Item::Static(i) => claim(&i.vis, i.static_token.span, source, own, out),
+                  Item::Impl(i) if i.trait_.is_none() => {
+                      for member in &i.items {
+                          member_edits(member, source, own, out);
+                      }
+                  }
+                  _ => {}
+              }
+          }
+      - id: field_edits
+        type: ItemFn
+        code: |
+          fn field_edits<'a>(
+              fields: impl Iterator<Item = &'a Field>,
+              source: &Source,
+              wanted: Exposure,
+              out: &mut Vec<Edit>,
+          ) {
+              for field in fields {
+                  let anchor = field
+                      .ident
+                      .as_ref()
+                      .map_or_else(|| field.ty.span(), |ident| ident.span());
+                  claim(&field.vis, anchor, source, wanted, out);
+              }
+          }
+      - id: member_edits
+        type: ItemFn
+        code: |
+          fn member_edits(
+              member: &ImplItem,
+              source: &Source,
+              wanted: Exposure,
+              out: &mut Vec<Edit>,
+          ) {
+              match member {
+                  ImplItem::Fn(f) => {
+                      let anchor = f.defaultness.as_ref().map_or_else(|| f.sig.span(), |d| d.span);
+                      claim(&f.vis, anchor, source, wanted, out);
+                  }
+                  ImplItem::Const(c) => {
+                      let anchor = c.defaultness.as_ref().map_or(c.const_token.span, |d| d.span);
+                      claim(&c.vis, anchor, source, wanted, out);
+                  }
+                  ImplItem::Type(t) => {
+                      let anchor = t.defaultness.as_ref().map_or(t.type_token.span, |d| d.span);
+                      claim(&t.vis, anchor, source, wanted, out);
+                  }
+                  _ => {}
+              }
+          }
+      - id: own_visibility
+        type: ItemFn
+        code: |
+          fn own_visibility(item: &Item) -> Option<&Visibility> {
+              match item {
+                  Item::Struct(i) => Some(&i.vis),
+                  Item::Enum(i) => Some(&i.vis),
+                  Item::Union(i) => Some(&i.vis),
+                  Item::Trait(i) => Some(&i.vis),
+                  Item::Type(i) => Some(&i.vis),
+                  Item::Fn(i) => Some(&i.vis),
+                  Item::Const(i) => Some(&i.vis),
+                  Item::Static(i) => Some(&i.vis),
+                  _ => None,
+              }
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/assemble.rs
+      nodes:
+      - id: assemble
+        type: ItemFn
+        code: |
+          pub fn assemble(project: &Project) -> Project {
+              let plan = plan(project);
+              let table = &project.objects;
+              let mut objects = ObjectTable::new();
+              for object in table.iter() {
+                  if plan.dropped.contains(&object.name)
+                      || plan.absorbed.contains_key(&object.name)
+                  {
+                      continue;
+                  }
+                  let mut object = plan
+                      .merged
+                      .get(&object.name)
+                      .cloned()
+                      .unwrap_or_else(|| object.clone());
+                  let inherited = project
+                      .members
+                      .get(&object.name)
+                      .filter(|owner| plan.dropped.contains(*owner))
+                      .and_then(|owner| table.get(owner));
+                  if let Some(owner) = inherited {
+                      object.dependencies.extend(owner.dependencies.iter().cloned());
+                  }
+                  let own = object.name.clone();
+                  let resolved: BTreeSet<String> = object
+                      .dependencies
+                      .iter()
+                      .map(|name| plan.absorbed.get(name).unwrap_or(name).clone())
+                      .filter(|name| *name != own && !plan.dropped.contains(name))
+                      .collect();
+                  object.dependencies = resolved.into_iter().collect();
+                  objects.insert(object);
+              }
+              let mut assembled = project.clone();
+              assembled.objects = objects;
+              carry_over(project, &plan, &mut assembled);
+              assembled
+          }
+      - id: carry_over
+        type: ItemFn
+        code: |
+          fn carry_over(project: &Project, plan: &Plan, assembled: &mut Project) {
+              let removed = |name: &String| {
+                  plan.dropped.contains(name) || plan.absorbed.contains_key(name)
+              };
+              assembled.gates.retain(|name, _| !removed(name));
+              assembled.members = project
+                  .members
+                  .iter()
+                  .filter(|(_, owner)| plan.dropped.contains(*owner))
+                  .map(|(member, owner)| (member.clone(), owner.clone()))
+                  .collect();
+              let mut transfers: Vec<(&String, &String)> = plan
+                  .absorbed
+                  .iter()
+                  .map(|(member, node)| (node, member))
+                  .collect();
+              transfers
+                  .extend(
+                      project.members.iter().filter(|(_, owner)| plan.dropped.contains(*owner)),
+                  );
+              for (into, from) in transfers {
+                  if let Some(found) = project.aliases.get(from) {
+                      assembled.aliases.entry(into.clone()).or_default().extend(found.clone());
+                  }
+                  if let Some(found) = project.module_aliases.get(from) {
+                      assembled
+                          .module_aliases
+                          .entry(into.clone())
+                          .or_default()
+                          .extend(found.iter().cloned());
+                  }
+              }
+              assembled.aliases.retain(|name, _| !removed(name));
+              assembled.module_aliases.retain(|name, _| !removed(name));
+          }
+```
+Result Stats: id=900894907, total: 31642, in: 5874, out: 296, read: 25472, total: 0
+Tool:
+```yaml
+id: call_b2acd0f7cdd643f89c9c9591575c0017
+tool: ast_retrieve
+arguments:
+  outline:
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/lib.rs
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    ids:
+    - Layout
+    - impl_Layout.new
+    - impl_Layout.place_scope
+    - impl_Layout.free_module
+    - layer_name
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/fold.rs
+    ids:
+    - direct_hosts
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+    ids:
+    - impl_Project.new
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/assemble.rs
+    ids:
+    - plan
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir
+    pattern: "enum Error|lib_source\\(|pub mod |Manifest \\{"
+    file_include_mask:
+    - '*.rs'
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    - .git
+    limit: 40
+  reason: "Ich prüfe Modulregistrierung, Fehlertypen, Layout-Namensvergabe und bestehende Tests vor den Änderungen."
+```
+/call call_b2acd0f7cdd643f89c9c9591575c0017
+ToolResult:
+```yaml
+id: call_b2acd0f7cdd643f89c9c9591575c0017
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/ast-engines/rustir
+      matches:
+      - path: src/error.rs
+        matches:
+        - "pub enum Error {"
+      - path: src/lib.rs
+        notice: 5 additional matches hidden
+        matches:
+        - pub mod cli;
+      - path: src/emit/root.rs
+        matches:
+        - "pub fn lib_source(modules: &str, declared: &[Declared], layout: &Layout) -> String {"
+      - path: src/emit/tree.rs
+        matches:
+        - "fs::write(src.join(\"lib.rs\"), lib_source(&modules, &declared, &layout))?;"
+      - path: src/emit/test/declare.rs
+        notice: 1 additional matches hidden
+        matches:
+        - "assert_eq!(module_declarations(&[item(\"api\", true, false, None)]), \"pub mod api;\\n\");"
+      - path: src/emit/test/root.rs
+        notice: 3 additional matches hidden
+        matches:
+        - let text = lib_source(
+      - path: src/emit/test/tree.rs
+        notice: 1 additional matches hidden
+        matches:
+        - "assert_eq!(read(\"a/mod.rs\"), \"pub(crate) mod alpha;\\npub mod main_;\\n\");"
+      - path: src/ir/model.rs
+        matches:
+        - "pub struct Manifest {"
+      - path: src/parser/manifest.rs
+        matches:
+        - "pub fn scan_manifest(text: &str) -> Manifest {"
+      - path: src/parser/test/collect.rs
+        matches:
+        - "let collected = collect(\"mod a; pub mod b { fn f() {} } #[cfg(test)] mod tests;\");"
+      - path: testrag/.bin/debug/build/serde/04444fa59aceac9b/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/serde/37815159f67f9992/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/serde/69622b535ad1b8f4/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/serde/737a0579c0d5b298/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/serde/c4cd4b705c31e5be/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/serde/f72344abe77c9f89/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/serde-4194b4f6f40a320a/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/serde-761499e34ca7642f/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/serde-b74043872eeda650/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/serde-ded7fa3e400f158f/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/serde_core/1dd0c8d301d8eb84/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/serde_core/514950943f827314/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/serde_core/7445e3bef237ef62/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/serde_core/788ae43295ca2075/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/serde_core/cb0dca674fdcfbd5/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/serde_core/e02e5c2696f3bfa2/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/serde_core-99d07cc66280434b/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/serde_core-a7e40ed5c56b554e/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/serde_core-a84391a5b44217a4/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/serde_core-b7a596a4a28f49c8/out/private.rs
+        matches:
+        - "pub mod __private229 {"
+      - path: testrag/.bin/debug/build/thiserror/02a24bb468c69158/out/private.rs
+        matches:
+        - "pub mod __private21 {"
+      - path: testrag/.bin/debug/build/thiserror/130c54229a0df0c9/out/private.rs
+        matches:
+        - "pub mod __private21 {"
+      - path: testrag/.bin/debug/build/thiserror/454651b194ece55f/out/private.rs
+        matches:
+        - "pub mod __private21 {"
+      - path: testrag/.bin/debug/build/thiserror-0cc28bb96b3b9441/out/private.rs
+        matches:
+        - "pub mod __private21 {"
+      - path: testrag/.bin/debug/build/thiserror-c8ae631cd3ba589c/out/private.rs
+        matches:
+        - "pub mod __private21 {"
+      - path: testrag/src/a/sync_error_manifest.rs
+        matches:
+        - "pub(crate) struct SyncErrorManifest {"
+      - path: testrag/src/b/impl_fmt_display_for_sync_error_manifest.rs
+        matches:
+        - "impl fmt::Display for SyncErrorManifest {"
+      - path: testrag/src/b/impl_std_error_error_for_sync_error_manifest.rs
+        matches:
+        - "impl std::error::Error for SyncErrorManifest {}"
+      - path: testrag/src/b/test/manifest_error/display_texts_manifest.rs
+        matches:
+        - "assert!(SyncErrorManifest { cause : \"boom\".into() } .to_string().contains(\"boom\"));"
+      - path: testrag/src/e/retired_manifest.rs
+        matches:
+        - "pub(crate) struct RetiredManifest {"
+      warnings:
+      - "Limit of 40 matches reached (total 303); narrow pattern, directory or the file/dir masks, or raise limit (max 50)."
+      - 58 files are hidden.
+  outline:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/lib.rs
+      nodes:
+      - id: mfk9KL|yDp252
+        excert: pub mod cli;
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      nodes:
+      - id: Layout
+        type: ItemStruct
+        code: |
+          #[derive(Debug, Default)]
+          pub struct Layout {
+              modules: BTreeMap<String, String>,
+              macros: BTreeSet<String>,
+              used: BTreeSet<String>,
+              children: BTreeMap<String, Vec<Child>>,
+              tests: BTreeMap<String, Vec<String>>,
+              hosted: BTreeSet<String>,
+          }
+      - id: impl_Layout.new
+        type: ImplItemFn
+        code: |2
+              pub fn new(table: &ObjectTable, gates: &BTreeMap<String, String>) -> Self {
+                  let hosting = host_tests(table, gates);
+                  let mut layout = Self::default();
+                  let crowded = crowded_stems(table);
+                  let mut leaves = BTreeMap::new();
+                  for object in table
+                      .iter()
+                      .filter(|object| {
+                          !hosting.groups.iter().any(|group| group.tests.contains(&object.name))
+                      })
+                  {
+                      let module = layout
+                          .claim_module(object.name.as_str(), object.kind, &crowded);
+                      leaves.insert(object.name.clone(), module);
+                      if object.kind == ObjectKind::Macro {
+                          layout.macros.insert(object.name.clone());
+                      }
+                  }
+                  let top = layout.place_scope(&arrange(&hosting.edges), "", &leaves);
+                  layout.children.insert(String::new(), top);
+                  let order = layout.declaration_order();
+                  for group in &hosting.groups {
+                      let Some(parent) = layout.host_module(&group.uses, &order) else {
+                          continue;
+                      };
+                      for name in &group.tests {
+                          let Some(object) = table.get(name) else {
+                              continue;
+                          };
+                          let leaf = layout.claim_module(name, object.kind, &crowded);
+                          layout.modules.insert(name.clone(), format!("{parent}::tests::{leaf}"));
+                          layout.tests.entry(parent.clone()).or_default().push(name.clone());
+                          layout.hosted.insert(name.clone());
+                      }
+                  }
+                  layout
+              }
+      - id: impl_Layout.place_scope
+        type: ImplItemFn
+        code: |2
+              fn place_scope(
+                  &mut self,
+                  scope: &Scope,
+                  dir: &str,
+                  leaves: &BTreeMap<String, String>,
+              ) -> Vec<Child> {
+                  let width = layer_width(scope.layers.len());
+                  let mut declared = Vec::new();
+                  for (index, layer) in scope.layers.iter().enumerate() {
+                      let name = layer_name(index, width);
+                      let path = join(dir, &name);
+                      let mut entries = Vec::new();
+                      for node in layer {
+                          self.place_node(node, &path, leaves, &mut entries);
+                      }
+                      self.children.insert(path, entries);
+                      declared.push(Child { name, object: None });
+                  }
+                  declared
+              }
+      - id: impl_Layout.free_module
+        type: ImplItemFn
+        code: |2
+              fn free_module(&self, base: &str, kind: ObjectKind) -> String {
+                  let labelled = format!("{base}_{}", kind.label());
+                  [base.to_string(), labelled.clone()]
+                      .into_iter()
+                      .find(|candidate| !self.used.contains(candidate))
+                      .or_else(|| {
+                          (2..)
+                              .map(|number| format!("{labelled}_{number}"))
+                              .find(|candidate| !self.used.contains(candidate))
+                      })
+                      .unwrap_or(labelled)
+              }
+      - id: layer_name
+        type: ItemFn
+        code: |
+          fn layer_name(index: usize, width: usize) -> String {
+              let mut letters = vec!['a'; width];
+              let mut rest = index;
+              for slot in letters.iter_mut().rev() {
+                  *slot = char::from(b'a' + (rest % LETTERS) as u8);
+                  rest /= LETTERS;
+              }
+              letters.into_iter().collect()
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/fold.rs
+      nodes:
+      - id: direct_hosts
+        type: ItemFn
+        code: |
+          fn direct_hosts(project: &Project, below: usize) -> BTreeMap<String, String> {
+              let table = &project.objects;
+              let users = dependents(table);
+              let tests: BTreeSet<String> = host_tests(table, &project.gates)
+                  .groups
+                  .into_iter()
+                  .flat_map(|group| group.tests)
+                  .collect();
+              let targets: BTreeSet<&str> = project
+                  .aliases
+                  .values()
+                  .flat_map(|aliases| aliases.values().map(String::as_str))
+                  .collect();
+              let foldable = |object: &Object| {
+                  object.kind != ObjectKind::Macro && object.kind != ObjectKind::Impl
+                      && !project.members.contains_key(&object.name)
+                      && !(object.kind == ObjectKind::Function && object.name == "main")
+                      && object.body.lines().count() < below && !tests.contains(&object.name)
+                      && !targets.contains(object.name.as_str())
+                      && !project.gates.contains_key(&object.name)
+                      && !project.aliases.contains_key(&object.name)
+                      && !project.module_aliases.contains_key(&object.name)
+                      && is_private_item(&object.body)
+              };
+              table
+                  .iter()
+                  .filter(|object| foldable(object))
+                  .filter_map(|object| {
+                      let mut owners = users.get(&object.name)?.iter();
+                      let owner = owners.next()?;
+                      let hostable = table
+                          .get(owner)
+                          .is_some_and(|host| {
+                              host.kind != ObjectKind::Macro && !tests.contains(owner)
+                          });
+                      (owners.next().is_none() && hostable)
+                          .then(|| (object.name.clone(), owner.clone()))
+                  })
+                  .collect()
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+      nodes:
+      - id: impl_Project.new
+        type: ImplItemFn
+        code: |2
+              pub fn new(root: PathBuf) -> Self {
+                  Self {
+                      root,
+                      modules: Vec::new(),
+                      objects: ObjectTable::new(),
+                      qualifiers: BTreeSet::new(),
+                      gates: BTreeMap::new(),
+                      aliases: BTreeMap::new(),
+                      module_aliases: BTreeMap::new(),
+                      members: BTreeMap::new(),
+                      manifest: Manifest::default(),
+                  }
+              }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/assemble.rs
+      nodes:
+      - id: plan
+        type: ItemFn
+        code: |
+          fn plan(project: &Project) -> Plan {
+              let table = &project.objects;
+              let mut owned: BTreeMap<&str, Vec<&Object>> = BTreeMap::new();
+              for (member, owner) in &project.members {
+                  if let Some(object) = table.get(member) {
+                      owned.entry(owner.as_str()).or_default().push(object);
+                  }
+              }
+              let mut plan = Plan {
+                  dropped: BTreeSet::new(),
+                  absorbed: BTreeMap::new(),
+                  merged: BTreeMap::new(),
+              };
+              for node in table.iter().filter(|object| object.kind == ObjectKind::Impl) {
+                  let members = owned.get(node.name.as_str()).map_or(&[][..], Vec::as_slice);
+                  match impl_head(&node.body) {
+                      Some((_, false)) => {
+                          plan.dropped.insert(node.name.clone());
+                      }
+                      Some((head, true)) => {
+                          if let Some(merged) = merge_trait_impl(node, &head, members) {
+                              for member in members {
+                                  plan.absorbed.insert(member.name.clone(), node.name.clone());
+                              }
+                              plan.merged.insert(node.name.clone(), merged);
+                          }
+                      }
+                      None => {}
+                  }
+              }
+              plan
+          }
+```
+Result Stats: id=2127382098, total: 35573, in: 13900, out: 553, reason: 213, read: 21120, total: 0
+Thinking:
+**Inspecting public member handling**
+Thinking:
+**Preparing public visibility**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c81d466d887d29ca056c2d16e88bb","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrHIHgOhxs1hMBuXKBpmPOPSsErAzv88xbzCtcib5W90Hb14UKrvlsJBJjIQ8QApaZ27NHBjjlTHV3OoEUeI-f7sUolgJPllM00Elbq7A9rb39Ps7RZFgaqoIsjZBqy4IxMQQyaRs-iTh2ha_EywpmZSyPMiwkHGr3AnlzDxOdcs-s7_cl6jV4eVbytQEnvdB1QrgaWR3BQn0wkWSnBp_sMTJgR08L2xNnaVWQJ-9d2SjBMuy6hFESB5aeASxDDpkaERu6Ioa6lKueVyxhboNh5iiANlN1AgU7bDXMl6VdcRiBo-fyocvatPOUMXssYHXT9KhY9fnbnz5dXuVRquf1NjF1hLDN8qIroR0D3jTUHiMWm_5ew9WCT9s2ZixjD2lrAGK8nbFMH9ngF4t01rOle8xrfrvuYizvV0zispopOwVbTjLv71djbIZnWy4Nec1Gzmi7-_pjv_40Nwtw2cWim-3T-tv3DiCWqQeu6Il-ZWt3rHpMKhyw2ZrM3cm7y6cyAKSjgJIwtX5Gp5RVc6sSK4_fruVTHSdpuPwdrKqWNyjvEzR9obdbjJhuvOyXCpqvWChu0UOLoI8kkk2DYjnXNQPTrpbKCQNQpw4lnMucl-KQvWI7SxNn2Q-6KHCfu41ZcJGMthEhBZPMsocvFPD5n0XzDhhdOrac8F3ucGcbEvwZxjNsSZaNMzAHAxjP9Etx6KIyJHdblVR3v3TYZkwHoG5akSaARZH_HrjJteIK7JI52ZaiICvdkUiaeik2PdYUMsyrTV8rlwUjc1KQqif-n38yAonQCuD1RkHMvOSUngouzWq0M0XoOue0lmcIpLk-4h09k4xJhcWaC_oj8PSBfFHs2yxVHLS5WGP9ieGcgXyU-L9DjB8Ot8o0YWdWD14F8yAZa4DKjNdEM3LkQZ_iw5P4ws4UdOAqTZhCnL4rWeitpcZ9-TYQpIpLz2K7IT4gH9ob2UIfn81VDmf3mxFnQWDBIEt5EWgdYJQBH2NaI8U_aiLv8BiU4D2o6BLcawU8VskxO3r6cwWp8dyT0S3gq3v9eb5pm-L8GQahoGHMQ5sRHq1bgfIhEQYgXzeCAxz4Ci8K3aGje4YAZQjhzE2TZ8vPUf_dGKxKkeQYdE2Eor9R5pUlVM8r8Ynw54kOPUf68TC9TGXF-BFluktsDB-uwjpiEKKEFiOV-z-D5gmmmgYK3VYJkMFUh80Ge6vVY7rX6iHGKZkpUQoZ9O71zvkwMVjFadxTp7KsHdCp4XpICLAKWyhERsEFEWAQ_SnHLQrUruhjqYWIsvHTq5oyMKTzg8WNV0oTgZCcgQoH-nhS3SzMgJSS7yRZp2Ti2Ab8EcbscwMggfZuaAVIwl-hKlb9wmGDqKv8aszInma3Y1wLoCn2w6a3La-kA8BngqfUJGTYN2SsSWFq8pf2_dWTOUra2wuKhu6Q9AAlSkXa2n-PEm-tgylp6nU6zb-rIGFQ8E9bA1WJUJ8wsKvB0DKBNrvhAWRVMqnPV9MQ419h7y7p7W1ep1gc4xsUjFweslTi9pWA6g60_4V8fOUF4rQXaktfg2Ib2ptDm74GDm8uGWn3i3WzyJwnAN52z21q8VhvzE1VbBjzIM3aFGnhKeus7qsv6uGUxeqeEi9-AImdKDzLDa1KkJUTx1UuzR3UHQ4GBj8Z--SvMdwdwAooFU1QCZZufMLXNyQmEYUbUvGXjqK9dqYtBrBzn7TCS_gr4l1qh0takPVPemgjQ4JmQOmzDbtBEL5PQD8Qv-JE63ul8kRk06JqdHghj5WvGrizEaZdDGqkJ5ZnxiPuAR-5aa20zODn_7331Wju9LzHnsc54scOIzQv1bkwwBaktBPHiI_jDzWRJlFUDEkzXWc2yzwZk2-J8JMC-gQjszVBvJJfbbfxxy74BDlypoQr5Q-CjEFk9GWNczr0807VVbvyw4w8wJgdlQyEjwCUil0iByWOUm7AfrnwG0qTp6ZTSTNsSnfWDwa5nuP_jdGUwi9_T7fFWQxZNzOXKuY1nXDFX2Jxe5odmstx9TFwzjWCyAfd-9d9jn-6kJQDggAjTn2ipnPgJqM5rqgsZXrJLs_CoMXNIe42GolA_mpojV_ctDiQ3D93H2cw3GUEgH3JbOVCmhNP6PhKS3mmhBZhym-VnVT2ZUDCtdhxN9oYpEndOwMCDa14bg9sP3KU32IoG1kYPGWKaomNRHVbsZVsepJQ5NH6tACyruPb84ZK36hMN7IDZl72k2fZ1B50mH9pC0lG6dUXVwsPTMboTgtD5PovenA9MiWQyeEWZkUO0Vyn04N9fBxWKK-l-blpeXhd2mUj_Ef_v9qEEbNn7SLcOxUALQtXUl0wRhQfl85gXX_DH1qIWiWv2ERMheNCK0UY_gDkH4Hrkq0Nptpxkc7dYiFLw1O0ynUF4J2AMzlyZsHL6e0LI4TV6oh8QdkSzM0OFCsVbwkh5tyED4coz9x4Nx719dzy653bkS15IY3fi3n0tRZ28rXhWBQrC-Tt0JYjvb5bpcWhkQVNTVnVfgVVs59z1cwpcZB-UcZmScEqyAD7k0LrYiLdORX2pxgGfWm130iZChEDxACGcweRdsxk_H7bx6Zy7uvfVxY80YMelLIkOwe4DZcUn1pQlS9bSxID2lcwRN43T_AqJnikSIKyW5Hb9noxWL8_3AKv79vLol1VFSG3Ohi38Ri4iT6U5-QVrcai8dKESgpljUZBM0dtZDguaEK1Lu72rSIw8opK7_6yGt9k5A6tEQadgPjZj1W6L-kFwX8NTWKp6JGMRCx9lvEgROflARAk_gv4gwUTAtCrpLeZ0z_1HMV8DdZWQFKfALCPZnO9uPEGCPBYWieYcxOxszAs3afGOBI07tXV_FeOMmRt4DZ-D8v-B2EDPkkzZ1nO0YH42Qm1cG-T1gL_dzsRrG4YLWhQ9iBlPgilThk7DvcqxfJziMIz0v1F8dYvdxXH_itax1BeyPn6AnGLmFhYPlUSj3T9fTmEReY57imwazSMp3hK1gHgRQ1mBVr9FV_U59bW6y7m4JEOofFFBfkGl16QT6f-VCGg9IkYpSNd_fNV1c00zBFotigMybHUJKAwxknb2Ft0MZ5gCNP8qezuEeJwl-nu3oR66KRhDKrZsvM53AlxUAT_FpdpNgLXQF6FPA-qs1_e_F6xRjhzBOiL1RuLr_BRsASaLZaShY_LOC1IcLQ6Da_A0mop4EF50Ni8pYFjtL2GUNVxIejsxnV7_ddMG5WrODIj3wR6QgaUX95V7n4JxIpeTTGOa_ZhxcVihs8DOLf9A1t515BuofnwXAnFvYejKqfXA4hI5IEfE8YNwjajO5k2sYy54nRKwVWj6zyZjtFPwdhGLEMoRFzA8pDrDn_8uMbKPFE7cXCTa-i1Q12aUqca_nKJC-mHU0cbhUNxTBq_I7M0hgtPIhQ-Nl5Wszwa6Tp9i2QA6DGmeub88zGBlzDJjER38PSyeCGrkZ4seArM7O6bj6mY1vhfz2TnA96zonAcPjADMha74p9Ut6_amYtZI0vZvp61cICQ4SxqjYNuaCCTzoOeee4-S7b_7YZNCsG_9HV4Xa4NoozeSz6JSIOiXIKTJjm_hmiqmmPGWdG8eVhpBZGXH550j_OEeWQAOR_bPeMkbUSzREKjfOQjTJHZZuV_2rc25scnhJz6OXXj_0IAsfNazrTuLcc6F5EXKbyY274bdogVVgGBlwbnIexNzdiIU73G9jwfl7qwK-wdqNs7wRoYXok5hGQ4i9U4CplYwIP1lgjxPe4TC49pacJvSGMh67-cogPOwlMj547HlYKyInDSEnD049MOummhiaFrbuFjYPC8WecGZwBpGzGMcjFDcEGc_M6fEFdErrlkzNs_H2N4J4xy1olB-pcJpRK9SsUpmFYfMehFHjLN1nSCRDhjCUrwshU7-GA5bjFR69pRpuWgOSFizvm2KksBI4HLjgo5FZGvb3ZxvBXf-L8S8Cg1KnZ3mOjwDA84CjeYwGw2Flfj2zvvZ01RP_mZkvJMEly2U0FoMvnDVzjqZuA1biyNeTVU5YDjn5GW_reaEg8iLOqa-UBmlPYv2x4Y15RoFYipMqxGrvGhVOvSlWzndxG_QLnpAMoYLqT5TrJO8bsi6VmSHI1Ep2I8QSXDzyJMXXpZKOhB88ixxlt3V2njkPAjd5EAzDX_59ij47Vp_CQhoUvTI89N7XgM-SYNc0EZV25sjNb8jFmLFLvvq_w2T1VykWvtcV_pe0OMN7OwXtitlABPQS_dHZvcdMhk3e1mMcS31iHVW41EvBI--B2JwCZRBFSk2DZb--Xna9WW9f6_vL7_qQsn9_V63NBqpKHUVCD9G6MDsyrFTu-i0h3DQfdneT4eVq6V5DEsWz65mA4NClisdUrQTkQweYWrcPTCzZ1nW2Doj8_a5lIbzkLDVaoS5_gxAuHQXeDLaH_hvwZRDYgsGGQhhHPNjffD6NQADqUNMQLIE9EdzF2_t8W6Y6aT1Cgqjb-VwyF3B79YzwNR7fytnlpnSz9nCgCfsbE7JaY7hbxBOAUVSgMbyAeYgyulbRUp95fV4z2bxMDFEmi5Tg5fSkPD8MDt1hKiCok0u7sLfqobhLYijjgZxTs8a5PQW2nSARVjoU76MVuV21PUWrRW9y-F9WJXm9xwqu1rB1cSW-0S8prJlnTYacwegT-bRiNjIzf-1Ppbm_eK7JFxO4TuiaoyZDlp_kw8K23ZCX0wcXXhtl2UwHkPdXDnJsVCPbq5hR5Ju1QSXsJj8HKDvmeGMORwDUtjt-rpjkQXS1HdkQl7mIQLI2QXc_TfrTGOqSwG7AeWsyRHm8hHou2o07luYKvKkVJZI_2BNTl7p6cvkhVsQTRKQFvOmYuuBOVlaVotKB1AnsPXepUEZvwGm84jjnw3n4BNCB18goT2Yrp7spBka8XwJ8G1Ay5xniTcPJP6EXqBMQy-u3IzUEV4ek2yNiJHMkYi_diPlaTaJaJO97V0R7NLT1qzd6ECmW_zHPwMZivCZFHUlWByvzmbKfKp60TqvGZpGyhVhS5detybuLkwWQawTs8a4pMsTdGZTC2feLdsbNCu07NimqQEJ9_8pj0WYkxEV1C43Bdz0m1u1uBaq4M9vaxKJar4TTLybTcUleSSQqbwcs709AIEf5b9XLf00DHEH7CrUGLDeip_vziJjS4R8CfJpiH0xn6kzUlP3rZ9-SpFwefO1PhmNnXir4E9fUpCxGrTfunGIuimFrEltSLgZO2oZhDKjwoh_lWSjADMvNWRYVV8u1X4kr_6h-SB8jI3Eq_TVUb4gUfvmAKg6nl_TH7g0lRAEcfaARtKbZtlMDbHCEGzSIClNOr8cRuP2sgR194ejfwWj_ZCiasR1ztWoo-YaCXT0R4lvIN_8BrN4kzQPpFEOfQ7Naw0fLOIqYeXh8sk83fW6Lm4n0HwtNqMjktYpxKe_r144yxvXv8l5GwTIpD3E2ddY9F9y311l8GOwZDA2PYoldQfWSmOrnMH-L6hAFw1YFRpMs3pEOtm3GN7J6I4TQk3-kNK1mC7FYE_3cGgIQLeCRH4C1OKZz9-M9LvUwgTPMx15Z9coJxTZGsC6xRnI60EvKuS7oQ9qHAVB-X0fbZTmulC2OTe6ufhaCJv0n5zsIEHM32DSOOLGH7niJKNYblWzbzmT-B6VBAsd5OZpGcXHR3KMk4C2jbZjeyjzHXNN036zX_INoEpi3Q0SfN08BLBdIL2ITWUzd0qMmQqtIVmmkJ6qyKtz8Wpcrnf5yiOY2ZoF11AGAxXiB73I59VD3VxJfI1Inh-4s74UuFNl2w6HKeh3QzTUG5wKr9idluT1Y_MPL0iJxI5HQAPBQg6BEc5_f-dSjJNVtPLn-t4jcslpa_zfH5LDkutYIB3MFkBbKZae7V5E89sboHZdhIKsJDKfutNR0so-v4YEiJ_OFuTcby90hVT4W382idwMRcPMuzdzcD0zHANuTxTNukEyGM4II4RIK4Tugj3Viq3RcTBCVTIqgMJZOmY1lwSXCo6p9eN4qA1sKeZNUccN61j3xcF80LaIjUbaA8lSmgHCBEi1PacJ-GWT_y9EmzkcIuzp998io8CyG671NRYf9_LQ0H8s9VrnaFxLr3X6fwahDJSAuRNoM73jfGgiFfyfBFBOsfyqBpV_dwBus5zH6uqXZaTBYpZm_8vETxA50HuxK1zijErMV4igqNghWWzUHkrI__Oun4j2fT3bnBkT-Ka0VvR4tHh1mqDEfJam5bWZh8Mnj7B9mhenRcTFYKUri75ST-oFD_nejhWRiwlKehPfTHCHfnALZDhdvGogb1DSsZXM63q20_CGr5T7iuWnNZXZqaiEorOB6xsluSRIXyC69tXEGs0NbCNFvZXMK-41fyvul_IBMSZSZoBxXinhKjEzW9kZZ8zajUZRA_6eWmKXYcY45xGcNjJ0oYTQOvnzI6LafTyGHKxIrVv6blSxKqJm5JvAq_M-48gGhItnsT0Y6TRDE5YmSeY75xql5tStVUyg_Fi5wR0Ag_00Y7Q4wAK5C5tMSjpuWMB5X8ufxff7cbe1k_V7LdX0hpe6lmuh-9EyIvcY989WQd0eQmuQvEnfo1O5MKU8BuucVOghp22ygSbLy8KMQeZknI59WnTFzx_FbVZIoJdKPByjrmxsLO-_1n8bkfxGuZc5Dqfg3laOpDWip3Or-909u5JG3dZv-h42psbVx8PyZisevGYr0HQLpL7r1ild-kIpZnlNfW3OaIFzV2Cgvl9K1YeHxa6vq8S5-j42KbPG1yU68VM1GgRO83L5gz7B6fZQnPcJTkNUS8JnGCIJkVl_0BQAx-AkmffBLyADzYmMtR4JWgjMMwZ02nZlFORRCGtELbjMFFV09SNeQRJTjBJP43iZEgfxJfnrGbWAm0z0OeQLH8_w3xR442n8fzvPBLD4qL3wJLy7u9W7b-d8K1HCK8P2H9WxUvdc0heUSZB47rL66c3YDrccQqfOWflfF_1m8X1pDwQZpfZcoe_hhrR6fCr4gYKBnUStxltUu6ZKLY_pM0lfagP4bGMNklG9AqAPGvfb9taTcsSrUJ2liuyAg85aYgHU8ScHCXswM2kBJkF3goCkRnnWl0qB91fi7Q45WVGBLm47B6N0ebqcvVMZpBXSQQKkJs_uDp3LIHkgbwxhzOC1lwClVq-N35mf8JB-8UGIKQr_wg9DLMn3T2bvYBcvlR5HFey7Ex_Qx4LIY3mt2urq0aPRGe8t-rLcgRMJE3Ke3b9dJCva02pUaOcYFdXaKx56osimQCAce0Uv9c4kfDMQUhuUWswoqspcv8f4KHcvSN08SFbSPxz7fBEi-FiUk0i5f4I7RCmXgZP1a48uXJ4xjDBhqT-s76awrAvTyUcs8T-xyWgcBBaKkHBs96agTXKPWMm4PzzuPv6idUiQ2fJo2BtnS8UdxV-jVmQeW2Shl9sgU7ueTkK7WJXe3t0U8Uermvderc="}
+Tool:
+```yaml
+id: call_913a9bdd7a2e44e8a6d2355b62180cd7
+tool: ast_retrieve
+arguments:
+  outline:
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser.rs
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/error.rs
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/root.rs
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/arch.rs
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/hygiene.rs
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/manifest.rs
+    ids:
+    - scan_manifest
+    - read_manifest
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+    ids:
+    - walk
+    - path_attribute
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/collect.rs
+    ids:
+    - impl_name
+    - impl_target
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+    ids:
+    - cargo_source
+    - lives_in_type_namespace
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/files.rs
+    ids:
+    - source_files
+  reason: "Ich prüfe die Testkonventionen, den Manifest-Scanner und wie inherent impls ihrem Typ zugeordnet werden."
+```
+/call call_913a9bdd7a2e44e8a6d2355b62180cd7
+ToolResult:
+```yaml
+id: call_913a9bdd7a2e44e8a6d2355b62180cd7
+result:
+  outline:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser.rs
+      nodes:
+      - id: LHdaxK|L4u5yr
+        excert: mod collect;
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/error.rs
+      nodes:
+      - id: 14YePt|jgk5wH
+        excert: use std::fmt;
+      - id: sy4ltE|B8HyAC
+        excert: "pub const CONFLICTS_FILE: &str = \"name-conflicts.yaml\";"
+      - id: NameConflict
+        excert: "pub struct NameConflict {"
+      - id: Error
+        excert: "pub enum Error {"
+      - id: Result
+        excert: "pub type Result<T> = std::result::Result<T, Error>;"
+      - id: impl_fmt__Display_for_Error
+        excert: "impl fmt::Display for Error {"
+        children:
+        - id: impl_fmt__Display_for_Error.fmt
+          excert: "fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {"
+      - id: impl_std__error__Error_for_Error
+        excert: "impl std::error::Error for Error {"
+      - id: impl_From_std__io__Error__for_Error
+        excert: "impl From<std::io::Error> for Error {"
+        children:
+        - id: impl_From_std__io__Error__for_Error.from
+          excert: "fn from(error: std::io::Error) -> Self {"
+      - id: n5JBbb|x118X8
+        excert: "#[cfg(test)]"
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/root.rs
+      nodes:
+      - id: lY5G43|NGEiyN
+        excert: use super::*;
+      - id: declared
+        excert: "fn declared(name: &str, module: &str, kind: ObjectKind, public: bool) -> Declar…"
+      - id: layout_of
+        excert: "fn layout_of(names: &[(&str, ObjectKind)]) -> Layout {"
+      - id: package_name_prefers_the_manifest
+        excert: "fn package_name_prefers_the_manifest() {"
+      - id: package_name_is_never_empty_or_numeric
+        excert: "fn package_name_is_never_empty_or_numeric() {"
+      - id: lib_adds_the_header_declarations_and_reexports_of_public_objects
+        excert: "fn lib_adds_the_header_declarations_and_reexports_of_public_objects() {"
+      - id: reexports_skip_main_and_type_names_that_equal_a_module
+        excert: "fn reexports_skip_main_and_type_names_that_equal_a_module() {"
+      - id: main_source_imports_the_entry_point
+        excert: "fn main_source_imports_the_entry_point() {"
+      - id: cargo_source_carries_edition_and_dependencies
+        excert: "fn cargo_source_carries_edition_and_dependencies() {"
+      - id: cargo_source_declares_the_binary_when_requested
+        excert: "fn cargo_source_declares_the_binary_when_requested() {"
+      - id: gates_precede_reexports
+        excert: "fn gates_precede_reexports() {"
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/arch.rs
+      nodes:
+      - id: FQ1Xs4|s04Pyc
+        excert: use std::fs;
+      - id: tmp
+        excert: "fn tmp() -> &'static Path {"
+      - id: fresh
+        excert: "fn fresh(name: &str) -> PathBuf {"
+      - id: write
+        excert: "fn write(dir: &Path, relative: &str, text: &str) {"
+      - id: rustir
+        excert: "fn rustir(args: &[&str]) -> Output {"
+      - id: cargo
+        excert: "fn cargo(subcommand: &[&str], crate_dir: &Path) -> Output {"
+      - id: demo_project
+        excert: "fn demo_project(dir: &Path) {"
+      - id: render_demo
+        excert: "fn render_demo(name: &str) -> PathBuf {"
+      - id: rendered
+        excert: "fn rendered() -> &'static Path {"
+      - id: rust_files
+        excert: "fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {"
+      - id: sources
+        excert: "fn sources(src: &Path) -> Vec<PathBuf> {"
+      - id: directories
+        excert: "fn directories(dir: &Path, out: &mut Vec<PathBuf>) {"
+      - id: file_name
+        excert: "fn file_name(path: &Path) -> &str {"
+      - id: is_layer
+        excert: "fn is_layer(name: &str) -> bool {"
+      - id: in_test_dir
+        excert: "fn in_test_dir(path: &Path) -> bool {"
+      - id: is_non_leaf
+        excert: "fn is_non_leaf(path: &Path) -> bool {"
+      - id: is_leaf
+        excert: "fn is_leaf(path: &Path) -> bool {"
+      - id: module_of
+        excert: "fn module_of(src: &Path, file: &Path) -> Vec<String> {"
+      - id: crate_imports
+        excert: "fn crate_imports(text: &str) -> Vec<Vec<String>> {"
+      - id: is_below
+        excert: "fn is_below(target: &[String], own: &[String]) -> bool {"
+      - id: path
+        excert: "fn path(parts: &[&str]) -> Vec<String> {"
+      - id: relative_files
+        excert: "fn relative_files(src: &Path) -> Vec<String> {"
+      - id: the_ordering_rule_only_accepts_lower_layers
+        excert: "fn the_ordering_rule_only_accepts_lower_layers() {"
+      - id: the_demo_is_arranged_topologically_with_exclusive_dependencies_below_their_user
+        excert: fn the_demo_is_arranged_topologically_with_exclusive_dependencies_below_their_u…
+      - id: layers_are_numbered_with_consecutive_letters_in_every_directory
+        excert: "fn layers_are_numbered_with_consecutive_letters_in_every_directory() {"
+      - id: non_leaf_modules_only_declare_and_reexport
+        excert: "fn non_leaf_modules_only_declare_and_reexport() {"
+      - id: tests_live_in_the_test_folder_of_their_module
+        excert: "fn tests_live_in_the_test_folder_of_their_module() {"
+      - id: every_test_has_its_own_isolated_file
+        excert: "fn every_test_has_its_own_isolated_file() {"
+      - id: dependencies_never_point_upwards
+        excert: "fn dependencies_never_point_upwards() {"
+      - id: use_paths_are_direct_and_contain_no_alias_chains
+        excert: "fn use_paths_are_direct_and_contain_no_alias_chains() {"
+      - id: the_rendered_crate_runs_and_passes_its_tests
+        excert: "fn the_rendered_crate_runs_and_passes_its_tests() {"
+      - id: rendering_twice_produces_identical_trees
+        excert: "fn rendering_twice_produces_identical_trees() {"
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/hygiene.rs
+      nodes:
+      - id: 6rDhuO|zwcJ2N
+        excert: use std::fs;
+      - id: src_dir
+        excert: "fn src_dir() -> PathBuf {"
+      - id: rust_files
+        excert: "fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {"
+      - id: all_sources
+        excert: "fn all_sources() -> Vec<PathBuf> {"
+      - id: file_name
+        excert: "fn file_name(path: &Path) -> &str {"
+      - id: in_test_dir
+        excert: "fn in_test_dir(path: &Path) -> bool {"
+      - id: is_non_leaf
+        excert: "fn is_non_leaf(path: &Path) -> bool {"
+      - id: is_leaf
+        excert: "fn is_leaf(path: &Path) -> bool {"
+      - id: layer
+        excert: "fn layer(module: &str) -> Option<u8> {"
+      - id: top_module
+        excert: "fn top_module(path: &Path) -> Option<String> {"
+      - id: sources_are_found
+        excert: "fn sources_are_found() {"
+      - id: non_leaf_modules_only_declare_and_reexport
+        excert: "fn non_leaf_modules_only_declare_and_reexport() {"
+      - id: leaf_modules_declare_their_test_module
+        excert: "fn leaf_modules_declare_their_test_module() {"
+      - id: test_files_belong_to_a_leaf_module
+        excert: "fn test_files_belong_to_a_leaf_module() {"
+      - id: dependencies_point_only_to_lower_layers
+        excert: "fn dependencies_point_only_to_lower_layers() {"
+      - id: no_use_aliases
+        excert: "fn no_use_aliases() {"
+      - id: tests_do_not_depend_on_logging
+        excert: "fn tests_do_not_depend_on_logging() {"
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/manifest.rs
+      nodes:
+      - id: scan_manifest
+        type: ItemFn
+        code: |
+          pub fn scan_manifest(text: &str) -> Manifest {
+              let mut manifest = Manifest::default();
+              let mut section = String::new();
+              for line in text.lines() {
+                  let trimmed = line.trim();
+                  if let Some(header) = trimmed.strip_prefix('[') {
+                      let name = header.trim_start_matches('[').split(']').next();
+                      section = name.unwrap_or_default().trim().to_string();
+                  }
+                  if section == "dependencies" || section.starts_with("dependencies.") {
+                      manifest.dependencies.push_str(line);
+                      manifest.dependencies.push('\n');
+                  } else if section == "package" {
+                      if let Some(name) = quoted_value(trimmed, "name") {
+                          manifest.package = Some(name);
+                      }
+                      if let Some(edition) = quoted_value(trimmed, "edition") {
+                          manifest.edition = Some(edition);
+                      }
+                  }
+              }
+              manifest
+          }
+      - id: read_manifest
+        type: ItemFn
+        code: |
+          pub fn read_manifest(root: &Path) -> Result<Manifest> {
+              let file = root.join("Cargo.toml");
+              if !file.is_file() {
+                  return Ok(Manifest::default());
+              }
+              Ok(scan_manifest(&fs::read_to_string(file)?))
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+      nodes:
+      - id: walk
+        type: ItemFn
+        code: |
+          fn walk(
+              file: &Path,
+              items: &[Item],
+              inherited: &[String],
+              nest: &mut Vec<String>,
+              out: &mut Vec<Declaration>,
+          ) {
+              for item in items {
+                  let Item::Mod(module) = item else { continue };
+                  let mut gates = inherited.to_vec();
+                  gates.extend(cfg_predicates(&module.attrs));
+                  match &module.content {
+                      Some((_, inner)) => {
+                          nest.push(module.ident.to_string());
+                          walk(file, inner, &gates, nest, out);
+                          nest.pop();
+                      }
+                      None => {
+                          out.push(Declaration {
+                              file: file.to_path_buf(),
+                              targets: targets(file, nest, module),
+                              gates,
+                          })
+                      }
+                  }
+              }
+          }
+      - id: path_attribute
+        type: ItemFn
+        code: |
+          fn path_attribute(attrs: &[Attribute]) -> Option<String> {
+              attrs
+                  .iter()
+                  .filter(|attr| attr.path().is_ident("path"))
+                  .find_map(|attr| {
+                      let Meta::NameValue(pair) = &attr.meta else { return None };
+                      let Expr::Lit(literal) = &pair.value else { return None };
+                      match &literal.lit {
+                          Lit::Str(text) => Some(text.value()),
+                          _ => None,
+                      }
+                  })
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/collect.rs
+      nodes:
+      - id: impl_name
+        type: ItemFn
+        code: |
+          fn impl_name(source: &str, block: &ItemImpl) -> String {
+              let target = squash(&span_text(source, block.self_ty.span()));
+              match &block.trait_ {
+                  Some((_, path, _)) => {
+                      format!("impl {} for {target}", squash(& span_text(source, path.span())))
+                  }
+                  None => format!("impl {target}"),
+              }
+          }
+      - id: impl_target
+        type: ItemFn
+        code: |
+          fn impl_target(block: &ItemImpl) -> Option<String> {
+              let name = type_name(&block.self_ty)?;
+              let generic = block.generics.type_params().any(|param| param.ident == name);
+              (!generic).then_some(name)
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+      nodes:
+      - id: cargo_source
+        type: ItemFn
+        code: |
+          pub fn cargo_source(project: &Project, package: &str, binary: bool) -> String {
+              let edition = project.manifest.edition.as_deref().unwrap_or("2021");
+              let mut text = format!(
+                  "{GENERATED_MARK}\n[package]\nname = \"{package}\"\nversion = \"0.1.0\"\nedition = \"{edition}\"\n\n[lib]\npath = \"src/lib.rs\"\n"
+              );
+              if binary {
+                  text.push_str(
+                      &format!("\n[[bin]]\nname = \"{package}\"\npath = \"src/main.rs\"\n"),
+                  );
+              }
+              if !project.manifest.dependencies.trim().is_empty() {
+                  text.push('\n');
+                  text.push_str(&project.manifest.dependencies);
+              }
+              text
+          }
+      - id: lives_in_type_namespace
+        type: ItemFn
+        code: |
+          fn lives_in_type_namespace(kind: ObjectKind) -> bool {
+              matches!(
+                  kind, ObjectKind::Struct | ObjectKind::Enum | ObjectKind::Union |
+                  ObjectKind::Trait | ObjectKind::TypeAlias
+              )
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/files.rs
+      nodes:
+      - id: source_files
+        type: ItemFn
+        code: |
+          pub fn source_files(root: &Path) -> Result<Vec<PathBuf>> {
+              let mut files = Vec::new();
+              walk_dir(root, &mut files)?;
+              files.sort();
+              Ok(files)
+          }
+```
+Result Stats: id=1630514160, total: 39252, in: 3400, out: 396, reason: 102, read: 35456, total: 0
+Thinking:
+**Refactoring path resolution**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c81e33c5087d2b6a83eaa866366ef","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIHoxDIwoAwfMV-ikv2vkMpt1YrvbFXFxMwFXtHYZNXBdLGaeeCuhkeY2sHFgLrL_B4gTeo-LdhkJ8A94eEQzghSmZFRjV6ts7oEViCQwEYUOv1BUBAo8Ir1ppBxODE4PDz0mBeqDQ1vEtSIHamQAE-R-liOxhFga-8Rznb-XyHVuHJMt7I-3I9DpoxpkO52nYxN-ZUfRHH6HL2MISLlD5-_ksBPlfOPuj7AVtk9Guo-iHotjtaiZDIgpm0RVRRDfgeNKUSNaJhkn6Qa3kOZHljw4YVq9AUZcQ52grMd8QuRq0BBs_MUuLaYRlQZTXbynDhC3Fb-JhuV2VHCtz4fo6T6Atxu2uSrMgiHSXrVwY6wKmdyCM7J1aDQkf1lHQr8Q1V6s7qvpicSz--e2OfH0-qcihKEcUeD2W4N3GKKLMG-Ad7PqxDwrlFzwJk89V5AHsTzVEnhzJAAOeF2z2ehZJ3wboWB3hlmKIUQYVNuubCv8H-32Q5ZO2rsDKirjD2tWDRlGuTLpAR-_dOg0wnPAN0VdKm7WY2XgCpFhwBXL3WGTGHhFUeY24-sWe1uCwD9LNP7EP-7ysIkQ3qIebuedL8boySw0_4Yvyl7kFFZdKRIjbxeBSyyMEtgTiIVr-TLuPihTpnURSXoo14k1uaT_ymjn2kYucVbgMAWXkzBB7OvyFkbOtGtiiEVklMPMpJ3OmxUSJcc8a51FI0XEQxmgrcEj0Lp9JClBc-h3356fBQD0cm8WMVIvHlYUGQ5KBGC1BxYl1BglnESYcRcME4HzSkwaLWmG4iAH-WT9JfacO6Lc_xjc16a_UIUxV0CFGV_BgLDJb6H1kD3YtPJ-0O1771i8T0FJcy6bUr13HWDk95I4k-EPowhlyXtm4H_KlWjEAR3zN9l8FQTB9O_v6XiSvEOvcXN_upd7WD3F1ZX8O-1w_RaqDcOx4aIcpLMtec7F-aL7zGGuOOonPC6lQ-Dlyu-kRX0JM_Y6U1AvwksiN22r7N_sxbQ9CGWBZHOPceX60L1js4Pz1kDlgann7c6b0cgtv5y9YCTJz3zahwH3FSX9IaXPiBCLJFzNhTsRtrPWVWtjEJtTPNSM8IpEbrFTPHjkTzmFKFJPEjlpXQAbAFUCsKhpv0BWgV8oJF-UUguhUqhvLOsdM-Y3uXYB1MYuDV5QtAQHtqmw_NUUvBk-hCsc7bx7Sj0txcVZaqO6ZMDEyUrThgezFtJo7NkmOV9r4tZq9NYHPwYv8JW7QJME92iOe9EGw8xSvwNuEUfPlrjuThxiWHwNVKrsF5W6vTZG6H3Ea55tPOXVtFHiMn7J1se9qDpbkjt_OvwL_iWxiQFFVxx1IqErMUbuBupVIsWopoKymw0-2qXJ15IVKz6al-Ba5qUSSZ6dGMjRSTJTN97bO-OLVFxhj8dx1dMDupO7WD-YVa_zjskNOxAZfI9hHTa0xB4HJmU4flU32Fu4mAlCqApGvFfY_YqkRbnUGn-8Pjltp_VnrrfALbs3bFQp4Iosp0ixH5jVKfgftZEfHIZ9eAHpzOkwGd3VsEp0FGtjhvKAd47_Smp-czo3U6R5MvG2HmBzG1zlr8--8jREteTqNCeFDplWTeF-aOcVEVZ6Fxr1YUwsl8r6eKEsKtusB64_Bb3gCthZOFZZs_QYV_HoWUcvmnkztXZlEFXevUDEQNBwSDfqCX002tv7jRZro5UeRvMNarIYtCXhN8OWdNpdYpofnGwL9RJc1Kbv0U3kk0Vuatc7zWa7leK7_HROiKoBwUvax0HmgMQyjIur1MvF4Mdv1evY0hfX6iqD3b2sHTFRxL0AgiVwURo6DjneY8WU6G1E3rlbemPopYqCMNubRQsc7SBLPETwWQPOQ6krdZBP-8e0S7ePOGtOE6sWGcuiPYt3dxArlMSa93B_2EC_4F8NHq6p6PlaOG0mLkK9Bx8qP0bZFt4Kd06D7dYeMNao9fYfvtO_grmctHLXqFDVgd-lLogIgU_fIOJ2XW71e_CSs5dX0_czuRVSXgqZxqCADw9mNhEEJyCeFGzYFnISBC_Wh5jTZ-QgIYxIKcHo1xDin4WWQc2If29NFNTiR59fgAQjtr-lRnd0NhwpvVpnYupjihNa3Qk6t03bomJR5dCsGgI1WbZ5zgfg7fFfjHmA8uDdjA-yfHdqpUtK6hiI2e2OJDe1iyx73ySbJhr5tyqyWZ4nb48xcydcRsIZe_41wwiirn-Ec3npCBydybqO4OgseUMsammCk1Ilb0k5El-Tc1H-xAYFGAJO1B78HASlLVBtk6yNKs5PVW7u11M9eb0lrMpPJV4sUq_8t6bckt_kbHUbFjlQKL0dRKBkCmyHH7XPUhutU34Ctm88f28v_jDSSyygJYrUFfM-89kTo_yNX12elNJVSxdn5f0vh-cu6ddLZSvoOZ1_3ztM5UdQ23T7LxZ6eRj7440s4vG7QBdDYtQHoSEh4GkgfRGZYPiqvk-OqdTUrkrnyqTwzAXDLSNpAkNSo-aMvpEgMivPaPreeWaENcViB0FuN10QuQCr9Lkl_pM2uwg11AMy_l7kmFwJ2fAbJ4wXTP0bALCtxAeWH4-SgGfW2tFyKzUCRDjrlAevr7ot5RaxlSZnrVnUj4absIC8q3HVdirAkcqDeTwG4lcJ2PIS2rs9D0RIe2pmqbB2lXA-vIW9xGq2uRQKoYbGXWB2v64EOPuVJeesbmh2LpcpWErilV-YVDbSeZ3J1Gci2RpqAysmdJfl1VVpwUCFDvQBNMhfZYtUNRhaQd50qcBRq8OaeiTGS-BhrE1bQ4PoOv6VLQ5FnYmNLq3s0Uln0wo8fXIdOoiIfKHBxtVOis2IFmIbtUYlskTX1lGoe6neYdO_tr-xOmxc0sC7bKjYAjW5F4QNl3AwwE9kMSlqtpB3TB_rdLJmGwA4QAGtnNwmn5QvoxUzJRnwO5wqaNdGV5D8ta6mObOLECP-lvbNZRr8Imw0ndptwLalmekbu_QDCXtPwRW9AFPxAV8NY5iKIW2Yu08atLnjhslSyEFhShwzAeg35dulLEXKqTSBijMuJtoleKMhiOrMQFCBGx9WtcOdzdHPBiuIeOtYm6iHzL0_4slJEt-AV_z8MUqYTZtSBHwSZLwnQ_QEJo-9EUIiAzveidrjoyIX-gJa9TViW-7PKeY4aQdGUtsgdQCSgvK5DkwpqGi465bRVMK-LEGCQIm4XQBkq296aZuRLBCC-blw5H2DQcJhyHvT5PhDbQdMTN25MrAoGwPHGpORv4PgVbaKrT7fsMW9V0_AgIIkDZGdL7UV5xznVH1V-HzcqEuJ4Nz0MjzJnstGwqMaUx1AZlCzVUJx5T8jWUnKvNFKa89ZsEBwIONJBFrHUuyB8SxaWOed377gsBB3zeyf-3r72inBfSRuSPnIBE9B25b5jNpQEm-CaeN8FLpxLpwhMXkY-15FhBYWytTybmpoDsiMiVu1U1FCw0EyOVC559_oMRLC0Y6X8guYqEaBXFa9fcLPFdWFGY8ZZ8hhYcGUPry4SU94GfrvaGTJNX7psRQlBBmDxD7rZw4HALhA78b3Kfev9vq2vxjnVmBWjjbQNowo6Zzh4PBdGCvoqqx7g1w7otQrV-Lr-ppBXZ5njYWxBMDIUwNi-baXQZE_ZHxyP5WXUERsydcFwhlCfAtUMcmqxwp2L3T-Fs8v76Jj-kisizF4wttzemfZP-USAXLiaWccrK1AXZ8kuxI5p8gn1DM7yFrb0DIRHTFTgx_s-3HE7VWXom1MfVfHOwWFajQC4nEKwMDnFFH5bb9LGCvKrUurw4M69x5JbsLPbOKuqyt9iyaO98CAJ01nX7I-bfB2w8FKrF9p1W8iZ51uXQua4QFLKnQ5Ir1NW9X9kPk04WfnrdAzshm3sSeKxGwQb_55CAebXh5e7QbNKsisPaTPfIjqaU2Il858tbb_Lhq_OK6-MkSEADtyITwUy9EgBrDuSEhVAQOm39_0KB5BNES2QNU03JQcf8X2xXY1dXKTwqT80h8e-9gKc-EKQ7czgaOZvXapcJfcyI-HTj2gsvcR7WhkhV-Fb3mQEm0m_rXgGJ54PRxckLbWxfzA9ZeYx_vHYDxe__Ifr0veXMBTeD4gish7yChpRHs0lQjcQF0LAshQzb6neHQ1saimU78xj6VKkcpfSA92ysNm2BAOc2zMd4XIbi_naySvWGxAASF4IMs8Tkp2sgY86t7N9K3a0RaPVWw5dAqbzQKaLvc-VC133kDNwgFTVlYzB05nxP9JoYz5iU1-u97gFoiBTeJbXIdmKlmE4iAjPc68phc092_1kqcwF4qQKxW1mfng9gjYugjwRJMlAiJnaVPQkVfjcNY-tFurY9NqQ8pfaq7zZT5812wMp_Ia1L6DMoAaOiRms5NMY06CmNThOmNDDkXE_IHPzoZWMsZV3OxlcFs55WX85w_slgwS7O_8PV2XTTS8I2wNWEAGjTA5SEllee5TQ3dFwdNharJlDeTpIqS_kKDCjei-6UuZrRILcXU-dkf_KVcWZSnO47vY_T-pGOKpMmJ0AWaB6pvoeRPXJERMCUmofplFw9nJByNYReobYYE-QOBPhD-DJdm05hIGo0BkRCB0sgocn_EY6tVBS5M3QThg3w1Z6XyzY4YomRqOenmBAPxxfLKmzB7_28ganUX37PIejI7JTsi15s-xwoZ4swFBBJk-wMN1Nhif1-yBLs4Pp1MMiUbVHkvgpv0gq2MbOffYrkWAOwzb4StJIbhpQ7nQLtaLGKyxYBa8bQ6T67pSKav_Tolm4mzU0578YdcR8KkSeX5f_XDF7Bziw65EG91MWIkgNk4uTBuleMQFmP4hC4Y8gcdQdnMVwNoFUE89x5GpIGQ4JL6LAbmYkMny46fvtliNMq43ZQEhlyTOnMagy92O333MihK14Zx1D-gNlZk9ANqhSF4C84rIxWnlSjOgV3NWxaS07UNEMcJnf4DzcEQjIdAuRvG2ZICQ2oEEPijh5DqKRGChRqpSW3upUjoozEQp6lGulkCWsUEYM_zZfjy92rOgV007mc_0vdiTX69AqzEI29v4k3ohSl2npp8ccRuws8uA4vyMINab1m7TmaNiObQRnDqkHaIGWRisgBLv0-4x-YeF2R89D2yi8ERz4PnrNxcgDLbqh2ENy5uJwWQVh_p4jyDmKRg37a59yKQrO3k6fYwIO4AQMzGm9rFTOC5PzztRV5Vyy9XiuQh1xRRfHf4Rk_riE_t0MpbqHzSHCGhQgweW2ExOUsjM_dZVjRakNbwWkv1MnUrS8ARfRwspcyx-MoJLSy7f02GKG8AmvDkWRb9P9hiWdrCWgToHfdbKaUTqXJdsodoKRGuzrgLPqlGtL3-7Q-ZaIlRZzQ43GZpTFd6q2RmxkFjWOsiJoFQkj9bqtZwzdE8uDHmEgKCL3TVhtOdKSEAguROvdHZKxgtrTJcm0fjw8HPTzEVi8zmxA=="}
+Tool:
+```yaml
+id: call_500b435c0cb249d690c3ef1bc4f059e6
+tool: ast_retrieve
+arguments:
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser.rs
+    node_type: import|mod
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/files.rs
+    name: walk_dir
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/error.rs
+    ids:
+    - Error
+    - impl_fmt__Display_for_Error.fmt
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/root.rs
+    ids:
+    - lib_adds_the_header_declarations_and_reexports_of_public_objects
+    - reexports_skip_main_and_type_names_that_equal_a_module
+    - gates_precede_reexports
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/collect.rs
+    ids:
+    - collect_items
+    - Member
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/arch.rs
+    ids:
+    - demo_project
+    - non_leaf_modules_only_declare_and_reexport
+  reason: Ich prüfe die Schnittstellen für eine kleine Pfadauflösung sowie die gezielt anzupassenden Render-Regressionstests.
+```
+/call call_500b435c0cb249d690c3ef1bc4f059e6
+ToolResult:
+```yaml
+id: call_500b435c0cb249d690c3ef1bc4f059e6
+result:
+  find:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser.rs
+      nodes:
+      - id: LHdaxK|L4u5yr
+        type: ImportGroup
+        code: |
+          mod collect;
+          mod dependencies;
+          mod edges;
+          mod files;
+          mod gates;
+          mod manifest;
+          mod project;
+          mod source;
+          pub use edges::load_edges;
+          pub use project::parse_project;
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/files.rs
+      nodes:
+      - id: walk_dir
+        code: |
+          fn walk_dir(dir: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
+              for entry in fs::read_dir(dir)? {
+                  let path = entry?.path();
+                  if path.is_dir() {
+                      if !is_skipped_dir(&path) {
+                          walk_dir(&path, out)?;
+                      }
+                  } else if path.extension().is_some_and(|extension| extension == "rs") {
+                      out.push(path);
+                  }
+              }
+              Ok(())
+          }
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/error.rs
+      nodes:
+      - id: Error
+        type: ItemEnum
+        code: |
+          #[derive(Debug, PartialEq, Eq)]
+          pub enum Error {
+              Usage(String),
+              NotFound(PathBuf),
+              Io(String),
+              Parse { path: PathBuf, message: String },
+              NameConflicts(Vec<NameConflict>),
+              TargetNotEmpty(PathBuf),
+          }
+      - id: impl_fmt__Display_for_Error.fmt
+        type: ImplItemFn
+        code: |2
+              fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                  match self {
+                      Error::Usage(message) => write!(f, "usage error: {message}"),
+                      Error::NotFound(path) => write!(f, "not found: {}", path.display()),
+                      Error::Io(message) => write!(f, "io error: {message}"),
+                      Error::Parse { path, message } => {
+                          write!(f, "parse error in {}: {message}", path.display())
+                      }
+                      Error::NameConflicts(conflicts) => {
+                          write!(f, "{} name conflict(s), see {CONFLICTS_FILE}", conflicts.len())
+                      }
+                      Error::TargetNotEmpty(path) => {
+                          write!(f, "target directory is not empty: {}", path.display())
+                      }
+                  }
+              }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/root.rs
+      nodes:
+      - id: lib_adds_the_header_declarations_and_reexports_of_public_objects
+        type: ItemFn
+        code: |
+          #[test]
+          fn lib_adds_the_header_declarations_and_reexports_of_public_objects() {
+              let layout = layout_of(
+                  &[
+                      ("Alpha", ObjectKind::Struct),
+                      ("run", ObjectKind::Function),
+                      ("shout", ObjectKind::Macro),
+                  ],
+              );
+              let text = lib_source(
+                  "#[macro_use]\npub(crate) mod a;\n",
+                  &[
+                      declared("Alpha", "a::alpha", ObjectKind::Struct, true),
+                      declared("run", "a::run", ObjectKind::Function, false),
+                      declared("shout", "a::shout", ObjectKind::Macro, true),
+                  ],
+                  &layout,
+              );
+              assert_eq!(
+                  text,
+                  "#![allow(unused_imports)]\n\n#[macro_use]\npub(crate) mod a;\n\npub use a::alpha::Alpha;\n"
+              );
+          }
+      - id: reexports_skip_main_and_type_names_that_equal_a_module
+        type: ItemFn
+        code: |
+          #[test]
+          fn reexports_skip_main_and_type_names_that_equal_a_module() {
+              let layout = layout_of(
+                  &[
+                      ("foo", ObjectKind::TypeAlias),
+                      ("Foo", ObjectKind::Struct),
+                      ("main", ObjectKind::Function),
+                      ("b", ObjectKind::Struct),
+                  ],
+              );
+              let text = lib_source(
+                  "",
+                  &[
+                      declared("Foo", "a::foo", ObjectKind::Struct, true),
+                      declared("foo", "a::foo_type", ObjectKind::TypeAlias, true),
+                      declared("main", "a::main_", ObjectKind::Function, true),
+                      declared("b", "a::b_", ObjectKind::Struct, true),
+                  ],
+                  &layout,
+              );
+              assert!(text.contains("pub use a::foo::Foo;"));
+              assert!(! text.contains("pub use a::foo_type::foo;"));
+              assert!(! text.contains("pub use a::main_::main;"));
+              assert!(! text.contains("pub use a::b_::b;"));
+          }
+      - id: gates_precede_reexports
+        type: ItemFn
+        code: |
+          #[test]
+          fn gates_precede_reexports() {
+              let layout = layout_of(&[("Alpha", ObjectKind::Struct)]);
+              let mut item = declared("Alpha", "a::alpha", ObjectKind::Struct, true);
+              item.gate = Some("unix".into());
+              assert_eq!(
+                  lib_source("pub mod a;\n", & [item], & layout),
+                  "#![allow(unused_imports)]\n\npub mod a;\n\n#[cfg(unix)]\npub use a::alpha::Alpha;\n"
+              );
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/collect.rs
+      nodes:
+      - id: collect_items
+        type: ItemFn
+        code: |
+          pub fn collect_items(file: &Path, source: &str, items: &[Item], out: &mut Collected) {
+              let gates = out.file_gates.get(file).cloned().unwrap_or_default();
+              let scope = Scope { gates };
+              collect_scoped(file, source, items, &scope, out);
+          }
+      - id: Member
+        type: ItemStruct
+        code: |
+          #[derive(Debug, Clone)]
+          pub struct Member {
+              pub name: String,
+              pub owner: String,
+              pub ident: String,
+              pub target: Option<String>,
+              pub inherent: bool,
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/arch.rs
+      nodes:
+      - id: demo_project
+        type: ItemFn
+        code: |
+          fn demo_project(dir: &Path) {
+              let files = [
+                  (
+                      "Cargo.toml",
+                      "[package]\nname = \"arch-demo\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+                  ),
+                  (
+                      "src/lib.rs",
+                      "#[macro_use]\nmod macros;\nmod base;\nmod helper;\nmod mid;\npub mod top;\n",
+                  ),
+                  (
+                      "src/macros.rs",
+                      "macro_rules! twice {\n    ($x:expr) => {\n        $x * 2\n    };\n}\n",
+                  ),
+                  ("src/base.rs", "pub fn base() -> u32 {\n    1\n}\n"),
+                  ("src/helper.rs", "pub fn helper() -> u32 {\n    twice!(5)\n}\n"),
+                  (
+                      "src/mid.rs",
+                      "use crate::base::base;\n\npub fn mid() -> u32 {\n    base() + 1\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn mid_adds_one() {\n        assert_eq!(mid(), 2);\n    }\n}\n",
+                  ),
+                  (
+                      "src/top.rs",
+                      "use crate::base::base;\nuse crate::helper::helper;\nuse crate::mid::mid;\n\npub fn top() -> u32 {\n    mid() + helper() + base()\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn top_sums_all_parts() {\n        assert_eq!(top(), 13);\n    }\n}\n",
+                  ),
+                  (
+                      "src/main.rs",
+                      "use arch_demo::top::top;\n\nfn main() {\n    println!(\"{}\", top());\n}\n",
+                  ),
+              ];
+              for (relative, text) in files {
+                  write(dir, relative, text);
+              }
+          }
+      - id: non_leaf_modules_only_declare_and_reexport
+        type: ItemFn
+        code: |
+          #[test]
+          fn non_leaf_modules_only_declare_and_reexport() {
+              let src = rendered().join("src");
+              for file in sources(&src).iter().filter(|file| is_non_leaf(file)) {
+                  let text = fs::read_to_string(file).unwrap();
+                  for line in text.lines().map(str::trim).filter(|line| !line.is_empty()) {
+                      let declaration = ["mod ", "pub mod ", "pub(crate) mod ", "use ", "pub use "]
+                          .iter()
+                          .any(|start| line.starts_with(start)) && line.ends_with(';');
+                      let attribute = line.starts_with("#[") && line.ends_with(']')
+                          || line.starts_with("#![") && line.ends_with(']');
+                      assert!(
+                          declaration || attribute, "{}: unexpected line {line}", file.display()
+                      );
+                  }
+              }
+          }
+```
+Result Stats: id=415146915, total: 41899, in: 2835, out: 280, reason: 94, read: 38784, total: 0
+Thinking:
+**Updating arch fixture syntax**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c81ed7bc487d2a10609aeb3c520a3","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIH1nwWyrjk-Y0UsHBY7gKI18RV4V8c5D0UtuXowNfGOIanRO4KsSHgnvkvHEc2SkwjcWgOO7gqXECjotsT1eeIkR0OkULgIRTG5bCgv02_1pcyy1v7cAzPdqQL9kBFTrNPZhlka-PSVaXEDXlQiTbVeHgfSHhSwL94xpGnSnaH_YoBKhsU5IFV2WO5u3zrDJ8aGkSEPOW_xnoNf1jUZeGx4CrOEacdjww3DZvxiT0KW2AA2Hn4CnXK015WXyVAPbL6xwKkuNXmJeTyY0n7QF0a3zOHE_F1-nDXzFtgrSrtRdmRbSoEkN-cU8K3HPyv9hIY0w98ya8ZNmrmMF6GxkMO1DAKqV8Qmc2OkFNwI5q6gGe1m5rsb6VoxwwppCrS9imyLizA14ClQAtpeVhAmHjvKFp13aKT0hP5iDfOQJLUbeksah9acz26Fuq3xX2bPpD5JGvYpjVZMQ8DvTV4QoRvskxhzQszKQ1HvGCyRqr1fgx3VAtPxXSVlCx2lgWFqGZ1mhF8xLOwM7HFw0AgPGVUbplxQBYtBbGZ-i8TVHDh5CRjlUAJsgv3Kivvfsf1SMHl08rhUfBHPqDHc7v5DT7178wbnLAH9qoIjEzp7npECxlQ8yGFirh3nTUCePPr-5f7YYbL6JB71WOiggj4C6kYEaOuobC59ldZvkDc8XGbjhnjnV8lnrbQgrb9uaLAYuND2wIFmBaP4OliqH1yO6ukgxE1iFPlbA-KnqhSwJzOd0s7lOMJ1WlvW6b5tgaC5x3Sfrn6mPc2qzvb-gWoWz5XuWUS5h4vajZu3roGL5QniVKP4ltMS1E-DEYNA7vUZQWQ9XTOr2i9ag9Rnr4n02-QsSxdWYmylw03lzHgvbaZ2ejvbpM3xyuUdi_25b-m-GTAcYRCi9dL0kiS6rNKuR9oVepb1hAZCJjVm3-ovXAQcEG0ptUUh_uZUO8GP0xjUjIocNMZoPVZmzc3aNBfHHwwEhQQ_zq9uI4Rq8KeZIS4IBwnVSlOcIn6HCnKObV-SdkOE6jocKdK7viVuBesQa-W4jamE_AqPAIf4X2H-cmI_xEmsgGKmJe1fYuth9ZNnDii88T44elhDe5bgBh3SO0hvsK7jtLE_LmztzkdZZgZ0bujmUxrb9ar6oQijWO1iDpvUAgYbxM2rbMXPwEz2qDB5hYEMac7o1GgHjnOMYxM3n-0-N3vhhuiXz6LCfwUun6e_gOfR5IY-A0McIbtpB6qXe6lFjm7xLG73MGQF5wjlEDG6_lu-yclAU5VW7fQvQCW0hhCUMKHxxgcAg7IbebmeQec6UOoIzVJVZzGMAaz-r-DB3mb87t50g7hTllB-MyLiVjd8lr-G78HBLwPfmqd_ukrJz4PC9G8s5Nr1exaAtBQlu1VkNRlTAaVQFZeRHPmM8xE7dxspMGNP_-_N-abCyqgBBPMLK0Vj2aSiZTKo7QSvdjPuQI1ZNXNJTP1QPHKQ7umfdkv7Q66snbuGyuBc43XLZRnxqtb0rEYXup7GPtoc_1oZBlBc63XGqk7Earn297B9M0iLHFXrCAoI3yoaUEFS91w1di21kWg7zyaffir4YWOKXkzQZxieo5nGqxPWvUSzUUhDcPXD6NdM68EYUXFAux-dRmchv4MdUHJlmIBMrdmxrsGeAYy6qPWJa7nyau7aSiSTVn6lrTr0pVShCG4wgyWrNgqqzFVEEflJaCBfHAc6Z8WHIdNI4ULJh7Xjp7Gk5u-ZgeaRZeVjGZIUNKa5l3QJEIlKoxO53qBdf17tG7FTlOEfAEnJ1vtoNkHPmTxFuOSdOsO_hPI6VUUk8PDpsKiWYd-cwjNR5GKmKCvyJK2xO-eZWZVfRwAbK18Su_MnEW7plMcYcF8HZ5_bJJZ-BWTPgzUWu2UQ6-XEfwOl4QXoV5Tor0EfonenSWiaD__yU_F3HXaPCoVWrLEjQ3CR6glO8WWH8Du0epPUnxgaDnRxFEsJfwFrlHj4s7bvwq5l5GFq2dz1t92quYW2yBnkll7EzWTxGg-GmTig-vYI3h_NvpS7gffX0tWvmRcQBmfMezVo7jq5gQ-2i5PgERQdKJpnMWAeOV3AtLrjANLcMWvD_VVT-hAZ5LCJca6J6QS6v2cZIJ-9wE94DPxoThggBDIqoccgIG-vcWUpPrDii6JbMeA4gudCmsm_kczK333AxsSKvrQGrZXO8sZw34nWNaJ4xKVBxfewBUaazL2A9-3qCUhskWdHadkIx6rmSll8WqFmnBlJcN_JDh_MY2pjCqofk_ej3noLzHoIhx-7osl8dXzzE5K5acjrQPwmnggh_7OwI3h4xjQkxoYdf56Uxax6xafil24X3HhUbcjQ5ikpMiY_zwuliYbXsf0GTlr4hPp5NLfbxMnBIwAkY2SXH0-uvTIN8yKjTB9XxjBecegtP-wzXxlW73Rf4V7Asiej9H8MeYk3W9fHNjMX4CsgST4TGI-aVhR-u_jdKnMrFkan51xIM3JqNm9b3hcS0FIby35FaJ80-A-gr3KErXYhMIubU6vOQ4a2VHROm9ueW9MyCPsZrGwHuVeIIr_1vHcQ5D4PfxBMNEH9xYmfarAN3686_5-cykRxbqptxqgvXG7jtouOy7mygCbGYJcFKwBIN5Gf4hEYBiAd6plFGMmXrKepqWTsvG_XU2mN3p0_EgLWcxcmU5bx-Cf0wqmnDGaeft6iXHrf597PNpx3xQg_C9vWogxQeoJiN54M3pj7V_fWpKpcJueGpDgixyoqbSouIWRMlKa-dsebSDISWcZpHtFbYJoxrVvA3tcLvIl-U8j1BheorddIYv-5NSBWuqhDHcoK1iZbpBG-xS5Uey3DTB1r2FrHFxGJZtGhubvyt6-afOpZl2OYAtBixrg7BC5LoOY-_BkiHuHuUzXWQv0tWeIGHL75Ns72NrRDsos3KBtN2ReQ_ESwNLS-3HTBsWHvixelVx8Mh7b4jdBnc6ZzA9wJ2-76SDv32962ZyvDwwblRitpEo1g1CZMYwBtSQ_CW2d-z3gJkJgNZnr8s8NSa92X99rNwgZBZ1w0nk0LXzqnKby_qKk2JNHaOMh1XNMfPJVOOaGeBlZFWfBQmjh7IBDxMysbzl8T7hT9_0wDj4zUikPYSz2dJMqhI0dqNrDSm3-00OKVOuG8QSHCIDz9CnyGdT-pxaQMdGy13KkOHPWcQtliLSgfjtmvk1QjH-C2hd89zf6ZCvLvn3e_eqWnWoTeAhqctn7QTCYfSG4xoffvOPXTnk6OHwDbW_bz2ogd0E-OkzYifpbRsJGAef8amYEPD1_BmfGfRMQUkUXcrVHFMAd60srJGUrmlx1alCGnq6dAbkFErJM5S_O_Whp2JMvmAmg0g78hgwW__Y1sMC6H-AKL88aL40S2jV7701U0PPHYENo39-Wt65oY_OltnTbQw9xU8tVHs4kYdfQ3kLZ-Nv--XJO-gPUGegkc4Hh802i7QuZ9knb1BgFH6vqUR0OifjOxHbfpWmuKBS3A9ZHmupLnx4QS95ZpufAeegQy5kbz2pGyQVIBjizFtrSUwPxTKCDHoP2yCk_ub61wYhAXY8L40_JvGB02fFmIz3qX5BaND32UdXFnnt7aNIP0SQc13xOu8O5BxLsg88klRx0Vx5aO3WT4mCPznFiFOghtQvkkI038ncH9QK49DeIpe2X7uFAfWmbNiRMlklGMZ0glgOdy3KiN2nBXISlVPqlyBLB711B6-P7rzNYGIEKIXBYWfowGiMRc91h0b5MqY6nNJE1p-Y2S3TNOPGZSliqvqw2gaiv1gmq0ownA7OEspLtVv0qZkNBW40I_1P3YsWXFa1VCc5XiH1ysIko9ABsNnxgjKqPWs43U1UGVsuUikKIg4uIsM16fP7OZb9lRWtWiTe5OB5H4nEZ7BdAknPCDU-WRO6uIqz6EZRmwXyUCOOzxpeJHNtbl16qmI9JJ_iGffAapODKRhJCO2dlcGjq8tx3oe0LChGLh7ehxGe0azPkvwuMCZGagK_lZq2C4DH-2_LRDMZqvZ9xzbadb-KSGb-dp94hmF3Swe9as5vn2v9-7UWmIPRpsrAaYc6B-W3cKuhQvviPAwdN7E_B8PP653eUljNHkw2xEkOhntqR_E4vxZOMGZCx2KcxFU3ATj0_yQt3bJjlh8MTa2VG0qD9SqdXzFKtVHLMgAgFoAnCGffuJNzorYZbOPhx_8iuXi_W64Qq5XFOlYhjQ-0TXB8o8IkQvfJSD6wP8miItMd79EmoaQh_D4NsxijW9lCFiLuH0VPbOF_MiIslynhKVbpd0S78sPl6HeNp1zDALP-G6bnVlxvz-Q0Ag1bIG1IGk49PFiJYR2KZTIEiKoEf6WEOJ07cyaS8NUfpEUknGzKPUJAhlRUGhyoREZn95IU8cNrDNAW9hkqqJkXWOcBQSA57iEEYjMM6_5I0dGLcqXBLvl38bYzgXhYyyI7XAaqGGKUxyzkhNGeoQAGbPwRKFjjeIyj_o8rtfdY1j0C9gsxHVYNEjj1Uq_0OcmNt1C_kWvh2m5m-WH_se6efQqThbPKXE0T6qgK5p90J3jOEuqVxY-TQBFYUXNO5i4kSp99MDNKF0hn6CL91sC_hyhpYfUQ96j1YHxlUeBJ9zgLYz-6YRIYTR_TvsZOjCHn-1cECjphWKLLnSYj7Sk1RFAV7HJAp0Z_-uShtYHGZ8GiU3ZOlCxMrPGpVePYRj5_AZbK7in4mXpkFtdR1E0npTZF9-ElqaF-PE4eIDe0w02QmLDUbApSYPu0MSx8Lt0dGbytuzK6gFoVSWVd6iWSbqBdq7UMZR56tHew7n84Q_Ke1WW-09O7cRMr_8QPrFEXQeI8sB2zN9etLT1UYgOY9PIwxQYvNJXwaIMfCE7nhqRWEcl6LVKlYN7xDMOEXCgY9nZNtTkAFR-AUMBaD_YfkzGOOyTf64tGDchRMNKQnF4OFuGdvZEe-npcHNOVJDDyWlUqo6c6KBm-ofdU_oMXICGFNFWeOCVGDw2L-bTZfFJGGez5pvjdnWfMlKmdhP6HgDr9GfYpMdGF50Rq7PyMiEdY8I1rJJUaPfXVIEFxtLFpmvLpZvoQ4bYm6ITmNYh4mXS_nwZXZIeh3ildGCWg5ZGF4_Nc5H7bQj1kspIMVti1YBCQl7D1ie53xB965zctnEhwmABKK2tuWm4utznrjrOhtF0R0ih4smX5MEMymKlUUj9eB6sqwKAKbWQewqQU3QtNzpMtouuaLDFsiEoKCabp_47uP5aTGHgaTYPURImCnKr0awV22RONBlCS6hsecW7DE="}
+Tool:
+```yaml
+id: call_3516ebed2ef04ab2b098856dd1bbf858
+tool: ast_retrieve
+arguments:
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/files.rs
+    name: is_skipped_dir
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests
+    pattern: "pub mod |Project \\{|Manifest \\{|is_module_name|fn main\\(\\)"
+    file_include_mask:
+    - '*.rs'
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    limit: 50
+  reason: "Ich sehe nach, welche Fixtures öffentliche Module oder synthetische `main`-Objekte voraussetzen und wie der Dateiscan Consumer ausschließt."
+```
+/call call_3516ebed2ef04ab2b098856dd1bbf858
+ToolResult:
+```yaml
+id: call_3516ebed2ef04ab2b098856dd1bbf858
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src
+      - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests
+      matches:
+      - path: lib.rs
+        matches:
+        - pub mod cli;
+        - pub mod emit;
+        - pub mod error;
+        - pub mod ir;
+        - pub mod parser;
+        - pub mod transform;
+      - path: main.rs
+        matches:
+        - "fn main() {"
+      - path: emit/assemble.rs
+        matches:
+        - "pub fn assemble(project: &Project) -> Project {"
+      - path: emit/layout.rs
+        matches:
+        - "pub fn is_module_name(&self, name: &str) -> bool {"
+      - path: emit/root.rs
+        matches:
+        - '&& !(lives_in_type_namespace(item.kind) && layout.is_module_name(&item.name))'
+      - path: emit/test/assemble.rs
+        matches:
+        - "fn project(objects: Vec<Object>, members: &[(&str, &str)]) -> Project {"
+        - "fn inherent() -> Project {"
+        - "fn trait_impl() -> Project {"
+      - path: emit/test/declare.rs
+        matches:
+        - "assert_eq!(module_declarations(&[item(\"api\", true, false, None)]), \"pub mod api;\\n\");"
+        - "\"#[cfg(unix)]\\n#[macro_use]\\npub mod shout;\\n\""
+      - path: emit/test/fold.rs
+        matches:
+        - "fn project(objects: Vec<Object>) -> Project {"
+        - "stays_separate(object(\"main\", ObjectKind::Function, \"fn main() {}\", &[]), None);"
+      - path: emit/test/imports.rs
+        matches:
+        - "fn project(objects: Vec<Object>) -> Project {"
+      - path: emit/test/layout.rs
+        matches:
+        - assert!(layout.is_module_name("foo"));
+        - assert!(layout.is_module_name("a"));
+        - assert!(! layout.is_module_name("Foo"));
+      - path: emit/test/module.rs
+        matches:
+        - "let objects = vec![object(\"main\", ObjectKind::Function, \"fn main() {}\", & [])];"
+        - "assert_eq!(rendered.text, \"pub fn main() {}\\n\");"
+      - path: emit/test/root.rs
+        matches:
+        - "lib_source(\"pub mod a;\\n\", & [item], & layout),"
+        - "\"#![allow(unused_imports)]\\n\\npub mod a;\\n\\n#[cfg(unix)]\\npub use a::alpha::Alpha;\\n\""
+      - path: emit/test/tree.rs
+        matches:
+        - "fn sample() -> Project {"
+        - "(\"main\", ObjectKind::Function, \"fn main() {}\", vec![]),"
+        - "assert_eq!(read(\"a/main_.rs\"), \"pub fn main() {}\\n\");"
+        - "assert_eq!(read(\"a/mod.rs\"), \"pub(crate) mod alpha;\\npub mod main_;\\n\");"
+        - ") -> Project {"
+        - assert!(lib.contains("pub mod a;\n"));
+      - path: emit/test/visibility.rs
+        matches:
+        - "assert_eq!(expose(\"fn main() {}\", Exposure::Public), \"pub fn main() {}\");"
+        - "assert_eq!(expose(\"pub(crate) fn main() {}\", Exposure::Public), \"pub fn main() {}\");"
+      - path: ir/model.rs
+        matches:
+        - "pub struct Manifest {"
+        - "pub struct Project {"
+        - "impl Project {"
+      - path: parser/manifest.rs
+        matches:
+        - "pub fn scan_manifest(text: &str) -> Manifest {"
+      - path: parser/test/collect.rs
+        matches:
+        - "let collected = collect(\"mod a; pub mod b { fn f() {} } #[cfg(test)] mod tests;\");"
+      - path: parser/test/edges.rs
+        matches:
+        - "fn project_with(names: &[(&str, &[&str])]) -> Project {"
+      - path: transform/test/pipeline.rs
+        matches:
+        - "fn project() -> Project {"
+      - path: arch.rs
+        matches:
+        - "\"#[macro_use]\\nmod macros;\\nmod base;\\nmod helper;\\nmod mid;\\npub mod top;\\n\","
+        - "\"use arch_demo::top::top;\\n\\nfn main() {\\n    println!(\\\"{}\\\", top());\\n}\\n\","
+        - "let declaration = [\"mod \", \"pub mod \", \"pub(crate) mod \", \"use \", \"pub use \"]"
+      - path: hygiene.rs
+        matches:
+        - '|| ((line.starts_with("mod ") || line.starts_with("pub mod ")'
+      - path: render.rs
+        matches:
+        - "\"pub mod model;\\npub mod shapes;\\nmod util;\\n#[macro_use]\\nmod macros;\\npub use model::Shape;\\n\","
+        - "\"use demo_app::shapes::describe;\\nuse demo_app::Shape;\\n\\nfn main() {\\n    let shape = Shape::new(\\\"tri\\\", 3);\\n    println!(\\\"{}\\\", describe(&shape));\\n    println!(\\\"{}\\\", demo_app::shapes::Kind::Square as u8);\\n}\\n\","
+  find:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/files.rs
+      nodes:
+      - id: is_skipped_dir
+        code: |
+          fn is_skipped_dir(path: &Path) -> bool {
+              let name = path.file_name().and_then(|n| n.to_str()).unwrap_or_default();
+              name.starts_with('.') || name == "target" || path.join("Cargo.toml").is_file()
+          }
+```
+Result Stats: id=1758271594, total: 43721, in: 1252, out: 613, reason: 346, read: 41856, total: 0
+Thinking:
+**Inspecting parser tests**
+Thinking:
+**Inspecting render tests**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c81f7e0b487d297cfe43bd8e4d14b","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrHIIAR49sSYoUsJL0g-8pSdjgyCDaGO4PgQPqpWuDK0VAvHxk1r9N1cBaa_NP3UkB2QcEtETlqtqHvsUgScZ1xXnMTad7EYvkmd_JC4Va3O_ydTVtKkxC3hfwqyJpcTlq2ztuvfMPgB3miAVdc4c-6WitNVbJiRtn-6siJQ-BwXiarCWy2xPN-YNsz8u0_Fp0uKWOPo173PFN19J3M1S0XvGoaabAM8rv95MlSEkDrJTBw4uim51wF-W_I1frBprbimIkcjsi3oQAvXfQLnVMrCF12q9NDKAdUvtNfmI8txRm7L4B0Sdsu8Mn7ddM_DiKykxlZ2-ZAKHaG65O1Nmgnpy8S0ol0ibMAsrV_WvoJrT-BdUfQUEMTR0qT4tRUBqT28Ie_JB8ePpWZOby5dLWkryPWecisyvC0pHxBnO7CycbTMzW7HvDWnOOV7FUGzKgHfeNKvDanBkXWvygB6GwvyBvtzNoRPdZIH9hAI9CDmwezoV9oNs8WaQZL36-q_0jrwCBVPfBKQ5KQDTgFj6IsJJdMzveRJUrBiuq4QsOUpJJoUh5asDu0bCOltIqUbPzDYZb1IMmjPJv_uAMuiX3x4w3OmKMQXji5aDV7K86sfkY71mtjB__C9sgo4CB3x8unL5jAaYfBcE6G76uaLP8rahbv9l7jV-5hJkDDx4jDkIGuek9bOsA8Rsq5mcq2jYCIWH9uNceNZ6jXkL6N0eRRYpPcUl2fqHIpC9NETOhBoosiW8thBlyxPhLmly4ih7EWNq6LCQbuCjisIb0HvBcmfCNUHhpbKk6h5JrhveWeTVDZcTsW-qx6n8MhvKp5KnDRjWqJyTnj7hn7u8cXEeSbj0-95qTSlJZooby6IT5mh1QK5jbx3J404rmH6bcgYLIfvjQ02TIKV1qMLWlHlnu0PtHjPMnH1W1grX6va9OA-JJSL53CmWvDkEsV6S_X1vZw80nRRqUwkh4G_aSqhBWVeNGvcvGVECg_8h5TeIIkXoGU9wE7t7_x4NULnLHsb7n59KTabrnN5JJ6_0E5Y36vPbiReoj6z7JlSjwHyGurshFYwd6kaQGGuzyvlYvMRk3Ml5RhrcQVwEJmQyJ69Gb8ZlmfKz6q0QpR7jQ4Ty4Q23TiDE7_NGgkEwh1vrVu5UvrTjTNw4TMR4V42Rrsw9204RkqLPOBpGnmnJCb8npZOvmO8ssFMo4mF-WSDwTZrZrORAfGOoxcaUhuinTZt226_jgMtCO1ByJBSpeESA0fZnf8K0gZhckBOGOUlo-nW7OAuDtPzPeHn_nsVRwXgF66oy1121MY9S1qM8XMar-timf4Qqa4rG0vPWyhZneOntyxrI67mC_NvNiotDgIO_ugUv2t20G7A_KM4rcABBhmvqt-NZSRk56vR5TEHOs4rnaLaizXv0l_7jUfg579U6L9AW_DJFk5jBnmakPrbcCmrbUVysgnWcYQ0ECOW_LPpg4WhtvhEzIE9c3Hbtm6WNz7uij15j1x57_4IxAHtyq7Pg4aXtAFxBYYkfun0DMpKoPfc7ZKECGXlHWPUxlwic58tD91irT_TrhVgz5DMiJS2XBz4S58NH1ZP8aCdD-5Ev6JTmwPJcimFjKpmI1r77tJk_gkdJ5EPojGxrrOLwLCJXOJPme4CXs2yYT4yoALWVOYOhpig87YePBGLFZK_00mFX8RTRf06SkHHY_UWvZ3mEsySCpcrS0wTOHpmSKieZ3-nyL6MCpSK7c37xbV6Sn4mBqfpNgVLIaDxf1_c4aQJaa1hZ84vWPN7TlyG31A1ecqBHOSTrAo8-2CD1eCf3XUcjkoBY_x_nDHReqHIcKjAoGDqvIvjUsC4VJi2a4tqhdN1VHbMGSobIOdh9t1b1xJN_uMQXxtBzGyp63aVOyP_eDIsmrfCQ5KvAIDj0OmYT-ucKzqbbjwIMVdySyXaqQ0etuNedmaoTAxNhcypF42ff9WqJtiACqtaHHJG5I-mG5g1FOiwYioNvrmAZBq6G2y-sdh-U8Q0O1NDf8BQQZUIevTqEUUPdvzu92ZTkJGNUHtGuYBSooxqL0sDshpeznJo4nmP-fbmLDAa4fd4Fwh0i4UuF55MhNHG_J4KJ3Vb5VZx3zc8SL6dxJ-Q-bB3weXp4Ph3NABVEmffEDKYbo_w531A_30TXhbAEGvKur6eUxD3EW5vf-hKM0QbBv05JwJgzceovXlX8XQ5dbpIYbDmqO2An0A6OGqvDc6I2U0Y9LxRMLJU854H7KfaR_OvAUC30rJ5WWPE22xpT5gvcQxvVYrbPilaZbk3mp7ODWFWN6b8laTdNByV-KFSkuXoQ9HfOvsTg5Ntw24hGVNphA6meZ9CtJGltQUb1G4zp7n4gDkFIQ8oM4XLsmRY_tNndG_gWMtkmdhd5VGxG9WZPMZ4SH9gA85Qkx6K7wvDFyEJIxNvYNjfYqaf3_Lneo-MLBO9bXB5nvbpFcFn_Ijqi_O7lcSZ_11XsrcOfglw6JlAJVwalil2uyI5mrXXc5NCm0R-xPhADSsLIcBY9pFab-Z00dykrcdSLuWmYgSRDsfQfm9tU39rLSJoPwZdXf5ftSCWMoAv6PHF_Kd9aeL0vsFC5iv_oYK-hUdXkQUi4FRAkbRPMkiZC2SCHGY9wIAC8TCwbG18GUc2KvC_NpOwW1zyARD8JGoZoHC_EtJaqD6jbNHqeNhH9TPys5KSNDd9I_elXxK4d4YwNmeaNeKgnRkhXzv4ZJm_ggTgHtUCLA5ZXsVKfXNWB7WvaiBNna31CaY9Y_r7PXIaAOeZoJ3IqVgcSk50TDN6VYrs2RZ1tgR7jyg2NEEOzVWXFw3uwHKxeu6YUJLLDinpife225GPY_kwEuYhfQhKAJ9Tw3eQ1GXFR0aEcwYEyD6nTV5YlZ_omuf7ejqiXhxtL7fya5_dwWywbmpMTJk73_3W4zBYwYOP0c7uUKLssdDSWiHYEGEPh-6GQOuY8XNupi9yAHA6-IMTmLrKbIw8-moiUDg9m_3yuMDuqR01m8MgrB928ZNN0xbQHMuhcDf7glLeS5FIHWpDrJEPm0AIRDG1SyJsJVjHjg3nUbacgqcYbbJiS4Q8LYv7b-maLMJXd4AQvWz1ngqKp6vdEMqJWP_5NeiyWxbJSOElr7UYYqF9tLC7hxjRNFJRlLYHJLWVc-mVrNsBo6ByurlX05DPnmoBBnXNZixHxLPoJRtu6tDQDKmwrDuYnM3HFs6HCPstIAmywfdJVgcdaob5m_atESWkbGAsFZGmqa2UTfHV3iFgrbIHJEMZkUKC05GNzmxspoP5dayelu4BdEhohzeUI9yV1mzecIhIeETSI7D9oOteIwI_uVAyqnrLX2IWEvlbK-grKf1ECIc8SrYBwqq0y2MjM__hNSkmvHmWQVL1AXQLtyvCG8U36q_ClvjBvA_gBvgzLGn8xdGSbykqkeHhkrQ13szE3NTkdGxLvOOi5PVEfi5Zb1NHAFsQKcPREcOiqd3wQasDU7IXUKrTV1H72UGQBGV6K9-r6vvmMgAtZXpvU7pz7LzVO-uymLORXaNC7Ooww0hJfIF4jsp-FLO1ZrTRramW9JakdPglDg0qcr8jMA49Fok5j8_2BA6-xSVL1OjdNr42u7gjoKEFNKj8_Dg1PpVjmx6nEZqnu0quq3TnwBkwudTsKHJTmhGfXUIV2LVzA1T_CgDYNvZ82lYx-eqamBob76jg1u6fkxiMz9swNxs0U-LannMciXLVZLEGlZNMb3gfeWRbmvoQAotXYXJGptrtuLA5LpN5bg3SSkp4bPHlhRvUT4Lo_pr8BuH4KfOmaluw2upPcJDcZ9RT_5BFakfBqMsuG7sbX-Ylmmo_eEyrsJv2IYym9moYxonrMXCpkqWT3uaFiYS0K943TiKxUTx3TFP-B1fYjxYvrsQEkH-jnNL9Jgg7rw1uJEAcA3rtrGRnKXkQYcK0xtvlg6sF6l6Usk3rnkbGGJOcJ3YE3YhTVyxBA7S3sLR3dVaQeANh3XTVQj0D_jUVShiSKh79Znqsawqo-mXg8FW-l_vJLVdnDquImGdkhkzu2oXxhY4Lxdbc6R2zKaViS_NaM5W903gcfO8OO_pYecY9EkcLdvz1iqUBrz_Z6JvbqeSeFXx2NJwvEtIO8UKnPsnWQccgpMbKoiXkbdaQZSthU1hHf_vjQeor5hGc0kFqcZavgHWUs-mypfOfgQ-LESwODdEgCwtslRuP_s96A6fnNCxcVjReWRbUNKlUqZsiJnWEBI4DSYhBtZAwgxhnLYrNjzhcwytuRF1Hrn8sE-KosYnQ02Fra6a01cm94R0I03ciH3GjlLvFNNzQvQclKCDK1Pr9z44E3gK_IRSmLaOHLu2_1owqsTcfZszW9uqmApv6RgrfV1Ba-_WAS8sW5VpNWVkvUve0EU8NOqh3yQzwx_moy8V-TUxUb3Cjj79fWxyPusT6qlLFbCKTc5LJvuwIxqsy6A9huU83fq7qN1VEIa7bS7ec1XX3rpd-erAoTUqMLDjivrBZGprZ97IVhklpGYFP0ufnyWRC5h8-QlEYaNPRSXO-SQWadmXZPN2D9B7B2HeDV5C01Zg_mVzwLzKNiphV1aBmIJxclPZVgyKQW5FC0dkx02f64fU9HkklgIJnDIrUEnaQsRpbKGATqJC2r1iomibVdApRsKoVjPzCgkae2vBYEVPTJPSBMd36oNoZd5yPk_vlKPrc3MEiLjqj7tZTWYi-gSHZuhZQDRcXqjxoXG5ux1MhAyfX3lxgQ4d8mfeyqDKqIhON1G0ZhIOmfmrIqrRfFyLtwmNAFeMghwgrfNm8DcSrOLZBZnbZ3eEKTe-6GCkCmwkAUZ44OKrgx51bEIQXM6dw8RumxS7rBJno3wXVmuYCjLXRO6dkO6-f0rDACNrcyHgubJbUn1gPkfqAYvmgN7mmx2Jg5c1EamIHNXWD0n5AwUN1rFXl-Une8-fjynIeIdmMI1-pZVzuo47VtV-CsF-Z4igfm8PVupGTO9TrMnLV5MBhrJLI07K0vUqWu5-N-u-ZDVZwpQmruZRhwSL_E6fv6hv-8JgGKV5ghizevHlcuoM8hqrOCIle4ugTUNu3sheA_TtQBLvjcwUCqVUVQOtZH-0DOHgzGOX-zzyKDVsL9QlOpAc86usbAVN5KaSf3F_CsL3Hbp5qf5HCRPQqZQBGGkbHpk7DIyrIvpuq1dcJZD9UcT-hP1Kccp5fJTgTiPkzBgX_I-gDPlix6mr9zOtpPMNvpc5atCO34qAqLZ0Jxt1YUvHTCTQztEcSqz0VAg3ETW-xWUuAYMN_dooQ6OJwFsOv8y1o8JMTehK1tEG_1wJmba2-SApyjpOLWKWE1ujdX9H_DwipGYwzPYpSepYNqzsysqBzAst1OIzYnHjjf4HXpx9qltfMccxymwq4CKoP8kgHMyvyXyi16-n9qNEpyMaBxmHhuoEAwiAH5BjLmz7oJvwdYxthHaGBxgo3BFXMH_tXE6BAXro7y0fuz_TLG2CH_Ac7acpAJBMo7982kv_fkBHCZY0BkHh7H8OEKjvEvEbJfzZelC2zQvWnQu1D6y7FH9JHfa-avf8vAvOO9U_w7gKKrHqQcgvTH3UWUQi44FHZJqRaaLPP097-QQU9K04VvCuhXDdpkpRadvVYD0sQBN6upr8A99IFLA4urf88plYz7jgz-GwNT04OHr35HtUsgq7KGh9lVT89xNrN1FqUlGHy9rDQEh9F2kPOthcJu8k8COQihauLo8ZAy_CTJuwIl52ZYGSekwUCLYuLBTixyKw5bVxpiwiAqC4jFIm6LN7NkV39O-T9VXsLW7w1zyLtuLJhaen3VKfCiQHLEbt-Eyf-D4qI1c2rAgS22cXXy7q-tnvsKWFwMKmDo8fv3TLLJIhoS3SKzvDJjPaBtJgFFs0kkYPFXG0szDpzJD29PKABYaDUxUA8SXEM_kGP3qeGbWAzI89W3rIXedEEDomWfn1etRp0hHgI23-xFg9WU8fhJK86-TP9r41Nz_QulWWwet-boTU0klUSWV8RYHfZ1weYYX-GHx7nnMHdtufe0PzmrtuAwyhvpzVXuF3eTu22yMi7NGksf5OmaWbkGrK6Pi1y-RXHO1V3RFyeFK1MwisYo1SdtLO4n1MhXKfskV0jRzdQwBEKyisUAa9EyGbBN_jLDJlePHe266KdqWn07Fw2FSU7iY4Efgxv8Lt7XO8ps8W-gf1y8xbZXDNVk8ycNbhD0I9tz7c1_fbl9UdYbYZ8GRZPR7u2I3b3ALzP5LfWXxWzkYT1mpCzrsX1bTBnPeB-ErSEP1ltrQ_MHIHFFEZVXQjqYdyOpyYcCEJhDppTQ8vFP5Nomv2aXuJVkrelZcyRE7NTIb9Y9REpjutWgzQglUitPZY-FcogsfD2vv71DaySY-SM6g3co2jn1NiPqNEbbsUBYaFpUyxLXQWp2oa1O5YHPF6QANhVki1zRnjq6Tu3_UammH9s1YlI_Vc3dD6J3RfIlvOUKJnVXQcogq9MCAHviK2-9F-p8CcEoaFVShW0eP1YwggjU_W7NTFBe2TClQfe5a7hDb4OFiuTj9_HZnMwqqxc67qn8BIl6D2PuHeHASGdTo_tX_1a-W8tP9oPJEMzMjLwsNI70ePKpgt_2MEDMX-8msdnWOIca0OasksJXA9YQVFS69x_uSg5bFWsj8ymleJC18_RxTIWbwCPnG9Rak2hQAKf_NhDGWxJ19l-VZKT4aja5EGBlSsjKespeEoCPo3igKGbHw3z9L5sSS80CB7KE4dYTPfZlc6n7IFx8VGL14LqderF7VtnFfk3Jfhk22B0LLAwkLY67uR_qL8etlEU1heY-0a9rv7M2wYtajtP5tmyVbMD36ybTJuEHY89ijB2L_EhHeNLekFCRDAxL3s1oTjG4C39BY898D8EHLMKdMpwG5MXw0sCiOMjrUXDpPTrH0WLBQIPlOt4xANT3uspf9J0z0CEYoyNUUqM9gXQKIUEgd3UEjT3ktslf92SXwUGaezPGviBJjcSGShuloaJWrR67_9wzHYRA27njDp164w_48ocKBZAljm-MXc9QiPgS9Q86tpCjAZGYYsjh22NiU0wr2Ccx61nEtGZeOvVoAlMZSz93D7hgD7x_tn8k-X6_WAPF8tPuBwgw5kGjhBlmMpyh3fTZGRkOvzaxNYATfTdR3m14rUYjCOTSJNbT_AcSgXW6VQaniN1cjh3TEEEbBqRoiYGczfcGNtPx7rnJ7Nb0VCphNf0tDa7pmK4rWKlhUIWdt4IqUuyUQFtgnCeLK1nBUp1A4rihuqi9100xGQYnNxqL98QTBvkTi9cehAp1pD3w9LVPTUVHDR3ECS7tC1ZevxmpXXvhYq9OzZ9gCrCphGxRwhJVjjA94cJXHle985CLpwm2cmncisqOikZIcmo72VfPjWZhogIMRH3k4_0ZcnMzxm74978qUGJWNLikjKoEF9_rgaXtnFc7g8MtUiYTV0XhKs6qVDtq-km39sNReLYTmO36dih3FWPHCfZjDoTSITP5_wMUA1FqsGI82MGKDuYFHATM1aXc84G3iCnLSDtk_oRZSxahdp98uQFzHpWqm9Y-WeMplWsBL7AKP90VOEsfxwtYLa2tb6wTTR91pd46BoKKx-se2gma38hEwqJpk5QJlHvqwGWmnqfgdH6gbZn6PiGdnmJGAZGUiqVItIzOQgj6T58-dqDGa442gtaeSUfuyRMINU5u-y6Y4i9GBDrpFuk0vn-O-XJ27j-AOm8dj3KiLkVkZDE6cC1VhJpcVcwAoOmInI-iuoX3uycguGuRcEKGa0m6z40BVPw_oqNGiH5As4EeMRVCCCGEzvMrUwzXmvzalIn3s3xsExgzD6wxD9mQo-XQTMYHqk2dRF7SzSJoE-Mzp79y3ID8IXrFUgGUXrRNkPx5Yb5_7dDR69JaWgKWjj4p8s2gNMCEr3r8Ja74ApzwNFBfA7lexqogaFLr-tE7cQ3VsKx9xVTI9mlXp5tWm69thKV2Q4NBvtvtAC2iEJ70SUPHYlwd0Rx85rEqkRaE-jroq7KDpo_NVBNDnb3aqP0rl5A1c7hHHdmTamqWxkKOW6NsE8qkN_vTqlOJvGVJQIHcKKvWF_Mu-FE5fLPVCmCyYB8XRkXB5uQc8irKh2imbCMSnu8ZE09Xi00-1k4iTddEE7vx67Xf_b7ju_-Xlxn7cEdEbdBiXI3TD_CQyogl8ZRXj_x6uJSLkdpQLQHYtQgzbOYjjJ8nmfjnLZZFDoOkKhSYgTTVkyChsk7VXLUuSI4hsyPG5naePwBsvKKnwwyMkWkb6w4So1sIHYzDTM3fH7el3RZn9KBtHGgGSPFiPskfCu952DBbCPHdR_KpXX_gdVZyXswahvFpvNlZXp9PgT0HyqdHjqSsh_kwngBOrL0o71qJb-k7BCnZXeed0rEWiib-SdTdsoW4hFx8WzYl7n9a-Du24OBK8_Q_yiSHX4zq0ufqDPl26hcqFu1W5MOdMP8uNpsWNutnwc7g9fjEUgZKFEunkPqo_rLYBB-e_SEaRBniG2mCJHe3qOu8wgtZckn9WoNowtQYgirkoVhvv5NS-PWZ2QwRx7Kttq1XwRnPV-ew82qQXLdaZIG0NowBtuTmWC4ln_lFBlV--gZMSvuGCGM6gWPM9eRv2cw8iqkvgtYvN0HBOzd3LjV9k-rkCTFdlQ_C1swoTNMQpp8oQppB6r154j5y0_Ohfsq0wXoehjsZLYROregBjp3IZsQn9d6GVlnXLwUtJZEvkrJjwi1K1mTT_kdlLfdssTqjtmnaCDRIz8eY5-GGiq9IIVS_OA6-XvVtR9IWUOjKcfcriB5KFUZG7MQbfdWPpcDxjisyjtDSHZg2FBSfgKRFXEJASChpyXGdSJjBW-eOevz2oYRD1YTeFv9qdRHym5EaWXtcXh8BOFL2OUYADjrk="}
+Tool:
+```yaml
+id: call_e53a5b1eddd74bbf92cfd8db5de73211
+tool: ast_retrieve
+arguments:
+  outline:
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/render.rs
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/project.rs
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/files.rs
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+    ids:
+    - parse_project
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    ids:
+    - impl_Layout.is_module_name
+    - impl_Layout.claim_module
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+    ids:
+    - declarations
+    - cfg_predicates
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+    ids:
+    - m8ayU4|KQxeDg
+  reason: Ich prüfe Regressionen für den Dateiscan und welche Root-Funktionen sich ersetzen lassen.
+```
+/call call_e53a5b1eddd74bbf92cfd8db5de73211
+ToolResult:
+```yaml
+id: call_e53a5b1eddd74bbf92cfd8db5de73211
+result:
+  outline:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/render.rs
+      nodes:
+      - id: KTY65I|4hYSsF
+        excert: use std::fs;
+      - id: tmp
+        excert: "fn tmp() -> &'static Path {"
+      - id: fresh
+        excert: "fn fresh(name: &str) -> PathBuf {"
+      - id: write
+        excert: "fn write(dir: &Path, relative: &str, text: &str) {"
+      - id: rustir
+        excert: "fn rustir(args: &[&str]) -> Output {"
+      - id: cargo
+        excert: "fn cargo(subcommand: &[&str], crate_dir: &Path) -> Output {"
+      - id: render
+        excert: "fn render(project: &Path, output: &Path, edges: Option<&Path>) {"
+      - id: demo_edges
+        excert: "fn demo_edges() -> PathBuf {"
+      - id: demo_project
+        excert: "fn demo_project(dir: &Path) {"
+      - id: rendered_demo_project_compiles_and_behaves_like_the_original
+        excert: "fn rendered_demo_project_compiles_and_behaves_like_the_original() {"
+      - id: rendering_twice_into_the_same_directory_is_stable
+        excert: "fn rendering_twice_into_the_same_directory_is_stable() {"
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/project.rs
+      nodes:
+      - id: T78d85|zoYCqk
+        excert: use super::*;
+      - id: scratch
+        excert: "fn scratch(name: &str) -> PathBuf {"
+      - id: write
+        excert: "fn write(dir: &Path, relative: &str, text: &str) {"
+      - id: missing_directory_is_not_found
+        excert: "fn missing_directory_is_not_found() {"
+      - id: empty_directory_yields_empty_project
+        excert: "fn empty_directory_yields_empty_project() {"
+      - id: objects_are_keyed_by_name_regardless_of_module
+        excert: "fn objects_are_keyed_by_name_regardless_of_module() {"
+      - id: unknown_names_are_not_dependencies
+        excert: "fn unknown_names_are_not_dependencies() {"
+      - id: impl_blocks_become_objects_depending_on_their_type
+        excert: "fn impl_blocks_become_objects_depending_on_their_type() {"
+      - id: method_calls_link_to_inherent_members_without_edges
+        excert: "fn method_calls_link_to_inherent_members_without_edges() {"
+      - id: path_calls_link_to_members_when_the_type_is_named
+        excert: "fn path_calls_link_to_members_when_the_type_is_named() {"
+      - id: impl_for_foreign_type_depends_on_the_local_trait
+        excert: "fn impl_for_foreign_type_depends_on_the_local_trait() {"
+      - id: impl_with_only_a_local_type_in_the_signature_depends_on_that_type
+        excert: "fn impl_with_only_a_local_type_in_the_signature_depends_on_that_type() {"
+      - id: impl_without_any_local_name_is_kept_without_dependencies
+        excert: "fn impl_without_any_local_name_is_kept_without_dependencies() {"
+      - id: all_conflicts_are_reported_together
+        excert: "fn all_conflicts_are_reported_together() {"
+      - id: test_items_take_part_in_name_conflicts
+        excert: "fn test_items_take_part_in_name_conflicts() {"
+      - id: invalid_syntax_is_a_parse_error
+        excert: "fn invalid_syntax_is_a_parse_error() {"
+      - id: declared_modules_become_qualifiers
+        excert: "fn declared_modules_become_qualifiers() {"
+      - id: objects_of_gated_out_of_line_modules_inherit_the_gate
+        excert: "fn objects_of_gated_out_of_line_modules_inherit_the_gate() {"
+      - id: root_directory_name_is_a_qualifier_without_manifest
+        excert: "fn root_directory_name_is_a_qualifier_without_manifest() {"
+      - id: root_directory_name_is_ignored_when_it_is_not_an_identifier
+        excert: "fn root_directory_name_is_ignored_when_it_is_not_an_identifier() {"
+      - id: manifest_provides_package_and_dependencies
+        excert: "fn manifest_provides_package_and_dependencies() {"
+      - id: gates_are_recorded_per_object
+        excert: "fn gates_are_recorded_per_object() {"
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/files.rs
+      nodes:
+      - id: LwlKpn|JFVpeI
+        excert: use super::*;
+      - id: scratch
+        excert: "fn scratch(name: &str) -> PathBuf {"
+      - id: touch
+        excert: "fn touch(path: &Path) {"
+      - id: finds_rust_files_recursively_in_sorted_order
+        excert: "fn finds_rust_files_recursively_in_sorted_order() {"
+      - id: skips_target_and_hidden_directories_but_keeps_test_directories
+        excert: "fn skips_target_and_hidden_directories_but_keeps_test_directories() {"
+      - id: skips_nested_packages
+        excert: "fn skips_nested_packages() {"
+      - id: the_root_package_itself_is_not_skipped
+        excert: "fn the_root_package_itself_is_not_skipped() {"
+      - id: missing_directory_is_an_io_error
+        excert: "fn missing_directory_is_an_io_error() {"
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+      nodes:
+      - id: parse_project
+        type: ItemFn
+        code: |
+          pub fn parse_project(root: &Path) -> Result<Project> {
+              if !root.is_dir() {
+                  return Err(Error::NotFound(root.to_path_buf()));
+              }
+              let mut parsed = Vec::new();
+              let mut declared = Vec::new();
+              for file in source_files(root)? {
+                  let text = fs::read_to_string(&file)?;
+                  let ast = syn::parse_file(&text)
+                      .map_err(|error| Error::Parse {
+                          path: file.clone(),
+                          message: error.to_string(),
+                      })?;
+                  declarations(&file, &ast.items, &mut declared);
+                  parsed.push((file, text, ast));
+              }
+              let mut collected = Collected::default();
+              collected.file_gates = file_gates(&declared);
+              for (file, text, ast) in &parsed {
+                  collect_items(file, text, &ast.items, &mut collected);
+              }
+              let mut origins = Conflicts::new();
+              for located in &collected.objects {
+                  origins.record(&located.object.name, &located.file);
+              }
+              let duplicates = origins.duplicates();
+              if !duplicates.is_empty() {
+                  return Err(Error::NameConflicts(duplicates));
+              }
+              let mut project = Project::new(root.to_path_buf());
+              project.manifest = read_manifest(root)?;
+              for located in collected.objects {
+                  if let Some(gate) = located.gate {
+                      project.gates.insert(located.object.name.clone(), gate);
+                  }
+                  project.objects.insert(located.object);
+              }
+              for member in &collected.members {
+                  project.members.insert(member.name.clone(), member.owner.clone());
+              }
+              link_members(&mut project.objects, &collected.members);
+              project.qualifiers = collected.modules;
+              if let Some(package) = &project.manifest.package {
+                  project.qualifiers.insert(package.replace('-', "_"));
+              } else if let Some(name) = root_module(root) {
+                  project.qualifiers.insert(name);
+              }
+              project.objects.resolve_dependencies();
+              Ok(project)
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      nodes:
+      - id: impl_Layout.is_module_name
+        type: ImplItemFn
+        code: |2
+              pub fn is_module_name(&self, name: &str) -> bool {
+                  self.used.contains(name) || is_layer_name(name)
+              }
+      - id: impl_Layout.claim_module
+        type: ImplItemFn
+        code: |2
+              fn claim_module(
+                  &mut self,
+                  name: &str,
+                  kind: ObjectKind,
+                  crowded: &BTreeSet<String>,
+              ) -> String {
+                  let short = module_stem(&strip_arguments(name));
+                  let mut base = if crowded.contains(&short) { module_stem(name) } else { short };
+                  if RESERVED.contains(&base.as_str()) || is_layer_name(&base) {
+                      base.push('_');
+                  }
+                  let module = self.free_module(&base, kind);
+                  self.used.insert(module.clone());
+                  module
+              }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+      nodes:
+      - id: declarations
+        type: ItemFn
+        code: |
+          pub fn declarations(file: &Path, items: &[Item], out: &mut Vec<Declaration>) {
+              walk(file, items, &[], &mut Vec::new(), out);
+          }
+      - id: cfg_predicates
+        type: ItemFn
+        code: |
+          pub fn cfg_predicates(attrs: &[Attribute]) -> Vec<String> {
+              attrs
+                  .iter()
+                  .filter(|attr| attr.path().is_ident("cfg"))
+                  .filter_map(|attr| attr.meta.require_list().ok())
+                  .map(|list| list.tokens.to_string())
+                  .collect()
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+      nodes:
+      - id: m8ayU4|KQxeDg
+        type: ImportGroup
+        code: |
+          use crate::emit::layout::Layout;
+          use crate::ir::{ObjectKind, Project};
+          use crate::emit::imports::gate_attribute;
+```
+Result Stats: id=576424751, total: 46794, in: 2257, out: 889, reason: 675, read: 43648, total: 0
+Thinking:
+**Implementing parser facade**
+Thinking:
+**Indexing module paths**
+Thinking:
+**Validating API root**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c8206361087d29fc2b305ffeb5228","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"},{"type":"summary_text","text":"{{reasoning-text-2}}"}],"content":[],"encrypted_content":"gAAAAABrHIIRij6yHh7Mhyo5nuugKEECAOIr38BN1f2-3JWZ-C2ATW_d3jdH2cz7CBj_RmUwIPkl0AFa8Pyp2g12fbNWDi6-GpUFzg8CTXJega4ChJCXFay5jfbEX-H5z8rIRajVFEEpOe2ss-haL7OmwqFz9RQNDWKDhgKUVg-6uCelaWbdVTrBsPob89YZTOIG-e4t7FbnStr3MtQUUrHM5ap2q0in5_SGBVNFryiv-HbFivSvFAE9ec6lAKebRq0SBn3ahX3Uj6qiGwLm02kEGcIIU_m10R_I8vQ8a6Qo4OW7_kQUR-bf1RSQWKbAkTEYJd_gIl0zouix4J4xGh_8R5g5gPrFYoLsfbjpZiq-QenUJXu03n5MZK6S6IPosU4qqD9VghI8fepCXq6M6Zm_UDF0PAe8ewFqWRTQNeu0Dq1ak0s4Att6S_GSf6MLCIeErkuAfyuQoDMzJ4BqSAhLGo303bHXOxfQx6cckO7ok1pkI1Bm2mGFx7Ovx9SjZe_3lzvZTUaVcjBnGm4N1I9yknQZnrSzofeyTxyWbV6lQSqBJ7R7awCeQomNiZr_ui6nQaukFRXIp6bWK8i2XTnrDo4N3esxZRRyFKvRw_3ziJo6h4roGDgGAc1t7NfMbIrk60cIobT0AVjUCkn8fVW-IYRExc1-Aw7lc89Zg9AzZ5TUyC58lk1X-lP7lMpZcwEjfLkWU87p_1yhsTaIQy1hDlG8ZriaMzbxta5tea3Gafdc8cQkplNHWZhicVmcWv7QZOCCK0kwLt3e7MHkRlxYoIEtdm8jJi3sA9BpGPyFkoNsGlFeMhsj3NJrvU8V-ofe2rjDwcVrLOWHYNLq4YNWoINt7ldOYX95y-B_stJrLCmrT74xMbpbElHPvCpLU5cxh3_XTAF6JQsqmk3ZGn-3NIs-RyahRW1ZMXRDR0UlPZeptMq37N_bbfUgK-hs9-OJ0DCdKUnIHv6dDfVEfZkqHtvZdPHlOD8shjjAzrU72c6Peg2VbfLXNQy0oPigDWrmeLXB65rKg02exdL4hE1ytXpSwgYAszY4ehLffswx6NKtI0xXdd8RuJh7EC1AIx3WpLeOc8DnL210-cuHXbHQ6g1PHHYdUvnWo5XVWkZ2gHtJ8CNzv8oNE19Kc5gAGZq06GrRDEIxhVyIBTgs0GWmygvZOm6__qA-gZZNOfHEhDRGSZ-JZbXpMQz1Iit71o1iHKumu9slf577VyeTqh5TBsTSSTckI6HWTiKhS-UopdcTus-rzW9MXd9tvDw3VIv6tJqvOFrggaOLO-FLKgcpsl9WNC9yI4p-17epZQphAdI_yxpkD0o1NUv_GnQ_wcEYk4wCWHOiNRG0E2y3iUdhDOo7IHkywsmh50AKOSx7TdL4EDDLEHiIBcR_OBAXEaw4GoQg1yR3VByjeoHeXZIzLWLa7rv_0rbCvxva7-gZPjAfwAkIEwDrIZ5yQVq2qIDHOrGTYQnUl5CVWbIzv1zfG5M7dyJaKR9v3t-M91nlPcQG_8tfbK6JnhQOfyXyT-j1YwtSQYGdfyYnr3bsM5nTpIRoSFbI1x1L14ZNwnntJluYcRmA-vUzA15hdjSIDp1PM-4QXMcRODdLz0Ds7BY4ykaWI6L4s7EeKpfZZfp9S5mNiTSlM38VXMFy3VYMv0gphk62nk2u4b8dHAY4UpejHbiwfe2R_jdjyDa1StAg97QbJq_NK9pwp3FKS7_Jlf5B3taRrAqCxF2_SXmCH9ellSFtfM5MGdOMbNCvkDC1M4vZQkebR4GCKIzWrwXLbIjkWbBbVDcomRuiW67U5pgGs5G7TIelmzGtYC7KWjAuFce8EyP-mvq_osZ8tq2WBV18-LbG3EAST7NNdSlwchNDhflwJTT1lakUxjJ9TzQP9qSXzwzTe4u6TSeSRpsO2qZ8fFMXXSw-SKr4rCCD4qYeJwh7aRRgtQzv5nOSJd1r02c5tHBCN1CwaOHtmohktjU7HrZWbWzrdsToqZXkP1CmA8LyWFkG9gUPpMKfgMbVX3PYGYHQtXLrN2g8UyMlvDLycSByPbkn7uvE7DfQtJn4IbnN-foPwDZUvYKryQ_Ze4DNdwmVxl5e7XThKMIzD6AgGAb8fScCK4st0mfbScsukLEccNbaRUamvuGhkWopkaAtYndh8spLj12GRa0d9TlsPdlCboUeE48poD7cc4p2YQnK51712bAkQEgfCRqHvf6ZPC6qKh5j5vJ3rTYZDCgdhwN9dK8T--PQBfdWc70uc8xzqNLxe25HRFzUwqVSQD-9AUEbPUAKTqEiOaiTEdPUyOdtATU6bhlJoTZfgkqtZPowBMZzEcvowOKI-RQbMLjVU9cDobjjVdYjW5Tt3RlcJ2kITaYvlT_4hyet4tEWtTZuQYWy-qEywccDhIm_Pf1ajSUZrK-plPKjN_R9zMcJh2kr8xTg7RuVcJTRpae6F6enUcp0GinUBeeHd5P6stO1DZgovNhDYKXu-Qaa8FJiY_MH-b8CGvrFgV2fgHkkmsgGv6ezeJMl-SzCGSJP6sIvYgJwPY7qjp9RA3Xm9EIW_rBqKl9C_IgLVPaCxazShCX0CuSbpOiEnpBjKOOZnAK0Mt4vkA1v3PRkkcC-d6NioN8AGdKR8SNAMsPVNvS4-qRTmpzKid48UdKympYbDVvcJ535Nu4HhHuMs1qQCR-Y29g1eTO2JwgsWBq4o4-nMek-W2GEkcJ-hnMBywpWgDL1xPsVSejNbscIA5VxctQKdjPlOXEhwH6IqnajQLtEr6kT4e0fHkIyMPbeHcye2_46xeI3gmOqGZoHhPOOyzX0IaFqBA8XJIg57W-6keg_5xKVgg_9oyvig3XMn3jAq05DzwnpZxJ8OHyUgwI4a0wCOLcFFQjs1HvKQimgreJ-oOGZAXD6BsFcoFmq_J4fyJQHkP23aW6Dsfk9AjRPs8K0XgYcFcRGhfRwEcKqjSFE6FmcpCF6z2bvHHRfJDn42t0_8Y-16gCg4CyuJc4TUelS9I6icfi-j1M_ui8qfXOJvCSAsULnNZjIg4UPcIc0y_EyPpQ12ZFIaYQZfizddCtFT7qysPLPGnaLFoL2u9A6_BALNNXV5bzxw6Ts4bqXCgp10eud-lgM0IcgvxtYjVQog1Y9Eo4IikFPg2Rcu0YwWOebA62Fhsw1bSQ0sxZavjZ4wunnQF7FavI0xls3GHZck6YCR3krDZiTx9s6xTZ4-I8uR0VnrVm8M5z2FCTDT0B63R-Mc7_oAZmwXqV_HhlvSRVt-y6kOsG7RRmeIdKZvrsdfrpaRQxl4Beu1LDlI4_75g7w7nyDVTrVVd0nPf2xFYdPnbxAUWAuNY3eqiWynQLhjKhcYtdV2D14qUrcJxZhtMUjvFYX6qJ63AJCC6MrY1qdYO-F_Vd-qiTg3pNL944eE95_-j34s27Qx97D0l5pa84CCOmsHex9NOSJ0_9NbIM-vV3_KRwoQsJBUizBTuLfBLbHK-mjuOYG5mvWj0QAwgFS1MfGWx9wuAVlRacwmmwApZSHcKJT84fcUJHUhrd0a8UcrOsvJEUannFyrIoctxMDYGYrS-TVgKZhMPU2wsvr0Eapm1tZtkFzW8zdkbP6NbO6tpH6hDnj_OHd-OSDUGxdqB5ytdP9VwEEQ8XjppChkDIl_hj1C7RnctogS3bHiZxYcBX3_KQqFAfsIHObekrkTc86oltwuWcjFeTI3Qt5DHhoV18QblCeC5qgPjTpfmXcA1keMSUhuaw6_2lTXy3qIXhUNrieVUn_cVSvK3hGW2-tcQrQFFa_eDiHNwpNpmHFJB0laGZQiwR3E89HWHoyq3AcqQV6ed3SW5pxFNKTVyO3rfGrmBUN_rOappgJjg0HP5EC2VCxsgUjVeEqCeUg44YTSh1pSl3VQ6hrRHt_6nZgXvxPnUI0evmrVl7rbuGWpzLjgvAz0pGIT4sIv_p50gV2pNbmlgg9sCeB6Xu-uofNhhF_0-BdlF9wDg0Ub5PkC5i_qNr-KLsnJpMRwqyDRfpFb1WJFP5mVSG627E_tACh5MqPHU7_PMqgnHiVBh0Ku9tRcR5sl6lVVAsrEQTfqW2MWg3UrEcb52ZqWWOS0Tv7o1h1DBgqHKXJPlRT9tBTfUdWNmZR_ExjUlNC3h9PQJpn39qTqaqqcCNKdiXjmR316nBdPvXmjvEHtuI5sMbXuMYcL1x4FN_DI3Fiw-gROYF-F_OfU6d6RXkGpJkynQQb1RVh0JXq4O35SswqeOw_eoRst0QSlYh96vx2UpWCaRC-rGFXqaVwrYjkU5efBce5mMVH0D6KcbO8r-QbKBTVDnZnzYQZK8xhWFbtKZGJWFPsm0B-_T1idTZx9Kkm6D4W6DFC3MC7DAoFNjRXeCRM3unsPJvPee92niXiYe9hfs4VkO2eu8bYYAohgB3UbUmDUSwajXk4ew1VE_Nzy2yzyK3r-dtWr2Qrymz9sXJQOwnquhtNdT4hBmeRkBiqWdvN7-sTl9WS6tTHN4kNByu4dUX8lKw23ACxY-SrRduOiYggQg64YtJe_gbLZ1NxQyFtt4BB_LcvYkrO2Hnz8LruMlC54ITzteTeDBwUEfnmGNRO8zQ1TVEFXlOGzsnE09hi1W4LzUzZLr2e4m-UU1bbDnaElG8TkVoAv_NjjDxh2MB-JUgLJLlwEK4e9pCbMI4gPrrEM2bCgW8cVHu5uT2EAwV5tRzHSZgPqXQJWsqnDCNEY47YvlPH9Kmh2dFTySXlmQ2g_16YBwKVJDbezmPFDBpJwgAvO-4E8Zyv5o6oBHcXpvkwxezOmBw0Ayx_FnR2pXB3ulGKNOiq6TS0MVk4Mp1RFK6MizAaiLuZ1w1oTXnEGPGQ3d_SrjDKY0BZy2JU8wBQSI9mR9gSyxqcs8egPk4OitLz5jIt530i8OAH2qL5Cq4aaCKbqT41aY-_taUfDrRLitVZJtA3XOmnCpDI0lIWFMlsSvPbQGHLBNU_coadUx3V_whBr89GFbHBVKNiwY6YE3Q9trA9p0sBsjdDK7N8ts5HoX7x5-iZeBC5AaDfQy6Qd6yzSxsU3C_8zg-EMafUKdH4L9pAspnMDsCll2QSXEJzn4ziqRaqMCkgYSqGIqasMTyuv7spRCQ2AptivkkErPDw31fdZZv_ppto1ZT8F5JF6eyTAGbYtUc2ni1Uqoh1mWEmnVK_JRR8O2D_3_o1ZUAIMWadAjvppzevtfU9JQWBZB0hXmaXM7xSf0840ofw7ryLN6w6UxCNjcCuB-BOs7C4qOLmpiCOU24auKLXoQbWgSjrDFdgFaorEVNTapQvi3aHHaR532PseqL2SaD4RLDihEUSuuAEIfvq4jlS1baliyYDLCmZkjbVks4s8uH7IOlI0fyqQKtyZYPukSqE17xFgMEmJCOBSgRXUBaH5bpFDSjoHLZ525PWV7yAkDtntzd1Viqa9cogVUvH4TbhZ2DWltPie2CkjoZeBPXleMxgVp3v75n9ICsOZSnhcajwpfm1izv1GPEC9uDsnplFG5G-b8ag3LixEDyQ-t4hhoAOU4hYY1ULqEhWhqaSPCbev8t0JlcxUVgvDsWiWXlbfpz0Nfwop8QiCHRuYtb9Oof_5vkFJw1SYuVlbWt54gagTAsP-HW3quGpXIH-s7opR8R_lMjkNuA7kim1DqwOxn_TzDSWAKnoqg3AidZgQmmdGYNJDpelyoZQflLWtRuyXMm6qcRxTVl7X7B9LKCvUg2cD6ZIljp6BUwjKSEp2F8gOe5D0lCODkedEB6aS-vKg-l4pVKCzdRfurUpUKW1vi1essjcMJPQ_vZ_si3OTGEmpmhmSey-fUsf_qNUVkgyc6SOGY_jIWkYwlChC6spcWNPJrVGEbklxpEeQvv9AXbJAfVJlrqxO33fZC5B6qAddhOeh-npOE8uawnsTd6b_SK_OxwwFmX_VCfpfLXwSltGq6dsYBHhvVx47nyq_8ofjePFLclprT6eFxs9oPGKtl3hvuzUvPmI7MMBMyKuRC5knvdqm9z0TO1kK0vX1BJgDppFbKu8IzVNoeU_0LM3yRyeZVLv4Jo8buwwsZaNgY0iFdVe0QjooA3hXOVvLv1-qQnzLPqmXgdLB0KeupOjOm_qW7ULDplR8c20iFDxye4d5AuOPDSfMMvhjd0JidNS0Lf_sETrlmRq3_zWEL4BGoPRbjQEFYtBO9Meva3O8p3Ec-6Mq64sOQMfSkgDvf15NY8igOqbZgnoFETRtJSjjbZzDMplkPIgbMkvwBgXwCzExfsoN6VNYufZUhtXPOu2ub-B2sjeCrXARBmbA1HfEHiaycZemJj4IICVqZditpJuSz7cz2lANcAgKyr7OxXrYhkl16tN_eQVOhf0TLrPrDNWelNpadpJ_-OURq2tsgn-yvdSd3cI8_fwwFp9iu-jImQFmbdBJ_g5rKePT6hNptLRrs6G2RsQRKS6sC-KtF5YNZo2tzDYJDQ5arkBRKV0GrwzqINES5YnS4sXgN19Aj-rZybNSoNHjMmtnXeoPDgP9BdUP9OsarRClDQek-RSi4Frtg80bgi2kamSPSc2gpeKigV4Pp9aDWJLL0HwhFS7vj31Toahd9TjVd8tc8VsWwqXh50THFACyZnhQdGAKGCdtGyvPly5tlKlNZ19R4mckLZb6b64CkBXzmd_jUIEYZp4jF-pt8-DJuQsKf1n9QIPY9hw93tfVcSoy_qzY3XtdFhfjohADIuBSKhCGPU9hpP-v7yzqV7W8JN8aUD4Il2rrjAlodV1TTDeQp8ooqlLCOBitsYRvz_MtG3Bssk8NRRJ2nHBwNyGISAtXoFnjY9iLVXDa31CJCnznIGB1ep_fdkIbcanUC_pzhKGzVPyJk3tsssaeBWPBujWgU1n9i-jxiTVBvE_hR_UCb4uaaiwAHKB7xh51kNTV-cDY8yMws4AhjGrP67Ave_30UqMd5kN6RtrbVw1lgCnKlZjSqGtVUqkylXtlLL7e6PiUP5GXfe1sugxqXJPhXgWonddpeLpoB2Z5o-Mh8LB6vUMDq_y4hhh6XIGJr9z8ZdunpXJLYtGGomqjV4q6OUUG2Pib3c-mPPB7h2geAUHCLtfV1GkSvMtbd4dga82ojNBR1wOrEeDbls5pr2HBRIy-8QmjoDzNKA7Nfl1E7dVkdoQF6_EJesF_xluR-Dr9mbV5DcoO84bCgufRvGaRVGiWGZG1er3Ih6DCNv_uVeOEFz-vVCL-W-pMHNtLx8BeEpohl8YV5MQCVIWNAj8SFqZh2w79iK2jiDdmMbwmgSbvY9UYfr_NL6nMLNHTlGiMXvcIuB3AmPIDazY_hevX9byYX-h76mxFwXVuejqhQKa9Qeu0rvYjdlPcC8-ws4bcq2zJRyoQL-UNNf7DlOp1wMBUuLVelA_3oHkmPikF_nHxuF3BgIxmVCAMAQqwnoKoJC5sS76jETmi4QgpIUfoJSkppfdqt0YJCSjcLGEiLqTNVrECEU6Kf1yHmJMOJuRK_FrxdkceUoFq1JwPK28IIwxfDDpub7bNsoaotbIWCffy3gJRPRc1vgB06HzJ7Z02kyUP988UxoPJcDN_A2mula_Tr4xS4liqYxdQXid6y2FWZ2Dwxj8QB0SdBBxeC4lujw_mTq4Fu9pv_QOSO5yxeQW1JXG61TTYtDi2M2eYZcMrl6hC7cKDpCytn4abV-DTmnePxA-8nk2ePb2LeE3bVBPQrgRptoh2j0QwA57rR4lTJNMM-fIlEy0Z6QjPVbIPuim-90anlJhJ-HKXYA5fExkI_vmxR999PMFZs6gdxXfAchKiCRIpl2YpIKHP2O0yMV_d0jZT5inLm3pL14jpqBzg1mxIVE-BfmUoezkMCXJHzBzKdJRacEEQUX1LBKnugoyZPJrTD70r7vrupPHUM0_3xA_a_fgwHuFvGc0pAXdlWVX6h10SeqPZmfjajc0EwPIEmetYOKhJxWXeMQBV2AoSwvf9wVbyKE38vsxVMKdUBcTrgPYRWjnX2Dzgd4tpyEGhnpuESdtF_hN22uPDPC9VGUh4jRWlUwrYlroX6MgXfRzYCpeleXvtVOWLaOygwek9uu6eQ-4rVRhG-OVha--RfAXk1VpV-ZIvS2f_ykMKo6jK-65m7UUpMrT_9cNAHSYFcALqKnQWJhDj38UUnzWJYNc_Ql2ieQ56Hz9Wp1Henut1f8qwYoI3j61YpNi6hT5Uvkj8TZZ41Pnq34dfs6QHNU_iqWQp4Yh5yBpNm0P0K1j2FEENwq1BbyodZiyAmFskBD17JLWAPP4mGxuOnG_SQlhpR9BOTIhj2eJsVakcD836TUtFV7edf4OAPJvlj-NbCMBBrimqiWuzM6TM8L9tjMoq0tGrXq8aXOsL_MTocN5R4f-KB8DovvEyOO5IuqrBvriy3aG7vYlCZ9ToZUTwBDV6hadsTx3Q-hATmBLBV6dqzBFHlXdEGPTLPASdV5FhChsL76Lv8wEL0VO3E4K6Zc4KsahJz7QPy2KwUWDSQNTmb79i36mjMcP1y3imsjGl3Zg2XFBj_a7zhztgmtqixHWvBWfpmLlNzgvWVKHuzcW_sitv9CDMPTkEIPBMdjydCHHJEI_VqSu-YR5R7OfCH_DvYTDjteO4skXgRPh7DAp74AMkqqW4OA9TVLChCg419UkMYkun-efm6993duMJO9zUaafguEj1unEz_qLXNYYe27KTumZG3Ql4wU-PPvVkH2c6Yu6u2EhJ0K8kgPctAmuwnF-AlVOOpNyP6hE6FIFWF000Zx3xRNB80pIe_mG6QGKmq8ugbvkEfmEAzBoFtIM-3gF3I-BT4hupr2QCMyD98WR4yYmMiNXY2qTwrBnsnF05mXWld-zqTiG8mJSKpFPniN4diXu0DapMyIK-7QCDvQL3QiICn9f9AYxhrt9nisrmTdsWFM9uOafd6dQQ-SL_Cm3gpTdD-D-hkmFdcn9Gu8BqmhF3fflEUgQLAYoEi2Vjla1pEiPb0hK4InAdYBfX3O6DaZRkfmW47lLjYuhO11Fy6FjpBbA7maVweKaSuZpoaEAf5uwdwCbT87CBYJJrcSwf_2ZhG5GcNQ4037XT3TkOrRP1UeiUpZ3yfvHcnMNsVaaIFeUExgsNxLe1hXgGuFDRlRTBt41rKvdhP2Z4fv27qvZARwDwtOLFNzXQox1y5ruJv0kSHv99jAqAwWXBF1c3m05urqjKdMnDeVHl3-lf5w4vP_y_aZ8iSYlDk4B0M0pfye-U__QsgPTJyUgrFp7U4bINPD5_jKopNsI9sUl4FmOolrV8A4aiP3IZbIup05z5TBCeh--5VYafRQ6scftZWpGX-4LUefrY95VxYp13n4M3_LowMC8Oi7R55JE9MMceuQ37N3bdtpDCZSBQyk_LRbuF3zwkc18DtwDmvLuESAMvwVzE5w-LnwtUIHp8QbnBYG5bloxnd4hmlsoLIXV5uG2eff3vaI7TtUOIBb9TGr3UNKP1pEVvdKmbBWfZS0xbPf1LBHm3xvcP4MAF_RdD8FZQeuTLbicjSgw6wD4rb8lSzT56P4JERiiPpqBtncjXZX1mHdYFX7xKClYvRPf1SEB6hV_CxgwicMrJEtyurDy0i7R82HH_bO0XVg_WXq4DZq_i7LuvQcGNZCAc7_3CXEUYeVtUCzRtCMJZ-z90oPp4zr18zrx-v7JqWiRo3_eIn1fqTo4r2vZJo7e8Q5yS6imfuAvRTX06yFoIatUpU_98l1eTLzjUamzvhvnzhkOaF9Iy2tVEYWvTHHPBsG4eNqH_3MGPHgDG3vtg2FY85GeRvWp_KB14cyaFFnR6tROt5YZuElVAnCJBhon9xpzWyb_7HH3P9OCBy5BEWRuEtm02qXMLMTAA_QCb2ZKl6munHSkRCMkkL8oQQRbXdUKC1TiNoRUTEwZ6x4AMF-UXrNhE6-3h-ZsUJcopGVjGZfnBEevEBpRgPEuLN6yoqV3kpPOUhYlnxrtrN6560UBIkf8HM32_zjXO4FP6-3OX3FCQq7-UqtB9txf0s6LOVuK0V5Lrh7vPj0ZQWEwEeQY1cyYRzoxaf8k8Y6lJSV4mZ12xY4lM5iCrZmiw4FFGw7Aqx073fLdwtv5eHoCtZFsocBf-MJauTHcRDZpfmJt7mN1wOFDTHUT1_6c88WvWENVWbXqKp-oHNctgwQCy1gpJER4Uqi03zefdAEJAW5J3piJGze3ayImX8nBbvDqqyPf9ChDdXodNMEavap1GznU-fFMgM-A9SABEkgXUM3tGeKsQiVsmN3ZuxvFyVGN4e0ilZcsYphZxc0As-KMuDZsyVhufCdil_XU76WnoDCkLGRivik2SDNKsrsjBAlB_obA18MQ7_YJlkT8mWgb8moAiQ1eG05bZMlsiXivV7Kf-CqbXCV_bZhFliSUhDOWC4uMWYNN5nKNPs3_7h17mMc3uiosPEjcLf3LwN1xHMuGDP_sNaoLOfHEeP2Ku4wkjg6oZp0HeWhxRqPuGAILs6q-rMxJGOGf4w50eCtxGfQVqR0DRdfVRe3uZkmSqGJlFOWn3OedqO_6CAKGUVaEFM6PmlcMUjtOk2ItlLPab5s_e_j8wXMFWVwy_e0qxXQ0VdCbD9cBF7dSkqykb7O5ml-vbD5t9aRcnXxH4u11-y875Sfm0u-WVfQL_WjB0Jdw8zMo8QehMmg-ArfDf4MDjqoZFvUht-F76_gJTuqX0MBAAmxZ7l93Cavb1h6EqZf9d4ZXQsIPEu0-5Zo8BETViz_kwiLjycJVYMgTM4cR_4ciHLj1JBT_EfUk-EVIJ1Mku38m3DKleNR_LttU-E2BcE7e5-dT7TPpTPDhv4eM"}
+Thinking:
+**Designing root layer naming**
+Thinking:
+**Validating tree map**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c8211e7d087d2989f0f4eea269d3a","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrHIIdGJb19gbtU8v9kIefD7vI_Dy7iMTp500KJxO5YQwDMo2qnaoq_VSWZeKctR5T1QH_Yvo-sriVrqDJCyaEDfwZ3SDlk25yLkdyM7N6kNhWqxM8YWjVQ2aLuHm5zrR0zbf1F8UUNVply4tHlIkYv9gCOGb2h0gYX1xYMiU0ZftYmQ449kOhaf9HNMCBqtsfX0rUKvdaAOTQQqpN_eDXTnK83f33kdAmc5-ktgYRClNsk89qUIChECsJmnJy-nAOg7YtKOdrwFHKnayCCoQfZQ3XqSAhIbdZZ97G3jNR_-0aohyzYIc23TL1wi7TQ_375KXOyS7ZCU7PBr07aqY5Ogqqg_IRcSchDCdbdeRO_9LMZNi-NxZPloxRKDlUGKL7cRzcUJ8u1uIe6wMm4J5IpFYuBpPNnHuKjaw-bNp14FQ9KxveWEBMwq8I54lsNE4Nv8jyw8vyMB6x7G6DjzLgSVAKpqCY_CzTeU-X30dgRd3z8wT3UoynYkWJ6e9TDl4bzPDsIiWecf_zSIV2wpy0Vt5xCr5PTh8J3CxvpROes5w0M0w2-kfSVahdCzMADDGe3mxy9BXE-z-nH66DmibfqWRW_W_mUIqqu8Qc-DzWdq3itYgmOLCj2lujycf_R-v3QrzKUBbEuWQ_H8LTLsBaV9YGqUEjgBW-lL-4PbX_hO0vil8alPn8T3kbKDelTyJDj3nWE3Odeg28cic4Uciw1JqAqfgS6XvHOcH9Z7nqHo0MTqxC21rtMqxrjRK-84ac8mTyB-SAjgFn6rajVoABqgAyd5ZwlVK9moJLAtcA2mi7q4sEB3yXVAUCT-lvlB3oV_Ltf_Hfc0EJPqojjzpn9P0NYUAW99cMInUGaQnKEMcFzQaOyJZ9-_C298bDhLM_NJ9sg1286EyjPyO76J1zsMnvqQ10PHk6GeQ8AsuY1k8qQv8C-HwM8dmDiPSpUtjAvqwT13vKDWrYF6IGh3tPMUzzECNTQwj08MkgEyGpw7TGrnvLWhJC9aWl90lhKJbZIJiw6lAqS88X-2guHKTO0arFdAdScL2XZkj0egduC-PhiVGJJwprBz2MO1wmfZpGt-2q5fMYX34MlVeNdYw8D7m8nWZxB-o4sJHCBmPPfdWCeW7m6-oSwOCUl28X7wynBjzjoi_dNzYVP367xVSDcpluXXIhMQ1rO_XJBOmi211gNDEvUugFglYGn5jOjJRtHoKyE33xXt9WwsB5HF8_Ahitsl_5DUqO7CDDEEInMVhZzbK_BaMiYskOqZVtIieajgZke1gPj-mPO7palp05nOjji8HTiKYxGT3AG85umluojHRa8qvq5Q5HYMCMsFiZcAbUvt-mezzUOTnlJXEmy9xu-Ghr01__4ueAJDjj-ivZmQUEX00jQ2L6gGPSpNqlM51eCXw51Y-onoJ6C77wvPnhArS6wwHtFz_XtlknU59wBz4iALG5RFZrgF1KDDa3VyT9sPtnKXn30Befl_zbOqyRHcx67nkQsshnbSBmz0JGSF60QdN31xEBm1-8_NUpRkIrdYVNu5e5pJUSOweUE_WdnwQUWjcbQUfcyYVGRmqbdE44u1nZLS4OnJ-mamMVus-vxsW4fIwM_q1l8vTFrQ16FWsmnyHEnDwGao8ubRiB0-Of3z8UqZIMTq0UhDuMOOK6-JrZjrnqiKcTvunnPK_0hWjYvKkJM3uuJngpLPX0AHII9bvrTIsGyNPdgQl7kJU8z_5mmL_VHTOv0vqdPVWdaVMsF9jqIadcr3pd9uMpk4wjvPprJ-5O4hizLuKcNiirCzX9RlQn3Doy9jP2m72Qxm1AEhNSzAIOdFxXByMjpHbyqTVJ7SM1FA2larbPz0cBrCvImUd127nygpJXWw1mJoo2muEJLY-uBX3X_LduTBGH0FAxC4jGiO5S5aKlzW5I-WVO4lqRsNeonjWKAfmq4-9GaqqC3eX9nPDhKgzQvyR0kFpENgaNvDKLBocd6R4fQNx9jFzDQL3tyWA3sAYeeiAe2dLPuRVlJyule_8V6QPKSfqC3jk8URG8ZP8VEHOp0ZNtheodth8DDsx8fq-aLxyHDhJKMcDKXTT5lxdnt9TKVeqg8aW-BpJB7geHNBKDzQ1w6egZgS8ix6CsxDdNK6ahAxOoSFDvQvF6ejn6QBI9aG-C66YzbdMGiWYWIQEzYheCPALfhz0mDa4KyB6BocXhJVzja2vGAU_rEcDDLcykb2ve3aWh7MLaEYSF0SUO5CInmVnJfMmJPv1OOigIRkvnNo6E0YfIYAhJJWqN83y0NjDi601nhPBQAQZxa6BPY9r5xnV1VuwREnhqPrt8Ptp5dYOGB_juy5oMfZD_ti1gHkFgFeVCjCWThBevgwZuHAEq4IRuahYlx9trdQYpYO9xiVVyO5RAS_7gj6qyUSuOBw3181-54_j_ubhDECiZM9NlHR4S7jqPSXsSaeBlioSYJoSsxh3q_vouSru6OagbHT84YZrtOOKaw-3gM5P6rqQSzJ6SRudHoYq_sBYtBeDIYIuSS5H3TsRLYtSz-sy4R8nHX37VKBhc1QMZx-B6jkNUU1e7uXzq-H_ZjZD06X1lI6Z9CPVt6ksbI89tYbEQfHudMADDam_0YdXCyuWHVabO8aR29rskBPxNtY8xdfo2dpdtwVFapfHYvcCTqCHcFZFy-qBuvNCpbT1bIejEV9qlVJdbGzDe-veNt-B7UjGPep2UxOXKJSajbohzN33QNCsGWhf58kEOdEKwQM-a7a4sA0Ah0bQycmtHhVCgP9IGmPzbPuPt8tYyHlSdxt5yy-g8dFWm-vEdPrmnPRZK58e-nDWJ75IdOT1QGEMGV6KPCiQtmrZ2W__MPh7MlRBeTIRuQHjH4CN3V63omh6uOXiE2lbXlHrkHIcGnwwd4Xil-z52TZf5DYLfyiV-GQJx5pN03lwxx8bh-qFbaFGfnfaYMF22IQ01naoWF_Arr2DG_wOPruOwgalKDKDs-sPqEt4jjnZ6BNcmlsThxwrxRUeQv9S09K2iDByCJvTZiQ44cWjbESihN-FDGt0cAvZLEYrpQ1fwujBHDLUGxlNcRTXN-lwSVKhYY0UURyZUmZL9HpYfZ-ey4k7nVevHgXIkVKs_LEX8Opk8ShkBhobqrGvcn_IQsuf6VeLsrpuirh0BpzXRZb_44DXrKNGonULfoQWYjwnZZjCFSzQ8pzRu_Oi-119MeVOaQddSAjCnU3-1rHvNzONREJ3OVCtvfqQZ4W5gQ-A7OsVvg2_408jhv9-HMbwN85EXMLHGyrk0xkrptqUtj4ne_CvjQoMSdnUDzBcJc0wfwdegBoRq91LPSJx4-qf_8g22DhdH1Ek_6TxBklbTUTdQppPKOaUtDyLiDXC2oO6YK-p2OMRuzMUV_KNQcWjdsikvzZCkFZCYzpReTFgiw6UAfG_qVKbLe7FVoJpYkPQELcuwennJHWo2b03JD7_zcKifuspMky5FqBrE4aE-qRQGbm_YvSspg4n6xtgvO2uIHxsT9N_ex5K6rls-OXk2DE7PFinxcmui34r8PItZ-B5FV0Ynw2qdClwTnv7zDzd68kAKZe8qtNWDkDQR0ny8c9kE9H14-RkKvXsQZR8hEFENk8tucDF6m-xU-EYEdqTSc6j_UqHj2NmXbAGaxpMdNsLmrbWrMPwXHUZkwUdkr2IHl5Uw8DKR7_fvq-5FxmVrZTmOcz98TpDCD23Ssb1-Z7T0tVE3j3PpWP5zzo1zsPyLsHuHpt9PEAbWwJUpqOPCqp3TPSDaqZQXeoZkBi5jkK7soJQqneopbDYoIB8LM69qEcrqRnh5snl7DVY1msIp7jlDu5K9qanNFOEm8V2VfmrpnN02izyC5gc5MAgmOqKlOZTfWohDn71k52uUaeKDyRXOcR97MFsLxJAFlUXvQjY0OCzmPvfGPdlnOaOvz-oFRemRhjcdJqckbS305CldPRoE8SjzBDb5z4nMA6qyuJHPQeAtzgiNX__Byqf26Ltdv2YoIjoPOERRemkY_i-nTajFaRHqye0GO1HGtveIdT_GfWtvBuLShIUxkkVGyZ6bM2grCvfdpvBcN_oMx53KMX5L5w8yS7NumaGX2ucfz3qp7I7OJ5O6V3QuXfbwyrfIeypSLggwFk0pK6ivrOAUXVWmnmij1W6kv6zGvzOU2_QWT9DMpLMJNWs9Zuu0jPpRuuQUHTi_5U7hQLBRlt451KSMJcQuyL31XuxLpjoVMiy27gLi_HH-1xDsrAcawZTkdrjwuEP1UE7z5Giawc5R0JvxeMo5wOTF1VzRbqNYdkdx-9faW-D7Z-Hau_fI0RRN1gTZhEdD-U-WuAaKwKmeW3s-3smz66-Gi_B6h23I0KGEYmUu_28_kiOSBAoAPacAKjpXq96Utj7KYWPGWDzD6SbS9LExT0U7Aa3XlW5GioI17M2t_XqtxkcpVq8LCuvWTMwRykGqzmApI0RwtufBaT-vBdam8vMyK2z3Iqmy6TnNfhQXuZOk9l3G64ko8ctD-kwxAyW4i6aQWJNo2Za9K2P6olgSfaLm6P_12VijOMzldvKy0ZrVg83kPBtMyqrZwdFuHlb8LiCYZX4XsEbJGiIMOX8Tj0lTQj9q7Al9iKrOodYOIe4_3jBAJBvPl8mG-_60HiKF7LKhnbL_EXwKS4aVj3k8tBTrSYbqHGl1TplzG0BPt_erYa5N78dMQJZxBnd32Uw-1-huWKLRA6gOQI4ROsiCcrXaC9EQdMFSEesxCMBniirEe8WVhd6jSU8mnElUwnFgAvjvftQOfEe7GexuYMXMZBaNZ6RClWzMMpbj1XUHIOUkcTL9jWlHV5kV571BuOAURnmvvTyLMIrNatIfNBHhZOyQzlShoYYYFp1rwd4cybgWiuTWatSCMmNhyBbZvEsVDpPyjN96x8ACqEW6HX1jb4Ss57PI9MMjgxaafbeJ09Swb4iU6A33X6PnqpJAHo8-2tDRuL7y5ccBzUY4L3x8Vl4G45OYzE1Dnnjj1b-cVgYDmhGrX5oHp-1G-SsWN7_5na4FJ5yhK65nYa2hXxFaf-7AzSd5DGiJi99BtZqFxfybokEdYBXhgYZtjyWppKmDRFMfWzxWmBzw8AwGlajZ5B1F0GjBdk2Z4I-nOthS9i5HTmU1TBp_sj4dZu8NicgehR6zJmAoqfPsLziC1-_z74TsPGDIDDw26sgtAg2U89Xl-iTl5Fc27YW6DGKIjw-OPgUM-s1vQuYHn7AkFPuMEFnegYqr-AIu6aphZVRLvK5SZJeByURRsuNiBGTL50_NKJytC5o-2dvDB-wzdKUmJ-iiBkrlUIHQpw2qQIvEj30245x_EBISvhVIJkKakSpuoMbIV2H7aRIeiXBGfm5ORd4aY25EmjFjhzEbURkDzrirc425TG_VhGTzxR5Yhi6GrsxSyqh6nDnMro5fvkOLz4JzMM7Yj6NtOrSneY960U35vqD0qNld9h3eB0o8aa8K0YdIlIyR7-Vyq3Shp2zyXr2A3snvwnw80Kl0I5ZQScZhbjopri6kIc6ioRLs2cWXpapWge8eI72iupBhUDB02ey6xR9hFAlptMCOAJRA5gOyfdSGvfDbq_j6up9VlHp8FGtjqEimPn57lXxRWZLGafB1_qY8sAhDi6PgXIcwFXpb9AT8j5yHPrSoWLBogUYbi_IM2hES9Nj0K9csfNPewYkfXW1SvNMERmD-_WciDpYrKIsW6RolIev40VbnGIvBhXO7QldLRWXr_4N9oZcZgMypqurcjT1NtDc1THIFV2BlgmvQuPmLrVOWn1m3lG84g4Z_K1VwHd9nwweVInkVwaD2lwqG9Zs8vPycRuiFiVw4NPJgXULox3mFPmnUB2sZeSmCpXUP6WXQVkVwcYpEBPbA-VMFFEnMlhWpFMKej2qbI9vOsw8V0i53J-mEm4kFmTcALJLQrjIN0bKbGkji80V4"}
+Tool:
+```yaml
+id: call_ca7731bbbcb443a898a14b675772b370
+tool: ast_retrieve
+arguments:
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir.rs
+    node_type: import
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+    node_type: import
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+    node_type: import
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/render.rs
+    ids:
+    - demo_project
+    - demo_edges
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/files.rs
+    ids:
+    - skips_target_and_hidden_directories_but_keeps_test_directories
+  reason: Ich hole noch die Importgruppen und betroffenen Fixtures für konsistente Änderungen.
+```
+/call call_ca7731bbbcb443a898a14b675772b370
+ToolResult:
+```yaml
+id: call_ca7731bbbcb443a898a14b675772b370
+result:
+  find:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir.rs
+      nodes:
+      - id: EudXyz|UXZPWw
+        type: ImportGroup
+        code: |
+          mod conflicts;
+          mod graph;
+          mod hosting;
+          mod model;
+          mod table;
+          mod topology;
+          pub use conflicts::Conflicts;
+          pub use graph::dependents;
+          pub use hosting::{host_tests, requires_test, Hosting, TestGroup};
+          pub use model::{Manifest, Module, Object, ObjectKind, Project};
+          pub use table::ObjectTable;
+          pub use topology::{arrange, Node, Scope};
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      nodes:
+      - id: b2q2CR|jvuhLd
+        type: ImportGroup
+        code: |
+          use std::collections::BTreeMap;
+          use std::fs;
+          use std::path::{Path, PathBuf};
+          use crate::emit::declare::{module_declarations, Declaration};
+          use crate::emit::fold::fold_small;
+          use crate::emit::layout::Layout;
+          use crate::emit::module::{module_source, test_declarations};
+          use crate::emit::root::{
+              cargo_source, lib_source, main_source, package_name, Declared, GENERATED_MARK,
+          };
+          use crate::error::{Error, Result};
+          use crate::ir::{dependents, ObjectKind, Project};
+          use crate::emit::assemble::assemble;
+      - id: dM8LnU|SR2M9J
+        type: ImportGroup
+        code: |
+          #[cfg(test)]
+          #[path = "test/tree.rs"]
+          mod tests;
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+      nodes:
+      - id: BO1Qp5|2hU4LE
+        type: ImportGroup
+        code: |
+          use std::fs;
+          use std::path::Path;
+          use crate::error::{Error, Result};
+          use crate::ir::{Conflicts, ObjectTable, Project};
+          use crate::parser::files::source_files;
+          use crate::parser::gates::{declarations, file_gates};
+          use crate::parser::manifest::read_manifest;
+          use std::collections::BTreeMap;
+          use crate::parser::collect::{collect_items, Collected, Member};
+          use crate::parser::dependencies::usage;
+      - id: kQrRGY|hxuiDV
+        type: ImportGroup
+        code: |
+          #[cfg(test)]
+          #[path = "test/project.rs"]
+          mod tests;
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/render.rs
+      nodes:
+      - id: demo_project
+        type: ItemFn
+        code: |
+          fn demo_project(dir: &Path) {
+              write(
+                  dir,
+                  "Cargo.toml",
+                  "[package]\nname = \"demo-app\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+              );
+              write(
+                  dir,
+                  "src/lib.rs",
+                  "pub mod model;\npub mod shapes;\nmod util;\n#[macro_use]\nmod macros;\npub use model::Shape;\n",
+              );
+              write(
+                  dir,
+                  "src/macros.rs",
+                  "macro_rules! double {\n    ($x:expr) => {\n        $x * 2\n    };\n}\n",
+              );
+              write(
+                  dir,
+                  "src/model.rs",
+                  "use std::collections::BTreeMap;\nuse std::fmt;\n\nuse crate::util::clamp;\n\npub struct Shape {\n    name: String,\n    sides: u32,\n    tags: BTreeMap<String, u32>,\n}\n\nimpl Shape {\n    pub fn new(name: &str, sides: u32) -> Self {\n        Shape { name: name.to_string(), sides: clamp(sides), tags: BTreeMap::new() }\n    }\n\n    fn secret(&self) -> u32 {\n        self.sides + self.tags.len() as u32\n    }\n\n    pub fn total(&self) -> u32 {\n        double!(self.secret())\n    }\n}\n\nimpl fmt::Display for Shape {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        write!(f, \"{}:{}\", self.name, self.sides)\n    }\n}\n",
+              );
+              write(
+                  dir,
+                  "src/util.rs",
+                  "const LIMIT: u32 = 12;\n\npub fn clamp(value: u32) -> u32 {\n    if value > LIMIT {\n        LIMIT\n    } else {\n        value\n    }\n}\n",
+              );
+              write(
+                  dir,
+                  "src/shapes.rs",
+                  "use crate::model::Shape;\nuse crate::util::clamp;\n\n#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub enum Kind {\n    Triangle,\n    Square,\n}\n\npub fn describe(shape: &Shape) -> String {\n    format!(\"{shape} total={}\", shape.total())\n}\n\npub(super) fn corners(kind: Kind) -> u32 {\n    match kind {\n        Kind::Triangle => clamp(3),\n        Kind::Square => 4,\n    }\n}\n",
+              );
+              write(
+                  dir,
+                  "src/main.rs",
+                  "use demo_app::shapes::describe;\nuse demo_app::Shape;\n\nfn main() {\n    let shape = Shape::new(\"tri\", 3);\n    println!(\"{}\", describe(&shape));\n    println!(\"{}\", demo_app::shapes::Kind::Square as u8);\n}\n",
+              );
+          }
+      - id: demo_edges
+        type: ItemFn
+        code: |
+          fn demo_edges() -> PathBuf {
+              let dir = fresh("demo-edges");
+              let lines = [
+                  "Shape\tstd::collections::BTreeMap",
+                  "impl Shape\tShape",
+                  "impl Shape::new\tShape",
+                  "impl Shape::new\tclamp",
+                  "impl Shape::new\tstd::collections::BTreeMap",
+                  "impl Shape::secret\t",
+                  "impl Shape::total\tdouble",
+                  "impl Shape::total\timpl Shape::secret",
+                  "impl fmt::Display for Shape\tShape",
+                  "impl fmt::Display for Shape\tstd::fmt",
+                  "impl fmt::Display for Shape\tstd::fmt::Display",
+                  "impl fmt::Display for Shape::fmt\tstd::fmt::Formatter",
+                  "impl fmt::Display for Shape::fmt\tstd::fmt::Result",
+              ];
+              write(&dir, "edges.tsv", &format!("{}\n", lines.join("\n")));
+              dir.join("edges.tsv")
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/files.rs
+      nodes:
+      - id: skips_target_and_hidden_directories_but_keeps_test_directories
+        type: ItemFn
+        code: |
+          #[test]
+          fn skips_target_and_hidden_directories_but_keeps_test_directories() {
+              let dir = scratch("skipped");
+              touch(&dir.join("keep.rs"));
+              touch(&dir.join("test/x.rs"));
+              touch(&dir.join("tests/x.rs"));
+              touch(&dir.join("target/x.rs"));
+              touch(&dir.join(".git/x.rs"));
+              let mut files = source_files(&dir).unwrap();
+              files.sort();
+              assert_eq!(
+                  files, vec![dir.join("keep.rs"), dir.join("test/x.rs"), dir.join("tests/x.rs")]
+              );
+          }
+```
+Result Stats: id=935734566, total: 49526, in: 2015, out: 791, reason: 120, read: 46720, total: 0
+Thinking:
+**Implementing root visibility checks**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c821fa89c87d2b7143aa59219d8dc","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIIlro6eMEF69FX6WoWkIDWxNm6KY9F0UGVIupsjDU9BMqCnJfinQtYETslk3eg-ld1ZjT-uOXOIxrk_vpEqzPR_7kiZ-5nkkfEgFsAr1EM2pOJQ4LzFRHEVklt8S9zqFT5FGI1AJ3wbbVouNtH3Gf1dSXComq5GvKoXk-Lz-rQoY-npSIWrvz293cQJo0RDPq813ajc_FFiRV_oX2pUSkzyb4jFgcZC_osgpXogy4QnnA3urDSas3zqtUeosmXgkZArtrzJTAHlgUwiphBDQ9Sj6SkkgBN03VT5qR3JV5wOtaDFjvdHEFoZbu0yQW6AKcJiEEAtg2KxfAzSX5jfDrvR--j8qWj2eYz6HwAQu5gIax-S1B-gwM6AE52fN3aYTBOCurGhl-XczK-g0_q3ba8cKV5_TJscJsJsq552dN0eyNGL13-CixZOZjW2iJ9hboZO7SQfap9PgDpw90O4UEikBc1oXT1WQDNbLhTYLLpFpBNld7D-t2bheiWyR1C95-DBVipMWpWqgDJ7cK-1ry4V7HlMyGMKvm6ZZxpfBcbYbJmUd69TiafzlbBj35oC2F2kaMnjRw1dQqESXw31hxNwpo_-BqySuqPShhNh8X8jJ-421ogLIrcxxpndqBuookxGeTxBf8G8ADEoEw_Z6aoEApe16w03s_AXvQxnS8vMBSxYGbDtPnRB6ZANuLHC8OoHR31hXW2QEoZbfLkWdeMMJCirKLmjDAzZYaT27NOHRUF8CXEsdDvTSSk7HsyU100wBhNaDElsTv5oqYbH_iBoZH5Q8RSEJey0uFal0IQ6bRTGXXOT0USIFSRjbs2feOrGU15tBlYL8X8G3os64PR1Dmu6_SyLsAPYHMUqwZFmJrrMcBbNyIu_26As1fe8ZEzJc9J2LyFMi8gHe5GCHufPw_Sa4CpUFcXCWRrG46fSNyzG6RitsM89rFVY5Mf4oNbEg_v5hNzSfp8QkJbUNzfTeTE5FeKeJmr4NrShwZ1ttsUyEYyBPx2Qaf_7ZgYLI8JbkK31LEO2h8_ZXtIvtKEDsM3yTJZjXxlGVT4BowqYd4pluL97g3drEXtPw-dgaNKSLMpVEpXGRa2SUQuIz1xXn1Fhy9WobgCbAtLFhZYIbUwO1PAWiwPa2IIVM6QN5PQSUkSwghwMOORbqAwPfZ9y_0_pFBg8RXJPSnwM4KEcc5rojhUZGHJgSDrJK7kuwBYxWfyyfYyUXd_Fu1TxTeC7Kqj0b3uHvcDef35hSaDrUQhWzfVESkRikUvvtzhq02Wq7G3JpBVaelD8Cvi88pECL49opuPRE4BSodI5y6-s-9-gZ6vOnbV9MVzWIGaxBaVTj5u-chwuGtDduv17VT7J4OYR6VYHeeCmR_6Xhciv3e6zUY0aRfyiH2ok7RZCJeszO--iptP90Q6Uvwp-rVnG-coHdaKuxQLIviGFkW1uBSSC0aoj7Dz2T85uAhl548L5bqrV6OAYERMZWNXm_V0wp8SZ1zR8WtXKlPq9VsmI8Bv_FZmmsIJj5JYmY4wWenAeXIJCi1dkx4UswJVBcolDmYMLVNEkEqhQxOABpfpi6luK9KOxtf9PCamEtG_miSGIjQZbb_ofkx2Gte-3SstWJ5djhWXPHKzVmXevGxjhy4bf8gghWt1Qvl-0uCJOsL2y7GzLcVuUCuYdMcNCVfjkT_CQ_wVPqDFUnrVEmHpRP-AriOlnWZgMynhS7rAcP8BdSe7fnxKI7b4_VyGH5htGhjw8pPltQH3wfhcjS96xJE3S-WIlK1KggezBYurUXvk6XA9kA2iKRfqDh6O7eHkB1-DdSUTXkrVXRv9DVUUXHeonIKY83PUU5LXY2h-nAfXKcEKE7scOVPzp9RSBNqF5vVY5q_Nlm5QYrLaoFDnSZSJAOFhgsvHc6HX6BlYH9v1rydi8Q9Hyhju_ltvUS4jgx9ZRkMBXhyXF4bnCeWcCTarj-4HIMvjL90i-TY4pbhoVeqgSvJ6Cn8k_qwi6EKEsrwuE39GQTKJq5Ja86cVE6sBAxf42gx2VFsLyeGmocrd-PwP8wQnJwPQDi_H3SClfMCsuRVmvz3iYA_f43FYlczrKsBdZVg0_udL1hZci8bYDoi1rFUTW0jwLBTzHyzzsk7feYm2V4hpvd4Uk2gIMgQxg6kOWwh8g-IYhsPURQku2BGAIYjlAzRp33pwndLww1H6npsAwiUGomqFevOgpEI6KClSwSqkuWSYSuT1IRB74pEf87Yx0pxwp3nqaRf8xqHl-3ZpFFcDLAnMqgYwkgP5PVbdQMkWajGeoy50gI5amNq6i_f3Ux53HwDl-9u0SIBAfZdUbY3uoqIKpi_Kd7EKClp_CZBpkrjHOwvuWt55_3iv4X9CSIcWtu3WhqYylMdkI5mhuoN6uZXjrvaaeDikPjR_cDsYPBF_CWGwJg5ysDHQ_RkjkqFviRsSt3QKqxzZXb4bPo8jtFwyuZ-jYpFMMZ7PDz8batEixNgeWCFruqu7i84i-fEcOlGFXP0N8OZi_3jcUIK5GYgIlwMTRvxoVW1s-VveIcsDL0JyQbIuDaVMn0aw3aNy1_ekfjD9SbKYrNazcAeWOIv-GY4NWo2aKV7KuRw84hUuuzfJ89Ypbx-MohStLU5zAlKrZHsIfFwa94Ff6V1xYfiXX5odMQc6qlTm-R6_IOSsHIDKC6K_z7LgYg24fMu-X1qUeflry7GHCn5m3HDyt14h_dGNGTfDo27io0anmZb7UK9uf8r9aBc0mLrIkBJHXCLla6wU3mNmRtoPBRX9y-UkPIBj8LbuKban4kQpJrqGk945i3a_RfoGdug5AEnsZ7p7yyn2pQ6vVbYBGrVVPHO-8vLbx9qTdFXr18SllnnqQiBRGF2fpt_fCtqjo6Mq4_BzgQoeNkHYVnhHPEoKmuU0PFWSsITZubvp5GocX24OD8xow81KSAcBzLZ9d9Vij3RAq3rq09WJMlnoCRRcXupPQSkaP296D7zJRW4y-EQAIHQv-cZhmzko4AP-bNLaNegEJIztOFV-F-jVIY_PIBuQR47T8PHdJsrLM7BUnvxmP-6fbGpmJtaQCKY7dxjj9ruZ0Cw3kUVWDDGswFNiqIcrE6S1tzFB8RZC82xbqey77wd6IgI0-JAmwosmxdXYO6hbvrov8htrL2VhCS56u_jAYaSCdr8pH-gvuCb8rRROMYos_IXsEVPPYEErRpoCIEf3Qm2gQN3f1YH2Dr0i1--aNZGMtKBGAS6jtaeKlQk6jyviZlXabhdmDDpcCnJzQC3JiKXdMiAyTHhWHo_xnOeUfHJbJoAK6aRLZZI-LH2PjmO6Fmw--Gmn7J5SIvTnLaejntZmupBkM9JVdtQcEgsRC3qI2AY1D1mgpBObKMhbxUnUIycQ0NavxzVWFqO1ihSbAK5sjKnX408282TnT9Vk9QjqndIb3qIeQ7gXpCmaUAunRA8_CXtC7CDzFLXs_8j8PBwFvyONrxyqR9sljMXKoOaYMhceo5gCDOXVvHqko-9Me8bMq3dzM7kSKy5u5P_24IzvosygRc1QOCY-xaEAH_NCD3qEuCw3JkrwsOJmKc7oio6qIaHtEs5tGIYGs606jfKQr5bTEZDGFNw9jxUKbiB_9IDxo5LOnkYqQEpO16tkaiBWYggWsChyPDjlZs9jH_LIPmUXpTfLEwL37HluEGiEeOmYM1LIdJZvuf29LsaXyrWGQrv46U0jxvzozNsfJJiDfh0ZDb2JNirN85qXCpp0K_Cdcqx76Sb4Qz8kymQkWx-1Eaq4IG1uxIn0kmTrPmtDUF-spm5_zrQr-_MqVbX1wyGyDyN-L3_xCJC32N7rzQpLUlGTvhlxKphatDb5W7Kj1vQrWaCR4F30IKODmeRxsVbyb4lDViwrFOdePxJ4oaceVPmLvL2MRUBqiIJRIaKXLwWLdOVi7I-gLSetnx1Z2bTBcnpgRPl1ObQNYAgXhHGryB-7s-11LAUyYRVNNut_H8dHLm6P_NOW7DwLO79-P1CC7PZ1nYmxhBj7urfZoUkpA3aTeEbHWcnXUQPkExPzAPjn5kLsXDoWd7jPRuEjCduPrk9MDCekKqGkeIQ9l6g8J3PbOlXS2fZAhVa7c9f6g2FppdWVFUanz1EBBGijIzpqrMt7BY2JjjX0Bpp8GWYyffhgxKLGpX3R32CaNNhWPwK9rS2cVH1A5HJH7niQVifiAmeFsTSVHaat5YD3MMgRLFwj1Lr7owUkb9IBhNl8hgcvu0TPTuZa3dS5Ypqy-nCY14SgJEzQIfR88bnAyjUhytTcvj-IqSBNIELe1-uWqMK69uZl-ePbbd-oUQp8ceEJOEFa-TxjEoglFazG0dO7XOfA72aRZk4mD_7rJFAgfu33EozRErYoRl15jdT1H5RCjXh8_B_wXH12wsdOHxcMp2R91P2tCB_eV2pFsS5dXxbh0_O2nsWMvraQtFWCBiNycxqaNqIu59DUOFdWDTFRcb8lJ6BvQJIWV6c_v9nRfGvYqXyij9N5hjThe_Xl5vOfV5GpJ8Pz5DVnLzZns3V5oNOp7uR87ibBcJ9QO8t067RPFjfDNiswKfD3xIfY_9q0AfBgsEsioBnIYbMXe56otHA4kcbulUoiuxDSPImFbOG7SlOL3P7CpOMeT4subbm8La-d9OEYYC4n6A94EujZ4QW8yZli81WaVeDZo_cxYnlfog0O8mfAOjv_C3RIkUo8zIgNJ2gbrAb4oZXAP5vF2mvo-DTvfTkd7_3lle_s4evcrFH3KCrnKOLglVMWA4HhvnCtLvOVg4J74TmjTZfoMkfETNwPdaU42eyCcUdSqAHvEj5Djs15Gjc4Uz48C-tif9DP9M1x0cFY7_Hl5TIjEI94t7MsIAEycDQjUgCf4ghadn86_RGnb2EcdDPxxNUJGzGToEvcp7dxhkqqCEMFB3DIVkSV8xpRe53sr3nTqxCXCW1HVbV0ICZBSoelSCiSyolZQLwxWHJA53x_Yxk7-iFef7yYEy54FtSTeRUbVE2J2gbYUgiP-SgpGOVQk8-tfGDkAE2FC_pX9QwUOzAMbNcFwHm_gGHWNI7BI7RvUYctHGnYbpCYcbsSasZavXz1bDq-TL1SBNCGguX3ZWEUGtXErtoDZf74_0g2ZgpYgbYGP4TrmjNbptyXjHVzom3pWEYULiyydVWy2LHwYt8TPQmDAD3wQjW5gFmGfpKKsEiOXa2tF5N-wdMrI8QWwSxqAkaaOb9qwwWo8SbfdQ0ABdrGH6EHFWtEmjc_CTsjkPemSv3lWQ-AAI9cXo-QNgOn8WaVEP1i1PtolxDIXz4HRcN9YCTeJgYC9infrYuF8pxIoz5eDJnONo97lpVpbv6jGyGLiMeuBw25wBvE07hqkUrQTLf4jWMkl5goQ-tYcG9-EbqLZw8xW8BqttvN4a7HNhNcy8Y-haiCA5CHt38JwVqmZM7SHOUTDQL8mmMpgW_YmTjSjaO-WZdbq46nqJb-Wr0LZwa2QnPdWS_8IKnaj6cz8nmQcmsR75wSSIcDZI8YKdqf_sWjqJwsIzr-CAaZBkD5-8LbcBWaLqVk76JLQ2HryGb1EWi_OO4-id7AJ5HXsUXvTUknr2Ogs6qgITN8aOIpKrEPbrXFy4oPlXbNRi5JwnBcprJohzGHq9cbshlnGrXOk0dKZkESrKP6RdEK-ulNvtKGF4GsdVmoiPsdR"}
+Tool:
+```yaml
+id: call_b09952e20d0847aa91505a51dba6daaf
+tool: ast_edit
+arguments:
+  insert:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+    id: Project
+    position: before
+    source: |
+      #[derive(Debug, Clone, PartialEq, Eq)]
+      pub struct RootExport {
+          pub name: String,
+          pub target: String,
+          pub gate: Option<String>,
+      }
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+    id: impl_Project.new
+    source: |2
+
+      pub fn is_exported(&self, name: &str) -> bool {
+          self.root_exports.iter().any(|export| export.target == name)
+      }
+  edit_block:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+    id: Project
+    old_text: "pub manifest: Manifest,"
+    new_text: |-
+      pub manifest: Manifest,
+          pub root_exports: Vec<RootExport>,
+          pub binary_entry: Option<String>,
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+    id: Manifest
+    old_text: "pub edition: Option<String>,"
+    new_text: |-
+      pub edition: Option<String>,
+          pub lib_path: Option<PathBuf>,
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+    id: impl_Project.new
+    old_text: "manifest: Manifest::default(),"
+    new_text: |-
+      manifest: Manifest::default(),
+                  root_exports: Vec::new(),
+                  binary_entry: None,
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir.rs
+    id: EudXyz|UXZPWw
+    old_text: "ObjectKind, Project};"
+    new_text: "ObjectKind, Project, RootExport};"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser.rs
+    id: LHdaxK|L4u5yr
+    old_text: mod files;
+    new_text: |-
+      mod facade;
+      mod files;
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/collect.rs
+    id: describe
+    old_text: "fn describe(item:"
+    new_text: "pub fn describe(item:"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/manifest.rs
+    id: scan_manifest
+    old_text: "} else if section == \"package\" {"
+    new_text: |-
+      } else if section == "lib" {
+                  if let Some(path) = quoted_value(trimmed, "path") {
+                      manifest.lib_path = Some(path.into());
+                  }
+              } else if section == "package" {
+  reason: Ich ergänze das IR um explizite Library-Exporte und einen getrennten Binary-Einstieg und registriere die Fassaden-Auswertung.
+```
+/call call_b09952e20d0847aa91505a51dba6daaf
+ToolResult:
+```yaml
+id: call_b09952e20d0847aa91505a51dba6daaf
+result:
+  insert:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+      id: Project
+      inserted: 1
+      ids:
+      - RootExport
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+      id: impl_Project.new
+      inserted: 1
+      ids:
+      - impl_Project.is_exported
+  edit_block:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+      id: Project
+      new_id: Project
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+      id: Manifest
+      new_id: Manifest
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+      id: impl_Project.new
+      new_id: impl_Project.new
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir.rs
+      id: EudXyz|UXZPWw
+      new_id: EudXyz|lNyyoY
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser.rs
+      id: LHdaxK|L4u5yr
+      new_id: LHdaxK|RNrH8a
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/collect.rs
+      id: describe
+      new_id: describe
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/manifest.rs
+      id: scan_manifest
+      new_id: scan_manifest
+```
+Result Stats: id=440804069, total: 52636, in: 1412, out: 2712, reason: 168, read: 48512, total: 0
+Thinking:
+**Implementing root-aware resolver**
+Thinking:
+**Defining ParsedSources map**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c8236d87887d2a61d74aa90bfe5b8","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrHIJCInBogMSiTn0Wf0mHNrKH7pyIwdR1ndLVXBKA1tcfrQTKiKq1_UKQJabddaT-uCLCGcr4fwVv6kbmOQUEqIVYBVAb7EPT9xGDxM8xtWNRhKS08cy_9r45Uy_M05FvIRi2q9NsaI7jHCP-ghWOb-7O2TLfEgFvw42m_WJam2mMW0GR3YOYhLTV8pI01KBkFtwqKlWo9Ic3fhQISviK34rgOvoq-bJoNo_B29dBbc5FQ0wxNCoMVkltowfbyb5E1yHyZSuKgx6NpIzT2eruzCEICMZpc2OeXKR_12LOvM07f8jHIAmNxre9VtxznGcC0KJj_Q0FdNhWUW1LZNyQCz6pJS7EfQi87s4eE0avowZwF8ukPQncxXJnADsxyP3ZY3pgSlIoXyGi-p8cZFRkAlHy1nCbE7vDGS07UwngD7w1REwBHKcri4bsku8VLDh2te0lSNJEZOldE0uxQCHwCEFAhWr3uhZopwdr-YO_LT0EytdMMo2av5pluFfT9PBUcHm2EqcuaXWVon3fGwrw1uCkNQvwBe43MCXPevXo9FO81c3BwHUfh_sjwYMCsNf_mGmcdpkCMLgSBdNdpFR4OMPOjUgTrw_AMyXpyrTEsvIVdfLDzvwGSFT0v9gqQ96Ye9ag1oSZZCiPFjE-5gHdHgE87a7Cd256JOQ2nkZzTjoAnZMHnRPkeJ28tiAFLFGCZ3U1P7WdVnObTVI_-t82W-HctM6xYFm-owFaJTqbK1E3jTKKvuiMRXGOIJW9uXg2XAIF0NMiG-6XybNli4Z4ENS3Qs-k2cZ42VFmQhu80GXUgzG2vWCVkvrletdrchWlBOY1wsxRVDY6d5wsT-PNcx4CwOuDTjTm6kx5Ndi0T0GBEXmjBDQFKv79zHRrxnnA0IimkyRbZpLrVgSwrFjwTSOkq7ydlRcWG5wz26aqmdLP3mR3FK1FpEsC6BWAL5wBemn58FKhd3zJo0jO3m-opmfxtvJHN63S4f4Y-5TglPnLdl7fyJQdzDj6rvLBoGh_CgmrQpr3y2LZnL7uCUJ7xzDDQzNh8X9kKJVOWQp9aLIIN_SW6Gu4Wm27laFolcEA9hVTBWJX59mB5tOma6L5kcGjK9TydtnBmXTanoHWSHzZfHuLHbHShhXGhXN4XfvIYM5UORhalsBvwJAXzlAr3yMPJDIJhRVqil5NmVjMOXRp6RkHgaiVqlpvHOuX3Qp6gAeYXRXnHnq5t1-Upz4PAYsdCVsQV0jhNxAbtgXon7RrwIg6fO79uVmT_Del1NAl0FZF1UUODudI0eT9HPvlfCCPjdW51NS4bA_UW09v398Yz4L2l-Y6q9DuOirCVnDdLEh8zxQvejwl3DFBBxcSwQ120yYFtXaERGcUqHECosiLs4UAFeN3OCjxHnz_x-qtFC0LZ08CtWOHP3nZHjkUjT3YBDy6RwovXDswHXew8ukfJHhRYgMpCKsJduWlgP5KEVclxyPEOfHnkVkXlAytoZaLHWURU3x-VgByIuXlmYfixzkx0P1TUniyYQdorsGG-E-MSx2Sd6tWRc3C_7AzmsyU1z199q2eDpUJz_384snIphOcFNmZNQ87-CVUq5PTUc2ln2PtmP-ql1yZ_hOF_rwdj_84otdwEjf0Z_p8TPBbEA8mmDUAUX6yz1tkRcfm316T0dd3b2jtqFWGABCYSIcWwVViBRfA3rkrJvhugbfi3q-fg6DsEISJ10iuxsJ2OBbx6SkSVk4lB0RaGR23-0C1hBaGcDQ2Vo6UJwgVGR6w3drgkjBSN58Voul1d80Ywt2qPvCk8Rlj7tXYA5VwutbfieCvE0GHM57lFMJyfuI9gnhPMriwQnbGUh2a84EVe2jdWmWhpGM8A90yAGGzFK6p2zPO-aqQCPOzPNdBTEbff_QMp9V59fBFrb8eGolZlhli-_7hD6V5DBtfSpwQzoibuZW_ORjd4OEyzTfCWwAIE6pWpXDzyrm4hdBp_zVugghSuAe2VAlSL1f1YM-_k1euBZU_tTjwrrZFErt1svWFEqz0Y_9lu2RkfHs_jgq4fHV977-5EPYTApTAKjyGRz23QZWiy0ZHw6cOiqvwgNoMq_t5V21qiOQumXalD-n75pw0gs8gbMH4csQ5Y2M3N01tmAz4QMsCYlXAQpl4Qn2OnGM2oNfNpjRZs8s7CpGMaS8sbpW1EbgTWPsxonORscrkOaDFfer3YQHRC_iILibAfqsTEVX1ApYU2P9tv1B_-l2sEPdxvq_QRqQKNYJoozZIG6m3nY4Q4Sk1G_VKY6EdiWk6XEsuX3xbJnviPz2qG1_jr9NrU_Fy0MEGGWLFXuDjKuaEwUM5_4t8MLbEQjwMAk1gpx8enCegBbH8tdluksomNor_RGL_j_-3FZ3y9_2OQ0fsz8QQDb5asm7iZiZgmTzcWAvm_PrjmEJEhC20NsknwNzmVQYlfWb3wKdWls6fFkSJXuBMtbNsRSn7hERMS4XK4eytp6Ec4Iwpgy8dBIIpM61ZAinlvPdxYmtMGA3oKSJH5vfQlbr-PhWSiuCYSfQoDxuRW-O0S4AEK2-fpH8CT-Y7CzgPjmN5Wxy3lEDRnv8eTAQKA2k_vnqTCe05Q1VWuHeqZNQLD6v5B9Mj5N6Yoke2DR8mprfL_tprwVIDYejGy4BM1l0KAY_1HQ0Ae5Fr7vHMIU9sEnq7jQWv2r-xVF4CFt8L5B9rW1F_JMVdk31NXQf6xcmy4IPdJ19YC2ax9C3dIIlGq4A4zNSDgZGiVNaDMZj1JbSxP9oYBjS1B6r8LDh6BMVcGRvMxEU5eyHDoSsc3Ce58ik7pH4SbIq3Rtwdp32Tuew8OqZ7YRviN0JVmvTrZkTSyBixrJ_kXL0mXVnXHsRb4ptTFp-h_vuA1FW6eUmxX-l2dLRmXPTFYBHmlWNFqcVouaGetNT_i-ZDi4vSVxeHxs6Y7iLyNrSFnFzT02TZTm0x5o9_XbPrm4-ZbQuHUOEPpZwPGEeDOZ_NaPXFixPp9CtZvIw78yt1up56HIuPMA96UERB21hM3ubnUTMJ4W_Q49HhFhupNLWjRA_xxqITY8vI2Ytqb3sBvQv2tJFLFw6p32DHlDGDPwcx_Csf6IF-DHEBeYLq7HABUTP8W2IBPKpqtG-oLSxdCgeyvP98kndtMCUTBzFykeo5ybgb3-04n2pZE2B6DsTA03AuJqYnTMA-lRG68jrT4uN1J4NT37wP0ybExnAlZuyCx_IWw137dVZWrdaNwzahPuYP6sLTFkAvx8kLbaeXJJYB3q9UuAVJA9-MIB0EgFoDoJGdvbr9LXNk2Ch6BajiqjmCF7uK40yzs8bjAX4oe6MmvdxnEfbQ1R8UuOfUdmz-UfvkFE1bB7WUWfbbROJyFgSdQg4o6Vpd5UmfKh3FtKlsP5z8WllSC0wKgN0N_tmgxSyNGaiD2SeN6lPMtGwbWRCZbkeJMFVn12NUPZj4IL5zyn6c1OuLABsoJ62SsX-rqkC2VICTWaq7pOEC04E0iXzfyxYmkZ8R3_B75tI9t7eLP0vnayE56ccQ7Caw4pAfegnsImmljANvip5yDxLnJ54gdJStIpFND7fiNJExy8zpp_21ueDA2eYYxelodr3hGUpTPLKlKZUDptfn6tR9One7CqnxzksGuQgDzn-G9vEpAR6t4PNBGbfQvtgBFY3HjdPbr6NIagb6cInTGUWVeo6n_0isj3rg0theyaNxF0CWElWaVK14TdunITeHRQpHB8VGw2Sw--7O3jOIgjNZFKDS_VgmL-Hl-fSdeatmDJltWxvfTqRdmzPY0hU7IZ64rFQC7ebnxXnPvykfaNIyZWlughUBesERrBggS-L7Pgmevc_Hg9EKfJPJMO70T0uGg25iSZ-VLxpOXgzdTSYkIY2L02NQeziUES-VoULe-b_0i9hWWQfGunJ8rH5c9AoL_W-VB66EK17HBbAjOGlMN5r_arEuMSvBHHwGzrvvK6OYGp7T-zl01jKf5RcM2izmlGO3QVEKz4B2hbtH7CaBO-ZZScFIrYuL-IjTa6aNj5fjH0CZDQzHQL2s6g-r6Uq_JkyZq_AeOX7dFCC5wDlXpwXf9rjXY_3dDUnRGcyzHOtdj3mVc2uGX-_UuNqNscjJIvMTrfPkhqOqXDfQUPB9RQMeqm3j7e297u8PE-ofg3lqlj-wOH3aYHOxQwQpREJQ-doi5S9UJHI7SveTpsnE6ULk4fic6lQOS3fuHe4xvNnFR0d-PdSO8luOMTUQ6sdRfRTSHiWpY5BmzfrVuXxzv9QOkXt7agLDYt8pfMKa9HmYVmqnZ7m1bBag-wh6vFSXQj8Jh6zAPQn5lbuNkxjaOCXrEyo74RQ8fkmzr789WtnkCGNA5H5UmmwP5e0rU77HSOCIWOtrj8jN8RRbREjNbxcd3jxFpD5-nkJ-ZACCxSRAWaXSYv6qVsJWel7M4D0RXeHkfiCrr_cx26rcVP4MkWSFRpaDnkO1izsD5TrFxtqlH09Kuwh7iNpdwG6cG59NNeaahRFdWdFV-ZtBTNOY6BcIri-xUu9KP6leqaUkUJvZXUIjoeHKU_njXA8iXsNffsP5-YWccJNCTor9sTtwSbbK-iyG0q5YsKqQqi4jXIjJ6kEgTuf8mMyh1wcF4VtYoqsbKkIUhLVeISsmQVFVST5s5PoqLkoRYwesy0v7cRVGwBV_JTF55Z7IAViVQHg-KSyVF3QvsxcUt2ZtQxp4YszrDzm5uUwycg6YMl30Sq9abBpsKueQr_AnP91tvTe3yFNfj9jH6Js7O6hAIJMH7ahrlCQn0liG8fNnLPN6I_Y47AC-RU2yptIg9EDqNs1lsx3uaDQF7DCY3jw-BR-TSzYHA4KQBClMkAsyn7VdL_IwYMALKOg23UvFXQ1_SkOnUNiSnSiAveDiKf96G7oGbOIUlpmOLQYvgCx6B_PLOJR9muX0iEt-eAXVKmOpEnaVT-yyl7aQocFu_jSsNorAD0tcFQep0VU1zwr4jg-6un8AIUzZDIEKHQH3Gs8gYzgXAFncHCUPSXfWhJvByclK-buOOeayLgv1ywLHQ-qRVBNiE9T4iJ--abR9rROJx9Rz6y8nbBKkBj_dlxqKfX7iMMIrMuSgYxn3U2zFeBbjSzSee79fkxlc_ZUrBL7PfUs4KT9sn4kaeMoyJJjWXvWvFJRrwHTkx5xEUAO1CcPCcw9T2jfLovYeDzYIdowWGJor28YwbSsaVt44U6rJ0QZ3ZSkQN6iAfQAPAz_R4kqOBVBZwQo_vxaEwrLm16KjqcCDm6_ZMGnXphndH_ILSmb1bc2TyiOhaLTfd38q-a_8I5vI38-GDAqt5s7FNRR3SzdA-UbhGhKu06xMaHN-Hd03c9JkFu1sE-V7zudm6UxsRyb21HP2zI_5C5FUG7yt5JjUWLG68tbbnLYH_OETKHjM0GSL-vX5WkQXzvdJ1JQyp7itfl8GkFzsiEo3Sn-fNnuVAA0Cqjaoq7_wN81iTTzy_26KT31pRcs2Hrem5AC_Mn9-s_o3sqJM2-LsIR90JbqeXptV16u2Aqc6hbeindIIXyDjK96g6kRpqQDKf39URSJSfXndECcd9GNEMFPlBZDgGjyA4X1CQUij2Jh2JLxu1lSNPZjF91O4fyPZsdbdT1RvH4QBg_u9tKfywTkDYKvaTv5k4Grp4X6cNreh_HxlSXxQnPpozT15f05pKQ21vYwd2c3OCpSS6oyeDmKe88Mypd490jXohlSZViIgci45gTleVhWe-7vOFmEpjEEhjdDSqjr-pbP3ttq-0y0ami5CCPaIWDFxqhapUMBrtZk7hBmlOztADRN7tn9DimKUnMoOdEC3_wEk0sp8PofAYQ-n5UR5DO0isFwmDcadOv-KtZqp14keOS10bxFdNfE1KwaXLkjZdhhgKYGJtpB4F-Nq-L__kSCPD_MIgKtFQFXVBOjZnbFC2Jc49VkIOQeM2GK2MYTWxz6RhKsFImth2Ql4vpv_yZELYXZ632rgeNmu7c_098GqGAC34GygHq0L0M8argrIJ4k84j-sZQRo0mDHvqt8W8zxS_XEDOXSEV1uPeD2b-6IWEpv3NZRD9ZwEW_-ct7w0YSCQBZlgChaEIN62u2AO-DbKdUA0V0KEFCVdfQWg6lqr2TDiO3jjQhfFoPVdLbHbOVpzfQUYRQHLZl0LJ9ehFPzcgKU9YHu7lmxgbSU9URJCeDkPT62zgghP0NTl-KQt-U_LYjWinxYXXS_o6P4itGm7yZ5X4INW68SZGikeiofPEClHCsn-uGSG-peDLPjySIcR9kokj69meysPmYtJ6cT14Faqk0qrzXjFSyIK4656FRoDXtgPTe1gBg-GJusVBEyxCpD1E-nH86dxmbuN5ZWto-qPeffDnk="}
+Tool:
+```yaml
+id: call_8aa5e643230a44e4abfa26938ecf52e9
+tool: ast_edit
+arguments:
+  edit_block:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+    id: targets
+    old_text: |-
+      fn targets(file: &Path, nest: &[String], module: &ItemMod) -> Vec<PathBuf> {
+          let mut base = module_dir(file);
+    new_text: |-
+      pub fn targets(file: &Path, nest: &[String], module: &ItemMod, crate_root: bool) -> Vec<PathBuf> {
+          let mut base = if crate_root {
+              file.parent().map(Path::to_path_buf).unwrap_or_default()
+          } else {
+              module_dir(file)
+          };
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+    id: walk
+    old_text: |-
+      nest: &mut Vec<String>,
+          out: &mut Vec<Declaration>,
+    new_text: |-
+      nest: &mut Vec<String>,
+          out: &mut Vec<Declaration>,
+          crate_root: bool,
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+    id: walk
+    old_text: "walk(file, inner, &gates, nest, out);"
+    new_text: "walk(file, inner, &gates, nest, out, crate_root);"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+    id: walk
+    old_text: "targets: targets(file, nest, module),"
+    new_text: "targets: targets(file, nest, module, crate_root),"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+    id: declarations
+    old_text: "items: &[Item], out: &mut Vec<Declaration>"
+    new_text: "items: &[Item], out: &mut Vec<Declaration>, crate_root: bool"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+    id: declarations
+    old_text: "walk(file, items, &[], &mut Vec::new(), out);"
+    new_text: "walk(file, items, &[], &mut Vec::new(), out, crate_root);"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/files.rs
+    id: walk_dir
+    old_text: "fn walk_dir(dir: &Path, out: &mut Vec<PathBuf>)"
+    new_text: "fn walk_dir(dir: &Path, root: &Path, out: &mut Vec<PathBuf>)"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/files.rs
+    id: walk_dir
+    old_text: |-
+      if !is_skipped_dir(&path) {
+                      walk_dir(&path, out)?;
+    new_text: |-
+      let consumer = dir == root && matches!(path.file_name().and_then(|name| name.to_str()),
+                      Some("examples" | "tests" | "benches"));
+                  if !consumer && !is_skipped_dir(&path) {
+                      walk_dir(&path, root, out)?;
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/files.rs
+    id: source_files
+    old_text: "walk_dir(root, &mut files)?;"
+    new_text: "walk_dir(root, root, &mut files)?;"
+  create:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/facade.rs
+    source: |
+      use std::collections::BTreeMap;
+      use std::path::{Path, PathBuf};
+
+      use syn::{File, Item, UseTree, Visibility};
+
+      use crate::error::{Error, Result};
+      use crate::ir::{ObjectKind, RootExport};
+      use crate::parser::collect::describe;
+      use crate::parser::gates::{cfg_predicates, targets};
+
+      pub type Sources = BTreeMap<PathBuf, (String, File)>;
+
+      pub fn root_exports(root: &Path, sources: &Sources) -> Result<Vec<RootExport>> {
+          let mut exports = Vec::new();
+          for item in &sources[root].1.items {
+              if !matches!(visibility(item), Some(Visibility::Public(_))) {
+                  continue;
+              }
+              match item {
+                  Item::Use(import) if import.leading_colon.is_none() => {
+                      let mut entries = Vec::new();
+                      explicit_paths(&import.tree, &mut Vec::new(), &mut entries)
+                          .map_err(|message| invalid(root, message))?;
+                      let predicates = cfg_predicates(&import.attrs);
+                      let gate = match predicates.as_slice() {
+                          [] => None,
+                          [only] => Some(only.clone()),
+                          many => Some(format!("all({})", many.join(", "))),
+                      };
+                      for (path, name) in entries {
+                          let segments = match path.first().map(String::as_str) {
+                              Some("crate" | "self") => &path[1..],
+                              _ => &path[..],
+                          };
+                          let scope = Module { file: root, items: &sources[root].1.items, nest: Vec::new(), root: true };
+                          let target = scope.resolve(sources, segments).ok_or_else(|| {
+                              invalid(root, format!("cannot resolve public re-export `{}` to a directly defined public object", path.join("::")))
+                          })?;
+                          exports.push(RootExport { name, target, gate: gate.clone() });
+                      }
+                  }
+                  other => {
+                      let (name, _) = describe(other).ok_or_else(|| {
+                          invalid(root, "only direct public objects and explicit internal re-exports are supported")
+                      })?;
+                      exports.push(RootExport { target: name.clone(), name, gate: None });
+                  }
+              }
+          }
+          Ok(exports)
+      }
+
+      fn invalid(root: &Path, message: impl Into<String>) -> Error {
+          Error::Parse { path: root.to_path_buf(), message: message.into() }
+      }
+
+      fn explicit_paths(
+          tree: &UseTree,
+          prefix: &mut Vec<String>,
+          out: &mut Vec<(Vec<String>, String)>,
+      ) -> std::result::Result<(), &'static str> {
+          match tree {
+              UseTree::Path(path) => {
+                  prefix.push(path.ident.to_string());
+                  explicit_paths(&path.tree, prefix, out)?;
+                  prefix.pop();
+              }
+              UseTree::Group(group) => {
+                  for entry in &group.items {
+                      explicit_paths(entry, prefix, out)?;
+                  }
+              }
+              UseTree::Name(name) => {
+                  let name = name.ident.to_string();
+                  explicit_leaf(prefix, &name, &name, out)?;
+              }
+              UseTree::Rename(rename) => {
+                  explicit_leaf(prefix, &rename.ident.to_string(), &rename.rename.to_string(), out)?;
+              }
+              UseTree::Glob(_) => return Err("public glob re-exports are not supported"),
+          }
+          Ok(())
+      }
+
+      fn explicit_leaf(
+          prefix: &[String],
+          target: &str,
+          name: &str,
+          out: &mut Vec<(Vec<String>, String)>,
+      ) -> std::result::Result<(), &'static str> {
+          if matches!(target, "self" | "super" | "crate") || name == "_" {
+              return Err("public re-exports must name a supported object and a public name");
+          }
+          let mut path = prefix.to_vec();
+          path.push(target.to_string());
+          out.push((path, name.to_string()));
+          Ok(())
+      }
+
+      struct Module<'a> {
+          file: &'a Path,
+          items: &'a [Item],
+          nest: Vec<String>,
+          root: bool,
+      }
+
+      impl Module<'_> {
+          fn resolve(&self, sources: &Sources, path: &[String]) -> Option<String> {
+              let (head, rest) = path.split_first()?;
+              if rest.is_empty() {
+                  return self.items.iter().find_map(|item| {
+                      let (name, kind) = describe(item)?;
+                      (name == *head && kind != ObjectKind::Macro
+                          && matches!(visibility(item), Some(Visibility::Public(_)))).then_some(name)
+                  });
+              }
+              let mut modules = self.items.iter().filter_map(|item| match item {
+                  Item::Mod(module) if module.ident.to_string() == *head => Some(module),
+                  _ => None,
+              });
+              let module = modules.next()?;
+              if modules.next().is_some() {
+                  return None;
+              }
+              if let Some((_, items)) = &module.content {
+                  let mut nest = self.nest.clone();
+                  nest.push(head.clone());
+                  return Module { file: self.file, items, nest, root: self.root }.resolve(sources, rest);
+              }
+              let candidates = targets(self.file, &self.nest, module, self.root);
+              let mut found = candidates.iter().filter_map(|path| source(sources, path));
+              let (file, (_, ast)) = found.next()?;
+              if found.next().is_some() {
+                  return None;
+              }
+              Module { file, items: &ast.items, nest: Vec::new(), root: false }.resolve(sources, rest)
+          }
+      }
+
+      fn source<'a>(sources: &'a Sources, path: &Path) -> Option<(&'a PathBuf, &'a (String, File))> {
+          sources.get_key_value(path).or_else(|| {
+              let canonical = path.canonicalize().ok()?;
+              sources.iter().find(|(file, _)| file.canonicalize().is_ok_and(|path| path == canonical))
+          })
+      }
+
+      fn visibility(item: &Item) -> Option<&Visibility> {
+          match item {
+              Item::Const(i) => Some(&i.vis),
+              Item::Enum(i) => Some(&i.vis),
+              Item::ExternCrate(i) => Some(&i.vis),
+              Item::Fn(i) => Some(&i.vis),
+              Item::Mod(i) => Some(&i.vis),
+              Item::Static(i) => Some(&i.vis),
+              Item::Struct(i) => Some(&i.vis),
+              Item::Trait(i) => Some(&i.vis),
+              Item::TraitAlias(i) => Some(&i.vis),
+              Item::Type(i) => Some(&i.vis),
+              Item::Union(i) => Some(&i.vis),
+              Item::Use(i) => Some(&i.vis),
+              _ => None,
+          }
+      }
+
+      #[cfg(test)]
+      #[path = "test/facade.rs"]
+      mod tests;
+  reason: Ich implementiere die strikt pfadbasierte Auswertung einzelner und gruppierter Root-Reexports; Cargo-Consumer bleiben außerhalb des Dateiscans.
+```
+/call call_8aa5e643230a44e4abfa26938ecf52e9
+ToolResult:
+```yaml
+id: call_8aa5e643230a44e4abfa26938ecf52e9
+result:
+  create:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/facade.rs
+  edit_block:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+      id: targets
+      new_id: targets
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+      id: walk
+      new_id: walk
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+      id: walk
+      new_id: walk
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+      id: walk
+      new_id: walk
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+      id: declarations
+      new_id: declarations
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/gates.rs
+      id: declarations
+      new_id: declarations
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/files.rs
+      id: walk_dir
+      new_id: walk_dir
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/files.rs
+      id: walk_dir
+      new_id: walk_dir
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/files.rs
+      id: source_files
+      new_id: source_files
+```
+Result Stats: id=952252907, total: 53173, in: 405, out: 160, reason: 39, read: 52608, total: 0
+Thinking:
+**Checking inline path handling**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c82853cfc87d2b1201783827d08d8","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIKJilSyUzRezWpSrLhpiykhDvZKJzNs4NonM8G0inlyrfaR0UJWWXwJT2Qjiv3esFiIOYe3lfhIxSmvgj-tM0RBKmKOYdehL4NKjQ7ukQcMo7dls6y_9UYmAeXN3CH9cGIA2Js1YgkaNpJhgUOPYOxDQ8z-axO68CxUsw7pw9SoOkjaPiu4mj0w5lyFygRsFqNoO7EgalmiDQHCjBlf2waOdtZTGX6rOXcpGub-Gj-FCjts9fZO4frER-1m3PH1QGkd2X5B6okad5lGIEwJHchjjem8jlMGX7FLybaMPVU6_JGiUTRDeogSYgAyygZuaCEk2gD_qaOiCisdf0qR_dYJT0fBDu-EZDX5ImnsRIKZC2NmDtJVXnf7CkZrtKy9NLSEQi8j6JFm0pVkFWy9CgSrBSusmeSzaYZOfG2PO3DRQ0O6rXb87QFYRHnn30Jr5ssDU-WRMyrpcy33o9ifcXDVlghCmUVwxDsXS69myChzxpu2WkTv8oq9SOzhC2HAfJlUaLY8S3C9qJAAx7w7MxQrGxuFdKD8IEftMYmpoOWB7kMRDH8DRDctmBAmjIPI4kcfeAnac5U4rB731nmoFVgmhIwQC4mr4Y4Ux0mR9T2fhlC5MgSuJri5l0yNHINR1FwGMLSlz91pGrL70Eq5WVK2tpdz3qlFyZfg5FY9L_erzWcJlIGAQDJV8T46fW2UkG12r1XS8VC3NDexrbnybI4uSEtD2A3CmInfeuaHXifGyGbZRabRNqPHm693AUw5y81Vz4XeCGeJJhbF-zwiDaMAVXvYFE-v3c2SehUxZ1f0Ec_-nL-Lp1Jfbom4EMiAhYmOlw772_ykBb4sk6rRo0ET0y_5Br4rNEKEcff5gRhq4ehVUGBIDWfHtg1d_tNBQSlgMFGZFIACLOuJakDAhezAs7ruzAP3zGe0WInQwdyqrj2nJje6lzO_y0POSmOp_1eP9mls-DW7cvqtPiWyBjAOYCF9MTV1_6a61QYykSfnCwbui9deYqGS6syvnWk9H9RA6LrlfzSOsazRX0uI2wRKgfXukiB26frBUTh0qvd8l1pK43_ytTyyN3j1QRnoN4whA1yLjP0TossyZyQhE7W0BjzPm2OKln7kUJB9PPWy5otq1Oi5Paz4e1lAmASe3PDxNVvqxW_x03R5WLpY8BRMq-s_yFZHJOZVE9MVxbY8Fzdt3mm0g5cbtTMHdUHPatu6qYQ1qv0fk953JJvNYdtnK5G824Ym-S4xuc5KYmwCbOVMVpLCHTbGr8VrFLOUV3YE0eo79pWol63lHVUQz2t9TK-YH2irImLwccDD4OgqdWIX-f-zAUVCm4TaBoS7eBQ0UDOVlUqx07saOycMrTYLgs7Bh356wCn-5LJhsmZKcQxwNnnEFQklZdjPP1skI2GSlRRNfZTvxNNyTi1_CeymlkFaGgkxQvZ_th-WaKJnRDa3Z8ltMf_THWihcbU-wsSLUINSvRwyhq6QdPfaDBJhobUo5pp0sNlqbz4mUCYSZxMhvY2m5Lm3chVf4uV4oOOblfRIHu-vyW1QgCoM3vLcUUJdr99gAruvZtmg5Pr3f25-RLZ2IZ1L_WqVqE-2JFHCCFm3LwWUuvCamjfdMbNesGnQcKCsEfLKTVzEQqfhv5Y8UN38htfZyL_TN-Yrl4E-_JSOuRYyagMMvUpeH8K28Vmalk3U_JRTOfhiorMDo1cXAiVMllUpg29cXC97IrCHzijct6HVgGow11236DMl1N4_9JQOtsH5ZOWp86a-cNqaG-rOWGQUKZyQk8c4otYOMrcabdr4JrrWysas7jZAztWtvrTma5THW8eiMv1jMD1wqmZC9-RqTUNznCsxBwMXlTDyxKh_S8yUDf4WZ5AKKCcUamIOp3Ksg7HeK6AL5E8zsHzbilP-mxnI-PxNlokuGmEewJbh0jRRqxv9Zqj1Iss4vlOIh0zTrRiMOFlfFf6_crZKUwQevKFbLtNjWU3K2m7mjWh7T1K6aR1wwBRK_e1DzD637OvKg-8-6yt4Hfn9HuLHiVpByim_uYJm1Dad9NZm9xVk4S3o_nfOzOiz_iHC3GxHEQMrrisseYtB7oTBks9KWiffOP8FDEAtPw0OO8bwgUvrdMtWeP6MrQc45E-fH-IfIl9bIiwHMb-G1T2GvnWq8cq8WuH_7quu1GyeQq1ePtdcJActGZNJFfHtRMJxIr3Ceqj-2cuOqX_3-v44KT56aFtSl1n5ujk01RRvy8_BT1KvM3m9tN9dGv6FZzGtFA7J8nSijhEPgej6VMy3ateZS4QS4nDCUf_0WcDVukahL-HCWgarUUQSk9Iq9Pt9-few3iWFdSAuMVlrMnA8E65fPtBhvltFh1E_L3eRermpCaRvzbZPSVU6VheReKpsVB-KnS_0LMxVIl_UyquT4lkhzGnf1lwpslrJENqg7AtHHv25usdBm19ea2ffut20006Rn63Sr0SUXVIUfBA5lQ4zm-ooWSN7qHWOF5AhG0PVteWURqTJ6tF6rGR_EIDDYB1PBspgys0d2A05OA0u4Jo0BcS1vvjohVuyxv2ZJQlfWHcC3rCvlhz3oapoxaeqmM31hK3lhiMLNjafRtOzQAzbOVF6D5epsq1YczSdDEKRg8lZadNAQ4ySpb5_a3SQ19NEyDcy3V-zJc0XsxoxhtTN8HSzKyzdWqRzBwaeeXx0WX8Uc0HFmbNIv1JdCyrwhM4L6Fz8HDzMbUCnPxyQrJ2iQzV8zvEuRhUpVmtppbAUoW3oBp6Wb8n85C2veRumwqIzpx1hnHWb0Y-2La7jz1SkN8mZLBbBwtFht5KypOD8mTDfwmIImw4eT2rnXOPkMSc0SSSg_OZ8NWENU1VJR7HN3mmsNp8rfjsJofnmfEC_T57XKMmiS5HlMMG9d9ykZuoBOjLuXIzxELDnm7_Vf4h4olCcvwLsa5LgtkhxZKtvdfdbfk08uLydgiEqsUwR7IwOcb1VWXR6sEsaV7z3c1G3jkQBMP-fPXoZ3xdmfnyub7r6yw13eN6NjxSuuQ7KpjFGjQRFBHQV2QEe--hbyqLpN_gcnh05O-Og0BIQ1x7lYUvRlqHBbPQlr9zQcRCLDRyax4T2a1PIQhCFFzFnCCz4laGV5MTSeLJ6htwhcMuwRMos2jwsKrTx3kuig807Sf_hbYTgJoPyhr817oLwP_kJQzzdjgBvuPiR_FEfrGSGXAuO3zHxKcXeYcGWhdUy2Zx9cNs8pJhR_R8ncTyGmtkwGkYZVkpmQWVg8TRK3ZfwzXDKwlmOdtntelFU96oZUdhM-rG1cyD5uBIV5LzYdZRFt5taFnNJ_RXCqXE_OKSE7exc4JjlhnjkC9VVHijdR4ortwjzuH5NPEn7ETZL78xnaS-P9tkqndsFTLAAYrB1g5X744cnrbwdWHBj_z1DzkScH5ihYOZ0-r4CS9uN2OuncO2_jTo3L1DXLTat5CgxZXR3AqISDCz1TAiL45j7Id0EBFpaM4wS-3P9vWS9-Z7se2wXpZYflsevLutE3yrbiPu_jUFoSfKp-B7hKsSLPMZQBU-vQaeEI-77J1Bat5XSelsaIrmXOaosAjO9hcfyuYh36hPceK-N4cr0GTl-j8fqk0j504CvBuXCLKjs5TsbECnzXAAuTvnhT8EEeCPv2VxM0sReuX324n4LVrkve_tKunpqwaZYa6UAEt42LTJKYgDjBcmh-JNl1jgIT3k_BG6bOp3pZ9y3qzHOmjJQzW_infyDFSAbQtUO43zemSeWNSy1R5LXPrmImj858X0XfQKwm2mBAC2GlnyZzdEGt_lT4xDN3ad7co_x_BLa7IZIVjtWKrChv0o9ugBO5koGvM3F3sIE9HH4BlxxrE9oqwzaSf56c7bQwR5pF-TICgfRv7G5CBl7w097Sq4W-V2QifJuBHGOw9PtLCLgEpVXJdAGbvzmBmTSAom3L1eFa51QzcZuTK4I-7GDtS_Ns-kGbw8kU_2I-vXLNfq3qfje7tK5BP1Qc_EZ9fzVbYai-jn0yIRl-inQmgvJakluIbhmc3X7zXUl8pTWNqZwccfupfPS3aA3MbFMfdRYhEpkKUBLDu7hXGDb5ARlohchXMObn6MaQ4wDRd_w1lEa7M8gLWN51UOm_LNQEe05yBTO4N0Z0xNqaAXRzHjakv_tKFfz7Q_821L4ixFrJxSlqimQWuEp8MwZ80nYFJrtFyY3CP8gFRyiwV0USdcKhj-o8uNixG_Bb3oJLOJjYC0hIhTLGr0Z4IPv3BsUlXHmUCAvK_gO25x_w0ChtCB6SI5-6Xyrbhr5TYshSggVKJ7Mrat8PBhltjQOt92w-HE7mZmOj1-ofIgD49aOs-C3c6JK_noOF_zvEo0WfMEQCK7WO-OgNNSJ5K41mMGUWyACPSCjnTE9vAGDONnS0kpVFu-Dem063j_FbDTfAJ_4ee_C3onS4YTotZwYjsZFBMl2KkUs6wn1CThtZEhGK4epCE2RWRFUHyM92QrOrPad2YO2Nh2lbJbJgXKcIoIxZpuquVhVi3s02KJ5uNY73SX2DdCh969lhB5mQNdaQhW1zSEZhsJ4eUeloLHh5IsZBqihOPg="}
+Tool:
+```yaml
+id: call_59097a9c456143c7be5f60fea78af9b6
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src
+    pattern: "declarations\\(|targets\\(|visibility_edits\\(|Declared \\{"
+    file_include_mask:
+    - '*.rs'
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    limit: 40
+  reason: Ich ermittle die noch anzupassenden Aufrufe der geänderten Modul- und Sichtbarkeitsfunktionen.
+```
+/call call_59097a9c456143c7be5f60fea78af9b6
+ToolResult:
+```yaml
+id: call_59097a9c456143c7be5f60fea78af9b6
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src
+      matches:
+      - path: emit/declare.rs
+        matches:
+        - "pub fn module_declarations(items: &[Declaration]) -> String {"
+      - path: emit/module.rs
+        matches:
+        - "let mut edits = visibility_edits(&file, &source, exposure);"
+        - pub fn test_declarations(
+      - path: emit/root.rs
+        matches:
+        - "pub struct Declared {"
+      - path: emit/tree.rs
+        matches:
+        - let text = module_declarations(&items);
+        - "if let Some(text) = test_declarations(project, &layout, module) {"
+        - ".push(Declared {"
+      - path: emit/visibility.rs
+        matches:
+        - "pub fn visibility_edits(file: &File, source: &Source, exposure: Exposure) -> Vec<Edit> {"
+      - path: emit/test/declare.rs
+        matches:
+        - "let text = module_declarations(&[item(\"b\", false, false, None), item(\"a\", false, false, None)]);"
+        - "assert_eq!(module_declarations(&[item(\"api\", true, false, None)]), \"pub mod api;\\n\");"
+        - "module_declarations(&[item(\"shout\", false, true, None)]),"
+        - "module_declarations(&[item(\"shout\", true, true, Some(\"unix\"))]),"
+        - "assert_eq!(module_declarations(&[]), \"\");"
+      - path: emit/test/module.rs
+        matches:
+        - "test_declarations(& project, & layout, \"a::parse\").unwrap(),"
+        - "fn modules_without_tests_have_no_test_declarations() {"
+        - "assert_eq!(test_declarations(& project, & layout, \"a::other\"), None);"
+        - "let text = test_declarations(&project, &layout, \"a::parse\").unwrap();"
+      - path: emit/test/root.rs
+        matches:
+        - "fn declared(name: &str, module: &str, kind: ObjectKind, public: bool) -> Declared {"
+        - "Declared {"
+      - path: emit/test/visibility.rs
+        matches:
+        - "apply_edits(source, visibility_edits(&file, &Source::new(source), exposure))"
+      - path: parser/facade.rs
+        matches:
+        - "let candidates = targets(self.file, &self.nest, module, self.root);"
+      - path: parser/gates.rs
+        matches:
+        - pub fn declarations(
+        - "targets: targets(file, nest, module, crate_root),"
+        - pub fn targets(
+      - path: parser/project.rs
+        matches:
+        - "declarations(&file, &ast.items, &mut declared);"
+      - path: parser/test/gates.rs
+        matches:
+        - "declarations(Path::new(file), &ast.items, &mut out);"
+        - "fn gates_flow_through_nested_declarations() {"
+```
+Result Stats: id=382550464, total: 54419, in: 646, out: 653, reason: 178, read: 53120, total: 0
+Thinking:
+**Planning root canonical matching**
+Thinking:
+**Preparing load_sources**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c828c72a487d2b94855e085bf3237","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrHIKXaZp04YfuN5IFl-UYzT18Scl-ZKhYe5nbl0gzLRD5ZG9Uso4LdTeaexYCkXDj-MQka8c8ENSJbwonvGvtez83EC7NzrvmiODffFFE0_OFYKvddk7nHmaBh0r6SJz8OfAGWgZn3NSScjBN_G_EflW91PRFN52JiqVVmn6J1-Hh5xJmkt-4F8F9BU8D4g6g0q1q21qOO8Ejke0exuQK75UgjXiOlkVfVGIdc05Z_61YuyxAGCk0jEFYde_5GQbYeSLHZPEIxwcM_2-uIaGfmans3nD7KLL0ji573a9hvGYyljV7NdD4as_cSUdpa2cvz6GyLdBZ_8FIUtIsBypdAxhd0kYUyCfDOGBFYLoE3_vxUsWzB6X8-qp8oxisVWtOvg_os_2HpigLQSKIOrVHhKr3LVXt5wzAVALc7TDt2HhY6OybF9951EgZz-VfVME8dyWe2Vx12fXjZ1pUzI1C76QSoc066BOAzI16n_yioQdd06nKCssnQT7ffge2u93anqA2Ky6IStpK98PUwlogn9EGjxxJ7mh0kfSxtN_y6Up6o60tGTNPMJeKgjpCheNHMwa1Oj_xqFz1QyFDHinOti2BWg3SRvTHst7ADtpqPZ-38un4sM0P2n-Oq1ZkvzRSG1OS9bpc2rdoIRlJqHyhBPS3kAiHbeXAmSHS5wyaoRBlFSvIi5MouYcTLUoia3nanFMO7sxbQ7fFBL4z7UnCa3LJXmbmBfBVSB83J1UxeXvN489HwnQFTSWkXZD4JsYIW9CBpj8EWatIulvN_6XNmax9cAEqfkLlJiy8nnDseJQVPcW8xoanfGud0s5ZMAeXxWVrSCQbhq614iiQX-aJ1LMhE3JLFaxJafxSvOw6gIPTIH_aF8rXPEZlqNQX7md8YQN7MqDt282ybYJ5L32IufbCvX8N8jRJsVnJVT0uxU1kPsmjXayeEoOB4_daiQHbhw3Fl4swGVsqOYi0HbOdnMVRy40AvUE7bjIBLvhKf2NDwJI3eSYbGacB170WQqRJhRbdtTOTvjc7hcRx6V1qMMZnfrXghdb6N9KR5AXDW9rbVlsmSgzkQSdqs9KS6nQ3ef7afjQ2gKKUvT1VE6-8k4UZVgkjOsjaoUlNwQkO_fryJ1z7-63oz5vTif15kMASO-cFsXQv7eVTnemXOcanX6XHZQ-NZ6FL5ud0cS9o3qJBSmR4LTpMlvSI7QxFXP5dlKHqD9O58nos4uSpF_2kQJHnBey_mHM40rXt1Thq6ZrpsvlNivQ6kGIiWE0fQhipx_PdBstmUb2TWAb1X8O-rb9C1u7d1VH9D8RUvLfVo1xx8DZhrlS7OdLJqqSesr3VG5rV6cA9_QeJrNTMaCYROkhukxoV6-kXjv00xKJ0-D1gFU2RvRr0R6i9ZpPm4URZM6mMpm8LHtyoFqYXQ8lbz8Z2K98BuPg-CalWhh773W2AlWHs5ZqCDst52LYldVBkbTAMX6HUdvWISmzkvdK76ltQ1Ch0ZY1_lQ9cCzUwOhSWbrWcXwXzIRVCGZXJ1Do7FEx6S3irDIaKH8gNSEc78Pmqj-oXjxc1nbIW0tGHgtjzi6XHsey2WK_j7ynS5phBCmVZLsPqCmpnk-lvyyVH4AceGDCCR9uLsnIwFFQSfhLmXnYcItEm8Rq1n630QkTv8V-Tx2WxSn9fQA4ecrsvm55CBggrqAT8QHITHhHVaWs-SfpWDQOyoKm_D15xniPgxTbQ5W5t_uYe9IlI0uJc7DRcs-QfZ-NWvVi_6NWIglJc2lw9V5KwadPE1Pwa7XaI5Gtc16Fn5fqB1XU5kgoyl-FZlUoV8D21JAYeeCP-vBqgIoBk6OSAEEMDH_piwPzVojYGig4swgfqN7almAb0fHi0x9bopIJkmh_6pis-21_a_ayEn7N2d1fsWt25fwpL8Lc_Ua5Bvvas65oXWozv7GxhmIznS0szNK-BMhPt1-2_JS7WIBoHLBEGNCYx9buwtpuR_Yh_gDib7KI4Hestu2B4wa0ExiGoJln6mtzbrxB1yoVZrxTw57aZPaRSqfAyl4gJU8_iTVUJV_TyfJDZ5wO73PtyNQQHeCq8Z3q9lg3rY67tkLBFMrN8_8gd4fsedkIySRGEbb4rU20o9AGaNFZRWzHSLk_E1UHlK2FVRawiirq3jJnoxcaRLJtc_0IImFWFKjVxLlJ5-C4DIVfaD8C-N8ELg6ln070c-xYI9bzuv2Vq8t5n5AGHhu-dH4CvhMELofLclGO-PnaAAXUBnE8-ciHO_OePAPxqfHNdWGJkWwAQZi6-x8vJaRVmPVzsM2FkWVXGSGmK_QEAOWGhMucwSkPwLcLaA8zXQ78v9NQ28sfBXXqbJdETUaQOoad-QQVK4cJeLZfvbgkEPA3xczHHUYOEgtzhYPGi_xZRR-c_wfQ4X677c3DziTZ2ihegQac_6hViFD36OXxd0Lo6fP44ofCfoAWTaE3eQR0BIBnmdGM_RjTdiYS3VZhRd1RX_nh7jXHfOfwqCU3L61mmAIkNPN5cBmNwUfYP0Mg3cF2mLGX3nW0tyMA_XBOnaqatMP47WBgxY1YlGqDzpXCYV3Qd97XpJEhUvtLEZJ93zjE6xnt9heR3Du6-9qE-8xc2190IR1zvovFqdMpkEvJfa5abiBHE3CZxqc4U80yddpSyfvkXnrQdmbp-C-6_WT07na_7cZEZI7p_8YiMD6ABFPArEyKRHXTpym-bAQku2b490pY0n-n_eqkS_H6phtbWPTRolZg6MUPp5AAzv9XH0d7O7ApT7I5fvtyaU2GeSVCChK_S2UnpFIFPjE0Az05m9Ere-9PHXUG6P8rneUpWZng7GF6ahn9R2zTBkFSs42cG0aMTcgDi3w5HSC5wnTVqI2cpI9n4sSwST406Zb45yXwMPt7RxFOjCMrZqAS4w0mpmpsn5xbll8JzkDhldRzxnwrcpILymAhoCsGGuOzlvovqjRChBpoEpBJ5c44ZOF8Z1jSNFXkQPd3EN2xlA_BK9NLRBFHwkfeGZgs7qQeTbYfOEEGyJ-5lBZ6em8JDnoddh_hzeaMNffugDRlEi8pZL7iY_T8FAK_iKdU0kXKxs5HQcuJr8PWqthRAiyaXfohP3Sj1f-486pC_bhkCTSeYoFKOqCJV1rK25J93OV2UwOyqUDubKJFelwWNPJRwB33vjgn11tq1CpIMQg99pT1n2sd7qziuagNQQXI20TMU2xZlagTaK0h8PHzbnHAgzNjdUlUnv6tgfyCO86QxzeH0zJJLVboQ4QUTCLsaHgzFFb1l1vuEgPxOrQXGhtwWowIx7ED1QtxTWMH6EltQ_20fodyXq80ZBrKUAELvWsBAvnhOJvNfaRMgHWl9dcvLC1iaA4eyjyp2VX8oi-E_qY8L36DRuSxbAdfvPL7d23Bj4o6cxJUC4fO-CxBpzRRN4zrzoKtVUj5WDu6qMvmqcEbZSC9QhU_MO_3kWtZX513deeeQ6l7_I5EhOs1DX6mxSBrHbK9HdxIvtVKN13fI8N9TBp5v3ihUXiYFBwob_BbadhGwI34enWn8OJbFw1Xqadk47agzVYM-kqdtC0niUQKqj7fQAI83UhVvxcA8aNqiQLpFEgVwjkimre5CjYbyZBSG2Zi-48DDEA_VdC2A4K7d6y0QPwVnCXJyA-FbRS1r0yZ9mFJRlAMYEpmKkxT_3K9EMdyDyknV8IV-oAOgXgwzv1LL378RGDbeH4hfzzQrBTC_Mdopf0T5O51kNWmZjVWGubiGxnT0_CNMReh130iljiFfgly5rq-D1FdwS_eeddUFlFUF5kONbhvWh2ga6ML21kEPTP0_rjKv78ndc5HJbox1l9CcH7MhDcYzo-HyNljpSxOci96UpGKoEzeVQePGp_dLCrdudDMAxxt8lf5VVtkD27HzY4S4FOkC1y9mDAofGe9-oFI3O_JA18lOTqb5cnsERuahx434Orcsb0DqNqJaGe11j5X4wTMNEROpYCge42Ij8IdbXjVoV9a2h0sTLn4gyPvEmCnHOgE7crMl4mgk5GX9NmoRgFaXl79eVNPHMsd2uLDNrieMoFkAWb2f5HaWMPLOV8vhxZRCTP7mw3PzgoXOnlPiUntWvSl3QGHTF4_uvEu4jnYSCf2LeATkgZKrZ51e347kZOFQlhtm_XCsomlorxOBT34dToiPssPHaV1xzhakLFpoE7nsNnhV85WW7HFZ3YCLmJuHycEAirCytpep-BddiePLJpmMrj2kuHq-bWWVkNZ4wPFOLTixBzLo82LmbYWzaZBzzlZlER7rZwunTExFMQ6UmChgAJydqSdLe6AbCU0P9Mk5HI5rLwRznREfYjECfHz_e9t0h8RJ7zyJzoCOvkyhKa8usKLiW3pua4TbvLmUIV9Xn1fdYh0jhSI2xpAYs8GZfeik8NironzXa78yk74l2EMqRewRwz2gT3Z9f7zbnt428YCdZXVhnZ6UbGVRTk28q77uvyeRflZTsZbuAxNMOFN84tgVCoKfQ--sAHNqrm1-rilLCVeEmPxuzi3GjOTr9QI7GALAQSHWP7Aew8DOCYmR2YHFMn2FibQpB8_BDBaYJw768T0x10Ou9BORFDUcVlnQYx0AlzrwIFkuOU_J3yfLJIoZJ3nMWReurRqGxU9UcG_ZwFrHI6JmlYOh2aN3Y6R1CRkA8IMJEfyoDrxpkXZ-spyp0y4I_0nFQOfG3emfzKD-smweVdXNYAM1ZVjNHmJvjy-JEJSZLecmKfkl14hwp-3hTd_7aiuYIBZ1z9rIuGBblk_Ac7LiyDRkfSggvLl8CcG_x6nYNJM-M_7ra4aZfMwRzRIrty1611hVVLWNsxHper5AGeiARnhHIEusCUShNjQXTSPtv7e5otFajkX49wTbqklQ1szmHtbUs3j9wpiKQEOc3ujKJmSm_zWl9HjjVRxvPT8SbGZv-EvfWPz6yWwe_WyemKIEL5ZVenHr78-DVltu1Xih5Ph7eBF5Uk2G3az-E_Vb82mZHJVjB1Zk7vAc6mP-h29w0PPVyEuqbD3_7r6FirSDIdRi13pGTAX9ACro4U4JKTwti074en5LGhaAHrwkqajHEKXZVJpoMXemaraVObwtLD_EBmRih29u131i0QZ_F36wB5vMeXA3aBmrhqeL1iKybxcV3s9N46xImgWCzQEfclH-NaGgmQmCnznwT89_f-jaHo117hkB8Osj37RsK4T40T5uqVHqRGhLyZErZFcK8V7I-pDkrzupigGHNTCppBVi8DFYzH7eGwWV6lVi1asyRN-qAry2i84ITc6kqsuqfMOlAs1fT4T2AC2unqAkl61nUotT3Fp9NOhlTR-l-ahQlTUd8RAiJrH6n2if22goerRXgE2nKyiX_OnYUE9g77EWvxtK-_TJpYh_Fa626fUxyEfNImj9XrKsiFJNewjnfVIh1NXHYUwCEGn5V-2YEu4pRJ4zlUc01_0FaBDSzuHkwdc8n-qzKMepWSyDpNn8CUhPBrqt8oMCO4O2se-cbEJORdkGSc3h-bM229VAm9-O82AN7UTWMQc3y1JgUcw4gKCElcXrKv7N4ah19jZAM7LeRcSU1gMDhzI8S9oshux7Cd1gr_L9Hq26js6nZxStKJ064IlG9ERNVvNLQg108rf5IpS35gyXyGRSWH2ozJYTGlWW5Imox9zjq-U5RgmE4e9rVb1aSxPLixfIIGwGgY2XQXfdmnbM6TvP5dukQMJzwDRg3DpMCkCCIHOJDULr7SsBLQfbcIXwruDWKlo1Jg7hUfq_RGHWo8EVTik-dXtUWLI3H1liOzyPHJMscAuHm4cj8ju2lSQUTh1HVnGHJ0DTfheJkkVeKKuLF0b30nWFDbvWyTif_qatocvW00YH81Faghvy0C_N7udHAXpvteZ9bE_BCOeIpCN5rxg9eGT2Y8n79FeJfM-uhvTBL3iJzA59APuD8PoUH1RtBw0IORQQkJv7_WBM1JMSXoyRBcCOWLapko_tFYwqfnrbUuPGfWe82CKuNZ1k-OxT4muk83Yo_homy_koOlIRkU9kCvg13SOgdyvDxNzNMR35G2oCr1ELyPTz1UgLqw97LkMoN74qMmemtB4grMEH4cSFYruW63_MafvnzrZEYUJ41Sr33mJu4hv7lz8O2C0Hqy_wBv9BS354j9QI-kOhwSaonEJ6Zkj7tqrfdCAllgyCCmZYt0Q9j-oCCt3RdreZ_DGCQ8sdhlvlQ_gwu4rno52hK-SsQds7xN1F-TDBdN6W9hLqUZ3ZS1F6xDxuz3efMvVLO-3Qqkdc_vqKFoLsnDj4Bk0UE15vpHnjbxrrLAGClQoQxzXw3ajSWVWGEqK-VwTBELIaY6g2gbx-q41ZF3KI1Pm2DR_ASxAwzwJhDdeGfw-IEhmG1d91-OreIRWHtizjfQG9xPYsJRMx5EuQjaWqx7j3Ke0Muip0kTs9S8SrmqfWurbIj_PYVHwkptLAtZSAbHbbXbT0jMN5jZmWQdXfsx-YCdlAUHLvMbAc1zfIU74wnIKgXZodQCiWVj9E"}
+Tool:
+```yaml
+id: call_7b4bee8e551c492697d02b1efe8afabb
+tool: ast_edit
+arguments:
+  edit_block:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+    id: BO1Qp5|2hU4LE
+    old_text: use std::path::Path;
+    new_text: "use std::path::{Path, PathBuf};"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+    id: parse_project
+    old_text: |-
+      let mut parsed = Vec::new();
+          let mut declared
+    new_text: |-
+      let mut project = Project::new(root.to_path_buf());
+          project.manifest = read_manifest(root)?;
+          let lib = match &project.manifest.lib_path {
+              Some(path) => Some(root.join(path)),
+              None => Some(root.join("src/lib.rs")).filter(|path| path.is_file()),
+          };
+          let main = root.join("src/main.rs");
+          let parsed = load_sources(root, lib.as_deref())?;
+          let mut declared
+    addImport:
+    - "use crate::parser::facade::{root_exports, Sources};"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+    id: parse_project
+    old_text: |-
+      for file in source_files(root)? {
+              let text = fs::read_to_string(&file)?;
+    new_text: |-
+      for (file, (_, ast)) in &parsed {
+              declarations(file, &ast.items, &mut declared, lib.as_ref() == Some(file) || *file == main);
+          }
+          let mut collected = Collected::default();
+          collected.file_gates = file_gates(&declared);
+          for (file, (text, ast)) in &parsed {
+              collect_items(file, text, &ast.items, &mut collected);
+          }
+          let mut origins = Conflicts::new();
+    exact: true
+  reason: Ich binde die Fassaden-Erfassung in die Projektmontage ein und erkenne `fn main` nur im tatsächlichen Standard-Binary-Root.
+```
+/call call_7b4bee8e551c492697d02b1efe8afabb
+ToolResult:
+```yaml
+id: call_7b4bee8e551c492697d02b1efe8afabb
+result:
+  edit_block:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+      id: BO1Qp5|2hU4LE
+      new_id: BO1Qp5|CucXWG
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+      id: parse_project
+      new_id: parse_project
+      imports:
+        added:
+        - "use crate::parser::facade::{root_exports, Sources};"
+    errors:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+      id: parse_project
+      error: "invalid items: cannot parse string into token stream"
+```
+Result Stats: id=326166455, total: 55592, in: 194, out: 998, read: 54400, total: 0
+Tool:
+```yaml
+id: call_a9b841e0bf8e473d9a1f25f5444c4f82
+tool: ast_edit
+arguments:
+  replace:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+    id: parse_project
+    source: |-
+      pub fn parse_project(root: &Path) -> Result<Project> {
+          if !root.is_dir() {
+              return Err(Error::NotFound(root.to_path_buf()));
+          }
+          let mut project = Project::new(root.to_path_buf());
+          project.manifest = read_manifest(root)?;
+          let lib = match &project.manifest.lib_path {
+              Some(path) => Some(root.join(path)),
+              None => Some(root.join("src/lib.rs")).filter(|path| path.is_file()),
+          };
+          let main = root.join("src/main.rs");
+          let (parsed, lib) = load_sources(root, lib)?;
+          let mut declared = Vec::new();
+          for (file, (_, ast)) in &parsed {
+              declarations(file, &ast.items, &mut declared, lib.as_ref() == Some(file) || *file == main);
+          }
+          let mut collected = Collected::default();
+          collected.file_gates = file_gates(&declared);
+          for (file, (text, ast)) in &parsed {
+              collect_items(file, text, &ast.items, &mut collected);
+          }
+          let mut origins = Conflicts::new();
+          for located in &collected.objects {
+              origins.record(&located.object.name, &located.file);
+          }
+          let duplicates = origins.duplicates();
+          if !duplicates.is_empty() {
+              return Err(Error::NameConflicts(duplicates));
+          }
+          if let Some(lib) = &lib {
+              project.root_exports = root_exports(lib, &parsed)?;
+          }
+          if parsed.get(&main).is_some_and(|(_, ast)| {
+              ast.items.iter().any(|item| matches!(item, syn::Item::Fn(function) if function.sig.ident == "main"))
+          }) {
+              project.binary_entry = Some("main".into());
+          }
+          for located in collected.objects {
+              if let Some(gate) = located.gate {
+                  project.gates.insert(located.object.name.clone(), gate);
+              }
+              project.objects.insert(located.object);
+          }
+          for member in &collected.members {
+              project.members.insert(member.name.clone(), member.owner.clone());
+          }
+          link_members(&mut project.objects, &collected.members);
+          project.qualifiers = collected.modules;
+          if let Some(package) = &project.manifest.package {
+              project.qualifiers.insert(package.replace('-', "_"));
+          } else if let Some(name) = root_module(root) {
+              project.qualifiers.insert(name);
+          }
+          project.objects.resolve_dependencies();
+          Ok(project)
+      }
+  insert:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+    id: root_module
+    position: before
+    source: |
+      fn load_sources(root: &Path, lib: Option<PathBuf>) -> Result<(Sources, Option<PathBuf>)> {
+          let mut files = source_files(root)?;
+          let lib = if let Some(lib) = lib {
+              if !lib.is_file() {
+                  return Err(Error::NotFound(lib));
+              }
+              if files.contains(&lib) {
+                  Some(lib)
+              } else {
+                  let canonical = lib.canonicalize()?;
+                  if let Some(file) = files.iter().find(|file| file.canonicalize().is_ok_and(|path| path == canonical)) {
+                      Some(file.clone())
+                  } else {
+                      files.push(lib.clone());
+                      Some(lib)
+                  }
+              }
+          } else {
+              None
+          };
+          let mut parsed = Sources::new();
+          for file in files {
+              let text = fs::read_to_string(&file)?;
+              let ast = syn::parse_file(&text).map_err(|error| Error::Parse {
+                  path: file.clone(),
+                  message: error.to_string(),
+              })?;
+              parsed.insert(file, (text, ast));
+          }
+          Ok((parsed, lib))
+      }
+  reason: "Ich vervollständige die Projektmontage einschließlich eines expliziten [lib].path und getrennten Binary-Einstiegs."
+```
+/call call_a9b841e0bf8e473d9a1f25f5444c4f82
+ToolResult:
+```yaml
+id: call_a9b841e0bf8e473d9a1f25f5444c4f82
+result:
+  insert:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+      id: root_module
+      inserted: 1
+      ids:
+      - load_sources
+  replace:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+      id: parse_project
+      new_id: parse_project
+```
+Result Stats: id=1211844732, total: 56481, in: 1296, out: 785, reason: 193, read: 54400, total: 0
+Thinking:
+**Running Layout API checks**
+Thinking:
+**Adding export prechecks**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c82c82f5c87d2a870b765be254bef","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrHILUaKnCAqo03dFsgDbO-u1kiLw70O40UM3dPs0zmkReQNcTvJsJXyzoCSgxtIJyCT4xnDrIYZs69wovkCR6j6fzDb0SABeukxITJcWLWkVn1p_XFtMj5mdZ76sB2YJwXRwlG28eTESe1Ta5325r2lJRdUSnMifPr-efTNkKXbU_tXvnmc8-iiE3214JcEmqYU6Qgb7zis4B7R-qo_FFVQtAGD3LmAql3CYXpE8Q-4PNXVH4R_jfKwM1eKMEbhc64QiXGdyzj1OBfSHW-aOHjz5l76RtkAIRNgxNjMzhFFaZ8Tlhrwg1_lK2TM4BI2eVNkyao0RSSHh4gmkvybdUCejsgsYaFXeF6g8kvBA802oLTASxoTNJdx1FnY2VlxcKBDenF0QKatM0-BJIORVT4uAYe_c-ipp3lfuc5Cz0YtiZ2nABjbva3feUt9acU51zo-wohWlTorEnsTI5hdxaTXJhj72F6iw-RRZqTuvhSru_Byb5hviSs9a-O-CMgt0MgD7GQkYsMHmRr5JE1axl1K68gk8heEAjzHAmm1K9c0mAp_XrwQzk9LUhBDidM8MrWmNBD0d-0t8d3BK1f_y_IHdnrhswZxSUvhZ9Wk4KAxUbFDs4txu3am8uKaMj2Wn3mq1DOC_keMQQBvX981St4241zFbk80R95sUXN1fEOjQ4Tu3fx1Z2wqrre8gW4dTuqVydjqP9OdOCKp3dqn0VwrFLw3LU-b0NM60-1-PypG7JwivEd5fJP_dLTwNYnBHzBEjTS-eCLsXFOi7l2XInQBrWbgAf5eJLy8u6-xhb68TrsiX3XgbQHztTYIAcBhqzAWv1vpu9gL1OwX6gsUwe_1WPup-RpF3oiTOJMpyOO_1iPk1fi50LuuFq7gjSY-a_y7HXc5Kxu02j0TBnR02YeEfKdFWB5NOEp3tdt7CuMLqPEp2w085_-Embe2b5rzqnxzL7t-ge51bP8eLRZI4gJToV2XO47uys8HqAKxC0idyPcEfM9wh6HlSTmG3j1ZLHzgtU5PDIpLjaGORe8CPEbD4Vmn8WXbVG9lC8H_oiU8t3NatKG_3ofnZXAKWv9M3EScAcz2OJO_XoVzUp-Alnc23ti29zuYLeXxIIA-0GofbXQwVzv6aKTnmsM6SBONviNmPDYx0xRvBMR-FIgsNbwrJkwiVxSjEUNtga3oQNSEsdlqcrTyGTyeGh_ncxMOa2KppZkMPgjQXgBJPUK3_3C89TZb4rj2lD60PvAVR23Vna47wkvh58y1JtfDloPFiTIzFdSmol8tfeTgP1GOBxlJ0VyNF0ueior_gbUPavOaXcF3Zp7085NIqkxiQxpcZh1ZgTOYhqK4iUoleMftZRpGZEKUHFThflbM5eCYOksy97J-yTlPiHGPmELXZC3JCHBXYbmVYgMKGfwVETaPrxPVhuPDfN5_pkd6jHn7zLf3HGeijaDwgeEZfAVQ-J2_crxsgiAbd1FoREwqiA6SawilfAptVollHlGJVJrfyLvJldDE-XLG-K_PQ8ZmvP18f-5MHK27Yr_1lGiEFWRL9IacAZhcC7KGVngT3_QdRkrHGHiOxDF4yWi5-ku234Z37T3I0_ZmxjTzCjPOnmVr1E67VDq7K2q7OvlTurPdr2ktW5HjhDJfpryRB4JAV1uPNrxKXeDkOE2vlCYNOZoA71gluqxZePOKWKBfUMo7P4FbFmSxP1Sq87nlXLHc-UjB1PX6pWefbLMhQP6diwOMbJlex_29Joxn7uKi_f6_aLzEfUiY3FESWKBg-fmJQCL9DOpe7xueAEkQUIOJ6kkA7zalU8Gn0hOxQNEPzDAk45a3x7bqr1jcfRHkl8mml5kse35qSh4DoYzTLcuvq4fdCk2wJsdWRoNmx15dc62wH_7zDSRLNDNoOBkzHArwsoX8qIFScawff-Ff8r8TvNoW36yLHjMeoFGg8-w2xYHZVfiO-OHx_YvViVsyuSvB96M8Loe_fZ5WhgTByS_KZ_8wSU9w_MHhy-edZDJnaNc-DjQ5r04ASfUJWWoLhpDk7V9u2Y_QviwUGRB3abhLJT9UGgO44LsbpANdNu3HXlshp6lK5NEaMGdae9DYQ9FzgxbgEtI0aZrQMTgko8NmtlhyYZ8EqciEESwulZfw-1En23czfWU7TmJg6WCFTDdPx0Zoe1N6vAr-3ix7hTEcOwacmabZEmoiB_X_uiDXxbGo99cgMM10lEYU8-V6VgJWsCDOVr9qiMdyS-0mWyTcl9hodLSyamMaKxKKH-AZWera58KB0kqg5FO2YElR57NISOUvY1eOIWc75wpS74F5TeHeUkyA-laWqAiRayaK1DHgGFl-NAEklioDGwZJtOlmghuUHlBn2MZhIubU5KaYj3wBLE6spa4o070qHNuRKsbVSOfOd_lj70mL4uiYodBozWw1f49lNsqkjDeairBtGwyjD2qvrRAsEpyUOUiRqTIVWmsRxB78qlA4JNJJT9f6Bz8CW-TTm4bdIwpXiKley_Jx_RbIkVTqF-mTm9nUPBlTvK_dgfRAv3ZNo7uxcSUCZ66dRXjPR1C7S10PjmIhZ4QhtyDbxfhAI5WSneuPDynyXw6pHuAjKRAuwlQsKfdJEJ1ZpZMjat9grWR0b4Jg0ujHTIr5mftLQx4VWsI2kiIpCpc24wTe8ErklwSApOSQElLESOS0HJgDuoJc0HHzAxrlptTNYVDhrBTWxDiLUp4gnuCV8uL4Zu7GfysCdlBifqknpuCplXUH1PMPQUsb7wLkNDwnPCOb2qokwTCKAH3DlG-KVMaCfAxyS3b7m2qieBp2BXUTJMAa2P3C5LDcIo-lq8W54lpmRsMp2-zrGc4fo7GC9Sa2U4xJelKrpB6eyDE0-0ilr2FFOZLccQl9QBLdxS13yKtKKbW8SZAnMs5ufrBp6ycgLHWTvS_DHMwbbD00aCwyJnAeTDRnCvJjEVmPLda7VLa7dODhAkB1edFb31inIZM4EaZgFUWlDCWZYTdPoAQPwBKuAj76cztCqnrORxpDvYi5O2OHfDBNmglNv3yO8nzrlH01d75JpF81g8dNFoUNIJxknjmsTA_eVMPvA5Pl0Bu3RkBOJE7UdJ2CAJSPUNVbKAq0GShpEj-AlOhJgyZuG4iP3x-35ySjcJl7wHEK9MU6tvOErB_cJqvm8-qFkXOcGshRoJI46_2VlP-UPC75CYSQbm7vCR2uQ2VfBNYyEpF6DEAaTPPg9B1MzqjTlexVaRqnIKoQvH1Spr6nfmR9Kq8gLlwEw2keWiBzMMmJvpgOfcf7I1BT6_WTC7VBXXZyQiNgnE3isXTTweJFeiv3XSfcNztjQaBQyYW-FoHF5dcqId7B8cfyWAs4OOthznp1W8DSThXYHsSuqQDYAnsuqJQ5TTff1ibO74gGLngdzQi4eT4gk_0Ke7Wj3J4ljT6vKnOCxHhUJrD4_BRFR5mY-XKfKik7442UtMnhVZ2brMctQqKxiQS0eY07OGQUYozvkaVifdVXF0FLvT-QqlCbz741pJ2KpLJLpNJOXecO4FnvItFx5SqgPPUd-mZcDOuJXwRbOe1FNbQ63tKIZd_2GtwdeguZTO90CTHaA5JjL5G8Cz4RNuiQLYlWwaNDLieO3tqSyvkHByCVsX7fb2EXtLVGCzjw_TGFVogUpe5xvsLyv9wu_xk4CvokRx8t9LnHJ24iaepBv8Yc1YJjYSS6_lr_hVspMQIVmvJF-HIuIKLGDk69jDbIff20LFQaFf-MsiG8aSEJv9vomTkdUt9W3st88gUZ6G4cIgP1Q0mXti-wylgEzsDPJbjyWDx7CmCr0PRm_bGgHa0K3HZ5hZ--ru3mN6460DCfKmdhUhi6eLFoj44-Tgel22TTL3HhUBV2WC478jqbCoNwdfqbjDubabNez473Wno1_59is17g1uU4ziRupPpBHmuzCWjXrfacCuLfSOj7uxRvHUKYrqKpkF9v4qUbC9ko4IKcd0Dh0BUPA2G636Ql87EUy1uZtiMWwVfk1cL8FrDd_go3byph2o18959XWpxcNaZNQv7A8OJKgk61K0Gf2E_090GYfHPbl8ZovLdD81TB-ImBNua_SE61sBSzyIp_6EbajVCviP74BozQu1W7O_pStEIwEOjA1Aum7iPbsL2UqBX1kwvnFH9-QoxKKpKxC_x76Pvf2qE5njhFjP1BF2KWoqCAuvOeTCb7RXqWDSXSKlmNh1WiKnM0t5Yws3wUw0aIesofsor4C5SwrQPALOV_SegCaC-DRDYNRHLOiaiFlyGXwt8MDk6xNagZ74AbjbpdWbfcFka8XhnU-Mctrpv78aCa9yvICAyNy_kcqFCTq9cGJg_Vxd4hF_D05Bd9AdX2xawpuOZ3irWBPeIQX8pqpsV1fXtT9ETXIZKSEOdTaVRzofEnS9nMDolZ7mkBO_gN7_-pc-uNQuTe3V3dvf_u_Ug2GCOnnX4F8EYRe9DPiR_tzzUjVD97FJiUYpo2FVRlE3HqiABn9gAl-NHGTAizwCnjkhny0tB949_Xc6iqS5oj4qzvXfB0W0-DpkG00ALiA74R_uTN43-I2rirO8OtWYWK_691O0nKxpJVVSGT_jSbfS_AMvAoLRiGvOOcEKX1RfSHJrQm0TRbeYmtUKBjI4cSdBo76_Lfj3LdDjOTCYV8PX7VH6wGJRa9xov79DLsXJsLn8swuHZZQZNWNbUXzpJtFz5aS4mRX_ezueyxq9BKoXXdCyk-PweIOlX8-T4JB3UPIDIMqkvFM4T10TKpIneyv2FagleZOeO7tzOHCBs1nlVgDbUMLZL5eBMK6DNSTDdBcbK7Ho5Mj42hjbxLdvOkS0aFofgDcbY5dhOPXfuhJLCxqDYJuJR0QCSQZaH_oX61xb_y1g1opfiNb5KDAbNRJks3DQmVjqHfiB9o62bDAkvbLymPW7usQCKJ_vk9vQ1xzNqA-gtFUYmEOIEuueUrppx_JAoO_FaEd6ysjRVRn9fOZT77hdZA7-jfA6s2NMp7xwufai_n6k06QUUDbXWbSMiZImVQraxqPgN5js3jf51df8G5wh6l7DMoktQkxc1_GFbuF1Dvr31ZfAVSn1R7dx16ihBxPD8FVsmspTkDBPKI5189xtZ8qBCKA4ZXgDtxMY5vgmupeWv-497Ws8o-nkDkSsfb4k62tzCF9CX-OTMR-1LhFav7WBV_796cIRvTex0tEiEW7LxlQisstx4_NKydmu5ijkVzIgXlzzlp1Y9Kl6UZq7AgM34mNOCQx0qorZj1KFothU162e4ToxYdDoCByVxWf-Ax_mt3Q0gxSMKG7QLVh4CKATsWvkEAZxOq1iG1olC6w4BNxmtUbe0fA8teM-HgKaVBwCkIKBbeAzZy9mhogwc8wXPF1CdgIRt19NG8x7U2ZKHUJ4SwPtOdm_NWdArWFd6tdURUU1gWTxYvBJfFjYndhUeficaktrdovxPaSaZy5IwAifMxSfux4pLYMTqsE7TDvNoMgp_bBqDD2rYy2qLmEfMUBBENMrYAPximuQPgnpIBhk92eN5_ffgNDvrC54HjHxEjMmadKDW4EnOffl8H6G2xJzI6VVAI1J5RYKwVIGlD5PU9H2lYHAUYzqq7_2w6HT-ubKyGIZH27tUfUzURDibRO9PHIuFfKJQNu_MHFj6V8mDbMg-Z6dJHkhVe9bUykV1oKmqFbWbm7syveu2Ioif9cO9VTrzNkOQu4Iccrqf0-efpyLA8RWIXFFD9Bd_-oTlQrsSLA3xvVq7vmS3X4eM7qeZSzjkRmtS1kzxAWPbn1561ilJsAQV6kt-Uxs3c8IpwMZsqDj3-W1h-Dz1UArZuxeV5VQmJzSwzvn-f_daR-mKOJlxmsSSax-Xqo-wmPsOFFzK5t0PjXdMeeLymM1IlZFYq5pAQMBP0clPrJn576W-5oksWQxEmEOu4WKiNoXoCz2s6c3xHEYZDTErbN74vSOpv5QEuqjZbyfl3gBb5fe4-bzohFvAQ9KDg3aFobuCdmPH6wa3v4aLS9g1vhFqfElZhEojzkTrTozV2hqMxA_PVdosV84jWa7spVY_-mawmrt6XA5ZRneKkyVrDnmwLOxKMnzDCA0LAsJsqzskEmzJnWt7CSupeLcJPBFaaFoeWg4nESGJAwLObpLc5aJiVhA0WEhj2HE3rVQM59DCYUJ4XQWCpj72DkSWrESsGj9RFOeJA8AgOjYZuFHoSokcnQ5rsA-eQuQYAVgV8WByR5RUbJDdIXD7IZHGblhELVcBrTuFFDvwuiOuQpF5lq73jKiYda1gdkI5bC77yfBHtJsIPJ1zHVkaTjvGtReMZEyvCy3rQjz0-IcGipr83kVC_qVYgd5zfUaY7fu1jcNxSBc3SjkMj2o5sXJSsPF3QzBa1axo0pK5pRqbqHZuMqz9VCe57GJrt6JUO38mNtJCSS68En_bOvT4xhY6HJ2b22WzoTMVVgqo2WxTPFf5d61t88EeW07RjJBROMqnS9ak3CA18ZczpEAm0388k5ZvWpG5kFDS0LQm9f-4rPq5EhVAqJeDrsZa_emuDPvd75bBVJdGax8seNEu2uDYuEzDxtAQJY0f1ajCsyXyJG7Jr8ZAtsoXSeNRtxO2de8vg3JlDxFb0uaB0sKV-SnETnlGlBeqoRpaLY0tMCt1Ckv2nUH6ZFoyA8h6vXmi4Nxiz1nyCd-6euxAvWYtIFQ-Wglfcz1nzyGJ8KNnHdlmx3Oz7XJBiEARgTKLoLQE7dJbKq3KVsjdQZ6jRFLmxcRTJGBCAXP5rFMYZWamxKPEo42zhDOaBcUiE0l1Cv3D7yZ8rK8GveNF1OOXG2Tltekq08u7bKMU7tfx5Z8XFY05JNzELPIPvI8VUwdn3NjZ4QGeMbMaCfWa9wTCMBdT4g="}
+Tool:
+```yaml
+id: call_c2cff02aabe64b16ae55dc472225f54f
+tool: ast_edit
+arguments:
+  edit_block:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/fold.rs
+    id: direct_hosts
+    old_text: '&& !targets.contains(object.name.as_str())'
+    new_text: '&& !targets.contains(object.name.as_str()) && !project.is_exported(&object.name)'
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/fold.rs
+    id: direct_hosts
+    old_text: '!(object.kind == ObjectKind::Function && object.name == "main")'
+    new_text: project.binary_entry.as_deref() != Some(&object.name)
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    id: Layout
+    old_text: "used: BTreeSet<String>,"
+    new_text: |-
+      used: BTreeSet<String>,
+          root_names: BTreeSet<String>,
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    id: impl_Layout.new
+    old_text: |-
+      let hosting = host_tests(table, gates);
+              let mut layout = Self::default();
+    new_text: "Self::with_root_names(table, gates, BTreeSet::new())"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    id: impl_Layout.place_scope
+    old_text: let width = layer_width(scope.layers.len());
+    new_text: |-
+      let width = layer_width(scope.layers.len() + if dir.is_empty() { self.root_names.len() } else { 0 });
+              let mut names = (0..).map(|index| layer_name(index, width)).filter(|name| !dir.is_empty() || !self.root_names.contains(name));
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    id: impl_Layout.place_scope
+    old_text: |-
+      for (index, layer) in scope.layers.iter().enumerate() {
+                  let name = layer_name
+    new_text: |-
+      for layer in &scope.layers {
+                  let name = names.next().expect("layer name");
+                  // placeholder
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/error.rs
+    id: Error
+    old_text: "TargetNotEmpty(PathBuf),"
+    new_text: |-
+      TargetNotEmpty(PathBuf),
+          InvalidExport { name: String, target: String },
+  reason: Ich schütze Exportziele vor Folding und beginne die Namensreservierung im generierten Root-Layout.
+```
+/call call_c2cff02aabe64b16ae55dc472225f54f
+ToolResult:
+```yaml
+id: call_c2cff02aabe64b16ae55dc472225f54f
+result:
+  edit_block:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/fold.rs
+      id: direct_hosts
+      new_id: direct_hosts
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/fold.rs
+      id: direct_hosts
+      new_id: direct_hosts
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      id: Layout
+      new_id: Layout
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      id: impl_Layout.place_scope
+      new_id: impl_Layout.place_scope
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      id: impl_Layout.place_scope
+      new_id: impl_Layout.place_scope
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/error.rs
+      id: Error
+      new_id: Error
+    errors:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      id: impl_Layout.new
+      error: "invalid impl member: unexpected token, expected `;`"
+```
+Result Stats: id=1335059699, total: 58358, in: 335, out: 1575, reason: 150, read: 56448, total: 0
+Thinking:
+**Replacing placeholder functions**
+Thinking:
+**Checking public leaf visibility**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c82e1ec6087d2940ebeff03c4d787","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrHILszGJpRDPsKg3LvudyHbYUJpsdFBRjvdIYTfTP4n65OK-eJyUR5dbatE7XD4fd05-MMYLn-x64mFo7wi9_31XdS5QicDzI2d5hPl9VxwuIvvQaOgRvPwLjgLmYzi-_gHEA0wu01mv07GsW3tSHgJVX4BcoZ-aUESPRZWxLGrSmQ-ifl_hZY98UiHyRu3Wy-ENwWr2brJDQas3nGJPspKcNoI6s1t-lXSDxLyOtzRY1RzwOEhKRW4QLJNGdQM_X9rSM8BnnWYMAtEYCri9zNi3D6h7AjMSvBY5cRS2oqwW6vJ5KNqKPWn3NRxUNRN58MBOpg4u0uyI-BQQNFRilzC4Kd78gLbEdcWfz_bQnWSvP4XnPiSSVQd0b9cfIQS8zWsB6mLlxhBT5jAAgwXLnyPXFwJ1IHHuq2EhkSrthBZ_ltE8lmwoVIEIWhgoUzaJ_qTcy-IJqyEoxcj8pAQTbqM0MTAt_CBYWV89FIhNjd87cPc24zdZeOAPfr_W6kn2wgGfC5Pw6qFxt6VeTHe9rXKWse_vWgXkuwNnvT06Rzr60TY6xvDBgModaDSESNdUbNkS-spWeRGUBmxId23EMiqnfB3pIIsb9-xff992dhQ84F0kjJr0UQAXhhzfK8LkalRUBZ322-Dd0FhfZIN3-XQGGx0QGwsOY4Mh4pmApYBe03cRGcAWY27x2fbM1PBpzYMcLclY8aKYwW1w3TeIDKEAGehXvKFTeFzm5XKDIoJRMQfwRIrYNI4mgNw-gdQmWE9h5HBKS8lUPouZVrdedSifJGPU0YtnvGzLDAF6wn1HAe_hJzBVhZyK8h7d3VbMIBWqOyFKQpk1TQOtu8Y_iyY5kdu_jinSkkF2SGQ6LE2eeoR-2ZeXFIryKjyIYTpaZoHJRE8a_HEWBdVtod3hbuXv8aCrCMgrdSjG09ka8AOJIY2mem2II-XmlIVzl6fYvJaoOQXvoFAbV1JvsYHVxxsH2JmF47Mz04GSuyo7DLoBMc7HpbyomkonxUiQXGE9TvjrN5c6pcIsLepyLNfU6WI0HyZNdvi6G7pTn1tlZ6BvjegrvFKkSRbgPODrXmGEOpYgC3vbYrsdEtXsvQufHfP6g9jci5SW4XCfOOqY6dDa8kpzoYprxDCDsfE-FjEhZnugpFgAA72NhDnvKye6YIC9gdeHjK0X3gkYF0jGfkjHk4zI9OOUDPj5cQezRFot-fIMiMB7HxK_4JsiHCJQ0QqMdUuSKVOnzQvMr0b1n0rr9WpTDheZSSa4gQZUnPA8G7QEVLT8tUG3L5XELKibYU9nq6Q1-ZfKbaPHnOr0cME2-QawUw8QJfg2VAI1pA81OuYnp_G1scg7jZGs-RuCna0t_CmUEhcyC6trdXkWO68sfMytVAmwLVPAI7CoikIHSZY5NjBhIYHaUGNXlfogR8b7FhWYIoqQ-BwIZNmcnco9rXIHj5tJKHcGel7jF4tU1TeF3JVwmjLiM3mDTOOfgO2VRjZicBkI6njGDLtFH7mEoxeMjnWiavYz__cZVLMLB8F26gTSzxqKza9e787YNbxy7e_5_KHl-DD9Cz0UVE4C6xuq-fQJd1PqvKIuKelEUnE5761LzYbuER1lyTsacQH0Sw_FGB-u1wEVlqfTx2YtrsYUZ4VrxS3OJl3-wTo5xL2ewCrnXBs3zxIFJLwXKW0WM4xQTb6_FfFoGBLXA2ee3-_euqUL0mqiJCmNDga9VdRHzbBhLC7U_LhfwoKP6SL05TVWVtg4MIgpbLpxmid49xss6SLfPyNwBu695_sjApdiUTNJQ0uJZWKUtXZPaZVeH6aEmBWAngNNCG9e5aQujPWGt8U26X0Gj5wFdybrMtkpykMBZ7NSuspwYIvUElmOWB_YcmrQt4dm_aHW0n5S5i8Q7hLIYHf_dnWYTT5N9IGqFkGgcxQxlqDkGvydiD8qjGIF3sqin4VRiaKarupTWy7RWxrkSdiXTS3jpcx-KvpV7rkipCXuLuwMb3aFEX4HMUiKRgldx-M3YcWZ4RSHfft3eUFAk1XKUVOgtvbDjISeR3yQSYtoPRVNqAIawrqpxTcjy7G0ojvI8uaR3rxwRJuwdVvAJa-jjey8tpqM2UpDbw4Vewzf-XldM926uHM-7A7sDszMzVJoo34iSOTuTHU7Jggjw2EYKMsgax2pToLcCTeiuzhSlrQGQ8RkspAbbr9XspilXf6HlztW7RS5B9hrgU9noXaBeP4dCVVlbhOJuGhUcpeIUqT41NTpeoXv6EEa4c-9UnZ6GLy4BVvU9kNmLmT1mLie6LHlGXS10rO2aGHm9e4v4n2ZEj-VVbcjyWEc1nE0bTuRpebJBiRJEihxsW-b_ZFE1T2ZoMMAypPupyavPcpjoiF6g84DpmFudJ8p-0Px7V9HzFYbw9DHYsYFehPTGvTg-kath8Mf_NwDJ6DXOE1-2kjZ68e2OQWyHTRh4j-LgxM8V-q831zl7x98a9_wydVWXk4jpKSb1nmkBXexfvOeCA_zu2h_R4JpBX53BqOxzfxzVO3bTXRxFZkuxP1TbDMMcCLo5b0KOnzPV6STJHWB62B1dDOaPlWs5cEw8mc8AKmlEXHGoJogsKJDHGJ1XppFUHZm1sLPthFiYqJCt8r22ofd2M8Y4W9njNfVYtRDJgzPZiYy3fmFcGvLrZgps8cyjEmwxifU4_CCCiE02Klbsh5FBi6H70P8iSpvUCxMghxP6pDPBLxuvMa-_mt24fuNl11jzaO7nxzMmMjcdjJQJeLyHrm0iIXyLDr_Ho3qimhPSIz8Mx3m_W3lgiggSB6Gkkzj_jtwbZYhx0M0Hoxvm8qy6o25vp1jSRQmAgF5RAIsUZsNxPbzFJiksuo9XKreQdLYfVin2WiDNqhxo5UmNC_q6JhPg52SG0IpckzAYdKQXxkHhMz9-Y-5W60KwdMnbuA1dO9bdwkkum4AtBbSALFo8OjUk5ocH579y2xaKtrv_sXT6UhWh050UdRnlMZS0JXqwBJ9lyikWqmkogwbgndQXOhTB3Yfw4g0RNk_cqK7AT9sLqTuEpPbstpvcEQaxzc-sRHYbn1LLMs-KloSMYoSpuCKCK0E0X_rr8MXWRMEvgpjrpRGGG5hSLeVCrihGwCfbse5DqkloBAOn7w4rRcoVB4elYUpGUClzybNB_32BNA9_rVZQJkX9a43KO0i5Tlpl0kngCCfwuNF8QR9lYG6-usidRkWJFnwwZ9kUcfpobreKiOXqRa_GQCsFLo6Y70j1BnHkcL5Hvs279bJ2awlCk90GiyphzXKWgI_XpELoDgS85HX6a2yDEZ_BAOmFLHmfdTToA2pYKt90GeQFaaE-Vopc_eIAmRO5ny5qNe36j_1VcOBPeRgjMCJLzm9d-x-XW2VRKJxtvJlWDfJ9gW6JP1QCFcBdG-5Kl0SdW3tZ_fNCYMNoOwbmdP4Dgvj74a4pobuC5PhETu-UXl-C3Y0oNvWr2ky8EqG5WGrTZj9INLLYBv8kc74TtRVx3STtqh-5NJ0u74hHwJKGdlAXEMBx-GrdhfoWWXrolWMuqq6vcStFhr9Nfmg7Wt8bZRx7pg3PHylutC7NLOe2ITVDDnCupA94_CX91XjvvFSYAtOdD7td8rZ-8stJngDpYemSyi-QvrUH6j2x6WOHKvo9r-G_wiIzHB0hlgpR6fTF8kgPGbKcgyyCKPBoGzuNtR9Z6weNvcZQSO1zibAh-ZBv1WucTKl17WiISAUbJ7fcGqeQnhYJCV4YH7myA3-2F4c0LY8kRiuuMkY57E87i4C_SroX8ZNvdEED9WZ-8Xv_avtBpC9X8FzD0CI68oW0fU_Hi_6XHZA3ttV9J9eyCvM567Q2kNHtaoR1CCXJJjmQC-OwZuCBJhK_8j-1qLO8wvrNAsIvZ2EBammZCEZqTSCvGobvvXeQCRo7W1_P1JMJc4O0IHi6kvVU-2Ywi_kslARvn-kOdgvO9lITH93mPcHX3kR2Y0H0J3JEutisrMlLZdLq3PNeXBdNtw7Ju2EipRIsVxWbQTuEr4JykdYbXfi8_IpIJq5EhLM-Egd9SExLdQGFdhdc6dwZQ5E0j1XDzC1dFZyU4t8NViIJQuMStpp0oLZdl0nQpmNe5SDNEf0rqKblgjBag4j2550Sg18rFX0L_5C-WreRUMcVmW60zHQIBfmy3JQkfKSTAmtOz4MQy6FOY71T1znWvaulTAoo3oE8-O4qfAtpY9htxgRyNNTJI7AxQq98V8ojOxw3P3yV4HdUQ5GdSFBt7gknYvFG4kojnnp8qfwo_BUJtnrZcnXeqAo4JAVK-8LJyM160RVFWYsV0bUkuavSB9heMeuEbpzYaHMqn3rUObQUAPwJEeeWtJXhzccTts8QarwcIktlSbX0gpnb1qrRUDMGe5_Lhw8UsfbQS6kGIEuR9y4sR4h0fj3ZqeDrYBsWYuQgx_fHh8oxg7dNWmrFDQILhFurmpG6_Wto4ul83CUWoVMkaw7ey-LCQ_rscnpMgDKOD4Jax6hiYxLOtwP0yKGfeDxishJQ0RKWEespDTktCJDOWF0YZkFXTWMAVJe2ttWXvyCwOHQknEPKzALgC0xg_tiu_Ve3o-A-YSfh8JIangcIRzyI_c5Hj-qcgdeBxwwOPRSswrQyQGQnUSq6x183L7FwlHB4xz3r00FVPWnxpWwrHIkTaxdYyGt1P68heUzWOugyYBo_YhFvzoPQ0RpHH5ztjS8DX9zmucPvG3lnt_EHbl-86MjFFbtleDvfMbfKjkaBMy-lM6HkU0_BXsuqtyKZdruv5yhItUs9V8iRa1eVaUSUJreJZ_qGOrraQ_g0LYGQxQ4SUG27MIWpwO9-pmNc3m_rEJcydod6UOXFwdLe5WaJ8OEhwNHyXOaERlWwpW_OMEnt09TJNXMBclDKJ8aMqsoUamXFtSNbm3ZZvrn0Nnw8jV4DxIKt7WWywWKI8una02C1OmBSexWlkcZ0EWUNA7NNjJQV3GCJhnqTvY9l4dbqUDmtD0kq4e7Wy2gNEIJUG8LqAehLnxkOtzZfBUkP3irWzTDxq2kHd-k-RWK2foyNJ3zYcYbV_pYyARHG8m-Rl23TmMOjMf2lT09XX6xF4vP6tl432dazwr9vJfAnkYqjr6l5Co_WTr3AhHsCCxQ794zWrVv_Lk8--KAMFdY2RuypMp0c0JsWbcVM93qzc1XdBSVi9vZSOVQWT9WgoGyKkRlXqQNfSvtVmi1l7Cv0v78QnoVWrY6APfwwOR_IJyJosiqzzM3M0SgI-g-2wRu35IQGvcmBTgD7QY3iyt6h5BXlaYLqphQ2ABs9RYFuEVoWyqE_jmSpeCKnYpdtzlA-NcfqF0h23yXOC-WWd3BZhD3qqLHLnkoYAFVV0R3MRp6PYuOlx5zalHlivhdvr0GTGk-ytb6j59Y41i2sKU0hzcOwnbQKeIVI_O8DHxCRanA-UXgMu_8v0OKQrDICGwQw9Gdwy3qntZb71inPnT3fGa31Srq-WD4S47RVPq_Q1IAmfuorBf5VQnRDyjzrzkygNkyHCvUzqdmrv7PTKOQJFzaLKae17P8bN-zm6QZbHhXU_uKPxq7Txc_RMEuMPv-4UlMi6f9hKkhCQyU7sKvZ4frPXh_7ZlFieAj64R4Fgd6F81cxKnu6I9kRHwH0y7PmHovebFQxoFVtkMbeDAJaJEpu6L8SisHCqdopKqW7gdfUQ9rKq9uk9dVjxFxiTPo-NFBMayyJLI23W1rhYlP-pcGl_uQ0p2O5QR10wHCC78CL7YWw64pH5Zs29sagEIo5rqnC4so5LLrTv6Y5UDI75UTGgkfBkpv3Av4aaB9aSe0_heVNzleJ12OvK2HJVr6ts12apS9T43hegwHLBx2e40ZuC4hmsQklJDWrPlFWMqRCjpwrw51ugXuVcnVi6uRlaChJZEsy8s62LZJIPXFgzpPojM4rOwRYZcVdpuMc0casVX3Jp0l3uggb72owyRLIiwLPPY1Tk-ctjRl22oozP2MTvfTbJZzVPCOeUHgtYzyj4r_S_UH71TzdvNKcj_K0af3AmmrqXrYE0GE="}
+Tool:
+```yaml
+id: call_8a32121e4bd04e65b5f709103cd88576
+tool: ast_edit
+arguments:
+  replace:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    id: impl_Layout.new
+    source: |-
+      pub fn new(table: &ObjectTable, gates: &BTreeMap<String, String>, root_names: BTreeSet<String>) -> Self {
+          let hosting = host_tests(table, gates);
+          let mut layout = Self { root_names, ..Self::default() };
+          let crowded = crowded_stems(table);
+          let mut leaves = BTreeMap::new();
+          for object in table.iter().filter(|object| {
+              !hosting.groups.iter().any(|group| group.tests.contains(&object.name))
+          }) {
+              let module = layout.claim_module(object.name.as_str(), object.kind, &crowded);
+              leaves.insert(object.name.clone(), module);
+              if object.kind == ObjectKind::Macro {
+                  layout.macros.insert(object.name.clone());
+              }
+          }
+          let top = layout.place_scope(&arrange(&hosting.edges), "", &leaves);
+          layout.children.insert(String::new(), top);
+          let order = layout.declaration_order();
+          for group in &hosting.groups {
+              let Some(parent) = layout.host_module(&group.uses, &order) else {
+                  continue;
+              };
+              for name in &group.tests {
+                  let Some(object) = table.get(name) else {
+                      continue;
+                  };
+                  let leaf = layout.claim_module(name, object.kind, &crowded);
+                  layout.modules.insert(name.clone(), format!("{parent}::tests::{leaf}"));
+                  layout.tests.entry(parent.clone()).or_default().push(name.clone());
+                  layout.hosted.insert(name.clone());
+              }
+          }
+          layout
+      }
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    id: impl_Layout.place_scope
+    source: |-
+      fn place_scope(
+          &mut self,
+          scope: &Scope,
+          dir: &str,
+          leaves: &BTreeMap<String, String>,
+      ) -> Vec<Child> {
+          let reserved = if dir.is_empty() { self.root_names.len() } else { 0 };
+          let width = layer_width(scope.layers.len() + reserved);
+          let mut names = (0..).map(|index| layer_name(index, width));
+          let mut declared = Vec::new();
+          for layer in &scope.layers {
+              let name = names.find(|name| !dir.is_empty() || !self.root_names.contains(name)).expect("layer name");
+              let path = join(dir, &name);
+              let mut entries = Vec::new();
+              for node in layer {
+                  self.place_node(node, &path, leaves, &mut entries);
+              }
+              self.children.insert(path, entries);
+              declared.push(Child { name, object: None });
+          }
+          declared
+      }
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+    id: lib_source
+    source: |-
+      pub fn lib_source(modules: &str, project: &Project, layout: &Layout) -> Result<String> {
+          let mut text = String::from("#![allow(unused_imports)]\n\n");
+          text.push_str(modules);
+          if !project.root_exports.is_empty() {
+              text.push('\n');
+          }
+          for export in &project.root_exports {
+              let module = layout.module(&export.target)
+                  .filter(|_| !layout.is_hosted(&export.target))
+                  .ok_or_else(|| invalid_export(export))?;
+              let gate = export_gate(project.gates.get(&export.target), export.gate.as_ref());
+              text.push_str(&gate_attribute(gate.as_deref()));
+              let target = &export.target;
+              if export.name == *target {
+                  text.push_str(&format!("pub use crate::{module}::{target};\n"));
+              } else {
+                  text.push_str(&format!("pub use crate::{module}::{target} as {};\n", export.name));
+              }
+          }
+          Ok(text)
+      }
+    addImport:
+    - "use crate::error::{Error, Result};"
+    - use crate::ir::RootExport;
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+    id: is_reexported
+    source: |-
+      pub fn invalid_export(export: &RootExport) -> Error {
+          Error::InvalidExport { name: export.name.clone(), target: export.target.clone() }
+      }
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+    id: lives_in_type_namespace
+    source: |-
+      pub fn lives_in_type_namespace(kind: ObjectKind) -> bool {
+          matches!(kind, ObjectKind::Struct | ObjectKind::Enum | ObjectKind::Union | ObjectKind::Trait | ObjectKind::TypeAlias)
+      }
+  insert:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+    id: main_source
+    position: before
+    source: |
+      fn export_gate(target: Option<&String>, export: Option<&String>) -> Option<String> {
+          match (target, export) {
+              (Some(target), Some(export)) if target != export => Some(format!("all({target}, {export})")),
+              (Some(gate), _) | (_, Some(gate)) => Some(gate.clone()),
+              _ => None,
+          }
+      }
+  edit_block:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/error.rs
+    id: impl_fmt__Display_for_Error.fmt
+    old_text: "Error::TargetNotEmpty(path) => {"
+    new_text: |-
+      Error::InvalidExport { name, target } => {
+                      write!(f, "cannot render root export `{name}`: target `{target}` is missing or unsupported")
+                  }
+                  Error::TargetNotEmpty(path) => {
+  reason: Ich ersetze die Root-Reexport-Heuristik durch explizite IR-Exporte und reserviere nur kollidierende Namen im Typ-Namespace.
+```
+/call call_8a32121e4bd04e65b5f709103cd88576
+ToolResult:
+```yaml
+id: call_8a32121e4bd04e65b5f709103cd88576
+result:
+  insert:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+      id: main_source
+      inserted: 1
+      ids:
+      - export_gate
+  replace:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      id: impl_Layout.new
+      new_id: impl_Layout.new
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      id: impl_Layout.place_scope
+      new_id: impl_Layout.place_scope
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+      id: lib_source
+      new_id: lib_source
+      imports:
+        added:
+        - "use crate::error::{Error, Result};"
+        - use crate::ir::RootExport;
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+      id: is_reexported
+      new_id: invalid_export
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+      id: lives_in_type_namespace
+      new_id: lives_in_type_namespace
+  edit_block:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/error.rs
+      id: impl_fmt__Display_for_Error.fmt
+      new_id: impl_fmt__Display_for_Error.fmt
+```
+Result Stats: id=428292900, total: 58950, in: 470, out: 240, reason: 87, read: 58240, total: 0
+Thinking:
+**Inspecting host_tests interface**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c830a5f0087d2bfd34f46e9652997","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIMO4eOkLjiiTpLmAu3BpUeTqJb4lGDnNMxQo8scjjX8LIo_EKVr4wRLJgWVWgFL9zv9mHXC5Sq7Kt-LdZ0O1hshicKmOVNUi1ykvVZIDpPLbSPzHOZJJ0niBolOY6OE5LyrNF6DHdC-yXtEJm6gShbLtcly3HslPJuH48RnusYv0N7H6aRu3slfn02WPzNGd4wvf69j9ONPQEzLQoTLzy99GhPBrPXU-G2XBlVqvfXqsZ101-ym1Qoofc3evQty-EWd7PuoJf53qgmWHwsfh9s9VO7EnJnUZ9sVpB6UdU2Jrv-O5EaMzNQ6EBg8p0xsiNwyMLDFWDzwLh-whG32nxPDITafebcvoQAV0P3deBfFg0msn-BHGFahst97wXIBz_mVreDRi_NcRFeR8ruU58jwzuE6fcgjghl3zrn4cf-TJs3vjFN27oIUryYG5tYmFtc-yJe_ewdtNRtcQz75eSzUPslvHZk4ACsLuYNXH2x1ZVMdCMNh0vBcxoX6kd9sUCahz3EzikkQsVdxcnFt84LnF2gZQvRUe8yisnmHIZ7Z27H7fuIM9GxX01QkIw-9OUENZPJ_yrM9DtmgLvGScBYfX4arNc_3-k0udIul60ESM53p0N8WFZwT6CF1EgtSBDZXPakdrjQjE44OLGcBYymBLbRrbf6nngwtVktVFxbS_VafuTkXkXP9X2t5T9jje0rM35g2criji_12OXA4OfQOyT_uVRvtR_4baEFUFqSwvzVa50RghtRkos-ngSYfsOWzjCqW-zDSpI0owCHIQnOunnRMAZ8sny-hdDz0jGVCMiRwlE3l9Ye6m4Qrwbul2r3i_LJOGiqUJT6WF1Hdf4MaLcPV5wbOIkOr1jlGyLk_YYXHvvZI0ZcyvkfMwD4_GuocRzD8iClpNLvncksC36ZKBnlmHBz_Im_yMtvSbPsH-U55ucHGPUL7LNdaCV_PB41q1nqnlauF_eBT__cgLyXgknc8_OsVjzGQPOZb-vDJ5zfonIAufF7Rm8s-D-ymCPLZE8QA6qrHXCslPS5Lj8AbTT4CwrBfpAtKa8L0XF-E5HjiigatCM5tn1y43CX2asWCxTDZELK_udCpDE1QoLUk4bPBXZLV_VACMglozhDJnjvYMYxRLNmulWdymm8-Jsn33SvQckrkm8D20JOdOviijBSm5D1ZMna2Z8ax4SrPyGul6msQtfmYDTfl2J36d16dC4DvfoKer3TJMHfPKUE9MxWpfw_BlD8gpvKgtdjiTrRrgxURR7XcxE6E3zeWrmP8EQd3IcnTBcbl3ENdxu0kHrstc2-6qPSm77HJM8t39TESZcz9mzW7spd-_jG1wm7_4MjGkxH-711y1SJYv3DAash3wnMp9eKjK1g19DxKqW4A8BhXRmUx_6yCug3YG98F_Fi7N4JTrGCx5funq01twb4YYT1NEI5f5QdD5jJwpJItT_SSYSFGfM3e4G9Vh9rKkh7zP-amzbJkWKDKSI3zSa8kz42hqtBFjT6kMozKu_4VWR9mImXEDH4N-CtNt-PTz8zK-q_Rpu0htd0rLDw4BZRtgcpeCy4OoKQdn2TvvoDgEBex378W_GyOeI90z7IAD30whjrrVFrXylSB9C0xpZTY7SYuEkQXusbjgI1zhr21iG3g28-vGPvshE3_ptEh9_8eGB-R5XvvC7x55Yhj-qQpdj6UezZsSVGaF437lP0tt-0pN_gQxB9itb41tLQ_SkYxEHOSOSiyVZo-mP1oDQDjxRVUl5i_VEkNINjWyFZvi_L9Y7vyrGKV0Sc1FWn_3tQtgUf0yw8K8BNu05MO3-8i3SvPoCHoIrP_3JCLRlI6IrrYCYxhyl-IPZIxQ0Q6BZ1qX8FYeNWitiOLjEJxJswXrR65MYs6nwyxIYD8upDrUhOayQvlTxVduT_JKeo5SU-lZfbnsF1-Pmixt9qMv9BHF0bkrrYao4G4VuFDdqGS0q_qkoMtp8x5TvrBh3ngfIk3rMCTEyKijSxqwnYJgmeTyuykPR6w-Ps0JHsPnsBJNRZvw4CP_MRFuqqCUbd5Ieyps7ZCQXTmo9546RNBypx9aVyPT9f60nz8FYQ_LF3BLqcT5YoiKXPhQYTFgE0FJOM2Sr3V9FteSHSJaJ9tb5-RaoO8PPA78lg8ni1xGPHHLeMoBQETnYl71X2Io81442dy_1jA8CaxzcbWemXUT-_uykRqdsrLuN_rGyx012ImTiC4rL-fgdsrZjMTE0LZN89PMD6374qJkFEPSA8XAuhbm65HoeSishPwYxwTLSxBdVx20BU3RqarDGQnVzlAyqbTFJ05gcZs3zEOax_r_LOqK1ERmMoN8_5ng6fyQ1ZVyqUFzIa-990b-F3ZPdK18yzYygNdgXQTo1y_v0Ay_ZJQkLlJQknKXSWtgwLBs2krZk2NCnkNs0a3fDMGmUyetkVqEtoI11ULQ0k-mhaaQ_4j54e8K53fPn1iGPxzuQfSeoFZPaBoSln1J1mVZQsZPtRXJ9_WtZ4dtc1sLxgWwFZR8nblVljP2WrsgvG7vG6DCaaLGLZ8_cKG9Ctg2WC_We6rgPj6tZm2x1uSMVnyAq6rLGf8V927dGQV9npGFCTLOXHuGxFsHXrs1f2FU6DR4y1f31EiHPKGIRHCZRNTqOExgtbQBDIP-MV4BOPLhwFpxPw_4wRftRujMVmsF_erJ_wC-JYVEg9QFI8sg6vmMs4l4mfuPkXF9nm75N3nZNtRQ88uCiyeDnLnOjX9elg8nxQ8RMPD_R8dlv1I68p1LdUvGOw7nVTgyv92TDpEr8DfHXq-KSXMl2cBG96JgX7S2Jc69I16v9rdRMD-04tV8HSkTIq5x3PYT5NB_eUhxukHRcUjzd6gVPwiDHmjAtth22KFLt_7QCyvL09WPX2ofutzYwgkCKTSUCrzOPaI314VxD9hEuUG4arn6SyVsonthlNF54tZICRwqlmsQjGDgJCjsDLx6NoVfzzredL9WdX2hkwIhGWjkd9Qlco0MmDzwrKEn3FGBY5TgI4NmZE5BvL29J5pAcF0dHNOKuh4hOqHpCMG0l8p2QzfYqnCMvrAKa8E6zk1CW2pWOh4K4gxqqmCCace_clCYXYWny31BuNJLTEvWjNbpBNACXGYvUTXIy4m8HNNBl7Sf6PAASXTKp9gL_8aD5dZ7-CG31TBIezh9PsOu8SvV8nc8JSCHru9TXMvD9jE4e80qf_QpO-Bj0P4u1yr1fShZ8q1cjkIHyEo--BUf17JBq-bPN1mYt7YcwB-Vrdrt_USZZa8qdJmB_O5t5wzusCrkv-qj52WgYe4R8MLCVMMQ91_h1-KTIYjhmRdecIdtFCIseG6ndA6ynkmNkxdLSr7rvJWcatYRHuHfKeFCwNiBHiZTjb_mn4VWii4E9psL1CAUyaMIoH19tQlvxOknapvfyJRqtdh4K4G6t1DjEn27A-iaoatCi2x7z_YKYgDt4IPJIM7ic5vJhKoDQLPPz-BnFJu3xM-sdX9N68EWmoyMhsKq3F4kq3XjzqQ8kQEeEMQw02XhK78rQPK_mtxneUtdKovaAYqwX3jf4dOpOfB6iza5pM8rIWPxHc3soic7kUF_CKkykYN9xVRnk85EL4nJMwYwLliCUTyloOjApEX71w-KXLo_WYa-E572pe9l7dEVuGOCe4gkT3Dr6xEcYPijqyQGb1HEf_fHD0dcrBp4IKVUjqezSX4nawJv2DtbdQdofLcky_fIFR1n18ZElFoPMiEgxkupg77dBy3Zhs2BQn6bzHEcRxxvv36VCj1giHE3D7-Z9g7-aV4X2LelkaiBseq67O8anBNA3WJ4rjx3ScD3avNkzYDC9qg3v5dUlQxRzuCO_h540pc7B57MuEObKvmLneMZRmFKSc42d-62czu7pv8Fn2BFH0DfjjWlzN97Kl91Vyb49N6GyH15g2E-oIT5GeI-XMhlf0ySgcO9Ou7qI00kLbJZa0mvtKj40NgOD4GL0Gb_X6Fopjuv5SMAPT4WwTSQm-GrKipOtLUCupbOfs5D_1k3C8MRT8lTBbfy-d5USPyf7MATqwjo8_lZXYE75h6mjTQYrqfdkcqJC-BW_VpEU3G7tNf4gAl1nKr6xhIjGHgahckwVZJDEoM-AZITNloMIUYbpxRkcLAjBiY5f5fU25_rZHrdpCjnuM1mzEp79sbSloDem4YEtDHd7k8x49CiQMl7gS-ux6rCu9z8d_Vr8Sexe06t6usM-oSfv2BMhfIPLB30DwimMvtrhV4sf8lALxkYzcMSYKWyhIx9-3VDM10kUNDGLPHaF3F5IBpBx7e8oBUYoLujBtFGcklJGzFasslWBqgpAE02JQKk9OcGpn2-6dvwOeDQWaP53aV9P4CrGcwv52Np67FymMOcSeyc1Tu_Ujwt1oZ5qnEkKaWvnzTGiq-yyOQayIuUWQ6BL1i_-HNYN1yvhqm6eBv6caJEZcdhBuKdmxuPB4TZK-V1H1gQLFPBu6o3bI8VGei5VPYlSngjTRYQjdjdNddnkyWUd874wPNW--3PXx6itgPhQjpgI7f8q-0sCKH1oLuIiaJKiWv_eHwjdw9voTC3dqv4K1PkH78SVIgpIOVxKhxFTMLflQvBFzbF9jKmYWykuQ5_3lV8p9K8olGAzVN5Cq-b9WcZ6QDnDtSgVBPxOR34geUwaSnvpQnqeGDPYM742ekMpxicKQpj4WvNKFSF-J1sDgvqcWfCWmcN36r4H9mI6Rf6wvQ3S9JmBav2e-o_u-T1VxcFuO7d0qXfPsxq8SCRr2aZVRvHRNDPNy0FlvtS2SUABgKPqIx1StG-5uNDNVu-Zp4GWDod4O9HQwzXjkyGp6m4RJ8UVjDslN7fewJVnS5MpRDIowGOLV7KfGJAPkjHtj9cG70tH5qsPGYOCsHMZfrj9kr0N-RJ257AXpG4aAy7J7udP6K-9HUo-l8U9UdYSbFBu9qHG53-Yv7okQiP2qJEx9UgmzUQyCJ9Mi6NuJ3jKrg4FZmIEtH2ieoU9CJA9eRQkRIvShLbWpo3KOEuMhmVggj3W7sd8ptNhmsn_ieiesUIzd-26Jxccb_wNE7mxIdDsASK1S6R3Jkvc9bYvkPopADAztB8GoixmuecDADac8svdkPqKAIbNG8eRqGxJ3djvwxbWXghOXDDHTqQHRraLhZYsDh-T4y5QdQEHts-W7Ec3ZJwd9gvhQT2drsmzRMIyPqkCiO-SKEb1QX-jM3ISwNv8wl3Gb5QRTzZLZ1"}
+Tool:
+```yaml
+id: call_14ba4018c00041c898bb2de4620c674f
+tool: ast_retrieve
+arguments:
+  outline:
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/hosting.rs
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src
+    pattern: Layout::new\(|pub fn expose|fn expose|declarations\(Path
+    file_include_mask:
+    - '*.rs'
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    limit: 30
+  reason: "Ich prüfe, wie `#[cfg(test)]`-Exporte und Aufrufe des Layout-Konstruktors behandelt werden müssen."
+```
+/call call_14ba4018c00041c898bb2de4620c674f
+ToolResult:
+```yaml
+id: call_14ba4018c00041c898bb2de4620c674f
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src
+      matches:
+      - path: emit/tree.rs
+        matches:
+        - "let mut layout = Layout::new(&project.objects, &project.gates);"
+      - path: emit/test/imports.rs
+        matches:
+        - "let layout = Layout::new(&project.objects, &project.gates);"
+      - path: emit/test/layout.rs
+        matches:
+        - "Layout::new(table, &BTreeMap::new())"
+        - "let layout = Layout::new(&table, &gates);"
+      - path: emit/test/module.rs
+        matches:
+        - "let layout = Layout::new(&project.objects, &project.gates);"
+      - path: emit/test/paths.rs
+        matches:
+        - "&Layout::new(&table, &BTreeMap::new()),"
+      - path: emit/test/root.rs
+        matches:
+        - "Layout::new(&table, &BTreeMap::new())"
+      - path: emit/test/visibility.rs
+        matches:
+        - "fn expose(source: &str, exposure: Exposure) -> String {"
+      - path: parser/test/gates.rs
+        matches:
+        - "declarations(Path::new(file), &ast.items, &mut out);"
+      - path: transform/test/pipeline.rs
+        matches:
+        - "fn exposes_name() {"
+  outline:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/hosting.rs
+      nodes:
+      - id: IRR4m9|wscjCw
+        excert: "use std::collections::{BTreeMap, BTreeSet};"
+      - id: TestGroup
+        excert: "pub struct TestGroup {"
+      - id: Hosting
+        excert: "pub struct Hosting {"
+      - id: requires_test
+        excert: "pub fn requires_test(gate: &str) -> bool {"
+      - id: split_top_level
+        excert: "fn split_top_level(text: &str) -> Vec<&str> {"
+      - id: has_test_attribute
+        excert: "fn has_test_attribute(body: &str) -> bool {"
+      - id: is_test
+        excert: "fn is_test(object: &Object, gate: Option<&String>) -> bool {"
+      - id: internal_edges
+        excert: "fn internal_edges(table: &ObjectTable) -> BTreeMap<String, BTreeSet<String>> {"
+      - id: test_objects
+        excert: "fn test_objects(     table: &ObjectTable,     gates: &BTreeMap<String, String>,…"
+      - id: test_groups
+        excert: "fn test_groups(     tests: &BTreeSet<String>,     edges: &BTreeMap<String, BTre…"
+      - id: host_tests
+        excert: "pub fn host_tests(table: &ObjectTable, gates: &BTreeMap<String, String>) -> Hos…"
+      - id: nLziI9|AtVfXZ
+        excert: "#[cfg(test)]"
+```
+Result Stats: id=200856987, total: 59976, in: 1077, out: 403, reason: 251, read: 58496, total: 0
+Thinking:
+**Reviewing exported gate filtering**
+Thinking:
+**Adjusting hosted target filtering**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c8311398487d2940aa5c31b5846b7","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrHIMZyitZ2XWb0Cas_pztoIVM8bDVAlWUxIgoEO_3l5ambNgVK5lyMQWpRSpg4mraWZEB5ablDKqYA-IqEnj8w2TRYH7kR_qUCLn40slA0N6N7m4qI3jWwR332S7LEf18T16p5lVyUCBRgMGDwY34j8AbcBn-nmt5hUSVIjmUDqLjFESmNN44v5PUTgKCm7ZutDUIC8i914QC-zXmy0oZuc51ZkFG2BmX1JIIH9veSO6JsuDWbiw68BPhBXDMBOX3yhvINAsnhEbUBh6FfNfBhpRAIGzBm6ioIKZYQLtaynrY2JQiUDSDZINXZWfT37JAz1Tdd7AdM1byUs0xnQ-77xTUJEEIGlXv9OTdfv_efxj2hMJ8bg_FDTcOXdIvXDGozS4vckY0gaq5UwdKDf2Bneu2QVYdHkgeQNU-vHG1zwMNJCmVv78j1Ro_VQUv5cRGVUnwf5hXB6KZs0XqOvg3HtpqgpTcWLDxoppwFnyDQsvKTO_10PlW2WUp5a2tLJfR1poh3nuZnOvwIi_rrmLkFSEvjZR19Sjtq13Ut8m4KVzLEVrRHCwXHZndpVfCnsVgbCOUETEoTFL61g1emIcIrEdaN45j6kaP0MMz7Dee4diKAq0lrYT5MFjEqBZaApyvt8zkQT6ca1gwxZZsiWtCqdBuvhOVB-jyoaAX0JTq6C2Om64OMnXrKkRQM0mJx8WJxa4fXNNjEiTZEl7Fh8gz7T4GgaLI0V63SZRTc-caWlmitrwTjzE4R17GLjZT1BLtEv4um73hAaI5W47EMs_fGKWOkjn3T4UqmcFPTfczJKwslnjjTJwra6zOVHrH-ANM2E_mk93_rEUF07fBSVN2QEzX0ynxgQBBhobL1l4u8pCf3ptSytUkcRjPOqItAgOhCVVk-Zc6-LSI2G3Cv4Gj-fOxUkH4g0H2KFSmVMyzvcM-ABBsUDIDUj9DZx3FuDMAApZ1x6QHx5ys8WfyBiCrCeQEgtS6LfGy7jj1GkCbHz7tu2DZpjeO0tHz-ZVidB5MPTsxr6SESNKosTxwR3NzoocJFNY1e6if1yLh3p2psj-WkN-bn4UJjvtLHtz-oPEs5TGOx5XeLVdm7k21JphmNWoQdWG2ZfUCCT-BEZZcqZH_SrEG6GM9Y_QjkUIuxRy21oL3TS1duY2SfHoc8DyY9SYKDv_tz6ubB2b0NkNQ3MlvTAgI4rW5Kp1g5Jbomq4VVfsInyNlx_J1aLxqoglKXEtu6WfwYufg-Hj2IQmKxBPVZfe01d4U6L6vqnLMwlTJP3VWbG9EHvEf2x8nPd9P7bmfVpnvuX6KBL6nTmdznkTxU3hIqZLXoYTCWvKTM2c04-5HvcgaBUTn230etOAwCNqiAKyRtHdk69cxcOOqTpaUexmJUoKh-g0MkxwN_ecvh7cUU6-2RmoXvVowN9nWWgc3fzBv-V7hcfL1x8uVL2j0PycyJ6odtMoOviBTO_YcpGVb7J7nj3S5Huu07r_-TUpy20yuu2XKgZ9qrlazTA9G8iXMv8R9hLL9Iu9x3ej23u6QeHAbNt98o8gyNmKwZTcdscyapbmiIzeA6xeMGBkvOvp62miFdnujQdpwmDx4sT0rZ70BceSmpnBeSl699cZYRTr61zjMLNw3dYVc_i9rta1pldxP6dF9_YCJvQCScC1KkbhLXB03-mSAbxmmrvxAJ4IPrO3Mzxb6pSsTSGL_0Od3TDLn6aYn1SEHIisgZj5FDTHDlfqUmwubNZ_iDJBBm8VLdJ0SOxaVxN9m0qQcLKGQqJBA9wFQsPxN8fwh3bF4OPt_hklJh_iFQawNlMoJhnfwkLN_7k7cAPVKSOmDoaeWwUrHsP0tUrgLstkZiOt_ojJY_lZ1HR02kfQCddhswAu4HYIGqdd5iQotVd_XHMa8VbBc-UsTOV0ojXGON0PjsHVseR-JjdIqeQFMi3cGLdS3VdIJV88bUNx014rq675vHhxlkHXy36-XaI39_86r4jgviu3PP5uhmkyBOj0ixUBkurh8Hf5bKW1XNpOjuJWlKf2Ue_Ij10A_lJknxaipKpqm8XQiKGzUQufwaq-iicHkiGkWqLPAm6RkfrvtNgADTZa3o-xojlq-2uP7OTAl9aj3H-tkdNZGIatv-JaacNJn0FtAlkd7kVWJ1Lz35UDn9ZLcnypZev784xTlpBm5vDXVg5esNtLJLIACpa3VKhbq8JmH2An2mc27Ttan0XLk3BImSRMX0iMxI3jrnmKKo2r3vZkofvvMJMWs4y-lsDjdHAy6ij0kWoz_iFmkN92NhmbD8A33_9wlTUMVudBp1zlLaOiDqk2T80Ruhc7aGb0eud3bqxQHS_P0e1QxO_DxllC4Jse1bSq6GsDsOdLDo1adM_3UYlregyMuIzRUshJK7A0G2RLOMiGRSHjissyaeaLNzSbh8u8ZMHjkO8cC8kwhRPOt9SWOzz1BsKQxTzV6CteDqfQiGJYpnMskkSihUs37J_wgsHV6TiIo4w8ROyTGl-VljzCK-GuyyHaXaFGvsFyBC39unUw4agkAuAyk3smRV8ht6wB87LVbYRI0JVJ8xpoX_pnzc20pXMQ0x7eO9vedwhuyyMD-vBPRFuw6HILECJM7sE3iqY7oL91sFCR3QgLP1MO_gvzQJcoiV6jwXKzbLjH0d6Z0h_Ly6rq7iZ4kKczhT4jC7ravUYggPCRlGQtj0xysvwhmstv-qEynntoaLbEhfAKk20S0urVMi09g1ORrpiDaR6iy3dBR_vj2X2E06siVrxEzJxR5UFX2vZxRWtGc2K_000rYlxkDwGVex9lEIY765_tLCcArmJKD5J8TuFSiWoDxd5nBsYhiVI-jqRRTPB_-gixJu0nMgMlMPKnbK6n_oK-ePa-WlPC2YaA4IAj7QAyZ4oL4n4Cqz-Xj5v89QOsF6-gxCW_pPUkGYBesnC9MsvG6_Cp_1rkUw8PfGT_Ebtp2YDnM7-TiJ93gq1S7KES3gfG9vMeSA9OXhrghr4jR6rGpHwV4jMz55rl2lgKcheZlZY0z1OZ31RHNjMwN6HySNs9nBBV0aDVOlhqDV7yOMNlBthEtCJzb1JyOR0s89r1zqYurijLTCnQU6C-9mCqSQWv76Z8vArCJm1-2WU1bPVa1M77P3iEWCA7wqsNkEUEsbRcTxPzx0HGV5aioCYe-KnsJJy9p5tnN5M6w7zUo0tPiQab9B60zg8Odqves3d9gwDUYoiWBcvqnx_zOAfOTmKKDCLBnJ0Ot7KU_Qjgwmgr_C7zMtKKAVcpjNfHMFf-f879qPzISwJoLuEPl1PA694yU7QCcjO1qW50-d81Ns11bexXYmtlai-mKJ4sagr-45bqcy34AMVK_vGKwNTkweZPKeXJmEHX-UBOulHkWl2G-GnOloEf4zdgxsx1AO5ZLQSvVq5-Mrh5HIfgvKCol8pEZ7H6MV6kx1_gO9nODI9EzMed-AhhnBle5GuCRS8NlbB75Jb7eXt9C2cw1ahFYyYRS0Bczba3QZ05x2VtUufThnNNEPOE9ElG9vLc9_X3187AdTs89XhAm1HOEhYOcqDh6KhZsDsTDSrFGl2E-zVopkJ6cMEPZdaxiKKYqXLVrgTabhX4wpYXmWLJ0XyrkRsDEyWMZwmKLT7gkG2hsAxwdfT_2AZe2gRiT8BkFG8-0DnZ1vvYpjaKAIct0Gqqy-pz-lxiirP-ZXL-70p3rj0BGLpz0mzzHoA94s1muZ-3tXbTjFXSah--ePZ6fJHazASZb_spx6AVE7W9OQcMXIx6Movl-WsiI-PiY0U4o_TkGOsuJVHpK_pyYfTlY_rUfMOQJrH2-Z3qZXdTmCJC0WP_crkwlRH5KvOwiiOED_laS46U9sXOlWviGWEX-IJehgNB9aummbTRIkBpBFTgViRtTQs6vQDAgnQRrEcKGO2GZbkCZ-cKhPYW5nw0Qyw0MJfGsnfYjdtAe0fnTqY0KBRtBQBGt_2GvsW5cgbJg6BWf4wARVtmzjw9ehxBPJLt3kFe8gSkRytU-7BNLyue9Elkzq5wqf3Q2B5gq7PLSxdE5gldWqCYgCL3B3bCP6hNZtEKV12ND-OQ5UCTAwvfylaQ_uoszngij9QcCrKIiD9neq5WxmLfhA6fweuWZ7wAn8G7FIedzl8Kv47duUc26OCDudyoLNPI1iqtexXirCXdG92VgToIAIdqtAWLxJTbJBNPvEIezUKyqvNgt4r4hyzBHLHrV6N_wK2EXXI3BEkSdrw6dPKC9sw12Aooh_nxqqmzfcY6pfq0Ic96IH6nDBWeSat2kNjmBb53I3JAbis-XLiPOeVv0sUf93JmzMBq3KN_d0n2Mcn5-6mDsiPuFCrc6MCJPB4v7x70QXTJ173dB627qIf0oi6IFVBhR07phYbIx6hmg5Jm4_NwSWxyzGV_MtEZAGpWs2tJ_eyxdLAfhBvb6uoR9dfWhCVuetkKsauJz8oMsAQjOWyc5oL53bZ49W_0-_lHVIU-KQTW9DI81cxf0AlAJhjhFm6k0PGhkH1n2CYZ22Dy0Zru9y0G-hdL8aH6IKPhEMyEZuq_75jYiKghlXzHEEiPRJLX-XxO9KACvohAfIV8tQF9e_9jhkwAuqzMebTZ8LOBVcca41BzRQihkCco6iBgBJGvdsay6ssR2bTrXCOr6uomZNv-6eeBoKaLeqtrnadCZqARG7vNKDMpbPDMJg_mVf_EYrHFV1PHNgiLFw9c83dzN_q8SsMos1Sttk6_oozT1KQgrPKn3zvIed-lSuHIxWAsTnLQzba_-lXT6FxVk0X4MzrdnHy5V9_7Abh2bsyxxq66FXEdFgA7CxP6uz_QMwICY7xKcY4w73clX3t8MmTCDuln7GnrhUgZ5XMUeu-7BhmrKDS2hjaJHxD4yl_vHZVd6wnCSe8Ep99EZavnsew3V31mOnjNALYo2V16FUojAXjxsCw6paxclcAVzRjEJb9AxqHzzm7v0kfE7Ltx-_lzpWPgqUhETYwBF_95KkhOGMeb9B-jCZhEzLj35SZwPEvOoT7vxk2Q2xVIykv8u7oppnXQTPmWdgWh1q3H_hM5uxYTdeD-E02i37bB9wNgTMVzwKnsl4JKLexmThlhxVlshJacOvxak3wmZBrMqOJAfuX5MlCz7_RcNX7Sn_NCZRO15jhswpuggve8frC0ySDjdqWRBl1HJYHppXEDHWYbFAu_WK05G2jkRXcy5w0FHWqNqWhg9z8_tOZ8oNN2gITzx-YkHOLv_tblNUDvqUPFfBZbwvFjBvPQK0YDZx3XKfAfdzPxTXuG5wCuEchsSXn2mzEJ2kmaEJoLr_qIvSEUBHN6Ea1j_KxahCW3RnsuZP385fSuym3LOurrk2N51wvqAcf-wKfD8bOpqMB4-N8WlbT4Kbf1i22xVHjqe8ppnRhNjKnrkDjqZXI4gYoDozsAFMXNN5GeY5uh344V9UJpm34IjKkPprRoZnlzpQjHtUiCeDDa6yErkFVKyrCciukZfug2rwE5bB1CMwn989O_w2rQDgCD9N-tqNQJR4DzKsh1FgmRbtVMfHZiy4_aHqJW5cof5JRbb39if83JGus9RRtUp6XyDLeZmwnVnGYOxuOrztCTGvpACaE8JzMs1uz4hubyceSKRPYULZUd_TUrbae5EjBkRXqlGUBUTeZEKN1LCh_gRo60J1PmAJPwIx3m6MwsFsslFKoDV6goq3lKqsFtzfxBWPQfOOTTC30NcwTj-aaK9d9n-QQ8ddm1_POYPNjTR1Ja31kC7S7cZp369VYXgMeYrf4uMFcaQUkI7InDq81RnjGyjP5ZrM_5vuWfIix3d0XUmiDcSgXhf0bRmDLoEnDAcsbShkkfYMd_tmvMH4u11IDVodfBgpq0G6mjJ0DFuzHfswYMYO_9umTv5UkH64lwoU8uE4hZOEzGJXNgw6pgpj_tOr6KbB4dbNwK_NL-Oc59_o8rb2HyRIntVuTgCusNR2VxK3XNn8FEKGFsL79BeGi_uttWeIqi2LQtmN36mDTIu9oAnHL7BfyRr-mmdH7epnuwiqcjmTQHe4WAojA34ktjTL-gq3U2mNH7twY1JdtDUFxCHbHrmPTjQvaUpL3MwHGZ0NDz-2FakAQvSh0S80lfsq7GI8W6G2ZfoabrkBa9NyNLY43D5ZPnsBVPGM9yUgIdSA2x8yQs4d0Egv3PMgdlLBY6-QTvFKVecgJbk5K7AW1fheELyFDfVRoS-zQIXjUyMiW0IR-jfcZFToYxoaQZOlJyG2tVaNGkClYWhGVg_ZguYpH_OfZhZ7M5sm5prYqapbkH7Di-E4h4mVqcBDLWL0MzqmQQNZTBiSaHtWSePj8LYRTC_lRj4jkRNQ-XRFtCHsOaADcozrOPcRgLgskLa2tMNiUzd4cpUhcCxyD8jIcl4X3gKPG4ytyKh6C1RoFG1tLIhG8ovetcKd5lCz2qqobYZV_nPr6GFfsrc9IBgGQzFM1Avwo-aWmxt0teQQJ_2KlVSTbO_JXy3Tb-L_mKBx1hxQAcCxY9gn39FVlzx6ZKLiIMkfGz0VaH-aslZiCafRZ4wu-J4rwTiJ6Tfd2xgWGxwiDY2NfmQ9Ir4L3I2F-IOC1xBYPILa8WkYksPO8kEgZz4OZ_QaPX6Q9Js6BJ0KkacYsiRwvTJ5jsiJs0o5lY3vZX3dyZEhn8LzTERKPZ8mNXBK6NXMc9nZxB13OjHaGqb9ccxi8ENRDCkKhXml6LW0XcfjWPdK4fkO-UnQXoqrP5sLbKAgDz3icYK-YJD-j5x-xbbHiWwyuFMJJIRODmaLBuWHXXNMEYmGSy8zURFPjIsTC-dwug2udmZWJjbwLTZPve3kNiKZmUkNTLq5hWUL7zfZPuPxZTk796F9Bf73YZSFmk5MEPmklo0Kkv9TyxK_0FB-7RJrqSBawwig45X82JQeV5Kpk-QkQhAX4L43pdGsfvtuCsFa6djtxj62Sk3SUhl-AaUk_meWxh1cQoIcRxWQFXzwU0Z8bLXOquZqZU_vO7RdEsqoA2mGYI2a6aOC58VKOZ9EZqXCcuGomVSSe_9zjHlhUEkh_Hwzh_FjKGL3K0AeWV5YHL6550EWUoGQO65z1Pny00dDV6-SG-4XDajFB4g42HL18TRbRQdCqOAtIpNMK3HkUWl5Ajz8ybbrhvo1hP7-yttLE4nkmtYXu8Fsi5VI3Y5Zomsbx34h468ncngKbANcb9CfI_rPHAox7wMJPvm6R_YO4Du33tpkU-_cLsbMhQ6LZ59SZWQDlrME-ixu5yfcHpZ3UCIa-pzQPQ14SS_kUiuOT3dXznsoTDY7Z28I1HNC2qBT69pT3tAIKoos4ktQPrVXhlkEMsBtqPXtUUyx-f2_kUvooqtg1et1jq58ng9EsUAa7zSNssqChHDumPqP1xrp3h-kKqVHCRtTS5aescUZMff2q5Tpy8JagJfrPVQRF6izhqvnA=="}
+Tool:
+```yaml
+id: call_af416b0fc9ae495fb0629e6cb8be4dd2
+tool: ast_retrieve
+arguments:
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/hosting.rs
+    ids:
+    - host_tests
+    - test_objects
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/module.rs
+    ids:
+    - test_declarations
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/fold.rs
+    ids:
+    - fold_small
+  reason: "Ich prüfe, ob öffentliche `cfg(test)`-Objekte als reguläre, gegatete Exporte erhalten werden können."
+```
+/call call_af416b0fc9ae495fb0629e6cb8be4dd2
+ToolResult:
+```yaml
+id: call_af416b0fc9ae495fb0629e6cb8be4dd2
+result:
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/hosting.rs
+      nodes:
+      - id: host_tests
+        type: ItemFn
+        code: |
+          pub fn host_tests(table: &ObjectTable, gates: &BTreeMap<String, String>) -> Hosting {
+              let mut edges = internal_edges(table);
+              let users = dependents(table);
+              let tests = test_objects(table, gates, &users);
+              let groups = test_groups(&tests, &edges)
+                  .into_iter()
+                  .map(|group| {
+                      let uses = group
+                          .iter()
+                          .flat_map(|test| edges[test].iter())
+                          .filter(|dep| !tests.contains(*dep))
+                          .cloned()
+                          .collect();
+                      TestGroup { tests: group, uses }
+                  })
+                  .collect();
+              edges.retain(|name, _| !tests.contains(name));
+              Hosting { groups, edges }
+          }
+      - id: test_objects
+        type: ItemFn
+        code: |
+          fn test_objects(
+              table: &ObjectTable,
+              gates: &BTreeMap<String, String>,
+              users: &BTreeMap<String, BTreeSet<String>>,
+          ) -> BTreeSet<String> {
+              let mut tests: BTreeSet<String> = table
+                  .iter()
+                  .filter(|object| is_test(object, gates.get(&object.name)))
+                  .map(|object| object.name.clone())
+                  .collect();
+              loop {
+                  let stray: Vec<String> = tests
+                      .iter()
+                      .filter(|name| {
+                          users
+                              .get(*name)
+                              .is_some_and(|set| set.iter().any(|user| !tests.contains(user)))
+                      })
+                      .cloned()
+                      .collect();
+                  if stray.is_empty() {
+                      return tests;
+                  }
+                  for name in stray {
+                      tests.remove(&name);
+                  }
+              }
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/module.rs
+      nodes:
+      - id: test_declarations
+        type: ItemFn
+        code: |
+          pub fn test_declarations(
+              project: &Project,
+              layout: &Layout,
+              module: &str,
+          ) -> Option<String> {
+              let names = layout.tests_in(module);
+              if names.is_empty() {
+                  return None;
+              }
+              let host = leaf_name(module);
+              let mut text = String::new();
+              for name in names {
+                  let leaf = leaf_name(layout.module(name)?);
+                  let gate = project
+                      .gates
+                      .get(name)
+                      .map(String::as_str)
+                      .filter(|gate| *gate != "test");
+                  text.push_str(&gate_attribute(gate));
+                  text.push_str(
+                      &format!("#[path = \"{host}/{leaf}.rs\"]\npub(crate) mod {leaf};\n"),
+                  );
+              }
+              Some(text)
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/fold.rs
+      nodes:
+      - id: fold_small
+        type: ItemFn
+        code: |
+          pub fn fold_small(project: &Project, below: usize) -> Folded {
+              let mut hosts = direct_hosts(project, below);
+              break_cycles(&mut hosts);
+              while let Some(victim) = clashing_member(project, &hosts) {
+                  hosts.remove(&victim);
+              }
+              let hosts: BTreeMap<String, String> = hosts
+                  .keys()
+                  .filter_map(|name| Some((name.clone(), root_of(&hosts, name)?.to_string())))
+                  .collect();
+              let mut folded = project.clone();
+              folded.objects = merge_objects(&project.objects, &hosts);
+              Folded { project: folded, hosts }
+          }
+```
+Result Stats: id=1128135049, total: 61960, in: 1383, out: 1057, reason: 131, read: 59520, total: 0
+Thinking:
+**Refining root test helpers**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c831bd07c87d2a48b214862c21435","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIMjY2BmNo0xO4EVU9sYrEPT9fpbB5HA9PjNQzgOkX-VFRT1chigbcxsaUSljlrlE7nwbd8CTxFkfCi_cKXQqEglsRWksPebxF7mD81But4ION5xLZv-dTZ_zblPdJK9rW-s5TtFHUEPH0_Y4pv5TFcSr6F0N5sMgy-ZKE-JN_oK9ha_zD6d9gepgFWxprpqK_SGlVAoJr8-FOnrcwL0w2bi_tHE-SiIDaHdgv_UHCheYEHhqPPyW9b4NjB1rpcqmx4RY_SDWCe3hsAAypvjV6oB7GjygKXcx7COP5-bsqNLPNdihdaFMNjXycNZjtc8KfBuI-XE-N6e19hKTs1gAEYNfHud3lBrpoMV1tmo-O0-Zj9uyuaWDPGhr_4DLKinxhs-Ylnha9jEwN-b0fZ1TKi4yvukxRPrZcFrFQVIm3I0BdIAwf-de4wfUr22W7mz4m8GdFnj_e3gk19yxFQX3Yj2B5fY1-OeRifpvgiOsmufTPd2VDsI2Uvlc66W2ENykz02bUTQ7Pnt_7mNwFIf7gpnlhG46CHC5-noCoOmxUPCdDSCdOjZIytD_3qh_pwIdQ0PgChh_LdjUVpLjnATc95Bg_6aZL56Cb1mnLwADPVwMCa8EhDby3Okh6KHgGdLkkJI6SgQ500GcbN3sswRKdU6qf6D7FFlxWSOdvojEzgYRJdbDG0D1wh8MZVjaySc3mFxbgfnJwToHkorMaC50W6BB1UuDT4fJAUi9HHVbHZJaF4tXm9p5WcZgFkmUPun7giLkogtm0XZvt2xt0vWtq3isbX_cOqO5egkL9jih0Cbf18cB5Bf0hRX7WBYyM939ZdSx56ff_r8n4PaR08EgL2XclU2HC2ofMXUu-OGSukZFDprOBqS_Y8UgUrkjzU0nVQgkxtuqseoMU5q2kylLqg2QbH7qJiq5iVNzBpP6QKRV8qYSmioZHPstUUD6bmHOgizCLvnc11-1OsXrjUwFx7q12W5ZCE-zVSvmOwJUIEKcdC-lnv4W85Zhv_m7EQOlRpkEh6J-LbkkOtqUazoNkJPl8FCz80_5Fjk23olM61YCqi1YXg7-o66vw2qbpr_Uk5DN86bOe-yflQL7kXac-8RUE0xIFs1WI9jh7TlzKK1a2Rbut6Noq8iquicEWcDUcegvOYJp5LdEVykAl3oRCCyTEprBIdA1AUx5eb-oXxOBj6IiZc9vgF7y2aaD9ZPp3umOai36ESbsPZa6aUVNJpM_XwREqqDpYHVtcnp5J9oFn9Ab-Hv60qcmwniMsban8BbWayBRde0-3JEqphukK56DuqutXv_lqDAZtOVktlL_QNz-6MNOcnKTRMiWVIddntaNdF8HKpz9FgEwFljMDaVBGw0ZSyIpUvvTUdrXYqKhyO58XfcOcC3Z04K3_jsKeYyTEaKzRqeeuHKlkXe8mAMNAy4h3VokS3bVfnmmEaygWkEE03XEAZiZVjyiuSGECJvKtvj3E5qEYZuwqx30ccm_O5672tLMM7p8Dh-xZzWBpGJlrWa7lWMUGZL3PTkNINjoxqWUYom4AGxow197JjGYqarl6RhKSiCD4Rs-zZtfYasP8ynJodzAJCu7F5AKGnelLyVawvusckWXsDrux9VKcfkqgUsOTWxAnCNImkH-L2KTUACh4vCGlukjylpMJXzUUhVojh8uTwZsGKmO2RvkGosIbjLvwOkSlcXwRQp8vX036IxLsge5xihU33wBhsZumPxTqRW89pEwJxewuRw7CEZiyJ4LUehQK5C-kC0sylaprVyALqwgNxfQzhC5A1jImTX8Cf9HVKMrivSAafFONeNdKd8i5tBvMnfK1iE00LaWuavmGlJDoE0gLTa1Q4_FoUEnCAN7rVhvYttSwYcER7PzB1K3D1IbH3vJ-ODwl3q-Z4a7KIAsKn0EmIIowPnQUnlW6vxhyI2T-aNZRviLi5Tmbw51ZcbdEUfem-ivCA138aWtMmM5ANITy0s9QOkFLMxtlPz7RYm1EGLcRG5m6Gb7Nnyw1c1FPT_vqr14uHi-8qKy0NCDG_dmLPHar7UbhOE-h0gxos0zGcWLOIXa5LWMPoi9fXxNPfrHhKxsbVT1kcMYTYo_CrAziokBd5i2FASgXSuSwbLAbTZZx0peOjLxCJA3ynEE4CNLN3DEptYhOkX7S2kwCiRcqeseDt9IyI03W8O21YFGXCdKUne4qvpBCxBU_EhP2UI8sTnuivTwpjjohDYuYqScFTebRiVx7oAqrr5PNgMsz3Meb--Qv58R3fR4LzWvN1_8wnP_lrr8jV4lRhIbZuY2FLV6J7JCfEO1J0jFxQjc2QH7GUYv6dEMjbIMMUNw9nkcdmukPnrKiCkTsauOnomIix5gLGzz-SF5l93yTAVcVKIpFbxnBAMooUnqkMI7xpahpK_ZqlxyWV8YqY1Dr0UQeidtNUAxlfGBczDqDWRQWgelmd3fA8D3mDETCf4dLH3iQ14Nd-NVo6JM7EYynAh9QJorwGbxSH5fCrjOvus05ygXTRohIl4HJerNHMSo3TMXDBLGkqwta_wuYaB13KnQKNMo6BXKacA-holfalGA6oqGISwZUsMj1vhXNKeWbF8YTiQ7vjqrdWPEwxiDfHCl-B6ykrJjCtzZKynnuG82Yiqdafys3MZKHueC5Aqk7tv070OX7c8gpXL7N5jGYakQ48yJWZ-GQ14tNIhnHBphKPlDfZT1suoeZS-tCocaQM668v7KiSZ9szeJ3poTdPZKE1VSI2oXmpPe-vj_QO8PLf9X6bJTE8aadrxnFKlc8h--C29_rwWjVKCxgLkAvMdSX9X_1OssEEGPsnjVQS3AEzh0EX4sJdsxd4tFrUx3c-6dRI5PKwEO_4KypyiBBZxyXjxTbkTLnz56fdYG85XpL6tgyW-sHm9eoJiq9Pk9H-3BHZBNpTyt0zexWfOVXL2gBsym260aa8la2ZuCg_LIaAv8UIfVgUi5nckEqtl6LexfP7gGwbE6caORO7ff6WfDeSxCAQtKnxwiM036Z5OfV39WDEB26nsSsXy6c66eOj6PQN9mdhqlL1vNqKSC8dwMkMEgxBBGzBcH8DtuqJOR_paW78W6vJvblSjRrxxhnHSu95XwvsMJj7dJeeoIHwo9rRD-_LJBonOcEGe9lty52ZtzicHxxaB4tDU2vjX2W6qeSHED1J6BhBNrvaFo9iZjIQslHRlPA0cHiudiKXPznIwNyxccW8Av0w5ENJX9Bs8UiL_plKYyMYmlgDGlMd-xZTk0RfBpZSSDb1pydpb6KBd5lMxEbtlDFip1V_uzU-AwoAQ1BQOmcYmrKL6zZKbP5wbiWoadfS4uTbJz8hlJ5pBwzdjJxXMFf1hI7dbVILSReyCtzbHoTj6AHwaxu4KaMNJww4MOR38GPJI5beAD4UYc6AluwBGQvzBvlrYWdaI3GdyP3cos3MS1AKt41Rc_u2KUeVzAtWM4ULkYk5snCpvHpvNaC5Bck1eQ25TAiWVTkCFBQSbGruXJuLJPHRP6SMMlFj6Dgg5MkIzhtLKwxlGN1438ZdXRk6FC5h0EAynGvsMxHhk0ISaVI8auBDoOa672Dfl_2B7mfVAdbsfF3nc-x8frk-v8TG14EPDWTD8mKRy7mR9ygdSaENLKTh50KY5P7V1wKx8yt-PjcUSXmcYME1j90BE35lrv9gBdgaI2NclciZAk3gcumR91u1hei4T37ai0rWh8DXEWjFvBOaVttXymIL3jrjQQV-xL5klX07sOjqUB4xHDq_uEoD3IPC68zL3DN_BfLRPE-cfRqLv4UQU0mdRPImrCkZy6NWGtzITAw8xxCjykF5uBPjWR4gBpbCueU07M3cLhs_VyMpjlAHgMfiIpsDc_MPIKAR38i_brbm2DR3ISjHtA6VI9Ada-ZId7OlwKy51yR_ZGoeCyGxH4cWKbf7hb0zKkq8gotdBFCNz_WUYEepzsEFiUQE7eY5wcYZXCFsZ68-FzW83ovlUx5wWVoaBzTibH7qXMecv95lV-yImcN3kVT5ARwuYEcHZ94pT4MqhYfPyYOQ9rULlb0fwjqt7hUB2eszN-S_vhmgxuNgkcpSc426JZzPpOrNtzjzd33E625b85W_u_R7dFZSL8_N5JxEQGIsc0onEqUKUS0AzLRK202umt89xBWMXbn5U4Mofuq2ieaH4F_pQg96VJSXx3dFZXp_ytWdRJqOC_AkWyel5d6VLCXdnZ379UqVUi5aHBYBluyvq9mWffzPaVDvqZW22HG1MWP41CCeWKg4XeKSVdJDleWFQMnB6-YYs0LRK0MM9Sb2lfa3Pc5wowqj7HpiGgo73MyljON4cpsbVXMXazW-ybC4DmlOxR_rV1ElCsWYsNRJKK3DY-tX6-nlp8jiQOyorP6d5pYJLVgLzN3en_0pSAoOYN7mrDtaeVCpbQ1vhttpK9buXG5JRupMvaihxqgME6DDqFz5Fv14VPtClRdZFK8jZjMdtFKQ_AwQ3CCAHG_5FmUdHBtmOuy6sDFW-1dviiBBRDrgNKfOTmVrn3InKt79nwy0VCp-DUsuRxtwt58frwIv4o4qpACYoq4fmVbqHssLIU-eWA3X4k8aKxOP2FowdtJmeIPuDnfzm-WOdz4-tr5fp9mAQKrUZx4gO-R2KExHvaMlSqyHKYdC_WbtM9BAS-XlXNaDFVYiXW0REiy3p4bT-cnLEERcKnfyeY78P8xWnYRrOWxK_svSwJ_iZtvvIsLF80ptAW8T7xTJqi5sasW5HWdgaXN0yxDiE-jZirwcdz-uHNqMraqQcRp-6MAGjcUlMJKo0vVMDqE2FVJwQVh5cL5J6Q3o8Gpv4K8CF6TRqlc1CswgS-5HC1bP6UihcE1Fdy7-81UritamSXFitxYvZL6DJdPT3UfKUKlI5eDvIhjZIEzVydLqwEmyq2yMgPLBZ7_CUTSLEZ3z7HxsPsgG-LBmTGnx-mwlelNsNjK_N4e-aZji_49a5IX2EFs0vtuXVXHqadvb3whVN-keq3jP1aqnH7PR3B7J6yrYEZWuBR-XeXGROsQnkFxmQlciYttT3htRS1T9cQk4K3AwfZv2EQk7t4blO9sMOyoVq7AC5ErUZ66pwt-gNTtsC2WQYMCw26aHS68deZ5Gr9ZKPRFKyc32jrPSaK-WGterjcihmiVWpa5vjC6ak7NqD-JOWu1JsPhSztZzJBfOYf1MUW14SO6DIsyDTFwQt-BW6JaEEIGx67JV2nboxmSPBn-I6KwIyOfK6FxP1QA80b0lkFQyUhP9ET-_CNGGgxo82nRwAD2_wD7-l4Ql0-ojXFEu1bowvjd_jFw5R5Dfv2esBRW3uy2tBRc0kpCUGL5pED7me5SGOIOna0gTBqW7cPBE5jElT1f8sCU3oNcXrAKZNeOBafBbKAWdo6mUvHCfDdTtMy4fIiSffEtFyL0-RwIkm2SvI0RMEqmlRJHGjuT4RCBIINHQ6Aohn0jK_9CmpoJXYDnayf2Oyh6uXOiFHqn7aU3-2_creR80KJ1NjKIW6wS0l2BJiD_XjCdjjwIirq56177pIQissBT-4cTbYKdjQbNBzBmlTYuUuRckpYtIfBEFKYwoONQs35RammLaBiUAppRIGp7UnBLj6mRhAr6BA_LqaoOBJjmAAcLX7HCq-NknsHKHagqX3scVaK4wjvI-5iMHmzQUyTKiFT2EFQzmv2IcTHMjV-fygUdVtRFcVSbNDfA=="}
+Tool:
+```yaml
+id: call_9f537d8c7d5247a1918c77fa712efc5f
+tool: ast_edit
+arguments:
+  edit_block:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/hosting.rs
+    id: test_objects
+    old_text: "users: &BTreeMap<String, BTreeSet<String>>,"
+    new_text: |-
+      users: &BTreeMap<String, BTreeSet<String>>,
+          roots: &BTreeSet<&str>,
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/hosting.rs
+    id: test_objects
+    old_text: ".filter(|object| is_test(object, gates.get(&object.name)))"
+    new_text: ".filter(|object| !roots.contains(object.name.as_str()) && is_test(object, gates.get(&object.name)))"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/hosting.rs
+    id: host_tests
+    old_text: "pub fn host_tests(table: &ObjectTable, gates: &BTreeMap<String, String>) -> Hosting {"
+    new_text: "pub fn host_tests(table: &ObjectTable, gates: &BTreeMap<String, String>, roots: &BTreeSet<&str>) -> Hosting {"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/hosting.rs
+    id: host_tests
+    old_text: "test_objects(table, gates, &users)"
+    new_text: "test_objects(table, gates, &users, roots)"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/fold.rs
+    id: direct_hosts
+    old_text: "let tests: BTreeSet<String> = host_tests(table, &project.gates)"
+    new_text: |-
+      let roots = project.root_exports.iter().map(|export| export.target.as_str()).collect();
+          let tests: BTreeSet<String> = host_tests(table, &project.gates, &roots)
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    id: impl_Layout.new
+    old_text: "pub fn new(table: &ObjectTable, gates: &BTreeMap<String, String>, root_names: BTreeSet<String>)"
+    new_text: "pub fn with_exports(table: &ObjectTable, gates: &BTreeMap<String, String>, exports: &[RootExport])"
+    addImport:
+    - use crate::ir::RootExport;
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    id: impl_Layout.with_exports
+    old_text: "let hosting = host_tests(table, gates);"
+    new_text: |-
+      let roots = exports.iter().map(|export| export.target.as_str()).collect();
+          let hosting = host_tests(table, gates, &roots);
+          let root_names = exports.iter()
+              .filter(|export| table.get(&export.target).is_some_and(|object| object.kind.lives_in_type_namespace()))
+              .map(|export| export.name.trim_start_matches("r#").to_string()).collect();
+  insert:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+    id: impl_ObjectKind.label
+    source: |2
+
+      pub fn lives_in_type_namespace(self) -> bool {
+          matches!(self, Self::Struct | Self::Enum | Self::Union | Self::Trait | Self::TypeAlias)
+      }
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    id: impl_Layout.with_exports
+    position: before
+    source: |
+      #[cfg(test)]
+      pub fn new(table: &ObjectTable, gates: &BTreeMap<String, String>) -> Self {
+          Self::with_exports(table, gates, &[])
+      }
+  delete:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+    id: lives_in_type_namespace
+  reason: "Ich behandle gegatete Fassadenobjekte als reguläre Exporte, nicht als gehostete Tests, und passe die Namensreservierung daran an."
+```
+/call call_9f537d8c7d5247a1918c77fa712efc5f
+ToolResult:
+```yaml
+id: call_9f537d8c7d5247a1918c77fa712efc5f
+result:
+  insert:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+      id: impl_ObjectKind.label
+      inserted: 1
+      ids:
+      - impl_ObjectKind.lives_in_type_namespace
+    errors:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      id: impl_Layout.with_exports
+      error: No node matched the selector. verify the node with `search` or `ast_find`
+  edit_block:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/hosting.rs
+      id: test_objects
+      new_id: test_objects
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/hosting.rs
+      id: test_objects
+      new_id: test_objects
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/hosting.rs
+      id: host_tests
+      new_id: host_tests
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/hosting.rs
+      id: host_tests
+      new_id: host_tests
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/fold.rs
+      id: direct_hosts
+      new_id: direct_hosts
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      id: impl_Layout.with_exports
+      new_id: impl_Layout.new
+    errors:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      id: impl_Layout.new
+      error: Text not found in node.
+      reason: not_found
+      next_step: reread_node
+  delete:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+      id: lives_in_type_namespace
+```
+Result Stats: id=1516503261, total: 62633, in: 1628, out: 205, reason: 22, read: 60800, total: 0
+Thinking:
+**Locating the nodes file**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c833e0f4487d2ae6a86c04d364928","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHINEQQndVoumKStcxsvTXUP-us_ixPXqXUgdKZkEKewfT5JA1LrDEoKrXruQLeZmrLWjuYQqid11uhAH_3-UphSFpD7xXfyQhTrRlsZLX0dbGihC-aziYsKaNjoIpq7n4FjA84tgObjQVScwp6e-62kTp92DXuByYfJsZY9YjZN6_7E29yOV55oF2daBwxKswBPyUIPoxcVSflmn_1qHUlo1x7n6anURlJCjzKOL7QzLCyfGWKPK4QJQUSIIF-oqEfevUguxhYWNClCRsy8zQBpb8b42UuCHS9jogVydqiJOzD37KyML6vAk0X4O7Tw2TKY5SJNRIxIk0zTQiADT3tnwSd8LDv6m0U-8i7XBcE3X7MuXwLBcsK6d2zNBtAh5X_Nc31HS50XrLmfwIvysn1eggttzrEfsQ4h7e8QDmXb0s9tKNsppk0OsSgE6xl3tR8rnK-EjkO8EK873Qr98_XtdMWWSb93_M0gbhfxF9-ZV1i_xLgJGVOdgPWhbRBsN6lSz_Qd7vaFyP3pVFamCWWAf8viHMr8shdR8jFMZzgp8ft-PorgFkUvsCa4T1uMN3EMXOFfujjo6KwddUp5FkUR79Ymhs75nBBiqmYKXBZGlVksDrW8BgevrWtsdagNMn91RBwJ59mFv45pNfUEoq-InwkOCMF1Z_h7N0noOrcPXo_lW7ZvvdKoEHRu2hHQRK4V1r5wNbJoiYjvwnYDni3tw22WvWE7KdhBWWWJ5dnPTIlnJbLO0-xqLBoanCsdIszxFQS02boASC30YmnZ-sXxHLyjsPOu8ynjpgMVZLdun7CIAFO77iMm-kWWpvbpj6D2ptyjkpSYXBjJXeybAl_nQpVuNLVbjxvfVPl8QeZ2elQDvcTfcc5rvttdcO2E1hwC11IDzfZ5BIzFygRTDqgzjSeOBtVck3njSezt8zuUkBNlwycYdLKprzvAr7NKW_XcRxOyNMJebeuKvYfKhO_F17Bm552eUGoi7P_hROTDYWLIx-79cIuGOoHxyqwGB5EVuz6w4a-czWd7Y7ANXEBY5cuof25B741msJuNt-ikjshj8L8WGEpSnzNLAxSQsf3PcTwCEBRLDTk6p1DOQCAKP0v_KmtvO7ElsyzI8VsJlZdfCT-GYdfKza4rOcNdvUrTkF2dy65uMDZKJxNT6V1rA2vQNMlZOi7tLoXJl6bHjrbM3ryks7Hnprds8wCyHBxL8ulodWTmB4y79a_MCrwQ8eFS8uUSQJ9z2yDHYdg_kjHNxuT5vd2K5A86pZ3COcDyZe8eL_nm4hrywgKoJOG6fxhAY902N3n5Gg4TrNBqY5uEb585lQmDPq4vKbyiQgw83WTdBRh3JEUurvwdovw4CGKypTilAxFLAW2kWeNdHDY36PWixhSyWgoazvi0QzvBKZud7YGfq95A7oDpOxb0GawA5mRiajSZ7eq-Gh_YLVOF_IVY9xrVPVJ7W6DKu5sliT4ZdvVwy0m6Nl2_CMGrlF6X5VC88DA48xWsKWxkkIRIjuCIF8Eb3o0G5SpLUw1ZbEmrdoH_MqghYcTPfZjEqtCD1iY60xTUIGIHEe6byGWnS6d2OkjF9UVA9ZlYlKkJ62ftXgJU9Y7Nx6rIIhnAq-gWy91VSu_2x8iO_mmQ-kV2wydHnIVpH1BIienJx9_a7W6QjyVwBGra-4ESUDI0DeKEuldcUEnGaLFIqBik3nwKI8Ovr52sAogjlnE3Qbvzrw2u-NSJCMKj9BOmsv8dPDj4yLcYzz6bHBWLJJNDIYZAFZIfEvGXC415IFZBt5pAM7g9hoTktr9OSMBHiOi4-jldK10uk_EKrKFyi_xi69dsgm2q-KyfbAbQRJOTbgqwOlOHvolr_7GvxiHbjq-Z8T6KFc7ySI1Ky_YvdIURFmGdhlmT-jb7eCZSbJ4TRySdluD_fuh1c2UGvczbI2TjCRJM12SFhaLDBitKiTqit1JXZdQmXuNSZe6owy1HtQjK_8NQeWcKVAq1zrF3CET7Sh08Hqbrp0VrMv6oj_XiGcR9yPF80eboZlvDAKsNvtfb2WR9BwiTJWRcem4hYviQJhqu-XU5o9blBKdwcqrEjLLrD3L6Ew_5vSzeGrwZpUEeHDVU1d4HglYRy0CqeW5bq6e0TItJo0dSI2d_dZA0WXtUlsYUeH_tRWzPGlR6VYfiv7nX4qTo3fjoEwuaVrZqa42jFQGLCvbMgGAX1WD2sYn18JNjXK-fCIGgejEbiTP6yXqLYXHj9ByXPDjBveYmB8IU9QluHsGZnJ_1fGAeYaYEcvLok-oH27HqUU8waazJ5RA_Dv5Za7TwmmiN8IFTSOempDMdFp5PitfzUuTbX0eM5d7nElcBuNa0-Tbz9f1NCtsy_GB44_Rw3WwDnTlR_0jp3U6E2tL-HdWEL4lmbFE3lFINSj_C-_y2JqvYNvprMZLPYOAn-sPQu5UEu3kG0VFU4uhTwSnpWREO4JLUeBUm_yXSH94uG81_eD_oXeqg5oulEmQBwf4nXWW9MiYWpheTu6l9xYnztt5klLti206HaI0LqgEwI-_YLGeHbjAc6jbJX0RrZ2fXRDW4457p8GFlUQ4LFyIqCFq195B6HrXNn2etmBvDiLEYJhCvidhRyg56D610xgiBj8ZPIqBZ-_x-wgnLuVvE0MyyNykNtdsAvx7NOPycEd1DtXeaxLT-6ZLOYae7FMlysy0wrCJ3VW215YRXaCnxZapIfz_XIj6v8VlJ-Bdd_V5mBF4LxA_y2cuO1jfTgJiQdm5h6EaMhbAiamv8TnnH1fSVF51tIbVrmPFP1oxKxD9HuwtBLKwHvzLYBeI39985Vt5FscEEVb5yIigKJFp4NHVGjMBtkUTWE4OSqDg6ca40s7LpbFDr_fdByZbilcihle5kgpG5QzyGq5DNqs8SuxgwRKOsllPxx0LAQNgRR4bDsQyAbqX8TAd01gKL5eQ1VsKphbx97hRbYvDqqcADMpIB7zEkAqQNpfsjLdFMCD8JW-9OMxN0Ic1L5Gr0Gmtux3rv-nhiznWXH5QYg6Ohc5oJ7j_EtJfQgbujoyfvUnJaKKPOEChiLuh3OdeuUUY4e1yJgOO9VnQtZhML6SlN7XIAMPnOLOqKZR7TCfc4GcWhiqDrrxqX3r_eaCRKPxnRIbt-VeHi8njRible0CodhRUi5lzQCJNF21Tgr270FRNdcHXuVVxDbZVoSjZWx4gBNVExkB0XLMY2xogyZoCl3qGHfSTfy5qFZtHeb9tpI70HGeTbYOaBjqhuv2Wt95hLoWcutnzUOGpyHU-sqdZ4MwaS20-zNmyGtJSvlCIgxxbZPbIvJueoijSWZWbVN-HcHA1ph-JPe0XFyUXY7z9evHBkix5NAv9lP0TUSJWfds5ruSvtWn4PrHB-VWPbrtSHu3xgzLukl1-bHm7sqR0Z17dgElNFMKDBK32_fWxVe6b-xPauP36ZBxI2Gjq51TfEAKocFm3iKfifIW9yqycW2h7ew_b6ZQvezjB810e1I3RJV0ZbAK6Cei9521tdPCbNMrYg6WvpuP0cf2dbZASltLTxTDhPtR0WriGOHA2m1b8iCz5F13hn0ZmzE861ByRSHl43ha5nW14qrRfRhxmTnjrqgfBAc-TP0eowtiF7-DO_9r2NVRW09xT2e8U2y1Y8kC_D6G5NCyjERIcAMY2sAweBLUEwCnXTWWapWmDkmO03uQpJMhcQxCEMGpLqe3QRECHmKmmMqKriNIMuoGcy-XB7QnpEr1gGThHGFFgahzQquMOv82wNGCPBWD-W4R2lpBDz05B-LKMdbWQwJ8-qpEg_edT7tHvNPg7x9UlLfX4WFIvgsjXcxPrcDgHDi9XaED8DAVex5MUnARyPkh73HPm9bqY0IJ-puhcDuj6zrDvfI2K-ZRnTwMYJQONvl3m8ODBPBlfxXeMrxAOQhvhywn5vLxQMr5RQQUU4P09i9rCQzlpf_cS0gzVzLb_HIaBfpEEobg09dKrkQ_jRmuwaGi3z7Rih86GWDR479eHvo4d-uAAzMmTDAmm1-L5EmCLn5Ep0QqZ51FnN8bBo4RzgFX1-lNOZdEW80JFVqDtPt_cxKkcJ6dhaF6xTksvD70NMb8CMvYzKZZGnLm9-TknmaZ6ePIMSd6Lk7krW3AFtU0FKiuO3xUcXuYe1Bjg65O2TGSdwAiTj4PM_o6eb6TjRkfQomZppSbFCIb27ePdXIUlK0NluuAVT4s6gEmzpGRNu5_Gaus9UhiS4Kqu_Z52OPZb__gV0nl5ht-9oRt0_WB31e-zvhPPFZx2yiZhkyyeLRIFiUPyguVi1x_RXOOOuep3snWlQ6hvVICVtYoCtE1NFfN9bSK4ofXH-0cxnZsSAArX9Xkzxyjg=="}
+Tool:
+```yaml
+id: call_77d782f6f950411eb33f43b94da86d96
+tool: ast_retrieve
+arguments:
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    text: let hosting
+    node_type: ImplItemFn
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/tree.rs
+    name: sample
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src
+    pattern: host_tests\(
+    file_include_mask:
+    - '*.rs'
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    limit: 25
+  reason: Ich verifiziere die umbenannte Layout-Funktion und alle verbleibenden Aufrufer der Hosting-API.
+```
+/call call_77d782f6f950411eb33f43b94da86d96
+ToolResult:
+```yaml
+id: call_77d782f6f950411eb33f43b94da86d96
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src
+      matches:
+      - path: emit/fold.rs
+        matches:
+        - "let tests: BTreeSet<String> = host_tests(table, &project.gates, &roots)"
+      - path: emit/layout.rs
+        matches:
+        - "let hosting = host_tests(table, gates, &roots);"
+      - path: emit/test/layout.rs
+        matches:
+        - "fn macros_never_host_tests() {"
+      - path: ir/hosting.rs
+        matches:
+        - pub fn host_tests(
+      - path: ir/test/hosting.rs
+        matches:
+        - "let hosting = host_tests(&table, &BTreeMap::new());"
+        - "let hosting = host_tests(&table, &gates(&[(\"helper\", \"test\")]));"
+        - "let hosting = host_tests(&table, &gates(&[(\"gated\", \"test\")]));"
+  find:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      nodes:
+      - id: impl_Layout.new
+        type: ImplItemFn
+        code: |2
+              pub fn new(
+                  table: &ObjectTable,
+                  gates: &BTreeMap<String, String>,
+                  root_names: BTreeSet<String>,
+              ) -> Self {
+                  let roots = exports.iter().map(|export| export.target.as_str()).collect();
+                  let hosting = host_tests(table, gates, &roots);
+                  let root_names = exports
+                      .iter()
+                      .filter(|export| {
+                          table
+                              .get(&export.target)
+                              .is_some_and(|object| object.kind.lives_in_type_namespace())
+                      })
+                      .map(|export| export.name.trim_start_matches("r#").to_string())
+                      .collect();
+                  let mut layout = Self {
+                      root_names,
+                      ..Self::default()
+                  };
+                  let crowded = crowded_stems(table);
+                  let mut leaves = BTreeMap::new();
+                  for object in table
+                      .iter()
+                      .filter(|object| {
+                          !hosting.groups.iter().any(|group| group.tests.contains(&object.name))
+                      })
+                  {
+                      let module = layout
+                          .claim_module(object.name.as_str(), object.kind, &crowded);
+                      leaves.insert(object.name.clone(), module);
+                      if object.kind == ObjectKind::Macro {
+                          layout.macros.insert(object.name.clone());
+                      }
+                  }
+                  let top = layout.place_scope(&arrange(&hosting.edges), "", &leaves);
+                  layout.children.insert(String::new(), top);
+                  let order = layout.declaration_order();
+                  for group in &hosting.groups {
+                      let Some(parent) = layout.host_module(&group.uses, &order) else {
+                          continue;
+                      };
+                      for name in &group.tests {
+                          let Some(object) = table.get(name) else {
+                              continue;
+                          };
+                          let leaf = layout.claim_module(name, object.kind, &crowded);
+                          layout.modules.insert(name.clone(), format!("{parent}::tests::{leaf}"));
+                          layout.tests.entry(parent.clone()).or_default().push(name.clone());
+                          layout.hosted.insert(name.clone());
+                      }
+                  }
+                  layout
+              }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/tree.rs
+      nodes:
+      - id: sample
+        code: |
+          fn sample() -> Project {
+              let mut project = Project::new(PathBuf::from("/work/demo"));
+              let objects = [
+                  ("Alpha", ObjectKind::Struct, "pub struct Alpha { b: Beta }", vec!["Beta"]),
+                  ("Beta", ObjectKind::Struct, BETA, vec![]),
+                  ("main", ObjectKind::Function, "fn main() {}", vec![]),
+              ];
+              for (name, kind, body, dependencies) in objects {
+                  project
+                      .objects
+                      .insert(Object {
+                          name: name.into(),
+                          kind,
+                          body: body.into(),
+                          dependencies: dependencies.into_iter().map(String::from).collect(),
+                      });
+              }
+              project
+          }
+```
+Result Stats: id=83207564, total: 64587, in: 1022, out: 973, reason: 78, read: 62592, total: 0
+Thinking:
+**Evaluating the Layout::new wrapper**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c8347311087d293cd51474b5b816d","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHINN2gp39KpYzlI7h4tjQ7tJie_egvDBzjWLOKLPcvDS1jF2j9k2FajpB9UxO9Z4jrC62QVc_ki2ba3MJ9fQb0cADsHydTppxnTyIsARkvysc8EjmHG5tDkQVL2Gwwd41OXnWsXzoqMCKrWAOLZfnBi7EmmPDqAFNjv2c1QTbe9Pqoi86AG6W_H7EpPK2RktfJuq6oZyk_OsGm0OlyfGPCdWPAs_kYynvsp5g4sN4Ff8VvYfcSyud055du-cctisRPcx7mLdeA_ND5Zw3NNMZEigKZB7nLrGmGkIGvj3ASmYiDx38wCxnDScLlloKA87ca4qRaRSjFxjidyWeNyCetm4fN69rbVV6PjTVi2o3gPL6U6Nzl_vnI2fITc9ZtaKplkKyaZ6WW1j3AYJJ6VIRpmwWx5zdnPEfL2e6d8P7PfArcdXqyD7-N2_yuKm00Wf9EZZ_o1dK3rQKy4N5sKeux6zxsahG9gDyLPBW-XwChUkN6xiwjFBePye-zT1hSplZX0p9dNcB8aN9t_65W2oAkTH4vwcw_aVDfhJvo7ofC2Bczje-yCXf0EdHFPEcRUc3gk5HSXAnzub42vxYJAI9xwGJKH6hpGTd9dbru64MMxBtR4B-OYA5HV82WWSSfCxxV4ZXBGQpX9iwd1GxAKK3kglMTcyA5axSBAnpwyLvspd3MqVNlE9cOgtQ8i-JTvkaTnnvUL0i_N5o4zLHpOq5oNPygSElOdwcE4HAkKKlrEr_Mre8P8vLKpZJs9OrOt_tE5W__gHv0ayRifcxp2BzA_AVNNFeVeSpViu7gJKmlNoA7z3TdIu0-pXBZoqrdzZ66gm1mbbGB9yBRsJzER3KQEwd4FGfQEEGH6G-2a50mCkw59GUeqoo0bBn64BauCW_7moZ6UDdj9GMzDMmB-w-QNhKzEe0lZywW5cna9u08htqHv5TiY0AyDpA59W2VlcpKjjPAiZsie4rpJMzP64Fi0FyaehMUvI3zmf2XqpJqWQ4oq0Dt7qXiklLlqeWf3GpGBDISelAyVHSHFSIG7etkNRea_4Lcviaq2qw5jSWoZcbDpb5iXBanOOK77C4PEwkY7qmkyv_qxroc3udfojKzuI3CAjyaLwJF9W8Yq8nAxCIvtSYjgb174KczjGtOXwMRo-uXS5fS3xYC635ea2sD2N80ZFGhuqGKUpvjccc70_z8jOXCTqiKaAQVSKNXt_WAIrKUXzU_XlrWnGlTp40EpzTSNsig44nEAL225kP1N7UKgBGT9rD381_JkGGzsazzzzg6G9GCcoblR5beWAB3xyp_dfO7nWD7uDMNotAdEpySWyCcyM-3h-DmP1BuigZXgOd47GlvahbKLiGvh6xu3DvxQI5NngxadkRQ7cU0-qBTMcy3xDUU_LrHFdfGuaHtPsBX5aFmdcibnqpP0ynyLtuqf7DrVG8LVuye1LZ3edCbq5beVioo6b8NQxl1XkM2rNh7HL4zDr-8KUff_uudP0ObJft4sOdGTKcGMdgFWCiKxnbAn_324lkFNruiF-zvSXuemZuFR76fOtmLEthqfU2jml2tY0IcuCw1on2GrVXwrSHOHXjcpZ1f9-0MZoT5jcgNP107dbYbr91kDNjnl3L5dx5VUZurxQouKm1VFPgKa73bkbdNd88YwqMsioTmsh0I1gMqYahY4ry4IK7xY5bE4Uozod327RKWsP3WVJlr_G3L5bwb-SyVsU57Z1cKlKIy2tPQxO3G02UAg2lJjPRdtsKAoEtUML9zgwbQmpPOuI7pGvPse5tdxAGrfBiSvFlupJ6epQyKBo1OYrzJdlBgfgASPFSxKYSBht7NDsAzaqlFG1f7fMM9x7_M3wZ2OUt9wjLXxEccUXPmGe6BCpAEdUmxxccbC7S9ClMmuHdMU7vik2xDdthhCY5DZhF8345iAlcMTFF4H9UbDkpdmcQSbPuOYtW1wQ4DERXUeS0H_FOAWR6Z87PSh7mvbIWT6xAoRsPz8Nod54m0ALRrJBRAGVPWqwi09auOZvpfLTdQsunPtx_8oqq9tb8VNvXcocr_cKStasbEcpD5fEkHPXcs2I2BXUsM_FnKYZmjQbj6B6Lb4ky1Qwa6ySffR7mf9D_i9az1BZRqmwellgXRbh56RAqhS6zm-8IqrMcjTKwBZ9I_r8oazGp5rk14B3YZ7LY7sZQj0MsaHJmKqcG--Q6MUZSbs5wyu_IYdmZrc-dGhdC-TNweHIDDcificIqrtlYtSUZC7O6b8rL1yasalmU0NLd2WDExMeh50tgseQYluIseUOuy9pFTLNZ7ecW4t8Ffuqh4cmaHzSs3NDDHnjHFLkAbJqvi8znBfEMt052Yf8mLUyliXGG8C7hAXeUrvCiuusy88fuV0AMpOj2DsLTpm6QsKkginQIcMsj7mzz2Yv2Jfur1hF12yF6qoU7H_jA6M_i3RcKWlqV-7VM7m8jhPpMMoHORle8LbAXECZqDxdND5XyWrhODmlVw53qgpweUSUsc1spnfXVSfOKh3UJBoiMggpCl1gItzmpfiEjhBC0dPvpgmG_0BC3p2ctO-Qfn3c9XG9O_TZsfNGKfbrraOJrGtGTSOn_fTUvRIgN6cro3hUqMK_J8RH6bzqUSAgWBFxmJB4NhPMJloUdm2o3QUbYVuOws7kFbJlY4FVUeB5G3LhoGl0qqxgNI-Kdt1m6VQzCaH6VVYPd-6gjzL20CrROTGeBF4t9kdaxNQy47H50yjC_3ox_q32jrTLe_cZm3soEyyTxFj9kxVDiJUa_qT0SNvv5RTNMRu_y0cAlkOoAr1KY5aytKfGDlxsASe9lAKix73mi5upETwvZNggCWItcYB8KwC0aI7gHIOJUIgVra4NdWuogpRzANEcrm2-Vpk9LdBgWZ-LJKymLPdGgeCMF4U0tDD_ZVdhWAsG76moEjKohQzw6eTNMuzAi1RPec_8Zfo2PgXYUcVmKaaF5TpE0OFsHsEyby9XHXP9uAaix5j4tEOpFlPZe_GgYqzgB5S4HtB0VWqS45Qa9VAhcOG3WeeOq6oJ2dgAKZQ8WC7HgZ6JQYyurzFlligN4RV0xQv90xEIqXeUvM_pdBhemCnAXB_06mYTPkGig5XjZI_Wv0BzG8GB7Dc7akjipc0YraO6qvXIoWqqWgzp2Fdp3C2y9MpR5NhvT6kurdxAMgFh8QmOzcimWUuioLI2NM8mN9DJZKIU2_60uRcTTBENdUAOu5gk3UoABfH6tBqwqrcZz9WxRcPUbUGA7oY6K4fTIO7R_Kree6gR0Dt-rjkfFbcu6GvKwChscumYxEB_Rkw97hb5J6Oge0iKj0fKghFV3Sm5TSFLvJYJzsX5CLtjftvP7X1Oqz0o2Q0NH2zqNrhSSw09eW3xu4K0jZTyXMQ5sdPFQR--hI0CzUA19NL3VRQIJotcStxy58swh3R-gxXuSi1Hp0Z7zQhNdioW8KZZanN1zPd48PtOyETYlOr11pAsPw2QmborYpGIQDLwdjSn6EHwupulw23KpbEcXr-tW0-2Ff52O7w1W0umM_piXmo5KBEawhwdK14XlI4_DaFi7nPmrWdDMT3h_23XqpMBgJKMGSVL4fmAPlIAWTv1mldKyi2HEnr0DTn6DEbUlccEE-3J5J5IQMzBs-goAgD_r-rxdn4lUG2h3YSt_1UjL8Ej4m5PMC-A26fvVRmc5zGfW8R0mf5AAd-Kk-yf02gRLT9Tll2EMM9gyrP4Z3ih44mbNOyr0hBE8JhdNEQjIBC79EKYUqcPIqjIi97mUB72kHhkhIG9B3DiMPgyjm3QUO0bjf_V0g_MLyPabuD-2Rp3CWh7iwW-cfYtjAfkfEsbAGNM5j2PELJBFO9vUtpRgs3dvycFNhDf8rvyt0iefoW0DNkxOLzV1WzF1GH6vQNZfaBIeZ4CEjtg3dc3sTq75xtu4XCiil7n45eh9nUglGgI8SDzxkIm4bNKYB2F7ILGFeQKy7KHRHzzpZVlD_EpUBm8GyE2IuF9ZxSUImwb7pSswrKduWmW9wEO3lgY9OkIdz8T3fQcdscmnX13RNwOdxLkMBQ9TGcvGLr0TktRv6rdZB5o_oWOA633xLId7MmSDDDQfgnlYPwXAFyFm2X03bUYmB3t1R12RULltEtUAWaPv8uwphs3T0cpVUvev3_aqQSS_SQdCgJ4zkv5hFPcHtohTeiV45Yg5rM7nM02a26WgORPNEcVRi5297uqw3kQWALgig0IOochJbi-bMRJPQSGbQCuOjvgT3-1mXYMloaYo_WZTcc144VR870SQq05nVbtkYzeBS7XCr2jhjqGHS-89iriyY_UK6JynLcTWHrWnOr8gx80-DwXZq6pTHNfURr2anZXHtMnzqML1XFeY7-0nBmTC_h4y0YX9ucbuktlXkLUoKgfXXgYVGa1L4rhFPGrVwYySD5_SncRaQr2S0cfbdNdkBBjAoj81CSWeUfhlaUEDo2Asi0LwRDGzfFX9Xtvcby1JL7XTh62yIm4-NijNvBAuyzdVs5O0xaI2kVlavMBX1NYVd0Wn11M6uq0tDzmcYV8gJDuNX6-X1_8aVBS5pERsHLKqX11lBQJFdpq2QDBg_vjYi1kdck5nKtxFkpkrE2UafcyS-9HyCVBZfE4BMZRVmh08adj-XkQ6WBFtuCVJ3G0oZOxHyfCKOtO2Q1o34DF1REAKLAPQIfoDqg2ElYhEudLaI4CWco81LlWLT5G7V-yStIMHQOxKIO4EMP3UU34aKrobAsNBkjM4NW7lbnh0v_EDdtIaCaAWNPmDiy60CZq3jQpqlN2UP9L_dP2m9GuRA1Rdl6ME1HWeolQulzxMPvTAbGHHg7QM8eqOzTjiYubgZU0obN6Pf1rkIUVNwly7qjCLs7t478BRny63AkodnL1mKkkm-R6_KsKyImo0TKN3tuRmVl4fl5lcvzuJvqkEiTh2tFpuYl7q_D_ahivGMypHjLyuZQtPPa5ttoRZ4OBvqbBQW4HHZoTqUzse_e67ba0_eqRGrOlSEN9FqiXXaZm7jemuZ2yyIwacR4Sx-neRf2SKbRo-hRf"}
+Tool:
+```yaml
+id: call_36f855884a2d480ab8f534b97717b36b
+tool: ast_edit
+arguments:
+  edit_block:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    id: impl_Layout.new
+    old_text: pub fn new(
+    new_text: pub fn with_exports(
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    id: impl_Layout.with_exports
+    old_text: "root_names: BTreeSet<String>,"
+    new_text: "exports: &[RootExport],"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    id: impl_Layout.is_module_name
+    old_text: pub fn is_module_name
+    new_text: |-
+      #[cfg(test)]
+          pub fn is_module_name
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+    id: write_modules
+    old_text: "let mut layout = Layout::new(&project.objects, &project.gates);"
+    new_text: "let mut layout = Layout::with_exports(&project.objects, &project.gates, &project.root_exports);"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+    id: write_modules
+    old_text: object.name == "main" && object.kind == ObjectKind::Function
+    new_text: project.binary_entry.as_deref() == Some(object.name.as_str())
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+    id: write_modules
+    old_text: "public: rendered.public,"
+    new_text: "public: is_entry && rendered.public,"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+    id: write_modules
+    old_text: "lib_source(&modules, &declared, &layout)"
+    new_text: "lib_source(&modules, project, &layout)?"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+    id: write_crate
+    old_text: prepare_target(target)?;
+    new_text: |-
+      validate_exports(project)?;
+          prepare_target(target)?;
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+    id: write_sources
+    old_text: let manifest = target.join("Cargo.toml");
+    new_text: |-
+      validate_exports(project)?;
+          let manifest = target.join("Cargo.toml");
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/module.rs
+    id: module_source
+    old_text: "exposure_of(incoming, object, entry)"
+    new_text: "exposure_of(incoming, object, entry || project.is_exported(&object.name))"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/module.rs
+    id: rewrite
+    old_text: "visibility_edits(&file, &source, exposure)"
+    new_text: "visibility_edits(&file, &source, exposure, &project.root_exports)"
+  insert:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+    id: module_file
+    position: before
+    source: |-
+      fn validate_exports(project: &Project) -> Result<()> {
+          for export in &project.root_exports {
+              let supported = project.objects.get(&export.target).is_some_and(|object| {
+                  !matches!(object.kind, ObjectKind::Macro | ObjectKind::Impl | ObjectKind::Method)
+                      && !project.members.contains_key(&object.name)
+              });
+              if !supported {
+                  return Err(invalid_export(export));
+              }
+          }
+          Ok(())
+      }
+    addImport:
+    - use crate::emit::root::invalid_export;
+  reason: "Ich verbinde Layout, Sichtbarkeit und Root-Ausgabe und validiere Exportziele vor Änderungen am Zielverzeichnis."
+```
+/call call_36f855884a2d480ab8f534b97717b36b
+ToolResult:
+```yaml
+id: call_36f855884a2d480ab8f534b97717b36b
+result:
+  insert:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      id: module_file
+      inserted: 1
+      ids:
+      - validate_exports
+      imports:
+        added:
+        - use crate::emit::root::invalid_export;
+  edit_block:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      id: impl_Layout.new
+      new_id: impl_Layout.with_exports
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      id: impl_Layout.with_exports
+      new_id: impl_Layout.with_exports
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      id: impl_Layout.is_module_name
+      new_id: impl_Layout.is_module_name
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      id: write_modules
+      new_id: write_modules
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      id: write_modules
+      new_id: write_modules
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      id: write_modules
+      new_id: write_modules
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      id: write_modules
+      new_id: write_modules
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      id: write_crate
+      new_id: write_crate
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      id: write_sources
+      new_id: write_sources
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/module.rs
+      id: module_source
+      new_id: module_source
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/module.rs
+      id: rewrite
+      new_id: rewrite
+```
+Result Stats: id=681299040, total: 65358, in: 1739, out: 259, reason: 64, read: 63360, total: 0
+Thinking:
+**Inspecting ObjectKind method IDs**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c8365d7d887d2a02589cc6d173c06","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHINtrzRqkN3FZNQCogbEEglk4eYYYAZbcMogBFXs9TCp9u3IpoM3vMQJmu839O2TAQqlhEETs5zZGzUOc_t1j1zgWt5o-E201Qaa_n2PTUD8PMHEVkmQAEyo0Tf3crV_DRMPJ2b-lhDM-n1i2Cy7qf4VSaQLyzd0TI57Om3X7HIIiIONFvImd1gV37ox8lLAuCmRCXq3mgRrQfs2DkX3M4FMHDCjAM7yL9ZTk4q6gvR8hgTeSgWLLY-q4unNbrFohsoeGvUgv5M2ivbDy4GGNAtm5j9fUeYr5eoGBkpX6Iy-_fAylbK5sCRc5OPv1HlA7r-Ur5oLmJXKagGXuT8k9NmyUauPhcGCbNdJyVHxwIBbKjiz5P2PHJ5rkUzdVPhJMy8LIBaFHUWcK2VbqWMPE58rzR_G__f0fHGsnkUvs2tLDE127HS3_090ogU6JAymqiCh0Wl8erjk4hQij_sTvefPi5ujjkZ8gLL3g9FGHpH1hXP75WVyxVCtq4Bmez0Vzg7ijfnraHoWZfS5Az8fgMwQ70X6BFJLsUW4L3RUEaJROuhk3QglgbmKep0RE5e0otio0TGqbtiQ64KYmZLLv5wEUUxnfmaRQPOjYybLeXURD37F7mDD9DjVaYT7_bc39bTndc5voJ3Q0uhhq7jT_hs0gGQ7AQWzikcXcv212OcuDHV6Jvr4yluC2dXUNJLwq8XvaYbL2tlvmq21azNklkOqdoRWu6UAM70PK9LSABrFIETc2IMjdk7mqvGzC5VluQtZksIqqnjWRaVbHluqJQVPq4oRO6SyoC4otNpeGbuYSWCK1dYdsRna3ywjez5Xd6QYTKfZfLBqaF-FaWaGbVFfTxo_qniQRYuJP0Mg67Ev4TPEVNCVBNj4DfsNrU2QX4S-OtriBy8S7mx_nTtNJyNs76mZEba8zEq_tOg2loHX89GqXeEKRlCudsa1gCmJyHXv-Mv1plm7pBmsXezH4qWtRucBMnZBBhJPyNWwSR6pwzAmPBg9vv85Vmr5tpAD7UueHejtV3YN26BB0WsKP7-Uq3ELmwxfxUgs-vKGyjA3tcu7kEX_lGku5ibc_2k1YkN0FdI-l9bVjp5WyOLTjBeTRlLokuJZ4r0dvyTokW-mL9N6Mc9L5ljU8gsm1eVV6ilEyJqi_D4c7K_K80w8ogN2GkwRbr2HI9erqjcXvwgc5QEhXOPaqvu4BvDuJKvdJoCU4ieCq9yDcT-6UAfLq9UwlR1SHFq_7ej3GNzVLwiOej6uD2ELQOY8QeHZNLL-O1iW6FNItLJThhzgMVcJZkpve8MyVuf8t1SEpkpr4_fnw8jtzDZggsxBumsErD0H4j9GTzt11LXoUDiTl5E0cNRoUD3YshIXJ0pOKH4NHnDUZb4yKKSAytPSK26UID01OSZB51McvwgrvPsBJDZVItcYzFDIxfPhlNgo2C1UbdTNhSd98bK4GdAn_k36SZoWt2R_RJllTMlCKpRGx7_iHi2q1BpHD51Pkt5-GJrVUuPNe0lhcIykFijf6kXe8u_83HCnOZtaBwzPjTQKAuQVaA7-7_FzJsx8NkVTWPMrh9C-kuPCuY0onlFDyKoufN2B_2EnPzD584sz-tuCg8qx42vCkKpwOkv1gOe3SfgeX_uKoelDk8Osk_GJBfdR8Pix7aphgIwulMehQzhhzVsjXDEy4XvdnRZb6sk4K0wXKzLjDdLiTM4dL1CaGablTMpqeU3UC5JFb8wXamVvm3SFHMpJDEPeedaVudLlPs8xAGrCe9R_yVnS8H5xRT7zeSz1dspoxySJJU6UDIrP4eO7TmPkY6sMAmQ__mDtaxJFajOn-zbFzWmeSkWbHJ0AFsm5wELoRi6Gk0nHf1v_L4n-0HkJ_lnEEluV6hM1cl3Ug2XNL1cHlTqV3kYIVlUF7K1FHr01YKoJsLnnvY6cWwMALk4beGjueLDn4Zig61CvewxbQ_YA5cL0z7tjXrGK_oI3vRsBRmBq_0GCX8Q7QW953Pw92vCTgsj2rPajFN78WJsyvBdktClzg5vEmor91t3VWbyKyOhqw-tzTGEUMsUFZpHLGG_y8VQTGcamhs4-AHFkL4DQz6S9b7iK0ipwG37O8cLU24yBECR_nInfarcgDFDnDnGNETfa71oE8P31ObWH6QWlZcrcTCKpjQz6SSxBjAOhUedkL961qvVTGG4Z7ira6s94xjcYO2DEZQ-KH5A25FUODp8vkAgvSvPJuuWEZkE5WpMc42lBb9gTYquNkyw3qO-24qwbJXmk1Wz8WW4EDIZ2ABdX3TC37fhyuo3dMvZLxhDUim9BkExntplzt1WBF7jG33X2uXPSM8K7NcgE3BsRs_mKTsymB1z0B6VqozP7b9kgi2F1r2kXLmBI1ngHWkrvbUD6MBy16FsJXwxbtV0-vvxX-2p9sXxt8XiZtiAwjL1UoqEx3FwMAfA0yFtA5mmOIMa3b5cyhnaP2iIXZNXH7VmVbrO0nTA3EGlS4yl8b7la5Hzg32thg1XJPNluc3HG3tVTDM9MRDoqNyqYYud7eBzmCg27IGa6pxUTG-rc3IR5HRpc8BVxTB1J3iyphEaS9j6nrlMM-76mfj4ZmQ38x-4q4iseGW_wTPZB6kGcXrV2YZY9fCfpalTIbUp3HVAkw6FV5BaZBQBva8tpb42KEoXD4_aM0joE0XcrTHu7We5YnzhXZG1PrNDDq0QsAK5zAt2mYbIobpqEXxrnM-ri9piSfoLIt-C8-DXHpdKd0-fZ8q019YUAmDDksrlwz7qfvjlUDsqCiyiTk45BI_x73rZCiWSSkvfrHUSNO7HskuabBNbU2yOKAfa0rtkG-OaUn_M1JK6eitfwq4Mxh5JRfdO9dvCDAkmSUlHUtozInVO4KsME1K3p8SqfFgv-q9SpP1_NOF-TztDTj-Dk-v5Bq6BD0DdONZ-5LGbvSl4SvzANB2FLLuP7pC2wsQymkczvnabu2PdQtIhSG9cU8nqZ6Inxu-kAlnYltYAYl2uyDYgK2rmVwM_V3lZ4w017fPVbHUPEfbzxungAJP8-NPvNe3LfXVKZfCFC-VM0aSsl9-Kjl8Uf6PmLgMDgPgbHHgWybzZIAwo31QguG5bkc5lUaudr6HYg4TeppP4_BB1B5crC-4Q8LgZjZ2E3fcSjaVs-PcGHQie1mODx1tIFhmmLCOya7ynqhdwTyoR5lRhFsLVKKXKyugxeoRhJpWK6N9SkfRDNIlUfhLWEodkcsRU6cTFqvXjjMoH-EUT2YlLz1rafcFK-_o6l-0q9MrwqYMOWIxzNAUhhyXYa5zr6xXFvXBjZrZoZjmHaeR1K6AtSjrDG4QgQVc6Db9-LFHmHob0GvtGvXz9-qxzIacCwdK2xsSBRjLtkQeNY-OQRVFOFuHRT1jjVmxRAheP1h8B6xtgWOL9boR6oL_S55zHFF7xNVUtmFBRW8vwRqwwseldV8qV7lmTbHeLkMCQH2L7C5RBZK3EOC650waVbg5m7Xvb-2E4N7LoGb8Yy3uM_6aPEOWi_V_TbYLEV6fazhi3lRMBEze_o-_Qs80y6IhDhhokNo9ZtpR3xSVMzkqqCqUlEgigMtLXi6x-ZpdTwvi8FmsjqZiLiK71w-swLXDDHb6z7FMk_2Td7DKTaM2NIvRdRJGrqCK95dLO-AwdCMBBieoduYnfY2n7M3IpZddzHAJ1RvRsyLpLiMVlAStr22FlQei9m2-vXprN3tOLMh6kCHtTNdexwVc75TkrjkmbMieSzSjohWsmqt9tLtbZEFR-7nqyC3bpAz2ZfdbUStcHFaqpcaX33rPTdbskJfyswQDw-to3y2RKSvhGMJ73bm3i7AXQ1oIE995Q-IL0Bm4oMDJuWGpvezoOjg8iR5H8Nte7_9d97HPd2hyBXns1SUwXONAjokLb1iyDMA64tuimoUOk_VWZGVQkuKfArM7MhRKj3kqt8rIIEYabK7vUPEb28x1uZ55F3usF7lRAaNkiXsTEnEDK9id4QMSTD2xuM9BW2j6mNoQ9tYxr3MyzTd_WbfIxd8KuYvmzijMqvZMrVGey9XCzMbUQCqY9xBJUKxq8RxW3CHvJiFgrSeoWBchELXffvNcYrGWWDvjEt7qi0Y2GShoCp8RfPbWRtA9LJMNWWYCt37y4CPZbgn6yUw1FNLY7-4KdR7Hp5K5lKD9p9sBHGcCypKUgVvCnmUuMaO5KXwLSfRZNCR7uElfapA16yhNtqVjccFb52STFWoC_vA1q-e6uSqF6H14froUnJ1mC4rUwuE3pX2T31LNyAS6l5V0AjtZtFlRAYBnQyS61LCpc53NWLaThh78pg6U62w8lWEdBrBlZU5HcYFg7LTtmNpfZWQ-tcMX6dobk6fR-AD_TE4cTxDSGjC0K6T6AyfVoKCBS1Hq3vgB6I0cHi_JGrws4votIG1xwcRe5IvE6EfdX1T_QeZG8BKl4JhmiW2lF00Vef-UZX3380GjpiIfvAkeC3MzX-9ZCXSUiXXdJ1TwSicEr8oc6slRGbMtruuxk5dnyhds3hwoci7mYEhTJ-5LvrR6uf6Tb-w9dRhF4TxwwWKuJsDhJpx1cJfQqZXepiSJfYWcSZiP1m4aSPVIpdNN_efPqLo0DD2klHpFgvLdye0DdUDlfWUs37-k7HSyUs5y4nnQpWSYzX-Z__c1hlmsELj688RB95vEQ2lEC_n6JQTDLEkdYGQJgVXl7lmIl0RujO5RdDOSZN5vtYL0d8hw8gQBrpAFVX3a5kiXrz9KEH_KahLxe1M-72EGT43O6UXM1Kv2ipCd-NhqeOtWKAWqZXQSncUvF7670CPGtnZtRlwMBDzzQIE0rF4YsP-H4Ncykh0xi8nV-Y_xF5um9mWm52sIbVNioys_o96a9Eci3snuvLmbeuq4JthISPcU-G3XVYFABkhgHdggAFOxJYmCtwqoytzDRo1wIVtAfdeb0Bw_1CKL9HU4erM9PNSNhRh4UxwPU1JHXKseLI-jjz"}
+Tool:
+```yaml
+id: call_3fbb48639ce744bfb7c13464b2fd8ef6
+tool: ast_retrieve
+arguments:
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+    ids:
+    - ObjectKind
+    - Project
+    - RootExport
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+    node_type: import
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+    node_type: import
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/gates.rs
+    text: declarations(Path
+    node_type: ItemFn
+  reason: Ich prüfe die finalen Typen und Importblöcke vor der Member-Sichtbarkeitsanpassung.
+```
+/call call_3fbb48639ce744bfb7c13464b2fd8ef6
+ToolResult:
+```yaml
+id: call_3fbb48639ce744bfb7c13464b2fd8ef6
+result:
+  find:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+      nodes:
+      - id: cYxLWm|UBWMi5
+        type: ImportGroup
+        code: |
+          use proc_macro2::Span;
+          use syn::spanned::Spanned;
+          use syn::{Field, File, ImplItem, Item, ItemTrait, Visibility};
+          use crate::emit::edits::{Edit, Source};
+      - id: d6uJou|npYyhC
+        type: ImportGroup
+        code: |
+          #[cfg(test)]
+          #[path = "test/visibility.rs"]
+          mod tests;
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+      nodes:
+      - id: m8ayU4|KQxeDg
+        type: ImportGroup
+        code: |
+          use crate::emit::layout::Layout;
+          use crate::ir::{ObjectKind, Project};
+          use crate::emit::imports::gate_attribute;
+      - id: STygGA|1EkhZR
+        type: ImportGroup
+        code: |
+          #[cfg(test)]
+          #[path = "test/root.rs"]
+          mod tests;
+          use crate::error::{Error, Result};
+          use crate::ir::RootExport;
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/gates.rs
+      nodes:
+      - id: declared
+        type: ItemFn
+        code: |
+          fn declared(file: &str, source: &str) -> Vec<Declaration> {
+              let ast = syn::parse_file(source).unwrap();
+              let mut out = Vec::new();
+              declarations(Path::new(file), &ast.items, &mut out);
+              out
+          }
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+      nodes:
+      - id: ObjectKind
+        type: ItemEnum
+        code: |
+          #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+          pub enum ObjectKind {
+              Struct,
+              Enum,
+              Union,
+              Trait,
+              TypeAlias,
+              Function,
+              Const,
+              Static,
+              Macro,
+              Impl,
+          }
+      - id: Project
+        type: ItemStruct
+        code: |
+          #[derive(Debug, Clone, PartialEq, Eq)]
+          pub struct Project {
+              pub root: PathBuf,
+              pub modules: Vec<Module>,
+              pub objects: ObjectTable,
+              pub qualifiers: BTreeSet<String>,
+              pub gates: BTreeMap<String, String>,
+              pub aliases: BTreeMap<String, BTreeMap<String, String>>,
+              pub module_aliases: BTreeMap<String, BTreeSet<String>>,
+              pub members: BTreeMap<String, String>,
+              pub manifest: Manifest,
+              pub root_exports: Vec<RootExport>,
+              pub binary_entry: Option<String>,
+          }
+      - id: RootExport
+        type: ItemStruct
+        code: |
+          #[derive(Debug, Clone, PartialEq, Eq)]
+          pub struct RootExport {
+              pub name: String,
+              pub target: String,
+              pub gate: Option<String>,
+          }
+```
+Result Stats: id=2101684158, total: 66275, in: 1214, out: 165, reason: 36, read: 64896, total: 0
+Thinking:
+**Inspecting project layout**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c836fe3d087d290f5e8e4d526d4b2","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIN0pGLkEZKMVBIp552Sds8VbcaM8xInxo9d-CWxrAljkdwxoWghLw8qGeWI0_cKMmMMPH6NRcsvuoY8_gbsXBniuyQVDyryO0eeRbuhF4wydOsmvrNNOHmH4OqQDk1m3msswVi_BIe_4ruc13TppbfLiXfF2l83yURXf8ItHXHjcmEkew-QB5NaidKguUlrJ_-IHuHEMUeyFPF-LcEGcWisRMlk-FXmzYtJv74mWASE5Eod8ipab_ZBCq8vPfZkc8H9VR_iJxLdfYtSkAoOOBswDENeCpX8l1GhV2bF0ssTUGTaLRTNfb1qRJvacidqtyS983Mj8O7MImtc1tdG3E2wNR6VNujcOxSyAzD6In72Yo6YLQdnUhMeFdBAdgugubrYgbBmPO1pS3dimopwJ6kwrxEOnf8v4ZfyVwYivNklKmnytvZI8S2Z_i8GictTypQeKOWec-Nf1p08lrRCZJogxDQejHy7G7d8tpSfKvFOvCCainijHe1-F0bKKoYAJ2HuHvQ9qsobek3Dmy29t9g_UGcKFnYb-WQ_7J28h6NWv36mmbC9UEngRiPPyWfQ3uCa_Dj8HAFBsgOKp2YpP7IGpyBOz2ABvsE6o8aY4aQsP4sfc341aX1h5jdGP5fRKSuqndVUD9EqL2u65M7CEr8ltnDn0f_R5Ff-6udAUezwtC3c02yJeMK_36AMvjfp79RVDPkzOUwHppH5EoIa2fQrFBmN7jFHawhHLGayj-oWQinO3iDNHOokmLHlrTdh1E6c9yU-jF7iQ6c02H5VQQ6HqBxP_6RA9lLKSGxaZJueqUFwa5mzyJqcQ_eBmJZX-IMEkBz5XiS9XiomRdexwdUiBD0gU9PbdzM6Cu3-_R-H0kn2ThqUP6SfdlGLMjVohYMd51ouSaMj0Hht194-cna2kjHN0CJqzEELM4KdyrvUid4HCQT7xiCF_XOcUUr2Ge7cniWxBRmZeeolJsmiBGHN2CX79dbm8gPROkHORac70POWUzEi75xf-cyGFUhIS3wy40jU9WqzOb_9fSUqxHmm5fdtFWPr3NT9FxzlxkMMJuoO9r0liGffCkEGNmkre8OJMN__LbjZFb5X3SGudeJjAWlgF6H_kOTsup5F3dRmNAmHHzy5us1YFNmOoc7QAB-LEt1ZiCetRfERZb5o0Ua1E8DCbs6r-aEDfM2DTrI2fndhXl0IgZVTcSuWxAz89wPcaPX2kNS1YZYgeLI2DJ1bEvl_sF1v9Es9M3WQwigPM6auJMOBlvG-Gv_JF5fbQNqgbaDPdl3xFRy_gyDBQDk0qMzHq8sm-HHuhQ4IlLYFKHQdZ5u1N-lH7yMn8-Bd6rehtfUGYvNPv5sggjujrpF9OhqCwJcPgv7K6LSA7cY-sCs8dLvteHqbiX5-USnDywJFEatd6f0ShLdP5aGyKzlpGm6j7C6oZTwRgsy3oP1gLQXTzlsxikPZ7iWITfoxJUH2B8iBkUYRE-sRKaZVlUgHOLo6RVy4RWHFV2LRXR64tKE3HoLIFmz2Gj98w68ox1_-1OmkXTMsE8TcD1sHC4qHpWmM8Ha1sN_jlcaBCSIRvzGVkJ24Ep8AVjrTSI0ihJZ9pw0bTu_J-l1sZOoyhbXySsX12h_cVtLW3DoC4b3YT5bFCgHrGcDqBy2jfkcIoeU_hzKUUO7J1W_2hItwS8ZWgfnc3EzyCjdLW0LrS3se35unaAvBRvhlWN9y0pDYp_t368NibKA4zeeiozJDEXZjtBOnW9zx6_Sd78AYpVu7cBDP3dFKSjmfM6kLDxwwEFA3OGUoJz6Gz7qXkyyTLDn3gGwoHx4Hvyxa-pihfcBMWbpoAX_Q6eC-qPUryNr8HuP-zED32axxz_NsDID6_Lnt1NvHQtyK6aQqJZw1ye56LmmfU3f4q-8WFiQE7sfeQFhJ1fWl3D1931WQVb1KW17E0MLCR6cUMXFhKj-p4QB6MXWtYABWIQgHBonlyqzILb_vy_-hHXL4NyqihnzlcffOqsfe8shMmZuvSQWbYIWZOS1DfGAR67fVnnV7AKqoPKC1fvhQaj0LRpoN1MLbF5tDOCqUgGMBrXPs08WFgE6VGlbkROxYmdL-f82p4sJrmc6HF6gP5exfXkao5ZekSVm3oJG_BqZV4S1p74mkR0f30W2I_w_gcDWdDcVVfs7asnMgc1QriTSP1CH-uKkczzVv5X3vwSuoBjBrogwlBzDZvqLpsH39_Sv_TW4rLDzS14hUdZjpUD8oODATckAZDdsX0k7sBZMIUNe5dwAhHmoyAN5qDVYwx9WpCu8iGba6r3scVDuq_JukNogle8qaR2rUE_wQXU9djfK4AtxbZGKSjFOOkNrcATbZdUKbC7T2oRZjuptWwRwbhUrQn-u68VjeOM9B8eYfidr8sXm0WIrIL1M8al5eJf2qtCc5ZdafqCvyVhC6mnEGT16FX_00IQ_yw3VBEqFZXzsGFL86JyVFWgmR9kVkLACk5tWg0d85PgeRGdzbckQQiQf0JLs0Zgox22td1n76qGBfWFCC_X6I8Cm6rFW4plkBQPFPiXWLXwLBbMQlczhpSYz-WmbBqIQ1l2tx9CkdPGzYeOddmZ2xr1AufgAMIg-MzLbt0ufe5SHJjcBhqOGwrLByXyvhGLKXFW3853fpaOBdXj0Qscye_3Evf8zRNwk0x9ld41WWuJssW4rGb6HTN_fWLwc8qiV_N0AQ7_8EXSjP-SUpmDuOd_ePuwj87KsFUl_6SlY0XxnMQMoBHkbs6y9RyY3DDOvHnhywJ3fG9poMV4QxQ8rm71f7oYJI5WtPcjKtHeVvuIxohso4iIJ8YffgDuoZPtQtBpYg6tI5LbqdEJzuSNB0U30kniOV-ANDE7BFEIGg4LSw7QVAim5AAzHiaixNnprVQkmXKIUtoz1iAxJsqPZmJ1U2VMqSUpR0SR78rUR-roE6yQRPJBgkNOa2Yyp3qaGsTyZPExt_zRqOPSjbfp6xCowN6jZW8LbB_DB1UV1olssRJKWwyjrV1hQ_hKhSSGimATOrtyWJRXstmWstX37Zvd_MpMnICHWXTDyFHQCdD8JdHb1VJa_QPOZ7Kve9VMb_8dGQLMfNenwQj84IjDbiZsWmUhEsfe2mOKqh_cArxDpIjMzikWQBvIipJCrhYfeSADvylq1OPLgXt069whkL29hY06tE5AUikZ_dYY_6tOpHtyj0rIcjLiC1AqPYA6oevItmFFF-ehc4p7PNk28ysUMNFL29OUNWHe-jv4OvX5ef_c3u6KLt88Vi3g7FYcskg9tut47VeESvsDCcx2WtYS7jCYJDv-1CFP5RRBF9J7R5VYTCXztY6dZ_Fuwi_lXk-WHWJ2cQ9b35M3wNha1JaQcEdlEB_o3UA3wsLFAwA_uwKIC1bR6RKT3MKnT1VGaIQ1dMf1pCFLgMSJUKFFqrCcrwmYflU-lkOBgWvDl4aAlcVnVgrYrV-HQ8qhO3P5aDc72WcuMKk9nW1Up2f16sKtLgcj9sAkSDvZVVsbDDicHaXswBinmZWqOn0LDgrKpQIQVXSV3Zv2gjXyKpP_dpOaXMVBVawhF8meQODV_T4-_0nHlZQTLx0_FQE5CX9mw5T9HDPafIooWWA-NSgRJLWj45luDv5dZAnaUlK9eJyHMTTMdJ3h3O9i-UWK_x_aTO8efphmlPLeSlzaE7CXSwmANepJhO1CMhK15roURgKPC5fE_YdadCcjLZI2qCaEhUnfbODr8P_H5zb2W8HNfeqyigOe96oXEuzaG7XsWIJXDZxbCeHLDNx8OZNXgmBtfnlf41Hx5VLX3ymjCbFW49dBdftsV6MDEwi9caqrsMisGnNi2FuKIG5HLRVJEMTW5uKtBPDgd7W9BeJtgOxNjDZ0wMX_hnispvRfafhu7IwcWJwRPiPTxx8jMrlwKiA0vADe9aQvHoR0awexk9JYopw4xwsBA1bcb-l5DgHWaC5Fn8XWbswxPO7l2VqZNf3ljpuAa8f9euSb-Ypvz8N8C4xq1HT3pjBos0I_oQzKwRO4n40VVnONMhIPySnLPcMsfffotBFFw0-dR4U7ECWwYjnfp-sefl7ti3_dxKMGQWsniiHKfAuwRTROOuNY9ClG3KOB8uvzX6h2Qeyty-t7q2d0hAToFfmpyP-I__x99YHFyHG9QNu6Yg91JU1PweqKaxFBGaJweeFzBY0r5Yxrx6M1ht5DYtUK1GFYhlVwtz-lSDecSw7ppQek0-gZ7hVPK_VIBTlpm24akzj6O0PjIyc_Z5BKDsI4RkRYgR_kzlFp675LnXuM-cX5sdEp0lAmdVXzsndovqhd1CQBhx8VAsJ8byCaKJoc18jybP--LFfkHWRaeZuZmPIxD4UgCL1VfMNdqaOSYrPwZwHxkIkWRUuro8nbtDzdo0_D3tszuk4Hwac4VOhWfNReFZyIEBEejRhAGnvLBejGzhO9jshrCkwHtja7-mS7mYUVDJYBb4od-4TiYbLNrMxdYWyOfbamDndSHcZ3tjy2MbrzirDDrrDLPKfm7vxVpFNZBj4r-ugVO2XeyyuqYcCqsUxuVYzSk-Ew=="}
+Tool:
+```yaml
+id: call_631c6339011840c3824747bd47763663
+tool: ast_retrieve
+arguments:
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+    node_type: ImportGroup
+  reason: "Ich stelle sicher, dass importierte Typen oben stehen und jede Quelldatei mit ihrer Testdeklaration endet."
+```
+/call call_631c6339011840c3824747bd47763663
+ToolResult:
+```yaml
+id: call_631c6339011840c3824747bd47763663
+result:
+  find:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+      nodes:
+      - id: BO1Qp5|CucXWG
+        type: ImportGroup
+        code: |
+          use std::fs;
+          use std::path::{Path, PathBuf};
+          use crate::error::{Error, Result};
+          use crate::ir::{Conflicts, ObjectTable, Project};
+          use crate::parser::files::source_files;
+          use crate::parser::gates::{declarations, file_gates};
+          use crate::parser::manifest::read_manifest;
+          use std::collections::BTreeMap;
+          use crate::parser::collect::{collect_items, Collected, Member};
+          use crate::parser::dependencies::usage;
+      - id: AEBNv6|x2ksU1
+        type: ImportGroup
+        code: |
+          #[cfg(test)]
+          #[path = "test/project.rs"]
+          mod tests;
+          use crate::parser::facade::{root_exports, Sources};
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      nodes:
+      - id: GDfPov|G1YVZi
+        type: ImportGroup
+        code: |
+          use std::collections::{BTreeMap, BTreeSet};
+          use crate::ir::{arrange, host_tests, Node, ObjectKind, ObjectTable, Scope};
+      - id: l3pivK|SaQRrA
+        type: ImportGroup
+        code: |
+          #[cfg(test)]
+          #[path = "test/layout.rs"]
+          mod tests;
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      nodes:
+      - id: b2q2CR|jvuhLd
+        type: ImportGroup
+        code: |
+          use std::collections::BTreeMap;
+          use std::fs;
+          use std::path::{Path, PathBuf};
+          use crate::emit::declare::{module_declarations, Declaration};
+          use crate::emit::fold::fold_small;
+          use crate::emit::layout::Layout;
+          use crate::emit::module::{module_source, test_declarations};
+          use crate::emit::root::{
+              cargo_source, lib_source, main_source, package_name, Declared, GENERATED_MARK,
+          };
+          use crate::error::{Error, Result};
+          use crate::ir::{dependents, ObjectKind, Project};
+          use crate::emit::assemble::assemble;
+      - id: 7D0kp8|ftDCMd
+        type: ImportGroup
+        code: |
+          #[cfg(test)]
+          #[path = "test/tree.rs"]
+          mod tests;
+          use crate::emit::root::invalid_export;
+```
+Result Stats: id=471338383, total: 68714, in: 728, out: 1810, reason: 130, read: 66176, total: 0
+Thinking:
+**Checking root alias handling**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c8376cd8087d2b4958a0ba2e45334","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIN8ofInDqPBsRKt_TTD144jgNwSCAqBgsZ9-nF_yRUh0VoscjMWoZttuS_ccWEcRw9CbNUFJyC26TXilcSljlHufYjALntlW4qw3K-iJ_SjEWEV82GqWwenwnkrqQK8F1CXRzVbaxl-F-yiC9LO7xKXz2eWLAWiRkGxY9N0MBSwDxURROP9000oGkAYF-c3bHUBPijrc2jrPX0HJHJ9lBmWSEAJcMAMWzM_X1f1zxG8eB9ZMdKlbgUV2ZxhdW1As9kWeksrRNd_tsiM5pLuD2i212HaSXLry2JvSZyae51dG9154ohB3-Fnb79k0fePYqRfLuJL5dW39iEErJ3gYgw62RzFPMFJGaP4DCywy_PZ2JGynL-Wko0dsBglMzbUeOxVHkLpMPTdwyBBiMn0ERZc-NjTMNqfG_rmdJ-9A3Ge3A2Ccla9HmQoh_F-K6qCKz6we7Cuu6YvZeIYiXAPlV22PrGYujqY3Y4CZfVUrqHvHvgNyrnqbo9fLtK-__-xue8-HuSqjV7UWfxkppMRaqM0jYREa0J2ovp0gmfCKaq7k23rD148wI14w96HbJMW5NTnh1pxaOVzaRapjbeaiPFVGW9g1VyHcvfDclDaiwa-IaTadl1h8l5c3RoOQm1M6_o8XnMvG7VDfNRE3jCul5t2Rgimgdag8VQJzZEuCsAAqzNxisi3f7pCltOuvV0OVeeI74Kv9QoWiWYxd2VMiuC5xWFFrbrjVZzmVUmmqWcatSuIby-MDWCS8DgsM-5c90bq-KKNQAbkn5YPdMYe681rV265I2e0LmA13HDgrc0wGSwyNNmUrdLz3ocaJw9dEumXPgAIKKFviJvRU6C_gHJGGurCeK9chQmjnwPSsXz2pJQQjHxzR0EldGviu62ccVlqqbvlZ7YtTW8EZ53r3YCdcUJnxejUljUIwObPRCpyjjsPeBdYmSMpmXS6ClFG-j9Uz7QOktOSbSsSPMxcmrkqz2JBNKxkc4juvoEQOAZF0Qm83xjO_jUzmtllWHVkEF7Tf1C6e_mhf19SN4zTfe4MDX8JmMsLdXNWPZh4GVpkOBguNcfaBt1Sccdu-AEoY1w2McAGjdTleG6IKH-EgiNKGZhIb8x6y9-mE3_OcPDnO56TP1umgFN74gfd4o58cJSaqYeOqoW8RJ5_0zHMmwIM-mdMphWJet1gyV8STHWAcqlLcEs7XqX0SPexixQOT7k74GHItwmMWYJyifYKMBxL9LdfXJZPAv28yu0stc1Xcc70-3Q7WQ_b_f5hNwCyO-KBzlz-INkgern7PPU2-VoRWX2g_lompwK8CD8Dt_UfiCBl24vqzSKYi3PnUwK4I0WR5StuekZ6sV7aGDRIGGTpC0NMiCcXm0QGbLKaBZ7e9focpcZbki0YYyh0QZmDt5CBFfsBi4U1ARkAhQlZOeJMnCOxpTuPKTq7hlWM1So2t32e044OefnUJrhnAwgfuwT7uzVMMovVXUrmePqdvL9U0j30cukTiWqBPEHtgVAVOChFgo39rpe2Qw8CLMNHfcy0ETkcSNL-G0kmOxD9rmUHNLhPcjtHBX0Cp7co552k9ROtLIH6dtFKjkOgr-igR6qo3LqDc5Px7wQgCgjJzpZhIawC_sUMhWcfxhjR6c3cUW3VV0syIYKiBLoo6VKr0gljD_rY81VpoMu-nFtnYrgctEHEBg5V7B5lEPAVmY1Leq-CAdwkJUFPS2O1_Zh7IPXy3J_tEAhJ0OR7xxPmipVNfew5ML10woLckj1NA1ikLIgu_S1Xkpp1Mc3Wu3iH2J5dgYeVfir1X3rEWiWQJd_3OCmLA3yPWVysUV1geb4gRmmKF7ZUemBIYGGXJ8wuoX6fRLCwxmPMyn4MvxBDxDFi5xc4mi3gFtEtzeKK_V7Qdtr3iwOjO6KBfSQ6xZlzugpq4xLrkeCi4QVoqGlRyV6wac2N-ORStt32A0yVCVEKpGda3nGtCYLfn_EJP-dTFQZjzYxeoIJprWx6VWf-Czu6QULRyANqbsmaDNtuhHOeDPZR4zOAIkzP1YyVg1HaZZfKjx2qN5w8fmCvTARmW5ecZIyBtAumsoZHw5-rQq9dz7eLr06lKOgxHW1ZuDAadd_w4vYEMM5ylwVIZ9Sth1cWck6NOZugxyKStCQn0GvIh1k_tuZPImPYlD8xqfOiJ2E5W8R7s3-xi8d8iKR6fEhLUEuV0KDkiw54ytV0wZo5uYj8B3zsBkkOyL7wpPZKAQw0zLgU9TDLri3xKUGuoSthqb30OpEtLGhJ48N-Qa-EB7sCYw1P78Jch2UqkIqQDnagnKdbh8V5laKqSwLCx4vvLhuqyfuVmnG_zNqh0BMbBOt_QmeY28xBA8WgEuMqAqyDMIlyI8ZDTp2xKbVcgogW9Eu9N6ADkGNn7SMqzopcizOlOmw3htuklgkIdbuqqU3RyhtNc9Dz78tjSQzYc1wl1jvMBaPcW4WPuWmjGusgblfQXxPPleFDn0YkNDjvTy0zMB2lBlduwHqwfA50Wzz9q1G55SorM04zOoblelCP2Rg75VUYjD34ZPzd_9o0OCx2WX_lFyZIRdmrSnRRsS462_Dzuj_YJta4bIeL0Ebhf9ag7OomVOhscNZAR6zEgi3D0QiZv13RYZdxHlL7nxSvoUm0cufdys8OyuDcdlal4_IYUfQNnKNRXFokuQm0pZ4rlnf97_5IUhogP9h2NkoWwNMWOO3sOewg1wM_cQl5und_GfjsSQD93HofwxSOV8Onc7fhRE8JPvkym03r2ObhXC_x9WQXRDsFQykyVp6PyTWg-f0qqyPFyeXJf26p4PQBH1V7ZC3VnolFAWvjAlGVGkU5WX99xpFA8oGcsam6611boQtsuSHMW8iEsCUWKU-td4HWEQR23FBBZVFgHbmYy_gH0UbS3w--vlclTnrJVzwtTAaCBNgG--x5n6dut_I3mXGqv54tUp5C3nOSPbrmfjwAmgTcmBWBEE6c-bN45DpCa0qKn3dMxgMmZVqNX9MpoSdSRuiZFReiZLsAxRXMRescTkAVkVE9WioGSPE4uJLkA-x26yFcvgz0dhu6kz8TZW5G3dBzP4-dzI2wCYKUbhca_O0loPonOvOfHz23XOAckPG5Bsf9sYU9by66VNLilyUIljCyzkJGvF1HPRdLKvdPRorJVHR6_Rxv9idKm00GC_gRWhsH4ckNM2yGiiSF0ZiHFRpfyk24FLm4NP63FrjI_fb0MTIcD6Y8vFRNg6tIZLVYPigKaKXxt6Fvx6Td8Pm0RiKrLVEAPmu2yV1256_0qiM5_2yf1R_8SBwg5MnNDidfDK6gIJvVsa4-SZQjF6tDdsXVfFsjGtJgo3UnnWF7VvjFmAELg_9FrT0sMB9G9xNON_DIcPgAhkAEoSrpwApCBfdTLdJFx14ZifzsoIWXPFZQuCsXidjE4_EnI4vgc9WcCfyzThitzxgHUyh3o5tDqKke8Hqu4Rt5Nr477TvXbIUdRiddFqD_yHGjmOcXTa8raDY9-gYyL0Rpp4LgMyXhh91jeCVdjniCC-Tzk2rKdYsTZJStkMmPIE662hR_DysBjuefalgGgMrUxMYLe0_HNAQTaJNjwCV8wpO5WXggzWISWZczAYWcIQgLV0EYSYcAgYXiXsTZMwwxCxsRDmeU66DgFi1sSztVTyMQryvuK9VOFkfY4fsBbIYj3DS91v-y3VIs-MRkj3bGpWXJHnkbG_K8LSzHvR-g9440L7KWNNgvvlt0e0WI6TlAe0kGf73TPwJd2FkEQUFzYXP4ePYJXCviZ2I1ynCSv3DnxkP14jqc_GGwaBFZ0o3QeaOba5eLyWvyt2FPYJLjwNrQJBPYOh_veT1WZS1wXUXrw6QfgcVAy-clEBL4hyVHyLb_vDVGe6AM1kml_3fgsO5Nm-N8iE6LpLRz3ujsp8tArNLhNSGNHZwdxBe3VX3i55TZP96frfLowbXi8ryMun64lUO50a619vpF0zZkaq_2Cc7U1TWa8mlqYbWUT3JfNqaAyyXoJB6e4ZMbIrJv6nbed-01sWZ8mk77q208Ma65l_JQEBxodyVMPh_3xR0DILFEDkmRuzkKYNMLGq00hQEj9Uevy6fBQQrR_UC1v0cI_eXEDUrclEAzEgl6bvHwXs_5hn0HOMWkYfjufG8o-s5A2IL9aOlRdksxqyqJy17Kzj8CBNeNVIAI8NyNgEL1NHYGVw3-56Rk3kjt08GalhDiOlUhI36tcjw7Z8RV4QhbL0FGcjVyQay0RjU4-TvomI3gqRSP9BLDmejU4Zf1YxqCurg8iH9Ku3bI6V2Bez8OPYD0mRrtHew_uRg7n_glbOxH4gAbtZ_7he4zQl6bTwjPQszoDZpU30WZ9aUR53PUXulclXPxSHV0krgC5rfws4XeeBgDNpZCiHpJwZuK34SWlzYvhnpi4H5E6zOS5Td1aFJWrGHPDkHUF8GfCY5ez2TGgJBpimL0-EZQGvVgBht4vfihWEg-Oyb1ALX0hCQV4gXjn7ar0C2mOvujAdKfQKgAABB_AeyBA6EEWgPyreI4gjjq1g4oZjx-4ElICA0ZyNJoXN8XksUdKnHIIQd03IyVGFHk7k6uXbzWj-nJbLrDXLN5MZHAPdCs1pkUDha41z7bg3z3vA1j0H2mF46s6HHoqLM2XUty8sCd52c6s6OVK9KAyZDYbOLIjYbNfIM_Xe7hBPBGj-7-IS3XtMIgk0uNeWW1dXsbDGRzBaXEliduztNrW38FSoM3Yp-n7EKZMe3vPQm6tfgpeWGSWQ1tfz1USlcxARyf19bTlWwsiPOXcetuaOWZqtI43pYPPmar3pCltdWqB4lai_Q104MuQiDDuGbwBIsOuwi7Dz7DkueVJ9OC6_BKK4N7YCTR6jo-mgi_n6irykdA4uaSHbt184z2jPUhubhqyOlQax3mHt12G-mYnhsqA7tPj8bRUW2Rpx2ZuGHp19l6azzKsGX7j153J4z46huf8ShgeRhH-9QmqjiIiFTGUsO5dbk1Tu0yViFJBRoTsgVJwOVhw97odaKBLBBM89beAOMXBL9d-GXH532jxxogw7rUAMLa1us1c2GEd2YgMbWCyE8Hz-Pz4fmXvpyNv1jp98Vk-HBfh_XLGFy0JuVL9qkIfTivftAfbR4QG7AeiK3859SnLW_q0GslwVkxU5AiqzdP88o10zNmhLC6iUgyMh7J4oQuntXRkebmNvr-40UD6eWlxDiI49__waKD3pEzGVdJRqfaCpGHL-ii6iJmtrwH6gvmFbioS8mDL2Cd5iKbA8clu7lrr3I9Syxcan-44wMU5sBDvWbuqx-ibztyawInEcGXOIdkHkqjnrGD8unq1Y33W2P02ouJY7PZtVvcUrOwFrCZ2nyl6yU8bpnEmWOkHpOoHgM9d_wa8kgIfRyjPn6eIyyVU_WR5hW4peWZXLOIl7IKzj7BVCkF_0Cz6QM7J4qhw1Z56hvwE_fpYLKheommM6nKeUTsjctj9094TsVD3eGnV-fft22CIUDexTwmR2p-xrhL0u2U0dlsY0IxKB9E2oF0pI1wQC7YnyEG9pCIbDyYE7WiA9NW5PKwvP19OWHgphEJPoEwjQXWDuLmcwFAVnjY9QZT4Ge2klSWjwd5HgjMYdVKL2HQbe4Ub0gZgkpqzXHz5UHKAfKU6qQ93vYnB-SJ93QXUxWTX2zWyTtskqU-3rXNsIo6Z-ZCIevmqDnJ8cAnO2DjoTCym1cWXaRNQjbV19S6m9uPHuE-QeSs4hTmMvTtRluLbxW2PsEp755kcF_G8EKtcFbULYihQJ7jYu4NCkpOu1Q9tcwWBt5EXe6yMT4QSBaff06yUEKaF6Zef8OhUcVciG1EmCwsjeDYC_9BAgy_rNb9DQ3IzQI2niboOzpcwq9YRWnMiQKvD0n6ntZsKQ=="}
+Tool:
+```yaml
+id: call_5acb2b0e4233414abe9928a439632e1b
+tool: ast_edit
+arguments:
+  replace:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+    id: STygGA|1EkhZR
+    source: |-
+      #[cfg(test)]
+      #[path = "test/root.rs"]
+      mod tests;
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+    id: m8ayU4|KQxeDg
+    source: |-
+      use crate::emit::imports::gate_attribute;
+      use crate::emit::layout::Layout;
+      use crate::error::{Error, Result};
+      use crate::ir::{ObjectKind, Project, RootExport};
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+    id: 7D0kp8|ftDCMd
+    source: |-
+      #[cfg(test)]
+      #[path = "test/tree.rs"]
+      mod tests;
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+    id: AEBNv6|x2ksU1
+    source: |-
+      #[cfg(test)]
+      #[path = "test/project.rs"]
+      mod tests;
+  insert:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    id: impl_Layout.with_exports
+    position: before
+    source: |
+      #[cfg(test)]
+      pub fn new(table: &ObjectTable, gates: &BTreeMap<String, String>) -> Self {
+          Self::with_exports(table, gates, &[])
+      }
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+    id: claim
+    position: before
+    source: |
+      fn member_exposure(vis: &Visibility, fallback: Exposure, preserve_public: bool) -> Exposure {
+          if preserve_public && matches!(vis, Visibility::Public(_)) {
+              Exposure::Public
+          } else {
+              fallback
+          }
+      }
+  edit_block:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    id: GDfPov|G1VZi
+    old_text: "ObjectTable, Scope"
+    new_text: "ObjectTable, RootExport, Scope"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+    id: b2q2CR|jvuhLd
+    old_text: "cargo_source, lib_source,"
+    new_text: "cargo_source, invalid_export, lib_source,"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+    id: validate_exports
+    old_text: ObjectKind::Macro | ObjectKind::Impl | ObjectKind::Method
+    new_text: ObjectKind::Macro | ObjectKind::Impl
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+    id: BO1Qp5|CucXWG
+    old_text: use crate::parser::files::source_files;
+    new_text: |-
+      use crate::parser::facade::{root_exports, Sources};
+      use crate::parser::files::source_files;
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+    id: cYxLWm|UBWMi5
+    old_text: "ItemTrait, Visibility};"
+    new_text: |-
+      ItemTrait, Type, Visibility};
+      use crate::ir::RootExport;
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+    id: visibility_edits
+    old_text: "source: &Source, exposure: Exposure)"
+    new_text: "source: &Source, exposure: Exposure, exports: &[RootExport])"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+    id: visibility_edits
+    old_text: "item_edits(item, source, own, &mut edits);"
+    new_text: "item_edits(item, source, own, exports, &mut edits);"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+    id: item_edits
+    old_text: "own: Exposure, out: &mut Vec<Edit>)"
+    new_text: "own: Exposure, exports: &[RootExport], out: &mut Vec<Edit>)"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+    id: item_edits
+    old_text: "source, fields, out);"
+    new_text: "source, fields, own == Exposure::Public, out);"
+    replaceAll: true
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+    id: item_edits
+    old_text: |-
+      for member in &i.items {
+                      member_edits(member, source, own, out);
+    new_text: |-
+      let preserve_public = match i.self_ty.as_ref() {
+                      Type::Path(ty) if ty.qself.is_none() => ty.path.segments.last().is_some_and(|segment| {
+                          exports.iter().any(|export| segment.ident == export.target.as_str())
+                      }),
+                      _ => false,
+                  };
+                  for member in &i.items {
+                      member_edits(member, source, own, preserve_public, out);
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+    id: field_edits
+    old_text: "wanted: Exposure,"
+    new_text: |-
+      wanted: Exposure,
+          preserve_public: bool,
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+    id: field_edits
+    old_text: "claim(&field.vis, anchor, source, wanted, out);"
+    new_text: "claim(&field.vis, anchor, source, member_exposure(&field.vis, wanted, preserve_public), out);"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+    id: member_edits
+    old_text: "wanted: Exposure,"
+    new_text: |-
+      wanted: Exposure,
+          preserve_public: bool,
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+    id: member_edits
+    old_text: "claim(&f.vis, anchor, source, wanted, out);"
+    new_text: "claim(&f.vis, anchor, source, member_exposure(&f.vis, wanted, preserve_public), out);"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+    id: member_edits
+    old_text: "claim(&c.vis, anchor, source, wanted, out);"
+    new_text: "claim(&c.vis, anchor, source, member_exposure(&c.vis, wanted, preserve_public), out);"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+    id: member_edits
+    old_text: "claim(&t.vis, anchor, source, wanted, out);"
+    new_text: "claim(&t.vis, anchor, source, member_exposure(&t.vis, wanted, preserve_public), out);"
+  reason: "Ich erhalte bereits öffentliche Felder und inherent Member exportierter Typen, ohne private Member öffentlich zu machen."
+```
+/call call_5acb2b0e4233414abe9928a439632e1b
+ToolResult:
+```yaml
+id: call_5acb2b0e4233414abe9928a439632e1b
+result:
+  insert:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      id: impl_Layout.with_exports
+      inserted: 1
+      ids:
+      - impl_Layout.new
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+      id: claim
+      inserted: 1
+      ids:
+      - member_exposure
+  replace:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+      id: STygGA|1EkhZR
+      new_id: d1AbVT|7v6zQo
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+      id: m8ayU4|KQxeDg
+      new_id: zeaeDT|kSON2V
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      id: 7D0kp8|ftDCMd
+      new_id: dM8LnU|SR2M9J
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+      id: AEBNv6|x2ksU1
+      new_id: kQrRGY|hxuiDV
+  edit_block:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      id: GDfPov|G1VZi
+      new_id: sHV3wx|PeDTys
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      id: b2q2CR|jvuhLd
+      new_id: b2q2CR|8yJAab
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      id: validate_exports
+      new_id: validate_exports
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/project.rs
+      id: BO1Qp5|CucXWG
+      new_id: BO1Qp5|hirwJQ
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+      id: cYxLWm|UBWMi5
+      new_id: cYxLWm|xtMb9c
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+      id: visibility_edits
+      new_id: visibility_edits
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+      id: visibility_edits
+      new_id: visibility_edits
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+      id: item_edits
+      new_id: item_edits
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+      id: item_edits
+      new_id: item_edits
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+      id: item_edits
+      new_id: item_edits
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+      id: field_edits
+      new_id: field_edits
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+      id: field_edits
+      new_id: field_edits
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+      id: member_edits
+      new_id: member_edits
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+      id: member_edits
+      new_id: member_edits
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+      id: member_edits
+      new_id: member_edits
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+      id: member_edits
+      new_id: member_edits
+```
+Result Stats: id=1569547076, total: 69972, in: 3043, out: 241, reason: 34, read: 66688, total: 0
+Thinking:
+**Testing fold behavior**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c83a6101087d2b0068bd8b5663824","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIOqj7XsO8firAa8vvDpk8pYJHV219xJsiGmscaZBxFVurku9uzv8YfXTyHVDmg6Kzfbn8B-mnrJszPbpZeBXUO9OCpWkR3vgo5YhYTTuQW91aY96CEX15X1gXadPZZMsflcCxsCdPJ97o1bZdXVYolUD8QUAT5oA0z-ecOQ3yGElqPNRn64yiJ3igFy97QsRA1G4EwCjEHVHrwVMoqmWfnrvtmDe6iUSLas2IRg1elwiTOKT4Y6u9zT1bEoIqzVdPBl7S6b64DP-gfoadia0sr5mivQtABD2aoYeg1anfYVeLg82GJJkHVLHah9AnvIhZyaXEKvnNaP9H1g1KEUmp5SkIrWMbZRXTberBIE74y0vJLqYYoU3XutU-JzbdEvrddKmCJ3ciVQbvBzcTIzXDBPo_St6QvzUoQIL7S4edAcOn4jilJ1pdXweuBE1nYVl6PERGWXmhlTK4l7XQ3nVlxa7qAvkpL9XyptvoogEENTPHrlOzhfGGXL0BaVT53ZFCTvJTlkXFDDwguBcze69nzVrMTnolwNnRXrBD2vcsXoAR0ZQXwscLLTUPtHf7S6M4GT2HAKDzaRv86aDrZNqYAYBsw3mt1dn4IirpbncX90TeIp1-Lvpmu2dOTShE3ew7a0yQ0BPJzFbRnfkVOWFqALEFDpzQK7JlS2elUkjD7mv0K8zrlXkhsU3fvt6HcOaJmv7Xmqj1yuB7DIN5bqv8W3DZrY7NN1RU4SkFh6KNJY0NWWkMFL3oMOiNf3L96DKH-5-YmGIuhtb58-GjU2rOK_0VJwu0KuS3evPVK5X89W2fvianIDg29h4Ba3q9FazkQCwBGpnfghuZ-ZHo-YTjpa7VB35NaemLv5wgBwmM0LA01TZOzjn4PyTgEWviH5TcZeSYiJ0-ZEDr5uuaaLC8mfZpPyeGzwxpK4b3exn5SqtqNeMneWGOHY9kVL_i76oxD-DVDw5Cm_Hy9AMXK7Bj7-AxpR2Toa4H87OfjEce16s5osgZT50_s8cOIr5ciqQ546_Cw5segDtn4kSuZxD86C4CXrxwALPXatw7lDDh56n63eKOjzaaBqf9-ixPl0mtDWIwKrjROj0w9INvLfEnXwvLixpBE9ZpORYr5nNFq4OP0-ZaNcjr2fXP7s_rw3LHkunmEKRAIdFrQ0q6GiHHAHX46_udKufOHnRa9Bp8MmYcTEDbGT4XrW0wKkJghEykJYNiRtH1J_Yw9lu6zsPbd0exJgvwvnbxHX7HjULKyNNPfwVmw7tbJM822kAtZ2-jwiDiKNAnKNHDm5lok45Iblfd8H7prLFFrHb-sN5Mbke-pN2w-k2_Bd0Gdoy_RleqCagPVSIUWgCwOAEbYsf4QB-hXwjuDZ5GE2RWROTG955QND5cjhV3c1TCN7ABn19wNYmjwV-R8Z5W2uMeaG1l1yubtRRi2yujzptrl40H4GleQRZFbDGs3DYONBP_GHjgf0EXPC1B5V9Ixy5-mporiwq7RKT80b_CCnngyDVCJgxpl_lKBU5jEAM7qZqQyztpwfriVAkxNjLwntzku0Qm30eFT_0ntt12YMgYBJsU753Ff0f0u6kCHdfuMAaWFNFb0pQYaTr0nXDW9zjLF5vnNrDa0gc-AoTtGRruE2WsuabMJZQ8UQWxutPpgzdT8pwRDKJm1w3mqjwszumiYz2c4hwuDfZdfyLNB86H7KV6fmBIBjOMVg3s3OqdLyQQ649LqLsk9LxmBmF6-ShyTKdbuSngL9xaeH6SsHzhbfw7qCt2sTLhUONKNc3tUthS5Vb2XuYlRJDAIxz4P6w-QVfri3cEBPRF-HZ9urGYQ9IxO9SRgg7A-iD7YvIEtxftCDix0syrEzoK6u21kEK6DcLXW_D5u_rOG9yqB83T0PtPVtgFPMQF9xZwx6I0O-HPKfE_IH-hVEbsVRPmmqFlLRYlXb551SU393guq0b7gMfvNk9boBamcJMbhFEHFn090frzmmP1IMllnzF3LH8HCGyFBdFbdcgxlh1xS1I_Qstwys--5ZW6ou1Vti1_VgfCN6IJzipVV8FJhEWckZSEYmzu_iLHZUATCAioFu5HJ3csZ3y1IijZJEkYjPAy3CboEMiqv6_OEK0catRiJ8y2NF--97K5aKc-rPMfTPHmdlBoCnXSkCUsCoyW-fS6598H2x84aMRPwYzA2K_DHMzkhoyCMCgwsjRfhoNmYiLwD6svCiU6zcpldvGLgTe7B0i6FuIASfCzZkPaSzf_QrbjVrwPQLl_mft8t9dYpHOm-OB--BnKTz72d1JRbtxUgZuelReUBOgl_I2d2URRoX-pMcBkQrXI-42ofz1Ir2IWu--f1Jj9uXTktXBO2Ma-xKXQs2pPfBLnGLx_UDP7X8qodWjqrzst__ge4-fRfrjhJJuyL6iHhkLwDuHVMx5yb5JOxsAuYP2Ct-A1_KcQQepHPzuULQQKLCDlbAuUIf9putzsE59NbsaxtgFMgk0VpIztRJkMcDoHcuM2ztf1faPoT9MT3d7E8fLdi9Uycv39mHJzWDSVX0J5RHV5wKsBMTHmhcxXI20vk6Veuo-gBTLCebjLj1LaDXkRSOTbJYBb0Bn_08fnof9lurBgjypp4-hdvL1WHJWZfAfSrZv9wlsZ9InmbT929skPEJGese7P6Do3Ii-DKf9R9EQ6oTIMyEZy7CtyiPasfxOMCunE4J80trwT5Gre74Wq4og1RsMQo_ty1Rqu48ikCzH8T40Qyx__T_IqnJRUyQGup1gBwD6LoVsobBzT6ZUOu7zDI5IAvBGD-kGar-zQzPIhhuHv86LW4q4Ua5z8F1iARQE77zq-WHi-Yfga6jQ1KQYJuuM6evk6rstfdM2iz0ZAVOTf7POmr5dIISJB_a54VwEiastM6_C0mGvQYFQQ4mxYsQ27o6JNMxBW0qb40f1fZeIDj0HZMKOf6IluEnp-Yji_sADR4RAj86SEGsnRoGh-Fm_IMZonzLhFvcEHQjW24UHRHaUKy_eYrZotAZAGZwqK8S50oNSy0YsaG0xwJepay81Bwvoh6OJKZ9N00SnMGE1fKNtwo0gqSTOFEjYPlcYYavWPX-46MnVqYVXNMQqZJv0MDnAaeYQFQnpp7E8CGoe8zAKOH2j_8DUyZr1SfVizwwHK0IHqOGUzosl-ymdqke8i-tmx5-Bd8UQR9wsijVbuZ8XnQYwCFdT3wgjaT1MgDziL4kVHKjqJyHDkh5Z5ZG2JWZoDBmNd8ZprfVnd3bM1gnXeaHkoAa9dL6F_AL8HXmWYAaXONQhx_u7Bt797sY8Vw40fuEi196-aL8KYk7bjKAycz5EvkSHUbkD3JNNG_yKUGseJdNj9rQxdGk4gB7DdEXdqZGidr0h5aXxJO7vxkzb6KWrLYx__wrGgH4tNRI8u3Xi0PigZ3WL1WSIj9Uj4W1OIp7rNFi2d51uXZRuCl33N0a0K9C5x_dt___Cyo38LRxty0hPPV3LotwY6k_f_i1k_dYBypC-byhacso0UT2bm4sUoObs9C1fmwYuI2ySJBNFoVl19_vQfGwbliGas8XS1gxQ2tidprylQqOq-IT373nvpuE0mlgut6aoKYlGWf4fwjuLRzBEWEWdlloDMNd5IYinb4VDX0PaAryt_PcV_xFu875IElgtraJ71kI_HZuzLpYPqyWEszUsnYRr0tTJZMJiVz9Boma0CoSMpAgkU1F_C66W_KF4AkDnDLR-X3Jfibl2BsZq5ZOBmddNAFKa1sVTnF_FJ4d4kbh-dpbZz7XLv_kzLwn1mkg2vSzETabRgcOtJ8jkn2h9EARrcVcT1C4xophkKs9W9qK3DhOcbt6vBjBgeVfS5uoXbES5HHXjXEWY4GJxqteyjG4gTTKn6wEPLVkdleAGPXQ3g3azZ-Dx0cUmYH5DnojtS3xu0AxP8G3y_-3TtgzfsSClYS95ygm6AcaGS-4PKLlqIDlkB1KMK6OMScEtwfcKu3RRK_DJSy-HVI0pc_ERzmEm2Zx6q0ypsxYjovC-VPZm8-225RjmeXUS5o8a1qPbTwnR9j8YaHMW-6q1fiwm8SIGbrocDEHaD1FonAmrt0XsidIlEMrrp8rPpRsoRfBofWYqAF4UpxIce3_K6n2JrdG6zggFMWCrnlicLFpspum9QLPuC9hRdqQhjKUxI3PciZepkomUHigfcZYz86h_Nnl4dnSqGlbLJZ3fNUwtmtw4Q-xg7JiIMwB-7DAI9bXk0lyOh2gQtSY2qdWJ9YS0xLPwxMmIyNlbEZajgncTJ8Pi2DUjdXvQ4Y2emuGjwydJkPsZ9UxOFr8JVastr8rRnxnhEyUTKzS0wSYIg-q3VfQmcKG4S0T9d9iPBVB5KchcwKOCepsGrivSmjCQws9GDnHn8KSCXqXYiOppgtMiLQO56gITbtMkC60Usyn8i0GF1IxJU8k4lP2UK3o9eiUWlJBfn6blzCJpkd7bYG7WqfmbrwMzpq1V9hWDPeykzGLWzGse_5PbmB8A6x-1omjIgHzllfku2GwzQKmrEsYp8jOOgHVxBGCuoQspf4-HwDG7K9PMoYA9GQrxA=="}
+Tool:
+```yaml
+id: call_7f9fd57216794b57b4b53d66b0b6b4a0
+tool: ast_retrieve
+arguments:
+  outline:
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/test/hosting.rs
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/tree.rs
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/fold.rs
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/render.rs
+    ids:
+    - rendered_demo_project_compiles_and_behaves_like_the_original
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/visibility.rs
+    ids:
+    - expose
+  reason: "Ich lokalisiere die vorhandenen Testfälle für Binär-Rendering, Folding und das Anpassen der Fixtures an die flache Fassade."
+```
+/call call_7f9fd57216794b57b4b53d66b0b6b4a0
+ToolResult:
+```yaml
+id: call_7f9fd57216794b57b4b53d66b0b6b4a0
+result:
+  outline:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/test/hosting.rs
+      nodes:
+      - id: LwlKpn|JFVpeI
+        excert: use super::*;
+      - id: table
+        excert: "fn table(entries: &[(&str, ObjectKind, &str, &[&str])]) -> ObjectTable {"
+      - id: gates
+        excert: "fn gates(entries: &[(&str, &str)]) -> BTreeMap<String, String> {"
+      - id: group_of
+        excert: "fn group_of<'a>(hosting: &'a Hosting, test: &str) -> Option<&'a TestGroup> {"
+      - id: names
+        excert: "fn names(items: &[&str]) -> BTreeSet<String> {"
+      - id: gates_requiring_test_are_recognized
+        excert: "fn gates_requiring_test_are_recognized() {"
+      - id: test_attributes_are_recognized
+        excert: "fn test_attributes_are_recognized() {"
+      - id: a_test_forms_a_group_with_the_objects_it_uses
+        excert: "fn a_test_forms_a_group_with_the_objects_it_uses() {"
+      - id: tests_using_the_same_object_stay_in_separate_groups
+        excert: "fn tests_using_the_same_object_stay_in_separate_groups() {"
+      - id: unrelated_dependencies_stay_unlinked
+        excert: "fn unrelated_dependencies_stay_unlinked() {"
+      - id: helpers_and_their_users_form_one_group
+        excert: "fn helpers_and_their_users_form_one_group() {"
+      - id: gated_objects_used_by_regular_code_are_not_tests
+        excert: "fn gated_objects_used_by_regular_code_are_not_tests() {"
+      - id: tests_without_dependencies_still_form_a_group
+        excert: "fn tests_without_dependencies_still_form_a_group() {"
+      - id: macro_uses_are_recorded_without_linking_them_to_other_objects
+        excert: "fn macro_uses_are_recorded_without_linking_them_to_other_objects() {"
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/tree.rs
+      nodes:
+      - id: lY5G43|dqesDt
+        excert: use super::*;
+      - id: EiLFvW|nTEilo
+        excert: "const BETA: &str = \"//\\n//\\n//\\n//\\n//\\n//\\n//\\n//\\n//\\nstruct Beta;\";"
+      - id: scratch
+        excert: "fn scratch(name: &str) -> PathBuf {"
+      - id: sample
+        excert: "fn sample() -> Project {"
+      - id: every_object_gets_a_module_file_in_its_layer
+        excert: "fn every_object_gets_a_module_file_in_its_layer() {"
+      - id: directories_only_declare_their_children
+        excert: "fn directories_only_declare_their_children() {"
+      - id: hosted_tests_land_in_their_own_file_below_the_test_folder_of_their_module
+        excert: "fn hosted_tests_land_in_their_own_file_below_the_test_folder_of_their_module() {"
+      - id: small_exclusive_objects_share_the_module_of_their_user
+        excert: "fn small_exclusive_objects_share_the_module_of_their_user() {"
+      - id: find
+        excert: "fn find(dir: &Path, name: &str) -> Option<PathBuf> {"
+      - id: with_objects
+        excert: "fn with_objects(     objects: &[(&str, ObjectKind, &str, &[&str])],     members…"
+      - id: method_visibility_follows_the_incoming_edges
+        excert: "fn method_visibility_follows_the_incoming_edges() {"
+      - id: trait_impl_members_are_rendered_as_one_block
+        excert: "fn trait_impl_members_are_rendered_as_one_block() {"
+      - id: modules_without_tests_have_no_test_folder
+        excert: "fn modules_without_tests_have_no_test_folder() {"
+      - id: root_files_are_written
+        excert: "fn root_files_are_written() {"
+      - id: libraries_without_entry_point_have_no_main_file
+        excert: "fn libraries_without_entry_point_have_no_main_file() {"
+      - id: a_foreign_non_empty_directory_is_refused
+        excert: "fn a_foreign_non_empty_directory_is_refused() {"
+      - id: an_existing_empty_directory_is_accepted
+        excert: "fn an_existing_empty_directory_is_accepted() {"
+      - id: a_generated_directory_is_regenerated_without_stale_modules
+        excert: "fn a_generated_directory_is_regenerated_without_stale_modules() {"
+      - id: sources_only_requires_an_existing_manifest
+        excert: "fn sources_only_requires_an_existing_manifest() {"
+      - id: sources_only_replaces_src_and_keeps_everything_else
+        excert: "fn sources_only_replaces_src_and_keeps_everything_else() {"
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/fold.rs
+      nodes:
+      - id: tJMAXz|pnaAwL
+        excert: use super::*;
+      - id: object
+        excert: "fn object(name: &str, kind: ObjectKind, body: &str, dependencies: &[&str]) -> O…"
+      - id: project
+        excert: "fn project(objects: Vec<Object>) -> Project {"
+      - id: pair
+        excert: "fn pair() -> Vec<Object> {"
+      - id: folded_names
+        excert: "fn folded_names(folded: &Folded) -> Vec<String> {"
+      - id: fold_default
+        excert: "fn fold_default(project: &Project) -> Folded {"
+      - id: the_limit_decides_which_objects_are_merged
+        excert: "fn the_limit_decides_which_objects_are_merged() {"
+      - id: small_exclusive_objects_are_merged_into_their_user
+        excert: "fn small_exclusive_objects_are_merged_into_their_user() {"
+      - id: members_and_impl_blocks_stay_separate
+        excert: "fn members_and_impl_blocks_stay_separate() {"
+      - id: objects_with_several_users_stay_separate
+        excert: "fn objects_with_several_users_stay_separate() {"
+      - id: objects_of_ten_lines_or_more_stay_separate
+        excert: "fn objects_of_ten_lines_or_more_stay_separate() {"
+      - id: public_objects_stay_separate
+        excert: "fn public_objects_stay_separate() {"
+      - id: stays_separate
+        excert: "fn stays_separate(candidate: Object, gate: Option<&str>) {"
+      - id: macros_stay_separate
+        excert: "fn macros_stay_separate() {"
+      - id: the_entry_point_stays_separate
+        excert: "fn the_entry_point_stays_separate() {"
+      - id: gated_objects_stay_separate
+        excert: "fn gated_objects_stay_separate() {"
+      - id: macros_never_host_other_objects
+        excert: "fn macros_never_host_other_objects() {"
+      - id: tests_are_neither_merged_nor_hosts
+        excert: "fn tests_are_neither_merged_nor_hosts() {"
+      - id: alias_targets_stay_separate
+        excert: "fn alias_targets_stay_separate() {"
+      - id: chains_are_merged_into_the_last_user
+        excert: "fn chains_are_merged_into_the_last_user() {"
+      - id: objects_that_only_use_each_other_keep_one_module
+        excert: "fn objects_that_only_use_each_other_keep_one_module() {"
+      - id: dependencies_of_merged_objects_move_to_their_user
+        excert: "fn dependencies_of_merged_objects_move_to_their_user() {"
+      - id: imports_that_clash_with_merged_names_prevent_the_merge
+        excert: "fn imports_that_clash_with_merged_names_prevent_the_merge() {"
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/render.rs
+      nodes:
+      - id: rendered_demo_project_compiles_and_behaves_like_the_original
+        type: ItemFn
+        code: |
+          #[test]
+          fn rendered_demo_project_compiles_and_behaves_like_the_original() {
+              let project = fresh("demo-in");
+              let output = fresh("demo-out").join("crate");
+              demo_project(&project);
+              render(&project, &output, Some(&demo_edges()));
+              let run = cargo(&["run", "--quiet"], &output);
+              let stderr = String::from_utf8_lossy(&run.stderr).into_owned();
+              assert!(run.status.success(), "generated crate failed: {stderr}");
+              assert_eq!(String::from_utf8(run.stdout).unwrap(), "tri:3 total=6\n1\n");
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/visibility.rs
+      nodes:
+      - id: expose
+        type: ItemFn
+        code: |
+          fn expose(source: &str, exposure: Exposure) -> String {
+              let file = syn::parse_file(source).unwrap();
+              apply_edits(source, visibility_edits(&file, &Source::new(source), exposure))
+          }
+```
+Result Stats: id=1992103946, total: 74207, in: 2444, out: 2259, reason: 130, read: 69504, total: 0
+Thinking:
+**Preparing synthetic facade tests**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c83ad557487d2ac0605141439c911","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIO09mlSMFWKogdTF-YJDQk_H9TfPyysTqoqUq1ycKqBRhdVX5ohTmEyQFLuEHUp_ZJkVR5-LK1QdqGtOMe7d-zXnPwXVTJE8SgGSiNHu1PQQoSTo2gUSS5Kv5UAGDmFXLUYtOX1TWHTIx0KMNc72jkbG3n05HkcMyCV3f8ArV39YG1swABFTgdGxXcUjtPWZlHxtKre8neqGYrVbPGYDTO8JitCbK5hyNP82iRK4UmVzvcC4iMjQGWT3wlnpj0iLbMA5I5tekmwoE-QJmzHLx5w25r8Wd_SrWwr7-6DZ4BNmksObnQQW725nY4BUKHFeBeVu2kmS4AR8b3RggDzRpXaiFs9aK5cHdkmMUAdXFFmQSBHMvAqw3ZTqyik8QW88iTXmGpj6ghlN6Nx6FRoPkXB2VZBuMR-WFUJKZNbHeQwpHySnbkbDTEVdb0Y45hUsojA7MhCdDINFNn2pxWTNvT1qXjt_G9Fy5tFV-O-WIdcSLmrrzAULZw2C-FrjtmNwCKlVptoexJFkV4eL-ncU1kjHJcf0HWfumLB2Ua4AzjI2-KEycsg4mKV54RVLBKiKi7bS9CAi6KgkDDuO48cUrZx2MYcFmXGsDrtsJGC1dkZCBUbFEMQR4s9feo_CKt6wBSnnj5vwsfEoxtx5iqWVKIUlSjNVruG6AGT0JewDaVoVvJDXMEkmE50HQi0oikWu7MlslZAdahETmjkXlEUUitmN8Glp7UxptCqUDekofh7u91WNpkJ03vhqRr2qA36-StOpAjlB3lkMuuCgKQiR3cWQE7kM1B3JFfsP_xLYSAAa6WoLyBaIDxRx_Is0WA5fj7oEYZDgS62Fe4C7NPIzrvuMx_ZxRbBaIRm3yNxtGV0ajQhlAWqm8EBu_pCkD8J3sIHnUAGbzh8ImYKgjDDXbKIGWNyX5zEmYyku732H_sicrz5papf8Vh8gI7c5IF4zyqyUnrY2djlZ0UKL0ZfG4xOMNCB-tdeDyGsnE_gFtASGT8ea85L5lpxKgAy7qaMlu19O-o_1xxiz8ezp-fL6-156K2T2HzUM2iita1yb1D7OkM6tl22Kvxyv6-RScw2GcL4q75nBLg2Ib4KSAKnBoAmxGfcN2s4NALJ_mSU4uUndtqQnvVrfvSZQZcm2UZrkLlYBnXPvyKEYz-VQZxmqffyBDxiZme0_BK7O0NvDVctC-wbVeqvJ9Jvcnr2SDzqWNlG0ZAIPj15eM8KhSl7lBd4IIkLDIeieku8W5NJsFpNICkr-K6DEdqKys8Wf-4LwJYv-8B_c3X9J0G9f8sYuoqqPVVyQhngTWrr5OCFnLgKFXVdHulmTWSSfZzVglAIzTY38Z67pteEnbN24TFPSxf1Guhs_eBxBI2hwO_cjA_DV0hUtQeD-pM7P8zUTvyrK-a2G2o07zUs3p0pTEmMK2WzNOdqfeqLgqGl7IqwcDbmgLD54UqYiibNjX_As-M_-_fhifpj16jBQREn837bIsSKfjJsPVyJ_VSUGg8OGU6n-hnBEgm_d2LpkiglFJ0qj68bfKYYRvYWKCxyH0wc6VtDRsNAWo71MsnNmv_pIHE34qzSqIWORjrSD-7K57E2Fa8pEXi7fPw0q3I65Ha2ox0i2JcsEXJqRb2_C4JZsJaTZakmRRJtg0ZdJ1TpXSy7N6gfC7RcnE6oJnD0Dy58WGK83S1ZnCXl9uUM848OcvvJvyi27PykZbzwOGAfaA_c1HYTIwPNDL-_DxrD177f3tOIGP_eJ08h0RKb8Jz4TcrZFjuWiGhIkwH5K8Vd7cYSs549PGt05AYuFSNDywGAeE__VS15k7N82Iorn9y4YICQ5Wn4caU9_oLETpV8fbZeQJ9pYmjOVW-fQlbWiGRYLSP9QOrEGBA7CY6XmxnaiKs89hWFeHOfk5TwYjadkh6p7hjmUQaokZYEa5KJw7PBxwewkZ1cn67AuvNgkmPgmEFFxHJ28xO8uROXlM1gtaYqLFGjuXOg-3PSsLgKxqCseyOHJ2gwvKx9TafDNxoBI7ACgD8syLrkIrb5-IWHsoFAsb2yfItnctABvuWbbLMzZv1mAxjIBh-OTCLAbAD0TZPQiddX7w3b7MsgJkTw8cOtOX--GaPZ6gYVinuHklioSVaZ2ggSIQcizXMa-J8EgtzsS8BSFmlhnU6sVeibXk2k3GzE7bcJ5mnm02lA0J03rpA57wSnSf0lRHHE_fAhuu4uYEJB_QEyBoLwJju4B4u_Wi08M_vCp0eEdB_0flLd43-xsCs_BZTdoPuwuNU41nh0QJWtQOR6dkZaB0hkNv6Y3msYMwGH_WynUrJx-dM5veNvSF8Vk1OENxlGiBfeeVUivBM_ElgVXXEx31wD6V4aIDHutmzutXEDQ7iIoK6LvNOHoGgpoJLzJFgnnJt2lA_1CoO4NrWVkok5paJBcjsKx8OJBGBmLBkmyASRTxaRWJVishVj_EsZW2Q-yec8fMmjYx5EtHPxGjHOHlflVCggwVOtP6HfB01xds0wwJlXBAguVX1qHyMPmmH7i_xfOklmQOEiFvbGIL0MqikcMgIcdeKYDmIk9IS2LGMCKtXVkVm6JZ767BfY2DOm3xoEXRyyHQU5eVgUAl8WkU9njGayTaX-bkDTY0PHSkH8jL7O7ETwef57YPO_-qt_n9YRmAqAGPZZHagb63SugfZG2Fv5EMHqlcwLFspud1K_NJRfk9XD7l6rXn3pVOl8Ix7r-uGEzBsh-AljbEM-Tr8ibtXhn9CAVdwmfXzrEXnNR6m1Yrwtj-YQovnOKhqGOIunvWbzH3u_T0Mj01RNVpaIqXGBycqYdL39cJKC1oVa4N09YmlSFiP2KbnR2YwpxcyKXCsnXl83G8yY5A_EwQ0juozzyIn6YL97BLdyBK61fcM1fCTAJHmZG25Fx_q65MTq7VrHpF6bEFQ0fFEVTQq6S-33yTePJ5zxjJCmRR8F3Qy9IFcIN5_qUFHtbqRTk4CwmhaHDmkzkwSLoM0vB_IxAfWKUupf3GcMlSffpfs7Rl5q5HcOqlEgILhk3zbVtA4ihqdHKMnlgSX8GGWvv_gdG_o-CriRqbleXreD-P-XTITQrfE6nth1PJeNhQBSB0COmMOAtXxppghKn0vYvFnYV1ySGbTRsva875LFfQ9VF1X-CHnmVP9BqiZP4eOphFsK2ryUDX5ej41paPJjYYLhYWovp-eOsEBOi5lPWYfKKePFXwKoV9TGa1230orPxo7SRjlMJdQ0DN_tknJObAcDQi0SIjdsXELVa2vMgYjJA_A4SKaxYBbwGlLblrbuygNRhtb3NYaqmRScYmdUdJj9whkYGeJnCTEbh0PXUdpatrxJm-xAXfZeIsODuTtqrgtS-w3-BpAz1l37YeL_eBCEV0VBtQj4hAnLjt_SQ50tlHm4xJ_4w3OK-xRxwRkwaxUhLmUgMvr_63fd7XiHr_4X8gl2yTdvds0Igy4eIqDPYlqcpHTi52o9DTYuQwTET_ZDsCHyolMCIZb5hXebvM_OkwUKQtp-b6S8wgca7RypTkbwWmDTouhfTnUbGHgFf8QB9T0PA2DyHBjzbj_FCKGbySoxhSvK4rhprQhwpUbR7HSjGJDOmkCpRi9gzTtwWdieCmAUOFujRMM4UQvzIJxGL9QVZDHBojOb1cjHlcCVkM3DSnkOOFAptFcUjGFqhtPXNDzVXHjMmOUX58ce2H0-yPRW_1Uw1sE0ZN-EBAFRW1VYPS2fi6QRW9ZMa0xFnFlUsI11EOQN8mi4w4m6fsCDIJOT4Ex58lkakGkTM3rhgFY_vpA8B7_D9DTw0pjFu2hAWqtn49nkrLpmoRRdO3mm2H8ZtirT57HemiKUhmJfQYGwPJdq8Ju1ASKq69GCS0KfstI1uYwzr4-91155nCetr_Ch8wekPawrVcegvGEk3u9JS_-QKN-BPU3Dgzoil0o8RtmJK1dxvOBr8UBeBDJidr2XWsyuaoWEJ2aUz0YFYXmQZq8BTqk5jLCAWHoO5zJTbKj8ECnrTOdsYuxHspgOXrP9F0NYfyhdBL62r6cEVN4W38lmtyR9DFIMNdfnyD1mXyjSy2MHo-ywIQpY5Sq8cZii2Ag2pu9kqUqRxaucMBVLpuQ4vJhJBFwhc5ObuWsgOk3Dd4CO6ZOWIR_NZLwNK1issxoChcd0nPO8ncRURIobSHD2XAUikKUUlYauukEquelrgXy43boL915N6t_mTkk7eEAemdi52pFHJyDJXxjfOPj5h_ayQLcYeNqwgVPMh912IlvQinYDJA9mQARHQXbncJWBgCKgJOOqxfTQvI6dDcL_3NZrg6YBJBMFCyDcvrrKud2xdg3EuWJ4Yx9esnbcErsVEmvEITn8i40pxvbP4RVPQog3BlXJ1qOeMdxHOvlJGIyvK75cp2L-6ilZ5Hi7CE3G07PD2Nh9t5WoNI9vFDCo4zISCJRn9vzZRFWmLo9u_n7Qe8hFHNuLRVQzDLf1QuMMReac5cBlTXzl0ke_yxgTbNHrMuy0kOcckjlzdinTU8Ua220Nd1diH4AREKwE1c3-LkDsqrwIVlIN9-v1y7o7VK2QJv0RS5mxhYQ64_827w-T6OS4xy9GThs3rNDS4JSHOz8YU8vI1VASiyjWU8v0Fh-KLAoIyu2U48l11aUW7LH1ofVgGq84bn8cDCW08ooUgkD-c3A1G2dSduDQcRdUmF3kPiKLoY2eXCCiAB_wL8e-sG1UGcCk5bvB-ekvWbPDuyQhtTn4Ag5dK1jiAqvrGBolXVa-xLUPtWfOzL6BEAN5Wo5N7yTgT839Ny9PRp3om48xgp2EZxw-PNEhOW-xrF3T6_pSi-_BZrcuaXFQS1zDPBf4O-Q2IrHIVL31qqagcK5UxhXpyszm0gLQ7_3zQP43xQb7vhWYu52K6yVFrDHVKumkPZUxsVKGJF3esnvUwIMPiClD6h3mbdwz-DRoiiNQHE3fruQoav1Di8Ly1qB_PrWTIV-de7cJjS-ksK9gJesRrc23PhdarkA2h9z_GBhdDy0WTAqLiGOcYaCQoLHDU8eLuNq-TE0IHvaYxX9hfBjun929XM8YaHZYBTsLOpcfz4UsfxgEIqzkyaWschwEe5OkTjhiDTGUZMqBjr63LQX9tJhZ9EWHG6smhRSufspnCbo4jjJ-7H4nz97ergUfzeuHAQOfQktpWtynZdow5reVzYBFd3mXTz1f0rc5m9YVpVYOe2HbX1rboBptB34ey3wwmDC1FcABf5OuU6Ag7NreNnD98YagZlmBkZKcswRFFUCDB5sD2tei7zKmAmdjmCN1EATeen-ZzYeina3f7SoXTsylFCgdc43sB2DTtOF5kbQv3Ris7T7xluiiNvYnoTlSYcrfYw9fWkeuQF6JS0QB4lH6Nb-gSGMQ-lfaaY7Jp2xpFXZZ3sRUkR72svyF_17wiSd47-sb7GA1x-pj-XpmEEySoI626FxGgcd_154yGH8wYspVzyZSV2ThSAu7I7aq6P2XtwV0HLIeeH1RvYn1keo9m5YHGOKqDL6wrYCTyr-8rwIjOSD_-dBRIpcOMRMGp8gNDDyEO84dwzTUnBowayWZCb3NQUvvf_jvj9WbuFgRlFroRmvfgOAakVNwwPzkGzLJh--YGW5LGOvvNTJz5035Cl2pxPw9A7-guYBayeY6vfD2OTj4rIGdJZvTqyi_HvccDqaYfFi_k3_0p4n3abPDXpwE-DioAE-VfKGHhrVtugNflkzovFyaF8BJ8wrdefGwrDvEosQJzRVJY-ENK-c16cR9HQwXuaEkGMdJBRKS9HyLYC0Le2olHX8t-C7kgzp2xBDC3XIbvSyKr5iyGZRegZQrNtLQZls2og=="}
+Tool:
+```yaml
+id: call_7dfae89226c54bfcb527da52c38ef35b
+tool: ast_edit
+arguments:
+  create:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/facade.rs
+    source: |
+      use super::*;
+
+      fn facade(files: &[(&str, &str)]) -> Result<Vec<RootExport>> {
+          let sources = files.iter().map(|(path, text)| {
+              (PathBuf::from(path), (text.to_string(), syn::parse_file(text).unwrap()))
+          }).collect();
+          root_exports(Path::new("src/lib.rs"), &sources)
+      }
+
+      #[test]
+      fn direct_and_grouped_exports_keep_names_and_gates() {
+          let exports = facade(&[
+              ("src/lib.rs", "mod api; pub fn run() {} #[cfg(unix)] pub use crate::api::{Value as Alias, Other};"),
+              ("src/api/mod.rs", "pub struct Value; pub struct Other; pub struct Hidden;"),
+          ]).unwrap();
+          assert_eq!(exports, [
+              RootExport { name: "run".into(), target: "run".into(), gate: None },
+              RootExport { name: "Alias".into(), target: "Value".into(), gate: Some("unix".into()) },
+              RootExport { name: "Other".into(), target: "Other".into(), gate: Some("unix".into()) },
+          ]);
+      }
+
+      #[test]
+      fn a_name_in_another_module_does_not_resolve_a_reexport() {
+          let error = facade(&[("src/lib.rs", "mod api {} mod other { pub struct Value; } pub use api::Value;")]).unwrap_err();
+          assert!(error.to_string().contains("api::Value"));
+      }
+
+      #[test]
+      fn public_module_paths_and_globs_are_rejected() {
+          for text in ["pub mod api {}", "mod api {} pub use api::*;"] {
+              assert!(facade(&[("src/lib.rs", text)]).is_err());
+          }
+      }
+  insert:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/project.rs
+    id: manifest_provides_package_and_dependencies
+    source: |2
+
+      #[test]
+      fn the_configured_library_root_is_read_without_collecting_consumers() {
+          let dir = scratch("configured-root");
+          write(&dir, "Cargo.toml", "[lib]\npath = '.source/facade.rs'\n");
+          write(&dir, "Cargo.toml", "[lib]\npath = \".source/facade.rs\"\n");
+          write(&dir, ".source/facade.rs", "pub fn main() {}");
+          write(&dir, "examples/demo.rs", "fn main() {}");
+          write(&dir, "tests/demo.rs", "fn main() {}");
+          let project = parse_project(&dir).unwrap();
+          assert_eq!(project.root_exports[0].target, "main");
+          assert_eq!(project.binary_entry, None);
+      }
+  replace:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/root.rs
+    id: declared
+    source: |-
+      fn export(name: &str, target: &str, gate: Option<&str>) -> RootExport {
+          RootExport { name: name.into(), target: target.into(), gate: gate.map(String::from) }
+      }
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/root.rs
+    id: lib_adds_the_header_declarations_and_reexports_of_public_objects
+    source: |-
+      #[test]
+      fn lib_adds_the_header_declarations_and_explicit_reexports() {
+          let layout = layout_of(&[("Alpha", ObjectKind::Struct), ("run", ObjectKind::Function)]);
+          let mut project = Project::new("demo".into());
+          project.root_exports = vec![export("Alias", "Alpha", None), export("Alpha", "Alpha", None)];
+          let text = lib_source("pub(crate) mod a;\n", &project, &layout).unwrap();
+          assert_eq!(text, "#![allow(unused_imports)]\n\npub(crate) mod a;\n\npub use crate::a::alpha::Alpha as Alias;\npub use crate::a::alpha::Alpha;\n");
+      }
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/root.rs
+    id: reexports_skip_main_and_type_names_that_equal_a_module
+    source: |-
+      #[test]
+      fn unresolved_export_targets_are_errors() {
+          let layout = layout_of(&[]);
+          let mut project = Project::new("demo".into());
+          project.root_exports.push(export("Alias", "Missing", None));
+          assert_eq!(lib_source("", &project, &layout), Err(Error::InvalidExport { name: "Alias".into(), target: "Missing".into() }));
+      }
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/root.rs
+    id: gates_precede_reexports
+    source: |-
+      #[test]
+      fn target_and_export_gates_are_combined() {
+          let layout = layout_of(&[("Alpha", ObjectKind::Struct)]);
+          let mut project = Project::new("demo".into());
+          project.gates.insert("Alpha".into(), "unix".into());
+          project.root_exports.push(export("Alpha", "Alpha", Some("feature = \"api\"")));
+          let text = lib_source("", &project, &layout).unwrap();
+          assert!(text.contains("#[cfg(all(unix, feature = \"api\"))]\npub use crate::a::alpha::Alpha;"));
+      }
+  edit_block:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/gates.rs
+    id: declared
+    old_text: "declarations(Path::new(file), &ast.items, &mut out);"
+    new_text: "declarations(Path::new(file), &ast.items, &mut out, false);"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/files.rs
+    id: skips_target_and_hidden_directories_but_keeps_test_directories
+    old_text: touch(&dir.join("tests/x.rs"));
+    new_text: |-
+      touch(&dir.join("tests/x.rs"));
+          touch(&dir.join("examples/demo.rs"));
+          touch(&dir.join("src/tests/x.rs"));
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/files.rs
+    id: skips_target_and_hidden_directories_but_keeps_test_directories
+    old_text: "dir.join(\"test/x.rs\"), dir.join(\"tests/x.rs\")"
+    new_text: "dir.join(\"src/tests/x.rs\"), dir.join(\"test/x.rs\")"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/visibility.rs
+    id: expose
+    old_text: "visibility_edits(&file, &Source::new(source), exposure)"
+    new_text: "visibility_edits(&file, &Source::new(source), exposure, &[])"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/tree.rs
+    id: sample
+    old_text: "let objects = ["
+    new_text: |-
+      project.binary_entry = Some("main".into());
+          let objects = [
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/arch.rs
+    id: demo_project
+    old_text: mod mid;\npub mod top;\n
+    new_text: mod mid;\nmod top;\npub use crate::top::top;\n
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/arch.rs
+    id: demo_project
+    old_text: use arch_demo::top::top;
+    new_text: use arch_demo::top;
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/render.rs
+    id: demo_project
+    old_text: pub mod model;\npub mod shapes;
+    new_text: mod model;\nmod shapes;
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/render.rs
+    id: demo_project
+    old_text: pub use model::Shape;\n
+    new_text: "pub use model::Shape;\\npub use shapes::{describe, Kind};\\n"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/render.rs
+    id: demo_project
+    old_text: use demo_app::shapes::describe;
+    new_text: use demo_app::describe;
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/render.rs
+    id: demo_project
+    old_text: demo_app::shapes::Kind::Square
+    new_text: demo_app::Kind::Square
+  reason: Ich ergänze Regressionstests für die Fassade und stelle die vorhandenen Demo-Crates auf explizite Root-Exporte um.
+```
+/call call_7dfae89226c54bfcb527da52c38ef35b
+ToolResult:
+```yaml
+id: call_7dfae89226c54bfcb527da52c38ef35b
+result:
+  create:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/facade.rs
+  insert:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/project.rs
+      id: manifest_provides_package_and_dependencies
+      inserted: 1
+      ids:
+      - the_configured_library_root_is_read_without_collecting_consumers
+  replace:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/root.rs
+      id: declared
+      new_id: export
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/root.rs
+      id: lib_adds_the_header_declarations_and_reexports_of_public_objects
+      new_id: lib_adds_the_header_declarations_and_explicit_reexports
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/root.rs
+      id: reexports_skip_main_and_type_names_that_equal_a_module
+      new_id: unresolved_export_targets_are_errors
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/root.rs
+      id: gates_precede_reexports
+      new_id: target_and_export_gates_are_combined
+  edit_block:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/gates.rs
+      id: declared
+      new_id: declared
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/files.rs
+      id: skips_target_and_hidden_directories_but_keeps_test_directories
+      new_id: skips_target_and_hidden_directories_but_keeps_test_directories
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/files.rs
+      id: skips_target_and_hidden_directories_but_keeps_test_directories
+      new_id: skips_target_and_hidden_directories_but_keeps_test_directories
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/visibility.rs
+      id: expose
+      new_id: expose
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/tree.rs
+      id: sample
+      new_id: sample
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/arch.rs
+      id: demo_project
+      new_id: demo_project
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/arch.rs
+      id: demo_project
+      new_id: demo_project
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/render.rs
+      id: demo_project
+      new_id: demo_project
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/render.rs
+      id: demo_project
+      new_id: demo_project
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/render.rs
+      id: demo_project
+      new_id: demo_project
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/render.rs
+      id: demo_project
+      new_id: demo_project
+```
+Result Stats: id=420712491, total: 75187, in: 864, out: 211, reason: 19, read: 74112, total: 0
+Thinking:
+**Fixing hosting search IDs**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c83e88ff087d2a4fcbafe5cc463d1","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIPtqCaMt9FXyhXrxBA-TB9IN9vAxs3ZQdqNrQ_ycEPLe8sBkVyCRrVhL30gA5oDlhH_esteePj9AQX50Ccm_aQJsIy5NpPqritJDHf888m-OS4ZTXRgQGfAWTtI-FLiXTP56PhozVjPMRBePLCbRc8QPkPhUP85bAxMDeqvpOS1VqDmo3HXsUablluE8-1hA7ZsmrYPZ3JSYRo-wYRX3RCtDE3hfkXSzeDyao2A8415g9kcwBPh4p_c6D1-D2s-kN5vFoVByoLZDdewf_D51mbMYSlxBKuGFDiX8oV26rrUJ_806pBMZZzaUOOYYTr9Qgh9vYCSOz8CFxonGhu9yt9r3Z_DYvJi4v74pgvG_EFZ58jH0jVd4Ez8sbr3oRF0wd9_PlHsHy7_fJpAt4Odrs8iBvXt81dyAGmGap_poRTE7jIc6h9K7Oi0nq-whWb1akzPdbg-Lb9YO3cbww2IVgMAeeyQYwP9_CBaFOAEYriCpg9QqWmYTb6KSerrqhTeQyq9-O_Ay3wdxl2Ys48GaZVMyYdQ__vBb-qzZSAqewAJ4coR1sYbqPNRic21zWd4vEwqz7z3lxGdG_PmhQwUpqQi272_6ZLoMgpwDSTMs4aB9_CZbPLiGxSsTJ82DdnhO2jBT-y24cxPbDM47Qgh3tuF5lagMyMUxy0o0yadEcay8aydUpgKbm1TNyECuCBOB1pcRE-oJDRFycNKE_X_eyYqDv1mhW60-4oNTKQvtFhPwQ85PzfVLknvvc2pkEK5NEEyIYNauuZsS6kXPOSyhXulvg_0ztRR2pmupWsC6hMWeQSKNAJFvF0RxP8QLPQ5KkJPysytTg0sBV2BeosvSj1neWD6qlOYJP3IuI0MpG6iqeFsdYF2dXCaOxH9Udc89OfuOxNiv5ga_ubhwpAlFaJ-zkYwM-o5Fks4VzoinYQcgeRMgIgVpBDl-espmQTykbbfrSXGwO3noC1oWMJOHkpacefBRI04MO9B1WC-xJ-XDpDgyakNe_zF30eSj8et_AGZkAQ6RII__T3SZU8mviPYxQXA8D6HG1YEpa6WMySFV-PT8ZgjJ7_dRLbzJNRwYyzxcLYPPIRz7NEZY-RV5WGmf5qvYKuSK9HtXAYxXmwtdqmdOOAxuBvKCsoCK_SNBK6DEv6yupq7Jlf4SDegYvOMapvbAJ_r6ja5a-6zgPH5q0QiUMT7GcQUdjIgTJq6nyPfhPpubYf82O71oEpxgpSyOxuOmvOLI1d2G5AQ9at0g8bVYlfo1PgdSRhluzAwW8UFZ-1vYEiudjbOpsfYI0DoQHJvRqGVjqlV7tpV_6FZnA3o3jaYitMEX7JAjBpxaKthHM7pPgSNLeH3uF0vYUM7mUqmUz1X0SOXpflOcxgkcfADGtdUvj4zKyNaH3SbzLMOf70pG-66mpyuoiJ-4wLasJnC3ZB-bFhbED5olP2aPHkJ2BdVwh5xYSt6fqFqqpegnaFBoi06932ZMpFEQ6Ie8JUR4YOHV-F9nYowZaTjWl37jPYcrKVVQQzUtpzvKWspU33mMlFXnOsdgGmtTbzO1Ep6Gd8Jnf5boC9AaGKTN76R5omGbuPQNAJp6HosYfclgPrZu1JPnDWMLyeYu0zbu0w9rXW-Z7nP6Js33vwS_m4YGoaXV4fBGyLsoctMiE3WV8VcKCrf4DED3rn3FWmzmlZWHwKnOcCN15Wh_zmFcmYnoAHLM0xGUFAAM3qvq75RcqBDbnEc9o2Jhljzl8Cdn4jvgR7iUjbk5wKQ4sUKoUvi2Z5Da97ZZ8_Eldpqm7OIR9CU_t4hQ-DGZkC-6zdua6PAonSbTBIWxGh8PGhXq5MF-UrlPtDlcU63fZxU0UwsT4lb9h55eihxdUTdhK7_9SG1bmUbUyRfrRlXjBo3Zp1Vhthe7NTLt1rSqP2R8GkEOBBxjF66Sti1feTVmeMAK2hjYX0pRwl78MmgcxCAg1pjhKA9iB3KoP_BrsdbPLuGfGmbqjaK5prKInKoRt2WPo3Nr2wIxA2V5FLXjQ9maLS2QN239c4yYJZ8sHFXOXO9BpUjZt83s51j8OYCnHrLPULHYw2wJPWwBvtykxjNq6n35sQnZZ3LlKc2SUziHgI84dUS03TccF8_8GZi81btMT3Ga8QkVkxOPnCgEMkzcbUPLds_KpoixCQ1lPuJftFkdckFwKIMBWl2HYggDWOVq-ZTBlCXMa6Ql3qXabKCgxMvg7Q35uLAfMF4Joepgx-i-jZDZMiexUQPBFr3s54tuiHJZQm3fr_XIqIYlSyBjPnpPRT_vljtBmJn7dQA6ABgZdBneCyj_lREzevNrrC5reCwJR24FSqwVi0gNaXPDBHKrhot8TnMHE94MB8uQWDDuijJI9RkGqP_iovtrYv5ijNFayzRn4qmL1CaBwQRu34yULTE03xIuPE9RixWjeaAvTmJIlukHIYs9Bb-EUG941KhoFyZElQN8rK7izVF2sZzV4ATqRuagdYyv5qw1aPr0GCvJRjA-YsupRH7uOzSLK-NBrWA5XC_JZnuTSo1PyPh6voonHnpIwX27QXbo8GHYdui5QCxO1-6_VN_WkI0KmQh2lOcU_BqBupqJHveqSDSLG_7qrxKb3m68solGpLAxgc6UQiGv0mTxTphVcY2_hx1Sl9t3-rvbZSPGPz_jV7-pOYUcZXHppzTnL1b-kx2o3Z__wq5Z-yhjkObzRY2eZGevLVGMcY5BOcv_mrL7-mX2CM2rcetvx9ag_-uVg7cqCuqOVIkBvL1-dqIoJdM7csICBLAv1VTPXWM84tI0_X1xMe8p60BIiHgatPTHqHflfJVVNxl0qnmlN0oBi7qutLvX_T_Amu1MJAVYk0TlShave7iVJOaQiM5iplTvyBL5gbROnF59tmZ4LuYcFDFz2h7Xt6kFiAfW261iGq46fcqkyYfoZ5AQJOCfnNijDvO_D6Ks-pVvbmhYPmiEhS_C_v5fJgc53eYghlSU4eWh6JHRFQMLFodjNveITcC2xS-NvBezF9ZxEcZjsfPWsT4tO_TPiEE3w0lXaYoKL5_MIQYz2SxrG0D4gCV0R776XkcxNi5ILf3dA3yY_roieoFsH7lXQHtl0A5nZV3C4MhXxVWTytYbaU6PIkaAQ-NgZDs84HabYzFwcKBnWD8AJZy-njsTyf7uv73Pyo_CiS3xFbsiC1zyPOxP8S01I4v-7CsdsSxevefGqKTUULeCCPfWrSdVfeceT-NdMRS_mraWTb4Kz7k5DLkpriUHywPy7O_gKIPSpha2Lk9yqqYConvHffl2nh-gNpyP3k-LdE27F7ia2Z5oGWgwXkdQPhyLoZhFHcZyjIGmZtEyb_BZ3NiPEM_v6gLk918i8dsudeIjMxSdnMLEc7GYvM6UZ0cqVkV0n4cUg3jRGyojT35V2r2jI-1n5nUYvTxNGZN2c9mbzuSnNggoCz4WsI_UXbWYpEBxrLblT1wS4APFLpTjxH8HuFh8rltK2-cb4bmsichTQgxIfexs2fj-ZyUUtFv_d6RQU2h0IqzWAa3BrhCClswWCoEtOTLjtQYZ2MOfCTDvJcYSaKjjY0EmfhjXPyWli0jsk9RxXne8X449zG4L81yRfCNp-h0P9oLGck7ntF_klMDgXaqhjj7ri8rRClkiVMMd7_2mAS9VLz1qX0VtfCTeoaG6AmIe9LDfrZFzdiyJmfnOUQei2hdnjiE6GB0LMPBkpB75qFMjzA49PaRmjA4TTbm6y8gm88Qozz3BL_QMsJ2YmBwbSnN_jBO8oIM5hnV_keWJ591_SHQ4IXLzYTdStSFtU1JyEKTtgIjf8WoVOQZovJhZaMk7tt4E5JKtBuKoN40KykmvNyijjm_26m2wTJmiCowicS6JrkyLvcVYHw4UlpLSdvyIXTAygZqyc_TzwLAxmb7YTtJxPClI6smev1OFRgyU2EzjZmMxa10h5i_QOaAzrn1pwrFycP5Wm35NIL-tBm7Unnmhub81P8woGGyt3fg29dTBeVzwzc5xWPLnpsQf3ic6x0wcPYtowA5R7PhpIrlp8DFRJDsvWVxQuaQnIuZHDFLFa8K0ZU6MBwZRZ58jprG_1iv5JbArchacwj885E4vk86WYw2TjfAdVA8X2c2cBXDqONiFqR_fux9-ZA-_ZS7MX_X3B1_Gzmg-6d4rLI1iCi0Hy0tjaM9FzrdAFvyoEKYrIszcgEiDaZU2_v3MrFgTAtnkw7i4pvQ9vO_pkgIgDWsvq_6i8n-LcxMIqw9cMZnOwoYrDwYDnq1-6lZtWoJEAEb1r1yTk2xqCIcA2AFzuG6ceAg7YtFKqm4r8AK7UUBGSHmG_Q_Zzo="}
+Tool:
+```yaml
+id: call_8b80a53932ad48a38fdd407971453fae
+tool: ast_retrieve
+arguments:
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/test/hosting.rs
+    text: host_tests(&
+    node_type: ItemFn
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/fold.rs
+    ids:
+    - the_entry_point_stays_separate
+    - stays_separate
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/tree.rs
+    ids:
+    - root_files_are_written
+    - libraries_without_entry_point_have_no_main_file
+    - sources_only_replaces_src_and_keeps_everything_else
+  reason: Ich prüfe die Testaufrufe der geänderten Hosting-Funktion und die bestehenden Binary-Erwartungen.
+```
+/call call_8b80a53932ad48a38fdd407971453fae
+ToolResult:
+```yaml
+id: call_8b80a53932ad48a38fdd407971453fae
+result:
+  find:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/test/hosting.rs
+      nodes:
+      - id: a_test_forms_a_group_with_the_objects_it_uses
+        type: ItemFn
+        code: |
+          #[test]
+          fn a_test_forms_a_group_with_the_objects_it_uses() {
+              let table = table(
+                  &[
+                      ("parse", ObjectKind::Function, "fn parse() {}", &[]),
+                      (
+                          "parses_input",
+                          ObjectKind::Function,
+                          "#[test]\nfn parses_input() {}",
+                          &["parse"],
+                      ),
+                  ],
+              );
+              let hosting = host_tests(&table, &BTreeMap::new());
+              assert_eq!(hosting.groups.len(), 1);
+              let group = group_of(&hosting, "parses_input").unwrap();
+              assert_eq!(group.uses, names(& ["parse"]));
+              assert!(hosting.edges.contains_key("parse"));
+              assert!(! hosting.edges.contains_key("parses_input"));
+          }
+      - id: tests_using_the_same_object_stay_in_separate_groups
+        type: ItemFn
+        code: |
+          #[test]
+          fn tests_using_the_same_object_stay_in_separate_groups() {
+              let table = table(
+                  &[
+                      ("Base", ObjectKind::Struct, "struct Base;", &[]),
+                      ("one", ObjectKind::Function, "#[test]\nfn one() {}", &["Base"]),
+                      ("two", ObjectKind::Function, "#[test]\nfn two() {}", &["Base"]),
+                  ],
+              );
+              let hosting = host_tests(&table, &BTreeMap::new());
+              assert_eq!(hosting.groups.len(), 2);
+              assert_ne!(group_of(& hosting, "one"), group_of(& hosting, "two"));
+          }
+      - id: unrelated_dependencies_stay_unlinked
+        type: ItemFn
+        code: |
+          #[test]
+          fn unrelated_dependencies_stay_unlinked() {
+              let table = table(
+                  &[
+                      ("A", ObjectKind::Struct, "struct A;", &[]),
+                      ("B", ObjectKind::Struct, "struct B;", &[]),
+                      ("t", ObjectKind::Function, "#[test]\nfn t() {}", &["A", "B"]),
+                  ],
+              );
+              let hosting = host_tests(&table, &BTreeMap::new());
+              assert_eq!(group_of(& hosting, "t").unwrap().uses, names(& ["A", "B"]));
+              assert!(hosting.edges["A"].is_empty());
+              assert!(hosting.edges["B"].is_empty());
+          }
+      - id: helpers_and_their_users_form_one_group
+        type: ItemFn
+        code: |
+          #[test]
+          fn helpers_and_their_users_form_one_group() {
+              let table = table(
+                  &[
+                      ("A", ObjectKind::Struct, "struct A;", &[]),
+                      ("B", ObjectKind::Struct, "struct B;", &[]),
+                      ("helper", ObjectKind::Function, "fn helper() {}", &["A"]),
+                      ("one", ObjectKind::Function, "#[test]\nfn one() {}", &["helper", "A"]),
+                      ("two", ObjectKind::Function, "#[test]\nfn two() {}", &["helper", "B"]),
+                  ],
+              );
+              let hosting = host_tests(&table, &gates(&[("helper", "test")]));
+              assert_eq!(hosting.groups.len(), 1);
+              let group = group_of(&hosting, "one").unwrap();
+              assert_eq!(group.tests, names(& ["helper", "one", "two"]));
+              assert_eq!(group.uses, names(& ["A", "B"]));
+          }
+      - id: gated_objects_used_by_regular_code_are_not_tests
+        type: ItemFn
+        code: |
+          #[test]
+          fn gated_objects_used_by_regular_code_are_not_tests() {
+              let table = table(
+                  &[
+                      ("user", ObjectKind::Function, "fn user() {}", &["gated"]),
+                      ("gated", ObjectKind::Function, "fn gated() {}", &[]),
+                  ],
+              );
+              let hosting = host_tests(&table, &gates(&[("gated", "test")]));
+              assert!(hosting.groups.is_empty());
+              assert!(hosting.edges.contains_key("gated"));
+          }
+      - id: tests_without_dependencies_still_form_a_group
+        type: ItemFn
+        code: |
+          #[test]
+          fn tests_without_dependencies_still_form_a_group() {
+              let table = table(
+                  &[("lonely", ObjectKind::Function, "#[test]\nfn lonely() {}", &[])],
+              );
+              let hosting = host_tests(&table, &BTreeMap::new());
+              assert!(group_of(& hosting, "lonely").unwrap().uses.is_empty());
+              assert!(! hosting.edges.contains_key("lonely"));
+          }
+      - id: macro_uses_are_recorded_without_linking_them_to_other_objects
+        type: ItemFn
+        code: |
+          #[test]
+          fn macro_uses_are_recorded_without_linking_them_to_other_objects() {
+              let table = table(
+                  &[
+                      ("shout", ObjectKind::Macro, "macro_rules! shout {}", &[]),
+                      ("run", ObjectKind::Function, "fn run() {}", &[]),
+                      ("t", ObjectKind::Function, "#[test]\nfn t() {}", &["shout", "run"]),
+                  ],
+              );
+              let hosting = host_tests(&table, &BTreeMap::new());
+              assert_eq!(group_of(& hosting, "t").unwrap().uses, names(& ["run", "shout"]));
+              assert!(hosting.edges["run"].is_empty());
+          }
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/fold.rs
+      nodes:
+      - id: the_entry_point_stays_separate
+        type: ItemFn
+        code: |
+          #[test]
+          fn the_entry_point_stays_separate() {
+              stays_separate(object("main", ObjectKind::Function, "fn main() {}", &[]), None);
+          }
+      - id: stays_separate
+        type: ItemFn
+        code: |
+          fn stays_separate(candidate: Object, gate: Option<&str>) {
+              let name = candidate.name.clone();
+              let user = object("run", ObjectKind::Function, "pub fn run() {}", &[&name]);
+              let mut project = project(vec![user, candidate]);
+              if let Some(gate) = gate {
+                  project.gates.insert(name, gate.into());
+              }
+              assert!(fold_default(& project).hosts.is_empty());
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/tree.rs
+      nodes:
+      - id: root_files_are_written
+        type: ItemFn
+        code: |
+          #[test]
+          fn root_files_are_written() {
+              let dir = scratch("root");
+              write_crate(&sample(), &dir, FOLD_BELOW_LINES).unwrap();
+              let lib = fs::read_to_string(dir.join("src/lib.rs")).unwrap();
+              assert!(lib.contains("pub mod a;\n"));
+              assert!(! lib.contains("pub use"));
+              assert_eq!(
+                  fs::read_to_string(dir.join("src/main.rs")).unwrap(),
+                  "use demo::a::main_::main;\n"
+              );
+              let manifest = fs::read_to_string(dir.join("Cargo.toml")).unwrap();
+              assert!(manifest.contains("name = \"demo\"") && manifest.contains("[[bin]]"));
+          }
+      - id: libraries_without_entry_point_have_no_main_file
+        type: ItemFn
+        code: |
+          #[test]
+          fn libraries_without_entry_point_have_no_main_file() {
+              let dir = scratch("library");
+              let mut project = sample();
+              project.objects = crate::ir::ObjectTable::new();
+              write_crate(&project, &dir, FOLD_BELOW_LINES).unwrap();
+              assert!(! dir.join("src/main.rs").exists());
+              assert!(dir.join("src/lib.rs").is_file());
+          }
+      - id: sources_only_replaces_src_and_keeps_everything_else
+        type: ItemFn
+        code: |
+          #[test]
+          fn sources_only_replaces_src_and_keeps_everything_else() {
+              let dir = scratch("sources-only");
+              fs::create_dir_all(dir.join("src")).unwrap();
+              fs::write(dir.join("Cargo.toml"), "[package]\nname = \"mine\"\n").unwrap();
+              fs::write(dir.join("notes.txt"), "keep").unwrap();
+              fs::write(dir.join("src/stale.rs"), "").unwrap();
+              write_sources(&sample(), &dir, FOLD_BELOW_LINES).unwrap();
+              assert_eq!(
+                  fs::read_to_string(dir.join("Cargo.toml")).unwrap(),
+                  "[package]\nname = \"mine\"\n"
+              );
+              assert_eq!(fs::read_to_string(dir.join("notes.txt")).unwrap(), "keep");
+              assert!(! dir.join("src/stale.rs").exists());
+              assert!(
+                  dir.join("src/a/alpha/alpha.rs").is_file() && dir.join("src/lib.rs").is_file()
+              );
+              assert!(! dir.join("src/main.rs").exists());
+          }
+```
+Result Stats: id=789239718, total: 78404, in: 2356, out: 912, reason: 65, read: 75136, total: 0
+Thinking:
+**Checking cargo tests**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c83efb52887d28f6ba9642a5ed0b7","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIPzL7kl8nJIwHZU47H46T4wdeFykcp1x_gE15ZwwZQcyINwLJnHcam7iszkFtiyBXIwWU1aXmNcyibFyPhkNyYiquFVaXHrJwGoqZURUVqPMxEMplw50IUG5qKSeXpa10PzhlulzCKrbDOC5M2qnKMs3aRjjt8NnkYcTYKiDdgxK8NVevg_jhcUmSgkuzCrXo_8HmlF15H8wy_NXA6SmPZ7Evt8p59YzJKB4wmQf7Nqb-Fvzjt7VS6uJd6Wp5n2L60PbM6GucAuRwVhV7KdPZZqhKu_LW-GrNLuUebFz2EuJUwxi28IJriJYCH3sRC4T8yzYBHSsnQUNZWn-DH2y-yEUmK4wZUQwm2JQUgtaEiZVlk76T71lgsIgvxLiTGfJ8kRUD4M5Uva3sqkWRoYNvUBQF6OOOqf-CJBIocKzmrFyx5u1hrtetBhUYFd1w9-hdGc0R4L9EPF6I65EV0xWCmFGRvLUIzZGseHgEy5HINmmLrmENW0y9VlLKWtWO1GGqDpHrQcWoPGD1asB973HF51PKvD6TKWyjHHUwp9BKJnT17YY1Uf1-roWt6wMYyONKSDHG7YG1xOLHWYebDI0eblgcXMSGSLV-3vDey-NQe4HHP6LcAXWyL7HyxJ5KY0SzZJu1YdliSTQkM5AEzZbkZXtvgcz6rfIsvZLPcNALM1mo9-wvFZYl28cN5t8qLs-EeD2eSt8PK9NTRADI8U_EHXHK4HMMIe4Thn55ckvQ3wiGqw8U7v2n_ZLKSyefD5LS4rOXMO5NA43ti-ssXbR1wciLknDzEeoGSVagRuBFRoD99WdMYkPWBAh0_wbxE16eP9IoEfCVjhYaRZGTMr9vDw804lm1pmQk81hDUxSZupb_FJ-tq4BcITLduR70VKfUzeW_WaEzHknOBfUB6R86JUkTpi51_-aMHblqByW555Y96vcS2VdrRMjXx07iAsTH_2kVWkElLjvin30I5OCr7Pvn3NU4P8ZE-D-vX-igCfyR2HwRrxFE47FDx571wvrQhEwxiC6YrtdxI0CEQF8mw4EtAGjh8CEByXlskF88nKqY9kT3RivVP0pOJZM_k69MF1HTQgIs-ZzC1mDHwCJhC964mmKJCZvf0zVH9czX330HRfWYx2H6sYsH3-PowL4oRXeK7mibJRwwuDeg9W1iJ1RgcwqFw3HKd-spw5SF71VGKM6TVmbA65k3f_VDv73BlG7oLgpw7A6Az4dGLWSiOTCKh7nu1Ox7TtsvUonLT8j1VYM01igv_ahztp_AKnHX1R-fmjUTROiVz-hss1GlD34alQlIfvAafkWEb02QMeLKKzE6mmCWJlRPwNRcZg9Iv3VVa1yoSLT2Px8RW2gtL4aOhlBPiSgXwYL6zez3Ml-9oM3IY3eKk7n5QULlu9rhJl_4s4oZF4od1hCNL79y51C9KcAtxF9qaJsCPCLwI86v59ef7lmARPCXGNKrXHuoPDGoPgKhP9_AWjkNfpGnWbOZhsgENpcZBiydAbnhv_VBgjlrmQhTeHi3d8fvsp7FKCIUz6mFZNv0zRVCjf2mX98QZITjpmhJDkazxXIPP6N1tOEYc67l3wFQwV-9iuQilH6EJ_URHRi54d_oV7ISPD9AoA1h5cw7ykf_jeBV0iF1Vb1gCRaruopsbvlErxVza7scqKw02lOYj2UsdaGiiKMH-d5P9tUM3QJyjj619nYQlujssRybFFF3jlUWU2SKOYmPdSDFBR9_Hs6rqooXyE-M-f-nQov2WzzCrlmS9-UBt_2WcGnf071-Ol8DvMfkICKO8r7XwPfjilx-OpsMObe4MBUjWbqbvKbNYq2D9VN8liJ0BsmH29QMGvqfJYFZO5ceZnLR1FPaBnWStVv8fVAw7uCr1O5DZz3e4PvJNH_HhVi8MjVvXYTTDuZ3uGJyMK3h2SzGB_yJbOPVJUg_hkKk2FjM-q7G1sWaiGluCYLv68Jzi8l7co2-lqCaOyDW2n8qyojsB3TME4FNd6mpQkl5BvcdDWmkgbgwn5pySjbMywFwf-55Urw7aur5ZYGmEk5EKWG70LDi5zdcf2E4_q-ChxBoe_Jaa9zdawVf5Xo5PajgNHoylo-bBUY6SS2ddcDu8aqCvl0xC2W65po4rs_a8lOeAdpIjAjQu0b8MATfWb7UmRkzmMlj788cEoSd52tr9rhmQGoejeoeZFqFRaJpg9CT7CalxVeVnYp6kdQpV2J5DaztlrcCxaFooZKkk2O3DyyQySAmJ-vr2BdbgRqpZUuZhCYUfHjUQYnHsccO3l4VFTkk7SvgveqE9nUN6FcobfibSZooRA6I11fy-k1qAqxyhKrtg4EiEx-Y7cTE84CqwtvdKf9VNRv8ivt0PGi_12DS72Ubb2wh2CaYCXjl5Rp4E1n3HCF1f4QIwGtmfCRVjVFYWcZG1uS-bVC13reRspCY7kNS3HX0FrYbqNv7sTb-OQFUFSONsvRMyAMoqte-pYLTRU6IzYLvukKkQlg6_-fxqv8xd8ebMyR7Epn92rE9Q-EEdcIstVqNdSLcv65JQQHyIBs4EYirmBasAEsknwNW4H79Jwb1t4WQF5VgMxtDDN8RIDVxpaesTTt7JSZOp9Z2iZF12utNhVYTps_LDCRIiP9_t2tkxOR2YgWfasD8ElnMFWQeV7-Rf7NlthUr7ehWLsXDRlstpyPL5m17py0JNk80LHWHgNMAr1SIPhI1JNMo3S6lMBBewfmUDiDedcdR92aq85TaCNDUlpCZw3BTGADJ7Fld46_AIlrg58SS5WuZi7AVx8nnwT5lj090uMXbqq-D54OWPU5T2TxJxBqZ3n4aw8rpOt9VVJKzHuga9MoAflgcx5dmTlSGtWf_z8yJydaY7W-ixtHwA8lUmAD-LlEjoip1zhUYzYbkMYm1aXkt_wBXSaYoqHrSVKerlThL3bHnJmXK2LAjMguR4SQquAwJ1g7Wfki5S2U24CbAd7yvB6ZZ5gywqYPlq9-VX9PLoa2LqLlEIBoo782bCWTHVIBVRWb-B3jouR599EHjueYLynZCQenQRou-ICzgWlY8iS3T1z1idANo39dMhF6tiyTzC0gc7iFRMxVERgD02YLST2wrYj5lLL2Tavm08E-Q_K_I6X5f5mQOC01WtSCNwAZ3thc7h-dwmCjSWqKjPjrzgiJhJyVC2JNuc5T3Prv8qeYOUpFhzmmBESnlVhJQOQYpmvMpK1JMNtOA54D-Im8iRcYNGgrcKDRzhaLTUFLQFEz_umZhT6NIj9mmU5MQrlsKLjfPnUcD3r5pdczzdsVsMvzlIU9ep6MbGneHngqs9u_h9rIbF7orxA_NfCCXXVEVHa615_SmIr51ZAVqCC-TR6vWDtSGe9HrLyvX8GAvdAhAM5KPHwU-mIq6i5ZNKXPg-MK95kr9VWA4Fq0wTk0NxqNu5FfX_5NrPNbWv5rA7mR8rDBhZSa2T3eHkI3fn06UsTYtnMZd1otzaIdYNJeOVaihWpi8iVjIrvWp0x4faPjKh-D85auSmApk3Z1ssErBZ5OL1R54O--FCkCFzV1Ylw8NmnY24GG7d9kW_Z1pLs2bCtdsinl4bqKTUwOPY5MmiqJxv_J41006pyckTOueDXNY37dVQe9q1EW-uN3UXZiSUoy2Y6Rm63mzG_9551EjX4X10h3h4rPmYHnRMsTIjLgZfKfjD_zwOeSd9DpVBvbpcOOJAncxPAJib7xRtVDU9EK78wg7Xlj_RjNPSDHlMv5-rxIOiL-ohWoxQMOOUzbOyjbiM75wjKiJk7Jc4EApUIhR2sJxd0WpD7F2rRP2yzKyXhE5jIvt5hCH-0nPZOSoNaKQBq2G2G5RUJyO_QmbwmilZ-f5j-a2DxWNDIaV7cpz_dq8-piaISF1F8CUrGbWXkxfu6rq9R5rfaShQzOF59PcRp3yUuBcIn8QjYJh3z7v5xh3sObAKqDRbH1qQXaYAWbS6hEGsDzn6JH8nlB58ZipTlFUpmxcpmyegr9l6Ma_5r9SsXdWrrdFW6jLT51HHiwo8SzFFSj672dKF-YRdYtAbA9anOhhyul0Vi7Dfz3PDlfZfrfzF3agTiHg21BkRuhLJdL9SAhZMc48f3GzxtMoAnmgCsLmenn_H3w0NUI_0XsNGBFoJ8ox84AY26POzidkCn0XXQyBnz7qu70dQzyR-p1bLPlQ9zqAE3idobi7ckMUw_wwgwVWrLXOnThmSVWRG5keLt7Rb05zA5C-B1V39jhDksVtwNZscpHzg9gOwqrUVbpYsSn_zwWV4PSH1Mf3P2xh_7d08vwGnZ60mdTE6DdpnH15p_6HeUqdPPwss5oVwFnYJInIViqqAPuVxTQHDr-7pLpltAdvVlXQbzUbUBw-nT-UJfyPVqJjDcyu6ESp8WFHEUvBeaZSgdn-MFxv_56Lc8MEcd_8dVNQqpsXU0ScY9WlgccZV4rF08FJyBc3TM_nZcaBDM0O4gV-FCftwwWp0BiwFSSVFFuj5ip9RL8lv7P-AxtcuDRYUdEi6hIdTTaT2pUj7Jwf2hNG2xW06T-N1HuDTFjxw3DlqgpoFXXQJQTOXwvaQi6QPULib87TZ3ijZwftFlDFLcHt3SLN4ltjMeAdvjK7bYcZ_q-q2y1fFn5CdGF6OWlLwltWsXWgrt823kSQcPbZpWw8vzy075_RJR2RZ7DxJ88K-5RB_VKUDY-2PNdpPNok7E74zUJ69DN4256l5zkMSi6EVQzAEp1l--GnIhssC4ldoBiekN4B0ovLE24HQ09TfYBz6quww8fm7x6yhNBEKE_bZj-YxjsCcZG7YoLdSWePuPsOj4lfvYyYW0rhXwAOUHFgWQ9QMY6BPr0DA1HzrbKEV0fNw5sxntfifJqxqd0AGjw5YdVRpgLRW4k04-h6ArM_Th0cE7DhP8DvXmFazmJC-iqX3FJmsH"}
+Tool:
+```yaml
+id: call_adc362acffd14f3da4bc100f00f30096
+tool: ast_edit
+arguments:
+  edit_block:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/test/hosting.rs
+    id: a_test_forms_a_group_with_the_objects_it_uses
+    old_text: "host_tests(&table, &BTreeMap::new())"
+    new_text: "host_tests(&table, &BTreeMap::new(), &BTreeSet::new())"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/test/hosting.rs
+    id: tests_using_the_same_object_stay_in_separate_groups
+    old_text: "host_tests(&table, &BTreeMap::new())"
+    new_text: "host_tests(&table, &BTreeMap::new(), &BTreeSet::new())"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/test/hosting.rs
+    id: unrelated_dependencies_stay_unlinked
+    old_text: "host_tests(&table, &BTreeMap::new())"
+    new_text: "host_tests(&table, &BTreeMap::new(), &BTreeSet::new())"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/test/hosting.rs
+    id: helpers_and_their_users_form_one_group
+    old_text: "host_tests(&table, &gates(&[(\"helper\", \"test\")]))"
+    new_text: "host_tests(&table, &gates(&[(\"helper\", \"test\")]), &BTreeSet::new())"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/test/hosting.rs
+    id: gated_objects_used_by_regular_code_are_not_tests
+    old_text: "host_tests(&table, &gates(&[(\"gated\", \"test\")]))"
+    new_text: "host_tests(&table, &gates(&[(\"gated\", \"test\")]), &BTreeSet::new())"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/test/hosting.rs
+    id: tests_without_dependencies_still_form_a_group
+    old_text: "host_tests(&table, &BTreeMap::new())"
+    new_text: "host_tests(&table, &BTreeMap::new(), &BTreeSet::new())"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/test/hosting.rs
+    id: macro_uses_are_recorded_without_linking_them_to_other_objects
+    old_text: "host_tests(&table, &BTreeMap::new())"
+    new_text: "host_tests(&table, &BTreeMap::new(), &BTreeSet::new())"
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/project.rs
+    id: the_configured_library_root_is_read_without_collecting_consumers
+    old_text: |2
+          write(&dir, "Cargo.toml", "[lib]\npath = '.source/facade.rs'\n");
+    new_text: ""
+    exact: true
+  replace:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/fold.rs
+    id: the_entry_point_stays_separate
+    source: |-
+      #[test]
+      fn the_entry_point_stays_separate() {
+          let mut project = project(vec![object("run", ObjectKind::Function, "pub fn run() {}", &["main"]), object("main", ObjectKind::Function, "fn main() {}", &[])]);
+          project.binary_entry = Some("main".into());
+          assert!(fold_default(&project).hosts.is_empty());
+      }
+  reason: Ich passe die Tests an die expliziten Roots an und entferne eine doppelte Fixture-Zeile.
+```
+/call call_adc362acffd14f3da4bc100f00f30096
+ToolResult:
+```yaml
+id: call_adc362acffd14f3da4bc100f00f30096
+result:
+  replace:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/fold.rs
+      id: the_entry_point_stays_separate
+      new_id: the_entry_point_stays_separate
+  edit_block:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/test/hosting.rs
+      id: a_test_forms_a_group_with_the_objects_it_uses
+      new_id: a_test_forms_a_group_with_the_objects_it_uses
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/test/hosting.rs
+      id: tests_using_the_same_object_stay_in_separate_groups
+      new_id: tests_using_the_same_object_stay_in_separate_groups
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/test/hosting.rs
+      id: unrelated_dependencies_stay_unlinked
+      new_id: unrelated_dependencies_stay_unlinked
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/test/hosting.rs
+      id: helpers_and_their_users_form_one_group
+      new_id: helpers_and_their_users_form_one_group
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/test/hosting.rs
+      id: gated_objects_used_by_regular_code_are_not_tests
+      new_id: gated_objects_used_by_regular_code_are_not_tests
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/test/hosting.rs
+      id: tests_without_dependencies_still_form_a_group
+      new_id: tests_without_dependencies_still_form_a_group
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/test/hosting.rs
+      id: macro_uses_are_recorded_without_linking_them_to_other_objects
+      new_id: macro_uses_are_recorded_without_linking_them_to_other_objects
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/test/project.rs
+      id: the_configured_library_root_is_read_without_collecting_consumers
+      new_id: the_configured_library_root_is_read_without_collecting_consumers
+```
+Result Stats: id=2080754353, total: 78998, in: 1481, out: 77, read: 77440, total: 0
+Tool:
+```yaml
+id: call_52dd9d8d8d3b4c8e86b92308779f2a36
+tool: run_command
+arguments:
+  items:
+  - cwd: /home/user/xyan/xy.ai.workbench/ast-engines/rustir
+    id: runTests
+  reason: Ich führe nur die rustir-eigene Testsuite aus; den Resident-Roundtrip aus Punkt 5 lasse ich unangetastet.
+```
+/call call_52dd9d8d8d3b4c8e86b92308779f2a36
+ToolResult:
+```yaml
+id: call_52dd9d8d8d3b4c8e86b92308779f2a36
+result:
+  results:
+  - index: 0
+    exit_code: 1
+    stdout: |
+      Architecture check failed; Resident tests were not run.
+      src/emit/layout.rs:80: test-module-footer: expected one #[cfg(test)] in the final `mod tests;` footer with path `test/layout.rs`; found 3 test cfg attribute(s)
+      Full details: /tmp/cargo-test-DgwEBK/architecture.txt
+```
+Result Stats: id=216791784, total: 79399, in: 121, out: 302, reason: 87, read: 78976, total: 0
+Thinking:
+**Tracing suspected duplicates**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c840fb15087d29156bd7c6f5415b0","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIQVAcl0vUODHhjw5_grZ69JVu6chSr4DbYKrCtInVQPZR_vgVKybSEDTc6Y6BHHY8lLhDH9wXrF9vIksERkkwk-RHY5V0DDm8kZHmgf8Aaf1_JvHEXW0ROObE6sIA4H8Wzg2RB-Cf7sZhk9QHrV5zbxdnOT3BbRdJqT0dTCcgCPYU0IeYpw5vzJcEYmIQd4dcxivPg55NpK6v7ScgLSoEowIm4t55HjA1gT-ajstoURNiH9o9RgFFYX21Azmp8SMj5z8yyjX02h7Be60smaaDImUGogHzPhl0tBsmOyiJVkWFRtTjdvxHJnQ8pfcuE9JnV8rTNt7bWmGfWYmmLdpxRJ-wEsDJfxS3JC-lBvYlkMnGAVDRTKoEs34_mPskugCe8jzVntqK088FH30gKomAOR5d7-7qjMLxlMJm6Ulzr77ed0H3gZaC9bD3Kah0C30eNk4BIF-gsVgtBlube3hdPoqHvb9cJ2DnKyF9KLEouUsPZOvsj8wNGthPP_ns0H0MRNyu76vw0ue7f1Yvu7I2MTj6cnD-j2flZPm4SNVt6ydlXMvjnz4NyPI4ERIYfaWG3U7KirL7Oe0RFLvMeW6ottx0A-zJS0-FHLZpd8y0_rECRJqRZfJhhpd14lEf3MrJ_QcvwcSDnNfGteC5V-bgN6vfRl6eIjH8n78fXPS7YGlMthBOzb2kW4ILZt3U_udqS1tHn5z2OnxO68t3t0ZuIB0A1buPlqnOmn4FJ3tEbNWoni1wN76paPwS19H15shT4ps8gJpbaddI5WnI5OBgvhbPc65gZlnyKsRgHVchWEtu-GYzZe4B3ouqwqSmW2Hx-gnZyPFCNkdtGS6utqdY3_vdPCGhNvtpz8gDAkGdM6Q_mB83SAhC6hsutDwXfqX2HpQo00xTHHHsFg-eTM8q3WJxQU4MPZnToN9OUfeq-F9nFUD36HBqaYXq9nyUWhO-PylrleaTvNCUheYt4i8n5V7_T1cUO5zqZzP_Ss2gasiNc6UzXjsmOEfE1mLrPpppmJbKyKOj_Yk3ygsI4-jV0Btrymu_TVonjLQUiF2jFOuQvn6WlS3s8d3ej6CCnPjfBdyCjXcIXuK8EJIt6Csn6SVfdGrkPDNz2Ht1WhYqUKzQYapSOu7vQLnDk8R6Ro_hpfHElXTbo3cezB5S_HqWP99YqIlFta-Dge2cFECiAtz0HQObF3e7uvR9j1-5_D1ECSANvREJF9yJT-Cwim8Jby-82Ccx-mXZ6TL-FCEcOcXkKym2yoe7Sr8LZVxRvVpUJ6t--lWvrQCde58pZ2rBDwoxsGaid3IfL_8hXRilFDh8yNE_bjOtKKTqqQQQfU0vohnd2fOkc6hegWZmvZnnegMxXZc923ODF_VBuZXELEqTUEeL0rBK7KIma2dIVDIhCS8zYkBd7s1rjxnyO2pcpJ4FRTy-NlW2zMVLPsBUojqY3rRRfBebUdcSc61XeYXYa2gfgWh-TywsuG0zToWcNC8Zs3nyZY9zcJqaM6BuBg5lJtiDTvpiSNxmJGTRoo_pLPdCNhx9ySaTcx6KPvWIr70-XAilOfrHMeWyW_IzbJWEfGc9jVOxMV4sKpVq6E-UH9X51oSxoZidaCR5DvlGoAcmZCLhzVLYvQeQov3zGRGJqe92HWiYNKSCq0zJJ24nUsxyJgMz4Nc_ttYDmJ7Jzpa2-2eVE_LNWGbA_Qe64rJA_jO8ShZuEQ_fjTPNyENzVFR91U1NoaEqE7ERTNMCB_p3XSA2hC0BTDjAedjkzrg8XMBuaiLN4QaYqV5lgVY8Ma7rL6CkgLcrjusyMFK72YJNaPgy9jCzLTzZOfQvdSC5OpnsclQyztKiH2brHgKODm48eUJrmmvOCT1HD_QRVtM6qF8q4Fy_eujC0cjkc4dFeTc56zn40H6-Q5E8wfXD5tXctRPTHs3PYXtqgSp-o3A8W34jqeXZgnSvVRS5GoRrPxaO03WCl5fAwjUfmbcQifayPz634GUKIZe65aBg8oioqDC9tYxb6D_2VsyNw9qoNjxX6N_UDnRXedx4QvgPPbg28_96tZ9Zt-5_K2pmOAMPAfR9v78IWCOLw_haWOgzy9AT2RRzPHkJ8BXRHEJzwJ6ZIQY0VF2WS8CHUJSd9A3-b0WuQnFmEOSDqE_JNp9JrbATaYGszoGyf_INhWbv9PyaexmQe8i7kmfPFx7RjbGY0hpZB35ZGwQMItlj7NzbM4gSmXuKfWY7Od_eBS9TQD85bG9cu9WycIvHGvbkh_PMDgyESlWaPMAFdsGfJhSeXZTk5WlkpMAeePX1C9g22piMJcq5vaYqxi8OWDclW9ImGIRhfy0d-zYEZWVr6B9ZUc5d5eC90sDRkZVkdAYRL2sK3qcb5udIoHqd3IGvS6hF8ndzTNbIz1iuxeT4pzCAM6_TKxXoNTNI6c-lF1-A_G8w7hypqfPF0pF10vDJfw0QNjBxCFdmv9ufS4HLtDhJwRqLJp8daovYg_tjFdjtpESQ2zBQLA8zdfdNkCmwSbQMy2p1FpVE5xJI5EACnNXFOBqpk2lB8FqUuzWsvgAQUwbYIKGRvneQfubmrkcYPtMlq3f4_tNXIlNHxpzNUUuuuufhQj4cdMEsqZMVFGLN69YA1UHNfNrUBSkuo2KoJGLoe5y6LzFkCIG0czZw1IJJBZWQ4bACKyIPqMoZWsGwfeoPUxK5YvcdDXBncZfuaBtvBmG8SpIlLMxgjCwFZu2GpADucViLZGaxb8WJp13UwaR7rFmdSHyTgUSXSMxb9Loie4fXMkYuPcEPdD161GaKROWNZ3IkqOvhgR0GmkP4KsJnMQtVe3Vrp6rT64GcSkRUt88SFrXtmVL99lBF8ahsGxD6Lc3f605ZMKF9IUJ45JINUte6Ok5g0hAOFS9rbbNkV2rUG5jhcjH5k3r4MNr615NUDpGiqxUfyL1HzT6b1cqRuxw6wHiNBe5LYkEUN0x6hgqHF4pQpgnjO8MsoK6xKwkfzfNEML_kHCkHRlRWT9nbKumVNW1gUrdUotArvPGJWnD-WiBstsb3dCV1ccBiIjP1YCNixzDnV1I82ZHtNQeyT9fiui1AopLC_W_Ub04czQh4p_InwgIc9iGiZIeBY-NjnXu78gsptHIecgUVjMV-h7WpAownZHzz0ZTbqZhceKrnVkYaNJh0xEgoLKKx6rhVIQAuKmsQ_gWhJqI-Vcou6Q9NXkULf-3FfWO00vVI192wpmhfeb3scBj2pci1EfhQzXn1jfgzHzBuOz1Zzs8eFyYE48YG5sZrPQiYL7rrUuzs0xRqiwZnvk5wy-g4lpqv3SFnYbsiRZyTYKI_2Ra8C0TOfSNqFKXCLP8RvAQj5Jmx43QqpwmE57UC9R6NvgpxzMq_0bEWC15Co7GcLUIib8WYfqJ3LCoUDR-hdR1XOPXYs7p6pJBv7Q7Ny2BnGW_qR8I-mb-CmEGQP99Qzbky5oaBVL9dh1k7PoQUkUbkfIWlkO5vPBsQkBEyUh5z6V5vlO7jo7fjyjNT9TVCsmDIgB4O_qL4wEoXMXkEfGxqFRssIrpLUODLG6QwFSwUODR8-SRO3PW-rPRYscDE8fEyHB7fCBVszREmAGjVVBLeirAD1zKZTqDZYWyhJXu6Wc5NLtCmJQX2MzlmzxSaU2AHZ_PQM2mRn4ZGXkKjKD8CsE3EflR0NnW8bPhMHTn1FbfCVs-Tvz38-tXbKshvkRtv7Ya7acmI0tL6NBxlRlgf4tfHJWCv7ex6YEqJH-kW3wPREQJ8t82_sY9Ee2EiQrMra2YkNVWZITM-mAcM7HWeBfW9DaVFkHhmKfwh6x90pHd6bVfPcbJO8qz3n4-yWeOX0mZVNCp8OsHIa2kUoc07j2_2SIJNWfX-62vBgfnKLONJzROml97L4BjF_iuluDoQkF7h0rLZ-F84NVbTlqT2SWnbtjPHEGy-TszAchuzQK0i9geEeUXCF7kAnUXizL-Vrt_qc2lZbYlikcpt7q5AyV1KqHCh1Oaxyyovs_ti-EbPAuEyUQgEhpLqoGC0Zfz_SGXa2ppUPnzisAVljRQTGshtO9h8qPc5G003Ay6uIZOlkgReqZX2iL10BqWY2Psnp7VH1WJ46RAOrscx7ZyK3uU2VUv8JmZFIzLiShspaTKWFOFEqUKhBFTaW6Hl1vuO20fCzkUAUKVQuix-BUNIiVWtDYN35pFVprAq__ZoA6FSauYoYGtyLJXpvH65WZ4--p3xwggRFnLrzZa2n4CX7EYRYKqk-W5iEaiLL760guae-mg_zDjV4Gh3zT1atqxjmlBBW80AFhAmLPSF0WxR836gP1WMN_czeualuqSh9Ri1_Z6WKhFYPKS2Y5_qHnD7GfH9Q1A-N-aaVTH9AG59fwFGtz7jKGhhy0QV8SR_eBKOhY_VktVvsAjAJOhm0Dch6Uca8V9xxvxd-Y_xcEm3bXkH-iU0HSSF_ZplU575CVaFWw1NnXcJbRyhi3esbhn0v_RGIxhqnS8me7v4RXNJiaamXbB8tJIk4w47JUO04MtK7VRgPzqxdAtLH7LHekoKgo6Q70z-OT9gg-T6PWDld2pNCjUUvS8AJKEYQnITMflMzoRmqenlubVmwNaCvLgSGU50RxCbhGxeK8r2VVOyLrWY9nPASXJRlPnUerYNqzXKUfEhuZXon25AYYrmQDQvqscMwijmh2vGlxkyioFOKoaMtagxj_oyhBvff5JqcwFMoR1W68PbcK9ck4Z674_4g4D_fCaryeDMAIMDjMEjyhDnOYrosCWNrH8fG8bAqtDL2jHFJ6qpU7xH4OpJV6pRUKCz3QU_draLVfTv0axCNOzpQWJjCd-eWnUL14SA-T79FJVbTa7bMTnhfOro5UTTguHdag6-UBzGKK8sG7716ZkhV7iMTTiEkrVQnIz0glGXf9f6X26eoO2_m92OuW4pHWYBmMa8aEZed5584l1yw2YP1e-T0KJpTqxBne34qb5617wujeVG4gT6tf1-EDrLJilPHs5eF5I7xuNpwrF46KX22GWm8VbSrrY3MdhXpS-hqdT7JGkTvfladAK-6Da0yplKuks0BcVg9_p8gUsa5Ivd2TfI2LH3e7F_nWOsR2iCfbJ5UNsWkkVTQepX3gn6u29ZuQrS0xIjKOmNhFUmhkShDmvHjarNkv4gIHNuAIbMJSak6SgKPfj2QpltN-v09h0YwnQHqVVgUQaLfOcLjcs9s6hV3UwmAOjQmBJUUYJ4WCmI2meytQTrFSTsLAvNcKPOBfEYIl8MGgETHE0SKXQOO8RM7GhQXOaSzMfKG5sBVBdiWfU-h3GCvEVeNJavasDSoecww2srkSyX7WUyd8Z5WtMTiU_IHwExqncnUe5Ne70I9gvBFZZsdNwzf-io-V1ndHo6xnsKkXYzlGoZcajMWt9tHUzHnJaDDg0zqAIcGVA7xwti_xAOLc02ZG"}
+Tool:
+```yaml
+id: call_83caf01bf3c04def9d3eb8d7e326cc8b
+tool: ast_retrieve
+arguments:
+  outline:
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+  - /tmp/cargo-test-DgwEBK/architecture.txt
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/layout.rs
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/imports.rs
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/module.rs
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/paths.rs
+    text: Layout::new
+    node_type: ItemFn
+  reason: "Ich prüfe die Hygiene-Meldung und lokalisiere die Testhelfer, damit nur der vorgeschriebene Footer ein `#[cfg(test)]` enthält."
+```
+/call call_83caf01bf3c04def9d3eb8d7e326cc8b
+ToolResult:
+```yaml
+id: call_83caf01bf3c04def9d3eb8d7e326cc8b
+result:
+  outline:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      nodes:
+      - id: sHV3wx|PeDTys
+        excert: "use std::collections::{BTreeMap, BTreeSet};"
+      - id: kqZzsc|bls9Rs
+        excert: "const RESERVED: &[&str] = &["
+      - id: Layout
+        excert: "pub struct Layout {"
+      - id: Child
+        excert: "pub struct Child {"
+      - id: impl_Layout
+        excert: "impl Layout {"
+        children:
+        - id: impl_Layout.new
+          excert: "pub fn new(table: &ObjectTable, gates: &BTreeMap<String, String>) -> Self {"
+        - id: impl_Layout.with_exports
+          excert: "pub fn with_exports(     table: &ObjectTable,     gates: &BTreeMap<String, Stri…"
+        - id: impl_Layout.declaration_order
+          excert: "fn declaration_order(&self) -> Vec<String> {"
+        - id: impl_Layout.collect_order
+          excert: "fn collect_order(&self, key: &str, order: &mut Vec<String>) {"
+        - id: impl_Layout.host_module
+          excert: "fn host_module(&self, uses: &BTreeSet<String>, order: &[String]) -> Option<Stri…"
+        - id: impl_Layout.place_scope
+          excert: "fn place_scope(     &mut self,     scope: &Scope,     dir: &str,     leaves: &B…"
+        - id: impl_Layout.place_node
+          excert: "fn place_node(     &mut self,     node: &Node,     dir: &str,     leaves: &BTre…"
+        - id: impl_Layout.place_leaf
+          excert: "fn place_leaf(     &mut self,     member: &str,     dir: &str,     leaves: &BTr…"
+        - id: impl_Layout.claim_module
+          excert: "fn claim_module(     &mut self,     name: &str,     kind: ObjectKind,     crowd…"
+        - id: impl_Layout.free_module
+          excert: "fn free_module(&self, base: &str, kind: ObjectKind) -> String {"
+        - id: impl_Layout.module
+          excert: "pub fn module(&self, object: &str) -> Option<&str> {"
+        - id: impl_Layout.share_module
+          excert: "pub fn share_module(&mut self, object: &str, host: &str) {"
+        - id: impl_Layout.children
+          excert: "pub fn children(&self, dir: &str) -> &[Child] {"
+        - id: impl_Layout.tests_in
+          excert: "pub fn tests_in(&self, module: &str) -> &[String] {"
+        - id: impl_Layout.is_hosted
+          excert: "pub fn is_hosted(&self, object: &str) -> bool {"
+        - id: impl_Layout.is_macro
+          excert: "pub fn is_macro(&self, object: &str) -> bool {"
+        - id: impl_Layout.rewritable
+          excert: "pub fn rewritable(&self, object: &str) -> Option<&str> {"
+        - id: impl_Layout.is_module_name
+          excert: "pub fn is_module_name(&self, name: &str) -> bool {"
+      - id: is_layer_name
+        excert: "pub fn is_layer_name(name: &str) -> bool {"
+      - id: layer_width
+        excert: "fn layer_width(layers: usize) -> usize {"
+      - id: layer_name
+        excert: "fn layer_name(index: usize, width: usize) -> String {"
+      - id: join
+        excert: "fn join(dir: &str, name: &str) -> String {"
+      - id: z1GHSX|uOgEd0
+        excert: "const MAX_STEM: usize = 80;"
+      - id: strip_arguments
+        excert: "fn strip_arguments(name: &str) -> String {"
+      - id: crowded_stems
+        excert: "fn crowded_stems(table: &ObjectTable) -> BTreeSet<String> {"
+      - id: module_stem
+        excert: "fn module_stem(name: &str) -> String {"
+      - id: snake_case
+        excert: "pub fn snake_case(name: &str) -> String {"
+      - id: l3pivK|SaQRrA
+        excert: "#[cfg(test)]"
+    - path: /tmp/cargo-test-DgwEBK/architecture.txt
+      nodes:
+      - id: file
+        excert: "src/emit/layout.rs:80: test-module-footer: expected one #[cfg(test)] in the fin…"
+  find:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/layout.rs
+      nodes:
+      - id: layout_of
+        type: ItemFn
+        code: |
+          fn layout_of(table: &ObjectTable) -> Layout {
+              Layout::new(table, &BTreeMap::new())
+          }
+      - id: gates_mark_objects_as_tests
+        type: ItemFn
+        code: |
+          #[test]
+          fn gates_mark_objects_as_tests() {
+              let table = linked(
+                  &[
+                      ("parse", ObjectKind::Function, "fn parse() {}", &[]),
+                      ("parses", ObjectKind::Function, "fn parses() {}", &["parse"]),
+                  ],
+              );
+              let gates = BTreeMap::from([("parses".to_string(), "test".to_string())]);
+              let layout = Layout::new(&table, &gates);
+              assert!(layout.is_hosted("parses"));
+              assert_eq!(layout.tests_in(layout.module("parse").unwrap()).len(), 1);
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/imports.rs
+      nodes:
+      - id: block
+        type: ItemFn
+        code: |
+          fn block(project: &Project, name: &str) -> String {
+              let layout = Layout::new(&project.objects, &project.gates);
+              use_block(project, &layout, project.objects.get(name).unwrap()).0
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/module.rs
+      nodes:
+      - id: render_one
+        type: ItemFn
+        code: |
+          fn render_one(objects: Vec<Object>, name: &str, entry: bool) -> ModuleSource {
+              let mut project = Project::new(PathBuf::from("/p"));
+              for object in objects {
+                  project.objects.insert(object);
+              }
+              if let Some(alpha) = project.objects.get("Alpha") {
+                  let mut dependencies = alpha.dependencies.clone();
+                  dependencies.push("std::fmt".into());
+                  project.objects.set_dependencies("Alpha", dependencies);
+              }
+              project.qualifiers.insert("ir".into());
+              let layout = Layout::new(&project.objects, &project.gates);
+              let incoming = dependents(&project.objects);
+              let target = project.objects.get(name).unwrap().clone();
+              module_source(&project, &layout, &incoming, &target, entry)
+          }
+      - id: external_module_bindings_are_not_rewritten_as_internal_paths
+        type: ItemFn
+        code: |
+          #[test]
+          fn external_module_bindings_are_not_rewritten_as_internal_paths() {
+              for (import, local) in [
+                  ("futures::channel::oneshot", "oneshot"),
+                  ("futures::channel::oneshot as receiver", "receiver"),
+              ] {
+                  let mut project = Project::new(PathBuf::from("/p"));
+                  project.qualifiers.insert(local.into());
+                  let body = format!(
+                      "fn check() {{ use {local}::Receiver; {local}::channel(); crate::{local}::channel(1, 2); }}"
+                  );
+                  project
+                      .objects
+                      .insert(object("check", ObjectKind::Function, &body, &[import, "channel"]));
+                  project
+                      .objects
+                      .insert(
+                          object(
+                              "channel",
+                              ObjectKind::Function,
+                              "fn channel(_: usize, _: usize) {}",
+                              &[],
+                          ),
+                      );
+                  let layout = Layout::new(&project.objects, &project.gates);
+                  let incoming = dependents(&project.objects);
+                  let check = project.objects.get("check").unwrap();
+                  let rendered = module_source(&project, &layout, &incoming, check, false);
+                  let channel_module = layout.module("channel").unwrap();
+                  assert!(rendered.text.contains(& format!("use {import};")));
+                  assert!(rendered.text.contains(& format!("use {local}::Receiver;")));
+                  assert!(
+                      rendered.text.contains(&
+                      format!("{local}::channel(); crate::{channel_module}::channel(1, 2);"))
+                  );
+              }
+          }
+      - id: hosted
+        type: ItemFn
+        code: |
+          fn hosted() -> (Project, Layout, BTreeMap<String, BTreeSet<String>>) {
+              let mut project = Project::new(PathBuf::from("/p"));
+              project.objects.insert(object("parse", ObjectKind::Function, "fn parse() {}", &[]));
+              project
+                  .objects
+                  .insert(
+                      object(
+                          "parses",
+                          ObjectKind::Function,
+                          "#[test]\nfn parses() { parse(); }",
+                          &["parse"],
+                      ),
+                  );
+              let layout = Layout::new(&project.objects, &project.gates);
+              let incoming = dependents(&project.objects);
+              (project, layout, incoming)
+          }
+      - id: test_gates_beyond_the_test_cfg_are_kept
+        type: ItemFn
+        code: |
+          #[test]
+          fn test_gates_beyond_the_test_cfg_are_kept() {
+              let (mut project, _, _) = hosted();
+              project.gates.insert("parses".into(), "all(test, unix)".into());
+              let layout = Layout::new(&project.objects, &project.gates);
+              let text = test_declarations(&project, &layout, "a::parse").unwrap();
+              assert!(text.starts_with("#[cfg(all(test, unix))]\n#[path = "));
+          }
+      - id: tests_of_one_host_keep_their_own_imports
+        type: ItemFn
+        code: |
+          #[test]
+          fn tests_of_one_host_keep_their_own_imports() {
+              let mut project = Project::new(PathBuf::from("/p"));
+              for name in ["parse", "Index"] {
+                  project.objects.insert(object(name, ObjectKind::Trait, "trait X {}", &[]));
+              }
+              for (name, extra) in [("one", "std::ops::Index"), ("two", "Index")] {
+                  let body = format!("#[test]\nfn {name}() {{}}");
+                  let deps = ["parse", extra];
+                  project.objects.insert(object(name, ObjectKind::Function, &body, &deps));
+              }
+              let layout = Layout::new(&project.objects, &project.gates);
+              let incoming = dependents(&project.objects);
+              let render = |name: &str| {
+                  let test = project.objects.get(name).unwrap();
+                  module_source(&project, &layout, &incoming, test, false).text
+              };
+              let (one, two) = (render("one"), render("two"));
+              assert!(one.contains("use std::ops::Index;"), "{one}");
+              assert!(! one.contains("::index::Index;"), "{one}");
+              assert!(two.contains("::Index;"), "{two}");
+              assert!(! two.contains("std::ops"), "{two}");
+          }
+      - id: paths_to_hosted_helpers_point_into_the_test_modules
+        type: ItemFn
+        code: |
+          #[test]
+          fn paths_to_hosted_helpers_point_into_the_test_modules() {
+              let mut project = Project::new(PathBuf::from("/p"));
+              project.objects.insert(object("parse", ObjectKind::Function, "fn parse() {}", &[]));
+              project
+                  .objects
+                  .insert(object("helper", ObjectKind::Function, "fn helper() {}", &["parse"]));
+              project
+                  .objects
+                  .insert(
+                      object(
+                          "t",
+                          ObjectKind::Function,
+                          "#[test]\nfn t() { crate::fixture::helper(); }",
+                          &["helper"],
+                      ),
+                  );
+              project.gates.insert("helper".into(), "test".into());
+              project.qualifiers.insert("fixture".into());
+              let layout = Layout::new(&project.objects, &project.gates);
+              let incoming = dependents(&project.objects);
+              let test = project.objects.get("t").unwrap();
+              let text = module_source(&project, &layout, &incoming, test, false).text;
+              assert!(
+                  text.contains("fn t() { crate::a::parse::tests::helper::helper(); }"), "{text}"
+              );
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/paths.rs
+      nodes:
+      - id: rewrite_with
+        type: ItemFn
+        code: |
+          fn rewrite_with(source: &str, aliases: &[&str]) -> String {
+              let mut table = ObjectTable::new();
+              for (name, kind) in [
+                  ("Object", ObjectKind::Struct),
+                  ("run", ObjectKind::Function),
+                  ("report", ObjectKind::Function),
+                  ("Result", ObjectKind::TypeAlias),
+                  ("shout", ObjectKind::Macro),
+              ] {
+                  table
+                      .insert(Object {
+                          name: name.into(),
+                          kind,
+                          body: String::new(),
+                          dependencies: Vec::new(),
+                      });
+              }
+              let qualifiers: BTreeSet<String> = ["ir", "cli", "report", "demo"]
+                  .iter()
+                  .map(|q| q.to_string())
+                  .collect();
+              let aliases: BTreeSet<String> = aliases.iter().map(|a| a.to_string()).collect();
+              let file = syn::parse_file(source).unwrap();
+              let edits = path_edits(
+                  &file,
+                  &Source::new(source),
+                  &Layout::new(&table, &BTreeMap::new()),
+                  &qualifiers,
+                  &aliases,
+                  &BTreeSet::new(),
+              );
+              apply_edits(source, edits)
+          }
+```
+Result Stats: id=1827400966, total: 83143, in: 3787, out: 380, reason: 196, read: 78976, total: 0
+Thinking:
+**Locating test configuration**
+Thinking:
+**Checking test configuration**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c8418f12887d2ab6119e9e046691a","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrHIQicOZvmPp1sRdcaZaN88PX7N_UpIWTKESTvzyGvJJBh9Qcjf4qQcxCBvANGIXJhXkmUlDy6CAuBemlbMIfQ3V0ySu1yxzlZG5RJF8rfCyWv4s3Vr1YIJAHYBAYVL_91WmE4zQZUt7f4GvSiDd0Rv_N4zbs6GbSuauqhxsCnLLwpsm60shTnkdXASTtjpUV8zhOKBXOVbFRRLfGVTV46IIzeqMEqMBN02TWmgJv6cg8xAxNhPO4YG391tB2LAKp0eKRvYf0I5_s-vLpfN0LCJVrcDh2HUNPIOF5vnS0WFW8nMz2DQC1zqt5CcrskSbbIDuMK7f9Dl21DEsse8bWjB9ihOnZIIzmggjIxRm6_AWUpV-uJGnqY6OV0hh7oWHo9lGktw5dLWaf6W0KSfjAkWB_5DT-wgx7u61bE2FThqZmC57MCSW1GGdigZZ4beSvgUSLJqdKy-t9GjeZOT8pcmy9NZj-gPat06Dw2r0bYxXjfvKeFfGAclQjZhLU1hXZOvDOC9WbQ4GsKwyI9yeqizZgX4zfjj_k89_ogvsK2Z03LA3Cf3NAJu0DRZHUw5jb7ykcMb9TDSve8yXgJ6Xbui26HKZBpjngkf-KJxg9tN8Zxk305Qzf62Z2Kq4GJiR-p871NQFjK5bbH0XhLlruNMrBS44FsDoUnQyLNA9ARlxI2s_KwCEG4pB1f6srJlgaMJQMtQhM_SR3c9OLibS2bLcZXZUWx5kpvbrKvudYF6iAeJhhjWwE73sgIYJwJN-P8d1dDmcWqjuuLocpanSFCiCfRrKlo1YVVkh6lNwqte_MoaMTUfadf1o4kJdNT3UG98z6rF_VCr3CCM2T9KK2CNRbfldLbj33yJaJ91E6V21IJwMxjLSw1BHyYYbxkdZczyOPWF7xy3ZEL-3ELEZPiQChZ2fGkyDeG8_wLqapihM7NC-h68h-x3_sY2GagDcZpsD1y31tc7djrRrUCpwZBug72P3BcUNWJciK2g45CRRlebYisX796-uTF30y9wG7yrfyDSf4aW5XPksRF5nG6tIq_s5N6sn2ftLxqeQnm-5DnqGSgdRY_4MpBNdgh96FiEG9dikFVqlevYgBtdzjo0eBfZjyBMX4Odhf5xzysBbUfq5qXX_Ypt_jLzlXHcpz3iHpxyPraXfGT9i-2MNbctVmzXhiqVbXRX0n4G0JoZOpsHHPt66xfhVCrjUUTXaZhMuL5dh2mYLFgOpryTTEFuVWKV_t4ip7LGL__kW-VxAVGIx4iEKdLilc8q0VSPAyADkZKukq3Iof-xz_u6S9pv22ZxtLvKM_JC274n0tlv-I3M-5ZJ-z7KQ6Ng1yH_hrCA90CsjzpN466h0DT-KeCEKoXjlPo33kaq3eka5Givm5BZMmbhVSieOXvRemBQaOb0sZjveaqENjb7NefNYW_6BoDvINO8SA6Ag_OP_WKusBaNJusb7Ao7fFvDBJwHmy53SSROMIUOUooOQFsj9H7IAo7sWp02vx-rfcenqsxwrDSpnCilLxVgKCzeHWD2EPpwWyXO2YvPf4iJ3mhtXodDvSTmw6aewIVIoVETNXHCraz5gF31bQwvYju_rqLZ4bvBK-Y6HlkvvW5WJBfFIjJd7s2h1y3TamLKA4HRWQfttZHGzw0oWwTyYoVrdqJBJ3aEnmtZQDuzR5PwMCP2u9Z7hT-zv48kJ-u04hP3WvRZrGLbG5DxZFhgUhqXYxSx9VFsvKcCLvy7Zwp6Ce_0Qjn2h_qtZz8gjhAsqL0WrSxNuoVM4HkgqmzXljFau1kCBJRFo3-k1cOtjQxUz7tGI9tXeuE2BKCQpx1ahRcGTP9Rbroz7Vj-mdyq_xaB8DYWarumHCO7gDDgfanBrCjr2m2g2Nb35l4bgsJdT2dwdnat9L6exI-TG1VsNRu0so0tt_Qt-1b6pCWlz6C6P7vvsxCvG1IC8dwgyKDQJTk3ml_MvgS5U9NIjhD143yHXOEe0CTm1yTALXGLwrAJLCD8sLJ0UN9wLSPUGKK8ecDDPNvwa5AHnujIzFlO2Zi4H1CHNbyZdbJeELhwR7A4H3Wru-2vuTlbpYBRoaHjFTJTyoLzpcdXRKpGS1z4tc0BCWZl1zRxy7a6_VdTBCUh18RDRysAtekne3LMXTAPHnaVzWTtbuOhHHYUI9Ma0M416NSnRIdMX6URLf5izH_TSDYIw5puB31Ycyoly783BB2SNqk2waWGTihMIqd_nscTxJHYsgTDdi55dYu1aWyHCiri_xqKwpqOzW9KCKcCGLt_TYyrZTKv_BFVclvb80xcRUWraQypPE1d9BXrKop4Z-AsWsJ2-rkKVOORLEnKw8W0S0ZxE1OBXZJs8vD5TylSxMMWt119ZecSzloDzCw2KtpeQFpVOHeAM_QptLn8DxhlemTHRaQ4LY1jf9-YYtgToCkbycK__FASQWH8sM6wRZuOce6M6pz4rtt_RQYTcwzIOFtu30yuP9yUG-LT8v2Q_BKEH_1jihPwCcy4qil9TiMfqxk7cH98DGetxPMez3XnNX-dxLww87uBXXfqGU-LBBHDpqCfKW1P3rlJYQDu5WqLzeCUx53GLz-epdr1o3_6IAnaT8p6KlnokRCh1zrKrRHAFTpLZx0FauD4fc0dnRD14Yz2yW8HI1nQbTkWNJrNWt2HUAYiHVPvy18uXY2ephob68DnN1sCw3hHWoKdcDtcbAMlhtlXagIf68_ADh8N8TBqzI48vH3fAEWKyZUNAFgu8ud0bzBI00rHMewk4DZ2lVTvZXRw8mDH3Fclz2huAYN7_MfOsvEaoA4v1kkugTFW6_pPe7QlEN4pQsyr-86yNPznUyWkdZ50tr9KJM3At3JEUtUYdyMcEvzVyowsTVmcvmkDnMV1T5-srqlubGEP2bW4ZbPugfNnW5WSDGtLmjQB0mFz-YV0JYm8vgUFhrG89z24LpK5rvu4_UCEI9JVyfWSXIndSCDwtForMttHdrJ6RU53j_gi-XJWICpC90M9c_dkzxWM4LeXcZgNb8fUeHtHppueVskww2az2KT7uMLOS1oQpzTSYe4UwBggnT4SmCIvCPl1q1MMAcxAQbo72NLVZP4gZP2kRUrDH9OT8YPZEYRix2VtHVxfJUy3El4AlbjZT1Bimg5DvSacVIQtsM7lTQtA0b91bPzQvG4sY5Head1R5kbA_PUBEbOuI9e4bdKQf4XhDR_wBnlPIbnBTAT2vXb7lgFZPS3RzzKbG6PZZjcoTy8oNRU03tHG8sQn1LPFeavjLUR7mRywmc-BqexaAx6IvL2MoglN87-_Tvb2OZBZB1awqpmFeVzckPrWBr8Pglm_Fu5mXipn7pYAb3jfatDtI-mg2QQhks5OaU0db5VChHEGTRL-E2L9YNuG8iJulfLyI-lzsPWWpiJ1Wr4FDR89VJGrn0muMZZfrkVjgSiywI5ZXcUuaxb1_eVfYR_TG7--w4unnGQTafNjoMK-1s9nj8TpVzJTBC8NgOyIYwkI_wNHV8lwIJLd7k5kiihLNbRVzHBdJCR0LwjosK_Z_3moZbMoOoBHZPVDO_7VkFWH_eLQwzrnzd6N8n_mQvKywrtSUNhFxOX-ZmKvJmKTmn-4Ctqi8RQz9OPX9xMSAaUFFFn0NFL_IwuZIBOKKbAeqP9GsCI0mfgf7jhgf3GAe-21446U6VJYQ3BMF4IK-FcgyfDDlAAb63ydzkkDQOqcpru-CFsHTh4Ig11rFHZXVwA55RExafTD7wlqeelPlwwT14cofme-dtiB5qkVSA1mTsnG85SMO2HIaQsY4ffdody0hdZZICDDI0hXNxqlaoc-vVV-nJh4hpbuITaHHPhlDjNXcTnNOEyX6cMPXaQPF7Eij4wfzzn01W0NtTJi_oKppyxcl51pTHdeyeFz9TJ-jeC-_ARB6x6dUd5Nd0gAYdJaB9bzDSL4a4Xv0Nvew3d0CH4XW4aFBpvNcyUoQyZ5EzBrYgbIUaWDXmm5TwUj0lVRWIRkWJJAbKDLs37VCr1y3EKyem8G6yK5P62OfUaw38AwjX65ZGFC_0oxce2WVF3qZehV_VYzabGbR071KrsdLYXmmL1hxsjLibIKtaDHnele4iZMnChnuffNUfsYbFPWbtMiU1mp6eAi4Z_9sw0rcX-V_PXGHF-j35JHlXhBSxyfbZnK9RBSgrEiEbjdBQUilJn6i8pWxEnm2i33qHeMoEuLj1SzdIMJqtRz4VdcRkwpQTM06u298zAFy9CPo1_wbVnFWfQukdmCzm63B2a04cNXf8c5p2FRm4qqYXe-ztr732kbSESF3nKI9AD49cotExsEygHN8JjBzOXNASDiuYCgWIr8msRWmbJUrcSrSt5x8tRJOKg9JFUPoZfylrGi8mg92lZ3ml1roJjzmwAmu4LJr86hkznVe3Rxxuk42MDabi1r2gIaba5Gc_pqsfRPK245bM5yu3U01DzVorW05GgSgN6FhY1QHVZeos-RkwVDIhHZrv_XY5VHFqJK8Do7qvELVOlInl5eVTL-a_YdDfnbLceOsV8BW_87n0Npv51QuXnNR3cNk7BSb31cLH2vTjCDvtvxSchNZ1yhiEwZsCXOeSub7Z6BWvnpaKN-Bb1VrDhQYpj1nv0nL8NFkRLef8dRFt3itMgJ9bdH2vsmCX8ux6kVECVguAFrBKyxFTObbwuThRL8nXwhdfSmnn6dg-s_vpA28c53OD8vAZ2040EY7lZpixCqRQt0kZ6f265KBXrbTvZRVuPJtmAcwZUl7RSECCSS72LFgbMN-lCMwwlDxqwRj9tv3QqhCgHtcvH_j6YGnlz04e7FcyZdwZAio0o5RaQNlwg04qQu_Toz_AD9xzLEWDYa8cfPe_-qtYbNOxMN7vTe-UcvyezhHz_U4d9mi6at8EqjcVaYwddWOdBKFBJDjKUYVancaqs87sZnoSqrhcssu_-J3f6LzZxtpbXSLKPJJM2XjhYpiiEbO0rEPXzjlr1U4u1kBretARKeCQaK2vSujEdGCA-J-KPM4NQvIi1mprbLLeHpu_cyI235sx9jHEFClcv3-IaqqIlphVyE5UdTZlwvZ-FqpLt3d_PLl4GAtGVJJuWeVQhRDE8cppBGP5N3avCBTW3IY4kihhXM9KRmEhIcY_pmEpp-kvJGqQd1VsU3p28AonIjK_xh55PwrEnMJiwOqlrFrV56lbMjkKQ3C_327i6tKDIM2zh1VMT5rm15B-iSf7wVRe17inyXMSuq-wwMuV-jVaRBLt4IGcI226O9jcU1rSd-hjIJuh1LHrkAofNBYL50DYwzFR9gokOFPa5B3DFK_J3bqUYFLTaKXed1biXRD6XxYtmLBC_spB3HMDpctwSFrTtGxAKYW5wN1h8u64s3qVeVeGmzth_ErKfG_q7SZ-yYxo8DOTBCvQlfbVuwNmXlVtwgI30Tx0Z9GPbpbysYRV7A3djLqci8PurGyhckU_gMko-Bs42aC94feEkkXEJpMtc_NxMrV42CkPf9XxMj_zvIpFoRq0eO5j0BhwnN3d0L9tcFkFxbgey5XPGffjuxbB7hu3QlrIasbdK0O8OoeKNyRm68T5gwKLPy262nNr5VVU9oyGxfBoZccfOmNHBUrqg-GXdzDBvFrHuxbvzHuzhOojnn3r1Pco_m30iSPavtjDnRXf7zPTvBX8BdpnjPinGhqyJv-8ILD8MmnlQ_itkWIAJZbkTzEAwf4kqZ3sctd5iDw-uKlCQ8Ke-8XqhrvllBnsXucVBelGr4xjG64dsSy4aGoLZ-LjfIe0Sxv4U842xIUAB-bU3jEZmZyyxWEJla76gk8oUpm4vfXUHTgIQ-U_O1oA5Dyucfo2HpiQXkgCu6vXwYVZUA6Z8pEebdfeW218abu64MCh9hF_q8WPil492uTcpyn9a8uFKxaqtfU9Y_HYBVC5sHCCtz0CEVnjARWEXnVWTTMFUXZLeMdzfLoFEeI3s2fmkf4WeHof7GcWlooXK0T1CY56cTd9gNQtXnFa5vo7BProjAZxJPruGFN0u4w83P1lsoXx19LAg8M2XeCmlvAKx3kJU1l7sqzez9Pcg2eW1eMSnmMOWKshmkn4BUwvb408gKebWyGDwVYh4myDt3fY0zuscvZw0aQncoH-pw9Me8L_BpjeDQNBJfiw_whS25wcajVkopqbPROdB-AA8u_YIcw_ohqISlpuys5KkDsMtZxoymU0YhrYAvc-2DZPOl1pw1PwZlL3NjknMgfsFBIaebgWOsJaOXEsyQhacwdhOMhuNWlyVO3An_JeSwot_C4Lv2okGAXtJcWA25XabXGjRtwuIjmYSppua3ZWDgN1hKV7wQtH46a2_pkpMJS9dx18IMXsNsBl8qeYW7d8B8V2tMWsrbZvakluq-DrU9W4GVUsrNg3-iGljslkTAaE5umXHIv6ZRdXp0SsqCO764ex8FkiuiskkwWUgOXcP7sUL7F7_PukoAvIMIgbjXisiqLmALVSzBroicjzL3EcYiYvn4dW1eZSMaa6icXvRFTD22aK1BoNtcPfHulc9y7cQmxk8xqGgeg1Xj_ojDQ-JlzcPUeAEo3EYv7iBpMBvvytBmlChab2p_WcTscqCER3z8LHMb0p1y4GdCcCG9jkSg4D9h4N8aEyOnV9AdUl_gM7Edo89Zd7K8klwYhwM1mrcoM9jQguodwBotNsRkpibcpOdSheAPR6jTo="}
+Tool:
+```yaml
+id: call_6a754884732941ffaa6676b218094f3d
+tool: ast_retrieve
+arguments:
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/layout.rs
+    text: is_module_name
+    node_type: ItemFn
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir
+    pattern: Architecture check failed|runTests|renderResident
+    file_include_mask:
+    - '*.md'
+    - '*.toml'
+    - '*.sh'
+    - '*.json'
+    - '*.py'
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    - testrag
+    - .git
+    limit: 20
+  reason: "Ich prüfe, ob das Testkommando auf rustir begrenzt werden kann, und entferne nur testintern verwendete Layout-Helfer aus der Produktion."
+```
+/call call_6a754884732941ffaa6676b218094f3d
+ToolResult:
+```yaml
+id: call_6a754884732941ffaa6676b218094f3d
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/ast-engines/rustir
+  find:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/layout.rs
+      nodes:
+      - id: module_names_are_queryable
+        type: ItemFn
+        code: |
+          #[test]
+          fn module_names_are_queryable() {
+              let layout = layout_of(&table(&[("Foo", ObjectKind::Struct)]));
+              assert!(layout.is_module_name("foo"));
+              assert!(layout.is_module_name("a"));
+              assert!(! layout.is_module_name("Foo"));
+          }
+```
+Result Stats: id=177670733, total: 83936, in: 244, out: 620, reason: 131, read: 83072, total: 0
+Thinking:
+**Inspecting current changes**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c8424dc9887d2bfb1f14517ff1f0d","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIQrYxFsxBqzPSbG5SZY9rPZRRz4XyGfeHjxDdQvjNnci7nh7FYV6J8PqHP-Y2kPrR2b-laCsdTCTkkBTH3sWVFVMI0ZlYLQpvgcbUMTcFvrcwujy6uRuDTaY4pIHjWPX8lePG-h5WgP1jM1N5H_4v4KxPumaUsxsgmIswoOEhjyy3dd1Ci13Z5lS3F1TZnY6cqnlxltPNYJ3bxqm1kz50xnhDK22uMmKFwUovX-DCK0PHmF2MtSJPFaMuAD-2-Ewn4V5Y_UudDUC0BrsUUM3UVrkuZ4QEUPIznzt9sMZC3dM8M_Q6eMGfUR5j6W4e61iE5NmnnArF7a2KWfe_Wsq5ZNpjFLgAXB2ReF25-PjgKAiZ-Q9utaQUksCPJEKmRBkuXS90whFzOifiKT8Ok66G_4Ex5gw0HgTYQaRDsAS8AdRxezKWuiRkBCGuuopR67_4IX4hkxpRB6UPzkMnEA93BOUNzaKFgF-p9LfUdE1fbx3HqRltlKmuO7SaLD-jZGU5382VE_4frMQv-u7Yte8YhffjcCnLcYORKHqsASql0KRBZiHDUV-BDb9IkAVUp2HiLE8DeEZI79Rdu6SuSXluTnFxgt1yNij677hDZ9jepvA1yL48bVJmoF4e5SoKOG3pag0cbhxejrhCtHcSOOeky__2MUrTeX_yRut_K7wX994ijGpZ7GMre5kMb7H_aBvg7CHm9wXYRU2UoUIoZqlS3M_8aFBcsHkCwHXXnCiFwlzYk_EUJ6UdO_RcoTfLa4glgIzD2tqhoMvoM2DQ1kuarYqwCpx3JuVllrhy3rzxYAeWI37cJj62Qpuwtuzjq0xKmqQZZL1xpLHBtA9xPkRYTrGIH2m5K2DNwgr56QNZnzxeRahH6KSzVnoT1oWjVutv4fVrFzw7OPLoPD6-gtplfQ-mLrv9bSD9GXiyt18EpwTYBaCUPQNYBk459heLh9DZDEojvKaVju3DluSPv2hUsP4a4fot_oHkk4apDQ_Bwlviq8AyMvpTp2xJpaN9ezLSxJ6h93sAFPxs-cOlXIx6B7nTrakd1trIfRlGrW6VsMVmDvI3pOiPhKbS57iziJkPoeHKZ3_TWpCzEsp1cMkNWyaUOKs_Ti0uhZNQ-mI91gvrVOu14Od_NV_TcuT79TSLyIxqYfV9bOFoYzKAmpJ32j_5TNwc-OwKtcNcBSko0afCBgI_YLf6MQV7pdqkhSzEA3icnrvTkgh_nqUH1LiGvFxc-92bNib2_hBIYpeUsf1FZHN6cSevZOwpxUxkRDyeM_fi0vBL8p3A9Hqu7dsUVfjgKpNeJFC3K-o1xnMlabdNITjfHhEsi0ljZ7CO_vewYC6AQxrWqNRk_2YEOvA1X4vcpxb-glKMxpc0xYTTizULpPkKCjXuZ4KpxXXK3iFz4Z_6XoZcpRWZSw0t37y7m1mZh10iAv3hCBlFsfzw9YuoaXwHr_GsbpVPtCbKP6W1CmA-4KXIGWEIKS7QeS6018Bmq38U0tNzuYzy2Bu_Fr4Jah55gnrqTOuh4cCQCrmD1X5v-CnBSIG1Cff023R3AB_GGwWr1islCuWzzG1kR2MohzAzQ05SUf7VtPmPwyjLVfwyyUFCA08Lt1Yi7KfgxbFPH9DeywfebBSRlOSdIYr3FIzuyaw7iO-5xTbvG-TvxQLv83jREPowH7ERnnYm2kgL9taC_tGsS76l4KTXFbYuNVC765Ywjq_55QZdjqVsTxmHj9MKKnx4W3Q5NQZjSbWHY736K9eJ05NeIiKxNPmKlJwmkmewaGCP-R-8cd3THSY9b8JNlOZLYS4INrWXepVkjKubEiOZeUGyNiprWiLj9b-YvQAIZI9Y47noW1Z0-FwCWpLZ1TTzICEptCqIehK-pIkYgQW_SCPl-7AceGds4r_og5WbntD3hMQjBy5uqqUM4WnbqjKwKUOuK-jdGRcETLXfNojYY-1QhKPqGf7H9n9999byEO68TPmMwIeohm3pK3E-JQr9VHvDjqPoMdfG5xI-BHcvw3CXZEPA_Lb32C_VuFtP_PXGgPYVvgvYwWHN0PYPbDONBlFOjoXNa1BTJuyxRggmWDM0n7yAYVe_FdQm25n0wMkQM_1YZ_z_-ffzI19kWE1lKMT45j8PtbwEMwxWGd8YfU_8xFUFdCAtf7B-LyNDLrI4U--4H_oTdUPjQ3qIxfA_ViqNaEm6j7zzG7pp7H9-UNdXN7VwM2QOxPvymRTI90eOUOg_3PTFpe3DL-ro8NT2Y7SnbwQ13gBrvVW-ZH1rmlzj36klM6JyJ-iHQr3BUAYU2G87XTEUFx-UQBfQyZ4TGlQBfxMYKNNjIuaeCZa0Qm_K7AwzotLzimB4UFROSeN6tsCL1lFtiS6PfEUl7agmsP9BgF-2f59zzeFqKgRRCZ2i42IKl8mlT84dQ71s70ky8kq8isqT5cVI2LHsaUamvAsnL8CXd8ZU5qHqJvmRVGrtKz8EyoWxDLyDuiXBJiyOb8I5z5DAXX8-toWS7bz-e7hM0qFrnOUz2bdAG7wRRT31FGsY93F_WtS_MrzskRbrJBmY593rO8156bEklVAz6mPKiR2bVqVA8nDpXGHw1bNo7YlY65AgtApsMb4RrkMMAVIXcthcOet8JkTwL0kbroQDTGSUtF64Lkk2pE_cwN2fzxzN6dPRkH0UIDAif2Wjz47jPDCSgM9tXn66DP2obiiDv9mIR5VqzcCL1mlA4gUJAP_PpnH0453UpsRsbOA9jjH7m8blCXElYax2OBwtcTwJ29oi-lXWBZ2P8eDhf7-dXITHZjcVmzODv4sYeD22ownUdfBv12R89gypg90fTVCYzg5YyaA99ua8TKGsU48jwo9kqzM5sZN_fApxSs7ilDuXRHIK-WZpmWZH9geYai9VTB3_OqhRFYLnjIF3jtJsHyWvCXZ5FVaeC_ajCeLKoAHd9sPp4JEa_-Hk6AYTzKHbs1q_UJenWroF2tRqrZcIOd3ZnGJpw55CjY9dE6AB7MOKYjJFEmC_wBjKMTDLonhRAfLJa-uWWz4crtR4asJ_UjglkBb1Li1NzcGv2VYqj-sQjWcQoWiO7aGxLdducKXjbjyX6ufSfBHxCGFofAEyMMBMgE5GNG56OL_MWSSIXy4OZbRHF4wPIGN4f1iiN7Lr0-OMw7hq6K972BcIRoHgMjQ4gaZPsr33pBnd3S1bJQNHdBuLseEPlWYELjf3dVeDNA77MMxDVxwX3hk7N--x-yzN7Q872fZ61JjWuPSJlho4G3xy-dwynnbTpI48-XDXZZV40KhZgxRu2GswZ4loZdttE1IqsUq_8PyCb2rZXeZwcZzDPViMPA19OzsjONIB_qkVIezldD4i_px8yoQSp17wc0Yn1e1GT2Ev8UMxq7xHKVEJolKZshojAftzg6ZprLtXFLjWX2veQHfpCdVTwG1SP0P2MRVb5sRpFluuSgzwbjk0ftHJ-l6oyE9E4y85ZjZqvpBEprzTxmZ1nqPjuhAFEqYKIY7WQBAJGtJQJXzIxVocEggT3Z9bplHaS2CvUgFpnRghKS58CkoWgCcpBXJ0UwzEgcO6d2XjJbmif8l3tQ-ZE55fQI1QFFJ8dzxy5Lg_AEIBd0qQXSWgNWTpMpdigbflHrtFCJuJgh1vEzSKIw5VaRMaykYxdsZqBqTGBkjWzaE5Qy40kLzgBrgNpcrUA43tLnYcgnr-aohoxwsaJloOpvKMQ8TdsA4TibBQ-LdQ8jm_uaXC1I5FEbTqLqD3L_XzGVS7VjZ4NSt1rNnOKyAoXGn1KMBopXcPYQOjgxzqNF3ozuIEwxbA9yHLR956pYu5KjpdDzJcd_ZC4uIFKZVZrx1UL7jD3Fjm0y4L-XP1whUZP1NP3SNcjhgUaov5ihXypGSlhbjo5c0c0pyCdGAAtNIejm5J_YhGndKnJHgQYtfWqI8f7p_Cb65s9sQUw89Q4GK_jM4CnPYNXGWRB-RnI_RPWRlSuCGnfat0weRLTgbzig2r7utEje1m1b8dI2PC00j-g8dnmEjqRz4HJCkawxPG5fVcRkO0xmRemgWUdgTypWCqJhmLty5LOCdDh-yypqBimEtf9QVm2bEasB58oC1BI6fIhKpjD8XlbVsCM_S3MeDKniKH9KzDkAKvmamXayhyetW0l1YPi6aUGcOgSNzW-FJyveMpetGxUOjRNoqhHGgay364DtbtUF31NsOKeQojYg74rQxdcbsN4ebt_HOR871NCQqk2HZD2OLBEVjJVjadqxbK1UTVS4PoLh0J0_UfdsT1CZJDPZtKv2r9pR6ZXQMrCoNbh0PLz8Uf95wh_guiFwCWZaqEUnkjE1_kpIsgPbj-HSwugOX9KdvIEFVlqargYsmjA9F5wkHgewh1uGLid8RmG4vDI9esWicObdxQ73G6AcetmRFQdWPIIwOd8X36mV_0LpDoA7uZh47YVz7cqZbRYYTaSVUazL6ohJdo_KS-IOU0aGkdbbqeYo4X9VRH7aWHwLUOS8xB0_6HrGn355KtKxZc9vRS9IzlOMQy_GSFCkYdrTU-ONQNXbHXOF91tUGxaw9vB1m-Yz3wKfypX4Zp2EDE9ieuNXSvkvwnuK6LvIzSndFvACHsSTK_Ynbu1MHuh6W68l2yWSreKz9peDPxO_HiuPC9KMVMJCqCN-Ay4j60gkac7apHBLR_AhHn867rnstYG-2kR8Jpo_JFWeTKPhyU2U9IFIKZ6fmgc8lrIc0QEgRsVDa3gL6eNSMz2g47zT_wbGb8Pj2E4x7u0GDv33jSS_pPckQADW9m2D7lwCpDDjZMtNV0q0hGa5RISFydT14YxXMZkNtO-BZAFgksYWhInFkW4ptOJLpK0zyzgZ6yO5ROiwwwfREtuEzYP-KCExupU3P_MZ16agZr5V_XFu_2z-O1p4WVJoq4zYOLaQFAXQUFT49DKgiZ7ltHNhpaqiTslvulZ_BrY1CCBKGHcUCPprpWY_01VcU8sZIBub759cEB_XUI9YuMp78tcz-_epgvav4QG7S9ahXwkqhdhsb_hW5Fgr0ZYHRY772JQdvouT9VkC_9j0_5o9DaZaf52TmHEcob_TehQtQRZeeZ6akcI48iSS8-B8pdEg1wMEZ_v4Tv5-gCoV5juloq-BJacYzzmvsmhEg2Wv7sL0dtFiwVFtxTsF7U4tatVwbh8HanzXhv-WjhRJcnglQ02BiUaodhWFUXPlDQh6ISKoTHxWysAcUybJEFzMdPUMKlqUSGAVFaSX7AYjI3b70miSkvVxaPvUAnZC0rwVb2wwzoW_HQvsXsoaHNazV7lOgEt6lUYHjQU8oZCEpKWb3cdPddagT0bN-DUM2DdRA1JOmD4Cq3ooc5iDEEBIlejvJBYdA2j-pARRxDtzFn3eIPY0p-0mIpxSSdaC5CeFF6kcwt5hKkNnNMgdfd6JL8HSvAeE8bw4ecCuTO6ABGRUl7tH_cEurDLDehd6fPBf2GS-_HHSyRZvFf5PwzwCSdmri-ZxIErpmEdjeC239AsJvrHdRnyRhKAtRtDoYN-KiswzVAHkd2s6WoQOsg8Q8OUhf5KkTCWACmq0yddLKkiYcHqLIUT9sJGVecerKaggWmu_BtMk-jj9G4l1v70k23LMHkWcQ10HIUYlt6B-xvE0bQ7KZgAQ7Eip8uZYfHielDp7Frob6jm7_X5q_L_jLUsVd2aRNaLzCVaI1a75Wl_2IWmxwuc8sv3g4Okj1NtVikv7pBd8OhRRpr9AfArjL7Rt931dTMJDMI9fsjCBTdwMqWFwKJXh8I2_N4lEZ793p1wfNc1zWjnC9lYpXo9xaKjgFlmMeGZ_hfyqrmj1smCmeZ3nVnL-q2QGpPE-RKJqj47EhHVmzayefsr1vto="}
+Tool:
+```yaml
+id: call_25a63c4391e8475689a0e929e6f1c50f
+tool: ast_edit
+arguments:
+  delete:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    id: impl_Layout.is_module_name
+  replace:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    id: impl_Layout.new
+    source: |-
+      pub fn new(table: &ObjectTable, gates: &BTreeMap<String, String>) -> Self {
+          Self::with_exports(table, gates, &[])
+      }
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/layout.rs
+    id: module_names_are_queryable
+    source: |-
+      #[test]
+      fn a_type_export_takes_precedence_over_a_root_layer_name() {
+          let table = table(&[("Foo", ObjectKind::Struct)]);
+          let exports = [RootExport { name: "a".into(), target: "Foo".into(), gate: None }];
+          let layout = Layout::with_exports(&table, &BTreeMap::new(), &exports);
+          assert_eq!(layout.children("")[0].name, "b");
+          assert_eq!(layout.module("Foo"), Some("b::foo"));
+      }
+  edit_block:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+    id: write_modules
+    old_text: let mut layout = Layout::with_exports(
+    new_text: |-
+      let mut layout = if project.root_exports.is_empty() {
+              Layout::new(&project.objects, &project.gates)
+          } else {
+              Layout::with_exports(
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+    id: write_modules
+    old_text: "&project.objects, &project.gates, &project.root_exports);"
+    new_text: |-
+      &project.objects, &project.gates, &project.root_exports)
+          };
+  reason: Ich behebe die Footer-Hygiene und teste den Vorrang eines öffentlichen Typnamens direkt an einer Root-Layer-Kollision.
+```
+/call call_25a63c4391e8475689a0e929e6f1c50f
+ToolResult:
+```yaml
+id: call_25a63c4391e8475689a0e929e6f1c50f
+result:
+  replace:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      id: impl_Layout.new
+      new_id: impl_Layout.new
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/layout.rs
+      id: module_names_are_queryable
+      new_id: a_type_export_takes_precedence_over_a_root_layer_name
+  edit_block:
+    errors:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      id: write_modules
+      error: "invalid items: cannot parse string into token stream"
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      id: write_modules
+      error: Text not found in node.
+      reason: not_found
+      next_step: reread_node
+  delete:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      id: impl_Layout.is_module_name
+```
+Result Stats: id=2098603265, total: 84400, in: 353, out: 207, reason: 10, read: 83840, total: 0
+Thinking:
+**Inspecting read details**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c8437f2d087d297e781f617bf827b","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIQ6LTPqrU7wjU8ezGi01MIyhiQPYk8n68-g-g-O0vSit4J3xvxJVQsiLNNXIgXrRebq_PKZGpm_AkFx2LxRH-nTK_ZzNhdzA8RZwW3gZoBn77Ls6WyXyTsjcfhAGAv6pRcNiPyiA_8J7f9_B1ffGHv4AHQNdwZSdjH9cIxM-3AuMf4Bb7JoTdMOIlefgWKG-7BI_K2LhheHRociQnZgH8hzr-Pg91pc7bWfV-lC4x8VxuCCv4sUaLLH9ZJdlmeDNwfpKzVpzZzYMqFt10lvE4gcksqW0j-HZ6Lnpb3guaMOYQfz16vR9wUhNs42515gkqADw5w8jcH6p_gX8g5mOjMZx-ruoKoHliBc907yTOJddDZaFYCgSVi_28_IRkBVcvNOwx2ovzxgV9cv6cnxqQdB9l4Kjr7ZqeBVqY7wyzceoc-WkdclVBYvkqtUEcwP60tVZX0HxqgAKWkedzEXDHVB2AiUu2QW0bTImpiEusKUMb68ifTxEZoXgCABRzLOo3c_KkbV4EUgDRWdA7EUwW-VAQVNi1gcRwpJohJa0FGERo6Q_VJP2jXp-J57RuWRP9IcJPZU4cMlmU1FglgO8vLMRA0UaqhNrO8AYDlEYS8rGJgGiiG0f_vByje_P5DW-mB6mI4af-M5bqrQJsI--qGbcHo6InPilfNL2LCij9Qopsc2xWyOjJzauVCcDTPj1eoBOOgTue69owVhK3AX7RnnxmFIwHZDhzHT33uEjmeE3hdGNPcUBasQo-fF5fqUdPz2R4Jr0fqkc__gGhM059KdbfijEP7tW7InwfFJASUkYOmQ7ZWCl-ktBUAcTeaJYTjm29Jbxzigvj6tRxMNQy0CSWWgVlYtWCN5NRswz9oU7xPns09AKJG56Lg3rAobeKjLsaK9DdxOiZsPjPdWp63bfvS-cb_vlMUqN9KjLQP1zAi1ANgkWFNlTQ-SLqZT4ZTpJGuBtAZwSHiKRoMU1HmlmfmUQids0fHz7HkTHHyR-cPScyF3meb8EhaJOzFQld0g12mQoSiaf6sW0l3M3BltJMk_Nhimx9aBBNuFhoUX8c0lvEg6LQnLOVczyyCnQW6imsBWfwDOFwdszPXeTaC3ty9OcCDz38n0SaMrqbmy49TN4f6VEcpCeQyr-btFoG-wwK0chITiRba-wfidRTGAuuVV6_V9bfSTTiUJsCWFE8Te1vU2oQcLWa7aXdHiSj7JP_XwuNCT981QUEDNjVHEYqCzcPPTmQpkNICeUp74zgGDgFD0sSMqCneAZPxRncNB7TYhZFe8CRmrjRlXg7f_ke1FMRuR5mJDJM6mLCMHeXH5na28-EqlkIaNzbp1giJuPcgh8kT9MCqm5Ts_te0wnlgW5V9wQkHjNnc177hTxs2aBgghp_xLmxYeKcr7N1F-4rn9azPjN-crNnucg-jT-ysbCdSDzxSvuM7CZe2gD4sHKp1aVsvCAlDpk1Qt20A20KvsOtTtzF9ilzU0gyQ1KmkcbuK--QVz_gEPY7SzwperWSnpoLcDkM5a-Nxlls6v_1LRBcmLHDpP2FjL95KbvXY8WvPxs_LRWrHRQWGCAMZsvDeg_niziTu3qBwhd6G8udsHmg0rAQMXhCOHtapjw44sXjkmwChFHHts5GazyLEzrRHwfx-b6X19j3pMTAieo89QdvrHNzJdrAcdITRqIcKOS6aLIdi5EhbBxW522ftDl5nbvruMDRc4_YlgourMMRIsiNSh0PAxxtdQBiIE3qUk8JGkoU7A2ECQFEGdGKCDnS13E_SETpDxCUyEQ51Mvau0SZ02lzaeIc0J13WjnS5u7LRyKZwm4ynNmYhQbHENI0F7anl2UAMg3-dT3JVC23Q9cd7-HLmxu202RBY1WdAH9uIxOE-yuLWcb6bhq7RqQxGx0jlq9S6eLsxblgiWChM1qfJxTm7i9IYgaKsd77aqQnXNkDn3ych4ueACMX82hxWsiak9XCvcUHegrN6QCyFALi_eOBJ3cGVFx7iuqRUo-JU_cVwCy94vANDSWjIBSzqnGubazAHOpUe7xkqsxcoBljT94_VyYXmtQ_C-ALzFDhbwUbOjNFO7CyWCN8d8dEwszF13qEFKwwy-XqH7d_Efq_y9NmtQkmsJFNcGzn6JQRJjAKdZPbP46qG_j7o37uO63LaJCJyjEStIATW35Pv6I223CAn4LwQB2IBp4nUO6UvFp4BMFL_mlpvYBYNQYx-oawlWDZbmuLDE8g0YuMJuhrjoBixCYkL-jQUCRf5MQt0AMHnr-1ETIxDrRo0dZA3x3iCUo6NPKE1fte_rPsNPaka6_I20CmCGKe_fBiMKiPO5TnloxRWYcuO3vhjAVycObI2QByhGjLtC-SuQhRQzkHOzoanrtHAYlLKaUiOltIPKrrvy2BrNJz48oLuovhDOAqOXDQueT_eFUXLHBYDshvcMcBRf_yhAJxkCBXUA1UHLO3o504qGGYNg7UnXINhslaAR_0uZQEiv8Q-VyzxOrXKOQQryff6qYY4FR-MM-CcnEOyQcj8ZIfhB99zV4GEkXPB4aOrCCLpdko_HbSewXLsKdEVsCfqhb7s1JxbH3CXU2RKIPygV7tX-_xr_lEuJSAqiUm7PgfI6awGUn2tNLf1GftNY_lxVALu4nzSn7z0nF3a73K79t5JE4O3ssz2RPt4OcSMLUH0ew9EjK1yPNrF89J_iUloyBYO91-IOPxvMXvpLRObm90xslLI8NMNs2PNdprMGmtDR1chOCI1HIMAkUv5idTH8YqgLGHBFYsjCUOmiWtXiM3w2uil6dA3DXOJh7VIRmPeXYswIWn7uH3Jdt1lPS0agi0D_yEVq_qIRYIazUWjrXZ4Ty9cYskcGB-1u03sJXTpXpoAaq2a1yb5astBQ_7glk9m3ooakveqQ3IU9IBvzeyk-XcTeq1JR1810KJLhOG1b1598EXQAIa3i85sIkGMY0EjKyPIA3ZFCCP1X9reKp3c2yeGPWbSwQG3t0DCI-5_IvjfjkEZa5voLDL0C9szlfBwJF3lZcYF0oNwSbFFIHyyfktTDw5-j5T4-SMarD-4Qy-EffQVzWw8W8a7NAxcVnMNYDdnDcX--W9CnB-HgcNLG8IApEorWylTGB8OQqXGa7NmeNHPwaJgfMCsBQZJCalLGj5TV5w0bmpwyyj7kmRVAau5tkK0Ro5z56A4cpwjQw67RsgFQwFJONKld7jyas9nx81GgjG7Jt7x02e5UXYvD_ejupUSAMHIdpAasrzcyzJMaaoGCO6a-QP9FPA2Iq8ZW1WFVa6TnFBiJJBGzWrPu-UwpIImavIaJR8aIR3BY8nrzHc-Zk5ElLPU7bK9FUnEaxiGlTwS7gMJb_WxiwbMaXlau8DJoZmosppmsckbWjbtIrwWTvA3HwYPdfFlXDKajknMLEm-1F2TW2SrE1JH1wErSO5SDttk0Ij9YnBvsH-YaA-WJssKMDBAUPD64KmehxQulFgcbKad2NnJcIbIAYj2_yAwPnRsLiCFTM2G2hl6jWJfvtqgYfBVd0-GeBlI4biDWlkEak1oM-xycxWivR4Y3a9I2jX3BgHeTlo91P5r2ME_wgoNMCjzl1ZeK5r73fz1a1ajTyqojUkVApFG4cGgwzHLYbI534OkmPLvg6rplESlQG06hDvUAyStYbfJn-ixJZn6A2llNdAClls4XC4iKk1Id5kG7ou8-W1dL9KgVcxrrI6LJTQpNZHpixwl7ERUSy_WH_xBqZDlv2IJmIC2ySXBYkJfwEU4X80iQ2E88JUXMQAYXgh8ujU35GrSA77PvmZ1PmLqHe_Q-u1qiIplKAfp5VyCJntsFSs4FH_a0kjZ9RcY5qh7ZNbtMpuzKIH5-Sso7nWF5i04K09Hy0A4d_zfB1rGZSAme-6FdTkunyf013AcCuyVsFICnpzwDhWRbtb3ASErAl8hGjKpI8bprQXdvr97TX10brSG1uhA6nj0LGB1UgphS-qjdJCDYHws4jgh55N3ETWOSFgTTd3WVSGISy-C6UGfuAZmert7NGLWKSq-HdILa2f_QllMywRo6PVGN-bb6tCqe1q0X1MbeutF_OWY0BaG1tnide7cDMpC0Kz44RnSZD8M44fdOU0TKu2YA0C16HTBQgHvYFj231OtNry99HoJKTUOiLJWgpuwsZpfFFBoS0oX0C49jwgAwbaRpCeu2yBaG9nUc9W4="}
+Tool:
+```yaml
+id: call_9969e8b8f2dd4adea983d38d337d5424
+tool: ast_retrieve
+arguments:
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+    ids:
+    - write_modules
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    ids:
+    - impl_Layout.new
+    - impl_Layout.with_exports
+    - layer_width
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src
+    pattern: match error|match .*Error|Error::NameConflicts|\.root_exports|--sources-only
+    file_include_mask:
+    - '*.rs'
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    limit: 27
+  reason: Ich kontrolliere den konkreten Renderer-Aufruf und mögliche erschöpfende Fehler-Matches.
+```
+/call call_9969e8b8f2dd4adea983d38d337d5424
+ToolResult:
+```yaml
+id: call_9969e8b8f2dd4adea983d38d337d5424
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src
+      matches:
+      - path: error.rs
+        matches:
+        - "Error::NameConflicts(conflicts) => {"
+      - path: cli/args.rs
+        matches:
+        - "\"--sources-only\" => sources_only = true,"
+      - path: cli/dispatch.rs
+        matches:
+        - "const USAGE: &str = \"Usage:\\n  rustir help\\n  rustir parse <project-dir> [--edges <file>]\\n  rustir render <project-dir> --out <dir> [--edges <file>] [--sources-only] [--fold-below <lines>]\\n\";"
+        - "Err(Error::NameConflicts(conflicts)) => {"
+        - return Err(Error::NameConflicts(conflicts));
+        - "match error {"
+      - path: cli/test/args.rs
+        matches:
+        - "parse(& [\"render\", \"/p\", \"--sources-only\", \"--edges\", \"/e.txt\", \"--out\", \"/o\"]),"
+        - "assert!(matches!(parse(& [\"parse\", \"/p\", \"--sources-only\"]), Err(Error::Usage(_))));"
+      - path: cli/test/dispatch.rs
+        matches:
+        - "\"--sources-only\","
+      - path: emit/fold.rs
+        matches:
+        - .root_exports
+      - path: emit/module.rs
+        matches:
+        - "let mut edits = visibility_edits(&file, &source, exposure, &project.root_exports);"
+      - path: emit/root.rs
+        matches:
+        - "if !project.root_exports.is_empty() {"
+        - "for export in &project.root_exports {"
+      - path: emit/tree.rs
+        matches:
+        - "for export in &project.root_exports {"
+        - "&project.root_exports,"
+      - path: emit/test/root.rs
+        matches:
+        - "project.root_exports = vec!["
+        - "project.root_exports.push(export(\"Alias\", \"Missing\", None));"
+        - "project.root_exports.push(export(\"Alpha\", \"Alpha\", Some(\"feature = \\\"api\\\"\")));"
+      - path: ir/model.rs
+        matches:
+        - self.root_exports.iter().any(|export| export.target == name)
+      - path: parser/project.rs
+        matches:
+        - return Err(Error::NameConflicts(duplicates));
+        - "project.root_exports = root_exports(lib, &parsed)?;"
+      - path: parser/test/project.rs
+        matches:
+        - "assert_eq!(parse_project(& dir), Err(Error::NameConflicts(expected)));"
+        - "let Err(Error::NameConflicts(conflicts)) = parse_project(&dir) else {"
+        - "assert_eq!(project.root_exports[0].target, \"main\");"
+      - path: test/error.rs
+        matches:
+        - let error = Error::NameConflicts(
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      nodes:
+      - id: write_modules
+        type: ItemFn
+        code: |
+          fn write_modules(
+              project: &Project,
+              src: &Path,
+              fold_below: usize,
+          ) -> Result<Option<String>> {
+              let assembled = assemble(project);
+              let folded = fold_small(&assembled, fold_below);
+              let project = &folded.project;
+              let mut layout = Layout::with_exports(
+                  &project.objects,
+                  &project.gates,
+                  &project.root_exports,
+              );
+              for (object, host) in &folded.hosts {
+                  layout.share_module(object, host);
+              }
+              let incoming = dependents(&project.objects);
+              fs::create_dir_all(src)?;
+              let mut declared = Vec::new();
+              let mut entry = None;
+              for object in project.objects.iter() {
+                  let Some(module) = layout.module(&object.name) else {
+                      continue;
+                  };
+                  let is_entry = project.binary_entry.as_deref() == Some(object.name.as_str());
+                  let rendered = module_source(project, &layout, &incoming, object, is_entry);
+                  if layout.is_hosted(&object.name) {
+                      write_file(&hosted_file(src, module), &rendered.text)?;
+                      continue;
+                  }
+                  let file = module_file(src, module);
+                  write_file(&file, &rendered.text)?;
+                  if let Some(text) = test_declarations(project, &layout, module) {
+                      let stem = module.rsplit("::").next().unwrap_or(module);
+                      let folder = file.parent().unwrap_or(src).join("test");
+                      write_file(&folder.join(format!("{stem}.rs")), &text)?;
+                  }
+                  if is_entry {
+                      entry = Some(module.to_string());
+                  }
+                  declared
+                      .push(Declared {
+                          name: object.name.clone(),
+                          module: module.to_string(),
+                          kind: object.kind,
+                          public: is_entry && rendered.public,
+                          gate: project.gates.get(&object.name).cloned(),
+                      });
+              }
+              let by_name: BTreeMap<&str, &Declared> = declared
+                  .iter()
+                  .map(|item| (item.name.as_str(), item))
+                  .collect();
+              let (modules, _) = write_directory(&layout, &by_name, "", src, true)?;
+              fs::write(src.join("lib.rs"), lib_source(&modules, project, &layout)?)?;
+              Ok(entry)
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      nodes:
+      - id: impl_Layout.new
+        type: ImplItemFn
+        code: |2
+              pub fn new(table: &ObjectTable, gates: &BTreeMap<String, String>) -> Self {
+                  Self::with_exports(table, gates, &[])
+              }
+      - id: impl_Layout.with_exports
+        type: ImplItemFn
+        code: |2
+              pub fn with_exports(
+                  table: &ObjectTable,
+                  gates: &BTreeMap<String, String>,
+                  exports: &[RootExport],
+              ) -> Self {
+                  let roots = exports.iter().map(|export| export.target.as_str()).collect();
+                  let hosting = host_tests(table, gates, &roots);
+                  let root_names = exports
+                      .iter()
+                      .filter(|export| {
+                          table
+                              .get(&export.target)
+                              .is_some_and(|object| object.kind.lives_in_type_namespace())
+                      })
+                      .map(|export| export.name.trim_start_matches("r#").to_string())
+                      .collect();
+                  let mut layout = Self {
+                      root_names,
+                      ..Self::default()
+                  };
+                  let crowded = crowded_stems(table);
+                  let mut leaves = BTreeMap::new();
+                  for object in table
+                      .iter()
+                      .filter(|object| {
+                          !hosting.groups.iter().any(|group| group.tests.contains(&object.name))
+                      })
+                  {
+                      let module = layout
+                          .claim_module(object.name.as_str(), object.kind, &crowded);
+                      leaves.insert(object.name.clone(), module);
+                      if object.kind == ObjectKind::Macro {
+                          layout.macros.insert(object.name.clone());
+                      }
+                  }
+                  let top = layout.place_scope(&arrange(&hosting.edges), "", &leaves);
+                  layout.children.insert(String::new(), top);
+                  let order = layout.declaration_order();
+                  for group in &hosting.groups {
+                      let Some(parent) = layout.host_module(&group.uses, &order) else {
+                          continue;
+                      };
+                      for name in &group.tests {
+                          let Some(object) = table.get(name) else {
+                              continue;
+                          };
+                          let leaf = layout.claim_module(name, object.kind, &crowded);
+                          layout.modules.insert(name.clone(), format!("{parent}::tests::{leaf}"));
+                          layout.tests.entry(parent.clone()).or_default().push(name.clone());
+                          layout.hosted.insert(name.clone());
+                      }
+                  }
+                  layout
+              }
+      - id: layer_width
+        type: ItemFn
+        code: |
+          fn layer_width(layers: usize) -> usize {
+              let mut width = 1;
+              let mut capacity = LETTERS;
+              while capacity < layers {
+                  width += 1;
+                  capacity *= LETTERS;
+              }
+              width
+          }
+```
+Result Stats: id=652708059, total: 86570, in: 1912, out: 306, reason: 106, read: 84352, total: 0
+Thinking:
+**Inspecting layer-width detection**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c843ea16887d2a43739e8760894ba","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIRE2hxbjez4SS5V9FJECS-_P1zTxL2BaNSGMsuQV039n9uXV6YnvcXm_xne__V6bhmp5NsRZt3QOm3jMW1L7m99jlVCBNb-nrb3nfSym-_l8xDkE5Q5as2fzJCJyAVZ6D0zCyvT2WOkQlg6DknWt1In4KhylCRLwOelolv0SypS5JaFLQl6QrvTNGY_sVgMe4MEpk-7X_kk1sAqNGBybp6_1h8cYll3NWm7rg3nVIICqsx-Bab4HXF3VnkzU_EyNoA9Eb60Wff9Bx3wwKdHvthnbe8LEyRHkTd--eesGmFaIqQSr1dXJVmjCPyzhOpFTfIG9C-miHE-IdmBXm8kZXYITnOE9KV8Id3b3P-lK48F1YmwWuUfGLujACvZ32z2JNctE2I4iDu4bjlKmFzkIssk5kMUvw7tG88muGpJiQ9ZMB_8h66amRWh-ttWTXQz6uWn3n5Wq4CDl5u8nZR_HJxWP3ChZuZWWwvx1nYx-VL1zM7AxaZOd6DRdaYOZLgSeNYzOiCx2HOG75E2kBUHA_5p5xNcg8BSoleuodjluJ4jQH9Ak9SNEs08ZAlICDUrsCe47n99-f_sqod8GsBq5fD-0vv5f49jHymr701UH_7vFoluYzO2afrxME3hUY9LLh_AiGVAwbdLssfNtKY-2R-q06t887rzbBuUcCcVwDXBZIB_vNxw67-ftSG4fI28H98mPvvvZRutwpx-onrJDsIePb7gVhlHLKOd2h_UX1ZRXz5Xl05jgO0LhBxEI-EnI9rTEkYmwzler9j6ASekJWrvQOaDF2T6uNVc5_7j1FdiEs9qe0sXFgbuKj_di9mZFPmsxxgwJgtlA7OqsgplySg2_GKg4pehW8MHWQOsvnJ7m8tl7XUq8H1SBFhR-Nu15afaNMJzJanTsq14xcVXVUoKkjCbo6FUeMD2kHihnEVuPXPhFljHtB8jrsXc9DtaAz5AXZ1KkUb86bMOK6GNfB9uHO62Kl7fAt-mydWPt6cDtHsGgVgKhn5cnkh5hNC6XrbINSc2H9kiHPoNtnZy96RI8GItgFHWF-VvqwV4P-37lx_i2_G2U_n1uU3ZOG6bSkzvnHB5dkP9BDNkW4JWvR-Un1g-p-E8jy_mYbts7f_Us-EAgVqUJYsF78gCqcD9S0efJj91F2Idn2hF19f6Eag9w55CdlOaDHlcpFqUyZclTz-BZUqbOrpAJu1sJ-ADNRyuFGzI5x-QW-A1kqUT0tzjRJzvCF0GOxOox7BIrZX_vNNcqOnoTFBeVhpIIiA5bBmzZFnTkN-VqH25PcaVztOUA8LPDLVdEbkoHMOa9u1T5hj0-95HkgPrG4_0DjHDI5lCV8UJ8Lg1QmhL0zxDMIkweFmABO6Y9eFA5gs6KZR9GOlgbm4JGZS-G9udZELED_7IeumQexKBeXSgW9zcRGXSHusq6ovTo_TDpRKV1WTdZDGqAQrN6MjzbxquIEDr79GEUNP0lVuROZq7Al15nKQct2LQhLDt6zmBYcWEC1X4QAHURxMMmpOCj8PGkZlIOuRm-0gy7fWX8K0e54Ha2Pg4Xu8bYBw1MrK298vSkEZyBck8v4zGtFwRXwcjl7PfF_7qRgWlj1JTnBVaQLhFjLX15ZhiKZLZT0vK-L_TIHWuLhVG_qYLOfyCH5kfBmNqBNpFCsdv-J2R8oJ4DcA8ZRS9txCp6YhYsCWGJ-aJetLxLmI97E5A9mmRFzOs4kzMoDgklFS6hRA1LBKAyLr97q0XbDr8z-VP2Rerd_wMfjfJm3aXmEP8pTHgfTV_zrqnP_IxFf66yIP4MIHNgXzg_jFofYtV7liPDF7lIko92LMyImizzKwbKRjVJQEpd93-skSmmpC6x4_S99cKkla6BYHEt339CkSFgYQsF9cBmmCjVLzks57L33PTU6MZK5roZMumjUjhWLgy-BedsCNgAm75AZ8NK7O6oyDVnUTeitFUuJb4iVTw4MSnwG1EzO4d1Ap_CVOZFc14leJrbKVi_7COQSx2297I_06qg_x6iJF6-U3NqxKhHkfu5_uAK9zVLwpzYIbGRghJi2ja7kGTnjAqZOrdrvw0qcXtUQjq5n1QraCpWWSUwQpzy31xkr4RFzFRjWYrmjNedX16KqA3cIxYXHQbf70znLYG4YJiRtBW6FVslroAZvRDa63UscK5Fib_Zw1cxSAb6f7hfhz9dmECoNMMiwF9mptdlcEjhyj18imQjqU3Mo9-E8jACOfV50QCBLg-9P9SKeTF4AzA8x0e0dfLCieMThBznmbogqIIsyFlLGfyTLzwZFC5Ga10jUNVfzOmFdbpauT-zlmFieagIWfS4hKBXNRgUdKMeYKkpzlnqGOkHu_26OFTu5QVAJvx8C0LBHVAF1kGi42vtnp_1_UzAupV-bwMZU_ICCYs-JC2y7nSpIsbha6ZUAcf0pOtmUy0nE68mhnb-goWwlQm0jeVI_38QI8W-vPJXCMJ_acFJgf_VTBBAOrkb7dxGAakSEEUdJNEkeDQeQaWlebH2_bwr-Px01n_eEk8PdNts3UFWhyQ-MetI3HunHWNOcTP-0j6iqVGEcq4_eHSuh6LFbgz1jsnTmjQghVdMzkyW1cnwgnlNnNa0th-QQktpUCC8ZTEF8GSym7yyxEuLYSiBZG5kSjj1_0-h8luCKD96n54tdpgOd_IDfMNC_AopqdVq2uTPzRkPFhOvHBKfLCClapvjGaKWyRwdQe5CpFdnE3La-7tR2z7vFCfNptGSyQ-9XphDCVGMNt8aE8U8AkbUsKymKVSHG_J7zLllkQaNecwYN7XrpyuAqn6jZj4L3c0YobMtuX_AQva84mRbIFouqv3LljMn1xxCUJPiWEdaNiIuFMKK_ea1E-n9wXvh6wYk-Ozu_cZmz6emmshyBYyo-sWYUP8JLRCpJ1k8Pzmm5FcIRAT1qbwCXZkNgcMFqWFvGm5BaPGLQyViJKSw1x0qki8przRCldOaaUAfJy-M0e8x19wGMVALfYChOmxICsirbixqy4eONt7xfmOAomlXuCRM2JWrZIoDu63Ti9ogDm1dpJKfdocm7ZcgmCDl2UKY7m4znHb-MpKybD3gESS74VkoGA1MrGyDIDFnZFP4kyr3F0xYVipEeCyrV6nYgx_e1JPTSPMnQxZUR85Ntg0LnW6ou42dhwQ5Wpj2PjSgEkacvViAOJfheM8cR_7k07Xg9KRJdKqMXAjoOK0KrR9xmJY2liMtTw63OCKGL0H3EcPL5eUb8j2ZjhEF3-L0Q_b3dIwhuP1Y8An7ixYrFx00snvcrq0SeDPlKaBWRlDoh9-cZv29GRHKKTGRqXSveKeVZQhZMyt1skOS3GUDK6qr7Aew1c7EFNaXfS2f2UVVzw2XI81hPunUmxHRjrrKXkSnEkMNtnmAdASVTxBQiibNVLSiY_rnHD0scYd55aJ4KUckWaI4pCj7kqkGkpvEqMOC39-l7sEOVREIwHG5cAcZPV1LQCJ4E7SimMo1k7Qh5RyL6JwMuxOw9gQzxI_JhKWyaag7TnhaVRnmMSr_OVKyOcnl73kf4mvMqneuyi9bjBW8RzayXWhJcI2mSYE0YYNQZeKHjxsGgNY4JxWPCNqzqwh0WKVjtIgk-206VakvPxPYzqyGeB3-8uEI4NLt5QgsMAR4hZ3Iv8Kq29gKkqWsw7K8Wx1LpAqja289aAZBAbyusfJeaTOukHbr0FVbwr7K_iQMwR-JQlL7ZVeWQHh7eywqKVME0lZ1P6iAuFB7Bf_mikgEqUutR7JhNHNq2CQU80aks0hHsJOdvyQgIlNpSa645Bjqy7fmtRKvpwDfKzKzcrOt_7dr194EY6Uu369uWBT8TogJien_Fv42ofRiKLxJLaNnB7FjdcNgowdewDtTniEmedHaYSz_QCi1U7uKMua3SPxrS4ui9XgjjwLA3_Hhz1YwpJQY3fIujwdkpe6mBlQd-w7WVZSvVJ-mlOc_8CLEHIQvHTIden1bAI2zsEnkB2k9mFl4mM4lXT0dkU1BIajQ0BB_xno6XOcoKV3aBQtItCzevlLjrn3v0_tmAP3lLM6RV3G91I0rLJxcbG12PsffqdXqUIJNp9nPKxr1BqaXEw-T5-Bp53tQW58eToG32x6BEwIx-tUPX_qI_0s_dwyTkQltO_fiSTwK6a4tXG67jXKQG8U8mKsV_p1AhcnJj-lphcQKxdNCQF711N8mV-EYw52tCZUz3Scd8jt79SoR4IOj6Q5Ml-CTyhH_l5YWIeKRLnedOM6JLvJk7e6sVkb9IE32WV5jNkDGtCaRts7t-3oS56TE0neEy-gfDbWR4InFpO_fKyhfPA888zC1ITc1Xmw6fu36OrWRT_JMQEGjPO4MU6EhV6SY9w6NClkf-vIuskZcwYzdrWV-CKHqYkK9ZgjnFJenaxDkojh2HxZAUXXdPFSVJBjo-4Gy8AZ1BBybs_xvq-PVAejgVnVqZQKe5kUJHyjPnnWjRTopIADtUk8iPRRaKVAPRfDMB45njyA8QrJ7ukGSi3sa30uGWqyzi7i_8Kko5F4zrewwIGkwmvxk1A_TRBb3ajqrhPCFkUfPa_f9p0PfU0p-BP1gcHo-CrRmWdVyEd4U3TtbohYO3XL5Jhe9Ce6wfSudwQYwbGzbBHJd5Y_9V3Z7beJvaQQlZQw-cf4vMc6nxwzRg6F0qSldtSiWauWB1-zZmwJQIsF5gnAATuw5qb4K4bxqnLuxZ5YRqfe311OO45Y7ysg1PdoCvwScDs93fvaKhqZIUx-Be-4a-9wJZlv5BvdTmWY0g6mOpE81qNSqlK5HVDuYDIyT63e6kTQjjJ_sMTpoSuIDdDP0buSW1w210liiK8d17C-BMUDoQn6M2DixIEV_c0TIqlcsZ1RB9dinevXWMoR3fme0zfjPI_P2-qNrL8_qXJDz6TrO67XSww6rB0E0nA7fsZ-SKmrulXU5u-THfqS91Kr6vE3nypqkQi7Y8zSPtcsxUZjXFTP138Ze2Wbwl_4sFyuREfy3VjrlmIDm_kmW7AGiAc5KTXJgewGajW8jQMkTe8XG6w3MxVOo0FZcL56PayTLP5Kg1ER51U4eqUeh_eJKMFkVvCHhtRtKDbnsPJ86xNmFOy00qAEuNGWioakD5ij2E5KKGLOJqK_1f_rxvdeX8k_xhawDl-DEOzEXERNbjwJ_Jfrd3D3LBGoh6AUMX23ZuT3KeraPTUq30WGtoRagIuFRxob0KseVPu60ZtR00SkV8M6ovV-5ARkPVhpfErOpXQxIRJuLheANDOghsaEC0qhAECESdPFoeGkI-LDdwfriDjFAJlwgmBgm3WetCPheTAyllnhOubYMF_5HHMttAtJUwl8H8dl7P_49Y52ViKcVi2JjNIkYmKB_yR-btjScK9kmDb_OAqO9fvVN0SAK2tO96O61vLdpNQXk8WXv0PBDtSRk8a7cskGRfCUU84ivhVrd1yBziL3Jc0LTGiZuVSHTeEDijE="}
+Tool:
+```yaml
+id: call_800b761130514f00addd9890753c6ab3
+tool: ast_retrieve
+arguments:
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    ids:
+    - is_layer_name
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/cli/dispatch.rs
+    text: match error
+    node_type: ItemFn
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir
+    pattern: Visibility is derived|Visibility written|sources-only
+    file_include_mask:
+    - README.md
+    - AGENTS.md
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    - testrag
+    - .git
+    limit: 12
+  reason: Ich vermeide unnötige Änderungen der Layer-Namen und suche die zu aktualisierende Projektdokumentation.
+```
+/call call_800b761130514f00addd9890753c6ab3
+ToolResult:
+```yaml
+id: call_800b761130514f00addd9890753c6ab3
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/ast-engines/rustir
+  find:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/cli/dispatch.rs
+      nodes:
+      - id: run
+        type: ItemFn
+        code: |
+          pub fn run<I>(args: I, out: &mut dyn Write, err: &mut dyn Write) -> i32
+          where
+              I: IntoIterator<Item = String>,
+          {
+              match parse_args(args).and_then(|command| execute(command, out)) {
+                  Ok(()) => 0,
+                  Err(error) => {
+                      let _ = writeln!(err, "error: {error}");
+                      match error {
+                          Error::Usage(_) => 2,
+                          _ => 1,
+                      }
+                  }
+              }
+          }
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      nodes:
+      - id: is_layer_name
+        type: ItemFn
+        code: |
+          pub fn is_layer_name(name: &str) -> bool {
+              !name.is_empty() && name.len() <= 2
+                  && name.bytes().all(|byte| byte.is_ascii_lowercase())
+          }
+```
+Result Stats: id=844787774, total: 88247, in: 744, out: 1359, reason: 345, read: 86144, total: 0
+Thinking:
+**Refining layer width calculation**
+Thinking:
+**Adding Resident render tests**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c844705c087d2bd64f562d0c5981e","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrHIRSGyqLxDKHAtZF9lV6rSP7RZxXK4o8iPnvjvC8QnKG_2fjZqx36ffoHFoJNrziZ0VBatCgT7mr_gxUTWmvbLpD03bNAnZcJBLnK5gMIyseeSXR5yXc-c03HsLM85VGd3WpH-UeJ3rqOP9uYuObhy8t5SxOgd6rJ0nudpZZmt4oAsk6hbKLmgIYW3rN3CpJZCwP4Fso2uS_43JcY5xZw0S1OF_SmW-xi-hKo1myIn4eTm6gtR7gGDp5OFmijXkLz_F8vzC14tIpgm2Mg5UMrsQJeKkZ-jYMbHH-9vuWZEscfVIZSJgh5PYMyY0JK-PqdH8My6IePfiMRkfpxMVemVfOv8RACaU-rXgpUixiJvElyH4u8pi_yKqUcPgfo6bhMSQIv6XY6Bfb7h8JIIgF9Rw0dWiwp0HA1tWO2eoB77vRv4eznK9HcfrTvIoa6FM3hyxZfwnGh4nS1Y99muD2Q0Qoi3s7nHvZjnA4rPh0ic9C85NM7ukwPvEGTirClqCbA4tciEppJGfT4N21h6brQkwvtvdmCyHkZ1ldVJ4JIhCvo7wNAtxuhhMBXMjjVwoXcdkLipWt3AkEzMeVNTn4NWUT5ZHgXpsBHKw_cJuNjo1EUDhf3ZTZX2BCCTOyI3tIE_w-oh6CUey7IARnxhBd9-yvYQJ8jzb5pASMvwp73Dtt9iD19Ky14w6AnG-Jc1PePHjXxmUcUICsKQq-F-tBZU3bd7ci_jm7EvbTJ2KkoPzhZffMOpciaaE0VVSRwSV8DFpe13WrRQJ5_dcThUYSTFWarlHk2bCC5kns2REwPIOZyoAX6RjYYIXeTHerlI_ffvQ90e797ycAN1ziCCchXnB3Qj7cVzwWUIMUMF917jcE64TLxZrOEOFVUjspMBhZMFdfkAC0JwEM9Nc3PGXX6dznFrKkABJ6SYr7fx2TZOIDRhrP6MlbTOhnS0DJS4sxbkSapbR623Svuh02nzos_pZW2kAtGdZqs7I5jbucrcc9pZ18aR_NmIax433zv5iKznhf8qQT1NrkJ--i3JKKeA9Hd9_0ZeoSrMpGFM7QQK90QUM1PUSjEKntG3b1QYwAeZmLQN4-NvChpD9EvxD6_nUnJa3xojMzqw4t1kVDNBasAKCjnFBZ1UDd9L5J26n50b3E5JbCx5jLmF8Rq3QmaJHRztS42MALDOQgi9cPGat4zJhKXYeeuvvc_aHEAJCE-9LDurDU_03K5fOrQWoPabmz9Zjs6jNjmfYIO12WD6cmTgtA59leD9yjyIaDa_Anyc2Lh45ojX9eoZadKHjR_8suuGZPCGpfPOLCmGT0B63WNtsYuNub6Xhfq_NXf0lEbilnTC6Gor_XkLOigxCICMulSNeiYAZnPKrlCUmEk1uLK9dqA435NMvx7WNkAV11FYjz0LRyCmGVhOIXs9vsyg0c35-2DVpnB3C6UuUSMnFSNo7erc_VkHjR3oqe_9G9l67RjolZYkSiDmv8hxpMi6l9FFi98U8QLF3uOGmoi4WzDWFdKzxMYGdTnondDx9qzip0UheDWWnQU23x8Fbl48WG5NmDYhcqrp03nFjw8Zse56-rQjs13YJ9533liHPw9t3rluWpuxGDooTSJSiudzTsaXIK7pdGcIibxEv1yqeEZNlnzvaHRM0QHiWllDZJBD6s3ZmFNi-ICWoxBWXXqz7sFE40N7QboEvfRlsSjxzBmP3BhufNoO3KiJxSFmZIxn31sbJHRmh_tVobvmJ_rxwxhRi4aHZIwo25SgoIi8rsHj-b6s5kwj-biao2Y_woBXE29OdMU37e8juVrYqFJrfvEKCIxLO3D8KvKX0rxEj0YVaInPlkEe9MIg6cHq87s5Gy7ZHQEfAey3XEWrXbiP44n3eg9iwDhPeMJgNM2DTHrD1qZH1XvHra4dyDitmnBJmGzVTPpt09u8Wo3AaugJhKQdTMFdbXaiVSfY39_zDuFRnAX9Xmf7EMNADQ33Sh9ux1FC2GmipqDuX3Y5MLjMjOovCmus6HoOBDxQ67R_YT23qXEOMJapNhyxyl_M7VN55ol-X1vY8WvIxqMXxdlCN1n5lZPTpnKFTPW3_sjtfcZJwhUZ8NOc-UrPeXVQw6QiYpsk8rrk0iWVnyMAY0-qqJYD_sj28R306kz0n0eIxiajdNNjHPPd2tN8akH8yIVYyxuOKsZy9kn64YtPGAeKVYMjtpydIvocoohF8Jp0SeaVxn8eYwWQlFFEwR5PKhk67faPo9Pzd-m34qQ-XTGhu_mlIfKgJUaRz6tAjMgEeI-YJi2EScECoCGlD6SHUrUc-7UbNQC6CcuY0S8vX5Gfvcf_OLx_u0RyZ8JBevE0U91FD3wMDkz0oekfUW4bQoNE-VUbHlp_2i6Fztn9nEEmzCWb-0NXmTqXoAczcQHrUoSXXdEd5wgf5Es4gcmHO8mfLReM4nh3a3ECpP6NCkVyYhwtGulUO4pUf0Dh9qI4vYNXVxvnbyOSf5NWbS43cn-_hyqYJZtlpnuRcsJbvyRUiiA1_Y7CJkW0v6NE3ogfqo9ke020DQlVs--u_w8zKkg_E48l4PmV1ztsi6u9e5j4DtR1SvUTbuwrYDK9XVBghkabcj8scJFiyV2UC4d0yuY7vbePOegUnJzihitvERkKIZiK1YQP2D5JAb5xni_p2_83DQYg4CLSkJz6qm8JDhgx39u9MRBJSY9RzsJO_P4FYIGI_L54sz48WGIDgFjehr2J-oH22OYHQUPa1SFbDEu0nu5RpZw-xIx7E8_El-Ybn1KYNLOf60yhZTikefLatvKE3qdiwp8hwyWzaQ2CpcGmqxMNGnx9gPidTyRWLkLBdyuQEvpi07oBl2k54Srhwqa-jyLY56EOkvI_UVc01klT4bmJxGgej6AXjh1a9wjv5dVIpeD3YFPy8QCgfceT3czdxXzr-OjVIAseWP_V6Xv2IobRhSR0dFzqmwaNsHsmLAlq18SQTKr4l6rdNOETaU5DLw8QYIoS15I-EAPVbgkONAmpFBB3LvEGQhJJ7xI2B8-Mb0x_X88h0e_apWyOujyLEU5-AxJS3_TRUKAD8hcAGSlQi1cbJI7D5dISWKn_wLt5xQiqzrPMRR6dvSHo5E_kclUVB4kuntwdlpJLoj5QtZ3GcbH1UweCbMu1k1tQ3a1z40Oc0bDnqiWZcHoidhi71DVCtMcu3Zu44XUJSGaSxfaCanNEReIV4HPeFmooMyUXDd2TWRjYAMpVIWCQlyE7FCNiLb5u8hqmZZL9P-wEwUjkCr-C5Kg6dAlHid-fwg5sJGVDZZLNOGUVuzQBMYob-sVRZceBP1gH0yVue_VnkCNB00PftzWHTAY7vPf0b47za41d-SEtHhrl7caB-OazZrBNCBe1NTUr3K-5J4W1-HCW2BosQH5FX3-YiSFSQ3LSyT6Wzl9PWSn_rMu07jzEhULvzlmBip3z-cdQ1DIVsHBwYzi1zSc09w3oG8fcMndZpPTRaCz8SDpRHXiAVr7KUyWCh-FkqcatbSHzdzPUSXEzBGv4mukDXcKhO4QmBpYMosw8gwo8bT74R12OccletN9AAmQrrd0YB8jl6FlTW0Q_v1fE9i3SdbPjJNku3yqGjIiHuoArWTYydrltuIK08A2yaALL5lQ4_rY4r52EIAK4FDqNkXl0e8IFIhTWIDTRLUTo3JCwud0aQRI7t3y0zb9ewQxUqINCoNcsWJjkGE32CNXL37AmNJuK35oUx7XT2vga6XZPgrFl_QQ354pKTsftnb-uGsaTlAd-6kxuQtcwQKy1v7i5YMxHyjmFz321LtECJrZK4AA5P_QCzY8rDGAzYXl2RcZv7QqvaokfAc1zgg4I7RdOGFdIbs580z1H7vY7bjc5NXhBwdZZJzoDXcEaHVjt46cmPg4pOiWyMOubknJL1whPgbOVWQNVaYIoOTwF0bf3rCwu9DoIyQ5UIFtUHLJurwQH7KQcWlZkIoyHUUdVmPcUt1-bTIqTVyxmHjnvwMkWrbAbU8wFHjdTzSJOiDYF271yVBY299_hq665y-fiNjcZA62yb5R8hxSULLMhM0xp6x7pW_zHchXZCcq9x0Wjf_qx3DKCr1JfBarhZIRkkJeCF02MORqIIE25oE_qXVuf9ikLF-O-W1c-h87-ceyWrGoWCwByDIbmUvWDjfnihkBxgQddUX_xnSGZ9njI8Owbe2VWSUQVBfF5Kk_xjRJNYud91wXDZObdEHzsJ-K5mEz0JjhCNqZ83u8uw6Yls8ULw6_l1opoL_nV-Lf8nTALdIRGioKhL6_el9qchiMex83cq3za5DTLpUpGEMxygQINAElH_7kwoOi9St0WwxYAqcwyEfzytVywOKO_Y0jajsTr9bTqClN-gP58a7khnSDELU6hH2xrYfdouWv14fqgxYZ-DId0jBgFpGjk-nA_1LT-_tOIOe-1OS_TnI0FbsRrCDOT2axpcbR2GEMFXdyLglKkfFnw5Y8C5NYGppxk2XhRUTJDriFtfc4jKHsacHG3Lozl9ki3V2ESTAhL2TeziMd2viEnbQHbsrBSXv2bPYh4h7_erR8GKAwxPa20duHQGfhayncmDgxYlZwAOSaPpqimGqJL0XBAad4v5_oc7f532Yvh9wj_GfxoRN-0hyoIyPAKCU9OClYCCSet1EnHKiZA-JUTzIDUVuz87o4uQCHuP6O13ptPzE1Mvn5eJsglqzgUWrGNT1GXOwk3dgyLWVMjG1pKKQ28XR6tmYZqqnVsOSkmrp1Z-wx3y2JbAv-pJHd8LnYVLR7z0-TRtICKkw-HZBwTN-AfezjeQPd6pWrgW6orEB9fDRCToCjW_boYm_SzXAYUQvPoHL11CLgEONnPVRCZvK5Wrze-5MeRelucfjVLQvU--24W9uJV2unsdhy_nvmJeorMtFm2zBnjVDux-WET7L3FVh8qV6iFsixrZqZrbnt6FnRkVaFFwTL_Meesja2esVJaltqk6ByNz1GErsz6pG-4L-DGXUkM-SjzTNP6XPKmaO1g4qYY4OB2sOPBVyg5Oi0HkHCFnw5jcSt3tH_gjvxZRpXpp_JZEoMQ-0D9G9YcCuNcieFjZ9v1i5OcUM5DtIR6ZhqBdYd2VQD3dAbO7benFvMkr9jFzgL7NmeaXmCmxKysy2NrOaKAS0TmzBR0wiNoFYq52IlJy-jOPqn5_ifBmdSvjPreeUSto3TDiiE_jYmno3qPQFfWaHJgjBadpiVvT7UsLOJWTqERZHTR7DR0hfK5JPm_XsAWrUze-QhXOkyUvN47Jq3fehmqfMgoACX6L5yjfwkvNU7AaNYPDytvdPiA5Ko_SHvKLSC_wZNo522xKAlMrqS3rUn9xhX6vvsBJ1TNaYfjhQvYwNVEChxZJ3_FuSUl-DXPcDlqg6j1gPpiwnyQ77P_LsoyLLz88XrHZBVsTpl2-dd6BT8QU8sg8PHC4cEHloA11wctbFgjzpE_gckW7_n1cP2AkXXZ--qa4Smsd81bhfVpeWa0SF_21XXUefiV_3BnsJeHYFBFAbsBAU6AcgL7EdJASkencnpjFVs5JtSZqgMo8eFPRZ66-mCJbRJQQTPWzw3QKlrH7h9vExaanba2TrBQtkeoaG3zDbU6D-SxcEmkTXBXevLaWPWQROdaX5SBaksoCNZ5IQwrPv7ZNmmtny-1zh9y0agcrBem-hqViL4DZGy3aU5KjWshZr7pvyFpUouz3x3aXd0p-l-414NXLZeh7uvbQIkV6UJyyOyrtfYsxRZm96z-P_wYTu6frPQc16FR9x-GtH-bfjy3nuPoSCRTgaw9onr2FvzBMmaZ0fcSCP6V5-CTg_29boARym-VDNt_w1mNZ_QW7LpeZO3t2zs8o4Tvp5CTWwHcONExuL9LiMZsthPHGYHI_skBQM6QFm15BPXnxo5nwuA_L87BMwMO1Lw60MWVK7aIVs-e-ZUC1aCkta8T58gvtUyVFW4_RtLQ6TPtLiQ5_n-0Th_sUXhjP5xDJFz065COZMvh8aXrVX9JSEPEwvHmJI4bWAhPetkv-sxgilbqmyvz-Wv_3UKhReUXZstqQQQuwrl2VGBNTpZ9_pG4_EihIBuvq4iXmBSjUd0UjuBTMAiSpWFi_pOpfJKu1S-SXnbhfrEZC-kgOWX7VPjR8AU-oj8TH5krk69q7ri8Z2QO64wx4cd_HLPVWg7CNcRSemObtlVXa1M4cN1yp5tOWOA6LdM5HaaL9fA19mKY8I3CzMR7sa51kctfPLXFXJV-O3gkW6sf5MwNcqgKuLUXyb5Hj2iYwZgRtr1P894GuXPL3XTRoObr9lifjp8OS_XaqId1MVNssUKiBJ7IkNVf9KvhzealBiekWC9CqNIybnr4Fp-IPcIaMylejt8XjzfiKE41L7ZIt7Ktu8VBXoa09K2iUycY5MHVMfUfsr-5-0OU3rkKvf9w3Xkx8YHQn9QlkdC4KNV4xufVL0hz0b9-trwNwrwK_Kw3GjVLM-CS_iIPCRB2kDXE_fU9tcQ8_iFsxk8M5xGyicIPiXlHhlKyZZ1SlTtMpUPZ12-5mRq58zvVUin2SnV1Xr6q_DXBFw3pqtlms4ATOv0mSsJPeoge5Xo4N-TJpG96AKBYdUyvIEjVdcm5Ho__XTJbfkS9kq2KDWq7ev5sCdu9XFPEgZy9MQfNCT3UTjWFmXY0HzNRHgXoAvK-4GrNjz4Xv97n_QOwW6l0_4Xx_kxnMu56jsQAGmSxTtgUFaTjLMELZq_M52iTmVxeTsb8slf0T5nlFBQXEuHR4AGrRejXczKA_M0mRt2AS2nKI0csjkaFm4-eQJs9V-nUHutFWecpgqL4XLn4fFFtZUpZ1NXwIlhiGBUJFpIbT6kuFoEW_pDfeXYwH_HS6zks19jH4A6YiNFfvSDVmRlBalQzdM6tj0rKnIBiRTFPM2DD3pTLMAE6GshCfJzx31-uDaAPJMfcVRRQhL-NGS-0ODizisV4CQ96Nan4ENPBWQWw1lTKwwza54PD-4NtXdASfjwKnKg32UjsVJfUVJp_n-MQoKUJeTnwkHUQXcORBjehhd5cMYoJFXRdjf__XZeNCmmDp6iKD_PVTuOABQ966Wl4NDrieBuYjqGIB34BHJTh2e-peaCQ1XpkVLl3k7EO4GvalNOvCwHlIwRpqObuLU-rHz1D_2w7XhgdJ5paxn0TskcREb9g29wwBxnpocY28gKzYMzVdm7GigCg-sbGu-7W8S0_SPm_sCAVN_KKxDbYleJXPZAANib9Nq2Gjsmiw4gDVtNFNK9OZN5VAkOddGm8mbSlcr41jaBU1H2c2BR54GcUoOwgEoi3P0b5nuZFSkgz7YpvLyK25qF8A1DaaD-zYzpe3BkQ3EVxhOMfJ4aayq0Y-0NZD8X3h5ClPP6K2xBfjwMTRbT0druPv6rND0nSGXzjuP4zelf252bx3v8komB7X4wqHDXKKLyeWx-LzLblUlpZus_KqAniZfFAVXzUEC58fyC9mDNX9EnQyWeIp6LohF5iFp2d8iaOA93JGsAfwr7P8Cn5Pf4njNI2fh2akU6mqd4OlOkukMQCjj7amkw0a-3ozGpRVIwdC7n2qLiK1JLvZqz58esqcqvrri04B_NOEf2soft4y5z0r2jZRLJc0lkJpo6ho5UFzB087-F1j2TX_ChzX5KwHLKYO69tr6zUOYAxQPTnO-t7Sh0pD6LTQaM_RuNhuKE8fkH68UyTkORb7O-MLHgK_KjsXObx1ftY6s9jVs-5UOp0ZomNPTrnwdMcjxzzUkeo2mhePIRdqvnyCw4AUgdCuM7BiZ9QaFJKNLM3N8hd6KK_o1tI8dSIeh-H3w4ve7WGBtQC_nTRvej5V1jQQRfSVxgudcpmuDeJB64aTHwGGGyLhi7Adfj1Cb2JMT2j307OM3k2QsgT6pu8dzbpx17s8qy8ex1RKTLmti79dn0GW8wXpWeu7sZZsLo5yKBT2RHE41qL_R8A3NhspCnExJK0XSQlndLZB9xe--59Bhdk5hFNc10xyGlUWETFyBbPP_uhYVFAsCHZ8_C9a5du8kw50zKfzkf_AzUneNk6PxIgDhAkJ5423PpKcpo4r6yu8dZih3cYsq_1BvZi2JMO2wGJNumMkmEARvB4kubrLITfjvoYefj9vI2OfgxFwyHXkOuCVIdkF9alv-5IeBqaPzuOrOlLTFXWNWKpAivchuVPTlitbNgmCUW-ZzIYMDPFw5-oL-fuiaejQZ9Q7GzNJ4VdCRvSPxa6xWHiFeOzFsKtFbIw_1f1KIAGCgWjFVcYR4p2LMEQzSryEPde1SyO44-f7QA01Sm3tUcdw4mamdpXr5u74lyK7SWSoWOiIQyYoeKD342L607NlYPTzl70Nf2COOtFVUd8fVMz4j8hmt1dtHLWxO8nRzeW-eDGpJbn0wAv63M5zNxStZArCyK8Ele7Nq7oqiiwP1NloLJoLvndU5nMVIJupcH-T7jipFygJdfHwSvC2Opzw7YK7KTk2Jjjb7Xqh2ltIMWyF9JxOfpDw2XjYU17vpjqyaXl6q4Ic3iicKbImPlJH4O7ND0EGCf9E="}
+Tool:
+```yaml
+id: call_37313d49864241dca62b707cf2b413f8
+tool: ast_edit
+arguments:
+  edit_marks:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+    id: write_modules
+    start_marker: "let mut layout = Layout::"
+    end_marker: |-
+      &project.root_exports,
+          );
+    content: |-
+      let mut layout = if project.root_exports.is_empty() {
+              Layout::new(&project.objects, &project.gates)
+          } else {
+              Layout::with_exports(&project.objects, &project.gates, &project.root_exports)
+          };
+  edit_block:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    id: impl_Layout.place_scope
+    old_text: let width = layer_width(scope.layers.len() + reserved);
+    new_text: |-
+      let mut width = layer_width(scope.layers.len());
+              if reserved > 0 {
+                  while LETTERS.pow(width as u32) - self.root_names.iter().filter(|name| name.len() == width && is_layer_name(name)).count() < scope.layers.len() {
+                      width += 1;
+                  }
+              }
+  insert:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/fold.rs
+    id: public_objects_stay_separate
+    source: |2
+
+      #[test]
+      fn export_targets_stay_separate_without_source_visibility() {
+          let mut project = project(pair());
+          let target = fold_default(&project).hosts.keys().next().unwrap().clone();
+          project.root_exports.push(crate::ir::RootExport { name: "Alias".into(), target, gate: None });
+          assert!(fold_default(&project).hosts.is_empty());
+      }
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/render.rs
+    id: rendered_demo_project_compiles_and_behaves_like_the_original
+    source: |2
+
+      #[test]
+      fn replacing_sources_preserves_the_facade_for_cargo_consumers() {
+          let fixture = fresh("facade");
+          let manifest = "[package]\nname = \"facade-fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n[lib]\nname = \"facade_api\"\npath = \"src/lib.rs\"\n";
+          write(&fixture, "Cargo.toml", manifest);
+          write(&fixture, "src/lib.rs", "mod inner; pub use crate::inner::{Value as a, Value as PublicValue}; #[cfg(any())] pub fn unavailable() {} pub fn direct() -> u32 { 3 }");
+          write(&fixture, "src/inner.rs", "pub struct Value { pub number: u32 } impl Value { pub const DEFAULT: u32 = 7; pub fn new() -> Self { Self { number: Self::DEFAULT } } }");
+          let example = "use facade_api::{a, direct}; fn main() { assert_eq!(a::new().number + direct(), 10); }";
+          let test = "use facade_api::PublicValue; #[test] fn value() { assert_eq!(PublicValue::new().number, PublicValue::DEFAULT); }";
+          write(&fixture, "examples/demo.rs", example);
+          write(&fixture, "tests/consumer.rs", test);
+          let path = fixture.to_str().unwrap();
+          let render = rustir(&["render", path, "--out", path, "--sources-only"]);
+          assert!(render.status.success(), "{}", String::from_utf8_lossy(&render.stderr));
+          assert!(!fixture.join("src/main.rs").exists());
+          for (name, original) in [("Cargo.toml", manifest), ("examples/demo.rs", example), ("tests/consumer.rs", test)] {
+              assert_eq!(fs::read_to_string(fixture.join(name)).unwrap(), original);
+          }
+          for args in [["run", "--example", "demo"], ["test", "--test", "consumer"]] {
+              let output = cargo(&args, &fixture);
+              assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+          }
+      }
+  reason: "Ich ergänze einen synthetischen Test für den `src/`-Austausch mit unverändertem Example, Integrationstest und individuellem Library-Namen – ohne Resident zu verwenden."
+```
+/call call_37313d49864241dca62b707cf2b413f8
+ToolResult:
+```yaml
+id: call_37313d49864241dca62b707cf2b413f8
+result:
+  insert:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/fold.rs
+      id: public_objects_stay_separate
+      inserted: 1
+      ids:
+      - export_targets_stay_separate_without_source_visibility
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/tests/render.rs
+      id: rendered_demo_project_compiles_and_behaves_like_the_original
+      inserted: 1
+      ids:
+      - replacing_sources_preserves_the_facade_for_cargo_consumers
+  edit_block:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      id: impl_Layout.place_scope
+      new_id: impl_Layout.place_scope
+  edit_marks:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      id: write_modules
+      new_id: write_modules
+```
+Result Stats: id=1694668384, total: 88740, in: 287, out: 261, reason: 170, read: 88192, total: 0
+Thinking:
+**Checking test runner setup**
+Thinking:
+**Locating project config**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c847a0aa487d2a9fad83d2bf1af25","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrHISBvEG0LtcYXnfAnmLZVGZK9jOa935o_LT1Ib1sX0pxxXRlZWYeeXgy7b4i7QssuFApIl_HeG9x4eksYfSkyZ_6GwvhyRWHvOSbQ8pyMt7xiJk5QD_he0GVCz0kbKaXbddms2FQB75vGnf7RqRZcOpVxU_cn7J8LzOepLJVgDykKK9Hy3WS26h95EUCldjGSmizY7worC3pyK5Ax7s6xeDfCXC5OeUbsgar5Y-Slrib_HkSdVal229u4RP-5dOsnqDZBhBJPeFnaCdT-2KsdGmwScXD6MxjcjDdcEI3cWVK6oIOgLpGAur6FmcrI5cqfDIA3pqDR6u2nghxYN-sKY_J0-3QK5euo4CCERgIKt3RIKwiC5LC41RqE9v8RV0A2RiPxHrH2-4hZ_E27evgAET_JeXYQV58AjsJkf0jKaCX3ZaYCrc38eFZWJnDPr7zmstmj6ESdO-CB3NnvVo1pl9P2_GTRSt8QXjcRGhpJTIFdHcGiJ1Oj7a4r_mIRRKPH2LmPbolVWQVf9IPAG7C6mWcCuXWi7PdioAhJpJXljfzwN2nFBNfk7tosrl_rYjdwGig3QXvvxIVuIXpDRPq-z_0_-W_XFJlBJ3MgxJozZzFQs68FHWh7WYwEAYZxCgZv9QuB6sGLj-qA3JjdZWxhLf0-WD58wAJWQot538jV4JVqhMC2sbxe2vkRi8sYbSxNO1sk20YtfXoZjpXT2bwJzp8AYiD_T5phQpxUrOHYY5I2U-ct8qIl6kdiSfi18VS27WbficZN4v4orXWQfa9XoiHWNNikBovyibHptugjHtzy_9SGDb53DNWXOumUg2SwRzqyvE85r4ezWrPRGmK_nmLcoHEQH11e3KCP6LKR5FwmX3hwUM23yVIZnF3xAPa3TIYBZRd3bjEJxqZdMu9J-vrVjMFDVrY6tOTrWP6nfyGNweybe9_PAHCMI8SYtAK50DNmVOZDT4Yy1_PtZzxmvFROF4dkBzds2RD_TixC4PuvzHGb5NZXf8Rm05a1nVRsFejy8TEE-KF_JlOBweqzdf7b7JVUqW1-alEfFNJW9ccidEcyzWt-NUF3NU7N4ghYF1MPGjDQIGquzY0rs6Ez70rXm2SWyrnkpj6VvGs8nHvr-NNnX1a7nnJiUy6p_nzu9ZEPLJ-KXZvp5pAJUcHbekxl3GlZwVzmCnMwhr8U6Oz1iw5qP-u3Z7wBoFKWnUnIZbProWG4ZCsiufxu-NPbd6YVPE6HTCbDE4IJ4494TWYVC-Agx-9IMXvl_01iG5cBEETdxPYwLbSdp5tZ3COVtMDhBpb4cLonQ2D4DJ46Z3e8rjYEzkzjRIc9ElWY63QFnbe4Fc09j7L4Zw76hhBrGTD6bDG1sRo_G9hT-rPUoDuW190SmrbBKjtoVhgZPdOWTm0StlYQverqPLifLmG6cT1Fh0mKOWsbF7jBj6CLrKr6Du-LQc-yBRJ5zpVql0amdgAXaItcV7Eh5wzmpseyLkrMxiTXb81J6RX_QUYM-qX97VZ4pe2axSj3ybutfRS9UeSOrfZlYNIKSwmdqd_J0EVoxT1rpb2XdgRXGTdrlXuyzYIAwRtSjfTiAmLJWWf6pEG_yRGaW8Ruguix2Rv2FpCyUAPCyNEpPKI3kyypZhuP-Aa9mBQtI_4sNLTyhJ3sZxSMiP-RZQ6FFkKdOJQ6ckw4Djho8Cmmlx77SLubH_ky4BAq3YBf1nuI7HbHMmALQqZ-TzriU85NoTY_ecWEJ1GSHxEB0z0KqJbZ0MyQgUpofq5J7pTA_ejr3lVvdrUeFLdgX-0p8a6WKrcR_JfEJDy_laMmqwjWHyoqIAoRFN9crKusPIofx6A331a_2IhhUVEbITg0ry-xh7yYrlB8qH_NhiJBbvOUarj16xtiHVIZ08vD95Wdom_zeIBI9VBuDmlCaN1b_SPLZ78sFLBWKKRmjwmj4qrPqmdYRy0l9FrOX_GU8msvcp2IMBYNlj2Rsm3N2qdUaNz8wIdeh4Tywa39VgNRrO1EJEpq3zvV7Npofxo-VsBGc42AmI9scQox8FgNxkS3RoROV1ff8gDe0c1kF__ZHAAdqCqnuvnKkpHHMODTK0nMzHljBP_JVCEEpb92eCJl0rtNNWeYUuV2egZ4PT7ZnR6SSku0bVEr_jW1Mb3INSIIo4VGMlOaNQdgEpIdv3O4MrdWlR28h3mwnLQEmFE9JWxAZaGhlIPg99KqylV2wgQgKK9oVKDITxr4473vxZKz1U7YWWxC58BBBWGjrfkP4PicRkepB4lE_mpVZ8hHm0Yz4jBlQ8VwYJLHGV34EZzKn1X2ILFKSf2J0_UQGGK-5rTl9zthpM1opNEF2Ej1AAZ-EZwty9bDvcdJomhuvxZpEMjnaUXQnY97bwSkl7XcHCy6F_Wf-0DkUpU95R-Fy2DVNY2uTAhJhIfw2LFl0rQ3No7NbOG1xfvWJUFUB461ZTYl_nCMb_Cc0jbL5nY3bhbq82LBDUbtLcJiJ6dRlNX5TyIgZU2dS5o24_LZvJN6iKHO7lXQf7hlaaKWlh301SQ5n0ijF4ZwxxX5mRIZt13LUcN5zhmZ40RbeCsBCpZjLw6gc2AwYcSDbOwHskmdZTb1pAmqlsIMWsoa15-s-I6sJzh2xM7gux3NyRLJbk-RRWSBCYAPJHj9maThz80Jno44tTgslnCb1bbfoNea90MG4oxBQBNr7dHJQga3slWqw85ANEteci-H0OEBLjip6qPAW5ms4TU9dPVnL3M6q3uPjv8DrX-FKiDQlKYpDUyo4eOc3jB0NN3WzDt1ggjVYluHxByGh7RSlvHNWSxZH-YnoBwkAFnkC_SpibaCGtlhpgb-gpT_Xk4NxU-maa1osbeeFpnCbfRxkXwZ-Y36E08g4MlTKs60qzs1focuFmTnL6XvXrVd0jDqRoRN_UaW22Jmi1tMrbMt1a82QlR7kNRuOWdWLu7uvi72MT9oFv45E06SN1sBRL1DkJ-Kf5UauXdZNHXtiFpgbaOidigBpwqbFIUhZbLSpV2yr5wrTti6xvWjCFbEm5UEv-7gXtC9BhupBGZETDoSr8PA5MqqQ7uJyPM10e4Y05F9EpsB4i17JEbxY6wEZatxtsIJtUzXVLjr1n_8TtjZbCIAiuP7z_fdO_9_dHUAZL594YQON6GgIDvbHGXT8ox5jkfPDtSFSVqA9TEfKwfxyD_9I-Kn7lxy1kNKCLNasw75FQFp2DkgKqmT5ytwmcHN-4U2fQ6QF2P9qfnMk2ILSVs2Fjxzy1ofBmsPQVDs1laKlmBG7cQqXxDucV_g8fJkFR_CLB6omOmPqdl-gFxq878M1kx_j5F1TrMTvcQmOhXkQH1lEEr84qXODsvdiJitwBL4zNHavZlGK4BYy9tPmmZvdIYfRMaRQMzGgrDU4atQYS45C_CslgDECpbOD5IRZ4hPBs6GKd7iwy9jXpJ5Q6yCtLRFdvhtjpdQLwcZm_hvWqDtc39RTiMb90SYRfyZVAIHaZZYAyDt3wBnqzX1CxulGrdkI-55ueLvhfMH_ra6xhHwrI8uA3B4LxpVud5adVUxyw63Ma_VOoYJdQqhFT1sFF5rXJL9aZNI1NycBY6-o6Lve2jbJAY52ki24z6fHJbWBlNAgnDmQXP6P1F7yGIwikTMbmbK5aFvc-ScavyLOW_ytq1RjQhL28RWsoPkW-R2T5d3ll2MkjYcgj4lm_Y75ED5eG3SZvqzZImg0SEbZLF1wr3oVim0DTcBBSTCHdkN1J_OmgjgiSaENV1CYpwzYUmHLrMSO0dbP8fJE95OkRcNiswI2sIxDNa1Le7K7izDxVMal5jymkHdCmYzWaG2OlCAjb82IXxNiExQkXQy_hBUKzgkvjdQUFMB4ltWHRjVmPArD6ux9ZtH7jjGC2jOhO0EKdQQMhrhU92bjauDJB8VZFkOsfsVr0-YD9Ynfc_8cPvlggPyDCkzCRfUMyaHwE6mdRwErOYvN0e_LGvjriw8X1pUrr68yh0GRfjtXOirBaC2HkgV3YOmfKdFvMbR2BbRkrm2sPbS7QQPU-oPWqNKK1DGu8sM8XjorCJ-TZGOXsfPebzQdCm4dgQwYPmKmDerdVySH3_gwnsxfdR6XvhHWWunP1M9qYPIIVaDoXHHX29D1XjyXmYR-vcjf1Q8XfrnB6rci90JM8rT7pfQrth9EM1_KDxNFhJnszMoozk_Q9fcidbr1Q6PB_Grk4bqHtXkTXmJMlY9PNwocInsk6hsiarq1wWrhH0rvGdPO98HPavFa-HxaVRTFc51nIG6qK25jcTx4neFFIimyc2sL2kWzm7AV8DgafmifxC1eX8gzgd9PYfsFjFEMaV263f0m1hdjOQrQHR6n7gd5qkoqlM4q2JsnIZrXF1duTB4YU9JEVR4FavBGY3VwMSx9lhc9z8LmCwObNL7_ga6xMf0dSUf8nHoZgxPNvlqAx1XpEDNFafgkVEDC2RGdjuoXJgQPI0YTyQot20jZgJ-PoCA1Z1sCZ3g2yt15Nt9AqhMrQtOdziRnwmm4zzJILlXJtsvCw2-Myx2x5TmxR6PCqRcs8gyofQmpPewxwQlr1zr1ApaRt3oPZJHRYI3oKSXyO8gxBQ1NelRiSpeG8yKVhZZtJYzoUxhrTDJRh_SjAcROsVnawMHCh3kDSivi7llsjgEb51kOtXcoykl9KUAiCVTDlWd_F-GrRz36197DoVpZCA_R9sF5DYDkABRaCVbuMI0u2vZC_cfT0gPhqzkciXXu667LF708AYQ_j0pk1O4zp2RRcX2UoP-Hq3rlhFybwfNLJ636SiKGiG_N11IDqoLdHeboCLNfvR_hdGDtoGPGt5CxaF0HBQ0doc-3yu4UKrQaiIkzif7oda_G8YhBVf4hi8ChLkl5xnWByjvAVvE6n-NYPWnxqn9W8-QevlYAO3OYeY86KRNFlanDQ4i3SkY7qrjndxjALCxcEe7Pv1sOMwTrrAjABzrms5nGjEVubBkeF4_aNUeIPpzaZjaU8GE7jXN0WsTXKFBoxST2nFcjPNUP14bUJ-uO6dG4q_EvAqZxX84ilDssbdm2kM4bHqxxH-1eZebibmjPmDuR3t_XyXMXtEq3vE7HkrgY86W2F55HDK0jYH_6sdTlA5fiGpMTmmtaiTcGVEiAGAgnQEPiJPD-KTJrfn1HNQlrsSnx3wFvB6_gQeLTUIbLm-cq12tr7PZIEB9ayA2s_Oanbw14428gsgY90u6p2-sl5KIwBd0GexV8sQj1cd6RA-Yxqm8Ylq0yq_oVVNmaNwVJlPu_DwhfTTrrjSDGlnqENHevzGhMqSNIYYIv1EamkfmaKqJYRHcoOofSitMe0KxrfylFb_xt8DplwEFWSCDRpW50IYks_yIZbsDWVE0C2_9eQaAw2YzRhUzgu-VvKMAO7vh04ij3SL6Xg4IJR_mrzdwJFC0kRTR-ErKSBPrZZZXG3fRk9F2zYVoh6S5aDeNvxJBdNWlEaxIqud1UkAEIMTGvCVjjw1uhL8SRpZbESNnJTgeKblskICT92gT11PefDn0WMJeKgMR7Pb1fa8XOiOs8Q7Xlm8yIG2gEHPe3qfjwVW_m9bPVsiOgqtMiFXm7hXj_m6wF4J4mgFUuLSPBAS3RyR8kcm4omP-N6t1epyGeK1WH48XGIXW7KBm2A8mr7DcVoFL3RtFw_GEVo-0fNODczB5l3WRiPTtuEd-J0nCUYKgcLQUftD1lQ57h116SnGqHQo9hgchXmcDcdLONK2yMUXHH17M2qm-4McHCxawfZKLQvy4gnpXUx602nht-Nzo_jDBEW27KqhBzj8CMFLP0HNmio4T_rdhaMYXNWMstxPh8DWTu7Qy0sVcb6NJgUuTgK-_4q2d8J45Kct7N1if-GLwo2Hp429xHkQMspABj9jcbJHXJKKNRr4jNRq13k4xcm3-hgebdXZoQoPnNsC1164wzQ_qS6zQODJ_ZeII0R_32OQZPwqoqBtoVbefC_OOKm4bFFcUmEvHLjz_Fl3LC4RNPJgnmk3fOY8o_mx3EdYfuZmQS8dbDKVFvZ5yqar4dKo8R62c7AMXnRoRxGexmbxjSgtJVzek3YmUi4SuNhxDcW8IjEhz3OjRVrltLSQBbB0uvNNWgIj7NG0Kulkj4tDTKc9XRps_8R2dMDh3RstwTFfbd9lmqwVRXd33VZ7s1D-3gVXRnh6Md2bsovkEfOyufMw7WgFVi7AkJWErSWR7v_RqIKeFa8IV7jm0fR_XZow5RgQoTm-jzF5LCUMJlDLGeWO1J5eM69eVcfLUNjxlMgBDc5yUk30FEOHTkgNKcLQ3A7UmxMxg6YI7VfC0Hiq3W7-"}
+Tool:
+```yaml
+id: call_572ddc5774c6485ba8e6b8f89d2c7bcf
+tool: list
+arguments:
+  items:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir
+    recursive: false
+  - path: /tmp/cargo-test-DgwEBK
+    recursive: false
+  reason: "Ich prüfe, ob es einen getrennten rustir-Testaufruf oder einen Cargo-Testlog gibt; Resident soll nicht gestartet werden."
+```
+/call call_572ddc5774c6485ba8e6b8f89d2c7bcf
+ToolResult:
+```yaml
+id: call_572ddc5774c6485ba8e6b8f89d2c7bcf
+result:
+  results:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir
+    entries: No entries
+  - path: /tmp/cargo-test-DgwEBK
+    entries:
+    - ".:"
+    - architecture.txt
+```
+Result Stats: id=1434517067, total: 89997, in: 98, out: 1195, reason: 930, read: 88704, total: 0
+Thinking:
+**Checking option type compatibility**
+Thinking:
+**Checking generated module edge cases**
+Thinking:
+**Checking compilation confidence**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c8496364087d2871c41b882aab997","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"},{"type":"summary_text","text":"{{reasoning-text-2}}"}],"content":[],"encrypted_content":"gAAAAABrHISkbGbHJnWuDyn-yGBhdHeS6sC6Q-lzUXpTQKyy1BbdgUMEa2RB7iAX9MZO5MlO5wdI-1H046XVsd0NS1Ir4-HDMbTc3DLTCek8fHLyztRdJmXaHR-dgVDfmVpI-eKoFfvQZW1BHmcyZAp0T5p6g0EogK9SJmMmaEeA4IsbvwyLHCHKrJJKMZYL7y37vqQklLQ7R9-zhRLvvI8zt5TF9qoPX9mjmsFDmoY3EPXMx3ZH3vNeLZFLV1QxABYMCt9WRxpoO5AwKrbf-FwY1CGG2-0MxfUEXY-CWTc32HWR3jNKGU3mPBhh4Cmyqpa51zcjLMjBEgRDJwZO2WT9CFWbY2jXXsAnA-fR31Tp1b1Ga22yW9752gDVD5qP84bGbnfxbX6CQJPldzS268jRYS1Tiu9x7sxZ0MG0xhewrP8CFUUpFEmuQvXGBSY_ZNUhAPDkPuRdK2FPTRWJ91BQzMlMoFwUvznXrcyObBUPvNvrVB8d5DuIkd7wb6nw41huTrUnvE-qCVzzZXN8Vm5o1ypQ3qET4D3-RLW1cZapVnxUd5FEvQhj0JxlW8VpQjsoCFAYaU2EydGgfGuU8sPZyGv4oH2-iub6D4_baEMoO3K09tL2CTgrBpocsA-EISwTI_jO10WRIwwMkEhsfb9lJO7pfey53LrkXaoQ9Gcw70g4RoBAhAFi8lK_tE-enkJHfjOM17cTJPvM59qiIiVbXxR9nGuy-atbhfD2s0wTu55ckFE-5UvDdc3S-oS6PI-G32O1HDJMLXZhA5RzG0pMqOXHK02sfATWIhLq5NbA270lL23eenotUPqKTmrZDs1NTmZimi42fpru4ma2Qz0QfQS8wDnylaaGtbUWCqxx0WFBzfiIAL2N6d6-o7vASpEg4uCCriWVSShMd0-7roPg0dqBhXhp_lMxIk9Ndlog-thciquJK9PpCvX-ew21Z7nT4JZKvBcDzrU20TkJaNE-V0FwQPIYLK9QCOLRxuowPxBBBbKk0gj3i1cwqUTg6FyeWfEFAIoqMQU4zKK3y4R120yvizpwZ8CzfeZOIfk8YdmyOr7bclvMrMbvCJt2HbtFw5B3RfrpLp1AG5ftpddfUQAIlIX8l-pXYL60joLAGEkcdXnngUp7NlIhDwRWxtGy2FEBMr4XRYaiXPL8QXzhJ9EGNW6-Eh1seJUgYhm0NZvyYq9_inWl7aSzRFvrXpq49P2MBuvrXd1BbPG7ZZeejIwhCxNC2QdVV4ajcooYFsDo-iWK7BUkPe0RfCBVc2htHAvvni6AjAjUukY_hDcVmySPwA4AsXUNek9XWn9TG6JVHrQVwQXUmiEuF-BVO6alpy52vPDfkhfZCkBS76o2u9RqFyVY7gPXFRTdCAVhU7oP8Vekp0gGLRBi_QYjK8u49rWxDpU5u-acYKrzLXsC5GD_Pj47fJgYUxGYG6hYdlw3PERZ8DrZoYnBhE5BM12VBy1mLC7wyahC8ZF1mod8yevcaE77wEOJd_xn63EmuwW6XpEZmbJMkzti47LXo7erMUmP_XT29PbScjhk1BRuLdc-ug8cst3jbK_jclEUPgyU87Nlv3wHbTlMgn1ls151szHMsq2UDO0OzsUQiJLsage3Spkr8fJFpd5Yqh-G7WCBc5bfbn4BPzymhLBB-CE-ckhooUCFfcHnMInQOmroeQppTrgbRxInRpekwxM8pg-EoDV4acGs1-snGNTKmw-1ac77MI92XnzaWWjoxSIpgMUQY-wMzHKrm09Qc5ZyZCRAQD8AGKES4Sgjgjq46V5CIrWX_7x-iHKzlijlz9mV41quWaC5O4ko8QbpbP_dOb0ud-0GnNc0aWU4-4zoqPwXF-ZNgrzHiwGqu_J_lxQC-hx7GIse8NiHFuxzEjZ85_701dM8bLyXunX_iYwIfCFmeatl4_qTM8ZhdXJLvymmAw_be7FtJ9n5N8bxMEJ9Zd4VYZ6TuUScWx1EAlFwY3hxvdSFy4vnKCl45T9ullJ9nvivNKkw8nnXMZ-ewJ9ZLrjzFOV49bkcpgWlk2CgXp0riH-FJtFeYddM2ftgklIaxfjEWdx655Px9KM3QiQCVrGONaOWYepVL6HhYeKDvVlFoa_Gw-JplZvNhpj1fzB6Zw-N2ze_REgnmC9BLGfACDT286Bezj4RFQ_mvvQjpW2BM82BfCwJ7m7ueYx64_AWUmtjAE5svMZ8ryOzLHo57eyp7wM41p0X2enjiNhfjHoRPzkMk6dAxMNfD8Muel0er81Jjh9VI8cM-SjP9BfcPSJM6rXTbeza7uJ0EgMvR5P8Uj5koS389wM0jB7NbNqeNR5WiqgjzRFZurjbUlQEIMwBKvCJQ4fvYB5_Y-LK9wDdy4cRCEMAwve9rQCQns96NwtI4MCehXkZmma8ZB1RwdgDrX8bur70wTOoqQjBTnZlqIWQ53IEBqBCyrEdrRpZFw0YCyWk0Tdt-y3XNJh0V4CVEbpfQaBruIlz0eRuiBxHu8Hhr6Ac4QY1CPLn9x-79fsRlj-wQe9jIT46thX1tOkZyKhb2o-ss9UzttVVkUN1cOSDD4FxkHfB_4UPqUgIs9fvwLkOTmWkMiGlHQAAX7v4OS1UWtSGmdrjNWz-V8atPwAHLGDdOcVUVaJGD58F0fN1vkfxoNWGv3kaBHa2CkxJ9mhXQOTJrdqoy-8yXvDZbX0t4Pl6gt64wsPTw6JDeBC3V1hRCLQBkaSJFRLDMfZgJJjaQ2OA7nGuvsAbsMC5PD8B1DgyVZPbZRUpGpy-TWDwE2hp1sLbNJ-_PMNkdRNhQ4xJ59wUhDl182lFLq0BcguBzPshdjnt4ZqQFsMROgyfVMN7j0GMMDOAKkEuoTBdA8SDOrqSjo-epOoUKmUc1YHVP8gQZUIeBaCrR_qcAfyNSm0pundF-erTotIHD3fbF0pye3Ev29TiUFUxFClbX6XxhpKLFijuKa_y1gIKvT72o1YM9fxM7wAO6KHUDQOlEc8dggrEAawsiHZTjhwNon_YHwMWX34nNlyYlnY07a_q8rhXtHDmQiv2c7Z_AVXOmzejRwpCaUdWez_84mRwOevDGoq8tr2mACK-7GPD2O-aWOiRUcL8MNMGKN18j_LAAewQvqdO_wp6JP-yvn1HdhJMOehJsfga4JsU4M-_yRqOWEk8jqhic9iZkZDHNpZDJJ_NRrWcNLppdVi2lnAnpIPcTVKVPhfZ3qvl-proO_7UyF5LFhkqH0Ek7vE9GF40b567xOSuD5RwZRAwAZSUsanGKcFj3gGkCLWcs3Um1flTVxjBPeUnMhNWu8MAoNrqFDS8SDtivNpgH6vxg8FO06lIMlbh33JA195BOOzOV-11ob2hDt6tZPvEt_7SWq26lvHPJWLOoTG4Z7U4g375UEMMpFDvd0vjUhK77pHSIWt9wT5GAsogptq48WGXNXMAtVNHI-_zXkd7kYZS400HikItWkUj_CL9PfBKKE5iHy6R2Ghr1Wq3A8Sa2GhHWWw0OVG-6SV0nFs-Kq7b5H8BaNlW-UgkryTvTapIxWOLhoMeuJ2j82h4Ca_cKhE8dtkYRZCozXPSalLw6ujSvH7jl5xMDAbCOuJVZDk6jdBCh0xFvSgD5_Sn9sBDRJJ0AmjYJXVZjQ-V2w4bKGECk4Iv4vhiTPtAHPs76CdaIqJmOl62B_h3xIXiQvQLZ_F5pQ_wPEGrrZNanOhAUREyWXqWlt7DsFTeEPXUaGGUDL2C9zJS1P63V25jYicd7I8cmbgySlIe28DfS1cUdh2E9ArmaKpgjTjOGh_TE9Ep0pJVivoXpyGzqh_j_hgcXjQhfXWL5KQHATNeOCdWgDC-bJHDNg-ZJLrNCTCHO7fMxkSreAsRri1oFdhWa2SClsxbmgwBehvHT-qh7DoTICEbaooDJ6UVnM4OA8UH8MxlRxsWoquKMGmaDKEZB10UwX2ej1bfWjPiTWPQjfRo13lQWXrZla6SHc4euzjfIn16nuXrbvJdP7GPzBjUPM3_nJtHDAfhsuyxKODxDU6lXVgrki470Og2kahG8aLf9KNexFwk_SMXQOG_uIWqAh1z7T4dyr6veJdH06UwRUveDrhctx-sm5VO055DfuhK2kSrqmsBGRdNwpnhsqCTQE_RrIZAjq8hH9bNgfd8b3GOJm8tpJmh2R-vT-l0xEkiv5qnA-ocXuIoV6uVLyyC52ZG5e61HILQTB7GqXy2jxF49MPGpMrxOAt1e9m9Alo3o8y5jXvMNegehPd3nLVVyDhwQT1DES5nsAJiNkWcACfk85KBdZadiLqCIHBK-2OEaQjKyupJXrjSHWybY2U7erVNlCjvv0ri7798W9PLN-To9VUyVE7pbVL3MWRT3dMxrEJOjFCtGCgYM0yhUl6j7oyQhQodr5jYWNKSWbqZ-vYqqKUeK7O-xmZSCWc5kfSkwp-Ws2xjaNwfSpP9nNeDIamcJX8Dt2iVw4yCWan_GufCdgvhPS7zVkyHhWTYXbvBUFqShr8hv7zKOdZRYrTYcq4-DgWLZ2joL4Q3ebChVcfaCmVGs3OfZICPAfGBqNyuginQxjhRGRpJpTlpPSItfwb_mbFFcypwgAMakMlC252s_RJsP-GSlGZA9o6gxk2fz7QdRdeWRMy-VptBl_0f0E8-e7EsgWosdPw-0K5OTjXkYCns3q8WwGwUKuRVkB-q1zpY17Su1_bgudRRHarTTrmcAbStF3iz3GCDbrHRuaGTVmattaX80huNLy7lAKu5XDZoeawTD1PfpzPuT1zZ5iIXbRDgr-lfn0w66QOZL2ZoYSlbjcWvxsbkBmzKOVyTLxI5w_GIxNxNTkgWQgccVUyI-hGTvpHjJbgg-b9E9YDZJqAgeCq3vHRQ4jXLJnAXYFdumNkLrEE13BFdg6pJ8U0h89YK7wahlt93bTOGS3_LNXivdJ6t2Rv22OEjs-YQywKxl-ESDxCIprk8Y-BGufJVeFy2sdZM-c_kUJ0QtdQse5w0cBcqExMz6EJFCodtBr5abzUTAUR6xmEMtnnsAkMFVeWdCelIL_OiFzm1O8SSvxFD4coh0w5CIy5moiJxsWb-piFCfS-ST3yPIOVeLdp2gMGfPxjrfneT5C8Y7cbYWCAXPRg267lmk_OipOQc8eCEMW5GhAuw-tAsMlYSssjjc4OjoSxf5c34hXPQCNWu11gK2fRQ3HoU3ZGVAsl8JHWesyKft5QJOwwVBdlTZoMMfmijZ3dgCeN967V1uhqgJ8QY93W9E56Qr9RU5XmAFj5DTjvZjspScyCrS0c0isY1Nrfu0SQ_r3-GNDSMsP0VCuY4iOjbWexXKm2Y_8b5QyRJmT4DIKtLXy99azcWQQKO4TTwnXY5I9RsIHSFovYq4xuB5ljcX2YIyhkdrX9Qy4ENpDj-_gaNG04s006zqrf6ciQMX-0jYIC9eE0rOmg96kYldGorU62nRXfIjbY18OlyuS6s0duBNDBR2fA2Inhh1dL_veGFcUVU_P2wjgOe-Ypo_FiQxckJO-phrAF9ZyTE5cd_ulFNjzj7o__gjR_sYiVsC7r8WKMVXz7i9cBVskvWI6-ioFTgrAMnEP_xMYTRGdh0nR609waseZWMYn-d73SqdKJ4bLB1gk4eZt1Ir1Pl2NPtllQf7hQ77GjMqhnaK5qTN5yCEYtlWbudy81Zlt5MM0ffjR-o8_OCOzvD8cI4a4gvkK5Alo1E735hx6Se2_v41BmT7hcm2y8KAaSf8TtOELaGc4M1mGsIzaB3B6ri1vsJLC6lP_R504q6GSrnVNAYlgitfrQAQCrk5bAmIx74sQN4MAofRo6ChIPUShdTtVydkAS6PsCvaLLs9kNYg00d7XbH22yhxl5ceSAUl-nBAmKV8J6mTEtfqjrvKVHidxI8qwOmzq2EUX68A1kbA0mLDrttl9UN0CCsNhJKhlhsclu2Y4ieTYW0gEbWB_XSfHGY1qPgAwhkexZIDvln4K1-M3avXG1_Xh6wsnBSbs2D7SFhT2-L5jHsTJMJUsmz8orowVD6IUBRpa2qVOEjla7nse2o3Dsee6Xd9FaIaqzbJhBfrIUnmVfMphhCRALGrwW77qU0T3qP9a-uZJwJqL9Y-2Kl-_hzCI1bQuDZ1DOAfKs6XGqmKgSwb1qT7XLtEb0BBuBWI2d-_794lAAPzSK4EGy8_eKgj4wDkV3GNXdW43ag3RSrJqLx8LZXoUHKWLnXEszYa8JXRetl3rSRkujrLmGKShbNIkmGDkb_Efhyw0q79PmFwaxZ_gZqKIA0Msgfwe2DTT24rDILNMKAPiaUsNXbIHqw_LLQLME9v0qWFk_fSQ6A_o_M6EnTlf4cFuIW1JbE_0n5kX0gnYI361eiYaBG3fcvNyiOv-MjtdB_4OgSNILRR-MSsOvLn_PTYLGZL8U3lkz_rOCK0JDKw_ByAyHrJ69KnsUeqrzMfrojG1MnLfWpCqOUV6_eJhTbIOk2wTgj5gQYHQy3Q8dPTmV6rPilwWJuMmpByCxA3j15pZBDwTwp7Kqdu3hK0LkhoLJEePCBGoFcs3EyOujwMe-NEQNtc8U0AEh66iiD-nr-U3oFUp1YVTejx8EMqbVQnBjmHaKZhZcSDEROhXfRxb4WovUDZc42iWVx7S-accvfA0zOOQqjG7ilkrQf1j6BrzdL_Kz94N7nYBL2eLTlLDFi86jFYmIy-oeSs6QrFI3yf7yVuoS_UgPuBMaOOpZZCZz74MGqiRxYntcuQ5B7q1LODz96crpEsnp4VdH2zW39joWjmnCGjts97sUY_SiF3WHzuy93T88thH2D7c7Z8dgqJ-vhamUt-_tUkbXsbQQLE4IiiRkpgiRsMwxn5lTwM8-awObUtQlh8OEs9H1tPq7LO6mw44bycj2EPhEiaO3OTrC1UaJWOPvllatW75C4SXdX3kTNflqc9yEIRF56T_0FQWnETP_wQJ1p0g3KOHbYAGtyUI-OlvEsvN-KAFje5NB9a1_eQGlkD1gXajmoVI7VkX-4oZyka9Widq455b84u5Rci4i9vMmyL7grvqPVKQqEAVXO9iDLdShrORPTGN6Xd8NMkt7HD3q5yVvE50KloHD-9G57OeirqwfKdjX9525S8WOPCFgzo_fiwaFnHUZmK-oe7cEHoQfyOHo1jIwh1IQtF8E37n76IwpzPVx84FvQ6oJs46i_ESBds6eqiUHmhBx3yB8DkRrAxeaR-wMKxAn-BKANtM3cH36q48vIBtc41Ar_lw6RUKJXB1OH7i_ACszPC7ArBb_K4a1q1TEDHAkhh39UpAGKZvjEc6hEzz52b1ZIzH9bLSTs0Y2jsAiqIet7wrHRiB9uUc6fujNkHRajt24FYC7Rcvpgvwg8zhZCBDTA8c2-7yY1Nzy9k5nXH8nxC_-zbox7WKaH2tOhSipY3swOmbalWlK46r-YoC-7B-JAQFbORehZlZQ_W_UpnyUFl_PhLCfOp1ex8tF9vty07q9m91Z2H9x6V7BtamsO5yy5yfDmhWuOjY10bWgBNmSmp3f3OZvxLSMGKG-Q1PITGOi1BpMmYi4muh66sQheSAW3jGNQt30D0F9qZtKIGw6qzQRhsVsu_MWRV9DCNLjVimXwhJd7InZvQrbBPXiR3PXqQo3AdnZ2drYHKxiLxQKkqxq0cdi7fIUSoCpaqfejOtn_qB4Ckw8JllDKQttHMFlUVNh5BE495SXNwCZ3dkEcw-xQUW1NoTp882fACz_JKEm9ryemg99YZZrbKktM5oulxvC8hGa044RvZVe3mLllcZqQIVEq9bzaM_1muHiyEzhrx4ZFvqyyEQQ111SgXYfgJFLOAF0VE0q6BvvrjsCim1uIub_7GwVGhrCwI7jjg4_r9xGy_SjQQt0vB7bi4sd1wHLFpEj0zSXdvvMu8JD57ffVfY4u7gC_R2OqfwLEP6IBa7WPDDtH2PD5giL9otGYf6kj2MGxspyuJAJftUzJRbwUvQlj6jjG_wLmxsbipIqN3pTxcvw_YgGxUubhMZa5M7ohCp14JT-YmKfSSvOSr0ynGwc4R3B0msvDKzPqHQgjk4GPHN93cC409JUgmYsDD2Yj371MRsYbNWQG1M9rN9yDpvvmUMzsx3_3spP6O_xLij1uQy-SWQco40fITNhWkRLCZBnDOIAvQnyEdIOiCmQlTM_-kHSsaTJ6pjUKtTr1-AlBRGkZMQjaMUA4g06OJTuoODlbmXYjc7D41Gu2JHLQYCpAPk8aI_ulKBwk7Cp0XJ2423aSzpDLkdxt1Ccah6fMJc96QXIk0ZvIsAfFrfEXmmK4HpZGwm4SsfTBwMuZgdRrEr-yQHZVGhbp83MrSSfCJUMWwpWqDOPiqhXQCPO8FyD4oSk4ghyaO9Ym2dKeB19k_P4MQ4tywpmPpJvajlWu5VwKyJhYbzxWfH87kvbgK-lHdvMU37DEqs0s3XDZg-WNv3lYtLBmYHgljomrW14Gxooyo0g_-z6aRPzD_MZe0P4wJTeBl9n_TDUO-F09AkqK17CVnjr9AIfJ2zxE9nhdlRPD_ujhKzh5crO142onyelf0aeKlVsgu6V8qldGFFDWPnpFA45p6RB5tFIyCuYbMqfIKWMdUY2Lc7G2zqDANR_OIVEmgdAz5eSmghy5t-prPhakuhJL7E_6q-OVGFIZCix2BH040yJV2IqGWb2ejCa9NM1XBoJTjJJAgEAjijly4c8LJWf_p9OKSjNFaplt_UbkQDBTk8jj-yFsHgpwQ2ImdzQLtvEVS1JvrQLMJXd5u49N7iF_dY6LFQjdgtZpxawBOU2faOJjkMmZtdWz5h3dmy3HwjnwSMiMtba1R4DkFAIP2yxallfDRKIJiOmsk07PM5qYsn3erUrPmJc6IY2_2yOscjBLWQKnlhSbH8nJVQmozSBtYKTCxqVvpvxr3g7jbEQGRoXYY45x9iMXS_CxmipwEQRbe6I5xdPq1oriBr9fOtwZi0FtQTpDQBGpRHfPFFkvDFQQudqsnfri2jGvhiGav1Pcv6aKtfHTAx1RIQ9EkBY33GKahMzEIl7ULpDjv_VfxT3lQsyQ_gVjAmOp9FK68rberBtxmCKJZyMFVqUDuYPzKjiTwfSAyb_-lKXdFwPoabHzb9htmouSEudFUG9NmIyzd4GMh7KZ4RRMfCUZ3Lx-dQK4prF1l9DYclXsCudRzj97lnlindHyVhXb-Tz0eP5n8VGfy1rBsiMM-KYQSPl6-MspWPjC0DepeOOMI-jlL_S980-thO9ohJgHrKAWP0dd1or_2I3U14NP2C4UMzUEiTlLnrv1aK5NKi7iyt1Fs-hxR_wUGtz9JnEaZ_n1e9w36NnHvvcbkRU0-d2iu4p_b4EJLwszheSYSsVODNIbR1viqVqzxSFiPx-fC0jPX-BF40V36xD4Dfnu2rOG9J2X8PlAmLC8j1gjjMRDXumm92iZNxywf3oCZCI9n9lRor0J5Qj7ct9wXWG3vof-nU4Wa4Uztjn4iQYSmO1ECHuyKU3KsAvbNOyRvYDi2DPNcR2EXMrphreNfAdf8iup3Rz7RPt0Yrymh772b2gzqKC8ug55RaJN7kW9KB4UqF30jzFcleLtmV4wC3_4oHjdYZfUew9GtUpumX_pcTNzga5PimMdu4LF6GiTfKxlJkGKjNU-_XPne3PpmQ_Pd8LhRP1NvZO3A7vvBDCSJUL1rles5G4Fmrae0_XbqU5dDey_SMKg_ALOpHo_almzkieJwS4T06bmU6CK8296v-G4_7E9sAy9Sn8wOPSt3H2yBslRO7ELOz-I4T9VkjgEvOeGl1dO5xCo60uelhtToAMQcfsSMyfM8M2kyxCCKKIF7Bk6oKVD2LI6gV-M3RbyQh4x6PN0a-ecfhCofjc5syjITZ1BtGcQ3HqJQAAnmhBp66G9Pkzdjdwd8jlZ1g4LYsM0sv-AqUob91iptfZfZNzsfh48Nk_tZcae_vIp4lmkEuwUWQKkIYd-OL6Uo2NmOVcUuAdi6mgI3_BppEvmIAA0EhWGOFJaIR5u7GlbeEmVCT2QvUmpcEe4QZjsf2vVtWbGTsmjDn9ttQeT_bBQwtE4yFA_Owag1TPU5XEaH52y4LhaNI1805fhL88Mij2pWySE9rKr7TeJ7nEPSh64NfFwK8dCD8b01Z6V15y0e16ykqzW2rJniWiuGEG7izIpHUuoEqyDvnEOSy0xVzb0_yJtqr-U906TKkgei35WHM5CaK7mNthlAocRLjJWBrnF9OOmTAYTcnP-MBum06HWUaV7Jb1Er4LJu7plvRZAJtN4n0qYHNHeVEsQexsS6PAXuJU4w2jxLGnuRf4eWvaIKKk6DzWpP45OLKHrnH__jzSiG483F28eEgahOusplsOyzZ2d6R0c1FP8xs9ioeBhw8kubRfwj8M_CEfZJhCv9J_-fHAIPEX8B20RJ08L35p71eBha6VtJG7g8FYGj8MyW-mDuK_8mz0m1B0YgC0tcuz6-LkQAo9Uu1f-K9lCaMp6oD9SZ0A2_jp7glTIlWgwSyiGh-kUckciZhgcBhPfuqdRNIJQimN6sldxXqJNQipwWje6ulLpcGaXtFlv9fcuOmgiCFbFsw1YcrYI6UoG_34OSdSH_BALWcBG6RPm70Jsdnp9V6zZocRiDTnFqmUQVG_RaCizmMfmeOTsGUkKuCNcDzP8bxufdXpEoz_1wvd5f_dFFKs3bmJoEMIwPz5gh8oYJgRiOjeRg_qemWGPzHjzoKn7mwxdwF4_eadhryQ="}
+Thinking:
+**Checking integration-test architecture**
+Thinking:
+**Adding private-method test**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c84a45df087d299b76677c928f675","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrHISuIG_krnrnY3jPb1R_Ebsoyft9y1HtRt9BKXij4i4QwmYr53uAb6_uAdT0gT27-rL__0lGJwiipemy_ryyRGuOL4fO6Pu6dPbCSkTv00HUw_YNaTO2WKZxIX6Ew4bIMcDjVVtCGf6gcTUf9I5L1Xa5QT5GXblA3wJ6K-9dw5lnle-9dbkzTp2BBzeCM1ppz84trlT6FB9e7VmzL-b7MlQbVjsZrTqBDhG4yqhBU1wJbd8gHYuSjofneyuz0-IrEsDRI9urj8aEQpH0rJCFGpt4h8ZickJuw8tZgeY9-iCZaXkPoHAuDm41Y3y2ISIlo6gxjoIU7xsMHZ1j5NqVdqZ3EaVnY340kpDp1m--z-MGNbt8Bcm_NY0ZIIJz3QHA5TfZEEr-QnGIRNTns7FZkvpuHbwfGUtm3pRcXYrJ_1-_aCVU_AP3p1-dxbRL9abH_FJCZMtQ0fYQhj6c3tgDKRu9tlDQF4y9D7I3cSX-reqhl9jX4ph6K_ehfzSIqkZaKnKO5UXL6RV5NvuKtu4PH1wMULs48D_m5X0BA_xxIKSrZSDHspp8iOAh7R-Y7W2DPxzc-lia_tybk3F4zRHZ3HYhjGntc-uDjrmA2WHfTjWs85m9Es-JRTxuV8BJZMHN8LFUZ-kQZ1EMlUbDKXaFtw3JJ0B4rcv_Iae8srsMoqfSpTul_Bnz2WX9gFO3jXCLBhGGKm-_PHVDX82YUwFjKnSRJ9krgQq0fw7ljclfYZqyemfwIKer6gyM1pJvzKFrhiPYQZg0P9EWR4p_6goA5VF3uvXfOef7ZlDOufSg5h3R-D7zWouHuPHt0U_TZsrz3jimhJ5Ns8rD6qnNJAj99JFiiZAqWK9E8IxyK6f52bt9Z8ijUbt5JK-a77z1mEA9vC-cn9cGLEdFgKD8JEbykGP8-pMRjvpKjE7nEZQPnCR1PLIDBCgWUWwwMMzNwCmOOZbgm1mYVz33KCO18zGMvFgqfMf9zndtKZIRzASejULJDhLmlHbLBbNTPmjNYq9nJzCZRedS6oQtAvVb58Bgje8o03vtvZCE6BOxEkjuCNgyC1IgRQc2tNfbTaW6vJgC9-pj85fqrtUrJzc_R4ulKVB225OKRFQDEjzxit7Avcn2NeCwOwtEf7Ejw-Bsh-p6zGZvEo8xxEOOWMvoCiB4ulVx0669HfkJGmWC1IY56P0AidSNeQeoGsfZyvEcKnHekVt0z7CPk_8UzAUQgtf39nfZDdIyRdXL6XjdyFZ4IK4vxOqVKV0h5-LLrPhRAO6x1v88zVBTIrpZEMstnEwFMoU2sXvO2T3Xh00yUoW_1zDcwGJvy4t9s-z1Wn2uAbAbkG-8LlK2iaYeYipXQjheLw6pysWWdFUzrc7TlKzheZQMhhPLdqZwTk_ON4FvDxeaf3lv70k3i_G0NFZkS_pvVrtNe8JUdfvfLSHrkA44dPrwbvc7awRxuxZeBmPX8SyFbp8qRXltYvwy47qtrM2aws_T6fXfhaE9D750IM8Yxuchbx3SSuatWhNbCUg-YFRLknzTAJxoVaa-bLexIcxS3y51RLCFbz_Rs65o0QYBcs7dIhX3z564cWodSPQJnNZkfCO7ZaRomecDRH2W-_Rvj6i-U-pD_gXkYKukxwLgV2UGvC5kSQBrBiiykqjhO3RVU114APZgWWykANxcAogMFLNrI6KjxJx6wHzHofeRS-xeSjjBMs_aNgSZrPZAwE7SwA7sSQgTTW8OaMZ5u1HXR-CJuV3MSmpbjtO8_aMuyCoCp2AJfMJetw0RoUa5GIi-mEiedEGZtqjCJ-NpfTSW0tBn0WDBQ6nVqPj0iQTsUiCc2wAuCGexqXCOWv6wHJEdJN_g_ihs-HFSwhLMlf6E1L4V7OWyNpDlYGqAzsvQMbteqlzJWnUuQxos5WxSaGs6LC2OULBlPA2Knh4eVr1qUmDkqrP5sBDoF98nxEgZZj7h7xOXenymVGiCvVnwYqbfpOx8OLGy0hNoxUEzfL4U3T1rzB7NTUOQ1Gz2MNX0Ws2_qLy7xP3OmC6IMs_9_9CuGdxI285LGEU_ciGVjc5JL6Gco2HicKXXJzb6gEcsaKNsZjipM6Kh3o9PwApIlAuxGjsj43D2lrXPp2ajI3fzcvleIPc7R4e5XBm0v64QHoR5NzuGvUzz3jOnAWgZmh2lyiT-bNJis_pzgSerbABW14Lm2XQWj6EkQcVI969KAsPYqRpdsz2VRBlKdRsLmLoYAiTgjveF-WAJFRFZhytJ1ChfEGMQ-vvdG2Nzdw39JDCRVJKiIMZZThgnW0yWuahMdg6RfR95D1I_Y5UIRKBrM8rGmcuSyA-18a5twt4HZSTTirFalMdbncMzAlDF5iA_Eb4K6MimDXv2ajVYNbJdRv-M4FG_RIkD5uJfFU0gEnocz7qOz7OhRNna8P914x9wygfKMwdNrsIUl7N4HCgPD-iyjLXClztXejnoy7eMqt4W4TEOPEbseRkN671eNWKl3Vfhh2VsLNwzFSqqTm071iRfMlmyGQijCt8wDwLftg--0hA5HFDAvcGmUD0-O0LE59dvkae_35a5A2pYDPBEca3HkySJO1v7h3VbKPMKw1PrRVB8nO86vFpCdBVnu1sMHrQ1Rvi-fMeRWutScVQB4kKLuLd1hlAPzC9v95x3mftsd5rFQ9XNYZ2VaMpznXr3pRISrR7l0e4W4GdA8FomLa299-kfhBJEsEvFRt0vmqiaYZo6u-hPoh0Fcibx6BWBbhMZo-CqP0lsOQ7C4pXPJA9l-ZexyEOFzre922YHLrx-syefmuWZanpeX6D8ffu15CDyFYS4OevuqgBaGbA4ePWtfuR9IkWO1MiW_Bih7cBRbo1nuALD_gf7VLo5CdNPpTN6TErvqeq8cH6zz1yOckxIW3qPq7lj8PRdoS87KdsQS7WO81ejTHveTLWMRbrPpSamZY107MUHXm9iGozevUmlIxinPfUWhKiwn82MqHT38UijDvbpG68idUGUmdZ3pHG55ep5KEbnMpng-VPI_5xZc9NDaOL_eqUn9a9AbbV3iP4t9sfhTzub0cOtXPlIO9kNM4_VXsn3vzGxFC-ndpIPquUjxVMEy0HwWjfLMPXCLXNJssdFxpR8GmlvFXhrwrrgKZTm8QOI_9TZu3nDBpunpVJeth0ci3KVmiprteCLRRy0JZfROkZ4G9nEaczseupbQSZQiC3fV0lhFnB0LQCKGyDuX8uFjHK23p-nyO7MSMtAW2FTymzKnnowbMf2jritzr48oBzEyWotbqAjhSMks3mIrAfB126Cerc9YTEpHoncSUbbnn9dQf-YiOnAiHlhIocPG_6Lvf_7G3xCbzmIZd_wv_J8x5CudwUN69O0T6FVew8IJlysshNp29OAr4Qif0g8ChQLgL-vYQ1vbdnGPghnYSLh2MNT4VZ8545FOOm9eIIiPwWZchG5HllykNbsg_2wfVuHvUvLltpjUs7d1EsHbK_oOk3eP9tWq1yCl60VvMFWRjyu1Cdi6gwQQBuu5pYruFaH1Ki7a1C2k9zlZ5nNFNSxwwwM-TAN88IxR-WNyzT1wNhMLvlkAP4licrR0NxCCjc6qb88mdUpkxSh0EL1gB-5TYPuTwYlnOTzgAL-NRdy8dPZIyE5suwhMEGpzJNYy6MSflp0MpaBelmkxD7tZQUHEPe8pn_XLq21BxP6k8QFaRqUEwXBUHWbp38KGo3cLTG1tvV8u8YcYxmh8gEtzOrak1Qk7O1Ucp_gUFEK2mokkZbAiSx1RrP8sL5s5YAgPKZ3JFFd-rxOcdw8mEalu1fT0b_QZW422IT-zgRL31Ae8Vmo5kYJgzy51S0YeXdhBakKqIXi3jJbF3swKjK1wEZiDwwASLedy3OHVPbk6b95MRYwxYH4KqMCSCYXly4xC1OIeSsl3fyGFi0VpeYMfCyZVlaL-jYcQM_L8FWuxjzRx5zZ476U9WFejCG2ARed-1FEDcbKOlK0W4u4RhQk6z5FZh2twCGTrlkeuVruhC6yoNrcCBpOyTBp40-OO09R2dGWju4C80xO1hrqLAtywxc2_Ez1JBwo3MTdlx40ypsZCNPjR9D1yTfhu1dN6KUc6bfo7x5qo4fvoT9kjSS0K7MaZKjqXYjdImvTH8cYssqZpvcG2akxjYewM2JS8WaeV9q2BWTGwLXiROo1kRhnsXJoYHHs_ajqTBdAdLIgcSNa5L9mLBgFPMi4SZ1elIp6r1BkuVcIXlYw7CHxApZx4BdviBIDzjoolAMvsSyydZDEMlknfihlA1iUrMjv279VTqfToip4-sNI92s5JrTa9-6FqS05uG8bHCSBqihz_11rs0fZH6V--oC4yspAMvigd6TIXZ2gEhd3RsekxqtbrCfDNYGvKft9QhAEOl9f2bsSsgyKtR_1tTaYwqBQVq8whdiD57BcuCWVmNHbToctPo-RFVpYKnm1Ay2UjAb9fI6163QgjVXdp05xOSQfkIM09rNtyqzgijdVl-sS0EY-BUW3_8aHSRFz2amJISL5dMTJQAUBj9gAyey8S_bqAauxoXLig3yIHhMijKMkRM-dtdQjg7WB3a6p03Khg9-QKM3dm9oyM0-P0GuihUnHkGjzGUBaeQY1Xrz710aD266KkVyHj4XrDFGu2DHXbdAlNM-iw_CqwEzVFR7mU3qFaiFAsjWIcbaN1qOdYZeZkN6ThYokO2lhpsatIyO_78MPON3Faz39Y34-3liACRtrT2GJnsseDXJ1VfeKuBSSyh1Iz7l5x-zObbTWsJFn6UwV1Rq8Jq0HtqhfKg3UA0CBMQdq-7VW6WaXHKTd-V9BuvN4arrXMQltQpBkvg-EkCrUkWLxtHdZY6mj5UnMZhTjpdRxaMIRJP9kFFY8wYd4J7LU_scV6OcjM-VEDyoH0qejM0DPX146P7GChNTddnKdaaXUvXUpVf7-GJUyDmif7l3eDXScEGVynFSmXtElZKuqmbRx2Cie212f7al2XS-SkDnI3XYMncqysIKd8hbuScAPKQfk2Wdby9Dbfb7u4hTxoKpl1E62hagJpSyzH8WrADkCf8tRbpMzaVB86idDVFAlad0WczV235aRHmIeugwjn2H1pkujpp_fPrluD-1k77ix2VCSSFdzGvR8OepJONfAI9WvtEF1dUdqRo6_s5Meeq2CIVEyZ8kAPw_Bw871jIc3IGTzvpHX8R0prV3f4MmWPbi7Yj0OqvVSih5cwy_FhOCmaLD29HYIr6L0boqXrZANWRmB6mSJPFKnTYal6yW5Q0WA0QZtnC4lCAffQAKBkCNcf--gmZM-3IocKly2Mt7n8SMdKZxdn9QHm_x-TfrJVMRZSY7OqvtM6eOmAvPAzaDtc7Q0ziPq_d0-RZGcWAH71HU0u4TViwxDpYBzLMA46obQ2ENGeKK3vYx60QJpuyMNJGu8YFVwGf1nyZQtiRSV69WpSyXnCeRCu4ras-FzY03yI_2XRTscmXMCrtR9MERbNo0RsUH8si5lqJ-zRfL1HKkfdkcweglrG8R6YDD90IY3iAyVyR6AOeueL5WMzT7AybiYlvYuW0l4USB9Y1egpMIQVMicrrVPIbEmDodidC6GAEIzHYhWLm4xonIBPlMjzbgAAaKzp18-_hlOMv2chCngy8KyIQyRLcOh6K0ygbQbO70MHZmtypj_6IpcMiweU5x4GVCK53vP6AkO16xq_hFbyMd_GlqCiORqXLOO-HZNrp709wvsVe2c7cEAhUV9AS5cli1n8dW4mdW3GhW-TNwfRDVS6OEjQ89cg3jTT5ef1rL-plCZNLI8PgNYbdzTVBCxYNgeJeGhm3ohTipfNMi8xM4S9wUOeiiJvk7qrRSKnLkTTSMnPh8aB_f-sI4ob_RiPTuCXlIDhecnQhsXifpXGdkW4mSGq3QI6RiNdhQq1Pbqtc2jEqKTBlAjmKG9LP5cvYRbllroG6nq1Osrp4WhP60eK96rmyTI3rOLyIARoKSi7MuQVRqakb8xSvXdLoSTYbt5kgar_XJOLHceDjVH_NXuuaHwJzySaVjWb3JP3ULvntmFr_KO73UcidDfd3JxE3y7_yjzuei8nZ_0003NpIQBeLPiWEUNlAc5KQh1n4F3QNnOoCGM_ty93rIP5v4NaCpI8qk2npweFOtFtfDdXnR0LLBQb4wbtzu2jkcm35dRfOUmJcceoGgyOpj9tv6hHMCYIagB_ImIh7iW24KE8XaWPd2mHgqxwfLRDf29p4-2pqS_nb0KuS7-Z5qnLcIjKCWEMxPYuNw812AjgxO7mJxpl5U1hiURWF8Sq8IgjHZmA0VlyIO_Xke8Iq5bOqzuHhaNJaM5xt5xhRA4Zmo8KQAaF8nLXsGQ14baP0oXBmamG2FByuuC6KwJ0JhKqp5KVjQhOHV_h2hloXfCXo_Nf-9oFxL_rL5Fd3YbHk-MUMVLpAirnmKijRVd-C1rGXI1ocjxLMqwsL3S70MFr4PuF3Qz3j2Ept8iPFtyLoVTXYTB7wIUi_sVseAaw_2prhR5-eGh5Q6y7PKCB2GCrSOF2DFSabUJN2LfzaT_acbbQHsbO7btmOgS2sQgEW8Qc4TecfF1UghwUDJeT3kbS0OR2coKtMQNC84JY5QmNPZwl7ZJ023cHHXRzr0mWXORkVgQ-5OXv2mRH6tMfGkdRoP318TZmouqcaNww2NLBSo--GfybVqdu-lzN4uL3t-l-E267mc7mcq_812novKwnBK2eP4ytYepLSzJPkpPAgS11s4PjpL-NrrLeqEfHMvUnuSiydctLFuNAZrMkyGUUAyMU_2Y0GkiBpkLZdmo1IP9OfQr3UAup-6E31xwBqrKqFy9LgoNm7pzgx-5Mnt2D4QAA-1U96LO3zjtrUMyWdEKVQWKWCoROO6eOg1eI60kIsQfcaB9Vvggulu4z0x8GAHXrcQTn0UCkHted5jax8PUEYLCU0f-uo9lgkL_0boPFqHhuFqATkH-CUJ9L7DhOxT5DkIprcdTSWfgSIzfe7pGwESMi34sad4UMio01U2eAvTEOFQ-IQTylEM--dPVd28x9Ag96NrdLZVLQFWGValXdPJvG9fs8fMH8qfbGbDmnquqgGQHnQJufCpZZiN6Ca01zz2OzalSPRlRHUWkeylsVXs4PMQdINvelk6OM-IPXIDpxbk-V9heXyNAaozbUK_OfhGx-abzpGyv5x7gDN6c0tCWPUiGWcAqZBSR2LspKRZSJNiN6rmuMueff2rZ0II-4IkMZObfE4U340v5ib4-h4datAnkAl3Y7cyNuS32OHQZVGvbBx4MMKCQsxloWrDs-vzslAqrWBsploqI98iNIIkcKN_igBrQYVEaFOasG7bIq0NhEqay80HRapUwfhXulQq9ocCH88kdwiNR3FDQZKEYAOg-6NNhs7VjgtaYAGdhj6AzW2FGPpq3f0XZON4sH4QQmD49fg6zZfEu5nI_IiwnBfp82cxh13BqI7LqXt_MYOYGxTeG5261g0cpofgwTlOwDViF_QF6BRuimUhxB0VOkZUPPpWYpRfMB-JGkWgKRRpuQ4hXcnwiYGM1ivqD0v1buqgYuWB7z2g8bxADoTrMMtg_20iQQttSqWPj1PaYg52OUkjTFHl3exT9oufUH7PYj7oq5ojKXeT1d1mJYud78GddPgVt3alUnstmH0Wf9rw161XptmRQERgKnL1m7Sy-cnMZz8Q2MvvUpfJKJ9zT2KSRzvl6ohRFZYYBTCOSvVeV2-m8OlbccrqTlsTXNSmGF28965wgK9dzHAuxIgWlgTF4w7QJUBxMXUfxbzCInShoundeO8-ml3_RYsvgLRRqjDnzlnOQpA9lLA5Ul73h3O1BE3y1HKWWfY19h-UMUeCZvSv8RUdpyL2eNV9omLodjL-ah0R7hvHZWhscUPFD-SagHqqRAIU4QUccCde6JyeYgqQvK21XKYJDaZ4fYas5vinjqOPDcwHMExJlGIootoYSXWOoTiSHjaHVHacAKJ6OUUWAc1BipsITi6cJXsImhGRwAaHJKjLLPrTChkesLs2AqD8matDHv_E2NjpQcbnpLiVcFCz1r8VNmvwS_QJBQX67QYIitx2Isqsbcq5xB6IQmffu1LSU-UqVDDsIn_am3_BctKvHdNSqG9ljrrcQS5e8ItbcrZB_AKVnou5r5uzw3bUrneoG_k06_xcZnrmS3Il6Pvdem0tEdELw8TDZ15oVWD9Nt_ScsReiIcjb2036ESkM3rqknzy7BvzJzQdgfDCm3UcyXjZytWoTHf17a9OK20GVA84T7V0DFVpqK-mOFpWXklZKnTgVZA26s5lIUBFHLnQKKbA-FwuuqP3NOefLpOrp1Gtn5suzTDgxWCtJIGU2zozG--n6etLMdk_fsJHnnCMEeVWhjcEJFOMO0ILhDV1pvjapeYsa1bvNCXf1b8bQAZ6Q6PB7P5DXCENswa-ZEkH_AAw7KeZDK4CkwAvrvVlxi4ziDDeUeNG72Uj79U0PW4B-ZZRAXAoawYqmNBupunbxmpHcGh2V6lkZLTEyku89RTP5neHIRihk7aF4-NLBxJt6v_RzBcCu0rE9wNJLd5joSGoSd2SpiJqA1Hz7-zfb0EDpuRLRcvf57HOyWTNVqexR9x4djaWxeQDPyPXvdZlTopLUQFVP2-GoWndt84dGvE27j3d5v_IKSTcREJBXsnI0-sMq-AZL391ba42RVgGnaBJeRODP69Vm5J_lvczDhX5mKHWwtK_FPNZKDJFrgi146FeUd3YrVJa8HpVAkNWlXcYpV-43SClFAMr8qUdnSO97GSCLhF3FV-HkVRyklBe77XaCPUYLLxuM-tOLrRThPw1Tmer1ROlAj7UNROoJ4GDrF4jpBLsvPo4QJ2oiFo8uYDWWfhDAiJUTDhrNTyHebq8VMTkIIfH58BShz3ACOA4ZxADArQ0dr34onZuWNG_P1rvzHljwGgYbwgPuXWsWFSgg4X-B3lWV4q_k3pEeCx2inMupdQZK54dJpW-AbvaNC4hmPNksZ1du3_r0hswJFVkMbMZjOtzsFgv7IRtUxP5lzX3I4yxW-7iiU5mJDA6I1COJ9qoYm6TVxO4E1fF0SZmVEeGFfkn1lDbCBMDeQQ2G0vXIzmsy6eoY6R7-jjyPqf7DpCWAHtqtbYzJn_glgy5RbjKK-9gwbi5Lt4vkxn0gqEYf2X1O3cAuBn1lSjR-VoiLNtQ7s_Gvlg4t-QfYCs_sYrXOpbSOZeCCD9E9tjjpRyYndnutISEbIvURPPCBZySmaJudeGaNCJe38U5NKsIelvgdJ8Ax06EgrQTEXJVH-pW9bYiN-3tS3gr0NKT5K63j2UjNQjxvyG7P3Wqu8vR4a9NYld-TzAumgJ2-yg=="}
+Tool:
+```yaml
+id: call_9ceb54ae0242462fabe4ba4429dc72bc
+tool: ast_retrieve
+arguments:
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/manifest.rs
+    ids:
+    - quoted_value
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/fold.rs
+    ids:
+    - pair
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/rag/resident/src
+    pattern: "#\\[macro_export\\]|^pub mod"
+    file_include_mask:
+    - lib.rs
+    - '*.rs'
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - test
+    - target
+    limit: 12
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src
+    pattern: "^#\\[cfg\\(test\\)\\]|use crate::.*;"
+    file_include_mask:
+    - facade.rs
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    limit: 12
+  reason: "Ich prüfe die Grenzen des unterstützten Fassadenformats und kontrolliere, ob das Resident-Projekt öffentliche Makros oder Modulpfade voraussetzt."
+```
+/call call_9ceb54ae0242462fabe4ba4429dc72bc
+ToolResult:
+```yaml
+id: call_9ceb54ae0242462fabe4ba4429dc72bc
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/rag/resident/src
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src
+      matches:
+      - path: parser/facade.rs
+        matches:
+        - "use crate::error::{Error, Result};"
+        - "use crate::ir::{ObjectKind, RootExport};"
+        - use crate::parser::collect::describe;
+        - "use crate::parser::gates::{cfg_predicates, targets};"
+        - "#[cfg(test)]"
+      - path: parser/test/facade.rs
+        matches:
+        - "(\"src/lib.rs\", \"mod api; pub fn run() {} #[cfg(unix)] pub use crate::api::{Value as Alias, Other};\"),"
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/manifest.rs
+      nodes:
+      - id: quoted_value
+        type: ItemFn
+        code: |
+          fn quoted_value(line: &str, key: &str) -> Option<String> {
+              let rest = line.strip_prefix(key)?.trim_start().strip_prefix('=')?.trim();
+              let rest = rest.strip_prefix('"')?;
+              rest.split('"').next().map(str::to_string)
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/fold.rs
+      nodes:
+      - id: pair
+        type: ItemFn
+        code: |
+          fn pair() -> Vec<Object> {
+              vec![
+                  object("run", ObjectKind::Function, "pub fn run() { limit(); }", & ["limit"]),
+                  object("limit", ObjectKind::Function, "fn limit() {}", & []),
+              ]
+          }
+```
+Result Stats: id=1891607168, total: 90743, in: 1705, out: 334, reason: 258, read: 88704, total: 0
+Thinking:
+**Running architecture checks**
+Thinking:
+**Reading Cargo.toml**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c84b2955887d2aa0d3a9abd7ecc75","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrHIS8uhH8ZcFLoKO5BJGGOlNfHJ7T1R2_T_GVSs8TcPXlGL5kz_6ca7_-qL7dl_J2Ss4LkbqqZIVgR6fYbBrOYSFbviYfuya0OTkN4To6J0Ag4ZwhJcUScI14u1NnbSDGbxdh-iZu5qHFrOLBaT_RBEHQ1_QVQAdvkJ2Ur7CP0b4ORVOMZvV2zrof2OHeOHQhMypU5qEJH0Aw1o80QJx2oHVq-r0qZU9eDc0k0V_Pbfy-zIu9Nvn-neKEBEg9NgveycqlgdeYFRh-c1nucHdZRzX-NJLxQaKLlhf5m-L-4h5KFTpzzZ_onKW7e-T7ZN7wW85PDCCu7bV1JPXx1AY-0vApyDnS3nbXkh_CtoOUWSgGjN0yHpUbS7r4f50Y4xlVEzik-ZZtZsz6hZtjcfrZDZgLlZLA1YmwMXzUDtZ9rMuIscV-oKcmnFSmvdrAXzHYwox1XT-bdJxbhWHOOobmydUgDZipeKGQDne9OfrFKe2lk5an4Xy9kix1R3O8EEm_Ir0RIgu_DV4vpidG3bRTHDRPPVIpWbHlCmSgFGDfkFt9yv5ukTN6qTtS1JX-LBNMsdL3zOAx8YHSsie43fhfpXNos-tgMmeAQ-8UY43Jcn4KkLpVy4VHVUTndBCtXwXHg0DFdp8qp4CMruHDDHX0WCwstH3AmZcPTdYAP4qTVUSFyIXcKr1AF1LFJ9wIBYO4oz0PCFLZGqkQkuB__X-n67YYe0Ty_39rvHaais89CZSNXwK6qrsN8DipDOX_bbWuSqM541IZY5PWbHZuGSomXJpDCuOjg8_jpNkPkmbz5D-Z31SMho9zB9M76TfHrVhCTyUwAdhNKmK_HPMBjEIGuRlVTwueQNOjj-SEhgQLCMxUT8jp4K5TlOSej-ct_wQ8YByrw8vMZMPw4KftaS0o6hv7zF5puqz03WwJbmryuiJooyVuHyNPlP4iYg5xUzklVL5LxpgUZTmfn9xZIWousi6gcxTYgW5T4IfOteddSIUqMVKvxdd2e63FczIwixWhDFMMUdlefZZyr7zVpXYuaUN_GZgHBsLEdetDriLma1Vss2K-JFOfOu7PTZUQt6hn0BkgE1y15s395cS42COiGxwRmXbnJ60j_DI_-3QBfQvkntTxoReYppGAWX0mGJBOkXvLIgm0hYzO_QEc-bKB1wPipuDAzWl9x3yLsscZyLqWcMAf3zyEjdsmt0C_xLIXg-AcToHV3HhVCZxwydXwD9qK1m15pGFuwgjxFqG1J-zAcNcQFcobmVxPkDNgGRHnMOLsry1QgVPJCRSspaqES8fM2WXEjAZAMuPL2PkaGvOmZhKXV2YvLQDDf7hNwDfCMPp_I0uMl3K-s-QvIaUc0_c3KVDFgElgcPQTVwmmlTtfde5v5pzwz9l06IWIIRsa1RI4gKLCf8GGOXiFsRKEOIdV83T5l8y8y6zH-oSz4MH4VdSoS5QotaL-KJPHZ96fK5gTx7mtsTT_Z_ww5BJMhdaFAxpJmc2y_rtgiv9MgfgrC1mcP5t3jj9ULSAzcwXBRQNWJ0BzGzemoqCgeaXqbT8tYHa_5wreXnbUPTCbDQCpb_F7xHl-Dg9Xywyo4S51DdGqjQdJPL22nF1nf1MEybpseLXC-vOyRN63B2fK0fA87t5U3lICgmfH910dDAcYAk6_vjJSWOXHizv23HzBp_Am1NKuvK0cGlUWoYO-2bMT1ZwzQ5A44zz2mgTaL7TeMuNWO9Gf4rp1YGurcS3L8CkhFB8wG-gi5wbx9vZ6EMZcw4sZsU89JOFIoqtK1X4XWou_zLtQrNeHv1szWM6P_4ERZ2KSYaV7YCqFEPZD4u_z89eJSer7injw5-hxsLtHsYFHBaRGXGRBB5jjiG-4IrQlFhgCXOwymELuffjNYKLDF-gB18xYaFHZHCYLvILFwHtN7scOu0DOnmlxOgy_uw4Qyzl0udJPFAZ_ot_RjzkFWuJH9N9VTOpTDY63UnflvlAODgkVOE6RhrmIjekR9rWesJQ6rmlQolxFfwzDJ2xMxjRysO8oi6CjMIbhjmutbIAiIpXJQpbuha4bqQAunH-Q5uD94s1TCtiR3SSFzm2g2S3ztLRpITb_SJXHRT5gk8ex1evgqjDjJMuLpiX2W7Gmp_Rx0qPhHBFhvvaEklzkUjtnkXHp16JOMrnLOeecKB1RYGXGqZw4upsy90nkeQs_d1rswZBhzKIY1F2KFpCh-LJWCrooNlZJBqTLm4opP0122l3Il1ItSYgKxq-UR2ZliMRdV4wANLgXxqmGhFD2gIIU833oTF5y7nktNewkIjMftGAMqWEmSEeiEcOO01DHVU3rA3ietnQw1IXmn9tubdFsLNl7w_FvP_refR9iYhJMxeL2jPUJ4HJdoetFq8dyUcHe63koNnG-tM0PYagK0is1bVS2WvwVEoPxKDCO1kJ2TRANHCVLzGTw1nb3kS7VIUgKvbWAdHlF8TvayEfLqfikVwAxY4fA5VPcTnhu-lOTmg81HKn_gBmt5fq_BfWBta_KVYEOgEfN0Q31_Mfr6P3K6pN2ETR3ArZhiqZQOhNIU85FENRRzLFBH8KHNAcrlLci-Kzz9FqA37hP0V5VJvVED2lR_-VzVRtCtsso-ZRrZUygqM-qdgH04vWeUmIvx1hTOcR6ZuP_p45N2ijDdgKp13wJ0koFospdtLnuunw78WL9Ofism-2Z1nrleIhqlU3MnPa9C5Hrd8ceKx0BL_Sbg-LtRZ1tz2PRpp3VeXrgDYkzcQSWff9XAPXrBS6psu7TYLHZKdK2I718otqRter7wgfdd69e9c_IJEiI8O_EPxT4LBIXMZuFnitqR_rtfySodUKnxNK5kmK8eF699_4Ca_IYj6zt-m_mA2TIB5NFkUjqURvaxzPdPq6Xm66OjyyVJBy7UrI-57tfdijQEsTuUXzS_4hwnPKXGHWDCp46g2enQRFpaUUXFlZ8An2Jcbina7XitnF1LXHo9GeQqJL6-ywBkRtl2hOR-1VlcRcsnEohFUlhS5InrbIr14b-5t44lI3v6cW_vytR-gfSy_RxeHjRFCeHg3H-GdltIGMQ-oZALW80NmoirVEcRizaJ-ToocAgXWGylIoObRrhF1yEzCDqOzbiKPi_p-jQOBeY_BGMI6xiF78T3BelW8FbQQEpNauudLe8VusKFWumhLAlSFjHocPE8wDvg4D2yNj0C56-TQ9GmjbVghowluZM4QHwVa_vihzpRfeICxKmsn_jdHxg7f1swWM3vh1-EBDHdEJazqxO20gPex7v4xBzjZ0uREmZgPlUTEh0u5YEyoEfGZ_sfCSw_57fQg5xd-qHmV-pIg5MWBEkDfP2McCsLqj1fd4NFlVk0cK-uIu8z-bF_UpnNqWMURI5Nv04xcbnb6089IvVCrJNvULc2X45evKemaGZEXu29MjrUTlpQBfMxQXr0GU9IhitEKDAO38D7Z-Uaq6R4UahVdGoGgGa5Rj5r5D_Ow9exrjtROfjYpAdoheRtUvSIVmVuep_78aVExsloK083L0Tw2apIiyrGpJ1n0ycpGscWiiwiepUnwH-dKHL8LKJQzRC_u8w_KtIiR-XLa7MbGHt__exuqQ2cO_e5tdyfbR5EKb6Jvs9k5Tu_NdDDc6iC0y8ekgayUS_gtiosFjdJrCTIxEtN0w3Qlg8wYXBnieOsO1J7uH3grF1zC26POBQTQ8GSrfIDBKHID1B1A0-07_IiPut26oLE0SJVJsCePoEPx56L7lAJ422XuyO2Dqyh3V-Qi_kf90OLVSRr2TbKZ-G311mKsekpWmM910eSyLHvJwj6Q52culMnqrUSQq6nkwBtuVPHBqGCN10QbDeb1Zqj24YiC4pffWQgBMzl26TTAZCNl-GBtn2XHbzbMXMWcMFFU7mXtByktusX1f3udry6fcr6ifZgyvtnjJxZ4XLL_To7qubToLUoDEPNdMREUhmsGxiJrWDPiWc2L840sI_17zBo1Tx_vBjsQJs3zaCBGbzyNWLvU513ux1kGWJc8UZ9OOwPBjZWHzobZ0UtjCp9mi5ZnBZkxrpzGje31br6d-lx_xZvzcqb-eY4K6VCbDQbk0iOXcBcNmtO6Cqt6K4SXfJ0i3y5S_cC5bgjL_X2Uybg4UE2LXOdAlpBQsPy31gCyjq0GkuadGEUa2Byo0TofcQ-wB3YvzLMUfYjuYNUo-kFHVwQwFuPIH1jaLbiokvNoP8YVXGjNDqkBlPK25w4RpUFCXRc2kc-oNKQWftRwYen5iYxhiskXKTouKlpl_D-Fr3hIXvgd7QCckfsrnhoNaPY3xv5RvOuS5Uu4_m2_wNT-kMo9a--zCCDgSfTaGE9sYHyyTiMyH1JrDzF0v8qIz5R55R4xGkBZEr7W0fcwsrbs5wT2phLCsLQBjF1T1tu9jeenH0v-3M3R-rSWI5eSj6KDz2A8mWvMMlrsIQLeiBemYfswAHLHJePuu0RalsX57eW1bALtf6RaFEIMB6LdQAaKL0sXF8H1Mn93OPQv4wVXaMTnvBy2T4bHlKnhV75Nb3mrqKUpvnm93-7WPp0LMsvNkAH56X2k_m0VdsFyDLmI1LRA2atJTXo-WElCYWx98427ZL5GfG6-H0rs0ShkSrtuiZpIvUF9_pwM1Byz4eyhCgLumkE3R-l7CprkPJLvt5VdZi6o-XGKabmkNx6CmxHkngB23P9zTJjAo38EENcP0PClfBn5EhbqG2DflQqL-Laqy1gwInag2JG8NYS2ZltBRSzEaHe3x9sWV4NMFwURcPXSMWZub9B9oXTidjIby-QqccoxL94dQCcXZ6HDDJ8_iVfQF-20IL2_gg961irYo0fGI-ylAMOzrfLCmvF-BOzvB4d5f9CpiFQpeRW7XtAHMl_tTvpKqNIalKGIteyrTY7QYRB0Z41Cp2eKx_0Xngq7vLTG8HMuuh6qHW2CIhiXh3E9vsoFgKXwGkfWQ4vFXod8WrMkLjlmSAq1kv_q6q4MG4PYngxltMfPVwCVvDVFr6PK1KPJ_ajNuWmmJZsuEoPfpXDX4PgXBU6nitBfenVna_xftEmy2Yjln9fG0Gq4FINEL7dxmeVscLP1s_ejrsTX6xgovgLr3_l-0TV5AGKUx-JvuKKF28gTokHST_ExwSdjiRtKv03BktTz_fWL7IvoYlv95p714pnITCKQFXwGwLsjNrG1F8O2WiWiK7dmG4DL73TnBjcVF6ukJSg9ts15af1N1wVLYOEdHMIb3OljgOewSnhciJos6XJUN4e6brtOKaUAoA4VqR-Vcvm1oC3GvDWeCpgLAqnw2MJzBg8d1aiZG-YB0_pCvdjg1WCk-EZ-fpmTcOcu-uBuKqGZCF9eoyV0a33i5_RMfuMbvP0M36Z6YXCllgRtUro039d_0gaF7eq_LhcjdthCWbaIrBHEzm2qsSjVDhb_MPH6Z_-LlR4rjlasCEt_cCFKQJJizC7JjV1YOufPKduP8EjS4fDVItTrwnNOenCva_GLq9mN1IQWq707vVElAdJtT0-PlIa8_l8JY7FQZTegWNFukRm7p6quD0jlCyq12NjvFU-JWcr2NSJuICNfBHhsZO9EtwMmEnJnNBXqBs1tav_fPD7E1YM7RHMgsH1KTrzCOkHXc8a7283SMM6Pisl9FKh_Gx7PB8TudKCFKnrzZ4I0ZZndMRLbGAnXVcosmmz7DfLgO0pLMvEoPqqi9LfujiELEMxziN9NnNq-xeNBgnuKo6gZPN2C7C36jD3G3wLRF_WJEkPtlB7a3vY0Ho8OuJRxoq266FRH-Rqp0d9d6SmHo-LApazXcG5hBkx_BH1WjEvk9hIGalA7gSyb90vXImE2frMMm0b47G0W_MRxBTTZ7wnlYSu_R3F2j8h1-tV4ZERolhvShgvnsHI6nge5hPpc2NkjFR5gx8m6jLqqxgFmFQuDkwIQLbaiwhNht9reS0_J-mvaSbd9jCiNQkWlp-ExVtcpDrtn5Ncvqin1a6m1u1EMzPSQDMnMk1bvhsKhby9iQE3RpWiuIssLI8d0qW2Ld4rXScCxQX4wmj0hJTnpTRhG7C0s6lsxhfKcAXsuTIGNH79LOAeBG3vrxCQjzSgRt3amD8ILMRCo_6D4rFNrbOylL414p659JhFwWqQhp4Qwt71fWM4heuQn9cj4DD6XyoX6nofysPoCCEuvT_MRSvYNwhispIq12nwSDzuCmCP8idlL0gW3ch3sYNRnctOu--ZcI973P83jC6BH6kRvmQKv23UcRpkrH7Tfbjl8660FWmXjVrMbgW7YMjWXI5FfpfhFf1TMDxhlJ0pdlJEd65QAzbeKW3ys2zBqKWnCzjg0oUO02dD5sbOse5O2o1d4qLta_vTlLeZ5GhjU1AGmxUmPx82fzoZ_izkLKrS0jrJWBGrKxdw10MM7-IbbhB70h2mkXVeAzXJcumB-laX5DD6r3bVrgGdkmYtzRBqqyN0s-1q7EDUm72HA6dmwwkgM6YWn2kzqd2afqJdZsHo4zTynlEAXo9xC-OTI9fWVSEpZ-cnTM4GTrqkRPXAiUc4FGQ32mFv2z4tkr7okEjl7qE7ID_eJzglGibce7CLiYjHvlYf2KGUC8ZiVJfn7mRL6SXqnxV-x1Y-MtKOkbXrUAXCoZjDYhKpQKRvu43r4NFJYSgb8nKvYZjU2-lbFfw_iuYryHJk3wTWalFAp7d4tK5GxdgpGpCwErxTcj-LaNbZd4mxf_bbzwiO9ZLXZZiYv0YfDUK71ch24mo1xY16QGH_2e8_WzMJu0Ox1xvD98WjekAotnd1RufYYRd0OGfb_zz59Y2CcSZQ5WDTuLcZd6dqA-omHvlPTmt7CFX30J4qtOdNoJnVApH8YUoPkq1rk8xBQf-icKoYhfWR9qC63k-Or1j_yIFl5jOm_a3wcE_LoF1p44o7Q7mAqYAilQIRfp_kbjwuaJPs4iojHEQPGMpGIJZKcbRaPyt7mIHFU6_r-VJ_HP-bLLZ_rcLyz9pJc5eeyPL0Cmb_2s5i-ui9OXi_ZticikVWUFyrku8uWRcdNMz7qVoc3M1xSL3FJEnKOLkCNndHjGgC7yPsHi-EU5Y0yNmhvO6qgPfu8TsItMBngL9Bb6rnooIav1b_nH9zc-MnjlQ9M9dmTFr2thzy-WdSyzeLMGV4mJmEiojPE-0hIY3WUxrsqYJUVGbVpVP4MeOqDo7_RRh8_MAMPlvdDc7hPJDxBE-2U0uJlNbefg0sooEANVUAsC8B3hQ186-vXc53yj125rTzL5d6VPd_ZMr8f5JCjSCsDomNWxNT1Cj5pT20G_byS_tQCnBgK9ymAvcix1v_1I6kqtGrTcrDQOOIYSEf8jtE757lb9KioP76KKOIXi3pkd_2Yl51O3oFcEHVybcC1K1NuvOO-u000oiPY8="}
+Tool:
+```yaml
+id: call_889c6c0823824944b59189aa71850583
+tool: run_command
+arguments:
+  items:
+  - cwd: /home/user/xyan/xy.ai.workbench/ast-engines/rustir
+    id: read.Cargo.toml
+  reason: "Ich verifiziere die vorhandenen Parser-Features und Rust-Edition, ohne einen Resident-Lauf zu starten."
+```
+/call call_889c6c0823824944b59189aa71850583
+ToolResult:
+```yaml
+id: call_889c6c0823824944b59189aa71850583
+result:
+  results:
+  - index: 0
+    stdout: |
+      [package]
+      name = "rustir"
+      version = "0.1.0"
+      edition = "2021"
+      description = "Parse Rust projects into an IR, transform it and emit code again"
+
+      [lib]
+      name = "rustir"
+      path = "src/lib.rs"
+
+      [[bin]]
+      name = "rustir"
+      path = "src/main.rs"
+
+      [dependencies]
+      proc-macro2 = { version = "1", features = ["span-locations"] }
+      syn = { version = "2", features = ["full", "visit", "extra-traits"] }
+```
+Result Stats: id=5803771, total: 91501, in: 664, out: 597, reason: 447, read: 90240, total: 0
+Thinking:
+**Checking module-name handling**
+Thinking:
+**Reviewing exported-type handling**
+Thinking:
+**Checking public field types**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c84c185b087d29083c2de84c696ae","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"},{"type":"summary_text","text":"{{reasoning-text-2}}"}],"content":[],"encrypted_content":"gAAAAABrHITNXvw-AxZXMeY4MIy_X-IozRM5C4NGz4hctSRCVmA6ElK-BQIuZC6hwosy3Be9prlq6ngxVUjOxQCuZ4uXmy6DTWnM_rTcmMWFVsFFHEHea59UwI28vUpgKVxj1iSTtXksG9M2h-OOVkZuauT0r2XN1egusVemldFxIVyKeUTmYqNTdxJn8Ne6VfNTiWYnIZZmyBftYZA3FULcJgZU2R2Z38SuST4Cfn9KW9n9beLq-kes9X79uqUGvYAA2gnZ6QnIre6VdG2BMb41H_djDO3HZZwYNWPL02ycKLAzG2GF4LHUytRZQU8G2r4nccPcTqwZw6knVPA-fxnfFYLohyJM9cJbbLwk5LP2apALRi0nVgk1wlpwpo-h0BQ6FV5ty_mdwgKCa0EZ8Vzngq1hcf-5lp2LJBsSF6gqSOF46s8svQ774W1Lb_HB7a-Uf4gzordDAaz2zrAQAKyFQhhr1A49xOcV8cLBgix_zn3U0eJn7KsGxmVTRWFv_4isJUu5lZOBCZ_Eq3BDLRyKr1bC89Ohik_vEkdix5reyd5VpIFHh3vIP7V-PbgsbXWqtKR_e_lvJ_D48xGsXA01_oEqVU_7jAB-zlJpCskitdZto4cfKT6JjJh-FZd2G4A5EOnwo-ZnLXEkxvcH6g-1G9b5JzNNm4e0Z4mfgsVfNFHC6mvB9xq__WKXM6r6Vsm9PsdzU0hQGr6ei27k3SEYKMXTEN_xZUctoD0inFgrSIxADzXapIwSaD3Fag6TCVLI9lxzSXBbVEimxwdOFQOTpk3nm2Ddu1iJI7-m7n3nsYe7itwhni152rbqBeDvkyA4nDZ8_F05BbEE6W7hjkXJNlCI1INrhuPdwXRfFzfTREXHWZ6mFj85QgRSktuxBh8fkOz9tg17iL24wJwMIvBl9CX2dAtmkv2-SdUrn-AMw58yBjmPdOnHrBj-J7cuHRsYwdUuO3lGcemcANw64YQDU0-71Lu03PzL_lNF1M80M4Y93raWjwr-TnO9ngmlQovTPlzv_gThnBGV3KAnEQ42NC0B6E0J91A5BOfE-G8z_3cJ03e17R5QXAJ2sB3AROSSQwh2lyQDA7Jm4NMBfvpLDBRwxNfZRWw5aI0eRyR9PdgnY1U0WhUGybqUpn2MNv5SBP49rM_Xluqnsp6be89IoeICCn4t1fuWs05VreEG3V0MWnukHupT1YhUmEaVWG5q-DsWM1qJlhrAwZkcBScQDf75ckdfHmR6DySwTkDCJVveS8vj_oKKlbh3c8tNb0uLV5LymHyFyooRbAPm5aM5jKVWScjHUiGySwdET8LnVUifhEFzuHqrFzjEvoaqtPV1vDF-NAWJKfnoheLYAPyZcynm_WXcxOT4EsmWpIHAt-YrtkJ5cT1H36CNxikSIvC2t507iMxPTO8gCSzC-xix1HGY6lcmtLQjgsN8jEHLaUsbW0tCkW03A_9Xs0NaAh2V93o64_MjWUhYkUCtt1gJv3k7_4mzlEXCMIC1xuj3aJ0sbTRC6NooQphCURpY21T6Es9HlcWJsQmi2gBeb1hLXKrlY4Z1aEKPw_j4Olbj9Pb2H0oyTuXTHR0Qv1JeMmv-U4VPCTPKUUsXRw57uyKqFC4PG-HWIWhZU--UDkVZsEbsNdzXhOtnMkYIZpzeRvqbchQNsoXdkazgOAeQCJo9Atg5z3fNdYK52G1edJROQEfJwpcue0UuM6b31120ng8jY7zuDDZAHFmh_BRuDiwpDvcR6duFkvJ8BrryAzV_yT4nzPjnkEsy7OsuMCZCVlKhaONoRinXmr6gj_ebRhIsYTqZXCjHl3yjrRX_illN4yTPjFMcEK0mi7nzaf7s1ZPm-_YW1oqcM5uQmhVFyw8yhydzS-FCLVpi9jkANP48vZp6FXxacczQA_gwu_znbxFWQW8xoD8PejqyKI2GsNwy8u6WLVKJoZZPzQdeHyACAlE4HFYswzp4HV6fjRghkUiYagVsKJF2eWch58Potd1Uk-oQoWvHMjmesapGO52VmAZBqkbj0SZMSqCmHghcpWSuhYE064H_qxahA-NtOb9fGRBfo4sZcqlqv39t-ZLdBbPw3fRNrgb-vXm41VhrYYd9E-lq_MfwDBwBbALPqygOVrkPFv5YZXKtODL8wcF4KVWRbxgTW__o8Fm9o8UUH0qkXxcjElWOisAIt4fzMrWUXigDS4V0AMxQJbjcCRSw4RpDRKk5IBumOeIQSfRJjmORTYUBSbPt_VA9iXkNm5TQPfZ1TImGAr_fEGIiJN3SkEMQWSrOpYP5o2ZJLpM125aII40KNiCuiyk6mnc6W6dWLkLRW-UN0-OnJUZ_WMbhkGeiZbTCwrgMB1K40_Tl5yBIDVsXMTIsSlgAjKMF5s-zzMTjm-X0HbVgmRYokxzP9BqVrEnEyiYJUYRWH9jqmUPJWUVsbLY2HLJqcBtEnglxpD8SJGhRawUUVA7iVRmGVq18qUnMslcGBgG7bRZ1NsQlQRYhzn_-xHqHA4AqfBrvT4EFC6SzPyqAJBnHhO6NS4OSGeAN0bcog2I-CwqVkZdIG46fCCDG1WofNQLT1_eapzS8Pd-hL-UcT2KdHuMq5zN53GaAbzdVJUxSf_oapRcQ-okl02dKlP4pJcQ7bZfDFg5_KUgMCh3p2_LvNvIdNHdstNUbx7bFeB9jcj9DBr5tgSjdU-0Ul2QZEwkkV9AAHthIJVcLapOg_wQm1L6eC5MxIrYkiMdn54Yg4PdDlyzYLarw1h1NNcE5nHSxDyt8pQgK2m4cB0efhnQriEVsh7xSGWH82taY07y28Sd8Q1BtJGL5cM_BY_HjvQQvlJ-Qwo6ELZu7X1VkJx16Jbnc4z4utBfm_pg4bOVwkILn-Ax1WBHWMsxIhpnBUg5U6R5ltfygCShh0hWKtOw2H1kQfIyoi7ZnymAsegfY9t3bRy7PZr0DnSgm-F4VFiar93yzLEGL47iTCE_7nDU3d-gTNzQVN0ijP8eta3wJg9rgT4g80D8nSnTDsYDSDTCvrDVSjTjPnVDCGrBVndKfpw5DNXfldzTz0D2F5GpBQw9WA0wUUapHBeUsn1Zb1A5D7PKeJPc3cQJkllXsGp_HNENt56HfmoX1UodaoizLOIEb398IB-kaHFhvecey_fzoIBdllnE7eaNG6RAZltL9GeIow699yQJ1mDTX82vOzeeCdwc8STe7PGGFxHTqACdBGpAeyEycK1k4Emcx8yZLf-r-kdpcYQ7whMdTCAHiIc5ais5dNW27C-w7s7MjYw8om3fVcq6MtK_DJPE1fQFOrkGlA9UEH5HmYVXjuRj4e5rV4z8i7vnS3UvyaKOuws_AhIzIOKJUiHyqCYw1rvDfI3fISSbNghIcqlLv7JbnaeMab2EioyuuLBeTRl4nlhF8sYAx437T3GSGgv38DK-munQhp7lg2qXNVfn1Ja7sAWbEeDfGCepBUVIs1wjrQXiDSafKy4BCmCd_NObJvVe25sfRzUFIV15lvd-wRdl6vitdRZrJNXaTVL3ETMs_0SNv5ZsMDWyT6AECGMl8ZchVuZub_cofIPqrWZjt5DcF6CzjKIT8QqFyRKc3r8wGszI6unAnm-_GYHsJIEQ5nsP8BrK6FUlh9jJ1bo_vP03hsc9PvxoDPb4X7cPqJejcgz0XYuSSRFPCydH4a4OCkJ8ekutzvaMAonfc2_GiCh93gI70-8VbMshPWbMNA2BCiXmQ9tbCB3uyoQPurPpk9eNSzOR9wKkJLSb4yU7aigdq6Y_fpIxwKKA5P-kM7EWvMm0TpN660_uSe-nW7yKLG6pjqG7a9-ymYOT-1KwE1wotBJnd6RuBGG4uuLQrmFeDTHEMIzTD6olASuIXYzdk77-eunftaWTWk7YIpb2DFSXlheqJ9-LbfJ48ps8ImrKbbQx4fRK-B5EsbUO8Z1aTYWM1NEuaRmp4zIFsM-GehVOZSiLjP49kXhPKE6bKck03Ud1wOAK7CxKXg-xSgLNhRGvI4PfP_f1yalXUi_vYIL4S86A1ABTA88SDzRBODI-yQb4G_PBkyZYWPUGqLHsvDTQr1xyOjPyXmE_FyRuvterp8DXSmgABTdPDhcT9QV_zLCYGw5xke1avYLhmWs9Y7bBYD_n-UAQBNTumOuoCTy8vz_75-D-BFRZPNKcU-jxAOk9Dl3Mmp7mDIKHjxWmRHTshtsoYhXnocAAW9Zafsca6uy3VnidLLtJILkvL0VyIFciEWGZca9ZT1KLXcgBrP5PCArjEKyHsfpUHfsWncH_Rw55Ng2afyapYqGnw8IhS1qztnRM7O9cPAl9hG3UvM8RLMZcdVxa_ZsD0BFgy5yfQyrMTREGnpE4b5ARQUwVdWgJPxJbBR8WsROKPEHUWXXgG5Sxvfu-nil5qMb6t_Pq-Ea7xl26z7_E9BL6BcvMvvqlIIyaP8YL6qyoWojikfFMP5Y6omkt8gQGzlU_pRsQCh1TUoliauIxy2aA5Rk7tvGVaV8NQVTHHRVuhdxGOK_BWefWv7xndV6xEiEx777F3cPsoKNUlbZkVWUGFv-IPTtOX7KIhId7SnNsORKnNPoLTXRh2CqovJLCXQkPgz-8jcru6G2B_GwVjw9V3uCiqq7rh7eJOEb3LtPJHmwMGw2E9nkc_Pqmae29ws1aPSFH8EV3KxDbbQBHyDGDVEgwKaKPquY9-HKWZwQtMJ5tpnoaCbQmD9KqP6SApj7_CUjmboBL06mE_evQpWYzVqipvUBYH_7KlZ9cVDzw-hUHM-oCMMLf67zQAfLdOEt77fizya7OlJJHA5tV7xhLPWhsmsdMpbRFtBmtkFC8i7bHzKyN4UqEMyep5Ny8PXvO6nKRhMMP7277SMQtsQZ9VyWDO2qxIu7h3zJo_tXcc5BA1wM4xvyzc1GX6-0GCo7IBZ5ARVt8x7aPnh8EYX3vQz7onDd9hcJ9Be0wECZLw2W0y627RXGzzPkKdowy32kC73-kUxl6waP7eQvcrA0RTQ8wxgwD4JdUUruXUQryfQIN6F3yiFs9GsoaCFbqS4eZ1s6aJrqg-k0xqvhxON0kQDa7FhXsxL6ZXXS6ZSdRXVuHkGGzhBsZaT0wCmjK4nNWn3U6QaPHTdZHs4bFy7DVr3dQ1svH5kHDYKNhbEJFAqOtWrF_PUfYkbMizn9eHjOscqyJ02Vr-qB2SkLfFduFy36AcuZk8bK9nBZ4uR9a6xAjGaWbFoTsIvb9fkpXfzYBdgDIQ5KVAFYzEAvtvTz3Kh4O264GjQz80BuNHLETpgM7aIKUJzOEe8CQZRlv0DSWUCrWWKyKntqlR9oov-ijcKL2Z2EDMooA9zTpsRTcNryn8UUHkBaidJFplQO2wH2Hp3QY-L5o056NR33nRTKyqn7staEGT0uw2O5fvdottJ5xrX5W0HKkDprnj_lNY-U1qotC9qX17pEr8HeoQn2QSE0veRbdCFRe6NaldyGibWJ6I3OOMMN2x3ifOC8zEI86bkzzIN9xVkhHDExL1cFiYxV4MH3cLzkCzz4igmE0cH7gbLjagIpeQrMwgqpV7GlzOwUQ6cP_a5QKTZhnj28TUd_lPnqNrJAuaKu_6UUIGRjF9IQZhRM5_gk6RvjXilHoWWC6kfWtGNEb_b_JwcWe0wNWwaiABu5KolmkjLb4F3tEdqCiPxFCHJ4pAk_aY2zg37v-B4oUSAAU7o4Jc4o8vUZiHF61Pu83P1wiqvwx1mdZGk_aQtWA9GNvnj_o3D8OQ3mF998ZBvsUTSoLahxmfdvW78Porq1-T8jIqfV-PagNRaxofhY7scfyMrcqILa1RHAc_khmBzh_bU7_xlLeriKfz1CySpfIo7daWvGrrDEWvhulgsFb-HUiKKUCitftJLCA4XDv46CgB90HBSJtWsmAwflgMdNUkng8-sGGMZNXz4KcgHQCU4tVZETuPiAka-z-84gpygrgbXGYrelG9Tc3G4X4_Sulr9yOstA2zq7D7ST8s9AgsKF2HbPgZqjjGmW1MOZveBPQP-e6kODzZMiGqp1Dgkz-_F2eX-m70rVq8PTPaWF6IYMD_OUUNeLkiYpP3MUGKvqvfxX-5D2VXOs49Lj8tk9aYDvhtWUI1WhogJ3Cekfde741kTAM4Hhk55Ja6t8sAAWgi1kqn8c2NHseUgcCVTSaIgQx0Ns2-JVPoTF-7km_0IKo0JN5Y5ix86WXn5-FlJCAP2KcZPpps8hJGpoP4ZsWHHeOjZrBQxb2WNvU6yGN3AKfhYjSpYwkRxWiWGy4o-YeL6F9jQwAhAOqgFimys6X__SjWSJyKrxUHqqtcgwtXsfWyxUgUNdbOGBOZHwZ5QDOo3vVRkkJcQGForNCqDUuer7hPmgXdcJTdW7WKXiVK0G8PJ3Y3CApLoKZMUPemd5gbOUi_N76QWwuUtbZHyUhe1PgTFrDMfSoEQnQEZ0wnfd7WjlBH6ncYf6C5yUZQpQqFt3rcYUmRUixm8j30bNQXNRz3rLIMI4XMpP2BVDvg7AOWvhq59r3nY3rS1F3mMhHuXgyqRpzx-2R4o41oB_-RlvKhnAXw9sWpG6Kj_ch6z7nwqL1Zx4xIW2KHQu9uvIFOdo1PHC_KG_R0VMJrTz3Z-Ifk3PJO3lymYG7iDpb7Lh6sFJLxx54bW1LTnJgxWyR2nM0w7bsKjV5ZhJy1ODsfaKvGfjYbXzzLwrmKidqrAIGF_9lRHEdSJXYXUo_oRz3kn3yZgZCtNgq29M4fopHxcs7BdXA5iwWnCSnfYkZOX6YC9USO2sRxMAv5PC1BuRxqf00M_3Ir4cAKr5Tk6WrEAYFW2pO2J5zEjH2n5gzJmEc6hmkZYCEdQrkcjPjFH7Kg0MboiL2v8Hm1yyZ2nLTc0YV0NpEYS3kRm_sRGmyevYQqaKaT5h3XVM_TnZvGpT0dWO_W1V2MheQr94J0ks8xSOmNCI9DREiIYZviqloDJrfSa3ManX_mx7cHADudLLE_EmaRg4bIHpkWhXNUPTJloe5Jb0tdlm5zRf313736x09jP6kg1EUg7EbGSyiaX4DqeDcl4TsisvfYqVWoRT2sKCJkoYBGUctl3QRRYun30InQmw-HYjiUik-qwBYwW_mwdxPf9CEwnlV7Fq77PNmn5eS5weI5GcCAw0lD6os0AS3pI5WUqH4LFuFsWHE5J9h8PhM4LwwCcc5c_g1uteQqlSEkRJ8uHY-UUKWGEQYsO6WWiHvp4mMKkHHh8zX9wtS3Km-REvZtAlbeGQKVthJW2onGMV0ry2qjoJN95c1ep7Ac_76Mxy1PJuISI6_jyipCDAyM4wEDOomiUCp_As7KKBmFk1Koi0poxh7dycZXlUyqF_s2v58HucC8x0G5S4yk9H-YRdK1NNBWSSgq7XzBMOI7y0r1BU7z-8MRKNUK0c7FRN9RIYnEmmhOIw-Sl7ITjeYLEZ4N9ZJIo_sq9r4dE7AKvPAIUBl8SgpyJy46QOeLwsgEOTDk_LgNsHviX-q7-CfmoQ9_Er6i3l_M7L89fDwnW1EvoAOfBDuh0FaOM09j0w1c6cHkOBGfmj8Bzn92K-2ibi0eOhU0SUwz-K3-JqTUzQBQxTDMSa--YK5X0_difSplECA9M3SaLhyz5nXF7by5mrH9T2IhgWU2W6iok7jZIxAqNyQfsEk7stdY8UDRvtHsWmHNTxfdrFGHxPrRIBVju04TiU8gfh9eBAVm8Jdh03v-kwnpjS6vsMJ1YfpdhWntQQCEW5Hl9R7pEBjti_SNkDC1ejQy-tc-M76BE-YKfcH6KaLlsvcqu3lMtcLTV2igjYx3esTN0Vt-15Kzb8jfMGkfSfCsF8mH31sdaxPrJeD5vtQtFS18YHmfZmx46oEuqyh32ZanUFCqYZ13eocfnLX7LLMM6jSTdO92lt_n3exglstZ0p-zzsxr6hsH-fanzMike2_-RFhzGk6S1wpL-zIkNtkLvW94JFlP6SVtKN02PBYMkIWINilUOR3S3EMwQkdBydW52Du2w0VBympumH5JyNhk8NwYRgvO1_WIDubA4Wrjee1b6TCHU1viSGgn71pJ9QPnE9s-4NRLYENUhARfEXKoA2oLoiWen9x7a2o4VKyLkRFiDw9lnmzHlABCBG3ptSHDAsiATIj9J-0tizSAsw9hkZhVdfIjb8BJ0MQxXDdxQgK9qaXEb0qn6TvjcVUoyZxSUQUo2WAIP9d4d2lu3A-agJ0sX6cTQMa6WeFpwaB76XbRq2ddVWvoApFM1g5BbTF2d27-N2qFetwh7ENN5PI3hgBlwrqetsAAuQaYZoWgCpY6yy2tvbV1RVYsF32cfotPobwpD2yUkgoCXhp1q4ma7RI2X7pDHx2qNLwsexbms-RQUx6duwC-uaQcINuj9uWfiLMvbSBNzajRQqfcMMXSqLPtbvaWdXtcAe27qcuL74P4JHQQ0mVGCmyuZD45-caH54Zqx1yg6iYwYoWf2sWO65qundU3Bf5vPzmTf4oskqbxQ6D8aYazuZcspibB8aOx0MBPcXoZB7qUhn6pOFRKz_aEE-MIPOYYT51XjQc9OfzgD16uOaBDdHuU9kfVwHs2C9qETYehYr5Gt9LbW6aPnpkDVuiOEAhBOVs65IYDgz5dIzUk_LZ_eCjbPWg-MV8lcno5PB4O2uRq_EfsFzLvi6NxCjlenj_r8IfWjFFJdDRTy5ow5pVW1dP-Qj8AGRNsAvKqYRF9BIkbS6DsIGSe7yQ2vcPVuCeL7JvxWeCx3tKHIuQpKsWUUNepiPlksNaG2GunzLopl3XJokUbxTlhsnz8X-UqxzentY3kU6jY9r7KX-xKLsGsBdKV5XJWESH2ROWsyysGnEYOdRT4ldppCvnoH_YEgqSjZBrbu_8Kd04uW-yWdFyMvM44xirzzXmFcpGZGme9iRqH5GbOQePbdcamtLfmd7biDDYIqpyCV2NTwOMrVjHWrnFt7UW0sKZynz7XhFEMShS0XhmjyZf6mRHdCqeGcllv-WadpoSzxl1nY6Oxl5xaUJ9TYLZbjzgYhEMyCW_X_i9SkQE7wLkF_f2c0HJnoYtOVIfQQ7TSV0czmdNqumtx9NCH0OvXSbBH7t95IB5SNB1H2sASMWvj7nVDUW5YNj6ZS_eUg0PnsdfViVBcO-HhRrRoucSXgjjAbt2pUVlmRuGuDSHklcz5WQm3cmkNkJr2eLT8fPuCJ3MmcedNThGnrUvGnlrbP0Md8PgOjNX0TuBe9rqjz86-v4QZP3DsFxgTKxafRlrddTL4E_xnql7AOGuXPYtMkV-mZjtHq52NQ6GKsjBwikwP96yfU5BcOsq_7bXYnTFmVC04eqXkxpsF5MWI7VsnR2WYY1UT53hpc8qT8l3jsK9RvwCtTq5I0qTux67DNQFAVoKinu_LlPFw9INbs1pj0MM1gNcCtCL31ynpGddETPctNPuKttrDBCVSViWa2WfoL9XMm__ygL1gowmRVwti74ohm6pWIJNlQThf0IRoqfx-oDv5cpEDNi6B9e7Gyw2w3O5djODuHU9AqwY6D_y7iVin5ANqXdKSkAOlp4njn1kZrY_fXc2pXSkmaJaNrVTbOSpEjHMm41gxByIx2GBXu1ixgwO9UbvS_bU3f_CrYjpT5PjPHmBLC1M7ekvE9WspuNbel__R7vqZtn1Ae8iSAljaSsgliXOJuu8qZ6RDqxGX9-JTB8GC1ssQ2JquKHMx2x4i6OKC7LKY8dSzWx0IljtDrMOqImvHHkxBN3heJvrB5syz4qovvI5TTDYJGSgrDkZJrtGLNHhQrqwqcABeNsbK91YQYrJBZ5erb5UjLdIO345WZE1gy2h6ik_szw2LbthmEMIno2yboU0F1cWxldyAfBp_A25_TYcV7U_VoVGVmpE1BnnZmWMTCe7Hx2nkIDZNGarSyDkHhqruOA3KhOSbkp-JnFP14CC0NqdUCcaS6UUfSRUFmSOJE2GUc6YEzhawg3srhqLjRHYay94mn1MBIhkv0uwtTxuw7ACrdiQW47S8xVc_kgNB2rXw-cIBn0nLNa-2LJKkaxsCYaE="}
+Tool:
+```yaml
+id: call_43413cae885443cca5ba357e9b49f65f
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/rag/resident/src
+    pattern: "^pub struct|^pub enum|^[[:space:]]+pub [A-Za-z_]+:"
+    file_include_mask:
+    - resident_config.rs
+    - search_hit.rs
+    - index_report.rs
+    - device_stats.rs
+    - chunking_config.rs
+    - resident_error.rs
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - test
+    - target
+    limit: 40
+  reason: "Ich gleiche die öffentlichen Feldtypen stichprobenartig mit der Resident-Fassade ab, ohne Resident zu rendern oder zu testen."
+```
+/call call_43413cae885443cca5ba357e9b49f65f
+ToolResult:
+```yaml
+id: call_43413cae885443cca5ba357e9b49f65f
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/rag/resident/src
+      matches:
+      - path: a/chunking_config.rs
+        matches:
+        - "pub struct ChunkingConfig {"
+        - "pub max_tokens: usize,"
+        - "pub overlap_tokens: usize,"
+      - path: a/resident_error.rs
+        matches:
+        - "pub enum ResidentError {"
+      - path: b/resident_config.rs
+        matches:
+        - "pub struct ResidentConfig {"
+        - "pub model_dir: PathBuf,"
+        - "pub index_dir: PathBuf,"
+        - "pub devices: DeviceSelection,"
+        - "pub chunking: ChunkingConfig,"
+        - "pub filter: TreeFilter,"
+        - "pub workers: Option<usize>,"
+        - "pub indexes: Vec<String>,"
+      - path: r/impl_resident_index_tree/a/index_report.rs
+        matches:
+        - "pub struct IndexReport {"
+        - "pub files_seen: usize,"
+        - "pub files_indexed: usize,"
+        - "pub files_skipped: usize,"
+        - "pub chunks: usize,"
+        - "pub entries_written: usize,"
+        - "pub elapsed: Duration,"
+      - path: r/impl_resident_search/a/search_hit.rs
+        matches:
+        - "pub struct SearchHit {"
+        - "pub path: PathBuf,"
+        - "pub byte_range: Range<u64>,"
+        - "pub line_range: Range<u32>,"
+        - "pub chunk: u32,"
+        - "pub score: f32,"
+        - "pub stale: bool,"
+        - "pub snippet: String,"
+      - path: r/impl_resident_stats/b/device_stats.rs
+        matches:
+        - "pub struct DeviceStats {"
+        - "pub ops: Vec<(DeviceClass, OpClass, u64)>,"
+```
+Result Stats: id=834202537, total: 92764, in: 1091, out: 921, reason: 755, read: 90752, total: 0
+Thinking:
+**Checking test verification**
+Thinking:
+**Planning path validation**
+Thinking:
+**Using standard library paths**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c84d0a0fc87d2940b6708c96b9bd9","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"},{"type":"summary_text","text":"{{reasoning-text-2}}"}],"content":[],"encrypted_content":"gAAAAABrHITf_Q6N8FKIy965tPmtB4Nf9Z67CRhhGe8HoKyryE-AhtGqrXIgbvr7OsxLgOQk8vzhH2_X11TNO4YloFeq46vSFJWA7ePdydeOnWGT8GMwxEhDOguywX9UnPdIbbZ1vsgigB1Q8w6q_r1LJ4MeReXDbyDSaJfkEv8GaZSUFrvV5qoorAwXyXaBTvbAkfl6QgF04UfrtmC-c9BziFYTxDgVB5AoHnZAO3JdgEIZlFmCfqQdveB_QTQdrF5thy_gPyRmFI5ygrsQKEc1CupmN9WY5MCqH9br_x-BEtZ_meYzJvvEnh97POtAiWRSOWZMdmH0OxhfzSXqOLGJhmILD52lWlqu1EamCWBH57fO-30mHOmHhXobXcTEaGaOiprlteSuhJzuVPrfkjgRpCnqlCENPmiN_8J-KkWzpAWcyoFGNWCFjZy28fBL_FVWmWtA8_jLNZcq3o1vsQnfO2B3FB6OodcFEiIOW3nAzYMCbRF_4xFdu6Z8_yGMSM6PHEvediNz9qcZQgogR7HtyA5WLemK51seVkyr9aKUwn4DInICiCPkZcJbiLBYer15ugypdhBGkdmYjKmPH0tQtKwfB1RRtTuoew0F_mVoKwk7rUoF0ia-8CtdjwT6bxVKdk_ge6gzSbZrHqm5DZVGwXym4w2Re_bOlFtOLpETWnoRbyn8740BNq9ayXXv7WOD9bb_E7ZAs5L1hPUJ1fBTBInZKN_kZUxc1p884Lur5mErG4N4qBKGPovwHxUoHAQrN98QsUMG5_L5i13Z8zSqBJvsilv8Qfb-oA__N-4f4fBIoeBkJ3cb17aUzLPnhb3NhBJ9-h1OkClCwJwAdSzGgiYdV4yTk7OuDKKNzlnTeo9iY3zX9BHJ5UO_9A6wtqykGf6BzP83fcrpef1LnA4WeGWHuXCo72kItcrIeJIDCxEwWqjdWzwRdfXP7fQzql07Fq5vWBhxChsWQc88kFnqoYsjZ20wQfY4JGNB1yrmjNBPmpznYMDpug2flhdwha-QBtiHe4poGC-4Xc7RH1b5iFX1Ehyc3c1RCbem102bDLbqeCGCzc_RI5Ui3jhnlbEr8tLGeKgiZncQJOFCXtAof2VryDUKMlcCRoLDLa73UC71QRFJuh5WC0-XAvhUguCCTwmb9nS_dHyWkOpaRBkm0smJWpUHH8g97Aq5PJ7DfkInphgkrt3N4joPSE2tJfuE4_KY8lX6qY4BlRzcmLy8bgIlWbigflKZeOLroXBqP7DjN2DJ8xHE2o_WpxmJ4XBL0HMRojKbuCwchJp-4qMrUR0ZeixBG5KvfxopiQl-RkEfF1OodU4wHesVCw6btL92aRn1DJOoBQGcx2AyaHqt_45FyUt1UH6byPqbaAUSphqLWAxSgXDmSNpZ-ipyw5zusjo9vJkbU5Od2VfM4eaUhvqSzUBjz-uxH8IvsSb4L7WUD3jXmN_qKwUemNG-w8uGxB1-OEGD5xmr2CllAnDTIDZyMZlYeoAPbTESvU2b9Iag9gFsqbjRkwaQmCYL91j4y_a7AD-MxWy2a84cvh2YRSd1eJSsttUI8VjisnsHW69xnRwLY0EAZE7H4IWWjSNJG7W6QAPzGy7HYOkW49_SB2hqhm8h_pe_nVuObcrZuThz1xJUWghQVSt3tZnzl3dopcqhG8viJ4a0i4uZDxtffCBGAL5Jn85zIAan7QQ5rHbaC_u--n0JiI5AkOQ5cmIRT9ATqOM0mEAxB7QG9AXopyvuUIoDt1JtUKYKHHFBjlLelxIq7bzqZcY3aJveTqH5rWvp408mzJPAHzP6-C7abV0WeyYEBFtjSXGIS0MdRDJfKyTmoaeolO9yBrw7wfg9PpYuAFYjx9VA_HP0i5g9LoNcinBMXt840xiT1-pa0jG2u-IiKm19Pq220cyrz0U27A17viiWAFFpOiBCHdC1efPISRbJoG2e7TtOWTMOT_1thJ32xS_GCrdMWP6FoK4gvEutm1EDltC9HIz58pMaNCJGkXHGLoAcnwYPHcEr7D_8FZ7mBSBvlG8rfmi8IB4dXOR8Eu6roOCqJ2AvdHBIsCm175dgJmv7zSHpCUhnR4vhxGINXCbf2YU1AmtfC1YC33Zch5ilHPntPgFZC8JqmtKkACf-m4qc1xQXvyb920rvWTHGeBmNnVT83fV2uTQXwWVilvcpiR1kK2_0mH1l5YgVQdS5nsf5R_ECvSmZueOgy7JVuwRMyUbpO1M-Qg1aBtoSV35ByyQMBScpYqZpQtFf1iFeVZE6KyWFP8PveYaVr26FmR6HqOWrQp7e88jQfLowYh5CeCE-yGg5aI4R38RrmJtyTEZ2-hYVNifzjKEhF3j8RUY_uQaIPPMsYytWS-IVND1X5XIYsynZTW2h0Hei9UxSU5oEZHEuw9HgY-gRv4bMWwVYRQcl1EyPZY5SgRkM3PR4AwrtJy0P2H-UzTzKWhT3r63MuCAsPBFbwUb5PtVfDb9wUQRy9KwkHsNjsPpiE7sR8hWXmOGKX9qzG-7QHyw-1VbScBTY5tePVpohpBTxWvNukfeMSO0clWHhw2gfKfDIMpXGZmRLL2Pg6fjyT4ZaCEn1gaE-Vfc6gFx_R9KXCYErJ52-jZVYJ1xuIDQ6zhch6cIzs3-DIhrO7eVYCrV6j9pRpQqneFvtQ20_w3y9tp_ugtC9kI23wc9VZSX4qxIVrpC7WxrccOQbV87S8w_y-eajh9ONCmAybtWdCv7eY5ksXuTOoUq14sER7s0ihSWbZf_D247QY_wyR6k23sIh6ShkMWVPx3aaoLGSy9WEmad1w2U6n-NUICC3Dl9XoAt_bZqHv_B2Vm9sGisycjYZPIRigdPGNlOWLr9obZXq5ApJbpERJXCDVPl9hboDORQfHY-ZhDzRr9w6PscZoi73fDkjUF9CDUIo1j0kds20OVBT30XczwXyR6INTBRrrkGlkoTUDeY6USxPqBBgd2ftczFRTp9LfemHuOu3FOyHRpyS40wpqbtNqNBPw4cFiYpOJmR7L2nOO7h9-vphc1i9P512_66v4sRZjNFQVHkQ4fOnr84Daf8mIX0AiyziTxzcr8ghoMm-kGrgT0ADqtmiI-yDzGcVCfDdYbgWYNyRMbsOVG8ALzinsy_KECxIGDS-rZaUa0jsV2opQ8BOCjJYOy0OwUBQalHyRH8iyZCBidOcctCDlOiAw6QiCHbsQw0V3yGSRopnIFpGYTs0-QkOaHDxnT9Eu7D3OgZunn7n8ckx6KZaTca2MJ1_KW3ZBWhoHwFrP_h6CVw1OJHS9r9EeU4vyTSuyi_ljoPv2vNnvU7Uv-GxVNJ9fxkv_XIfsMH_GkjmqIHx-s_ZMR77p9JE6YJSxcuDwhiN3zRnAwbymulRXx3VT2aEuiZORpHStyvEezlA-k1j_HEMMO2nVcWlRWByaFA0QbI2akCHzchdq9TVA02OkicaoV5GDQNyppHDuuMp23AP1IHc30fBwpfnXFvkl--QhQJjFy91mICU3bazrCTe662kgwOeU_nbrFU86MEqD4gaFLH5TDkE_-5sx5zfsiKunVz-JFY2qYCqRjmsezHcfd1zV6-eL60sHi9BzaejByzrOzKqiCOf86QNnBR2jVYztwugD8XHTGMFKxI_JW-OTnfjqGdTJY8X_wmSVsrH9hGM2z_w8ijcgIjOr8Ah17AdtzYlAl9JzEze09Ggh9qLpVHnZ7mZ7Mk1GH0eqY-SslvsW5PbTAV-mMR7kT6ybw00UXMAwJ8fRGlCY7D6Zw_4qH095tFZS-zRJeKHX7ypQG51PaykWWjfq3caMDYgOFRJpdCUKRbTrjohHVxqsyJkiVr-YwH0iHgsypo7i_uLBJCJEBHzdKjP3QSUE9bZrMdj8e5n-K56fM43CRoXwJwo5D-YI9SCIPotVAgbrCrq7OFJQFUYImXJN4Buio66CWDd9qDmHqcqjJYExNUi1YmAVjkM4sk4uMLS7NiSqE65Uqrpc7lvXxL-T5JS8FHCox1VUG88TtrwAdr1gXArEmqEHKHVSj8ejitBRoIYskCLFrYWu8DlbRwwhYfXOPoAYWj6pEWSADnaZDR9p8RhmS2VIsPXcBJidET3bz_ao8bqCTnutQZQ_E3eaezh-Lpwe90N3cLOup5q-Sr2FQy_FBq2bPFhxnwzy8nh67dHf_oF4Qww-r2yrlu7SkXCcNNOEnn3vjAgi4FFec0Mx0o8GU_iC-Pm0RgJPrpZM6g_RHDopANExg6ZdsSmgOtf3-DR6YIgZ_2FGhoscgWddPH9O5G1ZrKOBwt1xAvhhCZduidOKlpsTN9T6u1EX02ah9bT8lW1QNrjEIYQBVRhMWM6cjAWsDtM6diPRflFltycICWf8OdsgFk3_Vxe2ylh6M97lJFSgXXj9CSxfNfqtwQY7DafIPmtmTxM1BIyAA_G2cmrieepc2ga--o9UXox89LaomNj61wOQ2DjI20oSPpkCL4E3nqTsWQfXpbJTIw5MsUwxAvcb2ZOQ-9RZY_HPSvggaQVtP26Afx4-7Jrr2SPTDf1yiwKj9OsCupp4KtbTGj0hYAy9aSSZKEDzFREHXJJQndHguE00gShnYf3vV8uiFZDRE1Ddo2dR_mn_qTkKsg6drI9Ybeyai3BfTbBFxMQvE403gyXMjAswOU9a7x4Tn8V84gthC1ccB7_TDKsUkNpmqeCkjEH3pc5FHJLK3xpR-VTGRNLpFA5uUT0fPV0lxvGNia1pVcwd2TBXnicQvAmTqJqz6GfG2ilnqwkgDeUTdfNZ0OhjwPh3UvBGOzhNF5ncO3Y5of7mtr8Ul6jFrdNpu5xMT8a10cINXlaL1fHHQOcx1K51p5rhsLtVs-LayhH_NoPTgthRqsoQ-0K8XXGycTBI_esnXKMhpdOq3RUqr3mnBkKzkjI5Bao2sOoy7xZ9b5I9RKvUXpLjikl6yiV9cWO9Zxu1hKCSCeaTNjFjDnXK_j79BJvA7-MZEgfFbrQOEUcazjbdq6UsOEB4UVx9E1OGMyYgB1tgz-pZVVEU_lMS-2xSax70EfQHmCnd-lKOcrJI0rT_d5dQ4yUn9xWXqJw7W61sj5WpL2Qe9RyuQTppe0vZQ26Vs64Sy6rbFDO0fn9oz4-L9PdxF1veS2WFto_hl-SK7Z06ruqSHgN8LbctbjRc3BRCulOIzNouY2fjhVG5hDGloXW-8II11rUSBV7UWFuKEaHCQK-G8ojP2eXzNXN6YdgqtfzGbxZWc8DQeubImyGBC-GPSSS69P9ZAe_tk3ZLoKbcQLJ2H_Zq6g7LbQ8e4mwPPNkx9eRPCEl9s8o6WUxHj2xQzyepXAXnZYeQutpuppCM1mNeP9N2prxwnBbBbarxW3m9M3r6wSjFvZpYVYeYmUU_gHHAuZiqgZmoQx1BDWBdoozbICBudrjshmZB80R_KqyrJWAJ1ZkSweknsZdRkUhHeFZ5NbNnudlxBpL3166k5ZKKghStw22yyfo6jXSAEqu2-gj1_uXCS84eCUZ4sQMCFEvj25hrS8o19zBjawD-Sa-nF3E5IioserTmFX1C15lrYwpbdSVXLTl4bfGjM_pqExy_lWlplQ9dCUQvsUpdEW5e_Y5wpYiDm65GbOQvyzVBmxPgvdBHM6m1md_xpxuHj8dN2HXfozn0z66tNv5Q7npCUeLjsSQwhu1BHWjyKc3suW2MoBigkJFwHM7MyWIxv-D_9lLl0CFBYf-adoj23I4Y2obbOACc5wandGKbpbl5EAlc6tZ2ahEVzPuMQmW0npQcDV2DTCz8dFPqMO7jcAMMbGLoMyDiRjwRWOyJOtCcRshppulCKs4eVgLa7Kri20xLI_L65mfyKDIR_bDJl8q47vKrq2eZ4rC8MK5yBxymgv5JwbVsGT6xEQBuxaX_qq5tzGI1ow8LCQshGiNM6houZTkzGqAkhdIoa1tkGhc-N8y-Jgjpty6S9KiN2nszXnaQnEJLHd7K7mxZx4fanW66DQtqX2KBJhmWHbfs0zRYWeeW6h7YStb9aoRBRObK728pz1OX6BUDp75eWLDOR9SoHN_u2jAjRtULTMTS_upbTPuKAmbm3IsQhsOKFdNfQs9CqRgdgX5mVdc0b4iDHlaQfT2ryty1eQd6ksrW6ukuqBlA9nmxd76tcFz1F6jNEV7X0X4E0xjWPej-jZUxc_l_SfJwLx21U9IoqGAAsP3D-qrxw7T_fEBCyonOz7XfsqBogTFdiGkM3J3yn2iWnB3I0dO2sAGnh7eYxe7eANfsqbdnekHKB1G498LnGiIUDq_oo-ZSXEix56qT2boTGjWT8oqe_Ru1PKLc9ulF2PYDA0_OYXk_9lL6zm9uuTWVcHCzE5NAeI9jKE7RBJ3bxq5eDLThloHDJI7tHa9Z9tv24nxzLybaB80Ue1DXKTA19uAWi1DfP9zdVGT0gRni6-skw7KdcU-aKlmFQ5P-mH4yfTwOjnCAYoGxj2BD46FxjT9vYta2xw5Bv8wOcJ6-5kTTVeY3_76c_kb6hEhOSJdXlJLI6s6iVFaPYQla6G5HxKSlS6b8lfvgu_IMtSgwxpVrq4yuj-vpgWEIwVVyPJn3_DHba9AX3EvAvWrQi753Tgbjie1ZG9pNWLXl1VH5bPb8tNLBCmz74HnSGmnnX5nzn-PlCj5OqyFgGRg3SZfC0mvRvKbCBZuh7NuMi_76hO0rR8jgIN5NHXimXPmhwYhWOjsCizT-EI1AMxBcLFfRpZanYPS3WrW1nvXek2Uz8Mr7_6-huLYT-QZ1x8uD0poLWzcy78WH4jQRblH7G56v7KlQbU9BV3lCRQ9gJcnk16AZH8B4LSSZfVHLQBgu67RLCwol7YKvlZ625h0KsEpuEyAcs2Hi3DrUwzdgeDzxGPJO7v33DzE6L15pjpLiUoRTBidetMwPTKf4KSlUbx6G-r8RF24CRF0CTUjNLxAHd7glCLBmb_3YZJtZxliFWaBVumxHjMh389zK2EtCbVIu5jzq-xXKwFBParw9Jz4xHF-oIbcSBMwRqH7KK-8vFNwuggNLaxH7lXiKYQezbhq3yDElyUZaP1oQsf3qyk74bsmAykzLfTewkRcCJLksmUzanva5ZqsUSJQdW2YwyLddUlTj7R8G571gEIbjbWLvIgpakySyewHo6nOTlH36Sau-9JE0OT0tVTlaJRnxkyFhDeWupmxkUHUQ2wFbbpva1IjNARyu6ZkcNl2Qgje_kVNEqx-YfWNJDNdsmfpdvpvPq1sv00s0BFwNbRMEVwG4U0hH6R0JOAJ__EAQQcrayyw3wUCxrNHC6EltT7WXA1YfYKcF6VQI1DxRZG9ueMaHc4d1lA9c2BANm7uAvQKglxOecrepbf5hCPBNQu9B17URqls9fORkeJ4o23k5nOak_CjDiFeg75L_y_TtWvn-s6uuuAGP_5mKN3N8eYH4Krg3o6gpCTdyhTLqhU2eCJTejdUAEFTRqt3k1nRHzXeE6ajafmm6NWoT6jRrExQn3jJlRxau-RO2ME9mQ4pSHRjkmI2MeYQJnUxhXPnkbxeK6ix2trlLe1SUL72o7qMkt7Fnv3zkyG0ZOBxNHaP33p7P5i15lf4P6OY0ADPKHhQ8p_TFyC5NoN-I0HG6QpKA-LfgjiZQQyN1dF85flTuoVFn6iToXDAcVUdb5Mdzt91LEpPQ563Eaz1uzKK34VrNr6d-R6XdmZml6aJUqtPDHZqar-9YfuMDLk91I8bJni40T1EkFq3tWS-RKbUiG7COTBHTWt_85biVu04WElNUyBsTOAW6dz3lnDqPohclOQkiziiDWAEFyWX1xTcxCOoc3ZAPPemTUNpoQPwB9Gt_bpyQF_YPiwPgCFx4xTB7STOhGsYyKsdboADJnAakHTH4MJywR6VN1hcD4gnv3lIgM44D4vcmiwcmaQLy0ylXk5utc_ObRIg2RB-NOWw7qTCCBUeqSe8rX6Wexcl18n-yF8psBiHNhAcwNdLjNjKQhHQjBn82NAMDvj61GzCmWDRBa2ApFUJZnbb0_8oQqkiTzNtEflApdMpnq-uG77Rmz0ZTE4coil2y5-iOoy54aQP1qn7PzoIDQC_bPQ5nhYKA_uiNkh8JsOJGVKnaUxHnocHAUjHSbDOF88hT1qmbByAzlOMrINks4xjU9JBWIhx4lVM7oi21hRRy7Y22qHV5LKJahc4yuOU8SBgOjD1-iVJA87N5lEXgVogzmw6ScEJKrMAAEJze9idn7IJUcIJiLjQsDhnijJZEt48mYtcttWUf_k2l7VJM56Ri-rU1bSXdOxBaU5Dx-NTgjOpGm_8uljYCfjf6p8rgUK04w6b8KZPG4Ochuqi5YoDiSO3i_FtvIh394dxTWPXc6VFz_yKrTPEWWlgiM_wjdgY-Lrdzf4ZB-ITuFlHic9sHKVu3JSq_DITyaJj5-rpPq0n_Xl7-R4WZmS74ch44ByKQ6T_X8ZYbn1MWMeq7L-LExe59OPDq5UvlQW-4XUnu1dR_VSAfheV5swUgvQonCOUVH3r_c2qvhi6SsyAAo0isKZ-2M6fI7T8sFA18gTtxlasw-8RI2Big_SkxzvZfkX1ETkIEO_t8wuRTGhDKmBX-_vEeqYWan7FGz4UohbBgEWKXi2-Jqwi4xe4I8ED6ke9f18-i0vEAJSS3Pw2WzL6mPP754AvW7xCoctIKQulOMlfQUPSEzCz93jmXf3jIQql41xj95D9iZm6_49pAYtpqcgj4wQ4VqBS-u_0HMOTrOROsQCUp-zkCIVn1lg6aSFjFhVqmiTqqxy2hJ0qkEEypBjYj980qgukyt3VX12s-6o2I-hNnRwqydgPHJ5Ms8coLz1ZCGfIspR8XZZiJtqZI0dEAmPPmbT6-MyLJXnw9RnMSki72R1L9raDp-ucsl8fNERA8IG8ABfpGh5DjZuUEZz7xC16OcustFDazViyOoWRc1CuwLFzUEjJyngh65_YEUIDnbO8QM72YevIH8bFRE46wwJi8BePz4pxuBVSQCUsXg2yv-rmGpqW1Kk7axS9QCiJakfHM6JAKIV1SrKnqddrj0guNYCSlnfVQNt8nc3CiH177lHRk8xObwtcH2o6TFBMvHNW3ix5jsa7Ix5ARGurhwzQMe6T7yK6QqblY3Zg2Kje4Zq9drqvB0YYrCxuuYeqzkrnAEP2ANuuHj0JXUgBGmJztMzFueGhqKkBloiI8IPxS8ReLw4DGEyTVZ0m4syy3JjqjRFaiJ7Xmu_wscGTaNGDRHbxksenmWStBrv6oEUHmZ1lMG6G7FrVIquRywBpTjsy66mJnFQPE8W6R3JLlh57r_Kh4qeuonRdgi58eDAKQfhV20rOXI-weGO4yT6L8qFFqqHxQWeUb5T_N00T5Gp__fZbFkxjL3HHnHLmycXyR18uTwdpInt_HRlr_lhwZZkH2CVtD8WHMxofkCFn7B2iBSlkWlzYv1TyoPpGs22_Ogl4Mr8HWP3FFzvKLILbIAgkPDZ0kqDAR4t0-L7U4jeJwUcJRgEvy_f51q44EPL3FZ3q1cGCkx6APxTdG-j6Dax8HQTQqvRwzxmA9oIE56XGzSCVhEIAwYiAa8y_mS7uZgTAPWeOuI2pldmrqWI7TWiAuSUjVhtt0XNhRO3JWtfNWY4OsjM68dvdnptdqOhAIYNC5QrNTi088JXTHsT56Kmgi5GwtfqRrhoUAM5nmYGAQSrW6NTw6hLQSZ80zsYS_CMPB7PExaTpBqGl8fjKhEz5XzvFTtOM61y4FiHfWMGEJPCg8VoU-Zq8sCwMxsq66n44ds1CEFH5Ib-6yDH1rCGMR4kO11-7ZvVQzEImgn5ht2qUOq0m-3JF1xuRbKWoBt1LiZM5SGHFjjAHREbZMv3qDjWPnVJcicapR43bXBSIpRCbKvPAq9UajVvQw8pug5tTA37A6wx5AjTJOJwyW_nPX0KASiInIH0PBOiIe2zQtUWZWKMi1V9SyD0s6eSty5voqSiI2tQnv3Tqn0nDFd9x2LeySYDzN_KvA_x640xTkulCRcTC4roOUVBHuzVhyLhvj8sv59_5uZUX0GCFnXZo7FAFmeriB_rW1p8aeiRly1cyiiuQMH-nwzx5YctVTJvklFqs2UHr3t1cdaxK0h3L2A9z5DjaV6kf2zmIvc0vRY5xt9kr3ivjlmFPj9AOdzYEzhhpjUMiEoRsT9WS31ICvnvQncwj2J9jcTyrM29qpXyWxyWqc374H5Q_CMRLDEJ_vpl9VHVLHK3hD3ePi4JYD3SoCP7K69tQa56FThVV1jAiMBjA0O8PkOlwHMEdxLuaYV2vK94q8Qq2gI8UBEWciIAWOmT0BEk78zbc78a-U6iCUzRo214SdqM9leMOsQFsFcPTOPLUCU1yJ5EqrVOFA11q9uAxeLufKqPw3MSXBqqNz2qWqxBQ8qsoGgHKcvJP8iEDBV-ckf8JytL_bqu4akknSa0hBQeU7gj73SHRT8KcQkaVR25f7_662avk0UP3AYAihyEpMT851B3C-oJ9ogY4LdXY-g0IVBBbLarZXJSzM-TArQVzyJlouzILWL3-XQQ2AYHhGO_QQrSx3QEE1CffLdsCOZRHmgNJuhz8DTQJEwrG7O2aT1Kkt3FL3R2dNk_k5HS1iUatyuJrrr2AjlA-cfcb1geMSNTEtmL8m74Y4a9ppMbXLmPc1nNrpZz8lPn2HxsvPQ0QAmZUMMr2jZMDm3ps"}
+Thinking:
+**Reviewing static parse declarations**
+Thinking:
+**Checking rustir self parsing**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c84df06bc87d29952f0c48ed92d3f","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrHITqS2I-8TKJeRezyrikM18sdhI4D4mjWbFwgnrQfJEm2vdPxJ2u8Y2I8c5q0UzFoFrJD1pP6EEKdWX6-NtfP5UNGJynr3bDL8ZSWaRF3TqPce5BaWlw1i7WPFFO0O1Hl9EJH7wew2qSvBD-eRW335-YLT0CtED53kYhENQTSnD1aPKpWXZzmGZvdEGsusgNnrbcW9vvUDUyOSu_gMV70SnrU-shzSD0YYq5DGeIxC6RW4xclqJXkLRe-70Tlka1Wkb6VH6w4wbPHj3oxFXfeNzLQzm0gaTmZxbXc-IMTZf0NXDs-K4f8vJgyMIzik4d2FtOqkXtzSvmBmWij81Qw80uS0_IdqNzKVQLzt8qUkHyEPFf-_P5Vl2yskHJ8qHfMyqkgWfRbS5ukm3giYSwwpNH5MIdg2QBO-QElLVdnPLvzwDnnNLuf9d1lk2k2sQs5O4Si2SSPrYM2P8f5yP25nHVbTQ8oXvZqueioXwn7Vsrd2GXQ-vrNrcb6_vzS9xaDlOY5OiQg3g447pnqz59H1RKEluMEbtfRZZtXaEO4aHxpW-DFG-JdRgHz-GxSUxByBCH7nLl-aBeRhGb8Ps_WhOMKKjGIeHwvq3n81kegLxsIe-x_0u14AlNoaulp_XHCRdyqu5PsI3_e4YAm53XOlYGLiLK4lmu9J-REB5CmT5Hj54hXFKLYutKFpxE_o5T7TB1oLp_a0sauolPet2wTh9F1-0YD6x5ltnyfUaY4UdfO80k-XeTNr9vQ5ENIExe0YfMZ4vnw8xr7MOwUfd-UMD7Jyr8We6HcVgFHGxv1aGiUiVXDjTR-8AWLuBmvLkKGYq0MEcNMwZyXzztkh3rIEGDkd1P8dena3hkRYXJyYeGmhuLa_nhcLaIIquc8o1OTjc3bMjxNmhf1eQPVmdNy_21alDPcR8fapEYtu6iYf0Q2dW5eBHAOmPZurX6Q2oqTR1ZBVthKlURujYCm7jymxxD8oFmqojiLZXuGu4CPJmE5kZvUzrJqhBdexuuHyBQkzmFFSMRVQb39WYZTEibmhBqL5stgW_rz7xNIQDbUR5KXEt-L_KX_KMGR0vvC-p_v-V8FnmBzhErQe54HBg-9H7EHzi4UyH_TZTghWRMqntEh07Ik2NljI90L4L3Ls4s3FvY26dyGHBQbXKFjL7jYDd2ni6TeegEloUqVonfXhekiRJPeVoWm0V0Q6HTuPo7KdLoIaBMG2Kq12s9bb-N4zr2rn8LFF5jQCgUVqtDg0nDYdpg915UggTECNi5vnOlsw23519Eg2MG7AMzGrkyoh6iOL2awKtjJDSvEKXewEin9w2Phyw03IHVANF89c4lhi_rf5V6mBQRqeIUyjuLwAPAmtmAaWsVOsunjANE-5yQ3P_oF8oaa5Hb9AF_7YfBaOpj4RNwgJB7DcWOC56mapMFyslzB8BLt7hnOzzuy0DzDu9ql07z-uuyMxYEDUb2hUxyEraTJRRSzdJ5jDuRJ57wCkBc7vkGC72FTxahifPS1i2lIMB1GgOxlY5FPlCzu4YqLjuPizXLixyYqXVrHo_u69dNRpGNsINFYgKBwivI8gtbAaCXFjQdvanLWGk4lfishB9fI6AmuVgTS3Y_iSRtnZEllOYRD5M_GnoJEb2JEK1r-2sW0foagClDYKDc9EDiqy_m4GdDgvNwQVvaPaecaHrrYm8VxW8L-JwMo6EdkzEMg8w2Mor8tq0dz0Mi1i_pRhysSMOvtZCWB0T3vdvczc47FJpWSSHHEIJIRROKFOXmjWKWVzh-aJ3mw69bl1Zb-kYUIMSwoMbVM-WNKlxi-_r00sND5naJ1KtRibCVP-zD5sfAbTB3o--IFbM-KKLnzSwJ_OpqUXuHBPTKG5YKZeBmWIJnr9avtjuGtNod4yn9bAR0LuAPxU-VZkdfBnFdHndkIRToxEAiJEhHyD6rcdYoBcAFpfDlKMJV6O3u8TjBi4804eIOvZvCSqTu8CqLpjw4MMj6BMWDIdz9DRZ7MjgPT4TtOP0ahjhg6SWg2t3LwAFPMGd6mYs8eMMtrTpi9Tu5KlnGACw_DBolib2XIAv3_oSFW3WmYp5w1xqndplX835XIfrAyqXgHqDJLpd7QQEIjgLabWT3dsMnHAKWsyY0-MNV0vHhTr863tQRYLhJonFK5Dl-MgVggsVM9WrGUhKziH34-kZ-2udxm9H2NwGol63VRzcpj32xqx0qXCLV4DJnJ5pCrtKIy_11tvaLbdrb8gngp5m-x5aZPpViDNir81X2zhbw9GFs7etkHiSNmP7HC-TeD273GCpkJ8_1mh3fDlk4BoVHUgZ3kvs-DcvZENU4lXc_s2u_IaeqerQmykR8wrQAK36XDuuXkhC612_aC6mjChw4FjMfFncb2cm7Z72yS8ZkTX9aM4UJoevPOyNbXWRTdYRw705gD_ycw3iSdkAEvDFhYXG6SxfPWv4uDYWjFh4-Oux5S0cYiTSZbKUf-nNJNDkiqCyNytme9bkhy4zBISx3gME09KljVgJRGRAsf6_w7yiEoH75EkmKx_-QXK1MOL1oIffAM3aVK4iLBAC2MZ-bJdvT-Qghw8uRadxJUzNFXQQg7fOu6x3dNoTFxpqBV2-b8F1InalN9dNBq2S_UpJj9PPIDu6ThHDw5GSuRXQ_xwKyKh7KOHaVzxc1d3jcPmuMJCum9FJiV582NB7dB_9wfHzjJQPfJCUcc2qmxampkUPOrDtKuHDgE3OlhF8Ljt5t6CAGNPteWtPZmcfcoVSWIX9gbs9HLW0JS9hAxIBPnF3ZWeUVo2kAjaiwCnZ9IJf5W-0Ee0T01iO75Yx78le8PFj3soPdpZNEYFH7C71jmPhaOkhAKAVU6ITWNXvy5JsGDwJiZ0aJSzJa7m3f7n_vfQ59UJWYCN9WnlW7WE0_AmskL5QNv7ASpIrXxs5rwV8PErluLozJF5PVe7IhQWtshjOqyEY3v_HfJFu6lLt8C5cYO4_pQfVq2toJZ5I9cuqzI10pNW7xgP-57Faa6t-kuAV6OphGaMdEGjBGDVseHv7j6WSXvAcLrD-OoRsdLsa6_CL9heUMAm4Pm19YhdbQvICwRaxxAbWAVQDEDVUPVht-qsU5z0Ubs96ZpAw5nRx_2EHYkXAVvM-pz9Wjb28NHg6If1B4UP3eK_51laSEHflLOg_1aZl8dG7Dg3qPzT_Kl7a3SR3TlxFRJuQNgmrPLvcq4Nc92MdThknBKfS49Y49TkLh1A2AEWzRSTXfpKzK1XvhbMJPr8a3PcGxIfR5cl_-YycyoeXbTJCNwkpMCGhfSSwU91F_wwyDL_ijujY45f8R_FV2ngw8lrJTbgc1vgbxjWSOulKD63uYHTvkFTLNyCeNZnEu43TzQK8jvOZr6LPl3X84z7oWJa34wbKtrlnP-b-nhjXmIaiCqux-MJ2LadkqwmgUdSDnhEEv5wwSG_ciXIo1bGvtPHp4-uymatykU7weew_H6d7NQyMJou9vELmWGblAsAPYWj2ohrWVeXigtsX9z-WzPWOiVq7BQ0_nwy_dh_l-k1EdNCorB5L3k0OqGNLDshmxX9VfOighcCriEux9LNR-r9YugDUG_DYo3ZEQ2PocfHx8dt8D99rxS3nWn9K6hF9o_CLI4LOspmv52VwYc-U1u8CJutzPwB86kC2E2DlRlQ-8i9Ov8RzGaJBU14yV_KVZynP0nI5HohN4auOlHRczkvN6nd69zyh_sNofwkMfdXAKTcxz4auNAe3DmS8pWIC-P9njSwxHhA1sf9b89O8pDxJ_IjBXK3j1ldI5A-Kjem5Vv3R1zVS83873YjVppLGKc7DbEeHLwdoQdd00jyMw3wWtInosNvFRtLuyWUYZcKmCz1iYCS0d4qr9dbF7Oqh9hQIzSyxmXuoO3dTVmGglpmkqIsStkR4E9_TdlFE_VSTK7b-O7L8F-8Wf7cUiCrXVhJf_URhbxvHl6RvJ1ZUdwnGVv95kIFLatvBX3DvWAXT7JwxRXkobRuDjSl1i7UZOg8oq7anNBmG3vNwtaTBW9fo_FElsp3Id_QCdL2UpIHp8Vo03ofksSTKqc-41xc8kCaXMlLnxOW8FewxJP1iJxGciJMDxAuX3COSTlut5bQjCkk7lh2qYWG9HLmqps_2ioXcNpO4lWYzzpZJ17AfJ0I9O1mqa8SmzTk87SzIa2G2ltGeRId4_5pSOh0KGNnTzGi9wsPmm5CRqsc-Wu1i_mHxZ_FeE4K7wZ7Keoi-EtCxbJOg_y29Pxs-_TBVJ1IB4s18-P4SBZ9XUS3jaN0kdArYBouFR8n2Hf3B2EFKLvXKXND8zTFusCk1dstv48Qe8MHvPCLMOcH23ytdiwnSaYgcWAlKp2WMKEwttKR0ubaSKp3xPn10QzBdHntkxXaCVqZ7SSo1zN3cKNmVWcvLcYmqJiSnozDNM3l6fg9hGbfGdLB8yv28Llm2u9qO6sCEPiZ30d4etxksIgvf0vPUe6FtoqO5dYYGVDEBhEaLanoEbCIRJhTwcI3wZO-iHAyeNzEmRmlNTsxAF-mwqEtyXmHBkDn3fdtgR_Nvdf7gdvP9ktTeJI3gWiceMY7ocZNTJTEBLE2sDebjbtqzvjE-HHvnDgKn0TfOLc8hr_ltlnzY6IGydTt0Y2-vnrrNx1NQl-2BMowSScGMHFKGkMNEZ6rvMBzsToQygGd7hhxyxPy4MKffPDjUaMrbqXuInAK7nh5gORdAVqfHUgkfJynGLUMeT9A1dPhj82HUQsd7C9wf0oR98OtSeo9B5yg7ZjeMwsZs0dSVIGzdVP55SJx1KUGZ0O8-4IZf1ZHWDE_sASYfXXa-Ozz2Rp31OMSIMWzqtWnwvgOYI0_Vi36XAaXXXM10rP-d7bgO9Vd430HjYwvugUP4oq-X96Q-lBbSqwgDwS6Qx7sL34AoF9UQx7zkhPaE_EB-j76R7zbLRHg35ylaUdn2zZNHp3G8HjmEcpH-cSBQ-SxPJ5YRSSSjKIEtkAddGVsGJvOM_005TPGM4PqAFFZWQFQsrf44kA0nlyrfXXID9ZhfI9BdJZkgjRAOsFkNHuhvHlYteX79Bdg4rKTPZpQ6nUFHMNKReXQuR-p0bOCOBfATuTE90pzgh2KZjL1IpVrRGTYBQg-edy1ofbOYem3lZbvfI8TRdQpLDe2RUFNtdTa0C-aDXKqErguu3Uoni2R8DRKKJed-hKQy4jAlEK9AIIiXLb_mky9mGZ6B3XwtpWFXjzBj_8YEcOVI43jCdDYW_sBzYXzxgQlnV2SbqgSiCf2-QWeqGMHi3LHDDEwtpVNe7GqsUcunuUz2uUuJxHR-P2iRyYZjDBxzVYEn5frnZbbT8b0kR66gqQ0dFQdHHE0O3AARWGZy0crN4NPzjP-rkbBIznEdDI-RQ4SNVArTYH4uYFE9Z5Kzn_cUccHZbDULqM28NXO4ZDGLyXkUy4UeKqyFM-YKTmNAUIPQ4n0Z-URnRkiw8KqjaaxmXd9cezDLawCDpDTJU_9F2keQvs0NWgppoeGLxXuhDPg8DJWpYL5QaJLmzcCwcZSC6bGZQQ63XcFvPBAkiZbfGhU5uv2js7p8gnYOsA0YJU0bKiWRQKiKg7K_8UkQPwkYAZcq4wLada9eMRnoDPNyTWlaXK3_FfCFTVTymWDsA0a0175Q1b3SXMC2ePCHxkbw74TYuxRK7hbPpEFZhLiHkjpxEPwbngFtvtR-40ZzUEg9mr5b5zkSm-LX08XiKKnNYhDg-Wvd_FVjxVc4-3tTnj1C1n8Z9K0J8okax3LrCwHwc69jEuqR5grSyDHPq0MXp7f7ZZZKi8IJgVrd99F4qNLlTTkZADnKLjn1QuI9KSZ5jWRKF_JM6sLzUGjXxzvXVcVUddd-2x1v1RtK9B52aB_1v9U6Xh6an5Fp-z-gYwS7_nPtgPFsoGEGe1ioasIPFrxk42fQrwOD2YGS94ahfya9jUy-Jlug_qD1HNFbyHbb-QzKleWlqS_SKAoCrdihdv98AA-BjKuJZbDQn2K56qxHq78qAGe4g_bmf2ndNMOWXjnIRfBI7Na_BLoPPW9_vVtbFtVHhltGfpfP7EUJcB1t4uEaXjBwm21zSrLUdVkCGhdCOvPXrtPaGZZHd0leQ10skKTMWDSEt-73A0Ej3rtb4q6w_dT5ibN3uRkfr6b6H1L0bWVvk7cSj3N0kxFKaIDhw53xSXVubHdhewwI7F5X-0dM8ev2jUa1zHEGN0so5W_TQy9ZXibicUdmuuqf7QFWjDXjtEH61W-7FTPc_5tjbywvkgzndiHngZecWcKN6xhKI6g7oJ2h9JA_zhAvougkvpcnXKng215DFzspi6iQZ23gKNY1UN8rhfS42YiAdDoRWe6C6bTcrFuBhlcou3_GvleCzWl4_M-MtnQGCUpba5XESsCEv6Gr9trYsc0-cFgfLQaFzIK_w5G_xFIPIstpzXRI4OgFowyQFRO652sVsR3G4wlVkFc3o4Al8PKmJg8lJo7bwxJi3VibYYrNqEbU60iUgcSfDHC2bFe8kjXCh975-0q-3ZT_7WX-fwNA8MG6cWFKp8mHWdcnaOmffkNFl2lQXscrULtYJh7Eg9OeiTMQwhBSvnVkTFUBmMt0_DTPBXglnZvAvFaMtCIRZgK1-GiC9G1aJsPNpQ0fda_mSM7buVC0S5ETEacl5R9DK2-apownelCFOs-p3IHy4ph9eZLz54-Dp5yrdXmCzL75ZmGo8F1gfzSx6ji1p5HSFPyieOr2EIq99JTpJe1L3aImc4e77WPMAKJKs9K5tqfdEXjWVHpUBgUddHGRpFwedxKwaID_g616J4yo3lOzDCOyBGjU2f76TshDfEwgxbeUqOHpXsjjXkkEOPkv5hCDlscZnSRi3zvwG_vihVR2QtQkJ1BrNYKvOL2N2"}
+Tool:
+```yaml
+id: call_6a6fab5cd0464892b225a9368178e32a
+tool: ast_retrieve
+arguments:
+  find:
+  - paths:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/cli/dispatch.rs
+    text: write_sources
+    node_type: ItemFn
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+    ids:
+    - impl_Layout.place_scope
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+    ids:
+    - item_edits
+    - member_edits
+  reason: Ich prüfe abschließend die unveränderte Sources-only-Aufrufreihenfolge und die Regeln für öffentliche bzw. private Member.
+```
+/call call_6a6fab5cd0464892b225a9368178e32a
+ToolResult:
+```yaml
+id: call_6a6fab5cd0464892b225a9368178e32a
+result:
+  find:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/cli/dispatch.rs
+      nodes:
+      - id: execute
+        type: ItemFn
+        code: |
+          pub fn execute(command: Command, out: &mut dyn Write) -> Result<()> {
+              match command {
+                  Command::Help => out.write_all(USAGE.as_bytes())?,
+                  Command::Parse { path, edges } => {
+                      let project = load_project(&path, edges.as_deref())?;
+                      out.write_all(render(&project).as_bytes())?;
+                  }
+                  Command::Render { path, output, edges, sources_only, fold_below } => {
+                      let project = load_project(&path, edges.as_deref())?;
+                      if sources_only {
+                          write_sources(&project, &output, fold_below)?;
+                      } else {
+                          write_crate(&project, &output, fold_below)?;
+                      }
+                      writeln!(
+                          out, "wrote {} modules to {}", project.objects.len(), output.display()
+                      )?;
+                  }
+              }
+              Ok(())
+          }
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/layout.rs
+      nodes:
+      - id: impl_Layout.place_scope
+        type: ImplItemFn
+        code: |2
+              fn place_scope(
+                  &mut self,
+                  scope: &Scope,
+                  dir: &str,
+                  leaves: &BTreeMap<String, String>,
+              ) -> Vec<Child> {
+                  let reserved = if dir.is_empty() { self.root_names.len() } else { 0 };
+                  let mut width = layer_width(scope.layers.len());
+                  if reserved > 0 {
+                      while LETTERS.pow(width as u32)
+                          - self
+                              .root_names
+                              .iter()
+                              .filter(|name| name.len() == width && is_layer_name(name))
+                              .count() < scope.layers.len()
+                      {
+                          width += 1;
+                      }
+                  }
+                  let mut names = (0..).map(|index| layer_name(index, width));
+                  let mut declared = Vec::new();
+                  for layer in &scope.layers {
+                      let name = names
+                          .find(|name| !dir.is_empty() || !self.root_names.contains(name))
+                          .expect("layer name");
+                      let path = join(dir, &name);
+                      let mut entries = Vec::new();
+                      for node in layer {
+                          self.place_node(node, &path, leaves, &mut entries);
+                      }
+                      self.children.insert(path, entries);
+                      declared.push(Child { name, object: None });
+                  }
+                  declared
+              }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/visibility.rs
+      nodes:
+      - id: item_edits
+        type: ItemFn
+        code: |
+          fn item_edits(
+              item: &Item,
+              source: &Source,
+              own: Exposure,
+              exports: &[RootExport],
+              out: &mut Vec<Edit>,
+          ) {
+              let fields = if own == Exposure::Private {
+                  Exposure::Private
+              } else {
+                  Exposure::Crate
+              };
+              match item {
+                  Item::Struct(i) => {
+                      claim(&i.vis, i.struct_token.span, source, own, out);
+                      field_edits(i.fields.iter(), source, fields, own == Exposure::Public, out);
+                  }
+                  Item::Enum(i) => claim(&i.vis, i.enum_token.span, source, own, out),
+                  Item::Union(i) => {
+                      claim(&i.vis, i.union_token.span, source, own, out);
+                      field_edits(
+                          i.fields.named.iter(),
+                          source,
+                          fields,
+                          own == Exposure::Public,
+                          out,
+                      );
+                  }
+                  Item::Trait(i) => claim(&i.vis, trait_anchor(i), source, own, out),
+                  Item::Type(i) => claim(&i.vis, i.type_token.span, source, own, out),
+                  Item::Fn(i) => claim(&i.vis, i.sig.span(), source, own, out),
+                  Item::Const(i) => claim(&i.vis, i.const_token.span, source, own, out),
+                  Item::Static(i) => claim(&i.vis, i.static_token.span, source, own, out),
+                  Item::Impl(i) if i.trait_.is_none() => {
+                      let preserve_public = match i.self_ty.as_ref() {
+                          Type::Path(ty) if ty.qself.is_none() => {
+                              ty.path
+                                  .segments
+                                  .last()
+                                  .is_some_and(|segment| {
+                                      exports
+                                          .iter()
+                                          .any(|export| segment.ident == export.target.as_str())
+                                  })
+                          }
+                          _ => false,
+                      };
+                      for member in &i.items {
+                          member_edits(member, source, own, preserve_public, out);
+                      }
+                  }
+                  _ => {}
+              }
+          }
+      - id: member_edits
+        type: ItemFn
+        code: |
+          fn member_edits(
+              member: &ImplItem,
+              source: &Source,
+              wanted: Exposure,
+              preserve_public: bool,
+              out: &mut Vec<Edit>,
+          ) {
+              match member {
+                  ImplItem::Fn(f) => {
+                      let anchor = f.defaultness.as_ref().map_or_else(|| f.sig.span(), |d| d.span);
+                      claim(
+                          &f.vis,
+                          anchor,
+                          source,
+                          member_exposure(&f.vis, wanted, preserve_public),
+                          out,
+                      );
+                  }
+                  ImplItem::Const(c) => {
+                      let anchor = c.defaultness.as_ref().map_or(c.const_token.span, |d| d.span);
+                      claim(
+                          &c.vis,
+                          anchor,
+                          source,
+                          member_exposure(&c.vis, wanted, preserve_public),
+                          out,
+                      );
+                  }
+                  ImplItem::Type(t) => {
+                      let anchor = t.defaultness.as_ref().map_or(t.type_token.span, |d| d.span);
+                      claim(
+                          &t.vis,
+                          anchor,
+                          source,
+                          member_exposure(&t.vis, wanted, preserve_public),
+                          out,
+                      );
+                  }
+                  _ => {}
+              }
+          }
+```
+Result Stats: id=606570848, total: 95845, in: 2504, out: 1565, reason: 841, read: 91776, total: 0
+Thinking:
+**Reading Cargo.toml**
+Thinking:
+**Implementing explicit re-exports**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c84edcdcc87d29acb0fd555fa6c25","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrHIT4TNiIk1sLlsx3buPjz9RQBWyZpacMPlkyZpVRcDqq_P5QdVVkiUsjxW0Hqg55SYcFN4McBt3DnOMS7czFAZykcAWd5zLsAY7EIt0x5pLobqWKk9hZvo-SFVTqpg9U36uplyiZuOH3FBvrN1qE2-5ZK63x1t8Iwim3EFNLBOMJCknlgHlFKBNX8Y7o8xOudkzxJWeela0KlDP2kfeFBdZ2nlt4j-B1XcZyubzKPvSmvOgjZfsKBLaXJ46DYnWBohOkuz2t40h0ILGQPC8jzqIRrRwSQmg5PW3byUsR7h13m5cKEQW9AbX01fqKf4raT5IcNp1b1xAzGYhvBJKr4qZMYu7q6RCnzk9vFRc8e6V3mb-7BGDe4AsNqzOpeWJAj2D2bAA6TKXDObod-VqkUcp0uTZM6NZa6YgnL8OxJ6Ds4tTN2E2ukdylWB2sjJl-92sQ7UTOpiR3ekoxt8x-NubmnMUwBIWhojkekAsX2fmr5wSEzimuSs8dRiUOkE6UyN_leSZocafDlSFTCfNsEH6pjfBhutqLtl4HnjuYM2Q1MN370-qBWYMZVZsbT26L-k2Rpfn4fdhiYdUWAXbyd9xHEIaBW1EUvnJRQy21t1JBXA4-P7lIHwuWl-UJzuLukZqjcUWybSIBwzppDxnD1ex5ZcEmMpOrMJzgG9JBFqr2rXWAAetN7aE_lTpZpiqOYaV79p4nO8QKocCI6klhQ50oJ46YaPiCCYt71BKgMdMQH6zxi3V3FISlJiEnZr2EnkX-t36LIT8_fhXgWwQOkc-jDgiYkTOhtN3UuahUXufnu5g7F93NQUMYI5Rc4YUf1aUm6mG3zj22LWYBLnA68Z0_o26iBMf0FR-1bhQCbNDMCFR5e-ZfcqwiB0vgK09lxGdJIfkUAlxi3KLFKkkCoXWKKnnHir-_bHKws0eTNLqdKy-xsRkMsqVBmMtL9X8zWok3CRwXTYDipPwp2L5JNqR0VJ9hkA63NUdC3tfoRtq-sKwwdshFrTsh2jy-O44vHMKozQG6IDPcVI7_Lnh_gIB-jHqo-QHBnQodFC_10JdE71POKaH2EwT8RjWrUrUrm827MKxAndNwK-_ta41l6fyMD_-64S6XQN8VbSp3g3f7Rf56J83fnevFsmsXHo13zX3mztG2acL-uqoiwR0nZdJtm5TeQdx4nxdY__79j6jkWsHZU0edkeTzrR7gEvAvEYq94IiTF532g9BZY0Mryfs7x9WfC3Rqy9GhqE4er5PhRCdKNFzomGpxcTVhHmLYH2uX4hiTwIJOSOVf34Q7vodQHd0Hk9R80Szm2gEvEMT7auAUrJQwQunH_1Bfv2gMvYRc9hT-XbxMN1nt6nFivFLf_yVPFb1VRm5MVNkji8QnSunqMXPsRJRReUNw1AEsNwnDsPKU_AkaVSnTJolRR739rOWwop5VSkJVbj6pSSIR1uRQZvqXFb8ZvX6rMFw9gguzUM8r9NGvMzY_E9_mHZlepnLg11aA6iRfC5hqmcdCPRsS5w3Jn00UfL4MKPKSBYGcaVBjmDWdbSgerVgtQC-aLlVZ0FRfnAU8vvRAhfOWyXA6EVGclwW0wMwvda6eAu1F72qIRWNA8sr6ky0tNyd1D5GEK6NdAS5DUAL31-Af8jLWfyTRF3097YH6CLWbv1P5V56DdamgvGspoVUHF5Als01Ni4uDH2JdRiWhOZSwNA178sno1jMvywI3-Gf3aB0IJVwmNIk6WYxeQhffAKHHcHzk5jkCdCBPkSlBsGRNCZAzvWqnBYR-pZmK_tUuA5B9vS3hFG01SOyMRyYSAQRynKKEgcNDYQ2neyQ-9AgmbBGPfUljOJYB3vy-TgDHi21aXaxhgJWI89ukgjBGSZrRhVWDzydpls8hec1-lFL6QzG8T_70FPcmgcXWfQ3TKSYEmxYcuWmq9AB3fXMu0iPSlVOsUQP_4BFZQFR_YqMjEkdXhG38z-q0IDY6ft9Ex8YdleQ5YCXPOkGXz1OSfRzh2VY6pEIS749i2gGD9dLK2GfzqR9y8OZL5hl_IhSVQultRlxypGia6FT9cmvpcf3ceazt0d-wpGeabA_4rAJn1e8R_dQC6cQrWROqkrK5cq6AYw2YtXk_LS9jBgy77SxCizPV-Dy4_M4ynBEnt9QogoQav-75riAapLgK8HmqJDLobdSh7yxtWw9wEhcIMwxIK0szadE7e1zI85153uLvbVAVbWniuI6N8G_NbIhXKDnXXE6H7tLGeMMU6KqaiVk-7aw-WwD_sKaiQ9AAERLB1oVShFyLl_kyePJ5KShPvRP8_k5x3-HWIKZuEa0aX4suTn6-Rz-wghmYciT-nlRcv_mDuKAMRuIU1vF2-FhpQmuZ4h6N1QanVZYita2Sd01zM0IDBydx1-9pRc_mrGKE92QPdYkU0Dzqc4c8eDzuRKiIG2peqOU9-d-wFizeCvQ3pCbvCdLIslu_TkIFS4aND7xLvaHwc3AlvkDUBZydE4spb4fsS1Ti-uU587i8L0dnFc4sgwV64lxgAc3FyIjvAy6SE1ODAOdVzfUHKhHcoPEutQ6gCzWV57J7cEAV2hJDwArMKWcD5WZz8hYr7-KxnpTLY94bqqZEdWa05fzdLvy0VIix8guXag_C3J0Bi6R45Af730tsszGBF-ZKYvVlB3-ZaV6zGhdqorP58PTVWJym_2wIMod2g6-YspFC60mbLO5pCwWRPe82YY3TYXRXtF07pHgbPGO3van5B-diY_eyzwIWrhEy6k4Bc28Kh0CMWJ2AChSgp7SxjpYchCeCfQ3obnSymzY7dyoVfZS-qq0omeaNRkq1-_lZ4BTNUsq8KOXDDZCy4oHYDNKsNJeg0z8JsmtKa43LtvKRH8dxE1KII66bgDu1fc_P6ofkY5w4rCGR4xrDJ69c1sKiD6K6EwBTheOagdmBeR60HVCaSYXOZrAkxRViuWj2iWdoljW-M13rBBZ4QrT4cvGVEZLFSVYXT7TmhJz41PclQzMd9RT4cBo_9vJ13OXuKHr3WBGoVOs51SbZXa2L9FkStwG_TVDxg4H4REGx1UEkC3bTSNIyK9Ay0LI8l-8tewhFdHU_6FXFkVJxC4OgrfMHsqGTGP9lT006mefzXREw1Uk7fatE-1ddpb5NL7VPaAvromycZwwugRYu-dlUJCdWEQ1PrbJat1ZPtZ5UoxxAscrqHaGrIGUB49q8T2UDs2tTUGdZ6me63H1QKlpk3i1aJ9VrELUWvkRkXvizwCy0e-S8aJp-T-MeNxd98BaO2e7x5aTkKoKvao1KGjA9oL0LWUIysdUNZWJSXL4ZPVLbvWI2XPCOKBHtgTucwRYv4xK2G6oR9ASalJoJ_jqjdKcsncIw5XDeyNV7x_Aw3WmpklHyCDEaRoD3_svM2sFlmBjloixkF9MT7h-6JR1_WCcN10vqf5zlJnI7xHyd_ctz8iXIEVroSG38s5I0Oh4jNUQ5SYxdooPbZc-GDZxWdN-2Ik7Gk8bSVY_cHB-rf7YjIchY3UbA_5pR9AhTfhBmgX4eXBYdmVvrquT15PuPtFgzEPb7mejts0KscXohOkkdkYcbxzehgVzrcl_e4ds0KM2PbnTpoVkPO7jtpIRSg2ZyBCe54GiZd4zo4tFVDPfSLItUTaDN5E5eqeWx9Wrqimw-jsptf2N8UXxmVDB_409Ubtas2YjfD1V5vCmiWNwBv1h6LXpoMQL8tDQUtXddBXNBu0k66VVhXs2-9fBuriYdZkieiBMvtfCtSSGjpgiURy47VZ_OWUKKt5_lD39KBUX2HA_exMtFOpy71wSaNlOO44U-z5x662pgNUnavnUzZdTK5D-UZ22swdpUCHIwXengjQ_6X42ke-vJBJcBeui5PSs6L1X2WPXfoBOlO1wLqWAqaSdPZ-dTC7QdKg-crrEKWZqlDNYC3du1h0LHQECyDi94mh6WXu4o-4UWsPZDjcHHQ7laNrAz6COXv-hyfU5Z2IID_A9cth0zrQoLa54ma59vXK38yqua45yYpiwsDpqizNg1V4tr1IL-OdMuLodph6iXiA7Ej_8KT9H9HwSkXCAcDorK8pi3t3GIcxOLmNQXkmTckUJ8E6OVN80kaq6QQQenpp_CCXHX0ZPlT-IlqWOO9d4pFb8UM0kzXd2GwzHk7OA_LTfpuY-YW0B49Y3VYNLylR3Ha67280obkhWwdtgsv1QtOOAq_qHTC5O-SzAy5pO2utssu61x96mIJWGo8zAECBndFcTiCQeajZRaF5uKaTzLin8t1tRcWe97f_Qwil4fdWmB0jRbajPdY4dGCjt7zrada6gPoDto7yKdZPmSS19ka0i3JtyrE76i23sM4YR032g5UO3bWC7jO5B6vujjvqvBIy-Gkhqp1MACVDiTsRp20M1AZbpTDdHmeirEfvFEB3-5MobLkq9LsBinNNM9vcC9dN0gq2uhy13fzOif3yUqGMKTe4qQq49d2rvlTBIUlmDeniVUgid_MPNwKRBj5pyfolw10xuq20p1oOvTdEfnMEIGuBvM-lr5K3Q7Ti6AFStiDYlM4zVTgooIU18bqULIYXfHq2545LKZsbpvlQDqrNjsrW_q8JHEmdC9uTM5GuJec7GM-NH1sWgioQIyBSbkXxVdCAY2FhMDEguo10Gvu14YAeoAclSBa2A5zWqBhTSPwNY8FDRscYj27OnZA6gs8Te67ZGpz3HmJDSMgQQxAtetaljiT2STmE1jPYPk4z09mOwVI4uOU8l1tbVoFjlOE18sXYYkFdApHxQB5eKhYEzhgmdWYjPC17G6Q8z0vPOd3xPl_Plc6yrlmlsR0F49WMICFrE1Vd5Ruvi2iigPg7gcHktY26BhqdCks-7hNU2-4OwlpQ8_mjlLc9oa10lOaadum6MvwEbY96b0f32wYtYp6UX6_wwN9JSfDKBuE9uGMmSdr5a6uKq_u1v4Xe5MXJanbbc8eRNoZXD_vHLzGI0NLJeG5QYRujrxPVh7XfbYpRviTjiz5GTelqMGDYJTfk1Fa4gLXn5cLgqeKA1wK5UgSjX_lasi1ecu5jExRdX7JrbTisR00GWWpof29k_eS6D829o8PDGaSr9OBTPly7B7LrUDOeHlIjm30R31Im23GqSyPAUyAOv4mN8B0UWXK7ltJiHaUTXeA4U-1Sak_UAXtEEfHVZdckTsAcdZArGT9GUEb10W3yYGj85849xHmWz8P1sTPSrhd5mOx8SrrxS0EMsKoqP4UKh7irsUN8hfm_DM_zE4he7fPAbXeAlMj2_WxZ_OPMWQv2RPCNaMuEjk8M7x6YSxdqIB9x9b_ynPDOxYPE68s-iFVRfkENGN1oStunO9QLWt2hlT34PRns2tSE9oJbgZj-Ua29CLi_s3kY_wH1j4IXFt5yCNn1ZmUH66nKYfv0Q19Ztl-v6411RSEtDVu0NOvS3lVsH-nU1v8ntMs8hdfF1y_Nnifg6MqX39jp7cGpaa-bMRQSqeh-K6r1Ezfqnd4ShzhV9zhgFIoeeU4Pay8Hi5hC9qnBRQAQzlh6hrWPXjxcP5pIU8JnmPGS9dhsxosQDPYN68Bk-jdUK6bkKiJQpR9LfVx5aSMlDuJ_c0t9CylIEONv1CnoBzwkUCaJV6iGCdZ0QEDmVt5iqMFjZVBPwzQaqU6BPDcsjBo5n24K8XCbUssYIyxP8WkMSOcHLBv9Snh39e_pbk3pTg6tskyybWK60vfcHj87rWGF61ZZJ7e-4uY6eE0K8HyJNKaSqbxqsbw98pXoWiGbPJrw7IV5lONH4Hkfh2rdSbm53iuU1GyCh6FQsmWutXqFw1P9qEKIlN1qJvylkrtd0pgilNQcPY1bC1VJhIvbmqediHDcnOjlLu4nVN6--6HsH9pcjGQNqsryqFs-99u7fNxZftr3g1ceuKlQkspXCKIagMU6mMgM64ZqbOjg7Txk2Cl3CwdXKbIA_PWuZiozZf-Kza56f91spph9gI1pFjvWRzujiL27AljZ5_rFf5F2pqj6W_yo5p5pLPtDmBYTrHcxgWYPdwfNNKUsvnmEfcymqKfqHV94jlawrQHKV3n7jVg8bBfgkJ_kpC5m8KHc_4TRDVKMBlvEMQ5FeJPhRaD3OppO4xD8NuxMi3MiBUrC0JqrTGeDT3K7K0V8yMUZGK7AKtZ6PAvmphEp03C3cFTYF_Cyp1bA6WXajNivk7HGYgeOy4xXra3TE1KYSutCZ69AnUdHwAfOcRePjszL0OXIVvsXJ03LhtmXTFRtzUhJBVk7hzO9-DvkVcb7bHcrMd0pPwSmfyllS2Vd-b6JK7OcWTXpNtMjf24bUb353MlsXyDvA4eLMCP0pwa3f1x_CeYiwKxo1lysrytafbmaOa9dtVtdHVTRXBunFscZUBfvdKzodmhZozRgctjTj-jOGIDBxeQMLFEZ8Eih8ytFiQ2vBME_yJgn9Nml9k2x9NzBqXUgV2MONEyo6FLKatwicvk4nZ5I3CC39mHbceFnThlIp7d95kfXV6X_VUva2n1kGLmNCfEh295wD6MyDuk9UAXUFrrqFXPK5pErXqqpKvu2QsqZDgyI166xTrXoqfqD7vDmD7XWZWf3Z3JG1rjtepfMDgVCNGIuJYTkiTA9bZrCCvmI8-9h0jpHbFtF2SKueD0MjOktsbNAjXJAkCJvcdz6TuI-n_WTnxK7h7GqPwZUikZ4P3z0VjJfK79rLPRPsf1E69kEG6EkfdfNwGUrwH-tzy1G0FhMEq8yRacvmNVxo-VyPY2S4ZBMENHXlkE1yFk2BG5yH3ZidDoRtAQ3txkHMXxRg_8jR612qaBkF8F9JqSkBVLBIJbUlCvdAx3tHLdcgE0hnTbk-EG8QxyR_7HtcAHdVn1AIeDpbgf6wHAJeEeiu8n_awQFZZlMoeLHc0UU-2lqCM3XOiZQikJEkot7SZ8eLCguBfZoQQpBCN0A3D3ejPSoezkhQkQLxjMQDrWTIGWknbREgPX2oFsI75UTMPOi1EjAHNWkmX_bF7UjIzAGhbg2zOg7yCWb6Tn6173-T_aqLsiH5NQ0rFX4CyDRoTarVogpUzKyNkMNtOh-xUoKtk2pAlHwUocuegLBuBmt0poOWfixFA5PXGL9nlcniN8IKABa6ENXCyxH8W0Sxh7LE6RM4ESBdp1kCYlhJ8mPYm_YwBbx6jrZa-t4pA5sSvS1vh6C8zEJ7LknDouxRDwX1RSXYCnFQbFAqlyKvxIbVwK6GjIALoo0Cuy-nQA6IGHr94V77fGjhu-8LXDUf02OvtZWZR3tn695Sgrax-LR3LzQndjzfn60LWXdJs-P0sCEBuNXlrYhqRKZrMa8Awqd6uJQCK2CTPXMXBfCU_ScqCf43_90T8EJVeMvW9VdR1lBUvdueKLP1Z8guIEUD3u1x64r5P8XRo6yYOoXleD4ufDVeLSPfgImDPewfvuVQ9Z_zxT2OoZFSOieAUTs0jb43fn_h9VFzBwImgGnDwxWZN10hXotpYzoWB8vcgAt7U9cmWlNK6KwicJz9tNGnoXIqrlN2YYfwXkODdfS8lpd6QxE9AEV6I0oiGrhYp0sxsydIvZ0w7kOidbo9Vk-aQFmKghCJTuB3KAMJWUvYHx3usQ2YdmM-7dfk9lR2EDuiwRFfAVEdLyXz7MbXQbkpdwh0tIdGYDl5k5zvJvVRqjkH7A_FghMZJ_0cxQUhyl4EaE9EBMwG6Hs1veOnaATv0-9ko5bFQ87sFz6n-Jq0e-dWQ7_a5znW5mNjpRwhq-gpJhd0FeSGpRBsZtG0NcH9BAjxa7vnEgkljyFL6mR4jG_5mi2891bxMMJ1joW2FEN-tmhzlyuVSpEapvOzDTH3wGGpAIbSxReIa23uuqxA07ckghHDb9-dAuNu2nEmBw70l3Ypo6AxY4ZW6Syg1RsLjxZ7iOPscOIPmPubRxacj_7jp2vh9Vi97LfITHxQv8fxYttUN0BqbDH57kb_U1w3so1IenM66XBg-TSA8ye11M7iYc95DtmV9k76VB858PFI9soz1KNYKJGeX6mhbTpGBVmbnOcLfn3FCGrB3jTVinac5azvIvKSucG7vz3hqRBLJUD-1bdc3wanZzQzBPpR0Rw3_cvO-xGSpZn7-V9IAY0q5UX-3__2Z6fAGKNazAnYQRtAXYCC15p8YepKgsQJL9l_pGzVGdaobfWTWRTtO6kcS0LrWg_SNrZn0GM4TIGfX-VglKMTQX4FJEe9D4LIMUMGrGnni-sLBO3WGEovbZcCxHNy0BloGksu4OIVF1jwEiR95jzeaPNE80GdWpHnKhDR1j3LG3GV_hZWr1n9--0IvQkWc1sa_5k0Bg_mlh-C5oswYsS5KnizPupjIbAP7PUMfyhzWlWwfzgfl_24ZP0eCo4U3n03GkKL0ySkaSIxp1ITKVkqoUMIO22dJHVQVDaojC8qeN41Q_QS3vs-wJwlSlUGM8Tdx3u0bPPi2vmwKB-wZkRkRvejzHfC5jdE8XjEQv-LESbmvYxbWhJcuU-QXwpZBIMr0G8dB8xNFmP2-j9gDTrOjJCYkkgLE9eZE4C0mcs5zNk0DFN8hs8cho0GYDuR4zS7novNVW33SgecDxCvMuYyG4LtkG7e09JI1LDR9yB9biTP_NDobRwqJ00Tx8PwdmRp3pM7lPCZ-6NEFmKE48eC7O6t7eQf4Xh92Mer0arOpTuiSVtZXk799rhfqea3Dtyo8qzfsGFHokPH446_WyuVDXMUa8punYKvxG0ffLr_KbNMSBp7zQAc5V_M_T80sMZZC07LrKLoWnUagn24uUt_UWs0RJJRjpZOvy5Qa0XoEQtUPBknfI6lxo5DgMxR6E2Dkk6k3arAGx8ZjLlt82axD_p8h8fbPDOwlsGoAExfnQG2Rf-6MU6uALxyo4L0YK0wKjg4g4Cn4ex6lG6J4LHZWtNXBoykAX44xppixZYL3M0FEPx47yfve6c2k4xFHRsddix9m4nFaue8cvBMEOtRWYL0ijwTKgHv8ZsrI2glOIDuqvz7Ljrc2VCRQGgU0najDEguS7iRQPlaY-t_AT-0jA68cjC4EGqU1RCJl0T5siRp3WE6HoW0VvAYMRJV3qO1kN2kG3Rz51avgbWMa96jkJQnIop9B-abhanGxa1eTx9FbGhn2nDx4050NZCGu0E3v-QRyHuRX3CaXt_kNx_XHFFkByvlZ3yJCfF6uh6P9PwbqwZG-QvDIP9SQ5ZHAR3r1VxsYDjNQOLVPkKwweCnmbgOFKetL62bosyfb7wdiH-W3qFY0xr3kKeMsqY9j9TMP9ybSMETOR5h2H9cBD2Wzro6899xW9SJFhljqR4jtI4BT6J9scO-_90HXM7pyT-czQUXTxMq0sAqVWZj_BBbgIg0_nsryXHJO0MrHbHq0-_QP61DdWV2WhbjlyDNsdsbh8BdQs1H_lBDwo_-sCSn6ClfTEkL8uVZdIOQtIy7b9gKpLLDDzDL8oK34fxSS6c3Ht-eyihUyd09SXBq0qW1akCHZu-CV-j0JMyyE9ms46rRorhP_ktc_3JEUMpnwjDCbMu3JQfBCiqQHRYyxj5XBQT7ofYBYM8bFXJb3FtcvgOn0Qa7mydcTKbimxAhPikSR_9i0CLobFbrTSiVzU2_T9X_yu2B8ObxuudyNgpbOK-9yw-VoX5nli4BBqQMxz-Vp-12nLDAhJ9EEZTQ30-yYJdSZNBXu_T0hVBRjch5z438XQ-09MRT_JrfjT61BiLxZLUyK9jOvSv8VFOGVMoqN9qnHiUzDGh36UjlLXZ1r7Z5TdKetPO8yI_sESbHM5cJZpNvwf9Lu9fsO5Zbe3s8ZqNwm0hlKlp1j7zYD66Cf3wj1S-K-7mdAZ8D6-it0RdmzfjSYTWmVS1fL7o83zb4DEd_nINyv7h1RdoIAkJjYKJ_2ogs0oEdXmD6DZdGdnPgsf6qWDpVqLIjN3R8dWBk07n-oOQAElTM-wWF_Nt_xR5G9pkpogVyF-L4joVKViQIa-euZrelZQyv5NMxPcLfSvp0Puu00Dqh0n0rCHy0w5RJPoFyJj2rhQI4tVh5v-Sm6l_gB2VrCeB_Xs_N_k5QEeiIGT9FsoHjp-bW34o8hq1nj5mv4qFj1GHsdtbTpqDH5qsjhp6pnO3s5uOcsHVIydytyyViMkQIWYSjyqmXotRQWehwi9EbLoDFyjLph1woIMDJrADETEhGPD9t6k6FphLRcAbdjPIYeJ8wUeo2ffluqMGJv0U-pqc6DIC51jYsGu3oEl3jwz01eZC_mBIXACNXg0AwMRYy68CTcs8h6f-IacSWkFMotjRWe-VeGAOPGIjWLSao2Obu2cardJRc0PqLUUHolgPE2G6bAfUrIZdMMwswfnw4qW1zmvLM71_4Gr3i8bw-uPRMridmLCnnX4R7U5qLEbEd4itfknIWwENsQsm29iZwZUgi4LvptHS2HwCguiQsUb2FGa331TaQvNIo1iJynrt_Fq_qsQD2H9Yx9YcwT3PKffCMekLC0v8CSqAYGyxmrUIW8bF7ziktkhFmEUYv9XZnvgbWLAp7QxXtOJxkmB83IUYFmSC68wQ5wT4v_w0dkDUcE-j_BwP_VtpLn24svBNN45TOiQuhSw-TA0QL6Me2CBZDcRSa5TbvwqE18yRqxDoqGd41pab2fxXyli13XWmCJqedAVVPOG7hr9EzPCHp4HTjCGmornwysEi8W56EphMnmHwIBjV3A2LVOuHMVgKElEgepbal3CqG1YavBGNY5E5NKBozxKzLpKqcESHlyB8ZoqIG8hhwo4PufS7AP2u119SLy11RxgTkK15S6Gk7SMbC6lPRatxmlhn50J1_wuWzN27ldY39uZZVTIXkqyN7mAJCcenQ0eRYJczrE_jHFtI9vn74B6LuRBlNCte02UTMvnftPiWpye1KPMUmcJtnARc066sKgD6k="}
+Thinking:
+**Preparing missing-target loading**
+Thinking:
+**Checking compile-test baseline**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c84f8f1e887d29afb15187d0c8d05","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrHIUDKIlhuH-Li_LDga8NvV0vXSNvdpKH0B2wKS_rRtRrjEtlvss-vDsgwgoEjo_ewwFACTIJBatY81vKfnpPrmQOZ69A09JTLaxtDeIxQi34bT4ocoeUMG8q_vOE2qzgS_W9EPrQsPiKCFxPnC20QwvEdeXdBQswFaWSHF-cwJaqx6tF5-xPGqJuoldsa0vzLPoUrWBXFIkEX1hAjYhxobgDECVmKSLHp5UPMjTjtqyRTtLDcBEXScB7lwSU7Y00hxmOjD8txauLPefJvAQPoGvjjsoYP0KzDFtXJ-jgxgUWYF4aTqsfe8VhZinmrrwDfkfNMtOyWApiMPiI0R2ktdbUQmproTQ93n2_O9srnOgrcBtFNVIh7RlLRtg4P5edvMG3BhmZwF_KYGTt4yfRxPoa8rhlFODK26xk65VJyCjFRKllCNHQ4yChEIthUrHCYclrca9teh0Pd35aJl5SyaPGOjki-zWwoGHgYlb6xq-MJLRzk4iN9sHplc123Os3Fk_1AVV9T_X7wODWJETc2mBNfCUIorp10W_zkSN4dxXn2BWxRFKwlyf4_5o9BiBBRIRO7k_DeCDkYXG0Jx34wrNha-nuza16WiUPJ2hVuzh5B4c47vD9xZNf2fG3hnzMCnFslYqfEQDUgM1_L9mMgSRau7QzGFH1MPaR7NGElMR3KVGAgZ6VKN9Nv6xg9IsnuA22vPnJEJC1LET-5LTRiaiNbH62UwtHvSfguYPDdmZmE_N0qc2TxqgGpIStLmHXuy4IhdM-_XaNUOURZk85cpC_DZVzRXCSabrmQsDrt5qwMePx8V9q6Bc-915Doc3JJk1ms3WMYXh8hEsYCpeu9N5sHi2d9cEs33w_v9ngBpWbCjQoir4tZ7Z_9aA35JsCbrRpfbOLPeSlvrc3UUhvuLdcRiuesk3YAHyvIjRadg_8nhbDB9YrfYC7POFqIXYHlvgInW8eExtlnh8ke4Qezc5hUnb1oGz13i-GYaB0uCdUMpwPYzCzW1b3Trg_VX4k4wGVuyttBg7Tsj7-3yi4VpJO59tECNzno60P8HjKGO4LGc9kcjeNUfJ0S7jC3MlO81UjQHMNQlFsHX534StiEhITrjlAY5qNBrii7BmIOlRCrWBjtWhbzfvGvG3IN5-cFEqtuPd1id0XhzxRJC6NFYMb3aGd62k865SWJGy3_vy8zLgVSl4XMKcFHwGjgCR-QZqhxOvmk0U59a-dDcpcMbrnaNwPCD4hJ4G1Fp3_NcB_15EEOfHktLg1joRh23Db6inNXFHXjX9FJ8dkpnGA2hhzzZC73wLw88l7dRW3aCOzjQ9w0PtIoZxoBRTCqQTIok6LPFpTI_kUyQoDDUG-Nltj6AFo573KHmmWbvqkBSbeLe6pqL4Xz4FGN-YWkAzAqCPkAFGtKpib5EnfOKU7Ikfiwk5bDjE50W3XWRjRJEF_Uxz7Snry7uy5EhSbbk3qgkuk-7sQzaDJmkUyjD0Cvz17FUjlv6M04B1PTNqe_QiiGEq5OWewmtT-Ii-GQzl41vptLByEdSl0Kg9F4Lqma_LTl8ba4rz3d4bsZ4Itwt4i_ZOby2zIQ0MTkFZgnmo_ORhtGa--9kuNrurvUBwfDHfl206XOVSbT--lNlO59_7jtFNEZXAOurtOHwVp4XUxIXuP0ziTYbY1M3FixHi7a8yY4BfkSWscub10p-nm4d0GbsUl-TsbHW5XxVF4cDtaPoIsSA-yKoMFfvXSZLUOzVv83loQ9qyJwXWjeoNFq4BrWaNwkb9MEdxDlhhmTx4S7kGp3SR6TURAOPkwI9COdjqc_CalCAirNYVbyJkuCHRiz-EKK_DSBATaCW7PP2qPNB3Fd3ydMkDMOdoj8mhNtf9Ka99dg4qUCNBWmxDINjaYw8xalgk2oHHfszVvVSUuoB9LgeS4OlQPueokN5OCKpor4K5FzTioolB8_BthuxmplAXaAqAPShdMQnvC8Q2vq2OPaTXohCsNdKNTKspScv8D-63hGNxCZP1lKXV_x66CxNfJI39c0y-eFsnXANaSEEAkEVvSfyLIiBARCvzMGAHwWija-VUeT2TrjrqYo8qs4xsDCYuz1i-5HTNqX1pe6QUQcXxwq9tPpWbBsjKGEKNWQ3FA34qSRakiybQfa8GmMUvfh6WtTCkpfP31Dsxr1lg5d4rZpUmFi9UxqfZ8QtsBR9W1BnvvYHO0k1buLvwhQqDKLAlYnHSUrjSuON2pLGeT5G6nTdh6Gm9h9rL8Ou__pAU-6N8giYJkCkGRhuVfw_skQ8f9FxLMfSogQGNYPwXGCJXgXrBMGFWjKErar-vBCSPTylOOIg7hJDJpr2MY4WUFatGy5-h3imH1YCpMjuyoXS3yd3P9gcB59Vjd64MzP5I_5Cde9TjBsMS2Clmtr0QUJuY4ei8_CiEL5agZGHFjfvLXxICpZE0ZH9kdHa0lzU_5v1RhlBUHJbIzrtRFBnB6fbYtmtVliJeYVdV2-4y3xPKo4g_ngfeOJ1vO8iChbaedoHnBK9c4KWMTnJfSQORO1MN0ZqTq1M_r3umjxBrmXkLOTRP1GKnl2id1iJ04ZraTsGolQdtcdb4GqycNqhBn8Z6nFxgLrJc5FYdVaHYQjTL0pgOb-SSKcXZzh0EI4f75qvk6ZmJ1L3_Bba545uCw2Vl3l2HfhiFteQ8A72_7q9irWifXnMPRX1lfbIjnItYXTAQ8CvZiOJ-zIzmDY8_vLAHMygFKuzGPI_DZkdMXkAiqZoiGzQCXtIrCLzJDlFNmzXGcbLTVsmprsV0iMeXjgn_b2lalmr9DGFAMvl3CIRvFqvpHgzycsqsphCF-t2XN9zr_iHeRzlduxpaO6dfttVtRPeq3ZCt4S7QB-H28YjXog8_Hc180gUoDke9djHfv8cOEkIvzRoRLSmNt4jBDomRCjsTWN-jg6ZG5_ND4H3n4pF4w0L2Vywy0NUsz-_JrrXWg3N3hbLW2F8dr1vHwl1_LWgroWZgWRnnJRTl9BPG5Knt6fq3Jr7-61I6_hT8P85KpkW38yldYlkCPkhvtvHHFstpPl0G4SokRiI67ofMdlcJJw2j5oBMB2nNOr8wEaPCpR7Tku9hNROE5WVnieIFndmCaTRjEs7dYgn7GIAjH7l1G4DGqD_B50xeLzyUzSJuC3uBmTQADmfZqxlWmKIxLcNNh9a5dsDFvb6C1sb7Hu07dGHb_rsEo6gKTl7Hs_iE1bi0BiXo2iz1QMkyqUCdfLtPO5ZHnntfGCU7uQcaZP-x76XXeBbZoMm9A4mizEj4YmoGP09tPeJOI0VRSuvWfgOpAAyA7wnbi6bJUOQalo0WU-GymW4b3LvIALVSc_r6G4_bXzmbG_oZ5HOQxflM5UYIj7T1iVnZvN2Qc390nKvmpEf4EgsMDS3Jt_Q4yBhUsyColxvR_r5tcmOY2kfP4gpM_Xih5AD2bqluTiyWgN89QA4HYNXfMUjsTWtMht_6DzM1UOGF03O0Fp_rid_MAIqOFie-fxHTlKBVR8Jq1rr270QJRFsW_xkSRT_c76v3a5GOj5m_beCIR366YfyXOrim2ofSetEYKeH-IXFUvtFt7P1gff7Cr_33xObjaLAxpzydhQRgqj-w8T13yreLhg00GjLRrLyc4jiOnwn4zJzWOt9mdS1MtVUYcBgQGt07G_vNfx6lb0GtUq5l6YjISF96hGallA4bhWU88DH5UOuERRTMxjUZT3RPoFviovFKCEFTrl9lkNcO0bWp2pP0j94hzSIZ6Ka4VgB5jSv2qplg9YsWbrT72KA4vaF4_HCRi1fxaJjkNMiu0Ki80-l1m0x6qoto2ZaOPFQ06eHdMXhHmy7RvE65aHhLQC7B7cxXuZUDVhHS-rIso_8w3gF-jIWanWYPVIdY6AOmQkF-3OfII4wgt7EGRdToQ0v4YAk_vM2AqWUQ93mJCHNA1CKEv8dJz5yB_PaVg0vSivYVbcuBRJzJGrQs9AXGwaaKKAwFpJUY_LHTGofxNY6B4jmzqnpuQdqeao3vYI0mlGtLFG1O3MqaCs1Ep4szU8cTej2_V8rPFFEdF-Mzx6KmC60hf5TafrydxQ7DPl4W6QYaoaZnsNb0sqdNaHS_jmFn9RqP6qtNZEt1UooQVsEo3cKrJbjW3B6bbBoPERzkZuvYhq6T5qRJAgeWj4Tfn9J9VZYSwsZSppprM2cTpUd0_NY5HtuIvxMHFtGlwp2wrWPETEh4hIvtdK030r2egsOsfaWmApkW4f7c6_DoM_69UyLFviCHgqB4XVbP5JLxwjZRjOXeObEyFtLKC0sBFvN-HVgeiuYKrhChM70T2EPFklNz5LuKmKcQpdqFisQVGfMlGSGi9DOauYe3r0CEa2LscJ7j6rqZp4ls-WX-b7GoJl5a-xosymH-tow5Fljd0jFmM0nmmNjn8Ri4Xqt5OQLwp0A_AQfDovQ3e53kKbZGGH1MzLdOYIXjm0uVNFH9K1ZD0PDLgvrIB9BebLq_B9vmyRZooix86PK5Il-08T79wQ7-JEqZOz17JyMWbXNF1TH5UPxQUim0-x1w1ty8cLi16ghKTLGldjTKHS9-1vfTLM3gutVn_S29xo9mdoabvbA8KOGqhzWXAw3k9uTP1fJvRkEqCpafXSjEavuEq3kyAhML1DqYGJh06FhB_KkomBDjhFnCvPgHh1LsjvC_RnQ3JZkleg2i-gEslCJOd6IsD_y2RHgECZdAiKnqucH6xWCnRx31lN_717kuGO2a5J-epXWHGnpmsZHUpAdOYW95vfV6QDum06fiRx7VOCh9UQXTRUarIJOsmMx1ieWbQ1fBdQf3upzGQy7lnpgMD0yqluRFbp4U-qyVKaq2hZ4Nx3YhxdZsvARL_3ieGDWdWkl3Qj82T72Y_trXRdrFC0K0mQZRnQJFsjQp5Tz5yEWTAg4gMHzEmMsMrRa9CKks5ZN7hVxgiLrPTnqhPNfYcLdjy8twZCdpseVn0_9tZM-SFg5sDOMm5rK2avFiPaFkBPaY5ZqWxnncSues16ugoVQIRiWHOT__n4P5bGRti-9uF6TKYdPJ9h206ilx5v5-1ThPalAqLE9web_fXS4nSTvOz_7jKc2K2jtos-NrV5Vbjns35YClXR7nn2XFZGjiffhDGr8mhtpOgZuGAXtnu9qX2QxYXkvoJu0zsE43UQAX1GYxt1MMghU5lc8M2zYBY-aPYFXy3oNlTUHMOFl-Moi3q3S1YHbsSf8PtPYnwv5wb7WbS48lKic4RgAAjzjos-Lfmv1RCMJIslT6kKL81TBUpG0CfRCKyuLhzHNfRy986X2PL4B2100dTxGxh0f_7DYwp16xQJT2KXHbNU1l4yQw05EQTeuYs0BSIleTerZBKv0QvkcCpI-5RfX2nNr7qR7Rd0zv6mEClUL57GdKPl9_d0mFSzRbTlu9ZRYRR2T4trxq0Ba2Zpx0HF2I2ANY4_xNADcroa3YpgGca4d_qAcPZLFpRTiBrueFfRjNTeuKKjsAnO_CYY_aahh15qOBDGDKQpZ4UTer70g0_NP5uUaQclvsa8iE6X6v81Jjr0M9-0lrmLlClqY-PgsvBJEIjg4ojeTQ6DKlrn26tKYFwzlHU91aQpm7AIRwUWsa-JtuZ193kPH3UdPa_lhQwfVxBBKm9LGM6Pv5pDsPxdg0yvp4RHGFKITJ3HOdfWQAcN8X4q8_7Kf-0CyY3OEL2o9RRLpA4QsvcLh_yhMQTMcDiytj7CFP6eKCuA4q4ALIdbb3TeT7IDDRO4Qa9BXflQO5yK5ahiwmw9fv88-7CXtFaHhc66N8XSxKtcauOuoTkeQZg8oLSdRsjLTTwnTh3hkSg9tl24zdSOOmZ-SmFKnj7RhN_yJaIY0NBMgNe_HvBODjSupOo5EFUdxwTIiH-oZ9iLVH69Sf4zSD-fyD39PeJvxwxwxZWAPKwoPSS4qiYXfNxfMZhybxkxNN0o5RsK18ZoaEHLvRulKloAQ3mAYIbuOUsBJoJs_uWB5LbAAJNxb45oqsWQLjX4SkL2VS5ZUeni-9fBnmxAYwNiYIqtIqoPfdBAzVGmwpjLY_10ljrc3AWL6JOibcAQmynpl0TFNR9O1YaMZNL0qjav-DxTxlD27rlQ-MWnRgo7-VCpxsC3-WXt3SGTtiqNBomehOJ374y7JeYS_VIlSYvPId9C4BPrcqe9kehnSZsFEr_tVZFPnc-NxaVkuiEX705xyS2fVenuOGTGLV6B5CjmOnPrJ_bfrjZSuhWuiBLPxZw-8C-TK1SqpDpFTW4nzdkRNkZiKbl6c_zbwL60JpvWp8b6ACH7qyVDs7IqmodUKMaiH-CPtR0KvX25sEtyqk2g4yLa9JLADl34VasB2HtJKABHMNGJrrVbbWbR9hlHj9glZzpYsHgokQXs8lCWVHyhB6CtKLQ2QACM3usTGZMt-Z2QBUA5rO7qySE2j8wPHNrbvsuykdTWvgWQpauqrSiiZYuLx84RkGS0cSvBwlEMQ6yRiEOcOhc_1gWYR--mKIy5jL3lIbRPaFRNrgRRjFX01_XpzUZZ6ILnDsOM8nGMNFFHGYHteaLlsLgztqy3CmKjIsfymnmZEPIUL9BSLTi9JrZWHxVa7I7gQbLh6PdndZPvqoJddGOKt-8CnvBJg-wEva7-wGvwTjBPPVB-TQ9HOmMPudp2a1shLACWGVlxDFxFfB4j7-IRkTqQO-S8tmDgT4H2jqDoO1LISjvRBTcTzk_xtTigzlxxJorNS-uP7k12HlRtbP9__nBp1T7jkJQBHUFT9ByauPuLC9rcQo40cSi4zswRGzltyWxS_46Xd0eqB2uYASM2W5EViN6tnCldqczaTy0BcFbUKLjbifR3vA29MN1QmzT39aqclxrjD4huCACg3mhmLatEoSczBWc43Te71Bdt6CQ-XQrMejpbjFDGUalDXY0EI33Q5Ai_0u1wFpMJpeCVuA4jSULNRAE-Cc-ygOWYwNI2JOfkAwdPVKsJ5qyiwWrnggQfrOX0rF1bS7UWQx6xdpLXFiY2QbRjfQx6NWn_QpzDcDw8PgwDzSEaBvun4KO3I8ERYIT3hCRDqhJsBlV1_w8O0DtycPXDpp1LkqbYxTko88SIrV_pMxtpK9p-qHvnzmx-Ruikmi_-DPkOH3xOBLjUe4DYuLwFem31lMTh__B8Otvxl2z3yp4nUA2Ool0Oh96HPhDhHIOQJG1lMxOwDaBIgHa9K8QMN2N3pfpgjrdxOZruzXvLHv-KUbhiPoIrRy84Chi9Y5hBRwsY0GNhkvklWeTIInFyXim2HSC9p-CG8Ok1khiZYBFSW9kUqfgPAX4zjeBAU5wasUzgVaTzfr2pih8MvVXtAj678Np6E46PMXW-S5b79wBmk6nsTD_lDffTZcddzPYWwHEvzWdJPTY3Nyh_ZCpA8kp73Zjm0YPwgI7_vTY_9OeCqjHBUigcYIzAvWZxFa60UVykcXDLe2_ZKzFbF54ZexLiowUek2lMgVQaIL_vD-Tk8Xe5YRj61tZm8IxDslTeDsMbpeQIM7eCIaNz_1sKO7ZJlFzCg7P8uuwt8Lqs_9uRYpMIVfTC77tP8cWTMXafvWEaROhiQER1cDXZztSHz-fG6Q6JX2qNeAQNdfdoMAcKUNl5whFr84NFE2deZaw4XnWzNcVaHmijfRXI2EwxCdSBTjquVvwvPff8lY0srJxyC4EGUC214TAmdq3_7CKuE2-qfjvXB8R98fsKG03O9gblfmB2p_ql7RZtVLfs1nFcCa0yJF4G2n4xA-6oiBVBz2VgOpbzdH_O7Xa5sGRmN8HwMVxj75rJs77shrQw_ln9CQlKGdBwj7L-sfogqg8XW07jzqBVXT_Ipo6FaHAtSOteDmzctrIyxkVl2g4tKbC749OyQrfLGPXZncIIBa0kHi6gRjDszs-sVY4iwlYZDvjnybowiD2eW8dHWHGinmAm9f1wZt6N5_8rO7exa6aKQbkBLHWZnoidyxjVwMep6XhykJ82fJ4DxJxbe7lL_2zwq09n_uOcJUVLVpVE34QXCwl6e_5uv-71vGn82IWGguBZeqrm5ypgwT7R0GTQFdzbppSDW_g5QkjfjhkhGUEe7udTj8gxrx0EjMqElD6ZT8kjyckEbDl87F8uveT7Unx3zrmOknktdbOGQBZ7LtELfz1mfmCewiMYbgipiPf2ewyedwJ"}
+Tool:
+```yaml
+id: call_64f5179c30ec46de990e203a6fd03811
+tool: ast_edit
+arguments:
+  edit_block:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/fold.rs
+    id: direct_hosts
+    old_text: project.binary_entry.as_deref() != Some(&object.name)
+    new_text: project.binary_entry.as_deref() != Some(object.name.as_str())
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+    id: Declared
+    old_text: |2
+          pub module: String,
+    new_text: ""
+    exact: true
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+    id: write_modules
+    old_text: |2
+                      module: module.to_string(),
+    new_text: ""
+    exact: true
+  insert:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/visibility.rs
+    id: expose
+    source: |2
+
+      #[test]
+      fn only_existing_public_members_of_an_exported_type_stay_public() {
+          let exports = [RootExport { name: "Api".into(), target: "Value".into(), gate: None }];
+          let source = "pub struct Value { pub shown: usize, hidden: usize }";
+          let file = syn::parse_file(source).unwrap();
+          assert_eq!(apply_edits(source, visibility_edits(&file, &Source::new(source), Exposure::Public, &exports)),
+              "pub struct Value { pub shown: usize, pub(crate) hidden: usize }");
+          let source = "impl Value { pub const DEFAULT: usize = 0; pub fn run() {} fn hidden() {} }";
+          let file = syn::parse_file(source).unwrap();
+          assert_eq!(apply_edits(source, visibility_edits(&file, &Source::new(source), Exposure::Private, &exports)), source);
+      }
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/tree.rs
+    id: sources_only_requires_an_existing_manifest
+    source: |2
+
+      #[test]
+      fn missing_export_targets_are_reported_before_replacing_sources() {
+          let dir = scratch("missing-export");
+          fs::create_dir_all(dir.join("src")).unwrap();
+          fs::write(dir.join("Cargo.toml"), "[package]\nname = \"mine\"\n").unwrap();
+          fs::write(dir.join("src/lib.rs"), "fn original() {}\n").unwrap();
+          let mut project = sample();
+          project.root_exports.push(crate::ir::RootExport { name: "Public".into(), target: "Deleted".into(), gate: None });
+          assert!(matches!(write_sources(&project, &dir, FOLD_BELOW_LINES), Err(Error::InvalidExport { .. })));
+          assert_eq!(fs::read_to_string(dir.join("src/lib.rs")).unwrap(), "fn original() {}\n");
+      }
+  reason: "Ich sichere die Member-Grenzen und prüfe mit einem Regressionstest, dass ein fehlendes Exportziel den bestehenden Quellbaum nicht löscht."
+```
+/call call_64f5179c30ec46de990e203a6fd03811
+ToolResult:
+```yaml
+id: call_64f5179c30ec46de990e203a6fd03811
+result:
+  insert:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/visibility.rs
+      id: expose
+      inserted: 1
+      ids:
+      - only_existing_public_members_of_an_exported_type_stay_public
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/test/tree.rs
+      id: sources_only_requires_an_existing_manifest
+      inserted: 1
+      ids:
+      - missing_export_targets_are_reported_before_replacing_sources
+  edit_block:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/fold.rs
+      id: direct_hosts
+      new_id: direct_hosts
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/root.rs
+      id: Declared
+      new_id: Declared
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      id: write_modules
+      new_id: write_modules
+```
+Result Stats: id=1542308048, total: 96844, in: 2012, out: 752, reason: 531, read: 94080, total: 0
+Thinking:
+**Checking layer export borrow**
+Thinking:
+**Checking cfg test coverage**
+Thinking:
+**Checking visibility syntax**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c851ab6d487d28967a1f5a8354017","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"},{"type":"summary_text","text":"{{reasoning-text-2}}"}],"content":[],"encrypted_content":"gAAAAABrHIUqRa29S3HM0FeXw34kimXek0UF-b5eaXgX56I8OfLfr6oM99e_U7ugDKMeFCtZQht2Kqkf8fyCItihMks9U_8mjzbvDc7EWeccdh8EpZgnzlxZ0dpBH-D3daT7hAdpziKJ1Pon9N8Imv5_MYsiz2sEQ9BHixFkCujxbtWHG41d1nkiPdesLRSWDo7zneGxf0mfExgZcawTFRdsWCljGsQcMpVtkbIUIXDrcv5UINnUz99y6-J9Cs_fLMmQrR1WYbJZrUtQEpocb3w_1Az3pBdTRrdFKx6uKBMtj5_DIrfHZ2Y8tRrX9H6ZhlK6-y02J4-s1Mhi-7qX2zqfG0YYCLHEV_4Mlkf3V1TTOgXZLUrCQAqaQAFkV3o2FSl4TNf4ezOQxhM8geY58NVSjSCaG3OVcANd76gUzrtyFn4IW4db_cSAqdZDU39HacUCCY96U6yzbGHGJNSL0BCkeREbXSh7WubrlLX79wUI1W-0AbeRqm8ptU_JjP3G8RKQavwHhMtFi2gPG4N4bxqbPpOqg-J1Xqm5EhOnXSx6h2yDZU9o4y5nSkqNLG5j_yslgaRPfkYAGVs-CdLc8zakuNdSqOs58RAvzrndZHjyRpxCGgy7_XZxQta93j_tZcqKPRwsHKPmrEo5tqbTsHCAPy6XGFo1XZpwQVxyiHmUAeZ91tiNSfv-dUrBNKj8F5Ebsq8GAyV_bslNlt4AP4SIy4vnxUw4khQe4Tz4dRaGJxav0r3awy-WdofAWCs40fHZLI4i42qks2bz0GgCIb4oNzp2ml21LkzvPoL5LZ4pPLF1divgDWjtE4xai9a0XP9ti_SHY1mGqVWW0kp_9vIIS8fOzNyRtk2OwrDT-5jYEHCSc80mr1wzCyTcscXMU7XDZq12y1MdfBlgAN8tBS9-EA_FpwSH_j5u-chPkIoOVq5dItlgpxHGVy_PYP0qZA59YqTN1w5t74Koo-ymb7yMF0EDlzOwCYNZe5UeH45AkOzf30UcUYRM6gPu2mSe_w79-9lCX7SsmsZsMFMbwuijnUCetW5lG0ocvAoFNr0VmUVPneP5PLhhWbOnbDlu-M-5mGIttlv1UAGJQ3K_l_OX1qZyBCif2js97LnEmbfhqKl8ngnHH0cE0xb_8FS1UVgLUTE0dq0ZNUzzadpd-GZl35Gy03nmdOeplxJMgAI7mPMENdO_xxmiGjSNKgtiZo_bh1bawLvMADZIMFcbc94TH04v5Q40GHvuuDzG_NzD0HJJH_gxtpH3UwHheVj_OfsTQJpH1lxZx5JpYJUD_TXwsbdC9vtsojKlGWKbHAphQCnMDk-uKppey8kHogLxYpZwnA-ltiVQtnxEuW8fJY5JfuYzc6TOO-F7sqT060C6NmWJY0hrVVmWrmfmQEeMCTBglbU3Nfykdo7uIqiK8O9u1UYDvYlql_HYSrU3O4nQT1THcE8D9NHLI1MVIE5t4MFVQo9kCx108e-yZpkg5k9EofkqMxHokHyBXqdb5ybwCGRjs-rRzpDy9rwlfPhc0IriQDAxDBdO9LEZxzPYrdmRsUgUuUCivH1dHXNW1apjlffN-TrC3zpbHhgi-Ct5cnIIGzHXhUu8pL7PGF4n4BrcWDSP8gabyQRggO6zE7AnxYKlH4U23k2xT4F0ZZd-0UspSN6wynbevAL5EAS0tFAWFoSFg6JxixoLMqD_HSF6TTBNypXOm4yRq7FNg5AcjJbUdBuDafkAdAj01ArLxbYlL1vcFDzd4NlgK2eCKq3ZtX4yU0dGEGHHNuiv79Gk_dSH6m-y1O27C_yVyIuQUTZ_ggG6ujP_3cxSEAUNXom-WAXorVa-vYbQtrA-t0Q-reruAmr_RcQkbBZ0Cy3HwuxhHVc1CdAbG73U1E5VlJtYWtRxg_rJy3OEkrjYTMUaggML0KEayaoS4_afSV5qSUWUPFj1IPnVqj-g2ZNaDUXMRCsitdespRBi0HUzn4dTnhOKBC1TEBQRAZi920hQJhJS9ATwgFjPU8PL5CEefdX-9HzvLw4dtzDbZpPzHRJdQvKn3n4Of3d9fMN2Oic4uIudcAU6_hxaQZigqeLdSSRURJOQDyw7JFloMxeNBUC1SQhIYROLkcgXycpmYMuXwiG-ZsXmq7CREghPv82l1AqLgmDx9qNfdP3K65oSFBW7lxwrtVoPXv1x39ECk8-vN-zpbB7k47jOCklwmmQrBZ0xIyFQ0QmO54QaAw7DiY5p0yx-vZNA1okv7PhVVq7pS5atVQBxQj_8l_ARQV3cVLJFvlL2YCvDJLgC9L2NaDPROM_hDVTEOJxcwzjbjWDpWjFXehj-4OATv4gOhf5X62KAmqyIaYV0834emBFy0Oe0JNAG07bra-eKtA6LK8c1AGsB6qaFCbdc69FjnHPnL4HW4rxYuQiK2O9Tr1Ts7FI_S4w25WpLfrEIp-V4A3UODAC2lfiCrCprzlFUlgkKK6D_GwAYDRHX4zXxPll1p5l9Ywxz-iIKvcxSy368xQhQ3GrdrW2NjhSAyrGnGUHYqFOyyZHVCbqPkWiQEGO6dBVQu6OvDyedaXmPMMiIR-NgXhnDW5ZtEufq4GVRD3zG1e6PwGUwckANOyY4hg9LKyMIEpeF87jbyHe2o-RFV997qLmO1DI-fbyDHtOyVnOmOqHUjXxbHBe0cv2TpACeOwOFcr9z7BVum4kxpDT_Am4K7WU1bqrQcN7cjQKzJOORofR5d4_USoyyYAfjU-tjGfqM0JY3iLHJMhb9zYW9dYvjDzqTVKaz3yLqKovZ9zVvFhMIQqJBpSP3LYn2aC3JMTHKfI8zsujidu-K6ncHCLP1PrXsSmuZRuYxBx3A2KOniEG9Ge8xPbZntvzt5MqJ7Tdzlq9UM5Bo5YJxcFNd-4PiBz31Q5f5stDmUcPP01h3YDvy_Dbcm1H6hxSwuiwsy-mRyuYvUikiqLEfjCu0winlpc-n2CXUAUuroEBXa9Nuw1LS_1tyKCx3TaoMav2p90s-vWvFFRWnmWWf7Erih_7yZzns9EEnshyuJhbehgToROWif4xbGQiZAyLKHcIpZGPRSkcx2ZTSyQ_9Rw4kjUHYCNyg1bDq5IS4VhcKt-WNgwz8PXhMQ5VP1EzkuVfmb4VHQAcAP5TE0cLc7lKEZC3pcrr04uGBjU0B-9czht6DASXbuTx1hC_88sVK88AiAugqd5pTQaPFHSvRD5oysGpoCN9BavC9yLqBoV9RJM7L90MQJYK1JgS9kd0Pp_d8MB2D8mfRmKtsiWhO9iLj-2oxkWWcLcuo_W8yrL1q5L5K52L08u-gWLzBeXFFi_ysAYHr4asmPria5zGxt3GTpiM2rWt1j21Tj3lR6SsLdZdDWxZRV76_YLzNvzxgNKO2DtsNzo56U9nMrY7wWPpG5es5bPkOgzi10x_gCc5v4swevqKKsU0BdRwARTgH_xwMAhT8232S9AtHs4HYkTbpUNkh7VENk0jD7V1qsVJTNkQ2oNO8tjIoXqiK3lEAe83cYQxK3vKxaY5b8otsPmV1E-B7434O4w7P5lNJEObF4IQ9QI1f6ayolAWoY205S-IWc4Tm71yQ48H1ihBaxIS-T6x1QnOK3aHkgk4hh2hBNUhceIVc3eAHAe-c7AKC7ntWIDT_Xmih9hA8NNZ69NIb0GvHlVAkX-EGhgJrE-ZgxycK_2tT6aa-0O_C9XicKB-yD60wUe3Am6TMwcyOFGrbHHJt6ib8Bb8HAcr3tXiEDrkrNmjnoXGYBqbDwzlp-6bRSm6wiPOobuF84PZD3VQa89NTsk6FUEp10YmhAj1iU5a_CIRc5P613JgsWVvVWSlUkMzsMhrdYWnW-FVP5d9PSDacKYbFW6nw5IE3hUFADx-_HAsFI-oPe7JFqWv2xx6ihV8aCTeGxOAE_PQ-1Mn5Ck46x_GbHxUNgo8pdkk9S7pFtviCxLTdvufd2gjGN2It9D5CzxqWVsjgW-zgaHqPLHfvP1Z4q6gix6dFenqgVI8vUcy7w7B8T7X_qrfm6_2toXa79N13Hl344xhDABhMef4i-d51dZNMKEsSTTcZ1CLB9CwJyx0Ob_MIaKlrD4-CN4iDIk-5Hx_FgIyaxrwM9dWcQoY_u2Xw2rFb3xHOsaS-CHaLHBC-o_mtfuiCvx4o3mxoEY4bkmjENUyhSUsZPmJICMHLWGzqKFOc-MTxu7A0HE0c1SEe-KKngzLe10lK-K-hXaH5hXbz-95XAJusTSRtuwiYb6PRp-jdJOPWappY6CyH74Gr5HWCWJbjSoCUPi_RL9f-n4anjvwFvamenAYZaX9hQFg9UKWNU6Z9GOuh_bYQljuBxme6P9mjwojf6XfQ64FWFXT3O-Y7eDBEyQ8JTjaX3GnFIUD49ZWcf4fquYDIAJaZuxVGRNJaiKUpK5rdcUGQX9AFalu6Tf7BOMluYU2dfrgLLLizE4jzevc6uZ1NfkgK1BLUmaI5h8GA-Thig-j3UoXNrUM-cm_mmmzaB9rF_U949NOcL7kYYBbVO2YidYHpIDLrpEN8s24KKiZJfxaAPPO9CiWF18YOyC_CNIKevPmCLrDT0G8RfB7ud_41IrdIZcCru5ENAzpNwaxfiHH1Sn4mpX8IIWmMqBh6lc9g7qHThgQkdqBdpBRkp1xjym7bCroMYBTg9gHbjSmJgVMNOxfaUCQZ1bpoxDS3Z8VNUKttM-mV9w-bRGhFw-hhfzDhCOVWn3lM2cRGVri9FHLTVole63yDDL5-vdpKBs4R18T0vnEg0yx77fTIjUpdW1SpOOeaVqtnqg7eCjMonKGKXD8R4Z2WY4PL0vp5UvMMSes3lxDeJ3UuldL9PLk8TC6YnH_ZsEcv2X2jBlplB_RJGB1bdK-gC-9qB18DR64yE-xnSxNP4_KpEJf8El5dC9kjfbTqB8u20PRnvvo4ZhEDvc7I4YyuqPKs3OgRzoMss0aLghu9lSCh0nRSgzZMUOgYR0vprmm1U0VJHHYZr46UJ4B0irjunpai3Xw-vYR8CfkRjpYsqgZtqMviS7yQM8QyQuRMAkLtcVrGqYoJ6W2FEWj-1infh7haCfxptDfHRnUqSI7YXKJQge_Y97njYoOZH4dmEzzcvT-cC76TjXqx4K22wmFj0t9_qos29FTIs3i0AOqHR9xezzCa7-i8n4uX9NVNp33IVKevK4r8yYv4cGfdTFIzKl17UBBIU8NqZ4Bw2T8B2f8g4m_N92_DiUZ3DLet9jI47fYpiEw6DhYAL82HTDdMKb7OxKw77gLIxJ7npz6D6QmMSC2znifQo0_ibaAF0bTco1cbfUh-PJ0JJ44dcQdWtsTSukbEHVyaEhi9trLRpkdwX8bMIouD5HH7iAQg7h4io7D1siS0JKx5xusBs_VsHSgXF_L396oF6LVZ6t-8b8bQnzFgN8ewrz9YQuNaz8bX5BakuxNGrPFhsV-Np2Vmde0oP4zO0VgCDN1rQYJZp_T_qVZX5XOz6MLDyEgufNgbscgP3Fno5IOgCk8DBoNvKSxq5JYGpjK3Lg44Wo-ASJNNxRAMTydASQlsMIun86ltl9fzVZD2sCrJ9mTfT45BNAhH0FFeD01HOq-qBQopZLcRibdUianrEKH10KndSjIr0ZcSsWceJ1YJpb4_AgpjjHS9EF8tH0IBT-Wwd24imLlV9D1H8qASrT5fohNvxYwXvA0UGJy6QUSE-VJWyC8bdUlUY-mds1pQ_HQm9Rpyqh4lRvE21i3ztD_jQfpsqeqtEHpG4-wVJMwiNuqjWtOux52jo9VWZo0EjHxlD-dDZaqysJstrbmC2l3H7-HUazOgy-Ztq_a6bvwCogkemuCV9NSr6LFebJLIyCYvjSZ9t2lLD-3RH96OmmvyJi4_SsXKpFHLChP4DTP_V1SPM-Se5v0THc_Aq9q8gITwG8ApAnadYc5uCIzmoFHV3dBGjO875ja2ts6L2Q63d_qZa8RRl6XhGWceM8wgUYzuzMI6Wftpfk-Pny-b8EjyRBnTAv8n7CVMCWi4sGBqeanewZ6p7OkGK3JX0Js0gLZ1Nudqo4U-AKaD_JChlUTxfRR62S1MfrtHQwovPNcA43MhNruMRmRj9T0G35JMKjb6B0tmuWKMQs1Dd5GK2wNAoAGrJKeB-qRAQjYpW8WRolVXt0bmrUj6kEIL09Z58xT9MpQlBFzn-uExuPVBrQH9x2lShvFsdoBQ5SH08Hb73i5-ZJ9SmOk1P6pPtxCIm_0_mxCk-8OHdqeE6zMmV95WcdevbVDPrjorns-LTUghEmvAU65e-dqrma7cnouaG4YvvYGq7zsLZ12UJytzySeAryvwYsBb1hrd408sTcwfbvr55Lnfc_CXB8gjrLrstIvL_v3R_Flibm7SCO5clC2a70Db8TTql5iXfSPBzflm4nrD2ULaj0Td-SUq5zRE02oW3mkKYRUqZPEV2mujZDKQ1YP52pYR9nSbx5I9kT1UZlSUErNBTgHOXfh9A8qXYktTBdmV1Y3g6nFZEAgogGegSHtm1Ij86GS34QESN_2s63k0OCqo9cgbV77yaFNyETWEWrDJbv_o3ekvvuexUT3e-hILUccs7B3cvHIHdfZLOqt22NOy9TJH_eeVMDCzfsZgazn1TGTSy2M56I1Ch5yctHDFSsEdGWm8J2fUPepHSU9s0vmSORK9vjYv92d0boKekAbJSyOd-p6BRrM00AdoXzBf70fEheQu0LNHffVxA5o-K4oozaY9Mwu6T6-zya_cWDQhDhTY9ZtVMZAT9gb2lVSchgji4GySvWMp-K3mpp-5xU6Qa29COwkBghEQ65yj29PdqcDhUY6lW8nvXf3Sn5bbY6S1J8CqvZIiy_bkRtV94bxCv-9luFq0rp4nhhY4RXz86_ywfd87kU8-AImFsWJ55-GRJ60_Fbm8ta0HSFl0kTrrvydAqVvHo1YsPsDW6nwvdY_KkoWHxCeSCtrVG3g2LKJCPja2dM2pDSE7Ll2GV4lVhr1oy_tvu998E3GA4GhHwM_VxlktgjWpaPZffxA4f2ccI6VF5mMR8QX1ECvwiDyBX673ACnHYeogsdlNh25quMwmVygOHxYg6OrOw0pITudnq6LHH6YIemKyFPu0qqRUFrd4AUa3Peki6vBhFCxTNYHWB5_AzQypLM_RGlW8g-ASTo2KLD2gko0SKdcD2yuu2NqMgB-Bw3EJeQHkkQgl9jDFcRb3lRzWf3BHIr8g0woxSJKOSDV_ojo0fKxsuq-2FdfZhjlfBApPkslSIjX7bYNPmKOTK2F11XAb9MljjmEP807eRHCmT-FPxRFcWkaNUnsWHXpV92iSC3XNTAp86Ge2vDVAnRAeTno8VQ9p-Vn_JsSPH_sh5wC-np5mcmOYS_sQP-HeMjdHRUr9OPKhqmW6IgtcJcdPeVxvSIU-MtKawpV0wd1LaidJBeC7Keud4ueC5tVPKjSLzR_ZN_K7CN_Mxl7Bm0zGfpbAIfnHt2rcjLO1k9p0_6eJYAP-5gVaQQ3J2KmnPoMZ3FAqryfgC9M9mBBHXT8syQF-RzcaPgM7efmepTXV4WW3CCLqVLQYdhz8tYjhG680Kv1RCzrG4UizMFxcdLFNTOiw7gHElbBpeLOIIsXkfYagD4Uqr-IZXgmZlrA5xUvZ-JaWf8AHDx9eyvhNYM_GAaRX07VZ3B3PapcwgX_gPy1yBSQ91JzX_5rqTPnk8Syr7yiRz-kNJYb2lOoVUYXET4wH9PVwk9zCQoeusEYRTP0y5bjGADr5xIKtE9MryB_MIwo2ADFljKi6-E0I1kg4n6wH4BO7u5IBSKwn3VECYGDMhbgawuJ47SvbLKWe6vmov5S0Bmc8UsLX1zNaDtUdNEjClhPYFjmTUtU2OGwppT3efgXchogFyevMHncuaxVRzBLRA83fcIopMbBo42QtsrUaq8qPTjakw_nbT91uaAHFW6CxMLQ8hzT_XW8PahKifbwekJffn0QA_DFJHLbUm80qe5yL1Wo2G2NAZeoyA0t0YAcooiNsz3RN2aIbd2qX751ZxGPDtKEvrP0jjxLqiCaWCXMqfq5p4tWQEz65aSJGfVq6e00miZWaqY-Y76nxc5xN7mQjzqFs3KFqqFxb8C2a3dH462oWmJf8Rzd2Av-jniIET4dC4XyibqlyWZSPsqXwo7mLZqt3NJ_t58K0MK2mcWUB_nFWC25E999UUwMnm5cLdhfNWf0uJHHTNlv7u0CIVv3m9wB507ZZuHe6NLmr_874dw6SnV6o-8W7hvL_vX75b8HnlKvnRjWgUn9RBQGR0Ps7VCbXdBpFBPAT94z8PbAcs8JA8_fqOoeemLBRNcIsF_vd_408r7WP__r-YIr2J8ZCv29iGYVxY-dmHaedW6HE1ckaE8ZgQTjK8orBzAwjYlupgUo-GO-JezdXwrnwyXhkuSXpnybnFkBzB0CfhfC6d8xTMmhwAkl60j4N6kORke0b1f7xZtFu2K5jCI-wnE1Ra1McrwSJLAirYUZCxU2CUCynQYnQCGkwq0rrSZ5KsPkYKZYyjfLoUjdHuHiOhXH0XblABaPZjv4yM6AZlV3UVNfcs0FxovIEfuk5zKVLdctlJ8ncTMF32ws8M61TmN__cK6rmB23_ZsB87ZsChKkpmnWH1Qd1ahYmYYMAY9a0YUX4dY9NV_BEmutE2iuFpjsrKE1I_A0NuUDT2WsuvFKXMIPvS67Ny3f1fTyPD2YJUzEasE1x7c499SsSrEd9g9gmjEILkcn9XeGcjC3SZkWyB9DElCddiMFilzfydcuCfEf1dofD_baX4Pc9NE2dJzxH_IAG5lEN_pqdhWfGgJYgRr-m-tWFlPrmJmNLhBlQTf2gDbm90m4hrdXas0Ni7AnE7DHEziMMPJlKFzQ-zbeihMW9GHRdsf_7P-hKPq-wdro5E_AOw65y75DjphsUcU5UrVTG_xnojvA94ENiN0V9tdYSAYNyPA7A3suPdo1y9f1KFFthJqzGHoCJBW2LohCokL4rr0AsYXeT01NOgcbSX49bSSCZOCyltlsdsFjYdXzow9xVASJXyHzdgLg1MVyHNKwgc6MvHSf3QiykVh1s4T1l4YJCda4e0OF1zv4ziQ_-l829pJuthcnZXNdnpRWeUavxv6T_2Gw3qynOVcIZhzOFPQDngGVyVyd8mwWrFxIjxRyFVZaybUD8krkba1t5SzuxIuzQWYd-JNGRjLr3axKKXglTOmU2VSv8AhAjLNwG8MjdNMm2Bnqg0bHQ9xc_U_qshbVOtku76H8PYjBThYMhMx9Y8Q3jsn2QWbCamVV860d4zAo-esStogVXmGBEB4pm4pymVfaMmT1zc22Sz8cjXoLU09qtdHNxoN3e5tCAffg66j5IqFzcXUmenMfs6BptPrEk2p0laeT-eykULUlYxbuVK24G5BTX1quaYJ9PZzbMYt5IhTVuEtIKOXmsfI_6K6od3D4bTyzzf8idc-tyXBYX1_rsL9MWqN_uNTX7oe7-bsuaHaCSWzuYQrPDXdvMSqhnFuI_81EHa7YnqGvZWiNZLguS2LfqCbT5dsEhE7WloJsuRxQOmaF3tw4qqIFCKu_My88EOjEDhbPV0lOOQALv81HWKq-lQLf7_VbgLttoVzzvC_vB-rw8tVD2Y3_tGU4-a96XUdeARAD45h4ZPh8Vi5q016dzURzZyIlfWxjJydllnU88AJuzZZTtt_Ws9jWhTlKHz5gcJR4t2J-ee8FjWoh5wsSrwzI5hHRud1ITfjoGl5utmv30lKaUhIngW57vvfCyt4SgeDM1-plnEKv4ZnGvupUVGRseFoI3_WGRr8-yninwxnOkzod8l3ec1pSrZ-g210deHl66StEyS9BYFoH6rV7Irrso5ab0qhTwGQWba_jdxq9yD4fm55br5Dr1VRTawVbTvm7wtcnKKGukKjd08wl39kIsB9UrLUpnU2e_OhmU_O2ytGcFLYqK7oi02kcFNy_TtFmJtJqKQ72z2FOP9lyWUOC3gD8Oqf1vEmEsfjWEAuk5jimx70yeHm3ZgDRsf4p9N_688yk0lk8-DwUetUGtniKZBeDSA4UvbnvGT_9kre5vAeJVVAw0SlewmQu1MRumhXfCbCdAardV_lyTi-Co_ltI1BxVCoSahuAiYxgZR6e-4vCr46JGRz0AdG2FXoJc3Lu70zDd4RZp-ta9FZu9j1PtSL1BRTc8xgTK_Tw3c8AiarZH90wgTWPcpe5YQVJhe-D3KkIZqWnJXNlnf9BtpLL-fEdTek9dSbBQFjC7wa1jCzmRtA76noqDx3t6PoHoMQbFMu9KdqOBfnn5AZIB-kKkUeYDtNW4ziXHKZozteK0FVU2K8sjUFW7jqUkv-_EGRzUKJ3aAElkwJSzn4tZjCzU8v87yDgsdO_diqL142CAA2CKayvmAZIcMNspER_-Lf_xYqBF2-JKqOHwpGEK7tCLM06L-EqiwdSm-EekkDIXDToTgi7PLogBCq_D3KdIGOdnaKWfDhSTU0S13b4noRTJyVipdzcr33uElShB6t_mC6t0Dxxqjx3XXlriHYczjcqfTA9LFLWjQaRi8AqtgA_lH00yTUUZvBze7uEVcZgroXv63Ja_QQc3yIcaPwCIUC9amGz3oikkos6S6x2HsltXrBja66eZeUIk5Vcwly9CdJcTOOpsLHaSkjr7lO3ri4-YPgnQLTynUvahIn9ATORrCeZU8F4H1I7Uh08XgbC2asFKV9zSuzd2oaGvbmxU__4NGqLrGwz83QIcJylV8i0CzRaakFJpSXoKfKKEn5GhW5AEGsisS2Y4G19NLvgfU_l7EknwDamQuFgNPZYetldjLlN6Fluov0ZJtI9jCyytBrsgh0k7Xk4bvcavxF6Fox7uSAevG8qRD8P0bTtYRFbOxyrvd5XDjimo0hoMOOXC9CTsyzNghB7K42HJI7GZDmoOsU="}
+Thinking:
+**Searching the view**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c852a9ee087d2ab7bc66e78972ed2","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrHIUtjRlhxheExNokWRpiIXZoWeFCHAy13BucEQ0K6FtpV25caqg2Ad10HQwIgCdzcWVTaZLxN01VANjCGYPvGbjkzmdHTF_WJ4mfWVkFoXJ70UBceacn662RpUfu8-26mzDTV2IyUv44po9PngNIqKzaP0U1WJcePbF9MOHJqKi3qL9BSu54bgMbzUjqHS-DGQ9pLIgI8PbFg0RKrwlQc2Cgu890I2jboeJ89tA0DJXbyPspDGwGUMo53f3AODxzuotUujdOWbtvi_qk-YiCNJgYYeaPvZwkC_bqH3z1nOoNlncWmvLLa0LYfRMSm8t-rfhXjUU2Bz8pXLyfqpE_L-0-dAO3MxXdfU_K_XmZ8WKhLaudvbl7zG0Xpwj898P77floyVg_5_l4qR4xdpKLVQbFmd2zpDi5bX2XXithI3KBI1LyOp2LihHcEdTk7rDDUvd3vdxo82FBkGVwWqE3Rtrv-17WRwTLRHiPvcsBPrMgRe5H8FAiFHoYrCHKiGDOWmwERc8sOS8GQy7J4PEPdg5DtsbOA96N_ckbJjjVTocVQ7N4SmGQF0nFGgfI8H63w-6RgQm6k2qjH4dyEufYMM-H7w1LwVffBjpbfPZOgNzwhRoHDMVw0TKnYvD2mcK5SR0hbU_0PbQHAV87NPBWdDktWgBoZiEU33r9YaNgIGaL3AzIMJwEv39PTOflSitPdjwFDkdWqqnOENT5WoYMdBbBY1ok9_dEO-5-TQZa313eE0lIEebrU0r0RQ7hxXDSn6kZuqNlG7KtCWlnqqw94kAkUbADtrFbv8ykrbQFrCVSkcSFRJ-bgArVNrZQpUWocggrZ1rfr2Vb0rCgI1OH2RvSDkb4cSNdT9_bHZf0OsTrMVOr7zTN7VXqmZlavTKZMWvL3t-E9ph7wqCU3w5UnXW037xHKAxNLA1IifqWxU0j0AFcyTUoz8xfYEfhImeQFC8EJWS6xFA9K8ppsFKGwrmHxfjCanDSV_CkteS5HMIOFI7tV2GMl7D1kWOf_xitKxbR1NdQA41-XPcbmczNHDWcwwHGhpGs8TquKQywyOGuEyv1CJP8-_KnX_yIzlZEKRmqqxGwpaNZjBbysKvVHtPsuMQgH0YE9VIDIZngVNr_FBaQHdAvgvXTGfK39Zxp3yEh4JkJ_XEXXf7AOJ2iybmrjkXQ0QoGJT8MXY7Uj-QtJ6llnmRgdYYAfCXQJNF3ciMsbNhtSoICQAuTlUejUH0qb3LmTufZ1jO2Jjdq52IZe951mMTSyoyszOOca8vBlkNLkq7SR3AH2w3TW24i-xxUYP8ksjBd5AXW2HVHRgi23nKZyBKKtEfynw4lkMDMI5npnbpURFpTJfu7B2nSY4tg3jF8mRG79DYNkLiU1HjOHy4t29n_YJfbyjRZ6EYLmxkq1jnh7IDSY8s-UbOn5staluwB7OE0VqCJ_RJRm64uAtfxyozFZm3eY6EJU6Iji7twZ8LZ1y5MMXaCOBHkxxSJ8zeM6zyotRNWfY-r562g2jfdUfARTWTwpqhBlBHW9TYVuAFucqsfYug_NZZlykK0tdyGVle4aQDblVwtOyp2kgpEqGneQoQsShO_yQRYFfl3VwuJ8pb34W2wuuGyrKRObmdLkRsaciQsvj1iYf9uA-TbJocBrQQM2docdysP8OaHDHFAl99xl2WXArXtSpKJkOrMxAXQNXeQYQ5OhADhEXEPDcfKeD0X1gUH4-u14xTK2HNLEv8iAdzYGD7XmPWKpHFvBM0YagzkNpHFgIcAD_0PcCxhVk8cE3eDohNFJywx5xVDXtuLZyglrs-jZXsR6QSEQhQdI1_lV4Ol8FqZQHww1WE-XwhsBC3RZSH5jqG1wVwWcIYwy7z7jevA9dKFXJXhiihgewKxqzT3VUOmnnc2DqkGWEfIJIOXRaKpkIWHkQdNL1TyPsymfVE6pJvSlq3R1_LOv6J_4-CZf21qISG8inLWHfwKOpsHVm_LBKfmNvH1Sdm432ZXRtLQM2NF9x5vpHs_PGfIV6uqNRBEmeWNAC6N3DNP8JS4M73XfFPJXpi2gmWjqJEhAPL4s_NDccsxal6tmCs4ZnVq3acpzd5RQbVmLmRnNCRMHiNTF5vJQzwuuCGjhm1tMU1Fn44SnZC4YoHIFEcirVj9cc5C5EZWoSzHyQdynBEz38h4WCB1-_xWM0alAAwPKybWG12o2GvcAuY5kIpJj_UkAPfngnRMd39q839evsLeR5Hba2iZKGerN3iNuYMnZWVs755jut1i2QatFrSNmk9C-5IsjE4MZTD1nYFusXGLKtKZ5vmgLdZTNmlgLdB8btMWQx6yQ5jDTDWw8GFB2jlVzzeMs0ez4QhU30oIZ5oeQYyedIwM8I300x7uTMRX8hqIy6pNpNmsY6gOTiKNc2QYTjrqR8XpwTNRsC3TGDmHarrvAL9yriIqjMVaSp5v-H97hV06e7D-EcD9TCeYr7YHJYGuKhLoGe4KNvPpglCI46gGjeyC3vLTqmjBiKh3gFn13n1Z8rG9r22quOEnYrAQoz5Y-FwVE1eJoHXYxYitde25ys9ibrAf2Hez7V9sUAcoM41OSxUcya7eslYO8HFF6LD3zwiNgXP7Ps7jhpO0GL7LgorimHJZ-_hu3pWpUGFB4MmYwOnk1IYM4cp4H0GfLo_mWFvbbJ8s51AZhtSGIs8j2PTcQBCIp2M7UsKmtL4pI-kj6iQQEmLGVS25ZYXGyjTiP_qJEI4mBZEUT7j3Dwojf7k1-ZkkrVmYBg1Gjg1LU0bCCaUcDI_g4GfpGoGI9KShgZ7rLeqP0lCeC3XRTBLtgqW2MDkM460CRaP_nQmG29r1HSXz-1tYtYReiSYPrlO6V2JKawbO2-LInzyclY2z4jVEQIIE2FGE5jFgCQigkQwaiiuLZ2dXX7zm7yB2xd5ie5iPUY3cnNWXfjCwXuYphy8m1q8j-MGo1sEBQUtzOmrWJNurzVQW-HUWr7wepMaD9TnHD5EdPWgQ0GIhIyMUR8W8EunvZFHsj6-MpRWwG0G7Se3JoRBk-OUjaeKAfq7Q5V-6fy73L7JHchiCoI8VpvqMy_8khcKWfFIIA9yx12wOu3Mol_koekpk3VQ0ry4HEEGsTMrXBHtKcVQC93t5Crn-Sal5kznDZsLWd5ZtJA64wkjPSeUL9R3S8QFBD6pTIltqyqGPIVGQUUd_uGZHFW215qaEpi-JBqoIwgWyxke9m5c7F6fAAtDUrKqa8KhtkF6SKBrOP3xK7nLuGgVZokDZq9RCWF50dNISla1Dsue0Eye00TWC5fD4euhJzbPi2tvkjsrhJup7ONkfNAaMwg4DhnOPwWwlVtaQLs99pkCqOUxgWi3hZ8Je2tl1lgaRkurKYcuFZK3EQwAJ4mXdRWk5YaVagiLcrdwaNyRfYLL4tNbr29eAo_ik9i6QrUW2subkpgT35-zgxVyIgATnYkhtfoSNhCpqdljyBrn7SHcrnzcfnTdH8TZggCubDJ-tZekRshEKjkY9gq3JwhY4jk9HoSWZzwF9ecBvU8qvgxLdz7Z6ImfyToZvSqt8I1bGLSGNVZxoy1yhPwog_w1_iI14LbILurw4KNN22TGst97ze7nPKL3o9-Rck4WLrPowOzzibDfpu71fHZZ6GiZ6Kw2WvMyxYW7DYXUbQhkFQ0ZAZPT-qfcG6k5n0B89oNS5akbuSBuc8g-QIW7Q8bEjzYd0zc39EmTKfkS6ALsfOMdeA2ibz_Ni3orYQ3rjNmYKkoGe2KTSmjaUFpHwNkjc8AMSmB2Ar2WGfuYTlCUQ0gLGg08yof06O3mZDaiSaMkQiY9AyNOa2-s2B4G7FsgnFbAmuZkon0-jmOjocZxKaKNfC5ViSjxJo04EYYts4l_M9zQ-MPMKKjLlywUhULJJ_zXo5r0cJ93yQb6ZzgIUpZEyTjQAJtI65k0qTTUdEai_M1hJP9xQsgbfMjkHqKz4brNBq8NtbcWu1lEkE0LBFJwcVGRhvN3kSYvsV5SVg5y9ab0AZSWR3dAgPhQ4_eH_X9AohpJk47c2MAIr9wM2SN7zZg=="}
+Tool:
+```yaml
+id: call_3cca0af88dbe4fa49547941693a1b7ab
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src
+    pattern: "^([[:space:]]*)#\\[cfg\\(test\\)\\]|is_module_name|placeholder\\(index"
+    file_include_mask:
+    - layout.rs
+    - facade.rs
+    - root.rs
+    - tree.rs
+    - model.rs
+    - visibility.rs
+    - project.rs
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - test
+    - target
+    limit: 20
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+    ids:
+    - validate_exports
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+    ids:
+    - impl_Project.new
+  reason: Ich verifiziere statisch die Test-Footer und dass Exportdaten initialisiert sowie vor einem Austausch validiert werden.
+```
+/call call_3cca0af88dbe4fa49547941693a1b7ab
+ToolResult:
+```yaml
+id: call_3cca0af88dbe4fa49547941693a1b7ab
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src
+      matches:
+      - path: emit/layout.rs
+        matches:
+        - "#[cfg(test)]"
+      - path: emit/root.rs
+        matches:
+        - "#[cfg(test)]"
+      - path: emit/tree.rs
+        matches:
+        - "#[cfg(test)]"
+      - path: emit/visibility.rs
+        matches:
+        - "#[cfg(test)]"
+      - path: ir/model.rs
+        matches:
+        - "#[cfg(test)]"
+      - path: parser/facade.rs
+        matches:
+        - "#[cfg(test)]"
+      - path: parser/project.rs
+        matches:
+        - "#[cfg(test)]"
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/emit/tree.rs
+      nodes:
+      - id: validate_exports
+        type: ItemFn
+        code: |
+          fn validate_exports(project: &Project) -> Result<()> {
+              for export in &project.root_exports {
+                  let supported = project
+                      .objects
+                      .get(&export.target)
+                      .is_some_and(|object| {
+                          !matches!(object.kind, ObjectKind::Macro | ObjectKind::Impl)
+                              && !project.members.contains_key(&object.name)
+                      });
+                  if !supported {
+                      return Err(invalid_export(export));
+                  }
+              }
+              Ok(())
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/ir/model.rs
+      nodes:
+      - id: impl_Project.new
+        type: ImplItemFn
+        code: |2
+              pub fn new(root: PathBuf) -> Self {
+                  Self {
+                      root,
+                      modules: Vec::new(),
+                      objects: ObjectTable::new(),
+                      qualifiers: BTreeSet::new(),
+                      gates: BTreeMap::new(),
+                      aliases: BTreeMap::new(),
+                      module_aliases: BTreeMap::new(),
+                      members: BTreeMap::new(),
+                      manifest: Manifest::default(),
+                      root_exports: Vec::new(),
+                      binary_entry: None,
+                  }
+              }
+```
+Result Stats: id=136351222, total: 98049, in: 1461, out: 716, reason: 393, read: 95872, total: 0
+Thinking:
+**Validating project assembly**
+Thinking:
+**Ich beende die Testverifikation**
+Thinking Meta: {"type":"reasoning","id":"rs_0cbed59ed8c1abeb016b1c852fd4c487d2b59127a87c9e3245","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrHIU7SSio35Xux1uoN8DN9TYLh2sjc5-PiKOfhiQhXaNGpXSl4JfaDSvJdL7lKPdsY-EfVju4nO4HTZx7DzktciOViRWZc8BGiUADkELRHW25ojUNHyxoYnV49F0nn59w39tIuHj_KbjDBJrt3-PF09o6euwD175YcCAFRrYL3RjPq1ffnfEFq0pFBL3saJCwfLQUohQWtnkB8lqilAkccm8KbEbqQxrU1kvMGgmN5B7F1hoqHy5zsXjIskmvHHSBBrM-jbhM7vgerG1ixHrEzA8oKydiqZnemrPXKEyEX7nf9g2dUYng92DP_E8IrL1LiZZexg4RVW_wpZqBa7Ec-IlJv3bS7yMGPQA85DTls_nD5EscqWNQ8t7KN3zCJRcqq-oTKEIvnxnAiiYDlqrEOlN4ORlb251eiJJ-UMqlXluwodroEVyBOIC1fosWnfdNxTjr04Ojg_CdGUzy4vfmS1Dv4dx7XlZc_1mpwKo5Z7UNvMnge8kxUFNM9LmOM-lu59MVhPm4vFlJ4-UfbkPK-21AJgm9BJ0MSBxosjRySqpI1ou0KlpXeBLvdnjLvxXTu4Fot-E1GC7iJEh3-WMt8XBVvDtTSICJ5eO-2LoRNepzefR2M6xTMDVtJPXYU7KBKm_g9rS6uUQhgUEWz-Kp7yr3PNBDXT_peZNdpr0Uhhi5QxwQGBeK4_YtZ0Y97c-2TdCR26nM9lLl6a3Qw1KNDCDLPWcyatDPZdhcK_QzmIKLD1h-en_75k9uLlF5gS1aSapoFIGwaHI17pxYH_EbkSsNTeRGUxRP61CDuxd5doSNWHjYWOVatpIzKHzcv5lAFO9WVZDamVfLmJwJiDkq-hUUHeSoQ2q--Y6QMS12tv1t9XuZ8U6YnHsN7wqJjiXKjiUUzcYYllK9UVz95vc6zJriEXAOsVQ30k9_SYzoLTzeq-upUwF1iDIHYjTTYNhUZInISeY3WUqTh5IukLOsZBjo4KV3HPGoJmXW7VdlHFXd4b5efD-4OZYduxv31zeYhRmHfHJH1R-GSRebMPci8w5d3rFRNfa8E6Wx8Un_ekKirEnrNSiAQIWaxtOD9WVLvvDhgakoc-ZBNuF-pULWAgUtd_z6SBdt0JZGtV8ymTvYWKw-eveow-LAXp-WzeYrdnipWyyZlYX_vP1w3Kt12Ie9J5bMEfieM5EajbtfDN3b0xVdLaBKGtggo7mFtE1TWYSIGDBJaHUtHiWgMeGQlsXgyAjsU7brR6KLRn5qi5dy3ElPUx4xLpa5Z4qZ64C7sCetVx3pw1nDmyzl-PaAmBeIGEgIP8bAyUj4VYFcUsHRZgqiUu1f01Dt_za7J2rk018fxOeyOLUelGU29IYhW7GC1ef0rQguMH3JBIdd_GjLbMiSECqiRxqXh85Q2DyweGieCpJlwiQeyfhL4C_5ehOYpr0tJTNFJi4WyJzmBTOK5PCMCdVII6m_oC4OpBeBrMwqm3OFpV127Ov2l3HyTPi0f0LyHNBvZRwLLw_fV0u68LdENVWKgwTu4UHTnQHSns8QmylaqRMxqOMC-4eq7lJNIrtMoKJxP91ZKmq_DYXCcVx4kaqzx5Ce71IP-MkMvkjbK5QfYIrxxk5MOspa3mtiFTUYfNpDuFn7OxStJrC5TXyVQXl4DsyXrVddIERONfkmRw1LIIlQUekdT11L5eiDDbD_OPyuincuEHQ4EmJrjcquT_ut3-ovuu2_Y7TkKM4NdQuLcXc9gdzjecdD-6mxN98WYQYZ6pTX-GiWjG_g2xDgGbCmKJ6lys0oUQEmcG3yX0crF_Qd6_39VR8hiyquVaOWZeEp-vfu-KFtzJefMTX6iVsnnPUwlydoBuMW5OgeuevtrvG-Z-2lhxnFr3tm8fwiVbWZYSlICwDs8TUVAVOoBy--Y1NQ59C49RIYeNdr3sLO4NNW_lQ484q1IkzjVJA2s5_47AzezYL3UXPswPanzvdQJYZCb-c6KTKKk-ztDV1NEOPsvanFFQTJQwJ7faVvzOo7IXXBF9Zg3KnPy70zOTaF_FHxenWbQooocN1seuNQVGhXEieSFz4pC_qnvpvRxunnrP8AnrCpCEDOz0a9YFwdN4-vUeR_No9joAScCS8GCcamrf46E33vu5Z7xYEiX_qDqqdKuDynGX4PukvwORL4EARJjPJgSLH4X7VRSZidQsAqjUQZRpOlTeN8r5MCArquQV4nFoRXyM8Z-K2D7VqHB0RAVsPOXo5Px_3ePXEkItbBzh2T6eMM0QWgAB420fwWPEpQxtQ1Ne4P6tnXXgbIj2jREs-9bTGjIu83FWtCalXgiokKfvURcOcWoTHCuvRqc5otFH7gbOFTkMjT5rnH4U5hHjKcEEf6FeKRcF7ZizvmY1yhIcMDXgSn_BFHYRmRtB6xQjoM-MBHmxdaTjla3yxrPbrY2FZd3jWtRNhz1LdHlAT-bMwNb3AHkJI-Dnaxfacu6xb_fqxo0K-TSNLxryDib4CPkxCoAYtL4jh8EcFh2zapvfzkidXavNt1sg_kN8dnAweFEsDEpOYT0GOmT3_nND0tXTGkGrOlZA3QcPVWdFGmZ-ABhcqh4IVZGoW6SihjsVbZxpu6pM80eHmVU2Ak_a7f3WL7otkzYLPZUfx2rDdd8RpGJEOY_s8qWYBFqcjfFcft9DTTx5BgSIWs0YEkqNisXm_3fVyg0I8lo3zyLnDBQI05cOhgVrC6usorcp8mT0n_tGioWWogtm3mdPMth8QG24EuUPL6E36RWbEeiM0wH9TBRo5esb7lnUUv-HmyRKE5JjLhP8GZdb-y74LSpaGMeqHJR_klqQkRy7rUAn87HY8ptiNSOQMWcyGvp6-WKp7TFMwvFWS45OBB-GmRIePfj_H9FCCOpP0gbHd12KTrXegXSmK6uNbKQIFj-qaAlyyeyf9Dho7SZLKTBPGsJtGz59GJagB68f5NwJ3nZO55eSevcLyqV34meRVFk2fVvdGWi57p8RWY7sZ27WUHmoPzGDwXSxWZn36nzM67vZEGSkH-QK5NIsJTEWM5GVvlRfbHm5JhUwInCMofIBhbx0lE0NevY3QHJbkKnDJQvOYC9feq9RBXkY1PyFPpfUVeMamcNvZ3R8mZvE83KtagW_b7Vfs_eULWv02GIO1MVZXnZ-qhtHdB--96L7DhHtLK-8iRkIL3XnwxLZJ06GXnDmGIaBCYD-NFf8bEe7Zo5nu1PoeudQm5r0DM7xxHVAtGVeb032EV3x0fFvmvoMtfyLm3MjUYrg7AtFY7VwLku5-ntxAcVybj8xJSBhw80xJSPg9we3IzNsa1FOIoQhOIcSdHZn7FAduOyaQ2rT_jLxP9fHlrZ8v-DzJtqXmA4OEMyXU2ddmhF_4_BlLEfCP7lZ0326b4TMOmIhzFnGaA9oThz-VwXrofR37LCl8-VqQ5TskFHRpgvBp7j3jiuDSuGwgHcWStqHsqAIOKJ9usd4WQ4qizySjcGqUDyZ8aACoobUkALF6tdFOQ4xb8OZSfcK8I1TxuREeQXyjCztvR4tzeL44Y4sF4y_Lh42j8eiFSLxRVdcTsk-u9vCH3_lSOLIrA_ZNpNUkKz2nvTaxEgXXlPRUikTjGBFN9rtESWhaQ-uJnEaPnKv97pfTTh0bxu2JPwGp27GGHHw-zMm4uxjIt3-sfJE1AI-2LOFVDZp-_15ctCuCV5FFaZSQCQHUGyhTQYRj9Sg4BVj78M7eP3mVnpfpAgU_VqMMEdK4oigIDThl9AxCuvSCdF-EdWJyKUIu3feEowYrmCz1VL_tUbueuRd2ttpQKijm8xMwrTHr7q70VSHh9U77rKv37s1PFeq4YT_d90RMTUmORoxMwQO89piJMnAi13cei9SL8lATCEAjUggKCabMnXve-fr5gFeritsJshZWuDCVgx6LFt7vnkCBCiNEiCtFIFz6UW_pu7FFK-2v56ehzB75_l4byc8gRrLE_gHTVUwF35xEJ6RO5lAuAEEBGwB8p17BjyRiyhAXI9WOtXzYwkLjR2vFENUVgMjttPOKxSEFNL4shQsMtfHmB-vE0b-eeTQC3GUVGfRdl-AjbzwPc_nVF0PT650ltBl3RwzcD-GPMN8vjTAmlgE35zR7Tix8cAk3sF5hadMdRxqq9WBSzE5IWeHb5HKcOnVG23whjPngyZ79KmY2C1R6-YA8QWiV9zcGiCSRZ2uqKVShuH4QtoCdGvidKKwvIRMRCZA37d33t0Nk4sjuEXeTRXjGE_qFkpN_AMIpxMOIgXMplN0gqrcXtF3AyQsYsBp1I2bZm2Wd4iDLkto1pIb2Qt2Nl4Vzdr7P36917UqOc-mBF8RbIkXUC_J3P7GWM2sOnMR9ismzQuJABD42Wgl6AvDIXTfFfjPYhzMQrOane4WcznEQROwIu4BM87zAxOVJELyZay20vnJFiuTRpnwwsqv83RwTH8Op72itjvbQJc1AEFHhLL11DMss3HFm-s8DC6f4hJbJnwYNhG_Lo64vFs4G4TERGClTp5_NePesKbQhpm1bMjucIgKITm3rREJgiOECU8CMBw5IDegDN7Iq_GAsegqhuPHz8MiZUGUSLNhA_UJQ-oAI9b_6py9hxHyUj651cQdfh8veBbwJv6XIk20-KGKhGXsf1VySoiGUKQRKpqHGDbHeVTyJ0knzsKFVc6Y-31O3KT85pPrgHO_9N101k8d2UMvlvUy8tEC8EfhKfbESny7CMGvMvDS7wEsiWPWMvVArfCASo2C6TfUpZd3dG5UC1252uWWWf1mI5NwAzuNTCRKLPunRpX6u8Ybacwfr6qjf5FZp2YV4UpGtTJIdYH5tHqlJ56J6gyE5H5qBxfsaOz3GVhppKmb_wehV6yML_D-45OvDrRjFCPBYNP8CKQ00PqeIx0lF_cNCh7Vizsu9gDl2sUEIK42j0BoNz9emCF-uXyHjd5Ffp9rqo-_6pI2wSC6y_pY_YZNI7FIKkEiAhXp4d6yW03p0qxpPfWowInQ1YEmSjXDFwZqyUrLI_0FzwyDGhjGCzhypqahlY7SLY6ASHhw41pnrVJj4MVwgmCkkrkeqmGSJQlY40v9-dwIcwP3W9Q7x7VjmlWW_LAXdhyWoEFdn4yyNqSFE3l2t1Ivv4UdmE57QNa5KhojDD9-ToZ4xA1ClOTxawGMN67NfxX5iQF0e2jzhYl8Y-NuRRgokttn_ydXNV66zJm8gjg5JkM25sSV6Z4rSgxl79lPtbJc1eEwdYQ7u-mMt0brGeLsi3nWRO4tmFExJ5R6BhXf99bQ8NgVyRpI3xjJSaYyuYoRA1ulDQXLTATaaSkyyHLoD3aLc2uPu01L_4w3TBWrka_SnKnaRFKZ_RdspiuwVddi4Oa4pvMWS-UN4W7dT9DMRQKmCqlNJD-xsQdNr9WmM37j5CMM5n3xV8Ot-bhV_Mmfsf04GMawaLbgknBAedYXUdAstKbZ-rV59RqaHu6T1Ig1l24wsf1zugqDKyYP5nYH70mlb_5ezd9xF3h0w37IJzTYSPJDU343dR_Um4G_-uiQpVS799OgJ30la1yfHd7xYQtC5iMUWmyTQFRnpF1cbxbO-TtaXUMbXP1GbRsEbJcfuyTbmMvrHmojZSxBFKc8K9MUOJQ5kN-Mj73WRiiO5AlK_0B7N9509SYbrhXuNeUHkJxDHI4fvkRqFiOE9fpaEypfD-iwr4_bNDv9XQACRAAvXanDz-YTpG6w5v2-fy7XJkTFR8IpgoABr35tweXMqifmeU8NQTqz2p19R9RIO8gE551k02ebGYg_OrS2vxeGOBxVz8C5upewlvVBtW7UtS8byC1VWm_qeWwsxuNpJL3_bFUmhQV7wA-DPfuZW0asGqfnBWbmlAVSyBY2-bUNDf1Zyxt-Qit17RKetL8YaLA7HpAeS_kIJLIpU6zXOnf1XGZ__cfiNhdgs5c-qkuiX-a6RZgCLBrscbVKVnUiQ3s3UA0dDc0qKdRc6BG7vxZhbfKP_2JMZF36gCrTdMDnjiOiJzsSx4xT3izCAwaXLUuy3flXs9_UJDUZUjckpsNehvNpvm8pJz2fjRP3fiHpw7FBqla7ZU750XztrKvGWJkxQ3kMoQl_NA1FKM3SG-QgfXlpSDOaN3VlqjvN4MtnqDdsEWyIw_2dk2aRdm8UVUt8RCQ2QtUq56T-yJdGa0foTDNDKzMkoJEiYrXqEVBoHsti9kmla11n3Yx9CbvPMU1U9sfHbzGcb1NSUl04PNnG0quahKtNwlTCCRGoy3yaliclALQr0O3hOQcp4Wyb7_SMiLSwIJBU5HBagsRujyrnLTdVrr7zdeH-ghSWht0lDmEQnstio8rItiaLdCEHXM-c5yPq1mGtQVAYb-K18m_KS3Fk1Vlu9CshSrgoMQne81QSGc4yksZfsKokuPnE6SQwBSRBgUkFo1Ufi6Tw47hmw03KNasFiZLFrwLZ3XDyQ_odhe8cJQ3LKJMGZV69TLkz-4H70uFxZOUUnKaJIL292kdgzDWrFP1neAt81QYfIUZYf29v7icyFTbfW_yVNIJK6Ei-R0dNX4qRf-nJMV_IfLZWveB-qm4iJP5v-IV0phO2UY4k_8gAFPXwkAe-bmrXyAlxBnIeZk5qh2HFw3rnVatsskgKnuKwNeh_WJdrtAvBznbg49Cu4o2MfVdTm3IktL6zd8X6W7lZjs5TXrcHhMDOHNlArhZI9TSFiS1SV_k7okqbiyrGCiln-CIdc0Fdoznup87HwtZroHceECptKlO1_oiakmGxrAU7scf6KL1EIDpPGC0fUDFa1qG2vPHWZqqMg85vwRECfcppbHutxSid2xqyzsF-2h3rewuUu67SJnWQ3hCb9cq4Q_4zL5ziWZfCobtJ9ZllKrUnad1M-K5zlwpagAbtVSV32Z32Lj6WD5Ut7EZqJ7ue1Qv15nrRPztn2ee9STNA7lHs63lGv7P1U0UeSmIzdouNtrcdhOzmbA2pLQfXPTex7PjcIWsNmaHqvWcQOU2HbiMBej337zkHpGsRcz-FHjFsJmUmMiSy0h5elMIL3XjbyaVXyjyVssi4vwfQcBG9LILXitjbAEXQP4q0B902borzwJSWiM6HwKUvvXf-CX-Laspzp2ZWH86FZ1YdlGFmEJYwCrGm3mnBrUQUul-IBecNG20V8PiuwWDCBqSg3GsioAaAnAJ8-HLSVeOFqSOUazTk2lhFJMltw0wqm-UAQ4wyTzS-lhZQhXDkBqZE2uzhA8z3n2jh3lI-beotZz75Ze6U9ZqlyriZOaPUGXTTiiW4fTflN5LOg18IIcTxUrpRaRcwH4Wd7fi21mjMWQe2uqP8kcnq-nMBMQODNTHFwvsEEXDUBELBpTcPBj8Ua0jBmbXJokWD3jh2by_iX65-ksYGHlsORI5AeylrdlvzfbbhvPJOtm-6zsIpQKPoAlVYfCDvHCgz7mAOAnZ8we47_5ucNCF5alInC5QES_oO83uSHcJaNfKgoGQnhSw7frsmCO8wuw-jyp6EobTlUpMFBlpTZzxpBz4eGiLVbul6yu_pbwsWq4g3liBvFOfy0GTxFc00BWMfzfenDrXkAcAL4CkCj5uq4ozq4nPgz63aGHNH7I7pQY2yRNgISaX_PVMTUxJH7OnE450j4pZdo1xSRvRv6T0TfXIoOMXV2H7OWgrs005hy8DtDMtWCPeEOzR8DfgCKUGxq1F_0dUACFyUy2R-VLA9fZC7A7haej1_hdtklTY86ZpZwuEDQVGgOJksZShX0E-UB3UwhaWOgU1gFHTe9cv7d62UNGAZsE4iBmVgwweuOIKV3vxHsB5I6dvGizywBFhDTuLEMRBDpznFQ0JhdxvkovC6m6zT2S4LjzvTlhdE7TBpGovb5vm44dWf2bJ7ypvshg9egfxhINZ0PjQl4n2Rnn2TtddcHMuadus6nPrn4zaGC-QxHnAzEW34Q6MBCM2Hj-nlSZeALNXwcxqLDy31wG0CT-OgBLTTK4N53JM2a8p9GWINex_LgakJSFWnnGjtXO8jUGYAXtI1s0fMPSi4Z0S2-kJYD7Fn5UCDPYxkiBOrpSXaccyJ1tZ_lg38GZkb-ee2UIVbmeFDmIgDCVkUFOKhCl7pCB9yMQ7jSpWJ8UholvPJsd9UMfKMQQwDMM6IzdegE9ML9i-XeSUvccxwZcBDyGq-pfSQgDWaRN3SfBsUdmE8nZy9KRBqKbUopmnn_WtdYRrB-AanRnpQKovP61M2uJMOrVO7f3c5jqaHtxkRaAQaosjEACQoND9gD3i2h5nps4PSR3UnFc-FV555jVPKOXLJotRUxfdeg5UX7qu44jnhrgkzQQbMnYLH8SIVPXJbKyiHVnfk4_Y-P6BiebR-W5aCn2Bdw6XT9HNPTbw4XlxAkGxs5DWdYKOdpk9u8upXBwAtai2wO7DJIK6_10A65ofFe6C0JRnKPDg1vScJTIfJBJqmqbSzKyMIxYl4oERJsKDWMk9ICW_ydg1p75OorxQ6dL1RLrM9GsZSoY1QuatL90nWe559S_rFTQGtfq8WKIVYMfjslG_jVLfLreg5J-UerYuYrfu2ysZHA0Myihww7WiNBq4OmbTS54ZwsZuhkYk4zIttW7nmzmceqDdTpYTmoGTDm-UMWvNh4aHqNKgXNoA8ZSosTAcKnha91H_ASJqTnS1iA7GlExqkyKonGGq1kEEvNemRzhsdZhQ0bPofCig-4iriquQZC-YU6YO3V9ImtquIObwIdjPuSlpiLg3b7PsCwJiloFAWPNL0XQBRyMeUVU0HfBeY7vTr7T5rW640YziODe_CQJmYW_vDzSgjsm8Ba20ZL2XHcJ7A-xI4NIMVUJ7HbZZwdZeZmgr0sEFcvf4eHfMCfaX8DBngu5b9fYmdti0k7FoXjiOsh90IsKk57vl3ZJ-EY-dknX1FqKIJNGEcKnW-H1DUf-GTw3qEtCt7O5tBvcp9eyCXNudIwmCWmZBzOIMKlQ94EnYGBT4Xv8YQc3eYp0QxlHo_GwsoILKVQjBuvMp9Zot9gStRw-aWwfct9w70xFC9Lf7VQ0GjYtR5s0GCQsOA6CJCXHKg7YppggN0yl-CoeiwUZvnJsQ0qv37dhCSjsAE3wdErqmiRy5GkdZUmsKEpNUMWlPa4s5OGy7qvu7PDY10SFHls_sAYBHoYe5rjkSPTB3ZSbDv0bFYtRyVFC-3xZVGsxG_oUAO8eYyL3kQuWhscr1OyHnfMAYardx48gg_K_ISSZ_0h9S1IiygeOx0vFSMVCH2mCuxxr9nByt7waD5xnhvt0QPIdTNcnU6RpxnRE0XkEwEIeiuvBBwHBau3ua2UVQkjk4HNx_TXOY9RZhhAdbHXaNbBTbfGzT3Y2BZiJP_E8PFxioiZSvUylq2lZiqqh8DDb6qalrFE6l-jyjuO97ayO2x2F62hNY_lALPiY3hrktFlNzyxzcQ=="}
+Punkte 1–4 sind in `rustir` umgesetzt. **Die Quell-`lib.rs` ist jetzt die maßgebliche Fassade für die gerenderte Library.**
+
+- Der Parser erfasst direkte `pub`-Definitionen und explizite interne Reexports, auch gruppiert, mit Alias und `#[cfg]`. Öffentliche Module und Glob-Reexports werden als nicht unterstützt gemeldet, statt still zu verschwinden.
+- Das IR transportiert die Exporte getrennt vom Abhängigkeitsgraphen. Exportziele bleiben auch ohne interne Nutzer öffentlich und werden nicht eingefaltet. Fehlende Ziele werden vor dem Ersetzen von `src/` gemeldet.
+- Der Renderer erzeugt die Reexports mit den neuen Layout-Pfaden. Bei einer Namenskollision weicht das generierte Modul aus, nicht der API-Name. Bereits öffentliche Felder, Methoden und assoziierte Konstanten exportierter Typen bleiben öffentlich; private Member werden nicht Teil der öffentlichen API.
+
+`resident` blieb unverändert. `examples/` und `tests/` bleiben außerhalb des IR; den tatsächlichen `src/`-Austausch aus Punkt 5 habe ich nicht durchgeführt.
+
+**Teststatus:** Regressionstests sind ergänzt, einschließlich eines synthetischen `src/`-Austauschs mit unverändertem Example und Integrationstest. Der verfügbare Test-Runner brach zunächst bei einer Footer-Hygieneregel ab. Den Befund habe ich behoben; einen erfolgreichen Cargo-Testlauf kann ich noch nicht bestätigen.

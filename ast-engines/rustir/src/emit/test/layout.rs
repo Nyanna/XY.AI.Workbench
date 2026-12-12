@@ -246,11 +246,18 @@ fn macros_are_not_rewritable() {
     assert_eq!(layout.rewritable("f"), Some("a::f_"));
 }
 #[test]
-fn module_names_are_queryable() {
-    let layout = layout_of(&table(&[("Foo", ObjectKind::Struct)]));
-    assert!(layout.is_module_name("foo"));
-    assert!(layout.is_module_name("a"));
-    assert!(! layout.is_module_name("Foo"));
+fn a_type_export_takes_precedence_over_a_root_layer_name() {
+    let table = table(&[("Foo", ObjectKind::Struct)]);
+    let exports = [
+        RootExport {
+            name: "a".into(),
+            target: "Foo".into(),
+            gate: None,
+        },
+    ];
+    let layout = Layout::with_exports(&table, &BTreeMap::new(), &exports);
+    assert_eq!(layout.children("") [0].name, "b");
+    assert_eq!(layout.module("Foo"), Some("b::foo"));
 }
 #[test]
 fn shared_modules_resolve_to_the_module_of_their_host() {

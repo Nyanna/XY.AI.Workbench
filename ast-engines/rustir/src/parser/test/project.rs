@@ -217,6 +217,17 @@ fn manifest_provides_package_and_dependencies() {
     assert!(project.qualifiers.contains("demo_app"));
 }
 #[test]
+fn the_configured_library_root_is_read_without_collecting_consumers() {
+    let dir = scratch("configured-root");
+    write(&dir, "Cargo.toml", "[lib]\npath = \".source/facade.rs\"\n");
+    write(&dir, ".source/facade.rs", "pub fn main() {}");
+    write(&dir, "examples/demo.rs", "fn main() {}");
+    write(&dir, "tests/demo.rs", "fn main() {}");
+    let project = parse_project(&dir).unwrap();
+    assert_eq!(project.root_exports[0].target, "main");
+    assert_eq!(project.binary_entry, None);
+}
+#[test]
 fn gates_are_recorded_per_object() {
     let dir = scratch("gates");
     write(&dir, "a.rs", "#[cfg(unix)] mod m { pub fn f() {} }\npub fn g() {}");

@@ -7,6 +7,6 @@ mod topology;
 pub use conflicts::Conflicts;
 pub use graph::dependents;
 pub use hosting::{host_tests, requires_test, Hosting, TestGroup};
-pub use model::{Manifest, Module, Object, ObjectKind, Project};
+pub use model::{Manifest, Module, Object, ObjectKind, Project, RootExport};
 pub use table::ObjectTable;
 pub use topology::{arrange, Node, Scope};

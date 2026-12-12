@@ -2,7 +2,30 @@ use super::*;
 use crate::emit::edits::apply_edits;
 fn expose(source: &str, exposure: Exposure) -> String {
     let file = syn::parse_file(source).unwrap();
-    apply_edits(source, visibility_edits(&file, &Source::new(source), exposure))
+    apply_edits(source, visibility_edits(&file, &Source::new(source), exposure, &[]))
+}
+#[test]
+fn only_existing_public_members_of_an_exported_type_stay_public() {
+    let exports = [
+        RootExport {
+            name: "Api".into(),
+            target: "Value".into(),
+            gate: None,
+        },
+    ];
+    let source = "pub struct Value { pub shown: usize, hidden: usize }";
+    let file = syn::parse_file(source).unwrap();
+    assert_eq!(
+        apply_edits(source, visibility_edits(& file, & Source::new(source),
+        Exposure::Public, & exports)),
+        "pub struct Value { pub shown: usize, pub(crate) hidden: usize }"
+    );
+    let source = "impl Value { pub const DEFAULT: usize = 0; pub fn run() {} fn hidden() {} }";
+    let file = syn::parse_file(source).unwrap();
+    assert_eq!(
+        apply_edits(source, visibility_edits(& file, & Source::new(source),
+        Exposure::Private, & exports)), source
+    );
 }
 fn crate_wide(source: &str) -> String {
     expose(source, Exposure::Crate)

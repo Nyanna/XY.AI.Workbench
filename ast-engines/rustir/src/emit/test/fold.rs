@@ -95,6 +95,19 @@ fn public_objects_stay_separate() {
     objects[1].body = "pub fn limit() {}".into();
     assert!(fold_default(& project(objects)).hosts.is_empty());
 }
+#[test]
+fn export_targets_stay_separate_without_source_visibility() {
+    let mut project = project(pair());
+    let target = fold_default(&project).hosts.keys().next().unwrap().clone();
+    project
+        .root_exports
+        .push(crate::ir::RootExport {
+            name: "Alias".into(),
+            target,
+            gate: None,
+        });
+    assert!(fold_default(& project).hosts.is_empty());
+}
 fn stays_separate(candidate: Object, gate: Option<&str>) {
     let name = candidate.name.clone();
     let user = object("run", ObjectKind::Function, "pub fn run() {}", &[&name]);
@@ -113,7 +126,14 @@ fn macros_stay_separate() {
 }
 #[test]
 fn the_entry_point_stays_separate() {
-    stays_separate(object("main", ObjectKind::Function, "fn main() {}", &[]), None);
+    let mut project = project(
+        vec![
+            object("run", ObjectKind::Function, "pub fn run() {}", & ["main"]),
+            object("main", ObjectKind::Function, "fn main() {}", & [])
+        ],
+    );
+    project.binary_entry = Some("main".into());
+    assert!(fold_default(& project).hosts.is_empty());
 }
 #[test]
 fn gated_objects_stay_separate() {

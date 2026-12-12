@@ -1,5 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet};
-use crate::ir::{arrange, host_tests, Node, ObjectKind, ObjectTable, Scope};
+use crate::ir::{arrange, host_tests, Node, ObjectKind, ObjectTable, RootExport, Scope};
 const RESERVED: &[&str] = &[
     "abstract",
     "alloc",
@@ -66,6 +66,7 @@ pub struct Layout {
     modules: BTreeMap<String, String>,
     macros: BTreeSet<String>,
     used: BTreeSet<String>,
+    root_names: BTreeSet<String>,
     children: BTreeMap<String, Vec<Child>>,
     tests: BTreeMap<String, Vec<String>>,
     hosted: BTreeSet<String>,
@@ -77,8 +78,28 @@ pub struct Child {
 }
 impl Layout {
     pub fn new(table: &ObjectTable, gates: &BTreeMap<String, String>) -> Self {
-        let hosting = host_tests(table, gates);
-        let mut layout = Self::default();
+        Self::with_exports(table, gates, &[])
+    }
+    pub fn with_exports(
+        table: &ObjectTable,
+        gates: &BTreeMap<String, String>,
+        exports: &[RootExport],
+    ) -> Self {
+        let roots = exports.iter().map(|export| export.target.as_str()).collect();
+        let hosting = host_tests(table, gates, &roots);
+        let root_names = exports
+            .iter()
+            .filter(|export| {
+                table
+                    .get(&export.target)
+                    .is_some_and(|object| object.kind.lives_in_type_namespace())
+            })
+            .map(|export| export.name.trim_start_matches("r#").to_string())
+            .collect();
+        let mut layout = Self {
+            root_names,
+            ..Self::default()
+        };
         let crowded = crowded_stems(table);
         let mut leaves = BTreeMap::new();
         for object in table
@@ -146,10 +167,25 @@ impl Layout {
         dir: &str,
         leaves: &BTreeMap<String, String>,
     ) -> Vec<Child> {
-        let width = layer_width(scope.layers.len());
+        let reserved = if dir.is_empty() { self.root_names.len() } else { 0 };
+        let mut width = layer_width(scope.layers.len());
+        if reserved > 0 {
+            while LETTERS.pow(width as u32)
+                - self
+                    .root_names
+                    .iter()
+                    .filter(|name| name.len() == width && is_layer_name(name))
+                    .count() < scope.layers.len()
+            {
+                width += 1;
+            }
+        }
+        let mut names = (0..).map(|index| layer_name(index, width));
         let mut declared = Vec::new();
-        for (index, layer) in scope.layers.iter().enumerate() {
-            let name = layer_name(index, width);
+        for layer in &scope.layers {
+            let name = names
+                .find(|name| !dir.is_empty() || !self.root_names.contains(name))
+                .expect("layer name");
             let path = join(dir, &name);
             let mut entries = Vec::new();
             for node in layer {
@@ -249,9 +285,6 @@ impl Layout {
             return None;
         }
         self.module(object)
-    }
-    pub fn is_module_name(&self, name: &str) -> bool {
-        self.used.contains(name) || is_layer_name(name)
     }
 }
 pub fn is_layer_name(name: &str) -> bool {

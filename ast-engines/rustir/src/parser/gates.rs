@@ -1,15 +1,12 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-
 use syn::{Attribute, Expr, Item, ItemMod, Lit, Meta};
-
 #[derive(Debug)]
 pub struct Declaration {
     pub file: PathBuf,
     pub targets: Vec<PathBuf>,
     pub gates: Vec<String>,
 }
-
 pub fn cfg_predicates(attrs: &[Attribute]) -> Vec<String> {
     attrs
         .iter()
@@ -18,11 +15,14 @@ pub fn cfg_predicates(attrs: &[Attribute]) -> Vec<String> {
         .map(|list| list.tokens.to_string())
         .collect()
 }
-
-pub fn declarations(file: &Path, items: &[Item], out: &mut Vec<Declaration>) {
-    walk(file, items, &[], &mut Vec::new(), out);
+pub fn declarations(
+    file: &Path,
+    items: &[Item],
+    out: &mut Vec<Declaration>,
+    crate_root: bool,
+) {
+    walk(file, items, &[], &mut Vec::new(), out, crate_root);
 }
-
 pub fn file_gates(declarations: &[Declaration]) -> BTreeMap<PathBuf, Vec<String>> {
     let mut gates: BTreeMap<PathBuf, Vec<String>> = BTreeMap::new();
     for _ in 0..=declarations.len() {
@@ -46,13 +46,13 @@ pub fn file_gates(declarations: &[Declaration]) -> BTreeMap<PathBuf, Vec<String>
     }
     gates
 }
-
 fn walk(
     file: &Path,
     items: &[Item],
     inherited: &[String],
     nest: &mut Vec<String>,
     out: &mut Vec<Declaration>,
+    crate_root: bool,
 ) {
     for item in items {
         let Item::Mod(module) = item else { continue };
@@ -61,20 +61,19 @@ fn walk(
         match &module.content {
             Some((_, inner)) => {
                 nest.push(module.ident.to_string());
-                walk(file, inner, &gates, nest, out);
+                walk(file, inner, &gates, nest, out, crate_root);
                 nest.pop();
             }
             None => {
                 out.push(Declaration {
                     file: file.to_path_buf(),
-                    targets: targets(file, nest, module),
+                    targets: targets(file, nest, module, crate_root),
                     gates,
                 })
             }
         }
     }
 }
-
 fn module_dir(file: &Path) -> PathBuf {
     let parent = file.parent().map(Path::to_path_buf).unwrap_or_default();
     match file.file_stem().and_then(|stem| stem.to_str()) {
@@ -82,9 +81,17 @@ fn module_dir(file: &Path) -> PathBuf {
         Some(stem) => parent.join(stem),
     }
 }
-
-fn targets(file: &Path, nest: &[String], module: &ItemMod) -> Vec<PathBuf> {
-    let mut base = module_dir(file);
+pub fn targets(
+    file: &Path,
+    nest: &[String],
+    module: &ItemMod,
+    crate_root: bool,
+) -> Vec<PathBuf> {
+    let mut base = if crate_root {
+        file.parent().map(Path::to_path_buf).unwrap_or_default()
+    } else {
+        module_dir(file)
+    };
     base.extend(nest);
     if let Some(path) = path_attribute(&module.attrs) {
         let dir = if nest.is_empty() {
@@ -95,9 +102,8 @@ fn targets(file: &Path, nest: &[String], module: &ItemMod) -> Vec<PathBuf> {
         return vec![dir.join(path)];
     }
     let name = module.ident.to_string();
-    vec![base.join(format!("{name}.rs")), base.join(&name).join("mod.rs")]
+    vec![base.join(format!("{name}.rs")), base.join(& name).join("mod.rs")]
 }
-
 fn path_attribute(attrs: &[Attribute]) -> Option<String> {
     attrs
         .iter()
@@ -111,7 +117,6 @@ fn path_attribute(attrs: &[Attribute]) -> Option<String> {
             }
         })
 }
-
 #[cfg(test)]
 #[path = "test/gates.rs"]
 mod tests;

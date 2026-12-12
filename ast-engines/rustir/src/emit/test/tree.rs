@@ -12,6 +12,7 @@ fn scratch(name: &str) -> PathBuf {
 }
 fn sample() -> Project {
     let mut project = Project::new(PathBuf::from("/work/demo"));
+    project.binary_entry = Some("main".into());
     let objects = [
         ("Alpha", ObjectKind::Struct, "pub struct Alpha { b: Beta }", vec!["Beta"]),
         ("Beta", ObjectKind::Struct, BETA, vec![]),
@@ -282,6 +283,28 @@ fn sources_only_requires_an_existing_manifest() {
         .join("Cargo.toml")))
     );
     assert!(! dir.join("src").exists());
+}
+#[test]
+fn missing_export_targets_are_reported_before_replacing_sources() {
+    let dir = scratch("missing-export");
+    fs::create_dir_all(dir.join("src")).unwrap();
+    fs::write(dir.join("Cargo.toml"), "[package]\nname = \"mine\"\n").unwrap();
+    fs::write(dir.join("src/lib.rs"), "fn original() {}\n").unwrap();
+    let mut project = sample();
+    project
+        .root_exports
+        .push(crate::ir::RootExport {
+            name: "Public".into(),
+            target: "Deleted".into(),
+            gate: None,
+        });
+    assert!(
+        matches!(write_sources(& project, & dir, FOLD_BELOW_LINES),
+        Err(Error::InvalidExport { .. }))
+    );
+    assert_eq!(
+        fs::read_to_string(dir.join("src/lib.rs")).unwrap(), "fn original() {}\n"
+    );
 }
 #[test]
 fn sources_only_replaces_src_and_keeps_everything_else() {

@@ -83,7 +83,7 @@ fn join_gates(predicates: &[String]) -> Option<String> {
         many => Some(format!("all({})", many.join(", "))),
     }
 }
-fn describe(item: &Item) -> Option<(String, ObjectKind)> {
+pub fn describe(item: &Item) -> Option<(String, ObjectKind)> {
     let (ident, kind) = match item {
         Item::Struct(i) => (&i.ident, ObjectKind::Struct),
         Item::Enum(i) => (&i.ident, ObjectKind::Enum),

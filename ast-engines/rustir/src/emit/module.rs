@@ -35,7 +35,7 @@ fn rewrite(
 ) -> Option<Rewritten> {
     let file = syn::parse_file(&object.body).ok()?;
     let source = Source::new(&object.body);
-    let mut edits = visibility_edits(&file, &source, exposure);
+    let mut edits = visibility_edits(&file, &source, exposure, &project.root_exports);
     let no_aliases = BTreeSet::new();
     let module_aliases = project.module_aliases.get(&object.name).unwrap_or(&no_aliases);
     edits
@@ -68,7 +68,11 @@ pub fn module_source(
     entry: bool,
 ) -> ModuleSource {
     let (header, external_bindings) = use_block(project, layout, object);
-    let exposure = exposure_of(incoming, object, entry);
+    let exposure = exposure_of(
+        incoming,
+        object,
+        entry || project.is_exported(&object.name),
+    );
     let (body, public) = match rewrite(
         project,
         layout,

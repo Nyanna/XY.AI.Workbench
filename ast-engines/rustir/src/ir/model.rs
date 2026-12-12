@@ -33,6 +33,11 @@ impl ObjectKind {
             ObjectKind::Impl => "impl",
         }
     }
+    pub fn lives_in_type_namespace(self) -> bool {
+        matches!(
+            self, Self::Struct | Self::Enum | Self::Union | Self::Trait | Self::TypeAlias
+        )
+    }
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Object {
@@ -45,7 +50,14 @@ pub struct Object {
 pub struct Manifest {
     pub package: Option<String>,
     pub edition: Option<String>,
+    pub lib_path: Option<PathBuf>,
     pub dependencies: String,
+}
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RootExport {
+    pub name: String,
+    pub target: String,
+    pub gate: Option<String>,
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Project {
@@ -58,6 +70,8 @@ pub struct Project {
     pub module_aliases: BTreeMap<String, BTreeSet<String>>,
     pub members: BTreeMap<String, String>,
     pub manifest: Manifest,
+    pub root_exports: Vec<RootExport>,
+    pub binary_entry: Option<String>,
 }
 impl Project {
     pub fn new(root: PathBuf) -> Self {
@@ -71,7 +85,12 @@ impl Project {
             module_aliases: BTreeMap::new(),
             members: BTreeMap::new(),
             manifest: Manifest::default(),
+            root_exports: Vec::new(),
+            binary_entry: None,
         }
+    }
+    pub fn is_exported(&self, name: &str) -> bool {
+        self.root_exports.iter().any(|export| export.target == name)
     }
 }
 #[cfg(test)]

@@ -1,7 +1,8 @@
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use crate::error::{Error, Result};
 use crate::ir::{Conflicts, ObjectTable, Project};
+use crate::parser::facade::{root_exports, Sources};
 use crate::parser::files::source_files;
 use crate::parser::gates::{declarations, file_gates};
 use crate::parser::manifest::read_manifest;
@@ -12,21 +13,26 @@ pub fn parse_project(root: &Path) -> Result<Project> {
     if !root.is_dir() {
         return Err(Error::NotFound(root.to_path_buf()));
     }
-    let mut parsed = Vec::new();
+    let mut project = Project::new(root.to_path_buf());
+    project.manifest = read_manifest(root)?;
+    let lib = match &project.manifest.lib_path {
+        Some(path) => Some(root.join(path)),
+        None => Some(root.join("src/lib.rs")).filter(|path| path.is_file()),
+    };
+    let main = root.join("src/main.rs");
+    let (parsed, lib) = load_sources(root, lib)?;
     let mut declared = Vec::new();
-    for file in source_files(root)? {
-        let text = fs::read_to_string(&file)?;
-        let ast = syn::parse_file(&text)
-            .map_err(|error| Error::Parse {
-                path: file.clone(),
-                message: error.to_string(),
-            })?;
-        declarations(&file, &ast.items, &mut declared);
-        parsed.push((file, text, ast));
+    for (file, (_, ast)) in &parsed {
+        declarations(
+            file,
+            &ast.items,
+            &mut declared,
+            lib.as_ref() == Some(file) || *file == main,
+        );
     }
     let mut collected = Collected::default();
     collected.file_gates = file_gates(&declared);
-    for (file, text, ast) in &parsed {
+    for (file, (text, ast)) in &parsed {
         collect_items(file, text, &ast.items, &mut collected);
     }
     let mut origins = Conflicts::new();
@@ -37,8 +43,23 @@ pub fn parse_project(root: &Path) -> Result<Project> {
     if !duplicates.is_empty() {
         return Err(Error::NameConflicts(duplicates));
     }
-    let mut project = Project::new(root.to_path_buf());
-    project.manifest = read_manifest(root)?;
+    if let Some(lib) = &lib {
+        project.root_exports = root_exports(lib, &parsed)?;
+    }
+    if parsed
+        .get(&main)
+        .is_some_and(|(_, ast)| {
+            ast.items
+                .iter()
+                .any(|item| {
+                    matches!(
+                        item, syn::Item::Fn(function) if function.sig.ident == "main"
+                    )
+                })
+        })
+    {
+        project.binary_entry = Some("main".into());
+    }
     for located in collected.objects {
         if let Some(gate) = located.gate {
             project.gates.insert(located.object.name.clone(), gate);
@@ -57,6 +78,44 @@ pub fn parse_project(root: &Path) -> Result<Project> {
     }
     project.objects.resolve_dependencies();
     Ok(project)
+}
+fn load_sources(
+    root: &Path,
+    lib: Option<PathBuf>,
+) -> Result<(Sources, Option<PathBuf>)> {
+    let mut files = source_files(root)?;
+    let lib = if let Some(lib) = lib {
+        if !lib.is_file() {
+            return Err(Error::NotFound(lib));
+        }
+        if files.contains(&lib) {
+            Some(lib)
+        } else {
+            let canonical = lib.canonicalize()?;
+            if let Some(file) = files
+                .iter()
+                .find(|file| file.canonicalize().is_ok_and(|path| path == canonical))
+            {
+                Some(file.clone())
+            } else {
+                files.push(lib.clone());
+                Some(lib)
+            }
+        }
+    } else {
+        None
+    };
+    let mut parsed = Sources::new();
+    for file in files {
+        let text = fs::read_to_string(&file)?;
+        let ast = syn::parse_file(&text)
+            .map_err(|error| Error::Parse {
+                path: file.clone(),
+                message: error.to_string(),
+            })?;
+        parsed.insert(file, (text, ast));
+    }
+    Ok((parsed, lib))
 }
 fn root_module(root: &Path) -> Option<String> {
     let name = root.file_name()?.to_str()?;

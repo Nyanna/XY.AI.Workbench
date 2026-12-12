@@ -6,12 +6,14 @@ use crate::emit::fold::fold_small;
 use crate::emit::layout::Layout;
 use crate::emit::module::{module_source, test_declarations};
 use crate::emit::root::{
-    cargo_source, lib_source, main_source, package_name, Declared, GENERATED_MARK,
+    cargo_source, invalid_export, lib_source, main_source, package_name, Declared,
+    GENERATED_MARK,
 };
 use crate::error::{Error, Result};
 use crate::ir::{dependents, ObjectKind, Project};
 use crate::emit::assemble::assemble;
 pub fn write_crate(project: &Project, target: &Path, fold_below: usize) -> Result<()> {
+    validate_exports(project)?;
     prepare_target(target)?;
     let package = package_name(project);
     let entry = write_modules(project, &target.join("src"), fold_below)?;
@@ -23,6 +25,7 @@ pub fn write_crate(project: &Project, target: &Path, fold_below: usize) -> Resul
     Ok(())
 }
 pub fn write_sources(project: &Project, target: &Path, fold_below: usize) -> Result<()> {
+    validate_exports(project)?;
     let manifest = target.join("Cargo.toml");
     if !manifest.is_file() {
         return Err(Error::NotFound(manifest));
@@ -32,6 +35,21 @@ pub fn write_sources(project: &Project, target: &Path, fold_below: usize) -> Res
         fs::remove_dir_all(&src)?;
     }
     write_modules(project, &src, fold_below)?;
+    Ok(())
+}
+fn validate_exports(project: &Project) -> Result<()> {
+    for export in &project.root_exports {
+        let supported = project
+            .objects
+            .get(&export.target)
+            .is_some_and(|object| {
+                !matches!(object.kind, ObjectKind::Macro | ObjectKind::Impl)
+                    && !project.members.contains_key(&object.name)
+            });
+        if !supported {
+            return Err(invalid_export(export));
+        }
+    }
     Ok(())
 }
 fn module_file(src: &Path, module: &str) -> PathBuf {
@@ -126,7 +144,11 @@ fn write_modules(
     let assembled = assemble(project);
     let folded = fold_small(&assembled, fold_below);
     let project = &folded.project;
-    let mut layout = Layout::new(&project.objects, &project.gates);
+    let mut layout = if project.root_exports.is_empty() {
+        Layout::new(&project.objects, &project.gates)
+    } else {
+        Layout::with_exports(&project.objects, &project.gates, &project.root_exports)
+    };
     for (object, host) in &folded.hosts {
         layout.share_module(object, host);
     }
@@ -138,7 +160,7 @@ fn write_modules(
         let Some(module) = layout.module(&object.name) else {
             continue;
         };
-        let is_entry = object.name == "main" && object.kind == ObjectKind::Function;
+        let is_entry = project.binary_entry.as_deref() == Some(object.name.as_str());
         let rendered = module_source(project, &layout, &incoming, object, is_entry);
         if layout.is_hosted(&object.name) {
             write_file(&hosted_file(src, module), &rendered.text)?;
@@ -157,9 +179,8 @@ fn write_modules(
         declared
             .push(Declared {
                 name: object.name.clone(),
-                module: module.to_string(),
                 kind: object.kind,
-                public: rendered.public,
+                public: is_entry && rendered.public,
                 gate: project.gates.get(&object.name).cloned(),
             });
     }
@@ -168,7 +189,7 @@ fn write_modules(
         .map(|item| (item.name.as_str(), item))
         .collect();
     let (modules, _) = write_directory(&layout, &by_name, "", src, true)?;
-    fs::write(src.join("lib.rs"), lib_source(&modules, &declared, &layout))?;
+    fs::write(src.join("lib.rs"), lib_source(&modules, project, &layout)?)?;
     Ok(entry)
 }
 fn prepare_target(target: &Path) -> Result<()> {

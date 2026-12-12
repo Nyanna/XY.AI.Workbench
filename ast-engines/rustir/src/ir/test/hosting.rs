@@ -52,7 +52,7 @@ fn a_test_forms_a_group_with_the_objects_it_uses() {
             ),
         ],
     );
-    let hosting = host_tests(&table, &BTreeMap::new());
+    let hosting = host_tests(&table, &BTreeMap::new(), &BTreeSet::new());
     assert_eq!(hosting.groups.len(), 1);
     let group = group_of(&hosting, "parses_input").unwrap();
     assert_eq!(group.uses, names(& ["parse"]));
@@ -68,7 +68,7 @@ fn tests_using_the_same_object_stay_in_separate_groups() {
             ("two", ObjectKind::Function, "#[test]\nfn two() {}", &["Base"]),
         ],
     );
-    let hosting = host_tests(&table, &BTreeMap::new());
+    let hosting = host_tests(&table, &BTreeMap::new(), &BTreeSet::new());
     assert_eq!(hosting.groups.len(), 2);
     assert_ne!(group_of(& hosting, "one"), group_of(& hosting, "two"));
 }
@@ -81,7 +81,7 @@ fn unrelated_dependencies_stay_unlinked() {
             ("t", ObjectKind::Function, "#[test]\nfn t() {}", &["A", "B"]),
         ],
     );
-    let hosting = host_tests(&table, &BTreeMap::new());
+    let hosting = host_tests(&table, &BTreeMap::new(), &BTreeSet::new());
     assert_eq!(group_of(& hosting, "t").unwrap().uses, names(& ["A", "B"]));
     assert!(hosting.edges["A"].is_empty());
     assert!(hosting.edges["B"].is_empty());
@@ -97,7 +97,7 @@ fn helpers_and_their_users_form_one_group() {
             ("two", ObjectKind::Function, "#[test]\nfn two() {}", &["helper", "B"]),
         ],
     );
-    let hosting = host_tests(&table, &gates(&[("helper", "test")]));
+    let hosting = host_tests(&table, &gates(&[("helper", "test")]), &BTreeSet::new());
     assert_eq!(hosting.groups.len(), 1);
     let group = group_of(&hosting, "one").unwrap();
     assert_eq!(group.tests, names(& ["helper", "one", "two"]));
@@ -111,7 +111,7 @@ fn gated_objects_used_by_regular_code_are_not_tests() {
             ("gated", ObjectKind::Function, "fn gated() {}", &[]),
         ],
     );
-    let hosting = host_tests(&table, &gates(&[("gated", "test")]));
+    let hosting = host_tests(&table, &gates(&[("gated", "test")]), &BTreeSet::new());
     assert!(hosting.groups.is_empty());
     assert!(hosting.edges.contains_key("gated"));
 }
@@ -120,7 +120,7 @@ fn tests_without_dependencies_still_form_a_group() {
     let table = table(
         &[("lonely", ObjectKind::Function, "#[test]\nfn lonely() {}", &[])],
     );
-    let hosting = host_tests(&table, &BTreeMap::new());
+    let hosting = host_tests(&table, &BTreeMap::new(), &BTreeSet::new());
     assert!(group_of(& hosting, "lonely").unwrap().uses.is_empty());
     assert!(! hosting.edges.contains_key("lonely"));
 }
@@ -133,7 +133,7 @@ fn macro_uses_are_recorded_without_linking_them_to_other_objects() {
             ("t", ObjectKind::Function, "#[test]\nfn t() {}", &["shout", "run"]),
         ],
     );
-    let hosting = host_tests(&table, &BTreeMap::new());
+    let hosting = host_tests(&table, &BTreeMap::new(), &BTreeSet::new());
     assert_eq!(group_of(& hosting, "t").unwrap().uses, names(& ["run", "shout"]));
     assert!(hosting.edges["run"].is_empty());
 }

@@ -25,12 +25,15 @@ fn skips_target_and_hidden_directories_but_keeps_test_directories() {
     touch(&dir.join("keep.rs"));
     touch(&dir.join("test/x.rs"));
     touch(&dir.join("tests/x.rs"));
+    touch(&dir.join("examples/demo.rs"));
+    touch(&dir.join("src/tests/x.rs"));
     touch(&dir.join("target/x.rs"));
     touch(&dir.join(".git/x.rs"));
     let mut files = source_files(&dir).unwrap();
     files.sort();
     assert_eq!(
-        files, vec![dir.join("keep.rs"), dir.join("test/x.rs"), dir.join("tests/x.rs")]
+        files, vec![dir.join("keep.rs"), dir.join("src/tests/x.rs"), dir
+        .join("test/x.rs")]
     );
 }
 #[test]

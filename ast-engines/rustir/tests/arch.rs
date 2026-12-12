@@ -37,7 +37,7 @@ fn demo_project(dir: &Path) {
         ),
         (
             "src/lib.rs",
-            "#[macro_use]\nmod macros;\nmod base;\nmod helper;\nmod mid;\npub mod top;\n",
+            "#[macro_use]\nmod macros;\nmod base;\nmod helper;\nmod mid;\nmod top;\npub use crate::top::top;\n",
         ),
         (
             "src/macros.rs",
@@ -55,7 +55,7 @@ fn demo_project(dir: &Path) {
         ),
         (
             "src/main.rs",
-            "use arch_demo::top::top;\n\nfn main() {\n    println!(\"{}\", top());\n}\n",
+            "use arch_demo::top;\n\nfn main() {\n    println!(\"{}\", top());\n}\n",
         ),
     ];
     for (relative, text) in files {

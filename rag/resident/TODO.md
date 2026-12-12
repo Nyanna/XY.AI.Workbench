@@ -1,8 +1,3 @@
-- IR converter fixup: offentliche schnittstelle pubcrate irgendwo sicher für IR configurieren
-ast tool returs kontrolliere new id nur bei new id wen ungleich
-footer testlauf und reaktion check
-arch fehlermeldung und anweisungen checken
-
 Cleanup:
 - Methoden per script finden die nur von tests und nicht im code aufgerufen werden
 - profiling läuft wohl nicht der profile, schnelle profilierung probieren

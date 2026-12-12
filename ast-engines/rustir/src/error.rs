@@ -14,6 +14,7 @@ pub enum Error {
     Parse { path: PathBuf, message: String },
     NameConflicts(Vec<NameConflict>),
     TargetNotEmpty(PathBuf),
+    InvalidExport { name: String, target: String },
 }
 pub type Result<T> = std::result::Result<T, Error>;
 impl fmt::Display for Error {
@@ -27,6 +28,12 @@ impl fmt::Display for Error {
             }
             Error::NameConflicts(conflicts) => {
                 write!(f, "{} name conflict(s), see {CONFLICTS_FILE}", conflicts.len())
+            }
+            Error::InvalidExport { name, target } => {
+                write!(
+                    f,
+                    "cannot render root export `{name}`: target `{target}` is missing or unsupported"
+                )
             }
             Error::TargetNotEmpty(path) => {
                 write!(f, "target directory is not empty: {}", path.display())

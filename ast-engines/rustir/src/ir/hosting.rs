@@ -69,10 +69,14 @@ fn test_objects(
     table: &ObjectTable,
     gates: &BTreeMap<String, String>,
     users: &BTreeMap<String, BTreeSet<String>>,
+    roots: &BTreeSet<&str>,
 ) -> BTreeSet<String> {
     let mut tests: BTreeSet<String> = table
         .iter()
-        .filter(|object| is_test(object, gates.get(&object.name)))
+        .filter(|object| {
+            !roots.contains(object.name.as_str())
+                && is_test(object, gates.get(&object.name))
+        })
         .map(|object| object.name.clone())
         .collect();
     loop {
@@ -125,10 +129,14 @@ fn test_groups(
     }
     groups
 }
-pub fn host_tests(table: &ObjectTable, gates: &BTreeMap<String, String>) -> Hosting {
+pub fn host_tests(
+    table: &ObjectTable,
+    gates: &BTreeMap<String, String>,
+    roots: &BTreeSet<&str>,
+) -> Hosting {
     let mut edges = internal_edges(table);
     let users = dependents(table);
-    let tests = test_objects(table, gates, &users);
+    let tests = test_objects(table, gates, &users, roots);
     let groups = test_groups(&tests, &edges)
         .into_iter()
         .map(|group| {

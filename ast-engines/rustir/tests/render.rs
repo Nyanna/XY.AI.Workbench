@@ -68,7 +68,7 @@ fn demo_project(dir: &Path) {
     write(
         dir,
         "src/lib.rs",
-        "pub mod model;\npub mod shapes;\nmod util;\n#[macro_use]\nmod macros;\npub use model::Shape;\n",
+        "mod model;\nmod shapes;\nmod util;\n#[macro_use]\nmod macros;\npub use model::Shape;\npub use shapes::{describe, Kind};\n",
     );
     write(
         dir,
@@ -93,7 +93,7 @@ fn demo_project(dir: &Path) {
     write(
         dir,
         "src/main.rs",
-        "use demo_app::shapes::describe;\nuse demo_app::Shape;\n\nfn main() {\n    let shape = Shape::new(\"tri\", 3);\n    println!(\"{}\", describe(&shape));\n    println!(\"{}\", demo_app::shapes::Kind::Square as u8);\n}\n",
+        "use demo_app::describe;\nuse demo_app::Shape;\n\nfn main() {\n    let shape = Shape::new(\"tri\", 3);\n    println!(\"{}\", describe(&shape));\n    println!(\"{}\", demo_app::Kind::Square as u8);\n}\n",
     );
 }
 #[test]
@@ -106,6 +106,41 @@ fn rendered_demo_project_compiles_and_behaves_like_the_original() {
     let stderr = String::from_utf8_lossy(&run.stderr).into_owned();
     assert!(run.status.success(), "generated crate failed: {stderr}");
     assert_eq!(String::from_utf8(run.stdout).unwrap(), "tri:3 total=6\n1\n");
+}
+#[test]
+fn replacing_sources_preserves_the_facade_for_cargo_consumers() {
+    let fixture = fresh("facade");
+    let manifest = "[package]\nname = \"facade-fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n[lib]\nname = \"facade_api\"\npath = \"src/lib.rs\"\n";
+    write(&fixture, "Cargo.toml", manifest);
+    write(
+        &fixture,
+        "src/lib.rs",
+        "mod inner; pub use crate::inner::{Value as a, Value as PublicValue}; #[cfg(any())] pub fn unavailable() {} pub fn direct() -> u32 { 3 }",
+    );
+    write(
+        &fixture,
+        "src/inner.rs",
+        "pub struct Value { pub number: u32 } impl Value { pub const DEFAULT: u32 = 7; pub fn new() -> Self { Self { number: Self::DEFAULT } } }",
+    );
+    let example = "use facade_api::{a, direct}; fn main() { assert_eq!(a::new().number + direct(), 10); }";
+    let test = "use facade_api::PublicValue; #[test] fn value() { assert_eq!(PublicValue::new().number, PublicValue::DEFAULT); }";
+    write(&fixture, "examples/demo.rs", example);
+    write(&fixture, "tests/consumer.rs", test);
+    let path = fixture.to_str().unwrap();
+    let render = rustir(&["render", path, "--out", path, "--sources-only"]);
+    assert!(render.status.success(), "{}", String::from_utf8_lossy(& render.stderr));
+    assert!(! fixture.join("src/main.rs").exists());
+    for (name, original) in [
+        ("Cargo.toml", manifest),
+        ("examples/demo.rs", example),
+        ("tests/consumer.rs", test),
+    ] {
+        assert_eq!(fs::read_to_string(fixture.join(name)).unwrap(), original);
+    }
+    for args in [["run", "--example", "demo"], ["test", "--test", "consumer"]] {
+        let output = cargo(&args, &fixture);
+        assert!(output.status.success(), "{}", String::from_utf8_lossy(& output.stderr));
+    }
 }
 #[test]
 fn rendering_twice_into_the_same_directory_is_stable() {

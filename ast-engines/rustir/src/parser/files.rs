@@ -3,16 +3,21 @@ use std::path::{Path, PathBuf};
 use crate::error::Result;
 pub fn source_files(root: &Path) -> Result<Vec<PathBuf>> {
     let mut files = Vec::new();
-    walk_dir(root, &mut files)?;
+    walk_dir(root, root, &mut files)?;
     files.sort();
     Ok(files)
 }
-fn walk_dir(dir: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
+fn walk_dir(dir: &Path, root: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
     for entry in fs::read_dir(dir)? {
         let path = entry?.path();
         if path.is_dir() {
-            if !is_skipped_dir(&path) {
-                walk_dir(&path, out)?;
+            let consumer = dir == root
+                && matches!(
+                    path.file_name().and_then(| name | name.to_str()), Some("examples" |
+                    "tests" | "benches")
+                );
+            if !consumer && !is_skipped_dir(&path) {
+                walk_dir(&path, root, out)?;
             }
         } else if path.extension().is_some_and(|extension| extension == "rs") {
             out.push(path);

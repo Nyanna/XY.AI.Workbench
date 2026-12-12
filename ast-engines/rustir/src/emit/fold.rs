@@ -27,7 +27,12 @@ fn is_private_item(body: &str) -> bool {
 fn direct_hosts(project: &Project, below: usize) -> BTreeMap<String, String> {
     let table = &project.objects;
     let users = dependents(table);
-    let tests: BTreeSet<String> = host_tests(table, &project.gates)
+    let roots = project
+        .root_exports
+        .iter()
+        .map(|export| export.target.as_str())
+        .collect();
+    let tests: BTreeSet<String> = host_tests(table, &project.gates, &roots)
         .groups
         .into_iter()
         .flat_map(|group| group.tests)
@@ -40,9 +45,10 @@ fn direct_hosts(project: &Project, below: usize) -> BTreeMap<String, String> {
     let foldable = |object: &Object| {
         object.kind != ObjectKind::Macro && object.kind != ObjectKind::Impl
             && !project.members.contains_key(&object.name)
-            && !(object.kind == ObjectKind::Function && object.name == "main")
+            && project.binary_entry.as_deref() != Some(object.name.as_str())
             && object.body.lines().count() < below && !tests.contains(&object.name)
             && !targets.contains(object.name.as_str())
+            && !project.is_exported(&object.name)
             && !project.gates.contains_key(&object.name)
             && !project.aliases.contains_key(&object.name)
             && !project.module_aliases.contains_key(&object.name)
