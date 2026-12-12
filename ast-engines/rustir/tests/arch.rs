@@ -334,3 +334,44 @@ fn rendering_twice_produces_identical_trees() {
         );
     }
 }
+#[test]
+fn cfg_gates_stay_stable_when_rendered_output_is_rendered_again() {
+    let dir = fresh("cfg-roundtrip");
+    let mut input = dir.join("original");
+    write(
+        &input,
+        "Cargo.toml",
+        "[package]\nname = \"cfg-roundtrip\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+    );
+    write(
+        &input,
+        "src/lib.rs",
+        "#[cfg(target_os = \"linux\")]\nmod platform;\n\n#[cfg(unix)]\npub use crate::platform::run;\n",
+    );
+    write(&input, "src/platform.rs", "#[cfg(target_os = \"linux\")]\npub fn run() {}\n");
+    let mut outputs = Vec::new();
+    for pass in 0..3 {
+        let output = dir.join(format!("pass-{pass}"));
+        let result = rustir(
+            &["render", input.to_str().unwrap(), "--out", output.to_str().unwrap()],
+        );
+        assert!(result.status.success(), "{}", String::from_utf8_lossy(& result.stderr));
+        let src = output.join("src");
+        let files: Vec<_> = relative_files(&src)
+            .into_iter()
+            .map(|name| (name.clone(), fs::read_to_string(src.join(name)).unwrap()))
+            .collect();
+        outputs.push(files);
+        input = output;
+    }
+    assert_eq!(outputs[0], outputs[1]);
+    assert_eq!(outputs[1], outputs[2]);
+    assert!(
+        outputs[0].iter().any(| (_, text) | text
+        .contains("#[cfg(target_os = \"linux\")]\npub(crate) mod run;"))
+    );
+    assert!(
+        outputs[0].iter().any(| (name, text) | name == "lib.rs" && text
+        .contains("#[cfg(all(target_os = \"linux\", unix))]\npub use "))
+    );
+}

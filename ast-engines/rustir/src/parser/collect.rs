@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-use crate::ir::{Object, ObjectKind};
+use crate::ir::{conjoin, Object, ObjectKind};
 use crate::parser::gates::cfg_predicates;
 use syn::spanned::Spanned;
 use syn::{Attribute, ImplItem, Item, ItemImpl, Type};
@@ -69,18 +69,11 @@ fn collect_scoped(
                                 dependencies: names.into_iter().collect(),
                             },
                             file: file.to_path_buf(),
-                            gate: join_gates(&gates),
+                            gate: conjoin(gates.iter().map(String::as_str)),
                         });
                 }
             }
         }
-    }
-}
-fn join_gates(predicates: &[String]) -> Option<String> {
-    match predicates {
-        [] => None,
-        [only] => Some(only.clone()),
-        many => Some(format!("all({})", many.join(", "))),
     }
 }
 pub fn describe(item: &Item) -> Option<(String, ObjectKind)> {
@@ -140,7 +133,7 @@ fn collect_impl(
                     dependencies: header_names(block).into_iter().collect(),
                 },
                 file: file.to_path_buf(),
-                gate: join_gates(gates),
+                gate: conjoin(gates.iter().map(String::as_str)),
             });
     }
     let target = impl_target(block);
@@ -154,7 +147,7 @@ fn collect_impl(
         let mut member_gates = gates.to_vec();
         member_gates.extend(cfg_predicates(member_attributes(item)));
         let text = span_text(source, item.span());
-        let gate = join_gates(&member_gates);
+        let gate = conjoin(member_gates.iter().map(String::as_str));
         let alternative = out
             .objects
             .iter_mut()
