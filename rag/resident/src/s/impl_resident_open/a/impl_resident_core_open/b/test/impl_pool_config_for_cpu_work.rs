@@ -1,0 +1,2 @@
+#[path = "impl_pool_config_for_cpu_work/cpu_work_defaults_to_available_logical_cpus_minus_one.rs"]
+pub(crate) mod cpu_work_defaults_to_available_logical_cpus_minus_one;

@@ -134,8 +134,8 @@ impl ResidentCore {
                     min_workers: workers,
                     max_workers: Some(workers),
                 });
-        } else if cfg.devices == DeviceSelection::Dual {
-            builder = builder.workers(PoolConfig::for_dual());
+        } else if matches!(cfg.devices, DeviceSelection::CpuOnly | DeviceSelection::Dual) {
+            builder = builder.workers(PoolConfig::for_cpu_work());
         }
         let engine = builder
             .start()
