@@ -1,0 +1,40 @@
+# Handoff: apply calibrated similarity profiles in Resident
+
+## Goal
+
+Connect Resident’s existing calibration machinery to production **similarity scoring**. A caller supplies a precision wish; the subengine that executes the scoring operation selects the closest eligible profile from its own measurements and runs the configuration that was measured. Reopening Resident with a valid record must not rerun calibration.
+
+Follow the architecture in `docs/abstract.md`: lanes pull work from the existing queues, the executing subengine owns profile selection, and models, indexes, and kernels remain lazily loaded. Calibration must not influence queue eligibility, CPU/GPU load balancing, or retrieval relevance. This is an implementation task, not a request for another manual benchmark or a persistent service.
+
+## Starting point
+
+The turn-on run in `10_results.md` used CPU FP32 encoding, GPU FP16 encoding on the GTX 1660 SUPER, FP16 document storage, and FP32 score accumulation. The example requested `Precision::MOST_PRECISE`, but those settings were fixed; the run did not demonstrate calibrated dispatch.
+
+Trace `Resident::open` through CPU/GPU setup, factories, and runners. `resident_gpu_setup` currently supplies empty `encoder_dtypes` and `profiles`. The GPU scorer can fall back to the index dtype, and selecting a profile does not change execution if all eligible profiles resolve to the same kernel and settings. The CPU `IndexStore` candidate path ignores the scoring wish. The CPU calibration entry point returns a report without applying it; GPU capability detection is not calibration.
+
+Reuse `run_calibration`, `CalibrationBackend`/`MeasureBackend`, `CalibrationStore`, `Fingerprint`, `CalibrationRecord`, `PrecisionProfile`, and `ProfileSelector`.
+
+## Implement
+
+1. **Resolve records without defeating lazy loading.** Resolve cached calibration once per enabled subengine/device and model, using metadata available at open. If applicability depends on metadata available only at lazy activation, finish validation there and cache the result for that execution context. Do not load models, indexes, or kernels just to check the cache, or resolve records again on each search. Verify the measured device, model, execution path, and any layout or workload assumptions that affect applicability. Extend the existing fingerprint only where incompatible configurations would otherwise be indistinguishable; keep calibration metadata out of the index contract.
+
+2. **Make missing and stale behavior explicit.** Inspect `CalibrationStore::resolve` before wiring it in: a matching record is returned without measurement, the missing branch can return a conservative fallback or a calibration-command outcome, and the stale branch currently attempts to queue recalibration. The abstract permits starting with stale results; stale does not mean compatible. Reuse an older result only if its applicability can still be established, report it as stale, and never apply an incompatible record. For missing, unreadable, incompatible, or unusable records, use the policy’s most precise supported default, reported as **uncalibrated**, or return an actionable error. An ordinary open or timed search must not start a measurement job. Provide an explicit, bounded calibration path that measures the production configurations and saves through the existing store. If the no-measurement path requires changing the resolver’s contract, raise that question before changing it; do not silently alter the behavior of other callers.
+
+3. **Select measured configurations inside the executing subengine.** Keep the existing public `Precision` type and its `0..255` representation of the abstract’s normalized scale. `FASTEST` through `MOST_PRECISE` expresses a relative wish, not a dtype, an error bound, or an accuracy level comparable across devices. Before calling `ProfileSelector`, filter to measured configurations that the actual device and runner can execute for this operation, index layout, and workload, and that meet any hard calibration tolerance. Select the nearest remaining position; ties prefer the more precise position. A wish never overrides a hard tolerance. If only one configuration is eligible, report it honestly and use it for all wishes. Do not turn capability flags, aliases of the same execution path, or defaults into additional measured profiles.
+
+4. **Bind the selection to production scoring.** Carry the wish to the CPU candidate scorer and GPU runner, including when either subengine may claim the work in dual mode. Bind the selected configuration to the concrete registered kernel and runner settings that execute it. If that path cannot run, use a supported, explicitly reported fallback or return an error; do not execute a substitute and report a calibrated hit. Keep query and document encoding, ingest batching, document dtype, and model/index compatibility unchanged. Do not use the scoring wish to select ingest or storage settings. Reading FP16 documents into a wider type cannot recover bits lost at storage time. Any calibrated encoder or batching work is a separate follow-up; agree on its wish contract before changing the API.
+
+5. **Expose the wish, not profile internals.** Let callers exercise different wishes through the existing façade and add an optional `--precision <0..255>` to the existing search example without changing its default. Diagnostics should identify the requested level, executing device, scoring stage, effective profile position or fallback reason, and the settings actually used. Keep profile types and selection inside the subengines. Tests must observe actual dispatch or structured execution data; logs alone do not prove execution.
+
+## Acceptance
+
+- Deterministic tests supply two distinguishable measured configurations to the production selection and dispatch path. Verify that `FASTEST` and `MOST_PRECISE` execute different configurations when both are eligible. Cover a tie, an incompatible configuration, and a configuration over a hard tolerance. Verify that a single eligible configuration is reported as one, with no manufactured alternative.
+- A valid stored record is reused without calling the measurement backend. Missing, stale, and unsupported records follow the stated policy without starting measurement on ordinary open. Incompatible records never appear as calibrated execution; any allowed compatible stale use is distinguishable from a fresh hit. Explicit calibration saves a record that the next open reuses.
+- Verify CPU-only, GPU-only, and dual search. Use `DeviceStats` as device-execution evidence and dispatch observations as configuration evidence. In dual mode, the reported selection belongs to the subengine that actually scored. GPU-only may tokenize on CPU but must not fall back implicitly to CPU scoring. Compare scorer variants using the same query vector and index snapshot, checking numerical bounds rather than bitwise agreement or relevance.
+- Run the existing tests from `/home/user/xyan/xy.ai.workbench/rag/resident` with `CARGO_TARGET_DIR=./.bin CUDA_HOME=/usr/local/cuda-13.3`. Use `./model/multilingual-e5-small` for local model verification and verify the `sm_75` path if the GTX 1660 SUPER is available. Report what ran, what passed, and which paths were unavailable. Do not invent measurements.
+
+## Constraints
+
+Keep project text and new code in English. No new crates or Cargo features without asking. Respect module layout, dependency direction, and existing execution contracts. Keep `lib.rs` limited to declarations and re-exports; do not expose device internals. Raise any necessary public or internal contract change before implementing it. Do not change chunking, ranking, candidate generation, multi-vector retrieval, or serving. Numerical calibration governs the speed–accuracy trade-off of an operation, not retrieval quality or agent navigability.
+
+[include](/home/user/xyan/xy.ai.workbench/rag/resident/project/index.md)

@@ -1,3 +1,4 @@
+- prüfe warum pub(crate) in lib.rs entfernt wurden
 - profiling läuft wohl nicht der profile, schnelle profilierung probieren
 - step 10b ausführen und prüfen
 	- indizierung optimieren mit weniger genauigkeit
@@ -12,5 +13,3 @@ IR-Graph based Coding ideas:
 - dependencies Abhängigkeit limitieren: ausgehend begrenzt, eingehend beliebig pro funktion/objekt
 - Aggregieren: wenn konstante in methode alleinig verwendet, dann zur Methode/Objekt ausgeben
 - IR Graph als server mit live updates und AST rendering
-
-!hrv uhr bestellen
