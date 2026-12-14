@@ -6,7 +6,7 @@ use std::result::Result;
 impl Resident {
     /// Stops the engine, then saves every open index. Dropping a `Resident` stops the engine
     /// without saving.
-    fn shutdown(self) -> Result<(), ResidentError> {
+    pub fn shutdown(self) -> Result<(), ResidentError> {
         self.core.shutdown()
     }
 }

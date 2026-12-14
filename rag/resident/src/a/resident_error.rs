@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use std::string::String;
 
 #[derive(Debug)]
-pub(crate) enum ResidentError {
+pub enum ResidentError {
     Config(String),
     Io { path: PathBuf, source: io::Error },
     Model(String),

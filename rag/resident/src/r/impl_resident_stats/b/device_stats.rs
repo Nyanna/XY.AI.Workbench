@@ -7,7 +7,7 @@ use std::default::Default;
 use std::vec::Vec;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub(crate) struct DeviceStats {
+pub struct DeviceStats {
     /// Executed operation count per device and operation class.
-    pub(crate) ops: Vec<(DeviceClass, OpClass, u64)>,
+    pub ops: Vec<(DeviceClass, OpClass, u64)>,
 }

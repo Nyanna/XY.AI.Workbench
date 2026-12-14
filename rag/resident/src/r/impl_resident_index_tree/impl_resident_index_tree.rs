@@ -36,7 +36,7 @@ use tokenizers::Tokenizer;
 impl Resident {
     /// Writes passage embeddings to an open index. Reported writes are in the overlay until
     /// `save` or `shutdown`. An observed task failure stops new submissions but does not roll back writes.
-    pub(crate) fn index_tree(
+    pub fn index_tree(
         &self,
         index: &str,
         root: &Path,

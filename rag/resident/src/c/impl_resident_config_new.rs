@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use std::vec::Vec;
 
 impl ResidentConfig {
-    pub(crate) fn new(model_dir: impl Into<PathBuf>, index_dir: impl Into<PathBuf>) -> Self {
+    pub fn new(model_dir: impl Into<PathBuf>, index_dir: impl Into<PathBuf>) -> Self {
         Self {
             model_dir: model_dir.into(),
             index_dir: index_dir.into(),

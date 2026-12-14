@@ -8,7 +8,7 @@ use std::sync::atomic::AtomicU64;
 
 impl Resident {
     /// Opens every listed and every stored index and starts the engine on the selected devices.
-    pub(crate) fn open(config: ResidentConfig) -> Result<Resident, ResidentError> {
+    pub fn open(config: ResidentConfig) -> Result<Resident, ResidentError> {
         let core = ResidentCore::open(&config)?;
         Ok(Resident {
             config,

@@ -21,3 +21,16 @@ pub(crate) mod p;
 pub(crate) mod q;
 pub(crate) mod r;
 pub(crate) mod s;
+
+pub use a::chunking_config::ChunkingConfig;
+pub use a::device_class::DeviceClass;
+pub use a::device_selection::DeviceSelection;
+pub use a::precision::Precision;
+pub use a::resident_error::ResidentError;
+pub use a::tree_filter::TreeFilter;
+pub use b::resident_config::ResidentConfig;
+pub use q::resident::Resident;
+pub use r::impl_resident_index_tree::a::index_report::IndexReport;
+pub use r::impl_resident_search::a::search_hit::SearchHit;
+pub use r::impl_resident_stats::a::op_class::OpClass;
+pub use r::impl_resident_stats::b::device_stats::DeviceStats;

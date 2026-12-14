@@ -5,7 +5,7 @@ use std::default::Default;
 use std::marker::Copy;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
-pub(crate) enum DeviceSelection {
+pub enum DeviceSelection {
     CpuOnly,
     GpuOnly,
     /// CPU plus every detected GPU.
