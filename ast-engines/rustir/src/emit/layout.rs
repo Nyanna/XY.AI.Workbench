@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 use crate::ir::{arrange, host_tests, Node, ObjectKind, ObjectTable, RootExport, Scope};
+use crate::ir::ObjectKind::Macro;
 const RESERVED: &[&str] = &[
     "abstract",
     "alloc",
@@ -111,7 +112,7 @@ impl Layout {
             let module = layout
                 .claim_module(object.name.as_str(), object.kind, &crowded);
             leaves.insert(object.name.clone(), module);
-            if object.kind == ObjectKind::Macro {
+            if object.kind == Macro {
                 layout.macros.insert(object.name.clone());
             }
         }

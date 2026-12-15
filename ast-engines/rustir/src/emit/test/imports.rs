@@ -1,6 +1,7 @@
 use super::*;
 use crate::ir::ObjectKind;
 use std::path::PathBuf;
+use crate::ir::ObjectKind::Struct;
 fn object(name: &str, kind: ObjectKind, dependencies: &[&str]) -> Object {
     Object {
         name: name.into(),
@@ -144,7 +145,7 @@ fn aliases_import_their_target_under_the_alias() {
 }
 #[test]
 fn aliased_targets_keep_the_plain_import_when_the_body_names_them() {
-    let mut alpha = object("Alpha", ObjectKind::Struct, &["Beta"]);
+    let mut alpha = object("Alpha", Struct, &["Beta"]);
     alpha.body = "fn x(_: Beta, _: Class) {}".to_string();
     let mut project = project(vec![alpha, object("Beta", ObjectKind::Struct, & [])]);
     with_alias(&mut project, "Alpha", "Class", "Beta");

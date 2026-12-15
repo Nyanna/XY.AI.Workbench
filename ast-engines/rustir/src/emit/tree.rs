@@ -1,5 +1,4 @@
 use std::collections::BTreeMap;
-use std::fs;
 use std::path::{Path, PathBuf};
 use crate::emit::declare::{module_declarations, Declaration};
 use crate::emit::fold::fold_small;
@@ -9,34 +8,37 @@ use crate::emit::root::{
     cargo_source, invalid_export, lib_source, main_source, package_name, Declared,
     GENERATED_MARK,
 };
-use crate::error::{Error, Result};
+use crate::error::Result;
 use crate::ir::{dependents, test_only_dependencies, ObjectKind, Project};
 use crate::emit::assemble::assemble;
+use crate::error::Error::{NotFound, TargetNotEmpty};
+use crate::ir::ObjectKind::Macro;
+use std::fs::{create_dir_all, read_dir, read_to_string, remove_dir_all, write};
 pub fn write_crate(project: &Project, target: &Path, fold_below: usize) -> Result<()> {
     validate_exports(project)?;
     prepare_target(target)?;
     let package = package_name(project);
     let (entry, report) = write_modules(project, &target.join("src"), fold_below)?;
     if let Some(module) = &entry {
-        fs::write(target.join("src/main.rs"), main_source(&package, module))?;
+        write(target.join("src/main.rs"), main_source(&package, module))?;
     }
     let manifest = cargo_source(project, &package, entry.is_some());
-    fs::write(target.join("Cargo.toml"), manifest)?;
-    fs::write(target.join("test-only-objects.txt"), report)?;
+    write(target.join("Cargo.toml"), manifest)?;
+    write(target.join("test-only-objects.txt"), report)?;
     Ok(())
 }
 pub fn write_sources(project: &Project, target: &Path, fold_below: usize) -> Result<()> {
     validate_exports(project)?;
     let manifest = target.join("Cargo.toml");
     if !manifest.is_file() {
-        return Err(Error::NotFound(manifest));
+        return Err(NotFound(manifest));
     }
     let src = target.join("src");
     if src.is_dir() {
-        fs::remove_dir_all(&src)?;
+        remove_dir_all(&src)?;
     }
     let (_, report) = write_modules(project, &src, fold_below)?;
-    fs::write(target.join("test-only-objects.txt"), report)?;
+    write(target.join("test-only-objects.txt"), report)?;
     Ok(())
 }
 fn validate_exports(project: &Project) -> Result<()> {
@@ -73,9 +75,9 @@ fn hosted_file(src: &Path, module: &str) -> PathBuf {
 }
 fn write_file(path: &Path, text: &str) -> Result<()> {
     if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)?;
+        create_dir_all(parent)?;
     }
-    fs::write(path, text)?;
+    write(path, text)?;
     Ok(())
 }
 struct Summary {
@@ -101,7 +103,7 @@ fn write_directory(
                 (
                     Summary {
                         public: item.public,
-                        macros: item.kind == ObjectKind::Macro,
+                        macros: item.kind == Macro,
                     },
                     item.gate.clone(),
                 )
@@ -156,7 +158,7 @@ fn write_modules(
         layout.share_module(object, host);
     }
     let incoming = dependents(&project.objects);
-    fs::create_dir_all(src)?;
+    create_dir_all(src)?;
     let mut declared = Vec::new();
     let mut entry = None;
     for object in project.objects.iter() {
@@ -192,7 +194,7 @@ fn write_modules(
         .map(|item| (item.name.as_str(), item))
         .collect();
     let (modules, _) = write_directory(&layout, &by_name, "", src, true)?;
-    fs::write(src.join("lib.rs"), lib_source(&modules, project, &layout)?)?;
+    write(src.join("lib.rs"), lib_source(&modules, project, &layout)?)?;
     Ok((entry, test_only_report(test_only, &layout, &absorbed)))
 }
 fn test_only_report<'a>(
@@ -227,20 +229,20 @@ fn test_only_report<'a>(
 }
 fn prepare_target(target: &Path) -> Result<()> {
     if target.exists() {
-        let occupied = !target.is_dir() || fs::read_dir(target)?.next().is_some();
+        let occupied = !target.is_dir() || read_dir(target)?.next().is_some();
         if occupied && !is_generated(target) {
-            return Err(Error::TargetNotEmpty(target.to_path_buf()));
+            return Err(TargetNotEmpty(target.to_path_buf()));
         }
         let src = target.join("src");
         if src.is_dir() {
-            fs::remove_dir_all(&src)?;
+            remove_dir_all(&src)?;
         }
     }
-    fs::create_dir_all(target)?;
+    create_dir_all(target)?;
     Ok(())
 }
 fn is_generated(target: &Path) -> bool {
-    fs::read_to_string(target.join("Cargo.toml"))
+    read_to_string(target.join("Cargo.toml"))
         .is_ok_and(|text| text.lines().next() == Some(GENERATED_MARK))
 }
 #[cfg(test)]

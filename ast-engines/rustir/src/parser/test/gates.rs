@@ -1,6 +1,7 @@
 use super::*;
+use syn::parse_file;
 fn declared(file: &str, source: &str) -> Vec<Declaration> {
-    let ast = syn::parse_file(source).unwrap();
+    let ast = parse_file(source).unwrap();
     let mut out = Vec::new();
     declarations(Path::new(file), &ast.items, &mut out, false);
     out

@@ -1,6 +1,7 @@
 use super::*;
+use syn::parse_file;
 fn objects(source: &str) -> BTreeMap<String, ExternalObject> {
-    let file = syn::parse_file(source).unwrap();
+    let file = parse_file(source).unwrap();
     let mut objects = BTreeMap::new();
     collect_external_objects(
         &file,

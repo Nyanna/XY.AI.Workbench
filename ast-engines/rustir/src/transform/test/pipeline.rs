@@ -2,6 +2,7 @@ use super::*;
 use crate::error::Error;
 use crate::ir::Module;
 use std::path::PathBuf;
+use crate::error::Error::Io;
 
 struct AddModule(&'static str);
 
@@ -26,7 +27,7 @@ impl Transform for Failing {
     }
 
     fn apply(&self, _project: &mut Project) -> Result<()> {
-        Err(Error::Io("fail".into()))
+        Err(Io("fail".into()))
     }
 }
 

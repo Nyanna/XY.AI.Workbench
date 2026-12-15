@@ -1,5 +1,7 @@
 use super::*;
 use std::path::PathBuf;
+use crate::ir::{ObjectKind, RootExport};
+use crate::ir::ObjectKind::{Function, Impl, Macro, Struct, TypeAlias};
 fn object(name: &str, kind: ObjectKind, body: &str, dependencies: &[&str]) -> Object {
     Object {
         name: name.into(),
@@ -17,8 +19,8 @@ fn project(objects: Vec<Object>) -> Project {
 }
 fn pair() -> Vec<Object> {
     vec![
-        object("run", ObjectKind::Function, "pub fn run() { limit(); }", & ["limit"]),
-        object("limit", ObjectKind::Function, "fn limit() {}", & []),
+        object("run", Function, "pub fn run() { limit(); }", & ["limit"]),
+        object("limit", Function, "fn limit() {}", & []),
     ]
 }
 fn folded_names(folded: &Folded) -> Vec<String> {
@@ -54,11 +56,11 @@ fn small_exclusive_objects_are_merged_into_their_user() {
 fn members_and_impl_blocks_stay_separate() {
     let mut project = project(
         vec![
-            object("run", ObjectKind::Function, "pub fn run() { Foo::size(); }", &
-            ["impl Foo::size"]), object("Foo", ObjectKind::Struct, "pub struct Foo;", &
-            []), object("impl Foo::size", ObjectKind::Function,
+            object("run", Function, "pub fn run() { Foo::size(); }", &
+            ["impl Foo::size"]), object("Foo", Struct, "pub struct Foo;", &
+            []), object("impl Foo::size", Function,
             "impl Foo {\n    fn size() {}\n}", & ["Foo"]), object("impl Tr for Foo",
-            ObjectKind::Impl, "impl Tr for Foo {}", & ["Foo"]),
+            Impl, "impl Tr for Foo {}", & ["Foo"]),
         ],
     );
     project.members.insert("impl Foo::size".into(), "impl Foo".into());
@@ -71,7 +73,7 @@ fn objects_with_several_users_stay_separate() {
     let mut objects = pair();
     objects
         .push(
-            object("walk", ObjectKind::Function, "fn walk() { limit(); }", &["limit"]),
+            object("walk", Function, "fn walk() { limit(); }", &["limit"]),
         );
     let folded = fold_default(&project(objects));
     assert!(folded.hosts.is_empty());
@@ -101,7 +103,7 @@ fn export_targets_stay_separate_without_source_visibility() {
     let target = fold_default(&project).hosts.keys().next().unwrap().clone();
     project
         .root_exports
-        .push(crate::ir::RootExport {
+        .push(RootExport {
             name: "Alias".into(),
             target,
             gate: None,
@@ -110,7 +112,7 @@ fn export_targets_stay_separate_without_source_visibility() {
 }
 fn stays_separate(candidate: Object, gate: Option<&str>) {
     let name = candidate.name.clone();
-    let user = object("run", ObjectKind::Function, "pub fn run() {}", &[&name]);
+    let user = object("run", Function, "pub fn run() {}", &[&name]);
     let mut project = project(vec![user, candidate]);
     if let Some(gate) = gate {
         project.gates.insert(name, gate.into());
@@ -120,7 +122,7 @@ fn stays_separate(candidate: Object, gate: Option<&str>) {
 #[test]
 fn macros_stay_separate() {
     stays_separate(
-        object("limit", ObjectKind::Macro, "macro_rules! limit {}", &[]),
+        object("limit", Macro, "macro_rules! limit {}", &[]),
         None,
     );
 }
@@ -128,8 +130,8 @@ fn macros_stay_separate() {
 fn the_entry_point_stays_separate() {
     let mut project = project(
         vec![
-            object("run", ObjectKind::Function, "pub fn run() {}", & ["main"]),
-            object("main", ObjectKind::Function, "fn main() {}", & [])
+            object("run", Function, "pub fn run() {}", & ["main"]),
+            object("main", Function, "fn main() {}", & [])
         ],
     );
     project.binary_entry = Some("main".into());
@@ -138,7 +140,7 @@ fn the_entry_point_stays_separate() {
 #[test]
 fn gated_objects_stay_separate() {
     stays_separate(
-        object("limit", ObjectKind::Function, "fn limit() {}", &[]),
+        object("limit", Function, "fn limit() {}", &[]),
         Some("unix"),
     );
 }
@@ -147,8 +149,8 @@ fn macros_never_host_other_objects() {
     let folded = fold_default(
         &project(
             vec![
-                object("shout", ObjectKind::Macro, "macro_rules! shout {}", & ["limit"]),
-                object("limit", ObjectKind::Function, "fn limit() {}", & []),
+                object("shout", Macro, "macro_rules! shout {}", & ["limit"]),
+                object("limit", Function, "fn limit() {}", & []),
             ],
         ),
     );
@@ -159,8 +161,8 @@ fn tests_are_neither_merged_nor_hosts() {
     let folded = fold_default(
         &project(
             vec![
-                object("check", ObjectKind::Function, "#[test]\nfn check() { limit(); }",
-                & ["limit"]), object("limit", ObjectKind::Function, "fn limit() {}", &
+                object("check", Function, "#[test]\nfn check() { limit(); }",
+                & ["limit"]), object("limit", Function, "fn limit() {}", &
                 []),
             ],
         ),
@@ -183,9 +185,9 @@ fn chains_are_merged_into_the_last_user() {
     let folded = fold_default(
         &project(
             vec![
-                object("alpha", ObjectKind::Function, "pub fn alpha() { beta(); }", &
-                ["beta"]), object("beta", ObjectKind::Function, "fn beta() { gamma(); }",
-                & ["gamma"]), object("gamma", ObjectKind::Function, "fn gamma() {}", &
+                object("alpha", Function, "pub fn alpha() { beta(); }", &
+                ["beta"]), object("beta", Function, "fn beta() { gamma(); }",
+                & ["gamma"]), object("gamma", Function, "fn gamma() {}", &
                 []),
             ],
         ),
@@ -204,8 +206,8 @@ fn objects_that_only_use_each_other_keep_one_module() {
     let folded = fold_default(
         &project(
             vec![
-                object("ping", ObjectKind::Function, "fn ping() { pong(); }", &
-                ["pong"]), object("pong", ObjectKind::Function, "fn pong() { ping(); }",
+                object("ping", Function, "fn ping() { pong(); }", &
+                ["pong"]), object("pong", Function, "fn pong() { ping(); }",
                 & ["ping"]),
             ],
         ),
@@ -218,10 +220,10 @@ fn dependencies_of_merged_objects_move_to_their_user() {
     let folded = fold_default(
         &project(
             vec![
-                object("run", ObjectKind::Function, "pub fn run() { limit(); }", &
-                ["limit", "std::fmt"]), object("limit", ObjectKind::Function,
+                object("run", Function, "pub fn run() { limit(); }", &
+                ["limit", "std::fmt"]), object("limit", Function,
                 "fn limit() { base(); }", & ["base", "std::fmt"]), object("base",
-                ObjectKind::Function, "pub fn base() {}", & []),
+                Function, "pub fn base() {}", & []),
             ],
         ),
     );
@@ -233,8 +235,8 @@ fn imports_that_clash_with_merged_names_prevent_the_merge() {
     let folded = fold_default(
         &project(
             vec![
-                object("run", ObjectKind::Function, "pub fn run() -> Result {}", &
-                ["Result", "std::fmt::Result"],), object("Result", ObjectKind::TypeAlias,
+                object("run", Function, "pub fn run() -> Result {}", &
+                ["Result", "std::fmt::Result"],), object("Result", TypeAlias,
                 "type Result = u8;", & []),
             ],
         ),

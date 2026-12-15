@@ -1,6 +1,8 @@
 use std::path::PathBuf;
 use crate::emit::FOLD_BELOW_LINES;
 use crate::error::{Error, Result};
+use crate::error::Error::Usage;
+use self::Command::{Help, Parse, Render};
 #[derive(Debug, PartialEq, Eq)]
 pub enum Command {
     Help,
@@ -19,11 +21,11 @@ where
 {
     let mut args = args.into_iter();
     let command = match args.next() {
-        None => return Ok(Command::Help),
+        None => return Ok(Help),
         Some(command) => command,
     };
     match command.as_str() {
-        "help" | "--help" | "-h" => Ok(Command::Help),
+        "help" | "--help" | "-h" => Ok(Help),
         "parse" => {
             let path = project_path(&mut args, "parse")?;
             let mut edges = None;
@@ -33,7 +35,7 @@ where
                     _ => return Err(unexpected(&argument)),
                 }
             }
-            Ok(Command::Parse { path, edges })
+            Ok(Parse { path, edges })
         }
         "render" => {
             let path = project_path(&mut args, "render")?;
@@ -55,8 +57,8 @@ where
                 }
             }
             let output = output
-                .ok_or_else(|| Error::Usage("render requires --out <dir>".into()))?;
-            Ok(Command::Render {
+                .ok_or_else(|| Usage("render requires --out <dir>".into()))?;
+            Ok(Render {
                 path,
                 output,
                 edges,
@@ -64,7 +66,7 @@ where
                 fold_below,
             })
         }
-        other => Err(Error::Usage(format!("unknown command: {other}"))),
+        other => Err(Usage(format!("unknown command: {other}"))),
     }
 }
 fn project_path<I>(args: &mut I, command: &str) -> Result<PathBuf>
@@ -73,7 +75,7 @@ where
 {
     args.next()
         .map(PathBuf::from)
-        .ok_or_else(|| Error::Usage(format!("{command} requires a project directory")))
+        .ok_or_else(|| Usage(format!("{command} requires a project directory")))
 }
 fn take_option<I>(
     args: &mut I,
@@ -86,9 +88,9 @@ where
 {
     let value = args
         .next()
-        .ok_or_else(|| Error::Usage(format!("{flag} requires {what}")))?;
+        .ok_or_else(|| Usage(format!("{flag} requires {what}")))?;
     if slot.replace(PathBuf::from(value)).is_some() {
-        return Err(Error::Usage(format!("{flag} given more than once")));
+        return Err(Usage(format!("{flag} given more than once")));
     }
     Ok(())
 }
@@ -98,13 +100,13 @@ where
 {
     let value = args
         .next()
-        .ok_or_else(|| Error::Usage(format!("{flag} requires a number")))?;
+        .ok_or_else(|| Usage(format!("{flag} requires a number")))?;
     value
         .parse()
-        .map_err(|_| Error::Usage(format!("{flag} requires a number, got {value}")))
+        .map_err(|_| Usage(format!("{flag} requires a number, got {value}")))
 }
 fn unexpected(argument: &str) -> Error {
-    Error::Usage(format!("unexpected argument: {argument}"))
+    Usage(format!("unexpected argument: {argument}"))
 }
 #[cfg(test)]
 #[path = "test/args.rs"]

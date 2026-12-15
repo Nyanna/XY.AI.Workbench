@@ -1,6 +1,6 @@
-use std::fs;
 use std::path::{Path, PathBuf};
 use crate::error::Result;
+use std::fs::read_dir;
 pub fn source_files(root: &Path) -> Result<Vec<PathBuf>> {
     let mut files = Vec::new();
     walk_dir(root, root, &mut files)?;
@@ -8,7 +8,7 @@ pub fn source_files(root: &Path) -> Result<Vec<PathBuf>> {
     Ok(files)
 }
 fn walk_dir(dir: &Path, root: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
-    for entry in fs::read_dir(dir)? {
+    for entry in read_dir(dir)? {
         let path = entry?.path();
         if path.is_dir() {
             let consumer = dir == root

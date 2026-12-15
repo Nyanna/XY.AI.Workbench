@@ -1,7 +1,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 use crate::emit::imports::local_name;
 use crate::emit::visibility::is_public;
-use crate::ir::{dependents, host_tests, Object, ObjectKind, ObjectTable, Project};
+use crate::ir::{dependents, host_tests, Object, ObjectTable, Project};
+use crate::ir::ObjectKind::{Impl, Macro};
+use std::iter::once;
+use syn::parse_file;
 pub const FOLD_BELOW_LINES: usize = 10;
 pub struct Folded {
     pub project: Project,
@@ -22,7 +25,7 @@ pub fn fold_small(project: &Project, below: usize) -> Folded {
     Folded { project: folded, hosts }
 }
 fn is_private_item(body: &str) -> bool {
-    syn::parse_file(body).is_ok_and(|file| !is_public(&file))
+    parse_file(body).is_ok_and(|file| !is_public(&file))
 }
 fn direct_hosts(project: &Project, below: usize) -> BTreeMap<String, String> {
     let table = &project.objects;
@@ -43,7 +46,7 @@ fn direct_hosts(project: &Project, below: usize) -> BTreeMap<String, String> {
         .flat_map(|aliases| aliases.values().map(String::as_str))
         .collect();
     let foldable = |object: &Object| {
-        object.kind != ObjectKind::Macro && object.kind != ObjectKind::Impl
+        object.kind != Macro && object.kind != Impl
             && !project.members.contains_key(&object.name)
             && project.binary_entry.as_deref() != Some(object.name.as_str())
             && object.body.lines().count() < below && !tests.contains(&object.name)
@@ -63,7 +66,7 @@ fn direct_hosts(project: &Project, below: usize) -> BTreeMap<String, String> {
             let hostable = table
                 .get(owner)
                 .is_some_and(|host| {
-                    host.kind != ObjectKind::Macro && !tests.contains(owner)
+                    host.kind != Macro && !tests.contains(owner)
                 });
             (owners.next().is_none() && hostable)
                 .then(|| (object.name.clone(), owner.clone()))
@@ -107,7 +110,7 @@ fn claimed<'a>(table: &ObjectTable, object: &'a Object) -> BTreeSet<&'a str> {
         .iter()
         .map(String::as_str)
         .filter(|name| table.contains(name));
-    std::iter::once(object.name.as_str()).chain(internal).collect()
+    once(object.name.as_str()).chain(internal).collect()
 }
 fn clashing_member(
     project: &Project,

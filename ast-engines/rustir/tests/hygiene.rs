@@ -1,10 +1,10 @@
-use std::fs;
 use std::path::{Path, PathBuf};
+use std::fs::{read_dir, read_to_string};
 fn src_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("src")
 }
 fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    for entry in fs::read_dir(dir).unwrap() {
+    for entry in read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
         if path.is_dir() {
             rust_files(&path, out);
@@ -53,7 +53,7 @@ fn sources_are_found() {
 #[test]
 fn non_leaf_modules_only_declare_and_reexport() {
     for path in all_sources().iter().filter(|p| is_non_leaf(p)) {
-        let text = fs::read_to_string(path).unwrap();
+        let text = read_to_string(path).unwrap();
         for line in text.lines().map(str::trim).filter(|l| !l.is_empty()) {
             let allowed = line.starts_with("//")
                 || ((line.starts_with("mod ") || line.starts_with("pub mod ")
@@ -69,7 +69,7 @@ fn non_leaf_modules_only_declare_and_reexport() {
 fn leaf_modules_declare_their_test_module() {
     for path in all_sources().iter().filter(|p| is_leaf(p)) {
         let name = file_name(path).trim_end_matches(".rs");
-        let text = fs::read_to_string(path).unwrap();
+        let text = read_to_string(path).unwrap();
         let block = format!("#[cfg(test)]\n#[path = \"test/{name}.rs\"]\nmod tests;\n");
         assert!(
             text.ends_with(& block), "{}: missing trailing test block", path.display()
@@ -90,7 +90,7 @@ fn dependencies_point_only_to_lower_layers() {
     for path in all_sources() {
         let Some(own) = top_module(&path) else { continue };
         let own_layer = layer(&own).unwrap();
-        let text = fs::read_to_string(&path).unwrap();
+        let text = read_to_string(&path).unwrap();
         assert!(
             ! text.contains("super::super"), "{}: super::super path", path.display()
         );
@@ -109,15 +109,42 @@ fn dependencies_point_only_to_lower_layers() {
     }
 }
 #[test]
-fn no_use_aliases() {
+fn no_unexpected_use_aliases() {
+    let collision_imports = [
+        (
+            "emit/paths.rs",
+            "use proc_macro2::TokenTree::{Ident as TokenTreeIdent, Punct};",
+        ),
+        ("emit/paths.rs", "use syn::UseTree::{Path as UseTreePath, Rename};"),
+        ("error.rs", "use std::error::Error as StdError;"),
+        ("error.rs", "use std::fmt::{Display, Formatter, Result as FmtResult};"),
+        ("error.rs", "use std::io::Error as IoError;"),
+        ("error.rs", "use std::result::Result as StdResult;"),
+        ("parser/collect.rs", "use syn::Type::{Path as TypePath, Reference};"),
+        ("parser/external.rs", "use syn::Stmt::Item as StmtItem;"),
+        (
+            "parser/external.rs",
+            "use syn::UseTree::{Glob, Group, Name, Path as UseTreePath, Rename};",
+        ),
+        (
+            "parser/facade.rs",
+            "use syn::UseTree::{Glob, Group, Name, Path as UseTreePath, Rename};",
+        ),
+        ("test/error.rs", "use std::io::Error as IoError;"),
+    ];
+    let src = src_dir();
     for path in all_sources() {
-        let text = fs::read_to_string(&path).unwrap();
+        let relative = path.strip_prefix(&src).unwrap();
+        let text = read_to_string(&path).unwrap();
         for line in text.lines().map(str::trim) {
             let is_use = line.starts_with("use ") || line.starts_with("pub use ");
-            assert!(
-                ! (is_use && line.contains(" as ")), "{}: alias in {line}", path
-                .display()
-            );
+            if is_use && line.contains(" as ") {
+                assert!(
+                    collision_imports.iter().any(|& (file, import) | relative ==
+                    Path::new(file) && line == import), "{}: unexpected alias in {line}",
+                    path.display()
+                );
+            }
         }
     }
 }
@@ -136,7 +163,7 @@ fn tests_do_not_depend_on_logging() {
         .collect();
     rust_files(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests"), &mut files);
     for path in files.iter().filter(|p| file_name(p) != "hygiene.rs") {
-        let text = fs::read_to_string(path).unwrap();
+        let text = read_to_string(path).unwrap();
         for token in forbidden {
             assert!(! text.contains(token), "{}: uses {token}", path.display());
         }

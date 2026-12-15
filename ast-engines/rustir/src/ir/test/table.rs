@@ -1,9 +1,9 @@
 use super::*;
-use crate::ir::ObjectKind;
+use crate::ir::ObjectKind::Struct;
 fn object(name: &str, body: &str, dependencies: &[&str]) -> Object {
     Object {
         name: name.into(),
-        kind: ObjectKind::Struct,
+        kind: Struct,
         body: body.into(),
         dependencies: dependencies.iter().map(|d| d.to_string()).collect(),
     }

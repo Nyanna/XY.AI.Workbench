@@ -1,12 +1,13 @@
 use super::*;
-use crate::ir::{Object, ObjectKind};
+use crate::ir::Object;
+use crate::ir::ObjectKind::Struct;
 
 fn table(entries: &[(&str, &[&str])]) -> ObjectTable {
     let mut table = ObjectTable::new();
     for (name, dependencies) in entries {
         table.insert(Object {
             name: name.to_string(),
-            kind: ObjectKind::Struct,
+            kind: Struct,
             body: String::new(),
             dependencies: dependencies.iter().map(|d| d.to_string()).collect(),
         });

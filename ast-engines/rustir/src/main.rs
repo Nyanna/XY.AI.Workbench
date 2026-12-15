@@ -1,8 +1,12 @@
+use rustir::run;
+use std::env::args;
+use std::io::{stderr, stdout};
+use std::process::exit;
 fn main() {
-    let code = rustir::run(
-        std::env::args().skip(1),
-        &mut std::io::stdout(),
-        &mut std::io::stderr(),
+    let code = run(
+        args().skip(1),
+        &mut stdout(),
+        &mut stderr(),
     );
-    std::process::exit(code);
+    exit(code);
 }

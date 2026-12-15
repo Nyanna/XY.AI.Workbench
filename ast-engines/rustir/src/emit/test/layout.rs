@@ -1,5 +1,6 @@
 use super::*;
 use crate::ir::Object;
+use crate::ir::ObjectKind::{Const, Enum, Function, Impl, Macro, Struct};
 fn linked(entries: &[(&str, ObjectKind, &str, &[&str])]) -> ObjectTable {
     let mut table = ObjectTable::new();
     for (name, kind, body, deps) in entries {
@@ -47,7 +48,7 @@ fn names_starting_with_a_digit_get_a_prefix() {
 #[test]
 fn objects_without_dependencies_share_the_lowest_layer() {
     let layout = layout_of(
-        &table(&[("Error", ObjectKind::Enum), ("run", ObjectKind::Function)]),
+        &table(&[("Error", Enum), ("run", Function)]),
     );
     assert_eq!(layout.module("Error"), Some("a::error"));
     assert_eq!(layout.module("run"), Some("a::run"));
@@ -60,9 +61,9 @@ fn users_sit_in_higher_layers_than_their_shared_dependencies() {
     let layout = layout_of(
         &linked(
             &[
-                ("A", ObjectKind::Struct, "", &["Shared"]),
-                ("B", ObjectKind::Struct, "", &["Shared"]),
-                ("Shared", ObjectKind::Struct, "", &[]),
+                ("A", Struct, "", &["Shared"]),
+                ("B", Struct, "", &["Shared"]),
+                ("Shared", Struct, "", &[]),
             ],
         ),
     );
@@ -76,8 +77,8 @@ fn exclusive_dependencies_move_into_a_directory_of_their_owner() {
     let layout = layout_of(
         &linked(
             &[
-                ("Alpha", ObjectKind::Struct, "", &["Beta"]),
-                ("Beta", ObjectKind::Struct, "", &[]),
+                ("Alpha", Struct, "", &["Beta"]),
+                ("Beta", Struct, "", &[]),
             ],
         ),
     );
@@ -93,8 +94,8 @@ fn leaf_children_carry_their_object_and_directories_do_not() {
     let layout = layout_of(
         &linked(
             &[
-                ("Alpha", ObjectKind::Struct, "", &["Beta"]),
-                ("Beta", ObjectKind::Struct, "", &[]),
+                ("Alpha", Struct, "", &["Beta"]),
+                ("Beta", Struct, "", &[]),
             ],
         ),
     );
@@ -107,9 +108,9 @@ fn mutually_dependent_objects_share_a_directory() {
     let layout = layout_of(
         &linked(
             &[
-                ("Ping", ObjectKind::Struct, "", &["Pong"]),
-                ("Pong", ObjectKind::Struct, "", &["Ping"]),
-                ("User", ObjectKind::Function, "", &["Ping"]),
+                ("Ping", Struct, "", &["Pong"]),
+                ("Pong", Struct, "", &["Ping"]),
+                ("User", Function, "", &["Ping"]),
             ],
         ),
     );
@@ -130,7 +131,7 @@ fn more_than_26_layers_use_two_letter_names() {
         table
             .insert(Object {
                 name: name.clone(),
-                kind: ObjectKind::Const,
+                kind: Const,
                 body: String::new(),
                 dependencies: deps,
             });
@@ -138,7 +139,7 @@ fn more_than_26_layers_use_two_letter_names() {
     table
         .insert(Object {
             name: "hub".into(),
-            kind: ObjectKind::Function,
+            kind: Function,
             body: String::new(),
             dependencies: names.clone(),
         });
@@ -152,9 +153,9 @@ fn colliding_module_names_are_made_unique_by_kind() {
     let layout = layout_of(
         &table(
             &[
-                ("FOO", ObjectKind::Const),
-                ("Foo", ObjectKind::Struct),
-                ("foo", ObjectKind::Function),
+                ("FOO", Const),
+                ("Foo", Struct),
+                ("foo", Function),
             ],
         ),
     );
@@ -167,8 +168,8 @@ fn objects_with_symbols_in_their_names_get_plain_module_names() {
     let layout = layout_of(
         &table(
             &[
-                ("impl Foo<A>::new", ObjectKind::Function),
-                ("impl fmt::Display for Foo", ObjectKind::Impl),
+                ("impl Foo<A>::new", Function),
+                ("impl fmt::Display for Foo", Impl),
             ],
         ),
     );
@@ -182,10 +183,10 @@ fn generic_arguments_stay_in_the_module_name_only_when_they_separate_objects() {
     let layout = layout_of(
         &table(
             &[
-                ("impl Foo<u8>::new", ObjectKind::Function),
-                ("impl Foo<u16>::new", ObjectKind::Function),
-                ("impl Bar<A, B, C>::run", ObjectKind::Function),
-                ("impl Baz<Box<dyn Fn() -> X>>::go", ObjectKind::Function),
+                ("impl Foo<u8>::new", Function),
+                ("impl Foo<u16>::new", Function),
+                ("impl Bar<A, B, C>::run", Function),
+                ("impl Baz<Box<dyn Fn() -> X>>::go", Function),
             ],
         ),
     );
@@ -199,7 +200,7 @@ fn generic_arguments_stay_in_the_module_name_only_when_they_separate_objects() {
 #[test]
 fn long_symbolic_names_are_shortened() {
     let long = format!("impl Foo<{}>", "Segment".repeat(40));
-    let layout = layout_of(&table(&[(long.as_str(), ObjectKind::Impl)]));
+    let layout = layout_of(&table(&[(long.as_str(), Impl)]));
     let module = layout.module(&long).unwrap();
     assert!(module.len() <= "a::".len() + 80, "{module}");
 }
@@ -208,10 +209,10 @@ fn reserved_names_are_not_used_as_modules() {
     let layout = layout_of(
         &table(
             &[
-                ("main", ObjectKind::Function),
-                ("type", ObjectKind::Function),
-                ("Std", ObjectKind::Struct),
-                ("test", ObjectKind::Function),
+                ("main", Function),
+                ("type", Function),
+                ("Std", Struct),
+                ("test", Function),
             ],
         ),
     );
@@ -225,9 +226,9 @@ fn names_that_look_like_layers_are_not_used_as_modules() {
     let layout = layout_of(
         &table(
             &[
-                ("a", ObjectKind::Function),
-                ("zz", ObjectKind::Function),
-                ("abc", ObjectKind::Function),
+                ("a", Function),
+                ("zz", Function),
+                ("abc", Function),
             ],
         ),
     );
@@ -239,7 +240,7 @@ fn names_that_look_like_layers_are_not_used_as_modules() {
 #[test]
 fn macros_are_not_rewritable() {
     let layout = layout_of(
-        &table(&[("m", ObjectKind::Macro), ("f", ObjectKind::Function)]),
+        &table(&[("m", Macro), ("f", Function)]),
     );
     assert!(layout.is_macro("m"));
     assert_eq!(layout.rewritable("m"), None);
@@ -247,7 +248,7 @@ fn macros_are_not_rewritable() {
 }
 #[test]
 fn a_type_export_takes_precedence_over_a_root_layer_name() {
-    let table = table(&[("Foo", ObjectKind::Struct)]);
+    let table = table(&[("Foo", Struct)]);
     let exports = [
         RootExport {
             name: "a".into(),
@@ -261,7 +262,7 @@ fn a_type_export_takes_precedence_over_a_root_layer_name() {
 }
 #[test]
 fn shared_modules_resolve_to_the_module_of_their_host() {
-    let mut layout = layout_of(&table(&[("run", ObjectKind::Function)]));
+    let mut layout = layout_of(&table(&[("run", Function)]));
     layout.share_module("limit", "run");
     layout.share_module("other", "absent");
     assert_eq!(layout.module("limit"), layout.module("run"));
@@ -272,8 +273,8 @@ fn shared_modules_resolve_to_the_module_of_their_host() {
 fn hosted_tests_get_their_own_module_below_their_host() {
     let table = linked(
         &[
-            ("parse", ObjectKind::Function, "fn parse() {}", &[]),
-            ("parses", ObjectKind::Function, "#[test]\nfn parses() {}", &["parse"]),
+            ("parse", Function, "fn parse() {}", &[]),
+            ("parses", Function, "#[test]\nfn parses() {}", &["parse"]),
         ],
     );
     let layout = layout_of(&table);
@@ -289,9 +290,9 @@ fn hosted_tests_get_their_own_module_below_their_host() {
 fn tests_with_unrelated_dependencies_still_live_below_a_host() {
     let table = linked(
         &[
-            ("A", ObjectKind::Struct, "struct A;", &[]),
-            ("B", ObjectKind::Struct, "struct B;", &[]),
-            ("t", ObjectKind::Function, "#[test]\nfn t() {}", &["A", "B"]),
+            ("A", Struct, "struct A;", &[]),
+            ("B", Struct, "struct B;", &[]),
+            ("t", Function, "#[test]\nfn t() {}", &["A", "B"]),
         ],
     );
     let layout = layout_of(&table);
@@ -306,9 +307,9 @@ fn tests_with_unrelated_dependencies_still_live_below_a_host() {
 fn tests_of_one_host_get_distinct_modules() {
     let table = linked(
         &[
-            ("parse", ObjectKind::Function, "fn parse() {}", &[]),
-            ("one", ObjectKind::Function, "#[test]\nfn one() {}", &["parse"]),
-            ("two", ObjectKind::Function, "#[test]\nfn two() {}", &["parse"]),
+            ("parse", Function, "fn parse() {}", &[]),
+            ("one", Function, "#[test]\nfn one() {}", &["parse"]),
+            ("two", Function, "#[test]\nfn two() {}", &["parse"]),
         ],
     );
     let layout = layout_of(&table);
@@ -319,9 +320,9 @@ fn tests_of_one_host_get_distinct_modules() {
 fn macros_never_host_tests() {
     let table = linked(
         &[
-            ("shout", ObjectKind::Macro, "macro_rules! shout {}", &[]),
-            ("run", ObjectKind::Function, "fn run() {}", &[]),
-            ("t", ObjectKind::Function, "#[test]\nfn t() {}", &["shout", "run"]),
+            ("shout", Macro, "macro_rules! shout {}", &[]),
+            ("run", Function, "fn run() {}", &[]),
+            ("t", Function, "#[test]\nfn t() {}", &["shout", "run"]),
         ],
     );
     let layout = layout_of(&table);
@@ -332,8 +333,8 @@ fn macros_never_host_tests() {
 fn gates_mark_objects_as_tests() {
     let table = linked(
         &[
-            ("parse", ObjectKind::Function, "fn parse() {}", &[]),
-            ("parses", ObjectKind::Function, "fn parses() {}", &["parse"]),
+            ("parse", Function, "fn parse() {}", &[]),
+            ("parses", Function, "fn parses() {}", &["parse"]),
         ],
     );
     let gates = BTreeMap::from([("parses".to_string(), "test".to_string())]);

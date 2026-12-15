@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
-use crate::ir::{dependents, Object, ObjectKind, ObjectTable, Project};
+use crate::ir::{dependents, Object, ObjectTable, Project};
+use crate::ir::ObjectKind::Macro;
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct TestGroup {
     pub tests: BTreeSet<String>,
@@ -48,7 +49,7 @@ fn has_test_attribute(body: &str) -> bool {
 }
 fn is_test(object: &Object, gate: Option<&String>) -> bool {
     gate.is_some_and(|predicate| requires_test(predicate))
-        || (object.kind != ObjectKind::Macro && has_test_attribute(&object.body))
+        || (object.kind != Macro && has_test_attribute(&object.body))
 }
 fn internal_edges(table: &ObjectTable) -> BTreeMap<String, BTreeSet<String>> {
     table
@@ -73,7 +74,7 @@ fn test_objects(
     let mut tests: BTreeSet<String> = table
         .iter()
         .filter(|object| {
-            object.kind != ObjectKind::Macro && !roots.contains(object.name.as_str())
+            object.kind != Macro && !roots.contains(object.name.as_str())
                 && is_test(object, gates.get(&object.name))
         })
         .map(|object| object.name.clone())

@@ -1,6 +1,7 @@
 use super::*;
+use syn::parse_file;
 fn collect(source: &str) -> Collected {
-    let file = syn::parse_file(source).unwrap();
+    let file = parse_file(source).unwrap();
     let mut out = Collected::default();
     collect_items(Path::new("x.rs"), source, &file.items, &mut out);
     out
@@ -147,7 +148,7 @@ fn cfg_alternatives_of_one_member_share_one_object() {
     assert!(member.object.dependencies.contains(& "a".to_string()));
     assert!(member.object.dependencies.contains(& "b".to_string()));
     assert_eq!(collected.members.len(), 1);
-    let file = syn::parse_file(&member.object.body).unwrap();
+    let file = parse_file(&member.object.body).unwrap();
     assert_eq!(file.items.len(), 1);
 }
 #[test]

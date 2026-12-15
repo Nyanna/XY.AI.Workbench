@@ -1,5 +1,7 @@
 use super::*;
 use std::path::PathBuf;
+use crate::ir::ObjectKind::Function;
+use syn::parse_file;
 fn object(name: &str, kind: ObjectKind, body: &str, dependencies: &[&str]) -> Object {
     Object {
         name: name.into(),
@@ -77,7 +79,7 @@ fn trait_impl_members_merge_into_one_block() {
     assert!(block.body.starts_with("impl Tr for Foo {"));
     assert!(block.body.contains("fn a(&self) {}"));
     assert!(block.body.contains("fn b(&self) {}"));
-    let file = syn::parse_file(&block.body).unwrap();
+    let file = parse_file(&block.body).unwrap();
     assert_eq!(file.items.len(), 1);
     assert_eq!(block.dependencies, strings(& ["Foo", "Tr", "X"]));
     assert!(assembled.members.is_empty());
@@ -97,7 +99,7 @@ fn trait_impl_member_with_several_items_keeps_all_of_them() {
     let block = assembled.objects.get("impl Tr for Foo").unwrap();
     assert!(block.body.contains("#[cfg(unix)]"));
     assert!(block.body.contains("#[cfg(not(unix))]"));
-    let file = syn::parse_file(&block.body).unwrap();
+    let file = parse_file(&block.body).unwrap();
     assert_eq!(file.items.len(), 1);
 }
 #[test]
@@ -121,7 +123,7 @@ fn dependencies_on_merged_members_point_to_the_block() {
     project
         .objects
         .insert(
-            object("user", ObjectKind::Function, "fn user() {}", &["impl Tr for Foo::a"]),
+            object("user", Function, "fn user() {}", &["impl Tr for Foo::a"]),
         );
     let (assembled, _) = assemble(&project);
     let user = assembled.objects.get("user").unwrap();

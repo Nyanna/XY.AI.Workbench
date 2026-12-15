@@ -1,4 +1,7 @@
 use super::*;
+use std::env::temp_dir;
+use std::fs::{create_dir_all, read_to_string, remove_dir_all, write};
+use std::path::PathBuf;
 fn invoke(args: &[&str]) -> (i32, String, String) {
     let mut out = Vec::new();
     let mut err = Vec::new();
@@ -28,11 +31,11 @@ fn missing_project_exits_with_one() {
 }
 #[test]
 fn parse_prints_objects_with_dependencies() {
-    let dir = std::env::temp_dir()
+    let dir = temp_dir()
         .join(format!("rustir-cli-objects-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("a.rs"), "pub struct One { t: Two } pub struct Two;")
+    let _ = remove_dir_all(&dir);
+    create_dir_all(&dir).unwrap();
+    write(dir.join("a.rs"), "pub struct One { t: Two } pub struct Two;")
         .unwrap();
     let (code, out, _) = invoke(&["parse", dir.to_str().unwrap()]);
     assert_eq!(code, 0);
@@ -40,14 +43,14 @@ fn parse_prints_objects_with_dependencies() {
 }
 #[test]
 fn edges_file_replaces_provisional_dependencies() {
-    let dir = std::env::temp_dir()
+    let dir = temp_dir()
         .join(format!("rustir-cli-edges-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("a.rs"), "pub struct One { t: Two } pub struct Two;")
+    let _ = remove_dir_all(&dir);
+    create_dir_all(&dir).unwrap();
+    write(dir.join("a.rs"), "pub struct One { t: Two } pub struct Two;")
         .unwrap();
     let edges = dir.join("edges.txt");
-    std::fs::write(&edges, "One\tstd::fmt::Display\nTwo\t\n").unwrap();
+    write(&edges, "One\tstd::fmt::Display\nTwo\t\n").unwrap();
     let (code, out, _) = invoke(
         &["parse", dir.to_str().unwrap(), "--edges", edges.to_str().unwrap()],
     );
@@ -57,10 +60,10 @@ fn edges_file_replaces_provisional_dependencies() {
 }
 #[test]
 fn missing_edges_file_exits_with_one() {
-    let dir = std::env::temp_dir()
+    let dir = temp_dir()
         .join(format!("rustir-cli-noedges-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
+    let _ = remove_dir_all(&dir);
+    create_dir_all(&dir).unwrap();
     let missing = dir.join("absent.txt");
     let (code, _, err) = invoke(
         &["parse", dir.to_str().unwrap(), "--edges", missing.to_str().unwrap()],
@@ -68,18 +71,18 @@ fn missing_edges_file_exits_with_one() {
     assert_eq!(code, 1);
     assert!(err.contains("not found"));
 }
-fn scratch(name: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir()
+fn scratch(name: &str) -> PathBuf {
+    let dir = temp_dir()
         .join(format!("rustir-cli-{name}-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
+    let _ = remove_dir_all(&dir);
+    create_dir_all(&dir).unwrap();
     dir
 }
 #[test]
 fn render_writes_a_layered_crate() {
     let dir = scratch("render-in");
     let target = scratch("render-out").join("crate");
-    std::fs::write(
+    write(
             dir.join("a.rs"),
             "pub struct One { t: Two }\nstruct Two {\n    a: u8,\n    b: u8,\n    c: u8,\n    d: u8,\n    e: u8,\n    f: u8,\n    g: u8,\n    h: u8,\n}",
         )
@@ -89,9 +92,9 @@ fn render_writes_a_layered_crate() {
     );
     assert_eq!((code, err.as_str()), (0, ""));
     assert!(out.starts_with("wrote 2 modules to "));
-    let lib = std::fs::read_to_string(target.join("src/lib.rs")).unwrap();
+    let lib = read_to_string(target.join("src/lib.rs")).unwrap();
     assert!(lib.contains("pub(crate) mod a;") && ! lib.contains("pub use"));
-    let one = std::fs::read_to_string(target.join("src/a/one/one.rs")).unwrap();
+    let one = read_to_string(target.join("src/a/one/one.rs")).unwrap();
     assert!(one.starts_with("use crate::a::one::a::two::Two;"));
     assert!(target.join("src/a/one/a/two.rs").is_file());
 }
@@ -99,8 +102,8 @@ fn render_writes_a_layered_crate() {
 fn render_refuses_a_foreign_directory() {
     let dir = scratch("refuse-in");
     let target = scratch("refuse-out");
-    std::fs::write(dir.join("a.rs"), "pub struct One;").unwrap();
-    std::fs::write(target.join("keep.txt"), "x").unwrap();
+    write(dir.join("a.rs"), "pub struct One;").unwrap();
+    write(target.join("keep.txt"), "x").unwrap();
     let (code, out, err) = invoke(
         &["render", dir.to_str().unwrap(), "--out", target.to_str().unwrap()],
     );
@@ -112,8 +115,8 @@ fn render_refuses_a_foreign_directory() {
 fn render_sources_only_keeps_the_manifest() {
     let dir = scratch("only-in");
     let target = scratch("only-out");
-    std::fs::write(dir.join("a.rs"), "pub struct One;").unwrap();
-    std::fs::write(target.join("Cargo.toml"), "[package]\nname = \"mine\"\n").unwrap();
+    write(dir.join("a.rs"), "pub struct One;").unwrap();
+    write(target.join("Cargo.toml"), "[package]\nname = \"mine\"\n").unwrap();
     let (code, _, err) = invoke(
         &[
             "render",
@@ -136,7 +139,7 @@ fn fold_below_decides_whether_small_objects_get_their_own_module() {
     let render = |name: &str, fold_below: &str| {
         let dir = scratch(&format!("{name}-in"));
         let target = scratch(&format!("{name}-out")).join("crate");
-        std::fs::write(dir.join("a.rs"), source).unwrap();
+        write(dir.join("a.rs"), source).unwrap();
         let (code, _, err) = invoke(
             &[
                 "render",
@@ -159,7 +162,7 @@ fn render_writes_test_only_objects_to_a_report_without_changing_stdout() {
     let target = scratch("test-only-out").join("crate");
     let source = dir.join("a.rs");
     let report = target.join("test-only-objects.txt");
-    std::fs::write(
+    write(
             &source,
             "fn zed() {}\nfn alpha() { zed(); }\nfn beta() {}\nfn unused() {}\n#[test]\nfn check() { alpha(); beta(); }\n",
         )
@@ -171,12 +174,12 @@ fn render_writes_test_only_objects_to_a_report_without_changing_stdout() {
     assert_eq!(std::fs::read_to_string(& report).unwrap(), "alpha\nzed\nbeta\n");
     let sources_only = [args.as_slice(), &["--sources-only", "--fold-below", "0"]]
         .concat();
-    std::fs::write(&report, "stale\n").unwrap();
+    write(&report, "stale\n").unwrap();
     let (code, unfolded, err) = invoke(&sources_only);
     assert_eq!((code, err.as_str()), (0, ""));
     assert_eq!(out, unfolded);
     assert_eq!(std::fs::read_to_string(& report).unwrap(), "zed\nalpha\nbeta\n");
-    std::fs::write(&source, "fn alpha() {}\n").unwrap();
+    write(&source, "fn alpha() {}\n").unwrap();
     let (code, _, err) = invoke(&sources_only);
     assert_eq!((code, err.as_str()), (0, ""));
     assert_eq!(std::fs::read_to_string(& report).unwrap(), "");
@@ -185,7 +188,7 @@ fn render_writes_test_only_objects_to_a_report_without_changing_stdout() {
 fn render_sources_only_without_manifest_exits_with_one() {
     let dir = scratch("only-missing-in");
     let target = scratch("only-missing-out");
-    std::fs::write(dir.join("a.rs"), "pub struct One;").unwrap();
+    write(dir.join("a.rs"), "pub struct One;").unwrap();
     let (code, _, err) = invoke(
         &[
             "render",

@@ -1,8 +1,14 @@
 use std::collections::{BTreeMap, BTreeSet};
-use syn::visit::{self, Visit};
-use syn::{File, Generics, Item, Path, Stmt, UseTree};
+use syn::visit::Visit;
+use syn::{File, Generics, Item, Path, UseTree};
 use crate::ir::ExternalObject;
 use crate::parser::collect::describe;
+use std::mem::take;
+use syn::{Block, ExprPath, ExprStruct, ImplItem, ItemImpl, ItemMod, PatStruct, PatTupleStruct, QSelf, TraitBound, TraitItem, TypePath};
+use syn::Item::{Enum, ExternCrate, Impl, Mod, Struct, Trait, TraitAlias, Union, Use};
+use syn::Stmt::Item as StmtItem;
+use syn::UseTree::{Glob, Group, Name, Path as UseTreePath, Rename};
+use syn::visit::{visit_block, visit_expr_path, visit_expr_struct, visit_impl_item, visit_item, visit_item_impl, visit_pat_struct, visit_pat_tuple_struct, visit_trait_bound, visit_trait_item, visit_type_path};
 pub fn collect_external_objects(
     file: &File,
     dependency_crates: &BTreeSet<String>,
@@ -26,7 +32,7 @@ struct ExternalObjects<'a> {
 }
 impl ExternalObjects<'_> {
     fn visit_items(&mut self, items: &[Item]) {
-        let parent = std::mem::take(&mut self.scopes);
+        let parent = take(&mut self.scopes);
         self.push_scope(items.iter());
         for item in items {
             self.visit_item(item);
@@ -83,14 +89,14 @@ impl ExternalObjects<'_> {
             self.note(qualified, true);
         }
     }
-    fn associated_type(&mut self, path: &Path, qself: Option<&syn::QSelf>) {
+    fn associated_type(&mut self, path: &Path, qself: Option<&QSelf>) {
         if let Some(qself) = qself {
             self.record_type(path, qself.position);
         } else if let Some(prefix_len) = associated_prefix_len(path) {
             self.record_type(path, prefix_len);
         }
     }
-    fn constructor(&mut self, path: &Path, qself: Option<&syn::QSelf>) {
+    fn constructor(&mut self, path: &Path, qself: Option<&QSelf>) {
         let prefix_len = qself
             .map_or_else(
                 || associated_prefix_len(path).unwrap_or(path.segments.len()),
@@ -103,10 +109,10 @@ impl ExternalObjects<'_> {
         let mut imports = Vec::new();
         for item in items {
             match item {
-                Item::Mod(item) => {
+                Mod(item) => {
                     scope.insert(item.ident.to_string(), None);
                 }
-                Item::Use(item) => {
+                Use(item) => {
                     explicit_imports(
                         &item.tree,
                         &mut Vec::new(),
@@ -114,7 +120,7 @@ impl ExternalObjects<'_> {
                         &mut imports,
                     )
                 }
-                Item::ExternCrate(item) => {
+                ExternCrate(item) => {
                     let root = item.ident.to_string();
                     let name = item
                         .rename
@@ -200,84 +206,84 @@ fn associated_prefix_len(path: &Path) -> Option<usize> {
 impl<'ast> Visit<'ast> for ExternalObjects<'_> {
     fn visit_item(&mut self, item: &'ast Item) {
         let generics = match item {
-            Item::Enum(item) => Some(&item.generics),
+            Enum(item) => Some(&item.generics),
             Item::Fn(item) => Some(&item.sig.generics),
-            Item::Impl(item) => Some(&item.generics),
-            Item::Struct(item) => Some(&item.generics),
-            Item::Trait(item) => Some(&item.generics),
-            Item::TraitAlias(item) => Some(&item.generics),
+            Impl(item) => Some(&item.generics),
+            Struct(item) => Some(&item.generics),
+            Trait(item) => Some(&item.generics),
+            TraitAlias(item) => Some(&item.generics),
             Item::Type(item) => Some(&item.generics),
-            Item::Union(item) => Some(&item.generics),
+            Union(item) => Some(&item.generics),
             _ => None,
         };
-        self.with_generics(generics, |visitor| visit::visit_item(visitor, item));
+        self.with_generics(generics, |visitor| visit_item(visitor, item));
     }
-    fn visit_impl_item(&mut self, item: &'ast syn::ImplItem) {
+    fn visit_impl_item(&mut self, item: &'ast ImplItem) {
         let generics = match item {
-            syn::ImplItem::Fn(item) => Some(&item.sig.generics),
-            syn::ImplItem::Type(item) => Some(&item.generics),
+            ImplItem::Fn(item) => Some(&item.sig.generics),
+            ImplItem::Type(item) => Some(&item.generics),
             _ => None,
         };
-        self.with_generics(generics, |visitor| visit::visit_impl_item(visitor, item));
+        self.with_generics(generics, |visitor| visit_impl_item(visitor, item));
     }
-    fn visit_trait_item(&mut self, item: &'ast syn::TraitItem) {
+    fn visit_trait_item(&mut self, item: &'ast TraitItem) {
         let generics = match item {
-            syn::TraitItem::Fn(item) => Some(&item.sig.generics),
-            syn::TraitItem::Type(item) => Some(&item.generics),
+            TraitItem::Fn(item) => Some(&item.sig.generics),
+            TraitItem::Type(item) => Some(&item.generics),
             _ => None,
         };
-        self.with_generics(generics, |visitor| visit::visit_trait_item(visitor, item));
+        self.with_generics(generics, |visitor| visit_trait_item(visitor, item));
     }
-    fn visit_item_mod(&mut self, item: &'ast syn::ItemMod) {
+    fn visit_item_mod(&mut self, item: &'ast ItemMod) {
         if let Some((_, items)) = &item.content {
             self.visit_items(items);
         }
     }
-    fn visit_block(&mut self, block: &'ast syn::Block) {
+    fn visit_block(&mut self, block: &'ast Block) {
         self.push_scope(
             block
                 .stmts
                 .iter()
                 .filter_map(|stmt| match stmt {
-                    Stmt::Item(item) => Some(item),
+                    StmtItem(item) => Some(item),
                     _ => None,
                 }),
         );
-        visit::visit_block(self, block);
+        visit_block(self, block);
         self.scopes.pop();
     }
-    fn visit_type_path(&mut self, ty: &'ast syn::TypePath) {
+    fn visit_type_path(&mut self, ty: &'ast TypePath) {
         self.record_type(
             &ty.path,
             ty.qself.as_ref().map_or(ty.path.segments.len(), |q| q.position),
         );
-        visit::visit_type_path(self, ty);
+        visit_type_path(self, ty);
     }
-    fn visit_trait_bound(&mut self, bound: &'ast syn::TraitBound) {
+    fn visit_trait_bound(&mut self, bound: &'ast TraitBound) {
         self.record_type(&bound.path, bound.path.segments.len());
-        visit::visit_trait_bound(self, bound);
+        visit_trait_bound(self, bound);
     }
-    fn visit_item_impl(&mut self, item: &'ast syn::ItemImpl) {
+    fn visit_item_impl(&mut self, item: &'ast ItemImpl) {
         if let Some((_, path, _)) = &item.trait_ {
             self.record_type(path, path.segments.len());
         }
-        visit::visit_item_impl(self, item);
+        visit_item_impl(self, item);
     }
-    fn visit_expr_path(&mut self, expr: &'ast syn::ExprPath) {
+    fn visit_expr_path(&mut self, expr: &'ast ExprPath) {
         self.associated_type(&expr.path, expr.qself.as_ref());
-        visit::visit_expr_path(self, expr);
+        visit_expr_path(self, expr);
     }
-    fn visit_expr_struct(&mut self, expr: &'ast syn::ExprStruct) {
+    fn visit_expr_struct(&mut self, expr: &'ast ExprStruct) {
         self.constructor(&expr.path, expr.qself.as_ref());
-        visit::visit_expr_struct(self, expr);
+        visit_expr_struct(self, expr);
     }
-    fn visit_pat_struct(&mut self, pat: &'ast syn::PatStruct) {
+    fn visit_pat_struct(&mut self, pat: &'ast PatStruct) {
         self.constructor(&pat.path, pat.qself.as_ref());
-        visit::visit_pat_struct(self, pat);
+        visit_pat_struct(self, pat);
     }
-    fn visit_pat_tuple_struct(&mut self, pat: &'ast syn::PatTupleStruct) {
+    fn visit_pat_tuple_struct(&mut self, pat: &'ast PatTupleStruct) {
         self.constructor(&pat.path, pat.qself.as_ref());
-        visit::visit_pat_tuple_struct(self, pat);
+        visit_pat_tuple_struct(self, pat);
     }
 }
 struct Import {
@@ -292,23 +298,23 @@ fn explicit_imports(
     out: &mut Vec<Import>,
 ) {
     let (target, alias) = match tree {
-        UseTree::Path(path) => {
+        UseTreePath(path) => {
             prefix.push(path.ident.to_string());
             explicit_imports(&path.tree, prefix, absolute, out);
             prefix.pop();
             return;
         }
-        UseTree::Group(group) => {
+        Group(group) => {
             for child in &group.items {
                 explicit_imports(child, prefix, absolute, out);
             }
             return;
         }
-        UseTree::Name(name) => (name.ident.to_string(), None),
-        UseTree::Rename(rename) => {
+        Name(name) => (name.ident.to_string(), None),
+        Rename(rename) => {
             (rename.ident.to_string(), Some(rename.rename.to_string()))
         }
-        UseTree::Glob(_) => return,
+        Glob(_) => return,
     };
     let mut path = prefix.clone();
     if target != "self" {

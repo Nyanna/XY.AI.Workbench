@@ -1,4 +1,6 @@
 use super::*;
+use std::env::temp_dir;
+use std::fs::{create_dir_all, read_to_string, remove_dir_all};
 fn conflict(name: &str, files: &[&str]) -> NameConflict {
     NameConflict {
         name: name.into(),
@@ -22,10 +24,10 @@ fn special_characters_are_escaped() {
 }
 #[test]
 fn report_is_written_into_the_given_directory() {
-    let dir = std::env::temp_dir().join(format!("rustir-report-{}", std::process::id()));
-    let _ = fs::remove_dir_all(&dir);
-    fs::create_dir_all(&dir).unwrap();
+    let dir = temp_dir().join(format!("rustir-report-{}", std::process::id()));
+    let _ = remove_dir_all(&dir);
+    create_dir_all(&dir).unwrap();
     let target = write_conflicts(&dir, &[conflict("A", &["/a.rs"])]).unwrap();
     assert_eq!(target, dir.join(CONFLICTS_FILE));
-    assert!(fs::read_to_string(target).unwrap().starts_with("conflicts:\n"));
+    assert!(read_to_string(target).unwrap().starts_with("conflicts:\n"));
 }

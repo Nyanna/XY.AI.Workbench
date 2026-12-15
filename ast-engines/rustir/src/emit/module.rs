@@ -5,6 +5,8 @@ use crate::emit::layout::Layout;
 use crate::emit::paths::path_edits;
 use crate::emit::visibility::{visibility_edits, Exposure};
 use crate::ir::{Object, Project};
+use crate::emit::visibility::Exposure::{Crate, Private, Public};
+use syn::parse_file;
 pub struct ModuleSource {
     pub text: String,
     pub public: bool,
@@ -19,11 +21,11 @@ fn exposure_of(
     entry: bool,
 ) -> Exposure {
     if entry {
-        Exposure::Public
+        Public
     } else if incoming.contains_key(&object.name) {
-        Exposure::Crate
+        Crate
     } else {
-        Exposure::Private
+        Private
     }
 }
 fn rewrite(
@@ -33,7 +35,7 @@ fn rewrite(
     exposure: Exposure,
     external_bindings: &BTreeSet<&str>,
 ) -> Option<Rewritten> {
-    let file = syn::parse_file(&object.body).ok()?;
+    let file = parse_file(&object.body).ok()?;
     let source = Source::new(&object.body);
     let mut edits = visibility_edits(&file, &source, exposure, &project.root_exports);
     let no_aliases = BTreeSet::new();
@@ -51,7 +53,7 @@ fn rewrite(
         );
     Some(Rewritten {
         text: apply_edits(&object.body, edits),
-        public: exposure == Exposure::Public,
+        public: exposure == Public,
     })
 }
 fn leaf_name(module: &str) -> &str {

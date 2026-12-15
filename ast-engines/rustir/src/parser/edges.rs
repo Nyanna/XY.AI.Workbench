@@ -1,13 +1,14 @@
 use std::collections::BTreeMap;
-use std::fs;
 use std::path::Path;
-use crate::error::{Error, Result};
+use crate::error::Result;
 use crate::ir::Project;
+use crate::error::Error::{NotFound, Parse};
+use std::fs::read_to_string;
 pub fn load_edges(project: &mut Project, file: &Path) -> Result<()> {
     if !file.is_file() {
-        return Err(Error::NotFound(file.to_path_buf()));
+        return Err(NotFound(file.to_path_buf()));
     }
-    let text = fs::read_to_string(file)?;
+    let text = read_to_string(file)?;
     let edges = read_edges(file, &text)?;
     for (owner, mut dependencies) in edges.dependencies {
         dependencies.retain(|name| !is_module(project, name));
@@ -50,7 +51,7 @@ fn read_edges(file: &Path, text: &str) -> Result<Edges> {
         let owner = columns.next().unwrap_or_default();
         let dependency = columns
             .next()
-            .ok_or_else(|| Error::Parse {
+            .ok_or_else(|| Parse {
                 path: file.to_path_buf(),
                 message: format!(
                     "line {}: expected <object><TAB><dependency>", index + 1

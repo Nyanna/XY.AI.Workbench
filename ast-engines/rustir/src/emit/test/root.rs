@@ -2,6 +2,7 @@ use super::*;
 use crate::ir::{Object, ObjectTable};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
+use crate::ir::ObjectKind::{Function, Struct};
 fn export(name: &str, target: &str, gate: Option<&str>) -> RootExport {
     RootExport {
         name: name.into(),
@@ -37,7 +38,7 @@ fn package_name_is_never_empty_or_numeric() {
 #[test]
 fn lib_adds_the_header_declarations_and_explicit_reexports() {
     let layout = layout_of(
-        &[("Alpha", ObjectKind::Struct), ("run", ObjectKind::Function)],
+        &[("Alpha", Struct), ("run", Function)],
     );
     let mut project = Project::new("demo".into());
     project.root_exports = vec![
@@ -83,7 +84,7 @@ fn cargo_source_declares_the_binary_when_requested() {
 }
 #[test]
 fn target_and_export_gates_are_combined() {
-    let layout = layout_of(&[("Alpha", ObjectKind::Struct)]);
+    let layout = layout_of(&[("Alpha", Struct)]);
     let mut project = Project::new("demo".into());
     project.gates.insert("Alpha".into(), "unix".into());
     project.root_exports.push(export("Alpha", "Alpha", Some("feature = \"api\"")));

@@ -1,8 +1,10 @@
 use super::*;
+use crate::error::Result;
+use syn::parse_file;
 
 fn facade(files: &[(&str, &str)]) -> Result<Vec<RootExport>> {
     let sources = files.iter().map(|(path, text)| {
-        (PathBuf::from(path), (text.to_string(), syn::parse_file(text).unwrap()))
+        (PathBuf::from(path), (text.to_string(), parse_file(text).unwrap()))
     }).collect();
     root_exports(Path::new("src/lib.rs"), &sources)
 }

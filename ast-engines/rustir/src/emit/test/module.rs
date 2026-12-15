@@ -1,6 +1,7 @@
 use super::*;
 use crate::ir::{dependents, ObjectKind};
 use std::path::PathBuf;
+use crate::ir::ObjectKind::{Function, Trait};
 fn object(name: &str, kind: ObjectKind, body: &str, dependencies: &[&str]) -> Object {
     Object {
         name: name.into(),
@@ -95,13 +96,13 @@ fn external_module_bindings_are_not_rewritten_as_internal_paths() {
         );
         project
             .objects
-            .insert(object("check", ObjectKind::Function, &body, &[import, "channel"]));
+            .insert(object("check", Function, &body, &[import, "channel"]));
         project
             .objects
             .insert(
                 object(
                     "channel",
-                    ObjectKind::Function,
+                    Function,
                     "fn channel(_: usize, _: usize) {}",
                     &[],
                 ),
@@ -128,13 +129,13 @@ fn unparsable_bodies_are_written_unchanged() {
 }
 fn hosted() -> (Project, Layout, BTreeMap<String, BTreeSet<String>>) {
     let mut project = Project::new(PathBuf::from("/p"));
-    project.objects.insert(object("parse", ObjectKind::Function, "fn parse() {}", &[]));
+    project.objects.insert(object("parse", Function, "fn parse() {}", &[]));
     project
         .objects
         .insert(
             object(
                 "parses",
-                ObjectKind::Function,
+                Function,
                 "#[test]\nfn parses() { parse(); }",
                 &["parse"],
             ),
@@ -193,12 +194,12 @@ fn test_gates_beyond_the_test_cfg_are_kept() {
 fn tests_of_one_host_keep_their_own_imports() {
     let mut project = Project::new(PathBuf::from("/p"));
     for name in ["parse", "Index"] {
-        project.objects.insert(object(name, ObjectKind::Trait, "trait X {}", &[]));
+        project.objects.insert(object(name, Trait, "trait X {}", &[]));
     }
     for (name, extra) in [("one", "std::ops::Index"), ("two", "Index")] {
         let body = format!("#[test]\nfn {name}() {{}}");
         let deps = ["parse", extra];
-        project.objects.insert(object(name, ObjectKind::Function, &body, &deps));
+        project.objects.insert(object(name, Function, &body, &deps));
     }
     let layout = Layout::new(&project.objects, &project.gates);
     let incoming = dependents(&project.objects);
@@ -215,16 +216,16 @@ fn tests_of_one_host_keep_their_own_imports() {
 #[test]
 fn paths_to_hosted_helpers_point_into_the_test_modules() {
     let mut project = Project::new(PathBuf::from("/p"));
-    project.objects.insert(object("parse", ObjectKind::Function, "fn parse() {}", &[]));
+    project.objects.insert(object("parse", Function, "fn parse() {}", &[]));
     project
         .objects
-        .insert(object("helper", ObjectKind::Function, "fn helper() {}", &["parse"]));
+        .insert(object("helper", Function, "fn helper() {}", &["parse"]));
     project
         .objects
         .insert(
             object(
                 "t",
-                ObjectKind::Function,
+                Function,
                 "#[test]\nfn t() { crate::fixture::helper(); }",
                 &["helper"],
             ),

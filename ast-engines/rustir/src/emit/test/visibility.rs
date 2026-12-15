@@ -1,7 +1,9 @@
 use super::*;
 use crate::emit::edits::apply_edits;
+use super::Exposure::Crate;
+use syn::parse_file;
 fn expose(source: &str, exposure: Exposure) -> String {
-    let file = syn::parse_file(source).unwrap();
+    let file = parse_file(source).unwrap();
     apply_edits(source, visibility_edits(&file, &Source::new(source), exposure, &[]))
 }
 #[test]
@@ -14,21 +16,21 @@ fn only_existing_public_members_of_an_exported_type_stay_public() {
         },
     ];
     let source = "pub struct Value { pub shown: usize, hidden: usize }";
-    let file = syn::parse_file(source).unwrap();
+    let file = parse_file(source).unwrap();
     assert_eq!(
         apply_edits(source, visibility_edits(& file, & Source::new(source),
         Exposure::Public, & exports)),
         "pub struct Value { pub shown: usize, pub(crate) hidden: usize }"
     );
     let source = "impl Value { pub const DEFAULT: usize = 0; pub fn run() {} fn hidden() {} }";
-    let file = syn::parse_file(source).unwrap();
+    let file = parse_file(source).unwrap();
     assert_eq!(
         apply_edits(source, visibility_edits(& file, & Source::new(source),
         Exposure::Private, & exports)), source
     );
 }
 fn crate_wide(source: &str) -> String {
-    expose(source, Exposure::Crate)
+    expose(source, Crate)
 }
 #[test]
 fn private_items_become_crate_visible() {
@@ -131,7 +133,7 @@ fn macros_have_no_visibility() {
 }
 #[test]
 fn publicity_is_read_from_the_first_item() {
-    let parse = |text: &str| syn::parse_file(text).unwrap();
+    let parse = |text: &str| parse_file(text).unwrap();
     assert!(is_public(& parse("pub struct S;")));
     assert!(! is_public(& parse("struct S;")));
     assert!(! is_public(& parse("pub(crate) struct S;")));

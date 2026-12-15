@@ -1,6 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use crate::ir::ObjectTable;
+use self::ObjectKind::{Const, Enum, Function, Impl, Macro, Static, Struct, Trait, TypeAlias, Union};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Module {
     pub name: String,
@@ -21,16 +22,16 @@ pub enum ObjectKind {
 impl ObjectKind {
     pub fn label(self) -> &'static str {
         match self {
-            ObjectKind::Struct => "struct",
-            ObjectKind::Enum => "enum",
-            ObjectKind::Union => "union",
-            ObjectKind::Trait => "trait",
-            ObjectKind::TypeAlias => "type",
-            ObjectKind::Function => "fn",
-            ObjectKind::Const => "const",
-            ObjectKind::Static => "static",
-            ObjectKind::Macro => "macro",
-            ObjectKind::Impl => "impl",
+            Struct => "struct",
+            Enum => "enum",
+            Union => "union",
+            Trait => "trait",
+            TypeAlias => "type",
+            Function => "fn",
+            Const => "const",
+            Static => "static",
+            Macro => "macro",
+            Impl => "impl",
         }
     }
     pub fn lives_in_type_namespace(self) -> bool {

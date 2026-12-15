@@ -6,6 +6,9 @@ use syn::spanned::Spanned;
 use syn::{Attribute, ImplItem, Item, ItemImpl, Type};
 use crate::parser::dependencies::{header_names, item_names, member_names};
 use crate::parser::source::{item_text, span_text, text_before};
+use crate::ir::ObjectKind::{Function, TypeAlias};
+use syn::Item::Mod;
+use syn::Type::{Path as TypePath, Reference};
 #[derive(Debug)]
 pub struct Located {
     pub object: Object,
@@ -48,7 +51,7 @@ fn collect_scoped(
         let mut gates = scope.gates.clone();
         gates.extend(cfg_predicates(attrs));
         match item {
-            Item::Mod(module) => {
+            Mod(module) => {
                 out.modules.insert(module.ident.to_string());
                 if let Some((_, inner)) = &module.content {
                     let inner_scope = Scope { gates };
@@ -82,8 +85,8 @@ pub fn describe(item: &Item) -> Option<(String, ObjectKind)> {
         Item::Enum(i) => (&i.ident, ObjectKind::Enum),
         Item::Union(i) => (&i.ident, ObjectKind::Union),
         Item::Trait(i) => (&i.ident, ObjectKind::Trait),
-        Item::Type(i) => (&i.ident, ObjectKind::TypeAlias),
-        Item::Fn(i) => (&i.sig.ident, ObjectKind::Function),
+        Item::Type(i) => (&i.ident, TypeAlias),
+        Item::Fn(i) => (&i.sig.ident, Function),
         Item::Const(i) => (&i.ident, ObjectKind::Const),
         Item::Static(i) => (&i.ident, ObjectKind::Static),
         Item::Macro(i) => (i.ident.as_ref()?, ObjectKind::Macro),
@@ -103,7 +106,7 @@ fn attributes(item: &Item) -> &[Attribute] {
         Item::Const(i) => &i.attrs,
         Item::Static(i) => &i.attrs,
         Item::Macro(i) => &i.attrs,
-        Item::Mod(i) => &i.attrs,
+        Mod(i) => &i.attrs,
         Item::Impl(i) => &i.attrs,
         _ => &[],
     }
@@ -213,14 +216,14 @@ fn squash(text: &str) -> String {
 }
 fn describe_member(item: &ImplItem, index: usize) -> (String, ObjectKind) {
     match item {
-        ImplItem::Fn(i) => (i.sig.ident.to_string(), ObjectKind::Function),
+        ImplItem::Fn(i) => (i.sig.ident.to_string(), Function),
         ImplItem::Const(i) => (i.ident.to_string(), ObjectKind::Const),
-        ImplItem::Type(i) => (i.ident.to_string(), ObjectKind::TypeAlias),
+        ImplItem::Type(i) => (i.ident.to_string(), TypeAlias),
         ImplItem::Macro(i) => {
             let path = i.mac.path.segments.last().map(|s| s.ident.to_string());
-            (format!("{}!{index}", path.unwrap_or_default()), ObjectKind::Function)
+            (format!("{}!{index}", path.unwrap_or_default()), Function)
         }
-        _ => (format!("item{index}"), ObjectKind::Function),
+        _ => (format!("item{index}"), Function),
     }
 }
 fn member_attributes(item: &ImplItem) -> &[Attribute] {
@@ -234,8 +237,8 @@ fn member_attributes(item: &ImplItem) -> &[Attribute] {
 }
 fn type_name(ty: &Type) -> Option<String> {
     match ty {
-        Type::Path(path) => path.path.segments.last().map(|s| s.ident.to_string()),
-        Type::Reference(reference) => type_name(&reference.elem),
+        TypePath(path) => path.path.segments.last().map(|s| s.ident.to_string()),
+        Reference(reference) => type_name(&reference.elem),
         _ => None,
     }
 }

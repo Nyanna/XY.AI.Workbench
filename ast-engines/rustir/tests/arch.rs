@@ -2,25 +2,27 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::sync::OnceLock;
+use std::env::var_os;
+use std::fs::{create_dir_all, read_dir, read_to_string, remove_dir_all, write};
 fn tmp() -> &'static Path {
     Path::new(env!("CARGO_TARGET_TMPDIR"))
 }
 fn fresh(name: &str) -> PathBuf {
     let dir = tmp().join(format!("arch-{name}"));
-    let _ = fs::remove_dir_all(&dir);
-    fs::create_dir_all(&dir).unwrap();
+    let _ = remove_dir_all(&dir);
+    create_dir_all(&dir).unwrap();
     dir
 }
-fn write(dir: &Path, relative: &str, text: &str) {
+fn write_fixture(dir: &Path, relative: &str, text: &str) {
     let file = dir.join(relative);
-    fs::create_dir_all(file.parent().unwrap()).unwrap();
-    fs::write(file, text).unwrap();
+    create_dir_all(file.parent().unwrap()).unwrap();
+    write(file, text).unwrap();
 }
 fn rustir(args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_rustir")).args(args).output().unwrap()
 }
 fn cargo(subcommand: &[&str], crate_dir: &Path) -> Output {
-    let program = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
+    let program = var_os("CARGO").unwrap_or_else(|| "cargo".into());
     Command::new(program)
         .args(subcommand)
         .args(["--offline", "--manifest-path"])
@@ -59,7 +61,7 @@ fn demo_project(dir: &Path) {
         ),
     ];
     for (relative, text) in files {
-        write(dir, relative, text);
+        write_fixture(dir, relative, text);
     }
 }
 fn render_demo(name: &str) -> PathBuf {
@@ -78,7 +80,7 @@ fn rendered() -> &'static Path {
     OUTPUT.get_or_init(|| render_demo("shared"))
 }
 fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    for entry in fs::read_dir(dir).unwrap() {
+    for entry in read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
         if path.is_dir() {
             rust_files(&path, out);
@@ -95,7 +97,7 @@ fn sources(src: &Path) -> Vec<PathBuf> {
 }
 fn directories(dir: &Path, out: &mut Vec<PathBuf>) {
     out.push(dir.to_path_buf());
-    for entry in fs::read_dir(dir).unwrap() {
+    for entry in read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
         if path.is_dir() {
             directories(&path, out);
@@ -198,7 +200,7 @@ fn layers_are_numbered_with_consecutive_letters_in_every_directory() {
     let mut dirs = Vec::new();
     directories(&rendered().join("src"), &mut dirs);
     for dir in dirs {
-        let mut layers: Vec<String> = fs::read_dir(&dir)
+        let mut layers: Vec<String> = read_dir(&dir)
             .unwrap()
             .map(|entry| entry.unwrap().path())
             .filter(|path| path.is_dir() && is_layer(file_name(path)))
@@ -215,7 +217,7 @@ fn layers_are_numbered_with_consecutive_letters_in_every_directory() {
 fn non_leaf_modules_only_declare_and_reexport() {
     let src = rendered().join("src");
     for file in sources(&src).iter().filter(|file| is_non_leaf(file)) {
-        let text = fs::read_to_string(file).unwrap();
+        let text = read_to_string(file).unwrap();
         for line in text.lines().map(str::trim).filter(|line| !line.is_empty()) {
             let declaration = ["mod ", "pub mod ", "pub(crate) mod ", "use ", "pub use "]
                 .iter()
@@ -235,7 +237,7 @@ fn tests_live_in_the_test_folder_of_their_module() {
     let mut with_tests = 0;
     for leaf in files.iter().filter(|file| is_leaf(file)) {
         let name = file_name(leaf).trim_end_matches(".rs");
-        let text = fs::read_to_string(leaf).unwrap();
+        let text = read_to_string(leaf).unwrap();
         let test_file = leaf.parent().unwrap().join("test").join(format!("{name}.rs"));
         let block = format!("#[cfg(test)]\n#[path = \"test/{name}.rs\"]\nmod tests;\n");
         assert_eq!(text.ends_with(& block), test_file.is_file(), "{}", leaf.display());
@@ -263,7 +265,7 @@ fn every_test_has_its_own_isolated_file() {
     let mut isolated = 0;
     for file in sources(&src).iter().filter(|file| in_test_dir(file)) {
         let parent = file.parent().unwrap();
-        let text = fs::read_to_string(file).unwrap();
+        let text = read_to_string(file).unwrap();
         if file_name(parent) == "test" {
             let stem = file_name(file).trim_end_matches(".rs");
             assert!(
@@ -291,7 +293,7 @@ fn dependencies_never_point_upwards() {
             continue;
         }
         let own = module_of(&src, file);
-        for target in crate_imports(&fs::read_to_string(file).unwrap()) {
+        for target in crate_imports(&read_to_string(file).unwrap()) {
             checked += 1;
             assert!(is_below(& target, & own), "{}: imports {target:?}", file.display());
         }
@@ -302,7 +304,7 @@ fn dependencies_never_point_upwards() {
 fn use_paths_are_direct_and_contain_no_alias_chains() {
     let src = rendered().join("src");
     for file in sources(&src) {
-        let text = fs::read_to_string(&file).unwrap();
+        let text = read_to_string(&file).unwrap();
         for line in text.lines().map(str::trim).filter(|line| line.starts_with("use ")) {
             assert!(! line.contains(" as "), "{}: alias in {line}", file.display());
         }
@@ -338,17 +340,17 @@ fn rendering_twice_produces_identical_trees() {
 fn cfg_gates_stay_stable_when_rendered_output_is_rendered_again() {
     let dir = fresh("cfg-roundtrip");
     let mut input = dir.join("original");
-    write(
+    write_fixture(
         &input,
         "Cargo.toml",
         "[package]\nname = \"cfg-roundtrip\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
     );
-    write(
+    write_fixture(
         &input,
         "src/lib.rs",
         "#[cfg(target_os = \"linux\")]\nmod platform;\n\n#[cfg(unix)]\npub use crate::platform::run;\n",
     );
-    write(&input, "src/platform.rs", "#[cfg(target_os = \"linux\")]\npub fn run() {}\n");
+    write_fixture(&input, "src/platform.rs", "#[cfg(target_os = \"linux\")]\npub fn run() {}\n");
     let mut outputs = Vec::new();
     for pass in 0..3 {
         let output = dir.join(format!("pass-{pass}"));
@@ -359,7 +361,7 @@ fn cfg_gates_stay_stable_when_rendered_output_is_rendered_again() {
         let src = output.join("src");
         let files: Vec<_> = relative_files(&src)
             .into_iter()
-            .map(|name| (name.clone(), fs::read_to_string(src.join(name)).unwrap()))
+            .map(|name| (name.clone(), read_to_string(src.join(name)).unwrap()))
             .collect();
         outputs.push(files);
         input = output;

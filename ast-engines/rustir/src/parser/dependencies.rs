@@ -1,8 +1,11 @@
 use std::collections::BTreeSet;
-use proc_macro2::{TokenStream, TokenTree};
-use syn::visit::{self, Visit};
+use proc_macro2::TokenStream;
+use syn::visit::Visit;
 use syn::Item;
 use syn::{ExprMethodCall, ImplItem, ItemImpl};
+use proc_macro2::TokenTree::{Group, Ident, Literal};
+use syn::{Macro, Path, parse_file};
+use syn::visit::{visit_expr_method_call, visit_path};
 #[derive(Default)]
 struct NameCollector {
     names: BTreeSet<String>,
@@ -17,12 +20,12 @@ impl NameCollector {
     fn scan_tokens(&mut self, tokens: TokenStream) {
         for tree in tokens {
             match tree {
-                TokenTree::Ident(ident) => {
+                Ident(ident) => {
                     self.calls.insert(ident.to_string());
                     self.names.insert(ident.to_string());
                 }
-                TokenTree::Group(group) => self.scan_tokens(group.stream()),
-                TokenTree::Literal(literal) => self.scan_captures(&literal.to_string()),
+                Group(group) => self.scan_tokens(group.stream()),
+                Literal(literal) => self.scan_captures(&literal.to_string()),
                 _ => {}
             }
         }
@@ -48,7 +51,7 @@ impl NameCollector {
     }
 }
 impl<'ast> Visit<'ast> for NameCollector {
-    fn visit_path(&mut self, path: &'ast syn::Path) {
+    fn visit_path(&mut self, path: &'ast Path) {
         let segments: Vec<String> = path
             .segments
             .iter()
@@ -63,15 +66,15 @@ impl<'ast> Visit<'ast> for NameCollector {
                 self.insert_name(parent);
             }
         }
-        visit::visit_path(self, path);
+        visit_path(self, path);
     }
-    fn visit_macro(&mut self, mac: &'ast syn::Macro) {
+    fn visit_macro(&mut self, mac: &'ast Macro) {
         self.visit_path(&mac.path);
         self.scan_tokens(mac.tokens.clone());
     }
     fn visit_expr_method_call(&mut self, call: &'ast ExprMethodCall) {
         self.calls.insert(call.method.to_string());
-        visit::visit_expr_method_call(self, call);
+        visit_expr_method_call(self, call);
     }
 }
 pub fn item_names(item: &Item) -> BTreeSet<String> {
@@ -98,7 +101,7 @@ pub struct Usage {
     pub calls: BTreeSet<String>,
 }
 pub fn usage(body: &str) -> Option<Usage> {
-    let file = syn::parse_file(body).ok()?;
+    let file = parse_file(body).ok()?;
     let mut collector = NameCollector::default();
     collector.visit_file(&file);
     Some(Usage {

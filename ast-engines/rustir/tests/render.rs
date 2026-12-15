@@ -1,25 +1,27 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
+use std::env::var_os;
+use std::fs::{create_dir_all, read_to_string, remove_dir_all, write};
 fn tmp() -> &'static Path {
     Path::new(env!("CARGO_TARGET_TMPDIR"))
 }
 fn fresh(name: &str) -> PathBuf {
     let dir = tmp().join(format!("render-{name}"));
-    let _ = fs::remove_dir_all(&dir);
-    fs::create_dir_all(&dir).unwrap();
+    let _ = remove_dir_all(&dir);
+    create_dir_all(&dir).unwrap();
     dir
 }
-fn write(dir: &Path, relative: &str, text: &str) {
+fn write_fixture(dir: &Path, relative: &str, text: &str) {
     let file = dir.join(relative);
-    fs::create_dir_all(file.parent().unwrap()).unwrap();
-    fs::write(file, text).unwrap();
+    create_dir_all(file.parent().unwrap()).unwrap();
+    write(file, text).unwrap();
 }
 fn rustir(args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_rustir")).args(args).output().unwrap()
 }
 fn cargo(subcommand: &[&str], crate_dir: &Path) -> Output {
-    let program = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
+    let program = var_os("CARGO").unwrap_or_else(|| "cargo".into());
     Command::new(program)
         .args(subcommand)
         .args(["--offline", "--manifest-path"])
@@ -56,41 +58,41 @@ fn demo_edges() -> PathBuf {
         "impl fmt::Display for Shape::fmt\tstd::fmt::Formatter",
         "impl fmt::Display for Shape::fmt\tstd::fmt::Result",
     ];
-    write(&dir, "edges.tsv", &format!("{}\n", lines.join("\n")));
+    write_fixture(&dir, "edges.tsv", &format!("{}\n", lines.join("\n")));
     dir.join("edges.tsv")
 }
 fn demo_project(dir: &Path) {
-    write(
+    write_fixture(
         dir,
         "Cargo.toml",
         "[package]\nname = \"demo-app\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
     );
-    write(
+    write_fixture(
         dir,
         "src/lib.rs",
         "mod model;\nmod shapes;\nmod util;\n#[macro_use]\nmod macros;\npub use model::Shape;\npub use shapes::{describe, Kind};\n",
     );
-    write(
+    write_fixture(
         dir,
         "src/macros.rs",
         "macro_rules! double {\n    ($x:expr) => {\n        $x * 2\n    };\n}\n",
     );
-    write(
+    write_fixture(
         dir,
         "src/model.rs",
         "use std::collections::BTreeMap;\nuse std::fmt;\n\nuse crate::util::clamp;\n\npub struct Shape {\n    name: String,\n    sides: u32,\n    tags: BTreeMap<String, u32>,\n}\n\nimpl Shape {\n    pub fn new(name: &str, sides: u32) -> Self {\n        Shape { name: name.to_string(), sides: clamp(sides), tags: BTreeMap::new() }\n    }\n\n    fn secret(&self) -> u32 {\n        self.sides + self.tags.len() as u32\n    }\n\n    pub fn total(&self) -> u32 {\n        double!(self.secret())\n    }\n}\n\nimpl fmt::Display for Shape {\n    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {\n        write!(f, \"{}:{}\", self.name, self.sides)\n    }\n}\n",
     );
-    write(
+    write_fixture(
         dir,
         "src/util.rs",
         "const LIMIT: u32 = 12;\n\npub fn clamp(value: u32) -> u32 {\n    if value > LIMIT {\n        LIMIT\n    } else {\n        value\n    }\n}\n",
     );
-    write(
+    write_fixture(
         dir,
         "src/shapes.rs",
         "use crate::model::Shape;\nuse crate::util::clamp;\n\n#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub enum Kind {\n    Triangle,\n    Square,\n}\n\npub fn describe(shape: &Shape) -> String {\n    format!(\"{shape} total={}\", shape.total())\n}\n\npub(super) fn corners(kind: Kind) -> u32 {\n    match kind {\n        Kind::Triangle => clamp(3),\n        Kind::Square => 4,\n    }\n}\n",
     );
-    write(
+    write_fixture(
         dir,
         "src/main.rs",
         "use demo_app::describe;\nuse demo_app::Shape;\n\nfn main() {\n    let shape = Shape::new(\"tri\", 3);\n    println!(\"{}\", describe(&shape));\n    println!(\"{}\", demo_app::Kind::Square as u8);\n}\n",
@@ -111,21 +113,21 @@ fn rendered_demo_project_compiles_and_behaves_like_the_original() {
 fn replacing_sources_preserves_the_facade_for_cargo_consumers() {
     let fixture = fresh("facade");
     let manifest = "[package]\nname = \"facade-fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n[lib]\nname = \"facade_api\"\npath = \"src/lib.rs\"\n";
-    write(&fixture, "Cargo.toml", manifest);
-    write(
+    write_fixture(&fixture, "Cargo.toml", manifest);
+    write_fixture(
         &fixture,
         "src/lib.rs",
         "mod inner; pub use crate::inner::{Value as a, Value as PublicValue}; #[cfg(any())] pub fn unavailable() {} pub fn direct() -> u32 { 3 }",
     );
-    write(
+    write_fixture(
         &fixture,
         "src/inner.rs",
         "pub struct Value { pub number: u32 } impl Value { pub const DEFAULT: u32 = 7; pub fn new() -> Self { Self { number: Self::DEFAULT } } }",
     );
     let example = "use facade_api::{a, direct}; fn main() { assert_eq!(a::new().number + direct(), 10); }";
     let test = "use facade_api::PublicValue; #[test] fn value() { assert_eq!(PublicValue::new().number, PublicValue::DEFAULT); }";
-    write(&fixture, "examples/demo.rs", example);
-    write(&fixture, "tests/consumer.rs", test);
+    write_fixture(&fixture, "examples/demo.rs", example);
+    write_fixture(&fixture, "tests/consumer.rs", test);
     let path = fixture.to_str().unwrap();
     let render = rustir(&["render", path, "--out", path, "--sources-only"]);
     assert!(render.status.success(), "{}", String::from_utf8_lossy(& render.stderr));
@@ -148,7 +150,7 @@ fn rendering_twice_into_the_same_directory_is_stable() {
     let output = fresh("twice-out").join("crate");
     demo_project(&project);
     render(&project, &output, None);
-    let first = fs::read_to_string(output.join("src/lib.rs")).unwrap();
+    let first = read_to_string(output.join("src/lib.rs")).unwrap();
     render(&project, &output, None);
     assert_eq!(fs::read_to_string(output.join("src/lib.rs")).unwrap(), first);
 }

@@ -1,5 +1,6 @@
 use super::*;
-use crate::ir::RootExport;
+use crate::ir::{ObjectKind, RootExport};
+use crate::ir::ObjectKind::{Function, Macro, Struct};
 fn table(entries: &[(&str, ObjectKind, &str, &[&str])]) -> ObjectTable {
     let mut table = ObjectTable::new();
     for (name, kind, body, deps) in entries {
@@ -44,10 +45,10 @@ fn test_attributes_are_recognized() {
 fn a_test_forms_a_group_with_the_objects_it_uses() {
     let table = table(
         &[
-            ("parse", ObjectKind::Function, "fn parse() {}", &[]),
+            ("parse", Function, "fn parse() {}", &[]),
             (
                 "parses_input",
-                ObjectKind::Function,
+                Function,
                 "#[test]\nfn parses_input() {}",
                 &["parse"],
             ),
@@ -64,9 +65,9 @@ fn a_test_forms_a_group_with_the_objects_it_uses() {
 fn tests_using_the_same_object_stay_in_separate_groups() {
     let table = table(
         &[
-            ("Base", ObjectKind::Struct, "struct Base;", &[]),
-            ("one", ObjectKind::Function, "#[test]\nfn one() {}", &["Base"]),
-            ("two", ObjectKind::Function, "#[test]\nfn two() {}", &["Base"]),
+            ("Base", Struct, "struct Base;", &[]),
+            ("one", Function, "#[test]\nfn one() {}", &["Base"]),
+            ("two", Function, "#[test]\nfn two() {}", &["Base"]),
         ],
     );
     let hosting = host_tests(&table, &BTreeMap::new(), &BTreeSet::new());
@@ -77,9 +78,9 @@ fn tests_using_the_same_object_stay_in_separate_groups() {
 fn unrelated_dependencies_stay_unlinked() {
     let table = table(
         &[
-            ("A", ObjectKind::Struct, "struct A;", &[]),
-            ("B", ObjectKind::Struct, "struct B;", &[]),
-            ("t", ObjectKind::Function, "#[test]\nfn t() {}", &["A", "B"]),
+            ("A", Struct, "struct A;", &[]),
+            ("B", Struct, "struct B;", &[]),
+            ("t", Function, "#[test]\nfn t() {}", &["A", "B"]),
         ],
     );
     let hosting = host_tests(&table, &BTreeMap::new(), &BTreeSet::new());
@@ -91,11 +92,11 @@ fn unrelated_dependencies_stay_unlinked() {
 fn helpers_and_their_users_form_one_group() {
     let table = table(
         &[
-            ("A", ObjectKind::Struct, "struct A;", &[]),
-            ("B", ObjectKind::Struct, "struct B;", &[]),
-            ("helper", ObjectKind::Function, "fn helper() {}", &["A"]),
-            ("one", ObjectKind::Function, "#[test]\nfn one() {}", &["helper", "A"]),
-            ("two", ObjectKind::Function, "#[test]\nfn two() {}", &["helper", "B"]),
+            ("A", Struct, "struct A;", &[]),
+            ("B", Struct, "struct B;", &[]),
+            ("helper", Function, "fn helper() {}", &["A"]),
+            ("one", Function, "#[test]\nfn one() {}", &["helper", "A"]),
+            ("two", Function, "#[test]\nfn two() {}", &["helper", "B"]),
         ],
     );
     let hosting = host_tests(&table, &gates(&[("helper", "test")]), &BTreeSet::new());
@@ -108,8 +109,8 @@ fn helpers_and_their_users_form_one_group() {
 fn gated_objects_used_by_regular_code_are_not_tests() {
     let table = table(
         &[
-            ("user", ObjectKind::Function, "fn user() {}", &["gated"]),
-            ("gated", ObjectKind::Function, "fn gated() {}", &[]),
+            ("user", Function, "fn user() {}", &["gated"]),
+            ("gated", Function, "fn gated() {}", &[]),
         ],
     );
     let hosting = host_tests(&table, &gates(&[("gated", "test")]), &BTreeSet::new());
@@ -119,7 +120,7 @@ fn gated_objects_used_by_regular_code_are_not_tests() {
 #[test]
 fn tests_without_dependencies_still_form_a_group() {
     let table = table(
-        &[("lonely", ObjectKind::Function, "#[test]\nfn lonely() {}", &[])],
+        &[("lonely", Function, "#[test]\nfn lonely() {}", &[])],
     );
     let hosting = host_tests(&table, &BTreeMap::new(), &BTreeSet::new());
     assert!(group_of(& hosting, "lonely").unwrap().uses.is_empty());
@@ -129,9 +130,9 @@ fn tests_without_dependencies_still_form_a_group() {
 fn macro_uses_are_recorded_without_linking_them_to_other_objects() {
     let table = table(
         &[
-            ("shout", ObjectKind::Macro, "macro_rules! shout {}", &[]),
-            ("run", ObjectKind::Function, "fn run() {}", &[]),
-            ("t", ObjectKind::Function, "#[test]\nfn t() {}", &["shout", "run"]),
+            ("shout", Macro, "macro_rules! shout {}", &[]),
+            ("run", Function, "fn run() {}", &[]),
+            ("t", Function, "#[test]\nfn t() {}", &["shout", "run"]),
         ],
     );
     let hosting = host_tests(&table, &BTreeMap::new(), &BTreeSet::new());
@@ -145,18 +146,18 @@ fn test_only_dependencies_follow_cycles_and_exclude_shared_and_unused_objects() 
         &[
             (
                 "test_case",
-                ObjectKind::Function,
+                Function,
                 "#[test]\nfn test_case() {}",
                 &["gated", "zed", "shared"],
             ),
-            ("gated", ObjectKind::Function, "fn gated() {}", &["alpha"]),
-            ("zed", ObjectKind::Function, "fn zed() {}", &["alpha"]),
-            ("alpha", ObjectKind::Function, "fn alpha() {}", &["zed", "external::call"]),
-            ("regular", ObjectKind::Function, "fn regular() {}", &["relay"]),
-            ("relay", ObjectKind::Function, "fn relay() {}", &["shared"]),
-            ("shared", ObjectKind::Function, "fn shared() {}", &["common"]),
-            ("common", ObjectKind::Function, "fn common() {}", &[]),
-            ("unused", ObjectKind::Function, "fn unused() {}", &["unused"]),
+            ("gated", Function, "fn gated() {}", &["alpha"]),
+            ("zed", Function, "fn zed() {}", &["alpha"]),
+            ("alpha", Function, "fn alpha() {}", &["zed", "external::call"]),
+            ("regular", Function, "fn regular() {}", &["relay"]),
+            ("relay", Function, "fn relay() {}", &["shared"]),
+            ("shared", Function, "fn shared() {}", &["common"]),
+            ("common", Function, "fn common() {}", &[]),
+            ("unused", Function, "fn unused() {}", &["unused"]),
         ],
     );
     project.gates = gates(&[("gated", "all(test, unix)")]);
@@ -172,24 +173,24 @@ fn entry_and_exports_respect_their_roles_in_test_reachability() {
         &[
             (
                 "test_case",
-                ObjectKind::Function,
+                Function,
                 "#[test]\nfn test_case() {}",
                 &["main", "api", "test_macro"],
             ),
-            ("main", ObjectKind::Function, "fn main() {}", &["entry_dep"]),
-            ("entry_dep", ObjectKind::Function, "fn entry_dep() {}", &[]),
-            ("api", ObjectKind::Function, "fn api() {}", &["api_dep"]),
-            ("api_dep", ObjectKind::Function, "fn api_dep() {}", &[]),
+            ("main", Function, "fn main() {}", &["entry_dep"]),
+            ("entry_dep", Function, "fn entry_dep() {}", &[]),
+            ("api", Function, "fn api() {}", &["api_dep"]),
+            ("api_dep", Function, "fn api_dep() {}", &[]),
             (
                 "test_macro",
-                ObjectKind::Macro,
+                Macro,
                 "macro_rules! test_macro {}",
                 &["macro_dep"],
             ),
-            ("macro_dep", ObjectKind::Function, "fn macro_dep() {}", &[]),
+            ("macro_dep", Function, "fn macro_dep() {}", &[]),
             (
                 "exported_for_tests",
-                ObjectKind::Function,
+                Function,
                 "fn exported_for_tests() {}",
                 &[],
             ),

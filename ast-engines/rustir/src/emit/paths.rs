@@ -1,9 +1,13 @@
 use std::collections::BTreeSet;
 use proc_macro2::{Ident, TokenStream, TokenTree};
-use syn::visit::{self, Visit};
+use syn::visit::Visit;
 use syn::{File, ItemUse, UseTree};
 use crate::emit::edits::{Edit, Source};
 use crate::emit::layout::Layout;
+use proc_macro2::TokenTree::{Ident as TokenTreeIdent, Punct};
+use syn::{Macro, Path};
+use syn::UseTree::{Path as UseTreePath, Rename};
+use syn::visit::{visit_macro, visit_path};
 struct PathRewriter<'a> {
     source: &'a Source<'a>,
     layout: &'a Layout,
@@ -49,7 +53,7 @@ impl PathRewriter<'_> {
                     self.scan_tokens(group.stream());
                     index += 1;
                 }
-                TokenTree::Ident(first) => {
+                TokenTreeIdent(first) => {
                     let mut idents = vec![first.clone()];
                     index += 1;
                     while let Some(ident) = path_continuation(&trees, index) {
@@ -66,25 +70,25 @@ impl PathRewriter<'_> {
 fn path_continuation(trees: &[TokenTree], index: usize) -> Option<Ident> {
     match (trees.get(index), trees.get(index + 1), trees.get(index + 2)) {
         (
-            Some(TokenTree::Punct(a)),
-            Some(TokenTree::Punct(b)),
-            Some(TokenTree::Ident(ident)),
+            Some(Punct(a)),
+            Some(Punct(b)),
+            Some(TokenTreeIdent(ident)),
         ) if a.as_char() == ':' && b.as_char() == ':' => Some(ident.clone()),
         _ => None,
     }
 }
 impl<'ast> Visit<'ast> for PathRewriter<'_> {
-    fn visit_path(&mut self, path: &'ast syn::Path) {
+    fn visit_path(&mut self, path: &'ast Path) {
         let idents: Vec<Ident> = path.segments.iter().map(|s| s.ident.clone()).collect();
         self.edits.extend(self.rewrite(&idents));
-        visit::visit_path(self, path);
+        visit_path(self, path);
     }
-    fn visit_macro(&mut self, mac: &'ast syn::Macro) {
+    fn visit_macro(&mut self, mac: &'ast Macro) {
         self.scan_tokens(mac.tokens.clone());
-        visit::visit_macro(self, mac);
+        visit_macro(self, mac);
     }
     fn visit_item_use(&mut self, item: &'ast ItemUse) {
-        if let UseTree::Path(step) = &item.tree {
+        if let UseTreePath(step) = &item.tree {
             if self.external_bindings.contains(step.ident.to_string().as_str()) {
                 return;
             }
@@ -113,7 +117,7 @@ impl<'ast> Visit<'ast> for PathRewriter<'_> {
 }
 fn leading_module(tree: &UseTree) -> Option<String> {
     match tree {
-        UseTree::Path(step) => {
+        UseTreePath(step) => {
             let name = step.ident.to_string();
             if matches!(name.as_str(), "crate" | "self" | "super") {
                 leading_module(&step.tree)
@@ -126,8 +130,8 @@ fn leading_module(tree: &UseTree) -> Option<String> {
 }
 fn renamed_leaves(tree: &UseTree, out: &mut Vec<String>) {
     match tree {
-        UseTree::Rename(rename) => out.push(rename.ident.to_string()),
-        UseTree::Path(step) => renamed_leaves(&step.tree, out),
+        Rename(rename) => out.push(rename.ident.to_string()),
+        UseTreePath(step) => renamed_leaves(&step.tree, out),
         UseTree::Group(group) => {
             for item in &group.items {
                 renamed_leaves(item, out);

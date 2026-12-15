@@ -1,7 +1,8 @@
 use super::*;
+use syn::parse_file;
 
 fn texts(source: &str) -> Vec<String> {
-    let file = syn::parse_file(source).unwrap();
+    let file = parse_file(source).unwrap();
     file.items.iter().map(|item| item_text(source, item)).collect()
 }
 

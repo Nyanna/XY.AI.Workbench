@@ -1,21 +1,24 @@
 use super::*;
+use std::io::Error as IoError;
+use std::io::ErrorKind::Other;
+use super::Error::{NameConflicts, NotFound, Parse, TargetNotEmpty};
 #[test]
 fn usage_display() {
     assert_eq!(Error::Usage("x".into()).to_string(), "usage error: x");
 }
 #[test]
 fn not_found_display() {
-    let error = Error::NotFound(PathBuf::from("/a/b"));
+    let error = NotFound(PathBuf::from("/a/b"));
     assert_eq!(error.to_string(), "not found: /a/b");
 }
 #[test]
 fn io_error_converts() {
-    let source = std::io::Error::new(std::io::ErrorKind::Other, "boom");
+    let source = IoError::new(Other, "boom");
     assert_eq!(Error::from(source), Error::Io("boom".into()));
 }
 #[test]
 fn parse_display() {
-    let error = Error::Parse {
+    let error = Parse {
         path: PathBuf::from("/x.rs"),
         message: "bad".into(),
     };
@@ -23,7 +26,7 @@ fn parse_display() {
 }
 #[test]
 fn conflicts_display_points_to_the_report() {
-    let error = Error::NameConflicts(
+    let error = NameConflicts(
         vec![
             NameConflict { name : "A".into(), files : vec![PathBuf::from("/a.rs"),
             PathBuf::from("/b.rs")], external_paths : Vec::new(), }, NameConflict { name
@@ -35,6 +38,6 @@ fn conflicts_display_points_to_the_report() {
 }
 #[test]
 fn target_not_empty_display() {
-    let error = Error::TargetNotEmpty(PathBuf::from("/out"));
+    let error = TargetNotEmpty(PathBuf::from("/out"));
     assert_eq!(error.to_string(), "target directory is not empty: /out");
 }

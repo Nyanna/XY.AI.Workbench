@@ -1,14 +1,16 @@
 use super::*;
+use std::env::temp_dir;
+use std::fs::{create_dir_all, remove_dir_all, write};
 fn scratch(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir()
+    let dir = temp_dir()
         .join(format!("rustir-files-{name}-{}", std::process::id()));
-    let _ = fs::remove_dir_all(&dir);
-    fs::create_dir_all(&dir).unwrap();
+    let _ = remove_dir_all(&dir);
+    create_dir_all(&dir).unwrap();
     dir
 }
 fn touch(path: &Path) {
-    fs::create_dir_all(path.parent().unwrap()).unwrap();
-    fs::write(path, "").unwrap();
+    create_dir_all(path.parent().unwrap()).unwrap();
+    write(path, "").unwrap();
 }
 #[test]
 fn finds_rust_files_recursively_in_sorted_order() {

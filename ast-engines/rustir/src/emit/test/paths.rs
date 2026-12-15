@@ -1,18 +1,20 @@
 use super::*;
 use std::collections::BTreeMap;
 use crate::emit::edits::apply_edits;
-use crate::ir::{Object, ObjectKind, ObjectTable};
+use crate::ir::{Object, ObjectTable};
+use crate::ir::ObjectKind::{Function, Macro, Struct, TypeAlias};
+use syn::parse_file;
 fn rewrite(source: &str) -> String {
     rewrite_with(source, &[])
 }
 fn rewrite_with(source: &str, aliases: &[&str]) -> String {
     let mut table = ObjectTable::new();
     for (name, kind) in [
-        ("Object", ObjectKind::Struct),
-        ("run", ObjectKind::Function),
-        ("report", ObjectKind::Function),
-        ("Result", ObjectKind::TypeAlias),
-        ("shout", ObjectKind::Macro),
+        ("Object", Struct),
+        ("run", Function),
+        ("report", Function),
+        ("Result", TypeAlias),
+        ("shout", Macro),
     ] {
         table
             .insert(Object {
@@ -27,7 +29,7 @@ fn rewrite_with(source: &str, aliases: &[&str]) -> String {
         .map(|q| q.to_string())
         .collect();
     let aliases: BTreeSet<String> = aliases.iter().map(|a| a.to_string()).collect();
-    let file = syn::parse_file(source).unwrap();
+    let file = parse_file(source).unwrap();
     let edits = path_edits(
         &file,
         &Source::new(source),

@@ -1,6 +1,8 @@
 use super::*;
+use syn::parse_file;
+use syn::Item::Impl;
 fn names_of(source: &str) -> Vec<String> {
-    let file = syn::parse_file(source).unwrap();
+    let file = parse_file(source).unwrap();
     item_names(&file.items[0]).into_iter().collect()
 }
 #[test]
@@ -58,11 +60,11 @@ fn does_not_collect_the_defined_name_or_local_bindings() {
 }
 #[test]
 fn header_names_cover_generics_target_and_trait_but_not_members() {
-    let file = syn::parse_file(
+    let file = parse_file(
             "impl<T: Bound> Contract for Target<T> { fn m() -> Hidden { todo!() } }",
         )
         .unwrap();
-    let Item::Impl(block) = &file.items[0] else {
+    let Impl(block) = &file.items[0] else {
         panic!("expected an impl block");
     };
     let names = header_names(block);
@@ -73,9 +75,9 @@ fn header_names_cover_generics_target_and_trait_but_not_members() {
 }
 #[test]
 fn member_names_cover_the_signature_and_the_body() {
-    let file = syn::parse_file("impl S { fn m(&self, _: In) -> Out { Helper::make() } }")
+    let file = parse_file("impl S { fn m(&self, _: In) -> Out { Helper::make() } }")
         .unwrap();
-    let Item::Impl(block) = &file.items[0] else {
+    let Impl(block) = &file.items[0] else {
         panic!("expected an impl block");
     };
     let names = member_names(&block.items[0]);

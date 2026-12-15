@@ -1,19 +1,23 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use syn::{File, Item, UseTree, Visibility};
-use crate::error::{Error, Result};
-use crate::ir::{conjoin, ObjectKind, RootExport};
+use crate::error::Error;
+use crate::ir::{conjoin, RootExport};
 use crate::parser::collect::describe;
 use crate::parser::gates::{cfg_predicates, targets};
+use crate::error::Error::Parse;
+use crate::ir::ObjectKind::Macro;
+use syn::Item::{Const, Enum, ExternCrate, Fn, Mod, Static, Struct, Trait, TraitAlias, Type, Union, Use};
+use syn::UseTree::{Glob, Group, Name, Path as UseTreePath, Rename};
 pub type Sources = BTreeMap<PathBuf, (String, File)>;
-pub fn root_exports(root: &Path, sources: &Sources) -> Result<Vec<RootExport>> {
+pub fn root_exports(root: &Path, sources: &Sources) -> Result<Vec<RootExport>, Error> {
     let mut exports = Vec::new();
     for item in &sources[root].1.items {
         if !matches!(visibility(item), Some(Visibility::Public(_))) {
             continue;
         }
         match item {
-            Item::Use(import) if import.leading_colon.is_none() => {
+            Use(import) if import.leading_colon.is_none() => {
                 let mut entries = Vec::new();
                 explicit_paths(&import.tree, &mut Vec::new(), &mut entries)
                     .map_err(|message| invalid(root, message))?;
@@ -69,7 +73,7 @@ pub fn root_exports(root: &Path, sources: &Sources) -> Result<Vec<RootExport>> {
     Ok(exports)
 }
 fn invalid(root: &Path, message: impl Into<String>) -> Error {
-    Error::Parse {
+    Parse {
         path: root.to_path_buf(),
         message: message.into(),
     }
@@ -78,23 +82,23 @@ fn explicit_paths(
     tree: &UseTree,
     prefix: &mut Vec<String>,
     out: &mut Vec<(Vec<String>, String)>,
-) -> std::result::Result<(), &'static str> {
+) -> Result<(), &'static str> {
     match tree {
-        UseTree::Path(path) => {
+        UseTreePath(path) => {
             prefix.push(path.ident.to_string());
             explicit_paths(&path.tree, prefix, out)?;
             prefix.pop();
         }
-        UseTree::Group(group) => {
+        Group(group) => {
             for entry in &group.items {
                 explicit_paths(entry, prefix, out)?;
             }
         }
-        UseTree::Name(name) => {
+        Name(name) => {
             let name = name.ident.to_string();
             explicit_leaf(prefix, &name, &name, out)?;
         }
-        UseTree::Rename(rename) => {
+        Rename(rename) => {
             explicit_leaf(
                 prefix,
                 &rename.ident.to_string(),
@@ -102,7 +106,7 @@ fn explicit_paths(
                 out,
             )?;
         }
-        UseTree::Glob(_) => return Err("public glob re-exports are not supported"),
+        Glob(_) => return Err("public glob re-exports are not supported"),
     }
     Ok(())
 }
@@ -111,7 +115,7 @@ fn explicit_leaf(
     target: &str,
     name: &str,
     out: &mut Vec<(Vec<String>, String)>,
-) -> std::result::Result<(), &'static str> {
+) -> Result<(), &'static str> {
     if matches!(target, "self" | "super" | "crate") || name == "_" {
         return Err("public re-exports must name a supported object and a public name");
     }
@@ -135,7 +139,7 @@ impl Module<'_> {
                 .iter()
                 .find_map(|item| {
                     let (name, kind) = describe(item)?;
-                    (name == *head && kind != ObjectKind::Macro
+                    (name == *head && kind != Macro
                         && matches!(visibility(item), Some(Visibility::Public(_))))
                         .then_some(name)
                 });
@@ -144,7 +148,7 @@ impl Module<'_> {
             .items
             .iter()
             .filter_map(|item| match item {
-                Item::Mod(module) if module.ident.to_string() == *head => Some(module),
+                Mod(module) if module.ident.to_string() == *head => Some(module),
                 _ => None,
             });
         let module = modules.next()?;
@@ -194,18 +198,18 @@ fn source<'a>(
 }
 fn visibility(item: &Item) -> Option<&Visibility> {
     match item {
-        Item::Const(i) => Some(&i.vis),
-        Item::Enum(i) => Some(&i.vis),
-        Item::ExternCrate(i) => Some(&i.vis),
-        Item::Fn(i) => Some(&i.vis),
-        Item::Mod(i) => Some(&i.vis),
-        Item::Static(i) => Some(&i.vis),
-        Item::Struct(i) => Some(&i.vis),
-        Item::Trait(i) => Some(&i.vis),
-        Item::TraitAlias(i) => Some(&i.vis),
-        Item::Type(i) => Some(&i.vis),
-        Item::Union(i) => Some(&i.vis),
-        Item::Use(i) => Some(&i.vis),
+        Const(i) => Some(&i.vis),
+        Enum(i) => Some(&i.vis),
+        ExternCrate(i) => Some(&i.vis),
+        Fn(i) => Some(&i.vis),
+        Mod(i) => Some(&i.vis),
+        Static(i) => Some(&i.vis),
+        Struct(i) => Some(&i.vis),
+        Trait(i) => Some(&i.vis),
+        TraitAlias(i) => Some(&i.vis),
+        Type(i) => Some(&i.vis),
+        Union(i) => Some(&i.vis),
+        Use(i) => Some(&i.vis),
         _ => None,
     }
 }

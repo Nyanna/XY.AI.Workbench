@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 use crate::emit::layout::Layout;
 use crate::ir::{Object, Project};
-use crate::ir::ObjectKind;
+use crate::ir::ObjectKind::Impl;
 pub fn gate_attribute(gate: Option<&str>) -> String {
     gate.map_or_else(String::new, |predicate| format!("#[cfg({predicate})]\n"))
 }
@@ -25,7 +25,7 @@ fn is_member(project: &Project, name: &str) -> bool {
         || project
             .objects
             .get(name)
-            .is_some_and(|object| object.kind == ObjectKind::Impl)
+            .is_some_and(|object| object.kind == Impl)
 }
 pub fn use_block<'a>(
     project: &Project,

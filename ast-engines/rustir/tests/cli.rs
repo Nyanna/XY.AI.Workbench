@@ -1,5 +1,8 @@
 use std::process::Command;
-fn rustir(args: &[&str]) -> std::process::Output {
+use std::env::temp_dir;
+use std::fs::{create_dir_all, read_to_string, remove_dir_all, remove_file, write};
+use std::process::Output;
+fn rustir(args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_rustir")).args(args).output().unwrap()
 }
 #[test]
@@ -10,30 +13,30 @@ fn help_succeeds() {
 }
 #[test]
 fn parse_project_succeeds() {
-    let dir = std::env::temp_dir().join(format!("rustir-cli-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(
+    let dir = temp_dir().join(format!("rustir-cli-{}", std::process::id()));
+    create_dir_all(&dir).unwrap();
+    write(
             dir.join("lib.rs"),
             "pub struct Alpha;\npub fn beta() -> Alpha { Alpha }\n",
         )
         .unwrap();
     let output = rustir(&["parse", dir.to_str().unwrap()]);
-    std::fs::remove_dir_all(&dir).unwrap();
+    remove_dir_all(&dir).unwrap();
     assert!(output.status.success());
 }
 #[test]
 fn name_conflicts_abort_parse_and_render_with_a_report() {
-    let dir = std::env::temp_dir()
+    let dir = temp_dir()
         .join(format!("rustir-cli-conflicts-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("lib.rs"), "mod a; mod b;").unwrap();
-    std::fs::write(dir.join("a.rs"), "pub struct One; pub enum DType { F32 }").unwrap();
+    let _ = remove_dir_all(&dir);
+    create_dir_all(&dir).unwrap();
+    write(dir.join("lib.rs"), "mod a; mod b;").unwrap();
+    write(dir.join("a.rs"), "pub struct One; pub enum DType { F32 }").unwrap();
     let adapter = "use crate::a::DType;
         fn convert(dtype: candle_core::DType) -> DType {
             match dtype { candle_core::DType::F32 => DType::F32 }
         }";
-    std::fs::write(dir.join("b.rs"), format!("pub struct One;\n{adapter}")).unwrap();
+    write(dir.join("b.rs"), format!("pub struct One;\n{adapter}")).unwrap();
     let report = dir.join("name-conflicts.yaml");
     let invoke = |args: &[&str]| {
         Command::new(env!("CARGO_BIN_EXE_rustir"))
@@ -43,13 +46,13 @@ fn name_conflicts_abort_parse_and_render_with_a_report() {
             .unwrap()
     };
     let parsed = invoke(&["parse", "."]);
-    let parse_yaml = std::fs::read_to_string(&report).unwrap();
-    std::fs::remove_file(&report).unwrap();
-    std::fs::write(dir.join("b.rs"), adapter).unwrap();
+    let parse_yaml = read_to_string(&report).unwrap();
+    remove_file(&report).unwrap();
+    write(dir.join("b.rs"), adapter).unwrap();
     let rendered = invoke(&["render", ".", "--out", "output"]);
-    let render_yaml = std::fs::read_to_string(&report).unwrap();
+    let render_yaml = read_to_string(&report).unwrap();
     assert!(! dir.join("output").exists());
-    std::fs::remove_dir_all(&dir).unwrap();
+    remove_dir_all(&dir).unwrap();
     assert_eq!(parsed.status.code(), Some(1));
     assert!(parsed.stdout.is_empty());
     assert!(String::from_utf8_lossy(& parsed.stderr).contains("2 name conflict(s)"));

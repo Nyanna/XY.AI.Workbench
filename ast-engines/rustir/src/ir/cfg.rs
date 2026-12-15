@@ -1,4 +1,7 @@
-use proc_macro2::{Delimiter, TokenStream, TokenTree};
+use proc_macro2::{TokenStream, TokenTree};
+use proc_macro2::Delimiter::Parenthesis;
+use proc_macro2::TokenTree::{Group, Ident};
+use std::mem::take;
 pub fn conjoin<'a>(predicates: impl IntoIterator<Item = &'a str>) -> Option<String> {
     let mut terms = Vec::new();
     let mut has_predicate = false;
@@ -26,14 +29,14 @@ fn collect_terms(tokens: TokenStream, terms: &mut Vec<String>) {
 }
 fn all_children(tokens: &TokenStream) -> Option<Vec<TokenStream>> {
     let mut tokens = tokens.clone().into_iter();
-    let (Some(TokenTree::Ident(name)), Some(TokenTree::Group(group)), None) = (
+    let (Some(Ident(name)), Some(Group(group)), None) = (
         tokens.next(),
         tokens.next(),
         tokens.next(),
     ) else {
         return None;
     };
-    if name != "all" || group.delimiter() != Delimiter::Parenthesis {
+    if name != "all" || group.delimiter() != Parenthesis {
         return None;
     }
     let mut children = Vec::new();
@@ -43,7 +46,7 @@ fn all_children(tokens: &TokenStream) -> Option<Vec<TokenStream>> {
             if child.is_empty() {
                 return None;
             }
-            children.push(std::mem::take(&mut child));
+            children.push(take(&mut child));
         } else {
             child.extend([token]);
         }

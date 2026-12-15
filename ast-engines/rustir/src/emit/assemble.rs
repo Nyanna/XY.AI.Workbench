@@ -3,6 +3,7 @@ use syn::spanned::Spanned;
 use syn::Item;
 use crate::emit::edits::Source;
 use crate::ir::{Object, ObjectKind, ObjectTable, Project};
+use syn::parse_file;
 struct Plan {
     dropped: BTreeSet<String>,
     absorbed: BTreeMap<String, String>,
@@ -114,7 +115,7 @@ fn carry_over(project: &Project, plan: &Plan, assembled: &mut Project) {
     assembled.module_aliases.retain(|name, _| !removed(name));
 }
 fn impl_head(body: &str) -> Option<(String, bool)> {
-    let file = syn::parse_file(body).ok()?;
+    let file = parse_file(body).ok()?;
     let [Item::Impl(block)] = file.items.as_slice() else {
         return None;
     };
@@ -123,7 +124,7 @@ fn impl_head(body: &str) -> Option<(String, bool)> {
     Some((body[..end].trim_end().to_string(), block.trait_.is_some()))
 }
 fn member_item(body: &str) -> Option<String> {
-    let file = syn::parse_file(body).ok()?;
+    let file = parse_file(body).ok()?;
     let [Item::Impl(block)] = file.items.as_slice() else {
         return None;
     };

@@ -1,4 +1,6 @@
 use super::*;
+use std::env::temp_dir;
+use std::fs::create_dir_all;
 const SAMPLE: &str = "[package]\nname = \"demo-app\"\nversion = \"0.1.0\"\nedition = \"2018\"\n\n[dependencies]\nserde = \"1\"\nsyn = { version = \"2\", features = [\"full\"] }\n\n[dev-dependencies]\ntempfile = \"3\"\n";
 #[test]
 fn package_name_and_edition_are_read() {
@@ -43,8 +45,8 @@ fn keys_with_a_common_prefix_are_not_confused() {
 }
 #[test]
 fn missing_manifest_yields_defaults() {
-    let dir = std::env::temp_dir()
+    let dir = temp_dir()
         .join(format!("rustir-manifest-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
+    create_dir_all(&dir).unwrap();
     assert_eq!(read_manifest(& dir).unwrap(), Manifest::default());
 }

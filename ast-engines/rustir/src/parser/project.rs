@@ -1,7 +1,6 @@
 use std::collections::BTreeMap;
-use std::fs;
 use std::path::{Path, PathBuf};
-use crate::error::{Error, Result};
+use crate::error::Result;
 use crate::ir::{Conflicts, ObjectTable, Project};
 use crate::parser::collect::{collect_items, Collected, Member};
 use crate::parser::dependencies::usage;
@@ -10,9 +9,13 @@ use crate::parser::facade::{root_exports, Sources};
 use crate::parser::files::source_files;
 use crate::parser::gates::{declarations, file_gates};
 use crate::parser::manifest::read_manifest;
+use crate::error::Error::{NameConflicts, NotFound, Parse};
+use std::fs::read_to_string;
+use std::mem::take;
+use syn::parse_file;
 pub fn parse_project(root: &Path) -> Result<Project> {
     if !root.is_dir() {
-        return Err(Error::NotFound(root.to_path_buf()));
+        return Err(NotFound(root.to_path_buf()));
     }
     let mut project = Project::new(root.to_path_buf());
     project.manifest = read_manifest(root)?;
@@ -36,7 +39,7 @@ pub fn parse_project(root: &Path) -> Result<Project> {
     for (file, (text, ast)) in &parsed {
         collect_items(file, text, &ast.items, &mut collected);
     }
-    project.qualifiers = std::mem::take(&mut collected.modules);
+    project.qualifiers = take(&mut collected.modules);
     if let Some(package) = &project.manifest.package {
         project.qualifiers.insert(package.replace('-', "_"));
     } else if let Some(name) = root_module(root) {
@@ -66,7 +69,7 @@ pub fn parse_project(root: &Path) -> Result<Project> {
     }
     let duplicates = origins.duplicates();
     if !duplicates.is_empty() {
-        return Err(Error::NameConflicts(duplicates));
+        return Err(NameConflicts(duplicates));
     }
     if let Some(lib) = &lib {
         project.root_exports = root_exports(lib, &parsed)?;
@@ -105,7 +108,7 @@ fn load_sources(
     let mut files = source_files(root)?;
     let lib = if let Some(lib) = lib {
         if !lib.is_file() {
-            return Err(Error::NotFound(lib));
+            return Err(NotFound(lib));
         }
         if files.contains(&lib) {
             Some(lib)
@@ -126,9 +129,9 @@ fn load_sources(
     };
     let mut parsed = Sources::new();
     for file in files {
-        let text = fs::read_to_string(&file)?;
-        let ast = syn::parse_file(&text)
-            .map_err(|error| Error::Parse {
+        let text = read_to_string(&file)?;
+        let ast = parse_file(&text)
+            .map_err(|error| Parse {
                 path: file.clone(),
                 message: error.to_string(),
             })?;

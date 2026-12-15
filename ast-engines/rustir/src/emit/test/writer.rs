@@ -1,6 +1,7 @@
 use super::*;
 use crate::ir::{Module, Object, ObjectKind};
 use std::path::PathBuf;
+use crate::ir::ObjectKind::{Function, Struct};
 
 fn object(name: &str, kind: ObjectKind, dependencies: &[&str]) -> Object {
     Object {
@@ -28,7 +29,7 @@ fn renders_one_line_per_module() {
 #[test]
 fn renders_objects_with_dependencies() {
     let mut project = Project::new(PathBuf::from("/p"));
-    project.objects.insert(object("A", ObjectKind::Struct, &["B", "C"]));
-    project.objects.insert(object("B", ObjectKind::Function, &[]));
+    project.objects.insert(object("A", Struct, &["B", "C"]));
+    project.objects.insert(object("B", Function, &[]));
     assert_eq!(render(&project), "struct A -> B, C\nfn B\n");
 }

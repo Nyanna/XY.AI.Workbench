@@ -1,6 +1,10 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use syn::{Attribute, Expr, Item, ItemMod, Lit, Meta};
+use syn::{Attribute, Item, ItemMod};
+use syn::Expr::Lit;
+use syn::Item::Mod;
+use syn::Lit::Str;
+use syn::Meta::NameValue;
 #[derive(Debug)]
 pub struct Declaration {
     pub file: PathBuf,
@@ -55,7 +59,7 @@ fn walk(
     crate_root: bool,
 ) {
     for item in items {
-        let Item::Mod(module) = item else { continue };
+        let Mod(module) = item else { continue };
         let mut gates = inherited.to_vec();
         gates.extend(cfg_predicates(&module.attrs));
         match &module.content {
@@ -109,10 +113,10 @@ fn path_attribute(attrs: &[Attribute]) -> Option<String> {
         .iter()
         .filter(|attr| attr.path().is_ident("path"))
         .find_map(|attr| {
-            let Meta::NameValue(pair) = &attr.meta else { return None };
-            let Expr::Lit(literal) = &pair.value else { return None };
+            let NameValue(pair) = &attr.meta else { return None };
+            let Lit(literal) = &pair.value else { return None };
             match &literal.lit {
-                Lit::Str(text) => Some(text.value()),
+                Str(text) => Some(text.value()),
                 _ => None,
             }
         })
