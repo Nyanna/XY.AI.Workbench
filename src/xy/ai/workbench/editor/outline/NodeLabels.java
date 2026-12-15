@@ -12,16 +12,7 @@ public class NodeLabels {
 	private static final int LABEL_LIMIT = 40;
 
 	public static String getText(Node node, IDocument doc) {
-		String prefix = "";
-		// no prefix
-		if (!Elements.Tools.ANSWER.equals(node.instance) && !Elements.Tools.CALL.equals(node.instance)) {
-			prefix = node.instance.toString();
-			if (!prefix.endsWith(":") && !prefix.endsWith(" "))
-				prefix += ":";
-			if (!prefix.endsWith(" "))
-				prefix += " ";
-		}
-		return prefix + String.format("%s (%d)", snippet(node, doc), node.end - node.start);
+		return String.format("%s (%d)", snippet(node, doc), node.end - node.start);
 	}
 
 	private static String snippet(Node node, IDocument doc) {
@@ -53,9 +44,9 @@ public class NodeLabels {
 			String text = doc.get(offset, length).strip();
 
 			if (Elements.Basics.SCRIPTBLOCK.equals(node.instance)) {
-				var m = Pattern.compile("\ntoolName: (.*)\n").matcher(text);
+				var m = Pattern.compile("\ntool: (.*)\n").matcher(text);
 				if (m.find())
-					return "Tool " + m.group(1);
+					return m.group(1);
 				m = Pattern.compile("\nresult:\n").matcher(text);
 				if (m.find())
 					return "Result";

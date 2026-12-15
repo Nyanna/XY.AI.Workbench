@@ -35,6 +35,6 @@ public class LineCommentBlock extends AbstractNode {
 
 	@Override
 	public String toString() {
-		return "Comment " + String.valueOf(prefix).replace('\n', ' ');
+		return "Comment " + String.valueOf(prefix).trim();
 	}
 }

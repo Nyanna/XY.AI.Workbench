@@ -53,7 +53,8 @@ public class Elements {
 		public static final PrefixBlock REASONING_TOKEN = new PrefixBlock(ProtocolParser.REASONING_TOKEN, false);
 		public static final PrefixBlock TOKEN_STATS = new PrefixBlock(ProtocolParser.TOKEN_STATS, false);
 		public static final PrefixBlock SYSTEM_INIT = new PrefixBlock(ProtocolParser.SYSTEM_INIT, false);
-		public static final PrefixBlock RESULT = new PrefixBlock(AIAnswer.RESULT, true);
+		public static final LinePrefixSection RESULT = new LinePrefixSection(AIAnswer.RESULT, false,
+				of(THINKING, THINKING_META, Basics.PARAGRAPH), of(NONE));
 		public static final AbstractNode[] ALL = of(THINKING_META, THINKING, TEXT, REASONING_TOKEN,
 				TOKEN_STATS, SYSTEM_INIT, RESULT);
 	}
@@ -130,6 +131,11 @@ public class Elements {
 			USER.terminalNodes = of(AGENT);
 			Agent.THINKING.terminalNodes = AGENT_ONLY;
 			Agent.TEXT.terminalNodes = AGENT_ONLY;
+			Agent.RESULT.terminalNodes = of(//
+						Tools.CONTROL_REQUEST,
+						Tools.TOOLUSE,
+						Agent.RESULT
+					);
 			Tools.CONTROL_REQUEST.terminalNodes = concat(//
 					of(USER, AGENT, //
 							Tools.CONTROL_REQUEST //
