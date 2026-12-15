@@ -1,14 +1,10 @@
 use std::collections::{HashMap, HashSet};
-
 use tree_sitter::Node;
-
 use crate::diagnostic::Diagnostic;
 use crate::imports::{Import, imports, path_parts};
 use crate::rule::{Rule, SourceFile};
 use crate::syntax::{ancestors, children, is_attribute, text, walk};
-
 pub(crate) struct QualifiedPath;
-
 impl Rule for QualifiedPath {
     fn check_file(&self, file: &SourceFile<'_>, report: &mut Vec<Diagnostic>) {
         let source = file.source;
@@ -31,20 +27,26 @@ impl Rule for QualifiedPath {
             .collect();
         let conflicts = variant_conflicts(&candidates, source, &header_imports);
         for node in candidates {
-            let path = text(node, source);
-            let mut message = format!(
-                "import `{path}` in the file header and use its imported name"
-            );
-            if let Some((name, _)) = variant_parts(node, source, &header_imports) {
-                if conflicts.contains(name) {
+            let message = match variant_parts(node, source, &header_imports) {
+                Some((name, owner)) if conflicts.contains(name) => {
+                    let Some(message) = shorten_conflicting_variant(
+                        node,
+                        name,
+                        &owner,
+                        source,
+                        &header_imports,
+                    ) else {
+                        continue;
+                    };
                     message
-                        .push_str(
-                            &format!(
-                                "; variant imports would both bind `{name}`. Rename a variant or move the uses to separate modules"
-                            ),
-                        );
                 }
-            }
+                _ => {
+                    let path = text(node, source);
+                    format!(
+                        "import `{path}` in the file header and use its imported name"
+                    )
+                }
+            };
             report.push(Diagnostic::at(file.path, node, "qualified-path", message));
         }
     }
@@ -211,6 +213,55 @@ fn variant_conflicts<'src>(
         .into_iter()
         .filter_map(|(name, paths)| (paths.len() > 1).then_some(name))
         .collect()
+}
+fn shorten_conflicting_variant<'src>(
+    node: Node<'_>,
+    name: &'src str,
+    owner: &[&'src str],
+    source: &'src str,
+    header_imports: &[Import<'_, 'src>],
+) -> Option<String> {
+    let path = text(node, source);
+    let variant: Vec<_> = owner.iter().copied().chain([name]).collect();
+    if let Some(binding) = imported_binding(&variant, node, source, header_imports) {
+        return Some(format!("use `{binding}` instead of `{path}`"));
+    }
+    let qualifier = node.child_by_field_name("path")?;
+    let qualified = text(qualifier, source);
+    let base = qualifier.child_by_field_name("path");
+    if base.is_none() && !qualified.starts_with("::") {
+        return None;
+    }
+    if let Some(binding) = imported_binding(owner, node, source, header_imports) {
+        return Some(format!("use `{binding}::{name}` instead of `{path}`"));
+    }
+    let short = name_text(path_name(qualifier)?, source);
+    if let Some(item) = find_item(node, short, source) {
+        return (base.is_some_and(|base| base.kind() == "self")
+            && item.parent().is_some_and(|parent| parent.kind() == "source_file"))
+            .then(|| format!("use `{short}::{name}` instead of `{path}`"));
+    }
+    if header_imports.iter().filter_map(binding_name).any(|binding| binding == short) {
+        return None;
+    }
+    Some(format!("import `{qualified}` in the file header and use `{short}::{name}`"))
+}
+fn binding_name<'src>(import: &Import<'_, 'src>) -> Option<&'src str> {
+    let name = import.alias.or_else(|| import.path.last().copied())?;
+    (!matches!(name, "*" | "_")).then_some(name)
+}
+fn imported_binding<'src>(
+    path: &[&'src str],
+    usage: Node<'_>,
+    source: &str,
+    header_imports: &[Import<'_, 'src>],
+) -> Option<&'src str> {
+    header_imports
+        .iter()
+        .filter(|import| canonical_path(&import.path, header_imports) == path)
+        .filter_map(binding_name)
+        .filter(|binding| find_item(usage, binding, source).is_none())
+        .min_by_key(|binding| (binding.len(), *binding))
 }
 fn path_name(path: Node<'_>) -> Option<Node<'_>> {
     match path.kind() {

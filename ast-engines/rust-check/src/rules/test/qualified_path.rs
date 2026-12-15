@@ -144,32 +144,66 @@ fn run() {
     }
 }
 #[test]
-fn explains_conflicts_between_distinct_variant_imports() {
+fn keeps_enum_qualification_when_variant_imports_would_conflict() {
     let project = tempdir().unwrap();
-    let source = r#"use crate::device::{DeviceHandle, DeviceKind};
+    let source = r#"use crate::device::{DeviceHandle as Handle, DeviceKind};
 use crate::device::DeviceClass::Gpu;
 fn run() {
-    let _ = DeviceHandle::Cpu;
+    let _ = Handle::Cpu;
     let _ = crate::device::DeviceHandle::Cpu;
     let _ = DeviceKind::Cpu;
-    let _ = DeviceHandle::Gpu(0);
-    let _ = DeviceHandle::Local;
+    let _ = Handle::Gpu(0);
+    let _ = Handle::Local;
     let _ = crate::device::DeviceHandle::Local;
 }
 "#;
     let findings = findings(source, project.path());
-    assert_eq!(findings.len(), 6, "{findings:#?}");
-    for diagnostic in &findings[..3] {
-        assert!(diagnostic.message.contains("both bind `Cpu`"), "{diagnostic:?}");
-        assert!(
-            diagnostic.message
-            .contains("Rename a variant or move the uses to separate modules")
-        );
-    }
-    assert!(findings[3].message.contains("both bind `Gpu`"));
-    for diagnostic in &findings[4..] {
-        assert!(! diagnostic.message.contains("both bind"), "{diagnostic:?}");
-    }
+    assert_eq!(findings.len(), 3, "{findings:#?}");
+    assert_eq!(findings[0].line, 5);
+    assert_eq!(
+        findings[0].message,
+        "use `Handle::Cpu` instead of `crate::device::DeviceHandle::Cpu`"
+    );
+    assert_eq!(findings[1].line, 8);
+    assert!(findings[1].message.starts_with("import `Handle::Local`"));
+    assert_eq!(findings[2].line, 9);
+    assert!(
+        findings[2].message.starts_with("import `crate::device::DeviceHandle::Local`")
+    );
+}
+#[test]
+fn shortens_conflicting_variants_with_the_smallest_available_binding() {
+    let project = tempdir().unwrap();
+    let source = r#"use crate::device::DeviceClass::Cpu as ClassCpu;
+enum Local { Cpu }
+fn run() {
+    let _ = self::Local::Cpu;
+    let _ = crate::device::DeviceHandle::Cpu;
+    let _ = crate::device::DeviceClass::Cpu;
+}
+"#;
+    let findings = findings(source, project.path());
+    let messages: Vec<_> = findings
+        .iter()
+        .map(|finding| finding.message.as_str())
+        .collect();
+    assert_eq!(
+        messages, ["use `Local::Cpu` instead of `self::Local::Cpu`",
+        "import `crate::device::DeviceHandle` in the file header and use `DeviceHandle::Cpu`",
+        "use `ClassCpu` instead of `crate::device::DeviceClass::Cpu`",]
+    );
+}
+#[test]
+fn keeps_longer_enum_paths_if_importing_the_enum_would_also_conflict() {
+    let project = tempdir().unwrap();
+    let source = r#"use crate::device::main::Kind;
+fn run() {
+    let _ = Kind::Cpu;
+    let _ = crate::device::other::Kind::Cpu;
+}
+"#;
+    let findings = findings(source, project.path());
+    assert!(findings.is_empty(), "{findings:#?}");
 }
 #[test]
 fn allows_opt_out_by_rule_name() {
