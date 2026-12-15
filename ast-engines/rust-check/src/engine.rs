@@ -1,7 +1,10 @@
 use std::error::Error;
-use std::fs;
-use std::path::{Path, PathBuf};
-use tree_sitter::Parser;
+use std::ffi::OsStr;
+use std::fs::{read_dir, read_to_string, symlink_metadata};
+use std::io::ErrorKind::NotFound;
+use std::path::{absolute, Path, PathBuf};
+use tree_sitter::{Parser, Tree};
+use tree_sitter_rust::LANGUAGE;
 use crate::config::Config;
 use crate::diagnostic::Diagnostic;
 use crate::registry::rules;
@@ -41,7 +44,7 @@ pub fn check_project(project: &Path) -> Result<Vec<Diagnostic>, Box<dyn Error>> 
         checked_files.extend(files);
     }
     let mut tests = Vec::new();
-    for entry in fs::read_dir(project)? {
+    for entry in read_dir(project)? {
         let entry = entry?;
         if entry.file_type()?.is_dir()
             && is_project_test_directory(&config, &entry.file_name())
@@ -69,7 +72,7 @@ fn check_files(
     report: &mut Vec<Diagnostic>,
 ) -> Result<(), Box<dyn Error>> {
     for path in root.files {
-        let source = fs::read_to_string(path)
+        let source = read_to_string(path)
             .map_err(|error| format!("{}: {error}", path.display()))?;
         let tree = parse_source(parser, path, &source)?;
         let relative = path.strip_prefix(root.path)?;
@@ -157,13 +160,13 @@ pub fn check_file_candidate(
     Ok(report)
 }
 fn resolve_candidate_path(path: &Path) -> Result<PathBuf, Box<dyn Error>> {
-    let absolute = std::path::absolute(path)?;
-    let resolve = || -> std::io::Result<PathBuf> {
+    let absolute = absolute(path)?;
+    let resolve = || {
         match absolute.canonicalize() {
             Ok(path) => Ok(path),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                match fs::symlink_metadata(&absolute) {
-                    Err(missing) if missing.kind() == std::io::ErrorKind::NotFound => {
+            Err(error) if error.kind() == NotFound => {
+                match symlink_metadata(&absolute) {
+                    Err(missing) if missing.kind() == NotFound => {
                         Ok(
                             absolute
                                 .parent()
@@ -185,9 +188,9 @@ fn find_candidate_config(
 ) -> Result<Option<(&Path, Config)>, Box<dyn Error>> {
     for directory in path.ancestors().skip(1) {
         let config_path = directory.join("rust-check.toml");
-        match fs::symlink_metadata(&config_path) {
+        match symlink_metadata(&config_path) {
             Ok(metadata) if metadata.is_file() || metadata.is_symlink() => {
-                let source = fs::read_to_string(&config_path)
+                let source = read_to_string(&config_path)
                     .map_err(|error| format!("{}: {error}", config_path.display()))?;
                 return Ok(Some((directory, Config::parse(&config_path, &source)?)));
             }
@@ -196,7 +199,7 @@ fn find_candidate_config(
                     format!("{}: not a configuration file", config_path.display()).into(),
                 );
             }
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(error) if error.kind() == NotFound => continue,
             Err(error) => {
                 return Err(format!("{}: {error}", config_path.display()).into());
             }
@@ -204,7 +207,7 @@ fn find_candidate_config(
     }
     Ok(None)
 }
-fn is_project_test_directory(config: &Config, name: &std::ffi::OsStr) -> bool {
+fn is_project_test_directory(config: &Config, name: &OsStr) -> bool {
     name == "test" || name == "tests" || config.is_test_directory(name)
 }
 fn validated_rules(config: &Config) -> Result<Vec<&'static dyn Rule>, Box<dyn Error>> {
@@ -220,14 +223,14 @@ fn validated_rules(config: &Config) -> Result<Vec<&'static dyn Rule>, Box<dyn Er
 }
 fn rust_parser() -> Result<Parser, Box<dyn Error>> {
     let mut parser = Parser::new();
-    parser.set_language(&tree_sitter_rust::LANGUAGE.into())?;
+    parser.set_language(&LANGUAGE.into())?;
     Ok(parser)
 }
 fn parse_source(
     parser: &mut Parser,
     path: &Path,
     source: &str,
-) -> Result<tree_sitter::Tree, Box<dyn Error>> {
+) -> Result<Tree, Box<dyn Error>> {
     parser
         .parse(source, None)
         .ok_or_else(|| format!("could not parse {}", path.display()).into())
@@ -253,8 +256,7 @@ fn read_sources(
     if excluded.iter().any(|path| dir.starts_with(path)) {
         return Ok(());
     }
-    let entries = fs::read_dir(dir)
-        .map_err(|error| format!("{}: {error}", dir.display()))?;
+    let entries = read_dir(dir).map_err(|error| format!("{}: {error}", dir.display()))?;
     for entry in entries {
         let entry = entry?;
         let path = entry.path();

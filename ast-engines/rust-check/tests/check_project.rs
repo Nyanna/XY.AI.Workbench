@@ -1,12 +1,13 @@
-use std::fs;
+use std::fs::{create_dir_all, File};
+use std::io::Write;
 use std::path::Path;
 use rust_check::{check_project, Diagnostic};
 use tempfile::tempdir;
 use std::process::{Command, Stdio};
 fn write(root: &Path, file: &str, source: &str) {
     let path = root.join(file);
-    fs::create_dir_all(path.parent().unwrap()).unwrap();
-    fs::write(path, source).unwrap();
+    create_dir_all(path.parent().unwrap()).unwrap();
+    File::create(path).unwrap().write_all(source.as_bytes()).unwrap();
 }
 fn assert_rules(findings: &[Diagnostic], expected: &[&str]) {
     let mut actual: Vec<_> = findings.iter().map(|finding| finding.rule).collect();
@@ -84,6 +85,8 @@ fn checks_configured_layer_order_grouped_reexports_and_relative_paths() {
             "layer-directories",
             "layer-direction",
             "layer-direction",
+            "qualified-path",
+            "qualified-path",
         ],
     );
 }
@@ -152,8 +155,9 @@ public_api_exceptions = ['interop.rs']
         "src/api.rs",
         r#"
 use crate::detail as alias;
+use std::ptr::null;
 use {alias::Nested as Renamed, _legacy::Thing, crate::l010::Thing2};
-pub fn export(_: &Internal) -> *const u8 { std::ptr::null() }
+pub fn export(_: &Internal) -> *const u8 { null() }
 pub(crate) fn private(_: Internal) {}
 pub fn body_only() { let _: Option<Internal> = None; }
 "#,
@@ -281,7 +285,12 @@ impl Checks {
     write(root, "tests/nested/integration.rs", source);
     write(root, "src/testing/other.rs", "fn check() { const_assert!(true); }\n");
     let findings = check_project(root).unwrap();
-    assert_rules(&findings, &["compile-time-assertion"; 13]);
+    let expected_rules = [
+        ["compile-time-assertion"; 13].as_slice(),
+        &["qualified-path"; 3],
+    ]
+        .concat();
+    assert_rules(&findings, &expected_rules);
     for (path, expected) in [
         ("src/lib.rs", &[1, 2, 3, 4, 10, 11][..]),
         ("src/test/unit.rs", &[2, 3, 4]),
@@ -290,7 +299,9 @@ impl Checks {
     ] {
         let lines: Vec<_> = findings
             .iter()
-            .filter(|finding| finding.file.ends_with(path))
+            .filter(|finding| {
+                finding.rule == "compile-time-assertion" && finding.file.ends_with(path)
+            })
             .map(|finding| finding.line)
             .collect();
         assert_eq!(lines, expected, "{path}");
@@ -319,14 +330,20 @@ fn structured() {
     );
     write(root, "test/standalone.rs", "fn run() { std::dbg!(42); }\n");
     let findings = check_project(root).unwrap();
-    assert_rules(&findings, &["test-logging"; 5]);
+    let expected_rules = [["test-logging"; 5].as_slice(), &["qualified-path"; 3]]
+        .concat();
+    assert_rules(&findings, &expected_rules);
+    let logging: Vec<_> = findings
+        .iter()
+        .filter(|finding| finding.rule == "test-logging")
+        .collect();
     assert_eq!(
-        findings.iter().filter(| finding | finding.file.ends_with("integration.rs"))
+        logging.iter().filter(| finding | finding.file.ends_with("integration.rs"))
         .count(), 3
     );
-    assert!(findings.iter().any(| finding | finding.file.ends_with("src/test/unit.rs")));
+    assert!(logging.iter().any(| finding | finding.file.ends_with("src/test/unit.rs")));
     assert!(
-        findings.iter().any(| finding | finding.file.ends_with("test/standalone.rs"))
+        logging.iter().any(| finding | finding.file.ends_with("test/standalone.rs"))
     );
 }
 #[test]
@@ -400,14 +417,14 @@ fn run() { use std::io; log::info!("running"); }
     );
     assert_rules(
         &check_project(root).unwrap(),
-        &["target-arch", "import-header", "test-logging"],
+        &["target-arch", "import-header", "test-logging", "qualified-path"],
     );
     write(
         root,
         "rust-check.toml",
         r#"
 source_roots = ['tests']
-disabled_rules = ['target-arch', 'import-header', 'test-logging']
+disabled_rules = ['target-arch', 'import-header', 'test-logging', 'qualified-path']
 "#,
     );
     assert_rules(&check_project(root).unwrap(), &[]);

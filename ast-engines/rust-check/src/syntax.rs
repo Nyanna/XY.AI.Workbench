@@ -1,4 +1,5 @@
 use tree_sitter::Node;
+use std::iter::{from_fn, successors};
 pub(crate) fn children(node: Node<'_>) -> Vec<Node<'_>> {
     node.named_children(&mut node.walk()).collect()
 }
@@ -10,7 +11,7 @@ pub(crate) fn walk<'tree>(
     keep: impl Fn(Node<'tree>) -> bool,
 ) -> impl Iterator<Item = Node<'tree>> {
     let mut pending = vec![root];
-    std::iter::from_fn(move || {
+    from_fn(move || {
         while let Some(node) = pending.pop() {
             if keep(node) {
                 pending.extend(children(node).into_iter().rev());
@@ -85,5 +86,5 @@ pub(crate) fn production_nodes<'tree>(
     walk(root, move |node| { !is_attribute(node) && !is_test_only(node, source) })
 }
 pub(crate) fn ancestors(node: Node<'_>) -> impl Iterator<Item = Node<'_>> {
-    std::iter::successors(node.parent(), |parent| parent.parent())
+    successors(node.parent(), |parent| parent.parent())
 }

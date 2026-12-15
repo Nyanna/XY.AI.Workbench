@@ -1,9 +1,12 @@
 use std::collections::BTreeSet;
-use std::fs;
+use std::fs::read_to_string;
+use std::io::ErrorKind::NotFound;
 use std::path::{Component, Path, PathBuf};
 use regex::Regex;
-use serde::Deserialize;
 use std::ffi::OsStr;
+use serde::de::Error;
+use serde::{Deserialize, Deserializer};
+use toml::from_str;
 #[derive(Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub(crate) struct Config {
@@ -55,36 +58,32 @@ pub(crate) struct LayerLayout<'a> {
 }
 fn optional_regex<'de, D>(deserializer: D) -> Result<Option<Regex>, D::Error>
 where
-    D: serde::Deserializer<'de>,
+    D: Deserializer<'de>,
 {
     Option::<String>::deserialize(deserializer)?
-        .map(|pattern| Regex::new(&pattern).map_err(serde::de::Error::custom))
+        .map(|pattern| Regex::new(&pattern).map_err(D::Error::custom))
         .transpose()
 }
 impl Config {
-    pub fn load(project: &Path) -> Result<Self, Box<dyn std::error::Error>> {
+    pub fn load(project: &Path) -> Result<Self, String> {
         let path = project.join("rust-check.toml");
-        match fs::read_to_string(&path) {
+        match read_to_string(&path) {
             Ok(text) => Self::parse(&path, &text),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                Ok(Self::default())
-            }
-            Err(error) => Err(format!("{}: {error}", path.display()).into()),
+            Err(error) if error.kind() == NotFound => Ok(Self::default()),
+            Err(error) => Err(format!("{}: {error}", path.display())),
         }
     }
-    pub(crate) fn parse(
-        path: &Path,
-        source: &str,
-    ) -> Result<Self, Box<dyn std::error::Error>> {
-        toml::from_str(source)
-            .map_err(|error| format!("{}: {error}", path.display()).into())
+    pub(crate) fn parse(path: &Path, source: &str) -> Result<Self, String> {
+        from_str(source).map_err(|error| format!("{}: {error}", path.display()))
     }
-    pub(crate) fn validate(&self) -> Result<(), Box<dyn std::error::Error>> {
+    pub(crate) fn validate(&self) -> Result<(), String> {
         for path in &self.excluded_paths {
             if path.as_os_str().is_empty()
                 || !path.components().all(|part| matches!(part, Component::Normal(_)))
             {
-                return Err("excluded_paths must contain project-relative paths".into());
+                return Err(
+                    "excluded_paths must contain project-relative paths".to_owned(),
+                );
             }
         }
         let directory = &self.cfg_test_directory;
@@ -94,7 +93,7 @@ impl Config {
             .as_str()
         ) || components.next().is_some()
         {
-            return Err("cfg_test_directory must be a single directory name".into());
+            return Err("cfg_test_directory must be a single directory name".to_owned());
         }
         if let Some(ordered) = self
             .layers
@@ -104,7 +103,9 @@ impl Config {
             if ordered.is_empty()
                 || ordered.iter().collect::<BTreeSet<_>>().len() != ordered.len()
             {
-                return Err("layers.ordered must contain distinct layer names".into());
+                return Err(
+                    "layers.ordered must contain distinct layer names".to_owned(),
+                );
             }
         }
         Ok(())

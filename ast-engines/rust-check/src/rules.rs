@@ -9,6 +9,7 @@ pub(crate) mod nested_test_cfg;
 pub(crate) mod non_leaf;
 pub(crate) mod production_test_attribute;
 pub(crate) mod public_api;
+pub(crate) mod qualified_path;
 pub(crate) mod rust_syntax;
 pub(crate) mod target_arch;
 pub(crate) mod test_logging;

@@ -10,6 +10,7 @@ use crate::rules::nested_test_cfg::NestedTestCfg;
 use crate::rules::non_leaf::NonLeaf;
 use crate::rules::production_test_attribute::ProductionTestAttribute;
 use crate::rules::public_api::PublicApi;
+use crate::rules::qualified_path::QualifiedPath;
 use crate::rules::rust_syntax::RustSyntax;
 use crate::rules::target_arch::TargetArch;
 use crate::rules::test_logging::TestLogging;
@@ -26,6 +27,7 @@ pub(crate) fn rules(config: &Config) -> Result<Vec<&'static dyn Rule>, String> {
         ("compile-time-assertion", &CompileTimeAssertion),
         ("import-alias", &ImportAlias),
         ("import-header", &ImportHeader),
+        ("qualified-path", &QualifiedPath),
         ("target-arch", &TargetArch),
         ("test-logging", &TestLogging),
         ("public-api", &PublicApi),

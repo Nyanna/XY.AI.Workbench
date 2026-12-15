@@ -1,9 +1,9 @@
-use std::env;
+use std::env::args_os;
 use std::path::PathBuf;
 use std::process::ExitCode;
 use rust_check::check_project;
 fn main() -> ExitCode {
-    let mut args = env::args_os().skip(1);
+    let mut args = args_os().skip(1);
     let project = args.next();
     if args.next().is_some() {
         eprintln!("usage: rust-check [PROJECT_DIR]");
