@@ -116,8 +116,6 @@ fn no_unexpected_use_aliases() {
             "use proc_macro2::TokenTree::{Ident as TokenTreeIdent, Punct};",
         ),
         ("emit/paths.rs", "use syn::UseTree::{Path as UseTreePath, Rename};"),
-        ("error.rs", "use std::fmt::{Display, Formatter, Result as FmtResult};"),
-        ("error.rs", "use std::io::Error as IoError;"),
         ("parser/collect.rs", "use syn::Type::{Path as TypePath, Reference};"),
         ("parser/external.rs", "use syn::Stmt::Item as StmtItem;"),
         (

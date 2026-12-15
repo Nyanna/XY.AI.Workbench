@@ -1,7 +1,6 @@
-use super::*;
-use std::io::Error;
-use std::io::ErrorKind::Other;
-use super::RustirError::{NameConflicts, NotFound, Parse, TargetNotEmpty};
+use std::path::PathBuf;
+use crate::error::{NameConflict, RustirError};
+use crate::error::RustirError::{NameConflicts, NotFound, Parse, TargetNotEmpty};
 #[test]
 fn usage_display() {
     assert_eq!(RustirError::Usage("x".into()).to_string(), "usage error: x");
@@ -10,11 +9,6 @@ fn usage_display() {
 fn not_found_display() {
     let error = NotFound(PathBuf::from("/a/b"));
     assert_eq!(error.to_string(), "not found: /a/b");
-}
-#[test]
-fn io_error_converts() {
-    let source = Error::new(Other, "boom");
-    assert_eq!(RustirError::from(source), RustirError::Io("boom".into()));
 }
 #[test]
 fn parse_display() {
