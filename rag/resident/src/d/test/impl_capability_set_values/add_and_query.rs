@@ -1,7 +1,6 @@
 use crate::c::capability_set::CapabilitySet;
 use crate::a::name::Name;
-#[cfg(test)]
-use crate::c::n_::n;
+use crate::tests::n_::n;
 
 #[test]
 fn add_and_query() {

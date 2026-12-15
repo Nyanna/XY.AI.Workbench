@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::g::impl_resource_registry_is_loaded::tests::counting_loader::CountingLoader;
 use crate::a::resource_loader::ResourceLoader;
 use std::clone::Clone;

@@ -6,7 +6,6 @@ use crate::a::device_handle::DeviceHandle;
 use crate::a::name::Name;
 use crate::f::detect_capabilities::detect_capabilities::detect_capabilities;
 use crate::c::fp32::fp32;
-#[cfg(test)]
 use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::has::has;
 use crate::c::scoring_fn::scoring;
 use std::default::Default;

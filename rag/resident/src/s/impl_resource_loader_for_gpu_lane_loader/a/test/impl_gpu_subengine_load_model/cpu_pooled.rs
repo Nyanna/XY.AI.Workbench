@@ -7,7 +7,6 @@ use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c
 use crate::a::pooling::Pooling;
 use crate::a::transformer_error::TransformerError;
 use crate::b::transformer_model::TransformerModel;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_descriptor::e5_descriptor;
 use std::convert::From;
 use std::iter::Iterator;

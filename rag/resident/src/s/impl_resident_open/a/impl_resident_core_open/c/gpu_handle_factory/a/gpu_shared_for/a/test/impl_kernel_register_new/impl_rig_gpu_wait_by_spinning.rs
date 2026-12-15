@@ -2,9 +2,7 @@ use crate::b::doorbell::Doorbell;
 use crate::c::doorbell_error::DoorbellError;
 use crate::c::gap::Gap;
 use crate::h::gpu_kernels::GpuKernels;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::rig_gpu::RigGpu;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::spin_limit::SPIN_LIMIT;
 use std::cmp::PartialOrd;
 use std::option::Option::Some;

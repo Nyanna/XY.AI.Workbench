@@ -11,7 +11,6 @@ pub(crate) mod reserve_guard;
 pub(crate) mod step_sink;
 pub(crate) mod batch_info_for;
 #[macro_use]
-pub(crate) mod fixture_or_skip;
 pub(crate) mod impl_change_handle_cancel;
 pub(crate) mod impl_cpu_backend_read;
 pub(crate) mod impl_cpu_backend_write;

@@ -6,7 +6,6 @@ use crate::a::measure_config::MeasureConfig;
 use crate::e::measure_error::MeasureError;
 use crate::c::workload::Workload;
 use crate::a::workload_config::WorkloadConfig;
-#[cfg(test)]
 use crate::h::impl_measure_for_cpu_measurer::a::impl_cpu_measurer_scan::impl_cpu_measurer_scan::tests::plain_cpu::plainCpu;
 use std::default::Default;
 use std::result::Result::Err;

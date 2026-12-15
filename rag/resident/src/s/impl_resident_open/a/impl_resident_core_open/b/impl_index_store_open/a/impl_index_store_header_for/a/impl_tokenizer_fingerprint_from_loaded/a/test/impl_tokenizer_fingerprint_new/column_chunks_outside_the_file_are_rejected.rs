@@ -1,15 +1,11 @@
 use crate::a::col_vector::COL_VECTOR;
 use crate::c::decode_error::DecodeError;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::row::Row;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::assert_data::assert_data;
 use crate::d::open_reader::a::chunk_ranges::chunk_ranges;
 use crate::d::load_metadata::load_metadata;
 use crate::d::root_indices::root_indices;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::rows::rows;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::write_file_parquet::write_fileParquet;
 
 #[test]

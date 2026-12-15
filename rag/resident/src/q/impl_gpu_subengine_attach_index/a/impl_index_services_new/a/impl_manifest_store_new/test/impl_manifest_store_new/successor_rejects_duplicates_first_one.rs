@@ -3,9 +3,7 @@ use crate::b::manifest_error::ManifestError;
 use crate::j::manifest_store::ManifestStore;
 use crate::a::segment_id::SegmentId;
 use crate::c::segment_spec::SegmentSpec;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::impl_manifest_store_new::impl_manifest_store_new::tests::spec_manifest::specManifest;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::impl_manifest_store_new::impl_manifest_store_new::tests::store_manifest::storeManifest;
 
 #[test]

@@ -2,7 +2,6 @@ use crate::f::allocator::Allocator;
 use crate::g::allocator_set::AllocatorSet;
 use crate::a::arena_kind::ArenaKind;
 use crate::i::eviction::Eviction;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_gpu_manager_segment_directory::tests::fake_services::FakeServices;
 use crate::a::host_root_slot::HostRootSlot;
 use crate::a::mib_arenas::MIBArenas;
@@ -15,13 +14,11 @@ use crate::a::segment_arena_config::SegmentArenaConfig;
 use crate::d::segment_arena_error::SegmentArenaError;
 use crate::a::store_config::StoreConfig;
 use crate::a::structure_lock::StructureLock;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_gpu_manager_segment_directory::tests::switch_sink::SwitchSink;
 use crate::c::table_sink::TableSink;
 use crate::g::table_swap::TableSwap;
 use crate::a::tier_budget::TierBudget;
 use crate::d::update_queue::UpdateQueue;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_gpu_manager_segment_directory::tests::allocator_set_fn::allocator_set;
 use std::clone::Clone;
 use std::default::Default;

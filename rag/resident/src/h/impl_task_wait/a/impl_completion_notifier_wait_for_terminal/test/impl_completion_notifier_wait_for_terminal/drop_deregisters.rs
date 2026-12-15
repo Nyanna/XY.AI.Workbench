@@ -1,11 +1,9 @@
 use crate::d::completion_notifier::CompletionNotifier;
-#[cfg(test)]
 use crate::h::impl_task_wait::a::impl_completion_notifier_wait_for_terminal::impl_completion_notifier_wait_for_terminal::tests::count_waker::CountWaker;
 use crate::b::inner_completion::InnerCompletion;
 use crate::c::shared_completion::SharedCompletion;
 use crate::a::slot_completion::SlotCompletion;
 use crate::d::subscription::Subscription;
-#[cfg(test)]
 use crate::h::impl_task_wait::a::impl_completion_notifier_wait_for_terminal::impl_completion_notifier_wait_for_terminal::tests::counting_completion::countingCompletion;
 use futures::Future;
 use std::mem::drop;

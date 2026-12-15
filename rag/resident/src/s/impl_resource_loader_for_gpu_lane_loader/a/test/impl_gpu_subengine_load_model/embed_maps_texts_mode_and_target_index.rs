@@ -6,11 +6,8 @@ use crate::b::index_write_request::IndexWriteRequest;
 use crate::a::model_id::ModelId;
 use crate::c::resident_task::ResidentTask;
 use crate::g::task_spec::TaskSpec;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_model::e5_model;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::embed_task::embed_task;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::write_request::write_request;
 use std::convert::Into;
 use std::option::Option::None;

@@ -5,11 +5,8 @@ use crate::e::loaded_weights::LoadedWeights;
 use crate::d::tensor_ref::TensorRef;
 use crate::c::weight_error::WeightError;
 use crate::c::weight_file::WeightFile;
-#[cfg(test)]
 use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena::tests::region_weight::regionWeight;
-#[cfg(test)]
 use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena::tests::sample_weight::sampleWeight;
-#[cfg(test)]
 use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena::tests::weights_arena::weights_arena;
 use std::borrow::ToOwned;
 use std::ops::Index;

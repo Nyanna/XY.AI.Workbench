@@ -8,7 +8,6 @@ use crate::e::bookkeeping::Bookkeeping;
 use crate::a::budget::Budget;
 use crate::a::budget_error::BudgetError;
 use crate::a::device_kind::DeviceKind;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_gpu_manager_segment_directory::tests::budget_fixture::budgetFixture;
 use std::default::Default;
 use std::sync::Arc;

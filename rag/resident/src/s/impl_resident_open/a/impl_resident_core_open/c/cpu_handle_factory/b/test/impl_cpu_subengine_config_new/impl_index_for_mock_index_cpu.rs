@@ -3,7 +3,6 @@ use crate::a::d_type::DType;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::mock_index_cpu::MockIndexCpu;
 use crate::b::payload_index::PayloadIndex;
 use crate::a::payload_ref::PayloadRef;

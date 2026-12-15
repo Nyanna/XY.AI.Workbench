@@ -2,7 +2,6 @@ use crate::a::backend_error_embedding::BackendErrorEmbedding;
 use crate::e::impl_embedding_task_run::a::embedding_backend::EmbeddingBackend;
 use crate::a::embedding_mode::EmbeddingMode;
 use crate::a::extensions::Extensions;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::mock_backend_embedding::MockBackendEmbedding;
 use crate::a::model_id::ModelId;
 use std::convert::Into;

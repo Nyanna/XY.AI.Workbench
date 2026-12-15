@@ -1,7 +1,6 @@
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::a::tokenizer_load_error::TokenizerLoadError;
 use crate::a::tokenizer_schema::TokenizerSchema;
-#[cfg(test)]
 use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode::impl_encoding_schema_encode::tests::tokenizer_encoding::tokenizerEncoding;
 use std::string::ToString;
 

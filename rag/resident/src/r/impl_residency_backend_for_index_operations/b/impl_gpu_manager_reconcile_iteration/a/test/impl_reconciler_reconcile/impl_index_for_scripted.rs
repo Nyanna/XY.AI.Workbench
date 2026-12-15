@@ -5,7 +5,6 @@ use crate::d::index::Index;
 use crate::b::index_error::IndexError;
 use crate::b::payload_index::PayloadIndex;
 use crate::a::payload_ref::PayloadRef;
-#[cfg(test)]
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_reconcile_iteration::a::impl_reconciler_reconcile::tests::scripted::Scripted;
 use crate::a::shared_bytes::SharedBytes;
 use crate::a::stamp::Stamp;

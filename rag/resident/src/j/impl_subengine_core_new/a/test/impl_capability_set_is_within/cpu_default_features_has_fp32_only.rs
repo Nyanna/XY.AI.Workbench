@@ -6,9 +6,7 @@ use crate::c::batch_size_capability::batch_sizeCapability;
 use crate::f::detect_capabilities::a::cpu_capabilities::cpu_capabilities::cpu_capabilities;
 use crate::c::fp32::fp32;
 use crate::c::fusion::fusion;
-#[cfg(test)]
 use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::has::has;
-#[cfg(test)]
 use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::nums::nums;
 use crate::c::operands::operands;
 use crate::c::scoring_fn::scoring;

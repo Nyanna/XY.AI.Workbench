@@ -15,11 +15,8 @@ use crate::e::resource_requirements::ResourceRequirements;
 use crate::f::subengine::Subengine;
 use crate::i::subengine_core::SubengineCore;
 use crate::b::subengine_error::SubengineError;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::config_cpu::configCpu;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::deps::deps;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::registry_cpu::registryCpu;
 use std::iter::Iterator;
 use std::ops::Deref;

@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::d::impl_stamp_signal_observer::tests::mem_index_index::MemIndexIndex;
 use crate::b::payload_index::PayloadIndex;
 use crate::a::stamp::Stamp;

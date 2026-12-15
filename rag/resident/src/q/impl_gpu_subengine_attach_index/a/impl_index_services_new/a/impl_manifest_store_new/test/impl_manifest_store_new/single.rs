@@ -1,6 +1,5 @@
 use crate::i::manifest::Manifest;
 use crate::c::segment_spec::SegmentSpec;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::impl_manifest_store_new::impl_manifest_store_new::tests::chain_hit::chainHit;
 use std::vec::Vec;
 

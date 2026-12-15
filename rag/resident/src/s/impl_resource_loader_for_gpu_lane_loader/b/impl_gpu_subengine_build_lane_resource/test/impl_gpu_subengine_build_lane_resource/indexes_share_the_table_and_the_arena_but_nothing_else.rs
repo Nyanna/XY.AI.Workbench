@@ -5,15 +5,12 @@ use crate::k::index_services::IndexServices;
 use crate::j::manifest_store::ManifestStore;
 use crate::h::mapping_store::MappingStore;
 use crate::d::residency_directory::ResidencyDirectory;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::rig_index::RigIndex;
 use crate::g::segment_arena::SegmentArena;
 use crate::a::structure_lock::StructureLock;
 use crate::g::table_swap::TableSwap;
 use crate::d::update_queue::UpdateQueue;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::rig_index_fn::rigIndex;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::services::services;
 use std::sync::Arc;
 

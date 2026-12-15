@@ -15,15 +15,12 @@ use crate::h::queue_registrations::QueueRegistrations;
 use crate::a::resource_kind::ResourceKind;
 use crate::f::subengine::Subengine;
 use crate::i::subengine_core::SubengineCore;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::config_cpu::configCpu;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::deps::deps;
 use crate::c::fp32::fp32;
 use crate::a::logical_cores::logical_cores;
 use crate::c::operands::operands;
 use crate::e::precision_capabilities::precision_capabilities::precision_capabilities;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::registry_cpu::registryCpu;
 use crate::c::scoring_fn::scoring;
 use std::clone::Clone;

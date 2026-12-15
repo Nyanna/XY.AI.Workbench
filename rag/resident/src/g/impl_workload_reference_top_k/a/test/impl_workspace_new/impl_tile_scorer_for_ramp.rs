@@ -1,7 +1,5 @@
-#[cfg(test)]
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::boom::Boom;
 use crate::b::query_batch::QueryBatch;
-#[cfg(test)]
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::ramp::Ramp;
 use crate::a::segment_id::SegmentId;
 use crate::f::score_range::a::tile_scorer::TileScorer;

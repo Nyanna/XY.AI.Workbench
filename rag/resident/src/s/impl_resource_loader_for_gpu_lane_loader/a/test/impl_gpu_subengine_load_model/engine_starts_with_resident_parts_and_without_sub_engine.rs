@@ -25,13 +25,10 @@ use crate::a::task_error::TaskError;
 use crate::a::task_params::TaskParams;
 use crate::a::task_state::TaskState;
 use crate::i::write_plan_registry::WritePlanRegistry;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_descriptor::e5_descriptor;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::embed_task::embed_task;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::resident_batch_probe::resident_batch_probe;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::resident_plan_error::resident_plan_error;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::write_request::write_request;
 use std::clone::Clone;
 use std::cmp::PartialEq;

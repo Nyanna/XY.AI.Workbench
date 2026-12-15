@@ -9,9 +9,7 @@ use crate::b::gpu_device_info::GpuDeviceInfo;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
 use crate::a::lane_kind::LaneKind;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::arena_cuda::arenaCuda;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::retained::retained;
 use std::ops::Index;
 use std::ops::IndexMut;

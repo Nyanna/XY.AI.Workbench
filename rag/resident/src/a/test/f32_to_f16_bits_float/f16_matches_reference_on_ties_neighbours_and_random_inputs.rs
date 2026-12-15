@@ -1,14 +1,10 @@
-#[cfg(test)]
 use crate::a::f32_to_f16_bits_float::tests::lcg_float::LcgFloat;
-#[cfg(test)]
 use crate::a::f32_to_f16_bits_float::tests::f16_table_float::f16_tableFloat;
 use crate::a::f32_to_f16_bits_float::f32_to_f16_bitsFloat;
-#[cfg(test)]
 use crate::a::f32_to_f16_bits_float::tests::ref_f16::ref_f16;
 use std::iter::Extend;
 use std::ops::Index;
 use std::vec::Vec;
-
 #[test]
 fn f16_matches_reference_on_ties_neighbours_and_random_inputs() {
     let table = f16_tableFloat();
@@ -28,7 +24,9 @@ fn f16_matches_reference_on_ties_neighbours_and_random_inputs() {
     }
     for x in inputs {
         for v in [x, -x] {
-            assert_eq!(f32_to_f16_bitsFloat(v), ref_f16(&table, v), "{:#010x}", v.to_bits());
+            assert_eq!(
+                f32_to_f16_bitsFloat(v), ref_f16(& table, v), "{:#010x}", v.to_bits()
+            );
         }
     }
 }

@@ -4,7 +4,6 @@ use crate::b::gpu_device_info::GpuDeviceInfo;
 use crate::q::gpu_device_manager::GpuDeviceManager;
 use crate::i::gpu_shared::GpuShared;
 use crate::g::kernel_register::KernelRegister;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::real_gpu::real_gpu;
 use std::iter::Iterator;
 

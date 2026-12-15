@@ -2,9 +2,7 @@ use crate::f::collector_load::CollectorLoad;
 use crate::c::entry_set::EntrySet;
 use crate::e::load_request::LoadRequest;
 use crate::d::scope::Scope;
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::load_aggregated::tests::request_load::requestLoad;
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::load_aggregated::tests::set_load::setLoad;
 use std::iter::Iterator;
 use std::vec::Vec;

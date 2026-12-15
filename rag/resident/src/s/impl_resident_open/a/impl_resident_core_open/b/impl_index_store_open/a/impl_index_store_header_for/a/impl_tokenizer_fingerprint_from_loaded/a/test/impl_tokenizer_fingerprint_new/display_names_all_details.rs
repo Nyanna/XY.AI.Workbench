@@ -3,9 +3,7 @@ use crate::b::index_header::IndexHeader;
 use crate::a::key_dimension::KEY_DIMENSION;
 use crate::a::key_model_id::KEY_MODEL_ID;
 use crate::e::load_header::a::check_column_schema::check_column_schema;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::header_index::headerIndex;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::schema_with::schema_with;
 use arrow::datatypes::DataType;
 use arrow::datatypes::Field;

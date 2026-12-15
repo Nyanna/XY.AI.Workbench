@@ -2,7 +2,6 @@ use crate::a::chunk_meta::ChunkMeta;
 use crate::a::entry_id::EntryId;
 use crate::a::index_id::IndexId;
 use crate::b::index_write_request::IndexWriteRequest;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::chunk_meta_for::chunk_meta_for;
 use std::convert::Into;
 use std::iter::Iterator;

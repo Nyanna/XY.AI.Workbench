@@ -3,7 +3,6 @@ use crate::a::d_type::DType;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;
-#[cfg(test)]
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::mem_source::MemSource;
 use crate::b::payload_index::PayloadIndex;
 use crate::a::payload_ref::PayloadRef;
@@ -11,7 +10,6 @@ use crate::a::shared_bytes::SharedBytes;
 use crate::a::stamp::Stamp;
 use crate::c::stamp_observer::StampObserver;
 use crate::b::stamp_signal::StampSignal;
-#[cfg(test)]
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::id_device::idDevice;
 use crate::b::byte_range::ByteRange as IndexByteRange;
 use std::clone::Clone;

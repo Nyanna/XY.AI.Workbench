@@ -1,7 +1,5 @@
 use crate::a::device_handle::DeviceHandle;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::env_embedding::EnvEmbedding;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::fake_stream_embedding::FakeStreamEmbedding;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;

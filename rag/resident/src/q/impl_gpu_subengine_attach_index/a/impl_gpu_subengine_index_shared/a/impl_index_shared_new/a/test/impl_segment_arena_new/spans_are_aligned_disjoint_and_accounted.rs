@@ -4,7 +4,6 @@ use crate::e::index_build_error::IndexBuildError;
 use crate::c::segment::Segment;
 use crate::g::segment_arena::SegmentArena;
 use crate::a::write_span::WriteSpan;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_segment_arena_new::tests::arena_index::arenaIndex;
 
 #[test]

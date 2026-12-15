@@ -1,6 +1,4 @@
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::buffer::Buffer;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::count::COUNT;
 use crate::b::code_image::CodeImage;
 use crate::a::code_kind::CodeKind;
@@ -8,7 +6,6 @@ use crate::b::compile_request::CompileRequest;
 use crate::a::compiler_error::CompilerError;
 use crate::a::compute_capability::ComputeCapability;
 use crate::e::cuda_backend::CudaBackend;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::dirs_driver::DIRSDriver;
 use crate::a::device_handle::DeviceHandle;
 use crate::b::driver_loader_driver::DriverLoaderDriver;
@@ -22,9 +19,7 @@ use crate::a::load_failure::LoadFailure;
 use crate::c::module_loader::ModuleLoader;
 use crate::a::nvcc_compiler_nvcc::NvccCompilerNvcc;
 use crate::a::priority::Priority;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::rig_driver::RigDriver;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::write_values::WRITE_VALUES;
 use std::clone::Clone;
 use std::option::Option::Some;

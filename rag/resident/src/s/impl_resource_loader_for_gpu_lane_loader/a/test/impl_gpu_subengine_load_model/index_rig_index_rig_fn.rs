@@ -9,7 +9,6 @@ use crate::d::index::Index;
 use crate::a::index_id::IndexId;
 use crate::f::index_manager::IndexManager;
 use crate::o::index_memory::IndexMemory;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::index_rig_index_rig::IndexRigIndexRig;
 use crate::b::index_spec::IndexSpec;
 use crate::g::index_store::IndexStore;
@@ -19,15 +18,11 @@ use crate::a::slot_class::SlotClass;
 use crate::c::slot_error::SlotError;
 use crate::n::step_closer::StepCloser;
 use crate::i::write_plan_registry::WritePlanRegistry;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_descriptor::e5_descriptor;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::gpu_arena_subengine::gpu_arena_subengine;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::gpu_index_write_runner_for::gpu_index_write_runner_for;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_workspace_for::gpu_workspace_for;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::scratch_dir_scratch_dir::scratch_dirScratchDir;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::test_closer::test_closer;
 use std::clone::Clone;
 use std::sync::Arc;

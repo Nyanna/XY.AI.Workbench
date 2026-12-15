@@ -1,5 +1,4 @@
-#[cfg(test)]
-use crate::l::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
+use crate::tests::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
 use crate::b::region_handle::RegionHandle;
 use crate::c::segment_table::SegmentTable;
 use crate::g::table_swap::TableSwap;

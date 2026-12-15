@@ -2,7 +2,6 @@ use crate::a::access_method::AccessMethod;
 use crate::a::cell_id::CellId;
 use crate::a::d_type::DType;
 use crate::a::entry_id::EntryId;
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::load_aggregated::tests::fake_index_load::FakeIndexLoad;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;

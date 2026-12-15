@@ -1,7 +1,5 @@
 use crate::c::entry_set::EntrySet;
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::ids::ids;
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::prefix::prefix;
 
 #[test]

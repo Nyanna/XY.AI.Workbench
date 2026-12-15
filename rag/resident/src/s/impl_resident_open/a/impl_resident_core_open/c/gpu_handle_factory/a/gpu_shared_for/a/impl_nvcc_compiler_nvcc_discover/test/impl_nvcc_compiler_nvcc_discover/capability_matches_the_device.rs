@@ -1,7 +1,6 @@
 use crate::a::compute_capability::ComputeCapability;
 use crate::b::driver_loader_driver::DriverLoaderDriver;
 use crate::c::module_loader::ModuleLoader;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::loader::loader;
 
 #[test]

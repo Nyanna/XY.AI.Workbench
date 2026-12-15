@@ -1,7 +1,6 @@
 use crate::c::segment_view::SegmentView;
 use crate::c::slot_error::SlotError;
 use crate::a::slot_kernel::SlotKernel;
-#[cfg(test)]
 use crate::n::impl_inner_state_place::a::impl_inner_state_write_slot::a::impl_segment_view_encode_slot::impl_segment_view_encode_slot::tests::view_slot::viewSlot;
 use std::result::Result::Err;
 

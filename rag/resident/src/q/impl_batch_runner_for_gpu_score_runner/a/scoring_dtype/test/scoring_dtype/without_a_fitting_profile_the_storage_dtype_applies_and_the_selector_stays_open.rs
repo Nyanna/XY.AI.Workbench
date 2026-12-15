@@ -4,7 +4,6 @@ use crate::a::precision::Precision;
 use crate::c::precision_profile::PrecisionProfile;
 use crate::a::profile_selector::ProfileSelector;
 use crate::c::fp32::fp32;
-#[cfg(test)]
 use crate::q::impl_batch_runner_for_gpu_score_runner::a::scoring_dtype::scoring_dtype::tests::profile_scoring::profileScoring;
 use crate::q::impl_batch_runner_for_gpu_score_runner::a::scoring_dtype::scoring_dtype::scoring_dtype;
 use std::default::Default;

@@ -1,7 +1,6 @@
 use crate::c::range_cursor::RangeCursor;
 use crate::a::range_full::RangeFull;
 use crate::b::region_handle::RegionHandle;
-#[cfg(test)]
 use crate::j::impl_max_sim_op_for_fused_max_sim::a::impl_fused_max_sim_run_batch::a::impl_batch_interface_begin::tests::region_kernel::regionKernel;
 use std::result::Result::Err;
 use std::result::Result::Ok;

@@ -1,11 +1,8 @@
 use crate::j::manifest_store::ManifestStore;
 use crate::b::region_handle::RegionHandle;
 use crate::c::segment_spec::SegmentSpec;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::impl_manifest_store_new::impl_manifest_store_new::tests::publish_specs::publish_specs;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::impl_manifest_store_new::impl_manifest_store_new::tests::spec_manifest::specManifest;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::impl_manifest_store_new::impl_manifest_store_new::tests::store_manifest::storeManifest;
 use std::clone::Clone;
 use std::iter::IntoIterator;

@@ -1,19 +1,15 @@
 use crate::c::combination::Combination;
 use crate::c::deviation_outcome::DeviationOutcome;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::fx_gpu::FxGpu;
 use crate::d::gpu_kernel_error::GpuKernelError;
 use crate::i::gpu_measurer::GpuMeasurer;
 use crate::f::measure::Measure;
 use crate::e::measure_error::MeasureError;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::mock_rig::MockRig;
 use crate::a::time_probe::TimeProbe;
 use crate::b::validity::Validity;
 use crate::a::validity_kind::ValidityKind;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::combo_gpu::comboGpu;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_gpu_measurer::fixtureGpuMeasurer;
 use std::result::Result::Err;
 use std::sync::atomic::Ordering;

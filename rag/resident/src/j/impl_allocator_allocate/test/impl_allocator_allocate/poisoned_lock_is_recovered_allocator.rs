@@ -5,7 +5,6 @@ use crate::d::event::Event;
 use crate::c::mock_event_control::MockEventControl;
 use crate::e::pending::Pending;
 use crate::b::region_handle::RegionHandle;
-#[cfg(test)]
 use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::setup_allocator::setupAllocator;
 use std::clone::Clone;
 use std::sync::Arc;

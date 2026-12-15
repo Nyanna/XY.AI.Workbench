@@ -7,13 +7,10 @@ use crate::e::model_registry::ModelRegistry;
 use crate::a::name::Name;
 use crate::h::queue_registrations::QueueRegistrations;
 use crate::b::subengine_error::SubengineError;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::config_cpu::configCpu;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::deps::deps;
 use crate::c::fp16::fp16;
 use crate::c::int8::int8;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::registry_cpu::registryCpu;
 use crate::c::scoring_fn::scoring;
 use std::clone::Clone;

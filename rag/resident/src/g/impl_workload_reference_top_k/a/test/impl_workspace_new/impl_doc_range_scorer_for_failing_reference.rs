@@ -1,6 +1,5 @@
 use crate::f::compare_scorers::a::doc_range_scorer::DocRangeScorer;
 use crate::b::doc_source::DocSource;
-#[cfg(test)]
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::failing_reference::FailingReference;
 use crate::b::query_batch::QueryBatch;
 use crate::a::scorer_error::ScorerError;

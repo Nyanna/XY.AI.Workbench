@@ -1,13 +1,14 @@
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::log_planner::LogPlanner;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::mock_engine::MockEngine;
 use crate::a::queue_kind::QueueKind;
-use crate::a::resource_kind::ResourceKind;
+use crate::a::resource_kind::ResourceKind::CrossEncoder;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Index;
+use crate::a::resource_kind::ResourceKind::Scorer;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 use std::sync::Arc;
 
 pub(crate) fn trioPlanner(log: &LogPlanner) -> [Arc<MockEngine>; 3] {
-    use ResourceKind::*;
     [
         Arc::new(
             MockEngine::new(

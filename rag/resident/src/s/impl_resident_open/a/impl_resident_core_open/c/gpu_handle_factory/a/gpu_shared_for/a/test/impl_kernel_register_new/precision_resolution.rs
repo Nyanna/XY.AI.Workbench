@@ -4,7 +4,6 @@ use crate::c::combination_error::CombinationError;
 use crate::a::d_type::DType;
 use crate::a::name::Name;
 use crate::b::value_capability::ValueCapability;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::combo_gpu::comboGpu;
 use crate::c::fp16::fp16;
 use crate::c::fp32::fp32;

@@ -7,9 +7,7 @@ use crate::a::model_id::ModelId;
 use crate::e::pending_encode::PendingEncode;
 use crate::n::step_closer::StepCloser;
 use crate::a::task_id::TaskId;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_model::e5_model;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::test_closer::test_closer;
 use std::clone::Clone;
 use std::collections::HashMap;

@@ -1,6 +1,5 @@
 use crate::a::device_selection::DeviceSelection;
 use crate::b::resident_config::ResidentConfig;
-#[cfg(test)]
 use crate::s::impl_resident_open::impl_resident_open::tests::temp_ingest::TempIngest;
 use std::borrow::ToOwned;
 use std::option::Option::Some;

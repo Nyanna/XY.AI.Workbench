@@ -9,14 +9,10 @@ use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::resident_error::ResidentError;
 use crate::r::impl_resident_search::a::search_hit::SearchHit;
 use crate::a::stamp::Stamp;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_descriptor::e5_descriptor;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::file_chunk::file_chunk;
 use crate::r::impl_resident_search::b::resolve_search_hits::resolve_search_hits::resolve_search_hits;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::sample_vector::sample_vector;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::scratch_dir_scratch_dir::scratch_dirScratchDir;
 use std::convert::AsRef;
 use std::fs;

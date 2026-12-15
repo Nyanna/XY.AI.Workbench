@@ -1,5 +1,4 @@
 use crate::c::access_region::AccessRegion;
-#[cfg(test)]
 use crate::g::materialize::materialize::tests::counting_materialization::CountingMaterialization;
 use crate::a::d_type::DType;
 use crate::e::device_result::DeviceResult;
@@ -9,7 +8,6 @@ use crate::c::materialize_error::MaterializeError;
 use crate::f::materialized::Materialized;
 use crate::b::region_handle::RegionHandle;
 use crate::d::tensor_ref::TensorRef;
-#[cfg(test)]
 use crate::g::materialize::materialize::tests::device_materialization::deviceMaterialization;
 use crate::g::materialize::materialize::materialize;
 use std::clone::Clone;

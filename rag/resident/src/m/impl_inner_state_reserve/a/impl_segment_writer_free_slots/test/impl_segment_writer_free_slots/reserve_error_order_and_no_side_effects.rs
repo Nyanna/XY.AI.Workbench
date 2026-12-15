@@ -3,9 +3,7 @@ use crate::b::entry_ref::EntryRef;
 use crate::c::reservation::Reservation;
 use crate::f::segment_writer::SegmentWriter;
 use crate::d::write_error::WriteError;
-#[cfg(test)]
 use crate::m::impl_inner_state_reserve::a::impl_segment_writer_free_slots::impl_segment_writer_free_slots::tests::eref_segment::erefSegment;
-#[cfg(test)]
 use crate::m::impl_inner_state_reserve::a::impl_segment_writer_free_slots::impl_segment_writer_free_slots::tests::writer_segment::writerSegment;
 use std::option::Option::None;
 use std::option::Option::Some;

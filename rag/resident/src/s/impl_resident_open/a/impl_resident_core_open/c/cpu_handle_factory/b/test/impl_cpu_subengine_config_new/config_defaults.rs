@@ -2,7 +2,6 @@ use crate::c::capability_set::CapabilitySet;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::a::cpu_subengine_config::CpuSubengineConfig;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::a::resource_kind::ResourceKind;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::config_cpu::configCpu;
 use std::time::Duration;
 

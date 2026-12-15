@@ -4,12 +4,9 @@ use crate::p::gpu_subengine::GpuSubengine;
 use crate::d::index::Index;
 use crate::a::index_id::IndexId;
 use crate::f::index_manager::IndexManager;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::index_rig_index::IndexRigIndex;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::mock_backend_fixture::MockBackendFixture;
 use crate::d::reference_index::ReferenceIndex;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::subengine_with::subengine_with;
 use std::clone::Clone;
 use std::sync::Arc;

@@ -1,6 +1,5 @@
 use crate::a::layout_error::LayoutError;
 use crate::c::weight_error::WeightError;
-#[cfg(test)]
 use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena::tests::open_err::open_err;
 
 #[test]

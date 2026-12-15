@@ -1,7 +1,6 @@
 use crate::c::weight_error::WeightError;
 use crate::c::weight_file::WeightFile;
 use crate::b::weight_info::WeightInfo;
-#[cfg(test)]
 use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena::tests::write_file_weight::write_fileWeight;
 
 #[test]

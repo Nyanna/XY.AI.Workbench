@@ -1,5 +1,4 @@
 use crate::h::feed_step::FeedStep;
-#[cfg(test)]
 use crate::i::worker_loop::tests::no_exec::NoExec;
 use crate::h::op_meta::OpMeta;
 use crate::g::subengine_loop::SubengineLoop;

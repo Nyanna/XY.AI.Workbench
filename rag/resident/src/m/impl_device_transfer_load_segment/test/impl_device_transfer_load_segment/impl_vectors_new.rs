@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::vectors::Vectors;
 use std::cell::Cell;
 use std::iter::Iterator;

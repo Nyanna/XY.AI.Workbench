@@ -1,6 +1,4 @@
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::impl_manifest_store_new::impl_manifest_store_new::tests::fake_event_manifest::FakeEventManifest;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::impl_manifest_store_new::impl_manifest_store_new::tests::fake_stream_manifest::FakeStreamManifest;
 use crate::a::gpu_event_backend::GpuEventBackend;
 use crate::b::stream_backend::StreamBackend;

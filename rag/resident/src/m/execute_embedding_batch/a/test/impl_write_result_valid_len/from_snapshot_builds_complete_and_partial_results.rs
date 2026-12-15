@@ -2,7 +2,6 @@ use crate::a::no_overflow::NO_OVERFLOW;
 use crate::b::region_handle::RegionHandle;
 use crate::a::state_snapshot::StateSnapshot;
 use crate::c::write_result::WriteResult;
-#[cfg(test)]
 use crate::m::execute_embedding_batch::a::impl_write_result_valid_len::tests::handle_write::handleWrite;
 
 #[test]

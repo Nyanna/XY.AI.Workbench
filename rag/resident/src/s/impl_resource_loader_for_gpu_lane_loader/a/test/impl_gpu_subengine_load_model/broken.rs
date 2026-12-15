@@ -18,7 +18,6 @@ use crate::a::scoring::Scoring;
 use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::f::task::Task;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::similarity_step_of::similarity_step_of;
 use std::convert::Into;
 use std::option::Option::Some;

@@ -1,6 +1,5 @@
 use crate::b::entry_data::EntryData;
 use crate::f::index_saver::IndexSaver;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_store_source_new::tests::mock_source::MockSource;
 use crate::h::impl_index_store_save::a::save_error::SaveError;
 use crate::a::save_outcome::SaveOutcome;
@@ -8,11 +7,8 @@ use crate::a::shared_bytes::SharedBytes;
 use crate::d::snapshot::Snapshot;
 use crate::c::snapshot_entry::SnapshotEntry;
 use crate::a::source_ref::SourceRef;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_store_source_new::tests::temp_dir_index::TempDirIndex;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_store_source_new::tests::saver::saver;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_store_source_new::tests::snapshot_fn::snapshot;
 use arrow::array::Array;
 use arrow::array::UInt64Array;

@@ -1,6 +1,5 @@
 use crate::a::entry_id::EntryId;
 use crate::a::stamp::Stamp;
-#[cfg(test)]
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::id_device::idDevice;
 use std::iter::Iterator;
 use std::option::Option;

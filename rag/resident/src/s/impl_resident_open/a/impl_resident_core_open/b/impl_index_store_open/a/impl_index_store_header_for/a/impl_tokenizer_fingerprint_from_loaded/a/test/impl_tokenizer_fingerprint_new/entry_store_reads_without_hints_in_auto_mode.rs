@@ -4,14 +4,10 @@ use crate::a::entry_id::EntryId;
 use crate::e::entry_store::EntryStore;
 use crate::g::index_residency::IndexResidency;
 use crate::a::owned_payload::OwnedPayload;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::recording_advisor::RecordingAdvisor;
 use crate::a::residency_error_index::ResidencyErrorIndex;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::attached_index_fn::attachedIndex;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::entry_store_with::entry_store_with;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::meta_of::meta_of;
 use std::clone::Clone;
 use std::default::Default;

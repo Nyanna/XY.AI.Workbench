@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::e::lazy_index::tests::fake_index_manager_test::FakeIndexManagerTest;
 use crate::d::index::Index;
 use crate::a::stamp::Stamp;

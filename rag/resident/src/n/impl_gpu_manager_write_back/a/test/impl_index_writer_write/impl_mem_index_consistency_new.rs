@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::n::impl_gpu_manager_write_back::a::impl_index_writer_write::tests::mem_index_consistency::MemIndexConsistency;
 use crate::b::payload_index::PayloadIndex;
 use crate::a::stamp::Stamp;

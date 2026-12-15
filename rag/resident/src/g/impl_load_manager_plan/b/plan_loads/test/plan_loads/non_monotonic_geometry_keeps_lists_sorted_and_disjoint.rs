@@ -1,6 +1,5 @@
 use crate::g::impl_load_manager_plan::a::access::Access;
 use crate::c::entry_set::EntrySet;
-#[cfg(test)]
 use crate::g::impl_load_manager_plan::b::plan_loads::plan_loads::tests::interleaved::Interleaved;
 use crate::d::load_plan::LoadPlan;
 use crate::a::load_policy::LoadPolicy;

@@ -1,5 +1,4 @@
 use crate::a::gpu_event_backend::GpuEventBackend;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::mock_stream_subengine::MockStreamSubengine;
 use crate::b::stream_backend::StreamBackend;
 use std::boxed::Box;

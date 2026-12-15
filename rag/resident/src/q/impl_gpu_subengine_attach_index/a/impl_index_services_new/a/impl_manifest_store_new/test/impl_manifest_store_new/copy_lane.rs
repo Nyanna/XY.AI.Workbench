@@ -1,5 +1,4 @@
 use crate::a::device_handle::DeviceHandle;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::impl_manifest_store_new::impl_manifest_store_new::tests::fake_stream_manifest::FakeStreamManifest;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;

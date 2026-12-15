@@ -1,5 +1,4 @@
 use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema;
-#[cfg(test)]
 use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode::impl_encoding_schema_encode::tests::mask_encoding::MASKEncoding;
 use crate::a::multi_vector_schema::MultiVectorSchema;
 use std::string::ToString;

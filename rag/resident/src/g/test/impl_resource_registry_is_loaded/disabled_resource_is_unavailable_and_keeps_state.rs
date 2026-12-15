@@ -1,13 +1,10 @@
-#[cfg(test)]
 use crate::g::impl_resource_registry_is_loaded::tests::counting_loader::CountingLoader;
 use crate::e::init_request::InitRequest;
 use crate::d::lease_resource::LeaseResource;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::a::memory_class::MemoryClass;
 use crate::d::resource_registry::ResourceRegistry;
-#[cfg(test)]
 use crate::g::impl_resource_registry_is_loaded::tests::load::load;
-#[cfg(test)]
 use crate::g::impl_resource_registry_is_loaded::tests::registry_with::registry_with;
 use std::time::Instant;
 

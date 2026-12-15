@@ -8,13 +8,9 @@ use crate::b::pool_norm::PoolNorm;
 use crate::a::pooling::Pooling;
 use crate::a::transformer_error::TransformerError;
 use crate::b::transformer_model::TransformerModel;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::cosine::cosine;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::cpu_pooled::cpu_pooled;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_descriptor::e5_descriptor;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::padded_batch::padded_batch;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::pool_on_device::pool_on_device;
 use std::iter::Iterator;

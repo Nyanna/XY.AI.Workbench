@@ -1,7 +1,6 @@
 use crate::a::device_handle::DeviceHandle;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
-#[cfg(test)]
 use crate::f::impl_fmt_display_for_event::a::impl_event_device::tests::fake_gpu_event::FakeGpuEvent;
 use std::boxed::Box;
 use std::clone::Clone;

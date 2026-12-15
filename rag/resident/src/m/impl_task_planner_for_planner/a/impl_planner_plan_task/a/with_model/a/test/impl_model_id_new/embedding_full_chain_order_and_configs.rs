@@ -12,11 +12,8 @@ use crate::a::pooling::Pooling;
 use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::g::task_spec::TaskSpec;
-#[cfg(test)]
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::embedding::embedding;
-#[cfg(test)]
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::kinds_fn::kinds;
-#[cfg(test)]
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::run_embedding::run_embedding;
 use std::ops::Index;
 use std::option::Option::None;

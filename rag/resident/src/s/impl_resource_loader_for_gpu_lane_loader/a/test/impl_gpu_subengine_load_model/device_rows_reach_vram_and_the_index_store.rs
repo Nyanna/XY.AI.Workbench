@@ -18,7 +18,6 @@ use crate::p::gpu_subengine::GpuSubengine;
 use crate::h::gpu_workspace::GpuWorkspace;
 use crate::d::index::Index;
 use crate::o::index_memory::IndexMemory;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::index_rig_index_rig::IndexRigIndexRig;
 use crate::g::index_store::IndexStore;
 use crate::l::inner_state::InnerState;
@@ -43,16 +42,12 @@ use crate::f::task::Task;
 use crate::a::task_id::TaskId;
 use crate::j::vram_manager::VramManager;
 use crate::i::write_plan_registry::WritePlanRegistry;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::basis_vector::basis_vector;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::chunk_meta_for::chunk_meta_for;
 use crate::b::decode_vector::decode_vector;
 use crate::n::index_write_step::a::encode_vector::encode_vector;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::index_rig_index_rig_fn::index_rigIndexRig;
 use crate::a::lock::lock;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::task_output::task_output;
 use std::clone::Clone;
 use std::cmp::PartialEq;

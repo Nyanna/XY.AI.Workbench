@@ -1,16 +1,11 @@
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::fixture_worker::FixtureWorker;
 use crate::g::gpu_completion::GpuCompletion;
 use crate::c::mock_event_control::MockEventControl;
 use crate::k::impl_work_source_for_engine_work::a::stage_worker::StageWorker;
 use crate::i::worker_loop::WorkerLoop;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::completion::completion;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::fixture_worker_fn::fixtureWorker;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::new_log_worker::new_logWorker;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::submit_worker::submitWorker;
 use std::clone::Clone;
 use std::option::Option::None;

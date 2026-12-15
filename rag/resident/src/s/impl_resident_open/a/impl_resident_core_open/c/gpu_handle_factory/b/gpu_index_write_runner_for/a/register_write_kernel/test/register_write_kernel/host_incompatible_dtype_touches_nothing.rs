@@ -1,14 +1,11 @@
 use crate::c::access_region::AccessRegion;
 use crate::a::d_type::DType;
-#[cfg(test)]
-use crate::k::fixture_or_skip::a::bytes::a::mem_backend_embedding::MemBackendEmbedding;
+use crate::tests::fixture_or_skip::a::bytes::a::mem_backend_embedding::MemBackendEmbedding;
 use crate::a::normalization::Normalization;
 use crate::d::output_error::OutputError;
 use crate::b::pool_norm::PoolNorm;
 use crate::f::write_embeddings::a::write_report::WriteReport;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::mem::mem;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::pn_embedding::pnEmbedding;
 use crate::f::write_embeddings::write_embeddings::write_embeddings;
 use std::sync::atomic::Ordering;

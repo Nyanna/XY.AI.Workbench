@@ -2,7 +2,6 @@ use crate::e::cuda_backend::CudaBackend;
 use crate::f::gpu_backend_backend::GpuBackendBackend;
 use crate::b::gpu_device_info::GpuDeviceInfo;
 use crate::a::root_slot::RootSlot;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::retained::retained;
 
 #[test]

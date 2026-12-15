@@ -1,7 +1,6 @@
 use crate::a::access_method::AccessMethod;
 use crate::a::d_type::DType;
 use crate::a::entry_id::EntryId;
-#[cfg(test)]
 use crate::e::lazy_index::tests::fake_index_manager_test::FakeIndexManagerTest;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;

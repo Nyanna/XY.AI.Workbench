@@ -5,7 +5,6 @@ use crate::h::mapping_store::MappingStore;
 use crate::d::residency_directory::ResidencyDirectory;
 use crate::g::segment_arena::SegmentArena;
 use crate::a::structure_lock::StructureLock;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_gpu_manager_segment_directory::tests::switch_sink::SwitchSink;
 use crate::g::table_swap::TableSwap;
 use crate::d::update_queue::UpdateQueue;

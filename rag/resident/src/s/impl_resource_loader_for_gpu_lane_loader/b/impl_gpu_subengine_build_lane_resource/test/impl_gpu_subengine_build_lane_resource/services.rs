@@ -4,9 +4,7 @@ use crate::f::gpu_backend_backend::GpuBackendBackend;
 use crate::k::index_services::IndexServices;
 use crate::h::index_shared::IndexShared;
 use crate::h::mapping_store::MappingStore;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::mock_backend_fixture::MockBackendFixture;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::rig_index::RigIndex;
 use crate::g::table_swap::TableSwap;
 use crate::a::tier_budget::TierBudget;

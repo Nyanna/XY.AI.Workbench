@@ -1,6 +1,5 @@
 use crate::c::capability_set::CapabilitySet;
 use crate::a::device_kind::DeviceKind;
-#[cfg(test)]
 use crate::e::precision_capabilities::precision_capabilities::tests::kinds::KINDS;
 use crate::a::name::Name;
 use crate::c::operands::operands;

@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::call_embedding::CallEmbedding;
 use crate::a::d_type::DType;
 use crate::c::gpu_kernel::GpuKernel;
@@ -6,7 +5,6 @@ use crate::a::kernel_function::KernelFunction;
 use crate::b::kernel_key::KernelKey;
 use crate::e::lane::Lane;
 use crate::a::lib_tensor::LibTensor;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::mock_launcher_embedding::MockLauncherEmbedding;
 use crate::a::variant::Variant;
 use crate::b::write_kernel_args::WriteKernelArgs;

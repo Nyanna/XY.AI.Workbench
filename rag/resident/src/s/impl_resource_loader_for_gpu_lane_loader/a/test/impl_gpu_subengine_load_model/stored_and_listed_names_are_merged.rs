@@ -1,6 +1,5 @@
 use crate::a::resident_error::ResidentError;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::index_names::index_names;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::scratch_dir_scratch_dir::scratch_dirScratchDir;
 use std::fs;
 use std::string::ToString;

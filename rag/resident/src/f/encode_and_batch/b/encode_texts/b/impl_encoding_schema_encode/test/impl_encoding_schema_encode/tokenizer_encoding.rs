@@ -1,6 +1,4 @@
-#[cfg(test)]
 use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode::impl_encoding_schema_encode::tests::sep::SEP;
-#[cfg(test)]
 use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode::impl_encoding_schema_encode::tests::vocab_encoding::VOCABEncoding;
 use std::iter::Iterator;
 use std::string::String;

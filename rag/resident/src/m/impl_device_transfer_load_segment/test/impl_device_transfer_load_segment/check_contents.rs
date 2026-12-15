@@ -1,12 +1,9 @@
 use crate::a::entry_id::EntryId;
-#[cfg(test)]
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::fixture_device::FixtureDevice;
 use crate::h::gpu_backend_gpu::GpuBackendGpu;
 use crate::c::loaded_segment_device_transfer::LoadedSegmentDeviceTransfer;
-#[cfg(test)]
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::mem_source::MemSource;
 use crate::b::region_handle::RegionHandle;
-#[cfg(test)]
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::device_bytes::device_bytes;
 use std::iter::Iterator;
 use std::ops::Index;

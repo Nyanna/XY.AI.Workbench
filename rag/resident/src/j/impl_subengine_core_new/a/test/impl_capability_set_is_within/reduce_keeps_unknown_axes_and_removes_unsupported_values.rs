@@ -1,7 +1,6 @@
 use crate::c::capability_set::CapabilitySet;
 use crate::a::name::Name;
 use crate::c::fp32::fp32;
-#[cfg(test)]
 use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::has::has;
 use crate::c::int8::int8;
 use crate::f::detect_capabilities::a::reduce_to_kernels::reduce_to_kernels;

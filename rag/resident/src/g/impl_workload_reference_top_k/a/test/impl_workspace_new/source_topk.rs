@@ -1,5 +1,4 @@
 use crate::b::ram_source::RamSource;
-#[cfg(test)]
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::seg_topk::SEGTopk;
 use crate::a::segment_id::SegmentId;
 use crate::a::shape_error::ShapeError;

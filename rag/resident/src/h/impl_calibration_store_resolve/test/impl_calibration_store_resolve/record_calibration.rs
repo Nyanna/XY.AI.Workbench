@@ -4,9 +4,7 @@ use crate::a::fingerprint::Fingerprint;
 use crate::a::name::Name;
 use crate::a::precision::Precision;
 use crate::c::precision_profile::PrecisionProfile;
-#[cfg(test)]
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::cfg_calibration::cfgCalibration;
-#[cfg(test)]
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::fingerprint_calibration::fingerprintCalibration;
 
 pub(crate) fn recordCalibration(engine: &str) -> CalibrationRecord {

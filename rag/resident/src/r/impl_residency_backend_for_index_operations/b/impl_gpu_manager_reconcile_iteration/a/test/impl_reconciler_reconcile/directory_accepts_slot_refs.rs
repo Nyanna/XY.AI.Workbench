@@ -5,7 +5,6 @@ use crate::a::segment_id::SegmentId;
 use crate::a::slot_kernel::SlotKernel;
 use crate::b::slot_ref::SlotRef;
 use crate::a::stamp::Stamp;
-#[cfg(test)]
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_reconcile_iteration::a::impl_reconciler_reconcile::tests::id_::id;
 
 #[test]

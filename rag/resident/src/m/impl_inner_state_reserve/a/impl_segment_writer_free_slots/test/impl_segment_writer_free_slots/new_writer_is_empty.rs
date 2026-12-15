@@ -1,7 +1,6 @@
 use crate::c::segment_view::SegmentView;
 use crate::f::segment_writer::SegmentWriter;
 use crate::a::slot_states::SlotStates;
-#[cfg(test)]
 use crate::m::impl_inner_state_reserve::a::impl_segment_writer_free_slots::impl_segment_writer_free_slots::tests::writer_segment::writerSegment;
 
 #[test]

@@ -1,6 +1,5 @@
 use crate::a::addr::Addr;
 use crate::a::d_type::DType;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::impl_manifest_store_new::impl_manifest_store_new::tests::dir_hit::DirHit;
 use crate::a::generation::Generation;
 use crate::b::region_handle::RegionHandle;
@@ -12,7 +11,6 @@ use crate::e::slot_assignment::SlotAssignment;
 use crate::a::slot_class::SlotClass;
 use crate::c::slot_error::SlotError;
 use crate::a::slot_states::SlotStates;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::impl_manifest_store_new::impl_manifest_store_new::tests::region_hit::regionHit;
 use std::convert::From;
 use std::sync::Arc;

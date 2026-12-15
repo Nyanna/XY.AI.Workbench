@@ -4,7 +4,6 @@ use crate::c::doorbell_error::DoorbellError;
 use crate::d::event::Event;
 use crate::c::gap::Gap;
 use crate::c::mock_event_control::MockEventControl;
-#[cfg(test)]
 use crate::f::impl_gap_guard_write_in_place::tests::setup_doorbell::setupDoorbell;
 
 #[test]

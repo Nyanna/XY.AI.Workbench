@@ -7,7 +7,6 @@ use crate::a::reference_cache::ReferenceCache;
 use crate::c::workload::Workload;
 use crate::g::judge_measurement::judge_measurement::judgeMeasurement;
 use crate::g::judge_measurement::a::outcome_of::outcome_of;
-#[cfg(test)]
 use crate::g::judge_measurement::judge_measurement::tests::small_workload::small_workload;
 use std::default::Default;
 use std::iter::Iterator;

@@ -1,6 +1,5 @@
 use crate::a::compute_capability::ComputeCapability;
 use crate::b::gpu_device_info::GpuDeviceInfo;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::mib_fixture::MIBFixture;
 
 pub(crate) fn deviceFixture(ordinal: u32) -> GpuDeviceInfo {

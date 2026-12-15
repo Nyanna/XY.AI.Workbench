@@ -3,7 +3,6 @@ use crate::a::cpu_features::CpuFeatures;
 use crate::a::name::Name;
 use crate::f::detect_capabilities::a::cpu_capabilities::cpu_capabilities::cpu_capabilities;
 use crate::c::fp16_storage_fp32_compute::fp16_storage_fp32_compute;
-#[cfg(test)]
 use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::has::has;
 use crate::c::int8::int8;
 use crate::c::int8_vnni::int8_vnni;

@@ -4,11 +4,8 @@ use crate::a::resource_kind::ResourceKind;
 use crate::f::task::Task;
 use crate::a::task_error::TaskError;
 use crate::a::task_id::TaskId;
-#[cfg(test)]
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::test_op_operation::TestOpOperation;
-#[cfg(test)]
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::claimed_task_operation::claimed_taskOperation;
-#[cfg(test)]
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::result_of::result_of;
 use std::clone::Clone;
 use std::iter::Iterator;

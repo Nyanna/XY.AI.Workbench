@@ -4,7 +4,6 @@ use crate::b::query_batch::QueryBatch;
 use crate::a::scorer_error::ScorerError;
 use crate::a::segment_id::SegmentId;
 use crate::a::workspace::Workspace;
-#[cfg(test)]
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::wrong_len::WrongLen;
 use std::result::Result::Ok;
 use std::result::Result;

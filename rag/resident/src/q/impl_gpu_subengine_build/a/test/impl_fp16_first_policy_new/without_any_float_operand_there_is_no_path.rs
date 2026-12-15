@@ -5,14 +5,10 @@ use crate::b::fp16_first_policy::Fp16FirstPolicy;
 use crate::a::name::Name;
 use crate::f::path_policy::PathPolicy;
 use crate::e::resource_requirements::ResourceRequirements;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::caps_policy::capsPolicy;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::gpu_policy::gpuPolicy;
 use crate::c::int8_dp4a::int8_dp4a;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::policy::policy;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::scorer::scorer;
 use crate::c::scoring_fn::scoring;
 

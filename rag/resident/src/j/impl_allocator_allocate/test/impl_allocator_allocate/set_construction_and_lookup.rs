@@ -5,11 +5,9 @@ use crate::b::allocator_set_error::AllocatorSetError;
 use crate::b::arena::Arena;
 use crate::a::arena_kind::ArenaKind;
 use crate::e::bookkeeping::Bookkeeping;
-#[cfg(test)]
 use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::cap::CAP;
 use crate::a::device_kind::DeviceKind;
 use crate::b::region_handle::RegionHandle;
-#[cfg(test)]
 use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::setup_allocator::setupAllocator;
 use std::clone::Clone;
 use std::option::Option::None;

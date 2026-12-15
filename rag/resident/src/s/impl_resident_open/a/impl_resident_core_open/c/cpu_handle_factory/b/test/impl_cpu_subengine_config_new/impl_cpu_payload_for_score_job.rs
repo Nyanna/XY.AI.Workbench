@@ -7,10 +7,8 @@ use crate::a::entry_id::EntryId;
 use crate::b::exec_batch::ExecBatch;
 use crate::a::index_id::IndexId;
 use crate::a::metric::Metric;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::score_job::ScoreJob;
 use crate::a::lock::lock;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::request_cpu::requestCpu;
 use std::string::ToString;
 use std::thread;

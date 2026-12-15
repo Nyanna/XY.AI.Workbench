@@ -23,7 +23,6 @@ use crate::a::shared_bytes::SharedBytes;
 use crate::a::stamp::Stamp;
 use crate::a::tokenizer_file_name::TOKENIZER_FILE_NAME;
 use crate::c::task_result::TaskResult;
-#[cfg(test)]
 use crate::s::impl_resident_open::impl_resident_open::tests::temp_ingest::TempIngest;
 use crate::b::decode_vector::decode_vector;
 use crate::r::impl_resident_index_tree::c::impl_ingest_batches_push::a::entry_id_for::entry_id_for;

@@ -1,5 +1,4 @@
 use crate::c::task_result::TaskResult;
-#[cfg(test)]
 use crate::c::task_result::tests::h_::h;
 
 #[test]

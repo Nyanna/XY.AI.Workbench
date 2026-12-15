@@ -1,7 +1,6 @@
 use crate::a::access_method::AccessMethod;
 use crate::a::entry_id::EntryId;
 use crate::c::entry_set::EntrySet;
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::fake_index_scope::FakeIndexScope;
 use crate::c::loaded_entry::LoadedEntry;
 use crate::a::stamp::Stamp;

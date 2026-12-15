@@ -15,15 +15,12 @@ use crate::h::planned_operation::PlannedOperation;
 use crate::m::resident_step::ResidentStep;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::score_rig::ScoreRig;
 use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::f::task::Task;
 use crate::a::task_error::TaskError;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::exec_batch_fn::exec_batch;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::gpu_lane_gpu_lane::gpu_laneGpuLane;
 use std::clone::Clone;
 use std::iter::Iterator;

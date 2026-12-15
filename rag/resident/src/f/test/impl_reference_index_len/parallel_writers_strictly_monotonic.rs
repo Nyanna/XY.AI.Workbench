@@ -5,9 +5,7 @@ use crate::a::payload_ref::PayloadRef;
 use crate::d::reference_index::ReferenceIndex;
 use crate::a::stamp::Stamp;
 use crate::c::stamp_observer::StampObserver;
-#[cfg(test)]
 use crate::f::impl_reference_index_len::tests::index_fn::index;
-#[cfg(test)]
 use crate::f::impl_reference_index_len::tests::pr_reference::prReference;
 use std::clone::Clone;
 use std::cmp::PartialOrd;

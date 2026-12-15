@@ -6,7 +6,6 @@ use crate::r::impl_resident_stats::a::op_class::OpClass;
 use crate::b::resident_config::ResidentConfig;
 use crate::p::resident_core::resident_core::ResidentCore;
 use crate::a::resident_error::ResidentError;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::core_config::core_config;
 use std::fs;
 

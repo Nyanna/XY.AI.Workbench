@@ -3,9 +3,7 @@ use crate::a::compute_capability::ComputeCapability;
 use crate::a::kernel_function::KernelFunction;
 use crate::a::load_failure::LoadFailure;
 use crate::c::module_loader::ModuleLoader;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::stub_function::StubFunction;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::stub_loader_fixture::StubLoaderFixture;
 use std::option::Option::None;
 use std::option::Option;

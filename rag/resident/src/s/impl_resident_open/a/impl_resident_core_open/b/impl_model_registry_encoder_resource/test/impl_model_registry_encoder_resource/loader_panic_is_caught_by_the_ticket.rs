@@ -1,6 +1,5 @@
 use crate::c::encoder::Encoder;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::encoder_resource::EncoderResource;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_registry_encoder_resource::impl_model_registry_encoder_resource::tests::fixture_model::FixtureModel;
 use crate::e::init_request::InitRequest;
 use crate::b::lifecycle_error::LifecycleError;
@@ -11,11 +10,8 @@ use crate::c::model_descriptor::ModelDescriptor;
 use crate::e::model_registry::ModelRegistry;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::a::resource_state::ResourceState;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_registry_encoder_resource::impl_model_registry_encoder_resource::tests::custom_descriptor::custom_descriptor;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_registry_encoder_resource::impl_model_registry_encoder_resource::tests::fixture_model_fn::fixtureModel;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_registry_encoder_resource::impl_model_registry_encoder_resource::tests::lifecycle_model::lifecycleModel;
 use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::clone::Clone;

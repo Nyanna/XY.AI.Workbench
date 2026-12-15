@@ -2,7 +2,6 @@ use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::e::device_result::DeviceResult;
 use crate::h::gpu_workspace::GpuWorkspace;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::index_rig_index_rig::IndexRigIndexRig;
 use crate::b::region_handle::RegionHandle;
 use std::iter::Iterator;

@@ -1,5 +1,4 @@
 use crate::a::d_type::DType;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::gpu_run::GpuRun;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
@@ -31,7 +30,6 @@ impl GpuRun {
             .status()
             .unwrap();
         if status.code() == Some(77) {
-            eprintln!("skipped: no CUDA device");
             return None;
         }
         assert!(status.success(), "harness failed: {status:?}");

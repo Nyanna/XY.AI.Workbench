@@ -1,7 +1,6 @@
 use crate::b::index_error::IndexError;
 use crate::c::resolve_error::ResolveError;
 use crate::a::scope_kind::ScopeKind;
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::unsupported_err::unsupported_err;
 use std::string::ToString;
 

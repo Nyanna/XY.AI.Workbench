@@ -6,11 +6,8 @@ use crate::a::owned_payload::OwnedPayload;
 use crate::b::payload_index::PayloadIndex;
 use crate::a::residency_error_index::ResidencyErrorIndex;
 use crate::a::shared_bytes::SharedBytes;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::attached_index_fn::attachedIndex;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::entry_store_with::entry_store_with;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::meta_of::meta_of;
 use std::default::Default;
 use std::ops::Deref;

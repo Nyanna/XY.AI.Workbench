@@ -1,6 +1,5 @@
 use crate::c::combination::Combination;
 use crate::c::combination_error::CombinationError;
-#[cfg(test)]
 use crate::f::impl_combination_with::tests::hash_of_combination::hash_ofCombination;
 use std::string::ToString;
 

@@ -1,6 +1,5 @@
 use crate::c::deviation_outcome::DeviationOutcome;
 use crate::e::measure_error::MeasureError;
-#[cfg(test)]
 use crate::h::impl_measure_backend_new::tests::script_calibration::ScriptCalibration;
 use crate::a::time_probe::TimeProbe;
 use std::option::Option::Some;

@@ -4,7 +4,6 @@ use crate::a::resource_kind::ResourceKind;
 use crate::f::task::Task;
 use crate::a::task_id::TaskId;
 use crate::a::task_params::TaskParams;
-#[cfg(test)]
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::test_op_operation::TestOpOperation;
 use std::default::Default;
 

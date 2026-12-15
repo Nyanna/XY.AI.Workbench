@@ -6,9 +6,7 @@ use crate::a::resource_kind::ResourceKind;
 use crate::f::subengine::Subengine;
 use crate::i::subengine_core::SubengineCore;
 use crate::b::subengine_error::SubengineError;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::score_path::score_path;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::sub::sub;
 use std::mem::drop;
 use std::ops::Add;

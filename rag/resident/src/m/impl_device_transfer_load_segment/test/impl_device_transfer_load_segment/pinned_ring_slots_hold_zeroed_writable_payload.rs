@@ -2,7 +2,6 @@ use crate::h::gpu_backend_gpu::GpuBackendGpu;
 use crate::a::slot_id::SlotId;
 use crate::d::staging_error::StagingError;
 use crate::g::staging_ring::StagingRing;
-#[cfg(test)]
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::backend_device::backendDevice;
 use std::iter::Iterator;
 use std::ops::Index;

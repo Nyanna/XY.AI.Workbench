@@ -3,7 +3,6 @@ use crate::a::arena_kind::ArenaKind;
 use crate::a::generation::Generation;
 use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
-#[cfg(test)]
 use crate::g::impl_gpu_backend_backend_for_cuda_backend::a::impl_region_handle_end::tests::arena_region::arenaRegion;
 use std::result::Result::Err;
 

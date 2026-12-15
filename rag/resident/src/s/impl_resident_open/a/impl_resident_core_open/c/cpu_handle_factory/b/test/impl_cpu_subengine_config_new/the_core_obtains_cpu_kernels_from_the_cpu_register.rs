@@ -8,7 +8,6 @@ use crate::a::lane_kind::LaneKind;
 use crate::i::subengine_core::SubengineCore;
 use crate::b::subengine_error::SubengineError;
 use crate::a::variant::Variant;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::sub::sub;
 use std::mem::drop;
 use std::ops::Add;

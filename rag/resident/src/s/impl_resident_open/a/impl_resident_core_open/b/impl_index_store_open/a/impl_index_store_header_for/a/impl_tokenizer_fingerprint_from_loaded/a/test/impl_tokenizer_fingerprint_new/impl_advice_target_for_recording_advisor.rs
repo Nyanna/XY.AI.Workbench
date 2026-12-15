@@ -2,7 +2,6 @@ use crate::a::advice::Advice;
 use crate::a::advice_error::AdviceError;
 use crate::b::advice_target::AdviceTarget;
 use crate::a::page_range::PageRange;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::recording_advisor::RecordingAdvisor;
 use std::result::Result::Err;
 use std::result::Result::Ok;

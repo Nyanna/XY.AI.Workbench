@@ -2,7 +2,6 @@ use crate::c::cpu_error::CpuError;
 use crate::j::impl_cpu_manager_attach::a::cpu_index_spec::CpuIndexSpec;
 use crate::i::cpu_manager::CpuManager;
 use crate::j::cpu_subengine::CpuSubengine;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::dim_cpu::DIMCpu;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
@@ -11,13 +10,9 @@ use crate::a::index_id::IndexId;
 use crate::g::index_residency::IndexResidency;
 use crate::b::payload_index::PayloadIndex;
 use crate::a::stamp::Stamp;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::temp_dir_cpu::TempDirCpu;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::header_cpu::headerCpu;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::spec_cpu::specCpu;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::sub::sub;
 use std::clone::Clone;
 use std::result::Result::Err;

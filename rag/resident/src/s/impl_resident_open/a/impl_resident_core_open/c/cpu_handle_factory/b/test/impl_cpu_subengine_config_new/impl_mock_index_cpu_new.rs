@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::mock_index_cpu::MockIndexCpu;
 use crate::a::stamp::Stamp;
 use crate::b::stamp_signal::StampSignal;

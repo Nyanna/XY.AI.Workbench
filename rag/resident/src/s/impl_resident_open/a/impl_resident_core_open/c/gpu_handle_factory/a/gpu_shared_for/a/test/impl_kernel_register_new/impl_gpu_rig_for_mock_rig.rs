@@ -5,13 +5,10 @@ use crate::k::impl_measure_for_gpu_measurer::b::impl_gpu_measurer_flush::a::gpu_
 use crate::f::gpu_rig::GpuRig;
 use crate::a::kernel_params::KernelParams;
 use crate::e::lane::Lane;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::mock_launcher_gpu_measurer::MockLauncherGpuMeasurer;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::mock_rig::MockRig;
 use crate::e::timing_mark::TimingMark;
 use crate::c::workload::Workload;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::done_event::done_event;
 use std::clone::Clone;
 use std::convert::From;

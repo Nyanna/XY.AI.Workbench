@@ -1,5 +1,4 @@
-#[cfg(test)]
-use crate::k::fixture_or_skip::a::fixture_library_fn::a::fixture_library::FixtureLibrary;
+use crate::tests::fixture_or_skip::a::fixture_library_fn::a::fixture_library::FixtureLibrary;
 
 impl FixtureLibrary {
     pub(crate) fn write(&mut self, data: &[u8]) {

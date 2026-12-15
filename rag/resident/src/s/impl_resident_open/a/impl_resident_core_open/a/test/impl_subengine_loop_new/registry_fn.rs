@@ -1,7 +1,6 @@
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::d::resource_registry::ResourceRegistry;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_subengine_loop_new::tests::test_handle::TestHandle;
 use std::sync::Arc;
 use std::time::Duration;

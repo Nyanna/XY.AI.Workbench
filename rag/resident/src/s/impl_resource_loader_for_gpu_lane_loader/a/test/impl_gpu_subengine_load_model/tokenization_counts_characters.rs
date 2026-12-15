@@ -8,9 +8,7 @@ use crate::c::resident_task::ResidentTask;
 use crate::f::step_output::StepOutput;
 use crate::a::task_id::TaskId;
 use crate::k::batch_info_for::batch_info_for;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::embed_task::embed_task;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::plan_steps::plan_steps;
 use std::ops::Index;
 use std::option::Option::None;

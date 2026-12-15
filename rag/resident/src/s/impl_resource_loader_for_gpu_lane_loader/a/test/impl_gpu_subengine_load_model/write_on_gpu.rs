@@ -19,10 +19,8 @@ use crate::b::pool_norm::PoolNorm;
 use crate::a::pooling::Pooling;
 use crate::c::reservation::Reservation;
 use crate::a::slot_kernel::SlotKernel;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::gpu_lane_gpu_lane::gpu_laneGpuLane;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::order_after_candle::order_after_candle;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::real_gpu::real_gpu;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::register_write_kernel;
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::a::write_embeddings_gpu::write_embeddings_gpu;

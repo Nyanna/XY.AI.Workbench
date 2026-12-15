@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_registry_encoder_resource::impl_model_registry_encoder_resource::tests::rng_model::RngModel;
 
 impl RngModel {

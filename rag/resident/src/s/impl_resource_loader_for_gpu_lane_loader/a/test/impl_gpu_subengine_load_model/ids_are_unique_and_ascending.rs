@@ -6,9 +6,7 @@ use crate::f::task::Task;
 use crate::a::task_id::TaskId;
 use crate::h::task_resolver::TaskResolver;
 use crate::g::task_spec::TaskSpec;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::search_task::search_task;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::task_handle::task_handle;
 use std::clone::Clone;
 use std::cmp::PartialOrd;

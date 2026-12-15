@@ -2,7 +2,6 @@ use crate::a::precision::Precision;
 use crate::c::precision_profile::PrecisionProfile;
 use crate::a::profile_selector::ProfileSelector;
 use crate::a::selection_error::SelectionError;
-#[cfg(test)]
 use crate::q::impl_batch_runner_for_gpu_score_runner::a::scoring_dtype::a::impl_profile_selector_select::impl_profile_selector_select::tests::prof::prof;
 use std::default::Default;
 use std::ops::Fn;

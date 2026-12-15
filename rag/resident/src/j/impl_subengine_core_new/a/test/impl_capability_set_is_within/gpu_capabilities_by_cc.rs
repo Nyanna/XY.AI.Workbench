@@ -7,7 +7,6 @@ use crate::c::fp32::fp32;
 use crate::c::fusion::fusion;
 use crate::f::detect_capabilities::a::gpu_capabilities::gpu_capabilities;
 use crate::j::impl_subengine_core_new::a::gpu_reference::gpu_reference;
-#[cfg(test)]
 use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::has::has;
 use crate::c::int8_dp4a::int8_dp4a;
 use crate::c::off_capability::offCapability;

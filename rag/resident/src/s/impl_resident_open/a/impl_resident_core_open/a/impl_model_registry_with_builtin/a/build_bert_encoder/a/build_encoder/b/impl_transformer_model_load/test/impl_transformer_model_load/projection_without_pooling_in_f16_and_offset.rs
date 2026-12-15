@@ -4,12 +4,10 @@ use crate::e::completion_event::CompletionEvent;
 use crate::a::d_type::DType;
 use crate::c::encoder::Encoder;
 use crate::a::encoder_error::EncoderError;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::hidden_encoder::HIDDENEncoder;
 use crate::e::lane::Lane;
 use crate::b::layout::Layout;
 use crate::a::normalization::Normalization;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::out::OUT;
 use crate::b::pool_norm::PoolNorm;
 use crate::a::pool_norm_error::PoolNormError;
@@ -19,23 +17,15 @@ use crate::a::projection::Projection;
 use crate::a::projection_error::ProjectionError;
 use crate::d::tensor_ref::TensorRef;
 use crate::b::tensor_ref_error::TensorRefError;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::test_dir_encoder::TestDirEncoder;
 use crate::a::transformer_error::TransformerError;
 use crate::b::transformer_model::TransformerModel;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::batch_encoder::batchEncoder;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::lane_encoder::laneEncoder;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::load_model::load_model;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::projection_fn::projection;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::read_all::read_all;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::region_encoder::regionEncoder;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::sample_encoder::sampleEncoder;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::to_storage_bytes::to_storage_bytes::to_storage_bytes;
 use std::clone::Clone;

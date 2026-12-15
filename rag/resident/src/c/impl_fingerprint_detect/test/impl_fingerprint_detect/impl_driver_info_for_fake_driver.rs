@@ -1,5 +1,4 @@
 use crate::c::impl_fingerprint_detect::a::driver_info::DriverInfo;
-#[cfg(test)]
 use crate::c::impl_fingerprint_detect::impl_fingerprint_detect::tests::fake_driver::FakeDriver;
 use std::clone::Clone;
 use std::option::Option;

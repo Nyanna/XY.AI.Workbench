@@ -7,7 +7,6 @@ use crate::b::index_error::IndexError;
 use crate::a::node_id::NodeId;
 use crate::d::reference_index::ReferenceIndex;
 use crate::b::summary_index::SummaryIndex;
-#[cfg(test)]
 use crate::f::impl_reference_index_len::tests::index_fn::index;
 use std::result::Result;
 use std::vec::Vec;

@@ -1,5 +1,4 @@
 use crate::a::access_method::AccessMethod;
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::fake_index_scope::FakeIndexScope;
 use crate::a::stamp::Stamp;
 use crate::b::stamp_signal::StampSignal;

@@ -1,8 +1,6 @@
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_communication_slot_new::tests::dir_communication::DirCommunication;
 use crate::a::entry_id::EntryId;
 use crate::b::entry_ref::EntryRef;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_communication_slot_new::tests::env_communication::EnvCommunication;
 use crate::d::residency_directory::ResidencyDirectory;
 use crate::c::resident_reconcile::ResidentReconcile;
@@ -14,7 +12,6 @@ use crate::a::slot_kernel::SlotKernel;
 use crate::b::slot_ref::SlotRef;
 use crate::a::slot_states::SlotStates;
 use crate::a::stamp::Stamp;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_communication_slot_new::tests::entry_communication::entryCommunication;
 use std::ops::Index;
 

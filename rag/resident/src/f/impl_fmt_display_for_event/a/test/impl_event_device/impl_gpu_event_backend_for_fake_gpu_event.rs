@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::f::impl_fmt_display_for_event::a::impl_event_device::tests::fake_gpu_event::FakeGpuEvent;
 use crate::a::gpu_event_backend::GpuEventBackend;
 use std::convert::Into;

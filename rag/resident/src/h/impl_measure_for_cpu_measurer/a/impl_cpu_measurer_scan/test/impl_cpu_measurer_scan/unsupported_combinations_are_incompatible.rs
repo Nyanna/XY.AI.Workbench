@@ -8,12 +8,10 @@ use crate::a::name::Name;
 use crate::a::time_probe::TimeProbe;
 use crate::b::validity::Validity;
 use crate::a::validity_kind::ValidityKind;
-#[cfg(test)]
 use crate::h::impl_measure_for_cpu_measurer::a::impl_cpu_measurer_scan::impl_cpu_measurer_scan::tests::combo_cpu::comboCpu;
 use crate::c::fp16::fp16;
 use crate::c::int8::int8;
 use crate::c::operands::operands;
-#[cfg(test)]
 use crate::h::impl_measure_for_cpu_measurer::a::impl_cpu_measurer_scan::impl_cpu_measurer_scan::tests::plain_cpu::plainCpu;
 use crate::c::scoring_fn::scoring;
 use std::result::Result::Err;

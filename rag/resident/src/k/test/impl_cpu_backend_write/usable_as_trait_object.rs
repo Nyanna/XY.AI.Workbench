@@ -3,14 +3,11 @@ use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::a::budget::Budget;
 use crate::i::cpu_backend::CpuBackend;
 use crate::d::event::Event;
-#[cfg(test)]
 use crate::k::impl_cpu_backend_write::tests::g_::G;
-#[cfg(test)]
 use crate::k::impl_cpu_backend_write::tests::kib::KIB;
 use crate::e::memory_backend::MemoryBackend;
 use crate::c::mock_event_control::MockEventControl;
 use crate::b::region_handle::RegionHandle;
-#[cfg(test)]
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 use std::result::Result::Err;
 use std::result::Result::Ok;

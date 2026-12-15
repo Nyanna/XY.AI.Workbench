@@ -1,5 +1,4 @@
 use crate::a::clock::Clock;
-#[cfg(test)]
 use crate::h::impl_measure_for_cpu_measurer::a::impl_cpu_measurer_scan::impl_cpu_measurer_scan::tests::step_clock_cpu::StepClockCpu;
 use std::sync::atomic::Ordering;
 

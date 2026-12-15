@@ -1,11 +1,8 @@
 use crate::e::load_manager::LoadManager;
-#[cfg(test)]
 use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mock_index_load::MockIndexLoad;
-#[cfg(test)]
 use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode;
 use crate::g::impl_load_manager_tier::a::resident_load_strategy::ResidentLoadStrategy;
 use crate::g::impl_load_manager_tier::a::tier_load_strategy::TierLoadStrategy;
-#[cfg(test)]
 use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::manager_with::manager_with;
 
 #[test]

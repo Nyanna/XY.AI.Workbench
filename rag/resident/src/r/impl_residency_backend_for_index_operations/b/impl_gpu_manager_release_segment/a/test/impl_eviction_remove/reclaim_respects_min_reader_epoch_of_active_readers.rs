@@ -1,7 +1,6 @@
 use crate::i::eviction::Eviction;
 use crate::f::eviction_outcome::EvictionOutcome;
-#[cfg(test)]
-use crate::l::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
+use crate::tests::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
 use crate::a::reader_id::ReaderId;
 use crate::b::region_handle::RegionHandle;
 use crate::h::table_guard::TableGuard;

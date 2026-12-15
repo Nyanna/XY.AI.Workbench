@@ -1,5 +1,4 @@
 use crate::a::d_type::DType;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::env_kernel::EnvKernel;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::a::kernel_score_dot::KERNEL_SCORE_DOT;
@@ -8,10 +7,8 @@ use crate::d::kernel::Kernel;
 use crate::a::kernel_error::KernelError;
 use crate::g::kernel_register::KernelRegister;
 use crate::a::variant::Variant;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::env_with_kernel::env_withKernel;
 use crate::i::register_score_kernels::register_score_kernels::register_score_kernels;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::variant_fn::variant;
 use std::result::Result::Err;
 use std::result::Result::Ok;

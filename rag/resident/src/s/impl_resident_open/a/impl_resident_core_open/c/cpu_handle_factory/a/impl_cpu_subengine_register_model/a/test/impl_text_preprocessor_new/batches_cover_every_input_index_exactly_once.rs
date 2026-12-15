@@ -4,16 +4,13 @@ use crate::a::batch_error_batching::BatchErrorBatching;
 use crate::f::encode_and_batch::a::embed_mode::EmbedMode;
 use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::a::impl_cpu_subengine_register_model::a::impl_text_preprocessor_new::tests::pad_text::PADText;
 use crate::b::text_encoding_error::TextEncodingError;
 use crate::d::text_preprocessor::TextPreprocessor;
 use crate::b::build_batches::build_batches;
 use crate::f::encode_and_batch::encode_and_batch::encode_and_batch;
 use crate::f::encode_and_batch::b::encode_texts::encode_texts::encode_texts;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::a::impl_cpu_subengine_register_model::a::impl_text_preprocessor_new::tests::identity::identity;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::a::impl_cpu_subengine_register_model::a::impl_text_preprocessor_new::tests::loaded_text::loadedText;
 use std::iter::Iterator;
 use std::string::String;

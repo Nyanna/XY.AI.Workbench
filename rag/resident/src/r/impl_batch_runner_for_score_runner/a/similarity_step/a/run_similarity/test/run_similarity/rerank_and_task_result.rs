@@ -1,6 +1,5 @@
 use crate::b::candidate_similarity::CandidateSimilarity;
 use crate::c::entry_set::EntrySet;
-#[cfg(test)]
 use crate::r::impl_batch_runner_for_score_runner::a::similarity_step::a::run_similarity::run_similarity::tests::fixed_similarity::FixedSimilarity;
 use crate::b::hit_result::HitResult;
 use crate::d::scope::Scope;
@@ -9,9 +8,7 @@ use crate::b::similarity_error::SimilarityError;
 use crate::c::similarity_output::SimilarityOutput;
 use crate::e::similarity_params::SimilarityParams;
 use crate::c::task_result::TaskResult;
-#[cfg(test)]
 use crate::r::impl_batch_runner_for_score_runner::a::similarity_step::a::run_similarity::run_similarity::tests::cand_similarity::candSimilarity;
-#[cfg(test)]
 use crate::r::impl_batch_runner_for_score_runner::a::similarity_step::a::run_similarity::run_similarity::tests::params_similarity::paramsSimilarity;
 use crate::r::impl_batch_runner_for_score_runner::a::similarity_step::a::run_similarity::run_similarity::run_similarity;
 

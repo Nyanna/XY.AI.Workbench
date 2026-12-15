@@ -1,9 +1,6 @@
 use crate::f::allocator::Allocator;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::fake_root::FakeRoot;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::fake_sink::FakeSink;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::journal::Journal;
 use crate::g::table_swap::TableSwap;
 use std::sync::Arc;

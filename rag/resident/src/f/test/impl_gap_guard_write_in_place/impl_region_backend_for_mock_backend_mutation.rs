@@ -1,5 +1,4 @@
 use crate::a::access_error::AccessError;
-#[cfg(test)]
 use crate::f::impl_gap_guard_write_in_place::tests::mock_backend_mutation::MockBackendMutation;
 use crate::b::region_backend::RegionBackend;
 use std::ops::Index;

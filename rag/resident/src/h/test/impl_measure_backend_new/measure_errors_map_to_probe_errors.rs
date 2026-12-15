@@ -1,6 +1,5 @@
 use crate::e::measure_error::MeasureError;
 use crate::a::probe_error::ProbeError;
-#[cfg(test)]
 use crate::h::impl_measure_backend_new::tests::deviation_error::deviation_error;
 use std::convert::Into;
 

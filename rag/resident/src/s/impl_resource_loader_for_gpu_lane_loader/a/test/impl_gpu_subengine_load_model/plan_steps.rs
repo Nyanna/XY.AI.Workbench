@@ -10,7 +10,6 @@ use crate::a::queue_kind::QueueKind;
 use crate::c::resident_task::ResidentTask;
 use crate::a::task_id::TaskId;
 use crate::g::task_spec::TaskSpec;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_descriptor::e5_descriptor;
 use crate::j::impl_expander_for_standard_expander::a::expand::expand::expand;
 use crate::i::make_meta::make_meta::make_meta;

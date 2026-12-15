@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::f::impl_fmt_display_for_event::a::impl_event_device::tests::fake_stream_device::FakeStreamDevice;
 use crate::b::stream_backend::StreamBackend;
 

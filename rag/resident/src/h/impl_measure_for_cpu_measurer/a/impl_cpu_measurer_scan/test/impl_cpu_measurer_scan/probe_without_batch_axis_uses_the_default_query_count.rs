@@ -3,10 +3,8 @@ use crate::e::cpu_measurer::CpuMeasurer;
 use crate::f::measure::Measure;
 use crate::e::measure_error::MeasureError;
 use crate::a::never_pending::NeverPending;
-#[cfg(test)]
 use crate::h::impl_measure_for_cpu_measurer::a::impl_cpu_measurer_scan::impl_cpu_measurer_scan::tests::step_clock_cpu::StepClockCpu;
 use crate::a::time_probe::TimeProbe;
-#[cfg(test)]
 use crate::h::impl_measure_for_cpu_measurer::a::impl_cpu_measurer_scan::impl_cpu_measurer_scan::tests::measurer::measurer;
 use std::sync::Arc;
 

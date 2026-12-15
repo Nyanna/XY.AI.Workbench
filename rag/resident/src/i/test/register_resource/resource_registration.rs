@@ -19,7 +19,6 @@ use std::time::Duration;
 
 #[test]
 fn resource_registration() {
-    use std::time::Duration as D;
     let registry: ResourceRegistry<KernelRegister> = ResourceRegistry::new(
         crate::a::lifecycle_config::LifecycleConfig::new(
                 D::from_secs(1),

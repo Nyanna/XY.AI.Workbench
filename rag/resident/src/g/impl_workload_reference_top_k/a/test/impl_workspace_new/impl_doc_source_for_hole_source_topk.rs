@@ -1,5 +1,4 @@
 use crate::b::doc_source::DocSource;
-#[cfg(test)]
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::hole_source_topk::HoleSourceTopk;
 use crate::a::segment_id::SegmentId;
 use crate::a::slot_kernel::SlotKernel;

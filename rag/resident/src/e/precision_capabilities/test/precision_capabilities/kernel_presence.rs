@@ -1,6 +1,5 @@
 use crate::a::d_type::DType;
 use crate::a::device_kind::DeviceKind;
-#[cfg(test)]
 use crate::e::precision_capabilities::precision_capabilities::tests::kinds::KINDS;
 use crate::c::has_scoring_kernel::has_scoring_kernel;
 

@@ -1,6 +1,5 @@
 use crate::a::entry_id::EntryId;
 use crate::a::shared_bytes::SharedBytes;
-#[cfg(test)]
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::vectors::Vectors;
 use std::clone::Clone;
 use std::convert::From;

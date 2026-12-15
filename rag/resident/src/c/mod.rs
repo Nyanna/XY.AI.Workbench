@@ -344,8 +344,6 @@ pub(crate) mod int8_dp4a;
 pub(crate) mod int8_vnni;
 pub(crate) mod max_sim;
 pub(crate) mod mock_error;
-#[cfg(test)]
-pub(crate) mod n_;
 pub(crate) mod off_capability;
 pub(crate) mod on_;
 pub(crate) mod op_error;

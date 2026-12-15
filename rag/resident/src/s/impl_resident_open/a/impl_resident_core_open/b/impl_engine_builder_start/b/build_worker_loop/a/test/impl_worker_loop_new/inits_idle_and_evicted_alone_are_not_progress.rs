@@ -1,17 +1,12 @@
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::fixture_worker::FixtureWorker;
 use crate::g::gpu_completion::GpuCompletion;
 use crate::f::idle_notice::IdleNotice;
 use crate::g::iteration_outcome::IterationOutcome;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::scripted_feed::ScriptedFeed;
 use crate::k::impl_work_source_for_engine_work::a::stage_worker::StageWorker;
 use crate::i::worker_loop::WorkerLoop;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::completion::completion;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::fixture_worker_fn::fixtureWorker;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::new_log_worker::new_logWorker;
 use std::boxed::Box;
 use std::clone::Clone;

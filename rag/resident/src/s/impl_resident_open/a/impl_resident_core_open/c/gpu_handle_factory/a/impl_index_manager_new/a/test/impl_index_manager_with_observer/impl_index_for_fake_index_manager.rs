@@ -1,7 +1,6 @@
 use crate::a::access_method::AccessMethod;
 use crate::a::d_type::DType;
 use crate::a::entry_id::EntryId;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::impl_index_manager_new::a::impl_index_manager_with_observer::tests::fake_index_manager::FakeIndexManager;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;

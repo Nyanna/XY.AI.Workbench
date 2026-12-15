@@ -1,8 +1,6 @@
-#[cfg(test)]
 use crate::e::precision_capabilities::precision_capabilities::tests::all_supported::ALLSupported;
 use crate::a::d_type::DType;
 use crate::a::device_kind::DeviceKind;
-#[cfg(test)]
 use crate::e::precision_capabilities::precision_capabilities::tests::kinds::KINDS;
 use crate::a::name::Name;
 use crate::e::precision_capabilities::a::dtype_value::dtype_value;

@@ -2,7 +2,6 @@ use crate::f::batch_executor::BatchExecutor;
 use crate::a::batch_id::BatchId;
 use crate::c::batch_inputs::BatchInputs;
 use crate::e::batch_spec::BatchSpec;
-#[cfg(test)]
 use crate::j::impl_max_sim_op_for_fused_max_sim::a::impl_fused_max_sim_run_batch::a::impl_batch_interface_begin::tests::gate_kernel::GateKernel;
 use crate::a::launch_outcome::LaunchOutcome;
 use crate::c::range_cursor::RangeCursor;

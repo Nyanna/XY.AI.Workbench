@@ -3,7 +3,6 @@ use crate::a::chunk_sizer::ChunkSizer;
 use crate::a::preemption_gate::PreemptionGate;
 use crate::f::score_range::a::task_class::TaskClass;
 use crate::a::workspace::Workspace;
-#[cfg(test)]
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::fixed_work::fixedWork;
 use crate::f::score_range::c::run_chunks::run_chunks::run_chunks;
 use std::result::Result::Err;

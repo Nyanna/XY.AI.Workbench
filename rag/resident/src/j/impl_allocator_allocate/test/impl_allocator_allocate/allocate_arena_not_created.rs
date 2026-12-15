@@ -5,7 +5,6 @@ use crate::a::arena_kind::ArenaKind;
 use crate::e::bookkeeping::Bookkeeping;
 use crate::a::device_kind::DeviceKind;
 use crate::b::region_handle::RegionHandle;
-#[cfg(test)]
 use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::setup_allocator::setupAllocator;
 use std::result::Result::Err;
 

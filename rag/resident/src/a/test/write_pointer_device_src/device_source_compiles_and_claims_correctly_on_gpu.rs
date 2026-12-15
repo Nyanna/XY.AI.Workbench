@@ -1,12 +1,9 @@
-#[cfg(test)]
 use crate::a::write_pointer_device_src::tests::harness_write::HARNESSWrite;
 use crate::a::write_pointer_device_src::WRITE_POINTER_DEVICE_SRC;
-#[cfg(test)]
 use crate::a::write_pointer_device_src::tests::find_nvcc_write::find_nvccWrite;
 use std::cmp::PartialEq;
 use std::option::Option::Some;
 use std::string::String;
-
 #[test]
 fn device_source_compiles_and_claims_correctly_on_gpu() {
     let Some(nvcc) = find_nvccWrite() else {

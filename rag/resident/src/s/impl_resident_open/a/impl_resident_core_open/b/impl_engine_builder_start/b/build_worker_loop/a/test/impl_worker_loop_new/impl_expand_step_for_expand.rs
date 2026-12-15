@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::expand_struct::Expand;
 use crate::b::expand_step::ExpandStep;
 use crate::a::resource_kind::ResourceKind;

@@ -1,17 +1,12 @@
-#[cfg(test)]
 use crate::g::impl_resource_registry_is_loaded::tests::counting_loader::CountingLoader;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::a::memory_class::MemoryClass;
-#[cfg(test)]
 use crate::g::impl_resource_registry_is_loaded::tests::ram_ttl::RAM_TTL;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::a::resource_state::ResourceState;
-#[cfg(test)]
 use crate::g::impl_resource_registry_is_loaded::tests::vram_ttl::VRAM_TTL;
-#[cfg(test)]
 use crate::g::impl_resource_registry_is_loaded::tests::config_resource::configResource;
-#[cfg(test)]
 use crate::g::impl_resource_registry_is_loaded::tests::load::load;
 use std::convert::Into;
 use std::ops::Add;

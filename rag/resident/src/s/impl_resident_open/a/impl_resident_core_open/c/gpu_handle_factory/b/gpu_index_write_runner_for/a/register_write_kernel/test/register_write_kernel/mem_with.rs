@@ -1,6 +1,5 @@
 use crate::c::access_region::AccessRegion;
-#[cfg(test)]
-use crate::k::fixture_or_skip::a::bytes::a::mem_backend_embedding::MemBackendEmbedding;
+use crate::tests::fixture_or_skip::a::bytes::a::mem_backend_embedding::MemBackendEmbedding;
 use std::clone::Clone;
 use std::option::Option;
 use std::string::ToString;

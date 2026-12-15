@@ -1,19 +1,15 @@
 use crate::d::bench_error::BenchError;
 use crate::c::combination::Combination;
 use crate::c::deviation_outcome::DeviationOutcome;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::fx_gpu::FxGpu;
 use crate::i::gpu_measurer::GpuMeasurer;
 use crate::f::measure::Measure;
 use crate::e::measure_error::MeasureError;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::mock_rig::MockRig;
 use crate::b::validity::Validity;
 use crate::a::validity_kind::ValidityKind;
 use crate::c::workload::Workload;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::combo_gpu::comboGpu;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_gpu_measurer::fixtureGpuMeasurer;
 use std::ops::DerefMut;
 use std::option::Option::Some;

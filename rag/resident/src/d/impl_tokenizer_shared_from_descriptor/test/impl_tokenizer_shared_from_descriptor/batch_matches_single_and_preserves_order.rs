@@ -1,6 +1,5 @@
 use crate::a::tokenizer::Tokenizer;
 use crate::a::tokenizer_error::TokenizerError;
-#[cfg(test)]
 use crate::d::impl_tokenizer_shared_from_descriptor::impl_tokenizer_shared_from_descriptor::tests::load_tokenizer::loadTokenizer;
 use std::iter::Iterator;
 use std::ops::Index;

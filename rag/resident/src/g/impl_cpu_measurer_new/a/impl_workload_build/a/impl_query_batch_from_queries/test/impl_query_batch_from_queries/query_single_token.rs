@@ -1,5 +1,4 @@
 use crate::a::query::Query;
-#[cfg(test)]
 use crate::g::impl_cpu_measurer_new::a::impl_workload_build::a::impl_query_batch_from_queries::impl_query_batch_from_queries::tests::q_::q;
 
 #[test]

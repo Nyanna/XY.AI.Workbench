@@ -1,6 +1,5 @@
 use crate::c::notification_topology::NotificationTopology;
 use crate::b::subengine_notifier::SubengineNotifier;
-#[cfg(test)]
 use crate::c::notification_topology::tests::assert_send_sync_notification::assert_send_syncNotification;
 
 #[test]

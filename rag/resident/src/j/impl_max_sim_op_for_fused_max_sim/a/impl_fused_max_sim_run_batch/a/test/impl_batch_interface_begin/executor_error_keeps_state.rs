@@ -8,16 +8,11 @@ use crate::d::event::Event;
 use crate::b::event_error::EventError;
 use crate::a::launch_outcome::LaunchOutcome;
 use crate::b::region_handle::RegionHandle;
-#[cfg(test)]
 use crate::j::impl_max_sim_op_for_fused_max_sim::a::impl_fused_max_sim_run_batch::a::impl_batch_interface_begin::tests::script_kernel::ScriptKernel;
 use crate::c::used_range::UsedRange;
-#[cfg(test)]
 use crate::j::impl_max_sim_op_for_fused_max_sim::a::impl_fused_max_sim_run_batch::a::impl_batch_interface_begin::tests::inputs_kernel::inputsKernel;
-#[cfg(test)]
 use crate::j::impl_max_sim_op_for_fused_max_sim::a::impl_fused_max_sim_run_batch::a::impl_batch_interface_begin::tests::region_kernel::regionKernel;
-#[cfg(test)]
 use crate::j::impl_max_sim_op_for_fused_max_sim::a::impl_fused_max_sim_run_batch::a::impl_batch_interface_begin::tests::scripted_kernel::scriptedKernel;
-#[cfg(test)]
 use crate::j::impl_max_sim_op_for_fused_max_sim::a::impl_fused_max_sim_run_batch::a::impl_batch_interface_begin::tests::spec_kernel::specKernel;
 use std::clone::Clone;
 use std::result::Result::Err;

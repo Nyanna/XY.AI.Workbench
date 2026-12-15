@@ -2,7 +2,6 @@ use crate::g::address_map::AddressMap;
 use crate::d::residency_directory::ResidencyDirectory;
 use crate::d::update_queue::UpdateQueue;
 use crate::c::warning::Warning;
-#[cfg(test)]
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_reconcile_iteration::a::impl_gpu_manager_queue_unbind::a::impl_update_queue_push_unbind::tests::map_with::map_with;
 
 #[test]

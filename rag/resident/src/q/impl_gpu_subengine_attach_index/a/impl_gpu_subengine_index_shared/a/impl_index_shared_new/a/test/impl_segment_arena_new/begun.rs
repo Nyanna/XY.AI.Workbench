@@ -3,9 +3,7 @@ use crate::a::batch_id::BatchId;
 use crate::g::batch_interface::BatchInterface;
 use crate::b::batch_mode::BatchMode;
 use crate::e::batch_spec::BatchSpec;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_segment_arena_new::tests::script_embedding::ScriptEmbedding;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_segment_arena_new::tests::spec_embedding::specEmbedding;
 use std::clone::Clone;
 use std::sync::Arc;

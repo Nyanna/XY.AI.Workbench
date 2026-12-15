@@ -7,7 +7,6 @@ use std::string::ToString;
 
 #[test]
 fn error_display_and_sourceSegment() {
-    use std::error::Error;
     let e = WriteError::NotReserved {
         slot: SlotKernel(3),
     };

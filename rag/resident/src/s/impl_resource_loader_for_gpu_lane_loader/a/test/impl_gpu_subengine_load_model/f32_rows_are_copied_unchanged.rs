@@ -1,6 +1,5 @@
 use crate::a::d_type::DType;
 use crate::a::normalization::Normalization;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::write_on_gpu::write_on_gpu;
 use std::iter::Iterator;
 use std::vec::Vec;

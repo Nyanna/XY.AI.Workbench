@@ -3,27 +3,19 @@ use crate::f::batch_runner::BatchRunner;
 use crate::l::impl_cpu_context_score::b::cpu_score_result::CpuScoreResult;
 use crate::l::impl_cpu_context_score::a::cpu_scored::CpuScored;
 use crate::j::cpu_subengine::CpuSubengine;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::dim_cpu::DIMCpu;
 use crate::b::exec_batch::ExecBatch;
 use crate::a::index_id::IndexId;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::job_log::JobLog;
 use crate::e::lane::Lane;
 use crate::a::launch::Launch;
 use crate::a::row_span::RowSpan;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::score_job::ScoreJob;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::temp_dir_cpu::TempDirCpu;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::assert_close_cpu_subengine::assert_closeCpuSubengine;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::attached_cpu::attachedCpu;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::cpu_lane_cpu::cpu_laneCpu;
 use crate::m::cpu_runner::cpu_runner;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::job::job;
 use crate::a::lock::lock;
 use std::clone::Clone;

@@ -1,9 +1,7 @@
 use crate::a::d_type::DType;
 use crate::e::gpu_config::GpuConfig;
 use crate::a::lifecycle_config::LifecycleConfig;
-#[cfg(test)]
 use crate::g::impl_gpu_config_validate::impl_gpu_config_validate::tests::invalid_config::invalidConfig;
-#[cfg(test)]
 use crate::g::impl_gpu_config_validate::impl_gpu_config_validate::tests::lifecycle_config_fn::lifecycleConfig;
 use std::default::Default;
 use std::time::Duration;

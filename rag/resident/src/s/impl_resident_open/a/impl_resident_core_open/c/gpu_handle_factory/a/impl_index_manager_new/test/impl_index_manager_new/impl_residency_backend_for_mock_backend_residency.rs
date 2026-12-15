@@ -1,8 +1,6 @@
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::impl_index_manager_new::impl_index_manager_new::tests::entries_const::ENTRIES;
 use crate::a::ensure_summary::EnsureSummary;
 use crate::a::entry_id::EntryId;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::impl_index_manager_new::impl_index_manager_new::tests::mock_backend_residency::MockBackendResidency;
 use crate::a::reconcile_summary::ReconcileSummary;
 use crate::e::residency_backend::ResidencyBackend;

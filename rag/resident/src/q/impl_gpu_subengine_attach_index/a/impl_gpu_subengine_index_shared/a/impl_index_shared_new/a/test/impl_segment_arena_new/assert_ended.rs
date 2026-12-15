@@ -1,7 +1,6 @@
 use crate::b::batch_error_kernel::BatchErrorKernel;
 use crate::a::batch_id::BatchId;
 use crate::g::batch_interface::BatchInterface;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_segment_arena_new::tests::script_embedding::ScriptEmbedding;
 use crate::c::used_range::UsedRange;
 use std::result::Result::Err;

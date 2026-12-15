@@ -5,13 +5,10 @@ use crate::a::fingerprint::Fingerprint;
 use crate::a::name::Name;
 use crate::a::precision::Precision;
 use crate::c::precision_profile::PrecisionProfile;
-#[cfg(test)]
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::cfg_calibration::cfgCalibration;
-#[cfg(test)]
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::comb::comb;
 use crate::h::impl_calibration_store_resolve::b::load_file::a::decode_record::decode_record::decode_record;
 use crate::f::save_record::a::encode_record::encode_record::encode_record;
-#[cfg(test)]
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::record_calibration::recordCalibration;
 use std::convert::Into;
 

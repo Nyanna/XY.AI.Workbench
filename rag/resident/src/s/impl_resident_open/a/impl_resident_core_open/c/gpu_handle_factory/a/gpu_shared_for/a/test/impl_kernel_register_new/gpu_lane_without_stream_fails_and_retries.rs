@@ -1,13 +1,10 @@
 use crate::e::lane::Lane;
 use crate::a::lane_kind::LaneKind;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::rig_subengine::RigSubengine;
 use crate::f::subengine::Subengine;
 use crate::i::subengine_core::SubengineCore;
 use crate::b::subengine_error::SubengineError;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::test_factory::TestFactory;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::gpu_rig_fn::gpu_rig;
 use std::result::Result::Err;
 use std::string::ToString;

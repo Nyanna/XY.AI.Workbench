@@ -6,9 +6,7 @@ use crate::i::manifest::Manifest;
 use crate::j::manifest_store::ManifestStore;
 use crate::c::segment_spec::SegmentSpec;
 use crate::a::sync_error_manifest::SyncErrorManifest;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::impl_manifest_store_new::impl_manifest_store_new::tests::next_of::next_of;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::impl_manifest_store_new::impl_manifest_store_new::tests::store_manifest::storeManifest;
 use std::option::Option::None;
 use std::result::Result::Ok;

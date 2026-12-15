@@ -11,11 +11,9 @@ use crate::b::resident_task_error::ResidentTaskError;
 use crate::e::similarity_params::SimilarityParams;
 use crate::f::similarity_spec::SimilaritySpec;
 use crate::g::task_spec::TaskSpec;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_descriptor::e5_descriptor;
 use crate::j::impl_expander_for_standard_expander::a::expand::expand::expand;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::resident_plan_error::resident_plan_error;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::search_task::search_task;
 use std::clone::Clone;
 use std::ops::Fn;

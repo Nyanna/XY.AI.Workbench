@@ -6,7 +6,6 @@ use crate::b::kernel_hit::KernelHit;
 use crate::a::slot_kernel::SlotKernel;
 use crate::e::slot_map::SlotMap;
 use crate::e::choose_layout::choose_layout;
-#[cfg(test)]
 use crate::f::impl_slot_map_resolve::impl_slot_map_resolve::tests::eid_kernel::eidKernel;
 use std::clone::Clone;
 use std::option::Option::None;

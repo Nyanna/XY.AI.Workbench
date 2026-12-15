@@ -7,7 +7,6 @@ use crate::c::segment_spec::SegmentSpec;
 use crate::c::segment_view::SegmentView;
 use crate::a::slot_class::SlotClass;
 use crate::c::slot_error::SlotError;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::impl_manifest_store_new::impl_manifest_store_new::tests::region_manifest::regionManifest;
 
 #[test]

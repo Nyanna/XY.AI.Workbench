@@ -6,11 +6,8 @@ use crate::a::slot_id::SlotId;
 use crate::d::staging_error::StagingError;
 use crate::g::staging_ring::StagingRing;
 use crate::a::stamp::Stamp;
-#[cfg(test)]
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::vectors::Vectors;
-#[cfg(test)]
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::items::items;
-#[cfg(test)]
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::pack::pack;
 use std::option::Option::None;
 

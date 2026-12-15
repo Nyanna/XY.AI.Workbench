@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_store_source_new::tests::mock_source::MockSource;
 use crate::d::snapshot::Snapshot;
 use crate::e::snapshot_source::SnapshotSource;

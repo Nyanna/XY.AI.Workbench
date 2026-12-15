@@ -7,9 +7,7 @@ use crate::b::host_source::HostSource;
 use crate::e::memory_backend::MemoryBackend;
 use crate::a::pinned_buffer::PinnedBuffer;
 use crate::b::region_handle::RegionHandle;
-#[cfg(test)]
 use crate::m::impl_device_transfer_load_mapped::a::impl_device_transfer_load_mapped_blocking::a::impl_device_transfer_try_mapped::a::impl_gpu_backend_gpu_mapped_write::tests::backend_gpu::backendGpu;
-#[cfg(test)]
 use crate::m::impl_device_transfer_load_mapped::a::impl_device_transfer_load_mapped_blocking::a::impl_device_transfer_try_mapped::a::impl_gpu_backend_gpu_mapped_write::tests::pinned::pinned;
 use std::clone::Clone;
 use std::iter::Iterator;

@@ -2,18 +2,13 @@ use crate::a::col_vector::COL_VECTOR;
 use crate::b::format_error::FormatError;
 use crate::b::index_header::IndexHeader;
 use crate::f::index_saver::IndexSaver;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_store_source_new::tests::mock_source::MockSource;
 use crate::h::impl_index_store_save::a::save_error::SaveError;
 use crate::a::save_outcome::SaveOutcome;
 use crate::d::snapshot::Snapshot;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_store_source_new::tests::temp_dir_index::TempDirIndex;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_store_source_new::tests::header_index_save::headerIndexSave;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_store_source_new::tests::saver::saver;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_store_source_new::tests::snapshot_fn::snapshot;
 use crate::h::impl_index_store_save::b::impl_index_saver_save::a::impl_index_saver_save_with::a::impl_index_saver_persist::a::vector_leaf_path::vector_leaf_path;
 use parquet::basic::Compression;

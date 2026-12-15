@@ -3,7 +3,6 @@ use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::resource_loader::ResourceLoader;
 use crate::c::tokenizer_loader::TokenizerLoader;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::a::impl_cpu_subengine_register_model::a::impl_tokenizer_loader_with_normalization::tests::model_dir_tokenizer_loader::model_dirTokenizerLoader;
 
 #[test]

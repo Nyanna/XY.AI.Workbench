@@ -4,19 +4,14 @@ use crate::l::impl_cpu_context_score::a::cpu_score_request::CpuScoreRequest;
 use crate::l::impl_cpu_context_score::b::cpu_score_result::CpuScoreResult;
 use crate::l::impl_cpu_context_score::a::cpu_scored::CpuScored;
 use crate::j::cpu_subengine::CpuSubengine;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::dim_cpu::DIMCpu;
 use crate::a::entry_id::EntryId;
 use crate::a::index_id::IndexId;
 use crate::e::lane::Lane;
 use crate::a::metric::Metric;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::temp_dir_cpu::TempDirCpu;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::attached_cpu::attachedCpu;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::cpu_lane_cpu::cpu_laneCpu;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::request_cpu::requestCpu;
 use std::iter::Iterator;
 use std::ops::Fn;

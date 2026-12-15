@@ -6,11 +6,8 @@ use crate::a::segment_arena_config::SegmentArenaConfig;
 use crate::d::segment_arena_error::SegmentArenaError;
 use crate::c::segment_table::SegmentTable;
 use crate::g::table_swap::TableSwap;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::allocators::allocators;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::publish_initial::publish_initial;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::swap_for::swap_for;
 use std::default::Default;
 use std::result::Result::Err;

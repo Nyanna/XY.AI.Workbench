@@ -1,7 +1,6 @@
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::h::gpu_backend_gpu::GpuBackendGpu;
 use crate::a::pinned_buffer::PinnedBuffer;
-#[cfg(test)]
 use crate::h::gpu_backend_gpu::tests::assert_thread_safe::assert_thread_safe;
 
 #[test]

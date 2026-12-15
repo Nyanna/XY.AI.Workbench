@@ -1,8 +1,7 @@
 use crate::c::capability_set::CapabilitySet;
 use crate::a::name::Name;
 use crate::j::impl_subengine_core_new::a::gpu_reference::gpu_reference;
-#[cfg(test)]
-use crate::c::n_::n;
+use crate::tests::n_::n;
 use std::string::ToString;
 
 #[test]

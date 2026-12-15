@@ -6,7 +6,6 @@ use crate::a::mem_info::MemInfo;
 use crate::e::memory_backend::MemoryBackend;
 use crate::b::memory_query::MemoryQuery;
 use crate::b::region_handle::RegionHandle;
-#[cfg(test)]
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 
 #[test]

@@ -1,6 +1,5 @@
 use crate::a::source_ref::SourceRef;
 use crate::e::compute_checksum::compute_checksum;
-#[cfg(test)]
 use crate::e::compute_checksum::tests::reference_fnv::reference_fnv;
 use std::default::Default;
 

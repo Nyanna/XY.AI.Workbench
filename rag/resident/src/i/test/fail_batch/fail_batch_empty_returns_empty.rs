@@ -1,6 +1,5 @@
 use crate::b::complete_error::CompleteError;
 use crate::f::task::Task;
-#[cfg(test)]
 use crate::i::fail_batch::tests::test_task_resource::TestTaskResource;
 use crate::i::fail_batch::fail_batch;
 use std::string::ToString;

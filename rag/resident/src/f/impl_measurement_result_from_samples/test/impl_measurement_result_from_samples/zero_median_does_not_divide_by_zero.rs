@@ -2,7 +2,6 @@ use crate::c::deviation_outcome::DeviationOutcome;
 use crate::e::measure_error::MeasureError;
 use crate::f::impl_measurement_result_from_samples::b::measurement_result::MeasurementResult;
 use crate::f::impl_measurement_result_from_samples::a::stability::Stability;
-#[cfg(test)]
 use crate::f::impl_measurement_result_from_samples::impl_measurement_result_from_samples::tests::measured_result::measuredResult;
 
 #[test]

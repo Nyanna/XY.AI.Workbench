@@ -14,7 +14,6 @@ use crate::a::stamp::Stamp;
 use crate::f::store_source::StoreSource;
 use crate::d::compute_checksum_parts::compute_checksum_parts;
 use crate::d::encode_meta_parts::encode_meta_parts;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::f16_bytes::f16_bytes;
 use std::clone::Clone;
 use std::ops::Mul;

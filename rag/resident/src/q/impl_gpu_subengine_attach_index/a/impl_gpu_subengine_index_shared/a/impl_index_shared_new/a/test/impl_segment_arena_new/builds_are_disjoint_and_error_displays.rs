@@ -5,7 +5,6 @@ use crate::b::region_error::RegionError;
 use crate::c::segment::Segment;
 use crate::g::segment_arena::SegmentArena;
 use crate::d::segment_arena_error::SegmentArenaError;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_segment_arena_new::tests::arena_index::arenaIndex;
 use std::boxed::Box;
 use std::convert::Into;

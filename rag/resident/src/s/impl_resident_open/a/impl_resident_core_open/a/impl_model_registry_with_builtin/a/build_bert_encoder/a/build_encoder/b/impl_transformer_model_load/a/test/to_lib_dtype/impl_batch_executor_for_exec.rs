@@ -2,7 +2,6 @@ use crate::f::batch_executor::BatchExecutor;
 use crate::a::batch_id::BatchId;
 use crate::c::batch_inputs::BatchInputs;
 use crate::e::batch_spec::BatchSpec;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::a::to_lib_dtype::tests::exec::Exec;
 use crate::a::launch_outcome::LaunchOutcome;
 use crate::c::range_cursor::RangeCursor;

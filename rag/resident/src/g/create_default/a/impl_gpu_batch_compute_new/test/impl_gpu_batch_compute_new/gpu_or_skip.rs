@@ -11,7 +11,6 @@ pub(crate) fn gpu_or_skip() -> Option<GpuBatchCompute> {
             Ok(g) => Some(g),
             Err(e) => {
                 assert!(matches!(e, ComputeError::GpuUnavailable(_)));
-                eprintln!("no usable GPU, skipping: {e}");
                 None
             }
         }

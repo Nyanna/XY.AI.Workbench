@@ -1,7 +1,6 @@
 use crate::d::bench_error::BenchError;
 use crate::e::cpu_measurer::CpuMeasurer;
 use crate::c::workload::Workload;
-#[cfg(test)]
 use crate::h::impl_measure_for_cpu_measurer::a::impl_cpu_measurer_scan::impl_cpu_measurer_scan::tests::plain_cpu::plainCpu;
 
 #[test]

@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::boom::Boom;
 use crate::d::chunk_error::ChunkError;
 use crate::f::score_range::b::chunk_outcome::ChunkOutcome;
@@ -7,20 +6,15 @@ use crate::a::hit_topk::HitTopk;
 use crate::a::preemption_gate::PreemptionGate;
 use crate::b::query_batch::QueryBatch;
 use crate::b::ram_source::RamSource;
-#[cfg(test)]
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::ramp::Ramp;
 use crate::c::range_scorer::RangeScorer;
-#[cfg(test)]
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::seg_work::SEGWork;
 use crate::a::segment_id::SegmentId;
 use crate::f::score_range::a::task_class::TaskClass;
 use crate::a::workspace::Workspace;
-#[cfg(test)]
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::batch_work::batchWork;
-#[cfg(test)]
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::fixed_work::fixedWork;
 use crate::f::score_range::score_range::score_range;
-#[cfg(test)]
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::source_work::sourceWork;
 use std::ops::Index;
 use std::option::Option::None;

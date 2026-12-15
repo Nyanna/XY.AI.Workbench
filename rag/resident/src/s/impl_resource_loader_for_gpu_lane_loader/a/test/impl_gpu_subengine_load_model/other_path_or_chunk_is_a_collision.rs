@@ -8,7 +8,6 @@ use crate::d::reference_index::ReferenceIndex;
 use crate::a::resident_error::ResidentError;
 use crate::a::stamp::Stamp;
 use crate::e::check_entry_owner::check_entry_owner;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::sample_meta::sample_meta;
 use std::clone::Clone;
 use std::convert::Into;

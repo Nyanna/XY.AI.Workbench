@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::b::content_hash_reader::content_hash_reader::tests::failing_change::FailingChange;
 use crate::b::content_hash_reader::content_hash_reader::content_hash_reader;
 use std::io::ErrorKind;

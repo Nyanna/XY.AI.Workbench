@@ -1,5 +1,4 @@
 use crate::a::geometry_load_strategy::GeometryLoadStrategy;
-#[cfg(test)]
 use crate::g::impl_load_manager_plan::b::plan_loads::plan_loads::tests::interleaved::Interleaved;
 
 impl GeometryLoadStrategy for Interleaved {

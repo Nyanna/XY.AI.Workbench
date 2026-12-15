@@ -2,7 +2,6 @@ use crate::b::complete_error::CompleteError;
 use crate::f::task::Task;
 use crate::a::task_error::TaskError;
 use crate::a::task_state::TaskState;
-#[cfg(test)]
 use crate::i::fail_batch::tests::claimed_task_resource::claimed_taskResource;
 use crate::i::fail_batch::fail_batch;
 use std::option::Option::Some;

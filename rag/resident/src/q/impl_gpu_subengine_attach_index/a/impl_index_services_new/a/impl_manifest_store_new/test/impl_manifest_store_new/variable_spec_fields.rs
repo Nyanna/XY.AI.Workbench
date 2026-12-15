@@ -3,7 +3,6 @@ use crate::a::generation::Generation;
 use crate::b::region_handle::RegionHandle;
 use crate::a::segment_id::SegmentId;
 use crate::c::segment_spec::SegmentSpec;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::impl_manifest_store_new::impl_manifest_store_new::tests::region_manifest::regionManifest;
 
 #[test]

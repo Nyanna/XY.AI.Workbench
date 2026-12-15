@@ -4,9 +4,7 @@ use crate::f::entry_address::EntryAddress;
 use crate::a::entry_id::EntryId;
 use crate::a::evict_key::EvictKey;
 use crate::i::eviction::Eviction;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_gpu_manager_segment_directory::tests::fake_services::FakeServices;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_gpu_manager_segment_directory::tests::fixture_fixture::FixtureFixture;
 use crate::r::impl_residency_backend_for_index_operations::a::gap_report_types::GapReportTypes;
 use crate::m::gpu_manager::GpuManager;
@@ -23,7 +21,6 @@ use crate::j::impl_segment_arena_stats::a::segment_stats::SegmentStats;
 use crate::c::segment_table::SegmentTable;
 use crate::b::slot_ref::SlotRef;
 use crate::g::table_swap::TableSwap;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_gpu_manager_segment_directory::tests::ids_lifecycle::idsLifecycle;
 
 #[test]

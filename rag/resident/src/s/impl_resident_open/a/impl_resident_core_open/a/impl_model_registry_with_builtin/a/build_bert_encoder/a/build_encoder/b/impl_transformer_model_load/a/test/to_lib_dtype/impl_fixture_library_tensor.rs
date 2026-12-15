@@ -1,5 +1,4 @@
-#[cfg(test)]
-use crate::k::fixture_or_skip::a::fixture_library_fn::a::fixture_library::FixtureLibrary;
+use crate::tests::fixture_or_skip::a::fixture_library_fn::a::fixture_library::FixtureLibrary;
 use crate::a::lib_tensor::LibTensor;
 use candle_core::Device;
 use candle_core::Tensor;

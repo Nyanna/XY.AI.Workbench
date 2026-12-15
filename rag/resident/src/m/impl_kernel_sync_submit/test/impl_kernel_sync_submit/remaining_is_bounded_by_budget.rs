@@ -6,7 +6,6 @@ use crate::a::gap_kind::GapKind;
 use crate::k::kernel_sync::KernelSync;
 use crate::e::lane::Lane;
 use crate::m::impl_kernel_sync_submit::a::sync_error_kernel::SyncErrorKernel;
-#[cfg(test)]
 use crate::m::impl_kernel_sync_submit::impl_kernel_sync_submit::tests::lane_kernel::laneKernel;
 use parking_lot::Mutex;
 use std::boxed::Box;

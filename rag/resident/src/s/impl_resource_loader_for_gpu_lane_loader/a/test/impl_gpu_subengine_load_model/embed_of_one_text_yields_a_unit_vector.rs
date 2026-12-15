@@ -11,7 +11,6 @@ use crate::a::resident_error::ResidentError;
 use crate::a::task_id::TaskId;
 use crate::c::task_result::TaskResult;
 use crate::i::write_plan_registry::WritePlanRegistry;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::core_config::core_config;
 use std::convert::Into;
 use std::fs;

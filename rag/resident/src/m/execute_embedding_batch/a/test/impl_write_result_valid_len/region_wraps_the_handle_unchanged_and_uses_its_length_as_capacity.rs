@@ -5,7 +5,6 @@ use crate::a::state_snapshot::StateSnapshot;
 use crate::c::write_pointer_region::WritePointerRegion;
 use crate::c::write_result::WriteResult;
 use crate::a::write_state::WriteState;
-#[cfg(test)]
 use crate::m::execute_embedding_batch::a::impl_write_result_valid_len::tests::handle_write::handleWrite;
 
 #[test]

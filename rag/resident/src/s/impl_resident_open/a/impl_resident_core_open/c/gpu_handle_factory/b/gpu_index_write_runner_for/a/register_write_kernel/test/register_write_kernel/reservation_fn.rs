@@ -4,7 +4,6 @@ use crate::b::entry_ref::EntryRef;
 use crate::c::reservation::Reservation;
 use crate::f::segment_writer::SegmentWriter;
 use crate::d::write_error::WriteError;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::writer_embedding::writerEmbedding;
 use std::option::Option::None;
 

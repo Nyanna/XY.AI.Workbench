@@ -15,7 +15,6 @@ use crate::a::key_query_prefix::KEY_QUERY_PREFIX;
 use crate::a::key_schema_version::KEY_SCHEMA_VERSION;
 use crate::a::key_storage_dtype::KEY_STORAGE_DTYPE;
 use crate::a::key_tokenizer_fingerprint::KEY_TOKENIZER_FINGERPRINT;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::header_index::headerIndex;
 use std::collections::HashMap;
 use std::iter::IntoIterator;

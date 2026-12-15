@@ -8,25 +8,19 @@ use crate::g::index_store::IndexStore;
 use crate::a::resident_error::ResidentError;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::score_rig::ScoreRig;
 use crate::c::scored_hit_result::ScoredHitResult;
 use crate::a::scoring::Scoring;
 use crate::a::stamp::Stamp;
 use crate::f::step_output::StepOutput;
 use crate::f::task::Task;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::chunk_meta_for::chunk_meta_for;
 use crate::a::dot_cpu::dotCpu;
 use crate::n::index_write_step::a::encode_vector::encode_vector;
 use crate::a::lock::lock;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::score_rig_fn::score_rig;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::scored_hits_of::scored_hits_of;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::similarity_step_of::similarity_step_of;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::unit_vector::unit_vector;
 use std::clone::Clone;
 use std::cmp::PartialEq;

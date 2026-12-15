@@ -1,11 +1,9 @@
-#[cfg(test)]
 use crate::g::impl_resource_registry_is_loaded::tests::counting_loader::CountingLoader;
 use crate::e::init_request::InitRequest;
 use crate::d::load_ticket::LoadTicket;
 use crate::a::memory_class::MemoryClass;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::a::resource_state::ResourceState;
-#[cfg(test)]
 use crate::g::impl_resource_registry_is_loaded::tests::registry_with::registry_with;
 use std::clone::Clone;
 use std::mem::drop;

@@ -14,7 +14,6 @@ use crate::b::resident_task_error::ResidentTaskError;
 use crate::a::shutdown_report::ShutdownReport;
 use crate::a::stamp::Stamp;
 use crate::f::step_output::StepOutput;
-#[cfg(test)]
 use crate::s::impl_resident_open::impl_resident_open::tests::temp_ingest::TempIngest;
 use std::clone::Clone;
 use std::fs;

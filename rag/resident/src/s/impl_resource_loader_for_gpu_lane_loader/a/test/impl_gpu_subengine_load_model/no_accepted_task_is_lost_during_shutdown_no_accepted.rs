@@ -15,11 +15,8 @@ use crate::f::task::Task;
 use crate::a::task_error::TaskError;
 use crate::a::task_params::TaskParams;
 use crate::a::task_state::TaskState;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::core_config::core_config;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::embed_task::embed_task;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::wait_output::wait_output;
 use std::clone::Clone;
 use std::cmp::PartialEq;
@@ -30,6 +27,7 @@ use std::iter::Iterator;
 use std::option::Option::None;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use std::sync::mpsc::channel;
 use std::thread;
 use std::time::Duration;
 use std::vec::Vec;
@@ -46,14 +44,22 @@ fn no_accepted_task_is_lost_during_shutdownNoAccepted() {
         .unwrap();
     assert!(wait_output(warm).is_ok(), "the warm-up task must succeed");
     let tasks: Vec<_> = thread::scope(|s| {
+        let (ready_tx, ready_rx) = channel();
         let handles: Vec<_> = (0..4)
             .map(|_| {
-                s.spawn(|| {
-                    let mut accepted = Vec::new();
+                let ready_tx = ready_tx.clone();
+                let core = &core;
+                let text = &text;
+                s.spawn(move || {
+                    let first = core.engine.enqueue(embed_task(text, None), TaskParams::default())
+                        .expect("the first submission must be accepted before shutdown");
+                    let mut accepted = vec![first];
+                    ready_tx.send(()).unwrap();
+                    drop(ready_tx);
                     while accepted.len() < 64 {
                         match core
                             .engine
-                            .enqueue(embed_task(&text, None), TaskParams::default())
+                            .enqueue(embed_task(text, None), TaskParams::default())
                         {
                             Ok(task) => accepted.push(task),
                             Err(EngineError::ShutDown) => break,
@@ -65,11 +71,14 @@ fn no_accepted_task_is_lost_during_shutdownNoAccepted() {
                 })
             })
             .collect();
-        thread::sleep(Duration::from_millis(30));
+        drop(ready_tx);
+        for _ in &handles {
+            ready_rx.recv().expect("each submitter must accept a task before shutdown");
+        }
         assert!(core.engine.shutdown().is_ok());
         handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
     });
-    assert!(! tasks.is_empty());
+    assert!(!tasks.is_empty());
     for task in tasks {
         match wait_output(task.clone()) {
             Ok(StepOutput::Ram(RamData::Floats(vector))) => assert_eq!(vector.len(), 384),

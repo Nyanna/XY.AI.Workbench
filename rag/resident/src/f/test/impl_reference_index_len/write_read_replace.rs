@@ -6,9 +6,7 @@ use crate::a::payload_ref::PayloadRef;
 use crate::d::reference_index::ReferenceIndex;
 use crate::a::shared_bytes::SharedBytes;
 use crate::a::stamp::Stamp;
-#[cfg(test)]
 use crate::f::impl_reference_index_len::tests::index_fn::index;
-#[cfg(test)]
 use crate::f::impl_reference_index_len::tests::pr_reference::prReference;
 use std::cmp::PartialOrd;
 use std::default::Default;

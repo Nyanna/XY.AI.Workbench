@@ -3,7 +3,6 @@ use crate::a::d_type::DType;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;
-#[cfg(test)]
 use crate::n::impl_gpu_manager_write_back::a::impl_index_writer_write::tests::mem_index_consistency::MemIndexConsistency;
 use crate::b::payload_index::PayloadIndex;
 use crate::a::payload_ref::PayloadRef;

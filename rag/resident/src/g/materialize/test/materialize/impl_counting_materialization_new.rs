@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::g::materialize::materialize::tests::counting_materialization::CountingMaterialization;
 use std::sync::Arc;
 use std::sync::Mutex;

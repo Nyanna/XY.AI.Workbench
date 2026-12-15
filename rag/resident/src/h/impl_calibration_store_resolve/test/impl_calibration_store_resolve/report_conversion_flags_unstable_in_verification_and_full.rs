@@ -7,18 +7,12 @@ use crate::b::outcome::Outcome;
 use crate::b::persist_error::PersistError;
 use crate::d::report_entry::ReportEntry;
 use crate::a::stage_calibration::StageCalibration;
-#[cfg(test)]
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::comb::comb;
-#[cfg(test)]
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::entry_calibration::entryCalibration;
-#[cfg(test)]
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::fingerprint_calibration::fingerprintCalibration;
-#[cfg(test)]
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::front::front;
-#[cfg(test)]
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::measured_calibration::measuredCalibration;
 use crate::h::impl_calibration_store_resolve::c::impl_calibration_store_request_calibration::a::calibrate_record::a::record_from_report::record_from_report::record_from_report;
-#[cfg(test)]
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::report::report;
 
 #[test]

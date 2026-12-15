@@ -3,7 +3,6 @@ use std::clone::Clone;
 use std::sync::Arc;
 
 impl DoorbellCell {
-    #[cfg(test)]
     pub(crate) fn share(&self) -> DoorbellCell {
         DoorbellCell {
             ptr: self.ptr,

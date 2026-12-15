@@ -208,7 +208,6 @@ pub(crate) fn map_load_error(e: candle_core::Error) -> TransformerError {
 }
 
 pub(crate) fn missing_tensor(e: &candle_core::Error) -> Option<String> {
-    use candle_core::Error as E;
     match e {
         E::CannotFindTensor { path } => Some(path.clone()),
         E::Context { inner, .. }

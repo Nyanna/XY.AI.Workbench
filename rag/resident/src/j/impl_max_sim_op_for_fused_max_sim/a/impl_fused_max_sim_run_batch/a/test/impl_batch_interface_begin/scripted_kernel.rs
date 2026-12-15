@@ -1,5 +1,4 @@
 use crate::a::launch_outcome::LaunchOutcome;
-#[cfg(test)]
 use crate::j::impl_max_sim_op_for_fused_max_sim::a::impl_fused_max_sim_run_batch::a::impl_batch_interface_begin::tests::script_kernel::ScriptKernel;
 use std::convert::Into;
 use std::result::Result;

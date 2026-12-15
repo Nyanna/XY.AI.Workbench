@@ -6,7 +6,6 @@ use crate::c::queue_consumer::QueueConsumer;
 use crate::a::queue_error::QueueError;
 use crate::c::write_producer::WriteProducer;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::channel_fn::channel;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::channel_fn::tests::write_hit::writeHit;
 use std::string::ToString;
 

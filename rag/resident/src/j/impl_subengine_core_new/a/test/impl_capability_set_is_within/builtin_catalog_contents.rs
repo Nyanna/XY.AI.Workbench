@@ -7,7 +7,6 @@ use crate::j::impl_subengine_core_new::a::cpu_reference::cpu_reference;
 use crate::c::fp16_storage_fp32_compute::fp16_storage_fp32_compute;
 use crate::c::fp32::fp32;
 use crate::j::impl_subengine_core_new::a::gpu_reference::gpu_reference;
-#[cfg(test)]
 use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::has::has;
 use crate::c::int8::int8;
 use crate::c::int8_vnni::int8_vnni;

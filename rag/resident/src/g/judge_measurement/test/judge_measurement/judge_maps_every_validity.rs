@@ -7,7 +7,6 @@ use crate::b::validity::Validity;
 use crate::a::validity_kind::ValidityKind;
 use crate::c::workload::Workload;
 use crate::g::judge_measurement::judge_measurement::judgeMeasurement;
-#[cfg(test)]
 use crate::g::judge_measurement::judge_measurement::tests::small_workload::small_workload;
 use std::clone::Clone;
 use std::default::Default;

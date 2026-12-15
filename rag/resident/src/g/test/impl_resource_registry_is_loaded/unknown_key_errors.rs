@@ -2,7 +2,6 @@ use crate::e::init_request::InitRequest;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::d::resource_registry::ResourceRegistry;
-#[cfg(test)]
 use crate::g::impl_resource_registry_is_loaded::tests::config_resource::configResource;
 use std::convert::Into;
 use std::result::Result::Err;

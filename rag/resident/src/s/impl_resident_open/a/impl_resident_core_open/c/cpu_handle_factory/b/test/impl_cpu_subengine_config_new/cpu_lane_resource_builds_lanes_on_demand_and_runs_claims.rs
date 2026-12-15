@@ -7,16 +7,13 @@ use crate::k::impl_cpu_subengine_worker_load::a::cpu_load::CpuLoad;
 use crate::l::impl_cpu_context_score::b::cpu_score_result::CpuScoreResult;
 use crate::j::cpu_subengine::CpuSubengine;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::a::cpu_subengine_config::CpuSubengineConfig;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::dim_cpu::DIMCpu;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::execution_environment::ExecutionEnvironment;
 use crate::g::gpu_completion::GpuCompletion;
 use crate::a::index_id::IndexId;
 use crate::e::init_request::InitRequest;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::job_log::JobLog;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::job_meta::JobMeta;
 use crate::g::lane_pool::LanePool;
 use crate::h::lane_resource_config::LaneResourceConfig;
@@ -32,19 +29,14 @@ use crate::a::resource_kind::ResourceKind;
 use crate::a::resource_loader::ResourceLoader;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::e::resource_requirements::ResourceRequirements;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::score_job::ScoreJob;
 use crate::d::impl_ticket_wait::a::state_queue::StateQueue;
 use crate::b::subengine_notifier::SubengineNotifier;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::temp_dir_cpu::TempDirCpu;
 use crate::c::ticket::Ticket;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::attached_cpu::attachedCpu;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::config_cpu::configCpu;
 use crate::m::cpu_runner::cpu_runner;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::job::job;
 use crate::a::lock::lock;
 use std::clone::Clone;

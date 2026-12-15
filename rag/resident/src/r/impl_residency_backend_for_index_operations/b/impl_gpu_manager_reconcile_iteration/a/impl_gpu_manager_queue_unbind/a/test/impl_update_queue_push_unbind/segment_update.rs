@@ -6,7 +6,6 @@ use crate::a::generation::Generation;
 use crate::b::map_error::MapError;
 use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
-#[cfg(test)]
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_reconcile_iteration::a::impl_gpu_manager_queue_unbind::a::impl_update_queue_push_unbind::tests::slot_bytes_update::SLOT_BYTESUpdate;
 use crate::a::segment_id::SegmentId;
 use crate::c::segment_view::SegmentView;

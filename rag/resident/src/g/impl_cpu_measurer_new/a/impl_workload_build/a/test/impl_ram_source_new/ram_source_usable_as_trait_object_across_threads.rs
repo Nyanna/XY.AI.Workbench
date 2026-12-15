@@ -2,7 +2,6 @@ use crate::b::doc_source::DocSource;
 use crate::b::ram_source::RamSource;
 use crate::a::segment_id::SegmentId;
 use crate::a::slot_kernel::SlotKernel;
-#[cfg(test)]
 use crate::g::impl_cpu_measurer_new::a::impl_workload_build::a::impl_ram_source_new::tests::sample_source::sample_source;
 use std::clone::Clone;
 use std::iter::Iterator;

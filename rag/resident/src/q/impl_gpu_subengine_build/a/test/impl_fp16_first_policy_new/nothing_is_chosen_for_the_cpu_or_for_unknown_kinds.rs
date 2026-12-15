@@ -6,13 +6,9 @@ use crate::b::fp16_first_policy::Fp16FirstPolicy;
 use crate::f::path_policy::PathPolicy;
 use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::gpu_policy::gpuPolicy;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::half_and_single::half_and_single;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::policy::policy;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::scorer::scorer;
 
 #[test]

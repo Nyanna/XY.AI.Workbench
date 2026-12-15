@@ -4,10 +4,8 @@ use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
 use crate::f::lane_factory::LaneFactory;
 use crate::a::lane_kind::LaneKind;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::mock_stream_subengine::MockStreamSubengine;
 use crate::b::stream_backend::StreamBackend;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::test_factory::TestFactory;
 use crate::a::lock::lock;
 use std::boxed::Box;

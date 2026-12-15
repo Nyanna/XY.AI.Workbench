@@ -8,7 +8,6 @@ use crate::c::snapshot_entry::SnapshotEntry;
 use crate::a::source_ref::SourceRef;
 use crate::a::stamp::Stamp;
 use crate::d::encode_meta_parts::encode_meta_parts;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_store_source_new::tests::open_index_save::openIndexSave;
 use std::iter::Iterator;
 use std::ops::Index;

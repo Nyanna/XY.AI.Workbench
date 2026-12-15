@@ -1,6 +1,4 @@
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_registry_encoder_resource::impl_model_registry_encoder_resource::tests::rng_model::RngModel;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_registry_encoder_resource::impl_model_registry_encoder_resource::tests::tensor_shapes_model::tensor_shapesModel;
 use std::iter::IntoIterator;
 use std::iter::Iterator;

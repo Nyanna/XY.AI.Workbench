@@ -4,11 +4,8 @@ use crate::b::region_handle::RegionHandle;
 use crate::c::write_pointer_region::WritePointerRegion;
 use crate::c::write_result::WriteResult;
 use crate::a::write_state::WriteState;
-#[cfg(test)]
 use crate::m::execute_embedding_batch::a::impl_write_result_valid_len::tests::capture_installed::capture_installed;
-#[cfg(test)]
 use crate::m::execute_embedding_batch::a::impl_write_result_valid_len::tests::captured::captured;
-#[cfg(test)]
 use crate::m::execute_embedding_batch::a::impl_write_result_valid_len::tests::handle_write::handleWrite;
 use std::sync::atomic::Ordering;
 use std::thread;

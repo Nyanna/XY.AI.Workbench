@@ -1,5 +1,4 @@
 use crate::a::score_transform::ScoreTransform;
-#[cfg(test)]
 use crate::b::impl_score_transform_apply::tests::neg_l2sq::neg_l2sq;
 use std::cmp::PartialOrd;
 use std::iter::Iterator;

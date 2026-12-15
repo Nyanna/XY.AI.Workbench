@@ -3,9 +3,7 @@ use crate::a::code_kind::CodeKind;
 use crate::b::driver_loader_driver::DriverLoaderDriver;
 use crate::a::load_failure::LoadFailure;
 use crate::c::module_loader::ModuleLoader;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::image::image;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::loader::loader;
 use std::cmp::PartialEq;
 use std::result::Result::Err;

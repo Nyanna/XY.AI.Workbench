@@ -7,11 +7,8 @@ use crate::a::d_type::DType;
 use crate::a::job_error::JobError;
 use crate::d::job_future::JobFuture;
 use crate::c::model_descriptor::ModelDescriptor;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::probe_backend::ProbeBackend;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::quick_calibration::quick_calibration;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::sub::sub;
 use std::clone::Clone;
 use std::option::Option::None;

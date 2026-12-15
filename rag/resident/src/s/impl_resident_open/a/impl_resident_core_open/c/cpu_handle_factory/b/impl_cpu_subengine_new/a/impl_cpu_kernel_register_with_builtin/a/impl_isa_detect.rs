@@ -11,12 +11,6 @@ impl Isa {
                 return Isa::Avx2Fma;
             }
         }
-        #[cfg(target_arch = "aarch64")]
-        {
-            if std::arch::is_aarch64_feature_detected!("neon") {
-                return Isa::Neon;
-            }
-        }
         Isa::Scalar
     }
 }

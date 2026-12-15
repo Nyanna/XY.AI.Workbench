@@ -5,9 +5,7 @@ use crate::d::library_kernel_source::LibraryKernelSource;
 use crate::e::model_registry::ModelRegistry;
 use crate::h::queue_registrations::QueueRegistrations;
 use crate::h::scope_resolver_registry::ScopeResolverRegistry;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::stub_compiler_fixture::StubCompilerFixture;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::stub_loader_fixture::StubLoaderFixture;
 use crate::e::library_kernel_source_fn::library_kernel_source_fn::library_kernel_source;
 use std::option::Option::None;

@@ -1,5 +1,4 @@
 use crate::a::isa::Isa;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_new::a::impl_cpu_kernel_register_with_builtin::impl_cpu_kernel_register_with_builtin::tests::lcg_cpu::LcgCpu;
 use crate::a::metric::Metric;
 use crate::c::impl_cpu_score_kernel_for_builtin_kernel::a::row_score::row_score::row_score;

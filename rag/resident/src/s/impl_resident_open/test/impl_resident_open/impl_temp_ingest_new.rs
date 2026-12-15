@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::s::impl_resident_open::impl_resident_open::tests::temp_ingest::TempIngest;
 use std::fs;
 use std::sync::atomic::AtomicUsize;

@@ -1,7 +1,6 @@
 use crate::b::builtin_kernel::BuiltinKernel;
 use crate::a::isa::Isa;
 use crate::a::metric::Metric;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_new::a::impl_cpu_kernel_register_with_builtin::impl_cpu_kernel_register_with_builtin::tests::run_kernel::run_kernel;
 use std::ops::Index;
 use std::ops::IndexMut;

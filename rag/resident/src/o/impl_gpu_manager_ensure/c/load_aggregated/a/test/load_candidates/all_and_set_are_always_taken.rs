@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::claims_kind::ClaimsKind;
 use crate::c::resolve_error::ResolveError;
 use crate::a::scope_kind::ScopeKind;

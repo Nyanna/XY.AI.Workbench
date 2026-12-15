@@ -34,9 +34,7 @@ use crate::a::task_state::TaskState;
 use crate::i::worker_loop::WorkerLoop;
 use crate::a::worker_report::WorkerReport;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::build_worker_loop::build_worker_loop;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::embed_task::embed_task;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::gpu_engine::gpu_engine;
 use crate::a::lock::lock;
 use std::clone::Clone;

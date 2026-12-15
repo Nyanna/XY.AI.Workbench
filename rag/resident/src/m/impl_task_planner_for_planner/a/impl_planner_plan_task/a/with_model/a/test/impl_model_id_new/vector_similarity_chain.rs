@@ -5,7 +5,6 @@ use crate::a::execution_environment::ExecutionEnvironment;
 use crate::b::expand_error_expander::ExpandErrorExpander;
 use crate::b::idle_notification::IdleNotification;
 use crate::a::index_id::IndexId;
-#[cfg(test)]
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::model::MODEL;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::model_id::ModelId;
@@ -21,11 +20,8 @@ use crate::b::scorer_choice::ScorerChoice;
 use crate::a::scoring::Scoring;
 use crate::g::task_spec::TaskSpec;
 use crate::j::impl_expander_for_standard_expander::a::expand::expand::expand;
-#[cfg(test)]
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::kinds_fn::kinds;
-#[cfg(test)]
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::models::models;
-#[cfg(test)]
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::similarity::similarity;
 use std::ops::Index;
 use std::option::Option::None;

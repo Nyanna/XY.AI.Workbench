@@ -9,7 +9,6 @@ use crate::a::device_kind::DeviceKind;
 use crate::f::gpu_backend_backend::GpuBackendBackend;
 use crate::f::gpu_error::GpuError;
 use crate::h::index_shared::IndexShared;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::mock_backend_fixture::MockBackendFixture;
 use std::default::Default;
 use std::sync::Arc;

@@ -6,11 +6,8 @@ use crate::a::hash_version::HASH_VERSION;
 use crate::a::hash_algorithm_enum::HashAlgorithm;
 use crate::b::index_header::IndexHeader;
 use crate::c::compare_content::compare_content::compare_content;
-#[cfg(test)]
 use crate::e::load_header::a::impl_index_header_from_kv::impl_index_header_from_kv::tests::header_change::headerChange;
-#[cfg(test)]
 use crate::e::load_header::a::impl_index_header_from_kv::impl_index_header_from_kv::tests::meta_change::metaChange;
-#[cfg(test)]
 use crate::e::load_header::a::impl_index_header_from_kv::impl_index_header_from_kv::tests::record_change::recordChange;
 use std::option::Option::None;
 use std::option::Option::Some;

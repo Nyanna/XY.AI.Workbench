@@ -7,11 +7,8 @@ use crate::e::similarity_params::SimilarityParams;
 use crate::f::similarity_report::SimilarityReport;
 use crate::a::task_id::TaskId;
 use crate::i::impl_collector_chain_collect::a::build_report::build_report::build_report;
-#[cfg(test)]
 use crate::i::impl_collector_chain_collect::a::build_report::build_report::tests::hit_similarity::hitSimilarity;
-#[cfg(test)]
 use crate::i::impl_collector_chain_collect::a::build_report::build_report::tests::input::input;
-#[cfg(test)]
 use crate::i::impl_collector_chain_collect::a::build_report::build_report::tests::opts::opts;
 use std::cell::RefCell;
 use std::ops::Deref;

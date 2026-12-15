@@ -1,5 +1,4 @@
 use crate::f::gpu_error::GpuError;
-#[cfg(test)]
 use crate::f::gpu_error::tests::assert_error::assert_error;
 
 #[test]

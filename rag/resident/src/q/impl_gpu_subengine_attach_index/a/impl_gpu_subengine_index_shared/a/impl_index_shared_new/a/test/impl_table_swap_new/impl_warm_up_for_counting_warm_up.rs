@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::counting_warm_up::CountingWarmUp;
 use crate::c::launch_key::LaunchKey;
 use crate::d::warm_up::WarmUp;

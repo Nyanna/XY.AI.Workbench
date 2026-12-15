@@ -4,13 +4,10 @@ use crate::b::change_status::ChangeStatus;
 use crate::f::gap_context::GapContext;
 use crate::a::gap_kind::GapKind;
 use crate::k::kernel_sync::KernelSync;
-#[cfg(test)]
 use crate::m::impl_kernel_sync_submit::impl_kernel_sync_submit::tests::long::LONG;
 use crate::e::lane::Lane;
 use crate::m::impl_kernel_sync_submit::a::sync_error_kernel::SyncErrorKernel;
-#[cfg(test)]
 use crate::m::impl_kernel_sync_submit::impl_kernel_sync_submit::tests::lane_kernel::laneKernel;
-#[cfg(test)]
 use crate::m::impl_kernel_sync_submit::impl_kernel_sync_submit::tests::ok_change::ok_change;
 use parking_lot::Mutex;
 use std::sync::Arc;

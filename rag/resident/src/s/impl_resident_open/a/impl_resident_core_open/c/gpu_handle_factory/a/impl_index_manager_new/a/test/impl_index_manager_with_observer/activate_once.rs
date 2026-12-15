@@ -1,9 +1,7 @@
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::impl_index_manager_new::a::impl_index_manager_with_observer::tests::fake_index_manager::FakeIndexManager;
 use crate::f::index_manager::IndexManager;
 use crate::b::manager_error::ManagerError;
 use crate::h::impl_index_manager_status::a::manager_status::ManagerStatus;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::impl_index_manager_new::a::impl_index_manager_with_observer::tests::manager_manager::managerManager;
 use std::result::Result::Ok;
 use std::sync::atomic::AtomicUsize;

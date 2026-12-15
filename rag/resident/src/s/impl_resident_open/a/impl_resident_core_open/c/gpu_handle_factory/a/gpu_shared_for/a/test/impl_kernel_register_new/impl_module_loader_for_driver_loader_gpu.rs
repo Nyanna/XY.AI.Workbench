@@ -1,16 +1,12 @@
 use crate::b::code_image::CodeImage;
 use crate::a::code_kind::CodeKind;
 use crate::a::compute_capability::ComputeCapability;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::driver_function_gpu::DriverFunctionGpu;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::driver_loader_gpu::DriverLoaderGpu;
 use crate::a::kernel_function::KernelFunction;
 use crate::a::load_failure::LoadFailure;
 use crate::c::module_loader::ModuleLoader;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::module_owner_gpu::ModuleOwnerGpu;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::text_gpu_kernel::textGpuKernel;
 use cudarc::driver::result as drv;
 use cudarc::driver::result;

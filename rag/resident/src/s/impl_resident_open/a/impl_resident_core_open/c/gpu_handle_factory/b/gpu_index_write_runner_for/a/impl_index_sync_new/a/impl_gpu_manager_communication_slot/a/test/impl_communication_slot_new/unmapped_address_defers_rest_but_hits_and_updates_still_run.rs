@@ -4,9 +4,7 @@ use crate::q::impl_batch_runner_for_gpu_index_write_runner::a::defer_reason::Def
 use crate::b::embedding_write::EmbeddingWrite;
 use crate::a::entry_id::EntryId;
 use crate::b::entry_ref::EntryRef;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_communication_slot_new::tests::env_communication::EnvCommunication;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_communication_slot_new::tests::flaky_index::FlakyIndex;
 use crate::d::index::Index;
 use crate::i::manifest::Manifest;
@@ -16,9 +14,7 @@ use crate::a::slot_kernel::SlotKernel;
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::b::slot_output::SlotOutput;
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::b::slot_report::SlotReport;
 use crate::a::stamp::Stamp;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_communication_slot_new::tests::entry_communication::entryCommunication;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_communication_slot_new::tests::seg1::seg1;
 use std::option::Option::Some;
 

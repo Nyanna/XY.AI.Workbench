@@ -1,14 +1,11 @@
 use crate::b::compile_request::CompileRequest;
 use crate::a::compute_capability::ComputeCapability;
 use crate::a::device_handle::DeviceHandle;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::env_kernel::EnvKernel;
 use crate::a::kernel_error::KernelError;
 use crate::g::kernel_register::KernelRegister;
 use crate::d::library_kernel_source::LibraryKernelSource;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::mock_compiler_kernel_scoring::MockCompilerKernelScoring;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::mock_loader_kernel_scoring::MockLoaderKernelScoring;
 use crate::e::library_kernel_source_fn::library_kernel_source_fn::library_kernel_source;
 use crate::i::register_score_kernels::register_score_kernels::register_score_kernels;

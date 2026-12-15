@@ -1,7 +1,6 @@
 use crate::b::eviction_decision::EvictionDecision;
 use crate::a::eviction_error::EvictionError;
 use crate::f::eviction_outcome::EvictionOutcome;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_gpu_manager_segment_directory::tests::fixture_fixture::FixtureFixture;
 use crate::m::gpu_manager::GpuManager;
 

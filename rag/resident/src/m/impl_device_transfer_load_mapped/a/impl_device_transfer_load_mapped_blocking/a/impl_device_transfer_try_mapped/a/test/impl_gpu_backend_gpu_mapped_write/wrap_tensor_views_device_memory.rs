@@ -10,7 +10,6 @@ use crate::b::layout::Layout;
 use crate::a::lib_tensor::LibTensor;
 use crate::e::memory_backend::MemoryBackend;
 use crate::b::region_handle::RegionHandle;
-#[cfg(test)]
 use crate::m::impl_device_transfer_load_mapped::a::impl_device_transfer_load_mapped_blocking::a::impl_device_transfer_try_mapped::a::impl_gpu_backend_gpu_mapped_write::tests::backend_gpu::backendGpu;
 use std::iter::Iterator;
 use std::mem::drop;

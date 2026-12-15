@@ -1,7 +1,5 @@
 use crate::b::compile_request::CompileRequest;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::find_nvcc_gpu::find_nvccGpu;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::requested_sources::requested_sources;
 use std::iter::Iterator;
 use std::string::String;

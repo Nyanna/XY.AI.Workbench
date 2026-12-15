@@ -2,8 +2,7 @@ use crate::e::abort::Abort;
 use crate::d::abort_cause::AbortCause;
 use crate::a::evict_key::EvictKey;
 use crate::i::eviction::Eviction;
-#[cfg(test)]
-use crate::l::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
+use crate::tests::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
 use crate::e::state_eviction::StateEviction;
 use crate::l::impl_eviction_run::a::step_eviction::StepEviction;
 use crate::c::table_swap_error::TableSwapError;

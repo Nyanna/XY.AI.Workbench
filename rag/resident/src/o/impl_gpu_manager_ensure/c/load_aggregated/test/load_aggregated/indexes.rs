@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::load_aggregated::tests::fake_index_load::FakeIndexLoad;
 use std::collections::HashMap;
 use std::iter::IntoIterator;

@@ -1,6 +1,4 @@
-#[cfg(test)]
 use crate::m::execute_embedding_batch::a::impl_write_result_valid_len::tests::capture::CAPTURE;
-#[cfg(test)]
 use crate::m::execute_embedding_batch::a::impl_write_result_valid_len::tests::capture_struct::Capture;
 use std::cmp::PartialOrd;
 use std::sync::OnceLock;

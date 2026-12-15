@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::d::impl_write_state_claim_group::impl_write_state_claim_group::tests::run_threads::run_threads;
 
 #[test]

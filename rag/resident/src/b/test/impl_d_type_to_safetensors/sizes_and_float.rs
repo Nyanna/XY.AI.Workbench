@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::b::impl_d_type_to_safetensors::tests::all_layout::ALLLayout;
 use crate::a::d_type::DType;
 use std::iter::Iterator;

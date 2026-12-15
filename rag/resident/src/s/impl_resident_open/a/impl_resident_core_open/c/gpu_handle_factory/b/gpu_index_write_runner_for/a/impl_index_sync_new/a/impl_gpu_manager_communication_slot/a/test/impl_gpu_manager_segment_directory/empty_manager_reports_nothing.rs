@@ -1,6 +1,5 @@
 use crate::a::entry_id::EntryId;
 use crate::b::entry_ref::EntryRef;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_gpu_manager_segment_directory::tests::fixture_fixture::FixtureFixture;
 use crate::n::impl_gpu_manager_stats::a::gpu_index_stats::GpuIndexStats;
 use crate::m::gpu_manager::GpuManager;

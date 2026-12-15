@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::copied::COPIED;
 use crate::a::d_type::DType;
 use crate::a::device_class::DeviceClass;
@@ -14,7 +13,6 @@ use crate::e::pending_score::PendingScore;
 use crate::d::ram_data::RamData;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::score_rig::ScoreRig;
 use crate::c::scored_hit_result::ScoredHitResult;
 use crate::a::scoring::Scoring;
@@ -22,12 +20,9 @@ use crate::n::step_closer::StepCloser;
 use crate::f::step_output::StepOutput;
 use crate::f::task::Task;
 use crate::a::task_id::TaskId;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::score_rig_fn::score_rig;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::scored_hits_of::scored_hits_of;
 use crate::r::impl_batch_runner_for_score_runner::a::similarity_step::similarity_step::similarity_step;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::similarity_step_of::similarity_step_of;
 use std::clone::Clone;
 use std::cmp::PartialEq;

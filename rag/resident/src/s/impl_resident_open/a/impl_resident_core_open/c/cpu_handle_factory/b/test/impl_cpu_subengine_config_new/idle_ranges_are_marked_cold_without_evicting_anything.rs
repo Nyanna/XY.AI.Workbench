@@ -1,23 +1,18 @@
 use crate::a::advice::Advice;
 use crate::b::byte_range::ByteRange;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::counting_advisor::CountingAdvisor;
 use crate::c::cpu_error::CpuError;
 use crate::j::impl_cpu_manager_attach::a::cpu_index_spec::CpuIndexSpec;
 use crate::i::cpu_manager::CpuManager;
 use crate::j::cpu_subengine::CpuSubengine;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::dim_cpu::DIMCpu;
 use crate::a::entry_id::EntryId;
 use crate::b::index_header::IndexHeader;
 use crate::a::index_id::IndexId;
 use crate::g::index_residency::IndexResidency;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::header_cpu::headerCpu;
 use crate::a::lock::lock;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::spec_cpu::specCpu;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::sub::sub;
 use std::clone::Clone;
 use std::cmp::PartialEq;

@@ -1,11 +1,9 @@
 use crate::c::entry_set::EntrySet;
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::fake_index_scope::FakeIndexScope;
 use crate::f::resolve_context::ResolveContext;
 use crate::c::resolve_error::ResolveError;
 use crate::d::scope::Scope;
 use crate::h::scope_resolver_registry::ScopeResolverRegistry;
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::tree_index::tree_index;
 use std::clone::Clone;
 use std::default::Default;

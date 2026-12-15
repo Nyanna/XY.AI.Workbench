@@ -1,6 +1,5 @@
 use crate::a::cell_id::CellId;
 use crate::e::cell_selector::CellSelector;
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::fake_selector::FakeSelector;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;

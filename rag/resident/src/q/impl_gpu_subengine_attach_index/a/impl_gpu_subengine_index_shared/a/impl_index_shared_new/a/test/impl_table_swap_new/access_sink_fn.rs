@@ -3,7 +3,6 @@ use crate::f::access_sink::AccessSink;
 use crate::d::event::Event;
 use crate::b::region_backend::RegionBackend;
 use crate::b::region_handle::RegionHandle;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::vec_backend::VecBackend;
 use std::boxed::Box;
 use std::clone::Clone;

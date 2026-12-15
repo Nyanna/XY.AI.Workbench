@@ -1,7 +1,6 @@
 use crate::e::gpu_write_ticket::GpuWriteTicket;
 use crate::d::output_error::OutputError;
 use crate::f::write_embeddings::a::write_report::WriteReport;
-#[cfg(test)]
 use crate::f::write_embeddings::a::write_report::tests::assert_static_embedding::assert_staticEmbedding;
 
 #[test]

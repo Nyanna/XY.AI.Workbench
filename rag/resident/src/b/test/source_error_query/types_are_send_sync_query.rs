@@ -5,7 +5,6 @@ use crate::a::segment_id::SegmentId;
 use crate::a::shape_error::ShapeError;
 use crate::b::source_error_query::SourceErrorQuery;
 use crate::a::workspace::Workspace;
-#[cfg(test)]
 use crate::b::source_error_query::tests::assert_send_sync_query::assert_send_syncQuery;
 
 #[test]

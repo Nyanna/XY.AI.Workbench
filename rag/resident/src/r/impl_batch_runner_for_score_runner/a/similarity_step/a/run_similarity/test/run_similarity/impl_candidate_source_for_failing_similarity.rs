@@ -1,7 +1,6 @@
 use crate::b::candidate_similarity::CandidateSimilarity;
 use crate::e::candidate_source::CandidateSource;
 use crate::a::extensions::Extensions;
-#[cfg(test)]
 use crate::r::impl_batch_runner_for_score_runner::a::similarity_step::a::run_similarity::run_similarity::tests::failing_similarity::FailingSimilarity;
 use crate::a::index_id::IndexId;
 use crate::a::precision::Precision;

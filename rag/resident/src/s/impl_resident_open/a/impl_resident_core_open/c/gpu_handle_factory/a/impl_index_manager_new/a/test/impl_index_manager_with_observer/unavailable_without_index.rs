@@ -1,7 +1,6 @@
 use crate::a::index_id::IndexId;
 use crate::f::index_manager::IndexManager;
 use crate::b::manager_error::ManagerError;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::impl_index_manager_new::a::impl_index_manager_with_observer::tests::manager_manager::managerManager;
 use std::clone::Clone;
 use std::option::Option::Some;

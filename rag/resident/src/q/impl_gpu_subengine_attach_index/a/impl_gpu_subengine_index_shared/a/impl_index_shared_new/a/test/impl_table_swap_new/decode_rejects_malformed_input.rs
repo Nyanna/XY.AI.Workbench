@@ -1,7 +1,6 @@
 use crate::b::region_handle::RegionHandle;
 use crate::c::segment_table::SegmentTable;
 use crate::c::table_swap_error::TableSwapError;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::seg_table::segTable;
 use std::clone::Clone;
 use std::ops::Index;

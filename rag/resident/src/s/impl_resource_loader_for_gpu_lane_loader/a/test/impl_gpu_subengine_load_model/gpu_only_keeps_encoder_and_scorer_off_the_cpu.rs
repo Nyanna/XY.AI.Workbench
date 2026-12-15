@@ -11,9 +11,7 @@ use crate::b::resident_config::ResidentConfig;
 use crate::p::resident_core::resident_core::ResidentCore;
 use crate::a::resident_error::ResidentError;
 use crate::c::task_result::TaskResult;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::core_config::core_config;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::passage_write::passage_write;
 use std::clone::Clone;
 use std::cmp::PartialEq;

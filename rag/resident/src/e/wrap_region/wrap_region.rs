@@ -39,9 +39,6 @@ pub(crate) unsafe fn wrap_device_memory(
     addr: u64,
     layout: &Layout,
 ) -> Result<Tensor, AdapterError> {
-    use candle_core::cuda_backend::CudaStorageSlice;
-    use candle_core::op::BackpropOp;
-    use candle_core::{CudaStorage, Shape, Storage};
     let stream = device.cuda_stream();
     let ptr = addr as cudarc::driver::sys::CUdeviceptr;
     let n = layout.elem_count();

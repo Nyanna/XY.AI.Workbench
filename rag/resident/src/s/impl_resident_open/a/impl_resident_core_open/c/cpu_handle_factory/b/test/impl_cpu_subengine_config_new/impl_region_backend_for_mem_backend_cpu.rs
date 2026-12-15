@@ -1,5 +1,4 @@
 use crate::a::access_error::AccessError;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::mem_backend_cpu::MemBackendCpu;
 use crate::b::region_backend::RegionBackend;
 use crate::a::lock::lock;

@@ -7,9 +7,7 @@ use crate::a::resource_kind::ResourceKind;
 use crate::f::task::Task;
 use crate::b::task_meta::TaskMeta;
 use crate::a::task_params::TaskParams;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_processor_new::tests::test_planner_processor::TestPlannerProcessor;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_processor_new::tests::make::make;
 use std::cmp::PartialEq;
 use std::default::Default;

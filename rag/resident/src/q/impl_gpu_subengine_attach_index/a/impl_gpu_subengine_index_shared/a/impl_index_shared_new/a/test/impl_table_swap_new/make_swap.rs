@@ -8,7 +8,6 @@ use crate::a::budget::Budget;
 use crate::a::budget_error::BudgetError;
 use crate::a::device_kind::DeviceKind;
 use crate::a::host_root_slot::HostRootSlot;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::null_sink_launch::NullSinkLaunch;
 use crate::a::root_slot::RootSlot;
 use crate::c::table_sink::TableSink;

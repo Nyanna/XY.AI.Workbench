@@ -1,8 +1,6 @@
 use crate::q::impl_batch_runner_for_gpu_score_runner::a::impl_gpu_manager_sync_to_vram::a::segment_entry::SegmentEntry;
 use crate::q::impl_batch_runner_for_gpu_score_runner::a::impl_gpu_manager_sync_to_vram::b::encode_segment_table::encode_segment_table::encode_segment_table;
-#[cfg(test)]
 use crate::q::impl_batch_runner_for_gpu_score_runner::a::impl_gpu_manager_sync_to_vram::b::encode_segment_table::encode_segment_table::tests::entry_from_bytes::entry_from_bytes;
-#[cfg(test)]
 use crate::q::impl_batch_runner_for_gpu_score_runner::a::impl_gpu_manager_sync_to_vram::b::encode_segment_table::encode_segment_table::tests::sample_entry::sample_entry;
 use std::iter::Iterator;
 use std::ops::Index;

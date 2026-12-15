@@ -8,7 +8,6 @@ use crate::b::resident_config::ResidentConfig;
 use crate::p::resident_core::resident_core::ResidentCore;
 use crate::a::resident_error::ResidentError;
 use crate::c::task_result::TaskResult;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::core_config::core_config;
 use std::cmp::PartialEq;
 use std::fs;
@@ -51,7 +50,6 @@ fn dual_finishes_parallel_embeddings() {
         .filter(|(_, class, _)| *class == OpClass::Embedding)
         .map(|(device, _, n)| (*device, *n))
         .collect();
-    println!("embedding operations per device: {per_device:?}");
     let total: u64 = per_device.iter().map(|(_, n)| *n).sum();
     assert_eq!(total, 32, "one embedding operation per task: {ops:?}");
     assert!(core.shutdown().is_ok());

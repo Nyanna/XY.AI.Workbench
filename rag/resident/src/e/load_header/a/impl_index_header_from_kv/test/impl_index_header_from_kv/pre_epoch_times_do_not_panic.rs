@@ -4,9 +4,7 @@ use crate::a::file_meta::FileMeta;
 use crate::b::file_record::FileRecord;
 use crate::a::stamp::Stamp;
 use crate::c::check_file::check_file::check_file;
-#[cfg(test)]
 use crate::e::load_header::a::impl_index_header_from_kv::impl_index_header_from_kv::tests::reason_of::reason_of;
-#[cfg(test)]
 use crate::e::load_header::a::impl_index_header_from_kv::impl_index_header_from_kv::tests::record_change::recordChange;
 use std::ops::Sub;
 use std::option::Option::None;

@@ -4,7 +4,6 @@ use crate::b::allocator_set_error::AllocatorSetError;
 use crate::b::arena::Arena;
 use crate::e::bookkeeping::Bookkeeping;
 use crate::a::device_kind::DeviceKind;
-#[cfg(test)]
 use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::setup_allocator::setupAllocator;
 
 #[test]

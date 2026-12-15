@@ -1,7 +1,5 @@
 use crate::a::resource_loader::ResourceLoader;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_subengine_loop_new::tests::test_handle::TestHandle;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_subengine_loop_new::tests::test_loader::TestLoader;
 use std::clone::Clone;
 use std::result::Result::Err;

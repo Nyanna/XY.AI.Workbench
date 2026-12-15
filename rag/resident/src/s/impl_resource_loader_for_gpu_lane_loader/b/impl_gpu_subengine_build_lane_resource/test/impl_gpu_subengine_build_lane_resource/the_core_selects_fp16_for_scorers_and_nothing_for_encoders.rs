@@ -3,15 +3,12 @@ use crate::a::d_type::DType;
 use crate::a::execution_environment::ExecutionEnvironment;
 use crate::p::gpu_subengine::GpuSubengine;
 use crate::a::lane_kind::LaneKind;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::mock_backend_fixture::MockBackendFixture;
 use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::i::subengine_core::SubengineCore;
 use crate::b::subengine_error::SubengineError;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::scorer_req::scorer_req;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::subengine_fn::subengine;
 
 #[test]

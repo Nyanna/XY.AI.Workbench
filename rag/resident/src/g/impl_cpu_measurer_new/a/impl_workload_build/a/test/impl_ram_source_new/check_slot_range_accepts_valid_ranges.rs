@@ -2,7 +2,6 @@ use crate::b::ram_source::RamSource;
 use crate::a::segment_id::SegmentId;
 use crate::b::source_error_query::SourceErrorQuery;
 use crate::c::check_slot_range::check_slot_range;
-#[cfg(test)]
 use crate::g::impl_cpu_measurer_new::a::impl_workload_build::a::impl_ram_source_new::tests::sample_source::sample_source;
 use std::result::Result::Ok;
 

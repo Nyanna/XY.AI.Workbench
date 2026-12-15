@@ -3,7 +3,6 @@ use crate::b::entry_data::EntryData;
 use crate::a::shared_bytes::SharedBytes;
 use crate::a::source_ref::SourceRef;
 use crate::e::compute_checksum::compute_checksum;
-#[cfg(test)]
 use crate::h::impl_snapshot_source_for_store_source::a::impl_source_ref_from_meta::tests::src::src;
 use std::convert::From;
 

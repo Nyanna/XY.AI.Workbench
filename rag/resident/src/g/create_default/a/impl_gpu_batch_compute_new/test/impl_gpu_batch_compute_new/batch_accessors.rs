@@ -1,5 +1,4 @@
 use crate::a::float_batch::FloatBatch;
-#[cfg(test)]
 use crate::g::create_default::a::impl_gpu_batch_compute_new::impl_gpu_batch_compute_new::tests::fb_::fb;
 
 #[test]

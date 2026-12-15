@@ -1,7 +1,6 @@
 use crate::a::meta_fields::MetaFields;
 use crate::d::impl_source_ref_to_meta::a::encode_meta::encode_meta;
 use crate::d::encode_meta_parts::encode_meta_parts;
-#[cfg(test)]
 use crate::d::impl_source_ref_to_meta::a::encode_meta::tests::fields::fields;
 
 #[test]

@@ -1,7 +1,6 @@
 use crate::d::bench_error::BenchError;
 use crate::a::reference_cache::ReferenceCache;
 use crate::c::workload::Workload;
-#[cfg(test)]
 use crate::g::judge_measurement::judge_measurement::tests::small_workload::small_workload;
 use std::default::Default;
 use std::ops::Deref;

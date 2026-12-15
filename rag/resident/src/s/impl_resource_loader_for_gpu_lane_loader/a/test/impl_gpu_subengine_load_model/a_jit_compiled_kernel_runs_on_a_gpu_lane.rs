@@ -22,12 +22,9 @@ use crate::c::lane_error::LaneError;
 use crate::a::lane_kind::LaneKind;
 use crate::a::launch_config::LaunchConfig;
 use crate::a::priority::Priority;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::smoke_count::SMOKE_COUNT;
 use crate::a::variant::Variant;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::real_gpu::real_gpu;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::smoke_kernel::smoke_kernel;
 use cudarc::driver::CudaContext;
 use cudarc::driver::result as drv;

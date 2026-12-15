@@ -1,17 +1,13 @@
 use crate::b::compile_request::CompileRequest;
 use crate::a::d_type::DType;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::env_kernel::EnvKernel;
 use crate::d::kernel::Kernel;
 use crate::a::kernel_error::KernelError;
 use crate::g::kernel_register::KernelRegister;
 use crate::a::metric::Metric;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::mock_compiler_kernel_scoring::MockCompilerKernelScoring;
 use crate::a::variant::Variant;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::env_kernel_fn::envKernel;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::variant_fn::variant;
 use std::clone::Clone;
 use std::iter::Iterator;
@@ -60,7 +56,6 @@ fn jit_sources_compile_with_nvcc_when_available() {
         }
         match status {
             None => {
-                eprintln!("skipped: nvcc not found");
                 break;
             }
             Some(o) => {

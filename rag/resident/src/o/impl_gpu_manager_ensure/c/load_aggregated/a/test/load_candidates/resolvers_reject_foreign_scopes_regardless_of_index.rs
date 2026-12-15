@@ -1,9 +1,7 @@
 use crate::a::access_method::AccessMethod;
 use crate::a::centroid_resolver::CentroidResolver;
 use crate::c::entry_set::EntrySet;
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::fake_index_scope::FakeIndexScope;
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::fake_selector::FakeSelector;
 use crate::a::prefix_resolver::PrefixResolver;
 use crate::a::range_resolver::RangeResolver;
@@ -13,12 +11,9 @@ use crate::d::scope::Scope;
 use crate::a::scope_kind::ScopeKind;
 use crate::g::scope_resolver::ScopeResolver;
 use crate::a::subtree_resolver::SubtreeResolver;
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::ctx::ctx;
 use crate::d::unsupported::a::method_name::method_name;
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::tree_index::tree_index;
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::unsupported_err::unsupported_err;
 use std::cmp::PartialEq;
 use std::default::Default;

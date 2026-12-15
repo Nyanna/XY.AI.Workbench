@@ -1,16 +1,13 @@
 use crate::e::abort::Abort;
 use crate::d::abort_cause::AbortCause;
-#[cfg(test)]
-use crate::l::impl_fx_eviction_add::a::fx_eviction::a::counting_sink::CountingSink;
+use crate::tests::impl_fx_eviction_add::a::fx_eviction::a::counting_sink::CountingSink;
 use crate::a::evict_key::EvictKey;
 use crate::i::eviction::Eviction;
 use crate::b::eviction_decision::EvictionDecision;
 use crate::f::eviction_outcome::EvictionOutcome;
-#[cfg(test)]
-use crate::l::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
+use crate::tests::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
 use crate::h::mapping_store::MappingStore;
 use crate::b::region_handle::RegionHandle;
-#[cfg(test)]
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::sink_error_const::SINK_ERROR;
 use crate::e::state_eviction::StateEviction;
 use crate::g::table_swap::TableSwap;
@@ -19,7 +16,6 @@ use crate::a::tier_eviction::TierEviction;
 use crate::c::track_spec::TrackSpec;
 use crate::d::tracked::Tracked;
 use crate::a::lock::lock;
-#[cfg(test)]
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::victims::victims;
 use std::ops::Index;
 use std::option::Option::Some;

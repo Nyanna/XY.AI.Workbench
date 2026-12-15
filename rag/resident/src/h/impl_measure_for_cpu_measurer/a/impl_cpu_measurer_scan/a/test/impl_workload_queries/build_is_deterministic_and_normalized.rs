@@ -3,7 +3,6 @@ use crate::b::query_batch::QueryBatch;
 use crate::c::workload::Workload;
 use crate::a::workload_config::WorkloadConfig;
 use crate::f::assess::a::norm::norm;
-#[cfg(test)]
 use crate::h::impl_measure_for_cpu_measurer::a::impl_cpu_measurer_scan::a::impl_workload_queries::tests::small_cfg::small_cfg;
 
 #[test]

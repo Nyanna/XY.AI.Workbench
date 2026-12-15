@@ -1,6 +1,5 @@
 use crate::a::resident_error::ResidentError;
 use crate::a::source_file::SourceFile;
-#[cfg(test)]
 use crate::c::walk_tree::tests::temp_tree::TempTree;
 use crate::a::tree_filter::TreeFilter;
 use crate::c::walk_tree::walk_tree;

@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_store_source_new::tests::dim_index::DIMIndex;
 use crate::a::d_type::DType;
 use crate::b::format_error::FormatError;

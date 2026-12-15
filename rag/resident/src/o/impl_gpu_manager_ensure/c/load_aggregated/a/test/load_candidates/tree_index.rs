@@ -1,7 +1,5 @@
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::all_methods::ALL_METHODS;
 use crate::a::access_method::AccessMethod;
-#[cfg(test)]
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::fake_index_scope::FakeIndexScope;
 
 pub(crate) fn tree_index() -> FakeIndexScope {

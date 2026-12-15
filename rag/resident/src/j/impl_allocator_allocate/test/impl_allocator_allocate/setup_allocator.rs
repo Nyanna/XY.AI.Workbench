@@ -6,7 +6,6 @@ use crate::d::arena_set::ArenaSet;
 use crate::e::bookkeeping::Bookkeeping;
 use crate::a::budget::Budget;
 use crate::a::budget_error::BudgetError;
-#[cfg(test)]
 use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::cap::CAP;
 use crate::a::device_kind::DeviceKind;
 use std::clone::Clone;

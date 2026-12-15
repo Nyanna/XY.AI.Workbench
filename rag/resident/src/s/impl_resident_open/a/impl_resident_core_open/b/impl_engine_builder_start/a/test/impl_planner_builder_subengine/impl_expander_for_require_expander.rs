@@ -6,7 +6,6 @@ use crate::g::operation_descriptor::OperationDescriptor;
 use crate::a::operation_kind::OperationKind;
 use crate::f::operation_params::OperationParams;
 use crate::h::planned_operation::PlannedOperation;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::require_expander::RequireExpander;
 use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;

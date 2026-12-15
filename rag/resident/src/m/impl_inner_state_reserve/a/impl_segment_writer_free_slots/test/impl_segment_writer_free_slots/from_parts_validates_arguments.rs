@@ -5,7 +5,6 @@ use crate::e::slot_assignment::SlotAssignment;
 use crate::c::slot_error::SlotError;
 use crate::a::slot_states::SlotStates;
 use crate::d::write_error::WriteError;
-#[cfg(test)]
 use crate::m::impl_inner_state_reserve::a::impl_segment_writer_free_slots::impl_segment_writer_free_slots::tests::view_segment::viewSegment;
 use std::clone::Clone;
 use std::option::Option::Some;

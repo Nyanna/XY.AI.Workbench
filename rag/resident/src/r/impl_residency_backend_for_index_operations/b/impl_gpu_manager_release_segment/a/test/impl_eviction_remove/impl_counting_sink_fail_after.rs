@@ -1,5 +1,4 @@
-#[cfg(test)]
-use crate::l::impl_fx_eviction_add::a::fx_eviction::a::counting_sink::CountingSink;
+use crate::tests::impl_fx_eviction_add::a::fx_eviction::a::counting_sink::CountingSink;
 use std::sync::atomic::Ordering;
 
 impl CountingSink {

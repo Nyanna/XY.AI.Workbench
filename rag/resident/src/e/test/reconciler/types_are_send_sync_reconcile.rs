@@ -2,7 +2,6 @@ use crate::c::loaded_entry::LoadedEntry;
 use crate::e::reconciler::Reconciler;
 use crate::b::reconciliation::Reconciliation;
 use crate::d::residency_directory::ResidencyDirectory;
-#[cfg(test)]
 use crate::e::reconciler::tests::assert_send_sync_reconcile::assert_send_syncReconcile;
 
 #[test]

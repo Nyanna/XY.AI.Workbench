@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::c::walk_tree::tests::temp_tree::TempTree;
 use std::fs;
 use std::sync::atomic::AtomicUsize;

@@ -1,12 +1,9 @@
 use crate::b::addon_error::AddonError;
-#[cfg(test)]
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::data::Data;
 use crate::a::embedding_input::EmbeddingInput;
 use crate::a::embedding_mode::EmbeddingMode;
 use crate::d::embedding_task::EmbeddingTask;
-#[cfg(test)]
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::mock_queue::MockQueue;
-#[cfg(test)]
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::out_enum::Out;
 use crate::a::scoring::Scoring;
 use crate::i::text_query_fn::a::similarity_job::SimilarityJob;
@@ -15,14 +12,10 @@ use crate::f::task::Task;
 use crate::a::task_params::TaskParams;
 use crate::i::text_query_fn::a::text_query::text_query::TextQuery;
 use crate::i::text_query_fn::a::text_query_outcome::TextQueryOutcome;
-#[cfg(test)]
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::assert_send_addons::assert_sendAddons;
-#[cfg(test)]
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::report_of::report_of;
 use crate::i::text_query_fn::text_query_fn::text_query;
-#[cfg(test)]
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::text_query_with::text_query_with;
-#[cfg(test)]
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::text_queue::text_queue;
 use std::ops::Index;
 use std::option::Option::None;

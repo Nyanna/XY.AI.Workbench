@@ -13,7 +13,6 @@ use crate::j::vram_manager::VramManager;
 use crate::c::fp16::fp16;
 use crate::c::fp32::fp32;
 use crate::c::operands::operands;
-#[cfg(test)]
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::real_manager::real_manager;
 use std::cmp::PartialOrd;
 

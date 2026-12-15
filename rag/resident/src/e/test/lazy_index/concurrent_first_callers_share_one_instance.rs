@@ -1,5 +1,4 @@
 use crate::e::lazy_index::LazyIndex;
-#[cfg(test)]
 use crate::e::lazy_index::tests::test_lazy::TestLazy;
 use std::clone::Clone;
 use std::iter::IntoIterator;

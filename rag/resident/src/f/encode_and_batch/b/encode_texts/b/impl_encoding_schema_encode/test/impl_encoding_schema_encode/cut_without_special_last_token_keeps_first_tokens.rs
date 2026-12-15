@@ -3,9 +3,7 @@ use crate::f::encode_and_batch::b::encode_texts::a::encoded_sequence::EncodedSeq
 use crate::a::encoding_error::EncodingError;
 use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
-#[cfg(test)]
 use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode::impl_encoding_schema_encode::tests::loaded_with::loaded_with;
-#[cfg(test)]
 use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode::impl_encoding_schema_encode::tests::mv_::mv;
 
 #[test]

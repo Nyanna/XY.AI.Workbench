@@ -1,7 +1,6 @@
 use crate::a::budget::Budget;
 use crate::a::budget_error::BudgetError;
 use crate::a::mem_info::MemInfo;
-#[cfg(test)]
 use crate::c::impl_budget_from_query::tests::mock_arenas::MockArenas;
 use std::result::Result::Err;
 use std::result::Result::Ok;

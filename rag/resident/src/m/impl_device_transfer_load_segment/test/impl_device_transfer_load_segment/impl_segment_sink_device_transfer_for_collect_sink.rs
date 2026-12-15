@@ -1,4 +1,3 @@
-#[cfg(test)]
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::collect_sink::CollectSink;
 use crate::c::loaded_segment_device_transfer::LoadedSegmentDeviceTransfer;
 use crate::d::segment_sink_device_transfer::SegmentSinkDeviceTransfer;

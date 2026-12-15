@@ -1,5 +1,4 @@
 use crate::a::access_error::AccessError;
-#[cfg(test)]
 use crate::g::materialize::a::impl_tensor_ref_end_bytes::tests::mem_backend_memory::MemBackendMemory;
 use crate::b::region_backend::RegionBackend;
 use std::clone::Clone;

@@ -1,7 +1,6 @@
 use crate::b::decoded_batch::DecodedBatch;
 use crate::a::file_info::FileInfo;
 use crate::c::format_decoder::FormatDecoder;
-#[cfg(test)]
 use crate::i::impl_index_for_entry_store::a::impl_lazy_index_file_stamp::tests::mock_index_open::MockIndexOpen;
 use crate::a::shared_bytes::SharedBytes;
 use std::clone::Clone;

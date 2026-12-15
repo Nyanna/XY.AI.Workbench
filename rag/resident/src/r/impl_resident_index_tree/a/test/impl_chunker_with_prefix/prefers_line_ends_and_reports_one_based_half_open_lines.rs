@@ -1,7 +1,6 @@
 use crate::a::chunk_chunk::ChunkChunk;
 use crate::b::chunker::Chunker;
 use crate::a::chunking_config::ChunkingConfig;
-#[cfg(test)]
 use crate::r::impl_resident_index_tree::a::impl_chunker_with_prefix::tests::tokenizer_fn::tokenizer;
 use std::iter::Iterator;
 

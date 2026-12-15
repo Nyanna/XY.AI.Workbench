@@ -7,7 +7,6 @@ use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
 use crate::c::segment::Segment;
 use crate::g::segment_arena::SegmentArena;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_segment_arena_new::tests::arena_index::arenaIndex;
 use std::result::Result::Err;
 

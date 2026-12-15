@@ -1,5 +1,4 @@
 use crate::b::region_handle::RegionHandle;
-#[cfg(test)]
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::shared_memory_sink::SharedMemorySink;
 use crate::c::table_sink::TableSink;
 use std::iter::Iterator;

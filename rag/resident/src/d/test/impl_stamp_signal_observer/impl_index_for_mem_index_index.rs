@@ -3,7 +3,6 @@ use crate::a::d_type::DType;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;
-#[cfg(test)]
 use crate::d::impl_stamp_signal_observer::tests::mem_index_index::MemIndexIndex;
 use crate::b::payload_index::PayloadIndex;
 use crate::a::payload_ref::PayloadRef;

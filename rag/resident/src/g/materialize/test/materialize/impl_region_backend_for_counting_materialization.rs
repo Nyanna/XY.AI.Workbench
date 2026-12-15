@@ -1,5 +1,4 @@
 use crate::a::access_error::AccessError;
-#[cfg(test)]
 use crate::g::materialize::materialize::tests::counting_materialization::CountingMaterialization;
 use crate::b::region_backend::RegionBackend;
 use std::convert::Into;

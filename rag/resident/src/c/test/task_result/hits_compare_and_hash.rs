@@ -1,7 +1,6 @@
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
 use crate::c::task_result::TaskResult;
-#[cfg(test)]
 use crate::c::task_result::tests::h_::h;
 use std::clone::Clone;
 

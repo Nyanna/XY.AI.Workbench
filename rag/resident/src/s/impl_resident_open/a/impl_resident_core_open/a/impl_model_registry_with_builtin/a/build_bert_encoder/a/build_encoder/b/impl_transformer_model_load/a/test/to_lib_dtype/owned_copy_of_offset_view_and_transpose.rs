@@ -1,6 +1,5 @@
 use crate::a::adapter_error::AdapterError;
 use crate::a::lib_tensor::LibTensor;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::a::to_lib_dtype::tests::bytes_f32::bytes_f32;
 use candle_core::Device;
 use candle_core::Tensor;

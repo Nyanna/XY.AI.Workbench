@@ -1,7 +1,6 @@
 use crate::a::advice::Advice;
 use crate::a::advice_error::AdviceError;
 use crate::b::advice_target::AdviceTarget;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::counting_advisor::CountingAdvisor;
 use crate::a::page_range::PageRange;
 use crate::a::lock::lock;

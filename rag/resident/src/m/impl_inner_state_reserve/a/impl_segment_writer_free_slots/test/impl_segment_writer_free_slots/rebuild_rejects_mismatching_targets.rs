@@ -6,13 +6,9 @@ use crate::f::segment_writer::SegmentWriter;
 use crate::a::slot_class::SlotClass;
 use crate::a::slot_kernel::SlotKernel;
 use crate::d::write_error::WriteError;
-#[cfg(test)]
 use crate::m::impl_inner_state_reserve::a::impl_segment_writer_free_slots::impl_segment_writer_free_slots::tests::insert::insert;
-#[cfg(test)]
 use crate::m::impl_inner_state_reserve::a::impl_segment_writer_free_slots::impl_segment_writer_free_slots::tests::view_segment::viewSegment;
-#[cfg(test)]
 use crate::m::impl_inner_state_reserve::a::impl_segment_writer_free_slots::impl_segment_writer_free_slots::tests::view_with::view_with;
-#[cfg(test)]
 use crate::m::impl_inner_state_reserve::a::impl_segment_writer_free_slots::impl_segment_writer_free_slots::tests::writer_segment::writerSegment;
 use std::result::Result::Err;
 

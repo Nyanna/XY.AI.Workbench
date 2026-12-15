@@ -17,7 +17,6 @@ use crate::a::resident_error::ResidentError;
 use crate::a::shared_bytes::SharedBytes;
 use crate::a::stamp::Stamp;
 use crate::a::tokenizer_file_name::TOKENIZER_FILE_NAME;
-#[cfg(test)]
 use crate::s::impl_resident_open::impl_resident_open::tests::temp_ingest::TempIngest;
 use crate::i::write_plan_registry::WritePlanRegistry;
 use crate::r::impl_resident_index_tree::c::impl_ingest_batches_push::a::entry_id_for::entry_id_for;

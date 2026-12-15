@@ -4,9 +4,7 @@ use crate::c::loaded_segment_device_transfer::LoadedSegmentDeviceTransfer;
 use crate::b::region_handle::RegionHandle;
 use crate::a::stamp::Stamp;
 use crate::d::build_segment::build_segment;
-#[cfg(test)]
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::id_device::idDevice;
-#[cfg(test)]
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::region_device::regionDevice;
 use std::clone::Clone;
 use std::ops::Index;

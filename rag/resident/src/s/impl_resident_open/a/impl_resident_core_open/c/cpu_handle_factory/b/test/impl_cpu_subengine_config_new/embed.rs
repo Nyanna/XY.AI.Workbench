@@ -9,7 +9,6 @@ use crate::d::loaded_encoder::LoadedEncoder;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::a::model_id::ModelId;
 use crate::d::tensor_ref::TensorRef;
-#[cfg(test)]
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::tensor_cpu::tensorCpu;
 use half::f16;
 use std::convert::AsRef;

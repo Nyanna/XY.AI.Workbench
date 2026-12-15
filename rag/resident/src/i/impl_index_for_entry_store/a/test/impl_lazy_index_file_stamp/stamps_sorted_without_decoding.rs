@@ -1,13 +1,11 @@
 use crate::a::access_kind::AccessKind;
 use crate::a::entry_id::EntryId;
 use crate::d::lazy_index_file::LazyIndexFile;
-#[cfg(test)]
 use crate::i::impl_index_for_entry_store::a::impl_lazy_index_file_stamp::tests::mock_index_open::MockIndexOpen;
 use crate::a::open_error::OpenError;
 use crate::a::open_options::OpenOptions;
 use crate::a::stamp::Stamp;
 use crate::a::stamp_counter::StampCounter;
-#[cfg(test)]
 use crate::i::impl_index_for_entry_store::a::impl_lazy_index_file_stamp::tests::open_index::openIndex;
 use std::default::Default;
 use std::option::Option::None;
