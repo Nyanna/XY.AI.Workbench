@@ -21,6 +21,12 @@ pub fn conflicts_yaml(conflicts: &[NameConflict]) -> String {
         for file in &conflict.files {
             yaml.push_str(&format!("      - {}\n", quote(& file.display().to_string())));
         }
+        if !conflict.external_paths.is_empty() {
+            yaml.push_str("    external_paths:\n");
+            for path in &conflict.external_paths {
+                yaml.push_str(&format!("      - {}\n", quote(path)));
+            }
+        }
     }
     yaml
 }

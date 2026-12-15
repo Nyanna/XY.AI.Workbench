@@ -132,13 +132,20 @@ fn impl_without_any_local_name_is_kept_without_dependencies() {
 #[test]
 fn all_conflicts_are_reported_together() {
     let dir = scratch("conflicts");
-    write(&dir, "a.rs", "pub struct Dup; pub fn twice() {}");
-    write(&dir, "b.rs", "pub enum Dup {} pub fn twice() {}");
-    write(&dir, "c.rs", "pub struct Unique;");
+    write(&dir, "Cargo.toml", "[dependencies]\ncandle-core = \"1\"\nmemmap2 = \"1\"\n");
+    write(&dir, "a.rs", "pub struct DType; pub fn twice() {}");
+    write(&dir, "b.rs", "pub enum Advice {} pub fn twice() {}");
+    write(
+        &dir,
+        "c.rs",
+        "fn convert(_: candle_core::DType) { let _ = candle_core::DType::F32; let _ = memmap2::Advice::WillNeed; }",
+    );
     let expected = vec![
-        NameConflict { name : "Dup".into(), files : vec![dir.join("a.rs"), dir
-        .join("b.rs")], }, NameConflict { name : "twice".into(), files : vec![dir
-        .join("a.rs"), dir.join("b.rs")], },
+        NameConflict { name : "Advice".into(), files : vec![dir.join("b.rs")],
+        external_paths : vec!["memmap2::Advice".into()], }, NameConflict { name : "DType"
+        .into(), files : vec![dir.join("a.rs")], external_paths :
+        vec!["candle_core::DType".into()], }, NameConflict { name : "twice".into(), files
+        : vec![dir.join("a.rs"), dir.join("b.rs")], external_paths : Vec::new(), },
     ];
     assert_eq!(parse_project(& dir), Err(Error::NameConflicts(expected)));
 }

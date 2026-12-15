@@ -1,14 +1,15 @@
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use crate::error::{Error, Result};
 use crate::ir::{Conflicts, ObjectTable, Project};
+use crate::parser::collect::{collect_items, Collected, Member};
+use crate::parser::dependencies::usage;
+use crate::parser::external::colliding_types;
 use crate::parser::facade::{root_exports, Sources};
 use crate::parser::files::source_files;
 use crate::parser::gates::{declarations, file_gates};
 use crate::parser::manifest::read_manifest;
-use std::collections::BTreeMap;
-use crate::parser::collect::{collect_items, Collected, Member};
-use crate::parser::dependencies::usage;
 pub fn parse_project(root: &Path) -> Result<Project> {
     if !root.is_dir() {
         return Err(Error::NotFound(root.to_path_buf()));
@@ -38,6 +39,23 @@ pub fn parse_project(root: &Path) -> Result<Project> {
     let mut origins = Conflicts::new();
     for located in &collected.objects {
         origins.record(&located.object.name, &located.file);
+    }
+    let internal_types: BTreeSet<&str> = collected
+        .objects
+        .iter()
+        .filter(|located| located.object.kind.lives_in_type_namespace())
+        .map(|located| located.object.name.as_str())
+        .collect();
+    if !internal_types.is_empty() {
+        for (_, ast) in parsed.values() {
+            for (name, path) in colliding_types(
+                ast,
+                &project.manifest.dependency_crates,
+                &internal_types,
+            ) {
+                origins.record_external(name, path);
+            }
+        }
     }
     let duplicates = origins.duplicates();
     if !duplicates.is_empty() {

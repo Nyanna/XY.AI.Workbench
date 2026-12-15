@@ -1,6 +1,7 @@
 mod collect;
 mod dependencies;
 mod edges;
+mod external;
 mod facade;
 mod files;
 mod gates;

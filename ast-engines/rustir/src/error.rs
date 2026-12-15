@@ -5,6 +5,7 @@ pub const CONFLICTS_FILE: &str = "name-conflicts.yaml";
 pub struct NameConflict {
     pub name: String,
     pub files: Vec<PathBuf>,
+    pub external_paths: Vec<String>,
 }
 #[derive(Debug, PartialEq, Eq)]
 pub enum Error {

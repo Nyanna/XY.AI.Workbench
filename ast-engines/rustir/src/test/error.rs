@@ -26,8 +26,9 @@ fn conflicts_display_points_to_the_report() {
     let error = Error::NameConflicts(
         vec![
             NameConflict { name : "A".into(), files : vec![PathBuf::from("/a.rs"),
-            PathBuf::from("/b.rs")], }, NameConflict { name : "B".into(), files :
-            vec![PathBuf::from("/c.rs"), PathBuf::from("/d.rs")], },
+            PathBuf::from("/b.rs")], external_paths : Vec::new(), }, NameConflict { name
+            : "B".into(), files : vec![PathBuf::from("/c.rs")], external_paths :
+            vec!["dep::B".into()], },
         ],
     );
     assert_eq!(error.to_string(), "2 name conflict(s), see name-conflicts.yaml");

@@ -52,6 +52,7 @@ pub struct Manifest {
     pub edition: Option<String>,
     pub lib_path: Option<PathBuf>,
     pub dependencies: String,
+    pub dependency_crates: BTreeSet<String>,
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RootExport {

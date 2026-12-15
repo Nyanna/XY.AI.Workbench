@@ -18,6 +18,7 @@ pub fn scan_manifest(text: &str) -> Manifest {
             let name = header.trim_start_matches('[').split(']').next();
             section = name.unwrap_or_default().trim().to_string();
         }
+        manifest.dependency_crates.extend(dependency_key(&section, trimmed));
         if section == "dependencies" || section.starts_with("dependencies.") {
             manifest.dependencies.push_str(line);
             manifest.dependencies.push('\n');
@@ -35,6 +36,28 @@ pub fn scan_manifest(text: &str) -> Manifest {
         }
     }
     manifest
+}
+fn dependency_key(section: &str, line: &str) -> Option<String> {
+    let suffix = ["dependencies", "dev-dependencies", "build-dependencies"]
+        .into_iter()
+        .find_map(|table| {
+            let suffix = if section.starts_with("target.") {
+                let marker = format!(".{table}");
+                section.rsplit_once(marker.as_str())?.1
+            } else {
+                section.strip_prefix(table)?
+            };
+            (suffix.is_empty() || suffix.starts_with('.')).then_some(suffix)
+        })?;
+    let key = if suffix.is_empty() {
+        line.split_once('=')?.0
+    } else {
+        suffix.strip_prefix('.')?
+    };
+    let key = key.trim().trim_matches(['\'', '"']);
+    (!key.is_empty()
+        && key.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-')))
+        .then(|| key.replace('-', "_"))
 }
 fn quoted_value(line: &str, key: &str) -> Option<String> {
     let rest = line.strip_prefix(key)?.trim_start().strip_prefix('=')?.trim();
