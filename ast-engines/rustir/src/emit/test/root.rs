@@ -56,7 +56,7 @@ fn unresolved_export_targets_are_errors() {
     let mut project = Project::new("demo".into());
     project.root_exports.push(export("Alias", "Missing", None));
     assert_eq!(
-        lib_source("", & project, & layout), Err(Error::InvalidExport { name : "Alias"
+        lib_source("", & project, & layout), Err(InvalidExport { name : "Alias"
         .into(), target : "Missing".into() })
     );
 }

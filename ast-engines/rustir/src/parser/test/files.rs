@@ -59,5 +59,5 @@ fn the_root_package_itself_is_not_skipped() {
 #[test]
 fn missing_directory_is_an_io_error() {
     let dir = scratch("missing").join("absent");
-    assert!(matches!(source_files(& dir), Err(crate ::error::Error::Io(_))));
+    assert!(matches!(source_files(& dir), Err(crate ::error::RustirError::Io(_))));
 }

@@ -1,5 +1,5 @@
 use std::path::{Path, PathBuf};
-use crate::error::{NameConflict, Result, CONFLICTS_FILE};
+use crate::error::{NameConflict, RustirResult, CONFLICTS_FILE};
 use std::fs::write;
 fn quote(text: &str) -> String {
     let mut quoted = String::from("\"");
@@ -30,7 +30,7 @@ pub fn conflicts_yaml(conflicts: &[NameConflict]) -> String {
     }
     yaml
 }
-pub fn write_conflicts(dir: &Path, conflicts: &[NameConflict]) -> Result<PathBuf> {
+pub fn write_conflicts(dir: &Path, conflicts: &[NameConflict]) -> RustirResult<PathBuf> {
     let target = dir.join(CONFLICTS_FILE);
     write(&target, conflicts_yaml(conflicts))?;
     Ok(target)

@@ -1,8 +1,8 @@
 use super::*;
-use crate::error::Result;
+use crate::error::RustirResult;
 use syn::parse_file;
 
-fn facade(files: &[(&str, &str)]) -> Result<Vec<RootExport>> {
+fn facade(files: &[(&str, &str)]) -> RustirResult<Vec<RootExport>> {
     let sources = files.iter().map(|(path, text)| {
         (PathBuf::from(path), (text.to_string(), parse_file(text).unwrap()))
     }).collect();

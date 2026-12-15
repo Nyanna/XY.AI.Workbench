@@ -1,10 +1,10 @@
 use super::*;
-use std::io::Error as IoError;
+use std::io::Error;
 use std::io::ErrorKind::Other;
-use super::Error::{NameConflicts, NotFound, Parse, TargetNotEmpty};
+use super::RustirError::{NameConflicts, NotFound, Parse, TargetNotEmpty};
 #[test]
 fn usage_display() {
-    assert_eq!(Error::Usage("x".into()).to_string(), "usage error: x");
+    assert_eq!(RustirError::Usage("x".into()).to_string(), "usage error: x");
 }
 #[test]
 fn not_found_display() {
@@ -13,8 +13,8 @@ fn not_found_display() {
 }
 #[test]
 fn io_error_converts() {
-    let source = IoError::new(Other, "boom");
-    assert_eq!(Error::from(source), Error::Io("boom".into()));
+    let source = Error::new(Other, "boom");
+    assert_eq!(RustirError::from(source), RustirError::Io("boom".into()));
 }
 #[test]
 fn parse_display() {

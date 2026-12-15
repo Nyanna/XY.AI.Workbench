@@ -1,7 +1,7 @@
 use super::*;
 use crate::ir::Object;
 use std::path::PathBuf;
-use crate::error::Error::{NotFound, Parse};
+use crate::error::RustirError::{NotFound, Parse};
 use crate::ir::ObjectKind::Struct;
 use std::env::temp_dir;
 use std::fs::{create_dir_all, remove_dir_all, write};

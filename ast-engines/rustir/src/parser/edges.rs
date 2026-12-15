@@ -1,10 +1,10 @@
 use std::collections::BTreeMap;
 use std::path::Path;
-use crate::error::Result;
+use crate::error::RustirResult;
 use crate::ir::Project;
-use crate::error::Error::{NotFound, Parse};
+use crate::error::RustirError::{NotFound, Parse};
 use std::fs::read_to_string;
-pub fn load_edges(project: &mut Project, file: &Path) -> Result<()> {
+pub fn load_edges(project: &mut Project, file: &Path) -> RustirResult<()> {
     if !file.is_file() {
         return Err(NotFound(file.to_path_buf()));
     }
@@ -41,7 +41,7 @@ struct Edges {
     dependencies: BTreeMap<String, Vec<String>>,
     aliases: BTreeMap<String, BTreeMap<String, String>>,
 }
-fn read_edges(file: &Path, text: &str) -> Result<Edges> {
+fn read_edges(file: &Path, text: &str) -> RustirResult<Edges> {
     let mut edges = Edges::default();
     for (index, line) in text.lines().enumerate() {
         if line.trim().is_empty() {

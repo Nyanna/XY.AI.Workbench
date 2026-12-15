@@ -116,10 +116,8 @@ fn no_unexpected_use_aliases() {
             "use proc_macro2::TokenTree::{Ident as TokenTreeIdent, Punct};",
         ),
         ("emit/paths.rs", "use syn::UseTree::{Path as UseTreePath, Rename};"),
-        ("error.rs", "use std::error::Error as StdError;"),
         ("error.rs", "use std::fmt::{Display, Formatter, Result as FmtResult};"),
         ("error.rs", "use std::io::Error as IoError;"),
-        ("error.rs", "use std::result::Result as StdResult;"),
         ("parser/collect.rs", "use syn::Type::{Path as TypePath, Reference};"),
         ("parser/external.rs", "use syn::Stmt::Item as StmtItem;"),
         (
@@ -130,7 +128,6 @@ fn no_unexpected_use_aliases() {
             "parser/facade.rs",
             "use syn::UseTree::{Glob, Group, Name, Path as UseTreePath, Rename};",
         ),
-        ("test/error.rs", "use std::io::Error as IoError;"),
     ];
     let src = src_dir();
     for path in all_sources() {

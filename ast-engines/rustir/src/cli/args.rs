@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use crate::emit::FOLD_BELOW_LINES;
-use crate::error::{Error, Result};
-use crate::error::Error::Usage;
+use crate::error::{RustirError, RustirResult};
+use crate::error::RustirError::Usage;
 use self::Command::{Help, Parse, Render};
 #[derive(Debug, PartialEq, Eq)]
 pub enum Command {
@@ -15,7 +15,7 @@ pub enum Command {
         fold_below: usize,
     },
 }
-pub fn parse_args<I>(args: I) -> Result<Command>
+pub fn parse_args<I>(args: I) -> RustirResult<Command>
 where
     I: IntoIterator<Item = String>,
 {
@@ -69,7 +69,7 @@ where
         other => Err(Usage(format!("unknown command: {other}"))),
     }
 }
-fn project_path<I>(args: &mut I, command: &str) -> Result<PathBuf>
+fn project_path<I>(args: &mut I, command: &str) -> RustirResult<PathBuf>
 where
     I: Iterator<Item = String>,
 {
@@ -82,7 +82,7 @@ fn take_option<I>(
     slot: &mut Option<PathBuf>,
     flag: &str,
     what: &str,
-) -> Result<()>
+) -> RustirResult<()>
 where
     I: Iterator<Item = String>,
 {
@@ -94,7 +94,7 @@ where
     }
     Ok(())
 }
-fn take_number<I>(args: &mut I, flag: &str) -> Result<usize>
+fn take_number<I>(args: &mut I, flag: &str) -> RustirResult<usize>
 where
     I: Iterator<Item = String>,
 {
@@ -105,7 +105,7 @@ where
         .parse()
         .map_err(|_| Usage(format!("{flag} requires a number, got {value}")))
 }
-fn unexpected(argument: &str) -> Error {
+fn unexpected(argument: &str) -> RustirError {
     Usage(format!("unexpected argument: {argument}"))
 }
 #[cfg(test)]

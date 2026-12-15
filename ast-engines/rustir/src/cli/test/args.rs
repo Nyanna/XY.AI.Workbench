@@ -1,5 +1,5 @@
 use super::*;
-fn parse(args: &[&str]) -> Result<Command> {
+fn parse(args: &[&str]) -> RustirResult<Command> {
     parse_args(args.iter().map(|a| a.to_string()))
 }
 #[test]
@@ -28,24 +28,24 @@ fn parse_takes_edges_file() {
 }
 #[test]
 fn parse_requires_path() {
-    assert!(matches!(parse(& ["parse"]), Err(Error::Usage(_))));
+    assert!(matches!(parse(& ["parse"]), Err(RustirError::Usage(_))));
 }
 #[test]
 fn edges_requires_a_file() {
-    assert!(matches!(parse(& ["parse", "/p", "--edges"]), Err(Error::Usage(_))));
+    assert!(matches!(parse(& ["parse", "/p", "--edges"]), Err(RustirError::Usage(_))));
 }
 #[test]
 fn edges_may_not_repeat() {
     let result = parse(&["parse", "/p", "--edges", "a", "--edges", "b"]);
-    assert!(matches!(result, Err(Error::Usage(_))));
+    assert!(matches!(result, Err(RustirError::Usage(_))));
 }
 #[test]
 fn parse_rejects_extra_argument() {
-    assert!(matches!(parse(& ["parse", "/p", "x"]), Err(Error::Usage(_))));
+    assert!(matches!(parse(& ["parse", "/p", "x"]), Err(RustirError::Usage(_))));
 }
 #[test]
 fn unknown_command_is_usage_error() {
-    assert!(matches!(parse(& ["bogus"]), Err(Error::Usage(_))));
+    assert!(matches!(parse(& ["bogus"]), Err(RustirError::Usage(_))));
 }
 #[test]
 fn render_takes_path_and_output() {
@@ -78,38 +78,38 @@ fn fold_below_rejects_missing_and_invalid_numbers() {
     ] {
         let mut args = vec!["render", "/p", "--out", "/o"];
         args.extend_from_slice(tail);
-        assert!(matches!(parse(& args), Err(Error::Usage(_))));
+        assert!(matches!(parse(& args), Err(RustirError::Usage(_))));
     }
 }
 #[test]
 fn parse_does_not_accept_fold_below() {
     assert!(
-        matches!(parse(& ["parse", "/p", "--fold-below", "3"]), Err(Error::Usage(_)))
+        matches!(parse(& ["parse", "/p", "--fold-below", "3"]), Err(RustirError::Usage(_)))
     );
 }
 #[test]
 fn render_requires_path_and_output() {
-    assert!(matches!(parse(& ["render"]), Err(Error::Usage(_))));
-    assert!(matches!(parse(& ["render", "/p"]), Err(Error::Usage(_))));
+    assert!(matches!(parse(& ["render"]), Err(RustirError::Usage(_))));
+    assert!(matches!(parse(& ["render", "/p"]), Err(RustirError::Usage(_))));
 }
 #[test]
 fn output_requires_a_directory() {
-    assert!(matches!(parse(& ["render", "/p", "--out"]), Err(Error::Usage(_))));
+    assert!(matches!(parse(& ["render", "/p", "--out"]), Err(RustirError::Usage(_))));
 }
 #[test]
 fn output_may_not_repeat() {
     let result = parse(&["render", "/p", "--out", "a", "--out", "b"]);
-    assert!(matches!(result, Err(Error::Usage(_))));
+    assert!(matches!(result, Err(RustirError::Usage(_))));
 }
 #[test]
 fn render_rejects_unknown_option() {
-    assert!(matches!(parse(& ["render", "/p", "--bogus"]), Err(Error::Usage(_))));
+    assert!(matches!(parse(& ["render", "/p", "--bogus"]), Err(RustirError::Usage(_))));
 }
 #[test]
 fn parse_does_not_accept_the_output_option() {
-    assert!(matches!(parse(& ["parse", "/p", "--out", "/o"]), Err(Error::Usage(_))));
+    assert!(matches!(parse(& ["parse", "/p", "--out", "/o"]), Err(RustirError::Usage(_))));
 }
 #[test]
 fn parse_does_not_accept_sources_only() {
-    assert!(matches!(parse(& ["parse", "/p", "--sources-only"]), Err(Error::Usage(_))));
+    assert!(matches!(parse(& ["parse", "/p", "--sources-only"]), Err(RustirError::Usage(_))));
 }

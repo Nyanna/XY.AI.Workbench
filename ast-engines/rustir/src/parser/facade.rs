@@ -1,16 +1,16 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use syn::{File, Item, UseTree, Visibility};
-use crate::error::Error;
+use crate::error::{RustirError, RustirResult};
 use crate::ir::{conjoin, RootExport};
 use crate::parser::collect::describe;
 use crate::parser::gates::{cfg_predicates, targets};
-use crate::error::Error::Parse;
+use crate::error::RustirError::Parse;
 use crate::ir::ObjectKind::Macro;
 use syn::Item::{Const, Enum, ExternCrate, Fn, Mod, Static, Struct, Trait, TraitAlias, Type, Union, Use};
 use syn::UseTree::{Glob, Group, Name, Path as UseTreePath, Rename};
 pub type Sources = BTreeMap<PathBuf, (String, File)>;
-pub fn root_exports(root: &Path, sources: &Sources) -> Result<Vec<RootExport>, Error> {
+pub fn root_exports(root: &Path, sources: &Sources) -> RustirResult<Vec<RootExport>> {
     let mut exports = Vec::new();
     for item in &sources[root].1.items {
         if !matches!(visibility(item), Some(Visibility::Public(_))) {
@@ -72,7 +72,7 @@ pub fn root_exports(root: &Path, sources: &Sources) -> Result<Vec<RootExport>, E
     }
     Ok(exports)
 }
-fn invalid(root: &Path, message: impl Into<String>) -> Error {
+fn invalid(root: &Path, message: impl Into<String>) -> RustirError {
     Parse {
         path: root.to_path_buf(),
         message: message.into(),

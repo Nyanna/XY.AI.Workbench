@@ -1,9 +1,8 @@
 use std::path::PathBuf;
-use self::Error::{InvalidExport, Io, NameConflicts, NotFound, Parse, TargetNotEmpty, Usage};
-use std::error::Error as StdError;
+use self::RustirError::{InvalidExport, Io, NameConflicts, NotFound, Parse, TargetNotEmpty, Usage};
+use std::error::Error;
 use std::fmt::{Display, Formatter, Result as FmtResult};
 use std::io::Error as IoError;
-use std::result::Result as StdResult;
 pub const CONFLICTS_FILE: &str = "name-conflicts.yaml";
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NameConflict {
@@ -12,7 +11,7 @@ pub struct NameConflict {
     pub external_paths: Vec<String>,
 }
 #[derive(Debug, PartialEq, Eq)]
-pub enum Error {
+pub enum RustirError {
     Usage(String),
     NotFound(PathBuf),
     Io(String),
@@ -21,8 +20,8 @@ pub enum Error {
     TargetNotEmpty(PathBuf),
     InvalidExport { name: String, target: String },
 }
-pub type Result<T> = StdResult<T, Error>;
-impl Display for Error {
+pub type RustirResult<T> = Result<T, RustirError>;
+impl Display for RustirError {
     fn fmt(&self, f: &mut Formatter<'_>) -> FmtResult {
         match self {
             Usage(message) => write!(f, "usage error: {message}"),
@@ -46,8 +45,8 @@ impl Display for Error {
         }
     }
 }
-impl StdError for Error {}
-impl From<IoError> for Error {
+impl Error for RustirError {}
+impl From<IoError> for RustirError {
     fn from(error: IoError) -> Self {
         Io(error.to_string())
     }

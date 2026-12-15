@@ -1,8 +1,8 @@
 use std::path::Path;
-use crate::error::Result;
+use crate::error::RustirResult;
 use crate::ir::Manifest;
 use std::fs::read_to_string;
-pub fn read_manifest(root: &Path) -> Result<Manifest> {
+pub fn read_manifest(root: &Path) -> RustirResult<Manifest> {
     let file = root.join("Cargo.toml");
     if !file.is_file() {
         return Ok(Manifest::default());

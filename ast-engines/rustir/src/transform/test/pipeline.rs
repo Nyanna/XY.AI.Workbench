@@ -1,8 +1,8 @@
 use super::*;
-use crate::error::Error;
+use crate::error::RustirError;
 use crate::ir::Module;
 use std::path::PathBuf;
-use crate::error::Error::Io;
+use crate::error::RustirError::Io;
 
 struct AddModule(&'static str);
 
@@ -11,7 +11,7 @@ impl Transform for AddModule {
         "add-module"
     }
 
-    fn apply(&self, project: &mut Project) -> Result<()> {
+    fn apply(&self, project: &mut Project) -> RustirResult<()> {
         project.modules.push(Module {
             name: self.0.to_string(),
         });
@@ -26,7 +26,7 @@ impl Transform for Failing {
         "failing"
     }
 
-    fn apply(&self, _project: &mut Project) -> Result<()> {
+    fn apply(&self, _project: &mut Project) -> RustirResult<()> {
         Err(Io("fail".into()))
     }
 }
@@ -51,7 +51,7 @@ fn stops_at_first_error() {
     let transforms: Vec<Box<dyn Transform>> = vec![Box::new(Failing), Box::new(AddModule("a"))];
     assert_eq!(
         apply_all(&mut project, &transforms),
-        Err(Error::Io("fail".into()))
+        Err(RustirError::Io("fail".into()))
     );
     assert!(project.modules.is_empty());
 }

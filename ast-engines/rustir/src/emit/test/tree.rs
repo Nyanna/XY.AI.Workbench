@@ -1,5 +1,5 @@
 use super::*;
-use crate::error::Error::{InvalidExport, NotFound, TargetNotEmpty};
+use crate::error::RustirError::{InvalidExport, NotFound, TargetNotEmpty};
 use crate::emit::fold::FOLD_BELOW_LINES;
 use crate::ir::Object;
 use std::path::PathBuf;

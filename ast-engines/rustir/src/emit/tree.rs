@@ -8,13 +8,13 @@ use crate::emit::root::{
     cargo_source, invalid_export, lib_source, main_source, package_name, Declared,
     GENERATED_MARK,
 };
-use crate::error::Result;
+use crate::error::RustirResult;
 use crate::ir::{dependents, test_only_dependencies, ObjectKind, Project};
 use crate::emit::assemble::assemble;
-use crate::error::Error::{NotFound, TargetNotEmpty};
+use crate::error::RustirError::{NotFound, TargetNotEmpty};
 use crate::ir::ObjectKind::Macro;
 use std::fs::{create_dir_all, read_dir, read_to_string, remove_dir_all, write};
-pub fn write_crate(project: &Project, target: &Path, fold_below: usize) -> Result<()> {
+pub fn write_crate(project: &Project, target: &Path, fold_below: usize) -> RustirResult<()> {
     validate_exports(project)?;
     prepare_target(target)?;
     let package = package_name(project);
@@ -27,7 +27,7 @@ pub fn write_crate(project: &Project, target: &Path, fold_below: usize) -> Resul
     write(target.join("test-only-objects.txt"), report)?;
     Ok(())
 }
-pub fn write_sources(project: &Project, target: &Path, fold_below: usize) -> Result<()> {
+pub fn write_sources(project: &Project, target: &Path, fold_below: usize) -> RustirResult<()> {
     validate_exports(project)?;
     let manifest = target.join("Cargo.toml");
     if !manifest.is_file() {
@@ -41,7 +41,7 @@ pub fn write_sources(project: &Project, target: &Path, fold_below: usize) -> Res
     write(target.join("test-only-objects.txt"), report)?;
     Ok(())
 }
-fn validate_exports(project: &Project) -> Result<()> {
+fn validate_exports(project: &Project) -> RustirResult<()> {
     for export in &project.root_exports {
         let supported = project
             .objects
@@ -73,7 +73,7 @@ fn hosted_file(src: &Path, module: &str) -> PathBuf {
     path.set_extension("rs");
     path
 }
-fn write_file(path: &Path, text: &str) -> Result<()> {
+fn write_file(path: &Path, text: &str) -> RustirResult<()> {
     if let Some(parent) = path.parent() {
         create_dir_all(parent)?;
     }
@@ -90,7 +90,7 @@ fn write_directory(
     key: &str,
     dir: &Path,
     root: bool,
-) -> Result<(String, Summary)> {
+) -> RustirResult<(String, Summary)> {
     let mut items = Vec::new();
     let mut total = Summary {
         public: false,
@@ -144,7 +144,7 @@ fn write_modules(
     project: &Project,
     src: &Path,
     fold_below: usize,
-) -> Result<(Option<String>, String)> {
+) -> RustirResult<(Option<String>, String)> {
     let test_only = test_only_dependencies(project);
     let (assembled, absorbed) = assemble(project);
     let folded = fold_small(&assembled, fold_below);
@@ -227,7 +227,7 @@ fn test_only_report<'a>(
     }
     report
 }
-fn prepare_target(target: &Path) -> Result<()> {
+fn prepare_target(target: &Path) -> RustirResult<()> {
     if target.exists() {
         let occupied = !target.is_dir() || read_dir(target)?.next().is_some();
         if occupied && !is_generated(target) {

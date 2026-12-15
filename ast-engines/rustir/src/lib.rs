@@ -6,4 +6,4 @@ pub mod parser;
 pub mod transform;
 
 pub use cli::run;
-pub use error::{Error, Result};
+pub use error::{RustirError, RustirResult};

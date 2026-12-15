@@ -2,7 +2,7 @@ use super::*;
 use crate::error::NameConflict;
 use std::path::PathBuf;
 use crate::ir::ObjectKind;
-use crate::error::Error::{NameConflicts, NotFound, Parse};
+use crate::error::RustirError::{NameConflicts, NotFound, Parse};
 use std::env::temp_dir;
 use std::fs::{create_dir_all, remove_dir_all, write};
 fn scratch(name: &str) -> PathBuf {

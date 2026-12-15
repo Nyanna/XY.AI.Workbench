@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use crate::error::Result;
+use crate::error::RustirResult;
 use crate::ir::{Conflicts, ObjectTable, Project};
 use crate::parser::collect::{collect_items, Collected, Member};
 use crate::parser::dependencies::usage;
@@ -9,11 +9,11 @@ use crate::parser::facade::{root_exports, Sources};
 use crate::parser::files::source_files;
 use crate::parser::gates::{declarations, file_gates};
 use crate::parser::manifest::read_manifest;
-use crate::error::Error::{NameConflicts, NotFound, Parse};
+use crate::error::RustirError::{NameConflicts, NotFound, Parse};
 use std::fs::read_to_string;
 use std::mem::take;
 use syn::parse_file;
-pub fn parse_project(root: &Path) -> Result<Project> {
+pub fn parse_project(root: &Path) -> RustirResult<Project> {
     if !root.is_dir() {
         return Err(NotFound(root.to_path_buf()));
     }
@@ -104,7 +104,7 @@ pub fn parse_project(root: &Path) -> Result<Project> {
 fn load_sources(
     root: &Path,
     lib: Option<PathBuf>,
-) -> Result<(Sources, Option<PathBuf>)> {
+) -> RustirResult<(Sources, Option<PathBuf>)> {
     let mut files = source_files(root)?;
     let lib = if let Some(lib) = lib {
         if !lib.is_file() {
