@@ -8,6 +8,7 @@ from xy.ai.mcpc.tools.process import LaunchError, ProcessResult, pack_process_re
 from xy.ai.mcpc.tools.function_registry import FunctionRegistry
 from xy.ai.mcpc.tools.results import ItemPayload
 __all__ = ['PythonError', 'python', 'PythonTool', 'register_python_tool']
+_MAX_STREAM_CHARS = 3000
 
 class PythonError(Exception):
     """Raised when a Python script cannot be executed."""
@@ -20,13 +21,9 @@ def python(script: str) -> ProcessResult:
             to a script file (used if the value is only a path to an existing file).
     
     Returns:
-        ProcessResult with:
-            exit_code: Exit code of Python process.
-            stdout: Standard output (up to 3000 chars; see stdout_file if longer).
-            stderr: Standard error output (up to 3000 chars; see stderr_file if longer).
-            stdout_file: Absolute path to temp file with full stdout if > 3000 chars.
-            stderr_file: Absolute path to temp file with full stderr if > 3000 chars.
-    
+        The exit code and full captured stdout and stderr. Only the MCP tool
+        response spills oversized streams to disk.
+
     Raises:
         PythonError: If Python binary cannot be launched.
     """
@@ -58,7 +55,7 @@ class PythonTool(ToolDefinition):
             result = python(args['script'])
         except PythonError as exc:
             return ToolResult.failure(str(exc))
-        return ToolResult.ok(ItemPayload(pack_process_result(result, ctx)))
+        return ToolResult.ok(ItemPayload(pack_process_result(result, ctx, max_stream_chars=_MAX_STREAM_CHARS)))
 
 def register_python_tool(registry: ToolRegistry, functions: FunctionRegistry) -> None:
     registry.register(PythonTool())

@@ -1,4 +1,4 @@
-- IR qualifizierungen reduzieren
+- IR qualifizierungen reduzieren -> müsste Resident korrigieren
 - Rendernamen ändern
 	- tests heißen wie das modul das sie einbindet plus test postfix
 
