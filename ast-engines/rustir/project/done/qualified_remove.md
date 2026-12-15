@@ -8579,3 +8579,1500 @@ Der Fehler lag in meiner Pfadauflösung: Sie verwarf `candle_core::DType`, wenn 
 Das ist korrigiert. Der CLI-Regressionstest prüft genau den Fall: In derselben Datei stehen `use crate::a::DType;` und eine Verwendung von `candle_core::DType`. Auch ohne Cargo-Metadaten melden `parse` und `render` den Konflikt in `name-conflicts.yaml` und brechen mit Exit-Code `1` ab.
 
 Die Tests sind laut deinem Lauf grün. Resident wurde nicht erneut gerendert; dein vorhandener Report blieb unverändert.
+
+Weitere Einträge tauchen nicht auf `ResourceState::Ready`/`InitRequest::Loading` `CpuError::Backoff`/`InitRequest::Backoff` `IndexError::Unsupported`/`Mode::Unsupported`. Sind das Enums oder warum? Warum werden Enum Kollisionen nicht erkannt?
+Result Stats: id=287484984, total: 104355, in: 322, out: 311, reason: 41, read: 103722, total: 0
+Thinking:
+**Inspecting resident declarations**
+Thinking Meta: {"type":"reasoning","id":"rs_0c84fbea6ea262c7016b21a8b26cb087d2a3fe642ffb290d2e","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrIai2p-heiSpQAJzKqjPTnCoSFKUeYxKf6c4s4PFYygjHwnTmkmOo9TF_BsqfrTqX0uvpsjI3x8u4ggE1GYZ0ViHBdifTC7bOgjzBPfuAE4-FSYjh4LSQovO1JP3jJczA0RsVv43GDlfM4SZjHdY4JFwjfIH9Ki3j-nJv0AglWakpD16VlLKRCSIn9hICpJSuxzEm3YDSRgAXiCpixduGOUudFNkXtrXRpnEftbDucVWTrrZ6VKbeGa9xpTUztJH7wTNWmCRNaEfiaVk_MW3ACE-3Wh_LKdnQOTZkxzdXk3-KCpWwpJj80WbRsHfN2wKLaggX1bhntYMrHj5D803_Tdg1N2V1VSct0knUiH06RhvpqXQ1zVC8jW1Cf9Llj1hVRo9dtAu8SoGKfruBPwS-mwjLfFSaAnRa9jpy2MqchwHlyDer7AXOjAhCnNCvZoSYRS7c-abZ6iJ7c0TWdJgQ7PbHSM8e8cX2qaSAY6X-yq-xLaP91LQuBwBG1nw6ki2oO6L8m_980qXg6O5MOioVHOg0v8nCPxFkx-dVH__2hXjjKTxdJ608yxwRQO0SzzN4Xweav_Y-ryARkVOBkg35SLKl7OPbYAebx667qTCWoo3qMxHH8rbyo6K_PzH8ZJ7VQFsTF80bvBcn1Wt1yZZDRA-0D0SXG2RDEKeHzExn2J6YiXexxbCQbobmuwh2fAwQx3Uswek8C2iYePDTchxYrpkP96hOO-PrDLaZUeDIhx6ukmArDwK_3UCHnyCgNqUae3Ka3BWLH_lKDLwOIJs8cWAUUhHBWs5WwKprh9-HY3fW8tEmv8VqbuvBYZsdxOjoNsuB_B6mPmOGLHXvKcY0_s-JOwofRmJlPeyVsCJhNkmbXOXSPx3PEX0hMCgBo6YWouXZCLpDeC8LFXmPg20E10Df4inrxWT9fJtJCXW8PzfBZIMsmwJyOJxF60aNQ8l8t6zNHf9nSUFpL7j91erqcaht8gjiBacIBCjrWnE7SozYWXIkt9m4hVt86xJ80o0UeA2Dr06FvqsG8cX-6tLXsip1jh-P-2QA-8kEEwCD--YeiomW8DSxva01XUzqtBMSPIHo6jxfhx3vNjPdAIXu0k1W1IgdwKdW-OXT7pGurW9iLlDlAlmp8MAQo06OaJ6q9SaJqMw5om_SbgNi5CHASZGm-TRNf-vQ5IOb8WgOzJl_AFotTL9RYRF3tkIWdXgIxXfG7WHB7vgzV7gQcFMZzsx9PpVaVDTJ1ea6IzppIqf6sOxovBKrJtyy34hKiOicigNcM9wd5VmGURcaR6ESoxBMZTe8laAGjWIuOnoPSqw3LG37gvMregTk5IkvOa7w1gf2u4FHJlUlcIZys6QxhxChMo959A80qhs3gqVlL104m3p-hxeWNQ4Fq-thwG3sWZs4lDJD6V4QdGqenctDnZIzh65kENb1Hn284l4-Mq5oeW5ZRV87Qz_p8kYvaCYYzGeop7vO4jFeMCBZsY3KIOqLYB_g0UE_9BW4WeAtxI3woHms8bFHM6WdmmlURStqet_qAOA-GwTTQ0Yx6h6OWRI0tN-IE_rpquc5-tKAm7Sc_ynEWXRbiVBSwI3maEqzzse88SryPzCq7rWOBwCQp7y59EqOZesfYSeBN1GNdOAxs1G4epoFWf74sm8p5MSEgJ4x0GfXxV5flz7jqcglmxr8IOhJIaXa3mCOnNbS9UHESGiS2wkOPdGt4GSfLSof4x1zau2MMWtVMri78UDoQzQmjiCkkC1MpU0fnxwPBTUcEOPQBU4bKMcY5moURCglcoz8mdME4kUN4B09hYD7FsJ6OnrXqCJR62zqMqe1zkkKdN3hF7zUZ63iWOk99Jl_t3G3BgaCXASnaOkU-cIzV-DRN7TbWOJwjJx_2GKYlIV-Vle0TBfOw_zVlVm7Lp8YBdjjZyEmaQOCtBi-Udp8St6lwH-Ll3WC-NUVEdsCo58XvIBXKhHcJ3jXHMCBRHiFOnQE5ByJiMyu2PhrTUlZvd5NtCWK2DlkK83Ek0K3xSsFw80uS_vQ6zJqPg5bbGSc-kif5IrP_n1RCDItoLw-y1kIia34KXQWRf3aPE2BQhj0YyCVqehxjGrrrvsn-MxGDJ7bt9AfZP4iRX4vSsFTygvf_6Ic0mgbTzXRT9VqBh5Mitpuh4S-fGDCjG2tQUPKuM9-514wVfJEzo44xbnOxYfkoF6aX2XkhPb5nvpIz0sYr1FFaCemmIUVf14hjly5vtZKpQ3vlcWRqehjIRGBw-_A3rwSFYOgf8ExNBcdx0NV0GmI5kHzHLSX6Pe8vXX8g7wunoFeftWtmIzWnMmq0BIhfixasLtAAE_Lrr9pICiDH_dwYbNNIQ1FtSdrhmI8hUKl4AwuFETrIBOzsn4dYiXAUEVaZVIhaaqIFyVzjaB7sEr3678r7i7BWPfK-HLfFlmZ8PNI1LsS-uDPCVXPT1GS0rmYlkpF714KAlPdCaGUM8GoKBCul8kL3UuWd3CULBg9Pm-rZ4sR-LZYn1wdhd4QVm_2n8LvJy1LZKqGF6DW9nVj9BdWctMuVfskLceIaFj8Jm2NABgTYkFqNY-LTCG9p394NWW8qW9tL4pVKSKj_iBErQNsG_a1Lqgw9J1ziVg3VYCboV1AIvhPTh-5isJ6TcRKVJQE9um-z7tKXIX57p6PwT9MxjJinV2ks5owfNNIuT24g5_89T7cuUmDPvwGjOZbKwJC1L48vBUopdq9-P9nHLJ9Bvp1MFN_zwYQmk7wKxr3DvjfCdqgakFc5gXRjPzhDTqftZQ6fsFQfzjinIwO9UHhE3sFXkrxSSYfTUPD7p2G0X-g4ixKSnftwoj2RZKHtkxc33sNPrF-TfE2LrxXuwBaEXq-uJt5I_ONY6Xr9b_gsZkdxYKfovUeQULNvFl-oAJ-OCGeTZaRIPv1fTfWykjRBMUQX0BqmYqwVk316sZYcWNjhAtH-D9TnhFNsG55bJne0710FljdIV0UsVlBKjwF1cyaJIu5jVCuHUBAWYfcruBaWzyKJ63SBE3_29TZZ8u4uHOAUgJa_H972Jhn9CpPM5_YjN7nGdy16-Luupl7kQsYk4roASmyFzencN3aLZgtlvl4Yz6ykvoUaAAQshzR2JGayal4mDq62PLIPnDinIM_ZVqCGOQ0Bo6T4rnz0H3RE-WnPWYx4XCEVD9GAC1BlfteTy8x777CN70zzvuoFHllU3bLwOYQkfOFCnxanJ_ovgdDWVtPIwyF21LyybmI_gatiG0m0xd1JHDUlSfRw2lq8FDC9BhCmXRaA0IeVxjpEOUv9nVRG6zV-EvhemA8fMwpPgdgB3SoxI8lIomx735qs0bkm5g3kZVa83VeACCuQrHF7NuTDVAZwpjvA5nU4PHb1lDXAQqkH5TZ12Q5Df6e9fX7PiwN46yJALvvt4SfnSmgNjCQb6gbjQ-VAfjSgNsZWmYaDqcknT6L-wkHox4kBkIw63ky12EwhiPrDb4duxwXV0B0nfe28fLdJPtC8Xb_kuSMdXg38hTkR_v1KNoV0EZAI3NcrbuNVVxX3NG_N5Ab1cf9Yll2LRruDzQOiCg6KonCTAqJ06fKBW7rb2ga2Y_qy_Yz1sl42EcOvDnjDT6zj0PbbE5b2V3AVyKmyfE4AmUUqhzInRqptWCFeXdQ4LJN1LlvDkCvw7oesY8_Q9Uw0MCgsRpshqUSpBh0HKMpzXn4esNkLcyJT4defef4L90-ylI-f5U2DqqwNoHtKYWMhlAiBrgsk7bAQzy4EhrQVfDjSVzkrwEPzlm6AtKtvbV03VAo1afOJ6yykaLs38tB3q8UqvIt9xvXdRT2PNCE_eTFqgVXJpwnG6urduHLNTVgq03ZP19G1MEczjeHgBbc4cLbbHOMeOY4ycJCizpvcjm-HaBvenkwKXm9iKL91eho9xQWXLHmLv3bOLvPyKvIF8Dji7hgf88dfR-vUIwEkoAHZ3wOw9LMWpAXfcF8GOXwzNoYBdPzzoaZCXU9gywQXLsZaMwYbOpEHOFXxHbIgKR30PAZLBN_8yj-oIifZO0d95dMdw3EMT636CAPDoFy7PdC0hQX8nNPFByBXyN8ZgoP_D0cs0Rcw5EknkE4XEsmPNv1ygWg63Pn4N4h1K04ie9wDxhqDA9BQ671piaQ05sNE31jiTWZ9C8ryIs47P-7DABckmaUNI-BoJdQ-L0zzJb-d4PUU5h_kD9vp7UQyc5KOAH0urwEqyniCJ5zox7IPGtNU6JThtCmepnMvHc6AsS3qHMZNu308x1EgoH4HKF3BtmdMrLEcE14Oz-HPSTWxt8SsOheG4Dy7aoNJXHLMwVo3vyTU1PkUKf2FO1KEIfkPJOy-syQW7Iz3lot6QIH4ynSTMWlbtBlkQSM5yjGoiCLCg-bKA5KkX-0vEToOFAPMSG4y60JXAcIdbslbh0hhdjwYbSM0Yskan0_Es9KuV6ZtKSkqYfASwgi0wAP1zp9PUyRylL7j5yf1_4PQyD1CTgOw-R3jzzFIaJVUsFHEFP8ObgtoIH_sSCHuYN0P46U-J7Hl0RYdm91kKSa7KvHNKXKPORFu6TDhh1VidUF-5SvD-cCdY_U33SCU9TUyTmJUA-FIwp72DLlUhGpMp1qWulGf-J_Sq2_-LoFTNibZWunkl4h_clp3t-u1Hn-1HXlSTwb94ag6sqkRgO1tMoE4dD5qJZW0g1lKvUwVsSlm6s5KQ1fNtM="}
+Tool:
+```yaml
+id: call_71bb441f59634dd396e8133e36bffeb3
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/rag/resident/src
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/testrag/src
+    pattern: enum (ResourceState|InitRequest|CpuError|IndexError|Mode)\b|\b(ResourceState::Ready|InitRequest::Loading|CpuError::Backoff|InitRequest::Backoff|IndexError::Unsupported|Mode::Unsupported)\b
+    file_include_mask:
+    - '*.rs'
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    - .git
+    limit: 40
+    intent: retrieve_context
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/collect.rs
+    ids:
+    - describe
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/external.rs
+    ids:
+    - impl_ExternalObjects____.associated_type
+    - associated_prefix_len
+  reason: "Ich prüfe, ob die genannten Namen tatsächlich Enum-Varianten sind und welche davon RustIR überhaupt als eigene Objekte in die Kollisionsprüfung aufnimmt."
+```
+/call call_71bb441f59634dd396e8133e36bffeb3
+ToolResult:
+```yaml
+id: call_71bb441f59634dd396e8133e36bffeb3
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/rag/resident/src
+      - /home/user/xyan/xy.ai.workbench/ast-engines/rustir/testrag/src
+      matches:
+      - path: a/resource_state.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: ResourceState
+          matches:
+          - "pub(crate) enum ResourceState {"
+      - path: b/index_error.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: IndexError
+          matches:
+          - "pub(crate) enum IndexError {"
+      - path: c/cpu_error.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: CpuError
+          matches:
+          - "pub(crate) enum CpuError {"
+      - path: c/impl_fmt_display_for_index_error.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: qB1pHY|GzZ1VK
+          matches:
+          - use crate::b::index_error::IndexError::Unsupported;
+      - path: d/impl_fmt_display_for_cpu_error.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: fpg4O9|I4PbSN
+          matches:
+          - use crate::c::cpu_error::CpuError::Backoff;
+      - path: d/index.rs
+        notice: 5 additional matches hidden
+        nodes:
+        - id: ARIyT7|Cg1eyp
+          matches:
+          - use crate::b::index_error::IndexError::Unsupported;
+      - path: d/test/impl_stamp_signal_observer/defaults_are_unsupported.rs
+        notice: 8 additional matches hidden
+        nodes:
+        - id: defaults_are_unsupported
+          matches:
+          - IndexError::Unsupported(AccessMethod::Centroid)
+          - "assert_eq!(idx.root().unwrap_err(), IndexError::Unsupported(AccessMethod::Subtree));"
+      - path: e/fetch_ranges.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: ARIyT7|YoIIBq
+          matches:
+          - use crate::b::index_error::IndexError::Unsupported;
+      - path: e/impl_load_ticket_run.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: qTUOH6|kDrIkn
+          matches:
+          - use crate::a::resource_state::ResourceState::Ready;
+      - path: e/init_request.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: InitRequest
+          matches:
+          - "pub(crate) enum InitRequest<H> {"
+      - path: e/impl_resource_registry_evict_expired/impl_resource_registry_evict_expired.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: ezsy09|xNHssb
+          matches:
+          - use crate::a::resource_state::ResourceState::Ready;
+      - path: f/impl_resource_registry_request_init/impl_resource_registry_request_init.rs
+        notice: 5 additional matches hidden
+        nodes:
+        - id: impl_ResourceRegistry_H_.request_init
+          matches:
+          - "ResourceState::Ready => {"
+      - path: f/test/impl_reference_index_len/optional_methods_unsupported.rs
+        notice: 8 additional matches hidden
+        nodes:
+        - id: optional_methods_unsupported
+          matches:
+          - "assert_eq!(ix.summary(NodeId(0)).unwrap_err(), IndexError::Unsupported(AccessMethod::Centroid));"
+          - "assert_eq!(ix.children(NodeId(0)).unwrap_err(), IndexError::Unsupported(AccessMethod::Subtree));"
+      - path: g/acquire.rs
+        notice: 3 additional matches hidden
+        nodes:
+        - id: j1JxIy|EMBXQE
+          matches:
+          - use crate::e::init_request::InitRequest::Loading;
+      - path: g/impl_resource_registry_is_loaded.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: 8zA86C|KTNhOO
+          matches:
+          - use crate::a::resource_state::ResourceState::Ready;
+      - path: g/impl_load_manager_touch_segment/test/impl_load_manager_touch_segment/impl_index_for_mock_index_load.rs
+        notice: 3 additional matches hidden
+        nodes:
+        - id: impl_Index_for_MockIndexLoad.summary
+          matches:
+          - "Mode::Unsupported => Err(IndexError::Unsupported(Centroid)),"
+      - path: g/impl_load_manager_touch_segment/test/impl_load_manager_touch_segment/mode.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: Mode
+          matches:
+          - "pub(crate) enum Mode {"
+      - path: g/impl_load_manager_touch_segment/test/impl_load_manager_touch_segment/unsupported_index_error_is_passed_through.rs
+        notice: 3 additional matches hidden
+        nodes:
+        - id: JQAXtv|MVXaqL
+          matches:
+          - use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode::Unsupported;
+      - path: g/test/impl_resource_registry_is_loaded/concurrent_requests_yield_exactly_one_started.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: ZHOoPO|RiRgPt
+          matches:
+          - use crate::e::init_request::InitRequest::Loading;
+      - path: g/test/impl_resource_registry_is_loaded/failed_load_enters_backoff_and_retries_after_expiry.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: CqehWB|oXc4fu
+          matches:
+          - use crate::e::init_request::InitRequest::Backoff;
+      - path: g/test/impl_resource_registry_is_loaded/first_request_starts_and_run_makes_ready.rs
+        notice: 3 additional matches hidden
+        nodes:
+        - id: first_request_starts_and_run_makes_ready
+          matches:
+          - "assert!(matches!(registry.request_init(\"m\", 2, now), InitRequest::Loading));"
+      - path: g/test/impl_resource_registry_is_loaded/report_failure_enters_backoff_and_keeps_leases_valid.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: QYXhxK|pjddo2
+          matches:
+          - use crate::e::init_request::InitRequest::Backoff;
+      - path: g/test/impl_resource_registry_is_loaded/slow_loader_does_not_block_other_resources.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: slow_loader_does_not_block_other_resources
+          matches:
+          - "assert!(matches!(registry.request_init(\"slow\", 2, now), InitRequest::Loading));"
+      - path: i/impl_feed_step_for_arc/impl_feed_step_for_arc.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: ou7LAI|ye6SS7
+          matches:
+          - use crate::a::resource_state::ResourceState::Ready;
+      - path: i/impl_feed_step_for_arc/a/impl_subengine_loop_run_iteration/c/impl_subengine_loop_process_queue/a/impl_subengine_loop_serve_key/impl_subengine_loop_serve_key.rs
+        notice: 3 additional matches hidden
+        nodes:
+        - id: ZCCx6E|j6gc4Q
+          matches:
+          - use crate::e::init_request::InitRequest::Backoff;
+      - path: k/impl_subengine_for_cpu_subengine/impl_subengine_for_cpu_subengine.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: vNUM5N|ODSLEf
+          matches:
+          - use crate::a::resource_state::ResourceState::Ready;
+      - path: m/impl_device_transfer_load_segment/test/impl_device_transfer_load_segment/impl_index_for_mem_source.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: ARIyT7|XihGXf
+          matches:
+          - use crate::b::index_error::IndexError::Unsupported;
+      - path: m/impl_task_planner_for_planner/a/impl_planner_plan_task/a/with_model/a/test/impl_model_id_new/error_display_texts_cpu.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: error_display_textsCpu
+          matches:
+          - "CpuError::Backoff { until : Instant::now() } .to_string(), \"Ressource im Backoff\""
+      - path: q/impl_subengine_for_gpu_subengine/impl_subengine_for_gpu_subengine.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: vNUM5N|6yN8Hm
+          matches:
+          - use crate::a::resource_state::ResourceState::Ready;
+      - path: s/impl_batch_runner_for_gpu_encode_runner/impl_batch_runner_for_gpu_encode_runner.rs
+        notice: 3 additional matches hidden
+        nodes:
+        - id: Ff2fkU|oPVyps
+          matches:
+          - use crate::e::init_request::InitRequest::Backoff;
+      - path: s/impl_resident_open/a/impl_resident_core_open/b/impl_index_store_open/a/impl_index_store_header_for/a/impl_tokenizer_fingerprint_from_loaded/a/test/impl_tokenizer_fingerprint_new/impl_mock_index_index_new.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: ARIyT7|aK8MTs
+          matches:
+          - use crate::b::index_error::IndexError::Unsupported;
+      - path: s/impl_resident_open/a/impl_resident_core_open/b/impl_index_store_open/a/impl_index_store_header_for/a/impl_tokenizer_fingerprint_from_loaded/a/test/impl_tokenizer_fingerprint_new/index_contract_basics.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: index_contract_basics
+          matches:
+          - "assert!(matches!(s.root(), Err(IndexError::Unsupported(AccessMethod::Subtree))));"
+      - path: s/impl_resident_open/a/impl_resident_core_open/c/cpu_handle_factory/b/test/impl_cpu_subengine_config_new/failed_loads_report_the_cause_and_then_back_off.rs
+        notice: 3 additional matches hidden
+        nodes:
+        - id: failed_loads_report_the_cause_and_then_back_off
+          matches:
+          - "assert!(matches!(ctx.encoder(& model), Err(CpuError::Backoff { .. })));"
+      - path: s/impl_resident_open/a/impl_resident_core_open/c/cpu_handle_factory/b/test/impl_cpu_subengine_config_new/impl_index_for_mock_index_cpu.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: ARIyT7|pMqUxe
+          matches:
+          - use crate::b::index_error::IndexError::Unsupported;
+      - path: s/impl_resource_loader_for_gpu_lane_loader/impl_resource_loader_for_gpu_lane_loader.rs
+        notice: 3 additional matches hidden
+        nodes:
+        - id: 6JQBUn|5Hio3H
+          matches:
+          - use crate::e::init_request::InitRequest::Backoff;
+      - path: s/impl_resource_loader_for_gpu_lane_loader/b/impl_gpu_subengine_build_lane_resource/test/impl_gpu_subengine_build_lane_resource/a_failed_load_reports_the_cause_and_backs_off.rs
+        notice: 1 additional matches hidden
+        nodes:
+        - id: a_failed_load_reports_the_cause_and_backs_off
+          matches:
+          - "matches!(rig.sub.request_model(& m, 2, now).unwrap(), InitRequest::Backoff { .."
+      - path: s/impl_resource_loader_for_gpu_lane_loader/b/impl_gpu_subengine_build_lane_resource/test/impl_gpu_subengine_build_lane_resource/models_are_loaded_lazily_and_only_once.rs
+        notice: 3 additional matches hidden
+        nodes:
+        - id: models_are_loaded_lazily_and_only_once
+          matches:
+          - "assert!(matches!(rig.sub.request_model(& m, 2, now).unwrap(), InitRequest::Loading));"
+      - path: s/impl_resource_loader_for_gpu_lane_loader/b/impl_gpu_subengine_build_lane_resource/test/impl_gpu_subengine_build_lane_resource/started_subengine.rs
+        notice: 3 additional matches hidden
+        nodes:
+        - id: sKDoly|xg7GUF
+          matches:
+          - use crate::e::init_request::InitRequest::Backoff;
+      warnings:
+      - "Limit of 40 matches reached (total 120); narrow pattern, directory or the file/dir masks, or raise limit (max 50)."
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/collect.rs
+      nodes:
+      - id: describe
+        type: ItemFn
+        code: |
+          pub fn describe(item: &Item) -> Option<(String, ObjectKind)> {
+              let (ident, kind) = match item {
+                  Item::Struct(i) => (&i.ident, ObjectKind::Struct),
+                  Item::Enum(i) => (&i.ident, ObjectKind::Enum),
+                  Item::Union(i) => (&i.ident, ObjectKind::Union),
+                  Item::Trait(i) => (&i.ident, ObjectKind::Trait),
+                  Item::Type(i) => (&i.ident, ObjectKind::TypeAlias),
+                  Item::Fn(i) => (&i.sig.ident, ObjectKind::Function),
+                  Item::Const(i) => (&i.ident, ObjectKind::Const),
+                  Item::Static(i) => (&i.ident, ObjectKind::Static),
+                  Item::Macro(i) => (i.ident.as_ref()?, ObjectKind::Macro),
+                  _ => return None,
+              };
+              let name = ident.to_string();
+              (name != "_").then_some((name, kind))
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rustir/src/parser/external.rs
+      nodes:
+      - id: impl_ExternalObjects____.associated_type
+        type: ImplItemFn
+        code: |2
+              fn associated_type(&mut self, path: &Path, qself: Option<&syn::QSelf>) {
+                  if let Some(qself) = qself {
+                      self.record_type(path, qself.position);
+                  } else if let Some(prefix_len) = associated_prefix_len(path) {
+                      self.record_type(path, prefix_len);
+                  }
+              }
+      - id: associated_prefix_len
+        type: ItemFn
+        code: |
+          fn associated_prefix_len(path: &Path) -> Option<usize> {
+              let prefix_len = path.segments.len().checked_sub(1)?;
+              let owner = path.segments.iter().nth(prefix_len.checked_sub(1)?)?;
+              let name = owner.ident.to_string();
+              name.trim_start_matches("r#").starts_with(char::is_uppercase).then_some(prefix_len)
+          }
+```
+Result Stats: id=605655292, total: 107775, in: 3413, out: 365, reason: 64, read: 103997, total: 0
+Thinking:
+**Verifying enum imports**
+Thinking Meta: {"type":"reasoning","id":"rs_0c84fbea6ea262c7016b21a8d8428487d2be631d88831f5341","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrIajffLXpszXo8rchTRrfOQc_syXaezHEFfnhWXGPdF2mEPbsJMZRaOe7bgxQ0vDrpXQFj7MkjQzqXf8a4A77SOMLB_BAqQ3hjIrks02bRlROkfQGeqIwMjlfdm-WeSWCyFdqLbCJ123nFaJfk8U67Xgz8zOo62ySFeYQZS9MCu3tbX-csjqjKZHW3vmzYY9ZDLwMdgcP4ER-de-fvR-YIU3gAom7nr0nXVHuR8bzOqyML4UlF-X3H0Ht34eXRRqp0sBZnW3ySrJEU2SFUcztnWgr4yTWl6r12Gc2CYuN82p0Ab_A32l7SkrhCONxtKpcVR1wvAWjqbmkHiNO6ZV4yygyxKJTGLvpRG5DOdlUO_03ei_XeJwWM-jNj30FxuroRVXOeDi2FqLfaRejgOCuZeD9KmbKceeg72EfsJ0xZT0tYKUm8TwlZgUb-rvas0ap79YtlFBI3ZLu0POaUOsxDmn7TH5g9enBeXHTpwtBVJafUaCmz56_aT4nbdSsGy9Mq5Frl3hClaFso2g8IJ5QvDMTBqvvgXnr2xKL6EYrLKwW2m6ZKBzvZC60S7RDNDsyB_QSakrCjYJFMmbrTg2cm3xwDx_HiISUOl4zmCXxvzQ0ole3845wEiRqnLxHK30x0occMp1FiWyB_3MrtpkEVxqDmJ3yYjrbUdDvHqlXEuUQzo6xFUelJKSaPUWNfs8rqXPm3g4Q8OSulJaXiP9lutmAVeWF1EbadhMJyDFZq96si2Act3x8Gjx7FqWlAHylkZ1bGrxheEE-6uxa-m8YP-JFr5vwlXNUQWVLa-42XRPUCl4No06313XvZD8rj9pobaLb1v2gz1-JYU1OZQoM2BoB4zXDNCNTxMsY4nwVN1cbI0ZZimXjkRlBG8xdaSF6I3EgWjHrifwHHZiZy2v_G-eL35_OswuWNuDuocLsy3Tqw6L1ga5XhUGmvDkNS--Ou74XUuFte_NS-6XP_WlZJPLg-Jbs6P4RRswZKctmIjTv5IUMebt8RDya0t2o4VSioRj1FhKoAECL2cxc4dGsQ45lczDPXEIBqHywe2d9q9UCME7Xtj6ik34BHDOo9X8nZmWXVnK_TsU44m6zRgjnan5Fglzt8NDadTzHdLL3qApwPugx4c9HwpRT5St3x32dx8mM58AjMXVvy1pC23fbhZNIjpJcCNMs4snNXrZNFaFGxRvA_L6-4r8Lr93FeI1xljon6UZdu9TyakCX9AMxaCmG9eumDSxLALU7-ByyqhnlQ9QtlL_N4hv2DZH_llyzIs9pf4fzVDqyi7uprLlnAHGSDU4S0Zuzwd5L-qRXPwq0QHf2gyqe_UKg-IRxgcOk7eDPTzQGJSzCrA8_3bGdTyuMHjM5UOPoVumV3nxsO66NZp0BRZ0ryPy-4yZJN7uR_Ge8dNVj2IxYkj2CQNxWx2r9SFS4TLzPggQ_jKbBx9P9f7AJU1hVRxPSplkC4iWdHcbhvt6mxwYFIcACGiXtBOwfAwp04Fdt6LpvGI6PShTp5R0ejN5LaWLJn6wCVv8e85laUW9XY1zO2b9vKu6l_Ap5haaFr9F_IEZ_xzhhJY_9sJWsnXB_JA_HrIhok1gQUolRzpy2ha_SNCexGYfPnehYU1KFqSN6LJF424ZNhMiiaQp72oZeB7CgKmwvP1KmLiox7aEvfH7UgBETjJHz15DlePLamlHt6pK-fck8675jbprAgEqPFZrS5NOddk-ybDRn0rSho6ggd6RnowHYwc0eeH0YTHsmJQLB5vn-a41y2ZhPLKO3yyYsqv82yGWvR9cK0PS7Tu_wg7_whYDfQSxd9nSeHItkjBs8Lz9nBBwl5h7v11y48nAVY9T-Vj3Nc-rLJ8L1kIm9HVgIRrAlHSp0UUzU0tW3kDeHdkFkP72k4hH2xjQnMHMy02giA_M2f-uLpq9TlSaaH64wdgNuswss_hYmHiTyEUm69NwgMQaOLqUhXW4Ik6EBOrZ1_qqB4ZAJXAkAsLf9zZU8xza72DujN8s2EOX4r5o2DWaZa6-FJAcGmbOAvBln7nZFxmTuWbz5x2U_9zUEt7lseBj3dUDzH0yXPw3v5UzhhthV4F-pLQ8J59yk3JHAsp2U1bmB-jGJGXKowOIl-EjIXLEmOSAXH8pEE6XjVaYiwobfRlY0SJROVEUMYHqLXAotVzQekQNUqOzWO519H_tK5i6-dtWlGvAli9QDPVEB97lK-pfrWGjKM67s3oUsfNd2EkxHUrCmIQasyt5YXO_rreL62jqRqSNrg1WjA2e-Q1prgyp5okhcELvgrWkNKRGVsPErWCfQui0xeLcGhw0UB4RswzikT31QT6Tijr6hYfeITVx7HbY1QTY9VU3vwm_t1HH4TKI84rG8_efF3NDBMBEf0uzgdT2KyLqcsIYDUBlCE2DMXV4p6YXnY6yiLTr6nV8X91gL7id0MrGLYvQeS4mwcQKHQVYeqH2bscLCdK99Yr_yJyoeR3L9GnWJwnKovrkFM-39DM85yDghMRyUcuX3Ja6aWAlJIwQUkIfVjd0wnFXYGBIAcY2dCaWRWz27Rr9OXq2yvvjFG7tPCzwc-RiNCngfAmlrGpuNEXY6uvhAZ1C32fmiDpg6FFKPdsJdqo7Qp9ItHJNIGwusuAJ2N0hw_YR1FIn5mpcQrgQFcvIOUDaGKeJAYkemmg4r9Qpq1m7heE5T2cMlyKOCOi7Ck46UfSoxNhOUmxXedKsUkwGfPfgpQ9goUiksgrM8hcu8fox7T5vGOOg0FY01-2LDCaAPDf3tJNHkF1HsE3cMQp3_TerfQBKSjBaLOZIAMBL5gTYcfhSmtensk-6nAjxIkd_RaqriBbAvJBujN-tR5XboGV1u4dmj5fSjU4LojO6JdoUNdkUhYt4la89XjoeroITzdtFfK9RwzFhZIrSNAVKRLr1gZ6JvLB_xXf6IvBu1qWCu_EM1BFJsCDuX81H61aaB7qNLlzdyJSlldTytK_L3Q84kppbhuA1BJ9AVo6wBfM3U5iSoc9zFey1llyxGmOgC0ALszt8ylbGN66TtOR0tEWjfe4SP4Z4QRc4MjHTQAOUZ-k6xjiogzACNZts4ALXnfFtg5CpEujh-1Ymfd-9DO0NA8rrfizzaFvXa3_owA3LRzVowmBla9yFz3ie30CrgdBWYtlW5oxEaVTS-Sd4t1z9rHxEywgjKGcW1z9NVl0xd8cPYQM0qwhCDADBmQjMmzUl8_haFHoluH2-r5RmWI-OG9o8P5h0d2PCfyoAlSlc-tgPHisK2N8nlIliOBwYq0sLcs0flMIMUV7EMFwT4DhchlFsJteU8W9ccL5ErRQbdimjcxsGc099_KGwtcBSOeVEFe_dbuvKr5uaTeDIJRHKtqjyKMFISlUOjc8wo4altHkoPgT_Bw6snR5N1cfYHzUperM1j5IIOVqwL2vgyF9jn4bVIg_aO6RrvTUt8fiCcMUDO5z4BzctzFkXYk2hmWO7LjNJCY_9enUZphvjeXuPVwJT2NpPn5Fqn35APka9Hi_cpSLsNU2UicFq1SiQC7zN1Pxl-CtNojwdF26IVazwcgjto0ETbe2oFvUQosSs1w6QPVehztfXru3PWPUkzjlif2WZIDaZANe97lAWva-WzXXycsEo7kZwlHgUtyCZ-WBFmyHOxR2PFvSwGrhLLiB_di-cxmSGCgGQxiPleANhzKPaVXw4M6WpUZW-cEdiaD3Ji1YTsPEdGalURm35XqvW_T7ixPkOby0k1k1U4eIngk-j_Xle2weX5vfV1WYXKm8F_3Nk28x63Q9EAzOWcBi9jIjL0sQ2gUwbc6Pl6SdKKHlXUJ7r3w-j7lckYaiOIYLC9qbR8tcLh-XLBkNKZn7R5Nty4TzH6WxQPf3ORBzBIUIxZDLqlDZPofhsfZD6qSl3EFNGdiIrCAHs8RZVc5MHlHVmEK_zWxxEOK_W0Swfeh6_4lM2oyaOTO-I974F_mUVsWzKa5Bw7FKF9yZDzNQyfKK_7evoOyFlS-NQoRgGUmJ-eMMy7HLBEe19LhIQtHE7dDeyBjhPFsmQqTEvvfxktlDkqAHxO97e9UqBZgnkTjY0opK3wLrHKgW4TJMpF8fOFbG56drgX1dYIRJkFP3iOkESkX5xN5YGGLz8IgA7y6I7EhQIK3bAx_J7jbRT46bDxg5pxsutUnx1m_R5S1Jto8_OXYmU7DGnrpsE61ViUVYCuvnaqYHEsxysviNm66urqL_frqNMVyCJ7meIIeebQYndZHHiGu3SuHFadWnRSyQTLxFnt2UiDCi8uNTDTUtL-bGMxsSGgpW7iOv9kMYhlMm9Dai455BoDJ1WOZ4J2q6oTEiUq4gv_ezTnW_zVQxF_-N4Da6LXf3CsxpOTIT6UWlKJ7Vu6DC-BbuJpvvnfcyuvD5zZUAicQTEaO-qBIeIzAj_TEu4s7cbIiKUBx8BXdzsCKofxBeYIvS4bQ_a5AhHkR_vXgIyThx7R7adv_Ev0FTn4VoMbaenks7bHyy22rggWDSSXIWLkPYgnZ0agE1AaPHxUZX_lF7cN5bFgfTXePqdI29pD6JJLQ_YkWnFOi_gZU7qIX1NTZcxGRCBNJnfoQl3_JteDSw9IVlPapKW5lKRQh-rMG7OAtn4XdRnHdFBorCLzQZrlrzx6RY4yWaALIuRlF96YEru2YgnFEHxvvNB5mCunA8p8GQNytU4nXFgaKD4rqqIG68JCwy2PaG1_YZs0eRkFb4nY4KL2O7zKRs_TiGn0CUP8zWHqKrxoVT6_SWO13dSWMXiJFarNtMXkq9mJ96MwgkUiLVY3paZEgc35ikcPcGemO7ZMmSoOvBBK8mZb-q3ExvS7B8pth5u_1Lyfsi5RJ7lcjMb-ElCXuqmHUIS1Q8D6PYCubQblRlfHQsz7IBh_Ks0e7v1nfthtMpOakmQ1CuQBygXCxpasqJBcEoib8-bncr5IRBVmLdVa451yZaD3nDdBBGe0Ry50SLuK2u-7O26Px4yr-ApE"}
+Tool:
+```yaml
+id: call_0df550f701354478a1eb4b264a453a53
+tool: ast_retrieve
+arguments:
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/rag/resident/src/a/resource_state.rs
+    ids:
+    - ResourceState
+  - path: /home/user/xyan/xy.ai.workbench/rag/resident/src/e/init_request.rs
+    ids:
+    - InitRequest
+  - path: /home/user/xyan/xy.ai.workbench/rag/resident/src/c/cpu_error.rs
+    ids:
+    - CpuError
+  - path: /home/user/xyan/xy.ai.workbench/rag/resident/src/b/index_error.rs
+    ids:
+    - IndexError
+  - path: /home/user/xyan/xy.ai.workbench/rag/resident/src/g/impl_load_manager_touch_segment/test/impl_load_manager_touch_segment/mode.rs
+    ids:
+    - Mode
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/rag/resident/src
+    pattern: use .*::(Ready|Loading|Backoff|Unsupported);
+    file_include_mask:
+    - impl_resource_registry_request_init.rs
+    - impl_index_for_mock_index_load.rs
+    - unsupported_index_error_is_passed_through.rs
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    - .git
+    limit: 20
+  reason: Ich verifiziere die Varianten-Namen und unterscheide gleichnamige Varianten von bloß gemeinsam verwendeten Varianten.
+```
+/call call_0df550f701354478a1eb4b264a453a53
+ToolResult:
+```yaml
+id: call_0df550f701354478a1eb4b264a453a53
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/rag/resident/src
+      matches:
+      - path: g/impl_load_manager_touch_segment/test/impl_load_manager_touch_segment/unsupported_index_error_is_passed_through.rs
+        matches:
+        - use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode::Unsupported;
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/rag/resident/src/a/resource_state.rs
+      nodes:
+      - id: ResourceState
+        type: ItemEnum
+        code: |
+          #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+          pub(crate) enum ResourceState {
+              Uninitialized,
+              Loading,
+              Ready,
+              Backoff,
+          }
+    - path: /home/user/xyan/xy.ai.workbench/rag/resident/src/e/init_request.rs
+      nodes:
+      - id: InitRequest
+        type: ItemEnum
+        code: |
+          pub(crate) enum InitRequest<H> {
+              /// Resource is Ready. The lease marks it as in use.
+              Ready(LeaseResource<H>),
+              /// This caller won the transition into Loading and must run the ticket.
+              Started(LoadTicket<H>),
+              /// Another caller is already loading.
+              Loading,
+              /// In Backoff; retry is allowed at `until`.
+              Backoff { until: Instant },
+              /// Not registered or disabled.
+              Unavailable,
+          }
+    - path: /home/user/xyan/xy.ai.workbench/rag/resident/src/c/cpu_error.rs
+      nodes:
+      - id: CpuError
+        type: ItemEnum
+        code: |
+          #[derive(Debug)]
+          pub(crate) enum CpuError {
+              InvalidConfig(String),
+              Subengine(SubengineError),
+              UnknownModel(ModelId),
+              UnknownIndex(IndexId),
+              AlreadyAttached(IndexId),
+              AlreadyRegistered(ModelId),
+              Load(String),
+              Backoff { until: Instant },
+              Unavailable(ResourceKey),
+              Encoder(EncoderError),
+              Normalize(String),
+              IndexOpen(String),
+              Kernel(KernelError),
+              QueryDimMismatch { query: usize, row_bytes: usize },
+              Pool(PoolError),
+              Lane(LaneSetError),
+          }
+    - path: /home/user/xyan/xy.ai.workbench/rag/resident/src/b/index_error.rs
+      nodes:
+      - id: IndexError
+        type: ItemEnum
+        code: |
+          #[derive(Debug, Clone, PartialEq, Eq)]
+          pub(crate) enum IndexError {
+              InvalidVectorLength { len: usize, elem_size: usize },
+              Unsupported(AccessMethod),
+              NotFound,
+              Backend(String),
+          }
+    - path: /home/user/xyan/xy.ai.workbench/rag/resident/src/g/impl_load_manager_touch_segment/test/impl_load_manager_touch_segment/mode.rs
+      nodes:
+      - id: Mode
+        type: ItemEnum
+        code: |
+          pub(crate) enum Mode {
+              Ok,
+              FailOn(u64),
+              Unsupported,
+          }
+```
+Result Stats: id=1366889943, total: 109078, in: 1127, out: 588, reason: 271, read: 107363, total: 0
+Thinking:
+**Checking local import rules**
+Thinking:
+**Ich kläre Rust-Variantennamen**
+Thinking Meta: {"type":"reasoning","id":"rs_0c84fbea6ea262c7016b21a8ef47c887d2be6d8be2d3aea5c7","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrIaj6bzGNl-NHS6Qbgg9SAxI6I2SQ8L4EAoL8xcR8blWEOAq-jYvxXaoCw1LxvuXKcJ7g0tqp2F0xZzSkkQ8MhlhNjt_OBqW0b3tZCJ0xd_71mWIcb2QiNwRbWJQtPOBhwg5r8QF6lhpKnF24Uyz9t6Cx9KQYeEoZKW99E2yAGXu3rPUNHdI31lG1YaVu2sSikPj4OA5dm_A77UcheJ5vMKsbsv44SjuWHwCXmwIxsrBOTq7RTxajurAWOkFkLuUlwx9_iXiz9grKUC9JnJcCHip8nlV5Xbc2wkIwHql1zS7TGNVLzZnr0YeJz0bpUE33vfSNWIaljH7lFmUzLktTPwFIii0mjgvcH3mMLny8d9i7TCxOguI8hcHilEzvwU_bvkALllhYWGnBtryXj1nE4fzWJaE5EKhq31dpTtwMEkzCDSq5vzwW9Cy2__ZEQ_YqGtXbyDSYtWNFapd6-2bRMUEGLauCpMewZ248yDem_L0BZ8mBLzwTho4OHxZvcgeZw8bIcJ6SLsDa4ptKHgW_mVDRKMm7DDSvCkSDvEFVmSj7gGNojsyh-C7BsRQGCJdiyh83vTpT-fy_B1Hu7T_LluAcZqOrDZLinZ5tircllrRfpn4JyRu5dKPXCgAiRuyBlPF8ECDU-fuvrl0EcHFtCXGSArDkRBYS8G9xCMHGf8HNdwK4X-LaKQ-OpgC__emVyRosNMz7VmPA98Cs22AOSYY3f6rSf-Lk_Hsqd7zuAImC2VYAr_7ynd3-GryQqVG1VbO_Mp6XBiAcSlTJYVVxnzTIG7Si7AMaws4GwWTeZueIKT22IBKwy-KRXYsN6DAKD5vuzBmB-ypiXuTC2pqKS-fcJ2sqTe67BHBCYWR_qQQVSh0G5STh30Ye2EuQ03DP9XWKHYe-_kB5Sdx3teJa1sJptOcShoqls93GQL0a-gx7ktgj_G9WyNB4WeUPmj2AM7PcyFrWUvsp5WpL9d4Inabed0ZKIg86smQ6yRhtuulk2IWP3lCwcTNiOl-KvRtYC3yfbdzPQC1uo6dZSlvdsgQAa9QzECfThRYX50FuNDjERDie5BjiEgj5MGSgYTUTSG8tj7lrLEnITeWks2keqJIGBpPNRH03bSvneWs1h86b21dQDWz68rIJ9G5eSweWlONNfBAc1wBnNVPJoNCDvyG105YPOZFtQR1pdEmCMG37yqg7FmR7Y4mKm45OWLe19bpQh6zvXDiM47aI4dOTbiyMl1Q34C0WdQr-8dAVVwJFa_J7IbTDEUrikTdTxSrdrFYVAqJQsh7xyczDTVMhE9Qxz52snD617C4ha9m7TuH2yK2yJWKcHXqWlkVORgAi8wLJvbIFhTWpotQTxTe6REEsIQsTg20HbfLledPjFh8KearJyNnuGrHdH9TnG3zKu4UC-Dho95W1OrewZc9XSu9WEsHVnbMpB0WeCw3d2553xtcpswOJJGmIL-G7mSXagaLWAoMBnMXi7OjBLcZwnsnObqU6XDzWyQV0lSk0fMv9rcz4K9wDDpkJQF0NF51zXR-V6S-4JaWDoJLxwwTdcPEEkF8oJQQnZeIX8yf-7CjpLbhIAQzJvkSOB33OdZzlfvS6hi4pg1camgprpwnFr3EyXgW1fJeiP_8-7XprCAjI7HTwiFKfBCiHrWse63iD-ivikZNRH8XG5MHJYoD8NNg02uV9zjA4JOansToEDQKLdSYYYYsLhkiy8cHisIMDoDouQBunezBaoRPYeTE7n4QOs5q5qKGui1hoZ3r2FMHMNrIrlBlOnNvMwYCdqRIEx6ScsMeFN1nItQvB6_vD3t45Xjm4E9qEVQarv_b-6urlQ-Z-f_A4cDGBCFdXrzk8zEJp4VCXeV6PmHfWKTHuZuLGyUPdwbHWjoBYV7_Aw7d7_jvfLiplOwQSu3bbDvpfiZTlhF624oPyfYHUQh4sImD8G81OONX8uBrBhBW-hLN00zDUNWL7mmq38rup2eLGce2MlsjQqpwN1v0zTKqkUv0x3bZWKdlBdqLJld_tKHUQtgm2uueCrebCOsanD0saA5GF6B6pNbUgHGoJtH1KdnHPqapo5RV1mj-dSAtZKbUWwQlue4Xh69BQOmfPQmPVDGvmN0Hz1uJCENUW1t7GOOZ9S2FGTJd78QCfXKvOUPvmYJV0VI1RRdjQaFMi70I3FUKKcL90ih_MlzNNnKGXa_-cG59qFXcJcZ_xMvGDHcIxI_Tn0GOg_zkY3RBIREiFMkMr2w5EGnO2TsVVvutCqQEdnd_pSh1qtI710leT86hbhjiNRk5rBfQ-aQlJO1SaKJ1i1NDcetJ8WyhnqLlxK7JlWKvcb1TDakN1LJeut9IxixS27K4ZfnEk7SdHQ4ZU1LjgCYRe3u7Q1idqpPSJjUQM7xHvgoC7qWPb-lplvtC8AAuj-wIeKfqmL3DXDbnGFG7awzIc1z0V-ft6LA76g1RWhsxD4O7y-XJ-Y84zGhRxJ01xNIFaibxxe_tCHrvaBLhMUz9EFCKzyYgfVzXIc9-luktENGYGcu8ODfupZV8wheyVlG25OjJ2voVbjBElgG2y_iZr3ZT8kaFQxgnTDqpWcpsefeybMEKSbjq8IRWIhEzA2tReDo9mPIYGwRwmI7Dvwf7LT3N7Z49G3gEjRAJK8wefkcL1OwvlEKiFENZ55IWe3GwfB0Jkn-itBoguq_eJPwjCcIam3qoTy64Bzj7K-EwgHlIIFwRqOdvRizldb3weUbxc_tZRgkCwZF_FAoAjwbw5T8ZooZsWB9f3nQgNlaPqrCMQiq1axf9-fAgWTRlDF_VkRltJRx8CUPStsfrWFlg6hCU09AEbKuI51BAREOJ6aarvyOFw_shTp7OAzYK1S2j9Y4DTSAOwczRxfyYkeePN90CrCpCJlZumQSeIv-5QhMYnmXZAbFP2RhnoUF1jzymuSWf6dsZVbKTz2ZHtkpY5pGz1Yzmne6gm_eoGUP9YITA66QQDPp50rBuTxXqbdPI1RKmlfPhAgxiSFa_kUO-5UDne54zAs9vir6S4OL5luT_8BVFL6PDxte7fv31YJBIFplM-QaXKCrnIvEOz3X45-asQTRkjfWOMfWx11mZxxlLV-5L5e_azug7kMSUcOEcxMpySHYgEjyjoNO-LewRva__OiXBsZ9cdOYrjEFeGnS266ph_XfT8mm6jBBLxlj5rns1pXf3AqrdWsRkGs8vbDkrm7Xn2xdQcXrrJ--G_n0o_W3njcGQmckqdgpzcRWX3LrxErkbmZbvP-Ihx_GFso5flFUuGGagdWzsSOgPqHU8CzOA5bguzesWvaeH-7iRaTAr_j9dLyP0RZmqUJL_8zNL3IknbmbSVwsrf7FVuBKzUqNfsFm4BA0GXO6XKq1kmoubWCrvHROA6jhxeAlRwq27qu26xCtdjIR3siPPhjemZBr5OC2-V-EPfQCrcR9n9F0KLjzk2AmBeXSQEReZ0laIdexJegQ3FDK7k6GudN0L17PQQCnic51MmjnPANzs8yQTHFosRj6fnxjlr3gUqShd1epu4oXUDW9eDCnhC08eOm26_Bf_K9669LIQNvzSYWa-vMi3kwzSWwHUZbuA6S2O42SleBG1FOLxbLTFY7PGF95DO61av4sdpwghgd_ByCtyQhNgAYZB0jeo7faKqMssZpLyHqDxAbfiQrgj0Lc8XdSX5HYCOakpBZsLdYMrSRzKi_M3pp0KEYZI6iaRhDN3VrwHuWoOE2rO811HqMjh6vCsmF9FFXuS38qQbNep1l6hJ0iIk4EnSfhoHLvVTxbETh5zsKQmTjC8r8P-FoGEweUumeTdL8cVWzUiB7pBjVJTNjyBQ1jIkAok76vY3XHXaeUdjW1Xcr-0RDZ8fTqnflRdh66LzxDaOjJ7BLOJB54GdkhGs3822b9EQJPGtqwRSxbBkZ4boedya7oCEjZwEzAcKSYekkjGcltHfox9PfcYv-L9yW9wtXA6OhJ4QQiTtx7CIvMPZFz5JkbrXZQbY9WNAyLJUJVAoKUsRoLrn8YSbi9EjRUhbVK70Hl_RzBh6b_ljHvgysCqAWKpOEkjh7HdsJ_IPL4QEGhbKS2hqsiRST8Ebz-wk37FmYMUdOm8LKZvfg6FqeHxNBGh0xUdQBriC3q38llvpNWp8i2tQOrZbrEewGrBNcI2MqAL5_dVJbBue2vX2YwcH40_TluI6MF8DVlQJ73Xzk6ALWDZWshqzSQaISYv0dmXagxFmjUqODXjEKlD-lFowPqTzsfZO_QX25uzB5P4qw8rEHgRyxPFTSzORBxpe1kFl4LLSEvoJAoRJFK3SFbQzSRn9yNklkt_22ogv6bNOupq0ZLqePnA6Nf44Gu1Dktx73qeXBMbv4Gn07ma-hHropAKSn2hGzQKGo7Zjq8unaSuJnU9jeNHpEQ-yaJbkVpFaqEPCLG1X30v7Cgp-17I20EIOtxeFklltzPxuLVsQq23QoIA-PviEo_VQ4ZUXCDhfo0yaNyn3NTgebqzx47MoQvo3flEsZSQl84X0btKlcin6x2-Q05ggbXUUaSzCwMN5DN5ADwa8jOKh_nw8pJDVJhDbvgFV8JWWjrIcnX3GD3gb1jlTXiq6-Q0n9Pl59TUCbaZxLNKv7JkRSkT-Lp6PrPTgFyLym8nJlV0Dxt30IDUK0mlvd63HvSVvKYZXWViGwxDi_rkVgoclV5iLse6W7dtGmY9fdcEKXfg5KLhdbUkqHkx5wFgbwJvocJP2ESKc5Jar9DAjUoeVkpmt4GJ2nYbJokADD_7u4usLoUq-uRYVMRgqu9h3xVTwP5VUG8MezZd1qyTXXr_jP2fItD94nWsLbtbW7BG-KmzvnQUQX_8RDa6lK7u0rbDl7kNSsWQOcU9TkUKpP56lwo6t2vHW7aWxrW2qQq78Y8pfJXrllkpdjBd0Q2fpwUazC8xtv-uJ7KUzTAKZcAZTiKsEzp8xBGT8YwHwi2sPcZ76kX_lu4Xcs4gEBByYzzc8k2mmtEF_xUSilwm-pI0pdAtNdTUHwd_aM7wirwTycXCevlg3oGHxBGhzkpuvWt2sQpPupep5Xp9SdyJee5nO5KevkqXmila3zrb5Z2-XPIpAXtuNHnQJJjebf7bZ83N4JDVVq_QidYsHysqR4UpN1PLilNzLxKIwrABgfW9DQc8aO45OK0BPTiQ5EqAdI-ekD8HGZChVfw1Pg_TF6nb2KZb3pdKS7fhV5yfjh2dLXebtS9BpU96lTSTniTFcH7Lbwq2SK58geKBClTqHlqhNFw3TffQj9rctxPsp4pIXuZFvjnMJOm5WeIiT0bOlqnWw3zxG9P1weMr6cmaYdbdsD9EA-DI7CcHC7_AaNTRG2OtGnkQd_9MeZ61zoU6TyW7l5k1BRiwow_AIpkeGcrbmI6MPn6klXNdO7kHn8VgtbSxA_lOKMofRUaqtK2PFwAQ9i-6TBKW-rf5biJXAkL14lIM6xfw-kkMBVcBAj7ZXdFG8-J9Yzy15Jpsv7MGUh8IfTB-t3CMyaf83zoW-iBPD0_sqhwHMSikhSw_bl6J3hffnFqIP-TCiJNNhmr_4vr-5wh_Gp5uM8bntgttdOE3CalJSw27-KdhqCX4r97SJrxlxmH_bsvztZgYogb6wxVbWJQazDHijHY9UKgT0qL81uc_nKupf1r8H0SrPfhX4ohbY_Zj9Uvq2dT1TaWgtYAzwicZ7KRLkGzC4AFFRJqTK4NMJzcmpPKqusBRRJ1KQMoJLj9VgXsdCDFfy7qakwKL-GPkdk2mXkSU5VJXXM8QBO0oHh0wZS8I-MdMzYg9csGTAiFflE00sqbbkXdmJxPQkcD1F79sRauqCzZrYrchaBJT-jWUA0mDoisfhGJxxrRy44Q1nv14kpOctL-uRe1TaMAJRl8M2eiRmkOyOskiXYNfBPDbX-z9xLW5ADBbUnsMap2ULmhO_E2h-Eq8xbKHec35e9u1mVbe844_xX4bDKM4JAcZQWKtc8gWCGnoIxzZL6zf3v0OGgOYejeo6TVAM4U6SwqVNJ_MiCVRbYCiVtbudLWrH201IPRcuHtUtzZZbcKwWR6ja9QNObPoykg6PMLuOI_93ztCytCd0-60SeI59oQGJxyRrZqn2CJG1gqPaR7CIADFtQ8KAXyJfkJa8DEcuztFZbtCJMfTB2Yut7_KwI6cZNPqsslq5ugHDGFztDkYhVDx5whsnASZAoqQiUKkh11r_MUoiXZwQgKqpsXdomrmlRcHv0pvuzAll8PM2tZj6oz5Y9amv9yV2fGn52wgq4dgsCtNeErYCtDyyWv-9P9QSgqJMNfh3mHaKX0qQdPxKiqqECyJsyWEzmOU3RTfPR2ORkPdFv2pHK1kye_w6Tqmz3f2HoIBYFnBOj357ViJFj_5R3CWye0XBT3JTG3DiuxkHE1HRjaaUGkmioLwpD4cLXLcldUd_He6x99Kb5fgsdy9vookF5ZUrEiHRGRE9h9M8wikevETWLsLLZg5rFDwqRtvhnsc8-x3TS7sUzLKg2g84ky7E855FZ-62xKFVnz3yKfjtccQiiavNvyQLl53EX_4lKIvwwBvsd9j7Uu8Y7grWMct73EEeApEY4pxnzAn6x_a4jfXZpBucarvfxyPDGSk8cI3sNs2agkHm9ZcavFQ8r5BwIYsUFdHkM4WKVJuK64fqFbwTG5jSvuLDqcg1SZ-PbtFcGyTSJlqgQCZBPhJBSUS1eW-4cgBcqTJgOmwRbbsb7-MJWvdIEqGqILae0kbsWrPDVTX8o7IatiboFinVflq1BteyYeYNIrWCBOjnNMHccJZTt1wQtV0BikI3G4ypv89aaKvn-TY3eELWp2FacLCuWzX-0LwsSXbI_2ytXgzkZ9GQBvXdvkH8rHZi_F9SNBwsJfI9fyDYlR1bvYG6VzdcRUL7Tqo9qLkZpsW7il8c_DAhFG1HuPUnZVGIh4cAnEp0qKc3RRFtEv2jg-DYrUkoh_CTWeT3pFS6AtIlly-DDDigwvW6M_gr6F37a7gvVpcdVth7VIlMLmEW6SmwlybCqdDVfqsrs5X5C3uZLHxLwd5kwwKafhYTSTFFFOLUeIN-GAdPpkgXzBlmZHPUtvRoNuHXHNSOcBVyc2LNOeCvb4xuWvSi7ygYMhAJzXLgSO6WFVpm1QT_Vf4iEy3dhI0bXmBenE1e8sONFtMyfUQekVXAQa3Utt3jPljYpwYodNBnivynSLvj63odV1t15pp8U-8A5TZbWqubcIOQzYUkpIQX7WO2rIdvUQ9GVq-0FisT2qjt6goErrrp6Vnwz2vOHOKZUsNqZrfC_0QMK5bHYJcD52eJOAQ4L2onvwS2E_T0Nd_E9hv18NyEkGm4rJWBisHhZy62Blfrrr58IELCGkjMtXJ_DhJXZQJEZMVPW4fxyvTR7_peh_IdeNnS_klf5sXjGMPx7NQEgWqqoQY-iN1DbnEpqzWjYyA4eNmNGjlqe2iR0FhsOn1fOPt-oEQ7wcCJKkfIamb6sUSRBZmxqNCuULadREoaBdjCi5G5yHhgVIU6cionLAIA2CMRlO0dJh1BGV3_c2qIfpZwdDvXPdkQxqeu7lB8x34vFQ9y72cwvn2XNqPyN-zzGrA_CcqjJVVwig3YrEhge98DZU5SVfyWfVBmlXkKKyZZH-Kvnwbsppm3KXDRk2EBCz0N1WEhNs2OkrSXhb3hKDRHiQ5XxSvAvO5eefpSF8-sajbFGx634F1JFipctDCkeW0="}
+Ja, das sind **Varianten von Enums**. RustIR erfasst `CpuError` und `InitRequest` als eigene IR-Objekte, aber nicht ihre Varianten. Die globale Eindeutigkeitsprüfung vergleicht deshalb `CpuError` mit `InitRequest`, nicht `Backoff` mit `Backoff`. Das ist der Unterschied zum Fall `DType`: Dort heißen die Typen selbst gleich.
+
+| Paar | Befund |
+|---|---|
+| `ResourceState::Ready` / `InitRequest::Loading` | Verschiedene Variantennamen. Allerdings definieren **beide** Enums jeweils `Ready`, `Loading` und `Backoff`. |
+| `CpuError::Backoff` / `InitRequest::Backoff` | Gleicher Variantenname in zwei verschiedenen Enums. |
+| `IndexError::Unsupported` / `Mode::Unsupported` | Gleicher Variantenname in zwei verschiedenen Enums. |
+
+**Ein Bindungskonflikt entsteht erst, wenn beide gleichnamigen Varianten im selben Gültigkeitsbereich ohne Alias importiert werden.** `Mode::Unsupported => Err(IndexError::Unsupported(...))` ist dagegen gültig: Die Enum-Namen halten die Varianten auseinander.
+
+Wenn du Konflikte beim Erzeugen von `use`-Deklarationen erkennen willst, fehlt dafür eine Prüfung der **Importbindungen pro gerendertem Modul**. Alle Variantennamen global als eindeutig zu verlangen wäre eine andere Regel und würde auch gültige, qualifizierte Verwendungen beanstanden.
+
+Okay dann möchte ich den "Rename a variant or move the uses to separate modules" aus der regel entfernen. Die Qualifizierung soll so klein wie möglich sein aber im Rename Fall gehen wir mangels alternative dann von einem Enum aus und es ist ok.
+Result Stats: id=1048134046, total: 109296, in: 685, out: 168, reason: 29, read: 108443, total: 0
+Thinking:
+**Searching project docs**
+Thinking Meta: {"type":"reasoning","id":"rs_0c84fbea6ea262c7016b21a9c7fc7c87d2ada6103f30622263","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrIanKWHhss9tssDrCFYvUH9cggtcGWu3k-JBDBqTc1YzApkOyI9NWcgU_j4F47WbADpHGY649A6UcAa7_LyMtn8t2TJhj52k00v8UQnciEOsQFgVltWuMS8ss-CSzTCBMV77KzmEH-W6jEoZu42iY1PWIFlbLl0qE_XAJrAd0ZyPI04zEkOa5Op6Xf9p5iQ8RwpckyHVUN9RcW34R6KACB5irwROrDxarOlA6KumY7s_a-trCJdll0FEMtF1dgdnG_jY4NID2NRlguSJfPuR45i1u8b2nGVTsaouIPkA7Kk18cV9Rzc9LpOMFplybApSdTOJvGbgJz8whrGvWa03IpGBq0eqXkQ5_VNbySLWtJplfvcQ5dX2fLM9WhE6rORgBr4qtGlACRvn03-yTfozxKc4kNatWTi_LVwZCMb6g4gcYeNKH_vthXFywFHZCMO5jM93iLSVPYAtSIFv5iGybIwk5iQUit91OExKtFhFpRhZfCb2gaEMVHrnoO4nO6Yxuub2XaxY9KX6KLpI4KTsoTR-HzsjOdz8dJholFI6LEC3qFnV9mN_3BoJgovY0wODmj7FZvdxJgU0EMuK3BlcTRZI5UEuBfKSs12nRnRrwR9acZf3xbURNAAVHWO9aBTdC7OFwXuXVcG8DYO5yDEpp-AhAQebcGXcNBaFSK4zWfD0itYgL3cu3J_E4esJHPMkRawlLK4f1QlWP5Zx2GRNhjScWqQOyORQ_VeFk1CwHbkNb2XNld3rC50Itsi4ORQgZX8Do2WmxXA3RpQ6tckawSeHAby3G0a3x_uzF54FOyd_lyto32ozL104Ojhy0O07kvu1Qf74L5RS67cN-I88yeDUAE38k0R5CjKsnj4sc7RGZnl_i2i8VfbbtsqRrj8_0D0rGDic_1W6EsZsz-MXC2waj7T7YDdQbstVrA4AEVuaPiVvUki62MRl5mVpy5b_kElBszI0Uy4HgGLKD98Y2BGvXT_pMgxJH8Y7UUAJUar0AwW0wNVjbV2NBYUzoLXhIR_VQp7M_asauhfmn0eLL9OgIg_kU1f44c10YCTqqVg-PcOqWjoXFK2rCylCRpFUu34NXwzy-v-D9PuUUILecEEcC8tfyhFOTucXR_fyDDrjxv8b_6uJRqM-A2akffKWwiUg2R_BMVK305XInJqsiQoWKI-bcDs3WJy3QPXSELUHgPsr80fLfq9WEX0KQqs5ziIXhDRpPGBmgMxaqu7Znv7WgZSJOgo3x2RgTgZ3ZmhAeixJQRACFu6t8f_xz8J9Wb8gSZV0P0Khz8F0eZk9X25MyCSfqSaMn6zM5uJM2_9iKB_kIa6Zyc1bya-tB8V2Co4zhreqC8vOORHIkfclKoYvSH9WnAXqs_kb9E6hcDxUlirxyqzhp3SE7XHeRtjs5SOJqAMjQa1F2EB8pZB5ELUqenv1hgog3wPa2y3MjgIICNgXI-zbtJi39RRr035ztWjKl380enUVRKpDlcAeXxiJs2oOTkW0CGN7wUKy7u9Ok4FE8zTL-wWk2kQEGTqWpEP0q2Ehs9E-zuY1JZTPURSXyXfQ40BGJoJlpc70zL9RcZcMeyPYhu5GqN0YSUnpPlh1qavKcbUIFFjFM4fo347eNMDz7DPm9i2k6hYd4MmNj7lAMP9XBI5VThzBIHd_BhD3roJ9uTyFA4z2vCqQ2FyKqNZnl_ITTGD_wgUni7PA8DJpeZqTTPwPaOH3ZUym1qL5PyCsONylbM56tBHLHUyuBG_I1wegH0VBGok7sMGOsgGPk_1_6rpMzsFFQlJSkDzE4QO9eBD1FFNTFqNqVeQ66K5JL9QK9PSKfvGGDf9-VRqki74rrdelnw5ml0leWuq9OGnTwqV60ln3wYYihnWwuKrBCRWSF2f3lZijRZot-pwaO2M7Y4NW5CcXeUdeOQve_tGbBrZDKaX9w0jgdJHt-8l0uS81vT5aOyXZGDQqE404JMEZYPEJYhICgpS4dy1rYb0_Dcfve7vt36LP9BkfzACQWoPYpc4BCEBYuWO37UArBdGQ4yvZkZETHG-3Uur96JQ7jFw5vdqijYX9n_aGlRZ_D4V1stny3Ux1kGr4T8hBX0LKDXWxfa6i9wY60TKieQCVRigDdqhMWvNjSK_vRgxuug2gxlw4KM9feNwAziyulNKBxh1f8PrmPe4CJO8cOn7VNdpyaOUMEdUtpDfP-MckRTRYAFcZ_AH0ZzRltoAYU_s5cwpcGAN5DbafiboFjaQDdL6b4pNCsnYtgYMnpWUln--PF8fWSSXNZT7JahMF5zSGGFU_NT5QiUBl770Z42gMFWrDP4_Ut21l8SkJhIudY-f3LMVVugQCVvIXyLJMDrwxdxI43Vh5ui3Yf3dMHSFTVPLXxanhJallniESyK2xAwUz45uZpO26M3H9kSDyTTMPXf6E4L312qilYIELpp6grKafuE3hFnkVIUCukwdcYIJwQ0lljcjputRlzqysBOdY7JRubCZ9ZNZ72cTbSbZ2S0sw-INOHaFpLGM6R4C-hkdFYyAGZceT4E8E_UQlsWv0q9we9XIwYhfWs4-JT3wlt4NH_z7xaa9zmFyd6wweupG2zQsRZi8SrQrt2Uumvtcqwf17JbKQRdjTCUjFRbLvVlwiZ9a6tDxSqcaS9wxohYqWr3sLZRX59PmFeQINZ4y3SS_6csJif-lMzZHdpoGvxEznqDR5AFEYAaYEYu-KR6xd5zIrpGKpE1nD6KWOcPQimWFUqPZGDJUef5UQPwFJWIcg-21z7F6DDjnoJ4Rsfp7VynJccAUzd-EVioOCrIkcoNI5qGKzjc3W2CBEahx4-F3nllwIiqeXfysYXWiuChm6GqRTGu_4fJN8OLTIP-BXAZate6G-ET7bg4-PMK-BuZpaZ8RrFHyIKQos3V4uY8tDDEoqeCUbI_h89YVEeVL7oGR37P41hmFKsSI5HR1DKf7IpNXbuUW1jmkhmEcXj8yJsTP9kE4uVR3SxbK8jwhMA0r2GC_aXnALXGwo8OOg5Axymr14yqMQ9-E0o11S6LuSr0RzPxU9gBqEeStvQGlYrxclooPoURS2s3HYT67yhPzgxpgoiYK1ymxl6n2iFlCVEhEICep9GhaGR1hp8Q3NBXu8CZSv8tCJiq3e6CPDuT2MeuwsCq6jrXq3oY8_ke4_jDOf1lMIOedDNxURfRqXA14u9dDYRM9T2D2ojoBai6_D70xfybU8AYl2Xczs9EVm9cmdoFWuoTRZ5L8rIfEqF8YQgVTauJyldmcgLxoNW7Iid_yM6R2Lpe-MDHUY6BJuiQgqQGSf7zq0y5w2cMJYg3BTO104GqPE4yM67awRwANP2wXihyUpmV8K0dw47UvfZmBvl1NB-eDnQpS4x8_2VaYcQDNzVyoXBtJjltHMLSwZ0Tn2-iobj-AOv2XNX7mqwHPTtng7oeaP5YNV01v6c2EvrGTncNXGiL5Y5hrzUk4_FSDMict-Lr0HtqPOKchHukvNxkeOMght0dPCy5XdDbOi3y-CoLjSJbRHZvDd161Hf7dB9OIsOegkWpFLvNJ1qDMKsqZ_yEYnhH_PMpk2J5l_UIe1zfe9dREdkAdZ_91hig2ASpHB57SHgxHBVvkSrsT1HNZtLbXs8YKXrRTfY1O_ssvyNPwaaafJqDDIi9tpS1MdfqJ3neNtEk4Xd76-Ae2zYFZB58KTSoim_OsBJ1nsPkNtOnJu2PE-qAIidqzTutYyHMX_gbxS5mHZ9AfkWCh0hqqW4u_Susom8lZI4XM9C0ieCByQOWU7q5wD6mvHSYYdDIt6x7vy7rTxco5DTEdg46zba8M7g7xUbdDUySbLQVyzQN_i8UmAxiotHEyt1zDo2-rp5lxDlYLCZelkZ-yIHnI5TEb6mn96uCEVUPxqnO5WqfDRblkMOpHc7ryAbkRQqLRSViJiKR6mIKLPgHlKPb68wMEK43Pku3Ikr4jvKz08PFuh6vuEm6Kb4uS8tH2l0X7oroBvqCvvbB2FT3NG4nbVU8zInEA-6sqjPENG3RFKGVufq5Ct3fZrg_8O3Bhc7mVbmTfQVZIf2O34NeztDFpcztvfsh7OfcEy2EPxX7MXYYJcNl8xcytt58zQvipAK5zdr572hsSjGXBMSgiWDbYe1rf42t986OGvlfYCExzphXZJf0R-Apm2C9kRHdjjDqoIHnap0SlJZiIBFsTiRYQU_GMEFEicYg7ivpKM9UjwTnFmemtfryNe8T5nw-d3LB9rdWoe81YC1Ki5DKfISDW7www2mjHzpTXJeRoi75mIc5g9nleb_imFFapOOzZig2co6ugUTSxSRSfKjgPqab7A8TU2WOqmlmS7slJ8ZqHwv-Kpq41N9zfk8rnCWCRAS0pwkfZFyAN9-_TktJFVCY0NqvIOhuRWTJiy_FTQ90d49I2ts-4hjiDpCJ18ig9qCKjhWEtIv74UC-YrbfhZOOsjLOmr879E_bjcM_wYWYMtrCggOhagjvxpeFv9KmoRHNsG9kFew1Q=="}
+Tool:
+```yaml
+id: call_4f8adf5c2b024d66b67dcf78c0e021c3
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rustir
+    pattern: Rename a variant or move the uses to separate modules|Rename a variant|move the uses to separate modules
+    file_include_mask:
+    - '*'
+    file_exclude_mask:
+    - '*.min.js'
+    - '*.lock'
+    dir_exclude_mask:
+    - target
+    - .git
+    - third_party
+    - testrag
+    - node_modules
+    limit: 20
+  reason: "Ich suche die zitierte Regel, damit ich gezielt die Ausweichregel für gleichnamige Enum-Varianten ändern kann."
+```
+/call call_4f8adf5c2b024d66b67dcf78c0e021c3 deny das ist in `/home/user/xyan/xy.ai.workbench/ast-engines/rust-check`
+ToolResult:
+```yaml
+id: call_4f8adf5c2b024d66b67dcf78c0e021c3
+result: das ist in `/home/user/xyan/xy.ai.workbench/ast-engines/rust-check`
+```
+Result Stats: id=677943415, total: 109474, in: 250, out: 143, read: 109081, total: 0
+Tool:
+```yaml
+id: call_ffcda570580e4f24a5d48b05aa8781dd
+tool: ast_retrieve
+arguments:
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rust-check
+    pattern: Rename a variant or move the uses to separate modules|Rename a variant|move the uses to separate modules
+    file_include_mask:
+    - '*'
+    file_exclude_mask:
+    - '*.min.js'
+    - '*.lock'
+    dir_exclude_mask:
+    - target
+    - .git
+    - third_party
+    - node_modules
+    limit: 20
+    intent: retrieve_context
+  reason: "Ich lokalisiere die zitierte Meldung in rust-check und prüfe, ob sie eine Richtlinie oder Teil der Prüflogik ist."
+```
+/call call_ffcda570580e4f24a5d48b05aa8781dd
+ToolResult:
+```yaml
+id: call_ffcda570580e4f24a5d48b05aa8781dd
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/ast-engines/rust-check
+      matches:
+      - path: src/rules/qualified_path.rs
+        nodes:
+        - id: impl_Rule_for_QualifiedPath.check_file
+          matches:
+          - "\"; variant imports would both bind `{name}`. Rename a variant or move the uses to separate modules\""
+      - path: src/rules/test/qualified_path.rs
+        nodes:
+        - id: explains_conflicts_between_distinct_variant_imports
+          matches:
+          - .contains("Rename a variant or move the uses to separate modules")
+```
+Result Stats: id=1369640862, total: 109791, in: 335, out: 172, read: 109284, total: 0
+Tool:
+```yaml
+id: call_27a632649c6741348f4b77aaed5d8b24
+tool: ast_retrieve
+arguments:
+  outline:
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/qualified_path.rs
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/test/qualified_path.rs
+  search:
+  - directory:
+    - /home/user/xyan/xy.ai.workbench/ast-engines/rust-check
+    pattern: qualified.path|QualifiedPath
+    file_include_mask:
+    - '*.md'
+    - '*.toml'
+    - '*.rs'
+    file_exclude_mask:
+    - '*.min.js'
+    dir_exclude_mask:
+    - target
+    - .git
+    limit: 25
+  reason: Ich prüfe die Priorität der bestehenden Kürzungsvorschläge und finde die passenden Regressionstests und die Dokumentation.
+```
+/call call_27a632649c6741348f4b77aaed5d8b24
+ToolResult:
+```yaml
+id: call_27a632649c6741348f4b77aaed5d8b24
+result:
+  search:
+    results:
+    - directory:
+      - /home/user/xyan/xy.ai.workbench/ast-engines/rust-check
+      matches:
+      - path: src/registry.rs
+        matches:
+        - use crate::rules::qualified_path::QualifiedPath;
+        - "(\"qualified-path\", &QualifiedPath),"
+      - path: src/rules.rs
+        matches:
+        - pub(crate) mod qualified_path;
+      - path: src/rules/qualified_path.rs
+        matches:
+        - pub(crate) struct QualifiedPath;
+        - "impl Rule for QualifiedPath {"
+        - "report.push(Diagnostic::at(file.path, node, \"qualified-path\", message));"
+        - "#[path = \"test/qualified_path.rs\"]"
+      - path: src/rules/test/qualified_path.rs
+        matches:
+        - finding.rule == "qualified-path" || finding.rule == "rust-syntax"
+        - "assert_eq!(diagnostic.rule, \"qualified-path\");"
+        - "assert_eq!(findings[0].rule, \"qualified-path\");"
+        - "\"disabled_rules = ['qualified-path']\\n\","
+      - path: tests/check_project.rs
+        matches:
+        - "\"qualified-path\","
+        - "&[\"qualified-path\"; 3],"
+        - "let expected_rules = [[\"test-logging\"; 5].as_slice(), &[\"qualified-path\"; 3]]"
+        - "&[\"target-arch\", \"import-header\", \"test-logging\", \"qualified-path\"],"
+        - "disabled_rules = ['target-arch', 'import-header', 'test-logging', 'qualified-path']"
+  outline:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/qualified_path.rs
+      nodes:
+      - id: 04UxLV|55NpmV
+        excert: "use std::collections::{HashMap, HashSet};"
+      - id: QualifiedPath
+        excert: pub(crate) struct QualifiedPath;
+      - id: impl_Rule_for_QualifiedPath
+        excert: "impl Rule for QualifiedPath {"
+        children:
+        - id: impl_Rule_for_QualifiedPath.check_file
+          excert: "fn check_file(&self, file: &SourceFile<'_>, report: &mut Vec<Diagnostic>) {"
+      - id: inspect
+        excert: "fn inspect(node: Node<'_>) -> bool {"
+      - id: importable
+        excert: "fn importable(node: Node<'_>, source: &str, header_imports: &[Import<'_, '_>]) …"
+      - id: module_path
+        excert: "fn module_path(     path: Node<'_>,     usage: Node<'_>,     source: &str,     …"
+      - id: primitive_name
+        excert: "fn primitive_name(name: &str) -> bool {"
+      - id: known_type_path
+        excert: "fn known_type_path(path: &[&str]) -> bool {"
+      - id: canonical_path
+        excert: "fn canonical_path<'src>(     path: &[&'src str],     header_imports: &[Import<'…"
+      - id: variant_parts
+        excert: "fn variant_parts<'src>(     node: Node<'_>,     source: &'src str,     header_i…"
+      - id: variant_conflicts
+        excert: "fn variant_conflicts<'src>(     candidates: &[Node<'_>],     source: &'src str,…"
+      - id: path_name
+        excert: "fn path_name(path: Node<'_>) -> Option<Node<'_>> {"
+      - id: find_item
+        excert: "fn find_item<'tree>(node: Node<'tree>, name: &str, source: &str) -> Option<Node…"
+      - id: named_item
+        excert: "fn named_item<'tree>(     scope: Node<'tree>,     name: &str,     source: &str,…"
+      - id: variant_position
+        excert: "fn variant_position(node: Node<'_>) -> bool {"
+      - id: name_text
+        excert: "fn name_text<'a>(node: Node<'_>, source: &'a str) -> &'a str {"
+      - id: starts_uppercase
+        excert: "fn starts_uppercase(name: &str) -> bool {"
+      - id: ejv8sv|M8tyvV
+        excert: "#[cfg(test)]"
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/test/qualified_path.rs
+      nodes:
+      - id: Y1v2fu|OrYOYJ
+        excert: use std::path::Path;
+      - id: findings
+        excert: "fn findings(source: &str, directory: &Path) -> Vec<Diagnostic> {"
+      - id: rejects_importable_paths_in_types_expressions_and_patterns
+        excert: "fn rejects_importable_paths_in_types_expressions_and_patterns() {"
+      - id: allows_associated_items_and_paths_outside_the_file_import_scope
+        excert: "fn allows_associated_items_and_paths_outside_the_file_import_scope() {"
+      - id: distinguishes_local_enum_variants_from_associated_constants
+        excert: "fn distinguishes_local_enum_variants_from_associated_constants() {"
+      - id: shortens_associated_functions_to_their_importable_type
+        excert: "fn shortens_associated_functions_to_their_importable_type() {"
+      - id: shortens_ambiguous_members_to_their_importable_type
+        excert: "fn shortens_ambiguous_members_to_their_importable_type() {"
+      - id: explains_conflicts_between_distinct_variant_imports
+        excert: "fn explains_conflicts_between_distinct_variant_imports() {"
+      - id: allows_opt_out_by_rule_name
+        excert: "fn allows_opt_out_by_rule_name() {"
+```
+Result Stats: id=901089986, total: 111194, in: 1403, out: 219, read: 109572, total: 0
+Tool:
+```yaml
+id: call_c2b49dd7d4474fdb9ae9c9cd8fc37ce2
+tool: ast_retrieve
+arguments:
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/qualified_path.rs
+    ids:
+    - 04UxLV|55NpmV
+    - impl_Rule_for_QualifiedPath.check_file
+    - importable
+    - module_path
+    - canonical_path
+    - variant_parts
+    - variant_conflicts
+    - variant_position
+    - inspect
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/test/qualified_path.rs
+    ids:
+    - shortens_ambiguous_members_to_their_importable_type
+    - explains_conflicts_between_distinct_variant_imports
+    - distinguishes_local_enum_variants_from_associated_constants
+    - rejects_importable_paths_in_types_expressions_and_patterns
+    - shortens_associated_functions_to_their_importable_type
+  reason: "Ich lese die Entscheidungslogik für Pfade und Varianten vollständig, um bei einer Kollision auf Enum::Variante statt auf Umbenennen auszuweichen."
+```
+/call call_c2b49dd7d4474fdb9ae9c9cd8fc37ce2
+ToolResult:
+```yaml
+id: call_c2b49dd7d4474fdb9ae9c9cd8fc37ce2
+result:
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/qualified_path.rs
+      nodes:
+      - id: 04UxLV|55NpmV
+        type: ImportGroup
+        code: |
+          use std::collections::{HashMap, HashSet};
+
+          use tree_sitter::Node;
+
+          use crate::diagnostic::Diagnostic;
+          use crate::imports::{Import, imports, path_parts};
+          use crate::rule::{Rule, SourceFile};
+          use crate::syntax::{ancestors, children, is_attribute, text, walk};
+      - id: impl_Rule_for_QualifiedPath.check_file
+        type: ImplItemFn
+        code: |2
+              fn check_file(&self, file: &SourceFile<'_>, report: &mut Vec<Diagnostic>) {
+                  let source = file.source;
+                  let header_imports: Vec<_> = children(file.root)
+                      .into_iter()
+                      .filter(|node| node.kind() == "use_declaration")
+                      .flat_map(|node| imports(node, source))
+                      .collect();
+                  let candidates: Vec<_> = walk(file.root, inspect)
+                      .into_iter()
+                      .filter(|&node| {
+                          importable(node, source, &header_imports)
+                              && !node
+                                  .parent()
+                                  .is_some_and(|parent| {
+                                      parent.child_by_field_name("path") == Some(node)
+                                          && importable(parent, source, &header_imports)
+                                  })
+                      })
+                      .collect();
+                  let conflicts = variant_conflicts(&candidates, source, &header_imports);
+                  for node in candidates {
+                      let path = text(node, source);
+                      let mut message = format!(
+                          "import `{path}` in the file header and use its imported name"
+                      );
+                      if let Some((name, _)) = variant_parts(node, source, &header_imports) {
+                          if conflicts.contains(name) {
+                              message
+                                  .push_str(
+                                      &format!(
+                                          "; variant imports would both bind `{name}`. Rename a variant or move the uses to separate modules"
+                                      ),
+                                  );
+                          }
+                      }
+                      report.push(Diagnostic::at(file.path, node, "qualified-path", message));
+                  }
+              }
+      - id: importable
+        type: ItemFn
+        code: |
+          fn importable(node: Node<'_>, source: &str, header_imports: &[Import<'_, '_>]) -> bool {
+              if !matches!(node.kind(), "scoped_identifier" | "scoped_type_identifier") {
+                  return false;
+              }
+              let Some(qualifier) = node.child_by_field_name("path") else {
+                  return text(node, source).starts_with("::");
+              };
+              let Some(name) = node.child_by_field_name("name") else {
+                  return false;
+              };
+              let owner = path_name(qualifier);
+              let variant = name_text(name, source);
+              let base = qualifier.child_by_field_name("path");
+              let declaration = owner
+                  .and_then(|owner| {
+                      if base.is_none() {
+                          find_item(node, name_text(owner, source), source)
+                      } else if base.is_some_and(|base| base.kind() == "self") {
+                          let root = ancestors(node).last()?;
+                          named_item(root, name_text(owner, source), source)
+                      } else {
+                          None
+                      }
+                  });
+              if let Some(item) = declaration {
+                  if item.parent().is_none_or(|parent| parent.kind() != "source_file") {
+                      return false;
+                  }
+                  if item.kind() == "enum_item" {
+                      return variant_position(node)
+                          && item
+                              .child_by_field_name("body")
+                              .is_some_and(|body| {
+                                  children(body)
+                                      .into_iter()
+                                      .any(|entry| {
+                                          entry
+                                              .child_by_field_name("name")
+                                              .is_some_and(|name| name_text(name, source) == variant)
+                                      })
+                              });
+                  }
+              }
+              if module_path(qualifier, node, source, header_imports) {
+                  return true;
+              }
+              declaration.is_none()
+                  && owner
+                      .is_some_and(|owner| {
+                          let owner = name_text(owner, source);
+                          owner != "Self" && starts_uppercase(owner)
+                      })
+                  && !known_type_path(
+                      &canonical_path(&path_parts(qualifier, source), header_imports),
+                  ) && base.is_none_or(|base| module_path(base, node, source, header_imports))
+                  && variant_position(node) && starts_uppercase(variant)
+                  && variant.chars().any(char::is_lowercase)
+          }
+      - id: module_path
+        type: ItemFn
+        code: |
+          fn module_path(
+              path: Node<'_>,
+              usage: Node<'_>,
+              source: &str,
+              header_imports: &[Import<'_, '_>],
+          ) -> bool {
+              let Some(name) = path_name(path) else { return false };
+              let name = name_text(name, source);
+              if let Some(base) = path.child_by_field_name("path") {
+                  return !starts_uppercase(name)
+                      && !known_type_path(
+                          &canonical_path(&path_parts(path, source), header_imports),
+                      ) && module_path(base, usage, source, header_imports);
+              }
+              if let Some(item) = find_item(usage, name, source) {
+                  return item.kind() == "mod_item"
+                      && item.parent().is_some_and(|parent| parent.kind() == "source_file");
+              }
+              !starts_uppercase(name) && !primitive_name(name)
+                  && !known_type_path(&canonical_path(&[name], header_imports))
+          }
+      - id: canonical_path
+        type: ItemFn
+        code: |
+          fn canonical_path<'src>(
+              path: &[&'src str],
+              header_imports: &[Import<'_, 'src>],
+          ) -> Vec<&'src str> {
+              let Some((&root, suffix)) = path.split_first() else { return Vec::new() };
+              if root == "self" {
+                  return suffix.to_vec();
+              }
+              let mut matching = header_imports
+                  .iter()
+                  .filter_map(|import| {
+                      let (bound, prefix) = import.path.split_last()?;
+                      (import.alias.unwrap_or(bound) == root && *bound != "*"
+                          && !prefix.is_empty())
+                          .then_some(import.path.as_slice())
+                  });
+              if let Some(import) = matching.next() {
+                  if matching.all(|other| other == import) {
+                      let import = import.strip_prefix(&["self"]).unwrap_or(import);
+                      return import.iter().chain(suffix).copied().collect();
+                  }
+              }
+              path.to_vec()
+          }
+      - id: variant_parts
+        type: ItemFn
+        code: |
+          fn variant_parts<'src>(
+              node: Node<'_>,
+              source: &'src str,
+              header_imports: &[Import<'_, 'src>],
+          ) -> Option<(&'src str, Vec<&'src str>)> {
+              let owner = node.child_by_field_name("path")?;
+              if module_path(owner, node, source, header_imports) {
+                  return None;
+              }
+              let name = name_text(node.child_by_field_name("name")?, source);
+              Some((name, canonical_path(&path_parts(owner, source), header_imports)))
+          }
+      - id: variant_conflicts
+        type: ItemFn
+        code: |
+          fn variant_conflicts<'src>(
+              candidates: &[Node<'_>],
+              source: &'src str,
+              header_imports: &[Import<'_, 'src>],
+          ) -> HashSet<&'src str> {
+              let mut owners: HashMap<_, HashSet<_>> = HashMap::new();
+              for &node in candidates {
+                  if let Some((name, owner)) = variant_parts(node, source, header_imports) {
+                      owners.entry(name).or_default().insert(owner);
+                  }
+              }
+              for import in header_imports {
+                  if let Some((&member, owner)) = import.path.split_last() {
+                      if starts_uppercase(member)
+                          && owner.last().is_some_and(|name| starts_uppercase(name))
+                      {
+                          if let Some(paths) = owners.get_mut(import.alias.unwrap_or(member)) {
+                              paths.insert(canonical_path(owner, header_imports));
+                          }
+                      }
+                  }
+              }
+              owners
+                  .into_iter()
+                  .filter_map(|(name, paths)| (paths.len() > 1).then_some(name))
+                  .collect()
+          }
+      - id: variant_position
+        type: ItemFn
+        code: |
+          fn variant_position(node: Node<'_>) -> bool {
+              node.kind() == "scoped_identifier"
+                  || node
+                      .parent()
+                      .is_some_and(|parent| {
+                          matches!(
+                              parent.kind(), "struct_expression" | "struct_pattern" |
+                              "tuple_struct_pattern"
+                          )
+                      })
+          }
+      - id: inspect
+        type: ItemFn
+        code: |
+          fn inspect(node: Node<'_>) -> bool {
+              !is_attribute(node)
+                  && !matches!(
+                      node.kind(), "use_declaration" | "mod_item" | "visibility_modifier" |
+                      "token_tree" | "macro_definition"
+                  )
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/test/qualified_path.rs
+      nodes:
+      - id: shortens_ambiguous_members_to_their_importable_type
+        type: ItemFn
+        code: |
+          #[test]
+          fn shortens_ambiguous_members_to_their_importable_type() {
+              let project = tempdir().unwrap();
+              let source = r#"use crate::numeric::{self, DType, Limits};
+          enum Local { F32 }
+          fn run() {
+              let _ = crate::numeric::DType::F32;
+              let _ = DType::F32;
+              let _ = crate::numeric::Limits::MAX;
+              let _ = Limits::MAX;
+              let _ = numeric::MAX;
+              let _ = Local::F32;
+          }
+          "#;
+              let findings = findings(source, project.path());
+              let paths = [
+                  "crate::numeric::DType",
+                  "crate::numeric::Limits",
+                  "numeric::MAX",
+                  "Local::F32",
+              ];
+              assert_eq!(findings.len(), paths.len(), "{findings:#?}");
+              for (diagnostic, path) in findings.iter().zip(paths) {
+                  assert!(diagnostic.message.contains(& format!("`{path}`")), "{diagnostic:?}");
+              }
+          }
+      - id: explains_conflicts_between_distinct_variant_imports
+        type: ItemFn
+        code: |
+          #[test]
+          fn explains_conflicts_between_distinct_variant_imports() {
+              let project = tempdir().unwrap();
+              let source = r#"use crate::device::{DeviceHandle, DeviceKind};
+          use crate::device::DeviceClass::Gpu;
+          fn run() {
+              let _ = DeviceHandle::Cpu;
+              let _ = crate::device::DeviceHandle::Cpu;
+              let _ = DeviceKind::Cpu;
+              let _ = DeviceHandle::Gpu(0);
+              let _ = DeviceHandle::Local;
+              let _ = crate::device::DeviceHandle::Local;
+          }
+          "#;
+              let findings = findings(source, project.path());
+              assert_eq!(findings.len(), 6, "{findings:#?}");
+              for diagnostic in &findings[..3] {
+                  assert!(diagnostic.message.contains("both bind `Cpu`"), "{diagnostic:?}");
+                  assert!(
+                      diagnostic.message
+                      .contains("Rename a variant or move the uses to separate modules")
+                  );
+              }
+              assert!(findings[3].message.contains("both bind `Gpu`"));
+              for diagnostic in &findings[4..] {
+                  assert!(! diagnostic.message.contains("both bind"), "{diagnostic:?}");
+              }
+          }
+      - id: distinguishes_local_enum_variants_from_associated_constants
+        type: ItemFn
+        code: |
+          #[test]
+          fn distinguishes_local_enum_variants_from_associated_constants() {
+              let project = tempdir().unwrap();
+              let source = r#"enum QueueKind { CPU }
+          impl QueueKind { const DefaultKind: Self = Self::CPU; }
+          fn run() {
+              let _ = QueueKind::CPU;
+              let _ = QueueKind::DefaultKind;
+          }
+          "#;
+              let findings = findings(source, project.path());
+              assert_eq!(findings.len(), 1, "{findings:#?}");
+              assert_eq!(findings[0].rule, "qualified-path");
+              assert_eq!(findings[0].line, 4);
+          }
+      - id: rejects_importable_paths_in_types_expressions_and_patterns
+        type: ItemFn
+        code: |
+          #[test]
+          fn rejects_importable_paths_in_types_expressions_and_patterns() {
+              let project = tempdir().unwrap();
+              let source = r#"use crate::queues::QueueKind;
+          use crate::other::{self, Item};
+          fn run(kind: QueueKind) -> std::io::Result<()> {
+              match kind {
+                  QueueKind::Cpu => crate::queues::run(),
+                  QueueKind::Gpu(id) => other::run(id),
+                  QueueKind::Shared { id } => other::run(id),
+              }
+              let _ = ::std::path::Path::new(".");
+              let _ = std::mem::size_of::<other::Item>();
+              let _ = std::format!("QueueKind::Cpu");
+              Ok(())
+          }"#;
+              let findings = findings(source, project.path());
+              let paths = [
+                  (3, "std::io::Result"),
+                  (5, "QueueKind::Cpu"),
+                  (5, "crate::queues::run"),
+                  (6, "QueueKind::Gpu"),
+                  (6, "other::run"),
+                  (7, "QueueKind::Shared"),
+                  (7, "other::run"),
+                  (9, "::std::path::Path"),
+                  (10, "other::Item"),
+                  (10, "std::mem::size_of"),
+                  (11, "std::format"),
+              ];
+              assert_eq!(findings.len(), paths.len(), "{findings:#?}");
+              for (diagnostic, (line, path)) in findings.iter().zip(paths) {
+                  assert_eq!(diagnostic.rule, "qualified-path");
+                  assert_eq!(diagnostic.line, line);
+                  assert!(diagnostic.message.contains(& format!("`{path}`")), "{diagnostic:?}");
+              }
+          }
+      - id: shortens_associated_functions_to_their_importable_type
+        type: ItemFn
+        code: |
+          #[test]
+          fn shortens_associated_functions_to_their_importable_type() {
+              let project = tempdir().unwrap();
+              let source = r#"use half::{bf16, f16 as Half};
+          fn run() {
+              let _ = half::f16::from_f32(0.0);
+              let _ = ::half::bf16::from_f32(0.0);
+              let _ = bf16::from_f32(0.0);
+              let _ = Half::from_f32(0.0);
+              let _ = core::primitive::f32::from_bits(0);
+              crate::f16::convert();
+          }
+          "#;
+              let findings = findings(source, project.path());
+              let paths = [
+                  "half::f16",
+                  "::half::bf16",
+                  "core::primitive::f32",
+                  "crate::f16::convert",
+              ];
+              assert_eq!(findings.len(), paths.len(), "{findings:#?}");
+              for (diagnostic, path) in findings.iter().zip(paths) {
+                  assert!(diagnostic.message.contains(& format!("`{path}`")), "{diagnostic:?}");
+              }
+          }
+```
+Result Stats: id=49310433, total: 117606, in: 4081, out: 2597, reason: 2436, read: 110928, total: 0
+Thinking:
+**Designing variant conflict handling**
+Thinking:
+**Refining variant conflict rules**
+Thinking:
+**Expanding collision checks**
+Thinking Meta: {"type":"reasoning","id":"rs_0c84fbea6ea262c7016b21aa1d9d5087d28ba3de9aea390cfc","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"},{"type":"summary_text","text":"{{reasoning-text-2}}"}],"content":[],"encrypted_content":"gAAAAABrIaopBOP3TxC94VWrfPP5e36-rRF7t64dtFtR1b6kPnxp_TzJecxMRS17exQKdrdnGkaxGLi2HDX_hwYKw1txpboVQ17Bea3r1_5mRlBtkNYsC01YcwYIjomH-k3ZE3zAxYw88-BnYktqePh2e55V7gqcz9vrbjO-VGuDHtX9aKg8KWFbsRHFcOO9lOgM0GregMSNf3157EGc-uEvKnkuTYhycPkJDyN0kgnAWSA9dM0FWrW-lRxsTcGc3xcT4u_Rn0Uq03Vgzfv92DCfPp_7PyqR4C_UJG4uKjNJ556WXM3SIj3kgfHsyYSM2lXNA1Yh3YbmZGYX8ApYXU055lVb0-iz0zyphclBphc3-pvykckUzfLH8tqtWffiL0IRhoUKtVBQW0HNbIh7ULTRjsTXXp9dJeSV8iPNV8d1WOs37ypCzcG_NWewN6zKQh9ekLBSU7OfXOom3LdlCk-sWTRQey8iy8S6wkdM2T0ilyDgObkB8FkKYoUx0wq8oCyWrYr8cZsWh2SbZMhJw32qAPYE6RuoDkdVZ61TkrpONsMF0oJW1D8BzKeiZWZG254_URSPB4VscT9pYLJZ0gDQbf6vuQB0a6ZkPDG5zGdrs8YtrM-AK4hv1Y0rdz3e8j5SCy5MYFztkAme5UJA6ioavG4Xq9TAqc6A8g2BjdxnWMS_nL8FniNuKsEPE-X4_A-wMPhH34z10I2e0hqiP9cxaxsrTiMhTVw2uRAJbqa2hK-3PLj4k7_tSJtK3BEUh1QuvxfO6BBzXLOQeZub1Vu9i-nSmqg7ACUkpzecEWxKd3ZkShsC1SLJ7SVPUg3p_YRF8gB73qZPonigA6_4XDL4NX2NyhUwCfOp_chl_NodMqkK1Qbql91-b8NelVOy5wu18MsKOmH6CoEQvIgJzAJLLyOF7gU4YmqYhhcY3RrKPCPNEJ26grZfWA4g3T1z2LTCoW6dCUE2YHjpHXpaZyarRI2xOloSrQdmYYI_D8biQBcjSq8tiow93KJoLPUiwW2ChF4xJRoUksT9vEweiB1zo4Mv_QGT4vgCwKbc1oHj6pXS9Eoe8CJXATY81nxnvFbsgltPm0vky4FidlJ4f3eE7o6ID7ZQVmYxrqmpLGiz42U0p9I0cQ2yEDoEAPVpYqNhAlvKC2c2-y4wupgUh-qjV5SgR6MNriZ1pzl65Gm4icYVAZpLMjZDmobpS5OhgPPmv9-iwQIOyGe4Da3I6uYi2XFosG6Q12EtrL1V8nIfan_Ul94lchq3qB-QJcnNO13kasy3lDI8hx87JMoEval6APjQzmD9_IbNvd3rekU4SPqo4nrf7-uo97IbCbxMEtpDMQ3v-uFfdRVlHrbemchSQwYoNZQUz873Wdv-X0s-ScA6etmNWs6UeNGhQs_Lk4A-MIuPn84ZTPygNIbfcwM9OR7m6GGudm6bD3NOmdzLDFY8rJiGKyL-Mq9V9GdeeIZsNQRsY0rMB5eEJr2Oa3JQUXDeNEvHgnbLuz3bBMprsyAWuNWvBjHk58UBPRWkEWkTDrjgvfWzyS1YJhR-YaaeJ_aTBOzwI5VSOsb6kwFS--4_ceDxvYT73PjLMkog3iL9x-aMyPhkvQ0vYwGtCNlVWhWbBRyjtl3NtrCwvvSY7pgCs86EYdUTp-LTSGPdhxlLTSpOcKO8nx0UdvKnct1ORAJSXDGB03NluQfSUDA_0YeI59u3dABwxrAz3Yhzm9ZV30mPGqOjAuDfXJFVVPcYAWFgzIx-7RZMimS7gHWlvHg4CiUU2wjBprszrdcnOFui0duux1S8mCV_F2Qa3I_1MHKxNA3du7rFrHOouY7l1NGf5uThDJ7zhoGC2WCV_3x6TbppdpHPxEY_L0PKqQo4OCzbXRRuSWKV1-miv5iQj7TkHuX51RIFVSSJ9A0nUhe3IrWhTWgxdKXbnCkX8jLzEKgYDFSDdogzXeVKSHp7YK37kyPaw0OdvXcD5Ea8tIuCAZJxaz4nQGU8fO1CVrEYirx06kXLDblV03sb_AJB1ImfRIjFdlbPOyIk4XYNYfd9nQTpekvbefr-54C-u5aXn0YOrHtWMbVC5eW84zkUGb9LbhzVyk5QyDbsrOFmbVhX7IJTaa_ceg5bXMG6nX2IkaC_otIQjL39xq7A_b0pHykqGTyET7NFzHY5JE5qirDZDqu36UxB7ziXT9FSzkQK7nPjoCJv5_zETpnwf3ubXS2Js1yg48FnyHuLK--cav9TdiMPz9dDObI3mmAIYRRkvohOpZrqiDSfG1umeysv2h3EJJfcwevQu8_VSpmxrYVSNznwNOByZ4ZakGbkGGwgixY5rBWua0t1NEMt8gzZM4nCOrZjQZ6F72egaFNToFSfVwCwspE1P8MYSCdQYoA3zPDDrkl4vc9y5idM1sNslqHOebTfqC7ELkOpfA5thP79fD26bnra_0R8KfBUqA6dQD0jZXVI1hZPrL64Wf5Wp81K_8tEBjUPvCzZ_Lb5f0UFy5V1fduH8WAY__F-bbFuuTnZsdYzEtEmyxcW5-CxWlYLKDMOmjMil36JxUy-vY6GY5bMmpTfBFWKB-YK_AkioiFoB7l1CydfKksFXFuWKW2O8Cq_g9tgaWF93cmbqrDdhLf-yCw0z4vu1Dw_RNg1Tyi35oF9PUPvFj_WpV8zzittk2Zze-z7umjHKMuzRUlsA_JFYe929RJn61rYr27WfiAwJQvcRK-NkbkqcIsUZGBxhVmYR5fCUpN9FW-zH6t2MKfl442qhUQejY3Rm_kZk5NVsN1wkj4i1BbpwTXEr2rmlHagqoI3eh1wyNdf19wZPK3j-ijQdDfMq_guPLJBaoEhVeG4ZHm9mCJeYpFl_dmMxJM-QMqW9hOdv10ea7CqzLxGrvDWr_FzOGqOAuFt3IRWPLTYw9IIFsWkEx_AVhDfbTXh_dq8StlgWeEHUYWzsYp-8xZVP661NxG2b4KxRcpRzFK7s-AgbadEBEPhhqdFCNqyPRObLECdcHozXLWqIOkVPKXrRIzTpnVMTqNIfGH_RUgHUEMHHvq-g8kXGFKlqb0QWYTqbDdlYiVFMdZgl3D0WztYxeA-hN0dvGkd-sYm_QDLVTPqvheUl3x7RiynE1Eo2ETGZOd63b2VhpQBK4RjTGD7ibLQKxueLSntAGo3CDXOQpV-foT3K5CWWB4CXPR3YEi0fKM3oObb2_pbB88ppRQYDT0Mbcrz_oip4J0OYWwWTrbZpZIbFqj7CWaYNjEqs6R2w7_Pzrdjk2_c6lXLyVb5kyDNbZ5mGQM3VKTqts5m2JtyOZ9pp5i9shFezfTdt_Yg9dL09hJcISEAa0CjaloORVdfjnRUjYHPOaotPjRsfKzhtRPSIvhXRMgepCJ9EJiQy3IrfS9TqO53HQEzz0MeYbKpROC6aMKBXktIV1mxTb5MjJ4WrKOxVLquOCYAUqfvmY9z0fvr46wVVvU8Cip2a3gtUz3AaSflsmeC2Q1YzfKwqjEyemiNEWdaFsMEQWP1wWXZLdIL39wjUE-06VnHVNztEJAPOtmBiQt6mu5j5LjePGQKH9eMbZ9v9KR4lOMrQEjspwKrHk9SH8v8cGNREhkYGsf0v0SqVNztFKgatAb_S06kDXzDOIUCWQdNZc4mWCmRYT9F-caSBzaEzKkn-V0qSeNcxSc-hlDjNtovbNqVB2nOUB-TJQsDDjUkUD9Hs9HW1nsGYd0killN4tXlO3exqOz2XKrWnwwr7AK-GzIohHiceNhYlcrzuJhxd7fm_wYJzjy0pBcYcVb0Y7VdZiDs7-divPG4xVGE0kkqKqgH4WOITGxfyeGka5tlLTiDlh1d-iZ15QI2DFsGYzSMI7jQhIJnFd2mYSuc302vfHKJdNOtOH8w43vgScpBiUa5f3dYhI3NqxvN3cvxm1FfOaT6p2Nxs6n9OEtFbE0i8531NTxOaYZdW8xZqFlVwkfFe6DyeL0xViIsZBOa-nnw2SYOnVKMMSPyXnL6T9nIHg6TFaj3ZKw_468tISPi8U84XSmle5E-9bBkQcJVlKsH7U-StlkKgWkXmwIvrKnzogV6aJS7P3GEE8TqHBByVrFPpZKOzYHgOOhA5bPAKzG6wiDHa6i-8fbghaBA5fg93d4f-CZPd4xPAcj1KLWBtENYRfJ3nxCaDAX8FRsXOHSSVhwzzzhz4eN2Ksi3FqXkLGkfhtO_l5rORvE978YruMMhkV8Ptzn11xXEEbhyEaqJVILODwGsH8nh8H_6feGey6ENlh4Y1Yk8NAj7X0rJJiHDHDTPWAcJAdetAOUzYhJkFn2qnbv2LoxkgMPCeM_xOUvGgcBzfT_K2S1M1f76CkD1yNgP34bkVZTX1oD_b9JYGtd2gFECCwKq5bC7ODoInIxM6HD4qye9nJcGkahLdxcUM26ldLlhDv6hT8v267z92bG9BhFrcezUEV5o3Wrw06767yAnksLUirPZRU0I8_ITMI5YmZ2GczxDARbk7zJSPdO9z1ZjN02flMdtPFtm57yF88ADOI2Ce1q3UpisEPu7vmq6Z5cp5IyLWF5JQMvUDYSp_YyuYFdciLBOOnNR2guECUzfLQcBaz5E1aBRZGV3YMp7eObAbtjCKpF3NehnOMeix_uZo3pRmsDypOHuQRjZ4KlenJFs9Rq3sYZ6jZM2zwEx7c9YtTlsvxgKyS5zt-d0I4LDXom0yt-4csRvyVI77DzKh7EjK-CduIkgU711pfB9jUpxYu5E79U_Odzpnpgu6dJcJZ1XlIfCUYgEbOmbVTzNlANbm69PYLC8eZkE1QFO386Fv-c8M07Kn61VVN7yHHbbf_KMUpzQ6iykNmQ0xo1EjSU1IlzGRnSzFFMXnQlGSx0CcLoLKAm6_lk3JiimIlnccWt64XoZzzOhLlrLJ62pijADXIso10NeDZLplRA8spQU9SHmdmg53NiG9z-OuZ6uoitzmjmt61-4bpTxQYx84jjgAKfOrPwnA3EjujgzgLIsYkYSrVDaU-jvnOzlM7mQm2OnRxHXcJlCLMZhcOIu3QgJy-eomdiIkLpDdcGs09Skl-v3XAFfVVhqn3eWIuhNJCH2PoUxmCKMoEGRQtn-Y6Lf5tJYOfV3cKd2KSQ30uAzYpvZpRWriND7TyXSFt3__Z8sk4Tgxth-m0-iJ1N8BVdR12oaBdd9QpGUEK7EaufcKJYIauF7RL6zhEQYcZfrdWJbXhfYlB2yfKX5YJcChouY8LcEicbhI--_Fpr736lqHr12rvrqGONC5ODRSUomMc5-oMPVF1oh5zzdxzsV6FgvmPECp3dKwJsXhkJKtadzkE5AtZ-CVnb3y24jR-Lk0KVGw-rwz5skUFCZExr07SXI0N27KhuQrM_C2Var721leP_mMhcWoYiyl7HIa-kefajq83HTt13-f_-v6HvYTEwovFNjUlkD6BbkMMzO65v4_5Kt2ZHdQv3DDPDkfdyGeFGSEwMd84lOi36Y-pAnPAp7NdX9SiWzCOTpPXHgRQeObGNX8B9Oxorahs6JB6WoMjEOu3c0e0t8y2W_StBfEsi_vUxtyYfCbmpzc4L7JFaj3R2yn-KSdaVeLFdgNmLABhFOEwJ2Zdl16c_I67hbUZBlQM9--ZizxjSiviGc-FdNNTDQmtE9COHxmlNUvfQNprI-YZDyczjYFo1h2zC-L0ziW1-F4c5vsreUkgUx4kg8GH97kIjIEa51HQK4RdA_1ieOwMGKonPvkxkvzM7TzV9mCnvb_Mw5h6eiZevygFAEO4-_161ahFEt9IGkExmSxpC3af65evNG3PBYGzDUS5Z_qu24RkvNPHxrqewo5Kv9GbdKHznCfvN00y88rrylNpq0NadwZ_Z1eGJJj6VWpdDMhfVnh1GTBL-Cl7qYQyehVboYlYkX2Ot_SZ2SKwR45i2Bu8Y7zeMYj2JWzOsvQdXSb0LrJZUKPh1MB2GhYtwIYW6D83A8ZcuhooMeYp8TPRyzay1VdhDX0RCMuCHyJquOjX3-qGuH8tjwB29mDO6paug_ABwtqekjP9o6xrpW1qb444oSKaIL4wccs-M_jiJRNW9ejWxEkdsO-zKdOujeY65BOsvw9yUYinUM05mufzp_k1WrZFGk7y4kXjtuBZg98VXbhK6ADInSaUinsZjODe7DvqC8FuPI2wvwzk8-KKCQ3DLJiss1CLRgXWzZUdx2HPG3ExzLAu97_ivTyeFc9EtYTVJGooO_zxKo9_dzkakqLW__FZK589ntwOeZPFJfhs3SCBN-Rm1i4NXgssRgydoJ5kHMiR4NjmlJHXIg4mdT0q7C9CmBwEBAAIZFxcvJgrWfgTF1xMsgZ2sjIsp-HkkADmOElnOwMBGXp9llZitDU8ZZ75jnYB_L88zpnNCeZeK0j9PdV5rrU6pNAyTwlpf26hae8M8adoYdeybbuzSbsWSxSlV0aAAfwNu0iIEv2xLVI6dX1SmsNkde4Ntgffbgo8JVcsQzop8AoFUM7fye5driq8VxRD9FmWGwFMbRyiaDxoivdK4Xb2-DLSAMLXZr6vaizHwgjGmHjyPuDqlo_1R-M7KaPFPE1ZEATivumVNiQSpkk_j1q8d9wACh2joUy6gijB0xmhNZ-LipqEUe8yWR-1bFRydCwHxIOkZpLjRT6l6a_zGZf4foROxh0n-33gjmN1a_y6fhchdj-xwjrT9m7D3vAyczhIn4fBaoI-0u4xCDyEX3WLssoNWGOmqtCAL5TcTlTUdf-gAq8XXGJScvi7QyDEeazT3GH81zAamb3bUWJ3OZFdA-XBR2-2Z2-EtZsZjdJRwM7_vUjrrzYlCNpCnkQSu_uj79ou5UQkQk2AxlWhbNv3o7W8S7VjFRsFzw9l5_RaT6rIAQG0tm56UjZcTdvcjktknX82HsfhzMj92G_Xe2Iov7UNS6l7QMsPorR31kbhre-Ft44_EwrAfE7B0euAX3bCph2FxjwkjFikf3CWNw1_T5N3thG3jGqunhO4xNYR5xWsR-dGWakM8Jz8m08gYG7V5a55ASXaLFLTtr6JDTEMsCjXxUICRTE5U4H55tRhOoSj4yFrAZzqw8vwb_NPi6YsI55wCyhqbCBAYY3xnyVw70zZT72lKiQYy8FP9Gy_BKCs7ZkXTk1aFwW0Cl4wDa2toS73v11MKyTy_OLrl0IBV1lfy_JoqtfhWkUafwLqMXI8JEnx6Y00l4uBpyUSo3ZKX-ZvGboQo15ODgXAjjhdZIXGbKZd2s_nKcur9Azp8tb8BzOU_yqBfJVezBbLnpepC_XUALBMfwbcTrXR-g9V8b-VcVS7B5bkYlbeoiN1PKUcAXg-Hpbcc8Ygx08phfwRI2v3coq93VVr9PhtOGwovnvLT0PAsJ_pNf6uArx02pGq4SWmqzMv9-8Bw2DsCOAbF1Gtt4d_y0Z6jdkIDPNGDnNFHff57WzUdLMGxfQCNWASyR_rPRfR9q21D96xh5u-JRoTJwYJdWPwX3syiB5tLdOp1ACnb__mLYG7OgAO67YHXFkxdnoxmwqRhWDwgc7JqeJ-3c1fDjasyEZMtatW3QNSR1HVkGORNnoDYJh6tL2SWTTAIckuk_whKvrPElhkAOHGQZSFdc2o3nbwFnMRoznmQWl93mkU7HuEFsG2-l0a0dF-dsioW8oSphF0hlrAfAD5tMI1GuOYIh1ub-5ujOMbhV13h_x67kE7ukpRkunAgsZZBedwzqixQUcWN0K_ZVHV5J8qslRUoO2167QI0h0Hm2kNGbD6BtkqdMPEMW5hEE7kgLjQ5FXHPbabocOi0Ra7YanVaTAcksw03tuHmONrVdVf2Z18KHnmIdSvYxHSjxiGuryFZXSjghYXrIwLfwCzUAVWDfRH4yV7MdmiZyA42o8FQ4chHMVZ5GI-xKWUc815HOc5SXyhaTKixTkZtfLxVK9N9WqqOQGeawZBkluV9R-7H5WBkwlOc2voD5BglWvtISgufAQ89C5SSRST_KJfMbhMJwZ2XpY4b3X4-blqIe0hcUpECxlXFnqkO7qTwuRySHBpcR8D78GsNylsnHYmvohOgP_FB-AlTmjMn1jcdhtS-y8-E8CVy5NczEsFl9Z_s9bBnyUdGJIWbCkYsYQwfPG4Na4s7-2vjdiMktshtCB8Y_cdKLpswIF2dVGCGyazVWgOt1A2wNBxdlkfzUw1mZZaFhn3bqDeVS5U7qPNghiYndlSTmI_1tuqIaBMnG-RB7iPmFmXlNn7bjsu0Xia-K5lgFKozb-w_uFrq-SZv-33go4BqIHyDNvo_7B__4oD2xeNuDpkEmxsXIw2SLB2sTapqg-q5d0a9mk4U6kzlHkQkMZqKIadzEtUIRrPSY_2fs3b19sWEWiuPodDgoIvMyo3OVmCuM46H3aFcNSmgXbP4t04_cOj4wNtnP9LmFm4a1beFpjEesTvmFib_z6Tp6V9mLN36VOurg1QzAg8qSgaHCKV26AbUefP39pTBqh7wXFyW9UBNSTwrop3WO6Ovm5JLBjUaT33u13fXon_fsfswMAx9P1pXjIfQK4rE9YCC-BB7J0Kmu-Ana3GOQnuszs6cci4Dk1-i72WqEdx0XMuOfUewd1LKCknEuvnPL23UosXUCUXk_WQDccFRQ-uR7-BoMBt0SF3qDa4N9DCv20ymFFySFK2ovkS53yetZK6frjsRGVvjn6HXUbLJ3QhV3aHIQDHXPj2Hp8rflhGwV9a3jE04mbb1jxyzxi_mDc67srJcyxqhsvo75esVSEw827W3pUQs7uBJnNUaqsLvPB1km9_cGJbgJL5E0gEoQnNQRgNkU8f0yc8PNibrGVLY3s2YxKIKz5igAB8JJDjVC28T-1wyaC97h0UhoQyR2jZa_gK_C-GZpX4agfcLBWyQVtSllGWI6cUW7NfJ5xWxgpd2AeAr2PdAet4wlPWvz9_X_4IufiNh2GGBrnxY_mYeY0e0Sh1Wj4ldYgaJO3_oXBBGpvVH78MI-BnLgDRXxDYe18Vba1i4uhmB_xJsqogZa5NDX0iXBY65whZDuoZGuIUenCO6VCQSzU-t7HNHPf4YhP48GQ73TV3KrFBJjjJYRd83lYgAEmqrYP4nVvcawvZanbc1PQ7G-e70IgcD-PnANbBe42ULj68xG8Oysu4DbMk-fMD2yKqGCS9Z-c_41rBYnqJdUlSnKoktJbIl0ukv1JMatM3iArO185wRsNlkmmwW06V-WEuyhK4jQ5tWwgHZaUn2tIzc-BxX0_Z530Y_NEJXk3lINKpThWPMpUVOUVxYnBKalnIR_PE25XjbX3sGUJad0aUZrtl8YJU1s2S7c5olKrOZj58el77VyfrSZiHe1NEP7CIcY_C8GgzXEb_xqDHxzD-xVWKWI2GiEsARgykdUnzuZF8gslSDcZ48T62gNKKT-VmWNlH_mFD6kwR90e3SoEHZb_npzuKgfS6rSKLLrJWAC-NnYV2MPDVeQw36LmISh06H1FLZ9NUVXDw47tURtVFoQ9mV9Fd9gPMKBetorDF-mOFFGwf1x1UFmT84CV043gcoxjbEhyBqZ4DdWAvt3heLy3R7W4cCWLdB-cjX4p50DU21BjY950HwD6gVBm2biomJjoS6ke777xjiH3AkAdmo5cu8IlUAcFLdvwfKLgHZoCBV_VL9BFZaL3SsQgAUMiQsKxDsvVhnOkVxUtg9VtO6Mk6zAURdOlLBvoeT1ogsgdIVzpQqa0A6Z3iKPpStXt_ncJf-k9cXP3IqTmwldfwcTEmmhjWrYonVDka43t5Zr8SiLptkQDSYtaGqmULuTUn6SUQ6SYFxQlO-cGoZDTCK7qphORyeskTvOpIiOhCINN3QGHkfziKfc_2CQD_TECnR5rJtuUlFcO5xUw57yQigyzzTr9vxFIiLh5ksiqTFsym-i-siZub7gBP8XrpkLnx6rG8XuCWVYFH56ZmezB-PPdoH9pkL2XUayHqJ_ihez6NP8Sg7jCRLWSk2Wu1DEkSmArMlNQz3Y6hnnR7Y7ZDk1BEvt1zO42nZj-N4yRtFI2gxJePl252H3pbu1d1wdTuTUYU4T153T95e5YseBiNh8JxwEy0Vx-eX1o5Y9eWTiO8mS3KvvR6l9wnrqXsPWSPqW7SPSHYM1-PbOSUJi66_UROTHq_jh0xZxUu27BP-Ox32Kao-oYzuWVpjQHafcckFYvGqXUzOJBxEtGrrAGCl8it-oxFqpkIYOrYVizrjTsNaOscG6jLaSoJlZMYSV3lG8G2JErUueozS9UgLZ3Qf8wtZIRio9LGSz32eYIihZYC13CUlAWH_auM8HkqOaMM7mNENMZbNfQ4yJPLE9g7i62SXk3fl_TwAvYesq3mIem48h7n7s2u1ixxU0ym0qot-_0NxNin_evUpImsRg5O1IcwCoOx5Oz5uCMV_xc-EeY2GpkiiiQIraOZFfGUGSpkgYhSInady5NsC5fYZ12e_YGMBnLbwp9fV-sM2jgjAOOSJpAsWJEm6IQcGhoKFbPpgn_C-OqIBcneCVRKYyU9QRAFZ2OnYGN-Nast-hpc9M0O-8xwP2Gff9VFirDY3QE5F-X8sYDoHBV0ZF5sDvq-pnwjziKSy4XiIE64Q5goMoRgNbUmfAvTaF9rVWT4ZA1ufc2U1yKf_EdZ4-c78p7VvkEOHL2Y5-6F1hWVZoAF1Zy_HZOW0AOPMAzmFY_7a7azFI8Dz1vZJmcAP08oPCNyEFlKPQValDi8QftKg6hFIodjpLqxUXoWZD_2VfpHLRZZfZByeEhLCB_iZJpl3sX7xow5E17d1YMy0ndo5zOOHTN6S6k3JGFUCEkKhA2bMDr-IfjUfev0DGcHCQa7yYsr7Udbe3t5MKNNEte6DGLUEN5zoVwJpD1gykwKoB_xQ4zSVhQZoh92RjeHf0nfGlVYDS3BVcaWWkTKu5gDtfqD69-HNISP8Rmf9eJJ0T0g-hLmPj8CCpvYWRv_wctselS_Ux3TQdAt-pZD__HFXGSuXrHWIiarjUm0DY27xrOoGI1UpboTZcKiwdWyq2yIdgPaZNIGVZ2dK3QyI1LnnKZkGYnfl1gdOYyZUmmO0NwTPh_Zxx-gQV91hU98J6LYcROPNK6ixa0sdkpjf3J0bzjAXf8fJmgbXMsWANkC9PwpBx23ElYSg31g3-APU5UJ5NVpzNc994ZrKwv6PmnIXCYwvGnwf55kbgC_bxygSv4I7LiEsk829wH6GW7CbQlsv8T7Y4deFey3ykX1mDj7UwC0cnYmrRPNKyhnlZhWuBeHcEKzdSQnJ0h0Rg2m7QbY7Y-k2WMoxoDJFPYmO60e_NnkPGh6WWP9yDa5SLD-dl_3F27_PeePr-VtIkLVAjzhZKX9qH"}
+Thinking:
+**Reviewing owner-node handling**
+Thinking:
+**Refining variant suggestions**
+Thinking Meta: {"type":"reasoning","id":"rs_0c84fbea6ea262c7016b21aa29c12887d28c274cfda608b920","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrIao01tGIHFBtfpBXR-OQxFc2UED3821_7mqRE6n1kG4INax4_goMjRLfNRCrp8VyM_VxO4NJ0hYmKi3MzHA3VyoV-HbBj9tTKYSq2irGn30j37Dg0BC3EHpl-KX-ndKaAqUKsNGeCLFjkpOOLtugUzdpRUpnNaq6VE3E7AYvi9kIqVudK7HfVX85VGAi2ciG3OeliyG-s8pnpWhKSGHKGJfsDhrLOcrJXuc1awLROuL55eqTapv_q1WKj8Kfx9bSvciqKY9lVs7L4e6Hbo5wVZzB43FfZ5RjqmxyddIBXqhBsHQ_L0UAd2pHmdLQKu94Bn55Q0gbOr5lrheWYbrLgLkUtiiyZB3BG0zKywqIfqzS_9WSOsTBKzvyvk7fhHvYCS6TzY5ItDNzW5Wf0lPvBc-yAlVD6K3mF3J2dttGiMdx8RXNfCptgWRoDlse6ykngN_oytqwO5rzJLOSt2Ve0aP_7nx28OAP0-v99C4-4XfJbskfl0zYS8CQCkI6EeuLL8kTVjw8kvu6KevCozlmqjCxzGu8cigrLYkEbphxxQKVfgkktSzfy81sRMdJFu-wNbNlp7mMEdPapQEOo7mAykL3C09pfaTvPr1QmYWVtJGIW_8Z_OiJe8VO6E7H4JILh5iwytBnFWzWfNRc1uGknnk2t1zWa2dfL9UO-Is97E0Lp8SManFdbluoU-IBxxRGLqGKwqQC6FDHYiCNfrMahUv9OhTGc0ubuhiW47H7k9JdsnU1rz0oBVeYSWXQF6oH6uTbgcZ8XnDPLAE7VtzbaexNPlo5P0PTBcTO4S4PcZW-u4XQyb1VhKfAeCBgbpYFvMx-uhA3D-hBz-g0HBCQjFLUmGQBxKsxu9kpcojBbTqfvwlT2hN3JymFIu3XEG5k05bFBFOlDPLc6OBuzcxKUU0sQ0cVApqgc4wZqIZSKyTCr9yMR41CE9aLWssCssAuhFx6LcTXXMsLeFJaMNtWdc8JnxNThxOvjkIfmIW_J66ws6SuO78vwxr8Mc8IuSGEHp95_UnJ_d5afdswSqvF655sQ6YDGG8NQcLU2ezIQe7d8THNuwCsOP3AaNg0IO09s0ITkHw_nwEkBZwk2KcVKXKZXLUfFER91GwP5IfZiiYT3EnOVAdJc1zRot8nKWhpThnrWMC6x_5kIz_6wnR-EJq3YE2uFeZ2rHY0nU3rTyjgIUBMA6SRywO6wnY27jlhvRiGU6NdpxwXZisiuna5mbCwXym9I4O8cYwnumJLCzvd_WA2bExcgGpQom29fvIX2Bap3Cc-EcMboo64Jcs6se1Y7bk6NKgxEbUXP-vLzpqPUVuLsyrx6dsiiqbWc_smyFRXBhU27cguc0_ul_WhT_UxsV2StABsNhqS0oaG3sTBTYq6MZ94Oa32ShAsQ5GPhIbjrzeTLJs8lyWYqRgjS5mtoZCRMGMZ_yQmFaJXhL94TOzeQ_TC-a2GvKd9LVSnj-2TyhIWpuxfz8twBWLlfHPBaGKEIn7iZxWXT4lNVLH7KTx6w_a0Vypq6G8DT7V2kOsP74g4tfqhI_Mo3ovJZTIbs4mnrablAMk-nTCSdV4Q4f5doZY57-k799mgT6PYNLsww4ErAfjQCc-G82Mk6W0ClAEU04ajzRk6Icp-hQPzrF5ITPO0h7yVZlT0aJdQT2QkdjQ0n_NFxUCaimXdkHr0CRtppajqZq7Ge6eyWSATseXmh4MZWWxf47udr360H0s3nsMYXdajnpvfirCst8ANkt1sRXLMGd8NoQIgDonDMiYBgtcxqZK2hkwuZpfiFwU3B5B-5WFO2DDhC5b0mE-eELq4Y37YxpIddYp-HPut1mSQOM-wWze935Pg90KT54tPpkbTDuzU3gHaYmCZm7zBzTdGOdBR-9Fquc80c_1ZDlE0yk-JYnXsRIcdpqDeqTNtOIi_7HoUeNizrLF_EvRKM3lYkiU4zPPXQYqea9g9QkK0Pi_81p_0_hawqcdXmtAAlLh4-NqVb6sGR00rR8olrHqErfGdsMzUezXETT3UcOqNGzv3hUPlYawZMq5dhE4UhSosyTpMMZJhiHuHfx-LY1Kxpr34rSeKGTiSdVXHJ_GpKDIQYugXrhYq4Tw7uc7IFTxYEyGpY_cwhXqz15EGb7pEgjNMOBpWNAmS-lfKWlZPwo1M38pm-_5nOCDBy9OU9Ulj0IJ6C5CSmNJ1m3V3QmGoJUZSTswQDTpynOTCblOxWzAhdYkVUugNEfDuQ-F3YBrF_Jp6PWo8FBTGUeYjwHCo6BMXJOe4jI6syscnqtdq_0MLGQZscC3Fa8Uf8f4h4rA78q1rr8L5xoSw90QZm8tuY3HlHK2NYrLINQ_3v36qKebJDmDF7dtWfgse9Ax5P8ILc-xy_PeiLLn4SRsHcF4pTf2Sn_C8J5ELE3IXE2kNPEo0LuiG2wtoHNmBAGqp8ACC2aNV5SPUx5mHxYmTMbE5pRUi56gQxolwtjruw7FRUzG-0N6SM_ZLL0n_PEKCtmWBQ8a3QdQqLDY4Sue3k-xE21am0k2UXdGNCX2yJ9YH_HZb9YpJrX3vz5_6fMVwUZ4gTuMYsItEluL2czEpj7VyRv5JPFtIHwsJ281Gh4Ci5VX-P6aAJd_7-MYoXd6upMlH4kqtC7KVP3KVl9Urt9gPtGI_YPUGZlxMgOcP2Dev0mprroxyi9Ookxc7gFaTO-6wfhQr9bjsMI4xeIS9efDghlKikExd7MTqbcx9nQeYGFZ1teGfrjYNAy_zCVt3ZCDIlDs307fK_JdRlNLyGdyZCKLzOTo0262hYwf_jT_wJS6PF_zJy-RZffZue2fLvFFTQCEMO9-TYlm0CCDnpO802SgT7VFV3GQeIP62d-26HuRdCjOm_WLYbSmn3E7X_dMaAQeaAKiD9bPGT9QXxU30WT0HWmm4vd5uMX28t5Lpyne4fl2b2fGlkSHBCHBrVezjbpBbuNhu6xibJhQ1C8cK5gX3D1ddPpWwavZJEttYYPmSA_B8LTuXKey8jDa45BGgfrRojLwkY-q0qECUa9d_k0vm1Fvhy3z0PXHTberugL9cOd9e7GLQQJV6L1XMplnRvdSLOvPrK8JCo3dTHlvlQ-0xFDoGZp2n7_wj2IGhjoY4KyBkD5LkJTLQCxh2V67roIdC8lGZIl3hHMbXsND3nwcQZuaDgHE4Hwu-LBSjJPkmbqX50G31Vi66YzK_ClLLIn-1NZMAvgdpyueVTo5B-OwJwJKFQpNIpND1xEdK7F9kr5Es98UjT1GS31JWSvo118gqexrrCtEsjF0brboU8TPFY3SQMGOMfcErzr6daRYVvfZz0ANOKC6i2zvgifku9TPO_RWnyVlTWQzpGsihyjcW7LfSXCzUa8I2jaIRG8cMGdnfgJS9MX36PxmkWt0ixWmK_Imhhzw5HAjkrwMIjJdmTkC7IjCH46Yg8U_D_NHwox51y93OqGhClnpklQkpc56HQHmkcCTn9LdubDPlx08aBoC1mhxZHTGH6ZormCT6MBWDSspGLbOAOnJP23vfLKDiMHjW9dcKT47mE1ORwQdUryFJ62fqOpaYpJTQ99q_b3nRgDJNEFSo0Iyjkd65a2t1tDMCgAFiftqqLQcEFOdd0zf4xaM9jqRA5N9jFfwT4LXgk47AzqbQtOYIsDv6LijhZvKruYtpJ1hMaNpbEbR56og22_l1TMFTTKP6NBXqVQH3c6kgHX4pZKF0cL8R5-qiXXA6aq2EoflgwOvwI5ufWc2xhWWz91JAwGdyPLdBidckwkoemVNGQAySzF_e50pLCBDcTctFoLdiJcFxd_hakFs5fbLB7nYU52FPrk1-HaM-6rYMnh82U18wezBJGNFV4BF7WgPauKXlI8iUWNcZNEbcbP8h1dTWH2eu4gyX7NP64Ol5f6fMTBL1SDTZBLJQ7RVlb6c_kh1v-giLvoONabeDQqAxfblaO6ciR4HuR7rkb5kYoXwX3W6bylaPdMMQ5jSeb9dv7GfW0W_TBj9WudOi4XhAvgvVcDbfgQZ6T9jXwj2giBsygznevSfkDHUO3GCxU-n0IEGPnOVQN5JhbElgZT47rIRp30aYJTG-xWQLTSpjQsM1l_rJZtG0LmjaL6ISh92kyTyta0wGdd21lsQzryWseSJkiaAtg4GwQncdufxYgfbG19i2Y_tlUz7tj_Wp4RbmQX0EO6YRKo_06K3Lv4pwqZLWD_X5mPSrHVefS7uVaA58l_MW31s81eOg6V6_2IliqgnyhNXiidEols4UGHLZXIixBl2GO_jRVjxX6OkoL8NMBcfGfh65Ot63Rcn6QtEBt1ubxJ8uNBKffZsZI8jzrLxyoLaXWNeAwX_vnWDqPl2EjhOWoN97aIbIIsUFLBUbUrwy2_opQ1kbIozVBpRVy_VJ7eNCcpjPrpMwfjgKCFoRKj3T5JuqYAQLxN9HdD2HPUmHZ-cKM4HVzaPb7njoqorHtCY73D-70o1iT8P9DZAeHAlcXFksPsypVZTo1WsrI0grhwMwvnTpdoi7NG27fof2iwGCLumYV5z81uKvHgZ3vFgFhN5HGQvRMY7QC3Hnl4NIvwX_zF4JOgmEvRyzhz0eEBLeB7gXt_158nj5epkyu7w8Six84rFvRGjvsm4apTL-xue2Q6uKFtA5yJk03Yd2kQX1HYNDf6p8FMu-elWMWtPLtbJ-lS_4dadNy6R7t9HgpdyYtciEDPghwsH7fQtdjbuaObFseL7ntfgCP0wUc4-jjGyDpneis91FvAHkLUxiaaYRvcZYaJh3bTaUb2u-e6CHcka7LrDXuui_Nxedzae-EOP8VO7SYwWhNJd6670Vw5stoEiAkx5hwOgzaODbFZmuTvQjTTWT-1bu6CAOqAiD6pdORbemRUtVMu45W60uEHJTqGCuidQNQL0rTFVmaqAmZj7guGySbnHarYvS4r7LsqGTdM324wLZAn2Yw_S4PO5LSWr44zi3fp0RxIdjYborrZY1bSc6W_RwGn5gteLGglQ2TpuOUEyXBzAsrOHDNOvsN_IQYr4zYrM0wIi_NvI216DlQmVMp1xBWS1Qf3Buw4166U7ZluaXbQJ75oBjTlt0k3mKMP44McQbaAZBu64LfTeU4y4TQriY46Xd19CPUdAVaptep5-DLvOODXvkHzO1136v3YLr8yZehiLPXwIQPZ0XjF4y2hlyOYQR29TEZfCjz2fxzG_Jd1RhyY0xM6kMxZSEPR-PNMEj7uGualUYgFJtU-qw88Z3lIpxRvBuSgPXNaYk8MxhsU-iROisA3WqpD2EoHXXMJQgMLDYbU1lAEf2N6vbcugKIdSkFYQkX8Mw27e9Wz77BqWMr_cy7cCc8y-bBQi4sScUokt2yXh-y-VfT5JaXXb_iwGnXoZxv_rgpg2S4jUkLhjwIwhdamrFAZgZctkXRdhOQNb4QVBUxiswbfzpiV22ArRe_AvU6I1QudVS8I44EoF0dc6hOPjM_mmjWykd7OJmxor2e9QvRU-XhJU1Af9cd_WXhIEMPzgilHAMmG04yzsZ3v1dXZGLj91edFHAbsbSnZmX6_-8lW4AVI17ZiUHc8BC9pcpE-LFLg4NkNi4s7DSKdmMPWrPRZhF5u7m_3XXMUyc2u0MZVlzMc_ypLgGSp_rPNpX7FNQwrfMLFDgk_kpqCenq8Qj998JmFqcesSAzrncVkn1Esb2egEGWp1wQ7FbWhqnjo15DaQonoeQD3GVTIPuMrRDNuxMVsvT02t9qRyRdMl5rYAtsmdKHfAXpBlwtMVzjI65StWDnQqRQn8FR_ELuFkDI2WetESL9YhOOVEZ-XnPhYxashv-csI-KtkhJGfGZtesOQHJtyUaORnLZvvDyvJnieiFa4VC7_5SyNfOx02o1aC1IF0rXtxfLZ5jDAAQr4qTZIGPgl2poxubsD_8tR8jGW5wN_9aCht35cPtCqr5v23fxx5kb4iuqoWlfC2XhXRiUxoYaUd-XXfs-1-dL0Or09g_ORUtBGbxlH2sEwq-3Zq7O6LV5RCn-AaOGh5GZh4PPrmFMgdYaUsoPWB0uCJXHHdCAN7g64Ncf6UpjtAkfsoI_Vzm9oJm3VrvM1-CrXQRcf2ja0kZt_XWY48L4uTbR9G3tMiHOlYUwce5YvtTNT-iaKWXUQOWDQosIbSG8UFOiPk4FV38vUs9U2-4M17VoQ9vsoM81YXJuBsH6fgwGBzPKbnQxErI3nluZvK4vkxIOAnUNz5tWVBRDWoiXb1AYtmiSTgRUoXccEfDlEWDsSGUhLvt_s2L3-m1h5iqBdp7ZA_3uIRxKJb_6mIWpBlW13kifkl7hIc14WdxeF7RrVPBUayoIYntzSgrQX_F53fQEM2M2j-aYojkBUNeNGUnpnoy-j8YZWA1k0YwsgeNq4Lq6iLnmE1pSrjFxdmRY7cTtv9BDR0uLYpFyHOj9BlsKgUlSOxg7u582yKlTYoSUBKtVy3hgACA3kp6r0vQ8UDteemNq6-waoG1_uA1OeDTIdPL6-wYUXDenhAdG2dj5eyuXEnQ-zZmc-6EOsHoCPP4PK1EbRb8EjYVl6ygztTsMPaQYB5gYmfo5YYs8orXinH-qDd5OBVEGgWNIjc3kCZiuWEHZufT8Rxd0gB-7esjJbAk-9LUGGApIL-ubo02XkLZH5ydNdMpuCoZF8H3OzxWfdKuNOzf-TKDX3wZ9RdSQpN8qZHh9Exqp3JIWhQb3k_pZIRhgpb6TSyxQXhEFJ82mRriCUMKw4Hvg34BAm0FvLDd2u_rdhTg2NTnhtJu1FfcdPkC4TyAp2Mf9kSTlETSlFGm9g65JGgjebDT40aGLl8xFK3dKiPAp51vkw1ZkDy-Mk3B8M2FEPaM9ukM5Yj6icSrOiZc1JLpIlSToNj1yPMvk6IJ-FYWXfEcARNBjHNnICuC6fIpHPZA93VCgLD-RTzk6tsl1e0LLHD9B06u7TaCfHVzHACzWANPxm9OtEgvk5TTeGhRv4kOfyU9ta97tDro59CY1GJAmdyyYFoRBePPBflrr80MD8yqfwL2XdSUM8HEV0k_U8Snpo2lQQaoNDYB-fIP3QlX9NOGX41KZjbqVFXVDPgYFchtT-uau4f50GnPWL-_iM8-FSTJgm46omRW5NGXxRL6avvm-fgTSAe8lfCUhobMxGJIRksWh3KfYHZWGjSUFOTXXyZw2hNFASL8e8QPk1cwTB_e5TNtEGffCkJLVmFtaCcAugh8klArblZEnJ_leBBifjpcyPtha5hUGHZT5M0p2bKoYCpswKHFTUo3-fOURKH4uhHEyvaknIEJSQyYc9BBwC11bV7PHZA_bTmsCHPHKnSrZxgWBOzkFMFuPDZdz4yiARdOp2Wq79AG1vdsdKW5ol5myQFhzgGsKsfcgEDmsQgGY6osapvvHUavuIlBxPTkfOo7LnZneAfgxkq07tV11ILb2L94edmf_CMgt5gOjgrps-32GLTgF4cNMjkHwCnWAcd0DJANT268z2q2thfTH5QfwL0zKDJo-Ov25tdkGC3up0GZ-cx8BHjpjzq16QIE0887ZZjfjv2psgWx3rU3ZNucUzPlcwH1nlLdu40PI1cBKcY1LxYB-9YVoX8vkVPq1_UQUOUYrHJ8HZ-kIB-IGLQHCu89XNdabwQp8VWhNQp8ItOl_j-fNK5laddfv3Ewk8W57Z8k8LTOep_3cSgShYxFT5hmEfLcszPMSbABkcsuBdFVeY7iPAQufC2TLXlh6Isa4POD2e8inCE557Iw5Wpa4eyZxad_tuBGGfYGkMeyTi6t8Q-9PX5GmNxe18WIOTO9npk8kiy8tjJ5Tkb6lWry_d3Ajpn6Mr93b82mBGDAz1z1aQixKmv9O9Rs0KX9y7RPOFCD6Dbixjung9DhfE2GhdoDEYF7TTfzEPbpz6hf9sqVpqUX--W7AeLakLZDtxOBd6gFU3b6WYjrMGc6ccvYp7YOX8ufkGA3yJ4tg2eqUXbIM2lV74tFzDWbM0PZx7vVz55q_tt6XPFUDyx3Z4I0RGM9HfvsvRzUaIsVD3fyHwCBjozBU_BfAR0TaLfPPKKsxT-gVOl1Q3I9x5Vx1QXJ_BXnvTw1QlCFsCknpVimvyc8rnWHHPgy2nuM11dumOSZBlAnXwSF_9jGEUXl5wM2uvUXkHzz2nyFAPfEyqAsRdmlgx87iT_KKHkku-plWHvxSGL8ycsYDtl_ngfqLFj_RzqWvhSpktlJpurmz-6QGiUsGoqWuRJ7oHo4c8nEP4UYGcJmc8HWphhn739kibllyo7-NQfH2OdMFolIBYvmZJiPoGZAyHS5CdlIY4GGe3busPFk5fv8eMD2YWaTfX-49rEYW-W_nIGUDrbeN-xP8-BmeKr4-i2BLuVFGhI6gqrcpl-G7IF7HsZgikavzTzg_QJdvWIYwrmH44uzMzJPfkER8ovzooqe8nhvJgM0VDevvdCu4fUEL8IsEf37UzuImTJIQR5hTW2XAWG5Cc0N-r96UV0-9pU1eJrLP_J5npBBzikmaOh2FdVbdlg_uplTDkTforFaLNWQTVvftvSV2ugmv34Ihz2Cnrptz52RfCku748qwRXU-jawQlpWERSPaok5OLVy9kM_AbciXNpdndxA14BNP4ZKaewtpG3ARKpqdFZfUEOHRzihUfHIUORMSdExKCrZgv6P1RVOHotY9kN9mbJcDNxiIumzzrUEulmmkyd9LIcWQOV-eMs-DUcwhV1O9mc0lv4BL8ESxmc0EVOE8QYvHSt1lIBSXsB01q3_W7xtltELObcvt-gVlFyUyWEBso1e9vmWkOMIwMBlI2qU1Vgzn5BFSi7TyVE9PHV3yixUSKEfNgMlg7PR4fDY6TgNNUzR-suzFaoVwFJpFJByGVzHHHkrpJDA4ELvvEvtr5pK1TjmuXSTAQ1AdNJLYS7-dECzf_54W0rIJ5VUylUGu2I5kRIXAMDZ3gSlEVqAAONHq6K828KgH9_JjPe2B0ZgEKkpv3MJiylClBvJ4IcBtKFNKVgk36Q-wGKltW-Bqt-OC-nJN4e4II-lvaDxkB0a1WfVG7AzRcYWejjbgPsrR0WMJGOC2L7JpKpPMRlvY8miA6UxJVtmwnPNByKu6QNzwhkcR4zzeYGddDVsKMm6k8m-JiN_-Ly8zHBM9mYowtkm3g8sm2GEvBOASRL7p1k2rZeW9qtDdNodGYG9LGJfTJYDeWr09mmC8xOJfdPYAVgUr0n0pt2cjY7MEuo-Vak4dZig4UzcjGxZHtbltpu8vjjPYbr_euiOtBOkLzlAko9B_c8K-HIv-xATQvGX7K6Dkmec9HWGD6DN9Mkme1heUr-JM0xWeQ2h3KR0Sy5v22hGVK3JOGit13ZTnx3F-4jbUC5un6aNgHc4HGgyB8mP9yQaNSr3QTPxkX1n1VX1X2Di0JIuj3xdDd4PByOvCHIb4rHjp6sadMWXNPxt_uE7v4TvV1KheqvSnkikpBdKf2nEYPNxd9mlf6-QqNhTEIKFbSPS4X6sDUDxuSd1b02HO1Yoacf0cVtDIEiDTeT8vMFLpn2CMqK4BuzU3hY0W1NgXjo8XGQxcl5Moi3EWSFbBPIShfNVMnaJ7kF0V79jmnPbKcNOSgjnYOgUiHvKPAM8ACDxaAE4EG92OXBzU7LdhgKw0sXxAyrShxLCyB3dyHwAXio1MiHI_WVRYVyYH7sDyi-esJMNE1QX1De_sJ6q7edz8wGsccQqCLn0w70l_g_rLEYSZCA93iY393C2eA77pNXt8vzq3OEHb-0w6tBdB8F0EB8WLDLVyWL87gqIxSCyytMQmmqjNpQrMjdwA5mGiHTykekJGX5d3qlq3Ec3EesoR6SVOGWnidhXTT-7WsHDkWqGiub-E3qgyVdiBoOkAc2EbxiTf9wC_DxkC4AJ2l9dheT-fuRNkvHj8kBhVYMOKU7UtdVtzCw3fhVBtv9QONieNKrjnRWD7rCeahMJZI90QYMasMLMZmp5q0LY1i7dwjmky8Amnmv37_2lpvPUcPq8_y4pQ8MHpzxDpGYO_fPTsH8F2hi-whTHQNpMcQo7rzsE1UHQtA4WI1TA2rw70DaHMuYTUA7R3LBIZRR5Ty2iBjUhmX_SWC4yu6oKz9nPf5M2bv3kBuH4fKSxWKeJzY0_TTkP2g_Jq4fd3BC5zM0cNS7iUSjR8qkQmpTmnwu2Gpurr0ZJDxBuXRO6e9pChp9oWuEwYQkEm_6eRXLPBCzPShpogOC-AUoqhGFZS_aOXjMm15z2IbWMi8TV"}
+Thinking:
+**Checking shadowed imports**
+Thinking:
+**Refining enum qualification**
+Thinking:
+**Refining variant reuse**
+Thinking Meta: {"type":"reasoning","id":"rs_0c84fbea6ea262c7016b21aa3489b487d28ad82c69206abbbb","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"},{"type":"summary_text","text":"{{reasoning-text-2}}"}],"content":[],"encrypted_content":"gAAAAABrIao_inCq72QLOLvdA6HX5HuxfiGfgLiFxNjFlQ5L60jZb5nZfVfR_LbKwGiwRG4B-phDG8WHZXtsY2nlXop4sK4GojB3Xmt2voJxz98q3PKsmNonfGzgYP0C762IEWwqTlKrDXpEEJVxaqbYpJR2VUyknWnBMamPLlZ4_PjdHVcW0xHkZG9CSm4c1h_gzj9vcCORR5lQyauI6MXUJXQEBcyhgbfCxr6t7mXzo7Fs2cRhAuXU-4qpoyREpyMY7VmXE__MnlRopQAidf1l-twcwMH3Ve4kq4ZqeCZpsiR74lX-wftj1EqdusFrAh2H6UONNBGNdSrny5Lc0wDcNehDgaYKvQAdZhF6U_dcgAC8IjML2cWTLRCRsLAgSo83MhvDjsxvRqyvlhDIcrrklGx2DmQ8VU2DiXmxCuJ756Ualc-ggGt2vTbf8gf1ErUp6TxYPu0nfxBIjf9vPo1ao5s6JS4r_cH0Sy7Q1JTpYGoovha7k9AKbnKHyKXmn3e2AuMPBzlLP00Gtjr2KqucvW3rAsNXJq2rYqAcGfZSfcdRS6LTbNeXgzBE_uGi9IlwT732qUWDkj91We2hqB_PT4IiDXU0qtuBZ8uVGejQfebhQ7UDJofh-7YkDsTSLRG40SC6AYbtdrfRmxqXkVf26es3eqqlQRy9kfSfaQsKx0b5k74EIfb7BWlZwsyNA_gkVgg-1ebfPhkV2rQYyHwOHSJ07bre1Zbt2h0zW6UOx-k8b064IihBJpAVxveim_69IgO047bezDYQ65WKOpYQnXYq-gsWSb9FCUpQ1glVr-U4zzVklB92UZKM6B63pYxEE3-FZmureJcRxesD3W99nQtdg5T3-S58paWgJj9SsUndxZf1wW7SVnT2wRFZYTdi7UGZWsFK6RX7ulU9G_pIfj5E1j_ZLUYXUUgbRblq3GMapA2aDudlF3fl-uhGtoNiClHz8vtbqlr0IB3p1V1JBS3NyYY2kn2C-HoNxMlu_EpuYC7ARvEBVRLYqXmcfsmfULwT-vfqtekPGabTKPqHfgGt8U2DRIuM4Wkwj1qsI34r1RlBYvbU8fPcOFxDzpI-5AYIpNsb-fUrRLIzXEQIC3OtMPRQnG0dAJf-jUl-G-bchhVrfz0z4CgcniBFfG49QjR2w4tVqhVY_QcY-VVsOXf5fPEuzy9kLKKdjs7r6L5ZoNRsj6DCGvn8L2cEWyobLRSf5TNY2AyO2ey7qxoxSIHTCFsdiT9s8FrHmAi6I5jrUEqImeZh5-PPQqiPzWe8Sxib9FDGhHH-9BeYPq1MntTTUFdM5ru45x82TrLE8RWMPcrPpy17JPd2pi2lIrnACo-ZiJm_ZcD1A42mUMVsv4f5bjJP41g4bFQiFPFMm_phZXJf4k-WISJwL6STjR9cAbx5miEKY_zizp524mEm-XcBnHm_30bABTcVFdSfaRuEc1NCRXewmj9LsakcjUy_rEmb0jwjzxd2D8I7bwNa1CTnOO0auZrbrO_e7Cao78EFUtsSZRFMJVppgiwD_3KhQmHWZMRR97SYxU94tPFnh2b9Xn08GtwAbuYw0uCef5U0nJR2UzBAwM2plaOMJ9Ff9DvVGLnK1d5iWWdRbeDT_xFn34xCtjCCzBDMgigAQktGjqqnytdfMphVoBO8gTFmomVhiL0lrJKsrY0niV_onngUTZgsElV2ImlbiGaC27w7BPoexNl6ZbGEnqbQulrNiR9M-t6HnAx4543MQ_IPoM1Z1ul8t89C0JGSnTMc0RAcCPTlVDNKmfL0A1Ju-0cK_efbIEVXjfcllXImYIe4fyUGl6G_wavvkoyMjO9A4GnKTXAeRE-3BCKk4jkN2SbvXLGA_yNKdsMVvNVN-rPHITpU1b9Sp6tu0jQDcTrpoiDSZiMSC0zATVJfl16vHahFZb3IijOSPttcxVm0FTjBkYDNJlimwHdEsxmAABpSHXOINSqmcRPi0p3FTd-sRCgT5s1pJXPfh9Gi8Yl1VsB6P9ZS9cBCDnVVyVnMx9tdyj33aLDagTGbTGcLPaZhEc7y0HcdLATOwLaAZTqPUVspDhDXr5tnnkEFgE51X58Q9j-XnFHrFmzPmpWOjS6LmzHfD_02be77OT6XZih-JQ3WnzLnUSqTUahHHA_CQt3j_8e4yvjkjcZfxftDAGXSFl0CkyUXp0RWUD1u_pREcM3cx7mtOU-1nuLZ_y6_iZER5jz7EK8RO0UPQnHwSd3coauKGZ9AebevJHdzbeP-aWFj4TVxX8IVeaRu1Fp2Z5OZXCgz3PO0Mabf1ae3uFlXYIXv4kEMglSIOmjO7B4WpMOrpWDiKJ05LWoBFLsE9UQvfuk1c7QhV5g8YG2PAd20NSbfVf8xHZ29yJxQMgQFDtn1hpJYTgthgGXWH0jBEyii-G1zlqKW-CdHTL18aRltswY-a6aa3NKDEoVV6qTdEaz_qX-1IvddLNgu0dJPTL1ow4eUj0Bfn6m0lmWYrzI9kfI8wuRmuxmKltfwHCr73nrlC7s5b_bvkRiy9EDIZXikAVCfQ0T8jfBCuDK1iTF3YHtsy5c8KGV4H9oo9fo7BL477oybLxer4IM1h07C-mq5gdMiDBRvqgEEwqhrMmm0QZv_RWsBtyOCTh2mSQi0bjOP-s8jTT0s81wMV2gxaW2La6iUHOLKbNKh1f9kSjJOqYd7Hy1CxlEztKw8d1dYk-Dr3JAIy5_sko7nH41gZ-hC0RKLgl5_nCiE3H054vD02QX59wtOicAYxSYOsPGNA2v-cU-fYFwgz3d2yDtZd0HzqvnO12m1QKDYP3zG3jit6ykT9zZGsJcAkHiBklwFVDEv6W1L_8Z_p4ngvZvfmQtS4AmJWSlKjYdv4Dp_uTTiF_qsO46XrBjmPcRkKilVL1BdMiaJl2f5zz69QU4ah7qSk6dJX7B99UE_KcSdzDIZ57TVBVU7hgQkvoalJdfCta0dDGASGmIQyPAPGVqhiq1DSY0NCde48tBWyRkNVA3JYWobCAX_ihDS6l2p1D69y-00NNCBrkiT4ogtIhELI4U8KhM0Dhrb9o_BmQFKvm6jqE0oCw8bH3N7lGhl9JGhdq2NwEGBhmNZ22Cc0qqFgFqB2YhEgBP6xC0GG7VvbtEU-zv47lZVoqqBOfDqwDxCRDSgEAGZtLCLM5OickrXfjsmYZF1PwomhUkUNDKmip_8iwxe6lqECLIOE8zHYaq7OE5EeS6f01C5JNlEs2I_xj-OjGZc6gi5gMSAoqA8DBp12VgmbR5IBmVgYD-YlcBer_QBUwvYZFq595w6kXDDKz4bOdAwzn2jGe-iQ-uCw4KzkMGbnFi6VVaUB8cAkKyJ96UdmztUSTEkC8D_QK2gaMlqUszRbyCfp2Pbh5nnK4rdWbz0_Vji-FF3g8Fv3jiL0k-HSQD-ar5dBDA2UOyFTHsIquE4HpL1EylCzKwrPCf5RrKUJIHdu4BSGQMk4BTjBYuCWUg74H48GkFQisKrx_Hs2XsB5j89Pte7dSIhy7zUZwjZ7QSIIeuL5jYAehqKJMD7llJ_-z-rSOBK0Ghp4Vvj-ynsQzA6G9BTLVbiDBawxXQnWfdK9-MoMjBzZkpPiVx9-z0zr5MflnnXhUwnpd1QKrA0yoa8x_vQconI2LoLUpTNNQRxprRz3Et1i5SkBR1xBlHcIQJ_6s2gyJJyzIBZuwvS3GLx3IAXHu43F2gbhilA3OPpLGZkgrJSfg4B6O6yk5od41EplrTqTeJMVl7y-3ZE8PFApqfEXUbsWhUmKRzWG0EILc8AmB7UeeiYYo_snttMv_Z-KveXCxSzQ_3ddpvIkyYd33WdSP_RY18ll2nJj2SUXv3gGBExNBqlGR8RK6ICQKHPiH92rAFvNiA3qTchTr9_tauqcBGmAmjfhHidYGMS6hEo-82lw2GtFSxrV_4q4V7gHsOnhmTWZEYvxGzScdIV1s0bYKtxDE01BS_f1LR1GR7U8W9sJyoWpyunqBMek_HRP7M91C0Ag_AquJcqwf9zsZNC_kjxKeLMHtcLjxLJV8anMSrymQ-Ip1OS5-zK-VH0aHDjWZ7IMWPK6uoXGVfY4xw3rugBD5_w0ykTsUaLLjDatQ7JgkFQbx2W61ws5fQ10nuOPrThZl1VLeQO-iAXJ07Bg892Qe-47jqxjoPTYNbl_AJbGZghNS3p1trTfbqcqCgQyQ6hrTkstm2VILRJnpJTYqqhHskU0AEtxKfvL-0L1KnPJK0DnG6MZtsYpKQPrlpiUJvODTUB0KU-JUWBQ97F7APH_QWmTEgOq6TFvOiw58XqMYKF4A4hYpZdjCcY6UqLP0z9HDj97K6TvMu318wofPQmss8Uspj8uA7dtZB6Rle03ppNpUeM2ucNU3Ypa2cOceCf9pPka6eTW9s4VOkCYyoEmc1h90yA_ym80vEEhlIYZRb4b-9fmvKV2V8VRr_4gGStuIbqlbu8VcKZkzYQ_kw4YYswUvK25Yeb49vAVcsOJNdTvgNkJjHOT4m5oiJ5aTopJTausWTJjUPtFg6WdO9v98tRoMvutCcxJIgwErZptNobjcJIZOheeL9LyRve1bQdAfq7eE5mzJbnSJ0fZONWcZu2PMZQSf34nmNpVuhP3r5Y--BopW6058pocn7eAsvibFXNU2PHacy8UZJ-DF2js_2Bo69mPu5G6BldwiT4XhG1F4M4gyu8my7ST-dOzs4P-iW-mcVc4EOz_-kTtP9swb-DXymh0IHDGG1wAT0JA04eRr2be6eBpPTjDe6Ffc8Yyj57D84CZz8X3-0O6cBWmqKRGIr_UXhGflRrGPCABqHoYoRNPPQDVd6GRFA4UPbffZAyBpxZiqtT7DV2XTE4YBgJiohW0oOxB1ujP00zPB-yW2Xahn6yyvlRs927C1-7S23qRhg15FSAbo5ybFR6045KKadejzGbLTXvHrJ0YQxhzJaNSA__1I2fmZTiGglMsFKWdpFWgrK64S0Hj_ogBK1KovtT-YUFPtY6JPmTr4Vk1BLh8IAxfQEZhrMRlyT3Xv69t1CchlfyH6lRAqR9Mg3GJNYctMYtzEC4bjqO3yhkKFjOgEFaxtAjnek0q7aSy_TOg8HLA4LEuDto6GWbY_KyJLbGFn8xKRM0TXP6cyKx4Bno4DqYnD_RJ_lvOc3x-VrnDr93gsp7kAClCpeqPFjN4FDLKUm-YXO5QRIsDD4bXmtvxomT84cGbUO6oaFPaSQYMHy6ZkNQxtDA16sZcKA4sXhOq3worAI51Tqll4-0Bw-RlsEmzPpJah09OJPy7Ds75u3aFcDwtWRbi4WIf9vj6_fuOcBCf71I-KuwnKneM9a2Zm0vE2T0LO9NP1vwgXcmZ806w-JASv4KaoCdjnnq-mfeAJQ7MIJCtohWOKwQHW3Mjj-ZtTx4oDeK31TVo8ktIR-xZ58ISjKmqDbrbQot1OzxwHAM5xDBk-fPvBSkxj4QeNbeB3WxV6DmDjztz3KqlcdEDrD38zGepMueNb_pty8R6iQ1UkhxnLKhCz4dKy2zT8jdY4CBYkjfAYkUEOrz8s41U6QBHRDFSFSc9AKp91to68kOCkJVlQULvI3vKGzAFntUbyEAXCB-JEhfVO3gHYXjH056Njxt4KVgxIqgOh1Aa6eE7NeJCBuVb7lPx4lfQgv_3ELdDKK52ABRoVPfCUY1LiD1YGglhxt8gJsp_ffVMoXoI6FYlSFATBfedQYxrKK9ypqebt_Yw8h1kyds8uPHakIKRxLrK_1tsw2e6huBtJ0nxXOy0mRUraZzGttO3cgjNYVaIExgBhHrTQBw7sIIknOqE3T4nL7fdTAVj0NN8jffvAByKhmHri2pdRLf0-GFuK54NH-mEigJ8KqQggz69RvfZjYt9gSQmqlrKrL8ARdG3Isu0-Qzy6OpCZgbdEFtaLbh8cpEhpVN1DenTJ-OYp5g5m3R_hw3-tz4YmGgAiO6hexwvgjDU4DEjlpdXHkZjvUQQpfJZ1re7yKB4uNkn9f-s7CT8YyGTF2pTHOMs9MJ20NI0L8nO5U11LXIQtmUHgXOC-iEQngmoJWihNTUyAPzvuwY9fiObihJsSa4PY3XqTWnfP5aWPx-tFeA-x8bOBm_xicnDfq8Zkp33juaPFlW6oQx3QOyB82k2dS5X3QguvLJpHRQQ2TkXaf_lMl2Azq9n2AJ__3vaQbu00bDIH6EIff1x6Ws_RyuO5QxeGfg7xRnElhP2Uisx_qJsAAtij8ex4YWjW8xDTEPqhR4_jlOOYqKkf2I9Kx6-7sdZYWDOgc_xl_RLlrrS_8j4F1_Kd6QNQyUNZ7HCyuwtHwArt2qbcK46-1CcJhJvE8hJQf67gcOTssVdrDxQ2gNC3NBCvUK8e8RbtbfBidazJeFwFbUKwrHKKRcWqHyDqfPvULsz10bZy5AhqXOEpmKlD8yt85Fit9v1Cs7-O8jUiGxA12t4fCYExstflIc0-HH7yng8PhoOG8233k7csenWVvz2_6M4txX30Dwcn9gUqRrHLJuYfs_h12SorjWEdxrR5vgqbyGYIBX3s10cDCaCSJZlWTEz2SznCw2SWHoNfMjImh1cEMgFuB1qQ2e4tDrcrLmuOar0NtWF-bupMJPIop7n_zCaq5rvRtCvRc0_Ne_rFSVq6sBUDVIwzAywOpyAUdxEoOInX4s0rU4LzuDs0sSeXqaeuiBpj1Z-Ed5secKjm8spt4auktoFbHmdJadfJgVCNJVA-pTLkd-gHUnSYDl8TW46uDa677-TJFGiRrilMByTigTcmj8fiDCFymHfIjPsbxPgSwF7EMYyIK0ZguEvEWk9Fv7yz11asSYVR41qu4rPThKId5ZIp7EWdnQFdUR0GWEsjLMXGXGgBaPMxbuTQpl68lfqURwSodqWRFIukWJZ8KqSyskyMgt7OKqqSGSrGnWcsBEiA9GtN3pMwz-ps0BSL9uo0C8p2Xx5yIqQFdoUf9X-orwdevAnR4Me-jseVYba1hvaEWlQcwJU0C7OJ7WtzDxeMU7BL_dHzgKcKqMhT0yzSq6x7916WkX1DM2W3YhCBk6LHMB57CNzcw8gb0O6KBQi381WB8i4Ipe3mXQGyYEhA9MjzLd0PO7dOdCT08AxhGE_CFoVMiDrzlXaGfyseSIvzBMyVS-B0z4HYpqrsnLkosmf2ixdRKv-b4QUUDIlzBZbQQzMOMFInU6XFnVO_jemTHZhqfCRypXGQQbiim__G11rFKcuSV6n1h1RDguuJKaA4d1j_0MahzeoJH3lcswr5zvKTRuKBzBYjSTd-a9BVsofkXcBPe-Gt-xO6fCe9C8r7uzNT5c4g6WB4U2PNACFyECHRrYxusjA8oLk8nGJWBAzDmmtQ2Bi0lxu--tuTyvq0a8065NzFTX7x9i7ZPER3y8qmzdBFXDyp-EspkzTLi9VpiSsSopluJk2XGTzQaVCNpKPlLOHxsuMJprQ4gn4_zUlFXLuee0IP1vsloTj0RwNq7536O_OlTgFY32RKSg49cBliieIP3K8iu4boxZjLO29fwZsirQwPNNzEzCHaAgO5aTHArZlWXso4Mxy1gSs3vMa_fGXUFqNmj6rcbZTOAWZIN8ZoBGRCGfcI3-fLWLGUVOTIwx3sz0rHvQsRNEZQFN3G89D7QdXMdB-8RMitmdaUOp8h1nM7Ep-gOSdOot0qmCStqSvcLFNL7v6gsqLzYvHQk78AtyZkC59bz3xrNwBISFt6BfWhwhEEQqaOQaK2bYSNszIVputuaUACgSezAjZLemd6PsV6n8lP0miMMmgjkC67akFD0BoSe3jUZizo5MwHpiC2oR420HgOSiaIqke_TPhqRxrDuxLoFPj3R2mNCCmj6zfjewRpI1UmxFRmasFG8W4t925gDaksVg-6fDU3xmOqhF2z_kw4sa9mqrdabwzKcDYDFmmIyHTVEKJ3lsnu_xilwMW786qqBm6cp6RLcOtp9L6ImxoeClMMHh3P2HC1jSrcBEVbpO_3zbu_P4rzpdKQMhAk0Dlg1RRCLtiCZBKttLu7o8YazpfezhoTjtlGubTC040WrNHeOg1p9VsCsXTbf9TOIsg__8WqLFxnGB9aR-yB8VGzoWL0j_Z7kSYnCNGFjZ4F9qwlVAFJonzb1t5swaNIuXNIxHV9p9wy16-4e3KnGx3bSBls8wwzch3-YkF7CvGu_Qohsrf82-ud4cRgAkta3X71Wgb183u8T2whHKA-x-f1mhxnLThEXI8jjUxeyTEcQTa7AT3jGwXrt7opRNVBhmw710R-n3nWGPfo4eESS1KNB6SzSUet3f6AstJ_FeS0aAyIqvOLlEWroL4zSGc4EuGiAV9gHbCGYeYFtlzknXvqVSXceP1L5pUUDqIA9IxG5CI09SE2vnJ6MedQxfHRylzSCEBFnFrwwxiQ5k4xGDGV3syGXRTsFnEmAonyesbUKkf1YEAMttUSdVYK1LI-13DT1EggMk9yKD4ntCvxecEWLxPKRqcvoE5SO5m5Zxk_2i0y054xY_5LqLgehyDwyUmw0DLEMYVFzkz_uxTPe8TJ7eGiYraQMQvUbNJz9IryaXzwXyhPR_C2_KcwmCThULVFRogfzvRokH_8v4kuRkL656NCxV5K47U9_-n2tcONE8EtjfkWNDzjE015_WPM3CktuN2evNrF7VZlawHUf-AZZQBDntGbVPLtPOPswEi3Y0yVPhGGLwDjQ6CdKXkILF4wHZLzOiyGXCGiAZKL23JLvAOCcXyGnMF61FxruZcl0LoXncpuuLsU9w4U4P1K4X9CxEPxgwOItOZK1HTfzi3Za80klUMxThHiTRh01pqz-xMCzRUlbWWkERY1FDNPHJ-4yi5wNcyjIr4A5JssFcKANUvBkaWiV7x2SuktC6XOdwPpXxpfhbejDUnQflq_qB1wN67X0vR7QGoy7zjJIuZYLNG8ioraIErO2WWriJoUfE6SkCLsbmFugDvmqJn-mzQgx3KF5wsWWqhS6jDaxMQ_pawS8B22CzzMXC9rw9HI1st5DqPwHxFz5mRo20tDiPOa_D3rmRa-IkJGri9LuHGvX9ziW_fiBXp_odw2xFicookGWNPpQRqKNCk6tqu5P-pADr9SHup51MfuWdGHvHthUh8FCkojF2uPUj-leuWTZXmrAX5KhUudprvuyuCGI7xOqRFYtJ1G8fA9FCBjtaxj3g0AgpxP9roZYedxcDgw7FPJBbF5KWMDZjcLyffv6V3JH2jwkeuome97Gm5B4B0wfILFpPjvB91QwTOqusnoRWTGUVvzRI46BHzRGrWpa0hqMEdZll1miBm9Avs7Y8ZTYnpcG-4K3HeiDq-9CIhVsuVzC2iiWOoFxqpQzoofibT03Zi65yHLIsfmfldoOyZ9Hfkp_N9Rd66iQba6yUEHpl6SaFJz2cljufPIZwaqj4HNy27TmdV5nE7XnjuAopJxEqMk-_RjnZY7_XqV0ta6JuxV-UlDkRmXEBE0JWCwMWyaI_gd8-6DMKYQ6wX48YwuEV_QiM_G_G662ip_-_M1_pJHdXfHXDfFMvL1ErkJYrYXm5Ku62dKROCj6zkWUdy5EDDGEfH8gTmAkqIcjDmLVzOfR2mJWy_j3KCtjQiX-qCIiO0M3Aa_CYz28eykaAII-UliQH99LMpY8dSMzlRrVGZxUVSwP1FBdrft9piYy8u5fQpySwVlj9IvbGqgU7pFsCg6L0yn_VHiA_mu08KJZ8Hksk4DXlHWxEjwEE9IRijbK6epzDx6wogIl96rybuPbGYAvZPws-NigWwzrkkq-bKvqgUHeylTDJupqA6I6GocfffbYWrHjIqq94Ly7IkZQiujW724f1eslV0jZcKRobp_g-bvihFxCSg4TFSFW25Us9NmwUqSF4tiTq0zxs712wx9XHAtAvq9FqW8oAPv-IwZI296mpNt4zV930j3jhVw5t5tTTwTCeCoO3Wq1BKiGwb1n78tczFk5TvClUWh4TQtcxw3pu__cG22pPTf8JXRJ6MQi9lvBWaIWPqfbUfMdvsUSP2X6Ue_W6BP0WCty5huq9rh-0cwzimfhnjVt4tw39Bl3H_Bs2jUBOfGDf9XD7c_uUWb3BDrZs3-X7YYYfsVdC7Wl4w_015scmnLFXAqrF4EzSBj0pDyvJPxn7rXIv8VL5mNmrKvIIxplerRWyscEruzw_TU4mNOghzWonzpT3tCNG4BeHqTSM9onrd5-crZasLoKPgOaJF8XPehKTs504POOkolRU9z_ewKSMx96P_AYadEMOoiQkORlNJkUjrfLln4DlhWtQ9n3kgMk_9C-xQd0RgyCrlIFrHztK2RFgylJBSqltYuYWks9w0UO97CLD0MOhAXvoeGPgOpXttsk5mvBTGP91QquXF5jDaUsUWqfsDGyn-o5QFQEqfXlT8fF6pHAvUmc8Llb8H-Ay6jSM2z9yNz2c15zLHBDR1iSoAU6CBbh0ZpxgV9q7gdrUSQCLV8XJgGVDqcY-XFmgIs3YVtAfV3NT1EuXi2gu-QDeOVrpZb-yVafw5TnDYISsvSjl4j9vxZSJeRNI69Sbkq8vbj0VpVKDF3j4BWbw0VJQjKbRWcH1_BM5n1RrcJo0j0gj6vvOWvEe6b_jm4A7yfwghyuaYQLsGoJLvjsoJhU7IzJ0TE4426tVVui5bP_vZej5TRPVQltC5D1D0eAKiCd0F_cLyHRas_KrSOvdlEU9Xoz93BjMMkSIrvPakwkx537TqpVoWUfO3s6LgP0VeVsTJho9ZAAsMffx6VahG_MiRhnLGYaRcdwzQUYcMXPKZ76rI29FkQ0xUNgi9fc="}
+Thinking:
+**Checking variant conflicts**
+Thinking:
+**Designing import fallback**
+Thinking Meta: {"type":"reasoning","id":"rs_0c84fbea6ea262c7016b21aa3f205c87d29bfba722925eb63b","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrIapJ3Pr1i-aDcNa3C3YWdUyJ1qXh_seV-n8QYYXvWEASThE6BJjSyNaCrY-Sk9tpr2IJZLWSCJfDMkp01mxmJxKD6uNlebwthYeCAWi36_BC7XjLuuCgbk8EEfVVR0fjP6FuYsC_8k7C8CaM3-KWjI0I3mHg07fX6HzypylbP84oV1GJlLUAg0P4caHTyVMdW-h_yFM_SvKouTqs5VTThkc1IUHMFvmZ5ZLfv1djDvAkEnWIjPMr3r9OojtTmFlFMTPpbN4U5UpVgJGz9JL4dKZk_AHkumwNoKuJvJ76dpPVpeh24CZsfqHS2aYdiOyI0_QoMSMnGDh5uSzG-b9GBCDBcAGLtrcJ2mYP0hn2lGyaUh8tRVB1pCCrlcCxLi5bGHj_xzeEwIk-dkGtF1tJPIckvSBeyPgXonkgYflVPJjCX90M4zJvbdZUp7vL6eipIYAmmTm66r470YhOuxuNwzxHiSmWV55hf_Ee8NZBrd7QTkA3USq-LCjlWEr985FsPmfeBl3exB3OpG5mr8qPsRYp4jZBdPy02EA141fC32zI4IgXikF_wXqaCKV1p8Nq02RwM8hjZuciWtfAmCZqDCv3uSWlUKQ0lsrHVqpiL-p-wOckSDUu3xB_f2ri8QDM2c0nEz5BsnhG9dIiPCU2GL2uxXolROhxvOwZknTeb4jJ8A8owUTt0QGYmctiVfatgOxYHsW_hmwJqxfKWneYUbmfRWiNqrNVzFBQjwdgt61Oj2ACvKm7fE9HzS8MdJ0XwB9i3YzWWMGiifBbcBOBeTx_oYtysocHFiudChzF-uCAKnvVLZ35ZdykI9eWqq23gwbs5Bo6RB8ddu52swNuT8so2HMHepGjWdFmzVhXD3q-lgD0ZwaLZBPhqrbKd37YuVreI6t_JmgSqDx1hgL7sUJDrW-RKRRimgUWv7QeopLInHEtChvAjCRv-QkwRhNPnR3RAfv0qgot-5_3klAsq2FIjDUbeBxteSNQhfpInOWvSjx9ywZWZVwRskECNJUdSqnuWZOSpD3Uei0cxafFabLMLAdw3zpaTbEA_iPQC1n6yAGqpd9rHc2DmF4rZZCoE3WSqiTNktBWgsSSSiBdJeQ1g3vY8cjFXeSByUn2ErYrjSfv-XGQ99-byZKIKiydqo4sQcnkJc1_v8Y8tM2zds_YAXIxTUy-V4TnAELZ1GuyoNaTmbaYv8v0PwUETHccEpIbnVYyyjw5-eLZIFxM50Z8PtlsyTPrhTBDgJfYyTdcSr2xzXpS7TyHsUdisk2uZy5Kw6tA4lzFmdxjo92V7oEnog0Jd4pJbPTiwV1MxZ_cmW3UYWheUOG4r40ORZp-OIQm_9fk-19HzkDD5Hxd6TiTaBisCc1yIdqrVm8IqmPHF9xJroEOmtK4mLoL4tpl0TdVsVP3ve2QIpJCARa2RUh1vvUL82wFI1GIjvk5oXWKJnYKCiJ-uQAJpCb8f3ujQWPuq108XH0ZFFJ3HTYXQ0cwUDBN_FkvaUFC3bJDE9amZp24oW_hI0wolE2ZV6_lHMSAwS3emVbjOAeHkjmSLUZWDeVTY3-qLh8_7eAIgweNEjce53_KA4iAAtFFhscFZKQIHMLCfgcwql5T4wCFZwykD_ksmEjGOhMpuhXVuZF14tp6Zj-FnD3jFLz9Wu7qeOq4REVb5izIydY2dctIslyaVRJ3lCaPtSpWTu3z2bfNIeKjZnZCdAhlNkgGvAZ86BGFlSDzkxcEGCGKWflHZhjUYnu9VYcWdr0omUSD2HjDYc2pv9qz8KIVpqktTNw9OG_MSY2Q5bIqCdIVJRe3wUT7q55laIaStiocl2n5GZXADRMnEIK4ozdlPHZV5LMkuS8BRzIZ2UcdtWx_NqYfXhQgP3hISPGUodAyVwBUa-zvjFVUm3a9PN_YSaS3sLqE_eXz3wszzt-UDui12_sjG5N4P8sKfF86Nb6FV1Bvt6gnjFE5MO_x298VBBQWySuWdMi_ar0uMdMB2IVpzpXUGZcb21KkzUrIDvoDslH-N2c3fJuneP9dby2mKwUU13GVJlXP1cxuEcdlVYi1qWFmkR0z3Wc9CA0SUAHIRuyYWgtmkgN2_TSHgNREMk1QCHYVAlLi0jZ9ZAvCsfmLuBFvSGhHmn5RuMvuGGJcDa4oMNSypO93hyIVkph6UOT3RCRuDsu6bPTA3SakO8oBHMePrr7Z6AU-PvkDqNlhrMSksV26lcBt224fm8BXXCErUJ3kAAh8Yb0fEi6OaYY-bTjh5cMN3zGN-OPyLT8mt8ypdu23carR4OB1pNWmnqEJSZnKfg_7gli3Lp_6lJwnltgjcrmVqY75M8TjcuW1butg-Xy4KB5muSAf_nKfxVvrsi57ETf3kGOb5ChykJnplZRg9iR0sPeiNNQscPC4lkDNF8v3tIhpVf3o_Rm4zcgJqtDEWhAvO52HMLDzMwnbePoa17f9YJb2SdolBYYMJrur5GfApuTyQKW-I58JauAwIe9X082K5ga7pOqYbnyhun-iB6cF_vUWHfnGaxpLT5uezsAp29xoD1DDbloTZ8si2Vt2ZuQWTB-Wog2lru2urs9oWRBbdzzVxmIcqJycFXm_tyLT0d611JTi_bGnmz-Z42fghCxcFlqJpnfbVOIKoYTYf_3OwwAtqsMxPyMODgUqmbTZKMEzCYw58sr-8bleDgUdisIfZC-Pk1gfd2zBLMjSU6k4fuOkmZdtSXeYsFoA3XswmhSWApY9VOrSPUkI197vsN62nClmLtXLq4khVi1NAO57-vUBIRwMesHXVO6n9i3Qs6C7SOUxxlSk13l_RlOxUhEZ0n7ld9nbnYod-nkMIFTOkTryv3a3FmEKdaPdB2g1mMA8MF-YG3MvNcuP4U50IU4Ar4-cxbTpMCdE916tice9Z77gf0zb_Kn00VufLzy5RSHL2MrdQmpOCosxdeYxDiEIIPivozF9uANasJIbfHvqNjGUPou5xgOkEwdnjwMZikjtvPIAEHjRVnLFicaGASKlGk5tTlTgFElbbrfrYPAQw8YSa2TZX99m8JNBxuwe0wU--86QjEdSWKkvV9zaFaZB8QUD-kQRQzSXAR7cogEl-e8iHi7rhsdM3OGr8cPFpBTvo5WDDW2WAHpv8WTJomu6_agPdetoV4sRdRt9XnJVGqJEHfFbJr0QPRJK9fvAkM874BOpXiWkfEXotZzt9yLx2YqWyNQvcaSa2Ik2VDNvQzUreOcaU0ZTizP3sYWmOWw-EM8WGmiWjR4IUHP3P7lLXUm_IN3VhVjn-mmnAn00_Kzraa56W_DMhiUYNurXf-l2huH-nEKM0d_doBj2JXFQD9stknwz-ONI47P3uf6m70NNquLUl9ORtM_S4YMZdwC4mIGihTpbsljo_v-kbuXjiK_v1ugM6OMmlEBDJW5fey2qCnuR3cQR6WULWLDKtxcpTQn9tJzjAn9jv9NuwxWgxMB-WI6t5ZwK3IABqN1jLo2Fb8KXd3OIqX4nQG4bcLkqMqydnQdZrbd5xSCyqYyaeDHMxhD5PhKiPE7J6AurKB_0T2EJ3BW2UMw1ry-IX154ntzEenNz9j2E47P_X0nvgg63Cz0Xvq6QbzjyaEZZZB9GBQBwqc1t9x4UT6zwBOz_viIeth13kDZ0DIRqmOXp65YmYTP51NNNkX5oXVmIHJhBjLilcstR89PMSVpZSpMpNRn7nkXwsA3hRUOK_dJ2D6jNZpzhhT_fpIGsdgUjVLD3pwetGJWz3gRBThrL2UlnbqxR3jJH2y5X-mNf_Bp1p3Du27Rrg-8JxWNd_6vIBM8wQyvPaT1itxKHGZlZZAyciJhw508F2q-76qDbZe6oKhDp0zINKpkcsLCK1TMIved9wiJpLFL9FMzzXofcK7KQvTmjCHgwb4wV3oKKkCdVXCvwUfpP3h7VL-7H5FmgXhHa3AwxpV0eJy_Hui5zKowtWH4wooJUlc5l_g2ShxH9Tw6h8XXpXABnsGYlE07Ne7E38ASlENWJoBPveaH1f5EzrHfeNm-sckMmCGHOVNJ-ziGZKpNorMDhf4GwsI03KuTZkptAo1aGpYRkbEqSlhiPcVIgUTM-3rUYtynLYQ1qWEWKxD-BbIPpdxDxjUTKfxyzbC540U2tTPh7SDQYwG6QwsJMZ7_5iS3zu1LtxrDnn9S8EcJDijL0q7BncieBy8NgqM_rcz7vspndMKllrSucdOO65lTDEO8pYxJDWAfUYP-Rtf6VzZg4VC6iqqA5T_sLg0021mJLsn7G8p7XX4p0F5SpL_0ahDPrOlZyFv_F_5UhodRl49gSq4swxQR1Icu3M6HwUTy91lfRI5jI1EPPy7SF6fKTJsxEDVue43vbQye4opEuDLJJ3mOFC-pQeptcIvLZXpVPd1DWjpfgODz7GAOsdLBHcnCyY9eLZlOlcSjElY2R73OJwOggg6Sn-JO4tntyV0h8VgqV0eMJzFcDFA5QeeTomotl7awadqIW989v5P-cEbRkQcssd7V4LJcWBX-AOOz60G-9BE6RJIMkNwFzf8S-SwXjyAGLd83gN3n9znWLEPizR2b4d8fueTtGYnt0bVjzmO-2aq6E_OGbqe49X45x3p-0COi9C1xxXbhP6oYjV47PEpQnk6tHzpQr_YKE6OtVsVh2Qss4vRE3UOhgWAq9zoO7t77HOojzLEySSlW9cWfrGfpAY0zXoSNuA_0Ej9HsuTdOlfnQm9UpymTNDwulwk1ypiEFsu7Vt24oW0V479ioE9b2M0huqNCOL3zuFryOw8rrmX4IjV1nd2oMw7BXRMStZ6Ow_bUPRxhngitoMe4zmgMx_4PzYwo0E5UF5vTSfMXsC25L6-j0fOxeLtEEaZ_f5DERB1jff8vnQjtprg_8UWpHkRhea5tEU2CsHUpWv6rW7MY9no_tRPHP9qV5jWyAzgM2f0SW-64VLK3XhbCXMB93ZYVrkfM7BGVETJVR2yUnvbkArcnoVyo19DFhWyQVud-hs2ie2zK2-0O9VrpEJMxLkvaQn1Zs8oaIewOkATmsBPAipPNr3cJGfg2_JEKnRx7RZJnC1jh5s8JgnolU8HlXtKWGmh57H5DdhXeX1VAgkOZbos96owz93Kr6QqhAdCeeadHCvFzVX5b_02SAl_s4EpZlMcAVtZQ5s0V46LMUAU0Fk70JrhL6_0wm9xrbntGxCzZzvPG_AygywoyeT6DtLmZl_GTuygo-JZddNGo-vTmg0sYRWxdE8jDZAAm61FyNM0qx1uvd3KqW3e3RXdLSPT6PxGCN5SnytxubacWRiYjRr2x17QTbXxO3GxPLnFwXruzhjS74B_tmz73kLNFZt21PKgmb0Amd3KN1932jKU_mBiuo1RWH-T18CctvZstFlcIkxwF-z6xQE_dnPI5feGEFmh4Z-Chz2bvfs-nbyQLD0RXUJ8CiRSJ335kGzcKuLpcw-IkHCHKbLDGqtSdI7nC0m05nUF_Uilqixx0Lb5Av0b5y5RjpOmOdOoPQzvqCQ_tjGEGqJcDbR7cRCrKYicu6jZzAZU0N5wY7jMqwo09U2vhZlVcOnzA6FAHgmI4NIFb126YxksK9vR5bQ2aZa0yH0ykmwyo8ndQmA09nm4KAn8jLqEwoqULh6v4AbR2T_UFn6u4xzj7w2XKrfyBvUO54dnu9VL8rQ56FuSP0aPGoEJMoEM2nWJJusp_lBvnkJFoPOkA6R3MpYpGpKSOoUtcCakuHiSQS9KWQgLGCxM1EkASxaRYnXgAY0WSdaidwwtllrcCNEu7az06NvVsBlhnoLr2DeCi1MjktBQH22ximJD905UuzkRklq0H9NF9jTiiRTv4sgLFqzw2-OXL6PU8_zV4nK3-3BuxBpzjQRPRKxtQ_8CICOZwK2Mh3UDPZxdKqsMIMiYkS1p4Jz0kZHaG2fLHm9sZZ52xbKOA67k1fmoLGhxLV_5TwgvXXS85zXclFJtin60qUax84DGpnd-gC29l2G-MV_MWvWUu23ZEdvNhcDHtZMgQ12valjTTBYYZ_xVlU1gBJci-1eya6QHLc5SD0QXxmJYd8451hQ--I0RnhsJ3uiFyRxkuuXV5Qj4l5aR_azSbM4KNE3prBwsnGHQkkTl24ADjtxK4lY9VB8NuetRCTCIq6KNY-aWzvAIVGb0qCgzr8Ow904L98Pa3xRo4sOgYQ7C8Bv7G0HpwlKel3BtWJ88HpNj4_v-vB9diXWUKOTP6rrMbqOzMrlcPHd_UvVNTAu9YOnTV4ieA4OMUu7ISwJOkzZDQKWEFMjQfMvNtcliVD5DEd23Xk83W4sag2vADdPGtf4tn0jLaVafjwVEvtf4v4ToU5ZGXeuwEFH0BKDhhlsT1qPA-F5Y4mn8dbsK_BRJSXqa8qy3onECajwBIvP3XtnIeIAZa6_y0ACb2l9qqgoQHnlAf_aDKB1uiZOtkX-0iIg71P4aJt0_g1dnRnBC3AeOWYQ-v6sKD24EcEdOPuqAKSb-46J0MaX1cUl3M8Y9tuez2ssY5p-QGHP_Ylq8dQQ9wUkEUNCY5kHwVo-acyofAJnqo2espQYESkl1hQGzYMrpyaqE_OaH5d79YXXhXPkblmNmp1pDXb_y0uyM4FF93QIZB50EXLv2IXiUksDw49RTGD17SSJjual5eM4-42eC-utZ8xT-C6od8OaCtoHzPF38SW9Z0u3SB0a6T8v_O-QJbM3qZMlxhUFr-nHh-FfmVj2w9SAEJnkP6JvPC6_MtOqOfZB9qRGKcbAtftadhkmlKkX8I8zrj7yklErKTGuALt5hu-JLnR9BMk_bv9VPF9IxFmVwFSk9WzD3_hS1gXQNyiPdwFpcn38XbgMD8YN-xw-U9QfuDqJmw6Ru3vqk148aCmR-RRnTxjoqJ2-cr9d7Dwq6J6anoLtaCeoNOqBzKnUnQ5zcABfDEFfpRIzhHOcY-SK-1HFlAhluRVRemT8Za_kkavrbqproolNaLdVb12CXbRKPhmu6P59okcFfA8GE4f3aotfyqsBSY0QLD4vi-3ifZB3r1Uuv84t3GgdfNF9iXHb9UEjb7D5t7BiJ_pyrkeoyXIrRaCSfD57FoWi--O2CwlqQfsagaQvTRakrSI0q9S6c6TNDd6ec25Gu3shREMMVCw-c5AE5irFiGkSVyNQAiXxGCcNm1PJ83pVaJta1c1TlhMes9oebFKOf-xJedJbeBnO6hSa_J4G7LoIy6UJMMlBeZakPbNBukJ5Oe3L-VMUR0U3Im5ovOmBv-sJcanKCM54itRnBhjHyjsrWBJ6Q6Vh4uN9zQuNM_QMrDDSJzq-u4uYFVvGDra9oxHA5saqVRDFb-WvBLvPAcAJlttAgEu3VwFJwx5j_4S1_DWbnE2066_XlsvoEFfrx0Q1iyAn3i9adC8UCRe43VpDCnpWEPo4FaAijA5ww05ndYhjAyKRNQ1h_Vx7den4-3WU7OlQKuvEkT0RXXa1feZrGrglruS0mpGFtCFiHLyjHoK8B644_wWTkQcUeKO1N3X_P1XXCKYkDdI4sVgCLQugnSoH3f7NjwM5MFKrDgSoc-GIfPT6wEOVrHlcPR6HyvIXB2mq3poAqJcZVKT8kpCoiPAY3b4IpnubqpMD-jaU9a8S_gjj6YbB5htXWwSMcOVxji24piW_bS5yUOuBGYe9kDrGO3706egygNycMq7jyP3bsy92ymJwOjUB_bkGJ3P6mHRzUR8qGyFG7o7k-305Us41H0peFEp2SvNLpu93O5_JKdzkRN-GKo0SbfqLUZjCIgs7o9Llkhn4ylBjTvWnG3seN_5RuI6ItQz9k2CNrGU5E9d3T-wi4cQTLbQYKAQ05uJcm7p6X_CUBH7TcYMMx8YdeBU8-cPX-vDzWayUI0i_X5whRqiFA5G3FrO023PeXav4Z-oLQeBTJ47B0KdmbNfubXBifNHQyWUS_XxVy7EjWVu8ffsmFCceYeryjn12DQNG_KNmW7JDPEvrBiOzgfZ31bFoJMHbAsu9qtFzOf498fmLMQK3BEuewXPSKgCaLeheElJQWhw9VnUOV3ndnjE6UJQzvkY3GvlyZNnete22bE4BX-k-kaYlnfuJhgB0SAO2JxuE-N1R4KD01-TkvqPPWMbk90wUlRS4Il_OGR_D7UsJuBBGU67eIDG_tT6sGftdZlyZjySAtWzz-oNhO4Ab0XyAbV6gNrGFKvzAGL4R6-PHbyC3iILzohlIpozpejsMrRmPvNjDA4lJOueCEI9yn7-Eklw2Tk05YcRU4x95pECzDS7NYHaMz9qD4zU7zhTuL32Pb874bhoPWeyxPv2rCcShyFS9p1hCG2KvJwyPHHxGcLUtpU5LLqh-mSmxcJsnPSUS6Xu4QOucO4pSrzQAhV-TBnC5SFZ6vPDw92WkHMvVkchvkg4mnF5kelROQgMAA5kxjs7piGikqr8q0JlotqBcK6U6yPnE5hj8NYEsOBSWD9HBwQ6aXXrPWBdMRwy18R6KN-PwCksJs7EWJ02icb0FzhG_vD4Od9NdQk7O4NUu4EK2tzdoMwiBDqT4uYuymEM3jeMjV9pFjQ8qDi_7Ol0Rcl4NtCwy3kDeiIOljAIAATzSh1Zo1E5Id8BMIKZxP0po7cUHuhL7jVa7ved9jupo91AlM5xfGXWNyHx9sJ1f3ooZgKUNhi924m4cRJwc0qDlGgPwa4SWsyXB9lxb5NrOH5zlgYXFOGcUCBN7J-hKlZ60wVz8GKODJ42-eNVlBdvs3KTDXzEzPNY5vyJRGka3v2tPTp9DYQwwMc1fNCOMZUyYwt-rzsvn_fv2bP-NDPVhb99IHDngr1AWx95SizHMFns29g3R6_KV51ktZ4tAmH8V6ERBblKtY4772DKUzQygeQk2aoeyvCXMzJxX_vmftsG4TUlPEfoJ4DVXz8fbOpMdzEeh5EgYGYexjY_iO0x3pSJiSx2tgvimEoEOJKESB29_2S42eNtz8MZueffKU4VLgY3wcjif89exXhtKwIddg_rT0fsxyyBGyWwfaQ0sLzSx7-C11DpSWQAIfPgdh4eEDKI9k4Bhqymdb5rlmj_L8DVLIsoWLCVhtviOxiF0w2Vmge0Q96oj4hLPppC1a7Z5j0D4NOkrMvi5TT-9iL_2ZRHPRqXMY6bjZNLsXY4jhhUqQsUblBjP74WpPkCf_TlGEjqkshfnKfbTJ6b4WBG5ypm5kEbW_Qr3_rzsnhE7GVOwNDixgzMpTXWPoEy45IMDeIBTcJ8YM72P5D5fKmUn9x6yTKZwTAqQ1pS-75hxa95A94jCpi8njK34hMmipPrc5ngX3aXOZg6D15_e146VTtm5v2WtdhhftvL3YDfuiaFzGPo11eYXBP3GpJxRya7jUO_eS6eJoMIDQTum8K9EZgoSJnERJrENm3T0ghwU524ZfOltGKAIBN2B4AlrTeGZXYA8hHMs-OSSpm7kwBM6Tc3B6pFKDAw6CSitMtJuFJj5XJBd_erL9sv_YHupeOiwLUY1DtcS7GIs-NDmPMmLaB0O3ryfxKe6qx1ACjMDAhcS9pK64uh5cI8Y08kLD_gXYWoKEtd14EPzkrkVVUtzdrbrviA6fAW2ZwqfJhCrcD2b0spmdumfuCVyBeKCYL8O-OktF5Adf4pvZuqGb88BXyKCDc3hCHgi0KR7EtajdMt0Z4w0cLsNn_dYJHGogV1Q0JKbfclAN151T3ghwIn9-EYq2CXjJF68we3KwNtaeJedTcigFh2bZgoEpKP6TvucyJyL6GsuznJiuWWlAQUMqzp4OhSb2IGPY_xsnECowcC8ySAi4a1bio2B-7mFz2LT8358x3bxivg4FtyGfLafdi-NBeA_LwHJsUEzoFWvCg8AnUbuVWCWSFVtDeebDy9GygwnuBBIVeKJ9Ku6MLlVQ1f1gW294LpYykeMhHWINIfFJOLVfZEpz2autwbKFW9kvBTTxFeOltEpYqB0xQwjgez_f3XaqTmQYIWxToDnKIr_PVCRGC-b-JmuHS8TL_tUsEpYKdi_LXMZUh_MByvGqrBUOJwpJbI4oPVtZ_kGjKH7bdETmZdUzejr2jGXnyUAHho52nqUZtYAVZA64LesIhAwglntjuuWFxv_bBlubw03vHTmbxo04h3oZRpb1ppgE0BXoZwKohq5DxenqMR4iTGMrvxVw6bqzDUk-yitabU4Y1-nPs7oC8OqNlQ9iRxUUjZSVk25TQzu2F9-S3wUcqIEiU4VFOhBiUJ_vDDA0uyfJSL_ZuuKnxRtZggK-i-dbfIhmZsAOxu30TvyrX5FjaKHmngiVPTBbukXz0_KeUNA9nikSf84PhDjTIFv0yQqZQXB-et-T9vKlQWArGHtHGnKidCpU_w9ipECyvgW7EsyJELGKElQhp_iXWY7LmHAx-r-qayedC2fFTSNPfdxw=="}
+Thinking:
+**Evaluating fallback import collisions**
+Thinking:
+**Inspecting import path parts**
+Thinking Meta: {"type":"reasoning","id":"rs_0c84fbea6ea262c7016b21aa4961f887d280355d3e57153985","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrIapSNGxE2GgvlL3o6PRGGECIss_6dJn5fYdm40t1Rn8z2ydqzuFqsbz7ntJaouRSncEkAaMjOd_52J-jCAwQUr73p3ZFQzKdim62r2HcenPY93It0tJhK4V5j71y1Jkynb_jk379nslpb5YiVTigZyNyYFGSpIgH0--nvTH_8axdL-La9t0rsr5kLSFPL3kTBWUKxfY9FJOiImln-W3fzJP8sn9rXahExOMEF_d5cBon1JrG0qGvFQ-YeXLZdlGEva5QM5S2ZKk_5deSerhC_MrRInVvK-JdB78EF2FhYf-EIpESC8NjKj598K9bR4DDWsuHfd9x4PdyrQXKGNwSU72NDsCmj6dEsn16NTk_u1YnilLxZSh00i0mUK4GXXyynWNVpBezcyRIRQjT2Te_eO9pvSx7-5wzJOtsNgUb2DFZhd2nGWrxHCSME2FvdDa_B6gcpakavjWdPP8bOQm845_eSwcvSHgWbNyBhkvtiGT6JZysykpw0D7L1Xhe0FV9MUDl23UCF-2SkMsAOMesQUoL4nlGRU7grknyankM_Mda7JWdeYqXWusOgVxJUz9dsXjXDDWIPKgs6MVS2t3n92GaexZSPV-vibqpzCPHtnjOylaaUwY4LiFwapx9i4TLd28BqCJN0TPpGSm_zl366pcqhyIm_ZRNIWy-God4LtQvmg3mR-Bu6EMjxOVKuHb-kfSiC8oqN6gSbjlEFqqUAm14VGIi0HgnNeXl_Iz16WWHU7cjIZ_uEpw8YS6aHdhrgrwhDJOdF0Qwm-W_epwrKSr14OJeAnliZsAWIeVGEvvPd_15uK7qtVYV3CtEbPasdLtWU4h4OVAIGjB_8E3HPltGPrKu7mh0LLsD8IJI2BHhrViaMMT82J-XZYR-x_LGPKRJBHJFLjs1LvFBmuXAYD4X16PkFP4CadyFfneS94_Z_y38gldudxODi0uqdSrpTw8ouPERXssQgGQxSZuA-Z9zIJHNmnNN0dkiqtMP6GQgsdiAss47VvLlNvnTIln7vYhGEos_yQ-rWJj2m_wHh7ApNygoZBPI17u7Gzn2fIjsz0mmNmbR0r-MeyV-SxGqizfevBkPyMmTWftJ1FKC0sSMwLp3Qsk2kVJCGnkPP7PZRfjLboL-NtmF9Cb0gGL7iij5HZtXY0iWjSe0DlazAH_n1mT64uOfVCBzds0SKjEfCdVnCGd6qAQ7RNwAnjdAuHaJt6onrvML3vjo30rzGS8kkNn8UpDzfEXKrBKCUwZhPIUSbeuCI0FVAJX9MY51uqJp7-Xy3pdkhbZ_ymHzxEzv5TDiRX0lUVjDR-wKbyEoJq2nwzjGiKh1xoN3STd7SJXaOt7mtBz6U2anuT-y9MEhLovuQWM3rzgJ-d2BRQ15l_7HQ_N8C-oQ1p3T54WUDn5NRrIlTvvt9JbA9riNx17k2RBCc8BvAVfNLDb4uxaBwtupz5_LfzUMubGJGiXPtXy0o-K7I8_AYsudfP5Cv1QmqxG8ugdaYaJ5PnCtRAc1haJAsWjBn-kn6FOM3m2_cI4iRLSfbxYj6xBleLpYL41-Wz7hoqDtVQ02V7lgVo7dkGJZktsUUbnKYmD1Vg8Kzgf3bVjIAgpmwMErB5Db37WKsLzYLoZnfePrNaM3W8VPy2D1nsWV6MBXGQSWgCNxfTxbZZi9sZFJOlrN_sHMLFOstqZIFdd2XA8sD7CVgwveCIypq_pt5sm5vh_OGjHyETqJBiFTtCn7-dCLYXaIE4KEZM9tuiM-qHwMbX2CpuNY8TJPiKUm9kzWosqIoSFKDKnGbPTAtX2xa6J9Nhkord2sWIKegjBSl6mrkXPtg4ikOt8ewOipZHJ9bwaJIAxpjfc9tXuxKQwGRnguRe4wpdL0gZLLKbB9r3Obw_DB690Ms6GdB2MMTL8ha8l9RHXxaCsV5l5vyAZw6MDaaRcCRXAIZjXg1F2G0nuAHTHQJCEMicS2pzGwL4SPa5IR7O3E7-IlgZvjycK03xJPSRfrZAZMqGv9UY83pyFRQ4_kvDBvT5lufX17gb5PIUUN39NgZj6CSxbxLyOKGPrFnHZmGoMIBfH4iWqRz5neFPVEJtN0SEbXQ2pgIXqe6OglnHGk7AYtr1-_y7uTYi2TmO3nksMWDuFkJJ7jNYGzKUhJ7wqDpE7213bFVVVIppV-RQZ4J8QkuG87gW2tULksNp90zX0dfoQuA5PsbVCXvwAdXXKk_-01o1thlDnSs57toyUaM5QmVGxs-TfxL-gdxe0i9L7wU6z1GFNPNFv7r8SWwRxKCWJoB0-6GpIqlsnLZrwAwgKIVE2UuEhITpM_WpEtaq7ZwJ2bl1bLhXMWzi0NkzuXBkmq-zA7ttDzNxONkb1DPKm7UuwprsaB5c3exE2J4mMnpFXbjN254SkS8DbGTIl_OhAmeQQNbbHX7wR3itpH4I1bwbpmZyxaD9JbVUZI2APRs6MPH9ge4RFdNYeXuTfZxXm4ecY6h5eA5DL5RLRPMg4KPR8Yavcv5MFbmxrxitaTvNyEZinFnHmYjEQG4mhX_TjmIIQFmx4pk2H8bADVXYG5tTAeM_2DKSunIi56gAcIY4EWmpCDlMIXf1AIyou9b1aWD2b-UezYJC1aDVpIqXLES5Y8tRSB0GiJtTusS96HHVrPwKlHoIf0U4XJoiHme8EkJ-n54xorhKHzLnunims_ei4UNWXA-M0auxLpH3E-InQwhQ-SNAK-vscO3XxAmUNWJnMWRTojcfn1G6RZDmSF-jolwkljdBjWXeSHrObjKiIkMkdscneW24YL0xTWFkL0FvLWJtza5tWUlU0yY6xAwypU7D_Yhnld7u0PKcCkwIf9LusFPHS6ERQjd2-iUf23l-S8giw9G7JtUyVA-94E-4U6s7pw1J7oJSLk2W0Dc39FxNslf0XSpbEeNBftEpWWSGWiYNBToc7XHSbtFmWVHCPolVqwx44dr8Oy18S0qrD40cF0N47t58z1zxaV_S_HVmsFxWsAvbeIkXtwM7NOKGos6mS3tgl0nH3Z6TdCQoEDHXBwqtaFjYd3cwucN6eyswqLoUimYou9MefriBq7AJscckhymkYd3y64W1g50WiHZj-C71Arzdd2toLz5P4u6rzQV96C_XAWCxPq3_XRbeZC8ILpUkwTKy84KzUCEjRdVCBXwlGcfBds87dCeb3IHMh1XNjf8hkuSf8ZnFqZnsIjLXLi4Op-Ni1cTtQ3R1Mo5ROGdUa4TXY9RGrRP8kkGVUz3Hy2uH5VULAHtCCE9vOoKFLUZeXJzUGYzgqfPE_qXryCflM8ui5vdVodhUNtauIKcVQ_EAADmEjsbPb79jLWmqL4ak19ZGPTZPtDRPoWKL--eyFACMJjAOuT9zIUHMRB49ti4y9FIWtc_Fj61-HxCxHWgqemVTATnR8hF-piw8VKObLNuudzO-a-ZVg7g03fE2TnBc2P2I6WLSUPadTxqi7f2q08qUW-lXGKXnM59Y4urRhC-3tH_BYVCjzR3v3Z7qkeEqgySHNcH2TnTLt9WaHRoh7r5LhXZOjLKppRstKWsJwyZBIL5gX8gMpxmtrKTD2rGx8dO3PzklhrUo_URzzqR0Zf57Na5RJ9u1dVSDfUIAZoqyD8ed8ULzcMNtRVsMMS5W9ioFsiKgI_7Mph25VizQaC5DqBFuWECM2aCR8i6LUhaMGFMH1dHjeC-K-8ouyznXocMk9lf2aUjWJC6S9lwg1fhmTp8jKeghvo37tst4QiS_KU0rtXpjNqt1wpFrGhwiuDBYt3laSpfvyUHrWf9lE9t5y0w4lc-UUp1Q7wW2wKHadTHmhILmjcreuQPC-eZA3GRZtVekSzSbtfKEgPOW7B7YIGJ2Z15LwUMGj-6qB_8_QupSpEoksJEy4kPmfE2vC6oH9hWxgp7c4TqPuisPnCfOpZaHeCfmYmDoTn7CWNJ3uLteRMpLGD1RV4XXJwY92IcGSW8bxtA9u839eHFJDYf9XixlJklpUL4pPbgVuiHmRM5_MKpEoYHgzMxC-hMx2RZnWAZJB56mvLiPnGpSegHMYjQ6WgXIJCSSO8hOz00-Wz7Mga7Aoljnf7bB4gqLZeyqnNf9vF8VsdXYya3pWaNOL3AgWhMHtwgNO1tsJLmAWRxMg0phHGZMHhaUjOC16APU9MjE6NyyvGy3uiwhBBrUFR-B_6Os_jGJV4ycXzLX5wiBzAkq5vSx3Ro7PrST6G5UIWshkaD47jSEDzDuXamIGr4teujtizhKNPR5vi957G8929_2bm7T8tBL8oEPgfjr1s2MDfQxT4725mWW6z5p1YyE6rq0nZ0OeBAw4DWY7vQg4GT_2PWUyLzNIlfHlc_3GUrutH7t9pqXW8ovLJIs_bIIXgJIFro2wzLNX05EjZ_H-Sv2bUvvltRj56Rf0oFFoDMLxdvcg6puEw5x7VY9x0J977vYIKFMcRnwngCJtd1kKhur9fQc3H9wdAb59TyU08AWoVlM9FoXPZFOwWHm1iX4sqNhw0MWH2ctn7ArmakrH7dlHMuvKIlbCfj6CoeKJmhOrgsdrV9uxkJqaTYZJq8SFu8O1wOQmnsbKKC3ASNW4dY1ovcSUcnjs-dMU62jfQGVwuIhG18z79Sg5M3P7B57uLFBsIewvdOFFljMgoiitC8G16QgLyZls66WHutyT97zRykaea8lFADcompKJiqaa6Pb2ZZxdYGm8GyNQjg2-fNoT_XeSfu5J9mGxU2M6Bf629unQdhk0UtDMdnz2KQTmIwcUdi27EnwsqF1z2VT8v43ovNWwGaL78iWzIS0JlY_eaSx5SM10VLFos34TXUABIT9mFBvSia4CqhnE4uvmZBAnCuHXfWuGnf4YsXlT3Ebwzj7wjgHY-AfAweQxcZHP6pn1Q7BmsDoitPFdNI0YZViIhoGEb-HCe27BgBaECkmiNtKgQ6sR_L-s2gQyufYGxzva_GYcMeNPXvE4qbnPuVICoqzUUDL-1x-7PizM7nZRnirQXjWOk75pb5HHrWATHthsb9_2ZKKV10rI_74NG1XI4pnx0qpNtgEMa-8WCmBd1YTJj1s0nNApwAIv8T1cmMOzC8Hy02F9gi3118DEdaVHKV63Nn7flDoVdSuDlFI1VmOWKTwRaS1oHBtFJ_0oBuc-sfkZG3UykyCn3NhXu9U__cYhwuLEGUoesegw_mIqHq7PuQaC8H6iSlf0sHl2OF_9jqB9bW5y_WPFDl1GP0jPMUoafc3GogErfKRzFZvGr6pT8az8WFykddc0nC8wnqpa3KzQVjg2NWTO6G7VbfLadWPRaVTGPNVdH1uSMMEkzXoxNMIT3_t9A15WGEv_34IuWDiKUzyW2gMlmQmZpHTkw4QcbjArhRMcoQw31DIFhzaUuj8OTNGU0vokr7EZs7hc0FC5ptupo52oStqjdvN7RMVwmr_PBVhB-xZF68j_mCit8dZ4O5fNrVngpVIjQ1TWCrxzvhC00UFP3SIhpqgwiCxNTdLC9t-eA3l7Ebr9o8-EFsATHHmCeH86j2RMSDXUbBeoplESHDAIy99falXdRt7FCKPohazM_NQh4vnvayaqTNIly-8-BzLpIJrEKUtKDrWx9ToCgM2-pYhy3U37XXITCIlohx0qZcIxvST4JSApHPElT57_Xn2XgQhMETyJ_YI5w4W43sjJNkV-Q5Sl2Xj86aqFleWSzo6YcmY62_5JQJzgPYnVpIae6vb4KU9Cu8bp7oB2_I1DSqo2I_JxlSTRZtG-kzcNZvAGjOJHWQYiZVJzxBpo-vq5AyGFPNAeWiketSpCtSp0XbsQU5waRguDPECNKUKksghERKgqB9GzGs-O8g9tDcavkaG_xWj15AFFu9-rwmXlvx6mTl1iWuAgqcdUz5awzYIzxOfqo20v2jRyTorORwBfobNcYxDUnOhEIb1Y3yNNsUXfLxInE-FUroMz9rq0Sq4jUrSIRuD5qy6Qbm0i8fT4CDc9LT5YA_7HOQvqyqCTBnbqUg3kwcYK4EA34NBrLr4JDisiJOu_Qa14zBPCmym2NjkrZcVVrW_QrsS31Ly8lAnnZwo9OQ7ZslOg9cLRc93hSw0iqVfjiijme176vKHfRwHk6H8c1zOQrUcVwdpddDIW4_uAMDc_rtLraBAoviDiozz943zQ-JPTnwY2b5YMRXrGOuXy_2tHZVX_VTRkmUEj9rtSvikN8GQnH6Om_jAgYZoVEJ2cb4rXBhw3RtkpIZDSStX_ZBy7I5BLoIQpEacYWq6u3nHn53IJ3Q_rZE_wd3JDSKYtNSK6wmL-ltLYYYlwbfpb0cf8FnxO8D1ZRDvfr4cx8LDkVoKXq-WyeWV7zaBd8vKH-G44owi2jkVM3dC9gbTncvxq6Wt4qwhpyLSGRsKH04N7LhNANrGcRdUbpwSAKSwwOWAfDsZToJeOr-Ex4JJ3LsqrSvswcwa_XQubHy4yrtB387HU-kQBrMoAW-M4fweCe0YWYMTda9-4e1-FCbUYLO7bUk9RpnU6jJdEPXg9N3Zty6kdwToytq6MH6mKAIiAqzCmRRuHM31F_lqIPYPPdimlAFSBQP6Pbs8gc1312BEROgchw79w4Z-K6gbt4FiU2isGcWNPwboxqb9KHairOkHVbX4_SBQrnTD26jCb8pUNqkjq3Tukxh6RGRHx7IeGRjjg2tLwSwirvPI1_t18XBd695A2jnM_q-azAyuFCaJ4FV0JfVM02GUHyBeQxdpYTYA-Ws3LFkjSZKVkivZSNMGjwMaehFSuXXyeStE2JLcpB9wOjTf_seQvdWu96U6-GnJnZmjolbhVJGoh9pTBGrXJUZPj7UsPpb0Ejtx02K4hvteHTV7lQifBS7IWuM9S3ffe8Q-jzNPWSvROSfZGgot_wkVINW6xe64UTfTgM5fjzaFII1Y5iFiHqgVLV4-an1Qs1e7_pT3MiPnjth5yxF36Tihr58o0TKuG_rF9QjpV1TinTRlzH-yDAuPYE0GNNlimWwCDL9p8DRJGufkvawK5GsQs_ozC8CIWgsAVbF-Kyi8AQ1o9ncIxYdibLisbEQXq2KC88TPaikJ2lkhsnrAere6zUW1lQOM4cEIkPgi7yOO8tCxGdjD5a4fEGHoiHnH1aqKAmCPMldRvgJ4wM2wcMj2K-BgY_owPru-Qh4iyPYc746iMB1Jox6DnfOtdUx68D6crPOA-VWoXTfMsoLBPjwuLnkLJANOqehHWaVyETFrbGJ2qEzs9ZKdO_JNhXoLQvR_Wn2_sPwr2L0wjJ-UkU_xNLerQG2ZScYaZpf7_3Krlwh10U18crqvNDj4crMu4qkk6RtdCUXtdiXqPa8i1CWgl5lY7utyq8DKN_eF6p8wQRDYOK-HN2DjeBq-XsJeh8_z6vF4D2rIY7P73Ief1_SL1a3yGyhEtQ-JaLhekacEbIsp0EoplpcMcl5a1H_zsFQF4Ihudjcoamzwz209y3BXMUN2lRptRnaeXEuexQw1c5Qa0Qqd7cDw9kilKwxShuXv9HWAE0lpPmdtnSPVLwc9fP1h4N22jUQzVbe4OptAlumNSUGCVppQliOJclVPAlh3um_l_7H2Tvn-BEmdSp9wFTMvywXjTZhN85plJqOdEpI1YLzOn9ffKzOjqp10fSkjsUN7DmNEQTAHJBdFCW9QVysU3Ou_0t3DJj7zYeH_o4OChxSHkuRJAyf32bc9lkQXng8-JoLbs99ZjVB_clcCF5NyLf4s-wO7-aAeJs2rz2td1LmnRzb-pJYTo8HIFJZYZdWR1i0QwN2NW_-kRl7MyQn5VRhdRGtO8hki9DjZP4WRP8CYeNxRpBbA_A0I5z1XDZ_uh587ypP4TOMRYFgOIVHvySoDSRdF6fqWQ_e9ZZymlg42ZJcwQirpbeagPVjMPQEBkUhXc8Hg_iFCJiUSLpRTEC8XYlU_qUdUwN7Y4f2AtZaDvQASKvYOeB-lWliuSpPxhBe8s0mO8Mvn37g8X-9iOyeP1IWgYPwmhLNWXaDPB3e8i82KcBQQNeCOQEG-FthnUmysMUosrOAkFpdWGZGRaXjYW9Yc1FIwASOZcGtrbU5Z6symS4foX1sgCyb7IxEjLmozrI9uieLuJvvMJzLHY4pY7AGMRHpCwO5DcuwECn9KIJFH4JHgB-tajkVukQZQ9lNp2qbr7wiln21kVJzSmTHLFOfz3CjO00EyuiI00gHYJsJg7qWdZYvanzpYMFYKauwyt8zsGnHRPFoQIBwrKoAN6g_4oTeBYZQx3NbSWnczlup2ENuWatva88CS1Ce-YOtD2gRCwXO27fBz6Zhl4symoE-TiFBwQX8ASgYH0OOkJfLibkyM58ffby1PFazmOy0cB-Xto5KpjrymcBqjXFnaoGQA4elnl2KIyRp_PQxvnZ0j1jNnoVvEU6sKsuQLfK92ietBoXy4oIv_NyAQqOfaW9u0Os8uKoapjFKQaqWDLPlWVhFfjk5H_t-B8mt8Djz7ngbuOOYoG1YZUOklMJ4lWL9yS349l--m4JwC9yjyVMSRsCsVUJtyy6zRoxP-qYY3UxP2xKGiFfcRUdNeoSYplGAPEXFdQ0HxAszqzCQsg34F-65BzGXs9tcDJo8vVduR9W8iHpG0ii1WcV3pgdYHJPtTOEGGHgadFu2OX8tw2sihfVgfXspwHfupCiKjFtcehNoF1kg3Hn6V763Eaxu2unAFg5pWL9OpYNPStLPAfnpjlnH8K4wJU6-t2q951Nzk9aR7TbWqsFeDUb7QCzxRIQEXQYSYcexgdMGDEQCQoWJJZK"}
+Tool:
+```yaml
+id: call_55206accccc640c1887be0501503b512
+tool: ast_retrieve
+arguments:
+  outline:
+  - /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/imports.rs
+  read:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/qualified_path.rs
+    ids:
+    - path_name
+    - find_item
+    - named_item
+    - known_type_path
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/test/qualified_path.rs
+    ids:
+    - findings
+  reason: "Ich prüfe, wie vorhandene Import-Aliase und lokale Enum-Deklarationen erkannt werden, damit die Meldung keinen doppelten Import verlangt."
+```
+/call call_55206accccc640c1887be0501503b512
+ToolResult:
+```yaml
+id: call_55206accccc640c1887be0501503b512
+result:
+  outline:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/imports.rs
+      nodes:
+      - id: afkupR|pJ32kS
+        excert: use tree_sitter::Node;
+      - id: Import
+        excert: "pub(crate) struct Import<'tree, 'src> {"
+      - id: path_parts
+        excert: "pub(crate) fn path_parts<'a>(node: Node<'_>, source: &'a str) -> Vec<&'a str> {"
+      - id: expand
+        excert: "fn expand<'tree, 'src>(     node: Node<'tree>,     declaration: Node<'tree>,   …"
+      - id: imports
+        excert: "pub(crate) fn imports<'tree, 'src>(     node: Node<'tree>,     source: &'src st…"
+  read:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/qualified_path.rs
+      nodes:
+      - id: path_name
+        type: ItemFn
+        code: |
+          fn path_name(path: Node<'_>) -> Option<Node<'_>> {
+              match path.kind() {
+                  "scoped_identifier" | "scoped_type_identifier" => {
+                      path.child_by_field_name("name")
+                  }
+                  "identifier" | "type_identifier" | "crate" | "self" | "super" => Some(path),
+                  _ => None,
+              }
+          }
+      - id: find_item
+        type: ItemFn
+        code: |
+          fn find_item<'tree>(node: Node<'tree>, name: &str, source: &str) -> Option<Node<'tree>> {
+              for scope in ancestors(node) {
+                  if let Some(parameters) = scope.child_by_field_name("type_parameters") {
+                      if let Some(parameter) = named_item(parameters, name, source) {
+                          return Some(parameter);
+                      }
+                  }
+                  if matches!(scope.kind(), "block" | "source_file") {
+                      if let Some(item) = named_item(scope, name, source) {
+                          return Some(item);
+                      }
+                  }
+              }
+              None
+          }
+      - id: named_item
+        type: ItemFn
+        code: |
+          fn named_item<'tree>(
+              scope: Node<'tree>,
+              name: &str,
+              source: &str,
+          ) -> Option<Node<'tree>> {
+              children(scope)
+                  .into_iter()
+                  .find(|item| {
+                      item.child_by_field_name("name")
+                          .is_some_and(|id| name_text(id, source) == name)
+                  })
+          }
+      - id: known_type_path
+        type: ItemFn
+        code: |
+          fn known_type_path(path: &[&str]) -> bool {
+              match path {
+                  ["half", "bf16" | "f16"] => true,
+                  ["core" | "std", "primitive", name] => primitive_name(name),
+                  _ => false,
+              }
+          }
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/test/qualified_path.rs
+      nodes:
+      - id: findings
+        type: ItemFn
+        code: |
+          fn findings(source: &str, directory: &Path) -> Vec<Diagnostic> {
+              let source_root = directory.join("src");
+              create_dir_all(&source_root).unwrap();
+              write(directory.join("rust-check.toml"), "").unwrap();
+              check_file_candidate(&source_root.join("lib.rs"), source)
+                  .unwrap()
+                  .into_iter()
+                  .filter(|finding| {
+                      finding.rule == "qualified-path" || finding.rule == "rust-syntax"
+                  })
+                  .collect()
+          }
+```
+Result Stats: id=498978030, total: 120404, in: 3500, out: 1942, reason: 825, read: 114962, total: 0
+Thinking:
+**Refining import conflict matching**
+Thinking:
+**Adding import conflict tests**
+Thinking:
+**Refining variant conflict checks**
+Thinking Meta: {"type":"reasoning","id":"rs_0c84fbea6ea262c7016b21aa6c5c8487d28d00a3010b3227b2","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"},{"type":"summary_text","text":"{{reasoning-text-2}}"}],"content":[],"encrypted_content":"gAAAAABrIap59AslspeyP9nM1Z56u__pdVRAXAbjYshp_LRtQhJoNn3FvGGe8BAmTMDyBGAdhdWc-SuSIMOyueOYLUw5Wkans0DLGGm9l0krHRN7H0VR_s4jgAws-C8VOelsdOTckApTN3GXztPaxpS6ssMaYrdm587CcTXx7SIHkdW8PmjsBPwMXZ869DDYiGJfZ4zshDjJfzjEIhHefA68jXK8DKssOJLtNoB3bZUCPTRz9y7isotaCohkyJLJH0_Okrm-EYnH7hqt0e4FTvZ61R2xigjlbO0vzL5w38blDnRRdP-NpnGEKl_tLI5CYw9K4hoJYUH-pDpjDVd4_sKt6HvPKJzOnyQAsPSFiHZ0aoDUf3mVW8m5FGtLcwb83l_WrTef0i06pRHrJc8xTzf--LVHcSmmPMp6zPiZ9NwL6ImQLq2GUDwvXhqpxQZ91xEPmZCZzUvHfQrc5Rx2ZcxIlaF5shMZmxFq2fFCxyL4NGK1zI1L_Rfl5MohEIoAcYsLO_YTg6zJOE-yfGYtmtBrXTbrh_iBOeNJ5AlKQ2JvqNK8Hy6yPzVaYR4GpmHxY3fA9CQSaCdM15ohtl_K9qTXz6PeKnT8NPQqad44yMBbrHcEl3Ubmf58Qr8NcPkPtONIDd1TYC-T06Ws5nHtdfPePHWAbK1foc11bhXwDPAArXgAcs4LPh5K8_lYrKju9J4WhUbt6tk-hUd7tfU6KbZTTrCM1MgpsUUBkgLeuGu_VynEc5RoCObuRDsEJxE84eY4KD2pzYeHjQon7ZSiJjer0rUFjJWf2jfZ_Trk1f3IJrqXKeK4xEVAC3yL96GCNNzdq51WcGXoCmFQwSo-1q31ZY7ZSuupv9YOiGNKor3zJnng5BrTIUp7age38hxJ-SbzsxI7v_HoEN0urZbb6dHxuAtAVVHMh6H4sS9xlfTvMbvUcGEdTuoMHNY6YpGnPeYaASGhj_wJW8XZkVvMEkVKnLHvNL7j65C_C7CExjvDyYHDjRW7nsokLxA3bFSQ3hJIRTk_-mvvcVi6xcrrWrUNGeD4a6GBbDm0Me1QfQ1p_ZupcGRpXbD0FiRG_mmD9R8VclUAX2cheGaYMDaSki6X-5RcuIZBcBJhPV47H14t-ihPB0aWQN2nc_BS-iO2IJZIEQdBGKWSceMqjaNdKZ52zl1_TXVzSK_qnvIBzpWl7qCnAYpMatFdN5AZkGzjMEvM6EseFFgMC1ywSeSztp505CWstyrQnMfY0Z9QEwvQ02xBs1ElAV3PrF4ohGAa1N4cCU02IQFfhxPj_CyLymJ761rTv58feGivDO_Ugr2wPI6lLcR8UWzbT1gou1YokYF47kpMhnBOekCu7qpAfwqctBSoE0qauZDbVnF1Lw8o7hz1tyQQmPS-i2GifopTZnuHR6wdFec-76yD8S1AZboyr07E1bcPguVKF_cRUSl_qzdi42ludFEGEZniXXp7bDt3Qm9ql3_CtHI5VZcfW4zVdZunJgxkX5RVmbkuGE-3W9446GyD57OKDUlUuM7Id_ojHFpPGSdMVEKwwKKMMVedfpAWHaQey7fWVmAEfxVZCmPTTmKmAGDExNsYkGZQcmQLkv4lyEOZY58DZGXuHFa70vLNl1rJSEbulm2OTtH9Tt05kq9dwFZ23yT-yNwLEdqViBjIibq37jI3rWZhXwqm9HBkDGxPQMqA3cnAG4dxNQtNP69U0xyLQtKQrCekWl3afBjhq2BlmPdLEd-U-xXEakhVenL8faph9nKg9st9yoPOzGRYs7yzFMR_8K_OMpMnFHf8nqMTdWdxhw-2EkE6s7H0CeTcBWGBf0z3Jrtue1e_OgRAa8BuSPym67TU_Gi0u_BUwLTAsrNynI1q9sDVBeYrI1XlDQ_1kapyZg2hrM7I3xedq6Oin4XROWUJsgJkxJ9mQqe_AkRcLTosLkHmiL73DnIjJ2Y00fzJc_V2iq9-c7skEjRC16nhNHyl1MIwhcrwFqiX1PAC5ET1hiG2xMP6ZQ774EmeGZHNxnLZgHZR12LxjC9TiMo7FVQ8uyZK5nYNUI7FI-k8gaUUv1I4WpYTjgALI6Q3N0bcdh9s6qk_YfdPEs6JpfraxYjvBKl9atDkKcgnMtzdfFhHtPkmdkcyBra5hKrDsRWef5JhB7Cfz1vgGSl5_FL7ytSe2rYFY2g9vtLn4yz0mv1TfYICaWokdkvc3Bp88GYLKeZ73uC4-r5VH63lqDxyQXCNcR6Ib4JhbjXnOrU_8UgQSleb0VkoCZhrzu0FV9X6eKnLzn4U9dOQ_TBRJAu0owv2Gk5DPGfJ17MP39Ol-v2PuzZGMi1Yt49678F-pUizl7PaqWYGXKlQAk3-N8qQgRXfVbAMxA858Z5mWrRztvgqNI4juDIJJ2AGOzYyd8QTIj5gzYPgHg9RqaiGAsvjVK3kXcWC45pJSXTqJXiYKVJfinLcfZnKOzBZ0rmC3RlgZM3hMeYppArE4aWoseLNh-6Aa6IjTQeX-FHlFsP_JcUTu3dVk9bXSrbBlDPWaMyUhO_m8LLCvFBB-TxkJfWDqLFRngPmZ8al1n_kUsF_3vzgxjFNG73dxCN3y7xsA29WSGdMYdEFfwPmgWqUHhUGO9nUWIjEW_DGib65KaE3lLmKngxa_4ScLOcaF9bWYRggztBcom1SnIOgC1jFboA6H954eQHpLeiN-3LfN8L2W-4v5IA-5jv4yuHQOi6nrp_2Di1AB7s7DAG-z0c0RJyJsQXLV6M5DzOdvD_0T4Nii2BL2qY_ninSTIiaazVLNHJ0sma8jxjVnu6iG2ap4ovpB6SaoQjjnzWVKA4ZR3ycqCsruvVi1D89qrYvdUO1pOOHCGjDfif2tp0vu8__dXWOZnohpCvYgADcTMVx5TvW4-FyW4bidDX0gBmU5LeKyhtvgz-u9KB1Vza-DwNyRgGImbq8OK4iDqnqYqymizUC2zkvvoRY-tBKS-kEgBQt3_VrM3jsNaJXjWlDZOd7JkjqzxI8qcYETiLHZPp9Vuql7l9sX1JYxuKZ3HumcxUuFHGnr6oZAdg9IwJMCrQjgCjVyraA2kg6WWygEz4ZQLf5EYdcNfbAiLOCYBnH9lj-jqMgsg1ijYUw6vVl0sAJJcLT4R8EPSAzn-NAANey-w56IzFpdoMLkWQAf8oAwKaXek_RAQqa2Z6UUpq0eIfggjmg3CGNP3N1HSbyLeJfWER1S17hxPYZrDb3_rfZvUbEUAjlUGK_7n5adsnD5gidEKeh_XBHYAphDiUy2MUjgVFdCNYA0ZH4lSzEAby9r2qSuHpbDvAnx4xK5UpSgxDr0mcsKvIUD_E6RxuTgizPA9vJQLzTrIOSVhscAP2d3bl5Rb9c6pPQng7KqUQt_ivDWURfEoGtk3FKDXfhUjqrUHbNnalnwM8uZW3pR-JUIMF8sgJW4BlDQDE40Z6GBQ6OG1soIsTCoi-ZyvDHs6Yz4NwSdePBnYBS1iPUjuv5KX8rd-MiEBG3KEEYweHqHi3NGYs5SaL3_LbJx9JpkCDViTyP-IhAyzrMfMxDxXIuxfNh51Zj287NCbUEj8el6Cmci0noVEDwguQIOgXfvUOYY5jL4I7sTby9bqYrUuvv8lP2H-eJVFaTlToNFYw0vZ3CWKPhHlRgw3Qv6Y7xIWZsp1P3id-qbU5vEeaKOE-X2oY1NXlzfXCbR64kUoBLn_TZVDEVHyWcfzdVFfCf1DDlKRiWqu8_ok22n7PGxOXazIKgIZZUVRRFrBUYoMW2B7bRwqGWi3XdSM3fXipoY9rLcNlQdYEbcv1VWhbhAj1J2HahU2fQMZh6o50YgFZexVrLtt_I70XYNBCGJdMh7Az7OinBmTjsSrcJiVDLMLZL5s6bn3p680V_QgOYTksCO_LNNgWavR7cpd7BlEQ-7J7jCTK60rbaqyr-Bpc__WFbKZx11kblsfV_bVdsQQ74kbdrcmW9kjHsCBxM53r1gmboIQEMt__SuiSLQ4fww01a0HcyL-CXtsGYn-iPkCy2MuEZWZc6lJpGBV83mQsfvjN2A-keQTJPkDSVORX8c06r00ugy89HqLcmuz-qX7ieeY5FIRf73O1976q-Bcc1hyxfraAbm1f48DWKF9iOaG3eROcwtkESA4P2lcg-iICpvw6V7E9zM6xQRhnsS4EqEW4BBukHzlu6vdsLTqT_tifzzV16dvpsE8GxbEWjdJ3vEAA5AK2pXAbW863NEgOCS1A5QRz_hYt9p6Qr8N4iG_zMRSe6Avaz8JXydFpM-Gf7ENngf1aEOYk3lbQ6GPkeGSSt5sx77PUZYjqHND101Xh-pjgHkgoS5z9CEGIU1CVOr-v8Va08-EVRMIy3QxFvnj1Rw_dqiR2hxEg-pMTY_hQOv_YEqg1kju4mMINCqep8zDLY87g-wl_ACapKiFu37FdqGBlfs_6u9xFjMDJ_9eHBQeGE6gjOgArC4Jz0K6WRYy9DSEQeqcZ2UJpRc60kZDSQwORuxcLkU2_Ki9h0RN_NQS5zSVQc4NMca6mYBk0sXbxIQxSzTDHvGsVJ6ubd2t6A1nzdHuFShPgH-FmIRWy-ZFK0AcEbrif5vtaB_uUa2hKsjk-m8Gostu7drnDKAfHYFiYhHGGujrOlBPFdUzSO8OH1wmTKAmydo6wcGVXt8QBdhGl9nnRRqtPRCqBXQPrPz7oLlQnwf3uJXawOYb_FiJOKzvqDfSnzDgGRPC2A0rdJt_vWUatbXBYsjKa1LWy0iWjvwPjsbJrGNKNLQDWNy7INtQe2c4AuwbablyyDgbSiayszsedEkTEA9rmoQ7MT7W3bhjpdq-V4lAugDdkcDuu1fnmiNYlS5SNq3qTCiaoiTWuffu1FRYR3ohCrKWPawdeW6byQPB-Opxbx1kcZMcKT8MMbj7Uf-pK1FD2Hrr4Z-JkAw72WK4JpY6kG2x84GLV7z_voErAHVZDYWACdp50VGyWoOpmab8WNGy9z0LqX6CiCwenIjpTdH8ofLqzO2KA1eB5OshJyqTVVrfiVvz5PAsUqNb2CNG73p9543ujtoBboeY273sgj15wDYWMmhUH18Ye1nUqZsm6qda-Zd2fIZL_vW2tFbgvAF8SKJsShxMoDtBQyZXIQMBWtoRYGs2fJOQSOJgyXABJbxfEw2G-6m_IwOyMt3T06hGFeZpZ1NIN6yCd1ZnDQwTb3nkdxjG3OD7AFv8H9WlvuEhIB1LzT_W4xi_ge_Q1sMloa0kYV3hYlQwRXWSGWYnQrLwrU5pJ3YUO-iEKau7_diUoKD6So__H6JynQfIokI2tEX3WecdlwCmg06p0l6uXOAX05jI7_hNjMvaPaVQl1aYIx7ZVmS_B1E5Bnfv1usGVt-NEA-WSsRAg6VTKP-rst7ejVLaF1-eiPhYjZz4rXI2HK3R0e4d0OX7hYoihtJZYR_XMzCzp0djayOLuo9yzicQLhzAAhlzkBV1SsLXzXMmaUUGtuQTmAqAwrzj3pxhadEAkLCnT4Cb_mX-EYuwvjNxY_F4fF518d6VAmJyU8gz4eLDexufkFKKklreZrbneDKlQ-NiSkSh4TlmhP2-CM-GiUWfTe1ETzQD4mZJQRBayJ7xHN04hEGWkG8zAR01gN6wyZ6J0diQx36zocE6fGGhmWZMnnVQgC_nLflypH53Raef6gKTeaHsNWJlUOPGk4JHta6hEKHAo6kljZBn4Ul5SZ6RoAVQnGL79Plm5gehzonwjG76S-aaDMIa4C37W7C4Wj7zihAdNJZWr7lCunB14a6ir6f01YWqkI-ndJ1DBJa8d34N6yY95EbqQh1PB8dPWh8zLDKLJjzL9UIEqGVfUgripUNZyu2gQJZ-A8w47BQ1qdV1xyZws86-xBOnhT-JGQqMLzKbNpooutjPZQgb6W77hy3MDfcYDx3HEdiOMx5dfZFcYXRczRYAOKltODxhbNsYr5W04zFHRkdK7SCmZkXkgyLZCzdCSgf8AVIt5Ul4YFSCo_EO68OTH-fqy539IVUh1zXE2c9Ortq0T0-r-gZuGG5Bo49IzylKyzC1jxOUTOY8bPTyyzdBKVE8Fo78ncHC5lp_QHzI5sX7lf55dosqGomWbSH75v91H6fG_lmisGoBTou-xrpiCwWHStTl3moPubW2WRAvrolApCLPOpK842WuTJAP13CTQgBRlV2B3yAPj8EKCeu9LJQZlKMGStT8qQiQV2W7jEkckUHzqeWzsOKY0gLCj63yjZ-IhL6QFcF2wK8j4zmeic_YDI2Ahvq5Mp2ub9eTjBNdND4NbbvIzhXymnqTEnzlXWT2ZBsjoHH4nswqM10vVPM-LMNv6sVFihHMolmEbaQKwtiyLjtEjSN8F8cLc6BWHpTgh1YSvbf3EqTgsFLvhV6dwVa2uIQPz__o4CTO3tgh8dJecsj7F_9qsI7m14ztjo3sBJ7z8Z_6-QikO0hvRr9G3fGsUcxuiz5jwoCp2imBu6H1j4XnT2AITP9GDrioebFYOSyukkD8tXwBY8ut8W2pV-YgRyIM0hCcKxiFCof39AZQ_TuuSYRt8mjDHB9Q-Kri_9Witmv7OiX2xB2rk9qb7nq7L5dda8Uws12sjLXeIrS7W9Yi7s6u0YXeh4WfrFd6TAgS633IWCs1Lo6mzBbQOXxftVh8czrZtJqw33pGxuDrFQSJZNvVcvzBC8SybPTRbEQ5OTjycUmaaURGAIBCJ_waPumwuIkDKHtYQJ2IA_Y-vUbSXZcxMYWeMkODX6I6xSTyVmpZeYweW3GTFkIL4xARZr_Q-nYWC9pc4ryfkFZoGqpeSLWnhUtO48d4R6nWmmW_MQOdeMyv1BpgGmrJxIbvXilt9WRagDtPr8BQDPZ8mdsPFG7cCGf1_dok3RsEljcyccxKsZCEiK6G9vWh00vkj2GruYjzhgU2Is3-F-qYZ4W4Ni4JYLmtiLX3FhnYlgP7JceOZIx7MWFYxqB_ATCyZT8pU4KeIu7Jy2C6FtXwId66cFMaKnFYS9JxAPfiXus146g-n2ku63Lny8A9tcAaNv3xjV-Nl-HamR3MCUAMNPJHxswv0mWy74mH9p6YlxMXZaN_MKkssUlori597FrRY3v2Oz8UWLR4XScR-FX17e7Kl-0NiRz_I8fooB8PLDG20L1oI-PvR6wWp3Jgzrxhe4Z-vDNBt6Rbq2e296oKCmw68fa5p2OdVyLUHRwQxfdhIUdjbQNHS44C31uUgyhFy2rALax4_YjjplRgcB5hRoSC6ITesw8wkAO4ERTabciWIM6zjag67DNW8IOKVyIy04UE6lrfc-97KvRV9zCk_oLlFQhOSi9ILU6PHYbtQzmmLWX4OLCnyDGJSIt_62p5dXB4wcxbZEvSW_ZTrXh9Pa2LPhqryUEYlfeCuok9RIqCHZ-Lo01kyRVrz93_-76BIZlP62EBOqEk0Dnd9zto0p7SJbA-v1ncbICEufrY33_IlQLAnJaLyD8cEa1Gl2caXEYarAgFlnTryJW3EfoiqWtvL6BbomsqIompksTpShRoIw8ZdadhDYziRNaOvM6QyCFGBHc1V42I25EsVVEUxSBN41WLHNMD_NtjLitPcVwhKIu_IHaawyIlZp9dx9CsSkYS8UIJWEdGt4qSRWaUBC2Y2ul8diZCCjvdfT2L9AfDhQD6OUnIzQeqZoLBiPMonvg-5tIQMObJPEF8ng3ELRfz7ANSOi_bu1YUEj_Vv9pv5SvnpxJU7IpIkEK-5EBH-5wsAbHCqz-Mdf8o_duA-T7QfZiUj1uLnhMnLJ7KvvO7uIjiPBmd8yklsentNOT92cME3dme0rk0kO4pFsaDRTcxC5zhcYr0__vJkPkDvdrY7xMzzWr4wgwt9SHnd1FOlv1HQAxRlzKUBCNSouDH4TF_vkFFbGRyCXGmu5emD5DZi3hJeKDVw4QMZVkmXroCve1LXND8cCunTQquZ-uy_G_jjuLcXGjYY_Cc32dkM7EqsMm1V4-yQ1TKlae6Hoeyk5H76IHnJIFgjRFl69T9J1OvqoVkqVJwkvYOKbzVRq6HeCmdMDXXS05F6bITD8eWF3CSg7dG_JCDlOpMucWaC5cJvTtmrspXH6xnwsHNXB8alezF0huMAKlMKmPNKBEsFpdfvJbbi8e2HEEIc4CltWw7yRcEeBB0fzkoqpT--ywffG-CwL-d8NJHKc6qjBpbB1aJADvc8-4YRmwW9iaKTgrQBUUR5C3teuq0FWj4Om50Wh3WUBVO8CuSA1nFs8sp0sL40KjuKhjRP81yQTVbAQe0T8jbIGnHunDjQnbmoJY-sa5GjBGEIQy9n4Dk_gAWr1e1gSTN16I3ybDeSYX8NS7ilXdb49Q4RdsBJr34V06u6wbNmXeN_aU5Gu9NWgZSPpus7unHK7SRH5oSRz9DOvRXGe9JOV_4ttuaKZVD7bqH0KeycCI6UvpvqcgAoMtBrkRkzDy-ywTo0DbdDuKrTRjzAZu1O9fBAANptCEKoE5gp8pXbKEe0gXB4lELj4U7qcXHoWATNH7e2WWIcsPssSY8h_OKvvZxlOSGMiwvSobsUeIakvNSJZ9VBONwHMW234uEnrVlMwUUkaqHJyUC9RVEA-xwfJuKdc8SdFb13U6mbDE_syhX6zsif7E2QHYifr-Q9OSpKbqZxNUaF3S136gxEv2aqfuo9Mj4O6jqY7jyVYT4Sv9evDmKghVPzOzErjYwz26qy9e6O5ZLMMqPHYb_YngYomg7k6by1mnPHzZj9nkijBky50rudiHGLkEMrZ6PdBmNsdxmlHQ2rT4jYp1ZVuMxAlyBsbp6mWBNycqIlXxTULM3npxLwRyDTn7E_7kAaBPxGDJnf495SOgos_lE0wA2syQiLeyXUT_znt4Za-v8RI5nlG0IpBWkUvJATnzsPVtjsy8eoAJanqDwje9snfamNcbhDFdxrWVObaA6UKbwi2z-8pInKlpaXBOdSG1Qr8-BAQ4-t4s9-v2_erCznDR_axA6Gc0vOj2h5FXGZ9QLLVubatuc2n1xCOByp9JmT8BZJCy1rvfrLIoVaMP-lyJZjpBJukL7LJ2VZ5sFXecMpFo_i4ulQtUS9o3Z0N2ss2ApBcKfKyNtq8edtpajE37w520DuuYkC7SpTH6NW5rWnywJmOlOtaizIAbUn97dXdLVD81fWKFb_LQpAL5rUwylDHlmyWmTjaFfNv37TDOps6kHzGbYEk82zWiXr9A8_SShEDXYNOs131BhwDZ1F1qo38XKx4jg0LJ5wbJZ40SwZiE_tEjrXoTsZxPxPar63x-1mKhrCycvazR5LPa9NgNNWOLgOXdXVitHVE_377ChzPACYOtk4ZAUtstaYufe7ZM1JNAFvJQzQ4yRu8aPNHK2GQpwKwlR-V9pVukDtW_J59UoYv8Pvpn5DptRcUDcAbSaT9U9fcNwv2z4DqC1530IHA-qldAz_xxO4IXgmd7uBI96fXyCwpplyLppjVDaHgCstQ_QjO-MxdWM3RYLOfVPtMLMtFke_dv3ijTr6X1dldtGPGSNweB3THr7X5hax5q1NgaDUaH7sWlGMF1J9DJI8cFodeT7n1FbxTAdpXyC9VMKKLCjyeCs-SdoyFkjZodbiBbzHisohRUAMSZcQaA_ZrjimJe71zMsMPE3ihYkPU6iN0ArkLkltlXkVu8FD__sXB0Hb2bTFYZCu-hMSc9-g8k2JIkTNOza2W7URMV71aIcBtyA7d0GA_wqwfZmUG33gh1WIgk4FC9Ss6EUuZ0Cls6zG8dRRA-kmbmdYLf1C22ryf9i2aGIemVi2uQU7wAJ-i5S6naHEiAX2-Wbuytg4NI3IFE8Q99zn-QXSKaL4edsiSbwHRkhKbC4v3fAr7CqcMpAp_-7qLkmDJl8NyAiDx-jrERNZJzhweqNNkx3_pOqFuFaGqRXpw4ZuJTtGMWsaptspTPc76UuuYbKeHXKC95_BfFqRKx6ftNEMmIdwMWqJBugFZCS0ld85o-c_yoytZGjBxsAwd33DKHIFQj_TH7Z06u53GJ0GQfn_Wq4BFMsfwr3_nn8jiaY7O2jwPogvGsWl7o_aSQ0VScWmvSLuIUMqgBi4kra63Xic24HGqhJ2Kk3spBjSq4JHhnhJzcVb5vxTDhr1y2ZEsesItpncAsmnjW53RwgZkewrx700akm12Gc-oA9iBLHUh77cb_Fa7fQpPtoeDDK_VEtp2_5m_xHlYCB_Ed4g80KSakJ9rjC6IWtIKtOMvHCwulFamd9VuMM9eSfnLjaE2BVpG_CaAIhcGCudbZCHBVuYiJLn4TEPc5v2gAa_6JOMW3di1JBJrOtX_czCDPLNwwoyFaMY5RQK72cEFUhVnhzeWvfRuQSTI6le1-rcNoYtgJUY5DCCMtv7JT1bXL2VOkGE_2EAjVKmciFaRwvVnykLeo02LfygtQ8SOF_WvoWgS00oNrid1jGj0xsvJeZQCEEFNFzu8iij7PS-_sLb1zZpCcxauGHFvtUCamoW3cyavkTEhIW9dmziWrNC-AKycgp10JwH8TAdhOZxLIS6YQfi980VPB8dqwi3oFUERGQT1_6EGid9r9g4E6qCQBTLPOICIR0nHD5eFLEDR4ub-mkWvmLFeH0-tgQVka4aBo8moUXwg1zNL_59y8qHuKHti2vRwt-fU0PtMZyXP_eyK78mUB-Jb62HNxI2tVIsveSs8GmzxcnCsoEXnDrnpAI1shNOdgWZog7mGvTkRRug74W6BfrRvR2jbYg4kDq5Mris="}
+Thinking:
+**Checking path suggestion conditions**
+Thinking:
+**Implementing canonical import matching**
+Thinking Meta: {"type":"reasoning","id":"rs_0c84fbea6ea262c7016b21aa792a3887d2a7c71ebb0a739d9f","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"},{"type":"summary_text","text":"{{reasoning-text-1}}"}],"content":[],"encrypted_content":"gAAAAABrIap-D-CGIRbGKs_QHjus9390nAoXKFI17jfXr5C2Llsm8GMAlNNmPkF7bAUr7HC_PKXOtFpXv6ajVv8omeDQYspGOa2b0xgnhgDesKtD0rcnLV9vuBn9rpdUQktepP2bnOupoPPAzwJorCZykQhpiT_YQQtlEdJSz-DT7Z1BywoXImhCxAlm_rQBAc4lLzF2A1Sbapr8sdo27bZ-H9WoETWkMRR7SEr6JZ7ArjLml3aQMkJOwLXTavd3JblPfsjsy8QHHfzrTlS6cSelXKraf8lfjYAqZ7Wy-jJQSJgKncTE4D39GbW74xoolG1zJG4V_MjAc_BlvELN91SAoIyFV01K-Xt8E9OsIIaVaENed433AU8kCoKkAf3Z7RwgiBaO-ybrDR7dsrlT4_NyIGLln--C27azuffZXUuh5ISWKA-gPAqEwRVY7hgaf0NLu1O3oiKT67jfn9NNUVTPnFXi_BOvBPpH7-y_Ljf9Iu8lMEjgq4SeMl7tfWCjFSk2RT_1D1lEXSiipUH1-JwZETk2F5xMCCuMNKC3KXmPm6sXaLxlfF7BPuo4IGxtGoE8Abybab_N0jCgm0alfeYbaA46fFJUQ8oP-j0o3WavLWwLdAfxtVMFoeSXEwpePLwGuKpvSQp_weMQveX4hmariwoncPAtsooeomL-lH8IUgmss5N6tgSb5wYx8ta53RYwyYrHJC20BUYYZCZvRTX0-lqVImfOJZ0yav1dGZBwNvYQqlmoLeQtNMyttk5O07eSreoaXgZvmIkCV0g5VjbaW3YUxAHUClDlROf-IPmp5_JaET-Yd53oDPVaWPna-tfwZ8UWEWm-hygyLk_dbe0i4IET76LU8WJXMGmLksfG9Bxbs1eYjO46ZgZkxawDHKLJILCL-gOcXPayqg-Ed5vk71fOPej8_oTs7Pdc7eh_Sd_r1K72ZwGgZq-bcu50MnPTJEBEF3pwbdJPDAOyQJ_bXnwYEqMsNtAZsw_P7ssNs_6G3EoaqGqLI6NICnzVCd5oiOKkPxJsOfMgzHpP9oXw3M6WEwIBmUL0gULUO-LS7wSlhYt_0zFVTOztyWyodrxaOjnfBj6gCPqY2Sefsef8hfNR1Uny1aqIW_30gO5Vg7c6GchsNXsmQRLMKzg-sdFHlz3YA8B_v_FXugyyn3inkbeyUfHT4DSYR1Llhv3q82GHwKDEVLzhWp_kiNrRB_S2vvVgMrl48whNLZKI_X-5I7xUChkiv80wzjKM2TavQl1t56ga-2NaRPtmqIl4y3lD3Z5FqvTGsNFblGzBRgM-tQ_9PN7cHWf8F1h2CocD7zaWNhwngTnGgfGYqld6CBbciGSeJ6nCnYn6JAskYVE9CE4X6lOTgu28m4HnQXTAg8B3VvWBFFoHDRaEvHJkIxtfJ6BQUOzuB8fMRtUnCbppUx5nERoh7m7jGxmkss55E1lvIZ2Z-j1MGTg7KIhBaSSOlAtJ6KeKtSDACQ2sx9Z7yoTs579cy1D7Ali6MfOsCorJXnkAbRet3ACMK_efHZERb-EEceKh8cr7Mcy75s-PN5G_IItABDe8y-YZakWmk8RLTJTSIt5f7pJJYcfgFPBQiIDVQd3cJIsvu_mwclaOhW1Wpze63iEdOyUSijSUaE6t6jw5Fe_3hRyMBq9mBdTDTrB0CsJZf_lygFUp8qz-nMb8Uuanz7BvgBcXjOyXncxqLI6m9QK1cEEn8REZvCeTay_-c2WgpAWDbUeuaOIL7TOP-TGkpBtEuraqoYuWMSmPyA1PwNiSkvWYeOd0opelVYNv3Md_ziDlSh2xHBvZudsMZCAzuJ28qbQPIRsc9vG1oxn1n_elba3_eeXcr3N0L7n2FaIBNsZeGWsDEeqckAZD1Xu9jVDrFShBOyQG1HbzNmAtc8T_l4kVVzNT5YvXPJkUp0zpr-MHc5fWNm9gTiluQD2pvCcXKgv-hFxY0fbwcjq5Gk5qNN-LWZrDTI6prlEP5q6h_6Z1pJvnmlfEOEWk1dA55hwK9A7Mtw_P3OU3Wd2nzXKYnuApEWOHCgXzunCZ1etgTDFcvqURKSUOdMVw18rCQNfUx65MStPdjtJjVsmfWiXigsQUCv2X6OfNqXAXMLAlHN0fNfhp_aOUSKIVMLMfTJcxQ5Fkl6zxowPx245jTgYb-G-9mCjGLO19JJiryHwY9Gw9kC_kCAqGYNFDYRWgrX06CjiVM1DgMb6xpS8haErTwWT6Muizs5Maxuxph_Jzja0P2k948AsywSeoYRU0UaMCbBN7uW5Wal_4FKdUCQ60vRlxoBIKWpqnLgt3fUTspl1RxJNZaPOmJHuiGDKRFNCQkev_jLRlIczrJrg_MIwMWQRtFufK_jxNyMgHWvh3x6HOO_frr26CMAda5GZ60n1BWJa1bqg2IhG5nm4JvMfAEvMirTg3xtNoqFqrGn0x6AVEGo1pj8rnT8oxH5elL4ETeguETFEhmAoT2D6o651Gn8n2EtS2taVvpYAntHHOM4EtNiApcu2152azMa_3AUNo0mIna4QU7NkG5O7ypxYUwXsa_gqfmcema4VeUj5PHAwAhpRp73iPVEqW4j4TOYIpvgDqXmglhn1usrrd6MERS69Kwc3ny9dUB2tZvFUdkWJi9cy-shasNQ67cuw1O7HaouAIk9O9qvlSTRHAP0L0MVkQ3GKEM-EVbfNzl863MaT-RMCXZKZNbtX7vDsOs92P-jFABBOV8-AlGLmO-p5Yf_BACe3Riwktqik6ZE7Mqb8ta6C6MCwMhwSnReR8_ts5363PEOBY59lWC8U7XwjTEdy0Q4ZMm6vnuzHbnqyFo2gIy_R6Asfe144ZcKro7FoPOw5t0z3ZiODLDHYDtvav3O5exfpZkBVs26R1cPDrgiIdzV_qnDzbiUX26fJQTz2mG4MRWwWeJSoNWGonEROx47YJs4dobU8Sc3ZV7593pD73Yj9lWooP5dFfpr1wR-n0wrHQOU95VGSRHfoarhO2T2xqbSW5lgMwtL8XwcHPJ-e5jGua5xEbeSwYNI-hkldlR_B2FB86osej2YVM7nl5s407b46v_KAEP0xxj0dsFVZKMroQIPjycB3ivXoAoGO1beGyV3v3R4IWANawoBapvvRtYA7eBT_E7xvWkkLVe8_16s-Nnxc6qfzpw4-Ag0M1vzt0zP6bKLehYsMvDkLm9IGudl80w4wIyxJts29ESb6wjiyYoCyFYHgmQ4jNU1m6NjskzfRW1KF3xyKpt1ua_Guus1gtkb3d3UKrGskQn_-Wpb58HsUgfiMvhGCe0d9F8_eJxaJyRwJAK6U30tvrtP21CJAh3_MzXuPtu82dW9bF5IMu60hr6SjpY4VQQb35Ijax27gRQmgfVAXHtAcWspkjpVIB9DTKaomGpBv8BTPFksloga-OLC88CCR6sm22662Zc2TySlidVehbMMlSA73k_1JsB3-NhHBjHyWV3QV6LWgvbwDqCQoHsAtPLIu1qAXT_VRAkP7ZCq_Wl5XV7aLCPHbr7hzY9bVxKMW2jeVOtxghlydtgc1adgdoeXpiIZ_hG7dMbceL94t8wd7Xguv7hbcvTadBrInyHDvdWCI5MXtAHUhbrY3eSIiLNk1OBkBiu4cT1PIMU4z7vj7wOEbAPv17kgBQpJsldn50SLwYCD00lfLvzoYcuxBVFyNxXxOKu35xRiZCtG1iyFWcoPpBMRaurOCKwZ2Fh_TSxpXbLKdVFerkM1xKhU1AkBjxvKb8fVqSaGe9x9vpKwuq7Mnz7ZLQTNW7o7t6MLp9ZAy5FM5cerRn3_pyj6xIHgZMox8HbrLo0eA9XjJwAYqMOfGnznQBW4X01ZcuLSb2pvZsMABHYuKbndqZI89MGJq-gRZNTuPbCDDeQwTOqWIeevv5wg-UsQUtOzLcnzWIC6op26i3GUbfU61mKyQgw6B1NbIi7KdF9H3IiWlvIFqGOx9lTpuD8beRJ7ga3UIl-CDv64IoDVnN5Sc43WAQugQQIJMd-jP3lAWDOf4OqXXZyd_Lynn0MMt4GHU_KZsGod2-ZTI7qjOBhMtPEla9eO4WItBuMm80QP3KY8UjSTp8k-gxKRX6mgAJxzAFyDhxtn8qW0RqUy2QX-ZCP8QE58AjWm5ho_e-8FssmzS9Fo9CAizleBhGmzkXycRcQXIIRO6rI8HBpY59vfFYTbZW5Rp3QRaix9mwxdMQ1gpHPkvxe00bAaA6opTEZbQQ9Gsf0imuaQ3h2zXcEBsw0h7aTmUjAV_AffMHh-dW63vFOoliSJuW5RcD2-YniPtG-WrFbYpHiv_3IkgIRewyg9CkY7JW6e23GlK8M3AfNmWK2migyqYOLSJbr8OIcMfaoxzwb3MbnhBgoXUhmV5YVmrqTpG-9XWUGa7ulmU43Azx51iSfUHazsuNi4F6DVdyqxwrjRyfcz1T8MzcdPGeEefyiGgIuTrMfrNWT6pUl_hBPLKQfZNNqmae0TDDK4ZLAUd0KawikVBXh0GtP5rxcgJ3J1-r9awlPxDT9PwdyDu6End0CQ_N9F9vFyKpX6kc0qaS1o6S4ic4qcfiClrbN7bZYEmGtoyLAwc4s5NmzzLj1P5BDPPhLZEFxPfL9PouNTeZjM1g9ykpwBsPlk4DTPuuhHSHzxS21HX37tr9zHMDhBgKJMu8z2C1gfou_sw2XatYU01qAAS05kcOtTTyav7N9kbIx8Yz65AQqm6DMEbzqcoJUJS5GkysdOah3sihKKgCRrsItz65MQlMaL5ug5KaJ1YaMOEEaCxMC9zKQaZqDecndTztGYHWC5MWJpPqI_5WKw0vCUzdq2hZUWaP_dhc7xSG_ll-JXQkf7k7kCG6d8feCPqZGEr6rMMSr94yKx_YYZma33-NIpFD3hmyi5m-4sFbb7XsNbvur7-CBWdAsLOQRvmxzuXT7mkOmMMIfhG30__CEBBBU7AWhkdWJIOiK6RqMUBrBl9nsXCcYPTF-Wl-wrkAqqtPppYvR-gJt0g9HSmt7aQFOVJT4JTc-fr9rbmfoQohbSQTAnoYt09ZZBgmGAwYgYXT1avSxU9niItuld-Wp_BoT-vxH3nBECcxZKMqE9xB5vpina6d4mbfBJYGgJ4ioPFoJf7ITDU-hsNgAW-E0SYf1o0uFaTUfJK8GKEdVCAET3_1JuL15o_Y6vMPkYv3llDWdIxc6yxCZd__zOcZ5DOH1qOqjhcGxnJC89sv-uhvPfvjN91_jrSUW8qJOssN_-8vVSA0kNbSBv3iBLvGAbB959s-TORgFC1zcAkyBctDEJklNErr0_GEk1xrCak3dk48IW3qWIr0Gx0ZIj05sI3MyANigy3QbcDlOxDf2vhxZVaNy3eQFroSq4SuPKU_janbGdZfkZs9hx-0ricTQlxDTlhFhCNPAk4Shkhj8Nsw3aODOyKu7f-LBaOfeYPK8O-PQfagdCIWpPAdj6fIJaaHPWA6Jw0bUKrVoQ1JeHTQ-799APWrAeb3tKcNBTRDp1h9uFt-ABzNSJt_2d5XMv67YE6KeoaJmO_XInuTmyF-To4SaAN-5EwlXJqFGujRYlmkux3xY7f5_GtWdzc-5e3LqN0QfKh5yFa5ZfBZdsj56Hj8rIRvL7jjcbP0BnSG6RPNu1mv44tey7Hf8Wu2UhabhJgacUaMWX8CGJCX1JE3JaSPi1QajvAxpJhtUivF_ljun_zZrDLlb4uCUYXXRYy6BpVOW4nbmAKYoojCeju7FGqxi07482OkiCzsPabOCTMTcul25BuJ_scTKwTMond36DlIw1TUWS6wDjitTqOw-7V00IW6mbjbWJE0Zisdq6MsMfTB3wi0I2SFfI6wrzRG0wAhNn9fE5Xq2120kL2v93Z_KH1EJ8k9GBAVlKvPqk8i52TpGVTrgONg8m9ydSfA1GMTPh-M8jKPRm-upOIKU65wna6HcVXLOP0AjZCzFXwuAdVmwEnsdl5qe1KxcW7wDCkkoR-hWzWn-mMT_eIOOxfgvixxtMJUKmbLV_o9TJLNigY3EltSjfkD0n9AqK5eDd2hik9kEFRBEojStXxz_sB-litoOnU5gaRkCLVMEKDrhxZAofQqL36E6Qec71EhZN-L3i4ed7owQsRQrZ0S-BYVbqF22wC_E680Lm1vq6_3EQ8TQWgbkxFoiI8_7Ab0VeaPmWT9jPQ25qJYsN-4g_ApKfKrpkSH1pLulqU3F9b1zM8O4RsvYoQiOzmwYECnYiy3hUnNoOMLZojt0LtPxN-uxkFPckGie-d5KKGJF3TGHY-DuPB0hXr8axUwaMspyYQgVtFY-VpT3gcNXYOGmcKZNO4vzD6UpD3jjqLreaJJfS3a-2caAcF_80sjv_3dnNkSbN4Yi3rWC1FZbXmqq3ACvrFMCloqOlXuzhEoR7cKywnG0ZYG9lHRTTMg_uNkvCrnTV83Kr0W24WD2Fjjbcp7-fl1SAPwIPh83--1ef3OnLuHoGwOP61JllkNgilLG_c3LGvElSdYuu0YkVTnskX2ZlyaMnVhpI3h0qYfvu1p5stg9gJHXJaKUTkQKZqknZk8RnzBg1lMRD9in1pJ8p41fE5m6da6GSdTua3go-jDhkWn46OkDEKkQXYAwDiCHjApfSeXkfQ7zjpvRTS60f3XspMSmbS1MjjUAbpamR7UHzdL35Nkpdq13N-hDzxDDK77ueaXfxHNvnK9EY-Gxv95ChF5tCJ55_lqdjrmIgulSdMTwn7nd6dgI5ibruDZGR-MBQAUPUrkllPUPI9N2PBnZCE4HIHCnr_M4lbbKEsaY3-fP-5hKHj246KSv6heHfxCO1gQ4-EONM6kxEpVvYb2wALwcKVJ4B9Z-Be9Kqj6CaDmmuo241pevQbsCcjxlMLo_DJG-LeXgV37MyOkyKvf3EJvTxAsf-5lz2ImbZUZCukXPCYCAQufkRz5yZPiTrmk6veqPg7L3QyiQzAxnncg2NCJm24OhB-5F90ithme1DIbix_gO58NTVKHeDY_BPL33PA8aciFXIiGvocXoH1kywU2a5sjPnlLsPoXubmdze8xtk2wuB243SMbEdYh0lh2S0R7QecP33Ww-KGfVXvYNzI9ljYRJ3pbD-Gjaf34N-zBXyAdYjtJ2f4JItd1VqarV3_Op-fCwO-XKCTvxomcqtOQSPqJYlG00MJYz0Q1F8zpg-VMhkbHL95vvCwGJ4Firwtk3HuiT0miJusg1UVggs1td9GvsMzBeKyi0M2kHccK0wiAqchZba_8SAg0pGK8ashMBS_5MlwKUTXeL50IzbdDkaHWUwP7Kh8k1tdUO1qx9QBVnUmLTuQr--P7S6RLJ9tVIkzj_BCY3EFvJkfpbnvaK7qcpYlHUEOrloQ5EmA-5dCGaoEBilRLDqLkwnsj-F8K8rAkW32OsVpkKg8pK6JvAbKFcqu-rghMG0jFEzclGB75CVKQ3QpxPGxgLTsiCTBZfebJsInWUPJ3VjxsGivv66ACnEjuw_yFeRUIPS2ED5rbqHR5dHWl-wrQ64N3OMmCJsVvzghwGYMCf3Qnh6cE1fejs5PwScGZwjin4I8Vz41Db3EVTT_C5NWG0WCmcdtJNmdTdtMJ6StaepV3TYdi7Xe7TVgS3QUfFBZgS_QyI8ptum9fnzjGxQf1oZwP4tqx9RGB5AEVT3tWjtgMSXvtTgCFVExq_EZgS3zY-bQsbVbMoynPWLjCmk-lvd_vVfgjA1gRMNNcumr86PxO2bLqxQm9nFOCsk2NKIhJT4Td6Dic7OqkjotaUUabIbfj0DqRj9wjuP3_8WjjfluQHjypDUb68UrVDcihDeQOpoq71JeDsh5HFQH6bjSSse0GI8655suV6A=="}
+Tool:
+```yaml
+id: call_df928d556405402ba13774b745b5d690
+tool: ast_edit
+arguments:
+  replace:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/qualified_path.rs
+    id: impl_Rule_for_QualifiedPath.check_file
+    source: |2-
+          fn check_file(&self, file: &SourceFile<'_>, report: &mut Vec<Diagnostic>) {
+              let source = file.source;
+              let header_imports: Vec<_> = children(file.root)
+                  .into_iter()
+                  .filter(|node| node.kind() == "use_declaration")
+                  .flat_map(|node| imports(node, source))
+                  .collect();
+              let candidates: Vec<_> = walk(file.root, inspect)
+                  .into_iter()
+                  .filter(|&node| {
+                      importable(node, source, &header_imports)
+                          && !node.parent().is_some_and(|parent| {
+                              parent.child_by_field_name("path") == Some(node)
+                                  && importable(parent, source, &header_imports)
+                          })
+                  })
+                  .collect();
+              let conflicts = variant_conflicts(&candidates, source, &header_imports);
+              for node in candidates {
+                  let message = match variant_parts(node, source, &header_imports) {
+                      Some((name, owner)) if conflicts.contains(name) => {
+                          let Some(message) = shorten_conflicting_variant(node, name, &owner, source, &header_imports) else {
+                              continue;
+                          };
+                          message
+                      }
+                      _ => {
+                          let path = text(node, source);
+                          format!("import `{path}` in the file header and use its imported name")
+                      }
+                  };
+                  report.push(Diagnostic::at(file.path, node, "qualified-path", message));
+              }
+          }
+  insert:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/qualified_path.rs
+    id: variant_conflicts
+    source: |-
+      fn shorten_conflicting_variant<'src>(
+          node: Node<'_>,
+          name: &'src str,
+          owner: &[&'src str],
+          source: &'src str,
+          header_imports: &[Import<'_, 'src>],
+      ) -> Option<String> {
+          let path = text(node, source);
+          let variant: Vec<_> = owner.iter().copied().chain([name]).collect();
+          if let Some(binding) = imported_binding(&variant, node, source, header_imports) {
+              return Some(format!("use `{binding}` instead of `{path}`"));
+          }
+
+          let qualifier = node.child_by_field_name("path")?;
+          let qualified = text(qualifier, source);
+          let base = qualifier.child_by_field_name("path");
+          if base.is_none() && !qualified.starts_with("::") {
+              return None;
+          }
+          if let Some(binding) = imported_binding(owner, node, source, header_imports) {
+              return Some(format!("use `{binding}::{name}` instead of `{path}`"));
+          }
+
+          let short = name_text(path_name(qualifier)?, source);
+          if let Some(item) = find_item(node, short, source) {
+              return (base.is_some_and(|base| base.kind() == "self")
+                  && item.parent().is_some_and(|parent| parent.kind() == "source_file"))
+                  .then(|| format!("use `{short}::{name}` instead of `{path}`"));
+          }
+          if header_imports.iter().filter_map(binding_name).any(|binding| binding == short) {
+              return None;
+          }
+          Some(format!("import `{qualified}` in the file header and use `{short}::{name}`"))
+      }
+
+      fn binding_name<'src>(import: &Import<'_, 'src>) -> Option<&'src str> {
+          let name = import.alias.or_else(|| import.path.last().copied())?;
+          (!matches!(name, "*" | "_")).then_some(name)
+      }
+
+      fn imported_binding<'src>(
+          path: &[&'src str],
+          usage: Node<'_>,
+          source: &str,
+          header_imports: &[Import<'_, 'src>],
+      ) -> Option<&'src str> {
+          header_imports
+              .iter()
+              .filter(|import| canonical_path(&import.path, header_imports) == path)
+              .filter_map(binding_name)
+              .filter(|binding| find_item(usage, binding, source).is_none())
+              .min_by_key(|binding| (binding.len(), *binding))
+      }
+  reason: "Ich ändere qualified-path so, dass bei konkurrierenden Varianten das Enum als notwendige Qualifizierung stehen darf und nur längere, kürzbare Pfade beanstandet werden."
+```
+/call call_df928d556405402ba13774b745b5d690
+ToolResult:
+```yaml
+id: call_df928d556405402ba13774b745b5d690
+result:
+  insert:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/qualified_path.rs
+      id: variant_conflicts
+      inserted: 3
+      ids:
+      - shorten_conflicting_variant
+      - binding_name
+      - imported_binding
+  replace:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/qualified_path.rs
+      id: impl_Rule_for_QualifiedPath.check_file
+```
+Result Stats: id=1105849145, total: 121444, in: 2111, out: 918, reason: 121, read: 118415, total: 0
+Thinking:
+**Adding import conflict tests**
+Thinking Meta: {"type":"reasoning","id":"rs_0c84fbea6ea262c7016b21aaa86a6887d2af6e9c07a47133b1","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrIaqtPLUHJyVEJcF3uEalGfK3HECaxg2CQ2P8xSAle5Lkin-oPs9uxqKub3zzTbB47Wx9WGh6SVd1mgmCprYk2hMZXEM5WfYvh87fuJNjfz1ZcJzbEzwwnsWq2ds3j2ou4mo-QeZ5DFi0qDFHxcL8b5DJY6D4erdTr9Re6hUmHtqvmIHgrLXk0N8ciXAFuo1FrIHRYpjnC82GVJy72hzHV_rY1LX5FcErHz6h3XuohYmWrUO7ZzWBD5bzvSNYCmCYpJzYyFDJ9BKLubj2GtcEXMb28xaZvNyhaaJULLkHoAU1kNSEb2c8CaZBthvKVhCgZep011fmm1vcxiMW98XRLXKI0roQLuAvVnXndnHLlUxHC89E3KaWbKDp4rBN3T333GFiidySbW671n5ivYnCeUDFw0UGjpBLPto-P3YlNeyQW5FgQ1pJ5TszCWGQ83sKmwkpSFe3UGHvJKjUGszKq0iI3wzN3OPZDhVMXDp4lmuLIh8WOzVf4qElwLsegRNJFhy4kEKfXeNJNCB-SlI1DOYAUvSGh8U1c3G1HPkKA2IEg7zf3k2YKoumE44lmUHi9yqa9uOPBmnh3cng5VtQ_hEs5KHIxkwDOf5Ykg687yqxshMyFNuk2ifzSXNEMLZTbdxvSK3BYSermJzhZdHFKnrdnPvhT2dg8ZlHxdJmCZBImi-hmcFgquK9Dn9brHRKfEW9xGVyG1SxVwtCmv-PR6EqIhexmrYmT9FLs3zhe7Pj6ipzwKnA2M1D_ZOsvmjnR4JvVgPiIRzTp2d6KrgaX0JRyKlF2jI6anNg50EVsoWYiloI0pKzai-9-hDadruwHNA6D0GtcvnCwrMakL54g18BmCxRgduFLEbqKkv38rmTCdZacRx82qmXHd71bQjF91OTsVfkievL7mUe6yuAQxt4z_0knBZPWPhWLCgXR4w3jqdIkO52GjSHsSWm9-1NEMJ4P8ZeUslg9GYcMZEKMO8g6pFYCHWsQHIxA38A5SFtAjrfHUOkP2UW5a-zi46Z0PW5kZ4zio0mer9A-VfUWm40wm_dMPc2r1Q39Mvb6qqI0hzxVJOJtXCf4fEDQC_Ly8iV4UxnlH0yFXUUZMy7Og6rA5iiz-m29vKgPJi0QXchzPPSnUZs6zSTfhZU9UWcIathR46o5sawwzjz-z9HGMUrkzCoz5WqGIrCyhtt5khcWa-EtJg-5RAkYSBRD3v6wjsrmMyeX03pGoEnhPK1luIh8Mc2kdZyRFnlcprOCO-nV5HHMQuEqS0eOKjrRhHTODJ2g31FvQUIDX4HWroZGvBYmkdMR9yMSyAFu9MXXL6OO_pl7LYkV59tbsjwUXI8MGcveLRH84KaeNyISznetXTcLm7j4D2prgMyhTCoFzD_TF73wQSv-3HDshqfjiowAQeOtBdAEhWEArdig1DdJrMDIYWrwr_wSIFXvGB61yMDsOAyizCpbzr99pgPK_U9AsMVzJcaXA094HopHmtQqcSjn8LqsdxUcgni_fslt302NrfFtd-jfrj0rr-jal6EOYbnlsrxu31bBgUuAkYoFIw-Q3Mj_N66AS8zN8uvxUT611gSIMyFF7J_fQfaQ5BhcJdpr0dTeunLsTy7P7Z0lWc9_ZSZtnI0Eex-kWuvqBb9eb9kLBJP7WmR3J4KKAilL275Gzp0ZX5BmaZYV65yBqSmUWfD23DC0yKCeNgXhPnl-M-Lf9jexQJwGTtJdlMKRxgRZi7KhhUV0zBnIyXan3uPQWOmQgMnN4Onm70OoeOMx32T2q0qmU6QbqAVkXcY8Y6q0_6M5ONHlw_YQufZXjC1V0FAe3jplGD0C4YK3yykupUsjKAO6JATGrqTzCthQ6BrtSbnLYHvsznp2fgkVvYWBtjtK8yO5ySFRzBMDycp8fNCf5gPZY6UCkE8awD9obSXsjXUegobhC2TzeVxXkp4DXH4xOjPZmUq_x1uiCXKfGwKVeWdMir7rf5Lz-KN3ihDeSE0IQVnffaPjRVoD16TSgiVuJnnwiZJEMSuZgdI0n_Fp9msfim60AjR-lc9DHL7Aut4ZuZeM1sxaa6p1mA48NsiEKs8B_6LE_5bzsJIMrVk9_tx4x3GO_6V5FjXTRuRlGYdlBPo_9oIewpO-7BAUcTniELN-PKdvSH0T1jyWp9cl6rqEI2oXx0q89O4JOpP6BfPdApk-OyxGIbQEtJfvYiCLLbjt8QESEf_1D33kh26QahRU20-1uOL7iDDl0YycPUObMBiBQHofsGat011TXDpeQUGkJo8k2Zry1D0TFkdmA8zP-E809janXQXyxDqUHZClG5ISgoXY7xxs536uNhCf7nwMGUgqHsRmn2Ryupf8bqvxgfjnxBB_c667NLfc1weBgSxJ8KRK5kjPqrePVWUqy5Ssq-8K5j43rXsfTs8w7qVQ6F5z5xu_bLLXSJ2RUMloVfqo-7MfxBFvJgmxh4qZIZV0_Fxbxp6MQwMEpflOGfuShrKgbWaUScSjmZhFLGspbIXfHOKKchH3Nem3iNdzMPIoXcZdFZ-vHggqf-Ix3oHPD5uz5r4DnC5X9EZDw5idUJPKILlFuFQmfgrrP-Z3qri8beO39x17bKpGFAhC2TCFUACAcK0KPI3k5PmjS2jxpn0Gbp7IItg_0dmT8rQiUn24wDt3WyyMU-TNoOIIcmpomOMOzlhNEJfDAZN41_QAJTew02GxKZPE5zTtocP-MZyMd5gzgAQsFnYeXExzOJSWUbUTL16vT80JWSdaHmZWwByICVtiP-bJvZ53ToM5gtTifZsjZRZxr_r-wA6K_hzcFxPZqsvkZC9hz1UREW341x-1e1_aDCsBwIbsocmSn5A77S8_jMwjlUra_unYcXwynZPQhN5WewytuhgMK_g3Huv31AstF0qJ0ZLN-ZlOtnqE2GKsZNpe9zHVfriOfe50paTSiZM9wg0vB9GJw3pU3fSwe6_N6467_QyA8x7XgavwpLGCDOqvs2lfgXp8x-jwXyn0iIRT9MSAnQqeRJsNrtdkt2jiyd1eJKbl9drth3IvfV_1wPQ74-c--tw8FE8pgN8IvYOWn6dWFqLu1GSvp0ftdPiHz5W-3b2YF3xlyOi-gz7PN1Kyc3itJH0ure5kJfZz5Yojpum9nwXorWWftrgo-naa5-UV38KCkWrYILlvjWxVkVOdNenaWtkmBl0kA2a2VGAF5gULlBL1UEIjJsqOc_nOeCP2UOtoshRkU3ovsx23AEGUxfj5OFYDRqp4WLr4K0lqM1Ye4JIIjbppIQgFd-tQ1d_dU-RBQtDXGpxElDq_FE_3BK8SWuwGO6gnD_SnJQomCb37PVGGQhFH6FVP5JXXSpYRWh1Eh6b4zB7RTpdUCzOfN7srdRTtq39MWsVCgE8z98JugYW3H2R9FL81MitZSNyvSD_1DtRRVtP7mx3MxObdouNfCuCwV6Cl83gfvpD_B6eBLkA2dmLQ0KYcaew9Xg11if80hvmXMX7ktIO1CjRq0GCx_J6lXOiKvjhrOhlQ_8WxQdayopXVajcIPHy_aO7qA44L8JN2zQAD5hrrDsa0FIiMZl6J-z_tCstQt75YLFQ6iiy_vUcJg07AR4QoQfILBZxmk2mr888a32bUiHqrypIy5LjSmPj1W2ooruo9Fkqgx362BJc_s905kKz0H6Q5rUVoYklYbuVF5hIRtzYXLCl1ACRr9ejCchSBpot84QAuhjGXO1cuQHsBGbXwSTVUbsaH_BEJCzbyoxB1ZTWKZPvq68dflN33vkdOLCr8mPpq_k6ilH5ohNpPPHW0RseWl1eCxt_kg2dAcBUHULv1bxQzMG048FABkBVPjQ_-iO9roHDHVPkcbkOi3YLVOTmow2wXcT576X-rE87Gai8Z1dw5U70lgPtDQZF0gLqNQWSxTUkNeNod1gapAe9r8Pi7xjZPCYNu4ligTx63MS-wlstAPJkN_0uA9dlnS_Ib2SwIfCtR7CwxMrwPXFzBcUUExxlR4bdDsTU4x5ZFImggZotZWBaa9Tztb4X_NtHUawkX7mGTidNMZVH0Ra_1ugoNhPUQhkU08eX4_E3qOFN-Z0TKEO6IcfMR01olWoqFHOmLBgmakcdv8vvxXbDIgkSzA1uOZqNz2HHKeNFGGlNYYVit4I8DgTvodYHxU-sdbuvrL87iI2kI7u9YulbvCAnePaRDGskRJKQXkXX1FEiX_1sSv0TVhv_JAEizU3DZ7c03NcricgYOyu4eROqTKOHV5068rgLjqCKvQpwy6ZPWrBK1QrS0RxgcJDKqA4e4Y5xtvEEkKlLxfnirB6VOQ0Bkas-uUje39jwT9mBvCTgUIckdh11PehPhINdRjyCH2PathqlDfAChRENZJv4eJO9nFsTBZvA7f0YUTN-rFdGYBySVIsDeh1QYiAcNoKB02b2FpaS4c0Tc-hIxfiFsWVlPewhp38aP6dH8wjidAQTmB52uzE85PxVwQ9iMnbfdmDwMmWNobmNzfHtVe9avjJ7lG-HAiMLI9bq5T3N6Itp8EQS7DYi1wQikgCb2lrgdjvU9UDHGzvDgJVpeeLdKbyHvRieJTs5xyaSWXeqpDCWJQosfIYlX_o8B-NJIHWStTC97M8FpEsOvkUtT6y5neWS3qsYROr2bk-YbQrj1tuUMjG1kYpJOGoZPhEtJpdlQjTCxCP9J3eU99pxvhFbQ60TMZlzqUHEsmOG7uFpsvKKI0WeyyQE2f6_i-2j17D57EbF4_JxkIrPvvs58emw4zht65ALI9zZhpeBBG_zh7Feabw3F1I94wGuEBkWH_st_m-zV3sn9GhEEW9Nzd17n-UenCGZpmWEguYvpB3bVoKfBvZOv4EkfIYpEWcTJv5qPJn2zLRM4dpnXMzi-ibWpWfavmmYvCAVy2aAPCC6b_0mLcWntQ7d5sA5ltAbySARUyO9uzuJQARJ0M7vYJ1T6FNmg8-484fJO0V-27cjlnF69j71d0P2WwyJuT6ZSav17tMathHJ-LeZzb7fDdLQvH8LHRVe8lLP0H4lJnOVYOY2D8yvIcg_HATcOg-X-bC2hbpuAg8iz-hYaDm_E3N6A5gw1lPEDihditsLuM4BNBmYh3AU_Yp00XErG6Az95lIh86647L7IDHevLluvO07Dgd0ZAUjWbvcKxBzc2FwGRFu9Fw9VSOsAfdKQ2EpOFze-pEmvjKWUdYh3_uY5qa40l9m18ZK_nhITZkz0G8v3pi1lB3sqqLuLhgXUf9mNzBHpVUAwTNg1HGSnuTm6rtzoCIg8mKuWUCCNf_4-ApHwKh3XnwoVIfRD_2bKQlHqS1XIabV0VoL5hoXfiLaqfWBtC5RWGekZyCysIsEXMPItt0Wtt82enTkCwSdrH_-WMi8u24QaQ7ypRWNBReiVBRY2PNqUIBuuSAbSdJ0mMfIH60HktKmb53g4ZFtDnMpL7KJlaL0j4I9t0ihu9uYqnDRJoJw52aVzb9cVyoEE2mO8E678KYj5C01XNLj68hYMtNc4-qvqOfk47bT61n3_xFEo0NRfQ4cEDmi65AS_ieIzhvDuv12ESC0xdPuClPbRFs1JehS41-XqulVyjMs7HKyEWD6_SP7IZlUOmnv4CfY16X1pIL0D2ZGpR12pi157fQyai6fJKZfFNg7dTMkJW8fR5y30MZNar-1gO4WhelYANQw7j-pONYuOAOdAWplGUVZjlVVvUhm6HofVizuRPUrcwBl7mPmCQ=="}
+Tool:
+```yaml
+id: call_7bf98542c2b74700bd79bb555c1979c6
+tool: ast_edit
+arguments:
+  replace:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/test/qualified_path.rs
+    id: explains_conflicts_between_distinct_variant_imports
+    source: |-
+      #[test]
+      fn keeps_enum_qualification_when_variant_imports_would_conflict() {
+          let project = tempdir().unwrap();
+          let source = r#"use crate::device::{DeviceHandle as Handle, DeviceKind};
+      use crate::device::DeviceClass::Gpu;
+      fn run() {
+          let _ = Handle::Cpu;
+          let _ = crate::device::DeviceHandle::Cpu;
+          let _ = DeviceKind::Cpu;
+          let _ = Handle::Gpu(0);
+          let _ = Handle::Local;
+          let _ = crate::device::DeviceHandle::Local;
+      }
+      "#;
+          let findings = findings(source, project.path());
+          assert_eq!(findings.len(), 3, "{findings:#?}");
+          assert_eq!(findings[0].line, 5);
+          assert_eq!(findings[0].message, "use `Handle::Cpu` instead of `crate::device::DeviceHandle::Cpu`");
+          assert_eq!(findings[1].line, 8);
+          assert!(findings[1].message.starts_with("import `Handle::Local`"));
+          assert_eq!(findings[2].line, 9);
+          assert!(findings[2].message.starts_with("import `crate::device::DeviceHandle::Local`"));
+      }
+  insert:
+  - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/test/qualified_path.rs
+    id: explains_conflicts_between_distinct_variant_imports
+    source: |-
+      #[test]
+      fn shortens_conflicting_variants_with_the_smallest_available_binding() {
+          let project = tempdir().unwrap();
+          let source = r#"use crate::device::DeviceClass::Cpu as ClassCpu;
+      enum Local { Cpu }
+      fn run() {
+          let _ = self::Local::Cpu;
+          let _ = crate::device::DeviceHandle::Cpu;
+          let _ = crate::device::DeviceClass::Cpu;
+      }
+      "#;
+          let findings = findings(source, project.path());
+          let messages: Vec<_> = findings.iter().map(|finding| finding.message.as_str()).collect();
+          assert_eq!(messages, [
+              "use `Local::Cpu` instead of `self::Local::Cpu`",
+              "import `crate::device::DeviceHandle` in the file header and use `DeviceHandle::Cpu`",
+              "use `ClassCpu` instead of `crate::device::DeviceClass::Cpu`",
+          ]);
+      }
+
+      #[test]
+      fn keeps_longer_enum_paths_if_importing_the_enum_would_also_conflict() {
+          let project = tempdir().unwrap();
+          let source = r#"use crate::device::main::Kind;
+      fn run() {
+          let _ = Kind::Cpu;
+          let _ = crate::device::other::Kind::Cpu;
+      }
+      "#;
+          let findings = findings(source, project.path());
+          assert!(findings.is_empty(), "{findings:#?}");
+      }
+  reason: "Ich teste, dass die Regel notwendige Enum-Qualifizierungen akzeptiert, vorhandene Bindungen wiederverwendet und weiterhin kürzbare Pfade meldet."
+```
+/call call_7bf98542c2b74700bd79bb555c1979c6
+ToolResult:
+```yaml
+id: call_7bf98542c2b74700bd79bb555c1979c6
+result:
+  insert:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/test/qualified_path.rs
+      id: explains_conflicts_between_distinct_variant_imports
+      inserted: 2
+      ids:
+      - shortens_conflicting_variants_with_the_smallest_available_binding
+      - keeps_longer_enum_paths_if_importing_the_enum_would_also_conflict
+  replace:
+    results:
+    - path: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check/src/rules/test/qualified_path.rs
+      id: explains_conflicts_between_distinct_variant_imports
+      new_id: keeps_enum_qualification_when_variant_imports_would_conflict
+```
+Result Stats: id=779626972, total: 121680, in: 1132, out: 69, read: 120479, total: 0
+Tool:
+```yaml
+id: call_9372104510d844658081cfde9d7741f8
+tool: run_command
+arguments:
+  items:
+  - id: runTests
+    cwd: /home/user/xyan/xy.ai.workbench/ast-engines/rust-check
+  reason: Ich prüfe die geänderte qualified-path-Regel und ihre Regressionstests im rust-check-Projekt.
+```
+/call call_9372104510d844658081cfde9d7741f8
+ToolResult:
+```yaml
+id: call_9372104510d844658081cfde9d7741f8
+result:
+  results:
+  - index: 0
+    stdout: |
+      OK: 29 tests passed
+```
+Result Stats: id=188727254, total: 121905, in: 147, out: 194, reason: 75, read: 121564, total: 0
+Thinking:
+**Checking test results**
+Thinking Meta: {"type":"reasoning","id":"rs_0c84fbea6ea262c7016b21aad70f4887d2b96927b7be6c32ad","summary":[{"type":"summary_text","text":"{{reasoning-text-0}}"}],"content":[],"encrypted_content":"gAAAAABrIardEkVRWTo8nbOKAEr2tW-aq3d_TbMyWb1GoJUbYdWq88UkqMc3fC00DaSpAuWYAaF1-3c73T46s8W7M3yZFtApYBlE5H_aRBcg7vq28pJt0VBvPviJm_jnYu8g4X8moLEGXRqvi7ov_fWbu-xXlj0lsMT-8NIpzZhS6uSOL6ARMtwbYXi6ymiX0cOmfVjv8xwuF126D2YUL-nUylD6CeCm5qT8SuxjJpCwmFLxO7T3aFBl6LE2ZdwQaZlzHt4ZEZGyVWMrVqjQugK7Jm5DXvuaPesVccU6KwWPBXwuRnJBPCKbwQ9ICQzfhydpQGVdraVA3VoHuAP40B_AhXlnCN2ZUN0rS_MMmECLHu9dzIjECJFG-jbl6Qs6ZHoHlj0pVlD0r9bQbgbeGrvrguTcBCZiSeF7KzBQSQVSvTUVTP0gBYvuHKOgGyi0WX_9lEfWGUnNNxtuXaV-rk5NhP9XYa8PtKOZBEyZMXuWAj7VKs-AW_yKRLDqR9bmwo6m_Qlt4LvJEtDg8g-ft3DmDUufCi8djT_Ds9ThJk-tyGkFGot1JrjvH1NIUiiubkximFgEx_sypEYsCXQHDrHNHwMjQucy0f3GsiT17dUNs-s10JjedL7ce9fb0aMqEXRBmwyY5m_pPrliPX7kAYu-8KHItya4jkzkp4H_NzRsU3oYKFEsYAmtIUlhDvGAQJqpdK6PQqEJatuowtmUBO3w14EFK1ZXTsoO8wwNlcs3oTqeiY4kWGVcxRK9Obyz2139NnGeFqPIv-crVON2yAnKXqDOjmH31YCzIHYN5Q83HvZlrmvFCsCz4RNQVMSwIel_PuZhwgX0yLAq7IvSbwzf9G7ByCkB1VX9Piz9GJ_fPA6qlyPDv8PZ1Rlu9vcR9zKU0bZGP3l8nCtv7s0MiI-wyl0g4c-Zgfyiwx2bInAJ3bKv9JhU9NDr5mkcAjNAJQhpQWJvw_ntb0gZ15BwyQSRZdEbSBzA8Hw4iz0F_gQ7x31qRgsVGaiXwROf1HMqGWQzXfmVqh-QPoihOR5Kk4K7BWQUg7mfqaYE7Y1L5WIx_ZFnUALaPLkra_GiW1BbPKslUU8u9ETCZHYeek7-EUdwhYfCNT2a7cFv6JwgCSVgd4k1gG-lWhtOckSa1HcBNcQ0hNNMPHoK1vxbkP1HB-_arlpFGEsD0-ZtSbzPl__LBaIDGS_3GtRKu1Vpk8lLG8cKz6PDoeQv4qKW5TBOtFZK9Flz1K_tDQIjsnVk_UejvSumLdHhaUEWcgrlbK1sRB_MKqyAzKuePVB8LoG8KyVZcpl276WfTnIHqHoWWWUHiMqz1DwUKN3_ZHYYobSJjKg_sVINk45qsVPYa6gxPk_aNAI6nh87qwNi-EHMlQTG-rjhnATV5ByCqep6F3d3SvTTZ3QRUB8vxAVj5MatfQsgVH4HeSPMHHUQtfyTyQa_7osbnqkywGF7gCVzTQ7x60TKWULeUoPSRMezgdoZt8cfi9dSzmUvGmbFd0u5HSsdjE6ZVzKhdLv_YBwNOH-0cn9xkErtpsZpgXdcMdOTqlHRkFw9YMNTc9k_JpHFg4TovQpU3C-n1FurZ62euSPihI_4m8PkyMD6e7C_2D4HdaizSxEZXPWOqW-7AUTYqg4aZSsLT1yAkxViF4K0GGdp8u38w5fk07MilhDf7Vqf0O7hz21pHpF3h_e9EbjsoXi42D5vCm1hch6DNWsCzAM1I2bjjCObPEWCv4aHZ0VquWOEjkLe-vJVNRejRI6gtBAWw3f6AXnBRf8ctczvT5xY7evaYUvrfLqxPC0Zbgsr4qrN9_kKB6w78yoA5hrBH6SX5d4X4Vk1vZB8_NeXpjMMWv1IE28Pqthz0L0GVLoQOlbgwg_8k9zQEGxkIqPVsvadll0Hod_StPGOtboShf31qVuS7FLY5amAh9yjGuwWzFpVW4RKypmXgox05kc1kbFHCqXUm73G3m_orCyjmd3vq3AHlwagxc-pSOFz09EKoFvpYJh_ToX5r6QKLmkXHuXrLxL7_Tgy7LgfrnG5AWqMnf8S0-jf8OAnXDYGXrU6d-X-zHTdxfwbIMQr4x988M68s1nssswG7kQBXgJKLZ_EHs9vv0LSCW_wbO2IEUJO9RyLXBYm-NL7ElcbsU_l_qJ6Cd8wa841yS7zXy1xOi26gS2L5c5SlSjf70QOeigi06YgIvn36u494zXPfZGOgAVD8SZorTzkjzx8qCzqaohV9Edg_zAVh4w8y3bhK65cdLEBTvIZ9oYCEwpFKje91v1-h5g6OFzLy3ec0xRWPjcEHFAbOcyjenqKMBZOp2aIsYDXFrIS3ClYYa6ulfhbFT20pQqK1IQAf-4L7S0k5oyncI5QDCymmKq43UeO7rN8L0_cZ3N1wml_HfmfoN9SdlVIhsZwZNl1CeayIaRttARVyCGBen8UMJdx3bjwc9M02QFTKuLDgEId6tekowjEfDX9zUD5fbMkjvs7quGDgDd7TwnARbhfTEdTTkdhZrBVDSfAr0dgepHW_XkeyElap4ewiut7ctrno0MPSeXmk_DT6pF5Oeu0t46lu9Udtepfu54yEQTZ_7fyOQMMKkC5lqHULOIQ8RZlZG8g0XbvRwMQ3OlDfmAP_zt5MqtY5wWFl-uS_RFXHZ4fyCBHvwmwgrEYE8Ulw0jeYX_iV0zM8WIBU91a5YcTqYMAUrqFq5Q_DHsQtfER-iN22nEyerdTNJNedizPeQ5pI76WVio9uvYCR5vw3pH0AA0ZmwCSO1djZZ3DwuoLgDMXCcazq1EzmU0-SKIcyOknR9yNkoVuyVg5iCSPclPqVHoV6KvohAjO9CzmPZZxVMzvAdT0UYEQGJHQYc-0CGetybIdxSifn2KP-SVDFOm0iPgcceRWDZlsuPwsQaykyNHqO-I73ltYHaH_EN9TUKsFeepErMwqEREw5YZBz7Ic2Sx7FwSFHcJBYMwmcunnkhttf2tac0T6rNgf19YGsv3Qbz9nmr1PFkj5pgqNvGcdU6FNw4J1-KTe6NleAjjRVjxbzsy1uFLH9SxVAVP0GifNZf7vdW04cfHq9W46O2ymbFvIkAqhmyT9epdLUod1RXNNj1hvaBVW8-OsoDDKY9pg1tBr_PueaGO7L1fsdwPD4o8L4cjk8rsV1H5amilEjwjzgLr7tNiQ9Jq0Uo-ckV0guxNdJx1wBPZa4xMooKrWiV13Fczgj00ls0AnhwyjsIhGmdyxB2GTXE-757WMtYDqJLtVV9M3svU_uRwPbTsl_ttmSgKV9MFFcypTe7EigPquloNhXXpmbtgMCM2XJrmlIZ48DgG4J4cCF-M9MIThXcnK8Mgw6woouDXAX0JZ-XSlFZ7-oMV3NaYs8jHIZ7ivdGLuGsT7OrSiffilTJYqQikNZzdp6NMMK-ZSxspQY2abn1suW5dagC-8UW4ozV2bMzXfqrK7BJvTQi2TqqC0NmTU-xXKez_qPMz59TRGgepvtoSkQwzTsJFZ2CAMCkk3nxPnyzuPsRbxyX5LsGAilxXgsGhVpTZsdxnb4zUyqqWdnAcZuFIOmzb0swG9LUAq6-95_uqJw0shI0KRZBCl9unInKQgFI_hv5523NI5SdJ32OeWilwdSc-9O0AQf30dddYc0TIX3yG6eD_x5au4rvmulIfUi1fG8ZsVJWTeG7YL9qI0d4XHH190FIJy7QErHvIafn8G2kY6fqsT0fOWPsrBLBqcIiJsDMgbalAHZOfMB6AdWWyn_DCm-j38yDooVq3zehY8UiOKNqikTiiBQyHUQctFSK_ewb6H6S_ddlkgmovJWy7oOM0Tyjwc4pSin0ZML4Y8ZVArN7u55vIr_koI4oMrQ8-HZJc2CKB7sNtlN8D2sqoL8i_Uj1fMcHpRR1iTSpC3ygzca9ZRSt794mwI4oUv-3-Lwq69Vf3ASmzbQEie2-NPTvwIB-l-xuwrlwogY3J_TO6iGeqc8E0ivqIeDMpxTSDNAjDm2XpE3qfNV6DxJKT2wilnio2T77Nk_3SA7Xyp3ItBiyCYX5ZCDrQgtCEYcyS8OMz33OEybXQWJedY4ye79lpFFLeFiITsgGzmJiwUyO5xo2QCpR2LmVgtywIjxWhM_DLmJaJp9lrnrXe7xZt5IhnFbuJArLED3XFdMqhQFNHy7T7d_fPkAXYwf-1-Hbfr7LM2a_wbukWf6k2nnvwNGD5IpAEdSCOYlMTntfEeJlPZAMZWVBwwC2lNqFhDpEF8ReJQuTcCYjkwKDXrvkv_0WjQgi41pm5wAmBIIrhz9ChlRZf-eK_KT_cy17pJZKUDlPMBN75GZ187QhtscBKVMVjApXFA3KKNDnIl0c7OLoKQQ3Y1objUxiW96RuDxLHUccmEZRNpUgVk2BGyEXMgNQsMZX2wp-0nl7o1DzdDpurqy0J0faQDTnNI_RtmTdDC6jokCV6LQr7mXOas1JRqasY_ZPY9OC2zSIl7KUe_SetIPMxe-A0MNjRB5-mQMup1UxHiRJbCJNEZduM4l85U_mybpDmBahvrJGqRijvMZInWFQHVi-AomR3xhUEd49xJ3fDFP3FGwU2slOMtJ2Fhb10WkIsZ6_F7EMR0gSZsFjQ5tthSXjLqjbhEA8tPg_DzQ9FRKbeRC9URxqWxLX_uYfGERvOy6RnKkEI5CEFCWNr2m9FqTLpRouFKBSQ2yVPPhiq2g5MKjCRnORYNJCotE_wGoErpLfkgQeAlDgRKEGpiscgvGc2z7OavaH4y5o4Ic1F39VAsBdP-LaBU9286mf72kuGNBmMQyzHpWK0IADjzmZ_EzhT6k8BVLxEHcnscsKW4k9dM8iVxt4pZOWJ93WKwAhpy2lNUnqQW8djp__BABaPQV9j8XmV2uEQfOAq58NwS_bTVwIBBk2YtL75EQ_1z7HKIEfVZjN_K6Ts3_OxRfUbZ3o1iQWkyQ6vweJl4fV8OBZZCgyK712IpIULAMsW-W9WgKtHOXwajCwo7mx9qx_TMpLeWf7eLn4IxRWZWwslmgkfpEYGrwUspqVnhfAaRc22PoBBiBI9F6W_m20a22haszpIXKfCMDtvG5F6zz8LZ96EqK5wyD-mrbdHV_jImRPmE_qT_9Y_IZjY2kLtLSt-Qh-5hNr2yqSorQ4UKYNyjgdrknOZW_oFOsWoWAxpRkpEfAx-PbIPfbYsZe9668HW4f9SwUUQh3jLv2qlq6G16mpEd8hVVu3T29f6-MuKyuiw0-fRW-7M1zZrsNE1JGmfSTr5nHshQVG70Mg_b5xmYSTQrZ8v9PZSkjT7eKRomnZDMhPHalTAIBAwf-fg-F9ryhLW6clRC"}
+Die Regel `qualified-path` in `rust-check` fordert nicht mehr, Enum-Varianten umzubenennen oder ihre Verwendungen auf getrennte Module zu verteilen.
+
+Wenn zwei Varianten beim direkten Import denselben Namen binden würden, ist `Enum::Variante` jetzt zulässig. Längere Pfade werden weiterhin beanstandet, wenn eine kürzere, kollisionsfreie Schreibweise möglich ist. Vorhandene Imports und Aliase werden dabei bevorzugt. Ohne Kollision empfiehlt die Regel weiterhin den direkten Variantenimport.
+
+Alle 29 Tests sind erfolgreich.
