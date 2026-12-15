@@ -1,5 +1,5 @@
 use crate::b::compute_d_types::ComputeDTypes;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_kind::DeviceKind;
 use crate::a::lib_tensor::LibTensor;
 use crate::c::model_descriptor::ModelDescriptor;
@@ -23,7 +23,7 @@ use crate::a::pooling::Pooling::Mean;
 #[test]
 fn f16_gpu_vectors_stay_close_to_the_cpu_reference() {
     let mut descriptor = e5_descriptor();
-    descriptor.compute_dtypes.gpu = DType::F16;
+    descriptor.compute_dtypes.gpu = DTypeD::F16;
     let dim = descriptor.dimension;
     let model = TransformerModel::load(&descriptor, GpuKind)
         .unwrap_or_else(|e| panic!("the GPU tests need CUDA device 0: {e:?}"));

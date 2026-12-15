@@ -20,12 +20,12 @@ impl Measure for Script {
         Ok(TimeProbe::Time(if fast { 100.0 } else { 400.0 }))
     }
 }
-fn scorer() -> (PathBuf, CpuScoringCalibration) {
+fn scorerCpu() -> (PathBuf, CpuScoringCalibration) {
     let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
     let path = std::env::temp_dir()
         .join(format!("resident-score-{}-{now}", std::process::id()));
     fs::create_dir_all(&path).unwrap();
-    let model = ModelDescriptor::e5_small_default(&path, DType::F16);
+    let model = ModelDescriptor::e5_small_default(&path, DTypeD::F16);
     for file in model.weight_paths.iter().chain(std::iter::once(&model.config_path)) {
         fs::create_dir_all(file.parent().unwrap()).unwrap();
         fs::write(file, []).unwrap();
@@ -50,7 +50,7 @@ fn install(scorer: &CpuScoringCalibration, fast_error: f64, tie: bool) {
                             MeasureBackend::new(Arc::new(Script { fast_error })),
                         ),
                         config: CalibrationConfig {
-                            max_deviation: MAX_DEVIATION,
+                            max_deviation: MAX_DEVIATIONCpu,
                             full_product: true,
                             backoff: Duration::ZERO,
                             ..CalibrationConfig::default()
@@ -76,8 +76,8 @@ fn install(scorer: &CpuScoringCalibration, fast_error: f64, tie: bool) {
 }
 #[test]
 fn wishes_dispatch_two_registered_kernels_and_ties_prefer_precision() {
-    let (path, scorer) = scorer();
-    install(&scorer, MAX_DEVIATION / 2.0, true);
+    let (path, scorer) = scorerCpu();
+    install(&scorer, MAX_DEVIATIONCpu / 2.0, true);
     let fast = scorer.select(Precision::FASTEST).unwrap();
     let precise = scorer.select(Precision::MOST_PRECISE).unwrap();
     assert_eq!(fast.name, FP32);
@@ -92,15 +92,15 @@ fn wishes_dispatch_two_registered_kernels_and_ties_prefer_precision() {
         let mut output = [f32::NAN; 2];
         dispatch.kernel.score(&query, &rows, query.len(), &mut output);
         for (score, row) in output.into_iter().zip(rows.chunks_exact(query.len())) {
-            assert!((score - cosine_wide(& query, row)).abs() <= MAX_DEVIATION as f32);
+            assert!((score - cosine_wide(& query, row)).abs() <= MAX_DEVIATIONCpu as f32);
         }
     }
     fs::remove_dir_all(path).unwrap();
 }
 #[test]
 fn a_fast_kernel_over_tolerance_is_not_dispatchable() {
-    let (path, scorer) = scorer();
-    install(&scorer, MAX_DEVIATION * 2.0, false);
+    let (path, scorer) = scorerCpu();
+    install(&scorer, MAX_DEVIATIONCpu * 2.0, false);
     for wish in [Precision::FASTEST, Precision::MOST_PRECISE] {
         let selected = scorer.select(wish).unwrap();
         assert_eq!(selected.eligible, 1);

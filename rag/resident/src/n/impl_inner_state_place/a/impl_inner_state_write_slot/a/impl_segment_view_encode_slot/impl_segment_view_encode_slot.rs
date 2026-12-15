@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::segment_view::SegmentView;
 use crate::a::slot_class::SlotClass;
 use crate::c::slot_error::SlotError;

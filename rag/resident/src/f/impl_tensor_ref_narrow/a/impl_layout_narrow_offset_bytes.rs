@@ -1,4 +1,4 @@
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use crate::a::layout_error::LayoutError;
 use std::ops::Index;
 use std::result::Result::Err;
@@ -7,7 +7,7 @@ use std::result::Result;
 use crate::a::layout_error::LayoutError::DimOutOfRange;
 use crate::a::layout_error::LayoutError::NarrowOutOfRange;
 
-impl Layout {
+impl LayoutLayout {
     pub(crate) fn narrow_offset_bytes(&self, dim: usize, start: usize) -> Result<usize, LayoutError> {
         let rank = self.rank();
         if dim >= rank {

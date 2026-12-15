@@ -5,7 +5,7 @@ use crate::g::allocator_set::AllocatorSet;
 use crate::a::arena_kind::ArenaKind;
 use crate::e::bookkeeping::Bookkeeping;
 use crate::a::chunk_meta::ChunkMeta;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
 use crate::e::device_result::DeviceResult;

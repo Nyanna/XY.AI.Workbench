@@ -1,5 +1,5 @@
 use crate::a::adapter_error::AdapterError;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::lib_tensor::LibTensor;
 use crate::a::mask_value::MASK_VALUE;
 use crate::c::max_sim_error::MaxSimError;

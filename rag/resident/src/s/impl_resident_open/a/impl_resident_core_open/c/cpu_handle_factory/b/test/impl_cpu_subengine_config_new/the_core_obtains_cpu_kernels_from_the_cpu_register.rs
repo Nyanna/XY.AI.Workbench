@@ -1,7 +1,7 @@
 use crate::b::compute_path::ComputePath;
 use crate::a::cpu_score_kernel::CpuScoreKernel;
 use crate::j::cpu_subengine::CpuSubengine;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::kernel::Kernel;
 use crate::a::kernel_error::KernelError;
 use crate::a::lane_kind::LaneKind;
@@ -25,7 +25,7 @@ fn the_core_obtains_cpu_kernels_from_the_cpu_register() {
     let sub = sub();
     let path = ComputePath {
         kernel: "score_dot".to_string(),
-        dtype: DType::F32,
+        dtype: DTypeD::F32,
         variant: Variant { dim: None, tile: None },
         lane: Query,
     };

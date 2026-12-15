@@ -1,11 +1,11 @@
-use crate::a::d_type::DType;
-use crate::b::layout::Layout;
+use crate::a::d_type::DTypeD;
+use crate::b::layout::LayoutLayout;
 use crate::a::layout_error::LayoutError;
 use std::result::Result::Err;
 
 #[test]
 fn narrow_behavior() {
-    let l = Layout::contiguous(&[4, 3], DType::F32);
+    let l = LayoutLayout::contiguous(&[4, 3], DTypeD::F32);
     let n = l.narrow(0, 1, 2).unwrap();
     assert_eq!(n.shape(), &[2, 3]);
     assert_eq!(n.strides(), l.strides());

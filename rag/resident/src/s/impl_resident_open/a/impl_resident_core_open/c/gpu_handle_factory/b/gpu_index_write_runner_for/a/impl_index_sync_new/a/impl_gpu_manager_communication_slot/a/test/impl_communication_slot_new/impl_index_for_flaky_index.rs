@@ -1,5 +1,5 @@
 use crate::a::access_method::AccessMethod;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_communication_slot_new::tests::flaky_index::FlakyIndex;
 use crate::d::index::Index;
@@ -25,7 +25,7 @@ impl Index for FlakyIndex {
         self.inner.delete(id)
     }
 
-    fn dtype(&self) -> DType {
+    fn dtype(&self) -> DTypeD {
         self.inner.dtype()
     }
 

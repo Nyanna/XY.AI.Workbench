@@ -1,5 +1,5 @@
 use crate::c::access_region::AccessRegion;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::tests::fixture_or_skip::a::bytes::a::mem_backend_embedding::MemBackendEmbedding;
 use crate::a::normalization::Normalization;
 use crate::d::output_error::OutputError;
@@ -30,7 +30,7 @@ fn host_parallel_writes_to_disjoint_ranges() {
                     t * 16,
                     &mut v,
                     &pnEmbedding(None, 4),
-                    DType::F32,
+                    DTypeD::F32,
                     )
                     .unwrap();
             })
@@ -41,7 +41,7 @@ fn host_parallel_writes_to_disjoint_ranges() {
     }
     let d = bytes(&b);
     for t in 0..8usize {
-        let want = encode_f32_slice(&[t as f32 + 1.0; 4], DType::F32).unwrap();
+        let want = encode_f32_slice(&[t as f32 + 1.0; 4], DTypeD::F32).unwrap();
         assert_eq!(& d[t * 16..t * 16 + 16], & want[..]);
     }
 }

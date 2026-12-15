@@ -1,8 +1,8 @@
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use crate::d::tensor_ref::TensorRef;
 
 impl TensorRef {
-    pub(crate) fn layout(&self) -> &Layout {
+    pub(crate) fn layout(&self) -> &LayoutLayout {
         &self.layout
     }
 }

@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::event::Event;
 use crate::d::gpu_kernel_error::GpuKernelError;
 use crate::h::gpu_kernels::GpuKernels;
@@ -11,7 +11,7 @@ impl<const DIM: usize> GpuKernels<DIM> {
     pub(crate) fn fused_max_sim(
         &self,
         lane: &mut Lane,
-        doc_dtype: DType,
+        doc_dtype: DTypeD,
         p: &KernelParams,
         acked: u64,
     ) -> Result<Event, GpuKernelError> {

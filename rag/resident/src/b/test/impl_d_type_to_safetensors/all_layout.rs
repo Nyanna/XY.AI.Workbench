@@ -1,10 +1,10 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 
-pub(crate) const ALLLayout: [DType; 6] = [
-    DType::F32,
-    DType::F16,
-    DType::BF16,
-    DType::U8,
-    DType::U32,
-    DType::I64,
+pub(crate) const ALLLayout: [DTypeD; 6] = [
+    DTypeD::F32,
+    DTypeD::F16,
+    DTypeD::BF16,
+    DTypeD::U8,
+    DTypeD::U32,
+    DTypeD::I64,
 ];

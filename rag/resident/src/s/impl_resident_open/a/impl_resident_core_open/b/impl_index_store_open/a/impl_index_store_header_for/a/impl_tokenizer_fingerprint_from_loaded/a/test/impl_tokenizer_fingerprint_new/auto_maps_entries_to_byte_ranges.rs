@@ -1,4 +1,4 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::b::byte_range::ByteRange;
 use crate::a::entry_id::EntryId;
 use crate::g::index_residency::IndexResidency;
@@ -32,6 +32,6 @@ async fn auto_maps_entries_to_byte_ranges() {
     assert_eq!(out, vec![ownedOwned(20), ownedOwned(11), ownedOwned(10), OwnedPayload::default()]);
     assert_eq!(* index.range_calls.lock().unwrap(), vec![(10, 20)]);
     assert_eq!(
-        advisor.calls(), vec![(1000, 10, Advice::Random), (0, 30, Advice::Random)]
+        advisor.calls(), vec![(1000, 10, AdviceAdvice::Random), (0, 30, AdviceAdvice::Random)]
     );
 }

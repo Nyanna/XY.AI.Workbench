@@ -1,4 +1,4 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::a::advice_error::AdviceError;
 use crate::b::advice_target::AdviceTarget;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::counting_advisor::CountingAdvisor;
@@ -8,7 +8,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 
 impl AdviceTarget for CountingAdvisor {
-    fn advise(&self, advice: Advice, range: PageRange) -> Result<(), AdviceError> {
+    fn advise(&self, advice: AdviceAdvice, range: PageRange) -> Result<(), AdviceError> {
         lock(&self.0).push((range.start, range.end - range.start, advice));
         Ok(())
     }

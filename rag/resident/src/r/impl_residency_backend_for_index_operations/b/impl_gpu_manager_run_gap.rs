@@ -3,7 +3,7 @@ use crate::r::impl_residency_backend_for_index_operations::a::gap_report_types::
 use crate::m::gpu_manager::GpuManager;
 use crate::k::gpu_services::GpuServices;
 use crate::l::inner_state::InnerState;
-use crate::g::record::Record;
+use crate::g::record::RecordRecord;
 use crate::d::residency_directory::ResidencyDirectory;
 use crate::c::resident_reconcile::ResidentReconcile;
 use crate::a::segment_id::SegmentId;

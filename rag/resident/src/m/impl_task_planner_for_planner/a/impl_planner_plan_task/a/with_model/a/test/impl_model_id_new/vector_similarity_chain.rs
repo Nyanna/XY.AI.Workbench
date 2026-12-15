@@ -1,5 +1,5 @@
 use crate::c::capability_set::CapabilitySet;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::embedding_mode::EmbeddingMode;
 use crate::a::execution_environment::ExecutionEnvironment;
 use crate::b::expand_error_expander::ExpandErrorExpander;
@@ -43,7 +43,7 @@ fn vector_similarity_chain() {
     assert_eq!(sim.resource().index(), Some(& index));
     assert_eq!(sim.config().scorer.as_deref(), Some("DotProduct"));
     assert_eq!(sim.config().scope, Some(Scope::Subtree { root : 7 }));
-    assert_eq!(sim.config().dtype, Some(DType::F16));
+    assert_eq!(sim.config().dtype, Some(DTypeD::F16));
     assert_eq!(sim.descriptor().params().dimension(), Some(384));
     assert_eq!(sim.descriptor().params().top_k(), None);
     let top = &ops[1];

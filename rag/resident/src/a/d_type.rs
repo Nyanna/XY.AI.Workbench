@@ -4,7 +4,7 @@ use std::cmp::PartialEq;
 use std::marker::Copy;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub(crate) enum DType {
+pub(crate) enum DTypeD {
     F32,
     F16,
     BF16,

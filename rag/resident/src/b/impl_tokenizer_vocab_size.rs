@@ -1,6 +1,6 @@
-use crate::a::tokenizer::Tokenizer;
+use crate::a::tokenizer::TokenizerTokenizer;
 
-impl Tokenizer {
+impl TokenizerTokenizer {
     pub(crate) fn vocab_size(&self) -> usize {
         self.inner.get_vocab_size(true)
     }

@@ -1,12 +1,12 @@
-use crate::a::d_type::DType;
-use crate::b::layout::Layout;
+use crate::a::d_type::DTypeD;
+use crate::b::layout::LayoutLayout;
 use crate::a::layout_error::LayoutError;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 
 #[test]
 fn narrow_offset() {
-    let l = Layout::contiguous(&[4, 3], DType::F32);
+    let l = LayoutLayout::contiguous(&[4, 3], DTypeD::F32);
     assert_eq!(l.narrow_offset_bytes(0, 2), Ok(24));
     assert_eq!(l.narrow_offset_bytes(0, 4), Ok(48));
     assert_eq!(

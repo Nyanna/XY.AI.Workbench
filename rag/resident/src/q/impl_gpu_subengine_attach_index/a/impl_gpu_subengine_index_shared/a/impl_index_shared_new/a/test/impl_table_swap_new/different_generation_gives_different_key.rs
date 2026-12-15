@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::lane_kind::LaneKind;
 use crate::c::launch_key::LaunchKey;
 use crate::b::region_handle::RegionHandle;
@@ -15,7 +15,7 @@ fn different_generation_gives_different_key() {
             "op",
             10,
             &[handleLaunch(0, generation)],
-            DType::F32,
+            DTypeD::F32,
             Variant::default(),
             Query,
         )

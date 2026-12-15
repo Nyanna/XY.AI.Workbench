@@ -9,7 +9,7 @@ use crate::b::index_header::IndexHeader;
 use crate::a::index_id::IndexId;
 use crate::g::index_residency::IndexResidency;
 use crate::e::index_slot::IndexSlot;
-use crate::a::open_options::OpenOptions;
+use crate::a::open_options::OpenOptionsOpen;
 use crate::a::lock::lock;
 use std::clone::Clone;
 use std::default::Default;

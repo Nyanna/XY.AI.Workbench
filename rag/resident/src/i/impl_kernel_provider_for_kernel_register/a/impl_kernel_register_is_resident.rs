@@ -1,5 +1,5 @@
 use crate::a::adapter_error::AdapterError;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::b::kernel_key::KernelKey;
 use crate::g::kernel_register::KernelRegister;
@@ -13,7 +13,7 @@ use std::iter::Iterator;
 
 impl KernelRegister {
     /// Library kernels have no slot: they exist once the library source knows them.
-    pub(crate) fn is_resident(&self, name: &str, dtype: DType) -> bool {
+    pub(crate) fn is_resident(&self, name: &str, dtype: DTypeD) -> bool {
         if lock(&self.sources).contains_key(name) {
             return lock(&self.slots)
                 .iter()

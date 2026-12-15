@@ -3,7 +3,7 @@ use crate::a::calibration_error::CalibrationError;
 use crate::f::calibration_report::CalibrationReport;
 use crate::c::cpu_error::CpuError;
 use crate::j::cpu_subengine::CpuSubengine;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::job_error::JobError;
 use crate::d::job_future::JobFuture;
 use crate::c::model_descriptor::ModelDescriptor;
@@ -19,7 +19,7 @@ use std::sync::Arc;
 fn calibration_errors_and_panics_reach_the_future() {
     let sub = sub();
     let backend = ProbeBackend::new(None, true);
-    let descriptor = Arc::new(ModelDescriptor::e5_small_repo_default(DType::F32));
+    let descriptor = Arc::new(ModelDescriptor::e5_small_repo_default(DTypeD::F32));
     let panicked = sub
         .calibrate(Arc::clone(&descriptor), backend, quick_calibration())
         .unwrap();
@@ -27,7 +27,7 @@ fn calibration_errors_and_panics_reach_the_future() {
         matches!(panicked.wait(), Err(crate::a::job_error::JobError::Panicked(ref
         m)) if m.contains("probe failed"))
     );
-    let mut invalid = ModelDescriptor::e5_small_repo_default(DType::F32);
+    let mut invalid = ModelDescriptor::e5_small_repo_default(DTypeD::F32);
     invalid.dimension = 0;
     let failed = sub
         .calibrate(

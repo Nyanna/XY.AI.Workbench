@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::mask_value::MASK_VALUE;
 use crate::a::slot_class::SlotClass;
 use crate::c::slot_error::SlotError;
@@ -10,7 +10,7 @@ use std::vec::Vec;
 #[test]
 fn encode_f32_rows_and_padding() {
     let class = SlotClass::custom(3).unwrap();
-    let bytes = encode_slot(class, 2, DType::F32, 2, &[1.0, 2.0, 3.0, 4.0]).unwrap();
+    let bytes = encode_slot(class, 2, DTypeD::F32, 2, &[1.0, 2.0, 3.0, 4.0]).unwrap();
     assert_eq!(bytes.len(), 3 * 2 * 4);
     let words: Vec<f32> = bytes
         .chunks(4)

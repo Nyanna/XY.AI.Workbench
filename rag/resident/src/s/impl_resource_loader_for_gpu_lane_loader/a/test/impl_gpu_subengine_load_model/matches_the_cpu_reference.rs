@@ -1,5 +1,5 @@
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::copied::COPIED;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
 use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
@@ -40,7 +40,7 @@ use crate::a::scoring::Scoring::NegEuclidean;
 use crate::d::ram_data::RamData::HitList;
 use std::fs::remove_dir_all;
 
-pub(crate) fn matches_the_cpu_reference(dtype: DType, tag: &str) {
+pub(crate) fn matches_the_cpu_reference(dtype: DTypeD, tag: &str) {
     let rig = score_rig(tag, 100, dtype);
     let query = rig.entries[COPIED].1.clone();
     let scorings = [Cosine, DotProduct, NegEuclidean];

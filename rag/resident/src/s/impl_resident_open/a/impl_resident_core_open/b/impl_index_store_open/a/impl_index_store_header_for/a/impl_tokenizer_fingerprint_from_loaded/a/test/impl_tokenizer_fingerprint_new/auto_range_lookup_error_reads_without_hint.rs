@@ -1,5 +1,5 @@
 use crate::a::access_method::AccessMethod;
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::b::byte_range::ByteRange;
 use crate::a::entry_id::EntryId;
 use crate::b::index_error::IndexError;

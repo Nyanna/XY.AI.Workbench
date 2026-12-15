@@ -5,7 +5,7 @@ use crate::a::arena_kind::ArenaKind;
 use crate::a::compute_capability::ComputeCapability;
 use crate::a::cu_event_cuda::CuEventCuda;
 use crate::e::cuda_backend::CudaBackend;
-use crate::b::cuda_stream::CudaStream;
+use crate::b::cuda_stream::CudaStreamCuda;
 use crate::b::device_probe::DeviceProbe;
 use crate::c::device_region::DeviceRegion;
 use crate::b::device_state::DeviceState;
@@ -74,7 +74,7 @@ impl GpuBackendBackend for CudaBackend {
     ) -> Result<Box<dyn StreamBackend>, String> {
         let state = self.state(ordinal)?;
         let owner = StreamOwnerCuda::create(&state.ctx, priority)?;
-        Ok(Box::new(CudaStream { owner }))
+        Ok(Box::new(CudaStreamCuda { owner }))
     }
 
     fn device_base(&self, ordinal: u32, handle: &RegionHandle) -> Option<Addr> {

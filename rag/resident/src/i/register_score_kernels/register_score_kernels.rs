@@ -1,5 +1,5 @@
 use crate::a::arch_level::ArchLevel;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::i::register_score_kernels::a::entry_score_dot::ENTRY_SCORE_DOT;
 use crate::i::register_score_kernels::a::entry_score_negl2::ENTRY_SCORE_NEGL2;
 use crate::a::kernel_score_dot::KERNEL_SCORE_DOT;
@@ -32,4 +32,4 @@ pub(crate) fn register_score_kernels(register: &KernelRegister) -> Result<(), Ke
         })
 }
 
-pub(crate) const SCORE_DTYPES: &[DType] = &[DType::F32, DType::F16];
+pub(crate) const SCORE_DTYPES: &[DTypeD] = &[DTypeD::F32, DTypeD::F16];

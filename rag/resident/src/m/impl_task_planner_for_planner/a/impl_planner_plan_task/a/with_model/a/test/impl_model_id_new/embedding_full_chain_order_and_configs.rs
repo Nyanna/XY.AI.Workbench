@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::embedding_mode::EmbeddingMode;
 use crate::a::execution_environment::ExecutionEnvironment;
 use crate::b::idle_notification::IdleNotification;
@@ -35,7 +35,7 @@ fn embedding_full_chain_order_and_configs() {
     assert_eq!(tok.config().max_seq_len, Some(512));
     let emb = &ops[1];
     assert_eq!(emb.resource().kind(), ResourceKind::Encoder);
-    assert_eq!(emb.config().dtype, Some(DType::F16));
+    assert_eq!(emb.config().dtype, Some(DTypeD::F16));
     assert_eq!(emb.descriptor().params().dimension(), Some(384));
     assert_eq!(ops[2].config().pooling, Some(Pooling::Mean));
     assert_eq!(ops[3].resource().kind(), ResourceKind::Encoder);

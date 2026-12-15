@@ -1,6 +1,6 @@
 use crate::c::access_region::AccessRegion;
-use crate::a::d_type::DType;
-use crate::b::layout::Layout;
+use crate::a::d_type::DTypeD;
+use crate::b::layout::LayoutLayout;
 use crate::d::tensor_ref::TensorRef;
 use crate::b::tensor_ref_error::TensorRefError;
 use std::iter::Iterator;
@@ -14,7 +14,7 @@ use crate::b::tensor_ref_error::TensorRefError::ExceedsRegion;
 impl TensorRef {
     pub(crate) fn with_offset(
         region: AccessRegion,
-        layout: Layout,
+        layout: LayoutLayout,
         offset_bytes: usize,
     ) -> Result<TensorRef, TensorRefError> {
         let region_len = region.len();
@@ -40,7 +40,7 @@ impl TensorRef {
 }
 
 /// Bytes spanned from the origin to the end of the last element; `None` on overflow.
-pub(crate) fn span_bytes(layout: &Layout) -> Option<usize> {
+pub(crate) fn span_bytes(layout: &LayoutLayout) -> Option<usize> {
     if layout.shape().iter().any(|&d| d == 0) {
         return Some(0);
     }

@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::env_embedding::EnvEmbedding;
 use crate::b::event_error::EventError;
@@ -34,7 +34,7 @@ fn gpu_record_failure_is_a_lane_error() {
             &e.lane_with(true),
             &result(1, 4),
             &pnEmbedding(Normalization::None, 4),
-            DType::F32,
+            DTypeD::F32,
             &reservation(64),
         ),
     );
@@ -50,7 +50,7 @@ fn gpu_record_failure_is_a_lane_error() {
             &cpu_lane,
             &result(1, 4),
             &pnEmbedding(Normalization::None, 4),
-            DType::F32,
+            DTypeD::F32,
             &reservation(64),
         ),
     );

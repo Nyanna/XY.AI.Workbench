@@ -3,7 +3,7 @@ use crate::f::batch_runner::BatchRunner;
 use crate::a::centroid_id::CentroidId;
 use crate::g::chain_input::ChainInput;
 use crate::a::chunk_meta::ChunkMeta;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::e::device_result::DeviceResult;
 use crate::a::driver_write_launcher::DriverWriteLauncher;

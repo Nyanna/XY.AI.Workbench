@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::b::entry_ref::EntryRef;
 use crate::m::gpu_manager::GpuManager;

@@ -4,7 +4,7 @@ use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::a::block::Block;
 use crate::a::device_block::DeviceBlock;
 use crate::h::gpu_backend_gpu::GpuBackendGpu;
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use crate::a::lib_tensor::LibTensor;
 use crate::b::region_handle::RegionHandle;
 use crate::a::read_gpu::readGpu;
@@ -21,7 +21,7 @@ impl GpuBackendGpu {
     pub(crate) unsafe fn wrap_tensor(
         &self,
         region: &RegionHandle,
-        layout: &Layout,
+        layout: &LayoutLayout,
     ) -> Result<LibTensor, BackendErrorMemory> {
         let guard = readGpu(&self.blocks[slot_of(region.arena())]);
         let (base_addr, len_bytes) = {

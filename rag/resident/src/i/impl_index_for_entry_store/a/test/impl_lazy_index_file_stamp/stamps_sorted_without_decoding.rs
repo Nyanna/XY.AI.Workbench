@@ -3,7 +3,7 @@ use crate::a::entry_id::EntryId;
 use crate::d::lazy_index_file::LazyIndexFile;
 use crate::i::impl_index_for_entry_store::a::impl_lazy_index_file_stamp::tests::mock_index_open::MockIndexOpen;
 use crate::a::open_error::OpenError;
-use crate::a::open_options::OpenOptions;
+use crate::a::open_options::OpenOptionsOpen;
 use crate::a::stamp::Stamp;
 use crate::a::stamp_counter::StampCounter;
 use crate::i::impl_index_for_entry_store::a::impl_lazy_index_file_stamp::tests::open_index::openIndex;
@@ -17,7 +17,7 @@ fn stamps_sorted_without_decoding() {
     let (f, m) = openIndex(
         MockIndexOpen::new(vec![(9, 3), (2, 7), (5, 1)]),
         "sorted",
-        OpenOptions::default(),
+        OpenOptionsOpen::default(),
     );
     let s = f.stamps().unwrap();
     assert_eq!(

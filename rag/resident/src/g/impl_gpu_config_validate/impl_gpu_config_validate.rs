@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::e::gpu_config::GpuConfig;
 use crate::f::gpu_error::GpuError;
 use crate::a::lifecycle_config::LifecycleConfig;
@@ -15,7 +15,7 @@ impl GpuConfig {
     /// Checks in order; the first violation is returned.
     pub(crate) fn validate(&self) -> Result<(), GpuError> {
         let invalid = |text: String| Err(InvalidConfig(text));
-        if !matches!(self.default_dtype, DType::F16 | DType::F32) {
+        if !matches!(self.default_dtype, DTypeD::F16 | DTypeD::F32) {
             return invalid(
                 format!("default dtype {:?} is neither F16 nor F32", self.default_dtype),
             );

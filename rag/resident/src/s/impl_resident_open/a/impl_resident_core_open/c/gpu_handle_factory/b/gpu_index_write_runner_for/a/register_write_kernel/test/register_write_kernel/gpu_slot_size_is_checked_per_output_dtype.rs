@@ -1,5 +1,5 @@
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::call_embedding::CallEmbedding;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::env_embedding::EnvEmbedding;
 use crate::e::gpu_write_ticket::GpuWriteTicket;
 use crate::g::kernel_register::KernelRegister;
@@ -23,7 +23,7 @@ fn gpu_slot_size_is_checked_per_output_dtype() {
     let e = envEmbedding();
     let r = result(3, 4);
     let norm = pnEmbedding(None, 4);
-    for (dtype, need) in [(DType::F32, 48u64), (DType::F16, 24), (DType::BF16, 24)] {
+    for (dtype, need) in [(DTypeD::F32, 48u64), (DTypeD::F16, 24), (DTypeD::BF16, 24)] {
         let err = gpu_err(
             write_embeddings_gpu(
                 &e.register,

@@ -1,6 +1,6 @@
 use crate::b::arena_capacities::ArenaCapacities;
 use crate::f::impl_default_for_gpu_config::a::default_headroom::DEFAULT_HEADROOM;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::e::gpu_config::GpuConfig;
 use crate::f::gpu_error::GpuError;
 use crate::a::lifecycle_config::LifecycleConfig;
@@ -11,7 +11,7 @@ use std::time::Duration;
 fn defaults_are_valid_and_fp16_first() {
     let cfg = GpuConfig::default();
     assert!(cfg.validate().is_ok());
-    assert_eq!(cfg.default_dtype, DType::F16);
+    assert_eq!(cfg.default_dtype, DTypeD::F16);
     assert_eq!(cfg.headroom, DEFAULT_HEADROOM);
     assert_eq!(cfg.generations, 1);
     assert_eq!(cfg.worker_lanes, 2);

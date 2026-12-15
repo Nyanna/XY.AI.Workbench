@@ -1,8 +1,8 @@
 use crate::b::subengine_notifier::SubengineNotifier;
-use crate::a::wake::Wake;
+use crate::a::wake::WakeWake;
 
 impl SubengineNotifier {
-    pub(crate) fn new(wake: Wake) -> Self {
+    pub(crate) fn new(wake: WakeWake) -> Self {
         Self { wake }
     }
 }

@@ -1,9 +1,9 @@
-use crate::a::open_options::OpenOptions;
+use crate::a::open_options::OpenOptionsOpen;
 use std::default::Default;
 
-impl Default for OpenOptions {
+impl Default for OpenOptionsOpen {
     fn default() -> Self {
-        OpenOptions {
+        OpenOptionsOpen {
             use_mmap: true,
             verify: true,
         }

@@ -1,7 +1,7 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 
-pub(crate) fn is_supported_output(dtype: DType) -> bool {
-    matches!(dtype, DType::F32 | DType::F16 | DType::BF16)
+pub(crate) fn is_supported_output(dtype: DTypeD) -> bool {
+    matches!(dtype, DTypeD::F32 | DTypeD::F16 | DTypeD::BF16)
 }
 
 #[cfg(test)]

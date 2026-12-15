@@ -1,5 +1,5 @@
 use crate::c::combination::Combination;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::deviation_config::DeviationConfig;
 use crate::c::deviation_outcome::DeviationOutcome;
 use crate::b::gate_guard::GateGuard;

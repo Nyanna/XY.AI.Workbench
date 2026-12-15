@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::generation::Generation;
 use crate::b::region_handle::RegionHandle;
 use crate::a::slot_class::SlotClass;
@@ -13,7 +13,7 @@ pub(crate) struct SegmentView {
     pub(crate) slot_count: u32,
     pub(crate) class: SlotClass,
     pub(crate) dim: u32,
-    pub(crate) dtype: DType,
+    pub(crate) dtype: DTypeD,
     pub(crate) generation: Generation,
     pub(crate) slot_bytes: u32,
 }

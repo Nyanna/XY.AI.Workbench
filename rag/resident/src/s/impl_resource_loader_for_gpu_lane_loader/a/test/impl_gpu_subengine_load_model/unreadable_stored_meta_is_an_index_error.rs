@@ -1,5 +1,5 @@
 use crate::a::chunk_meta::ChunkMeta;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;
@@ -13,7 +13,7 @@ use std::result::Result::Err;
 
 #[test]
 fn unreadable_stored_meta_is_an_index_error() {
-    let index = ReferenceIndex::new(DType::F16);
+    let index = ReferenceIndex::new(DTypeD::F16);
     index
         .write(
             EntryId(1),

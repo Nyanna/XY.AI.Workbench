@@ -1,5 +1,5 @@
 use crate::a::addr::Addr;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::generation::Generation;
 use crate::b::region_handle::RegionHandle;
 use crate::a::segment_id::SegmentId;
@@ -16,7 +16,7 @@ fn from_view_address_overflow() {
         2,
         SlotClass::C32,
         4,
-        DType::F32,
+        DTypeD::F32,
         Generation(0),
         )
         .unwrap();

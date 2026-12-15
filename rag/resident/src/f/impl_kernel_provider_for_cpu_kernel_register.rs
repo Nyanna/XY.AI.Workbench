@@ -1,5 +1,5 @@
 use crate::d::cpu_kernel_register::CpuKernelRegister;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::kernel::Kernel;
 use crate::a::kernel_error::KernelError;
 use crate::e::kernel_provider::KernelProvider;
@@ -13,14 +13,14 @@ use std::time::Instant;
 use crate::d::kernel::Kernel::Cpu;
 
 impl KernelProvider for CpuKernelRegister {
-    fn is_resident(&self, name: &str, dtype: DType) -> bool {
+    fn is_resident(&self, name: &str, dtype: DTypeD) -> bool {
         lock(&self.state).live.contains_key(&(name.to_string(), dtype))
     }
 
     fn request(
         &self,
         name: &str,
-        dtype: DType,
+        dtype: DTypeD,
         _variant: Variant,
     ) -> Result<Kernel, KernelError> {
         self.request_at(name, dtype, Instant::now()).map(Cpu)

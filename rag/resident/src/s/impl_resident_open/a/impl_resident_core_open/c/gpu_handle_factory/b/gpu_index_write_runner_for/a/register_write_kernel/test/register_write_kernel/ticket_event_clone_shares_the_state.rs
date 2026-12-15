@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::env_embedding::EnvEmbedding;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
@@ -29,7 +29,7 @@ fn ticket_event_clone_shares_the_state() {
         &e.lane(),
         &result(1, 4),
         &pnEmbedding(None, 4),
-        DType::F32,
+        DTypeD::F32,
         &reservation(64),
         )
         .unwrap();

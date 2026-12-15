@@ -7,7 +7,7 @@ use crate::l::impl_cpu_context_score::a::cpu_score_request::CpuScoreRequest;
 use crate::l::impl_cpu_context_score::b::cpu_score_result::CpuScoreResult;
 use crate::l::impl_cpu_context_score::a::cpu_scored::CpuScored;
 use crate::j::cpu_subengine::CpuSubengine;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::a::index_id::IndexId;
@@ -51,7 +51,7 @@ impl<'a> CpuContext<'a> {
         let kernel = self
             .sub
             .kernels
-            .request_at(req.metric.kernel_name(), DType::F32, Instant::now())
+            .request_at(req.metric.kernel_name(), DTypeD::F32, Instant::now())
             .map_err(Kernel)?;
         let block = SCORE_BLOCK_ROWS.min(req.entries.len().max(1));
         let mut seen: HashSet<EntryId> = HashSet::with_capacity(req.entries.len());

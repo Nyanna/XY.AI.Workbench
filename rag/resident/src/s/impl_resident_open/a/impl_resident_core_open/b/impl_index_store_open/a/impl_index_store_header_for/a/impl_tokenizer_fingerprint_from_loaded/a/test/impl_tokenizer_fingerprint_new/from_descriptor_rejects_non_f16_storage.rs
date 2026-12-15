@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::format_error::FormatError;
 use crate::b::index_header::IndexHeader;
 use crate::a::key_storage_dtype::KEY_STORAGE_DTYPE;
@@ -14,7 +14,7 @@ use std::ops::Index;
 #[test]
 fn from_descriptor_rejects_non_f16_storage() {
     let mut d = descriptorIndex();
-    d.storage_dtype = DType::F32;
+    d.storage_dtype = DTypeD::F32;
     let m = incompatibleIndex(IndexHeader::from_descriptor(&d, "r", fingerprintIndex(), ""));
     assert_eq!(keys(& m), [KEY_STORAGE_DTYPE]);
     assert_eq!(m[0].expected, "F16");

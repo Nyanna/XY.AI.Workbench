@@ -1,6 +1,6 @@
 use crate::b::candidate_similarity::CandidateSimilarity;
 use crate::e::candidate_source::CandidateSource;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::a::extensions::Extensions;
 use crate::d::index::Index;

@@ -1,5 +1,5 @@
 use crate::a::adapter_error::AdapterError;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::lib_tensor::LibTensor;
 use std::marker::Send;
 use std::marker::Sync;
@@ -11,7 +11,7 @@ pub(crate) trait TileOps: Send + Sync {
         data: &[f32],
         rows: usize,
         cols: usize,
-        dtype: DType,
+        dtype: DTypeD,
     ) -> Result<LibTensor, AdapterError>;
     fn doc_tile_t(
         &self,
@@ -24,7 +24,7 @@ pub(crate) trait TileOps: Send + Sync {
         &self,
         valid: usize,
         tile: usize,
-        dtype: DType,
+        dtype: DTypeD,
     ) -> Result<LibTensor, AdapterError>;
     fn matmul(&self, a: &LibTensor, b: &LibTensor) -> Result<LibTensor, AdapterError>;
     fn add_broadcast(

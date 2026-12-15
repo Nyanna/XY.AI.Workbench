@@ -1,5 +1,5 @@
 use crate::a::access_method::AccessMethod;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::e::lazy_index::tests::fake_index_manager_test::FakeIndexManagerTest;
 use crate::d::index::Index;
@@ -25,8 +25,8 @@ impl Index for FakeIndexManagerTest {
         Ok(None)
     }
 
-    fn dtype(&self) -> DType {
-        DType::F32
+    fn dtype(&self) -> DTypeD {
+        DTypeD::F32
     }
 
     fn read(&self, _id: EntryId) -> PayloadIndex {

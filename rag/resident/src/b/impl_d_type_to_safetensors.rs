@@ -1,14 +1,14 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 
-impl DType {
+impl DTypeD {
     pub(crate) const fn to_safetensors(self) -> &'static str {
         match self {
-            DType::F32 => "F32",
-            DType::F16 => "F16",
-            DType::BF16 => "BF16",
-            DType::U8 => "U8",
-            DType::U32 => "U32",
-            DType::I64 => "I64",
+            DTypeD::F32 => "F32",
+            DTypeD::F16 => "F16",
+            DTypeD::BF16 => "BF16",
+            DTypeD::U8 => "U8",
+            DTypeD::U32 => "U32",
+            DTypeD::I64 => "I64",
         }
     }
 }

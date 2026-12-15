@@ -1,7 +1,7 @@
 use crate::a::arch_level::ArchLevel;
 use crate::a::code_kind::CodeKind;
 use crate::e::cuda_backend::CudaBackend;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::driver_launcher_driver::DriverLauncherDriver;
 use crate::d::event::Event;
@@ -48,7 +48,7 @@ fn a_jit_compiled_kernel_runs_on_a_gpu_lane() {
     shared.kernels.register_source(smoke_kernel()).unwrap();
     let kernel = match shared
         .kernels
-        .request("smoke_write_values", DType::F32, Variant::default())
+        .request("smoke_write_values", DTypeD::F32, Variant::default())
     {
         Ok(Kernel::Gpu(kernel)) => kernel,
         Ok(_) => panic!("a registered source yields a GPU kernel"),

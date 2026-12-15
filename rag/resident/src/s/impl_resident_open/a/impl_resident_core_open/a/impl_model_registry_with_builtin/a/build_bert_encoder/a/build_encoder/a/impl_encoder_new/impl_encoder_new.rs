@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::encoder::Encoder;
 use crate::a::encoder_error::EncoderError;
 use crate::a::normalization::Normalization;
@@ -22,9 +22,9 @@ impl Encoder {
         projection: Option<Arc<Projection>>,
         pooling: Pooling,
         normalization: Normalization,
-        storage_dtype: DType,
+        storage_dtype: DTypeD,
     ) -> Result<Encoder, EncoderError> {
-        if !matches!(storage_dtype, DType::F32 | DType::F16 | DType::BF16) {
+        if !matches!(storage_dtype, DTypeD::F32 | DTypeD::F16 | DTypeD::BF16) {
             return Err(
                 incompatibleEncoderInterface(
                     "storage_dtype",

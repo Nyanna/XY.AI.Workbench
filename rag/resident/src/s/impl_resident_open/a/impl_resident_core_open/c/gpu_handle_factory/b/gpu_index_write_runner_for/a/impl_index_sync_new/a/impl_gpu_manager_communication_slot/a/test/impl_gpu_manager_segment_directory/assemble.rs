@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_gpu_manager_segment_directory::tests::fake_services::FakeServices;
 use crate::m::gpu_manager::GpuManager;
 use crate::b::gpu_manager_config::GpuManagerConfig;
@@ -19,7 +19,7 @@ use std::sync::Arc;
 
 pub(crate) fn assemble(manager: Arc<IndexManager>, capacity: u64) -> RigIndexOps {
     let services = FakeServices::new(capacity);
-    let index = ReferenceIndex::new_shared(DType::F32);
+    let index = ReferenceIndex::new_shared(DTypeD::F32);
     let queue = LoadedQueue::default();
     let gpu = Arc::new(
         GpuManager::new(

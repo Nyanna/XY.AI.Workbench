@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::dev_buf::DevBuf;
 use crate::b::doorbell::Doorbell;
 use crate::d::event::Event;
@@ -28,7 +28,7 @@ use std::vec::Vec;
 /// Repeats many-block batches and reads the output as soon as the doorbell moves; the
     /// output is reset to a sentinel before each launch, so a result that is not yet visible
     /// when `completed` advances shows up as a sentinel value.
-    pub(crate) fn stress<const DIM: usize>(dtype: DType, iterations: usize) {
+    pub(crate) fn stress<const DIM: usize>(dtype: DTypeD, iterations: usize) {
         let mut rig = RigGpu::<DIM>::new(dtype);
         let mut rng = LcgGpu(0xfeed_beef_0123_4567);
         let n = 1024u32;

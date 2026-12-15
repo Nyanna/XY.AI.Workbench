@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::model_config_error::ModelConfigError;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::e::impl_model_descriptor_e5_small_repo_default::impl_model_descriptor_e5_small_repo_default::tests::reason::reason;
@@ -7,7 +7,7 @@ use std::string::String;
 
 #[test]
 fn validate_prefixes() {
-    let mut d = ModelDescriptor::e5_small_repo_default(DType::F32);
+    let mut d = ModelDescriptor::e5_small_repo_default(DTypeD::F32);
     d.query_prefix = "query:".into();
     d.passage_prefix = "passage:".into();
     let r = reason(&d);

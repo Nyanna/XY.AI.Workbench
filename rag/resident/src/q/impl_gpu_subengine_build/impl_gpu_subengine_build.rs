@@ -1,5 +1,5 @@
 use crate::c::capability_set::CapabilitySet;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::detected_capabilities::DetectedCapabilities;
 use crate::a::device_handle::DeviceHandle;
 use crate::b::fp16_first_policy::Fp16FirstPolicy;

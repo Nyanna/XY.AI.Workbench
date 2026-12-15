@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::fixture_transformer::FixtureTransformer;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::hidden_transformer::HIDDENTransformer;
@@ -14,5 +14,5 @@ fn load_exposes_descriptor_values() {
     assert_eq!(model.dimension(), HIDDENTransformer);
     assert_eq!(model.max_seq_len(), SEQTransformer);
     assert_eq!(model.device(), DeviceHandle::CpuHandle);
-    assert_eq!(model.compute_dtype(), DType::F32);
+    assert_eq!(model.compute_dtype(), DTypeD::F32);
 }

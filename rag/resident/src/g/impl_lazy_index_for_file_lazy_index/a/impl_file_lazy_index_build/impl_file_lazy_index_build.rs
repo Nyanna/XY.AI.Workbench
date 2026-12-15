@@ -6,7 +6,7 @@ use crate::d::index::Index;
 use crate::b::index_header::IndexHeader;
 use crate::d::lazy_index_file::LazyIndexFile;
 use crate::a::open_error::OpenError;
-use crate::a::open_options::OpenOptions;
+use crate::a::open_options::OpenOptionsOpen;
 use crate::c::parquet_decoder::ParquetDecoder;
 use crate::d::payload_checksums::PayloadChecksums;
 use crate::d::compute_checksum_parts::compute_checksum_parts;

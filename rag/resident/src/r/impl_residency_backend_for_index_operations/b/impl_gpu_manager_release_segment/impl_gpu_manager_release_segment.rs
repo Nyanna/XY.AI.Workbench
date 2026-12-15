@@ -9,7 +9,7 @@ use crate::e::gpu_manager_error::GpuManagerError;
 use crate::k::gpu_services::GpuServices;
 use crate::l::inner_state::InnerState;
 use crate::b::map_error::MapError;
-use crate::g::record::Record;
+use crate::g::record::RecordRecord;
 use crate::b::region_handle::RegionHandle;
 use crate::r::impl_residency_backend_for_index_operations::a::released_segment::ReleasedSegment;
 use crate::c::segment::Segment;

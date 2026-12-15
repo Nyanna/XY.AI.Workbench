@@ -2,7 +2,7 @@ use crate::a::chunk_chunk::ChunkChunk;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::b::chunker::Chunker;
 use crate::a::chunking_config::ChunkingConfig;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
 use crate::a::embedding_mode::EmbeddingMode;

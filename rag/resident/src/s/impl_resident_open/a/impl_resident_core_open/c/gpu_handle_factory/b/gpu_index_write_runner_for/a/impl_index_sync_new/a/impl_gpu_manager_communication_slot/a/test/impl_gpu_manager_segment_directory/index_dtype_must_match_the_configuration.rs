@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::f::ensure_report::EnsureReport;
 use crate::c::entry_set::EntrySet;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_gpu_manager_segment_directory::tests::fake_services::FakeServices;
@@ -15,13 +15,13 @@ use std::sync::Arc;
 
 #[test]
 fn index_dtype_must_match_the_configuration() {
-    let index = reference_index(DType::F16);
+    let index = reference_index(DTypeD::F16);
     let (_services, _queue, manager) = buildFixture(
         Arc::new(FixedIndex(index as Arc<dyn Index>)),
     );
     let err = manager.ensure(&set(&[1])).unwrap_err();
     assert_eq!(
-        err, GpuManagerError::DTypeMismatch { index : DType::F16, configured : DType::F32
+        err, GpuManagerError::DTypeMismatch { index : DTypeD::F16, configured : DTypeD::F32
         }
     );
 }

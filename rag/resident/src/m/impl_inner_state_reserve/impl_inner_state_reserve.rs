@@ -3,7 +3,7 @@ use crate::a::entry_id::EntryId;
 use crate::b::entry_ref::EntryRef;
 use crate::e::gpu_manager_error::GpuManagerError;
 use crate::l::inner_state::InnerState;
-use crate::g::record::Record;
+use crate::g::record::RecordRecord;
 use crate::b::region_handle::RegionHandle;
 use crate::c::reservation::Reservation;
 use crate::h::reserve::Reserve;

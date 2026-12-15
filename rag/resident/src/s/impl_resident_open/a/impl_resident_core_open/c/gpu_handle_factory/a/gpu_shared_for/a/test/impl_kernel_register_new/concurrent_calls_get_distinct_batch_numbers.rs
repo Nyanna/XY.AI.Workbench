@@ -1,5 +1,5 @@
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::call_gpu::CallGpu;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::event::Event;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_gpu::FixtureGpu;
 use crate::d::gpu_kernel_error::GpuKernelError;
@@ -27,7 +27,7 @@ fn concurrent_calls_get_distinct_batch_numbers() {
                     let mut lane = laneGpu();
                     for _ in 0..25 {
                         f.kernels
-                            .dense_dot(&mut lane, DType::F32, &params(0, 2), u64::MAX)
+                            .dense_dot(&mut lane, DTypeD::F32, &params(0, 2), u64::MAX)
                             .unwrap();
                     }
                 }),

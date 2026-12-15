@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::q::gpu_device_manager::GpuDeviceManager;
 use crate::i::gpu_shared::GpuShared;
 use crate::p::gpu_subengine::GpuSubengine;

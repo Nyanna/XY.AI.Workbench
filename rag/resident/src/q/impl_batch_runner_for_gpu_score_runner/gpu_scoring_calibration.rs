@@ -2,7 +2,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use cudarc::driver::{result as driver, sys};
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::fingerprint::Fingerprint;
 use crate::a::kernel_dense_dot::KERNEL_DENSE_DOT;
 use crate::a::kernel_params::KernelParams;
@@ -48,8 +48,8 @@ use cudarc::driver::sys::CUresult;
 use cudarc::driver::sys::cuDriverGetVersion;
 use half::f16;
 use std::sync::atomic::Ordering::Relaxed;
-const ROWS: usize = 64;
-const MAX_DEVIATION: f64 = 0.00001;
+const ROWSGpu: usize = 64;
+const MAX_DEVIATIONGpu: f64 = 0.00001;
 const RESOURCE: &str = "dense_dot_f16_f32";
 pub(crate) fn gpu_scoring_calibration(
     directory: PathBuf,
@@ -80,7 +80,7 @@ pub(crate) fn gpu_scoring_calibration(
     );
     fingerprint.driver_version = version.to_string();
     fingerprint.execution = format!(
-        "resident-dense-v1;{:?};{KERNEL_DENSE_DOT};f16-f32;dim={};max_seq={};rows={ROWS};error={MAX_DEVIATION}",
+        "resident-dense-v1;{:?};{KERNEL_DENSE_DOT};f16-f32;dim={};max_seq={};rows={ROWSGpu};error={MAX_DEVIATIONGpu}",
         uuid.bytes, model.dimension, model.max_seq_len,
     );
     fingerprint.model_revision = model_revision(&model)?;
@@ -105,7 +105,7 @@ pub(crate) fn gpu_scoring_calibration(
         let mut capabilities = CapabilitySet::new();
         capabilities.add("kernel", RESOURCE);
         let config = CalibrationConfig {
-            max_deviation: MAX_DEVIATION,
+            max_deviation: MAX_DEVIATIONGpu,
             full_product: true,
             max_attempts: 5,
             max_duration: Some(Duration::from_secs(2)),
@@ -143,7 +143,7 @@ struct DenseMeasure {
     workspace: Arc<GpuWorkspace>,
     region: RegionHandle,
     params: KernelParams,
-    expected: [f32; ROWS],
+    expected: [f32; ROWSGpu],
     offsets: [usize; 2],
     dim: usize,
     in_flight: AtomicBool,
@@ -156,11 +156,11 @@ impl DenseMeasure {
         dim: usize,
     ) -> Result<Self, String> {
         let slots = 64;
-        let query = slots + ROWS * 4;
+        let query = slots + ROWSGpu * 4;
         let output = query + dim * 4;
-        let counters = (output + ROWS * 4 + 7) & !7;
+        let counters = (output + ROWSGpu * 4 + 7) & !7;
         let rows = counters + 16;
-        let len = rows + ROWS * dim * 2;
+        let len = rows + ROWSGpu * dim * 2;
         let region = workspace.allocate_bytes(len)?;
         let base = workspace.base + region.offset();
         let table = encode_segment_table(
@@ -170,7 +170,7 @@ impl DenseMeasure {
                     lens_addr: 0,
                     stride_bytes: (dim * 2) as u64,
                     first_slot: 0,
-                    slot_count: ROWS as u32,
+                    slot_count: ROWSGpu as u32,
                     pad_len: 1,
                     _reserved: 0,
                 },
@@ -178,7 +178,7 @@ impl DenseMeasure {
         );
         let mut bytes = vec![0; len];
         bytes[..table.len()].copy_from_slice(&table);
-        let mut expected = [0.0; ROWS];
+        let mut expected = [0.0; ROWSGpu];
         for (r, score) in expected.iter_mut().enumerate() {
             let at = slots + r * 4;
             bytes[at..at + 4].copy_from_slice(&(r as u32).to_le_bytes());
@@ -208,9 +208,9 @@ impl DenseMeasure {
             out_addr: base + output as u64,
             completed_addr: base + counters as u64 + 8,
             block_ctr_addr: base + counters as u64,
-            ring_cap: ROWS as u32,
+            ring_cap: ROWSGpu as u32,
             head: 0,
-            tail: ROWS as u32,
+            tail: ROWSGpu as u32,
             segment_count: 1,
             query_len: 1,
             _reserved: 0,
@@ -235,7 +235,7 @@ impl DenseMeasure {
         let mut lane = lock(&self.lane);
         self.in_flight.store(true, Relaxed);
         let started = Instant::now();
-        dense_dot_for_dim(self.dim, &self.kernels, &mut lane, DType::F16, &self.params)
+        dense_dot_for_dim(self.dim, &self.kernels, &mut lane, DTypeD::F16, &self.params)
             .map_err(Rig)?
             .wait()
             .map_err(|error| Rig(format!("{error:?}")))?;
@@ -253,7 +253,7 @@ impl Drop for DenseMeasure {
 impl Measure for DenseMeasure {
     fn deviation(&self, _: &Combination) -> Result<DeviationOutcome, MeasureError> {
         self.launch()?;
-        let mut bytes = [0; ROWS * 4];
+        let mut bytes = [0; ROWSGpu * 4];
         self.workspace
             .region
             .read(self.region.offset() as usize + self.offsets[0], &mut bytes)

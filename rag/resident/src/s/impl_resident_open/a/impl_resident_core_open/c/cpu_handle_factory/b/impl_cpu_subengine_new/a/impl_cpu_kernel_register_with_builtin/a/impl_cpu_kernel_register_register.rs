@@ -1,6 +1,6 @@
 use crate::d::cpu_kernel_register::CpuKernelRegister;
 use crate::a::cpu_score_kernel::CpuScoreKernel;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::kernel_error::KernelError;
 use crate::c::kernel_state::KernelState;
 use crate::a::lock::lock;
@@ -15,7 +15,7 @@ impl CpuKernelRegister {
     pub(crate) fn register(
         &self,
         name: &str,
-        dtype: DType,
+        dtype: DTypeD,
         kernel: Arc<dyn CpuScoreKernel>,
     ) -> Result<(), KernelError> {
         let mut st = lock(&self.state);

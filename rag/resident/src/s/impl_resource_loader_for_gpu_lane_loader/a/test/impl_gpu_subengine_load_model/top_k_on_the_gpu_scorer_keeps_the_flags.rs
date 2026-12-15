@@ -1,7 +1,7 @@
 use crate::f::batch_runner::BatchRunner;
 use crate::g::chain_input::ChainInput;
 use crate::e::cuda_backend::CudaBackend;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
 use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
@@ -43,7 +43,7 @@ use std::fs::remove_dir_all;
 
 #[test]
 fn top_k_on_the_gpu_scorer_keeps_the_flags() {
-    let rig = score_rig("gpu-score-top-k", 3, DType::F16);
+    let rig = score_rig("gpu-score-top-k", 3, DTypeD::F16);
     let scored = ScoredHitResult {
         scored_count: 5,
         dropped_count: 2,

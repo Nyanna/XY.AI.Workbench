@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::slot_class::SlotClass;
 use crate::c::slot_error::SlotError;
 use std::convert::From;
@@ -9,7 +9,7 @@ use crate::c::slot_error::SlotError::InvalidDimension;
 use crate::c::slot_error::SlotError::SlotSizeOverflow;
 
 /// Slot size in bytes: `max_tokens * dim * dtype.size_in_bytes()`, must fit into `u32`.
-pub(crate) fn slot_size(class: SlotClass, dim: u32, dtype: DType) -> Result<u32, SlotError> {
+pub(crate) fn slot_size(class: SlotClass, dim: u32, dtype: DTypeD) -> Result<u32, SlotError> {
     if dim == 0 {
         return Err(InvalidDimension);
     }

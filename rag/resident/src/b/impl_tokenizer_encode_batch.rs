@@ -1,4 +1,4 @@
-use crate::a::tokenizer::Tokenizer;
+use crate::a::tokenizer::TokenizerTokenizer;
 use crate::a::tokenizer_error::TokenizerError;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
@@ -8,7 +8,7 @@ use std::string::ToString;
 use std::vec::Vec;
 use crate::a::tokenizer_error::TokenizerError::Encode;
 
-impl Tokenizer {
+impl TokenizerTokenizer {
     pub(crate) fn encode_batch(&self, texts: &[&str]) -> Result<Vec<Vec<u32>>, TokenizerError> {
         if texts.is_empty() {
             return Ok(Vec::new());

@@ -1,5 +1,5 @@
 use crate::b::compute_d_types::ComputeDTypes;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::multi_vector_config::MultiVectorConfig;
 use crate::a::normalization::Normalization;
 use crate::a::pooling::Pooling;
@@ -21,7 +21,7 @@ pub(crate) struct ModelDescriptor {
     pub(crate) normalization: Normalization,
     pub(crate) query_prefix: String,
     pub(crate) passage_prefix: String,
-    pub(crate) storage_dtype: DType,
+    pub(crate) storage_dtype: DTypeD,
     pub(crate) compute_dtypes: ComputeDTypes,
     pub(crate) max_seq_len: usize,
     pub(crate) projection_layers: Vec<ProjectionLayer>,

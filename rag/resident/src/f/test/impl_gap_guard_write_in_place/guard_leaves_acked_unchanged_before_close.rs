@@ -4,13 +4,13 @@ use crate::c::doorbell_error::DoorbellError;
 use crate::c::gap::Gap;
 use crate::d::gap_guard::GapGuard;
 use crate::a::kernel_mode::KernelMode;
-use crate::a::level::Level;
+use crate::a::level::LevelLevel;
 use crate::b::mutation_error::MutationError;
 use crate::b::ptr_cell::PtrCell;
 use std::mem::drop;
 use std::sync::atomic::Ordering;
 use crate::a::kernel_mode::KernelMode::Batch;
-use crate::a::level::Level::OffsetTable;
+use crate::a::level::LevelLevel::OffsetTable;
 use std::sync::atomic::Ordering::Release;
 
 #[test]

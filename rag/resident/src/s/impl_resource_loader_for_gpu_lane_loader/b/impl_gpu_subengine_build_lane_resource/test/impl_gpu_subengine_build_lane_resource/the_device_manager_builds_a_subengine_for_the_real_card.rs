@@ -1,7 +1,7 @@
 use crate::c::capability_set::CapabilitySet;
 use crate::a::compute_capability::ComputeCapability;
 use crate::e::cuda_backend::CudaBackend;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::detected_capabilities::DetectedCapabilities;
 use crate::b::gpu_device_info::GpuDeviceInfo;
 use crate::q::gpu_device_manager::GpuDeviceManager;
@@ -28,7 +28,7 @@ fn the_device_manager_builds_a_subengine_for_the_real_card() {
     let cc = manager.devices()[0].compute_capability;
     let has_half = (cc.major, cc.minor) >= (5, 3);
     assert_eq!(caps.contains(& crate::c::operands::operands(), & crate::c::fp16::fp16()), has_half);
-    assert_eq!(sub.compute_dtype(), if has_half { DType::F16 } else { DType::F32 });
+    assert_eq!(sub.compute_dtype(), if has_half { DTypeD::F16 } else { DTypeD::F32 });
     assert!(! sub.vram().arenas_ready());
     assert!(! sub.core().is_active());
 }

@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_gpu_manager_segment_directory::tests::fixture_fixture::FixtureFixture;
 use crate::m::gpu_manager::GpuManager;
@@ -15,7 +15,7 @@ fn the_mirrored_index_forwards_reads() {
     let f = FixtureFixture::new();
     let stamp = f.put(1, 2, 1.0);
     let mirrored = f.manager.mirrored_index().unwrap();
-    assert_eq!(mirrored.dtype(), DType::F32);
+    assert_eq!(mirrored.dtype(), DTypeD::F32);
     assert_eq!(mirrored.stamp(EntryId(1)), Some(stamp));
     assert_eq!(mirrored.stamps(), f.index.stamps());
     assert_eq!(mirrored.read(EntryId(1)), f.index.read(EntryId(1)));

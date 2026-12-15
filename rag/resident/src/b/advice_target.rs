@@ -1,4 +1,4 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::a::advice_error::AdviceError;
 use crate::a::page_range::PageRange;
 use std::marker::Send;
@@ -10,5 +10,5 @@ pub(crate) trait AdviceTarget: Send + Sync {
     /// Length of the target in bytes.
     fn len(&self) -> u64;
     /// Apply advice. The range is already validated and non-empty.
-    fn advise(&self, advice: Advice, range: PageRange) -> Result<(), AdviceError>;
+    fn advise(&self, advice: AdviceAdvice, range: PageRange) -> Result<(), AdviceError>;
 }

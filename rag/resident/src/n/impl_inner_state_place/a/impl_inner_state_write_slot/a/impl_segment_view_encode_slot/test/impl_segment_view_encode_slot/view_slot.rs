@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::generation::Generation;
 use crate::b::region_handle::RegionHandle;
 use crate::c::segment_view::SegmentView;
@@ -12,7 +12,7 @@ pub(crate) fn viewSlot(slot_count: u32, region_len: u64) -> SegmentView {
         slot_count,
         SlotClass::C32,
         4,
-        DType::F32,
+        DTypeD::F32,
         Generation(3),
         )
         .expect("view")

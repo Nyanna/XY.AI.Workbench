@@ -1,5 +1,5 @@
 use crate::b::compile_request::CompileRequest;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::env_embedding::EnvEmbedding;
 use crate::d::kernel::Kernel;
 use crate::a::kernel_error::KernelError;
@@ -18,7 +18,7 @@ pub(crate) fn captured_source(dim: u32) -> CompileRequest {
     e.register
         .request(
             WRITE_KERNEL_NAME,
-            DType::F32,
+            DTypeD::F32,
             Variant {
                 dim: Some(dim),
                 tile: None,

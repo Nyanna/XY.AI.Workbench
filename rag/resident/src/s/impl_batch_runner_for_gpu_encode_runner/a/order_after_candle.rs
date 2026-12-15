@@ -1,4 +1,4 @@
-use crate::b::cuda_stream::CudaStream;
+use crate::b::cuda_stream::CudaStreamCuda;
 use crate::e::lane::Lane;
 use crate::b::stream_backend::StreamBackend;
 use crate::a::stream_owner_cuda::StreamOwnerCuda;
@@ -24,7 +24,7 @@ pub(crate) fn order_after_candle(device: &Device, lane: &Lane) -> Result<(), Str
     let stream = lane.stream().ok_or_else(|| "lane has no stream".to_string())?;
     let target = stream
         .as_any()
-        .and_then(|any| any.downcast_ref::<CudaStream>())
+        .and_then(|any| any.downcast_ref::<CudaStreamCuda>())
         .ok_or_else(|| "lane stream was not created by the CUDA backend".to_string())?;
     let event = cuda.cuda_stream().record_event(None).map_err(|e| e.to_string())?;
     target.owner.ctx.bind_to_thread().map_err(|e| e.to_string())?;

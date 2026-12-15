@@ -7,7 +7,7 @@ use crate::g::index_store::IndexStore;
 use crate::d::lazy_index_file::LazyIndexFile;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::open_error::OpenError;
-use crate::a::open_options::OpenOptions;
+use crate::a::open_options::OpenOptionsOpen;
 use crate::c::parquet_decoder::ParquetDecoder;
 use crate::d::payload_checksums::PayloadChecksums;
 use crate::a::resident_error::ResidentError;
@@ -54,7 +54,7 @@ impl IndexStore {
         let decoder = Arc::new(ParquetDecoder::new(header.clone(), checksum));
         let checksums = Arc::new(PayloadChecksums::new(Arc::clone(&decoder)));
         let file = if path.exists() {
-            let file = LazyIndexFile::new(&path, decoder, OpenOptions::default());
+            let file = LazyIndexFile::new(&path, decoder, OpenOptionsOpen::default());
             file.ensure_open()
                 .map_err(|e| Index(format!("index {name}: {e}")))?;
             Some(Arc::new(file))

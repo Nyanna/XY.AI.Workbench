@@ -3,7 +3,7 @@ use crate::c::access_region::AccessRegion;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::j::cpu_subengine::CpuSubengine;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::encoder_error::EncoderError;
 use crate::e::lane::Lane;
 use crate::c::model_descriptor::ModelDescriptor;
@@ -26,13 +26,13 @@ fn encode_reports_precheck_violations_without_running() {
     let model = ModelId::new("e5");
     sub.register_model(
         model.clone(),
-        setupCpu(ModelDescriptor::e5_small_default(&dir, DType::F16)),
+        setupCpu(ModelDescriptor::e5_small_default(&dir, DTypeD::F16)),
         )
         .unwrap();
     let lane = cpu_laneCpu();
     let ctx = CpuContext::new(&sub, &lane);
-    let input = tensorCpu(&[2, 1, 4], DType::U32);
-    let wrong_output = tensorCpu(&[1, 3], DType::F16);
+    let input = tensorCpu(&[2, 1, 4], DTypeD::U32);
+    let wrong_output = tensorCpu(&[1, 3], DTypeD::F16);
     let result = ctx.encode(&model, &input, &wrong_output, 1, 4);
     assert!(matches!(result, Err(CpuError::Encoder(EncoderError::Incompatible { .. }))));
     let mut untouched = vec![0u8; 6];

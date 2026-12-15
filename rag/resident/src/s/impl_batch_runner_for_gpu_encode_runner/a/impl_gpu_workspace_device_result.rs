@@ -1,8 +1,8 @@
 use crate::c::access_region::AccessRegion;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::e::device_result::DeviceResult;
 use crate::h::gpu_workspace::GpuWorkspace;
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use crate::b::region_handle::RegionHandle;
 use crate::d::tensor_ref::TensorRef;
 use crate::b::tensor_ref_error::TensorRefError;
@@ -20,7 +20,7 @@ impl GpuWorkspace {
         rows: usize,
         dim: usize,
     ) -> Result<DeviceResult, String> {
-        let layout = Layout::contiguous(&[rows, dim], DType::F32);
+        let layout = LayoutLayout::contiguous(&[rows, dim], DTypeD::F32);
         let offset = usize::try_from(handle.offset())
             .map_err(|_| {
                 format!("workspace offset {} exceeds the address space", handle.offset())

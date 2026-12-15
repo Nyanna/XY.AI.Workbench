@@ -4,7 +4,7 @@ use crate::b::index_header::IndexHeader;
 use crate::d::lazy_index_file::LazyIndexFile;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::mock_checksums::MockChecksums;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::mock_decoder::MockDecoder;
-use crate::a::open_options::OpenOptions;
+use crate::a::open_options::OpenOptionsOpen;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::header_entry::headerEntry;
 use std::default::Default;
 use std::option::Option::Some;
@@ -15,7 +15,7 @@ pub(crate) fn unavailableEntry() -> EntryStore {
     let file = LazyIndexFile::new(
         "/nonexistent/entry_store/missing",
         Arc::new(MockDecoder::new(&[])),
-        OpenOptions::default(),
+        OpenOptionsOpen::default(),
     );
     EntryStore::new(
         headerEntry(),

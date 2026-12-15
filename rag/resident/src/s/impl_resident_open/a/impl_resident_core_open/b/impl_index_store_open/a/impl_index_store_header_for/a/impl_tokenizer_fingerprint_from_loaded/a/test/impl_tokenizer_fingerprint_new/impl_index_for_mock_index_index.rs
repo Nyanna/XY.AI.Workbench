@@ -1,6 +1,6 @@
 use crate::a::access_method::AccessMethod;
 use crate::b::byte_range::ByteRange;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;
@@ -42,8 +42,8 @@ impl Index for MockIndexIndex {
         Err(Backend("read only".to_string()))
     }
 
-    fn dtype(&self) -> DType {
-        DType::F32
+    fn dtype(&self) -> DTypeD {
+        DTypeD::F32
     }
 
     fn read(&self, id: EntryId) -> PayloadIndex {

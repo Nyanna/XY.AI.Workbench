@@ -1,5 +1,5 @@
 use crate::l::communication_slot::CommunicationSlot;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_communication_slot_new::tests::dir_communication::DirCommunication;
 use crate::a::entry_id::EntryId;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_communication_slot_new::tests::env_communication::EnvCommunication;
@@ -63,7 +63,7 @@ impl EnvCommunication {
         );
         let residency = Arc::new(Mutex::new(ResidencyDirectory::new()));
         let index = Arc::new(FlakyIndex {
-            inner: ReferenceIndex::new(DType::F32),
+            inner: ReferenceIndex::new(DTypeD::F32),
             failing: Mutex::new(BTreeSet::new()),
         });
         let slot = CommunicationSlot::new(

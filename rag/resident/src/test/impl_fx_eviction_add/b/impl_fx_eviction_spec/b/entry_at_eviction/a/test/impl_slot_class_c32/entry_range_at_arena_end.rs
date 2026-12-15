@@ -1,6 +1,6 @@
 use crate::a::addr::Addr;
 use crate::a::arena_kind::ArenaKind;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::f::entry_address::EntryAddress;
 use crate::a::generation::Generation;
 use crate::b::map_error::MapError;
@@ -27,7 +27,7 @@ fn entry_range_at_arena_end() {
         Generation(0),
         )
         .unwrap();
-    let view = SegmentView::new(region, 1, SlotClass::C32, 4, DType::F32, Generation(0))
+    let view = SegmentView::new(region, 1, SlotClass::C32, 4, DTypeD::F32, Generation(0))
         .unwrap();
     let states = Arc::new(SlotStates::new(&view));
     let assignment = Arc::new(SlotAssignment::fixed(&view, Addr(0)).unwrap());

@@ -1,5 +1,5 @@
 use crate::a::chunk_meta::ChunkMeta;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::l::engine_step::EngineStep;
 use crate::a::entry_id::EntryId;
 use crate::p::gpu_score_runner::GpuScoreRunner;
@@ -35,7 +35,7 @@ use std::fs::remove_dir_all;
 
 #[test]
 fn entries_the_mirror_lags_behind_are_marked_stale() {
-    let rig = score_rig("gpu-score-stale", 20, DType::F16);
+    let rig = score_rig("gpu-score-stale", 20, DTypeD::F16);
     let query = rig.entries[3].1.clone();
     let score = |task_id: u64| {
         let (step, task) = similarity_step_of(DotProduct, &query, task_id);
@@ -47,7 +47,7 @@ fn entries_the_mirror_lags_behind_are_marked_stale() {
     *lock(&rig.runner.in_flight) += 1;
     let (changed, meta) = chunk_meta_for(3);
     let replacement = unit_vector(900, 384);
-    let bytes = encode_vector(DType::F16, &replacement).unwrap();
+    let bytes = encode_vector(DTypeD::F16, &replacement).unwrap();
     rig.store.upsert(changed, &bytes, &meta).unwrap();
     let lagging = score(2);
     let stale: Vec<_> = lagging.hits.iter().filter(|hit| hit.stale).map(|hit| hit.id).collect();

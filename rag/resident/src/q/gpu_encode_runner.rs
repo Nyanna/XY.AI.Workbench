@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::p::gpu_subengine::GpuSubengine;
 use crate::h::gpu_workspace::GpuWorkspace;
 use crate::a::model_id::ModelId;
@@ -18,7 +18,7 @@ pub(crate) struct GpuEncodeRunner {
     pub(crate) sub: Arc<GpuSubengine>,
     pub(crate) closer: StepCloser,
     /// Encoder registrations of the sub-engine per compute dtype; the first is the fallback.
-    pub(crate) encoders: Vec<(DType, ModelId)>,
+    pub(crate) encoders: Vec<(DTypeD, ModelId)>,
     /// Row width for Pooling and L2Normalization steps without one.
     pub(crate) dimension: usize,
     /// Launched Embedding batches by the task of their seed step.

@@ -1,4 +1,4 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::a::advice_error::AdviceError;
 use crate::b::advice_target::AdviceTarget;
 use crate::a::page_range::PageRange;
@@ -9,7 +9,7 @@ use std::result::Result;
 /// Validates the range, then forwards it to the target.
 pub(crate) fn advise(
     target: &dyn AdviceTarget,
-    advice: Advice,
+    advice: AdviceAdvice,
     range: PageRange,
 ) -> Result<(), AdviceError> {
     check_rangePage(range, target.len())?;

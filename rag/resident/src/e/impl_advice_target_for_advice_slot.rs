@@ -1,4 +1,4 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::a::advice_error::AdviceError;
 use crate::c::advice_slot::AdviceSlot;
 use crate::b::advice_target::AdviceTarget;
@@ -9,7 +9,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 
 impl AdviceTarget for AdviceSlot {
-    fn advise(&self, advice: Advice, range: PageRange) -> Result<(), AdviceError> {
+    fn advise(&self, advice: AdviceAdvice, range: PageRange) -> Result<(), AdviceError> {
         match self.current() {
             Some(target) => target.advise(advice, range),
             None => Ok(()),

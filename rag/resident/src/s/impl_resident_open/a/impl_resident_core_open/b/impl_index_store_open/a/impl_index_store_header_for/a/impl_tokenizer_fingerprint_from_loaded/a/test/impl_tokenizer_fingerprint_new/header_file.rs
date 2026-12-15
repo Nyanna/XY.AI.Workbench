@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::format_error::FormatError;
 use crate::b::index_header::IndexHeader;
 use crate::c::model_descriptor::ModelDescriptor;
@@ -7,7 +7,7 @@ use crate::a::tokenizer_fingerprint::TokenizerFingerprint;
 
 pub(crate) fn headerFile(dim: usize) -> IndexHeader {
     let mut h = IndexHeader::from_descriptor(
-        &ModelDescriptor::e5_small_repo_default(DType::F16),
+        &ModelDescriptor::e5_small_repo_default(DTypeD::F16),
         "rev-1",
         TokenizerFingerprint::new(TOKENIZER_FP_ALGORITHM, 0x2a),
         "prep",

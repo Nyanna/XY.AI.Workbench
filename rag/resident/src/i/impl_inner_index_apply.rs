@@ -1,8 +1,8 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::b::hint_plan::HintPlan;
 use crate::f::inner_index::InnerIndex;
-use crate::a::advice::Advice::Random;
-use crate::a::advice::Advice::Sequential;
+use crate::a::advice::AdviceAdvice::Random;
+use crate::a::advice::AdviceAdvice::Sequential;
 use crate::b::hint_plan::HintPlan::Dense;
 use crate::b::hint_plan::HintPlan::None;
 use crate::b::hint_plan::HintPlan::Scattered;

@@ -1,5 +1,5 @@
 use crate::a::addr::Addr;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::write_kernel_args::WriteKernelArgs;
 use crate::g::impl_write_kernel_launcher_for_driver_write_launcher::a::write_kernel_params::write_kernel_params;
 use std::convert::TryInto;
@@ -12,7 +12,7 @@ fn the_block_matches_the_kernel_struct() {
         num_vectors: 3,
         dim: 384,
         normalize: true,
-        out_dtype: DType::F16,
+        out_dtype: DTypeD::F16,
         dst: Addr(0x2000),
     };
     let block = write_kernel_params(0x1000, &args).unwrap();
@@ -21,7 +21,7 @@ fn the_block_matches_the_kernel_struct() {
     let half = |at: usize| u32::from_ne_bytes(block[at..at + 4].try_into().unwrap());
     assert_eq!((word(0), word(8), word(16)), (0x1000, 0x2000, 3));
     assert_eq!((half(24), half(28)), (1, 1));
-    for (dtype, code) in [(DType::F32, 0), (DType::BF16, 2)] {
+    for (dtype, code) in [(DTypeD::F32, 0), (DTypeD::BF16, 2)] {
         let block = write_kernel_params(0, &WriteKernelArgs { out_dtype: dtype, normalize: false, ..args })
             .unwrap();
         assert_eq!(u32::from_ne_bytes(block[24..28].try_into().unwrap()), 0);

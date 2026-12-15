@@ -1,5 +1,5 @@
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::call_gpu::CallGpu;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::event::Event;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_gpu::FixtureGpu;
 use crate::d::gpu_kernel_error::GpuKernelError;
@@ -19,7 +19,7 @@ fn launch_config_follows_slot_total() {
     let mut acked = 0;
     for (head, tail, grid) in [(0u32, 0u32, 1u32), (0, 1, 1), (3, 8, 5), (10, 10, 1)] {
         f.kernels
-            .fused_max_sim(&mut lane, DType::F32, &params(head, tail), acked)
+            .fused_max_sim(&mut lane, DTypeD::F32, &params(head, tail), acked)
             .unwrap();
         acked += 1;
         let calls = f.launcher.calls.lock().unwrap();

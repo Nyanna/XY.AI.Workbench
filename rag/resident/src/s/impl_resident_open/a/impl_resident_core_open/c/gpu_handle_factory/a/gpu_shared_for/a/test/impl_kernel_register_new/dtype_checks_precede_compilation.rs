@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_kernel::FixtureKernel;
 use crate::d::kernel::Kernel;
 use crate::a::kernel_error::KernelError;
@@ -16,7 +16,7 @@ use std::sync::atomic::Ordering;
 fn dtype_checks_precede_compilation() {
     let f = fixtureKernel();
     f.reg.register_source(sourceKernel("scale")).unwrap();
-    for d in [DType::BF16, DType::I64] {
+    for d in [DTypeD::BF16, DTypeD::I64] {
         let mut k = keyKernel("scale");
         k.dtype = d;
         assert!(matches!(f.reg.get(& k), Err(KernelError::Unavailable(_))));

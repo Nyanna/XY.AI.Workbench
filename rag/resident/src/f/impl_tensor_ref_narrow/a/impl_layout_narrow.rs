@@ -1,4 +1,4 @@
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use crate::a::layout_error::LayoutError;
 use std::clone::Clone;
 use std::ops::Index;
@@ -10,8 +10,8 @@ use std::result::Result;
 use crate::a::layout_error::LayoutError::DimOutOfRange;
 use crate::a::layout_error::LayoutError::NarrowOutOfRange;
 
-impl Layout {
-    pub(crate) fn narrow(&self, dim: usize, start: usize, len: usize) -> Result<Layout, LayoutError> {
+impl LayoutLayout {
+    pub(crate) fn narrow(&self, dim: usize, start: usize, len: usize) -> Result<LayoutLayout, LayoutError> {
         let rank = self.rank();
         if dim >= rank {
             return Err(DimOutOfRange { dim, rank });

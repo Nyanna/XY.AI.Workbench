@@ -1,10 +1,10 @@
 use crate::b::compute_d_types::ComputeDTypes;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::device_kind::DeviceKind as DeviceClass;
 
 impl ModelDescriptor {
-    pub(crate) fn compute_dtype(&self, class: DeviceClass) -> DType {
+    pub(crate) fn compute_dtype(&self, class: DeviceClass) -> DTypeD {
         self.compute_dtypes.for_device(class)
     }
 }

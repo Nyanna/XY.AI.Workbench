@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::tokenizer_file_name::TOKENIZER_FILE_NAME;
@@ -9,7 +9,7 @@ use std::string::String;
 
 #[test]
 fn from_descriptor_uses_config_directory_and_descriptor_values() {
-    let mut d = ModelDescriptor::e5_small_default(&model_dirTokenizerLoader(), DType::F32);
+    let mut d = ModelDescriptor::e5_small_default(&model_dirTokenizerLoader(), DTypeD::F32);
     d.passage_prefix = String::new();
     let t = LoadedTokenizer::from_descriptor(&d).unwrap();
     assert_eq!(t.id(), model_dirTokenizerLoader().join(TOKENIZER_FILE_NAME).to_string_lossy());

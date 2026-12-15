@@ -1,4 +1,4 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::a::advice_error::AdviceError;
 use crate::b::advice_target::AdviceTarget;
 use crate::a::page_range::PageRange;
@@ -10,7 +10,7 @@ use crate::a::advice_error::AdviceError::Os;
 use std::io::Error;
 
 impl AdviceTarget for RecordingAdvisor {
-    fn advise(&self, advice: Advice, range: PageRange) -> Result<(), AdviceError> {
+    fn advise(&self, advice: AdviceAdvice, range: PageRange) -> Result<(), AdviceError> {
         self.calls.lock().unwrap().push((range.start, range.end - range.start, advice));
         if self.fail {
             Err(Os(Error::other("rejected")))

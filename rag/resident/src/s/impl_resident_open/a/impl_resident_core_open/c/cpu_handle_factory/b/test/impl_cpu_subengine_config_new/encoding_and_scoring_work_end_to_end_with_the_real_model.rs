@@ -7,7 +7,7 @@ use crate::l::impl_cpu_context_score::b::cpu_score_result::CpuScoreResult;
 use crate::l::impl_cpu_context_score::a::cpu_scored::CpuScored;
 use crate::j::cpu_subengine::CpuSubengine;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::a::cpu_subengine_config::CpuSubengineConfig;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::b::index_header::IndexHeader;
 use crate::a::index_id::IndexId;
@@ -49,7 +49,7 @@ fn encoding_and_scoring_work_end_to_end_with_the_real_model() {
     let models = Arc::new(ModelRegistry::with_builtin());
     let sub = sub_with(configCpu(), models);
     let model = ModelId::new("e5");
-    let descriptor = ModelDescriptor::e5_small_default(&dir, DType::F16);
+    let descriptor = ModelDescriptor::e5_small_default(&dir, DTypeD::F16);
     let dimension = descriptor.dimension;
     sub.register_model(model.clone(), setupCpu(descriptor.clone())).unwrap();
     let lane = cpu_laneCpu();

@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::b::norm_cache::NormCache;
@@ -28,7 +28,7 @@ impl NormCache {
     pub(crate) fn squared_norms(
         &self,
         index: &dyn Index,
-        dtype: DType,
+        dtype: DTypeD,
         ring: &[RingEntry],
     ) -> Result<Vec<f32>, String> {
         let mut known = take(&mut *lock(&self.norms));

@@ -1,6 +1,6 @@
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::capturing_compiler::CapturingCompiler;
 use crate::b::compile_request::CompileRequest;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::event::Event;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_gpu::FixtureGpu;
 use crate::d::gpu_kernel_error::GpuKernelError;
@@ -17,7 +17,7 @@ pub(crate) fn requested_sources<const DIM: usize>() -> Vec<CompileRequest> {
     let f = fixtureGpu::<DIM>();
     let mut lane = laneGpu();
     let p = params(0, 2);
-    for dtype in [DType::F32, DType::F16] {
+    for dtype in [DTypeD::F32, DTypeD::F16] {
         f.kernels.dense_dot(&mut lane, dtype, &p, u64::MAX).unwrap();
         f.kernels.fused_max_sim(&mut lane, dtype, &p, u64::MAX).unwrap();
     }

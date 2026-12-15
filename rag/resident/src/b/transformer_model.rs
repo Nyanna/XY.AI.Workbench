@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use candle_core::Device;
 use candle_transformers::models::bert::BertModel;
@@ -10,7 +10,7 @@ pub(crate) struct TransformerModel {
     pub(crate) device: Device,
     pub(crate) config: Config,
     pub(crate) handle: DeviceHandle,
-    pub(crate) dtype: DType,
+    pub(crate) dtype: DTypeD,
     pub(crate) hidden: usize,
     pub(crate) max_seq_len: usize,
 }

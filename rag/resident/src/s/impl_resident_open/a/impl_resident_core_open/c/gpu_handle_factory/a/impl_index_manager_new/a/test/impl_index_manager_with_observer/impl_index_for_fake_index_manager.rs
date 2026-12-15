@@ -1,5 +1,5 @@
 use crate::a::access_method::AccessMethod;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::impl_index_manager_new::a::impl_index_manager_with_observer::tests::fake_index_manager::FakeIndexManager;
 use crate::d::index::Index;
@@ -26,8 +26,8 @@ impl Index for FakeIndexManager {
         Ok(None)
     }
 
-    fn dtype(&self) -> DType {
-        DType::F32
+    fn dtype(&self) -> DTypeD {
+        DTypeD::F32
     }
 
     fn read(&self, _id: EntryId) -> PayloadIndex {

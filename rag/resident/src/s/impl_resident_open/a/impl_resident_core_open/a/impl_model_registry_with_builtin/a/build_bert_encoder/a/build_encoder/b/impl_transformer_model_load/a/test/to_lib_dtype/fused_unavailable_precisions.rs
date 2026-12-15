@@ -1,6 +1,6 @@
 use crate::g::batch_interface::BatchInterface;
 use crate::e::batch_spec::BatchSpec;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::a::to_lib_dtype::tests::exec::Exec;
 use crate::c::fused_io::FusedIo;
@@ -30,8 +30,8 @@ fn fused_unavailable_precisions() {
         }),
     );
     for (device, dtype) in [
-        (CpuHandle, DType::F16),
-        (GpuHandle(0), DType::BF16),
+        (CpuHandle, DTypeD::F16),
+        (GpuHandle(0), DTypeD::BF16),
     ] {
         let r = FusedMaxSim::new(
             device,

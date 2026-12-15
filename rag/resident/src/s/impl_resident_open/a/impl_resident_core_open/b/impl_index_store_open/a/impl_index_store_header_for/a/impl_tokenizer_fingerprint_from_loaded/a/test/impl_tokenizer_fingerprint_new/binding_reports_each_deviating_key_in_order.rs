@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::format_error::FormatError;
 use crate::a::hash_algorithm_enum::HashAlgorithm;
 use crate::b::index_header::IndexHeader;
@@ -45,7 +45,7 @@ fn binding_reports_each_deviating_key_in_order() {
     file.normalization = None;
     file.query_prefix = "q".to_string();
     file.passage_prefix = "p".to_string();
-    file.storage_dtype = DType::F32;
+    file.storage_dtype = DTypeD::F32;
     file.max_seq_len += 1;
     file.tokenizer_fingerprint = TokenizerFingerprint::new(TOKENIZER_FP_ALGORITHM, 1);
     file.preprocessing_id = "changed".to_string();

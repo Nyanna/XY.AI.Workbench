@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::format_error::FormatError;
 use crate::b::index_header::IndexHeader;
 use crate::a::key_dimension::KEY_DIMENSION;
@@ -19,7 +19,7 @@ fn from_descriptor_collects_all_violations() {
     let mut d = descriptorIndex();
     d.dimension = 0;
     d.pooling = Cls;
-    d.storage_dtype = DType::BF16;
+    d.storage_dtype = DTypeD::BF16;
     let m = incompatibleIndex(IndexHeader::from_descriptor(&d, "r", fingerprintIndex(), ""));
     assert_eq!(keys(& m), [KEY_DIMENSION, KEY_POOLING, KEY_STORAGE_DTYPE]);
 }

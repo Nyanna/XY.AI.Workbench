@@ -1,6 +1,6 @@
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::tests::fixture_or_skip::a::bytes::a::mem_backend_embedding::MemBackendEmbedding;
 use crate::a::normalization::Normalization;
 use crate::d::output_error::OutputError;
@@ -16,7 +16,7 @@ use crate::a::normalization::Normalization::None;
 fn host_out_of_bounds_is_passed_through() {
     let (r, b) = mem(7);
     let mut v = vec![1.0f32, 2.0];
-    let e = write_embeddings(&r, 0, &mut v, &pnEmbedding(None, 2), DType::F32)
+    let e = write_embeddings(&r, 0, &mut v, &pnEmbedding(None, 2), DTypeD::F32)
         .unwrap_err();
     assert_eq!(
         e, OutputError::Memory(AccessError::OutOfBounds { offset : 0, len : 8, region_len
@@ -28,7 +28,7 @@ fn host_out_of_bounds_is_passed_through() {
         usize::MAX,
         &mut v,
         &pnEmbedding(None, 2),
-        DType::F16,
+        DTypeD::F16,
         )
         .unwrap_err();
     assert!(matches!(e, OutputError::Memory(AccessError::OutOfBounds { .. })));

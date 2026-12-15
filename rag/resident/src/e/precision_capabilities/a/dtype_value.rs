@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::name::Name;
 use crate::b::value_capability::ValueCapability;
 use crate::c::fp16::fp16;
@@ -8,10 +8,10 @@ use std::option::Option::Some;
 use std::option::Option;
 
 /// Capability value name of the type; `None` for types that are never compute types.
-pub(crate) fn dtype_value(dtype: DType) -> Option<ValueCapability> {
+pub(crate) fn dtype_value(dtype: DTypeD) -> Option<ValueCapability> {
     match dtype {
-        DType::F32 => Some(fp32()),
-        DType::F16 => Some(fp16()),
+        DTypeD::F32 => Some(fp32()),
+        DTypeD::F16 => Some(fp16()),
         _ => None,
     }
 }

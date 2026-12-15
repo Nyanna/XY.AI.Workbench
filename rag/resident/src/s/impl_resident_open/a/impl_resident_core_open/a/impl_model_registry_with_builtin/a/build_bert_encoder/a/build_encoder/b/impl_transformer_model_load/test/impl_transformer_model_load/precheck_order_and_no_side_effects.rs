@@ -1,11 +1,11 @@
 use crate::c::access_region::AccessRegion;
 use crate::e::completion_event::CompletionEvent;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::encoder::Encoder;
 use crate::a::encoder_error::EncoderError;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::hidden_encoder::HIDDENEncoder;
 use crate::e::lane::Lane;
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use crate::a::layout_error::LayoutError;
 use crate::a::normalization::Normalization;
 use crate::a::pooling::Pooling;
@@ -33,17 +33,17 @@ use crate::a::pooling::Pooling::Mean;
 #[test]
 fn precheck_order_and_no_side_effects() {
     let (_d, model) = load_model();
-    let enc = Encoder::new(model, None, Mean, Normalization::L2, DType::F32)
+    let enc = Encoder::new(model, None, Mean, Normalization::L2, DTypeD::F32)
         .unwrap();
     let lane = laneEncoder();
     let good_in = batchEncoder(&[1; 4], &[1; 4], 2, 2);
-    let good_out = tensorEncoder(&[2, HIDDENEncoder], DType::F32);
+    let good_out = tensorEncoder(&[2, HIDDENEncoder], DTypeD::F32);
     let cases: Vec<(TensorRef, TensorRef, &str, &str, &str)> = vec![
-        (tensorEncoder(& [2, 2, 3], DType::U32), tensorEncoder(& [2, HIDDENEncoder], DType::U8), "input",
-         "[2, 2, 2]", "[2, 2, 3]"), (tensorEncoder(& [2, 2, 2], DType::F32), tensorEncoder(& [3,
-            HIDDENEncoder], DType::F32), "input", "U32", "F32"), (good_in.clone(), tensorEncoder(& [3,
-            HIDDENEncoder], DType::U8), "output", "[2, 16]", "[3, 16]"), (good_in.clone(), tensorEncoder(&
-        [2, HIDDENEncoder], DType::F16), "output", "F32", "F16"),
+        (tensorEncoder(& [2, 2, 3], DTypeD::U32), tensorEncoder(& [2, HIDDENEncoder], DTypeD::U8), "input",
+         "[2, 2, 2]", "[2, 2, 3]"), (tensorEncoder(& [2, 2, 2], DTypeD::F32), tensorEncoder(& [3,
+            HIDDENEncoder], DTypeD::F32), "input", "U32", "F32"), (good_in.clone(), tensorEncoder(& [3,
+            HIDDENEncoder], DTypeD::U8), "output", "[2, 16]", "[3, 16]"), (good_in.clone(), tensorEncoder(&
+        [2, HIDDENEncoder], DTypeD::F16), "output", "F32", "F16"),
     ];
     for (i, o, what, exp, act) in cases {
         let (tx, rx) = oneshot();
@@ -55,7 +55,7 @@ fn precheck_order_and_no_side_effects() {
         }
         assert_eq!(rx.try_recv(), Err(TryRecvError::Disconnected));
     }
-    let layout = Layout::new(vec![2, 2, 2], vec![32, 8, 4], DType::U32).unwrap();
+    let layout = LayoutLayout::new(vec![2, 2, 2], vec![32, 8, 4], DTypeD::U32).unwrap();
     let strided = TensorRef::new(regionEncoder(128), layout).unwrap();
     match enc.encode_async(&lane, &strided, &good_out, 2, 2, vec![]) {
         Err(Incompatible { what, expected, actual }) => {

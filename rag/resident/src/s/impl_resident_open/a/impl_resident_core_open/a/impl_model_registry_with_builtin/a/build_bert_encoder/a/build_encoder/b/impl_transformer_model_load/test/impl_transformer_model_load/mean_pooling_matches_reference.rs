@@ -1,5 +1,5 @@
 use crate::e::completion_event::CompletionEvent;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::encoder::Encoder;
 use crate::a::encoder_error::EncoderError;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::hidden_encoder::HIDDENEncoder;
@@ -34,17 +34,17 @@ use crate::a::pooling::Pooling::Mean;
 fn mean_pooling_matches_reference() {
     let (_d, model) = load_model();
     let enc = Encoder::new(
-            model.clone(),
-            None,
-            Mean,
-            Normalization::L2,
-            DType::F32,
+        model.clone(),
+        None,
+        Mean,
+        Normalization::L2,
+        DTypeD::F32,
         )
         .unwrap();
     let (rows, seq) = (3, 5);
     let (ids, mask) = sampleEncoder(rows, seq);
     let input = batchEncoder(&ids, &mask, rows, seq);
-    let output = tensorEncoder(&[rows, HIDDENEncoder], DType::F32);
+    let output = tensorEncoder(&[rows, HIDDENEncoder], DTypeD::F32);
     let (tx, rx) = oneshot();
     let (tx2, rx2) = oneshot();
     let done = enc

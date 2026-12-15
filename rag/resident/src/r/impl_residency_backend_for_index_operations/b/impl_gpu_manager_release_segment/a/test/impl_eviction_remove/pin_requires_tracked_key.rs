@@ -1,7 +1,7 @@
 use crate::a::evict_key::EvictKey;
 use crate::i::eviction::Eviction;
 use crate::tests::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
-use crate::b::pin::Pin;
+use crate::b::pin::PinPin;
 use crate::a::tier_eviction::TierEviction;
 use crate::c::track_spec::TrackSpec;
 use crate::a::tier_eviction::TierEviction::Ram;

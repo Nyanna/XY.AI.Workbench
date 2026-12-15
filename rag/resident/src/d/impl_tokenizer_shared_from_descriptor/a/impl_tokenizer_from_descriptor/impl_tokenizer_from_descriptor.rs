@@ -1,6 +1,6 @@
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::tokenizer_file_name::TOKENIZER_FILE_NAME;
-use crate::a::tokenizer::Tokenizer;
+use crate::a::tokenizer::TokenizerTokenizer;
 use crate::a::tokenizer_error::TokenizerError;
 use std::convert::From;
 use std::option::Option::None;
@@ -11,10 +11,10 @@ use std::result::Result;
 use std::string::ToString;
 use crate::a::tokenizer_error::TokenizerError::InvalidConfig;
 
-impl Tokenizer {
+impl TokenizerTokenizer {
     pub(crate) fn from_descriptor(
         descriptor: &ModelDescriptor,
-    ) -> Result<Tokenizer, TokenizerError> {
+    ) -> Result<TokenizerTokenizer, TokenizerError> {
         if descriptor.max_seq_len == 0 {
             return Err(InvalidConfig {
                 reason: "max_seq_len must be greater than zero".to_string(),

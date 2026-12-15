@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::e::gpu_config::GpuConfig;
 use crate::p::gpu_subengine::GpuSubengine;
 use crate::d::index::Index;
@@ -16,7 +16,7 @@ pub(crate) fn index_rig_with(cfg: GpuConfig) -> IndexRigIndex {
     let sub = subengine_with(&backend, cfg);
     let id = IndexId::new("docs");
     let manager = Arc::new(IndexManager::new(id.clone()));
-    let index = ReferenceIndex::new_shared(DType::F32);
+    let index = ReferenceIndex::new_shared(DTypeD::F32);
     assert!(manager.attach(Arc::clone(& index) as Arc < dyn Index >));
     IndexRigIndex {
         backend,

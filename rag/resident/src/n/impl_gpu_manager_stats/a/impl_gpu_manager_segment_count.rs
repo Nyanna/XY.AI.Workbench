@@ -1,6 +1,6 @@
 use crate::m::gpu_manager::GpuManager;
 use crate::l::inner_state::InnerState;
-use crate::g::record::Record;
+use crate::g::record::RecordRecord;
 use crate::j::state_state::StateState;
 use crate::a::lock::lock;
 

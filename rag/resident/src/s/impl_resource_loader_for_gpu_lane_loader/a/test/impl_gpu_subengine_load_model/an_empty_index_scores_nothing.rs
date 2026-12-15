@@ -1,6 +1,6 @@
 use crate::f::batch_runner::BatchRunner;
 use crate::e::cuda_backend::CudaBackend;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
 use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
@@ -32,7 +32,7 @@ use std::fs::remove_dir_all;
 
 #[test]
 fn an_empty_index_scores_nothing() {
-    let rig = score_rig("gpu-score-empty", 0, DType::F16);
+    let rig = score_rig("gpu-score-empty", 0, DTypeD::F16);
     let (step, task) = similarity_step_of(Cosine, &vec![0.5; 384], 1);
     let (_backend, mut lane) = gpu_laneGpuLane();
     let mut batch = exec_batch(vec![step], None);

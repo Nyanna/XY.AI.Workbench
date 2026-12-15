@@ -1,4 +1,4 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::a::advice_error::AdviceError;
 use crate::f::inner_index::InnerIndex;
 use crate::a::page_range::PageRange;
@@ -10,7 +10,7 @@ use std::result::Result::Err;
 use std::time::Instant;
 
 impl InnerIndex {
-    pub(crate) fn hint(&self, offset: u64, len: u64, advice: Advice) {
+    pub(crate) fn hint(&self, offset: u64, len: u64, advice: AdviceAdvice) {
         let Some(target) = &self.advisor else {
             return;
         };

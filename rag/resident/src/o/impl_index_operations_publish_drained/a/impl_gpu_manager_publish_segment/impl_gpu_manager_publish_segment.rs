@@ -15,7 +15,7 @@ use crate::i::manifest::Manifest;
 use crate::j::manifest_store::ManifestStore;
 use crate::b::map_error::MapError;
 use crate::h::mapping_store::MappingStore;
-use crate::g::record::Record;
+use crate::g::record::RecordRecord;
 use crate::b::region_handle::RegionHandle;
 use crate::c::segment::Segment;
 use crate::a::segment_id::SegmentId;
@@ -135,7 +135,7 @@ impl GpuManager {
             let mut state = lock(&inner.state);
             state
                 .records
-                .push(Record {
+                .push(RecordRecord {
                     id,
                     segment,
                     view,

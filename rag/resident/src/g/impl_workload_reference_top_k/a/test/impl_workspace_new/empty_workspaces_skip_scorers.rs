@@ -1,6 +1,6 @@
 use crate::d::compare_error::CompareError;
 use crate::d::compare_report::CompareReport;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::failing_reference::FailingReference;
 use crate::a::hit_topk::HitTopk;
 use crate::b::query_batch::QueryBatch;
@@ -25,7 +25,7 @@ fn empty_workspaces_skip_scorers() {
         &ws,
         &batchReference(1),
         2,
-        DType::F32,
+        DTypeD::F32,
         )
         .unwrap();
     assert!(rep.is_clean());

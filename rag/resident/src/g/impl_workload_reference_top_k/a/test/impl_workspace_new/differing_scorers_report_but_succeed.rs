@@ -1,6 +1,6 @@
 use crate::d::compare_error::CompareError;
 use crate::d::compare_report::CompareReport;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::deviation::Deviation;
 use crate::b::deviation_kind::DeviationKind;
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::fixed_reference::FixedReference;
@@ -20,7 +20,7 @@ fn differing_scorers_report_but_succeed() {
     let c = FixedReference(vec![0.1, 0.5, 0.3]);
     let r = FixedReference(vec![0.1, 0.5, 0.2]);
     let ws = [Workspace::new(0, 3)];
-    let rep = compare_scorers(&c, &r, &src, SEGReference, &ws, &batchReference(1), 3, DType::F16).unwrap();
+    let rep = compare_scorers(&c, &r, &src, SEGReference, &ws, &batchReference(1), 3, DTypeD::F16).unwrap();
     assert!(! rep.is_clean());
     assert!(
         matches!(rep.deviations[0].kind, DeviationKind::ValueMismatch { rank : 1, .. })

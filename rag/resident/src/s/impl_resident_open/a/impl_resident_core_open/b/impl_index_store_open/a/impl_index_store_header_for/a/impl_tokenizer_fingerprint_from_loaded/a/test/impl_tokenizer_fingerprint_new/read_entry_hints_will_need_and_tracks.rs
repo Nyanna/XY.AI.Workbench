@@ -1,4 +1,4 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::b::byte_range::ByteRange;
 use crate::a::entry_id::EntryId;
 use crate::g::index_residency::IndexResidency;
@@ -22,7 +22,7 @@ async fn read_entry_hints_will_need_and_tracks() {
     let advisor = Arc::new(RecordingAdvisor::default());
     let m = residency(Arc::new(MockIndexIndex::new(&[3])), &advisor, Duration::ZERO);
     m.read_entry(EntryId(3), Some(br(3, 1, 64, 32))).await.unwrap();
-    assert_eq!(advisor.calls(), vec![(64, 32, Advice::WillNeed)]);
+    assert_eq!(advisor.calls(), vec![(64, 32, AdviceAdvice::WillNeed)]);
     assert_eq!(m.mark_idle_cold(Instant::now()), 1);
-    assert_eq!(advisor.calls() [1], (64, 32, Advice::Cold));
+    assert_eq!(advisor.calls() [1], (64, 32, AdviceAdvice::Cold));
 }

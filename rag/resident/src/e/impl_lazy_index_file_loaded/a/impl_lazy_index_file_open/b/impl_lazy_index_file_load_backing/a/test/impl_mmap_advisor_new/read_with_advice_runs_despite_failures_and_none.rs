@@ -1,4 +1,4 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::b::advice_target::AdviceTarget;
 use crate::a::blocking_error::BlockingError;
 use crate::e::impl_lazy_index_file_loaded::a::impl_lazy_index_file_open::b::impl_lazy_index_file_load_backing::a::impl_mmap_advisor_new::tests::mock_page::MockPage;
@@ -17,7 +17,7 @@ async fn read_with_advice_runs_despite_failures_and_none() {
     let m = Arc::new(MockPage::new(100, true));
     let src: Arc<dyn AdviceTarget> = m.clone();
     assert_eq!(
-        read_with_advice(Some(src.clone()), r(0, 10), Some(Advice::Cold), || 1). await
+        read_with_advice(Some(src.clone()), r(0, 10), Some(AdviceAdvice::Cold), || 1). await
         .unwrap(), 1
     );
     assert_eq!(

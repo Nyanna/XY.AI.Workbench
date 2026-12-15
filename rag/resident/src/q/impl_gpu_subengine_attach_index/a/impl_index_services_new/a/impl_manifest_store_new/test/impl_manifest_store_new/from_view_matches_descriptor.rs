@@ -1,5 +1,5 @@
 use crate::a::addr::Addr;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::descriptor::Descriptor;
 use crate::a::generation::Generation;
 use crate::i::manifest::Manifest;
@@ -23,7 +23,7 @@ fn from_view_matches_descriptor() {
         2,
         SlotClass::C32,
         4,
-        DType::F32,
+        DTypeD::F32,
         Generation(5),
         )
         .unwrap();

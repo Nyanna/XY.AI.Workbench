@@ -1,6 +1,6 @@
 use crate::c::capability_set::CapabilitySet;
 use crate::b::compute_path::ComputePath;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::device_kind::DeviceKind;
 use crate::b::fp16_first_policy::Fp16FirstPolicy;
@@ -33,13 +33,13 @@ impl PathPolicy for Fp16FirstPolicy {
             return None;
         }
         let kernel = self.kernel_names.get(&req.kind())?.clone();
-        let half = self.default_dtype == DType::F16
+        let half = self.default_dtype == DTypeD::F16
             && caps.contains(&operands(), &fp16())
             && !demands_fp32_only(req);
         let dtype = if half {
-            DType::F16
+            DTypeD::F16
         } else if caps.contains(&operands(), &fp32()) {
-            DType::F32
+            DTypeD::F32
         } else {
             return None;
         };

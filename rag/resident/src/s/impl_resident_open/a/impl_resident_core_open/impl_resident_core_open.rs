@@ -4,7 +4,7 @@ use crate::g::chain_input::ChainInput;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::cpu_deps::CpuDeps;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::cpu_setup::CpuSetup;
 use crate::e::cuda_backend::CudaBackend;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::device_counters::DeviceCounters;
 use crate::a::device_selection::DeviceSelection;
 use crate::o::engine::Engine;

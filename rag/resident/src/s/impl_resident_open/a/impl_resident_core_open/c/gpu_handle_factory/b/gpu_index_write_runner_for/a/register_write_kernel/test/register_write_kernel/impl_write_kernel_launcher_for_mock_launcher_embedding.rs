@@ -1,5 +1,5 @@
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::call_embedding::CallEmbedding;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::a::kernel_function::KernelFunction;
 use crate::b::kernel_key::KernelKey;

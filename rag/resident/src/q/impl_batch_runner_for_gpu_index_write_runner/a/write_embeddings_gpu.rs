@@ -1,7 +1,7 @@
 use crate::a::access_error::AccessError;
 use crate::a::adapter_error::AdapterError;
 use crate::a::addr::Addr;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::event::Event;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::e::gpu_write_ticket::GpuWriteTicket;
@@ -50,7 +50,7 @@ pub(crate) fn write_embeddings_gpu(
     lane: &Lane,
     result: &LibTensor,
     norm: &PoolNorm,
-    out_dtype: DType,
+    out_dtype: DTypeD,
     slot: &Reservation,
 ) -> Result<GpuWriteTicket, OutputError> {
     if !is_supported_output(out_dtype) {
@@ -60,7 +60,7 @@ pub(crate) fn write_embeddings_gpu(
         return Err(OutputError::PoolNorm(ZeroDimension));
     }
     match result.dtype() {
-        Ok(DType::F32) => {}
+        Ok(DTypeD::F32) => {}
         Ok(other) => {
             return Err(
                 InvalidResult(format!("result dtype {other:?} is not F32")),
@@ -103,7 +103,7 @@ pub(crate) fn write_embeddings_gpu(
     let kernel = register
         .request(
             WRITE_KERNEL_NAME,
-            DType::F32,
+            DTypeD::F32,
             Variant {
                 dim: Some(dim),
                 tile: None,

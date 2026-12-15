@@ -9,12 +9,12 @@ use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::ca
 use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::gpu_policy::gpuPolicy;
 use crate::c::int8_dp4a::int8_dp4a;
 use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::policy::policy;
-use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::scorer::scorer;
+use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::scorer::scorerScorer;
 use crate::c::scoring_fn::scoring;
 
 #[test]
 fn without_any_float_operand_there_is_no_path() {
-    assert!(policy().select(&scorer(), &CapabilitySet::new(), gpuPolicy()).is_none());
+    assert!(policy().select(&scorerScorer(), &CapabilitySet::new(), gpuPolicy()).is_none());
     let int8 = capsPolicy(&[(scoring(), int8_dp4a())]);
-    assert!(policy().select(&scorer(), &int8, gpuPolicy()).is_none());
+    assert!(policy().select(&scorerScorer(), &int8, gpuPolicy()).is_none());
 }

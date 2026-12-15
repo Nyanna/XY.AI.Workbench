@@ -1,5 +1,5 @@
 use crate::a::arch_level::ArchLevel;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::kernel_source::KernelSource;
 use crate::a::write_kernel_name::WRITE_KERNEL_NAME;
 use std::option::Option::None;
@@ -89,7 +89,7 @@ extern "C" __global__ void embedding_write(EmbeddingWriteParams p) {
 }
 "#;
 
-pub(crate) const WRITE_KERNEL_DTYPES: &[DType] = &[DType::F32];
+pub(crate) const WRITE_KERNEL_DTYPES: &[DTypeD] = &[DTypeD::F32];
 
 pub(crate) const WRITE_KERNEL_ENTRY: &str = "embedding_write";
 

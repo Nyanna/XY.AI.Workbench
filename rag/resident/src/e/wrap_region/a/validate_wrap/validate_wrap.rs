@@ -1,6 +1,6 @@
 use crate::a::adapter_error::AdapterError;
-use crate::a::d_type::DType;
-use crate::b::layout::Layout;
+use crate::a::d_type::DTypeD;
+use crate::b::layout::LayoutLayout;
 use crate::b::region_handle::RegionHandle;
 use crate::e::wrap_region::a::validate_wrap::a::elems_to_bytes::elems_to_bytes;
 use std::iter::Iterator;
@@ -17,7 +17,7 @@ pub(crate) fn validate_wrap(
     block_len: u64,
     base_addr: u64,
     region: &RegionHandle,
-    layout: &Layout,
+    layout: &LayoutLayout,
 ) -> Result<(), AdapterError> {
     let offset = region.offset();
     let len = region.len();
@@ -54,7 +54,7 @@ pub(crate) fn validate_wrap(
     Ok(())
 }
 
-pub(crate) fn checked_elem_count(layout: &Layout) -> Result<u64, AdapterError> {
+pub(crate) fn checked_elem_count(layout: &LayoutLayout) -> Result<u64, AdapterError> {
     if layout.shape().contains(&0) {
         return Ok(0);
     }

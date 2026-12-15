@@ -1,6 +1,6 @@
-use crate::b::pin::Pin;
+use crate::b::pin::PinPin;
 
-impl<R> Pin<R> {
+impl<R> PinPin<R> {
     pub(crate) fn region(&self) -> &R {
         self.region.as_ref().expect("region present until drop")
     }

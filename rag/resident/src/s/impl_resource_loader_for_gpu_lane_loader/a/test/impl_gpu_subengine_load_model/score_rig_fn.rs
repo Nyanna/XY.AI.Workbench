@@ -1,5 +1,5 @@
 use crate::a::chunk_meta::ChunkMeta;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::a::entry_id::EntryId;
 use crate::q::gpu_device_manager::GpuDeviceManager;
@@ -37,7 +37,7 @@ use crate::a::device_class::DeviceClass::Gpu;
 
 /// Index `docs` of `count` unit vectors stored as `dtype`, attached to GPU 0 with single-row
 /// slots.
-pub(crate) fn score_rig(tag: &str, count: usize, dtype: DType) -> ScoreRig {
+pub(crate) fn score_rig(tag: &str, count: usize, dtype: DTypeD) -> ScoreRig {
     let (manager, sub) = gpu_arena_subengine(false);
     let dir = scratch_dirScratchDir(tag);
     let descriptor = ModelDescriptor::e5_small_default(

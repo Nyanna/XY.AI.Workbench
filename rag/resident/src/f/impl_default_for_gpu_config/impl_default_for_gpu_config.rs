@@ -1,7 +1,7 @@
 use crate::b::arena_capacities::ArenaCapacities;
 use crate::d::capability_config::CapabilityConfig;
 use crate::f::impl_default_for_gpu_config::a::default_headroom::DEFAULT_HEADROOM;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::e::gpu_config::GpuConfig;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::b::lifecycle_error::LifecycleError;
@@ -23,7 +23,7 @@ impl Default for GpuConfig {
             lifecycle,
             ram_init_deadline: Duration::from_secs(30),
             vram_init_deadline: Duration::from_secs(300),
-            default_dtype: DType::F16,
+            default_dtype: DTypeD::F16,
             capability: CapabilityConfig::default(),
             worker_lanes: 2,
             lane_workspace_bytes: 0,

@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::slot_class::SlotClass;
 use std::clone::Clone;
 use std::cmp::Eq;
@@ -9,6 +9,6 @@ use std::marker::Copy;
 pub(crate) struct IndexSpec {
     pub(crate) class: SlotClass,
     pub(crate) dim: u32,
-    pub(crate) dtype: DType,
+    pub(crate) dtype: DTypeD,
     pub(crate) segment_bytes: u64,
 }

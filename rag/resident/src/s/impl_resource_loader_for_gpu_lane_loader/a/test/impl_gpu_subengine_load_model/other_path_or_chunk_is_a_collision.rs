@@ -1,5 +1,5 @@
 use crate::a::chunk_meta::ChunkMeta;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;
@@ -15,7 +15,7 @@ use std::result::Result::Err;
 
 #[test]
 fn other_path_or_chunk_is_a_collision() {
-    let index = ReferenceIndex::new(DType::F16);
+    let index = ReferenceIndex::new(DTypeD::F16);
     let stored = sample_meta();
     let meta = stored.encode();
     index

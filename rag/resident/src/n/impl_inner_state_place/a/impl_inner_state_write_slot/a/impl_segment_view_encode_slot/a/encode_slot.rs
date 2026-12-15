@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::mask_value::MASK_VALUE;
 use crate::a::slot_class::SlotClass;
 use crate::c::slot_error::SlotError;
@@ -17,12 +17,12 @@ use crate::c::slot_error::SlotError::ValueCountMismatch;
 pub(crate) fn encode_slot(
     class: SlotClass,
     dim: u32,
-    dtype: DType,
+    dtype: DTypeD,
     tokens: usize,
     values: &[f32],
 ) -> Result<Vec<u8>, SlotError> {
     let size = slot_size(class, dim, dtype)?;
-    if !matches!(dtype, DType::F32 | DType::F16 | DType::BF16) {
+    if !matches!(dtype, DTypeD::F32 | DTypeD::F16 | DTypeD::BF16) {
         return Err(UnsupportedDType {
             dtype,
         });
@@ -53,11 +53,11 @@ pub(crate) fn encode_slot(
     Ok(out)
 }
 
-pub(crate) fn push_element(out: &mut Vec<u8>, dtype: DType, value: f32) {
+pub(crate) fn push_element(out: &mut Vec<u8>, dtype: DTypeD, value: f32) {
     match dtype {
-        DType::F32 => out.extend_from_slice(&value.to_le_bytes()),
-        DType::F16 => out.extend_from_slice(&f32_to_f16_bitsFloat(value).to_le_bytes()),
-        DType::BF16 => out.extend_from_slice(&f32_to_bf16_bitsFloat(value).to_le_bytes()),
+        DTypeD::F32 => out.extend_from_slice(&value.to_le_bytes()),
+        DTypeD::F16 => out.extend_from_slice(&f32_to_f16_bitsFloat(value).to_le_bytes()),
+        DTypeD::BF16 => out.extend_from_slice(&f32_to_bf16_bitsFloat(value).to_le_bytes()),
         _ => unreachable!("dtype validated by caller"),
     }
 }

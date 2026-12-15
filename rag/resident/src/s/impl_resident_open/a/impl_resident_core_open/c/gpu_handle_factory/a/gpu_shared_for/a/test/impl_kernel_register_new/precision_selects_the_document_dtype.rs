@@ -1,6 +1,6 @@
 use crate::c::combination::Combination;
 use crate::c::combination_error::CombinationError;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::deviation_outcome::DeviationOutcome;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::fx_gpu::FxGpu;
 use crate::i::gpu_measurer::GpuMeasurer;
@@ -25,10 +25,10 @@ fn precision_selects_the_document_dtype() {
     assert!(
         matches!(fx.gpu.deviation(& fp16).unwrap(), DeviationOutcome::Measured { .. })
     );
-    assert!(fx.rigGpu.calls.lock().unwrap().iter().all(|c | c.0 == DType::F16));
+    assert!(fx.rigGpu.calls.lock().unwrap().iter().all(|c | c.0 == DTypeD::F16));
     fx.rigGpu.calls.lock().unwrap().clear();
     fx.gpu
         .time_probe(&comboGpu("2").with(operands(), fp32()).unwrap())
         .unwrap();
-    assert!(fx.rigGpu.calls.lock().unwrap().iter().all(|c | c.0 == DType::F32));
+    assert!(fx.rigGpu.calls.lock().unwrap().iter().all(|c | c.0 == DTypeD::F32));
 }

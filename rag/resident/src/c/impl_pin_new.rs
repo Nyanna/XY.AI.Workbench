@@ -1,4 +1,4 @@
-use crate::b::pin::Pin;
+use crate::b::pin::PinPin;
 use crate::a::pin_count::PinCount;
 use std::clone::Clone;
 use std::option::Option::None;
@@ -6,10 +6,10 @@ use std::option::Option::Some;
 use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::AcqRel;
 
-impl<R> Pin<R> {
-    pub(crate) fn new(region: R, count: &PinCount) -> Pin<R> {
+impl<R> PinPin<R> {
+    pub(crate) fn new(region: R, count: &PinCount) -> PinPin<R> {
         count.0.fetch_add(1, AcqRel);
-        Pin {
+        PinPin {
             region: Some(region),
             count: count.clone(),
             release_tx: None,

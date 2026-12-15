@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::entry_projection::EntryProjection;
 use crate::a::projection::Projection;
 use crate::a::projection_error::ProjectionError;

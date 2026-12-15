@@ -1,5 +1,5 @@
 use crate::a::access_error::AccessError;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::kernel_error::KernelError;
 use crate::c::lane_error::LaneError;
 use crate::d::output_error::OutputError;

@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::fused_io::FusedIo;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::a::to_lib_dtype::tests::mock_io::MockIo;
 use crate::b::region_handle::RegionHandle;
@@ -34,7 +34,7 @@ impl FusedIo for MockIo {
         &self,
         _q: &[&[f32]],
         _dim: usize,
-        _p: DType,
+        _p: DTypeD,
     ) -> Result<RegionHandle, String> {
         self.uploads.fetch_add(1, SeqCst);
         if self.fail_upload {

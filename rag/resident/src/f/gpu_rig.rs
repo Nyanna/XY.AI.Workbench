@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::event::Event;
 use crate::a::kernel_params::KernelParams;
 use crate::e::lane::Lane;
@@ -16,7 +16,7 @@ pub(crate) trait GpuRig: Send + Sync {
     /// `slots`, and an output of `n_queries * slots.len()` floats (index `q * slots.len() + s`).
     fn kernel_params(
         &self,
-        dtype: DType,
+        dtype: DTypeD,
         n_queries: usize,
         slots: Range<u32>,
     ) -> Result<KernelParams, String>;

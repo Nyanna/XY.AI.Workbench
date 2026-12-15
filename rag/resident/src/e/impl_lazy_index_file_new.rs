@@ -3,7 +3,7 @@ use crate::c::format_decoder::FormatDecoder;
 use crate::d::lazy_index_file::LazyIndexFile;
 use crate::c::loaded_index::LoadedIndex;
 use crate::a::open_error::OpenError;
-use crate::a::open_options::OpenOptions;
+use crate::a::open_options::OpenOptionsOpen;
 use std::convert::Into;
 use std::default::Default;
 use std::path::PathBuf;
@@ -14,7 +14,7 @@ impl LazyIndexFile {
     pub(crate) fn new(
         path: impl Into<PathBuf>,
         decoder: Arc<dyn FormatDecoder>,
-        options: OpenOptions,
+        options: OpenOptionsOpen,
     ) -> Self {
         LazyIndexFile {
             path: path.into(),

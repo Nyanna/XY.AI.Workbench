@@ -9,7 +9,7 @@ use std::option::Option;
 use std::sync::Arc;
 
 /// A published segment.
-pub(crate) struct Record {
+pub(crate) struct RecordRecord {
     pub(crate) id: SegmentId,
     pub(crate) segment: Segment,
     pub(crate) view: SegmentView,

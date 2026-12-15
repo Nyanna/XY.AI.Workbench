@@ -1,5 +1,5 @@
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::call_gpu::CallGpu;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::event::Event;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_gpu::FixtureGpu;
 use crate::d::gpu_kernel_error::GpuKernelError;
@@ -21,6 +21,6 @@ fn empty_batch_needs_no_segments() {
         segment_count: 0,
         ..params(4, 4)
     };
-    f.kernels.dense_dot(&mut lane, DType::F32, &p, 0).unwrap();
+    f.kernels.dense_dot(&mut lane, DTypeD::F32, &p, 0).unwrap();
     assert_eq!(f.launcher.calls.lock().unwrap() [0].cfg.grid, 1);
 }

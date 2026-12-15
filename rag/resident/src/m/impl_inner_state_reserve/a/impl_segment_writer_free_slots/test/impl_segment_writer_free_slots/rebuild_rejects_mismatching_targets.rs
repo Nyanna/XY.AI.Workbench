@@ -1,5 +1,5 @@
 use crate::a::addr::Addr;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::reservation::Reservation;
 use crate::c::segment_view::SegmentView;
 use crate::f::segment_writer::SegmentWriter;
@@ -18,9 +18,9 @@ fn rebuild_rejects_mismatching_targets() {
     insert(&w, 1, 1);
     insert(&w, 2, 1);
     let bad = [
-        view_with(4, SlotClass::C64, 4, DType::F32),
-        view_with(4, SlotClass::C32, 8, DType::F32),
-        view_with(4, SlotClass::C32, 4, DType::F16),
+        view_with(4, SlotClass::C64, 4, DTypeD::F32),
+        view_with(4, SlotClass::C32, 8, DTypeD::F32),
+        view_with(4, SlotClass::C32, 4, DTypeD::F16),
         viewSegment(1),
     ];
     for v in bad {

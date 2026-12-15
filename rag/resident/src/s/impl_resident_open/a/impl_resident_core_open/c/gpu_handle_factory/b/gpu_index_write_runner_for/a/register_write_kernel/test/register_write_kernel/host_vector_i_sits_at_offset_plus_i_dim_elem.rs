@@ -1,5 +1,5 @@
 use crate::c::access_region::AccessRegion;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::tests::fixture_or_skip::a::bytes::a::mem_backend_embedding::MemBackendEmbedding;
 use crate::a::normalization::Normalization;
 use crate::d::output_error::OutputError;
@@ -21,10 +21,10 @@ fn host_vector_i_sits_at_offset_plus_i_dim_elem() {
     let (r, b) = mem(128);
     let mut v: Vec<f32> = (0..15).map(|i| i as f32 + 1.0).collect();
     let src = v.clone();
-    write_embeddings(&r, 10, &mut v, &pnEmbedding(None, 5), DType::F16).unwrap();
+    write_embeddings(&r, 10, &mut v, &pnEmbedding(None, 5), DTypeD::F16).unwrap();
     let d = bytes(&b);
     for i in 0..3 {
-        let want = encode_f32_slice(&src[i * 5..i * 5 + 5], DType::F16).unwrap();
+        let want = encode_f32_slice(&src[i * 5..i * 5 + 5], DTypeD::F16).unwrap();
         let at = 10 + i * 5 * 2;
         assert_eq!(& d[at..at + 10], & want[..]);
     }

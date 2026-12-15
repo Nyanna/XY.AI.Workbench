@@ -2,7 +2,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::capturing_compiler::CapturingCompiler;
 use crate::b::compile_request::CompileRequest;
 use crate::a::compute_capability::ComputeCapability;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::d::event::Event;
 use crate::d::gpu_kernel_error::GpuKernelError;
@@ -48,7 +48,7 @@ fn unregistered_source_maps_to_kernel_error() {
     let kernels = GpuKernels::<8>::new(register, launcher.clone());
     let mut lane = laneGpu();
     let err = kernels
-        .fused_max_sim(&mut lane, DType::F32, &params(0, 2), 0)
+        .fused_max_sim(&mut lane, DTypeD::F32, &params(0, 2), 0)
         .unwrap_err();
     assert_eq!(
         err, GpuKernelError::Kernel(KernelError::UnknownKernel("fused_maxsim"

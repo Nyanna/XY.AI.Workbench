@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::gpu_run::GpuRun;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::lcg_embedding::LcgEmbedding;
 use crate::a::normalization::Normalization;
@@ -38,7 +38,7 @@ fn kernel_normalization_matches_the_host_on_the_device() {
     let norm = pnEmbedding(Normalization::L2, dim);
     let mut host = input.clone();
     norm.normalize(&mut host).unwrap();
-    for dtype in [DType::F32, DType::F16, DType::BF16] {
+    for dtype in [DTypeD::F32, DTypeD::F16, DTypeD::BF16] {
         let Some(out) = run.run(&input, true, dtype) else { break };
         let es = dtype.size_in_bytes();
         let body = &out[3..3 + n * dim * es];
@@ -46,8 +46,8 @@ fn kernel_normalization_matches_the_host_on_the_device() {
         for (i, h) in host.iter().enumerate() {
             let c = &body[i * es..i * es + es];
             let got = match dtype {
-                DType::F32 => f32::from_le_bytes(c.try_into().unwrap()),
-                DType::F16 => f16_to_f32Embedding(u16::from_le_bytes(c.try_into().unwrap())),
+                DTypeD::F32 => f32::from_le_bytes(c.try_into().unwrap()),
+                DTypeD::F16 => f16_to_f32Embedding(u16::from_le_bytes(c.try_into().unwrap())),
                 _ => bf16_to_f32Embedding(u16::from_le_bytes(c.try_into().unwrap())),
             };
             if h.is_nan() {
@@ -55,8 +55,8 @@ fn kernel_normalization_matches_the_host_on_the_device() {
                 continue;
             }
             let tol = match dtype {
-                DType::F32 => 1e-6,
-                DType::F16 => 2e-3,
+                DTypeD::F32 => 1e-6,
+                DTypeD::F16 => 2e-3,
                 _ => 1.6e-2,
             };
             assert!(

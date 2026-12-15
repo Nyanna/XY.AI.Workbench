@@ -1,12 +1,12 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 
-pub(crate) fn dtype_name(dtype: DType) -> &'static str {
+pub(crate) fn dtype_name(dtype: DTypeD) -> &'static str {
     match dtype {
-        DType::F32 => "f32",
-        DType::F16 => "f16",
-        DType::BF16 => "bf16",
-        DType::U8 => "u8",
-        DType::U32 => "u32",
-        DType::I64 => "i64",
+        DTypeD::F32 => "f32",
+        DTypeD::F16 => "f16",
+        DTypeD::BF16 => "bf16",
+        DTypeD::U8 => "u8",
+        DTypeD::U32 => "u32",
+        DTypeD::I64 => "i64",
     }
 }

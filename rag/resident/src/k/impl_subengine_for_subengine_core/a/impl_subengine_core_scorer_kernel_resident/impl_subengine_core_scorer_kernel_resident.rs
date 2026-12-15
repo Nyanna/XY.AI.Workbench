@@ -1,5 +1,5 @@
 use crate::b::compute_path::ComputePath;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::execution_environment::ExecutionEnvironment;
 use crate::e::kernel_provider::KernelProvider;
 use crate::a::resource_kind::ResourceKind;

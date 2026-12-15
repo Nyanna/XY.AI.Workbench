@@ -3,7 +3,7 @@ use crate::a::calibration_error::CalibrationError;
 use crate::f::calibration_report::CalibrationReport;
 use crate::c::cpu_error::CpuError;
 use crate::j::cpu_subengine::CpuSubengine;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::job_error::JobError;
 use crate::d::job_future::JobFuture;
 use crate::c::model_descriptor::ModelDescriptor;
@@ -27,7 +27,7 @@ fn calibration_runs_on_the_low_priority_pool_and_does_not_block() {
     let sub = sub();
     let gate = Arc::new((Mutex::new(false), Condvar::new()));
     let backend = ProbeBackend::new(Some(Arc::clone(&gate)), false);
-    let descriptor = Arc::new(ModelDescriptor::e5_small_repo_default(DType::F32));
+    let descriptor = Arc::new(ModelDescriptor::e5_small_repo_default(DTypeD::F32));
     let started = Instant::now();
     let future = sub
         .calibrate(Arc::clone(&descriptor), backend.clone(), quick_calibration())

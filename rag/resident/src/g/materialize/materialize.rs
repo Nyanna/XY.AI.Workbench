@@ -2,7 +2,7 @@ use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::e::device_result::DeviceResult;
 use crate::a::host_buffer::HostBuffer;
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use crate::g::materialize::a::materialization::Materialization;
 use crate::c::materialize_error::MaterializeError;
 use crate::f::materialized::Materialized;

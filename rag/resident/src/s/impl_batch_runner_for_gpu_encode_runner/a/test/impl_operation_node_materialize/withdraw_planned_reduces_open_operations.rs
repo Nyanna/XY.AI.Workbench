@@ -1,4 +1,4 @@
-use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::context_type::Context;
+use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::context_type::ContextContext;
 use crate::d::queue::Queue;
 use crate::b::task_context::TaskContext;
 use crate::a::task_id::TaskId;
@@ -10,7 +10,7 @@ use std::sync::Arc;
 #[test]
 fn withdraw_planned_reduces_open_operations() {
     let (queue, _tickets) = filled_queue();
-    let context: Arc<Context> = TaskContext::new(TaskId(1), 0, 4);
+    let context: Arc<ContextContext> = TaskContext::new(TaskId(1), 0, 4);
     assert_eq!(withdraw_planned(& queue, | m | * m == 1, & context), 3);
     assert_eq!(context.open_operations(), 1);
     assert_eq!(queue.len(), 2);

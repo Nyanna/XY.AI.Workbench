@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::encoder::Encoder;
 use crate::a::encoder_error::EncoderError;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::hidden_encoder::HIDDENEncoder;
@@ -25,7 +25,7 @@ use crate::a::pooling::Pooling::PerToken;
 #[test]
 fn new_validates_arguments() {
     let (_d, model) = load_model();
-    for dt in [DType::U8, DType::U32, DType::I64] {
+    for dt in [DTypeD::U8, DTypeD::U32, DTypeD::I64] {
         let r = Encoder::new(model.clone(), None, Mean, Normalization::L2, dt);
         assert!(matches!(r, Err(EncoderError::Incompatible { .. })));
     }
@@ -45,25 +45,25 @@ fn new_validates_arguments() {
         Some(bad),
         Mean,
         Normalization::L2,
-        DType::F32,
+        DTypeD::F32,
     );
     assert!(matches!(r, Err(EncoderError::Incompatible { .. })));
     let e = Encoder::new(
-            model.clone(),
-            None,
-            Mean,
-            Normalization::L2,
-            DType::F16,
+        model.clone(),
+        None,
+        Mean,
+        Normalization::L2,
+        DTypeD::F16,
         )
         .unwrap();
     assert_eq!(e.output_dim(), HIDDENEncoder);
-    assert_eq!(e.storage_dtype(), DType::F16);
+    assert_eq!(e.storage_dtype(), DTypeD::F16);
     let p = Encoder::new(
-            model,
-            Some(projection()),
-            PerToken,
-            Normalization::None,
-            DType::BF16,
+        model,
+        Some(projection()),
+        PerToken,
+        Normalization::None,
+        DTypeD::BF16,
         )
         .unwrap();
     assert_eq!(p.output_dim(), OUT);

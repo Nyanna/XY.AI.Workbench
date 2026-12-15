@@ -1,6 +1,6 @@
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::output_error::OutputError;
 use crate::b::pool_norm::PoolNorm;
 use crate::a::pool_norm_error::PoolNormError;
@@ -19,7 +19,7 @@ pub(crate) fn write_embeddings(
     offset_bytes: usize,
     vectors: &mut [f32],
     norm: &PoolNorm,
-    out_dtype: DType,
+    out_dtype: DTypeD,
 ) -> Result<WriteReport, OutputError> {
     if !is_supported_output(out_dtype) {
         return Err(Incompatible(out_dtype));

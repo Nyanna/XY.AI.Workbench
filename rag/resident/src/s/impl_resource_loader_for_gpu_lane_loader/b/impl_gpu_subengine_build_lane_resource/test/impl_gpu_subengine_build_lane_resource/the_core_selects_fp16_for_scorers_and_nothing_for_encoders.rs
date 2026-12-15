@@ -1,5 +1,5 @@
 use crate::b::compute_path::ComputePath;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::execution_environment::ExecutionEnvironment;
 use crate::p::gpu_subengine::GpuSubengine;
 use crate::a::lane_kind::LaneKind;
@@ -20,7 +20,7 @@ fn the_core_selects_fp16_for_scorers_and_nothing_for_encoders() {
     let backend = MockBackendFixture::single();
     let sub = subengine(&backend);
     let path = sub.core().select_path(&scorer_req()).unwrap();
-    assert_eq!(path.dtype, DType::F16);
+    assert_eq!(path.dtype, DTypeD::F16);
     assert_eq!(path.kernel, "score_dot");
     assert_eq!(path.lane, LaneKind::Query);
     let encoder = ResourceRequirements::new(

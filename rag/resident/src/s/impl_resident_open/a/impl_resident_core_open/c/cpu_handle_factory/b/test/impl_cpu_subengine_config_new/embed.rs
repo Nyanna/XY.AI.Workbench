@@ -2,7 +2,7 @@ use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::encoder::Encoder;
 use crate::d::lease_resource::LeaseResource;
 use crate::d::loaded_encoder::LoadedEncoder;
@@ -37,12 +37,12 @@ pub(crate) fn embed(ctx: &CpuContext<'_>, model: &ModelId, texts: &[&str]) -> Ve
         }
     }
     let rows = texts.len();
-    let input = tensorCpu(&[2, rows, seq], DType::U32);
+    let input = tensorCpu(&[2, rows, seq], DTypeD::U32);
     let bytes: Vec<u8> = ids.iter().chain(&mask).flat_map(|v| v.to_le_bytes()).collect();
     input.region().write(0, &bytes).unwrap();
     let encoder = ctx.encoder(model).unwrap();
     let dimension = encoder.handle().encoder().output_dim();
-    let output = tensorCpu(&[rows, dimension], DType::F16);
+    let output = tensorCpu(&[rows, dimension], DTypeD::F16);
     encoder.release(Instant::now());
     ctx.encode(model, &input, &output, rows, seq).unwrap();
     let mut raw = vec![0u8; rows * dimension * 2];

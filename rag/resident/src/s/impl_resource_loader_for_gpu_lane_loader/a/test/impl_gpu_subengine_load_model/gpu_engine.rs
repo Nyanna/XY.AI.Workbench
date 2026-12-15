@@ -3,7 +3,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::cpu_subengine_n
 use crate::g::chain_input::ChainInput;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::cpu_deps::CpuDeps;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::cpu_setup::CpuSetup;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::device_counters::DeviceCounters;
 use crate::o::engine::Engine;
 use crate::q::engine_builder::EngineBuilder;

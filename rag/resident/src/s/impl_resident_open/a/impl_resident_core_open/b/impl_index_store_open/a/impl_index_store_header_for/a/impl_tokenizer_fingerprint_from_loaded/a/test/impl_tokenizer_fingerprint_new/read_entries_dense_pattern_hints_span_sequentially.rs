@@ -1,4 +1,4 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::b::byte_range::ByteRange;
 use crate::a::entry_id::EntryId;
 use crate::g::index_residency::IndexResidency;
@@ -26,6 +26,6 @@ async fn read_entries_dense_pattern_hints_span_sequentially() {
         (EntryId(1), Some(br(1, 1, 0, 10))),
     ];
     m.read_entries(&entries).await.unwrap();
-    assert_eq!(advisor.calls(), vec![(0, 20, Advice::Sequential)]);
+    assert_eq!(advisor.calls(), vec![(0, 20, AdviceAdvice::Sequential)]);
     assert_eq!(m.mark_idle_cold(Instant::now()), 1);
 }

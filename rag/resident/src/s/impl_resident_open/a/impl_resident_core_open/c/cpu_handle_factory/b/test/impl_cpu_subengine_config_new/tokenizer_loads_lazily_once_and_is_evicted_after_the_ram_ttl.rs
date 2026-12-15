@@ -1,7 +1,7 @@
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::j::cpu_subengine::CpuSubengine;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::e::lane::Lane;
 use crate::d::lease_resource::LeaseResource;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
@@ -33,7 +33,7 @@ fn tokenizer_loads_lazily_once_and_is_evicted_after_the_ram_ttl() {
     let Some(dir) = e5_dir() else { return };
     let sub = sub();
     let model = ModelId::new("e5");
-    let mut model_setup = setupCpu(ModelDescriptor::e5_small_default(&dir, DType::F16));
+    let mut model_setup = setupCpu(ModelDescriptor::e5_small_default(&dir, DTypeD::F16));
     model_setup.normalization = NormalizationParams {
         lowercase: true,
         ..NormalizationParams::default()

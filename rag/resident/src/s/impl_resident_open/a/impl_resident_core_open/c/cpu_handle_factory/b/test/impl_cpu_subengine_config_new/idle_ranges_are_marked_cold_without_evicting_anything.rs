@@ -1,4 +1,4 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::b::byte_range::ByteRange;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::counting_advisor::CountingAdvisor;
 use crate::c::cpu_error::CpuError;
@@ -26,7 +26,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 use std::time::Instant;
 use std::vec::Vec;
-use crate::a::advice::Advice::Cold;
+use crate::a::advice::AdviceAdvice::Cold;
 
 #[test]
 fn idle_ranges_are_marked_cold_without_evicting_anything() {

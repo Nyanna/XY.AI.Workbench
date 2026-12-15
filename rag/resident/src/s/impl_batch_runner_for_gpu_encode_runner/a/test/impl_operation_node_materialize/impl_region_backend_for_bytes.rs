@@ -1,12 +1,12 @@
 use crate::a::access_error::AccessError;
-use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::bytes_struct::Bytes;
+use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::bytes_struct::BytesBytes;
 use crate::b::region_backend::RegionBackend;
 use std::ops::Index;
 use std::ops::IndexMut;
 use std::result::Result::Ok;
 use std::result::Result;
 
-impl RegionBackend for Bytes {
+impl RegionBackend for BytesBytes {
     fn len(&self) -> usize {
         self.0.lock().unwrap().len()
     }

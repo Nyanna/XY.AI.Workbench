@@ -1,6 +1,6 @@
 use crate::g::allocator_set::AllocatorSet;
 use crate::b::arena_capacities::ArenaCapacities;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::i::eviction::Eviction;
 use crate::e::gpu_config::GpuConfig;
 use crate::b::gpu_device_info::GpuDeviceInfo;

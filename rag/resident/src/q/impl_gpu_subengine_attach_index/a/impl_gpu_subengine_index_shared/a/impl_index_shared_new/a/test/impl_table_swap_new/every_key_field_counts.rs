@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::lane_kind::LaneKind;
 use crate::c::launch_key::LaunchKey;
 use crate::a::variant::Variant;
@@ -16,7 +16,7 @@ fn every_key_field_counts() {
     other.operation = "other".to_string();
     assert_ne!(base, other);
     let mut other = base.clone();
-    other.dtype = DType::F16;
+    other.dtype = DTypeD::F16;
     assert_ne!(base, other);
     let mut other = base.clone();
     other.variant = Variant {

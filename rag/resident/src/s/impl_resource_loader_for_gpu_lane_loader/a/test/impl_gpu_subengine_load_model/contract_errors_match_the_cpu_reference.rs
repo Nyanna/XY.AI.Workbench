@@ -1,6 +1,6 @@
 use crate::f::batch_runner::BatchRunner;
 use crate::e::cuda_backend::CudaBackend;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
 use crate::a::device_kind::DeviceKind;
@@ -35,7 +35,7 @@ use std::fs::remove_dir_all;
 
 #[test]
 fn contract_errors_match_the_cpu_reference() {
-    let rig = score_rig("gpu-score-contract", 5, DType::F16);
+    let rig = score_rig("gpu-score-contract", 5, DTypeD::F16);
     let (_backend, mut lane) = gpu_laneGpuLane();
     for case in 0..5 {
         let (step, task) = broken(case, 1);

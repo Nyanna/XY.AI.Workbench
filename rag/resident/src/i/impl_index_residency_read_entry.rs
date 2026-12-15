@@ -1,4 +1,4 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::a::blocking_error::BlockingError;
 use crate::b::byte_range::ByteRange;
 use crate::a::entry_id::EntryId;
@@ -14,7 +14,7 @@ use std::convert::From;
 use std::option::Option::Some;
 use std::option::Option;
 use std::result::Result;
-use crate::a::advice::Advice::WillNeed;
+use crate::a::advice::AdviceAdvice::WillNeed;
 
 impl IndexResidency {
     /// Reads a single entry; `hint` is the entry's hint range, if known.

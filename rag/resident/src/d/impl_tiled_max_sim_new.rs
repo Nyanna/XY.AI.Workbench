@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::device_kind::DeviceKind;
 use crate::c::max_sim_error::MaxSimError;
@@ -17,7 +17,7 @@ use crate::c::max_sim_error::MaxSimError::Unavailable;
 impl TiledMaxSim {
     pub(crate) fn new(
         device: DeviceHandle,
-        precision: DType,
+        precision: DTypeD,
         tile_size: usize,
         open: &dyn Fn(DeviceHandle) -> Result<Arc<dyn TileOps>, String>,
     ) -> Result<TiledMaxSim, MaxSimError> {

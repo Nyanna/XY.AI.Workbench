@@ -1,5 +1,5 @@
 use crate::c::capability_set::CapabilitySet;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::embedding_mode::EmbeddingMode;
 use crate::a::execution_environment::ExecutionEnvironment;
 use crate::b::expand_error_expander::ExpandErrorExpander;
@@ -49,7 +49,7 @@ fn cross_encoder_chain() {
     assert_eq!(inf.resource().environment(), ExecutionEnvironment::Any);
     assert!(inf.resource().index().is_none());
     assert_eq!(inf.config().scorer.as_deref(), Some("minilm"));
-    assert_eq!(inf.config().dtype, Some(DType::F16));
+    assert_eq!(inf.config().dtype, Some(DTypeD::F16));
     let sim = &ops[2];
     assert_eq!(sim.resource().kind(), ResourceKind::CrossEncoder);
     assert_eq!(sim.resource().index(), Some(& index));

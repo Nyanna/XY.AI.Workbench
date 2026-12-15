@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::metric::Metric;
 use crate::a::precision_error::PrecisionError;
 use crate::a::score_transform::ScoreTransform;
@@ -11,7 +11,7 @@ use std::result::Result;
 
 pub(crate) fn planScoring(
     scoring: Scoring,
-    dtype: DType,
+    dtype: DTypeD,
 ) -> Result<ScoringPlan, PrecisionError> {
     let dtype = dtype_for(dtype)?;
     let (metric, transform) = metric_for(scoring);

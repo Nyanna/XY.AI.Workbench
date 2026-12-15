@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::lane_kind::LaneKind;
 use crate::b::region_handle::RegionHandle;
 use crate::a::shape_class::ShapeClass;
@@ -14,7 +14,7 @@ pub(crate) struct LaunchKey {
     pub(crate) operation: String,
     pub(crate) shape: ShapeClass,
     pub(crate) regions: Vec<RegionHandle>,
-    pub(crate) dtype: DType,
+    pub(crate) dtype: DTypeD,
     pub(crate) variant: Variant,
     pub(crate) lane_class: LaneKind,
 }

@@ -1,6 +1,6 @@
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 
-impl Layout {
+impl LayoutLayout {
     pub(crate) fn shape(&self) -> &[usize] {
         &self.shape
     }

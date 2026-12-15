@@ -5,7 +5,7 @@ use crate::a::code_kind::CodeKind;
 use crate::b::compile_request::CompileRequest;
 use crate::a::compiler_error::CompilerError;
 use crate::a::compute_capability::ComputeCapability;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::a::kernel_error::KernelError;
 use crate::b::kernel_key::KernelKey;
@@ -115,14 +115,14 @@ pub(crate) fn file_name(key: &KernelKey) -> String {
     s
 }
 
-pub(crate) fn prelude(dtype: DType, variant: Variant) -> String {
+pub(crate) fn prelude(dtype: DTypeD, variant: Variant) -> String {
     let (include, ty, load) = match dtype {
-        DType::F32 => ("", "float", "p[i]"),
-        DType::F16 => ("#include <cuda_fp16.h>\n", "__half", "__half2float(p[i])"),
-        DType::U8 => ("", "unsigned char", "(float)p[i]"),
-        DType::U32 => ("", "unsigned int", "(float)p[i]"),
-        DType::I64 => ("", "long long", "(float)p[i]"),
-        DType::BF16 => ("", "float", "p[i]"),
+        DTypeD::F32 => ("", "float", "p[i]"),
+        DTypeD::F16 => ("#include <cuda_fp16.h>\n", "__half", "__half2float(p[i])"),
+        DTypeD::U8 => ("", "unsigned char", "(float)p[i]"),
+        DTypeD::U32 => ("", "unsigned int", "(float)p[i]"),
+        DTypeD::I64 => ("", "long long", "(float)p[i]"),
+        DTypeD::BF16 => ("", "float", "p[i]"),
     };
     let mut s = String::new();
     s.push_str(include);

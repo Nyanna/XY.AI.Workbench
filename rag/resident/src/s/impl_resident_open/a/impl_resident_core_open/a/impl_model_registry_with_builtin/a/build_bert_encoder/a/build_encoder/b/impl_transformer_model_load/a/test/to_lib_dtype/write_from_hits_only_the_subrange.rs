@@ -1,8 +1,8 @@
 use crate::a::adapter_error::AdapterError;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_block::DeviceBlock;
 use crate::tests::fixture_or_skip::a::fixture_library_fn::a::fixture_library::FixtureLibrary;
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use crate::a::lib_tensor::LibTensor;
 use crate::b::region_handle::RegionHandle;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::a::to_lib_dtype::tests::f32_bytes_library::f32_bytesLibrary;
@@ -19,7 +19,7 @@ use std::ops::Index;
         let Some(fx) = fixtureLibrary(&bytes) else {
             return;
         };
-        let layout = Layout::contiguous(&[2, 3], DType::F32);
+        let layout = LayoutLayout::contiguous(&[2, 3], DTypeD::F32);
         let w = unsafe { wrap_region(&fx.block, &regionLibrary(16, 24), &layout) }.unwrap();
         let new = vec![100.0f32, 101.0, 102.0, 103.0, 104.0, 105.0];
         w.write_from(&fx.tensor(new.clone(), &[2, 3])).unwrap();

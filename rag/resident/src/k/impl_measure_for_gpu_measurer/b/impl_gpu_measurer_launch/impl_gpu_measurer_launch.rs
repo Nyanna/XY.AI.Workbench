@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
 use crate::d::gpu_kernel_error::GpuKernelError;
@@ -25,7 +25,7 @@ impl<const DIM: usize> GpuMeasurer<DIM> {
     pub(crate) fn launch(
         &self,
         st: &mut GpuStateGpu,
-        dtype: DType,
+        dtype: DTypeD,
         params: &KernelParams,
         timed: bool,
     ) -> Result<f64, MeasureError> {

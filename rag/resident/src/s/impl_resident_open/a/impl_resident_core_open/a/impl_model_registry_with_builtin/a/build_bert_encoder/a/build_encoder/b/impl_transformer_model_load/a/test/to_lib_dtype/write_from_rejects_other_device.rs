@@ -1,8 +1,8 @@
 use crate::a::adapter_error::AdapterError;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_block::DeviceBlock;
 use crate::tests::fixture_or_skip::a::fixture_library_fn::a::fixture_library::FixtureLibrary;
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use crate::a::lib_tensor::LibTensor;
 use crate::b::region_handle::RegionHandle;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::a::to_lib_dtype::tests::cpu_f32::cpu_f32;
@@ -18,7 +18,7 @@ use std::result::Result::Err;
         let Some(fx) = fixtureLibrary(&bytes) else {
             return;
         };
-        let layout = Layout::contiguous(&[2], DType::F32);
+        let layout = LayoutLayout::contiguous(&[2], DTypeD::F32);
         let w = unsafe { wrap_region(&fx.block, &regionLibrary(0, 8), &layout) }.unwrap();
         let host = cpu_f32(vec![1.0, 2.0], &[2]);
         assert!(matches!(w.write_from(& host), Err(AdapterError::Mismatch(_))));

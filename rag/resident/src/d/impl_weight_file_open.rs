@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::layout_error::LayoutError;
 use crate::a::raw_entry::RawEntry;
 use crate::b::raw_header::RawHeader;
@@ -54,7 +54,7 @@ impl WeightFile {
         let mut infos = Vec::with_capacity(raw.0.len());
         for (name, e) in raw.0 {
             let source = format!("{}:{}", path.display(), name);
-            let dtype = DType::from_safetensors(&e.dtype, &source)
+            let dtype = DTypeD::from_safetensors(&e.dtype, &source)
                 .map_err(Dtype)?;
             let [begin, end] = e.data_offsets;
             if begin > end {

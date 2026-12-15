@@ -1,5 +1,5 @@
 use crate::b::compute_d_types::ComputeDTypes;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::expected_pooling::EXPECTED_POOLING;
 use crate::a::expected_positive::EXPECTED_POSITIVE;
 use crate::b::format_error::FormatError;
@@ -48,12 +48,12 @@ impl IndexHeader {
                 None
             }
         };
-        if d.storage_dtype != DType::F16 {
+        if d.storage_dtype != DTypeD::F16 {
             mismatches
                 .push(
                     Mismatch::new(
                         KEY_STORAGE_DTYPE,
-                        DType::F16.to_safetensors(),
+                        DTypeD::F16.to_safetensors(),
                         d.storage_dtype.to_safetensors(),
                     ),
                 );

@@ -4,7 +4,7 @@ use crate::m::gpu_manager::GpuManager;
 use crate::e::gpu_manager_error::GpuManagerError;
 use crate::l::inner_state::InnerState;
 use crate::h::kernel_slot::KernelSlot;
-use crate::g::record::Record;
+use crate::g::record::RecordRecord;
 use crate::b::region_handle::RegionHandle;
 use crate::c::reservation::Reservation;
 use crate::g::reserved_placement::ReservedPlacement;

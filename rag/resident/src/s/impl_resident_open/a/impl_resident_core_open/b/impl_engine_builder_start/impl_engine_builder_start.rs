@@ -35,7 +35,7 @@ use crate::o::subengine_factory::SubengineFactory;
 use crate::j::subengine_handle::SubengineHandle;
 use crate::b::subengine_notifier::SubengineNotifier;
 use crate::p::subengine_spec::SubengineSpec;
-use crate::a::wake::Wake;
+use crate::a::wake::WakeWake;
 use crate::i::worker_loop::WorkerLoop;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::build_worker_loop::build_worker_loop;
 use std::clone::Clone;
@@ -162,7 +162,7 @@ where
             PlannerHandle(Arc::clone(&planner)),
         );
         let wake_target: Arc<OnceLock<NotifierWorker>> = Arc::new(OnceLock::new());
-        let wake: Wake = {
+        let wake: WakeWake = {
             let target = Arc::clone(&wake_target);
             Arc::new(move || {
                 if let Some(n) = target.get() {

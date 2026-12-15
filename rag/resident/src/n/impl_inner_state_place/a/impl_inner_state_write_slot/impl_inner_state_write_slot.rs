@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
 use crate::b::gpu_manager_config::GpuManagerConfig;

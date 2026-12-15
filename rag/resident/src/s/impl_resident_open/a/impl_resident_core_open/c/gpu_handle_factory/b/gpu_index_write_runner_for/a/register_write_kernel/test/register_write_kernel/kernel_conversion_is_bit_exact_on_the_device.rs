@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::gpu_run::GpuRun;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::lcg_embedding::LcgEmbedding;
 use crate::d::output_error::OutputError;
@@ -49,7 +49,7 @@ fn kernel_conversion_is_bit_exact_on_the_device() {
     while input.len() % dim != 0 {
         input.push(0.5);
     }
-    for dtype in [DType::F32, DType::F16, DType::BF16] {
+    for dtype in [DTypeD::F32, DTypeD::F16, DTypeD::BF16] {
         let Some(out) = run.run(&input, false, dtype) else { break };
         let want = encode_f32_slice(&input, dtype).unwrap();
         assert_eq!(& out[..3], & [0xCD; 3], "guard before");

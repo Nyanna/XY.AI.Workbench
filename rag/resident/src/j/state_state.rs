@@ -1,6 +1,6 @@
 use crate::a::entry_id::EntryId;
 use crate::i::manifest::Manifest;
-use crate::g::record::Record;
+use crate::g::record::RecordRecord;
 use crate::b::region_handle::RegionHandle;
 use crate::b::slot_ref::SlotRef;
 use crate::g::unpublished::Unpublished;
@@ -14,7 +14,7 @@ use std::vec::Vec;
 #[derive(Default)]
 pub(crate) struct StateState {
     /// Ascending by segment ID.
-    pub(crate) records: Vec<Record>,
+    pub(crate) records: Vec<RecordRecord>,
     pub(crate) unpublished: Vec<Unpublished>,
     /// Entries placed in an unpublished segment.
     pub(crate) in_flight: HashSet<EntryId>,

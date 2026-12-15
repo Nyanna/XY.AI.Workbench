@@ -1,7 +1,7 @@
 use crate::a::adapter_error::AdapterError;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::a::to_lib_dtype::tests::cpu_ops::CpuOps;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::a::to_lib_dtype::tests::dim_max::DIMMax;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::lib_tensor::LibTensor;
 use crate::a::mask_value::MASK_VALUE;
 use crate::b::tile_ops::TileOps;
@@ -73,7 +73,7 @@ impl TileOps for CpuOps {
         &self,
         valid: usize,
         tile: usize,
-        dtype: DType,
+        dtype: DTypeD,
     ) -> Result<LibTensor, AdapterError> {
         let mut v = vec![0f32; valid];
         v.resize(tile, MASK_VALUE);
@@ -86,7 +86,7 @@ impl TileOps for CpuOps {
         data: &[f32],
         rows: usize,
         cols: usize,
-        dtype: DType,
+        dtype: DTypeD,
     ) -> Result<LibTensor, AdapterError> {
         let t = Tensor::from_slice(data, (rows, cols), &Cpu).map_err(lib)?;
         Ok(LibTensor::from_lib(t.to_dtype(to_lib_dtype(dtype)).map_err(lib)?))

@@ -1,5 +1,5 @@
 /// Immutable after loading.
-pub(crate) struct Tokenizer {
+pub(crate) struct TokenizerTokenizer {
     pub(crate) inner: tokenizers::Tokenizer,
     pub(crate) max_len: usize,
 }

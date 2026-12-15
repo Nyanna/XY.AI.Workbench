@@ -4,7 +4,7 @@ use crate::a::eviction_error::EvictionError;
 use crate::f::eviction_outcome::EvictionOutcome;
 use crate::tests::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
 use crate::h::mapping_store::MappingStore;
-use crate::b::pin::Pin;
+use crate::b::pin::PinPin;
 use crate::g::table_swap::TableSwap;
 use crate::a::tier_budget::TierBudget;
 use crate::a::tier_eviction::TierEviction;

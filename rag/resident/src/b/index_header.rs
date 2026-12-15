@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::hash_algorithm_enum::HashAlgorithm;
 use crate::a::normalization::Normalization;
 use crate::a::pooling::Pooling;
@@ -21,7 +21,7 @@ pub(crate) struct IndexHeader {
     pub(crate) normalization: Normalization,
     pub(crate) query_prefix: String,
     pub(crate) passage_prefix: String,
-    pub(crate) storage_dtype: DType,
+    pub(crate) storage_dtype: DTypeD,
     pub(crate) compute_dtype: String,
     pub(crate) max_seq_len: usize,
     pub(crate) tokenizer_fingerprint: TokenizerFingerprint,

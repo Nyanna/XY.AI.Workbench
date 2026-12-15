@@ -1,5 +1,5 @@
 use crate::a::addr_layout_error::AddrLayoutError;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::entry_ref::EntryRef;
 use std::clone::Clone;
 use std::cmp::Eq;
@@ -12,7 +12,7 @@ pub(crate) enum SlotError {
     SlotSizeOverflow,
     RegionTooSmall { needed: u64, available: u64 },
     SlotOutOfRange { slot: u32, count: u32 },
-    UnsupportedDType { dtype: DType },
+    UnsupportedDType { dtype: DTypeD },
     TooManyTokens { tokens: usize, max: usize },
     ValueCountMismatch { expected: usize, got: usize },
     TokensExceedClass { tokens: u32, max: u32 },

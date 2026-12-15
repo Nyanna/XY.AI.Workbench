@@ -1,6 +1,6 @@
 use crate::a::addr::Addr;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::call_embedding::CallEmbedding;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::env_embedding::EnvEmbedding;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
@@ -39,7 +39,7 @@ fn gpu_success_launches_once_then_records_the_event() {
         &e.lane(),
         &r,
         &pnEmbedding(Normalization::L2, 4),
-        DType::F16,
+        DTypeD::F16,
         &res,
         )
         .unwrap();
@@ -47,11 +47,11 @@ fn gpu_success_launches_once_then_records_the_event() {
     assert_eq!(calls.len(), 1);
     let c = &calls[0];
     assert_eq!(c.symbol, "embedding_write");
-    assert_eq!(c.key_dtype, DType::F32);
+    assert_eq!(c.key_dtype, DTypeD::F32);
     assert_eq!(c.key_variant, Variant { dim : Some(4), tile : None });
     assert_eq!(
         c.args, WriteKernelArgs { num_vectors : 3, dim : 4, normalize : true, out_dtype :
-        DType::F16, dst : res.addr, }
+        DTypeD::F16, dst : res.addr, }
     );
     assert_eq!(c.dims, vec![3, 4]);
     assert_eq!(* e.log.lock().unwrap(), vec!["launch", "record"]);

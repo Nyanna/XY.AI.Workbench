@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::event::Event;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_gpu::FixtureGpu;
 use crate::d::gpu_kernel_error::GpuKernelError;
@@ -23,7 +23,7 @@ fn launcher_error_keeps_cause_and_counter() {
     *f.launcher.fail.lock().unwrap() = Some(
         "CUDA_ERROR_LAUNCH_OUT_OF_RESOURCES".to_string(),
     );
-    let err = f.kernels.dense_dot(&mut lane, DType::F32, &p, 0).unwrap_err();
+    let err = f.kernels.dense_dot(&mut lane, DTypeD::F32, &p, 0).unwrap_err();
     assert_eq!(
         err, GpuKernelError::Launch { kernel : KERNEL_DENSE_DOT, grid : 3, block : 128,
         cause : "CUDA_ERROR_LAUNCH_OUT_OF_RESOURCES".to_string(), }
@@ -31,6 +31,6 @@ fn launcher_error_keeps_cause_and_counter() {
     assert!(err.to_string().contains("CUDA_ERROR_LAUNCH_OUT_OF_RESOURCES"));
     assert_eq!(f.kernels.launched(), 0);
     *f.launcher.fail.lock().unwrap() = None;
-    f.kernels.dense_dot(&mut lane, DType::F32, &p, 0).unwrap();
+    f.kernels.dense_dot(&mut lane, DTypeD::F32, &p, 0).unwrap();
     assert_eq!(f.kernels.launched(), 1);
 }

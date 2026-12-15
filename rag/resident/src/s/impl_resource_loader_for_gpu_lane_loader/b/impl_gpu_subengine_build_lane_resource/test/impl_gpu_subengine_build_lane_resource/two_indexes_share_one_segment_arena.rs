@@ -2,7 +2,7 @@ use crate::f::allocator::Allocator;
 use crate::g::allocator_set::AllocatorSet;
 use crate::b::arena_capacities::ArenaCapacities;
 use crate::a::arena_kind::ArenaKind;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::f::ensure_report::EnsureReport;
 use crate::a::entry_id::EntryId;
 use crate::e::gpu_config::GpuConfig;
@@ -33,7 +33,7 @@ fn two_indexes_share_one_segment_arena() {
     rig.sub.activate().unwrap();
     let other = IndexId::new("notes");
     let other_manager = Arc::new(IndexManager::new(other.clone()));
-    let other_index = ReferenceIndex::new_shared(DType::F32);
+    let other_index = ReferenceIndex::new_shared(DTypeD::F32);
     assert!(other_manager.attach(Arc::clone(& other_index) as Arc < dyn Index >));
     rig.sub
         .attach_index(rig.id.clone(), Arc::clone(&rig.manager), index_specSubengine())

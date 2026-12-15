@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::slot_class::SlotClass;
 use std::clone::Clone;
 
@@ -8,7 +8,7 @@ pub(crate) struct GpuManagerConfig {
     pub(crate) class: SlotClass,
     pub(crate) dim: u32,
     /// F32, F16 or BF16; must equal `Index::dtype()`.
-    pub(crate) dtype: DType,
+    pub(crate) dtype: DTypeD,
     /// Requested length of a new segment, at least one slot.
     pub(crate) segment_bytes: u64,
 }

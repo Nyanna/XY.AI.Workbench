@@ -1,6 +1,6 @@
 use crate::a::arch_level::ArchLevel;
 use crate::a::compute_capability::ComputeCapability;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::kernel_error::KernelError;
 use crate::g::kernel_register::KernelRegister;
@@ -29,7 +29,7 @@ pub(crate) fn gpu_register() -> Arc<KernelRegister> {
             name: "test_kernel",
             body: "",
             entry: "test_entry",
-            dtypes: &[DType::F32],
+            dtypes: &[DTypeD::F32],
             precompiled: None,
         })
         .unwrap();

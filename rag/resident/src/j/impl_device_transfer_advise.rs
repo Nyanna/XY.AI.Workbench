@@ -1,4 +1,4 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::a::advice_error::AdviceError;
 use crate::i::device_transfer::DeviceTransfer;
 use crate::e::index_arena_source::IndexArenaSource;
@@ -10,7 +10,7 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 
 impl DeviceTransfer {
-    pub(crate) fn advise(&self, advice: Advice, offset: u64, len: u64) {
+    pub(crate) fn advise(&self, advice: AdviceAdvice, offset: u64, len: u64) {
         let Some(target) = self.source.advice_target() else {
             return;
         };

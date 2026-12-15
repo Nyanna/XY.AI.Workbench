@@ -1,5 +1,5 @@
 use crate::a::addr::Addr;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::marker::Copy;
@@ -9,6 +9,6 @@ pub(crate) struct WriteKernelArgs {
     pub(crate) num_vectors: u64,
     pub(crate) dim: u32,
     pub(crate) normalize: bool,
-    pub(crate) out_dtype: DType,
+    pub(crate) out_dtype: DTypeD,
     pub(crate) dst: Addr,
 }

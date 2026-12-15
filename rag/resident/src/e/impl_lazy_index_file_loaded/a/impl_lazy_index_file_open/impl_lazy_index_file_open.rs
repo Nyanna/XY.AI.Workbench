@@ -9,7 +9,7 @@ use crate::c::format_decoder::FormatDecoder;
 use crate::d::lazy_index_file::LazyIndexFile;
 use crate::c::loaded_index::LoadedIndex;
 use crate::a::open_error::OpenError;
-use crate::a::open_options::OpenOptions;
+use crate::a::open_options::OpenOptionsOpen;
 use crate::a::stamp::Stamp;
 use crate::a::stamp_counter::StampCounter;
 use std::cmp::PartialEq;

@@ -1,4 +1,4 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::b::advice_target::AdviceTarget;
 use crate::a::blocking_error::BlockingError;
 use crate::e::impl_lazy_index_file_loaded::a::impl_lazy_index_file_open::b::impl_lazy_index_file_load_backing::a::impl_mmap_advisor_new::tests::mock_page::MockPage;
@@ -27,5 +27,5 @@ async fn read_with_advice_default_and_order() {
         .await
         .unwrap();
     assert_eq!(seen, 1);
-    assert_eq!(m.calls.lock().unwrap() [0].0, Advice::WillNeed);
+    assert_eq!(m.calls.lock().unwrap() [0].0, AdviceAdvice::WillNeed);
 }

@@ -1,7 +1,7 @@
 use crate::a::addr::Addr;
 use crate::a::centroid_id::CentroidId;
 use crate::e::cuda_backend::CudaBackend;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::driver_write_launcher::DriverWriteLauncher;
 use crate::a::entry_id::EntryId;
 use crate::b::entry_ref::EntryRef;
@@ -39,7 +39,7 @@ use cudarc::driver::result::memset_d8_sync;
 
 /// Writes `rows` (row-major, `dim` wide) through the write kernel on a real lane and returns
 /// the bytes of the destination slot.
-pub(crate) fn write_on_gpu(rows: &[f32], dim: usize, normalization: Normalization, out: DType) -> Vec<u8> {
+pub(crate) fn write_on_gpu(rows: &[f32], dim: usize, normalization: Normalization, out: DTypeD) -> Vec<u8> {
     let (shared, _manager) = real_gpu();
     register_write_kernel(&shared.kernels).unwrap();
     let (_backend, lane) = gpu_laneGpuLane();

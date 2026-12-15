@@ -1,5 +1,5 @@
 use crate::c::access_region::AccessRegion;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::tests::fixture_or_skip::a::bytes::a::mem_backend_embedding::MemBackendEmbedding;
 use crate::a::normalization::Normalization;
 use crate::d::output_error::OutputError;
@@ -14,7 +14,7 @@ use std::sync::atomic::Ordering;
 #[test]
 fn host_empty_input_succeeds_without_write() {
     let (r, b) = mem(8);
-    let rep = write_embeddings(&r, 1000, &mut [], &pnEmbedding(Normalization::L2, 4), DType::F16)
+    let rep = write_embeddings(&r, 1000, &mut [], &pnEmbedding(Normalization::L2, 4), DTypeD::F16)
         .unwrap();
     assert_eq!(
         rep, WriteReport { num_vectors : 0, bytes_written : 0, degenerate_count : 0, }

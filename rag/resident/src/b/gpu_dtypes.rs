@@ -1,3 +1,3 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 
-pub(crate) const GPU_DTYPES: &[DType] = &[DType::F32, DType::F16];
+pub(crate) const GPU_DTYPES: &[DTypeD] = &[DTypeD::F32, DTypeD::F16];

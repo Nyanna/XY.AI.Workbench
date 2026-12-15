@@ -1,5 +1,5 @@
 use crate::c::access_region::AccessRegion;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::tests::fixture_or_skip::a::bytes::a::mem_backend_embedding::MemBackendEmbedding;
 use crate::a::normalization::Normalization;
 use crate::d::output_error::OutputError;
@@ -18,7 +18,7 @@ use std::vec::Vec;
 fn host_degenerate_vectors_are_counted_but_succeed() {
     let (r, b) = mem(64);
     let mut v = vec![0.0f32, 0.0, 3.0, 4.0, 1e-20, 0.0, f32::NAN, 1.0];
-    let rep = write_embeddings(&r, 0, &mut v, &pnEmbedding(Normalization::L2, 2), DType::F32)
+    let rep = write_embeddings(&r, 0, &mut v, &pnEmbedding(Normalization::L2, 2), DTypeD::F32)
         .unwrap();
     assert_eq!(rep.degenerate_count, 2);
     assert_eq!(rep.num_vectors, 4);

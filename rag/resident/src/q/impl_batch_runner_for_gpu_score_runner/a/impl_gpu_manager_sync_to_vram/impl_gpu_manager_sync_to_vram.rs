@@ -4,7 +4,7 @@ use crate::e::gpu_manager_error::GpuManagerError;
 use crate::k::gpu_services::GpuServices;
 use crate::l::inner_state::InnerState;
 use crate::e::lane::Lane;
-use crate::g::record::Record;
+use crate::g::record::RecordRecord;
 use crate::q::impl_batch_runner_for_gpu_score_runner::a::impl_gpu_manager_sync_to_vram::a::segment_entry::SegmentEntry;
 use crate::c::segment_view::SegmentView;
 use crate::a::slot_class::SlotClass;

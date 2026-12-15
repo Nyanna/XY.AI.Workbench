@@ -1,3 +1,3 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 
-pub(crate) type CallIndex = (u64, u64, Advice);
+pub(crate) type CallIndex = (u64, u64, AdviceAdvice);

@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::q::gpu_device_manager::GpuDeviceManager;
 use crate::f::gpu_error::GpuError;

@@ -1,6 +1,6 @@
 use crate::c::access_region::AccessRegion;
-use crate::a::d_type::DType;
-use crate::b::layout::Layout;
+use crate::a::d_type::DTypeD;
+use crate::b::layout::LayoutLayout;
 use crate::a::layout_error::LayoutError;
 use crate::g::materialize::a::impl_tensor_ref_end_bytes::tests::mem_backend_memory::MemBackendMemory;
 use crate::d::tensor_ref::TensorRef;
@@ -10,7 +10,7 @@ use crate::g::materialize::a::impl_tensor_ref_end_bytes::tests::region_memory::r
 #[test]
 fn narrow_layout_errors_are_wrapped() {
     let (r, _) = regionMemory(64);
-    let t = TensorRef::new(r, Layout::contiguous(&[4, 3], DType::F32)).unwrap();
+    let t = TensorRef::new(r, LayoutLayout::contiguous(&[4, 3], DTypeD::F32)).unwrap();
     assert_eq!(
         t.narrow(0, 3, 2).unwrap_err(),
         TensorRefError::Layout(LayoutError::NarrowOutOfRange { dim : 0, start : 3, len :

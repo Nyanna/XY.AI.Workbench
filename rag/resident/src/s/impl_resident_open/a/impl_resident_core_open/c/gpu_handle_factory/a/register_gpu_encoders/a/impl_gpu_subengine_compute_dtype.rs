@@ -1,5 +1,5 @@
 use crate::c::capability_set::CapabilitySet;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::detected_capabilities::DetectedCapabilities;
 use crate::e::gpu_config::GpuConfig;
 use crate::p::gpu_subengine::GpuSubengine;
@@ -10,15 +10,15 @@ use std::cmp::PartialEq;
 
 impl GpuSubengine {
     /// F16 if configured and the capability set has fp16, otherwise F32. Never BF16.
-    pub(crate) fn compute_dtype(&self) -> DType {
+    pub(crate) fn compute_dtype(&self) -> DTypeD {
         let half = self
             .detected
             .capabilities
             .contains(&operands(), &fp16());
-        if self.cfg.default_dtype == DType::F16 && half {
-            DType::F16
+        if self.cfg.default_dtype == DTypeD::F16 && half {
+            DTypeD::F16
         } else {
-            DType::F32
+            DTypeD::F32
         }
     }
 }

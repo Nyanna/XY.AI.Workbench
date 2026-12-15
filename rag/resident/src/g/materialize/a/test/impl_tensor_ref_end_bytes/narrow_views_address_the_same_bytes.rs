@@ -1,7 +1,7 @@
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
-use crate::a::d_type::DType;
-use crate::b::layout::Layout;
+use crate::a::d_type::DTypeD;
+use crate::b::layout::LayoutLayout;
 use crate::g::materialize::a::impl_tensor_ref_end_bytes::tests::mem_backend_memory::MemBackendMemory;
 use crate::d::tensor_ref::TensorRef;
 use crate::b::tensor_ref_error::TensorRefError;
@@ -11,7 +11,7 @@ use std::clone::Clone;
 #[test]
 fn narrow_views_address_the_same_bytes() {
     let (r, _) = regionMemory(24);
-    let t = TensorRef::new(r.clone(), Layout::contiguous(&[3, 2], DType::F32)).unwrap();
+    let t = TensorRef::new(r.clone(), LayoutLayout::contiguous(&[3, 2], DTypeD::F32)).unwrap();
     let n = t.narrow(0, 2, 1).unwrap();
     n.region().write(n.offset_bytes(), &[1, 2, 3, 4, 5, 6, 7, 8]).unwrap();
     let mut out = [0u8; 8];

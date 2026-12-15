@@ -2,7 +2,7 @@ use crate::e::entry_store::EntryStore;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::file_row::FileRow;
 use crate::b::index_header::IndexHeader;
 use crate::d::lazy_index_file::LazyIndexFile;
-use crate::a::open_options::OpenOptions;
+use crate::a::open_options::OpenOptionsOpen;
 use crate::c::parquet_decoder::ParquetDecoder;
 use crate::d::payload_checksums::PayloadChecksums;
 use crate::d::compute_checksum_parts::compute_checksum_parts;
@@ -22,9 +22,9 @@ pub(crate) fn real_store(rows: &[FileRow], name: &str, verify_on_open: bool) -> 
     let file = LazyIndexFile::new(
         path,
         decoder.clone(),
-        OpenOptions {
+        OpenOptionsOpen {
             verify: verify_on_open,
-            ..OpenOptions::default()
+            ..OpenOptionsOpen::default()
         },
     );
     EntryStore::new(

@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::pool_norm::PoolNorm;
 use crate::a::pooling::Pooling;
 use crate::a::projection::Projection;
@@ -11,5 +11,5 @@ pub(crate) struct Encoder {
     pub(crate) projection: Option<Arc<Projection>>,
     pub(crate) pooling: Pooling,
     pub(crate) pool_norm: PoolNorm,
-    pub(crate) storage_dtype: DType,
+    pub(crate) storage_dtype: DTypeD,
 }

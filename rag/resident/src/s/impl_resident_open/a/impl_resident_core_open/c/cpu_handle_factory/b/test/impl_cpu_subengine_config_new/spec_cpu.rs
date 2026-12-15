@@ -1,7 +1,7 @@
 use crate::j::impl_cpu_manager_attach::a::cpu_index_spec::CpuIndexSpec;
 use crate::b::index_header::IndexHeader;
 use crate::a::index_id::IndexId;
-use crate::a::open_options::OpenOptions;
+use crate::a::open_options::OpenOptionsOpen;
 use std::default::Default;
 use std::option::Option::None;
 use std::path::PathBuf;
@@ -12,7 +12,7 @@ pub(crate) fn specCpu(id: &str, path: PathBuf, header: IndexHeader) -> CpuIndexS
         index: IndexId::new(id),
         path,
         header,
-        open: OpenOptions::default(),
+        open: OpenOptionsOpen::default(),
         advisor: None,
         idle_after: Duration::from_secs(1),
     }

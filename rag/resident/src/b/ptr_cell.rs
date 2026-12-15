@@ -1,4 +1,4 @@
-use crate::a::level::Level;
+use crate::a::level::LevelLevel;
 use std::any::Any;
 use std::marker::Send;
 use std::marker::Sync;
@@ -10,7 +10,7 @@ use std::sync::atomic::AtomicU64;
 pub(crate) struct PtrCell {
     pub(crate) ptr: NonNull<AtomicU64>,
     pub(crate) _keepalive: Arc<dyn Any + Send + Sync>,
-    pub(crate) level: Level,
+    pub(crate) level: LevelLevel,
 }
 
 #[cfg(test)]

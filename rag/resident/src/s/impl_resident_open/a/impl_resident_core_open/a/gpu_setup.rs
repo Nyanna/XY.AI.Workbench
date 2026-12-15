@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::device_counters::DeviceCounters;
 use crate::e::gpu_config::GpuConfig;
 use crate::g::index_store::IndexStore;
@@ -23,7 +23,7 @@ pub(crate) struct GpuSetup {
     pub(crate) descriptor: Arc<ModelDescriptor>,
     /// Compute dtypes with an encoder of their own; the first one serves steps without a dtype.
     /// Empty: the compute dtype of the device.
-    pub(crate) encoder_dtypes: Vec<DType>,
+    pub(crate) encoder_dtypes: Vec<DTypeD>,
     /// Rows per VRAM segment of an index.
     pub(crate) segment_rows: u64,
     /// Indexes the GPU writes and scores.

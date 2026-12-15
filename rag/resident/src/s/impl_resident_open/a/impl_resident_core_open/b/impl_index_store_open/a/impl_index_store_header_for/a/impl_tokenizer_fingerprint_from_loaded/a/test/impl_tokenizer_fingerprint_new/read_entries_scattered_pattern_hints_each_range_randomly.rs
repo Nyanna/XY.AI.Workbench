@@ -1,4 +1,4 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::b::byte_range::ByteRange;
 use crate::a::entry_id::EntryId;
 use crate::g::index_residency::IndexResidency;
@@ -30,7 +30,7 @@ async fn read_entries_scattered_pattern_hints_each_range_randomly() {
     let out = m.read_entries(&entries).await.unwrap();
     assert_eq!(out.len(), 4);
     assert_eq!(
-        advisor.calls(), vec![(0, 10, Advice::Random), (1000, 10, Advice::Random)]
+        advisor.calls(), vec![(0, 10, AdviceAdvice::Random), (1000, 10, AdviceAdvice::Random)]
     );
     assert_eq!(m.mark_idle_cold(Instant::now()), 2);
 }

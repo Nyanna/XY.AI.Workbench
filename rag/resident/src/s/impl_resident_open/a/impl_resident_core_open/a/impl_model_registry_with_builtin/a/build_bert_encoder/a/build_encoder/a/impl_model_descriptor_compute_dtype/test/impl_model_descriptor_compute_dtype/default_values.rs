@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::impl_model_descriptor_e5_small_default::a::e5_small_model_id::E5_SMALL_MODEL_ID;
 use crate::a::model_config_error::ModelConfigError;
 use crate::c::model_descriptor::ModelDescriptor;
@@ -13,7 +13,7 @@ use std::path::PathBuf;
 
 #[test]
 fn default_values() {
-    let d = ModelDescriptor::e5_small_default(Path::new("/nonexistent"), DType::F16);
+    let d = ModelDescriptor::e5_small_default(Path::new("/nonexistent"), DTypeD::F16);
     assert_eq!(d.model_id, E5_SMALL_MODEL_ID);
     assert_eq!(d.architecture, "bert");
     assert_eq!(d.dimension, 384);
@@ -22,9 +22,9 @@ fn default_values() {
     assert_eq!(d.query_prefix, "query: ");
     assert_eq!(d.passage_prefix, "passage: ");
     assert_eq!(d.max_seq_len, 512);
-    assert_eq!(d.storage_dtype, DType::F16);
-    assert_eq!(d.compute_dtype(DeviceClass::CpuKind), DType::F32);
-    assert_eq!(d.compute_dtype(DeviceClass::GpuKind), DType::F32);
+    assert_eq!(d.storage_dtype, DTypeD::F16);
+    assert_eq!(d.compute_dtype(DeviceClass::CpuKind), DTypeD::F32);
+    assert_eq!(d.compute_dtype(DeviceClass::GpuKind), DTypeD::F32);
     assert!(d.projection_layers.is_empty());
     assert!(d.multi_vector.is_none());
     assert_eq!(d.config_path, Path::new("/nonexistent/config.json"));

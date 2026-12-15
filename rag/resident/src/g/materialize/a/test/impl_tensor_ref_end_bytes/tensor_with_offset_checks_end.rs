@@ -1,6 +1,6 @@
 use crate::c::access_region::AccessRegion;
-use crate::a::d_type::DType;
-use crate::b::layout::Layout;
+use crate::a::d_type::DTypeD;
+use crate::b::layout::LayoutLayout;
 use crate::g::materialize::a::impl_tensor_ref_end_bytes::tests::mem_backend_memory::MemBackendMemory;
 use crate::d::tensor_ref::TensorRef;
 use crate::b::tensor_ref_error::TensorRefError;
@@ -10,7 +10,7 @@ use std::clone::Clone;
 #[test]
 fn tensor_with_offset_checks_end() {
     let (r, _) = regionMemory(32);
-    let l = Layout::contiguous(&[2, 3], DType::F32);
+    let l = LayoutLayout::contiguous(&[2, 3], DTypeD::F32);
     let t = TensorRef::with_offset(r.clone(), l.clone(), 8).unwrap();
     assert_eq!(t.offset_bytes(), 8);
     assert_eq!(t.end_bytes(), 32);

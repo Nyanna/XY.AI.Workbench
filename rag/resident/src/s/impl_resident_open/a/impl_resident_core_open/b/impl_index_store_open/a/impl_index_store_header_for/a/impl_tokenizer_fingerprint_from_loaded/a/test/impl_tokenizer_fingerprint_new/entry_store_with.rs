@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::entry_error::EntryError;
 use crate::a::entry_id::EntryId;
 use crate::e::entry_store::EntryStore;
@@ -19,10 +19,10 @@ use std::sync::Arc;
 
 pub(crate) fn entry_store_with(ids: &[u64]) -> Arc<EntryStore> {
     let mut header = IndexHeader::from_descriptor(
-            &ModelDescriptor::e5_small_repo_default(DType::F16),
-            "rev-1",
-            TokenizerFingerprint::new(TOKENIZER_FP_ALGORITHM, 0x2a),
-            "prep",
+        &ModelDescriptor::e5_small_repo_default(DTypeD::F16),
+        "rev-1",
+        TokenizerFingerprint::new(TOKENIZER_FP_ALGORITHM, 0x2a),
+        "prep",
         )
         .unwrap();
     header.dimension = 4;

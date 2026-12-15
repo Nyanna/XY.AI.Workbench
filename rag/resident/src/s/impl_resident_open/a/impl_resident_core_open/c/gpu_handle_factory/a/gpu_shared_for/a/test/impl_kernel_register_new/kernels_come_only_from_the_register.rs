@@ -1,5 +1,5 @@
 use crate::b::compute_path::ComputePath;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::d::kernel::Kernel;
 use crate::a::kernel_error::KernelError;
@@ -26,7 +26,7 @@ fn kernels_come_only_from_the_register() {
         Some(SubengineError::Kernel(KernelError::UnknownKernel("nope".to_string())))
     );
     let bf16 = ComputePath {
-        dtype: DType::BF16,
+        dtype: DTypeD::BF16,
         ..scorer_path()
     };
     assert!(

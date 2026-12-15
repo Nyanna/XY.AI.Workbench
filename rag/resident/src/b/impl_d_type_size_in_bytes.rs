@@ -1,14 +1,14 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 
-impl DType {
+impl DTypeD {
     pub(crate) const fn size_in_bytes(self) -> usize {
         match self {
-            DType::F32 => 4,
-            DType::F16 => 2,
-            DType::BF16 => 2,
-            DType::U8 => 1,
-            DType::U32 => 4,
-            DType::I64 => 8,
+            DTypeD::F32 => 4,
+            DTypeD::F16 => 2,
+            DTypeD::BF16 => 2,
+            DTypeD::U8 => 1,
+            DTypeD::U32 => 4,
+            DTypeD::I64 => 8,
         }
     }
 }

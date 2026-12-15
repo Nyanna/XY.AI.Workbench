@@ -1,4 +1,4 @@
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use crate::a::layout_error::LayoutError;
 use std::clone::Clone;
 use std::result::Result::Err;
@@ -6,8 +6,8 @@ use std::result::Result::Ok;
 use std::result::Result;
 use crate::a::layout_error::LayoutError::DimOutOfRange;
 
-impl Layout {
-    pub(crate) fn transpose(&self, dim1: usize, dim2: usize) -> Result<Layout, LayoutError> {
+impl LayoutLayout {
+    pub(crate) fn transpose(&self, dim1: usize, dim2: usize) -> Result<LayoutLayout, LayoutError> {
         let rank = self.rank();
         for dim in [dim1, dim2] {
             if dim >= rank {

@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::expected_pooling::EXPECTED_POOLING;
 use crate::b::format_error::FormatError;
 use crate::a::hash_algorithm_enum::HashAlgorithm;
@@ -111,8 +111,8 @@ pub(crate) const EXPECTED_HASH_ALGORITHM: &str = "fast_64_bit|fast_128_bit|crypt
 
 pub(crate) const EXPECTED_NORMALIZATION: &str = "l2|none";
 
-pub(crate) fn dtype_from_text(s: &str) -> Option<DType> {
-    DType::from_safetensors(s, KEY_STORAGE_DTYPE).ok()
+pub(crate) fn dtype_from_text(s: &str) -> Option<DTypeD> {
+    DTypeD::from_safetensors(s, KEY_STORAGE_DTYPE).ok()
 }
 
 pub(crate) fn normalization_from_text(s: &str) -> Option<Normalization> {

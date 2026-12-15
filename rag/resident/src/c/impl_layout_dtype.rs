@@ -1,8 +1,8 @@
-use crate::a::d_type::DType;
-use crate::b::layout::Layout;
+use crate::a::d_type::DTypeD;
+use crate::b::layout::LayoutLayout;
 
-impl Layout {
-    pub(crate) fn dtype(&self) -> DType {
+impl LayoutLayout {
+    pub(crate) fn dtype(&self) -> DTypeD {
         self.dtype
     }
 }

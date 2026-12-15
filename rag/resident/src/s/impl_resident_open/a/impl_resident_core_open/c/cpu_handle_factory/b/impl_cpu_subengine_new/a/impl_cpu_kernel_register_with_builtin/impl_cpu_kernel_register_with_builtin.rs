@@ -1,7 +1,7 @@
 use crate::b::builtin_kernel::BuiltinKernel;
 use crate::d::cpu_kernel_register::CpuKernelRegister;
 use crate::a::cpu_score_kernel::CpuScoreKernel;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::isa::Isa;
 use crate::a::kernel_error::KernelError;
 use crate::a::metric::Metric;
@@ -19,7 +19,7 @@ impl CpuKernelRegister {
                 isa,
             });
             register
-                .register(metric.kernel_name(), DType::F32, kernel)
+                .register(metric.kernel_name(), DTypeD::F32, kernel)
                 .expect("builtin kernel names are unique");
         }
         register

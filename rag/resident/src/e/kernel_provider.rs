@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::kernel::Kernel;
 use crate::a::kernel_error::KernelError;
 use crate::a::variant::Variant;
@@ -11,9 +11,9 @@ pub(crate) trait KernelProvider: Send + Sync {
     fn request(
         &self,
         name: &str,
-        dtype: DType,
+        dtype: DTypeD,
         variant: Variant,
     ) -> Result<Kernel, KernelError>;
     /// Whether a kernel of that name and element type currently sits in memory.
-    fn is_resident(&self, name: &str, dtype: DType) -> bool;
+    fn is_resident(&self, name: &str, dtype: DTypeD) -> bool;
 }

@@ -1,7 +1,7 @@
 use crate::j::impl_expander_for_standard_expander::a::expand::a::cross_encoder_axis::CROSS_ENCODER_AXIS;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::config_error::ConfigError;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::embedding_mode::EmbeddingMode;
 use crate::d::embedding_task::EmbeddingTask;
 use crate::a::execution_environment::ExecutionEnvironment;

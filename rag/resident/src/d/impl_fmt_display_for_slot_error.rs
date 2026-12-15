@@ -1,5 +1,5 @@
 use crate::a::addr_layout_error::AddrLayoutError;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::b::entry_ref::EntryRef;
 use crate::a::max_class_tokens::MAX_CLASS_TOKENS;

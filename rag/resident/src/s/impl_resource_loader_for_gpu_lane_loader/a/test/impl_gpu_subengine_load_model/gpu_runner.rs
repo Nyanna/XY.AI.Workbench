@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::q::gpu_encode_runner::GpuEncodeRunner;
 use crate::p::gpu_subengine::GpuSubengine;
@@ -22,7 +22,7 @@ pub(crate) fn gpu_runner(sub: &Arc<GpuSubengine>) -> GpuEncodeRunner {
     GpuEncodeRunner {
         sub: Arc::clone(sub),
         closer,
-        encoders: vec![(DType::F32, e5_model())],
+        encoders: vec![(DTypeD::F32, e5_model())],
         dimension: 384,
         pending: Mutex::new(HashMap::new()),
         workspace: None,

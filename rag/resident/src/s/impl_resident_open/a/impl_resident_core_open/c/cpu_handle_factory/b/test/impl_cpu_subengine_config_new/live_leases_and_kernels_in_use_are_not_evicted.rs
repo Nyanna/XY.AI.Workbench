@@ -2,7 +2,7 @@ use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::d::cpu_kernel_register::CpuKernelRegister;
 use crate::j::cpu_subengine::CpuSubengine;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::kernel_error::KernelError;
 use crate::e::lane::Lane;
 use crate::d::lease_resource::LeaseResource;
@@ -31,7 +31,7 @@ fn live_leases_and_kernels_in_use_are_not_evicted() {
     let model = ModelId::new("e5");
     sub.register_model(
         model.clone(),
-        setupCpu(ModelDescriptor::e5_small_default(&dir, DType::F16)),
+        setupCpu(ModelDescriptor::e5_small_default(&dir, DTypeD::F16)),
         )
         .unwrap();
     let lane = cpu_laneCpu();
@@ -39,11 +39,11 @@ fn live_leases_and_kernels_in_use_are_not_evicted() {
     let lease = ctx.tokenizer(&model).unwrap();
     let kernel = sub
         .kernels()
-        .request_at("score_dot", DType::F32, Instant::now())
+        .request_at("score_dot", DTypeD::F32, Instant::now())
         .unwrap();
     let released = sub
         .kernels()
-        .request_at("score_negl2", DType::F32, Instant::now())
+        .request_at("score_negl2", DTypeD::F32, Instant::now())
         .unwrap();
     drop(released);
     let far = Instant::now() + Duration::from_secs(3600);

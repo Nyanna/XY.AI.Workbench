@@ -1,7 +1,7 @@
 use crate::a::arch_level::ArchLevel;
 use crate::b::code_image::CodeImage;
 use crate::a::compute_capability::ComputeCapability;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_kernel::FixtureKernel;
 use crate::c::gpu_kernel::GpuKernel;
@@ -31,6 +31,6 @@ fn request_uses_target_arch() {
         Box::new(|_, _| Ok(())),
     );
     f.reg.register_source(sourceKernel("scale")).unwrap();
-    let k = gpuKernel(f.reg.request("scale", DType::F32, Variant::default()).unwrap());
+    let k = gpuKernel(f.reg.request("scale", DTypeD::F32, Variant::default()).unwrap());
     assert_eq!(k.key.arch, ArchLevel::Sm86);
 }

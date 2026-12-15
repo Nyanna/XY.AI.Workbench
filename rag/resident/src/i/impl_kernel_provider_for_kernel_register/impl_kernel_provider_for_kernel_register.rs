@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::kernel::Kernel;
 use crate::a::kernel_error::KernelError;
 use crate::e::kernel_provider::KernelProvider;
@@ -7,14 +7,14 @@ use crate::a::variant::Variant;
 use std::result::Result;
 
 impl KernelProvider for KernelRegister {
-    fn is_resident(&self, name: &str, dtype: DType) -> bool {
+    fn is_resident(&self, name: &str, dtype: DTypeD) -> bool {
         KernelRegister::is_resident(self, name, dtype)
     }
 
     fn request(
         &self,
         name: &str,
-        dtype: DType,
+        dtype: DTypeD,
         variant: Variant,
     ) -> Result<Kernel, KernelError> {
         KernelRegister::request(self, name, dtype, variant)

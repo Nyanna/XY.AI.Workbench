@@ -1,5 +1,5 @@
 use crate::a::addr::Addr;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::write_kernel_args::WriteKernelArgs;
 
 #[test]
@@ -8,12 +8,12 @@ fn gpu_dtype_codes() {
         num_vectors: 1,
         dim: 1,
         normalize: false,
-        out_dtype: DType::F32,
+        out_dtype: DTypeD::F32,
         dst: Addr(0),
     };
     assert_eq!(a.out_dtype_code(), 0);
-    a.out_dtype = DType::F16;
+    a.out_dtype = DTypeD::F16;
     assert_eq!(a.out_dtype_code(), 1);
-    a.out_dtype = DType::BF16;
+    a.out_dtype = DTypeD::BF16;
     assert_eq!(a.out_dtype_code(), 2);
 }

@@ -1,5 +1,5 @@
 use crate::c::access_region::AccessRegion;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::tests::fixture_or_skip::a::bytes::a::mem_backend_embedding::MemBackendEmbedding;
 use crate::a::normalization::Normalization;
 use crate::d::output_error::OutputError;
@@ -21,7 +21,7 @@ fn host_zero_dim_is_a_pool_norm_error() {
         normalization: None,
         dim: 0,
     };
-    let e = write_embeddings(&r, 0, &mut [1.0], &norm, DType::F32).unwrap_err();
+    let e = write_embeddings(&r, 0, &mut [1.0], &norm, DTypeD::F32).unwrap_err();
     assert_eq!(e, OutputError::PoolNorm(PoolNormError::ZeroDimension));
     assert_eq!(b.writes.load(Ordering::SeqCst), 0);
 }

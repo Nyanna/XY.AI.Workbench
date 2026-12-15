@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::model_config_error::ModelConfigError;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::multi_vector_config::MultiVectorConfig;
@@ -7,7 +7,7 @@ use std::string::String;
 
 #[test]
 fn multi_vector_not_validated() {
-    let mut d = ModelDescriptor::e5_small_repo_default(DType::F32);
+    let mut d = ModelDescriptor::e5_small_repo_default(DTypeD::F32);
     d.multi_vector = Some(MultiVectorConfig {
         max_query_len: 0,
         max_document_len: 0,

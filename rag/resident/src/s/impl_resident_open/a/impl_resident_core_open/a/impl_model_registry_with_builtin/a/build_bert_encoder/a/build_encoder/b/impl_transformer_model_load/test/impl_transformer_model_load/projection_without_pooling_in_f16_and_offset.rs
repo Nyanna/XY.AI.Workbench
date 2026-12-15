@@ -1,12 +1,12 @@
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::e::completion_event::CompletionEvent;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::encoder::Encoder;
 use crate::a::encoder_error::EncoderError;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::hidden_encoder::HIDDENEncoder;
 use crate::e::lane::Lane;
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use crate::a::normalization::Normalization;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::out::OUT;
 use crate::b::pool_norm::PoolNorm;
@@ -41,17 +41,17 @@ fn projection_without_pooling_in_f16_and_offset() {
     let (_d, model) = load_model();
     let proj = projection();
     let enc = Encoder::new(
-            model.clone(),
-            Some(proj.clone()),
-            PerToken,
-            None,
-            DType::F16,
+        model.clone(),
+        Some(proj.clone()),
+        PerToken,
+        None,
+        DTypeD::F16,
         )
         .unwrap();
     let (rows, seq) = (2, 4);
     let (ids, mask) = sampleEncoder(rows, seq);
     let input = batchEncoder(&ids, &mask, rows, seq);
-    let layout = Layout::contiguous(&[rows, seq, OUT], DType::F16);
+    let layout = LayoutLayout::contiguous(&[rows, seq, OUT], DTypeD::F16);
     let offset = 8;
     let output = TensorRef::with_offset(
         regionEncoder(offset + layout.byte_len() + 8),
@@ -74,7 +74,7 @@ fn projection_without_pooling_in_f16_and_offset() {
         .unwrap()
         .apply(&projected, &mask8, rows, seq)
         .unwrap();
-    let expected = to_storage_bytes(&pooled.vectors, DType::F16).unwrap();
+    let expected = to_storage_bytes(&pooled.vectors, DTypeD::F16).unwrap();
     assert_eq!(read_all(& output), expected);
     let mut head = [0xFFu8; 8];
     output.region().read(0, &mut head).unwrap();

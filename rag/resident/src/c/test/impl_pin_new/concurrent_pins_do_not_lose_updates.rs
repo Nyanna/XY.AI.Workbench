@@ -1,4 +1,4 @@
-use crate::b::pin::Pin;
+use crate::b::pin::PinPin;
 use crate::a::pin_count::PinCount;
 use std::clone::Clone;
 use std::iter::Iterator;
@@ -14,7 +14,7 @@ fn concurrent_pins_do_not_lose_updates() {
             let c = c.clone();
             spawn(move || {
                 for j in 0..1000 {
-                    let _p = Pin::new(i * j, &c);
+                    let _p = PinPin::new(i * j, &c);
                 }
             })
         })

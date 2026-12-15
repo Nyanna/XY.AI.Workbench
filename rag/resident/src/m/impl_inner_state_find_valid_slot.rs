@@ -1,7 +1,7 @@
 use crate::a::entry_id::EntryId;
 use crate::b::entry_ref::EntryRef;
 use crate::l::inner_state::InnerState;
-use crate::g::record::Record;
+use crate::g::record::RecordRecord;
 use crate::a::segment_id::SegmentId;
 use crate::e::slot_assignment::SlotAssignment;
 use crate::a::slot_kernel::SlotKernel;

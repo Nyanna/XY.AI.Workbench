@@ -1,4 +1,4 @@
-use crate::a::level::Level;
+use crate::a::level::LevelLevel;
 use crate::b::ptr_cell::PtrCell;
 use std::convert::From;
 use std::ops::Deref;
@@ -8,7 +8,7 @@ use std::sync::atomic::AtomicU64;
 
 impl PtrCell {
     /// Host-only heap cell with the given initial value.
-    pub(crate) fn new_local(level: Level, initial: u64) -> PtrCell {
+    pub(crate) fn new_local(level: LevelLevel, initial: u64) -> PtrCell {
         let cell = Arc::new(AtomicU64::new(initial));
         let ptr = NonNull::from(&*cell);
         PtrCell {

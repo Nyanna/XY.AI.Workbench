@@ -1,6 +1,6 @@
 use crate::b::arena_capacities::ArenaCapacities;
 use crate::d::capability_config::CapabilityConfig;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::lifecycle_config::LifecycleConfig;
 use std::clone::Clone;
 use std::time::Duration;
@@ -13,7 +13,7 @@ pub(crate) struct GpuConfig {
     pub(crate) lifecycle: LifecycleConfig,
     pub(crate) ram_init_deadline: Duration,
     pub(crate) vram_init_deadline: Duration,
-    pub(crate) default_dtype: DType,
+    pub(crate) default_dtype: DTypeD,
     pub(crate) capability: CapabilityConfig,
     pub(crate) worker_lanes: usize,
     pub(crate) lane_workspace_bytes: usize,

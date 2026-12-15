@@ -1,5 +1,5 @@
 use crate::e::completion_event::CompletionEvent;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::encoder::Encoder;
 use crate::a::encoder_error::EncoderError;
 use crate::d::event::Event;
@@ -30,10 +30,10 @@ use crate::a::pooling::Pooling::Mean;
 #[test]
 fn processing_error_is_distributed_once() {
     let (_d, model) = load_model();
-    let enc = Encoder::new(model, None, Mean, Normalization::L2, DType::F32)
+    let enc = Encoder::new(model, None, Mean, Normalization::L2, DTypeD::F32)
         .unwrap();
     let input = batchEncoder(&[VOCABEncoder as u32 + 3, 1], &[1, 1], 1, 2);
-    let output = tensorEncoder(&[1, HIDDENEncoder], DType::F32);
+    let output = tensorEncoder(&[1, HIDDENEncoder], DTypeD::F32);
     let (tx, rx) = oneshot();
     let (tx_dropped, rx_dropped) = oneshot();
     drop(rx_dropped);

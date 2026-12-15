@@ -1,5 +1,5 @@
 use crate::a::chunk_meta::ChunkMeta;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::e::device_result::DeviceResult;
 use crate::a::entry_id::EntryId;
 use crate::p::gpu_index_write_runner::GpuIndexWriteRunner;

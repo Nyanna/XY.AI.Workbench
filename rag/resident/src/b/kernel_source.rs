@@ -1,5 +1,5 @@
 use crate::a::arch_level::ArchLevel;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use std::clone::Clone;
 use std::option::Option;
 
@@ -8,6 +8,6 @@ pub(crate) struct KernelSource {
     pub(crate) name: &'static str,
     pub(crate) body: &'static str,
     pub(crate) entry: &'static str,
-    pub(crate) dtypes: &'static [DType],
+    pub(crate) dtypes: &'static [DTypeD],
     pub(crate) precompiled: Option<&'static [(ArchLevel, &'static [u8])]>,
 }

@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::mock_launcher_gpu_measurer::MockLauncherGpuMeasurer;
 use crate::c::workload::Workload;
 use std::ops::Range;
@@ -17,7 +17,7 @@ pub(crate) struct MockRig {
     pub(crate) reference: Workload,
     pub(crate) ns_per_slot: f64,
     pub(crate) last_slots: Mutex<u32>,
-    pub(crate) calls: Mutex<Vec<(DType, usize, Range<u32>)>>,
+    pub(crate) calls: Mutex<Vec<(DTypeD, usize, Range<u32>)>>,
     pub(crate) flushes: AtomicUsize,
     pub(crate) acks: AtomicUsize,
     pub(crate) marks: AtomicU64,

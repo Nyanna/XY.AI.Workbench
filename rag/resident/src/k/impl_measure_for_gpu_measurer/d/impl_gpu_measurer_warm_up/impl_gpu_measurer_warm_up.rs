@@ -1,5 +1,5 @@
 use crate::a::clock::Clock;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::k::impl_measure_for_gpu_measurer::d::impl_gpu_measurer_warm_up::a::gpu_warmup_ns::GPU_WARMUP_NS;
 use crate::i::gpu_measurer::GpuMeasurer;
 use crate::f::gpu_state_gpu::GpuStateGpu;
@@ -20,7 +20,7 @@ impl<const DIM: usize> GpuMeasurer<DIM> {
     /// fill at most the chunk budget. Runs once per instance.
     pub(crate) fn warm_up(
         &self,
-        dtype: DType,
+        dtype: DTypeD,
         n: usize,
         interruptible: bool,
     ) -> Result<Warm, MeasureError> {

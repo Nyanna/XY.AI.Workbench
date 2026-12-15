@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::n::impl_inner_state_place::a::impl_inner_state_write_slot::a::decode_rows::decode_rows;
 use std::iter::Iterator;
 use std::vec::Vec;
@@ -17,7 +17,7 @@ fn rows_are_decoded_for_every_supported_dtype() {
         .iter()
         .flat_map(|v| bf16::from_f32(*v).to_le_bytes())
         .collect();
-    assert_eq!(decode_rows(DType::F32, & f32_bytes), values);
-    assert_eq!(decode_rows(DType::F16, & f16_bytes), values);
-    assert_eq!(decode_rows(DType::BF16, & bf16_bytes), values);
+    assert_eq!(decode_rows(DTypeD::F32, & f32_bytes), values);
+    assert_eq!(decode_rows(DTypeD::F16, & f16_bytes), values);
+    assert_eq!(decode_rows(DTypeD::BF16, & bf16_bytes), values);
 }

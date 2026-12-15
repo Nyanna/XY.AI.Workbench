@@ -1,9 +1,9 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use half::f16;
 
-pub(crate) fn quantize(dtype: DType, x: f32) -> f32 {
+pub(crate) fn quantize(dtype: DTypeD, x: f32) -> f32 {
         match dtype {
-            DType::F16 => f16::from_f32(x).to_f32(),
+            DTypeD::F16 => f16::from_f32(x).to_f32(),
             _ => x,
         }
     }

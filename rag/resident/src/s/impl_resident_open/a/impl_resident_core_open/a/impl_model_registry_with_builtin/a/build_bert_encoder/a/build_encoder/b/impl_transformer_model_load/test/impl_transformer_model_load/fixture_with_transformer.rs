@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::fixture_transformer::FixtureTransformer;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::hidden_transformer::HIDDENTransformer;
 use crate::c::model_descriptor::ModelDescriptor;
@@ -19,7 +19,7 @@ pub(crate) fn fixture_withTransformer(
     let dir = TestDirTransformer::new();
     write(dir.0.join("config.json"), config.to_string()).unwrap();
     write_safetensorsTransformer(&dir.0.join("model.safetensors"), &weightsTransformer(prefix, omit));
-    let mut desc = ModelDescriptor::e5_small_default(&dir.0, DType::F32);
+    let mut desc = ModelDescriptor::e5_small_default(&dir.0, DTypeD::F32);
     desc.dimension = HIDDENTransformer;
     desc.max_seq_len = SEQTransformer;
     FixtureTransformer { _dir: dir, desc }

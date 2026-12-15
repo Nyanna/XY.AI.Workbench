@@ -1,6 +1,6 @@
 use crate::a::addr::Addr;
 use crate::a::arena_kind::ArenaKind;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::generation::Generation;
 use crate::b::gpu_manager_config::GpuManagerConfig;
 use crate::e::gpu_manager_error::GpuManagerError;

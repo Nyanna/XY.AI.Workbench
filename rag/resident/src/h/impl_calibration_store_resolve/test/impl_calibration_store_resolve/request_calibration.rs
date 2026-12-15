@@ -1,7 +1,7 @@
 use crate::c::calibration_config::CalibrationConfig;
 use crate::h::impl_calibration_store_resolve::a::calibration_request::CalibrationRequest;
 use crate::c::capability_set::CapabilitySet;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::fingerprint::Fingerprint;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::test_backend::TestBackend;
@@ -15,7 +15,7 @@ pub(crate) fn requestCalibration(engine: &str, backend: TestBackend) -> Calibrat
     CalibrationRequest {
         fingerprint: fingerprintCalibration(engine),
         capabilities: capsCalibrationStore(),
-        model: ModelDescriptor::e5_small_repo_default(DType::F32),
+        model: ModelDescriptor::e5_small_repo_default(DTypeD::F32),
         backend: Arc::new(backend),
         config: CalibrationConfig {
             backoff: Duration::ZERO,

@@ -1,5 +1,5 @@
 use crate::d::cpu_kernel_register::CpuKernelRegister;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::kernel::Kernel;
 use crate::a::kernel_error::KernelError;
 use crate::e::kernel_provider::KernelProvider;
@@ -15,7 +15,7 @@ use std::time::Instant;
 fn provider_kernels_count_as_in_use_until_dropped() {
     let register = CpuKernelRegister::with_builtin();
     let variant = Variant { dim: None, tile: None };
-    let held = KernelProvider::request(&register, "score_dot", DType::F32, variant)
+    let held = KernelProvider::request(&register, "score_dot", DTypeD::F32, variant)
         .unwrap();
     let far = Instant::now() + Duration::from_secs(3600);
     assert!(register.evict_expired(far, Duration::from_secs(1)).is_empty());

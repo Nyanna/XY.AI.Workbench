@@ -2,7 +2,7 @@ use crate::c::capability_set::CapabilitySet;
 use crate::b::compute_path::ComputePath;
 use crate::a::cpu_lane_factory::CpuLaneFactory;
 use crate::a::cpu_path_policy::CpuPathPolicy;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::device_kind::DeviceKind;
 use crate::a::execution_environment::ExecutionEnvironment;
@@ -44,7 +44,7 @@ fn lane_factory_and_path_policy() {
     };
     let path = |kernel: &str| ComputePath {
         kernel: kernel.to_string(),
-        dtype: DType::F32,
+        dtype: DTypeD::F32,
         variant: Variant { dim: None, tile: None },
         lane: Query,
     };

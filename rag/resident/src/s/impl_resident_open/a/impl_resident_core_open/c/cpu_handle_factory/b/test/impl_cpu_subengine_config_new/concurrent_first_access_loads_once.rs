@@ -1,7 +1,7 @@
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::j::cpu_subengine::CpuSubengine;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::e::lane::Lane;
 use crate::d::lease_resource::LeaseResource;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
@@ -30,7 +30,7 @@ fn concurrent_first_access_loads_once() {
     let model = ModelId::new("e5");
     sub.register_model(
         model.clone(),
-        setupCpu(ModelDescriptor::e5_small_default(&dir, DType::F16)),
+        setupCpu(ModelDescriptor::e5_small_default(&dir, DTypeD::F16)),
         )
         .unwrap();
     let barrier = Arc::new(Barrier::new(6));

@@ -1,7 +1,7 @@
 use crate::b::axis_capability::AxisCapability;
 use crate::c::combination::Combination;
 use crate::c::combination_error::CombinationError;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::name::Name;
 use crate::b::value_capability::ValueCapability;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::combo_gpu::comboGpu;
@@ -17,14 +17,14 @@ use std::result::Result::Ok;
 #[test]
 fn precision_resolution() {
     let with = |axis: AxisCapability, value: ValueCapability| comboGpu("2").with(axis, value).unwrap();
-    assert_eq!(gpu_dtype(& comboGpu("2")), Ok(DType::F32));
-    assert_eq!(gpu_dtype(& with(crate::c::scoring_fn::scoring(), crate::c::fp16::fp16())), Ok(DType::F16));
-    assert_eq!(gpu_dtype(& with(crate::c::operands::operands(), crate::c::fp16::fp16())), Ok(DType::F16));
-    assert_eq!(gpu_dtype(& with(crate::c::scoring_fn::scoring(), crate::c::fp32::fp32())), Ok(DType::F32));
+    assert_eq!(gpu_dtype(& comboGpu("2")), Ok(DTypeD::F32));
+    assert_eq!(gpu_dtype(& with(crate::c::scoring_fn::scoring(), crate::c::fp16::fp16())), Ok(DTypeD::F16));
+    assert_eq!(gpu_dtype(& with(crate::c::operands::operands(), crate::c::fp16::fp16())), Ok(DTypeD::F16));
+    assert_eq!(gpu_dtype(& with(crate::c::scoring_fn::scoring(), crate::c::fp32::fp32())), Ok(DTypeD::F32));
     let both_same = with(scoring(), fp16())
         .with(operands(), fp16())
         .unwrap();
-    assert_eq!(gpu_dtype(& both_same), Ok(DType::F16));
+    assert_eq!(gpu_dtype(& both_same), Ok(DTypeD::F16));
     let differ = with(scoring(), fp16())
         .with(operands(), fp32())
         .unwrap();

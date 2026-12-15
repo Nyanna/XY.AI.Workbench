@@ -1,5 +1,5 @@
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::call_gpu::CallGpu;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::d::event::Event;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_gpu::FixtureGpu;
@@ -24,7 +24,7 @@ fn lane_without_stream_counts_the_batch() {
         LaneConfig::preset(Query, GpuHandle(0)),
         None,
     );
-    let err = f.kernels.dense_dot(&mut lane, DType::F32, &params(0, 2), 0).unwrap_err();
+    let err = f.kernels.dense_dot(&mut lane, DTypeD::F32, &params(0, 2), 0).unwrap_err();
     assert_eq!(err, GpuKernelError::Lane(LaneError::NoStreamBackend));
     assert_eq!(f.kernels.launched(), 1);
     assert_eq!(f.launcher.calls.lock().unwrap().len(), 1);

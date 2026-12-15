@@ -6,7 +6,7 @@ use crate::g::chain_input::ChainInput;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::j::cpu_subengine::CpuSubengine;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::o::encode_runner::EncodeRunner;
 use crate::c::encoder::Encoder;
@@ -16,7 +16,7 @@ use crate::b::exec_batch::ExecBatch;
 use crate::a::host_buffer::HostBuffer;
 use crate::e::lane::Lane;
 use crate::a::launch::Launch;
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use crate::d::lease_resource::LeaseResource;
 use crate::d::loaded_encoder::LoadedEncoder;
 use crate::a::model_id::ModelId;
@@ -188,9 +188,9 @@ fn encode_rows(
         .chain(&batch.attention_mask)
         .flat_map(|v| v.to_le_bytes())
         .collect();
-    let input = host_tensor(bytes, &[2, batch.rows, batch.seq_len], DType::U32)?;
+    let input = host_tensor(bytes, &[2, batch.rows, batch.seq_len], DTypeD::U32)?;
     let width = dim * 2;
-    let output = host_tensor(vec![0; batch.rows * width], &[batch.rows, dim], DType::F16)?;
+    let output = host_tensor(vec![0; batch.rows * width], &[batch.rows, dim], DTypeD::F16)?;
     ctx.encode(model, &input, &output, batch.rows, batch.seq_len).map_err(|e| e.to_string())?;
     let mut raw = vec![0u8; batch.rows * width];
     output
@@ -206,8 +206,8 @@ fn encode_rows(
 }
 
 /// Contiguous host tensor over `bytes`.
-fn host_tensor(bytes: Vec<u8>, shape: &[usize], dtype: DType) -> Result<TensorRef, String> {
-    let layout = Layout::contiguous(shape, dtype);
+fn host_tensor(bytes: Vec<u8>, shape: &[usize], dtype: DTypeD) -> Result<TensorRef, String> {
+    let layout = LayoutLayout::contiguous(shape, dtype);
     TensorRef::new(AccessRegion::new(Arc::new(HostBuffer::new(bytes))), layout)
         .map_err(|e| format!("host tensor {shape:?}: {e:?}"))
 }

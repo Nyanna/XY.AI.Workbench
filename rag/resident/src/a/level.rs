@@ -5,7 +5,7 @@ use std::marker::Copy;
 
 /// Hierarchy level, used for error attribution and diagnostics only.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Level {
+pub(crate) enum LevelLevel {
     Root,
     SegmentTable,
     Segment,

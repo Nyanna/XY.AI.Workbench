@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::b::payload_index::PayloadIndex;
 use crate::d::reference_index::ReferenceIndex;
@@ -10,7 +10,7 @@ use std::sync::Mutex;
 use std::sync::RwLock;
 
 impl ReferenceIndex {
-    pub(crate) fn new(dtype: DType) -> Self {
+    pub(crate) fn new(dtype: DTypeD) -> Self {
         Self {
             dtype,
             entries: RwLock::new(BTreeMap::new()),

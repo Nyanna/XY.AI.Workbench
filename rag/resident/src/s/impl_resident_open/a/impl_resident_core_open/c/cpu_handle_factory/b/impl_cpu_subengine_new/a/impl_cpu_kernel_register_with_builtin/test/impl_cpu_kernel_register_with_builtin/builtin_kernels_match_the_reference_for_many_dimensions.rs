@@ -1,5 +1,5 @@
 use crate::d::cpu_kernel_register::CpuKernelRegister;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::kernel_error::KernelError;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_new::a::impl_cpu_kernel_register_with_builtin::impl_cpu_kernel_register_with_builtin::tests::lcg_cpu::LcgCpu;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_new::a::impl_cpu_kernel_register_with_builtin::impl_cpu_kernel_register_with_builtin::tests::assert_close_cpu::assert_closeCpu;
@@ -13,8 +13,8 @@ use std::time::Instant;
 #[test]
 fn builtin_kernels_match_the_reference_for_many_dimensions() {
     let register = CpuKernelRegister::with_builtin();
-    let dot = register.request_at("score_dot", DType::F32, Instant::now()).unwrap();
-    let negl2 = register.request_at("score_negl2", DType::F32, Instant::now()).unwrap();
+    let dot = register.request_at("score_dot", DTypeD::F32, Instant::now()).unwrap();
+    let negl2 = register.request_at("score_negl2", DTypeD::F32, Instant::now()).unwrap();
     let mut rng = LcgCpu(7);
     for dim in [
         1usize, 2, 3, 4, 7, 8, 9, 15, 16, 17, 23, 31, 32, 33, 63, 64, 65, 100, 384, 385,

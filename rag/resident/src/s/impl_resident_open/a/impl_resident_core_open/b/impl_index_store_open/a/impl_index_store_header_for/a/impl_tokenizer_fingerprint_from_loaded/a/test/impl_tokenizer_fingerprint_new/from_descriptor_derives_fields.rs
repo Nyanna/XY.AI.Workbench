@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::hash_algorithm_enum::HashAlgorithm;
 use crate::b::index_header::IndexHeader;
 use crate::c::model_descriptor::ModelDescriptor;
@@ -24,7 +24,7 @@ fn from_descriptor_derives_fields() {
     assert_eq!(h.normalization, d.normalization);
     assert_eq!(h.query_prefix, "query: ");
     assert_eq!(h.passage_prefix, "passage: ");
-    assert_eq!(h.storage_dtype, DType::F16);
+    assert_eq!(h.storage_dtype, DTypeD::F16);
     assert_eq!(h.compute_dtype, "cpu=F32,gpu=F16");
     assert_eq!(h.max_seq_len, d.max_seq_len);
     assert_eq!(h.tokenizer_fingerprint, fingerprintIndex());

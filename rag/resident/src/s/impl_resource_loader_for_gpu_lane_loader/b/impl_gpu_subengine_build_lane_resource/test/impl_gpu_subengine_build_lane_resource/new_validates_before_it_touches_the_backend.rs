@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::f::gpu_backend_backend::GpuBackendBackend;
 use crate::e::gpu_config::GpuConfig;
 use crate::b::gpu_device_info::GpuDeviceInfo;
@@ -16,7 +16,7 @@ use std::sync::Arc;
 fn new_validates_before_it_touches_the_backend() {
     let backend = MockBackendFixture::single();
     let mut cfg = configFixture();
-    cfg.default_dtype = DType::BF16;
+    cfg.default_dtype = DTypeD::BF16;
     let err = GpuSubengine::new(
         deviceFixture(0),
         Arc::clone(&backend) as Arc<dyn GpuBackendBackend>,

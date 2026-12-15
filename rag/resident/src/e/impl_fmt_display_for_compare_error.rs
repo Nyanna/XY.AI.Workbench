@@ -1,5 +1,5 @@
 use crate::d::compare_error::CompareError;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::top_k_error::TopKError;
 use std::fmt;
 use crate::d::compare_error::CompareError::Candidate;

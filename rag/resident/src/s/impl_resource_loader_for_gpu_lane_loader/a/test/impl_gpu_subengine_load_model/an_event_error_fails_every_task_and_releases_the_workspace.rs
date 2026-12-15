@@ -4,7 +4,7 @@ use crate::a::arena_kind::ArenaKind;
 use crate::f::batch_runner::BatchRunner;
 use crate::e::bookkeeping::Bookkeeping;
 use crate::e::cuda_backend::CudaBackend;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
 use crate::a::device_handle::DeviceHandle;
@@ -57,7 +57,7 @@ use std::fs::remove_dir_all;
 
 #[test]
 fn an_event_error_fails_every_task_and_releases_the_workspace() {
-    let rig = score_rig("gpu-score-event-error", 10, DType::F16);
+    let rig = score_rig("gpu-score-event-error", 10, DTypeD::F16);
     let query = rig.entries[0].1.clone();
     let (first, first_task) = similarity_step_of(Cosine, &query, 1);
     let (second, second_task) = similarity_step_of(DotProduct, &query, 2);

@@ -1,7 +1,7 @@
 use crate::a::batch::Batch;
 use crate::f::batch_runner::BatchRunner;
 use crate::g::chain_input::ChainInput;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::e::device_result::DeviceResult;
 use crate::c::encoder::Encoder;

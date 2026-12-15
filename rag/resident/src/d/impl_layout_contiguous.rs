@@ -1,10 +1,10 @@
-use crate::a::d_type::DType;
-use crate::b::layout::Layout;
+use crate::a::d_type::DTypeD;
+use crate::b::layout::LayoutLayout;
 use crate::c::contiguous_strides::contiguous_strides;
 
-impl Layout {
-    pub(crate) fn contiguous(shape: &[usize], dtype: DType) -> Layout {
-        Layout {
+impl LayoutLayout {
+    pub(crate) fn contiguous(shape: &[usize], dtype: DTypeD) -> LayoutLayout {
+        LayoutLayout {
             shape: shape.to_vec(),
             strides: contiguous_strides(shape, dtype),
             dtype,

@@ -1,5 +1,5 @@
 use crate::e::cell_selector::CellSelector;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::m::gpu_manager::GpuManager;
 use crate::b::gpu_manager_config::GpuManagerConfig;
@@ -48,7 +48,7 @@ impl GpuManager {
         if cfg.dim == 0 {
             return Err(invalid("dimension must be non-zero".into()));
         }
-        if !matches!(cfg.dtype, DType::F32 | DType::F16 | DType::BF16) {
+        if !matches!(cfg.dtype, DTypeD::F32 | DTypeD::F16 | DTypeD::BF16) {
             return Err(invalid(format!("unsupported dtype {:?}", cfg.dtype)));
         }
         let slot_bytes = u64::from(

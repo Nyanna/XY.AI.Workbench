@@ -1,5 +1,5 @@
 use crate::a::cu_event_cuda::CuEventCuda;
-use crate::b::cuda_stream::CudaStream;
+use crate::b::cuda_stream::CudaStreamCuda;
 use crate::a::gpu_event_backend::GpuEventBackend;
 use crate::b::stream_backend::StreamBackend;
 use crate::a::stream_owner_cuda::StreamOwnerCuda;
@@ -22,7 +22,7 @@ use std::result::Result;
 use std::string::String;
 use cudarc::driver::result::stream::launch_host_function;
 
-impl StreamBackend for CudaStream {
+impl StreamBackend for CudaStreamCuda {
     fn as_any(&self) -> Option<&dyn Any> {
         Some(self)
     }

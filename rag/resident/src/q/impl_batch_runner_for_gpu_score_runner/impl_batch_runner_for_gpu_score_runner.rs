@@ -2,7 +2,7 @@ use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::f::batch_runner::BatchRunner;
 use crate::g::chain_input::ChainInput;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::a::driver_launcher_driver::DriverLauncherDriver;
 use crate::l::engine_step::EngineStep;
@@ -189,7 +189,7 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
     }
     fn activate(&self) -> Result<(), String> {
         if let Some(calibration) = &self.calibration {
-            if self.store.index().dtype() != DType::F16 {
+            if self.store.index().dtype() != DTypeD::F16 {
                 return Ok(());
             }
             if let Err(error) = calibration.cache.activate(&calibration.measure) {
@@ -259,7 +259,7 @@ pub(crate) fn dense_dot_for_dim(
     dim: usize,
     register: &Arc<KernelRegister>,
     lane: &mut Lane,
-    dtype: DType,
+    dtype: DTypeD,
     params: &KernelParams,
 ) -> Result<Event, String> {
     macro_rules! launch_for {
@@ -281,7 +281,7 @@ fn enqueue_score(
     query: &[f32],
     ring: &[RingEntry],
     table: VramTable,
-    dtype: DType,
+    dtype: DTypeD,
 ) -> Result<EnqueuedScore, String> {
     let workspace = &runner.workspace;
     let widest = ScoreLayout::new(ring.len(), query.len(), 0);
@@ -381,7 +381,7 @@ fn launch_score(
     let index = runner.store.index();
     let storage = index.dtype();
     let selection = if let Some(calibration) = &runner.calibration {
-        if storage != DType::F16 {
+        if storage != DTypeD::F16 {
             return Err(
                 fail(
                     "dense CUDA calibration requires an FP16 document layout".to_string(),
@@ -393,7 +393,7 @@ fn launch_score(
             .selector
             .select(params.precision, &active.record.profiles)
             .map_err(|error| fail(format!("GPU dense profile: {error:?}")))?;
-        if storage != DType::F16 || !supports_dense_profile(profile) {
+        if storage != DTypeD::F16 || !supports_dense_profile(profile) {
             return Err(
                 fail(
                     "calibrated dense kernel does not support the index layout"
@@ -406,7 +406,7 @@ fn launch_score(
         None
     };
     let dtype = if selection.is_some() {
-        DType::F16
+        DTypeD::F16
     } else {
         scoring_dtype(&runner.selector, &runner.profiles, params.precision, storage)
     };

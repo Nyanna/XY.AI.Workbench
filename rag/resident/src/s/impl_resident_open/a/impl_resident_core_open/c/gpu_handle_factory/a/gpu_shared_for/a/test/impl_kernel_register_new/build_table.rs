@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::dev_buf::DevBuf;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::seg::Seg;
 use crate::q::impl_batch_runner_for_gpu_score_runner::a::impl_gpu_manager_sync_to_vram::a::segment_entry::SegmentEntry;
@@ -14,10 +14,10 @@ use std::sync::Arc;
 use std::vec::Vec;
 
 pub(crate) fn build_table(
-        ctx: &Arc<CudaContext>,
-        dtype: DType,
-        docs: &[Vec<f32>],
-        segs: &[Seg],
+    ctx: &Arc<CudaContext>,
+    dtype: DTypeD,
+    docs: &[Vec<f32>],
+    segs: &[Seg],
     ) -> Table {
         let mut entries = Vec::new();
         let mut keep = Vec::new();

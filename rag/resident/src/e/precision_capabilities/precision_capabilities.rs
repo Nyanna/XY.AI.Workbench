@@ -1,5 +1,5 @@
 use crate::c::capability_set::CapabilitySet;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_kind::DeviceKind;
 use crate::a::name::Name;
 use crate::e::precision_capabilities::a::dtype_value::dtype_value;

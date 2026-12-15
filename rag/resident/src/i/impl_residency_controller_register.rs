@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::gate_residency::GateResidency;
 use crate::g::index_entry::IndexEntry;
 use crate::a::index_id::IndexId;

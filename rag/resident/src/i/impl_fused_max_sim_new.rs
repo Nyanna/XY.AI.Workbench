@@ -1,6 +1,6 @@
 use crate::f::batch_executor::BatchExecutor;
 use crate::g::batch_interface::BatchInterface;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::device_kind::DeviceKind;
 use crate::c::fused_io::FusedIo;
@@ -19,7 +19,7 @@ use crate::c::max_sim_error::MaxSimError::Unavailable;
 impl<E: BatchExecutor> FusedMaxSim<E> {
     pub(crate) fn new(
         device: DeviceHandle,
-        precision: DType,
+        precision: DTypeD,
         iface: Arc<BatchInterface<E>>,
         io: Arc<dyn FusedIo>,
         params: Option<RegionHandle>,

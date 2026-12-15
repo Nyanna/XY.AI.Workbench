@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::lane_kind::LaneKind;
 use crate::c::launch_key::LaunchKey;
 use crate::b::region_handle::RegionHandle;
@@ -12,7 +12,7 @@ impl LaunchKey {
         operation: impl Into<String>,
         extent: u64,
         regions: &[RegionHandle],
-        dtype: DType,
+        dtype: DTypeD,
         variant: Variant,
         lane_class: LaneKind,
     ) -> LaunchKey {

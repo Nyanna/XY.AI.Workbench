@@ -1,7 +1,7 @@
 use crate::a::access_method::AccessMethod;
 use crate::b::byte_range::ByteRange;
 use crate::a::cell_id::CellId;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::b::index_error::IndexError;
 use crate::a::node_id::NodeId;
@@ -24,7 +24,7 @@ use crate::a::access_method::AccessMethod::Subtree;
 use crate::b::index_error::IndexError::Unsupported;
 
 pub(crate) trait Index: Send + Sync {
-    fn dtype(&self) -> DType;
+    fn dtype(&self) -> DTypeD;
     fn access_methods(&self) -> &[AccessMethod];
     fn stamp(&self, id: EntryId) -> Option<Stamp>;
     /// Snapshot of all (id, stamp), ascending by id.

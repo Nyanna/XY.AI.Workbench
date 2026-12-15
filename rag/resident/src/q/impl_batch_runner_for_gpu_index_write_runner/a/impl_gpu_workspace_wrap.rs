@@ -3,7 +3,7 @@ use crate::a::adapter_error::AdapterError;
 use crate::a::device_block::DeviceBlock;
 use crate::e::device_result::DeviceResult;
 use crate::h::gpu_workspace::GpuWorkspace;
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use crate::a::lib_tensor::LibTensor;
 use crate::b::region_handle::RegionHandle;
 use crate::d::tensor_ref::TensorRef;

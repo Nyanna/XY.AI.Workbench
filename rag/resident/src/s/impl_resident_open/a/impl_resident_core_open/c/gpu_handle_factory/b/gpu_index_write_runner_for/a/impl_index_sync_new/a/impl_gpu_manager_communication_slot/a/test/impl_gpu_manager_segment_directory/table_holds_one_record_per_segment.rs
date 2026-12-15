@@ -6,7 +6,7 @@ use crate::e::gpu_manager_error::GpuManagerError;
 use crate::l::inner_state::InnerState;
 use crate::e::lane::Lane;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_gpu_manager_segment_directory::tests::max_tokens_fixture::MAX_TOKENSFixture;
-use crate::g::record::Record;
+use crate::g::record::RecordRecord;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_gpu_manager_segment_directory::tests::slots_per_segment::SLOTS_PER_SEGMENT;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_gpu_manager_segment_directory::tests::slot_bytes_fixture::SLOT_BYTESFixture;
 use crate::j::state_state::StateState;

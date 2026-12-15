@@ -1,4 +1,4 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::b::byte_range::ByteRange;
 use crate::g::index_residency::IndexResidency;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::mock_index_index::MockIndexIndex;
@@ -21,6 +21,6 @@ fn mark_idle_cold_respects_threshold() {
     assert_eq!(m.mark_idle_cold(Instant::now() + Duration::from_secs(9)), 0);
     let later = Instant::now() + Duration::from_secs(10);
     assert_eq!(m.mark_idle_cold(later), 1);
-    assert_eq!(advisor.calls().last(), Some(& (0, 8, Advice::Cold)));
+    assert_eq!(advisor.calls().last(), Some(& (0, 8, AdviceAdvice::Cold)));
     assert_eq!(m.mark_idle_cold(later), 0);
 }

@@ -1,9 +1,9 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 
-pub(crate) fn elem(dtype: DType) -> usize {
+pub(crate) fn elem(dtype: DTypeD) -> usize {
         match dtype {
-            DType::F32 => 4,
-            DType::F16 => 2,
+            DTypeD::F32 => 4,
+            DTypeD::F16 => 2,
             other => panic!("unexpected dtype {other:?}"),
         }
     }

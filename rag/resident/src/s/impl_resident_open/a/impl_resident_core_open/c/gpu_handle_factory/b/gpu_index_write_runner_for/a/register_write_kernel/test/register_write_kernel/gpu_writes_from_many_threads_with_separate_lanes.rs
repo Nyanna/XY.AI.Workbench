@@ -1,5 +1,5 @@
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::call_embedding::CallEmbedding;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::env_embedding::EnvEmbedding;
 use crate::b::event_error::EventError;
 use crate::e::gpu_write_ticket::GpuWriteTicket;
@@ -36,7 +36,7 @@ fn gpu_writes_from_many_threads_with_separate_lanes() {
                         &e.lane(),
                         &result(2, 4),
                         &pnEmbedding(Normalization::L2, 4),
-                        DType::F16,
+                        DTypeD::F16,
                         &reservation(64),
                         )
                         .unwrap();

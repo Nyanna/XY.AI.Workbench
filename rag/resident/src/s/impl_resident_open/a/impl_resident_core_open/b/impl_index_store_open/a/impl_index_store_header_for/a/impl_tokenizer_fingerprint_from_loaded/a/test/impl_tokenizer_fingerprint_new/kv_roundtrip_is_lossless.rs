@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::format_error::FormatError;
 use crate::a::hash_algorithm_enum::HashAlgorithm;
 use crate::b::index_header::IndexHeader;
@@ -28,7 +28,7 @@ fn kv_roundtrip_is_lossless() {
     odd.hash_algorithm = Cryptographic;
     odd.pooling = PerToken;
     odd.normalization = None;
-    odd.storage_dtype = DType::BF16;
+    odd.storage_dtype = DTypeD::BF16;
     odd.schema_version = 9;
     odd.dimension = 1;
     assert_eq!(IndexHeader::from_kv(& odd.to_kv()), Ok(odd));
@@ -42,12 +42,12 @@ fn kv_roundtrip_is_lossless() {
         assert_eq!(IndexHeader::from_kv(& x.to_kv()), Ok(x));
     }
     for dtype in [
-        DType::F32,
-        DType::F16,
-        DType::BF16,
-        DType::U8,
-        DType::U32,
-        DType::I64,
+        DTypeD::F32,
+        DTypeD::F16,
+        DTypeD::BF16,
+        DTypeD::U8,
+        DTypeD::U32,
+        DTypeD::I64,
     ] {
         let mut x = h.clone();
         x.storage_dtype = dtype;

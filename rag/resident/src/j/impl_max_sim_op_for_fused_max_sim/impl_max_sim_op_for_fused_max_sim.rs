@@ -1,6 +1,6 @@
 use crate::f::batch_executor::BatchExecutor;
 use crate::e::batch_spec::BatchSpec;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::fused_io::FusedIo;
 use crate::h::fused_max_sim::FusedMaxSim;
 use crate::b::geometry_max::GeometryMax;

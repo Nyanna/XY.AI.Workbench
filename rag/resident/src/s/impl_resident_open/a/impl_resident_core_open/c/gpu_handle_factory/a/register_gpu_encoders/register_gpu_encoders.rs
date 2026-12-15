@@ -1,5 +1,5 @@
 use crate::b::compute_d_types::ComputeDTypes;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::f::gpu_error::GpuError;
 use crate::p::gpu_subengine::GpuSubengine;
 use crate::c::model_descriptor::ModelDescriptor;
@@ -21,12 +21,12 @@ pub(crate) fn register_gpu_encoders(
     sub: &GpuSubengine,
     model: &ModelId,
     descriptor: &ModelDescriptor,
-    dtypes: &[DType],
-) -> Result<Vec<(DType, ModelId)>, String> {
+    dtypes: &[DTypeD],
+) -> Result<Vec<(DTypeD, ModelId)>, String> {
     let wanted = if dtypes.is_empty() { vec![sub.compute_dtype()] } else { dtypes.to_vec() };
-    let mut encoders: Vec<(DType, ModelId)> = Vec::with_capacity(wanted.len());
+    let mut encoders: Vec<(DTypeD, ModelId)> = Vec::with_capacity(wanted.len());
     for dtype in wanted {
-        if !matches!(dtype, DType::F32 | DType::F16) {
+        if !matches!(dtype, DTypeD::F32 | DTypeD::F16) {
             return Err(format!("the GPU encoder does not compute in {dtype:?}"));
         }
         if encoders.iter().any(|(known, _)| *known == dtype) {

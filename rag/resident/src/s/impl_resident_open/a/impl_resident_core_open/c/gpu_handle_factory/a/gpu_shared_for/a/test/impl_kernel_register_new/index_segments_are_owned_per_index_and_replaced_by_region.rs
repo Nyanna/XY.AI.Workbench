@@ -1,7 +1,7 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::index_id::IndexId;
 use crate::c::index_segment::IndexSegment;
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use crate::a::queue_kind::QueueKind;
 use crate::h::queue_registrations::QueueRegistrations;
 use crate::g::registration::Registration;
@@ -29,7 +29,7 @@ fn index_segments_are_owned_per_index_and_replaced_by_region() {
     r.core.adopt_index_segment(segmentSubengine("i1", 0, 8)).unwrap();
     let segs = r.core.index_segments(&i1);
     assert_eq!(segs.len(), 2);
-    assert_eq!(segs[0].layout, Layout::contiguous(& [8, 4], DType::F32));
+    assert_eq!(segs[0].layout, LayoutLayout::contiguous(& [8, 4], DTypeD::F32));
     assert!(r.core.index_segments(& IndexId::new("none")).is_empty());
     r.core.activate().unwrap();
     r.core.adopt_index_segment(segmentSubengine("i1", 8192, 1)).unwrap();

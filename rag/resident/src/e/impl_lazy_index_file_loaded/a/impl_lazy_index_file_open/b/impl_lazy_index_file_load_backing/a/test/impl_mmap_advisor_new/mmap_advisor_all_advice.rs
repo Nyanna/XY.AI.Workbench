@@ -1,4 +1,4 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::a::advice_error::AdviceError;
 use crate::b::advice_target::AdviceTarget;
 use crate::a::mmap_advisor::MmapAdvisor;
@@ -8,10 +8,10 @@ use crate::e::impl_lazy_index_file_loaded::a::impl_lazy_index_file_open::b::impl
 use crate::e::impl_lazy_index_file_loaded::a::impl_lazy_index_file_open::b::impl_lazy_index_file_load_backing::a::impl_mmap_advisor_new::tests::r_::r;
 use std::clone::Clone;
 use std::result::Result::Err;
-use crate::a::advice::Advice::Cold;
-use crate::a::advice::Advice::Random;
-use crate::a::advice::Advice::Sequential;
-use crate::a::advice::Advice::WillNeed;
+use crate::a::advice::AdviceAdvice::Cold;
+use crate::a::advice::AdviceAdvice::Random;
+use crate::a::advice::AdviceAdvice::Sequential;
+use crate::a::advice::AdviceAdvice::WillNeed;
 
 #[test]
 fn mmap_advisor_all_advice() {
@@ -24,7 +24,7 @@ fn mmap_advisor_all_advice() {
     }
     assert_eq!(map[5], 7);
     assert!(
-        matches!(advise(& a, Advice::Cold, r(0, (1 << 16) + 1)),
+        matches!(advise(& a, AdviceAdvice::Cold, r(0, (1 << 16) + 1)),
         Err(AdviceError::EndBeyondLen { .. }))
     );
 }

@@ -1,12 +1,12 @@
 use crate::c::access_region::AccessRegion;
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use std::clone::Clone;
 
 /// Tensor reference: region, layout and the byte offset of the origin inside the region.
 #[derive(Debug, Clone)]
 pub(crate) struct TensorRef {
     pub(crate) region: AccessRegion,
-    pub(crate) layout: Layout,
+    pub(crate) layout: LayoutLayout,
     pub(crate) offset_bytes: usize,
     pub(crate) end_bytes: usize,
 }

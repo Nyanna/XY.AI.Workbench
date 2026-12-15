@@ -1,10 +1,10 @@
 use crate::b::subengine_notifier::SubengineNotifier;
-use crate::a::wake::Wake;
+use crate::a::wake::WakeWake;
 use std::vec::Vec;
 
 pub(crate) struct NotificationTopology {
     pub(crate) notifiers: Vec<SubengineNotifier>,
-    pub(crate) wake: Wake,
+    pub(crate) wake: WakeWake,
 }
 
 #[cfg(test)]

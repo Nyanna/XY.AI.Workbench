@@ -1,5 +1,5 @@
 use crate::a::access_error::AccessError;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::kernel_error::KernelError;
 use crate::c::lane_error::LaneError;
 use crate::a::pool_norm_error::PoolNormError;
@@ -9,7 +9,7 @@ use std::string::String;
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum OutputError {
-    Incompatible(DType),
+    Incompatible(DTypeD),
     Memory(AccessError),
     PoolNorm(PoolNormError),
     InvalidResult(String),

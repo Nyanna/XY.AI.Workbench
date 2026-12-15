@@ -1,11 +1,11 @@
-use crate::a::d_type::DType;
-use crate::b::layout::Layout;
+use crate::a::d_type::DTypeD;
+use crate::b::layout::LayoutLayout;
 use crate::a::layout_error::LayoutError;
 use std::result::Result::Err;
 
 #[test]
 fn transpose_behavior() {
-    let l = Layout::contiguous(&[2, 3], DType::F32);
+    let l = LayoutLayout::contiguous(&[2, 3], DTypeD::F32);
     let t = l.transpose(0, 1).unwrap();
     assert_eq!(t.shape(), &[3, 2]);
     assert_eq!(t.strides(), &[4, 12]);

@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::scorer_error::ScorerError;
 use crate::c::top_k_error::TopKError;
 
@@ -7,5 +7,5 @@ pub(crate) enum CompareError {
     Candidate(ScorerError),
     Reference(ScorerError),
     TopK(TopKError),
-    UnsupportedDType(DType),
+    UnsupportedDType(DTypeD),
 }

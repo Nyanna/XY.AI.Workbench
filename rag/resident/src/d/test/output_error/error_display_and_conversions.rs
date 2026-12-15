@@ -1,5 +1,5 @@
 use crate::a::access_error::AccessError;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::kernel_error::KernelError;
 use crate::c::lane_error::LaneError;
 use crate::d::output_error::OutputError;
@@ -21,7 +21,7 @@ use crate::d::output_error::OutputError::SlotTooSmall;
 #[test]
 fn error_display_and_conversions() {
     assert_eq!(
-        OutputError::Incompatible(DType::U8).to_string(),
+        OutputError::Incompatible(DTypeD::U8).to_string(),
         "inkompatibel: Output-Datentyp U8"
     );
     let all = [

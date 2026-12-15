@@ -1,5 +1,5 @@
 use crate::c::access_region::AccessRegion;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::tests::fixture_or_skip::a::bytes::a::mem_backend_embedding::MemBackendEmbedding;
 use crate::a::normalization::Normalization;
 use crate::d::output_error::OutputError;
@@ -20,7 +20,7 @@ fn host_f32_without_normalization_is_copied_bitwise() {
     let (r, b) = mem(64);
     let mut v = vec![1.0f32, 2.0, 3.0, f32::from_bits(0x7FC0_0001), 5.0, 6.0];
     let orig = v.clone();
-    let rep = write_embeddings(&r, 8, &mut v, &pnEmbedding(None, 3), DType::F32)
+    let rep = write_embeddings(&r, 8, &mut v, &pnEmbedding(None, 3), DTypeD::F32)
         .unwrap();
     assert_eq!(
         rep, WriteReport { num_vectors : 2, bytes_written : 24, degenerate_count : 0, }
@@ -29,7 +29,7 @@ fn host_f32_without_normalization_is_copied_bitwise() {
     assert_eq!(v[3].to_bits(), orig[3].to_bits());
     let d = bytes(&b);
     assert_eq!(& d[..8], & [0xAA; 8]);
-    assert_eq!(& d[8..32], & encode_f32_slice(& orig, DType::F32).unwrap() [..]);
+    assert_eq!(& d[8..32], & encode_f32_slice(& orig, DTypeD::F32).unwrap() [..]);
     assert_eq!(& d[32..], & [0xAA; 32] [..]);
     assert_eq!(b.writes.load(Ordering::SeqCst), 1);
 }

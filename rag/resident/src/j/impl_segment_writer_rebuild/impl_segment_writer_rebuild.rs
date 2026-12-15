@@ -1,7 +1,7 @@
 use crate::a::addr::Addr;
 use crate::a::centroid_id::CentroidId;
 use crate::d::compaction_plan::CompactionPlan;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::entry_ref::EntryRef;
 use crate::c::pending_slot::PendingSlot;
 use crate::c::reservation::Reservation;

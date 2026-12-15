@@ -1,5 +1,5 @@
 use crate::a::access_method::AccessMethod;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::e::entry_store::EntryStore;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;
@@ -11,7 +11,7 @@ use std::result::Result::Err;
 #[test]
 fn index_contract_basics() {
     let (s, _) = bare();
-    assert_eq!(s.dtype(), DType::F16);
+    assert_eq!(s.dtype(), DTypeD::F16);
     assert!(s.access_methods().is_empty());
     assert!(matches!(s.root(), Err(IndexError::Unsupported(AccessMethod::Subtree))));
 }

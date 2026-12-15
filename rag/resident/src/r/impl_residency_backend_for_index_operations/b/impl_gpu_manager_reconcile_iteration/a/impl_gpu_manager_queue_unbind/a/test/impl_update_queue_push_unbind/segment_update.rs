@@ -1,6 +1,6 @@
 use crate::a::addr::Addr;
 use crate::a::arena_kind::ArenaKind;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::f::entry_address::EntryAddress;
 use crate::a::generation::Generation;
 use crate::b::map_error::MapError;
@@ -26,12 +26,12 @@ pub(crate) fn segmentUpdate(id: u64, offset: u64, slots: u32) -> EntryAddress {
         )
         .unwrap();
     let view = SegmentView::new(
-            region,
-            slots,
-            SlotClass::C32,
-            4,
-            DType::F32,
-            Generation(1),
+        region,
+        slots,
+        SlotClass::C32,
+        4,
+        DTypeD::F32,
+        Generation(1),
         )
         .unwrap();
     let states = Arc::new(SlotStates::new(&view));

@@ -1,5 +1,5 @@
 use crate::c::combination::Combination;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::fx_gpu::FxGpu;
 use crate::i::gpu_measurer::GpuMeasurer;
 use crate::f::measure::Measure;
@@ -33,5 +33,5 @@ fn long_passes_are_split_into_gapless_slot_ranges() {
         .collect();
     assert_eq!(measured, vec![0..12, 12..24, 24..36, 36..48, 48..50]);
     assert_eq!(calls[calls.len() - 6].2, 0..50);
-    assert!(calls.iter().all(| c | c.0 == DType::F32 && c.1 == 2));
+    assert!(calls.iter().all(| c | c.0 == DTypeD::F32 && c.1 == 2));
 }

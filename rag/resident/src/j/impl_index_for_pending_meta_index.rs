@@ -2,7 +2,7 @@ use crate::a::access_method::AccessMethod;
 use crate::b::byte_range::ByteRange;
 use crate::a::cell_id::CellId;
 use crate::a::chunk_meta::ChunkMeta;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::e::entry_store::EntryStore;
 use crate::d::index::Index;
@@ -48,7 +48,7 @@ impl Index for PendingMetaIndex {
         self.store.store.delete(id)
     }
 
-    fn dtype(&self) -> DType {
+    fn dtype(&self) -> DTypeD {
         self.store.store.dtype()
     }
 

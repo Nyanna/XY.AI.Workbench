@@ -1,6 +1,6 @@
 use crate::b::axis_capability::AxisCapability;
 use crate::c::combination::Combination;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::name::Name;
 use crate::b::value_capability::ValueCapability;
 use crate::c::fp16::fp16;
@@ -19,8 +19,8 @@ use std::string::String;
 use std::string::ToString;
 
 /// Document dtype from `scoring`, else from `operands`; fp32 when neither is present.
-pub(crate) fn gpu_dtype(combo: &Combination) -> Result<DType, String> {
-    let check = |axis: &AxisCapability| -> Result<Option<DType>, String> {
+pub(crate) fn gpu_dtype(combo: &Combination) -> Result<DTypeD, String> {
+    let check = |axis: &AxisCapability| -> Result<Option<DTypeD>, String> {
         match combo.value(axis) {
             None => Ok(None),
             Some(value) => {
@@ -49,15 +49,15 @@ pub(crate) fn gpu_dtype(combo: &Combination) -> Result<DType, String> {
             )
         }
         (Some(a), _) | (None, Some(a)) => Ok(a),
-        (None, None) => Ok(DType::F32),
+        (None, None) => Ok(DTypeD::F32),
     }
 }
 
-pub(crate) fn dtype_of(value: &ValueCapability) -> Option<DType> {
+pub(crate) fn dtype_of(value: &ValueCapability) -> Option<DTypeD> {
     if *value == fp32() {
-        Some(DType::F32)
+        Some(DTypeD::F32)
     } else if *value == fp16() {
-        Some(DType::F16)
+        Some(DTypeD::F16)
     } else {
         None
     }

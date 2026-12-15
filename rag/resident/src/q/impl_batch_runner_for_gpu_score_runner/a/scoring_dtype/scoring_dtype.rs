@@ -1,5 +1,5 @@
 use crate::c::combination::Combination;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::name::Name;
 use crate::a::precision::Precision;
 use crate::c::precision_profile::PrecisionProfile;
@@ -22,8 +22,8 @@ pub(crate) fn scoring_dtype(
     selector: &ProfileSelector,
     profiles: &[PrecisionProfile],
     wish: Precision,
-    storage: DType,
-) -> DType {
+    storage: DTypeD,
+) -> DTypeD {
     let matching: Vec<PrecisionProfile> = profiles
         .iter()
         .filter(|profile| document_dtype(profile) == Some(storage))
@@ -40,7 +40,7 @@ pub(crate) fn scoring_dtype(
 
 /// Dtype the documents are scored in under `profile`; `None` if the profile asks for one the
 /// GPU scorer does not support.
-pub(crate) fn document_dtype(profile: &PrecisionProfile) -> Option<DType> {
+pub(crate) fn document_dtype(profile: &PrecisionProfile) -> Option<DTypeD> {
     let combination = Combination {
         values: profile.config.clone(),
         seq_lens: Vec::new(),

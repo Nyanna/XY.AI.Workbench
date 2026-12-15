@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::fixture_transformer::FixtureTransformer;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::hidden_transformer::HIDDENTransformer;
 use crate::c::model_descriptor::ModelDescriptor;
@@ -24,7 +24,7 @@ fn reduced_precision_returns_f32_vectors() {
     let (rows, seq) = (2, 6);
     let (ids, mask) = inputsTransformer(rows, seq);
     let expected = reference.encode(&ids, &mask, rows, seq).unwrap();
-    for (dtype, tolerance) in [(DType::F16, 0.1f32), (DType::BF16, 0.3f32)] {
+    for (dtype, tolerance) in [(DTypeD::F16, 0.1f32), (DTypeD::BF16, 0.3f32)] {
         let model = TransformerModel::load(
             &with_dtype(&fx.desc, dtype),
             CpuKind,
@@ -33,7 +33,7 @@ fn reduced_precision_returns_f32_vectors() {
         assert_eq!(model.compute_dtype(), dtype);
         let out = match model.encode(&ids, &mask, rows, seq) {
             Ok(out) => out,
-            Err(EncodingFailed { .. }) if dtype == DType::BF16 => {
+            Err(EncodingFailed { .. }) if dtype == DTypeD::BF16 => {
                 continue;
             }
             Err(e) => panic!("{dtype:?}: {e}"),

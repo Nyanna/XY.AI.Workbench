@@ -1,8 +1,8 @@
 use crate::a::adapter_error::AdapterError;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_block::DeviceBlock;
 use crate::tests::fixture_or_skip::a::fixture_library_fn::a::fixture_library::FixtureLibrary;
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use crate::a::lib_tensor::LibTensor;
 use crate::b::region_handle::RegionHandle;
 use crate::tests::fixture_or_skip::a::fixture_library_fn::fixture_library_fn::fixtureLibrary;
@@ -21,7 +21,7 @@ use std::vec::Vec;
         let Some(mut fx) = fixtureLibrary(&bytes) else {
             return;
         };
-        let layout = Layout::contiguous(&[4], DType::F32);
+        let layout = LayoutLayout::contiguous(&[4], DTypeD::F32);
         let t = unsafe { wrap_region(&fx.block, &regionLibrary(8, 16), &layout) }.unwrap();
         let clone = t.clone();
         let view = t.lib().narrow(0, 1, 2).unwrap();

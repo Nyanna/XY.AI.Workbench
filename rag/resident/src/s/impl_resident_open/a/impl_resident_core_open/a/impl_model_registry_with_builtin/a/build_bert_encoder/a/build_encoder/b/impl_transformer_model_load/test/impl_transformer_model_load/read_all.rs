@@ -1,6 +1,6 @@
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use crate::d::tensor_ref::TensorRef;
 use std::vec::Vec;
 

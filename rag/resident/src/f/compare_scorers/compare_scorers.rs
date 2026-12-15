@@ -1,6 +1,6 @@
 use crate::d::compare_error::CompareError;
 use crate::d::compare_report::CompareReport;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::deviation::Deviation;
 use crate::f::compare_scorers::a::doc_range_scorer::DocRangeScorer;
 use crate::b::doc_source::DocSource;
@@ -31,7 +31,7 @@ pub(crate) fn compare_scorers(
     workspaces: &[Workspace],
     batch: &QueryBatch,
     k: usize,
-    dtype: DType,
+    dtype: DTypeD,
 ) -> Result<CompareReport, CompareError> {
     let tol = tolerance(dtype).ok_or(UnsupportedDType(dtype))?;
     let mut cand_top = RangeScorer::new(batch.len(), k);

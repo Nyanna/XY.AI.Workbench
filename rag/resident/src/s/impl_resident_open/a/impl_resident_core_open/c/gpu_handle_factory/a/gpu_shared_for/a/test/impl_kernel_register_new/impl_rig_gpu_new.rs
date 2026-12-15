@@ -1,5 +1,5 @@
 use crate::a::compute_capability::ComputeCapability;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::dev_buf::DevBuf;
 use crate::a::device_handle::DeviceHandle;
 use crate::b::doorbell::Doorbell;
@@ -41,7 +41,7 @@ use std::fs::create_dir_all;
 use std::fs::remove_dir_all;
 
 impl<const DIM: usize> RigGpu<DIM> {
-    pub(crate) fn new(dtype: DType) -> RigGpu<DIM> {
+    pub(crate) fn new(dtype: DTypeD) -> RigGpu<DIM> {
             let nvcc = find_nvccGpu().unwrap();
             let ctx = CudaContext::new(0).unwrap();
             ctx.bind_to_thread().unwrap();

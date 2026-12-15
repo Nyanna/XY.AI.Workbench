@@ -1,5 +1,5 @@
 use crate::b::compile_request::CompileRequest;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::env_kernel::EnvKernel;
 use crate::d::kernel::Kernel;
 use crate::a::kernel_error::KernelError;
@@ -37,10 +37,10 @@ fn jit_sources_compile_with_nvcc_when_available() {
         .join(format!("kernel_scoring_nvcc_{}", std::process::id()));
     create_dir_all(&dir).unwrap();
     for (metric, dtype, dim) in [
-        (Dot, DType::F32, 384u32),
-        (Dot, DType::F16, 384),
-        (NegL2Sq, DType::F32, 33),
-        (NegL2Sq, DType::F16, 1),
+        (Dot, DTypeD::F32, 384u32),
+        (Dot, DTypeD::F16, 384),
+        (NegL2Sq, DTypeD::F32, 33),
+        (NegL2Sq, DTypeD::F16, 1),
     ] {
         let e = envKernel();
         e.register.request(metric.kernel_name(), dtype, variant(dim)).unwrap();

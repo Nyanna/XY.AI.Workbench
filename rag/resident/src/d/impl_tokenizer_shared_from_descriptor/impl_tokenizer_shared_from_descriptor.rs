@@ -1,10 +1,10 @@
 use crate::c::model_descriptor::ModelDescriptor;
-use crate::a::tokenizer::Tokenizer;
+use crate::a::tokenizer::TokenizerTokenizer;
 use crate::a::tokenizer_error::TokenizerError;
 use std::result::Result;
 use std::sync::Arc;
 
-impl Tokenizer {
+impl TokenizerTokenizer {
     pub(crate) fn shared_from_descriptor(
         descriptor: &ModelDescriptor,
     ) -> Result<SharedTokenizer, TokenizerError> {
@@ -12,7 +12,7 @@ impl Tokenizer {
     }
 }
 
-pub(crate) type SharedTokenizer = Arc<Tokenizer>;
+pub(crate) type SharedTokenizer = Arc<TokenizerTokenizer>;
 
 #[cfg(test)]
 #[path = "test/impl_tokenizer_shared_from_descriptor.rs"]

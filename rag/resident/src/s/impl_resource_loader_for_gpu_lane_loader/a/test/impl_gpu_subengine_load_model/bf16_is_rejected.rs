@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::q::gpu_device_manager::GpuDeviceManager;
 use crate::i::gpu_shared::GpuShared;
 use crate::p::gpu_subengine::GpuSubengine;
@@ -14,7 +14,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 fn bf16_is_rejected() {
     let (_shared, manager) = real_gpu();
     let sub = manager.subengine(0).expect("device 0 is usable");
-    let refused = register_gpu_encoders(&sub, &e5_model(), &e5_descriptor(), &[DType::BF16]);
+    let refused = register_gpu_encoders(&sub, &e5_model(), &e5_descriptor(), &[DTypeD::BF16]);
     assert!(refused.is_err());
     assert!(lock(&sub.models).is_empty());
 }

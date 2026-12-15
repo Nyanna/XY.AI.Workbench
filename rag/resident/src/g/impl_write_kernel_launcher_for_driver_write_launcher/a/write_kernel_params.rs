@@ -1,5 +1,5 @@
 use crate::a::addr::Addr;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::write_kernel_args::WriteKernelArgs;
 use std::convert::From;
 use std::result::Result::Err;
@@ -12,9 +12,9 @@ use std::vec::Vec;
 /// u32, native byte order, laid out like the kernel's `EmbeddingWriteParams`.
 pub(crate) fn write_kernel_params(src: u64, args: &WriteKernelArgs) -> Result<Vec<u8>, String> {
     let out_dtype: u32 = match args.out_dtype {
-        DType::F32 => 0,
-        DType::F16 => 1,
-        DType::BF16 => 2,
+        DTypeD::F32 => 0,
+        DTypeD::F16 => 1,
+        DTypeD::BF16 => 2,
         other => return Err(format!("the write kernel cannot emit {other:?}")),
     };
     let mut block = Vec::with_capacity(32);

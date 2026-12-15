@@ -1,11 +1,11 @@
 use crate::a::addr::Addr;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::write_kernel_args::WriteKernelArgs;
 use crate::g::impl_write_kernel_launcher_for_driver_write_launcher::a::write_kernel_params::write_kernel_params;
 
 #[test]
 fn dtypes_without_a_kernel_branch_are_rejected() {
-    for dtype in [DType::U8, DType::U32, DType::I64] {
+    for dtype in [DTypeD::U8, DTypeD::U32, DTypeD::I64] {
         let args = WriteKernelArgs {
             num_vectors: 1,
             dim: 4,

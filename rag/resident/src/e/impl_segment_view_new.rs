@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::generation::Generation;
 use crate::b::region_handle::RegionHandle;
 use crate::c::segment_view::SegmentView;
@@ -17,7 +17,7 @@ impl SegmentView {
         slot_count: u32,
         class: SlotClass,
         dim: u32,
-        dtype: DType,
+        dtype: DTypeD,
         generation: Generation,
     ) -> Result<SegmentView, SlotError> {
         let slot_bytes = slot_size(class, dim, dtype)?;

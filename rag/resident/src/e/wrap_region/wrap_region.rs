@@ -1,7 +1,7 @@
 use crate::a::adapter_error::AdapterError;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_block::DeviceBlock;
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use crate::a::lib_tensor::LibTensor;
 use crate::b::region_handle::RegionHandle;
 use crate::e::wrap_region::a::validate_wrap::validate_wrap::validate_wrap;
@@ -28,7 +28,7 @@ use std::mem::forget;
 pub(crate) unsafe fn wrap_region(
     block: &DeviceBlock,
     region: &RegionHandle,
-    layout: &Layout,
+    layout: &LayoutLayout,
 ) -> Result<LibTensor, AdapterError> {
     validate_wrap(block.len_bytes, block.base_addr, region, layout)?;
     let addr = block.base_addr + region.offset();
@@ -42,22 +42,22 @@ pub(crate) unsafe fn wrap_region(
 pub(crate) unsafe fn wrap_device_memory(
     device: &CudaDevice,
     addr: u64,
-    layout: &Layout,
+    layout: &LayoutLayout,
 ) -> Result<Tensor, AdapterError> {
     let stream = device.cuda_stream();
     let ptr = addr as CUdeviceptr;
     let n = layout.elem_count();
     let slice = match layout.dtype() {
-        DType::F32 => CudaStorageSlice::F32(stream.upgrade_device_ptr::<f32>(ptr, n)),
-        DType::F16 => {
+        DTypeD::F32 => CudaStorageSlice::F32(stream.upgrade_device_ptr::<f32>(ptr, n)),
+        DTypeD::F16 => {
             CudaStorageSlice::F16(stream.upgrade_device_ptr::<f16>(ptr, n))
         }
-        DType::BF16 => {
+        DTypeD::BF16 => {
             CudaStorageSlice::BF16(stream.upgrade_device_ptr::<bf16>(ptr, n))
         }
-        DType::U8 => CudaStorageSlice::U8(stream.upgrade_device_ptr::<u8>(ptr, n)),
-        DType::U32 => CudaStorageSlice::U32(stream.upgrade_device_ptr::<u32>(ptr, n)),
-        DType::I64 => CudaStorageSlice::I64(stream.upgrade_device_ptr::<i64>(ptr, n)),
+        DTypeD::U8 => CudaStorageSlice::U8(stream.upgrade_device_ptr::<u8>(ptr, n)),
+        DTypeD::U32 => CudaStorageSlice::U32(stream.upgrade_device_ptr::<u32>(ptr, n)),
+        DTypeD::I64 => CudaStorageSlice::I64(stream.upgrade_device_ptr::<i64>(ptr, n)),
     };
     let storage = Cuda(CudaStorage {
         slice,

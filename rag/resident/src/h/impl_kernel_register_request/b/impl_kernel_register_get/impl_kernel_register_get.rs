@@ -1,7 +1,7 @@
 use crate::a::arch_level::ArchLevel;
 use crate::a::code_kind::CodeKind;
 use crate::a::compute_capability::ComputeCapability;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::e::flight_kernel::FlightKernel;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::d::kernel::Kernel;
@@ -35,7 +35,7 @@ impl KernelRegister {
         let Some(src) = src else {
             return self.library_kernel(&key.name);
         };
-        if key.dtype == DType::BF16 || !src.dtypes.contains(&key.dtype) {
+        if key.dtype == DTypeD::BF16 || !src.dtypes.contains(&key.dtype) {
             return Err(
                 Unavailable(
                     format!(

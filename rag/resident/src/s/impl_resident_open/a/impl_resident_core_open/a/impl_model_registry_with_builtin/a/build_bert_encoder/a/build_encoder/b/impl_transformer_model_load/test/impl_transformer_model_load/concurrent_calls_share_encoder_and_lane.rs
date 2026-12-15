@@ -1,5 +1,5 @@
 use crate::e::completion_event::CompletionEvent;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::encoder::Encoder;
 use crate::a::encoder_error::EncoderError;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::hidden_encoder::HIDDENEncoder;
@@ -31,7 +31,7 @@ use std::thread::spawn;
 fn concurrent_calls_share_encoder_and_lane() {
     let (_d, model) = load_model();
     let enc = Arc::new(
-        Encoder::new(model, None, Mean, Normalization::L2, DType::F32).unwrap(),
+        Encoder::new(model, None, Mean, Normalization::L2, DTypeD::F32).unwrap(),
     );
     let lane = Arc::new(laneEncoder());
     let handles: Vec<_> = (0..4)
@@ -40,7 +40,7 @@ fn concurrent_calls_share_encoder_and_lane() {
             spawn(move || {
                 let (ids, mask) = sampleEncoder(2, 4);
                 let input = batchEncoder(&ids, &mask, 2, 4);
-                let output = tensorEncoder(&[2, HIDDENEncoder], DType::F32);
+                let output = tensorEncoder(&[2, HIDDENEncoder], DTypeD::F32);
                 let done = enc
                     .encode_async(&lane, &input, &output, 2, 4, vec![])
                     .unwrap();

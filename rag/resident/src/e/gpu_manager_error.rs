@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::index_error::IndexError;
 use crate::b::manifest_error::ManifestError;
 use crate::b::map_error::MapError;
@@ -16,7 +16,7 @@ pub(crate) enum GpuManagerError {
     InvalidConfig(String),
     Index(String),
     Resolve(ResolveError),
-    DTypeMismatch { index: DType, configured: DType },
+    DTypeMismatch { index: DTypeD, configured: DTypeD },
     InvalidVector { len: usize, row_bytes: usize },
     TooManyTokens { tokens: u32, max: u32 },
     Arena(SegmentArenaError),

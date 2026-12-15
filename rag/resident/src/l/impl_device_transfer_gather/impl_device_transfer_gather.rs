@@ -1,4 +1,4 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::a::arena_kind::ArenaKind;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::b::byte_range::ByteRange;
@@ -42,7 +42,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::advice::Advice::Random;
+use crate::a::advice::AdviceAdvice::Random;
 use crate::a::arena_kind::ArenaKind::IndexSegments;
 use crate::b::host_source::HostSource::Pageable;
 use crate::e::device_transfer_error::DeviceTransferError::ArenaExhausted;

@@ -1,5 +1,5 @@
 use crate::e::completion_event::CompletionEvent;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::encoder::Encoder;
 use crate::a::encoder_error::EncoderError;
 use crate::d::event::Event;
@@ -24,10 +24,10 @@ use crate::a::pooling::Pooling::Mean;
 #[test]
 fn is_complete_does_not_consume_error() {
     let (_d, model) = load_model();
-    let enc = Encoder::new(model, None, Mean, Normalization::L2, DType::F32)
+    let enc = Encoder::new(model, None, Mean, Normalization::L2, DTypeD::F32)
         .unwrap();
     let input = batchEncoder(&[VOCABEncoder as u32, 1], &[1, 1], 1, 2);
-    let output = tensorEncoder(&[1, HIDDENEncoder], DType::F32);
+    let output = tensorEncoder(&[1, HIDDENEncoder], DTypeD::F32);
     let done = enc.encode_async(&laneEncoder(), &input, &output, 1, 2, vec![]).unwrap();
     done.event().wait().unwrap();
     assert_eq!(done.is_complete(), Ok(true));

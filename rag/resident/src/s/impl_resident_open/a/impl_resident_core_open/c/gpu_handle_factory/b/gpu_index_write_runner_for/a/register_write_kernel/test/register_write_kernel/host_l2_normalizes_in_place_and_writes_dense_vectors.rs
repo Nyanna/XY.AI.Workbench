@@ -1,5 +1,5 @@
 use crate::c::access_region::AccessRegion;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::tests::fixture_or_skip::a::bytes::a::mem_backend_embedding::MemBackendEmbedding;
 use crate::a::normalization::Normalization;
 use crate::d::output_error::OutputError;
@@ -15,7 +15,7 @@ use std::ops::Index;
 
 #[test]
 fn host_l2_normalizes_in_place_and_writes_dense_vectors() {
-    for dtype in [DType::F32, DType::F16, DType::BF16] {
+    for dtype in [DTypeD::F32, DTypeD::F16, DTypeD::BF16] {
         let es = dtype.size_in_bytes();
         let (r, b) = mem(64);
         let mut v = vec![3.0f32, 4.0, 0.0, 1.0, 0.0, 2.0];

@@ -1,6 +1,6 @@
 use crate::c::access_region::AccessRegion;
-use crate::a::d_type::DType;
-use crate::b::layout::Layout;
+use crate::a::d_type::DTypeD;
+use crate::b::layout::LayoutLayout;
 use crate::g::materialize::a::impl_tensor_ref_end_bytes::tests::mem_backend_memory::MemBackendMemory;
 use crate::d::tensor_ref::TensorRef;
 use crate::b::tensor_ref_error::TensorRefError;
@@ -10,7 +10,7 @@ use std::clone::Clone;
 #[test]
 fn narrow_moves_offset_by_start_stride() {
     let (r, _) = regionMemory(64);
-    let t = TensorRef::with_offset(r.clone(), Layout::contiguous(&[4, 3], DType::F32), 4)
+    let t = TensorRef::with_offset(r.clone(), LayoutLayout::contiguous(&[4, 3], DTypeD::F32), 4)
         .unwrap();
     let n = t.narrow(0, 1, 2).unwrap();
     assert_eq!(n.layout().shape(), & [2, 3]);

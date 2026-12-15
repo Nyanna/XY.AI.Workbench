@@ -1,5 +1,5 @@
 use crate::d::bench_error::BenchError;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::event::Event;
 use crate::k::impl_measure_for_gpu_measurer::b::impl_gpu_measurer_flush::a::gpu_flush_bytes::GPU_FLUSH_BYTES;
 use crate::f::gpu_rig::GpuRig;
@@ -50,7 +50,7 @@ impl GpuRig for MockRig {
 
     fn kernel_params(
         &self,
-        dtype: DType,
+        dtype: DTypeD,
         n_queries: usize,
         slots: Range<u32>,
     ) -> Result<KernelParams, String> {

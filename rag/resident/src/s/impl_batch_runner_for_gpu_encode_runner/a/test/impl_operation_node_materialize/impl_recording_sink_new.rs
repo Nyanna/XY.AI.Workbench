@@ -1,4 +1,4 @@
-use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::context_type::Context;
+use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::context_type::ContextContext;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::recording_sink::RecordingSink;
 use crate::i::step_payload::StepPayload;
 use crate::b::task_context::TaskContext;
@@ -9,7 +9,7 @@ use std::sync::Mutex;
 use std::vec::Vec;
 
 impl RecordingSink {
-    pub(crate) fn new(context: &Arc<Context>) -> Self {
+    pub(crate) fn new(context: &Arc<ContextContext>) -> Self {
         Self {
             context: Arc::clone(context),
             items: Mutex::new(Vec::new()),

@@ -1,6 +1,6 @@
 use crate::a::code_kind::CodeKind;
 use crate::b::compile_request::CompileRequest;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_kernel::FixtureKernel;
 use crate::d::kernel::Kernel;
 use crate::a::kernel_error::KernelError;
@@ -21,7 +21,7 @@ fn source_text_and_file_name() {
     let f = fixtureKernel();
     f.reg.register_source(sourceKernel("scale")).unwrap();
     let mut k = keyKernel("scale");
-    k.dtype = DType::F16;
+    k.dtype = DTypeD::F16;
     k.variant = Variant {
         dim: Some(384),
         tile: Some(16),

@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use crate::a::cpu_score_kernel::CpuScoreKernel;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::dot_cpu::dotCpu;
 use crate::a::fingerprint::Fingerprint;
 use crate::a::precision::Precision;
@@ -38,8 +38,8 @@ use std::fs::read_to_string;
 const KERNEL: &str = "kernel";
 const FP32: &str = "resident_cosine_f32";
 const COMPENSATED: &str = "resident_cosine_f32_compensated";
-const MAX_DEVIATION: f64 = 0.00001;
-const ROWS: usize = 64;
+const MAX_DEVIATIONCpu: f64 = 0.00001;
+const ROWSCpu: usize = 64;
 pub(crate) struct CpuScoringCalibration {
     state: ResourceCalibration,
     kernels: Arc<CpuKernelRegister>,
@@ -76,13 +76,13 @@ impl CpuScoringCalibration {
                 "cannot identify the CPU for scoring calibration".to_string()
             })?;
         fp.execution = format!(
-            "resident-cosine-v1;{cpu};dim={};max_seq={};layout={:?};rows={ROWS};error={MAX_DEVIATION}",
+            "resident-cosine-v1;{cpu};dim={};max_seq={};layout={:?};rows={ROWSCpu};error={MAX_DEVIATIONCpu}",
             model.dimension, model.max_seq_len, model.storage_dtype,
         );
         fp.model_revision = model_revision(&model)?;
         for (name, wide) in [(FP32, false), (COMPENSATED, true)] {
             kernels
-                .register(name, DType::F32, Arc::new(CosineKernel { wide }))
+                .register(name, DTypeD::F32, Arc::new(CosineKernel { wide }))
                 .map_err(|error| format!("registering {name}: {error:?}"))?;
         }
         let state = ResourceCalibration::new(
@@ -109,7 +109,7 @@ impl CpuScoringCalibration {
                     &self.kernels,
                 )?;
                 let config = CalibrationConfig {
-                    max_deviation: MAX_DEVIATION,
+                    max_deviation: MAX_DEVIATIONCpu,
                     full_product: true,
                     time_window: Duration::from_millis(2),
                     max_attempts: 5,
@@ -139,7 +139,7 @@ impl CpuScoringCalibration {
             .ok_or_else(|| "unknown calibrated CPU kernel".to_string())?;
         let kernel = self
             .kernels
-            .request_at(name, DType::F32, Instant::now())
+            .request_at(name, DTypeD::F32, Instant::now())
             .map_err(|error| {
                 format!("loading calibrated CPU kernel {name}: {error:?}")
             })?;
@@ -151,7 +151,7 @@ impl CpuScoringCalibration {
             eligible: active.record.profiles.len(),
         })
     }
-    pub(crate) fn supports_layout(&self, dimension: usize, dtype: DType) -> bool {
+    pub(crate) fn supports_layout(&self, dimension: usize, dtype: DTypeD) -> bool {
         self.model.dimension == dimension && self.model.storage_dtype == dtype
     }
 }
@@ -225,7 +225,7 @@ impl CpuScoringMeasure {
         let now = Instant::now();
         let load = |name| {
             registry
-                .request_at(name, DType::F32, now)
+                .request_at(name, DTypeD::F32, now)
                 .map_err(|error| format!("loading {name} for calibration: {error:?}"))
         };
         let queries = from_fn(|q| {
@@ -233,7 +233,7 @@ impl CpuScoringMeasure {
                 .map(|i| (((i * (11 + q * 2) + q) % 97) as f32 - 48.0) / 97.0)
                 .collect()
         });
-        let rows = (0..dim * ROWS)
+        let rows = (0..dim * ROWSCpu)
             .map(|i| {
                 let value = (((i * 17 + i / dim * 23) % 127) as f32 - 63.0) / 127.0;
                 f16::from_f32(value).to_f32()
@@ -258,7 +258,7 @@ impl CpuScoringMeasure {
 impl Measure for CpuScoringMeasure {
     fn deviation(&self, combo: &Combination) -> Result<DeviationOutcome, MeasureError> {
         let kernel = self.kernel(combo)?;
-        let mut out = [0.0; ROWS];
+        let mut out = [0.0; ROWSCpu];
         let mut deviation = 0.0f64;
         for query in &self.queries {
             kernel.score(query, &self.rows, query.len(), &mut out);
@@ -285,7 +285,7 @@ impl Measure for CpuScoringMeasure {
     }
     fn time_probe(&self, combo: &Combination) -> Result<TimeProbe, MeasureError> {
         let kernel = self.kernel(combo)?;
-        let mut out = [0.0; ROWS];
+        let mut out = [0.0; ROWSCpu];
         let started = Instant::now();
         let mut count = 0;
         while count < 128 && (count < 3 || started.elapsed() < Duration::from_millis(2))

@@ -1,7 +1,7 @@
 use crate::a::addr::Addr;
 use crate::e::gpu_manager_error::GpuManagerError;
 use crate::l::inner_state::InnerState;
-use crate::g::record::Record;
+use crate::g::record::RecordRecord;
 use crate::a::segment_id::SegmentId;
 use crate::c::segment_spec::SegmentSpec;
 use crate::c::segment_view::SegmentView;

@@ -1,8 +1,8 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::b::byte_range::ByteRange;
 use crate::g::index_residency::IndexResidency;
 use crate::f::inner_index::InnerIndex;
-use crate::a::advice::Advice::WillNeed;
+use crate::a::advice::AdviceAdvice::WillNeed;
 
 impl IndexResidency {
     /// Hints `WillNeed` for `range` and tracks it as used now.

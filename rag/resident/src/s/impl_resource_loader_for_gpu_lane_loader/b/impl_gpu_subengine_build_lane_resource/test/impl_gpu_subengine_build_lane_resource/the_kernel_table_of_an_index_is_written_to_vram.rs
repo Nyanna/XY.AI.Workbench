@@ -2,7 +2,7 @@ use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::a::arena_kind::ArenaKind;
 use crate::e::cuda_backend::CudaBackend;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::f::ensure_report::EnsureReport;
 use crate::a::entry_id::EntryId;
 use crate::f::gpu_error::GpuError;
@@ -40,7 +40,7 @@ fn the_kernel_table_of_an_index_is_written_to_vram() {
     sub.activate().unwrap();
     let id = IndexId::new("docs");
     let manager = Arc::new(IndexManager::new(id.clone()));
-    let index = ReferenceIndex::new_shared(DType::F32);
+    let index = ReferenceIndex::new_shared(DTypeD::F32);
     assert!(manager.attach(Arc::clone(& index) as Arc < dyn Index >));
     let memory = sub.attach_index(id.clone(), manager, index_specCuda()).unwrap();
     for entry in 1..=3u64 {

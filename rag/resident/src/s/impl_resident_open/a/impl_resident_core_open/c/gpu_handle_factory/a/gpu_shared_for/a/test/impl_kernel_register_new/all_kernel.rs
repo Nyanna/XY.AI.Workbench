@@ -1,3 +1,3 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 
-pub(crate) static ALLKernel: &[DType] = &[DType::F32, DType::F16, DType::U8];
+pub(crate) static ALLKernel: &[DTypeD] = &[DTypeD::F32, DTypeD::F16, DTypeD::U8];

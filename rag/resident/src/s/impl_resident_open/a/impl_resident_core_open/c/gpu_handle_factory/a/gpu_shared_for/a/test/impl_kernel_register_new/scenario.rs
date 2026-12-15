@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::dense_spec::DenseSpec;
 use crate::b::doorbell::Doorbell;
 use crate::c::doorbell_error::DoorbellError;
@@ -20,7 +20,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::wait::Wait::EventAfterAckProbe;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::wait::Wait::Spin;
 
-pub(crate) fn scenario<const DIM: usize>(dtype: DType) {
+pub(crate) fn scenario<const DIM: usize>(dtype: DTypeD) {
         let mut rig = RigGpu::<DIM>::new(dtype);
         let mut rng = LcgGpu(0x1234_5678_9abc_def0);
         run_dense(

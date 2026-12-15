@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::encoder::Encoder;
 use crate::a::projection::Projection;
 use crate::b::transformer_model::TransformerModel;
@@ -12,7 +12,7 @@ pub(crate) struct BuiltEncoder {
     pub(crate) model: Arc<TransformerModel>,
     pub(crate) projection: Option<Arc<Projection>>,
     pub(crate) device_class: DeviceClass,
-    pub(crate) compute_dtype: DType,
+    pub(crate) compute_dtype: DTypeD,
     pub(crate) multi_vector: bool,
 }
 

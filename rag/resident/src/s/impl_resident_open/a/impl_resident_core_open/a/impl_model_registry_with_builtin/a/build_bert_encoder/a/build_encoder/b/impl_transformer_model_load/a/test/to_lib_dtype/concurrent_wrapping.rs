@@ -1,8 +1,8 @@
 use crate::a::adapter_error::AdapterError;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::device_block::DeviceBlock;
 use crate::tests::fixture_or_skip::a::fixture_library_fn::a::fixture_library::FixtureLibrary;
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use crate::a::lib_tensor::LibTensor;
 use crate::b::region_handle::RegionHandle;
 use crate::tests::fixture_or_skip::a::fixture_library_fn::fixture_library_fn::fixtureLibrary;
@@ -23,7 +23,7 @@ use std::thread::scope;
         scope(|s| {
             for i in 0..8u64 {
                 s.spawn(move || {
-                    let layout = Layout::contiguous(&[2], DType::F32);
+                    let layout = LayoutLayout::contiguous(&[2], DTypeD::F32);
                     let off = (i % 4) * 8;
                     let t = unsafe { wrap_region(block, &regionLibrary(off, 8), &layout) }
                         .unwrap();

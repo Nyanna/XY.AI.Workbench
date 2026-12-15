@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::q::gpu_device_manager::GpuDeviceManager;
 use crate::i::gpu_shared::GpuShared;
 use crate::p::gpu_subengine::GpuSubengine;
@@ -17,9 +17,9 @@ fn the_first_dtype_keeps_the_model_id() {
     let sub = manager.subengine(0).expect("device 0 is usable");
     let model = e5_model();
     let encoders =
-        register_gpu_encoders(&sub, &model, &e5_descriptor(), &[DType::F16, DType::F32, DType::F16]).unwrap();
+        register_gpu_encoders(&sub, &model, &e5_descriptor(), &[DTypeD::F16, DTypeD::F32, DTypeD::F16]).unwrap();
     let second = ModelId(format!("{model}@F32"));
-    assert_eq!(encoders, vec![(DType::F16, model.clone()), (DType::F32, second.clone())]);
+    assert_eq!(encoders, vec![(DTypeD::F16, model.clone()), (DTypeD::F32, second.clone())]);
     let models = lock(&sub.models);
     assert!(models.contains_key(&model));
     assert!(models.contains_key(&second));

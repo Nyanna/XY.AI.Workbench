@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::d::gpu_kernel_error::GpuKernelError;
 use crate::h::gpu_kernels::GpuKernels;
@@ -24,7 +24,7 @@ impl<const DIM: usize> GpuKernels<DIM> {
     pub(crate) fn function(
         &self,
         name: &'static str,
-        dtype: DType,
+        dtype: DTypeD,
     ) -> Result<Arc<dyn KernelFunction>, GpuKernelError> {
         let variant = Variant {
             dim: Some(DIM as u32),

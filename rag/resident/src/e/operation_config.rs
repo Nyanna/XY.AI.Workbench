@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::pooling::Pooling;
 use crate::a::precision::Precision;
 use crate::d::scope::Scope;
@@ -14,7 +14,7 @@ pub(crate) struct OperationConfig {
     pub(crate) pooling: Option<Pooling>,
     pub(crate) prefix: Option<String>,
     pub(crate) max_seq_len: Option<usize>,
-    pub(crate) dtype: Option<DType>,
+    pub(crate) dtype: Option<DTypeD>,
     pub(crate) scope: Option<Scope>,
     /// Precision wish of the task for scoring steps.
     pub(crate) precision: Option<Precision>,

@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::c::encoder::Encoder;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_registry_encoder_resource::impl_model_registry_encoder_resource::tests::fixture_model::FixtureModel;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_registry_encoder_resource::impl_model_registry_encoder_resource::tests::hidden_model::HIDDENModel;
@@ -23,6 +23,6 @@ fn load_returns_descriptor_class_and_encoder() {
     assert_eq!(loaded.descriptor(), & desc);
     assert_eq!(loaded.device_class(), DeviceClass::CpuKind);
     assert_eq!(loaded.encoder().output_dim(), HIDDENModel);
-    assert_eq!(loaded.encoder().storage_dtype(), DType::F32);
+    assert_eq!(loaded.encoder().storage_dtype(), DTypeD::F32);
     assert_eq!(calls.load(Ordering::SeqCst), 1);
 }

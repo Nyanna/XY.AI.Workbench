@@ -1,7 +1,7 @@
-use crate::b::layout::Layout;
+use crate::b::layout::LayoutLayout;
 use std::iter::Iterator;
 
-impl Layout {
+impl LayoutLayout {
     pub(crate) fn elem_count(&self) -> usize {
         self.shape.iter().product()
     }

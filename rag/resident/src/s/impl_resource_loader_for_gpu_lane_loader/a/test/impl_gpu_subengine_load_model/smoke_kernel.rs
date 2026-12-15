@@ -1,5 +1,5 @@
 use crate::a::arch_level::ArchLevel;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::kernel_source::KernelSource;
 use std::option::Option::None;
 
@@ -14,7 +14,7 @@ extern "C" __global__ void smoke_write_values(SmokeParams p) {
 }
 "#,
         entry: "smoke_write_values",
-        dtypes: &[DType::F32],
+        dtypes: &[DTypeD::F32],
         precompiled: None,
     }
 }

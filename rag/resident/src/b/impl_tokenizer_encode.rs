@@ -1,4 +1,4 @@
-use crate::a::tokenizer::Tokenizer;
+use crate::a::tokenizer::TokenizerTokenizer;
 use crate::a::tokenizer_error::TokenizerError;
 use std::result::Result::Ok;
 use std::result::Result;
@@ -6,7 +6,7 @@ use std::string::ToString;
 use std::vec::Vec;
 use crate::a::tokenizer_error::TokenizerError::Encode;
 
-impl Tokenizer {
+impl TokenizerTokenizer {
     pub(crate) fn encode(&self, text: &str) -> Result<Vec<u32>, TokenizerError> {
         let encoding = self
             .inner

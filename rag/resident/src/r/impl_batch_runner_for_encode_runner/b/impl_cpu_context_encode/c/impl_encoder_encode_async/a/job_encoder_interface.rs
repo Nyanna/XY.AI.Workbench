@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::pool_norm::PoolNorm;
 use crate::a::projection::Projection;
 use crate::d::tensor_ref::TensorRef;
@@ -10,7 +10,7 @@ pub(crate) struct JobEncoderInterface {
     pub(crate) model: Arc<TransformerModel>,
     pub(crate) projection: Option<Arc<Projection>>,
     pub(crate) pool_norm: PoolNorm,
-    pub(crate) dtype: DType,
+    pub(crate) dtype: DTypeD,
     pub(crate) input: TensorRef,
     pub(crate) output: TensorRef,
     pub(crate) rows: usize,

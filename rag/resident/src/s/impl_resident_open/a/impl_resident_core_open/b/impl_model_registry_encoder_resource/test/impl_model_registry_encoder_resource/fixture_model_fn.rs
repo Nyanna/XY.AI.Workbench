@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_registry_encoder_resource::impl_model_registry_encoder_resource::tests::fixture_model::FixtureModel;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_registry_encoder_resource::impl_model_registry_encoder_resource::tests::hidden_model::HIDDENModel;
 use crate::c::model_descriptor::ModelDescriptor;
@@ -14,7 +14,7 @@ pub(crate) fn fixtureModel() -> FixtureModel {
     let dir = TestDirModel::new();
     write(dir.0.join("config.json"), config_jsonModel().to_string()).unwrap();
     write_safetensorsModel(&dir.0.join("model.safetensors"), &weightsModel());
-    let mut desc = ModelDescriptor::e5_small_default(&dir.0, DType::F32);
+    let mut desc = ModelDescriptor::e5_small_default(&dir.0, DTypeD::F32);
     desc.dimension = HIDDENModel;
     desc.max_seq_len = SEQModel;
     FixtureModel { _dir: dir, desc }

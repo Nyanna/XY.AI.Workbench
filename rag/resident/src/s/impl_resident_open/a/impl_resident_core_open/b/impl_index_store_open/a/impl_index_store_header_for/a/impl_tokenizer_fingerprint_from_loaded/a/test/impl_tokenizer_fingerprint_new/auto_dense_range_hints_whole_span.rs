@@ -1,4 +1,4 @@
-use crate::a::advice::Advice;
+use crate::a::advice::AdviceAdvice;
 use crate::b::byte_range::ByteRange;
 use crate::a::entry_id::EntryId;
 use crate::g::index_residency::IndexResidency;
@@ -22,5 +22,5 @@ async fn auto_dense_range_hints_whole_span() {
     );
     let m = residency(index, &advisor, Duration::ZERO);
     m.read_entries_auto(&[EntryId(1), EntryId(2)]).await.unwrap();
-    assert_eq!(advisor.calls(), vec![(0, 20, Advice::Sequential)]);
+    assert_eq!(advisor.calls(), vec![(0, 20, AdviceAdvice::Sequential)]);
 }

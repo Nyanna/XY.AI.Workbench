@@ -1,5 +1,5 @@
 use crate::c::capability_set::CapabilitySet;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::embedding_mode::EmbeddingMode;
 use crate::b::expand_error_expander::ExpandErrorExpander;
 use crate::b::idle_notification::IdleNotification;
@@ -26,7 +26,7 @@ fn descriptor_values_reach_operation_configs() {
     let mut d = descriptorExpander();
     d.pooling = Cls;
     d.normalization = Normalization::None;
-    d.storage_dtype = DType::F32;
+    d.storage_dtype = DTypeD::F32;
     let ops = expand(
             &embedding(Passage, None),
             &models_with(d),
@@ -39,6 +39,6 @@ fn descriptor_values_reach_operation_configs() {
         OperationKind::Pooling,]
     );
     assert_eq!(ops[0].config().prefix.as_deref(), Some("passage: "));
-    assert_eq!(ops[1].config().dtype, Some(DType::F32));
+    assert_eq!(ops[1].config().dtype, Some(DTypeD::F32));
     assert_eq!(ops[2].config().pooling, Some(Pooling::Cls));
 }

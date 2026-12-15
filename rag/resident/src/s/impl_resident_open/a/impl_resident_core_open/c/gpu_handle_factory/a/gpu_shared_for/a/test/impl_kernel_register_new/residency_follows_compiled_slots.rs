@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_kernel::FixtureKernel;
 use crate::d::kernel::Kernel;
 use crate::a::kernel_error::KernelError;
@@ -15,12 +15,12 @@ use std::ops::Deref;
 fn residency_follows_compiled_slots() {
     let f = fixtureKernel();
     f.reg.register_source(sourceKernel("scale")).unwrap();
-    assert!(! f.reg.is_resident("scale", DType::F32));
+    assert!(! f.reg.is_resident("scale", DTypeD::F32));
     f.reg.get(&keyKernel("scale")).unwrap();
-    assert!(f.reg.is_resident("scale", DType::F32));
-    assert!(! f.reg.is_resident("scale", DType::F16));
-    assert!(! f.reg.is_resident("other", DType::F32));
-    assert!(KernelProvider::is_resident(&* f.reg, "scale", DType::F32));
+    assert!(f.reg.is_resident("scale", DTypeD::F32));
+    assert!(! f.reg.is_resident("scale", DTypeD::F16));
+    assert!(! f.reg.is_resident("other", DTypeD::F32));
+    assert!(KernelProvider::is_resident(&* f.reg, "scale", DTypeD::F32));
     f.reg.clear();
-    assert!(! f.reg.is_resident("scale", DType::F32));
+    assert!(! f.reg.is_resident("scale", DTypeD::F32));
 }

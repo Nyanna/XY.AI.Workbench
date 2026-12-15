@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::lane_kind::LaneKind;
 use crate::c::launch_key::LaunchKey;
 use crate::b::region_handle::RegionHandle;
@@ -13,7 +13,7 @@ fn key_uses_shape_class_of_extent() {
         "op",
         5,
         &[],
-        DType::F32,
+        DTypeD::F32,
         Variant::default(),
         Query,
     );
@@ -21,7 +21,7 @@ fn key_uses_shape_class_of_extent() {
         "op",
         8,
         &[],
-        DType::F32,
+        DTypeD::F32,
         Variant::default(),
         Query,
     );
@@ -29,7 +29,7 @@ fn key_uses_shape_class_of_extent() {
         "op",
         9,
         &[],
-        DType::F32,
+        DTypeD::F32,
         Variant::default(),
         Query,
     );

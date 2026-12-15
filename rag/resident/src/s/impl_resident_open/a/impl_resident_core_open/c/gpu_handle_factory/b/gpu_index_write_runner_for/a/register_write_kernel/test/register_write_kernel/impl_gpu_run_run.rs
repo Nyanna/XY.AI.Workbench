@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::gpu_run::GpuRun;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
@@ -12,7 +12,7 @@ use std::fs::write;
 use std::process::Command;
 
 impl GpuRun {
-    pub(crate) fn run(&self, input: &[f32], normalize: bool, dtype: DType) -> Option<Vec<u8>> {
+    pub(crate) fn run(&self, input: &[f32], normalize: bool, dtype: DTypeD) -> Option<Vec<u8>> {
         let dim = self.dim_of(input.len());
         let n = input.len() / dim;
         let in_path = self.dir.join("in.bin");
@@ -20,8 +20,8 @@ impl GpuRun {
         let raw: Vec<u8> = input.iter().flat_map(|x| x.to_le_bytes()).collect();
         write(&in_path, raw).unwrap();
         let code = match dtype {
-            DType::F32 => 0,
-            DType::F16 => 1,
+            DTypeD::F32 => 0,
+            DTypeD::F16 => 1,
             _ => 2,
         };
         let status = Command::new(&self.exe)

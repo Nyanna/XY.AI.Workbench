@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::i::gpu_measurer::GpuMeasurer;
 use crate::f::gpu_rig::GpuRig;
 use crate::f::gpu_state_gpu::GpuStateGpu;
@@ -12,7 +12,7 @@ use crate::e::measure_error::MeasureError::Rig;
 impl<const DIM: usize> GpuMeasurer<DIM> {
     pub(crate) fn timed_launch(
         &self,
-        dtype: DType,
+        dtype: DTypeD,
         n: usize,
         slots: Range<u32>,
     ) -> Result<f64, MeasureError> {

@@ -1,10 +1,10 @@
-use crate::a::d_type::DType;
-use crate::b::layout::Layout;
+use crate::a::d_type::DTypeD;
+use crate::b::layout::LayoutLayout;
 use crate::c::contiguous_strides::contiguous_strides;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
 
-impl Layout {
+impl LayoutLayout {
     pub(crate) fn is_contiguous(&self) -> bool {
         let expected = contiguous_strides(&self.shape, self.dtype);
         self.shape

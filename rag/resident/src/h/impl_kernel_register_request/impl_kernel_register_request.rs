@@ -1,5 +1,5 @@
 use crate::a::arch_level::ArchLevel;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::d::kernel::Kernel;
 use crate::a::kernel_error::KernelError;
 use crate::b::kernel_key::KernelKey;
@@ -17,7 +17,7 @@ impl KernelRegister {
     pub(crate) fn request(
         &self,
         name: &str,
-        dtype: DType,
+        dtype: DTypeD,
         variant: Variant,
     ) -> Result<Kernel, KernelError> {
         let arch = self

@@ -1,6 +1,6 @@
 use crate::a::adapter_error::AdapterError;
 use crate::a::bounds::Bounds;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::e::doc_segment::DocSegment;
 use crate::b::geometry_max::GeometryMax;
 use crate::a::lib_tensor::LibTensor;
@@ -28,7 +28,7 @@ use crate::c::max_sim_error::MaxSimError::Source;
 
 pub(crate) fn validateMax<'a>(
     req: &TopKRequest<'a>,
-    precision: DType,
+    precision: DTypeD,
 ) -> Result<GeometryMax<'a>, MaxSimError> {
     let dim = req.dim;
     if dim == 0 {

@@ -1,4 +1,4 @@
-use crate::b::cuda_stream::CudaStream;
+use crate::b::cuda_stream::CudaStreamCuda;
 use crate::b::driver_function_driver::DriverFunctionDriver;
 use crate::a::driver_launcher_driver::DriverLauncherDriver;
 use crate::f::gpu_launcher::GpuLauncher;
@@ -66,6 +66,6 @@ impl GpuLauncher for DriverLauncherDriver {
 fn stream_of(
     stream: &dyn StreamBackend,
 ) -> Option<(Arc<CudaContext>, CUstream)> {
-    let cuda = stream.as_any()?.downcast_ref::<CudaStream>()?;
+    let cuda = stream.as_any()?.downcast_ref::<CudaStreamCuda>()?;
     Some((Arc::clone(&cuda.owner.ctx), cuda.owner.raw))
 }

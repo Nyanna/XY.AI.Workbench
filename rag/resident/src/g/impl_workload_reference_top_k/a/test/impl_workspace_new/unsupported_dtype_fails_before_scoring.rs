@@ -1,6 +1,6 @@
 use crate::d::compare_error::CompareError;
 use crate::d::compare_report::CompareReport;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::failing_reference::FailingReference;
 use crate::b::query_batch::QueryBatch;
 use crate::b::ram_source::RamSource;
@@ -24,9 +24,9 @@ fn unsupported_dtype_fails_before_scoring() {
         &ws,
         &batchReference(1),
         1,
-        DType::BF16,
+        DTypeD::BF16,
         )
         .unwrap_err();
-    assert!(matches!(e, CompareError::UnsupportedDType(DType::BF16)));
+    assert!(matches!(e, CompareError::UnsupportedDType(DTypeD::BF16)));
     assert!(e.to_string().contains("BF16"));
 }

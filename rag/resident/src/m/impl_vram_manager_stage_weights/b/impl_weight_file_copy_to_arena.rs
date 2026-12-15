@@ -2,8 +2,8 @@ use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::b::arena::Arena;
 use crate::a::arena_kind::ArenaKind;
-use crate::a::d_type::DType;
-use crate::b::layout::Layout;
+use crate::a::d_type::DTypeD;
+use crate::b::layout::LayoutLayout;
 use crate::e::loaded_weights::LoadedWeights;
 use crate::d::tensor_ref::TensorRef;
 use crate::b::tensor_ref_error::TensorRefError;
@@ -70,7 +70,7 @@ impl WeightFile {
         for (info, start) in plan {
             let offset = usize::try_from(start).map_err(|_| exceeded(cursor))?;
             region.write(offset, self.bytes_of(info))?;
-            let layout = Layout::contiguous(&info.shape, info.dtype);
+            let layout = LayoutLayout::contiguous(&info.shape, info.dtype);
             let t = TensorRef::with_offset(region.clone(), layout, offset)?;
             tensors.push((info.name.clone(), t));
         }

@@ -1,5 +1,5 @@
 use crate::a::access_method::AccessMethod;
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::b::entry_error::EntryError;
 use crate::a::entry_id::EntryId;
 use crate::e::entry_store::EntryStore;
@@ -46,8 +46,8 @@ impl Index for EntryStore {
         self.remove(id).map_err(|e| Backend(e.to_string()))
     }
 
-    fn dtype(&self) -> DType {
-        DType::F16
+    fn dtype(&self) -> DTypeD {
+        DTypeD::F16
     }
 
     fn read(&self, id: EntryId) -> PayloadIndex {

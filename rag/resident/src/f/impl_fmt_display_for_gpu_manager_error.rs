@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::e::gpu_manager_error::GpuManagerError;
 use crate::b::index_error::IndexError;
 use crate::b::manifest_error::ManifestError;

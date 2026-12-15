@@ -1,7 +1,7 @@
 use crate::c::advice_slot::AdviceSlot;
 use crate::b::index_header::IndexHeader;
 use crate::e::index_slot::IndexSlot;
-use crate::a::open_options::OpenOptions;
+use crate::a::open_options::OpenOptionsOpen;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -9,7 +9,7 @@ use std::sync::Arc;
 pub(crate) struct FileLazyIndex {
     pub(crate) path: PathBuf,
     pub(crate) header: IndexHeader,
-    pub(crate) open: OpenOptions,
+    pub(crate) open: OpenOptionsOpen,
     pub(crate) slot: IndexSlot,
     pub(crate) advice: Arc<AdviceSlot>,
 }

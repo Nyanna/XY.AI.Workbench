@@ -1,4 +1,4 @@
-use crate::a::d_type::DType;
+use crate::a::d_type::DTypeD;
 use crate::a::lane_kind::LaneKind;
 use crate::a::variant::Variant;
 use std::clone::Clone;
@@ -11,7 +11,7 @@ use std::string::String;
 pub(crate) struct ComputePath {
     /// Name in the kernel register.
     pub(crate) kernel: String,
-    pub(crate) dtype: DType,
+    pub(crate) dtype: DTypeD,
     pub(crate) variant: Variant,
     /// Lane that must run the path.
     pub(crate) lane: LaneKind,
