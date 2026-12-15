@@ -6,8 +6,7 @@ use crate::error::RustirError::{NameConflicts, NotFound, Parse};
 use std::env::temp_dir;
 use std::fs::{create_dir_all, remove_dir_all, write};
 fn scratch(name: &str) -> PathBuf {
-    let dir = temp_dir()
-        .join(format!("rustir-parser-{name}-{}", std::process::id()));
+    let dir = temp_dir().join(format!("rustir-parser-{name}-{}", std::process::id()));
     let _ = remove_dir_all(&dir);
     create_dir_all(&dir).unwrap();
     dir
@@ -55,7 +54,11 @@ fn unknown_names_are_not_dependencies() {
 fn impl_blocks_become_objects_depending_on_their_type() {
     let dir = scratch("impls");
     write_fixture(&dir, "a.rs", "pub struct Foo; pub trait Contract {} pub struct Out;");
-    write_fixture(&dir, "b.rs", "impl Contract for Foo { fn get(&self) -> Out { todo!() } }");
+    write_fixture(
+        &dir,
+        "b.rs",
+        "impl Contract for Foo { fn get(&self) -> Out { todo!() } }",
+    );
     let project = parse_project(&dir).unwrap();
     assert_eq!(project.objects.get("Foo").unwrap().body, "pub struct Foo;");
     let block = project.objects.get("impl Contract for Foo").unwrap();
@@ -279,6 +282,24 @@ fn the_configured_library_root_is_read_without_collecting_consumers() {
     let project = parse_project(&dir).unwrap();
     assert_eq!(project.root_exports[0].target, "main");
     assert_eq!(project.binary_entry, None);
+}
+#[test]
+fn a_source_directory_input_preserves_its_library_reexports() {
+    let dir = scratch("source-directory-facade");
+    write_fixture(&dir, "Cargo.toml", "[lib]\npath = \"src/lib.rs\"\n");
+    write_fixture(
+        &dir,
+        "src/lib.rs",
+        "mod api; #[cfg(unix)] pub use api::value::Value as PublicValue;",
+    );
+    write_fixture(&dir, "src/api/mod.rs", "pub(crate) mod value;");
+    write_fixture(&dir, "src/api/value.rs", "pub struct Value;");
+    let project = parse_project(&dir.join("src")).unwrap();
+    assert_eq!(project.root_exports.len(), 1);
+    let export = &project.root_exports[0];
+    assert_eq!(export.name, "PublicValue");
+    assert_eq!(export.target, "Value");
+    assert_eq!(export.gate.as_deref(), Some("unix"));
 }
 #[test]
 fn gates_are_recorded_per_object() {

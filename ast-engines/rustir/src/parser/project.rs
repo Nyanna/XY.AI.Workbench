@@ -21,7 +21,15 @@ pub fn parse_project(root: &Path) -> RustirResult<Project> {
     project.manifest = read_manifest(root)?;
     let lib = match &project.manifest.lib_path {
         Some(path) => Some(root.join(path)),
-        None => Some(root.join("src/lib.rs")).filter(|path| path.is_file()),
+        None => {
+            Some(root.join("src/lib.rs"))
+                .filter(|path| path.is_file())
+                .or_else(|| {
+                    let path = root.join("lib.rs");
+                    (!root.join("Cargo.toml").is_file() && path.is_file())
+                        .then_some(path)
+                })
+        }
     };
     let main = root.join("src/main.rs");
     let (parsed, lib) = load_sources(root, lib)?;

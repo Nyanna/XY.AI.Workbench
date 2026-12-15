@@ -2,7 +2,6 @@
 - Rendernamen ändern
 	- tests heißen wie das modul das sie einbindet plus test postfix
 
-- prüfe warum pub(crate) in lib.rs entfernt wurden
 - profiling läuft wohl nicht der profile, schnelle profilierung probieren
 - step 10b ausführen und prüfen
 	- indizierung optimieren mit weniger genauigkeit
