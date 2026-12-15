@@ -30,7 +30,7 @@ fn report_tracks_capacity_and_throughput() {
     assert_eq!(before.throughput, 0.0);
     assert_eq!(before.capacity, 1);
     assert_eq!(before.kind, ResourceKind::Encoder);
-    assert_eq!(before.device, DeviceHandle::Cpu);
+    assert_eq!(before.device, DeviceHandle::CpuHandle);
     entryLane(&fx.own, 1, Some("a"), &[4]);
     fx.exec_own();
     let after = fx.res.report();

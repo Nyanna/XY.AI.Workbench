@@ -14,12 +14,12 @@ use std::result::Result::Err;
 fn gpu_errors() {
     let cfg = CapabilityConfig::default();
     assert_eq!(
-        detect_capabilities(DeviceHandle::Gpu(0), None, & cfg),
+        detect_capabilities(DeviceHandle::GpuHandle(0), None, & cfg),
         Err(DetectError::NoGpuSupport)
     );
     let probe = FakeProbe { cc: None, name: None };
     assert_eq!(
-        detect_capabilities(DeviceHandle::Gpu(0), Some(& probe), & cfg),
+        detect_capabilities(DeviceHandle::GpuHandle(0), Some(& probe), & cfg),
         Err(DetectError::NoDeviceContext)
     );
 }

@@ -7,12 +7,12 @@ use crate::b::lane_config::LaneConfig;
 use crate::a::lane_kind::LaneKind;
 use crate::c::mock_event_control::MockEventControl;
 use std::option::Option::None;
-use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::CpuHandle;
 use crate::a::lane_kind::LaneKind::Query;
 
 pub(crate) fn submitWorker(gc: &GpuCompletion, tag: u64) -> MockEventControl {
     let (event, ctl) = Event::mock();
-    let lane = Lane::new(LaneConfig::preset(Query, Cpu), None);
+    let lane = Lane::new(LaneConfig::preset(Query, CpuHandle), None);
     let _cb = gc.submit(lane, event, tag);
     ctl
 }

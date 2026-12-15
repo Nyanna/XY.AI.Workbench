@@ -13,7 +13,7 @@ fn missing_tensor_is_reported_by_name() {
     let name = "encoder.layer.1.output.dense.bias";
     let fx = fixture_withTransformer("", Some(name), &config_jsonTransformer());
     assert_eq!(
-        TransformerModel::load(& fx.desc, DeviceClass::Cpu).err(),
+        TransformerModel::load(& fx.desc, DeviceClass::CpuKind).err(),
         Some(TransformerError::WeightNameMismatch { name : name.to_string() })
     );
 }

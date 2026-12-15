@@ -17,7 +17,7 @@ use crate::a::arena_kind::ArenaKind::ParameterBlock;
 use crate::a::arena_kind::ArenaKind::Staging;
 use crate::a::arena_kind::ArenaKind::Weights;
 use crate::a::arena_kind::ArenaKind::Workspace;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::b::backend_error_memory::BackendErrorMemory::DeviceMemoryUnavailable;
 
 pub(crate) fn backendDevice() -> Option<Arc<GpuBackendGpu>> {
@@ -28,7 +28,7 @@ pub(crate) fn backendDevice() -> Option<Arc<GpuBackendGpu>> {
     caps.set(Staging, 4 * TEST_MIBDevice);
     caps.set(ParameterBlock, TEST_MIBDevice);
     caps.set(MappedHost, 2 * TEST_MIBDevice);
-    match GpuBackendGpu::new(Gpu(0), caps, TEST_MIBDevice) {
+    match GpuBackendGpu::new(GpuHandle(0), caps, TEST_MIBDevice) {
         Ok(b) => Some(Arc::new(b)),
         Err(DeviceMemoryUnavailable(_)) => None,
         Err(e) => panic!("unexpected error: {e}"),

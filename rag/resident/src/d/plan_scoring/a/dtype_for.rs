@@ -7,12 +7,12 @@ use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::device_kind::DeviceKind::Cpu;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
+use crate::a::device_kind::DeviceKind::GpuKind;
 
 /// `dtype` if some device has a scoring kernel for it.
 pub(crate) fn dtype_for(dtype: DType) -> Result<DType, PrecisionError> {
-    if [Cpu, Gpu]
+    if [CpuKind, GpuKind]
         .into_iter()
         .any(|kind| has_scoring_kernel(kind, dtype))
     {

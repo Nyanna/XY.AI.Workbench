@@ -12,5 +12,5 @@ use crate::a::normalization::Normalization::None;
 fn normalization_none_is_accepted() {
     let mut fx = plainEncoder();
     fx.desc.normalization = None;
-    assert!(build_encoder(& fx.desc, DeviceClass::Cpu).is_ok());
+    assert!(build_encoder(& fx.desc, DeviceClass::CpuKind).is_ok());
 }

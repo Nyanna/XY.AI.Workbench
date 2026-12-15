@@ -20,7 +20,7 @@ use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::Instant;
-use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
 use crate::a::memory_class::MemoryClass::Ram;
 use crate::e::init_request::InitRequest::Ready;
 use crate::e::init_request::InitRequest::Started;
@@ -31,7 +31,7 @@ fn resource_loads_through_the_lifecycle_registry() {
     let (registry, calls) = registry_with_custom(&fx, None);
     let desc = Arc::new(custom_descriptor(&fx));
     let resource = Arc::new(registry)
-        .encoder_resource(Arc::clone(&desc), Cpu);
+        .encoder_resource(Arc::clone(&desc), CpuKind);
     let lifecycle = lifecycleModel();
     lifecycle.register(resource.key.clone(), Ram, resource.loader).unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
@@ -43,7 +43,7 @@ fn resource_loads_through_the_lifecycle_registry() {
     match lifecycle.request_init(&resource.key, 2, now) {
         Ready(lease) => {
             assert_eq!(lease.handle().descriptor(), desc.as_ref());
-            assert_eq!(lease.handle().device_class(), DeviceClass::Cpu);
+            assert_eq!(lease.handle().device_class(), DeviceClass::CpuKind);
         }
         _ => panic!("expected a ready resource"),
     }

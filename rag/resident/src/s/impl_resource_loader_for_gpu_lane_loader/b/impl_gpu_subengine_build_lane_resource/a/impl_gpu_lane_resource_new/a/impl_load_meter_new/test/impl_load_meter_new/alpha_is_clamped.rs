@@ -2,13 +2,13 @@ use crate::a::device_handle::DeviceHandle;
 use crate::b::load_meter::LoadMeter;
 use crate::a::resource_kind::ResourceKind;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::a::impl_load_meter_new::impl_load_meter_new::tests::secs::secs;
-use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::CpuHandle;
 use crate::a::resource_kind::ResourceKind::Scorer;
 
 #[test]
 fn alpha_is_clamped() {
     let k = Scorer;
-    let d = Cpu;
+    let d = CpuHandle;
     let hi = LoadMeter::with_alpha(k, d, 1, 5.0);
     hi.record(10, secs(1));
     hi.record(30, secs(1));

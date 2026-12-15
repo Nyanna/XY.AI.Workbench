@@ -60,7 +60,7 @@ fn a_jit_compiled_kernel_runs_on_a_gpu_lane() {
     backend.retain_primary_context(0).unwrap();
     let stream = backend.create_stream(0, Normal).unwrap();
     let lane = Lane::new(
-        LaneConfig::preset(Query, DeviceHandle::Gpu(0)),
+        LaneConfig::preset(Query, DeviceHandle::GpuHandle(0)),
         Some(stream),
     );
     let ctx = CudaContext::new(0).unwrap();

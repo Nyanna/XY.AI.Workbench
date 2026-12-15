@@ -12,8 +12,8 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use std::cmp::PartialOrd;
 use std::convert::From;
 use crate::a::arena_kind::ArenaKind::Weights;
-use crate::a::device_handle::DeviceHandle::Cpu;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::CpuHandle;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::c::affinity::Affinity::Device;
 use crate::c::affinity::Affinity::Region;
 
@@ -25,9 +25,9 @@ fn ordering_rules() {
     let r = Region(
         RegionHandle::new(Weights, 0, 1, Generation(0)).unwrap(),
     );
-    let c = Device(Cpu);
-    let g0 = Device(Gpu(0));
-    let g1 = Device(Gpu(1));
+    let c = Device(CpuHandle);
+    let g0 = Device(GpuHandle(0));
+    let g1 = Device(GpuHandle(1));
     assert!(r < c && c < g0 && g0 < g1);
     assert!(baseResource() < baseResource().with_affinity(c));
     assert!(

@@ -50,7 +50,7 @@ use std::option::Option::None;
 use std::result::Result::Err;
 use std::vec::Vec;
 use crate::a::arena_kind::ArenaKind::Workspace;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::a::scoring::Scoring::Cosine;
 use crate::a::scoring::Scoring::DotProduct;
 use std::fs::remove_dir_all;
@@ -72,14 +72,14 @@ fn an_event_error_fails_every_task_and_releases_the_workspace() {
     assert_eq!(regions.len(), 2);
     lane.record_event().unwrap().wait().unwrap();
     let failure = EventError {
-        device: Gpu(0),
+        device: GpuHandle(0),
         cause: "device lost".into(),
     };
     rig.runner.collect(&mut lane, batch, Err(failure));
     for task in [&first_task, &second_task] {
         assert_eq!(
             task_output(task), Err(ResidentTaskError::Op { kind :
-            OperationKind::Similarity, device : DeviceKind::Gpu, reason : "device lost"
+            OperationKind::Similarity, device : DeviceKind::GpuKind, reason : "device lost"
             .into(), })
         );
     }

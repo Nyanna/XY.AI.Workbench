@@ -8,11 +8,11 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use std::boxed::Box;
 use std::option::Option::Some;
 use std::result::Result::Ok;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 pub(crate) fn fixtureKernel() -> FixtureKernel {
     fixture_withKernel(
-        Gpu(0),
+        GpuHandle(0),
         Some(ComputeCapability::new(7, 5)),
         Box::new(ok_image),
         Box::new(|_, _| Ok(())),

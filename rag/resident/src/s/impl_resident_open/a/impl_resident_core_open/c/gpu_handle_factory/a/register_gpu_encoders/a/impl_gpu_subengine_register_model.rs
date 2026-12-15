@@ -18,7 +18,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::GpuKind;
 use crate::a::memory_class::MemoryClass::Vram;
 use crate::f::gpu_error::GpuError::AlreadyRegistered;
 use crate::f::gpu_error::GpuError::Lifecycle;
@@ -38,7 +38,7 @@ impl GpuSubengine {
         let resource = self
             .shared
             .registry
-            .encoder_resource(descriptor, Gpu);
+            .encoder_resource(descriptor, GpuKind);
         self.encoders
             .register(key.clone(), Vram, resource.loader)
             .map_err(Lifecycle)?;

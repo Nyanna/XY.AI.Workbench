@@ -23,7 +23,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::vec::Vec;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::f::gpu_error::GpuError::Backend;
 use crate::f::gpu_error::GpuError::Capability;
 use crate::f::gpu_error::GpuError::InvalidConfig;
@@ -79,7 +79,7 @@ impl GpuDeviceManager {
             }
             let probe = backend.probe(ordinal);
             let detected = match detect_capabilities(
-                Gpu(ordinal),
+                GpuHandle(ordinal),
                 Some(&*probe),
                 &cfg.gpu.capability,
             ) {

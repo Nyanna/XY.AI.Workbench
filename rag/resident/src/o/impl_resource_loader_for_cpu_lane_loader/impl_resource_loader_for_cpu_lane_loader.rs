@@ -31,7 +31,7 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::time::Instant;
 use crate::a::batch_limit::BatchLimit::Tokens;
-use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::CpuHandle;
 use crate::a::lane_kind::LaneKind::Query;
 impl ResourceLoader<CpuLaneResource<OpMeta, ResidentStep>> for CpuLaneLoader {
     fn load(&self) -> Result<CpuLaneResource<OpMeta, ResidentStep>, String> {
@@ -42,7 +42,7 @@ impl ResourceLoader<CpuLaneResource<OpMeta, ResidentStep>> for CpuLaneLoader {
             &mut limit,
         ) {
             let lane = Lane::new(
-                LaneConfig::preset(Query, Cpu),
+                LaneConfig::preset(Query, CpuHandle),
                 None,
             );
             let lease = CpuContext::new(&self.sub, &lane)
@@ -59,7 +59,7 @@ impl ResourceLoader<CpuLaneResource<OpMeta, ResidentStep>> for CpuLaneLoader {
             limit,
             notifier: self.notifier.clone(),
             kind: self.kind,
-            device: Cpu,
+            device: CpuHandle,
         };
         let resource = self
             .sub

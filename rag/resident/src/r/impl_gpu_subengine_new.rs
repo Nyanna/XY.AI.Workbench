@@ -13,7 +13,7 @@ use std::ops::Deref;
 use std::option::Option::Some;
 use std::result::Result;
 use std::sync::Arc;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::f::gpu_error::GpuError::Capability;
 
 impl GpuSubengine {
@@ -28,9 +28,9 @@ impl GpuSubengine {
         cfg.validate()?;
         let probe = backend.probe(info.ordinal);
         let detected = detect_capabilities(
-                Gpu(info.ordinal),
-                Some(&*probe),
-                &cfg.capability,
+            GpuHandle(info.ordinal),
+            Some(&*probe),
+            &cfg.capability,
             )
             .map_err(Capability)?;
         GpuSubengine::build(info, backend, shared, cfg, detected)

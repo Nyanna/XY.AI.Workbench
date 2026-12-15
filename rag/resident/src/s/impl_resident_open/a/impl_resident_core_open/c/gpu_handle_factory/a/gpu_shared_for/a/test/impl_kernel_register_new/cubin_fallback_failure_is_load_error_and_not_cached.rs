@@ -18,13 +18,13 @@ use std::convert::Into;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::sync::atomic::Ordering;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::a::load_failure::LoadFailure::PtxRejected;
 
 #[test]
 fn cubin_fallback_failure_is_load_error_and_not_cached() {
     let f = fixture_withKernel(
-        Gpu(0),
+        GpuHandle(0),
         Some(ComputeCapability::new(7, 5)),
         Box::new(ok_image),
         Box::new(|_, _| Err(PtxRejected("no".into()))),

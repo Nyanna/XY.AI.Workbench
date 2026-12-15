@@ -8,7 +8,7 @@ use std::clone::Clone;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::a::lane_kind::LaneKind::Query;
 
 pub(crate) fn gpu_laneGpu(done: &Arc<AtomicBool>, fail: &Arc<AtomicBool>) -> Lane {
@@ -17,7 +17,7 @@ pub(crate) fn gpu_laneGpu(done: &Arc<AtomicBool>, fail: &Arc<AtomicBool>) -> Lan
         fail: fail.clone(),
     };
     Lane::new(
-        LaneConfig::preset(Query, Gpu(0)),
+        LaneConfig::preset(Query, GpuHandle(0)),
         Some(Box::new(stream)),
     )
 }

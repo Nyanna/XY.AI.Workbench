@@ -46,7 +46,7 @@ use std::sync::atomic::Ordering;
 use std::time::Duration;
 use std::time::Instant;
 use crate::a::batch_limit::BatchLimit::Tasks;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::a::execution_environment::ExecutionEnvironment::Any;
 use crate::a::memory_class::MemoryClass::Ram;
 use crate::a::resource_kind::ResourceKind::Scorer;
@@ -80,7 +80,7 @@ fn a_batch_runs_on_real_streams_and_finishes_through_the_stream_callback() {
                 limit: Tasks(4),
                 notifier,
                 kind: Scorer,
-                device: Gpu(0),
+                device: GpuHandle(0),
             },
             Arc::clone(&runner) as Arc<dyn BatchRunner<JobCuda>>,
         )

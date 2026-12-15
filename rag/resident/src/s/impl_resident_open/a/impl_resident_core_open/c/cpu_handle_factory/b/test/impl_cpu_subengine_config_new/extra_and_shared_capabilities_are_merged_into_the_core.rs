@@ -17,7 +17,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_fact
 use std::ops::Deref;
 use std::ops::Index;
 use std::option::Option::Some;
-use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
 
 #[test]
 fn extra_and_shared_capabilities_are_merged_into_the_core() {
@@ -31,8 +31,8 @@ fn extra_and_shared_capabilities_are_merged_into_the_core() {
     assert_eq!(caps[1].1, caps[0].1);
     let mut cfg = configCpu();
     cfg.extra_capabilities = CapabilitySet::new().with(scoring(), int8());
-    cfg.shared_capabilities = Some(precision_capabilities(Cpu));
+    cfg.shared_capabilities = Some(precision_capabilities(CpuKind));
     let sub = sub_with(cfg, registryCpu());
     let caps = Subengine::capabilities(&*sub);
-    assert_eq!(caps[1].1, precision_capabilities(DeviceKind::Cpu));
+    assert_eq!(caps[1].1, precision_capabilities(DeviceKind::CpuKind));
 }

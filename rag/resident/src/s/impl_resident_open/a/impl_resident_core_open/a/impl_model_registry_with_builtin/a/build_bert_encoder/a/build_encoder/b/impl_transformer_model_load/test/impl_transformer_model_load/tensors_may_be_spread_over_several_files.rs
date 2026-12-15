@@ -16,7 +16,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_regi
 use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::option::Option::None;
 use std::string::ToString;
-use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
 use std::fs::write;
 
 #[test]
@@ -31,7 +31,7 @@ fn tensors_may_be_spread_over_several_files() {
     desc.dimension = HIDDENTransformer;
     desc.max_seq_len = SEQTransformer;
     desc.weight_paths = vec![dir.0.join("a.safetensors"), dir.0.join("b.safetensors")];
-    let split = TransformerModel::load(&desc, Cpu).unwrap();
+    let split = TransformerModel::load(&desc, CpuKind).unwrap();
     let single = load_cpu(&fixtureTransformer());
     let (ids, mask) = inputsTransformer(2, 5);
     let a = split.encode(&ids, &mask, 2, 5).unwrap();

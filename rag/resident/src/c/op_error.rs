@@ -12,8 +12,8 @@ pub(crate) fn op_error(
     reason: impl Into<String>,
 ) -> ResidentTaskError {
     let device = match device {
-        DeviceClass::Cpu => DeviceKind::Cpu,
-        DeviceClass::Gpu(_) => DeviceKind::Gpu,
+        DeviceClass::Cpu => DeviceKind::CpuKind,
+        DeviceClass::Gpu(_) => DeviceKind::GpuKind,
     };
     Op { kind, device, reason: reason.into() }
 }

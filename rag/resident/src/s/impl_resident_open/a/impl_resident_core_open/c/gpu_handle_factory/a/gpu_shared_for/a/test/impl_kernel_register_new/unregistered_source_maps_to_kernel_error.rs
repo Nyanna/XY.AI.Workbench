@@ -26,7 +26,7 @@ use std::sync::Mutex as StdMutex;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
 use std::vec::Vec;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 #[test]
 fn unregistered_source_maps_to_kernel_error() {
@@ -36,7 +36,7 @@ fn unregistered_source_maps_to_kernel_error() {
     });
     let register = Arc::new(
         KernelRegister::new(
-            Gpu(0),
+            GpuHandle(0),
             compiler.clone(),
             Arc::new(MockLoaderGpu {
                 cc: Some(ComputeCapability::new(7, 5)),

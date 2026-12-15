@@ -23,7 +23,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
 use crate::a::memory_class::MemoryClass::Ram;
 use crate::c::cpu_error::CpuError::AlreadyRegistered;
 use crate::c::cpu_error::CpuError::InvalidConfig;
@@ -44,7 +44,7 @@ impl CpuSubengine {
         let tokenizer_key: ResourceKey = format!("tok:{model}");
         let encoder = self
             .models
-            .encoder_resource(Arc::clone(&setup.descriptor), Cpu);
+            .encoder_resource(Arc::clone(&setup.descriptor), CpuKind);
         let tokenizer = TokenizerLoader::from_descriptor(&setup.descriptor)
             .with_normalization(
                 Arc::new(

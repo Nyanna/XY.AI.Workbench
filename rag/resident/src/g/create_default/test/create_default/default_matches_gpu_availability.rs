@@ -9,10 +9,10 @@ use std::result::Result::Ok;
 #[test]
 fn default_matches_gpu_availability() {
     match GpuBatchCompute::new() {
-        Ok(_) => assert_eq!(create_default().kind(), DeviceKind::Gpu),
+        Ok(_) => assert_eq!(create_default().kind(), DeviceKind::GpuKind),
         Err(e) => {
             assert!(matches!(e, ComputeError::GpuUnavailable(_)));
-            assert_eq!(create_default().kind(), DeviceKind::Cpu);
+            assert_eq!(create_default().kind(), DeviceKind::CpuKind);
         }
     }
 }

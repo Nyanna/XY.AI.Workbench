@@ -3,8 +3,8 @@ use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::transformer_error::TransformerError;
 use crate::b::transformer_model::TransformerModel;
 use crate::a::device_kind::DeviceKind as DeviceClass;
-use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
 
 pub(crate) fn load_cpu(fx: &FixtureTransformer) -> TransformerModel {
-    TransformerModel::load(&fx.desc, Cpu).unwrap()
+    TransformerModel::load(&fx.desc, CpuKind).unwrap()
 }

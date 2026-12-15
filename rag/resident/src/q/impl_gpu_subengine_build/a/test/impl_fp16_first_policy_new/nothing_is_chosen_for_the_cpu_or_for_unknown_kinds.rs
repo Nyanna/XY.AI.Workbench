@@ -15,7 +15,7 @@ use crate::a::resource_kind::ResourceKind::Encoder;
 
 #[test]
 fn nothing_is_chosen_for_the_cpu_or_for_unknown_kinds() {
-    assert!(policy().select(&scorer(), &half_and_single(), DeviceHandle::Cpu).is_none());
+    assert!(policy().select(&scorer(), &half_and_single(), DeviceHandle::CpuHandle).is_none());
     let encoder = ResourceRequirements::new(Encoder, Any);
     assert!(policy().select(&encoder, &half_and_single(), gpuPolicy()).is_none());
 }

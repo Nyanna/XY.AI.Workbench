@@ -51,6 +51,6 @@ fn models_are_loaded_lazily_and_only_once() {
         panic!("not ready");
     };
     assert_eq!(lease.handle().encoder().output_dim(), HIDDENSubengine);
-    assert_eq!(lease.handle().device_class(), DeviceClass::Gpu);
+    assert_eq!(lease.handle().device_class(), DeviceClass::GpuKind);
     assert_eq!(rig.calls.load(Ordering::SeqCst), 1);
 }

@@ -9,7 +9,7 @@ use crate::a::device_kind::DeviceKind as DeviceClass;
 use serde_json::json;
 use std::result::Result::Err;
 use std::string::ToString;
-use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
 use crate::a::transformer_error::TransformerError::Load;
 use std::fs::write;
 
@@ -18,13 +18,13 @@ fn invalid_json_and_missing_fields_are_load_errors() {
     let fx = fixtureTransformer();
     write(&fx.desc.config_path, "{ not json").unwrap();
     assert!(
-        matches!(TransformerModel::load(& fx.desc, DeviceClass::Cpu),
+        matches!(TransformerModel::load(& fx.desc, DeviceClass::CpuKind),
         Err(TransformerError::Load { .. }))
     );
     let mut config = config_jsonTransformer();
     config.as_object_mut().unwrap().remove("intermediate_size");
     write(&fx.desc.config_path, config.to_string()).unwrap();
-    match TransformerModel::load(&fx.desc, Cpu) {
+    match TransformerModel::load(&fx.desc, CpuKind) {
         Err(Load { reason }) => {
             assert!(reason.contains("intermediate_size"))
         }
@@ -36,7 +36,7 @@ fn invalid_json_and_missing_fields_are_load_errors() {
         )
         .unwrap();
     assert!(
-        matches!(TransformerModel::load(& fx.desc, DeviceClass::Cpu),
+        matches!(TransformerModel::load(& fx.desc, DeviceClass::CpuKind),
         Err(TransformerError::Load { .. }))
     );
 }

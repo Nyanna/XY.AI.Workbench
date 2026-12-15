@@ -16,8 +16,8 @@ use std::option::Option::Some;
 use std::sync::Arc;
 use crate::a::arena_kind::ArenaKind::Staging;
 use crate::a::arena_kind::ArenaKind::Weights;
-use crate::a::device_kind::DeviceKind::Cpu;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
+use crate::a::device_kind::DeviceKind::GpuKind;
 
 #[test]
 fn set_rejects_duplicates_and_unknown_arena() {
@@ -28,10 +28,10 @@ fn set_rejects_duplicates_and_unknown_arena() {
     };
     let dup = AllocatorSet::new(
         Arc::clone(&bk),
-        &[(arena, Gpu), (arena, Cpu)],
+        &[(arena, GpuKind), (arena, CpuKind)],
     );
     assert_eq!(dup.err(), Some(AllocatorSetError::DuplicateArena(ArenaKind::Weights)));
-    let set = AllocatorSet::new(Arc::clone(&bk), &[(arena, Gpu)]).unwrap();
+    let set = AllocatorSet::new(Arc::clone(&bk), &[(arena, GpuKind)]).unwrap();
     let foreign = RegionHandle::new(Staging, 0, 8, Generation::INITIAL)
         .unwrap();
     assert_eq!(set.allocator_for(& foreign).err(), Some(AllocatorError::StaleRegion));

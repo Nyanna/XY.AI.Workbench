@@ -13,8 +13,8 @@ use std::default::Default;
 use std::sync::Arc;
 use crate::a::arena_kind::ArenaKind::Staging;
 use crate::a::arena_kind::ArenaKind::Weights;
-use crate::a::device_kind::DeviceKind::Cpu;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
+use crate::a::device_kind::DeviceKind::GpuKind;
 
 pub(crate) fn setupAllocator() -> (Arc<Bookkeeping>, Allocator, Allocator) {
     let mut caps = ArenaCapacities::default();
@@ -29,7 +29,7 @@ pub(crate) fn setupAllocator() -> (Arc<Bookkeeping>, Allocator, Allocator) {
     let weights = set.ensure(Weights, &budget).unwrap();
     let staging = set.ensure(Staging, &budget).unwrap();
     let bk = Arc::new(Bookkeeping::new(set));
-    let a = Allocator::new(weights, Gpu, Arc::clone(&bk));
-    let b = Allocator::new(staging, Cpu, Arc::clone(&bk));
+    let a = Allocator::new(weights, GpuKind, Arc::clone(&bk));
+    let b = Allocator::new(staging, CpuKind, Arc::clone(&bk));
     (bk, a, b)
 }

@@ -13,11 +13,11 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
 use crate::a::arch_level::ArchLevel::Sm75;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 pub(crate) fn gpu_register() -> Arc<KernelRegister> {
     let register = KernelRegister::new(
-        Gpu(0),
+        GpuHandle(0),
         Arc::new(StubCompilerSubengine),
         Arc::new(StubLoaderSubengine {
             capability: Some(Sm75.capability()),

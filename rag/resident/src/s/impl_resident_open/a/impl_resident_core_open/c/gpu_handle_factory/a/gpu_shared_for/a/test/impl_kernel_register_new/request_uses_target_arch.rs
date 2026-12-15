@@ -20,12 +20,12 @@ use std::boxed::Box;
 use std::default::Default;
 use std::option::Option::Some;
 use std::result::Result::Ok;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 #[test]
 fn request_uses_target_arch() {
     let f = fixture_withKernel(
-        Gpu(0),
+        GpuHandle(0),
         Some(ComputeCapability::new(8, 6)),
         Box::new(ok_image),
         Box::new(|_, _| Ok(())),

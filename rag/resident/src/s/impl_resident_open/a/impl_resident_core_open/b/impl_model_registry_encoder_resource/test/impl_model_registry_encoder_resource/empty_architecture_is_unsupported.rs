@@ -8,7 +8,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_regi
 use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::clone::Clone;
 use std::string::String;
-use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
 
 #[test]
 fn empty_architecture_is_unsupported() {
@@ -16,7 +16,7 @@ fn empty_architecture_is_unsupported() {
     let mut desc = fx.desc.clone();
     desc.architecture = String::new();
     let e = expect_errModel(
-        ModelRegistry::with_builtin().load_encoder(&desc, Cpu),
+        ModelRegistry::with_builtin().load_encoder(&desc, CpuKind),
     );
     assert_eq!(e, RegistryError::UnsupportedArchitecture(String::new()));
 }

@@ -32,8 +32,8 @@ use std::result::Result;
 use crate::a::detect_error::DetectError::NoDeviceContext;
 use crate::a::detect_error::DetectError::NoGpuSupport;
 use crate::a::detect_error::DetectError::UnsupportedDevice;
-use crate::a::device_kind::DeviceKind::Cpu;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
+use crate::a::device_kind::DeviceKind::GpuKind;
 
 pub(crate) fn detect_capabilities(
     device: DeviceHandle,
@@ -42,8 +42,8 @@ pub(crate) fn detect_capabilities(
 ) -> Result<DetectedCapabilities, DetectError> {
     let kind = device.kind();
     let (mut caps, subengine) = match kind {
-        Cpu => (cpu_capabilities(detect_cpu_featuresCapability(), logical_cores()), "cpu"),
-        Gpu => (detect_gpu(gpu)?, "gpu"),
+        CpuKind => (cpu_capabilities(detect_cpu_featuresCapability(), logical_cores()), "cpu"),
+        GpuKind => (detect_gpu(gpu)?, "gpu"),
         #[allow(unreachable_patterns)]
         other => return Err(UnsupportedDevice(format!("{other:?}"))),
     };

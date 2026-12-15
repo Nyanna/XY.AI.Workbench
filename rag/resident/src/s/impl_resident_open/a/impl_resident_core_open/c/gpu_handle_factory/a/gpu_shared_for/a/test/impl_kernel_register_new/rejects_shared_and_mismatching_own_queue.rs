@@ -9,13 +9,13 @@ use crate::a::queue_kind::QueueKind::Shared;
 
 #[test]
 fn rejects_shared_and_mismatching_own_queue() {
-    let mut cfg = configSubengine("x", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("x", DeviceHandle::CpuHandle);
     cfg.own_queue = Shared;
     assert!(invalid_text(config_error(cfg)).contains("own queue"));
-    let mut cfg = configSubengine("x", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("x", DeviceHandle::CpuHandle);
     cfg.own_queue = QueueKind::Gpu;
     assert!(matches!(config_error(cfg), SubengineError::InvalidConfig(_)));
-    let mut cfg = configSubengine("x", DeviceHandle::Gpu(0));
+    let mut cfg = configSubengine("x", DeviceHandle::GpuHandle(0));
     cfg.own_queue = QueueKind::Cpu;
     assert!(matches!(config_error(cfg), SubengineError::InvalidConfig(_)));
 }

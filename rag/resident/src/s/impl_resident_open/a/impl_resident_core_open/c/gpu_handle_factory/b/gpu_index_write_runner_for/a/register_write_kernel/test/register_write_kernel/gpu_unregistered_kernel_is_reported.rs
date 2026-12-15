@@ -22,11 +22,11 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::a::write_embeddings_gpu::write_embeddings_gpu;
 use std::option::Option::None;
 use std::string::ToString;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 #[test]
 fn gpu_unregistered_kernel_is_reported() {
-    let e = env_withEmbedding(Gpu(0), false, None, None);
+    let e = env_withEmbedding(GpuHandle(0), false, None, None);
     let err = gpu_err(
         write_embeddings_gpu(
             &e.register,

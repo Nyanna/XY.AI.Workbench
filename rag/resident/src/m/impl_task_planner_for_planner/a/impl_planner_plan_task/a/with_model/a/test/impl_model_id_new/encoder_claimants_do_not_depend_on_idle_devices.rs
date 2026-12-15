@@ -11,8 +11,8 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::run_embedding::run_embedding;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::device_kind::DeviceKind::Cpu;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
+use crate::a::device_kind::DeviceKind::GpuKind;
 use crate::a::embedding_mode::EmbeddingMode::Query;
 use crate::a::execution_environment::ExecutionEnvironment::Any;
 use crate::a::execution_environment::ExecutionEnvironment::CpuOnly;
@@ -28,9 +28,9 @@ fn encoder_claimants_do_not_depend_on_idle_devices() {
     let cases = [
         None,
         Some(idleExpander(&[])),
-        Some(idleExpander(&[Gpu])),
-        Some(idleExpander(&[Cpu])),
-        Some(idleExpander(&[Cpu, Gpu])),
+        Some(idleExpander(&[GpuKind])),
+        Some(idleExpander(&[CpuKind])),
+        Some(idleExpander(&[CpuKind, GpuKind])),
     ];
     for notification in cases {
         let ops = run_embedding(&spec, notification.as_ref());

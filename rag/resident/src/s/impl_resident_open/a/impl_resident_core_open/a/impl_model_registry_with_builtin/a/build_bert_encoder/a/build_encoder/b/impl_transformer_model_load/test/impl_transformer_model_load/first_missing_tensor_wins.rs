@@ -12,7 +12,7 @@ use std::string::ToString;
 fn first_missing_tensor_wins() {
     let fx = fixture_withTransformer("", Some("embeddings.word_embeddings.weight"), &config_jsonTransformer());
     assert_eq!(
-        TransformerModel::load(& fx.desc, DeviceClass::Cpu).err(),
+        TransformerModel::load(& fx.desc, DeviceClass::CpuKind).err(),
         Some(TransformerError::WeightNameMismatch { name :
         "embeddings.word_embeddings.weight".to_string() })
     );

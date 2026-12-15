@@ -13,6 +13,6 @@ fn load_exposes_descriptor_values() {
     let model = load_cpu(&fx);
     assert_eq!(model.dimension(), HIDDENTransformer);
     assert_eq!(model.max_seq_len(), SEQTransformer);
-    assert_eq!(model.device(), DeviceHandle::Cpu);
+    assert_eq!(model.device(), DeviceHandle::CpuHandle);
     assert_eq!(model.compute_dtype(), DType::F32);
 }

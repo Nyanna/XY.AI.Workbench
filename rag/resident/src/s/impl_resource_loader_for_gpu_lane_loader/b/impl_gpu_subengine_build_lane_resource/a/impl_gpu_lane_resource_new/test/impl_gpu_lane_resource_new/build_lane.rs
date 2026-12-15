@@ -34,8 +34,8 @@ use std::sync::atomic::Ordering;
 use std::time::Duration;
 use std::time::Instant;
 use std::vec::Vec;
-use crate::a::device_handle::DeviceHandle::Cpu;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::CpuHandle;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::a::memory_class::MemoryClass::Ram;
 use crate::a::resource_kind::ResourceKind::Encoder;
 use crate::e::init_request::InitRequest::Started;
@@ -69,7 +69,7 @@ pub(crate) fn buildLane(
         limit,
         notifier,
         kind: Encoder,
-        device: if with_completion { Gpu(0) } else { Cpu },
+        device: if with_completion { GpuHandle(0) } else { CpuHandle },
     };
     let res = ResLane::new(cfg, lanes, runner.clone()).unwrap();
     let config = LifecycleConfig::new(

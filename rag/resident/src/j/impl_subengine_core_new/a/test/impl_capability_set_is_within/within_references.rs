@@ -6,6 +6,6 @@ use crate::e::precision_capabilities::precision_capabilities::precision_capabili
 
 #[test]
 fn within_references() {
-    assert!(precision_capabilities(DeviceKind::Cpu).is_within(&cpu_reference()));
-    assert!(precision_capabilities(DeviceKind::Gpu).is_within(&gpu_reference()));
+    assert!(precision_capabilities(DeviceKind::CpuKind).is_within(&cpu_reference()));
+    assert!(precision_capabilities(DeviceKind::GpuKind).is_within(&gpu_reference()));
 }

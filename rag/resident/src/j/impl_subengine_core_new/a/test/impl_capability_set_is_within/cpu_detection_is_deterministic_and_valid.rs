@@ -10,13 +10,13 @@ use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::
 use crate::c::scoring_fn::scoring;
 use std::default::Default;
 use std::option::Option::None;
-use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::CpuHandle;
 
 #[test]
 fn cpu_detection_is_deterministic_and_valid() {
     let cfg = CapabilityConfig::default();
-    let a = detect_capabilities(Cpu, None, &cfg).unwrap();
-    let b = detect_capabilities(Cpu, None, &cfg).unwrap();
+    let a = detect_capabilities(CpuHandle, None, &cfg).unwrap();
+    let b = detect_capabilities(CpuHandle, None, &cfg).unwrap();
     assert_eq!(a, b);
     for axis in a.capabilities.axes() {
         assert!(! a.capabilities.values(axis).unwrap().is_empty());

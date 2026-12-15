@@ -11,8 +11,8 @@ use std::collections::HashMap;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::Mutex;
-use crate::a::device_handle::DeviceHandle::Cpu;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::CpuHandle;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 impl KernelRegister {
     pub(crate) fn new(
@@ -22,8 +22,8 @@ impl KernelRegister {
         library: LibraryKernelSource,
     ) -> KernelRegister {
         let capability = match device {
-            Gpu(_) => loader.device_capability(),
-            Cpu => None,
+            GpuHandle(_) => loader.device_capability(),
+            CpuHandle => None,
         };
         KernelRegister {
             device,

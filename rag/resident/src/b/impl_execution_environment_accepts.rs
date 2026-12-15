@@ -8,8 +8,8 @@ impl ExecutionEnvironment {
     pub(crate) fn accepts(&self, kind: DeviceKind) -> bool {
         match self {
             Any => true,
-            CpuOnly => matches!(kind, DeviceKind::Cpu),
-            GpuOnly => matches!(kind, DeviceKind::Gpu),
+            CpuOnly => matches!(kind, DeviceKind::CpuKind),
+            GpuOnly => matches!(kind, DeviceKind::GpuKind),
         }
     }
 }

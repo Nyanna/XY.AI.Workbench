@@ -8,14 +8,14 @@ use std::clone::Clone;
 use std::sync::Arc;
 use std::thread;
 use std::vec::Vec;
-use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::CpuHandle;
 use crate::a::resource_kind::ResourceKind::Index;
 use std::thread::spawn;
 
 #[test]
 fn concurrent_records_all_count() {
     let m = Arc::new(
-        LoadMeter::with_alpha(Index, Cpu, 0, 0.5),
+        LoadMeter::with_alpha(Index, CpuHandle, 0, 0.5),
     );
     let mut handles = Vec::new();
     for i in 0..8usize {

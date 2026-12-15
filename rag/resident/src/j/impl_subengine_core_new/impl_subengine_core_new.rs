@@ -48,8 +48,8 @@ impl SubengineCore {
             Err(InvalidConfig(text))
         };
         let (expected_queue, reference) = match cfg.device.kind() {
-            DeviceKind::Cpu => (QueueKind::Cpu, cpu_reference()),
-            DeviceKind::Gpu => (QueueKind::Gpu, gpu_reference()),
+            DeviceKind::CpuKind => (QueueKind::Cpu, cpu_reference()),
+            DeviceKind::GpuKind => (QueueKind::Gpu, gpu_reference()),
         };
         if cfg.own_queue != expected_queue {
             return invalid(

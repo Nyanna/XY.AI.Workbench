@@ -24,8 +24,8 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::sync::Arc;
-use crate::a::device_handle::DeviceHandle::Cpu;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::CpuHandle;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::a::lane_kind::LaneKind::Query;
 
 #[test]
@@ -44,11 +44,11 @@ fn construction_checks_lane_dimension_and_config() {
         )
     };
     let cpu_lane = Lane::new(
-        LaneConfig::preset(Query, Cpu),
+        LaneConfig::preset(Query, CpuHandle),
         Some(Box::new(MockStreamGpuMeasurer)),
     );
     let streamless = Lane::new(
-        LaneConfig::preset(Query, Gpu(0)),
+        LaneConfig::preset(Query, GpuHandle(0)),
         None,
     );
     let wl = || Workload::build(wcfg()).unwrap();

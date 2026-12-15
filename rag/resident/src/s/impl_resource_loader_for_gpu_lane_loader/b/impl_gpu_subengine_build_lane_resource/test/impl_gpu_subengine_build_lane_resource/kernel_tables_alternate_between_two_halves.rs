@@ -15,7 +15,7 @@ use std::ops::Index;
 use std::ops::IndexMut;
 use std::option::Option::None;
 use crate::a::arena_kind::ArenaKind::ParameterBlock;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::a::lane_kind::LaneKind::Update;
 
 #[test]
@@ -25,7 +25,7 @@ fn kernel_tables_alternate_between_two_halves() {
         .reserve_arena(0, arenaCuda(ParameterBlock, 4096))
         .unwrap();
     let mut lane = Lane::new(
-        LaneConfig::preset(Update, Gpu(0)),
+        LaneConfig::preset(Update, GpuHandle(0)),
         None,
     );
     let a = vec![1u8; 100];

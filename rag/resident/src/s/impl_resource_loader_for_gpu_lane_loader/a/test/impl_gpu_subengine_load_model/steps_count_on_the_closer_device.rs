@@ -43,6 +43,6 @@ fn steps_count_on_the_closer_device() {
     let Err(Op { device, .. }) = task_output(&failing_task) else {
         panic!("the panicking step must fail with an operation error");
     };
-    assert_eq!(device, DeviceKind::Gpu);
+    assert_eq!(device, DeviceKind::GpuKind);
     assert_eq!(closer.counters.snapshot().ops, vec![(DeviceClass::Gpu(0), OpClass::Pooling, 1)]);
 }

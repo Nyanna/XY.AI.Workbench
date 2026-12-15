@@ -18,12 +18,12 @@ use std::default::Default;
 use std::option::Option::None;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::CpuHandle;
 
 #[test]
 fn no_capability_blocks_jit_only() {
     let f = fixture_withKernel(
-        Cpu,
+        CpuHandle,
         None,
         Box::new(ok_image),
         Box::new(|_, _| Ok(())),

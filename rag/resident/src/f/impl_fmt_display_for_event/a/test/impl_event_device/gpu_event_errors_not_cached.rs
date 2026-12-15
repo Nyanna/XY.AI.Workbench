@@ -17,7 +17,7 @@ fn gpu_event_errors_not_cached() {
     };
     let ev = Event::gpu(0, Box::new(backend));
     let err = ev.is_complete().unwrap_err();
-    assert_eq!(err.device, DeviceHandle::Gpu(0));
+    assert_eq!(err.device, DeviceHandle::GpuHandle(0));
     assert_eq!(err.cause, "boom");
     assert_eq!(ev.to_string(), "Event(gpu:0, failed: boom)");
     assert_eq!(ev.wait().unwrap_err().cause, "sync boom");

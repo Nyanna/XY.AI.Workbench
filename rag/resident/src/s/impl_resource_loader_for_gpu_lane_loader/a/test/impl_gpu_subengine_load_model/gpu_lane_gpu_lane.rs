@@ -6,7 +6,7 @@ use crate::b::lane_config::LaneConfig;
 use crate::a::lane_kind::LaneKind;
 use crate::a::priority::Priority;
 use std::option::Option::Some;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::a::lane_kind::LaneKind::Query;
 use crate::a::priority::Priority::Normal;
 
@@ -17,6 +17,6 @@ pub(crate) fn gpu_laneGpuLane() -> (CudaBackend, Lane) {
         .retain_primary_context(0)
         .unwrap_or_else(|e| panic!("CUDA device 0 is needed: {e}"));
     let stream = backend.create_stream(0, Normal).unwrap();
-    let lane = Lane::new(LaneConfig::preset(Query, Gpu(0)), Some(stream));
+    let lane = Lane::new(LaneConfig::preset(Query, GpuHandle(0)), Some(stream));
     (backend, lane)
 }

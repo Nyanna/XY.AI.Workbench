@@ -15,7 +15,7 @@ use std::result::Result::Err;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use crate::a::batch_limit::BatchLimit::Tasks;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
@@ -24,14 +24,14 @@ fn lane_resource_errors_are_mapped() {
     let sub = subengine(&backend);
     let limit = sub
         .build_lane_resource(
-            lane_cfg(Gpu(0), true, Tasks(0)),
+            lane_cfg(GpuHandle(0), true, Tasks(0)),
             Arc::new(NoopRunner),
         );
     assert!(matches!(limit, Err(GpuError::LaneSet(LaneSetError::InvalidLimit))));
     backend.streams_before_failure.store(1, SeqCst);
     let streams = sub
         .build_lane_resource(
-            lane_cfg(Gpu(0), true, Tasks(4)),
+            lane_cfg(GpuHandle(0), true, Tasks(4)),
             Arc::new(NoopRunner),
         );
     assert!(matches!(streams, Err(GpuError::Backend(_))));

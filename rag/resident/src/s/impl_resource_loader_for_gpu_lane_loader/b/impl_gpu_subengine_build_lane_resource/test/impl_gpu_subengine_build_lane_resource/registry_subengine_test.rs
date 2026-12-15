@@ -10,7 +10,7 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
-use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
 use std::sync::atomic::Ordering::SeqCst;
 
 pub(crate) fn registrySubengineTest(calls: &Arc<AtomicUsize>, source: Arc<ModelDescriptor>) -> ModelRegistry {
@@ -21,7 +21,7 @@ pub(crate) fn registrySubengineTest(calls: &Arc<AtomicUsize>, source: Arc<ModelD
             "custom",
             Arc::new(move |_d: &ModelDescriptor, _class: DeviceClass| {
                 calls.fetch_add(1, SeqCst);
-                build_encoder(&source, Cpu)
+                build_encoder(&source, CpuKind)
                     .map(BuiltEncoder::into_encoder)
                     .map_err(|e| e.to_string())
             }),

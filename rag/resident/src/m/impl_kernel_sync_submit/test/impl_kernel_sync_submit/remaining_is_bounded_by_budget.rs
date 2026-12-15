@@ -37,5 +37,5 @@ fn remaining_is_bounded_by_budget() {
     let (rem, kind, dev) = seen.lock().take().unwrap();
     assert!(rem <= Duration::from_secs(1));
     assert_eq!(kind, GapKind::CommSlot);
-    assert_eq!(dev, DeviceHandle::Cpu);
+    assert_eq!(dev, DeviceHandle::CpuHandle);
 }

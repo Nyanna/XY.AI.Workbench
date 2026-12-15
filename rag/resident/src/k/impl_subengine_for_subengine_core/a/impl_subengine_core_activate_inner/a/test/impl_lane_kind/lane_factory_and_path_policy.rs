@@ -26,11 +26,11 @@ use crate::a::lane_kind::LaneKind::Query;
 #[test]
 fn lane_factory_and_path_policy() {
     let lane = CpuLaneFactory
-        .create(&LaneConfig::preset(Insert, DeviceHandle::Cpu))
+        .create(&LaneConfig::preset(Insert, DeviceHandle::CpuHandle))
         .unwrap();
-    assert_eq!((lane.kind(), lane.device()), (LaneKind::Insert, DeviceHandle::Cpu));
+    assert_eq!((lane.kind(), lane.device()), (LaneKind::Insert, DeviceHandle::CpuHandle));
     assert!(lane.stream().is_none());
-    let caps = precision_capabilities(DeviceKind::Cpu);
+    let caps = precision_capabilities(DeviceKind::CpuKind);
     let select = |kind| {
         CpuPathPolicy
             .select(
@@ -39,7 +39,7 @@ fn lane_factory_and_path_policy() {
                     Any,
                 ),
                 &caps,
-                DeviceHandle::Cpu,
+                DeviceHandle::CpuHandle,
             )
     };
     let path = |kernel: &str| ComputePath {

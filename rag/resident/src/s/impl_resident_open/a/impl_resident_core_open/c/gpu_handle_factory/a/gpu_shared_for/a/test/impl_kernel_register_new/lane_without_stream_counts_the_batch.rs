@@ -14,14 +14,14 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_gpu_fn::fixtureGpu;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::params::params;
 use std::option::Option::None;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::a::lane_kind::LaneKind::Query;
 
 #[test]
 fn lane_without_stream_counts_the_batch() {
     let f = fixtureGpu::<8>();
     let mut lane = Lane::new(
-        LaneConfig::preset(Query, Gpu(0)),
+        LaneConfig::preset(Query, GpuHandle(0)),
         None,
     );
     let err = f.kernels.dense_dot(&mut lane, DType::F32, &params(0, 2), 0).unwrap_err();

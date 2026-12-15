@@ -8,11 +8,11 @@ use std::clone::Clone;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::a::lane_kind::LaneKind::CopyH2D;
 
 pub(crate) fn copy_lane(ready: &Arc<AtomicBool>) -> Lane {
-    let cfg = LaneConfig::preset(CopyH2D, Gpu(0));
+    let cfg = LaneConfig::preset(CopyH2D, GpuHandle(0));
     Lane::new(
         cfg,
         Some(

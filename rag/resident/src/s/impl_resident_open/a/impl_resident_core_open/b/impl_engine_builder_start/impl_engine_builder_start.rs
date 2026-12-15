@@ -60,7 +60,7 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::OnceLock;
 use std::vec::Vec;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::GpuKind;
 use crate::b::engine_error::EngineError::Config;
 use crate::b::engine_error::EngineError::DuplicateIndex;
 use crate::b::engine_error::EngineError::Pool;
@@ -225,7 +225,7 @@ where
         let routes: Arc<Vec<SubengineHandle>> = Arc::new(
             handles.into_iter().flatten().collect(),
         );
-        let has_gpu = routes.iter().any(|handle| handle.device() == Gpu);
+        let has_gpu = routes.iter().any(|handle| handle.device() == GpuKind);
         let notifier = processor
             .start_workers(
                 cfg,

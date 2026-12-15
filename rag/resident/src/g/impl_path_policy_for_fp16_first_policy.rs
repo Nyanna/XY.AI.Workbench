@@ -19,7 +19,7 @@ use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::GpuKind;
 use crate::a::lane_kind::LaneKind::Query;
 
 impl PathPolicy for Fp16FirstPolicy {
@@ -29,7 +29,7 @@ impl PathPolicy for Fp16FirstPolicy {
         caps: &CapabilitySet,
         device: DeviceHandle,
     ) -> Option<ComputePath> {
-        if device.kind() != Gpu {
+        if device.kind() != GpuKind {
             return None;
         }
         let kernel = self.kernel_names.get(&req.kind())?.clone();

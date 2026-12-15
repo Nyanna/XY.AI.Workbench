@@ -55,6 +55,6 @@ fn activation_reserves_real_arenas_and_creates_five_real_lanes() {
             .with_lane(kind, |lane| lane.record_event().unwrap())
             .unwrap();
         event.wait().unwrap();
-        assert_eq!(event.device(), DeviceHandle::Gpu(0));
+        assert_eq!(event.device(), DeviceHandle::GpuHandle(0));
     }
 }

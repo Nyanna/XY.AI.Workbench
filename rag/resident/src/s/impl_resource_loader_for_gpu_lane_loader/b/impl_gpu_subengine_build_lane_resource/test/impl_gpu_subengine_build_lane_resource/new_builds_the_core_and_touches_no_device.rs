@@ -21,7 +21,7 @@ fn new_builds_the_core_and_touches_no_device() {
     assert!(! sub.core().is_active());
     assert!(! sub.vram().arenas_ready());
     assert_eq!(sub.name(), "gpu:0");
-    assert_eq!(sub.device(), DeviceHandle::Gpu(0));
+    assert_eq!(sub.device(), DeviceHandle::GpuHandle(0));
     assert_eq!(sub.info().ordinal, 0);
     assert_eq!(sub.compute_units(), sub.info().multiprocessors);
     assert_eq!(

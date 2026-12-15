@@ -16,11 +16,11 @@ use std::result::Result;
 use std::vec::Vec;
 use crate::a::batch_kernel::BatchKernel::MatMul;
 use crate::a::batch_kernel::BatchKernel::SoftmaxLastDim;
-use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
 
 impl BatchCompute for CpuBatchCompute {
     fn kind(&self) -> DeviceKind {
-        Cpu
+        CpuKind
     }
 
     fn run(

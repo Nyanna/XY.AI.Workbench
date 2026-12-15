@@ -200,7 +200,7 @@ fn build_gpu_handle(
         let feed: Box<dyn FeedStep> = Box::new(Arc::clone(&feed_loop));
         vec![feed]
     });
-    Ok(SubengineHandle::new(sub, DeviceKind::Gpu, feeds, router).with_abort(aborted))
+    Ok(SubengineHandle::new(sub, DeviceKind::GpuKind, feeds, router).with_abort(aborted))
 }
 
 pub(crate) fn gpu_aborted_router(

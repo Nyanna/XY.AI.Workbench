@@ -22,12 +22,12 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::atomic::Ordering;
 use crate::a::compiler_error::CompilerError::Failed;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 #[test]
 fn compile_failure_carries_log_without_fallback() {
     let f = fixture_withKernel(
-        Gpu(0),
+        GpuHandle(0),
         Some(ComputeCapability::new(7, 5)),
         Box::new(|_| Err(Failed {
             log: "syntax".into(),

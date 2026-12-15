@@ -10,7 +10,7 @@ use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::clone::Clone;
 use std::convert::Into;
 use std::ops::Index;
-use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
 
 #[test]
 fn only_the_first_weight_file_is_searched_for_the_projection() {
@@ -20,6 +20,6 @@ fn only_the_first_weight_file_is_searched_for_the_projection() {
     write_safetensorsEncoder(&other, &[("x.weight".into(), vec![1], vec![0.0])]);
     let first = desc.weight_paths[0].clone();
     desc.weight_paths = vec![other, first];
-    let err = build_encoder(&desc, Cpu).err().unwrap();
+    let err = build_encoder(&desc, CpuKind).err().unwrap();
     assert!(matches!(err, EncoderBuildError::WeightNameMismatch { .. }), "{err:?}");
 }

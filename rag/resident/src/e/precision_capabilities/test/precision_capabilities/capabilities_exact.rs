@@ -12,11 +12,11 @@ fn capabilities_exact() {
     let cpu = CapabilitySet::new()
         .with(operands(), fp32())
         .with(scoring(), fp32());
-    assert_eq!(precision_capabilities(DeviceKind::Cpu), cpu);
+    assert_eq!(precision_capabilities(DeviceKind::CpuKind), cpu);
     let gpu = CapabilitySet::new()
         .with(operands(), fp32())
         .with(operands(), fp16())
         .with(scoring(), fp32())
         .with(scoring(), fp16());
-    assert_eq!(precision_capabilities(DeviceKind::Gpu), gpu);
+    assert_eq!(precision_capabilities(DeviceKind::GpuKind), gpu);
 }

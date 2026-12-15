@@ -55,7 +55,7 @@ use std::sync::Mutex;
 use std::time::Instant;
 use std::vec::Vec;
 use crate::a::batch_limit::BatchLimit::Tasks;
-use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::CpuHandle;
 use crate::a::execution_environment::ExecutionEnvironment::Any;
 use crate::a::memory_class::MemoryClass::Ram;
 use crate::a::resource_kind::ResourceKind::Scorer;
@@ -82,15 +82,15 @@ fn cpu_lane_resource_builds_lanes_on_demand_and_runs_claims() {
     };
     let runner = cpu_runner::<ScoreJob>(Arc::clone(&sub));
     assert!(
-        matches!(sub.lane_resource(make_cfg(DeviceHandle::Gpu(0), None), Arc::clone(& runner)),
+        matches!(sub.lane_resource(make_cfg(DeviceHandle::GpuHandle(0), None), Arc::clone(& runner)),
         Err(CpuError::InvalidConfig(_)))
     );
     let completion = Arc::new(GpuCompletion::new(topology.notifier(0).unwrap()));
     assert!(
-        matches!(sub.lane_resource(make_cfg(DeviceHandle::Cpu, Some(completion)), Arc::clone(&
+        matches!(sub.lane_resource(make_cfg(DeviceHandle::CpuHandle, Some(completion)), Arc::clone(&
         runner)), Err(CpuError::InvalidConfig(_)))
     );
-    let resource = sub.lane_resource(make_cfg(Cpu, None), runner).unwrap();
+    let resource = sub.lane_resource(make_cfg(CpuHandle, None), runner).unwrap();
     assert_eq!(resource.lanes.idle_lanes(), 0);
     assert!(resource.has_capacity());
     let log: JobLog = Arc::new(Mutex::new(Vec::new()));

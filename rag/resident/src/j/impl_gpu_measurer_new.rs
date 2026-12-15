@@ -37,7 +37,7 @@ impl<const DIM: usize> GpuMeasurer<DIM> {
         cfg: MeasureConfig,
         hooks: Hooks,
     ) -> Result<Self, MeasureError> {
-        if !matches!(lane.device(), DeviceHandle::Gpu(_)) {
+        if !matches!(lane.device(), DeviceHandle::GpuHandle(_)) {
             return Err(
                 Capability(
                     format!("lane belongs to device {}, not to a gpu", lane.device()),

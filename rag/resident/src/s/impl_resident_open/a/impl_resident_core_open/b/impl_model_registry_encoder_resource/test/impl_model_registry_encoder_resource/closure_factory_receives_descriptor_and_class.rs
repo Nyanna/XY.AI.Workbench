@@ -29,6 +29,6 @@ fn closure_factory_receives_descriptor_and_class() {
     };
     let mut registry = ModelRegistry::new();
     registry.register_architecture("custom", Arc::new(closure));
-    assert!(registry.load_encoder(& custom_descriptor(& fx), DeviceClass::Cpu).is_ok());
-    assert_eq!(* seen.lock().unwrap(), vec![("custom".to_string(), DeviceClass::Cpu)]);
+    assert!(registry.load_encoder(& custom_descriptor(& fx), DeviceClass::CpuKind).is_ok());
+    assert_eq!(* seen.lock().unwrap(), vec![("custom".to_string(), DeviceClass::CpuKind)]);
 }

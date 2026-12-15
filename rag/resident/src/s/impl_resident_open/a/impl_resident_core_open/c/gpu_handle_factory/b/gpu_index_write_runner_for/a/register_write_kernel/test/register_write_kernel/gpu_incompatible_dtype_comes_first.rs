@@ -19,11 +19,11 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::tensor_of::tensor_of;
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::a::write_embeddings_gpu::write_embeddings_gpu;
 use std::option::Option::None;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 #[test]
 fn gpu_incompatible_dtype_comes_first() {
-    let e = env_withEmbedding(Gpu(0), false, None, None);
+    let e = env_withEmbedding(GpuHandle(0), false, None, None);
     let res = reservation(0);
     let bad = tensor_of(candle_core::DType::F16, &[2, 3]);
     for d in [DType::U8, DType::U32, DType::I64] {

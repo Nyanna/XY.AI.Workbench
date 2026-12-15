@@ -17,14 +17,14 @@ use std::cmp::PartialEq;
 use std::convert::Into;
 use std::option::Option::Some;
 use std::result::Result::Err;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::a::load_failure::LoadFailure::MissingSymbol;
 use crate::a::load_failure::LoadFailure::Other;
 
 #[test]
 fn load_failure_mapping() {
     let f = fixture_withKernel(
-        Gpu(0),
+        GpuHandle(0),
         Some(ComputeCapability::new(7, 5)),
         Box::new(ok_image),
         Box::new(|_, sym| {

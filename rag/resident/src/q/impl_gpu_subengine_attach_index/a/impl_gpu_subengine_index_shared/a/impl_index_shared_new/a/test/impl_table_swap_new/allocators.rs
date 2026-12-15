@@ -12,8 +12,8 @@ use std::default::Default;
 use std::sync::Arc;
 use crate::a::arena_kind::ArenaKind::IndexSegments;
 use crate::a::arena_kind::ArenaKind::Staging;
-use crate::a::device_kind::DeviceKind::Cpu;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
+use crate::a::device_kind::DeviceKind::GpuKind;
 
 pub(crate) fn allocators(capacity: u64) -> (Arc<Allocator>, Arc<Allocator>) {
     let mut caps = ArenaCapacities::default();
@@ -29,7 +29,7 @@ pub(crate) fn allocators(capacity: u64) -> (Arc<Allocator>, Arc<Allocator>) {
     let tbl = set.ensure(Staging, &budget).unwrap();
     let bk = Arc::new(Bookkeeping::new(set));
     (
-        Arc::new(Allocator::new(seg, Gpu, Arc::clone(&bk))),
-        Arc::new(Allocator::new(tbl, Cpu, bk)),
+        Arc::new(Allocator::new(seg, GpuKind, Arc::clone(&bk))),
+        Arc::new(Allocator::new(tbl, CpuKind, bk)),
     )
 }

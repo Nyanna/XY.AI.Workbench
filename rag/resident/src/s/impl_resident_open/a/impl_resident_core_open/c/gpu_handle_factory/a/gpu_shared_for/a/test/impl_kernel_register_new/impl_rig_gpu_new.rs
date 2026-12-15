@@ -32,7 +32,7 @@ use std::ptr::NonNull;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::a::lane_kind::LaneKind::Query;
 use cudarc::driver::result::stream::StreamKind::NonBlocking;
 use cudarc::driver::result::stream::create;
@@ -62,7 +62,7 @@ impl<const DIM: usize> RigGpu<DIM> {
             });
             let register = Arc::new(
                 KernelRegister::new(
-                    Gpu(0),
+                    GpuHandle(0),
                     Arc::new(NvccCompilerGpu {
                         nvcc,
                         dir: dir.clone(),
@@ -80,7 +80,7 @@ impl<const DIM: usize> RigGpu<DIM> {
                 owner: Arc::clone(&owner),
             });
             let lane = Lane::new(
-                LaneConfig::preset(Query, Gpu(0)),
+                LaneConfig::preset(Query, GpuHandle(0)),
                 Some(Box::new(DriverStream { owner })),
             );
             let cell = Arc::new(MappedCell::new(&ctx));

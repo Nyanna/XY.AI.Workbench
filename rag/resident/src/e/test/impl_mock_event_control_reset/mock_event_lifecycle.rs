@@ -24,7 +24,7 @@ fn mock_event_lifecycle() {
     assert_eq!(ev.is_complete(), Ok(false));
     ctl.fail("bad");
     let err = ev.wait().unwrap_err();
-    assert_eq!(err.device, DeviceHandle::Cpu);
+    assert_eq!(err.device, DeviceHandle::CpuHandle);
     assert_eq!(err.cause, "bad");
     assert_eq!(ev.to_string(), "Event(cpu, failed: bad)");
 }

@@ -19,7 +19,7 @@ use std::panic::catch_unwind;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
-use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::CpuHandle;
 use crate::a::launch::Launch::Finished;
 use crate::a::launch::Launch::Pending;
 
@@ -39,7 +39,7 @@ where
             Ok(Pending) => {
                 error!("cpu lane batching: runner left a batch pending");
                 let result = Err(EventError {
-                    device: Cpu,
+                    device: CpuHandle,
                     cause: "cpu batches run synchronously".to_string(),
                 });
                 let collected = catch_unwind(

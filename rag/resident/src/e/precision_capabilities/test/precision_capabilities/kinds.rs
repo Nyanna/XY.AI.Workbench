@@ -1,5 +1,5 @@
 use crate::a::device_kind::DeviceKind;
-use crate::a::device_kind::DeviceKind::Cpu;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
+use crate::a::device_kind::DeviceKind::GpuKind;
 
-pub(crate) const KINDS: [DeviceKind; 2] = [Cpu, Gpu];
+pub(crate) const KINDS: [DeviceKind; 2] = [CpuKind, GpuKind];

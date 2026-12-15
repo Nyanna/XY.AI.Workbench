@@ -172,5 +172,5 @@ fn build_cpu_handle(
         vec![feed]
     });
     let router: FinishedRouter = Arc::new(|lane: FinishedLane| Err(lane));
-    Ok(SubengineHandle::new(sub, DeviceKind::Cpu, feeds, router))
+    Ok(SubengineHandle::new(sub, DeviceKind::CpuKind, feeds, router))
 }

@@ -24,7 +24,7 @@ use std::result::Result;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::GpuKind;
 use crate::a::resource_kind::ResourceKind::Encoder;
 use crate::a::resource_kind::ResourceKind::Index;
 use crate::a::resource_kind::ResourceKind::Scorer;
@@ -38,7 +38,7 @@ impl SubengineCore {
             self.drain_pending();
             return Ok(());
         }
-        let gpu = self.cfg.device.kind() == Gpu;
+        let gpu = self.cfg.device.kind() == GpuKind;
         let mut lanes: Vec<(LaneKind, SharedLane)> = Vec::with_capacity(
             self.cfg.lanes.len(),
         );

@@ -45,7 +45,7 @@ fn an_unloaded_encoder_fails_the_batch_without_launching() {
     let Err(Op { kind, device, reason }) = task_output(&tasks[0]) else {
         panic!("the batch must fail");
     };
-    assert_eq!((kind, device), (OperationKind::Embedding, DeviceKind::Gpu));
+    assert_eq!((kind, device), (OperationKind::Embedding, DeviceKind::GpuKind));
     assert!(reason.contains("not loaded"), "{reason}");
     assert!(runner.pending.lock().unwrap().is_empty());
     assert!(matches!(

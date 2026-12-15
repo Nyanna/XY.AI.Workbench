@@ -15,8 +15,8 @@ pub(crate) fn configSubengine(name: &str, device: DeviceHandle) -> SubengineConf
         name: name.to_string(),
         device,
         own_queue: match device {
-            DeviceHandle::Cpu => QueueKind::Cpu,
-            DeviceHandle::Gpu(_) => QueueKind::Gpu,
+            DeviceHandle::CpuHandle => QueueKind::Cpu,
+            DeviceHandle::GpuHandle(_) => QueueKind::Gpu,
         },
         own_capabilities: own_caps(),
         shared_capabilities: shared_caps(),

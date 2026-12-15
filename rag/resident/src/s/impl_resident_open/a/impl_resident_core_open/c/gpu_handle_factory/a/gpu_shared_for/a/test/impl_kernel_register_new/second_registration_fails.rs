@@ -13,14 +13,14 @@ use std::clone::Clone;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::sync::Arc;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 #[test]
 fn second_registration_fails() {
     let f = fixtureGpu::<8>();
     let register = Arc::new(
         KernelRegister::new(
-            Gpu(0),
+            GpuHandle(0),
             f.compiler.clone(),
             Arc::new(MockLoaderGpu {
                 cc: Some(ComputeCapability::new(7, 5)),

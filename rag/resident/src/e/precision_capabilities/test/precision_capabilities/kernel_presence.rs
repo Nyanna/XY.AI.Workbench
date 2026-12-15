@@ -12,6 +12,6 @@ fn kernel_presence() {
         assert!(!has_scoring_kernel(k, DType::I64));
         assert!(has_scoring_kernel(k, DType::F32));
     }
-    assert!(!has_scoring_kernel(DeviceKind::Cpu, DType::F16));
-    assert!(has_scoring_kernel(DeviceKind::Gpu, DType::F16));
+    assert!(!has_scoring_kernel(DeviceKind::CpuKind, DType::F16));
+    assert!(has_scoring_kernel(DeviceKind::GpuKind, DType::F16));
 }

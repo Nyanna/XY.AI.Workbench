@@ -15,19 +15,19 @@ fn empty_weight_paths_and_bad_files_are_load_errors() {
     let good = fx.desc.weight_paths.clone();
     fx.desc.weight_paths.clear();
     assert!(
-        matches!(TransformerModel::load(& fx.desc, DeviceClass::Cpu),
+        matches!(TransformerModel::load(& fx.desc, DeviceClass::CpuKind),
         Err(TransformerError::Load { .. }))
     );
     fx.desc.weight_paths = vec![good[0].with_file_name("absent.safetensors")];
     assert!(
-        matches!(TransformerModel::load(& fx.desc, DeviceClass::Cpu),
+        matches!(TransformerModel::load(& fx.desc, DeviceClass::CpuKind),
         Err(TransformerError::Load { .. }))
     );
     let broken = good[0].with_file_name("broken.safetensors");
     write(&broken, [1u8, 2, 3]).unwrap();
     fx.desc.weight_paths = vec![broken];
     assert!(
-        matches!(TransformerModel::load(& fx.desc, DeviceClass::Cpu),
+        matches!(TransformerModel::load(& fx.desc, DeviceClass::CpuKind),
         Err(TransformerError::Load { .. }))
     );
 }

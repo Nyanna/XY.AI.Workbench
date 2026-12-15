@@ -15,8 +15,8 @@ use std::option::Option::Some;
 use std::sync::Arc;
 use crate::a::arena_kind::ArenaKind::Staging;
 use crate::a::arena_kind::ArenaKind::Weights;
-use crate::a::device_kind::DeviceKind::Cpu;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
+use crate::a::device_kind::DeviceKind::GpuKind;
 
 #[test]
 fn set_construction_and_lookup() {
@@ -29,14 +29,14 @@ fn set_construction_and_lookup() {
                         kind: Weights,
                         capacity: CAP,
                     },
-                    Gpu,
+                    GpuKind,
                 ),
                 (
                     Arena {
                         kind: Staging,
                         capacity: 512,
                     },
-                    Cpu,
+                    CpuKind,
                 ),
             ],
         )
@@ -48,7 +48,7 @@ fn set_construction_and_lookup() {
     assert_eq!(set.size_hint(ArenaKind::Workspace), None);
     assert!(set.allocator(ArenaKind::Workspace).is_none());
     let wa = set.allocator(Weights).unwrap();
-    assert_eq!(wa.device_kind(), DeviceKind::Gpu);
+    assert_eq!(wa.device_kind(), DeviceKind::GpuKind);
     let r = wa.allocate(10).unwrap();
     assert_eq!(set.allocator_for(& r).unwrap().arena(), ArenaKind::Weights);
     assert!(a.is_live(& r));

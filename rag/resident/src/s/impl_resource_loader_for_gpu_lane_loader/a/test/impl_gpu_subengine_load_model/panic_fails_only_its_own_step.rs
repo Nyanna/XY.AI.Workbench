@@ -50,7 +50,7 @@ fn panic_fails_only_its_own_step() {
     let Err(Op { kind, device, reason }) = task_output(&first_task) else {
         panic!("the panicking step must fail with an operation error");
     };
-    assert_eq!((kind, device), (OperationKind::Pooling, DeviceKind::Cpu));
+    assert_eq!((kind, device), (OperationKind::Pooling, DeviceKind::CpuKind));
     assert!(reason.contains("broken row"), "{reason}");
     assert_eq!(task_output(&second_task), Ok(RamData::Floats(vec![3.0, 4.0])));
     assert_eq!(closer.counters.snapshot().ops, vec![(DeviceClass::Cpu, OpClass::Pooling, 1)]);

@@ -16,14 +16,14 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::source_kernel::sourceKernel;
 use std::boxed::Box;
 use std::option::Option::Some;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::a::kernel_error::KernelError::CompileError;
 use crate::a::kernel_error::KernelError::ModuleLoadError;
 
 #[test]
 fn panics_become_errors_and_do_not_wedge() {
     let f = fixture_withKernel(
-        Gpu(0),
+        GpuHandle(0),
         Some(ComputeCapability::new(7, 5)),
         Box::new(|_| panic!("compiler exploded")),
         Box::new(|_, _| panic!("loader exploded")),
@@ -35,7 +35,7 @@ fn panics_become_errors_and_do_not_wedge() {
     }
     assert!(f.reg.get(& keyKernel("scale")).is_err());
     let g = fixture_withKernel(
-        Gpu(0),
+        GpuHandle(0),
         Some(ComputeCapability::new(7, 5)),
         Box::new(ok_image),
         Box::new(|_, _| panic!("loader exploded")),

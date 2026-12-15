@@ -113,10 +113,10 @@ fn processor_workers_overlap_a_blocking_cpu_batch_with_gpu_completion_and_pull()
                 limit: Tasks(1),
                 notifier,
                 kind: Encoder,
-                device: DeviceHandle::Cpu,
+                device: DeviceHandle::CpuHandle,
             },
             LanePool::new(
-                LaneConfig::preset(Query, DeviceHandle::Cpu),
+                LaneConfig::preset(Query, DeviceHandle::CpuHandle),
                 Duration::from_secs(30),
             ),
             Arc::new(AtomicUsize::new(0)),
@@ -148,7 +148,7 @@ fn processor_workers_overlap_a_blocking_cpu_batch_with_gpu_completion_and_pull()
                     let id = claim.take_payload().unwrap().0;
                     let (event, control) = Event::mock();
                     let lane = Lane::new(
-                        LaneConfig::preset(Query, DeviceHandle::Cpu),
+                        LaneConfig::preset(Query, DeviceHandle::CpuHandle),
                         None,
                     );
                     let callback = gpu_completion.submit(lane, event, u64::from(id));

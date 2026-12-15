@@ -13,7 +13,7 @@ use crate::d::segment_arena_error::SegmentArenaError;
 use std::default::Default;
 use std::sync::Arc;
 use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::GpuKind;
 
 pub(crate) fn arenaEmbedding(capacity: u64) -> SegmentArena<Arc<Allocator>> {
     let mut caps = ArenaCapacities::default();
@@ -26,7 +26,7 @@ pub(crate) fn arenaEmbedding(capacity: u64) -> SegmentArena<Arc<Allocator>> {
     };
     let seg = set.ensure(IndexSegments, &budget).unwrap();
     let bk = Arc::new(Bookkeeping::new(set));
-    let alloc = Arc::new(Allocator::new(seg, Gpu, bk));
+    let alloc = Arc::new(Allocator::new(seg, GpuKind, bk));
     let configEmbedding = SegmentArenaConfig {
         reserve_bp: 0,
         ..SegmentArenaConfig::default()

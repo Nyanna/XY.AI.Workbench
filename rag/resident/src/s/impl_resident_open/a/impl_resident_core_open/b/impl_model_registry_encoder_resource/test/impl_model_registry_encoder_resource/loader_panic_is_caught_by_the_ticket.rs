@@ -20,7 +20,7 @@ use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
 use std::time::Instant;
-use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
 use crate::a::memory_class::MemoryClass::Ram;
 use crate::e::init_request::InitRequest::Started;
 
@@ -33,7 +33,7 @@ fn loader_panic_is_caught_by_the_ticket() {
     registry.register_architecture("custom", Arc::new(boom));
     let fx = fixtureModel();
     let resource = Arc::new(registry)
-        .encoder_resource(Arc::new(custom_descriptor(&fx)), Cpu);
+        .encoder_resource(Arc::new(custom_descriptor(&fx)), CpuKind);
     let lifecycle = lifecycleModel();
     lifecycle.register(resource.key.clone(), Ram, resource.loader).unwrap();
     let now = Instant::now();

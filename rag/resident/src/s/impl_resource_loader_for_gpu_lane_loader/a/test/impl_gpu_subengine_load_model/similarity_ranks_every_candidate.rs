@@ -141,7 +141,7 @@ fn similarity_ranks_every_candidate() {
     assert!(matches!(task_output(& short_task), Err(ResidentTaskError::Contract(_))));
     assert!(
         matches!(task_output(& wrong_task), Err(ResidentTaskError::Op { kind :
-        OperationKind::Similarity, device : DeviceKind::Cpu, .. }))
+        OperationKind::Similarity, device : DeviceKind::CpuKind, .. }))
     );
     assert_eq!(
         runner.closer.counters.snapshot().ops, vec![(DeviceClass::Cpu,

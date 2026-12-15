@@ -79,7 +79,7 @@ fn missing_plan_and_wrong_rows_fail_the_task() {
 
     assert!(matches!(
         task_output(&unplanned_task),
-        Err(ResidentTaskError::Op { kind: OperationKind::IndexWrite, device: DeviceKind::Cpu, .. })
+        Err(ResidentTaskError::Op { kind: OperationKind::IndexWrite, device: DeviceKind::CpuKind, .. })
     ));
     assert!(matches!(task_output(&short_task), Err(ResidentTaskError::Contract(_))));
     assert!(store.index().stamps().is_empty());

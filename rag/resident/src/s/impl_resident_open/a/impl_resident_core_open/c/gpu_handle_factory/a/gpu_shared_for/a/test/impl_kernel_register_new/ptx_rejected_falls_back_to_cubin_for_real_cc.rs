@@ -26,13 +26,13 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use crate::a::code_kind::CodeKind::Ptx;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::a::load_failure::LoadFailure::PtxRejected;
 
 #[test]
 fn ptx_rejected_falls_back_to_cubin_for_real_cc() {
     let f = fixture_withKernel(
-        Gpu(0),
+        GpuHandle(0),
         Some(ComputeCapability::new(7, 2)),
         Box::new(ok_image),
         Box::new(|img, _| {

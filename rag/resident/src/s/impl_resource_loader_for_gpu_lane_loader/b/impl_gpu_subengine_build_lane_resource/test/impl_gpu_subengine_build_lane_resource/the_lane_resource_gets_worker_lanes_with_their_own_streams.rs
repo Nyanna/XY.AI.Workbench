@@ -19,7 +19,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_bu
 use std::ops::Deref;
 use std::sync::Arc;
 use crate::a::batch_limit::BatchLimit::Tasks;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 #[test]
 fn the_lane_resource_gets_worker_lanes_with_their_own_streams() {
@@ -29,7 +29,7 @@ fn the_lane_resource_gets_worker_lanes_with_their_own_streams() {
     let sub = subengine_with(&backend, cfg);
     let resource = sub
         .build_lane_resource(
-            lane_cfg(Gpu(0), true, Tasks(4)),
+            lane_cfg(GpuHandle(0), true, Tasks(4)),
             Arc::new(NoopRunner),
         )
         .unwrap();

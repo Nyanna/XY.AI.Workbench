@@ -10,7 +10,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_regi
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_registry_encoder_resource::impl_model_registry_encoder_resource::tests::registry_with_custom::registry_with_custom;
 use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::option::Option::None;
-use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
 
 #[test]
 fn output_dimension_is_not_checked_against_the_descriptor() {
@@ -18,7 +18,7 @@ fn output_dimension_is_not_checked_against_the_descriptor() {
     let (registry, _) = registry_with_custom(&fx, None);
     let mut desc = custom_descriptor(&fx);
     desc.dimension = HIDDENModel + 5;
-    let loaded = registry.load_encoder(&desc, Cpu).ok().unwrap();
+    let loaded = registry.load_encoder(&desc, CpuKind).ok().unwrap();
     assert_eq!(loaded.encoder().output_dim(), HIDDENModel);
     assert_eq!(loaded.descriptor().dimension, HIDDENModel + 5);
 }

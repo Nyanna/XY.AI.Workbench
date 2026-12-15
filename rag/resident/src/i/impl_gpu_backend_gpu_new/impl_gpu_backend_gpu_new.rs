@@ -80,7 +80,7 @@ impl GpuBackendGpu {
         headroom: u64,
     ) -> Result<GpuBackendGpu, BackendErrorMemory> {
         let ordinal = match device {
-            DeviceHandle::Gpu(ordinal) => ordinal,
+            DeviceHandle::GpuHandle(ordinal) => ordinal,
             _ => return Err(unavailableGpu("device is not a GPU")),
         };
         let ctx = open_context(ordinal)?;
@@ -98,7 +98,7 @@ impl GpuBackendGpu {
         let bookkeeping = Arc::new(Bookkeeping::new(Arc::clone(&arenas)));
         let specs: Vec<(Arena, DeviceKind)> = created
             .iter()
-            .map(|a| (*a, DeviceKind::Gpu))
+            .map(|a| (*a, DeviceKind::GpuKind))
             .collect();
         let allocators = AllocatorSet::new(bookkeeping, &specs)
             .map_err(|_| AllocationFailed)?;

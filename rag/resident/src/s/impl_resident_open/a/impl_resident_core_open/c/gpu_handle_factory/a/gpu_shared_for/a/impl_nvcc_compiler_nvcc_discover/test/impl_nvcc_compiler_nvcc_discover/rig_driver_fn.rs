@@ -27,7 +27,7 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use crate::a::code_kind::CodeKind::Ptx;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::a::lane_kind::LaneKind::Query;
 use crate::a::priority::Priority::Normal;
 use std::env::temp_dir;
@@ -39,7 +39,7 @@ pub(crate) fn rigDriver() -> RigDriver {
     backend.retain_primary_context(0).unwrap();
     let stream = backend.create_stream(0, Normal).unwrap();
     let lane = Lane::new(
-        LaneConfig::preset(Query, Gpu(0)),
+        LaneConfig::preset(Query, GpuHandle(0)),
         Some(stream),
     );
     let loader = DriverLoaderDriver::new(0).unwrap();

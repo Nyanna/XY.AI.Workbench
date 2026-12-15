@@ -12,7 +12,7 @@ use std::panic::catch_unwind;
 use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
-use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
 
 #[test]
 fn factory_panic_is_not_caught() {
@@ -24,7 +24,7 @@ fn factory_panic_is_not_caught() {
     let fx = fixtureModel();
     let desc = custom_descriptor(&fx);
     let outcome = catch_unwind(
-        AssertUnwindSafe(|| registry.load_encoder(&desc, Cpu).is_ok()),
+        AssertUnwindSafe(|| registry.load_encoder(&desc, CpuKind).is_ok()),
     );
     assert!(outcome.is_err());
 }

@@ -20,7 +20,7 @@ use std::result::Result::Err;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
-use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::CpuHandle;
 use crate::a::lane_kind::LaneKind::Query;
 use crate::c::cpu_error::CpuError::InvalidConfig;
 use crate::c::cpu_error::CpuError::Lane;
@@ -36,7 +36,7 @@ impl CpuSubengine {
         P: BatchPayload,
         M: BatchMeta + HasResourceRequirements + Send + Sync + 'static,
     {
-        if cfg.device != Cpu {
+        if cfg.device != CpuHandle {
             return Err(
                 InvalidConfig(
                     format!("lane resource device is {}, expected the CPU", cfg.device),
@@ -52,7 +52,7 @@ impl CpuSubengine {
             );
         }
         let lanes = LanePool::new(
-            LaneConfig::preset(Query, Cpu),
+            LaneConfig::preset(Query, CpuHandle),
             self.ram_ttl,
         );
         CpuLaneResource::new(cfg, lanes, Arc::clone(&self.active_workers), runner)

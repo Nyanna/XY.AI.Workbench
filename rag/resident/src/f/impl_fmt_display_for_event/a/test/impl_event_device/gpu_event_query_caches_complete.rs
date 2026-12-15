@@ -20,7 +20,7 @@ fn gpu_event_query_caches_complete() {
         queries: queries.clone(),
     };
     let ev = Event::gpu(1, Box::new(backend));
-    assert_eq!(ev.device(), DeviceHandle::Gpu(1));
+    assert_eq!(ev.device(), DeviceHandle::GpuHandle(1));
     assert_eq!(ev.is_complete(), Ok(true));
     assert_eq!(ev.is_complete(), Ok(true));
     assert_eq!(queries.load(Ordering::SeqCst), 1);

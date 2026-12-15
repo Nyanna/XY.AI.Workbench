@@ -26,7 +26,7 @@ use crate::c::scoring_fn::scoring;
 use std::clone::Clone;
 use std::ops::Deref;
 use std::option::Option::None;
-use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
 use crate::a::resource_kind::ResourceKind::Encoder;
 use crate::a::resource_kind::ResourceKind::Index;
 use crate::a::resource_kind::ResourceKind::Normalizer;
@@ -37,7 +37,7 @@ use crate::a::resource_kind::ResourceKind::Tokenizer;
 fn new_builds_a_cpu_core_and_loads_nothing() {
     let (deps, _) = deps(registryCpu());
     let sub = CpuSubengine::new(configCpu(), deps).unwrap();
-    let expected = precision_capabilities(Cpu);
+    let expected = precision_capabilities(CpuKind);
     let mut fp32 = CapabilitySet::new();
     fp32.add(operands(), crate::c::fp32::fp32());
     fp32.add(scoring(), crate::c::fp32::fp32());
@@ -52,7 +52,7 @@ fn new_builds_a_cpu_core_and_loads_nothing() {
     assert_eq!(
         sub.worker_load(), CpuLoad { active_workers : 0, cores : logical_cores() }
     );
-    assert_eq!(sub.core().device(), DeviceHandle::Cpu);
+    assert_eq!(sub.core().device(), DeviceHandle::CpuHandle);
     assert!(! sub.core().is_active());
     for kind in [
         Tokenizer,

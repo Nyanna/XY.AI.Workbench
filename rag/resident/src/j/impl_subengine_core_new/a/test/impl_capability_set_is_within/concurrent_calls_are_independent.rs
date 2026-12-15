@@ -11,7 +11,7 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::vec::Vec;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use std::thread::spawn;
 
 #[test]
@@ -21,9 +21,9 @@ fn concurrent_calls_are_independent() {
             spawn(|| {
                 let probe = reference_probe();
                 detect_capabilities(
-                        Gpu(0),
-                        Some(&probe),
-                        &CapabilityConfig::default(),
+                    GpuHandle(0),
+                    Some(&probe),
+                    &CapabilityConfig::default(),
                     )
                     .unwrap()
             })

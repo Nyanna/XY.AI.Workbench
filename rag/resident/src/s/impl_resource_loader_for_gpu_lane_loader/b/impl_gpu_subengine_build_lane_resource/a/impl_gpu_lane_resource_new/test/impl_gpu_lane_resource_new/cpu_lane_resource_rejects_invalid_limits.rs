@@ -23,7 +23,7 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::time::Duration;
 use crate::a::batch_limit::BatchLimit::Tokens;
-use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::CpuHandle;
 use crate::a::lane_kind::LaneKind::Query;
 use crate::a::launch::Launch::Finished;
 use crate::a::resource_kind::ResourceKind::Encoder;
@@ -40,10 +40,10 @@ fn cpu_lane_resource_rejects_invalid_limits() {
             limit,
             notifier: topology.notifier(0).unwrap(),
             kind: Encoder,
-            device: Cpu,
+            device: CpuHandle,
         };
         let lanes = LanePool::new(
-            LaneConfig::preset(Query, Cpu),
+            LaneConfig::preset(Query, CpuHandle),
             Duration::from_secs(60),
         );
         CpuLaneResource::new(

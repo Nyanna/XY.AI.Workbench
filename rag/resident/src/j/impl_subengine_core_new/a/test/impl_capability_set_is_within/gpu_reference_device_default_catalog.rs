@@ -24,15 +24,15 @@ use crate::c::tile_size::tile_size;
 use std::default::Default;
 use std::iter::Iterator;
 use std::option::Option::Some;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 #[test]
 fn gpu_reference_device_default_catalog() {
     let probe = reference_probe();
     let det = detect_capabilities(
-            Gpu(0),
-            Some(&probe),
-            &CapabilityConfig::default(),
+        GpuHandle(0),
+        Some(&probe),
+        &CapabilityConfig::default(),
         )
         .unwrap();
     let c = &det.capabilities;

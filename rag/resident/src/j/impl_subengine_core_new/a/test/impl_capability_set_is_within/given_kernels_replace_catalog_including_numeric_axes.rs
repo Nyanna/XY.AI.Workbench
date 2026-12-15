@@ -20,7 +20,7 @@ use crate::c::scoring_fn::scoring;
 use crate::c::tile_size::tile_size;
 use std::default::Default;
 use std::option::Option::Some;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 #[test]
 fn given_kernels_replace_catalog_including_numeric_axes() {
@@ -33,7 +33,7 @@ fn given_kernels_replace_catalog_including_numeric_axes() {
         kernels: Some(kernels),
         ..Default::default()
     };
-    let det = detect_capabilities(Gpu(0), Some(&probe), &cfg).unwrap();
+    let det = detect_capabilities(GpuHandle(0), Some(&probe), &cfg).unwrap();
     let c = &det.capabilities;
     assert_eq!(nums(c, & crate::c::batch_size_capability::batch_sizeCapability()), vec![8]);
     assert_eq!(nums(c, & crate::c::tile_size::tile_size()), vec![64]);

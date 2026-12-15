@@ -56,7 +56,7 @@ use std::fs;
 use std::option::Option::None;
 use std::result::Result::Err;
 use crate::a::arena_kind::ArenaKind::Workspace;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::f::step_output::StepOutput::Device;
 use crate::g::chain_input::ChainInput::Data;
 use std::fs::remove_dir_all;
@@ -78,13 +78,13 @@ fn an_event_error_gives_up_the_slots() {
     assert_eq!(launched, Launch::Pending, "{:?}", task.result());
     lane.record_event().unwrap().wait().unwrap();
     let failure = EventError {
-        device: Gpu(0),
+        device: GpuHandle(0),
         cause: "device lost".into(),
     };
     rig.runner.collect(&mut lane, batch, Err(failure));
     assert_eq!(
         task_output(& task), Err(ResidentTaskError::Op { kind :
-        OperationKind::IndexWrite, device : DeviceKind::Gpu, reason : "device lost"
+        OperationKind::IndexWrite, device : DeviceKind::GpuKind, reason : "device lost"
         .into(), })
     );
     assert_eq!(rig.store.index().stamp(id), None);

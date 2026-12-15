@@ -8,7 +8,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_regi
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_registry_encoder_resource::impl_model_registry_encoder_resource::tests::fixture_model_fn::fixtureModel;
 use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::clone::Clone;
-use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
 use crate::a::pooling::Pooling::Cls;
 use crate::g::impl_resource_loader_for_encoder_loader::a::registry_error::RegistryError::Load;
 
@@ -18,7 +18,7 @@ fn builtin_bert_rejects_cls_pooling() {
     let mut desc = fx.desc.clone();
     desc.pooling = Cls;
     let e = expect_errModel(
-        ModelRegistry::with_builtin().load_encoder(&desc, Cpu),
+        ModelRegistry::with_builtin().load_encoder(&desc, CpuKind),
     );
     match e {
         Load { architecture, reason } => {

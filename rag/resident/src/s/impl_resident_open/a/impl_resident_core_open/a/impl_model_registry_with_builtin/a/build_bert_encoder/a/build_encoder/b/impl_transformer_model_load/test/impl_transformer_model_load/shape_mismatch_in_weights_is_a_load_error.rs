@@ -13,7 +13,7 @@ use std::result::Result::Err;
 fn shape_mismatch_in_weights_is_a_load_error() {
     let fx = fixture_withTransformer("", None, &config_with("intermediate_size", json!(48)));
     assert!(
-        matches!(TransformerModel::load(& fx.desc, DeviceClass::Cpu),
+        matches!(TransformerModel::load(& fx.desc, DeviceClass::CpuKind),
         Err(TransformerError::Load { .. }))
     );
 }

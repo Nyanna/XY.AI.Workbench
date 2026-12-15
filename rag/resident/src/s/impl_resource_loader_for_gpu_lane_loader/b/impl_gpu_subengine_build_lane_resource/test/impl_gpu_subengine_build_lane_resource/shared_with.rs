@@ -10,13 +10,13 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_bu
 use crate::e::library_kernel_source_fn::library_kernel_source_fn::library_kernel_source;
 use std::option::Option::None;
 use std::sync::Arc;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 pub(crate) fn shared_with(registry: ModelRegistry) -> GpuShared {
     GpuShared {
         kernels: Arc::new(
             KernelRegister::new(
-                Gpu(0),
+                GpuHandle(0),
                 Arc::new(StubCompilerFixture),
                 Arc::new(StubLoaderFixture),
                 library_kernel_source(),

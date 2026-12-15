@@ -13,7 +13,7 @@ use std::result::Result::Err;
 fn indivisible_heads_are_incompatible() {
     let fx = fixture_withTransformer("", None, &config_with("num_attention_heads", json!(3)));
     assert!(
-        matches!(TransformerModel::load(& fx.desc, DeviceClass::Cpu),
+        matches!(TransformerModel::load(& fx.desc, DeviceClass::CpuKind),
         Err(TransformerError::Incompatible { .. }))
     );
 }

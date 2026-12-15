@@ -13,7 +13,7 @@ fn missing_tensor_reports_prefixed_name() {
     let name = "bert.embeddings.LayerNorm.weight";
     let fx = fixture_withTransformer("bert.", Some(name), &config_jsonTransformer());
     assert_eq!(
-        TransformerModel::load(& fx.desc, DeviceClass::Cpu).err(),
+        TransformerModel::load(& fx.desc, DeviceClass::CpuKind).err(),
         Some(TransformerError::WeightNameMismatch { name : name.to_string() })
     );
 }

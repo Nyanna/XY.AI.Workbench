@@ -13,7 +13,7 @@ use crate::f::allocator::Allocator as Alloc;
 use std::default::Default;
 use std::sync::Arc;
 use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::GpuKind;
 
 pub(crate) fn arenaIndex(capacity: u64) -> SegmentArena<Arc<Alloc>> {
     let mut caps = ArenaCapacities::default();
@@ -26,6 +26,6 @@ pub(crate) fn arenaIndex(capacity: u64) -> SegmentArena<Arc<Alloc>> {
     };
     let seg = set.ensure(IndexSegments, &budget).unwrap();
     let bk = Arc::new(Bookkeeping::new(set));
-    let alloc = Arc::new(Alloc::new(seg, Gpu, bk));
+    let alloc = Arc::new(Alloc::new(seg, GpuKind, bk));
     SegmentArena::new(alloc, SegmentArenaConfig::default()).unwrap()
 }

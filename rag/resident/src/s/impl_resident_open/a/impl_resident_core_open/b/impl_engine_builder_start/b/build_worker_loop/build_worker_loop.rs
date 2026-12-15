@@ -14,7 +14,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::vec::Vec;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::GpuKind;
 
 pub(crate) fn build_worker_loop<X: ExpandStep + 'static>(
     gpu_worker: bool,
@@ -25,7 +25,7 @@ pub(crate) fn build_worker_loop<X: ExpandStep + 'static>(
     let mut gpu_feeds = Vec::new();
     let mut cpu_feeds = Vec::new();
     for handle in routes.iter() {
-        let gpu = handle.device() == Gpu;
+        let gpu = handle.device() == GpuKind;
         if gpu != gpu_worker {
             continue;
         }

@@ -15,15 +15,15 @@ use crate::c::thread_count::thread_count;
 use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::CpuHandle;
 
 #[test]
 fn gpu_probe_is_ignored_for_cpu() {
     let probe = FakeProbe { cc: None, name: None };
     let det = detect_capabilities(
-            Cpu,
-            Some(&probe),
-            &CapabilityConfig::default(),
+        CpuHandle,
+        Some(&probe),
+        &CapabilityConfig::default(),
         )
         .unwrap();
     assert!(has(& det.capabilities, crate::c::operands::operands(), crate::c::fp32::fp32()));

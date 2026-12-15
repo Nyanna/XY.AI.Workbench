@@ -23,12 +23,12 @@ use std::convert::Into;
 use std::option::Option::None;
 use std::option::Option::Some;
 use crate::a::compiler_error::CompilerError::Failed;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 #[test]
 fn gpu_compile_error_is_passed_through() {
     let e = env_withEmbedding(
-        Gpu(0),
+        GpuHandle(0),
         true,
         Some(Failed {
             log: "boom".into(),

@@ -9,12 +9,12 @@ use std::option::Option::Some;
 use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::b::backend_error_memory::BackendErrorMemory::DeviceMemoryUnavailable;
 
 /// `None` when no usable Nvidia device is present.
 pub(crate) fn backendGpu() -> Option<GpuBackendGpu> {
-    match GpuBackendGpu::new(Gpu(0), capsGpu(), TEST_MIBGpu) {
+    match GpuBackendGpu::new(GpuHandle(0), capsGpu(), TEST_MIBGpu) {
         Ok(b) => Some(b),
         Err(DeviceMemoryUnavailable(_)) => None,
         Err(e) => panic!("unexpected error: {e}"),

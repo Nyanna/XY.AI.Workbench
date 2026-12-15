@@ -21,12 +21,12 @@ use crate::c::thread_count::thread_count;
 use crate::c::tile_size::tile_size;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use crate::a::device_handle::DeviceHandle::Cpu;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::CpuHandle;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 #[test]
 fn tuning_axes_are_not_bounded_by_the_reference() {
-    for device in [Cpu, Gpu(0)] {
+    for device in [CpuHandle, GpuHandle(0)] {
         let mut cfg = configSubengine("x", device);
         cfg.own_capabilities = own_caps()
             .with(batch_sizeCapability(), "1")
@@ -46,7 +46,7 @@ fn tuning_axes_are_not_bounded_by_the_reference() {
         );
         assert!(result.is_ok(), "{device:?}");
     }
-    let mut cfg = configSubengine("x", Gpu(0));
+    let mut cfg = configSubengine("x", GpuHandle(0));
     cfg.own_capabilities = own_caps()
         .with(batch_sizeCapability(), "8")
         .with(operands(), "fp128");

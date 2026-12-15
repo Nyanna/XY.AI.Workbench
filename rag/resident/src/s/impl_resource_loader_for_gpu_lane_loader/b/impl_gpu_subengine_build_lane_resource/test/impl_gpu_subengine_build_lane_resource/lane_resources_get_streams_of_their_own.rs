@@ -25,7 +25,7 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::sync::Arc;
 use crate::a::batch_limit::BatchLimit::Tasks;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::a::resource_kind::ResourceKind::Scorer;
 
 #[test]
@@ -48,8 +48,8 @@ fn lane_resources_get_streams_of_their_own() {
             Arc::new(Recorder::default()) as Arc<dyn BatchRunner<JobCuda>>,
         )
     };
-    assert!(matches!(build(DeviceHandle::Cpu), Err(GpuError::InvalidConfig(_))));
-    let resource = build(Gpu(0)).unwrap();
+    assert!(matches!(build(DeviceHandle::CpuHandle), Err(GpuError::InvalidConfig(_))));
+    let resource = build(GpuHandle(0)).unwrap();
     assert_eq!(resource.lane_count(), GpuConfig::default().worker_lanes);
     assert!(! sub.core().is_active());
 }

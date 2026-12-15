@@ -13,7 +13,7 @@ use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::
 use crate::c::tile_size::tile_size;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 #[test]
 fn numeric_axes_filtering_and_dedup() {
@@ -24,7 +24,7 @@ fn numeric_axes_filtering_and_dedup() {
         max_seq_len: Some(200),
         kernels: None,
     };
-    let det = detect_capabilities(Gpu(0), Some(&probe), &cfg).unwrap();
+    let det = detect_capabilities(GpuHandle(0), Some(&probe), &cfg).unwrap();
     assert_eq!(det.max_seq_len, 200);
     assert_eq!(sortedCapability(nums(& det.capabilities, & crate::c::batch_size_capability::batch_sizeCapability())), vec![2, 4]);
     assert_eq!(

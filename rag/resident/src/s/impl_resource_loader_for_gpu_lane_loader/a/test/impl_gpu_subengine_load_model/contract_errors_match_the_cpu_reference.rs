@@ -45,7 +45,7 @@ fn contract_errors_match_the_cpu_reference() {
         let (reference, _) = broken(case, 2);
         let cpu = similarity_step(&rig.store, &reference).expect_err("the reference must fail");
         if let Op { kind, device, .. } = &gpu {
-            assert_eq!((*kind, *device), (OperationKind::Similarity, DeviceKind::Gpu), "case {case}");
+            assert_eq!((*kind, *device), (OperationKind::Similarity, DeviceKind::GpuKind), "case {case}");
         }
         assert_eq!(on_the_cpu(gpu), cpu, "case {case}");
     }

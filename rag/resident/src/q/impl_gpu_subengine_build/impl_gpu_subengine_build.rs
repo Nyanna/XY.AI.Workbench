@@ -55,7 +55,7 @@ impl GpuSubengine {
         detected: DetectedCapabilities,
     ) -> Result<Arc<GpuSubengine>, GpuError> {
         let ordinal = info.ordinal;
-        let device = DeviceHandle::Gpu(ordinal);
+        let device = DeviceHandle::GpuHandle(ordinal);
         let lanes = [
             Query,
             Insert,

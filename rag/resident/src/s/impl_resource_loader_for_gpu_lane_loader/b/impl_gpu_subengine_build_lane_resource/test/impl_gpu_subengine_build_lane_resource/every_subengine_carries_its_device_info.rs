@@ -15,6 +15,6 @@ fn every_subengine_carries_its_device_info() {
     for (info, engine) in manager.devices().iter().zip(manager.subengines()) {
         assert_eq!(engine.info(), info);
         assert_eq!(engine.compute_units(), info.multiprocessors);
-        assert_eq!(engine.device(), DeviceHandle::Gpu(info.ordinal));
+        assert_eq!(engine.device(), DeviceHandle::GpuHandle(info.ordinal));
     }
 }

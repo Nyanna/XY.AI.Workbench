@@ -11,18 +11,18 @@ use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::ops::IndexMut;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::GpuKind;
 use crate::a::transformer_error::TransformerError::Load;
 
 #[test]
     fn gpu_matches_cpuTransformer() {
         let fx = fixtureTransformer();
-        let gpu = match TransformerModel::load(&fx.desc, Gpu) {
+        let gpu = match TransformerModel::load(&fx.desc, GpuKind) {
             Ok(m) => m,
             Err(Load { .. }) => return,
             Err(e) => panic!("unexpected: {e}"),
         };
-        assert_eq!(gpu.device(), DeviceHandle::Gpu(0));
+        assert_eq!(gpu.device(), DeviceHandle::GpuHandle(0));
         let cpu = load_cpu(&fx);
         let (rows, seq) = (2, 6);
         let (ids, mut mask) = inputsTransformer(rows, seq);

@@ -7,13 +7,13 @@ use crate::e::model_registry::ModelRegistry;
 use crate::g::impl_resource_loader_for_encoder_loader::a::registry_error::RegistryError;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_registry_encoder_resource::impl_model_registry_encoder_resource::tests::fixture_model_fn::fixtureModel;
 use crate::a::device_kind::DeviceKind as DeviceClass;
-use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
 
 #[test]
 fn builtin_bert_loads_on_cpu() {
     let fx = fixtureModel();
     let loaded = ModelRegistry::with_builtin()
-        .load_encoder(&fx.desc, Cpu)
+        .load_encoder(&fx.desc, CpuKind)
         .ok()
         .unwrap();
     assert_eq!(loaded.encoder().output_dim(), HIDDENModel);

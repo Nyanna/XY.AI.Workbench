@@ -60,7 +60,7 @@ impl CpuSubengine {
         if cfg.name.is_empty() {
             return Err(InvalidConfig("name is empty".to_string()));
         }
-        let mut own = precision_capabilities(DeviceKind::Cpu);
+        let mut own = precision_capabilities(DeviceKind::CpuKind);
         own.extend(cfg.extra_capabilities.iter().map(|(a, v)| (a.clone(), v.clone())));
         let shared = cfg.shared_capabilities.clone().unwrap_or_else(|| own.clone());
         let lanes = [
@@ -70,13 +70,13 @@ impl CpuSubengine {
             CopyH2D,
         ]
             .into_iter()
-            .map(|kind| LaneConfig::preset(kind, DeviceHandle::Cpu))
+            .map(|kind| LaneConfig::preset(kind, DeviceHandle::CpuHandle))
             .collect();
         let kernels = Arc::new(CpuKernelRegister::with_builtin());
         let core = SubengineCore::new(
                 SubengineConfig {
                     name: cfg.name.clone(),
-                    device: DeviceHandle::Cpu,
+                    device: DeviceHandle::CpuHandle,
                     own_queue: QueueKind::Cpu,
                     own_capabilities: own.clone(),
                     shared_capabilities: shared,

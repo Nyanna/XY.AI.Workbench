@@ -8,13 +8,13 @@ use crate::a::device_kind::DeviceKind as DeviceClass;
 use serde_json::json;
 use std::option::Option::None;
 use std::result::Result::Err;
-use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
 use crate::a::transformer_error::TransformerError::Incompatible;
 
 #[test]
 fn wrong_model_type_is_incompatible() {
     let fx = fixture_withTransformer("", None, &config_with("model_type", json!("xlm-roberta")));
-    match TransformerModel::load(&fx.desc, Cpu) {
+    match TransformerModel::load(&fx.desc, CpuKind) {
         Err(Incompatible { reason }) => {
             assert!(reason.contains("xlm-roberta"), "{reason}");
             assert!(reason.contains("bert"), "{reason}");

@@ -69,7 +69,7 @@ fn pooling_is_identity_and_l2_normalizes_rows() {
     assert!(matches!(task_output(&ragged_task), Err(ResidentTaskError::Contract(_))));
     assert!(matches!(
         task_output(&wrong_task),
-        Err(ResidentTaskError::Op { kind: OperationKind::Tokenization, device: DeviceKind::Cpu, .. })
+        Err(ResidentTaskError::Op { kind: OperationKind::Tokenization, device: DeviceKind::CpuKind, .. })
     ));
     assert_eq!(
         runner.closer.counters.snapshot().ops,

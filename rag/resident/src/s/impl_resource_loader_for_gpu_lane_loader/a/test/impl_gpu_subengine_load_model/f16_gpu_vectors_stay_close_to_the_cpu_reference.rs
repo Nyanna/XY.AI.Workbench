@@ -15,7 +15,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::pool_on_device::pool_on_device;
 use std::iter::Iterator;
 use std::vec::Vec;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::GpuKind;
 use crate::a::pooling::Pooling::Mean;
 
 /// A half precision encoder rounds every activation to an 11 bit mantissa (relative error up
@@ -25,7 +25,7 @@ fn f16_gpu_vectors_stay_close_to_the_cpu_reference() {
     let mut descriptor = e5_descriptor();
     descriptor.compute_dtypes.gpu = DType::F16;
     let dim = descriptor.dimension;
-    let model = TransformerModel::load(&descriptor, Gpu)
+    let model = TransformerModel::load(&descriptor, GpuKind)
         .unwrap_or_else(|e| panic!("the GPU tests need CUDA device 0: {e:?}"));
     let (ids, mask, rows, seq_len) = padded_batch();
     let hidden = model.forward_hidden(&ids, &mask, rows, seq_len).unwrap();

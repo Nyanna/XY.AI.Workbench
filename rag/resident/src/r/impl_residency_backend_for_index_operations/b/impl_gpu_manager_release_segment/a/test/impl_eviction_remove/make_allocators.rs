@@ -12,7 +12,7 @@ use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_r
 use std::default::Default;
 use std::sync::Arc;
 use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::GpuKind;
 
 pub(crate) fn make_allocators(capacity: u64) -> Arc<AllocatorSet> {
     let mut caps = ArenaCapacities::default();
@@ -20,5 +20,5 @@ pub(crate) fn make_allocators(capacity: u64) -> Arc<AllocatorSet> {
     let set = Arc::new(ArenaSet::new(caps));
     let arena = set.ensure(IndexSegments, &budgetEviction()).unwrap();
     let bookkeeping = Arc::new(Bookkeeping::new(set));
-    Arc::new(AllocatorSet::new(bookkeeping, &[(arena, Gpu)]).unwrap())
+    Arc::new(AllocatorSet::new(bookkeeping, &[(arena, GpuKind)]).unwrap())
 }

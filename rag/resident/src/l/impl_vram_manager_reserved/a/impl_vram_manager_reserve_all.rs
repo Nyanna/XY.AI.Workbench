@@ -25,7 +25,7 @@ use std::sync::Arc;
 use crate::a::arena_kind::ArenaKind::IndexSegments;
 use crate::a::arena_kind::ArenaKind::Weights;
 use crate::a::arena_kind::ArenaKind::Workspace;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::GpuKind;
 use crate::f::gpu_error::GpuError::Backend;
 use crate::f::gpu_error::GpuError::InvalidConfig;
 
@@ -60,9 +60,9 @@ impl VramManager {
         let allocators = AllocatorSet::new(
                 Arc::clone(&bookkeeping),
                 &[
-                    (weights, Gpu),
-                    (segments, Gpu),
-                    (workspace, Gpu),
+                    (weights, GpuKind),
+                    (segments, GpuKind),
+                    (workspace, GpuKind),
                 ],
             )
             .map_err(|e| InvalidConfig(e.to_string()))?;

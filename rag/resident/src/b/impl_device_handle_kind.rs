@@ -4,8 +4,8 @@ use crate::a::device_kind::DeviceKind;
 impl DeviceHandle {
     pub(crate) fn kind(&self) -> DeviceKind {
         match self {
-            DeviceHandle::Cpu => DeviceKind::Cpu,
-            DeviceHandle::Gpu(_) => DeviceKind::Gpu,
+            DeviceHandle::CpuHandle => DeviceKind::CpuKind,
+            DeviceHandle::GpuHandle(_) => DeviceKind::GpuKind,
         }
     }
 }

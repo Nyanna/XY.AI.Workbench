@@ -19,7 +19,7 @@ fn wait_failure_does_not_touch_cells() {
     ctl.fail("x");
     let err = db.wait(&event).err().unwrap();
     assert_eq!(
-        err, DoorbellError::Event(EventError { device : DeviceHandle::Cpu, cause : "x"
+        err, DoorbellError::Event(EventError { device : DeviceHandle::CpuHandle, cause : "x"
         .to_string() })
     );
     assert_eq!(c.test_load(Ordering::Acquire), 2);

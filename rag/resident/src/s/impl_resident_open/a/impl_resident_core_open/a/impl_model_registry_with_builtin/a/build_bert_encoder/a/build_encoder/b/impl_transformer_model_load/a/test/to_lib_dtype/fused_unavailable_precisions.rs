@@ -16,8 +16,8 @@ use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-use crate::a::device_handle::DeviceHandle::Cpu;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::CpuHandle;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::a::launch_outcome::LaunchOutcome::Hits;
 
 #[test]
@@ -30,8 +30,8 @@ fn fused_unavailable_precisions() {
         }),
     );
     for (device, dtype) in [
-        (Cpu, DType::F16),
-        (Gpu(0), DType::BF16),
+        (CpuHandle, DType::F16),
+        (GpuHandle(0), DType::BF16),
     ] {
         let r = FusedMaxSim::new(
             device,

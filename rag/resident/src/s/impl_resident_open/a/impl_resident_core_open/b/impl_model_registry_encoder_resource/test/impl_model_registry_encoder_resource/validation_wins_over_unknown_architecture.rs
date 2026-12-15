@@ -9,7 +9,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_regi
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_registry_encoder_resource::impl_model_registry_encoder_resource::tests::fixture_model_fn::fixtureModel;
 use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::string::ToString;
-use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::CpuKind;
 
 #[test]
 fn validation_wins_over_unknown_architecture() {
@@ -17,6 +17,6 @@ fn validation_wins_over_unknown_architecture() {
     let mut desc = custom_descriptor(&fx);
     desc.architecture = "unknown".to_string();
     desc.max_seq_len = 0;
-    let e = expect_errModel(ModelRegistry::new().load_encoder(&desc, Cpu));
+    let e = expect_errModel(ModelRegistry::new().load_encoder(&desc, CpuKind));
     assert!(matches!(e, RegistryError::Config(_)));
 }

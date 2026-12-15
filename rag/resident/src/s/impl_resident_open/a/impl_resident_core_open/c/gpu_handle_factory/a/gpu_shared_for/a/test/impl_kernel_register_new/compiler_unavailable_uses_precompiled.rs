@@ -24,12 +24,12 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use crate::a::compiler_error::CompilerError::Unavailable;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 #[test]
 fn compiler_unavailable_uses_precompiled() {
     let f = fixture_withKernel(
-        Gpu(0),
+        GpuHandle(0),
         Some(ComputeCapability::new(7, 5)),
         Box::new(|_| Err(Unavailable("no nvrtc".into()))),
         Box::new(|img, _| {

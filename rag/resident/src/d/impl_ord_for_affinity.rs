@@ -3,7 +3,7 @@ use crate::a::device_handle::DeviceHandle;
 use crate::b::region_handle::RegionHandle;
 use std::cmp::Ord;
 use std::cmp::Ordering;
-use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
 use crate::c::affinity::Affinity::Device;
 use crate::c::affinity::Affinity::Region;
 use std::cmp::Ordering::Greater;
@@ -22,7 +22,7 @@ impl Ord for Affinity {
 
 fn device_rank(d: &DeviceHandle) -> (u8, u32) {
     match d {
-        Gpu(n) => (1, *n),
+        GpuHandle(n) => (1, *n),
         _ => (0, 0),
     }
 }

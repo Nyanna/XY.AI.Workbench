@@ -24,7 +24,7 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::thread;
 use std::time::Duration;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::GpuKind;
 use std::sync::atomic::Ordering::SeqCst;
 use std::thread::sleep;
 
@@ -40,7 +40,7 @@ impl LaneFactory for TestFactory {
         }
         let stream: Option<Box<dyn StreamBackend>> = if self
             .stream
-            .load(SeqCst) && cfg.device.kind() == Gpu
+            .load(SeqCst) && cfg.device.kind() == GpuKind
         {
             self.live_streams.fetch_add(1, SeqCst);
             Some(

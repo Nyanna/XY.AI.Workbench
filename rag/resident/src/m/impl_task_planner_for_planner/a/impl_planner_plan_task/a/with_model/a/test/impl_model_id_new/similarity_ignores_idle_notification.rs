@@ -16,14 +16,14 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::option::Option::Some;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::GpuKind;
 use crate::a::scoring::Scoring::Cosine;
 use crate::b::scorer_choice::ScorerChoice::Vector;
 
 #[test]
 fn similarity_ignores_idle_notification() {
     let spec = similarity(Vector(Cosine), 3);
-    let gpu = idleExpander(&[Gpu]);
+    let gpu = idleExpander(&[GpuKind]);
     let ops = expand(&spec, &models(), &CapabilitySet::new(), Some(&gpu)).unwrap();
     assert!(
         ops.iter().all(| o | o.resource().environment() == ExecutionEnvironment::Any)

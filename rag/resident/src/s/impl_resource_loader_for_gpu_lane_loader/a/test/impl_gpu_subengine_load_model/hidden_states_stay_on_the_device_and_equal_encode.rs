@@ -6,12 +6,12 @@ use crate::b::transformer_model::TransformerModel;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_descriptor::e5_descriptor;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::padded_batch::padded_batch;
 use std::vec::Vec;
-use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::device_kind::DeviceKind::GpuKind;
 
 #[test]
 fn hidden_states_stay_on_the_device_and_equal_encode() {
     let descriptor = e5_descriptor();
-    let model = TransformerModel::load(&descriptor, Gpu)
+    let model = TransformerModel::load(&descriptor, GpuKind)
         .unwrap_or_else(|e| panic!("the GPU tests need CUDA device 0: {e:?}"));
     let (ids, mask, rows, seq_len) = padded_batch();
     let hidden = model.forward_hidden(&ids, &mask, rows, seq_len).unwrap();
