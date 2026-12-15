@@ -100,7 +100,7 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
-
+use crate::q::impl_batch_runner_for_gpu_score_runner::gpu_scoring_calibration::supports_dense_profile;
 impl BatchRunner<ResidentStep> for GpuScoreRunner {
     fn collect(
         &self,
@@ -159,7 +159,6 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
             self.closer.close(&mut step, outcome.map(RamData::ScoredHitResult));
         }
     }
-
     fn discard(&self, batch: &ExecBatch<ResidentStep>) {
         let mut completed = 0;
         for step in &batch.tasks {
@@ -174,7 +173,17 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
             close_gap(self);
         }
     }
-
+    fn activate(&self) -> Result<(), String> {
+        if let Some(calibration) = &self.calibration {
+            if self.store.index().dtype() != DType::F16 {
+                return Ok(());
+            }
+            if let Err(error) = calibration.cache.activate(&calibration.measure) {
+                log::warn!("{:?} scorer activation failed: {error}", self.closer.device);
+            }
+        }
+        Ok(())
+    }
     fn run(&self, lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
         let device = self.closer.device;
         let steps = std::mem::take(&mut batch.tasks);
@@ -230,10 +239,9 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
         Launch::Pending
     }
 }
-
 /// Launches `dense_dot` for rows of `dim` values on `lane`. The kernel is compiled per
 /// dimension, so only the dimensions listed here have an instance.
-fn dense_dot_for_dim(
+pub(crate) fn dense_dot_for_dim(
     dim: usize,
     register: &Arc<KernelRegister>,
     lane: &mut Lane,
@@ -242,16 +250,15 @@ fn dense_dot_for_dim(
 ) -> Result<Event, String> {
     macro_rules! launch_for {
         ($($dim:literal),+) => {
-            match dim { $($dim => GpuKernels::<$dim> ::new(Arc::clone(register),
+            match dim { $($dim => GpuKernels::<$dim > ::new(Arc::clone(register),
             Arc::new(DriverLauncherDriver)).dense_dot(lane, dtype, params, 0),)+ _ =>
-            return Err(format!("no dense scoring kernel is built for rows of {dim} values")),
-            }
+            return
+            Err(format!("no dense scoring kernel is built for rows of {dim} values")), }
         };
     }
     launch_for!(8, 16, 32, 64, 128, 256, 384, 512, 768, 1024, 1536, 2048, 3072, 4096)
         .map_err(|e| format!("dense_dot: {e:?}"))
 }
-
 /// Writes the slot ring and the query into a workspace region and launches `dense_dot` over the
 /// ring on `lane`. The region is released again if anything fails.
 fn enqueue_score(
@@ -316,7 +323,6 @@ fn enqueue_score(
     }
     launched
 }
-
 /// Starts a Similarity step: the entries are made resident, the query is scored against every
 /// resident slot on `lane`. Contract errors are those of the CPU reference.
 fn launch_score(
@@ -329,7 +335,14 @@ fn launch_score(
     let request = similarity_request(step, device, &runner.store.id)?;
     let (query, params) = (request.query, request.params);
     if query.is_empty() {
-        return Err(fail(SimilarityError::EmptyQueryVector { query: 0 }.to_string()));
+        return Err(
+            fail(
+                SimilarityError::EmptyQueryVector {
+                    query: 0,
+                }
+                    .to_string(),
+            ),
+        );
     }
     let source = |reason: String| {
         fail(SimilarityError::Source(SourceErrorSimilarity(reason)).to_string())
@@ -343,15 +356,46 @@ fn launch_score(
         return Err(source(format!("scope {:?} is not supported", params.scope)));
     }
     if query.len() != runner.dimension {
-        return Ok(ScoreLaunch::Settled(ScoredHitResult {
-            scored_count: 0,
-            dropped_count: 0,
-            hits: Vec::new(),
-        }));
+        return Ok(
+            ScoreLaunch::Settled(ScoredHitResult {
+                scored_count: 0,
+                dropped_count: 0,
+                hits: Vec::new(),
+            }),
+        );
     }
     let index = runner.store.index();
     let storage = index.dtype();
-    let dtype = scoring_dtype(&runner.selector, &runner.profiles, params.precision, storage);
+    let selection = if let Some(calibration) = &runner.calibration {
+        if storage != DType::F16 {
+            return Err(
+                fail(
+                    "dense CUDA calibration requires an FP16 document layout".to_string(),
+                ),
+            );
+        }
+        let active = calibration.cache.ready().map_err(&fail)?;
+        let profile = runner
+            .selector
+            .select(params.precision, &active.record.profiles)
+            .map_err(|error| fail(format!("GPU dense profile: {error:?}")))?;
+        if storage != DType::F16 || !supports_dense_profile(profile) {
+            return Err(
+                fail(
+                    "calibrated dense kernel does not support the index layout"
+                        .to_string(),
+                ),
+            );
+        }
+        Some((profile.position, active.status, active.record.profiles.len()))
+    } else {
+        None
+    };
+    let dtype = if selection.is_some() {
+        DType::F16
+    } else {
+        scoring_dtype(&runner.selector, &runner.profiles, params.precision, storage)
+    };
     if !GPU_DTYPES.contains(&dtype) {
         return Err(fail(format!("no scoring kernel reads {dtype:?} documents")));
     }
@@ -359,11 +403,13 @@ fn launch_score(
     prepare_mirror(runner, *in_flight == 0).map_err(&fail)?;
     let ring = resident_ring(&runner.memory.gpu, &index.stamps());
     if ring.entries.is_empty() {
-        return Ok(ScoreLaunch::Settled(ScoredHitResult {
-            scored_count: 0,
-            dropped_count: ring.dropped,
-            hits: Vec::new(),
-        }));
+        return Ok(
+            ScoreLaunch::Settled(ScoredHitResult {
+                scored_count: 0,
+                dropped_count: ring.dropped,
+                hits: Vec::new(),
+            }),
+        );
     }
     let document_norms = if params.scoring == Scoring::DotProduct {
         Vec::new()
@@ -375,11 +421,19 @@ fn launch_score(
         .gpu
         .sync_to_vram(lane)
         .map_err(|e| fail(format!("segment table: {e}")))?;
-    let enqueued = catch_unwind(AssertUnwindSafe(|| {
-            enqueue_score(runner, lane, query, &ring.entries, table, dtype)
-        }))
+    let enqueued = catch_unwind(
+            AssertUnwindSafe(|| {
+                enqueue_score(runner, lane, query, &ring.entries, table, dtype)
+            }),
+        )
         .unwrap_or_else(|payload| Err(panic_reason(payload.as_ref())))
         .map_err(&fail)?;
+    if let Some((position, status, count)) = selection {
+        log::debug!(
+            "device={device:?} stage=similarity requested={} position={} profiles={count} status={status:?} kernel=dense_dot storage=F16 accumulation=F32",
+            params.precision.level(), position.level()
+        );
+    }
     *in_flight += 1;
     Ok(
         ScoreLaunch::InFlight(PendingScore {
@@ -394,7 +448,6 @@ fn launch_score(
         }),
     )
 }
-
 /// Makes the entries of the index resident and published before they are scored. While no
 /// scoring is in flight (`idle`) the mirror is also brought up to date with the RAM index and
 /// the queued binds are applied; otherwise it is left as it is, because a running kernel reads it.
@@ -415,7 +468,6 @@ fn prepare_mirror(runner: &GpuScoreRunner, idle: bool) -> Result<(), String> {
     }
     Ok(())
 }
-
 /// Slots of the entries of `stamps` (the RAM index) in the mirror of `gpu`; an entry the mirror
 /// does not hold counts as dropped, an entry whose slot holds an older stamp is marked stale.
 fn resident_ring(gpu: &GpuManager, stamps: &[(EntryId, Stamp)]) -> ResidentRing {
@@ -425,19 +477,19 @@ fn resident_ring(gpu: &GpuManager, stamps: &[(EntryId, Stamp)]) -> ResidentRing 
         let resident = lock(gpu.inner.services.residency()).get(entry);
         match (gpu.global_slot_of(entry), resident) {
             (Some(slot), Some(resident)) => {
-                entries.push(RingEntry {
-                    entry,
-                    slot,
-                    resident: resident.stamp,
-                    stale: resident.stamp != current,
-                });
+                entries
+                    .push(RingEntry {
+                        entry,
+                        slot,
+                        resident: resident.stamp,
+                        stale: resident.stamp != current,
+                    });
             }
             _ => dropped += 1,
         }
     }
     ResidentRing { entries, dropped }
 }
-
 /// Reads the scores of a completed launch, assigns the slots to their entries and ranks the hits.
 /// A slot that no longer holds the entry it was launched for has been reused in the meantime;
 /// its hit is dropped. The workspace region stays with the caller.

@@ -33,16 +33,19 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
 use std::time::Instant;
-
 impl ResourceLoader<GpuLaneResource<OpMeta, ResidentStep>> for GpuLaneLoader {
     fn load(&self) -> Result<GpuLaneResource<OpMeta, ResidentStep>, String> {
         let mut limit = self.limit.clone();
         for (position, model) in self.encoders.iter().enumerate() {
             let pad = load_gpu_encoder(&self.sub, model)?;
-            if let (0, BatchLimit::Tokens { pad_token_id, .. }) = (position, &mut limit) {
+            if let (0, BatchLimit::Tokens { pad_token_id, .. }) = (
+                position,
+                &mut limit,
+            ) {
                 *pad_token_id = pad;
             }
         }
+        self.runner.activate()?;
         let cfg = LaneResourceConfig {
             own: Arc::clone(&self.own),
             shared: self.shared.clone(),
@@ -57,10 +60,10 @@ impl ResourceLoader<GpuLaneResource<OpMeta, ResidentStep>> for GpuLaneLoader {
             .sub
             .build_lane_resource(cfg, Arc::clone(&self.runner))
             .map_err(|e| format!("{e:?}"))?;
-        Arc::try_unwrap(resource).map_err(|_| "the new lane resource is already shared".to_string())
+        Arc::try_unwrap(resource)
+            .map_err(|_| "the new lane resource is already shared".to_string())
     }
 }
-
 /// Loads the encoder registered as `model` on `sub` on the caller's thread unless it is loaded,
 /// and returns the pad token of its model configuration.
 fn load_gpu_encoder(sub: &GpuSubengine, model: &ModelId) -> Result<u32, String> {
@@ -70,10 +73,13 @@ fn load_gpu_encoder(sub: &GpuSubengine, model: &ModelId) -> Result<u32, String> 
     };
     match request(sub)? {
         InitRequest::Ready(lease) => lease.release(Instant::now()),
-        InitRequest::Started(ticket) => sub
-            .load_model(model, ticket, Instant::now())
-            .map_err(|e| format!("encoder {model}: {e:?}"))?,
-        InitRequest::Loading => return Err(format!("encoder {model} is loading elsewhere")),
+        InitRequest::Started(ticket) => {
+            sub.load_model(model, ticket, Instant::now())
+                .map_err(|e| format!("encoder {model}: {e:?}"))?
+        }
+        InitRequest::Loading => {
+            return Err(format!("encoder {model} is loading elsewhere"));
+        }
         InitRequest::Backoff { .. } => {
             return Err(format!("encoder {model} failed to load recently"));
         }
@@ -84,5 +90,6 @@ fn load_gpu_encoder(sub: &GpuSubengine, model: &ModelId) -> Result<u32, String> 
     };
     let pad = lease.handle.encoder.model.config.pad_token_id;
     lease.release(Instant::now());
-    u32::try_from(pad).map_err(|_| format!("encoder {model}: pad token {pad} is out of range"))
+    u32::try_from(pad)
+        .map_err(|_| format!("encoder {model}: pad token {pad} is out of range"))
 }

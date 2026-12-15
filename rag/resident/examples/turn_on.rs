@@ -13,7 +13,7 @@ use std::sync::mpsc;
 use xy_ai_rag::OpClass;
 use xy_ai_rag::IndexReport;
 use xy_ai_rag::ResidentError;
-const USAGE: &str = "Usage:\n  turn_on index <index_dir> <name> <root> [--devices cpu|gpu|dual] [--sample-seconds N]\n  turn_on search <index_dir> <name> <query> [--top-k N] [--devices cpu|gpu|dual] [--repeat N]\n\n--repeat runs the same query on one open Resident (default: 1).";
+const USAGE: &str = "Usage:\n  turn_on index <index_dir> <name> <root> [--devices cpu|gpu|dual] [--sample-seconds N]\n  turn_on search <index_dir> <name> <query> [--top-k N] [--devices cpu|gpu|dual] [--repeat N] [--precision <0..255>]\n\n--repeat runs the same query on one open Resident (default: 1).";
 fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
@@ -41,6 +41,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     let mut config = ResidentConfig::new("./model/multilingual-e5-small", index_dir);
     let mut top_k = 5;
     let mut repeat = 1;
+    let mut precision = Precision::MOST_PRECISE;
     let mut sample = None;
     while let Some(flag) = args.next() {
         match flag.as_str() {
@@ -61,6 +62,19 @@ fn run() -> Result<(), Box<dyn Error>> {
             }
             "--top-k" if !indexing => top_k = positive(&mut args, &flag)?,
             "--repeat" if !indexing => repeat = positive(&mut args, &flag)?,
+            "--precision" if !indexing => {
+                let value = required(&mut args, "--precision value")?;
+                let level = value
+                    .parse::<u8>()
+                    .map_err(|_| {
+                        invalid(
+                            format!(
+                                "--precision expects a level in 0..255, got {value:?}"
+                            ),
+                        )
+                    })?;
+                precision = Precision::new(level);
+            }
             _ => return Err(invalid(format!("unexpected argument: {flag}")).into()),
         }
     }
@@ -85,7 +99,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         println!("Query: {input:?}");
         for attempt in 1..=repeat {
             let started = Instant::now();
-            let hits = resident.search(&name, &input, top_k, Precision::MOST_PRECISE)?;
+            let hits = resident.search(&name, &input, top_k, precision)?;
             println!(
                 "Search {attempt} elapsed: {:.3} ms", started.elapsed().as_secs_f64() *
                 1_000.0

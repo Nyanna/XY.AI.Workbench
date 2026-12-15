@@ -27,7 +27,6 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
 use std::vec::Vec;
-
 /// Scorer runner of `store` on `sub`; the index must be attached to `sub`. Registers the scoring
 /// kernels if needed.
 pub(crate) fn gpu_score_runner_for(
@@ -55,6 +54,7 @@ pub(crate) fn gpu_score_runner_for(
         dimension,
         profiles,
         selector: ProfileSelector::default(),
+        calibration: None,
         norms: NormCache::default(),
         pending: Mutex::new(HashMap::new()),
         in_flight: Mutex::new(0),

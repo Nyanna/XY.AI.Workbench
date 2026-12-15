@@ -21,11 +21,18 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-
 pub(crate) fn run_similarity(
     source: &dyn CandidateSource,
     queries: &[Vec<f32>],
     params: &SimilarityParams,
+) -> Result<SimilarityOutput, SimilarityError> {
+    run_similarity_with(source, queries, params, |q, row| score(params.scoring, q, row))
+}
+pub(crate) fn run_similarity_with(
+    source: &dyn CandidateSource,
+    queries: &[Vec<f32>],
+    params: &SimilarityParams,
+    score_row: impl Fn(&[f32], &[f32]) -> f32,
 ) -> Result<SimilarityOutput, SimilarityError> {
     if queries.is_empty() {
         return Ok(SimilarityOutput::default());
@@ -54,7 +61,7 @@ pub(crate) fn run_similarity(
                 .filter(|c| c.vector.len() == q.len())
                 .map(|c| HitResult {
                     id: c.id,
-                    score: score(params.scoring, q, &c.vector),
+                    score: score_row(q, &c.vector),
                     stale: c.stale,
                 })
                 .collect();
@@ -65,7 +72,6 @@ pub(crate) fn run_similarity(
         .collect();
     Ok(SimilarityOutput { per_query })
 }
-
 #[cfg(test)]
 #[path = "test/run_similarity.rs"]
 mod tests;

@@ -5,7 +5,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::model_setup::Mo
 use crate::i::write_plan_registry::WritePlanRegistry;
 use std::sync::Arc;
 use std::vec::Vec;
-
 /// Configuration of the resident CPU sub-engine handle.
 pub(crate) struct CpuSetup {
     /// Upper bound of rows × padded sequence length of one encoder batch.

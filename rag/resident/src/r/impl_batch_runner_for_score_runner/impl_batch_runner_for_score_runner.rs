@@ -21,22 +21,55 @@ use crate::i::step_payload::StepPayload;
 use crate::r::impl_batch_runner_for_score_runner::a::similarity_step::similarity_step::similarity_step;
 use crate::n::top_k_step::top_k_step;
 use std::result::Result;
-
+use crate::r::impl_batch_runner_for_score_runner::a::similarity_step::similarity_step::similarity_step_with;
+use std::sync::Arc;
+use crate::n::cpu_scoring_calibration::CpuScoringCalibration;
 impl BatchRunner<ResidentStep> for ScoreRunner {
     fn collect(
         &self,
         _lane: &mut Lane,
         _batch: ExecBatch<ResidentStep>,
         _result: Result<(), EventError>,
-    ) {
-    }
-
+    ) {}
     fn run(&self, _lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
-        let steps = std::mem::take(&mut batch.tasks);
-        self.closer.run_each(steps, |step| match step.step.node.operation.kind() {
-            OperationKind::TopK => top_k_step(step),
-            _ => similarity_step(&self.store, step),
-        });
-        Launch::Finished
+        run_scoring(self, batch, None)
     }
+}
+pub(crate) struct CalibratedScoreRunner {
+    pub(crate) runner: ScoreRunner,
+    pub(crate) calibration: Arc<CpuScoringCalibration>,
+}
+impl BatchRunner<ResidentStep> for CalibratedScoreRunner {
+    fn activate(&self) -> Result<(), String> {
+        if let Err(error) = self.calibration.activate() {
+            log::warn!("CPU scorer activation failed: {error}");
+        }
+        Ok(())
+    }
+    fn collect(
+        &self,
+        _lane: &mut Lane,
+        _batch: ExecBatch<ResidentStep>,
+        _result: Result<(), EventError>,
+    ) {}
+    fn run(&self, _lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
+        run_scoring(&self.runner, batch, Some(&self.calibration))
+    }
+}
+fn run_scoring(
+    runner: &ScoreRunner,
+    batch: &mut ExecBatch<ResidentStep>,
+    calibration: Option<&CpuScoringCalibration>,
+) -> Launch {
+    let steps = std::mem::take(&mut batch.tasks);
+    runner
+        .closer
+        .run_each(
+            steps,
+            |step| match step.step.node.operation.kind() {
+                OperationKind::TopK => top_k_step(step),
+                _ => similarity_step_with(&runner.store, step, calibration),
+            },
+        );
+    Launch::Finished
 }

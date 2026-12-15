@@ -42,8 +42,6 @@ use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::j::subengine_handle::SubengineHandle;
 use crate::i::write_plan_registry::WritePlanRegistry;
-use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::cpu_handle_factory::cpu_handle_factory;
-use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::gpu_handle_factory::gpu_handle_factory;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::gpu_subengine_name::gpu_subengine_name;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::index_names::index_names;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::resident_batch_probe::resident_batch_probe;
@@ -68,7 +66,8 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
-
+use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::cpu_handle_factory::cpu_handle_factory_with_scoring;
+use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::gpu_handle_factory::gpu_handle_factory_with_scoring;
 impl ResidentCore {
     /// Opens the indexes and starts the engine on the selected devices. A GPU selection without a
     /// usable GPU fails with `ResidentError::Device`; there is no fallback to the CPU.
@@ -97,6 +96,8 @@ impl ResidentCore {
         if cfg.devices == DeviceSelection::Dual {
             cpu.token_budget = 1024;
         }
+        let cpu_scoring_cache = (cpu_encodes && !indexes.is_empty())
+            .then(|| calibration_root(&cfg.index_dir).join("cpu-cosine"));
         let deps = CpuDeps {
             models: Arc::new(ModelRegistry::with_builtin()),
             registrations: Arc::new(QueueRegistrations::new()),
@@ -115,7 +116,11 @@ impl ResidentCore {
         for store in &indexes {
             builder = builder.index(store.id.clone(), store.index());
         }
-        builder = builder.handle_with(CPU_SUBENGINE_NAME, cpu_handle_factory(cpu, deps));
+        builder = builder
+            .handle_with(
+                CPU_SUBENGINE_NAME,
+                cpu_handle_factory_with_scoring(cpu, deps, cpu_scoring_cache),
+            );
         for ordinal in gpus {
             let gpu = resident_gpu_setup(
                 ordinal,
@@ -124,8 +129,13 @@ impl ResidentCore {
                 plans.clone(),
                 Arc::clone(&counters),
             );
+            let scoring_cache = (!indexes.is_empty())
+                .then(|| calibration_root(&cfg.index_dir).join("gpu-dense"));
             builder = builder
-                .handle_with(gpu_subengine_name(ordinal), gpu_handle_factory(gpu));
+                .handle_with(
+                    gpu_subengine_name(ordinal),
+                    gpu_handle_factory_with_scoring(gpu, scoring_cache),
+                );
         }
         if let Some(workers) = cfg.workers {
             let workers = workers.max(1);
@@ -134,7 +144,9 @@ impl ResidentCore {
                     min_workers: workers,
                     max_workers: Some(workers),
                 });
-        } else if matches!(cfg.devices, DeviceSelection::CpuOnly | DeviceSelection::Dual) {
+        } else if matches!(
+            cfg.devices, DeviceSelection::CpuOnly | DeviceSelection::Dual
+        ) {
             builder = builder.workers(PoolConfig::for_cpu_work());
         }
         let engine = builder
@@ -160,11 +172,8 @@ impl ResidentCore {
         })
     }
 }
-
 pub(crate) static NEXT_WORK_DIR: AtomicU64 = AtomicU64::new(0);
-
 pub(crate) type ResidentLateSink = LateSink<ResidentTask, ResidentTaskError>;
-
 /// Ordinals of the CUDA devices; an error when the driver is missing or reports no device.
 pub(crate) fn gpu_ordinals() -> Result<Vec<u32>, ResidentError> {
     let devices = CudaBackend::new()
@@ -175,7 +184,6 @@ pub(crate) fn gpu_ordinals() -> Result<Vec<u32>, ResidentError> {
     }
     Ok(devices.iter().map(|device| device.ordinal).collect())
 }
-
 /// CPU sub-engine setup of the resident engine; without `encode` the CPU only tokenizes, and
 /// `indexes` are the indexes it writes and scores.
 pub(crate) fn resident_cpu_setup(
@@ -200,7 +208,6 @@ pub(crate) fn resident_cpu_setup(
         counters,
     }
 }
-
 /// GPU sub-engine setup of device `ordinal` with 128 MiB of VRAM index segments (about 170k
 /// half-precision rows of the e5-small dimension) and 32 MiB of workspace.
 pub(crate) fn resident_gpu_setup(
@@ -210,11 +217,13 @@ pub(crate) fn resident_gpu_setup(
     plans: WritePlanRegistry,
     counters: Arc<DeviceCounters>,
 ) -> GpuSetup {
-    let work_dir = env::temp_dir().join(format!(
-        "xy-resident-nvcc-{}-{ordinal}-{}",
-        process::id(),
-        NEXT_WORK_DIR.fetch_add(1, Ordering::Relaxed)
-    ));
+    let work_dir = env::temp_dir()
+        .join(
+            format!(
+                "xy-resident-nvcc-{}-{ordinal}-{}", process::id(), NEXT_WORK_DIR
+                .fetch_add(1, Ordering::Relaxed)
+            ),
+        );
     GpuSetup {
         ordinal,
         gpu: resident_gpu_config(128 << 20, 32 << 20),
@@ -229,4 +238,14 @@ pub(crate) fn resident_gpu_setup(
         counters,
         profiles: Vec::new(),
     }
+}
+fn calibration_root(index_dir: &std::path::Path) -> std::path::PathBuf {
+    env::var_os("XDG_CACHE_HOME")
+        .filter(|dir| !dir.is_empty())
+        .map(std::path::PathBuf::from)
+        .or_else(|| {
+            env::var_os("HOME").map(|dir| std::path::PathBuf::from(dir).join(".cache"))
+        })
+        .unwrap_or_else(|| index_dir.to_path_buf())
+        .join("xy-ai-resident")
 }

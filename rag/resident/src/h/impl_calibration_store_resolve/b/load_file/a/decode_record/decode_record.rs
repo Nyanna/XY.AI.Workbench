@@ -15,7 +15,6 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
 use std::vec::Vec;
-
 pub(crate) fn decode_record(text: &str) -> Option<CalibrationRecord> {
     let mut record = CalibrationRecord {
         fingerprint: Fingerprint::default(),
@@ -44,6 +43,8 @@ pub(crate) fn decode_record(text: &str) -> Option<CalibrationRecord> {
             "cpu_features" => fp.cpu_features = unescape(value),
             "model_id" => fp.model_id = unescape(value),
             "engine_version" => fp.engine_version = unescape(value),
+            "execution" => fp.execution = unescape(value),
+            "model_revision" => fp.model_revision = unescape(value),
             "unstable" => record.unstable = unescape(value).trim() == "true",
             "profile" => record.profiles.extend(decode_profile(value)),
             "discarded" => record.discarded.extend(decode_annotated(value)),
@@ -58,7 +59,6 @@ pub(crate) fn decode_record(text: &str) -> Option<CalibrationRecord> {
     record.profiles.sort_by_key(|p| p.position);
     Some(record)
 }
-
 pub(crate) fn decode_annotated(v: &str) -> Option<Annotated> {
     let (comb, reason) = v.split_once('|')?;
     Some(Annotated {
@@ -66,7 +66,6 @@ pub(crate) fn decode_annotated(v: &str) -> Option<Annotated> {
         reason: unescape(reason),
     })
 }
-
 pub(crate) fn decode_profile(v: &str) -> Option<PrecisionProfile> {
     let (pos, cfg) = v.split_once('|')?;
     let position = Precision::from_fraction(pos.trim().parse().ok()?)?;
@@ -75,7 +74,6 @@ pub(crate) fn decode_profile(v: &str) -> Option<PrecisionProfile> {
         config: decode_pairs(cfg)?,
     })
 }
-
 #[cfg(test)]
 #[path = "test/decode_record.rs"]
 mod tests;

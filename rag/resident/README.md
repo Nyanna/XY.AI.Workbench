@@ -35,6 +35,12 @@ Target environment: GTX 1660 SUPER (SM 7.5), CUDA 13.3, kernels compiled via JIT
 - **Stamp:** version marker of an entry. Index and mirror stay in sync by comparing stamps.
 - **Precision:** a task states a wish between 0 (fast) and 1 (precise). Each subengine picks the closest of its own profiles. Profiles come from a one-time calibration per machine (Pareto front of runtime and deviation).
 
+## Scoring calibration
+
+Resident checks the scoring cache per device and model at startup. The first activation of a scorer measures and saves a record only if the cache cannot be used. The first search that activates an uncached scorer can therefore include calibration time. A scorer that is never activated is not measured. Records live under `xy-ai-resident` in `$XDG_CACHE_HOME` or `$HOME/.cache`, outside the index format.
+
+`turn_on search --precision` accepts a level from 0 to 255 and defaults to 255. This is a relative performance–precision wish, not a datatype or an error guarantee. The executing subengine selects among its own eligible measured kernels. CPU cosine scoring can compare ordinary and compensated FP32 accumulation. The current CUDA dense scorer measures its FP16-document, FP32-accumulation kernel as a single resource; it does not manufacture another profile. Queue routing, storage, and encoding are unchanged.
+
 ## Future
 
 Inference, multiple models at once, fused MaxSim kernel, persistent kernel mode, additional access methods (centroid, prefix, subtree, range).

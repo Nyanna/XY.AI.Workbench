@@ -30,9 +30,9 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
 use std::time::Instant;
-
 impl ResourceLoader<CpuLaneResource<OpMeta, ResidentStep>> for CpuLaneLoader {
     fn load(&self) -> Result<CpuLaneResource<OpMeta, ResidentStep>, String> {
+        self.runner.activate()?;
         let mut limit = self.limit.clone();
         if let (Some(model), BatchLimit::Tokens { pad_token_id, .. }) = (
             &self.pad_model,

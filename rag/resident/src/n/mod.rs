@@ -22,3 +22,4 @@ pub(crate) mod index_write_step;
 pub(crate) mod rows_step;
 pub(crate) mod similarity_request_fn;
 pub(crate) mod top_k_step;
+pub(crate) mod cpu_scoring_calibration;
