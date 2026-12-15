@@ -121,6 +121,18 @@ class OutlineNode:
     docstring: str | None
     code: str | None = None
     children: list['OutlineNode'] = field(default_factory=list)
+_MAX_NODE_SOURCE_CHARS = 15000
+
+def check_node_source_limit(nodes: list[OutlineNode], *, tool: str) -> None:
+    pending = list(nodes)
+    while pending:
+        node = pending.pop()
+        if node.code is not None and len(node.code) > _MAX_NODE_SOURCE_CHARS:
+            detail = f'Node {node.id!r} has {len(node.code)} source characters.'
+            limit = f'{tool} allows at most {_MAX_NODE_SOURCE_CHARS} per node.'
+            hint = 'Narrow the request to a smaller AST node or use search with a file filter, a specific pattern, and a low match limit.'
+            raise AstError(f'{detail} {limit} {hint}')
+        pending.extend(node.children)
 
 def line_range(loc: Located) -> str:
     """Return ``loc``'s start line, or a ``"start-end"`` range if it spans several."""

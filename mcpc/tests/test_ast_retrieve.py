@@ -97,6 +97,38 @@ def test_find_rejects_oversized_log_node_without_losing_other_results(registry: 
     assert '15000' in error['error']
     assert 'use search' in error['error']
 
+def test_read_rejects_oversized_text_file_without_losing_other_results(registry: ToolRegistry, tmp_path):
+    oversized = tmp_path / 'architecture.txt'
+    oversized.write_text('x' * 2000000, encoding='utf-8')
+    at_limit = tmp_path / 'at-limit.txt'
+    source = 'x' * 14999 + '\n'
+    at_limit.write_text(source, encoding='utf-8')
+    result = _retrieve(registry, {'read': [{'path': str(oversized), 'ids': [
+                       'file']}, {'path': str(at_limit), 'ids': ['file']}]})
+    assert not result.is_error
+    read = result.structured_content['read']
+    assert [entry['path'] for entry in read['results']] == [str(at_limit)]
+    node, = read['results'][0]['nodes']
+    assert node['id'] == 'file'
+    assert node['code'] == source
+    error, = read['errors']
+    assert error['path'] == str(oversized)
+    assert "Node 'file' has 2000000 source characters." in error['error']
+    assert 'ast_read allows at most 15000 per node.' in error['error']
+    assert 'use search' in error['error']
+
+def test_read_rejects_oversized_child_of_expanded_node(registry: ToolRegistry, tmp_path):
+    path = tmp_path / 'nested.py'
+    path.write_text(f'class Container:\n    def large(self):\n        return {'x' * 15000!r}\n', encoding='utf-8')
+    result = _retrieve(registry, {'read': [{'path': str(path), 'ids': ['Container']}]})
+    assert not result.is_error
+    read = result.structured_content['read']
+    assert 'results' not in read
+    error, = read['errors']
+    assert error['path'] == str(path)
+    assert "Node 'Container.large'" in error['error']
+    assert 'ast_read allows at most 15000 per node.' in error['error']
+
 def test_find_keeps_results_across_invalid_queries(registry: ToolRegistry, tmp_path):
     path = _write_sample(tmp_path)
     result = _retrieve(registry, {'find': [{'paths': [path], 'name': 'f'}, {'paths': [path], 'regexp': '['}, {

@@ -10,6 +10,7 @@ from xy.ai.mcpc.tools.ast.outline import ast_outline
 from xy.ai.mcpc.tools._tool_helpers import handle_batch_tool, batch_schema
 from xy.ai.mcpc.tools.results import BatchResult, ItemError, ItemResult
 from xy.ai.mcpc.tools.tool_registry import ToolFeature
+from xy.ai.mcpc.tools.ast.base import check_node_source_limit
 __all__ = [
     'AST_READ_DESCRIPTION',
     'ReadItem',
@@ -81,6 +82,7 @@ class ReadBatchResult(BatchResult[ReadResult, ReadError]):
 def _read_one(item: ReadItem, *, with_lines: bool) -> ReadResult:
     tree = core.load(item.path)[1]
     nodes, unresolved = core.read_subtrees(core.locate_all(tree), item.ids, with_lines=with_lines)
+    check_node_source_limit(nodes, tool='ast_read')
     return ReadResult(path=item.path, nodes=nodes, warnings=tuple(unresolved))
 
 def _outline_instead(item: ReadItem, *, with_lines: bool, prior_warnings: tuple[str, ...]=()) -> tuple[list[ReadResult], list[ReadError]]:
@@ -109,7 +111,9 @@ def ast_read(items: list[ReadItem], *, with_lines: bool=True) -> ReadBatchResult
     Each id resolves to a subtree: a node whose body consists solely of nested
     classes/functions is expanded into ``children`` instead of source, so the agent
     can descend to the innermost editable block; any other node is returned whole,
-    as ``code`` ready to hand back to ``ast_replace`` via its ``id``.
+    as ``code`` ready to hand back to ``ast_replace`` via its ``id``. If any
+    returned node's source exceeds 15,000 characters, the file is reported as an
+    error instead.
 
     An id that doesn't match any node is retried as a node *name* (exact, then a
     conservative fuzzy match) instead of failing the whole item; ids that still
@@ -151,7 +155,7 @@ def ast_read(items: list[ReadItem], *, with_lines: bool=True) -> ReadBatchResult
             continue
         results.append(read)
     return ReadBatchResult(results=results, errors=errors)
-AST_READ_DESCRIPTION = 'After `ast_outline` or `ast_find`, reads the code, text, content, and children of the given AST node IDs within the given list of absolute file paths (never directories). Use this when you already know the IDs.'
+AST_READ_DESCRIPTION = 'After `ast_outline` or `ast_find`, reads the code, text, content, and children of the given AST node IDs within the given list of absolute file paths (never directories). Use this when you already know the IDs. Reports a file error if any returned node exceeds the source size limit.'
 
 class ReadNodeTool(ToolDefinition):
     name = 'ast_read'

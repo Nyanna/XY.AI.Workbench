@@ -13,6 +13,7 @@ from xy.ai.mcpc.tools._tool_helpers import require_items
 from xy.ai.mcpc.tools.results import BatchResult, ItemError, ItemResult
 from xy.ai.mcpc.tools.tool_registry import ToolFeature
 from xy.ai.mcpc.tools.ast.base import AstFileNotFound
+from xy.ai.mcpc.tools.ast.base import check_node_source_limit
 __all__ = ['AST_FIND_DESCRIPTION', 'FileNodesResult', 'FindNodesResult', 'ast_find', 'FindNodesTool', 'register']
 
 @dataclass(frozen=True)
@@ -50,20 +51,9 @@ def _load_tolerant(path: str) -> core.Tree:
             if len(matches) == 1:
                 return core.load(str(matches[0]))[1]
         raise
-_MAX_FIND_NODE_CHARS = 15000
 
 def _checked_file_result(path: str, nodes: list[core.OutlineNode]) -> FileNodesResult:
-    """Reject oversized node source before converting the result to MCP output."""
-    pending = list(nodes)
-    while pending:
-        node = pending.pop()
-        size = len(node.code) if node.code is not None else 0
-        if size > _MAX_FIND_NODE_CHARS:
-            detail = f'Node {node.id!r} has {size} source characters.'
-            limit = f'ast_find allows at most {_MAX_FIND_NODE_CHARS} per node.'
-            hint = 'Narrow the request to a smaller AST node or use search with a file filter, a specific pattern, and a low match limit.'
-            raise core.AstError(f'{detail} {limit} {hint}')
-        pending.extend(node.children)
+    check_node_source_limit(nodes, tool='ast_find')
     return FileNodesResult(path=path, nodes=nodes)
 
 def _find_in_file(path: str, *, exact: dict[str, Any], lineno: int | None, end_lineno: int | None, no_selector: bool, pattern: re.Pattern[str] | None, with_lines: bool, with_type: bool) -> FileNodesResult:
