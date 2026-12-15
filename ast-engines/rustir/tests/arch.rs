@@ -260,6 +260,71 @@ fn tests_live_in_the_test_folder_of_their_module() {
     }
 }
 #[test]
+fn hosted_test_files_inherit_the_test_cfg() {
+    let input = fresh("hosted-test-cfg");
+    let output = input.join("rendered");
+    write_fixture(
+        &input,
+        "Cargo.toml",
+        "[package]\nname = \"hosted-test-cfg\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+    );
+    write_fixture(
+        &input,
+        "src/lib.rs",
+        r#"pub fn anchor() -> u32 {
+    #[cfg(test)]
+    let _guard = 0;
+    2
+}
+
+#[cfg(test)]
+fn test_helper() -> u32 { anchor() }
+
+#[cfg(all(test, unix))]
+fn unix_helper() -> u32 { test_helper() }
+
+#[cfg(test)]
+#[test]
+fn checks_anchor() {
+    #[cfg(test)]
+    let got = test_helper();
+    assert_eq!(got, 2);
+    #[cfg(all(test, unix))]
+    assert_eq!(unix_helper(), 2);
+}
+"#,
+    );
+    let result = rustir(
+        &["render", input.to_str().unwrap(), "--out", output.to_str().unwrap()],
+    );
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(& result.stderr));
+    for file in sources(&output.join("src")) {
+        let text = read_to_string(&file).unwrap();
+        if in_test_dir(&file) {
+            assert!(! text.contains("#[cfg(test)]"), "{}: {text}", file.display());
+            assert!(! text.contains("#[cfg(all(test,"), "{}: {text}", file.display());
+            if file_name(&file) == "checks_anchor.rs" {
+                assert!(text.contains("#[cfg(unix)]\nuse crate::"), "{text}");
+                assert!(
+                    text.contains("    #[cfg(unix)]\n    assert_eq!(unix_helper(), 2);"),
+                    "{text}"
+                );
+            }
+        } else if file_name(&file) == "anchor.rs" {
+            assert!(text.contains("    #[cfg(test)]\n    let _guard = 0;"), "{text}");
+            assert!(
+                text.contains("#[cfg(test)]\n#[path = \"test/anchor.rs\"]\nmod tests;"),
+                "{text}"
+            );
+        }
+    }
+    let tests = cargo(&["test", "--quiet"], &output);
+    let report = String::from_utf8_lossy(&tests.stdout);
+    let stderr = String::from_utf8_lossy(&tests.stderr);
+    assert!(tests.status.success(), "generated tests failed: {report}{stderr}");
+    assert!(report.contains("1 passed"), "{report}");
+}
+#[test]
 fn every_test_has_its_own_isolated_file() {
     let src = rendered().join("src");
     let mut isolated = 0;
@@ -350,7 +415,11 @@ fn cfg_gates_stay_stable_when_rendered_output_is_rendered_again() {
         "src/lib.rs",
         "#[cfg(target_os = \"linux\")]\nmod platform;\n\n#[cfg(unix)]\npub use crate::platform::run;\n",
     );
-    write_fixture(&input, "src/platform.rs", "#[cfg(target_os = \"linux\")]\npub fn run() {}\n");
+    write_fixture(
+        &input,
+        "src/platform.rs",
+        "#[cfg(target_os = \"linux\")]\npub fn run() {}\n",
+    );
     let mut outputs = Vec::new();
     for pass in 0..3 {
         let output = dir.join(format!("pass-{pass}"));

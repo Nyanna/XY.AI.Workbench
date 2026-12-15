@@ -5,7 +5,7 @@ mod hosting;
 mod model;
 mod table;
 mod topology;
-pub use cfg::conjoin;
+pub use cfg::{conjoin, without_test};
 pub use conflicts::Conflicts;
 pub use graph::dependents;
 pub use hosting::{host_tests, requires_test, test_only_dependencies, Hosting, TestGroup};

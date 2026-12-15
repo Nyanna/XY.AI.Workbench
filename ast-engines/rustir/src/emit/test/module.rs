@@ -94,18 +94,11 @@ fn external_module_bindings_are_not_rewritten_as_internal_paths() {
         let body = format!(
             "fn check() {{ use {local}::Receiver; {local}::channel(); crate::{local}::channel(1, 2); }}"
         );
-        project
-            .objects
-            .insert(object("check", Function, &body, &[import, "channel"]));
+        project.objects.insert(object("check", Function, &body, &[import, "channel"]));
         project
             .objects
             .insert(
-                object(
-                    "channel",
-                    Function,
-                    "fn channel(_: usize, _: usize) {}",
-                    &[],
-                ),
+                object("channel", Function, "fn channel(_: usize, _: usize) {}", &[]),
             );
         let layout = Layout::new(&project.objects, &project.gates);
         let incoming = dependents(&project.objects);
@@ -133,12 +126,7 @@ fn hosted() -> (Project, Layout, BTreeMap<String, BTreeSet<String>>) {
     project
         .objects
         .insert(
-            object(
-                "parses",
-                Function,
-                "#[test]\nfn parses() { parse(); }",
-                &["parse"],
-            ),
+            object("parses", Function, "#[test]\nfn parses() { parse(); }", &["parse"]),
         );
     let layout = Layout::new(&project.objects, &project.gates);
     let incoming = dependents(&project.objects);
@@ -188,7 +176,7 @@ fn test_gates_beyond_the_test_cfg_are_kept() {
     project.gates.insert("parses".into(), "all(test, unix)".into());
     let layout = Layout::new(&project.objects, &project.gates);
     let text = test_declarations(&project, &layout, "a::parse").unwrap();
-    assert!(text.starts_with("#[cfg(all(test, unix))]\n#[path = "));
+    assert!(text.starts_with("#[cfg(unix)]\n#[path = "));
 }
 #[test]
 fn tests_of_one_host_keep_their_own_imports() {
@@ -217,9 +205,7 @@ fn tests_of_one_host_keep_their_own_imports() {
 fn paths_to_hosted_helpers_point_into_the_test_modules() {
     let mut project = Project::new(PathBuf::from("/p"));
     project.objects.insert(object("parse", Function, "fn parse() {}", &[]));
-    project
-        .objects
-        .insert(object("helper", Function, "fn helper() {}", &["parse"]));
+    project.objects.insert(object("helper", Function, "fn helper() {}", &["parse"]));
     project
         .objects
         .insert(

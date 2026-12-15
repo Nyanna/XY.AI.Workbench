@@ -18,6 +18,22 @@ pub fn conjoin<'a>(predicates: impl IntoIterator<Item = &'a str>) -> Option<Stri
         _ => Some(format!("all({})", terms.join(", "))),
     }
 }
+pub fn without_test(predicate: &str) -> Option<String> {
+    let Ok(tokens) = predicate.parse() else {
+        return Some(predicate.to_owned());
+    };
+    let mut terms = Vec::new();
+    collect_terms(tokens, &mut terms);
+    if !terms.iter().any(|term| term == "test") {
+        return Some(predicate.to_owned());
+    }
+    terms.retain(|term| term != "test");
+    match terms.as_slice() {
+        [] => None,
+        [only] => Some(only.clone()),
+        _ => Some(format!("all({})", terms.join(", "))),
+    }
+}
 fn collect_terms(tokens: TokenStream, terms: &mut Vec<String>) {
     if let Some(children) = all_children(&tokens) {
         for child in children {

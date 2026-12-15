@@ -1,12 +1,13 @@
 use std::collections::{BTreeMap, BTreeSet};
-use crate::emit::edits::{apply_edits, Source};
-use crate::emit::imports::{gate_attribute, use_block};
+use crate::emit::edits::{apply_edits, Edit, Source};
+use crate::emit::imports::{test_gate_attribute, use_block};
 use crate::emit::layout::Layout;
 use crate::emit::paths::path_edits;
 use crate::emit::visibility::{visibility_edits, Exposure};
-use crate::ir::{Object, Project};
+use crate::ir::{without_test, Object, Project};
 use crate::emit::visibility::Exposure::{Crate, Private, Public};
-use syn::parse_file;
+use syn::visit::Visit;
+use syn::{parse_file, Attribute};
 pub struct ModuleSource {
     pub text: String,
     pub public: bool,
@@ -26,6 +27,55 @@ fn exposure_of(
         Crate
     } else {
         Private
+    }
+}
+struct TestCfgEdits<'a> {
+    source: &'a Source<'a>,
+    body: &'a str,
+    edits: Vec<Edit>,
+}
+impl<'ast> Visit<'ast> for TestCfgEdits<'_> {
+    fn visit_attribute(&mut self, attr: &'ast Attribute) {
+        if !attr.path().is_ident("cfg") {
+            return;
+        }
+        let Ok(list) = attr.meta.require_list() else {
+            return;
+        };
+        let predicate = list.tokens.to_string();
+        let edit = match without_test(&predicate) {
+            Some(gate) if gate == predicate => return,
+            Some(text) => {
+                let span = list.delimiter.span();
+                Edit {
+                    start: self.source.end_of(span.open()),
+                    end: self.source.start_of(span.close()),
+                    text,
+                }
+            }
+            None => self.remove_attribute(attr),
+        };
+        self.edits.push(edit);
+    }
+}
+impl TestCfgEdits<'_> {
+    fn remove_attribute(&self, attr: &Attribute) -> Edit {
+        let mut start = self.source.start_of(attr.pound_token.span);
+        let mut end = self.source.end_of(attr.bracket_token.span.close());
+        let rest = &self.body[end..];
+        end += rest.len() - rest.trim_start_matches([' ', '\t', '\r']).len();
+        let line_start = self.body[..start].rfind('\n').map_or(0, |index| index + 1);
+        if self.body[line_start..start].trim().is_empty()
+            && self.body[end..].starts_with('\n')
+        {
+            start = line_start;
+            end += 1;
+        }
+        Edit {
+            start,
+            end,
+            text: String::new(),
+        }
     }
 }
 fn rewrite(
@@ -51,6 +101,19 @@ fn rewrite(
                 external_bindings,
             ),
         );
+    if layout.is_hosted(&object.name) {
+        let mut cfg = TestCfgEdits {
+            source: &source,
+            body: &object.body,
+            edits: Vec::new(),
+        };
+        cfg.visit_file(&file);
+        cfg.edits
+            .retain(|attr| {
+                !edits.iter().any(|edit| attr.start < edit.end && edit.start < attr.end)
+            });
+        edits.extend(cfg.edits);
+    }
     Some(Rewritten {
         text: apply_edits(&object.body, edits),
         public: exposure == Public,
@@ -106,12 +169,8 @@ pub fn test_declarations(
     let mut text = String::new();
     for name in names {
         let leaf = leaf_name(layout.module(name)?);
-        let gate = project
-            .gates
-            .get(name)
-            .map(String::as_str)
-            .filter(|gate| *gate != "test");
-        text.push_str(&gate_attribute(gate));
+        let gate = project.gates.get(name).map(String::as_str);
+        text.push_str(&test_gate_attribute(gate));
         text.push_str(
             &format!("#[path = \"{host}/{leaf}.rs\"]\npub(crate) mod {leaf};\n"),
         );
