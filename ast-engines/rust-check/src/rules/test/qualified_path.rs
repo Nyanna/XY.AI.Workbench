@@ -93,6 +93,85 @@ fn run() {
     assert_eq!(findings[0].line, 4);
 }
 #[test]
+fn shortens_associated_functions_to_their_importable_type() {
+    let project = tempdir().unwrap();
+    let source = r#"use half::{bf16, f16 as Half};
+fn run() {
+    let _ = half::f16::from_f32(0.0);
+    let _ = ::half::bf16::from_f32(0.0);
+    let _ = bf16::from_f32(0.0);
+    let _ = Half::from_f32(0.0);
+    let _ = core::primitive::f32::from_bits(0);
+    crate::f16::convert();
+}
+"#;
+    let findings = findings(source, project.path());
+    let paths = [
+        "half::f16",
+        "::half::bf16",
+        "core::primitive::f32",
+        "crate::f16::convert",
+    ];
+    assert_eq!(findings.len(), paths.len(), "{findings:#?}");
+    for (diagnostic, path) in findings.iter().zip(paths) {
+        assert!(diagnostic.message.contains(& format!("`{path}`")), "{diagnostic:?}");
+    }
+}
+#[test]
+fn shortens_ambiguous_members_to_their_importable_type() {
+    let project = tempdir().unwrap();
+    let source = r#"use crate::numeric::{self, DType, Limits};
+enum Local { F32 }
+fn run() {
+    let _ = crate::numeric::DType::F32;
+    let _ = DType::F32;
+    let _ = crate::numeric::Limits::MAX;
+    let _ = Limits::MAX;
+    let _ = numeric::MAX;
+    let _ = Local::F32;
+}
+"#;
+    let findings = findings(source, project.path());
+    let paths = [
+        "crate::numeric::DType",
+        "crate::numeric::Limits",
+        "numeric::MAX",
+        "Local::F32",
+    ];
+    assert_eq!(findings.len(), paths.len(), "{findings:#?}");
+    for (diagnostic, path) in findings.iter().zip(paths) {
+        assert!(diagnostic.message.contains(& format!("`{path}`")), "{diagnostic:?}");
+    }
+}
+#[test]
+fn explains_conflicts_between_distinct_variant_imports() {
+    let project = tempdir().unwrap();
+    let source = r#"use crate::device::{DeviceHandle, DeviceKind};
+use crate::device::DeviceClass::Gpu;
+fn run() {
+    let _ = DeviceHandle::Cpu;
+    let _ = crate::device::DeviceHandle::Cpu;
+    let _ = DeviceKind::Cpu;
+    let _ = DeviceHandle::Gpu(0);
+    let _ = DeviceHandle::Local;
+    let _ = crate::device::DeviceHandle::Local;
+}
+"#;
+    let findings = findings(source, project.path());
+    assert_eq!(findings.len(), 6, "{findings:#?}");
+    for diagnostic in &findings[..3] {
+        assert!(diagnostic.message.contains("both bind `Cpu`"), "{diagnostic:?}");
+        assert!(
+            diagnostic.message
+            .contains("Rename a variant or move the uses to separate modules")
+        );
+    }
+    assert!(findings[3].message.contains("both bind `Gpu`"));
+    for diagnostic in &findings[4..] {
+        assert!(! diagnostic.message.contains("both bind"), "{diagnostic:?}");
+    }
+}
+#[test]
 fn allows_opt_out_by_rule_name() {
     let project = tempdir().unwrap();
     let source = "fn run() { std::mem::drop(()); }";
