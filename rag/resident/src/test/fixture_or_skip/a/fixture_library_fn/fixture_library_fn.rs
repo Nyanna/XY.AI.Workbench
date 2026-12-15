@@ -6,9 +6,10 @@ use cudarc::driver::DevicePtr;
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::option::Option;
+use std::panic::catch_unwind;
 
 pub(crate) fn fixtureLibrary(bytes: &[u8]) -> Option<FixtureLibrary> {
-        let device = std::panic::catch_unwind(|| CudaDevice::new_with_stream(0))
+        let device = catch_unwind(|| CudaDevice::new_with_stream(0))
             .ok()?
             .ok()?;
         let stream = device.cuda_stream();

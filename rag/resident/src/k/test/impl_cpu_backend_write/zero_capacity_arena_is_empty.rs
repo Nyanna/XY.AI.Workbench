@@ -7,11 +7,12 @@ use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::caps_cpu::capsCpu;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use crate::a::arena_kind::ArenaKind::Workspace;
 
 #[test]
 fn zero_capacity_arena_is_empty() {
     let mut c = capsCpu();
-    c.set(ArenaKind::Workspace, 0);
+    c.set(Workspace, 0);
     let b = CpuBackend::new(c, 1).unwrap();
     assert!(
         matches!(b.allocate(ArenaKind::Workspace, 1, 1), Err(BackendErrorMemory::OutOfMemory {

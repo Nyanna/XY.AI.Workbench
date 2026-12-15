@@ -13,6 +13,7 @@ use crate::b::region_handle::RegionHandle;
 use crate::c::rounded_len::rounded_len::rounded_len;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::b::backend_error_memory::BackendErrorMemory::AllocationFailed;
 
 impl MemoryBackend for CpuBackend {
     fn allocate(
@@ -26,7 +27,7 @@ impl MemoryBackend for CpuBackend {
             .inner
             .allocators
             .allocator(arena)
-            .ok_or(BackendErrorMemory::AllocationFailed)?;
+            .ok_or(AllocationFailed)?;
         let region = allocator.allocate(len)?;
         debug_assert_eq!(region.offset() % align, 0);
         Ok(region)

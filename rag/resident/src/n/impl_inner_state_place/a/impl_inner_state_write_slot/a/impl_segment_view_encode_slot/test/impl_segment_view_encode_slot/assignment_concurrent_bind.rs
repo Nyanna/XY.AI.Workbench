@@ -12,6 +12,7 @@ use std::iter::Iterator;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn assignment_concurrent_bind() {
@@ -20,7 +21,7 @@ fn assignment_concurrent_bind() {
     let handles: Vec<_> = (0..8u32)
         .map(|t| {
             let a = Arc::clone(&a);
-            std::thread::spawn(move || {
+            spawn(move || {
                 for i in 0..8u32 {
                     let slot = SlotKernel(t * 8 + i);
                     a.bind(slot, erefSlot(u64::from(slot.0), 0)).unwrap();

@@ -18,18 +18,24 @@ use std::option::Option::None;
 use std::result::Result::Ok;
 use std::thread;
 use std::vec::Vec;
+use crate::a::device_selection::DeviceSelection::Dual;
+use crate::a::embedding_mode::EmbeddingMode::Passage;
+use crate::c::task_result::TaskResult::Embeddings;
+use crate::r::impl_resident_stats::a::op_class::OpClass::Embedding;
+use std::fs::remove_dir_all;
+use std::thread::scope;
 
 #[test]
 fn dual_finishes_parallel_embeddings() {
-    let config = core_config("core-dual", DeviceSelection::Dual);
+    let config = core_config("core-dual", Dual);
     let core = ResidentCore::open(&config).unwrap_or_else(|e| panic!("open failed: {e}"));
-    let results: Vec<_> = thread::scope(|s| {
+    let results: Vec<_> = scope(|s| {
         let handles: Vec<_> = (0..32)
             .map(|i| {
                 let core = &core;
                 s.spawn(move || {
                     let text = format!("Passage number {i} talks about topic {}.", i * 7);
-                    core.embed(vec![text], EmbeddingMode::Passage, None)
+                    core.embed(vec![text], Passage, None)
                 })
             })
             .collect();
@@ -37,7 +43,7 @@ fn dual_finishes_parallel_embeddings() {
     });
     for result in &results {
         match result {
-            Ok(TaskResult::Embeddings(rows)) => {
+            Ok(Embeddings(rows)) => {
                 assert_eq!(rows.len(), 1);
                 assert_eq!(rows[0].len(), 384);
             }
@@ -47,11 +53,11 @@ fn dual_finishes_parallel_embeddings() {
     let ops = core.stats().ops;
     let per_device: Vec<(DeviceClass, u64)> = ops
         .iter()
-        .filter(|(_, class, _)| *class == OpClass::Embedding)
+        .filter(|(_, class, _)| *class == Embedding)
         .map(|(device, _, n)| (*device, *n))
         .collect();
     let total: u64 = per_device.iter().map(|(_, n)| *n).sum();
     assert_eq!(total, 32, "one embedding operation per task: {ops:?}");
     assert!(core.shutdown().is_ok());
-    let _ = fs::remove_dir_all(&config.index_dir);
+    let _ = remove_dir_all(&config.index_dir);
 }

@@ -10,11 +10,12 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
+use cudarc::driver::result::event::create;
 
 impl StreamOwnerCuda {
     pub(crate) fn record(self: &Arc<Self>) -> Result<CuEventCuda, String> {
         self.ctx.bind_to_thread().map_err(textCuda)?;
-        let raw = drv::event::create(sys::CUevent_flags::CU_EVENT_DISABLE_TIMING)
+        let raw = create(sys::CUevent_flags::CU_EVENT_DISABLE_TIMING)
             .map_err(textCuda)?;
         let event = CuEventCuda {
             ctx: Arc::clone(&self.ctx),

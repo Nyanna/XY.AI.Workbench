@@ -20,6 +20,8 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::b::hit_resolve_error::HitResolveError::SlotOutOfRange;
+use crate::d::addr_layout::AddrLayout::Fixed;
 
 /// Converts a kernel hit into segment generation, slot and score, relative to
 /// the manifest whose table the kernel read.
@@ -46,13 +48,13 @@ pub(crate) fn locate(
             });
         }
     }
-    Err(HitResolveError::SlotOutOfRange)
+    Err(SlotOutOfRange)
 }
 
 pub(crate) fn fixed_slot(spec: &SegmentSpec, addr: u64) -> Option<SlotKernel> {
     let layout = FixedLayout::new(spec.start().0, spec.slot_stride(), spec.slot_count())
         .ok()?;
-    AddrLayout::Fixed(layout).slot_of(Addr(addr))
+    Fixed(layout).slot_of(Addr(addr))
 }
 
 pub(crate) fn variable_slot(

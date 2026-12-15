@@ -18,10 +18,11 @@ use std::ops::Index;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use crate::a::batch_limit::BatchLimit::Tasks;
 
 #[test]
 fn task_limit_joins_in_claim_order_and_reports_once() {
-    let fx = cpu_fx(BatchLimit::Tasks(3));
+    let fx = cpu_fx(Tasks(3));
     let tickets: Vec<Tk> = (1..=5).map(|i| entryLane(&fx.own, i, Some("a"), &[2])).collect();
     fx.exec_own();
     assert_eq!(fx.runner.run_ids(), vec![vec![1, 2, 3]]);

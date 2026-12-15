@@ -16,6 +16,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_subengine_
 use std::clone::Clone;
 use std::sync::Arc;
 use std::time::Instant;
+use crate::e::init_request::InitRequest::Started;
 
 #[test]
 fn loaded_encoder_capacity_is_visible_without_an_entry_to_pull() {
@@ -32,7 +33,7 @@ fn loaded_encoder_capacity_is_visible_without_an_entry_to_pull() {
     let registry = idle.registrySubengine.clone();
     let mut feed = Arc::new(idle.engine);
     assert!(!feed.has_idle_capacity(ResourceKind::Encoder));
-    let InitRequest::Started(ticket) = registry.request_init(ENC, 0, now) else {
+    let Started(ticket) = registry.request_init(ENC, 0, now) else {
         panic!("expected a load ticket");
     };
     ticket.run(now).unwrap();

@@ -14,6 +14,7 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use std::default::Default;
 use std::ops::Index;
 use std::vec::Vec;
+use crate::a::launch_mode::LaunchMode::Direct;
 
 #[test]
 fn lane_receives_same_item_and_reported_args() {
@@ -23,7 +24,7 @@ fn lane_receives_same_item_and_reported_args() {
     let item = vec![7u8; 4];
     let report = s
         .launcher
-        .launch(LaunchMode::Direct, &key_of("op"), &lane, &item)
+        .launch(Direct, &key_of("op"), &lane, &item)
         .unwrap();
     let calls = lock(&lane.calls);
     assert_eq!(calls.len(), 1);

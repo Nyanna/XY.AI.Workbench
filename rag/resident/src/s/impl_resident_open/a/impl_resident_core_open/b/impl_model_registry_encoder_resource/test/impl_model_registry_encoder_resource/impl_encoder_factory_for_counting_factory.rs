@@ -11,6 +11,7 @@ use std::result::Result::Err;
 use std::result::Result;
 use std::string::String;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl EncoderFactory for CountingFactory {
     fn build(
@@ -18,7 +19,7 @@ impl EncoderFactory for CountingFactory {
         _descriptor: &ModelDescriptor,
         class: DeviceClass,
     ) -> Result<Encoder, String> {
-        self.calls.fetch_add(1, Ordering::SeqCst);
+        self.calls.fetch_add(1, SeqCst);
         match &self.fail {
             Some(reason) => Err(reason.clone()),
             None => build_bert_encoder(&self.source, class),

@@ -32,6 +32,7 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
+use crate::e::gpu_manager_error::GpuManagerError::InvalidConfig;
 
 impl GpuManager {
     /// Validates only. Loads nothing, allocates nothing and does not call `LazyIndex::get`.
@@ -43,7 +44,7 @@ impl GpuManager {
         queue: LoadedQueue,
         cfg: GpuManagerConfig,
     ) -> Result<GpuManager, GpuManagerError> {
-        let invalid = |text: String| GpuManagerError::InvalidConfig(text);
+        let invalid = |text: String| InvalidConfig(text);
         if cfg.dim == 0 {
             return Err(invalid("dimension must be non-zero".into()));
         }

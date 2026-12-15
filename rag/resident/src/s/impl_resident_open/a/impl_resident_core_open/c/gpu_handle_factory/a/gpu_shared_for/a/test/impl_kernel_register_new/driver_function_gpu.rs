@@ -2,9 +2,10 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use cudarc::driver::sys;
 use std::string::String;
 use std::sync::Arc;
+use cudarc::driver::sys::CUfunction;
 
 pub(crate) struct DriverFunctionGpu {
         pub(crate) symbol: String,
-        pub(crate) raw: sys::CUfunction,
+        pub(crate) raw: CUfunction,
         pub(crate) _module: Arc<ModuleOwnerGpu>,
     }

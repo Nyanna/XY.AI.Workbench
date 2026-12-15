@@ -18,10 +18,13 @@ use std::clone::Clone;
 use std::ops::Index;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::launch::Launch::Pending;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn gpu_batch_is_finished_by_on_finished() {
-    let (fx, done, _) = gpu_fx(BatchLimit::Tasks(2), TestRunner::new(Launch::Pending));
+    let (fx, done, _) = gpu_fx(Tasks(2), TestRunner::new(Pending));
     let t1 = entryLane(&fx.own, 1, Some("a"), &[3]);
     let t2 = entryLane(&fx.own, 2, Some("a"), &[3]);
     fx.exec_own();
@@ -34,7 +37,7 @@ fn gpu_batch_is_finished_by_on_finished() {
     assert!(fx.runner.collects.lock().unwrap().is_empty());
     assert_eq!(fx.wakes.load(Ordering::SeqCst), 0);
     assert!(completion.poll().is_empty());
-    done.store(true, Ordering::SeqCst);
+    done.store(true, SeqCst);
     let mut finished = completion.poll();
     assert_eq!(finished.len(), 1);
     assert!(fx.res.on_finished(finished.remove(0)).is_ok());

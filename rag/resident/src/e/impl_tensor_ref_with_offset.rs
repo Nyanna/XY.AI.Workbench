@@ -9,6 +9,7 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::b::tensor_ref_error::TensorRefError::ExceedsRegion;
 
 impl TensorRef {
     pub(crate) fn with_offset(
@@ -19,12 +20,12 @@ impl TensorRef {
         let region_len = region.len();
         let end_bytes = span_bytes(&layout)
             .and_then(|span| offset_bytes.checked_add(span))
-            .ok_or(TensorRefError::ExceedsRegion {
+            .ok_or(ExceedsRegion {
                 required_end: usize::MAX,
                 region_len,
             })?;
         if end_bytes > region_len {
-            return Err(TensorRefError::ExceedsRegion {
+            return Err(ExceedsRegion {
                 required_end: end_bytes,
                 region_len,
             });

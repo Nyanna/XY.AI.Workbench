@@ -25,6 +25,9 @@ use std::mem::drop;
 use std::ops::Mul;
 use std::option::Option::None;
 use std::result::Result::Ok;
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Ram;
+use std::fs::remove_dir_all;
 
 #[test]
 fn embed_without_target_yields_a_unit_vector() {
@@ -33,7 +36,7 @@ fn embed_without_target_yields_a_unit_vector() {
         .enqueue(embed_task(&["Hallo"], None), TaskParams::default())
         .unwrap();
     let output = wait_output(task);
-    let Ok(StepOutput::Ram(RamData::Floats(vector))) = &output else {
+    let Ok(Ram(Floats(vector))) = &output else {
         panic!("embedding must succeed: {output:?}");
     };
     assert_eq!(vector.len(), 384);
@@ -47,5 +50,5 @@ fn embed_without_target_yields_a_unit_vector() {
     assert!(engine.shutdown().is_ok());
     drop(engine);
     drop(store);
-    let _ = fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

@@ -18,6 +18,8 @@ use std::panic::catch_unwind;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::time::Instant;
+use crate::a::launch::Launch::Finished;
+use crate::a::launch::Launch::Pending;
 
 impl<M, P> GpuLaneResource<M, P>
 where
@@ -41,11 +43,11 @@ where
                 drop(batch);
                 self.abandon(slot, lane, claims, lease);
             }
-            Ok(Launch::Finished) => {
+            Ok(Finished) => {
                 drop(batch);
                 self.conclude(slot, lane, claims, lease, entries, start);
             }
-            Ok(Launch::Pending) => {
+            Ok(Pending) => {
                 self.park(slot, lane, batch, claims, lease, entries, start);
             }
         }

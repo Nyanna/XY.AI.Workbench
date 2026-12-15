@@ -14,13 +14,15 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::atomic::Ordering;
+use crate::d::scope::Scope::All;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn unregister_shuts_backend_down() {
     let (factory, controller) = registered(&["a"]);
-    controller.ensure(&idResidency("a"), &Scope::All).unwrap();
+    controller.ensure(&idResidency("a"), &All).unwrap();
     let backend = factory.backend(&idResidency("a"));
-    backend.shutdown_count.store(5, Ordering::SeqCst);
+    backend.shutdown_count.store(5, SeqCst);
     assert_eq!(controller.unregister(& idResidency("a")), Ok(5));
     assert_eq!(backend.shutdown_calls.load(Ordering::SeqCst), 1);
     assert_eq!(controller.registered_count(), 0);

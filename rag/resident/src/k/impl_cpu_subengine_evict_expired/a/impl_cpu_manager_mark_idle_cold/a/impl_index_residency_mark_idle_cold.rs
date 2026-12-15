@@ -13,6 +13,7 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::time::Instant;
 use std::vec::Vec;
+use crate::a::advice::Advice::Cold;
 
 impl IndexResidency {
     /// Marks tracked ranges idle for at least `idle_after` as cold and stops tracking them.
@@ -39,7 +40,7 @@ impl IndexResidency {
                 start: offset,
                 end: offset.saturating_add(len),
             };
-            if let Err(err) = advise(advisor.as_ref(), Advice::Cold, range) {
+            if let Err(err) = advise(advisor.as_ref(), Cold, range) {
                 warn!("cold advice for [{offset}, +{len}) failed: {err}");
             }
         }

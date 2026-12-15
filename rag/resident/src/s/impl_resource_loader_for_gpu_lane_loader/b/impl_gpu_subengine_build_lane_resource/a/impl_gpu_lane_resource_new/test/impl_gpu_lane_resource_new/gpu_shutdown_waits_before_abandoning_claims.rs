@@ -18,10 +18,13 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_bu
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
 use std::thread;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::launch::Launch::Pending;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn gpu_shutdown_waits_before_abandoning_claims() {
-    let (fx, done, _) = gpu_fx(BatchLimit::Tasks(1), TestRunner::new(Launch::Pending));
+    let (fx, done, _) = gpu_fx(Tasks(1), TestRunner::new(Pending));
     let ticket = entryLane(&fx.own, 1, Some("a"), &[]);
     fx.exec_own();
     let completion = fx.completion.as_ref().unwrap();
@@ -37,7 +40,7 @@ fn gpu_shutdown_waits_before_abandoning_claims() {
         assert_eq!(ticket.state(), StateQueue::Running);
         assert_eq!(fx.res.idle_lanes(), 0);
         assert!(!shutdown.is_finished());
-        done.store(true, Ordering::SeqCst);
+        done.store(true, SeqCst);
         shutdown.join().unwrap();
     });
     assert_eq!(ticket.state(), StateQueue::Abandoned);

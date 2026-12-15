@@ -38,13 +38,16 @@ use std::sync::Mutex;
 use std::sync::atomic::Ordering;
 use std::thread;
 use std::vec::Vec;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::launch::Launch::Finished;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn shutdown_finishes_only_the_current_cpu_batch() {
-    let mut runner = TestRunner::new(Launch::Finished);
+    let mut runner = TestRunner::new(Finished);
     runner.gated = [1].into();
     let fx = buildLane(
-        BatchLimit::Tasks(1),
+        Tasks(1),
         vec![cpu_laneLane(LaneKind::Query)],
         runner,
         false,
@@ -71,10 +74,10 @@ fn shutdown_finishes_only_the_current_cpu_batch() {
             }),
         )
         .unwrap();
-    wait_untilLane(|| fx.runner.entered.load(Ordering::SeqCst) == 1);
+    wait_untilLane(|| fx.runner.entered.load(SeqCst) == 1);
     thread::scope(|scope| {
         let shutdown = scope.spawn(|| pool.stop());
-        wait_untilLane(|| pool.shared.stop.load(Ordering::SeqCst));
+        wait_untilLane(|| pool.shared.stop.load(SeqCst));
         assert_eq!(first.state(), StateQueue::Running);
         assert_eq!(second.state(), StateQueue::Pending);
         fx.runner.gate.open();

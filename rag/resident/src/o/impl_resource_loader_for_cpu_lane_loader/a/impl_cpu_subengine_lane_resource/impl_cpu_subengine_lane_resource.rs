@@ -20,6 +20,10 @@ use std::result::Result::Err;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::c::cpu_error::CpuError::InvalidConfig;
+use crate::c::cpu_error::CpuError::Lane;
 
 impl CpuSubengine {
     /// Builds the lane resource. Lanes are created on demand and dropped after `ram_ttl` unused.
@@ -32,26 +36,26 @@ impl CpuSubengine {
         P: BatchPayload,
         M: BatchMeta + HasResourceRequirements + Send + Sync + 'static,
     {
-        if cfg.device != DeviceHandle::Cpu {
+        if cfg.device != Cpu {
             return Err(
-                CpuError::InvalidConfig(
+                InvalidConfig(
                     format!("lane resource device is {}, expected the CPU", cfg.device),
                 ),
             );
         }
         if cfg.completion.is_some() {
             return Err(
-                CpuError::InvalidConfig(
+                InvalidConfig(
                     "a cpu lane resource runs its batches synchronously and takes no completion tracker"
                         .to_string(),
                 ),
             );
         }
         let lanes = LanePool::new(
-            LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
+            LaneConfig::preset(Query, Cpu),
             self.ram_ttl,
         );
         CpuLaneResource::new(cfg, lanes, Arc::clone(&self.active_workers), runner)
-            .map_err(CpuError::Lane)
+            .map_err(Lane)
     }
 }

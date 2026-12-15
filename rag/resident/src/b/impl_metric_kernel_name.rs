@@ -1,12 +1,14 @@
 use crate::a::kernel_score_dot::KERNEL_SCORE_DOT;
 use crate::a::kernel_score_negl2::KERNEL_SCORE_NEGL2;
 use crate::a::metric::Metric;
+use crate::a::metric::Metric::Dot;
+use crate::a::metric::Metric::NegL2Sq;
 
 impl Metric {
     pub(crate) fn kernel_name(self) -> &'static str {
         match self {
-            Metric::Dot => KERNEL_SCORE_DOT,
-            Metric::NegL2Sq => KERNEL_SCORE_NEGL2,
+            Dot => KERNEL_SCORE_DOT,
+            NegL2Sq => KERNEL_SCORE_NEGL2,
         }
     }
 }

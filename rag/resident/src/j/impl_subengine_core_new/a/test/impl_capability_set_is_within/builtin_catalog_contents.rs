@@ -14,19 +14,21 @@ use crate::c::operands::operands;
 use crate::c::scoring_fn::scoring;
 use crate::c::thread_count::thread_count;
 use crate::c::tile_size::tile_size;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::Gpu;
 
 #[test]
 fn builtin_catalog_contents() {
-    let cpu = builtin_catalog(DeviceKind::Cpu);
+    let cpu = builtin_catalog(Cpu);
     assert!(has(& cpu, crate::c::operands::operands(), crate::c::fp32::fp32()));
     assert!(has(& cpu, crate::c::operands::operands(), crate::c::fp16_storage_fp32_compute::fp16_storage_fp32_compute()));
     assert!(has(& cpu, crate::c::scoring_fn::scoring(), crate::c::fp32::fp32()));
     assert!(has(& cpu, crate::c::scoring_fn::scoring(), crate::c::int8::int8()));
     assert!(has(& cpu, crate::c::scoring_fn::scoring(), crate::c::int8_vnni::int8_vnni()));
     assert_eq!(cpu, cpu_reference());
-    let gpu = builtin_catalog(DeviceKind::Gpu);
+    let gpu = builtin_catalog(Gpu);
     assert_eq!(gpu, gpu_reference());
-    for axis in [crate::c::batch_size_capability::batch_sizeCapability(), crate::c::tile_size::tile_size(), crate::c::thread_count::thread_count()] {
+    for axis in [batch_sizeCapability(), tile_size(), thread_count()] {
         assert!(cpu.values(& axis).is_none());
         assert!(gpu.values(& axis).is_none());
     }

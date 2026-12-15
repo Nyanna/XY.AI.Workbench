@@ -1,3 +1,4 @@
 use crate::b::similarity_error::SimilarityError;
+use std::error::Error;
 
-impl std::error::Error for SimilarityError {}
+impl Error for SimilarityError {}

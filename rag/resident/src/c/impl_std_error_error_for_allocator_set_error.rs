@@ -1,3 +1,4 @@
 use crate::b::allocator_set_error::AllocatorSetError;
+use std::error::Error;
 
-impl std::error::Error for AllocatorSetError {}
+impl Error for AllocatorSetError {}

@@ -9,6 +9,7 @@ use std::option::Option::Some;
 use std::sync::Arc;
 use std::thread;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_stop() {
@@ -16,7 +17,7 @@ fn concurrent_stop() {
     let hs: Vec<_> = (0..4)
         .map(|_| {
             let p = Arc::clone(&p);
-            thread::spawn(move || p.stop())
+            spawn(move || p.stop())
         })
         .collect();
     for h in hs {

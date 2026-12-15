@@ -16,6 +16,8 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use crate::a::resource_state::ResourceState::Uninitialized;
+use crate::b::lifecycle_error::LifecycleError::AlreadyRegistered;
 
 impl<H: Send + Sync + 'static> ResourceRegistry<H> {
     /// Registers an enabled resource in state Uninitialized (nothing is loaded).
@@ -27,7 +29,7 @@ impl<H: Send + Sync + 'static> ResourceRegistry<H> {
     ) -> Result<(), LifecycleError> {
         let mut resources = self.resources.lock();
         if resources.contains_key(&key) {
-            return Err(LifecycleError::AlreadyRegistered(key));
+            return Err(AlreadyRegistered(key));
         }
         let resource = Arc::new(Resource {
             key: key.clone(),
@@ -36,7 +38,7 @@ impl<H: Send + Sync + 'static> ResourceRegistry<H> {
             loader,
             inner: Mutex::new(InnerResource {
                 enabled: true,
-                state: ResourceState::Uninitialized,
+                state: Uninitialized,
                 handle: None,
                 backoff_until: None,
                 last_used: None,

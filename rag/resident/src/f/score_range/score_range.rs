@@ -14,6 +14,7 @@ use crate::f::score_range::c::run_chunks::run_chunks::run_chunks;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::time::Duration;
+use crate::d::chunk_error::ChunkError::Score;
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn score_range<S: TileScorer>(
@@ -31,7 +32,7 @@ pub(crate) fn score_range<S: TileScorer>(
     run_chunks(sizer, range, budget, class, gate, |tile| {
         let scores = scorer
             .score_tile(batch, segment, tile)
-            .map_err(ChunkError::Score)?;
+            .map_err(Score)?;
         rs.add_range(src, segment, tile, &scores)?;
         Ok(())
     })

@@ -16,18 +16,19 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl ResidencyBackend for MockBackendResidency {
     fn ensure(&self, _scope: &Scope) -> Result<EnsureSummary, String> {
-        self.ensure_calls.fetch_add(1, Ordering::SeqCst);
-        if self.panic_in_ensure.swap(false, Ordering::SeqCst) {
+        self.ensure_calls.fetch_add(1, SeqCst);
+        if self.panic_in_ensure.swap(false, SeqCst) {
             panic!("backend ensure panic");
         }
         if let Some((entered, release)) = lock(&self.block).take() {
             entered.send(()).unwrap();
             release.recv().unwrap();
         }
-        if self.fail_ensure.load(Ordering::SeqCst) {
+        if self.fail_ensure.load(SeqCst) {
             return Err("ensure failed".to_string());
         }
         let mut resident = lock(&self.resident);
@@ -47,25 +48,25 @@ impl ResidencyBackend for MockBackendResidency {
     }
 
     fn pending(&self) -> bool {
-        self.pending.load(Ordering::SeqCst)
+        self.pending.load(SeqCst)
     }
 
     fn reconcile(&self) -> Result<Option<ReconcileSummary>, String> {
-        self.reconcile_calls.fetch_add(1, Ordering::SeqCst);
+        self.reconcile_calls.fetch_add(1, SeqCst);
         lock(&self.reconcile_result)
             .clone()
             .unwrap_or(Ok(Some(ReconcileSummary::default())))
     }
 
     fn run_gap(&self) -> usize {
-        self.gap_units.load(Ordering::SeqCst)
+        self.gap_units.load(SeqCst)
     }
 
     fn shutdown(&self) -> Result<usize, String> {
-        self.shutdown_calls.fetch_add(1, Ordering::SeqCst);
-        if self.fail_shutdown.load(Ordering::SeqCst) {
+        self.shutdown_calls.fetch_add(1, SeqCst);
+        if self.fail_shutdown.load(SeqCst) {
             return Err("shutdown failed".to_string());
         }
-        Ok(self.shutdown_count.load(Ordering::SeqCst))
+        Ok(self.shutdown_count.load(SeqCst))
     }
 }

@@ -15,6 +15,8 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_fact
 use std::iter::Iterator;
 use std::string::String;
 use std::vec::Vec;
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Passage;
+use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::Prefix;
 
 #[test]
 fn batches_cover_every_input_index_exactly_once() {
@@ -23,9 +25,9 @@ fn batches_cover_every_input_index_exactly_once() {
     let ids = encode_texts(
             &t,
             &identity(),
-            &EncodingSchema::Prefix,
+            &Prefix,
             &texts,
-            EmbedMode::Passage,
+            Passage,
         )
         .unwrap();
     let cfg = BatchConfig {
@@ -36,9 +38,9 @@ fn batches_cover_every_input_index_exactly_once() {
     let batches = encode_and_batch(
             &t,
             &identity(),
-            &EncodingSchema::Prefix,
+            &Prefix,
             &texts,
-            EmbedMode::Passage,
+            Passage,
             &cfg,
         )
         .unwrap();

@@ -42,6 +42,12 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 use std::time::Instant;
+use crate::a::operation_kind::OperationKind::Tokenization;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
+use crate::a::task_error::TaskError::Failed;
+use crate::a::task_state::TaskState::Completed;
+use crate::c::plan_error::PlanError::MissingPlanningCapability;
+use std::thread::sleep;
 
 /// Without a sub-engine the engine starts, but nothing can plan the first step: the task fails
 /// with a plan error before any chain is built, so no write plan is registered.
@@ -67,14 +73,14 @@ fn engine_starts_with_resident_parts_and_without_sub_engine() {
         .enqueue(embed_task(&["a"], Some(write_request(1))), TaskParams::default())
         .unwrap();
     let deadline = Instant::now() + Duration::from_secs(10);
-    while task.state() != TaskState::Completed && Instant::now() < deadline {
-        thread::sleep(Duration::from_millis(5));
+    while task.state() != Completed && Instant::now() < deadline {
+        sleep(Duration::from_millis(5));
     }
-    let expected = PlanError::MissingPlanningCapability {
-        kind: OperationKind::Tokenization,
-        resource: ResourceKind::Tokenizer,
+    let expected = MissingPlanningCapability {
+        kind: Tokenization,
+        resource: Tokenizer,
     };
-    let Some(Err(TaskError::Failed(error))) = task.result() else {
+    let Some(Err(Failed(error))) = task.result() else {
         panic!("task must fail with a plan error, state {:?}", task.state());
     };
     assert_eq!(error, & ResidentTaskError::Plan(expected.to_string()));

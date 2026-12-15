@@ -24,6 +24,12 @@ use std::result::Result;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
+use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Index;
+use crate::a::resource_kind::ResourceKind::Scorer;
+use crate::b::subengine_error::SubengineError::LaneCreation;
+use crate::b::subengine_error::SubengineError::LaneWithoutStream;
 
 impl SubengineCore {
     pub(crate) fn activate_inner(&self) -> Result<(), SubengineError> {
@@ -32,7 +38,7 @@ impl SubengineCore {
             self.drain_pending();
             return Ok(());
         }
-        let gpu = self.cfg.device.kind() == DeviceKind::Gpu;
+        let gpu = self.cfg.device.kind() == Gpu;
         let mut lanes: Vec<(LaneKind, SharedLane)> = Vec::with_capacity(
             self.cfg.lanes.len(),
         );
@@ -40,12 +46,12 @@ impl SubengineCore {
             let lane = self
                 .lane_factory
                 .create(cfg)
-                .map_err(|reason| SubengineError::LaneCreation {
+                .map_err(|reason| LaneCreation {
                     kind: cfg.kind,
                     reason,
                 })?;
             if lane.kind() != cfg.kind || lane.device() != cfg.device {
-                return Err(SubengineError::LaneCreation {
+                return Err(LaneCreation {
                     kind: cfg.kind,
                     reason: format!(
                         "factory returned lane {:?} on {} instead", lane.kind(), lane
@@ -54,7 +60,7 @@ impl SubengineCore {
                 });
             }
             if gpu && lane.stream().is_none() {
-                return Err(SubengineError::LaneWithoutStream {
+                return Err(LaneWithoutStream {
                     kind: cfg.kind,
                 });
             }
@@ -65,13 +71,13 @@ impl SubengineCore {
             st.lanes = lanes;
             st.active = true;
             for (model, _) in &st.encoders {
-                self.register(&st, ResourceKind::Encoder, Some(model), None);
+                self.register(&st, Encoder, Some(model), None);
             }
             if st.scorer {
-                self.register(&st, ResourceKind::Scorer, None, None);
+                self.register(&st, Scorer, None, None);
             }
             for seg in &st.segments {
-                self.register(&st, ResourceKind::Index, None, Some(&seg.index));
+                self.register(&st, Index, None, Some(&seg.index));
             }
         }
         self.drain_pending();

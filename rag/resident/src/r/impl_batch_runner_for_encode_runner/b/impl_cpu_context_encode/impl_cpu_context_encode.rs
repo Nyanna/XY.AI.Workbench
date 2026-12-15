@@ -15,6 +15,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::time::Instant;
+use crate::a::encoder_error::EncoderError::Processing;
 
 impl<'a> CpuContext<'a> {
     /// Loads the encoder if needed, encodes and returns once the output region is written.
@@ -41,7 +42,7 @@ impl<'a> CpuContext<'a> {
                 Err(_) => {
                     Err(
                         CpuError::Encoder(
-                            EncoderError::Processing(
+                            Processing(
                                 "encoder result channel closed".to_string(),
                             ),
                         ),

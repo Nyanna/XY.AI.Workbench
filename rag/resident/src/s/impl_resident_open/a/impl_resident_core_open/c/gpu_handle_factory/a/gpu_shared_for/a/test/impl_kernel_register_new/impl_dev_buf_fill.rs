@@ -2,10 +2,11 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use cudarc::driver::result as drv;
 use cudarc::driver::result;
 use std::marker::Copy;
+use cudarc::driver::result::memcpy_htod_sync;
 
 impl DevBuf {
     pub(crate) fn fill<T: Copy>(&self, data: &[T]) {
             self.ctx.bind_to_thread().unwrap();
-            unsafe { drv::memcpy_htod_sync(self.ptr, data) }.unwrap();
+            unsafe { memcpy_htod_sync(self.ptr, data) }.unwrap();
         }
 }

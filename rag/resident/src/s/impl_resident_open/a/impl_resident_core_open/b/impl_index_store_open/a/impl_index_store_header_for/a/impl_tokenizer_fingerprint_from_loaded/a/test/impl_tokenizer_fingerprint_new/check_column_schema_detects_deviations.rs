@@ -11,6 +11,7 @@ use std::ops::Fn;
 use std::result::Result::Err;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::b::format_error::FormatError::ColumnSchemaMismatch;
 
 #[test]
 fn check_column_schema_detects_deviations() {
@@ -31,7 +32,7 @@ fn check_column_schema_detects_deviations() {
     ];
     for found in &cases {
         match check_column_schema(found, 4) {
-            Err(FormatError::ColumnSchemaMismatch { expected, found: text }) => {
+            Err(ColumnSchemaMismatch { expected, found: text }) => {
                 assert!(expected.contains("entry_id: UInt64, nullable=false"));
                 assert!(expected.contains("size=4"));
                 assert_ne!(expected, text);

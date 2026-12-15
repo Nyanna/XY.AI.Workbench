@@ -41,13 +41,17 @@ use std::clone::Clone;
 use std::fs;
 use std::option::Option::None;
 use std::result::Result::Ok;
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
+use std::fs::remove_dir_all;
 
 #[test]
 fn host_rows_are_written_into_the_index_store() {
     let rig = index_rigIndexRig("gpu-index-host");
     let (id, meta) = chunk_meta_for(4);
     let row = basis_vector(384, 5);
-    let input = ChainInput::Data(StepOutput::Ram(RamData::Floats(row.clone())));
+    let input = Data(Ram(Floats(row.clone())));
     let (step, task) = rig.write_step(TaskId(3), &[(id, meta.clone())], input);
     let (_backend, mut lane) = gpu_laneGpuLane();
 
@@ -63,5 +67,5 @@ fn host_rows_are_written_into_the_index_store() {
         rig.runner.closer.counters.snapshot().ops,
         vec![(DeviceClass::Gpu(0), OpClass::IndexWrite, 1)]
     );
-    let _ = fs::remove_dir_all(&rig.dir);
+    let _ = remove_dir_all(&rig.dir);
 }

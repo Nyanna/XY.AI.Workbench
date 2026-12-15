@@ -5,6 +5,7 @@ use crate::b::region_handle::RegionHandle;
 use std::ptr;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::ptr::copy_nonoverlapping;
 
 impl GpuBackendGpu {
     pub(crate) fn mapped_write(
@@ -15,7 +16,7 @@ impl GpuBackendGpu {
     ) -> Result<(), BackendErrorMemory> {
         let (_guard, dst) = self.mapped_span(region, offset, src.len())?;
         if !src.is_empty() {
-            unsafe { ptr::copy_nonoverlapping(src.as_ptr(), dst, src.len()) };
+            unsafe { copy_nonoverlapping(src.as_ptr(), dst, src.len()) };
         }
         Ok(())
     }

@@ -18,13 +18,15 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_bu
 use std::clone::Clone;
 use std::ops::Index;
 use std::option::Option::Some;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::launch::Launch::Pending;
 
 #[test]
 fn pending_on_lane_without_stream_collects_with_error() {
     let fx = buildLane(
-        BatchLimit::Tasks(1),
+        Tasks(1),
         vec![cpu_laneLane(LaneKind::Query)],
-        TestRunner::new(Launch::Pending),
+        TestRunner::new(Pending),
         true,
     );
     let t = entryLane(&fx.own, 1, Some("a"), &[]);

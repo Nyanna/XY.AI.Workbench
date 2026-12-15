@@ -18,6 +18,8 @@ use std::clone::Clone;
 use std::default::Default;
 use std::option::Option::Some;
 use std::sync::Arc;
+use crate::h::impl_calibration_store_resolve::a::missing_policy::MissingPolicy::ExplicitCalibrate;
+use crate::h::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration::Stale;
 
 #[test]
 fn stale_with_running_job_returns_no_second_future() {
@@ -35,8 +37,8 @@ fn stale_with_running_job_returns_no_second_future() {
     );
     let first = s.request_calibration(slow.clone()).unwrap().expect("started");
     assert!(s.request_calibration(slow.clone()).unwrap().is_none());
-    let ResolutionCalibration::Stale { recalibration, .. } = s
-        .resolve(&slow, MissingPolicy::ExplicitCalibrate) else {
+    let Stale { recalibration, .. } = s
+        .resolve(&slow, ExplicitCalibrate) else {
         panic!("expected stale");
     };
     assert!(recalibration.is_none());

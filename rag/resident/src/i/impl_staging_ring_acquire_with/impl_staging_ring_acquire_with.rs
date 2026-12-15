@@ -17,6 +17,11 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::a::slot_state::SlotState::Free;
+use crate::a::slot_state::SlotState::InFlight;
+use crate::a::slot_state::SlotState::Occupied;
+use crate::d::staging_error::StagingError::Exhausted;
+use crate::d::staging_error::StagingError::Transfer;
 
 impl StagingRing {
     pub(crate) fn acquire_with(&self, wait_for_release: bool) -> Result<SlotId, StagingError> {
@@ -25,8 +30,8 @@ impl StagingRing {
             guard.reclaim();
             let n = guard.slots.len();
             let candidate = (guard.last + 1) % n;
-            if guard.slots[candidate].state == SlotState::Free {
-                guard.slots[candidate].state = SlotState::Occupied;
+            if guard.slots[candidate].state == Free {
+                guard.slots[candidate].state = Occupied;
                 guard.last = candidate;
                 return Ok(SlotId(candidate));
             }
@@ -36,7 +41,7 @@ impl StagingRing {
                     guard = self.changed.wait(guard).unwrap_or_else(|p| p.into_inner());
                     continue;
                 }
-                None => return Err(StagingError::Exhausted),
+                None => return Err(Exhausted),
             };
             drop(guard);
             let result = event.wait();
@@ -44,14 +49,14 @@ impl StagingRing {
             match result {
                 Ok(()) => {
                     let s = &mut guard.slots[idx];
-                    if s.state == SlotState::InFlight && s.seq == seq {
-                        s.state = SlotState::Free;
+                    if s.state == InFlight && s.seq == seq {
+                        s.state = Free;
                         s.event = None;
                     }
                 }
                 Err(cause) => {
                     return Err(
-                        StagingError::Transfer(TransferError {
+                        Transfer(TransferError {
                             direction: TransferDirection::H2D,
                             cause,
                         }),

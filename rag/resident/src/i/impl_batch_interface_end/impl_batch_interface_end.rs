@@ -13,16 +13,18 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::b::batch_error_kernel::BatchErrorKernel::Busy;
+use crate::b::batch_error_kernel::BatchErrorKernel::UnknownBatch;
 
 impl<E: BatchExecutor> BatchInterface<E> {
     pub(crate) fn end(&self, id: BatchId) -> Result<Vec<UsedRange>, BatchErrorKernel> {
         let mut map = self.lock();
         match map.get(&id) {
-            None => return Err(BatchErrorKernel::UnknownBatch(id)),
-            Some(state) if state.running => return Err(BatchErrorKernel::Busy),
+            None => return Err(UnknownBatch(id)),
+            Some(state) if state.running => return Err(Busy),
             Some(_) => {}
         }
-        let state = map.remove(&id).ok_or(BatchErrorKernel::UnknownBatch(id))?;
+        let state = map.remove(&id).ok_or(UnknownBatch(id))?;
         Ok(state
             .ranges
             .iter()

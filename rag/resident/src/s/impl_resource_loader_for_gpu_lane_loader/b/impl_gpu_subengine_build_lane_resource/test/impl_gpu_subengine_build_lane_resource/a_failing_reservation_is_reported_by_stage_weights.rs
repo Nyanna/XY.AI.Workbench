@@ -12,13 +12,14 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_bu
 use std::ops::DerefMut;
 use std::option::Option::Some;
 use std::result::Result::Err;
+use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn a_failing_reservation_is_reported_by_stage_weights() {
     let dir = TestDirVram::new();
     let file = small_file(&dir);
     let backend = MockBackendFixture::single();
-    *lock(&backend.fail_reserve) = Some(ArenaKind::Weights);
+    *lock(&backend.fail_reserve) = Some(Weights);
     let vram = managerVram(&backend);
     assert!(matches!(vram.stage_weights(& file, & allVram), Err(GpuError::Backend(_))));
     assert_eq!(vram.weights_used(), 0);

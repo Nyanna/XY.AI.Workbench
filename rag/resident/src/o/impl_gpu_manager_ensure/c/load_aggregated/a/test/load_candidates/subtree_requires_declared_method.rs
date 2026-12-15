@@ -11,11 +11,13 @@ use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::t
 use std::default::Default;
 use std::option::Option::None;
 use std::result::Result::Err;
+use crate::a::access_method::AccessMethod::Range;
+use crate::d::scope::Scope::Subtree;
 
 #[test]
 fn subtree_requires_declared_method() {
-    let index = FakeIndexScope::new(&[AccessMethod::Range]);
+    let index = FakeIndexScope::new(&[Range]);
     let out = ScopeResolverRegistry::default()
-        .resolve(&Scope::Subtree { root: 1 }, &ctx(&index, None));
+        .resolve(&Subtree { root: 1 }, &ctx(&index, None));
     assert_eq!(out, Err(unsupported_err("subtree")));
 }

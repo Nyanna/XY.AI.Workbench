@@ -16,7 +16,7 @@ impl FixtureMax {
                 range
                     .clone()
                     .map(|i| {
-                        crate::c::max_sim::max_sim(q, &self.slots[i as usize], DIMMax).unwrap()
+                        max_sim(q, &self.slots[i as usize], DIMMax).unwrap()
                     })
                     .collect()
             })

@@ -10,6 +10,7 @@ use std::option::Option;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use crate::b::arena_bytes::ArenaBytes::Ordinary;
 
 impl IndexArenaSource for MemSource {
     fn advice_target(&self) -> Option<Arc<dyn AdviceTarget>> {
@@ -22,6 +23,6 @@ impl IndexArenaSource for MemSource {
 
     fn range_bytes(&self, range: &IndexByteRange) -> Result<ArenaBytes<'_>, IndexError> {
         let start = range.offset as usize;
-        Ok(ArenaBytes::Ordinary(&self.blob[start..start + range.len as usize]))
+        Ok(Ordinary(&self.blob[start..start + range.len as usize]))
     }
 }

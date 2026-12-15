@@ -5,9 +5,10 @@ use crate::a::stamp_counter::StampCounter;
 use crate::a::stamp_error::StampError;
 use std::result::Result;
 use std::string::ToString;
+use crate::b::index_error::IndexError::Backend;
 
 impl ReferenceIndex {
     pub(crate) fn next_stamp(&self) -> Result<Stamp, IndexError> {
-        self.counter.next().map_err(|e| IndexError::Backend(e.to_string()))
+        self.counter.next().map_err(|e| Backend(e.to_string()))
     }
 }

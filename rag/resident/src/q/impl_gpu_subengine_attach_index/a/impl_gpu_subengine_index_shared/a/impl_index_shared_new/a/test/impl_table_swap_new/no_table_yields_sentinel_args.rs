@@ -10,6 +10,7 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::key_of::key_of;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::setup_launch::setupLaunch;
 use std::default::Default;
+use crate::a::launch_mode::LaunchMode::Direct;
 
 #[test]
 fn no_table_yields_sentinel_args() {
@@ -17,7 +18,7 @@ fn no_table_yields_sentinel_args() {
     let lane = RecordingLane::default();
     let report = s
         .launcher
-        .launch(LaunchMode::Direct, &key_of("op"), &lane, &vec![])
+        .launch(Direct, &key_of("op"), &lane, &vec![])
         .unwrap();
     assert_eq!(report.args, LaunchArgs { root : ROOT_SENTINEL, epoch : 0 });
     assert_eq!(s.launcher.current_args().unwrap(), report.args);

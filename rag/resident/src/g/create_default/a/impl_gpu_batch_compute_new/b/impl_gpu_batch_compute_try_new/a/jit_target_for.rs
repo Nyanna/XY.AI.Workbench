@@ -6,11 +6,12 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
+use crate::b::target_env_error::TargetEnvError::UnsupportedCapability;
 
 /// Validates a detected CC and returns the JIT arch string for it.
 pub(crate) fn jit_target_for(detected: ComputeCapability) -> Result<String, TargetEnvError> {
     if detected < MIN_ACQUIRE_CC {
-        Err(TargetEnvError::UnsupportedCapability(detected))
+        Err(UnsupportedCapability(detected))
     } else {
         Ok(detected.jit_arch())
     }

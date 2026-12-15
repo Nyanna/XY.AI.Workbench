@@ -13,11 +13,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::mem::drop;
 use std::ops::Index;
 use std::sync::atomic::Ordering;
+use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::notify_mode::NotifyMode::Immediate;
 
 #[test]
 fn immediate_stream_notification_is_not_lost() {
     let (gc, count) = tracker();
-    let (stream, _) = notify_stream(NotifyMode::Immediate);
+    let (stream, _) = notify_stream(Immediate);
     let (event, _ctl) = Event::mock();
     drop(gc.submit(lane_with(stream), event, 2));
     assert_eq!(count.load(Ordering::SeqCst), 1);

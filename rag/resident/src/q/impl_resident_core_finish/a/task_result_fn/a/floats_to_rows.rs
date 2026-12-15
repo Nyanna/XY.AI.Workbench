@@ -5,6 +5,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::b::resident_task_error::ResidentTaskError::Contract;
 
 /// Splits row-major floats into rows of `dim` values.
 pub(crate) fn floats_to_rows(
@@ -12,11 +13,11 @@ pub(crate) fn floats_to_rows(
     dim: usize,
 ) -> Result<Vec<Vec<f32>>, ResidentTaskError> {
     if dim == 0 {
-        return Err(ResidentTaskError::Contract("row dimension is zero".into()));
+        return Err(Contract("row dimension is zero".into()));
     }
     if floats.len() % dim != 0 {
         return Err(
-            ResidentTaskError::Contract(
+            Contract(
                 format!("{} floats are not a whole number of rows of {dim}", floats.len()),
             ),
         );

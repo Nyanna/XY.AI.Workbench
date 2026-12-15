@@ -7,8 +7,9 @@ use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::vec::Vec;
+use std::collections::BTreeSet;
 
-pub(crate) fn sort_values(set: &std::collections::BTreeSet<ValueCapability>) -> Vec<ValueCapability> {
+pub(crate) fn sort_values(set: &BTreeSet<ValueCapability>) -> Vec<ValueCapability> {
     let mut numeric: Vec<(u64, ValueCapability)> = Vec::new();
     let mut other: Vec<ValueCapability> = Vec::new();
     for v in set {

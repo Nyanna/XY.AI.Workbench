@@ -24,6 +24,10 @@ use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 use std::time::Instant;
+use crate::c::slot_error::SlotError::SlotOutOfRange;
+use crate::c::slot_error::SlotError::ValueCountMismatch;
+use crate::d::write_error::WriteError::Slot;
+use std::sync::atomic::Ordering::Relaxed;
 
 impl SegmentWriter {
     /// Slots below `used_slots` are never handed out; `next_write_no` (>= 1) is the next write number.
@@ -37,7 +41,7 @@ impl SegmentWriter {
         let count = view.slot_count();
         if used_slots > count {
             return Err(
-                WriteError::Slot(SlotError::SlotOutOfRange {
+                Slot(SlotOutOfRange {
                     slot: used_slots,
                     count,
                 }),
@@ -45,7 +49,7 @@ impl SegmentWriter {
         }
         if states.slot_count() != count {
             return Err(
-                WriteError::Slot(SlotError::SlotOutOfRange {
+                Slot(SlotOutOfRange {
                     slot: states.slot_count(),
                     count,
                 }),
@@ -53,7 +57,7 @@ impl SegmentWriter {
         }
         if assignment.slot_count() != count {
             return Err(
-                WriteError::Slot(SlotError::SlotOutOfRange {
+                Slot(SlotOutOfRange {
                     slot: assignment.slot_count(),
                     count,
                 }),
@@ -61,14 +65,14 @@ impl SegmentWriter {
         }
         if next_write_no == 0 {
             return Err(
-                WriteError::Slot(SlotError::ValueCountMismatch {
+                Slot(ValueCountMismatch {
                     expected: 1,
                     got: 0,
                 }),
             );
         }
         Ok(SegmentWriter {
-            id: NEXT_WRITER_ID.fetch_add(1, Ordering::Relaxed),
+            id: NEXT_WRITER_ID.fetch_add(1, Relaxed),
             view,
             state: Mutex::new(WriterState {
                 cursor: used_slots,

@@ -61,6 +61,15 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::a::operation_kind::OperationKind::Similarity;
+use crate::a::scoring::Scoring::Cosine;
+use crate::a::scoring::Scoring::DotProduct;
+use crate::c::resident_task::ResidentTask::Search;
+use crate::d::ram_data::RamData::Floats;
+use crate::d::ram_data::RamData::HitList;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
+use std::fs::remove_dir_all;
 
 #[test]
 fn similarity_ranks_every_candidate() {
@@ -78,7 +87,7 @@ fn similarity_ranks_every_candidate() {
     let mut query = vec![0.0; 384];
     query[0] = 0.6;
     query[1] = 0.8;
-    let search = |scoring| ResidentTask::Search {
+    let search = |scoring| Search {
         query: query.clone(),
         index: IndexId("docs".into()),
         model: e5_model(),
@@ -86,30 +95,30 @@ fn similarity_ranks_every_candidate() {
         scoring,
         precision: Precision::default(),
     };
-    let input = || ChainInput::Data(StepOutput::Ram(RamData::Floats(query.clone())));
+    let input = || Data(Ram(Floats(query.clone())));
     let (dot, dot_task) = single_step(
-        &search(Scoring::DotProduct),
+        &search(DotProduct),
         TaskId(1),
-        OperationKind::Similarity,
+        Similarity,
         input(),
     );
     let (cosine, cosine_task) = single_step(
-        &search(Scoring::Cosine),
+        &search(Cosine),
         TaskId(2),
-        OperationKind::Similarity,
+        Similarity,
         input(),
     );
     let (short, short_task) = single_step(
-        &search(Scoring::Cosine),
+        &search(Cosine),
         TaskId(3),
-        OperationKind::Similarity,
-        ChainInput::Data(StepOutput::Ram(RamData::Floats(vec![1.0; 3]))),
+        Similarity,
+        Data(Ram(Floats(vec![1.0; 3]))),
     );
     let (wrong, wrong_task) = single_step(
-        &search(Scoring::Cosine),
+        &search(Cosine),
         TaskId(4),
-        OperationKind::Similarity,
-        ChainInput::Data(StepOutput::Ram(RamData::Floats(query.clone()))),
+        Similarity,
+        Data(Ram(Floats(query.clone()))),
     );
     let mut wrong = wrong;
     wrong.step.node.operation.config.scorer = Some("Manhattan".into());
@@ -119,7 +128,7 @@ fn similarity_ranks_every_candidate() {
     };
     runner.run(&mut test_lane(), &mut exec_batch(vec![dot, cosine, short, wrong], None));
     for task in [&dot_task, &cosine_task] {
-        let Ok(RamData::HitList(hits)) = task_output(task) else {
+        let Ok(HitList(hits)) = task_output(task) else {
             panic!("similarity must succeed");
         };
         let ranked: Vec<_> = hits.iter().map(|(id, _)| *id).collect();
@@ -139,5 +148,5 @@ fn similarity_ranks_every_candidate() {
         OpClass::Similarity, 2)]
     );
     drop(store);
-    let _ = fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

@@ -18,6 +18,8 @@ use std::ops::DerefMut;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::vec::Vec;
+use crate::e::readers::Readers::None;
+use std::mem::take;
 
 impl InnerState {
     /// Reclaims memory that readers no longer reference; returns the number of regions.
@@ -27,16 +29,16 @@ impl InnerState {
         count += self.services.manifests().reclaim().len();
         let ready: Vec<(Segment, Epoch)> = {
             let mut deferred = lock(&self.deferred);
-            let (ready, keep) = std::mem::take(&mut *deferred)
+            let (ready, keep) = take(&mut *deferred)
                 .into_iter()
                 .partition(|(_, epoch)| *epoch <= minimum);
             *deferred = keep;
             ready
         };
         for (segment, _) in ready {
-            match self.services.arena().release(&segment, Readers::None) {
+            match self.services.arena().release(&segment, None) {
                 Ok(()) => count += 1,
-                Err(e) => log::warn!("gpu_manager: deferred segment not released: {e}"),
+                Err(e) => warn!("gpu_manager: deferred segment not released: {e}"),
             }
         }
         count

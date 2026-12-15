@@ -5,6 +5,7 @@ use crate::c::table_swap_error::TableSwapError;
 use crate::c::tracker::Tracker;
 use crate::a::lock::lock;
 use std::result::Result;
+use crate::c::table_swap_error::TableSwapError::UnknownReader;
 
 impl TableSwap {
     pub(crate) fn set_quiescent(
@@ -16,6 +17,6 @@ impl TableSwap {
             .readers
             .get_mut(&id)
             .map(|reader| reader.quiescent = quiescent)
-            .ok_or(TableSwapError::UnknownReader(id))
+            .ok_or(UnknownReader(id))
     }
 }

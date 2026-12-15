@@ -17,32 +17,40 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::string::String;
 use std::string::ToString;
+use crate::a::metric::Metric::Dot;
+use crate::a::metric::Metric::NegL2Sq;
+use std::env::temp_dir;
+use std::env::var;
+use std::fs::create_dir_all;
+use std::fs::remove_dir_all;
+use std::fs::write;
+use std::process::Command;
 
 #[test]
 fn jit_sources_compile_with_nvcc_when_available() {
     let candidates = [
-        std::env::var("CUDA_HOME").map(|h| format!("{h}/bin/nvcc")).unwrap_or_default(),
+        var("CUDA_HOME").map(|h| format!("{h}/bin/nvcc")).unwrap_or_default(),
         "/usr/local/cuda-13.3/bin/nvcc".to_string(),
         "nvcc".to_string(),
     ];
-    let dir = std::env::temp_dir()
+    let dir = temp_dir()
         .join(format!("kernel_scoring_nvcc_{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
+    create_dir_all(&dir).unwrap();
     for (metric, dtype, dim) in [
-        (Metric::Dot, DType::F32, 384u32),
-        (Metric::Dot, DType::F16, 384),
-        (Metric::NegL2Sq, DType::F32, 33),
-        (Metric::NegL2Sq, DType::F16, 1),
+        (Dot, DType::F32, 384u32),
+        (Dot, DType::F16, 384),
+        (NegL2Sq, DType::F32, 33),
+        (NegL2Sq, DType::F16, 1),
     ] {
         let e = envKernel();
         e.register.request(metric.kernel_name(), dtype, variant(dim)).unwrap();
         let req = e.compiler.requests.lock().unwrap()[0].clone();
         let src = dir.join(format!("{}_{:?}_{dim}.cu", metric.kernel_name(), dtype));
         let out = dir.join("out.ptx");
-        std::fs::write(&src, &req.source).unwrap();
+        write(&src, &req.source).unwrap();
         let mut status = None;
         for nvcc in candidates.iter().filter(|c| !c.is_empty()) {
-            let run = std::process::Command::new(nvcc)
+            let run = Command::new(nvcc)
                 .arg("-ptx")
                 .arg(format!("-arch={}", req.arch))
                 .arg("-o")
@@ -66,5 +74,5 @@ fn jit_sources_compile_with_nvcc_when_available() {
             }
         }
     }
-    let _ = std::fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

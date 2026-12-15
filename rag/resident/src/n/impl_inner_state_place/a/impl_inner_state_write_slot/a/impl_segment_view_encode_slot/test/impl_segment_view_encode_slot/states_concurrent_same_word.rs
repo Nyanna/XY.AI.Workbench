@@ -8,6 +8,7 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn states_concurrent_same_word() {
@@ -16,7 +17,7 @@ fn states_concurrent_same_word() {
     let handles: Vec<_> = (0..8u32)
         .map(|t| {
             let s = Arc::clone(&s);
-            std::thread::spawn(move || {
+            spawn(move || {
                 for round in 0..200u32 {
                     for i in 0..8u32 {
                         let slot = SlotKernel(t * 8 + i);

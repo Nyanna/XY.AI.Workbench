@@ -25,6 +25,8 @@ use std::default::Default;
 use std::sync::Arc;
 use std::thread;
 use std::vec::Vec;
+use crate::b::batch_mode::BatchMode::Normal;
+use std::thread::spawn;
 
 #[test]
 fn different_ids_run_in_parallel_threads() {
@@ -33,11 +35,11 @@ fn different_ids_run_in_parallel_threads() {
     let batch = Arc::new(BatchInterface::new(Arc::clone(&script)));
     let mut workers = Vec::new();
     for _ in 0..4 {
-        let id = batch.begin(specEmbedding(), BatchMode::Normal).unwrap();
+        let id = batch.begin(specEmbedding(), Normal).unwrap();
         let (arena, batch) = (Arc::clone(&arena), Arc::clone(&batch));
         workers
             .push(
-                thread::spawn(move || {
+                spawn(move || {
                     execute_embedding_batch(
                         &batch,
                         &arena,

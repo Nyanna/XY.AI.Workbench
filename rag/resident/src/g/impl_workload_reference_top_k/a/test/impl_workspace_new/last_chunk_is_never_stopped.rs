@@ -10,6 +10,7 @@ use crate::f::score_range::c::run_chunks::run_chunks::run_chunks;
 use std::option::Option::None;
 use std::result::Result::Ok;
 use std::time::Duration;
+use crate::f::score_range::a::task_class::TaskClass::Indexing;
 
 #[test]
 fn last_chunk_is_never_stopped() {
@@ -19,7 +20,7 @@ fn last_chunk_is_never_stopped() {
         &mut fixedWork(4),
         Workspace::new(0, 4),
         Duration::ZERO,
-        TaskClass::Indexing,
+        Indexing,
         &g,
         |_| Ok(()),
     )

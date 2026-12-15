@@ -51,7 +51,7 @@ pub(crate) fn most_precise_combination(caps: &CapabilitySet) -> Combination {
 }
 
 pub(crate) fn is_precision_axis(axis: &AxisCapability) -> bool {
-    *axis == crate::c::operands::operands() || *axis == crate::c::accumulator::accumulator() || *axis == crate::c::scoring_fn::scoring()
+    *axis == operands() || *axis == accumulator() || *axis == scoring()
 }
 
 /// Numeric values first (ascending), then the rest in byte order.
@@ -65,14 +65,14 @@ pub(crate) fn ordered_values(set: &BTreeSet<ValueCapability>) -> Vec<ValueCapabi
 }
 
 pub(crate) fn precision_rank(v: &ValueCapability) -> u8 {
-    if *v == crate::c::fp32::fp32() {
+    if *v == fp32() {
         4
-    } else if *v == crate::c::fp16_storage_fp32_compute::fp16_storage_fp32_compute() {
+    } else if *v == fp16_storage_fp32_compute() {
         3
-    } else if *v == crate::c::fp16::fp16() {
+    } else if *v == fp16() {
         2
-    } else if *v == crate::c::int8::int8() || *v == crate::c::int8_vnni::int8_vnni()
-        || *v == crate::c::int8_dp4a::int8_dp4a()
+    } else if *v == int8() || *v == int8_vnni()
+        || *v == int8_dp4a()
     {
         1
     } else {

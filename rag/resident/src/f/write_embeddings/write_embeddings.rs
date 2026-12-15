@@ -11,6 +11,7 @@ use log::warn;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::d::output_error::OutputError::Incompatible;
 
 /// Host path: normalizes `vectors` in place, converts and writes them with one `AccessRegion::write`.
 pub(crate) fn write_embeddings(
@@ -21,7 +22,7 @@ pub(crate) fn write_embeddings(
     out_dtype: DType,
 ) -> Result<WriteReport, OutputError> {
     if !is_supported_output(out_dtype) {
-        return Err(OutputError::Incompatible(out_dtype));
+        return Err(Incompatible(out_dtype));
     }
     let degenerate_count = norm.normalize(vectors)?;
     let buf = encode_f32_slice(vectors, out_dtype)?;

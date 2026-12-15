@@ -13,6 +13,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use std::clone::Clone;
 use std::sync::Arc;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_calls_get_distinct_batch_numbers() {
@@ -22,7 +23,7 @@ fn concurrent_calls_get_distinct_batch_numbers() {
         let f = f.clone();
         handles
             .push(
-                std::thread::spawn(move || {
+                spawn(move || {
                     let mut lane = laneGpu();
                     for _ in 0..25 {
                         f.kernels

@@ -14,6 +14,7 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use crate::a::resource_kind::ResourceKind::Encoder;
 
 impl SubengineCore {
     /// Adopts an already loaded encoder; loads nothing.
@@ -22,14 +23,14 @@ impl SubengineCore {
         model: ModelId,
         enc: Arc<LoadedEncoder>,
     ) -> Result<(), SubengineError> {
-        self.require_offer(ResourceKind::Encoder)?;
+        self.require_offer(Encoder)?;
         let mut st = lock(&self.state);
         match st.encoders.iter_mut().find(|(m, _)| *m == model) {
             Some(slot) => slot.1 = enc,
             None => st.encoders.push((model.clone(), enc)),
         }
         if st.active {
-            self.register(&st, ResourceKind::Encoder, Some(&model), None);
+            self.register(&st, Encoder, Some(&model), None);
         }
         Ok(())
     }

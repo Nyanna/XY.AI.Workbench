@@ -8,6 +8,8 @@ use crate::c::tile_size::tile_size;
 use std::default::Default;
 use std::option::Option::Some;
 use std::time::Duration;
+use crate::a::dispersion::Dispersion::CoefficientOfVariation;
+use crate::a::estimator::Estimator::Median;
 
 impl Default for CalibrationConfig {
     fn default() -> Self {
@@ -18,8 +20,8 @@ impl Default for CalibrationConfig {
             stability_threshold: 0.05,
             chunk_budget: Duration::from_millis(5),
             backoff: Duration::from_millis(5),
-            dispersion: Dispersion::CoefficientOfVariation,
-            estimator: Estimator::Median,
+            dispersion: CoefficientOfVariation,
+            estimator: Median,
             max_attempts: 40,
             max_duration: Some(Duration::from_secs(30)),
             total_budget: Some(Duration::from_secs(600)),

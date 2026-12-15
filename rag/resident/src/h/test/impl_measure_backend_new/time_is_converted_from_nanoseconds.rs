@@ -11,10 +11,11 @@ use crate::h::impl_measure_backend_new::tests::no_deviation::no_deviation;
 use std::ops::Deref;
 use std::result::Result::Ok;
 use std::time::Duration;
+use crate::a::time_probe::TimeProbe::Time;
 
 #[test]
 fn time_is_converted_from_nanoseconds() {
-    let script = ScriptCalibration::new(no_deviation(), Ok(TimeProbe::Time(2_500.0)));
+    let script = ScriptCalibration::new(no_deviation(), Ok(Time(2_500.0)));
     let t = backendCalibrationAdapter(&script)
         .time(
             &Combination::new(),

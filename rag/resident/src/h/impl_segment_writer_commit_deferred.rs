@@ -9,6 +9,7 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::d::write_error::WriteError::NotReserved;
 
 impl SegmentWriter {
     /// Queues the commit; it takes effect in `drain` once `event` is complete.
@@ -22,7 +23,7 @@ impl SegmentWriter {
         match st.pending.get_mut(&res.slot.0) {
             Some(p) if !p.queued => p.queued = true,
             _ => {
-                return Err(WriteError::NotReserved {
+                return Err(NotReserved {
                     slot: res.slot,
                 });
             }

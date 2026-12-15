@@ -7,13 +7,16 @@ use crate::a::resource_kind::ResourceKind::Index;
 use crate::a::resource_kind::ResourceKind::Scorer;
 use crate::a::resource_kind::ResourceKind::Tokenizer;
 use std::sync::Arc;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
 
 pub(crate) fn trioPlanner(log: &LogPlanner) -> [Arc<MockEngine>; 3] {
     [
         Arc::new(
             MockEngine::new(
                 "cpu",
-                QueueKind::Cpu,
+                Cpu,
                 &[Tokenizer, Encoder, Index, Scorer, CrossEncoder],
                 log,
             ),
@@ -21,7 +24,7 @@ pub(crate) fn trioPlanner(log: &LogPlanner) -> [Arc<MockEngine>; 3] {
         Arc::new(
             MockEngine::new(
                 "gpu",
-                QueueKind::Gpu,
+                Gpu,
                 &[Encoder, Index, Scorer, CrossEncoder],
                 log,
             ),
@@ -29,7 +32,7 @@ pub(crate) fn trioPlanner(log: &LogPlanner) -> [Arc<MockEngine>; 3] {
         Arc::new(
             MockEngine::new(
                 "shared",
-                QueueKind::Shared,
+                Shared,
                 &[Encoder, Index, Scorer, CrossEncoder],
                 log,
             ),

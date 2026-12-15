@@ -12,15 +12,16 @@ use crate::c::scoring_fn::scoring;
 use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::device_handle::DeviceHandle::Cpu;
 
 #[test]
 fn given_kernels_can_remove_fp32_on_cpu() {
-    let kernels = CapabilitySet::new().with(crate::c::scoring_fn::scoring(), crate::c::fp16::fp16());
+    let kernels = CapabilitySet::new().with(scoring(), fp16());
     let cfg = CapabilityConfig {
         kernels: Some(kernels),
         ..Default::default()
     };
-    let det = detect_capabilities(DeviceHandle::Cpu, None, &cfg).unwrap();
+    let det = detect_capabilities(Cpu, None, &cfg).unwrap();
     assert!(! has(& det.capabilities, crate::c::scoring_fn::scoring(), crate::c::fp32::fp32()));
     assert!(det.capabilities.values(& crate::c::scoring_fn::scoring()).is_none());
 }

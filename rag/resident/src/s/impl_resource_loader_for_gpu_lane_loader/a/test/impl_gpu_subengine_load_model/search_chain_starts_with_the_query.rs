@@ -27,6 +27,9 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::clone::Clone;
 use std::ops::Index;
 use std::option::Option::Some;
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
 
 #[test]
 fn search_chain_starts_with_the_query() {
@@ -39,7 +42,7 @@ fn search_chain_starts_with_the_query() {
     assert_eq!(built.step.rest.len(), 1);
     assert_eq!(built.step.rest[0].node.operation.kind(), OperationKind::TopK);
     assert_eq!(built.step.rest[0].node.operation.descriptor.params.top_k, Some(4));
-    let ChainInput::Data(StepOutput::Ram(RamData::Floats(query))) = &built.step.node.input else {
+    let Data(Ram(Floats(query))) = &built.step.node.input else {
         panic!("similarity must receive the query vector");
     };
     assert_eq!(query, &[0.6, 0.8, 0.0]);

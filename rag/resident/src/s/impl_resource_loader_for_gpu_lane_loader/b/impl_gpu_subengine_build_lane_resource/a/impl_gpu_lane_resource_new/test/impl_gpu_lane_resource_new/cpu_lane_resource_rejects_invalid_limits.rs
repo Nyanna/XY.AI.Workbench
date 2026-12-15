@@ -22,6 +22,11 @@ use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::time::Duration;
+use crate::a::batch_limit::BatchLimit::Tokens;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::a::launch::Launch::Finished;
+use crate::a::resource_kind::ResourceKind::Encoder;
 
 #[test]
 fn cpu_lane_resource_rejects_invalid_limits() {
@@ -34,21 +39,21 @@ fn cpu_lane_resource_rejects_invalid_limits() {
             completion: None,
             limit,
             notifier: topology.notifier(0).unwrap(),
-            kind: ResourceKind::Encoder,
-            device: DeviceHandle::Cpu,
+            kind: Encoder,
+            device: Cpu,
         };
         let lanes = LanePool::new(
-            LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
+            LaneConfig::preset(Query, Cpu),
             Duration::from_secs(60),
         );
         CpuLaneResource::new(
             cfg,
             lanes,
             Arc::new(AtomicUsize::new(0)),
-            Arc::new(TestRunner::new(Launch::Finished)),
+            Arc::new(TestRunner::new(Finished)),
         )
     };
-    let tokens = |token_budget, max_seq_len| BatchLimit::Tokens {
+    let tokens = |token_budget, max_seq_len| Tokens {
         token_budget,
         max_seq_len,
         pad_token_id: 0,

@@ -14,6 +14,7 @@ use crate::c::scoring_fn::scoring;
 use crate::c::tile_size::tile_size;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::device_handle::DeviceHandle::Gpu;
 
 #[test]
 fn empty_numeric_axes_are_not_created() {
@@ -24,7 +25,7 @@ fn empty_numeric_axes_are_not_created() {
         max_seq_len: Some(64),
         kernels: None,
     };
-    let det = detect_capabilities(DeviceHandle::Gpu(0), Some(&probe), &cfg).unwrap();
+    let det = detect_capabilities(Gpu(0), Some(&probe), &cfg).unwrap();
     assert!(det.capabilities.values(& crate::c::batch_size_capability::batch_sizeCapability()).is_none());
     assert!(det.capabilities.values(& crate::c::tile_size::tile_size()).is_none());
     assert!(has(& det.capabilities, crate::c::scoring_fn::scoring(), crate::c::fp32::fp32()));

@@ -12,13 +12,14 @@ use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use crate::a::device_kind::DeviceKind::Cpu;
 
 #[test]
 fn loader_builds_a_new_encoder_on_every_call() {
     let fx = fixtureModel();
     let (registry, calls) = registry_with_custom(&fx, None);
     let resource = Arc::new(registry)
-        .encoder_resource(Arc::new(custom_descriptor(&fx)), DeviceClass::Cpu);
+        .encoder_resource(Arc::new(custom_descriptor(&fx)), Cpu);
     let first = resource.loader.load().ok().unwrap();
     let second = resource.loader.load().ok().unwrap();
     assert!(! std::ptr::eq(first.encoder(), second.encoder()));

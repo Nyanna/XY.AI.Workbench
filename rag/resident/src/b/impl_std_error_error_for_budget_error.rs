@@ -1,3 +1,4 @@
 use crate::a::budget_error::BudgetError;
+use std::error::Error;
 
-impl std::error::Error for BudgetError {}
+impl Error for BudgetError {}

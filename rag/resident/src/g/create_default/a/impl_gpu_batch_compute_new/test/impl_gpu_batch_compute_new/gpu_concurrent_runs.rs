@@ -12,6 +12,8 @@ use std::iter::Iterator;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::a::batch_kernel::BatchKernel::MatMul;
+use std::thread::spawn;
 
 #[test]
     fn gpu_concurrent_runs() {
@@ -19,13 +21,13 @@ use std::vec::Vec;
         let gpu = Arc::new(gpu);
         let a = Arc::new(pattern(6, 6, 0.4));
         let expected = CpuBatchCompute::new()
-            .run(BatchKernel::MatMul, &[&a, &a])
+            .run(MatMul, &[&a, &a])
             .unwrap();
         let handles: Vec<_> = (0..4)
             .map(|_| {
                 let (g, a) = (gpu.clone(), a.clone());
-                std::thread::spawn(move || {
-                    g.run(BatchKernel::MatMul, &[&a, &a]).unwrap()
+                spawn(move || {
+                    g.run(MatMul, &[&a, &a]).unwrap()
                 })
             })
             .collect();

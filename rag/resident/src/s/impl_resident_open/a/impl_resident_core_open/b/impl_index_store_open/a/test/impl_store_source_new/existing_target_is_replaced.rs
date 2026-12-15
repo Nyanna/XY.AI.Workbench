@@ -10,11 +10,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_stor
 use std::clone::Clone;
 use std::fs;
 use std::option::Option::Some;
+use std::fs::write;
 
 #[test]
 fn existing_target_is_replaced() {
     let dir = TempDirIndex::new("replace");
-    fs::write(dir.file("index.parquet"), b"OLD").unwrap();
+    write(dir.file("index.parquet"), b"OLD").unwrap();
     let snap = snapshot([4, 8], 2);
     let source = MockSource::with(Some(snap.clone()));
     let saver = saver(&dir, source, 8);

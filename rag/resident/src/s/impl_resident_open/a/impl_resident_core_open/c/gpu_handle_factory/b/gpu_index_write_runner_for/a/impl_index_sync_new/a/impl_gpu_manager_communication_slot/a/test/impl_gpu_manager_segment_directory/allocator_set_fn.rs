@@ -11,12 +11,14 @@ use crate::a::device_kind::DeviceKind;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_gpu_manager_segment_directory::tests::budget_fixture::budgetFixture;
 use std::default::Default;
 use std::sync::Arc;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::a::device_kind::DeviceKind::Gpu;
 
 pub(crate) fn allocator_set(capacity: u64) -> Arc<AllocatorSet> {
     let mut caps = ArenaCapacities::default();
-    caps.set(ArenaKind::IndexSegments, capacity);
+    caps.set(IndexSegments, capacity);
     let setFixture = Arc::new(ArenaSet::new(caps));
-    let arena = setFixture.ensure(ArenaKind::IndexSegments, &budgetFixture()).unwrap();
+    let arena = setFixture.ensure(IndexSegments, &budgetFixture()).unwrap();
     let bookkeeping = Arc::new(Bookkeeping::new(setFixture));
-    Arc::new(AllocatorSet::new(bookkeeping, &[(arena, DeviceKind::Gpu)]).unwrap())
+    Arc::new(AllocatorSet::new(bookkeeping, &[(arena, Gpu)]).unwrap())
 }

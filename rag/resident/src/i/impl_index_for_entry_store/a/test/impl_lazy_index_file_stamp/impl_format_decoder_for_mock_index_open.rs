@@ -15,6 +15,7 @@ use std::result::Result;
 use std::string::String;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl FormatDecoder for MockIndexOpen {
     fn decode_rows(
@@ -24,7 +25,7 @@ impl FormatDecoder for MockIndexOpen {
         start: u64,
         end: u64,
     ) -> Result<DecodedBatch, String> {
-        self.decodes.fetch_add(1, Ordering::SeqCst);
+        self.decodes.fetch_add(1, SeqCst);
         if self.fail_batch_start == Some(start) {
             return Err("bad batch".into());
         }

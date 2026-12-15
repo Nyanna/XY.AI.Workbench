@@ -20,6 +20,7 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::e::gpu_manager_error::GpuManagerError::VramSync;
 
 impl GpuManager {
     /// Writes the segment table if the published records changed since the last sync.
@@ -60,7 +61,7 @@ impl GpuManager {
             let segments_addr = inner
                 .services
                 .write_kernel_table(lane, &bytes)
-                .map_err(GpuManagerError::VramSync)?;
+                .map_err(VramSync)?;
             VramTable {
                 segments_addr,
                 segment_count: entries.len() as u32,

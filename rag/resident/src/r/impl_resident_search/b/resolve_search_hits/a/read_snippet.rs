@@ -18,6 +18,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::str;
 use std::string::String;
+use std::io::SeekFrom::Start;
 
 pub(crate) fn read_snippet(path: &Path, chunk: &ChunkMeta) -> Option<String> {
     const MAX_CHARS: usize = 400;
@@ -37,7 +38,7 @@ pub(crate) fn read_snippet(path: &Path, chunk: &ChunkMeta) -> Option<String> {
     let len = chunk.byte_end.checked_sub(chunk.byte_start)?;
     let mut buffer = [0; MAX_BYTES];
     let bytes = &mut buffer[..len.min(MAX_BYTES as u64) as usize];
-    file.seek(SeekFrom::Start(chunk.byte_start)).ok()?;
+    file.seek(Start(chunk.byte_start)).ok()?;
     file.read_exact(bytes).ok()?;
     let after = file.metadata().ok()?;
     if after.len() != metadata.len() || file_mtime(&after)? != (secs, nanos) {

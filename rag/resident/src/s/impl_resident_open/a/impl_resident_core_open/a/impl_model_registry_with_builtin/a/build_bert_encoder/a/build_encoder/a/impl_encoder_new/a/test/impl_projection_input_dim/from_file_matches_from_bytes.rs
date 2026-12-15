@@ -7,6 +7,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_regi
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::a::impl_encoder_new::a::impl_projection_input_dim::tests::layer_projection::layerProjection;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::a::impl_encoder_new::a::impl_projection_input_dim::tests::temp_file_projection::temp_fileProjection;
 use std::mem::drop;
+use std::fs::remove_file;
 
 #[test]
 fn from_file_matches_from_bytes() {
@@ -20,6 +21,6 @@ fn from_file_matches_from_bytes() {
     let from_mapped = Projection::from_weight_file(&file, &layerProjection("proj.weight"), 3, 2)
         .unwrap();
     drop(file);
-    std::fs::remove_file(&path).unwrap();
+    remove_file(&path).unwrap();
     assert_eq!(from_mapped, from_bytes);
 }

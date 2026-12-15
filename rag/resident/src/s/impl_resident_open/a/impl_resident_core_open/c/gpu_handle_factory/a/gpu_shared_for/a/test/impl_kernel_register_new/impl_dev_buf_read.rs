@@ -4,12 +4,13 @@ use cudarc::driver::result;
 use std::default::Default;
 use std::marker::Copy;
 use std::vec::Vec;
+use cudarc::driver::result::memcpy_dtoh_sync;
 
 impl DevBuf {
     pub(crate) fn read<T: Copy + Default>(&self, n: usize) -> Vec<T> {
             self.ctx.bind_to_thread().unwrap();
             let mut v = vec![T::default(); n];
-            unsafe { drv::memcpy_dtoh_sync(&mut v, self.ptr) }.unwrap();
+            unsafe { memcpy_dtoh_sync(&mut v, self.ptr) }.unwrap();
             v
         }
 }

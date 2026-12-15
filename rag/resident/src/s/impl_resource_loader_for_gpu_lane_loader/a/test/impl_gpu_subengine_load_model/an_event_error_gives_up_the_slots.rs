@@ -55,6 +55,11 @@ use std::convert::Into;
 use std::fs;
 use std::option::Option::None;
 use std::result::Result::Err;
+use crate::a::arena_kind::ArenaKind::Workspace;
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::f::step_output::StepOutput::Device;
+use crate::g::chain_input::ChainInput::Data;
+use std::fs::remove_dir_all;
 
 #[test]
 fn an_event_error_gives_up_the_slots() {
@@ -65,7 +70,7 @@ fn an_event_error_gives_up_the_slots() {
         .write_step(
             TaskId(5),
             &[(id, meta)],
-            ChainInput::Data(StepOutput::Device(input.clone())),
+            Data(Device(input.clone())),
         );
     let (_backend, mut lane) = gpu_laneGpuLane();
     let mut batch = exec_batch(vec![step], None);
@@ -73,7 +78,7 @@ fn an_event_error_gives_up_the_slots() {
     assert_eq!(launched, Launch::Pending, "{:?}", task.result());
     lane.record_event().unwrap().wait().unwrap();
     let failure = EventError {
-        device: DeviceHandle::Gpu(0),
+        device: Gpu(0),
         cause: "device lost".into(),
     };
     rig.runner.collect(&mut lane, batch, Err(failure));
@@ -87,8 +92,8 @@ fn an_event_error_gives_up_the_slots() {
     assert_eq!(gpu.slot_of(id), None);
     assert!(lock(& gpu.inner.state).in_flight.is_empty());
     assert!(rig.runner.pending.lock().unwrap().is_empty());
-    let allocator = rig.workspace.allocators.allocator(ArenaKind::Workspace).unwrap();
+    let allocator = rig.workspace.allocators.allocator(Workspace).unwrap();
     assert!(! allocator.bookkeeping.is_live(& input.handle));
     assert!(rig.runner.closer.counters.snapshot().ops.is_empty());
-    let _ = fs::remove_dir_all(&rig.dir);
+    let _ = remove_dir_all(&rig.dir);
 }

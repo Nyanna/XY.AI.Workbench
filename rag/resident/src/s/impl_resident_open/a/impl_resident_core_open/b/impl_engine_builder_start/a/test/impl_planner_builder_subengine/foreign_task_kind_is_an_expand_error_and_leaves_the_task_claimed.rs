@@ -22,13 +22,14 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::trio_planner::trioPlanner;
 use std::option::Option::None;
 use std::string::ToString;
+use crate::g::task_spec::TaskSpec::Other;
 
 #[test]
 fn foreign_task_kind_is_an_expand_error_and_leaves_the_task_claimed() {
     let log = new_logPlanner();
     let values = ChainBuilder::new(None);
     let planner = startedPlanner(&trioPlanner(&log), &values);
-    let task = new_taskPlanner(TaskSpec::Other {
+    let task = new_taskPlanner(Other {
         kind: "ocr".to_string(),
     });
     assert_eq!(

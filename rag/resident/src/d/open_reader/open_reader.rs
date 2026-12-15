@@ -11,6 +11,7 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::result::Result;
 use std::vec::Vec;
+use crate::c::decode_error::DecodeError::Data;
 
 pub(crate) fn open_reader(
     bytes: &[u8],
@@ -30,5 +31,5 @@ pub(crate) fn open_reader(
 }
 
 pub(crate) fn reader_error(e: ParquetError) -> DecodeError {
-    DecodeError::Data(format!("unreadable row data: {e}"))
+    Data(format!("unreadable row data: {e}"))
 }

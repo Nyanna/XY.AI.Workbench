@@ -11,18 +11,23 @@ use crate::e::resource_requirements::ResourceRequirements;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::base_resource::baseResource;
 use std::cmp::PartialOrd;
 use std::convert::From;
+use crate::a::arena_kind::ArenaKind::Weights;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::c::affinity::Affinity::Device;
+use crate::c::affinity::Affinity::Region;
 
 #[test]
 fn ordering_rules() {
     let none = baseResource();
     let some = baseResource().with_model(ModelId::from("m"));
     assert!(none < some);
-    let r = Affinity::Region(
-        RegionHandle::new(ArenaKind::Weights, 0, 1, Generation(0)).unwrap(),
+    let r = Region(
+        RegionHandle::new(Weights, 0, 1, Generation(0)).unwrap(),
     );
-    let c = Affinity::Device(DeviceHandle::Cpu);
-    let g0 = Affinity::Device(DeviceHandle::Gpu(0));
-    let g1 = Affinity::Device(DeviceHandle::Gpu(1));
+    let c = Device(Cpu);
+    let g0 = Device(Gpu(0));
+    let g1 = Device(Gpu(1));
     assert!(r < c && c < g0 && g0 < g1);
     assert!(baseResource() < baseResource().with_affinity(c));
     assert!(

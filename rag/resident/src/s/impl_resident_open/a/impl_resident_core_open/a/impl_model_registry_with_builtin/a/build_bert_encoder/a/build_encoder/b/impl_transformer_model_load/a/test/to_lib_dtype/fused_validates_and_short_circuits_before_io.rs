@@ -19,6 +19,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use crate::a::launch_outcome::LaunchOutcome::Hits;
 
 #[test]
 fn fused_validates_and_short_circuits_before_io() {
@@ -26,7 +27,7 @@ fn fused_validates_and_short_circuits_before_io() {
     let (q0, _, _) = queries();
     let qs: Vec<&[f32]> = vec![& q0];
     let io = MockIo::new(vec![]);
-    let (op, specs) = fused(Ok(LaunchOutcome::Hits { hits: 0 }), &io, None);
+    let (op, specs) = fused(Ok(Hits { hits: 0 }), &io, None);
     assert!(
         matches!(op.top_k(& f.req(f.fixed(48), 0..9, & qs, 2)),
         Err(MaxSimError::Source(_)))

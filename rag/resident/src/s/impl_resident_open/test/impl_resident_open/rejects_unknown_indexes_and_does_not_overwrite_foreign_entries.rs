@@ -21,14 +21,16 @@ use std::default::Default;
 use std::fs;
 use std::ops::Deref;
 use std::result::Result::Err;
+use std::fs::create_dir;
+use std::fs::write;
 
 #[test]
 fn rejects_unknown_indexes_and_does_not_overwrite_foreign_entries() {
     let tmp = TempIngest::new();
     let root = tmp.0.join("sources");
-    fs::create_dir(&root).unwrap();
-    fs::write(root.join("0.txt"), "valid preceding write").unwrap();
-    fs::write(root.join("a.txt"), "some text").unwrap();
+    create_dir(&root).unwrap();
+    write(root.join("0.txt"), "valid preceding write").unwrap();
+    write(root.join("a.txt"), "some text").unwrap();
     let resident = Resident::open(tmp.config()).unwrap();
     assert!(
         matches!(resident.index_tree("unknown", & root), Err(ResidentError::Config(_)))

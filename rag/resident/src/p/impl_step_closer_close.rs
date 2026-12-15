@@ -6,6 +6,7 @@ use crate::b::resident_task_error::ResidentTaskError;
 use crate::n::step_closer::StepCloser;
 use crate::f::step_output::StepOutput;
 use std::result::Result;
+use crate::f::step_output::StepOutput::Ram;
 
 impl StepCloser {
     /// Finishes the step with `outcome` and counts it, or fails its task. A step whose chain
@@ -15,6 +16,6 @@ impl StepCloser {
         step: &mut ResidentStep,
         outcome: Result<RamData, ResidentTaskError>,
     ) {
-        self.close_output(step, outcome.map(StepOutput::Ram));
+        self.close_output(step, outcome.map(Ram));
     }
 }

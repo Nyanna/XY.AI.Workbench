@@ -9,11 +9,13 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::time::Duration;
+use crate::a::probe_error::ProbeError::Fatal;
+use crate::a::probe_error::ProbeError::Unavailable;
 
 impl CalibrationBackend for MockBackendCalibration {
     fn deviation(&self, c: &Combination, _: &[usize]) -> Result<f64, ProbeError> {
         if self.fatal_on.as_ref() == Some(c) {
-            return Err(ProbeError::Fatal("boom".into()));
+            return Err(Fatal("boom".into()));
         }
         Ok(self.table.get(c).map_or(0.0, |e| e.0))
     }
@@ -26,7 +28,7 @@ impl CalibrationBackend for MockBackendCalibration {
         _: Duration,
     ) -> Result<Duration, ProbeError> {
         if self.unavailable_time {
-            return Err(ProbeError::Unavailable);
+            return Err(Unavailable);
         }
         Ok(Duration::from_micros(self.table.get(c).map_or(100, |e| e.1)))
     }

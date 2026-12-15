@@ -7,6 +7,7 @@ use crate::a::nvcc_compiler_nvcc::NvccCompilerNvcc;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::request_nvcc::requestNvcc;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::work_dir::work_dir;
 use std::result::Result::Err;
+use std::fs::remove_dir_all;
 
 #[test]
 fn missing_compiler_is_unavailable() {
@@ -16,5 +17,5 @@ fn missing_compiler_is_unavailable() {
         matches!(missing.compile(& requestNvcc(CodeKind::Ptx)),
         Err(CompilerError::Unavailable(_)))
     );
-    let _ = std::fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

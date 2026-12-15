@@ -13,6 +13,8 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::d::scope::Scope::Range;
+use std::thread::spawn;
 
 #[test]
 fn registry_is_shareable_across_threads() {
@@ -21,14 +23,14 @@ fn registry_is_shareable_across_threads() {
     let handles: Vec<_> = (0..4u64)
         .map(|t| {
             let (registry, index) = (registry.clone(), index.clone());
-            std::thread::spawn(move || {
+            spawn(move || {
                 let c = ResolveContext {
                     index: Some(&*index),
                     cell_selector: None,
                 };
                 let out = registry
                     .resolve(
-                        &Scope::Range {
+                        &Range {
                             start: t,
                             end: t + 3,
                         },

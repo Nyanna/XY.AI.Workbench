@@ -17,6 +17,7 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;
+use crate::a::queue_kind::QueueKind::Cpu;
 
 #[test]
 fn index_segments_are_owned_per_index_and_replaced_by_region() {
@@ -32,7 +33,7 @@ fn index_segments_are_owned_per_index_and_replaced_by_region() {
     assert!(r.core.index_segments(& IndexId::new("none")).is_empty());
     r.core.activate().unwrap();
     r.core.adopt_index_segment(segmentSubengine("i1", 8192, 1)).unwrap();
-    let own = r.regs.entries_of(QueueKind::Cpu, ResourceKind::Index);
+    let own = r.regs.entries_of(Cpu, ResourceKind::Index);
     assert_eq!(
         summary(& own), vec![(ResourceKind::Index, None, Some("i1".to_string())),
         (ResourceKind::Index, None, Some("i2".to_string())),]

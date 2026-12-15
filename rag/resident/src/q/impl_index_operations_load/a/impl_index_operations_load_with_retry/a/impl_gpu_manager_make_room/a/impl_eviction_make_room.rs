@@ -11,6 +11,8 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::a::evict_reason::EvictReason::SpaceNeed;
+use crate::a::eviction_error::EvictionError::Exhausted;
 
 impl Eviction {
     pub(crate) fn make_room(
@@ -36,13 +38,13 @@ impl Eviction {
                 gathered = gathered.saturating_add(bytes);
             }
             if gathered < shortfall {
-                return Err(EvictionError::Exhausted {
+                return Err(Exhausted {
                     requested: need,
                     available: free.saturating_add(gathered),
                 });
             }
             keys
         };
-        Ok(self.run(tier, plan, EvictReason::SpaceNeed))
+        Ok(self.run(tier, plan, SpaceNeed))
     }
 }

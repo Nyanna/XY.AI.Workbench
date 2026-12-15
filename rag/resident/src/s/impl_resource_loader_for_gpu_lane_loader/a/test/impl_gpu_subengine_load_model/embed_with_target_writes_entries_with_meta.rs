@@ -40,6 +40,9 @@ use std::ops::Mul;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::vec::Vec;
+use crate::d::ram_data::RamData::HitList;
+use crate::f::step_output::StepOutput::Ram;
+use std::fs::remove_dir_all;
 
 #[test]
 fn embed_with_target_writes_entries_with_meta() {
@@ -58,7 +61,7 @@ fn embed_with_target_writes_entries_with_meta() {
         .unwrap();
     let expected: Vec<_> = entries.iter().map(|(id, _)| (*id, 0.0)).collect();
     let output = wait_output(task);
-    let Ok(StepOutput::Ram(RamData::HitList(hits))) = &output else {
+    let Ok(Ram(HitList(hits))) = &output else {
         panic!("the index write must succeed: {output:?}");
     };
     assert_eq!(hits, & expected);
@@ -79,5 +82,5 @@ fn embed_with_target_writes_entries_with_meta() {
     assert!(engine.shutdown().is_ok());
     drop(engine);
     drop(store);
-    let _ = fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

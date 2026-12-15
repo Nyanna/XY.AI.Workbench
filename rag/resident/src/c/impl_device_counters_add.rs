@@ -10,6 +10,7 @@ use std::sync::PoisonError;
 use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::Relaxed;
 
 impl DeviceCounters {
     /// Adds `n` executed operations of `kind` on `device`.
@@ -20,7 +21,7 @@ impl DeviceCounters {
         {
             let devices = self.devices.read().unwrap_or_else(PoisonError::into_inner);
             if let Some(counts) = devices.get(&device) {
-                counts[slot].fetch_add(n, Ordering::Relaxed);
+                counts[slot].fetch_add(n, Relaxed);
                 return;
             }
         }
@@ -28,6 +29,6 @@ impl DeviceCounters {
         let counts = devices.entry(device).or_insert_with(|| {
             OPERATION_KINDS.iter().map(|_| AtomicU64::new(0)).collect::<Vec<_>>()
         });
-        counts[slot].fetch_add(n, Ordering::Relaxed);
+        counts[slot].fetch_add(n, Relaxed);
     }
 }

@@ -8,11 +8,12 @@ use crate::q::impl_batch_runner_for_gpu_score_runner::a::scoring_dtype::scoring_
 use crate::q::impl_batch_runner_for_gpu_score_runner::a::scoring_dtype::scoring_dtype::scoring_dtype;
 use std::default::Default;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn a_locked_selector_falls_back_to_the_storage_dtype() {
     let selector = ProfileSelector::default();
-    selector.locked.store(true, Ordering::SeqCst);
+    selector.locked.store(true, SeqCst);
     let profiles = [profileScoring(255, fp16())];
     assert_eq!(scoring_dtype(&selector, &profiles, Precision::new(255), DType::F16), DType::F16);
 }

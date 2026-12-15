@@ -7,14 +7,16 @@ use crate::d::event::Event;
 use std::clone::Clone;
 use std::result::Result;
 use std::string::ToString;
+use crate::b::batch_error_kernel::BatchErrorKernel::InvalidSpec;
+use crate::b::batch_error_kernel::BatchErrorKernel::UnknownBatch;
 
 impl<E: BatchExecutor> BatchInterface<E> {
     /// Normal mode: the batch event. Persistent mode: `InvalidSpec`.
     pub(crate) fn event(&self, id: BatchId) -> Result<Event, BatchErrorKernel> {
         let map = self.lock();
-        let state = map.get(&id).ok_or(BatchErrorKernel::UnknownBatch(id))?;
+        let state = map.get(&id).ok_or(UnknownBatch(id))?;
         state.event.clone().ok_or_else(|| {
-            BatchErrorKernel::InvalidSpec("persistent batches have no event".to_string())
+            InvalidSpec("persistent batches have no event".to_string())
         })
     }
 }

@@ -2,32 +2,40 @@ use crate::a::projection_error::ProjectionError;
 use std::fmt;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::projection_error::ProjectionError::IncompatibleDType;
+use crate::a::projection_error::ProjectionError::IncompatibleShape;
+use crate::a::projection_error::ProjectionError::InputDimMismatch;
+use crate::a::projection_error::ProjectionError::Load;
+use crate::a::projection_error::ProjectionError::WeightNameMismatch;
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::fmt::Result;
 
-impl fmt::Display for ProjectionError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for ProjectionError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         match self {
-            ProjectionError::WeightNameMismatch { name } => {
+            WeightNameMismatch { name } => {
                 write!(f, "Gewichtsname passt nicht: {name}")
             }
-            ProjectionError::IncompatibleShape { tensor, actual, expected } => {
+            IncompatibleShape { tensor, actual, expected } => {
                 write!(
                     f,
                     "inkompatibel: Tensor {tensor} hat Shape {actual:?}, erwartet {expected:?}"
                 )
             }
-            ProjectionError::IncompatibleDType { tensor, dtype } => {
+            IncompatibleDType { tensor, dtype } => {
                 write!(
                     f,
                     "inkompatibel: Tensor {tensor} hat nicht unterstützten Typ {dtype}"
                 )
             }
-            ProjectionError::Load { path: Some(path), reason } => {
+            Load { path: Some(path), reason } => {
                 write!(f, "Load-Error: {reason} ({})", path.display())
             }
-            ProjectionError::Load { path: None, reason } => {
+            Load { path: None, reason } => {
                 write!(f, "Load-Error: {reason}")
             }
-            ProjectionError::InputDimMismatch { expected, actual } => {
+            InputDimMismatch { expected, actual } => {
                 write!(f, "Eingabedimension {actual} statt {expected}")
             }
         }

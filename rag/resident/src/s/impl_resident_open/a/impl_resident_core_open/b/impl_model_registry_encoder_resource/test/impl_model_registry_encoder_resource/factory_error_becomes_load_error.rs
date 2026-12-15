@@ -11,12 +11,13 @@ use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::convert::Into;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
+use crate::a::device_kind::DeviceKind::Cpu;
 
 #[test]
 fn factory_error_becomes_load_error() {
     let fx = fixtureModel();
     let (registry, calls) = registry_with_custom(&fx, Some("kein Speicher"));
-    let e = expect_errModel(registry.load_encoder(&custom_descriptor(&fx), DeviceClass::Cpu));
+    let e = expect_errModel(registry.load_encoder(&custom_descriptor(&fx), Cpu));
     assert_eq!(
         e, RegistryError::Load { architecture : "custom".into(), reason : "kein Speicher"
         .into() }

@@ -8,6 +8,8 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::a::impl_cpu_subengine_register_model::a::impl_text_preprocessor_new::tests::loaded_text::loadedText;
 use std::ops::Index;
 use std::string::ToString;
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Passage;
+use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::Prefix;
 
 #[test]
 fn result_keeps_input_order_and_accepts_owned_strings() {
@@ -18,9 +20,9 @@ fn result_keeps_input_order_and_accepts_owned_strings() {
     let out = encode_texts(
             &t,
             &identity(),
-            &EncodingSchema::Prefix,
+            &Prefix,
             &texts,
-            EmbedMode::Passage,
+            Passage,
         )
         .unwrap();
     assert_eq!(out.len(), 3);

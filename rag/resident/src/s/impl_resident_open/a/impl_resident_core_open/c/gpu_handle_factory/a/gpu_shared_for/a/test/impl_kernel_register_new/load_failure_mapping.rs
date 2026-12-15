@@ -17,18 +17,21 @@ use std::cmp::PartialEq;
 use std::convert::Into;
 use std::option::Option::Some;
 use std::result::Result::Err;
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::load_failure::LoadFailure::MissingSymbol;
+use crate::a::load_failure::LoadFailure::Other;
 
 #[test]
 fn load_failure_mapping() {
     let f = fixture_withKernel(
-        DeviceHandle::Gpu(0),
+        Gpu(0),
         Some(ComputeCapability::new(7, 5)),
         Box::new(ok_image),
         Box::new(|_, sym| {
             if sym == "k" {
-                Err(LoadFailure::MissingSymbol(sym.into()))
+                Err(MissingSymbol(sym.into()))
             } else {
-                Err(LoadFailure::Other("boom".into()))
+                Err(Other("boom".into()))
             }
         }),
     );

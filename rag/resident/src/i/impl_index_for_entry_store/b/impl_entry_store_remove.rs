@@ -17,6 +17,8 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::atomic::Ordering;
 use tracing::info;
+use crate::c::slot_entry::SlotEntry::Tombstone;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl EntryStore {
     pub(crate) fn remove(&self, id: EntryId) -> Result<Option<Stamp>, EntryError> {
@@ -28,7 +30,7 @@ impl EntryStore {
         };
         let exists = match overlay.get(&id) {
             Some(SlotEntry::Live(_)) => true,
-            Some(SlotEntry::Tombstone) => false,
+            Some(Tombstone) => false,
             None => in_file,
         };
         if !exists {
@@ -36,11 +38,11 @@ impl EntryStore {
         }
         let stamp = rt.counter.next()?;
         if in_file {
-            overlay.insert(id, SlotEntry::Tombstone);
+            overlay.insert(id, Tombstone);
         } else {
             overlay.remove(&id);
         }
-        self.change_seq.fetch_add(1, Ordering::SeqCst);
+        self.change_seq.fetch_add(1, SeqCst);
         rt.signal.publish(stamp);
         info!(entry = id.0, stamp = stamp.0, "entry removed");
         Ok(Some(stamp))

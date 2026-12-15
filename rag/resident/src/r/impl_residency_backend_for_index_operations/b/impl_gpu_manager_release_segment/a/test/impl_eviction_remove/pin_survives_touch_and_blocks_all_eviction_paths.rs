@@ -11,12 +11,13 @@ use crate::c::track_spec::TrackSpec;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::victims::victims;
 use std::mem::drop;
 use std::result::Result::Err;
+use crate::a::tier_eviction::TierEviction::Ram;
 
 #[test]
 fn pin_survives_touch_and_blocks_all_eviction_paths() {
     let fx = FxEviction::new();
-    fx.ev.set_budget(TierEviction::Ram, TierBudget::new(100, 0, 0));
-    fx.add(1, TierEviction::Ram, 100, 1.0, 0);
+    fx.ev.set_budget(Ram, TierBudget::new(100, 0, 0));
+    fx.add(1, Ram, 100, 1.0, 0);
     let pin = fx.ev.pin(EvictKey(1)).unwrap();
     fx.ev.touch(EvictKey(1), fx.at(1));
     assert!(fx.ev.is_pinned(EvictKey(1)));
@@ -29,6 +30,6 @@ fn pin_survives_touch_and_blocks_all_eviction_paths() {
     );
     assert!(fx.ev.contains(EvictKey(1)));
     drop(pin);
-    let out = fx.ev.evict_idle(TierEviction::Ram, fx.at(100_000));
+    let out = fx.ev.evict_idle(Ram, fx.at(100_000));
     assert_eq!(victims(& out), vec![1]);
 }

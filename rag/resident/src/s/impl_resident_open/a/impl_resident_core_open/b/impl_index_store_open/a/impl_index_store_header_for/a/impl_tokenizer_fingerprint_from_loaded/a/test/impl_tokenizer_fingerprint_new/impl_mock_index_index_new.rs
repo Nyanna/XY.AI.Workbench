@@ -9,6 +9,8 @@ use std::option::Option::None;
 use std::result::Result::Err;
 use std::sync::Mutex;
 use std::vec::Vec;
+use crate::a::access_method::AccessMethod::Range;
+use crate::b::index_error::IndexError::Unsupported;
 
 impl MockIndexIndex {
     pub(crate) fn new(ids: &[u64]) -> MockIndexIndex {
@@ -18,7 +20,7 @@ impl MockIndexIndex {
                 .map(|&i| (i, (vec![i as u8; 4], vec![i as u8 + 100])))
                 .collect(),
             methods: Vec::new(),
-            ranges: Err(IndexError::Unsupported(AccessMethod::Range)),
+            ranges: Err(Unsupported(Range)),
             panic_on: None,
             reads: Mutex::new(Vec::new()),
             range_calls: Mutex::new(Vec::new()),

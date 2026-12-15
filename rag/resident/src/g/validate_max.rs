@@ -20,6 +20,11 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
+use crate::b::source_error_query::SourceErrorQuery::SlotRange;
+use crate::c::max_sim_error::MaxSimError::InvalidDim;
+use crate::c::max_sim_error::MaxSimError::Mismatch;
+use crate::c::max_sim_error::MaxSimError::Shape;
+use crate::c::max_sim_error::MaxSimError::Source;
 
 pub(crate) fn validateMax<'a>(
     req: &TopKRequest<'a>,
@@ -27,13 +32,13 @@ pub(crate) fn validateMax<'a>(
 ) -> Result<GeometryMax<'a>, MaxSimError> {
     let dim = req.dim;
     if dim == 0 {
-        return Err(MaxSimError::InvalidDim);
+        return Err(InvalidDim);
     }
     check_slot_range(req.src, req.segment, req.range.clone())?;
     let desc = req.docs.desc;
     if u64::from(req.range.end) > desc.entries {
         return Err(
-            MaxSimError::Source(SourceErrorQuery::SlotRange {
+            Source(SlotRange {
                 segment: req.segment,
                 start: req.range.start,
                 end: req.range.end,
@@ -43,7 +48,7 @@ pub(crate) fn validateMax<'a>(
     }
     for (index, q) in req.queries.iter().enumerate() {
         if q.len() % dim != 0 {
-            return Err(MaxSimError::Shape {
+            return Err(Shape {
                 what: "query",
                 index,
                 len: q.len() as u64,
@@ -52,10 +57,10 @@ pub(crate) fn validateMax<'a>(
         }
     }
     let tokens = req.docs.tokens;
-    let dtype = tokens.dtype().map_err(|e| MaxSimError::Mismatch(e.to_string()))?;
+    let dtype = tokens.dtype().map_err(|e| Mismatch(e.to_string()))?;
     if dtype != precision {
         return Err(
-            MaxSimError::Mismatch(
+            Mismatch(
                 format!("doc dtype {dtype:?} != precision {precision:?}"),
             ),
         );
@@ -63,26 +68,26 @@ pub(crate) fn validateMax<'a>(
     let dims = tokens.dims();
     if dims.len() != 2 {
         return Err(
-            MaxSimError::Mismatch(
+            Mismatch(
                 format!("doc tensor has {} dims, expected 2", dims.len()),
             ),
         );
     }
     if dims[1] != dim {
-        return Err(MaxSimError::Mismatch(format!("doc dim {} != {dim}", dims[1])));
+        return Err(Mismatch(format!("doc dim {} != {dim}", dims[1])));
     }
     if !desc.offsets_valid(req.docs.offsets) {
-        return Err(MaxSimError::Mismatch("offset table invalid".to_string()));
+        return Err(Mismatch("offset table invalid".to_string()));
     }
     let row_bytes = (dim as u64)
         .checked_mul(precision.size_in_bytes() as u64)
-        .ok_or_else(|| MaxSimError::Mismatch("row size overflow".to_string()))?;
+        .ok_or_else(|| Mismatch("row size overflow".to_string()))?;
     let total_rows = dims[0] as u64;
     let non_empty = req.range.start < req.range.end;
     match desc.layout {
         SegmentLayout::Fixed { stride } => {
             if stride % row_bytes != 0 {
-                return Err(MaxSimError::Shape {
+                return Err(Shape {
                     what: "stride",
                     index: 0,
                     len: stride,
@@ -93,12 +98,12 @@ pub(crate) fn validateMax<'a>(
             if non_empty {
                 let needed = u64::from(req.range.end)
                     .checked_mul(tokens_per_entry)
-                    .ok_or_else(|| MaxSimError::Mismatch(
+                    .ok_or_else(|| Mismatch(
                         "row count overflow".to_string(),
                     ))?;
                 if needed > total_rows {
                     return Err(
-                        MaxSimError::Mismatch(
+                        Mismatch(
                             format!("doc tensor has {total_rows} rows, {needed} needed"),
                         ),
                     );
@@ -114,7 +119,7 @@ pub(crate) fn validateMax<'a>(
             let last = req.range.end as usize;
             for index in first..=last {
                 if offsets[index] % row_bytes != 0 {
-                    return Err(MaxSimError::Shape {
+                    return Err(Shape {
                         what: "offset",
                         index,
                         len: offsets[index],
@@ -124,7 +129,7 @@ pub(crate) fn validateMax<'a>(
             }
             if non_empty && offsets[last] / row_bytes > total_rows {
                 return Err(
-                    MaxSimError::Mismatch(
+                    Mismatch(
                         format!(
                             "doc tensor has {total_rows} rows, {} needed", offsets[last]
                             / row_bytes

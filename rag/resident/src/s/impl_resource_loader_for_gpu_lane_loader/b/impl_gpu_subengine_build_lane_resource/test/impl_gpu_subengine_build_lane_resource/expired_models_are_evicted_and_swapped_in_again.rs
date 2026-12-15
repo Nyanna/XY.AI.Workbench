@@ -21,6 +21,7 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 use std::time::Instant;
+use crate::e::init_request::InitRequest::Ready;
 
 #[test]
 fn expired_models_are_evicted_and_swapped_in_again() {
@@ -32,7 +33,7 @@ fn expired_models_are_evicted_and_swapped_in_again() {
     rig.sub.load_model(&m, ticket, t0).unwrap();
     assert!(rig.sub.evict_expired_models(t0 + Duration::from_secs(119)).is_empty());
     assert!(rig.sub.is_loaded(ResourceKind::Encoder, Some(& m)));
-    let InitRequest::Ready(lease) = rig.sub.request_model(&m, 2, t0).unwrap() else {
+    let Ready(lease) = rig.sub.request_model(&m, 2, t0).unwrap() else {
         panic!("not ready");
     };
     assert!(rig.sub.evict_expired_models(t0 + Duration::from_secs(500)).is_empty());

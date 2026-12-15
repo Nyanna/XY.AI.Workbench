@@ -18,13 +18,14 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::string::ToString;
+use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
 
 #[test]
 fn execution_failures_are_outcomes_in_deviation_and_errors_in_probes() {
     let fx = fixtureGpuMeasurer();
     *fx.launcher.fail.lock().unwrap() = Some("boom".to_string());
     match fx.gpu.deviation(&comboGpu("2")).unwrap() {
-        DeviationOutcome::Incompatible { validity } => {
+        Incompatible { validity } => {
             assert_eq!(validity.kind, ValidityKind::ExecutionFailed);
             assert!(validity.text.contains("boom"));
         }

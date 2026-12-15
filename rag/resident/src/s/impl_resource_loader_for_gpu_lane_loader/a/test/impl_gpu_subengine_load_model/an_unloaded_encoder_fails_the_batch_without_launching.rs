@@ -32,6 +32,7 @@ use std::ops::Index;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::time::Instant;
+use crate::b::resident_task_error::ResidentTaskError::Op;
 
 #[test]
 fn an_unloaded_encoder_fails_the_batch_without_launching() {
@@ -41,7 +42,7 @@ fn an_unloaded_encoder_fails_the_batch_without_launching() {
     let mut batch = exec_batch(steps, Some(pad));
     let (_backend, mut lane) = gpu_laneGpuLane();
     assert_eq!(runner.run(&mut lane, &mut batch), Launch::Finished);
-    let Err(ResidentTaskError::Op { kind, device, reason }) = task_output(&tasks[0]) else {
+    let Err(Op { kind, device, reason }) = task_output(&tasks[0]) else {
         panic!("the batch must fail");
     };
     assert_eq!((kind, device), (OperationKind::Embedding, DeviceKind::Gpu));

@@ -12,13 +12,14 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_bu
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::small_file::small_file;
 use std::ops::DerefMut;
 use std::option::Option::Some;
+use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn a_copy_error_frees_the_extent_again() {
     let dir = TestDirVram::new();
     let file = small_file(&dir);
     let backend = MockBackendFixture::single();
-    *lock(&backend.shrink) = Some(ArenaKind::Weights);
+    *lock(&backend.shrink) = Some(Weights);
     let vram = managerVram(&backend);
     let err = vram.stage_weights(&file, &allVram).err().unwrap();
     assert!(

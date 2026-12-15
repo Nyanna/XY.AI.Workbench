@@ -10,11 +10,12 @@ use crate::c::track_spec::TrackSpec;
 use std::mem::drop;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::tier_eviction::TierEviction::Ram;
 
 #[test]
 fn remove_only_stops_tracking() {
     let fx = FxEviction::new();
-    let spec = fx.add(1, TierEviction::Ram, 100, 1.0, 0);
+    let spec = fx.add(1, Ram, 100, 1.0, 0);
     let table_epoch = fx.swap.published_epoch();
     let map_epoch = fx.store.epoch();
     let pin = fx.ev.pin(EvictKey(1)).unwrap();

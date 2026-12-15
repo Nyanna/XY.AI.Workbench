@@ -14,13 +14,14 @@ use std::iter::Iterator;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::vec::Vec;
+use arrow::datatypes::DataType::Float16;
 
 pub(crate) fn columns(rows: &[Row], dim: usize) -> Vec<ArrayRef> {
     let flat: Vec<f16> = rows
         .iter()
         .flat_map(|r| r.vector.iter().map(|b| f16::from_bits(*b)))
         .collect();
-    let item = Field::new("item", DataType::Float16, false);
+    let item = Field::new("item", Float16, false);
     let list = FixedSizeListArray::try_new(
             Arc::new(item),
             dim as i32,

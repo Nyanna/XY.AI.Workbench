@@ -12,6 +12,11 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
+use crate::a::launch_mode::LaunchMode::Direct;
+use crate::a::launch_mode::LaunchMode::GraphCapture;
+use crate::a::launch_mode::LaunchMode::Persistent;
+use crate::d::launch_error::LaunchError::Kernel;
+use crate::d::launch_error::LaunchError::NotAvailable;
 
 impl Launcher {
     pub(crate) fn launch<W>(
@@ -22,15 +27,15 @@ impl Launcher {
         item: &W,
     ) -> Result<LaunchReport, LaunchError> {
         match mode {
-            LaunchMode::Direct => {}
-            LaunchMode::GraphCapture => {
-                return Err(LaunchError::NotAvailable {
+            Direct => {}
+            GraphCapture => {
+                return Err(NotAvailable {
                     mode,
                     reason: GRAPH_CAPTURE_DISABLED.to_string(),
                 });
             }
-            LaunchMode::Persistent => {
-                return Err(LaunchError::NotAvailable {
+            Persistent => {
+                return Err(NotAvailable {
                     mode,
                     reason: PERSISTENT_DISABLED.to_string(),
                 });
@@ -42,7 +47,7 @@ impl Launcher {
             "launch operation={} shape={} epoch={} root={} productive={}", key.operation,
             key.shape.get(), args.epoch, args.root, productive
         );
-        lane.launch(item, &args).map_err(LaunchError::Kernel)?;
+        lane.launch(item, &args).map_err(Kernel)?;
         Ok(LaunchReport { args, productive })
     }
 }

@@ -11,11 +11,12 @@ use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_ma
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::same_ram::same_ram;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::start::start;
 use std::convert::Into;
+use crate::d::ram_data::RamData::TextList;
 
 #[test]
 fn embedding_input_is_the_text_list() {
     let (chain, _, _, _) = start(embedding_kind(&["a", "b"]), 2);
     let first = chain.first.unwrap();
-    let expected = RamData::TextList(vec!["a".into(), "b".into()]);
+    let expected = TextList(vec!["a".into(), "b".into()]);
     assert!(same_ram(data_of(first.input()), & expected));
 }

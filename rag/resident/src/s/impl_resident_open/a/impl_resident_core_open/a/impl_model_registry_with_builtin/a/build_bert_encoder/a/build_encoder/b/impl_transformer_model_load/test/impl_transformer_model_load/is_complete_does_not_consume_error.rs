@@ -19,11 +19,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_regi
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::tensor_encoder::tensorEncoder;
 use std::option::Option::None;
 use std::result::Result::Ok;
+use crate::a::pooling::Pooling::Mean;
 
 #[test]
 fn is_complete_does_not_consume_error() {
     let (_d, model) = load_model();
-    let enc = Encoder::new(model, None, Pooling::Mean, Normalization::L2, DType::F32)
+    let enc = Encoder::new(model, None, Mean, Normalization::L2, DType::F32)
         .unwrap();
     let input = batchEncoder(&[VOCABEncoder as u32, 1], &[1, 1], 1, 2);
     let output = tensorEncoder(&[1, HIDDENEncoder], DType::F32);

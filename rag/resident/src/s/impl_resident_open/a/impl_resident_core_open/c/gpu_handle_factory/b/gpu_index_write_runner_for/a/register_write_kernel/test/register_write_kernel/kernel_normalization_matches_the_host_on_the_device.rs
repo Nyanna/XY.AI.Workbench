@@ -17,6 +17,7 @@ use std::ops::IndexMut;
 use std::ops::Sub;
 use std::option::Option::Some;
 use std::vec::Vec;
+use std::fs::remove_dir_all;
 
 #[test]
 fn kernel_normalization_matches_the_host_on_the_device() {
@@ -64,5 +65,5 @@ fn kernel_normalization_matches_the_host_on_the_device() {
             );
         }
     }
-    let _ = std::fs::remove_dir_all(&run.dir);
+    let _ = remove_dir_all(&run.dir);
 }

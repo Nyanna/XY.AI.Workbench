@@ -14,15 +14,18 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_bu
 use std::ops::Index;
 use std::ops::IndexMut;
 use std::option::Option::None;
+use crate::a::arena_kind::ArenaKind::ParameterBlock;
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::lane_kind::LaneKind::Update;
 
 #[test]
 fn kernel_tables_alternate_between_two_halves() {
     let (backend, _) = retained();
     let region = backend
-        .reserve_arena(0, arenaCuda(ArenaKind::ParameterBlock, 4096))
+        .reserve_arena(0, arenaCuda(ParameterBlock, 4096))
         .unwrap();
     let mut lane = Lane::new(
-        LaneConfig::preset(LaneKind::Update, DeviceHandle::Gpu(0)),
+        LaneConfig::preset(Update, Gpu(0)),
         None,
     );
     let a = vec![1u8; 100];

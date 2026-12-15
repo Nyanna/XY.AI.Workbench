@@ -1,3 +1,4 @@
 use crate::a::stamp_error::StampError;
+use std::error::Error;
 
-impl std::error::Error for StampError {}
+impl Error for StampError {}

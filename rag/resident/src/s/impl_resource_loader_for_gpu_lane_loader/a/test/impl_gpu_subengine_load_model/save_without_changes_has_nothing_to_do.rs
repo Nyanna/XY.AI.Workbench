@@ -13,6 +13,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::scratch_dir_scratch_dir::scratch_dirScratchDir;
 use std::fs;
 use std::mem::drop;
+use std::fs::remove_dir_all;
 
 #[test]
 fn save_without_changes_has_nothing_to_do() {
@@ -31,5 +32,5 @@ fn save_without_changes_has_nothing_to_do() {
     let reopened = IndexStore::open(&dir, "docs", &descriptor).unwrap();
     assert_eq!(reopened.save().unwrap(), SaveOutcome::Unchanged);
     drop(reopened);
-    fs::remove_dir_all(&dir).unwrap();
+    remove_dir_all(&dir).unwrap();
 }

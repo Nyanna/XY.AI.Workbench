@@ -15,12 +15,13 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::vec::Vec;
+use crate::g::materialize::a::materialization::Materialization::ToHost;
 
 #[test]
 fn to_host_copies_bytes_independently() {
     let b = CountingMaterialization::new((0..16).collect(), false);
     let src = deviceMaterialization(&b, Layout::contiguous(&[2, 2], DType::F32));
-    let m = materialize(Materialization::ToHost, src.clone()).unwrap();
+    let m = materialize(ToHost, src.clone()).unwrap();
     assert!(m.is_host());
     assert_eq!(m.handle(), None);
     let t = m.tensor();

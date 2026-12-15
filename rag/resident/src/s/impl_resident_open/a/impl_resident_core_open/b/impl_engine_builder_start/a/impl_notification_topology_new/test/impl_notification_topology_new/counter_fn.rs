@@ -3,12 +3,13 @@ use std::clone::Clone;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 pub(crate) fn counter() -> (Arc<AtomicUsize>, Wake) {
     let count = Arc::new(AtomicUsize::new(0));
     let c = Arc::clone(&count);
     let wake: Wake = Arc::new(move || {
-        c.fetch_add(1, Ordering::SeqCst);
+        c.fetch_add(1, SeqCst);
     });
     (count, wake)
 }

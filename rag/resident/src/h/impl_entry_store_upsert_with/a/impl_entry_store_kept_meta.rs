@@ -9,12 +9,13 @@ use std::collections::BTreeMap;
 use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::c::slot_entry::SlotEntry::Tombstone;
 
 impl EntryStore {
     pub(crate) fn kept_meta(&self, overlay: &BTreeMap<EntryId, SlotEntry>, id: EntryId) -> SharedBytes {
         match overlay.get(&id) {
             Some(SlotEntry::Live(live)) => live.meta.clone(),
-            Some(SlotEntry::Tombstone) => SharedBytes::default(),
+            Some(Tombstone) => SharedBytes::default(),
             None => {
                 self.file
                     .as_ref()

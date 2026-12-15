@@ -23,24 +23,31 @@ use std::clone::Clone;
 use std::convert::Into;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::operation_kind::OperationKind::Embedding;
+use crate::a::operation_kind::OperationKind::Tokenization;
+use crate::d::ram_data::RamData::TextList;
+use crate::d::ram_data::RamData::TokenSequences;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
+use crate::g::chain_input::ChainInput::Upstream;
 
 #[test]
 fn embedding_exposes_its_token_sequences() {
     let data = embed_task(&["a", "b"], None);
     let sequences = vec![vec![0, 7, 2], vec![0, 2]];
-    let input = ChainInput::Data(StepOutput::Ram(RamData::TokenSequences(sequences.clone())));
-    let (direct, _task) = single_step(&data, TaskId(1), OperationKind::Embedding, input);
+    let input = Data(Ram(TokenSequences(sequences.clone())));
+    let (direct, _task) = single_step(&data, TaskId(1), Embedding, input);
     assert_eq!(direct.sequences(), sequences.as_slice());
     assert_eq!(direct.batch_key(), Some(BatchKey(format!("Embedding/{}", e5_model().0))));
 
     let (tokenize, _task) = single_step(
         &data,
         TaskId(2),
-        OperationKind::Tokenization,
-        ChainInput::Data(StepOutput::Ram(RamData::TextList(vec!["a".into(), "b".into()]))),
+        Tokenization,
+        Data(Ram(TextList(vec!["a".into(), "b".into()]))),
     );
-    let upstream = ChainInput::Upstream(tokenize.step.node.output_handle());
-    let (embed, _task) = single_step(&data, TaskId(2), OperationKind::Embedding, upstream);
+    let upstream = Upstream(tokenize.step.node.output_handle());
+    let (embed, _task) = single_step(&data, TaskId(2), Embedding, upstream);
     assert!(embed.sequences().is_empty());
     assert!(tokenize
         .step

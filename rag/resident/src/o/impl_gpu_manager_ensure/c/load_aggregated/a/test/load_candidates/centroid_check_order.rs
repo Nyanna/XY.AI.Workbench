@@ -13,16 +13,18 @@ use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
+use crate::a::access_method::AccessMethod::Range;
+use crate::d::scope::Scope::Centroid;
 
 #[test]
 fn centroid_check_order() {
-    let scope = Scope::Centroid {
+    let scope = Centroid {
         count: 1,
         radius: None,
     };
     let registry = ScopeResolverRegistry::default();
     let selector = FakeSelector::new(&[1]);
-    let undeclared = FakeIndexScope::new(&[AccessMethod::Range]);
+    let undeclared = FakeIndexScope::new(&[Range]);
     assert_eq!(
         registry.resolve(& scope, & ctx(& undeclared, Some(& selector))),
         Err(unsupported_err("centroid"))

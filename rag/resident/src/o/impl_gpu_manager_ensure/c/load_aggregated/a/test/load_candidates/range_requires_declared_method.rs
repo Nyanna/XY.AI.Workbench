@@ -11,11 +11,13 @@ use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::t
 use std::default::Default;
 use std::option::Option::None;
 use std::result::Result::Err;
+use crate::a::access_method::AccessMethod::Prefix;
+use crate::d::scope::Scope::Range;
 
 #[test]
 fn range_requires_declared_method() {
-    let index = FakeIndexScope::new(&[AccessMethod::Prefix]);
+    let index = FakeIndexScope::new(&[Prefix]);
     let out = ScopeResolverRegistry::default()
-        .resolve(&Scope::Range { start: 0, end: 4 }, &ctx(&index, None));
+        .resolve(&Range { start: 0, end: 4 }, &ctx(&index, None));
     assert_eq!(out, Err(unsupported_err("range")));
 }

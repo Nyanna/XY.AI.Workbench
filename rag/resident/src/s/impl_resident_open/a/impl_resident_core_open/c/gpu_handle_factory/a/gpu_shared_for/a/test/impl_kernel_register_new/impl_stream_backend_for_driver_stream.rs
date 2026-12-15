@@ -14,18 +14,20 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
+use cudarc::driver::result::event::create;
+use cudarc::driver::result::event::record;
 
 impl StreamBackend for DriverStream {
     fn record_event(&self) -> Result<Box<dyn GpuEventBackend>, String> {
             let ctx = &self.owner.ctx;
             ctx.bind_to_thread().map_err(textGpuKernel)?;
-            let raw = drv::event::create(sys::CUevent_flags::CU_EVENT_DISABLE_TIMING)
+            let raw = create(sys::CUevent_flags::CU_EVENT_DISABLE_TIMING)
                 .map_err(textGpuKernel)?;
             let event = DriverEvent {
                 ctx: Arc::clone(ctx),
                 raw,
             };
-            unsafe { drv::event::record(event.raw, self.owner.raw) }.map_err(textGpuKernel)?;
+            unsafe { record(event.raw, self.owner.raw) }.map_err(textGpuKernel)?;
             Ok(Box::new(event))
         }
 }

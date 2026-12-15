@@ -18,12 +18,14 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_bu
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::entry_lane::entryLane;
 use std::option::Option::Some;
 use std::time::Duration;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::launch::Launch::Finished;
 
 #[test]
 fn report_tracks_capacity_and_throughput() {
-    let mut runner = TestRunner::new(Launch::Finished);
+    let mut runner = TestRunner::new(Finished);
     runner.sleep = vec![(LaneKind::Query, Duration::from_millis(5))];
-    let fx = buildLane(BatchLimit::Tasks(1), vec![cpu_laneLane(LaneKind::Query)], runner, false);
+    let fx = buildLane(Tasks(1), vec![cpu_laneLane(LaneKind::Query)], runner, false);
     let before = fx.res.report();
     assert_eq!(before.throughput, 0.0);
     assert_eq!(before.capacity, 1);

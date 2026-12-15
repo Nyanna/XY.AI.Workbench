@@ -6,11 +6,12 @@ use std::clone::Clone;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use crate::b::manager_error::ManagerError::IndexUnavailable;
 
 #[test]
 fn unavailable_without_index() {
     let m = managerManager();
-    let err = ManagerError::IndexUnavailable {
+    let err = IndexUnavailable {
         index_id: m.index_id().clone(),
     };
     assert_eq!(m.index().err(), Some(err.clone()));

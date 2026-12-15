@@ -14,13 +14,14 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::vec::Vec;
+use crate::a::normalization::Normalization::None;
 
 #[test]
 fn host_vector_i_sits_at_offset_plus_i_dim_elem() {
     let (r, b) = mem(128);
     let mut v: Vec<f32> = (0..15).map(|i| i as f32 + 1.0).collect();
     let src = v.clone();
-    write_embeddings(&r, 10, &mut v, &pnEmbedding(Normalization::None, 5), DType::F16).unwrap();
+    write_embeddings(&r, 10, &mut v, &pnEmbedding(None, 5), DType::F16).unwrap();
     let d = bytes(&b);
     for i in 0..3 {
         let want = encode_f32_slice(&src[i * 5..i * 5 + 5], DType::F16).unwrap();

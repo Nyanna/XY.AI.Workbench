@@ -21,11 +21,17 @@ use crate::b::subengine_error::SubengineError;
 use crate::j::vram_manager::VramManager;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::config_fixture::configFixture;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::real_subengine::real_subengine;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::a::lane_kind::LaneKind::CopyD2H;
+use crate::a::lane_kind::LaneKind::CopyH2D;
+use crate::a::lane_kind::LaneKind::Insert;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::a::lane_kind::LaneKind::Update;
 
 #[test]
 fn activation_reserves_real_arenas_and_creates_five_real_lanes() {
     let (backend, sub) = real_subengine();
-    let probe = RegionHandle::new(ArenaKind::IndexSegments, 0, 16, Generation::INITIAL)
+    let probe = RegionHandle::new(IndexSegments, 0, 16, Generation::INITIAL)
         .unwrap();
     assert!(backend.device_base(0, & probe).is_none());
     sub.activate().unwrap();
@@ -38,11 +44,11 @@ fn activation_reserves_real_arenas_and_creates_five_real_lanes() {
     }
     assert_ne!(backend.device_base(0, & probe).unwrap().0, 0);
     for kind in [
-        LaneKind::Query,
-        LaneKind::Insert,
-        LaneKind::Update,
-        LaneKind::CopyH2D,
-        LaneKind::CopyD2H,
+        Query,
+        Insert,
+        Update,
+        CopyH2D,
+        CopyD2H,
     ] {
         let event = sub
             .core()

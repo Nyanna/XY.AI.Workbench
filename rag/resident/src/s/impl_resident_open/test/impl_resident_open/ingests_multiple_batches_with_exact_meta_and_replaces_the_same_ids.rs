@@ -31,21 +31,24 @@ use std::mem::drop;
 use std::option::Option::Some;
 use std::time::UNIX_EPOCH;
 use tokenizers::Tokenizer;
+use std::fs::create_dir_all;
+use std::fs::metadata;
+use std::fs::write;
 
 #[test]
 fn ingests_multiple_batches_with_exact_meta_and_replaces_the_same_ids() {
     let tmp = TempIngest::new();
     let root = tmp.0.join("sources");
-    fs::create_dir_all(root.join("nested")).unwrap();
+    create_dir_all(root.join("nested")).unwrap();
     let line = "grün rot blau.\n";
     let documents = [("a.txt", "grün\n"), ("nested/b.txt", "blau\n")];
     for (name, text) in documents {
-        fs::write(root.join(name), text).unwrap();
+        write(root.join(name), text).unwrap();
     }
     let lines = 131;
-    fs::write(root.join("many.txt"), line.repeat(lines)).unwrap();
-    fs::write(root.join("blank.txt"), "\n  \t").unwrap();
-    fs::write(root.join("invalid.txt"), [0xff]).unwrap();
+    write(root.join("many.txt"), line.repeat(lines)).unwrap();
+    write(root.join("blank.txt"), "\n  \t").unwrap();
+    write(root.join("invalid.txt"), [0xff]).unwrap();
     let mut cfg = tmp.config();
     let descriptor = resident_descriptor(&cfg.model_dir).unwrap();
     let tokenizer = Tokenizer::from_file(cfg.model_dir.join(TOKENIZER_FILE_NAME))
@@ -75,7 +78,7 @@ fn ingests_multiple_batches_with_exact_meta_and_replaces_the_same_ids() {
     }
     for (name, text) in documents.into_iter().chain([("many.txt", line)]) {
         let count = if name == "many.txt" { lines } else { 1 };
-        let stat = fs::metadata(root.join(name)).unwrap();
+        let stat = metadata(root.join(name)).unwrap();
         for chunk in 0..count {
             let id = entry_id_for("docs", name, chunk as u32);
             let row = index.read(id);

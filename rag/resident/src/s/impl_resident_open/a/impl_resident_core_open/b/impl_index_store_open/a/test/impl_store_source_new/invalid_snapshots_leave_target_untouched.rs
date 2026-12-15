@@ -21,6 +21,7 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::ops::IndexMut;
 use std::option::Option::Some;
+use std::fs::write;
 
 #[test]
 fn invalid_snapshots_leave_target_untouched() {
@@ -42,7 +43,7 @@ fn invalid_snapshots_leave_target_untouched() {
         .enumerate()
     {
         let dir = TempDirIndex::new(&format!("invalid_{i}"));
-        fs::write(dir.file("index.parquet"), b"OLD").unwrap();
+        write(dir.file("index.parquet"), b"OLD").unwrap();
         let source = MockSource::with(Some(snap));
         let saver = saver(&dir, source.clone(), 8);
         let cause = unavailable_cause(saver.save(), saver.path());

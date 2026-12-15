@@ -10,6 +10,7 @@ use std::option::Option::None;
 use std::result::Result::Ok;
 use std::time::Duration;
 use std::vec::Vec;
+use crate::f::score_range::a::task_class::TaskClass::Indexing;
 
 #[test]
 fn completes_without_stop() {
@@ -19,7 +20,7 @@ fn completes_without_stop() {
         &mut fixedWork(4),
         Workspace::new(2, 12),
         Duration::from_secs(60),
-        TaskClass::Indexing,
+        Indexing,
         &g,
         |c| {
             seen.push((c.start(), c.end()));

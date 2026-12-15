@@ -1,3 +1,4 @@
 use crate::a::compute_error::ComputeError;
+use std::error::Error;
 
-impl std::error::Error for ComputeError {}
+impl Error for ComputeError {}

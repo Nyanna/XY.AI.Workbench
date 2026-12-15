@@ -12,13 +12,15 @@ use crate::m::impl_device_transfer_load_mapped::a::impl_device_transfer_load_map
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::string::ToString;
+use crate::a::arena_kind::ArenaKind::Weights;
+use crate::a::arena_kind::ArenaKind::Workspace;
 
 #[test]
 fn transfer_error_ordering() {
     let Some(b) = backendGpu() else { return };
-    let a = b.allocate(ArenaKind::Weights, 256, 1).unwrap();
-    let a2 = b.allocate(ArenaKind::Weights, 256, 1).unwrap();
-    let w = b.allocate(ArenaKind::Workspace, 256, 1).unwrap();
+    let a = b.allocate(Weights, 256, 1).unwrap();
+    let a2 = b.allocate(Weights, 256, 1).unwrap();
+    let w = b.allocate(Workspace, 256, 1).unwrap();
     let same = b.copy_d2d(&a, &a2, 16).unwrap_err();
     assert_eq!(
         same, BackendErrorMemory::Transfer { direction : TransferDirection::D2D, reason :

@@ -12,6 +12,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_stor
 use std::convert::Into;
 use std::string::ToString;
 use std::sync::Arc;
+use std::fs::remove_file;
 
 #[test]
 fn lazy_index_file_reports_binding_failure() {
@@ -24,5 +25,5 @@ fn lazy_index_file_reports_binding_failure() {
     assert!(text.contains("Indexdatei nicht kompatibel:"), "{text}");
     assert!(text.contains("[model_id: erwartet 'another-model'"), "{text}");
     assert!(file.ensure_open().is_err());
-    let _ = std::fs::remove_file(path);
+    let _ = remove_file(path);
 }

@@ -20,22 +20,23 @@ use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_r
 use std::ops::Index;
 use std::option::Option::Some;
 use std::string::ToString;
+use crate::a::tier_eviction::TierEviction::Ram;
 
 #[test]
 fn publish_failure_aborts_and_restores_entry() {
     let fx = FxEviction::new();
-    fx.add(1, TierEviction::Ram, 100, 10.0, 0);
+    fx.add(1, Ram, 100, 10.0, 0);
     for s in 1..=2 {
         fx.ev.touch(EvictKey(1), fx.at(s));
     }
-    let spec = fx.add(2, TierEviction::Ram, 50, 1.0, 0);
+    let spec = fx.add(2, Ram, 50, 1.0, 0);
     let hits = fx.ev.hits(EvictKey(1));
     let priority = fx.ev.priority(EvictKey(1));
     let last_used = lock(&fx.ev.state).entries.get(&EvictKey(1)).unwrap().last_used;
     let table_epoch = fx.swap.published_epoch();
     let map_epoch = fx.store.epoch();
     fx.sink.fail_after(0);
-    let out = fx.ev.evict_idle(TierEviction::Ram, fx.at(1000));
+    let out = fx.ev.evict_idle(Ram, fx.at(1000));
     assert!(out.decisions.is_empty());
     assert!(out.skipped.is_empty());
     assert_eq!(
@@ -57,7 +58,7 @@ fn publish_failure_aborts_and_restores_entry() {
     assert!(fx.in_map(1));
     assert!(fx.in_map(2));
     fx.sink.recover();
-    let again = fx.ev.evict_idle(TierEviction::Ram, fx.at(1000));
+    let again = fx.ev.evict_idle(Ram, fx.at(1000));
     assert_eq!(victims(& again), vec![1, 2]);
     assert_eq!(again.decisions[0].hits, 3);
 }

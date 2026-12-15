@@ -34,6 +34,10 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
+use crate::b::engine_error::EngineError::ShutdownFailed;
 
 impl<D, T, E, V, R, OE> Engine<D, T, E, V, R, OE>
 where
@@ -74,7 +78,7 @@ where
                 failures.push("a GPU lane has no abort route".to_string());
             }
         }
-        for kind in [QueueKind::Cpu, QueueKind::Gpu, QueueKind::Shared] {
+        for kind in [Cpu, Gpu, Shared] {
             let queue = self.wiring.ops_queue(kind);
             while let Some(mut claim) = queue.take() {
                 if let Some(mut step) = claim.take_payload() {
@@ -104,7 +108,7 @@ where
                 cancelled_tasks: cancelled,
             })
         } else {
-            Err(EngineError::ShutdownFailed(failures.join("; ")))
+            Err(ShutdownFailed(failures.join("; ")))
         }
     }
 }

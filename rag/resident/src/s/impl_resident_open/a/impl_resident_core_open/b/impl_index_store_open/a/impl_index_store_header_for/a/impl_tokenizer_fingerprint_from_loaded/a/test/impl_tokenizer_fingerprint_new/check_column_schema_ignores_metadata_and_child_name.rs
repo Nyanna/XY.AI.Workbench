@@ -9,14 +9,16 @@ use std::collections::HashMap;
 use std::convert::From;
 use std::string::ToString;
 use std::sync::Arc;
+use arrow::datatypes::DataType::FixedSizeList;
+use arrow::datatypes::DataType::Float16;
 
 #[test]
 fn check_column_schema_ignores_metadata_and_child_name() {
     let base = column_schema(4).unwrap();
-    let item = Field::new("other_name", DataType::Float16, false);
+    let item = Field::new("other_name", Float16, false);
     let vector = Field::new(
             COL_VECTOR,
-            DataType::FixedSizeList(Arc::new(item), 4),
+            FixedSizeList(Arc::new(item), 4),
             false,
         )
         .with_metadata(HashMap::from([("k".to_string(), "v".to_string())]));

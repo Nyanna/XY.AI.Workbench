@@ -21,20 +21,27 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
+use crate::a::launch_outcome::LaunchOutcome::Hits;
+use crate::a::launch_outcome::LaunchOutcome::Partial;
+use crate::b::batch_error_kernel::BatchErrorKernel::AlreadyFinished;
+use crate::b::batch_error_kernel::BatchErrorKernel::Busy;
+use crate::b::batch_error_kernel::BatchErrorKernel::Executor;
+use crate::b::batch_error_kernel::BatchErrorKernel::NeedsRanges;
+use crate::b::batch_error_kernel::BatchErrorKernel::UnknownBatch;
 
 impl<E: BatchExecutor> BatchInterface<E> {
     pub(crate) fn run(&self, id: BatchId, inputs: &BatchInputs) -> Result<RunOutcome, BatchErrorKernel> {
         let (spec, first, mut cursors, done) = {
             let mut map = self.lock();
-            let state = map.get_mut(&id).ok_or(BatchErrorKernel::UnknownBatch(id))?;
+            let state = map.get_mut(&id).ok_or(UnknownBatch(id))?;
             if state.running {
-                return Err(BatchErrorKernel::Busy);
+                return Err(Busy);
             }
             if state.finished {
-                return Err(BatchErrorKernel::AlreadyFinished);
+                return Err(AlreadyFinished);
             }
             if state.fresh_start >= state.ranges.len() {
-                return Err(BatchErrorKernel::NeedsRanges);
+                return Err(NeedsRanges);
             }
             state.running = true;
             (
@@ -54,29 +61,29 @@ impl<E: BatchExecutor> BatchInterface<E> {
         };
 
         let mut map = self.lock();
-        let state = map.get_mut(&id).ok_or(BatchErrorKernel::UnknownBatch(id))?;
+        let state = map.get_mut(&id).ok_or(UnknownBatch(id))?;
         state.running = false;
-        let outcome = result.map_err(BatchErrorKernel::Executor)?;
+        let outcome = result.map_err(Executor)?;
 
         let end = first + cursors.len();
         state.ranges[first..end].copy_from_slice(&cursors);
         state.fresh_start = state.ranges.len();
         let total = state.spec.query_count;
         match outcome {
-            LaunchOutcome::Hits { hits } => {
+            Hits { hits } => {
                 state.finished = true;
                 state.queries_done = total;
                 state.reported = u64::from(total);
                 if let Some(signal) = &state.signal {
                     signal.signal();
                 }
-                Ok(LaunchOutcome::Hits { hits })
+                Ok(Hits { hits })
             }
-            LaunchOutcome::Partial { queries_done, hits } => {
+            Partial { queries_done, hits } => {
                 let clamped = queries_done.min(total).max(state.queries_done);
                 state.queries_done = clamped;
                 state.reported = state.reported.max(u64::from(clamped));
-                Ok(LaunchOutcome::Partial { queries_done: clamped, hits })
+                Ok(Partial { queries_done: clamped, hits })
             }
         }
     }

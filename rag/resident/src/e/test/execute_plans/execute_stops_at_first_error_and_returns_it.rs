@@ -5,11 +5,12 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
 use std::vec::Vec;
+use crate::d::load_plan::LoadPlan::Segments;
 
 #[test]
 fn execute_stops_at_first_error_and_returns_it() {
     let plans: Vec<LoadPlan> = (0..4)
-        .map(|i| LoadPlan::Segments {
+        .map(|i| Segments {
             segments: vec![i],
             bytes: 1,
         })

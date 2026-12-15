@@ -27,10 +27,11 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;
 use std::vec::Vec;
+use crate::b::scorer_choice::ScorerChoice::CrossEncoder;
 
 #[test]
 fn cross_encoder_chain() {
-    let spec = similarity(ScorerChoice::CrossEncoder("minilm".to_string()), 4);
+    let spec = similarity(CrossEncoder("minilm".to_string()), 4);
     let ops = expand(&spec, &models(), &cross_encoder_caps(), None).unwrap();
     assert_eq!(
         kinds(& ops), vec![OperationKind::Tokenization, OperationKind::Inference,

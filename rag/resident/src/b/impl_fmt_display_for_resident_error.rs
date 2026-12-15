@@ -1,19 +1,30 @@
 use crate::a::resident_error::ResidentError;
 use std::fmt;
+use crate::a::resident_error::ResidentError::Config;
+use crate::a::resident_error::ResidentError::Device;
+use crate::a::resident_error::ResidentError::Engine;
+use crate::a::resident_error::ResidentError::Index;
+use crate::a::resident_error::ResidentError::Io;
+use crate::a::resident_error::ResidentError::Model;
+use crate::a::resident_error::ResidentError::ShutDown;
+use crate::a::resident_error::ResidentError::Task;
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::fmt::Result;
 
-impl fmt::Display for ResidentError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for ResidentError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         match self {
-            ResidentError::Config(text) => write!(f, "invalid configuration: {text}"),
-            ResidentError::Io { path, source } => {
+            Config(text) => write!(f, "invalid configuration: {text}"),
+            Io { path, source } => {
                 write!(f, "I/O error at {}: {source}", path.display())
             }
-            ResidentError::Model(text) => write!(f, "model error: {text}"),
-            ResidentError::Engine(text) => write!(f, "engine error: {text}"),
-            ResidentError::Device(text) => write!(f, "device error: {text}"),
-            ResidentError::Index(text) => write!(f, "index error: {text}"),
-            ResidentError::Task(text) => write!(f, "task failed: {text}"),
-            ResidentError::ShutDown => write!(f, "resident engine is shut down"),
+            Model(text) => write!(f, "model error: {text}"),
+            Engine(text) => write!(f, "engine error: {text}"),
+            Device(text) => write!(f, "device error: {text}"),
+            Index(text) => write!(f, "index error: {text}"),
+            Task(text) => write!(f, "task failed: {text}"),
+            ShutDown => write!(f, "resident engine is shut down"),
         }
     }
 }

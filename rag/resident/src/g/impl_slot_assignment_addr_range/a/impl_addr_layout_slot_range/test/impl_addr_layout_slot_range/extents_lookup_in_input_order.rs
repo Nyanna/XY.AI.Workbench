@@ -6,6 +6,7 @@ use crate::a::slot_kernel::SlotKernel;
 use crate::c::variable_layout::VariableLayout;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::d::addr_layout::AddrLayout::Variable;
 
 #[test]
 fn extents_lookup_in_input_order() {
@@ -19,7 +20,7 @@ fn extents_lookup_in_input_order() {
         )
         .unwrap();
     assert!(v.offsets().is_none());
-    let l = AddrLayout::Variable(v);
+    let l = Variable(v);
     assert_eq!(l.len(), 4);
     assert_eq!(l.slot_of(Addr(0)), Some(SlotKernel(1)));
     assert_eq!(l.slot_of(Addr(5)), Some(SlotKernel(3)));

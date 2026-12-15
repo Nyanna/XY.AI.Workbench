@@ -1,3 +1,4 @@
 use crate::a::tokenizer_load_error::TokenizerLoadError;
+use std::error::Error;
 
-impl std::error::Error for TokenizerLoadError {}
+impl Error for TokenizerLoadError {}

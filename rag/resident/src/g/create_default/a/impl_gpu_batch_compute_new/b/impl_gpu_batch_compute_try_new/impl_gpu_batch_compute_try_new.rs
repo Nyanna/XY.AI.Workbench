@@ -11,6 +11,7 @@ use candle_core::Device;
 use std::convert::TryFrom;
 use std::result::Result::Ok;
 use std::result::Result;
+use candle_core::Device::Cuda;
 
 impl GpuBatchCompute {
     pub(crate) fn try_new() -> Result<Self, ComputeError> {
@@ -24,7 +25,7 @@ impl GpuBatchCompute {
                 jit_target_for(cc).map_err(unavailableBatch)?;
             }
             let this = Self {
-                device: Device::Cuda(cuda),
+                device: Cuda(cuda),
                 source: library_kernel_source(),
             };
             this.init_test()?;

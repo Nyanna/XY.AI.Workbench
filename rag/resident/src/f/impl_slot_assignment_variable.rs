@@ -12,6 +12,9 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::RwLock;
+use crate::a::addr_layout_error::AddrLayoutError::Overflow;
+use crate::c::slot_error::SlotError::RegionTooSmall;
+use crate::d::addr_layout::AddrLayout::Variable;
 
 impl SlotAssignment {
     /// Slot `i` has `lengths[i]` bytes, contiguous from the region start.
@@ -24,16 +27,16 @@ impl SlotAssignment {
         let needed = lengths
             .iter()
             .try_fold(0u64, |acc, &l| acc.checked_add(l))
-            .ok_or(SlotError::Addr(AddrLayoutError::Overflow))?;
+            .ok_or(SlotError::Addr(Overflow))?;
         if needed > region.len() {
-            return Err(SlotError::RegionTooSmall {
+            return Err(RegionTooSmall {
                 needed,
                 available: region.len(),
             });
         }
         Ok(SlotAssignment {
             bindings: RwLock::new(Bindings::default()),
-            layout: AddrLayout::Variable(layout),
+            layout: Variable(layout),
             region,
             device_base,
             slot_count: lengths.len() as u32,

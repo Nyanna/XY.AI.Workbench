@@ -35,22 +35,29 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::vec::Vec;
+use crate::a::operation_kind::OperationKind::L2Normalization;
+use crate::a::operation_kind::OperationKind::Pooling;
+use crate::a::operation_kind::OperationKind::Tokenization;
+use crate::d::ram_data::RamData::Floats;
+use crate::d::ram_data::RamData::TextList;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
 
 #[test]
 fn pooling_is_identity_and_l2_normalizes_rows() {
     let data = embed_task(&["a", "b"], None);
-    let floats = |values: Vec<f32>| ChainInput::Data(StepOutput::Ram(RamData::Floats(values)));
+    let floats = |values: Vec<f32>| Data(Ram(Floats(values)));
     let rows = vec![3.0, 4.0, 0.0, 0.0];
-    let (pool, pool_task) = single_step(&data, TaskId(1), OperationKind::Pooling, floats(rows.clone()));
+    let (pool, pool_task) = single_step(&data, TaskId(1), Pooling, floats(rows.clone()));
     let (norm, norm_task) =
-        single_step(&data, TaskId(2), OperationKind::L2Normalization, floats(rows.clone()));
+        single_step(&data, TaskId(2), L2Normalization, floats(rows.clone()));
     let (ragged, ragged_task) =
-        single_step(&data, TaskId(3), OperationKind::L2Normalization, floats(vec![1.0; 3]));
+        single_step(&data, TaskId(3), L2Normalization, floats(vec![1.0; 3]));
     let (wrong, wrong_task) = single_step(
         &data,
         TaskId(4),
-        OperationKind::Tokenization,
-        ChainInput::Data(StepOutput::Ram(RamData::TextList(vec!["a".into()]))),
+        Tokenization,
+        Data(Ram(TextList(vec!["a".into()]))),
     );
     let runner = EncodeRunner { sub: e5_subengine(), closer: test_closer(), dimension: 2 };
     let mut lane = test_lane();

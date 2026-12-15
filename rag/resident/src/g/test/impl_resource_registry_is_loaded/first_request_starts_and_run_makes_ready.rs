@@ -11,14 +11,17 @@ use std::clone::Clone;
 use std::ops::Deref;
 use std::option::Option::Some;
 use std::time::Instant;
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::e::init_request::InitRequest::Ready;
+use crate::e::init_request::InitRequest::Started;
 
 #[test]
 fn first_request_starts_and_run_makes_ready() {
     let loader = CountingLoader::ok();
-    let registry = registry_with("m", MemoryClass::Ram, loader.clone());
+    let registry = registry_with("m", Ram, loader.clone());
     let now = Instant::now();
     let ticket = match registry.request_init("m", 1, now) {
-        InitRequest::Started(ticket) => ticket,
+        Started(ticket) => ticket,
         _ => panic!("expected Started"),
     };
     assert_eq!(registry.state("m"), Some(ResourceState::Loading));
@@ -28,7 +31,7 @@ fn first_request_starts_and_run_makes_ready() {
     assert!(registry.is_loaded("m"));
     assert_eq!(loader.calls(), 1);
     match registry.request_init("m", 3, now) {
-        InitRequest::Ready(lease) => assert_eq!(** lease.handle(), 0),
+        Ready(lease) => assert_eq!(** lease.handle(), 0),
         _ => panic!("expected Ready"),
     }
     assert_eq!(loader.calls(), 1);

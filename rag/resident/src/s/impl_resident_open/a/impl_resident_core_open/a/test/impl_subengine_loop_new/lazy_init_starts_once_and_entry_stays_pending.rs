@@ -14,12 +14,13 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_subengine_
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_subengine_loop_new::tests::meta_subengine_fn::metaSubengine;
 use std::ops::Deref;
 use std::time::Instant;
+use crate::a::resource_kind::ResourceKind::Encoder;
 
 #[test]
 fn lazy_init_starts_once_and_entry_stays_pending() {
     let f = buildSubengine(100, false, false, allow_flag());
     let now = Instant::now();
-    let ticket = f.own.push(metaSubengine(ResourceKind::Encoder), 7);
+    let ticket = f.own.push(metaSubengine(Encoder), 7);
     let first = f.engine.run_iteration(now);
     assert_eq!(first.inits_started, 1);
     assert_eq!(first.claimed, 0);

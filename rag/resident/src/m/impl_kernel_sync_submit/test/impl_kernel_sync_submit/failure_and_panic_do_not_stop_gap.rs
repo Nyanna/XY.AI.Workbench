@@ -15,6 +15,7 @@ use std::convert::Into;
 use std::result::Result::Err;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::a::change_error::ChangeError::Failed;
 
 #[test]
 fn failure_and_panic_do_not_stop_gap() {
@@ -22,7 +23,7 @@ fn failure_and_panic_do_not_stop_gap() {
     let l = laneKernel();
     let log = Arc::new(Mutex::new(Vec::new()));
     let h1 = sync
-        .submit(&l, Box::new(|_| Err(ChangeError::Failed("x".into()))))
+        .submit(&l, Box::new(|_| Err(Failed("x".into()))))
         .unwrap();
     let h2 = sync.submit(&l, Box::new(|_| panic!("boom"))).unwrap();
     let h3 = sync.submit(&l, ok_change(&log, 3)).unwrap();

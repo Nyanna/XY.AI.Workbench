@@ -12,6 +12,8 @@ use std::result::Result::Err;
 use std::result::Result;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
+use crate::a::index_op_error::IndexOpError::ArenaExhausted;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn unsatisfiable_need_is_not_retried() {
@@ -22,8 +24,8 @@ fn unsatisfiable_need_is_not_retried() {
     let out: Result<(), _> = r
         .ops
         .load(|_, _| {
-            calls.fetch_add(1, Ordering::SeqCst);
-            Err(IndexOpError::ArenaExhausted {
+            calls.fetch_add(1, SeqCst);
+            Err(ArenaExhausted {
                 requested: u64::MAX / 2,
                 available: 0,
             })

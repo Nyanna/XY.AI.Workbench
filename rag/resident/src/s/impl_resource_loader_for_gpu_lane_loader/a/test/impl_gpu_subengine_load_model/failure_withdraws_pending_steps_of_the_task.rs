@@ -31,28 +31,34 @@ use std::convert::Into;
 use std::ops::Fn;
 use std::option::Option::None;
 use std::result::Result::Err;
+use crate::a::operation_kind::OperationKind::L2Normalization;
+use crate::a::operation_kind::OperationKind::Pooling;
+use crate::b::resident_task_error::ResidentTaskError::Contract;
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
 
 #[test]
 fn failure_withdraws_pending_steps_of_the_task() {
     let data = embed_task(&["a"], None);
-    let rows = || ChainInput::Data(StepOutput::Ram(RamData::Floats(vec![1.0])));
+    let rows = || Data(Ram(Floats(vec![1.0])));
     let (mut failing, failing_task) = single_step(
         &data,
         TaskId(1),
-        OperationKind::Pooling,
+        Pooling,
         rows(),
     );
     failing.step.context = TaskContext::new(TaskId(1), 3, 2);
     let (pending, _) = single_step(
         &data,
         TaskId(1),
-        OperationKind::L2Normalization,
+        L2Normalization,
         rows(),
     );
     let (other, _) = single_step(
         &data,
         TaskId(9),
-        OperationKind::L2Normalization,
+        L2Normalization,
         rows(),
     );
     let closer = test_closer();
@@ -62,7 +68,7 @@ fn failure_withdraws_pending_steps_of_the_task() {
     closer
         .run_each(
             vec![failing],
-            |_| Err(ResidentTaskError::Contract("bad rows".into())),
+            |_| Err(Contract("bad rows".into())),
         );
     assert_eq!(
         task_output(& failing_task), Err(ResidentTaskError::Contract("bad rows".into()))

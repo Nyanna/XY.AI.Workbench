@@ -8,14 +8,17 @@ use crate::f::impl_gap_guard_write_in_place::tests::setup_doorbell::setupDoorbel
 use std::sync::atomic::Ordering;
 use std::thread;
 use std::time::Duration;
+use std::sync::atomic::Ordering::Release;
+use std::thread::sleep;
+use std::thread::spawn;
 
 #[test]
 fn wait_with_pending_mock_event() {
     let (mut db, c, _a) = setupDoorbell();
     let (event, ctl) = Event::mock();
-    let t = thread::spawn(move || {
-        thread::sleep(Duration::from_millis(30));
-        c.test_store(1, Ordering::Release);
+    let t = spawn(move || {
+        sleep(Duration::from_millis(30));
+        c.test_store(1, Release);
         ctl.complete();
     });
     let gap = db.wait(&event).unwrap().unwrap();

@@ -1,3 +1,4 @@
 use crate::a::index_op_error::IndexOpError;
+use std::error::Error;
 
-impl std::error::Error for IndexOpError {}
+impl Error for IndexOpError {}

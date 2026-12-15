@@ -14,6 +14,9 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::b::text_encoding_error::TextEncodingError::NoInputTexts;
+use crate::b::text_encoding_error::TextEncodingError::Normalize;
+use crate::b::text_encoding_error::TextEncodingError::Schema;
 
 /// Normalizes and encodes all texts with `schema`. `result[i]` belongs to `texts[i]`.
 /// The attention mask of every sequence is all ones, so the ids alone are sufficient
@@ -26,17 +29,17 @@ pub(crate) fn encode_texts<S: AsRef<str>>(
     mode: EmbedMode,
 ) -> Result<Vec<Vec<u32>>, TextEncodingError> {
     if texts.is_empty() {
-        return Err(TextEncodingError::NoInputTexts);
+        return Err(NoInputTexts);
     }
-    schema.validate().map_err(TextEncodingError::Schema)?;
+    schema.validate().map_err(Schema)?;
     let mut ids: Vec<Vec<u32>> = Vec::with_capacity(texts.len());
     for text in texts {
         let normalized = preprocessor
             .apply(text.as_ref())
-            .map_err(TextEncodingError::Normalize)?;
+            .map_err(Normalize)?;
         let sequence = schema
             .encode(tokenizer, &normalized, mode)
-            .map_err(TextEncodingError::Schema)?;
+            .map_err(Schema)?;
         ids.push(sequence.ids);
     }
     debug!("encoded texts: mode={:?} texts={}", mode, texts.len());

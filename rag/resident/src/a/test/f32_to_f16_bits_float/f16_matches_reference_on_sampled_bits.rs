@@ -1,6 +1,7 @@
 use crate::a::f32_to_f16_bits_float::f32_to_f16_bitsFloat;
 use std::option::Option::None;
 use std::option::Option::Some;
+use half::f16;
 
 #[test]
 fn f16_matches_reference_on_sampled_bits() {
@@ -8,7 +9,7 @@ fn f16_matches_reference_on_sampled_bits() {
     loop {
         let v = f32::from_bits(bits);
         let got = f32_to_f16_bitsFloat(v);
-        let want = half::f16::from_f32(v).to_bits();
+        let want = f16::from_f32(v).to_bits();
         if v.is_nan() {
             assert_eq!(got & 0x7c00, 0x7c00);
             assert_ne!(got & 0x03ff, 0);

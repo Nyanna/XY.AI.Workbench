@@ -1,3 +1,4 @@
 use crate::a::length_mismatch::LengthMismatch;
+use std::error::Error;
 
-impl std::error::Error for LengthMismatch {}
+impl Error for LengthMismatch {}

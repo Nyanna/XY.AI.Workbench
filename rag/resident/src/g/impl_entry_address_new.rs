@@ -9,6 +9,7 @@ use crate::a::slot_states::SlotStates;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use crate::b::map_error::MapError::RangeOverflow;
 
 impl EntryAddress {
     pub(crate) fn new(
@@ -19,7 +20,7 @@ impl EntryAddress {
         assignment: Arc<SlotAssignment>,
     ) -> Result<EntryAddress, MapError> {
         let start = view.region().offset();
-        let end = start.checked_add(view.total_bytes()).ok_or(MapError::RangeOverflow)?;
+        let end = start.checked_add(view.total_bytes()).ok_or(RangeOverflow)?;
         Ok(EntryAddress {
             id,
             view,

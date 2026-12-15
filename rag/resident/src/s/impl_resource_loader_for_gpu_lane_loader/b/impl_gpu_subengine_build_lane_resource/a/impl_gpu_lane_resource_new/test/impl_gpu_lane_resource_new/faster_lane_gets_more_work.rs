@@ -26,14 +26,19 @@ use std::sync::atomic::Ordering;
 use std::thread;
 use std::time::Duration;
 use std::vec::Vec;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::launch::Launch::Finished;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::sleep;
+use std::thread::spawn;
 
 #[test]
 fn faster_lane_gets_more_work() {
-    let mut runner = TestRunner::new(Launch::Finished);
+    let mut runner = TestRunner::new(Finished);
     runner.gated = [1].into();
     runner.sleep = vec![(LaneKind::Insert, Duration::from_millis(1))];
     let fx = buildLane(
-        BatchLimit::Tasks(1),
+        Tasks(1),
         vec![cpu_laneLane(LaneKind::Query), cpu_laneLane(LaneKind::Insert)],
         runner,
         false,
@@ -44,12 +49,12 @@ fn faster_lane_gets_more_work() {
     let claim = fx.own.take().unwrap();
     let lease = fx.lease();
     let res = fx.res.clone();
-    let worker = thread::spawn(move || res.execute(claim, lease));
-    wait_untilLane(|| fx.runner.entered.load(Ordering::SeqCst) == 1);
+    let worker = spawn(move || res.execute(claim, lease));
+    wait_untilLane(|| fx.runner.entered.load(SeqCst) == 1);
     assert_eq!(fx.res.idle_lanes(), 1);
     assert!(fx.res.has_capacity());
     fx.exec_own();
-    thread::sleep(Duration::from_millis(60));
+    sleep(Duration::from_millis(60));
     fx.runner.gate.open();
     worker.join().unwrap();
     fx.exec_own();

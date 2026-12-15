@@ -10,6 +10,8 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::d::write_error::WriteError::NotReady;
+use crate::d::write_error::WriteError::NotReserved;
 
 impl SegmentWriter {
     /// Applies the commit immediately; requires a completed transfer event.
@@ -19,14 +21,14 @@ impl SegmentWriter {
         match st.pending.get(&res.slot.0) {
             Some(p) if !p.queued => {}
             _ => {
-                return Err(WriteError::NotReserved {
+                return Err(NotReserved {
                     slot: res.slot,
                 });
             }
         }
         match transfer.is_complete() {
             Err(e) => Err(WriteError::Event(e)),
-            Ok(false) => Err(WriteError::NotReady),
+            Ok(false) => Err(NotReady),
             Ok(true) => self.apply(&mut st, res.slot),
         }
     }

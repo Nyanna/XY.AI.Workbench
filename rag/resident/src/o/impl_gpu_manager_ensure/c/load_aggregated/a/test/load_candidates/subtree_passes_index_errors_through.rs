@@ -11,11 +11,12 @@ use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::t
 use std::default::Default;
 use std::option::Option::None;
 use std::result::Result::Err;
+use crate::d::scope::Scope::Subtree;
 
 #[test]
 fn subtree_passes_index_errors_through() {
     let index = tree_index();
     let out = ScopeResolverRegistry::default()
-        .resolve(&Scope::Subtree { root: 99 }, &ctx(&index, None));
+        .resolve(&Subtree { root: 99 }, &ctx(&index, None));
     assert_eq!(out, Err(ResolveError::Index(IndexError::NotFound)));
 }

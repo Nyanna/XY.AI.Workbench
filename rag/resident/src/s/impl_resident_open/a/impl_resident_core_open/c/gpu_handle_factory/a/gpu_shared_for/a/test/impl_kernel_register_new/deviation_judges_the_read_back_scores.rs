@@ -16,6 +16,7 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
+use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
 
 #[test]
 fn deviation_judges_the_read_back_scores() {
@@ -24,21 +25,21 @@ fn deviation_judges_the_read_back_scores() {
     reversed.reverse();
     *fx.rigGpu.scores.lock().unwrap() = Some(Ok(reversed));
     match fx.gpu.deviation(&comboGpu("2")).unwrap() {
-        DeviationOutcome::Incompatible { validity } => {
+        Incompatible { validity } => {
             assert_eq!(validity.kind, ValidityKind::ExceedsMax);
         }
         other => panic!("unexpected {other:?}"),
     }
     *fx.rigGpu.scores.lock().unwrap() = Some(Ok(vec![1.0; 3]));
     match fx.gpu.deviation(&comboGpu("2")).unwrap() {
-        DeviationOutcome::Incompatible { validity } => {
+        Incompatible { validity } => {
             assert_eq!(validity.kind, ValidityKind::Degenerate);
         }
         other => panic!("unexpected {other:?}"),
     }
     *fx.rigGpu.scores.lock().unwrap() = Some(Err("device lost".to_string()));
     match fx.gpu.deviation(&comboGpu("2")).unwrap() {
-        DeviationOutcome::Incompatible { validity } => {
+        Incompatible { validity } => {
             assert_eq!(validity.kind, ValidityKind::ExecutionFailed);
             assert_eq!(validity.text, "device lost");
         }

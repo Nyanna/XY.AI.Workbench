@@ -8,12 +8,13 @@ use crate::a::tier_eviction::TierEviction;
 use crate::c::track_spec::TrackSpec;
 use std::clone::Clone;
 use std::result::Result::Err;
+use crate::a::tier_eviction::TierEviction::Ram;
 
 #[test]
 fn publish_map_retries_after_stale_mapping() {
     let fx = FxEviction::new();
-    fx.add(1, TierEviction::Ram, 10, 1.0, 0);
-    fx.add(2, TierEviction::Ram, 10, 1.0, 0);
+    fx.add(1, Ram, 10, 1.0, 0);
+    fx.add(2, Ram, 10, 1.0, 0);
     let mut first = fx.store.next().unwrap();
     assert!(first.remove(SegmentId(1)));
     let mut other = fx.store.next().unwrap();

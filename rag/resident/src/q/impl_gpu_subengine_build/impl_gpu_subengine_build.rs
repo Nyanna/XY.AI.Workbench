@@ -40,6 +40,11 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::sync::Mutex;
+use crate::a::lane_kind::LaneKind::CopyD2H;
+use crate::a::lane_kind::LaneKind::CopyH2D;
+use crate::a::lane_kind::LaneKind::Insert;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::a::lane_kind::LaneKind::Update;
 
 impl GpuSubengine {
     pub(crate) fn build(
@@ -52,11 +57,11 @@ impl GpuSubengine {
         let ordinal = info.ordinal;
         let device = DeviceHandle::Gpu(ordinal);
         let lanes = [
-            LaneKind::Query,
-            LaneKind::Insert,
-            LaneKind::Update,
-            LaneKind::CopyH2D,
-            LaneKind::CopyD2H,
+            Query,
+            Insert,
+            Update,
+            CopyH2D,
+            CopyD2H,
         ]
             .into_iter()
             .map(|kind| lane_config(kind, device, cfg.lane_workspace_bytes))

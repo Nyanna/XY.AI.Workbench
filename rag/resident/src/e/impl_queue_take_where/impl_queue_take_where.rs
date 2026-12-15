@@ -14,6 +14,7 @@ use std::option::Option::Some;
 use std::option::Option;
 use std::sync::atomic::Ordering::Acquire;
 use std::sync::atomic::Ordering::SeqCst;
+use crossbeam::epoch::pin;
 
 impl<M, P, R, E> Queue<M, P, R, E>
 where
@@ -26,7 +27,7 @@ where
         &self,
         mut pred: F,
     ) -> Option<ClaimQueue<M, P, R, E>> {
-        let guard = &epoch::pin();
+        let guard = &pin();
         let head = self.head.load(Acquire, guard);
         let mut cur = unsafe { head.deref() }.next.load(Acquire, guard);
         while let Some(node) = unsafe { cur.as_ref() } {

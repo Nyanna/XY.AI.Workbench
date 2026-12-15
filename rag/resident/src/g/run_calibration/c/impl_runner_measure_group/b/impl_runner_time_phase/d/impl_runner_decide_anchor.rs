@@ -5,6 +5,7 @@ use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use crate::b::outcome::Outcome::Measured;
 
 impl<'a> Runner<'a> {
     pub(crate) fn decide_anchor(&self, a: usize, slots: &[SlotCalibration]) -> Option<Outcome> {
@@ -16,8 +17,8 @@ impl<'a> Runner<'a> {
             }
             match o.result {
                 None => return None,
-                Some(Outcome::Measured { stable: true, .. }) => any_stable = true,
-                Some(Outcome::Measured { stable: false, .. }) => any_unstable = true,
+                Some(Measured { stable: true, .. }) => any_stable = true,
+                Some(Measured { stable: false, .. }) => any_unstable = true,
                 _ => {}
             }
         }

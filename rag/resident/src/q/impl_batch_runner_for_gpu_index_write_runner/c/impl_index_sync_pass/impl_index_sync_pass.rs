@@ -19,6 +19,7 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
+use std::mem::take;
 
 impl IndexSync {
     /// Reads back every announced write whose segment is mapped, writes it into the index store
@@ -32,7 +33,7 @@ impl IndexSync {
         drop(slot);
         let applied: Vec<EmbeddingWrite> = {
             let mut announced = lock(&self.announced);
-            let (waiting, applied) = std::mem::take(&mut *announced)
+            let (waiting, applied) = take(&mut *announced)
                 .into_iter()
                 .partition(|w| deferred.contains(w));
             *announced = waiting;

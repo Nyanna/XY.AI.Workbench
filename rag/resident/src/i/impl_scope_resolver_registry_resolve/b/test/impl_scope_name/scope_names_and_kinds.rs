@@ -2,17 +2,23 @@ use crate::c::entry_set::EntrySet;
 use crate::d::scope::Scope;
 use crate::a::scope_kind::ScopeKind;
 use std::option::Option::None;
+use crate::d::scope::Scope::All;
+use crate::d::scope::Scope::Centroid;
+use crate::d::scope::Scope::Prefix;
+use crate::d::scope::Scope::Range;
+use crate::d::scope::Scope::Set;
+use crate::d::scope::Scope::Subtree;
 
 #[test]
 fn scope_names_and_kinds() {
     let cases = [
-        (Scope::All, "all"),
-        (Scope::Range { start: 5, end: 1 }, "range"),
-        (Scope::Set(EntrySet::empty()), "set"),
-        (Scope::Subtree { root: 1 }, "subtree"),
-        (Scope::Prefix { bytes: vec![] }, "prefix"),
+        (All, "all"),
+        (Range { start: 5, end: 1 }, "range"),
+        (Set(EntrySet::empty()), "set"),
+        (Subtree { root: 1 }, "subtree"),
+        (Prefix { bytes: vec![] }, "prefix"),
         (
-            Scope::Centroid {
+            Centroid {
                 count: 3,
                 radius: None,
             },

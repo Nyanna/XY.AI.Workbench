@@ -11,6 +11,7 @@ use std::clone::Clone;
 use std::convert::Into;
 use std::string::ToString;
 use std::sync::Arc;
+use crate::a::device_kind::DeviceKind::Cpu;
 
 #[test]
 fn resource_for_unknown_architecture_fails_only_on_load() {
@@ -18,7 +19,7 @@ fn resource_for_unknown_architecture_fails_only_on_load() {
     let fx = fixtureModel();
     let mut desc = fx.desc.clone();
     desc.architecture = "ghost".to_string();
-    let resource = registry.encoder_resource(Arc::new(desc), DeviceClass::Cpu);
+    let resource = registry.encoder_resource(Arc::new(desc), Cpu);
     assert_eq!(resource.key, "ghost:cpu");
     let err = resource.loader.load().err().unwrap();
     assert_eq!(err, RegistryError::UnsupportedArchitecture("ghost".into()).to_string());

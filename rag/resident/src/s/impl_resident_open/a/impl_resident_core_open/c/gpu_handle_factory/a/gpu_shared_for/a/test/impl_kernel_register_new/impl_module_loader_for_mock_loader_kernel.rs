@@ -12,6 +12,7 @@ use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl ModuleLoader for MockLoaderKernel {
     fn device_capability(&self) -> Option<ComputeCapability> {
@@ -23,7 +24,7 @@ impl ModuleLoader for MockLoaderKernel {
         image: &CodeImage,
         symbol: &str,
     ) -> Result<Arc<dyn KernelFunction>, LoadFailure> {
-        self.calls.fetch_add(1, Ordering::SeqCst);
+        self.calls.fetch_add(1, SeqCst);
         (self.f)(image, symbol)?;
         Ok(Arc::new(FuncKernel(symbol.to_string())))
     }

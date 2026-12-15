@@ -13,6 +13,7 @@ use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::t
 use std::option::Option::None;
 use std::result::Result::Err;
 use std::sync::Arc;
+use crate::d::scope::Scope::Range;
 
 #[test]
 fn register_rejects_duplicates_and_keeps_state() {
@@ -23,7 +24,7 @@ fn register_rejects_duplicates_and_keeps_state() {
     );
     let index = tree_index();
     let out = registry
-        .resolve(&Scope::Range { start: 1, end: 3 }, &ctx(&index, None))
+        .resolve(&Range { start: 1, end: 3 }, &ctx(&index, None))
         .unwrap();
     assert_eq!(ids(& out), vec![1, 2]);
 }

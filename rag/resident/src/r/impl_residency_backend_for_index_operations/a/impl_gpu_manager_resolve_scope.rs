@@ -9,6 +9,7 @@ use crate::h::scope_resolver_registry::ScopeResolverRegistry;
 use std::ops::Deref;
 use std::option::Option::Some;
 use std::result::Result;
+use crate::e::gpu_manager_error::GpuManagerError::Resolve;
 
 impl GpuManager {
     /// Resolves the scope through the resolver registry; there is no fallback to all entries.
@@ -19,6 +20,6 @@ impl GpuManager {
             index: Some(&*index),
             cell_selector: inner.cell_selector.as_deref(),
         };
-        inner.resolver.resolve(scope, &ctx).map_err(GpuManagerError::Resolve)
+        inner.resolver.resolve(scope, &ctx).map_err(Resolve)
     }
 }

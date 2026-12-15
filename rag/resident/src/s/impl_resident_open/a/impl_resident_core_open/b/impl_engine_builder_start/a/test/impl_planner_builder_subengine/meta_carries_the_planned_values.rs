@@ -60,7 +60,7 @@ fn meta_carries_the_planned_values() {
         m.insert(E5_SMALL_MODEL_ID.to_string(), descriptorPlanner());
         m
     };
-    let expected = crate::j::impl_expander_for_standard_expander::a::expand::expand::expand(
+    let expected = expand(
         &with_model(embedding_specPlanner("m", Some("idx")), E5_SMALL_MODEL_ID),
         &models,
         &CapabilitySet::new(),

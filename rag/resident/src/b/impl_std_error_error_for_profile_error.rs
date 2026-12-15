@@ -1,3 +1,4 @@
 use crate::a::profile_error::ProfileError;
+use std::error::Error;
 
-impl std::error::Error for ProfileError {}
+impl Error for ProfileError {}

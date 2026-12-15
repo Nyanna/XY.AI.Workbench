@@ -68,14 +68,23 @@ use std::sync::atomic::Ordering;
 use std::vec::Vec;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::cpu_handle_factory::cpu_handle_factory_with_scoring;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::gpu_handle_factory::gpu_handle_factory_with_scoring;
+use crate::a::device_selection::DeviceSelection::CpuOnly;
+use crate::a::device_selection::DeviceSelection::Dual;
+use crate::a::device_selection::DeviceSelection::GpuOnly;
+use crate::a::resident_error::ResidentError::Device;
+use crate::b::engine_error::EngineError::Subengine;
+use std::env::temp_dir;
+use std::env::var_os;
+use std::path::Path;
+use std::path::PathBuf;
 impl ResidentCore {
     /// Opens the indexes and starts the engine on the selected devices. A GPU selection without a
     /// usable GPU fails with `ResidentError::Device`; there is no fallback to the CPU.
     pub(crate) fn open(cfg: &ResidentConfig) -> Result<ResidentCore, ResidentError> {
         let descriptor = resident_descriptor(&cfg.model_dir)?;
         let gpus = match cfg.devices {
-            DeviceSelection::CpuOnly => Vec::new(),
-            DeviceSelection::GpuOnly | DeviceSelection::Dual => gpu_ordinals()?,
+            CpuOnly => Vec::new(),
+            GpuOnly | Dual => gpu_ordinals()?,
         };
         let mut indexes = Vec::new();
         for name in index_names(&cfg.index_dir, &cfg.indexes)? {
@@ -85,7 +94,7 @@ impl ResidentCore {
         let counters = Arc::new(DeviceCounters::new());
         let plans = WritePlanRegistry::new();
         let late = ResidentLateSink::new();
-        let cpu_encodes = cfg.devices != DeviceSelection::GpuOnly;
+        let cpu_encodes = cfg.devices != GpuOnly;
         let mut cpu = resident_cpu_setup(
             &descriptor,
             cpu_encodes,
@@ -93,7 +102,7 @@ impl ResidentCore {
             plans.clone(),
             Arc::clone(&counters),
         );
-        if cfg.devices == DeviceSelection::Dual {
+        if cfg.devices == Dual {
             cpu.token_budget = 1024;
         }
         let cpu_scoring_cache = (cpu_encodes && !indexes.is_empty())
@@ -152,8 +161,8 @@ impl ResidentCore {
         let engine = builder
             .start()
             .map_err(|e| match e {
-                EngineError::Subengine { name, reason } if name != CPU_SUBENGINE_NAME => {
-                    ResidentError::Device(format!("{name}: {reason}"))
+                Subengine { name, reason } if name != CPU_SUBENGINE_NAME => {
+                    Device(format!("{name}: {reason}"))
                 }
                 other => resident_engine_error(other),
             })?;
@@ -178,9 +187,9 @@ pub(crate) type ResidentLateSink = LateSink<ResidentTask, ResidentTaskError>;
 pub(crate) fn gpu_ordinals() -> Result<Vec<u32>, ResidentError> {
     let devices = CudaBackend::new()
         .devices()
-        .map_err(|e| ResidentError::Device(format!("CUDA driver: {e}")))?;
+        .map_err(|e| Device(format!("CUDA driver: {e}")))?;
     if devices.is_empty() {
-        return Err(ResidentError::Device("no CUDA device found".to_string()));
+        return Err(Device("no CUDA device found".to_string()));
     }
     Ok(devices.iter().map(|device| device.ordinal).collect())
 }
@@ -217,7 +226,7 @@ pub(crate) fn resident_gpu_setup(
     plans: WritePlanRegistry,
     counters: Arc<DeviceCounters>,
 ) -> GpuSetup {
-    let work_dir = env::temp_dir()
+    let work_dir = temp_dir()
         .join(
             format!(
                 "xy-resident-nvcc-{}-{ordinal}-{}", process::id(), NEXT_WORK_DIR
@@ -239,12 +248,12 @@ pub(crate) fn resident_gpu_setup(
         profiles: Vec::new(),
     }
 }
-fn calibration_root(index_dir: &std::path::Path) -> std::path::PathBuf {
-    env::var_os("XDG_CACHE_HOME")
+fn calibration_root(index_dir: &Path) -> PathBuf {
+    var_os("XDG_CACHE_HOME")
         .filter(|dir| !dir.is_empty())
-        .map(std::path::PathBuf::from)
+        .map(PathBuf::from)
         .or_else(|| {
-            env::var_os("HOME").map(|dir| std::path::PathBuf::from(dir).join(".cache"))
+            var_os("HOME").map(|dir| PathBuf::from(dir).join(".cache"))
         })
         .unwrap_or_else(|| index_dir.to_path_buf())
         .join("xy-ai-resident")

@@ -9,13 +9,14 @@ use std::path::PathBuf;
 use std::result::Result::Err;
 use std::result::Result;
 use std::string::ToString;
+use crate::a::tokenizer_error::TokenizerError::InvalidConfig;
 
 impl Tokenizer {
     pub(crate) fn from_descriptor(
         descriptor: &ModelDescriptor,
     ) -> Result<Tokenizer, TokenizerError> {
         if descriptor.max_seq_len == 0 {
-            return Err(TokenizerError::InvalidConfig {
+            return Err(InvalidConfig {
                 reason: "max_seq_len must be greater than zero".to_string(),
             });
         }

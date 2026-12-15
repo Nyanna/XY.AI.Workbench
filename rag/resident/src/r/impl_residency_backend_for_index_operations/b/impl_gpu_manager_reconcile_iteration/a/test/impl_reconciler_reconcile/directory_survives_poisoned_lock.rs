@@ -9,12 +9,13 @@ use std::clone::Clone;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::thread;
+use std::thread::spawn;
 
 #[test]
 fn directory_survives_poisoned_lock() {
     let dir = Arc::new(ResidencyDirectory::new());
     let d2 = dir.clone();
-    let _ = thread::spawn(move || {
+    let _ = spawn(move || {
             let _guard = d2.map.lock().unwrap();
             panic!("poison");
         })

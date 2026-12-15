@@ -7,6 +7,7 @@ use std::iter::Iterator;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn fingerprint_from_loaded_is_deterministic_and_discriminating() {
@@ -21,7 +22,7 @@ fn fingerprint_from_loaded_is_deterministic_and_discriminating() {
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let shared = Arc::clone(&shared);
-            std::thread::spawn(move || {
+            spawn(move || {
                 TokenizerFingerprint::from_loaded(&shared).unwrap()
             })
         })

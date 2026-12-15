@@ -11,19 +11,22 @@ use std::clone::Clone;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result;
+use crate::a::tokenizer_load_error::TokenizerLoadError::Normalization;
+use crate::a::tokenizer_source::TokenizerSource::File;
+use crate::a::tokenizer_source::TokenizerSource::Loaded;
 
 impl TokenizerLoader {
     pub(crate) fn build(&self) -> Result<LoadedTokenizer, TokenizerLoadError> {
         let (tokenizer, id) = match &self.source {
-            TokenizerSource::File(path) => (read_tokenizer(path)?, path_id(path)),
-            TokenizerSource::Loaded { tokenizer, id } => (tokenizer.clone(), id.clone()),
+            File(path) => (read_tokenizer(path)?, path_id(path)),
+            Loaded { tokenizer, id } => (tokenizer.clone(), id.clone()),
         };
         let normalization = match &self.normalization {
             Some(source) => {
                 Some(
                     source
                         .load()
-                        .map_err(|cause| TokenizerLoadError::Normalization {
+                        .map_err(|cause| Normalization {
                             id: id.clone(),
                             cause,
                         })?,

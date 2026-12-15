@@ -1,3 +1,8 @@
+use xy_ai_rag::DeviceSelection::CpuOnly;
+use xy_ai_rag::OpClass::Embedding;
+use xy_ai_rag::OpClass::Similarity;
+use xy_ai_rag::OpClass::Tokenization;
+
 #[path = "turn_on_support/search_fixture.rs"]
 mod search_fixture;
 #[path = "turn_on_support/test_tree.rs"]
@@ -13,11 +18,11 @@ use test_tree::{config, watchdog, write};
 fn cpu_indexes_searches_and_reopens() {
     watchdog(|scratch| {
         let root = scratch.join("sources");
-        let mut config = config(&scratch.join("index"), DeviceSelection::CpuOnly);
+        let mut config = config(&scratch.join("index"), CpuOnly);
         config.filter.extensions.clear();
         fixture(&root, config.filter.max_file_bytes);
         index_and_reopen(config, &root, |stats| {
-            for op in [OpClass::Tokenization, OpClass::Embedding, OpClass::Similarity] {
+            for op in [Tokenization, Embedding, Similarity] {
                 assert!(stats.ops.iter().any(|&(device, class, count)| {
                     device == DeviceClass::Cpu && class == op && count > 0
                 }), "no CPU {op:?}: {stats:?}");
@@ -36,7 +41,7 @@ fn changed_source_has_no_snippet_after_reopen() {
         let text = "Rust is a systems programming language.\nIts ownership model ensures memory safety without garbage collection.\n";
         let source = write(&root, "nested/rust.txt", text);
         write(&root, "cats.txt", "Cats enjoy chasing toys and sleeping in sunny rooms.\n");
-        let config = config(&scratch.join("index"), DeviceSelection::CpuOnly);
+        let config = config(&scratch.join("index"), CpuOnly);
         let resident = Resident::open(config.clone()).unwrap();
         assert_eq!(resident.index_tree("docs", &root).unwrap().entries_written, 2);
         let query = "Which programming language guarantees memory safety with ownership?";

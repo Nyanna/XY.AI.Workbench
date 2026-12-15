@@ -17,16 +17,19 @@ use std::clone::Clone;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::launch::Launch::Pending;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn abort_in_flight_abandons_claims_and_releases_leases() {
-    let (fx, done, _) = gpu_fx(BatchLimit::Tasks(2), TestRunner::new(Launch::Pending));
+    let (fx, done, _) = gpu_fx(Tasks(2), TestRunner::new(Pending));
     let t1 = entryLane(&fx.own, 1, Some("a"), &[]);
     let t2 = entryLane(&fx.own, 2, Some("a"), &[]);
     fx.exec_own();
     assert_eq!(t1.state(), StateQueue::Running);
     let holders = Arc::strong_count(&fx.res);
-    done.store(true, Ordering::SeqCst);
+    done.store(true, SeqCst);
     let mut finished = fx.completion.clone().unwrap().drain();
     let tasks = fx.res.abort_in_flight(finished.remove(0)).ok().unwrap();
     assert_eq!(tasks.len(), 2);

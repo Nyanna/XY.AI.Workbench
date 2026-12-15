@@ -6,6 +6,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use crate::c::resolve_error::ResolveError::DuplicateResolver;
 
 impl ScopeResolverRegistry {
     pub(crate) fn register(&mut self, r: Arc<dyn ScopeResolver>) -> Result<(), ResolveError> {
@@ -13,7 +14,7 @@ impl ScopeResolverRegistry {
         if matches!(kind, ScopeKind::All | ScopeKind::Set)
             || self.resolvers.contains_key(&kind)
         {
-            return Err(ResolveError::DuplicateResolver {
+            return Err(DuplicateResolver {
                 kind,
             });
         }

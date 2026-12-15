@@ -10,6 +10,7 @@ use crate::r::impl_batch_runner_for_score_runner::a::similarity_step::a::run_sim
 use crate::r::impl_batch_runner_for_score_runner::a::similarity_step::a::run_similarity::run_similarity::tests::params_similarity::paramsSimilarity;
 use crate::r::impl_batch_runner_for_score_runner::a::similarity_step::a::run_similarity::run_similarity::run_similarity;
 use std::ops::Index;
+use crate::a::scoring::Scoring::DotProduct;
 
 #[test]
 fn nan_last_and_top_k_zero() {
@@ -17,7 +18,7 @@ fn nan_last_and_top_k_zero() {
     let out = run_similarity(
         &src,
         &[vec![1.0]],
-        &paramsSimilarity().with_scoring(Scoring::DotProduct),
+        &paramsSimilarity().with_scoring(DotProduct),
         )
         .unwrap();
     assert_eq!(out.per_query[0] [0].id, EntryId(2));

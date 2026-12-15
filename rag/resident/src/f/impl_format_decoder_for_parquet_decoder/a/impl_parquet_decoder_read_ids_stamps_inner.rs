@@ -9,6 +9,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::c::decode_error::DecodeError::Data;
 
 impl ParquetDecoder {
     pub(crate) fn read_ids_stamps_inner(
@@ -19,7 +20,7 @@ impl ParquetDecoder {
         let meta = load_metadata(bytes)?;
         let pairs = read_pairs(bytes, &meta, COL_ENTRY_ID, COL_CHANGE_STAMP)?;
         if pairs.len() as u64 != info.rows {
-            return Err(DecodeError::Data(format!(
+            return Err(Data(format!(
                 "file holds {} rows, expected {}",
                 pairs.len(),
                 info.rows

@@ -13,6 +13,8 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::thread;
 use std::vec::Vec;
+use crate::d::scope::Scope::All;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_ensure_creates_one_backend() {
@@ -21,7 +23,7 @@ fn concurrent_ensure_creates_one_backend() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let c = Arc::clone(&controller);
-            thread::spawn(move || c.ensure(&idResidency("a"), &Scope::All).unwrap().loaded)
+            spawn(move || c.ensure(&idResidency("a"), &All).unwrap().loaded)
         })
         .collect();
     let loaded: u64 = handles.into_iter().map(|h| h.join().unwrap()).sum();

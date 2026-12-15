@@ -6,13 +6,14 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
+use std::borrow::Cow::Borrowed;
 
 impl TextNormalizer for FailingTextEncoding {
     fn normalize<'a>(&self, text: &'a str) -> Result<Cow<'a, str>, NormalizeError> {
         if text.contains("bad") {
             Err(NormalizeError("boom".to_string()))
         } else {
-            Ok(Cow::Borrowed(text))
+            Ok(Borrowed(text))
         }
     }
 }

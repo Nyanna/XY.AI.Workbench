@@ -21,6 +21,10 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::a::operation_kind::OperationKind::L2Normalization;
+use crate::b::resident_task_error::ResidentTaskError::Contract;
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Ram;
 
 /// Pooling (identity on the pooled encoder rows) and L2Normalization (unit rows).
 /// `dimension` applies to steps whose parameters carry none.
@@ -34,18 +38,18 @@ pub(crate) fn rows_step(step: &ResidentStep, dimension: usize) -> Result<RamData
         ));
     }
     let dim = op.descriptor.params.dimension.unwrap_or(dimension);
-    let Some(StepOutput::Ram(RamData::Floats(values))) = step_input(&step.step.node.input) else {
-        return Err(ResidentTaskError::Contract(format!("{kind:?} expects rows of floats")));
+    let Some(Ram(Floats(values))) = step_input(&step.step.node.input) else {
+        return Err(Contract(format!("{kind:?} expects rows of floats")));
     };
     if dim == 0 || values.len() % dim != 0 {
-        return Err(ResidentTaskError::Contract(format!(
+        return Err(Contract(format!(
             "{kind:?}: {} values are not rows of {dim}",
             values.len()
         )));
     }
     let mut rows = values.clone();
-    if kind == OperationKind::L2Normalization {
+    if kind == L2Normalization {
         l2_normalize_rows(&mut rows, dim);
     }
-    Ok(RamData::Floats(rows))
+    Ok(Floats(rows))
 }

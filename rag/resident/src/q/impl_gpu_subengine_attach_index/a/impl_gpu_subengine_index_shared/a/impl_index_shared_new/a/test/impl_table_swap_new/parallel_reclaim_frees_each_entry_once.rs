@@ -8,6 +8,7 @@ use std::iter::Iterator;
 use std::sync::Arc;
 use std::thread;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn parallel_reclaim_frees_each_entry_once() {
@@ -17,7 +18,7 @@ fn parallel_reclaim_frees_each_entry_once() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let f = Arc::clone(&f);
-            thread::spawn(move || f.swap.reclaim(u64::MAX))
+            spawn(move || f.swap.reclaim(u64::MAX))
         })
         .collect();
     let total: usize = handles.into_iter().map(|h| h.join().unwrap()).sum();

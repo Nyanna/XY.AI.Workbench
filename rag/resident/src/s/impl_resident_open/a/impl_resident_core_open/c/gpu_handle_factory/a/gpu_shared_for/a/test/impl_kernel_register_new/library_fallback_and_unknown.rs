@@ -10,12 +10,13 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::key_kernel::keyKernel;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::source_kernel::sourceKernel;
 use std::string::ToString;
+use crate::d::kernel::Kernel::Library;
 
 #[test]
 fn library_fallback_and_unknown() {
     let f = fixtureKernel();
     match f.reg.get(&keyKernel("matmul")).unwrap() {
-        Kernel::Library(e) => assert_eq!(e.name, "matmul"),
+        Library(e) => assert_eq!(e.name, "matmul"),
         _ => panic!("expected library kernel"),
     }
     assert_eq!(f.reg.len(), 0);

@@ -15,6 +15,10 @@ use std::result::Result;
 use std::sync::Condvar;
 use std::sync::Mutex;
 use std::vec::Vec;
+use crate::a::slot_state::SlotState::Free;
+use crate::b::payload_staging::PayloadStaging::Pinned;
+use crate::d::staging_error::StagingError::Backend;
+use crate::d::staging_error::StagingError::InvalidConfig;
 
 impl StagingRing {
     /// Slots backed by pinned host memory, so uploads from a slot stay asynchronous.
@@ -24,19 +28,19 @@ impl StagingRing {
         slot_size: usize,
     ) -> Result<StagingRing, StagingError> {
         if slot_count == 0 {
-            return Err(StagingError::InvalidConfig);
+            return Err(InvalidConfig);
         }
         let mut slots = Vec::with_capacity(slot_count);
         for _ in 0..slot_count {
             let buffer = backend
                 .allocate_pinned(slot_size)
-                .map_err(StagingError::Backend)?;
+                .map_err(Backend)?;
             slots
                 .push(SlotStaging {
-                    state: SlotState::Free,
+                    state: Free,
                     event: None,
                     seq: 0,
-                    payload: PayloadStaging::Pinned(buffer),
+                    payload: Pinned(buffer),
                 });
         }
         Ok(StagingRing {

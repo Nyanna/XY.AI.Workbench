@@ -17,6 +17,9 @@ use crate::n::top_k_step::top_k_step;
 use std::iter::Iterator;
 use std::result::Result::Ok;
 use std::vec::Vec;
+use crate::a::operation_kind::OperationKind::TopK;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
 
 #[test]
 fn a_scored_hit_result_keeps_its_counts_and_stale_flags() {
@@ -28,8 +31,8 @@ fn a_scored_hit_result_keeps_its_counts_and_stale_flags() {
     let (step, _task) = single_step(
         &search_task(3),
         TaskId(1),
-        OperationKind::TopK,
-        ChainInput::Data(StepOutput::Ram(RamData::ScoredHitResult(scored))),
+        TopK,
+        Data(Ram(RamData::ScoredHitResult(scored))),
     );
     let Ok(RamData::ScoredHitResult(top)) = top_k_step(&step) else {
         panic!("TopK of a scored hit result stays one");

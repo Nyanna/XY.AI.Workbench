@@ -12,6 +12,7 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn advance_invokes_handler_on_every_call() {
@@ -20,7 +21,7 @@ fn advance_invokes_handler_on_every_call() {
     let node = node_with(claimed_taskOperation())
         .with_continuation(
             handlerOperation(move |_, task| {
-                counter.fetch_add(1, Ordering::SeqCst);
+                counter.fetch_add(1, SeqCst);
                 vec![
                     OperationNode::new(TaskId(1), TestOpOperation::new(ResourceKind::Tokenizer),
                                        0, false, task.clone(),)

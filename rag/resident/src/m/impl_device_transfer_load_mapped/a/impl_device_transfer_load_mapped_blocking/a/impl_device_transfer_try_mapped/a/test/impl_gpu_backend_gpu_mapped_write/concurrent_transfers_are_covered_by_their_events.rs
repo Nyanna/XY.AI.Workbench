@@ -14,6 +14,9 @@ use std::iter::Iterator;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::a::arena_kind::ArenaKind::Weights;
+use crate::b::host_source::HostSource::Pageable;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_transfers_are_covered_by_their_events() {
@@ -22,10 +25,10 @@ fn concurrent_transfers_are_covered_by_their_events() {
     let handles: Vec<_> = (0..4u8)
         .map(|i| {
             let b = Arc::clone(&b);
-            std::thread::spawn(move || {
-                let r = b.allocate(ArenaKind::Weights, 256, 1).unwrap();
+            spawn(move || {
+                let r = b.allocate(Weights, 256, 1).unwrap();
                 let data = vec![i + 1; 256];
-                b.upload(&r, HostSource::Pageable(&data)).unwrap();
+                b.upload(&r, Pageable(&data)).unwrap();
                 let out = pinned(&b, &vec![0; 256]);
                 b.download(&r, &out).unwrap().wait().unwrap();
                 assert!(out.as_slice().iter().all(|& v | v == i + 1));

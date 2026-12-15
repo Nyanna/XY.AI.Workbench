@@ -7,24 +7,27 @@ use crate::a::resource_kind::ResourceKind::Index;
 use crate::a::resource_kind::ResourceKind::Scorer;
 use crate::a::resource_kind::ResourceKind::Tokenizer;
 use std::sync::Arc;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
 
 pub(crate) fn trioEngine(log: &LogEngine) -> [Arc<Probe>; 3] {
     [
         Arc::new(
             Probe::new(
                 "cpu",
-                QueueKind::Cpu,
+                Cpu,
                 &[Tokenizer, Encoder, Index, Scorer, CrossEncoder],
                 log,
             ),
         ),
         Arc::new(
-            Probe::new("gpu", QueueKind::Gpu, &[Encoder, Scorer, CrossEncoder], log),
+            Probe::new("gpu", Gpu, &[Encoder, Scorer, CrossEncoder], log),
         ),
         Arc::new(
             Probe::new(
                 "shared",
-                QueueKind::Shared,
+                Shared,
                 &[Encoder, Index, Scorer, CrossEncoder],
                 log,
             ),

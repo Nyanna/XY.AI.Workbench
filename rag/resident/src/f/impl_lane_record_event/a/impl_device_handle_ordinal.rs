@@ -2,12 +2,14 @@ use crate::a::device_handle::DeviceHandle;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::Gpu;
 
 impl DeviceHandle {
     pub(crate) fn ordinal(&self) -> Option<u32> {
         match self {
-            DeviceHandle::Cpu => None,
-            DeviceHandle::Gpu(n) => Some(*n),
+            Cpu => None,
+            Gpu(n) => Some(*n),
         }
     }
 }

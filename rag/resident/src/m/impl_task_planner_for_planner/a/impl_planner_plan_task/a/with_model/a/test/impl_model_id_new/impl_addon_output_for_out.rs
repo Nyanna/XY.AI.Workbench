@@ -5,18 +5,20 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
 use std::vec::Vec;
+use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::out_enum::Out::Report;
+use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::out_enum::Out::Vectors;
 
 impl AddonOutput for Out {
     fn embeddings(&self) -> Option<&[Vec<f32>]> {
         match self {
-            Out::Vectors(v) => Some(v),
+            Vectors(v) => Some(v),
             _ => None,
         }
     }
 
     fn similarity_report(&self) -> Option<&SimilarityReport> {
         match self {
-            Out::Report(r) => Some(r),
+            Report(r) => Some(r),
             _ => None,
         }
     }

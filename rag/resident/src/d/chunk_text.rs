@@ -6,6 +6,8 @@ use std::clone::Clone;
 use std::option::Option::None;
 use std::vec::Vec;
 use tokenizers::Tokenizer;
+use std::borrow::Cow::Borrowed;
+use std::borrow::Cow::Owned;
 
 pub(crate) fn chunk_text(
     text: &str,
@@ -19,9 +21,9 @@ pub(crate) fn chunk_text(
         if tokenizer.with_truncation(None).is_err() {
             return Vec::new();
         }
-        Cow::Owned(tokenizer)
+        Owned(tokenizer)
     } else {
-        Cow::Borrowed(tokenizer)
+        Borrowed(tokenizer)
     };
     Chunker::new(&tokenizer, *cfg, prefix_tokens, "")
         .and_then(|chunker| chunker.split(text))

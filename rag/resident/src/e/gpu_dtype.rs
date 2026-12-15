@@ -54,9 +54,9 @@ pub(crate) fn gpu_dtype(combo: &Combination) -> Result<DType, String> {
 }
 
 pub(crate) fn dtype_of(value: &ValueCapability) -> Option<DType> {
-    if *value == crate::c::fp32::fp32() {
+    if *value == fp32() {
         Some(DType::F32)
-    } else if *value == crate::c::fp16::fp16() {
+    } else if *value == fp16() {
         Some(DType::F16)
     } else {
         None

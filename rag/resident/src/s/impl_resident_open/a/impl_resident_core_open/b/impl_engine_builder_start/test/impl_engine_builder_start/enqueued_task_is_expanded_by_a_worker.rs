@@ -24,6 +24,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::vec::Vec;
+use crate::a::task_state::TaskState::Claimed;
 
 #[test]
 fn enqueued_task_is_expanded_by_a_worker() {
@@ -31,7 +32,7 @@ fn enqueued_task_is_expanded_by_a_worker() {
     let probes = trioEngine(&log);
     let engine = start_with(&probes);
     let task = engine.enqueue_embedding(embedding_specEngine(), paramsEngine(1)).unwrap();
-    wait_untilEngine(|| task.state() == TaskState::Claimed);
+    wait_untilEngine(|| task.state() == Claimed);
     assert_eq!(engine.wiring().ops_queue(QueueKind::Cpu).len(), 1);
     let log = entriesEngine(&log);
     let activations: Vec<_> = log.iter().filter(|e| e.ends_with(":activate")).collect();

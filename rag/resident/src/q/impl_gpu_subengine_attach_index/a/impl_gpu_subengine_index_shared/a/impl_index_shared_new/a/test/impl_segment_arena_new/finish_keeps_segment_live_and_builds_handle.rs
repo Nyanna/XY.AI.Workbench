@@ -12,6 +12,7 @@ use crate::d::segment_arena_error::SegmentArenaError;
 use crate::j::impl_segment_arena_stats::a::segment_stats::SegmentStats;
 use crate::a::write_span::WriteSpan;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_segment_arena_new::tests::arena_index::arenaIndex;
+use crate::e::readers::Readers::None;
 
 #[test]
 fn finish_keeps_segment_live_and_builds_handle() {
@@ -26,6 +27,6 @@ fn finish_keeps_segment_live_and_builds_handle() {
     assert_eq!(h.offset(), built.segment.offset);
     assert_eq!(h.len(), 100);
     assert_eq!(h.generation(), Generation(7));
-    a.release(&built.segment, Readers::None).unwrap();
+    a.release(&built.segment, None).unwrap();
     assert_eq!(a.stats().live_segments, 0);
 }

@@ -18,6 +18,9 @@ use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::vec::Vec;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Shared;
+use crate::a::resource_kind::ResourceKind::Scorer;
 
 #[test]
 fn scorer_registered_at_activation_in_both_queues() {
@@ -25,8 +28,8 @@ fn scorer_registered_at_activation_in_both_queues() {
     r.core.adopt_scorer();
     assert!(r.regs.entries(QueueKind::Cpu).is_empty());
     r.core.activate().unwrap();
-    let own = r.regs.entries_of(QueueKind::Cpu, ResourceKind::Scorer);
-    let shared = r.regs.entries_of(QueueKind::Shared, ResourceKind::Scorer);
+    let own = r.regs.entries_of(Cpu, Scorer);
+    let shared = r.regs.entries_of(Shared, Scorer);
     assert_eq!((own.len(), shared.len()), (1, 1));
     assert_eq!(own[0].subengine, "cpu0");
     assert_eq!(own[0].device, DeviceHandle::Cpu);

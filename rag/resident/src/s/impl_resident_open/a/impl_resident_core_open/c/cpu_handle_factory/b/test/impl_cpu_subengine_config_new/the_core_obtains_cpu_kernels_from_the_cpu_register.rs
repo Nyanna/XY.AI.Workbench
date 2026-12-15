@@ -17,6 +17,8 @@ use std::result::Result::Ok;
 use std::string::ToString;
 use std::time::Duration;
 use std::time::Instant;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::d::kernel::Kernel::Cpu;
 
 #[test]
 fn the_core_obtains_cpu_kernels_from_the_cpu_register() {
@@ -25,9 +27,9 @@ fn the_core_obtains_cpu_kernels_from_the_cpu_register() {
         kernel: "score_dot".to_string(),
         dtype: DType::F32,
         variant: Variant { dim: None, tile: None },
-        lane: LaneKind::Query,
+        lane: Query,
     };
-    let Ok(Kernel::Cpu(kernel)) = sub.core().kernel(&path) else {
+    let Ok(Cpu(kernel)) = sub.core().kernel(&path) else {
         panic!("expected a cpu kernel");
     };
     let mut out = [0.0];

@@ -16,6 +16,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::reservation_fn::reservation;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::result::result;
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::a::write_embeddings_gpu::write_embeddings_gpu;
+use crate::a::normalization::Normalization::None;
 
 #[test]
 fn gpu_kernel_is_built_once_per_dim() {
@@ -27,7 +28,7 @@ fn gpu_kernel_is_built_once_per_dim() {
             &e.launcher,
             &e.lane(),
             &result(1, 8),
-            &pnEmbedding(Normalization::None, 8),
+            &pnEmbedding(None, 8),
             DType::F32,
             &res,
             )
@@ -38,7 +39,7 @@ fn gpu_kernel_is_built_once_per_dim() {
         &e.launcher,
         &e.lane(),
         &result(1, 16),
-        &pnEmbedding(Normalization::None, 16),
+        &pnEmbedding(None, 16),
         DType::F32,
         &res,
         )

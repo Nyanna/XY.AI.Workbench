@@ -8,6 +8,7 @@ use crate::c::transfer_error::TransferError;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::e::device_transfer_error::DeviceTransferError::Staging;
 
 impl DeviceTransfer {
     pub(crate) fn lease_slot(&self) -> Result<SlotLease<'_>, DeviceTransferError> {
@@ -20,7 +21,7 @@ impl DeviceTransfer {
                 })
             }
             Err(StagingError::Transfer(t)) => Err(DeviceTransferError::Transfer(t)),
-            Err(e) => Err(DeviceTransferError::Staging(e)),
+            Err(e) => Err(Staging(e)),
         }
     }
 }

@@ -6,13 +6,14 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::a::addr_layout_error::AddrLayoutError::CountMismatch;
 
 impl AddrLayout {
     /// Attach entry ids; `ids[i]` belongs to slot i.
     pub(crate) fn into_slot_map(self, ids: Vec<EntryId>) -> Result<SlotMap, AddrLayoutError> {
         let expected = self.len();
         if ids.len() != expected {
-            return Err(AddrLayoutError::CountMismatch {
+            return Err(CountMismatch {
                 expected,
                 got: ids.len(),
             });

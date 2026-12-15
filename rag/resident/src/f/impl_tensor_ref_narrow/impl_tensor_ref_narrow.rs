@@ -6,6 +6,7 @@ use crate::b::tensor_ref_error::TensorRefError;
 use std::clone::Clone;
 use std::result::Result::Err;
 use std::result::Result;
+use crate::b::tensor_ref_error::TensorRefError::ExceedsRegion;
 
 impl TensorRef {
     pub(crate) fn narrow(
@@ -15,7 +16,7 @@ impl TensorRef {
         len: usize,
     ) -> Result<TensorRef, TensorRefError> {
         let layout = self.layout.narrow(dim, start, len)?;
-        let overflow = TensorRefError::ExceedsRegion {
+        let overflow = ExceedsRegion {
             required_end: usize::MAX,
             region_len: self.region.len(),
         };

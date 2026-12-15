@@ -10,11 +10,12 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
+use crate::a::arena_kind::ArenaKind::Workspace;
 
 impl GpuWorkspace {
     /// Number of rows of a device output of this workspace that holds rows of `dim` F32 values.
     pub(crate) fn rows_of(&self, result: &DeviceResult, dim: usize) -> Result<usize, String> {
-        if result.handle.arena() != ArenaKind::Workspace {
+        if result.handle.arena() != Workspace {
             return Err(format!("the device output lives in the {:?} arena", result.handle.arena()));
         }
         let layout = result.tensor.layout();

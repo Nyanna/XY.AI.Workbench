@@ -16,6 +16,9 @@ use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::vec::Vec;
+use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::wait::Wait::Event;
+use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::wait::Wait::EventAfterAckProbe;
+use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::wait::Wait::Spin;
 
 pub(crate) fn scenario<const DIM: usize>(dtype: DType) {
         let mut rig = RigGpu::<DIM>::new(dtype);
@@ -31,7 +34,7 @@ pub(crate) fn scenario<const DIM: usize>(dtype: DType) {
                 order: &[5, 0, 6, 2, 4, 1, 3],
                 query_len: 3,
             },
-            Wait::EventAfterAckProbe,
+            EventAfterAckProbe,
         );
         run_fused(
             &mut rig,
@@ -46,7 +49,7 @@ pub(crate) fn scenario<const DIM: usize>(dtype: DType) {
                 order: vec![6, 1, 2, 0, 5, 4, 3],
                 query_len: 4,
             },
-            Wait::Event,
+            Event,
         );
         let big: Vec<u32> = (0..300u32).map(|i| i * 7 % 300).collect();
         run_dense(
@@ -60,7 +63,7 @@ pub(crate) fn scenario<const DIM: usize>(dtype: DType) {
                 order: &big,
                 query_len: 2,
             },
-            Wait::Spin,
+            Spin,
         );
         run_fused(
             &mut rig,
@@ -75,7 +78,7 @@ pub(crate) fn scenario<const DIM: usize>(dtype: DType) {
                 order: (0..257u32).rev().collect(),
                 query_len: 3,
             },
-            Wait::Spin,
+            Spin,
         );
         run_empty(&mut rig, false);
         run_empty(&mut rig, true);

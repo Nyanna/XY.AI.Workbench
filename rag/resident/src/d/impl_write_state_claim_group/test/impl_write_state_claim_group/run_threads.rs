@@ -8,6 +8,7 @@ use std::iter::Iterator;
 use std::ops::AddAssign;
 use std::thread;
 use std::vec::Vec;
+use crate::d::impl_write_state_claim::a::claim_write::ClaimWrite::Ok;
 
 pub(crate) fn run_threads(capacity: u64, threads: usize, per_thread: usize, group: bool) {
     let state = WriteState::new(capacity);
@@ -34,7 +35,7 @@ pub(crate) fn run_threads(capacity: u64, threads: usize, per_thread: usize, grou
                                 i += 4;
                             } else {
                                 let len = ((t + i) % 7 + 1) as u64;
-                                if let ClaimWrite::Ok { offset } = state.claim(len) {
+                                if let Ok { offset } = state.claim(len) {
                                     won.push((offset, len));
                                 }
                                 i += 1;

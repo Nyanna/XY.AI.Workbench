@@ -17,11 +17,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_fact
 use std::ops::Deref;
 use std::ops::Index;
 use std::option::Option::Some;
+use crate::a::device_kind::DeviceKind::Cpu;
 
 #[test]
 fn extra_and_shared_capabilities_are_merged_into_the_core() {
     let mut cfg = configCpu();
-    cfg.extra_capabilities = CapabilitySet::new().with(crate::c::scoring_fn::scoring(), crate::c::int8::int8());
+    cfg.extra_capabilities = CapabilitySet::new().with(scoring(), int8());
     let sub = sub_with(cfg, registryCpu());
     let caps = Subengine::capabilities(&*sub);
     assert!(caps[0].1.contains(& crate::c::scoring_fn::scoring(), & crate::c::int8::int8()));
@@ -29,8 +30,8 @@ fn extra_and_shared_capabilities_are_merged_into_the_core() {
     assert!(caps[0].1.is_within(& cpu_reference()));
     assert_eq!(caps[1].1, caps[0].1);
     let mut cfg = configCpu();
-    cfg.extra_capabilities = CapabilitySet::new().with(crate::c::scoring_fn::scoring(), crate::c::int8::int8());
-    cfg.shared_capabilities = Some(precision_capabilities(DeviceKind::Cpu));
+    cfg.extra_capabilities = CapabilitySet::new().with(scoring(), int8());
+    cfg.shared_capabilities = Some(precision_capabilities(Cpu));
     let sub = sub_with(cfg, registryCpu());
     let caps = Subengine::capabilities(&*sub);
     assert_eq!(caps[1].1, precision_capabilities(DeviceKind::Cpu));

@@ -1,3 +1,4 @@
 use crate::a::pool_norm_error::PoolNormError;
+use std::error::Error;
 
-impl std::error::Error for PoolNormError {}
+impl Error for PoolNormError {}

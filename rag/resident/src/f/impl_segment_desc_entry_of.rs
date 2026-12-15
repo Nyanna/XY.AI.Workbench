@@ -4,6 +4,8 @@ use crate::c::segment_layout::SegmentLayout;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use crate::c::segment_layout::SegmentLayout::Fixed;
+use crate::c::segment_layout::SegmentLayout::Variable;
 
 impl SegmentDesc {
     /// Fixed layout ignores `offsets`; variable layout expects the offset table contents.
@@ -13,14 +15,14 @@ impl SegmentDesc {
         }
         let rel = addr - self.base;
         match self.layout {
-            SegmentLayout::Fixed { stride } => {
+            Fixed { stride } => {
                 if stride == 0 {
                     return None;
                 }
                 let idx = rel / stride;
                 (idx < self.entries).then_some(idx)
             }
-            SegmentLayout::Variable { .. } => {
+            Variable { .. } => {
                 if !self.offsets_valid(offsets) {
                     return None;
                 }

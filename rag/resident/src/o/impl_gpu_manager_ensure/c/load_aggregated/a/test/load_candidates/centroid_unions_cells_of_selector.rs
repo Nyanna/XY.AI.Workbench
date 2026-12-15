@@ -10,6 +10,7 @@ use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::t
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::tree_index::tree_index;
 use std::default::Default;
 use std::option::Option::Some;
+use crate::d::scope::Scope::Centroid;
 
 #[test]
 fn centroid_unions_cells_of_selector() {
@@ -17,7 +18,7 @@ fn centroid_unions_cells_of_selector() {
     let selector = FakeSelector::new(&[1, 2]);
     let out = ScopeResolverRegistry::default()
         .resolve(
-            &Scope::Centroid {
+            &Centroid {
                 count: 2,
                 radius: Some(0.5),
             },

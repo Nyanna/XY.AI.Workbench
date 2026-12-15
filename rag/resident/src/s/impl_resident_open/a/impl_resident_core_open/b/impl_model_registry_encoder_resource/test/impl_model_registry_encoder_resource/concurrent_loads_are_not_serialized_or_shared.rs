@@ -15,6 +15,8 @@ use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use crate::a::device_kind::DeviceKind::Cpu;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_loads_are_not_serialized_or_shared() {
@@ -26,9 +28,9 @@ fn concurrent_loads_are_not_serialized_or_shared() {
         .map(|_| {
             let registry = Arc::clone(&registry);
             let desc = Arc::clone(&desc);
-            std::thread::spawn(move || {
+            spawn(move || {
                 registry
-                    .load_encoder(&desc, DeviceClass::Cpu)
+                    .load_encoder(&desc, Cpu)
                     .ok()
                     .unwrap()
                     .encoder()

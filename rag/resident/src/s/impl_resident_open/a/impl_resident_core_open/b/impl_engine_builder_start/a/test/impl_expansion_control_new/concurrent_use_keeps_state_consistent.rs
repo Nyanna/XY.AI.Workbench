@@ -13,15 +13,17 @@ use std::option::Option::Some;
 use std::sync::Arc;
 use std::thread;
 use std::vec::Vec;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_use_keeps_state_consistent() {
     let control = Arc::new(ExpansionControl::new());
-    let kind = ResourceKind::Tokenizer;
+    let kind = Tokenizer;
     let handles: Vec<_> = (0..4)
         .map(|i| {
             let control = Arc::clone(&control);
-            thread::spawn(move || {
+            spawn(move || {
                 for n in 0..200 {
                     let key = format!("k{}", (i + n) % 5);
                     control.report_iteration(kind, &idleBackpressure(vec![notice(kind, & key)]));

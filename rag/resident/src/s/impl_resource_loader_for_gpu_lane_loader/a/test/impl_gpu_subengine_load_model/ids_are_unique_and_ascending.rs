@@ -16,6 +16,7 @@ use std::iter::Iterator;
 use std::sync::Arc;
 use std::thread;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn ids_are_unique_and_ascending() {
@@ -29,7 +30,7 @@ fn ids_are_unique_and_ascending() {
     let ids: Vec<TaskId> = (0..4)
         .map(|_| {
             let resolver = Arc::clone(&resolver);
-            thread::spawn(move || {
+            spawn(move || {
                 let data = search_task(1);
                 let task = task_handle(data.clone());
                 (0..50).map(|_| resolver.resolve(&task, &data).0).collect::<Vec<_>>()

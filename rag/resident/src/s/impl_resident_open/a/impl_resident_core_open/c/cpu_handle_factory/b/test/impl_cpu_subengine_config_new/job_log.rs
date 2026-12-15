@@ -5,5 +5,6 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::thread;
 use std::vec::Vec;
+use std::thread::ThreadId;
 
-pub(crate) type JobLog = Arc<Mutex<Vec<(u32, thread::ThreadId, Result<CpuScoreResult, String>)>>>;
+pub(crate) type JobLog = Arc<Mutex<Vec<(u32, ThreadId, Result<CpuScoreResult, String>)>>>;

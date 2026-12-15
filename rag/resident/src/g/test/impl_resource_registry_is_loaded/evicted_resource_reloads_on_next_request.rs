@@ -7,11 +7,12 @@ use crate::g::impl_resource_registry_is_loaded::tests::registry_with::registry_w
 use std::clone::Clone;
 use std::ops::Add;
 use std::time::Instant;
+use crate::a::memory_class::MemoryClass::Ram;
 
 #[test]
 fn evicted_resource_reloads_on_next_request() {
     let loader = CountingLoader::ok();
-    let registry = registry_with("m", MemoryClass::Ram, loader.clone());
+    let registry = registry_with("m", Ram, loader.clone());
     let t0 = Instant::now();
     load(&registry, "m", t0);
     registry.evict_expired(t0 + RAM_TTL);

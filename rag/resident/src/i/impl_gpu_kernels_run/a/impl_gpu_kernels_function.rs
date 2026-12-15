@@ -15,6 +15,10 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use crate::a::kernel_error::KernelError::Unavailable;
+use crate::d::kernel::Kernel::Cpu;
+use crate::d::kernel::Kernel::Gpu;
+use crate::d::kernel::Kernel::Library;
 
 impl<const DIM: usize> GpuKernels<DIM> {
     pub(crate) fn function(
@@ -27,11 +31,11 @@ impl<const DIM: usize> GpuKernels<DIM> {
             tile: None,
         };
         match self.register.request(name, dtype, variant) {
-            Ok(Kernel::Gpu(k)) => Ok(Arc::clone(&k.function)),
-            Ok(Kernel::Library(_) | Kernel::Cpu(_)) => {
+            Ok(Gpu(k)) => Ok(Arc::clone(&k.function)),
+            Ok(Library(_) | Cpu(_)) => {
                 Err(
                     GpuKernelError::Kernel(
-                        KernelError::Unavailable(
+                        Unavailable(
                             format!(
                                 "{name}: resolved to a library kernel, not a gpu kernel"
                             ),

@@ -9,10 +9,11 @@ use crate::f::segment_writer::SegmentWriter;
 use crate::a::slot_class::SlotClass;
 use crate::c::slot_error::SlotError;
 use crate::d::write_error::WriteError;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 
 pub(crate) fn writerEmbedding() -> SegmentWriter {
     let region = RegionHandle::new(
-            ArenaKind::IndexSegments,
+            IndexSegments,
             4096,
             1 << 22,
             Generation(1),

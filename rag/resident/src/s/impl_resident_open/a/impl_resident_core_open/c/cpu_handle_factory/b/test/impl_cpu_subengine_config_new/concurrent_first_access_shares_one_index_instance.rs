@@ -22,6 +22,7 @@ use std::sync::Arc;
 use std::sync::Barrier;
 use std::thread;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_first_access_shares_one_index_instance() {
@@ -42,7 +43,7 @@ fn concurrent_first_access_shares_one_index_instance() {
                 id.clone(),
                 Arc::clone(&barrier),
             );
-            thread::spawn(move || {
+            spawn(move || {
                 barrier.wait();
                 sub.manager().index(&id).unwrap()
             })

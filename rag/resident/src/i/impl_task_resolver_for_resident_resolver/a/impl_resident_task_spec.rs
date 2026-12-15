@@ -16,14 +16,21 @@ use crate::g::task_spec::TaskSpec;
 use std::clone::Clone;
 use std::default::Default;
 use std::option::Option::None;
+use crate::a::embedding_input::EmbeddingInput::Many;
+use crate::b::scorer_choice::ScorerChoice::Vector;
+use crate::c::resident_task::ResidentTask::Embed;
+use crate::c::resident_task::ResidentTask::Search;
+use crate::d::scope::Scope::All;
+use crate::g::task_spec::TaskSpec::Embedding;
+use crate::g::task_spec::TaskSpec::Similarity;
 
 impl ResidentTask {
     pub(crate) fn spec(&self) -> TaskSpec {
         match self {
-            ResidentTask::Embed { texts, mode, model, target } => {
-                TaskSpec::Embedding {
+            Embed { texts, mode, model, target } => {
+                Embedding {
                     task: EmbeddingTask {
-                        input: EmbeddingInput::Many(texts.clone()),
+                        input: Many(texts.clone()),
                         model: model.clone(),
                         mode: *mode,
                         target: None,
@@ -32,18 +39,18 @@ impl ResidentTask {
                     target_index: target.as_ref().map(|t| t.index.clone()),
                 }
             }
-            ResidentTask::Search { index, model, top_k, scoring, precision, .. } => {
-                TaskSpec::Similarity(SimilaritySpec {
+            Search { index, model, top_k, scoring, precision, .. } => {
+                Similarity(SimilaritySpec {
                     params: SimilarityParams {
                         index: index.clone(),
                         top_k: *top_k,
-                        scope: Scope::All,
+                        scope: All,
                         scoring: *scoring,
                         precision: *precision,
                         extensions: Extensions::default(),
                     },
                     model: model.clone(),
-                    scorer: ScorerChoice::Vector(*scoring),
+                    scorer: Vector(*scoring),
                 })
             }
         }

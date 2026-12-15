@@ -15,6 +15,7 @@ use std::ops::Index;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
+use crate::a::launch_mode::LaunchMode::Direct;
 
 #[test]
 fn guard_is_held_during_lane_call() {
@@ -24,7 +25,7 @@ fn guard_is_held_during_lane_call() {
         swap: Arc::clone(&s.swap),
         seen_min: Mutex::new(Vec::new()),
     };
-    s.launcher.launch(LaunchMode::Direct, &key_of("op"), &probe, &()).unwrap();
+    s.launcher.launch(Direct, &key_of("op"), &probe, &()).unwrap();
     publish(&s.swap);
     assert_eq!(lock(& probe.seen_min) [0], first);
 }

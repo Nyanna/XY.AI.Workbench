@@ -14,17 +14,20 @@ use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::mpsc;
 use std::thread;
+use crate::d::scope::Scope::All;
+use std::sync::mpsc::channel;
+use std::thread::spawn;
 
 #[test]
 fn different_indexes_run_in_parallel() {
     let (factory, controller) = registered(&["a", "b"]);
     let controller = Arc::new(controller);
-    let (entered_tx, entered_rx) = mpsc::channel();
-    let (release_tx, release_rx) = mpsc::channel();
+    let (entered_tx, entered_rx) = channel();
+    let (release_tx, release_rx) = channel();
     *lock(&factory.backend(&idResidency("a")).block) = Some((entered_tx, release_rx));
     let worker = {
         let c = Arc::clone(&controller);
-        thread::spawn(move || c.ensure(&idResidency("a"), &Scope::All))
+        spawn(move || c.ensure(&idResidency("a"), &All))
     };
     entered_rx.recv().unwrap();
     assert_eq!(controller.ensure(& idResidency("b"), & Scope::All).unwrap().loaded, 3);

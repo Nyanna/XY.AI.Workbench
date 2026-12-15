@@ -14,6 +14,7 @@ use crate::j::state_state::StateState;
 use crate::a::lock::lock;
 use log::warn;
 use std::result::Result::Err;
+use crate::e::readers::Readers::None;
 
 impl InnerState {
     /// Drops a segment that was not published; `release` hands it back to the arena.
@@ -26,8 +27,8 @@ impl InnerState {
             state.first_slots.remove(&seg.segment.region);
         }
         if release {
-            if let Err(e) = self.services.arena().release(&seg.segment, Readers::None) {
-                log::warn!("gpu_manager: segment not released: {e}");
+            if let Err(e) = self.services.arena().release(&seg.segment, None) {
+                warn!("gpu_manager: segment not released: {e}");
             }
         }
     }

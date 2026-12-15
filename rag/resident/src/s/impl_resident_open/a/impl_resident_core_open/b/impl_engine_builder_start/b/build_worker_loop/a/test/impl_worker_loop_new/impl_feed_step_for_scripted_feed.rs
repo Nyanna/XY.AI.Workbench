@@ -5,10 +5,11 @@ use std::ops::FnMut;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
 use std::time::Instant;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl FeedStep for ScriptedFeed {
     fn feed(&mut self, _now: Instant) -> IterationOutcome {
-        self.calls.fetch_add(1, Ordering::SeqCst);
+        self.calls.fetch_add(1, SeqCst);
         self.log.lock().unwrap().push(format!("feed:{}", self.name));
         if let Some(f) = self.on_call.as_mut() {
             f();

@@ -1,11 +1,13 @@
 use crate::a::preemption_gate::PreemptionGate;
 use crate::f::score_range::a::task_class::TaskClass;
+use crate::f::score_range::a::task_class::TaskClass::Indexing;
+use crate::f::score_range::a::task_class::TaskClass::Query;
 
 impl PreemptionGate {
     pub(crate) fn should_preempt(&self, class: TaskClass) -> bool {
         match class {
-            TaskClass::Query => false,
-            TaskClass::Indexing => self.waiting_queries() > 0,
+            Query => false,
+            Indexing => self.waiting_queries() > 0,
         }
     }
 }

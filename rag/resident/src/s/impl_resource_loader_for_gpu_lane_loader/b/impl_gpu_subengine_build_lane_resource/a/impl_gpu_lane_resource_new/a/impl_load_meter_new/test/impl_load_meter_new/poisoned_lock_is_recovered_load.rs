@@ -7,12 +7,13 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_bu
 use std::clone::Clone;
 use std::sync::Arc;
 use std::thread;
+use std::thread::spawn;
 
 #[test]
 fn poisoned_lock_is_recoveredLoad() {
     let m = Arc::new(meter());
     let m2 = Arc::clone(&m);
-    let _ = thread::spawn(move || {
+    let _ = spawn(move || {
             let _guard = m2.state.lock().unwrap();
             panic!("poison");
         })

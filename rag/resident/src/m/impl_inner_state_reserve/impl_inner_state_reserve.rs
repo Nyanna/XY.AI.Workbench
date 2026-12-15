@@ -27,6 +27,12 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use crate::c::target_placement::TargetPlacement::Published;
+use crate::d::write_error::WriteError::NoFreeSlot;
+use crate::e::gpu_manager_error::GpuManagerError::SlotWrite;
+use crate::h::reserve::Reserve::Got;
+use crate::h::reserve::Reserve::NoRoom;
+use crate::h::reserve::Reserve::Present;
 
 impl InnerState {
     pub(crate) fn reserve(
@@ -37,7 +43,7 @@ impl InnerState {
     ) -> Result<Reserve, GpuManagerError> {
         let mut state = lock(&self.state);
         if recheck && state.in_flight.contains(&entry.entry) {
-            return Ok(Reserve::Present);
+            return Ok(Present);
         }
         let mut found: Option<ReservedPlacement> = None;
         for open in state.unpublished.iter().rev() {
@@ -55,8 +61,8 @@ impl InnerState {
                     });
                     break;
                 }
-                Err(WriteError::NoFreeSlot) => {}
-                Err(e) => return Err(GpuManagerError::SlotWrite(e)),
+                Err(NoFreeSlot) => {}
+                Err(e) => return Err(SlotWrite(e)),
             }
         }
         if found.is_none() {
@@ -70,7 +76,7 @@ impl InnerState {
                 match writer.reserve(entry, tokens, None) {
                     Ok(reservation) => {
                         found = Some(ReservedPlacement {
-                            target: TargetPlacement::Published(record.id),
+                            target: Published(record.id),
                             writer: Arc::clone(writer),
                             view: record.view,
                             reservation,
@@ -78,8 +84,8 @@ impl InnerState {
                         });
                         break;
                     }
-                    Err(WriteError::NoFreeSlot) => {}
-                    Err(e) => return Err(GpuManagerError::SlotWrite(e)),
+                    Err(NoFreeSlot) => {}
+                    Err(e) => return Err(SlotWrite(e)),
                 }
             }
         }
@@ -89,9 +95,9 @@ impl InnerState {
                     if reserved.in_flight {
                         state.in_flight.insert(entry.entry);
                     }
-                    Reserve::Got(Box::new(reserved))
+                    Got(Box::new(reserved))
                 }
-                None => Reserve::NoRoom,
+                None => NoRoom,
             },
         )
     }

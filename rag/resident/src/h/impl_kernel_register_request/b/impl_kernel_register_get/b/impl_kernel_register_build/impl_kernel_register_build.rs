@@ -24,6 +24,12 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::String;
 use std::string::ToString;
+use crate::a::code_kind::CodeKind::Cubin;
+use crate::a::code_kind::CodeKind::Ptx;
+use crate::a::compiler_error::CompilerError::Failed;
+use crate::a::kernel_error::KernelError::CompileError;
+use crate::a::kernel_error::KernelError::ModuleLoadError;
+use crate::a::load_failure::LoadFailure::PtxRejected;
 
 impl KernelRegister {
     pub(crate) fn build(&self, key: &KernelKey, src: &KernelSource) -> BuildResult {
@@ -38,12 +44,12 @@ impl KernelRegister {
             file_name: name.clone(),
             source: source.clone(),
             arch: key.arch.jit_arch(),
-            kind: CodeKind::Ptx,
+            kind: Ptx,
         };
         match self.compile_guarded(&ptx_req) {
             Ok(image) => {
                 match self.load_guarded(&image, src.entry) {
-                    Err(LoadFailure::PtxRejected(reason)) => {
+                    Err(PtxRejected(reason)) => {
                         warn!(
                             "kernel '{}' PTX rejected by driver ({reason}); retrying with cubin for {}",
                             key.name, capability.jit_arch()
@@ -52,24 +58,24 @@ impl KernelRegister {
                             file_name: name,
                             source,
                             arch: capability.jit_arch(),
-                            kind: CodeKind::Cubin,
+                            kind: Cubin,
                         };
                         let image = match self.compile_guarded(&cubin_req) {
                             Ok(i) => i,
                             Err(CompilerError::Unavailable(t)) => {
-                                return Err(KernelError::ModuleLoadError(t));
+                                return Err(ModuleLoadError(t));
                             }
-                            Err(CompilerError::Failed { log }) => {
-                                return Err(KernelError::ModuleLoadError(log));
+                            Err(Failed { log }) => {
+                                return Err(ModuleLoadError(log));
                             }
                         };
                         let loaded = self.load_guarded(&image, src.entry);
-                        self.finish_load(key, src, loaded, CodeKind::Cubin)
+                        self.finish_load(key, src, loaded, Cubin)
                     }
-                    other => self.finish_load(key, src, other, CodeKind::Ptx),
+                    other => self.finish_load(key, src, other, Ptx),
                 }
             }
-            Err(CompilerError::Failed { log }) => Err(KernelError::CompileError { log }),
+            Err(Failed { log }) => Err(CompileError { log }),
             Err(CompilerError::Unavailable(text)) => {
                 let bytes = src
                     .precompiled
@@ -82,13 +88,13 @@ impl KernelRegister {
                             key.name
                         );
                         let image = CodeImage {
-                            kind: CodeKind::Cubin,
+                            kind: Cubin,
                             bytes: bytes.to_vec(),
                         };
                         let loaded = self.load_guarded(&image, src.entry);
-                        self.finish_load(key, src, loaded, CodeKind::Cubin)
+                        self.finish_load(key, src, loaded, Cubin)
                     }
-                    None => Err(KernelError::ModuleLoadError(text)),
+                    None => Err(ModuleLoadError(text)),
                 }
             }
         }

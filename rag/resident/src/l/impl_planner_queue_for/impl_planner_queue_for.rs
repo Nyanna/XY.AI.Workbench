@@ -7,11 +7,12 @@ use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::h::view::View;
 use std::result::Result;
+use crate::c::plan_error::PlanError::MissingPlanningCapability;
 
 impl<D, T, E, V> Planner<D, T, E, V> {
     pub(crate) fn queue_for(view: &View, op: &PlannedOperation) -> Result<QueueKind, PlanError> {
         view.assign(op.resource())
-            .ok_or(PlanError::MissingPlanningCapability {
+            .ok_or(MissingPlanningCapability {
                 kind: op.kind(),
                 resource: op.resource().kind(),
             })

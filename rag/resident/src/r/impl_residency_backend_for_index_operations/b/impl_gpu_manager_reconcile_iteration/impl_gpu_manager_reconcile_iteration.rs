@@ -31,6 +31,8 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::c::placement::Placement::AlreadyPresent;
+use crate::e::gpu_manager_error::GpuManagerError::Arena;
 
 impl GpuManager {
     /// `Ok(None)`: the index no longer exists.
@@ -108,13 +110,13 @@ impl GpuManager {
                             inner.retire(resident.slot, id);
                         }
                     }
-                    Ok(Placement::AlreadyPresent) => {}
-                    Err(GpuManagerError::Arena(_)) => {
+                    Ok(AlreadyPresent) => {}
+                    Err(Arena(_)) => {
                         exhausted = true;
                         outcome.failed += 1;
                     }
                     Err(e) => {
-                        log::warn!(
+                        warn!(
                             "gpu_manager reconcile: entry {} not reloaded: {e}", id.0
                         );
                         outcome.failed += 1;

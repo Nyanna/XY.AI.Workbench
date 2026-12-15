@@ -15,29 +15,37 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::atomic::Ordering;
+use crate::a::mock_status::MockStatus::Complete;
+use crate::a::mock_status::MockStatus::Failed;
+use crate::a::mock_status::MockStatus::Pending;
+use crate::c::inner_device::InnerDevice::Cpu;
+use crate::c::inner_device::InnerDevice::Gpu;
+use crate::c::inner_device::InnerDevice::Mock;
+use std::sync::atomic::Ordering::Acquire;
+use std::sync::atomic::Ordering::Release;
 
 impl Event {
     pub(crate) fn is_complete(&self) -> Result<bool, EventError> {
         match &*self.inner {
-            InnerDevice::Cpu(s) => Ok(*lock(&s.done)),
-            InnerDevice::Gpu(g) => {
-                if g.completed.load(Ordering::Acquire) {
+            Cpu(s) => Ok(*lock(&s.done)),
+            Gpu(g) => {
+                if g.completed.load(Acquire) {
                     return Ok(true);
                 }
                 match g.backend.query() {
                     Ok(true) => {
-                        g.completed.store(true, Ordering::Release);
+                        g.completed.store(true, Release);
                         Ok(true)
                     }
                     Ok(false) => Ok(false),
                     Err(cause) => Err(gpu_error(g.device, cause)),
                 }
             }
-            InnerDevice::Mock(m) => {
+            Mock(m) => {
                 match &*lock(&m.status) {
-                    MockStatus::Pending => Ok(false),
-                    MockStatus::Complete => Ok(true),
-                    MockStatus::Failed(c) => Err(mock_error(c.clone())),
+                    Pending => Ok(false),
+                    Complete => Ok(true),
+                    Failed(c) => Err(mock_error(c.clone())),
                 }
             }
         }

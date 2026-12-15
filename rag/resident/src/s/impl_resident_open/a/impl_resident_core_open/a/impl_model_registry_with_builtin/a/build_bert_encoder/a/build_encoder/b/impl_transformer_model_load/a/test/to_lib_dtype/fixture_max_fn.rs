@@ -12,6 +12,7 @@ use std::iter::Iterator;
 use std::ops::Add;
 use std::option::Option::Some;
 use std::vec::Vec;
+use candle_core::Device::Cpu;
 
 pub(crate) fn fixtureMax(tokens: &[usize]) -> FixtureMax {
     let mut counter = 0;
@@ -34,7 +35,7 @@ pub(crate) fn fixtureMax(tokens: &[usize]) -> FixtureMax {
     }
     let flat: Vec<f32> = slots.iter().flatten().copied().collect();
     let rows = flat.len() / DIMMax;
-    let t = Tensor::from_vec(flat, (rows, DIMMax), &Device::Cpu).unwrap();
+    let t = Tensor::from_vec(flat, (rows, DIMMax), &Cpu).unwrap();
     FixtureMax {
         src,
         slots,

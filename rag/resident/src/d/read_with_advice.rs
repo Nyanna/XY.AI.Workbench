@@ -14,6 +14,7 @@ use std::result::Result::Err;
 use std::result::Result;
 use std::sync::Arc;
 use tracing::warn;
+use crate::a::advice::Advice::WillNeed;
 
 /// Advises first, then reads in the blocking pool.
 /// `advice: None` means `Advice::WillNeed`; `source: None` means no hint.
@@ -28,9 +29,9 @@ where
     T: Send + 'static,
 {
     if let Some(target) = source {
-        let advice = advice.unwrap_or(Advice::WillNeed);
+        let advice = advice.unwrap_or(WillNeed);
         if let Err(err) = advise(target.as_ref(), advice, range) {
-            tracing::warn!(? advice, ? range, % err, "advice rejected");
+            warn!(? advice, ? range, % err, "advice rejected");
         }
     }
     read_blocking(f).await

@@ -13,15 +13,17 @@ use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
+use crate::b::index_error::IndexError::Backend;
+use crate::d::scope::Scope::Centroid;
 
 #[test]
 fn centroid_selector_error_is_wrapped() {
     let index = tree_index();
     let mut selector = FakeSelector::new(&[]);
-    selector.error = Some(IndexError::Backend("boom".into()));
+    selector.error = Some(Backend("boom".into()));
     let out = ScopeResolverRegistry::default()
         .resolve(
-            &Scope::Centroid {
+            &Centroid {
                 count: 1,
                 radius: None,
             },

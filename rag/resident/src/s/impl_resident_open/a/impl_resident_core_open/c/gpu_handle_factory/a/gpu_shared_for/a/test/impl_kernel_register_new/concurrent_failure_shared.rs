@@ -24,15 +24,19 @@ use std::result::Result::Ok;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 use std::vec::Vec;
+use crate::a::compiler_error::CompilerError::Failed;
+use crate::a::device_handle::DeviceHandle::Gpu;
+use std::thread::sleep;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_failure_shared() {
     let f = fixture_withKernel(
-        DeviceHandle::Gpu(0),
+        Gpu(0),
         Some(ComputeCapability::new(7, 5)),
         Box::new(|_| {
-            std::thread::sleep(Duration::from_millis(100));
-            Err(CompilerError::Failed {
+            sleep(Duration::from_millis(100));
+            Err(Failed {
                 log: "bad".into(),
             })
         }),
@@ -42,7 +46,7 @@ fn concurrent_failure_shared() {
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let reg = f.reg.clone();
-            std::thread::spawn(move || reg.get(&keyKernel("scale")).unwrap_err())
+            spawn(move || reg.get(&keyKernel("scale")).unwrap_err())
         })
         .collect();
     for h in handles {

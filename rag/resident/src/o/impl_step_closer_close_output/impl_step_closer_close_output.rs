@@ -22,6 +22,7 @@ use std::ops::Deref;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::b::resident_task_error::ResidentTaskError::Contract;
 
 impl StepCloser {
     /// Like `close`, for outputs that may stay on the device.
@@ -37,7 +38,7 @@ impl StepCloser {
                 match step.step.finish(output, &*step.sink) {
                     Ok(_) => return,
                     Err(e) => {
-                        ResidentTaskError::Contract(
+                        Contract(
                             format!("{kind:?} step could not continue its chain: {e:?}"),
                         )
                     }

@@ -14,6 +14,7 @@ use std::io;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use std::io::Error;
 
 #[test]
 fn directory_sync_failure_keeps_new_file_but_reports_error() {
@@ -21,7 +22,7 @@ fn directory_sync_failure_keeps_new_file_but_reports_error() {
     let snap = snapshot([1, 2], 4);
     let source = MockSource::with(Some(snap.clone()));
     let saver = saver(&dir, source.clone(), 8);
-    let result = saver.save_with(&|_| Err(io::Error::other("sync refused")));
+    let result = saver.save_with(&|_| Err(Error::other("sync refused")));
     let cause = unavailable_cause(result, saver.path());
     assert!(cause.contains("directory fsync"), "{cause}");
     assert!(source.saved().is_empty());

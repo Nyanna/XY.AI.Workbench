@@ -10,6 +10,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::lane_gpu::laneGpu;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::params::params;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn ack_error_precedes_kernel_fetch() {
@@ -17,7 +18,7 @@ fn ack_error_precedes_kernel_fetch() {
     let mut lane = laneGpu();
     let p = params(0, 2);
     f.kernels.dense_dot(&mut lane, DType::F32, &p, 0).unwrap();
-    let before = f.compiler.calls.load(Ordering::SeqCst);
+    let before = f.compiler.calls.load(SeqCst);
     let _ = f.kernels.dense_dot(&mut lane, DType::F16, &p, 0).unwrap_err();
     assert_eq!(f.compiler.calls.load(Ordering::SeqCst), before);
 }

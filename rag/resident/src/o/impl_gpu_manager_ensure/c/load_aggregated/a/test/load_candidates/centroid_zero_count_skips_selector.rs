@@ -10,6 +10,7 @@ use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::t
 use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::d::scope::Scope::Centroid;
 
 #[test]
 fn centroid_zero_count_skips_selector() {
@@ -17,7 +18,7 @@ fn centroid_zero_count_skips_selector() {
     let selector = FakeSelector::new(&[1]);
     let out = ScopeResolverRegistry::default()
         .resolve(
-            &Scope::Centroid {
+            &Centroid {
                 count: 0,
                 radius: None,
             },

@@ -7,10 +7,11 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn worked_loops_without_parking() {
     let src = CountingWorker::new(1000);
     let _p = WorkerPool::start(cfgWorker(1, Some(1)), src.clone()).unwrap();
-    wait_untilWorker(|| src.budget.load(Ordering::SeqCst) == 0);
+    wait_untilWorker(|| src.budget.load(SeqCst) == 0);
 }

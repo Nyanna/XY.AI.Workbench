@@ -1,3 +1,4 @@
 use crate::c::weight_error::WeightError;
+use std::error::Error;
 
-impl std::error::Error for WeightError {}
+impl Error for WeightError {}

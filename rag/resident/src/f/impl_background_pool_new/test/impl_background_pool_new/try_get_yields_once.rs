@@ -5,6 +5,7 @@ use crate::a::pool_error::PoolError;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::thread;
+use std::thread::yield_now;
 
 #[test]
 fn try_get_yields_once() {
@@ -14,7 +15,7 @@ fn try_get_yields_once() {
         if let Some(r) = f.try_get() {
             break r;
         }
-        thread::yield_now();
+        yield_now();
     };
     assert_eq!(r, Ok(7));
     assert!(f.is_done());

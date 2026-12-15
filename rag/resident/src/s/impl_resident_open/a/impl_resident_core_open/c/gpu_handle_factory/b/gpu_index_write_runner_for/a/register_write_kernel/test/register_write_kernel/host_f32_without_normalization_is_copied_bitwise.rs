@@ -13,13 +13,14 @@ use crate::f::write_embeddings::write_embeddings::write_embeddings;
 use std::clone::Clone;
 use std::ops::Index;
 use std::sync::atomic::Ordering;
+use crate::a::normalization::Normalization::None;
 
 #[test]
 fn host_f32_without_normalization_is_copied_bitwise() {
     let (r, b) = mem(64);
     let mut v = vec![1.0f32, 2.0, 3.0, f32::from_bits(0x7FC0_0001), 5.0, 6.0];
     let orig = v.clone();
-    let rep = write_embeddings(&r, 8, &mut v, &pnEmbedding(Normalization::None, 3), DType::F32)
+    let rep = write_embeddings(&r, 8, &mut v, &pnEmbedding(None, 3), DType::F32)
         .unwrap();
     assert_eq!(
         rep, WriteReport { num_vectors : 2, bytes_written : 24, degenerate_count : 0, }

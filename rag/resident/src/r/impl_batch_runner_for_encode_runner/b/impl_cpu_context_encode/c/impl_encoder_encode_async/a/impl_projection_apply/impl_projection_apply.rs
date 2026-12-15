@@ -6,11 +6,12 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::a::projection_error::ProjectionError::InputDimMismatch;
 
 impl Projection {
     pub(crate) fn apply(&self, vectors: &[Vec<f32>]) -> Result<Vec<Vec<f32>>, ProjectionError> {
         if let Some(bad) = vectors.iter().find(|v| v.len() != self.input_dim) {
-            return Err(ProjectionError::InputDimMismatch {
+            return Err(InputDimMismatch {
                 expected: self.input_dim,
                 actual: bad.len(),
             });

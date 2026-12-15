@@ -11,6 +11,8 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::a::arena_kind::ArenaKind::Workspace;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_ensure_creates_once() {
@@ -18,10 +20,10 @@ fn concurrent_ensure_creates_once() {
     let handles: Vec<_> = (0..8)
         .map(|i| {
             let set = Arc::clone(&set);
-            std::thread::spawn(move || {
-                set.ensure(ArenaKind::Workspace, &budgetArenas(1000, 0)).unwrap();
-                set.set_capacity(ArenaKind::Workspace, 100 + i);
-                set.ensure(ArenaKind::Workspace, &budgetArenas(0, 0)).unwrap()
+            spawn(move || {
+                set.ensure(Workspace, &budgetArenas(1000, 0)).unwrap();
+                set.set_capacity(Workspace, 100 + i);
+                set.ensure(Workspace, &budgetArenas(0, 0)).unwrap()
             })
         })
         .collect();

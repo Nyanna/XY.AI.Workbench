@@ -10,6 +10,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_regi
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::a::to_lib_dtype::tests::sequence::sequence;
 use crate::e::wrap_region::wrap_region::wrap_region;
 use std::ops::Index;
+use std::thread::scope;
 
 #[test]
     fn concurrent_wrapping() {
@@ -19,7 +20,7 @@ use std::ops::Index;
         };
         let block = &fx.block;
         let expected = &bytes;
-        std::thread::scope(|s| {
+        scope(|s| {
             for i in 0..8u64 {
                 s.spawn(move || {
                     let layout = Layout::contiguous(&[2], DType::F32);

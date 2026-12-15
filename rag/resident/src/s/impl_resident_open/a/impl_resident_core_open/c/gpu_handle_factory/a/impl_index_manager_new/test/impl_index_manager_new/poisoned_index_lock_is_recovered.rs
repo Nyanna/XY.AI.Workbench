@@ -12,14 +12,16 @@ use std::panic::AssertUnwindSafe;
 use std::panic::catch_unwind;
 use std::result::Result::Ok;
 use std::sync::atomic::Ordering;
+use crate::d::scope::Scope::All;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn poisoned_index_lock_is_recovered() {
     let (factory, controller) = registered(&["a"]);
-    factory.backend(&idResidency("a")).panic_in_ensure.store(true, Ordering::SeqCst);
+    factory.backend(&idResidency("a")).panic_in_ensure.store(true, SeqCst);
     let result = catch_unwind(
         AssertUnwindSafe(|| {
-            let _ = controller.ensure(&idResidency("a"), &Scope::All);
+            let _ = controller.ensure(&idResidency("a"), &All);
         }),
     );
     assert!(result.is_err());

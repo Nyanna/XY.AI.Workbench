@@ -9,6 +9,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_regi
 use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::clone::Clone;
 use std::cmp::PartialEq;
+use crate::a::device_kind::DeviceKind::Cpu;
 
 #[test]
 fn builtin_bert_reports_missing_weights() {
@@ -16,7 +17,7 @@ fn builtin_bert_reports_missing_weights() {
     let mut desc = fx.desc.clone();
     desc.weight_paths = vec![fx._dir.0.join("absent.safetensors")];
     let e = expect_errModel(
-        ModelRegistry::with_builtin().load_encoder(&desc, DeviceClass::Cpu),
+        ModelRegistry::with_builtin().load_encoder(&desc, Cpu),
     );
     assert!(
         matches!(e, RegistryError::Load { ref architecture, .. } if architecture ==

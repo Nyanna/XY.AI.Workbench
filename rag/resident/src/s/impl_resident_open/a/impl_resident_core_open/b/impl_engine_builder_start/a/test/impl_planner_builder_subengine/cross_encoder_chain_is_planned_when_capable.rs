@@ -31,20 +31,21 @@ use std::option::Option::None;
 use std::string::ToString;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn cross_encoder_chain_is_planned_when_capable() {
     let log = new_logPlanner();
     let values = ChainBuilder::new(None);
     let cpu = Arc::new(
-        MockEngine::new("cpu", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log)
+        MockEngine::new("cpu", Cpu, &[Tokenizer], &log)
             .with_caps(
-                QueueKind::Cpu,
+                Cpu,
                 CapabilitySet::new().with("cross_encoder", "minilm"),
             ),
     );
     let gpu = Arc::new(
-        MockEngine::new("gpu", QueueKind::Gpu, &[ResourceKind::CrossEncoder], &log),
+        MockEngine::new("gpu", Gpu, &[ResourceKind::CrossEncoder], &log),
     );
     let planner = startedPlanner(&[cpu, gpu], &values);
     let spec = similarity_specPlanner(ScorerChoice::CrossEncoder("minilm".to_string()), 3);

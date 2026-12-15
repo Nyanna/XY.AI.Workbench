@@ -18,6 +18,7 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::vec::Vec;
+use crate::a::queue_kind::QueueKind::Cpu;
 
 /// Plan steps as the planner derives them from the standard expansion of `task`.
 pub(crate) fn plan_steps(task: &ResidentTask, id: TaskId) -> Vec<PlanStep> {
@@ -29,7 +30,7 @@ pub(crate) fn plan_steps(task: &ResidentTask, id: TaskId) -> Vec<PlanStep> {
         .iter()
         .enumerate()
         .map(|(i, op)| PlanStep {
-            meta: make_meta(id, 3, QueueKind::Cpu, op, materialize_flag(op, chain.get(i + 1))),
+            meta: make_meta(id, 3, Cpu, op, materialize_flag(op, chain.get(i + 1))),
             planned: op.clone(),
         })
         .collect()

@@ -2,6 +2,7 @@ use crate::b::engine_error::EngineError;
 use crate::a::planner_config_error::PlannerConfigError;
 use std::clone::Clone;
 use std::string::ToString;
+use crate::a::planner_config_error::PlannerConfigError::StartFailed;
 
 #[test]
 fn error_messagesEngine() {
@@ -26,7 +27,7 @@ fn error_messagesEngine() {
         EngineError::ShutdownFailed("y".to_string()).to_string(),
         "Shutdown fehlgeschlagen: y"
     );
-    let inner = PlannerConfigError::StartFailed {
+    let inner = StartFailed {
         subengine: "e".to_string(),
         reason: "r".to_string(),
     };

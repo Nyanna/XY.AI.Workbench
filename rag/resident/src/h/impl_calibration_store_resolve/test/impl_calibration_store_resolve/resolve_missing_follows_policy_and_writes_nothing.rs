@@ -11,18 +11,23 @@ use crate::a::lock::lock;
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::request_calibration::requestCalibration;
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::store_calibration::storeCalibration;
 use std::default::Default;
+use crate::h::impl_calibration_store_resolve::a::missing_policy::MissingPolicy::ExplicitCalibrate;
+use crate::h::impl_calibration_store_resolve::a::missing_policy::MissingPolicy::MostPreciseValid;
+use crate::h::impl_calibration_store_resolve::a::missing_resolution::MissingResolution::CalibrateCommand;
+use crate::h::impl_calibration_store_resolve::a::missing_resolution::MissingResolution::Fallback;
+use crate::h::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration::Missing;
 
 #[test]
 fn resolve_missing_follows_policy_and_writes_nothing() {
     let t = TempDirCalibration::new("missing");
     let s = storeCalibration(&t);
     let req = requestCalibration("1", TestBackend::default());
-    match s.resolve(&req, MissingPolicy::ExplicitCalibrate) {
-        ResolutionCalibration::Missing(MissingResolution::CalibrateCommand) => {}
+    match s.resolve(&req, ExplicitCalibrate) {
+        Missing(CalibrateCommand) => {}
         _ => panic!("expected calibrate command"),
     }
-    match s.resolve(&req, MissingPolicy::MostPreciseValid) {
-        ResolutionCalibration::Missing(MissingResolution::Fallback(c)) => {
+    match s.resolve(&req, MostPreciseValid) {
+        Missing(Fallback(c)) => {
             assert_eq!(c, comb(& [("batch_size", "1"), ("tile_size", "16")]));
         }
         _ => panic!("expected fallback"),

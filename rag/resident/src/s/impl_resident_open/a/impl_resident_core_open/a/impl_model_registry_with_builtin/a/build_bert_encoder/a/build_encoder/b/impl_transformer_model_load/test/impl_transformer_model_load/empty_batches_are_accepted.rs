@@ -17,11 +17,12 @@ use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::impl_transformer_model_load::tests::tensor_encoder::tensorEncoder;
 use std::option::Option::None;
 use std::result::Result::Ok;
+use crate::a::pooling::Pooling::Mean;
 
 #[test]
 fn empty_batches_are_accepted() {
     let (_d, model) = load_model();
-    let enc = Encoder::new(model, None, Pooling::Mean, Normalization::L2, DType::F32)
+    let enc = Encoder::new(model, None, Mean, Normalization::L2, DType::F32)
         .unwrap();
     for (rows, seq) in [(0usize, 3usize), (2, 0), (0, 0)] {
         let input = batchEncoder(&[], &[], rows, seq);

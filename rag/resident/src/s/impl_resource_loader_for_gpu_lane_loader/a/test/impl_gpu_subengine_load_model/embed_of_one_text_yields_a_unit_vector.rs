@@ -19,13 +19,17 @@ use std::ops::Index;
 use std::ops::Mul;
 use std::option::Option::None;
 use std::result::Result::Ok;
+use crate::a::device_selection::DeviceSelection::CpuOnly;
+use crate::a::embedding_mode::EmbeddingMode::Query;
+use crate::c::task_result::TaskResult::Embeddings;
+use std::fs::remove_dir_all;
 
 #[test]
 fn embed_of_one_text_yields_a_unit_vector() {
-    let config = core_config("core-embed", DeviceSelection::CpuOnly);
+    let config = core_config("core-embed", CpuOnly);
     let core = ResidentCore::open(&config).unwrap_or_else(|e| panic!("open failed: {e}"));
-    let result = core.embed(vec!["Rust is a systems programming language.".into()], EmbeddingMode::Query, None);
-    let Ok(TaskResult::Embeddings(rows)) = result else {
+    let result = core.embed(vec!["Rust is a systems programming language.".into()], Query, None);
+    let Ok(Embeddings(rows)) = result else {
         panic!("the embedding must succeed: {result:?}");
     };
     assert_eq!(rows.len(), 1);
@@ -36,5 +40,5 @@ fn embed_of_one_text_yields_a_unit_vector() {
     assert!(ops.contains(&(DeviceClass::Cpu, OpClass::Embedding, 1)), "{ops:?}");
     assert!(core.plans.plans.lock().unwrap().is_empty());
     assert!(core.shutdown().is_ok());
-    let _ = fs::remove_dir_all(&config.index_dir);
+    let _ = remove_dir_all(&config.index_dir);
 }

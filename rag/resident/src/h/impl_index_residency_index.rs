@@ -4,6 +4,7 @@ use crate::f::inner_index::InnerIndex;
 use crate::a::residency_error_index::ResidencyErrorIndex;
 use std::result::Result;
 use std::sync::Arc;
+use crate::a::residency_error_index::ResidencyErrorIndex::NotAttached;
 
 impl IndexResidency {
     pub(crate) fn index(&self) -> Result<Arc<dyn Index>, ResidencyErrorIndex> {
@@ -12,5 +13,5 @@ impl IndexResidency {
 }
 
 pub(crate) fn not_attached() -> ResidencyErrorIndex {
-    ResidencyErrorIndex::NotAttached
+    NotAttached
 }

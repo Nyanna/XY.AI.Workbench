@@ -12,6 +12,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::real_gpu::real_gpu;
 use std::sync::Arc;
 use std::time::Instant;
+use crate::e::init_request::InitRequest::Started;
 
 /// Sub-engine of GPU 0 with the e5 model registered and, if `load`, loaded; keep the manager
 /// alive as long as the sub-engine.
@@ -21,7 +22,7 @@ pub(crate) fn gpu_e5_subengine(load: bool) -> (GpuDeviceManager, Arc<GpuSubengin
     sub.register_model(e5_model(), Arc::new(e5_descriptor())).unwrap();
     if load {
         match sub.request_model(&e5_model(), 1, Instant::now()).unwrap() {
-            InitRequest::Started(ticket) => sub.load_model(&e5_model(), ticket, Instant::now()).unwrap(),
+            Started(ticket) => sub.load_model(&e5_model(), ticket, Instant::now()).unwrap(),
             _ => panic!("the first request starts the load"),
         }
     }

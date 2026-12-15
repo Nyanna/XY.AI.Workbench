@@ -8,6 +8,8 @@ use std::clone::Clone;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::lane_kind::LaneKind::Query;
 
 pub(crate) fn gpu_laneGpu(done: &Arc<AtomicBool>, fail: &Arc<AtomicBool>) -> Lane {
     let stream = MockStreamLane {
@@ -15,7 +17,7 @@ pub(crate) fn gpu_laneGpu(done: &Arc<AtomicBool>, fail: &Arc<AtomicBool>) -> Lan
         fail: fail.clone(),
     };
     Lane::new(
-        LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
+        LaneConfig::preset(Query, Gpu(0)),
         Some(Box::new(stream)),
     )
 }

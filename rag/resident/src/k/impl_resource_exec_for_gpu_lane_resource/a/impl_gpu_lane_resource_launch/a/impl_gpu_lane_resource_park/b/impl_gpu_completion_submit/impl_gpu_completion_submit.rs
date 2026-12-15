@@ -40,7 +40,7 @@ impl GpuCompletion {
             if let Err(cause) = stream
                 .notify_on_complete(Box::new(move || registered.fire()))
             {
-                log::warn!(
+                warn!(
                     "gpu completion: stream notification failed (tag {tag}): {cause}"
                 );
             }

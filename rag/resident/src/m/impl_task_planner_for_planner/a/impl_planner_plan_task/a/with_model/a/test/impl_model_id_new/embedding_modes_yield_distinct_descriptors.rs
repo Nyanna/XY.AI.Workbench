@@ -10,11 +10,13 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::embedding_mode::EmbeddingMode::Passage;
+use crate::a::embedding_mode::EmbeddingMode::Query;
 
 #[test]
 fn embedding_modes_yield_distinct_descriptors() {
-    let query = run_embedding(&embedding(EmbeddingMode::Query, Some("idx")), None);
-    let passage = run_embedding(&embedding(EmbeddingMode::Passage, Some("idx")), None);
+    let query = run_embedding(&embedding(Query, Some("idx")), None);
+    let passage = run_embedding(&embedding(Passage, Some("idx")), None);
     assert_eq!(kinds(& query), kinds(& passage));
     for (q, p) in query.iter().zip(&passage) {
         assert_ne!(q.descriptor(), p.descriptor());

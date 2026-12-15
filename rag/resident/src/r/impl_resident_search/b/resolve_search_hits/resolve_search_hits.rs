@@ -14,6 +14,7 @@ use std::result::Result;
 use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::Relaxed;
 
 pub(crate) fn resolve_search_hits(
     index: &dyn Index,
@@ -24,7 +25,7 @@ pub(crate) fn resolve_search_hits(
     for hit in hits {
         let entry = index.read(hit.id);
         if entry.vector.is_empty() && entry.meta.is_empty() {
-            discarded.fetch_add(1, Ordering::Relaxed);
+            discarded.fetch_add(1, Relaxed);
             continue;
         }
         let meta = ChunkMeta::decode(&entry.meta).map_err(|error| {

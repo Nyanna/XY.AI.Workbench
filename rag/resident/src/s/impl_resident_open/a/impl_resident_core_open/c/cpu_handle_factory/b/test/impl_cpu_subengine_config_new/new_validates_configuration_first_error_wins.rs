@@ -28,14 +28,14 @@ fn new_validates_configuration_first_error_wins() {
         Err(CpuError::InvalidConfig(_)))
     );
     let mut cfg = configCpu();
-    cfg.extra_capabilities.add(crate::c::scoring_fn::scoring(), crate::c::fp16::fp16());
+    cfg.extra_capabilities.add(scoring(), fp16());
     assert!(
         matches!(CpuSubengine::new(cfg, deps(models.clone()).0),
         Err(CpuError::Subengine(SubengineError::InvalidConfig(_))))
     );
     let mut cfg = configCpu();
     cfg.shared_capabilities = Some(
-        CapabilitySet::new().with(crate::c::scoring_fn::scoring(), crate::c::int8::int8()),
+        CapabilitySet::new().with(scoring(), int8()),
     );
     assert!(
         matches!(CpuSubengine::new(cfg, deps(models).0),

@@ -6,12 +6,13 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_regi
 use std::ops::Fn;
 use std::option::Option::None;
 use std::result::Result::Err;
+use crate::a::projection_error::ProjectionError::Load;
 
 #[test]
 fn structural_errors_are_load_errors() {
     let l = layerProjection("proj.weight");
     let load = |bytes: &[u8]| match Projection::from_bytes(bytes, &l, 3, 2) {
-        Err(ProjectionError::Load { path: None, .. }) => true,
+        Err(Load { path: None, .. }) => true,
         _ => false,
     };
     assert!(load(& []));

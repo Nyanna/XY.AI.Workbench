@@ -28,6 +28,9 @@ use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering;
 use std::time::Instant;
 use std::vec::Vec;
+use crate::c::lane_error::LaneError::NoStreamBackend;
+use crate::c::lane_error::LaneError::Record;
+use std::sync::atomic::Ordering::Relaxed;
 
 impl<M, P> GpuLaneResource<M, P>
 where
@@ -47,8 +50,8 @@ where
             Ok(event) => event,
             Err(e) => {
                 let cause = match e {
-                    LaneError::Record(inner) => inner,
-                    LaneError::NoStreamBackend => {
+                    Record(inner) => inner,
+                    NoStreamBackend => {
                         EventError {
                             device: lane.device(),
                             cause: "lane has no stream backend".to_string(),
@@ -86,7 +89,7 @@ where
             );
             return;
         };
-        let tag = NEXT_TAG.fetch_add(1, Ordering::Relaxed);
+        let tag = NEXT_TAG.fetch_add(1, Relaxed);
         lock(&self.in_flight)
             .insert(
                 tag,

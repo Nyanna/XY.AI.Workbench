@@ -30,6 +30,13 @@ use std::ops::Fn;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::vec::Vec;
+use crate::a::arena_kind::ArenaKind::Workspace;
+use crate::a::operation_kind::OperationKind::L2Normalization;
+use crate::a::operation_kind::OperationKind::Pooling;
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Device;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
 
 #[test]
 fn device_rows_pass_on_or_are_read_and_released() {
@@ -38,7 +45,7 @@ fn device_rows_pass_on_or_are_read_and_released() {
     let rows = vec![3.0f32, 4.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0];
     let bytes: Vec<u8> = rows.iter().flat_map(|v| v.to_le_bytes()).collect();
     let data = embed_task(&["a", "b"], None);
-    let live = |handle| workspace.allocators.allocator(ArenaKind::Workspace).unwrap().bookkeeping.is_live(&handle);
+    let live = |handle| workspace.allocators.allocator(Workspace).unwrap().bookkeeping.is_live(&handle);
     let staged = || {
         let handle = workspace.allocate_rows(2, 4).unwrap();
         workspace.region.write(handle.offset() as usize, &bytes).unwrap();
@@ -46,27 +53,27 @@ fn device_rows_pass_on_or_are_read_and_released() {
     };
 
     let kept = staged();
-    let input = ChainInput::Data(StepOutput::Device(kept.clone()));
-    let (step, _task) = device_step(&data, TaskId(1), OperationKind::L2Normalization, input, false);
+    let input = Data(Device(kept.clone()));
+    let (step, _task) = device_step(&data, TaskId(1), L2Normalization, input, false);
     match device_rows_step(&step, 4, Some(&workspace)).unwrap() {
-        StepOutput::Device(output) => assert_eq!(output.handle, kept.handle),
+        Device(output) => assert_eq!(output.handle, kept.handle),
         other => panic!("the rows must stay on the device: {other:?}"),
     }
     assert!(live(kept.handle));
 
-    let input = ChainInput::Data(StepOutput::Device(kept.clone()));
-    let (step, _task) = device_step(&data, TaskId(2), OperationKind::Pooling, input, true);
+    let input = Data(Device(kept.clone()));
+    let (step, _task) = device_step(&data, TaskId(2), Pooling, input, true);
     match device_rows_step(&step, 4, Some(&workspace)).unwrap() {
-        StepOutput::Ram(RamData::Floats(values)) => assert_eq!(values, rows),
+        Ram(Floats(values)) => assert_eq!(values, rows),
         other => panic!("the rows must be materialized: {other:?}"),
     }
     assert!(!live(kept.handle), "the materializing step releases the region");
 
     let normalized = staged();
-    let input = ChainInput::Data(StepOutput::Device(normalized.clone()));
-    let (step, _task) = device_step(&data, TaskId(3), OperationKind::L2Normalization, input, true);
+    let input = Data(Device(normalized.clone()));
+    let (step, _task) = device_step(&data, TaskId(3), L2Normalization, input, true);
     match device_rows_step(&step, 4, Some(&workspace)).unwrap() {
-        StepOutput::Ram(RamData::Floats(values)) => {
+        Ram(Floats(values)) => {
             assert_eq!(values, vec![0.6, 0.8, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0])
         }
         other => panic!("the rows must be materialized: {other:?}"),

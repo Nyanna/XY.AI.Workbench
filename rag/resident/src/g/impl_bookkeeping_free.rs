@@ -11,6 +11,10 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::b::free_error::FreeError::AlreadyFreed;
+use crate::b::free_error::FreeError::ForeignArena;
+use crate::b::free_error::FreeError::Mismatch;
+use crate::b::free_error::FreeError::UnknownRegion;
 
 impl Bookkeeping {
     pub(crate) fn free(
@@ -19,18 +23,18 @@ impl Bookkeeping {
         region: &RegionHandle,
     ) -> Result<(), FreeError> {
         if region.arena() != arena {
-            return Err(FreeError::ForeignArena {
+            return Err(ForeignArena {
                 expected: arena,
                 found: region.arena(),
             });
         }
         let mut guard = self.lock();
-        let st = guard.get_mut(&arena).ok_or(FreeError::UnknownRegion)?;
+        let st = guard.get_mut(&arena).ok_or(UnknownRegion)?;
         let live_at = st.live.get(&region.offset()).copied();
         if let Some((len, generation)) = live_at {
             if len == region.len() {
                 if generation != region.generation() {
-                    return Err(FreeError::Mismatch);
+                    return Err(Mismatch);
                 }
                 st.remove(region);
                 drop(guard);
@@ -43,14 +47,14 @@ impl Bookkeeping {
         }
         if let Some(&last) = st.last_gen.get(&(region.offset(), region.len())) {
             return if last == region.generation() {
-                Err(FreeError::AlreadyFreed)
+                Err(AlreadyFreed)
             } else {
-                Err(FreeError::Mismatch)
+                Err(Mismatch)
             };
         }
         if live_at.is_some() {
-            return Err(FreeError::Mismatch);
+            return Err(Mismatch);
         }
-        Err(FreeError::UnknownRegion)
+        Err(UnknownRegion)
     }
 }

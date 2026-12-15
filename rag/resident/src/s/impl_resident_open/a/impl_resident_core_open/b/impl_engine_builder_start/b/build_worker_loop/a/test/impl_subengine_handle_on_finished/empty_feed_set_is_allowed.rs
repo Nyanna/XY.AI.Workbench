@@ -8,11 +8,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::result::Result::Err;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::a::device_kind::DeviceKind::Cpu;
 
 #[test]
 fn empty_feed_set_is_allowed() {
     let feeds: FeedFactory = Arc::new(Vec::new);
     let router: FinishedRouter = Arc::new(Err);
-    let handle = SubengineHandle::new(stub("s"), DeviceKind::Cpu, feeds, router);
+    let handle = SubengineHandle::new(stub("s"), Cpu, feeds, router);
     assert!(handle.feeds_for_worker().is_empty());
 }

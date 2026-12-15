@@ -14,11 +14,12 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::a::resource_kind::ResourceKind::Index;
 
 impl SubengineCore {
     /// Segments are identified by index and region; adopting one again replaces it.
     pub(crate) fn adopt_index_segment(&self, seg: IndexSegment) -> Result<(), SubengineError> {
-        self.require_offer(ResourceKind::Index)?;
+        self.require_offer(Index)?;
         let mut st = lock(&self.state);
         let index = seg.index.clone();
         match st
@@ -30,7 +31,7 @@ impl SubengineCore {
             None => st.segments.push(seg),
         }
         if st.active {
-            self.register(&st, ResourceKind::Index, None, Some(&index));
+            self.register(&st, Index, None, Some(&index));
         }
         Ok(())
     }

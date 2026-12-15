@@ -4,13 +4,14 @@ use crate::c::segment_layout::SegmentLayout;
 use crate::j::impl_max_sim_op_for_fused_max_sim::a::impl_fused_max_sim_run_batch::a::impl_batch_interface_begin::tests::region_kernel::regionKernel;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::c::segment_layout::SegmentLayout::Variable;
 
 #[test]
 fn variable_entry_of() {
     let d = SegmentDesc {
         base: 100,
         entries: 4,
-        layout: SegmentLayout::Variable { offsets: regionKernel(0, 40) },
+        layout: Variable { offsets: regionKernel(0, 40) },
     };
     let offsets = [0u64, 10, 10, 25, 40];
     assert!(d.offsets_valid(&offsets));

@@ -27,6 +27,10 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use crate::a::resident_error::ResidentError::Config;
+use crate::a::resident_error::ResidentError::Index;
+use crate::a::resident_error::ResidentError::Io;
+use std::fs::create_dir_all;
 
 impl IndexStore {
     /// Opens `<dir>/<name>.parquet`, or starts an empty index that is written there on save.
@@ -37,10 +41,10 @@ impl IndexStore {
         descriptor: &ModelDescriptor,
     ) -> Result<IndexStore, ResidentError> {
         if name.is_empty() || name == "." || name == ".." || name.contains(['/', '\\']) {
-            return Err(ResidentError::Config(format!("invalid index name {name:?}")));
+            return Err(Config(format!("invalid index name {name:?}")));
         }
-        fs::create_dir_all(dir)
-            .map_err(|source| ResidentError::Io {
+        create_dir_all(dir)
+            .map_err(|source| Io {
                 path: dir.to_path_buf(),
                 source,
             })?;
@@ -52,7 +56,7 @@ impl IndexStore {
         let file = if path.exists() {
             let file = LazyIndexFile::new(&path, decoder, OpenOptions::default());
             file.ensure_open()
-                .map_err(|e| ResidentError::Index(format!("index {name}: {e}")))?;
+                .map_err(|e| Index(format!("index {name}: {e}")))?;
             Some(Arc::new(file))
         } else {
             None

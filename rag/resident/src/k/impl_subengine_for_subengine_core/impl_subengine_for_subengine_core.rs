@@ -22,6 +22,10 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
+use crate::a::queue_kind::QueueKind::Shared;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Index;
+use crate::a::resource_kind::ResourceKind::Scorer;
 
 impl Subengine for SubengineCore {
     fn activate(&self) -> Result<(), String> {
@@ -38,7 +42,7 @@ impl Subengine for SubengineCore {
     fn capabilities(&self) -> Vec<(QueueKind, CapabilitySet)> {
         let mut out = vec![(self.cfg.own_queue, self.cfg.own_capabilities.clone())];
         if !self.cfg.shared_capabilities.is_empty() {
-            out.push((QueueKind::Shared, self.cfg.shared_capabilities.clone()));
+            out.push((Shared, self.cfg.shared_capabilities.clone()));
         }
         out
     }
@@ -49,14 +53,14 @@ impl Subengine for SubengineCore {
         }
         let st = lock(&self.state);
         match kind {
-            ResourceKind::Encoder => {
+            Encoder => {
                 match model {
                     Some(m) => st.encoders.iter().any(|(id, _)| id == m),
                     None => !st.encoders.is_empty(),
                 }
             }
-            ResourceKind::Scorer => st.scorer && self.scorer_kernel_resident(),
-            ResourceKind::Index => !st.segments.is_empty(),
+            Scorer => st.scorer && self.scorer_kernel_resident(),
+            Index => !st.segments.is_empty(),
             _ => st.active,
         }
     }

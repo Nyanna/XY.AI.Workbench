@@ -1,3 +1,4 @@
 use crate::a::enqueue_error::EnqueueError;
+use std::error::Error;
 
-impl std::error::Error for EnqueueError {}
+impl Error for EnqueueError {}

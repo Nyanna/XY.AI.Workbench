@@ -6,13 +6,15 @@ use std::ops::Index;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::Acquire;
+use std::sync::atomic::Ordering::Relaxed;
 
 impl SlotStates {
     pub(crate) fn meta(&self, slot: SlotKernel) -> Result<SlotMeta, SlotError> {
         let idx = self.check(slot)?;
-        let valid = self.words[idx / 64].load(Ordering::Acquire) & (1u64 << (idx % 64))
+        let valid = self.words[idx / 64].load(Acquire) & (1u64 << (idx % 64))
             != 0;
-        let tokens = if valid { self.tokens[idx].load(Ordering::Relaxed) } else { 0 };
+        let tokens = if valid { self.tokens[idx].load(Relaxed) } else { 0 };
         Ok(SlotMeta { valid, tokens })
     }
 }

@@ -8,6 +8,8 @@ use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
 use std::thread;
 use std::time::Duration;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::sleep;
 
 #[test]
 fn shutdown_drains_and_rejects() {
@@ -16,8 +18,8 @@ fn shutdown_drains_and_rejects() {
     for _ in 0..50 {
         let c = Arc::clone(&count);
         let _ = pool.submit(move || {
-            thread::sleep(Duration::from_millis(1));
-            c.fetch_add(1, Ordering::SeqCst);
+            sleep(Duration::from_millis(1));
+            c.fetch_add(1, SeqCst);
         });
     }
     pool.shutdown();

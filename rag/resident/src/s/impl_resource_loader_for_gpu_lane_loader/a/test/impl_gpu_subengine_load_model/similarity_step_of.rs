@@ -17,6 +17,11 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::single_step::single_step;
 use std::convert::Into;
 use std::default::Default;
+use crate::a::operation_kind::OperationKind::Similarity;
+use crate::c::resident_task::ResidentTask::Search;
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
 
 /// Similarity step of task `id` that scores `query` against index `docs`.
 pub(crate) fn similarity_step_of(
@@ -24,7 +29,7 @@ pub(crate) fn similarity_step_of(
     query: &[f32],
     id: u64,
 ) -> (ResidentStep, ResidentTaskHandle) {
-    let task = ResidentTask::Search {
+    let task = Search {
         query: query.to_vec(),
         index: IndexId("docs".into()),
         model: e5_model(),
@@ -35,7 +40,7 @@ pub(crate) fn similarity_step_of(
     single_step(
         &task,
         TaskId(id),
-        OperationKind::Similarity,
-        ChainInput::Data(StepOutput::Ram(RamData::Floats(query.to_vec()))),
+        Similarity,
+        Data(Ram(Floats(query.to_vec()))),
     )
 }

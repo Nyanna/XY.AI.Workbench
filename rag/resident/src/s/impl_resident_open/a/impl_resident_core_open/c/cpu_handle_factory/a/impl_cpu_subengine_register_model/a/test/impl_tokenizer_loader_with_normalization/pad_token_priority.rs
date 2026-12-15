@@ -5,6 +5,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_fact
 use std::default::Default;
 use std::option::Option::Some;
 use std::string::ToString;
+use tokenizers::PaddingParams;
 
 #[test]
 fn pad_token_priority() {
@@ -14,7 +15,7 @@ fn pad_token_priority() {
     let mut configured = word_levelTokenizer(&both, "null");
     configured
         .with_padding(
-            Some(tokenizers::PaddingParams {
+            Some(PaddingParams {
                 pad_id: 1,
                 pad_token: "[PAD]".to_string(),
                 ..Default::default()

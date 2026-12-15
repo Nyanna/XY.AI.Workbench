@@ -6,6 +6,10 @@ use crate::c::model_descriptor::ModelDescriptor;
 use crate::c::precision_profile::PrecisionProfile;
 use crate::e::calibration_record::CalibrationRecord;
 use crate::e::calibration_store::CalibrationStore;
+use crate::b::persist_error::PersistError::NotFound;
+use log::warn;
+use std::collections::HashSet;
+use std::iter::once;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum CalibrationStatus {
     Cached,
@@ -56,9 +60,9 @@ impl ResourceCalibration {
                     }
                 }
             }
-            Err(PersistError::NotFound) => {}
+            Err(NotFound) => {}
             Err(error) => {
-                log::warn!(
+                warn!(
                     "{} calibration cannot be read: {error}", fingerprint.subengine
                 )
             }
@@ -118,7 +122,7 @@ fn filter_profiles(
     record: &mut CalibrationRecord,
     supports: fn(&PrecisionProfile) -> bool,
 ) {
-    let mut seen = std::collections::HashSet::new();
+    let mut seen = HashSet::new();
     record
         .profiles
         .retain(|profile| supports(profile) && seen.insert(profile.config.clone()));
@@ -127,7 +131,7 @@ pub(crate) fn model_revision(model: &ModelDescriptor) -> Result<String, String> 
     model
         .weight_paths
         .iter()
-        .chain(std::iter::once(&model.config_path))
+        .chain(once(&model.config_path))
         .map(|path| {
             let meta = path
                 .metadata()

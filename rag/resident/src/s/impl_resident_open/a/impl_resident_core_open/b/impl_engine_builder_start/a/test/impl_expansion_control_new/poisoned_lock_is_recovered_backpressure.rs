@@ -11,14 +11,16 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::thread;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
+use std::thread::spawn;
 
 #[test]
 fn poisoned_lock_is_recoveredBackpressure() {
     let control = Arc::new(ExpansionControl::new());
-    let kind = ResourceKind::Tokenizer;
+    let kind = Tokenizer;
     control.report_iteration(kind, &idleBackpressure(vec![notice(kind, "a")]));
     let poisoner = Arc::clone(&control);
-    let _ = thread::spawn(move || {
+    let _ = spawn(move || {
             let _guard = poisoner.state.lock().unwrap();
             panic!("poison");
         })

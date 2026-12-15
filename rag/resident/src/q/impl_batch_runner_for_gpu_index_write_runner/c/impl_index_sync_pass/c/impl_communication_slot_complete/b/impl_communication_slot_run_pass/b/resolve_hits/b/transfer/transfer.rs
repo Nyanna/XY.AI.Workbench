@@ -18,6 +18,7 @@ use std::option::Option::Some;
 use std::option::Option;
 use std::result::Result::Err;
 use std::vec::Vec;
+use crate::b::hit_resolve_error::HitResolveError::StaleGeneration;
 
 /// Carries hits of a run on manifest generation `hit_generation` over to `current`.
 pub(crate) fn transfer(
@@ -49,7 +50,7 @@ pub(crate) fn transfer_one(
     let (entry, binding) = resolve_with_binding(current, dir, generation, slot)
         .or_else(|_| match previous {
             Some(prev) => resolve_with_binding(prev, dir, generation, slot),
-            None => Err(HitResolveError::StaleGeneration),
+            None => Err(StaleGeneration),
         })
         .ok()?;
     if binding.states.is_valid(slot)

@@ -34,6 +34,12 @@ use std::sync::atomic::Ordering;
 use std::time::Duration;
 use std::time::Instant;
 use std::vec::Vec;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::e::init_request::InitRequest::Started;
+use std::sync::atomic::Ordering::SeqCst;
 
 pub(crate) fn buildLane(
     limit: BatchLimit,
@@ -46,7 +52,7 @@ pub(crate) fn buildLane(
     let topology = NotificationTopology::new(
         1,
         Arc::new(move || {
-            w.fetch_add(1, Ordering::SeqCst);
+            w.fetch_add(1, SeqCst);
         }),
     );
     let notifier = topology.notifier(0).unwrap();
@@ -62,8 +68,8 @@ pub(crate) fn buildLane(
         completion: completion.clone(),
         limit,
         notifier,
-        kind: ResourceKind::Encoder,
-        device: if with_completion { DeviceHandle::Gpu(0) } else { DeviceHandle::Cpu },
+        kind: Encoder,
+        device: if with_completion { Gpu(0) } else { Cpu },
     };
     let res = ResLane::new(cfg, lanes, runner.clone()).unwrap();
     let config = LifecycleConfig::new(
@@ -76,12 +82,12 @@ pub(crate) fn buildLane(
     registry
         .register(
             "lanes".to_string(),
-            MemoryClass::Ram,
+            Ram,
             Arc::new(OnceLoaderLane(Mutex::new(Some(res)))),
         )
         .unwrap();
     let now = Instant::now();
-    let InitRequest::Started(ticket) = registry.request_init("lanes", 1, now) else {
+    let Started(ticket) = registry.request_init("lanes", 1, now) else {
         panic!("load not started");
     };
     ticket.run(now).unwrap();

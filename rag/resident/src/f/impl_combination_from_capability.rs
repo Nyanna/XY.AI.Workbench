@@ -8,6 +8,7 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::c::combination_error::CombinationError::NotSingleValued;
 
 impl Combination {
     /// Every axis must carry exactly one value; `seq_lens` stays empty.
@@ -18,7 +19,7 @@ impl Combination {
             let single = match set.values(axis).and_then(|v| v.iter().next()) {
                 Some(v) if count == 1 => v,
                 _ => {
-                    return Err(CombinationError::NotSingleValued { axis: axis.clone(), count });
+                    return Err(NotSingleValued { axis: axis.clone(), count });
                 }
             };
             combo.set(axis.clone(), single.clone())?;

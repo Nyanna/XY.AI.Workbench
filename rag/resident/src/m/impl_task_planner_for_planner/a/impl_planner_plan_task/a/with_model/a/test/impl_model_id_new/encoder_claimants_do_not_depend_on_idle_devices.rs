@@ -11,26 +11,36 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::run_embedding::run_embedding;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::embedding_mode::EmbeddingMode::Query;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::execution_environment::ExecutionEnvironment::CpuOnly;
+use crate::a::operation_kind::OperationKind::Embedding;
+use crate::a::operation_kind::OperationKind::IndexWrite;
+use crate::a::operation_kind::OperationKind::L2Normalization;
+use crate::a::operation_kind::OperationKind::Pooling;
+use crate::a::operation_kind::OperationKind::Tokenization;
 
 #[test]
 fn encoder_claimants_do_not_depend_on_idle_devices() {
-    let spec = embedding(EmbeddingMode::Query, Some("idx"));
+    let spec = embedding(Query, Some("idx"));
     let cases = [
         None,
         Some(idleExpander(&[])),
-        Some(idleExpander(&[DeviceKind::Gpu])),
-        Some(idleExpander(&[DeviceKind::Cpu])),
-        Some(idleExpander(&[DeviceKind::Cpu, DeviceKind::Gpu])),
+        Some(idleExpander(&[Gpu])),
+        Some(idleExpander(&[Cpu])),
+        Some(idleExpander(&[Cpu, Gpu])),
     ];
     for notification in cases {
         let ops = run_embedding(&spec, notification.as_ref());
         for op in &ops {
             let expected = match op.kind() {
-                OperationKind::Embedding
-                | OperationKind::Pooling
-                | OperationKind::L2Normalization
-                | OperationKind::IndexWrite => ExecutionEnvironment::Any,
-                OperationKind::Tokenization => ExecutionEnvironment::CpuOnly,
+                Embedding
+                | Pooling
+                | L2Normalization
+                | IndexWrite => Any,
+                Tokenization => CpuOnly,
                 _ => unreachable!(),
             };
             assert_eq!(op.resource().environment(), expected);

@@ -1,3 +1,5 @@
+use xy_ai_rag::DeviceSelection::Dual;
+
 #[path = "turn_on_support/test_tree.rs"]
 mod test_tree;
 
@@ -27,7 +29,7 @@ fn dual_indexes_and_searches_a_small_corpus() {
             write(&root, path, text);
         }
 
-        let config = config(&scratch.join("index"), DeviceSelection::Dual);
+        let config = config(&scratch.join("index"), Dual);
         let resident = Resident::open(config).expect("open dual resident");
         let report = resident.index_tree("docs", &root).expect("index corpus");
         assert_eq!(report.files_seen, documents.len(), "{report:?}");

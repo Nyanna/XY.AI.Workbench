@@ -5,11 +5,12 @@ use crate::g::table_swap::TableSwap;
 use crate::a::lock::lock;
 use std::ops::DerefMut;
 use std::ops::FnOnce;
+use std::mem::take;
 
 impl TablePublisher {
     pub(crate) fn run_gap(&self) -> GapReportConsistency {
         let _gap = lock(&self.gap_lock);
-        let drained = std::mem::take(&mut *lock(&self.pending));
+        let drained = take(&mut *lock(&self.pending));
         let mappings_applied = drained.len();
         for (epoch, mapping) in drained {
             mapping(epoch);

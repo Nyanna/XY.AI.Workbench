@@ -1,3 +1,9 @@
+use xy_ai_rag::DeviceSelection::GpuOnly;
+use xy_ai_rag::OpClass::Embedding;
+use xy_ai_rag::OpClass::L2Normalization;
+use xy_ai_rag::OpClass::Pooling;
+use xy_ai_rag::OpClass::Similarity;
+
 #[path = "turn_on_support/test_tree.rs"]
 mod test_tree;
 
@@ -20,7 +26,7 @@ fn gpu_indexes_and_searches_without_cpu_fallback() {
             "Tomaten im Garten pflanzen und gießen.\n",
         );
 
-        let config = config(&scratch.join("index"), DeviceSelection::GpuOnly);
+        let config = config(&scratch.join("index"), GpuOnly);
         let resident = Resident::open(config).expect("open GPU resident");
         let report = resident
             .index_tree("docs", &root)
@@ -54,10 +60,10 @@ fn assert_gpu_stats(stats: &DeviceStats) {
             .sum::<u64>()
     };
     for op in [
-        OpClass::Embedding,
-        OpClass::Pooling,
-        OpClass::L2Normalization,
-        OpClass::Similarity,
+        Embedding,
+        Pooling,
+        L2Normalization,
+        Similarity,
     ] {
         assert!(
             count(DeviceClass::Gpu(0), op) > 0,

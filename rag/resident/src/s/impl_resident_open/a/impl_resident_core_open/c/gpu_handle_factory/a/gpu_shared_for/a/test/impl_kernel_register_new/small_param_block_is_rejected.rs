@@ -16,11 +16,13 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use std::boxed::Box;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::lane_kind::LaneKind::Query;
 
 #[test]
 fn small_param_block_is_rejected() {
     let f = fixtureGpu::<8>();
-    let mut cfg = LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0));
+    let mut cfg = LaneConfig::preset(Query, Gpu(0));
     cfg.param_block_size = 64;
     let mut lane = Lane::new(cfg, Some(Box::new(MockStreamGpu)));
     invalidGpu(f.kernels.dense_dot(&mut lane, DType::F32, &params(0, 1), 0));

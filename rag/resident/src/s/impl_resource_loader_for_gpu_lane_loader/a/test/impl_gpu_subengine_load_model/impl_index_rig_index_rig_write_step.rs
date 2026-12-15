@@ -21,6 +21,7 @@ use std::convert::Into;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::vec::Vec;
+use crate::a::operation_kind::OperationKind::IndexWrite;
 
 impl IndexRigIndexRig {
     /// IndexWrite step of task `id` for `entries`, with its write plan registered.
@@ -36,7 +37,7 @@ impl IndexRigIndexRig {
         };
         let texts: Vec<&str> = entries.iter().map(|_| "text").collect();
         let data = embed_task(&texts, Some(request.clone()));
-        let (step, task) = single_step(&data, id, OperationKind::IndexWrite, input);
+        let (step, task) = single_step(&data, id, IndexWrite, input);
         self.plans.insert(id, &task, request);
         (step, task)
     }

@@ -22,6 +22,7 @@ use std::result::Result::Err;
 use std::result::Result;
 use std::string::ToString;
 use std::vec::Vec;
+use crate::b::index_error::IndexError::Backend;
 
 impl Index for MockIndexIndex {
     fn access_methods(&self) -> &[AccessMethod] {
@@ -38,7 +39,7 @@ impl Index for MockIndexIndex {
     }
 
     fn delete(&self, _id: EntryId) -> Result<Option<Stamp>, IndexError> {
-        Err(IndexError::Backend("read only".to_string()))
+        Err(Backend("read only".to_string()))
     }
 
     fn dtype(&self) -> DType {
@@ -78,6 +79,6 @@ impl Index for MockIndexIndex {
         _id: EntryId,
         _payload: PayloadRef<'_>,
     ) -> Result<Stamp, IndexError> {
-        Err(IndexError::Backend("read only".to_string()))
+        Err(Backend("read only".to_string()))
     }
 }

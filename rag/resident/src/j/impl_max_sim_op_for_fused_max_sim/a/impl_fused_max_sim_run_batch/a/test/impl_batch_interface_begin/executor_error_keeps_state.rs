@@ -19,12 +19,13 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
 use std::sync::Arc;
+use crate::b::batch_mode::BatchMode::Normal;
 
 #[test]
 fn executor_error_keeps_state() {
     let exec = scriptedKernel(4, vec![Err("boom".to_string())]);
     let bi = BatchInterface::new(Arc::clone(&exec));
-    let id = bi.begin(specKernel(2), BatchMode::Normal).unwrap();
+    let id = bi.begin(specKernel(2), Normal).unwrap();
     let r = regionKernel(0, 16);
     bi.assign_ranges(id, &[r]).unwrap();
     let event = bi.event(id).unwrap();

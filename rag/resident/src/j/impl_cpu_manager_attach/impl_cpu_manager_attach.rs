@@ -19,13 +19,14 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use crate::c::cpu_error::CpuError::AlreadyAttached;
 
 impl CpuManager {
     /// Builds the slot, the lazy index and the residency. Opens and loads nothing.
     pub(crate) fn attach(&self, spec: CpuIndexSpec) -> Result<(), CpuError> {
         let mut attached = lock(&self.attached);
         if attached.contains_key(&spec.index) {
-            return Err(CpuError::AlreadyAttached(spec.index));
+            return Err(AlreadyAttached(spec.index));
         }
         let slot: IndexSlot = IndexSlot::default();
         let advice = Arc::new(AdviceSlot::default());

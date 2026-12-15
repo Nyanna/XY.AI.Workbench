@@ -35,18 +35,20 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::clone::Clone;
 use std::option::Option::None;
 use std::sync::Arc;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::task_kind_tag::TaskKindTag::Embedding;
 
 #[test]
 fn queue_capabilities_must_satisfy_the_requirements() {
     let log = new_logPlanner();
     let [cpu, _, shared] = trioPlanner(&log);
     let gpu = Arc::new(
-        MockEngine::new("gpu", QueueKind::Gpu, &[ResourceKind::Encoder], &log)
-            .with_caps(QueueKind::Gpu, CapabilitySet::new().with("operands", "fp16")),
+        MockEngine::new("gpu", Gpu, &[Encoder], &log)
+            .with_caps(Gpu, CapabilitySet::new().with("operands", "fp16")),
     );
     let values = ChainBuilder::new(None);
     let planner = builder(&[cpu.clone(), gpu.clone(), shared.clone()], &values)
-        .expander(E5_SMALL_MODEL_ID, TaskKindTag::Embedding, Arc::new(RequireExpander))
+        .expander(E5_SMALL_MODEL_ID, Embedding, Arc::new(RequireExpander))
         .build();
     planner.start().unwrap();
     let op = one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", None))));
@@ -54,7 +56,7 @@ fn queue_capabilities_must_satisfy_the_requirements() {
     let log = new_logPlanner();
     let engines = trioPlanner(&log);
     let planner = builder(&engines, &values)
-        .expander(E5_SMALL_MODEL_ID, TaskKindTag::Embedding, Arc::new(RequireExpander))
+        .expander(E5_SMALL_MODEL_ID, Embedding, Arc::new(RequireExpander))
         .build();
     planner.start().unwrap();
     assert_eq!(

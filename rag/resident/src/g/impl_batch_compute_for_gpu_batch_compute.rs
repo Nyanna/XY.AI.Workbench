@@ -13,10 +13,11 @@ use std::panic::catch_unwind;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::a::device_kind::DeviceKind::Gpu;
 
 impl BatchCompute for GpuBatchCompute {
     fn kind(&self) -> DeviceKind {
-            DeviceKind::Gpu
+            Gpu
         }
 
     fn run(

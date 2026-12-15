@@ -7,6 +7,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_regi
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::a::impl_encoder_new::a::impl_projection_input_dim::tests::spec_projection::specProjection;
 use std::convert::Into;
 use std::string::ToString;
+use crate::a::projection_error::ProjectionError::IncompatibleDType;
 
 #[test]
 fn unsupported_weight_dtype() {
@@ -19,7 +20,7 @@ fn unsupported_weight_dtype() {
             dtype : dtype.into() }
         );
     }
-    let err = ProjectionError::IncompatibleDType {
+    let err = IncompatibleDType {
         tensor: "t".into(),
         dtype: "I64".into(),
     };

@@ -13,6 +13,8 @@ use std::result::Result::Ok;
 use std::sync::Arc;
 use std::thread;
 use std::vec::Vec;
+use crate::c::table_swap_error::TableSwapError::StaleMapping;
+use std::thread::spawn;
 
 #[test]
 fn parallel_publish_has_one_winner_per_epoch() {
@@ -20,14 +22,14 @@ fn parallel_publish_has_one_winner_per_epoch() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let f = Arc::clone(&f);
-            thread::spawn(move || {
+            spawn(move || {
                 let mut wins = 0u64;
                 for _ in 0..25 {
                     let mut table = f.swap.next_table();
                     table.add(segTable(table.epoch()));
                     match f.swap.publish(table) {
                         Ok(_) => wins += 1,
-                        Err(TableSwapError::StaleMapping { .. }) => {}
+                        Err(StaleMapping { .. }) => {}
                         Err(e) => panic!("unexpected error: {e}"),
                     }
                 }

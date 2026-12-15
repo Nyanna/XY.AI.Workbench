@@ -10,8 +10,8 @@ use std::option::Option;
 /// Capability value name of the type; `None` for types that are never compute types.
 pub(crate) fn dtype_value(dtype: DType) -> Option<ValueCapability> {
     match dtype {
-        DType::F32 => Some(crate::c::fp32::fp32()),
-        DType::F16 => Some(crate::c::fp16::fp16()),
+        DType::F32 => Some(fp32()),
+        DType::F16 => Some(fp16()),
         _ => None,
     }
 }

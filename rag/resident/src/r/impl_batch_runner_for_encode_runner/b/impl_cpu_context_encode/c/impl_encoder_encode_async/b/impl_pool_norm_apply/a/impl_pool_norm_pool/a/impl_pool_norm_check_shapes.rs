@@ -3,6 +3,8 @@ use crate::a::pool_norm_error::PoolNormError;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::a::pool_norm_error::PoolNormError::ShapeMismatch;
+use crate::a::pool_norm_error::PoolNormError::ZeroDimension;
 
 impl PoolNorm {
     pub(crate) fn check_shapes(
@@ -13,25 +15,25 @@ impl PoolNorm {
         seq: usize,
     ) -> Result<(), PoolNormError> {
         if self.dim == 0 {
-            return Err(PoolNormError::ZeroDimension);
+            return Err(ZeroDimension);
         }
         let tokens = batch
             .checked_mul(seq)
             .ok_or_else(|| {
-                PoolNormError::ShapeMismatch(
+                ShapeMismatch(
                     format!("batch {batch} * seq {seq} overflows"),
                 )
             })?;
         let expected = tokens
             .checked_mul(self.dim)
             .ok_or_else(|| {
-                PoolNormError::ShapeMismatch(
+                ShapeMismatch(
                     format!("batch*seq {tokens} * dim {} overflows", self.dim),
                 )
             })?;
         if hidden.len() != expected {
             return Err(
-                PoolNormError::ShapeMismatch(
+                ShapeMismatch(
                     format!(
                         "hidden length {} != batch*seq*dim {}", hidden.len(), expected
                     ),
@@ -40,7 +42,7 @@ impl PoolNorm {
         }
         if mask.len() != tokens {
             return Err(
-                PoolNormError::ShapeMismatch(
+                ShapeMismatch(
                     format!("mask length {} != batch*seq {}", mask.len(), tokens),
                 ),
             );

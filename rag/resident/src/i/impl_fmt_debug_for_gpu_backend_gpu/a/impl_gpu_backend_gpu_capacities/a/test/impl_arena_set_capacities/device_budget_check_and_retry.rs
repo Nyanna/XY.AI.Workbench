@@ -8,6 +8,7 @@ use crate::i::impl_fmt_debug_for_gpu_backend_gpu::a::impl_gpu_backend_gpu_capaci
 use crate::i::impl_fmt_debug_for_gpu_backend_gpu::a::impl_gpu_backend_gpu_capacities::a::impl_arena_set_capacities::tests::caps_arenas::capsArenas;
 use std::option::Option::None;
 use std::result::Result::Err;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 
 #[test]
 fn device_budget_check_and_retry() {
@@ -18,7 +19,7 @@ fn device_budget_check_and_retry() {
         requested : 100, usable : 60 })
     );
     assert_eq!(set.get(ArenaKind::IndexSegments), None);
-    set.set_capacity(ArenaKind::IndexSegments, 60);
-    let a = set.ensure(ArenaKind::IndexSegments, &b).unwrap();
+    set.set_capacity(IndexSegments, 60);
+    let a = set.ensure(IndexSegments, &b).unwrap();
     assert_eq!(a.capacity, 60);
 }

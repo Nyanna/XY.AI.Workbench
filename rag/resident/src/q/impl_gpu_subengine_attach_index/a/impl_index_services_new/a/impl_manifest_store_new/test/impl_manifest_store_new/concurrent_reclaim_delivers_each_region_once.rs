@@ -10,6 +10,7 @@ use std::iter::Iterator;
 use std::sync::Arc;
 use std::thread;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_reclaim_delivers_each_region_once() {
@@ -21,7 +22,7 @@ fn concurrent_reclaim_delivers_each_region_once() {
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let s = Arc::clone(&s);
-            thread::spawn(move || s.reclaim())
+            spawn(move || s.reclaim())
         })
         .collect();
     let mut all: Vec<RegionHandle> = handles

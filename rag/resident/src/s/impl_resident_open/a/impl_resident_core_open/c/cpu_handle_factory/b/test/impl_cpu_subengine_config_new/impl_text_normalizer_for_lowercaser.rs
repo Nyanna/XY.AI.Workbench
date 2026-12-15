@@ -8,13 +8,14 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
+use std::borrow::Cow::Owned;
 
 impl TextNormalizer for Lowercaser {
     fn normalize<'a>(&self, text: &'a str) -> Result<Cow<'a, str>, NormalizeError> {
         if text.contains("fail") {
             return Err(NormalizeError("rejected".to_string()));
         }
-        Ok(Cow::Owned(text.to_lowercase()))
+        Ok(Owned(text.to_lowercase()))
     }
 
     fn performed_steps(&self) -> NormalizationParams {

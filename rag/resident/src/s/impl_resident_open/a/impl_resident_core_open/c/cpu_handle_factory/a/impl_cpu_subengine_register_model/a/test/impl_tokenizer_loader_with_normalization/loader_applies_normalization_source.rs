@@ -11,11 +11,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_fact
 use std::result::Result::Ok;
 use std::string::ToString;
 use std::sync::Arc;
+use crate::a::unicode_form::UnicodeForm::None;
 
 #[test]
 fn loader_applies_normalization_source() {
     let n = ResolvedNormalization {
-        unicode_form: UnicodeForm::None,
+        unicode_form: None,
         lowercase: true,
         strip_accents: false,
     };

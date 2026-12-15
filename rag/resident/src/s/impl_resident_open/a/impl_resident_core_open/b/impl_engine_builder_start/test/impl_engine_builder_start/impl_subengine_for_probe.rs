@@ -18,11 +18,13 @@ use std::sync::PoisonError;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 use std::vec::Vec;
+use crate::a::resource_kind::ResourceKind::Index;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl Subengine for Probe {
     fn activate(&self) -> Result<(), String> {
         lock(&self.log).push(format!("{}:activate", self.name));
-        self.activations.fetch_add(1, Ordering::SeqCst);
+        self.activations.fetch_add(1, SeqCst);
         let mut blocked = lock(&self.blocked);
         while *blocked {
             let (next, timeout) = self
@@ -46,7 +48,7 @@ impl Subengine for Probe {
     }
 
     fn is_loaded(&self, kind: ResourceKind, _model: Option<&ModelId>) -> bool {
-        kind == ResourceKind::Index && self.loaded.load(Ordering::SeqCst)
+        kind == Index && self.loaded.load(SeqCst)
     }
 
     fn name(&self) -> String {

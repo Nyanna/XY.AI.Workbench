@@ -19,12 +19,13 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::time::Duration;
+use crate::b::batch_mode::BatchMode::Normal;
 
 #[test]
 fn normal_hits_flow() {
     let exec = scriptedKernel(4, vec![Ok(LaunchOutcome::Hits { hits: 9 })]);
     let bi = BatchInterface::new(Arc::clone(&exec));
-    let id = bi.begin(specKernel(3), BatchMode::Normal).unwrap();
+    let id = bi.begin(specKernel(3), Normal).unwrap();
     let (r1, r2) = (regionKernel(0, 16), regionKernel(16, 16));
     bi.assign_ranges(id, &[r1, r2]).unwrap();
     let event = bi.event(id).unwrap();

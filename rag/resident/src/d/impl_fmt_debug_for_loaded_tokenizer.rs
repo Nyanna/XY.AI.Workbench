@@ -2,9 +2,12 @@ use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::b::resolved_normalization::ResolvedNormalization;
 use crate::a::tokenizer_schema::TokenizerSchema;
 use std::fmt;
+use std::fmt::Debug;
+use std::fmt::Formatter;
+use std::fmt::Result;
 
-impl fmt::Debug for LoadedTokenizer {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Debug for LoadedTokenizer {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         f.debug_struct("LoadedTokenizer")
             .field("id", &self.id)
             .field("schema", &self.schema)

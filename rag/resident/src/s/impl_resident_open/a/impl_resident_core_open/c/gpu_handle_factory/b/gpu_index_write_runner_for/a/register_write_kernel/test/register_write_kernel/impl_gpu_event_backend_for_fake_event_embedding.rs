@@ -4,15 +4,16 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl GpuEventBackend for FakeEventEmbedding {
     fn query(&self) -> Result<bool, String> {
-        Ok(self.ready.load(Ordering::SeqCst))
+        Ok(self.ready.load(SeqCst))
     }
 
     fn synchronize(&self) -> Result<(), String> {
-        self.syncs.fetch_add(1, Ordering::SeqCst);
-        self.ready.store(true, Ordering::SeqCst);
+        self.syncs.fetch_add(1, SeqCst);
+        self.ready.store(true, SeqCst);
         Ok(())
     }
 }

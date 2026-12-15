@@ -18,6 +18,9 @@ use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use tracing::debug;
+use crate::a::flight_role::FlightRole::Joiner;
+use crate::a::flight_role::FlightRole::Starter;
+use std::sync::atomic::Ordering::Relaxed;
 
 impl<K: Eq + Hash + Clone + Debug, V, E> SingleFlight<K, V, E> {
     /// Joins the running flight for `key`, or registers a new one and calls `start` once.
@@ -30,14 +33,14 @@ impl<K: Eq + Hash + Clone + Debug, V, E> SingleFlight<K, V, E> {
             let mut flights = lock(&self.shared.flights);
             if let Some(entry) = flights.get(&key) {
                 let flight = FlightLoad {
-                    role: FlightRole::Joiner,
+                    role: Joiner,
                     task: entry.task.clone(),
                 };
                 drop(flights);
-                tracing::debug!(key = ? key, "single_flight joiner");
+                debug!(key = ? key, "single_flight joiner");
                 return flight;
             }
-            let id = self.shared.next_id.fetch_add(1, Ordering::Relaxed);
+            let id = self.shared.next_id.fetch_add(1, Relaxed);
             let task = Task::new((), TaskParams::default());
             flights
                 .insert(
@@ -55,7 +58,7 @@ impl<K: Eq + Hash + Clone + Debug, V, E> SingleFlight<K, V, E> {
             };
             (
                 FlightLoad {
-                    role: FlightRole::Starter,
+                    role: Starter,
                     task,
                 },
                 completer,

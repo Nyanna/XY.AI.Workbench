@@ -1,3 +1,4 @@
 use crate::a::encoding_error::EncodingError;
+use std::error::Error;
 
-impl std::error::Error for EncodingError {}
+impl Error for EncodingError {}

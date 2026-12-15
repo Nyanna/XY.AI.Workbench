@@ -20,6 +20,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::vec::Vec;
+use crate::d::scope::Scope::All;
 
 /// Every stored vector of the store, decoded to f32; only `Scope::All` is supported.
 impl CandidateSource for IndexStore {
@@ -33,7 +34,7 @@ impl CandidateSource for IndexStore {
         if *index != self.id {
             return Err(SourceErrorSimilarity(format!("index {index} is not index {}", self.id)));
         }
-        if *scope != Scope::All {
+        if *scope != All {
             return Err(SourceErrorSimilarity(format!("scope {scope:?} is not supported")));
         }
         let store = self.index();

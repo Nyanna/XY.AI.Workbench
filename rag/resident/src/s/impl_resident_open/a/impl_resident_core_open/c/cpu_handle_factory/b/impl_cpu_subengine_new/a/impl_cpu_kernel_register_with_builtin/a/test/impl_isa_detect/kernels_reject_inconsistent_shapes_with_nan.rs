@@ -4,11 +4,12 @@ use crate::a::isa::Isa;
 use crate::a::metric::Metric;
 use std::iter::Iterator;
 use std::ops::Index;
+use crate::a::metric::Metric::Dot;
 
 #[test]
 fn kernels_reject_inconsistent_shapes_with_nan() {
     let k = BuiltinKernel {
-        metric: Metric::Dot,
+        metric: Dot,
         isa: Isa::detect(),
     };
     let mut out = vec![0.0; 2];

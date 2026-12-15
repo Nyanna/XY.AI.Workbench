@@ -6,11 +6,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_regi
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::impl_built_encoder_into_encoder::tests::with_projection::with_projection;
 use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::clone::Clone;
+use crate::a::device_kind::DeviceKind::Cpu;
 
 #[test]
 fn build_does_not_modify_the_descriptor() {
     let fx = with_projection();
     let before = fx.desc.clone();
-    let _ = build_encoder(&fx.desc, DeviceClass::Cpu).unwrap();
+    let _ = build_encoder(&fx.desc, Cpu).unwrap();
     assert_eq!(fx.desc, before);
 }

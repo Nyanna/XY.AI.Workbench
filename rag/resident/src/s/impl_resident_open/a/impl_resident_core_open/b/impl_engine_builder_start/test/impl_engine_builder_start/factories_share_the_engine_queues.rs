@@ -23,6 +23,10 @@ use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn factories_share_the_engine_queues() {
@@ -31,7 +35,7 @@ fn factories_share_the_engine_queues() {
     let sink = Arc::clone(&seen);
     let log = new_logEngine();
     let probe = Arc::new(
-        Probe::new("cpu", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log),
+        Probe::new("cpu", Cpu, &[Tokenizer], &log),
     );
     let engine = baseEngine(&late)
         .subengine_with(
@@ -39,13 +43,13 @@ fn factories_share_the_engine_queues() {
             Box::new(move |wiring| {
                 lock(&sink)
                     .push((
-                        wiring.ops_queue(QueueKind::Cpu),
-                        wiring.ops_queue(QueueKind::Cpu),
+                        wiring.ops_queue(Cpu),
+                        wiring.ops_queue(Cpu),
                     ));
                 lock(&sink)
                     .push((
-                        wiring.ops_queue(QueueKind::Gpu),
-                        wiring.ops_queue(QueueKind::Shared),
+                        wiring.ops_queue(Gpu),
+                        wiring.ops_queue(Shared),
                     ));
                 Ok(probe as Arc<dyn Subengine>)
             }),

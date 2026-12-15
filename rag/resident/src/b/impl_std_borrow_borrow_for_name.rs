@@ -1,6 +1,7 @@
 use crate::a::name::Name;
+use std::borrow::Borrow;
 
-impl std::borrow::Borrow<str> for Name {
+impl Borrow<str> for Name {
     fn borrow(&self) -> &str {
         &self.0
     }

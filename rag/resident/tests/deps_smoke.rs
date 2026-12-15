@@ -10,19 +10,25 @@ use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
 use parquet::arrow::ArrowWriter;
 use tokenizers::models::wordlevel::WordLevel;
 use tokenizers::Tokenizer;
+use arrow::datatypes::DataType::Float16;
+use std::env::temp_dir;
+use std::fs::create_dir_all;
+use std::fs::remove_file;
+use std::fs::write;
+use std::path::PathBuf;
 
 const DIM: i32 = 4;
 
-fn scratch(name: &str) -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("xyrag-deps-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
+fn scratch(name: &str) -> PathBuf {
+    let dir = temp_dir().join(format!("xyrag-deps-{}", std::process::id()));
+    create_dir_all(&dir).unwrap();
     dir.join(name)
 }
 
 #[test]
 fn parquet_f16_fixed_size_list_round_trips_bit_exact() {
     let values: Vec<f16> = (0..12).map(|i| f16::from_f32(i as f32 * 0.37 - 1.5)).collect();
-    let item = Arc::new(Field::new("item", DataType::Float16, false));
+    let item = Arc::new(Field::new("item", Float16, false));
     let col = FixedSizeListArray::new(item.clone(), DIM, Arc::new(Float16Array::from(values.clone())), None);
     let schema = Arc::new(Schema::new(vec![Field::new("emb", DataType::FixedSizeList(item, DIM), false)]));
     let batch = RecordBatch::try_new(schema.clone(), vec![Arc::new(col)]).unwrap();
@@ -44,7 +50,7 @@ fn parquet_f16_fixed_size_list_round_trips_bit_exact() {
         let flat = list.values().as_any().downcast_ref::<Float16Array>().unwrap();
         back.extend(flat.values().iter().copied());
     }
-    let _ = std::fs::remove_file(&path);
+    let _ = remove_file(&path);
     assert_eq!(back.len(), values.len());
     for (a, b) in values.iter().zip(&back) {
         assert_eq!(a.to_bits(), b.to_bits());
@@ -58,9 +64,9 @@ fn tokenizer_loads_from_serialized_json() {
     let json = Tokenizer::new(model).to_string(false).unwrap();
 
     let path = scratch("tokenizer.json");
-    std::fs::write(&path, json).unwrap();
+    write(&path, json).unwrap();
     let tok = Tokenizer::from_file(&path).unwrap();
-    let _ = std::fs::remove_file(&path);
+    let _ = remove_file(&path);
 
     let enc = tok.encode("hello", false).unwrap();
     assert_eq!(enc.get_ids(), &[1]);

@@ -4,6 +4,8 @@ use crate::a::notifier_queue::NotifierQueue;
 use crate::d::queue::Queue;
 use std::marker::Send;
 use std::marker::Sync;
+use crate::a::channel::Channel::Available;
+use crate::a::channel::Channel::Completed;
 
 impl<M, P, R, E> Queue<M, P, R, E>
 where
@@ -13,8 +15,8 @@ where
     E: Send + 'static, {
     pub(crate) fn notifier(&self, ch: Channel) -> &NotifierQueue {
         match ch {
-            Channel::Available => &self.channels.available,
-            Channel::Completed => &self.channels.completed,
+            Available => &self.channels.available,
+            Completed => &self.channels.completed,
         }
     }
 }

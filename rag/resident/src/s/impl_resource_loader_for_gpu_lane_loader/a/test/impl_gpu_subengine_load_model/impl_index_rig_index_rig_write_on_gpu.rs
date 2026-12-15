@@ -25,6 +25,8 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::clone::Clone;
 use std::option::Option::None;
 use std::result::Result::Ok;
+use crate::f::step_output::StepOutput::Device;
+use crate::g::chain_input::ChainInput::Data;
 
 impl IndexRigIndexRig {
     /// Runs an IndexWrite of `rows` (workspace rows) for `entries` to completion.
@@ -39,7 +41,7 @@ impl IndexRigIndexRig {
             .write_step(
                 id,
                 entries,
-                ChainInput::Data(StepOutput::Device(input.clone())),
+                Data(Device(input.clone())),
             );
         let (_backend, mut lane) = gpu_laneGpuLane();
         let mut batch = exec_batch(vec![step], None);

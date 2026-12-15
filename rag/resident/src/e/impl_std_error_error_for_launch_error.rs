@@ -1,3 +1,4 @@
 use crate::d::launch_error::LaunchError;
+use std::error::Error;
 
-impl std::error::Error for LaunchError {}
+impl Error for LaunchError {}

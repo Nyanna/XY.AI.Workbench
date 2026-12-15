@@ -8,6 +8,7 @@ use std::ptr;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::ptr::copy_nonoverlapping;
 
 impl RegionBackend for HostRegion {
     fn len(&self) -> usize {
@@ -23,7 +24,7 @@ impl RegionBackend for HostRegion {
         }
         let _guard = lock(&self.access);
         unsafe {
-            ptr::copy_nonoverlapping(
+            copy_nonoverlapping(
                 base.as_ptr().add(offset),
                 dst.as_mut_ptr(),
                 dst.len(),
@@ -41,7 +42,7 @@ impl RegionBackend for HostRegion {
         }
         let _guard = lock(&self.access);
         unsafe {
-            ptr::copy_nonoverlapping(src.as_ptr(), base.as_ptr().add(offset), src.len())
+            copy_nonoverlapping(src.as_ptr(), base.as_ptr().add(offset), src.len())
         };
         Ok(())
     }

@@ -10,6 +10,8 @@ use std::cmp::Ord;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::c::table_swap_error::TableSwapError::EpochAhead;
+use crate::c::table_swap_error::TableSwapError::UnknownReader;
 
 impl TableSwap {
     /// Raises the reported epoch to `max(old, epoch)`; smaller values are ignored.
@@ -23,9 +25,9 @@ impl TableSwap {
         let reader = tracker
             .readers
             .get_mut(&id)
-            .ok_or(TableSwapError::UnknownReader(id))?;
+            .ok_or(UnknownReader(id))?;
         if epoch > state.epoch {
-            return Err(TableSwapError::EpochAhead {
+            return Err(EpochAhead {
                 reported: epoch,
                 published: state.epoch,
             });

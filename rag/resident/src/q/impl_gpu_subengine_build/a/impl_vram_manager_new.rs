@@ -7,6 +7,7 @@ use std::cmp::Ord;
 use std::sync::Arc;
 use std::sync::Condvar;
 use std::sync::Mutex;
+use crate::i::phase_vram::PhaseVram::Idle;
 
 impl VramManager {
     pub(crate) fn new(
@@ -20,7 +21,7 @@ impl VramManager {
             capacities: cfg.arenas,
             headroom: cfg.headroom,
             generations: cfg.generations.max(1),
-            phase: Mutex::new(PhaseVram::Idle),
+            phase: Mutex::new(Idle),
             changed: Condvar::new(),
         })
     }

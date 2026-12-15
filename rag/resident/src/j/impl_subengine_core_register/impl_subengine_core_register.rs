@@ -17,6 +17,8 @@ use crate::i::subengine_core::SubengineCore;
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::option::Option;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::queue_kind::QueueKind::Shared;
 
 impl SubengineCore {
     /// Registers one resource in every queue it is compatible with. Needs the state lock.
@@ -30,7 +32,7 @@ impl SubengineCore {
         if !self.cfg.offers.contains(&kind) {
             return;
         }
-        let mut req = ResourceRequirements::new(kind, ExecutionEnvironment::Any);
+        let mut req = ResourceRequirements::new(kind, Any);
         if let Some(m) = model {
             req = req.with_model(m.clone());
         }
@@ -39,7 +41,7 @@ impl SubengineCore {
         }
         let mut targets = vec![(self.cfg.own_queue, & self.cfg.own_capabilities)];
         if !self.cfg.shared_capabilities.is_empty() {
-            targets.push((QueueKind::Shared, &self.cfg.shared_capabilities));
+            targets.push((Shared, &self.cfg.shared_capabilities));
         }
         for (queue, caps) in targets {
             if req.is_satisfied_by(self.cfg.device.kind(), caps) {

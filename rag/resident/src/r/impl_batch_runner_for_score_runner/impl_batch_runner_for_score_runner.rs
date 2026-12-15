@@ -24,6 +24,10 @@ use std::result::Result;
 use crate::r::impl_batch_runner_for_score_runner::a::similarity_step::similarity_step::similarity_step_with;
 use std::sync::Arc;
 use crate::n::cpu_scoring_calibration::CpuScoringCalibration;
+use crate::a::launch::Launch::Finished;
+use crate::a::operation_kind::OperationKind::TopK;
+use log::warn;
+use std::mem::take;
 impl BatchRunner<ResidentStep> for ScoreRunner {
     fn collect(
         &self,
@@ -42,7 +46,7 @@ pub(crate) struct CalibratedScoreRunner {
 impl BatchRunner<ResidentStep> for CalibratedScoreRunner {
     fn activate(&self) -> Result<(), String> {
         if let Err(error) = self.calibration.activate() {
-            log::warn!("CPU scorer activation failed: {error}");
+            warn!("CPU scorer activation failed: {error}");
         }
         Ok(())
     }
@@ -61,15 +65,15 @@ fn run_scoring(
     batch: &mut ExecBatch<ResidentStep>,
     calibration: Option<&CpuScoringCalibration>,
 ) -> Launch {
-    let steps = std::mem::take(&mut batch.tasks);
+    let steps = take(&mut batch.tasks);
     runner
         .closer
         .run_each(
             steps,
             |step| match step.step.node.operation.kind() {
-                OperationKind::TopK => top_k_step(step),
+                TopK => top_k_step(step),
                 _ => similarity_step_with(&runner.store, step, calibration),
             },
         );
-    Launch::Finished
+    Finished
 }

@@ -16,11 +16,12 @@ use crate::a::slot_kernel::SlotKernel;
 use crate::a::slot_states::SlotStates;
 use std::option::Option::None;
 use std::sync::Arc;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 
 #[test]
 fn entry_range_at_arena_end() {
     let region = RegionHandle::new(
-        ArenaKind::IndexSegments,
+        IndexSegments,
         u64::MAX - SLOT_BYTESAddress,
         SLOT_BYTESAddress,
         Generation(0),

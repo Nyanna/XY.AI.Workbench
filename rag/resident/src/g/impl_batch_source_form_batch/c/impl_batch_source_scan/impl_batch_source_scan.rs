@@ -16,6 +16,7 @@ use std::marker::Sync;
 use std::ops::Fn;
 use std::option::Option::Some;
 use std::vec::Vec;
+use std::iter::once;
 
 impl<M, P> BatchSource<'_, M, P>
 where
@@ -28,7 +29,7 @@ where
         payloads: &mut Vec<P>,
         claims: &mut Vec<ClaimOf<M, P>>,
     ) {
-        for queue in std::iter::once(self.own).chain(self.shared) {
+        for queue in once(self.own).chain(self.shared) {
             while !state.is_full(self.limit) {
                 let claimed = queue
                     .take_where(|m| {

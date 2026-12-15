@@ -11,6 +11,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
+use crate::a::launch_outcome::LaunchOutcome::Hits;
 
 impl BatchExecutor for Arc<GateKernel> {
     fn launch(
@@ -27,6 +28,6 @@ impl BatchExecutor for Arc<GateKernel> {
         while !*released {
             released = self.release.1.wait(released).unwrap();
         }
-        Ok(LaunchOutcome::Hits { hits: 1 })
+        Ok(Hits { hits: 1 })
     }
 }

@@ -13,6 +13,7 @@ use std::ops::Fn;
 use std::result::Result::Err;
 use std::result::Result;
 use std::vec::Vec;
+use std::mem::size_of;
 
 impl GpuBatchCompute {
     pub(crate) fn exec(
@@ -48,7 +49,7 @@ impl GpuBatchCompute {
                 );
             }
             let bytes = out.to_host_bytes()?;
-            let size = std::mem::size_of::<f32>();
+            let size = size_of::<f32>();
             if bytes.len() % size != 0 || bytes.len() / size != rows * cols {
                 return Err(
                     backendBatch(

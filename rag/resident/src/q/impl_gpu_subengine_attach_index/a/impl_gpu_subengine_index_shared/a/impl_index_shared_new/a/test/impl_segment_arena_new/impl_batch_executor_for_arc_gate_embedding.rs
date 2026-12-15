@@ -9,6 +9,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
+use crate::a::launch_outcome::LaunchOutcome::Hits;
 
 impl BatchExecutor for Arc<GateEmbedding> {
     fn launch(
@@ -21,6 +22,6 @@ impl BatchExecutor for Arc<GateEmbedding> {
     ) -> Result<LaunchOutcome, String> {
         self.entered.lock().unwrap().send(()).unwrap();
         self.resume.lock().unwrap().recv().unwrap();
-        Ok(LaunchOutcome::Hits { hits: 3 })
+        Ok(Hits { hits: 3 })
     }
 }

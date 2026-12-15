@@ -14,6 +14,7 @@ use std::clone::Clone;
 use std::convert::Into;
 use std::mem::drop;
 use std::result::Result::Err;
+use std::fs::remove_dir_all;
 
 #[test]
 fn colliding_entry_is_rejected() {
@@ -32,5 +33,5 @@ fn colliding_entry_is_rejected() {
     assert!(store.upsert(id, &vector, &moved).is_ok());
     assert!(!dir.join("docs.parquet").exists());
     drop(store);
-    std::fs::remove_dir_all(&dir).unwrap();
+    remove_dir_all(&dir).unwrap();
 }

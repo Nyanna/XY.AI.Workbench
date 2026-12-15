@@ -26,13 +26,18 @@ use std::sync::atomic::Ordering;
 use std::thread;
 use std::time::Duration;
 use std::vec::Vec;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::launch::Launch::Finished;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::sleep;
+use std::thread::spawn;
 
 #[test]
 fn fixed_lanes_do_not_grow_under_load() {
-    let mut runner = TestRunner::new(Launch::Finished);
+    let mut runner = TestRunner::new(Finished);
     runner.gated = [1, 2, 3].into();
     let lanes = vec![cpu_laneLane(LaneKind::Query), cpu_laneLane(LaneKind::Query)];
-    let fx = buildLane(BatchLimit::Tasks(1), lanes, runner, false);
+    let fx = buildLane(Tasks(1), lanes, runner, false);
     for i in 1..=3 {
         entryLane(&fx.own, i, None, &[]);
     }
@@ -41,11 +46,11 @@ fn fixed_lanes_do_not_grow_under_load() {
             let claim = fx.own.take().unwrap();
             let lease = fx.lease();
             let res = Arc::clone(&fx.res);
-            thread::spawn(move || res.execute(claim, lease))
+            spawn(move || res.execute(claim, lease))
         })
         .collect();
-    wait_untilLane(|| fx.runner.entered.load(Ordering::SeqCst) == 2);
-    thread::sleep(Duration::from_millis(40));
+    wait_untilLane(|| fx.runner.entered.load(SeqCst) == 2);
+    sleep(Duration::from_millis(40));
     assert_eq!(fx.runner.entered.load(Ordering::SeqCst), 2);
     assert!(! fx.res.has_capacity());
     assert_eq!(fx.res.lane_count(), 2);

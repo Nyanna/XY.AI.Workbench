@@ -13,6 +13,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use crate::b::manifest_error::ManifestError::StaleGeneration;
 
 impl InnerState {
     /// Publishes a successor of the current manifest holding exactly `specs`.
@@ -33,7 +34,7 @@ impl InnerState {
                     return Ok(());
                 }
                 Err(
-                    ManifestError::StaleGeneration { .. },
+                    StaleGeneration { .. },
                 ) if attempt < PUBLISH_ATTEMPTS => {
                     attempt += 1;
                 }

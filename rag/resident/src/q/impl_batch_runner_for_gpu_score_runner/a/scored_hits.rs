@@ -7,6 +7,8 @@ use std::iter::Iterator;
 use std::ops::Div;
 use std::ops::Mul;
 use std::vec::Vec;
+use crate::a::scoring::Scoring::DotProduct;
+use crate::a::scoring::Scoring::NegEuclidean;
 
 /// Scores of `ring[i]` from its dot product with the query and, for the scorings that need
 /// them, the squared norms of query and document: the CPU reference's formulas.
@@ -24,8 +26,8 @@ pub(crate) fn scored_hits(
         .map(|(i, (item, dot))| {
             let document_norm = document_norms.get(i).copied().unwrap_or(0.0);
             let score = match scoring {
-                Scoring::DotProduct => *dot,
-                Scoring::NegEuclidean => {
+                DotProduct => *dot,
+                NegEuclidean => {
                     -(query_norm - 2.0 * dot + document_norm).max(0.0).sqrt()
                 }
                 _ => {

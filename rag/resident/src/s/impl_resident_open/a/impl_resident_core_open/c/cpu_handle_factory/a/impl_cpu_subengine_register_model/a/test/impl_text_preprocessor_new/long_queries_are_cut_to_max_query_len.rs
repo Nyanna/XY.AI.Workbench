@@ -7,6 +7,7 @@ use crate::f::encode_and_batch::b::encode_texts::encode_texts::encode_texts;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::a::impl_cpu_subengine_register_model::a::impl_text_preprocessor_new::tests::identity::identity;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::a::impl_cpu_subengine_register_model::a::impl_text_preprocessor_new::tests::loaded_text::loadedText;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::a::impl_cpu_subengine_register_model::a::impl_text_preprocessor_new::tests::multi::multi;
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Query;
 
 #[test]
 fn long_queries_are_cut_to_max_query_len() {
@@ -16,7 +17,7 @@ fn long_queries_are_cut_to_max_query_len() {
             &identity(),
             &multi(2),
             &["hello world hello"],
-            EmbedMode::Query,
+            Query,
         )
         .unwrap();
     assert_eq!(out, vec![vec![7, 2]]);

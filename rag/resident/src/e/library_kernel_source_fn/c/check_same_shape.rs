@@ -5,6 +5,7 @@ use std::cmp::PartialEq;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::a::adapter_error::AdapterError::Mismatch;
 
 pub(crate) fn check_same_shape(
     name: &str,
@@ -14,7 +15,7 @@ pub(crate) fn check_same_shape(
     check_pair(name, a, b)?;
     if a.tensor.dims() != b.tensor.dims() {
         return Err(
-            AdapterError::Mismatch(
+            Mismatch(
                 format!("{name}: shape {:?} vs {:?}", a.tensor.dims(), b.tensor.dims()),
             ),
         );

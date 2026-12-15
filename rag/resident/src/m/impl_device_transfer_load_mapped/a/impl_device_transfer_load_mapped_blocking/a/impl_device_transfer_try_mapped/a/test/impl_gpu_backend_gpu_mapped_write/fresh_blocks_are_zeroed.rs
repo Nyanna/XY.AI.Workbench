@@ -10,11 +10,12 @@ use crate::m::impl_device_transfer_load_mapped::a::impl_device_transfer_load_map
 use crate::m::impl_device_transfer_load_mapped::a::impl_device_transfer_load_mapped_blocking::a::impl_device_transfer_try_mapped::a::impl_gpu_backend_gpu_mapped_write::tests::pinned::pinned;
 use std::iter::Iterator;
 use std::option::Option::Some;
+use crate::a::arena_kind::ArenaKind::Workspace;
 
 #[test]
 fn fresh_blocks_are_zeroed() {
     let Some(b) = backendGpu() else { return };
-    let region = b.allocate(ArenaKind::Workspace, 512, 1).unwrap();
+    let region = b.allocate(Workspace, 512, 1).unwrap();
     let out = pinned(&b, &vec![0xFF; 512]);
     b.download(&region, &out).unwrap().wait().unwrap();
     assert!(out.as_slice().iter().all(|& v | v == 0));

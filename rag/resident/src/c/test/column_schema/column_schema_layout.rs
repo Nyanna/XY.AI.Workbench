@@ -11,6 +11,7 @@ use crate::c::column_schema::column_schema;
 use arrow::datatypes::DataType;
 use std::iter::Iterator;
 use std::vec::Vec;
+use arrow::datatypes::DataType::FixedSizeList;
 
 #[test]
 fn column_schema_layout() {
@@ -24,7 +25,7 @@ fn column_schema_layout() {
     assert_eq!(s.field(0).data_type(), & DataType::UInt64);
     assert_eq!(s.field(1).data_type(), & DataType::UInt64);
     match s.field(2).data_type() {
-        DataType::FixedSizeList(item, n) => {
+        FixedSizeList(item, n) => {
             assert_eq!(* n, 384);
             assert_eq!(item.name(), "item");
             assert_eq!(item.data_type(), & DataType::Float16);

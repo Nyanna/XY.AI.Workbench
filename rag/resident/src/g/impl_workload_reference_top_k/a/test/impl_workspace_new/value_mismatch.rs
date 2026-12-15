@@ -6,6 +6,7 @@ use crate::a::segment_id::SegmentId;
 use crate::f::compare_scorers::a::compare_hits::compare_hits;
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::hit_reference::hitReference;
 use std::ops::Index;
+use crate::b::deviation_kind::DeviationKind::ValueMismatch;
 
 #[test]
 fn value_mismatch() {
@@ -16,7 +17,7 @@ fn value_mismatch() {
     assert_eq!(d[0].segment, SEGReference);
     assert_eq!(d[0].query, 3);
     match d[0].kind {
-        DeviationKind::ValueMismatch { rank, candidate, reference, diff } => {
+        ValueMismatch { rank, candidate, reference, diff } => {
             assert_eq!(rank, 0);
             assert_eq!(candidate, 1.0);
             assert_eq!(reference, 0.9);

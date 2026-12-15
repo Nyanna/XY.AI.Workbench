@@ -1,5 +1,6 @@
 use crate::a::isa::Isa;
 use std::is_x86_feature_detected;
+use crate::a::isa::Isa::Scalar;
 
 impl Isa {
     pub(crate) fn detect() -> Isa {
@@ -11,7 +12,7 @@ impl Isa {
                 return Isa::Avx2Fma;
             }
         }
-        Isa::Scalar
+        Scalar
     }
 }
 

@@ -26,6 +26,9 @@ use std::result::Result::Ok;
 use std::thread;
 use std::time::Duration;
 use std::vec::Vec;
+use crate::b::engine_error::EngineError::ShutDown;
+use std::thread::scope;
+use std::thread::sleep;
 
 #[test]
 fn no_accepted_task_is_lost_during_shutdownNo() {
@@ -40,7 +43,7 @@ fn no_accepted_task_is_lost_during_shutdownNo() {
         builder = builder.subengine(probe);
     }
     let engine = builder.start().unwrap();
-    let tasks: Vec<TestTaskEngine> = thread::scope(|s| {
+    let tasks: Vec<TestTaskEngine> = scope(|s| {
         let handles: Vec<_> = (0..4)
             .map(|_| {
                 s.spawn(|| {
@@ -48,14 +51,14 @@ fn no_accepted_task_is_lost_during_shutdownNo() {
                     loop {
                         match engine.enqueue(foreign_spec(), paramsEngine(1)) {
                             Ok(task) => accepted.push(task),
-                            Err(EngineError::ShutDown) => break accepted,
+                            Err(ShutDown) => break accepted,
                             Err(other) => panic!("unexpected error: {other}"),
                         }
                     }
                 })
             })
             .collect();
-        thread::sleep(Duration::from_millis(20));
+        sleep(Duration::from_millis(20));
         assert!(engine.shutdown().is_ok());
         handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
     });

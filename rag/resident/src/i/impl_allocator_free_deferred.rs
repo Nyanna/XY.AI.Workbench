@@ -11,6 +11,7 @@ use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::b::allocator_error::AllocatorError::StaleRegion;
 
 impl Allocator {
     /// Marks `region` for release once `event` has completed, then reaps immediately.
@@ -23,7 +24,7 @@ impl Allocator {
         if region.arena() != self.arena || !self.bookkeeping.is_live(region)
             || pending.iter().any(|p| p.region == *region)
         {
-            return Err(AllocatorError::StaleRegion);
+            return Err(StaleRegion);
         }
         pending.push(Pending { region: *region, event });
         self.reap_locked(&mut pending);

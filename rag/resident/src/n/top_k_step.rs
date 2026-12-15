@@ -29,24 +29,28 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::vec::Vec;
+use crate::a::operation_kind::OperationKind::TopK;
+use crate::b::resident_task_error::ResidentTaskError::Contract;
+use crate::d::ram_data::RamData::HitList;
+use crate::f::step_output::StepOutput::Ram;
 
 /// TopK: the hits in rank order, at most `top_k`. A scored hit result keeps its counts and the
 /// stale flag of every hit.
 pub(crate) fn top_k_step(step: &ResidentStep) -> Result<RamData, ResidentTaskError> {
     let op = &step.step.node.operation;
     let kind = op.kind();
-    if kind != OperationKind::TopK {
+    if kind != TopK {
         return Err(
             cpu_op_error(kind, "the scorer resource runs Similarity and TopK only"),
         );
     }
     let input = match step_input(&step.step.node.input) {
         Some(
-            StepOutput::Ram(data @ (RamData::HitList(_) | RamData::ScoredHitResult(_))),
+            Ram(data @ (HitList(_) | RamData::ScoredHitResult(_))),
         ) => data,
         _ => {
             return Err(
-                ResidentTaskError::Contract("TopK expects a hit list".to_string()),
+                Contract("TopK expects a hit list".to_string()),
             );
         }
     };
@@ -54,7 +58,7 @@ pub(crate) fn top_k_step(step: &ResidentStep) -> Result<RamData, ResidentTaskErr
         .descriptor
         .params
         .top_k
-        .ok_or_else(|| ResidentTaskError::Contract(
+        .ok_or_else(|| Contract(
             "TopK step without top_k".to_string(),
         ))?;
     let rank = |mut hits: Vec<HitResult>| {
@@ -71,7 +75,7 @@ pub(crate) fn top_k_step(step: &ResidentStep) -> Result<RamData, ResidentTaskErr
                     hits: rank(scored.hits.clone()),
                 })
             }
-            RamData::HitList(hits) => {
+            HitList(hits) => {
                 let ranked = rank(
                     hits
                         .iter()
@@ -82,13 +86,13 @@ pub(crate) fn top_k_step(step: &ResidentStep) -> Result<RamData, ResidentTaskErr
                         })
                         .collect(),
                 );
-                RamData::HitList(
+                HitList(
                     ranked.into_iter().map(|hit| (hit.id, hit.score)).collect(),
                 )
             }
             _ => {
                 return Err(
-                    ResidentTaskError::Contract("TopK expects a hit list".to_string()),
+                    Contract("TopK expects a hit list".to_string()),
                 );
             }
         },

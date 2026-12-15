@@ -12,6 +12,8 @@ use crate::a::lock::lock;
 use std::cmp::Ord;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::k::impl_measure_for_gpu_measurer::a::warm::Warm::Done;
+use crate::k::impl_measure_for_gpu_measurer::a::warm::Warm::Interrupted;
 
 impl<const DIM: usize> GpuMeasurer<DIM> {
     /// Dense-dot work for at least `GPU_WARMUP_NS` of clock time, in groups of one launch that
@@ -23,7 +25,7 @@ impl<const DIM: usize> GpuMeasurer<DIM> {
         interruptible: bool,
     ) -> Result<Warm, MeasureError> {
         if lock(&self.state).warmed {
-            return Ok(Warm::Done);
+            return Ok(Done);
         }
         let docs = self.docs as usize;
         let chunk = self.cfg.chunk_budget_ns as f64;
@@ -36,13 +38,13 @@ impl<const DIM: usize> GpuMeasurer<DIM> {
                 break;
             }
             if interruptible && self.hooks.pending.productive_waiting() {
-                return Ok(Warm::Interrupted);
+                return Ok(Interrupted);
             }
             let per_slot = ns / slots as f64;
             slots = ((chunk / per_slot).floor() as usize).clamp(1, docs);
         }
         lock(&self.state).warmed = true;
-        Ok(Warm::Done)
+        Ok(Done)
     }
 }
 

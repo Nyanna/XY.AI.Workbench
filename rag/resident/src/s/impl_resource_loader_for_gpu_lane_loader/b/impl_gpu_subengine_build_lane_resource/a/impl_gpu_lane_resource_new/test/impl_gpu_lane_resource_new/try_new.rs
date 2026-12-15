@@ -19,6 +19,9 @@ use std::option::Option::None;
 use std::result::Result;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::launch::Launch::Finished;
+use crate::a::resource_kind::ResourceKind::Encoder;
 
 pub(crate) fn try_new(limit: BatchLimit, lanes: Vec<Lane>) -> Result<Arc<ResLane>, LaneSetError> {
     let topology = NotificationTopology::new(1, Arc::new(|| {}));
@@ -29,8 +32,8 @@ pub(crate) fn try_new(limit: BatchLimit, lanes: Vec<Lane>) -> Result<Arc<ResLane
         completion: None,
         limit,
         notifier: topology.notifier(0).unwrap(),
-        kind: ResourceKind::Encoder,
-        device: DeviceHandle::Cpu,
+        kind: Encoder,
+        device: Cpu,
     };
-    ResLane::new(cfg, lanes, Arc::new(TestRunner::new(Launch::Finished)))
+    ResLane::new(cfg, lanes, Arc::new(TestRunner::new(Finished)))
 }

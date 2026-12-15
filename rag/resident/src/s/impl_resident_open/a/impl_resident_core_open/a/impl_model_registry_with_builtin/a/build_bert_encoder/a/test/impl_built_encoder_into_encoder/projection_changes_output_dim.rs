@@ -9,11 +9,12 @@ use crate::a::projection::Projection;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::build_encoder::build_encoder;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::impl_built_encoder_into_encoder::tests::with_projection::with_projection;
 use crate::a::device_kind::DeviceKind as DeviceClass;
+use crate::a::device_kind::DeviceKind::Cpu;
 
 #[test]
 fn projection_changes_output_dim() {
     let fx = with_projection();
-    let built = build_encoder(&fx.desc, DeviceClass::Cpu).unwrap();
+    let built = build_encoder(&fx.desc, Cpu).unwrap();
     let p = built.projection().expect("projection");
     assert_eq!(p.input_dim(), HIDDENEncoderBuild);
     assert_eq!(p.output_dim(), PROJ_OUT);

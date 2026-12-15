@@ -17,15 +17,17 @@ use std::ops::Index;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::launch::Launch::Pending;
 
 #[test]
 fn pending_without_tracker_is_finished_inline() {
     let done = Arc::new(AtomicBool::new(true));
     let fail = Arc::new(AtomicBool::new(false));
     let fx = buildLane(
-        BatchLimit::Tasks(1),
+        Tasks(1),
         vec![gpu_laneGpu(& done, & fail)],
-        TestRunner::new(Launch::Pending),
+        TestRunner::new(Pending),
         false,
     );
     let t = entryLane(&fx.own, 1, Some("a"), &[]);

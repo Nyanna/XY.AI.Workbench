@@ -4,6 +4,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::i::manifest::Manifest;
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::b::slot_output::SlotOutput;
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::b::slot_report::SlotReport;
+use std::thread::spawn;
 
 #[test]
 fn slot_can_move_between_threads() {
@@ -12,6 +13,6 @@ fn slot_can_move_between_threads() {
     env.push_write(1, 1, 0);
     let batch = env.batch();
     let mut slot = env.slot;
-    let out = std::thread::spawn(move || slot.complete(&batch).unwrap()).join().unwrap();
+    let out = spawn(move || slot.complete(&batch).unwrap()).join().unwrap();
     assert_eq!(out.report.writes_applied, 1);
 }

@@ -2,11 +2,13 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
 use std::sync::mpsc;
+use std::sync::mpsc::Receiver;
+use std::sync::mpsc::Sender;
 
 /// The first call announces itself, waits for the gate, then behaves as configured.
 pub(crate) struct GatedWarmUp {
     pub(crate) calls: AtomicUsize,
     pub(crate) first: FirstCall,
-    pub(crate) entered: Mutex<mpsc::Sender<()>>,
-    pub(crate) gate: Mutex<mpsc::Receiver<()>>,
+    pub(crate) entered: Mutex<Sender<()>>,
+    pub(crate) gate: Mutex<Receiver<()>>,
 }

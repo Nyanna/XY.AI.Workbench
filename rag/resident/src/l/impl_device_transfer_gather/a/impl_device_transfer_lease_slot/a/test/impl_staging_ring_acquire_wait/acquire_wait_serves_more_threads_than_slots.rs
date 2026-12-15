@@ -7,6 +7,8 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 use std::vec::Vec;
+use std::thread::sleep;
+use std::thread::spawn;
 
 #[test]
 fn acquire_wait_serves_more_threads_than_slots() {
@@ -14,9 +16,9 @@ fn acquire_wait_serves_more_threads_than_slots() {
     let handles: Vec<_> = (0..16)
         .map(|_| {
             let r = r.clone();
-            thread::spawn(move || {
+            spawn(move || {
                 let s = r.acquire_wait().unwrap();
-                thread::sleep(Duration::from_millis(5));
+                sleep(Duration::from_millis(5));
                 r.release(s).unwrap();
             })
         })

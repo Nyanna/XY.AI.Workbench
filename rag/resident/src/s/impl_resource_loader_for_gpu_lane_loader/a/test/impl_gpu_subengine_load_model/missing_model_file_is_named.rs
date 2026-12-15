@@ -5,12 +5,13 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
+use crate::a::resident_error::ResidentError::Model;
 
 #[test]
 fn missing_model_file_is_named() {
     let dir = scratch_dirScratchDir("descriptor-missing");
     match resident_descriptor(&dir) {
-        Err(ResidentError::Model(text)) => {
+        Err(Model(text)) => {
             assert!(text.contains(&dir.join("model.safetensors").display().to_string()), "{text}");
         }
         Err(other) => panic!("unexpected error: {other}"),

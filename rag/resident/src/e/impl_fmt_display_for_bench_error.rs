@@ -4,21 +4,31 @@ use crate::a::shape_error::ShapeError;
 use crate::b::source_error_query::SourceErrorQuery;
 use crate::c::top_k_error::TopKError;
 use std::fmt;
+use crate::d::bench_error::BenchError::CannotBuildUnique;
+use crate::d::bench_error::BenchError::Compute;
+use crate::d::bench_error::BenchError::InvalidConfig;
+use crate::d::bench_error::BenchError::Shape;
+use crate::d::bench_error::BenchError::Source;
+use crate::d::bench_error::BenchError::TooManyQueries;
+use crate::d::bench_error::BenchError::TopK;
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::fmt::Result;
 
-impl fmt::Display for BenchError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for BenchError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         match self {
-            BenchError::InvalidConfig { what } => write!(f, "invalid configuration: {what}"),
-            BenchError::CannotBuildUnique { what } => {
+            InvalidConfig { what } => write!(f, "invalid configuration: {what}"),
+            CannotBuildUnique { what } => {
                 write!(f, "cannot build unique {what}")
             }
-            BenchError::TooManyQueries { requested, max } => {
+            TooManyQueries { requested, max } => {
                 write!(f, "too many queries: requested {requested}, maximum {max}")
             }
-            BenchError::Shape(e) => write!(f, "shape error: {e}"),
-            BenchError::Source(e) => write!(f, "source error: {e}"),
-            BenchError::Compute(e) => write!(f, "compute error: {e}"),
-            BenchError::TopK(e) => write!(f, "top-k error: {e}"),
+            Shape(e) => write!(f, "shape error: {e}"),
+            Source(e) => write!(f, "source error: {e}"),
+            Compute(e) => write!(f, "compute error: {e}"),
+            TopK(e) => write!(f, "top-k error: {e}"),
         }
     }
 }

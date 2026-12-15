@@ -12,6 +12,8 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option;
 use std::string::ToString;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::resource_kind::ResourceKind::Encoder;
 
 pub(crate) fn entry_with(
     queue: &QLane,
@@ -26,8 +28,8 @@ pub(crate) fn entry_with(
         lens: lens.to_vec(),
         allowed,
         requirements: ResourceRequirements::new(
-            ResourceKind::Encoder,
-            ExecutionEnvironment::Any,
+            Encoder,
+            Any,
         ),
     };
     let seqs = lens.iter().map(|&l| vec![7u32; l]).collect();

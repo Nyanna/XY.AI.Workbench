@@ -15,6 +15,7 @@ use std::iter::Iterator;
 use std::sync::Arc;
 use std::thread;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_push_and_apply_apply_each_update_once() {
@@ -26,7 +27,7 @@ fn concurrent_push_and_apply_apply_each_update_once() {
         let q = Arc::clone(&q);
         handles
             .push(
-                thread::spawn(move || {
+                spawn(move || {
                     for i in 0..16u64 {
                         let id = t * 16 + i;
                         q.push_bind(erefUpdate(id), sref(1, id as u32), st(id));
@@ -37,7 +38,7 @@ fn concurrent_push_and_apply_apply_each_update_once() {
     let appliers: Vec<_> = (0..2)
         .map(|_| {
             let (q, dir, map) = (Arc::clone(&q), Arc::clone(&dir), Arc::clone(&map));
-            thread::spawn(move || {
+            spawn(move || {
                 let mut total = 0;
                 for _ in 0..50 {
                     total += q.apply(&dir, &map);

@@ -11,12 +11,13 @@ use std::clone::Clone;
 use std::sync::Arc;
 use std::thread;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn poisoned_locks_are_recovered() {
     let s = Arc::new(storeManifest());
     let s2 = Arc::clone(&s);
-    let _ = thread::spawn(move || {
+    let _ = spawn(move || {
             let _g = s2.retire.lock().unwrap();
             let _g2 = s2.staged.lock().unwrap();
             panic!("poison");

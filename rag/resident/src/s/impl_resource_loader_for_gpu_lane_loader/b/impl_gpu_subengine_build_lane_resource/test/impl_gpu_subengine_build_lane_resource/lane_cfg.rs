@@ -11,6 +11,7 @@ use crate::b::subengine_notifier::SubengineNotifier;
 use std::clone::Clone;
 use std::option::Option::None;
 use std::sync::Arc;
+use crate::a::resource_kind::ResourceKind::Scorer;
 
 pub(crate) fn lane_cfg(
     device: DeviceHandle,
@@ -27,7 +28,7 @@ pub(crate) fn lane_cfg(
             .then(|| Arc::new(GpuCompletion::new(notifier.clone()))),
         limit,
         notifier,
-        kind: ResourceKind::Scorer,
+        kind: Scorer,
         device,
     }
 }

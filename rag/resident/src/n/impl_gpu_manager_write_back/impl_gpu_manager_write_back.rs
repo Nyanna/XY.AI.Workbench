@@ -27,6 +27,8 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use crate::e::gpu_manager_error::GpuManagerError::IndexWrite;
+use crate::e::gpu_manager_error::GpuManagerError::InvalidVector;
 
 impl GpuManager {
     /// Writes processed results into the index and registers them as resident.
@@ -53,7 +55,7 @@ impl GpuManager {
                     .failed
                     .push((
                         item.id,
-                        GpuManagerError::InvalidVector {
+                        InvalidVector {
                             len: item.vector.len(),
                             row_bytes: inner.row_bytes,
                         },
@@ -67,7 +69,7 @@ impl GpuManager {
             let identity = match writer.write(item.id, payload) {
                 Ok(identity) => identity,
                 Err(e) => {
-                    report.failed.push((item.id, GpuManagerError::IndexWrite(e)));
+                    report.failed.push((item.id, IndexWrite(e)));
                     continue;
                 }
             };

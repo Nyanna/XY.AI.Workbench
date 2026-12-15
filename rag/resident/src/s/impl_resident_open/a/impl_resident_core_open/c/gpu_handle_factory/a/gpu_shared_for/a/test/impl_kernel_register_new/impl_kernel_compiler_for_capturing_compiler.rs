@@ -8,10 +8,11 @@ use std::clone::Clone;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl KernelCompiler for CapturingCompiler {
     fn compile(&self, req: &CompileRequest) -> Result<CodeImage, CompilerError> {
-        self.calls.fetch_add(1, Ordering::SeqCst);
+        self.calls.fetch_add(1, SeqCst);
         self.requests.lock().unwrap().push(req.clone());
         Ok(CodeImage {
             kind: req.kind,

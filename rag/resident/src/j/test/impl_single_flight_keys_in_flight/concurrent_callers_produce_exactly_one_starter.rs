@@ -20,6 +20,9 @@ use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use crate::a::flight_role::FlightRole::Starter;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::scope;
 
 #[test]
 fn concurrent_callers_produce_exactly_one_starter() {
@@ -28,7 +31,7 @@ fn concurrent_callers_produce_exactly_one_starter() {
     let slot: SlotLoad = Mutex::new(None);
     let starts = AtomicUsize::new(0);
     let barrier = Barrier::new(THREADS);
-    let flights: Vec<FlightLoad<u32, NoClone>> = std::thread::scope(|s| {
+    let flights: Vec<FlightLoad<u32, NoClone>> = scope(|s| {
         let handles: Vec<_> = (0..THREADS)
             .map(|_| {
                 s.spawn(|| {
@@ -36,7 +39,7 @@ fn concurrent_callers_produce_exactly_one_starter() {
                     sf.join_or_start(
                         key(),
                         |c| {
-                            starts.fetch_add(1, Ordering::SeqCst);
+                            starts.fetch_add(1, SeqCst);
                             *slot.lock().unwrap() = Some(c);
                         },
                     )
@@ -46,7 +49,7 @@ fn concurrent_callers_produce_exactly_one_starter() {
         handles.into_iter().map(|h| h.join().unwrap()).collect()
     });
     assert_eq!(starts.load(Ordering::SeqCst), 1);
-    let starters = flights.iter().filter(|f| f.role() == FlightRole::Starter).count();
+    let starters = flights.iter().filter(|f| f.role() == Starter).count();
     assert_eq!(starters, 1);
     slot.lock().unwrap().take().unwrap().finish(Ok(9));
     for f in &flights {

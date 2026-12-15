@@ -4,6 +4,7 @@ use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::result::Result;
 use std::vec::Vec;
+use crate::c::decode_error::DecodeError::Data;
 
 pub(crate) fn root_indices(meta: &ArrowReaderMetadata, names: &[&str]) -> Result<Vec<usize>, DecodeError> {
     let fields = meta.parquet_schema().root_schema().get_fields();
@@ -13,7 +14,7 @@ pub(crate) fn root_indices(meta: &ArrowReaderMetadata, names: &[&str]) -> Result
             fields
                 .iter()
                 .position(|field| field.name() == *name)
-                .ok_or_else(|| DecodeError::Data(format!("missing column {name}")))
+                .ok_or_else(|| Data(format!("missing column {name}")))
         })
         .collect()
 }

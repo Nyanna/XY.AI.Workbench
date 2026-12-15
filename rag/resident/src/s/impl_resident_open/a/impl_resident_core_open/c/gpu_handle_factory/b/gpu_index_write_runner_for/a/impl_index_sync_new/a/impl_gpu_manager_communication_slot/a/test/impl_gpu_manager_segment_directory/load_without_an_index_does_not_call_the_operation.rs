@@ -10,6 +10,7 @@ use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn load_without_an_index_does_not_call_the_operation() {
@@ -18,7 +19,7 @@ fn load_without_an_index_does_not_call_the_operation() {
     let err = r
         .ops
         .load(|_, _| {
-            calls.fetch_add(1, Ordering::SeqCst);
+            calls.fetch_add(1, SeqCst);
             Ok(())
         })
         .unwrap_err();

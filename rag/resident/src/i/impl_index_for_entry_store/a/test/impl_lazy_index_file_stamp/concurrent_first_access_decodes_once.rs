@@ -11,6 +11,7 @@ use std::iter::Iterator;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_first_access_decodes_once() {
@@ -20,7 +21,7 @@ fn concurrent_first_access_decodes_once() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let f = f.clone();
-            std::thread::spawn(move || f.read(EntryId(5)))
+            spawn(move || f.read(EntryId(5)))
         })
         .collect();
     for h in handles {

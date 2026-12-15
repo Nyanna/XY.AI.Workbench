@@ -12,6 +12,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl EmbeddingTarget for MockTarget {
     fn write(
@@ -20,7 +21,7 @@ impl EmbeddingTarget for MockTarget {
         metadata: Vec<EntryMetadata>,
         _extensions: &Extensions,
     ) -> Result<Vec<EntryId>, TargetError> {
-        self.calls.fetch_add(1, Ordering::SeqCst);
+        self.calls.fetch_add(1, SeqCst);
         if self.fail {
             return Err(TargetError("nope".into()));
         }

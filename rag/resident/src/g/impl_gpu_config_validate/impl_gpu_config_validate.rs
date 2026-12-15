@@ -9,11 +9,12 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
+use crate::f::gpu_error::GpuError::InvalidConfig;
 
 impl GpuConfig {
     /// Checks in order; the first violation is returned.
     pub(crate) fn validate(&self) -> Result<(), GpuError> {
-        let invalid = |text: String| Err(GpuError::InvalidConfig(text));
+        let invalid = |text: String| Err(InvalidConfig(text));
         if !matches!(self.default_dtype, DType::F16 | DType::F32) {
             return invalid(
                 format!("default dtype {:?} is neither F16 nor F32", self.default_dtype),

@@ -7,12 +7,13 @@ use crate::d::impl_ticket_wait::a::state_queue::StateQueue;
 use crate::c::ticket::Ticket;
 use std::mem::drop;
 use std::result::Result::Err;
+use crate::a::channel::Channel::Completed;
 
 #[test]
 fn dropped_claim_is_abandoned() {
     let q = QQueue::new();
     let t = q.push(0, 0);
-    let e = q.epoch(Channel::Completed);
+    let e = q.epoch(Completed);
     drop(q.take().unwrap());
     assert_eq!(t.state(), StateQueue::Abandoned);
     assert_eq!(t.take_result(), Err(ResultErrorQueue::Abandoned));

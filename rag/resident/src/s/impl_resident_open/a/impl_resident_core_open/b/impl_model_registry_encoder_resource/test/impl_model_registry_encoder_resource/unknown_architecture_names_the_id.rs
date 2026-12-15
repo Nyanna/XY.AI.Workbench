@@ -8,13 +8,14 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_regi
 use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::clone::Clone;
 use std::string::ToString;
+use crate::a::device_kind::DeviceKind::Cpu;
 
 #[test]
 fn unknown_architecture_names_the_id() {
     let fx = fixtureModel();
     let mut desc = fx.desc.clone();
     desc.architecture = "mystery".to_string();
-    let e = expect_errModel(ModelRegistry::new().load_encoder(&desc, DeviceClass::Cpu));
+    let e = expect_errModel(ModelRegistry::new().load_encoder(&desc, Cpu));
     assert_eq!(e, RegistryError::UnsupportedArchitecture("mystery".to_string()));
     assert!(e.to_string().contains("mystery"));
 }

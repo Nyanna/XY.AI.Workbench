@@ -18,6 +18,9 @@ use std::sync::PoisonError;
 use tracing::debug;
 use tracing::error;
 use tracing::info;
+use crate::a::save_outcome::SaveOutcome::Unchanged;
+use crate::a::save_outcome::SaveOutcome::Written;
+use crate::h::impl_index_store_save::a::save_error::SaveError::Unavailable;
 
 impl IndexSaver {
     pub(crate) fn save_with(
@@ -29,12 +32,12 @@ impl IndexSaver {
             debug!(
                 path = % self.config.path.display(), "index unchanged, nothing written"
             );
-            return Ok(SaveOutcome::Unchanged);
+            return Ok(Unchanged);
         };
         match self.persist(&snapshot, sync_dir) {
             Ok(outcome) => {
                 self.source.mark_saved(snapshot.token);
-                if let SaveOutcome::Written { rows, row_groups } = outcome {
+                if let Written { rows, row_groups } = outcome {
                     let header = &self.config.header;
                     info!(
                         path = % self.config.path.display(), schema_version = header
@@ -48,7 +51,7 @@ impl IndexSaver {
                 error!(
                     path = % self.config.path.display(), % cause, "index save failed"
                 );
-                Err(SaveError::Unavailable {
+                Err(Unavailable {
                     path: self.config.path.clone(),
                     cause,
                 })

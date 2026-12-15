@@ -7,6 +7,8 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::c::slot_error::SlotError::EntryAlreadyBound;
+use crate::c::slot_error::SlotError::SlotOccupied;
 
 impl SlotAssignment {
     pub(crate) fn bind(&self, slot: SlotKernel, entry: EntryRef) -> Result<(), SlotError> {
@@ -15,13 +17,13 @@ impl SlotAssignment {
         }
         let mut guard = self.write();
         if let Some(&current) = guard.forward.get(&slot.0) {
-            return Err(SlotError::SlotOccupied {
+            return Err(SlotOccupied {
                 slot: slot.0,
                 entry: current,
             });
         }
         if let Some(&existing) = guard.backward.get(&entry) {
-            return Err(SlotError::EntryAlreadyBound {
+            return Err(EntryAlreadyBound {
                 entry,
                 slot: existing,
             });

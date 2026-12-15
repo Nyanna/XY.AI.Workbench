@@ -11,6 +11,8 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::segment_subengine::segmentSubengine;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::summary::summary;
 use std::ops::Fn;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
 
 #[test]
 fn equal_inputs_give_equal_registrations() {
@@ -21,8 +23,8 @@ fn equal_inputs_give_equal_registrations() {
         r.core.adopt_index_segment(segmentSubengine("j", 0, 2)).unwrap();
         r.core.activate().unwrap();
         (
-            summary(&r.regs.entries(QueueKind::Gpu)),
-            summary(&r.regs.entries(QueueKind::Shared)),
+            summary(&r.regs.entries(Gpu)),
+            summary(&r.regs.entries(Shared)),
         )
     };
     assert_eq!(build(), build());

@@ -11,13 +11,15 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_stor
 use std::clone::Clone;
 use std::fs;
 use std::option::Option::Some;
+use std::fs::create_dir;
+use std::fs::write;
 
 #[test]
 fn rename_failure_removes_temp_and_keeps_target() {
     let dir = TempDirIndex::new("rename");
     let target = dir.file("index.parquet");
-    fs::create_dir(&target).unwrap();
-    fs::write(target.join("keep"), b"x").unwrap();
+    create_dir(&target).unwrap();
+    write(target.join("keep"), b"x").unwrap();
     let source = MockSource::with(Some(snapshot([1], 1)));
     let saver = saver(&dir, source.clone(), 8);
     let cause = unavailable_cause(saver.save(), saver.path());

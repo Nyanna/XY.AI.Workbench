@@ -3,12 +3,15 @@ use crate::b::region_error::RegionError;
 use crate::d::segment_arena_error::SegmentArenaError;
 use std::option::Option::Some;
 use std::option::Option;
+use crate::e::index_build_error::IndexBuildError::Arena;
+use crate::e::index_build_error::IndexBuildError::Handle;
+use std::error::Error;
 
-impl std::error::Error for IndexBuildError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+impl Error for IndexBuildError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
-            IndexBuildError::Arena(e) => Some(e),
-            IndexBuildError::Handle(e) => Some(e),
+            Arena(e) => Some(e),
+            Handle(e) => Some(e),
         }
     }
 }

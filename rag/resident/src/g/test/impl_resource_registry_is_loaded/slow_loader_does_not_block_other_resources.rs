@@ -21,36 +21,43 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::thread;
 use std::time::Instant;
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::a::resource_state::ResourceState::Loading;
+use crate::e::init_request::InitRequest::Started;
+use std::sync::mpsc::Receiver;
+use std::sync::mpsc::channel;
+use std::thread::spawn;
+use std::thread::yield_now;
 
 #[test]
 fn slow_loader_does_not_block_other_resources() {
-    struct BlockingLoader(Mutex<std::sync::mpsc::Receiver<()>>);
+    struct BlockingLoader(Mutex<Receiver<()>>);
     impl ResourceLoader<u32> for BlockingLoader {
         fn load(&self) -> Result<u32, String> {
             self.0.lock().recv().map_err(|e| e.to_string())?;
             Ok(7)
         }
     }
-    let (tx, rx) = std::sync::mpsc::channel();
+    let (tx, rx) = channel();
     let registry = Arc::new(ResourceRegistry::new(configResource()));
     registry
         .register(
             "slow".into(),
-            MemoryClass::Ram,
+            Ram,
             Arc::new(BlockingLoader(Mutex::new(rx))),
         )
         .unwrap();
-    registry.register("fast".into(), MemoryClass::Ram, CountingLoader::ok()).unwrap();
+    registry.register("fast".into(), Ram, CountingLoader::ok()).unwrap();
     let now = Instant::now();
     let worker = {
         let registry = Arc::clone(&registry);
-        thread::spawn(move || match registry.request_init("slow", 1, now) {
-            InitRequest::Started(ticket) => ticket.run(now).unwrap(),
+        spawn(move || match registry.request_init("slow", 1, now) {
+            Started(ticket) => ticket.run(now).unwrap(),
             _ => panic!("expected Started"),
         })
     };
-    while registry.state("slow") != Some(ResourceState::Loading) {
-        thread::yield_now();
+    while registry.state("slow") != Some(Loading) {
+        yield_now();
     }
     load(&registry, "fast", now);
     assert!(registry.is_loaded("fast"));

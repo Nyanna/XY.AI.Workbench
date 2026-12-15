@@ -8,6 +8,7 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::key_of::key_of;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::setup_launch::setupLaunch;
 use std::default::Default;
+use crate::a::launch_mode::LaunchMode::Direct;
 
 #[test]
 fn first_launch_is_not_productive_then_productive() {
@@ -16,10 +17,10 @@ fn first_launch_is_not_productive_then_productive() {
     let key = key_of("op");
     let item = vec![1u8, 2];
     assert!(! s.launcher.is_warm(& key));
-    let first = s.launcher.launch(LaunchMode::Direct, &key, &lane, &item).unwrap();
+    let first = s.launcher.launch(Direct, &key, &lane, &item).unwrap();
     assert!(! first.productive);
     assert!(s.launcher.is_warm(& key));
-    let second = s.launcher.launch(LaunchMode::Direct, &key, &lane, &item).unwrap();
+    let second = s.launcher.launch(Direct, &key, &lane, &item).unwrap();
     assert!(second.productive);
     assert_eq!(lane.count(), 2);
 }

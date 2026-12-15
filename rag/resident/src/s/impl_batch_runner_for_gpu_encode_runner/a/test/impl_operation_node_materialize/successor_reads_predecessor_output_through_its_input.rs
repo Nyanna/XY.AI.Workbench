@@ -10,6 +10,7 @@ use std::clone::Clone;
 use std::option::Option::Some;
 use std::string::String;
 use std::string::ToString;
+use crate::a::resource_kind::ResourceKind::Scorer;
 
 #[test]
 fn successor_reads_predecessor_output_through_its_input() {
@@ -18,7 +19,7 @@ fn successor_reads_predecessor_output_through_its_input() {
     let first = node_with(task.clone()).with_ends_chain(false);
     let second: Chained = OperationNode::new(
         TaskId(7),
-        TestOpOperation::new(ResourceKind::Scorer),
+        TestOpOperation::new(Scorer),
         first.output_handle(),
         true,
         task,

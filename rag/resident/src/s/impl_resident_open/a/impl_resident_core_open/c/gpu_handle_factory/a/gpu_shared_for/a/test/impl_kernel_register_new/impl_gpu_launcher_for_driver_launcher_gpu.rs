@@ -13,6 +13,7 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
+use cudarc::driver::result::launch_kernel;
 
 impl GpuLauncher for DriverLauncherGpu {
     fn launch(
@@ -30,7 +31,7 @@ impl GpuLauncher for DriverLauncherGpu {
             let mut bytes = params.to_vec();
             let mut args = [bytes.as_mut_ptr().cast::<c_void>()];
             unsafe {
-                drv::launch_kernel(
+                launch_kernel(
                     f.raw,
                     (cfg.grid, 1, 1),
                     (cfg.block, 1, 1),

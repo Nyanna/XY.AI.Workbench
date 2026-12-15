@@ -5,11 +5,12 @@ use std::clone::Clone;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use crate::b::map_error::MapError::EpochOverflow;
 
 impl AddressMap {
     /// Clone with epoch + 1 and the same segments.
     pub(crate) fn successor(&self) -> Result<AddressMap, MapError> {
-        let epoch = self.epoch.checked_add(1).ok_or(MapError::EpochOverflow)?;
+        let epoch = self.epoch.checked_add(1).ok_or(EpochOverflow)?;
         Ok(AddressMap {
             epoch,
             segments: Arc::clone(&self.segments),

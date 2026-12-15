@@ -7,6 +7,9 @@ use std::option::Option::Some;
 use std::option::Option;
 use std::string::ToString;
 use std::vec::Vec;
+use std::fs::read;
+use std::fs::write;
+use std::process::Command;
 
 impl GpuRun {
     pub(crate) fn run(&self, input: &[f32], normalize: bool, dtype: DType) -> Option<Vec<u8>> {
@@ -15,13 +18,13 @@ impl GpuRun {
         let in_path = self.dir.join("in.bin");
         let out_path = self.dir.join("out.bin");
         let raw: Vec<u8> = input.iter().flat_map(|x| x.to_le_bytes()).collect();
-        std::fs::write(&in_path, raw).unwrap();
+        write(&in_path, raw).unwrap();
         let code = match dtype {
             DType::F32 => 0,
             DType::F16 => 1,
             _ => 2,
         };
-        let status = std::process::Command::new(&self.exe)
+        let status = Command::new(&self.exe)
             .arg(&in_path)
             .arg(&out_path)
             .arg(n.to_string())
@@ -33,6 +36,6 @@ impl GpuRun {
             return None;
         }
         assert!(status.success(), "harness failed: {status:?}");
-        Some(std::fs::read(&out_path).unwrap())
+        Some(read(&out_path).unwrap())
     }
 }

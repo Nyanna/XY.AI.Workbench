@@ -15,6 +15,7 @@ use std::ops::IndexMut;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::vec::Vec;
+use crate::h::impl_entry_store_verify::a::verify_error::VerifyError::Entry;
 
 #[test]
 fn real_file_with_damaged_checksum_stays_detectable() {
@@ -22,7 +23,7 @@ fn real_file_with_damaged_checksum_stays_detectable() {
     rows[1].checksum = Some(1234);
     let s = real_store(&rows, "real_bad", false);
     match s.verify() {
-        Err(VerifyError::Entry { entry, cause }) => {
+        Err(Entry { entry, cause }) => {
             assert_eq!(entry, EntryId(2));
             assert!(cause.contains("checksum mismatch"), "{cause}");
         }

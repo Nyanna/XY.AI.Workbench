@@ -26,6 +26,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 use std::time::Instant;
 use std::vec::Vec;
+use crate::a::advice::Advice::Cold;
 
 #[test]
 fn idle_ranges_are_marked_cold_without_evicting_anything() {
@@ -63,7 +64,7 @@ fn idle_ranges_are_marked_cold_without_evicting_anything() {
     assert!(sub.evict_expired(later).is_empty());
     let cold: Vec<_> = lock(&advisor.0)
         .iter()
-        .filter(|(_, _, a)| *a == Advice::Cold)
+        .filter(|(_, _, a)| *a == Cold)
         .cloned()
         .collect();
     assert_eq!(cold.len(), 2);

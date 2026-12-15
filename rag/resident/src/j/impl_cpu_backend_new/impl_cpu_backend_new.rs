@@ -22,6 +22,10 @@ use std::result::Result;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
+use crate::a::arena_kind::ArenaKind::Staging;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::b::backend_error_memory::BackendErrorMemory::AllocationFailed;
+use crate::b::backend_error_memory::BackendErrorMemory::OutOfMemory;
 
 impl CpuBackend {
     /// Creates one zeroed RAM block per arena except `Staging`. Arenas with capacity 0 are empty.
@@ -38,13 +42,13 @@ impl CpuBackend {
         let mut buffers = HashMap::new();
         let mut specs = Vec::new();
         for kind in ArenaKind::ALL {
-            if kind == ArenaKind::Staging {
+            if kind == Staging {
                 continue;
             }
             let arena = arenas
                 .ensure(kind, &unrestricted)
-                .map_err(|_| BackendErrorMemory::AllocationFailed)?;
-            let exhausted = BackendErrorMemory::OutOfMemory {
+                .map_err(|_| AllocationFailed)?;
+            let exhausted = OutOfMemory {
                 arena: kind,
                 requested: arena.capacity,
                 free: 0,
@@ -59,11 +63,11 @@ impl CpuBackend {
                         data: Mutex::new(raw),
                     },
                 );
-            specs.push((arena, DeviceKind::Cpu));
+            specs.push((arena, Cpu));
         }
         let bookkeeping = Arc::new(Bookkeeping::new(Arc::clone(&arenas)));
         let allocators = AllocatorSet::new(Arc::clone(&bookkeeping), &specs)
-            .map_err(|_| BackendErrorMemory::AllocationFailed)?;
+            .map_err(|_| AllocationFailed)?;
         Ok(CpuBackend {
             inner: Arc::new(InnerCpu {
                 bookkeeping,

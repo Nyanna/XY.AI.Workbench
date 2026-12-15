@@ -12,6 +12,8 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::time::Duration;
 use std::time::Instant;
+use crate::f::score_range::a::stop_reason::StopReason::Preemption;
+use crate::f::score_range::a::stop_reason::StopReason::TimeBudget;
 
 /// Runs `range` chunk by chunk; stops only at chunk boundaries.
 pub(crate) fn run_chunks<E, F>(
@@ -42,14 +44,14 @@ where
             return Ok(ChunkOutcome {
                 done_slots,
                 rest,
-                stop: Some(StopReason::TimeBudget),
+                stop: Some(TimeBudget),
             });
         }
         if gate.should_preempt(class) {
             return Ok(ChunkOutcome {
                 done_slots,
                 rest,
-                stop: Some(StopReason::Preemption),
+                stop: Some(Preemption),
             });
         }
     }

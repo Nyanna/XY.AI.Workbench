@@ -12,6 +12,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
+use crate::c::decode_error::DecodeError::Format;
 
 pub(crate) fn load_header(bytes: &[u8]) -> Result<(ArrowReaderMetadata, IndexHeader), DecodeError> {
     let meta = load_metadata(bytes)?;
@@ -25,7 +26,7 @@ pub(crate) fn load_header(bytes: &[u8]) -> Result<(ArrowReaderMetadata, IndexHea
                 .collect()
         })
         .unwrap_or_default();
-    let header = IndexHeader::from_kv(&pairs).map_err(DecodeError::Format)?;
-    check_column_schema(meta.schema().as_ref(), header.dimension).map_err(DecodeError::Format)?;
+    let header = IndexHeader::from_kv(&pairs).map_err(Format)?;
+    check_column_schema(meta.schema().as_ref(), header.dimension).map_err(Format)?;
     Ok((meta, header))
 }

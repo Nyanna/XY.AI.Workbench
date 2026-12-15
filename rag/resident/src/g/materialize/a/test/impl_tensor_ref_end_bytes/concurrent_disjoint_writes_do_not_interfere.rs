@@ -5,6 +5,7 @@ use crate::g::materialize::a::impl_tensor_ref_end_bytes::tests::region_memory::r
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_disjoint_writes_do_not_interfere() {
@@ -12,7 +13,7 @@ fn concurrent_disjoint_writes_do_not_interfere() {
     let handles: Vec<_> = (0..8u8)
         .map(|i| {
             let r = r.clone();
-            std::thread::spawn(move || {
+            spawn(move || {
                 let chunk = vec![i + 1; 1024];
                 for _ in 0..50 {
                     r.write(i as usize * 1024, &chunk).unwrap();

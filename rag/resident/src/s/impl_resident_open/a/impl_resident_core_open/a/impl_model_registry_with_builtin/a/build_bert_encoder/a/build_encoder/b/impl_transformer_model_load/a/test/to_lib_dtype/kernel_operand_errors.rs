@@ -7,6 +7,7 @@ use candle_core::Device;
 use candle_core::Tensor;
 use std::clone::Clone;
 use std::result::Result::Err;
+use candle_core::Device::Cpu;
 
 #[test]
 fn kernel_operand_errors() {
@@ -44,11 +45,11 @@ fn kernel_operand_errors() {
         matches!(runLibrary("matmul", & [a.clone(), wide]), Err(AdapterError::Mismatch(_)))
     );
     assert!(matches!(runLibrary("softmax_last_dim", & [u]), Err(AdapterError::Mismatch(_))));
-    let scalar = LibTensor::from_lib(Tensor::new(1f32, &Device::Cpu).unwrap());
+    let scalar = LibTensor::from_lib(Tensor::new(1f32, &Cpu).unwrap());
     assert!(
         matches!(runLibrary("softmax_last_dim", & [scalar]), Err(AdapterError::Mismatch(_)))
     );
-    let f64t = LibTensor::from_lib(Tensor::new(&[1f64, 2.0], &Device::Cpu).unwrap());
+    let f64t = LibTensor::from_lib(Tensor::new(&[1f64, 2.0], &Cpu).unwrap());
     assert!(
         matches!(runLibrary("add", & [f64t.clone(), f64t]), Err(AdapterError::Mismatch(_)))
     );

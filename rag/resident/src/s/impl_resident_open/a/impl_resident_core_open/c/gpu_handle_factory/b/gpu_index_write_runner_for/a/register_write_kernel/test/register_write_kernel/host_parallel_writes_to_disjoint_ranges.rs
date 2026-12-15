@@ -14,6 +14,8 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::vec::Vec;
+use crate::a::normalization::Normalization::None;
+use std::thread::spawn;
 
 #[test]
 fn host_parallel_writes_to_disjoint_ranges() {
@@ -21,13 +23,13 @@ fn host_parallel_writes_to_disjoint_ranges() {
     let handles: Vec<_> = (0..8usize)
         .map(|t| {
             let r = r.clone();
-            std::thread::spawn(move || {
+            spawn(move || {
                 let mut v = vec![t as f32 + 1.0; 4];
                 write_embeddings(
                     &r,
                     t * 16,
                     &mut v,
-                    &pnEmbedding(Normalization::None, 4),
+                    &pnEmbedding(None, 4),
                     DType::F32,
                     )
                     .unwrap();

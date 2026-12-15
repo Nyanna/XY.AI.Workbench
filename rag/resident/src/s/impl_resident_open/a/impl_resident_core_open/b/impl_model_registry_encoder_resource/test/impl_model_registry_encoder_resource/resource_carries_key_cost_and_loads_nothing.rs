@@ -12,6 +12,7 @@ use std::clone::Clone;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use crate::a::device_kind::DeviceKind::Gpu;
 
 #[test]
 fn resource_carries_key_cost_and_loads_nothing() {
@@ -19,7 +20,7 @@ fn resource_carries_key_cost_and_loads_nothing() {
     let (registry, calls) = registry_with_custom(&fx, None);
     let registry = Arc::new(registry);
     let desc = Arc::new(custom_descriptor(&fx));
-    let resource = registry.encoder_resource(Arc::clone(&desc), DeviceClass::Gpu);
+    let resource = registry.encoder_resource(Arc::clone(&desc), Gpu);
     assert_eq!(resource.key, "custom:gpu");
     assert_eq!(resource.key, encoder_key(& desc.architecture, DeviceClass::Gpu));
     assert_eq!(resource.init_cost, ENCODER_INIT_COST);

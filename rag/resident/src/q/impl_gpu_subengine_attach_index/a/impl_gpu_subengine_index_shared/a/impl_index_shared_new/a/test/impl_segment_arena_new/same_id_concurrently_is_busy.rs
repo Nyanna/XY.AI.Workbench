@@ -24,6 +24,8 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::mpsc::channel;
 use std::thread;
+use crate::b::batch_mode::BatchMode::Normal;
+use std::thread::spawn;
 
 #[test]
 fn same_id_concurrently_is_busy() {
@@ -35,10 +37,10 @@ fn same_id_concurrently_is_busy() {
         resume: Mutex::new(resume_rx),
     });
     let batch = Arc::new(BatchInterface::new(gate));
-    let id = batch.begin(specEmbedding(), BatchMode::Normal).unwrap();
+    let id = batch.begin(specEmbedding(), Normal).unwrap();
     let first = {
         let (arena, batch) = (Arc::clone(&arena), Arc::clone(&batch));
-        thread::spawn(move || {
+        spawn(move || {
             execute_embedding_batch(
                 &batch,
                 &arena,

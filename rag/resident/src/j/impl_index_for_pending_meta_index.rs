@@ -25,6 +25,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::vec::Vec;
+use crate::b::index_error::IndexError::Backend;
 
 impl Index for PendingMetaIndex {
     fn access_methods(&self) -> &[AccessMethod] {
@@ -84,7 +85,7 @@ impl Index for PendingMetaIndex {
             Ok(stamp) => Ok(stamp),
             Err(e) => {
                 lock(&self.metas).insert(id, meta);
-                Err(IndexError::Backend(e.to_string()))
+                Err(Backend(e.to_string()))
             }
         }
     }

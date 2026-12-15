@@ -4,6 +4,7 @@ use crate::a::operation_kind::OperationKind;
 use crate::b::resident_task_error::ResidentTaskError;
 use std::convert::Into;
 use std::string::String;
+use crate::b::resident_task_error::ResidentTaskError::Op;
 
 pub(crate) fn op_error(
     device: DeviceClass,
@@ -14,5 +15,5 @@ pub(crate) fn op_error(
         DeviceClass::Cpu => DeviceKind::Cpu,
         DeviceClass::Gpu(_) => DeviceKind::Gpu,
     };
-    ResidentTaskError::Op { kind, device, reason: reason.into() }
+    Op { kind, device, reason: reason.into() }
 }

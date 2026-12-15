@@ -5,12 +5,13 @@ use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::result::Result;
 use std::string::ToString;
+use crate::a::adapter_error::AdapterError::UnknownKernel;
 
 impl LibraryKernelSource {
     pub(crate) fn get(&self, name: &str) -> Result<&LibKernelEntry, AdapterError> {
         self.entries
             .iter()
             .find(|e| e.name == name)
-            .ok_or_else(|| AdapterError::UnknownKernel(name.to_string()))
+            .ok_or_else(|| UnknownKernel(name.to_string()))
     }
 }

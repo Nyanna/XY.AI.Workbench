@@ -7,10 +7,11 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::invalid_text::invalid_text;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::own_caps::own_caps;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::shared_caps::shared_caps;
+use crate::a::device_handle::DeviceHandle::Cpu;
 
 #[test]
 fn rejects_shared_beyond_own() {
-    let mut cfg = configSubengine("x", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("x", Cpu);
     cfg.own_capabilities = shared_caps();
     cfg.shared_capabilities = own_caps();
     assert!(invalid_text(config_error(cfg)).contains("shared"));

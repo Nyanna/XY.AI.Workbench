@@ -27,11 +27,13 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::fs;
 use std::ops::Deref;
 use std::option::Option::None;
+use crate::a::scoring::Scoring::Cosine;
+use std::fs::remove_dir_all;
 
 #[test]
 fn an_empty_index_scores_nothing() {
     let rig = score_rig("gpu-score-empty", 0, DType::F16);
-    let (step, task) = similarity_step_of(Scoring::Cosine, &vec![0.5; 384], 1);
+    let (step, task) = similarity_step_of(Cosine, &vec![0.5; 384], 1);
     let (_backend, mut lane) = gpu_laneGpuLane();
     let mut batch = exec_batch(vec![step], None);
     assert_eq!(rig.runner.run(&mut lane, &mut batch), Launch::Finished);
@@ -42,5 +44,5 @@ fn an_empty_index_scores_nothing() {
         vec![(DeviceClass::Gpu(0), OpClass::Similarity, 1)]
     );
     assert_eq!(*rig.runner.in_flight.lock().unwrap(), 0);
-    let _ = fs::remove_dir_all(&rig.dir);
+    let _ = remove_dir_all(&rig.dir);
 }

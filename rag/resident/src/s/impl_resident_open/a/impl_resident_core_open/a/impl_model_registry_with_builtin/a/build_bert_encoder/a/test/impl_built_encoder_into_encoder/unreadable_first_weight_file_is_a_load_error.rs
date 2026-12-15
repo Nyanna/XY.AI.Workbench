@@ -7,14 +7,16 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_regi
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::impl_built_encoder_into_encoder::tests::with_projection::with_projection;
 use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::clone::Clone;
+use crate::a::device_kind::DeviceKind::Cpu;
+use std::fs::write;
 
 #[test]
 fn unreadable_first_weight_file_is_a_load_error() {
     let fx = with_projection();
     let mut desc = fx.desc.clone();
     let broken = fx._dir.0.join("broken.safetensors");
-    std::fs::write(&broken, b"abc").unwrap();
+    write(&broken, b"abc").unwrap();
     desc.weight_paths = vec![broken];
-    let err = build_encoder(&desc, DeviceClass::Cpu).err().unwrap();
+    let err = build_encoder(&desc, Cpu).err().unwrap();
     assert!(matches!(err, EncoderBuildError::Load { .. }), "{err:?}");
 }

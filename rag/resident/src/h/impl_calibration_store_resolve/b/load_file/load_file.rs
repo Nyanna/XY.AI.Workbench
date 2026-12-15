@@ -7,18 +7,20 @@ use std::path::Path;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
+use crate::b::persist_error::PersistError::Unreadable;
+use std::fs::read;
 
 pub(crate) fn load_file(path: &Path) -> Result<CalibrationRecord, PersistError> {
-    let bytes = fs::read(path)
+    let bytes = read(path)
         .map_err(|e| {
             if e.kind() == std::io::ErrorKind::NotFound {
                 PersistError::NotFound
             } else {
-                PersistError::Unreadable(e.to_string())
+                Unreadable(e.to_string())
             }
         })?;
     let text = String::from_utf8(bytes)
-        .map_err(|e| PersistError::Unreadable(e.to_string()))?;
+        .map_err(|e| Unreadable(e.to_string()))?;
     decode_record(&text)
-        .ok_or_else(|| PersistError::Unreadable("no known keys".to_string()))
+        .ok_or_else(|| Unreadable("no known keys".to_string()))
 }

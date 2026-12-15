@@ -2,12 +2,13 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use cudarc::driver::result as drv;
 use cudarc::driver::result;
 use std::vec::Vec;
+use cudarc::driver::result::memcpy_dtoh_sync;
 
 impl Buffer {
     pub(crate) fn read(&self, words: usize) -> Vec<u32> {
         self.ctx.bind_to_thread().unwrap();
         let mut out = vec![0u32; words];
-        unsafe { drv::memcpy_dtoh_sync(&mut out, self.ptr) }.unwrap();
+        unsafe { memcpy_dtoh_sync(&mut out, self.ptr) }.unwrap();
         out
     }
 }

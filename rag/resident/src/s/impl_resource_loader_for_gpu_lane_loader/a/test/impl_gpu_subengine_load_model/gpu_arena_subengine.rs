@@ -25,6 +25,14 @@ use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::Instant;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::a::arena_kind::ArenaKind::MappedHost;
+use crate::a::arena_kind::ArenaKind::ParameterBlock;
+use crate::a::arena_kind::ArenaKind::Staging;
+use crate::a::arena_kind::ArenaKind::Weights;
+use crate::a::arena_kind::ArenaKind::Workspace;
+use crate::e::init_request::InitRequest::Started;
+use std::env::temp_dir;
 
 /// Sub-engine of GPU 0 with reserved arenas (index segments and workspace included) and the e5
 /// model registered and, if `load`, loaded; keep the manager alive as long as the sub-engine.
@@ -34,19 +42,19 @@ pub(crate) fn gpu_arena_subengine(load: bool) -> (GpuDeviceManager, Arc<GpuSuben
         .devices()
         .unwrap_or_else(|e| panic!("CUDA driver is not available, the GPU tests need it: {e}"));
     assert!(!devices.is_empty(), "no CUDA device found, the GPU tests need device 0");
-    let work_dir = std::env::temp_dir().join(format!(
+    let work_dir = temp_dir().join(format!(
         "xy_gpu_arena_{}_{}",
         std::process::id(),
         RUNSGpu.fetch_add(1, Ordering::SeqCst)
     ));
     let shared = gpu_shared_for(0, &work_dir).unwrap_or_else(|e| panic!("gpu shared: {e}"));
     let mut gpu = GpuConfig::default();
-    gpu.arenas.set(ArenaKind::Weights, MIB);
-    gpu.arenas.set(ArenaKind::IndexSegments, 8 * MIB);
-    gpu.arenas.set(ArenaKind::Workspace, 8 * MIB);
-    gpu.arenas.set(ArenaKind::Staging, MIB);
-    gpu.arenas.set(ArenaKind::ParameterBlock, 64 * 1024);
-    gpu.arenas.set(ArenaKind::MappedHost, 64 * 1024);
+    gpu.arenas.set(Weights, MIB);
+    gpu.arenas.set(IndexSegments, 8 * MIB);
+    gpu.arenas.set(Workspace, 8 * MIB);
+    gpu.arenas.set(Staging, MIB);
+    gpu.arenas.set(ParameterBlock, 64 * 1024);
+    gpu.arenas.set(MappedHost, 64 * 1024);
     gpu.headroom = 0;
     let manager = GpuDeviceManager::new(
         backend as Arc<dyn GpuBackendBackend>,
@@ -59,7 +67,7 @@ pub(crate) fn gpu_arena_subengine(load: bool) -> (GpuDeviceManager, Arc<GpuSuben
     sub.register_model(e5_model(), Arc::new(e5_descriptor())).unwrap();
     if load {
         match sub.request_model(&e5_model(), 1, Instant::now()).unwrap() {
-            InitRequest::Started(ticket) => sub.load_model(&e5_model(), ticket, Instant::now()).unwrap(),
+            Started(ticket) => sub.load_model(&e5_model(), ticket, Instant::now()).unwrap(),
             _ => panic!("the first request starts the load"),
         }
     }

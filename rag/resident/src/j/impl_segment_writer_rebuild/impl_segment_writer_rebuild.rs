@@ -17,6 +17,8 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::d::write_error::WriteError::Busy;
+use crate::d::write_error::WriteError::RebuildTarget;
 
 impl SegmentWriter {
     /// Creates a writer for `new_view` holding one reservation per surviving slot.
@@ -28,14 +30,14 @@ impl SegmentWriter {
         let mut st = self.lock();
         Self::sweep_expired(&mut st, true);
         if !st.pending.is_empty() {
-            return Err(WriteError::Busy);
+            return Err(Busy);
         }
         let plan = self.plan_locked(&st);
         let fits = new_view.class() == self.view.class()
             && new_view.dim() == self.view.dim() && new_view.dtype() == self.view.dtype()
             && new_view.slot_count() as usize >= plan.moves.len();
         if !fits {
-            return Err(WriteError::RebuildTarget);
+            return Err(RebuildTarget);
         }
         let writer = SegmentWriter::new(new_view, new_device_base)?;
         let mut reservations = Vec::with_capacity(plan.moves.len());

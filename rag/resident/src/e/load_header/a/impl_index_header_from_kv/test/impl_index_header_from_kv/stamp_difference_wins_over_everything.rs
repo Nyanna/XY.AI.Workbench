@@ -8,6 +8,8 @@ use crate::e::load_header::a::impl_index_header_from_kv::impl_index_header_from_
 use crate::e::load_header::a::impl_index_header_from_kv::impl_index_header_from_kv::tests::record_change::recordChange;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::c::check_file::b::change_check::ChangeCheck::ContentCheckRequired;
+use crate::c::check_file::b::change_check::ChangeCheck::Unchanged;
 
 #[test]
 fn stamp_difference_wins_over_everything() {
@@ -16,10 +18,10 @@ fn stamp_difference_wins_over_everything() {
     r.stamp = Some(Stamp(1));
     let other = metaChange(6, 101, None);
     match check_file(&r, &other, Some(Stamp(2))) {
-        ChangeCheck::ContentCheckRequired { reason, diagnostic } => {
+        ContentCheckRequired { reason, diagnostic } => {
             assert_eq!(reason, CheckReason::StampDiffers);
             assert!(diagnostic.contains('1') && diagnostic.contains('2'));
         }
-        ChangeCheck::Unchanged => panic!("expected content check"),
+        Unchanged => panic!("expected content check"),
     }
 }

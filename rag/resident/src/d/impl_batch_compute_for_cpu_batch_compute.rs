@@ -14,10 +14,13 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::a::batch_kernel::BatchKernel::MatMul;
+use crate::a::batch_kernel::BatchKernel::SoftmaxLastDim;
+use crate::a::device_kind::DeviceKind::Cpu;
 
 impl BatchCompute for CpuBatchCompute {
     fn kind(&self) -> DeviceKind {
-        DeviceKind::Cpu
+        Cpu
     }
 
     fn run(
@@ -31,14 +34,14 @@ impl BatchCompute for CpuBatchCompute {
         }
         let a = inputs[0];
         let data = match kernel {
-            BatchKernel::MatMul => cpu_matmul(a, inputs[1])?,
+            MatMul => cpu_matmul(a, inputs[1])?,
             BatchKernel::Add => {
                 a.data.iter().zip(&inputs[1].data).map(|(x, y)| x + y).collect()
             }
             BatchKernel::Mul => {
                 a.data.iter().zip(&inputs[1].data).map(|(x, y)| x * y).collect()
             }
-            BatchKernel::SoftmaxLastDim => cpu_softmax(a)?,
+            SoftmaxLastDim => cpu_softmax(a)?,
         };
         Ok(FloatBatch {
             rows: shape.0,

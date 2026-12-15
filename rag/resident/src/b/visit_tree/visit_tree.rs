@@ -14,6 +14,12 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
+use crate::a::resident_error::ResidentError::Io;
+use std::fs::canonicalize;
+use std::fs::read_dir;
+use std::fs::symlink_metadata;
+use std::io::Error;
+use std::io::ErrorKind::InvalidInput;
 
 /// Visits readable text files and returns the number of skipped file candidates.
 pub(crate) fn visit_tree(
@@ -21,23 +27,23 @@ pub(crate) fn visit_tree(
     filter: &TreeFilter,
     mut visit: impl FnMut(SourceFile, String) -> Result<(), ResidentError>,
 ) -> Result<usize, ResidentError> {
-    let root_error = |source| ResidentError::Io {
+    let root_error = |source| Io {
         path: root.to_path_buf(),
         source,
     };
     let absolute = path::absolute(root).map_err(root_error)?;
-    let meta = fs::symlink_metadata(&absolute).map_err(root_error)?;
+    let meta = symlink_metadata(&absolute).map_err(root_error)?;
     if !(meta.is_dir() || (meta.is_symlink() && filter.follow_symlinks)) {
         return Err(
             root_error(
-                io::Error::new(io::ErrorKind::InvalidInput, "expected a directory"),
+                Error::new(InvalidInput, "expected a directory"),
             ),
         );
     }
-    let dirs = fs::read_dir(&absolute).map_err(root_error)?;
+    let dirs = read_dir(&absolute).map_err(root_error)?;
     let mut visited = HashSet::new();
     if filter.follow_symlinks {
-        visited.insert(fs::canonicalize(&absolute).map_err(root_error)?);
+        visited.insert(canonicalize(&absolute).map_err(root_error)?);
     }
     let mut walker = TreeWalker {
         filter,

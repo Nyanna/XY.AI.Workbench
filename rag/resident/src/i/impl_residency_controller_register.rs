@@ -18,6 +18,8 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::PoisonError;
 use std::sync::RwLock;
+use crate::b::residency_error_residency::ResidencyErrorResidency::AlreadyRegistered;
+use crate::b::residency_error_residency::ResidencyErrorResidency::InvalidSpec;
 
 impl ResidencyController {
     pub(crate) fn register(
@@ -27,13 +29,13 @@ impl ResidencyController {
         spec: IndexSpec,
     ) -> Result<(), ResidencyErrorResidency> {
         let needed = slot_size(spec.class, spec.dim, spec.dtype)
-            .map_err(|_| ResidencyErrorResidency::InvalidSpec)?;
+            .map_err(|_| InvalidSpec)?;
         if spec.dim == 0 || spec.segment_bytes < u64::from(needed) {
-            return Err(ResidencyErrorResidency::InvalidSpec);
+            return Err(InvalidSpec);
         }
         let mut registry = self.registry.write().unwrap_or_else(PoisonError::into_inner);
         if registry.contains_key(&id) {
-            return Err(ResidencyErrorResidency::AlreadyRegistered(id));
+            return Err(AlreadyRegistered(id));
         }
         registry
             .insert(

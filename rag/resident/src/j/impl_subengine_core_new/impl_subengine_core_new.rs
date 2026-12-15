@@ -33,6 +33,7 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
+use crate::b::subengine_error::SubengineError::InvalidConfig;
 
 impl SubengineCore {
     /// Validates only; creates no lane and starts nothing.
@@ -44,7 +45,7 @@ impl SubengineCore {
         registrations: Arc<QueueRegistrations>,
     ) -> Result<Self, SubengineError> {
         let invalid = |text: String| -> Result<Self, SubengineError> {
-            Err(SubengineError::InvalidConfig(text))
+            Err(InvalidConfig(text))
         };
         let (expected_queue, reference) = match cfg.device.kind() {
             DeviceKind::Cpu => (QueueKind::Cpu, cpu_reference()),
@@ -104,7 +105,7 @@ impl SubengineCore {
 
 /// Numeric tuning axes have no fixed value set, so the reference does not bound them.
 pub(crate) fn within_reference(own: &CapabilitySet, reference: &CapabilitySet) -> bool {
-    let tuning = [crate::c::batch_size_capability::batch_sizeCapability(), crate::c::tile_size::tile_size(), crate::c::thread_count::thread_count()];
+    let tuning = [batch_sizeCapability(), tile_size(), thread_count()];
     own.iter()
         .all(|(axis, value)| tuning.contains(axis) || reference.contains(axis, value))
 }

@@ -27,19 +27,22 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_stor
 use std::clone::Clone;
 use std::ops::Index;
 use std::string::ToString;
+use crate::a::hash_algorithm_enum::HashAlgorithm::Fast128;
+use crate::a::normalization::Normalization::None;
+use crate::a::pooling::Pooling::PerToken;
 
 #[test]
 fn binding_reports_each_deviating_key_in_order() {
     let expected = headerIndex();
     let mut file = expected.clone();
     file.schema_version = 3;
-    file.hash_algorithm = HashAlgorithm::Fast128;
+    file.hash_algorithm = Fast128;
     file.hash_version = 3;
     file.model_id = "other".to_string();
     file.model_revision = "rev-2".to_string();
     file.dimension = 768;
-    file.pooling = Pooling::PerToken;
-    file.normalization = Normalization::None;
+    file.pooling = PerToken;
+    file.normalization = None;
     file.query_prefix = "q".to_string();
     file.passage_prefix = "p".to_string();
     file.storage_dtype = DType::F32;

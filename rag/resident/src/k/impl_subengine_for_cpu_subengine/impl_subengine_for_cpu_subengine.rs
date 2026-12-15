@@ -22,6 +22,10 @@ use std::option::Option;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Normalizer;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
+use crate::a::resource_state::ResourceState::Ready;
 
 impl Subengine for CpuSubengine {
     fn activate(&self) -> Result<(), String> {
@@ -41,10 +45,10 @@ impl Subengine for CpuSubengine {
             return false;
         }
         match kind {
-            ResourceKind::Encoder => {
+            Encoder => {
                 any_ready(&self.encoders, &self.model_keys(model, encoder_key_of))
             }
-            ResourceKind::Tokenizer | ResourceKind::Normalizer => {
+            Tokenizer | Normalizer => {
                 any_ready(&self.tokenizers, &self.model_keys(model, tokenizer_key_of))
             }
             _ => self.core.is_loaded(kind, model),
@@ -68,5 +72,5 @@ fn any_ready<H: Send + Sync + 'static>(
     registry: &ResourceRegistry<H>,
     keys: &[ResourceKey],
 ) -> bool {
-    keys.iter().any(|k| registry.state(k) == Some(ResourceState::Ready))
+    keys.iter().any(|k| registry.state(k) == Some(Ready))
 }

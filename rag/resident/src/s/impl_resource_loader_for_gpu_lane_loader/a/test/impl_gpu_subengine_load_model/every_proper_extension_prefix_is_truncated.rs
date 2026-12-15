@@ -5,6 +5,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::sample_meta::sample_meta;
 use std::ops::Index;
 use std::result::Result::Err;
+use crate::a::meta_error::MetaError::Truncated;
 
 #[test]
 fn every_proper_extension_prefix_is_truncated() {
@@ -18,7 +19,7 @@ fn every_proper_extension_prefix_is_truncated() {
             &extension[..len],
         );
         match ChunkMeta::decode(&bytes) {
-            Err(MetaError::Truncated { needed, have }) => {
+            Err(Truncated { needed, have }) => {
                 assert_eq!(have, len);
                 assert!(needed > len as u64, "extension prefix of {len} bytes");
             }

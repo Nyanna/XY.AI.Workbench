@@ -10,10 +10,11 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_bu
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::entry_lane::entryLane;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::entry_with::entry_with;
 use std::option::Option::Some;
+use crate::a::batch_limit::BatchLimit::Tasks;
 
 #[test]
 fn keys_are_not_mixed_and_filter_is_honoured() {
-    let fx = cpu_fx(BatchLimit::Tasks(10));
+    let fx = cpu_fx(Tasks(10));
     entryLane(&fx.own, 1, Some("a"), &[]);
     let other_key = entryLane(&fx.own, 2, Some("b"), &[]);
     let filtered = entry_with(&fx.own, 3, Some("a"), &[], false);

@@ -1,10 +1,11 @@
 use crate::a::encoder_error::EncoderError;
 use std::convert::Into;
 use std::string::ToString;
+use crate::a::encoder_error::EncoderError::Incompatible;
 
 #[test]
 fn error_display_stringsEncoder() {
-    let e = EncoderError::Incompatible {
+    let e = Incompatible {
         what: "input",
         expected: "[2, 4, 32]".into(),
         actual: "[2, 4, 8]".into(),

@@ -14,6 +14,7 @@ use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
 use std::time::Instant;
+use crate::a::kernel_error::KernelError::UnknownKernel;
 
 impl CpuKernelRegister {
     pub(crate) fn request_at(
@@ -29,7 +30,7 @@ impl CpuKernelRegister {
             return Ok(Arc::clone(&live.handle));
         }
         let Some(defined) = st.defined.get(&key).cloned() else {
-            return Err(KernelError::UnknownKernel(format!("{name} ({dtype:?})")));
+            return Err(UnknownKernel(format!("{name} ({dtype:?})")));
         };
         let handle: Arc<dyn CpuScoreKernel> = Arc::new(KernelHandle(defined));
         st.live

@@ -15,6 +15,8 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::b::hit_resolve_error::HitResolveError::MissingMapping;
+use crate::b::hit_resolve_error::HitResolveError::StaleGeneration;
 
 pub(crate) fn resolve_with_binding(
     manifest: &Manifest,
@@ -26,12 +28,12 @@ pub(crate) fn resolve_with_binding(
         .segments()
         .iter()
         .find(|s| s.generation() == generation)
-        .ok_or(HitResolveError::StaleGeneration)?;
-    let binding = dir.binding(spec.id()).ok_or(HitResolveError::StaleGeneration)?;
+        .ok_or(StaleGeneration)?;
+    let binding = dir.binding(spec.id()).ok_or(StaleGeneration)?;
     match binding.assignment.lookup(slot) {
         Some(entry) => Ok((entry, binding)),
         None => {
-            Err(HitResolveError::MissingMapping {
+            Err(MissingMapping {
                 generation,
                 slot,
             })

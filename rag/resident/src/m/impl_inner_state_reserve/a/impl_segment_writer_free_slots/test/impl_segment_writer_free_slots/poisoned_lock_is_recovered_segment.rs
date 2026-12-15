@@ -6,13 +6,14 @@ use crate::m::impl_inner_state_reserve::a::impl_segment_writer_free_slots::impl_
 use crate::m::impl_inner_state_reserve::a::impl_segment_writer_free_slots::impl_segment_writer_free_slots::tests::writer_segment::writerSegment;
 use std::clone::Clone;
 use std::sync::Arc;
+use std::thread::spawn;
 
 #[test]
 fn poisoned_lock_is_recoveredSegment() {
     let w = Arc::new(writerSegment(4));
     let poisoner = {
         let w = Arc::clone(&w);
-        std::thread::spawn(move || {
+        spawn(move || {
             let _guard = w.state.lock().unwrap();
             panic!("poison");
         })

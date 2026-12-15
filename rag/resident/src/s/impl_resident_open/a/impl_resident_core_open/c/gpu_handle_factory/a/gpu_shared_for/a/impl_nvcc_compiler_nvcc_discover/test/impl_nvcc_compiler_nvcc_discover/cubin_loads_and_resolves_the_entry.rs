@@ -6,10 +6,11 @@ use crate::a::load_failure::LoadFailure;
 use crate::c::module_loader::ModuleLoader;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::image::image;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::loader::loader;
+use crate::a::code_kind::CodeKind::Cubin;
 
 #[test]
 fn cubin_loads_and_resolves_the_entry() {
     let loader = loader();
-    let function = loader.load(&image(&loader, CodeKind::Cubin), "probe").unwrap();
+    let function = loader.load(&image(&loader, Cubin), "probe").unwrap();
     assert_eq!(function.symbol(), "probe");
 }

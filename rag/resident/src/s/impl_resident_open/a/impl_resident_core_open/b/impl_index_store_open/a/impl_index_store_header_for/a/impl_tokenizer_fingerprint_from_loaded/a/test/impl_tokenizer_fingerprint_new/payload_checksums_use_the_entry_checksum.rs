@@ -13,7 +13,7 @@ use std::result::Result::Ok;
 fn payload_checksums_use_the_entry_checksum() {
     let c = payload_checksums();
     let vector = vec_of(3);
-    let meta = crate::d::encode_meta_parts::encode_meta_parts("dir/a.txt", 4, 9);
+    let meta = encode_meta_parts("dir/a.txt", 4, 9);
     assert_eq!(
         c.checksum(EntryId(1), & vector, & meta), Ok(compute_checksum_parts(& vector,
         "dir/a.txt", 4, 9))

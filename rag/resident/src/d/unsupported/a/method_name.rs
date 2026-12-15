@@ -1,11 +1,15 @@
 use crate::a::access_method::AccessMethod;
+use crate::a::access_method::AccessMethod::Centroid;
+use crate::a::access_method::AccessMethod::Prefix;
+use crate::a::access_method::AccessMethod::Range;
+use crate::a::access_method::AccessMethod::Subtree;
 
 pub(crate) const fn method_name(m: AccessMethod) -> &'static str {
     match m {
-        AccessMethod::Centroid => "centroid",
-        AccessMethod::Prefix => "prefix",
-        AccessMethod::Subtree => "subtree",
-        AccessMethod::Range => "range",
+        Centroid => "centroid",
+        Prefix => "prefix",
+        Subtree => "subtree",
+        Range => "range",
     }
 }
 

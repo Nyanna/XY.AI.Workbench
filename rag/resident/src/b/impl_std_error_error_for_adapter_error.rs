@@ -1,3 +1,4 @@
 use crate::a::adapter_error::AdapterError;
+use std::error::Error;
 
-impl std::error::Error for AdapterError {}
+impl Error for AdapterError {}

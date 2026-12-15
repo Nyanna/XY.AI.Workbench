@@ -17,16 +17,19 @@ use std::option::Option::None;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::d::segment_arena_error::SegmentArenaError::NoReplacement;
+use crate::d::segment_arena_error::SegmentArenaError::OldNotInTable;
+use crate::d::segment_arena_error::SegmentArenaError::Publish;
 
 impl<A: Borrow<Allocator>> SegmentArena<A> {
     pub(crate) fn finish_replace(&self, swap: &TableSwap) -> Result<Epoch, SegmentArenaError> {
         let mut st = self.lock();
-        let info = st.replacement.ok_or(SegmentArenaError::NoReplacement)?;
+        let info = st.replacement.ok_or(NoReplacement)?;
         let mut table = swap.next_table();
         if !table.replace(&info.old.region, info.new.region) {
-            return Err(SegmentArenaError::OldNotInTable);
+            return Err(OldNotInTable);
         }
-        let epoch = swap.publish(table).map_err(SegmentArenaError::Publish)?;
+        let epoch = swap.publish(table).map_err(Publish)?;
         st.replacement = None;
         st.live.remove(&info.old.region);
         st.deferred

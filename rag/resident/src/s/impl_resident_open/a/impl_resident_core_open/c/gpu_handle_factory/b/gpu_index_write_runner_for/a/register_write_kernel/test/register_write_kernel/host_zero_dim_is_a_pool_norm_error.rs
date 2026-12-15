@@ -10,13 +10,15 @@ use crate::f::write_embeddings::a::write_report::WriteReport;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::mem::mem;
 use crate::f::write_embeddings::write_embeddings::write_embeddings;
 use std::sync::atomic::Ordering;
+use crate::a::normalization::Normalization::None;
+use crate::a::pooling::Pooling::Mean;
 
 #[test]
 fn host_zero_dim_is_a_pool_norm_error() {
     let (r, b) = mem(16);
     let norm = PoolNorm {
-        pooling: Pooling::Mean,
-        normalization: Normalization::None,
+        pooling: Mean,
+        normalization: None,
         dim: 0,
     };
     let e = write_embeddings(&r, 0, &mut [1.0], &norm, DType::F32).unwrap_err();

@@ -5,6 +5,7 @@ use parquet::file::reader::Length;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::vec::Vec;
+use std::io::Read;
 
 #[test]
 fn copied_ranges_serve_only_copied_bytes() {
@@ -23,7 +24,7 @@ fn copied_ranges_serve_only_copied_bytes() {
     assert!(copied.get_bytes(u64::MAX, 2).is_err());
     assert!(copied.get_bytes(35, 0).unwrap().is_empty());
     let mut read = Vec::new();
-    std::io::Read::read_to_end(&mut copied.get_read(45).unwrap(), &mut read).unwrap();
+    Read::read_to_end(&mut copied.get_read(45).unwrap(), &mut read).unwrap();
     assert_eq!(read, & source[45..50]);
     assert!(copied.get_read(60).is_err());
 }

@@ -11,21 +11,25 @@ use crate::a::device_kind::DeviceKind;
 use std::clone::Clone;
 use std::default::Default;
 use std::sync::Arc;
+use crate::a::arena_kind::ArenaKind::Staging;
+use crate::a::arena_kind::ArenaKind::Weights;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::Gpu;
 
 pub(crate) fn setupAllocator() -> (Arc<Bookkeeping>, Allocator, Allocator) {
     let mut caps = ArenaCapacities::default();
-    caps.set(ArenaKind::Weights, CAP);
-    caps.set(ArenaKind::Staging, 512);
+    caps.set(Weights, CAP);
+    caps.set(Staging, 512);
     let set = Arc::new(ArenaSet::new(caps));
     let budget = Budget {
         free: u64::MAX / 2,
         total: u64::MAX / 2,
         generation_reserve: 0,
     };
-    let weights = set.ensure(ArenaKind::Weights, &budget).unwrap();
-    let staging = set.ensure(ArenaKind::Staging, &budget).unwrap();
+    let weights = set.ensure(Weights, &budget).unwrap();
+    let staging = set.ensure(Staging, &budget).unwrap();
     let bk = Arc::new(Bookkeeping::new(set));
-    let a = Allocator::new(weights, DeviceKind::Gpu, Arc::clone(&bk));
-    let b = Allocator::new(staging, DeviceKind::Cpu, Arc::clone(&bk));
+    let a = Allocator::new(weights, Gpu, Arc::clone(&bk));
+    let b = Allocator::new(staging, Cpu, Arc::clone(&bk));
     (bk, a, b)
 }

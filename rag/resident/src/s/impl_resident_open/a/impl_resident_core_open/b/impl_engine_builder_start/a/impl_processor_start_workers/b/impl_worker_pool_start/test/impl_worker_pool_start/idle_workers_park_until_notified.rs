@@ -10,16 +10,18 @@ use std::option::Option::Some;
 use std::sync::atomic::Ordering;
 use std::thread;
 use std::time::Duration;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::sleep;
 
 #[test]
 fn idle_workers_park_until_notified() {
     let src = CountingWorker::new(0);
     let p = WorkerPool::start(cfgWorker(2, Some(2)), src.clone()).unwrap();
-    wait_untilWorker(|| src.calls.load(Ordering::SeqCst) >= 2);
-    thread::sleep(Duration::from_millis(50));
-    let before = src.calls.load(Ordering::SeqCst);
-    thread::sleep(Duration::from_millis(100));
+    wait_untilWorker(|| src.calls.load(SeqCst) >= 2);
+    sleep(Duration::from_millis(50));
+    let before = src.calls.load(SeqCst);
+    sleep(Duration::from_millis(100));
     assert_eq!(src.calls.load(Ordering::SeqCst), before);
     p.notifier().notify();
-    wait_untilWorker(|| src.calls.load(Ordering::SeqCst) >= before + 2);
+    wait_untilWorker(|| src.calls.load(SeqCst) >= before + 2);
 }

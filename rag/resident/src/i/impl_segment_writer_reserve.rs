@@ -20,6 +20,10 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::time::Instant;
+use crate::d::write_error::WriteError::InvalidCentroid;
+use crate::d::write_error::WriteError::NoFreeSlot;
+use crate::d::write_error::WriteError::TokensExceedClass;
+use crate::d::write_error::WriteError::TokensOutOfRange;
 
 impl SegmentWriter {
     /// Reserves the next free slot; it stays invisible until committed.
@@ -30,16 +34,16 @@ impl SegmentWriter {
         centroid: Option<CentroidId>,
     ) -> Result<Reservation, WriteError> {
         if centroid == Some(CentroidId(NO_CENTROID)) {
-            return Err(WriteError::InvalidCentroid);
+            return Err(InvalidCentroid);
         }
         if tokens > MAX_TOKENSSegment {
-            return Err(WriteError::TokensOutOfRange {
+            return Err(TokensOutOfRange {
                 tokens,
             });
         }
         let max = self.view.class().max_tokens();
         if tokens > max {
-            return Err(WriteError::TokensExceedClass {
+            return Err(TokensExceedClass {
                 tokens,
                 max,
             });
@@ -47,7 +51,7 @@ impl SegmentWriter {
         let mut st = self.lock();
         Self::sweep_expired(&mut st, false);
         if st.cursor >= self.view.slot_count() {
-            return Err(WriteError::NoFreeSlot);
+            return Err(NoFreeSlot);
         }
         let slot = SlotKernel(st.cursor);
         let addr = self.assignment.device_addr(slot)?;

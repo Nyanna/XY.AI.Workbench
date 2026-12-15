@@ -10,12 +10,16 @@ use std::iter::Iterator;
 use std::ops::FnMut;
 use std::option::Option::Some;
 use std::vec::Vec;
+use crate::b::repr::Repr::Bitmap;
+use crate::b::repr::Repr::Runs;
+use std::borrow::Cow::Borrowed;
+use std::borrow::Cow::Owned;
 
 impl EntrySet {
     pub(crate) fn run_slice(&self) -> Cow<'_, [Run]> {
         match &self.repr {
-            Repr::Runs(v) => Cow::Borrowed(v),
-            Repr::Bitmap(m) => Cow::Owned(bitmap_runs(m)),
+            Runs(v) => Borrowed(v),
+            Bitmap(m) => Owned(bitmap_runs(m)),
         }
     }
 }

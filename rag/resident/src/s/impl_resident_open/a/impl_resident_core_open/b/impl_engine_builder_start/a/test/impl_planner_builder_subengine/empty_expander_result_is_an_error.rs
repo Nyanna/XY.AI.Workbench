@@ -25,13 +25,14 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::trio_planner::trioPlanner;
 use std::option::Option::None;
 use std::sync::Arc;
+use crate::a::task_kind_tag::TaskKindTag::Embedding;
 
 #[test]
 fn empty_expander_result_is_an_error() {
     let log = new_logPlanner();
     let values = ChainBuilder::new(None);
     let planner = builder(&trioPlanner(&log), &values)
-        .expander(E5_SMALL_MODEL_ID, TaskKindTag::Embedding, Arc::new(EmptyExpander))
+        .expander(E5_SMALL_MODEL_ID, Embedding, Arc::new(EmptyExpander))
         .build();
     planner.start().unwrap();
     assert_eq!(

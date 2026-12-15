@@ -6,6 +6,9 @@ use std::cmp::PartialEq;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::a::pool_norm_error::PoolNormError::UnsupportedPooling;
+use crate::a::pool_norm_error::PoolNormError::ZeroDimension;
+use crate::a::pooling::Pooling::Cls;
 
 impl PoolNorm {
     pub(crate) fn new(
@@ -13,11 +16,11 @@ impl PoolNorm {
         normalization: Normalization,
         dim: usize,
     ) -> Result<Self, PoolNormError> {
-        if pooling == Pooling::Cls {
-            return Err(PoolNormError::UnsupportedPooling(format!("{pooling:?}")));
+        if pooling == Cls {
+            return Err(UnsupportedPooling(format!("{pooling:?}")));
         }
         if dim == 0 {
-            return Err(PoolNormError::ZeroDimension);
+            return Err(ZeroDimension);
         }
         Ok(Self {
             pooling,

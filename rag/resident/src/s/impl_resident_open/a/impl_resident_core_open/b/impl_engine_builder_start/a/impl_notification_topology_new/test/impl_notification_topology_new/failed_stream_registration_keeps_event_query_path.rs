@@ -13,11 +13,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::mem::drop;
 use std::ops::Index;
 use std::sync::atomic::Ordering;
+use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::notify_mode::NotifyMode::Fail;
 
 #[test]
 fn failed_stream_registration_keeps_event_query_path() {
     let (gc, count) = tracker();
-    let (stream, _) = notify_stream(NotifyMode::Fail);
+    let (stream, _) = notify_stream(Fail);
     let (event, ctl) = Event::mock();
     drop(gc.submit(lane_with(stream), event, 3));
     assert_eq!(gc.in_flight(), 1);

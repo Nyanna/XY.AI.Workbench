@@ -16,6 +16,8 @@ use std::iter::Iterator;
 use std::sync::Arc;
 use std::thread;
 use std::vec::Vec;
+use crate::a::launch_mode::LaunchMode::Direct;
+use std::thread::spawn;
 
 #[test]
 fn parallel_launches_over_different_keys() {
@@ -27,13 +29,13 @@ fn parallel_launches_over_different_keys() {
         .map(|i| {
             let launcher = Arc::clone(&launcher);
             let lane = Arc::clone(&lane);
-            thread::spawn(move || {
+            spawn(move || {
                 let key = key_of(&format!("op{i}"));
                 let first = launcher
-                    .launch(LaunchMode::Direct, &key, lane.as_ref(), &vec![])
+                    .launch(Direct, &key, lane.as_ref(), &vec![])
                     .unwrap();
                 let second = launcher
-                    .launch(LaunchMode::Direct, &key, lane.as_ref(), &vec![])
+                    .launch(Direct, &key, lane.as_ref(), &vec![])
                     .unwrap();
                 (first.productive, second.productive)
             })

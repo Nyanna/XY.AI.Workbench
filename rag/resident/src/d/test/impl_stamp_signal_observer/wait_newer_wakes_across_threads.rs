@@ -11,6 +11,8 @@ use std::option::Option::Some;
 use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
+use std::thread::sleep;
+use std::thread::spawn;
 
 #[test]
 fn wait_newer_wakes_across_threads() {
@@ -18,8 +20,8 @@ fn wait_newer_wakes_across_threads() {
     let mut obs = idx.subscribe();
     let writer = {
         let idx = Arc::clone(&idx);
-        thread::spawn(move || {
-            thread::sleep(Duration::from_millis(20));
+        spawn(move || {
+            sleep(Duration::from_millis(20));
             idx.write(EntryId(1), prIndex(&[0; 4], b"")).unwrap()
         })
     };

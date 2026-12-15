@@ -7,12 +7,13 @@ use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 use std::iter::Iterator;
 use std::result::Result::Err;
+use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn copy_with_smaller_destination_is_rejected() {
     let b = backendCpu();
-    let src = b.allocate(ArenaKind::Weights, 2 * G, 1).unwrap();
-    let dst = b.allocate(ArenaKind::Weights, G, 1).unwrap();
+    let src = b.allocate(Weights, 2 * G, 1).unwrap();
+    let dst = b.allocate(Weights, G, 1).unwrap();
     b.write(&src, 0, &[5; 2 * G as usize]).unwrap();
     assert_eq!(b.copy(& src, & dst), Err(BackendErrorMemory::StaleRegion));
     let mut out = [1u8; G as usize];

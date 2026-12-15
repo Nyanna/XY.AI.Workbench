@@ -19,6 +19,11 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::atomic::Ordering;
 use tracing::info;
+use crate::a::meta_source::MetaSource::Given;
+use crate::a::meta_source::MetaSource::Keep;
+use crate::b::entry_error::EntryError::Meta;
+use crate::b::entry_error::EntryError::Schema;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl EntryStore {
     pub(crate) fn upsert_with(
@@ -29,7 +34,7 @@ impl EntryStore {
     ) -> Result<Stamp, EntryError> {
         let expected = self.header.vector_bytes();
         if vector.is_empty() || vector.len() != expected {
-            return Err(EntryError::Schema {
+            return Err(Schema {
                 expected,
                 found: vector.len(),
             });
@@ -37,13 +42,13 @@ impl EntryStore {
         let rt = self.runtime()?;
         let mut overlay = self.overlay_write();
         let meta = match meta {
-            MetaSource::Given(bytes) => SharedBytes::from(bytes),
-            MetaSource::Keep => self.kept_meta(&overlay, id),
+            Given(bytes) => SharedBytes::from(bytes),
+            Keep => self.kept_meta(&overlay, id),
         };
         let checksum = self
             .checksum
             .checksum(id, vector, &meta)
-            .map_err(EntryError::Meta)?;
+            .map_err(Meta)?;
         let stamp = rt.counter.next()?;
         let meta_len = meta.len();
         overlay
@@ -56,7 +61,7 @@ impl EntryStore {
                     checksum,
                 }),
             );
-        self.change_seq.fetch_add(1, Ordering::SeqCst);
+        self.change_seq.fetch_add(1, SeqCst);
         rt.signal.publish(stamp);
         info!(
             entry = id.0, stamp = stamp.0, vector_len = vector.len(), meta_len,

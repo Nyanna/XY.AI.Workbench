@@ -12,6 +12,7 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl Subengine for StubSubengine {
     fn activate(&self) -> Result<(), String> {
@@ -37,7 +38,7 @@ impl Subengine for StubSubengine {
     }
 
     fn start(&self) -> Result<(), String> {
-        self.starts.fetch_add(1, Ordering::SeqCst);
+        self.starts.fetch_add(1, SeqCst);
         Ok(())
     }
 }

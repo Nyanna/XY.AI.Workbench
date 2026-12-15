@@ -10,13 +10,17 @@ use crate::a::priority::Priority;
 use crate::a::lock::lock;
 use std::clone::Clone;
 use std::sync::Arc;
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::lane_kind::LaneKind::CopyH2D;
+use crate::a::lane_kind::LaneKind::Insert;
+use crate::a::lane_kind::LaneKind::Query;
 
 #[test]
 fn lane_factory_creates_lanes_with_a_stream_of_the_device() {
     let backend = MockBackendFixture::single();
     let factory = GpuLaneFactory::new(Arc::clone(&backend) as Arc<dyn GpuBackendBackend>, 0);
-    for kind in [LaneKind::Query, LaneKind::Insert, LaneKind::CopyH2D] {
-        let cfg = LaneConfig::preset(kind, DeviceHandle::Gpu(0));
+    for kind in [Query, Insert, CopyH2D] {
+        let cfg = LaneConfig::preset(kind, Gpu(0));
         let lane = factory.create(&cfg).unwrap();
         assert_eq!(lane.kind(), kind);
         assert_eq!(lane.device(), DeviceHandle::Gpu(0));

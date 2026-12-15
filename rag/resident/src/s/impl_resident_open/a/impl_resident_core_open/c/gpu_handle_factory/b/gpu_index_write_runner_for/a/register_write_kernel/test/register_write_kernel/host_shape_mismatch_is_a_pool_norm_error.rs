@@ -10,6 +10,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::pn_embedding::pnEmbedding;
 use crate::f::write_embeddings::write_embeddings::write_embeddings;
 use std::sync::atomic::Ordering;
+use crate::a::normalization::Normalization::None;
 
 #[test]
 fn host_shape_mismatch_is_a_pool_norm_error() {
@@ -20,7 +21,7 @@ fn host_shape_mismatch_is_a_pool_norm_error() {
     assert!(matches!(e, OutputError::PoolNorm(PoolNormError::ShapeMismatch(_))));
     assert_eq!(b.writes.load(Ordering::SeqCst), 0);
     assert_eq!(v, vec![1.0f32; 5]);
-    let e = write_embeddings(&r, 0, &mut v, &pnEmbedding(Normalization::None, 2), DType::F32)
+    let e = write_embeddings(&r, 0, &mut v, &pnEmbedding(None, 2), DType::F32)
         .unwrap_err();
     assert!(matches!(e, OutputError::PoolNorm(PoolNormError::ShapeMismatch(_))));
 }

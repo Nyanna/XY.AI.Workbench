@@ -26,10 +26,12 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::scoring::Scoring::DotProduct;
+use crate::b::scorer_choice::ScorerChoice::Vector;
 
 #[test]
 fn vector_similarity_chain() {
-    let spec = similarity(ScorerChoice::Vector(Scoring::DotProduct), 5);
+    let spec = similarity(Vector(DotProduct), 5);
     let ops = expand(&spec, &models(), &CapabilitySet::new(), None).unwrap();
     assert_eq!(kinds(& ops), vec![OperationKind::Similarity, OperationKind::TopK]);
     let index = IndexId::new("42");

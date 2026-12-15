@@ -1,3 +1,4 @@
 use crate::b::embedding_error::EmbeddingError;
+use std::error::Error;
 
-impl std::error::Error for EmbeddingError {}
+impl Error for EmbeddingError {}

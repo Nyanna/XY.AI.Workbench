@@ -9,10 +9,14 @@ use cudarc::driver::sys;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
+use cudarc::driver::result::device::get;
+use cudarc::driver::result::device::get_name;
+use cudarc::driver::result::device::total_mem;
+use cudarc::driver::sys::CUdevice;
 
 impl CudaBackend {
-    pub(crate) fn describe(ordinal: u32) -> Result<(GpuDeviceInfo, sys::CUdevice), String> {
-        let dev = drv::device::get(ordinal as i32).map_err(textCuda)?;
+    pub(crate) fn describe(ordinal: u32) -> Result<(GpuDeviceInfo, CUdevice), String> {
+        let dev = get(ordinal as i32).map_err(textCuda)?;
         let capability = ComputeCapability {
             major: Self::attribute(
                 dev,
@@ -25,13 +29,13 @@ impl CudaBackend {
         };
         let info = GpuDeviceInfo {
             ordinal,
-            name: drv::device::get_name(dev).map_err(textCuda)?,
+            name: get_name(dev).map_err(textCuda)?,
             compute_capability: capability,
             multiprocessors: Self::attribute(
                 dev,
                 sys::CUdevice_attribute::CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT,
             )?,
-            total_memory: unsafe { drv::device::total_mem(dev) }.map_err(textCuda)? as u64,
+            total_memory: unsafe { total_mem(dev) }.map_err(textCuda)? as u64,
         };
         Ok((info, dev))
     }

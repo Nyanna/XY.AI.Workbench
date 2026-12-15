@@ -6,6 +6,7 @@ use std::iter::Iterator;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_notifications_are_not_lost() {
@@ -14,7 +15,7 @@ fn concurrent_notifications_are_not_lost() {
     let handles: Vec<_> = (0..4)
         .map(|i| {
             let topo = Arc::clone(&topo);
-            std::thread::spawn(move || {
+            spawn(move || {
                 let n = topo.notifier(i).unwrap();
                 for _ in 0..100 {
                     n.notify_result();

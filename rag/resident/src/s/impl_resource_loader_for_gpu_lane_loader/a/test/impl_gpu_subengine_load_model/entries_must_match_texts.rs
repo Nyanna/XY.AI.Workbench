@@ -6,6 +6,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
+use crate::b::resident_task_error::ResidentTaskError::Contract;
 
 #[test]
 fn entries_must_match_texts() {
@@ -15,7 +16,7 @@ fn entries_must_match_texts() {
         let error = embed_task(&["a", "b"], Some(write_request(entries)))
             .validate()
             .unwrap_err();
-        let ResidentTaskError::Contract(text) = error else {
+        let Contract(text) = error else {
             panic!("length mismatch must be a contract error");
         };
         assert!(text.contains(&format!("{entries} entries")), "{text}");

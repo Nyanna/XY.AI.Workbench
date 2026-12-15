@@ -6,6 +6,7 @@ use std::iter::Iterator;
 use std::sync::Arc;
 use std::thread;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_fail_single_winner() {
@@ -13,7 +14,7 @@ fn concurrent_fail_single_winner() {
     let handles: Vec<_> = (0..16)
         .map(|i| {
             let c = Arc::clone(&c);
-            thread::spawn(move || c.fail(i))
+            spawn(move || c.fail(i))
         })
         .collect();
     let wins = handles.into_iter().map(|h| h.join().unwrap()).filter(|b| *b).count();

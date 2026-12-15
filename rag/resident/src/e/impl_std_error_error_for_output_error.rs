@@ -6,14 +6,19 @@ use crate::a::pool_norm_error::PoolNormError;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use crate::d::output_error::OutputError::Kernel;
+use crate::d::output_error::OutputError::Lane;
+use crate::d::output_error::OutputError::Memory;
+use crate::d::output_error::OutputError::PoolNorm;
+use std::error::Error;
 
-impl std::error::Error for OutputError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+impl Error for OutputError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
-            OutputError::Memory(e) => Some(e),
-            OutputError::PoolNorm(e) => Some(e),
-            OutputError::Kernel(e) => Some(e),
-            OutputError::Lane(e) => Some(e),
+            Memory(e) => Some(e),
+            PoolNorm(e) => Some(e),
+            Kernel(e) => Some(e),
+            Lane(e) => Some(e),
             _ => None,
         }
     }

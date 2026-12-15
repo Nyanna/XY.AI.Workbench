@@ -6,13 +6,14 @@ use crate::c::rounded_len::a::max_align_memory::MAX_ALIGNMemory;
 use crate::e::memory_backend::MemoryBackend;
 use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
+use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn allocation_is_rounded_and_aligned() {
     let b = backendCpu();
-    let r1 = b.allocate(ArenaKind::Weights, 1, 64).unwrap();
-    let r2 = b.allocate(ArenaKind::Weights, G + 1, 32).unwrap();
-    let r3 = b.allocate(ArenaKind::Weights, 1, MAX_ALIGNMemory).unwrap();
+    let r1 = b.allocate(Weights, 1, 64).unwrap();
+    let r2 = b.allocate(Weights, G + 1, 32).unwrap();
+    let r3 = b.allocate(Weights, 1, MAX_ALIGNMemory).unwrap();
     assert_eq!(r1.len(), G);
     assert_eq!(r2.len(), 2 * G);
     assert_eq!(r3.len(), G);

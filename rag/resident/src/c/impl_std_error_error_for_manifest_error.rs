@@ -1,3 +1,4 @@
 use crate::b::manifest_error::ManifestError;
+use std::error::Error;
 
-impl std::error::Error for ManifestError {}
+impl Error for ManifestError {}

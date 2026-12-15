@@ -24,6 +24,10 @@ use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
 use std::time::Instant;
+use crate::a::kernel_error::KernelError::Unavailable;
+use crate::d::kernel::Kernel::Gpu;
+use crate::f::slot_kernel_register::SlotKernelRegister::Pending;
+use crate::f::slot_kernel_register::SlotKernelRegister::Ready;
 
 impl KernelRegister {
     pub(crate) fn get(&self, key: &KernelKey) -> Result<Kernel, KernelError> {
@@ -33,7 +37,7 @@ impl KernelRegister {
         };
         if key.dtype == DType::BF16 || !src.dtypes.contains(&key.dtype) {
             return Err(
-                KernelError::Unavailable(
+                Unavailable(
                     format!(
                         "kernel '{}' does not support dtype {}", key.name, dtype_name(key
                         .dtype)
@@ -43,23 +47,23 @@ impl KernelRegister {
         }
         if self.capability.is_none() {
             return Err(
-                KernelError::Unavailable("no compute capability available".to_string()),
+                Unavailable("no compute capability available".to_string()),
             );
         }
         let role = {
             let mut slots = lock(&self.slots);
             match slots.get(key) {
-                Some(SlotKernelRegister::Ready(k)) => return Ok(Kernel::Gpu(k.clone())),
-                Some(SlotKernelRegister::Pending(f)) => RoleKernel::Wait(f.clone()),
+                Some(Ready(k)) => return Ok(Gpu(k.clone())),
+                Some(Pending(f)) => RoleKernel::Wait(f.clone()),
                 None => {
                     let f = Arc::new(FlightKernel::new());
-                    slots.insert(key.clone(), SlotKernelRegister::Pending(f.clone()));
+                    slots.insert(key.clone(), Pending(f.clone()));
                     RoleKernel::Lead(f)
                 }
             }
         };
         match role {
-            RoleKernel::Wait(f) => f.wait().map(Kernel::Gpu),
+            RoleKernel::Wait(f) => f.wait().map(Gpu),
             RoleKernel::Lead(f) => {
                 let started = Instant::now();
                 let result = self.build(key, &src);
@@ -67,7 +71,7 @@ impl KernelRegister {
                     let mut slots = lock(&self.slots);
                     match &result {
                         Ok(k) => {
-                            slots.insert(key.clone(), SlotKernelRegister::Ready(k.clone()));
+                            slots.insert(key.clone(), Ready(k.clone()));
                         }
                         Err(_) => {
                             slots.remove(key);
@@ -82,7 +86,7 @@ impl KernelRegister {
                     );
                 }
                 f.complete(result.clone());
-                result.map(Kernel::Gpu)
+                result.map(Gpu)
             }
         }
     }

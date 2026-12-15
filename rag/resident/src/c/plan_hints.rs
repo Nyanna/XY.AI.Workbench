@@ -9,6 +9,8 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
 use std::vec::Vec;
+use crate::b::hint_plan::HintPlan::Dense;
+use crate::b::hint_plan::HintPlan::Scattered;
 
 pub(crate) fn plan_hints(ranges: &[Option<Span>]) -> HintPlan {
     let mut distinct: Vec<Span> = Vec::new();
@@ -45,9 +47,9 @@ pub(crate) fn plan_hints(ranges: &[Option<Span>]) -> HintPlan {
         covered += u128::from(run_end - run_start);
     }
     if covered * 2 >= u128::from(span_len) {
-        HintPlan::Dense((start, span_len))
+        Dense((start, span_len))
     } else {
-        HintPlan::Scattered(distinct)
+        Scattered(distinct)
     }
 }
 

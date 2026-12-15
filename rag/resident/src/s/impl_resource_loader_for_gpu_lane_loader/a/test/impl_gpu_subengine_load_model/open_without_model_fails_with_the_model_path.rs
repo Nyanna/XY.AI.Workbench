@@ -7,13 +7,15 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
+use crate::a::device_selection::DeviceSelection::CpuOnly;
+use crate::a::resident_error::ResidentError::Model;
 
 #[test]
 fn open_without_model_fails_with_the_model_path() {
-    let mut config = core_config("core-no-model", DeviceSelection::CpuOnly);
+    let mut config = core_config("core-no-model", CpuOnly);
     config.model_dir = scratch_dirScratchDir("core-no-model-dir");
     match ResidentCore::open(&config) {
-        Err(ResidentError::Model(text)) => {
+        Err(Model(text)) => {
             assert!(text.contains(&config.model_dir.display().to_string()), "{text}");
         }
         Err(other) => panic!("unexpected error: {other}"),

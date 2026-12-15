@@ -11,6 +11,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_regi
 use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::option::Option::None;
 use std::sync::atomic::Ordering;
+use crate::a::device_kind::DeviceKind::Cpu;
 
 #[test]
 fn invalid_descriptor_fails_before_the_factory() {
@@ -19,7 +20,7 @@ fn invalid_descriptor_fails_before_the_factory() {
     let mut desc = custom_descriptor(&fx);
     desc.dimension = 0;
     let expected = desc.validate().err().unwrap();
-    let e = expect_errModel(registry.load_encoder(&desc, DeviceClass::Cpu));
+    let e = expect_errModel(registry.load_encoder(&desc, Cpu));
     assert_eq!(e, RegistryError::Config(expected));
     assert_eq!(calls.load(Ordering::SeqCst), 0);
 }

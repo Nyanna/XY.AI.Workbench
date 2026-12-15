@@ -9,11 +9,12 @@ use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 use std::convert::From;
 use std::result::Result::Err;
+use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn stale_generations_are_rejected() {
     let b = backendCpu();
-    let h = b.allocate(ArenaKind::Weights, G, 1).unwrap();
+    let h = b.allocate(Weights, G, 1).unwrap();
     let big = h.with_generation(Generation(u64::from(u32::MAX) + 1));
     assert_eq!(b.free(& big), Err(BackendErrorMemory::StaleRegion));
     let wrong = h.with_generation(Generation(h.generation().0 + 1));

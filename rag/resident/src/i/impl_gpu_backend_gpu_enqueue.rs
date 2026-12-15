@@ -16,6 +16,9 @@ use std::ops::FnOnce;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
+use crate::b::backend_error_memory::BackendErrorMemory::Transfer;
+use cudarc::driver::result::DriverError;
+use cudarc::driver::sys::CUstream;
 
 impl GpuBackendGpu {
     /// Enqueues `op` on the copy stream and records the covering event under one lock.
@@ -26,9 +29,9 @@ impl GpuBackendGpu {
         op: F,
     ) -> Result<Event, BackendErrorMemory>
     where
-        F: FnOnce(sys::CUstream) -> Result<(), drv::DriverError>,
+        F: FnOnce(CUstream) -> Result<(), DriverError>,
     {
-        let fail = |reason: String| BackendErrorMemory::Transfer {
+        let fail = |reason: String| Transfer {
             direction,
             reason,
         };

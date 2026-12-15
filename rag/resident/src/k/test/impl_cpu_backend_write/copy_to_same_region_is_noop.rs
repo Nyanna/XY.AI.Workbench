@@ -8,11 +8,12 @@ use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::vec::Vec;
+use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn copy_to_same_region_is_noop() {
     let b = backendCpu();
-    let r = b.allocate(ArenaKind::Weights, G, 1).unwrap();
+    let r = b.allocate(Weights, G, 1).unwrap();
     let pattern: Vec<u8> = (0..G as usize).map(|i| i as u8).collect();
     b.write(&r, 0, &pattern).unwrap();
     b.copy(&r, &r).unwrap();

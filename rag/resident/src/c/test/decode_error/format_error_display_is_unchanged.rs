@@ -3,10 +3,11 @@ use crate::b::format_error::FormatError;
 use std::clone::Clone;
 use std::convert::Into;
 use std::string::ToString;
+use crate::b::format_error::FormatError::ColumnSchemaMismatch;
 
 #[test]
 fn format_error_display_is_unchanged() {
-    let e = FormatError::ColumnSchemaMismatch {
+    let e = ColumnSchemaMismatch {
         expected: "a".into(),
         found: "b".into(),
     };

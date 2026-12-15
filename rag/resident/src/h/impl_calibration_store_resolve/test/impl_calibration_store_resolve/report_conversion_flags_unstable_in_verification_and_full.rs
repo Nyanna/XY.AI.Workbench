@@ -14,10 +14,12 @@ use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::te
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::measured_calibration::measuredCalibration;
 use crate::h::impl_calibration_store_resolve::c::impl_calibration_store_request_calibration::a::calibrate_record::a::record_from_report::record_from_report::record_from_report;
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::report::report;
+use crate::a::stage_calibration::StageCalibration::Full;
+use crate::a::stage_calibration::StageCalibration::Verification;
 
 #[test]
 fn report_conversion_flags_unstable_in_verification_and_full() {
-    for stage in [StageCalibration::Verification, StageCalibration::Full] {
+    for stage in [Verification, Full] {
         let e = vec![entryCalibration(stage, comb(& [("a", "1")]), measuredCalibration(false))];
         assert!(
             record_from_report(fingerprintCalibration("1"), & report(e, front())).unwrap().unstable

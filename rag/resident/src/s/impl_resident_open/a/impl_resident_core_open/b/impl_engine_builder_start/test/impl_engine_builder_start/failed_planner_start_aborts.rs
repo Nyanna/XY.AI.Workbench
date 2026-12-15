@@ -13,11 +13,13 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::new_log_engine::new_logEngine;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::start_error::start_error;
 use std::sync::Arc;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn failed_planner_start_aborts() {
     let log = new_logEngine();
-    let probe = Probe::new("cpu", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log)
+    let probe = Probe::new("cpu", Cpu, &[Tokenizer], &log)
         .failing_start("nope");
     let late = LateSink::new();
     let e = start_error(baseEngine(&late).subengine(Arc::new(probe)).start());

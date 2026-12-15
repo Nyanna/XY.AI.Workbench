@@ -14,10 +14,11 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
 use std::sync::mpsc;
+use std::sync::mpsc::channel;
 
 pub(crate) fn gated(first: FirstCall) -> Gated {
-    let (entered_tx, entered) = mpsc::channel();
-    let (open, gate_rx) = mpsc::channel();
+    let (entered_tx, entered) = channel();
+    let (open, gate_rx) = channel();
     let warm = Arc::new(GatedWarmUp {
         calls: AtomicUsize::new(0),
         first,

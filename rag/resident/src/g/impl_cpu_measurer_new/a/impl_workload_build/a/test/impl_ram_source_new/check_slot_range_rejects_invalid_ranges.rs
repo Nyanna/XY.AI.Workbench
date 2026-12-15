@@ -5,13 +5,14 @@ use crate::c::check_slot_range::check_slot_range;
 use crate::g::impl_cpu_measurer_new::a::impl_workload_build::a::impl_ram_source_new::tests::sample_source::sample_source;
 use std::ops::Fn;
 use std::result::Result::Err;
+use crate::b::source_error_query::SourceErrorQuery::SlotRange;
 
 #[test]
 fn check_slot_range_rejects_invalid_ranges() {
     let s = sample_source();
     let seg = SegmentId(1);
     let err = |start, end| {
-        Err(SourceErrorQuery::SlotRange {
+        Err(SlotRange {
             segment: seg,
             start,
             end,

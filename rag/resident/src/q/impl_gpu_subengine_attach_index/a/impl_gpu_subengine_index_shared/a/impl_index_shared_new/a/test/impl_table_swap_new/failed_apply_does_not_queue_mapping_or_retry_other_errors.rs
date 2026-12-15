@@ -9,11 +9,12 @@ use std::ops::Deref;
 use std::ops::DerefMut;
 use std::sync::Mutex;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn failed_apply_does_not_queue_mapping_or_retry_other_errors() {
     let (p, swap, sink) = publisher();
-    sink.fail.store(true, Ordering::SeqCst);
+    sink.fail.store(true, SeqCst);
     let calls = Mutex::new(0usize);
     let err = p
         .apply_with_mapping(

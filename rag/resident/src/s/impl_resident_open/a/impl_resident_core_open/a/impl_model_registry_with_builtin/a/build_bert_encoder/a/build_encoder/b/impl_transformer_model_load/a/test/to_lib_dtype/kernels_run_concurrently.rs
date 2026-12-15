@@ -8,11 +8,12 @@ use crate::e::library_kernel_source_fn::library_kernel_source_fn::library_kernel
 use std::clone::Clone;
 use std::ops::Fn;
 use std::ops::Index;
+use std::thread::scope;
 
 #[test]
 fn kernels_run_concurrently() {
     let source = library_kernel_source();
-    std::thread::scope(|s| {
+    scope(|s| {
         for i in 0..8 {
             let source = source.clone();
             s.spawn(move || {

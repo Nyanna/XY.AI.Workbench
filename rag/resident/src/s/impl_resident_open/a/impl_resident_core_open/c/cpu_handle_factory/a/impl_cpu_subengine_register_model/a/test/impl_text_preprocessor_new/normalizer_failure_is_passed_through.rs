@@ -14,6 +14,8 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_fact
 use std::option::Option::Some;
 use std::string::ToString;
 use std::sync::Arc;
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Query;
+use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::Prefix;
 
 #[test]
 fn normalizer_failure_is_passed_through() {
@@ -22,18 +24,18 @@ fn normalizer_failure_is_passed_through() {
     let err = encode_texts(
             &t,
             &pre,
-            &EncodingSchema::Prefix,
+            &Prefix,
             &["hello", "bad text"],
-            EmbedMode::Query,
+            Query,
         )
         .unwrap_err();
     assert_eq!(err, TextEncodingError::Normalize(NormalizeError("boom".to_string())));
     let err = encode_and_batch(
         &t,
         &pre,
-        &EncodingSchema::Prefix,
+        &Prefix,
         &["bad"],
-        EmbedMode::Query,
+        Query,
         &configText(),
         )
         .unwrap_err();

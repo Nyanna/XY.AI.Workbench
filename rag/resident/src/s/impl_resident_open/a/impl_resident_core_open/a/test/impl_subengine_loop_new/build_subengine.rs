@@ -26,6 +26,7 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::vec::Vec;
+use crate::a::memory_class::MemoryClass::Ram;
 
 pub(crate) fn buildSubengine(
     capacity: usize,
@@ -43,7 +44,7 @@ pub(crate) fn buildSubengine(
             fail,
             log: log.clone(),
         });
-        registry.register(key.to_string(), MemoryClass::Ram, loader).unwrap();
+        registry.register(key.to_string(), Ram, loader).unwrap();
     }
     let tickets: Arc<Mutex<Vec<LoadTicket<TestHandle>>>> = Arc::new(
         Mutex::new(Vec::new()),

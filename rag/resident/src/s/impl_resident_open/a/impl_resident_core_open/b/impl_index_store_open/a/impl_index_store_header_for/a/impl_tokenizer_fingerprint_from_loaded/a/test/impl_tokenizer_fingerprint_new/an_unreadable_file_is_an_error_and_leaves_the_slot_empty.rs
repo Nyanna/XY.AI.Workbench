@@ -7,13 +7,15 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::missing_path::missing_path;
 use std::clone::Clone;
 use std::default::Default;
+use std::fs::remove_file;
+use std::fs::write;
 
 #[test]
 fn an_unreadable_file_is_an_error_and_leaves_the_slot_empty() {
     let path = missing_path();
-    std::fs::write(&path, b"not a parquet file").unwrap();
+    write(&path, b"not a parquet file").unwrap();
     let lazy = FileLazyIndex::new(path.clone(), headerFile(8), OpenOptions::default(), IndexSlot::default());
     assert!(lazy.get().is_err());
     assert!(lazy.slot().get().is_none());
-    let _ = std::fs::remove_file(path);
+    let _ = remove_file(path);
 }

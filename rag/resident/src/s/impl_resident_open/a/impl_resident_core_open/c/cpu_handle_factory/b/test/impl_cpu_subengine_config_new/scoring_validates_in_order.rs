@@ -19,6 +19,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::spec_cpu::specCpu;
 use std::ops::Index;
 use std::result::Result::Err;
+use std::fs::write;
 
 #[test]
 fn scoring_validates_in_order() {
@@ -44,7 +45,7 @@ fn scoring_validates_in_order() {
     assert!(ctx.score(& requestCpu(& id, Metric::Dot, & query, & entries)).is_ok());
     let dir = TempDirCpu::new();
     let broken = dir.file("broken.parquet");
-    std::fs::write(&broken, b"garbage").unwrap();
+    write(&broken, b"garbage").unwrap();
     sub.manager().attach(specCpu("broken", broken, headerCpu(DIMCpu))).unwrap();
     assert!(
         matches!(ctx.score(& requestCpu(& IndexId::new("broken"), Metric::Dot, & [], &

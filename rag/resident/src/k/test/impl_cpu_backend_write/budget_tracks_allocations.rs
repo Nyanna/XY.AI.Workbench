@@ -8,6 +8,7 @@ use crate::e::memory_backend::MemoryBackend;
 use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 use crate::k::impl_cpu_backend_write::tests::caps_cpu::capsCpu;
+use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn budget_tracks_allocations() {
@@ -17,7 +18,7 @@ fn budget_tracks_allocations() {
     assert_eq!(before.total, total);
     assert_eq!(before.free, total);
     assert_eq!(before.generation_reserve, capsCpu().generation_reserve(4));
-    let r = b.allocate(ArenaKind::Weights, 1000, 1).unwrap();
+    let r = b.allocate(Weights, 1000, 1).unwrap();
     let after = b.budget().unwrap();
     assert_eq!(after.free, total - r.len());
     assert!(after.free <= after.total);

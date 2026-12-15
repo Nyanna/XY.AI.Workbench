@@ -22,13 +22,15 @@ use crate::q::impl_batch_runner_for_gpu_index_write_runner::a::write_embeddings_
 use std::convert::Into;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::compiler_error::CompilerError::Failed;
+use crate::a::device_handle::DeviceHandle::Gpu;
 
 #[test]
 fn gpu_compile_error_is_passed_through() {
     let e = env_withEmbedding(
-        DeviceHandle::Gpu(0),
+        Gpu(0),
         true,
-        Some(CompilerError::Failed {
+        Some(Failed {
             log: "boom".into(),
         }),
         None,

@@ -25,6 +25,16 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::a::launch_outcome::LaunchOutcome::Hits;
+use crate::a::launch_outcome::LaunchOutcome::Partial;
+use crate::b::region_error::RegionError::Overflow;
+use crate::e::exec_error::ExecError::Arena;
+use crate::e::exec_error::ExecError::ArenaExhausted;
+use crate::e::exec_error::ExecError::Batch;
+use crate::e::exec_error::ExecError::InvalidConfig;
+use crate::e::exec_error::ExecError::Progress;
+use crate::e::exec_error::ExecError::ProgressOutOfRange;
+use crate::e::exec_error::ExecError::Region;
 
 /// Runs an already begun batch to its hits. Always ends the batch; on error all
 /// reserved segments are released, on success they belong to the caller.
@@ -54,7 +64,7 @@ where
         }
         (Ok(_), Err(e)) => {
             release_all(arena, &segments);
-            Err(ExecError::Batch(e))
+            Err(Batch(e))
         }
         (Err(e), _) => {
             release_all(arena, &segments);
@@ -77,17 +87,17 @@ where
     A: Borrow<Allocator>,
 {
     if config.range_len == 0 || config.max_ranges == 0 {
-        return Err(ExecError::InvalidConfig);
+        return Err(InvalidConfig);
     }
     let mut partials: u32 = 0;
     let mut current = input.region;
     loop {
         if segments.len() >= config.max_ranges {
-            return Err(ExecError::ArenaExhausted {
+            return Err(ArenaExhausted {
                 max_ranges: config.max_ranges,
             });
         }
-        let seg = arena.allocate(config.range_len).map_err(ExecError::Arena)?;
+        let seg = arena.allocate(config.range_len).map_err(Arena)?;
         segments.push(seg);
         let handle = RegionHandle::new(
                 seg.region.arena(),
@@ -95,21 +105,21 @@ where
                 seg.len,
                 seg.region.generation(),
             )
-            .map_err(ExecError::Region)?;
-        batch.assign_ranges(id, &[handle]).map_err(ExecError::Batch)?;
+            .map_err(Region)?;
+        batch.assign_ranges(id, &[handle]).map_err(Batch)?;
         let inputs = BatchInputs {
             regions: vec![current],
         };
-        match batch.run(id, &inputs).map_err(ExecError::Batch)? {
-            LaunchOutcome::Hits { hits } => return Ok((partials, hits)),
-            LaunchOutcome::Partial { .. } => {
+        match batch.run(id, &inputs).map_err(Batch)? {
+            Hits { hits } => return Ok((partials, hits)),
+            Partial { .. } => {
                 partials = partials.saturating_add(1);
                 let processed = progress
                     .write_result(handle)
-                    .map_err(ExecError::Progress)?
+                    .map_err(Progress)?
                     .valid_len();
                 if processed > current.len() {
-                    return Err(ExecError::ProgressOutOfRange {
+                    return Err(ProgressOutOfRange {
                         processed,
                         input_len: current.len(),
                     });
@@ -117,14 +127,14 @@ where
                 let offset = current
                     .offset()
                     .checked_add(processed)
-                    .ok_or(ExecError::Region(RegionError::Overflow))?;
+                    .ok_or(Region(Overflow))?;
                 current = RegionHandle::new(
                         current.arena(),
                         offset,
                         current.len() - processed,
                         current.generation(),
                     )
-                    .map_err(ExecError::Region)?;
+                    .map_err(Region)?;
             }
         }
     }

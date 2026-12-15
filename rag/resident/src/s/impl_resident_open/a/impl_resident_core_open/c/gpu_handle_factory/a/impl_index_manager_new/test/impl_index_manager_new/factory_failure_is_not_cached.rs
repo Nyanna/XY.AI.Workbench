@@ -9,11 +9,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use std::result::Result::Err;
 use std::string::ToString;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn factory_failure_is_not_cached() {
     let (factory, controller) = registered(&["a"]);
-    factory.fail_remaining.store(1, Ordering::SeqCst);
+    factory.fail_remaining.store(1, SeqCst);
     assert_eq!(
         controller.ensure(& idResidency("a"), & Scope::All),
         Err(ResidencyErrorResidency::Backend("factory failed".to_string()))

@@ -14,6 +14,7 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result;
 use std::vec::Vec;
+use crate::b::index_error::IndexError::Backend;
 
 impl Index for FlakyIndex {
     fn access_methods(&self) -> &[AccessMethod] {
@@ -46,7 +47,7 @@ impl Index for FlakyIndex {
 
     fn write(&self, id: EntryId, payload: PayloadRef<'_>) -> Result<Stamp, IndexError> {
         if self.failing.lock().unwrap().contains(&id) {
-            return Err(IndexError::Backend("down".into()));
+            return Err(Backend("down".into()));
         }
         self.inner.write(id, payload)
     }

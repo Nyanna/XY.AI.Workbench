@@ -14,6 +14,7 @@ use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::vec::Vec;
+use std::mem::take;
 
 impl Eviction {
     /// Releases deferred regions with `epoch <= min_reader_epoch`; returns the
@@ -21,7 +22,7 @@ impl Eviction {
     pub(crate) fn reclaim(&self, min_reader_epoch: Epoch) -> usize {
         let ready = {
             let mut st = lock(&self.state);
-            let (ready, kept): (Vec<DeferredEviction>, Vec<DeferredEviction>) = std::mem::take(
+            let (ready, kept): (Vec<DeferredEviction>, Vec<DeferredEviction>) = take(
                     &mut st.deferred,
                 )
                 .into_iter()

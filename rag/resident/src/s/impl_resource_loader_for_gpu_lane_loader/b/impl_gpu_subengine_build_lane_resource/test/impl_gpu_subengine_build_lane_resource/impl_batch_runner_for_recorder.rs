@@ -7,6 +7,8 @@ use crate::a::launch::Launch;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::recorder::Recorder;
 use std::result::Result;
 use std::sync::atomic::Ordering;
+use crate::a::launch::Launch::Pending;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl BatchRunner<JobCuda> for Recorder {
     fn collect(
@@ -15,18 +17,18 @@ impl BatchRunner<JobCuda> for Recorder {
         _batch: ExecBatch<JobCuda>,
         result: Result<
             (),
-            crate::b::event_error::EventError,
+            EventError,
         >,
     ) {
         assert!(result.is_ok());
-        self.collects.fetch_add(1, Ordering::SeqCst);
+        self.collects.fetch_add(1, SeqCst);
     }
 
     fn run(&self, lane: &mut Lane, _batch: &mut ExecBatch<JobCuda>) -> Launch {
-        self.runs.fetch_add(1, Ordering::SeqCst);
+        self.runs.fetch_add(1, SeqCst);
         if lane.stream().is_some() {
-            self.streams.fetch_add(1, Ordering::SeqCst);
+            self.streams.fetch_add(1, SeqCst);
         }
-        Launch::Pending
+        Pending
     }
 }

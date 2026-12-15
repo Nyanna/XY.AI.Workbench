@@ -10,10 +10,11 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::similarity::similarity;
 use std::option::Option::None;
 use std::string::ToString;
+use crate::b::scorer_choice::ScorerChoice::CrossEncoder;
 
 #[test]
 fn cross_encoder_requires_the_dedicated_axis() {
     let caps = CapabilitySet::new().with("scoring", "minilm");
-    let spec = similarity(ScorerChoice::CrossEncoder("minilm".to_string()), 4);
+    let spec = similarity(CrossEncoder("minilm".to_string()), 4);
     assert!(expand(& spec, & models(), & caps, None).is_err());
 }

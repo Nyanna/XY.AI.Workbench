@@ -1,10 +1,14 @@
 use crate::a::job_error::JobError;
 use std::fmt;
+use crate::a::job_error::JobError::Panicked;
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::fmt::Result;
 
-impl fmt::Display for JobError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for JobError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         match self {
-            JobError::Panicked(msg) => write!(f, "job panicked: {msg}"),
+            Panicked(msg) => write!(f, "job panicked: {msg}"),
         }
     }
 }

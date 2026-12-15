@@ -25,6 +25,7 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::Mutex;
+use std::fs::remove_dir_all;
 
 #[test]
 fn announced_entries_are_created_with_their_location() {
@@ -44,5 +45,5 @@ fn announced_entries_are_created_with_their_location() {
     assert!(index.metas.lock().unwrap().is_empty());
     drop(index);
     drop(store);
-    let _ = fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

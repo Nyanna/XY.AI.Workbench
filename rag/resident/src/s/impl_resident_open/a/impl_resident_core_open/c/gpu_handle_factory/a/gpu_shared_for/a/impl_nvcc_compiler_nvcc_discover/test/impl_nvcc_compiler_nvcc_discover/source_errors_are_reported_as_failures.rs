@@ -9,12 +9,14 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::work_dir::work_dir;
 use std::result::Result::Err;
 use std::string::ToString;
+use crate::a::code_kind::CodeKind::Ptx;
+use std::fs::remove_dir_all;
 
 #[test]
 fn source_errors_are_reported_as_failures() {
     let dir = work_dir();
-    let mut req = requestNvcc(CodeKind::Ptx);
+    let mut req = requestNvcc(Ptx);
     req.source = "this is not cuda".to_string();
     assert!(matches!(compiler(& dir).compile(& req), Err(CompilerError::Failed { .. })));
-    let _ = std::fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

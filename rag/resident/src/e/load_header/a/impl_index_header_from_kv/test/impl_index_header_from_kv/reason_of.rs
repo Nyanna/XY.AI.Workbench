@@ -1,12 +1,14 @@
 use crate::c::check_file::b::change_check::ChangeCheck;
 use crate::c::check_file::a::check_reason::CheckReason;
+use crate::c::check_file::b::change_check::ChangeCheck::ContentCheckRequired;
+use crate::c::check_file::b::change_check::ChangeCheck::Unchanged;
 
 pub(crate) fn reason_of(c: ChangeCheck) -> CheckReason {
     match c {
-        ChangeCheck::ContentCheckRequired { reason, diagnostic } => {
+        ContentCheckRequired { reason, diagnostic } => {
             assert!(! diagnostic.is_empty());
             reason
         }
-        ChangeCheck::Unchanged => panic!("expected content check"),
+        Unchanged => panic!("expected content check"),
     }
 }

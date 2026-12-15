@@ -7,6 +7,7 @@ use crate::d::text_preprocessor::TextPreprocessor;
 use crate::a::lock::lock;
 use std::clone::Clone;
 use std::result::Result;
+use crate::c::cpu_error::CpuError::UnknownModel;
 
 impl<'a> CpuContext<'a> {
     /// The model's text preprocessor; identity if the model has no external normalizer.
@@ -14,6 +15,6 @@ impl<'a> CpuContext<'a> {
         lock(&self.sub.entries)
             .get(model)
             .map(|e| e.preprocessor.clone())
-            .ok_or_else(|| CpuError::UnknownModel(model.clone()))
+            .ok_or_else(|| UnknownModel(model.clone()))
     }
 }

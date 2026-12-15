@@ -35,6 +35,19 @@ use crate::q::impl_batch_runner_for_gpu_score_runner::a::impl_gpu_manager_sync_t
 use crate::q::impl_batch_runner_for_gpu_score_runner::a::impl_gpu_manager_sync_to_vram::b::encode_segment_table::encode_segment_table::encode_segment_table;
 use crate::q::impl_batch_runner_for_gpu_score_runner::impl_batch_runner_for_gpu_score_runner::dense_dot_for_dim;
 use std::sync::atomic::{AtomicBool, Ordering};
+use crate::a::lane_kind::LaneKind::Query;
+use crate::a::time_probe::TimeProbe::Time;
+use crate::a::validity_kind::ValidityKind::NonFinite;
+use crate::a::validity_kind::ValidityKind::Valid;
+use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
+use crate::c::deviation_outcome::DeviationOutcome::Measured;
+use crate::e::measure_error::MeasureError::Rig;
+use cudarc::driver::result::device::get;
+use cudarc::driver::result::device::get_uuid;
+use cudarc::driver::sys::CUresult;
+use cudarc::driver::sys::cuDriverGetVersion;
+use half::f16;
+use std::sync::atomic::Ordering::Relaxed;
 const ROWS: usize = 64;
 const MAX_DEVIATION: f64 = 0.00001;
 const RESOURCE: &str = "dense_dot_f16_f32";
@@ -45,13 +58,13 @@ pub(crate) fn gpu_scoring_calibration(
     workspace: Arc<GpuWorkspace>,
 ) -> Result<GpuScoreCalibration, String> {
     let info = &sub.info;
-    let device = driver::device::get(info.ordinal as i32)
+    let device = get(info.ordinal as i32)
         .map_err(|error| format!("CUDA device: {error:?}"))?;
-    let uuid = driver::device::get_uuid(device)
+    let uuid = get_uuid(device)
         .map_err(|error| format!("CUDA device UUID: {error:?}"))?;
     let mut version = 0;
-    let status = unsafe { sys::cuDriverGetVersion(&mut version) };
-    if status != sys::CUresult::CUDA_SUCCESS {
+    let status = unsafe { cuDriverGetVersion(&mut version) };
+    if status != CUresult::CUDA_SUCCESS {
         return Err(format!("CUDA driver version: {status:?}"));
     }
     let mut fingerprint = Fingerprint::detect(
@@ -81,7 +94,7 @@ pub(crate) fn gpu_scoring_calibration(
         let lane = sub
             .lanes
             .create(
-                &lane_config(LaneKind::Query, sub.device(), sub.cfg.lane_workspace_bytes),
+                &lane_config(Query, sub.device(), sub.cfg.lane_workspace_bytes),
             )?;
         let measure = DenseMeasure::new(
             lane,
@@ -177,7 +190,7 @@ impl DenseMeasure {
                 bytes[at..at + 4].copy_from_slice(&q.to_le_bytes());
                 let value = (((i * 17 + r * 23) % 127) as f32 - 63.0)
                     / (127.0 * (dim as f32).sqrt());
-                let h = half::f16::from_f32(value);
+                let h = f16::from_f32(value);
                 let at = rows + (r * dim + i) * 2;
                 bytes[at..at + 2].copy_from_slice(&h.to_bits().to_le_bytes());
                 reference += f64::from(q) * f64::from(h.to_f32());
@@ -218,21 +231,21 @@ impl DenseMeasure {
         self.workspace
             .region
             .write(self.region.offset() as usize + self.offsets[1], &[0; 16])
-            .map_err(|error| MeasureError::Rig(error.to_string()))?;
+            .map_err(|error| Rig(error.to_string()))?;
         let mut lane = lock(&self.lane);
-        self.in_flight.store(true, Ordering::Relaxed);
+        self.in_flight.store(true, Relaxed);
         let started = Instant::now();
         dense_dot_for_dim(self.dim, &self.kernels, &mut lane, DType::F16, &self.params)
-            .map_err(MeasureError::Rig)?
+            .map_err(Rig)?
             .wait()
-            .map_err(|error| MeasureError::Rig(format!("{error:?}")))?;
-        self.in_flight.store(false, Ordering::Relaxed);
+            .map_err(|error| Rig(format!("{error:?}")))?;
+        self.in_flight.store(false, Relaxed);
         Ok(started.elapsed().as_secs_f64() * 1e9)
     }
 }
 impl Drop for DenseMeasure {
     fn drop(&mut self) {
-        if !self.in_flight.load(Ordering::Relaxed) {
+        if !self.in_flight.load(Relaxed) {
             self.workspace.release(self.region.clone());
         }
     }
@@ -244,29 +257,29 @@ impl Measure for DenseMeasure {
         self.workspace
             .region
             .read(self.region.offset() as usize + self.offsets[0], &mut bytes)
-            .map_err(|error| MeasureError::Rig(error.to_string()))?;
+            .map_err(|error| Rig(error.to_string()))?;
         let mut deviation = 0.0f64;
         for (raw, expected) in bytes.chunks_exact(4).zip(self.expected) {
             let score = f32::from_le_bytes([raw[0], raw[1], raw[2], raw[3]]);
             if !score.is_finite() {
-                return Ok(DeviationOutcome::Incompatible {
+                return Ok(Incompatible {
                     validity: Validity {
-                        kind: ValidityKind::NonFinite,
+                        kind: NonFinite,
                         text: "non-finite dense dot score".to_string(),
                     },
                 });
             }
             deviation = deviation.max(f64::from((score - expected).abs()));
         }
-        Ok(DeviationOutcome::Measured {
+        Ok(Measured {
             deviation,
             validity: Validity {
-                kind: ValidityKind::Valid,
+                kind: Valid,
                 text: String::new(),
             },
         })
     }
     fn time_probe(&self, _: &Combination) -> Result<TimeProbe, MeasureError> {
-        self.launch().map(TimeProbe::Time)
+        self.launch().map(Time)
     }
 }

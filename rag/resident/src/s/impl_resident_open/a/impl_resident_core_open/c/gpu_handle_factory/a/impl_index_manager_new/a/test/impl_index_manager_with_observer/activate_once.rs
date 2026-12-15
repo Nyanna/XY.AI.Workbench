@@ -6,6 +6,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use std::result::Result::Ok;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn activate_once() {
@@ -14,7 +15,7 @@ fn activate_once() {
     let calls = AtomicUsize::new(0);
     for _ in 0..3 {
         m.activate(|_| {
-                calls.fetch_add(1, Ordering::SeqCst);
+                calls.fetch_add(1, SeqCst);
                 Ok(())
             })
             .unwrap();

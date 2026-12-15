@@ -17,15 +17,18 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;
+use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::embedding_mode::EmbeddingMode::Query;
+use crate::b::scorer_choice::ScorerChoice::CrossEncoder;
 
 #[test]
 fn expand_is_pure() {
-    let spec = embedding(EmbeddingMode::Query, Some("idx"));
-    let gpu = idleExpander(&[DeviceKind::Gpu]);
+    let spec = embedding(Query, Some("idx"));
+    let gpu = idleExpander(&[Gpu]);
     let a = run_embedding(&spec, Some(&gpu));
     let b = run_embedding(&spec, Some(&gpu));
     assert_eq!(a, b);
-    let sim = similarity(ScorerChoice::CrossEncoder("minilm".to_string()), 9);
+    let sim = similarity(CrossEncoder("minilm".to_string()), 9);
     let a = expand(&sim, &models(), &cross_encoder_caps(), None).unwrap();
     let b = expand(&sim, &models(), &cross_encoder_caps(), None).unwrap();
     assert_eq!(a, b);

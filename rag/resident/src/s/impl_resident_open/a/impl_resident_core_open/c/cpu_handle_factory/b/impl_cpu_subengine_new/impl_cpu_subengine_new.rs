@@ -44,6 +44,12 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
+use crate::a::lane_kind::LaneKind::CopyH2D;
+use crate::a::lane_kind::LaneKind::Insert;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::a::lane_kind::LaneKind::Update;
+use crate::c::cpu_error::CpuError::InvalidConfig;
+use crate::c::cpu_error::CpuError::Pool;
 
 impl CpuSubengine {
     /// Validates, builds the core, the registries and the calibration pool. Loads nothing.
@@ -52,16 +58,16 @@ impl CpuSubengine {
         deps: CpuDeps,
     ) -> Result<Arc<Self>, CpuError> {
         if cfg.name.is_empty() {
-            return Err(CpuError::InvalidConfig("name is empty".to_string()));
+            return Err(InvalidConfig("name is empty".to_string()));
         }
         let mut own = precision_capabilities(DeviceKind::Cpu);
         own.extend(cfg.extra_capabilities.iter().map(|(a, v)| (a.clone(), v.clone())));
         let shared = cfg.shared_capabilities.clone().unwrap_or_else(|| own.clone());
         let lanes = [
-            LaneKind::Query,
-            LaneKind::Insert,
-            LaneKind::Update,
-            LaneKind::CopyH2D,
+            Query,
+            Insert,
+            Update,
+            CopyH2D,
         ]
             .into_iter()
             .map(|kind| LaneConfig::preset(kind, DeviceHandle::Cpu))
@@ -88,7 +94,7 @@ impl CpuSubengine {
                 &format!("{}-calib", cfg.name),
                 cfg.calibration_threads.max(1),
             )
-            .map_err(CpuError::Pool)?;
+            .map_err(Pool)?;
         let offers = Subengine::offers(&core);
         Ok(
             Arc::new(Self {

@@ -6,14 +6,19 @@ use crate::b::subengine_error::SubengineError;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use crate::c::cpu_error::CpuError::Encoder;
+use crate::c::cpu_error::CpuError::Lane;
+use crate::c::cpu_error::CpuError::Pool;
+use crate::c::cpu_error::CpuError::Subengine;
+use std::error::Error;
 
-impl std::error::Error for CpuError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+impl Error for CpuError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
-            CpuError::Subengine(e) => Some(e),
-            CpuError::Encoder(e) => Some(e),
-            CpuError::Pool(e) => Some(e),
-            CpuError::Lane(e) => Some(e),
+            Subengine(e) => Some(e),
+            Encoder(e) => Some(e),
+            Pool(e) => Some(e),
+            Lane(e) => Some(e),
             _ => None,
         }
     }

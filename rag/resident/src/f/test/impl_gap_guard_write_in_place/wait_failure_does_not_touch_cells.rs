@@ -9,11 +9,12 @@ use crate::c::mock_event_control::MockEventControl;
 use crate::f::impl_gap_guard_write_in_place::tests::setup_doorbell::setupDoorbell;
 use std::string::ToString;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::Release;
 
 #[test]
 fn wait_failure_does_not_touch_cells() {
     let (mut db, c, a) = setupDoorbell();
-    c.test_store(2, Ordering::Release);
+    c.test_store(2, Release);
     let (event, ctl) = Event::mock();
     ctl.fail("x");
     let err = db.wait(&event).err().unwrap();

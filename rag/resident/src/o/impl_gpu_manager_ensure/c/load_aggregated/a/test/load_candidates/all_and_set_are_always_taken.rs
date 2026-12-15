@@ -4,11 +4,13 @@ use crate::a::scope_kind::ScopeKind;
 use crate::h::scope_resolver_registry::ScopeResolverRegistry;
 use std::result::Result::Err;
 use std::sync::Arc;
+use crate::a::scope_kind::ScopeKind::All;
+use crate::a::scope_kind::ScopeKind::Set;
 
 #[test]
 fn all_and_set_are_always_taken() {
     let mut registry = ScopeResolverRegistry::new();
-    for kind in [ScopeKind::All, ScopeKind::Set] {
+    for kind in [All, Set] {
         assert_eq!(
             registry.register(Arc::new(ClaimsKind(kind))),
             Err(ResolveError::DuplicateResolver { kind })

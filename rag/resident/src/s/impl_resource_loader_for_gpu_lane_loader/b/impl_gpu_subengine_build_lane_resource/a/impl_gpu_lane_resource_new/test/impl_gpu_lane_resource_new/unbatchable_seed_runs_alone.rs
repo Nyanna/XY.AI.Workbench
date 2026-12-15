@@ -10,10 +10,11 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_bu
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::entry_lane::entryLane;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::batch_limit::BatchLimit::Tasks;
 
 #[test]
 fn unbatchable_seed_runs_alone() {
-    let fx = cpu_fx(BatchLimit::Tasks(8));
+    let fx = cpu_fx(Tasks(8));
     entryLane(&fx.own, 1, None, &[]);
     let t2 = entryLane(&fx.own, 2, Some("a"), &[]);
     entryLane(&fx.own, 3, Some("a"), &[]);

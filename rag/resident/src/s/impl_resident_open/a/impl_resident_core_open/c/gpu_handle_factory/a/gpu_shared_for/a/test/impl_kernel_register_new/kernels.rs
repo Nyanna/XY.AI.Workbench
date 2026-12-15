@@ -10,11 +10,12 @@ use crate::e::library_kernel_source_fn::library_kernel_source_fn::library_kernel
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_score_runner_for::a::register_gpu_kernels::register_gpu_kernels::register_gpu_kernels;
 use std::clone::Clone;
 use std::sync::Arc;
+use crate::a::device_handle::DeviceHandle::Gpu;
 
 pub(crate) fn kernels(launcher: &Arc<MockLauncherGpuMeasurer>) -> Arc<GpuKernels<8>> {
     let register = Arc::new(
         KernelRegister::new(
-            DeviceHandle::Gpu(0),
+            Gpu(0),
             Arc::new(NullCompiler),
             Arc::new(MockLoaderGpuMeasurer),
             library_kernel_source(),

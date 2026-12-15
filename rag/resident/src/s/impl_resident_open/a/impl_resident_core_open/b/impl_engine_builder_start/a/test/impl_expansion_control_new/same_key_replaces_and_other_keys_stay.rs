@@ -8,16 +8,18 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::notice::notice;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::sorted_keys::sorted_keys;
 use std::clone::Clone;
+use crate::a::execution_environment::ExecutionEnvironment::GpuOnly;
+use crate::a::resource_kind::ResourceKind::Encoder;
 
 #[test]
 fn same_key_replaces_and_other_keys_stay() {
     let control = ExpansionControl::new();
-    let kind = ResourceKind::Encoder;
+    let kind = Encoder;
     control.report_iteration(kind, &idleBackpressure(vec![notice(kind, "a"), notice(kind, "b")]));
     let mut replacement = notice(kind, "a");
     replacement.requirements = ResourceRequirements::new(
         kind,
-        ExecutionEnvironment::GpuOnly,
+        GpuOnly,
     );
     control.report_iteration(kind, &idleBackpressure(vec![replacement.clone()]));
     let notices = control.notifications(kind);

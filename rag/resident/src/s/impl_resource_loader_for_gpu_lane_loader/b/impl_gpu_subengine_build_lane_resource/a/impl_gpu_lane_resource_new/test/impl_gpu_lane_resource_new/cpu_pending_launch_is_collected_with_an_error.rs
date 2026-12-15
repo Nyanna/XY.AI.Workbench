@@ -20,10 +20,11 @@ use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
+use crate::a::launch::Launch::Pending;
 
 #[test]
 fn cpu_pending_launch_is_collected_with_an_error() {
-    let runner = Arc::new(TestRunner::new(Launch::Pending));
+    let runner = Arc::new(TestRunner::new(Pending));
     let fx = build_cpu(runner.clone(), Arc::new(AtomicUsize::new(0)));
     entryLane(&fx.own, 1, None, &[]);
     let claim = fx.own.take().unwrap();

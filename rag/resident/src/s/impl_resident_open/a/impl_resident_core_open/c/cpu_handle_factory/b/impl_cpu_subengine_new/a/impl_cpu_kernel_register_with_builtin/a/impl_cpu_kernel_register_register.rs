@@ -9,6 +9,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
+use crate::a::kernel_error::KernelError::Unavailable;
 
 impl CpuKernelRegister {
     pub(crate) fn register(
@@ -21,7 +22,7 @@ impl CpuKernelRegister {
         let key = (name.to_string(), dtype);
         if st.defined.contains_key(&key) {
             return Err(
-                KernelError::Unavailable(
+                Unavailable(
                     format!("kernel '{name}' for {dtype:?} is already registered"),
                 ),
             );

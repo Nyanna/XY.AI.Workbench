@@ -4,19 +4,29 @@ use crate::a::sink_error::SinkError;
 use crate::d::staging_error::StagingError;
 use crate::c::transfer_error::TransferError;
 use std::fmt;
+use crate::e::device_transfer_error::DeviceTransferError::ArenaExhausted;
+use crate::e::device_transfer_error::DeviceTransferError::Backend;
+use crate::e::device_transfer_error::DeviceTransferError::GatherNoProgress;
+use crate::e::device_transfer_error::DeviceTransferError::InvalidConfig;
+use crate::e::device_transfer_error::DeviceTransferError::Sink;
+use crate::e::device_transfer_error::DeviceTransferError::Staging;
+use crate::e::device_transfer_error::DeviceTransferError::Transfer;
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::fmt::Result;
 
-impl fmt::Display for DeviceTransferError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for DeviceTransferError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         match self {
-            DeviceTransferError::Transfer(e) => write!(f, "{e}"),
-            DeviceTransferError::GatherNoProgress => {
+            Transfer(e) => write!(f, "{e}"),
+            GatherNoProgress => {
                 f.write_str("Gather ohne Fortschritt")
             }
-            DeviceTransferError::ArenaExhausted => f.write_str("Arena erschöpft"),
-            DeviceTransferError::InvalidConfig => f.write_str("invalid transfer config"),
-            DeviceTransferError::Backend(e) => write!(f, "{e}"),
-            DeviceTransferError::Staging(e) => write!(f, "{e}"),
-            DeviceTransferError::Sink(e) => write!(f, "{e}"),
+            ArenaExhausted => f.write_str("Arena erschöpft"),
+            InvalidConfig => f.write_str("invalid transfer config"),
+            Backend(e) => write!(f, "{e}"),
+            Staging(e) => write!(f, "{e}"),
+            Sink(e) => write!(f, "{e}"),
         }
     }
 }

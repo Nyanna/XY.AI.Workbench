@@ -9,14 +9,16 @@ use std::clone::Clone;
 use std::mem::drop;
 use std::option::Option::Some;
 use std::time::Instant;
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::e::init_request::InitRequest::Started;
 
 #[test]
 fn dropped_ticket_returns_to_uninitialized() {
     let loader = CountingLoader::ok();
-    let registry = registry_with("m", MemoryClass::Ram, loader.clone());
+    let registry = registry_with("m", Ram, loader.clone());
     let now = Instant::now();
     match registry.request_init("m", 1, now) {
-        InitRequest::Started(ticket) => drop(ticket),
+        Started(ticket) => drop(ticket),
         _ => panic!("expected Started"),
     }
     assert_eq!(registry.state("m"), Some(ResourceState::Uninitialized));

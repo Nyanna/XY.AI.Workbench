@@ -1,3 +1,4 @@
 use crate::b::backend_error_memory::BackendErrorMemory;
+use std::error::Error;
 
-impl std::error::Error for BackendErrorMemory {}
+impl Error for BackendErrorMemory {}

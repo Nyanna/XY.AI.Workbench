@@ -20,6 +20,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::c::resolve_error::ResolveError::IndexUnavailable;
 
 impl ScopeResolver for CentroidResolver {
     fn access_method(&self) -> AccessMethod {
@@ -38,7 +39,7 @@ impl ScopeResolver for CentroidResolver {
         let Scope::Centroid { count, radius } = scope else {
             return Err(unsupported(self.access_method()));
         };
-        let index = ctx.index.ok_or(ResolveError::IndexUnavailable)?;
+        let index = ctx.index.ok_or(IndexUnavailable)?;
         let selector = ctx
             .cell_selector
             .ok_or_else(|| unsupported(self.access_method()))?;

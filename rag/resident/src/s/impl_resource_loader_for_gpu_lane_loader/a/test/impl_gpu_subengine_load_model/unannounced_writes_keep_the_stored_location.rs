@@ -24,6 +24,7 @@ use std::mem::drop;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::Mutex;
+use std::fs::remove_dir_all;
 
 #[test]
 fn unannounced_writes_keep_the_stored_location() {
@@ -43,5 +44,5 @@ fn unannounced_writes_keep_the_stored_location() {
     assert_eq!(ChunkMeta::decode(&stored.meta), Ok(meta));
     drop(index);
     drop(store);
-    let _ = fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

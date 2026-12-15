@@ -2,10 +2,11 @@ use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::a::transfer_direction::TransferDirection;
 use std::convert::Into;
 use std::string::ToString;
+use crate::b::backend_error_memory::BackendErrorMemory::Transfer;
 
 #[test]
 fn error_display_textsGpu() {
-    let e = BackendErrorMemory::Transfer {
+    let e = Transfer {
         direction: TransferDirection::D2D,
         reason: "same arena".to_string(),
     };

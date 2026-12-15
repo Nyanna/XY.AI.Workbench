@@ -17,6 +17,9 @@ use crate::c::warning::Warning;
 use std::cmp::PartialEq;
 use std::option::Option::Some;
 use std::vec::Vec;
+use crate::a::update_kind::UpdateKind::Bind;
+use crate::c::warning::Warning::BindRejected;
+use crate::c::warning::Warning::UnmappedTarget;
 
 impl UpdateQueue {
     pub(crate) fn apply_bind(
@@ -28,10 +31,10 @@ impl UpdateQueue {
         let Update { entry, slot, stamp, .. } = *update;
         let Some(target) = map.get(slot.segment) else {
             warnings
-                .push(Warning::UnmappedTarget {
+                .push(UnmappedTarget {
                     entry,
                     slot,
-                    kind: UpdateKind::Bind,
+                    kind: Bind,
                 });
             return false;
         };
@@ -49,7 +52,7 @@ impl UpdateQueue {
         }
         if assignment.bind(slot.slot, entry).is_err() {
             warnings
-                .push(Warning::BindRejected {
+                .push(BindRejected {
                     entry,
                     slot,
                 });

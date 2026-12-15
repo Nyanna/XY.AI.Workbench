@@ -16,6 +16,8 @@ use std::convert::Into;
 use std::fs;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use crate::a::resident_error::ResidentError::Index;
+use std::fs::remove_dir_all;
 
 #[test]
 fn header_mismatch_is_detected() {
@@ -35,7 +37,7 @@ fn header_mismatch_is_detected() {
     query.query_prefix = "question: ".into();
     for other in [passage, query] {
         match IndexStore::open(&dir, "docs", &other) {
-            Err(ResidentError::Index(message)) => {
+            Err(Index(message)) => {
                 assert!(message.contains("docs"), "{message}")
             }
             Err(e) => panic!("unexpected error {e:?}"),
@@ -43,5 +45,5 @@ fn header_mismatch_is_detected() {
         }
     }
     assert!(IndexStore::open(& dir, "docs", & descriptor).is_ok());
-    fs::remove_dir_all(&dir).unwrap();
+    remove_dir_all(&dir).unwrap();
 }

@@ -12,16 +12,20 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use std::clone::Clone;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Index;
+use crate::a::resource_kind::ResourceKind::Scorer;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn is_loaded_follows_ownership_and_never_activates() {
     let r = cpu_rig();
     let m = ModelId::new("m");
     for kind in [
-        ResourceKind::Encoder,
-        ResourceKind::Scorer,
-        ResourceKind::Index,
-        ResourceKind::Tokenizer,
+        Encoder,
+        Scorer,
+        Index,
+        Tokenizer,
     ] {
         assert!(! r.core.is_loaded(kind, None));
     }

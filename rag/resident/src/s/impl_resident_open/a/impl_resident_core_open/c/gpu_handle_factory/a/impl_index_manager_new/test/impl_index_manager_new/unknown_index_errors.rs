@@ -10,11 +10,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::impl_index_manager_new::impl_index_manager_new::tests::setup_residency::setupResidency;
 use std::clone::Clone;
 use std::result::Result::Err;
+use crate::b::residency_error_residency::ResidencyErrorResidency::UnknownIndex;
 
 #[test]
 fn unknown_index_errors() {
     let (_, controller) = setupResidency();
-    let unknown = ResidencyErrorResidency::UnknownIndex(idResidency("x"));
+    let unknown = UnknownIndex(idResidency("x"));
     assert_eq!(controller.ensure(& idResidency("x"), & Scope::All), Err(unknown.clone()));
     assert_eq!(controller.reconcile(& idResidency("x")), Err(unknown.clone()));
     assert_eq!(controller.pending(& idResidency("x")), Err(unknown.clone()));

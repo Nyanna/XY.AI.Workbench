@@ -15,12 +15,14 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_bu
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::entry_lane::entryLane;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::launch::Launch::Finished;
 
 #[test]
 fn run_panic_abandons_claims_and_frees_lane() {
-    let mut runner = TestRunner::new(Launch::Finished);
+    let mut runner = TestRunner::new(Finished);
     runner.panic_run = true;
-    let fx = buildLane(BatchLimit::Tasks(2), vec![cpu_laneLane(LaneKind::Query)], runner, false);
+    let fx = buildLane(Tasks(2), vec![cpu_laneLane(LaneKind::Query)], runner, false);
     let t1 = entryLane(&fx.own, 1, Some("a"), &[]);
     let t2 = entryLane(&fx.own, 2, Some("a"), &[]);
     fx.exec_own();

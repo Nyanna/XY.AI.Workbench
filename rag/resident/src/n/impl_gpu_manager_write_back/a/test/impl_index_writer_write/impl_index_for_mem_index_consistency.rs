@@ -20,6 +20,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::b::index_error::IndexError::InvalidVectorLength;
 
 impl Index for MemIndexConsistency {
     fn access_methods(&self) -> &[AccessMethod] {
@@ -61,7 +62,7 @@ impl Index for MemIndexConsistency {
     fn write(&self, id: EntryId, p: PayloadRef<'_>) -> Result<Stamp, IndexError> {
         let elem = self.dtype().size_in_bytes();
         if p.vector.len() % elem != 0 {
-            return Err(IndexError::InvalidVectorLength {
+            return Err(InvalidVectorLength {
                 len: p.vector.len(),
                 elem_size: elem,
             });

@@ -19,16 +19,17 @@ use crate::c::fp32::fp32;
 use crate::c::operands::operands;
 use crate::c::scoring_fn::scoring;
 use std::result::Result::Err;
+use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
 
 #[test]
 fn incompatible_combinations_touch_no_device() {
     let fx = fixtureGpuMeasurer();
     let cases = [
-        comboGpu("2").with(crate::c::scoring_fn::scoring(), ValueCapability::new("bf16")).unwrap(),
+        comboGpu("2").with(scoring(), ValueCapability::new("bf16")).unwrap(),
         comboGpu("2")
-            .with(crate::c::scoring_fn::scoring(), crate::c::fp16::fp16())
+            .with(scoring(), fp16())
             .unwrap()
-            .with(crate::c::operands::operands(), crate::c::fp32::fp32())
+            .with(operands(), fp32())
             .unwrap(),
         comboGpu("0"),
         comboGpu("7"),
@@ -37,7 +38,7 @@ fn incompatible_combinations_touch_no_device() {
     ];
     for c in &cases {
         match fx.gpu.deviation(c).unwrap() {
-            DeviationOutcome::Incompatible { validity } => {
+            Incompatible { validity } => {
                 assert_eq!(validity.kind, ValidityKind::Degenerate);
                 assert!(! validity.text.is_empty());
             }

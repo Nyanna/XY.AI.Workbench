@@ -10,11 +10,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use std::result::Result::Err;
 use std::string::ToString;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn backend_ensure_failure_maps_to_backend_error() {
     let (factory, controller) = registered(&["a"]);
-    factory.backend(&idResidency("a")).fail_ensure.store(true, Ordering::SeqCst);
+    factory.backend(&idResidency("a")).fail_ensure.store(true, SeqCst);
     assert_eq!(
         controller.ensure(& idResidency("a"), & Scope::All),
         Err(ResidencyErrorResidency::Backend("ensure failed".to_string()))

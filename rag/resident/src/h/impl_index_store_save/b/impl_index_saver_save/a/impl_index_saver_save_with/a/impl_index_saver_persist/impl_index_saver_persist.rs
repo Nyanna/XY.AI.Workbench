@@ -55,6 +55,12 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::vec::Vec;
 use tracing::warn;
+use arrow::datatypes::DataType::FixedSizeList;
+use crate::a::save_outcome::SaveOutcome::Written;
+use parquet::file::properties::EnabledStatistics::Page;
+use std::fs::remove_file;
+use std::fs::rename;
+use std::io::ErrorKind::NotFound;
 
 impl IndexSaver {
     pub(crate) fn persist(
@@ -85,13 +91,13 @@ impl IndexSaver {
                 return Err(cause);
             }
         };
-        if let Err(e) = fs::rename(&tmp, &config.path) {
+        if let Err(e) = rename(&tmp, &config.path) {
             remove_temp(&tmp);
             return Err(format!("rename failed: {e}"));
         }
         sync_dir(parent_dir(&config.path))
             .map_err(|e| format!("directory fsync failed: {e}"))?;
-        Ok(SaveOutcome::Written {
+        Ok(Written {
             rows,
             row_groups,
         })
@@ -106,7 +112,7 @@ pub(crate) fn build_batch(
     dimension: usize,
 ) -> Result<RecordBatch, String> {
     let item = match schema.field_with_name(COL_VECTOR).map(|f| f.data_type()) {
-        Ok(DataType::FixedSizeList(item, _)) => item.clone(),
+        Ok(FixedSizeList(item, _)) => item.clone(),
         _ => return Err(format!("column {COL_VECTOR} is not a fixed size list")),
     };
     let size = i32::try_from(dimension)
@@ -152,9 +158,9 @@ pub(crate) fn parent_dir(path: &Path) -> &Path {
 }
 
 pub(crate) fn remove_temp(tmp: &Path) {
-    match fs::remove_file(tmp) {
+    match remove_file(tmp) {
         Ok(()) => {}
-        Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+        Err(e) if e.kind() == NotFound => {}
         Err(e) => {
             warn!(path = % tmp.display(), error = % e, "cannot remove temporary file")
         }
@@ -252,7 +258,7 @@ pub(crate) fn writer_properties(
     Ok(
         WriterProperties::builder()
             .set_compression(Compression::UNCOMPRESSED)
-            .set_statistics_enabled(EnabledStatistics::Page)
+            .set_statistics_enabled(Page)
             .set_column_dictionary_enabled(vector_leaf_path(schema)?, false)
             .set_max_row_group_row_count(Some(config.row_group_rows))
             .set_max_row_group_bytes(None)

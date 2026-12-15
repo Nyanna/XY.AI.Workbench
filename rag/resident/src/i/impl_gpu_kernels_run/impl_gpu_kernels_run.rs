@@ -18,6 +18,9 @@ use std::ops::Index;
 use std::ops::IndexMut;
 use std::result::Result::Err;
 use std::result::Result;
+use crate::d::gpu_kernel_error::GpuKernelError::AckBehind;
+use crate::d::gpu_kernel_error::GpuKernelError::Launch;
+use crate::d::gpu_kernel_error::GpuKernelError::UnsupportedDType;
 
 impl<const DIM: usize> GpuKernels<DIM> {
     pub(crate) fn run(
@@ -29,13 +32,13 @@ impl<const DIM: usize> GpuKernels<DIM> {
         acked: u64,
     ) -> Result<Event, GpuKernelError> {
         if !GPU_DTYPES.contains(&doc_dtype) {
-            return Err(GpuKernelError::UnsupportedDType(doc_dtype));
+            return Err(UnsupportedDType(doc_dtype));
         }
         Self::validate(p, lane.params().len())?;
         let mut launched = lock(&self.launched);
         let n = *launched;
         if n >= 1 && acked < n {
-            return Err(GpuKernelError::AckBehind {
+            return Err(AckBehind {
                 required: n,
                 acked,
             });
@@ -49,7 +52,7 @@ impl<const DIM: usize> GpuKernels<DIM> {
         };
         self.launcher
             .launch(&function, lane, &cfg, &lane.params()[..PARAMS_SIZE])
-            .map_err(|cause| GpuKernelError::Launch {
+            .map_err(|cause| Launch {
                 kernel,
                 grid: cfg.grid,
                 block: cfg.block,

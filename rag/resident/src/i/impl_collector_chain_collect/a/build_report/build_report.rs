@@ -20,6 +20,8 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
+use crate::a::report_error::ReportError::MissingSearchParams;
+use std::cmp::Ordering::Equal;
 
 pub(crate) fn build_report(
     task_id: TaskId,
@@ -28,7 +30,7 @@ pub(crate) fn build_report(
     options: ReportOptions,
     source_link: &dyn Fn(EntryId) -> Option<String>,
 ) -> Result<SimilarityReport, ReportError> {
-    let params = params.ok_or(ReportError::MissingSearchParams)?;
+    let params = params.ok_or(MissingSearchParams)?;
     let mut valid: Vec<&HitResult> = input
         .hits
         .iter()
@@ -64,7 +66,7 @@ pub(crate) fn build_report(
 pub(crate) fn rank_orderSimilarityReport(a: &HitResult, b: &HitResult) -> Ordering {
     b.score
         .partial_cmp(&a.score)
-        .unwrap_or(Ordering::Equal)
+        .unwrap_or(Equal)
         .then_with(|| a.id.cmp(&b.id))
 }
 

@@ -6,6 +6,7 @@ use crate::c::table_swap_error::TableSwapError;
 use crate::c::tracker::Tracker;
 use crate::a::lock::lock;
 use std::result::Result;
+use crate::c::table_swap_error::TableSwapError::UnknownReader;
 
 impl TableSwap {
     /// Reported epoch of the reader, independent of its quiescent flag.
@@ -14,6 +15,6 @@ impl TableSwap {
             .readers
             .get(&id)
             .map(|reader| reader.reported)
-            .ok_or(TableSwapError::UnknownReader(id))
+            .ok_or(UnknownReader(id))
     }
 }

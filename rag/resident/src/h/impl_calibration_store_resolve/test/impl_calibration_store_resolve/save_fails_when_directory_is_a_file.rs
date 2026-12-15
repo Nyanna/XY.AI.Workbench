@@ -6,11 +6,12 @@ use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::te
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::store_calibration::storeCalibration;
 use std::fs;
 use std::result::Result::Err;
+use std::fs::write;
 
 #[test]
 fn save_fails_when_directory_is_a_file() {
     let t = TempDirCalibration::new("filedir");
-    fs::write(&t.0, "x").unwrap();
+    write(&t.0, "x").unwrap();
     let s = storeCalibration(&t);
     assert!(matches!(s.save(& recordCalibration("1")), Err(PersistError::Io(_))));
 }

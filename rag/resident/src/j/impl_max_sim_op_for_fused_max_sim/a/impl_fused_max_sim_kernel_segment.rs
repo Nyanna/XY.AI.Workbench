@@ -9,6 +9,9 @@ use std::convert::From;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
+use crate::c::max_sim_error::MaxSimError::Mismatch;
+use crate::c::segment_layout::SegmentLayout::Fixed;
+use crate::c::segment_layout::SegmentLayout::Variable;
 
 impl<E: BatchExecutor> FusedMaxSim<E> {
     /// Descriptor handed to the kernel, first scored slot, and scored slot count.
@@ -17,12 +20,12 @@ impl<E: BatchExecutor> FusedMaxSim<E> {
     ) -> Result<(SegmentDesc, usize, usize), MaxSimError> {
         let desc = req.docs.desc;
         match desc.layout {
-            SegmentLayout::Fixed { stride } => {
+            Fixed { stride } => {
                 let len = u64::from(req.range.end - req.range.start);
                 let shift = u64::from(req.range.start)
                     .checked_mul(stride)
                     .and_then(|s| desc.base.checked_add(s))
-                    .ok_or_else(|| MaxSimError::Mismatch(
+                    .ok_or_else(|| Mismatch(
                         "segment base overflow".to_string(),
                     ))?;
                 let narrowed = SegmentDesc {
@@ -32,7 +35,7 @@ impl<E: BatchExecutor> FusedMaxSim<E> {
                 };
                 Ok((narrowed, 0, len as usize))
             }
-            SegmentLayout::Variable { .. } => {
+            Variable { .. } => {
                 Ok((desc, req.range.start as usize, desc.entries as usize))
             }
         }

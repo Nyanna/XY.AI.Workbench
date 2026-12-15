@@ -6,6 +6,7 @@ use crate::e::state_manager::StateManager;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::Mutex;
+use crate::b::phase_manager::PhaseManager::Inactive;
 
 impl IndexManager {
     pub(crate) fn with_observer(index_id: IndexId, observer: Arc<dyn CycleObserver>) -> Self {
@@ -13,7 +14,7 @@ impl IndexManager {
             index_id,
             state: Mutex::new(StateManager {
                 index: None,
-                phase: PhaseManager::Inactive,
+                phase: Inactive,
             }),
             observer,
         }

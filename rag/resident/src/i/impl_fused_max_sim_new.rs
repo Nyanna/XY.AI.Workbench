@@ -14,6 +14,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::time::Duration;
+use crate::c::max_sim_error::MaxSimError::Unavailable;
 
 impl<E: BatchExecutor> FusedMaxSim<E> {
     pub(crate) fn new(
@@ -25,7 +26,7 @@ impl<E: BatchExecutor> FusedMaxSim<E> {
     ) -> Result<Self, MaxSimError> {
         if !has_scoring_kernel(device.kind(), precision) {
             return Err(
-                MaxSimError::Unavailable(
+                Unavailable(
                     format!(
                         "precision {precision:?} not available on {:?}", device.kind()
                     ),

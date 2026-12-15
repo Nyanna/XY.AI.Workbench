@@ -6,13 +6,14 @@ use crate::g::impl_resource_loader_for_encoder_loader::a::registry_error::Regist
 use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::path::Path;
 use std::sync::Arc;
+use crate::a::device_kind::DeviceKind::Cpu;
 
 pub(crate) fn load_encoder() -> Arc<LoadedEncoder> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("model/multilingual-e5-small");
     let desc = ModelDescriptor::e5_small_default(&dir, DType::F32);
     Arc::new(
         ModelRegistry::with_builtin()
-            .load_encoder(&desc, DeviceClass::Cpu)
+            .load_encoder(&desc, Cpu)
             .expect("e5-small loads on the CPU"),
     )
 }

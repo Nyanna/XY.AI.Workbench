@@ -22,6 +22,7 @@ use std::fs;
 use std::mem::drop;
 use std::ops::Deref;
 use std::result::Result::Ok;
+use std::fs::remove_dir_all;
 
 #[test]
 fn round_trip_persists_vector_and_meta() {
@@ -46,5 +47,5 @@ fn round_trip_persists_vector_and_meta() {
         descriptor.dimension
     );
     drop(reopened);
-    fs::remove_dir_all(&dir).unwrap();
+    remove_dir_all(&dir).unwrap();
 }

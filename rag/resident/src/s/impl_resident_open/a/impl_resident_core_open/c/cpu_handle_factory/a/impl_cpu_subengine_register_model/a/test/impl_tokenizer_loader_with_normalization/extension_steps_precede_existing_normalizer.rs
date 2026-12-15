@@ -5,13 +5,14 @@ use crate::a::tokenizer_load_error::TokenizerLoadError;
 use crate::a::unicode_form::UnicodeForm;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::a::impl_cpu_subengine_register_model::a::impl_tokenizer_loader_with_normalization::tests::loaded_tokenizer_fn::loadedTokenizer;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::a::impl_cpu_subengine_register_model::a::impl_tokenizer_loader_with_normalization::tests::word_level_tokenizer::word_levelTokenizer;
+use crate::a::unicode_form::UnicodeForm::Nfc;
 
 #[test]
 fn extension_steps_precede_existing_normalizer() {
     let strip = "{\"type\":\"Strip\",\"strip_left\":true,\"strip_right\":true}";
     let t = loadedTokenizer(word_levelTokenizer(&BASE_VOCAB, strip), 4);
     let n = ResolvedNormalization {
-        unicode_form: UnicodeForm::Nfc,
+        unicode_form: Nfc,
         lowercase: true,
         strip_accents: false,
     };

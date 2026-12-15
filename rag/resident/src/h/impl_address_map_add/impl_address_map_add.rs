@@ -10,26 +10,29 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use crate::b::map_error::MapError::DuplicateId;
+use crate::b::map_error::MapError::EmptySegment;
+use crate::b::map_error::MapError::Overlap;
 
 impl AddressMap {
     pub(crate) fn add(&mut self, entry: EntryAddress) -> Result<(), MapError> {
         let range = entry.range();
         if range.start >= range.end {
-            return Err(MapError::EmptySegment);
+            return Err(EmptySegment);
         }
         if self.segments.iter().any(|e| e.id == entry.id) {
-            return Err(MapError::DuplicateId(entry.id));
+            return Err(DuplicateId(entry.id));
         }
         let pos = self.segments.partition_point(|e| e.range.start < range.start);
         if pos > 0 {
             let prev = &self.segments[pos - 1];
             if prev.range.end > range.start {
-                return Err(MapError::Overlap { with: prev.id });
+                return Err(Overlap { with: prev.id });
             }
         }
         if let Some(next) = self.segments.get(pos) {
             if next.range.start < range.end {
-                return Err(MapError::Overlap { with: next.id });
+                return Err(Overlap { with: next.id });
             }
         }
         Arc::make_mut(&mut self.segments).insert(pos, entry);

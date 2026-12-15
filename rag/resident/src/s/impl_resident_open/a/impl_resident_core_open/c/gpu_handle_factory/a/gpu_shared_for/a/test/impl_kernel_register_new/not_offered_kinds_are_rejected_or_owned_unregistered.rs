@@ -17,10 +17,11 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::segment_subengine::segmentSubengine;
 use std::option::Option::None;
 use std::result::Result::Err;
+use crate::a::device_handle::DeviceHandle::Cpu;
 
 #[test]
 fn not_offered_kinds_are_rejected_or_owned_unregistered() {
-    let mut cfg = configSubengine("cpu0", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("cpu0", Cpu);
     cfg.offers = vec![ResourceKind::Encoder];
     let r = rigSubengine(cfg);
     assert!(
@@ -31,7 +32,7 @@ fn not_offered_kinds_are_rejected_or_owned_unregistered() {
     r.core.activate().unwrap();
     assert!(r.regs.entries(QueueKind::Cpu).is_empty());
     assert!(! r.core.is_loaded(ResourceKind::Scorer, None));
-    let mut cfg = configSubengine("cpu1", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("cpu1", Cpu);
     cfg.offers = vec![ResourceKind::Scorer];
     let r = rigSubengine(cfg);
     assert!(

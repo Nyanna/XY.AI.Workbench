@@ -25,11 +25,12 @@ use std::mem::drop;
 use std::option::Option::None;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use crate::a::pooling::Pooling::Mean;
 
 #[test]
 fn processing_error_is_distributed_once() {
     let (_d, model) = load_model();
-    let enc = Encoder::new(model, None, Pooling::Mean, Normalization::L2, DType::F32)
+    let enc = Encoder::new(model, None, Mean, Normalization::L2, DType::F32)
         .unwrap();
     let input = batchEncoder(&[VOCABEncoder as u32 + 3, 1], &[1, 1], 1, 2);
     let output = tensorEncoder(&[1, HIDDENEncoder], DType::F32);

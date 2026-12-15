@@ -25,12 +25,13 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::vec::Vec;
+use std::mem::take;
 
 impl GpuManager {
     /// Call once per gap, after the Communication-Slot completion.
     pub(crate) fn run_gap(&self) -> GapReportTypes {
         let inner = &*self.inner;
-        let retired = std::mem::take(&mut lock(&inner.state).retired_slots);
+        let retired = take(&mut lock(&inner.state).retired_slots);
         let mut keep = Vec::new();
         let mut slots_hidden = 0;
         {
@@ -55,7 +56,7 @@ impl GpuManager {
                 match states.invalidate(slot.slot) {
                     Ok(()) => slots_hidden += 1,
                     Err(e) => {
-                        log::warn!("gpu_manager: slot {} not hidden: {e}", slot.slot.0)
+                        warn!("gpu_manager: slot {} not hidden: {e}", slot.slot.0)
                     }
                 }
             }

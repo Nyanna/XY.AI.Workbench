@@ -27,6 +27,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::thread;
+use std::thread::scope;
 
 #[test]
 fn shutdown_cancels_tasks_no_worker_took() {
@@ -42,7 +43,7 @@ fn shutdown_cancels_tasks_no_worker_took() {
         .enqueue_similarity(similarity_specEngine(), paramsEngine(1))
         .unwrap();
     let gate = Arc::clone(&engine.gate);
-    let report = thread::scope(|s| {
+    let report = scope(|s| {
         s.spawn(|| {
             wait_untilEngine(|| gate.is_closed());
             cpu.release();

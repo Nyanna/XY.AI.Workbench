@@ -14,6 +14,8 @@ use crate::n::step_closer::StepCloser;
 use crate::i::write_plan_registry::WritePlanRegistry;
 use crate::n::index_write_step::index_write_step::index_write_step;
 use std::result::Result;
+use crate::a::launch::Launch::Finished;
+use std::mem::take;
 
 impl BatchRunner<ResidentStep> for IndexWriteRunner {
     fn collect(
@@ -25,10 +27,10 @@ impl BatchRunner<ResidentStep> for IndexWriteRunner {
     }
 
     fn run(&self, _lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
-        let steps = std::mem::take(&mut batch.tasks);
+        let steps = take(&mut batch.tasks);
         self.closer.run_each(steps, |step| {
             index_write_step(&self.store, &self.plans, self.dimension, step)
         });
-        Launch::Finished
+        Finished
     }
 }

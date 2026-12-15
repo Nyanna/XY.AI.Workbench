@@ -10,6 +10,8 @@ use std::ops::FnMut;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::c::table_swap_error::TableSwapError::StaleMapping;
+use crate::e::gpu_manager_error::GpuManagerError::Publish;
 
 impl InnerState {
     /// Publishes a successor of the current table after `edit`; retries on a stale epoch.
@@ -25,11 +27,11 @@ impl InnerState {
             match swap.publish(table) {
                 Ok(epoch) => return Ok(epoch),
                 Err(
-                    TableSwapError::StaleMapping { .. },
+                    StaleMapping { .. },
                 ) if attempt < PUBLISH_ATTEMPTS => {
                     attempt += 1;
                 }
-                Err(e) => return Err(GpuManagerError::Publish(e)),
+                Err(e) => return Err(Publish(e)),
             }
         }
     }

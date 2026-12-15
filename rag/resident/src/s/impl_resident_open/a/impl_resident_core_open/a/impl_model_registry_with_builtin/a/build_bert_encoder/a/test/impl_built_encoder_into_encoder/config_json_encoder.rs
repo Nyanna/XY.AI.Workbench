@@ -5,8 +5,9 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_regi
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::impl_built_encoder_into_encoder::tests::max_pos_encoder_build::MAX_POSEncoderBuild;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::impl_built_encoder_into_encoder::tests::vocab_encoder_build::VOCABEncoderBuild;
 use serde_json::json;
+use serde_json::Value;
 
-pub(crate) fn config_jsonEncoder() -> serde_json::Value {
+pub(crate) fn config_jsonEncoder() -> Value {
     json!(
         { "model_type" : "bert", "hidden_size" : HIDDENEncoderBuild, "num_hidden_layers" : LAYERSEncoderBuild,
         "num_attention_heads" : HEADSEncoderBuild, "intermediate_size" : INTERMEDIATEEncoderBuild, "vocab_size" :

@@ -9,28 +9,36 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
+use crate::a::code_kind::CodeKind::Cubin;
+use crate::a::code_kind::CodeKind::Ptx;
+use crate::a::compiler_error::CompilerError::Failed;
+use crate::a::compiler_error::CompilerError::Unavailable;
+use std::fs::read;
+use std::fs::write;
+use std::io::Error;
+use std::process::Command;
 
 impl KernelCompiler for NvccCompilerGpu {
     fn compile(&self, req: &CompileRequest) -> Result<CodeImage, CompilerError> {
-            let unavailable = |e: std::io::Error| CompilerError::Unavailable(
+            let unavailable = |e: Error| Unavailable(
                 e.to_string(),
             );
             let src = self.dir.join(&req.file_name);
             let ext = match req.kind {
-                CodeKind::Ptx => "ptx",
-                CodeKind::Cubin => "cubin",
+                Ptx => "ptx",
+                Cubin => "cubin",
             };
             let out = self.dir.join(format!("{}.{ext}", req.file_name));
-            std::fs::write(&src, &req.source).map_err(unavailable)?;
-            let mut cmd = std::process::Command::new(&self.nvcc);
+            write(&src, &req.source).map_err(unavailable)?;
+            let mut cmd = Command::new(&self.nvcc);
             match req.kind {
-                CodeKind::Ptx => {
+                Ptx => {
                     cmd.arg("-ptx")
                         .arg(
                             format!("-arch={}", req.arch.replacen("sm_", "compute_", 1)),
                         );
                 }
-                CodeKind::Cubin => {
+                Cubin => {
                     cmd.arg("-cubin").arg(format!("-arch={}", req.arch));
                 }
             }
@@ -41,11 +49,11 @@ impl KernelCompiler for NvccCompilerGpu {
                 .output()
                 .map_err(unavailable)?;
             if !output.status.success() {
-                return Err(CompilerError::Failed {
+                return Err(Failed {
                     log: String::from_utf8_lossy(&output.stderr).into_owned(),
                 });
             }
-            let bytes = std::fs::read(&out).map_err(unavailable)?;
+            let bytes = read(&out).map_err(unavailable)?;
             Ok(CodeImage { kind: req.kind, bytes })
         }
 }

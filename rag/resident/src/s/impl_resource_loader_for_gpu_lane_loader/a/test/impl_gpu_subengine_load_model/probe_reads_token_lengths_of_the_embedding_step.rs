@@ -33,6 +33,9 @@ use std::iter::Iterator;
 use std::ops::Fn;
 use std::option::Option::None;
 use std::vec::Vec;
+use crate::d::ram_data::RamData::TokenSequences;
+use crate::f::step_output::StepOutput::Ram;
+use std::mem::take;
 
 #[test]
 fn probe_reads_token_lengths_of_the_embedding_step() {
@@ -42,8 +45,8 @@ fn probe_reads_token_lengths_of_the_embedding_step() {
     let values = ResidentValues { late: LateSink::new(), plans: WritePlanRegistry::new() };
     let (mut built, _) = values.build(&task, data.clone(), &data.spec(), &steps);
     let tokens = vec![vec![0, 11, 12, 2], vec![0, 13, 2]];
-    built.step.node.output.set(StepOutput::Ram(RamData::TokenSequences(tokens))).unwrap();
-    let mut rest = std::mem::take(&mut built.step.rest).into_iter();
+    built.step.node.output.set(Ram(TokenSequences(tokens))).unwrap();
+    let mut rest = take(&mut built.step.rest).into_iter();
     let embedding = rest.next().unwrap().node;
     let payload = StepPayload::new(embedding, TaskContext::new(TaskId(9), 0, 1), rest.collect());
     let info = resident_batch_probe()(&payload).unwrap();

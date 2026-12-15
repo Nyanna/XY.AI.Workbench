@@ -10,12 +10,13 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::a::lock::lock;
 use std::ops::DerefMut;
 use std::option::Option::Some;
+use crate::a::lane_kind::LaneKind::Query;
 
 #[test]
 fn failed_activation_registers_nothing() {
     let r = gpu_rig();
     r.core.adopt_scorer();
-    *lock(&r.factory.fail) = Some(LaneKind::Query);
+    *lock(&r.factory.fail) = Some(Query);
     assert!(r.core.activate().is_err());
     assert!(r.regs.entries(QueueKind::Gpu).is_empty());
     assert!(r.regs.entries(QueueKind::Shared).is_empty());

@@ -19,12 +19,13 @@ use crate::a::tier_eviction::TierEviction;
 use crate::c::track_spec::TrackSpec;
 
 use crate::tests::impl_fx_eviction_add::b::impl_fx_eviction_spec::b::entry_at_eviction::entry_at_eviction::entry_atEviction;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 
 impl FxEviction {
     pub(crate) fn spec(&self, id: u64, tier: TierEviction, size: u64, cost: f64) -> TrackSpec {
         let region = self
             .allocators
-            .allocator(ArenaKind::IndexSegments)
+            .allocator(IndexSegments)
             .unwrap()
             .allocate(SEG_LEN)
             .unwrap();

@@ -5,6 +5,7 @@ use std::clone::Clone;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 pub(crate) fn tracker() -> (GpuCompletion, Arc<AtomicUsize>) {
     let count = Arc::new(AtomicUsize::new(0));
@@ -12,7 +13,7 @@ pub(crate) fn tracker() -> (GpuCompletion, Arc<AtomicUsize>) {
     let topo = NotificationTopology::new(
         1,
         Arc::new(move || {
-            c.fetch_add(1, Ordering::SeqCst);
+            c.fetch_add(1, SeqCst);
         }),
     );
     (GpuCompletion::new(topo.notifier(0).unwrap()), count)

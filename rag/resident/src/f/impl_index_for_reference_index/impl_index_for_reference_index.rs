@@ -21,6 +21,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::b::index_error::IndexError::InvalidVectorLength;
 
 impl Index for ReferenceIndex {
     fn access_methods(&self) -> &[AccessMethod] {
@@ -64,7 +65,7 @@ impl Index for ReferenceIndex {
     fn write(&self, id: EntryId, payload: PayloadRef<'_>) -> Result<Stamp, IndexError> {
         let elem_size = self.dtype.size_in_bytes();
         if payload.vector.len() % elem_size != 0 {
-            return Err(IndexError::InvalidVectorLength {
+            return Err(InvalidVectorLength {
                 len: payload.vector.len(),
                 elem_size,
             });

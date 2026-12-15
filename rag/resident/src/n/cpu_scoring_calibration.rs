@@ -26,6 +26,15 @@ use crate::h::impl_calibration_store_resolve::c::impl_calibration_store_request_
 use crate::h::resource_calibration::{
     model_revision, CalibrationStatus, ResourceCalibration,
 };
+use crate::a::time_probe::TimeProbe::Time;
+use crate::a::validity_kind::ValidityKind::NonFinite;
+use crate::a::validity_kind::ValidityKind::Valid;
+use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
+use crate::c::deviation_outcome::DeviationOutcome::Measured;
+use crate::e::measure_error::MeasureError::Config;
+use half::f16;
+use std::array::from_fn;
+use std::fs::read_to_string;
 const KERNEL: &str = "kernel";
 const FP32: &str = "resident_cosine_f32";
 const COMPENSATED: &str = "resident_cosine_f32_compensated";
@@ -56,7 +65,7 @@ impl CpuScoringCalibration {
             env!("CARGO_PKG_VERSION"),
             None,
         );
-        let cpu = std::fs::read_to_string("/proc/cpuinfo")
+        let cpu = read_to_string("/proc/cpuinfo")
             .ok()
             .and_then(|text| {
                 text.lines()
@@ -219,7 +228,7 @@ impl CpuScoringMeasure {
                 .request_at(name, DType::F32, now)
                 .map_err(|error| format!("loading {name} for calibration: {error:?}"))
         };
-        let queries = std::array::from_fn(|q| {
+        let queries = from_fn(|q| {
             (0..dim)
                 .map(|i| (((i * (11 + q * 2) + q) % 97) as f32 - 48.0) / 97.0)
                 .collect()
@@ -227,7 +236,7 @@ impl CpuScoringMeasure {
         let rows = (0..dim * ROWS)
             .map(|i| {
                 let value = (((i * 17 + i / dim * 23) % 127) as f32 - 63.0) / 127.0;
-                half::f16::from_f32(value).to_f32()
+                f16::from_f32(value).to_f32()
             })
             .collect();
         Ok(Self {
@@ -241,7 +250,7 @@ impl CpuScoringMeasure {
             Some(FP32) => Ok(self.kernels[0].as_ref()),
             Some(COMPENSATED) => Ok(self.kernels[1].as_ref()),
             _ => {
-                Err(MeasureError::Config("unsupported CPU scoring resource".to_string()))
+                Err(Config("unsupported CPU scoring resource".to_string()))
             }
         }
     }
@@ -255,9 +264,9 @@ impl Measure for CpuScoringMeasure {
             kernel.score(query, &self.rows, query.len(), &mut out);
             for (row, value) in self.rows.chunks_exact(query.len()).zip(out) {
                 if !value.is_finite() {
-                    return Ok(DeviationOutcome::Incompatible {
+                    return Ok(Incompatible {
                         validity: Validity {
-                            kind: ValidityKind::NonFinite,
+                            kind: NonFinite,
                             text: "non-finite cosine score".to_string(),
                         },
                     });
@@ -266,10 +275,10 @@ impl Measure for CpuScoringMeasure {
                     .max(f64::from((value - cosine_wide(query, row)).abs()));
             }
         }
-        Ok(DeviationOutcome::Measured {
+        Ok(Measured {
             deviation,
             validity: Validity {
-                kind: ValidityKind::Valid,
+                kind: Valid,
                 text: String::new(),
             },
         })
@@ -286,7 +295,7 @@ impl Measure for CpuScoringMeasure {
             black_box(&out);
             count += 1;
         }
-        Ok(TimeProbe::Time(started.elapsed().as_secs_f64() * 1e9 / count as f64))
+        Ok(Time(started.elapsed().as_secs_f64() * 1e9 / count as f64))
     }
 }
 #[cfg(test)]

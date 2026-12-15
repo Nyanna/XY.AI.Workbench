@@ -4,11 +4,13 @@ use crate::tests::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
 use crate::a::tier_eviction::TierEviction;
 use crate::c::track_spec::TrackSpec;
 use std::option::Option::Some;
+use crate::a::tier_eviction::TierEviction::Ram;
+use crate::a::tier_eviction::TierEviction::Vram;
 
 #[test]
 fn retrack_replaces_entry_and_corrects_occupancy_across_tiers() {
     let fx = FxEviction::new();
-    let spec = fx.add(1, TierEviction::Vram, 100, 10.0, 0);
+    let spec = fx.add(1, Vram, 100, 10.0, 0);
     let key = EvictKey(1);
     for s in 1..=3 {
         assert!(fx.ev.touch(key, fx.at(s)));
@@ -18,7 +20,7 @@ fn retrack_replaces_entry_and_corrects_occupancy_across_tiers() {
         .track(
             key,
             TrackSpec {
-                tier: TierEviction::Ram,
+                tier: Ram,
                 size: 40,
                 reload_cost: 20.0,
                 ..spec

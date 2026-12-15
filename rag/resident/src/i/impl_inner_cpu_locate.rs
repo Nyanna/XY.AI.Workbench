@@ -8,6 +8,7 @@ use std::convert::TryFrom;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::b::backend_error_memory::BackendErrorMemory::StaleRegion;
 
 impl InnerCpu {
     /// Validates a `[offset, offset + len)` access of `region` and returns its buffer and absolute start.
@@ -18,22 +19,22 @@ impl InnerCpu {
         len: u64,
     ) -> Result<(&ArenaBuf, usize), BackendErrorMemory> {
         if !self.bookkeeping.is_live(region) {
-            return Err(BackendErrorMemory::StaleRegion);
+            return Err(StaleRegion);
         }
-        let end = offset.checked_add(len).ok_or(BackendErrorMemory::StaleRegion)?;
+        let end = offset.checked_add(len).ok_or(StaleRegion)?;
         if end > region.len() {
-            return Err(BackendErrorMemory::StaleRegion);
+            return Err(StaleRegion);
         }
-        let buf = self.buffers.get(&region.arena()).ok_or(BackendErrorMemory::StaleRegion)?;
+        let buf = self.buffers.get(&region.arena()).ok_or(StaleRegion)?;
         let start = region
             .offset()
             .checked_add(offset)
-            .ok_or(BackendErrorMemory::StaleRegion)?;
-        let abs_end = start.checked_add(len).ok_or(BackendErrorMemory::StaleRegion)?;
+            .ok_or(StaleRegion)?;
+        let abs_end = start.checked_add(len).ok_or(StaleRegion)?;
         if abs_end > buf.capacity {
-            return Err(BackendErrorMemory::StaleRegion);
+            return Err(StaleRegion);
         }
-        let start = usize::try_from(start).map_err(|_| BackendErrorMemory::StaleRegion)?;
+        let start = usize::try_from(start).map_err(|_| StaleRegion)?;
         Ok((buf, start))
     }
 }

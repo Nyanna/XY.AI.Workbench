@@ -18,7 +18,7 @@ where
     OE: Send + 'static, {
     fn drop(&mut self) {
         if let Err(e) = self.shutdown() {
-            log::warn!("engine shutdown during drop: {e}");
+            warn!("engine shutdown during drop: {e}");
         }
     }
 }

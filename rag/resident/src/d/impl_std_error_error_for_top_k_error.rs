@@ -3,11 +3,13 @@ use crate::c::top_k_error::TopKError;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use crate::c::top_k_error::TopKError::Source;
+use std::error::Error;
 
-impl std::error::Error for TopKError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+impl Error for TopKError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
-            TopKError::Source(e) => Some(e),
+            Source(e) => Some(e),
             _ => None,
         }
     }

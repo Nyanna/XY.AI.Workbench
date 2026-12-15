@@ -13,6 +13,8 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_deferred_free_of_same_region_succeeds_once() {
@@ -24,11 +26,11 @@ fn concurrent_deferred_free_of_same_region_succeeds_once() {
         .map(|_| {
             let a = Arc::clone(&a);
             let ok = Arc::clone(&ok);
-            std::thread::spawn(move || {
+            spawn(move || {
                 let (ev, _ctl) = Event::mock();
                 match a.free_deferred(&r, ev) {
                     Ok(()) => {
-                        ok.fetch_add(1, Ordering::SeqCst);
+                        ok.fetch_add(1, SeqCst);
                     }
                     Err(e) => assert_eq!(e, AllocatorError::StaleRegion),
                 }

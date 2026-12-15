@@ -1,11 +1,16 @@
 use crate::a::completion_error::CompletionError;
 use std::fmt;
+use crate::a::completion_error::CompletionError::NoIndexAttached;
+use crate::a::completion_error::CompletionError::StaleMapping;
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::fmt::Result;
 
-impl fmt::Display for CompletionError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for CompletionError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         match self {
-            CompletionError::NoIndexAttached => f.write_str("no index attached"),
-            CompletionError::StaleMapping => f.write_str("stale mapping"),
+            NoIndexAttached => f.write_str("no index attached"),
+            StaleMapping => f.write_str("stale mapping"),
         }
     }
 }

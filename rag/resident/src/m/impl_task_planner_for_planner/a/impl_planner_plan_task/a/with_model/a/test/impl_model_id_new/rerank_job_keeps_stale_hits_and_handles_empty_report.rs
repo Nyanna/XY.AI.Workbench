@@ -9,15 +9,16 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use crate::i::text_query_fn::b::rerank_job::rerank_job;
 use std::ops::IndexMut;
 use std::vec::Vec;
+use crate::a::scoring::Scoring::Cosine;
 
 #[test]
 fn rerank_job_keeps_stale_hits_and_handles_empty_report() {
     let mut report = report_of(&[1, 2]);
     report.hits[0].stale = true;
-    let job = rerank_job(Vec::new(), &report, Scoring::Cosine);
+    let job = rerank_job(Vec::new(), &report, Cosine);
     assert_eq!(job.params.scope, Scope::Set(EntrySet::from_ids([1, 2])));
     let empty = report_of(&[]);
-    let job = rerank_job(Vec::new(), &empty, Scoring::Cosine);
+    let job = rerank_job(Vec::new(), &empty, Cosine);
     assert_eq!(job.params.scope, Scope::Set(EntrySet::empty()));
     assert_eq!(job.params.top_k, empty.params.top_k);
 }

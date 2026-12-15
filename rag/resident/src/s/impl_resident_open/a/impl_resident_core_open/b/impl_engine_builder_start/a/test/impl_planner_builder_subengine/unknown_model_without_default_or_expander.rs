@@ -33,6 +33,7 @@ use std::clone::Clone;
 use std::option::Option::None;
 use std::string::ToString;
 use std::sync::Arc;
+use crate::a::task_kind_tag::TaskKindTag::Similarity;
 
 #[test]
 fn unknown_model_without_default_or_expander() {
@@ -54,7 +55,7 @@ fn unknown_model_without_default_or_expander() {
         PlanError::UnknownModel { model : "ghost".to_string() }
     );
     let planner = builder(&trioPlanner(&log), &values)
-        .without_expander(E5_SMALL_MODEL_ID, TaskKindTag::Similarity)
+        .without_expander(E5_SMALL_MODEL_ID, Similarity)
         .build();
     planner.start().unwrap();
     let error = plan_err(planner.expand(&new_taskPlanner(vector_spec())));

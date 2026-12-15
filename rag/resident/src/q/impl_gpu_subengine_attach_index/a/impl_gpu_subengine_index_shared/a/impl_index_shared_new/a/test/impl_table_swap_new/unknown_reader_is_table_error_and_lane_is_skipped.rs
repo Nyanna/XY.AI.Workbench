@@ -15,6 +15,7 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use std::default::Default;
 use std::result::Result::Err;
 use std::sync::Arc;
+use crate::a::launch_mode::LaunchMode::Direct;
 
 #[test]
 fn unknown_reader_is_table_error_and_lane_is_skipped() {
@@ -23,7 +24,7 @@ fn unknown_reader_is_table_error_and_lane_is_skipped() {
     let launcher = Launcher::new(swap, ReaderId(4242), Arc::new(NoWarmUp));
     let lane = RecordingLane::default();
     let err = launcher
-        .launch(LaunchMode::Direct, &key_of("op"), &lane, &vec![])
+        .launch(Direct, &key_of("op"), &lane, &vec![])
         .unwrap_err();
     assert_eq!(err, LaunchError::Table(TableSwapError::UnknownReader(ReaderId(4242))));
     assert_eq!(lane.count(), 0);

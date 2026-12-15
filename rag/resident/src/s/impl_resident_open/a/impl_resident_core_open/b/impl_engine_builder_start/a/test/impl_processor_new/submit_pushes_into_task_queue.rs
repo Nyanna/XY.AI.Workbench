@@ -12,16 +12,18 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::clone::Clone;
 use std::default::Default;
 use std::option::Option::Some;
+use crate::a::channel::Channel::Available;
+use crate::a::resource_kind::ResourceKind::Encoder;
 
 #[test]
 fn submit_pushes_into_task_queue() {
     let p = make(vec![], false);
-    let a = p.task_queue().epoch(Channel::Available);
+    let a = p.task_queue().epoch(Available);
     let params = TaskParams {
         priority: 3,
         ..Default::default()
     };
-    let t = p.submit(7, params.clone(), Some(ResourceKind::Encoder));
+    let t = p.submit(7, params.clone(), Some(Encoder));
     assert_eq!(t.params(), & params);
     assert_ne!(p.task_queue().epoch(Channel::Available), a);
     assert_eq!(p.task_queue().len(), 1);

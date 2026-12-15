@@ -15,6 +15,8 @@ use std::option::Option;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
+use crate::a::projection_error::ProjectionError::WeightNameMismatch;
+use crate::c::weight_error::WeightError::NotFound;
 
 impl Projection {
     pub(crate) fn from_weight_file(
@@ -38,8 +40,8 @@ pub(crate) fn fetch_from_file<'a>(
     let bytes = file
         .raw_bytes(name)
         .map_err(|e| match e {
-            WeightError::NotFound { name } => {
-                ProjectionError::WeightNameMismatch {
+            NotFound { name } => {
+                WeightNameMismatch {
                     name,
                 }
             }

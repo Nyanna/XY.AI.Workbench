@@ -11,6 +11,8 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::time::Duration;
+use crate::f::score_range::a::task_class::TaskClass::Indexing;
+use crate::f::score_range::a::task_class::TaskClass::Query;
 
 #[test]
 fn preemption_stops_indexing_only() {
@@ -20,7 +22,7 @@ fn preemption_stops_indexing_only() {
         &mut fixedWork(4),
         Workspace::new(0, 10),
         Duration::from_secs(60),
-        TaskClass::Indexing,
+        Indexing,
         &g,
         |_| Ok(()),
     )
@@ -33,7 +35,7 @@ fn preemption_stops_indexing_only() {
         &mut fixedWork(4),
         Workspace::new(0, 10),
         Duration::from_secs(60),
-        TaskClass::Query,
+        Query,
         &g,
         |_| Ok(()),
     )

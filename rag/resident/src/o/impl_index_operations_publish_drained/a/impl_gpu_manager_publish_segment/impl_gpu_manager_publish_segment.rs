@@ -45,6 +45,8 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::time::Instant;
+use crate::a::tier_eviction::TierEviction::Vram;
+use crate::e::gpu_manager_error::GpuManagerError::Mapping;
 
 impl GpuManager {
     /// Makes a filled segment visible: table, mapping, manifest, eviction tracking, binds.
@@ -73,7 +75,7 @@ impl GpuManager {
             Ok(entry) => entry,
             Err(e) => {
                 inner.abandon(&seg, true);
-                return Err(GpuManagerError::Mapping(e));
+                return Err(Mapping(e));
             }
         };
         let precheck = inner
@@ -83,7 +85,7 @@ impl GpuManager {
             .and_then(|mut map| map.add(entry.clone()));
         if let Err(e) = precheck {
             inner.abandon(&seg, true);
-            return Err(GpuManagerError::Mapping(e));
+            return Err(Mapping(e));
         }
         let table_epoch = match inner.publish_table(|table| table.add(region)) {
             Ok(epoch) => epoch,
@@ -112,7 +114,7 @@ impl GpuManager {
             {
                 Ok(_) => inner.rollback_table(&seg.segment),
                 Err(re) => {
-                    log::error!(
+                    error!(
                         "gpu_manager: mapping rollback failed, region kept: {re}"
                     );
                 }
@@ -152,7 +154,7 @@ impl GpuManager {
             .track(
                 EvictKey(id.0),
                 TrackSpec {
-                    tier: TierEviction::Vram,
+                    tier: Vram,
                     segment: id,
                     region,
                     size: region.len(),
@@ -180,7 +182,7 @@ impl GpuManager {
             }
             state.first_slots.remove(&region);
         }
-        log::info!(
+        info!(
             "gpu_manager: segment {} published (table epoch {table_epoch}, map epoch {map_epoch}, \
              manifest generation {})",
             id.0, inner.services.manifests().current().generation()

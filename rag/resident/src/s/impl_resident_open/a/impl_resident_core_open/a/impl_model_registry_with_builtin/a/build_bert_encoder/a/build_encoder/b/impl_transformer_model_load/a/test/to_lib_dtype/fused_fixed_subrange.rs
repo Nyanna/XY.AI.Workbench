@@ -21,6 +21,7 @@ use std::ops::Index;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::vec::Vec;
+use crate::a::launch_outcome::LaunchOutcome::Hits;
 
 #[test]
 fn fused_fixed_subrange() {
@@ -29,7 +30,7 @@ fn fused_fixed_subrange() {
     let qs: Vec<&[f32]> = vec![& q0, & q1];
     let io = MockIo::new(flat(&f.score_matrix(1..4, &qs)));
     let params = Some(regionMax(5, 8));
-    let (op, specs) = fused(Ok(LaunchOutcome::Hits { hits: 0 }), &io, params);
+    let (op, specs) = fused(Ok(Hits { hits: 0 }), &io, params);
     let got = op.top_k(&f.req(f.fixed(48), 1..4, &qs, 2)).unwrap();
     assert_hits(&got, &f.expected(1..4, &qs, 2));
     let specs = specs.lock().unwrap();

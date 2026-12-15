@@ -5,11 +5,12 @@ use std::collections::HashMap;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::a::shape_error::ShapeError::ZeroDim;
 
 impl RamSource {
     pub(crate) fn new(dim: u32) -> Result<RamSource, ShapeError> {
         if dim == 0 {
-            return Err(ShapeError::ZeroDim);
+            return Err(ZeroDim);
         }
         Ok(RamSource {
             dim,

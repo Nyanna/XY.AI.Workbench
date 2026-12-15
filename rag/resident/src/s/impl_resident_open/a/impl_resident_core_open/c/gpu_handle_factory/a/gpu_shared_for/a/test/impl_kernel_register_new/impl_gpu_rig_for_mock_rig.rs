@@ -23,14 +23,15 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl GpuRig for MockRig {
     fn ack_completed(&self) -> Result<u64, String> {
-        self.acks.fetch_add(1, Ordering::SeqCst);
-        if self.ack_nothing.load(Ordering::SeqCst) {
+        self.acks.fetch_add(1, SeqCst);
+        if self.ack_nothing.load(SeqCst) {
             return Ok(0);
         }
-        Ok(self.launcher.launches.load(Ordering::SeqCst) as u64)
+        Ok(self.launcher.launches.load(SeqCst) as u64)
     }
 
     fn elapsed_ns(&self, start: &TimingMark, end: &TimingMark) -> Result<f64, String> {
@@ -43,7 +44,7 @@ impl GpuRig for MockRig {
         if let Some(cause) = self.fail_flush.lock().unwrap().clone() {
             return Err(cause);
         }
-        self.flushes.fetch_add(1, Ordering::SeqCst);
+        self.flushes.fetch_add(1, SeqCst);
         Ok(done_event())
     }
 
@@ -77,7 +78,7 @@ impl GpuRig for MockRig {
     fn mark(&self, _lane: &Lane) -> Result<TimingMark, String> {
         Ok(TimingMark {
             event: done_event(),
-            id: self.marks.fetch_add(1, Ordering::SeqCst),
+            id: self.marks.fetch_add(1, SeqCst),
         })
     }
 

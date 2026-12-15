@@ -16,6 +16,9 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::sub::sub;
 use std::clone::Clone;
 use std::result::Result::Err;
+use crate::c::cpu_error::CpuError::IndexOpen;
+use std::fs::remove_file;
+use std::fs::write;
 
 #[test]
 fn open_failures_are_not_cached() {
@@ -23,19 +26,19 @@ fn open_failures_are_not_cached() {
     let sub = sub();
     let id = IndexId::new("idx");
     let path = dir.file("index.parquet");
-    std::fs::write(&path, b"definitely not a parquet file").unwrap();
+    write(&path, b"definitely not a parquet file").unwrap();
     sub.manager().attach(specCpu("idx", path.clone(), headerCpu(DIMCpu))).unwrap();
     let residency = sub.manager().residency(&id).unwrap();
     for _ in 0..2 {
         match sub.manager().index(&id) {
-            Err(CpuError::IndexOpen(text)) => {
+            Err(IndexOpen(text)) => {
                 assert!(text.contains("index.parquet"), "{text}")
             }
             other => panic!("unexpected {:?}", other.map(| _ | ())),
         }
     }
     assert!(residency.read_direct(EntryId(1)).is_none());
-    std::fs::remove_file(&path).unwrap();
+    remove_file(&path).unwrap();
     let index = sub.manager().index(&id).unwrap();
     assert!(index.stamps().is_empty());
     assert!(residency.read_direct(EntryId(1)).is_some());

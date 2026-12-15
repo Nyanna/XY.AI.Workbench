@@ -6,11 +6,12 @@ use crate::h::mapping_store::MappingStore;
 use crate::a::segment_id::SegmentId;
 use crate::a::tier_eviction::TierEviction;
 use crate::c::track_spec::TrackSpec;
+use crate::a::tier_eviction::TierEviction::Ram;
 
 #[test]
 fn publish_map_stops_when_segment_already_gone() {
     let fx = FxEviction::new();
-    fx.add(1, TierEviction::Ram, 10, 1.0, 0);
+    fx.add(1, Ram, 10, 1.0, 0);
     let mut first = fx.store.next().unwrap();
     assert!(first.remove(SegmentId(1)));
     let mut other = fx.store.next().unwrap();

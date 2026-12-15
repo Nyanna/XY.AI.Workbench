@@ -7,6 +7,7 @@ use crate::e::measure_error::MeasureError;
 use crate::a::lock::lock;
 use std::ops::Range;
 use std::result::Result;
+use crate::e::measure_error::MeasureError::Rig;
 
 impl<const DIM: usize> GpuMeasurer<DIM> {
     pub(crate) fn timed_launch(
@@ -15,7 +16,7 @@ impl<const DIM: usize> GpuMeasurer<DIM> {
         n: usize,
         slots: Range<u32>,
     ) -> Result<f64, MeasureError> {
-        let params = self.rig.kernel_params(dtype, n, slots).map_err(MeasureError::Rig)?;
+        let params = self.rig.kernel_params(dtype, n, slots).map_err(Rig)?;
         let mut st = lock(&self.state);
         self.launch(&mut st, dtype, &params, true)
     }

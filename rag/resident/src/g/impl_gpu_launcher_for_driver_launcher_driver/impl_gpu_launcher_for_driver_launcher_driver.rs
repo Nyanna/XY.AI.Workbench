@@ -20,6 +20,8 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
+use cudarc::driver::result::launch_kernel;
+use cudarc::driver::sys::CUstream;
 
 impl GpuLauncher for DriverLauncherDriver {
     fn launch(
@@ -47,7 +49,7 @@ impl GpuLauncher for DriverLauncherDriver {
         let mut block = params.to_vec();
         let mut args = [block.as_mut_ptr().cast::<c_void>()];
         unsafe {
-            drv::launch_kernel(
+            launch_kernel(
                 function.raw(),
                 (cfg.grid, 1, 1),
                 (cfg.block, 1, 1),
@@ -63,7 +65,7 @@ impl GpuLauncher for DriverLauncherDriver {
 /// Context and raw handle of a stream created by this backend; `None` for any other stream.
 fn stream_of(
     stream: &dyn StreamBackend,
-) -> Option<(Arc<CudaContext>, sys::CUstream)> {
+) -> Option<(Arc<CudaContext>, CUstream)> {
     let cuda = stream.as_any()?.downcast_ref::<CudaStream>()?;
     Some((Arc::clone(&cuda.owner.ctx), cuda.owner.raw))
 }

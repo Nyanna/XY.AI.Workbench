@@ -11,6 +11,7 @@ use std::marker::Send;
 use std::marker::Sync;
 use std::option::Option::Some;
 use std::result::Result;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 impl<D, T, E, V, R, OE> Engine<D, T, E, V, R, OE>
 where
@@ -26,6 +27,6 @@ where
         data: D,
         params: TaskParams,
     ) -> Result<Task<D, T, E>, EngineError> {
-        self.submit(data, params, Some(ResourceKind::Tokenizer))
+        self.submit(data, params, Some(Tokenizer))
     }
 }

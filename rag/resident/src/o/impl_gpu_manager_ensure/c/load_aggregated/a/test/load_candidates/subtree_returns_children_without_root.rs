@@ -10,16 +10,17 @@ use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::t
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::tree_index::tree_index;
 use std::default::Default;
 use std::option::Option::None;
+use crate::d::scope::Scope::Subtree;
 
 #[test]
 fn subtree_returns_children_without_root() {
     let index = tree_index();
     let out = ScopeResolverRegistry::default()
-        .resolve(&Scope::Subtree { root: 10 }, &ctx(&index, None))
+        .resolve(&Subtree { root: 10 }, &ctx(&index, None))
         .unwrap();
     assert_eq!(ids(& out), vec![3, 5, 9]);
     let leaf = ScopeResolverRegistry::default()
-        .resolve(&Scope::Subtree { root: 11 }, &ctx(&index, None))
+        .resolve(&Subtree { root: 11 }, &ctx(&index, None))
         .unwrap();
     assert!(leaf.is_empty());
 }

@@ -6,6 +6,8 @@ use std::convert::From;
 use std::iter::Iterator;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::d::addr_layout::AddrLayout::Fixed;
+use crate::d::addr_layout::AddrLayout::Variable;
 
 /// Chooses fixed vs. variable layout from entry lengths in bytes.
 /// `max_padding_permille` is the highest allowed padding share in per mille.
@@ -23,12 +25,12 @@ pub(crate) fn choose_layout(
             let padding = full - sum;
             if padding * 1000 <= u128::from(max_padding_permille) * full {
                 return Ok(
-                    AddrLayout::Fixed(FixedLayout::new(base, stride as u32, n as u32)?),
+                    Fixed(FixedLayout::new(base, stride as u32, n as u32)?),
                 );
             }
         }
     }
-    Ok(AddrLayout::Variable(VariableLayout::from_lengths(base, lengths)?))
+    Ok(Variable(VariableLayout::from_lengths(base, lengths)?))
 }
 
 #[cfg(test)]

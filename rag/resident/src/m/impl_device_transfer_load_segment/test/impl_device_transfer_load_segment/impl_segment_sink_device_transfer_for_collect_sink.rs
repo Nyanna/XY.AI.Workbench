@@ -7,10 +7,11 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl SegmentSinkDeviceTransfer for CollectSink {
     fn accept(&self, segment: LoadedSegmentDeviceTransfer) -> Result<(), SinkError> {
-        if self.fail.load(Ordering::SeqCst) {
+        if self.fail.load(SeqCst) {
             return Err(SinkError("refused".into()));
         }
         self.segments.lock().unwrap().push(segment);

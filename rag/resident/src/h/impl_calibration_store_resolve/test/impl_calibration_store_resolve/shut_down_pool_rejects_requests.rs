@@ -16,6 +16,8 @@ use std::clone::Clone;
 use std::default::Default;
 use std::result::Result::Err;
 use std::sync::Arc;
+use crate::h::impl_calibration_store_resolve::a::missing_policy::MissingPolicy::ExplicitCalibrate;
+use crate::h::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration::Stale;
 
 #[test]
 fn shut_down_pool_rejects_requests() {
@@ -27,8 +29,8 @@ fn shut_down_pool_rejects_requests() {
     let req = requestCalibration("new", TestBackend::default());
     assert!(matches!(s.request_calibration(req.clone()), Err(PersistError::Pool(_))));
     assert!(lock(& s.in_flight).is_empty());
-    let ResolutionCalibration::Stale { record: stale, recalibration } = s
-        .resolve(&req, MissingPolicy::ExplicitCalibrate) else {
+    let Stale { record: stale, recalibration } = s
+        .resolve(&req, ExplicitCalibrate) else {
         panic!("expected stale");
     };
     assert!(recalibration.is_none());

@@ -9,12 +9,13 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
 use std::thread;
+use crate::a::arena_kind::ArenaKind::MappedHost;
 
 #[test]
 fn concurrent_calls_see_a_failure_and_a_later_retry_succeeds() {
     let backend = MockBackendFixture::single();
     let vram = managerVram(&backend);
-    *lock(&backend.fail_reserve) = Some(ArenaKind::MappedHost);
+    *lock(&backend.fail_reserve) = Some(MappedHost);
     thread::scope(|scope| {
         for _ in 0..4 {
             scope.spawn(|| assert!(vram.ensure_arenas().is_err()));

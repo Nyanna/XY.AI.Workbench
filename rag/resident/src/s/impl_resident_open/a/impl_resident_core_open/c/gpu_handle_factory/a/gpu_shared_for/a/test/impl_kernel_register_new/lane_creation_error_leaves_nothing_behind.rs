@@ -12,11 +12,12 @@ use std::ops::DerefMut;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
+use crate::a::lane_kind::LaneKind::Insert;
 
 #[test]
 fn lane_creation_error_leaves_nothing_behind() {
     let r = gpu_rig();
-    *lock(&r.factory.fail) = Some(LaneKind::Insert);
+    *lock(&r.factory.fail) = Some(Insert);
     let err = r.core.activate().unwrap_err();
     assert_eq!(err, "Lane Insert nicht erstellbar: boom");
     assert!(! r.core.is_active());

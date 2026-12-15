@@ -22,10 +22,11 @@ use std::convert::Into;
 use std::ops::Deref;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::device_handle::DeviceHandle::Gpu;
 
 #[test]
 fn gpu_launch_failure_becomes_a_memory_error_without_event() {
-    let e = env_withEmbedding(DeviceHandle::Gpu(0), true, None, Some("launch refused"));
+    let e = env_withEmbedding(Gpu(0), true, None, Some("launch refused"));
     let err = gpu_err(
         write_embeddings_gpu(
             &e.register,

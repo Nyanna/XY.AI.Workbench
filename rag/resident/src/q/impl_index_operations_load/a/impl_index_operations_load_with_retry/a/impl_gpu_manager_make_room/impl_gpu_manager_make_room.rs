@@ -11,6 +11,7 @@ use crate::a::tier_eviction::TierEviction;
 use std::ops::Deref;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::a::tier_eviction::TierEviction::Vram;
 
 impl GpuManager {
     /// Evicts until `need` bytes fit; `Err(Exhausted)` changes nothing.
@@ -20,7 +21,7 @@ impl GpuManager {
         let eviction = inner.services.eviction();
         let swap = inner.services.table_swap();
         eviction.reclaim(swap.min_reader_epoch());
-        let outcome = eviction.make_room(TierEviction::Vram, need)?;
+        let outcome = eviction.make_room(Vram, need)?;
         inner.after_eviction(&outcome);
         eviction.reclaim(swap.min_reader_epoch());
         Ok(outcome)

@@ -41,6 +41,7 @@ use std::sync::Arc;
 use std::time::Duration;
 use std::time::Instant;
 use std::vec::Vec;
+use crate::a::metric::Metric::Dot;
 
 #[test]
 fn encoding_and_scoring_work_end_to_end_with_the_real_model() {
@@ -86,7 +87,7 @@ fn encoding_and_scoring_work_end_to_end_with_the_real_model() {
         )
         .remove(0);
     let entries = [EntryId(1), EntryId(2), EntryId(3)];
-    let result = ctx.score(&requestCpu(&id, Metric::Dot, &query, &entries)).unwrap();
+    let result = ctx.score(&requestCpu(&id, Dot, &query, &entries)).unwrap();
     let best = result.scored.iter().max_by(|a, b| a.score.total_cmp(&b.score)).unwrap();
     assert_eq!(best.entry, EntryId(1));
     let evicted = sub.evict_expired(Instant::now() + Duration::from_secs(31));

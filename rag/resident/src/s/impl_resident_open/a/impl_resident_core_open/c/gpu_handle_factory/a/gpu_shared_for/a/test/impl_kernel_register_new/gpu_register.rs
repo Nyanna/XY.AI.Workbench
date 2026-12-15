@@ -12,13 +12,15 @@ use crate::e::library_kernel_source_fn::library_kernel_source_fn::library_kernel
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
+use crate::a::arch_level::ArchLevel::Sm75;
+use crate::a::device_handle::DeviceHandle::Gpu;
 
 pub(crate) fn gpu_register() -> Arc<KernelRegister> {
     let register = KernelRegister::new(
-        DeviceHandle::Gpu(0),
+        Gpu(0),
         Arc::new(StubCompilerSubengine),
         Arc::new(StubLoaderSubengine {
-            capability: Some(ArchLevel::Sm75.capability()),
+            capability: Some(Sm75.capability()),
         }),
         library_kernel_source(),
     );

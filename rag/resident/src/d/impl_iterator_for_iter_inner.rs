@@ -5,13 +5,15 @@ use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use crate::c::iter_inner::IterInner::Bitmap;
+use crate::c::iter_inner::IterInner::Runs;
 
 impl Iterator for IterInner<'_> {
     type Item = RawEntryId;
 
     fn next(&mut self) -> Option<RawEntryId> {
         match self {
-            IterInner::Runs { runs, cur } => {
+            Runs { runs, cur } => {
                 loop {
                     if let Some((n, e)) = *cur {
                         *cur = if n == e { None } else { Some((n + 1, e)) };
@@ -20,7 +22,7 @@ impl Iterator for IterInner<'_> {
                     *cur = Some(*runs.next()?);
                 }
             }
-            IterInner::Bitmap(b) => b.next(),
+            Bitmap(b) => b.next(),
         }
     }
 }

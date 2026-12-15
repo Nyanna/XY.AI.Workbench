@@ -12,12 +12,13 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::trio_engine::trioEngine;
 use std::clone::Clone;
 use std::sync::Arc;
+use crate::a::queue_kind::QueueKind::Cpu;
 
 pub(crate) fn blocked_fixture() -> (TestEngine, Arc<Probe>, ReleaseOnDrop) {
     let log = new_logEngine();
     let [cpu, gpu, shared] = trioEngine(&log);
     let cpu = Arc::new(
-        Probe::new("cpu", QueueKind::Cpu, &cpu.offers.clone(), &log).blocking(),
+        Probe::new("cpu", Cpu, &cpu.offers.clone(), &log).blocking(),
     );
     let engine = start_with(&[cpu.clone(), gpu, shared]);
     let guard = ReleaseOnDrop(cpu.clone());

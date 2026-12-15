@@ -5,6 +5,7 @@ use crate::c::table_swap_error::TableSwapError;
 use crate::c::tracker::Tracker;
 use crate::a::lock::lock;
 use std::result::Result;
+use crate::c::table_swap_error::TableSwapError::UnknownReader;
 
 impl TableSwap {
     pub(crate) fn unregister_reader(&self, id: ReaderId) -> Result<(), TableSwapError> {
@@ -12,6 +13,6 @@ impl TableSwap {
             .readers
             .remove(&id)
             .map(|_| ())
-            .ok_or(TableSwapError::UnknownReader(id))
+            .ok_or(UnknownReader(id))
     }
 }

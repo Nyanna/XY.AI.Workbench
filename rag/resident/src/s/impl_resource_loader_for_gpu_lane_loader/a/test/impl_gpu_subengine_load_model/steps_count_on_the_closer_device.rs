@@ -22,19 +22,25 @@ use std::ops::Fn;
 use std::option::Option::None;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use crate::a::device_class::DeviceClass::Gpu;
+use crate::a::operation_kind::OperationKind::Pooling;
+use crate::b::resident_task_error::ResidentTaskError::Op;
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
 
 #[test]
 fn steps_count_on_the_closer_device() {
     let data = embed_task(&["a"], None);
-    let rows = || ChainInput::Data(StepOutput::Ram(RamData::Floats(vec![1.0])));
-    let (mut done, done_task) = single_step(&data, TaskId(1), OperationKind::Pooling, rows());
-    let (failing, failing_task) = single_step(&data, TaskId(2), OperationKind::Pooling, rows());
+    let rows = || Data(Ram(Floats(vec![1.0])));
+    let (mut done, done_task) = single_step(&data, TaskId(1), Pooling, rows());
+    let (failing, failing_task) = single_step(&data, TaskId(2), Pooling, rows());
     let mut closer = test_closer();
-    closer.device = DeviceClass::Gpu(0);
-    closer.close(&mut done, Ok(RamData::Floats(vec![1.0])));
+    closer.device = Gpu(0);
+    closer.close(&mut done, Ok(Floats(vec![1.0])));
     closer.run_each(vec![failing], |_| panic!("lost the device"));
     assert_eq!(task_output(&done_task), Ok(RamData::Floats(vec![1.0])));
-    let Err(ResidentTaskError::Op { device, .. }) = task_output(&failing_task) else {
+    let Err(Op { device, .. }) = task_output(&failing_task) else {
         panic!("the panicking step must fail with an operation error");
     };
     assert_eq!(device, DeviceKind::Gpu);

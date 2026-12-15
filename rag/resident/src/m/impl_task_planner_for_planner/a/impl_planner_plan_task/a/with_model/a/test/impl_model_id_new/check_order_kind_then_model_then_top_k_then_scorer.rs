@@ -13,18 +13,20 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use std::option::Option::None;
 use std::result::Result::Err;
 use std::string::ToString;
+use crate::b::scorer_choice::ScorerChoice::CrossEncoder;
+use crate::g::task_spec::TaskSpec::Other;
 
 #[test]
 fn check_order_kind_then_model_then_top_k_then_scorer() {
     let empty = ModelDescriptors::new();
-    let foreign = TaskSpec::Other {
+    let foreign = Other {
         kind: "x".to_string(),
     };
     assert!(
         matches!(expand(& foreign, & empty, & CapabilitySet::new(), None),
         Err(ExpandErrorExpander::ForeignTaskKind { .. }))
     );
-    let bad = similarity(ScorerChoice::CrossEncoder("nope".to_string()), 0);
+    let bad = similarity(CrossEncoder("nope".to_string()), 0);
     assert!(
         matches!(expand(& bad, & empty, & CapabilitySet::new(), None),
         Err(ExpandErrorExpander::UnknownModel { .. }))

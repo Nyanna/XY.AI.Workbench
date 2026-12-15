@@ -15,6 +15,8 @@ use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::te
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::request_calibration::requestCalibration;
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::store_calibration::storeCalibration;
 use std::default::Default;
+use crate::h::impl_calibration_store_resolve::a::missing_policy::MissingPolicy::ExplicitCalibrate;
+use crate::h::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration::Stale;
 
 #[test]
 fn resolve_stale_recalibrates_in_background() {
@@ -23,8 +25,8 @@ fn resolve_stale_recalibrates_in_background() {
     let old = recordCalibration("old");
     s.save(&old).unwrap();
     let req = requestCalibration("new", TestBackend::default());
-    let ResolutionCalibration::Stale { record, recalibration } = s
-        .resolve(&req, MissingPolicy::ExplicitCalibrate) else {
+    let Stale { record, recalibration } = s
+        .resolve(&req, ExplicitCalibrate) else {
         panic!("expected stale");
     };
     assert_eq!(record, old);

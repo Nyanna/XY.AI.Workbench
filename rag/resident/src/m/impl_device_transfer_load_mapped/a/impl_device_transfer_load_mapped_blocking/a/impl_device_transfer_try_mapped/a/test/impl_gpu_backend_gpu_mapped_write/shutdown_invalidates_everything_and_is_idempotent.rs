@@ -10,12 +10,14 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use crate::a::arena_kind::ArenaKind::MappedHost;
+use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn shutdown_invalidates_everything_and_is_idempotent() {
     let Some(b) = backendGpu() else { return };
-    let r = b.allocate(ArenaKind::Weights, 256, 1).unwrap();
-    let m = b.allocate(ArenaKind::MappedHost, 256, 1).unwrap();
+    let r = b.allocate(Weights, 256, 1).unwrap();
+    let m = b.allocate(MappedHost, 256, 1).unwrap();
     b.shutdown();
     b.shutdown();
     assert_eq!(b.mapped_device_addr(), None);

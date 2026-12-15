@@ -18,6 +18,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::a::write_embeddings_gpu::write_embeddings_gpu;
 use std::clone::Clone;
 use std::result::Result::Ok;
+use crate::a::normalization::Normalization::None;
 
 #[test]
 fn ticket_event_clone_shares_the_state() {
@@ -27,7 +28,7 @@ fn ticket_event_clone_shares_the_state() {
         &e.launcher,
         &e.lane(),
         &result(1, 4),
-        &pnEmbedding(Normalization::None, 4),
+        &pnEmbedding(None, 4),
         DType::F32,
         &reservation(64),
         )

@@ -4,12 +4,15 @@ use crate::d::write_error::WriteError;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use crate::d::write_error::WriteError::Event;
+use crate::d::write_error::WriteError::Slot;
+use std::error::Error;
 
-impl std::error::Error for WriteError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+impl Error for WriteError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
-            WriteError::Event(e) => Some(e),
-            WriteError::Slot(e) => Some(e),
+            Event(e) => Some(e),
+            Slot(e) => Some(e),
             _ => None,
         }
     }

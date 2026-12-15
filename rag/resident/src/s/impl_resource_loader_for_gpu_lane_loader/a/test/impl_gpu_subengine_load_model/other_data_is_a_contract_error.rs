@@ -12,14 +12,18 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::n::top_k_step::top_k_step;
 use std::convert::Into;
 use std::result::Result::Err;
+use crate::a::operation_kind::OperationKind::TopK;
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
 
 #[test]
 fn other_data_is_a_contract_error() {
     let (step, _task) = single_step(
         &search_task(3),
         TaskId(2),
-        OperationKind::TopK,
-        ChainInput::Data(StepOutput::Ram(RamData::Floats(vec![1.0]))),
+        TopK,
+        Data(Ram(Floats(vec![1.0]))),
     );
     assert_eq!(
         top_k_step(&step),

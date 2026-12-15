@@ -5,13 +5,15 @@ use crate::d::tensor_ref::TensorRef;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use crate::f::materialized::Materialized::Device;
+use crate::f::materialized::Materialized::Host;
 
 impl Materialized {
     /// `Some` only for `Device`.
     pub(crate) fn handle(&self) -> Option<RegionHandle> {
         match self {
-            Materialized::Host(_) => None,
-            Materialized::Device(d) => Some(d.handle()),
+            Host(_) => None,
+            Device(d) => Some(d.handle()),
         }
     }
 }

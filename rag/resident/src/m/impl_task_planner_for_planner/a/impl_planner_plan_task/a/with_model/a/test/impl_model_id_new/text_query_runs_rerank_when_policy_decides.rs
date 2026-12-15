@@ -24,12 +24,14 @@ use std::option::Option::Some;
 use std::sync::Arc;
 use tokio::runtime::Builder;
 use tokio::test;
+use crate::a::scoring::Scoring::DotProduct;
+use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::data::Data::Sim;
 
 #[tokio::test]
 async fn text_query_runs_rerank_when_policy_decides() {
     let q = text_queue();
     let policy: Arc<RerankPolicy> = Arc::new(|r: &SimilarityReport| {
-        if r.hits.len() > 2 { Some(Scoring::DotProduct) } else { None }
+        if r.hits.len() > 2 { Some(DotProduct) } else { None }
     });
     let outcome = text_query(&q, text_query_with(Some(policy))).await.unwrap();
     assert!(outcome.rerank.is_some());
@@ -38,7 +40,7 @@ async fn text_query_runs_rerank_when_policy_decides() {
     assert_eq!(log.len(), 3);
     assert_eq!(log[2].1.priority, 3);
     match &log[2].0 {
-        Data::Sim(j) => {
+        Sim(j) => {
             assert_eq!(j.queries, vec![vec![1.0, 0.0]]);
             assert_eq!(j.params.scoring, Scoring::DotProduct);
             assert_eq!(j.params.scope, Scope::Set(EntrySet::from_ids([1, 2, 3])));

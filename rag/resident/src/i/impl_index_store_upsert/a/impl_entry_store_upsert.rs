@@ -4,6 +4,7 @@ use crate::e::entry_store::EntryStore;
 use crate::a::meta_source::MetaSource;
 use crate::a::stamp::Stamp;
 use std::result::Result;
+use crate::a::meta_source::MetaSource::Given;
 
 impl EntryStore {
     pub(crate) fn upsert(
@@ -12,6 +13,6 @@ impl EntryStore {
         vector: &[u8],
         meta: &[u8],
     ) -> Result<Stamp, EntryError> {
-        self.upsert_with(id, vector, MetaSource::Given(meta))
+        self.upsert_with(id, vector, Given(meta))
     }
 }

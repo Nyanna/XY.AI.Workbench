@@ -19,6 +19,8 @@ use std::ops::Fn;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use crate::a::expand_error_processor::ExpandErrorProcessor::Planner;
+use crate::a::task_state::TaskState::Claimed;
 
 impl<D, T, E, V, R, OE> Expansion<D, T, E, V, R, OE>
 where
@@ -40,9 +42,9 @@ where
                 drop(tickets);
                 self.topology.notify_push();
             }
-            Err(ExpandErrorProcessor::Planner(e)) => {
-                log::warn!("task expansion failed: {e}");
-                if task.state() == TaskState::Claimed {
+            Err(Planner(e)) => {
+                warn!("task expansion failed: {e}");
+                if task.state() == Claimed {
                     let _ = task.complete(Err((self.plan_error)(&e)));
                 } else {
                     task.cancel();

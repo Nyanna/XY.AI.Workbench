@@ -7,11 +7,12 @@ use crate::e::memory_backend::MemoryBackend;
 use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 use std::result::Result::Err;
+use crate::a::arena_kind::ArenaKind::ParameterBlock;
 
 #[test]
 fn exhaustion_reports_out_of_memory() {
     let b = backendCpu();
-    let r = b.allocate(ArenaKind::ParameterBlock, 4 * KIB, 1).unwrap();
+    let r = b.allocate(ParameterBlock, 4 * KIB, 1).unwrap();
     assert_eq!(
         b.allocate(ArenaKind::ParameterBlock, 100, 1), Err(BackendErrorMemory::OutOfMemory {
         arena : ArenaKind::ParameterBlock, requested : G, free : 0, })

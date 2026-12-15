@@ -36,6 +36,14 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
+use crate::a::operation_kind::OperationKind::Similarity;
+use crate::a::scoring::Scoring::Cosine;
+use crate::a::scoring::Scoring::DotProduct;
+use crate::a::scoring::Scoring::NegEuclidean;
+use crate::b::resident_task_error::ResidentTaskError::Contract;
+use crate::d::ram_data::RamData::Floats;
+use crate::d::scope::Scope::All;
+use crate::f::step_output::StepOutput::Ram;
 
 /// Reads and checks the Similarity step of a scorer resource on `device`. `default_index` is the
 /// index the step scores when its requirements name none.
@@ -46,20 +54,20 @@ pub(crate) fn similarity_request<'a>(
 ) -> Result<SimilarityRequest<'a>, ResidentTaskError> {
     let op = &step.step.node.operation;
     let kind = op.kind();
-    if kind != OperationKind::Similarity {
+    if kind != Similarity {
         return Err(
             op_error(device, kind, "the scorer resource runs Similarity and TopK only"),
         );
     }
-    let Some(StepOutput::Ram(RamData::Floats(query))) = step_input(&step.step.node.input)
+    let Some(Ram(Floats(query))) = step_input(&step.step.node.input)
     else {
         return Err(
-            ResidentTaskError::Contract("Similarity expects a query vector".to_string()),
+            Contract("Similarity expects a query vector".to_string()),
         );
     };
     if let Some(dim) = op.descriptor.params.dimension.filter(|d| *d != query.len()) {
         return Err(
-            ResidentTaskError::Contract(
+            Contract(
                 format!(
                     "Similarity expects a query of {dim} values, got {}", query.len()
                 ),
@@ -82,7 +90,7 @@ pub(crate) fn similarity_request<'a>(
             .clone()
             .unwrap_or_else(|| default_index.clone()),
         top_k: usize::MAX,
-        scope: op.config.scope.clone().unwrap_or(Scope::All),
+        scope: op.config.scope.clone().unwrap_or(All),
         scoring,
         precision: op.config.precision.unwrap_or_default(),
         extensions: Extensions::default(),
@@ -92,7 +100,7 @@ pub(crate) fn similarity_request<'a>(
 
 /// Inverse of the `Debug` names the expander writes into `OperationConfig::scorer`.
 pub(crate) fn parse_scoring(name: &str) -> Option<Scoring> {
-    [Scoring::Cosine, Scoring::DotProduct, Scoring::NegEuclidean]
+    [Cosine, DotProduct, NegEuclidean]
         .into_iter()
         .find(|scoring| format!("{scoring:?}") == name)
 }

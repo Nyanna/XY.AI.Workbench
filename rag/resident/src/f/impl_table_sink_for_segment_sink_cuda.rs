@@ -9,13 +9,14 @@ use std::result::Result::Err;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 
 impl TableSink for SegmentSinkCuda {
     fn write_visible(&self, region: &RegionHandle, bytes: &[u8]) -> Result<(), String> {
         let arena = device_region(
             &self.regions,
             self.ordinal,
-            ArenaKind::IndexSegments,
+            IndexSegments,
         )?;
         let end = region.offset().checked_add(bytes.len() as u64);
         if end.is_none_or(|e| e > arena.len as u64) {

@@ -1,3 +1,4 @@
 use crate::c::max_sim_error::MaxSimError;
+use std::error::Error;
 
-impl std::error::Error for MaxSimError {}
+impl Error for MaxSimError {}

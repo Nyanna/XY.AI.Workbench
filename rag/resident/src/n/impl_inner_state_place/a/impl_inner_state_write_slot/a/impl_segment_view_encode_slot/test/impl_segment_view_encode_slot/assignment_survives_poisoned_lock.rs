@@ -10,13 +10,14 @@ use crate::n::impl_inner_state_place::a::impl_inner_state_write_slot::a::impl_se
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::sync::Arc;
+use std::thread::spawn;
 
 #[test]
 fn assignment_survives_poisoned_lock() {
     let v = viewSlot(2, 1024);
     let a = Arc::new(SlotAssignment::fixed(&v, Addr(0)).unwrap());
     let a2 = Arc::clone(&a);
-    let _ = std::thread::spawn(move || {
+    let _ = spawn(move || {
             let _g = a2.bindings.write().unwrap();
             panic!("poison");
         })

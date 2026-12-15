@@ -31,10 +31,18 @@ use std::sync::mpsc::channel;
 use std::thread;
 use std::time::Duration;
 use std::vec::Vec;
+use crate::a::device_selection::DeviceSelection::CpuOnly;
+use crate::a::task_error::TaskError::Cancelled;
+use crate::b::engine_error::EngineError::ShutDown;
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Ram;
+use std::fs::remove_dir_all;
+use std::thread::scope;
+use std::thread::sleep;
 
 #[test]
 fn no_accepted_task_is_lost_during_shutdownNoAccepted() {
-    let config = core_config("core-shutdown", DeviceSelection::CpuOnly);
+    let config = core_config("core-shutdown", CpuOnly);
     let core = ResidentCore::open(&config)
         .unwrap_or_else(|e| panic!("open failed: {e}"));
     let text = ["Rust is a systems programming language."];
@@ -43,7 +51,7 @@ fn no_accepted_task_is_lost_during_shutdownNoAccepted() {
         .enqueue(embed_task(&text, None), TaskParams::default())
         .unwrap();
     assert!(wait_output(warm).is_ok(), "the warm-up task must succeed");
-    let tasks: Vec<_> = thread::scope(|s| {
+    let tasks: Vec<_> = scope(|s| {
         let (ready_tx, ready_rx) = channel();
         let handles: Vec<_> = (0..4)
             .map(|_| {
@@ -62,10 +70,10 @@ fn no_accepted_task_is_lost_during_shutdownNoAccepted() {
                             .enqueue(embed_task(text, None), TaskParams::default())
                         {
                             Ok(task) => accepted.push(task),
-                            Err(EngineError::ShutDown) => break,
+                            Err(ShutDown) => break,
                             Err(other) => panic!("unexpected error: {other}"),
                         }
-                        thread::sleep(Duration::from_millis(1));
+                        sleep(Duration::from_millis(1));
                     }
                     accepted
                 })
@@ -81,8 +89,8 @@ fn no_accepted_task_is_lost_during_shutdownNoAccepted() {
     assert!(!tasks.is_empty());
     for task in tasks {
         match wait_output(task.clone()) {
-            Ok(StepOutput::Ram(RamData::Floats(vector))) => assert_eq!(vector.len(), 384),
-            Err(TaskError::Cancelled) => {}
+            Ok(Ram(Floats(vector))) => assert_eq!(vector.len(), 384),
+            Err(Cancelled) => {}
             other => panic!("an accepted task must finish or be cancelled: {other:?}"),
         }
         assert!(
@@ -90,5 +98,5 @@ fn no_accepted_task_is_lost_during_shutdownNoAccepted() {
         );
     }
     assert!(core.shutdown().is_ok());
-    let _ = fs::remove_dir_all(&config.index_dir);
+    let _ = remove_dir_all(&config.index_dir);
 }

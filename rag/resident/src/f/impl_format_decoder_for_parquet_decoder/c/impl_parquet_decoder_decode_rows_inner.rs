@@ -33,6 +33,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::c::decode_error::DecodeError::Data;
 
 impl ParquetDecoder {
     pub(crate) fn decode_rows_inner(
@@ -44,7 +45,7 @@ impl ParquetDecoder {
     ) -> Result<DecodedBatch, DecodeError> {
         if start > end || end > info.rows {
             return Err(
-                DecodeError::Data(
+                Data(
                     format!("row range {start}..{end} outside of {} rows", info.rows),
                 ),
             );
@@ -70,7 +71,7 @@ impl ParquetDecoder {
         }
         let Some(mut position) = first_row.filter(|_| cursor >= end) else {
             return Err(
-                DecodeError::Data(
+                Data(
                     format!(
                         "row range {start}..{end} outside of the {cursor} rows in the file"
                     ),
@@ -89,7 +90,7 @@ impl ParquetDecoder {
         )?;
         let reader = open_reader(bytes, &meta, groups, &roots)?;
         let wanted = usize::try_from(end - start)
-            .map_err(|_| DecodeError::Data("row range too large".into()))?;
+            .map_err(|_| Data("row range too large".into()))?;
         let capacity = wanted.min(READ_BATCH_ROWS);
         let mut vectors = Vec::with_capacity(capacity);
         let mut metas = Vec::with_capacity(capacity);
@@ -129,7 +130,7 @@ impl ParquetDecoder {
         }
         if vectors.len() != wanted {
             return Err(
-                DecodeError::Data(
+                Data(
                     format!("decoded {} rows, expected {wanted}", vectors.len()),
                 ),
             );

@@ -16,9 +16,10 @@ use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
+use crate::a::device_kind::DeviceKind::Gpu;
 
 pub(crate) fn rig_with(cfg: SubengineConfig, regs: Arc<QueueRegistrations>) -> RigSubengine {
-    let gpu = cfg.device.kind() == DeviceKind::Gpu;
+    let gpu = cfg.device.kind() == Gpu;
     let factory = TestFactory::new(gpu);
     let policy = Arc::new(TestPolicy {
         calls: AtomicUsize::new(0),

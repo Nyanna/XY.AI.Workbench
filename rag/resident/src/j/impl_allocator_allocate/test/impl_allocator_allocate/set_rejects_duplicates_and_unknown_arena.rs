@@ -14,21 +14,25 @@ use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::setup_all
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::sync::Arc;
+use crate::a::arena_kind::ArenaKind::Staging;
+use crate::a::arena_kind::ArenaKind::Weights;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::Gpu;
 
 #[test]
 fn set_rejects_duplicates_and_unknown_arena() {
     let (bk, _a, _b) = setupAllocator();
     let arena = Arena {
-        kind: ArenaKind::Weights,
+        kind: Weights,
         capacity: CAP,
     };
     let dup = AllocatorSet::new(
         Arc::clone(&bk),
-        &[(arena, DeviceKind::Gpu), (arena, DeviceKind::Cpu)],
+        &[(arena, Gpu), (arena, Cpu)],
     );
     assert_eq!(dup.err(), Some(AllocatorSetError::DuplicateArena(ArenaKind::Weights)));
-    let set = AllocatorSet::new(Arc::clone(&bk), &[(arena, DeviceKind::Gpu)]).unwrap();
-    let foreign = RegionHandle::new(ArenaKind::Staging, 0, 8, Generation::INITIAL)
+    let set = AllocatorSet::new(Arc::clone(&bk), &[(arena, Gpu)]).unwrap();
+    let foreign = RegionHandle::new(Staging, 0, 8, Generation::INITIAL)
         .unwrap();
     assert_eq!(set.allocator_for(& foreign).err(), Some(AllocatorError::StaleRegion));
 }

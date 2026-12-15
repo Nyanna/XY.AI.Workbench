@@ -3,7 +3,8 @@ use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
 use crate::a::lane_kind::LaneKind;
 use std::option::Option::None;
+use crate::a::device_handle::DeviceHandle::Cpu;
 
 pub(crate) fn cpu_laneLane(kind: LaneKind) -> Lane {
-    Lane::new(LaneConfig::preset(kind, DeviceHandle::Cpu), None)
+    Lane::new(LaneConfig::preset(kind, Cpu), None)
 }

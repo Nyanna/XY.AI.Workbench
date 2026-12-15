@@ -14,17 +14,20 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::d::segment_arena_error::SegmentArenaError::Exhausted;
+use crate::d::segment_arena_error::SegmentArenaError::ReplacementInProgress;
+use crate::d::segment_arena_error::SegmentArenaError::StaleRegion;
 
 impl<A: Borrow<Allocator>> SegmentArena<A> {
     pub(crate) fn begin_replace(&self, old: &Segment) -> Result<Segment, SegmentArenaError> {
         let mut st = self.lock();
         if st.replacement.is_some() {
-            return Err(SegmentArenaError::ReplacementInProgress);
+            return Err(ReplacementInProgress);
         }
         self.alloc().reap();
         let tracked = match st.live.get(&old.region) {
             Some(s) if self.alloc().is_live(&old.region) => *s,
-            _ => return Err(SegmentArenaError::StaleRegion),
+            _ => return Err(StaleRegion),
         };
         let size = tracked.region.len();
         let occupied = self.occupied();
@@ -38,7 +41,7 @@ impl<A: Borrow<Allocator>> SegmentArena<A> {
             .and_then(|n| n.checked_add(self.reserve))
             .is_some_and(|n| n <= self.capacity);
         if !fits {
-            return Err(SegmentArenaError::Exhausted {
+            return Err(Exhausted {
                 requested: size,
                 available: self
                     .capacity

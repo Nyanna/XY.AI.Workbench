@@ -8,11 +8,12 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
+use cudarc::driver::result::stream::StreamKind::NonBlocking;
 
 impl StreamOwnerGpu {
     pub(crate) fn create(ctx: &Arc<CudaContext>) -> Result<Arc<StreamOwnerGpu>, String> {
         ctx.bind_to_thread().map_err(textGpu)?;
-        let raw = drv::stream::create(drv::stream::StreamKind::NonBlocking)
+        let raw = drv::stream::create(NonBlocking)
             .map_err(textGpu)?;
         Ok(
             Arc::new(StreamOwnerGpu {

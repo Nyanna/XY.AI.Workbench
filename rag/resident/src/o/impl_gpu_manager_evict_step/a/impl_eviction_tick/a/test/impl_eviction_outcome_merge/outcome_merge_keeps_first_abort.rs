@@ -6,12 +6,14 @@ use crate::c::table_swap_error::TableSwapError;
 use std::default::Default;
 use std::ops::Fn;
 use std::option::Option::Some;
+use crate::c::table_swap_error::TableSwapError::NoTable;
+use crate::d::abort_cause::AbortCause::Table;
 
 #[test]
 fn outcome_merge_keeps_first_abort() {
     let abort = |k| Abort {
         key: EvictKey(k),
-        cause: AbortCause::Table(TableSwapError::NoTable),
+        cause: Table(NoTable),
     };
     let mut total = EvictionOutcome::default();
     total

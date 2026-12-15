@@ -13,6 +13,7 @@ use std::iter::Iterator;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::vec::Vec;
+use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::data::Data::Num;
 
 #[test]
 fn enqueue_all_keeps_order_and_handles_empty() {
@@ -24,7 +25,7 @@ fn enqueue_all_keeps_order_and_handles_empty() {
         .logged()
         .iter()
         .map(|(d, _)| match d {
-            Data::Num(n) => *n,
+            Num(n) => *n,
             _ => unreachable!(),
         })
         .collect();

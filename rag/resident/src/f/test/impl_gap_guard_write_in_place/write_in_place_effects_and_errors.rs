@@ -11,12 +11,13 @@ use crate::f::impl_gap_guard_write_in_place::tests::mock_region::mock_region;
 use std::mem::drop;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use crate::a::kernel_mode::KernelMode::Batch;
 
 #[test]
 fn write_in_place_effects_and_errors() {
     let mut db = doorbell_with_gap(1, 0);
     let gap = db.poll().unwrap().unwrap();
-    let guard = GapGuard::enter(&gap, KernelMode::Batch);
+    let guard = GapGuard::enter(&gap, Batch);
     let region = mock_region(16);
     guard.write_in_place(&region, 4, &[1, 2, 3]).unwrap();
     let mut buf = [0u8; 3];

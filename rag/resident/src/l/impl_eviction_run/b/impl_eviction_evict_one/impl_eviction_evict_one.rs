@@ -28,6 +28,12 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use crate::a::evict_reason::EvictReason::Idle;
+use crate::d::abort_cause::AbortCause::Map;
+use crate::d::abort_cause::AbortCause::Table;
+use crate::l::impl_eviction_run::a::step_eviction::StepEviction::Evicted;
+use crate::l::impl_eviction_run::a::step_eviction::StepEviction::Gone;
+use crate::l::impl_eviction_run::a::step_eviction::StepEviction::Skipped;
 
 impl Eviction {
     pub(crate) fn evict_one(&self, key: EvictKey, tier: TierEviction, reason: EvictReason) -> StepEviction {
@@ -40,13 +46,13 @@ impl Eviction {
             }
         };
         let Some(tracked) = taken else {
-            return StepEviction::Gone;
+            return Gone;
         };
         let spec = tracked.spec;
         let mut table = self.swap.next_table();
         let mut map = match self.store.next() {
             Ok(map) => map,
-            Err(e) => return self.restore(key, tracked, AbortCause::Map(e)),
+            Err(e) => return self.restore(key, tracked, Map(e)),
         };
         let in_table = table.remove(&spec.region);
         let in_map = map.remove(spec.segment);
@@ -55,12 +61,12 @@ impl Eviction {
                 "eviction index={} victim={} segment={} skipped: region unknown", self
                 .index, key.0, spec.segment.0
             );
-            return StepEviction::Skipped;
+            return Skipped;
         }
         let epoch = if in_table {
             match self.swap.publish(table) {
                 Ok(epoch) => epoch,
-                Err(e) => return self.restore(key, tracked, AbortCause::Table(e)),
+                Err(e) => return self.restore(key, tracked, Table(e)),
             }
         } else {
             self.swap.published_epoch()
@@ -77,7 +83,7 @@ impl Eviction {
                     bytes: spec.size,
                     tier,
                 });
-            if reason != EvictReason::Idle {
+            if reason != Idle {
                 let floor = &mut st.floors[tier.index()];
                 *floor = floor.max(tracked.priority);
             }
@@ -96,6 +102,6 @@ impl Eviction {
             decision.index, key.0, decision.segment.0, decision.size, decision.bytes,
             decision.hits, reason
         );
-        StepEviction::Evicted(decision)
+        Evicted(decision)
     }
 }

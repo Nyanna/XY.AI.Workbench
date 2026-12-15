@@ -22,6 +22,15 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::time::Instant;
 use std::vec::Vec;
+use crate::a::calibration_error::CalibrationError::Backend;
+use crate::a::discard_reason::DiscardReason::Other;
+use crate::a::probe_error::ProbeError::Fatal;
+use crate::a::probe_error::ProbeError::Interrupted;
+use crate::a::probe_error::ProbeError::Rejected;
+use crate::a::probe_error::ProbeError::Unavailable;
+use crate::a::skip_reason::SkipReason::DeviceUnavailable;
+use crate::b::outcome::Outcome::Discarded;
+use crate::b::outcome::Outcome::Skipped;
 
 impl<'a> Runner<'a> {
     pub(crate) fn time_phase(
@@ -72,21 +81,21 @@ impl<'a> Runner<'a> {
                         round_t[i] = Some(t);
                     }
                     Err(ProbeError::Failed(m)) => {
-                        slot.result = Some(Outcome::Discarded(DiscardReason::Failed(m)));
+                        slot.result = Some(Discarded(DiscardReason::Failed(m)));
                         lost = true;
                     }
-                    Err(ProbeError::Rejected(m)) => {
-                        slot.result = Some(Outcome::Discarded(DiscardReason::Other(m)));
+                    Err(Rejected(m)) => {
+                        slot.result = Some(Discarded(Other(m)));
                         lost = true;
                     }
-                    Err(ProbeError::Interrupted) => {
+                    Err(Interrupted) => {
                         self.counters.interruptions += 1;
                         self.pause();
                     }
-                    Err(ProbeError::Unavailable) => {
+                    Err(Unavailable) => {
                         if slot.samples.is_empty() {
                             slot.result = Some(
-                                Outcome::Skipped(SkipReason::DeviceUnavailable),
+                                Skipped(DeviceUnavailable),
                             );
                             lost = true;
                         } else {
@@ -94,7 +103,7 @@ impl<'a> Runner<'a> {
                             self.pause();
                         }
                     }
-                    Err(ProbeError::Fatal(m)) => return Err(CalibrationError::Backend(m)),
+                    Err(Fatal(m)) => return Err(Backend(m)),
                 }
                 if lost && anchor == Some(i) {
                     anchor = slots.iter().position(|s| s.result.is_none());

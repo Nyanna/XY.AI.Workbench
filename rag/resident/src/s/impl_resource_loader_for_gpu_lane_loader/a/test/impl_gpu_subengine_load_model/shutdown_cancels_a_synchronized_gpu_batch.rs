@@ -53,6 +53,11 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 use std::time::Instant;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
+use std::fs::remove_dir_all;
+use std::thread::yield_now;
 
 #[test]
 fn shutdown_cancels_a_synchronized_gpu_batch() {
@@ -80,7 +85,7 @@ fn shutdown_cancels_a_synchronized_gpu_batch() {
         assert!(Instant::now() < deadline, "no GPU batch was launched");
         let (_, hints) = gpu.step_gpu(Instant::now());
         general.step_general(Instant::now(), &hints);
-        thread::yield_now();
+        yield_now();
     }
     let (event, control) = Event::mock();
     {
@@ -95,7 +100,7 @@ fn shutdown_cancels_a_synchronized_gpu_batch() {
     thread::scope(|scope| {
         let shutdown = scope.spawn(|| engine.shutdown());
         while !lock(&engine.wiring.completion.entries).is_empty() {
-            thread::yield_now();
+            yield_now();
         }
         let state_before_sync = task.state();
         let was_blocked = !shutdown.is_finished();
@@ -107,10 +112,10 @@ fn shutdown_cancels_a_synchronized_gpu_batch() {
     assert_eq!(task.state(), TaskState::Cancelled);
     assert!(matches!(task.result(), Some(Err(TaskError::Cancelled))));
     assert!(lock(& engine.wiring.completion.entries).is_empty());
-    for kind in [QueueKind::Cpu, QueueKind::Gpu, QueueKind::Shared] {
+    for kind in [Cpu, Gpu, Shared] {
         assert!(engine.wiring.ops_queue(kind).is_empty());
     }
     drop(engine);
     drop(store);
-    let _ = fs::remove_dir_all(dir);
+    let _ = remove_dir_all(dir);
 }

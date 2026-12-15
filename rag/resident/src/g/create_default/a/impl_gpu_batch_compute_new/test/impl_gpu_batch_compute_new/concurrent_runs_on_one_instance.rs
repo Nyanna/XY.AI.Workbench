@@ -8,16 +8,18 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::a::batch_kernel::BatchKernel::MatMul;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_runs_on_one_instance() {
     let c: Arc<dyn BatchCompute> = Arc::new(CpuBatchCompute::new());
     let a = Arc::new(pattern(8, 8, 0.3));
-    let expected = c.run(BatchKernel::MatMul, &[&a, &a]).unwrap();
+    let expected = c.run(MatMul, &[&a, &a]).unwrap();
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let (c, a) = (c.clone(), a.clone());
-            std::thread::spawn(move || c.run(BatchKernel::MatMul, &[&a, &a]).unwrap())
+            spawn(move || c.run(MatMul, &[&a, &a]).unwrap())
         })
         .collect();
     for h in handles {

@@ -12,11 +12,13 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
+use candle_core::Device::Cuda;
+use cudarc::driver::result::stream::wait_event;
 
 /// Work enqueued on `lane` after this call waits for all work enqueued so far on the Candle
 /// stream of `device`. Candle runs on its own stream in the same primary context.
 pub(crate) fn order_after_candle(device: &Device, lane: &Lane) -> Result<(), String> {
-    let Device::Cuda(cuda) = device else {
+    let Cuda(cuda) = device else {
         return Ok(());
     };
     let stream = lane.stream().ok_or_else(|| "lane has no stream".to_string())?;
@@ -27,7 +29,7 @@ pub(crate) fn order_after_candle(device: &Device, lane: &Lane) -> Result<(), Str
     let event = cuda.cuda_stream().record_event(None).map_err(|e| e.to_string())?;
     target.owner.ctx.bind_to_thread().map_err(|e| e.to_string())?;
     unsafe {
-        drv::stream::wait_event(
+        wait_event(
             target.owner.raw,
             event.cu_event(),
             sys::CUevent_wait_flags::CU_EVENT_WAIT_DEFAULT,

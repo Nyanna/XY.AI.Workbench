@@ -6,13 +6,15 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_regi
 use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::result::Result::Err;
 use std::string::ToString;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::transformer_error::TransformerError::Incompatible;
 
 #[test]
 fn wrong_architecture_is_incompatible() {
     let mut fx = fixtureTransformer();
     fx.desc.architecture = "roberta".to_string();
-    match TransformerModel::load(&fx.desc, DeviceClass::Cpu) {
-        Err(TransformerError::Incompatible { reason }) => {
+    match TransformerModel::load(&fx.desc, Cpu) {
+        Err(Incompatible { reason }) => {
             assert!(reason.contains("roberta"))
         }
         other => panic!("unexpected: {:?}", other.err()),

@@ -16,19 +16,22 @@ use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::launch_outcome::LaunchOutcome::Hits;
 
 #[test]
 fn fused_unavailable_precisions() {
     let io: Arc<dyn FusedIo> = MockIo::new(vec![]);
     let iface = Arc::new(
         BatchInterface::new(Exec {
-            outcome: Ok(LaunchOutcome::Hits { hits: 0 }),
+            outcome: Ok(Hits { hits: 0 }),
             specs: Arc::new(Mutex::new(Vec::new())),
         }),
     );
     for (device, dtype) in [
-        (DeviceHandle::Cpu, DType::F16),
-        (DeviceHandle::Gpu(0), DType::BF16),
+        (Cpu, DType::F16),
+        (Gpu(0), DType::BF16),
     ] {
         let r = FusedMaxSim::new(
             device,

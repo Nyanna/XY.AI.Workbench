@@ -13,6 +13,7 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::setup_launch::setupLaunch;
 use std::default::Default;
 use std::ops::Fn;
+use crate::a::lane_kind::LaneKind::Query;
 
 #[test]
 fn new_generation_key_warms_up_again() {
@@ -25,7 +26,7 @@ fn new_generation_key_warms_up_again() {
             &[handleLaunch(0, generation)],
             DType::F32,
             Variant::default(),
-            LaneKind::Query,
+            Query,
         )
     };
     assert!(

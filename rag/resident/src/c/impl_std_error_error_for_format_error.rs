@@ -1,3 +1,4 @@
 use crate::b::format_error::FormatError;
+use std::error::Error;
 
-impl std::error::Error for FormatError {}
+impl Error for FormatError {}

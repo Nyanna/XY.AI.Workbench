@@ -14,6 +14,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::c::top_k_error::TopKError::ScoreLen;
 
 impl RangeScorer {
     /// `scores` is query-major: the score of query `q` for slot `ws.start() + i`
@@ -31,12 +32,12 @@ impl RangeScorer {
             .tops
             .len()
             .checked_mul(width)
-            .ok_or(TopKError::ScoreLen {
+            .ok_or(ScoreLen {
                 expected: usize::MAX,
                 got: scores.len(),
             })?;
         if scores.len() != expected {
-            return Err(TopKError::ScoreLen {
+            return Err(ScoreLen {
                 expected,
                 got: scores.len(),
             });

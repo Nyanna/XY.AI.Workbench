@@ -18,6 +18,8 @@ use std::ops::Deref;
 use std::sync::Arc;
 use std::thread;
 use std::vec::Vec;
+use crate::c::verdict::Verdict::Current;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_writers_end_in_consistent_state() {
@@ -26,7 +28,7 @@ fn concurrent_writers_end_in_consistent_state() {
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let w = Arc::clone(&w);
-            thread::spawn(move || {
+            spawn(move || {
                 (0..50)
                     .map(|_| w.write(EntryId(1), prConsistency(&V, b"")).unwrap())
                     .collect::<Vec<_>>()
@@ -41,6 +43,6 @@ fn concurrent_writers_end_in_consistent_state() {
     raws.sort_unstable();
     raws.dedup();
     assert_eq!(raws.len(), 200);
-    let current = all.iter().filter(|i| check(&*ix, i) == Verdict::Current).count();
+    let current = all.iter().filter(|i| check(&*ix, i) == Current).count();
     assert_eq!(current, 1);
 }

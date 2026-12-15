@@ -13,6 +13,7 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use std::default::Default;
 use std::result::Result::Err;
 use std::sync::Arc;
+use crate::a::launch_mode::LaunchMode::Persistent;
 
 #[test]
 fn rejection_does_not_touch_unknown_reader() {
@@ -20,6 +21,6 @@ fn rejection_does_not_touch_unknown_reader() {
     publish(&swap);
     let launcher = Launcher::new(swap, ReaderId(999), Arc::new(NoWarmUp));
     let lane = RecordingLane::default();
-    let result = launcher.launch(LaunchMode::Persistent, &key_of("op"), &lane, &vec![]);
+    let result = launcher.launch(Persistent, &key_of("op"), &lane, &vec![]);
     assert!(matches!(result, Err(LaunchError::NotAvailable { .. })));
 }

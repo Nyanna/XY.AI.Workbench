@@ -1,11 +1,14 @@
 use crate::a::embedding_input::EmbeddingInput;
 use std::string::String;
+use crate::a::embedding_input::EmbeddingInput::Many;
+use crate::a::embedding_input::EmbeddingInput::One;
+use std::slice::from_ref;
 
 impl EmbeddingInput {
     pub(crate) fn texts(&self) -> &[String] {
         match self {
-            EmbeddingInput::One(s) => std::slice::from_ref(s),
-            EmbeddingInput::Many(v) => v.as_slice(),
+            One(s) => from_ref(s),
+            Many(v) => v.as_slice(),
         }
     }
 }

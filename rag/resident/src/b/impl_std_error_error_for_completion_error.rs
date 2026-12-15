@@ -1,3 +1,4 @@
 use crate::a::completion_error::CompletionError;
+use std::error::Error;
 
-impl std::error::Error for CompletionError {}
+impl Error for CompletionError {}

@@ -9,11 +9,13 @@ use crate::q::impl_resident_core_finish::a::task_result_fn::task_result_fn::task
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::vec::Vec;
+use crate::d::ram_data::RamData::HitList;
+use crate::f::step_output::StepOutput::Ram;
 
 #[test]
 fn hit_lists_become_entry_refs_and_hits() {
     let hits = vec![(EntryId(7), 0.9), (EntryId(3), 0.5)];
-    let refs = task_result(TaskResultKind::EntryRefs, StepOutput::Ram(RamData::HitList(hits.clone())))
+    let refs = task_result(TaskResultKind::EntryRefs, Ram(HitList(hits.clone())))
         .unwrap();
     let TaskResult::EntryRefs(ids) = refs else {
         panic!("expected entry refs");
@@ -21,7 +23,7 @@ fn hit_lists_become_entry_refs_and_hits() {
     assert_eq!(ids, [EntryId(7), EntryId(3)]);
     let TaskResult::Hits(found) = task_result(
             TaskResultKind::Hits,
-            StepOutput::Ram(RamData::HitList(hits)),
+            Ram(HitList(hits)),
         )
         .unwrap() else {
         panic!("expected hits");

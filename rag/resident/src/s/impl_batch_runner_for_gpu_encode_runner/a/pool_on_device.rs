@@ -14,6 +14,7 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
+use crate::a::pooling::Pooling::Mean;
 
 /// Mean pooling over the unmasked tokens of `hidden` (`[rows, seq_len, dim]`, F32) and, if the
 /// model asks for it, L2 normalization, both on the tensor's device. Rows without a token stay
@@ -23,7 +24,7 @@ pub(crate) fn pool_on_device(
     mask: &[u32],
     pool_norm: &PoolNorm,
 ) -> Result<LibTensor, String> {
-    if pool_norm.pooling != Pooling::Mean {
+    if pool_norm.pooling != Mean {
         return Err(format!("pooling {:?} is not supported on the device", pool_norm.pooling));
     }
     let dims = hidden.tensor.dims().to_vec();

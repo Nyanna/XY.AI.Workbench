@@ -31,6 +31,10 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::d::ram_data::RamData::TextList;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
+use crate::g::chain_input::ChainInput::Upstream;
 
 impl ValueBuilder<TaskSpec, StepOutput, String, StepEngine> for EngineValues {
     fn build(
@@ -43,8 +47,8 @@ impl ValueBuilder<TaskSpec, StepOutput, String, StepEngine> for EngineValues {
         let id = steps[0].meta.task_id;
         let context = TaskContext::new(id, steps[0].meta.priority, 1);
         let mut next_input = Some(
-            ChainInput::Data(
-                StepOutput::Ram(RamData::TextList(vec!["text".to_string(),])),
+            Data(
+                Ram(TextList(vec!["text".to_string(),])),
             ),
         );
         let mut nodes = Vec::new();
@@ -57,7 +61,7 @@ impl ValueBuilder<TaskSpec, StepOutput, String, StepEngine> for EngineValues {
                 step.meta.materialize,
                 task.clone(),
             );
-            next_input = Some(ChainInput::Upstream(node.output_handle()));
+            next_input = Some(Upstream(node.output_handle()));
             nodes.push(node);
         }
         let mut nodes = nodes.into_iter();

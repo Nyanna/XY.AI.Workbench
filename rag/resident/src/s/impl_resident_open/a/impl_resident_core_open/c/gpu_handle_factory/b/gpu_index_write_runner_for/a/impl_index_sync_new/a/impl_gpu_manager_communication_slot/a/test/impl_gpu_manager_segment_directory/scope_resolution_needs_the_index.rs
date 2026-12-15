@@ -7,10 +7,11 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::d::scope::Scope;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_gpu_manager_segment_directory::tests::build_fixture::buildFixture;
 use std::sync::Arc;
+use crate::d::scope::Scope::All;
 
 #[test]
 fn scope_resolution_needs_the_index() {
     let (_services, _queue, manager) = buildFixture(Arc::new(MissingIndex));
-    let err = manager.resolve_scope(&Scope::All).unwrap_err();
+    let err = manager.resolve_scope(&All).unwrap_err();
     assert!(matches!(err, GpuManagerError::Index(_)));
 }

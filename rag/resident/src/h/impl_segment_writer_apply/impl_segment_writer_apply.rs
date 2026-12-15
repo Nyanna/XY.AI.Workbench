@@ -16,22 +16,24 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::atomic::Ordering;
+use crate::d::write_error::WriteError::NotReserved;
+use std::sync::atomic::Ordering::Relaxed;
 
 impl SegmentWriter {
     pub(crate) fn apply(&self, st: &mut WriterState, slot: SlotKernel) -> Result<(), WriteError> {
         let Some(p) = st.pending.get(&slot.0).copied() else {
-            return Err(WriteError::NotReserved { slot });
+            return Err(NotReserved { slot });
         };
         let idx = slot.0 as usize;
         let write_no = st.next_write_no;
-        self.write_nos[idx].store(write_no, Ordering::Relaxed);
+        self.write_nos[idx].store(write_no, Relaxed);
         self.centroids[idx]
-            .store(p.centroid.map_or(NO_CENTROID, |c| c.0), Ordering::Relaxed);
+            .store(p.centroid.map_or(NO_CENTROID, |c| c.0), Relaxed);
         let old = self.assignment.slot_of_entry(p.entry);
         let result = self.publish(slot, p, old);
         if let Err(e) = result {
-            self.write_nos[idx].store(0, Ordering::Relaxed);
-            self.centroids[idx].store(NO_CENTROID, Ordering::Relaxed);
+            self.write_nos[idx].store(0, Relaxed);
+            self.centroids[idx].store(NO_CENTROID, Relaxed);
             return Err(e);
         }
         if let Some(old) = old {

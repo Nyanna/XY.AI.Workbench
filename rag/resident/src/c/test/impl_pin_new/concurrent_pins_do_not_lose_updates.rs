@@ -4,6 +4,7 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::thread;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_pins_do_not_lose_updates() {
@@ -11,7 +12,7 @@ fn concurrent_pins_do_not_lose_updates() {
     let handles: Vec<_> = (0..8)
         .map(|i| {
             let c = c.clone();
-            thread::spawn(move || {
+            spawn(move || {
                 for j in 0..1000 {
                     let _p = Pin::new(i * j, &c);
                 }

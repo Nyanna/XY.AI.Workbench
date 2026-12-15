@@ -22,6 +22,7 @@ use crate::a::tier_eviction::TierEviction;
 use std::ops::Add;
 use std::time::Duration;
 use std::time::Instant;
+use crate::a::tier_eviction::TierEviction::Vram;
 
 #[test]
 fn idle_segments_are_evicted_and_cleaned_up() {
@@ -30,7 +31,7 @@ fn idle_segments_are_evicted_and_cleaned_up() {
     f.services
         .eviction()
         .set_policy(
-            TierEviction::Vram,
+            Vram,
             EvictionPolicy { high: 0.9, low: 0.75, idle: Duration::from_secs(1) },
         );
     let quiet = f.manager.evict_step(Instant::now());

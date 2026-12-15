@@ -15,16 +15,19 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_bu
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::cpu_lane_lane::cpu_laneLane;
 use std::result::Result::Ok;
 use std::sync::atomic::Ordering;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::a::taken_via::TakenVia::Callback;
 
 #[test]
 fn unknown_tag_is_rejected() {
-    let fx = cpu_fx(BatchLimit::Tasks(1));
+    let fx = cpu_fx(Tasks(1));
     let finished = FinishedLane {
-        lane: cpu_laneLane(LaneKind::Query),
+        lane: cpu_laneLane(Query),
         event: Event::mock().0,
         tag: u64::MAX,
         result: Ok(()),
-        via: TakenVia::Callback,
+        via: Callback,
     };
     assert!(fx.res.on_finished(finished).is_err());
     assert!(fx.runner.collects.lock().unwrap().is_empty());

@@ -13,17 +13,19 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use std::result::Result::Err;
 use std::result::Result;
 use std::sync::atomic::Ordering;
+use crate::a::index_op_error::IndexOpError::ArenaExhausted;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn reconcile_iteration_returns_the_operation_error_and_does_not_retry() {
     let r = rigIndexOps(MIBIndex);
     r.put(1..=3);
-    r.services.sink.fail.store(true, Ordering::SeqCst);
+    r.services.sink.fail.store(true, SeqCst);
     let out: Result<(), _> = r
         .ops
         .reconcile_iteration(|_, _| {
             r.gpu.ensure(&r.range(1..=3))?;
-            Err(IndexOpError::ArenaExhausted {
+            Err(ArenaExhausted {
                 requested: 1,
                 available: 0,
             })

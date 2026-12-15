@@ -24,18 +24,20 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::a::pooling::Pooling::Mean;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_calls_share_encoder_and_lane() {
     let (_d, model) = load_model();
     let enc = Arc::new(
-        Encoder::new(model, None, Pooling::Mean, Normalization::L2, DType::F32).unwrap(),
+        Encoder::new(model, None, Mean, Normalization::L2, DType::F32).unwrap(),
     );
     let lane = Arc::new(laneEncoder());
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let (enc, lane) = (enc.clone(), lane.clone());
-            std::thread::spawn(move || {
+            spawn(move || {
                 let (ids, mask) = sampleEncoder(2, 4);
                 let input = batchEncoder(&ids, &mask, 2, 4);
                 let output = tensorEncoder(&[2, HIDDENEncoder], DType::F32);

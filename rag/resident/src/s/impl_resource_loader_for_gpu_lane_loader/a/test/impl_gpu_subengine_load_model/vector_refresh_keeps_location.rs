@@ -22,6 +22,7 @@ use std::fs;
 use std::mem::drop;
 use std::ops::Deref;
 use std::result::Result::Ok;
+use std::fs::remove_dir_all;
 
 #[test]
 fn vector_refresh_keeps_location() {
@@ -47,5 +48,5 @@ fn vector_refresh_keeps_location() {
     assert_eq!(&*payload.vector, second.as_slice());
     assert_eq!(ChunkMeta::decode(&payload.meta), Ok(meta));
     drop(store);
-    fs::remove_dir_all(&dir).unwrap();
+    remove_dir_all(&dir).unwrap();
 }

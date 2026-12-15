@@ -12,6 +12,7 @@ use std::result::Result;
 use std::string::String;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl EmbeddingBackend for MockBackendEmbedding {
     fn embed(
@@ -21,7 +22,7 @@ impl EmbeddingBackend for MockBackendEmbedding {
         texts: &[String],
         _extensions: &Extensions,
     ) -> Result<Vec<Vec<f32>>, BackendErrorEmbedding> {
-        self.calls.fetch_add(1, Ordering::SeqCst);
+        self.calls.fetch_add(1, SeqCst);
         if self.fail {
             return Err(BackendErrorEmbedding("boom".into()));
         }

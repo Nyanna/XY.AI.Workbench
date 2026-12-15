@@ -27,6 +27,13 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
+use crate::a::operation_kind::OperationKind::DeviceToRam;
+use crate::a::operation_kind::OperationKind::L2Normalization;
+use crate::b::resident_task_error::ResidentTaskError::Contract;
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Device;
+use crate::f::step_output::StepOutput::Ram;
+use std::option::Option::None;
 
 /// Pooling, L2Normalization and DeviceToRam on the encoder resource of a GPU. Device input is
 /// passed on unchanged while the step keeps its output on the device (the encoder already pooled
@@ -41,7 +48,7 @@ pub(crate) fn device_rows_step(
     let kind = op.kind();
     let dim = op.descriptor.params.dimension.unwrap_or(dimension);
     match step_input(&step.step.node.input) {
-        Some(StepOutput::Device(result)) => {
+        Some(Device(result)) => {
             if !matches!(
                 kind,
                 OperationKind::Pooling | OperationKind::L2Normalization | OperationKind::DeviceToRam
@@ -49,27 +56,27 @@ pub(crate) fn device_rows_step(
                 return Err(cpu_op_error(kind, "the encoder resource does not run this operation"));
             }
             let workspace = workspace.ok_or_else(|| {
-                ResidentTaskError::Contract(format!("{kind:?}: device input without a workspace"))
+                Contract(format!("{kind:?}: device input without a workspace"))
             })?;
-            workspace.rows_of(result, dim).map_err(ResidentTaskError::Contract)?;
-            if kind != OperationKind::DeviceToRam && !step.step.node.materialize() {
-                return Ok(StepOutput::Device(result.clone()));
+            workspace.rows_of(result, dim).map_err(Contract)?;
+            if kind != DeviceToRam && !step.step.node.materialize() {
+                return Ok(Device(result.clone()));
             }
             let mut rows = workspace.read_rows(result, dim).map_err(|e| {
-                ResidentTaskError::Contract(format!("{kind:?}: {e}"))
+                Contract(format!("{kind:?}: {e}"))
             })?;
             workspace.release(result.handle);
-            if kind == OperationKind::L2Normalization {
+            if kind == L2Normalization {
                 l2_normalize_rows(&mut rows, dim);
             }
-            Ok(StepOutput::Ram(RamData::Floats(rows)))
+            Ok(Ram(Floats(rows)))
         }
-        Some(StepOutput::Ram(RamData::Floats(values))) if kind == OperationKind::DeviceToRam => {
-            Ok(StepOutput::Ram(RamData::Floats(values.clone())))
+        Some(Ram(Floats(values))) if kind == DeviceToRam => {
+            Ok(Ram(Floats(values.clone())))
         }
-        Option::None if kind == OperationKind::DeviceToRam => {
-            Err(ResidentTaskError::Contract("DeviceToRam expects rows".to_string()))
+        None if kind == DeviceToRam => {
+            Err(Contract("DeviceToRam expects rows".to_string()))
         }
-        _ => rows_step(step, dimension).map(StepOutput::Ram),
+        _ => rows_step(step, dimension).map(Ram),
     }
 }

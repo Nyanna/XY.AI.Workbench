@@ -11,6 +11,7 @@ use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
 use std::task::Context;
 use std::task::Poll;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn spurious_wakeup_rechecks() {
@@ -18,7 +19,7 @@ fn spurious_wakeup_rechecks() {
     let calls = Arc::new(AtomicUsize::new(0));
     let c = calls.clone();
     let mut fut = Box::pin(n.wait_for_terminal(move || {
-        if c.fetch_add(1, Ordering::SeqCst) >= 1 {
+        if c.fetch_add(1, SeqCst) >= 1 {
             Some(())
         } else {
             None

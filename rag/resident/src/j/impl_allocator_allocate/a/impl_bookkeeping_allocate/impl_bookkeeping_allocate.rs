@@ -14,6 +14,9 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::b::alloc_error::AllocError::ArenaNotCreated;
+use crate::b::alloc_error::AllocError::OutOfSpace;
+use crate::b::alloc_error::AllocError::ZeroLength;
 
 impl Bookkeeping {
     pub(crate) fn allocate(
@@ -24,20 +27,20 @@ impl Bookkeeping {
         let capacity = match self.arenas.get(arena) {
             Some(a) => a.capacity,
             None => {
-                return Err(AllocError::ArenaNotCreated {
+                return Err(ArenaNotCreated {
                     arena,
                 });
             }
         };
         if len == 0 {
-            return Err(AllocError::ZeroLength);
+            return Err(ZeroLength);
         }
         let mut guard = self.lock();
         let st = guard.entry(arena).or_default();
         let free = capacity.saturating_sub(st.live_bytes);
         if st.inject > 0 {
             st.inject -= 1;
-            return Err(AllocError::OutOfSpace {
+            return Err(OutOfSpace {
                 arena,
                 requested: len,
                 free,
@@ -46,7 +49,7 @@ impl Bookkeeping {
         let offset = match st.find_first_fit(capacity, len) {
             Some(o) => o,
             None => {
-                return Err(AllocError::OutOfSpace {
+                return Err(OutOfSpace {
                     arena,
                     requested: len,
                     free,
@@ -60,7 +63,7 @@ impl Bookkeeping {
         let handle = match RegionHandle::new(arena, offset, len, generation) {
             Ok(handle) => handle,
             Err(_) => {
-                return Err(AllocError::OutOfSpace {
+                return Err(OutOfSpace {
                     arena,
                     requested: len,
                     free,

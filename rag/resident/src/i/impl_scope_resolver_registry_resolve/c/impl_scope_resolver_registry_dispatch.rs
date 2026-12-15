@@ -17,6 +17,9 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
+use crate::c::resolve_error::ResolveError::IndexUnavailable;
+use crate::c::resolve_error::ResolveError::Unsupported;
+use crate::d::scope::Scope::Set;
 
 impl ScopeResolverRegistry {
     pub(crate) fn dispatch(
@@ -24,10 +27,10 @@ impl ScopeResolverRegistry {
         scope: &Scope,
         ctx: &ResolveContext<'_>,
     ) -> Result<EntrySet, ResolveError> {
-        if let Scope::Set(set) = scope {
+        if let Set(set) = scope {
             return Ok(set.clone());
         }
-        let index = ctx.index.ok_or(ResolveError::IndexUnavailable)?;
+        let index = ctx.index.ok_or(IndexUnavailable)?;
         if matches!(scope, Scope::All) {
             return Ok(
                 EntrySet::from_entry_ids(index.stamps().into_iter().map(|(id, _)| id)),
@@ -36,7 +39,7 @@ impl ScopeResolverRegistry {
         let resolver = self
             .resolvers
             .get(&scope.kind())
-            .ok_or_else(|| ResolveError::Unsupported {
+            .ok_or_else(|| Unsupported {
                 method: scope.name().to_string(),
             })?;
         let method = resolver.access_method();

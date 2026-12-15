@@ -11,6 +11,7 @@ use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::t
 use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::d::scope::Scope::Centroid;
 
 #[test]
 fn centroid_truncation_does_not_touch_surplus_cells() {
@@ -19,7 +20,7 @@ fn centroid_truncation_does_not_touch_surplus_cells() {
     let selector = FakeSelector::new(&[1, 4]);
     let out = ScopeResolverRegistry::default()
         .resolve(
-            &Scope::Centroid {
+            &Centroid {
                 count: 1,
                 radius: None,
             },

@@ -6,12 +6,13 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::tracker_fn::tracker;
 use std::sync::atomic::Ordering;
 use std::thread;
+use std::thread::spawn;
 
 #[test]
 fn fire_works_on_another_thread() {
     let (gc, count) = tracker();
     let (cb, _ctl) = submitGpu(&gc, 9);
-    thread::spawn(move || cb.fire()).join().unwrap();
+    spawn(move || cb.fire()).join().unwrap();
     assert_eq!(count.load(Ordering::SeqCst), 1);
     assert_eq!(gc.poll().len(), 1);
 }

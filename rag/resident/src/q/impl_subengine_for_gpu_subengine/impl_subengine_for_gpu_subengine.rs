@@ -21,6 +21,8 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_state::ResourceState::Ready;
 
 impl Subengine for GpuSubengine {
     fn activate(&self) -> Result<(), String> {
@@ -40,7 +42,7 @@ impl Subengine for GpuSubengine {
         if !self.offers.contains(&kind) {
             return false;
         }
-        if kind != ResourceKind::Encoder {
+        if kind != Encoder {
             return self.core.is_loaded(kind, model);
         }
         let models = lock(&self.models);
@@ -64,5 +66,5 @@ impl Subengine for GpuSubengine {
 }
 
 fn model_ready(registry: &ResourceRegistry<LoadedEncoder>, key: &str) -> bool {
-    registry.state(key) == Some(ResourceState::Ready)
+    registry.state(key) == Some(Ready)
 }

@@ -5,6 +5,7 @@ use std::clone::Clone;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_claims_have_one_winner() {
@@ -12,7 +13,7 @@ fn concurrent_claims_have_one_winner() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let task = task.clone();
-            std::thread::spawn(move || task.claim().is_ok())
+            spawn(move || task.claim().is_ok())
         })
         .collect();
     let wins = handles.into_iter().map(|h| h.join().unwrap()).filter(|w| *w).count();

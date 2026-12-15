@@ -10,6 +10,7 @@ use std::option::Option::None;
 use std::path::Path;
 use std::string::ToString;
 use std::vec::Vec;
+use crate::a::pooling::Pooling::Mean;
 
 impl ModelDescriptor {
     pub(crate) fn e5_small_default(dir: &Path, storage_dtype: DType) -> ModelDescriptor {
@@ -17,7 +18,7 @@ impl ModelDescriptor {
             model_id: E5_SMALL_MODEL_ID.to_string(),
             architecture: "bert".to_string(),
             dimension: 384,
-            pooling: Pooling::Mean,
+            pooling: Mean,
             normalization: Normalization::L2,
             query_prefix: "query: ".to_string(),
             passage_prefix: "passage: ".to_string(),

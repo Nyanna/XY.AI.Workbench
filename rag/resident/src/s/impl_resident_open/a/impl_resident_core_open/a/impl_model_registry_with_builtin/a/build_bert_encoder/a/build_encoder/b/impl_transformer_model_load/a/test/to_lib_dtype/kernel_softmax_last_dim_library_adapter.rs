@@ -8,6 +8,8 @@ use candle_core::Tensor;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::ops::Sub;
+use candle_core::DType;
+use candle_core::Device::Cpu;
 
 #[test]
 fn kernel_softmax_last_dimLibraryAdapter() {
@@ -21,7 +23,7 @@ fn kernel_softmax_last_dimLibraryAdapter() {
         assert!((got - want).abs() < 1e-5, "{got} vs {want}");
     }
     let empty = LibTensor::from_lib(
-        Tensor::zeros((0, 3), candle_core::DType::F32, &Device::Cpu).unwrap(),
+        Tensor::zeros((0, 3), DType::F32, &Cpu).unwrap(),
     );
     let out = runLibrary("softmax_last_dim", &[empty]).unwrap();
     assert_eq!(out[0].dims(), & [0, 3]);

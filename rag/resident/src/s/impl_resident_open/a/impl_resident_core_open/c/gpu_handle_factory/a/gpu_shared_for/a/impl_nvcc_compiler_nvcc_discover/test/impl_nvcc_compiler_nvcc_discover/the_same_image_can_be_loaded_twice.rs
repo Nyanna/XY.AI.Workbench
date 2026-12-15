@@ -7,11 +7,12 @@ use crate::a::load_failure::LoadFailure;
 use crate::c::module_loader::ModuleLoader;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::image::image;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::loader::loader;
+use crate::a::code_kind::CodeKind::Ptx;
 
 #[test]
 fn the_same_image_can_be_loaded_twice() {
     let loader = loader();
-    let image = image(&loader, CodeKind::Ptx);
+    let image = image(&loader, Ptx);
     let first = loader.load(&image, "probe").unwrap();
     let second = loader.load(&image, "probe").unwrap();
     let (a, b) = (

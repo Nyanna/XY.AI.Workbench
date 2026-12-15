@@ -21,13 +21,15 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::atomic::Ordering;
+use crate::a::compiler_error::CompilerError::Failed;
+use crate::a::device_handle::DeviceHandle::Gpu;
 
 #[test]
 fn compile_failure_carries_log_without_fallback() {
     let f = fixture_withKernel(
-        DeviceHandle::Gpu(0),
+        Gpu(0),
         Some(ComputeCapability::new(7, 5)),
-        Box::new(|_| Err(CompilerError::Failed {
+        Box::new(|_| Err(Failed {
             log: "syntax".into(),
         })),
         Box::new(|_, _| Ok(())),

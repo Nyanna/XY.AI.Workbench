@@ -8,11 +8,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::notice::notice;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::resource_kind::ResourceKind::Scorer;
 
 #[test]
 fn select_does_not_consume_notifications() {
     let control = ExpansionControl::new();
-    let s = ResourceKind::Scorer;
+    let s = Scorer;
     control.report_iteration(s, &idleBackpressure(vec![notice(s, "a")]));
     let candidates = [candBackpressure(0, None), candBackpressure(1, Some(s))];
     for _ in 0..3 {

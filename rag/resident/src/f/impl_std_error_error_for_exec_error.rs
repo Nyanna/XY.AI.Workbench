@@ -1,3 +1,4 @@
 use crate::e::exec_error::ExecError;
+use std::error::Error;
 
-impl std::error::Error for ExecError {}
+impl Error for ExecError {}

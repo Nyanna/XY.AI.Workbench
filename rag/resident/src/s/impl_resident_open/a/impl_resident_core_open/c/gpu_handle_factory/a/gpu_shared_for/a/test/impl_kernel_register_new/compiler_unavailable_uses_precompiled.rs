@@ -23,13 +23,15 @@ use std::convert::Into;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use crate::a::compiler_error::CompilerError::Unavailable;
+use crate::a::device_handle::DeviceHandle::Gpu;
 
 #[test]
 fn compiler_unavailable_uses_precompiled() {
     let f = fixture_withKernel(
-        DeviceHandle::Gpu(0),
+        Gpu(0),
         Some(ComputeCapability::new(7, 5)),
-        Box::new(|_| Err(CompilerError::Unavailable("no nvrtc".into()))),
+        Box::new(|_| Err(Unavailable("no nvrtc".into()))),
         Box::new(|img, _| {
             assert_eq!(img.kind, CodeKind::Cubin);
             assert_eq!(img.bytes, vec![9, 9]);

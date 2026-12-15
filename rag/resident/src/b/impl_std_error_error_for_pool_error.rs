@@ -2,12 +2,15 @@ use crate::a::pool_error::PoolError;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use crate::a::pool_error::PoolError::ShutDown;
+use crate::a::pool_error::PoolError::Spawn;
+use std::error::Error;
 
-impl std::error::Error for PoolError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+impl Error for PoolError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
-            PoolError::Spawn(e) => Some(e),
-            PoolError::ShutDown => None,
+            Spawn(e) => Some(e),
+            ShutDown => None,
         }
     }
 }

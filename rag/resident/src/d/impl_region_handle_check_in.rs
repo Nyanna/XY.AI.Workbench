@@ -6,18 +6,20 @@ use std::cmp::PartialEq;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::b::region_error::RegionError::ArenaMismatch;
+use crate::b::region_error::RegionError::OutOfBounds;
 
 impl RegionHandle {
     /// Checks kind and bounds against an arena; generation is ignored.
     pub(crate) fn check_in(&self, arena: &Arena) -> Result<(), RegionError> {
         if arena.kind != self.arena {
-            return Err(RegionError::ArenaMismatch {
+            return Err(ArenaMismatch {
                 handle: self.arena,
                 arena: arena.kind,
             });
         }
         if !arena.contains(self.offset, self.len) {
-            return Err(RegionError::OutOfBounds {
+            return Err(OutOfBounds {
                 offset: self.offset,
                 len: self.len,
                 capacity: arena.capacity,

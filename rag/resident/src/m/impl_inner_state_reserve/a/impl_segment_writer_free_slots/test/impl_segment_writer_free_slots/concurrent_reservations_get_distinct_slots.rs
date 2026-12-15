@@ -16,6 +16,7 @@ use std::iter::Iterator;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_reservations_get_distinct_slots() {
@@ -25,7 +26,7 @@ fn concurrent_reservations_get_distinct_slots() {
         let w = Arc::clone(&w);
         handles
             .push(
-                std::thread::spawn(move || {
+                spawn(move || {
                     (0..8u64)
                         .map(|i| {
                             let res = w.reserve(erefSegment(t * 100 + i), 1, None).unwrap();

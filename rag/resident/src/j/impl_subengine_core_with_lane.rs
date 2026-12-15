@@ -13,6 +13,8 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use crate::b::subengine_error::SubengineError::NotActive;
+use crate::b::subengine_error::SubengineError::UnknownLane;
 
 impl SubengineCore {
     /// Runs `f` with exclusive access to the lane of that kind.
@@ -24,11 +26,11 @@ impl SubengineCore {
         let lane = {
             let st = lock(&self.state);
             if !st.active {
-                return Err(SubengineError::NotActive);
+                return Err(NotActive);
             }
             st.lanes.iter().find(|(k, _)| *k == kind).map(|(_, l)| Arc::clone(l))
         }
-            .ok_or(SubengineError::UnknownLane(kind))?;
+            .ok_or(UnknownLane(kind))?;
         let mut guard = lock(lane.as_ref());
         Ok(f(&mut guard))
     }

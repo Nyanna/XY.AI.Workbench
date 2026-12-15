@@ -12,10 +12,11 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::lane_gpu::laneGpu;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::params::params;
 use std::option::Option::None;
+use crate::a::device_handle::DeviceHandle::Cpu;
 
 #[test]
 fn unavailable_kernel_maps_to_kernel_error() {
-    let f = fixture_on::<8>(DeviceHandle::Cpu, None);
+    let f = fixture_on::<8>(Cpu, None);
     let mut lane = laneGpu();
     let err = f.kernels.dense_dot(&mut lane, DType::F32, &params(0, 2), 0).unwrap_err();
     assert!(matches!(err, GpuKernelError::Kernel(KernelError::Unavailable(_))));

@@ -12,6 +12,8 @@ use std::iter::Iterator;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::a::skip_reason::SkipReason::Budget;
+use crate::b::outcome::Outcome::Skipped;
 
 impl<'a> Runner<'a> {
     pub(crate) fn measure_group(
@@ -27,7 +29,7 @@ impl<'a> Runner<'a> {
         self.time_phase(group, &mut slots)?;
         let outcomes: Vec<Outcome> = slots
             .into_iter()
-            .map(|s| s.result.unwrap_or(Outcome::Skipped(SkipReason::Budget)))
+            .map(|s| s.result.unwrap_or(Skipped(Budget)))
             .collect();
         for (c, o) in group.iter().zip(&outcomes) {
             self.entries

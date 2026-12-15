@@ -21,6 +21,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::ops::Fn;
 use std::option::Option::None;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn resource_status_reports_available_and_loaded() {
@@ -38,7 +39,7 @@ fn resource_status_reports_available_and_loaded() {
         status(& planner, ResourceKind::Tokenizer), ResourceStatus { available : true,
         loaded : false }
     );
-    engines[0].loaded.store(true, Ordering::SeqCst);
+    engines[0].loaded.store(true, SeqCst);
     assert_eq!(
         status(& planner, ResourceKind::Tokenizer), ResourceStatus { available : true,
         loaded : true }

@@ -15,14 +15,15 @@ use std::ops::Add;
 use std::string::ToString;
 use std::time::Duration;
 use std::time::Instant;
+use crate::a::resource_kind::ResourceKind::Encoder;
 
 #[test]
 fn eviction_runs_on_early_end() {
     let f = buildSubengine(1, false, true, allow_flag());
     let t0 = Instant::now();
     warm(&f, t0);
-    f.own.push(metaSubengine(ResourceKind::Encoder), 1);
-    f.own.push(metaSubengine(ResourceKind::Encoder), 2);
+    f.own.push(metaSubengine(Encoder), 1);
+    f.own.push(metaSubengine(Encoder), 2);
     let out = f.engine.run_iteration(t0 + Duration::from_secs(1000));
     assert_eq!(out.claimed, 1);
     assert_eq!(out.evicted, vec![SCORE.to_string()]);

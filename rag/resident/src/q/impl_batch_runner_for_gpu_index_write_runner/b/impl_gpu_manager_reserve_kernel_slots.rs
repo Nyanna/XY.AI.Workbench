@@ -19,6 +19,13 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::d::write_error::WriteError::NoFreeSlot;
+use crate::e::gpu_manager_error::GpuManagerError::DTypeMismatch;
+use crate::e::gpu_manager_error::GpuManagerError::InvalidConfig;
+use crate::e::gpu_manager_error::GpuManagerError::SlotWrite;
+use crate::h::reserve::Reserve::Got;
+use crate::h::reserve::Reserve::NoRoom;
+use crate::h::reserve::Reserve::Present;
 
 impl GpuManager {
     /// Reserves one single-row slot per entry for a kernel write, in input order, and creates
@@ -30,14 +37,14 @@ impl GpuManager {
         let inner = &*self.inner;
         let index = inner.index()?;
         if index.dtype() != inner.cfg.dtype {
-            return Err(GpuManagerError::DTypeMismatch {
+            return Err(DTypeMismatch {
                 index: index.dtype(),
                 configured: inner.cfg.dtype,
             });
         }
         let max = inner.cfg.class.max_tokens();
         if max != 1 {
-            return Err(GpuManagerError::InvalidConfig(format!(
+            return Err(InvalidConfig(format!(
                 "kernel writes need single-row slots, the slot class holds {max} rows"
             )));
         }
@@ -50,12 +57,12 @@ impl GpuManager {
                 reserved = inner.create_segment().and_then(|()| inner.reserve(entry, 1, false));
             }
             let failure = match reserved {
-                Ok(Reserve::Got(placement)) => {
+                Ok(Got(placement)) => {
                     slots.push(KernelSlot { entry: id, placement: *placement });
                     continue;
                 }
-                Ok(Reserve::Present | Reserve::NoRoom) => {
-                    GpuManagerError::SlotWrite(WriteError::NoFreeSlot)
+                Ok(Present | NoRoom) => {
+                    SlotWrite(NoFreeSlot)
                 }
                 Err(e) => e,
             };

@@ -19,6 +19,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::PoisonError;
+use crate::b::engine_error::EngineError::ShutDown;
 
 impl<D, T, E, V, R, OE> Engine<D, T, E, V, R, OE>
 where
@@ -36,7 +37,7 @@ where
     ) -> Result<Task<D, T, E>, EngineError> {
         let _open = self.gate.gate.read().unwrap_or_else(PoisonError::into_inner);
         if self.gate.is_closed() {
-            return Err(EngineError::ShutDown);
+            return Err(ShutDown);
         }
         let task = self.processor.submit(data, params, first_kind);
         self.notifier.notify();

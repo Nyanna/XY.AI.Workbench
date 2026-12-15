@@ -45,6 +45,8 @@ use std::sync::Mutex;
 use std::sync::Weak;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl GpuBackendBackend for MockBackendFixture {
     fn create_stream(
@@ -53,7 +55,7 @@ impl GpuBackendBackend for MockBackendFixture {
         priority: Priority,
     ) -> Result<Box<dyn StreamBackend>, String> {
         let mut streams = lock(&self.streams);
-        if streams.len() >= self.streams_before_failure.load(Ordering::SeqCst) {
+        if streams.len() >= self.streams_before_failure.load(SeqCst) {
             return Err("stream limit reached".to_string());
         }
         streams.push((ordinal, priority));
@@ -65,7 +67,7 @@ impl GpuBackendBackend for MockBackendFixture {
     }
 
     fn devices(&self) -> Result<Vec<GpuDeviceInfo>, String> {
-        if self.fail_devices.load(Ordering::SeqCst) {
+        if self.fail_devices.load(SeqCst) {
             return Err("enumeration failed".to_string());
         }
         Ok(lock(&self.devices).clone())
@@ -92,7 +94,7 @@ impl GpuBackendBackend for MockBackendFixture {
             return Err(format!("out of memory for {:?}", arena.kind));
         }
         lock(&self.reserved).push((ordinal, arena.kind));
-        self.live.fetch_add(1, Ordering::SeqCst);
+        self.live.fetch_add(1, SeqCst);
         let len = if *lock(&self.shrink) == Some(arena.kind) {
             16
         } else {
@@ -141,7 +143,7 @@ impl GpuBackendBackend for MockBackendFixture {
         bytes: &[u8],
     ) -> Result<Event, String> {
         let region = lock(&self.memory)
-            .get(&(ordinal, ArenaKind::IndexSegments))
+            .get(&(ordinal, IndexSegments))
             .and_then(Weak::upgrade)
             .ok_or_else(|| "the IndexSegments arena is not reserved".to_string())?;
         let start = (handle.offset() + offset) as usize;
@@ -149,7 +151,7 @@ impl GpuBackendBackend for MockBackendFixture {
             return Err("write beyond the arena".to_string());
         }
         region.write_raw(start, bytes).map_err(|e| e.to_string())?;
-        self.visible_writes.fetch_add(1, Ordering::SeqCst);
+        self.visible_writes.fetch_add(1, SeqCst);
         let (event, signal) = Event::cpu();
         signal.signal();
         Ok(event)

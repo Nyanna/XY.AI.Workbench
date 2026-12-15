@@ -17,6 +17,7 @@ use std::marker::Send;
 use std::marker::Sync;
 use std::sync::Arc;
 use std::time::Instant;
+use crate::a::resource_state::ResourceState::Ready;
 
 impl<M, P, H> FeedStep for Arc<SubengineLoop<M, P, H>>
 where
@@ -31,7 +32,7 @@ where
         self.slots.iter().filter(|slot| slot.requirements.kind() == kind).any(|slot| {
             self.registry.find(&slot.key).is_some_and(|resource| {
                 let inner = resource.inner.lock();
-                inner.enabled && inner.state == ResourceState::Ready
+                inner.enabled && inner.state == Ready
                     && inner.handle.as_ref().is_some_and(|handle| handle.has_capacity())
             })
         })

@@ -10,12 +10,15 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_regi
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::a::impl_encoder_new::a::impl_projection_input_dim::tests::temp_file_projection::temp_fileProjection;
 use std::option::Option::Some;
 use std::string::ToString;
+use crate::a::projection_error::ProjectionError::Load;
+use std::env::temp_dir;
+use std::fs::remove_file;
 
 #[test]
 fn from_file_load_errors_carry_the_path() {
-    let missing = std::env::temp_dir().join("projection_layer_missing_file.safetensors");
+    let missing = temp_dir().join("projection_layer_missing_file.safetensors");
     match Projection::from_file(&missing, &layerProjection("proj.weight"), 3, 2).unwrap_err() {
-        ProjectionError::Load { path, reason } => {
+        Load { path, reason } => {
             assert_eq!(path.as_deref(), Some(missing.as_path()));
             assert!(! reason.is_empty());
         }
@@ -31,5 +34,5 @@ fn from_file_load_errors_carry_the_path() {
     let err = Projection::from_file(&path, &layerProjection("proj.weight"), 3, 2).unwrap_err();
     assert!(matches!(err, ProjectionError::Load { path : Some(_), .. }));
     assert!(err.to_string().starts_with("Load-Error: "));
-    std::fs::remove_file(&path).unwrap();
+    remove_file(&path).unwrap();
 }

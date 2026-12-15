@@ -16,6 +16,7 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result;
 use std::sync::Arc;
+use crate::a::index_op_error::IndexOpError::Transfer;
 
 impl IndexOperations {
     pub(crate) fn load_with_retry<R>(
@@ -30,7 +31,7 @@ impl IndexOperations {
         let outcome = self.gpu.make_room(requested)?;
         if let Some(abort) = outcome.aborted {
             return Err(
-                IndexOpError::Transfer(
+                Transfer(
                     format!(
                         "eviction aborted at segment {}: {:?}", abort.key.0, abort.cause
                     ),

@@ -9,17 +9,19 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::request_nvcc::requestNvcc;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::work_dir::work_dir;
 use std::string::ToString;
+use crate::a::code_kind::CodeKind::Ptx;
+use std::fs::remove_dir_all;
 
 #[test]
 fn work_files_are_removed_after_success_and_failure() {
     let dir = work_dir();
     let compiler = compiler(&dir);
     assert!(! dir.exists());
-    compiler.compile(&requestNvcc(CodeKind::Ptx)).unwrap();
+    compiler.compile(&requestNvcc(Ptx)).unwrap();
     assert_eq!(entriesNvcc(& dir), 0);
-    let mut bad = requestNvcc(CodeKind::Ptx);
+    let mut bad = requestNvcc(Ptx);
     bad.source = "broken".to_string();
     assert!(compiler.compile(& bad).is_err());
     assert_eq!(entriesNvcc(& dir), 0);
-    let _ = std::fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

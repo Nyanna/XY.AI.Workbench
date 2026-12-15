@@ -8,6 +8,7 @@ use crate::b::slot_ref::SlotRef;
 use crate::a::stamp::Stamp;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn failed_reloads_leave_the_directory_unchanged() {
@@ -15,12 +16,12 @@ fn failed_reloads_leave_the_directory_unchanged() {
     f.resident(2);
     let old = f.manager.slot_of(EntryId(1)).unwrap();
     f.put(1, 2, 50.0);
-    f.services.fail_visible.store(true, Ordering::SeqCst);
+    f.services.fail_visible.store(true, SeqCst);
     let outcome = f.manager.reconcile_iteration().unwrap().unwrap();
     assert_eq!((outcome.failed, outcome.reloaded), (1, 0));
     assert_eq!(f.manager.slot_of(EntryId(1)), Some(old));
     assert_eq!(f.manager.pending_updates(), 0);
-    f.services.fail_visible.store(false, Ordering::SeqCst);
+    f.services.fail_visible.store(false, SeqCst);
     let outcome = f.manager.reconcile_iteration().unwrap().unwrap();
     assert_eq!((outcome.failed, outcome.reloaded), (0, 1));
 }

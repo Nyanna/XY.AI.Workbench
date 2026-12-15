@@ -6,13 +6,14 @@ use crate::a::tier_eviction::TierEviction;
 use crate::c::track_spec::TrackSpec;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::victims::victims;
 use std::time::Duration;
+use crate::a::tier_eviction::TierEviction::Ram;
 
 #[test]
 fn pressure_respects_policy_marks() {
     let fx = FxEviction::new();
     fx.ev
         .set_policy(
-            TierEviction::Ram,
+            Ram,
             EvictionPolicy {
                 high: 0.5,
                 low: 0.2,
@@ -20,8 +21,8 @@ fn pressure_respects_policy_marks() {
             },
         );
     for i in 1..=6u64 {
-        fx.add(i, TierEviction::Ram, 100, i as f64, 0);
+        fx.add(i, Ram, 100, i as f64, 0);
     }
-    let out = fx.ev.relieve_pressure(TierEviction::Ram);
+    let out = fx.ev.relieve_pressure(Ram);
     assert_eq!(victims(& out), vec![1, 2, 3, 4]);
 }

@@ -16,6 +16,7 @@ use std::string::String;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
+use crate::a::device_handle::DeviceHandle::Gpu;
 
 pub(crate) fn fused(
     outcome: Result<LaunchOutcome, String>,
@@ -31,7 +32,7 @@ pub(crate) fn fused(
     );
     let io: Arc<dyn FusedIo> = io.clone();
     (
-        FusedMaxSim::new(DeviceHandle::Gpu(0), DType::F32, iface, io, params).unwrap(),
+        FusedMaxSim::new(Gpu(0), DType::F32, iface, io, params).unwrap(),
         specs,
     )
 }

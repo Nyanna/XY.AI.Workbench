@@ -30,16 +30,19 @@ use std::clone::Clone;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
 
 #[test]
 fn shutdown_aborts_waiting_operations() {
-    for kind in [QueueKind::Cpu, QueueKind::Gpu, QueueKind::Shared] {
+    for kind in [Cpu, Gpu, Shared] {
         let log = new_logEngine();
         let engine = start_with(&trioEngine(&log));
         let task = engine
             .enqueue_embedding(embedding_specEngine(), paramsEngine(1))
             .unwrap();
-        let cpu = engine.wiring().ops_queue(QueueKind::Cpu);
+        let cpu = engine.wiring().ops_queue(Cpu);
         wait_untilEngine(|| !cpu.is_empty());
         let mut claim = cpu.take().unwrap();
         let meta = claim.meta().clone();
@@ -55,7 +58,7 @@ fn shutdown_aborts_waiting_operations() {
         assert!(context.is_cancelled());
         assert_eq!(context.open_operations(), 0);
         assert!(context.first_error().is_none());
-        for queue in [QueueKind::Cpu, QueueKind::Gpu, QueueKind::Shared] {
+        for queue in [Cpu, Gpu, Shared] {
             assert!(engine.wiring().ops_queue(queue).is_empty());
         }
     }

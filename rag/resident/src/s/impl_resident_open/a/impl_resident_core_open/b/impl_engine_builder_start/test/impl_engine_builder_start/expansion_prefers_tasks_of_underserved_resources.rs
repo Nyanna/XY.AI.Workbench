@@ -26,6 +26,9 @@ use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::resource_kind::ResourceKind::Scorer;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn expansion_prefers_tasks_of_underserved_resources() {
@@ -33,18 +36,18 @@ fn expansion_prefers_tasks_of_underserved_resources() {
     let (mut expansion, processor, control, _gate) = expansion_parts(&trioEngine(&log), true);
     let plain = processor.submit(embedding_specEngine(), paramsEngine(1), None);
     let wanted = processor
-        .submit(embedding_specEngine(), paramsEngine(1), Some(ResourceKind::Tokenizer));
+        .submit(embedding_specEngine(), paramsEngine(1), Some(Tokenizer));
     let notice = IdleNotice {
         key: "k".to_string(),
-        kind: ResourceKind::Scorer,
+        kind: Scorer,
         requirements: ResourceRequirements::new(
-            ResourceKind::Scorer,
-            ExecutionEnvironment::Any,
+            Scorer,
+            Any,
         ),
     };
     control
         .report_iteration(
-            ResourceKind::Tokenizer,
+            Tokenizer,
             &IterationOutcome {
                 idle: vec![notice],
                 ..Default::default()

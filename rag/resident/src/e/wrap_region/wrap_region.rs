@@ -16,6 +16,11 @@ use std::clone::Clone;
 use std::convert::From;
 use std::result::Result::Ok;
 use std::result::Result;
+use candle_core::Storage::Cuda;
+use cudarc::driver::sys::CUdeviceptr;
+use half::bf16;
+use half::f16;
+use std::mem::forget;
 
 /// # Safety
 /// The block and its context must outlive the tensor, every view and every reference to it.
@@ -40,26 +45,26 @@ pub(crate) unsafe fn wrap_device_memory(
     layout: &Layout,
 ) -> Result<Tensor, AdapterError> {
     let stream = device.cuda_stream();
-    let ptr = addr as cudarc::driver::sys::CUdeviceptr;
+    let ptr = addr as CUdeviceptr;
     let n = layout.elem_count();
     let slice = match layout.dtype() {
         DType::F32 => CudaStorageSlice::F32(stream.upgrade_device_ptr::<f32>(ptr, n)),
         DType::F16 => {
-            CudaStorageSlice::F16(stream.upgrade_device_ptr::<half::f16>(ptr, n))
+            CudaStorageSlice::F16(stream.upgrade_device_ptr::<f16>(ptr, n))
         }
         DType::BF16 => {
-            CudaStorageSlice::BF16(stream.upgrade_device_ptr::<half::bf16>(ptr, n))
+            CudaStorageSlice::BF16(stream.upgrade_device_ptr::<bf16>(ptr, n))
         }
         DType::U8 => CudaStorageSlice::U8(stream.upgrade_device_ptr::<u8>(ptr, n)),
         DType::U32 => CudaStorageSlice::U32(stream.upgrade_device_ptr::<u32>(ptr, n)),
         DType::I64 => CudaStorageSlice::I64(stream.upgrade_device_ptr::<i64>(ptr, n)),
     };
-    let storage = Storage::Cuda(CudaStorage {
+    let storage = Cuda(CudaStorage {
         slice,
         device: device.clone(),
     });
     let shape = Shape::from(layout.shape().to_vec());
     let tensor = Tensor::from_storage(storage, shape, BackpropOp::none(), false);
-    std::mem::forget(tensor.clone());
+    forget(tensor.clone());
     Ok(tensor)
 }

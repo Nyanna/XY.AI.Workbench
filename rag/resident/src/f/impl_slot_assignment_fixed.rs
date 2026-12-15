@@ -11,6 +11,7 @@ use std::default::Default;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::RwLock;
+use crate::d::addr_layout::AddrLayout::Fixed;
 
 impl SlotAssignment {
     pub(crate) fn fixed(
@@ -24,7 +25,7 @@ impl SlotAssignment {
         )?;
         Ok(SlotAssignment {
             bindings: RwLock::new(Bindings::default()),
-            layout: AddrLayout::Fixed(layout),
+            layout: Fixed(layout),
             region: view.region(),
             device_base,
             slot_count: view.slot_count(),

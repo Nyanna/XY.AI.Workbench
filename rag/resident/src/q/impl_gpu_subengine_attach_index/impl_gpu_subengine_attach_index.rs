@@ -35,6 +35,9 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
+use crate::a::resource_kind::ResourceKind::Index;
+use crate::f::gpu_error::GpuError::AlreadyAttached;
+use crate::f::gpu_error::GpuError::InvalidConfig;
 
 impl GpuSubengine {
     /// Builds the memory manager and the coordinator of an index. Loads nothing.
@@ -44,20 +47,20 @@ impl GpuSubengine {
         manager: Arc<IndexManager>,
         spec: IndexSpec,
     ) -> Result<Arc<IndexMemory>, GpuError> {
-        if !self.offers.contains(&ResourceKind::Index) {
+        if !self.offers.contains(&Index) {
             return Err(
-                GpuError::InvalidConfig(
+                InvalidConfig(
                     "the sub-engine does not offer indexes".to_string(),
                 ),
             );
         }
         if !self.vram.arenas_ready() {
             return Err(
-                GpuError::InvalidConfig("the VRAM arenas are not reserved".to_string()),
+                InvalidConfig("the VRAM arenas are not reserved".to_string()),
             );
         }
         if lock(&self.indexes).contains_key(&index) {
-            return Err(GpuError::AlreadyAttached(index));
+            return Err(AlreadyAttached(index));
         }
         let shared = self.index_shared()?;
         let store = Arc::new(MappingStore::new());
@@ -103,7 +106,7 @@ impl GpuSubengine {
         let memory = Arc::new(IndexMemory { gpu, ops });
         let mut indexes = lock(&self.indexes);
         if indexes.contains_key(&index) {
-            return Err(GpuError::AlreadyAttached(index));
+            return Err(AlreadyAttached(index));
         }
         indexes.insert(index, Arc::clone(&memory));
         Ok(memory)

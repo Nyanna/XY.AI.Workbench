@@ -12,6 +12,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::c::capability_error::CapabilityError::EmptyValueSet;
 
 impl<'de> Deserialize<'de> for CapabilitySet {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
@@ -20,7 +21,7 @@ impl<'de> Deserialize<'de> for CapabilitySet {
         for (axis, vals) in raw {
             if vals.is_empty() {
                 return Err(
-                    D::Error::custom(CapabilityError::EmptyValueSet {
+                    D::Error::custom(EmptyValueSet {
                         axis,
                     }),
                 );

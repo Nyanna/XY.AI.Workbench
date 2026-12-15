@@ -1,3 +1,4 @@
 use crate::a::job_error::JobError;
+use std::error::Error;
 
-impl std::error::Error for JobError {}
+impl Error for JobError {}

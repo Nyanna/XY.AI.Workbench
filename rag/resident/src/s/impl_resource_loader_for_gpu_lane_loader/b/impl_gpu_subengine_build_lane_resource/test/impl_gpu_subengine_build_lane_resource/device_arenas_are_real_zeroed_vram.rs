@@ -13,12 +13,13 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_bu
 use std::iter::Iterator;
 use std::mem::drop;
 use std::vec::Vec;
+use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn device_arenas_are_real_zeroed_vram() {
     let (backend, _) = retained();
     let before = backend.memory_query(0).query().unwrap().free;
-    let region = backend.reserve_arena(0, arenaCuda(ArenaKind::Weights, 256 * MIBFixture)).unwrap();
+    let region = backend.reserve_arena(0, arenaCuda(Weights, 256 * MIBFixture)).unwrap();
     let during = backend.memory_query(0).query().unwrap().free;
     assert!(during + 200 * MIBFixture <= before, "before {before}, during {during}");
     assert_eq!(region.len() as u64, 256 * MIBFixture);

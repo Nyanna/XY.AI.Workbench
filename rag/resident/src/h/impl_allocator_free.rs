@@ -10,16 +10,17 @@ use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result;
+use crate::b::allocator_error::AllocatorError::StaleRegion;
 
 impl Allocator {
     /// Immediate free; only for live, non-pending regions of this arena.
     pub(crate) fn free(&self, region: &RegionHandle) -> Result<(), AllocatorError> {
         let pending = lock(&self.pending);
         if region.arena() != self.arena || pending.iter().any(|p| p.region == *region) {
-            return Err(AllocatorError::StaleRegion);
+            return Err(StaleRegion);
         }
         self.bookkeeping
             .free(self.arena, region)
-            .map_err(|_| AllocatorError::StaleRegion)
+            .map_err(|_| StaleRegion)
     }
 }

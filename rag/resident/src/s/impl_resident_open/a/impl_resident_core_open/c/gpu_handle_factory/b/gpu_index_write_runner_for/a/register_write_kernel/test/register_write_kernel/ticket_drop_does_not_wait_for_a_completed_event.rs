@@ -18,6 +18,8 @@ use crate::q::impl_batch_runner_for_gpu_index_write_runner::a::write_embeddings_
 use std::mem::drop;
 use std::result::Result::Ok;
 use std::sync::atomic::Ordering;
+use crate::a::normalization::Normalization::None;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn ticket_drop_does_not_wait_for_a_completed_event() {
@@ -27,12 +29,12 @@ fn ticket_drop_does_not_wait_for_a_completed_event() {
         &e.launcher,
         &e.lane(),
         &result(1, 4),
-        &pnEmbedding(Normalization::None, 4),
+        &pnEmbedding(None, 4),
         DType::F32,
         &reservation(64),
         )
         .unwrap();
-    e.ready.store(true, Ordering::SeqCst);
+    e.ready.store(true, SeqCst);
     assert_eq!(t.is_complete(), Ok(true));
     drop(t);
     assert_eq!(e.syncs.load(Ordering::SeqCst), 0);

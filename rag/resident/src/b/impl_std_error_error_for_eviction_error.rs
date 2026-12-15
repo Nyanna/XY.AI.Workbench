@@ -1,3 +1,4 @@
 use crate::a::eviction_error::EvictionError;
+use std::error::Error;
 
-impl std::error::Error for EvictionError {}
+impl Error for EvictionError {}

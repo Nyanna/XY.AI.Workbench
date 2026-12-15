@@ -9,12 +9,15 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
 use std::result::Result;
+use crate::b::slot_background::SlotBackground::Ready;
+use crate::b::slot_background::SlotBackground::Taken;
+use std::mem::replace;
 
 impl<T: Send + 'static> JobFuture<T> {
     pub(crate) fn try_get(&mut self) -> Option<Result<T, JobError>> {
         let mut slot = lock(&self.shared.slot);
-        match std::mem::replace(&mut *slot, SlotBackground::Taken) {
-            SlotBackground::Ready(r) => Some(r),
+        match replace(&mut *slot, Taken) {
+            Ready(r) => Some(r),
             other => {
                 *slot = other;
                 None

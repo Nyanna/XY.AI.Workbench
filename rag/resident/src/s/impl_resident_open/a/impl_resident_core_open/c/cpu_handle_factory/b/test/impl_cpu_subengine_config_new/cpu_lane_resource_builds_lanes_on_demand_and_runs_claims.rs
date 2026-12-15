@@ -54,6 +54,13 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::time::Instant;
 use std::vec::Vec;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::a::resource_kind::ResourceKind::Scorer;
+use crate::e::init_request::InitRequest::Ready;
+use crate::e::init_request::InitRequest::Started;
 
 #[test]
 fn cpu_lane_resource_builds_lanes_on_demand_and_runs_claims() {
@@ -67,9 +74,9 @@ fn cpu_lane_resource_builds_lanes_on_demand_and_runs_claims() {
             shared: None,
             filter: Arc::new(|_: &JobMeta| true),
             completion,
-            limit: BatchLimit::Tasks(4),
+            limit: Tasks(4),
             notifier: topology.notifier(0).unwrap(),
-            kind: ResourceKind::Scorer,
+            kind: Scorer,
             device,
         }
     };
@@ -83,15 +90,15 @@ fn cpu_lane_resource_builds_lanes_on_demand_and_runs_claims() {
         matches!(sub.lane_resource(make_cfg(DeviceHandle::Cpu, Some(completion)), Arc::clone(&
         runner)), Err(CpuError::InvalidConfig(_)))
     );
-    let resource = sub.lane_resource(make_cfg(DeviceHandle::Cpu, None), runner).unwrap();
+    let resource = sub.lane_resource(make_cfg(Cpu, None), runner).unwrap();
     assert_eq!(resource.lanes.idle_lanes(), 0);
     assert!(resource.has_capacity());
     let log: JobLog = Arc::new(Mutex::new(Vec::new()));
     let meta = || JobMeta {
         key: Some(BatchKey("k".to_string())),
         requirements: ResourceRequirements::new(
-            ResourceKind::Scorer,
-            ExecutionEnvironment::Any,
+            Scorer,
+            Any,
         ),
     };
     let tickets: Vec<_> = (1..=3)
@@ -108,16 +115,16 @@ fn cpu_lane_resource_builds_lanes_on_demand_and_runs_claims() {
     registry
         .register(
             "lanes".to_string(),
-            MemoryClass::Ram,
+            Ram,
             Arc::new(Once(Mutex::new(Some(resource)))),
         )
         .unwrap();
     let now = Instant::now();
-    let InitRequest::Started(ticket) = registry.request_init("lanes", 1, now) else {
+    let Started(ticket) = registry.request_init("lanes", 1, now) else {
         panic!("load not started");
     };
     ticket.run(now).unwrap();
-    let InitRequest::Ready(lease) = registry.request_init("lanes", 1, now) else {
+    let Ready(lease) = registry.request_init("lanes", 1, now) else {
         panic!("not ready");
     };
     let resource = Arc::clone(lease.handle());

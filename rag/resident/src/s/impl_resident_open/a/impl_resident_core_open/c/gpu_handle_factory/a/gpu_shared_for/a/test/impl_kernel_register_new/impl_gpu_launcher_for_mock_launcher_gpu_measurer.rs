@@ -11,6 +11,7 @@ use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl GpuLauncher for MockLauncherGpuMeasurer {
     fn launch(
@@ -23,7 +24,7 @@ impl GpuLauncher for MockLauncherGpuMeasurer {
         if let Some(cause) = self.fail.lock().unwrap().clone() {
             return Err(cause);
         }
-        self.launches.fetch_add(1, Ordering::SeqCst);
+        self.launches.fetch_add(1, SeqCst);
         Ok(())
     }
 }

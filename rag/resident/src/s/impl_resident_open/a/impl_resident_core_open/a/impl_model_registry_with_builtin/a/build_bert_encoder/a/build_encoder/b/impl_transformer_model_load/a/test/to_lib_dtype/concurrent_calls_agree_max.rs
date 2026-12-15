@@ -13,6 +13,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_regi
 use std::default::Default;
 use std::sync::Arc;
 use std::vec::Vec;
+use std::thread::scope;
 
 #[test]
 fn concurrent_calls_agreeMax() {
@@ -21,7 +22,7 @@ fn concurrent_calls_agreeMax() {
     let qs: Vec<&[f32]> = vec![& q0, & q1];
     let op = tiled(&Arc::new(CpuOps::default()), 2);
     let want = f.expected(0..3, &qs, 3);
-    std::thread::scope(|s| {
+    scope(|s| {
         for _ in 0..4 {
             s.spawn(|| {
                 let got = op.top_k(&f.req(f.variable(), 0..3, &qs, 3)).unwrap();

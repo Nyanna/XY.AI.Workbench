@@ -5,6 +5,7 @@ use crate::a::mmap_advisor::MmapAdvisor;
 use crate::a::page_range::PageRange;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::a::advice::Advice::Cold;
 
 impl AdviceTarget for MmapAdvisor {
     fn advise(&self, advice: Advice, range: PageRange) -> Result<(), AdviceError> {
@@ -12,7 +13,7 @@ impl AdviceTarget for MmapAdvisor {
             Advice::WillNeed => memmap2::Advice::WillNeed,
             Advice::Sequential => memmap2::Advice::Sequential,
             Advice::Random => memmap2::Advice::Random,
-            Advice::Cold => return self.advise_cold(range),
+            Cold => return self.advise_cold(range),
         };
         self.map
             .advise_range(

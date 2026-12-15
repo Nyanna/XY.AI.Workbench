@@ -1,3 +1,4 @@
 use crate::a::sync_error_manifest::SyncErrorManifest;
+use std::error::Error;
 
-impl std::error::Error for SyncErrorManifest {}
+impl Error for SyncErrorManifest {}

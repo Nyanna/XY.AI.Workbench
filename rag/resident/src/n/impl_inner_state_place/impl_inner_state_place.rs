@@ -29,6 +29,13 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::c::placement::Placement::AlreadyPresent;
+use crate::c::target_placement::TargetPlacement::Published;
+use crate::d::write_error::WriteError::NoFreeSlot;
+use crate::e::gpu_manager_error::GpuManagerError::SlotWrite;
+use crate::h::reserve::Reserve::Got;
+use crate::h::reserve::Reserve::NoRoom;
+use crate::h::reserve::Reserve::Present;
 
 impl InnerState {
     /// Places the entry in a new slot. The caller holds the placement lock.
@@ -44,18 +51,18 @@ impl InnerState {
     ) -> Result<Placement, GpuManagerError> {
         let entry = entry_ref(id);
         if recheck && self.is_waiting(id) {
-            return Ok(Placement::AlreadyPresent);
+            return Ok(AlreadyPresent);
         }
         let reserved = match self.reserve(entry, tokens, recheck)? {
-            Reserve::Present => return Ok(Placement::AlreadyPresent),
-            Reserve::Got(reserved) => reserved,
-            Reserve::NoRoom => {
+            Present => return Ok(AlreadyPresent),
+            Got(reserved) => reserved,
+            NoRoom => {
                 self.create_segment()?;
                 match self.reserve(entry, tokens, recheck)? {
-                    Reserve::Got(reserved) => reserved,
-                    Reserve::Present => return Ok(Placement::AlreadyPresent),
-                    Reserve::NoRoom => {
-                        return Err(GpuManagerError::SlotWrite(WriteError::NoFreeSlot));
+                    Got(reserved) => reserved,
+                    Present => return Ok(AlreadyPresent),
+                    NoRoom => {
+                        return Err(SlotWrite(NoFreeSlot));
                     }
                 }
             }
@@ -68,7 +75,7 @@ impl InnerState {
         }
         let slot = reserved.reservation.slot;
         let segment = match reserved.target {
-            TargetPlacement::Published(segment) => {
+            Published(segment) => {
                 self.services
                     .updates()
                     .push_bind(entry, SlotRef { segment, slot }, stamp);

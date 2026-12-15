@@ -4,10 +4,11 @@ use crate::g::iteration_outcome::IterationOutcome;
 use std::default::Default;
 use std::sync::atomic::Ordering;
 use std::time::Instant;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl FeedStep for CountingFeed {
     fn feed(&mut self, _now: Instant) -> IterationOutcome {
-        let n = self.pulls.fetch_add(1, Ordering::SeqCst) + 1;
+        let n = self.pulls.fetch_add(1, SeqCst) + 1;
         IterationOutcome {
             claimed: n,
             ..IterationOutcome::default()

@@ -10,6 +10,7 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::SeqCst;
 
 pub(crate) fn stepsChain(
     count: usize,
@@ -21,7 +22,7 @@ pub(crate) fn stepsChain(
             let log = log.clone();
             let built = built.clone();
             let factory: StepFactory<TestOpChain, String> = Arc::new(move |input, _ctx| {
-                built.fetch_add(1, Ordering::SeqCst);
+                built.fetch_add(1, SeqCst);
                 log.lock().unwrap().push((index, input.clone()));
                 TestOpChain::new(index)
             });

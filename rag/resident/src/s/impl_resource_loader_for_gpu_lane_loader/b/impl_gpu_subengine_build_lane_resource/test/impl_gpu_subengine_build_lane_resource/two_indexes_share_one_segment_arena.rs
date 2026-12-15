@@ -25,6 +25,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_bu
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::put_subengine::putSubengine;
 use std::clone::Clone;
 use std::sync::Arc;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 
 #[test]
 fn two_indexes_share_one_segment_arena() {
@@ -51,6 +52,6 @@ fn two_indexes_share_one_segment_arena() {
         .lock()
         .unwrap()
         .as_ref()
-        .map(|s| s.allocators().shared(ArenaKind::IndexSegments).unwrap().available());
+        .map(|s| s.allocators().shared(IndexSegments).unwrap().available());
     assert!(used.unwrap() < configFixture().arenas.get(ArenaKind::IndexSegments));
 }

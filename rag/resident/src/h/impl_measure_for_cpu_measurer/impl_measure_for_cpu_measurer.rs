@@ -31,6 +31,10 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
+use crate::a::time_probe::TimeProbe::Interrupted;
+use crate::a::time_probe::TimeProbe::Time;
+use crate::e::measure_error::MeasureError::Compute;
+use crate::e::measure_error::MeasureError::Config;
 
 impl Measure for CpuMeasurer {
     fn deviation(&self, combo: &Combination) -> Result<DeviationOutcome, MeasureError> {
@@ -56,11 +60,11 @@ impl Measure for CpuMeasurer {
         let _turn = self.gate.enter();
         let max_queries = self.workload.config().max_queries;
         let (n, ()) = preflight(combo, max_queries, cpu_precision)
-            .map_err(MeasureError::Config)?;
+            .map_err(Config)?;
         let key = (combo.to_text(), n);
-        self.warm_up(&key).map_err(MeasureError::Compute)?;
+        self.warm_up(&key).map_err(Compute)?;
         if self.hooks.pending.productive_waiting() {
-            return Ok(TimeProbe::Interrupted);
+            return Ok(Interrupted);
         }
         let first = self.timed_pass(n)?;
         let window = self.cfg.common.window_ns as f64;
@@ -72,19 +76,19 @@ impl Measure for CpuMeasurer {
         let mut total = first;
         for _ in 1..passes {
             if self.hooks.pending.productive_waiting() {
-                return Ok(TimeProbe::Interrupted);
+                return Ok(Interrupted);
             }
             total += self.timed_pass(n)?;
         }
-        Ok(TimeProbe::Time(sample_ns(total, passes, n)))
+        Ok(Time(sample_ns(total, passes, n)))
     }
 }
 
 /// Only fp32 is supported by the cpu scorer.
 fn cpu_precision(combo: &Combination) -> Result<(), String> {
-    for axis in [crate::c::scoring_fn::scoring(), crate::c::operands::operands()] {
+    for axis in [scoring(), operands()] {
         if let Some(value) = combo.value(&axis) {
-            if *value != crate::c::fp32::fp32() {
+            if *value != fp32() {
                 return Err(
                     format!(
                         "axis {axis}: value {value} is not supported by the cpu scorer (fp32 only)"

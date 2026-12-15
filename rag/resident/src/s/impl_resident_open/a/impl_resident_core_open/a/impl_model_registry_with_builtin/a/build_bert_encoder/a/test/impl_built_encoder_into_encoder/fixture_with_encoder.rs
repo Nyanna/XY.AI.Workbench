@@ -10,10 +10,11 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_regi
 use std::option::Option;
 use std::string::ToString;
 use std::vec::Vec;
+use std::fs::write;
 
 pub(crate) fn fixture_withEncoder(omit: Option<&str>, extra: &[(&str, Vec<usize>)]) -> FixtureEncoder {
     let dir = TestDirEncoderBuild::new();
-    std::fs::write(dir.0.join("config.json"), config_jsonEncoder().to_string()).unwrap();
+    write(dir.0.join("config.json"), config_jsonEncoder().to_string()).unwrap();
     write_safetensorsEncoder(&dir.0.join("model.safetensors"), &weightsEncoder(omit, extra));
     let mut desc = ModelDescriptor::e5_small_default(&dir.0, DType::F32);
     desc.dimension = HIDDENEncoderBuild;

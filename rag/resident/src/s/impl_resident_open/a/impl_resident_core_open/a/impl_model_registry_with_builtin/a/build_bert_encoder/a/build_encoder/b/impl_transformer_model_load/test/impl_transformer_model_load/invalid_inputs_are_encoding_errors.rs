@@ -14,6 +14,7 @@ use std::result::Result::Err;
 use std::result::Result;
 use std::string::ToString;
 use std::vec::Vec;
+use crate::a::transformer_error::TransformerError::EncodingFailed;
 
 #[test]
 fn invalid_inputs_are_encoding_errors() {
@@ -31,7 +32,7 @@ fn invalid_inputs_are_encoding_errors() {
     let mut bad = ids.clone();
     bad[3] = VOCABTransformer as u32;
     match model.encode(&bad, &mask, 2, 4) {
-        Err(TransformerError::EncodingFailed { reason }) => {
+        Err(EncodingFailed { reason }) => {
             assert!(reason.contains(& VOCABTransformer.to_string()), "{reason}");
         }
         other => panic!("unexpected: {other:?}"),

@@ -12,6 +12,7 @@ use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
+use crate::d::scope::Scope::Centroid;
 
 #[test]
 fn centroid_missing_cell_fails_without_partial_result() {
@@ -20,7 +21,7 @@ fn centroid_missing_cell_fails_without_partial_result() {
     let selector = FakeSelector::new(&[1, 2]);
     let out = ScopeResolverRegistry::default()
         .resolve(
-            &Scope::Centroid {
+            &Centroid {
                 count: 2,
                 radius: None,
             },

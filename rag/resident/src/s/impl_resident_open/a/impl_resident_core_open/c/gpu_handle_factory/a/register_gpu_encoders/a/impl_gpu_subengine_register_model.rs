@@ -18,6 +18,10 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::memory_class::MemoryClass::Vram;
+use crate::f::gpu_error::GpuError::AlreadyRegistered;
+use crate::f::gpu_error::GpuError::Lifecycle;
 
 impl GpuSubengine {
     /// Registers the encoder of the model for VRAM residency. Loads nothing.
@@ -28,16 +32,16 @@ impl GpuSubengine {
     ) -> Result<(), GpuError> {
         let mut models = lock(&self.models);
         if models.contains_key(&model) {
-            return Err(GpuError::AlreadyRegistered(model));
+            return Err(AlreadyRegistered(model));
         }
         let key: ResourceKey = format!("gpu:{}:{}", self.info.ordinal, model.as_str());
         let resource = self
             .shared
             .registry
-            .encoder_resource(descriptor, DeviceClass::Gpu);
+            .encoder_resource(descriptor, Gpu);
         self.encoders
-            .register(key.clone(), MemoryClass::Vram, resource.loader)
-            .map_err(GpuError::Lifecycle)?;
+            .register(key.clone(), Vram, resource.loader)
+            .map_err(Lifecycle)?;
         models.insert(model, key);
         Ok(())
     }

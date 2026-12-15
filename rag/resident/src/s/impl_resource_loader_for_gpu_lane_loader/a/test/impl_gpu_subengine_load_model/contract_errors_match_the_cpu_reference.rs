@@ -30,6 +30,8 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::fs;
 use std::ops::Deref;
 use std::option::Option::None;
+use crate::b::resident_task_error::ResidentTaskError::Op;
+use std::fs::remove_dir_all;
 
 #[test]
 fn contract_errors_match_the_cpu_reference() {
@@ -42,12 +44,12 @@ fn contract_errors_match_the_cpu_reference() {
         let gpu = task_output(&task).expect_err("the step must fail");
         let (reference, _) = broken(case, 2);
         let cpu = similarity_step(&rig.store, &reference).expect_err("the reference must fail");
-        if let ResidentTaskError::Op { kind, device, .. } = &gpu {
+        if let Op { kind, device, .. } = &gpu {
             assert_eq!((*kind, *device), (OperationKind::Similarity, DeviceKind::Gpu), "case {case}");
         }
         assert_eq!(on_the_cpu(gpu), cpu, "case {case}");
     }
     assert!(rig.runner.closer.counters.snapshot().ops.is_empty());
     assert_eq!(*rig.runner.in_flight.lock().unwrap(), 0);
-    let _ = fs::remove_dir_all(&rig.dir);
+    let _ = remove_dir_all(&rig.dir);
 }

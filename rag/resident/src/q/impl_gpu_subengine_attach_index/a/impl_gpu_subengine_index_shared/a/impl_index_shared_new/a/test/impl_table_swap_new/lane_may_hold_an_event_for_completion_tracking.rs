@@ -13,6 +13,7 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use std::default::Default;
 use std::option::Option::Some;
 use std::result::Result::Ok;
+use crate::a::launch_mode::LaunchMode::Direct;
 
 #[test]
 fn lane_may_hold_an_event_for_completion_tracking() {
@@ -22,7 +23,7 @@ fn lane_may_hold_an_event_for_completion_tracking() {
         ..RecordingLane::default()
     };
     let s = setupLaunch();
-    s.launcher.launch(LaunchMode::Direct, &key_of("op"), &lane, &vec![]).unwrap();
+    s.launcher.launch(Direct, &key_of("op"), &lane, &vec![]).unwrap();
     control.complete();
     assert_eq!(lane.event.as_ref().unwrap().is_complete(), Ok(true));
 }

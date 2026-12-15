@@ -9,6 +9,10 @@ use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
 use std::thread;
 use std::time::Duration;
+use crate::a::lane_kind::LaneKind::Query;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::scope;
+use std::thread::sleep;
 
 #[test]
 fn one_lane_is_never_used_twice_at_once() {
@@ -16,17 +20,17 @@ fn one_lane_is_never_used_twice_at_once() {
     r.core.activate().unwrap();
     let current = AtomicUsize::new(0);
     let peak = AtomicUsize::new(0);
-    thread::scope(|s| {
+    scope(|s| {
         for _ in 0..4 {
             s.spawn(|| {
                 r.core
                     .with_lane(
-                        LaneKind::Query,
+                        Query,
                         |_| {
-                            let now = current.fetch_add(1, Ordering::SeqCst) + 1;
-                            peak.fetch_max(now, Ordering::SeqCst);
-                            thread::sleep(Duration::from_millis(10));
-                            current.fetch_sub(1, Ordering::SeqCst);
+                            let now = current.fetch_add(1, SeqCst) + 1;
+                            peak.fetch_max(now, SeqCst);
+                            sleep(Duration::from_millis(10));
+                            current.fetch_sub(1, SeqCst);
                         },
                     )
                     .unwrap();

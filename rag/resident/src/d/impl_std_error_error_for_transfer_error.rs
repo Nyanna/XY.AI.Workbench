@@ -1,3 +1,4 @@
 use crate::c::transfer_error::TransferError;
+use std::error::Error;
 
-impl std::error::Error for TransferError {}
+impl Error for TransferError {}

@@ -10,6 +10,9 @@ use arrow::datatypes::Field;
 use std::clone::Clone;
 use std::string::String;
 use std::string::ToString;
+use arrow::datatypes::DataType::UInt64;
+use crate::b::format_error::FormatError::TokenizerDefinition;
+use std::error::Error;
 
 #[test]
 fn display_names_all_details() {
@@ -22,13 +25,13 @@ fn display_names_all_details() {
     assert!(text.contains(KEY_DIMENSION) && text.contains('7'));
     assert!(text.contains(& expected.model_id));
     let schema_err = check_column_schema(
-            &schema_with(0, Field::new("x", DataType::UInt64, false)),
+            &schema_with(0, Field::new("x", UInt64, false)),
             4,
         )
         .unwrap_err()
         .to_string();
     assert!(schema_err.contains("entry_id") && schema_err.contains("x: UInt64"));
-    let tok = FormatError::TokenizerDefinition("boom".to_string()).to_string();
+    let tok = TokenizerDefinition("boom".to_string()).to_string();
     assert!(tok.contains("boom"));
-    let _: &dyn std::error::Error = &FormatError::TokenizerDefinition(String::new());
+    let _: &dyn Error = &TokenizerDefinition(String::new());
 }

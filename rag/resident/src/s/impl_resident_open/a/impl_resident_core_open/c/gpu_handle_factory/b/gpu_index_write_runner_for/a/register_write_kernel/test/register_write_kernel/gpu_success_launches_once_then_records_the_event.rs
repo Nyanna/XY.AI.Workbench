@@ -26,6 +26,7 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn gpu_success_launches_once_then_records_the_event() {
@@ -55,7 +56,7 @@ fn gpu_success_launches_once_then_records_the_event() {
     assert_eq!(c.dims, vec![3, 4]);
     assert_eq!(* e.log.lock().unwrap(), vec!["launch", "record"]);
     assert_eq!(t.is_complete(), Ok(false));
-    e.ready.store(true, Ordering::SeqCst);
+    e.ready.store(true, SeqCst);
     assert_eq!(t.is_complete(), Ok(true));
     assert!(t.event().is_complete().unwrap());
     t.wait().unwrap();

@@ -11,12 +11,13 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_subengine_
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_subengine_loop_new::tests::build_subengine::buildSubengine;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_subengine_loop_new::tests::meta_subengine_fn::metaSubengine;
 use std::time::Instant;
+use crate::a::resource_kind::ResourceKind::Encoder;
 
 #[test]
 fn dropped_ticket_returns_resource_to_uninitialized() {
     let f = buildSubengine(100, false, false, allow_flag());
     let now = Instant::now();
-    f.own.push(metaSubengine(ResourceKind::Encoder), 1);
+    f.own.push(metaSubengine(Encoder), 1);
     assert_eq!(f.engine.run_iteration(now).inits_started, 1);
     f.tickets.lock().clear();
     assert_eq!(f.engine.run_iteration(now).inits_started, 1);

@@ -9,12 +9,13 @@ use crate::a::validity_kind::ValidityKind;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::warmup_launches::WARMUP_LAUNCHES;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::combo_gpu::comboGpu;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_gpu_measurer::fixtureGpuMeasurer;
+use crate::c::deviation_outcome::DeviationOutcome::Measured;
 
 #[test]
 fn deviation_of_matching_scores_is_measured() {
     let fx = fixtureGpuMeasurer();
     match fx.gpu.deviation(&comboGpu("3")).unwrap() {
-        DeviationOutcome::Measured { deviation, validity } => {
+        Measured { deviation, validity } => {
             assert_eq!(deviation, 0.0);
             assert_eq!(validity.kind, ValidityKind::Valid);
         }

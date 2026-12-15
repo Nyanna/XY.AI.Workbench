@@ -14,14 +14,23 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::time::Duration;
+use crate::a::probe_error::ProbeError::Failed;
+use crate::a::probe_error::ProbeError::Fatal;
+use crate::a::probe_error::ProbeError::Rejected;
+use crate::a::probe_error::ProbeError::Unavailable;
+use crate::a::time_probe::TimeProbe::Time;
+use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
+use crate::c::deviation_outcome::DeviationOutcome::Measured;
+use crate::e::measure_error::MeasureError::Capability;
+use crate::e::measure_error::MeasureError::Config;
 
 impl CalibrationBackend for MeasureBackend {
     fn deviation(&self, c: &Combination, seq_lens: &[usize]) -> Result<f64, ProbeError> {
         match self.measure.deviation(&with_lengths(c, seq_lens)) {
-            Ok(DeviationOutcome::Measured { deviation, .. }) => Ok(deviation),
-            Ok(DeviationOutcome::Incompatible { validity }) => {
+            Ok(Measured { deviation, .. }) => Ok(deviation),
+            Ok(Incompatible { validity }) => {
                 Err(
-                    ProbeError::Rejected(
+                    Rejected(
                         format!("{:?}: {}", validity.kind, validity.text),
                     ),
                 )
@@ -38,12 +47,12 @@ impl CalibrationBackend for MeasureBackend {
         _chunk_budget: Duration,
     ) -> Result<Duration, ProbeError> {
         match self.measure.time_probe(&with_lengths(c, seq_lens)) {
-            Ok(TimeProbe::Time(ns)) if ns.is_finite() && ns >= 0.0 => {
+            Ok(Time(ns)) if ns.is_finite() && ns >= 0.0 => {
                 Duration::try_from_secs_f64(ns / NANOS_PER_SECOND)
-                    .map_err(|e| ProbeError::Failed(e.to_string()))
+                    .map_err(|e| Failed(e.to_string()))
             }
-            Ok(TimeProbe::Time(ns)) => {
-                Err(ProbeError::Failed(format!("invalid time {ns}")))
+            Ok(Time(ns)) => {
+                Err(Failed(format!("invalid time {ns}")))
             }
             Ok(TimeProbe::Interrupted) => Err(ProbeError::Interrupted),
             Err(e) => Err(probe_error(e)),
@@ -55,9 +64,9 @@ const NANOS_PER_SECOND: f64 = 1e9;
 
 fn probe_error(error: MeasureError) -> ProbeError {
     match error {
-        MeasureError::Capability(_) => ProbeError::Unavailable,
-        MeasureError::Config(text) => ProbeError::Fatal(text),
-        other => ProbeError::Failed(other.to_string()),
+        Capability(_) => Unavailable,
+        Config(text) => Fatal(text),
+        other => Failed(other.to_string()),
     }
 }
 

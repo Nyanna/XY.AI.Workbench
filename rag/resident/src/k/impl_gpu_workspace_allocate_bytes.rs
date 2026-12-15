@@ -8,13 +8,14 @@ use std::cmp::Ord;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
+use crate::a::arena_kind::ArenaKind::Workspace;
 
 impl GpuWorkspace {
     /// Region of `bytes` bytes (at least one).
     pub(crate) fn allocate_bytes(&self, bytes: usize) -> Result<RegionHandle, String> {
         let allocator = self
             .allocators
-            .allocator(ArenaKind::Workspace)
+            .allocator(Workspace)
             .ok_or_else(|| "the workspace arena has no allocator".to_string())?;
         allocator
             .allocate(bytes.max(1) as u64)

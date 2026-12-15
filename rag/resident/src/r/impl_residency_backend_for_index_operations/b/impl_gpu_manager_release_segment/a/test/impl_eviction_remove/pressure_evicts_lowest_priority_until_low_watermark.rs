@@ -11,15 +11,16 @@ use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_r
 use std::cmp::PartialEq;
 use std::default::Default;
 use std::iter::Iterator;
+use crate::a::tier_eviction::TierEviction::Vram;
 
 #[test]
 fn pressure_evicts_lowest_priority_until_low_watermark() {
     let fx = FxEviction::new();
     fill_pressure_scenario(&fx);
-    fx.add(10, TierEviction::Vram, 1, 0.0, 0);
+    fx.add(10, Vram, 1, 0.0, 0);
     assert_eq!(fx.ev.occupancy(TierEviction::Vram), 901);
     let p2 = fx.ev.priority(EvictKey(2)).unwrap();
-    let out = fx.ev.relieve_pressure(TierEviction::Vram);
+    let out = fx.ev.relieve_pressure(Vram);
     assert_eq!(victims(& out), vec![10, 1, 2]);
     assert!(reasons(& out).iter().all(| r | * r == EvictReason::Pressure));
     assert_eq!(fx.ev.floor(TierEviction::Vram), p2);

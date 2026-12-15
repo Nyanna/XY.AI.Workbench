@@ -12,6 +12,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
+use crate::c::max_sim_error::MaxSimError::Unavailable;
 
 impl TiledMaxSim {
     pub(crate) fn new(
@@ -22,14 +23,14 @@ impl TiledMaxSim {
     ) -> Result<TiledMaxSim, MaxSimError> {
         if !has_scoring_kernel(device.kind(), precision) {
             return Err(
-                MaxSimError::Unavailable(
+                Unavailable(
                     format!(
                         "precision {precision:?} not available on {:?}", device.kind()
                     ),
                 ),
             );
         }
-        let ops = open(device).map_err(MaxSimError::Unavailable)?;
+        let ops = open(device).map_err(Unavailable)?;
         Ok(TiledMaxSim {
             device,
             precision,

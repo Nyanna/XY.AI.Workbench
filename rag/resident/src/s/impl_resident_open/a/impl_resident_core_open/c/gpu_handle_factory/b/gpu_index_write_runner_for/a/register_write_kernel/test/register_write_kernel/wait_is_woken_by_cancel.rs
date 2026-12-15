@@ -5,15 +5,17 @@ use std::clone::Clone;
 use std::result::Result::Err;
 use tokio::runtime::Builder;
 use tokio::test;
+use tokio::spawn;
+use tokio::task::yield_now;
 
 #[tokio::test]
 async fn wait_is_woken_by_cancel() {
     let task = new_taskTask();
     let t = task.clone();
-    let waiter = tokio::spawn(async move {
+    let waiter = spawn(async move {
         matches!(t.wait(). await, Err(TaskError::Cancelled))
     });
-    tokio::task::yield_now().await;
+    yield_now().await;
     assert!(task.cancel());
     assert!(waiter. await .unwrap());
 }

@@ -13,6 +13,7 @@ use std::option::Option;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
+use crate::c::resident_task::ResidentTask::Embed;
 
 impl ResidentCore {
     /// Embeds `texts`; the result is `Embeddings` without `target`, else the written `EntryRefs`.
@@ -26,7 +27,7 @@ impl ResidentCore {
         if let Some(request) = &target {
             self.store(&request.index.0)?;
         }
-        self.run(ResidentTask::Embed {
+        self.run(Embed {
             texts,
             mode,
             model: self.model.clone(),

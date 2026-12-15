@@ -11,6 +11,7 @@ use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::t
 use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::d::scope::Scope::Centroid;
 
 #[test]
 fn centroid_dedups_in_order_and_truncates_to_count() {
@@ -18,7 +19,7 @@ fn centroid_dedups_in_order_and_truncates_to_count() {
     let selector = FakeSelector::new(&[3, 3, 1, 3, 2, 4]);
     let out = ScopeResolverRegistry::default()
         .resolve(
-            &Scope::Centroid {
+            &Centroid {
                 count: 2,
                 radius: None,
             },

@@ -25,6 +25,9 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
+use crate::a::embedding_mode::EmbeddingMode::Passage;
+use crate::a::resident_error::ResidentError::Index;
+use crate::c::resident_task::ResidentTask::Embed;
 
 impl<'a> IngestBatches<'a> {
     pub(crate) fn push(
@@ -35,7 +38,7 @@ impl<'a> IngestBatches<'a> {
         let id = entry_id_for(&self.store.id.0, &meta.path, meta.chunk);
         if self.in_flight.contains(&id) {
             return Err(
-                ResidentError::Index(
+                Index(
                     format!(
                         "duplicate planned entry id {} for {}#{}", id.0, meta.path, meta
                         .chunk
@@ -44,9 +47,9 @@ impl<'a> IngestBatches<'a> {
             );
         }
         check_entry_owner(self.store.store.as_ref(), id, meta)?;
-        let task = ResidentTask::Embed {
+        let task = Embed {
             texts: vec![text],
-            mode: EmbeddingMode::Passage,
+            mode: Passage,
             model: self.core.model.clone(),
             target: Some(IndexWriteRequest {
                 index: self.store.id.clone(),

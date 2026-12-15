@@ -4,9 +4,10 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_fact
 use std::borrow::Cow;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::borrow::Cow::Owned;
 
 impl TextNormalizer for UpperTextEncoding {
     fn normalize<'a>(&self, text: &'a str) -> Result<Cow<'a, str>, NormalizeError> {
-        Ok(Cow::Owned(text.replace("HELLO", "hello")))
+        Ok(Owned(text.replace("HELLO", "hello")))
     }
 }

@@ -14,16 +14,18 @@ use crate::s::impl_batch_runner_for_gpu_encode_runner::a::pool_on_device::pool_o
 use std::iter::Iterator;
 use std::ops::Mul;
 use std::vec::Vec;
+use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::pooling::Pooling::Mean;
 
 #[test]
 fn f32_gpu_vectors_match_the_cpu_reference() {
     let descriptor = e5_descriptor();
     let dim = descriptor.dimension;
-    let model = TransformerModel::load(&descriptor, DeviceKind::Gpu)
+    let model = TransformerModel::load(&descriptor, Gpu)
         .unwrap_or_else(|e| panic!("the GPU tests need CUDA device 0: {e:?}"));
     let (ids, mask, rows, seq_len) = padded_batch();
     let hidden = model.forward_hidden(&ids, &mask, rows, seq_len).unwrap();
-    let norm = PoolNorm { pooling: Pooling::Mean, normalization: Normalization::L2, dim };
+    let norm = PoolNorm { pooling: Mean, normalization: Normalization::L2, dim };
     let pooled = pool_on_device(&hidden, &mask, &norm).unwrap();
     assert!(pooled.tensor.device().is_cuda());
     assert_eq!(pooled.tensor.dims(), &[rows, dim]);

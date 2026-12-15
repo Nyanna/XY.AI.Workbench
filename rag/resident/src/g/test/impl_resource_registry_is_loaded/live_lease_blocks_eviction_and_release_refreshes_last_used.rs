@@ -12,14 +12,16 @@ use std::ops::Sub;
 use std::string::ToString;
 use std::time::Duration;
 use std::time::Instant;
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::e::init_request::InitRequest::Ready;
 
 #[test]
 fn live_lease_blocks_eviction_and_release_refreshes_last_used() {
-    let registry = registry_with("m", MemoryClass::Ram, CountingLoader::ok());
+    let registry = registry_with("m", Ram, CountingLoader::ok());
     let t0 = Instant::now();
     load(&registry, "m", t0);
     let lease = match registry.request_init("m", 1, t0) {
-        InitRequest::Ready(lease) => lease,
+        Ready(lease) => lease,
         _ => panic!("expected Ready"),
     };
     assert!(registry.evict_expired(t0 + RAM_TTL * 5).is_empty());

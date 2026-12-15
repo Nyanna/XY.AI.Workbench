@@ -17,11 +17,12 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
 use std::sync::atomic::Ordering;
+use crate::d::scope::Scope::All;
 
 #[test]
 fn reconcile_forwards_to_active_backend() {
     let (factory, controller) = registered(&["a"]);
-    controller.ensure(&idResidency("a"), &Scope::All).unwrap();
+    controller.ensure(&idResidency("a"), &All).unwrap();
     let expected = ReconcileSummary {
         removed: 1,
         reloaded: 2,

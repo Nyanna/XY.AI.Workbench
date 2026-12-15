@@ -7,6 +7,7 @@ use std::clone::Clone;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;
+use crate::a::lane_kind::LaneKind::Insert;
 
 #[test]
 fn every_key_field_counts() {
@@ -24,6 +25,6 @@ fn every_key_field_counts() {
     };
     assert_ne!(base, other);
     let mut other = base.clone();
-    other.lane_class = LaneKind::Insert;
+    other.lane_class = Insert;
     assert_ne!(base, other);
 }

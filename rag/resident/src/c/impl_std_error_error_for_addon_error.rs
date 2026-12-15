@@ -3,11 +3,13 @@ use crate::a::enqueue_error::EnqueueError;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use crate::b::addon_error::AddonError::Enqueue;
+use std::error::Error;
 
-impl std::error::Error for AddonError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+impl Error for AddonError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
-            AddonError::Enqueue(e) => Some(e),
+            Enqueue(e) => Some(e),
             _ => None,
         }
     }

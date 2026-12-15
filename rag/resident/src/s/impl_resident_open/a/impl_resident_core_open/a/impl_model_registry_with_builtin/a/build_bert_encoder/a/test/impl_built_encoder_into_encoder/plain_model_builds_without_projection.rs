@@ -10,11 +10,12 @@ use crate::b::transformer_model::TransformerModel;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::build_encoder::build_encoder;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::impl_built_encoder_into_encoder::tests::plain_encoder::plainEncoder;
 use crate::a::device_kind::DeviceKind as DeviceClass;
+use crate::a::device_kind::DeviceKind::Cpu;
 
 #[test]
 fn plain_model_builds_without_projection() {
     let fx = plainEncoder();
-    let built = build_encoder(&fx.desc, DeviceClass::Cpu).unwrap();
+    let built = build_encoder(&fx.desc, Cpu).unwrap();
     assert!(built.projection().is_none());
     assert!(! built.is_multi_vector());
     assert_eq!(built.encoder().output_dim(), fx.desc.dimension);

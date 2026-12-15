@@ -45,6 +45,15 @@ use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 use std::time::Instant;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::a::resource_kind::ResourceKind::Scorer;
+use crate::e::init_request::InitRequest::Ready;
+use crate::e::init_request::InitRequest::Started;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::sleep;
 
 #[test]
 fn a_batch_runs_on_real_streams_and_finishes_through_the_stream_callback() {
@@ -54,7 +63,7 @@ fn a_batch_runs_on_real_streams_and_finishes_through_the_stream_callback() {
     let topology = NotificationTopology::new(
         1,
         Arc::new(move || {
-            w.fetch_add(1, Ordering::SeqCst);
+            w.fetch_add(1, SeqCst);
         }),
     );
     let notifier = topology.notifier(0).unwrap();
@@ -68,10 +77,10 @@ fn a_batch_runs_on_real_streams_and_finishes_through_the_stream_callback() {
                 shared: None,
                 filter: Arc::new(|_: &MetaCuda| true),
                 completion: Some(Arc::clone(&completion)),
-                limit: BatchLimit::Tasks(4),
+                limit: Tasks(4),
                 notifier,
-                kind: ResourceKind::Scorer,
-                device: DeviceHandle::Gpu(0),
+                kind: Scorer,
+                device: Gpu(0),
             },
             Arc::clone(&runner) as Arc<dyn BatchRunner<JobCuda>>,
         )
@@ -90,25 +99,25 @@ fn a_batch_runs_on_real_streams_and_finishes_through_the_stream_callback() {
     registry
         .register(
             "lanes".to_string(),
-            MemoryClass::Ram,
+            Ram,
             Arc::new(OnceLoaderCuda(Mutex::new(Some(resource)))),
         )
         .unwrap();
     let now = Instant::now();
-    let InitRequest::Started(ticket) = registry.request_init("lanes", 1, now) else {
+    let Started(ticket) = registry.request_init("lanes", 1, now) else {
         panic!("load not started");
     };
     ticket.run(now).unwrap();
     let lease = |registry: &ResourceRegistry<ResCuda>| -> LeaseResource<ResCuda> {
         match registry.request_init("lanes", 2, Instant::now()) {
-            InitRequest::Ready(lease) => lease,
+            Ready(lease) => lease,
             _ => panic!("not ready"),
         }
     };
     let meta = MetaCuda {
         requirements: ResourceRequirements::new(
-            ResourceKind::Scorer,
-            ExecutionEnvironment::Any,
+            Scorer,
+            Any,
         ),
     };
     let task = own.push(meta, JobCuda);
@@ -125,7 +134,7 @@ fn a_batch_runs_on_real_streams_and_finishes_through_the_stream_callback() {
             break lane;
         }
         assert!(Instant::now() < deadline, "the lane did not finish");
-        std::thread::sleep(Duration::from_millis(5));
+        sleep(Duration::from_millis(5));
     };
     assert!(resource.on_finished(finished).is_ok());
     assert_eq!(runner.collects.load(Ordering::SeqCst), 1);

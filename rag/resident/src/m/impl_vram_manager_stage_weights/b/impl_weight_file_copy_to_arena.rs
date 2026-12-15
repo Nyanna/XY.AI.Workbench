@@ -20,6 +20,9 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::a::arena_kind::ArenaKind::Weights;
+use crate::c::weight_error::WeightError::ArenaKindMismatch;
+use crate::c::weight_error::WeightError::CapacityExceeded;
 
 impl WeightFile {
     /// Copies all tensors selected by `select` into `region` starting at arena offset `base_offset`.
@@ -30,13 +33,13 @@ impl WeightFile {
         base_offset: u64,
         select: &dyn Fn(&str) -> bool,
     ) -> Result<LoadedWeights, WeightError> {
-        if arena.kind != ArenaKind::Weights {
-            return Err(WeightError::ArenaKindMismatch {
+        if arena.kind != Weights {
+            return Err(ArenaKindMismatch {
                 got: arena.kind,
             });
         }
         let region_len = region.len() as u64;
-        let exceeded = |required_end: u64| WeightError::CapacityExceeded {
+        let exceeded = |required_end: u64| CapacityExceeded {
             required_end,
             arena_capacity: arena.capacity,
             region_len,

@@ -6,11 +6,13 @@ use crate::g::lane_pool::LanePool;
 use std::ops::Add;
 use std::time::Duration;
 use std::time::Instant;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::Query;
 
 #[test]
 fn lanes_unused_beyond_the_ttl_are_dropped() {
     let pool = LanePool::new(
-        LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
+        LaneConfig::preset(Query, Cpu),
         Duration::from_millis(50),
     );
     let t0 = Instant::now();

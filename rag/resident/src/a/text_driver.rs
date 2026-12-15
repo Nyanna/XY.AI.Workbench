@@ -2,7 +2,8 @@ use cudarc::driver::result as drv;
 use cudarc::driver::result;
 use std::string::String;
 use std::string::ToString;
+use cudarc::driver::result::DriverError;
 
-pub(crate) fn textDriver(e: drv::DriverError) -> String {
+pub(crate) fn textDriver(e: DriverError) -> String {
     e.to_string()
 }

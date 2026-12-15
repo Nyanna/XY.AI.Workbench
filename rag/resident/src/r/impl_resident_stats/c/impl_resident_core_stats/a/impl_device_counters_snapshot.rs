@@ -9,6 +9,7 @@ use std::iter::Iterator;
 use std::sync::PoisonError;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::Relaxed;
 
 impl DeviceCounters {
     /// Non-zero counts, ascending by device and operation class.
@@ -18,7 +19,7 @@ impl DeviceCounters {
             .iter()
             .flat_map(|(device, counts)| {
                 OPERATION_KINDS.into_iter().zip(counts).filter_map(move |(kind, count)| {
-                    let n = count.load(Ordering::Relaxed);
+                    let n = count.load(Relaxed);
                     (n > 0).then(|| (*device, op_class_for(kind), n))
                 })
             })

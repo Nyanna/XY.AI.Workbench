@@ -12,16 +12,20 @@ use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::ha
 use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::scorer::scorer;
 use std::convert::From;
 use std::string::ToString;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Scorer;
+use std::collections::HashMap;
 
 #[test]
 fn the_kernel_name_comes_from_the_map() {
-    let names = std::collections::HashMap::from([
-        (ResourceKind::Scorer, "other_kernel".to_string()),
-        (ResourceKind::Encoder, "encode".to_string()),
+    let names = HashMap::from([
+        (Scorer, "other_kernel".to_string()),
+        (Encoder, "encode".to_string()),
     ]);
     let policy = Fp16FirstPolicy::new(DType::F16, names);
     let path = policy.select(&scorer(), &half_and_single(), gpuPolicy()).unwrap();
     assert_eq!(path.kernel, "other_kernel");
-    let encoder = ResourceRequirements::new(ResourceKind::Encoder, ExecutionEnvironment::Any);
+    let encoder = ResourceRequirements::new(Encoder, Any);
     assert_eq!(policy.select(&encoder, &half_and_single(), gpuPolicy()).unwrap().kernel, "encode");
 }

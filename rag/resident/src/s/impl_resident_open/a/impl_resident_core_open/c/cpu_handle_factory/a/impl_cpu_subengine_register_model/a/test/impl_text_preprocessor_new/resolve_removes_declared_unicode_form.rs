@@ -6,11 +6,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::a::impl_cpu_subengine_register_model::a::impl_text_preprocessor_new::tests::all_steps::all_steps;
 use std::default::Default;
 use std::option::Option::Some;
+use crate::a::unicode_form::UnicodeForm::Nfc;
 
 #[test]
 fn resolve_removes_declared_unicode_form() {
     let steps = NormalizationParams {
-        unicode_form: UnicodeForm::Nfc,
+        unicode_form: Nfc,
         ..Default::default()
     };
     let pre = TextPreprocessor::new(Some(UpperText::new(steps)));

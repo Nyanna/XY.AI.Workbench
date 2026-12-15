@@ -11,6 +11,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Mutex;
+use crate::d::segment_arena_error::SegmentArenaError::InvalidConfig;
 
 impl<A: Borrow<Allocator>> SegmentArena<A> {
     pub(crate) fn new(
@@ -20,7 +21,7 @@ impl<A: Borrow<Allocator>> SegmentArena<A> {
         if !config.alignment.is_power_of_two() || config.alignment < MIN_ALIGNMENT
             || config.reserve_bp > 10_000 || config.concurrent_replacements == 0
         {
-            return Err(SegmentArenaError::InvalidConfig);
+            return Err(InvalidConfig);
         }
         let capacity = allocator.borrow().capacity();
         let reserve = ((u128::from(capacity) * u128::from(config.reserve_bp) + 9_999)

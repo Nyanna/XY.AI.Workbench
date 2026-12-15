@@ -11,11 +11,12 @@ use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 use std::clone::Clone;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use crate::a::arena_kind::ArenaKind::ParameterBlock;
 
 #[test]
 fn deferred_free_waits_for_eventCpu() {
     let b = backendCpu();
-    let r = b.allocate(ArenaKind::ParameterBlock, 4 * KIB, 1).unwrap();
+    let r = b.allocate(ParameterBlock, 4 * KIB, 1).unwrap();
     let (ev, ctl) = Event::mock();
     b.free_deferred(&r, ev.clone()).unwrap();
     let budget = b.budget().unwrap();

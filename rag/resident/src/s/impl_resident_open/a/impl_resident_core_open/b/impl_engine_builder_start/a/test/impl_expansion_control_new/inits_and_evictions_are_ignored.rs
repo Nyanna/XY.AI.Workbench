@@ -6,11 +6,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::notice::notice;
 use std::default::Default;
 use std::string::ToString;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn inits_and_evictions_are_ignored() {
     let control = ExpansionControl::new();
-    let kind = ResourceKind::Tokenizer;
+    let kind = Tokenizer;
     control.report_iteration(kind, &idleBackpressure(vec![notice(kind, "a")]));
     let outcome = IterationOutcome {
         inits_started: 3,

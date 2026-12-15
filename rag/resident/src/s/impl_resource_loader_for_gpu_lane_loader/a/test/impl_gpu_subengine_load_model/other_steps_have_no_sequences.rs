@@ -18,19 +18,25 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::convert::Into;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::operation_kind::OperationKind::IndexWrite;
+use crate::a::operation_kind::OperationKind::Tokenization;
+use crate::d::ram_data::RamData::Floats;
+use crate::d::ram_data::RamData::TextList;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
 
 #[test]
 fn other_steps_have_no_sequences() {
     let data = embed_task(&["abc"], Some(write_request(1)));
-    let texts = ChainInput::Data(StepOutput::Ram(RamData::TextList(vec!["abc".into()])));
-    let (tokenize, _task) = single_step(&data, TaskId(1), OperationKind::Tokenization, texts);
+    let texts = Data(Ram(TextList(vec!["abc".into()])));
+    let (tokenize, _task) = single_step(&data, TaskId(1), Tokenization, texts);
     assert!(tokenize.sequences().is_empty());
     assert_eq!(
         tokenize.batch_key(),
         Some(BatchKey(format!("Tokenization/{}", e5_model().0)))
     );
-    let floats = ChainInput::Data(StepOutput::Ram(RamData::Floats(vec![1.0; 4])));
-    let (write, _task) = single_step(&data, TaskId(1), OperationKind::IndexWrite, floats);
+    let floats = Data(Ram(Floats(vec![1.0; 4])));
+    let (write, _task) = single_step(&data, TaskId(1), IndexWrite, floats);
     assert!(write.sequences().is_empty());
     assert_eq!(write.batch_key(), None);
 }

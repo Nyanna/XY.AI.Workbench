@@ -8,6 +8,8 @@ use std::mem::drop;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::sleep;
 
 #[test]
 fn the_structure_lock_blocks_structure_changes() {
@@ -19,9 +21,9 @@ fn the_structure_lock_blocks_structure_changes() {
         let guard = source.lock_structure();
         let handle = scope.spawn(|| {
             f.manager.release_segment(SegmentId(0)).unwrap();
-            finished.store(true, Ordering::SeqCst);
+            finished.store(true, SeqCst);
         });
-        std::thread::sleep(Duration::from_millis(150));
+        sleep(Duration::from_millis(150));
         assert!(!finished.load(Ordering::SeqCst));
         drop(guard);
         handle.join().unwrap();

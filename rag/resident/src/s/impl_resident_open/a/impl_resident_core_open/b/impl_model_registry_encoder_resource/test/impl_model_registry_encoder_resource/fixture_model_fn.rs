@@ -8,10 +8,11 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_regi
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_registry_encoder_resource::impl_model_registry_encoder_resource::tests::weights_model::weightsModel;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_registry_encoder_resource::impl_model_registry_encoder_resource::tests::write_safetensors_model::write_safetensorsModel;
 use std::string::ToString;
+use std::fs::write;
 
 pub(crate) fn fixtureModel() -> FixtureModel {
     let dir = TestDirModel::new();
-    std::fs::write(dir.0.join("config.json"), config_jsonModel().to_string()).unwrap();
+    write(dir.0.join("config.json"), config_jsonModel().to_string()).unwrap();
     write_safetensorsModel(&dir.0.join("model.safetensors"), &weightsModel());
     let mut desc = ModelDescriptor::e5_small_default(&dir.0, DType::F32);
     desc.dimension = HIDDENModel;

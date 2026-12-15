@@ -12,11 +12,12 @@ use crate::j::impl_max_sim_op_for_fused_max_sim::a::impl_fused_max_sim_run_batch
 use crate::j::impl_max_sim_op_for_fused_max_sim::a::impl_fused_max_sim_run_batch::a::impl_batch_interface_begin::tests::region_kernel::regionKernel;
 use crate::j::impl_max_sim_op_for_fused_max_sim::a::impl_fused_max_sim_run_batch::a::impl_batch_interface_begin::tests::spec_kernel::specKernel;
 use std::result::Result::Err;
+use crate::b::batch_mode::BatchMode::Normal;
 
 #[test]
 fn executor_panic_becomes_error() {
     let bi = BatchInterface::new(PanicExec);
-    let id = bi.begin(specKernel(2), BatchMode::Normal).unwrap();
+    let id = bi.begin(specKernel(2), Normal).unwrap();
     bi.assign_ranges(id, &[regionKernel(0, 16)]).unwrap();
     assert!(matches!(bi.run(id, &inputsKernel()), Err(BatchErrorKernel::Executor(_))));
     assert!(matches!(bi.run(id, &inputsKernel()), Err(BatchErrorKernel::Executor(_))));

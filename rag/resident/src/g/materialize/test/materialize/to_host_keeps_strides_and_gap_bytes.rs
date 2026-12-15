@@ -14,13 +14,14 @@ use crate::g::materialize::materialize::materialize;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::vec::Vec;
+use crate::g::materialize::a::materialization::Materialization::ToHost;
 
 #[test]
 fn to_host_keeps_strides_and_gap_bytes() {
     let b = CountingMaterialization::new((0..32).collect(), false);
     let layout = Layout::new(vec![2, 2], vec![12, 4], DType::F32).unwrap();
     let src = deviceMaterialization(&b, layout.clone());
-    let m = materialize(Materialization::ToHost, src).unwrap();
+    let m = materialize(ToHost, src).unwrap();
     let t = m.tensor();
     assert_eq!(t.layout(), & layout);
     assert_eq!(t.region().len(), 12 + 4 + 4);

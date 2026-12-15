@@ -10,6 +10,9 @@ use std::clone::Clone;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use crate::g::impl_resource_loader_for_encoder_loader::a::registry_error::RegistryError::Config;
+use crate::g::impl_resource_loader_for_encoder_loader::a::registry_error::RegistryError::Load;
+use crate::g::impl_resource_loader_for_encoder_loader::a::registry_error::RegistryError::UnsupportedArchitecture;
 
 impl ModelRegistry {
     pub(crate) fn load_encoder(
@@ -17,16 +20,16 @@ impl ModelRegistry {
         descriptor: &ModelDescriptor,
         class: DeviceClass,
     ) -> Result<LoadedEncoder, RegistryError> {
-        descriptor.validate().map_err(RegistryError::Config)?;
+        descriptor.validate().map_err(Config)?;
         let factory = self
             .factories
             .get(&descriptor.architecture)
-            .ok_or_else(|| RegistryError::UnsupportedArchitecture(
+            .ok_or_else(|| UnsupportedArchitecture(
                 descriptor.architecture.clone(),
             ))?;
         let encoder = factory
             .build(descriptor, class)
-            .map_err(|reason| RegistryError::Load {
+            .map_err(|reason| Load {
                 architecture: descriptor.architecture.clone(),
                 reason,
             })?;

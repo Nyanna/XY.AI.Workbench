@@ -19,6 +19,8 @@ use std::result::Result;
 use std::sync::atomic::Ordering;
 use std::thread;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::sleep;
 
 impl BatchRunner<TestPayload> for TestRunner {
     fn collect(
@@ -45,7 +47,7 @@ impl BatchRunner<TestPayload> for TestRunner {
                 spans: batch.spans.clone(),
                 batches: batch.batches.clone(),
             });
-        self.entered.fetch_add(1, Ordering::SeqCst);
+        self.entered.fetch_add(1, SeqCst);
         if self.panic_run {
             panic!("run failed");
         }
@@ -53,7 +55,7 @@ impl BatchRunner<TestPayload> for TestRunner {
             self.gate.wait();
         }
         if let Some((_, d)) = self.sleep.iter().find(|(k, _)| *k == lane.kind()) {
-            thread::sleep(*d);
+            sleep(*d);
         }
         self.launch
     }

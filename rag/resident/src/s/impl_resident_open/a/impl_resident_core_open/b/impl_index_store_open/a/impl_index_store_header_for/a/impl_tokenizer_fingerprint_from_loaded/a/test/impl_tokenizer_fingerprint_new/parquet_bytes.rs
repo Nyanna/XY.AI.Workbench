@@ -26,6 +26,7 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::vec::Vec;
+use arrow::datatypes::DataType::Float16;
 
 pub(crate) fn parquet_bytes(rows: &[FileRow], max_stamp: u64) -> Vec<u8> {
     let flat: Vec<f16> = rows
@@ -38,7 +39,7 @@ pub(crate) fn parquet_bytes(rows: &[FileRow], max_stamp: u64) -> Vec<u8> {
         })
         .collect();
     let list = FixedSizeListArray::try_new(
-            Arc::new(Field::new("item", DataType::Float16, false)),
+            Arc::new(Field::new("item", Float16, false)),
             DIMEntry as i32,
             Arc::new(Float16Array::from(flat)),
             None,

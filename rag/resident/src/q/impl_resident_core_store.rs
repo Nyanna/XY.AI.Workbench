@@ -6,12 +6,13 @@ use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::result::Result;
 use std::sync::Arc;
+use crate::a::resident_error::ResidentError::Index;
 
 impl ResidentCore {
     /// The open index `name`.
     pub(crate) fn store(&self, name: &str) -> Result<&Arc<IndexStore>, ResidentError> {
         self.indexes.iter().find(|store| store.id.0 == name).ok_or_else(|| {
-            ResidentError::Index(format!(
+            Index(format!(
                 "index {name:?} is not open; list it in ResidentConfig::indexes"
             ))
         })

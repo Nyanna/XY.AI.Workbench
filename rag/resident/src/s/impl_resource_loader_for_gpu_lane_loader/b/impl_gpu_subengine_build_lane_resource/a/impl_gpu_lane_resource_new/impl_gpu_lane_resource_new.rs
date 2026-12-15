@@ -29,6 +29,8 @@ use std::sync::Condvar;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
 use std::vec::Vec;
+use crate::a::lane_set_error::LaneSetError::InvalidLimit;
+use crate::a::lane_set_error::LaneSetError::NoLanes;
 
 impl<M, P> GpuLaneResource<M, P>
 where
@@ -41,10 +43,10 @@ where
         runner: Arc<dyn BatchRunner<P>>,
     ) -> Result<Arc<Self>, LaneSetError> {
         if lanes.is_empty() {
-            return Err(LaneSetError::NoLanes);
+            return Err(NoLanes);
         }
         if !cfg.limit.is_valid() {
-            return Err(LaneSetError::InvalidLimit);
+            return Err(InvalidLimit);
         }
         let slots = lanes
             .into_iter()

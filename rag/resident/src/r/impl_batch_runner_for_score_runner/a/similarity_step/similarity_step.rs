@@ -30,6 +30,10 @@ use std::string::ToString;
 use crate::a::scoring::Scoring;
 use crate::n::cpu_scoring_calibration::CpuScoringCalibration;
 use crate::r::impl_batch_runner_for_score_runner::a::similarity_step::a::run_similarity::run_similarity::run_similarity_with;
+use crate::a::device_class::DeviceClass::Cpu;
+use crate::a::scoring::Scoring::Cosine;
+use crate::d::ram_data::RamData::HitList;
+use log::debug;
 /// Similarity: one query vector against every candidate of the store, in rank order.
 pub(crate) fn similarity_step(
     store: &IndexStore,
@@ -43,9 +47,9 @@ pub(crate) fn similarity_step_with(
     calibration: Option<&CpuScoringCalibration>,
 ) -> Result<RamData, ResidentTaskError> {
     let kind = step.step.node.operation.kind();
-    let request = similarity_request(step, DeviceClass::Cpu, &store.id)?;
+    let request = similarity_request(step, Cpu, &store.id)?;
     let queries = [request.query.to_vec()];
-    if calibration.is_some() && request.params.scoring != Scoring::Cosine {
+    if calibration.is_some() && request.params.scoring != Cosine {
         return Err(
             cpu_op_error(kind, "CPU scoring calibration covers cosine only".to_string()),
         );
@@ -77,7 +81,7 @@ pub(crate) fn similarity_step_with(
             .as_ref()
             .is_ok_and(|output| output.per_query.iter().any(|hits| !hits.is_empty()))
         {
-            log::debug!(
+            debug!(
                 "device=cpu stage=similarity requested={} position={} profiles={} status={:?} kernel={}",
                 request.params.precision.level(), dispatch.position.level(), dispatch
                 .eligible, dispatch.status, dispatch.name
@@ -89,5 +93,5 @@ pub(crate) fn similarity_step_with(
     }
         .map_err(|e| cpu_op_error(kind, e.to_string()))?;
     let hits = output.per_query.into_iter().next().unwrap_or_default();
-    Ok(RamData::HitList(hits.into_iter().map(|hit| (hit.id, hit.score)).collect()))
+    Ok(HitList(hits.into_iter().map(|hit| (hit.id, hit.score)).collect()))
 }

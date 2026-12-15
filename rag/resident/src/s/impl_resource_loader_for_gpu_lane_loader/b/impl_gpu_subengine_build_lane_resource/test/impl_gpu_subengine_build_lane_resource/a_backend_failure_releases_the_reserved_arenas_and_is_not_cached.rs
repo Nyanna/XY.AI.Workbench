@@ -9,12 +9,13 @@ use std::ops::DerefMut;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
+use crate::a::arena_kind::ArenaKind::Staging;
 
 #[test]
 fn a_backend_failure_releases_the_reserved_arenas_and_is_not_cached() {
     let backend = MockBackendFixture::single();
     let vram = managerVram(&backend);
-    *lock(&backend.fail_reserve) = Some(ArenaKind::Staging);
+    *lock(&backend.fail_reserve) = Some(Staging);
     let err = vram.ensure_arenas().unwrap_err();
     assert!(matches!(err, GpuError::Backend(_)), "{err:?}");
     assert_eq!(backend.live.load(Ordering::SeqCst), 0);

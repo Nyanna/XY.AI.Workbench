@@ -10,14 +10,16 @@ use std::mem::drop;
 use std::ops::Add;
 use std::string::ToString;
 use std::time::Instant;
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::e::init_request::InitRequest::Ready;
 
 #[test]
 fn plain_drop_keeps_last_used() {
-    let registry = registry_with("m", MemoryClass::Ram, CountingLoader::ok());
+    let registry = registry_with("m", Ram, CountingLoader::ok());
     let t0 = Instant::now();
     load(&registry, "m", t0);
     let lease = match registry.request_init("m", 1, t0) {
-        InitRequest::Ready(lease) => lease,
+        Ready(lease) => lease,
         _ => panic!("expected Ready"),
     };
     drop(lease);

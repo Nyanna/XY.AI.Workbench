@@ -21,6 +21,10 @@ use std::result::Result::Ok;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
+use crate::a::validity_kind::ValidityKind::Degenerate;
+use crate::a::validity_kind::ValidityKind::ExceedsMax;
+use crate::a::validity_kind::ValidityKind::NonFinite;
+use crate::a::validity_kind::ValidityKind::Valid;
 
 pub(crate) fn assess(
     reference: &[f32],
@@ -55,7 +59,7 @@ pub(crate) fn assess(
     for (name, m) in [("reference", reference), ("candidate", candidate)] {
         if let Some(pos) = first_non_finite(m) {
             return verdict(
-                ValidityKind::NonFinite,
+                NonFinite,
                 format!("{name} matrix holds a non-finite value at position {pos} (row {})", pos / row_len),
             );
         }
@@ -117,7 +121,7 @@ pub(crate) fn assess(
     let (kind, text) = if worst > cfg.max_deviation {
         let m = &rows[worst_row];
         (
-            ValidityKind::ExceedsMax,
+            ExceedsMax,
             format!(
                 "row {worst_row}: deviation {worst} exceeds maximum {} (cosine {}, overlap {})",
                 cfg.max_deviation, m.cosine_deviation, m.overlap
@@ -125,7 +129,7 @@ pub(crate) fn assess(
         )
     } else {
         (
-            ValidityKind::Valid,
+            Valid,
             format!(
                 "{} rows within maximum deviation {} (worst {worst})",
                 rows.len(),
@@ -141,7 +145,7 @@ pub(crate) const CONSTANT_ROW_EPS: f64 = 1e-9;
 pub(crate) const INVALID_CONFIGURATION: &str = "invalid configuration";
 
 pub(crate) fn degenerate(text: String) -> Assessment {
-    verdict(ValidityKind::Degenerate, text)
+    verdict(Degenerate, text)
 }
 
 pub(crate) fn first_non_finite(m: &[f32]) -> Option<usize> {

@@ -17,6 +17,8 @@ use std::cmp::PartialEq;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::vec::Vec;
+use crate::a::update_kind::UpdateKind::Unbind;
+use crate::c::warning::Warning::UnmappedTarget;
 
 impl UpdateQueue {
     pub(crate) fn apply_unbind(
@@ -30,10 +32,10 @@ impl UpdateQueue {
         match map.get(slot.segment) {
             None => {
                 warnings
-                    .push(Warning::UnmappedTarget {
+                    .push(UnmappedTarget {
                         entry,
                         slot,
-                        kind: UpdateKind::Unbind,
+                        kind: Unbind,
                     })
             }
             Some(segment) => {

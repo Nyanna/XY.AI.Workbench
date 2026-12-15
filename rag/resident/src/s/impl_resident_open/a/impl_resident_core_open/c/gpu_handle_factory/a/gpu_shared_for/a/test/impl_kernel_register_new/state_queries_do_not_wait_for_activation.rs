@@ -14,20 +14,26 @@ use std::option::Option::None;
 use std::sync::atomic::Ordering;
 use std::thread;
 use std::time::Duration;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::resource_kind::ResourceKind::Index;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::scope;
+use std::thread::sleep;
+use std::time::Instant;
 
 #[test]
 fn state_queries_do_not_wait_for_activation() {
     let r = gpu_rig();
-    r.factory.delay_ms.store(150, Ordering::SeqCst);
-    thread::scope(|s| {
+    r.factory.delay_ms.store(150, SeqCst);
+    scope(|s| {
         s.spawn(|| r.core.activate().unwrap());
-        thread::sleep(Duration::from_millis(40));
-        let started = std::time::Instant::now();
+        sleep(Duration::from_millis(40));
+        let started = Instant::now();
         r.core
             .announce(
                 &ResourceRequirements::new(
-                    ResourceKind::Index,
-                    ExecutionEnvironment::Any,
+                    Index,
+                    Any,
                 ),
             );
         assert!(! r.core.is_loaded(ResourceKind::Index, None));

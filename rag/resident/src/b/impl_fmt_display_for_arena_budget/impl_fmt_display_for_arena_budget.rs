@@ -1,8 +1,11 @@
 use crate::a::arena_budget::ArenaBudget;
 use std::fmt;
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::fmt::Result;
 
-impl fmt::Display for ArenaBudget {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for ArenaBudget {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         write!(
             f,
             "capacity={} reserve={} live={} deferred={} headroom={} available={} utilization={:.1}%",

@@ -20,11 +20,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_regi
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::result::Result::Ok;
+use crate::a::pooling::Pooling::Mean;
 
 #[test]
 fn runs_on_calling_thread_and_is_complete_on_return() {
     let (_d, model) = load_model();
-    let enc = Encoder::new(model, None, Pooling::Mean, Normalization::L2, DType::F32)
+    let enc = Encoder::new(model, None, Mean, Normalization::L2, DType::F32)
         .unwrap();
     let (ids, mask) = sampleEncoder(2, 3);
     let input = batchEncoder(&ids, &mask, 2, 3);

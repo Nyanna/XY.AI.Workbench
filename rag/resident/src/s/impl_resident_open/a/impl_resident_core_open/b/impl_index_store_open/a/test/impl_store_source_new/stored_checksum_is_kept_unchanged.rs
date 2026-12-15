@@ -18,6 +18,8 @@ use std::iter::Iterator;
 use std::ops::Index;
 use std::ops::IndexMut;
 use std::option::Option::Some;
+use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
+use std::fs::File;
 
 #[test]
 fn stored_checksum_is_kept_unchanged() {
@@ -31,8 +33,8 @@ fn stored_checksum_is_kept_unchanged() {
     let source = MockSource::with(Some(snap));
     let saver = saver(&dir, source, 8);
     saver.save().unwrap();
-    let file = fs::File::open(saver.path()).unwrap();
-    let builder = parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(
+    let file = File::open(saver.path()).unwrap();
+    let builder = ParquetRecordBatchReaderBuilder::try_new(
             file,
         )
         .unwrap();

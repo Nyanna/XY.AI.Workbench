@@ -28,13 +28,18 @@ use std::ops::Fn;
 use std::option::Option::None;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use crate::a::operation_kind::OperationKind::Pooling;
+use crate::b::resident_task_error::ResidentTaskError::Op;
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
 
 #[test]
 fn panic_fails_only_its_own_step() {
     let data = embed_task(&["a"], None);
-    let rows = || ChainInput::Data(StepOutput::Ram(RamData::Floats(vec![3.0, 4.0])));
-    let (first, first_task) = single_step(&data, TaskId(1), OperationKind::Pooling, rows());
-    let (second, second_task) = single_step(&data, TaskId(2), OperationKind::Pooling, rows());
+    let rows = || Data(Ram(Floats(vec![3.0, 4.0])));
+    let (first, first_task) = single_step(&data, TaskId(1), Pooling, rows());
+    let (second, second_task) = single_step(&data, TaskId(2), Pooling, rows());
     let closer = test_closer();
     closer.run_each(vec![first, second], |step| {
         if step.step.node.task_id == TaskId(1) {
@@ -42,7 +47,7 @@ fn panic_fails_only_its_own_step() {
         }
         rows_step(step, 2)
     });
-    let Err(ResidentTaskError::Op { kind, device, reason }) = task_output(&first_task) else {
+    let Err(Op { kind, device, reason }) = task_output(&first_task) else {
         panic!("the panicking step must fail with an operation error");
     };
     assert_eq!((kind, device), (OperationKind::Pooling, DeviceKind::Cpu));

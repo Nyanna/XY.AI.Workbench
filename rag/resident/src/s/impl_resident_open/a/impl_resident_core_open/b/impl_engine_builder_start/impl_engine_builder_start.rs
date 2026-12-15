@@ -60,6 +60,13 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::OnceLock;
 use std::vec::Vec;
+use crate::a::device_kind::DeviceKind::Gpu;
+use crate::b::engine_error::EngineError::Config;
+use crate::b::engine_error::EngineError::DuplicateIndex;
+use crate::b::engine_error::EngineError::Pool;
+use crate::p::subengine_spec::SubengineSpec::Factory;
+use crate::p::subengine_spec::SubengineSpec::Ready;
+use crate::p::subengine_spec::SubengineSpec::ReadyHandle;
 
 impl<D, T, E, V, R, OE> EngineBuilder<D, T, E, V, R, OE>
 where
@@ -72,28 +79,28 @@ where
     /// The explicit start call: validates, wires, initializes. Consumes the builder.
     pub(crate) fn start(self) -> Result<Engine<D, T, E, V, R, OE>, EngineError> {
         if self.models.is_empty() {
-            return Err(EngineError::Config {
+            return Err(Config {
                 field: "model",
             });
         }
         let resolver = self
             .resolver
-            .ok_or(EngineError::Config {
+            .ok_or(Config {
                 field: "task_resolver",
             })?;
         let values = self
             .values
-            .ok_or(EngineError::Config {
+            .ok_or(Config {
                 field: "value_builder",
             })?;
         let plan_error = self
             .plan_error
-            .ok_or(EngineError::Config {
+            .ok_or(Config {
                 field: "plan_error",
             })?;
         for (i, (id, _)) in self.indexes.iter().enumerate() {
             if self.indexes[..i].iter().any(|(other, _)| other == id) {
-                return Err(EngineError::DuplicateIndex(id.as_str().to_string()));
+                return Err(DuplicateIndex(id.as_str().to_string()));
             }
         }
         let registry = self
@@ -123,15 +130,15 @@ where
         for spec in self.subengines {
             let index = subengines.len();
             match spec {
-                SubengineSpec::Ready(s) => {
+                Ready(s) => {
                     subengines.push(s);
                     handles.push(None);
                 }
-                SubengineSpec::ReadyHandle(h) => {
+                ReadyHandle(h) => {
                     subengines.push(Arc::clone(h.subengine()));
                     handles.push(Some(h));
                 }
-                SubengineSpec::Factory(name, f) => {
+                Factory(name, f) => {
                     let wrapper = DeferredSubengine::new(name.clone());
                     deferred.push(Arc::clone(&wrapper));
                     subengines.push(Arc::clone(&wrapper) as Arc<dyn Subengine>);
@@ -167,7 +174,7 @@ where
         let topology = Arc::new(NotificationTopology::new(names.len() + 1, wake));
         let completion_notifier = topology
             .notifier(names.len())
-            .ok_or_else(|| EngineError::Pool(
+            .ok_or_else(|| Pool(
                 "notification topology too small".to_string(),
             ))?;
         let completion = Arc::new(GpuCompletion::new(completion_notifier));
@@ -218,7 +225,7 @@ where
         let routes: Arc<Vec<SubengineHandle>> = Arc::new(
             handles.into_iter().flatten().collect(),
         );
-        let has_gpu = routes.iter().any(|handle| handle.device() == DeviceKind::Gpu);
+        let has_gpu = routes.iter().any(|handle| handle.device() == Gpu);
         let notifier = processor
             .start_workers(
                 cfg,
@@ -238,7 +245,7 @@ where
                     )
                 },
             )
-            .map_err(|e| EngineError::Pool(e.to_string()))?;
+            .map_err(|e| Pool(e.to_string()))?;
         let _ = wake_target.set(notifier.clone());
         Ok(Engine {
             processor,

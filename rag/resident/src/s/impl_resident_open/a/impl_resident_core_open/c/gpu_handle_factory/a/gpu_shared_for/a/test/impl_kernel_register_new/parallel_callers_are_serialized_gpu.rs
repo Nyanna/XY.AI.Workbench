@@ -11,6 +11,7 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn parallel_callers_are_serializedGpu() {
@@ -18,7 +19,7 @@ fn parallel_callers_are_serializedGpu() {
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let fx = Arc::clone(&fx);
-            std::thread::spawn(move || fx.gpu.deviation(&comboGpu("2")).unwrap())
+            spawn(move || fx.gpu.deviation(&comboGpu("2")).unwrap())
         })
         .collect();
     for h in handles {

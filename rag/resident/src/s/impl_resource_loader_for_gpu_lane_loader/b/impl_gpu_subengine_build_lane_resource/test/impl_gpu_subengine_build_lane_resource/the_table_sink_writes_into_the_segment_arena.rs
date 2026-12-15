@@ -12,14 +12,15 @@ use crate::b::region_handle::RegionHandle;
 use crate::c::table_sink::TableSink;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::arena_cuda::arenaCuda;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::retained::retained;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 
 #[test]
 fn the_table_sink_writes_into_the_segment_arena() {
     let (backend, _) = retained();
-    let region = backend.reserve_arena(0, arenaCuda(ArenaKind::IndexSegments, MIBFixture)).unwrap();
+    let region = backend.reserve_arena(0, arenaCuda(IndexSegments, MIBFixture)).unwrap();
     let sink = backend.table_sink(0);
     let handle = RegionHandle::new(
-            ArenaKind::IndexSegments,
+            IndexSegments,
             512,
             64,
             Generation::INITIAL,
@@ -30,7 +31,7 @@ fn the_table_sink_writes_into_the_segment_arena() {
     region.read(512, &mut back).unwrap();
     assert_eq!(back, [7u8; 64]);
     let beyond = RegionHandle::new(
-        ArenaKind::IndexSegments,
+        IndexSegments,
         MIBFixture - 8,
         8,
         Generation::INITIAL,

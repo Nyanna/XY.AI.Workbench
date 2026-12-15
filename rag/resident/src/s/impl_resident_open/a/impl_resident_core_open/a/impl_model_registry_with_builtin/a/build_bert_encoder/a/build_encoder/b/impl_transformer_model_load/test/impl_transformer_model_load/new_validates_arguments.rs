@@ -19,12 +19,14 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::string::ToString;
 use std::sync::Arc;
+use crate::a::pooling::Pooling::Mean;
+use crate::a::pooling::Pooling::PerToken;
 
 #[test]
 fn new_validates_arguments() {
     let (_d, model) = load_model();
     for dt in [DType::U8, DType::U32, DType::I64] {
-        let r = Encoder::new(model.clone(), None, Pooling::Mean, Normalization::L2, dt);
+        let r = Encoder::new(model.clone(), None, Mean, Normalization::L2, dt);
         assert!(matches!(r, Err(EncoderError::Incompatible { .. })));
     }
     let bad = Arc::new(
@@ -41,7 +43,7 @@ fn new_validates_arguments() {
     let r = Encoder::new(
         model.clone(),
         Some(bad),
-        Pooling::Mean,
+        Mean,
         Normalization::L2,
         DType::F32,
     );
@@ -49,7 +51,7 @@ fn new_validates_arguments() {
     let e = Encoder::new(
             model.clone(),
             None,
-            Pooling::Mean,
+            Mean,
             Normalization::L2,
             DType::F16,
         )
@@ -59,7 +61,7 @@ fn new_validates_arguments() {
     let p = Encoder::new(
             model,
             Some(projection()),
-            Pooling::PerToken,
+            PerToken,
             Normalization::None,
             DType::BF16,
         )

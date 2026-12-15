@@ -20,6 +20,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
+use cudarc::driver::result::stream::launch_host_function;
 
 impl StreamBackend for CudaStream {
     fn as_any(&self) -> Option<&dyn Any> {
@@ -30,7 +31,7 @@ impl StreamBackend for CudaStream {
         self.owner.ctx.bind_to_thread().map_err(textCuda)?;
         let arg = Box::into_raw(Box::new(f)).cast::<c_void>();
         match unsafe {
-            drv::stream::launch_host_function(self.owner.raw, run_callback, arg)
+            launch_host_function(self.owner.raw, run_callback, arg)
         } {
             Ok(()) => Ok(true),
             Err(e) => {

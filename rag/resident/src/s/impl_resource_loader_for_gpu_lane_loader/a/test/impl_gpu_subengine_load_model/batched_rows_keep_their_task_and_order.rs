@@ -13,6 +13,7 @@ use std::ops::Mul;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::d::ram_data::RamData::Floats;
 
 #[test]
 fn batched_rows_keep_their_task_and_order() {
@@ -25,14 +26,14 @@ fn batched_rows_keep_their_task_and_order() {
     let alone: Vec<Vec<f32>> = [long, "passage: Hallo", "passage: Bananen sind gelb."]
         .iter()
         .map(|text| match &embed_rows(&runner, &sub, &[&[text]])[0] {
-            Ok(RamData::Floats(row)) => row.clone(),
+            Ok(Floats(row)) => row.clone(),
             other => panic!("embedding must succeed: {other:?}"),
         })
         .collect();
-    let Ok(RamData::Floats(first_rows)) = &batched[0] else {
+    let Ok(Floats(first_rows)) = &batched[0] else {
         panic!("embedding must succeed: {:?}", batched[0]);
     };
-    let Ok(RamData::Floats(second_rows)) = &batched[1] else {
+    let Ok(Floats(second_rows)) = &batched[1] else {
         panic!("embedding must succeed: {:?}", batched[1]);
     };
     assert_eq!(first_rows.len(), 2 * 384);

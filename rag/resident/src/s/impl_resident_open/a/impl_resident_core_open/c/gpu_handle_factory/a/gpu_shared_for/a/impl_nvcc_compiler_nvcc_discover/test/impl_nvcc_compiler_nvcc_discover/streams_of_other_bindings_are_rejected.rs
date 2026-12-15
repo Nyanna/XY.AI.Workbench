@@ -14,12 +14,14 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::rig_driver_fn::rigDriver;
 use std::boxed::Box;
 use std::option::Option::Some;
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::lane_kind::LaneKind::Query;
 
 #[test]
 fn streams_of_other_bindings_are_rejected() {
     let rig = rigDriver();
     let lane = Lane::new(
-        LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
+        LaneConfig::preset(Query, Gpu(0)),
         Some(Box::new(ForeignStream)),
     );
     let result = DriverLauncherDriver

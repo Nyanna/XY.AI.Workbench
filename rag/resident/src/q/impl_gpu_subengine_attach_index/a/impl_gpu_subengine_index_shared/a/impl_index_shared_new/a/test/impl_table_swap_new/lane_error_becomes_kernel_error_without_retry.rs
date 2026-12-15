@@ -10,6 +10,7 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use std::default::Default;
 use std::option::Option::Some;
 use std::string::ToString;
+use crate::a::launch_mode::LaunchMode::Direct;
 
 #[test]
 fn lane_error_becomes_kernel_error_without_retry() {
@@ -20,7 +21,7 @@ fn lane_error_becomes_kernel_error_without_retry() {
     };
     let err = s
         .launcher
-        .launch(LaunchMode::Direct, &key_of("op"), &lane, &vec![])
+        .launch(Direct, &key_of("op"), &lane, &vec![])
         .unwrap_err();
     assert_eq!(err, LaunchError::Kernel("lane exploded".to_string()));
     assert!(err.to_string().contains("lane exploded"));

@@ -19,6 +19,8 @@ use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::lane_kind::LaneKind::Query;
 
 impl PathPolicy for Fp16FirstPolicy {
     fn select(
@@ -27,16 +29,16 @@ impl PathPolicy for Fp16FirstPolicy {
         caps: &CapabilitySet,
         device: DeviceHandle,
     ) -> Option<ComputePath> {
-        if device.kind() != DeviceKind::Gpu {
+        if device.kind() != Gpu {
             return None;
         }
         let kernel = self.kernel_names.get(&req.kind())?.clone();
         let half = self.default_dtype == DType::F16
-            && caps.contains(&crate::c::operands::operands(), &crate::c::fp16::fp16())
+            && caps.contains(&operands(), &fp16())
             && !demands_fp32_only(req);
         let dtype = if half {
             DType::F16
-        } else if caps.contains(&crate::c::operands::operands(), &crate::c::fp32::fp32()) {
+        } else if caps.contains(&operands(), &fp32()) {
             DType::F32
         } else {
             return None;
@@ -45,7 +47,7 @@ impl PathPolicy for Fp16FirstPolicy {
             kernel,
             dtype,
             variant: Variant::default(),
-            lane: LaneKind::Query,
+            lane: Query,
         })
     }
 }
@@ -53,6 +55,6 @@ impl PathPolicy for Fp16FirstPolicy {
 /// The requirements accept fp32 operands only.
 fn demands_fp32_only(req: &ResourceRequirements) -> bool {
     let caps = req.capabilities();
-    caps.contains(&crate::c::operands::operands(), &crate::c::fp32::fp32())
-        && !caps.contains(&crate::c::operands::operands(), &crate::c::fp16::fp16())
+    caps.contains(&operands(), &fp32())
+        && !caps.contains(&operands(), &fp16())
 }

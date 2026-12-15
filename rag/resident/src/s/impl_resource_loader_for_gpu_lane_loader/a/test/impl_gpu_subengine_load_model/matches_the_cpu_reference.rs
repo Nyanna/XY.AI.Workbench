@@ -34,17 +34,22 @@ use std::ops::Index;
 use std::ops::Sub;
 use std::result::Result::Ok;
 use std::vec::Vec;
+use crate::a::scoring::Scoring::Cosine;
+use crate::a::scoring::Scoring::DotProduct;
+use crate::a::scoring::Scoring::NegEuclidean;
+use crate::d::ram_data::RamData::HitList;
+use std::fs::remove_dir_all;
 
 pub(crate) fn matches_the_cpu_reference(dtype: DType, tag: &str) {
     let rig = score_rig(tag, 100, dtype);
     let query = rig.entries[COPIED].1.clone();
-    let scorings = [Scoring::Cosine, Scoring::DotProduct, Scoring::NegEuclidean];
+    let scorings = [Cosine, DotProduct, NegEuclidean];
     for (n, scoring) in scorings.into_iter().enumerate() {
         let (step, task) = similarity_step_of(scoring, &query, n as u64 + 1);
         rig.run_scoring(vec![step]);
         let gpu = scored_hits_of(&task);
         let (reference, _) = similarity_step_of(scoring, &query, 100);
-        let Ok(RamData::HitList(cpu)) = similarity_step(&rig.store, &reference) else {
+        let Ok(HitList(cpu)) = similarity_step(&rig.store, &reference) else {
             panic!("the CPU reference must succeed");
         };
         assert_eq!((gpu.scored_count, gpu.dropped_count), (100, 0), "{scoring:?}");
@@ -59,7 +64,7 @@ pub(crate) fn matches_the_cpu_reference(dtype: DType, tag: &str) {
             );
         }
         assert_eq!(gpu.hits[0].id, rig.entries[COPIED].0, "{scoring:?}");
-        let best = if scoring == Scoring::NegEuclidean { 0.0 } else { 1.0 };
+        let best = if scoring == NegEuclidean { 0.0 } else { 1.0 };
         assert!(
             (gpu.hits[0].score - best).abs() < 2e-3, "{scoring:?}: {}", gpu.hits[0].score
         );
@@ -70,5 +75,5 @@ pub(crate) fn matches_the_cpu_reference(dtype: DType, tag: &str) {
     );
     assert!(rig.runner.pending.lock().unwrap().is_empty());
     assert_eq!(* rig.runner.in_flight.lock().unwrap(), 0);
-    let _ = fs::remove_dir_all(&rig.dir);
+    let _ = remove_dir_all(&rig.dir);
 }

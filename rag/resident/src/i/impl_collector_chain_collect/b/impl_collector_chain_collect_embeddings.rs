@@ -8,16 +8,20 @@ use std::ops::Index;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::b::result_error_chain::ResultErrorChain::EmbeddingSplit;
+use crate::c::task_result::TaskResult::Embeddings;
+use crate::d::ram_data::RamData::Floats;
+use crate::i::impl_collector_chain_collect::a::collected_result::CollectedResult::Task;
 
 impl CollectorChain {
     pub(crate) fn collect_embeddings(&self, data: RamData) -> Result<CollectedResult, ResultErrorChain> {
         let values = match data {
-            RamData::Floats(values) => values,
+            Floats(values) => values,
             other => return Err(self.mismatch(&other)),
         };
         let texts = self.texts;
         if texts == 0 || values.len() % texts != 0 {
-            return Err(ResultErrorChain::EmbeddingSplit {
+            return Err(EmbeddingSplit {
                 values: values.len(),
                 texts,
             });
@@ -26,6 +30,6 @@ impl CollectorChain {
         let vectors = (0..texts)
             .map(|i| values[i * dim..(i + 1) * dim].to_vec())
             .collect();
-        Ok(CollectedResult::Task(TaskResult::Embeddings(vectors)))
+        Ok(Task(Embeddings(vectors)))
     }
 }

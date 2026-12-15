@@ -11,13 +11,15 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::convert::From;
 use std::iter::Iterator;
 use std::vec::Vec;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::pooling::Pooling::Mean;
 
 /// Pooled, normalized e5 vectors of the batch computed on the CPU reference path.
 pub(crate) fn cpu_pooled(ids: &[u32], mask: &[u32], rows: usize, seq_len: usize) -> Vec<f32> {
     let descriptor = e5_descriptor();
-    let model = TransformerModel::load(&descriptor, DeviceKind::Cpu).unwrap();
+    let model = TransformerModel::load(&descriptor, Cpu).unwrap();
     let hidden = model.encode(ids, mask, rows, seq_len).unwrap();
     let mask: Vec<u8> = mask.iter().map(|&m| u8::from(m != 0)).collect();
-    let norm = PoolNorm { pooling: Pooling::Mean, normalization: Normalization::L2, dim: descriptor.dimension };
+    let norm = PoolNorm { pooling: Mean, normalization: Normalization::L2, dim: descriptor.dimension };
     norm.apply(&hidden, &mask, rows, seq_len).unwrap().vectors
 }

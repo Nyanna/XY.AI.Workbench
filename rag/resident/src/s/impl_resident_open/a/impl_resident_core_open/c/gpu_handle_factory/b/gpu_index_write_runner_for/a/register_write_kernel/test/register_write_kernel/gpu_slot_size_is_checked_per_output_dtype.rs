@@ -16,12 +16,13 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::reservation_fn::reservation;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::result::result;
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::a::write_embeddings_gpu::write_embeddings_gpu;
+use crate::a::normalization::Normalization::None;
 
 #[test]
 fn gpu_slot_size_is_checked_per_output_dtype() {
     let e = envEmbedding();
     let r = result(3, 4);
-    let norm = pnEmbedding(Normalization::None, 4);
+    let norm = pnEmbedding(None, 4);
     for (dtype, need) in [(DType::F32, 48u64), (DType::F16, 24), (DType::BF16, 24)] {
         let err = gpu_err(
             write_embeddings_gpu(

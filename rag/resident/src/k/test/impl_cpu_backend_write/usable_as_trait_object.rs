@@ -12,11 +12,12 @@ use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
+use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn usable_as_trait_object() {
     let b: Arc<dyn MemoryBackend> = Arc::new(backendCpu());
-    let r = b.allocate(ArenaKind::Weights, 10, 1).unwrap();
+    let r = b.allocate(Weights, 10, 1).unwrap();
     assert_eq!(r.len(), G);
     assert_eq!(r.offset() % G, 0);
     assert_eq!(b.available(ArenaKind::Weights), Ok(64 * KIB - G));
@@ -26,7 +27,7 @@ fn usable_as_trait_object() {
     b.free_deferred(&r, ev).unwrap();
     assert_eq!(b.free(& r), Err(BackendErrorMemory::StaleRegion));
     ctl.complete();
-    let again = b.allocate(ArenaKind::Weights, 10, 1).unwrap();
+    let again = b.allocate(Weights, 10, 1).unwrap();
     b.free(&again).unwrap();
     assert_eq!(b.available(ArenaKind::Weights), Ok(64 * KIB));
 }

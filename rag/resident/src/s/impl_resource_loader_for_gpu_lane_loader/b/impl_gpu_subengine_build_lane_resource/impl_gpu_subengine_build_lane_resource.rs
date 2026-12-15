@@ -26,6 +26,10 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::f::gpu_error::GpuError::Backend;
+use crate::f::gpu_error::GpuError::InvalidConfig;
+use crate::f::gpu_error::GpuError::LaneSet;
 
 impl GpuSubengine {
     /// Builds a lane resource with `worker_lanes` new Query lanes, each with its own stream.
@@ -40,7 +44,7 @@ impl GpuSubengine {
     {
         if cfg.device != self.device() {
             return Err(
-                GpuError::InvalidConfig(
+                InvalidConfig(
                     format!(
                         "lane resource device is {}, expected {}", cfg.device, self
                         .device()
@@ -50,21 +54,21 @@ impl GpuSubengine {
         }
         if cfg.completion.is_none() {
             return Err(
-                GpuError::InvalidConfig(
+                InvalidConfig(
                     "a GPU lane resource needs a completion tracker".to_string(),
                 ),
             );
         }
         let lane_cfg = lane_config(
-            LaneKind::Query,
+            Query,
             self.device(),
             self.cfg.lane_workspace_bytes,
         );
         let lanes = (0..self.cfg.worker_lanes)
             .map(|_| self.lanes.create(&lane_cfg))
             .collect::<Result<Vec<Lane>, String>>()
-            .map_err(GpuError::Backend)?;
-        GpuLaneResource::new(cfg, lanes, runner).map_err(GpuError::LaneSet)
+            .map_err(Backend)?;
+        GpuLaneResource::new(cfg, lanes, runner).map_err(LaneSet)
     }
 }
 

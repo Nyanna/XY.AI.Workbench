@@ -8,6 +8,7 @@ use crate::a::transfer_direction::TransferDirection;
 use crate::c::transfer_error::TransferError;
 use std::option::Option::Some;
 use std::result::Result::Err;
+use crate::d::staging_error::StagingError::Transfer;
 
 #[test]
 fn acquire_wait_reports_failed_event() {
@@ -17,7 +18,7 @@ fn acquire_wait_reports_failed_event() {
     r.begin_transfer(s, e).unwrap();
     c.fail("boom");
     match r.acquire_wait() {
-        Err(StagingError::Transfer(t)) => assert_eq!(t.direction, TransferDirection::H2D),
+        Err(Transfer(t)) => assert_eq!(t.direction, TransferDirection::H2D),
         other => panic!("unexpected {:?}", other),
     }
     assert_eq!(r.slot_state(s), Some(SlotState::InFlight));

@@ -15,6 +15,8 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
+use candle_core::Device::Cuda;
+use std::panic::catch_unwind;
 
 impl GpuWorkspace {
     /// Candle view of a device output of rows of `dim` F32 values; valid while the region is.
@@ -28,9 +30,9 @@ impl GpuWorkspace {
             .block
             .get_or_init(|| {
                 let ordinal = self.ordinal as usize;
-                let device = std::panic::catch_unwind(move || Device::new_cuda(ordinal));
+                let device = catch_unwind(move || Device::new_cuda(ordinal));
                 match device {
-                    Ok(Ok(Device::Cuda(device))) => {
+                    Ok(Ok(Cuda(device))) => {
                         Ok(DeviceBlock {
                             device,
                             base_addr: self.base,

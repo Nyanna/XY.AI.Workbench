@@ -5,10 +5,11 @@ use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c
 use crate::a::pooling::Pooling;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::b::impl_pool_norm_apply::impl_pool_norm_apply::tests::pn_pooling::pnPooling;
 use std::ops::Index;
+use crate::a::pooling::Pooling::PerToken;
 
 #[test]
 fn none_pooling_copies_and_counts_padding() {
-    let p = pnPooling(Pooling::PerToken, Normalization::L2, 2);
+    let p = pnPooling(PerToken, Normalization::L2, 2);
     let hidden = [3.0, 4.0, 0.0, 0.0];
     let out = p.apply(&hidden, &[1, 0], 1, 2).unwrap();
     assert_eq!(out.num_vectors, 2);

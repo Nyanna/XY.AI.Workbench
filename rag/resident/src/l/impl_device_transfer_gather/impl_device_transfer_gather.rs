@@ -42,6 +42,14 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::a::advice::Advice::Random;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::b::host_source::HostSource::Pageable;
+use crate::e::device_transfer_error::DeviceTransferError::ArenaExhausted;
+use crate::e::device_transfer_error::DeviceTransferError::Backend;
+use crate::e::device_transfer_error::DeviceTransferError::GatherNoProgress;
+use crate::l::impl_device_transfer_gather::a::pack_error::PackError::Exhausted;
+use std::slice::from_raw_parts;
 
 impl DeviceTransfer {
     pub(crate) fn gather(
@@ -52,7 +60,7 @@ impl DeviceTransfer {
         let stamps = capture_stamps(index, entries);
         if let Ok(ranges) = fetch_ranges(index, entries[0], entries[entries.len() - 1]) {
             for range in &ranges {
-                self.advise(Advice::Random, range.offset, range.len);
+                self.advise(Random, range.offset, range.len);
             }
         }
         let items: Vec<(EntryId, Option<Stamp>)> = entries
@@ -77,12 +85,12 @@ impl DeviceTransfer {
                     |from, to, bytes| write_slot(&self.ring, slot, from, to, bytes),
                 )
                 .map_err(|e| match e {
-                    PackError::Exhausted => DeviceTransferError::ArenaExhausted,
+                    Exhausted => ArenaExhausted,
                     PackError::Staging(e) => DeviceTransferError::Staging(e),
                 })?;
             let done = run.done();
             if done == 0 {
-                return Err(DeviceTransferError::GatherNoProgress);
+                return Err(GatherNoProgress);
             }
             rest = &rest[done..];
             report.entries_done += done;
@@ -93,16 +101,16 @@ impl DeviceTransfer {
             let ptr = self.ring.payload_ptr(slot).map_err(DeviceTransferError::Staging)?;
             let region = self
                 .backend
-                .allocate(ArenaKind::IndexSegments, run.end, align)
-                .map_err(DeviceTransferError::Backend)?;
+                .allocate(IndexSegments, run.end, align)
+                .map_err(Backend)?;
             let data = unsafe {
-                std::slice::from_raw_parts(ptr as *const u8, run.end as usize)
+                from_raw_parts(ptr as *const u8, run.end as usize)
             };
-            let event = match self.backend.upload(&region, HostSource::Pageable(data)) {
+            let event = match self.backend.upload(&region, Pageable(data)) {
                 Ok(event) => event,
                 Err(e) => {
                     self.free_region(&region);
-                    return Err(DeviceTransferError::Backend(e));
+                    return Err(Backend(e));
                 }
             };
             lease.hand_over();

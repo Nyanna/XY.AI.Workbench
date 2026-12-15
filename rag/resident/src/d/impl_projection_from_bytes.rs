@@ -18,6 +18,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
+use serde_json::from_slice;
 
 impl Projection {
     pub(crate) fn from_bytes(
@@ -36,7 +37,7 @@ impl Projection {
             .checked_add(8)
             .filter(|end| *end <= bytes.len() as u64)
             .ok_or_else(|| load_errorProjection("header length exceeds input size"))? as usize;
-        let value: Value = serde_json::from_slice(&bytes[8..data_start])
+        let value: Value = from_slice(&bytes[8..data_start])
             .map_err(|e| load_errorProjection(format!("header JSON: {e}")))?;
         let header = value
             .as_object()

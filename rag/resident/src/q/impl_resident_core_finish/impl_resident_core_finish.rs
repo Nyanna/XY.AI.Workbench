@@ -15,6 +15,9 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
+use crate::a::task_error::TaskError::Cancelled;
+use crate::a::task_error::TaskError::Failed;
+use futures::executor::block_on;
 
 impl ResidentCore {
     /// Reads the task result and drops any write plan left by a finished task.
@@ -31,9 +34,9 @@ impl ResidentCore {
 
 /// Blocks until `task` finishes and returns its final step output.
 pub(crate) fn wait_task(task: &ResidentTaskHandle) -> Result<StepOutput, ResidentError> {
-    match futures::executor::block_on(task.wait()) {
+    match block_on(task.wait()) {
         Ok(output) => Ok(output.clone()),
-        Err(TaskError::Cancelled) => Err(ResidentError::Task("cancelled".to_string())),
-        Err(TaskError::Failed(error)) => Err(ResidentError::Task(error.to_string())),
+        Err(Cancelled) => Err(ResidentError::Task("cancelled".to_string())),
+        Err(Failed(error)) => Err(ResidentError::Task(error.to_string())),
     }
 }

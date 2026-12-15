@@ -14,6 +14,7 @@ use std::default::Default;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use crate::a::launch_mode::LaunchMode::GraphCapture;
 
 #[test]
 fn graph_capture_is_rejected_without_side_effects() {
@@ -23,7 +24,7 @@ fn graph_capture_is_rejected_without_side_effects() {
     let key = key_of("op");
     let err = s
         .launcher
-        .launch(LaunchMode::GraphCapture, &key, &lane, &vec![1u8])
+        .launch(GraphCapture, &key, &lane, &vec![1u8])
         .unwrap_err();
     assert_eq!(
         err, LaunchError::NotAvailable { mode : LaunchMode::GraphCapture, reason :

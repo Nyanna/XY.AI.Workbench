@@ -8,6 +8,9 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::wait::Wait;
 use std::cmp::PartialEq;
 use std::ops::Index;
+use crate::d::gpu_kernel_error::GpuKernelError::AckBehind;
+use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::wait::Wait::EventAfterAckProbe;
+use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::wait::Wait::Spin;
 
 pub(crate) fn settleGpu<const DIM: usize>(
         rig: &mut RigGpu<DIM>,
@@ -16,12 +19,12 @@ pub(crate) fn settleGpu<const DIM: usize>(
         wait: Wait,
     ) {
         match wait {
-            Wait::Spin => rig.wait_by_spinning(),
-            Wait::Event | Wait::EventAfterAckProbe => {
+            Spin => rig.wait_by_spinning(),
+            Wait::Event | EventAfterAckProbe => {
                 ev.wait().unwrap();
-                if wait == Wait::EventAfterAckProbe {
+                if wait == EventAfterAckProbe {
                     let n = rig.kernels.launched();
-                    let behind = GpuKernelError::AckBehind {
+                    let behind = AckBehind {
                         required: n,
                         acked: n - 1,
                     };

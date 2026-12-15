@@ -16,32 +16,40 @@ use std::string::ToString;
 use std::sync::Arc;
 use tokio::runtime::Builder;
 use tokio::test;
+use crate::a::scoring::Scoring::Cosine;
+use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::data::Data::Embed;
+use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::out_enum::Out::Num;
+use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::out_enum::Out::Report;
+use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::out_enum::Out::Vectors;
+use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::reply::Reply::Cancel;
+use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::reply::Reply::Done;
+use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::reply::Reply::Fail;
 
 #[tokio::test]
 async fn text_query_maps_similarity_and_rerank_failures() {
     let q = MockQueue::new(|d, _| match d {
-        Data::Embed(_) => Reply::Done(Out::Vectors(vec![vec![1.0]])),
-        _ => Reply::Done(Out::Num(1)),
+        Embed(_) => Done(Vectors(vec![vec![1.0]])),
+        _ => Done(Num(1)),
     });
     assert_eq!(
         query_error(& q, None). await, AddonError::UnexpectedOutput { stage :
         StageAddons::Similarity }
     );
     let q = MockQueue::new(|d, _| match d {
-        Data::Embed(_) => Reply::Done(Out::Vectors(vec![vec![1.0]])),
-        _ => Reply::Cancel,
+        Embed(_) => Done(Vectors(vec![vec![1.0]])),
+        _ => Cancel,
     });
     assert_eq!(
         query_error(& q, None). await, AddonError::Cancelled { stage : StageAddons::Similarity
         }
     );
     let q = MockQueue::new(|d, n| match (d, n) {
-        (Data::Embed(_), _) => Reply::Done(Out::Vectors(vec![vec![1.0]])),
-        (_, 1) => Reply::Done(Out::Report(report_of(&[1]))),
-        _ => Reply::Fail("rr"),
+        (Embed(_), _) => Done(Vectors(vec![vec![1.0]])),
+        (_, 1) => Done(Report(report_of(&[1]))),
+        _ => Fail("rr"),
     });
     let policy: Arc<RerankPolicy> = Arc::new(|_: &SimilarityReport| Some(
-        Scoring::Cosine,
+        Cosine,
     ));
     assert_eq!(
         query_error(& q, Some(policy)). await, AddonError::TaskFailed { stage :

@@ -14,20 +14,22 @@ use std::default::Default;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use crate::a::launch_mode::LaunchMode::Direct;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn failing_warm_up_removes_key_and_skips_lane() {
     let warm = Arc::new(CountingWarmUp::default());
-    warm.fail.store(true, Ordering::SeqCst);
+    warm.fail.store(true, SeqCst);
     let s = setup_with(Arc::clone(&warm) as Arc<dyn WarmUp>);
     let lane = RecordingLane::default();
     let key = key_of("op");
-    let err = s.launcher.launch(LaunchMode::Direct, &key, &lane, &vec![]).unwrap_err();
+    let err = s.launcher.launch(Direct, &key, &lane, &vec![]).unwrap_err();
     assert_eq!(err, LaunchError::WarmUp("warm boom".to_string()));
     assert_eq!(lane.count(), 0);
     assert!(! s.launcher.is_warm(& key));
-    warm.fail.store(false, Ordering::SeqCst);
-    let report = s.launcher.launch(LaunchMode::Direct, &key, &lane, &vec![]).unwrap();
+    warm.fail.store(false, SeqCst);
+    let report = s.launcher.launch(Direct, &key, &lane, &vec![]).unwrap();
     assert!(! report.productive);
     assert_eq!(warm.calls.load(Ordering::SeqCst), 2);
     assert_eq!(lane.count(), 1);

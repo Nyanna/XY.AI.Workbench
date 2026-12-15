@@ -20,6 +20,7 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn gpu_writes_from_many_threads_with_separate_lanes() {
@@ -27,7 +28,7 @@ fn gpu_writes_from_many_threads_with_separate_lanes() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let e = e.clone();
-            std::thread::spawn(move || {
+            spawn(move || {
                 for _ in 0..20 {
                     let t = write_embeddings_gpu(
                         &e.register,

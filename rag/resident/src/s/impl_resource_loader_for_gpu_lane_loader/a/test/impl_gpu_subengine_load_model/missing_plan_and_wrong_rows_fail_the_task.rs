@@ -46,6 +46,11 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::sync::Arc;
+use crate::a::operation_kind::OperationKind::IndexWrite;
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
+use std::fs::remove_dir_all;
 
 #[test]
 fn missing_plan_and_wrong_rows_fail_the_task() {
@@ -59,9 +64,9 @@ fn missing_plan_and_wrong_rows_fail_the_task() {
         entries: vec![(first_id, first_meta.encode()), (second_id, second_meta.encode())],
     };
     let data = embed_task(&["a", "b"], Some(request.clone()));
-    let one_row = || ChainInput::Data(StepOutput::Ram(RamData::Floats(vec![0.5; 384])));
-    let (unplanned, unplanned_task) = single_step(&data, TaskId(1), OperationKind::IndexWrite, one_row());
-    let (short, short_task) = single_step(&data, TaskId(2), OperationKind::IndexWrite, one_row());
+    let one_row = || Data(Ram(Floats(vec![0.5; 384])));
+    let (unplanned, unplanned_task) = single_step(&data, TaskId(1), IndexWrite, one_row());
+    let (short, short_task) = single_step(&data, TaskId(2), IndexWrite, one_row());
     let plans = WritePlanRegistry::new();
     plans.insert(TaskId(2), &short_task, request);
     let runner = IndexWriteRunner {
@@ -80,5 +85,5 @@ fn missing_plan_and_wrong_rows_fail_the_task() {
     assert!(store.index().stamps().is_empty());
     assert!(runner.closer.counters.snapshot().ops.is_empty());
     drop(store);
-    let _ = fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

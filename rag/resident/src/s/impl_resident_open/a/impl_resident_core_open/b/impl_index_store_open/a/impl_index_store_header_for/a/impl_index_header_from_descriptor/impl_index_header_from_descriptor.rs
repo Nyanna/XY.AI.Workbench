@@ -25,6 +25,10 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::a::pooling::Pooling::Cls;
+use crate::a::pooling::Pooling::Mean;
+use crate::a::pooling::Pooling::PerToken;
+use crate::b::format_error::FormatError::SchemaIncompatible;
 
 impl IndexHeader {
     pub(crate) fn from_descriptor(
@@ -38,8 +42,8 @@ impl IndexHeader {
             mismatches.push(Mismatch::new(KEY_DIMENSION, EXPECTED_POSITIVE, "0"));
         }
         let pooling = match d.pooling {
-            Pooling::Mean | Pooling::PerToken => Some(d.pooling),
-            Pooling::Cls => {
+            Mean | PerToken => Some(d.pooling),
+            Cls => {
                 mismatches.push(Mismatch::new(KEY_POOLING, EXPECTED_POOLING, "cls"));
                 None
             }
@@ -55,12 +59,12 @@ impl IndexHeader {
                 );
         }
         let Some(pooling) = pooling else {
-            return Err(FormatError::SchemaIncompatible {
+            return Err(SchemaIncompatible {
                 mismatches,
             });
         };
         if !mismatches.is_empty() {
-            return Err(FormatError::SchemaIncompatible {
+            return Err(SchemaIncompatible {
                 mismatches,
             });
         }

@@ -9,6 +9,7 @@ use std::panic::catch_unwind;
 use std::result::Result::Err;
 use std::result::Result;
 use std::sync::Arc;
+use crate::a::load_failure::LoadFailure::Other;
 
 impl KernelRegister {
     pub(crate) fn load_guarded(
@@ -19,7 +20,7 @@ impl KernelRegister {
         catch_unwind(AssertUnwindSafe(|| self.loader.load(image, symbol)))
             .unwrap_or_else(|p| {
                 Err(
-                    LoadFailure::Other(
+                    Other(
                         format!(
                             "loader panicked: {}", panic_payload_text(&* p)
                             .unwrap_or("panic with non-text payload")

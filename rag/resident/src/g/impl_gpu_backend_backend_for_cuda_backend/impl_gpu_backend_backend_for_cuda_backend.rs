@@ -57,6 +57,14 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::a::arena_kind::ArenaKind::ParameterBlock;
+use crate::a::priority::Priority::Normal;
+use cudarc::driver::result::device::get_count;
+use cudarc::driver::result::init;
+use cudarc::driver::result::malloc_host;
+use cudarc::driver::result::malloc_sync;
+use cudarc::driver::sys::CU_MEMHOSTALLOC_PORTABLE;
 
 impl GpuBackendBackend for CudaBackend {
     fn create_stream(
@@ -79,7 +87,7 @@ impl GpuBackendBackend for CudaBackend {
 
     fn devices(&self) -> Result<Vec<GpuDeviceInfo>, String> {
         ensure_driver()?;
-        let count = drv::device::get_count().map_err(textCuda)?;
+        let count = get_count().map_err(textCuda)?;
         (0..count.max(0) as u32)
             .map(|ordinal| Self::describe(ordinal).map(|(info, _)| info))
             .collect()
@@ -109,7 +117,7 @@ impl GpuBackendBackend for CudaBackend {
             let ptr = if len == 0 {
                 None
             } else {
-                let raw = unsafe { drv::malloc_host(len, sys::CU_MEMHOSTALLOC_PORTABLE) }
+                let raw = unsafe { malloc_host(len, CU_MEMHOSTALLOC_PORTABLE) }
                     .map_err(textCuda)?;
                 let ptr = NonNull::new(raw.cast::<u8>()).ok_or("null host allocation")?;
                 unsafe { ptr::write_bytes(ptr.as_ptr(), 0, len) };
@@ -126,7 +134,7 @@ impl GpuBackendBackend for CudaBackend {
         let dev = if len == 0 {
             0
         } else {
-            unsafe { drv::malloc_sync(len) }.map_err(textCuda)?
+            unsafe { malloc_sync(len) }.map_err(textCuda)?
         };
         let region = Arc::new(DeviceRegion {
             state: Arc::clone(&state),
@@ -148,7 +156,7 @@ impl GpuBackendBackend for CudaBackend {
         let ctx = catch_unwind(AssertUnwindSafe(|| CudaContext::new(ordinal as usize)))
             .map_err(|_| "CUDA driver could not be loaded".to_string())?
             .map_err(textCuda)?;
-        let copy = StreamOwnerCuda::create(&ctx, Priority::Normal)?;
+        let copy = StreamOwnerCuda::create(&ctx, Normal)?;
         let root = Arc::new(MappedRoot::create(&ctx)?);
         let state = Arc::new(DeviceState {
             ctx,
@@ -164,7 +172,7 @@ impl GpuBackendBackend for CudaBackend {
     fn root_slot(&self, ordinal: u32) -> Arc<dyn RootSlot> {
         match self.state(ordinal) {
             Ok(state) => Arc::clone(&state.root) as Arc<dyn RootSlot>,
-            Err(_) => Arc::new(crate::a::host_root_slot::HostRootSlot::new()),
+            Err(_) => Arc::new(HostRootSlot::new()),
         }
     }
 
@@ -191,7 +199,7 @@ impl GpuBackendBackend for CudaBackend {
         table: &[u8],
     ) -> Result<u64, String> {
         let state = self.state(ordinal)?;
-        let arena = device_region(&self.regions, ordinal, ArenaKind::ParameterBlock)?;
+        let arena = device_region(&self.regions, ordinal, ParameterBlock)?;
         let half = (arena.len / 2) / TABLE_ALIGN * TABLE_ALIGN;
         if table.len() > half {
             return Err(
@@ -216,10 +224,10 @@ impl GpuBackendBackend for CudaBackend {
         bytes: &[u8],
     ) -> Result<Event, String> {
         let state = self.state(ordinal)?;
-        let arena = device_region(&self.regions, ordinal, ArenaKind::IndexSegments)?;
+        let arena = device_region(&self.regions, ordinal, IndexSegments)?;
         let start = handle.offset().checked_add(offset);
         let end = start.and_then(|s| s.checked_add(bytes.len() as u64));
-        if handle.arena() != ArenaKind::IndexSegments
+        if handle.arena() != IndexSegments
             || offset.checked_add(bytes.len() as u64).is_none_or(|e| e > handle.len())
             || end.is_none_or(|e| e > arena.len as u64)
         {
@@ -233,7 +241,7 @@ impl GpuBackendBackend for CudaBackend {
 const TABLE_ALIGN: usize = 256;
 
 fn ensure_driver() -> Result<(), String> {
-    match catch_unwind(AssertUnwindSafe(drv::init)) {
+    match catch_unwind(AssertUnwindSafe(init)) {
         Ok(Ok(())) => Ok(()),
         Ok(Err(e)) => Err(textCuda(e)),
         Err(_) => Err("CUDA driver could not be loaded".to_string()),

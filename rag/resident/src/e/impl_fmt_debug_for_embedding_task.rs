@@ -4,9 +4,12 @@ use crate::d::embedding_task::EmbeddingTask;
 use crate::a::extensions::Extensions;
 use crate::a::model_id::ModelId;
 use std::fmt;
+use std::fmt::Debug;
+use std::fmt::Formatter;
+use std::fmt::Result;
 
-impl fmt::Debug for EmbeddingTask {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Debug for EmbeddingTask {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         f.debug_struct("EmbeddingTask")
             .field("input", &self.input)
             .field("model", &self.model)

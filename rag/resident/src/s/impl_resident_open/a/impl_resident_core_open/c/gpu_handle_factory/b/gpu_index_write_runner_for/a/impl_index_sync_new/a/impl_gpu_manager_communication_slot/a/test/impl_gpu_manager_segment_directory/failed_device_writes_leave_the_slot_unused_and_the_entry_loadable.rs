@@ -19,6 +19,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use std::iter::Iterator;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn failed_device_writes_leave_the_slot_unused_and_the_entry_loadable() {
@@ -26,7 +27,7 @@ fn failed_device_writes_leave_the_slot_unused_and_the_entry_loadable() {
     for id in 1..=3 {
         f.put(id, 2, id as f32);
     }
-    f.services.fail_visible.store(true, Ordering::SeqCst);
+    f.services.fail_visible.store(true, SeqCst);
     let report = f.manager.ensure(&allEnsure(3)).unwrap();
     assert!(report.loaded.is_empty());
     assert_eq!(report.failed.len(), 3);
@@ -35,7 +36,7 @@ fn failed_device_writes_leave_the_slot_unused_and_the_entry_loadable() {
     );
     assert_eq!(report.segments_created, 0);
     assert!(f.queue.is_empty());
-    f.services.fail_visible.store(false, Ordering::SeqCst);
+    f.services.fail_visible.store(false, SeqCst);
     let report = f.manager.ensure(&allEnsure(3)).unwrap();
     assert_eq!(idsEnsure(& report.loaded), vec![1, 2, 3]);
     assert_eq!(report.segments_created, 1);

@@ -10,6 +10,7 @@ use crate::a::lock::lock;
 use std::result::Result;
 use std::string::ToString;
 use std::time::Instant;
+use crate::d::kernel::Kernel::Cpu;
 
 impl KernelProvider for CpuKernelRegister {
     fn is_resident(&self, name: &str, dtype: DType) -> bool {
@@ -22,6 +23,6 @@ impl KernelProvider for CpuKernelRegister {
         dtype: DType,
         _variant: Variant,
     ) -> Result<Kernel, KernelError> {
-        self.request_at(name, dtype, Instant::now()).map(Kernel::Cpu)
+        self.request_at(name, dtype, Instant::now()).map(Cpu)
     }
 }

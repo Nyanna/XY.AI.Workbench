@@ -3,10 +3,11 @@ use crate::a::segment_id::SegmentId;
 use crate::a::sync_error_manifest::SyncErrorManifest;
 use std::convert::Into;
 use std::string::ToString;
+use crate::b::manifest_error::ManifestError::StaleGeneration;
 
 #[test]
 fn display_textsManifest() {
-    let e = ManifestError::StaleGeneration {
+    let e = StaleGeneration {
         current: 3,
         got: 2,
     };

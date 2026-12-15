@@ -11,6 +11,8 @@ use std::result::Result::Err;
 use std::result::Result;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
+use crate::a::index_op_error::IndexOpError::ArenaExhausted;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn second_exhaustion_is_returned_without_a_third_attempt() {
@@ -21,8 +23,8 @@ fn second_exhaustion_is_returned_without_a_third_attempt() {
     let out: Result<(), _> = r
         .ops
         .load(|_, _| {
-            calls.fetch_add(1, Ordering::SeqCst);
-            Err(IndexOpError::ArenaExhausted {
+            calls.fetch_add(1, SeqCst);
+            Err(ArenaExhausted {
                 requested: 1 << 20,
                 available: 0,
             })

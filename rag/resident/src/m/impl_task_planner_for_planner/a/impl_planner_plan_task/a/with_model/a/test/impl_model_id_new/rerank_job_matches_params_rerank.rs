@@ -10,12 +10,13 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use crate::i::text_query_fn::b::rerank_job::rerank_job;
 use std::clone::Clone;
 use std::iter::Iterator;
+use crate::a::scoring::Scoring::NegEuclidean;
 
 #[test]
 fn rerank_job_matches_params_rerank() {
     let report = report_of(&[5, 2, 9, 2]);
     let before = report.clone();
-    let job = rerank_job(vec![vec![0.5, 0.5]], &report, Scoring::NegEuclidean);
+    let job = rerank_job(vec![vec![0.5, 0.5]], &report, NegEuclidean);
     assert_eq!(report, before);
     assert_eq!(job.queries, vec![vec![0.5, 0.5]]);
     let output = SimilarityOutput {

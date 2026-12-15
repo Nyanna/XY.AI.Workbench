@@ -1,3 +1,4 @@
 use crate::c::capability_error::CapabilityError;
+use std::error::Error;
 
-impl std::error::Error for CapabilityError {}
+impl Error for CapabilityError {}

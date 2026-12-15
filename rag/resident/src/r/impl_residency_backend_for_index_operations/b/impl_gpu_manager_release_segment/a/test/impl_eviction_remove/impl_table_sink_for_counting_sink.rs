@@ -8,6 +8,7 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl TableSink for CountingSink {
     fn write_visible(
@@ -15,7 +16,7 @@ impl TableSink for CountingSink {
         _region: &RegionHandle,
         _bytes: &[u8],
     ) -> Result<(), String> {
-        if self.remaining.fetch_sub(1, Ordering::SeqCst) <= 0 {
+        if self.remaining.fetch_sub(1, SeqCst) <= 0 {
             return Err(SINK_ERROR.to_string());
         }
         Ok(())

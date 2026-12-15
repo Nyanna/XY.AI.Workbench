@@ -17,6 +17,11 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use crate::a::change_kind::ChangeKind::Added;
+use crate::a::change_kind::ChangeKind::Changed;
+use crossbeam::channel::TrySendError::Disconnected;
+use crossbeam::channel::TrySendError::Full;
+use std::sync::atomic::Ordering::Relaxed;
 
 impl ManifestStore {
     pub(crate) fn notify(&self, prev: &ManifestInner, next: &ManifestInner) {
@@ -32,10 +37,10 @@ impl ManifestStore {
             for ev in &events {
                 match slot.tx.try_send(*ev) {
                     Ok(()) => {}
-                    Err(TrySendError::Full(_)) => {
-                        slot.dropped.fetch_add(1, Ordering::Relaxed);
+                    Err(Full(_)) => {
+                        slot.dropped.fetch_add(1, Relaxed);
                     }
-                    Err(TrySendError::Disconnected(_)) => return false,
+                    Err(Disconnected(_)) => return false,
                 }
             }
             true
@@ -53,8 +58,8 @@ pub(crate) fn change_events(prev: &ManifestInner, next: &ManifestInner) -> Vec<C
         .iter()
         .filter_map(|s| {
             let kind = match before.get(&s.id()) {
-                None => ChangeKind::Added,
-                Some(g) if *g != s.generation() => ChangeKind::Changed,
+                None => Added,
+                Some(g) if *g != s.generation() => Changed,
                 Some(_) => return None,
             };
             Some(ChangeEvent {

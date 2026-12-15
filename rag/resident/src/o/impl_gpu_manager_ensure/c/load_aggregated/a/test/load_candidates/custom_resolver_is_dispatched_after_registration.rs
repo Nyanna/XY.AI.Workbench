@@ -12,12 +12,13 @@ use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::t
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::ids::ids;
 use std::option::Option::None;
 use std::sync::Arc;
+use crate::a::access_method::AccessMethod::Range;
 
 #[test]
 fn custom_resolver_is_dispatched_after_registration() {
     let mut registry = ScopeResolverRegistry::new();
     registry.register(Arc::new(ClaimsKind(ScopeKind::Subtree))).unwrap();
-    let index = FakeIndexScope::new(&[AccessMethod::Range]);
+    let index = FakeIndexScope::new(&[Range]);
     let out = registry.resolve(&Scope::Subtree { root: 1 }, &ctx(&index, None)).unwrap();
     assert_eq!(ids(& out), vec![42]);
 }

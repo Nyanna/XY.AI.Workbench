@@ -15,10 +15,11 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_bu
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::entry_lane::entryLane;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
+use crate::a::batch_limit::BatchLimit::Tasks;
 
 #[test]
 fn seed_without_payload_runs_nothing() {
-    let fx = cpu_fx(BatchLimit::Tasks(4));
+    let fx = cpu_fx(Tasks(4));
     let t = entryLane(&fx.own, 1, Some("a"), &[]);
     let mut claim = fx.own.take().unwrap();
     assert!(claim.take_payload().is_some());

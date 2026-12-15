@@ -10,6 +10,7 @@ use std::result::Result;
 use std::string::String;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl FusedIo for MockIo {
     fn alloc_scores(&self, bytes: u64) -> Result<RegionHandle, String> {
@@ -35,7 +36,7 @@ impl FusedIo for MockIo {
         _dim: usize,
         _p: DType,
     ) -> Result<RegionHandle, String> {
-        self.uploads.fetch_add(1, Ordering::SeqCst);
+        self.uploads.fetch_add(1, SeqCst);
         if self.fail_upload {
             return Err("upload failed".into());
         }

@@ -8,6 +8,8 @@ use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
 use std::thread;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_attach_single_winner() {
@@ -16,9 +18,9 @@ fn concurrent_attach_single_winner() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let (m, wins) = (Arc::clone(&m), Arc::clone(&wins));
-            thread::spawn(move || {
+            spawn(move || {
                 if m.attach(FakeIndexManager::arc(1)) {
-                    wins.fetch_add(1, Ordering::SeqCst);
+                    wins.fetch_add(1, SeqCst);
                 }
             })
         })

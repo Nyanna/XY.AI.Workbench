@@ -58,6 +58,10 @@ use std::fs;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
+use crate::a::arena_kind::ArenaKind::Workspace;
+use crate::f::step_output::StepOutput::Device;
+use crate::g::chain_input::ChainInput::Data;
+use std::fs::remove_dir_all;
 
 #[test]
 fn discard_releases_slots_and_input_without_publishing() {
@@ -65,7 +69,7 @@ fn discard_releases_slots_and_input_without_publishing() {
     let (id, meta) = chunk_meta_for(6);
     let input = rig.device_rows(&basis_vector(384, 1));
     let (step, task) = rig.write_step(TaskId(5), &[(id, meta)],
-        ChainInput::Data(StepOutput::Device(input.clone())));
+        Data(Device(input.clone())));
     let context = step.step.context().clone();
     let (_backend, mut lane) = gpu_laneGpuLane();
     let mut batch = exec_batch(vec![step], None);
@@ -83,8 +87,8 @@ fn discard_releases_slots_and_input_without_publishing() {
     assert!(lock(&rig.runner.memory.gpu.inner.state).in_flight.is_empty());
     assert!(lock(&rig.runner.pending).is_empty());
     assert!(lock(&rig.plans.plans).is_empty());
-    let allocator = rig.workspace.allocators.allocator(ArenaKind::Workspace).unwrap();
+    let allocator = rig.workspace.allocators.allocator(Workspace).unwrap();
     assert!(!allocator.bookkeeping.is_live(&input.handle));
     assert!(rig.runner.closer.counters.snapshot().ops.is_empty());
-    let _ = fs::remove_dir_all(&rig.dir);
+    let _ = remove_dir_all(&rig.dir);
 }

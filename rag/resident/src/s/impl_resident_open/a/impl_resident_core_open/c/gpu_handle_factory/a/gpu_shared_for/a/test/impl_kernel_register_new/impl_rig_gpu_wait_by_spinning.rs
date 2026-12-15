@@ -7,6 +7,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use std::cmp::PartialOrd;
 use std::option::Option::Some;
 use std::time::Instant;
+use std::hint::spin_loop;
 
 impl<const DIM: usize> RigGpu<DIM> {
     pub(crate) fn wait_by_spinning(&mut self) {
@@ -18,7 +19,7 @@ impl<const DIM: usize> RigGpu<DIM> {
                     return;
                 }
                 assert!(start.elapsed() < SPIN_LIMIT, "doorbell did not advance");
-                std::hint::spin_loop();
+                spin_loop();
             }
         }
 }

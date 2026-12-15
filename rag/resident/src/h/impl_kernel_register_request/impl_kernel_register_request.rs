@@ -11,6 +11,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
+use crate::a::kernel_error::KernelError::Unavailable;
 
 impl KernelRegister {
     pub(crate) fn request(
@@ -21,7 +22,7 @@ impl KernelRegister {
     ) -> Result<Kernel, KernelError> {
         let arch = self
             .target_arch()
-            .ok_or_else(|| KernelError::Unavailable(
+            .ok_or_else(|| Unavailable(
                 "no compute capability available".to_string(),
             ));
         match arch {

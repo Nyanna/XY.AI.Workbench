@@ -19,6 +19,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
+use std::mem::take;
 
 impl NormCache {
     /// Squared norm of the vector behind each ring entry, in ring order. A norm is taken from the
@@ -30,7 +31,7 @@ impl NormCache {
         dtype: DType,
         ring: &[RingEntry],
     ) -> Result<Vec<f32>, String> {
-        let mut known = std::mem::take(&mut *lock(&self.norms));
+        let mut known = take(&mut *lock(&self.norms));
         let mut kept = HashMap::with_capacity(ring.len());
         let mut norms = Vec::with_capacity(ring.len());
         for item in ring {

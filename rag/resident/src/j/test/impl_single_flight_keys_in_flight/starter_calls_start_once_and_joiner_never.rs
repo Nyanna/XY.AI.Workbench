@@ -15,6 +15,7 @@ use std::result::Result::Ok;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn starter_calls_start_once_and_joiner_never() {
@@ -25,7 +26,7 @@ fn starter_calls_start_once_and_joiner_never() {
         .join_or_start(
             key(),
             |c| {
-                starts.fetch_add(1, Ordering::SeqCst);
+                starts.fetch_add(1, SeqCst);
                 *slot.lock().unwrap() = Some(c);
             },
         );
@@ -33,7 +34,7 @@ fn starter_calls_start_once_and_joiner_never() {
         .join_or_start(
             key(),
             |_| {
-                starts.fetch_add(1, Ordering::SeqCst);
+                starts.fetch_add(1, SeqCst);
             },
         );
     assert_eq!(a.role(), FlightRole::Starter);

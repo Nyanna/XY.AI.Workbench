@@ -7,6 +7,7 @@ use std::cmp::PartialEq;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::vec::Vec;
+use crate::a::slot_state::SlotState::InFlight;
 
 impl StagingRing {
     pub(crate) fn in_flight_slots(&self) -> Vec<SlotId> {
@@ -16,7 +17,7 @@ impl StagingRing {
             .slots
             .iter()
             .enumerate()
-            .filter(|(_, s)| s.state == SlotState::InFlight)
+            .filter(|(_, s)| s.state == InFlight)
             .map(|(i, s)| (s.seq, i))
             .collect();
         v.sort();

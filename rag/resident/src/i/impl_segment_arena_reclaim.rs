@@ -12,11 +12,12 @@ use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::vec::Vec;
+use std::mem::take;
 
 impl<A: Borrow<Allocator>> SegmentArena<A> {
     pub(crate) fn reclaim(&self, min_reader_epoch: Epoch) -> usize {
         let mut st = self.lock();
-        let (due, kept): (Vec<_>, Vec<_>) = std::mem::take(&mut st.deferred)
+        let (due, kept): (Vec<_>, Vec<_>) = take(&mut st.deferred)
             .into_iter()
             .partition(|d| d.epoch <= min_reader_epoch);
         st.deferred = kept;

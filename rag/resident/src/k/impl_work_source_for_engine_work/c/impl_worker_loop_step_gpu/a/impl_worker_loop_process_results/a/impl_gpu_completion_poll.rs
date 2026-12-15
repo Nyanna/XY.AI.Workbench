@@ -17,6 +17,10 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use crate::a::taken_via::TakenVia::Callback;
+use crate::a::taken_via::TakenVia::EventQuery;
+use std::sync::atomic::Ordering::AcqRel;
+use std::sync::atomic::Ordering::Acquire;
 
 impl GpuCompletion {
     /// Takes all lanes that are finished by callback entry or by event query.
@@ -27,7 +31,7 @@ impl GpuCompletion {
         let mut i = 0;
         while i < entries.len() {
             let entry = &entries[i];
-            let queried = match entry.slot.state.load(Ordering::Acquire) {
+            let queried = match entry.slot.state.load(Acquire) {
                 DONE => Ok(()),
                 PENDINGGpu => {
                     match entry.event.is_complete() {
@@ -44,25 +48,25 @@ impl GpuCompletion {
                     continue;
                 }
             };
-            let previous = entry.slot.state.swap(TAKEN, Ordering::AcqRel);
+            let previous = entry.slot.state.swap(TAKEN, AcqRel);
             if previous == TAKEN {
                 i += 1;
                 continue;
             }
             let entry = entries.remove(i);
             let (via, result) = if previous == DONE {
-                (TakenVia::Callback, Ok(()))
+                (Callback, Ok(()))
             } else {
-                (TakenVia::EventQuery, queried)
+                (EventQuery, queried)
             };
             match &result {
                 Err(e) => {
-                    log::warn!(
+                    warn!(
                         "gpu completion: event query failed (tag {}): {}", entry.tag, e
                     )
                 }
-                Ok(()) if via == TakenVia::EventQuery => {
-                    log::debug!("gpu completion: tag {} found by event query", entry.tag)
+                Ok(()) if via == EventQuery => {
+                    debug!("gpu completion: tag {} found by event query", entry.tag)
                 }
                 Ok(()) => {}
             }

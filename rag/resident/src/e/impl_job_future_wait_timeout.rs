@@ -14,6 +14,9 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::time::Duration;
 use std::time::Instant;
+use crate::b::slot_background::SlotBackground::Ready;
+use crate::b::slot_background::SlotBackground::Taken;
+use std::mem::replace;
 
 impl<T: Send + 'static> JobFuture<T> {
     pub(crate) fn wait_timeout(self, timeout: Duration) -> Result<Result<T, JobError>, Self> {
@@ -21,8 +24,8 @@ impl<T: Send + 'static> JobFuture<T> {
         {
             let mut slot = lock(&self.shared.slot);
             loop {
-                match std::mem::replace(&mut *slot, SlotBackground::Taken) {
-                    SlotBackground::Ready(r) => return Ok(r),
+                match replace(&mut *slot, Taken) {
+                    Ready(r) => return Ok(r),
                     other => *slot = other,
                 }
                 let remaining = match deadline {

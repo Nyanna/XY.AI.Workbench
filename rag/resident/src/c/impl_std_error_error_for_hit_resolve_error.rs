@@ -1,3 +1,4 @@
 use crate::b::hit_resolve_error::HitResolveError;
+use std::error::Error;
 
-impl std::error::Error for HitResolveError {}
+impl Error for HitResolveError {}

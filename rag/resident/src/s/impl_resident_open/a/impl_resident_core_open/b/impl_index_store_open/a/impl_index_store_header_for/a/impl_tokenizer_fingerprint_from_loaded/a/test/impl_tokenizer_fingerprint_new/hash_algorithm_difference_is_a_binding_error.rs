@@ -10,11 +10,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::rows::rows;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::write_file_parquet::write_fileParquet;
 use std::sync::Arc;
+use crate::a::hash_algorithm_enum::HashAlgorithm::Fast128;
 
 #[test]
 fn hash_algorithm_difference_is_a_binding_error() {
     let mut expected = headerParquet(0);
-    expected.hash_algorithm = HashAlgorithm::Fast128;
+    expected.hash_algorithm = Fast128;
     let d = ParquetDecoder::new(expected, Arc::new(checksum_of));
     let bytes = write_fileParquet(2, &rows(2), 4);
     assert!(d.read_info(& bytes).unwrap_err().contains(KEY_HASH_ALGORITHM));

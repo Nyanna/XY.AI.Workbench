@@ -8,6 +8,7 @@ use crate::g::staging_ring::StagingRing;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::a::slot_state::SlotState::InFlight;
 
 impl StagingRing {
     pub(crate) fn begin_transfer(
@@ -18,7 +19,7 @@ impl StagingRing {
         let mut guard = self.lock();
         let seq = guard.next_seq;
         let s = guard.occupied_mut(slot)?;
-        s.state = SlotState::InFlight;
+        s.state = InFlight;
         s.event = Some(event);
         s.seq = seq;
         guard.next_seq += 1;

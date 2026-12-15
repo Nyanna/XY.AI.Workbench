@@ -22,6 +22,8 @@ use std::marker::Sync;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::vec::Vec;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::batch_limit::BatchLimit::Tokens;
 
 impl<M, P> BatchSource<'_, M, P>
 where
@@ -47,7 +49,7 @@ where
         }
         let entries = if first_row == 0 { payloads.len() } else { first_row };
         let batches = match self.limit {
-            BatchLimit::Tokens { token_budget, max_seq_len, pad_token_id } => {
+            Tokens { token_budget, max_seq_len, pad_token_id } => {
                 let sequences: Vec<Vec<u32>> = payloads
                     .iter()
                     .flat_map(|p| p.sequences().iter().cloned())
@@ -65,7 +67,7 @@ where
                         }),
                 )
             }
-            BatchLimit::Tasks(_) => None,
+            Tasks(_) => None,
         };
         Formed {
             batch: ExecBatch {

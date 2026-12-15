@@ -43,6 +43,19 @@ use std::string::ToString;
 use std::time::Duration;
 use std::time::Instant;
 use std::vec::Vec;
+use crate::a::calibration_error::CalibrationError::Capability;
+use crate::a::calibration_error::CalibrationError::InvalidName;
+use crate::a::calibration_error::CalibrationError::Model;
+use crate::a::calibration_error::CalibrationError::TargetMismatch;
+use crate::a::model_config_error::ModelConfigError::Incompatible;
+use crate::a::stage_calibration::StageCalibration::Axis;
+use crate::a::stage_calibration::StageCalibration::Full;
+use crate::a::stage_calibration::StageCalibration::Verification;
+use crate::b::outcome::Outcome::Discarded;
+use crate::b::outcome::Outcome::Dominated;
+use crate::b::outcome::Outcome::Measured;
+use crate::b::outcome::Outcome::Skipped;
+use std::iter::once;
 
 pub(crate) fn run_calibration(
     target: TargetCalibration,
@@ -54,14 +67,14 @@ pub(crate) fn run_calibration(
     let start = Instant::now();
     let mut cfg = config.clone();
     cfg.min_repeats = cfg.min_repeats.max(3);
-    if let Err(ModelConfigError::Incompatible { reason }) = model.validate() {
-        return Err(CalibrationError::Model(reason));
+    if let Err(Incompatible { reason }) = model.validate() {
+        return Err(Model(reason));
     }
     if target.model_id != model.model_id {
-        return Err(CalibrationError::TargetMismatch);
+        return Err(TargetMismatch);
     }
     if capabilities.is_empty() {
-        return Err(CalibrationError::Capability);
+        return Err(Capability);
     }
     let all_axes: Vec<(AxisCapability, Vec<ValueCapability>)> = capabilities
         .axes()
@@ -73,11 +86,11 @@ pub(crate) fn run_calibration(
         })
         .collect();
     for (axis, values) in &all_axes {
-        for name in std::iter::once(axis.as_str())
+        for name in once(axis.as_str())
             .chain(values.iter().map(|v| v.as_str()))
         {
             check_name(name)
-                .map_err(|_| CalibrationError::InvalidName(name.to_string()))?;
+                .map_err(|_| InvalidName(name.to_string()))?;
         }
     }
     let product_size = all_axes
@@ -95,7 +108,7 @@ pub(crate) fn run_calibration(
     };
     if cfg.full_product {
         let all = product(&all_axes);
-        runner.measure_group(&all, StageCalibration::Full)?;
+        runner.measure_group(&all, Full)?;
     } else {
         let (sep, core): (Vec<_>, Vec<_>) = all_axes
             .iter()
@@ -119,10 +132,10 @@ pub(crate) fn run_calibration(
                 }
             }
             if runner.out_of_budget() {
-                runner.measure_group(&group, StageCalibration::Axis)?;
+                runner.measure_group(&group, Axis)?;
                 continue;
             }
-            let outcomes = runner.measure_group(&group, StageCalibration::Axis)?;
+            let outcomes = runner.measure_group(&group, Axis)?;
             let mut winners: Vec<(AxisCapability, Vec<ValueCapability>)> = Vec::new();
             let mut missing = false;
             for (a, vals) in &sep {
@@ -134,7 +147,7 @@ pub(crate) fn run_calibration(
                         let mut c = base.clone();
                         putCalibration(&mut c, a, v);
                         if let Some(pos) = group.iter().position(|g| *g == c) {
-                            if let Outcome::Measured { time, deviation, .. } = &outcomes[pos]
+                            if let Measured { time, deviation, .. } = &outcomes[pos]
                             {
                                 points.push((v.clone(), *time, *deviation));
                             }
@@ -178,14 +191,14 @@ pub(crate) fn run_calibration(
             }
         }
         if !candidates.is_empty() {
-            runner.measure_group(&candidates, StageCalibration::Verification)?;
+            runner.measure_group(&candidates, Verification)?;
         }
     }
     let (front, candidate_count) = build_front(&runner.entries, &mut runner.log);
     let mut counters = runner.counters.clone();
     for e in &runner.entries {
         match &e.outcome {
-            Outcome::Measured { stable, .. } => {
+            Measured { stable, .. } => {
                 counters.measured += 1;
                 if *stable {
                     counters.stable += 1;
@@ -193,9 +206,9 @@ pub(crate) fn run_calibration(
                     counters.unstable += 1;
                 }
             }
-            Outcome::Dominated => counters.dominated += 1,
-            Outcome::Discarded(_) => counters.discarded += 1,
-            Outcome::Skipped(_) => counters.skipped += 1,
+            Dominated => counters.dominated += 1,
+            Discarded(_) => counters.discarded += 1,
+            Skipped(_) => counters.skipped += 1,
         }
     }
     let exhausted = runner.out_of_budget();
@@ -223,11 +236,11 @@ pub(crate) fn build_front(
     let mut points: Vec<FrontPoint> = Vec::new();
     let mut count = 0usize;
     for e in entries {
-        if e.stage == StageCalibration::Axis {
+        if e.stage == Axis {
             continue;
         }
         count += 1;
-        if let Outcome::Measured { time, deviation, .. } = &e.outcome {
+        if let Measured { time, deviation, .. } = &e.outcome {
             points
                 .push(FrontPoint {
                     combination: e.combination.clone(),

@@ -11,6 +11,7 @@ use crate::i::subengine_core::SubengineCore;
 use crate::b::subengine_error::SubengineError;
 use std::result::Result::Err;
 use std::result::Result;
+use crate::b::subengine_error::SubengineError::NoPath;
 
 impl SubengineCore {
     /// Asks the sub-engine's own policy; nobody else chooses a path.
@@ -18,7 +19,7 @@ impl SubengineCore {
         &self,
         req: &ResourceRequirements,
     ) -> Result<ComputePath, SubengineError> {
-        let no_path = SubengineError::NoPath {
+        let no_path = NoPath {
             kind: req.kind(),
         };
         if !req.environment().accepts(self.cfg.device.kind()) {

@@ -9,11 +9,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::fingerprint_index::fingerprintIndex;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::incompatible_index::incompatibleIndex;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::keys::keys;
+use crate::a::pooling::Pooling::Cls;
 
 #[test]
 fn from_descriptor_rejects_cls_pooling() {
     let mut d = descriptorIndex();
-    d.pooling = Pooling::Cls;
+    d.pooling = Cls;
     let m = incompatibleIndex(IndexHeader::from_descriptor(&d, "r", fingerprintIndex(), ""));
     assert_eq!(keys(& m), [KEY_POOLING]);
 }

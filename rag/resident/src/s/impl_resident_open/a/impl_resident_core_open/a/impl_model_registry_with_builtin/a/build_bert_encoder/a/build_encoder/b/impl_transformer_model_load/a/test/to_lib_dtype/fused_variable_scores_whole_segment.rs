@@ -20,6 +20,7 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::result::Result::Ok;
 use std::vec::Vec;
+use crate::a::launch_outcome::LaunchOutcome::Hits;
 
 #[test]
 fn fused_variable_scores_whole_segment() {
@@ -27,7 +28,7 @@ fn fused_variable_scores_whole_segment() {
     let (q0, q1, _) = queries();
     let qs: Vec<&[f32]> = vec![& q0, & q1];
     let io = MockIo::new(flat(&f.score_matrix(0..4, &qs)));
-    let (op, specs) = fused(Ok(LaunchOutcome::Hits { hits: 0 }), &io, None);
+    let (op, specs) = fused(Ok(Hits { hits: 0 }), &io, None);
     let got = op.top_k(&f.req(f.variable(), 1..4, &qs, 5)).unwrap();
     assert_hits(&got, &f.expected(1..4, &qs, 5));
     assert_eq!(specs.lock().unwrap() [0].segments[0], f.variable());

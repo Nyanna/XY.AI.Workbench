@@ -5,6 +5,7 @@ use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::b::region_error::RegionError::Overflow;
 
 impl RegionHandle {
     /// Without arena context; only checks `offset + len`.
@@ -14,7 +15,7 @@ impl RegionHandle {
         len: u64,
         generation: Generation,
     ) -> Result<RegionHandle, RegionError> {
-        offset.checked_add(len).ok_or(RegionError::Overflow)?;
+        offset.checked_add(len).ok_or(Overflow)?;
         Ok(RegionHandle { arena, offset, len, generation })
     }
 }

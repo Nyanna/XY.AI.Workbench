@@ -22,6 +22,12 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::sync::Arc;
+use crate::d::scope::Scope::All;
+use crate::d::scope::Scope::Centroid;
+use crate::d::scope::Scope::Prefix;
+use crate::d::scope::Scope::Range;
+use crate::d::scope::Scope::Set;
+use crate::d::scope::Scope::Subtree;
 
 #[test]
 fn resolvers_reject_foreign_scopes_regardless_of_index() {
@@ -29,12 +35,12 @@ fn resolvers_reject_foreign_scopes_regardless_of_index() {
     let selector = FakeSelector::new(&[1]);
     let contexts = [ResolveContext::default(), ctx(&index, Some(&selector))];
     let foreign = [
-        Scope::All,
-        Scope::Set(EntrySet::empty()),
-        Scope::Range { start: 0, end: 1 },
-        Scope::Subtree { root: 10 },
-        Scope::Prefix { bytes: vec![1] },
-        Scope::Centroid {
+        All,
+        Set(EntrySet::empty()),
+        Range { start: 0, end: 1 },
+        Subtree { root: 10 },
+        Prefix { bytes: vec![1] },
+        Centroid {
             count: 1,
             radius: None,
         },

@@ -5,10 +5,11 @@ use crate::a::fixed_layout::FixedLayout;
 use crate::a::slot_kernel::SlotKernel;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::d::addr_layout::AddrLayout::Fixed;
 
 #[test]
 fn fixed_lookup() {
-    let l = AddrLayout::Fixed(FixedLayout::new(100, 10, 3).unwrap());
+    let l = Fixed(FixedLayout::new(100, 10, 3).unwrap());
     assert_eq!(l.len(), 3);
     assert_eq!(l.slot_of(Addr(99)), None);
     assert_eq!(l.slot_of(Addr(100)), Some(SlotKernel(0)));

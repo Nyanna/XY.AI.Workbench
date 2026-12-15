@@ -14,6 +14,7 @@ use std::convert::From;
 use std::option::Option::Some;
 use std::option::Option;
 use std::result::Result;
+use crate::a::advice::Advice::WillNeed;
 
 impl IndexResidency {
     /// Reads a single entry; `hint` is the entry's hint range, if known.
@@ -24,7 +25,7 @@ impl IndexResidency {
     ) -> Result<OwnedPayload, ResidencyErrorIndex> {
         let index = self.index()?;
         if let Some(range) = hint {
-            self.inner.hint(range.offset, range.len, Advice::WillNeed);
+            self.inner.hint(range.offset, range.len, WillNeed);
         }
         read_blocking(move || OwnedPayload::from(index.read(id)))
             .await

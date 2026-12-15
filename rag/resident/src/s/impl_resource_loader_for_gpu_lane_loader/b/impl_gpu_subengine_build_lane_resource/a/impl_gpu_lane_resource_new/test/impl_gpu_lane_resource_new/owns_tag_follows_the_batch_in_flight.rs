@@ -15,13 +15,16 @@ use std::clone::Clone;
 use std::ops::Index;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::launch::Launch::Pending;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn owns_tag_follows_the_batch_in_flight() {
-    let (fx, done, _) = gpu_fx(BatchLimit::Tasks(1), TestRunner::new(Launch::Pending));
+    let (fx, done, _) = gpu_fx(Tasks(1), TestRunner::new(Pending));
     entryLane(&fx.own, 1, Some("a"), &[]);
     fx.exec_own();
-    done.store(true, Ordering::SeqCst);
+    done.store(true, SeqCst);
     let mut finished = fx.completion.clone().unwrap().poll();
     let tag = finished[0].tag;
     assert!(fx.res.owns_tag(tag));

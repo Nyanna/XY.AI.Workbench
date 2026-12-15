@@ -3,6 +3,7 @@ use std::iter::Iterator;
 use std::path::Path;
 use std::string::String;
 use std::vec::Vec;
+use std::fs::write;
 
 /// Writes a safetensors file; tensor `i` holds `count` f32 values of `i + 1`.
 pub(crate) fn write_weightsVram(path: &Path, tensors: &[(&str, usize)]) {
@@ -32,5 +33,5 @@ pub(crate) fn write_weightsVram(path: &Path, tensors: &[(&str, usize)]) {
     file.extend_from_slice(&(header.len() as u64).to_le_bytes());
     file.extend_from_slice(header.as_bytes());
     file.extend_from_slice(&data);
-    std::fs::write(path, file).unwrap();
+    write(path, file).unwrap();
 }

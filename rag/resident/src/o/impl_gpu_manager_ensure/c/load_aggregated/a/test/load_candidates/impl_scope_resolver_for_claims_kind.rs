@@ -8,10 +8,11 @@ use crate::a::scope_kind::ScopeKind;
 use crate::g::scope_resolver::ScopeResolver;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::a::access_method::AccessMethod::Range;
 
 impl ScopeResolver for ClaimsKind {
     fn access_method(&self) -> AccessMethod {
-        AccessMethod::Range
+        Range
     }
 
     fn kind(&self) -> ScopeKind {

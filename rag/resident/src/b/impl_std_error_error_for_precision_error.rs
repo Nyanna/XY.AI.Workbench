@@ -1,3 +1,4 @@
 use crate::a::precision_error::PrecisionError;
+use std::error::Error;
 
-impl std::error::Error for PrecisionError {}
+impl Error for PrecisionError {}

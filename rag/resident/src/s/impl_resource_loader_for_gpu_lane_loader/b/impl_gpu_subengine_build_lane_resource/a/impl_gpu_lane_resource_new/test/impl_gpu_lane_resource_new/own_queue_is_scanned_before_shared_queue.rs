@@ -8,10 +8,11 @@ use crate::c::ticket::Ticket;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::cpu_fx::cpu_fx;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::entry_lane::entryLane;
 use std::option::Option::Some;
+use crate::a::batch_limit::BatchLimit::Tasks;
 
 #[test]
 fn own_queue_is_scanned_before_shared_queue() {
-    let fx = cpu_fx(BatchLimit::Tasks(10));
+    let fx = cpu_fx(Tasks(10));
     entryLane(&fx.own, 1, Some("a"), &[]);
     entryLane(&fx.shared, 2, Some("a"), &[]);
     entryLane(&fx.own, 3, Some("a"), &[]);

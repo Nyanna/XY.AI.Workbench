@@ -3,15 +3,18 @@ use crate::a::step_worker::StepWorker;
 use crate::b::work_source::WorkSource;
 use crate::a::lock::lock;
 use std::sync::atomic::Ordering;
+use crate::a::step_worker::StepWorker::Idle;
+use crate::a::step_worker::StepWorker::Worked;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl WorkSource for CountingWorker {
     fn run_once(&self, worker: usize) -> StepWorker {
-        self.calls.fetch_add(1, Ordering::SeqCst);
+        self.calls.fetch_add(1, SeqCst);
         lock(&self.seen).insert(worker);
         let ok = self
             .budget
-            .try_update(Ordering::SeqCst, Ordering::SeqCst, |b| b.checked_sub(1))
+            .try_update(SeqCst, SeqCst, |b| b.checked_sub(1))
             .is_ok();
-        if ok { StepWorker::Worked } else { StepWorker::Idle }
+        if ok { Worked } else { Idle }
     }
 }

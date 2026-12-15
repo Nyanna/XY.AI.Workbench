@@ -7,12 +7,13 @@ use crate::a::lock::lock;
 use std::ops::Deref;
 use std::option::Option::None;
 use std::option::Option;
+use crate::i::phase_vram::PhaseVram::Ready;
 
 impl VramManager {
     /// Region of a reserved arena (clone); `None` before `ensure_arenas`.
     pub(crate) fn arena_region(&self, kind: ArenaKind) -> Option<AccessRegion> {
         match &*lock(&self.phase) {
-            PhaseVram::Ready(r) => r.regions.get(&kind).cloned(),
+            Ready(r) => r.regions.get(&kind).cloned(),
             _ => None,
         }
     }

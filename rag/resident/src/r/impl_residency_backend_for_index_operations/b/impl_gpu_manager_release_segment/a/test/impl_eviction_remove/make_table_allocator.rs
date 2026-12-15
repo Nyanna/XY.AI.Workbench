@@ -10,12 +10,14 @@ use crate::a::device_kind::DeviceKind;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::budget_eviction::budgetEviction;
 use std::default::Default;
 use std::sync::Arc;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::a::device_kind::DeviceKind::Gpu;
 
 pub(crate) fn make_table_allocator(capacity: u64) -> Arc<Allocator> {
     let mut caps = ArenaCapacities::default();
-    caps.set(ArenaKind::IndexSegments, capacity);
+    caps.set(IndexSegments, capacity);
     let set = Arc::new(ArenaSet::new(caps));
-    let arena = set.ensure(ArenaKind::IndexSegments, &budgetEviction()).unwrap();
+    let arena = set.ensure(IndexSegments, &budgetEviction()).unwrap();
     let bookkeeping = Arc::new(Bookkeeping::new(set));
-    Arc::new(Allocator::new(arena, DeviceKind::Gpu, bookkeeping))
+    Arc::new(Allocator::new(arena, Gpu, bookkeeping))
 }

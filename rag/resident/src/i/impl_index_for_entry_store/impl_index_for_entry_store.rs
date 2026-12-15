@@ -33,6 +33,9 @@ use std::result::Result;
 use std::string::ToString;
 use std::vec::Vec;
 use tracing::error;
+use crate::a::meta_source::MetaSource::Keep;
+use crate::b::index_error::IndexError::Backend;
+use crate::c::slot_entry::SlotEntry::Tombstone;
 
 impl Index for EntryStore {
     fn access_methods(&self) -> &[AccessMethod] {
@@ -40,7 +43,7 @@ impl Index for EntryStore {
     }
 
     fn delete(&self, id: EntryId) -> Result<Option<Stamp>, IndexError> {
-        self.remove(id).map_err(|e| IndexError::Backend(e.to_string()))
+        self.remove(id).map_err(|e| Backend(e.to_string()))
     }
 
     fn dtype(&self) -> DType {
@@ -55,7 +58,7 @@ impl Index for EntryStore {
                     meta: live.meta,
                 }
             }
-            Some(SlotEntry::Tombstone) => PayloadIndex::default(),
+            Some(Tombstone) => PayloadIndex::default(),
             None => self.file.as_ref().map(|file| file.read(id)).unwrap_or_default(),
         }
     }
@@ -63,7 +66,7 @@ impl Index for EntryStore {
     fn stamp(&self, id: EntryId) -> Option<Stamp> {
         match self.overlay_lookup(id) {
             Some(SlotEntry::Live(live)) => Some(live.stamp),
-            Some(SlotEntry::Tombstone) => None,
+            Some(Tombstone) => None,
             None => {
                 let file = self.file.as_ref()?;
                 file.stamp(id)
@@ -85,7 +88,7 @@ impl Index for EntryStore {
             .iter()
             .map(|(id, slot)| match slot {
                 SlotEntry::Live(live) => (*id, Some(live.stamp)),
-                SlotEntry::Tombstone => (*id, None),
+                Tombstone => (*id, None),
             })
             .collect();
         merge_stamps(file, overlay)
@@ -104,8 +107,8 @@ impl Index for EntryStore {
             payload.vector.len(), expected,
             "vector length does not match the index dimension"
         );
-        self.upsert_with(id, payload.vector, MetaSource::Keep)
-            .map_err(|e| IndexError::Backend(e.to_string()))
+        self.upsert_with(id, payload.vector, Keep)
+            .map_err(|e| Backend(e.to_string()))
     }
 }
 

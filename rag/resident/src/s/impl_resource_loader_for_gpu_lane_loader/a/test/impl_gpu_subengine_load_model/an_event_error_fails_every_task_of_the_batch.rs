@@ -34,6 +34,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::convert::Into;
 use std::option::Option::Some;
 use std::result::Result::Err;
+use crate::a::device_handle::DeviceHandle::Gpu;
 
 #[test]
 fn an_event_error_fails_every_task_of_the_batch() {
@@ -44,7 +45,7 @@ fn an_event_error_fails_every_task_of_the_batch() {
     let (_backend, mut lane) = gpu_laneGpuLane();
     assert_eq!(runner.run(&mut lane, &mut batch), Launch::Pending);
     lane.record_event().unwrap().wait().unwrap();
-    let failure = EventError { device: DeviceHandle::Gpu(0), cause: "device lost".into() };
+    let failure = EventError { device: Gpu(0), cause: "device lost".into() };
     runner.collect(&mut lane, batch, Err(failure));
     for task in &tasks {
         assert_eq!(

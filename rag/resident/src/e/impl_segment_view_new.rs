@@ -9,6 +9,7 @@ use std::convert::From;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::c::slot_error::SlotError::RegionTooSmall;
 
 impl SegmentView {
     pub(crate) fn new(
@@ -23,7 +24,7 @@ impl SegmentView {
         let needed = u64::from(slot_count) * u64::from(slot_bytes);
         let available = region.len();
         if needed > available {
-            return Err(SlotError::RegionTooSmall {
+            return Err(RegionTooSmall {
                 needed,
                 available,
             });

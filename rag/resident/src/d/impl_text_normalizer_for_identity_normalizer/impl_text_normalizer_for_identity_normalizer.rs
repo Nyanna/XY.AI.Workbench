@@ -4,9 +4,10 @@ use crate::c::text_normalizer::TextNormalizer;
 use std::borrow::Cow;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::borrow::Cow::Borrowed;
 
 impl TextNormalizer for IdentityNormalizer {
     fn normalize<'a>(&self, text: &'a str) -> Result<Cow<'a, str>, NormalizeError> {
-        Ok(Cow::Borrowed(text))
+        Ok(Borrowed(text))
     }
 }

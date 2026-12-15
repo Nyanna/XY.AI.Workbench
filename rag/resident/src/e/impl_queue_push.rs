@@ -24,6 +24,7 @@ use std::sync::atomic::Ordering::Acquire;
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::atomic::Ordering::Release;
 use std::sync::atomic::Ordering::SeqCst;
+use crossbeam::epoch::pin;
 
 impl<M, P, R, E> Queue<M, P, R, E>
 where
@@ -43,7 +44,7 @@ where
         });
         self.pending.fetch_add(1, SeqCst);
         {
-            let guard = &epoch::pin();
+            let guard = &pin();
             let mut new = Owned::new(NodeQueue {
                 item: Some(item.clone()),
                 next: Atomic::null(),

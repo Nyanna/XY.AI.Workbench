@@ -17,16 +17,18 @@ use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;
+use crate::a::embedding_mode::EmbeddingMode::Query;
+use crate::g::task_spec::TaskSpec::Embedding;
 
 #[test]
 fn embedding_unknown_model_id_conversion_is_verbatim() {
     let mut map = ModelDescriptors::new();
     map.insert("org/Model-1".to_string(), descriptorExpander());
-    let spec = TaskSpec::Embedding {
+    let spec = Embedding {
         task: EmbeddingTask::new(
             "hello".to_string(),
             ModelId::new("org/Model-1"),
-            EmbeddingMode::Query,
+            Query,
         ),
         target_index: None,
     };

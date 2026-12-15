@@ -12,30 +12,33 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::sync::PoisonError;
+use crate::i::phase_vram::PhaseVram::Idle;
+use crate::i::phase_vram::PhaseVram::Ready;
+use crate::i::phase_vram::PhaseVram::Reserving;
 
 impl VramManager {
     pub(crate) fn reserved(&self) -> Result<Arc<ReservedVram>, GpuError> {
         let mut phase = lock(&self.phase);
         loop {
             match &*phase {
-                PhaseVram::Ready(r) => return Ok(Arc::clone(r)),
-                PhaseVram::Reserving => {
+                Ready(r) => return Ok(Arc::clone(r)),
+                Reserving => {
                     phase = self
                         .changed
                         .wait(phase)
                         .unwrap_or_else(PoisonError::into_inner);
                 }
-                PhaseVram::Idle => break,
+                Idle => break,
             }
         }
-        *phase = PhaseVram::Reserving;
+        *phase = Reserving;
         drop(phase);
         let mut guard = ReserveGuard {
             owner: self,
             armed: true,
         };
         let reserved = Arc::new(self.reserve_all()?);
-        *lock(&self.phase) = PhaseVram::Ready(Arc::clone(&reserved));
+        *lock(&self.phase) = Ready(Arc::clone(&reserved));
         guard.armed = false;
         self.changed.notify_all();
         Ok(reserved)

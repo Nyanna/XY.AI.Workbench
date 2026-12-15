@@ -4,9 +4,10 @@ use std::convert::Into;
 use std::fs;
 use std::option::Option::Some;
 use std::path::Path;
+use std::fs::metadata;
 
 pub(crate) fn file_chunk(root: &Path, path: &str, start: u64, end: u64) -> ChunkMeta {
-    let stat = fs::metadata(root.join(path)).unwrap();
+    let stat = metadata(root.join(path)).unwrap();
     let (mtime_secs, mtime_nanos) = file_mtime(&stat).unwrap();
     ChunkMeta {
         path: path.into(),

@@ -7,11 +7,12 @@ use crate::e::memory_backend::MemoryBackend;
 use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 use std::clone::Clone;
+use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn access_shares_bytes_with_backend() {
     let b = backendCpu();
-    let r = b.allocate(ArenaKind::Weights, 200, 1).unwrap();
+    let r = b.allocate(Weights, 200, 1).unwrap();
     let acc = b.access(&r).unwrap();
     assert_eq!(acc.len(), r.len() as usize);
     acc.write(8, &[1, 2, 3]).unwrap();

@@ -1,3 +1,4 @@
 use crate::a::addr_layout_error::AddrLayoutError;
+use std::error::Error;
 
-impl std::error::Error for AddrLayoutError {}
+impl Error for AddrLayoutError {}

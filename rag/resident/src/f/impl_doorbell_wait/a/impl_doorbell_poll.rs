@@ -9,17 +9,19 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::atomic::Ordering;
+use crate::c::doorbell_error::DoorbellError::Inconsistent;
+use std::sync::atomic::Ordering::Acquire;
 
 impl Doorbell {
     /// Non-blocking. `Ok(None)` if `completed == acked`.
     pub(crate) fn poll(&mut self) -> Result<Option<Gap<'_>>, DoorbellError> {
-        let completed = self.completed.load(Ordering::Acquire);
-        let acked = self.acked.load(Ordering::Acquire);
+        let completed = self.completed.load(Acquire);
+        let acked = self.acked.load(Acquire);
         if completed == acked {
             return Ok(None);
         }
         if completed < acked {
-            return Err(DoorbellError::Inconsistent {
+            return Err(Inconsistent {
                 completed,
                 acked,
             });

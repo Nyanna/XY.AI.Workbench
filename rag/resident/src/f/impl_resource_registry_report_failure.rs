@@ -14,6 +14,8 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::time::Instant;
+use crate::a::resource_state::ResourceState::Backoff;
+use crate::b::lifecycle_error::LifecycleError::UnknownResource;
 
 impl<H: Send + Sync + 'static> ResourceRegistry<H> {
     /// Start error of an operation on a loaded resource: any state -> Backoff.
@@ -27,10 +29,10 @@ impl<H: Send + Sync + 'static> ResourceRegistry<H> {
     ) -> Result<(), LifecycleError> {
         let resource = self
             .find(key)
-            .ok_or_else(|| LifecycleError::UnknownResource(key.to_string()))?;
+            .ok_or_else(|| UnknownResource(key.to_string()))?;
         let dropped = {
             let mut inner = resource.inner.lock();
-            inner.state = ResourceState::Backoff;
+            inner.state = Backoff;
             inner.backoff_until = Some(deadline(now, self.config.backoff));
             inner.epoch += 1;
             inner.handle.take()

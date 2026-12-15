@@ -29,6 +29,12 @@ use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::e::gpu_manager_error::GpuManagerError::InvalidConfig;
+use crate::e::gpu_manager_error::GpuManagerError::Memory;
+use crate::e::gpu_manager_error::GpuManagerError::SegmentLimit;
+use crate::e::gpu_manager_error::GpuManagerError::Slot;
+use crate::e::gpu_manager_error::GpuManagerError::SlotWrite;
 
 impl InnerState {
     pub(crate) fn build_unpublished(
@@ -36,32 +42,32 @@ impl InnerState {
         segment: Segment,
     ) -> Result<Unpublished, GpuManagerError> {
         let handle = RegionHandle::new(
-                ArenaKind::IndexSegments,
+                IndexSegments,
                 segment.offset,
                 segment.len,
                 segment.region.generation(),
             )
-            .map_err(|e| GpuManagerError::Memory(e.to_string()))?;
+            .map_err(|e| Memory(e.to_string()))?;
         let device_base = self
             .services
             .device_base(&handle)
-            .ok_or_else(|| GpuManagerError::Memory(
+            .ok_or_else(|| Memory(
                 "segment has no device address".into(),
             ))?;
         let slot_count = segment.len / self.slot_bytes;
         if slot_count == 0 {
             return Err(
-                GpuManagerError::InvalidConfig("segment is shorter than one slot".into()),
+                InvalidConfig("segment is shorter than one slot".into()),
             );
         }
         let slot_count = u32::try_from(slot_count)
-            .map_err(|_| GpuManagerError::SegmentLimit)?;
+            .map_err(|_| SegmentLimit)?;
         let first_slot = lock(&self.state).next_first_slot;
         let end = first_slot + u64::from(slot_count);
         let first = u32::try_from(first_slot)
-            .map_err(|_| GpuManagerError::SegmentLimit)?;
+            .map_err(|_| SegmentLimit)?;
         if end > u64::from(u32::MAX) {
-            return Err(GpuManagerError::SegmentLimit);
+            return Err(SegmentLimit);
         }
         let view = SegmentView::new(
                 handle,
@@ -71,9 +77,9 @@ impl InnerState {
                 self.cfg.dtype,
                 handle.generation(),
             )
-            .map_err(GpuManagerError::Slot)?;
+            .map_err(Slot)?;
         let writer = Arc::new(
-            SegmentWriter::new(view, device_base).map_err(GpuManagerError::SlotWrite)?,
+            SegmentWriter::new(view, device_base).map_err(SlotWrite)?,
         );
         lock(&self.state).next_first_slot = end;
         Ok(Unpublished {

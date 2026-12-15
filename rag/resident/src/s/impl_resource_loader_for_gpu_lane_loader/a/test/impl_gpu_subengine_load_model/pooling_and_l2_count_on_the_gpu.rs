@@ -31,6 +31,11 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::ops::Fn;
 use std::option::Option::None;
 use std::result::Result::Ok;
+use crate::a::operation_kind::OperationKind::L2Normalization;
+use crate::a::operation_kind::OperationKind::Pooling;
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
 
 #[test]
 fn pooling_and_l2_count_on_the_gpu() {
@@ -38,9 +43,9 @@ fn pooling_and_l2_count_on_the_gpu() {
     let mut runner = gpu_runner(&sub);
     runner.dimension = 2;
     let data = embed_task(&["a"], None);
-    let rows = || ChainInput::Data(StepOutput::Ram(RamData::Floats(vec![3.0, 4.0, 0.0, 2.0])));
-    let (pooling, pooled) = single_step(&data, TaskId(1), OperationKind::Pooling, rows());
-    let (l2, normalized) = single_step(&data, TaskId(2), OperationKind::L2Normalization, rows());
+    let rows = || Data(Ram(Floats(vec![3.0, 4.0, 0.0, 2.0])));
+    let (pooling, pooled) = single_step(&data, TaskId(1), Pooling, rows());
+    let (l2, normalized) = single_step(&data, TaskId(2), L2Normalization, rows());
     let (_backend, mut lane) = gpu_laneGpuLane();
     assert_eq!(runner.run(&mut lane, &mut exec_batch(vec![pooling], None)), Launch::Finished);
     assert_eq!(runner.run(&mut lane, &mut exec_batch(vec![l2], None)), Launch::Finished);

@@ -11,6 +11,7 @@ use crate::e::load_header::a::impl_index_header_from_kv::impl_index_header_from_
 use crate::e::load_header::a::impl_index_header_from_kv::impl_index_header_from_kv::tests::record_change::recordChange;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::hash_algorithm_enum::HashAlgorithm::Cryptographic;
 
 #[test]
 fn compare_content_results() {
@@ -20,7 +21,7 @@ fn compare_content_results() {
     r.content_hash = Some(5);
     assert_eq!(compare_content(& r, & good, 5), ContentCheck::Unchanged);
     assert_eq!(compare_content(& r, & good, 6), ContentCheck::Changed);
-    let wrong_algo = headerChange(HashAlgorithm::Cryptographic, HASH_VERSION);
+    let wrong_algo = headerChange(Cryptographic, HASH_VERSION);
     assert_eq!(compare_content(& r, & wrong_algo, 5), ContentCheck::NoComparableHash);
     let wrong_version = headerChange(HASH_ALGORITHM, HASH_VERSION + 1);
     assert_eq!(compare_content(& r, & wrong_version, 5), ContentCheck::NoComparableHash);

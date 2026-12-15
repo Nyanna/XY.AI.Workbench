@@ -28,13 +28,14 @@ use std::option::Option::None;
 use std::result::Result::Err;
 use std::string::ToString;
 use std::sync::Arc;
+use crate::a::queue_kind::QueueKind::Gpu;
 
 #[test]
 fn failed_start_keeps_planner_stopped() {
     let log = new_logPlanner();
     let [cpu, gpu, shared] = trioPlanner(&log);
     let broken = Arc::new(
-        MockEngine::new("broken", QueueKind::Gpu, &[], &log).failing_start("no device"),
+        MockEngine::new("broken", Gpu, &[], &log).failing_start("no device"),
     );
     let values = ChainBuilder::new(None);
     let planner = builder(&[cpu.clone(), broken, gpu.clone(), shared], &values).build();

@@ -20,6 +20,7 @@ use std::fs;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::string::String;
+use std::fs::File;
 
 #[test]
 fn writer_properties_are_applied() {
@@ -28,7 +29,7 @@ fn writer_properties_are_applied() {
     let source = MockSource::with(Some(snap.clone()));
     let saver = saver(&dir, source, 4);
     saver.save().unwrap();
-    let reader = SerializedFileReader::new(fs::File::open(saver.path()).unwrap())
+    let reader = SerializedFileReader::new(File::open(saver.path()).unwrap())
         .unwrap();
     let metadata = reader.metadata();
     let expected_kv = headerIndexSave().with_max_stamp(snap.max_stamp).to_kv();

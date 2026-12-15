@@ -6,6 +6,7 @@ use crate::e::lane::Lane;
 use crate::a::launch::Launch;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::noop_runner::NoopRunner;
 use std::result::Result;
+use crate::a::launch::Launch::Pending;
 
 impl BatchRunner<JobSubengine> for NoopRunner {
     fn collect(
@@ -14,11 +15,11 @@ impl BatchRunner<JobSubengine> for NoopRunner {
         _batch: ExecBatch<JobSubengine>,
         _result: Result<
             (),
-            crate::b::event_error::EventError,
+            EventError,
         >,
     ) {}
 
     fn run(&self, _lane: &mut Lane, _batch: &mut ExecBatch<JobSubengine>) -> Launch {
-        Launch::Pending
+        Pending
     }
 }

@@ -14,6 +14,8 @@ use log::warn;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::e::gpu_manager_error::GpuManagerError::Arena;
+use crate::e::readers::Readers::None;
 
 impl InnerState {
     /// Allocates a segment and registers it as unpublished. Nothing stays behind on failure.
@@ -21,15 +23,15 @@ impl InnerState {
         let arena = self.services.arena();
         let segment = arena
             .allocate(self.cfg.segment_bytes)
-            .map_err(GpuManagerError::Arena)?;
+            .map_err(Arena)?;
         match self.build_unpublished(segment) {
             Ok(open) => {
                 lock(&self.state).unpublished.push(open);
                 Ok(())
             }
             Err(e) => {
-                if let Err(release) = arena.release(&segment, Readers::None) {
-                    log::warn!(
+                if let Err(release) = arena.release(&segment, None) {
+                    warn!(
                         "gpu_manager: segment not released after failed setup: {release}"
                     );
                 }

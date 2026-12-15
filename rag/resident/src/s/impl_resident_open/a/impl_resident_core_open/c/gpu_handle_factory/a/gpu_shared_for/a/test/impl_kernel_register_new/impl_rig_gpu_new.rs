@@ -32,6 +32,13 @@ use std::ptr::NonNull;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering;
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::lane_kind::LaneKind::Query;
+use cudarc::driver::result::stream::StreamKind::NonBlocking;
+use cudarc::driver::result::stream::create;
+use std::env::temp_dir;
+use std::fs::create_dir_all;
+use std::fs::remove_dir_all;
 
 impl<const DIM: usize> RigGpu<DIM> {
     pub(crate) fn new(dtype: DType) -> RigGpu<DIM> {
@@ -39,23 +46,23 @@ impl<const DIM: usize> RigGpu<DIM> {
             let ctx = CudaContext::new(0).unwrap();
             ctx.bind_to_thread().unwrap();
             let (major, minor) = ctx.compute_capability().unwrap();
-            let dir = std::env::temp_dir()
+            let dir = temp_dir()
                 .join(
                     format!(
                         "xy_gpu_kernel_launch_{}_{}", std::process::id(), RIG_COUNTER
                         .fetch_add(1, Ordering::SeqCst)
                     ),
                 );
-            let _ = std::fs::remove_dir_all(&dir);
-            std::fs::create_dir_all(&dir).unwrap();
-            let raw = drv::stream::create(drv::stream::StreamKind::NonBlocking).unwrap();
+            let _ = remove_dir_all(&dir);
+            create_dir_all(&dir).unwrap();
+            let raw = create(NonBlocking).unwrap();
             let owner = Arc::new(StreamHandle {
                 ctx: Arc::clone(&ctx),
                 raw,
             });
             let register = Arc::new(
                 KernelRegister::new(
-                    DeviceHandle::Gpu(0),
+                    Gpu(0),
                     Arc::new(NvccCompilerGpu {
                         nvcc,
                         dir: dir.clone(),
@@ -73,7 +80,7 @@ impl<const DIM: usize> RigGpu<DIM> {
                 owner: Arc::clone(&owner),
             });
             let lane = Lane::new(
-                LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
+                LaneConfig::preset(Query, Gpu(0)),
                 Some(Box::new(DriverStream { owner })),
             );
             let cell = Arc::new(MappedCell::new(&ctx));

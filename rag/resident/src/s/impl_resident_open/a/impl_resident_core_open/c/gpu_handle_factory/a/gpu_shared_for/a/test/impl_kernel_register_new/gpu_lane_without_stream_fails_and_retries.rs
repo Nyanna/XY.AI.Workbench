@@ -9,11 +9,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use std::result::Result::Err;
 use std::string::ToString;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn gpu_lane_without_stream_fails_and_retries() {
     let r = gpu_rig();
-    r.factory.stream.store(false, Ordering::SeqCst);
+    r.factory.stream.store(false, SeqCst);
     let err = r.core.activate().unwrap_err();
     assert_eq!(
         err, SubengineError::LaneWithoutStream { kind : LaneKind::Query } .to_string()
@@ -23,7 +24,7 @@ fn gpu_lane_without_stream_fails_and_retries() {
     assert_eq!(
         r.core.with_lane(LaneKind::Query, | _ | ()), Err(SubengineError::NotActive)
     );
-    r.factory.stream.store(true, Ordering::SeqCst);
+    r.factory.stream.store(true, SeqCst);
     r.core.activate().unwrap();
     assert!(r.core.is_active());
     assert!(r.core.with_lane(LaneKind::Query, | l | l.stream().is_some()).unwrap());

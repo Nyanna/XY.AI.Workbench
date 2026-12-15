@@ -15,10 +15,11 @@ use crate::c::slot_error::SlotError;
 use crate::a::slot_states::SlotStates;
 use std::convert::From;
 use std::sync::Arc;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 
 pub(crate) fn entry_atAddress(id: u64, offset: u64, slots: u32) -> EntryAddress {
     let region = RegionHandle::new(
-        ArenaKind::IndexSegments,
+        IndexSegments,
         offset,
         u64::from(slots) * SLOT_BYTESAddress,
         Generation(1),

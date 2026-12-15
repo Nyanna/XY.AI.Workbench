@@ -37,6 +37,14 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
+use crate::a::embedding_mode::EmbeddingMode::Query;
+use crate::a::scoring::Scoring::Cosine;
+use crate::c::resident_task::ResidentTask::Embed;
+use crate::c::resident_task::ResidentTask::Search;
+use crate::d::ram_data::RamData::Floats;
+use crate::d::ram_data::RamData::HitList;
+use crate::f::step_output::StepOutput::Ram;
+use std::fs::remove_dir_all;
 
 #[test]
 fn search_ranks_the_matching_entry_first() {
@@ -55,26 +63,26 @@ fn search_ranks_the_matching_entry_first() {
         .enqueue(embed_task(&passages, Some(request)), TaskParams::default())
         .unwrap();
     assert!(wait_output(ingest).is_ok());
-    let query = ResidentTask::Embed {
+    let query = Embed {
         texts: vec!["which programming language is built for memory safety?".into()],
-        mode: EmbeddingMode::Query,
+        mode: Query,
         model: e5_model(),
         target: None,
     };
     let embedded = wait_output(engine.enqueue(query, TaskParams::default()).unwrap());
-    let Ok(StepOutput::Ram(RamData::Floats(vector))) = embedded else {
+    let Ok(Ram(Floats(vector))) = embedded else {
         panic!("query embedding must succeed: {embedded:?}");
     };
-    let search = ResidentTask::Search {
+    let search = Search {
         query: vector,
         index: IndexId("docs".into()),
         model: e5_model(),
         top_k: 2,
-        scoring: Scoring::Cosine,
+        scoring: Cosine,
         precision: Precision::default(),
     };
     let found = wait_output(engine.enqueue(search, TaskParams::default()).unwrap());
-    let Ok(StepOutput::Ram(RamData::HitList(hits))) = &found else {
+    let Ok(Ram(HitList(hits))) = &found else {
         panic!("search must succeed: {found:?}");
     };
     assert_eq!(hits.len(), 2);
@@ -88,5 +96,5 @@ fn search_ranks_the_matching_entry_first() {
     assert!(engine.shutdown().is_ok());
     drop(engine);
     drop(store);
-    let _ = fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

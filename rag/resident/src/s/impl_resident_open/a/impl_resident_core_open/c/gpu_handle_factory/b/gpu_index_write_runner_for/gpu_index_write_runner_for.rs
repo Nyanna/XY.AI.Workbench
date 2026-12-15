@@ -34,6 +34,7 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Mutex;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 
 /// IndexWrite runner of `store` on `sub`; the index must be attached to `sub`. Registers the
 /// write kernel if needed.
@@ -75,10 +76,10 @@ pub(crate) const SYNC_QUEUE: usize = 4096;
 pub(crate) fn arena_readback_for(sub: &GpuSubengine) -> Result<ArenaReadback, String> {
     let region = sub
         .vram()
-        .arena_region(ArenaKind::IndexSegments)
+        .arena_region(IndexSegments)
         .ok_or_else(|| "the IndexSegments arena is not reserved".to_string())?;
     let origin = RegionHandle {
-        arena: ArenaKind::IndexSegments,
+        arena: IndexSegments,
         offset: 0,
         len: 0,
         generation: Generation(0),

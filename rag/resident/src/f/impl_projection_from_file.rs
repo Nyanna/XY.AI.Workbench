@@ -7,6 +7,7 @@ use std::option::Option::Some;
 use std::path::Path;
 use std::result::Result;
 use std::string::ToString;
+use crate::a::projection_error::ProjectionError::Load;
 
 impl Projection {
     pub(crate) fn from_file(
@@ -16,7 +17,7 @@ impl Projection {
         output_dim: usize,
     ) -> Result<Projection, ProjectionError> {
         let file = WeightFile::open(path)
-            .map_err(|e| ProjectionError::Load {
+            .map_err(|e| Load {
                 path: Some(path.to_path_buf()),
                 reason: e.to_string(),
             })?;

@@ -16,6 +16,7 @@ use std::result::Result::Ok;
 use std::sync::Arc;
 use std::time::Duration;
 use std::vec::Vec;
+use std::thread::sleep;
 
 #[test]
 fn budget_exhaustion_keeps_order() {
@@ -26,7 +27,7 @@ fn budget_exhaustion_keeps_order() {
     sync.submit(
         &l,
         Box::new(move |_| {
-            std::thread::sleep(Duration::from_millis(30));
+            sleep(Duration::from_millis(30));
             slow_log.lock().push(0);
             Ok(())
         }),

@@ -11,11 +11,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_stor
 use std::clone::Clone;
 use std::fs;
 use std::option::Option::Some;
+use std::fs::write;
 
 #[test]
 fn stale_temp_file_is_overwritten() {
     let dir = TempDirIndex::new("stale");
-    fs::write(tmp_of(&dir), vec![0xAB; 100_000]).unwrap();
+    write(tmp_of(&dir), vec![0xAB; 100_000]).unwrap();
     let snap = snapshot([1, 2, 3], 1);
     let source = MockSource::with(Some(snap.clone()));
     let saver = saver(&dir, source, 8);

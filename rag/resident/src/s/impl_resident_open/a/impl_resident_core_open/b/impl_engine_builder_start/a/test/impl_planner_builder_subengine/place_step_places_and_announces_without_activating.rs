@@ -40,6 +40,7 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;
+use crate::a::execution_environment::ExecutionEnvironment::GpuOnly;
 
 #[test]
 fn place_step_places_and_announces_without_activating() {
@@ -52,7 +53,7 @@ fn place_step_places_and_announces_without_activating() {
         m.insert(E5_SMALL_MODEL_ID.to_string(), descriptorPlanner());
         m
     };
-    let chain = crate::j::impl_expander_for_standard_expander::a::expand::expand::expand(
+    let chain = expand(
             &with_model(embedding_specPlanner("m", Some("idx")), E5_SMALL_MODEL_ID),
             &models,
             &CapabilitySet::new(),
@@ -79,7 +80,7 @@ fn place_step_places_and_announces_without_activating() {
     assert_eq!(count(& log, "announce"), 3);
     assert_eq!(count(& log, "activate"), 0);
     let mut gpu_only = chain[1].clone();
-    gpu_only.descriptor.params.requirements.environment = ExecutionEnvironment::GpuOnly;
+    gpu_only.descriptor.params.requirements.environment = GpuOnly;
     assert_eq!(
         planner.place_step(TaskId(1), 0, & gpu_only, None).unwrap().queue, QueueKind::Gpu
     );

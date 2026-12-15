@@ -25,23 +25,35 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::b::result_error_chain::ResultErrorChain::MissingResult;
+use crate::b::result_error_chain::ResultErrorChain::NotMaterialized;
+use crate::c::task_result::TaskResult::Hits;
+use crate::c::task_result::TaskResult::Scores;
+use crate::d::ram_data::RamData::Floats;
+use crate::d::ram_data::RamData::HitList;
+use crate::f::chain_kind::ChainKind::Embedding;
+use crate::f::chain_kind::ChainKind::Inference;
+use crate::f::chain_kind::ChainKind::Similarity;
+use crate::f::step_output::StepOutput::Device;
+use crate::f::step_output::StepOutput::Ram;
+use crate::i::impl_collector_chain_collect::a::collected_result::CollectedResult::Task;
 
 impl CollectorChain {
     /// Takes the stored result (once) and converts it per `ChainKind`.
     pub(crate) fn collect(&self) -> Result<CollectedResult, ResultErrorChain> {
-        let stored = lock_slot(&self.slot).take().ok_or(ResultErrorChain::MissingResult)?;
+        let stored = lock_slot(&self.slot).take().ok_or(MissingResult)?;
         let data = match stored {
-            StepOutput::Ram(data) => data,
-            StepOutput::Device(_) => return Err(ResultErrorChain::NotMaterialized),
+            Ram(data) => data,
+            Device(_) => return Err(NotMaterialized),
         };
         match &self.kind {
-            ChainKind::Embedding(_) => self.collect_embeddings(data),
-            ChainKind::Similarity { params, report, .. } => {
+            Embedding(_) => self.collect_embeddings(data),
+            Similarity { params, report, .. } => {
                 match data {
-                    RamData::HitList(hits) => {
+                    HitList(hits) => {
                         Ok(
-                            CollectedResult::Task(
-                                TaskResult::Hits(
+                            Task(
+                                Hits(
                                     hits
                                         .into_iter()
                                         .map(|(id, score)| HitResult { id, score, stale: false })
@@ -64,10 +76,10 @@ impl CollectorChain {
                     other => Err(self.mismatch(&other)),
                 }
             }
-            ChainKind::Inference { .. } => {
+            Inference { .. } => {
                 match data {
-                    RamData::Floats(scores) => {
-                        Ok(CollectedResult::Task(TaskResult::Scores(scores)))
+                    Floats(scores) => {
+                        Ok(Task(Scores(scores)))
                     }
                     other => Err(self.mismatch(&other)),
                 }

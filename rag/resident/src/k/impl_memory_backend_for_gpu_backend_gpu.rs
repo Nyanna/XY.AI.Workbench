@@ -19,6 +19,8 @@ use log::debug;
 use std::cmp::PartialEq;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::a::arena_kind::ArenaKind::Staging;
+use crate::b::backend_error_memory::BackendErrorMemory::AllocationFailed;
 
 impl MemoryBackend for GpuBackendGpu {
     fn allocate(
@@ -31,14 +33,14 @@ impl MemoryBackend for GpuBackendGpu {
         let allocator = self
             .allocators
             .allocator(arena)
-            .ok_or(BackendErrorMemory::AllocationFailed)?;
+            .ok_or(AllocationFailed)?;
         let region = allocator.allocate(len)?;
         debug_assert_eq!(region.offset() % align, 0);
         Ok(region)
     }
 
     fn available(&self, arena: ArenaKind) -> Result<u64, BackendErrorMemory> {
-        if arena == ArenaKind::Staging || readGpu(&self.blocks[slot_of(arena)]).is_none() {
+        if arena == Staging || readGpu(&self.blocks[slot_of(arena)]).is_none() {
             return Ok(0);
         }
         Ok(self.allocators.allocator(arena).map_or(0, |a| a.available()))

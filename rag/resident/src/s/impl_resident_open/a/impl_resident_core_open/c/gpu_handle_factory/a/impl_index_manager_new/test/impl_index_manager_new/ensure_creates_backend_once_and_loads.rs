@@ -13,13 +13,14 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use std::ops::Deref;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
+use crate::d::scope::Scope::All;
 
 #[test]
 fn ensure_creates_backend_once_and_loads() {
     let (factory, controller) = registered(&["a"]);
-    let first = controller.ensure(&idResidency("a"), &Scope::All).unwrap();
+    let first = controller.ensure(&idResidency("a"), &All).unwrap();
     assert_eq!(first.loaded, 3);
-    let second = controller.ensure(&idResidency("a"), &Scope::All).unwrap();
+    let second = controller.ensure(&idResidency("a"), &All).unwrap();
     assert_eq!(second.loaded, 0);
     assert_eq!(second.already_resident, 3);
     assert_eq!(factory.create_calls.load(Ordering::SeqCst), 1);

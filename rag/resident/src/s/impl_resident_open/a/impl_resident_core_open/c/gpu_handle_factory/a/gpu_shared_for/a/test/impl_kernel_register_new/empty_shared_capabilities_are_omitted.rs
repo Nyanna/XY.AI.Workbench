@@ -11,10 +11,11 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::own_caps::own_caps;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::rig_subengine_fn::rigSubengine;
 use std::cmp::PartialEq;
+use crate::a::device_handle::DeviceHandle::Cpu;
 
 #[test]
 fn empty_shared_capabilities_are_omitted() {
-    let mut cfg = configSubengine("cpu0", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("cpu0", Cpu);
     cfg.shared_capabilities = CapabilitySet::new();
     let r = rigSubengine(cfg);
     assert!(r.core.capabilities() == vec![(QueueKind::Cpu, own_caps())]);

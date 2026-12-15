@@ -18,15 +18,17 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::embedding_mode::EmbeddingMode::Passage;
+use crate::a::pooling::Pooling::Cls;
 
 #[test]
 fn descriptor_values_reach_operation_configs() {
     let mut d = descriptorExpander();
-    d.pooling = Pooling::Cls;
+    d.pooling = Cls;
     d.normalization = Normalization::None;
     d.storage_dtype = DType::F32;
     let ops = expand(
-            &embedding(EmbeddingMode::Passage, None),
+            &embedding(Passage, None),
             &models_with(d),
             &CapabilitySet::new(),
             None,

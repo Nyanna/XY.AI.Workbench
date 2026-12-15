@@ -1,3 +1,4 @@
 use crate::b::expand_error_expander::ExpandErrorExpander;
+use std::error::Error;
 
-impl std::error::Error for ExpandErrorExpander {}
+impl Error for ExpandErrorExpander {}

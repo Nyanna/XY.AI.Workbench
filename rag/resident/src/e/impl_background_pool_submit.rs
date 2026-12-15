@@ -23,6 +23,10 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Condvar;
 use std::sync::Mutex;
+use crate::a::job_error::JobError::Panicked;
+use crate::a::pool_error::PoolError::ShutDown;
+use crate::b::slot_background::SlotBackground::Pending;
+use crate::b::slot_background::SlotBackground::Ready;
 
 impl BackgroundPool {
     pub(crate) fn submit<T, F>(&self, job: F) -> Result<JobFuture<T>, PoolError>
@@ -31,22 +35,22 @@ impl BackgroundPool {
         T: Send + 'static,
     {
         let fshared = Arc::new(FutureShared {
-            slot: Mutex::new(SlotBackground::Pending),
+            slot: Mutex::new(Pending),
             cv: Condvar::new(),
         });
         let producer = Arc::clone(&fshared);
         let boxed: JobBackground = Box::new(move || {
             let result = catch_unwind(AssertUnwindSafe(job))
-                .map_err(|p| JobError::Panicked(
+                .map_err(|p| Panicked(
                     panic_payload_text(&*p).unwrap_or("unknown panic").to_string(),
                 ));
-            *lock(&producer.slot) = SlotBackground::Ready(result);
+            *lock(&producer.slot) = Ready(result);
             producer.cv.notify_all();
         });
         {
             let mut st = lock(&self.shared.state);
             if st.closed {
-                return Err(PoolError::ShutDown);
+                return Err(ShutDown);
             }
             st.jobs.push_back(boxed);
         }

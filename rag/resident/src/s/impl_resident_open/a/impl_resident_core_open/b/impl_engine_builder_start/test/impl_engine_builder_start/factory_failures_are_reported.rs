@@ -20,6 +20,8 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
 use std::sync::Arc;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn factory_failures_are_reported() {
@@ -33,7 +35,7 @@ fn factory_failures_are_reported() {
     );
     let log = new_logEngine();
     let probe = Arc::new(
-        Probe::new("other", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log),
+        Probe::new("other", Cpu, &[Tokenizer], &log),
     );
     let e = start_error(
         baseEngine(&late)

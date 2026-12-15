@@ -8,13 +8,14 @@ use crate::b::region_handle::RegionHandle;
 use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::setup_allocator::setupAllocator;
 use std::clone::Clone;
 use std::sync::Arc;
+use std::thread::spawn;
 
 #[test]
 fn poisoned_lock_is_recoveredAllocator() {
     let (_bk, a, _b) = setupAllocator();
     let a = Arc::new(a);
     let a2 = Arc::clone(&a);
-    let _ = std::thread::spawn(move || {
+    let _ = spawn(move || {
             let _g = a2.pending.lock().unwrap();
             panic!("poison");
         })

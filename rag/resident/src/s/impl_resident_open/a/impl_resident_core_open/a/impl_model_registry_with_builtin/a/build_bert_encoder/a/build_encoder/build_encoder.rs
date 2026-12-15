@@ -28,6 +28,13 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
+use crate::a::pooling::Pooling::Cls;
+use crate::a::pooling::Pooling::Mean;
+use crate::a::pooling::Pooling::PerToken;
+use crate::a::projection_error::ProjectionError::IncompatibleDType;
+use crate::a::projection_error::ProjectionError::IncompatibleShape;
+use crate::a::projection_error::ProjectionError::InputDimMismatch;
+use crate::a::transformer_error::TransformerError::EncodingFailed;
 
 pub(crate) fn build_encoder(
     desc: &ModelDescriptor,
@@ -43,11 +50,11 @@ pub(crate) fn build_encoder(
         })?;
     let multi_vector = desc.multi_vector.is_some();
     let pooling = if multi_vector {
-        Pooling::PerToken
+        PerToken
     } else {
         match desc.pooling {
-            Pooling::Mean | Pooling::PerToken => desc.pooling,
-            Pooling::Cls => {
+            Mean | PerToken => desc.pooling,
+            Cls => {
                 return Err(incompatibleEncoder("Pooling Cls wird nicht unterstützt"));
             }
         }
@@ -163,7 +170,7 @@ pub(crate) fn map_model_error(e: TransformerError) -> EncoderBuildError {
             }
         }
         TransformerError::Load { reason }
-        | TransformerError::EncodingFailed { reason } => {
+        | EncodingFailed { reason } => {
             EncoderBuildError::Load { reason }
         }
     }
@@ -176,15 +183,15 @@ pub(crate) fn map_projection_error(e: ProjectionError) -> EncoderBuildError {
                 name,
             }
         }
-        ProjectionError::IncompatibleShape { tensor, actual, expected } => {
+        IncompatibleShape { tensor, actual, expected } => {
             incompatibleEncoder(
                 format!("Tensor {tensor} hat Shape {actual:?}, erwartet {expected:?}"),
             )
         }
-        ProjectionError::IncompatibleDType { tensor, dtype } => {
+        IncompatibleDType { tensor, dtype } => {
             incompatibleEncoder(format!("Tensor {tensor} hat nicht unterstützten Typ {dtype}"))
         }
-        ProjectionError::InputDimMismatch { expected, actual } => {
+        InputDimMismatch { expected, actual } => {
             incompatibleEncoder(
                 format!("Projection-Eingabedimension {actual} statt {expected}"),
             )

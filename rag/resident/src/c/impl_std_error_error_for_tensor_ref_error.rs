@@ -3,12 +3,15 @@ use crate::b::tensor_ref_error::TensorRefError;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use crate::b::tensor_ref_error::TensorRefError::ExceedsRegion;
+use crate::b::tensor_ref_error::TensorRefError::Layout;
+use std::error::Error;
 
-impl std::error::Error for TensorRefError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+impl Error for TensorRefError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
-            TensorRefError::Layout(e) => Some(e),
-            TensorRefError::ExceedsRegion { .. } => None,
+            Layout(e) => Some(e),
+            ExceedsRegion { .. } => None,
         }
     }
 }

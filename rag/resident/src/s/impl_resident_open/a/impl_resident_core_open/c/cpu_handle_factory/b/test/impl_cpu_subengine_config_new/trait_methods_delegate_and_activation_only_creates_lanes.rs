@@ -23,6 +23,10 @@ use std::ops::Deref;
 use std::ops::Index;
 use std::option::Option::None;
 use std::vec::Vec;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::lane_kind::LaneKind::CopyH2D;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::resource_kind::ResourceKind::Scorer;
 
 #[test]
 fn trait_methods_delegate_and_activation_only_creates_lanes() {
@@ -33,8 +37,8 @@ fn trait_methods_delegate_and_activation_only_creates_lanes() {
     assert!(! sub.core().is_active());
     sub.announce(
         &ResourceRequirements::new(
-            ResourceKind::Scorer,
-            crate::a::execution_environment::ExecutionEnvironment::Any,
+            Scorer,
+            Any,
         ),
     );
     assert_eq!(sub.core().pending_announcements().len(), 1);
@@ -46,7 +50,7 @@ fn trait_methods_delegate_and_activation_only_creates_lanes() {
     assert_eq!(
         registrations.entries_of(QueueKind::Shared, ResourceKind::Scorer).len(), 1
     );
-    let lanes = &registrations.entries_of(QueueKind::Cpu, ResourceKind::Scorer)[0].lanes;
+    let lanes = &registrations.entries_of(Cpu, Scorer)[0].lanes;
     let kinds: Vec<LaneKind> = lanes.iter().map(|(k, _)| *k).collect();
     assert_eq!(
         kinds, vec![LaneKind::Query, LaneKind::Insert, LaneKind::Update,
@@ -54,7 +58,7 @@ fn trait_methods_delegate_and_activation_only_creates_lanes() {
     );
     let ran = sub
         .core()
-        .with_lane(LaneKind::CopyH2D, |lane| lane.stream().is_none())
+        .with_lane(CopyH2D, |lane| lane.stream().is_none())
         .unwrap();
     assert!(ran);
     assert!(! sub.is_loaded(ResourceKind::Encoder, None));

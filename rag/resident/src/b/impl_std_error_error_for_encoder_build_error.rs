@@ -1,3 +1,4 @@
 use crate::a::encoder_build_error::EncoderBuildError;
+use std::error::Error;
 
-impl std::error::Error for EncoderBuildError {}
+impl Error for EncoderBuildError {}

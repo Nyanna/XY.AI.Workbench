@@ -25,6 +25,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
+use crate::b::persist_error::PersistError::Pool;
 
 impl CalibrationStore {
     pub(crate) fn request_calibration(
@@ -51,7 +52,7 @@ impl CalibrationStore {
             });
         match submitted {
             Ok(future) => Ok(Some(future)),
-            Err(e) => Err(PersistError::Pool(e.to_string())),
+            Err(e) => Err(Pool(e.to_string())),
         }
     }
 }
@@ -71,14 +72,14 @@ pub(crate) fn run_jobCalibration(
         });
     match outcome {
         Ok((record, old)) => {
-            log::info!(
+            info!(
                 "calibration replaced subengine={} model_id={} profiles={} new={:?} old={:?}",
                 fp.subengine, fp.model_id, record.profiles.len(), record.fingerprint, old
             );
             Ok(record)
         }
         Err(e) => {
-            log::warn!(
+            warn!(
                 "recalibration failed subengine={} model_id={}: {e}", fp.subengine, fp
                 .model_id
             );

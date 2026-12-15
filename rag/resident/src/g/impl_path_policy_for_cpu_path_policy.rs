@@ -13,6 +13,10 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
 use std::string::ToString;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::a::resource_kind::ResourceKind::CrossEncoder;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Scorer;
 
 impl PathPolicy for CpuPathPolicy {
     fn select(
@@ -22,15 +26,15 @@ impl PathPolicy for CpuPathPolicy {
         _device: DeviceHandle,
     ) -> Option<ComputePath> {
         let kernel = match req.kind() {
-            ResourceKind::Scorer => KERNEL_SCORE_DOT,
-            ResourceKind::Encoder | ResourceKind::CrossEncoder => ENCODER_KERNEL,
+            Scorer => KERNEL_SCORE_DOT,
+            Encoder | CrossEncoder => ENCODER_KERNEL,
             _ => return None,
         };
         Some(ComputePath {
             kernel: kernel.to_string(),
             dtype: DType::F32,
             variant: Variant { dim: None, tile: None },
-            lane: LaneKind::Query,
+            lane: Query,
         })
     }
 }

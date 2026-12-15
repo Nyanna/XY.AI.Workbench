@@ -5,11 +5,12 @@ use crate::a::load_failure::LoadFailure;
 use crate::c::module_loader::ModuleLoader;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::loader::loader;
 use std::result::Result::Err;
+use crate::a::code_kind::CodeKind::Ptx;
 
 #[test]
 fn invalid_ptx_is_rejected() {
     let image = CodeImage {
-        kind: CodeKind::Ptx,
+        kind: Ptx,
         bytes: b"not ptx".to_vec(),
     };
     assert!(matches!(loader().load(& image, "probe"), Err(LoadFailure::PtxRejected(_))));

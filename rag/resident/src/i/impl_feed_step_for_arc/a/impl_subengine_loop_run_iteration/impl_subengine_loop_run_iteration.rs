@@ -10,6 +10,7 @@ use std::iter::Iterator;
 use std::marker::Send;
 use std::marker::Sync;
 use std::time::Instant;
+use std::iter::once;
 
 impl<M, P, H> SubengineLoop<M, P, H>
 where
@@ -20,7 +21,7 @@ where
     /// batch. Never waits for a lane, never panics by itself.
     pub(crate) fn run_iteration(&self, now: Instant) -> IterationOutcome {
         let mut state = IterationState::default();
-        for queue in std::iter::once(&self.own).chain(self.shared.as_ref()) {
+        for queue in once(&self.own).chain(self.shared.as_ref()) {
             if state.claimed > 0 || self.all_busy(&state) {
                 break;
             }

@@ -5,11 +5,13 @@ use std::sync::atomic::Ordering;
 use std::thread::JoinHandle;
 use std::thread;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::current;
 
 pub(crate) fn stop_and_join(shared: &SharedWorker, handles: Vec<JoinHandle<()>>) {
-    shared.stop.store(true, Ordering::SeqCst);
+    shared.stop.store(true, SeqCst);
     shared.notifier.notify();
-    let me = thread::current().id();
+    let me = current().id();
     for h in handles {
         if h.thread().id() == me {
             continue;

@@ -3,10 +3,11 @@ use std::convert::From;
 use std::convert::Into;
 use std::path::PathBuf;
 use std::string::ToString;
+use crate::c::weight_error::WeightError::InvalidFormat;
 
 #[test]
 fn display_mentions_path_and_name() {
-    let e = WeightError::InvalidFormat {
+    let e = InvalidFormat {
         path: PathBuf::from("/x/y.safetensors"),
         reason: "boom".into(),
     };

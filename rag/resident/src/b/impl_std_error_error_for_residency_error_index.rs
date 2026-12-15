@@ -1,3 +1,4 @@
 use crate::a::residency_error_index::ResidencyErrorIndex;
+use std::error::Error;
 
-impl std::error::Error for ResidencyErrorIndex {}
+impl Error for ResidencyErrorIndex {}

@@ -26,15 +26,21 @@ use crate::c::scoring_fn::scoring;
 use std::clone::Clone;
 use std::ops::Deref;
 use std::option::Option::None;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Index;
+use crate::a::resource_kind::ResourceKind::Normalizer;
+use crate::a::resource_kind::ResourceKind::Scorer;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn new_builds_a_cpu_core_and_loads_nothing() {
     let (deps, _) = deps(registryCpu());
     let sub = CpuSubengine::new(configCpu(), deps).unwrap();
-    let expected = precision_capabilities(DeviceKind::Cpu);
+    let expected = precision_capabilities(Cpu);
     let mut fp32 = CapabilitySet::new();
-    fp32.add(crate::c::operands::operands(), crate::c::fp32::fp32());
-    fp32.add(crate::c::scoring_fn::scoring(), crate::c::fp32::fp32());
+    fp32.add(operands(), crate::c::fp32::fp32());
+    fp32.add(scoring(), crate::c::fp32::fp32());
     assert_eq!(expected, fp32);
     assert_eq!(
         Subengine::capabilities(&* sub), vec![(QueueKind::Cpu, expected.clone()),
@@ -49,11 +55,11 @@ fn new_builds_a_cpu_core_and_loads_nothing() {
     assert_eq!(sub.core().device(), DeviceHandle::Cpu);
     assert!(! sub.core().is_active());
     for kind in [
-        ResourceKind::Tokenizer,
-        ResourceKind::Normalizer,
-        ResourceKind::Encoder,
-        ResourceKind::Scorer,
-        ResourceKind::Index,
+        Tokenizer,
+        Normalizer,
+        Encoder,
+        Scorer,
+        Index,
     ] {
         assert!(! sub.is_loaded(kind, None));
     }

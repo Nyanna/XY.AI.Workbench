@@ -9,35 +9,55 @@ use crate::c::slot_error::SlotError;
 use crate::c::table_swap_error::TableSwapError;
 use crate::d::write_error::WriteError;
 use std::fmt;
+use crate::e::gpu_manager_error::GpuManagerError::Arena;
+use crate::e::gpu_manager_error::GpuManagerError::DTypeMismatch;
+use crate::e::gpu_manager_error::GpuManagerError::Index;
+use crate::e::gpu_manager_error::GpuManagerError::IndexWrite;
+use crate::e::gpu_manager_error::GpuManagerError::InvalidConfig;
+use crate::e::gpu_manager_error::GpuManagerError::InvalidVector;
+use crate::e::gpu_manager_error::GpuManagerError::Manifest;
+use crate::e::gpu_manager_error::GpuManagerError::Mapping;
+use crate::e::gpu_manager_error::GpuManagerError::Memory;
+use crate::e::gpu_manager_error::GpuManagerError::Publish;
+use crate::e::gpu_manager_error::GpuManagerError::Resolve;
+use crate::e::gpu_manager_error::GpuManagerError::SegmentLimit;
+use crate::e::gpu_manager_error::GpuManagerError::Slot;
+use crate::e::gpu_manager_error::GpuManagerError::SlotWrite;
+use crate::e::gpu_manager_error::GpuManagerError::TooManyTokens;
+use crate::e::gpu_manager_error::GpuManagerError::UnknownSegment;
+use crate::e::gpu_manager_error::GpuManagerError::VramSync;
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::fmt::Result;
 
-impl fmt::Display for GpuManagerError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for GpuManagerError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         match self {
-            GpuManagerError::InvalidConfig(m) => {
+            InvalidConfig(m) => {
                 write!(f, "ungültige GPU-Manager-Konfiguration: {m}")
             }
-            GpuManagerError::Index(m) => write!(f, "Index nicht verfügbar: {m}"),
-            GpuManagerError::Resolve(e) => write!(f, "scope resolution failed: {e}"),
-            GpuManagerError::DTypeMismatch { index, configured } => {
+            Index(m) => write!(f, "Index nicht verfügbar: {m}"),
+            Resolve(e) => write!(f, "scope resolution failed: {e}"),
+            DTypeMismatch { index, configured } => {
                 write!(f, "dtype mismatch: index {index:?}, configured {configured:?}")
             }
-            GpuManagerError::InvalidVector { len, row_bytes } => {
+            InvalidVector { len, row_bytes } => {
                 write!(f, "vector of {len} bytes is not a multiple of the row size {row_bytes}")
             }
-            GpuManagerError::TooManyTokens { tokens, max } => {
+            TooManyTokens { tokens, max } => {
                 write!(f, "{tokens} tokens exceed the slot limit of {max}")
             }
-            GpuManagerError::Arena(e) => write!(f, "segment arena: {e}"),
-            GpuManagerError::SegmentLimit => f.write_str("global slot space exhausted"),
-            GpuManagerError::UnknownSegment(id) => write!(f, "unknown segment {id}"),
-            GpuManagerError::Slot(e) => write!(f, "slot layout: {e}"),
-            GpuManagerError::SlotWrite(e) => write!(f, "slot write: {e}"),
-            GpuManagerError::Publish(e) => write!(f, "table publish: {e}"),
-            GpuManagerError::Mapping(e) => write!(f, "mapping publish: {e}"),
-            GpuManagerError::Manifest(e) => write!(f, "manifest publish: {e}"),
-            GpuManagerError::Memory(m) => write!(f, "device memory: {m}"),
-            GpuManagerError::VramSync(m) => write!(f, "VRAM sync: {m}"),
-            GpuManagerError::IndexWrite(e) => write!(f, "index write: {e}"),
+            Arena(e) => write!(f, "segment arena: {e}"),
+            SegmentLimit => f.write_str("global slot space exhausted"),
+            UnknownSegment(id) => write!(f, "unknown segment {id}"),
+            Slot(e) => write!(f, "slot layout: {e}"),
+            SlotWrite(e) => write!(f, "slot write: {e}"),
+            Publish(e) => write!(f, "table publish: {e}"),
+            Mapping(e) => write!(f, "mapping publish: {e}"),
+            Manifest(e) => write!(f, "manifest publish: {e}"),
+            Memory(m) => write!(f, "device memory: {m}"),
+            VramSync(m) => write!(f, "VRAM sync: {m}"),
+            IndexWrite(e) => write!(f, "index write: {e}"),
         }
     }
 }

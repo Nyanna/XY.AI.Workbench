@@ -31,6 +31,8 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::c::decode_error::DecodeError::Checksum;
+use crate::c::decode_error::DecodeError::Data;
 
 impl ParquetDecoder {
     pub(crate) fn verify_inner(
@@ -43,7 +45,7 @@ impl ParquetDecoder {
         let declared = total_rows(&counts)?;
         if declared != info.rows {
             return Err(
-                DecodeError::Data(
+                Data(
                     format!("row groups hold {declared} rows, expected {}", info.rows),
                 ),
             );
@@ -85,7 +87,7 @@ impl ParquetDecoder {
                     if let Some(prev) = previous {
                         if id <= prev {
                             return Err(
-                                DecodeError::Data(
+                                Data(
                                     format!(
                                         "entry ids not strictly ascending at row {row}: {id} after {prev}"
                                     ),
@@ -96,7 +98,7 @@ impl ParquetDecoder {
                     previous = Some(id);
                     if stamp == 0 || stamp > header.max_stamp {
                         return Err(
-                            DecodeError::Data(
+                            Data(
                                 format!(
                                     "change stamp {stamp} at row {row} outside 1..={}", header
                                     .max_stamp
@@ -116,7 +118,7 @@ impl ParquetDecoder {
                         extensions.value(i),
                     );
                     if stored != computed {
-                        return Err(DecodeError::Checksum {
+                        return Err(Checksum {
                             row,
                             entry_id: id,
                             stored,
@@ -128,7 +130,7 @@ impl ParquetDecoder {
             }
             if row - group_first != count {
                 return Err(
-                    DecodeError::Data(
+                    Data(
                         format!(
                             "row group {group} holds {} rows, declared {count}", row -
                             group_first

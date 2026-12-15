@@ -22,13 +22,15 @@ use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::time::Instant;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::Query;
 
 #[test]
 fn new_gpu_result_during_feed_preempts_lower_stages() {
     let log = new_logWorker();
     let gc = completion();
     let (event, ctl) = Event::mock();
-    let lane = Lane::new(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu), None);
+    let lane = Lane::new(LaneConfig::preset(Query, Cpu), None);
     let cb = gc.submit(lane, event, 9);
     let mut ctl = Some(ctl);
     let mut cb = Some(cb);

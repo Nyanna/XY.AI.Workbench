@@ -6,6 +6,7 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn store_concurrent_publish_single_winner() {
@@ -13,7 +14,7 @@ fn store_concurrent_publish_single_winner() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let s = Arc::clone(&store);
-            std::thread::spawn(move || {
+            spawn(move || {
                 let m = s.next().unwrap();
                 s.publish(m).is_ok()
             })

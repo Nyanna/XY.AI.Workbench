@@ -11,6 +11,7 @@ use std::result::Result::Err;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use crate::a::device_kind::DeviceKind::Cpu;
 
 #[test]
 fn subengine_is_the_wrapped_instance_and_forwarded_unchanged() {
@@ -18,7 +19,7 @@ fn subengine_is_the_wrapped_instance_and_forwarded_unchanged() {
     let dynamic: Arc<dyn Subengine> = inner.clone();
     let feeds: FeedFactory = Arc::new(Vec::new);
     let router: FinishedRouter = Arc::new(Err);
-    let handle = SubengineHandle::new(dynamic.clone(), DeviceKind::Cpu, feeds, router);
+    let handle = SubengineHandle::new(dynamic.clone(), Cpu, feeds, router);
     assert!(Arc::ptr_eq(handle.subengine(), & dynamic));
     assert_eq!(handle.subengine().name(), "wrapped");
     handle.subengine().start().unwrap();

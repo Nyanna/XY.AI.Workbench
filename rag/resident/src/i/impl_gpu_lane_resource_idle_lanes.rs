@@ -7,6 +7,7 @@ use std::iter::Iterator;
 use std::marker::Send;
 use std::marker::Sync;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl<M, P> GpuLaneResource<M, P>
 where
@@ -14,6 +15,6 @@ where
     M: BatchMeta + HasResourceRequirements + Send + Sync + 'static, {
     /// Lanes with neither a running nor a pending job.
     pub(crate) fn idle_lanes(&self) -> usize {
-        self.slots.iter().filter(|s| !s.busy.load(Ordering::SeqCst)).count()
+        self.slots.iter().filter(|s| !s.busy.load(SeqCst)).count()
     }
 }

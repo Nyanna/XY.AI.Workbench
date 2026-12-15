@@ -26,6 +26,8 @@ use std::cmp::Ord;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::a::time_probe::TimeProbe::Time;
+use crate::e::measure_error::MeasureError::Config;
 
 impl<const DIM: usize> Measure for GpuMeasurer<DIM> {
     fn deviation(&self, combo: &Combination) -> Result<DeviationOutcome, MeasureError> {
@@ -53,7 +55,7 @@ impl<const DIM: usize> Measure for GpuMeasurer<DIM> {
         let _turn = self.gate.enter();
         let max_queries = self.workload.config().max_queries;
         let (n, dtype) = preflight(combo, max_queries, gpu_dtype)
-            .map_err(MeasureError::Config)?;
+            .map_err(Config)?;
         if let Warm::Interrupted = self.warm_up(dtype, n, true)? {
             return Ok(TimeProbe::Interrupted);
         }
@@ -80,6 +82,6 @@ impl<const DIM: usize> Measure for GpuMeasurer<DIM> {
             }
             done += group;
         }
-        Ok(TimeProbe::Time(sample_ns(total, plan.reps, n)))
+        Ok(Time(sample_ns(total, plan.reps, n)))
     }
 }

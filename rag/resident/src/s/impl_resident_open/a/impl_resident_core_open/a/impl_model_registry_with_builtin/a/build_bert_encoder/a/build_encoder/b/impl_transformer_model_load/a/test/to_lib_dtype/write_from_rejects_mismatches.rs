@@ -5,6 +5,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_regi
 use candle_core::Device;
 use candle_core::Tensor;
 use std::result::Result::Err;
+use candle_core::Device::Cpu;
 
 #[test]
 fn write_from_rejects_mismatches() {
@@ -18,7 +19,7 @@ fn write_from_rejects_mismatches() {
         Err(AdapterError::Mismatch(_)))
     );
     let strided = LibTensor::from_lib(
-        Tensor::from_vec(vec![0f32; 6], &[2, 3], &Device::Cpu).unwrap().t().unwrap(),
+        Tensor::from_vec(vec![0f32; 6], &[2, 3], &Cpu).unwrap().t().unwrap(),
     );
     assert!(
         matches!(strided.write_from(& cpu_f32(vec![0.0; 6], & [3, 2])),

@@ -1,10 +1,14 @@
 use crate::a::batch_kernel::BatchKernel;
+use crate::a::batch_kernel::BatchKernel::Add;
+use crate::a::batch_kernel::BatchKernel::MatMul;
+use crate::a::batch_kernel::BatchKernel::Mul;
+use crate::a::batch_kernel::BatchKernel::SoftmaxLastDim;
 
 impl BatchKernel {
     pub(crate) fn arity(&self) -> usize {
         match self {
-            BatchKernel::MatMul | BatchKernel::Add | BatchKernel::Mul => 2,
-            BatchKernel::SoftmaxLastDim => 1,
+            MatMul | Add | Mul => 2,
+            SoftmaxLastDim => 1,
         }
     }
 }

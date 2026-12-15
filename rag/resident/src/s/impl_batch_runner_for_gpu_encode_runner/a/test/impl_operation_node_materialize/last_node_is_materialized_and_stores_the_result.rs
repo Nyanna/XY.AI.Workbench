@@ -22,6 +22,8 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Ram;
 
 #[test]
 fn last_node_is_materialized_and_stores_the_result() {
@@ -36,7 +38,7 @@ fn last_node_is_materialized_and_stores_the_result() {
     assert_eq!(flags, [false, false, true]);
     assert!(nodes.iter().all(| n | n.task_id() == TaskId(42)));
     match task.result() {
-        Some(Ok(StepOutput::Ram(RamData::Floats(v)))) => assert_eq!(v, & vec![3.0, 4.0]),
+        Some(Ok(Ram(Floats(v)))) => assert_eq!(v, & vec![3.0, 4.0]),
         _ => panic!("task not completed with the last output"),
     }
     assert_eq!(

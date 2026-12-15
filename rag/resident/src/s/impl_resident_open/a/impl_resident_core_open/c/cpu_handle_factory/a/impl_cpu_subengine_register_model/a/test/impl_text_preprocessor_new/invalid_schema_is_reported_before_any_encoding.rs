@@ -10,6 +10,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_fact
 use crate::a::encoding_error::EncodingError as SchemaError;
 use std::option::Option::Some;
 use std::sync::Arc;
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Query;
 
 #[test]
 fn invalid_schema_is_reported_before_any_encoding() {
@@ -19,7 +20,7 @@ fn invalid_schema_is_reported_before_any_encoding() {
         multi_with_markers("Q", "P", 0, 4),
         multi_with_markers("Q", "P", 4, 0),
     ] {
-        let err = encode_texts(&t, &pre, &schema, &["bad"], EmbedMode::Query)
+        let err = encode_texts(&t, &pre, &schema, &["bad"], Query)
             .unwrap_err();
         assert!(
             matches!(err, TextEncodingError::Schema(SchemaError::InvalidSchema { .. }))

@@ -1,3 +1,4 @@
 use crate::b::event_error::EventError;
+use std::error::Error;
 
-impl std::error::Error for EventError {}
+impl Error for EventError {}

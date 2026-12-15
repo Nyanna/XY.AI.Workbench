@@ -12,6 +12,7 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn chain_middle_with_empty_handler_result_leaves_task_untouched() {
@@ -21,7 +22,7 @@ fn chain_middle_with_empty_handler_result_leaves_task_untouched() {
         .with_ends_chain(false)
         .with_continuation(
             handlerOperation(move |_, _| {
-                counter.fetch_add(1, Ordering::SeqCst);
+                counter.fetch_add(1, SeqCst);
                 Vec::new()
             }),
         );

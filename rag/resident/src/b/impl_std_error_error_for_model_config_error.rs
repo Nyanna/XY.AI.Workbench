@@ -1,3 +1,4 @@
 use crate::a::model_config_error::ModelConfigError;
+use std::error::Error;
 
-impl std::error::Error for ModelConfigError {}
+impl Error for ModelConfigError {}

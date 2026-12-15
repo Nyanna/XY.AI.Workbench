@@ -8,6 +8,7 @@ use crate::a::stamp::Stamp;
 use crate::e::check_entry_owner::check_entry_owner;
 use std::convert::AsRef;
 use std::result::Result;
+use crate::a::resident_error::ResidentError::Index;
 
 impl IndexStore {
     /// Creates or replaces an entry together with its location. `Index::write` on the store
@@ -21,6 +22,6 @@ impl IndexStore {
         check_entry_owner(self.store.as_ref(), id, meta)?;
         self.store
             .upsert(id, vector, &meta.encode())
-            .map_err(|e| ResidentError::Index(format!("entry {}: {e}", id.0)))
+            .map_err(|e| Index(format!("entry {}: {e}", id.0)))
     }
 }

@@ -4,10 +4,12 @@ use crate::a::index_op_error::IndexOpError;
 use crate::d::segment_arena_error::SegmentArenaError;
 use std::convert::From;
 use std::string::ToString;
+use crate::d::segment_arena_error::SegmentArenaError::Exhausted;
+use crate::e::gpu_manager_error::GpuManagerError::Arena;
 
 #[test]
 fn exhaustion_errors_keep_their_numbers() {
-    let arena = GpuManagerError::Arena(SegmentArenaError::Exhausted {
+    let arena = Arena(Exhausted {
         requested: 9,
         available: 3,
     });

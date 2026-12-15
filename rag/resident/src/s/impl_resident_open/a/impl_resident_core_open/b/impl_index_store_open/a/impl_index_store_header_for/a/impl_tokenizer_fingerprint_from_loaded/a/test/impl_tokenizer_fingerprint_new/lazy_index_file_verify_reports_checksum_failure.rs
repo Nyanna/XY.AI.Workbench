@@ -15,6 +15,7 @@ use std::ops::Index;
 use std::ops::IndexMut;
 use std::option::Option::Some;
 use std::string::ToString;
+use std::fs::remove_file;
 
 #[test]
 fn lazy_index_file_verify_reports_checksum_failure() {
@@ -27,5 +28,5 @@ fn lazy_index_file_verify_reports_checksum_failure() {
     let lax = openParquet(&path, decoder(), true, false);
     lax.ensure_open().unwrap();
     assert_eq!(&* lax.read(EntryId(30)).vector, data[2].vector_bytes().as_slice());
-    let _ = std::fs::remove_file(path);
+    let _ = remove_file(path);
 }

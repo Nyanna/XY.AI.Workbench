@@ -7,9 +7,10 @@ use crate::e::similarity_params::SimilarityParams;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::f::chain_kind::ChainKind::Similarity;
 
 pub(crate) fn similarity_kind(queries: Vec<Vec<f32>>, top_k: usize) -> ChainKind {
-    ChainKind::Similarity {
+    Similarity {
         queries,
         params: SimilarityParams::new(IndexId::new("1")).with_top_k(top_k),
         report: ReportConfig {

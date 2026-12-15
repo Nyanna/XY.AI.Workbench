@@ -4,6 +4,7 @@ use crate::b::weight_info::WeightInfo;
 use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena::tests::sample_weight::sampleWeight;
 use std::ops::Index;
 use std::result::Result::Err;
+use std::fs::remove_file;
 
 #[test]
 fn open_and_raw_bytes() {
@@ -15,5 +16,5 @@ fn open_and_raw_bytes() {
     assert_eq!(w.raw_bytes("a").unwrap().as_ptr(), w.raw_bytes("a").unwrap().as_ptr());
     assert!(matches!(w.raw_bytes("q"), Err(WeightError::NotFound { .. })));
     assert_eq!(w.info("b").unwrap().shape, vec![2]);
-    std::fs::remove_file(&p).ok();
+    remove_file(&p).ok();
 }

@@ -1,3 +1,4 @@
 use crate::d::staging_error::StagingError;
+use std::error::Error;
 
-impl std::error::Error for StagingError {}
+impl Error for StagingError {}

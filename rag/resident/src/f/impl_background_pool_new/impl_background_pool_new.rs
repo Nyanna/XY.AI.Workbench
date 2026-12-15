@@ -20,6 +20,8 @@ use std::sync::Condvar;
 use std::sync::Mutex;
 use std::thread;
 use std::vec::Vec;
+use crate::a::pool_error::PoolError::Spawn;
+use std::thread::Builder;
 
 impl BackgroundPool {
     pub(crate) fn new(name: &str, threads: usize) -> Result<BackgroundPool, PoolError> {
@@ -39,14 +41,14 @@ impl BackgroundPool {
         };
         for i in 0..threads {
             let s = Arc::clone(&pool.shared);
-            let spawned = thread::Builder::new()
+            let spawned = Builder::new()
                 .name(format!("{name}-{i}"))
                 .spawn(move || worker_loopBackground(s));
             match spawned {
                 Ok(h) => lock(&pool.workers).push(h),
                 Err(e) => {
                     pool.shutdown();
-                    return Err(PoolError::Spawn(e));
+                    return Err(Spawn(e));
                 }
             }
         }

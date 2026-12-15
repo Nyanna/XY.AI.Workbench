@@ -14,10 +14,11 @@ use std::collections::HashMap;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::Mutex;
+use crate::a::device_class::DeviceClass::Gpu;
 
 pub(crate) fn gpu_runner(sub: &Arc<GpuSubengine>) -> GpuEncodeRunner {
     let mut closer = test_closer();
-    closer.device = DeviceClass::Gpu(0);
+    closer.device = Gpu(0);
     GpuEncodeRunner {
         sub: Arc::clone(sub),
         closer,

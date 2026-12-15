@@ -12,12 +12,13 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_gpu_manager_segment_directory::tests::rig_index_ops_fn::rigIndexOps;
 use std::result::Result::Ok;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn publish_error_after_a_successful_operation_is_returned() {
     let r = rigIndexOps(MIBIndex);
     r.put(1..=3);
-    r.services.sink.fail.store(true, Ordering::SeqCst);
+    r.services.sink.fail.store(true, SeqCst);
     let err = r.ops.load(|_, _| Ok(r.gpu.ensure(&r.range(1..=3))?)).unwrap_err();
     assert!(matches!(err, IndexOpError::Transfer(_)));
     assert!(r.queue.is_empty());

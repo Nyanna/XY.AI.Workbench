@@ -3,16 +3,23 @@ use crate::a::encoding_error::EncodingError;
 use crate::a::normalize_error::NormalizeError;
 use crate::b::text_encoding_error::TextEncodingError;
 use std::fmt;
+use crate::b::text_encoding_error::TextEncodingError::Batch;
+use crate::b::text_encoding_error::TextEncodingError::NoInputTexts;
+use crate::b::text_encoding_error::TextEncodingError::Normalize;
+use crate::b::text_encoding_error::TextEncodingError::Schema;
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::fmt::Result;
 
-impl fmt::Display for TextEncodingError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for TextEncodingError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         match self {
-            TextEncodingError::NoInputTexts => write!(f, "keine Eingabetexte"),
-            TextEncodingError::Normalize(e) => {
+            NoInputTexts => write!(f, "keine Eingabetexte"),
+            Normalize(e) => {
                 write!(f, "Normalisierung fehlgeschlagen: {}", e.0)
             }
-            TextEncodingError::Schema(e) => write!(f, "{e}"),
-            TextEncodingError::Batch(e) => {
+            Schema(e) => write!(f, "{e}"),
+            Batch(e) => {
                 write!(f, "Batch-Bildung fehlgeschlagen: {e:?}")
             }
         }

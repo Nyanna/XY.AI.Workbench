@@ -3,6 +3,7 @@ use crate::a::tokenizer_schema::TokenizerSchema;
 use crate::a::tokenizer_source::TokenizerSource;
 use std::string::String;
 use tokenizers::Tokenizer;
+use crate::a::tokenizer_source::TokenizerSource::Loaded;
 
 impl TokenizerLoader {
     pub(crate) fn from_tokenizer(
@@ -12,7 +13,7 @@ impl TokenizerLoader {
         max_seq_len: usize,
     ) -> Self {
         Self::new(
-            TokenizerSource::Loaded {
+            Loaded {
                 tokenizer,
                 id,
             },

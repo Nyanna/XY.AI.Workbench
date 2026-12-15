@@ -13,15 +13,16 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_subengine_
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_subengine_loop_new::tests::warm_fn::warm;
 use std::ops::Deref;
 use std::time::Instant;
+use crate::a::resource_kind::ResourceKind::Encoder;
 
 #[test]
 fn own_queue_before_shared_oldest_first() {
     let f = buildSubengine(100, false, false, allow_flag());
     let now = Instant::now();
     warm(&f, now);
-    f.shared.push(metaSubengine(ResourceKind::Encoder), 3);
-    f.own.push(metaSubengine(ResourceKind::Encoder), 1);
-    f.own.push(metaSubengine(ResourceKind::Encoder), 2);
+    f.shared.push(metaSubengine(Encoder), 3);
+    f.own.push(metaSubengine(Encoder), 1);
+    f.own.push(metaSubengine(Encoder), 2);
     for _ in 0..3 {
         let out = f.engine.run_iteration(now);
         assert_eq!(out.claimed, 1);

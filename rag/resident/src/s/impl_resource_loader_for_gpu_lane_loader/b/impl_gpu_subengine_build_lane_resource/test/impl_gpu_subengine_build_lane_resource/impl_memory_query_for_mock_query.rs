@@ -5,11 +5,12 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl MemoryQuery for MockQuery {
     fn query(&self) -> Result<MemInfo, String> {
         Ok(MemInfo {
-            free: self.free.load(Ordering::SeqCst),
+            free: self.free.load(SeqCst),
             total: self.total,
         })
     }

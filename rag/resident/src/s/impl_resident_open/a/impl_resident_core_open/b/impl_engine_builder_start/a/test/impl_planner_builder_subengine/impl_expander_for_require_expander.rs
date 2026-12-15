@@ -18,6 +18,7 @@ use std::iter::Iterator;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::a::resource_kind::ResourceKind::Encoder;
 
 impl Expander for RequireExpander {
     fn expand(
@@ -30,7 +31,7 @@ impl Expander for RequireExpander {
             chain
                 .into_iter()
                 .map(|op| {
-                    if op.resource().kind() != ResourceKind::Encoder {
+                    if op.resource().kind() != Encoder {
                         return op;
                     }
                     let resource = op

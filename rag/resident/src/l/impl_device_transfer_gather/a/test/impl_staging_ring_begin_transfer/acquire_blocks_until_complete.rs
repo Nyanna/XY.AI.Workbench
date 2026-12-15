@@ -8,6 +8,8 @@ use std::result::Result::Ok;
 use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
+use std::thread::sleep;
+use std::thread::spawn;
 
 #[test]
 fn acquire_blocks_until_complete() {
@@ -16,8 +18,8 @@ fn acquire_blocks_until_complete() {
     let (e, c) = Event::mock();
     r.begin_transfer(s, e).unwrap();
     let r2 = r.clone();
-    let h = thread::spawn(move || r2.acquire());
-    thread::sleep(Duration::from_millis(50));
+    let h = spawn(move || r2.acquire());
+    sleep(Duration::from_millis(50));
     assert_eq!(r.in_flight_count(), 1);
     c.complete();
     assert_eq!(h.join().unwrap(), Ok(SlotId(0)));

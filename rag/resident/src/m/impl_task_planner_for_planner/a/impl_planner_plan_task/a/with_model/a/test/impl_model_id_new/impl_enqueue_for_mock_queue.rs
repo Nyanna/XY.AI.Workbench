@@ -17,6 +17,9 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
+use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::reply::Reply::Cancel;
+use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::reply::Reply::Done;
+use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::reply::Reply::Fail;
 
 impl Enqueue<Data, Out, String> for MockQueue {
     fn enqueue(
@@ -36,15 +39,15 @@ impl Enqueue<Data, Out, String> for MockQueue {
         let reply = (self.respond)(&data, n);
         let task = Task::new(data, params);
         match reply {
-            Reply::Done(out) => {
+            Done(out) => {
                 task.claim().unwrap();
                 task.complete(Ok(out)).unwrap();
             }
-            Reply::Fail(msg) => {
+            Fail(msg) => {
                 task.claim().unwrap();
                 task.complete(Err(msg.to_string())).unwrap();
             }
-            Reply::Cancel => {
+            Cancel => {
                 assert!(task.cancel());
             }
         }

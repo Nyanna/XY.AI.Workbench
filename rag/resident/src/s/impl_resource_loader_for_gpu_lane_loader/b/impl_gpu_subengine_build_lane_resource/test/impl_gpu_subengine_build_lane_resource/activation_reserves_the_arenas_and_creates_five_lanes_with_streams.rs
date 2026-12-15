@@ -12,6 +12,11 @@ use crate::a::lock::lock;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::subengine_fn::subengine;
 use std::iter::Iterator;
 use std::vec::Vec;
+use crate::a::lane_kind::LaneKind::CopyD2H;
+use crate::a::lane_kind::LaneKind::CopyH2D;
+use crate::a::lane_kind::LaneKind::Insert;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::a::lane_kind::LaneKind::Update;
 
 #[test]
 fn activation_reserves_the_arenas_and_creates_five_lanes_with_streams() {
@@ -31,11 +36,11 @@ fn activation_reserves_the_arenas_and_creates_five_lanes_with_streams() {
         Priority::Normal, Priority::High]
     );
     for kind in [
-        LaneKind::Query,
-        LaneKind::Insert,
-        LaneKind::Update,
-        LaneKind::CopyH2D,
-        LaneKind::CopyD2H,
+        Query,
+        Insert,
+        Update,
+        CopyH2D,
+        CopyD2H,
     ] {
         let has_stream = sub
             .core()

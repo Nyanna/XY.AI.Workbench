@@ -2,9 +2,10 @@ use crate::a::access_method::AccessMethod;
 use crate::c::resolve_error::ResolveError;
 use crate::d::unsupported::a::method_name::method_name;
 use std::string::ToString;
+use crate::c::resolve_error::ResolveError::Unsupported;
 
 pub(crate) fn unsupported(m: AccessMethod) -> ResolveError {
-    ResolveError::Unsupported {
+    Unsupported {
         method: method_name(m).to_string(),
     }
 }

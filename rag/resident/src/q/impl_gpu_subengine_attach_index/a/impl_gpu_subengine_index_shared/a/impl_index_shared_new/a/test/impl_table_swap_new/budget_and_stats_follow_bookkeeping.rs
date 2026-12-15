@@ -10,6 +10,7 @@ use crate::j::impl_segment_arena_stats::a::segment_stats::SegmentStats;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::arena_segment::arenaSegment;
 use std::default::Default;
 use std::string::ToString;
+use crate::e::readers::Readers::None;
 
 #[test]
 fn budget_and_stats_follow_bookkeeping() {
@@ -28,8 +29,8 @@ fn budget_and_stats_follow_bookkeeping() {
     assert!(bud.to_string().contains('%'));
     assert_eq!(arena.replacement_budget().live_bytes, 1278);
     assert_eq!(arena.replacement_budget().headroom(), 767);
-    arena.release(&b, Readers::None).unwrap();
+    arena.release(&b, None).unwrap();
     assert_eq!(arena.stats().largest_segment, 511);
-    arena.release(&a, Readers::None).unwrap();
+    arena.release(&a, None).unwrap();
     assert_eq!(arena.stats().largest_segment, 0);
 }

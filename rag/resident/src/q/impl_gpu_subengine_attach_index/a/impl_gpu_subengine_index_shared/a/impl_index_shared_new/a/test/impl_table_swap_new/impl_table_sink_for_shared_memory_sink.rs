@@ -9,6 +9,8 @@ use std::result::Result;
 use std::string::String;
 use std::sync::atomic::Ordering;
 use std::sync::atomic::fence;
+use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::Ordering::Release;
 
 impl TableSink for SharedMemorySink {
     fn write_visible(
@@ -20,9 +22,9 @@ impl TableSink for SharedMemorySink {
             for (i, chunk) in bytes.chunks(8).enumerate() {
                 let mut word = [0u8; 8];
                 word[..chunk.len()].copy_from_slice(chunk);
-                self.words[base + i].store(u64::from_le_bytes(word), Ordering::Relaxed);
+                self.words[base + i].store(u64::from_le_bytes(word), Relaxed);
             }
-            fence(Ordering::Release);
+            fence(Release);
             Ok(())
         }
 }

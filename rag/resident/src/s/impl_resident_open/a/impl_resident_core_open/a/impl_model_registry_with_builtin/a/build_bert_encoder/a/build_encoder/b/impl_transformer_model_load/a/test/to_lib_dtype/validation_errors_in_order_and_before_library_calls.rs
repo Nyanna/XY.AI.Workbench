@@ -23,6 +23,8 @@ use std::result::Result::Err;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use candle_core::DType;
+use candle_core::Device::Cpu;
 
 #[test]
 fn validation_errors_in_order_and_before_library_calls() {
@@ -64,19 +66,19 @@ fn validation_errors_in_order_and_before_library_calls() {
     r.docs.offsets = &f.offsets[..2];
     assert!(matches!(op.top_k(& r), Err(MaxSimError::Mismatch(_))));
     let f16 = LibTensor::from_lib(
-        f.tensor.lib().to_dtype(candle_core::DType::F16).unwrap(),
+        f.tensor.lib().to_dtype(DType::F16).unwrap(),
     );
     let mut r = f.req(f.fixed(48), 0..4, &ok, 3);
     r.docs.tokens = &f16;
     assert!(matches!(op.top_k(& r), Err(MaxSimError::Mismatch(_))));
     let three = LibTensor::from_lib(
-        Tensor::zeros((4, 3), candle_core::DType::F32, &Device::Cpu).unwrap(),
+        Tensor::zeros((4, 3), DType::F32, &Cpu).unwrap(),
     );
     let mut r = f.req(f.fixed(48), 0..4, &ok, 3);
     r.docs.tokens = &three;
     assert!(matches!(op.top_k(& r), Err(MaxSimError::Mismatch(_))));
     let cube = LibTensor::from_lib(
-        Tensor::zeros((2, 2, DIMMax), candle_core::DType::F32, &Device::Cpu).unwrap(),
+        Tensor::zeros((2, 2, DIMMax), DType::F32, &Cpu).unwrap(),
     );
     let mut r = f.req(f.fixed(48), 0..4, &ok, 3);
     r.docs.tokens = &cube;

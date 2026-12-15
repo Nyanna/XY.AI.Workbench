@@ -8,13 +8,17 @@ use crate::e::impl_lazy_index_file_loaded::a::impl_lazy_index_file_open::b::impl
 use crate::e::impl_lazy_index_file_loaded::a::impl_lazy_index_file_open::b::impl_lazy_index_file_load_backing::a::impl_mmap_advisor_new::tests::r_::r;
 use std::clone::Clone;
 use std::result::Result::Err;
+use crate::a::advice::Advice::Cold;
+use crate::a::advice::Advice::Random;
+use crate::a::advice::Advice::Sequential;
+use crate::a::advice::Advice::WillNeed;
 
 #[test]
 fn mmap_advisor_all_advice() {
     let map = anon_map(1 << 16);
     let a = MmapAdvisor::new(map.clone());
     assert_eq!(a.len(), 1 << 16);
-    for adv in [Advice::WillNeed, Advice::Sequential, Advice::Random, Advice::Cold] {
+    for adv in [WillNeed, Sequential, Random, Cold] {
         advise(&a, adv, r(5, 9000)).unwrap();
         advise(&a, adv, r(1 << 15, 1 << 16)).unwrap();
     }

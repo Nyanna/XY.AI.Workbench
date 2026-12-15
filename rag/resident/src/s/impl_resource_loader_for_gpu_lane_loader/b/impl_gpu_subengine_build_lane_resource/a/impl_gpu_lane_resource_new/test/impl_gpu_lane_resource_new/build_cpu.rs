@@ -33,6 +33,13 @@ use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
 use std::time::Duration;
 use std::time::Instant;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::e::init_request::InitRequest::Ready;
+use crate::e::init_request::InitRequest::Started;
 
 /// Loaded CPU lane resource with one task per batch, fed from `own`.
 pub(crate) fn build_cpu(runner: Arc<dyn BatchRunner<TestPayload>>, active: Arc<AtomicUsize>) -> FxCpu {
@@ -43,13 +50,13 @@ pub(crate) fn build_cpu(runner: Arc<dyn BatchRunner<TestPayload>>, active: Arc<A
         shared: None,
         filter: Arc::new(|m: &TestMetaLane| m.allowed),
         completion: None,
-        limit: BatchLimit::Tasks(1),
+        limit: Tasks(1),
         notifier: topology.notifier(0).unwrap(),
-        kind: ResourceKind::Encoder,
-        device: DeviceHandle::Cpu,
+        kind: Encoder,
+        device: Cpu,
     };
     let lanes = LanePool::new(
-        LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
+        LaneConfig::preset(Query, Cpu),
         Duration::from_secs(60),
     );
     let res = CpuLaneResource::new(cfg, lanes, Arc::clone(&active), runner).unwrap();
@@ -63,16 +70,16 @@ pub(crate) fn build_cpu(runner: Arc<dyn BatchRunner<TestPayload>>, active: Arc<A
     registry
         .register(
             "lanes".to_string(),
-            MemoryClass::Ram,
+            Ram,
             Arc::new(OnceLoaderCpu(Mutex::new(Some(res)))),
         )
         .unwrap();
     let now = Instant::now();
-    let InitRequest::Started(ticket) = registry.request_init("lanes", 1, now) else {
+    let Started(ticket) = registry.request_init("lanes", 1, now) else {
         panic!("load not started");
     };
     ticket.run(now).unwrap();
-    let InitRequest::Ready(lease) = registry.request_init("lanes", 1, now) else {
+    let Ready(lease) = registry.request_init("lanes", 1, now) else {
         panic!("not ready");
     };
     let res = Arc::clone(lease.handle());

@@ -9,6 +9,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_regi
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::a::impl_encoder_new::a::impl_projection_input_dim::tests::spec_projection::specProjection;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::a::impl_encoder_new::a::impl_projection_input_dim::tests::temp_file_projection::temp_fileProjection;
 use std::convert::Into;
+use std::fs::remove_file;
 
 #[test]
 fn file_path_error_mapping() {
@@ -33,5 +34,5 @@ fn file_path_error_mapping() {
         matches!(Projection::from_file(& path, & l, 2, 3).unwrap_err(),
         ProjectionError::IncompatibleShape { .. })
     );
-    std::fs::remove_file(&path).unwrap();
+    remove_file(&path).unwrap();
 }

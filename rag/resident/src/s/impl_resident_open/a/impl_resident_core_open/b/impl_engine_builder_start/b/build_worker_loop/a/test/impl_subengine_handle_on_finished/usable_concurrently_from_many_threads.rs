@@ -14,14 +14,16 @@ use std::sync::atomic::Ordering;
 use std::thread;
 use std::time::Instant;
 use std::vec::Vec;
+use crate::a::device_kind::DeviceKind::Gpu;
+use std::thread::spawn;
 
 #[test]
 fn usable_concurrently_from_many_threads() {
-    let fx = Arc::new(fixtureSubengine(DeviceKind::Gpu, 5));
+    let fx = Arc::new(fixtureSubengine(Gpu, 5));
     let joins: Vec<_> = (0..4)
         .map(|_| {
             let fx = fx.clone();
-            thread::spawn(move || {
+            spawn(move || {
                 let mut feeds = fx.handle.feeds_for_worker();
                 feeds[0].feed(Instant::now());
                 assert!(fx.handle.on_finished(lane_with_tag(5)).is_ok());

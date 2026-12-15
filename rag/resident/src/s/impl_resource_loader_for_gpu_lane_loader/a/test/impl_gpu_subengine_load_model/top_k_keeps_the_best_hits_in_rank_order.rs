@@ -35,6 +35,11 @@ use std::mem::drop;
 use std::option::Option::None;
 use std::result::Result::Ok;
 use std::sync::Arc;
+use crate::a::operation_kind::OperationKind::TopK;
+use crate::d::ram_data::RamData::HitList;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
+use std::fs::remove_dir_all;
 
 #[test]
 fn top_k_keeps_the_best_hits_in_rank_order() {
@@ -47,8 +52,8 @@ fn top_k_keeps_the_best_hits_in_rank_order() {
         (EntryId(1), 0.9),
         (EntryId(5), 0.5),
     ];
-    let input = ChainInput::Data(StepOutput::Ram(RamData::HitList(hits)));
-    let (top, top_task) = single_step(&search_task(3), TaskId(1), OperationKind::TopK, input);
+    let input = Data(Ram(HitList(hits)));
+    let (top, top_task) = single_step(&search_task(3), TaskId(1), TopK, input);
     let runner = ScoreRunner { store: Arc::clone(&store), closer: test_closer() };
     runner.run(&mut test_lane(), &mut exec_batch(vec![top], None));
     assert_eq!(
@@ -57,5 +62,5 @@ fn top_k_keeps_the_best_hits_in_rank_order() {
     );
     assert_eq!(runner.closer.counters.snapshot().ops, vec![(DeviceClass::Cpu, OpClass::TopK, 1)]);
     drop(store);
-    let _ = fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

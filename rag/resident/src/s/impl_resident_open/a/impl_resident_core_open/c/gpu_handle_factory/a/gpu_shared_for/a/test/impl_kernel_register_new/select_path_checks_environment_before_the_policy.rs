@@ -12,13 +12,18 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
 use std::sync::atomic::Ordering;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::execution_environment::ExecutionEnvironment::CpuOnly;
+use crate::a::execution_environment::ExecutionEnvironment::GpuOnly;
+use crate::a::resource_kind::ResourceKind::Index;
+use crate::a::resource_kind::ResourceKind::Scorer;
 
 #[test]
 fn select_path_checks_environment_before_the_policy() {
     let r = cpu_rig();
     let gpu_only = ResourceRequirements::new(
-        ResourceKind::Scorer,
-        ExecutionEnvironment::GpuOnly,
+        Scorer,
+        GpuOnly,
     );
     assert_eq!(
         r.core.select_path(& gpu_only), Err(SubengineError::NoPath { kind :
@@ -26,14 +31,14 @@ fn select_path_checks_environment_before_the_policy() {
     );
     assert_eq!(r.policy.calls.load(Ordering::SeqCst), 0);
     let cpu = ResourceRequirements::new(
-        ResourceKind::Scorer,
-        ExecutionEnvironment::CpuOnly,
+        Scorer,
+        CpuOnly,
     );
     assert_eq!(r.core.select_path(& cpu), Ok(scorer_path()));
     assert_eq!(r.policy.calls.load(Ordering::SeqCst), 1);
     let index = ResourceRequirements::new(
-        ResourceKind::Index,
-        ExecutionEnvironment::Any,
+        Index,
+        Any,
     );
     let err = r.core.select_path(&index).unwrap_err();
     assert_eq!(err, SubengineError::NoPath { kind : ResourceKind::Index });

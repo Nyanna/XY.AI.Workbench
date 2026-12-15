@@ -12,6 +12,7 @@ use std::borrow::ToOwned;
 use std::ops::Index;
 use std::sync::Mutex;
 use std::vec::Vec;
+use std::fs::remove_file;
 
 #[test]
 fn copy_aligned_and_verbatim() {
@@ -39,5 +40,5 @@ fn copy_aligned_and_verbatim() {
     let mut pad = [0u8; 1];
     r.read(300, &mut pad).unwrap();
     assert_eq!(pad[0], 0xEE);
-    std::fs::remove_file(&p).ok();
+    remove_file(&p).ok();
 }

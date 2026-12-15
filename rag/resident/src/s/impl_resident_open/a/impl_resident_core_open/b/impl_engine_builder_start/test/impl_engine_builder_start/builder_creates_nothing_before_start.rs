@@ -22,6 +22,9 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn builder_creates_nothing_before_start() {
@@ -29,7 +32,7 @@ fn builder_creates_nothing_before_start() {
     let counter = Arc::clone(&calls);
     let log = new_logEngine();
     let probe = Arc::new(
-        Probe::new("cpu", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log),
+        Probe::new("cpu", Cpu, &[Tokenizer], &log),
     );
     let late = LateSink::new();
     let builder = baseEngine(&late)
@@ -37,7 +40,7 @@ fn builder_creates_nothing_before_start() {
         .subengine_with(
             "gpu",
             Box::new(move |_| {
-                counter.fetch_add(1, Ordering::SeqCst);
+                counter.fetch_add(1, SeqCst);
                 Err("unused".to_string())
             }),
         )

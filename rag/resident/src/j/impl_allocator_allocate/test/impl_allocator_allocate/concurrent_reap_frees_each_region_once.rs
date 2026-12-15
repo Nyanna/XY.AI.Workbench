@@ -11,6 +11,7 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_reap_frees_each_region_once() {
@@ -26,7 +27,7 @@ fn concurrent_reap_frees_each_region_once() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let a = Arc::clone(&a);
-            std::thread::spawn(move || a.reap())
+            spawn(move || a.reap())
         })
         .collect();
     let total: usize = handles.into_iter().map(|h| h.join().unwrap()).sum();

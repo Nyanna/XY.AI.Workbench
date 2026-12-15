@@ -8,12 +8,13 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl WarmUp for LockProbe {
     fn warm_up(&self, key: &LaunchKey) -> Result<(), String> {
         let launcher = lock(&self.launcher).clone().unwrap();
-        self.observed_warm.store(launcher.is_warm(key), Ordering::SeqCst);
-        self.reached.store(true, Ordering::SeqCst);
+        self.observed_warm.store(launcher.is_warm(key), SeqCst);
+        self.reached.store(true, SeqCst);
         Ok(())
     }
 }

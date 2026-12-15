@@ -14,11 +14,11 @@ impl ScopeResolverRegistry {
         scope: &Scope,
         ctx: &ResolveContext<'_>,
     ) -> Result<EntrySet, ResolveError> {
-        let span = tracing::debug_span!("scope_resolve", method = scope.name());
+        let span = debug_span!("scope_resolve", method = scope.name());
         let _entered = span.enter();
         let result = self.dispatch(scope, ctx);
         if let Ok(set) = &result {
-            tracing::debug!(count = set.len(), "scope resolved");
+            debug!(count = set.len(), "scope resolved");
         }
         result
     }

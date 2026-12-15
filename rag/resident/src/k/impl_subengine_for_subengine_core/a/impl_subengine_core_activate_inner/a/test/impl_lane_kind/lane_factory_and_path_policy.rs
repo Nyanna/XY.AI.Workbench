@@ -19,11 +19,14 @@ use std::ops::Fn;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::lane_kind::LaneKind::Insert;
+use crate::a::lane_kind::LaneKind::Query;
 
 #[test]
 fn lane_factory_and_path_policy() {
     let lane = CpuLaneFactory
-        .create(&LaneConfig::preset(LaneKind::Insert, DeviceHandle::Cpu))
+        .create(&LaneConfig::preset(Insert, DeviceHandle::Cpu))
         .unwrap();
     assert_eq!((lane.kind(), lane.device()), (LaneKind::Insert, DeviceHandle::Cpu));
     assert!(lane.stream().is_none());
@@ -33,7 +36,7 @@ fn lane_factory_and_path_policy() {
             .select(
                 &ResourceRequirements::new(
                     kind,
-                    crate::a::execution_environment::ExecutionEnvironment::Any,
+                    Any,
                 ),
                 &caps,
                 DeviceHandle::Cpu,
@@ -43,7 +46,7 @@ fn lane_factory_and_path_policy() {
         kernel: kernel.to_string(),
         dtype: DType::F32,
         variant: Variant { dim: None, tile: None },
-        lane: LaneKind::Query,
+        lane: Query,
     };
     assert_eq!(select(ResourceKind::Scorer), Some(path("score_dot")));
     assert_eq!(select(ResourceKind::Encoder), Some(path("encoder")));

@@ -24,6 +24,14 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
+use crate::a::discard_reason::DiscardReason::ExceedsMax;
+use crate::a::discard_reason::DiscardReason::Failed;
+use crate::a::discard_reason::DiscardReason::NonFinite;
+use crate::a::discard_reason::DiscardReason::Other;
+use crate::b::outcome::Outcome::Discarded;
+use crate::b::outcome::Outcome::Dominated;
+use crate::b::outcome::Outcome::Measured;
+use crate::b::persist_error::PersistError::NoProfiles;
 
 pub(crate) fn record_from_report(
     fp: Fingerprint,
@@ -41,27 +49,27 @@ pub(crate) fn record_from_report(
         .collect();
     let profiles = match derive_profiles(&measurements, DEFAULT_MERGE_THRESHOLD) {
         Ok(p) if !p.is_empty() => p,
-        _ => return Err(PersistError::NoProfiles),
+        _ => return Err(NoProfiles),
     };
     let mut unstable = false;
     let mut discarded = Vec::new();
     let mut pruned = Vec::new();
     for entry in &report.entries {
         match &entry.outcome {
-            Outcome::Measured {
+            Measured {
                 stable: false,
                 ..
             } if matches!(entry.stage, StageCalibration::Verification | StageCalibration::Full) => {
                 unstable = true;
             }
-            Outcome::Discarded(reason) => {
+            Discarded(reason) => {
                 discarded
                     .push(Annotated {
                         combination: entry.combination.clone(),
                         reason: discard_text(reason),
                     })
             }
-            Outcome::Dominated => {
+            Dominated => {
                 pruned
                     .push(Annotated {
                         combination: entry.combination.clone(),
@@ -82,9 +90,9 @@ pub(crate) fn record_from_report(
 
 pub(crate) fn discard_text(reason: &DiscardReason) -> String {
     match reason {
-        DiscardReason::Failed(m) => format!("failed: {m}"),
-        DiscardReason::NonFinite => "non-finite deviation".to_string(),
-        DiscardReason::ExceedsMax => "exceeds max deviation".to_string(),
-        DiscardReason::Other(m) => m.clone(),
+        Failed(m) => format!("failed: {m}"),
+        NonFinite => "non-finite deviation".to_string(),
+        ExceedsMax => "exceeds max deviation".to_string(),
+        Other(m) => m.clone(),
     }
 }

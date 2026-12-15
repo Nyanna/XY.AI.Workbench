@@ -8,12 +8,14 @@ use crate::a::tier_eviction::TierEviction;
 use crate::c::track_spec::TrackSpec;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::victims::victims;
 use std::option::Option::Some;
+use crate::a::tier_eviction::TierEviction::Ram;
+use crate::a::tier_eviction::TierEviction::Vram;
 
 #[test]
 fn tick_abort_in_ram_keeps_vram_decisions() {
     let fx = FxEviction::new();
-    fx.add(1, TierEviction::Vram, 10, 1.0, 0);
-    fx.add(3, TierEviction::Ram, 10, 1.0, 0);
+    fx.add(1, Vram, 10, 1.0, 0);
+    fx.add(3, Ram, 10, 1.0, 0);
     fx.sink.fail_after(1);
     let out = fx.ev.tick(fx.at(10_000));
     assert_eq!(victims(& out), vec![1]);

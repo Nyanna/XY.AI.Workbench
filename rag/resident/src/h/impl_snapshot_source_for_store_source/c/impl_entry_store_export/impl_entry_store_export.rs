@@ -20,6 +20,7 @@ use std::result::Result;
 use std::string::ToString;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl EntryStore {
     pub(crate) fn export(&self) -> Result<Option<Exported>, ExportError> {
@@ -29,8 +30,8 @@ impl EntryStore {
         let rt = self.runtime().map_err(|e| ExportError(e.to_string()))?;
         let (seq, max_stamp, overlay) = {
             let guard = self.overlay_read();
-            let seq = self.change_seq.load(Ordering::SeqCst);
-            if seq <= self.saved_seq.load(Ordering::SeqCst) {
+            let seq = self.change_seq.load(SeqCst);
+            if seq <= self.saved_seq.load(SeqCst) {
                 return Ok(None);
             }
             (seq, rt.counter.max_raw().unwrap_or(0), guard.clone())

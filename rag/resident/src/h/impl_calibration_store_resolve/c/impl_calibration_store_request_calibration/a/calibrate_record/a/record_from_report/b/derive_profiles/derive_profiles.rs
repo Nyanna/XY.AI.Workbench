@@ -16,13 +16,14 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::a::profile_error::ProfileError::InvalidThreshold;
 
 pub(crate) fn derive_profiles(
     measurements: &[Measurement],
     merge_threshold: f64,
 ) -> Result<Vec<PrecisionProfile>, ProfileError> {
     if !merge_threshold.is_finite() || merge_threshold < 0.0 {
-        return Err(ProfileError::InvalidThreshold(merge_threshold));
+        return Err(InvalidThreshold(merge_threshold));
     }
     let usable: Vec<Measurement> = measurements
         .iter()
@@ -40,7 +41,7 @@ pub(crate) fn derive_profiles(
     for (i, m) in front.iter().enumerate() {
         let removed = i < last && t_hat[i + 1] - t_hat[i] < merge_threshold;
         if removed {
-            log::info!(
+            info!(
                 "profile filter removed config={:?} time={} deviation={}", m.config, m
                 .time, m.deviation
             );

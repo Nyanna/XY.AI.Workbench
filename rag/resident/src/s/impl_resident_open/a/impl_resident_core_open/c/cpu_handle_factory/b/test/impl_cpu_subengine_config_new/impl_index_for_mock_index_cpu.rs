@@ -20,6 +20,8 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::a::access_method::AccessMethod::Range;
+use crate::b::index_error::IndexError::Unsupported;
 
 impl Index for MockIndexCpu {
     fn access_methods(&self) -> &[AccessMethod] {
@@ -63,6 +65,6 @@ impl Index for MockIndexCpu {
         _id: EntryId,
         _payload: PayloadRef<'_>,
     ) -> Result<Stamp, IndexError> {
-        Err(IndexError::Unsupported(AccessMethod::Range))
+        Err(Unsupported(Range))
     }
 }

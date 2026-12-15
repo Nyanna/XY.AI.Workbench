@@ -5,6 +5,7 @@ use crate::a::normalize_error::NormalizeError;
 use crate::d::text_preprocessor::TextPreprocessor;
 use std::borrow::Cow;
 use std::result::Result;
+use crate::c::cpu_error::CpuError::Normalize;
 
 impl<'a> CpuContext<'a> {
     pub(crate) fn preprocess<'t>(
@@ -12,6 +13,6 @@ impl<'a> CpuContext<'a> {
         model: &ModelId,
         text: &'t str,
     ) -> Result<Cow<'t, str>, CpuError> {
-        self.preprocessor(model)?.apply(text).map_err(|e| CpuError::Normalize(e.0))
+        self.preprocessor(model)?.apply(text).map_err(|e| Normalize(e.0))
     }
 }

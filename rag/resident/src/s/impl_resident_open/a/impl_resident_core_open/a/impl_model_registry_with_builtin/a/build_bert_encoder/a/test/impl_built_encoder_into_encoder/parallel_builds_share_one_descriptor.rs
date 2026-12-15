@@ -10,15 +10,17 @@ use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::vec::Vec;
+use crate::a::device_kind::DeviceKind::Cpu;
+use std::thread::scope;
 
 #[test]
 fn parallel_builds_share_one_descriptor() {
     let fx = with_projection();
-    let handles: Vec<_> = std::thread::scope(|s| {
+    let handles: Vec<_> = scope(|s| {
         let joins: Vec<_> = (0..4)
             .map(|_| {
                 s.spawn(|| {
-                    let b = build_encoder(&fx.desc, DeviceClass::Cpu).unwrap();
+                    let b = build_encoder(&fx.desc, Cpu).unwrap();
                     b.encoder().output_dim()
                 })
             })

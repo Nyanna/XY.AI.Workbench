@@ -17,6 +17,9 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use crate::c::table_swap_error::TableSwapError::Allocation;
+use crate::c::table_swap_error::TableSwapError::StaleMapping;
+use crate::c::table_swap_error::TableSwapError::Write;
 
 impl TableSwap {
     /// Publishes `table`; returns the new published epoch. The table content is
@@ -26,7 +29,7 @@ impl TableSwap {
         let published = lock(&self.state).epoch;
         let expected = published.saturating_add(1);
         if table.epoch() != expected {
-            return Err(TableSwapError::StaleMapping {
+            return Err(StaleMapping {
                 expected,
                 got: table.epoch(),
             });
@@ -35,7 +38,7 @@ impl TableSwap {
         let region = self
             .allocator
             .allocate(bytes.len() as u64)
-            .map_err(TableSwapError::Allocation)?;
+            .map_err(Allocation)?;
         if let Err(text) = self.sink.write_visible(&region, &bytes) {
             if let Err(e) = self.allocator.free(&region) {
                 warn!(
@@ -43,7 +46,7 @@ impl TableSwap {
                     .offset()
                 );
             }
-            return Err(TableSwapError::Write(text));
+            return Err(Write(text));
         }
         let epoch = table.epoch();
         let segment_count = table.len();

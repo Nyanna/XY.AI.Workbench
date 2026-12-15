@@ -13,12 +13,13 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn reconcile_iteration_returns_the_publish_error() {
     let r = rigIndexOps(MIBIndex);
     r.put(1..=3);
-    r.services.sink.fail.store(true, Ordering::SeqCst);
+    r.services.sink.fail.store(true, SeqCst);
     let out = r.ops.reconcile_iteration(|_, _| Ok(r.gpu.ensure(&r.range(1..=3))?));
     assert!(matches!(out, Err(IndexOpError::Transfer(_))));
     assert!(r.queue.is_empty());

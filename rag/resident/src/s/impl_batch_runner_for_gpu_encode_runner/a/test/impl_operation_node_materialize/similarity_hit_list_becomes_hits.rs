@@ -16,12 +16,14 @@ use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_ma
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::start::start;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::store_chain::storeChain;
 use std::result::Result::Ok;
+use crate::c::task_result::TaskResult::Hits;
+use crate::d::ram_data::RamData::HitList;
 
 #[test]
 fn similarity_hit_list_becomes_hits() {
     let (chain, _, _, _) = start(similarity_kind(vec![vec![1.0]], 5), 1);
-    storeChain(&chain, ram(RamData::HitList(vec![(EntryId(7), 0.9), (EntryId(3), 0.1)])));
-    let expected = TaskResult::Hits(
+    storeChain(&chain, ram(HitList(vec![(EntryId(7), 0.9), (EntryId(3), 0.1)])));
+    let expected = Hits(
         vec![
             HitResult { id : EntryId(7), score : 0.9, stale : false }, HitResult { id : EntryId(3),
             score : 0.1, stale : false },

@@ -9,6 +9,9 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::c::slot_error::SlotError::TooManyTokens;
+use crate::c::slot_error::SlotError::UnsupportedDType;
+use crate::c::slot_error::SlotError::ValueCountMismatch;
 
 /// Encodes a full slot: token rows in input order, then mask-valued padding rows.
 pub(crate) fn encode_slot(
@@ -20,13 +23,13 @@ pub(crate) fn encode_slot(
 ) -> Result<Vec<u8>, SlotError> {
     let size = slot_size(class, dim, dtype)?;
     if !matches!(dtype, DType::F32 | DType::F16 | DType::BF16) {
-        return Err(SlotError::UnsupportedDType {
+        return Err(UnsupportedDType {
             dtype,
         });
     }
     let max = class.max_tokens() as usize;
     if tokens > max {
-        return Err(SlotError::TooManyTokens {
+        return Err(TooManyTokens {
             tokens,
             max,
         });
@@ -34,7 +37,7 @@ pub(crate) fn encode_slot(
     let dim = dim as usize;
     let expected = tokens * dim;
     if values.len() != expected {
-        return Err(SlotError::ValueCountMismatch {
+        return Err(ValueCountMismatch {
             expected,
             got: values.len(),
         });

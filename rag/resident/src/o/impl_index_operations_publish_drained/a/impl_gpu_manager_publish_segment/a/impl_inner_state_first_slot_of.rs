@@ -11,6 +11,7 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::e::gpu_manager_error::GpuManagerError::SegmentLimit;
 
 impl InnerState {
     /// The permanent first slot of a segment; segments of unknown origin get a new range.
@@ -22,7 +23,7 @@ impl InnerState {
         let first = state.next_first_slot;
         let end = first + u64::from(seg.view.slot_count());
         if end > u64::from(u32::MAX) {
-            return Err(GpuManagerError::SegmentLimit);
+            return Err(SegmentLimit);
         }
         state.next_first_slot = end;
         state.first_slots.insert(seg.segment.region, first as u32);

@@ -33,6 +33,9 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::a::advice::Advice::Sequential;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::e::device_transfer_error::DeviceTransferError::Backend;
 
 impl DeviceTransfer {
     /// `Ok(None)` when the entries are not directly copyable.
@@ -70,17 +73,17 @@ impl DeviceTransfer {
                 return Ok(None);
             }
         };
-        self.advise(Advice::Sequential, range.offset, range.len);
+        self.advise(Sequential, range.offset, range.len);
         let stamps = capture_stamps(index, entries);
         let region = self
             .backend
-            .allocate(ArenaKind::IndexSegments, range.len, self.config.align)
-            .map_err(DeviceTransferError::Backend)?;
+            .allocate(IndexSegments, range.len, self.config.align)
+            .map_err(Backend)?;
         let event = match self.backend.upload(&region, bytes.host_source()) {
             Ok(event) => event,
             Err(e) => {
                 self.free_region(&region);
-                return Err(DeviceTransferError::Backend(e));
+                return Err(Backend(e));
             }
         };
         if let Err(cause) = event.wait() {

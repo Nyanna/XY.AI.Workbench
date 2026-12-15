@@ -10,6 +10,8 @@ use std::result::Result::Ok;
 use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
+use std::thread::sleep;
+use std::thread::spawn;
 
 #[test]
 fn ticket_wait_wakes() {
@@ -17,8 +19,8 @@ fn ticket_wait_wakes() {
     let t = q.push(0, 0);
     assert_eq!(t.wait(Some(Duration::ZERO)), StateQueue::Pending);
     let q2 = q.clone();
-    let h = thread::spawn(move || {
-        thread::sleep(Duration::from_millis(30));
+    let h = spawn(move || {
+        sleep(Duration::from_millis(30));
         q2.take().unwrap().complete(Ok(1));
     });
     assert_eq!(t.wait(None), StateQueue::Succeeded);

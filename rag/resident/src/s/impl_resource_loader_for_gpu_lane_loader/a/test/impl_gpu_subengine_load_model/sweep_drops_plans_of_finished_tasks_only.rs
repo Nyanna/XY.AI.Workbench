@@ -12,6 +12,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::write_request::write_request;
 use std::option::Option::None;
 use std::result::Result::Err;
+use crate::b::resident_task_error::ResidentTaskError::Cancelled;
 
 #[test]
 fn sweep_drops_plans_of_finished_tasks_only() {
@@ -22,7 +23,7 @@ fn sweep_drops_plans_of_finished_tasks_only() {
     let cancelled = task_handle(embed_task(&["a"], None));
     running.claim().unwrap();
     failed.claim().unwrap();
-    failed.complete(Err(ResidentTaskError::Cancelled)).unwrap();
+    failed.complete(Err(Cancelled)).unwrap();
     assert!(cancelled.cancel());
     for (id, task) in [(1, &enqueued), (2, &running), (3, &failed), (4, &cancelled)] {
         registry.insert(TaskId(id), task, write_request(1));

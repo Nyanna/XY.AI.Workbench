@@ -7,6 +7,7 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_apply() {
@@ -16,7 +17,7 @@ fn concurrent_apply() {
     let handles: Vec<_> = (0..8)
         .map(|t| {
             let p = Arc::clone(&p);
-            std::thread::spawn(move || {
+            spawn(move || {
                 for i in 0..200 {
                     let x = (t * 1000 + i) as f32;
                     let out = p.apply(&[vec![x, 0.0, 0.0]]).unwrap();

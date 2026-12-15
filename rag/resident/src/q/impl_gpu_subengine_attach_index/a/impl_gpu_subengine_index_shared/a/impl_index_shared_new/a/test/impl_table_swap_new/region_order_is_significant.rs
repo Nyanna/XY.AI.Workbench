@@ -6,6 +6,7 @@ use crate::a::variant::Variant;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::handle_launch::handleLaunch;
 use std::default::Default;
 use std::ops::Fn;
+use crate::a::lane_kind::LaneKind::Query;
 
 #[test]
 fn region_order_is_significant() {
@@ -16,7 +17,7 @@ fn region_order_is_significant() {
             regions,
             DType::F32,
             Variant::default(),
-            LaneKind::Query,
+            Query,
         )
     };
     let a = handleLaunch(0, 1);

@@ -11,14 +11,16 @@ use std::ops::DerefMut;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::c::lane_error::LaneError::NoStreamBackend;
+use crate::c::lane_error::LaneError::Record;
 
 impl Lane {
     pub(crate) fn record_event(&self) -> Result<Event, LaneError> {
-        let stream = self.stream.as_deref().ok_or(LaneError::NoStreamBackend)?;
+        let stream = self.stream.as_deref().ok_or(NoStreamBackend)?;
         let backend = stream
             .record_event()
             .map_err(|cause| {
-                LaneError::Record(EventError {
+                Record(EventError {
                     device: self.cfg.device,
                     cause,
                 })

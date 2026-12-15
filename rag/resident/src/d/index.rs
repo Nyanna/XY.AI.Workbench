@@ -17,6 +17,11 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::a::access_method::AccessMethod::Centroid;
+use crate::a::access_method::AccessMethod::Prefix;
+use crate::a::access_method::AccessMethod::Range;
+use crate::a::access_method::AccessMethod::Subtree;
+use crate::b::index_error::IndexError::Unsupported;
 
 pub(crate) trait Index: Send + Sync {
     fn dtype(&self) -> DType;
@@ -46,18 +51,18 @@ pub(crate) trait Index: Send + Sync {
     fn subscribe(&self) -> StampObserver;
     fn summary(&self, node: NodeId) -> Result<SummaryIndex, IndexError> {
         let _ = node;
-        Err(IndexError::Unsupported(AccessMethod::Centroid))
+        Err(Unsupported(Centroid))
     }
     fn children(&self, node: NodeId) -> Result<Vec<NodeId>, IndexError> {
         let _ = node;
-        Err(IndexError::Unsupported(AccessMethod::Subtree))
+        Err(Unsupported(Subtree))
     }
     fn root(&self) -> Result<NodeId, IndexError> {
-        Err(IndexError::Unsupported(AccessMethod::Subtree))
+        Err(Unsupported(Subtree))
     }
     fn cell_entries(&self, cell: CellId) -> Result<Vec<EntryId>, IndexError> {
         let _ = cell;
-        Err(IndexError::Unsupported(AccessMethod::Prefix))
+        Err(Unsupported(Prefix))
     }
     fn byte_ranges(
         &self,
@@ -65,6 +70,6 @@ pub(crate) trait Index: Send + Sync {
         last: EntryId,
     ) -> Result<Vec<ByteRange>, IndexError> {
         let _ = (first, last);
-        Err(IndexError::Unsupported(AccessMethod::Range))
+        Err(Unsupported(Range))
     }
 }

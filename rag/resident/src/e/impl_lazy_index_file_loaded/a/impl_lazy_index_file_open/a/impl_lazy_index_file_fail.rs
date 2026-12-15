@@ -4,12 +4,13 @@ use std::clone::Clone;
 use std::convert::Into;
 use std::string::String;
 use tracing::error;
+use crate::a::open_error::OpenError::Unavailable;
 
 impl LazyIndexFile {
     pub(crate) fn fail(&self, cause: impl Into<String>) -> OpenError {
         let cause = cause.into();
         error!(path = % self.path.display(), cause = % cause, "index open failed");
-        OpenError::Unavailable {
+        Unavailable {
             path: self.path.clone(),
             cause,
         }

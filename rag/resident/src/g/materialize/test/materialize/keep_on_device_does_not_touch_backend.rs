@@ -14,12 +14,13 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
+use crate::g::materialize::a::materialization::Materialization::KeepOnDevice;
 
 #[test]
 fn keep_on_device_does_not_touch_backend() {
     let b = CountingMaterialization::new((0..16).collect(), false);
     let r = deviceMaterialization(&b, Layout::contiguous(&[4], DType::F32));
-    let m = materialize(Materialization::KeepOnDevice, r.clone()).unwrap();
+    let m = materialize(KeepOnDevice, r.clone()).unwrap();
     assert!(m.is_device() && ! m.is_host());
     assert_eq!(m.handle(), Some(r.handle()));
     assert!(m.tensor().region().same_region(r.tensor().region()));

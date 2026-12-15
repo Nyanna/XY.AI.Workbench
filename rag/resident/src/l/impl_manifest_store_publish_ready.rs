@@ -22,7 +22,7 @@ impl ManifestStore {
                     match event.is_complete() {
                         Ok(done) => done,
                         Err(e) => {
-                            log::warn!("staged manifest event failed: {e}");
+                            warn!("staged manifest event failed: {e}");
                             false
                         }
                     }
@@ -39,7 +39,7 @@ impl ManifestStore {
                     published += 1;
                     drop(prev);
                 }
-                Err(e) => log::warn!("staged manifest discarded: {e}"),
+                Err(e) => warn!("staged manifest discarded: {e}"),
             }
         }
         published

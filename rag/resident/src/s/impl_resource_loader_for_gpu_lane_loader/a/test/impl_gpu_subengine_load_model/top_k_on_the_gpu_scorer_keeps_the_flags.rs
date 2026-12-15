@@ -35,6 +35,11 @@ use std::iter::Iterator;
 use std::option::Option::None;
 use std::result::Result::Ok;
 use std::vec::Vec;
+use crate::a::operation_kind::OperationKind::TopK;
+use crate::d::ram_data::RamData::HitList;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
+use std::fs::remove_dir_all;
 
 #[test]
 fn top_k_on_the_gpu_scorer_keeps_the_flags() {
@@ -48,14 +53,14 @@ fn top_k_on_the_gpu_scorer_keeps_the_flags() {
     let (flagged, flagged_task) = single_step(
         &search_task(3),
         TaskId(1),
-        OperationKind::TopK,
-        ChainInput::Data(StepOutput::Ram(RamData::ScoredHitResult(scored))),
+        TopK,
+        Data(Ram(RamData::ScoredHitResult(scored))),
     );
     let (listed, listed_task) = single_step(
         &search_task(2),
         TaskId(2),
-        OperationKind::TopK,
-        ChainInput::Data(StepOutput::Ram(RamData::HitList(plain))),
+        TopK,
+        Data(Ram(HitList(plain))),
     );
     let (_backend, mut lane) = gpu_laneGpuLane();
     let mut batch = exec_batch(vec![flagged, listed], None);
@@ -77,5 +82,5 @@ fn top_k_on_the_gpu_scorer_keeps_the_flags() {
         rig.runner.closer.counters.snapshot().ops,
         vec![(DeviceClass::Gpu(0), OpClass::TopK, 2)]
     );
-    let _ = fs::remove_dir_all(&rig.dir);
+    let _ = remove_dir_all(&rig.dir);
 }

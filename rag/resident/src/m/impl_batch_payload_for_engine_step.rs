@@ -17,6 +17,9 @@ use std::cmp::PartialEq;
 use std::option::Option::Some;
 use std::option::Option;
 use std::vec::Vec;
+use crate::a::operation_kind::OperationKind::Embedding;
+use crate::d::ram_data::RamData::TokenSequences;
+use crate::f::step_output::StepOutput::Ram;
 
 /// Rows are the token sequences of Embedding steps, consistent with `batch_info_for`.
 impl BatchPayload for EngineStep<ResidentTask, ResidentTaskError> {
@@ -25,11 +28,11 @@ impl BatchPayload for EngineStep<ResidentTask, ResidentTaskError> {
     }
 
     fn sequences(&self) -> &[Vec<u32>] {
-        if self.step.node.operation.kind() != OperationKind::Embedding {
+        if self.step.node.operation.kind() != Embedding {
             return &[];
         }
         match step_input(&self.step.node.input) {
-            Some(StepOutput::Ram(RamData::TokenSequences(sequences))) => sequences,
+            Some(Ram(TokenSequences(sequences))) => sequences,
             _ => &[],
         }
     }

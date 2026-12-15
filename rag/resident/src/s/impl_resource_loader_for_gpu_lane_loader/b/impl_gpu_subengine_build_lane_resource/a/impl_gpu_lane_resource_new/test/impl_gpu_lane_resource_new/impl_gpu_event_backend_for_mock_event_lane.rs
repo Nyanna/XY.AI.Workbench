@@ -7,18 +7,20 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::atomic::Ordering;
 use std::thread;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::yield_now;
 
 impl GpuEventBackend for MockEventLane {
     fn query(&self) -> Result<bool, String> {
-        if self.fail.load(Ordering::SeqCst) {
+        if self.fail.load(SeqCst) {
             return Err("device lost".to_string());
         }
-        Ok(self.done.load(Ordering::SeqCst))
+        Ok(self.done.load(SeqCst))
     }
 
     fn synchronize(&self) -> Result<(), String> {
-        while !self.done.load(Ordering::SeqCst) {
-            thread::yield_now();
+        while !self.done.load(SeqCst) {
+            yield_now();
         }
         Ok(())
     }

@@ -7,6 +7,7 @@ use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::clone::Clone;
 use std::ops::Index;
 use std::result::Result::Err;
+use std::fs::write;
 
 #[test]
 fn empty_weight_paths_and_bad_files_are_load_errors() {
@@ -23,7 +24,7 @@ fn empty_weight_paths_and_bad_files_are_load_errors() {
         Err(TransformerError::Load { .. }))
     );
     let broken = good[0].with_file_name("broken.safetensors");
-    std::fs::write(&broken, [1u8, 2, 3]).unwrap();
+    write(&broken, [1u8, 2, 3]).unwrap();
     fx.desc.weight_paths = vec![broken];
     assert!(
         matches!(TransformerModel::load(& fx.desc, DeviceClass::Cpu),

@@ -6,9 +6,10 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_regi
 use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use crate::a::device_kind::DeviceKind::Cpu;
 
 pub(crate) fn expect_errEncoder(fx: &FixtureEncoder) -> EncoderBuildError {
-    match build_encoder(&fx.desc, DeviceClass::Cpu) {
+    match build_encoder(&fx.desc, Cpu) {
         Ok(_) => panic!("build unexpectedly succeeded"),
         Err(e) => e,
     }

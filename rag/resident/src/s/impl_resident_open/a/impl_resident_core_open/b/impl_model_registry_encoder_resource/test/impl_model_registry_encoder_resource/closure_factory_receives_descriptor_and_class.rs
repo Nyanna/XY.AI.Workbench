@@ -15,11 +15,12 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
 use std::vec::Vec;
+use std::sync::Mutex;
 
 #[test]
 fn closure_factory_receives_descriptor_and_class() {
     let fx = fixtureModel();
-    let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let seen = Arc::new(Mutex::new(Vec::new()));
     let source = fx.desc.clone();
     let log = Arc::clone(&seen);
     let closure = move |d: &ModelDescriptor, c: DeviceClass| -> Result<Encoder, String> {

@@ -12,13 +12,14 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_model_regi
 use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::option::Option::None;
 use std::sync::atomic::Ordering;
+use crate::a::device_kind::DeviceKind::Cpu;
 
 #[test]
 fn load_returns_descriptor_class_and_encoder() {
     let fx = fixtureModel();
     let (registry, calls) = registry_with_custom(&fx, None);
     let desc = custom_descriptor(&fx);
-    let loaded = registry.load_encoder(&desc, DeviceClass::Cpu).ok().unwrap();
+    let loaded = registry.load_encoder(&desc, Cpu).ok().unwrap();
     assert_eq!(loaded.descriptor(), & desc);
     assert_eq!(loaded.device_class(), DeviceClass::Cpu);
     assert_eq!(loaded.encoder().output_dim(), HIDDENModel);

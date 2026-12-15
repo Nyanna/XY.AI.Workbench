@@ -12,14 +12,16 @@ use crate::a::lock::lock;
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::b::impl_cpu_subengine_config_new::tests::request_cpu::requestCpu;
 use std::string::ToString;
 use std::thread;
+use crate::a::metric::Metric::Dot;
+use std::thread::current;
 
 impl CpuPayload for ScoreJob {
     fn execute_batch(batch: ExecBatch<Self>, ctx: &CpuContext<'_>) {
         for job in batch.tasks {
             let result = ctx
-                .score(&requestCpu(&job.index, Metric::Dot, &job.query, &job.entries))
+                .score(&requestCpu(&job.index, Dot, &job.query, &job.entries))
                 .map_err(|e| e.to_string());
-            lock(&job.log).push((job.id, thread::current().id(), result));
+            lock(&job.log).push((job.id, current().id(), result));
         }
     }
 }

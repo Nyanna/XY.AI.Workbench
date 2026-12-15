@@ -8,6 +8,7 @@ use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_p
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::b::slot_report::SlotReport;
 use std::clone::Clone;
 use std::sync::Arc;
+use std::thread::spawn;
 
 #[test]
 fn poisoned_locks_are_taken_overCommunication() {
@@ -16,7 +17,7 @@ fn poisoned_locks_are_taken_overCommunication() {
     env.push_write(1, 1, 0);
     let updates = Arc::clone(&env.updates);
     let residency = Arc::clone(&env.residency);
-    let _ = std::thread::spawn(move || {
+    let _ = spawn(move || {
             let _u = updates.lock().unwrap();
             let _r = residency.lock().unwrap();
             panic!("poison");

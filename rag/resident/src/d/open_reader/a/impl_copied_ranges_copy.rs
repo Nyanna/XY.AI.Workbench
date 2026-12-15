@@ -11,6 +11,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
 use tokio_util::bytes::Bytes;
+use crate::c::decode_error::DecodeError::Data;
 
 impl CopiedRanges {
     pub(crate) fn copy(bytes: &[u8], mut ranges: Vec<Range<u64>>) -> Result<CopiedRanges, DecodeError> {
@@ -30,7 +31,7 @@ impl CopiedRanges {
                     .ok()
                     .zip(usize::try_from(range.end).ok())
                     .and_then(|(s, e)| bytes.get(s..e))
-                    .ok_or_else(|| DecodeError::Data("column chunk is outside the file".into()))?;
+                    .ok_or_else(|| Data("column chunk is outside the file".into()))?;
                 Ok((range.start, Bytes::copy_from_slice(slice)))
             })
             .collect::<Result<Vec<_>, DecodeError>>()?;

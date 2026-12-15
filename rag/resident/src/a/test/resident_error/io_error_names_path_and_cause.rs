@@ -3,12 +3,15 @@ use std::convert::From;
 use std::io;
 use std::path::PathBuf;
 use std::string::ToString;
+use crate::a::resident_error::ResidentError::Io;
+use std::io::Error;
+use std::io::ErrorKind::NotFound;
 
 #[test]
 fn io_error_names_path_and_cause() {
-    let error = ResidentError::Io {
+    let error = Io {
         path: PathBuf::from("/tmp/missing.rs"),
-        source: io::Error::new(io::ErrorKind::NotFound, "gone"),
+        source: Error::new(NotFound, "gone"),
     };
     let text = error.to_string();
     assert!(text.contains("/tmp/missing.rs"), "{text}");

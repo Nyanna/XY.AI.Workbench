@@ -4,13 +4,14 @@ use std::clone::Clone;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::a::layout_error::LayoutError::DimOutOfRange;
 
 impl Layout {
     pub(crate) fn transpose(&self, dim1: usize, dim2: usize) -> Result<Layout, LayoutError> {
         let rank = self.rank();
         for dim in [dim1, dim2] {
             if dim >= rank {
-                return Err(LayoutError::DimOutOfRange { dim, rank });
+                return Err(DimOutOfRange { dim, rank });
             }
         }
         let mut out = self.clone();

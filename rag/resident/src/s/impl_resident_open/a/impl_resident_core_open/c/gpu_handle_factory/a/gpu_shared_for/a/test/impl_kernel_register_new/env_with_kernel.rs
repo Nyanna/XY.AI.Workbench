@@ -14,6 +14,7 @@ use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
+use crate::a::device_handle::DeviceHandle::Gpu;
 
 pub(crate) fn env_withKernel(register_kernels: bool) -> EnvKernel {
     let compiler = Arc::new(MockCompilerKernelScoring {
@@ -24,7 +25,7 @@ pub(crate) fn env_withKernel(register_kernels: bool) -> EnvKernel {
     });
     let register = Arc::new(
         KernelRegister::new(
-            DeviceHandle::Gpu(0),
+            Gpu(0),
             compiler.clone(),
             loader,
             library_kernel_source(),

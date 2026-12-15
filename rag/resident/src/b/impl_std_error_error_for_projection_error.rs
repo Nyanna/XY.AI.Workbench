@@ -1,3 +1,4 @@
 use crate::a::projection_error::ProjectionError;
+use std::error::Error;
 
-impl std::error::Error for ProjectionError {}
+impl Error for ProjectionError {}

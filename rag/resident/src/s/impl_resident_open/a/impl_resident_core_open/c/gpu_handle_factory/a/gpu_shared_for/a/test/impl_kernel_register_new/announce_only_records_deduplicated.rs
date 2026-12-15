@@ -12,15 +12,19 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_kernel_register_new::tests::cpu_rig::cpu_rig;
 use std::cmp::PartialEq;
 use std::sync::atomic::Ordering;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::execution_environment::ExecutionEnvironment::CpuOnly;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Scorer;
 
 #[test]
 fn announce_only_records_deduplicated() {
     let r = cpu_rig();
-    let a = ResourceRequirements::new(ResourceKind::Encoder, ExecutionEnvironment::Any)
+    let a = ResourceRequirements::new(Encoder, Any)
         .with_model(ModelId::new("m"));
     let b = ResourceRequirements::new(
-        ResourceKind::Scorer,
-        ExecutionEnvironment::CpuOnly,
+        Scorer,
+        CpuOnly,
     );
     r.core.announce(&a);
     r.core.announce(&b);

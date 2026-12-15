@@ -12,19 +12,22 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
+use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::notify_mode::NotifyMode::Fail;
+use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::notify_mode::NotifyMode::Immediate;
+use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::notify_mode::NotifyMode::Store;
 
 impl StreamBackend for NotifyStream {
     fn notify_on_complete(&self, f: Notify) -> Result<bool, String> {
         match self.mode {
-            NotifyMode::Store => {
+            Store => {
                 *self.stored.lock().unwrap() = Some(f);
                 Ok(true)
             }
-            NotifyMode::Immediate => {
+            Immediate => {
                 f();
                 Ok(true)
             }
-            NotifyMode::Fail => Err("host function rejected".to_string()),
+            Fail => Err("host function rejected".to_string()),
         }
     }
 

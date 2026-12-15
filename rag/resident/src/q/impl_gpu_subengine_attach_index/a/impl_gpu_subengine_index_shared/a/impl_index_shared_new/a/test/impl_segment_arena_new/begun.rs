@@ -7,9 +7,10 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_segment_arena_new::tests::spec_embedding::specEmbedding;
 use std::clone::Clone;
 use std::sync::Arc;
+use crate::b::batch_mode::BatchMode::Normal;
 
 pub(crate) fn begun(script: &Arc<ScriptEmbedding>) -> (BatchInterface<Arc<ScriptEmbedding>>, BatchId) {
     let batch = BatchInterface::new(Arc::clone(script));
-    let id = batch.begin(specEmbedding(), BatchMode::Normal).unwrap();
+    let id = batch.begin(specEmbedding(), Normal).unwrap();
     (batch, id)
 }

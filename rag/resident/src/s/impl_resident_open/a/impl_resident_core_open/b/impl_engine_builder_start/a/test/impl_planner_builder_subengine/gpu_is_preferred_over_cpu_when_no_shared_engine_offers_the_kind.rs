@@ -27,13 +27,14 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
+use crate::a::resource_kind::ResourceKind::Index;
 
 #[test]
 fn gpu_is_preferred_over_cpu_when_no_shared_engine_offers_the_kind() {
     let log = new_logPlanner();
     let [cpu, gpu, _] = trioPlanner(&log);
     let shared = Arc::new(
-        MockEngine::new("shared", QueueKind::Shared, &[ResourceKind::Index], &log),
+        MockEngine::new("shared", Shared, &[Index], &log),
     );
     let values = ChainBuilder::new(None);
     let planner = startedPlanner(&[cpu, gpu, shared], &values);

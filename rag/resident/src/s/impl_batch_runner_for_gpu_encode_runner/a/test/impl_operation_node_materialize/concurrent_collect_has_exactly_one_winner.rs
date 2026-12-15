@@ -19,6 +19,8 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_collect_has_exactly_one_winner() {
@@ -29,9 +31,9 @@ fn concurrent_collect_has_exactly_one_winner() {
         .map(|_| {
             let collector = chain.collector.clone();
             let wins = wins.clone();
-            std::thread::spawn(move || match collector.collect() {
+            spawn(move || match collector.collect() {
                 Ok(_) => {
-                    wins.fetch_add(1, Ordering::SeqCst);
+                    wins.fetch_add(1, SeqCst);
                 }
                 Err(e) => assert_eq!(e, ResultErrorChain::MissingResult),
             })

@@ -6,11 +6,12 @@ use crate::e::memory_backend::MemoryBackend;
 use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 use std::result::Result::Err;
+use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn invalid_allocation_arguments() {
     let b = backendCpu();
-    let w = ArenaKind::Weights;
+    let w = Weights;
     assert_eq!(b.allocate(w, 0, 1), Err(BackendErrorMemory::AllocationFailed));
     assert_eq!(b.allocate(w, 8, 0), Err(BackendErrorMemory::AllocationFailed));
     assert_eq!(b.allocate(w, 8, 3), Err(BackendErrorMemory::AllocationFailed));

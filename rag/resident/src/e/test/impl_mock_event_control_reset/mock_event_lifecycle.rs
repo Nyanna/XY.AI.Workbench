@@ -7,14 +7,16 @@ use std::result::Result::Ok;
 use std::string::ToString;
 use std::thread;
 use std::time::Duration;
+use std::thread::sleep;
+use std::thread::spawn;
 
 #[test]
 fn mock_event_lifecycle() {
     let (ev, ctl) = Event::mock();
     assert_eq!(ev.is_complete(), Ok(false));
     let clone = ev.clone();
-    let h = thread::spawn(move || clone.wait());
-    thread::sleep(Duration::from_millis(20));
+    let h = spawn(move || clone.wait());
+    sleep(Duration::from_millis(20));
     ctl.complete();
     assert_eq!(h.join().unwrap(), Ok(()));
     assert_eq!(ev.is_complete(), Ok(true));

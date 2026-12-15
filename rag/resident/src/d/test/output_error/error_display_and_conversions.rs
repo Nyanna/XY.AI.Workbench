@@ -7,6 +7,16 @@ use crate::a::pool_norm_error::PoolNormError;
 use std::convert::From;
 use std::convert::Into;
 use std::string::ToString;
+use crate::a::access_error::AccessError::Backend;
+use crate::a::kernel_error::KernelError::UnknownKernel;
+use crate::a::pool_norm_error::PoolNormError::ZeroDimension;
+use crate::c::lane_error::LaneError::NoStreamBackend;
+use crate::d::output_error::OutputError::InvalidResult;
+use crate::d::output_error::OutputError::Kernel;
+use crate::d::output_error::OutputError::Lane;
+use crate::d::output_error::OutputError::Memory;
+use crate::d::output_error::OutputError::PoolNorm;
+use crate::d::output_error::OutputError::SlotTooSmall;
 
 #[test]
 fn error_display_and_conversions() {
@@ -15,15 +25,15 @@ fn error_display_and_conversions() {
         "inkompatibel: Output-Datentyp U8"
     );
     let all = [
-        OutputError::Memory(AccessError::Backend("x".into())),
-        OutputError::PoolNorm(PoolNormError::ZeroDimension),
-        OutputError::InvalidResult("bad".into()),
-        OutputError::SlotTooSmall {
+        Memory(Backend("x".into())),
+        PoolNorm(ZeroDimension),
+        InvalidResult("bad".into()),
+        SlotTooSmall {
             required: 8,
             available: 4,
         },
-        OutputError::Kernel(KernelError::UnknownKernel("k".into())),
-        OutputError::Lane(LaneError::NoStreamBackend),
+        Kernel(UnknownKernel("k".into())),
+        Lane(NoStreamBackend),
     ];
     for e in &all {
         assert!(! e.to_string().is_empty());

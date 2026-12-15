@@ -1,3 +1,4 @@
 use crate::a::planner_config_error::PlannerConfigError;
+use std::error::Error;
 
-impl std::error::Error for PlannerConfigError {}
+impl Error for PlannerConfigError {}

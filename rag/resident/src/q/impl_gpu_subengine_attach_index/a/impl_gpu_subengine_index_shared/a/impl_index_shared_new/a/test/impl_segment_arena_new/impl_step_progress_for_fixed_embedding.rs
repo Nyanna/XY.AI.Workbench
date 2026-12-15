@@ -7,13 +7,14 @@ use std::ops::DerefMut;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
+use crate::c::write_result::WriteResult::Complete;
 
 impl StepProgress for FixedEmbedding {
     fn write_result(&self, range: RegionHandle) -> Result<WriteResult, String> {
         let mut at = self.1.lock().unwrap();
         let v = self.0.get(*at).cloned().unwrap_or(Ok(0));
         *at += 1;
-        v.map(|len| WriteResult::Complete {
+        v.map(|len| Complete {
             region: range,
             len,
         })

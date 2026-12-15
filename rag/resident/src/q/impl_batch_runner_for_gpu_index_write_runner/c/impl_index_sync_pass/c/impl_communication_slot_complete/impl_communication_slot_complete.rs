@@ -17,17 +17,19 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use crate::a::completion_error::CompletionError::NoIndexAttached;
+use crate::a::completion_error::CompletionError::StaleMapping;
 
 impl CommunicationSlot {
     /// Full completion: attempt against the batch epoch; on stale mapping repeat under the
     /// Structure-Lock.
     pub(crate) fn complete(&mut self, batch: &Manifest) -> Result<SlotOutput, CompletionError> {
         match self.try_complete(batch) {
-            Err(CompletionError::StaleMapping) => {}
+            Err(StaleMapping) => {}
             other => return other,
         }
         warn!(target : LOG_TARGETCommunicationSlot, "stale Mapping");
-        let index = self.index.clone().ok_or(CompletionError::NoIndexAttached)?;
+        let index = self.index.clone().ok_or(NoIndexAttached)?;
         let mapping = Arc::clone(&self.mapping);
         let updates = Arc::clone(&self.updates);
         let residency = Arc::clone(&self.residency);

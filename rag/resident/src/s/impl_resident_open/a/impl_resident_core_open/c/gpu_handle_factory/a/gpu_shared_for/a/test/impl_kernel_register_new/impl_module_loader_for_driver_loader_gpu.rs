@@ -21,6 +21,12 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
+use crate::a::code_kind::CodeKind::Ptx;
+use crate::a::load_failure::LoadFailure::MissingSymbol;
+use crate::a::load_failure::LoadFailure::Other;
+use crate::a::load_failure::LoadFailure::PtxRejected;
+use cudarc::driver::result::module::get_function;
+use cudarc::driver::result::module::load_data;
 
 impl ModuleLoader for DriverLoaderGpu {
     fn device_capability(&self) -> Option<ComputeCapability> {
@@ -32,15 +38,15 @@ impl ModuleLoader for DriverLoaderGpu {
             image: &CodeImage,
             symbol: &str,
         ) -> Result<Arc<dyn KernelFunction>, LoadFailure> {
-            self.ctx.bind_to_thread().map_err(|e| LoadFailure::Other(textGpuKernel(e)))?;
+            self.ctx.bind_to_thread().map_err(|e| Other(textGpuKernel(e)))?;
             let mut data = image.bytes.clone();
             data.push(0);
-            let raw = unsafe { drv::module::load_data(data.as_ptr().cast()) }
+            let raw = unsafe { load_data(data.as_ptr().cast()) }
                 .map_err(|e| {
-                    if image.kind == CodeKind::Ptx {
-                        LoadFailure::PtxRejected(textGpuKernel(e))
+                    if image.kind == Ptx {
+                        PtxRejected(textGpuKernel(e))
                     } else {
-                        LoadFailure::Other(textGpuKernel(e))
+                        Other(textGpuKernel(e))
                     }
                 })?;
             let module = Arc::new(ModuleOwnerGpu {
@@ -48,13 +54,13 @@ impl ModuleLoader for DriverLoaderGpu {
                 raw,
             });
             let name = CString::new(symbol)
-                .map_err(|e| LoadFailure::Other(e.to_string()))?;
-            let func = unsafe { drv::module::get_function(raw, name) }
+                .map_err(|e| Other(e.to_string()))?;
+            let func = unsafe { get_function(raw, name) }
                 .map_err(|e| {
                     if e.0 == sys::CUresult::CUDA_ERROR_NOT_FOUND {
-                        LoadFailure::MissingSymbol(symbol.to_string())
+                        MissingSymbol(symbol.to_string())
                     } else {
-                        LoadFailure::Other(textGpuKernel(e))
+                        Other(textGpuKernel(e))
                     }
                 })?;
             Ok(

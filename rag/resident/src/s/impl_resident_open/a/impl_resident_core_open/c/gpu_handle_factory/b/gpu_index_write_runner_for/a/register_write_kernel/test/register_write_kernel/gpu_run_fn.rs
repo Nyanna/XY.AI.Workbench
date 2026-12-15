@@ -4,11 +4,12 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
 use std::string::ToString;
+use std::fs::write;
 
 pub(crate) fn gpu_run(dim: u32, tag: &str) -> Option<GpuRun> {
     let run = build_gpu_run(dim, tag);
     match &run {
-        Some(r) => std::fs::write(r.dir.join("dim"), dim.to_string()).unwrap(),
+        Some(r) => write(r.dir.join("dim"), dim.to_string()).unwrap(),
         None => (),
     }
     run

@@ -14,6 +14,7 @@ use std::marker::Sync;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use crate::a::resource_kind::ResourceKind::Index;
 
 impl<D, T, E, V, R, OE> Engine<D, T, E, V, R, OE>
 where
@@ -27,6 +28,6 @@ where
     pub(crate) fn is_index_loaded(&self, id: &IndexId) -> Option<bool> {
         self.index(id)?;
         let engines = lock(&self.subengines).clone();
-        Some(engines.iter().any(|s| s.is_loaded(ResourceKind::Index, None)))
+        Some(engines.iter().any(|s| s.is_loaded(Index, None)))
     }
 }

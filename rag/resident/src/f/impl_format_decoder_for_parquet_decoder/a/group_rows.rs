@@ -4,6 +4,7 @@ use std::convert::TryFrom;
 use std::iter::Iterator;
 use std::result::Result;
 use std::vec::Vec;
+use crate::c::decode_error::DecodeError::Data;
 
 pub(crate) fn group_rows(meta: &ParquetMetaData) -> Result<Vec<u64>, DecodeError> {
     meta.row_groups()
@@ -11,7 +12,7 @@ pub(crate) fn group_rows(meta: &ParquetMetaData) -> Result<Vec<u64>, DecodeError
         .enumerate()
         .map(|(i, group)| {
             u64::try_from(group.num_rows())
-                .map_err(|_| DecodeError::Data(format!("row group {i} has a negative row count")))
+                .map_err(|_| Data(format!("row group {i} has a negative row count")))
         })
         .collect()
 }

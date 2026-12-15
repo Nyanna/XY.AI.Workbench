@@ -1,3 +1,6 @@
+use xy_ai_rag::DeviceSelection::CpuOnly;
+use xy_ai_rag::ResidentError::Model;
+
 #[path = "turn_on_support/test_tree.rs"]
 mod test_tree;
 
@@ -9,11 +12,11 @@ use test_tree::{config, watchdog, write};
 #[test]
 fn missing_model_returns_model_error() {
     watchdog(|scratch| {
-        let mut config = config(&scratch.join("index"), DeviceSelection::CpuOnly);
+        let mut config = config(&scratch.join("index"), CpuOnly);
         let missing = scratch.join("missing-model");
         config.model_dir = missing.clone();
         match Resident::open(config) {
-            Err(ResidentError::Model(message)) => {
+            Err(Model(message)) => {
                 assert!(message.contains(missing.to_str().unwrap()), "{message}");
             }
             Err(other) => panic!("expected a model error, got {other:?}"),
@@ -25,7 +28,7 @@ fn missing_model_returns_model_error() {
 #[test]
 fn invalid_inputs_return_errors_and_zero_top_k_does_no_work() {
     watchdog(|scratch| {
-        let resident = Resident::open(config(&scratch.join("index"), DeviceSelection::CpuOnly)).unwrap();
+        let resident = Resident::open(config(&scratch.join("index"), CpuOnly)).unwrap();
         let root = scratch.join("sources");
         write(&root, "readme.txt", "Sourdough bread is baked in a hot oven.\n");
         assert_eq!(resident.index_tree("docs", &root).unwrap().files_indexed, 1);

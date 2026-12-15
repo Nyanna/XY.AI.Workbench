@@ -10,11 +10,12 @@ use std::ops::Drop;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::atomic::Ordering::SeqCst;
+use crossbeam::epoch::unprotected;
 
 impl<M, P, R, E> Drop for Queue<M, P, R, E> {
     fn drop(&mut self) {
         unsafe {
-            let guard = epoch::unprotected();
+            let guard = unprotected();
             let mut cur = self.head.load(Relaxed, guard);
             while !cur.is_null() {
                 let owned = cur.into_owned();

@@ -19,6 +19,9 @@ use std::panic::catch_unwind;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::launch::Launch::Finished;
+use crate::a::launch::Launch::Pending;
 
 impl<M, P> CpuLaneResource<M, P>
 where
@@ -29,14 +32,14 @@ where
         let Formed { mut batch, claims, .. } = formed;
         let outcome = catch_unwind(AssertUnwindSafe(|| self.runner.run(lane, &mut batch)));
         let completed = match outcome {
-            Ok(Launch::Finished) => {
+            Ok(Finished) => {
                 drop(batch);
                 true
             }
-            Ok(Launch::Pending) => {
+            Ok(Pending) => {
                 error!("cpu lane batching: runner left a batch pending");
                 let result = Err(EventError {
-                    device: DeviceHandle::Cpu,
+                    device: Cpu,
                     cause: "cpu batches run synchronously".to_string(),
                 });
                 let collected = catch_unwind(

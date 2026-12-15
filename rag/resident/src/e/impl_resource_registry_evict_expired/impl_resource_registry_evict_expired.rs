@@ -17,6 +17,8 @@ use std::option::Option::None;
 use std::sync::Arc;
 use std::time::Instant;
 use std::vec::Vec;
+use crate::a::resource_state::ResourceState::Ready;
+use crate::a::resource_state::ResourceState::Uninitialized;
 
 impl<H: Send + Sync + 'static> ResourceRegistry<H> {
     /// End-of-iteration eviction. Returns the evicted keys.
@@ -32,7 +34,7 @@ impl<H: Send + Sync + 'static> ResourceRegistry<H> {
             let ttl = self.config.ttl(resource.class);
             let dropped = {
                 let mut inner = resource.inner.lock();
-                let expired = inner.state == ResourceState::Ready && inner.in_use == 0
+                let expired = inner.state == Ready && inner.in_use == 0
                     && inner
                         .last_used
                         .map(|last| now.saturating_duration_since(last) >= ttl)
@@ -40,7 +42,7 @@ impl<H: Send + Sync + 'static> ResourceRegistry<H> {
                 if !expired {
                     continue;
                 }
-                inner.state = ResourceState::Uninitialized;
+                inner.state = Uninitialized;
                 inner.last_used = None;
                 inner.handle.take()
             };

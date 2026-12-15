@@ -5,11 +5,12 @@ use crate::a::pooling::Pooling;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::impl_built_encoder_into_encoder::tests::expect_err_encoder::expect_errEncoder;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::impl_built_encoder_into_encoder::tests::incompatible_reason::incompatible_reason;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_model_registry_with_builtin::a::build_bert_encoder::a::impl_built_encoder_into_encoder::tests::plain_encoder::plainEncoder;
+use crate::a::pooling::Pooling::Cls;
 
 #[test]
 fn cls_pooling_is_incompatible() {
     let mut fx = plainEncoder();
-    fx.desc.pooling = Pooling::Cls;
+    fx.desc.pooling = Cls;
     let reason = incompatible_reason(expect_errEncoder(&fx));
     assert!(reason.contains("Cls"), "{reason}");
 }

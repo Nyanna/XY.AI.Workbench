@@ -16,11 +16,12 @@ use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_ma
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::store_chain::storeChain;
 use std::result::Result::Err;
 use std::vec::Vec;
+use crate::d::ram_data::RamData::HitList;
 
 #[test]
 fn embedding_rejects_other_shapes() {
     let (chain, _, _, _) = start(embedding_kind(&["a"]), 1);
-    storeChain(&chain, ram(RamData::HitList(Vec::new())));
+    storeChain(&chain, ram(HitList(Vec::new())));
     assert_eq!(
         chain.collector.collect(), Err(ResultErrorChain::KindMismatch { task_kind :
         "embedding", found : DataShape::HitList })

@@ -34,14 +34,22 @@ use std::iter::Extend;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::operation_kind::OperationKind::Embedding;
+use crate::a::operation_kind::OperationKind::IndexWrite;
+use crate::a::operation_kind::OperationKind::L2Normalization;
+use crate::a::operation_kind::OperationKind::Pooling;
+use crate::a::operation_kind::OperationKind::Tokenization;
+use crate::d::ram_data::RamData::TextList;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
 
 #[test]
 fn embed_chain_matches_the_plan() {
     let encoder = [
-        OperationKind::Tokenization,
-        OperationKind::Embedding,
-        OperationKind::Pooling,
-        OperationKind::L2Normalization,
+        Tokenization,
+        Embedding,
+        Pooling,
+        L2Normalization,
     ];
     for (target, expect_write) in [(None, false), (Some(write_request(2)), true)] {
         let data = embed_task(&["abc", "de"], target);
@@ -54,12 +62,12 @@ fn embed_chain_matches_the_plan() {
         kinds.extend(built.step.rest.iter().map(|s| s.node.operation.kind()));
         let mut expected = encoder.to_vec();
         if expect_write {
-            expected.push(OperationKind::IndexWrite);
+            expected.push(IndexWrite);
         }
         assert_eq!(kinds, expected);
         assert_eq!(built.step.context.id, TaskId(5));
         assert_eq!(built.step.context.priority, 3);
-        let ChainInput::Data(StepOutput::Ram(RamData::TextList(texts))) = &built.step.node.input
+        let Data(Ram(TextList(texts))) = &built.step.node.input
         else {
             panic!("first step must receive the texts");
         };

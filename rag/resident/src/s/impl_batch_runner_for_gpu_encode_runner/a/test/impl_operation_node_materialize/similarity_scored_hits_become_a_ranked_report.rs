@@ -25,6 +25,7 @@ use std::ops::Index;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::vec::Vec;
+use crate::i::impl_collector_chain_collect::a::collected_result::CollectedResult::Report;
 
 #[test]
 fn similarity_scored_hits_become_a_ranked_report() {
@@ -41,7 +42,7 @@ fn similarity_scored_hits_become_a_ranked_report() {
     };
     storeChain(&chain, ram(RamData::ScoredHitResult(result)));
     match chain.collector.collect() {
-        Ok(CollectedResult::Report(report)) => {
+        Ok(Report(report)) => {
             assert_eq!(report.task_id, TaskId(42));
             assert_eq!(report.candidate_count, 3);
             let ids: Vec<u64> = report.hits.iter().map(|h| h.entry_id.0).collect();

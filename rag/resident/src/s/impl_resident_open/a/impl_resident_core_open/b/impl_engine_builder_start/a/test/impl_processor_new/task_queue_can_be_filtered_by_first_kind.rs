@@ -13,16 +13,18 @@ use std::cmp::PartialEq;
 use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Scorer;
 
 #[test]
 fn task_queue_can_be_filtered_by_first_kind() {
     let p = make(vec![], false);
-    p.submit(1, TaskParams::default(), Some(ResourceKind::Encoder));
+    p.submit(1, TaskParams::default(), Some(Encoder));
     p.submit(2, TaskParams::default(), None);
-    p.submit(3, TaskParams::default(), Some(ResourceKind::Scorer));
+    p.submit(3, TaskParams::default(), Some(Scorer));
     let mut claim = p
         .task_queue()
-        .take_where(|m| m.first_kind == Some(ResourceKind::Scorer))
+        .take_where(|m| m.first_kind == Some(Scorer))
         .unwrap();
     let payload = claim.take_payload().unwrap();
     assert_eq!(payload.claim().unwrap(), 3);

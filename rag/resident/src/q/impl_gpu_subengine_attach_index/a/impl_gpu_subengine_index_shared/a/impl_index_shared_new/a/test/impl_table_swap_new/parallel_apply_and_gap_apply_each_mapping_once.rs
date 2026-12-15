@@ -18,6 +18,7 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::thread;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn parallel_apply_and_gap_apply_each_mapping_once() {
@@ -27,7 +28,7 @@ fn parallel_apply_and_gap_apply_each_mapping_once() {
     let appliers: Vec<_> = (0..4)
         .map(|t| {
             let (p, counts) = (Arc::clone(&p), Arc::clone(&counts));
-            thread::spawn(move || {
+            spawn(move || {
                 for i in 0..25u64 {
                     let counts = Arc::clone(&counts);
                     p.apply_with_mapping(
@@ -44,7 +45,7 @@ fn parallel_apply_and_gap_apply_each_mapping_once() {
     let gappers: Vec<_> = (0..2)
         .map(|_| {
             let p = Arc::clone(&p);
-            thread::spawn(move || {
+            spawn(move || {
                 for _ in 0..50 {
                     p.run_gap();
                 }

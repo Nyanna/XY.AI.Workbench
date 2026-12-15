@@ -25,6 +25,10 @@ use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
 use std::time::Instant;
+use crate::a::resource_state::ResourceState::Backoff;
+use crate::a::resource_state::ResourceState::Loading;
+use crate::a::resource_state::ResourceState::Ready;
+use crate::b::lifecycle_error::LifecycleError::Failed;
 
 impl<H: Send + Sync + 'static> LoadTicket<H> {
     /// Runs the loader synchronously on the caller's thread. A loader panic is
@@ -46,7 +50,7 @@ impl<H: Send + Sync + 'static> LoadTicket<H> {
         let mut discarded: Option<H> = None;
         let result = {
             let mut inner = resource.inner.lock();
-            if inner.state != ResourceState::Loading || inner.epoch != self.epoch {
+            if inner.state != Loading || inner.epoch != self.epoch {
                 warn!(
                     "resource {}: load result of task {} discarded, state changed meanwhile",
                     resource.key, self.task_id
@@ -55,26 +59,26 @@ impl<H: Send + Sync + 'static> LoadTicket<H> {
                     match outcome {
                         Ok(handle) => {
                             discarded = Some(handle);
-                            LifecycleError::Failed(
+                            Failed(
                                 "load superseded by a state change".to_string(),
                             )
                         }
-                        Err(message) => LifecycleError::Failed(message),
+                        Err(message) => Failed(message),
                     },
                 )
             } else {
                 match outcome {
                     Ok(handle) => {
                         inner.handle = Some(Arc::new(handle));
-                        inner.state = ResourceState::Ready;
+                        inner.state = Ready;
                         inner.backoff_until = None;
                         inner.last_used = Some(now);
                         Ok(())
                     }
                     Err(message) => {
-                        inner.state = ResourceState::Backoff;
+                        inner.state = Backoff;
                         inner.backoff_until = Some(deadline(now, resource.backoff));
-                        Err(LifecycleError::Failed(message))
+                        Err(Failed(message))
                     }
                 }
             }
@@ -84,7 +88,7 @@ impl<H: Send + Sync + 'static> LoadTicket<H> {
             Ok(()) => {
                 debug!("resource {}: loaded by task {}", resource.key, self.task_id)
             }
-            Err(LifecycleError::Failed(message)) => {
+            Err(Failed(message)) => {
                 error!(
                     "resource {}: load failed (task {}): {}", resource.key, self.task_id,
                     message

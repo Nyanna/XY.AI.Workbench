@@ -13,6 +13,8 @@ use log::warn;
 use std::option::Option::None;
 use std::result::Result;
 use std::vec::Vec;
+use crate::a::launch::Launch::Finished;
+use std::mem::replace;
 
 impl<P: CpuPayload> BatchRunner<P> for CpuRunnerCpu<P> {
     fn collect(
@@ -21,7 +23,7 @@ impl<P: CpuPayload> BatchRunner<P> for CpuRunnerCpu<P> {
         _batch: ExecBatch<P>,
         _result: Result<
             (),
-            crate::b::event_error::EventError,
+            EventError,
         >,
     ) {
         warn!(
@@ -30,7 +32,7 @@ impl<P: CpuPayload> BatchRunner<P> for CpuRunnerCpu<P> {
     }
 
     fn run(&self, lane: &mut Lane, batch: &mut ExecBatch<P>) -> Launch {
-        let owned = std::mem::replace(
+        let owned = replace(
             batch,
             ExecBatch {
                 tasks: Vec::new(),
@@ -40,6 +42,6 @@ impl<P: CpuPayload> BatchRunner<P> for CpuRunnerCpu<P> {
         );
         let ctx = CpuContext::new(&self.sub, lane);
         P::execute_batch(owned, &ctx);
-        Launch::Finished
+        Finished
     }
 }

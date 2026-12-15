@@ -8,18 +8,19 @@ use crate::c::track_spec::TrackSpec;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::victims::victims;
 use std::default::Default;
 use std::result::Result::Ok;
+use crate::a::tier_eviction::TierEviction::Ram;
 
 #[test]
 fn make_room_counts_deferred_bytes_until_reclaim() {
     let fx = FxEviction::new();
-    fx.ev.set_budget(TierEviction::Ram, TierBudget::new(300, 0, 0));
+    fx.ev.set_budget(Ram, TierBudget::new(300, 0, 0));
     for i in 1..=3u64 {
-        fx.add(i, TierEviction::Ram, 100, i as f64, 0);
+        fx.add(i, Ram, 100, i as f64, 0);
     }
-    let first = fx.ev.make_room(TierEviction::Ram, 100).unwrap();
+    let first = fx.ev.make_room(Ram, 100).unwrap();
     assert_eq!(victims(& first), vec![1]);
     assert_eq!(fx.ev.occupancy(TierEviction::Ram), 300);
-    let second = fx.ev.make_room(TierEviction::Ram, 100).unwrap();
+    let second = fx.ev.make_room(Ram, 100).unwrap();
     assert_eq!(victims(& second), vec![2]);
     assert_eq!(fx.reclaim_all(), 2);
     assert_eq!(fx.ev.occupancy(TierEviction::Ram), 100);

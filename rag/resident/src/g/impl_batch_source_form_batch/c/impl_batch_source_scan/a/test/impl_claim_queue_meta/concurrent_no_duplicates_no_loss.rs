@@ -12,6 +12,8 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::thread;
 use std::vec::Vec;
+use std::thread::spawn;
+use std::thread::yield_now;
 
 #[test]
 fn concurrent_no_duplicates_no_loss() {
@@ -24,7 +26,7 @@ fn concurrent_no_duplicates_no_loss() {
         let q = q.clone();
         handles
             .push(
-                thread::spawn(move || {
+                spawn(move || {
                     for i in 0..PER {
                         q.push(p * PER + i, 0);
                     }
@@ -38,7 +40,7 @@ fn concurrent_no_duplicates_no_loss() {
         let seen = seen.clone();
         consumers
             .push(
-                thread::spawn(move || {
+                spawn(move || {
                     let mut local = Vec::new();
                     loop {
                         if seen.lock().unwrap().len() + local.len() >= total
@@ -57,7 +59,7 @@ fn concurrent_no_duplicates_no_loss() {
                                     assert!(s.insert(v), "duplicate {v}");
                                 }
                                 drop(s);
-                                thread::yield_now();
+                                yield_now();
                             }
                         }
                         if local.len() % 256 == 0 {

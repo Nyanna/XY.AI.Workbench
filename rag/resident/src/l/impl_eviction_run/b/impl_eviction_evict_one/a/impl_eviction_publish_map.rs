@@ -7,6 +7,7 @@ use crate::a::segment_id::SegmentId;
 use log::warn;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use crate::b::map_error::MapError::StaleMapping;
 
 impl Eviction {
     pub(crate) fn publish_map(&self, first: AddressMap, segment: SegmentId) {
@@ -14,7 +15,7 @@ impl Eviction {
         for attempt in 1..=MAP_PUBLISH_ATTEMPTS {
             match self.store.publish(map) {
                 Ok(_) => return,
-                Err(MapError::StaleMapping { .. }) if attempt < MAP_PUBLISH_ATTEMPTS => {
+                Err(StaleMapping { .. }) if attempt < MAP_PUBLISH_ATTEMPTS => {
                     match self.store.next() {
                         Ok(mut next) => {
                             if !next.remove(segment) {

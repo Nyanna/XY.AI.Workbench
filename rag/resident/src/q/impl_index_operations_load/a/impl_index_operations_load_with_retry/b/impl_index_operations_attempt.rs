@@ -10,6 +10,7 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result;
 use std::sync::Arc;
+use crate::a::index_op_error::IndexOpError::ArenaExhausted;
 
 impl IndexOperations {
     pub(crate) fn attempt<R>(
@@ -19,7 +20,7 @@ impl IndexOperations {
     ) -> AttemptIndex<R> {
         let outcome = op(index, &self.queue);
         let exhausted = match &outcome {
-            Err(IndexOpError::ArenaExhausted { requested, .. }) => Some(*requested),
+            Err(ArenaExhausted { requested, .. }) => Some(*requested),
             _ => None,
         };
         let published = self.publish_pending();

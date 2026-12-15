@@ -18,16 +18,18 @@ use crate::a::lock::lock;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::subengine_with::subengine_with;
 use std::ops::Deref;
 use std::sync::Arc;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::device_handle::DeviceHandle::Gpu;
 
 #[test]
 fn the_lane_resource_gets_worker_lanes_with_their_own_streams() {
     let backend = MockBackendFixture::single();
     let mut cfg = configFixture();
     cfg.worker_lanes = 3;
-    let sub = crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::subengine_with::subengine_with(&backend, cfg);
+    let sub = subengine_with(&backend, cfg);
     let resource = sub
         .build_lane_resource(
-            lane_cfg(DeviceHandle::Gpu(0), true, BatchLimit::Tasks(4)),
+            lane_cfg(Gpu(0), true, Tasks(4)),
             Arc::new(NoopRunner),
         )
         .unwrap();

@@ -7,11 +7,12 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::d::output_error::OutputError::Incompatible;
 
 /// Little-endian bytes of `vectors` in `dtype`.
 pub(crate) fn encode_f32_slice(vectors: &[f32], dtype: DType) -> Result<Vec<u8>, OutputError> {
     if !is_supported_output(dtype) {
-        return Err(OutputError::Incompatible(dtype));
+        return Err(Incompatible(dtype));
     }
     let mut out = Vec::with_capacity(vectors.len() * dtype.size_in_bytes());
     match dtype {

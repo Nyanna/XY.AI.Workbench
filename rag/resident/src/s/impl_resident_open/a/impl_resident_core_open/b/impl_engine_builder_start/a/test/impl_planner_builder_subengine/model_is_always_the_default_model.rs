@@ -35,6 +35,8 @@ use std::string::String;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
+use crate::a::task_kind_tag::TaskKindTag::Embedding;
+use crate::a::task_kind_tag::TaskKindTag::Similarity;
 
 #[test]
 fn model_is_always_the_default_model() {
@@ -44,8 +46,8 @@ fn model_is_always_the_default_model() {
         seen_models: Mutex::new(Vec::new()),
     });
     let planner = builder(&trioPlanner(&log), &values)
-        .expander(E5_SMALL_MODEL_ID, TaskKindTag::Embedding, recorder.clone())
-        .expander(E5_SMALL_MODEL_ID, TaskKindTag::Similarity, recorder.clone())
+        .expander(E5_SMALL_MODEL_ID, Embedding, recorder.clone())
+        .expander(E5_SMALL_MODEL_ID, Similarity, recorder.clone())
         .build();
     planner.start().unwrap();
     let op = one(planner.expand(&new_taskPlanner(embedding_specPlanner("ghost", None))));

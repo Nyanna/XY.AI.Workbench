@@ -12,25 +12,28 @@ use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::sync::atomic::AtomicBool;
+use std::sync::atomic::Ordering::Relaxed;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_saves_never_corrupt() {
     let t = TempDirCalibration::new("concurrent");
     let s = Arc::new(storeCalibration(&t));
-    let readers_ok = Arc::new(std::sync::atomic::AtomicBool::new(true));
+    let readers_ok = Arc::new(AtomicBool::new(true));
     let mut handles = Vec::new();
     for i in 0..6 {
         let s = Arc::clone(&s);
         let ok = Arc::clone(&readers_ok);
         handles
             .push(
-                std::thread::spawn(move || {
+                spawn(move || {
                     for j in 0..15 {
                         let r = recordCalibration(&format!("{i}-{j}"));
                         s.save(&r).unwrap();
                         match s.load("cpu", E5_SMALL_MODEL_ID) {
                             Ok(l) if l.profiles.len() == 2 => {}
-                            _ => ok.store(false, Ordering::Relaxed),
+                            _ => ok.store(false, Relaxed),
                         }
                     }
                 }),

@@ -14,15 +14,17 @@ use std::ops::Add;
 use std::ops::Mul;
 use std::option::Option::Some;
 use std::time::Instant;
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::e::init_request::InitRequest::Started;
 
 #[test]
 fn loading_and_backoff_are_never_evicted() {
     let registry = ResourceRegistry::new(configResource());
-    registry.register("loading".into(), MemoryClass::Ram, CountingLoader::ok()).unwrap();
-    registry.register("backoff".into(), MemoryClass::Ram, CountingLoader::ok()).unwrap();
+    registry.register("loading".into(), Ram, CountingLoader::ok()).unwrap();
+    registry.register("backoff".into(), Ram, CountingLoader::ok()).unwrap();
     let t0 = Instant::now();
     let ticket = match registry.request_init("loading", 1, t0) {
-        InitRequest::Started(ticket) => ticket,
+        Started(ticket) => ticket,
         _ => panic!("expected Started"),
     };
     registry.report_failure("backoff", 2, "x", t0).unwrap();

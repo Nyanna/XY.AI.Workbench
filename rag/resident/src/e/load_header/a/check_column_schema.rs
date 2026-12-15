@@ -9,6 +9,8 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
+use arrow::datatypes::DataType::FixedSizeList;
+use crate::b::format_error::FormatError::ColumnSchemaMismatch;
 
 pub(crate) fn check_column_schema(found: &Schema, dimension: usize) -> Result<(), FormatError> {
     let expected = column_schema(dimension)?;
@@ -24,7 +26,7 @@ pub(crate) fn check_column_schema(found: &Schema, dimension: usize) -> Result<()
     if fields_match {
         Ok(())
     } else {
-        Err(FormatError::ColumnSchemaMismatch {
+        Err(ColumnSchemaMismatch {
             expected: schema_text(&expected),
             found: schema_text(found),
         })
@@ -33,7 +35,7 @@ pub(crate) fn check_column_schema(found: &Schema, dimension: usize) -> Result<()
 
 pub(crate) fn data_type_text(data_type: &DataType) -> String {
     match data_type {
-        DataType::FixedSizeList(item, size) => {
+        FixedSizeList(item, size) => {
             format!(
                 "FixedSizeList({}, nullable={}, size={size})", data_type_text(item
                 .data_type()), item.is_nullable()
@@ -45,7 +47,7 @@ pub(crate) fn data_type_text(data_type: &DataType) -> String {
 
 pub(crate) fn data_types_match(expected: &DataType, found: &DataType) -> bool {
     match (expected, found) {
-        (DataType::FixedSizeList(e, en), DataType::FixedSizeList(f, fn_)) => {
+        (FixedSizeList(e, en), FixedSizeList(f, fn_)) => {
             en == fn_ && e.is_nullable() == f.is_nullable()
                 && data_types_match(e.data_type(), f.data_type())
         }

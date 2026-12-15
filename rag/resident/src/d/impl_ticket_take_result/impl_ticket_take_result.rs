@@ -10,20 +10,23 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::atomic::Ordering::SeqCst;
+use crate::d::impl_ticket_take_result::a::result_error_queue::ResultErrorQueue::Abandoned;
+use crate::d::impl_ticket_take_result::a::result_error_queue::ResultErrorQueue::NotReady;
+use crate::d::impl_ticket_take_result::a::result_error_queue::ResultErrorQueue::Taken;
 
 impl<M, P, R, E> Ticket<M, P, R, E> {
     /// Move the result out (once).
     pub(crate) fn take_result(&self) -> Result<Result<R, E>, ResultErrorQueue> {
         match self.item.state() {
-            PENDINGQueue | RUNNING => Err(ResultErrorQueue::NotReady),
-            ABANDONED => Err(ResultErrorQueue::Abandoned),
+            PENDINGQueue | RUNNING => Err(NotReady),
+            ABANDONED => Err(Abandoned),
             _ => {
                 if self.item.result_taken.swap(true, SeqCst) {
-                    return Err(ResultErrorQueue::Taken);
+                    return Err(Taken);
                 }
                 match unsafe { (*self.item.result.get()).take() } {
                     Some(result) => Ok(result),
-                    None => Err(ResultErrorQueue::Taken),
+                    None => Err(Taken),
                 }
             }
         }

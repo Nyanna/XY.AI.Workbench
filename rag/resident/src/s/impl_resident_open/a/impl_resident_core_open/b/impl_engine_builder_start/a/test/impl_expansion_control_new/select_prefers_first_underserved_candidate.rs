@@ -8,15 +8,18 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::notice::notice;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Scorer;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn select_prefers_first_underserved_candidate() {
     let control = ExpansionControl::new();
-    let (t, s) = (ResourceKind::Tokenizer, ResourceKind::Scorer);
+    let (t, s) = (Tokenizer, Scorer);
     control.report_iteration(s, &idleBackpressure(vec![notice(s, "a")]));
     control.report_iteration(t, &idleBackpressure(vec![notice(t, "b")]));
     let candidates = [
-        candBackpressure(0, Some(ResourceKind::Encoder)),
+        candBackpressure(0, Some(Encoder)),
         candBackpressure(1, None),
         candBackpressure(2, Some(s)),
         candBackpressure(3, Some(t)),

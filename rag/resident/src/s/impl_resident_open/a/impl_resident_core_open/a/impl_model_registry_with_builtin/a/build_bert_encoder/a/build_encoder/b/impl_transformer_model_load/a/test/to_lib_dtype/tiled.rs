@@ -7,11 +7,12 @@ use crate::c::tiled_max_sim::TiledMaxSim;
 use std::clone::Clone;
 use std::result::Result::Ok;
 use std::sync::Arc;
+use crate::a::device_handle::DeviceHandle::Cpu;
 
 pub(crate) fn tiled(ops: &Arc<CpuOps>, tile: usize) -> TiledMaxSim {
     let ops = Arc::clone(ops);
     TiledMaxSim::new(
-            DeviceHandle::Cpu,
+            Cpu,
             DType::F32,
             tile,
             &move |_| {

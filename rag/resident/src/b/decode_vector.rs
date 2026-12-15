@@ -8,6 +8,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::a::resident_error::ResidentError::Index;
 
 /// Inverse of `encode_vector`.
 pub(crate) fn decode_vector(dtype: DType, bytes: &[u8]) -> Result<Vec<f32>, ResidentError> {
@@ -15,11 +16,11 @@ pub(crate) fn decode_vector(dtype: DType, bytes: &[u8]) -> Result<Vec<f32>, Resi
         DType::F32 => 4,
         DType::F16 | DType::BF16 => 2,
         other => {
-            return Err(ResidentError::Index(format!("vectors cannot be stored as {other:?}")));
+            return Err(Index(format!("vectors cannot be stored as {other:?}")));
         }
     };
     if bytes.len() % width != 0 {
-        return Err(ResidentError::Index(format!(
+        return Err(Index(format!(
             "{} vector bytes are not a whole number of {dtype:?} values",
             bytes.len()
         )));

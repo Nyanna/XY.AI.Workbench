@@ -10,6 +10,7 @@ use std::iter::Iterator;
 use std::ops::Index;
 use std::option::Option::Some;
 use std::vec::Vec;
+use std::fs::remove_dir_all;
 
 #[test]
 fn kernel_conversion_is_bit_exact_on_the_device() {
@@ -57,5 +58,5 @@ fn kernel_conversion_is_bit_exact_on_the_device() {
             out[3 + want.len()..].iter().all(| b | * b == 0xCD), "guard after {dtype:?}"
         );
     }
-    let _ = std::fs::remove_dir_all(&run.dir);
+    let _ = remove_dir_all(&run.dir);
 }

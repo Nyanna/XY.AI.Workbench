@@ -19,6 +19,7 @@ use std::time::Instant;
 use std::vec::Vec;
 use tokio::runtime::Builder;
 use tokio::test;
+use tokio::spawn;
 
 #[tokio::test]
 async fn concurrent_reads_are_supported() {
@@ -32,7 +33,7 @@ async fn concurrent_reads_are_supported() {
         let m = m.clone();
         tasks
             .push(
-                tokio::spawn(async move {
+                spawn(async move {
                     let a = m
                         .read_entry(EntryId(i), Some(br(i, 1, i * 8, 8)))
                         .await

@@ -5,10 +5,11 @@ use std::iter::Iterator;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
+use std::collections::BTreeSet;
 
 #[test]
 fn value_order_numeric_before_text() {
-    let set: std::collections::BTreeSet<ValueCapability> = ["10", "9", "abc", "2", "B"]
+    let set: BTreeSet<ValueCapability> = ["10", "9", "abc", "2", "B"]
         .iter()
         .map(|s| ValueCapability::new(s))
         .collect();

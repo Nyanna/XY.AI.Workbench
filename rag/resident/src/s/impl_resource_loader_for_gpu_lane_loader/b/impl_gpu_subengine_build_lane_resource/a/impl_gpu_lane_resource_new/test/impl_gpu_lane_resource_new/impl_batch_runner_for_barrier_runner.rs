@@ -11,6 +11,8 @@ use std::ops::DerefMut;
 use std::result::Result;
 use std::sync::PoisonError;
 use std::sync::atomic::Ordering;
+use crate::a::launch::Launch::Finished;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl BatchRunner<TestPayload> for BarrierRunner {
     fn collect(
@@ -29,10 +31,10 @@ impl BatchRunner<TestPayload> for BarrierRunner {
             .wait_timeout_while(inside, self.timeout, |n| *n < self.parties)
             .unwrap_or_else(PoisonError::into_inner);
         if !wait.timed_out() {
-            self.met.fetch_add(1, Ordering::SeqCst);
-            self.peak_active.fetch_max(self.active.load(Ordering::SeqCst), Ordering::SeqCst);
+            self.met.fetch_add(1, SeqCst);
+            self.peak_active.fetch_max(self.active.load(SeqCst), SeqCst);
         }
         drop(inside);
-        Launch::Finished
+        Finished
     }
 }

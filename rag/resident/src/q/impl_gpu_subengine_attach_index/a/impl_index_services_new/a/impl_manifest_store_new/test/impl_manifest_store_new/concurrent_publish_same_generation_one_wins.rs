@@ -10,6 +10,7 @@ use std::iter::Iterator;
 use std::sync::Arc;
 use std::thread;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_publish_same_generation_one_wins() {
@@ -22,7 +23,7 @@ fn concurrent_publish_same_generation_one_wins() {
         .into_iter()
         .map(|m| {
             let s = Arc::clone(&s);
-            thread::spawn(move || s.publish(m).is_ok())
+            spawn(move || s.publish(m).is_ok())
         })
         .collect();
     let wins = handles.into_iter().map(|h| h.join().unwrap()).filter(|ok| *ok).count();

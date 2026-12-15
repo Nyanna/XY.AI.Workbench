@@ -1,3 +1,4 @@
 use crate::a::range_full::RangeFull;
+use std::error::Error;
 
-impl std::error::Error for RangeFull {}
+impl Error for RangeFull {}

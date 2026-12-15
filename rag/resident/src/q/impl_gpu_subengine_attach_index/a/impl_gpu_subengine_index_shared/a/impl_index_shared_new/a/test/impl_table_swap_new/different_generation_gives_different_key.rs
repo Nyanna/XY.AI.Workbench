@@ -6,6 +6,7 @@ use crate::a::variant::Variant;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::handle_launch::handleLaunch;
 use std::default::Default;
 use std::ops::Fn;
+use crate::a::lane_kind::LaneKind::Query;
 
 #[test]
 fn different_generation_gives_different_key() {
@@ -16,7 +17,7 @@ fn different_generation_gives_different_key() {
             &[handleLaunch(0, generation)],
             DType::F32,
             Variant::default(),
-            LaneKind::Query,
+            Query,
         )
     };
     assert_ne!(new(1), new(2));

@@ -9,6 +9,7 @@ use std::convert::Into;
 use std::ops::DerefMut;
 use std::option::Option::Some;
 use std::result::Result::Err;
+use crate::h::impl_entry_store_verify::a::verify_error::VerifyError::Entry;
 
 #[test]
 fn verify_reports_decode_and_provider_failures() {
@@ -16,7 +17,7 @@ fn verify_reports_decode_and_provider_failures() {
     d.short_vector_id = Some(2);
     let (s, _) = with_decoder(d, "verify_short");
     match s.verify() {
-        Err(VerifyError::Entry { entry, cause }) => {
+        Err(Entry { entry, cause }) => {
             assert_eq!(entry, EntryId(2));
             assert!(cause.contains("decode failure"), "{cause}");
         }

@@ -20,6 +20,8 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::thread;
 use std::vec::Vec;
+use crate::a::launch_mode::LaunchMode::Direct;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_first_launches_have_exactly_one_non_productive() {
@@ -34,9 +36,9 @@ fn concurrent_first_launches_have_exactly_one_non_productive() {
             let launcher = Arc::clone(&launcher);
             let lane = Arc::clone(&lane);
             let key = key.clone();
-            thread::spawn(move || {
+            spawn(move || {
                 launcher
-                    .launch(LaunchMode::Direct, &key, lane.as_ref(), &vec![0u8])
+                    .launch(Direct, &key, lane.as_ref(), &vec![0u8])
                     .unwrap()
                     .productive
             })

@@ -12,6 +12,7 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::option::Option;
 use std::vec::Vec;
+use std::cmp::Reverse;
 
 /// Newest valid location of the entry within `manifest`.
 pub(crate) fn find_current_location(
@@ -21,7 +22,7 @@ pub(crate) fn find_current_location(
 ) -> Option<(Generation, SlotKernel)> {
     let specs = manifest.segments();
     let mut order: Vec<usize> = (0..specs.len()).collect();
-    order.sort_by_key(|&i| std::cmp::Reverse((specs[i].generation().0, i)));
+    order.sort_by_key(|&i| Reverse((specs[i].generation().0, i)));
     order
         .into_iter()
         .find_map(|i| {

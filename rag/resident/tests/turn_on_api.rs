@@ -16,6 +16,12 @@ use xy_ai_rag::ResidentConfig;
 use xy_ai_rag::ResidentError;
 use xy_ai_rag::SearchHit;
 use xy_ai_rag::TreeFilter;
+use std::env::temp_dir;
+use xy_ai_rag::DeviceSelection::CpuOnly;
+use xy_ai_rag::DeviceSelection::Dual;
+use xy_ai_rag::DeviceSelection::GpuOnly;
+use xy_ai_rag::ResidentError::Model;
+use xy_ai_rag::ResidentError::ShutDown;
 #[test]
 fn all_public_types_are_reachable() {
     let report = IndexReport {
@@ -49,9 +55,9 @@ fn all_public_types_are_reachable() {
     };
     assert_eq!(chunking.overlap_tokens, 16);
     for selection in [
-        DeviceSelection::CpuOnly,
-        DeviceSelection::GpuOnly,
-        DeviceSelection::Dual,
+        CpuOnly,
+        GpuOnly,
+        Dual,
     ] {
         let mut config = ResidentConfig::new("m", "i");
         config.devices = selection;
@@ -96,7 +102,7 @@ fn resident_config_new_has_sensible_defaults() {
 }
 #[test]
 fn resident_error_is_a_std_error() {
-    let error: Box<dyn Error + Send + Sync> = Box::new(ResidentError::ShutDown);
+    let error: Box<dyn Error + Send + Sync> = Box::new(ShutDown);
     assert!(! error.to_string().is_empty());
 }
 #[test]
@@ -108,10 +114,10 @@ fn resident_is_send_sync() {
 fn open_with_missing_model_dir_fails() {
     let config = ResidentConfig::new(
         "/nonexistent/model",
-        std::env::temp_dir().join("resident-index"),
+        temp_dir().join("resident-index"),
     );
     match Resident::open(config) {
-        Err(ResidentError::Model(text)) => {
+        Err(Model(text)) => {
             assert!(text.contains("/nonexistent/model"), "{text}")
         }
         Err(other) => panic!("unexpected error: {other}"),

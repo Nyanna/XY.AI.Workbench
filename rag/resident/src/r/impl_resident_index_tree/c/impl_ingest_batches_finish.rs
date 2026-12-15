@@ -15,16 +15,17 @@ use std::ops::Index;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::c::task_result::TaskResult::EntryRefs;
 
 impl<'a> IngestBatches<'a> {
     pub(crate) fn finish(&mut self, (id, kind, task): PendingWrite) -> Result<(), ResidentError> {
         self.in_flight.remove(&id);
         match self.core.finish(kind, &task)? {
-            TaskResult::EntryRefs(refs) if refs.len() == 1 && refs[0] == id => {
+            EntryRefs(refs) if refs.len() == 1 && refs[0] == id => {
                 self.entries_written += 1;
                 Ok(())
             }
-            TaskResult::EntryRefs(refs) => {
+            EntryRefs(refs) => {
                 Err(
                     ResidentError::Task(
                         format!("expected one reference to entry {}, got {refs:?}", id.0),

@@ -12,12 +12,13 @@ use crate::f::write_embeddings::write_embeddings::write_embeddings;
 use std::convert::Into;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
+use crate::a::normalization::Normalization::None;
 
 #[test]
 fn host_backend_error_is_passed_through() {
     let (r, b) = mem_with(64, Some("disk gone"));
     let mut v = vec![1.0f32, 2.0];
-    let e = write_embeddings(&r, 0, &mut v, &pnEmbedding(Normalization::None, 2), DType::F32)
+    let e = write_embeddings(&r, 0, &mut v, &pnEmbedding(None, 2), DType::F32)
         .unwrap_err();
     assert_eq!(e, OutputError::Memory(AccessError::Backend("disk gone".into())));
     assert_eq!(b.writes.load(Ordering::SeqCst), 1);

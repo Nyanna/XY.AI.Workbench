@@ -5,6 +5,7 @@ use crate::b::region_handle::RegionHandle;
 use crate::d::segment_sink_device_transfer::SegmentSinkDeviceTransfer;
 use crate::a::sink_error::SinkError;
 use std::result::Result;
+use crate::e::device_transfer_error::DeviceTransferError::Sink;
 
 impl DeviceTransfer {
     pub(crate) fn deliver(&self, segment: LoadedSegmentDeviceTransfer) -> Result<(), DeviceTransferError> {
@@ -13,7 +14,7 @@ impl DeviceTransfer {
             .accept(segment)
             .map_err(|e| {
                 self.free_region(&region);
-                DeviceTransferError::Sink(e)
+                Sink(e)
             })
     }
 }

@@ -1,9 +1,10 @@
 use crate::c::deviation_outcome::DeviationOutcome;
 use crate::b::validity::Validity;
 use crate::f::impl_measurement_result_from_samples::impl_measurement_result_from_samples::tests::valid::valid;
+use crate::c::deviation_outcome::DeviationOutcome::Measured;
 
 pub(crate) fn measuredResult(d: f64) -> DeviationOutcome {
-    DeviationOutcome::Measured {
+    Measured {
         deviation: d,
         validity: valid(),
     }

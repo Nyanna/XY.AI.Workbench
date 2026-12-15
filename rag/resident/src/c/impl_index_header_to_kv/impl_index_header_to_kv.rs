@@ -26,6 +26,10 @@ use std::ops::Fn;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
+use crate::a::normalization::Normalization::None;
+use crate::a::pooling::Pooling::Cls;
+use crate::a::pooling::Pooling::Mean;
+use crate::a::pooling::Pooling::PerToken;
 
 impl IndexHeader {
     pub(crate) fn to_kv(&self) -> Vec<(String, String)> {
@@ -52,14 +56,14 @@ impl IndexHeader {
 pub(crate) fn normalization_text(n: Normalization) -> &'static str {
     match n {
         Normalization::L2 => "l2",
-        Normalization::None => "none",
+        None => "none",
     }
 }
 
 pub(crate) fn pooling_text(p: Pooling) -> &'static str {
     match p {
-        Pooling::Mean => "masked_mean",
-        Pooling::PerToken => "per_token",
-        Pooling::Cls => "cls",
+        Mean => "masked_mean",
+        PerToken => "per_token",
+        Cls => "cls",
     }
 }

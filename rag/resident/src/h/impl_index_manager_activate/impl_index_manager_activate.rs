@@ -15,6 +15,10 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
+use crate::b::manager_error::ManagerError::InitFailed;
+use crate::b::phase_manager::PhaseManager::Active;
+use crate::b::phase_manager::PhaseManager::Inactive;
+use crate::b::phase_manager::PhaseManager::Initializing;
 
 impl IndexManager {
     pub(crate) fn activate<F>(&self, init: F) -> Result<(), ManagerError>
@@ -25,17 +29,17 @@ impl IndexManager {
             let mut state = self.lock();
             let index = state.index.clone().ok_or_else(|| self.unavailable())?;
             let role = match &state.phase {
-                PhaseManager::Active => RoleManager::Done,
-                PhaseManager::Initializing(attempt) => RoleManager::Waiter(Arc::clone(attempt)),
-                PhaseManager::Inactive => {
+                Active => RoleManager::Done,
+                Initializing(attempt) => RoleManager::Waiter(Arc::clone(attempt)),
+                Inactive => {
                     let attempt = AttemptManager::new();
-                    state.phase = PhaseManager::Initializing(Arc::clone(&attempt));
+                    state.phase = Initializing(Arc::clone(&attempt));
                     RoleManager::Initializer(attempt)
                 }
             };
             (index, role)
         };
-        let failed = |reason: String| ManagerError::InitFailed {
+        let failed = |reason: String| InitFailed {
             index_id: self.index_id.clone(),
             reason,
         };
@@ -50,9 +54,9 @@ impl IndexManager {
                 {
                     let mut state = self.lock();
                     state.phase = if outcome.is_ok() {
-                        PhaseManager::Active
+                        Active
                     } else {
-                        PhaseManager::Inactive
+                        Inactive
                     };
                 }
                 attempt.finish(outcome.clone());

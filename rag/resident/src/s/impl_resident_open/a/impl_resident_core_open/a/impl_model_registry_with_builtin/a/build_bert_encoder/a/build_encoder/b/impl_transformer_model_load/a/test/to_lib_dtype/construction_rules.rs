@@ -13,12 +13,14 @@ use std::string::String;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn construction_rules() {
     let calls = AtomicUsize::new(0);
     let open = |_: DeviceHandle| -> Result<Arc<dyn TileOps>, String> {
-        calls.fetch_add(1, Ordering::SeqCst);
+        calls.fetch_add(1, SeqCst);
         Ok(Arc::new(CpuOps::default()))
     };
     assert!(
@@ -30,7 +32,7 @@ fn construction_rules() {
         Err(MaxSimError::Unavailable(_)))
     );
     assert_eq!(calls.load(Ordering::SeqCst), 0);
-    let op = TiledMaxSim::new(DeviceHandle::Cpu, DType::F32, 0, &open).unwrap();
+    let op = TiledMaxSim::new(Cpu, DType::F32, 0, &open).unwrap();
     assert_eq!(op.tile_size(), 1);
     assert_eq!(op.precision(), DType::F32);
     let failing = |_: DeviceHandle| -> Result<Arc<dyn TileOps>, String> {

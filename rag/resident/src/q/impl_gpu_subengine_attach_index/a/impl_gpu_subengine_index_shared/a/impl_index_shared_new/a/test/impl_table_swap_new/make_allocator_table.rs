@@ -9,17 +9,19 @@ use crate::a::budget_error::BudgetError;
 use crate::a::device_kind::DeviceKind;
 use std::default::Default;
 use std::sync::Arc;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::a::device_kind::DeviceKind::Gpu;
 
 pub(crate) fn make_allocatorTable(capacity: u64) -> Arc<Allocator> {
     let mut caps = ArenaCapacities::default();
-    caps.set(ArenaKind::IndexSegments, capacity);
+    caps.set(IndexSegments, capacity);
     let set = Arc::new(ArenaSet::new(caps));
     let budget = Budget {
         free: u64::MAX / 2,
         total: u64::MAX / 2,
         generation_reserve: 0,
     };
-    let arena = set.ensure(ArenaKind::IndexSegments, &budget).unwrap();
+    let arena = set.ensure(IndexSegments, &budget).unwrap();
     let bookkeeping = Arc::new(Bookkeeping::new(set));
-    Arc::new(Allocator::new(arena, DeviceKind::Gpu, bookkeeping))
+    Arc::new(Allocator::new(arena, Gpu, bookkeeping))
 }

@@ -18,6 +18,7 @@ use std::option::Option;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::b::index_error::IndexError::NotFound;
 
 impl Index for FakeIndexScope {
     fn access_methods(&self) -> &[AccessMethod] {
@@ -29,7 +30,7 @@ impl Index for FakeIndexScope {
         self.cells
             .get(&cell.0)
             .map(|c| c.iter().map(|&n| EntryId(n)).collect())
-            .ok_or(IndexError::NotFound)
+            .ok_or(NotFound)
     }
 
     fn children(&self, node: NodeId) -> Result<Vec<NodeId>, IndexError> {
@@ -37,7 +38,7 @@ impl Index for FakeIndexScope {
         self.tree
             .get(&node.0)
             .map(|c| c.iter().map(|&n| NodeId(n)).collect())
-            .ok_or(IndexError::NotFound)
+            .ok_or(NotFound)
     }
 
     fn delete(&self, _id: EntryId) -> Result<Option<Stamp>, IndexError> {

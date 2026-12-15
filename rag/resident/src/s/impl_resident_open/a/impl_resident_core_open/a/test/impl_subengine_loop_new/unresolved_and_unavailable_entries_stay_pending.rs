@@ -12,14 +12,16 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_subengine_
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_subengine_loop_new::tests::meta_subengine_fn::metaSubengine;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_subengine_loop_new::tests::warm_fn::warm;
 use std::time::Instant;
+use crate::a::resource_kind::ResourceKind::Index;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn unresolved_and_unavailable_entries_stay_pending() {
     let f = buildSubengine(100, false, false, allow_flag());
     let now = Instant::now();
     warm(&f, now);
-    let unresolved = f.own.push(metaSubengine(ResourceKind::Tokenizer), 1);
-    let ghost = f.own.push(metaSubengine(ResourceKind::Index), 2);
+    let unresolved = f.own.push(metaSubengine(Tokenizer), 1);
+    let ghost = f.own.push(metaSubengine(Index), 2);
     let out = f.engine.run_iteration(now);
     assert_eq!(out.claimed, 0);
     assert_eq!(out.inits_started, 0);

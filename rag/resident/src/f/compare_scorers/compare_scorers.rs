@@ -18,6 +18,9 @@ use std::iter::Iterator;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::d::compare_error::CompareError::Candidate;
+use crate::d::compare_error::CompareError::Reference;
+use crate::d::compare_error::CompareError::UnsupportedDType;
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn compare_scorers(
@@ -30,7 +33,7 @@ pub(crate) fn compare_scorers(
     k: usize,
     dtype: DType,
 ) -> Result<CompareReport, CompareError> {
-    let tol = tolerance(dtype).ok_or(CompareError::UnsupportedDType(dtype))?;
+    let tol = tolerance(dtype).ok_or(UnsupportedDType(dtype))?;
     let mut cand_top = RangeScorer::new(batch.len(), k);
     let mut ref_top = RangeScorer::new(batch.len(), k);
     for &ws in workspaces {
@@ -39,11 +42,11 @@ pub(crate) fn compare_scorers(
         }
         let scores = candidate
             .score_range(src, segment, ws, batch)
-            .map_err(CompareError::Candidate)?;
+            .map_err(Candidate)?;
         cand_top.add_range(src, segment, ws, &scores)?;
         let scores = reference
             .score_range(src, segment, ws, batch)
-            .map_err(CompareError::Reference)?;
+            .map_err(Reference)?;
         ref_top.add_range(src, segment, ws, &scores)?;
     }
     let candidate_hits = cand_top.into_results();

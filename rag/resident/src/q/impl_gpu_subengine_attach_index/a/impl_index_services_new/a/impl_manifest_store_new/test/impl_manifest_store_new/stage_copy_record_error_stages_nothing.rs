@@ -11,11 +11,13 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::im
 use std::option::Option::None;
 use std::result::Result::Ok;
 use std::vec::Vec;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::CopyH2D;
 
 #[test]
 fn stage_copy_record_error_stages_nothing() {
     let s = storeManifest();
-    let cfg = LaneConfig::preset(LaneKind::CopyH2D, DeviceHandle::Cpu);
+    let cfg = LaneConfig::preset(CopyH2D, Cpu);
     let mut lane = Lane::new(cfg, None);
     let err = s.stage_copy(&mut lane, |_| Ok(()), next_of(&s, Vec::new())).unwrap_err();
     assert!(! err.cause.is_empty());

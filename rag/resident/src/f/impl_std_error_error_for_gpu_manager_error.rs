@@ -1,3 +1,4 @@
 use crate::e::gpu_manager_error::GpuManagerError;
+use std::error::Error;
 
-impl std::error::Error for GpuManagerError {}
+impl Error for GpuManagerError {}

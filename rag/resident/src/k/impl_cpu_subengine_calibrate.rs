@@ -15,6 +15,7 @@ use std::clone::Clone;
 use std::convert::AsRef;
 use std::result::Result;
 use std::sync::Arc;
+use crate::c::cpu_error::CpuError::Pool;
 
 impl CpuSubengine {
     /// Starts calibration on the low-priority pool. Does not block and applies nothing.
@@ -34,6 +35,6 @@ impl CpuSubengine {
                 };
                 run_calibration(target, &capabilities, &model, backend.as_ref(), &config)
             })
-            .map_err(CpuError::Pool)
+            .map_err(Pool)
     }
 }

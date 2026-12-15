@@ -12,6 +12,8 @@ use std::option::Option::None;
 use std::result::Result::Ok;
 use std::sync::Mutex;
 use std::time::Duration;
+use std::thread::scope;
+use std::thread::sleep;
 
 #[test]
 fn waiter_blocked_before_finish_is_woken() {
@@ -19,9 +21,9 @@ fn waiter_blocked_before_finish_is_woken() {
     let slot: SlotLoad = Mutex::new(None);
     let a = sf.join_or_start(key(), park(&slot));
     let b = sf.join_or_start(key(), |_| unreachable!());
-    std::thread::scope(|s| {
+    scope(|s| {
         let waiter = s.spawn(|| block_on(b.wait()).map(|v| *v).map_err(|_| ()));
-        std::thread::sleep(Duration::from_millis(50));
+        sleep(Duration::from_millis(50));
         slot.lock().unwrap().take().unwrap().finish(Ok(42));
         assert_eq!(waiter.join().unwrap(), Ok(42));
     });

@@ -13,7 +13,7 @@ use std::sync::Arc;
 
 pub(crate) fn index_rig_with(cfg: GpuConfig) -> IndexRigIndex {
     let backend = MockBackendFixture::single();
-    let sub = crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::subengine_with::subengine_with(&backend, cfg);
+    let sub = subengine_with(&backend, cfg);
     let id = IndexId::new("docs");
     let manager = Arc::new(IndexManager::new(id.clone()));
     let index = ReferenceIndex::new_shared(DType::F32);

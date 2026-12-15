@@ -1,5 +1,6 @@
 use crate::a::device_handle::DeviceHandle;
+use crate::a::device_handle::DeviceHandle::Gpu;
 
 pub(crate) fn gpuPolicy() -> DeviceHandle {
-    DeviceHandle::Gpu(0)
+    Gpu(0)
 }

@@ -13,18 +13,21 @@ use std::iter::Iterator;
 use std::ops::Index;
 use std::option::Option::Some;
 use std::vec::Vec;
+use crate::a::arena_kind::ArenaKind::Weights;
+use crate::b::host_source::HostSource::Pageable;
+use crate::b::host_source::HostSource::Pinned;
 
 #[test]
 fn upload_download_roundtrip_pinned_and_pageable() {
     let Some(b) = backendGpu() else { return };
-    let region = b.allocate(ArenaKind::Weights, 1024, 1).unwrap();
+    let region = b.allocate(Weights, 1024, 1).unwrap();
     let data: Vec<u8> = (0..1024u32).map(|i| (i % 251) as u8).collect();
-    b.upload(&region, HostSource::Pageable(&data)).unwrap().wait().unwrap();
+    b.upload(&region, Pageable(&data)).unwrap().wait().unwrap();
     let out = pinned(&b, &vec![0xAA; 1024]);
     b.download(&region, &out).unwrap().wait().unwrap();
     assert_eq!(out.as_slice(), & data[..]);
     let src = pinned(&b, &vec![0x5C; 512]);
-    b.upload(&region, HostSource::Pinned(&src)).unwrap().wait().unwrap();
+    b.upload(&region, Pinned(&src)).unwrap().wait().unwrap();
     let out = pinned(&b, &vec![0; 1024]);
     b.download(&region, &out).unwrap().wait().unwrap();
     assert!(out.as_slice() [..512].iter().all(|& v | v == 0x5C));

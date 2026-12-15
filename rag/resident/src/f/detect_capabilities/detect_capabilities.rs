@@ -29,6 +29,11 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::a::detect_error::DetectError::NoDeviceContext;
+use crate::a::detect_error::DetectError::NoGpuSupport;
+use crate::a::detect_error::DetectError::UnsupportedDevice;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::Gpu;
 
 pub(crate) fn detect_capabilities(
     device: DeviceHandle,
@@ -37,10 +42,10 @@ pub(crate) fn detect_capabilities(
 ) -> Result<DetectedCapabilities, DetectError> {
     let kind = device.kind();
     let (mut caps, subengine) = match kind {
-        DeviceKind::Cpu => (cpu_capabilities(detect_cpu_featuresCapability(), logical_cores()), "cpu"),
-        DeviceKind::Gpu => (detect_gpu(gpu)?, "gpu"),
+        Cpu => (cpu_capabilities(detect_cpu_featuresCapability(), logical_cores()), "cpu"),
+        Gpu => (detect_gpu(gpu)?, "gpu"),
         #[allow(unreachable_patterns)]
-        other => return Err(DetectError::UnsupportedDevice(format!("{other:?}"))),
+        other => return Err(UnsupportedDevice(format!("{other:?}"))),
     };
 
     let max_seq_len = add_numeric_axes(&mut caps, cfg);
@@ -91,7 +96,7 @@ pub(crate) fn add_numeric_axes(caps: &mut CapabilitySet, cfg: &CapabilityConfig)
         }
         keep
     });
-    add_axis(caps, crate::c::batch_size_capability::batch_sizeCapability(), batches);
+    add_axis(caps, batch_sizeCapability(), batches);
 
     let tiles = tile_sizes.iter().copied().filter(|&t| {
         let keep = t > 0 && t <= max_seq_len;
@@ -100,15 +105,15 @@ pub(crate) fn add_numeric_axes(caps: &mut CapabilitySet, cfg: &CapabilityConfig)
         }
         keep
     });
-    add_axis(caps, crate::c::tile_size::tile_size(), tiles);
+    add_axis(caps, tile_size(), tiles);
     max_seq_len
 }
 
 pub(crate) fn detect_gpu(gpu: Option<&dyn GpuProbe>) -> Result<CapabilitySet, DetectError> {
-    let probe = gpu.ok_or(DetectError::NoGpuSupport)?;
+    let probe = gpu.ok_or(NoGpuSupport)?;
     let cc = probe
         .compute_capability()
-        .ok_or(DetectError::NoDeviceContext)?;
+        .ok_or(NoDeviceContext)?;
     let name = probe.device_name();
     info!(
         "tensor cores: {} cc={}.{} name={}",

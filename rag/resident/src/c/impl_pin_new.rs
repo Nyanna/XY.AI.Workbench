@@ -4,10 +4,11 @@ use std::clone::Clone;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::AcqRel;
 
 impl<R> Pin<R> {
     pub(crate) fn new(region: R, count: &PinCount) -> Pin<R> {
-        count.0.fetch_add(1, Ordering::AcqRel);
+        count.0.fetch_add(1, AcqRel);
         Pin {
             region: Some(region),
             count: count.clone(),

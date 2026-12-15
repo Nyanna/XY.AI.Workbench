@@ -57,6 +57,9 @@ use std::iter::Iterator;
 use std::ops::Mul;
 use std::option::Option::Some;
 use std::result::Result::Ok;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::a::arena_kind::ArenaKind::Workspace;
+use std::fs::remove_dir_all;
 
 #[test]
 fn device_rows_reach_vram_and_the_index_store() {
@@ -73,7 +76,7 @@ fn device_rows_reach_vram_and_the_index_store() {
     let index = rig.store.index();
     let gpu = &rig.runner.memory.gpu;
     let mut arena = vec![0u8; rig.sub.vram().arena_region(ArenaKind::IndexSegments).unwrap().len()];
-    rig.sub.vram().arena_region(ArenaKind::IndexSegments).unwrap().read(0, &mut arena).unwrap();
+    rig.sub.vram().arena_region(IndexSegments).unwrap().read(0, &mut arena).unwrap();
     for ((id, meta), row) in entries.iter().zip(rows.chunks(384)) {
         let payload = index.read(*id);
         assert_eq!(decode_vector(index.dtype(), &payload.vector).unwrap(), row.to_vec());
@@ -91,7 +94,7 @@ fn device_rows_reach_vram_and_the_index_store() {
     assert!(rig.runner.pending.lock().unwrap().is_empty());
     assert_eq!(rig.plans.len(), 0);
     assert!(lock(&gpu.inner.state).in_flight.is_empty());
-    let allocator = rig.workspace.allocators.allocator(ArenaKind::Workspace).unwrap();
+    let allocator = rig.workspace.allocators.allocator(Workspace).unwrap();
     assert!(!allocator.bookkeeping.is_live(&input.handle), "the input region is released");
-    let _ = fs::remove_dir_all(&rig.dir);
+    let _ = remove_dir_all(&rig.dir);
 }

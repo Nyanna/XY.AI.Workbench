@@ -7,6 +7,7 @@ use std::convert::Into;
 use std::marker::Send;
 use std::marker::Sync;
 use std::string::String;
+use crate::p::subengine_spec::SubengineSpec::Factory;
 
 impl<D, T, E, V, R, OE> EngineBuilder<D, T, E, V, R, OE>
 where
@@ -22,7 +23,7 @@ where
         name: impl Into<String>,
         f: SubengineFactory<D, T, E, V, R, OE>,
     ) -> Self {
-        self.subengines.push(SubengineSpec::Factory(name.into(), f));
+        self.subengines.push(Factory(name.into(), f));
         self
     }
 }

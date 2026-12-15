@@ -14,6 +14,7 @@ use std::option::Option;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::e::gpu_manager_error::GpuManagerError::Slot;
 
 impl InnerState {
     /// Specs of all published records except `skip`, plus `extra`.
@@ -30,14 +31,14 @@ impl InnerState {
                     &record.view,
                     record.device_base,
                 )
-                .map_err(GpuManagerError::Slot)?;
+                .map_err(Slot)?;
             specs.push(spec);
         }
         if let Some((id, view, base)) = extra {
             specs
                 .push(
                     SegmentSpec::from_view(id, view, base)
-                        .map_err(GpuManagerError::Slot)?,
+                        .map_err(Slot)?,
                 );
         }
         Ok(specs)

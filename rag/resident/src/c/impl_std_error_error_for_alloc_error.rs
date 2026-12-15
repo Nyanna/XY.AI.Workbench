@@ -1,3 +1,4 @@
 use crate::b::alloc_error::AllocError;
+use std::error::Error;
 
-impl std::error::Error for AllocError {}
+impl Error for AllocError {}

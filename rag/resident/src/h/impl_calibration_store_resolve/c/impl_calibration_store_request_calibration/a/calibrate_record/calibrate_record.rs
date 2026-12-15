@@ -13,6 +13,7 @@ use crate::g::run_calibration::run_calibration::run_calibration;
 use std::clone::Clone;
 use std::ops::Deref;
 use std::result::Result;
+use crate::b::persist_error::PersistError::Calibration;
 
 pub(crate) fn calibrate_record(
     req: &CalibrationRequest,
@@ -28,6 +29,6 @@ pub(crate) fn calibrate_record(
             &*req.backend,
             &req.config,
         )
-        .map_err(PersistError::Calibration)?;
+        .map_err(Calibration)?;
     record_from_report(req.fingerprint.clone(), &report)
 }

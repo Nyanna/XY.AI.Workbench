@@ -14,6 +14,8 @@ use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::transformer_error::TransformerError::EncodingFailed;
 
 #[test]
 fn reduced_precision_returns_f32_vectors() {
@@ -25,13 +27,13 @@ fn reduced_precision_returns_f32_vectors() {
     for (dtype, tolerance) in [(DType::F16, 0.1f32), (DType::BF16, 0.3f32)] {
         let model = TransformerModel::load(
                 &with_dtype(&fx.desc, dtype),
-                DeviceClass::Cpu,
+                Cpu,
             )
             .unwrap();
         assert_eq!(model.compute_dtype(), dtype);
         let out = match model.encode(&ids, &mask, rows, seq) {
             Ok(out) => out,
-            Err(TransformerError::EncodingFailed { .. }) if dtype == DType::BF16 => {
+            Err(EncodingFailed { .. }) if dtype == DType::BF16 => {
                 continue;
             }
             Err(e) => panic!("{dtype:?}: {e}"),

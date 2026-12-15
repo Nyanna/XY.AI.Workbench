@@ -17,10 +17,11 @@ use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
+use crate::a::launch::Launch::Finished;
 
 #[test]
 fn cpu_run_panic_abandons_claims_and_returns_the_lane() {
-    let mut runner = TestRunner::new(Launch::Finished);
+    let mut runner = TestRunner::new(Finished);
     runner.panic_run = true;
     let fx = build_cpu(Arc::new(runner), Arc::new(AtomicUsize::new(0)));
     let ticket = entryLane(&fx.own, 1, None, &[]);

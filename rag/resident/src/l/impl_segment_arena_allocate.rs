@@ -14,11 +14,13 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::d::segment_arena_error::SegmentArenaError::Exhausted;
+use crate::d::segment_arena_error::SegmentArenaError::ZeroLength;
 
 impl<A: Borrow<Allocator>> SegmentArena<A> {
     pub(crate) fn allocate(&self, len: u64) -> Result<Segment, SegmentArenaError> {
         if len == 0 {
-            return Err(SegmentArenaError::ZeroLength);
+            return Err(ZeroLength);
         }
         let mut st = self.lock();
         self.alloc().reap();
@@ -28,7 +30,7 @@ impl<A: Borrow<Allocator>> SegmentArena<A> {
         let sizes = align_upSegment(len, alignment)
             .and_then(|l| l.checked_add(alignment - 1).map(|a| (l, a)));
         let Some((seg_len, region_len)) = sizes else {
-            return Err(SegmentArenaError::Exhausted {
+            return Err(Exhausted {
                 requested: len,
                 available: self
                     .capacity
@@ -44,7 +46,7 @@ impl<A: Borrow<Allocator>> SegmentArena<A> {
             .and_then(|v| v.checked_add(self.reserve))
             .is_some_and(|v| v <= self.capacity);
         if !fits {
-            return Err(SegmentArenaError::Exhausted {
+            return Err(Exhausted {
                 requested: region_len,
                 available: self
                     .capacity

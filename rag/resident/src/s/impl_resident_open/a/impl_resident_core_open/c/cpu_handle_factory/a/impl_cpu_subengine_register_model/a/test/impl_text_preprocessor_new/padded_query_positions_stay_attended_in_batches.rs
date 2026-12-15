@@ -13,6 +13,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::a::impl_cpu_subengine_register_model::a::impl_text_preprocessor_new::tests::multi::multi;
 use std::iter::Iterator;
 use std::ops::Index;
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Query;
 
 #[test]
 fn padded_query_positions_stay_attended_in_batches() {
@@ -22,7 +23,7 @@ fn padded_query_positions_stay_attended_in_batches() {
         &identity(),
         &multi(5),
         &["hello"],
-        EmbedMode::Query,
+        Query,
         &configText(),
         )
         .unwrap();

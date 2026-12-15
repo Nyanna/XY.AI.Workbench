@@ -20,6 +20,9 @@ use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
 use std::time::Instant;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::e::init_request::InitRequest::Started;
 
 #[test]
 fn loader_panic_is_caught_by_the_ticket() {
@@ -30,12 +33,12 @@ fn loader_panic_is_caught_by_the_ticket() {
     registry.register_architecture("custom", Arc::new(boom));
     let fx = fixtureModel();
     let resource = Arc::new(registry)
-        .encoder_resource(Arc::new(custom_descriptor(&fx)), DeviceClass::Cpu);
+        .encoder_resource(Arc::new(custom_descriptor(&fx)), Cpu);
     let lifecycle = lifecycleModel();
-    lifecycle.register(resource.key.clone(), MemoryClass::Ram, resource.loader).unwrap();
+    lifecycle.register(resource.key.clone(), Ram, resource.loader).unwrap();
     let now = Instant::now();
     match lifecycle.request_init(&resource.key, 1, now) {
-        InitRequest::Started(ticket) => assert!(ticket.run(now).is_err()),
+        Started(ticket) => assert!(ticket.run(now).is_err()),
         _ => panic!("expected a load ticket"),
     }
     assert_eq!(lifecycle.state(& resource.key), Some(ResourceState::Backoff));

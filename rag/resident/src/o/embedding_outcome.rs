@@ -16,6 +16,8 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::a::operation_kind::OperationKind::Embedding;
+use crate::d::ram_data::RamData::Floats;
 
 /// Output of one Embedding step of an encoded batch: the rows of its span, checked against the
 /// step's contract. A row that was not encoded fails the step with `missing`.
@@ -39,10 +41,10 @@ pub(crate) fn embedding_outcome(
         return Err(
             op_error(
                 device,
-                OperationKind::Embedding,
+                Embedding,
                 "rows of the task are missing in the batch",
             ),
         );
     }
-    Ok(RamData::Floats(values))
+    Ok(Floats(values))
 }

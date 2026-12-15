@@ -12,6 +12,8 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
+use crate::a::index_op_error::IndexOpError::ArenaExhausted;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn pending_segments_are_published_before_room_is_made() {
@@ -21,9 +23,9 @@ fn pending_segments_are_published_before_room_is_made() {
     let out = r
         .ops
         .load(|_, _| {
-            if calls.fetch_add(1, Ordering::SeqCst) == 0 {
+            if calls.fetch_add(1, SeqCst) == 0 {
                 r.gpu.ensure(&r.range(1..=3))?;
-                Err(IndexOpError::ArenaExhausted {
+                Err(ArenaExhausted {
                     requested: 1 << 20,
                     available: 0,
                 })

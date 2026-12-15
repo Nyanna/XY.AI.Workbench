@@ -5,14 +5,20 @@ use crate::a::lane_kind::LaneKind;
 use crate::a::priority::Priority;
 use std::iter::Iterator;
 use std::option::Option::None;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::CopyD2H;
+use crate::a::lane_kind::LaneKind::CopyH2D;
+use crate::a::lane_kind::LaneKind::Insert;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::a::lane_kind::LaneKind::Update;
 
 #[test]
 fn lane_presets_and_buffers() {
-    let q = LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu);
+    let q = LaneConfig::preset(Query, Cpu);
     assert_eq!(q.priority, Priority::High);
     assert_eq!(q.param_block_size, 256);
     assert_eq!(q.workspace_size, 0);
-    for k in [LaneKind::Insert, LaneKind::Update, LaneKind::CopyH2D, LaneKind::CopyD2H] {
+    for k in [Insert, Update, CopyH2D, CopyD2H] {
         assert_eq!(LaneConfig::preset(k, DeviceHandle::Cpu).priority, Priority::Normal);
     }
     let mut lane = Lane::new(q, None);

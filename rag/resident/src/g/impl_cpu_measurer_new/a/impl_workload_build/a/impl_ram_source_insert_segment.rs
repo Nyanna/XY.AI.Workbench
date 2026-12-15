@@ -7,6 +7,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::a::shape_error::ShapeError::NotMultipleOfDim;
 
 impl RamSource {
     /// Replaces an existing segment; `None` marks an absent slot.
@@ -18,7 +19,7 @@ impl RamSource {
         let dim = self.dim as usize;
         for v in slots.iter().flatten() {
             if v.len() % dim != 0 {
-                return Err(ShapeError::NotMultipleOfDim {
+                return Err(NotMultipleOfDim {
                     len: v.len(),
                     dim: self.dim,
                 });

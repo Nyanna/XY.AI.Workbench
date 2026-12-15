@@ -18,20 +18,20 @@ use std::ops::Index;
 #[test]
 fn fallback_prefers_precision_and_first_value() {
     let c = CapabilitySet::new()
-        .with(crate::c::operands::operands(), crate::c::int8::int8())
-        .with(crate::c::operands::operands(), crate::c::fp16::fp16())
-        .with(crate::c::operands::operands(), crate::c::fp32::fp32())
-        .with(crate::c::accumulator::accumulator(), crate::c::fp16::fp16())
-        .with(crate::c::accumulator::accumulator(), crate::c::fp16_storage_fp32_compute::fp16_storage_fp32_compute())
-        .with(crate::c::scoring_fn::scoring(), crate::c::int8_vnni::int8_vnni())
-        .with(crate::c::scoring_fn::scoring(), crate::c::int8::int8())
-        .with(crate::c::scoring_fn::scoring(), "zzz")
-        .with(crate::c::batch_size_capability::batch_sizeCapability(), "16")
-        .with(crate::c::batch_size_capability::batch_sizeCapability(), "4")
-        .with(crate::c::batch_size_capability::batch_sizeCapability(), "8")
-        .with(crate::c::fusion::fusion(), "b")
-        .with(crate::c::fusion::fusion(), "a")
-        .with(crate::c::fusion::fusion(), "10");
+        .with(operands(), int8())
+        .with(operands(), fp16())
+        .with(operands(), fp32())
+        .with(accumulator(), fp16())
+        .with(accumulator(), fp16_storage_fp32_compute())
+        .with(scoring(), int8_vnni())
+        .with(scoring(), int8())
+        .with(scoring(), "zzz")
+        .with(batch_sizeCapability(), "16")
+        .with(batch_sizeCapability(), "4")
+        .with(batch_sizeCapability(), "8")
+        .with(fusion(), "b")
+        .with(fusion(), "a")
+        .with(fusion(), "10");
     let m = most_precise_combination(&c).values().clone();
     assert_eq!(m[& crate::c::operands::operands()], crate::c::fp32::fp32());
     assert_eq!(m[& crate::c::accumulator::accumulator()], crate::c::fp16_storage_fp32_compute::fp16_storage_fp32_compute());

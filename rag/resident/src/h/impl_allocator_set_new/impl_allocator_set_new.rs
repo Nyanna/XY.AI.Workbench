@@ -11,6 +11,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use crate::b::allocator_set_error::AllocatorSetError::DuplicateArena;
 
 impl AllocatorSet {
     pub(crate) fn new(
@@ -20,7 +21,7 @@ impl AllocatorSet {
         let mut allocators = HashMap::with_capacity(arenas.len());
         for (arena, device) in arenas {
             if allocators.contains_key(&arena.kind) {
-                return Err(AllocatorSetError::DuplicateArena(arena.kind));
+                return Err(DuplicateArena(arena.kind));
             }
             allocators
                 .insert(

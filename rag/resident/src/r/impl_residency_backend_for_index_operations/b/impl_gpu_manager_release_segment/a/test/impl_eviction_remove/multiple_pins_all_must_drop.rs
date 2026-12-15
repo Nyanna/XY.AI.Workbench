@@ -7,11 +7,12 @@ use crate::b::pin::Pin;
 use crate::a::tier_eviction::TierEviction;
 use crate::c::track_spec::TrackSpec;
 use std::mem::drop;
+use crate::a::tier_eviction::TierEviction::Ram;
 
 #[test]
 fn multiple_pins_all_must_drop() {
     let fx = FxEviction::new();
-    fx.add(1, TierEviction::Ram, 10, 1.0, 0);
+    fx.add(1, Ram, 10, 1.0, 0);
     let a = fx.ev.pin(EvictKey(1)).unwrap();
     let b = fx.ev.pin(EvictKey(1)).unwrap();
     drop(a);

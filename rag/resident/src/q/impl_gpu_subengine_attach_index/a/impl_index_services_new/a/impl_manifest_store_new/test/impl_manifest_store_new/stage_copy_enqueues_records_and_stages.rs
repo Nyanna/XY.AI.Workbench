@@ -11,6 +11,7 @@ use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn stage_copy_enqueues_records_and_stages() {
@@ -30,7 +31,7 @@ fn stage_copy_enqueues_records_and_stages() {
     assert!(called);
     assert_eq!(s.staged_count(), 1);
     assert_eq!(s.publish_ready(), 0);
-    ready.store(true, Ordering::SeqCst);
+    ready.store(true, SeqCst);
     assert_eq!(s.publish_ready(), 1);
     assert_eq!(s.current().generation(), 1);
 }

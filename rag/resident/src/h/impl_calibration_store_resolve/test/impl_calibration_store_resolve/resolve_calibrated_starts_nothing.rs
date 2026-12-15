@@ -11,6 +11,8 @@ use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::te
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::request_calibration::requestCalibration;
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::store_calibration::storeCalibration;
 use std::default::Default;
+use crate::h::impl_calibration_store_resolve::a::missing_policy::MissingPolicy::ExplicitCalibrate;
+use crate::h::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration::Calibrated;
 
 #[test]
 fn resolve_calibrated_starts_nothing() {
@@ -19,8 +21,8 @@ fn resolve_calibrated_starts_nothing() {
     let r = recordCalibration("1");
     s.save(&r).unwrap();
     let req = requestCalibration("1", TestBackend::default());
-    match s.resolve(&req, MissingPolicy::ExplicitCalibrate) {
-        ResolutionCalibration::Calibrated { record } => assert_eq!(record, r),
+    match s.resolve(&req, ExplicitCalibrate) {
+        Calibrated { record } => assert_eq!(record, r),
         _ => panic!("expected calibrated"),
     }
     assert!(lock(& s.in_flight).is_empty());

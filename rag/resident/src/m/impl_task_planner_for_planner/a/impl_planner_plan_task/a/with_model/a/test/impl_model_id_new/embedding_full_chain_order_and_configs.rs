@@ -18,10 +18,11 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::embedding_mode::EmbeddingMode::Query;
 
 #[test]
 fn embedding_full_chain_order_and_configs() {
-    let ops = run_embedding(&embedding(EmbeddingMode::Query, Some("idx")), None);
+    let ops = run_embedding(&embedding(Query, Some("idx")), None);
     assert_eq!(
         kinds(& ops), vec![OperationKind::Tokenization, OperationKind::Embedding,
         OperationKind::Pooling, OperationKind::L2Normalization,

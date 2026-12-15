@@ -9,18 +9,19 @@ use crate::i::impl_fmt_debug_for_gpu_backend_gpu::a::impl_gpu_backend_gpu_capaci
 use std::cmp::PartialEq;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn lazy_creation_and_idempotence() {
     let set = ArenaSet::new(capsArenas(10, 20, 0, 5, 0, 0));
     assert_eq!(set.get(ArenaKind::Weights), None);
     let b = budgetArenas(1000, 0);
-    let a = set.ensure(ArenaKind::Weights, &b).unwrap();
+    let a = set.ensure(Weights, &b).unwrap();
     assert_eq!(a, Arena { kind : ArenaKind::Weights, capacity : 10 });
     for k in ArenaKind::ALL {
         assert_eq!(set.get(k).is_some(), k == ArenaKind::Weights);
     }
-    set.set_capacity(ArenaKind::Weights, 500);
+    set.set_capacity(Weights, 500);
     assert_eq!(set.capacities().get(ArenaKind::Weights), 500);
     let tight = budgetArenas(0, 0);
     assert_eq!(set.ensure(ArenaKind::Weights, & tight).unwrap(), a);

@@ -6,6 +6,9 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::spawn;
+use std::thread::yield_now;
 
 #[test]
 fn gate_admits_one_caller_at_a_time() {
@@ -15,12 +18,12 @@ fn gate_admits_one_caller_at_a_time() {
         .map(|_| {
             let gate = Arc::clone(&gate);
             let inside = Arc::clone(&inside);
-            std::thread::spawn(move || {
+            spawn(move || {
                 for _ in 0..5 {
                     let _turn = gate.enter();
                     assert_eq!(inside.fetch_add(1, Ordering::SeqCst), 0);
-                    std::thread::yield_now();
-                    inside.fetch_sub(1, Ordering::SeqCst);
+                    yield_now();
+                    inside.fetch_sub(1, SeqCst);
                 }
             })
         })

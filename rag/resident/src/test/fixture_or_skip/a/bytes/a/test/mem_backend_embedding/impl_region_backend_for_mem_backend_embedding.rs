@@ -9,6 +9,8 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::atomic::Ordering;
+use crate::a::access_error::AccessError::Backend;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl RegionBackend for MemBackendEmbedding {
     fn len(&self) -> usize {
@@ -21,9 +23,9 @@ impl RegionBackend for MemBackendEmbedding {
     }
 
     fn write_raw(&self, offset: usize, src: &[u8]) -> Result<(), AccessError> {
-        self.writes.fetch_add(1, Ordering::SeqCst);
+        self.writes.fetch_add(1, SeqCst);
         if let Some(t) = &self.fail {
-            return Err(AccessError::Backend(t.clone()));
+            return Err(Backend(t.clone()));
         }
         self.data.lock().unwrap()[offset..offset + src.len()].copy_from_slice(src);
         Ok(())

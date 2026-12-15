@@ -13,6 +13,7 @@ use std::ops::FnMut;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
+use std::fs::write;
 
 pub(crate) fn write_modelSubengine(dir: &TestDirSubengine) {
     let config = json!(
@@ -21,7 +22,7 @@ pub(crate) fn write_modelSubengine(dir: &TestDirSubengine) {
         VOCABSubengine, "max_position_embeddings" : MAX_POSSubengine, "hidden_act" : "gelu",
         "layer_norm_eps" : 1e-12, "type_vocab_size" : 2 }
     );
-    std::fs::write(dir.0.join("config.json"), config.to_string()).unwrap();
+    write(dir.0.join("config.json"), config.to_string()).unwrap();
     let mut state = 42u64;
     let mut next = move || {
         state = state
@@ -58,5 +59,5 @@ pub(crate) fn write_modelSubengine(dir: &TestDirSubengine) {
     file.extend_from_slice(&(header.len() as u64).to_le_bytes());
     file.extend_from_slice(header.as_bytes());
     file.extend_from_slice(&data);
-    std::fs::write(dir.0.join("model.safetensors"), file).unwrap();
+    write(dir.0.join("model.safetensors"), file).unwrap();
 }

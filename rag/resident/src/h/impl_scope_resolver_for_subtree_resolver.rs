@@ -15,6 +15,7 @@ use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::c::resolve_error::ResolveError::IndexUnavailable;
 
 impl ScopeResolver for SubtreeResolver {
     fn access_method(&self) -> AccessMethod {
@@ -33,7 +34,7 @@ impl ScopeResolver for SubtreeResolver {
         let Scope::Subtree { root } = scope else {
             return Err(unsupported(self.access_method()));
         };
-        let index = ctx.index.ok_or(ResolveError::IndexUnavailable)?;
+        let index = ctx.index.ok_or(IndexUnavailable)?;
         let children = index.children(NodeId(*root)).map_err(ResolveError::Index)?;
         Ok(EntrySet::from_ids(children.into_iter().map(|n| n.0)))
     }

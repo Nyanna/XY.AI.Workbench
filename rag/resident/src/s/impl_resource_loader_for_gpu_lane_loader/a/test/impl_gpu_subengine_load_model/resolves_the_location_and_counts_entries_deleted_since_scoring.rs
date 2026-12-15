@@ -19,14 +19,17 @@ use std::fs;
 use std::mem::drop;
 use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering;
+use std::fs::create_dir_all;
+use std::fs::remove_dir_all;
+use std::fs::write;
 
 #[test]
 fn resolves_the_location_and_counts_entries_deleted_since_scoring() {
     let root = scratch_dirScratchDir("resolve-hits");
-    fs::create_dir_all(root.join("nested")).unwrap();
+    create_dir_all(root.join("nested")).unwrap();
     let rel_path = "nested/a.txt";
     let path = root.join(rel_path);
-    fs::write(&path, "first\ngrün\nthird\n").unwrap();
+    write(&path, "first\ngrün\nthird\n").unwrap();
     let meta = file_chunk(&root, rel_path, 6, 6 + "grün\n".len() as u64);
     let descriptor = e5_descriptor();
     let store = IndexStore::open(&root, "docs", &descriptor).unwrap();
@@ -56,5 +59,5 @@ fn resolves_the_location_and_counts_entries_deleted_since_scoring() {
     assert_eq!(hit.snippet, "grün\n");
     drop(index);
     drop(store);
-    fs::remove_dir_all(root).unwrap();
+    remove_dir_all(root).unwrap();
 }

@@ -1,3 +1,4 @@
 use crate::c::resolve_error::ResolveError;
+use std::error::Error;
 
-impl std::error::Error for ResolveError {}
+impl Error for ResolveError {}

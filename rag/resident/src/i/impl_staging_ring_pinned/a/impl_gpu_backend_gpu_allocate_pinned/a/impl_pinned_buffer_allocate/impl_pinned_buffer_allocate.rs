@@ -13,6 +13,8 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
+use cudarc::driver::result::malloc_host;
+use cudarc::driver::sys::CU_MEMHOSTALLOC_PORTABLE;
 
 impl PinnedBuffer {
     pub(crate) fn allocate(ctx: &Arc<CudaContext>, len: usize) -> Result<PinnedBuffer, String> {
@@ -20,7 +22,7 @@ impl PinnedBuffer {
             return Ok(PinnedBuffer::empty());
         }
         ctx.bind_to_thread().map_err(textGpu)?;
-        let raw = unsafe { drv::malloc_host(len, sys::CU_MEMHOSTALLOC_PORTABLE) }
+        let raw = unsafe { malloc_host(len, CU_MEMHOSTALLOC_PORTABLE) }
             .map_err(textGpu)?;
         let ptr = NonNull::new(raw.cast::<u8>())
             .ok_or_else(|| "null host allocation".to_string())?;

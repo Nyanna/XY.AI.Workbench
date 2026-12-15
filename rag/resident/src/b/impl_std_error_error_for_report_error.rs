@@ -1,3 +1,4 @@
 use crate::a::report_error::ReportError;
+use std::error::Error;
 
-impl std::error::Error for ReportError {}
+impl Error for ReportError {}

@@ -35,6 +35,9 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
+use crate::a::pooling::Pooling::Mean;
+use crate::a::pooling::Pooling::PerToken;
+use crate::b::format_error::FormatError::SchemaIncompatible;
 
 impl IndexHeader {
     pub(crate) fn from_kv(pairs: &[(String, String)]) -> Result<IndexHeader, FormatError> {
@@ -92,7 +95,7 @@ impl IndexHeader {
         match header {
             Some(h) if r.mismatches.is_empty() => Ok(h),
             _ => {
-                Err(FormatError::SchemaIncompatible {
+                Err(SchemaIncompatible {
                     mismatches: r.mismatches,
                 })
             }
@@ -122,8 +125,8 @@ pub(crate) fn normalization_from_text(s: &str) -> Option<Normalization> {
 
 pub(crate) fn pooling_from_text(s: &str) -> Option<Pooling> {
     match s {
-        "masked_mean" => Some(Pooling::Mean),
-        "per_token" => Some(Pooling::PerToken),
+        "masked_mean" => Some(Mean),
+        "per_token" => Some(PerToken),
         _ => None,
     }
 }

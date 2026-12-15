@@ -30,6 +30,9 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::time::Instant;
 use std::vec::Vec;
+use crate::c::cpu_error::CpuError::Kernel;
+use crate::c::cpu_error::CpuError::QueryDimMismatch;
+use crate::c::cpu_error::CpuError::UnknownIndex;
 
 impl<'a> CpuContext<'a> {
     pub(crate) fn score(&self, req: &CpuScoreRequest<'_>) -> Result<CpuScoreResult, CpuError> {
@@ -37,10 +40,10 @@ impl<'a> CpuContext<'a> {
         let index = manager.index(req.index)?;
         let row_bytes = manager
             .vector_bytes(req.index)
-            .ok_or_else(|| CpuError::UnknownIndex(req.index.clone()))?;
+            .ok_or_else(|| UnknownIndex(req.index.clone()))?;
         let dim = req.query.len();
         if dim == 0 || dim * 2 != row_bytes {
-            return Err(CpuError::QueryDimMismatch {
+            return Err(QueryDimMismatch {
                 query: dim,
                 row_bytes,
             });
@@ -49,7 +52,7 @@ impl<'a> CpuContext<'a> {
             .sub
             .kernels
             .request_at(req.metric.kernel_name(), DType::F32, Instant::now())
-            .map_err(CpuError::Kernel)?;
+            .map_err(Kernel)?;
         let block = SCORE_BLOCK_ROWS.min(req.entries.len().max(1));
         let mut seen: HashSet<EntryId> = HashSet::with_capacity(req.entries.len());
         let mut result = CpuScoreResult::default();

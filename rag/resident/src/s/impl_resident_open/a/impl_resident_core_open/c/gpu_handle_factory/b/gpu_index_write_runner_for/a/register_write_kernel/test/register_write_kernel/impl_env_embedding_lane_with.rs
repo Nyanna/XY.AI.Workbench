@@ -7,11 +7,13 @@ use crate::a::lane_kind::LaneKind;
 use std::boxed::Box;
 use std::clone::Clone;
 use std::option::Option::Some;
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::lane_kind::LaneKind::Query;
 
 impl EnvEmbedding {
     pub(crate) fn lane_with(&self, fail_record: bool) -> Lane {
         Lane::new(
-            LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
+            LaneConfig::preset(Query, Gpu(0)),
             Some(
                 Box::new(FakeStreamEmbedding {
                     ready: self.ready.clone(),

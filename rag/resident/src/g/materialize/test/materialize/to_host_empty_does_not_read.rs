@@ -10,12 +10,13 @@ use crate::d::tensor_ref::TensorRef;
 use crate::g::materialize::materialize::tests::device_materialization::deviceMaterialization;
 use crate::g::materialize::materialize::materialize;
 use std::sync::atomic::Ordering;
+use crate::g::materialize::a::materialization::Materialization::ToHost;
 
 #[test]
 fn to_host_empty_does_not_read() {
     let b = CountingMaterialization::new(vec![0; 8], false);
     let src = deviceMaterialization(&b, Layout::contiguous(&[0], DType::F32));
-    let m = materialize(Materialization::ToHost, src).unwrap();
+    let m = materialize(ToHost, src).unwrap();
     assert_eq!(m.tensor().region().len(), 0);
     assert_eq!(b.reads.load(Ordering::SeqCst), 0);
 }

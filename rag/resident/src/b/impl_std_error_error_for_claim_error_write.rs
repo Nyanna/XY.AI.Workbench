@@ -1,3 +1,4 @@
 use crate::a::claim_error_write::ClaimErrorWrite;
+use std::error::Error;
 
-impl std::error::Error for ClaimErrorWrite {}
+impl Error for ClaimErrorWrite {}

@@ -16,10 +16,11 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::vec::Vec;
+use crate::a::embedding_mode::EmbeddingMode::Passage;
 
 #[test]
 fn embedding_descriptor_carries_resource_and_mode() {
-    let ops = run_embedding(&embedding(EmbeddingMode::Passage, Some("idx")), None);
+    let ops = run_embedding(&embedding(Passage, Some("idx")), None);
     let kinds: Vec<_> = ops.iter().map(|o| o.resource().kind()).collect();
     assert_eq!(
         kinds, [ResourceKind::Tokenizer, ResourceKind::Encoder, ResourceKind::Encoder,

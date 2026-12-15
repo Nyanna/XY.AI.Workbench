@@ -6,12 +6,14 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_index_stor
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::a::advice_error::AdviceError::Os;
+use std::io::Error;
 
 impl AdviceTarget for RecordingAdvisor {
     fn advise(&self, advice: Advice, range: PageRange) -> Result<(), AdviceError> {
         self.calls.lock().unwrap().push((range.start, range.end - range.start, advice));
         if self.fail {
-            Err(AdviceError::Os(std::io::Error::other("rejected")))
+            Err(Os(Error::other("rejected")))
         } else {
             Ok(())
         }

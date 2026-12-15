@@ -4,10 +4,11 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl GpuEventBackend for FakeEventManifest {
     fn query(&self) -> Result<bool, String> {
-        Ok(self.ready.load(Ordering::SeqCst))
+        Ok(self.ready.load(SeqCst))
     }
 
     fn synchronize(&self) -> Result<(), String> {

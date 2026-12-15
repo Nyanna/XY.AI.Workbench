@@ -1,9 +1,10 @@
 use crate::c::decode_error::DecodeError;
 use std::string::ToString;
+use crate::c::decode_error::DecodeError::Checksum;
 
 #[test]
 fn checksum_error_text_is_formatted() {
-    let e = DecodeError::Checksum {
+    let e = Checksum {
         row: 3,
         entry_id: 40,
         stored: 0xab,

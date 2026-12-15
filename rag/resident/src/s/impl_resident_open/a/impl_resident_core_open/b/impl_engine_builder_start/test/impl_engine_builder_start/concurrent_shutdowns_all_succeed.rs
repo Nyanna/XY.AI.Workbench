@@ -12,12 +12,13 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::thread;
 use std::vec::Vec;
+use std::thread::scope;
 
 #[test]
 fn concurrent_shutdowns_all_succeed() {
     let log = new_logEngine();
     let engine = start_with(&trioEngine(&log));
-    let reports: Vec<_> = thread::scope(|s| {
+    let reports: Vec<_> = scope(|s| {
         let handles: Vec<_> = (0..4).map(|_| s.spawn(|| engine.shutdown())).collect();
         handles.into_iter().map(|h| h.join().unwrap()).collect()
     });

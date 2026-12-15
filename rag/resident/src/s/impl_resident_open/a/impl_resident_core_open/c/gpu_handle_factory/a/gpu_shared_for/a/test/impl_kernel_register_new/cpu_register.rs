@@ -7,11 +7,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::e::library_kernel_source_fn::library_kernel_source_fn::library_kernel_source;
 use std::option::Option::None;
 use std::sync::Arc;
+use crate::a::device_handle::DeviceHandle::Cpu;
 
 pub(crate) fn cpu_register() -> Arc<KernelRegister> {
     Arc::new(
         KernelRegister::new(
-            DeviceHandle::Cpu,
+            Cpu,
             Arc::new(StubCompilerSubengine),
             Arc::new(StubLoaderSubengine { capability: None }),
             library_kernel_source(),

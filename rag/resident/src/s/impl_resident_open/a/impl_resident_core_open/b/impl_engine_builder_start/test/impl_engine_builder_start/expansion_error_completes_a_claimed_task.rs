@@ -19,15 +19,17 @@ use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::result::Result::Err;
+use crate::a::task_error::TaskError::Failed;
+use crate::a::task_state::TaskState::Completed;
 
 #[test]
 fn expansion_error_completes_a_claimed_task() {
     let log = new_logEngine();
     let engine = start_with(&trioEngine(&log));
     let task = engine.enqueue(foreign_spec(), paramsEngine(1)).unwrap();
-    wait_untilEngine(|| task.state() == TaskState::Completed);
+    wait_untilEngine(|| task.state() == Completed);
     match task.result() {
-        Some(Err(TaskError::Failed(message))) => assert!(message.starts_with("plan:")),
+        Some(Err(Failed(message))) => assert!(message.starts_with("plan:")),
         _ => panic!("expected a plan error"),
     }
     assert_eq!(entriesEngine(& log).iter().filter(|e | e.ends_with(":activate")).count(), 0);

@@ -17,11 +17,12 @@ use crate::a::slot_class::SlotClass;
 use crate::c::slot_error::SlotError;
 use crate::a::slot_states::SlotStates;
 use std::sync::Arc;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 
 pub(crate) fn entry_atEviction(id: u64) -> EntryAddress {
     let offset = (id + 1) * SEG_LEN;
     let region = RegionHandle::new(
-        ArenaKind::IndexSegments,
+        IndexSegments,
         offset,
         SLOT_BYTESEviction,
         Generation(1),

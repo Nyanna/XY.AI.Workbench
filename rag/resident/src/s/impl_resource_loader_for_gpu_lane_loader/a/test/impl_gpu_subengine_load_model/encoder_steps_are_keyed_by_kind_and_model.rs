@@ -15,6 +15,8 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::iter::Extend;
 use std::option::Option::None;
 use std::option::Option::Some;
+use crate::a::operation_kind::OperationKind::Embedding;
+use crate::a::operation_kind::OperationKind::Tokenization;
 
 #[test]
 fn encoder_steps_are_keyed_by_kind_and_model() {
@@ -24,10 +26,10 @@ fn encoder_steps_are_keyed_by_kind_and_model() {
     for step in &steps {
         let key = batch_key_for(&step.planned);
         match step.planned.kind() {
-            OperationKind::Tokenization => {
+            Tokenization => {
                 assert_eq!(key, Some(BatchKey(format!("Tokenization/{}", model.0))));
             }
-            OperationKind::Embedding => {
+            Embedding => {
                 assert_eq!(key, Some(BatchKey(format!("Embedding/{}", model.0))));
             }
             other => assert_eq!(key, None, "{other:?}"),

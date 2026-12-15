@@ -20,6 +20,7 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::OnceLock;
+use crate::a::arena_kind::ArenaKind::Workspace;
 
 /// The workspace of `sub`; its arenas must be reserved and the workspace must not be empty.
 pub(crate) fn gpu_workspace_for(sub: &GpuSubengine) -> Result<GpuWorkspace, String> {
@@ -29,12 +30,12 @@ pub(crate) fn gpu_workspace_for(sub: &GpuSubengine) -> Result<GpuWorkspace, Stri
     let reserved = sub.vram().reserved().map_err(|e| format!("{e:?}"))?;
     let region = reserved
         .regions
-        .get(&ArenaKind::Workspace)
+        .get(&Workspace)
         .cloned()
         .filter(|region| region.len() > 0)
         .ok_or_else(|| "the workspace arena is empty".to_string())?;
     let origin = RegionHandle {
-        arena: ArenaKind::Workspace,
+        arena: Workspace,
         offset: 0,
         len: 0,
         generation: Generation(0),

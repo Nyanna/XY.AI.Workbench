@@ -8,6 +8,7 @@ use crate::b::free_error::FreeError;
 use crate::c::mock_event_control::MockEventControl;
 use crate::b::region_handle::RegionHandle;
 use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::setup_allocator::setupAllocator;
+use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn reap_drops_entry_for_invalid_region_without_counting() {
@@ -15,7 +16,7 @@ fn reap_drops_entry_for_invalid_region_without_counting() {
     let r = a.allocate(50).unwrap();
     let (ev, ctl) = Event::mock();
     a.free_deferred(&r, ev).unwrap();
-    bk.free(ArenaKind::Weights, &r).unwrap();
+    bk.free(Weights, &r).unwrap();
     ctl.complete();
     assert_eq!(a.reap(), 0);
     assert_eq!(a.pending_count(), 0);

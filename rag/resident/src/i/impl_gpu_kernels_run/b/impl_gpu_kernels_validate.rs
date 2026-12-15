@@ -7,10 +7,11 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
+use crate::d::gpu_kernel_error::GpuKernelError::InvalidParams;
 
 impl<const DIM: usize> GpuKernels<DIM> {
     pub(crate) fn validate(p: &KernelParams, param_block_len: usize) -> Result<(), GpuKernelError> {
-        let invalid = |m: &str| Err(GpuKernelError::InvalidParams(m.to_string()));
+        let invalid = |m: &str| Err(InvalidParams(m.to_string()));
         let total = p.slot_total();
         if p.query_len == 0 {
             return invalid("query_len must be at least 1");

@@ -24,6 +24,7 @@ use std::clone::Clone;
 use std::convert::From;
 use std::iter::Iterator;
 use std::path::PathBuf;
+use crate::a::metric::Metric::Dot;
 
 #[test]
 fn malformed_and_absent_entries_are_separated() {
@@ -47,7 +48,7 @@ fn malformed_and_absent_entries_are_separated() {
     let ctx = CpuContext::new(&sub, &lane);
     let entries = [EntryId(2), EntryId(1), EntryId(5), EntryId(3), EntryId(4)];
     let result = ctx
-        .score(&requestCpu(&id, Metric::Dot, &vec![1.0; DIMCpu], &entries))
+        .score(&requestCpu(&id, Dot, &vec![1.0; DIMCpu], &entries))
         .unwrap();
     assert_eq!(result.malformed, vec![EntryId(2), EntryId(3)]);
     assert_eq!(result.absent, vec![EntryId(5)]);

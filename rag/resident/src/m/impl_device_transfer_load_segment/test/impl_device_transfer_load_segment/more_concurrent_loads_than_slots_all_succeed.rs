@@ -16,6 +16,7 @@ use std::option::Option::Some;
 use std::vec::Vec;
 use tokio::runtime::Builder;
 use tokio::test;
+use futures::future::join_all;
 
 #[tokio::test]
 async fn more_concurrent_loads_than_slots_all_succeed() {
@@ -24,7 +25,7 @@ async fn more_concurrent_loads_than_slots_all_succeed() {
     let loads: Vec<_> = (0..6u64)
         .map(|i| f.transfer.load_segment(idsDevice(4 * i..4 * i + 4)))
         .collect();
-    for result in futures::future::join_all(loads).await {
+    for result in join_all(loads).await {
         assert_eq!(result.unwrap().entries_done, 4);
     }
     let segments = f.sink.segments.lock().unwrap().clone();

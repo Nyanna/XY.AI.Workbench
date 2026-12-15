@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 #[test]
 fn probe_without_batch_axis_uses_the_default_query_count() {
-    let m = measurer(1, StepClockCpu::new(1_000_000), Arc::new(crate::a::never_pending::NeverPending));
+    let m = measurer(1, StepClockCpu::new(1_000_000), Arc::new(NeverPending));
     let probe = m.time_probe(&Combination::new()).unwrap();
     assert_eq!(probe, TimeProbe::Time(1_000_000.0 / 8.0));
 }

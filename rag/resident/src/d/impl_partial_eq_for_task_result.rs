@@ -3,16 +3,20 @@ use crate::b::hit_result::HitResult;
 use crate::c::task_result::TaskResult;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
+use crate::c::task_result::TaskResult::Embeddings;
+use crate::c::task_result::TaskResult::EntryRefs;
+use crate::c::task_result::TaskResult::Hits;
+use crate::c::task_result::TaskResult::Scores;
 
 impl PartialEq for TaskResult {
     fn eq(&self, other: &Self) -> bool {
         match (self, other) {
-            (TaskResult::Embeddings(a), TaskResult::Embeddings(b)) => {
+            (Embeddings(a), Embeddings(b)) => {
                 a.len() == b.len() && a.iter().zip(b).all(|(x, y)| slice_bits_eq(x, y))
             }
-            (TaskResult::EntryRefs(a), TaskResult::EntryRefs(b)) => a == b,
-            (TaskResult::Hits(a), TaskResult::Hits(b)) => a == b,
-            (TaskResult::Scores(a), TaskResult::Scores(b)) => slice_bits_eq(a, b),
+            (EntryRefs(a), EntryRefs(b)) => a == b,
+            (Hits(a), Hits(b)) => a == b,
+            (Scores(a), Scores(b)) => slice_bits_eq(a, b),
             _ => false,
         }
     }

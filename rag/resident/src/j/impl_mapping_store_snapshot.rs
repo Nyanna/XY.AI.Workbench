@@ -6,6 +6,7 @@ use std::clone::Clone;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::b::map_error::MapError::StaleMapping;
 
 impl MappingStore {
     /// Snapshot only when `base` equals the published epoch.
@@ -14,7 +15,7 @@ impl MappingStore {
         if guard.epoch() == base {
             Ok(guard.clone())
         } else {
-            Err(MapError::StaleMapping {
+            Err(StaleMapping {
                 base,
                 published: guard.epoch(),
             })

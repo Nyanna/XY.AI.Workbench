@@ -20,10 +20,11 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::result::result;
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::a::write_embeddings_gpu::write_embeddings_gpu;
 use std::option::Option::None;
+use crate::a::device_handle::DeviceHandle::Cpu;
 
 #[test]
 fn gpu_cpu_device_register_reports_unavailable() {
-    let e = env_withEmbedding(DeviceHandle::Cpu, true, None, None);
+    let e = env_withEmbedding(Cpu, true, None, None);
     let err = gpu_err(
         write_embeddings_gpu(
             &e.register,

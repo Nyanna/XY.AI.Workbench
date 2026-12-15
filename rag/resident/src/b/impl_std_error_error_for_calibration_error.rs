@@ -1,3 +1,4 @@
 use crate::a::calibration_error::CalibrationError;
+use std::error::Error;
 
-impl std::error::Error for CalibrationError {}
+impl Error for CalibrationError {}

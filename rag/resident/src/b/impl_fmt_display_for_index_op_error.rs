@@ -1,11 +1,16 @@
 use crate::a::index_op_error::IndexOpError;
 use std::fmt;
+use crate::a::index_op_error::IndexOpError::ArenaExhausted;
+use crate::a::index_op_error::IndexOpError::Transfer;
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::fmt::Result;
 
-impl fmt::Display for IndexOpError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for IndexOpError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         match self {
-            IndexOpError::ArenaExhausted { .. } => f.write_str("Arena erschöpft"),
-            IndexOpError::Transfer(text) => f.write_str(text),
+            ArenaExhausted { .. } => f.write_str("Arena erschöpft"),
+            Transfer(text) => f.write_str(text),
         }
     }
 }

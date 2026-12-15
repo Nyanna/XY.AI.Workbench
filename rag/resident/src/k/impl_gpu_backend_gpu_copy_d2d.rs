@@ -13,6 +13,8 @@ use std::cmp::PartialEq;
 use std::result::Result::Err;
 use std::result::Result;
 use std::string::ToString;
+use crate::b::backend_error_memory::BackendErrorMemory::Transfer;
+use cudarc::driver::result::memcpy_dtod_async;
 
 impl GpuBackendGpu {
     pub(crate) fn copy_d2d(
@@ -23,7 +25,7 @@ impl GpuBackendGpu {
     ) -> Result<Event, BackendErrorMemory> {
         let direction = TransferDirection::D2D;
         if src.arena() == dst.arena() {
-            return Err(BackendErrorMemory::Transfer {
+            return Err(Transfer {
                 direction,
                 reason: "same arena".to_string(),
             });
@@ -40,7 +42,7 @@ impl GpuBackendGpu {
         let (_, _, src_addr) = self.resolve(&src_guard, src)?;
         let (_, _, dst_addr) = self.resolve(&dst_guard, dst)?;
         if len > src.len() || len > dst.len() {
-            return Err(BackendErrorMemory::Transfer {
+            return Err(Transfer {
                 direction,
                 reason: "size mismatch".to_string(),
             });
@@ -49,7 +51,7 @@ impl GpuBackendGpu {
             direction,
             len > 0,
             |stream| unsafe {
-                drv::memcpy_dtod_async(dst_addr, src_addr, len as usize, stream)
+                memcpy_dtod_async(dst_addr, src_addr, len as usize, stream)
             },
         )
     }

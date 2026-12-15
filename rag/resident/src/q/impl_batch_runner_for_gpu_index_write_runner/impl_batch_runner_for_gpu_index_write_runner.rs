@@ -84,6 +84,14 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
+use crate::a::launch::Launch::Finished;
+use crate::a::launch::Launch::Pending;
+use crate::a::operation_kind::OperationKind::IndexWrite;
+use crate::a::pooling::Pooling::Mean;
+use crate::b::resident_task_error::ResidentTaskError::Contract;
+use crate::d::ram_data::RamData::HitList;
+use crate::f::step_output::StepOutput::Device;
+use std::mem::take;
 
 impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
     fn collect(
@@ -101,7 +109,7 @@ impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
                     Err(
                         op_error(
                             device,
-                            OperationKind::IndexWrite,
+                            IndexWrite,
                             "the write was not launched",
                         ),
                     )
@@ -109,18 +117,18 @@ impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
                 (Some(pending), Err(e)) => {
                     self.memory.gpu.abandon_kernel_slots(pending.slots);
                     self.workspace.release(pending.input);
-                    Err(op_error(device, OperationKind::IndexWrite, e.cause.clone()))
+                    Err(op_error(device, IndexWrite, e.cause.clone()))
                 }
                 (Some(pending), Ok(())) => settle_index_write(self, pending),
             };
             finished.push((step, outcome));
         }
         if let Err(e) = self.sync.pass() {
-            log::warn!("index {}: synchronization pass failed: {e}", self.store.id);
+            warn!("index {}: synchronization pass failed: {e}", self.store.id);
         }
         for (mut step, outcome) in finished {
             let hits = outcome
-                .map(|entries| RamData::HitList(
+                .map(|entries| HitList(
                     entries.into_iter().map(|id| (id, 0.0)).collect(),
                 ));
             self.closer.close(&mut step, hits);
@@ -139,13 +147,13 @@ impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
 
     fn run(&self, lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
         let device = self.closer.device;
-        let steps = std::mem::take(&mut batch.tasks);
-        let spans = std::mem::take(&mut batch.spans);
+        let steps = take(&mut batch.tasks);
+        let spans = take(&mut batch.spans);
         let mut launched = Vec::new();
         let mut launched_spans = Vec::new();
         for (mut step, span) in steps.into_iter().zip(spans) {
             let input = match step_input(&step.step.node.input) {
-                Some(StepOutput::Device(input)) => input.clone(),
+                Some(Device(input)) => input.clone(),
                 _ => {
                     let outcome = catch_unwind(
                             AssertUnwindSafe(|| {
@@ -161,7 +169,7 @@ impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
                             Err(
                                 op_error(
                                     device,
-                                    OperationKind::IndexWrite,
+                                    IndexWrite,
                                     panic_reason(payload.as_ref()),
                                 ),
                             )
@@ -177,7 +185,7 @@ impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
                     Err(
                         op_error(
                             device,
-                            OperationKind::IndexWrite,
+                            IndexWrite,
                             panic_reason(payload.as_ref()),
                         ),
                     )
@@ -195,11 +203,11 @@ impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
             }
         }
         if launched.is_empty() {
-            return Launch::Finished;
+            return Finished;
         }
         batch.tasks = launched;
         batch.spans = launched_spans;
-        Launch::Pending
+        Pending
     }
 }
 
@@ -232,8 +240,8 @@ fn launch_index_write(
 ) -> Result<PendingIndexWrite, ResidentTaskError> {
     let op = &step.step.node.operation;
     let device = runner.closer.device;
-    let fail = |reason: String| op_error(device, OperationKind::IndexWrite, reason);
-    if op.kind() != OperationKind::IndexWrite {
+    let fail = |reason: String| op_error(device, IndexWrite, reason);
+    if op.kind() != IndexWrite {
         return Err(
             op_error(device, op.kind(), "the index resource only runs IndexWrite"),
         );
@@ -245,7 +253,7 @@ fn launch_index_write(
         .ok_or_else(|| fail(format!("no write plan for task {}", id.0)))?;
     if request.index != runner.store.id {
         return Err(
-            ResidentTaskError::Contract(
+            Contract(
                 format!(
                     "the write plan targets index {}, the step writes index {}", request
                     .index, runner.store.id
@@ -257,10 +265,10 @@ fn launch_index_write(
     let rows = runner
         .workspace
         .rows_of(input, dim)
-        .map_err(ResidentTaskError::Contract)?;
+        .map_err(Contract)?;
     if rows != request.entries.len() {
         return Err(
-            ResidentTaskError::Contract(
+            Contract(
                 format!("IndexWrite: {rows} rows for {} entries", request.entries.len()),
             ),
         );
@@ -270,7 +278,7 @@ fn launch_index_write(
     for (entry, meta) in &request.entries {
         let meta = ChunkMeta::decode(meta)
             .map_err(|e| {
-                ResidentTaskError::Contract(
+                Contract(
                     format!("entry {}: invalid meta: {e:?}", entry.0),
                 )
             })?;
@@ -366,7 +374,7 @@ fn write_runs(
     dim: usize,
 ) -> Result<Vec<GpuWriteTicket>, String> {
     let norm = PoolNorm {
-        pooling: Pooling::Mean,
+        pooling: Mean,
         normalization: Normalization::None,
         dim,
     };

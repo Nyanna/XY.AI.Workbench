@@ -18,13 +18,14 @@ use std::ops::Index;
 use std::ops::Mul;
 use std::result::Result::Ok;
 use std::sync::Arc;
+use crate::d::ram_data::RamData::Floats;
 
 #[test]
 fn embedding_of_a_passage_is_a_unit_vector() {
     let sub = e5_subengine();
     let runner = EncodeRunner { sub: Arc::clone(&sub), closer: test_closer(), dimension: 384 };
     let outputs = embed_rows(&runner, &sub, &[&["passage: Hallo"]]);
-    let Ok(RamData::Floats(vector)) = &outputs[0] else {
+    let Ok(Floats(vector)) = &outputs[0] else {
         panic!("embedding must succeed: {:?}", outputs[0]);
     };
     assert_eq!(vector.len(), e5_descriptor().dimension);

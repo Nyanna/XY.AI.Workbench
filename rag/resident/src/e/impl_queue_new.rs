@@ -12,6 +12,7 @@ use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering::Relaxed;
+use crossbeam::epoch::unprotected;
 
 impl<M, P, R, E> Queue<M, P, R, E>
 where
@@ -24,7 +25,7 @@ where
             item: None,
             next: Atomic::null(),
         });
-        let guard = unsafe { epoch::unprotected() };
+        let guard = unsafe { unprotected() };
         let sentinel = sentinel.into_shared(guard);
         let head = Atomic::null();
         let tail = Atomic::null();

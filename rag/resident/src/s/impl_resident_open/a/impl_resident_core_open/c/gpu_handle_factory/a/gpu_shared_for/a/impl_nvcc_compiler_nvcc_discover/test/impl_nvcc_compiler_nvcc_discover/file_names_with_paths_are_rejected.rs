@@ -9,13 +9,14 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_fact
 use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::work_dir::work_dir;
 use std::result::Result::Err;
 use std::string::ToString;
+use crate::a::code_kind::CodeKind::Ptx;
 
 #[test]
 fn file_names_with_paths_are_rejected() {
     let dir = work_dir();
     let compiler = compiler(&dir);
     for name in ["", ".", "..", "../probe.cu", "a/probe.cu", "a\\probe.cu"] {
-        let mut req = requestNvcc(CodeKind::Ptx);
+        let mut req = requestNvcc(Ptx);
         req.file_name = name.to_string();
         assert!(
             matches!(compiler.compile(& req), Err(CompilerError::Failed { .. })),

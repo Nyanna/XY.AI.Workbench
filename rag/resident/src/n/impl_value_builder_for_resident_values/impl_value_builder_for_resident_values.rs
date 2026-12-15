@@ -31,6 +31,7 @@ use std::option::Option::Some;
 use std::option::Option;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::g::chain_input::ChainInput::Upstream;
 
 impl ValueBuilder<
     ResidentTask,
@@ -62,7 +63,7 @@ impl ValueBuilder<
                 step.meta.materialize,
                 task.clone(),
             );
-            input = ChainInput::Upstream(node.output_handle());
+            input = Upstream(node.output_handle());
             nodes.push(node);
         }
         let mut nodes = nodes.into_iter();

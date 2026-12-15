@@ -20,6 +20,7 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn first_fail_completes_the_task_and_drops_the_rest() {
@@ -35,7 +36,7 @@ fn first_fail_completes_the_task_and_drops_the_rest() {
         .fail(
             "err".to_string(),
             || {
-                calls.fetch_add(1, Ordering::SeqCst);
+                calls.fetch_add(1, SeqCst);
                 0
             },
         );

@@ -7,6 +7,7 @@ use std::iter::Iterator;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::vec::Vec;
+use std::thread::spawn;
 
 #[test]
 fn concurrent_next_is_unique_and_gapless() {
@@ -14,7 +15,7 @@ fn concurrent_next_is_unique_and_gapless() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let c = Arc::clone(&c);
-            std::thread::spawn(move || {
+            spawn(move || {
                 (0..1000).map(|_| c.next().unwrap().0).collect::<Vec<_>>()
             })
         })

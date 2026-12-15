@@ -13,12 +13,13 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_subengine_
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_subengine_loop_new::tests::build_subengine::buildSubengine;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_subengine_loop_new::tests::meta_subengine_fn::metaSubengine;
 use std::time::Instant;
+use crate::a::resource_kind::ResourceKind::Encoder;
 
 #[test]
 fn failed_load_leads_to_backoff_skip() {
     let f = buildSubengine(100, true, false, allow_flag());
     let now = Instant::now();
-    let ticket = f.own.push(metaSubengine(ResourceKind::Encoder), 1);
+    let ticket = f.own.push(metaSubengine(Encoder), 1);
     assert_eq!(f.engine.run_iteration(now).inits_started, 1);
     let started = f.tickets.lock().pop().unwrap();
     assert!(started.run(now).is_err());

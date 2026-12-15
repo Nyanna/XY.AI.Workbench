@@ -16,6 +16,7 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::vec::Vec;
+use crate::b::format_error::FormatError::SchemaIncompatible;
 
 #[test]
 fn missing_key_reports_not_present() {
@@ -26,7 +27,7 @@ fn missing_key_reports_not_present() {
         .collect();
     let bytes = write_kv(&kv, DIMParquet, &rows(2), 8);
     match format_error(decoder().read_header(&bytes).unwrap_err()) {
-        FormatError::SchemaIncompatible { mismatches } => {
+        SchemaIncompatible { mismatches } => {
             assert_eq!(mismatches.len(), 1);
             assert_eq!(mismatches[0].key, KEY_MODEL_ID);
             assert_eq!(mismatches[0].found, "<fehlt>");

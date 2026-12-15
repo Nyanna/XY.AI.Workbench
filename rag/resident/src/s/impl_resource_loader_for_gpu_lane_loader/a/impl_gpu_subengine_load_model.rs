@@ -12,6 +12,7 @@ use std::mem::drop;
 use std::result::Result::Err;
 use std::result::Result;
 use std::time::Instant;
+use crate::f::gpu_error::GpuError::Lifecycle;
 
 impl GpuSubengine {
     /// Runs the ticket of `request_model` on the caller's thread.
@@ -26,7 +27,7 @@ impl GpuSubengine {
             return Err(e);
         }
         let started = Instant::now();
-        let outcome = ticket.run(now).map_err(GpuError::Lifecycle);
+        let outcome = ticket.run(now).map_err(Lifecycle);
         let took = started.elapsed();
         if took > self.cfg.vram_init_deadline {
             warn!(

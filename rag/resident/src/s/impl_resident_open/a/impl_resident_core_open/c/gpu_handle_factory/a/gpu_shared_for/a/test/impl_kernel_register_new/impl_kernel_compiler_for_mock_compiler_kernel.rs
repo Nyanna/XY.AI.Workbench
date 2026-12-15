@@ -7,10 +7,11 @@ use std::clone::Clone;
 use std::ops::Fn;
 use std::result::Result;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl KernelCompiler for MockCompilerKernel {
     fn compile(&self, req: &CompileRequest) -> Result<CodeImage, CompilerError> {
-        self.calls.fetch_add(1, Ordering::SeqCst);
+        self.calls.fetch_add(1, SeqCst);
         self.requests.lock().unwrap().push(req.clone());
         (self.f)(req)
     }

@@ -7,6 +7,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+use crate::a::resident_error::ResidentError::Index;
 
 /// Little-endian storage bytes of `values` in `dtype`; only float dtypes hold vectors.
 pub(crate) fn encode_vector(dtype: DType, values: &[f32]) -> Result<Vec<u8>, ResidentError> {
@@ -14,7 +15,7 @@ pub(crate) fn encode_vector(dtype: DType, values: &[f32]) -> Result<Vec<u8>, Res
         DType::F32 => Ok(values.iter().flat_map(|v| v.to_le_bytes()).collect()),
         DType::F16 => Ok(values.iter().flat_map(|v| f16::from_f32(*v).to_le_bytes()).collect()),
         DType::BF16 => Ok(values.iter().flat_map(|v| bf16::from_f32(*v).to_le_bytes()).collect()),
-        other => Err(ResidentError::Index(format!("vectors cannot be stored as {other:?}"))),
+        other => Err(Index(format!("vectors cannot be stored as {other:?}"))),
     }
 }
 

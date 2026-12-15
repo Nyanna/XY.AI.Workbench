@@ -8,6 +8,8 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::str::FromStr;
+use crate::c::combination_error::CombinationError::DuplicateAxis;
+use crate::c::combination_error::CombinationError::Parse;
 
 impl FromStr for Combination {
     type Err = CombinationError;
@@ -20,14 +22,14 @@ impl FromStr for Combination {
         for pair in text.split(',') {
             let pair = pair.trim();
             let Some((axis, value)) = pair.split_once('=') else {
-                return Err(CombinationError::Parse(format!("pair {pair:?} has no '='")));
+                return Err(Parse(format!("pair {pair:?} has no '='")));
             };
             if axis.is_empty() || value.is_empty() {
-                return Err(CombinationError::Parse(format!("pair {pair:?} has an empty part")));
+                return Err(Parse(format!("pair {pair:?} has an empty part")));
             }
             let axis = AxisCapability::new(axis);
             if combo.value(&axis).is_some() {
-                return Err(CombinationError::DuplicateAxis(axis));
+                return Err(DuplicateAxis(axis));
             }
             combo.set(axis, ValueCapability::new(value))?;
         }

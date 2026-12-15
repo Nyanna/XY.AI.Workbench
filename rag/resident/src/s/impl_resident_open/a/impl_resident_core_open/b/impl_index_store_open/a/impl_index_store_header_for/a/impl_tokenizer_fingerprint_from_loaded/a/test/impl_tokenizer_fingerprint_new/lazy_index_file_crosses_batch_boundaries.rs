@@ -14,6 +14,7 @@ use std::iter::Iterator;
 use std::ops::Deref;
 use std::ops::Index;
 use std::vec::Vec;
+use std::fs::remove_file;
 
 #[test]
 fn lazy_index_file_crosses_batch_boundaries() {
@@ -26,5 +27,5 @@ fn lazy_index_file_crosses_batch_boundaries() {
         let payload = file.read(EntryId(data[i].id));
         assert_eq!(&* payload.vector, data[i].vector_bytes().as_slice(), "row {i}");
     }
-    let _ = std::fs::remove_file(path);
+    let _ = remove_file(path);
 }

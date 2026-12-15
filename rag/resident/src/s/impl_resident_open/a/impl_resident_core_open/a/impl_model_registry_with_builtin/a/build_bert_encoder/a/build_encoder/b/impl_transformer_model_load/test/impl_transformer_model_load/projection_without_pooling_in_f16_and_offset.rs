@@ -33,6 +33,8 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::vec::Vec;
+use crate::a::normalization::Normalization::None;
+use crate::a::pooling::Pooling::PerToken;
 
 #[test]
 fn projection_without_pooling_in_f16_and_offset() {
@@ -41,8 +43,8 @@ fn projection_without_pooling_in_f16_and_offset() {
     let enc = Encoder::new(
             model.clone(),
             Some(proj.clone()),
-            Pooling::PerToken,
-            Normalization::None,
+            PerToken,
+            None,
             DType::F16,
         )
         .unwrap();
@@ -68,7 +70,7 @@ fn projection_without_pooling_in_f16_and_offset() {
         .flatten()
         .collect();
     let mask8: Vec<u8> = mask.iter().map(|&m| m as u8).collect();
-    let pooled = PoolNorm::new(Pooling::PerToken, Normalization::None, OUT)
+    let pooled = PoolNorm::new(PerToken, None, OUT)
         .unwrap()
         .apply(&projected, &mask8, rows, seq)
         .unwrap();

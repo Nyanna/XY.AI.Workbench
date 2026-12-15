@@ -1,8 +1,11 @@
 use crate::a::tokenizer_load_error::TokenizerLoadError;
 use std::fmt;
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::fmt::Result;
 
-impl fmt::Display for TokenizerLoadError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for TokenizerLoadError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         match self {
             Self::Load { path, cause } => {
                 write!(

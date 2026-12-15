@@ -10,10 +10,11 @@ use crate::h::impl_measure_backend_new::tests::backend_calibration_adapter::back
 use crate::h::impl_measure_backend_new::tests::no_deviation::no_deviation;
 use std::result::Result::Ok;
 use std::time::Duration;
+use crate::a::time_probe::TimeProbe::Interrupted;
 
 #[test]
 fn interrupted_probe_maps_to_interrupted() {
-    let script = ScriptCalibration::new(no_deviation(), Ok(TimeProbe::Interrupted));
+    let script = ScriptCalibration::new(no_deviation(), Ok(Interrupted));
     let error = backendCalibrationAdapter(&script)
         .time(&Combination::new(), &[], Duration::ZERO, Duration::ZERO)
         .unwrap_err();

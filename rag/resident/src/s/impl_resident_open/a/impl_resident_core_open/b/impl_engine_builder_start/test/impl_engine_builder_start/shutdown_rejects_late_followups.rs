@@ -33,13 +33,16 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
 
 #[test]
 fn shutdown_rejects_late_followups() {
     let log = new_logEngine();
     let engine = start_with(&trioEngine(&log));
     let task = engine.enqueue_embedding(embedding_specEngine(), paramsEngine(1)).unwrap();
-    let queue = engine.wiring().ops_queue(QueueKind::Cpu);
+    let queue = engine.wiring().ops_queue(Cpu);
     wait_untilEngine(|| !queue.is_empty());
     let mut claim = queue.take().unwrap();
     let meta = claim.meta().clone();
@@ -57,7 +60,7 @@ fn shutdown_rejects_late_followups() {
     assert_eq!(context.open_operations(), 0);
     assert!(context.first_error().is_none());
     assert!(matches!(task.result(), Some(Err(TaskError::Cancelled))));
-    for kind in [QueueKind::Cpu, QueueKind::Gpu, QueueKind::Shared] {
+    for kind in [Cpu, Gpu, Shared] {
         assert!(engine.wiring().ops_queue(kind).is_empty());
     }
 }

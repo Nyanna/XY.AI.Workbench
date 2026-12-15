@@ -1,3 +1,4 @@
 use crate::a::lane_set_error::LaneSetError;
+use std::error::Error;
 
-impl std::error::Error for LaneSetError {}
+impl Error for LaneSetError {}

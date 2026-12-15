@@ -8,6 +8,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
+use std::mem::size_of;
 
 impl GpuWorkspace {
     /// Host copy of a device output of rows of `dim` F32 values, row-major.
@@ -20,7 +21,7 @@ impl GpuWorkspace {
             .read(result.tensor.offset_bytes(), &mut bytes)
             .map_err(|e| format!("workspace read: {e}"))?;
         Ok(bytes
-            .chunks_exact(std::mem::size_of::<f32>())
+            .chunks_exact(size_of::<f32>())
             .map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]))
             .collect())
     }

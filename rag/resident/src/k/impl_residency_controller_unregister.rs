@@ -14,6 +14,8 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::sync::PoisonError;
+use crate::b::residency_error_residency::ResidencyErrorResidency::Backend;
+use crate::b::residency_error_residency::ResidencyErrorResidency::UnknownIndex;
 
 impl ResidencyController {
     pub(crate) fn unregister(&self, id: &IndexId) -> Result<usize, ResidencyErrorResidency> {
@@ -21,7 +23,7 @@ impl ResidencyController {
         let released = {
             let mut gate = lock(&entry.gate);
             if gate.closed {
-                return Err(ResidencyErrorResidency::UnknownIndex(id.clone()));
+                return Err(UnknownIndex(id.clone()));
             }
             let released = match entry.backend() {
                 Some(backend) => {
@@ -29,7 +31,7 @@ impl ResidencyController {
                         .shutdown()
                         .map_err(|msg| {
                             warn!("shutdown of index {} failed: {msg}", id.as_str());
-                            ResidencyErrorResidency::Backend(msg)
+                            Backend(msg)
                         })?
                 }
                 None => 0,

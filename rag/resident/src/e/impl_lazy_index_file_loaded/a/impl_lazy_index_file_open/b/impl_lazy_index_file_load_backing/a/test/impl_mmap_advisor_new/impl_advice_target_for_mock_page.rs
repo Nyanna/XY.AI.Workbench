@@ -7,12 +7,14 @@ use std::io;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use crate::a::advice_error::AdviceError::Os;
+use std::io::Error;
 
 impl AdviceTarget for MockPage {
     fn advise(&self, advice: Advice, range: PageRange) -> Result<(), AdviceError> {
         self.calls.lock().unwrap().push((advice, range));
         if self.fail {
-            Err(AdviceError::Os(io::Error::from_raw_os_error(22)))
+            Err(Os(Error::from_raw_os_error(22)))
         } else {
             Ok(())
         }

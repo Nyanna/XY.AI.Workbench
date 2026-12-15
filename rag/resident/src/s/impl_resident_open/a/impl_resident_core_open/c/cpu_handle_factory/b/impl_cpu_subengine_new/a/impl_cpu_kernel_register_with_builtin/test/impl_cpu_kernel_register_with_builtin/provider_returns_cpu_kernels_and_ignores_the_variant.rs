@@ -9,6 +9,7 @@ use std::convert::AsRef;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
+use crate::d::kernel::Kernel::Cpu;
 
 #[test]
 fn provider_returns_cpu_kernels_and_ignores_the_variant() {
@@ -19,7 +20,7 @@ fn provider_returns_cpu_kernels_and_ignores_the_variant() {
     };
     let kernel = KernelProvider::request(&register, "score_dot", DType::F32, variant)
         .unwrap();
-    let Kernel::Cpu(k) = kernel else { panic!("expected a cpu kernel") };
+    let Cpu(k) = kernel else { panic!("expected a cpu kernel") };
     assert_eq!(run_kernel(k.as_ref(), & [1.0, 2.0], & [3.0, 4.0], 2), vec![11.0]);
     assert!(
         matches!(KernelProvider::request(& register, "score_dot", DType::F16, variant),

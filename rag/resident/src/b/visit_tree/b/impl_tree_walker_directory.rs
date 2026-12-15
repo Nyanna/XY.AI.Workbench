@@ -21,6 +21,10 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
+use crate::a::resident_error::ResidentError::Io;
+use std::fs::canonicalize;
+use std::fs::metadata;
+use std::fs::read_dir;
 
 impl<F: FnMut(SourceFile, String) -> Result<(), ResidentError>> TreeWalker<'_, F> {
     pub(crate) fn directory(
@@ -36,7 +40,7 @@ impl<F: FnMut(SourceFile, String) -> Result<(), ResidentError>> TreeWalker<'_, F
                 Err(source) => {
                     match root {
                         Some(path) => {
-                            return Err(ResidentError::Io {
+                            return Err(Io {
                                 path: path.to_path_buf(),
                                 source,
                             });
@@ -59,7 +63,7 @@ impl<F: FnMut(SourceFile, String) -> Result<(), ResidentError>> TreeWalker<'_, F
                 if !self.filter.follow_symlinks {
                     continue;
                 }
-                let Ok(meta) = fs::metadata(&abs) else {
+                let Ok(meta) = metadata(&abs) else {
                     self.skipped += 1;
                     continue;
                 };
@@ -74,7 +78,7 @@ impl<F: FnMut(SourceFile, String) -> Result<(), ResidentError>> TreeWalker<'_, F
                     continue;
                 }
                 if self.filter.follow_symlinks {
-                    match fs::canonicalize(&abs) {
+                    match canonicalize(&abs) {
                         Ok(canonical) if !self.visited.insert(canonical.clone()) => {
                             continue;
                         }
@@ -85,7 +89,7 @@ impl<F: FnMut(SourceFile, String) -> Result<(), ResidentError>> TreeWalker<'_, F
                         }
                     }
                 }
-                match fs::read_dir(&abs) {
+                match read_dir(&abs) {
                     Ok(entries) => self.directory(entries, &rel, None)?,
                     Err(_) => self.skipped += 1,
                 }

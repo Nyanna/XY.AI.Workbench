@@ -18,6 +18,8 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::vec::Vec;
+use crate::b::manifest_error::ManifestError::DuplicateSegment;
+use crate::b::manifest_error::ManifestError::GenerationOverflow;
 
 impl ManifestStore {
     pub(crate) fn successor(
@@ -28,11 +30,11 @@ impl ManifestStore {
         let generation = base
             .generation()
             .checked_add(1)
-            .ok_or(ManifestError::GenerationOverflow)?;
+            .ok_or(GenerationOverflow)?;
         let mut seen = HashSet::with_capacity(specs.len());
         for s in &specs {
             if !seen.insert(s.id()) {
-                return Err(ManifestError::DuplicateSegment(s.id()));
+                return Err(DuplicateSegment(s.id()));
             }
         }
         let base_index: HashMap<SegmentId, usize> = base

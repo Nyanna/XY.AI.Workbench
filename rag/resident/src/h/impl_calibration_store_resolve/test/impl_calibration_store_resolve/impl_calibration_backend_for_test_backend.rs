@@ -12,6 +12,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::time::Duration;
+use crate::a::probe_error::ProbeError::Fatal;
 
 impl CalibrationBackend for TestBackend {
     fn deviation(&self, _: &Combination, _: &[usize]) -> Result<f64, ProbeError> {
@@ -29,12 +30,12 @@ impl CalibrationBackend for TestBackend {
             panic!("backend panic");
         }
         if self.fail {
-            return Err(ProbeError::Fatal("boom".into()));
+            return Err(Fatal("boom".into()));
         }
         if let Some(g) = &self.gate {
             g.pass();
         }
-        let fast = c.value(&crate::c::batch_size_capability::batch_sizeCapability()).map(|v| v.as_str()) == Some("8");
+        let fast = c.value(&batch_sizeCapability()).map(|v| v.as_str()) == Some("8");
         Ok(Duration::from_micros(if fast { 100 } else { 200 }))
     }
 }

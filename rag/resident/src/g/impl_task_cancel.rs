@@ -8,6 +8,8 @@ use log::debug;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::AcqRel;
+use std::sync::atomic::Ordering::Acquire;
 
 impl<D, T, E> Task<D, T, E> {
     /// Cancels a task that is still Enqueued. Returns whether the cancellation took effect.
@@ -15,7 +17,7 @@ impl<D, T, E> Task<D, T, E> {
         match self
             .inner
             .state
-            .compare_exchange(ENQUEUED, CANCELLED, Ordering::AcqRel, Ordering::Acquire)
+            .compare_exchange(ENQUEUED, CANCELLED, AcqRel, Acquire)
         {
             Ok(_) => {
                 self.inner.notifier.notify_all();

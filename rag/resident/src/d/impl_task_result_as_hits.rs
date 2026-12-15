@@ -3,11 +3,12 @@ use crate::c::task_result::TaskResult;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use crate::c::task_result::TaskResult::Hits;
 
 impl TaskResult {
     pub(crate) fn as_hits(&self) -> Option<&[HitResult]> {
         match self {
-            TaskResult::Hits(v) => Some(v),
+            Hits(v) => Some(v),
             _ => None,
         }
     }

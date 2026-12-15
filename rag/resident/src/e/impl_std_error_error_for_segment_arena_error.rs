@@ -1,3 +1,4 @@
 use crate::d::segment_arena_error::SegmentArenaError;
+use std::error::Error;
 
-impl std::error::Error for SegmentArenaError {}
+impl Error for SegmentArenaError {}

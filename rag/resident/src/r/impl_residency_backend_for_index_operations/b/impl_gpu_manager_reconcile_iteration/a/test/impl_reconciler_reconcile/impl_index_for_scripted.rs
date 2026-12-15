@@ -19,6 +19,8 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
+use crate::b::index_error::IndexError::NotFound;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl Index for Scripted {
     fn access_methods(&self) -> &[AccessMethod] {
@@ -35,7 +37,7 @@ impl Index for Scripted {
 
     fn read(&self, _id: EntryId) -> PayloadIndex {
         self.log.lock().unwrap().push("read");
-        let n = self.reads.fetch_add(1, Ordering::SeqCst) + 1;
+        let n = self.reads.fetch_add(1, SeqCst) + 1;
         PayloadIndex {
             vector: vec![n].into(),
             meta: Vec::new().into(),
@@ -64,6 +66,6 @@ impl Index for Scripted {
         _id: EntryId,
         _payload: PayloadRef<'_>,
     ) -> Result<Stamp, IndexError> {
-        Err(IndexError::NotFound)
+        Err(NotFound)
     }
 }

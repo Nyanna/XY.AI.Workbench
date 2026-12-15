@@ -7,6 +7,9 @@ use crate::g::task_planner::TaskPlanner;
 use std::marker::Send;
 use std::marker::Sync;
 use std::sync::Arc;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
 
 impl<D, T, E, O, V, R, OE, PL> Processor<D, T, E, O, V, R, OE, PL>
 where
@@ -21,9 +24,9 @@ where
     /// Shareable handle to the same queue `ops_queue` returns.
     pub(crate) fn ops_queue_arc(&self, kind: QueueKind) -> &Arc<OpsQueue<O, V, R, OE>> {
         match kind {
-            QueueKind::Cpu => &self.queues.cpu,
-            QueueKind::Gpu => &self.queues.gpu,
-            QueueKind::Shared => &self.queues.shared,
+            Cpu => &self.queues.cpu,
+            Gpu => &self.queues.gpu,
+            Shared => &self.queues.shared,
         }
     }
 }

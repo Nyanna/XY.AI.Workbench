@@ -14,6 +14,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_bu
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::config_fixture::configFixture;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::real::real;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::b::impl_gpu_subengine_build_lane_resource::impl_gpu_subengine_build_lane_resource::tests::shared::shared;
+use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn an_oversized_configuration_is_rejected_by_the_real_budget() {
@@ -21,7 +22,7 @@ fn an_oversized_configuration_is_rejected_by_the_real_budget() {
     backend.retain_primary_context(0).unwrap();
     let info = backend.devices().unwrap().remove(0);
     let mut cfg = configFixture();
-    cfg.arenas.set(ArenaKind::Weights, info.total_memory + MIBFixture);
+    cfg.arenas.set(Weights, info.total_memory + MIBFixture);
     let sub = GpuSubengine::new(info, as_dyn(&backend), shared(), cfg).unwrap();
     let err = sub.activate().unwrap_err();
     assert!(err.contains("Budget"), "{err}");

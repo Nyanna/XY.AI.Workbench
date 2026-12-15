@@ -8,14 +8,16 @@ use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::te
 use crate::h::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::store_calibration::storeCalibration;
 use std::fs;
 use std::result::Result::Err;
+use std::fs::create_dir;
+use std::fs::create_dir_all;
 
 #[test]
 fn failed_save_keeps_target_and_removes_temp_file() {
     let t = TempDirCalibration::new("failsave");
     let s = storeCalibration(&t);
-    fs::create_dir_all(&t.0).unwrap();
+    create_dir_all(&t.0).unwrap();
     let target = s.path_for("cpu", E5_SMALL_MODEL_ID);
-    fs::create_dir(&target).unwrap();
+    create_dir(&target).unwrap();
     assert!(matches!(s.save(& recordCalibration("1")), Err(PersistError::Io(_))));
     assert!(target.is_dir());
     assert_eq!(leftover_tmp_files(& t.0), 0);

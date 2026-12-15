@@ -4,10 +4,11 @@ use std::cmp::PartialEq;
 use std::marker::Send;
 use std::marker::Sync;
 use std::option::Option::Some;
+use crate::a::resource_state::ResourceState::Ready;
 
 impl<H: Send + Sync + 'static> ResourceRegistry<H> {
     pub(crate) fn is_loaded(&self, key: &str) -> bool {
-        self.state(key) == Some(ResourceState::Ready)
+        self.state(key) == Some(Ready)
     }
 }
 

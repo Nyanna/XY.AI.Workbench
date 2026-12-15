@@ -8,6 +8,8 @@ use std::ops::DerefMut;
 use std::option::Option::None;
 use std::option::Option;
 use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::sleep;
 
 impl SnapshotSource for MockSource {
     fn mark_saved(&self, token: SnapshotToken) {
@@ -19,19 +21,19 @@ impl SnapshotSource for MockSource {
     }
 
     fn snapshot(&self) -> Option<Snapshot> {
-        let now = self.active.fetch_add(1, Ordering::SeqCst) + 1;
-        self.max_active.fetch_max(now, Ordering::SeqCst);
-        self.taken.fetch_add(1, Ordering::SeqCst);
+        let now = self.active.fetch_add(1, SeqCst) + 1;
+        self.max_active.fetch_max(now, SeqCst);
+        self.taken.fetch_add(1, SeqCst);
         if !self.delay.is_zero() {
-            std::thread::sleep(self.delay);
+            sleep(self.delay);
         }
-        let result = if self.panic_once.swap(false, Ordering::SeqCst) {
-            self.active.fetch_sub(1, Ordering::SeqCst);
+        let result = if self.panic_once.swap(false, SeqCst) {
+            self.active.fetch_sub(1, SeqCst);
             panic!("snapshot failure");
         } else {
             self.current.lock().unwrap().clone()
         };
-        self.active.fetch_sub(1, Ordering::SeqCst);
+        self.active.fetch_sub(1, SeqCst);
         result
     }
 }
