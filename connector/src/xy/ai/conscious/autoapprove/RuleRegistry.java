@@ -11,6 +11,7 @@ import xy.ai.conscious.autoapprove.rules.DeepPathReadRule;
 import xy.ai.conscious.autoapprove.rules.DenyRootPathRule;
 import xy.ai.conscious.autoapprove.rules.IApprovalRule;
 import xy.ai.conscious.autoapprove.rules.SmallResultRule;
+import xy.ai.conscious.autoapprove.rules.LargeResultRule;
 import xy.ai.conscious.autoapprove.rules.ChainLimitRule;
 import xy.ai.conscious.autoapprove.rules.DenyOwnPromptFileRule;
 import xy.ai.conscious.autoapprove.rules.HoldOutsideProjectRule;
@@ -27,6 +28,7 @@ public class RuleRegistry {
   public RuleRegistry() {
     register(new AllowedToolsRule());
     register(new SmallResultRule());
+    register(new LargeResultRule());
     register(new SmallEditRule());
     register(new ChainLimitRule());
     register(new CacheReadLossRule());

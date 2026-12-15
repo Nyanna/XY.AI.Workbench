@@ -10,20 +10,30 @@ import com.fasterxml.jackson.databind.JsonNode;
  */
 public record ApprovalItem(Kind kind, String id, String tool, JsonNode data, String yaml) {
 
-	public enum Kind {
-		ControlCall, ControlResult, ToolCall, ToolResult
-	}
+  public enum Kind {
 
-	public JsonNode arguments() {
-		return data.path("arguments");
-	}
+    ControlCall, ControlResult, ToolCall, ToolResult
+  }
 
-	public JsonNode result() {
-		return data.path("result");
-	}
+  public JsonNode arguments() {
+    return data.path("arguments");
+  }
 
-	/** Item belongs to a control request (MCP bound connector). */
-	public boolean isControl() {
-		return kind == Kind.ControlCall || kind == Kind.ControlResult;
-	}
+  public JsonNode result() {
+    return data.path("result");
+  }
+
+  public int resultLength() {
+    JsonNode result = result();
+    if (result.isMissingNode())
+      return yaml.length();
+    return result.isTextual() ? result.asText().length() : result.toString().length();
+  }
+
+  /**
+   * Item belongs to a control request (MCP bound connector).
+   */
+  public boolean isControl() {
+    return kind == Kind.ControlCall || kind == Kind.ControlResult;
+  }
 }
