@@ -1,9 +1,9 @@
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::g::materialize::materialize::tests::counting_materialization::CountingMaterialization;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::e::device_result::DeviceResult;
-use crate::b::layout::LayoutLayout;
+use crate::b::layout_layout::LayoutLayout;
 use crate::g::materialize::a::materialization::Materialization;
 use crate::c::materialize_error::MaterializeError;
 use crate::f::materialized::Materialized;
@@ -15,7 +15,6 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::vec::Vec;
-use crate::g::materialize::a::materialization::Materialization::ToHost;
 
 #[test]
 fn to_host_copies_bytes_independently() {

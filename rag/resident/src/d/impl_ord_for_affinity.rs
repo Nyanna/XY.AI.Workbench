@@ -2,12 +2,9 @@ use crate::c::affinity::Affinity;
 use crate::a::device_handle::DeviceHandle;
 use crate::b::region_handle::RegionHandle;
 use std::cmp::Ord;
-use std::cmp::Ordering;
-use crate::a::device_handle::DeviceHandle::GpuHandle;
-use crate::c::affinity::Affinity::Device;
-use crate::c::affinity::Affinity::Region;
 use std::cmp::Ordering::Greater;
 use std::cmp::Ordering::Less;
+use std::cmp::Ordering;
 
 impl Ord for Affinity {
     fn cmp(&self, other: &Self) -> Ordering {

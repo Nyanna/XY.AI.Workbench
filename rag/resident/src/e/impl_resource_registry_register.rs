@@ -2,7 +2,7 @@ use crate::b::inner_resource::InnerResource;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::a::memory_class::MemoryClass;
-use crate::c::resource::Resource;
+use crate::c::resource_struct::Resource;
 use crate::a::resource_key::ResourceKey;
 use crate::a::resource_loader::ResourceLoader;
 use crate::d::resource_registry::ResourceRegistry;
@@ -16,8 +16,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use crate::a::resource_state::ResourceState::Uninitialized;
-use crate::b::lifecycle_error::LifecycleError::AlreadyRegistered;
 
 impl<H: Send + Sync + 'static> ResourceRegistry<H> {
     /// Registers an enabled resource in state Uninitialized (nothing is loaded).

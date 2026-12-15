@@ -8,8 +8,6 @@ use crate::a::task_state::TaskState;
 use crate::i::write_plan_registry::WritePlanRegistry;
 use std::cmp::PartialEq;
 use std::sync::PoisonError;
-use crate::a::task_state::TaskState::Cancelled;
-use crate::a::task_state::TaskState::Completed;
 
 impl WritePlanRegistry {
     /// Drops the plans of finished tasks and returns how many were dropped. The index write takes

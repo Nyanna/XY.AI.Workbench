@@ -9,10 +9,9 @@ use crate::d::impl_stamp_signal_observer::tests::pr_index::prIndex;
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::sync::Arc;
-use std::thread;
-use std::time::Duration;
 use std::thread::sleep;
 use std::thread::spawn;
+use std::time::Duration;
 
 #[test]
 fn wait_newer_wakes_across_threads() {

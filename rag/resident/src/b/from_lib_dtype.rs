@@ -1,9 +1,8 @@
 use crate::a::adapter_error::AdapterError;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::adapter_error::AdapterError::UnsupportedLibDType;
 
 pub(crate) fn from_lib_dtype(d: candle_core::DType) -> Result<DTypeD, AdapterError> {
     match d {

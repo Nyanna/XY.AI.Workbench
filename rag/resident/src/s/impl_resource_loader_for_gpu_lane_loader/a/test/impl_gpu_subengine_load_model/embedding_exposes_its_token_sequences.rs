@@ -23,13 +23,6 @@ use std::clone::Clone;
 use std::convert::Into;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::operation_kind::OperationKind::Embedding;
-use crate::a::operation_kind::OperationKind::Tokenization;
-use crate::d::ram_data::RamData::TextList;
-use crate::d::ram_data::RamData::TokenSequences;
-use crate::f::step_output::StepOutput::Ram;
-use crate::g::chain_input::ChainInput::Data;
-use crate::g::chain_input::ChainInput::Upstream;
 
 #[test]
 fn embedding_exposes_its_token_sequences() {

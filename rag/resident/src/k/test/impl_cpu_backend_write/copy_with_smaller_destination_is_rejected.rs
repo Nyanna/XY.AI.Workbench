@@ -7,7 +7,6 @@ use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 use std::iter::Iterator;
 use std::result::Result::Err;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn copy_with_smaller_destination_is_rejected() {

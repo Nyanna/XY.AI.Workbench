@@ -6,7 +6,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use crate::d::bench_error::BenchError::InvalidConfig;
 
 impl WorkloadConfig {
     pub(crate) fn validate(&self) -> Result<(), BenchError> {

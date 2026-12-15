@@ -8,8 +8,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::str::FromStr;
-use crate::c::combination_error::CombinationError::DuplicateAxis;
-use crate::c::combination_error::CombinationError::Parse;
 
 impl FromStr for Combination {
     type Err = CombinationError;

@@ -10,8 +10,6 @@ use std::ops::FnMut;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::map_error::MapError::StaleMapping;
-use crate::e::gpu_manager_error::GpuManagerError::Mapping;
 
 impl InnerState {
     /// Publishes a successor of the current map after `edit`; retries on a stale epoch.

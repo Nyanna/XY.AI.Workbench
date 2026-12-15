@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::resident_error::ResidentError;
 use crate::b::decode_vector::decode_vector;
 use std::result::Result::Err;

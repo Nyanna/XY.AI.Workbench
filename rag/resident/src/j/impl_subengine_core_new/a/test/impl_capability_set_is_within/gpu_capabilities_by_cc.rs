@@ -3,7 +3,7 @@ use crate::a::compute_capability::ComputeCapability;
 use crate::a::name::Name;
 use crate::c::accumulator::accumulator;
 use crate::c::fp16::fp16;
-use crate::c::fp32::fp32;
+use crate::c::fp32_fn::fp32;
 use crate::c::fusion::fusion;
 use crate::f::detect_capabilities::a::gpu_capabilities::gpu_capabilities;
 use crate::j::impl_subengine_core_new::a::gpu_reference::gpu_reference;
@@ -20,7 +20,7 @@ fn gpu_capabilities_by_cc() {
     let old = gpu_capabilities(ComputeCapability::new(5, 2));
     assert!(! has(& old, crate::c::operands::operands(), crate::c::fp16::fp16()));
     assert!(! has(& old, crate::c::scoring_fn::scoring(), crate::c::int8_dp4a::int8_dp4a()));
-    assert!(has(& old, crate::c::scoring_fn::scoring(), crate::c::fp32::fp32()));
+    assert!(has(& old, crate::c::scoring_fn::scoring(), crate::c::fp32_fn::fp32()));
     let fp16_only = gpu_capabilities(ComputeCapability::new(5, 3));
     assert!(has(& fp16_only, crate::c::operands::operands(), crate::c::fp16::fp16()));
     assert!(has(& fp16_only, crate::c::accumulator::accumulator(), crate::c::fp16::fp16()));

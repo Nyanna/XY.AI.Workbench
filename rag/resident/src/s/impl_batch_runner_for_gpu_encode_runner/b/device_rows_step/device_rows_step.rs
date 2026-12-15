@@ -21,19 +21,13 @@ use crate::n::rows_step::rows_step;
 use crate::h::step_input::step_input;
 use std::clone::Clone;
 use std::cmp::PartialEq;
+use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use crate::a::operation_kind::OperationKind::DeviceToRam;
-use crate::a::operation_kind::OperationKind::L2Normalization;
-use crate::b::resident_task_error::ResidentTaskError::Contract;
-use crate::d::ram_data::RamData::Floats;
-use crate::f::step_output::StepOutput::Device;
-use crate::f::step_output::StepOutput::Ram;
-use std::option::Option::None;
 
 /// Pooling, L2Normalization and DeviceToRam on the encoder resource of a GPU. Device input is
 /// passed on unchanged while the step keeps its output on the device (the encoder already pooled

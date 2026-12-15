@@ -7,7 +7,6 @@ use crate::c::mock_event_control::MockEventControl;
 use crate::b::region_handle::RegionHandle;
 use crate::m::impl_device_transfer_load_mapped::a::impl_device_transfer_load_mapped_blocking::a::impl_device_transfer_try_mapped::a::impl_gpu_backend_gpu_mapped_write::tests::backend_gpu::backendGpu;
 use std::option::Option::Some;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn deferred_free_keeps_region_live_until_event_completes() {

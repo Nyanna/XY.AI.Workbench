@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::gate_residency::GateResidency;
 use crate::g::index_entry::IndexEntry;
 use crate::a::index_id::IndexId;
@@ -18,8 +18,6 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::PoisonError;
 use std::sync::RwLock;
-use crate::b::residency_error_residency::ResidencyErrorResidency::AlreadyRegistered;
-use crate::b::residency_error_residency::ResidencyErrorResidency::InvalidSpec;
 
 impl ResidencyController {
     pub(crate) fn register(

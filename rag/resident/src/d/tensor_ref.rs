@@ -1,5 +1,5 @@
 use crate::c::access_region::AccessRegion;
-use crate::b::layout::LayoutLayout;
+use crate::b::layout_layout::LayoutLayout;
 use std::clone::Clone;
 
 /// Tensor reference: region, layout and the byte offset of the origin inside the region.

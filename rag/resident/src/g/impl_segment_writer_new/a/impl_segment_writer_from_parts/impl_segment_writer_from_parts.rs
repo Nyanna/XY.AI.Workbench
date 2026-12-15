@@ -21,13 +21,9 @@ use std::sync::Mutex;
 use std::sync::RwLock;
 use std::sync::atomic::AtomicU32;
 use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::Relaxed;
 use std::time::Duration;
 use std::time::Instant;
-use crate::c::slot_error::SlotError::SlotOutOfRange;
-use crate::c::slot_error::SlotError::ValueCountMismatch;
-use crate::d::write_error::WriteError::Slot;
-use std::sync::atomic::Ordering::Relaxed;
 
 impl SegmentWriter {
     /// Slots below `used_slots` are never handed out; `next_write_no` (>= 1) is the next write number.

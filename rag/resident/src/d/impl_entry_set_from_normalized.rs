@@ -11,8 +11,6 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
 use std::vec::Vec;
-use crate::b::repr::Repr::Bitmap;
-use crate::b::repr::Repr::Runs;
 
 impl EntrySet {
     pub(crate) fn from_normalized(runs: Vec<Run>) -> Self {

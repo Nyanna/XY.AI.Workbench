@@ -3,8 +3,6 @@ use crate::a::stop_state::StopState;
 use crate::d::worker_pool::WorkerPool;
 use crate::a::lock::lock;
 use crate::d::stop_and_join::stop_and_join;
-use std::sync::atomic::Ordering;
-use std::thread;
 use std::mem::take;
 use std::sync::atomic::Ordering::SeqCst;
 use std::thread::current;

@@ -1,8 +1,7 @@
 use crate::b::region_error::RegionError;
 use std::boxed::Box;
-use std::string::ToString;
-use crate::b::region_error::RegionError::Overflow;
 use std::error::Error;
+use std::string::ToString;
 
 #[test]
 fn error_displayRegion() {

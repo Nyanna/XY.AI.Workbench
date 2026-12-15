@@ -5,8 +5,6 @@ use crate::d::worker_pool::WorkerPool;
 use crate::a::lock::lock;
 use std::clone::Clone;
 use std::option::Option::Some;
-use std::sync::atomic::Ordering;
-use crate::a::step_worker::StepWorker::Idle;
 use std::sync::atomic::Ordering::SeqCst;
 
 impl WorkSource for SelfStopper {

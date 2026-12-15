@@ -5,7 +5,6 @@ use std::cmp::PartialEq;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::adapter_error::AdapterError::Mismatch;
 
 pub(crate) fn check_pair(name: &str, a: &LibTensor, b: &LibTensor) -> Result<(), AdapterError> {
     check_supported(name, a)?;

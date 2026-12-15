@@ -9,7 +9,6 @@ use log::warn;
 use std::ops::Drop;
 use std::option::Option::Some;
 use std::result::Result::Err;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 impl Drop for WeightSet {
     fn drop(&mut self) {

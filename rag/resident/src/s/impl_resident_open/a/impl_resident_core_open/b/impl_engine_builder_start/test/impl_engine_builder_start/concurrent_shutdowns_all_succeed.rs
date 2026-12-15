@@ -10,9 +10,8 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::trio_engine::trioEngine;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
-use std::thread;
-use std::vec::Vec;
 use std::thread::scope;
+use std::vec::Vec;
 
 #[test]
 fn concurrent_shutdowns_all_succeed() {

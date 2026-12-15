@@ -3,23 +3,20 @@ use crate::c::doorbell_error::DoorbellError;
 use crate::c::gap::Gap;
 use crate::d::gap_guard::GapGuard;
 use crate::a::kernel_mode::KernelMode;
-use crate::a::level::LevelLevel;
+use crate::a::level_level::LevelLevel;
 use crate::b::mutation_error::MutationError;
 use crate::b::ptr_cell::PtrCell;
 use crate::f::impl_gap_guard_write_in_place::tests::doorbell_with_gap::doorbell_with_gap;
 use std::clone::Clone;
+use std::hint::spin_loop;
 use std::iter::Iterator;
 use std::mem::drop;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
-use std::thread;
-use std::vec::Vec;
-use crate::a::kernel_mode::KernelMode::Batch;
-use crate::a::level::LevelLevel::Segment;
-use std::hint::spin_loop;
 use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::Ordering;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn release_acquire_publishes_structure() {

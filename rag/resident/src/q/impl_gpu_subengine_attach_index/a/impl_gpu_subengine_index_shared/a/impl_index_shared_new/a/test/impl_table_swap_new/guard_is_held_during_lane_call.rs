@@ -15,7 +15,6 @@ use std::ops::Index;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-use crate::a::launch_mode::LaunchMode::Direct;
 
 #[test]
 fn guard_is_held_during_lane_call() {

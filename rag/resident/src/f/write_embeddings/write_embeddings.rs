@@ -1,6 +1,6 @@
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::d::output_error::OutputError;
 use crate::b::pool_norm::PoolNorm;
 use crate::a::pool_norm_error::PoolNormError;
@@ -11,7 +11,6 @@ use log::warn;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::d::output_error::OutputError::Incompatible;
 
 /// Host path: normalizes `vectors` in place, converts and writes them with one `AccessRegion::write`.
 pub(crate) fn write_embeddings(

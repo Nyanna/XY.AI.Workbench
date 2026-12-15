@@ -9,9 +9,6 @@ use crate::a::multi_vector_schema::MultiVectorSchema;
 use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode::impl_encoding_schema_encode::tests::sep::SEP;
 use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode::impl_encoding_schema_encode::tests::loaded_encoding::loadedEncoding;
 use std::string::String;
-use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Passage;
-use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Query;
-use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::MultiVector;
 
 #[test]
 fn empty_marker_adds_no_lead() {

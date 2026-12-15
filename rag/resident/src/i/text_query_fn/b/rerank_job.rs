@@ -9,7 +9,6 @@ use crate::f::similarity_report::SimilarityReport;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::vec::Vec;
-use crate::d::scope::Scope::Set;
 
 /// Rerank job from a report: same queries, scope narrowed to the report's hit IDs, given scoring.
 pub(crate) fn rerank_job(

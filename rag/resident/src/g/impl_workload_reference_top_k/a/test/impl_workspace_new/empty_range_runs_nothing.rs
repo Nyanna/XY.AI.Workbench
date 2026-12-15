@@ -8,7 +8,6 @@ use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::fixed
 use crate::f::score_range::c::run_chunks::run_chunks::run_chunks;
 use std::option::Option::None;
 use std::time::Duration;
-use crate::f::score_range::a::task_class::TaskClass::Query;
 
 #[test]
 fn empty_range_runs_nothing() {

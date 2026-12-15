@@ -1,12 +1,12 @@
 use crate::a::adapter_error::AdapterError;
 use crate::a::arena_kind::ArenaKind;
 use crate::b::backend_error_memory::BackendErrorMemory;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
 use crate::h::gpu_backend_gpu::GpuBackendGpu;
 use crate::b::host_source::HostSource;
-use crate::b::layout::LayoutLayout;
+use crate::b::layout_layout::LayoutLayout;
 use crate::a::lib_tensor::LibTensor;
 use crate::e::memory_backend::MemoryBackend;
 use crate::b::region_handle::RegionHandle;
@@ -16,8 +16,6 @@ use std::mem::drop;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::vec::Vec;
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::b::host_source::HostSource::Pageable;
 
 #[test]
 fn wrap_tensor_views_device_memory() {

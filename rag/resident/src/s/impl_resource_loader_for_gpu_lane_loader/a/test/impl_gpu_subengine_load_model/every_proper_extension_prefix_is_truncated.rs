@@ -5,7 +5,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::sample_meta::sample_meta;
 use std::ops::Index;
 use std::result::Result::Err;
-use crate::a::meta_error::MetaError::Truncated;
 
 #[test]
 fn every_proper_extension_prefix_is_truncated() {

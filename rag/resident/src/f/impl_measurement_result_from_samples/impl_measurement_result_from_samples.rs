@@ -13,11 +13,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
-use crate::c::deviation_outcome::DeviationOutcome::Measured;
-use crate::e::measure_error::MeasureError::NoSamples;
-use crate::f::impl_measurement_result_from_samples::a::stability::Stability::Stable;
-use crate::f::impl_measurement_result_from_samples::a::stability::Stability::Unstable;
 
 impl MeasurementResult {
     pub(crate) fn from_samples(

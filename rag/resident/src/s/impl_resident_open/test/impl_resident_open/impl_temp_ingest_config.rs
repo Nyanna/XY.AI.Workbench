@@ -4,7 +4,6 @@ use crate::s::impl_resident_open::impl_resident_open::tests::temp_ingest::TempIn
 use std::borrow::ToOwned;
 use std::option::Option::Some;
 use std::path::Path;
-use crate::a::device_selection::DeviceSelection::CpuOnly;
 
 impl TempIngest {
     pub(crate) fn config(&self) -> ResidentConfig {

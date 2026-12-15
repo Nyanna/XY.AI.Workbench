@@ -23,8 +23,6 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_segment_arena_new::tests::scripted_embedding::scriptedEmbedding;
 use std::result::Result::Ok;
 use std::string::ToString;
-use crate::d::segment_arena_error::SegmentArenaError::Exhausted;
-use crate::e::exec_error::ExecError::Arena;
 
 #[test]
 fn arena_failure_releases_earlier_segments() {

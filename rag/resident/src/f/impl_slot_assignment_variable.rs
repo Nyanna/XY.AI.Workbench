@@ -12,9 +12,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::RwLock;
-use crate::a::addr_layout_error::AddrLayoutError::Overflow;
-use crate::c::slot_error::SlotError::RegionTooSmall;
-use crate::d::addr_layout::AddrLayout::Variable;
 
 impl SlotAssignment {
     /// Slot `i` has `lengths[i]` bytes, contiguous from the region start.

@@ -7,15 +7,8 @@ use std::clone::Clone;
 use std::default::Default;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread;
-use std::vec::Vec;
-use crate::a::device_class::DeviceClass::Cpu;
-use crate::a::device_class::DeviceClass::Gpu;
-use crate::a::operation_kind::OperationKind::Embedding;
-use crate::a::operation_kind::OperationKind::Similarity;
-use crate::a::operation_kind::OperationKind::Tokenization;
-use crate::a::operation_kind::OperationKind::TopK;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn counts_add_up_per_device_and_kind() {

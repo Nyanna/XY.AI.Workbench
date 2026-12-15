@@ -1,6 +1,6 @@
 use crate::a::addr::Addr;
 use crate::a::arena_kind::ArenaKind;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::generation::Generation;
 use crate::b::gpu_manager_config::GpuManagerConfig;
 use crate::e::gpu_manager_error::GpuManagerError;
@@ -29,12 +29,6 @@ use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
 use std::vec::Vec;
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::e::gpu_manager_error::GpuManagerError::InvalidConfig;
-use crate::e::gpu_manager_error::GpuManagerError::Memory;
-use crate::e::gpu_manager_error::GpuManagerError::SegmentLimit;
-use crate::e::gpu_manager_error::GpuManagerError::Slot;
-use crate::e::gpu_manager_error::GpuManagerError::SlotWrite;
 
 impl InnerState {
     pub(crate) fn build_unpublished(

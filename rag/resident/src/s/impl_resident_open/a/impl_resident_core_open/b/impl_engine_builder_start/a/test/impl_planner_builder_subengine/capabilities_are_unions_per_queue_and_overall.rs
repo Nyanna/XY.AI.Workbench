@@ -17,9 +17,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::convert::Into;
 use std::option::Option::None;
 use std::sync::Arc;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Gpu;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn capabilities_are_unions_per_queue_and_overall() {

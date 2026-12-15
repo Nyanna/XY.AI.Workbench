@@ -3,12 +3,9 @@ use crate::a::normalization::Normalization;
 use crate::b::pool_norm::PoolNorm;
 use crate::a::pooling::Pooling;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::pool_on_device::pool_on_device;
-use candle_core::Device;
+use candle_core::Device::Cpu;
 use candle_core::Tensor;
 use std::vec::Vec;
-use candle_core::Device::Cpu;
-use crate::a::normalization::Normalization::None;
-use crate::a::pooling::Pooling::Mean;
 
 #[test]
 fn masked_rows_and_unsupported_pooling() {

@@ -31,11 +31,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::vec::Vec;
-use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::b::impl_communication_slot_run_pass::a::write_step::WriteStep::Applied;
-use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::b::impl_communication_slot_run_pass::a::write_step::WriteStep::Failed;
-use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::b::impl_communication_slot_run_pass::a::write_step::WriteStep::Readback;
-use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::b::impl_communication_slot_run_pass::a::write_step::WriteStep::Skipped;
-use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::b::impl_communication_slot_run_pass::a::write_step::WriteStep::Unmapped;
 
 pub(crate) fn process_write(
     w: &EmbeddingWrite,

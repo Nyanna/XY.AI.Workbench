@@ -1,7 +1,5 @@
 use crate::b::arena::Arena;
 use crate::a::arena_kind::ArenaKind;
-use crate::a::arena_kind::ArenaKind::Staging;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn arena_contains() {

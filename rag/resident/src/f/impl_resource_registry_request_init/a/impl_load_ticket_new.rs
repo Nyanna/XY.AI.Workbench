@@ -1,5 +1,5 @@
 use crate::d::load_ticket::LoadTicket;
-use crate::c::resource::Resource;
+use crate::c::resource_struct::Resource;
 use std::marker::Send;
 use std::marker::Sync;
 use std::sync::Arc;

@@ -10,9 +10,8 @@ use std::clone::Clone;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread;
-use std::vec::Vec;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn concurrent_writes_get_unique_stamps() {

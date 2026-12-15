@@ -1,9 +1,8 @@
 use crate::s::impl_resident_open::impl_resident_open::tests::temp_ingest::TempIngest;
-use std::fs;
-use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 use std::env::temp_dir;
 use std::fs::create_dir;
+use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering;
 
 impl TempIngest {
     pub(crate) fn new() -> Self {

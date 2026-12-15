@@ -1,5 +1,5 @@
 use crate::e::cell_selector::CellSelector;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::m::gpu_manager::GpuManager;
 use crate::b::gpu_manager_config::GpuManagerConfig;
@@ -32,7 +32,6 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-use crate::e::gpu_manager_error::GpuManagerError::InvalidConfig;
 
 impl GpuManager {
     /// Validates only. Loads nothing, allocates nothing and does not call `LazyIndex::get`.

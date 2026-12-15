@@ -10,7 +10,6 @@ use std::collections::HashSet;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::embedding_mode::EmbeddingMode::Query;
 
 #[test]
 fn descriptors_are_usable_as_keys() {

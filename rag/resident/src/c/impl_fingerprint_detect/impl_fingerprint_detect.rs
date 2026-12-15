@@ -3,11 +3,14 @@ use crate::c::impl_fingerprint_detect::a::driver_info::DriverInfo;
 use crate::a::fingerprint::Fingerprint;
 use crate::c::impl_fingerprint_detect::a::schema_version_calibration::SCHEMA_VERSIONCalibration;
 use crate::c::impl_fingerprint_detect::a::cpu_features_text::cpu_features_text;
+#[cfg(target_arch = "x86_64")]
 use crate::b::detect_cpu_features_capability::detect_cpu_featuresCapability;
 use std::cmp::PartialEq;
+use std::default::Default;
 use std::option::Option;
 use std::string::String;
 use std::string::ToString;
+
 impl Fingerprint {
     pub(crate) fn detect(
         subengine: &str,
@@ -42,7 +45,9 @@ impl Fingerprint {
         }
     }
 }
+
 pub(crate) const UNKNOWN: &str = "unknown";
+
 #[cfg(test)]
 #[path = "test/impl_fingerprint_detect.rs"]
 mod tests;

@@ -4,7 +4,6 @@ use crate::a::update_kind::UpdateKind;
 use crate::d::update_queue::UpdateQueue;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
-use crate::a::update_kind::UpdateKind::Bind;
 
 impl UpdateQueue {
     /// Number of pending binds.

@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::generation::Generation;
 use crate::b::region_handle::RegionHandle;
 use crate::a::slot_class::SlotClass;

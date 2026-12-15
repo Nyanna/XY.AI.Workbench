@@ -6,7 +6,6 @@ use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::
 use crate::a::node_id::NodeId;
 use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::manager_with::manager_with;
 use std::result::Result::Err;
-use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode::Unsupported;
 
 #[test]
 fn unsupported_index_error_is_passed_through() {

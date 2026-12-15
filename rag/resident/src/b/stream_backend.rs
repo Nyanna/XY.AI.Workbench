@@ -1,7 +1,7 @@
 use crate::a::gpu_event_backend::GpuEventBackend;
 use std::any::Any;
 use std::boxed::Box;
-use std::fmt;
+use std::fmt::Debug;
 use std::marker::Send;
 use std::marker::Sync;
 use std::mem::drop;
@@ -11,7 +11,6 @@ use std::option::Option;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
-use std::fmt::Debug;
 
 /// Opaque stream. Implemented by the GPU binding; CPU lanes have none.
 pub(crate) trait StreamBackend: Send + Sync + Debug {

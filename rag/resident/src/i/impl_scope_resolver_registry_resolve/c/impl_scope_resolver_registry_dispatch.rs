@@ -17,9 +17,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use crate::c::resolve_error::ResolveError::IndexUnavailable;
-use crate::c::resolve_error::ResolveError::Unsupported;
-use crate::d::scope::Scope::Set;
 
 impl ScopeResolverRegistry {
     pub(crate) fn dispatch(

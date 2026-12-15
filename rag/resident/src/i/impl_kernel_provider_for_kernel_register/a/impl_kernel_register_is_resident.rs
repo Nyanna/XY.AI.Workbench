@@ -1,5 +1,5 @@
 use crate::a::adapter_error::AdapterError;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::b::kernel_key::KernelKey;
 use crate::g::kernel_register::KernelRegister;

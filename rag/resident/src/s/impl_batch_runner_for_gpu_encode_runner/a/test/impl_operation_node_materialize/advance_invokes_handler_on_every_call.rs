@@ -11,8 +11,8 @@ use std::clone::Clone;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 #[test]
 fn advance_invokes_handler_on_every_call() {

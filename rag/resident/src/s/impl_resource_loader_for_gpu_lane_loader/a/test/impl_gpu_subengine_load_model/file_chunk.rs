@@ -1,10 +1,9 @@
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::file_mtime::file_mtime;
 use std::convert::Into;
-use std::fs;
+use std::fs::metadata;
 use std::option::Option::Some;
 use std::path::Path;
-use std::fs::metadata;
 
 pub(crate) fn file_chunk(root: &Path, path: &str, start: u64, end: u64) -> ChunkMeta {
     let stat = metadata(root.join(path)).unwrap();

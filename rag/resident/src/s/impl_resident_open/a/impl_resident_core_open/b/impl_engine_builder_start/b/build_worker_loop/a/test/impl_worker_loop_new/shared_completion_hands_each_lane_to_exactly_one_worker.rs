@@ -14,9 +14,8 @@ use std::iter::Iterator;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
-use std::thread;
-use std::vec::Vec;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn shared_completion_hands_each_lane_to_exactly_one_worker() {

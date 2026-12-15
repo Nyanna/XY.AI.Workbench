@@ -12,7 +12,6 @@ use std::convert::TryFrom;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::c::decode_error::DecodeError::Data;
 
 impl<'a> VectorColumn<'a> {
     pub(crate) fn new(batch: &'a RecordBatch, dimension: usize) -> Result<Self, DecodeError> {

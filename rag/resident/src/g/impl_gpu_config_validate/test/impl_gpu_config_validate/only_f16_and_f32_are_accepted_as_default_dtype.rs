@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::e::gpu_config::GpuConfig;
 use crate::f::gpu_error::GpuError;
 use crate::g::impl_gpu_config_validate::impl_gpu_config_validate::tests::invalid_config::invalidConfig;

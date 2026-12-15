@@ -7,7 +7,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use crate::d::gpu_kernel_error::GpuKernelError::InvalidParams;
 
 impl<const DIM: usize> GpuKernels<DIM> {
     pub(crate) fn validate(p: &KernelParams, param_block_len: usize) -> Result<(), GpuKernelError> {

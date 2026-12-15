@@ -12,8 +12,6 @@ use crate::h::impl_measure_backend_new::tests::backend_calibration_adapter::back
 use crate::h::impl_measure_backend_new::tests::no_time::no_time;
 use crate::h::impl_measure_backend_new::tests::validity_fn::validity;
 use std::result::Result::Ok;
-use crate::a::validity_kind::ValidityKind::NonFinite;
-use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
 
 #[test]
 fn incompatible_deviation_is_rejected() {

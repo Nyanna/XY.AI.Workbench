@@ -7,7 +7,6 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::kinds_fn::kinds;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::run_embedding::run_embedding;
 use std::option::Option::None;
-use crate::a::embedding_mode::EmbeddingMode::Query;
 
 #[test]
 fn embedding_without_target_index_has_no_write() {

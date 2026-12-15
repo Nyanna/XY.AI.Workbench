@@ -1,6 +1,6 @@
 use crate::d::compare_error::CompareError;
 use crate::d::compare_report::CompareReport;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::c::deviation::Deviation;
 use crate::f::compare_scorers::a::doc_range_scorer::DocRangeScorer;
 use crate::b::doc_source::DocSource;
@@ -18,9 +18,6 @@ use std::iter::Iterator;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::d::compare_error::CompareError::Candidate;
-use crate::d::compare_error::CompareError::Reference;
-use crate::d::compare_error::CompareError::UnsupportedDType;
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn compare_scorers(

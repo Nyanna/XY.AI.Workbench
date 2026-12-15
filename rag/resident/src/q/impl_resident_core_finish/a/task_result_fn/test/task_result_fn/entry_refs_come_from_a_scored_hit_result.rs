@@ -7,7 +7,6 @@ use crate::f::step_output::StepOutput;
 use crate::c::task_result::TaskResult;
 use crate::a::task_result_kind::TaskResultKind;
 use crate::q::impl_resident_core_finish::a::task_result_fn::task_result_fn::task_result;
-use crate::f::step_output::StepOutput::Ram;
 
 #[test]
 fn entry_refs_come_from_a_scored_hit_result() {

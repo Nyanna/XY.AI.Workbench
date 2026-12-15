@@ -17,11 +17,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::slot_state::SlotState::Free;
-use crate::a::slot_state::SlotState::InFlight;
-use crate::a::slot_state::SlotState::Occupied;
-use crate::d::staging_error::StagingError::Exhausted;
-use crate::d::staging_error::StagingError::Transfer;
 
 impl StagingRing {
     pub(crate) fn acquire_with(&self, wait_for_release: bool) -> Result<SlotId, StagingError> {

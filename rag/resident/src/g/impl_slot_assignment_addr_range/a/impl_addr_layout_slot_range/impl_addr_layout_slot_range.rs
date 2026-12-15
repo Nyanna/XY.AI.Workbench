@@ -4,8 +4,6 @@ use crate::a::slot_kernel::SlotKernel;
 use crate::c::variable_layout::VariableLayout;
 use std::ops::Range;
 use std::option::Option;
-use crate::d::addr_layout::AddrLayout::Fixed;
-use crate::d::addr_layout::AddrLayout::Variable;
 
 impl AddrLayout {
     /// Address range of a slot (fixed: full stride width; variable: `[start, start+len)`).

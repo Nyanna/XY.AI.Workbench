@@ -18,11 +18,10 @@ use std::result::Result::Ok;
 use std::sync::Barrier;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
-use std::vec::Vec;
-use crate::a::flight_role::FlightRole::Starter;
 use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 use std::thread::scope;
+use std::vec::Vec;
 
 #[test]
 fn concurrent_callers_produce_exactly_one_starter() {

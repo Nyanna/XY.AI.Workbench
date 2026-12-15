@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::q::gpu_device_manager::GpuDeviceManager;
 use crate::i::gpu_shared::GpuShared;
 use crate::p::gpu_subengine::GpuSubengine;
@@ -8,7 +8,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_model::e5_model;
 use crate::a::lock::lock;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::real_gpu::real_gpu;
-use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::register_gpu_encoders::register_gpu_encoders::register_gpu_encoders;
+use crate::r::gpu_handle_factory_with_scoring::a::register_gpu_encoders::register_gpu_encoders::register_gpu_encoders;
 
 #[test]
 fn bf16_is_rejected() {

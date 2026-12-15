@@ -1,10 +1,10 @@
 use crate::b::axis_capability::AxisCapability;
 use crate::c::combination::Combination;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::name::Name;
 use crate::b::value_capability::ValueCapability;
 use crate::c::fp16::fp16;
-use crate::c::fp32::fp32;
+use crate::c::fp32_fn::fp32;
 use crate::c::operands::operands;
 use crate::c::scoring_fn::scoring;
 use std::cmp::PartialEq;

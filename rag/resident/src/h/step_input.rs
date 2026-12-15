@@ -4,9 +4,6 @@ use crate::f::step_output::StepOutput;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
-use crate::g::chain_input::ChainInput::Data;
-use crate::g::chain_input::ChainInput::TextPair;
-use crate::g::chain_input::ChainInput::Upstream;
 
 /// Data a step reads: its own input or the output of its predecessor. `None` while the
 /// predecessor has no output and for text pairs.

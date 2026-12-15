@@ -5,8 +5,6 @@ use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
 use crate::g::impl_gpu_backend_backend_for_cuda_backend::a::impl_region_handle_end::tests::arena_region::arenaRegion;
 use std::result::Result::Err;
-use crate::a::arena_kind::ArenaKind::Staging;
-use crate::a::arena_kind::ArenaKind::Workspace;
 
 #[test]
 fn new_in_checks() {

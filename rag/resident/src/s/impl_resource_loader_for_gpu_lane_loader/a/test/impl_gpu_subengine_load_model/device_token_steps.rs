@@ -29,10 +29,6 @@ use std::string::String;
 use std::string::ToString;
 use std::time::Instant;
 use std::vec::Vec;
-use crate::a::operation_kind::OperationKind::Embedding;
-use crate::d::ram_data::RamData::TokenSequences;
-use crate::f::step_output::StepOutput::Ram;
-use crate::g::chain_input::ChainInput::Data;
 
 /// Like `token_steps`, with the steps' `materialize` flag chosen by the caller.
 pub(crate) fn device_token_steps(

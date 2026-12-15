@@ -6,8 +6,6 @@ use std::cmp::PartialEq;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::region_error::RegionError::ArenaMismatch;
-use crate::b::region_error::RegionError::OutOfBounds;
 
 impl RegionHandle {
     /// Checks kind and bounds against an arena; generation is ignored.

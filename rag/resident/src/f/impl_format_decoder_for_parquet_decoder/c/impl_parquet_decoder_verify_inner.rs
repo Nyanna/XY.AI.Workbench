@@ -31,8 +31,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::c::decode_error::DecodeError::Checksum;
-use crate::c::decode_error::DecodeError::Data;
 
 impl ParquetDecoder {
     pub(crate) fn verify_inner(

@@ -18,7 +18,6 @@ use std::option::Option::Some;
 use std::option::Option;
 use std::result::Result::Err;
 use std::vec::Vec;
-use crate::b::hit_resolve_error::HitResolveError::StaleGeneration;
 
 /// Carries hits of a run on manifest generation `hit_generation` over to `current`.
 pub(crate) fn transfer(

@@ -14,8 +14,6 @@ use crate::s::impl_batch_runner_for_gpu_encode_runner::a::pool_on_device::pool_o
 use std::iter::Iterator;
 use std::ops::Mul;
 use std::vec::Vec;
-use crate::a::device_kind::DeviceKind::GpuKind;
-use crate::a::pooling::Pooling::Mean;
 
 #[test]
 fn f32_gpu_vectors_match_the_cpu_reference() {

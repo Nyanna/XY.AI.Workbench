@@ -3,8 +3,6 @@ use crate::a::adapter_error::AdapterError;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use std::clone::Clone;
 use std::convert::From;
-use crate::a::access_error::AccessError::OutOfBounds;
-use crate::a::adapter_error::AdapterError::Overflow;
 
 #[test]
 fn wrapped_errors_convert() {

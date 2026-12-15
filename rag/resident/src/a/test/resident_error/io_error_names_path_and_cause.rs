@@ -1,11 +1,9 @@
 use crate::a::resident_error::ResidentError;
 use std::convert::From;
-use std::io;
-use std::path::PathBuf;
-use std::string::ToString;
-use crate::a::resident_error::ResidentError::Io;
 use std::io::Error;
 use std::io::ErrorKind::NotFound;
+use std::path::PathBuf;
+use std::string::ToString;
 
 #[test]
 fn io_error_names_path_and_cause() {

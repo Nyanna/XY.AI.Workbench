@@ -4,9 +4,6 @@ use crate::f::similarity_spec::SimilaritySpec;
 use crate::g::task_spec::TaskSpec;
 use std::string::String;
 use std::string::ToString;
-use crate::g::task_spec::TaskSpec::Embedding;
-use crate::g::task_spec::TaskSpec::Other;
-use crate::g::task_spec::TaskSpec::Similarity;
 
 pub(crate) fn requested_model(spec: &TaskSpec) -> String {
     match spec {

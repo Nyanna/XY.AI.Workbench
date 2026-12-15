@@ -1,4 +1,5 @@
 use crate::a::batch_limit::BatchLimit;
+use crate::f::batch_runner::BatchRunner;
 use crate::a::device_handle::DeviceHandle;
 use crate::c::encoder::Encoder;
 use crate::l::engine_step::EngineStep;
@@ -33,12 +34,7 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
 use std::time::Instant;
-use crate::a::batch_limit::BatchLimit::Tokens;
-use crate::e::init_request::InitRequest::Backoff;
-use crate::e::init_request::InitRequest::Loading;
-use crate::e::init_request::InitRequest::Ready;
-use crate::e::init_request::InitRequest::Started;
-use crate::e::init_request::InitRequest::Unavailable;
+
 impl ResourceLoader<GpuLaneResource<OpMeta, ResidentStep>> for GpuLaneLoader {
     fn load(&self) -> Result<GpuLaneResource<OpMeta, ResidentStep>, String> {
         let mut limit = self.limit.clone();
@@ -70,6 +66,7 @@ impl ResourceLoader<GpuLaneResource<OpMeta, ResidentStep>> for GpuLaneLoader {
             .map_err(|_| "the new lane resource is already shared".to_string())
     }
 }
+
 /// Loads the encoder registered as `model` on `sub` on the caller's thread unless it is loaded,
 /// and returns the pad token of its model configuration.
 fn load_gpu_encoder(sub: &GpuSubengine, model: &ModelId) -> Result<u32, String> {

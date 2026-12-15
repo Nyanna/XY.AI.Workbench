@@ -4,14 +4,12 @@ use crate::c::doorbell_error::DoorbellError;
 use crate::c::gap::Gap;
 use crate::d::gap_guard::GapGuard;
 use crate::a::kernel_mode::KernelMode;
-use crate::a::level::LevelLevel;
+use crate::a::level_level::LevelLevel;
 use crate::b::mutation_error::MutationError;
 use crate::b::ptr_cell::PtrCell;
 use std::mem::drop;
-use std::sync::atomic::Ordering;
-use crate::a::kernel_mode::KernelMode::Batch;
-use crate::a::level::LevelLevel::OffsetTable;
 use std::sync::atomic::Ordering::Release;
+use std::sync::atomic::Ordering;
 
 #[test]
 fn guard_leaves_acked_unchanged_before_close() {

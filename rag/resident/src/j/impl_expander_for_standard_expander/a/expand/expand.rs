@@ -1,7 +1,7 @@
 use crate::j::impl_expander_for_standard_expander::a::expand::a::cross_encoder_axis::CROSS_ENCODER_AXIS;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::config_error::ConfigError;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::embedding_mode::EmbeddingMode;
 use crate::d::embedding_task::EmbeddingTask;
 use crate::a::execution_environment::ExecutionEnvironment;
@@ -44,25 +44,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::a::config_error::ConfigError::ZeroTopK;
-use crate::a::embedding_mode::EmbeddingMode::Passage;
-use crate::a::embedding_mode::EmbeddingMode::Query;
-use crate::a::execution_environment::ExecutionEnvironment::Any;
-use crate::a::execution_environment::ExecutionEnvironment::CpuOnly;
-use crate::a::operation_kind::OperationKind::IndexWrite;
-use crate::a::operation_kind::OperationKind::L2Normalization;
-use crate::a::operation_kind::OperationKind::Tokenization;
-use crate::a::pooling::Pooling::PerToken;
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::a::resource_kind::ResourceKind::Index;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
-use crate::b::expand_error_expander::ExpandErrorExpander::Config;
-use crate::b::expand_error_expander::ExpandErrorExpander::ForeignTaskKind;
-use crate::b::expand_error_expander::ExpandErrorExpander::ScoringUnavailable;
-use crate::b::scorer_choice::ScorerChoice::CrossEncoder;
-use crate::b::scorer_choice::ScorerChoice::Vector;
-use crate::g::task_spec::TaskSpec::Other;
-use crate::g::task_spec::TaskSpec::Similarity;
 
 pub(crate) fn expand(
     task: &TaskSpec,

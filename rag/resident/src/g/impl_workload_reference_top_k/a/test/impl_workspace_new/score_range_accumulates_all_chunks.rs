@@ -19,7 +19,6 @@ use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::sourc
 use std::ops::Index;
 use std::option::Option::None;
 use std::time::Duration;
-use crate::f::score_range::a::task_class::TaskClass::Query;
 
 #[test]
 fn score_range_accumulates_all_chunks() {

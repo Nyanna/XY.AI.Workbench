@@ -5,6 +5,7 @@ use crate::a::f32_to_f16_bits_float::tests::ref_f16::ref_f16;
 use std::iter::Extend;
 use std::ops::Index;
 use std::vec::Vec;
+
 #[test]
 fn f16_matches_reference_on_ties_neighbours_and_random_inputs() {
     let table = f16_tableFloat();

@@ -1,5 +1,5 @@
-#[path = "impl_operation_node_materialize/bytes_struct.rs"]
-pub(crate) mod bytes_struct;
+#[path = "impl_operation_node_materialize/bytes_bytes.rs"]
+pub(crate) mod bytes_bytes;
 #[path = "impl_operation_node_materialize/log_chain.rs"]
 pub(crate) mod log_chain;
 #[path = "impl_operation_node_materialize/node_chain.rs"]
@@ -58,8 +58,8 @@ pub(crate) mod follow_up_is_built_from_the_actual_output;
 pub(crate) mod impl_has_operation_kind_for_test_op_chain;
 #[path = "impl_operation_node_materialize/impl_has_resource_requirements_for_test_op_chain.rs"]
 pub(crate) mod impl_has_resource_requirements_for_test_op_chain;
-#[path = "impl_operation_node_materialize/impl_region_backend_for_bytes.rs"]
-pub(crate) mod impl_region_backend_for_bytes;
+#[path = "impl_operation_node_materialize/impl_region_backend_for_bytes_bytes.rs"]
+pub(crate) mod impl_region_backend_for_bytes_bytes;
 #[path = "impl_operation_node_materialize/impl_test_op_chain_new.rs"]
 pub(crate) mod impl_test_op_chain_new;
 #[path = "impl_operation_node_materialize/inference_floats_become_scores.rs"]
@@ -106,8 +106,8 @@ pub(crate) mod steps_chain;
 pub(crate) mod store_chain;
 #[path = "impl_operation_node_materialize/capture_logger.rs"]
 pub(crate) mod capture_logger;
-#[path = "impl_operation_node_materialize/context_type.rs"]
-pub(crate) mod context_type;
+#[path = "impl_operation_node_materialize/context_context.rs"]
+pub(crate) mod context_context;
 #[path = "impl_operation_node_materialize/fixture_step.rs"]
 pub(crate) mod fixture_step;
 #[path = "impl_operation_node_materialize/logger.rs"]
@@ -192,6 +192,8 @@ pub(crate) mod impl_has_operation_kind_for_test_op_step;
 pub(crate) mod impl_has_resource_requirements_for_test_op_operation;
 #[path = "impl_operation_node_materialize/impl_has_resource_requirements_for_test_op_step.rs"]
 pub(crate) mod impl_has_resource_requirements_for_test_op_step;
+#[path = "impl_operation_node_materialize/impl_log_for_capture_logger.rs"]
+pub(crate) mod impl_log_for_capture_logger;
 #[path = "impl_operation_node_materialize/impl_recording_sink_new.rs"]
 pub(crate) mod impl_recording_sink_new;
 #[path = "impl_operation_node_materialize/impl_test_op_operation_new.rs"]
@@ -200,8 +202,6 @@ pub(crate) mod impl_test_op_operation_new;
 pub(crate) mod impl_test_op_operation_with_kinds;
 #[path = "impl_operation_node_materialize/impl_test_op_step_new.rs"]
 pub(crate) mod impl_test_op_step_new;
-#[path = "impl_operation_node_materialize/impl_log_log_for_capture_logger.rs"]
-pub(crate) mod impl_log_log_for_capture_logger;
 #[path = "impl_operation_node_materialize/latest_handler_wins.rs"]
 pub(crate) mod latest_handler_wins;
 #[path = "impl_operation_node_materialize/new_logs_one_debug_record.rs"]
@@ -234,10 +234,10 @@ pub(crate) mod planned_chain_is_released_step_by_step;
 pub(crate) mod planned_operation_fn;
 #[path = "impl_operation_node_materialize/planned_operation_provides_both_traits.rs"]
 pub(crate) mod planned_operation_provides_both_traits;
-#[cfg(all(test, debug_assertions))]
+#[cfg(debug_assertions)]
 #[path = "impl_operation_node_materialize/repeated_chain_end_panics_in_debug_builds.rs"]
 pub(crate) mod repeated_chain_end_panics_in_debug_builds;
-#[cfg(all(test, not (debug_assertions)))]
+#[cfg(not (debug_assertions))]
 #[path = "impl_operation_node_materialize/repeated_chain_end_reports_already_completed.rs"]
 pub(crate) mod repeated_chain_end_reports_already_completed;
 #[path = "impl_operation_node_materialize/replace_rest_returns_old_rest_and_updates_flag.rs"]

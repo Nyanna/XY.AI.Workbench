@@ -19,8 +19,6 @@ use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::result::Result::Err;
-use crate::a::task_error::TaskError::Failed;
-use crate::a::task_state::TaskState::Completed;
 
 #[test]
 fn expansion_error_completes_a_claimed_task() {

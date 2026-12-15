@@ -1,5 +1,5 @@
 use crate::a::chunk_meta::ChunkMeta;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::a::entry_id::EntryId;
 use crate::q::gpu_device_manager::GpuDeviceManager;
@@ -24,8 +24,8 @@ use crate::n::step_closer::StepCloser;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::chunk_meta_for::chunk_meta_for;
 use crate::n::index_write_step::a::encode_vector::encode_vector;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::gpu_arena_subengine::gpu_arena_subengine;
-use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_score_runner_for::gpu_score_runner_for::gpu_score_runner_for;
-use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_workspace_for::gpu_workspace_for;
+use crate::r::gpu_handle_factory_with_scoring::a::gpu_score_runner_for::gpu_score_runner_for::gpu_score_runner_for;
+use crate::r::gpu_handle_factory_with_scoring::b::gpu_workspace_for::gpu_workspace_for;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::scratch_dir_scratch_dir::scratch_dirScratchDir;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::test_closer::test_closer;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::unit_vector::unit_vector;
@@ -33,7 +33,6 @@ use std::clone::Clone;
 use std::path::Path;
 use std::sync::Arc;
 use std::vec::Vec;
-use crate::a::device_class::DeviceClass::Gpu;
 
 /// Index `docs` of `count` unit vectors stored as `dtype`, attached to GPU 0 with single-row
 /// slots.

@@ -1,5 +1,4 @@
 use crate::b::arena_bytes::ArenaBytes;
-use crate::b::arena_bytes::ArenaBytes::Ordinary;
 
 #[test]
 fn arena_bytes_len() {

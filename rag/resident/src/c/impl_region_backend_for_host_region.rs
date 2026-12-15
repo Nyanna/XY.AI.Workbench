@@ -4,11 +4,10 @@ use crate::b::region_backend::RegionBackend;
 use crate::a::lock::lock;
 use crate::b::out_of_bounds::out_of_bounds;
 use std::option::Option::Some;
-use std::ptr;
+use std::ptr::copy_nonoverlapping;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::ptr::copy_nonoverlapping;
 
 impl RegionBackend for HostRegion {
     fn len(&self) -> usize {

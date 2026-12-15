@@ -15,7 +15,7 @@ use crate::i::manifest::Manifest;
 use crate::j::manifest_store::ManifestStore;
 use crate::b::map_error::MapError;
 use crate::h::mapping_store::MappingStore;
-use crate::g::record::RecordRecord;
+use crate::g::record_record::RecordRecord;
 use crate::b::region_handle::RegionHandle;
 use crate::c::segment::Segment;
 use crate::a::segment_id::SegmentId;
@@ -45,8 +45,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::time::Instant;
-use crate::a::tier_eviction::TierEviction::Vram;
-use crate::e::gpu_manager_error::GpuManagerError::Mapping;
 
 impl GpuManager {
     /// Makes a filled segment visible: table, mapping, manifest, eviction tracking, binds.

@@ -6,9 +6,9 @@ use crate::g::impl_cpu_measurer_new::a::impl_workload_build::a::impl_ram_source_
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::Some;
-use std::vec::Vec;
 use std::sync::Arc;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn ram_source_usable_as_trait_object_across_threads() {

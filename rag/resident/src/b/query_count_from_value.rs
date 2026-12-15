@@ -9,9 +9,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use crate::a::batch_error_bench::BatchErrorBench::NotNumeric;
-use crate::a::batch_error_bench::BatchErrorBench::TooLarge;
-use crate::a::batch_error_bench::BatchErrorBench::Zero;
 
 pub(crate) fn query_count_from_value(value: Option<&str>, max_queries: usize) -> Result<usize, BatchErrorBench> {
     let Some(text) = value else {

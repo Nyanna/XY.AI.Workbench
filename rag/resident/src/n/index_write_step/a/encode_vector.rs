@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::resident_error::ResidentError;
 use half::bf16;
 use half::f16;
@@ -7,7 +7,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::resident_error::ResidentError::Index;
 
 /// Little-endian storage bytes of `values` in `dtype`; only float dtypes hold vectors.
 pub(crate) fn encode_vector(dtype: DTypeD, values: &[f32]) -> Result<Vec<u8>, ResidentError> {

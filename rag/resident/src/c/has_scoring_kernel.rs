@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_kind::DeviceKind;
 use crate::b::scoring_dtypes::scoring_dtypes;
 

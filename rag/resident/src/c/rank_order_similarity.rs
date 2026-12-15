@@ -1,11 +1,11 @@
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
 use std::cmp::Ord;
-use std::cmp::Ordering;
-use std::cmp::PartialOrd;
 use std::cmp::Ordering::Equal;
 use std::cmp::Ordering::Greater;
 use std::cmp::Ordering::Less;
+use std::cmp::Ordering;
+use std::cmp::PartialOrd;
 
 pub(crate) fn rank_orderSimilarity(a: &HitResult, b: &HitResult) -> Ordering {
     match (a.score.is_nan(), b.score.is_nan()) {

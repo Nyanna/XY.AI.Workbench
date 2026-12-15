@@ -1,6 +1,6 @@
 use crate::a::scratch::Scratch;
-use std::ops::Drop;
 use std::fs::remove_file;
+use std::ops::Drop;
 
 impl Drop for Scratch {
     fn drop(&mut self) {

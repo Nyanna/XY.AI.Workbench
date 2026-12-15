@@ -17,11 +17,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::single_step::single_step;
 use std::convert::Into;
 use std::default::Default;
-use crate::a::operation_kind::OperationKind::Similarity;
-use crate::c::resident_task::ResidentTask::Search;
-use crate::d::ram_data::RamData::Floats;
-use crate::f::step_output::StepOutput::Ram;
-use crate::g::chain_input::ChainInput::Data;
 
 /// Similarity step of task `id` that scores `query` against index `docs`.
 pub(crate) fn similarity_step_of(

@@ -2,7 +2,6 @@ use crate::a::eviction_policy::EvictionPolicy;
 use crate::a::tier_eviction::TierEviction;
 use std::ops::Fn;
 use std::time::Duration;
-use crate::a::tier_eviction::TierEviction::Vram;
 
 #[test]
 fn sanitized_clamps_marks() {

@@ -1,6 +1,6 @@
-use std::path::PathBuf;
 use std::env::temp_dir;
 use std::fs::write;
+use std::path::PathBuf;
 
 pub(crate) fn temp_fileIndex(name: &str) -> PathBuf {
     let path = temp_dir()

@@ -7,13 +7,6 @@ use crate::a::task_result_kind::TaskResultKind;
 use crate::q::impl_resident_core_finish::a::task_result_fn::task_result_fn::task_result;
 use std::convert::Into;
 use std::result::Result::Err;
-use crate::a::task_result_kind::TaskResultKind::Embeddings;
-use crate::a::task_result_kind::TaskResultKind::EntryRefs;
-use crate::a::task_result_kind::TaskResultKind::Hits;
-use crate::d::ram_data::RamData::Floats;
-use crate::d::ram_data::RamData::HitList;
-use crate::d::ram_data::RamData::TextList;
-use crate::f::step_output::StepOutput::Ram;
 
 #[test]
 fn mismatched_data_is_a_contract_error() {

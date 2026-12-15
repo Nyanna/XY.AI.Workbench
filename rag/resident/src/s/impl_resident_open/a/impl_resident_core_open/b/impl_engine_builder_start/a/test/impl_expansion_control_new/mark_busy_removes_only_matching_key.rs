@@ -5,8 +5,6 @@ use crate::a::resource_kind::ResourceKind;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::idle_backpressure::idleBackpressure;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::notice::notice;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::sorted_keys::sorted_keys;
-use crate::a::resource_kind::ResourceKind::Scorer;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn mark_busy_removes_only_matching_key() {

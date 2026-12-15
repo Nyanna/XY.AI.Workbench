@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::lane_kind::LaneKind;
 use crate::a::variant::Variant;
 use std::clone::Clone;

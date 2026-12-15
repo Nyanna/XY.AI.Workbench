@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::resource_key::ResourceKey;
 
 /// Lifecycle key of a kernel of the given name and element type.

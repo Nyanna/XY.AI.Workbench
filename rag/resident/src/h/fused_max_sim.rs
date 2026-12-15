@@ -1,6 +1,6 @@
 use crate::f::batch_executor::BatchExecutor;
 use crate::g::batch_interface::BatchInterface;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::c::fused_io::FusedIo;
 use crate::b::region_handle::RegionHandle;

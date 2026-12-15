@@ -10,8 +10,6 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::o::impl_step_closer_close_output::a::advance_error::AdvanceError::Complete;
-use crate::o::impl_step_closer_close_output::a::advance_error::AdvanceError::OutputNotSet;
 
 impl<O, I, T: Clone, D, E> OperationNode<O, I, T, D, E> {
     /// Returns the follow-up nodes. Without follow-ups the task is completed with the output if

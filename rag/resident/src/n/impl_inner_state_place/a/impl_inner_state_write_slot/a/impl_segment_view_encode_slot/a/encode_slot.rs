@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::mask_value::MASK_VALUE;
 use crate::a::slot_class::SlotClass;
 use crate::c::slot_error::SlotError;
@@ -9,9 +9,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::c::slot_error::SlotError::TooManyTokens;
-use crate::c::slot_error::SlotError::UnsupportedDType;
-use crate::c::slot_error::SlotError::ValueCountMismatch;
 
 /// Encodes a full slot: token rows in input order, then mask-valued padding rows.
 pub(crate) fn encode_slot(

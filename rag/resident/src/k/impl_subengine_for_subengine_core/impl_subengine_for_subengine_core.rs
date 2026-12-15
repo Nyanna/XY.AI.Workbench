@@ -22,10 +22,6 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::a::queue_kind::QueueKind::Shared;
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::a::resource_kind::ResourceKind::Index;
-use crate::a::resource_kind::ResourceKind::Scorer;
 
 impl Subengine for SubengineCore {
     fn activate(&self) -> Result<(), String> {

@@ -1,0 +1,62 @@
+use crate::a::addr::Addr;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::call_embedding::CallEmbedding;
+use crate::a::d_type_d::DTypeD;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::env_embedding::EnvEmbedding;
+use crate::d::event::Event;
+use crate::b::event_error::EventError;
+use crate::e::gpu_write_ticket::GpuWriteTicket;
+use crate::g::kernel_register::KernelRegister;
+use crate::e::lane::Lane;
+use crate::a::lib_tensor::LibTensor;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::mock_launcher_embedding::MockLauncherEmbedding;
+use crate::a::normalization::Normalization;
+use crate::d::output_error::OutputError;
+use crate::b::pool_norm::PoolNorm;
+use crate::c::reservation::Reservation;
+use crate::a::variant::Variant;
+use crate::b::write_kernel_args::WriteKernelArgs;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::env_embedding_fn::envEmbedding;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::pn_embedding::pnEmbedding;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::reservation_fn::reservation;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::result::result;
+use crate::q::impl_batch_runner_for_gpu_index_write_runner::a::write_embeddings_gpu::write_embeddings_gpu;
+use std::ops::Deref;
+use std::ops::Index;
+use std::option::Option::None;
+use std::option::Option::Some;
+use std::result::Result::Ok;
+use std::sync::atomic::Ordering::SeqCst;
+
+#[test]
+fn gpu_success_launches_once_then_records_the_event() {
+    let e = envEmbedding();
+    let res = reservation(1024);
+    let r = result(3, 4);
+    let t = write_embeddings_gpu(
+        &e.register,
+        &e.launcher,
+        &e.lane(),
+        &r,
+        &pnEmbedding(Normalization::L2, 4),
+        DTypeD::F16,
+        &res,
+        )
+        .unwrap();
+    let calls = e.calls();
+    assert_eq!(calls.len(), 1);
+    let c = &calls[0];
+    assert_eq!(c.symbol, "embedding_write");
+    assert_eq!(c.key_dtype, DTypeD::F32);
+    assert_eq!(c.key_variant, Variant { dim : Some(4), tile : None });
+    assert_eq!(
+        c.args, WriteKernelArgs { num_vectors : 3, dim : 4, normalize : true, out_dtype :
+        DTypeD::F16, dst : res.addr, }
+    );
+    assert_eq!(c.dims, vec![3, 4]);
+    assert_eq!(* e.log.lock().unwrap(), vec!["launch", "record"]);
+    assert_eq!(t.is_complete(), Ok(false));
+    e.ready.store(true, SeqCst);
+    assert_eq!(t.is_complete(), Ok(true));
+    assert!(t.event().is_complete().unwrap());
+    t.wait().unwrap();
+}

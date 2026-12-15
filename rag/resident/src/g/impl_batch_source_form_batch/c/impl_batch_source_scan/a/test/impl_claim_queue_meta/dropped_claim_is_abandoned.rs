@@ -7,7 +7,6 @@ use crate::d::impl_ticket_wait::a::state_queue::StateQueue;
 use crate::c::ticket::Ticket;
 use std::mem::drop;
 use std::result::Result::Err;
-use crate::a::channel::Channel::Completed;
 
 #[test]
 fn dropped_claim_is_abandoned() {

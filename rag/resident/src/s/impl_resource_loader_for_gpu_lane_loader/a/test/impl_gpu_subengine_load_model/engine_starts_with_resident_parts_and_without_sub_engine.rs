@@ -39,15 +39,9 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::string::ToString;
 use std::sync::Arc;
-use std::thread;
+use std::thread::sleep;
 use std::time::Duration;
 use std::time::Instant;
-use crate::a::operation_kind::OperationKind::Tokenization;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
-use crate::a::task_error::TaskError::Failed;
-use crate::a::task_state::TaskState::Completed;
-use crate::c::plan_error::PlanError::MissingPlanningCapability;
-use std::thread::sleep;
 
 /// Without a sub-engine the engine starts, but nothing can plan the first step: the task fails
 /// with a plan error before any chain is built, so no write plan is registered.

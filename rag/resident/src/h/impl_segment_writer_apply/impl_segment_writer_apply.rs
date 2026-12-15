@@ -15,8 +15,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering;
-use crate::d::write_error::WriteError::NotReserved;
 use std::sync::atomic::Ordering::Relaxed;
 
 impl SegmentWriter {

@@ -6,7 +6,6 @@ use crate::c::slot_error::SlotError;
 use std::ops::Range;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::addr_layout_error::AddrLayoutError::Overflow;
 
 impl SlotAssignment {
     pub(crate) fn to_arena_range(&self, r: Range<u64>) -> Result<Range<u64>, SlotError> {

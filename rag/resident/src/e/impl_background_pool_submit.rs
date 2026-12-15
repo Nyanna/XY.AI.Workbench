@@ -23,10 +23,6 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Condvar;
 use std::sync::Mutex;
-use crate::a::job_error::JobError::Panicked;
-use crate::a::pool_error::PoolError::ShutDown;
-use crate::b::slot_background::SlotBackground::Pending;
-use crate::b::slot_background::SlotBackground::Ready;
 
 impl BackgroundPool {
     pub(crate) fn submit<T, F>(&self, job: F) -> Result<JobFuture<T>, PoolError>

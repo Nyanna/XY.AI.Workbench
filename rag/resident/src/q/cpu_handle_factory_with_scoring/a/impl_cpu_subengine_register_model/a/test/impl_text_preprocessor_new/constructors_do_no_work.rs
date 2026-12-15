@@ -1,0 +1,16 @@
+use crate::b::normalization_params::NormalizationParams;
+use crate::e::normalizer_loader::NormalizerLoader;
+use crate::d::text_preprocessor::TextPreprocessor;
+use crate::q::cpu_handle_factory_with_scoring::a::impl_cpu_subengine_register_model::a::impl_text_preprocessor_new::tests::upper_text::UpperText;
+use crate::q::cpu_handle_factory_with_scoring::a::impl_cpu_subengine_register_model::a::impl_text_preprocessor_new::tests::all_steps::all_steps;
+use std::clone::Clone;
+use std::option::Option::Some;
+use std::sync::atomic::Ordering;
+
+#[test]
+fn constructors_do_no_work() {
+    let upper = UpperText::new(all_steps());
+    let pre = TextPreprocessor::new(Some(upper.clone()));
+    let _loader = NormalizerLoader::new(all_steps(), pre);
+    assert_eq!(upper.calls.load(Ordering::SeqCst), 0);
+}

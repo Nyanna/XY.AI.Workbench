@@ -6,7 +6,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::addr_layout_error::AddrLayoutError::CountMismatch;
 
 impl AddrLayout {
     /// Attach entry ids; `ids[i]` belongs to slot i.

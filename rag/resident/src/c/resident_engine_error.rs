@@ -1,7 +1,6 @@
 use crate::b::engine_error::EngineError;
 use crate::a::resident_error::ResidentError;
 use std::string::ToString;
-use crate::a::resident_error::ResidentError::Engine;
 
 /// A closed engine becomes `ResidentError::ShutDown`, every other engine error `Engine`.
 pub(crate) fn resident_engine_error(error: EngineError) -> ResidentError {

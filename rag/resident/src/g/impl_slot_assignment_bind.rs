@@ -7,8 +7,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::c::slot_error::SlotError::EntryAlreadyBound;
-use crate::c::slot_error::SlotError::SlotOccupied;
 
 impl SlotAssignment {
     pub(crate) fn bind(&self, slot: SlotKernel, entry: EntryRef) -> Result<(), SlotError> {

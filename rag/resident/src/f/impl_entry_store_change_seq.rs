@@ -1,5 +1,4 @@
 use crate::e::entry_store::EntryStore;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::SeqCst;
 
 impl EntryStore {

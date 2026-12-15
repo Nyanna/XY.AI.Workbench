@@ -8,7 +8,6 @@ use crate::a::tier_eviction::TierEviction;
 use crate::a::lock::lock;
 use std::default::Default;
 use std::vec::Vec;
-use crate::a::evict_reason::EvictReason::Pressure;
 
 impl Eviction {
     pub(crate) fn pressure_locked(&self, tier: TierEviction) -> EvictionOutcome {

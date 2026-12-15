@@ -8,8 +8,6 @@ use crate::a::resource_state::ResourceState;
 use crate::g::impl_resource_registry_is_loaded::tests::registry_with::registry_with;
 use std::option::Option::Some;
 use std::time::Instant;
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::e::init_request::InitRequest::Started;
 
 #[test]
 fn stale_ticket_does_not_overwrite_reported_failure() {

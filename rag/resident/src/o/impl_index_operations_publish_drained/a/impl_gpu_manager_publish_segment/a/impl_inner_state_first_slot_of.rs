@@ -11,7 +11,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::e::gpu_manager_error::GpuManagerError::SegmentLimit;
 
 impl InnerState {
     /// The permanent first slot of a segment; segments of unknown origin get a new range.

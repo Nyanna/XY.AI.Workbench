@@ -13,7 +13,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::default::Default;
 use std::ops::Index;
 use std::option::Option::None;
-use crate::a::queue_kind::QueueKind::Gpu;
 
 #[test]
 fn expand_routes_in_order() {

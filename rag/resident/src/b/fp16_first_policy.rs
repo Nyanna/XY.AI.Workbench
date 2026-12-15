@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::resource_kind::ResourceKind;
 use std::collections::HashMap;
 use std::string::String;

@@ -12,7 +12,6 @@ use std::iter::Iterator;
 use std::ops::Index;
 use std::result::Result::Err;
 use std::vec::Vec;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn copy_rejects_sub_regions_and_uses_memmove_semantics() {

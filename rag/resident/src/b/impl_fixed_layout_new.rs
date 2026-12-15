@@ -4,8 +4,6 @@ use std::convert::From;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::addr_layout_error::AddrLayoutError::Overflow;
-use crate::a::addr_layout_error::AddrLayoutError::ZeroStride;
 
 impl FixedLayout {
     pub(crate) fn new(base: u64, stride: u32, count: u32) -> Result<Self, AddrLayoutError> {

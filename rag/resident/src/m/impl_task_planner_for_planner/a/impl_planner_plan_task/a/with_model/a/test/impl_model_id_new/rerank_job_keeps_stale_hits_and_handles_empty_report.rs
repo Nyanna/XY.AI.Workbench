@@ -9,7 +9,6 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use crate::i::text_query_fn::b::rerank_job::rerank_job;
 use std::ops::IndexMut;
 use std::vec::Vec;
-use crate::a::scoring::Scoring::Cosine;
 
 #[test]
 fn rerank_job_keeps_stale_hits_and_handles_empty_report() {

@@ -13,8 +13,6 @@ use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
-use crate::a::access_method::AccessMethod::Range;
-use crate::d::scope::Scope::Centroid;
 
 #[test]
 fn centroid_check_order() {

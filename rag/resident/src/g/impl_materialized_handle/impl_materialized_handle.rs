@@ -5,8 +5,6 @@ use crate::d::tensor_ref::TensorRef;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
-use crate::f::materialized::Materialized::Device;
-use crate::f::materialized::Materialized::Host;
 
 impl Materialized {
     /// `Some` only for `Device`.

@@ -13,9 +13,6 @@ use std::iter::Iterator;
 use std::ops::Index;
 use std::option::Option::Some;
 use std::vec::Vec;
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::b::host_source::HostSource::Pageable;
-use crate::b::host_source::HostSource::Pinned;
 
 #[test]
 fn upload_download_roundtrip_pinned_and_pageable() {

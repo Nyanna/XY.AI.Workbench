@@ -1,12 +1,10 @@
 use crate::a::segment_id::SegmentId;
 use crate::a::shape_error::ShapeError;
 use crate::b::source_error_query::SourceErrorQuery;
+use std::error::Error;
 use std::marker::Send;
 use std::marker::Sync;
 use std::string::ToString;
-use crate::a::shape_error::ShapeError::NotMultipleOfDim;
-use crate::b::source_error_query::SourceErrorQuery::SlotRange;
-use std::error::Error;
 
 #[test]
 fn errors_display_and_implement_error() {

@@ -5,7 +5,6 @@ use crate::b::region_handle::RegionHandle;
 use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn generation_semantics() {

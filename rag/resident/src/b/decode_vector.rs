@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::resident_error::ResidentError;
 use crate::a::append_f16_row::append_f16_row;
 use half::bf16;
@@ -8,7 +8,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::resident_error::ResidentError::Index;
 
 /// Inverse of `encode_vector`.
 pub(crate) fn decode_vector(dtype: DTypeD, bytes: &[u8]) -> Result<Vec<f32>, ResidentError> {

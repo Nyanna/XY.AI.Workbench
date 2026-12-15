@@ -12,14 +12,11 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::passage_write::passage_write;
 use std::cmp::PartialEq;
 use std::default::Default;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::ops::Mul;
 use std::option::Option::Some;
-use crate::a::device_selection::DeviceSelection::CpuOnly;
-use crate::a::embedding_mode::EmbeddingMode::Passage;
-use std::fs::remove_dir_all;
 
 #[test]
 fn embeds_a_unit_query_vector_and_returns_ranked_hits_up_to_the_limit() {

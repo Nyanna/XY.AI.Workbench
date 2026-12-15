@@ -14,8 +14,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::mem::drop;
 use std::ops::Index;
 use std::sync::atomic::Ordering;
-use std::thread;
-use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::notify_mode::NotifyMode::Store;
 use std::thread::spawn;
 
 #[test]

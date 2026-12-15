@@ -5,7 +5,6 @@ use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::c::top_k_error::TopKError::Mismatch;
 
 impl RangeScorer {
     /// Both sides must have the same `k` and the same number of queries.

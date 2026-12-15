@@ -10,8 +10,8 @@ use std::clone::Clone;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::vec::Vec;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn concurrent_reap_frees_each_region_once() {

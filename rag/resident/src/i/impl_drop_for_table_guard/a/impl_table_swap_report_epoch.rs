@@ -10,8 +10,6 @@ use std::cmp::Ord;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::c::table_swap_error::TableSwapError::EpochAhead;
-use crate::c::table_swap_error::TableSwapError::UnknownReader;
 
 impl TableSwap {
     /// Raises the reported epoch to `max(old, epoch)`; smaller values are ignored.

@@ -15,11 +15,9 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::sync::PoisonError;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::SeqCst;
 use std::time::Duration;
 use std::vec::Vec;
-use crate::a::resource_kind::ResourceKind::Index;
-use std::sync::atomic::Ordering::SeqCst;
 
 impl Subengine for Probe {
     fn activate(&self) -> Result<(), String> {

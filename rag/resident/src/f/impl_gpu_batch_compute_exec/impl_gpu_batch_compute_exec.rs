@@ -9,11 +9,11 @@ use crate::d::library_kernel_source::LibraryKernelSource;
 use crate::b::backend_batch::backendBatch;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
+use std::mem::size_of;
 use std::ops::Fn;
 use std::result::Result::Err;
 use std::result::Result;
 use std::vec::Vec;
-use std::mem::size_of;
 
 impl GpuBatchCompute {
     pub(crate) fn exec(

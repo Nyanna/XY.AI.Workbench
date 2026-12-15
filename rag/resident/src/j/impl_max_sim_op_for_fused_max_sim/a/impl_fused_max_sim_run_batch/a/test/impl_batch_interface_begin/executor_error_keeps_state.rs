@@ -19,7 +19,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
 use std::sync::Arc;
-use crate::b::batch_mode::BatchMode::Normal;
 
 #[test]
 fn executor_error_keeps_state() {

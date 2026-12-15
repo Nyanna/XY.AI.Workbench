@@ -2,9 +2,8 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::h::feed_step::FeedStep;
 use crate::g::iteration_outcome::IterationOutcome;
 use std::default::Default;
-use std::sync::atomic::Ordering;
-use std::time::Instant;
 use std::sync::atomic::Ordering::SeqCst;
+use std::time::Instant;
 
 impl FeedStep for CountingFeed {
     fn feed(&mut self, _now: Instant) -> IterationOutcome {

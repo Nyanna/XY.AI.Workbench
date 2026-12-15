@@ -22,12 +22,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::a::arena_kind::ArenaKind::Workspace;
-use crate::a::device_kind::DeviceKind::GpuKind;
-use crate::f::gpu_error::GpuError::Backend;
-use crate::f::gpu_error::GpuError::InvalidConfig;
 
 impl VramManager {
     pub(crate) fn reserve_all(&self) -> Result<ReservedVram, GpuError> {

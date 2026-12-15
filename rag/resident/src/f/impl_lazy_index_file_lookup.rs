@@ -15,10 +15,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use tracing::error;
-use crate::c::row_lookup::RowLookup::Failed;
-use crate::c::row_lookup::RowLookup::Found;
-use crate::c::row_lookup::RowLookup::Unavailable;
-use crate::c::row_lookup::RowLookup::Unknown;
 
 impl LazyIndexFile {
     pub(crate) fn lookup(&self, id: EntryId) -> RowLookup<'_> {

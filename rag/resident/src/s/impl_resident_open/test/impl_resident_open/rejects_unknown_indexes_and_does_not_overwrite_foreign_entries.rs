@@ -18,11 +18,10 @@ use crate::i::write_plan_registry::WritePlanRegistry;
 use crate::r::impl_resident_index_tree::c::impl_ingest_batches_push::a::entry_id_for::entry_id_for;
 use std::borrow::ToOwned;
 use std::default::Default;
-use std::fs;
-use std::ops::Deref;
-use std::result::Result::Err;
 use std::fs::create_dir;
 use std::fs::write;
+use std::ops::Deref;
+use std::result::Result::Err;
 
 #[test]
 fn rejects_unknown_indexes_and_does_not_overwrite_foreign_entries() {

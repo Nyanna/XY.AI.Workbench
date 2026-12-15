@@ -1,11 +1,10 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::lane_kind::LaneKind;
 use crate::c::launch_key::LaunchKey;
 use crate::b::region_handle::RegionHandle;
 use crate::a::shape_class::ShapeClass;
 use crate::a::variant::Variant;
 use std::default::Default;
-use crate::a::lane_kind::LaneKind::Query;
 
 #[test]
 fn key_uses_shape_class_of_extent() {

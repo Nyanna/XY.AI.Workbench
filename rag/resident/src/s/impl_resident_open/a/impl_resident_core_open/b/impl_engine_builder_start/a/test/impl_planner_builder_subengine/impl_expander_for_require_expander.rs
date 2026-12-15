@@ -18,7 +18,6 @@ use std::iter::Iterator;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::resource_kind::ResourceKind::Encoder;
 
 impl Expander for RequireExpander {
     fn expand(

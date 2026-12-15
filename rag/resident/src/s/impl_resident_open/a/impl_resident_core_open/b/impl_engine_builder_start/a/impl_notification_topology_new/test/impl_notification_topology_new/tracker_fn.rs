@@ -4,7 +4,6 @@ use crate::b::subengine_notifier::SubengineNotifier;
 use std::clone::Clone;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::SeqCst;
 
 pub(crate) fn tracker() -> (GpuCompletion, Arc<AtomicUsize>) {

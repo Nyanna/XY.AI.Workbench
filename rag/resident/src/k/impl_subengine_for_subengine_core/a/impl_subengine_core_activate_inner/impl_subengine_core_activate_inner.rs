@@ -24,12 +24,6 @@ use std::result::Result;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-use crate::a::device_kind::DeviceKind::GpuKind;
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::a::resource_kind::ResourceKind::Index;
-use crate::a::resource_kind::ResourceKind::Scorer;
-use crate::b::subengine_error::SubengineError::LaneCreation;
-use crate::b::subengine_error::SubengineError::LaneWithoutStream;
 
 impl SubengineCore {
     pub(crate) fn activate_inner(&self) -> Result<(), SubengineError> {

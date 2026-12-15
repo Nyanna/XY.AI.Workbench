@@ -1,6 +1,5 @@
 use crate::a::write_state::WriteState;
 use std::option::Option::Some;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::AcqRel;
 use std::sync::atomic::Ordering::Release;
 

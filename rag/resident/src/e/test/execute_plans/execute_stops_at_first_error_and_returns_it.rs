@@ -5,7 +5,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::d::load_plan::LoadPlan::Segments;
 
 #[test]
 fn execute_stops_at_first_error_and_returns_it() {

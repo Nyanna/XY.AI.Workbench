@@ -6,7 +6,6 @@ use crate::g::impl_resource_registry_is_loaded::tests::registry_with::registry_w
 use std::clone::Clone;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::memory_class::MemoryClass::Ram;
 
 #[test]
 fn register_starts_uninitialized_and_loads_nothing() {

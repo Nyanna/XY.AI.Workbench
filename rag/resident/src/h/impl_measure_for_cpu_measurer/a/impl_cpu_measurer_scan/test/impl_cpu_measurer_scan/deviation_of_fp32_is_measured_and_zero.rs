@@ -8,11 +8,10 @@ use crate::a::name::Name;
 use crate::b::validity::Validity;
 use crate::a::validity_kind::ValidityKind;
 use crate::h::impl_measure_for_cpu_measurer::a::impl_cpu_measurer_scan::impl_cpu_measurer_scan::tests::combo_cpu::comboCpu;
-use crate::c::fp32::fp32;
+use crate::c::fp32_fn::fp32;
 use crate::c::operands::operands;
 use crate::h::impl_measure_for_cpu_measurer::a::impl_cpu_measurer_scan::impl_cpu_measurer_scan::tests::plain_cpu::plainCpu;
 use crate::c::scoring_fn::scoring;
-use crate::c::deviation_outcome::DeviationOutcome::Measured;
 
 #[test]
 fn deviation_of_fp32_is_measured_and_zero() {

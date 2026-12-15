@@ -11,7 +11,6 @@ use crate::a::tier_eviction::TierEviction;
 use std::ops::Deref;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::tier_eviction::TierEviction::Vram;
 
 impl GpuManager {
     /// Evicts until `need` bytes fit; `Err(Exhausted)` changes nothing.

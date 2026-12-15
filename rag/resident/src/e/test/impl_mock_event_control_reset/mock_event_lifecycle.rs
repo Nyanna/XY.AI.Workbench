@@ -5,10 +5,9 @@ use crate::c::mock_event_control::MockEventControl;
 use std::clone::Clone;
 use std::result::Result::Ok;
 use std::string::ToString;
-use std::thread;
-use std::time::Duration;
 use std::thread::sleep;
 use std::thread::spawn;
+use std::time::Duration;
 
 #[test]
 fn mock_event_lifecycle() {

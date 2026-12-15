@@ -1,5 +1,5 @@
 use crate::a::chunk_meta::ChunkMeta;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::g::index_store::IndexStore;
 use crate::c::model_descriptor::ModelDescriptor;
@@ -11,9 +11,8 @@ use crate::r::impl_resident_index_tree::c::impl_ingest_batches_push::a::entry_id
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::sample_meta::sample_meta;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::sample_vector::sample_vector;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::scratch_dir_scratch_dir::scratch_dirScratchDir;
-use std::fs;
-use std::mem::drop;
 use std::fs::remove_dir_all;
+use std::mem::drop;
 
 #[test]
 fn save_without_changes_has_nothing_to_do() {

@@ -1,8 +1,8 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::d::gpu_kernel_error::GpuKernelError;
 use crate::h::gpu_kernels::GpuKernels;
-use crate::d::kernel::Kernel;
+use crate::d::kernel_enum::Kernel;
 use crate::a::kernel_error::KernelError;
 use crate::a::kernel_function::KernelFunction;
 use crate::g::kernel_register::KernelRegister;
@@ -15,10 +15,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use crate::a::kernel_error::KernelError::Unavailable;
-use crate::d::kernel::Kernel::Cpu;
-use crate::d::kernel::Kernel::Gpu;
-use crate::d::kernel::Kernel::Library;
 
 impl<const DIM: usize> GpuKernels<DIM> {
     pub(crate) fn function(

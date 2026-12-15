@@ -14,8 +14,8 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 #[test]
 fn starter_calls_start_once_and_joiner_never() {

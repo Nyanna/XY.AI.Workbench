@@ -6,7 +6,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::notice::notice;
 use std::default::Default;
 use std::string::ToString;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn inits_and_evictions_are_ignored() {

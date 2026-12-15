@@ -7,6 +7,9 @@ use crate::a::nvcc_compiler_nvcc::NvccCompilerNvcc;
 use crate::a::scratch::Scratch;
 use std::clone::Clone;
 use std::cmp::PartialEq;
+use std::fs::create_dir_all;
+use std::fs::read;
+use std::fs::write;
 use std::process::Command;
 use std::result::Result::Err;
 use std::result::Result::Ok;
@@ -15,13 +18,6 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering;
-use crate::a::code_kind::CodeKind::Cubin;
-use crate::a::code_kind::CodeKind::Ptx;
-use crate::a::compiler_error::CompilerError::Failed;
-use crate::a::compiler_error::CompilerError::Unavailable;
-use std::fs::create_dir_all;
-use std::fs::read;
-use std::fs::write;
 
 impl KernelCompiler for NvccCompilerNvcc {
     fn compile(&self, req: &CompileRequest) -> Result<CodeImage, CompilerError> {

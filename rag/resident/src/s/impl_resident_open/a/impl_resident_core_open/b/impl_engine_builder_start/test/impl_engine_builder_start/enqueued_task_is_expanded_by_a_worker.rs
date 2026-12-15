@@ -24,7 +24,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::vec::Vec;
-use crate::a::task_state::TaskState::Claimed;
 
 #[test]
 fn enqueued_task_is_expanded_by_a_worker() {

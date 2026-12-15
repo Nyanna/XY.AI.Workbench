@@ -1,6 +1,6 @@
 use crate::d::cpu_kernel_register::CpuKernelRegister;
-use crate::a::d_type::DTypeD;
-use crate::d::kernel::Kernel;
+use crate::a::d_type_d::DTypeD;
+use crate::d::kernel_enum::Kernel;
 use crate::a::kernel_error::KernelError;
 use crate::e::kernel_provider::KernelProvider;
 use crate::c::kernel_state::KernelState;
@@ -10,7 +10,6 @@ use crate::a::lock::lock;
 use std::result::Result;
 use std::string::ToString;
 use std::time::Instant;
-use crate::d::kernel::Kernel::Cpu;
 
 impl KernelProvider for CpuKernelRegister {
     fn is_resident(&self, name: &str, dtype: DTypeD) -> bool {

@@ -8,10 +8,10 @@ use crate::a::col_target_file::COL_TARGET_FILE;
 use crate::a::col_vector::COL_VECTOR;
 use crate::b::format_error::FormatError;
 use crate::c::column_schema::column_schema;
+use arrow::datatypes::DataType::FixedSizeList;
 use arrow::datatypes::DataType;
 use std::iter::Iterator;
 use std::vec::Vec;
-use arrow::datatypes::DataType::FixedSizeList;
 
 #[test]
 fn column_schema_layout() {

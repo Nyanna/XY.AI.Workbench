@@ -1,5 +1,5 @@
 use crate::c::combination::Combination;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::deviation_config::DeviationConfig;
 use crate::c::deviation_outcome::DeviationOutcome;
 use crate::b::gate_guard::GateGuard;
@@ -26,8 +26,6 @@ use std::cmp::Ord;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::time_probe::TimeProbe::Time;
-use crate::e::measure_error::MeasureError::Config;
 
 impl<const DIM: usize> Measure for GpuMeasurer<DIM> {
     fn deviation(&self, combo: &Combination) -> Result<DeviationOutcome, MeasureError> {

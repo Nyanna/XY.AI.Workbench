@@ -1,4 +1,4 @@
-use crate::a::advice::AdviceAdvice;
+use crate::a::advice_advice::AdviceAdvice;
 use crate::a::arena_kind::ArenaKind;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::b::byte_range::ByteRange;
@@ -41,15 +41,8 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::vec::Vec;
-use crate::a::advice::AdviceAdvice::Random;
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::b::host_source::HostSource::Pageable;
-use crate::e::device_transfer_error::DeviceTransferError::ArenaExhausted;
-use crate::e::device_transfer_error::DeviceTransferError::Backend;
-use crate::e::device_transfer_error::DeviceTransferError::GatherNoProgress;
-use crate::l::impl_device_transfer_gather::a::pack_error::PackError::Exhausted;
 use std::slice::from_raw_parts;
+use std::vec::Vec;
 
 impl DeviceTransfer {
     pub(crate) fn gather(

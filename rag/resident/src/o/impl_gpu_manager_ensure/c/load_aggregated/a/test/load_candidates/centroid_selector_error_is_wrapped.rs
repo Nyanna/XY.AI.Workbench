@@ -13,8 +13,6 @@ use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
-use crate::b::index_error::IndexError::Backend;
-use crate::d::scope::Scope::Centroid;
 
 #[test]
 fn centroid_selector_error_is_wrapped() {

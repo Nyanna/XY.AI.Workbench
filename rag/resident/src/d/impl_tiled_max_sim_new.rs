@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::device_kind::DeviceKind;
 use crate::c::max_sim_error::MaxSimError;
@@ -12,7 +12,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
-use crate::c::max_sim_error::MaxSimError::Unavailable;
 
 impl TiledMaxSim {
     pub(crate) fn new(

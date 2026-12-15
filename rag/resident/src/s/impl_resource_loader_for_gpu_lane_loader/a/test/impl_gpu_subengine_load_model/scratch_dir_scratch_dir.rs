@@ -1,11 +1,10 @@
-use std::fs;
+use std::env::temp_dir;
+use std::fs::remove_dir_all;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering;
 use std::time::SystemTime;
 use std::time::UNIX_EPOCH;
-use std::env::temp_dir;
-use std::fs::remove_dir_all;
 
 /// Fresh, not yet existing directory below the system temp dir; callers remove it.
 pub(crate) fn scratch_dirScratchDir(tag: &str) -> PathBuf {

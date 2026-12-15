@@ -12,7 +12,6 @@ use crate::d::segment_arena_error::SegmentArenaError;
 use crate::j::impl_segment_arena_stats::a::segment_stats::SegmentStats;
 use crate::a::write_span::WriteSpan;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_segment_arena_new::tests::arena_index::arenaIndex;
-use crate::e::readers::Readers::None;
 
 #[test]
 fn finish_keeps_segment_live_and_builds_handle() {

@@ -14,8 +14,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::sync::PoisonError;
-use crate::b::residency_error_residency::ResidencyErrorResidency::Backend;
-use crate::b::residency_error_residency::ResidencyErrorResidency::UnknownIndex;
 
 impl ResidencyController {
     pub(crate) fn unregister(&self, id: &IndexId) -> Result<usize, ResidencyErrorResidency> {

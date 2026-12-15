@@ -14,10 +14,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::RwLockReadGuard;
-use crate::a::access_error::AccessError::OutOfBounds;
-use crate::a::arena_kind::ArenaKind::MappedHost;
-use crate::b::backend_error_memory::BackendErrorMemory::Access;
-use crate::b::backend_error_memory::BackendErrorMemory::ArenaMismatch;
 
 impl GpuBackendGpu {
     /// Locks the mapped block and validates an access; returns the guard and the host address.

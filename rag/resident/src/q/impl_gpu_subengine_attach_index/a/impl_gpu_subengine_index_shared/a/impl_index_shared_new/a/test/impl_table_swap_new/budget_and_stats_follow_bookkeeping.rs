@@ -10,7 +10,6 @@ use crate::j::impl_segment_arena_stats::a::segment_stats::SegmentStats;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::arena_segment::arenaSegment;
 use std::default::Default;
 use std::string::ToString;
-use crate::e::readers::Readers::None;
 
 #[test]
 fn budget_and_stats_follow_bookkeeping() {

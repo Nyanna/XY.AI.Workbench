@@ -3,7 +3,6 @@ use crate::a::meta_fields::MetaFields;
 use crate::c::decode_meta::decode_meta::decode_meta;
 use crate::d::impl_source_ref_to_meta::a::encode_meta::tests::raw::raw;
 use std::result::Result::Err;
-use crate::a::meta_error::MetaError::Truncated;
 
 #[test]
 fn huge_declared_length_does_not_overflow() {

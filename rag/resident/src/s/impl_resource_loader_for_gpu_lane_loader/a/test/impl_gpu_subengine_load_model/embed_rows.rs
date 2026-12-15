@@ -34,10 +34,6 @@ use std::string::String;
 use std::string::ToString;
 use std::time::Instant;
 use std::vec::Vec;
-use crate::a::operation_kind::OperationKind::Embedding;
-use crate::d::ram_data::RamData::TokenSequences;
-use crate::f::step_output::StepOutput::Ram;
-use crate::g::chain_input::ChainInput::Data;
 
 /// Runs one Embedding step per entry of `tasks` (already prefixed texts) as one batch and
 /// returns the task outputs in order.

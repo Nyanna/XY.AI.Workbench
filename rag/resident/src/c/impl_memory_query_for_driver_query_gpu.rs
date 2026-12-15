@@ -2,12 +2,10 @@ use crate::a::driver_query_gpu::DriverQueryGpu;
 use crate::a::mem_info::MemInfo;
 use crate::b::memory_query::MemoryQuery;
 use crate::a::text_gpu::textGpu;
-use cudarc::driver::result as drv;
-use cudarc::driver::result;
+use cudarc::driver::result::mem_get_info;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
-use cudarc::driver::result::mem_get_info;
 
 impl MemoryQuery for DriverQueryGpu {
     fn query(&self) -> Result<MemInfo, String> {

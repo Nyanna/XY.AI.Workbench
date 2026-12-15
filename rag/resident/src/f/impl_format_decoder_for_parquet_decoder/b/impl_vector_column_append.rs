@@ -7,7 +7,6 @@ use std::iter::Iterator;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::c::decode_error::DecodeError::Data;
 
 impl<'a> VectorColumn<'a> {
     pub(crate) fn append(&self, row: usize, out: &mut Vec<u8>) -> Result<(), DecodeError> {

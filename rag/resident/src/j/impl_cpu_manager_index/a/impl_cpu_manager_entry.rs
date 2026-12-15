@@ -6,7 +6,6 @@ use crate::a::lock::lock;
 use std::clone::Clone;
 use std::result::Result;
 use std::sync::Arc;
-use crate::c::cpu_error::CpuError::UnknownIndex;
 
 impl CpuManager {
     pub(crate) fn entry(&self, index: &IndexId) -> Result<Arc<AttachedIndex>, CpuError> {

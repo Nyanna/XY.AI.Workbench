@@ -2,7 +2,6 @@ use crate::a::notifier_worker::NotifierWorker;
 use crate::a::lock::lock;
 use std::ops::Deref;
 use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::SeqCst;
 
 impl NotifierWorker {

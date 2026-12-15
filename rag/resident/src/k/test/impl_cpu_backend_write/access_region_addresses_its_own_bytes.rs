@@ -9,7 +9,6 @@ use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 use std::iter::Iterator;
 use std::result::Result::Err;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn access_region_addresses_its_own_bytes() {

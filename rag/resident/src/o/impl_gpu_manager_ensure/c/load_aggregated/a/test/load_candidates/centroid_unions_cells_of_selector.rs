@@ -10,7 +10,6 @@ use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::t
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::tree_index::tree_index;
 use std::default::Default;
 use std::option::Option::Some;
-use crate::d::scope::Scope::Centroid;
 
 #[test]
 fn centroid_unions_cells_of_selector() {

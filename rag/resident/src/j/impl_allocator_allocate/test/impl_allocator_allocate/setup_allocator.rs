@@ -11,10 +11,6 @@ use crate::a::device_kind::DeviceKind;
 use std::clone::Clone;
 use std::default::Default;
 use std::sync::Arc;
-use crate::a::arena_kind::ArenaKind::Staging;
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::a::device_kind::DeviceKind::CpuKind;
-use crate::a::device_kind::DeviceKind::GpuKind;
 
 pub(crate) fn setupAllocator() -> (Arc<Bookkeeping>, Allocator, Allocator) {
     let mut caps = ArenaCapacities::default();

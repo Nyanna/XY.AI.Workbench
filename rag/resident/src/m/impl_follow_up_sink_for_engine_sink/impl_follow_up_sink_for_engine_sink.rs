@@ -35,9 +35,6 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Gpu;
-use crate::a::queue_kind::QueueKind::Shared;
 
 impl<D, T, E, V, R, OE> FollowUpSink<OpMeta, EnginePayload<D, E>>
 for EngineSink<D, T, E, V, R, OE>

@@ -11,3 +11,7 @@ pub(crate) struct CalibrationStore {
     pub(crate) pool: Arc<BackgroundPool>,
     pub(crate) in_flight: Arc<Mutex<HashSet<InFlightKey>>>,
 }
+
+#[cfg(test)]
+#[path = "test/calibration_store.rs"]
+mod tests;

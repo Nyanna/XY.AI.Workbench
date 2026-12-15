@@ -13,9 +13,6 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::similarity::similarity;
 use std::option::Option::None;
 use std::string::ToString;
-use crate::a::scoring::Scoring::Cosine;
-use crate::b::scorer_choice::ScorerChoice::CrossEncoder;
-use crate::b::scorer_choice::ScorerChoice::Vector;
 
 #[test]
 fn zero_top_k_is_rejected_for_both_scorers() {

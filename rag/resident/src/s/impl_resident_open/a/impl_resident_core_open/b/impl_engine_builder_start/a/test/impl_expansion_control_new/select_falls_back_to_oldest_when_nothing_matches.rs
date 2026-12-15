@@ -8,8 +8,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::notice::notice;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::resource_kind::ResourceKind::Scorer;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn select_falls_back_to_oldest_when_nothing_matches() {

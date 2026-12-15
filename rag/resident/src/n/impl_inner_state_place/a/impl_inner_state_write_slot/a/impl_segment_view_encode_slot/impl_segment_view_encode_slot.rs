@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::c::segment_view::SegmentView;
 use crate::a::slot_class::SlotClass;
 use crate::c::slot_error::SlotError;
@@ -15,7 +15,3 @@ impl SegmentView {
         encode_slot(self.class, self.dim, self.dtype, tokens, values)
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_segment_view_encode_slot.rs"]
-mod tests;

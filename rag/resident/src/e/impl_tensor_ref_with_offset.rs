@@ -1,6 +1,6 @@
 use crate::c::access_region::AccessRegion;
-use crate::a::d_type::DTypeD;
-use crate::b::layout::LayoutLayout;
+use crate::a::d_type_d::DTypeD;
+use crate::b::layout_layout::LayoutLayout;
 use crate::d::tensor_ref::TensorRef;
 use crate::b::tensor_ref_error::TensorRefError;
 use std::iter::Iterator;
@@ -9,7 +9,6 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::tensor_ref_error::TensorRefError::ExceedsRegion;
 
 impl TensorRef {
     pub(crate) fn with_offset(

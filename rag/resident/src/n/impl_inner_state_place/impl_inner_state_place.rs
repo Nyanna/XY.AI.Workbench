@@ -29,13 +29,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::c::placement::Placement::AlreadyPresent;
-use crate::c::target_placement::TargetPlacement::Published;
-use crate::d::write_error::WriteError::NoFreeSlot;
-use crate::e::gpu_manager_error::GpuManagerError::SlotWrite;
-use crate::h::reserve::Reserve::Got;
-use crate::h::reserve::Reserve::NoRoom;
-use crate::h::reserve::Reserve::Present;
 
 impl InnerState {
     /// Places the entry in a new slot. The caller holds the placement lock.

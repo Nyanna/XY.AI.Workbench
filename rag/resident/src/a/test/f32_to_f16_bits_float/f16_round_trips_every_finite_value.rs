@@ -1,5 +1,6 @@
 use crate::a::f32_to_f16_bits_float::tests::f16_to_f32_float::f16_to_f32Float;
 use crate::a::f32_to_f16_bits_float::f32_to_f16_bitsFloat;
+
 #[test]
 fn f16_round_trips_every_finite_value() {
     for h in 0..=0xFFFFu16 {

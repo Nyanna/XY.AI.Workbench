@@ -11,11 +11,6 @@ use crate::e::resource_requirements::ResourceRequirements;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::base_resource::baseResource;
 use std::cmp::PartialOrd;
 use std::convert::From;
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::a::device_handle::DeviceHandle::CpuHandle;
-use crate::a::device_handle::DeviceHandle::GpuHandle;
-use crate::c::affinity::Affinity::Device;
-use crate::c::affinity::Affinity::Region;
 
 #[test]
 fn ordering_rules() {

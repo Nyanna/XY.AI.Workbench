@@ -8,8 +8,6 @@ use crate::c::check_file::check_file::check_file;
 use crate::e::load_header::a::impl_index_header_from_kv::impl_index_header_from_kv::tests::meta_change::metaChange;
 use crate::e::load_header::a::impl_index_header_from_kv::impl_index_header_from_kv::tests::record_change::recordChange;
 use std::option::Option::None;
-use crate::c::check_file::b::change_check::ChangeCheck::ContentCheckRequired;
-use crate::c::check_file::b::change_check::ChangeCheck::Unchanged;
 
 #[test]
 fn racy_diagnostic_names_values() {

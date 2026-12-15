@@ -5,14 +5,13 @@ use crate::a::notifier_queue::NotifierQueue;
 use crate::d::queue::Queue;
 use crossbeam::epoch::Atomic;
 use crossbeam::epoch::Owned;
-use crossbeam::epoch;
+use crossbeam::epoch::unprotected;
 use std::marker::Send;
 use std::marker::Sync;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering::Relaxed;
-use crossbeam::epoch::unprotected;
 
 impl<M, P, R, E> Queue<M, P, R, E>
 where

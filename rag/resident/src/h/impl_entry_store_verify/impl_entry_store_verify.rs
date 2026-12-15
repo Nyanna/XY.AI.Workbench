@@ -13,8 +13,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
-use crate::h::impl_entry_store_verify::a::verify_error::VerifyError::Entry;
-use crate::h::impl_entry_store_verify::a::verify_error::VerifyError::Other;
 
 impl EntryStore {
     pub(crate) fn verify(&self) -> Result<(), VerifyError> {

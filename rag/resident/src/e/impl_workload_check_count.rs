@@ -4,7 +4,6 @@ use crate::a::workload_config::WorkloadConfig;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::d::bench_error::BenchError::TooManyQueries;
 
 impl Workload {
     pub(crate) fn check_count(&self, n_queries: usize) -> Result<(), BenchError> {

@@ -1,8 +1,6 @@
 use crate::a::embedding_input::EmbeddingInput;
-use std::string::String;
-use crate::a::embedding_input::EmbeddingInput::Many;
-use crate::a::embedding_input::EmbeddingInput::One;
 use std::slice::from_ref;
+use std::string::String;
 
 impl EmbeddingInput {
     pub(crate) fn texts(&self) -> &[String] {

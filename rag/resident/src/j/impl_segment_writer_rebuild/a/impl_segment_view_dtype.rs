@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::c::segment_view::SegmentView;
 
 impl SegmentView {

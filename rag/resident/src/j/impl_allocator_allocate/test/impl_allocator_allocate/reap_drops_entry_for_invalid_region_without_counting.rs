@@ -8,7 +8,6 @@ use crate::b::free_error::FreeError;
 use crate::c::mock_event_control::MockEventControl;
 use crate::b::region_handle::RegionHandle;
 use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::setup_allocator::setupAllocator;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn reap_drops_entry_for_invalid_region_without_counting() {

@@ -8,11 +8,11 @@ use crate::c::segment_spec::SegmentSpec;
 use crate::e::slot_assignment::SlotAssignment;
 use crate::a::slot_kernel::SlotKernel;
 use crate::a::slot_states::SlotStates;
+use std::cmp::Reverse;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::option::Option;
 use std::vec::Vec;
-use std::cmp::Reverse;
 
 /// Newest valid location of the entry within `manifest`.
 pub(crate) fn find_current_location(

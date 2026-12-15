@@ -11,7 +11,6 @@ use crate::h::impl_measure_backend_new::tests::no_deviation::no_deviation;
 use std::convert::Into;
 use std::result::Result::Err;
 use std::time::Duration;
-use crate::e::measure_error::MeasureError::Capability;
 
 #[test]
 fn time_errors_map_like_deviation_errors() {

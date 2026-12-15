@@ -7,7 +7,9 @@ use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::fs::File;
 use std::fs::ReadDir;
-use std::fs;
+use std::fs::canonicalize;
+use std::fs::metadata;
+use std::fs::read_dir;
 use std::io::Read;
 use std::iter::Iterator;
 use std::ops::FnMut;
@@ -21,10 +23,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
-use crate::a::resident_error::ResidentError::Io;
-use std::fs::canonicalize;
-use std::fs::metadata;
-use std::fs::read_dir;
 
 impl<F: FnMut(SourceFile, String) -> Result<(), ResidentError>> TreeWalker<'_, F> {
     pub(crate) fn directory(

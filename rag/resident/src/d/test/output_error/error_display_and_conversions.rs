@@ -1,5 +1,5 @@
 use crate::a::access_error::AccessError;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::kernel_error::KernelError;
 use crate::c::lane_error::LaneError;
 use crate::d::output_error::OutputError;
@@ -7,16 +7,6 @@ use crate::a::pool_norm_error::PoolNormError;
 use std::convert::From;
 use std::convert::Into;
 use std::string::ToString;
-use crate::a::access_error::AccessError::Backend;
-use crate::a::kernel_error::KernelError::UnknownKernel;
-use crate::a::pool_norm_error::PoolNormError::ZeroDimension;
-use crate::c::lane_error::LaneError::NoStreamBackend;
-use crate::d::output_error::OutputError::InvalidResult;
-use crate::d::output_error::OutputError::Kernel;
-use crate::d::output_error::OutputError::Lane;
-use crate::d::output_error::OutputError::Memory;
-use crate::d::output_error::OutputError::PoolNorm;
-use crate::d::output_error::OutputError::SlotTooSmall;
 
 #[test]
 fn error_display_and_conversions() {

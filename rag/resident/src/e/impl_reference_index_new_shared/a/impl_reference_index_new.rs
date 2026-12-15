@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::b::payload_index::PayloadIndex;
 use crate::d::reference_index::ReferenceIndex;

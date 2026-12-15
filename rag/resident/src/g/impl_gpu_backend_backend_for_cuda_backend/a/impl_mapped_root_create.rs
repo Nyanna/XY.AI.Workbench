@@ -1,23 +1,19 @@
 use crate::a::mapped_root::MappedRoot;
 use crate::a::text_cuda::textCuda;
 use cudarc::driver::CudaContext;
-use cudarc::driver::result as drv;
-use cudarc::driver::result;
-use cudarc::driver::sys;
-use std::clone::Clone;
-use std::ptr::NonNull;
-use std::ptr;
-use std::result::Result::Err;
-use std::result::Result::Ok;
-use std::result::Result;
-use std::string::String;
-use std::sync::Arc;
 use cudarc::driver::result::free_host;
 use cudarc::driver::result::malloc_host;
 use cudarc::driver::sys::CU_MEMHOSTALLOC_DEVICEMAP;
 use cudarc::driver::sys::CUdeviceptr;
 use cudarc::driver::sys::cuMemHostGetDevicePointer_v2;
+use std::clone::Clone;
+use std::ptr::NonNull;
 use std::ptr::write_bytes;
+use std::result::Result::Err;
+use std::result::Result::Ok;
+use std::result::Result;
+use std::string::String;
+use std::sync::Arc;
 
 impl MappedRoot {
     pub(crate) fn create(ctx: &Arc<CudaContext>) -> Result<MappedRoot, String> {

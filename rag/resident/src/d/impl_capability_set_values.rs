@@ -10,7 +10,3 @@ impl CapabilitySet {
         self.0.get(axis)
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_capability_set_values.rs"]
-mod tests;

@@ -35,16 +35,13 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::gpu_arena_subengine::gpu_arena_subengine;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::gpu_lane_gpu_lane::gpu_laneGpuLane;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::gpu_runner::gpu_runner;
-use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_workspace_for::gpu_workspace_for;
+use crate::r::gpu_handle_factory_with_scoring::b::gpu_workspace_for::gpu_workspace_for;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::task_output::task_output;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use crate::a::arena_kind::ArenaKind::Workspace;
-use crate::d::ram_data::RamData::Floats;
-use crate::f::step_output::StepOutput::Device;
 
 #[test]
 fn embedding_outputs_stay_in_the_workspace() {

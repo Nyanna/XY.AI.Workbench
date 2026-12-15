@@ -1,7 +1,7 @@
 use crate::a::arch_level::ArchLevel;
 use crate::a::code_kind::CodeKind;
 use crate::e::cuda_backend::CudaBackend;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::driver_launcher_driver::DriverLauncherDriver;
 use crate::d::event::Event;
@@ -11,7 +11,7 @@ use crate::q::gpu_device_manager::GpuDeviceManager;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::f::gpu_launcher::GpuLauncher;
 use crate::i::gpu_shared::GpuShared;
-use crate::d::kernel::Kernel;
+use crate::d::kernel_enum::Kernel;
 use crate::a::kernel_error::KernelError;
 use crate::b::kernel_key::KernelKey;
 use crate::g::kernel_register::KernelRegister;
@@ -27,20 +27,16 @@ use crate::a::variant::Variant;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::real_gpu::real_gpu;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::smoke_kernel::smoke_kernel;
 use cudarc::driver::CudaContext;
-use cudarc::driver::result as drv;
-use cudarc::driver::result;
+use cudarc::driver::result::free_sync;
+use cudarc::driver::result::malloc_sync;
+use cudarc::driver::result::memcpy_dtoh_sync;
+use cudarc::driver::result::memset_d8_sync;
 use std::default::Default;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::vec::Vec;
-use crate::a::lane_kind::LaneKind::Query;
-use crate::a::priority::Priority::Normal;
-use cudarc::driver::result::free_sync;
-use cudarc::driver::result::malloc_sync;
-use cudarc::driver::result::memcpy_dtoh_sync;
-use cudarc::driver::result::memset_d8_sync;
 
 #[test]
 fn a_jit_compiled_kernel_runs_on_a_gpu_lane() {

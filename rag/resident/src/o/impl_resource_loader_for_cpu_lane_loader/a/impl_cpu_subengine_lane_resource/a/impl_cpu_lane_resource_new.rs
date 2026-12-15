@@ -16,7 +16,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use crate::a::lane_set_error::LaneSetError::InvalidLimit;
 
 impl<M, P> CpuLaneResource<M, P> {
     /// Takes no lanes up front. Starts no threads.

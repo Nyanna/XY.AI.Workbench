@@ -9,8 +9,6 @@ use std::option::Option;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::batch_kernel::BatchKernel::MatMul;
-use crate::a::compute_error::ComputeError::Overflow;
 
 /// Result for empty outputs and for `MatMul` with an empty inner dimension.
 pub(crate) fn trivial_result(

@@ -1,5 +1,5 @@
 use crate::a::adapter_error::AdapterError;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::e::doc_segment::DocSegment;
 use crate::b::geometry_max::GeometryMax;
 use crate::a::hit_topk::HitTopk;

@@ -2,7 +2,7 @@ use crate::f::batch_runner::BatchRunner;
 use crate::g::chain_input::ChainInput;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::e::cuda_backend::CudaBackend;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
 use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
@@ -38,13 +38,9 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::index_rig_index_rig_fn::index_rigIndexRig;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::task_output::task_output;
 use std::clone::Clone;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::option::Option::None;
 use std::result::Result::Ok;
-use crate::d::ram_data::RamData::Floats;
-use crate::f::step_output::StepOutput::Ram;
-use crate::g::chain_input::ChainInput::Data;
-use std::fs::remove_dir_all;
 
 #[test]
 fn host_rows_are_written_into_the_index_store() {

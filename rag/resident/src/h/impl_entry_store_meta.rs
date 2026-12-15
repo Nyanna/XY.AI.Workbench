@@ -7,7 +7,6 @@ use crate::c::slot_entry::SlotEntry;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
-use crate::c::slot_entry::SlotEntry::Tombstone;
 
 impl EntryStore {
     pub(crate) fn meta(&self, id: EntryId) -> Option<SharedBytes> {

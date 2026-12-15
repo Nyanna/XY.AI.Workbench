@@ -20,10 +20,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::time::Instant;
-use crate::d::write_error::WriteError::InvalidCentroid;
-use crate::d::write_error::WriteError::NoFreeSlot;
-use crate::d::write_error::WriteError::TokensExceedClass;
-use crate::d::write_error::WriteError::TokensOutOfRange;
 
 impl SegmentWriter {
     /// Reserves the next free slot; it stays invisible until committed.

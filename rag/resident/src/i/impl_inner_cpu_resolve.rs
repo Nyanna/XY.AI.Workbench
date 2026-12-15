@@ -5,7 +5,6 @@ use crate::b::region_handle::RegionHandle;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::backend_error_memory::BackendErrorMemory::StaleRegion;
 
 impl InnerCpu {
     /// Returns the handle if it denotes a live region.

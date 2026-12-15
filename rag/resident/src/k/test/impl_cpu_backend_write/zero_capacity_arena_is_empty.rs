@@ -7,7 +7,6 @@ use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::caps_cpu::capsCpu;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use crate::a::arena_kind::ArenaKind::Workspace;
 
 #[test]
 fn zero_capacity_arena_is_empty() {

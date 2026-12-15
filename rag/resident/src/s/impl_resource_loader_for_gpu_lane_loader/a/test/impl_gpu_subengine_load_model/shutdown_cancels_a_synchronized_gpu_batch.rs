@@ -40,7 +40,7 @@ use crate::a::lock::lock;
 use std::clone::Clone;
 use std::cmp::PartialOrd;
 use std::default::Default;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::mem::drop;
 use std::ops::Add;
 use std::ops::Fn;
@@ -50,14 +50,10 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::sync::Arc;
+use std::thread::yield_now;
 use std::thread;
 use std::time::Duration;
 use std::time::Instant;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Gpu;
-use crate::a::queue_kind::QueueKind::Shared;
-use std::fs::remove_dir_all;
-use std::thread::yield_now;
 
 #[test]
 fn shutdown_cancels_a_synchronized_gpu_batch() {

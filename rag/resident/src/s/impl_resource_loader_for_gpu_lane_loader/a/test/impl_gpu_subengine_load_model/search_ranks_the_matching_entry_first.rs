@@ -30,21 +30,13 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::cmp::PartialEq;
 use std::convert::Into;
 use std::default::Default;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::iter::Iterator;
 use std::mem::drop;
 use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
-use crate::a::embedding_mode::EmbeddingMode::Query;
-use crate::a::scoring::Scoring::Cosine;
-use crate::c::resident_task::ResidentTask::Embed;
-use crate::c::resident_task::ResidentTask::Search;
-use crate::d::ram_data::RamData::Floats;
-use crate::d::ram_data::RamData::HitList;
-use crate::f::step_output::StepOutput::Ram;
-use std::fs::remove_dir_all;
 
 #[test]
 fn search_ranks_the_matching_entry_first() {

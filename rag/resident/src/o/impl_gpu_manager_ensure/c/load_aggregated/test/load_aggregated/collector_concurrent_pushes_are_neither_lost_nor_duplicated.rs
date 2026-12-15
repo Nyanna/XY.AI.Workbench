@@ -5,9 +5,8 @@ use crate::d::scope::Scope;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::load_aggregated::tests::request_load::requestLoad;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::load_aggregated::tests::set_load::setLoad;
 use std::iter::Iterator;
-use std::vec::Vec;
-use crate::d::scope::Scope::Set;
 use std::thread::scope;
+use std::vec::Vec;
 
 #[test]
 fn collector_concurrent_pushes_are_neither_lost_nor_duplicated() {

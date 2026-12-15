@@ -11,7 +11,6 @@ use crate::f::impl_gap_guard_write_in_place::tests::mock_region::mock_region;
 use std::mem::drop;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use crate::a::kernel_mode::KernelMode::Batch;
 
 #[test]
 fn write_in_place_effects_and_errors() {

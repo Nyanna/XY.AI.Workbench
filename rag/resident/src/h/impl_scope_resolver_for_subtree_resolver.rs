@@ -15,7 +15,6 @@ use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::c::resolve_error::ResolveError::IndexUnavailable;
 
 impl ScopeResolver for SubtreeResolver {
     fn access_method(&self) -> AccessMethod {

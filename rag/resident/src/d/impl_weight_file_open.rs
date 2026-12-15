@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::layout_error::LayoutError;
 use crate::a::raw_entry::RawEntry;
 use crate::b::raw_header::RawHeader;
@@ -6,11 +6,13 @@ use crate::c::weight_error::WeightError;
 use crate::c::weight_file::WeightFile;
 use crate::b::weight_info::WeightInfo;
 use memmap2::Mmap;
+use serde_json::from_slice;
 use std::clone::Clone;
 use std::cmp::Ord;
 use std::convert::Into;
 use std::convert::TryFrom;
 use std::fs::File;
+use std::io::Error;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::path::Path;
@@ -20,11 +22,6 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::c::weight_error::WeightError::Dtype;
-use crate::c::weight_error::WeightError::InvalidFormat;
-use crate::c::weight_error::WeightError::Io;
-use serde_json::from_slice;
-use std::io::Error;
 
 impl WeightFile {
     /// Opens read-only, maps the whole file and validates the header. No tensor data is copied.

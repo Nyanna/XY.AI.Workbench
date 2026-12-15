@@ -9,7 +9,7 @@ use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::ca
 use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::gpu_policy::gpuPolicy;
 use crate::c::int8_dp4a::int8_dp4a;
 use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::policy::policy;
-use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::scorer::scorerScorer;
+use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::scorer_scorer::scorerScorer;
 use crate::c::scoring_fn::scoring;
 
 #[test]

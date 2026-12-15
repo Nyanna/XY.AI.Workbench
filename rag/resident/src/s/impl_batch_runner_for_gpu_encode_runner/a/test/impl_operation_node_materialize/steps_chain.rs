@@ -8,9 +8,8 @@ use std::iter::Iterator;
 use std::string::String;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
-use std::vec::Vec;
 use std::sync::atomic::Ordering::SeqCst;
+use std::vec::Vec;
 
 pub(crate) fn stepsChain(
     count: usize,

@@ -9,7 +9,7 @@ use crate::b::index_header::IndexHeader;
 use crate::a::index_id::IndexId;
 use crate::g::index_residency::IndexResidency;
 use crate::e::index_slot::IndexSlot;
-use crate::a::open_options::OpenOptionsOpen;
+use crate::a::open_options_open::OpenOptionsOpen;
 use crate::a::lock::lock;
 use std::clone::Clone;
 use std::default::Default;
@@ -19,7 +19,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use crate::c::cpu_error::CpuError::AlreadyAttached;
 
 impl CpuManager {
     /// Builds the slot, the lazy index and the residency. Opens and loads nothing.

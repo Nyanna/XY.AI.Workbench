@@ -5,7 +5,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::shape_error::ShapeError::ZeroDim;
 
 impl QueryBatch {
     pub(crate) fn new(dim: u32) -> Result<QueryBatch, ShapeError> {

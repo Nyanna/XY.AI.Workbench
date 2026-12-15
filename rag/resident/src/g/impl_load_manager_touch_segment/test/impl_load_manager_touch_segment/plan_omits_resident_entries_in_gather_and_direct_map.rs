@@ -7,7 +7,6 @@ use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::
 use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::manager_with::manager_with;
 use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::set_load_strategy::setLoadStrategy;
 use std::clone::Clone;
-use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode::Ok;
 
 #[test]
 fn plan_omits_resident_entries_in_gather_and_direct_map() {

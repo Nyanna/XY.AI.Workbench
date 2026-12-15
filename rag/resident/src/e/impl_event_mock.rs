@@ -7,8 +7,6 @@ use std::clone::Clone;
 use std::sync::Arc;
 use std::sync::Condvar;
 use std::sync::Mutex;
-use crate::a::mock_status::MockStatus::Pending;
-use crate::c::inner_device::InnerDevice::Mock;
 
 impl Event {
     pub(crate) fn mock() -> (Event, MockEventControl) {

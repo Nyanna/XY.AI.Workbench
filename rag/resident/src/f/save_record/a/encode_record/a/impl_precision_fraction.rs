@@ -7,3 +7,7 @@ impl Precision {
         f64::from(self.0) / f64::from(u8::MAX)
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_precision_fraction.rs"]
+mod tests;

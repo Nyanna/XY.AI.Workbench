@@ -7,7 +7,6 @@ use std::convert::Into;
 use std::marker::Send;
 use std::marker::Sync;
 use std::string::String;
-use crate::p::subengine_spec::SubengineSpec::Factory;
 
 impl<D, T, E, V, R, OE> EngineBuilder<D, T, E, V, R, OE>
 where

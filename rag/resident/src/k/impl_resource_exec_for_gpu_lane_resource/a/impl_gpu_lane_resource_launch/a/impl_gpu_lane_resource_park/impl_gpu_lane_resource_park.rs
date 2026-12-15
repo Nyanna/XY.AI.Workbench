@@ -25,12 +25,9 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
 use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::Relaxed;
 use std::time::Instant;
 use std::vec::Vec;
-use crate::c::lane_error::LaneError::NoStreamBackend;
-use crate::c::lane_error::LaneError::Record;
-use std::sync::atomic::Ordering::Relaxed;
 
 impl<M, P> GpuLaneResource<M, P>
 where

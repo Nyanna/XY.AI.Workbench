@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_kind::DeviceKind;
 use crate::e::precision_capabilities::precision_capabilities::tests::kinds::KINDS;
 use crate::c::has_scoring_kernel::has_scoring_kernel;

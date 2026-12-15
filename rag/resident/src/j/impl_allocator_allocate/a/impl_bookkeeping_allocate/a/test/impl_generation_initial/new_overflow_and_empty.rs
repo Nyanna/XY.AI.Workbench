@@ -3,7 +3,6 @@ use crate::a::generation::Generation;
 use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
 use std::result::Result::Err;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn new_overflow_and_empty() {

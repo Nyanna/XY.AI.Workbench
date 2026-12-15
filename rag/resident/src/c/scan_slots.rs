@@ -11,11 +11,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::shape_source::ShapeSource::Query;
-use crate::a::shape_source::ShapeSource::Slot;
-use crate::b::cpu_compute_error::CpuComputeError::InvalidDim;
-use crate::b::cpu_compute_error::CpuComputeError::RangeOutOfBounds;
-use crate::b::cpu_compute_error::CpuComputeError::Shape;
 
 pub(crate) fn scan_slots(
     queries: &[&[f32]],

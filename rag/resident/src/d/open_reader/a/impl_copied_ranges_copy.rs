@@ -11,7 +11,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
 use tokio_util::bytes::Bytes;
-use crate::c::decode_error::DecodeError::Data;
 
 impl CopiedRanges {
     pub(crate) fn copy(bytes: &[u8], mut ranges: Vec<Range<u64>>) -> Result<CopiedRanges, DecodeError> {

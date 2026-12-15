@@ -1,0 +1,28 @@
+use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::fixture_subengine_struct::FixtureSubengine;
+use crate::g::iteration_outcome::IterationOutcome;
+use crate::d::queue::Queue;
+use crate::a::resource_kind::ResourceKind;
+use crate::d::impl_ticket_wait::a::state_queue::StateQueue;
+use crate::g::subengine_loop::SubengineLoop;
+use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::test_handle::TestHandle;
+use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::test_meta_subengine::TestMetaSubengine;
+use crate::c::ticket::Ticket;
+use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::allow_flag::allow_flag;
+use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::build_subengine::buildSubengine;
+use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::meta_subengine_fn::metaSubengine;
+use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::warm_fn::warm;
+use std::time::Instant;
+
+#[test]
+fn unresolved_and_unavailable_entries_stay_pending() {
+    let f = buildSubengine(100, false, false, allow_flag());
+    let now = Instant::now();
+    warm(&f, now);
+    let unresolved = f.own.push(metaSubengine(Tokenizer), 1);
+    let ghost = f.own.push(metaSubengine(Index), 2);
+    let out = f.engine.run_iteration(now);
+    assert_eq!(out.claimed, 0);
+    assert_eq!(out.inits_started, 0);
+    assert_eq!(unresolved.state(), StateQueue::Pending);
+    assert_eq!(ghost.state(), StateQueue::Pending);
+}

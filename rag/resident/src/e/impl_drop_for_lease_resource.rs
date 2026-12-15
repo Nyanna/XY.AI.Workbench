@@ -1,5 +1,5 @@
 use crate::d::lease_resource::LeaseResource;
-use crate::c::resource::Resource;
+use crate::c::resource_struct::Resource;
 use std::ops::Drop;
 use std::option::Option::None;
 use std::option::Option::Some;

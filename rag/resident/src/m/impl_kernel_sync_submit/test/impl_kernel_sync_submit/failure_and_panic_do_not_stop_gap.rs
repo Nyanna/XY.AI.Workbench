@@ -15,7 +15,6 @@ use std::convert::Into;
 use std::result::Result::Err;
 use std::sync::Arc;
 use std::vec::Vec;
-use crate::a::change_error::ChangeError::Failed;
 
 #[test]
 fn failure_and_panic_do_not_stop_gap() {

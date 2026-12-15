@@ -1,5 +1,5 @@
 use crate::a::addr::Addr;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::b::write_kernel_args::WriteKernelArgs;
 use crate::g::impl_write_kernel_launcher_for_driver_write_launcher::a::write_kernel_params::write_kernel_params;
 use std::convert::TryInto;

@@ -7,8 +7,6 @@ use crate::a::device_kind::DeviceKind;
 use crate::b::region_handle::RegionHandle;
 use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::setup_allocator::setupAllocator;
 use std::result::Result::Err;
-use crate::a::arena_kind::ArenaKind::Workspace;
-use crate::a::device_kind::DeviceKind::GpuKind;
 
 #[test]
 fn allocate_arena_not_created() {

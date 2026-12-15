@@ -49,3 +49,7 @@ impl TransformerModel {
         Ok(out)
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_transformer_model_encode.rs"]
+mod tests;

@@ -7,8 +7,6 @@ use crate::b::region_handle::RegionHandle;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::region_error::RegionError::OutOfBounds;
-use crate::b::region_error::RegionError::Overflow;
 
 impl RegionHandle {
     /// Like `new`, additionally validated against the arena.

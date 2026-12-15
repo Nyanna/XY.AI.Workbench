@@ -1,7 +1,6 @@
 use crate::a::slot_kernel::SlotKernel;
 use crate::a::slot_states::SlotStates;
 use std::ops::Index;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::Acquire;
 
 impl SlotStates {

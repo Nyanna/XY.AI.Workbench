@@ -7,7 +7,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::SeqCst;
 
 impl ResourceLoader<u32> for CountingLoader {

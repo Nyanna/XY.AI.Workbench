@@ -8,8 +8,8 @@ use crate::h::impl_measure_for_cpu_measurer::a::impl_cpu_measurer_scan::impl_cpu
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::vec::Vec;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn parallel_callers_are_serializedCpu() {

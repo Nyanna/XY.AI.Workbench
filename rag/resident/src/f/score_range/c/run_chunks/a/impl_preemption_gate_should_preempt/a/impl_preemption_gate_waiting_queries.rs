@@ -1,5 +1,4 @@
 use crate::a::preemption_gate::PreemptionGate;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::SeqCst;
 
 impl PreemptionGate {

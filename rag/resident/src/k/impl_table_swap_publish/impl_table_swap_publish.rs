@@ -17,9 +17,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use crate::c::table_swap_error::TableSwapError::Allocation;
-use crate::c::table_swap_error::TableSwapError::StaleMapping;
-use crate::c::table_swap_error::TableSwapError::Write;
 
 impl TableSwap {
     /// Publishes `table`; returns the new published epoch. The table content is

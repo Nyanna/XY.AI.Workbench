@@ -5,8 +5,8 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::vec::Vec;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn concurrent_notifications_are_not_lost() {

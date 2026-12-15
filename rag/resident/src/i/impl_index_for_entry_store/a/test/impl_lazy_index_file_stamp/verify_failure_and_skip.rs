@@ -2,7 +2,7 @@ use crate::a::access_kind::AccessKind;
 use crate::d::lazy_index_file::LazyIndexFile;
 use crate::i::impl_index_for_entry_store::a::impl_lazy_index_file_stamp::tests::mock_index_open::MockIndexOpen;
 use crate::a::open_error::OpenError;
-use crate::a::open_options::OpenOptionsOpen;
+use crate::a::open_options_open::OpenOptionsOpen;
 use crate::i::impl_index_for_entry_store::a::impl_lazy_index_file_stamp::tests::open_index::openIndex;
 use std::convert::Into;
 use std::default::Default;

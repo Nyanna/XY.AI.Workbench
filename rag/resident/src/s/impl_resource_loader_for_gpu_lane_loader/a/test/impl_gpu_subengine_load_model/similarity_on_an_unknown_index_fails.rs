@@ -6,10 +6,8 @@ use crate::p::resident_core::resident_core::ResidentCore;
 use crate::a::resident_error::ResidentError;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::core_config::core_config;
 use std::default::Default;
-use std::fs;
-use std::result::Result::Err;
-use crate::a::device_selection::DeviceSelection::CpuOnly;
 use std::fs::remove_dir_all;
+use std::result::Result::Err;
 
 #[test]
 fn similarity_on_an_unknown_index_fails() {

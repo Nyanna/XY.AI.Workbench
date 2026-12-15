@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::e::impl_model_descriptor_e5_small_repo_default::a::e5_small_repo_dir::E5_SMALL_REPO_DIR;
 use crate::c::model_descriptor::ModelDescriptor;
 use std::path::Path;

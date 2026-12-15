@@ -3,10 +3,6 @@ use crate::b::hit_result::HitResult;
 use crate::c::task_result::TaskResult;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
-use crate::c::task_result::TaskResult::Embeddings;
-use crate::c::task_result::TaskResult::EntryRefs;
-use crate::c::task_result::TaskResult::Hits;
-use crate::c::task_result::TaskResult::Scores;
 
 impl PartialEq for TaskResult {
     fn eq(&self, other: &Self) -> bool {

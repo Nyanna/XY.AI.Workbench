@@ -5,15 +5,6 @@ use std::clone::Clone;
 use std::convert::From;
 use std::convert::Into;
 use std::string::ToString;
-use crate::d::bench_error::BenchError::TooManyQueries;
-use crate::d::gpu_kernel_error::GpuKernelError::InvalidParams;
-use crate::e::measure_error::MeasureError::Bench;
-use crate::e::measure_error::MeasureError::Capability;
-use crate::e::measure_error::MeasureError::Compute;
-use crate::e::measure_error::MeasureError::Config;
-use crate::e::measure_error::MeasureError::Gpu;
-use crate::e::measure_error::MeasureError::NoSamples;
-use crate::e::measure_error::MeasureError::Rig;
 
 #[test]
 fn errors_convert_and_display() {

@@ -6,7 +6,6 @@ use std::ops::Range;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::c::slot_error::SlotError::SlotOutOfRange;
 
 impl SegmentView {
     /// Byte range of a slot relative to the region start.

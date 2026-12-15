@@ -8,8 +8,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
-use crate::b::manifest_error::ManifestError::StaleGeneration;
 use std::sync::atomic::Ordering::Relaxed;
 
 impl ManifestStore {

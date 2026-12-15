@@ -4,14 +4,6 @@ use crate::a::lane_set_error::LaneSetError;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::b::subengine_error::SubengineError;
 use std::string::ToString;
-use crate::a::budget_error::BudgetError::DoesNotFit;
-use crate::a::lane_set_error::LaneSetError::NoLanes;
-use crate::b::lifecycle_error::LifecycleError::Failed;
-use crate::b::subengine_error::SubengineError::NotActive;
-use crate::f::gpu_error::GpuError::Budget;
-use crate::f::gpu_error::GpuError::LaneSet;
-use crate::f::gpu_error::GpuError::Lifecycle;
-use crate::f::gpu_error::GpuError::Subengine;
 
 #[test]
 fn wrapped_errors_keep_the_text_of_their_cause() {

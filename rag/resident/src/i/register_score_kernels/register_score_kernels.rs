@@ -1,5 +1,5 @@
 use crate::a::arch_level::ArchLevel;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::i::register_score_kernels::a::entry_score_dot::ENTRY_SCORE_DOT;
 use crate::i::register_score_kernels::a::entry_score_negl2::ENTRY_SCORE_NEGL2;
 use crate::a::kernel_score_dot::KERNEL_SCORE_DOT;

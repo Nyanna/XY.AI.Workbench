@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use std::cmp::Ord;
 use std::iter::Iterator;
 use std::ops::IndexMut;

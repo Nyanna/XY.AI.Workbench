@@ -13,13 +13,13 @@ use std::clone::Clone;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::mem::drop;
+use std::mem::take;
 use std::ops::DerefMut;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-use std::mem::take;
 
 impl IndexSync {
     /// Reads back every announced write whose segment is mapped, writes it into the index store

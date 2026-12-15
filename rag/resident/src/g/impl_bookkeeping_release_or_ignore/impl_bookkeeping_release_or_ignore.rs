@@ -7,8 +7,6 @@ use crate::g::impl_bookkeeping_release_or_ignore::a::release_outcome::ReleaseOut
 use log::debug;
 use log::warn;
 use std::option::Option::Some;
-use crate::g::impl_bookkeeping_release_or_ignore::a::release_outcome::ReleaseOutcome::IgnoredStale;
-use crate::g::impl_bookkeeping_release_or_ignore::a::release_outcome::ReleaseOutcome::Released;
 
 impl Bookkeeping {
     pub(crate) fn release_or_ignore(&self, region: &RegionHandle) -> ReleaseOutcome {

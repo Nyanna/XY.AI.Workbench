@@ -14,8 +14,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::d::segment_arena_error::SegmentArenaError::Exhausted;
-use crate::d::segment_arena_error::SegmentArenaError::ZeroLength;
 
 impl<A: Borrow<Allocator>> SegmentArena<A> {
     pub(crate) fn allocate(&self, len: u64) -> Result<Segment, SegmentArenaError> {

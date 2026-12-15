@@ -5,8 +5,6 @@ use crate::b::region_handle::RegionHandle;
 use std::cmp::PartialOrd;
 use std::collections::HashMap;
 use std::ops::Index;
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn key_and_ordering() {

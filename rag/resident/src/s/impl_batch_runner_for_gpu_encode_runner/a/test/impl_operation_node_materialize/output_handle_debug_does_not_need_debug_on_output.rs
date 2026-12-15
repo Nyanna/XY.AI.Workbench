@@ -6,7 +6,6 @@ use crate::a::task_id::TaskId;
 use crate::a::task_params::TaskParams;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::test_op_operation::TestOpOperation;
 use std::default::Default;
-use crate::a::resource_kind::ResourceKind::Encoder;
 
 #[test]
 fn output_handle_debug_does_not_need_debug_on_output() {

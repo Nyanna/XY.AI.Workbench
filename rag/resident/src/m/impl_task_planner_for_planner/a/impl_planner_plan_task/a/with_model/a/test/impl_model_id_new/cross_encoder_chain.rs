@@ -1,5 +1,5 @@
 use crate::c::capability_set::CapabilitySet;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::embedding_mode::EmbeddingMode;
 use crate::a::execution_environment::ExecutionEnvironment;
 use crate::b::expand_error_expander::ExpandErrorExpander;
@@ -27,7 +27,6 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::b::scorer_choice::ScorerChoice::CrossEncoder;
 
 #[test]
 fn cross_encoder_chain() {

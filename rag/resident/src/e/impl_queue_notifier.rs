@@ -4,8 +4,6 @@ use crate::a::notifier_queue::NotifierQueue;
 use crate::d::queue::Queue;
 use std::marker::Send;
 use std::marker::Sync;
-use crate::a::channel::Channel::Available;
-use crate::a::channel::Channel::Completed;
 
 impl<M, P, R, E> Queue<M, P, R, E>
 where

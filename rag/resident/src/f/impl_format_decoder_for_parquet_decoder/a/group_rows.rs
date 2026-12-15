@@ -4,7 +4,6 @@ use std::convert::TryFrom;
 use std::iter::Iterator;
 use std::result::Result;
 use std::vec::Vec;
-use crate::c::decode_error::DecodeError::Data;
 
 pub(crate) fn group_rows(meta: &ParquetMetaData) -> Result<Vec<u64>, DecodeError> {
     meta.row_groups()

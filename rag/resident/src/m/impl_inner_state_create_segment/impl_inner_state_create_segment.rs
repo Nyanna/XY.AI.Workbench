@@ -14,8 +14,6 @@ use log::warn;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::e::gpu_manager_error::GpuManagerError::Arena;
-use crate::e::readers::Readers::None;
 
 impl InnerState {
     /// Allocates a segment and registers it as unpublished. Nothing stays behind on failure.

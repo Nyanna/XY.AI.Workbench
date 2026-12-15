@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::b::fp16_first_policy::Fp16FirstPolicy;
 use crate::a::resource_kind::ResourceKind;
 use std::collections::HashMap;

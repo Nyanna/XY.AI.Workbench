@@ -1,6 +1,5 @@
 use crate::a::ring::Ring;
 use crate::b::ring_rx::RingRx;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::Acquire;
 use std::sync::atomic::Ordering::Relaxed;
 

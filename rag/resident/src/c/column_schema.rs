@@ -9,6 +9,7 @@ use crate::a::col_vector::COL_VECTOR;
 use crate::b::format_error::FormatError;
 use crate::a::key_dimension::KEY_DIMENSION;
 use crate::a::mismatch::Mismatch;
+use arrow::datatypes::DataType::Float16;
 use arrow::datatypes::DataType;
 use arrow::datatypes::Field;
 use arrow::datatypes::Schema;
@@ -17,8 +18,6 @@ use std::convert::TryFrom;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use arrow::datatypes::DataType::Float16;
-use crate::b::format_error::FormatError::SchemaIncompatible;
 
 pub(crate) fn column_schema(dimension: usize) -> Result<Schema, FormatError> {
     let size = i32::try_from(dimension)

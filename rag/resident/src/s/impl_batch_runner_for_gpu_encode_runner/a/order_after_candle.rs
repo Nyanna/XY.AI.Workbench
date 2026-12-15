@@ -1,10 +1,10 @@
-use crate::b::cuda_stream::CudaStreamCuda;
+use crate::b::cuda_stream_cuda::CudaStreamCuda;
 use crate::e::lane::Lane;
 use crate::b::stream_backend::StreamBackend;
 use crate::a::stream_owner_cuda::StreamOwnerCuda;
+use candle_core::Device::Cuda;
 use candle_core::Device;
-use cudarc::driver::result as drv;
-use cudarc::driver::result;
+use cudarc::driver::result::stream::wait_event;
 use cudarc::driver::sys::CUevent_wait_flags_enum as CUevent_wait_flags;
 use cudarc::driver::sys;
 use std::option::Option::None;
@@ -12,8 +12,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
-use candle_core::Device::Cuda;
-use cudarc::driver::result::stream::wait_event;
 
 /// Work enqueued on `lane` after this call waits for all work enqueued so far on the Candle
 /// stream of `device`. Candle runs on its own stream in the same primary context.

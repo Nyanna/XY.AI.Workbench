@@ -16,11 +16,8 @@ use std::mem::drop;
 use std::ops::FnOnce;
 use std::option::Option::Some;
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
-use tracing::debug;
-use crate::a::flight_role::FlightRole::Joiner;
-use crate::a::flight_role::FlightRole::Starter;
 use std::sync::atomic::Ordering::Relaxed;
+use tracing::debug;
 
 impl<K: Eq + Hash + Clone + Debug, V, E> SingleFlight<K, V, E> {
     /// Joins the running flight for `key`, or registers a new one and calls `start` once.

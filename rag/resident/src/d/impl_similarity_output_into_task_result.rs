@@ -3,7 +3,6 @@ use crate::c::similarity_output::SimilarityOutput;
 use crate::c::task_result::TaskResult;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
-use crate::c::task_result::TaskResult::Hits;
 
 impl SimilarityOutput {
     pub(crate) fn into_task_result(self) -> TaskResult {

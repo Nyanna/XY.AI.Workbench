@@ -4,7 +4,6 @@ use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::transformer_error::TransformerError;
 use crate::b::transformer_model::TransformerModel;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_descriptor::e5_descriptor;
-use crate::a::device_kind::DeviceKind::CpuKind;
 
 #[test]
 fn invalid_batches_are_rejected() {

@@ -6,6 +6,7 @@ use crate::c::build_projection::build_projection::buildProjection;
 use crate::b::load_error_projection::load_errorProjection;
 use serde_json::Map;
 use serde_json::Value;
+use serde_json::from_slice;
 use std::cmp::PartialEq;
 use std::convert::TryFrom;
 use std::iter::Iterator;
@@ -18,7 +19,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
-use serde_json::from_slice;
 
 impl Projection {
     pub(crate) fn from_bytes(

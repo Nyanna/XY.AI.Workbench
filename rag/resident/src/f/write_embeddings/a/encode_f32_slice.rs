@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::d::output_error::OutputError;
 use crate::a::f32_to_bf16_bits_float::f32_to_bf16_bitsFloat;
 use crate::a::f32_to_f16_bits_float::f32_to_f16_bitsFloat;
@@ -7,7 +7,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::d::output_error::OutputError::Incompatible;
 
 /// Little-endian bytes of `vectors` in `dtype`.
 pub(crate) fn encode_f32_slice(vectors: &[f32], dtype: DTypeD) -> Result<Vec<u8>, OutputError> {

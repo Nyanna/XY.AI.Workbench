@@ -7,7 +7,6 @@ use crate::b::region_handle::RegionHandle;
 use log::warn;
 use std::option::Option::Some;
 use std::result::Result::Err;
-use crate::a::arena_kind::ArenaKind::Workspace;
 
 impl GpuWorkspace {
     /// Returns a region whose device work has completed to the workspace.

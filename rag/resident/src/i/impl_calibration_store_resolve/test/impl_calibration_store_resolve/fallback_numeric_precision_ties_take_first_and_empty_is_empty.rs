@@ -1,0 +1,13 @@
+use crate::c::capability_set::CapabilitySet;
+use crate::c::combination::Combination;
+use crate::a::name::Name;
+use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::comb::comb;
+use crate::i::impl_calibration_store_resolve::a::most_precise_combination::most_precise_combination;
+use crate::c::scoring_fn::scoring;
+
+#[test]
+fn fallback_numeric_precision_ties_take_first_and_empty_is_empty() {
+    let c = CapabilitySet::new().with(scoring(), "2").with(scoring(), "1");
+    assert_eq!(most_precise_combination(& c), comb(& [("scoring", "1")]));
+    assert_eq!(most_precise_combination(& CapabilitySet::new()), comb(& []));
+}

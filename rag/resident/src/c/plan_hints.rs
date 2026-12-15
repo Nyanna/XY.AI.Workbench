@@ -9,8 +9,6 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
 use std::vec::Vec;
-use crate::b::hint_plan::HintPlan::Dense;
-use crate::b::hint_plan::HintPlan::Scattered;
 
 pub(crate) fn plan_hints(ranges: &[Option<Span>]) -> HintPlan {
     let mut distinct: Vec<Span> = Vec::new();

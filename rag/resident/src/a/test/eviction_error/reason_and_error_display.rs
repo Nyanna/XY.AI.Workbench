@@ -1,9 +1,8 @@
 use crate::a::evict_reason::EvictReason;
 use crate::a::eviction_error::EvictionError;
 use std::boxed::Box;
-use std::string::ToString;
-use crate::a::eviction_error::EvictionError::Exhausted;
 use std::error::Error;
+use std::string::ToString;
 
 #[test]
 fn reason_and_error_display() {

@@ -35,7 +35,7 @@ use crate::o::subengine_factory::SubengineFactory;
 use crate::j::subengine_handle::SubengineHandle;
 use crate::b::subengine_notifier::SubengineNotifier;
 use crate::p::subengine_spec::SubengineSpec;
-use crate::a::wake::WakeWake;
+use crate::a::wake_wake::WakeWake;
 use crate::i::worker_loop::WorkerLoop;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::build_worker_loop::build_worker_loop;
 use std::clone::Clone;
@@ -60,13 +60,6 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::OnceLock;
 use std::vec::Vec;
-use crate::a::device_kind::DeviceKind::GpuKind;
-use crate::b::engine_error::EngineError::Config;
-use crate::b::engine_error::EngineError::DuplicateIndex;
-use crate::b::engine_error::EngineError::Pool;
-use crate::p::subengine_spec::SubengineSpec::Factory;
-use crate::p::subengine_spec::SubengineSpec::Ready;
-use crate::p::subengine_spec::SubengineSpec::ReadyHandle;
 
 impl<D, T, E, V, R, OE> EngineBuilder<D, T, E, V, R, OE>
 where

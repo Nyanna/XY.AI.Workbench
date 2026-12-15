@@ -4,8 +4,6 @@ use crate::a::compute_error::ComputeError;
 use crate::a::cpu_batch_compute::CpuBatchCompute;
 use crate::a::float_batch::FloatBatch;
 use crate::g::create_default::a::impl_gpu_batch_compute_new::impl_gpu_batch_compute_new::tests::fb_::fb;
-use crate::a::batch_kernel::BatchKernel::Add;
-use crate::a::batch_kernel::BatchKernel::Mul;
 
 #[test]
 fn cpu_add_and_mul() {

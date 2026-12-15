@@ -4,7 +4,7 @@ use crate::b::item::Item;
 use crate::c::node_queue::NodeQueue;
 use crate::a::pending_queue::PENDINGQueue;
 use crate::d::queue::Queue;
-use crossbeam::epoch;
+use crossbeam::epoch::pin;
 use std::clone::Clone;
 use std::marker::Send;
 use std::marker::Sync;
@@ -14,7 +14,6 @@ use std::option::Option::Some;
 use std::option::Option;
 use std::sync::atomic::Ordering::Acquire;
 use std::sync::atomic::Ordering::SeqCst;
-use crossbeam::epoch::pin;
 
 impl<M, P, R, E> Queue<M, P, R, E>
 where

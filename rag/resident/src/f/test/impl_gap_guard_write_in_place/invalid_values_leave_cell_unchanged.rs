@@ -3,14 +3,12 @@ use crate::c::doorbell_error::DoorbellError;
 use crate::c::gap::Gap;
 use crate::d::gap_guard::GapGuard;
 use crate::a::kernel_mode::KernelMode;
-use crate::a::level::LevelLevel;
+use crate::a::level_level::LevelLevel;
 use crate::b::mutation_error::MutationError;
 use crate::b::ptr_cell::PtrCell;
 use crate::f::impl_gap_guard_write_in_place::tests::doorbell_with_gap::doorbell_with_gap;
 use std::mem::drop;
 use std::result::Result::Err;
-use crate::a::kernel_mode::KernelMode::Persistent;
-use crate::a::level::LevelLevel::Segment;
 
 #[test]
 fn invalid_values_leave_cell_unchanged() {

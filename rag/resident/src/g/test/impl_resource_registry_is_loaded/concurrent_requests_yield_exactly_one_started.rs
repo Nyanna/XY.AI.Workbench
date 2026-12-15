@@ -9,14 +9,10 @@ use std::clone::Clone;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread;
-use std::time::Instant;
-use std::vec::Vec;
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::e::init_request::InitRequest::Loading;
-use crate::e::init_request::InitRequest::Started;
 use std::sync::Barrier;
 use std::thread::spawn;
+use std::time::Instant;
+use std::vec::Vec;
 
 #[test]
 fn concurrent_requests_yield_exactly_one_started() {

@@ -10,9 +10,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::embedding_mode::EmbeddingMode::Query;
-use crate::a::resident_error::ResidentError::Task;
-use crate::c::task_result::TaskResult::Embeddings;
 
 impl ResidentCore {
     pub(crate) fn embed_query(&self, query_text: &str) -> Result<Vec<f32>, ResidentError> {

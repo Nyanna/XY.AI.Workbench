@@ -10,7 +10,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result;
 use std::sync::Arc;
-use crate::a::index_op_error::IndexOpError::ArenaExhausted;
 
 impl IndexOperations {
     pub(crate) fn attempt<R>(

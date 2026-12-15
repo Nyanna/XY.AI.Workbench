@@ -5,7 +5,6 @@ use std::cmp::PartialEq;
 use std::convert::Into;
 use std::result::Result::Err;
 use std::result::Result;
-use crate::a::adapter_error::AdapterError::Mismatch;
 
 impl LibTensor {
     pub(crate) fn write_from(&self, src: &LibTensor) -> Result<(), AdapterError> {

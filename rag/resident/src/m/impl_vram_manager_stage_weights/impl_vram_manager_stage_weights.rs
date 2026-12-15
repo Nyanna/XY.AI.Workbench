@@ -28,10 +28,6 @@ use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
 use std::vec::Vec;
-use crate::b::allocator_error::AllocatorError::AllocationFailed;
-use crate::c::weight_error::WeightError::CapacityExceeded;
-use crate::f::gpu_error::GpuError::Backend;
-use crate::f::gpu_error::GpuError::Memory;
 
 impl VramManager {
     /// Copies the selected tensors of a mapped safetensors file into the Weights arena.

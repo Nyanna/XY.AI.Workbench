@@ -1,12 +1,11 @@
 use crate::g::address_map::AddressMap;
 use crate::i::eviction::Eviction;
-use crate::tests::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::fx_eviction::FxEviction;
 use crate::b::map_error::MapError;
 use crate::h::mapping_store::MappingStore;
 use crate::a::segment_id::SegmentId;
 use crate::a::tier_eviction::TierEviction;
 use crate::c::track_spec::TrackSpec;
-use crate::a::tier_eviction::TierEviction::Ram;
 
 #[test]
 fn publish_map_stops_when_segment_already_gone() {

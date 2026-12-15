@@ -6,7 +6,6 @@ use crate::a::segment_id::SegmentId;
 use crate::f::compare_scorers::a::compare_hits::compare_hits;
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::hit_reference::hitReference;
 use std::ops::Index;
-use crate::b::deviation_kind::DeviationKind::ValueMismatch;
 
 #[test]
 fn value_mismatch() {

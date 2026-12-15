@@ -6,7 +6,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use crate::a::planner_config_error::PlannerConfigError::UnknownDefaultModel;
 
 impl<D, T, E, V> PlannerBuilder<D, T, E, V> {
     pub(crate) fn default_model(mut self, model_id: &str) -> Result<Self, PlannerConfigError> {

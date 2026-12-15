@@ -9,3 +9,7 @@ impl MappingStore {
         self.read().successor()
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_mapping_store_next.rs"]
+mod tests;

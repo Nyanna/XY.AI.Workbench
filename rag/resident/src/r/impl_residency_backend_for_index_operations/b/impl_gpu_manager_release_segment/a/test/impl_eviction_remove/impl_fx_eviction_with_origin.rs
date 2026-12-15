@@ -1,8 +1,8 @@
 use crate::f::allocator::Allocator;
 use crate::g::allocator_set::AllocatorSet;
-use crate::tests::impl_fx_eviction_add::a::fx_eviction::a::counting_sink::CountingSink;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::counting_sink::CountingSink;
 use crate::i::eviction::Eviction;
-use crate::tests::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::fx_eviction::FxEviction;
 use crate::a::host_root_slot::HostRootSlot;
 use crate::a::mib_arenas::MIBArenas;
 use crate::h::mapping_store::MappingStore;

@@ -2,7 +2,7 @@ use crate::c::advice_slot::AdviceSlot;
 use crate::c::format_decoder::FormatDecoder;
 use crate::c::loaded_index::LoadedIndex;
 use crate::a::open_error::OpenError;
-use crate::a::open_options::OpenOptionsOpen;
+use crate::a::open_options_open::OpenOptionsOpen;
 use std::path::PathBuf;
 use std::result::Result;
 use std::sync::Arc;

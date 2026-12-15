@@ -16,10 +16,8 @@ use std::iter::Extend;
 use std::iter::Iterator;
 use std::ops::Deref;
 use std::sync::Arc;
-use std::thread;
-use std::vec::Vec;
-use crate::c::verdict::Verdict::Current;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn concurrent_writers_end_in_consistent_state() {

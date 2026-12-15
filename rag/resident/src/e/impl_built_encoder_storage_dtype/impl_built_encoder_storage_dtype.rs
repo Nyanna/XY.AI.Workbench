@@ -1,5 +1,5 @@
 use crate::d::built_encoder::BuiltEncoder;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::c::encoder::Encoder;
 
 impl BuiltEncoder {

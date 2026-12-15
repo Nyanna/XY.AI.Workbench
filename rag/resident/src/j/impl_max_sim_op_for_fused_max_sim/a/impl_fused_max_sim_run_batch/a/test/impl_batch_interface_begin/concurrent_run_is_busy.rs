@@ -21,7 +21,6 @@ use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::Condvar;
 use std::sync::Mutex;
-use crate::b::batch_mode::BatchMode::Normal;
 use std::thread::spawn;
 
 #[test]

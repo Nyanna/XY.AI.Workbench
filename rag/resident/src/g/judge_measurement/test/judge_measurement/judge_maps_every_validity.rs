@@ -18,8 +18,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
-use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
-use crate::c::deviation_outcome::DeviationOutcome::Measured;
 
 #[test]
 fn judge_maps_every_validity() {

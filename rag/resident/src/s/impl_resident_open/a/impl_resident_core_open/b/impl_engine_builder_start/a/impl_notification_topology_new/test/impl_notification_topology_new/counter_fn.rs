@@ -1,8 +1,7 @@
-use crate::a::wake::WakeWake;
+use crate::a::wake_wake::WakeWake;
 use std::clone::Clone;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::SeqCst;
 
 pub(crate) fn counter() -> (Arc<AtomicUsize>, WakeWake) {

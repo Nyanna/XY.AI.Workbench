@@ -1,6 +1,6 @@
 use crate::d::compare_error::CompareError;
 use crate::d::compare_report::CompareReport;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::c::deviation::Deviation;
 use crate::b::deviation_kind::DeviationKind;
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::fixed_reference::FixedReference;

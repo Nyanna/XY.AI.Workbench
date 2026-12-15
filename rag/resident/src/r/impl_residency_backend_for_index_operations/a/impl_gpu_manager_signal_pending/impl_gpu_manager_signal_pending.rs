@@ -3,7 +3,6 @@ use crate::l::inner_state::InnerState;
 use crate::e::reconciler::Reconciler;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use std::sync::TryLockError;
 use std::sync::TryLockError::Poisoned;
 use std::sync::TryLockError::WouldBlock;
 

@@ -22,8 +22,6 @@ use std::option::Option::None;
 use std::string::ToString;
 use tokio::runtime::Builder;
 use tokio::test;
-use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::data::Data::Embed;
-use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::data::Data::Sim;
 
 #[tokio::test]
 async fn text_query_without_policy_skips_rerank() {

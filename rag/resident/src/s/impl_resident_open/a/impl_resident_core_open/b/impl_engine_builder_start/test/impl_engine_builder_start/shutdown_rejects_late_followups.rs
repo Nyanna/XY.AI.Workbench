@@ -33,9 +33,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::vec::Vec;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Gpu;
-use crate::a::queue_kind::QueueKind::Shared;
 
 #[test]
 fn shutdown_rejects_late_followups() {

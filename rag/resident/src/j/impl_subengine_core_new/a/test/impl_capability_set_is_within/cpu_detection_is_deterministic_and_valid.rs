@@ -5,12 +5,11 @@ use crate::d::detected_capabilities::DetectedCapabilities;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::name::Name;
 use crate::f::detect_capabilities::detect_capabilities::detect_capabilities;
-use crate::c::fp32::fp32;
+use crate::c::fp32_fn::fp32;
 use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::has::has;
 use crate::c::scoring_fn::scoring;
 use std::default::Default;
 use std::option::Option::None;
-use crate::a::device_handle::DeviceHandle::CpuHandle;
 
 #[test]
 fn cpu_detection_is_deterministic_and_valid() {
@@ -21,5 +20,5 @@ fn cpu_detection_is_deterministic_and_valid() {
     for axis in a.capabilities.axes() {
         assert!(! a.capabilities.values(axis).unwrap().is_empty());
     }
-    assert!(has(& a.capabilities, crate::c::scoring_fn::scoring(), crate::c::fp32::fp32()));
+    assert!(has(& a.capabilities, crate::c::scoring_fn::scoring(), crate::c::fp32_fn::fp32()));
 }

@@ -1,13 +1,12 @@
 use crate::a::chunk_chunk::ChunkChunk;
 use crate::b::chunker::Chunker;
 use crate::a::chunking_config::ChunkingConfig;
-use std::borrow::Cow;
+use std::borrow::Cow::Borrowed;
+use std::borrow::Cow::Owned;
 use std::clone::Clone;
 use std::option::Option::None;
 use std::vec::Vec;
 use tokenizers::Tokenizer;
-use std::borrow::Cow::Borrowed;
-use std::borrow::Cow::Owned;
 
 pub(crate) fn chunk_text(
     text: &str,

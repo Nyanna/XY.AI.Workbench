@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::model_config_error::ModelConfigError;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::resident_error::ResidentError;
@@ -7,7 +7,6 @@ use std::path::Path;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::resident_error::ResidentError::Model;
 
 /// Descriptor of the multilingual-e5-small model in `model_dir` with half-precision index
 /// storage; a missing model file fails with its path.

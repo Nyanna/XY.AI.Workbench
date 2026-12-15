@@ -2,13 +2,10 @@ use crate::b::addon_error::AddonError;
 use crate::a::stage_addons::StageAddons;
 use crate::f::task::Task;
 use crate::a::task_error::TaskError;
-use std::fmt;
+use std::fmt::Debug;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::task_error::TaskError::Failed;
-use crate::b::addon_error::AddonError::TaskFailed;
-use std::fmt::Debug;
 
 pub(crate) async fn settleAddons<'a, D, T, E: Debug>(
     task: &'a Task<D, T, E>,

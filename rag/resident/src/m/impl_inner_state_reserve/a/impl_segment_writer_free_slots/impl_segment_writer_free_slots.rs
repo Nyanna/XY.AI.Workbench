@@ -6,7 +6,3 @@ impl SegmentWriter {
         self.view.slot_count().saturating_sub(self.used_slots())
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_segment_writer_free_slots.rs"]
-mod tests;

@@ -1,5 +1,4 @@
 use crate::b::ptr_cell::PtrCell;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::Acquire;
 
 impl PtrCell {

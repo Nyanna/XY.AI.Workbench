@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::d::event::Event;
 use crate::d::gpu_kernel_error::GpuKernelError;
 use crate::h::gpu_kernels::GpuKernels;

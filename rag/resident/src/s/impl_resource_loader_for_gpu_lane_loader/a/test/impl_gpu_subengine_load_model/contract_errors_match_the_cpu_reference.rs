@@ -1,6 +1,6 @@
 use crate::f::batch_runner::BatchRunner;
 use crate::e::cuda_backend::CudaBackend;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
 use crate::a::device_kind::DeviceKind;
@@ -25,13 +25,11 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::gpu_lane_gpu_lane::gpu_laneGpuLane;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::on_the_cpu::on_the_cpu;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::score_rig_fn::score_rig;
-use crate::r::impl_batch_runner_for_score_runner::a::similarity_step::similarity_step::similarity_step;
+use crate::p::similarity_step::similarity_step;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::task_output::task_output;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::ops::Deref;
 use std::option::Option::None;
-use crate::b::resident_task_error::ResidentTaskError::Op;
-use std::fs::remove_dir_all;
 
 #[test]
 fn contract_errors_match_the_cpu_reference() {

@@ -14,12 +14,8 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use tokenizers::Tokenizer;
-use tokenizers::TruncationDirection;
-use tokenizers::TruncationParams;
-use tokenizers::TruncationStrategy;
-use crate::a::tokenizer_load_error::TokenizerLoadError::NoPadToken;
-use crate::a::tokenizer_load_error::TokenizerLoadError::Truncation;
 use tokenizers::TruncationDirection::Right;
+use tokenizers::TruncationParams;
 use tokenizers::TruncationStrategy::LongestFirst;
 
 impl LoadedTokenizer {

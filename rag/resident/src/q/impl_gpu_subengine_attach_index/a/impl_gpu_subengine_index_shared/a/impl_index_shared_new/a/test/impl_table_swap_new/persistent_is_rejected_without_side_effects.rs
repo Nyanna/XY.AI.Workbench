@@ -14,7 +14,6 @@ use std::default::Default;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use crate::a::launch_mode::LaunchMode::Persistent;
 
 #[test]
 fn persistent_is_rejected_without_side_effects() {

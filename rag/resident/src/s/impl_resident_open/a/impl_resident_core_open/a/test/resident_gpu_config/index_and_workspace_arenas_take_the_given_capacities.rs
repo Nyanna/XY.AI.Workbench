@@ -3,10 +3,6 @@ use crate::a::arena_kind::ArenaKind;
 use crate::e::gpu_config::GpuConfig;
 use crate::f::gpu_error::GpuError;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::resident_gpu_config::resident_gpu_config;
-use crate::a::arena_kind::ArenaKind::MappedHost;
-use crate::a::arena_kind::ArenaKind::ParameterBlock;
-use crate::a::arena_kind::ArenaKind::Staging;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn index_and_workspace_arenas_take_the_given_capacities() {

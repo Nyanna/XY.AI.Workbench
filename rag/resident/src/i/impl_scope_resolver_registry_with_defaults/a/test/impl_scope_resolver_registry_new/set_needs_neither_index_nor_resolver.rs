@@ -5,7 +5,6 @@ use crate::d::scope::Scope;
 use crate::h::scope_resolver_registry::ScopeResolverRegistry;
 use std::clone::Clone;
 use std::default::Default;
-use crate::d::scope::Scope::Set;
 
 #[test]
 fn set_needs_neither_index_nor_resolver() {

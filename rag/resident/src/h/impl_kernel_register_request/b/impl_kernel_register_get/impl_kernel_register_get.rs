@@ -1,10 +1,10 @@
 use crate::a::arch_level::ArchLevel;
 use crate::a::code_kind::CodeKind;
 use crate::a::compute_capability::ComputeCapability;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::e::flight_kernel::FlightKernel;
 use crate::c::gpu_kernel::GpuKernel;
-use crate::d::kernel::Kernel;
+use crate::d::kernel_enum::Kernel;
 use crate::a::kernel_error::KernelError;
 use crate::b::kernel_key::KernelKey;
 use crate::g::kernel_register::KernelRegister;
@@ -24,10 +24,6 @@ use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
 use std::time::Instant;
-use crate::a::kernel_error::KernelError::Unavailable;
-use crate::d::kernel::Kernel::Gpu;
-use crate::f::slot_kernel_register::SlotKernelRegister::Pending;
-use crate::f::slot_kernel_register::SlotKernelRegister::Ready;
 
 impl KernelRegister {
     pub(crate) fn get(&self, key: &KernelKey) -> Result<Kernel, KernelError> {

@@ -14,9 +14,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::alloc_error::AllocError::ArenaNotCreated;
-use crate::b::alloc_error::AllocError::OutOfSpace;
-use crate::b::alloc_error::AllocError::ZeroLength;
 
 impl Bookkeeping {
     pub(crate) fn allocate(

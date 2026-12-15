@@ -23,8 +23,6 @@ use std::clone::Clone;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::mpsc::channel;
-use std::thread;
-use crate::b::batch_mode::BatchMode::Normal;
 use std::thread::spawn;
 
 #[test]

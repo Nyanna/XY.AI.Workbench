@@ -22,12 +22,6 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::sync::Arc;
-use crate::d::scope::Scope::All;
-use crate::d::scope::Scope::Centroid;
-use crate::d::scope::Scope::Prefix;
-use crate::d::scope::Scope::Range;
-use crate::d::scope::Scope::Set;
-use crate::d::scope::Scope::Subtree;
 
 #[test]
 fn resolvers_reject_foreign_scopes_regardless_of_index() {

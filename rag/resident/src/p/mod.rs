@@ -1,3 +1,4 @@
+pub(crate) mod calibrated_score_runner;
 pub(crate) mod gpu_index_write_runner;
 pub(crate) mod gpu_score_runner;
 pub(crate) mod gpu_subengine;
@@ -12,3 +13,4 @@ pub(crate) mod impl_engine_submit;
 pub(crate) mod impl_engine_wiring;
 pub(crate) mod impl_index_operations_publish_pending;
 pub(crate) mod impl_step_closer_close;
+pub(crate) mod similarity_step;

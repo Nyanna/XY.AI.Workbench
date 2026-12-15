@@ -8,6 +8,7 @@ use crate::d::payload_checksums::PayloadChecksums;
 use crate::d::compute_checksum_parts::compute_checksum_parts;
 use crate::c::decode_meta::decode_meta::decode_meta;
 use crate::b::extend_checksum::extend_checksum;
+use std::fs::read;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::path::Path;
@@ -16,7 +17,6 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-use std::fs::read;
 
 impl ChecksumProvider for PayloadChecksums {
     fn checksum(&self, _id: EntryId, vector: &[u8], meta: &[u8]) -> Result<u64, String> {

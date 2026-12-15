@@ -5,8 +5,6 @@ use std::ops::Index;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering;
-use crate::c::slot_error::SlotError::TokensExceedClass;
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::atomic::Ordering::Release;
 

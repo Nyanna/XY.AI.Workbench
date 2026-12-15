@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::precision_error::PrecisionError;
 use crate::d::plan_scoring::a::dtype_for::dtype_for;
 use std::result::Result::Err;

@@ -12,7 +12,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::convert::Into;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::g::task_spec::TaskSpec::Embedding;
 
 #[test]
 fn embed_maps_texts_mode_and_target_index() {

@@ -13,10 +13,6 @@ use std::mem::drop;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering;
-use crate::a::task_state::TaskState::Claimed;
-use crate::a::task_state::TaskState::Completed;
-use crate::b::complete_error::CompleteError::NotClaimed;
 use std::sync::atomic::Ordering::Acquire;
 use std::sync::atomic::Ordering::Release;
 

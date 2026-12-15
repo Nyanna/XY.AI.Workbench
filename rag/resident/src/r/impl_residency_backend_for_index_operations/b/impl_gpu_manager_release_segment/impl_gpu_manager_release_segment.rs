@@ -9,7 +9,7 @@ use crate::e::gpu_manager_error::GpuManagerError;
 use crate::k::gpu_services::GpuServices;
 use crate::l::inner_state::InnerState;
 use crate::b::map_error::MapError;
-use crate::g::record::RecordRecord;
+use crate::g::record_record::RecordRecord;
 use crate::b::region_handle::RegionHandle;
 use crate::r::impl_residency_backend_for_index_operations::a::released_segment::ReleasedSegment;
 use crate::c::segment::Segment;
@@ -33,8 +33,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use crate::e::gpu_manager_error::GpuManagerError::Mapping;
-use crate::e::gpu_manager_error::GpuManagerError::UnknownSegment;
 
 impl GpuManager {
     /// Removes a published segment and cleans up its residency.

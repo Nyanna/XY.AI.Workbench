@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::hash_algorithm_enum::HashAlgorithm;
 use crate::a::normalization::Normalization;
 use crate::a::pooling::Pooling;

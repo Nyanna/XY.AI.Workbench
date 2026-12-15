@@ -11,10 +11,10 @@ use crate::a::lock::lock;
 use log::warn;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
+use std::mem::take;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::vec::Vec;
-use std::mem::take;
 
 impl Eviction {
     /// Releases deferred regions with `epoch <= min_reader_epoch`; returns the

@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use candle_core::Device;
 use candle_transformers::models::bert::BertModel;

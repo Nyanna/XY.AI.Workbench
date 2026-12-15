@@ -9,7 +9,6 @@ use crate::d::write_error::WriteError;
 use std::ops::Index;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::Relaxed;
 
 impl SegmentWriter {

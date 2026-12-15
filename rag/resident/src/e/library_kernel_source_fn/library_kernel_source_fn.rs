@@ -8,6 +8,7 @@ use crate::e::library_kernel_source_fn::c::check_same_shape::check_same_shape;
 use crate::e::library_kernel_source_fn::a::check_supported::check_supported;
 use crate::e::library_kernel_source_fn::a::is_float::is_float;
 use crate::b::lib_err::lib_err;
+use candle_nn::ops::softmax_last_dim;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::ops::Add;
@@ -17,8 +18,6 @@ use std::result::Result::Err;
 use std::result::Result;
 use std::sync::Arc;
 use std::sync::OnceLock;
-use candle_nn::ops::softmax_last_dim;
-use crate::a::adapter_error::AdapterError::Mismatch;
 
 pub(crate) fn library_kernel_source() -> LibraryKernelSource {
     static SOURCE: OnceLock<LibraryKernelSource> = OnceLock::new();

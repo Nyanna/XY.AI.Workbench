@@ -12,10 +12,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::n::top_k_step::top_k_step;
 use std::convert::Into;
 use std::result::Result::Err;
-use crate::a::operation_kind::OperationKind::TopK;
-use crate::d::ram_data::RamData::Floats;
-use crate::f::step_output::StepOutput::Ram;
-use crate::g::chain_input::ChainInput::Data;
 
 #[test]
 fn other_data_is_a_contract_error() {

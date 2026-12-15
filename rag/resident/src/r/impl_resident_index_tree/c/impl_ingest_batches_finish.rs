@@ -15,7 +15,6 @@ use std::ops::Index;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::c::task_result::TaskResult::EntryRefs;
 
 impl<'a> IngestBatches<'a> {
     pub(crate) fn finish(&mut self, (id, kind, task): PendingWrite) -> Result<(), ResidentError> {

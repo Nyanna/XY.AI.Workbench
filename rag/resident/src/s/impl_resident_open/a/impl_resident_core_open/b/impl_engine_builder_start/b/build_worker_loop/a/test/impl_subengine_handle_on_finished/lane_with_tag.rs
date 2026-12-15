@@ -9,9 +9,6 @@ use crate::c::mock_event_control::MockEventControl;
 use crate::a::taken_via::TakenVia;
 use std::option::Option::None;
 use std::result::Result::Ok;
-use crate::a::device_handle::DeviceHandle::CpuHandle;
-use crate::a::lane_kind::LaneKind::Query;
-use crate::a::taken_via::TakenVia::Callback;
 
 pub(crate) fn lane_with_tag(tag: u64) -> FinishedLane {
     FinishedLane {

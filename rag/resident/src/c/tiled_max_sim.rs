@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::b::tile_ops::TileOps;
 use std::sync::Arc;

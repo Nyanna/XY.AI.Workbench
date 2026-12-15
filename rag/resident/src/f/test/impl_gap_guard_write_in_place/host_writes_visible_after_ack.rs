@@ -4,15 +4,14 @@ use crate::c::doorbell_error::DoorbellError;
 use crate::c::gap::Gap;
 use crate::f::impl_gap_guard_write_in_place::tests::setup_doorbell::setupDoorbell;
 use std::clone::Clone;
+use std::hint::spin_loop;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
-use std::thread;
-use std::hint::spin_loop;
 use std::sync::atomic::Ordering::Acquire;
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::atomic::Ordering::Release;
+use std::sync::atomic::Ordering;
 use std::thread::spawn;
 
 #[test]

@@ -1,6 +1,6 @@
 use crate::f::batch_executor::BatchExecutor;
 use crate::e::batch_spec::BatchSpec;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::c::fused_io::FusedIo;
 use crate::h::fused_max_sim::FusedMaxSim;
 use crate::b::geometry_max::GeometryMax;
@@ -21,7 +21,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::c::max_sim_error::MaxSimError::Launch;
 
 impl<E: BatchExecutor> MaxSimOp for FusedMaxSim<E> {
     fn top_k(&self, req: &TopKRequest<'_>) -> Result<Vec<Vec<HitTopk>>, MaxSimError> {

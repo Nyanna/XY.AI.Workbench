@@ -11,7 +11,6 @@ use std::result::Result::Err;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
-use crate::a::device_kind::DeviceKind::CpuKind;
 
 #[test]
 fn subengine_is_the_wrapped_instance_and_forwarded_unchanged() {

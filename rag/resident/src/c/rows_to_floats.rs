@@ -6,7 +6,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::b::resident_task_error::ResidentTaskError::Contract;
 
 /// Joins rows of equal, non-zero length into row-major floats; returns them with the row length.
 /// No rows yield no floats and dimension 0.

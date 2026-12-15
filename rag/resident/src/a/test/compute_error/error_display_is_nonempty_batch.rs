@@ -1,11 +1,7 @@
 use crate::a::compute_error::ComputeError;
 use std::convert::Into;
-use std::string::ToString;
-use crate::a::compute_error::ComputeError::Backend;
-use crate::a::compute_error::ComputeError::GpuUnavailable;
-use crate::a::compute_error::ComputeError::Mismatch;
-use crate::a::compute_error::ComputeError::Overflow;
 use std::error::Error;
+use std::string::ToString;
 
 #[test]
 fn error_display_is_nonemptyBatch() {

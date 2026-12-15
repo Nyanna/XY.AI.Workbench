@@ -9,7 +9,6 @@ use std::convert::TryFrom;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use crate::b::backend_error_memory::BackendErrorMemory::StaleRegion;
 
 impl CpuBackend {
     /// Uniform byte access to `region`; `StaleRegion` if the region is not live.

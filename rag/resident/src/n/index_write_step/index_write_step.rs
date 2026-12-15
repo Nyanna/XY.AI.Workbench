@@ -1,6 +1,6 @@
 use crate::g::chain_input::ChainInput;
 use crate::a::chunk_meta::ChunkMeta;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::l::engine_step::EngineStep;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
@@ -35,11 +35,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::a::operation_kind::OperationKind::IndexWrite;
-use crate::b::resident_task_error::ResidentTaskError::Contract;
-use crate::d::ram_data::RamData::Floats;
-use crate::d::ram_data::RamData::HitList;
-use crate::f::step_output::StepOutput::Ram;
 
 /// IndexWrite: one row per write-plan entry, stored with the entry's meta. `dimension`
 /// applies to steps whose parameters carry none.

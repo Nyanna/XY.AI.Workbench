@@ -13,7 +13,6 @@ use crate::b::region_handle::RegionHandle;
 use crate::c::rounded_len::rounded_len::rounded_len;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::backend_error_memory::BackendErrorMemory::AllocationFailed;
 
 impl MemoryBackend for CpuBackend {
     fn allocate(

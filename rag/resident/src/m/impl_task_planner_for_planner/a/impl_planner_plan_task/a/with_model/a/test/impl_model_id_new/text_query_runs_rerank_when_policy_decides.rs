@@ -24,8 +24,6 @@ use std::option::Option::Some;
 use std::sync::Arc;
 use tokio::runtime::Builder;
 use tokio::test;
-use crate::a::scoring::Scoring::DotProduct;
-use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::data::Data::Sim;
 
 #[tokio::test]
 async fn text_query_runs_rerank_when_policy_decides() {

@@ -1,4 +1,4 @@
-use crate::c::resource::Resource;
+use crate::c::resource_struct::Resource;
 use crate::d::resource_registry::ResourceRegistry;
 use std::marker::Send;
 use std::marker::Sync;

@@ -9,9 +9,6 @@ use crate::g::impl_resource_registry_is_loaded::tests::registry_with::registry_w
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::time::Instant;
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::b::lifecycle_error::LifecycleError::Failed;
-use crate::e::init_request::InitRequest::Started;
 
 #[test]
 fn loader_panic_is_treated_as_error() {

@@ -1,12 +1,6 @@
 use crate::a::resident_error::ResidentError;
 use std::convert::Into;
 use std::string::ToString;
-use crate::a::resident_error::ResidentError::Config;
-use crate::a::resident_error::ResidentError::Device;
-use crate::a::resident_error::ResidentError::Engine;
-use crate::a::resident_error::ResidentError::Index;
-use crate::a::resident_error::ResidentError::Model;
-use crate::a::resident_error::ResidentError::Task;
 
 #[test]
 fn message_variants_name_their_detail() {

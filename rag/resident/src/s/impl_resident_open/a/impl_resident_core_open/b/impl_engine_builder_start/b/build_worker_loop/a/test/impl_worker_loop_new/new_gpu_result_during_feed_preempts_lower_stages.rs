@@ -22,8 +22,6 @@ use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use std::time::Instant;
-use crate::a::device_handle::DeviceHandle::CpuHandle;
-use crate::a::lane_kind::LaneKind::Query;
 
 #[test]
 fn new_gpu_result_during_feed_preempts_lower_stages() {

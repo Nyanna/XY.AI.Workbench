@@ -5,12 +5,6 @@ use std::cmp::PartialEq;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::batch_kernel::BatchKernel::Add;
-use crate::a::batch_kernel::BatchKernel::MatMul;
-use crate::a::batch_kernel::BatchKernel::Mul;
-use crate::a::batch_kernel::BatchKernel::SoftmaxLastDim;
-use crate::a::compute_error::ComputeError::Mismatch;
-use crate::a::compute_error::ComputeError::Overflow;
 
 /// Validates operands and returns the result shape.
 pub(crate) fn check_operands(

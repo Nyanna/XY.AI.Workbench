@@ -10,7 +10,6 @@ use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result;
-use crate::b::allocator_error::AllocatorError::StaleRegion;
 
 impl Allocator {
     /// Immediate free; only for live, non-pending regions of this arena.

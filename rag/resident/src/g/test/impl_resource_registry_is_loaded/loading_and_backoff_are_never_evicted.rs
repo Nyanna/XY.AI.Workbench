@@ -14,8 +14,6 @@ use std::ops::Add;
 use std::ops::Mul;
 use std::option::Option::Some;
 use std::time::Instant;
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::e::init_request::InitRequest::Started;
 
 #[test]
 fn loading_and_backoff_are_never_evicted() {

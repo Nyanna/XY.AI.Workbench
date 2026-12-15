@@ -8,7 +8,6 @@ use std::boxed::Box;
 use std::ops::Deref;
 use std::ops::DerefMut;
 use std::sync::Mutex;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::SeqCst;
 
 #[test]

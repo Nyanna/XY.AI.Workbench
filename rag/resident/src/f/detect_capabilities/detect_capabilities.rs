@@ -29,11 +29,6 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::detect_error::DetectError::NoDeviceContext;
-use crate::a::detect_error::DetectError::NoGpuSupport;
-use crate::a::detect_error::DetectError::UnsupportedDevice;
-use crate::a::device_kind::DeviceKind::CpuKind;
-use crate::a::device_kind::DeviceKind::GpuKind;
 
 pub(crate) fn detect_capabilities(
     device: DeviceHandle,

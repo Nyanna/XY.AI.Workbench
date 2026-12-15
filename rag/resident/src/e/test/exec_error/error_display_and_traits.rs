@@ -1,10 +1,8 @@
 use crate::e::exec_error::ExecError;
 use crate::d::segment_arena_error::SegmentArenaError;
 use std::clone::Clone;
-use std::string::ToString;
-use crate::d::segment_arena_error::SegmentArenaError::Exhausted;
-use crate::e::exec_error::ExecError::Progress;
 use std::error::Error;
+use std::string::ToString;
 
 #[test]
 fn error_display_and_traits() {

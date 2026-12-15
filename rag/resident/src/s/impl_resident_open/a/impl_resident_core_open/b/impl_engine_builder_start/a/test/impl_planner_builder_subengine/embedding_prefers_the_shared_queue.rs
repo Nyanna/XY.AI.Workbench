@@ -9,8 +9,6 @@ use crate::b::planned_op::PlannedOp;
 use crate::h::planned_operation::PlannedOperation;
 use crate::k::planner::Planner;
 use crate::a::queue_kind::QueueKind;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Shared;
 use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::f::task::Task;

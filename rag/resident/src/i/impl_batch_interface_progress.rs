@@ -10,9 +10,6 @@ use std::cmp::Ord;
 use std::convert::From;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::batch_error_kernel::BatchErrorKernel::UnknownBatch;
-use crate::b::batch_mode::BatchMode::Normal;
-use crate::b::batch_mode::BatchMode::Persistent;
 
 impl<E: BatchExecutor> BatchInterface<E> {
     pub(crate) fn progress(&self, id: BatchId) -> Result<u64, BatchErrorKernel> {

@@ -30,10 +30,6 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;
-use crate::a::resource_kind::ResourceKind::Scorer;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
-use crate::b::scorer_choice::ScorerChoice::CrossEncoder;
-use crate::g::task_spec::TaskSpec::Other;
 
 #[test]
 fn first_resource_kind_matches_the_first_planned_operation() {

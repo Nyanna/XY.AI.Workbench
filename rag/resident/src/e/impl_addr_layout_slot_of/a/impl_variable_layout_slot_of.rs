@@ -5,8 +5,6 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
-use crate::b::variable_repr::VariableRepr::Extents;
-use crate::b::variable_repr::VariableRepr::Offsets;
 
 impl VariableLayout {
     pub(crate) fn slot_of(&self, addr: u64) -> Option<SlotKernel> {

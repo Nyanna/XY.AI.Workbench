@@ -10,7 +10,6 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::SeqCst;
 
 impl LazyIndex for TestLazy {

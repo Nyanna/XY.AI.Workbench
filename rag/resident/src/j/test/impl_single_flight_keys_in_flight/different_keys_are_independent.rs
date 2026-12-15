@@ -4,8 +4,8 @@ use crate::a::flight_role::FlightRole;
 use crate::j::impl_single_flight_keys_in_flight::tests::flights::Flights;
 use crate::j::impl_single_flight_keys_in_flight::tests::no_clone::NoClone;
 use crate::i::single_flight::SingleFlight;
-use std::string::ToString;
 use std::mem::forget;
+use std::string::ToString;
 
 #[test]
 fn different_keys_are_independent() {

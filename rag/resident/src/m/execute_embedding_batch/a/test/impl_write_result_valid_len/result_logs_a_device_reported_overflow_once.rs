@@ -5,8 +5,8 @@ use crate::a::write_state::WriteState;
 use crate::m::execute_embedding_batch::a::impl_write_result_valid_len::tests::capture_installed::capture_installed;
 use crate::m::execute_embedding_batch::a::impl_write_result_valid_len::tests::captured::captured;
 use crate::m::execute_embedding_batch::a::impl_write_result_valid_len::tests::handle_write::handleWrite;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::Release;
+use std::sync::atomic::Ordering;
 
 #[test]
 fn result_logs_a_device_reported_overflow_once() {

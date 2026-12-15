@@ -9,8 +9,6 @@ use crate::q::impl_resident_core_finish::a::task_result_fn::task_result_fn::task
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::vec::Vec;
-use crate::d::ram_data::RamData::HitList;
-use crate::f::step_output::StepOutput::Ram;
 
 #[test]
 fn hit_lists_become_entry_refs_and_hits() {

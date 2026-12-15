@@ -16,7 +16,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::default::Default;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::iter::Iterator;
 use std::ops::Fn;
 use std::ops::Index;
@@ -24,18 +24,6 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::string::ToString;
-use crate::a::device_class::DeviceClass::Gpu;
-use crate::a::device_selection::DeviceSelection::GpuOnly;
-use crate::a::embedding_mode::EmbeddingMode::Passage;
-use crate::a::embedding_mode::EmbeddingMode::Query;
-use crate::c::task_result::TaskResult::Embeddings;
-use crate::r::impl_resident_stats::a::op_class::OpClass::Embedding;
-use crate::r::impl_resident_stats::a::op_class::OpClass::IndexWrite;
-use crate::r::impl_resident_stats::a::op_class::OpClass::L2Normalization;
-use crate::r::impl_resident_stats::a::op_class::OpClass::Pooling;
-use crate::r::impl_resident_stats::a::op_class::OpClass::Similarity;
-use crate::r::impl_resident_stats::a::op_class::OpClass::TopK;
-use std::fs::remove_dir_all;
 
 #[test]
 fn gpu_only_keeps_encoder_and_scorer_off_the_cpu() {

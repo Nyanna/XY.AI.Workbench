@@ -5,7 +5,6 @@ use crate::c::plan_error::PlanError;
 use crate::a::resource_kind::ResourceKind;
 use std::clone::Clone;
 use std::string::ToString;
-use crate::b::expand_error_expander::ExpandErrorExpander::UnknownModel;
 
 #[test]
 fn error_messagesPlanner() {

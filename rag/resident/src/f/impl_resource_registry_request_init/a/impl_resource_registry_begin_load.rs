@@ -4,7 +4,6 @@ use crate::a::resource_state::ResourceState;
 use std::marker::Send;
 use std::marker::Sync;
 use std::option::Option::None;
-use crate::a::resource_state::ResourceState::Loading;
 
 impl<H: Send + Sync + 'static> ResourceRegistry<H> {
     pub(crate) fn begin_load(inner: &mut InnerResource<H>) -> u64 {

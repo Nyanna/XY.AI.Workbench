@@ -11,6 +11,7 @@ use crate::a::task_id::TaskId;
 use crate::i::impl_collector_chain_collect::a::build_report::a::compute_metrics::compute_metrics;
 use std::clone::Clone;
 use std::cmp::Ord;
+use std::cmp::Ordering::Equal;
 use std::cmp::Ordering;
 use std::cmp::PartialOrd;
 use std::iter::Iterator;
@@ -20,8 +21,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
-use crate::a::report_error::ReportError::MissingSearchParams;
-use std::cmp::Ordering::Equal;
 
 pub(crate) fn build_report(
     task_id: TaskId,

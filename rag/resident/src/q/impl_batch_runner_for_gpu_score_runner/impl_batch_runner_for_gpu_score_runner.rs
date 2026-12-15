@@ -1,10 +1,12 @@
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
+use crate::f::active_calibration::ActiveCalibration;
 use crate::f::batch_runner::BatchRunner;
+use crate::e::calibration_record::CalibrationRecord;
+use crate::a::calibration_status::CalibrationStatus;
 use crate::g::chain_input::ChainInput;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
-use crate::a::driver_launcher_driver::DriverLauncherDriver;
 use crate::l::engine_step::EngineStep;
 use crate::q::impl_batch_runner_for_gpu_score_runner::a::enqueued_score::EnqueuedScore;
 use crate::a::ensure_summary::EnsureSummary;
@@ -13,11 +15,11 @@ use crate::b::entry_ref::EntryRef;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
 use crate::b::exec_batch::ExecBatch;
+use crate::a::fingerprint::Fingerprint;
 use crate::b::gpu_dtypes::GPU_DTYPES;
-use crate::d::gpu_kernel_error::GpuKernelError;
-use crate::h::gpu_kernels::GpuKernels;
 use crate::m::gpu_manager::GpuManager;
 use crate::e::gpu_manager_error::GpuManagerError;
+use crate::h::gpu_score_calibration::GpuScoreCalibration;
 use crate::p::gpu_score_runner::GpuScoreRunner;
 use crate::k::gpu_services::GpuServices;
 use crate::h::gpu_workspace::GpuWorkspace;
@@ -51,6 +53,7 @@ use crate::q::impl_batch_runner_for_gpu_score_runner::a::resident_ring::Resident
 use crate::m::resident_step::ResidentStep;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
+use crate::g::resource_calibration::ResourceCalibration;
 use crate::b::ring_entry::RingEntry;
 use crate::a::row_span::RowSpan;
 use crate::d::scope::Scope;
@@ -58,6 +61,7 @@ use crate::q::impl_batch_runner_for_gpu_score_runner::a::score_launch::ScoreLaun
 use crate::q::impl_batch_runner_for_gpu_score_runner::a::score_layout::ScoreLayout;
 use crate::c::scored_hit_result::ScoredHitResult;
 use crate::a::scoring::Scoring;
+use crate::a::selection_error::SelectionError;
 use crate::b::similarity_error::SimilarityError;
 use crate::e::similarity_params::SimilarityParams;
 use crate::f::similarity_request::SimilarityRequest;
@@ -69,20 +73,25 @@ use crate::i::step_payload::StepPayload;
 use crate::a::task_id::TaskId;
 use crate::a::vram_table::VramTable;
 use crate::q::impl_batch_runner_for_gpu_score_runner::a::close_gap::close_gap::close_gap;
+use crate::k::dense_dot_for_dim::dense_dot_for_dim::dense_dot_for_dim;
 use crate::a::lock::lock;
 use crate::c::op_error::op_error;
 use crate::a::panic_reason::panic_reason;
 use crate::c::rank_order_similarity::rank_orderSimilarity;
 use crate::q::impl_batch_runner_for_gpu_score_runner::a::scored_hits::scored_hits;
-use crate::q::impl_batch_runner_for_gpu_score_runner::a::scoring_dtype::scoring_dtype::scoring_dtype;
+use crate::q::impl_batch_runner_for_gpu_score_runner::a::scoring_dtype::scoring_dtype;
 use crate::n::similarity_request_fn::similarity_request;
+use crate::d::supports_dense_profile::supports_dense_profile;
 use crate::n::top_k_step::top_k_step;
+use log::debug;
+use log::warn;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::convert::AsRef;
 use std::convert::TryFrom;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
+use std::mem::take;
 use std::ops::Deref;
 use std::ops::DerefMut;
 use std::ops::Fn;
@@ -97,25 +106,22 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
-use std::sync::Arc;
-use std::sync::atomic::Ordering;
-use std::vec::Vec;
-use crate::q::impl_batch_runner_for_gpu_score_runner::gpu_scoring_calibration::supports_dense_profile;
-use crate::a::launch::Launch::Finished;
-use crate::a::launch::Launch::Pending;
-use crate::a::operation_kind::OperationKind::Similarity;
-use crate::a::operation_kind::OperationKind::TopK;
-use crate::a::scoring::Scoring::DotProduct;
-use crate::b::similarity_error::SimilarityError::EmptyQueryVector;
-use crate::b::similarity_error::SimilarityError::Source;
-use crate::d::scope::Scope::All;
-use crate::q::impl_batch_runner_for_gpu_score_runner::a::score_launch::ScoreLaunch::InFlight;
-use crate::q::impl_batch_runner_for_gpu_score_runner::a::score_launch::ScoreLaunch::Settled;
-use log::debug;
-use log::warn;
-use std::mem::take;
 use std::sync::atomic::Ordering::SeqCst;
+use std::vec::Vec;
+
 impl BatchRunner<ResidentStep> for GpuScoreRunner {
+    fn activate(&self) -> Result<(), String> {
+        if let Some(calibration) = &self.calibration {
+            if self.store.index().dtype() != DTypeD::F16 {
+                return Ok(());
+            }
+            if let Err(error) = calibration.cache.activate(&calibration.measure) {
+                warn!("{:?} scorer activation failed: {error}", self.closer.device);
+            }
+        }
+        Ok(())
+    }
+
     fn collect(
         &self,
         _lane: &mut Lane,
@@ -173,6 +179,7 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
             self.closer.close(&mut step, outcome.map(RamData::ScoredHitResult));
         }
     }
+
     fn discard(&self, batch: &ExecBatch<ResidentStep>) {
         let mut completed = 0;
         for step in &batch.tasks {
@@ -187,17 +194,7 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
             close_gap(self);
         }
     }
-    fn activate(&self) -> Result<(), String> {
-        if let Some(calibration) = &self.calibration {
-            if self.store.index().dtype() != DTypeD::F16 {
-                return Ok(());
-            }
-            if let Err(error) = calibration.cache.activate(&calibration.measure) {
-                warn!("{:?} scorer activation failed: {error}", self.closer.device);
-            }
-        }
-        Ok(())
-    }
+
     fn run(&self, lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
         let device = self.closer.device;
         let steps = take(&mut batch.tasks);
@@ -253,26 +250,7 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
         Pending
     }
 }
-/// Launches `dense_dot` for rows of `dim` values on `lane`. The kernel is compiled per
-/// dimension, so only the dimensions listed here have an instance.
-pub(crate) fn dense_dot_for_dim(
-    dim: usize,
-    register: &Arc<KernelRegister>,
-    lane: &mut Lane,
-    dtype: DTypeD,
-    params: &KernelParams,
-) -> Result<Event, String> {
-    macro_rules! launch_for {
-        ($($dim:literal),+) => {
-            match dim { $($dim => GpuKernels::<$dim > ::new(Arc::clone(register),
-            Arc::new(DriverLauncherDriver)).dense_dot(lane, dtype, params, 0),)+ _ =>
-            return
-            Err(format!("no dense scoring kernel is built for rows of {dim} values")), }
-        };
-    }
-    launch_for!(8, 16, 32, 64, 128, 256, 384, 512, 768, 1024, 1536, 2048, 3072, 4096)
-        .map_err(|e| format!("dense_dot: {e:?}"))
-}
+
 /// Writes the slot ring and the query into a workspace region and launches `dense_dot` over the
 /// ring on `lane`. The region is released again if anything fails.
 fn enqueue_score(
@@ -337,6 +315,7 @@ fn enqueue_score(
     }
     launched
 }
+
 /// Starts a Similarity step: the entries are made resident, the query is scored against every
 /// resident slot on `lane`. Contract errors are those of the CPU reference.
 fn launch_score(
@@ -462,6 +441,7 @@ fn launch_score(
         }),
     )
 }
+
 /// Makes the entries of the index resident and published before they are scored. While no
 /// scoring is in flight (`idle`) the mirror is also brought up to date with the RAM index and
 /// the queued binds are applied; otherwise it is left as it is, because a running kernel reads it.
@@ -482,6 +462,7 @@ fn prepare_mirror(runner: &GpuScoreRunner, idle: bool) -> Result<(), String> {
     }
     Ok(())
 }
+
 /// Slots of the entries of `stamps` (the RAM index) in the mirror of `gpu`; an entry the mirror
 /// does not hold counts as dropped, an entry whose slot holds an older stamp is marked stale.
 fn resident_ring(gpu: &GpuManager, stamps: &[(EntryId, Stamp)]) -> ResidentRing {
@@ -504,6 +485,7 @@ fn resident_ring(gpu: &GpuManager, stamps: &[(EntryId, Stamp)]) -> ResidentRing 
     }
     ResidentRing { entries, dropped }
 }
+
 /// Reads the scores of a completed launch, assigns the slots to their entries and ranks the hits.
 /// A slot that no longer holds the entry it was launched for has been reused in the meantime;
 /// its hit is dropped. The workspace region stays with the caller.

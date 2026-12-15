@@ -1,0 +1,12 @@
+#[path = "impl_profile_selector_new/concurrent_empty_selects_all_fail_and_latch.rs"]
+pub(crate) mod concurrent_empty_selects_all_fail_and_latch;
+#[path = "impl_profile_selector_new/empty_latches_and_unlock_releases.rs"]
+pub(crate) mod empty_latches_and_unlock_releases;
+#[path = "impl_profile_selector_new/equal_positions_take_first.rs"]
+pub(crate) mod equal_positions_take_first;
+#[path = "impl_profile_selector_new/picks_closest_and_ties_to_more_precise.rs"]
+pub(crate) mod picks_closest_and_ties_to_more_precise;
+#[path = "impl_profile_selector_new/prof.rs"]
+pub(crate) mod prof;
+#[path = "impl_profile_selector_new/selectors_are_independent_and_sync.rs"]
+pub(crate) mod selectors_are_independent_and_sync;

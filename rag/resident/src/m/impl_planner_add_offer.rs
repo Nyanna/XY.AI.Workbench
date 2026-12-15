@@ -9,7 +9,6 @@ use std::ops::IndexMut;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use crate::a::planner_config_error::PlannerConfigError::UnknownSubengine;
 
 impl<D, T, E, V> Planner<D, T, E, V> {
     /// Extends a sub-engine's offers. Offers only grow.

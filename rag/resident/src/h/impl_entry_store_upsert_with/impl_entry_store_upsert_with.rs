@@ -17,13 +17,8 @@ use std::convert::From;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering;
-use tracing::info;
-use crate::a::meta_source::MetaSource::Given;
-use crate::a::meta_source::MetaSource::Keep;
-use crate::b::entry_error::EntryError::Meta;
-use crate::b::entry_error::EntryError::Schema;
 use std::sync::atomic::Ordering::SeqCst;
+use tracing::info;
 
 impl EntryStore {
     pub(crate) fn upsert_with(

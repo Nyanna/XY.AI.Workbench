@@ -1,6 +1,6 @@
 use crate::c::notification_topology::NotificationTopology;
 use crate::b::subengine_notifier::SubengineNotifier;
-use crate::a::wake::WakeWake;
+use crate::a::wake_wake::WakeWake;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;

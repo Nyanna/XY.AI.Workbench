@@ -23,12 +23,10 @@ use std::iter::Iterator;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use std::thread;
-use std::time::Duration;
-use std::vec::Vec;
-use crate::b::engine_error::EngineError::ShutDown;
 use std::thread::scope;
 use std::thread::sleep;
+use std::time::Duration;
+use std::vec::Vec;
 
 #[test]
 fn no_accepted_task_is_lost_during_shutdownNo() {

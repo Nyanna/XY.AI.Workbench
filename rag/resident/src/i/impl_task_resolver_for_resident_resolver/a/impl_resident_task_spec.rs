@@ -16,13 +16,6 @@ use crate::g::task_spec::TaskSpec;
 use std::clone::Clone;
 use std::default::Default;
 use std::option::Option::None;
-use crate::a::embedding_input::EmbeddingInput::Many;
-use crate::b::scorer_choice::ScorerChoice::Vector;
-use crate::c::resident_task::ResidentTask::Embed;
-use crate::c::resident_task::ResidentTask::Search;
-use crate::d::scope::Scope::All;
-use crate::g::task_spec::TaskSpec::Embedding;
-use crate::g::task_spec::TaskSpec::Similarity;
 
 impl ResidentTask {
     pub(crate) fn spec(&self) -> TaskSpec {

@@ -12,8 +12,6 @@ use crate::m::impl_device_transfer_load_mapped::a::impl_device_transfer_load_map
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::string::ToString;
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::a::arena_kind::ArenaKind::Workspace;
 
 #[test]
 fn transfer_error_ordering() {

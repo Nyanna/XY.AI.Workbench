@@ -8,9 +8,9 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::pin::Pin;
 use std::task::Context;
-use std::task::Poll;
 use std::task::Poll::Pending;
 use std::task::Poll::Ready;
+use std::task::Poll;
 
 impl Future for Subscription {
     type Output = ();

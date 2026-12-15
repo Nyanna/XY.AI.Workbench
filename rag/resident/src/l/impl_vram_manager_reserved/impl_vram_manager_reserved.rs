@@ -12,9 +12,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::sync::PoisonError;
-use crate::i::phase_vram::PhaseVram::Idle;
-use crate::i::phase_vram::PhaseVram::Ready;
-use crate::i::phase_vram::PhaseVram::Reserving;
 
 impl VramManager {
     pub(crate) fn reserved(&self) -> Result<Arc<ReservedVram>, GpuError> {

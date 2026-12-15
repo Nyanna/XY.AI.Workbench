@@ -19,15 +19,12 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::embed_task::embed_task;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::wait_output::wait_output;
 use std::default::Default;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::iter::Iterator;
 use std::mem::drop;
 use std::ops::Mul;
 use std::option::Option::None;
 use std::result::Result::Ok;
-use crate::d::ram_data::RamData::Floats;
-use crate::f::step_output::StepOutput::Ram;
-use std::fs::remove_dir_all;
 
 #[test]
 fn embed_without_target_yields_a_unit_vector() {

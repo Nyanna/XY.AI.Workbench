@@ -19,8 +19,6 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::time::Instant;
-use crate::e::init_request::InitRequest::Ready;
-use crate::e::init_request::InitRequest::Started;
 
 #[test]
 fn the_e5_model_loads_onto_the_gpu_and_runs_a_forward_pass() {

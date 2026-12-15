@@ -19,14 +19,9 @@ use std::sync::Condvar;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
-use std::thread;
-use std::vec::Vec;
-use crate::a::pool_error::PoolError::Spawn;
-use crate::a::step_worker::StepWorker::Idle;
-use crate::a::step_worker::StepWorker::Worked;
 use std::sync::atomic::Ordering::SeqCst;
 use std::thread::Builder;
+use std::vec::Vec;
 
 impl WorkerPool {
     pub(crate) fn start(

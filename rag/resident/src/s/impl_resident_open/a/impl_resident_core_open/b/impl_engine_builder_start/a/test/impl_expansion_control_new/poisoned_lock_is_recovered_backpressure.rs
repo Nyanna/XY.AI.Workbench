@@ -10,8 +10,6 @@ use std::clone::Clone;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
-use std::thread;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
 use std::thread::spawn;
 
 #[test]

@@ -1,6 +1,5 @@
 use crate::a::slot_states::SlotStates;
 use std::iter::Iterator;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::Acquire;
 
 impl SlotStates {

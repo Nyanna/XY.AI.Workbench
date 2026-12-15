@@ -12,7 +12,6 @@ use std::mem::drop;
 use std::result::Result::Err;
 use std::result::Result;
 use std::time::Instant;
-use crate::f::gpu_error::GpuError::Lifecycle;
 
 impl GpuSubengine {
     /// Runs the ticket of `request_model` on the caller's thread.

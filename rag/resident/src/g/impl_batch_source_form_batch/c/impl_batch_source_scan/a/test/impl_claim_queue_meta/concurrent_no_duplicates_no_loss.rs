@@ -10,10 +10,9 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::Mutex;
-use std::thread;
-use std::vec::Vec;
 use std::thread::spawn;
 use std::thread::yield_now;
+use std::vec::Vec;
 
 #[test]
 fn concurrent_no_duplicates_no_loss() {

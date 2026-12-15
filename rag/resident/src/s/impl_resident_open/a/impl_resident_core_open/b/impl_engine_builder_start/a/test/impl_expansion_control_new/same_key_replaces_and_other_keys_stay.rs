@@ -8,8 +8,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::notice::notice;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::sorted_keys::sorted_keys;
 use std::clone::Clone;
-use crate::a::execution_environment::ExecutionEnvironment::GpuOnly;
-use crate::a::resource_kind::ResourceKind::Encoder;
 
 #[test]
 fn same_key_replaces_and_other_keys_stay() {

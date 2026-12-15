@@ -1,9 +1,8 @@
 use crate::a::adapter_error::AdapterError;
 use std::boxed::Box;
 use std::convert::Into;
-use std::string::ToString;
-use crate::a::adapter_error::AdapterError::NotContiguous;
 use std::error::Error;
+use std::string::ToString;
 
 #[test]
 fn error_display_and_trait() {

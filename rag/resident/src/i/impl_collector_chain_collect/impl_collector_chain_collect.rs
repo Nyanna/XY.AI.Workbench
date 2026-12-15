@@ -25,18 +25,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::result_error_chain::ResultErrorChain::MissingResult;
-use crate::b::result_error_chain::ResultErrorChain::NotMaterialized;
-use crate::c::task_result::TaskResult::Hits;
-use crate::c::task_result::TaskResult::Scores;
-use crate::d::ram_data::RamData::Floats;
-use crate::d::ram_data::RamData::HitList;
-use crate::f::chain_kind::ChainKind::Embedding;
-use crate::f::chain_kind::ChainKind::Inference;
-use crate::f::chain_kind::ChainKind::Similarity;
-use crate::f::step_output::StepOutput::Device;
-use crate::f::step_output::StepOutput::Ram;
-use crate::i::impl_collector_chain_collect::a::collected_result::CollectedResult::Task;
 
 impl CollectorChain {
     /// Takes the stored result (once) and converts it per `ChainKind`.

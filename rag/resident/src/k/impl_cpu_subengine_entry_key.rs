@@ -6,7 +6,6 @@ use crate::a::resource_key::ResourceKey;
 use crate::a::lock::lock;
 use std::clone::Clone;
 use std::result::Result;
-use crate::c::cpu_error::CpuError::UnknownModel;
 
 impl CpuSubengine {
     pub(crate) fn entry_key(

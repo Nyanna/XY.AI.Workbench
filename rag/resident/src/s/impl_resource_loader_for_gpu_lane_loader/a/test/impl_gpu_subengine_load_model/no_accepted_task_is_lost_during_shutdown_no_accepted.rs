@@ -21,24 +21,18 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::default::Default;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
+use std::mem::drop;
 use std::option::Option::None;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::mpsc::channel;
-use std::thread;
-use std::time::Duration;
-use std::vec::Vec;
-use crate::a::device_selection::DeviceSelection::CpuOnly;
-use crate::a::task_error::TaskError::Cancelled;
-use crate::b::engine_error::EngineError::ShutDown;
-use crate::d::ram_data::RamData::Floats;
-use crate::f::step_output::StepOutput::Ram;
-use std::fs::remove_dir_all;
 use std::thread::scope;
 use std::thread::sleep;
+use std::time::Duration;
+use std::vec::Vec;
 
 #[test]
 fn no_accepted_task_is_lost_during_shutdownNoAccepted() {

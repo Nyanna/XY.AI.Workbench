@@ -1,5 +1,4 @@
 use crate::q::resident::Resident;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::Relaxed;
 
 impl Resident {

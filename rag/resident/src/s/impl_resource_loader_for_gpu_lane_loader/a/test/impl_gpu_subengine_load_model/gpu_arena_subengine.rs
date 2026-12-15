@@ -19,20 +19,13 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::f::subengine::Subengine;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_descriptor::e5_descriptor;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_model::e5_model;
-use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::gpu_shared_for::gpu_shared_for;
+use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::gpu_shared_for::gpu_shared_for;
 use std::default::Default;
+use std::env::temp_dir;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::Instant;
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::a::arena_kind::ArenaKind::MappedHost;
-use crate::a::arena_kind::ArenaKind::ParameterBlock;
-use crate::a::arena_kind::ArenaKind::Staging;
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::a::arena_kind::ArenaKind::Workspace;
-use crate::e::init_request::InitRequest::Started;
-use std::env::temp_dir;
 
 /// Sub-engine of GPU 0 with reserved arenas (index segments and workspace included) and the e5
 /// model registered and, if `load`, loaded; keep the manager alive as long as the sub-engine.

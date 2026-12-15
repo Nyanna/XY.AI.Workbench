@@ -1,6 +1,5 @@
 use crate::a::host_root_slot::HostRootSlot;
 use crate::a::root_slot::RootSlot;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::Acquire;
 use std::sync::atomic::Ordering::Release;
 

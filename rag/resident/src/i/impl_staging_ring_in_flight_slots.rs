@@ -7,7 +7,6 @@ use std::cmp::PartialEq;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::vec::Vec;
-use crate::a::slot_state::SlotState::InFlight;
 
 impl StagingRing {
     pub(crate) fn in_flight_slots(&self) -> Vec<SlotId> {

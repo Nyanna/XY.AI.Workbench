@@ -13,7 +13,6 @@ use std::ops::Mul;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::vec::Vec;
-use crate::d::ram_data::RamData::Floats;
 
 #[test]
 fn batched_rows_keep_their_task_and_order() {

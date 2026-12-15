@@ -12,9 +12,8 @@ use std::ops::Deref;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
-use std::vec::Vec;
-use crate::d::scope::Scope::Range;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn registry_is_shareable_across_threads() {

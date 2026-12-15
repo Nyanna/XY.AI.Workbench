@@ -5,3 +5,7 @@ impl Precision {
         Precision(level)
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_precision_new.rs"]
+mod tests;

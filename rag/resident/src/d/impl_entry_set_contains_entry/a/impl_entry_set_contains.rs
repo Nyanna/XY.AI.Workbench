@@ -5,8 +5,6 @@ use crate::b::repr::Repr;
 use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::b::repr::Repr::Bitmap;
-use crate::b::repr::Repr::Runs;
 
 impl EntrySet {
     pub(crate) fn contains(&self, id: RawEntryId) -> bool {

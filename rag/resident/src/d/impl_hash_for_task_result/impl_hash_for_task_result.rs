@@ -4,10 +4,6 @@ use crate::a::result_kind::ResultKind;
 use crate::c::task_result::TaskResult;
 use std::hash::Hash;
 use std::hash::Hasher;
-use crate::c::task_result::TaskResult::Embeddings;
-use crate::c::task_result::TaskResult::EntryRefs;
-use crate::c::task_result::TaskResult::Hits;
-use crate::c::task_result::TaskResult::Scores;
 
 impl Hash for TaskResult {
     fn hash<H: Hasher>(&self, state: &mut H) {

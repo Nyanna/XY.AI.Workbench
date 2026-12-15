@@ -4,8 +4,6 @@ use crate::g::run_calibration::c::impl_runner_measure_group::b::impl_runner_time
 use std::iter::Iterator;
 use std::ops::Index;
 use std::ops::Sub;
-use crate::a::dispersion::Dispersion::CoefficientOfVariation;
-use crate::a::dispersion::Dispersion::TrimmedRange;
 
 pub(crate) fn dispersion(samples: &[f64], kind: Dispersion) -> f64 {
     let v = sorted_valid(samples);

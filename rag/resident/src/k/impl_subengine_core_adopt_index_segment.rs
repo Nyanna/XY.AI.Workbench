@@ -14,7 +14,6 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::resource_kind::ResourceKind::Index;
 
 impl SubengineCore {
     /// Segments are identified by index and region; adopting one again replaces it.

@@ -5,8 +5,6 @@ use crate::e::resource_requirements::ResourceRequirements;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::reqs::reqs;
 use std::clone::Clone;
 use std::collections::HashSet;
-use crate::a::operation_kind::OperationKind::Pooling;
-use crate::a::operation_kind::OperationKind::TopK;
 
 #[test]
 fn descriptor_is_key() {

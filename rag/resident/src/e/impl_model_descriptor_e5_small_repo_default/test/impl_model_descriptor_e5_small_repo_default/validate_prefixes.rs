@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::model_config_error::ModelConfigError;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::e::impl_model_descriptor_e5_small_repo_default::impl_model_descriptor_e5_small_repo_default::tests::reason::reason;

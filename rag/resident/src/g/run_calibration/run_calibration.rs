@@ -33,6 +33,7 @@ use std::cmp::PartialOrd;
 use std::collections::HashSet;
 use std::default::Default;
 use std::iter::Iterator;
+use std::iter::once;
 use std::ops::Index;
 use std::option::Option::Some;
 use std::result::Result::Err;
@@ -43,19 +44,6 @@ use std::string::ToString;
 use std::time::Duration;
 use std::time::Instant;
 use std::vec::Vec;
-use crate::a::calibration_error::CalibrationError::Capability;
-use crate::a::calibration_error::CalibrationError::InvalidName;
-use crate::a::calibration_error::CalibrationError::Model;
-use crate::a::calibration_error::CalibrationError::TargetMismatch;
-use crate::a::model_config_error::ModelConfigError::Incompatible;
-use crate::a::stage_calibration::StageCalibration::Axis;
-use crate::a::stage_calibration::StageCalibration::Full;
-use crate::a::stage_calibration::StageCalibration::Verification;
-use crate::b::outcome::Outcome::Discarded;
-use crate::b::outcome::Outcome::Dominated;
-use crate::b::outcome::Outcome::Measured;
-use crate::b::outcome::Outcome::Skipped;
-use std::iter::once;
 
 pub(crate) fn run_calibration(
     target: TargetCalibration,
@@ -294,3 +282,7 @@ pub(crate) fn product(axes: &[(AxisCapability, Vec<ValueCapability>)]) -> Vec<Co
     }
     cur
 }
+
+#[cfg(test)]
+#[path = "test/run_calibration.rs"]
+mod tests;

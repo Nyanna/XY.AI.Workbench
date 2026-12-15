@@ -4,8 +4,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::compute_error::ComputeError::Mismatch;
-use crate::a::compute_error::ComputeError::Overflow;
 
 impl FloatBatch {
     pub(crate) fn new(rows: usize, cols: usize, data: Vec<f32>) -> Result<Self, ComputeError> {

@@ -4,11 +4,11 @@ use crate::e::device_result::DeviceResult;
 use crate::h::gpu_workspace::GpuWorkspace;
 use crate::d::tensor_ref::TensorRef;
 use std::iter::Iterator;
+use std::mem::size_of;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
-use std::mem::size_of;
 
 impl GpuWorkspace {
     /// Host copy of a device output of rows of `dim` F32 values, row-major.

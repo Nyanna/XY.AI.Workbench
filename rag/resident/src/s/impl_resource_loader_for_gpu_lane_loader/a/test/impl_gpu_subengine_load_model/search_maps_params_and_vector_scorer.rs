@@ -11,7 +11,6 @@ use crate::g::task_spec::TaskSpec;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_model::e5_model;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::search_task::search_task;
 use std::convert::Into;
-use crate::g::task_spec::TaskSpec::Similarity;
 
 #[test]
 fn search_maps_params_and_vector_scorer() {

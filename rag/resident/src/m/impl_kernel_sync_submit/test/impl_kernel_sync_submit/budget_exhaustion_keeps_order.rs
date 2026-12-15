@@ -14,9 +14,9 @@ use std::clone::Clone;
 use std::ops::Deref;
 use std::result::Result::Ok;
 use std::sync::Arc;
+use std::thread::sleep;
 use std::time::Duration;
 use std::vec::Vec;
-use std::thread::sleep;
 
 #[test]
 fn budget_exhaustion_keeps_order() {

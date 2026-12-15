@@ -7,7 +7,6 @@ use crate::a::index_id::IndexId;
 use crate::e::lazy_index::LazyIndex;
 use std::result::Result;
 use std::sync::Arc;
-use crate::c::cpu_error::CpuError::IndexOpen;
 
 impl CpuManager {
     /// Opens the index on the first call and returns the same instance afterwards.

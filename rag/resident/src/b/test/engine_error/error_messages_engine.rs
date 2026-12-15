@@ -2,7 +2,6 @@ use crate::b::engine_error::EngineError;
 use crate::a::planner_config_error::PlannerConfigError;
 use std::clone::Clone;
 use std::string::ToString;
-use crate::a::planner_config_error::PlannerConfigError::StartFailed;
 
 #[test]
 fn error_messagesEngine() {

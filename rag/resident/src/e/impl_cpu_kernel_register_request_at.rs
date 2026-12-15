@@ -1,6 +1,6 @@
 use crate::d::cpu_kernel_register::CpuKernelRegister;
 use crate::a::cpu_score_kernel::CpuScoreKernel;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::kernel_error::KernelError;
 use crate::b::kernel_handle::KernelHandle;
 use crate::c::kernel_state::KernelState;
@@ -14,7 +14,6 @@ use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
 use std::time::Instant;
-use crate::a::kernel_error::KernelError::UnknownKernel;
 
 impl CpuKernelRegister {
     pub(crate) fn request_at(

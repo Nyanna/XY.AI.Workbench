@@ -6,7 +6,6 @@ use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::option::Option;
-use crate::a::slot_state::SlotState::InFlight;
 
 impl InnerStaging {
     pub(crate) fn oldest_in_flight(&self) -> Option<(usize, u64, Event)> {

@@ -10,7 +10,6 @@ use std::option::Option;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use crate::b::arena_bytes::ArenaBytes::Ordinary;
 
 impl IndexArenaSource for MemSource {
     fn advice_target(&self) -> Option<Arc<dyn AdviceTarget>> {

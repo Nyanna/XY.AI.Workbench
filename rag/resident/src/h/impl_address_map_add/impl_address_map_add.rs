@@ -10,9 +10,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use crate::b::map_error::MapError::DuplicateId;
-use crate::b::map_error::MapError::EmptySegment;
-use crate::b::map_error::MapError::Overlap;
 
 impl AddressMap {
     pub(crate) fn add(&mut self, entry: EntryAddress) -> Result<(), MapError> {

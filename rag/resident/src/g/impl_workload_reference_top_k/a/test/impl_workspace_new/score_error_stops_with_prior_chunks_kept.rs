@@ -20,7 +20,6 @@ use std::ops::Index;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::time::Duration;
-use crate::f::score_range::a::task_class::TaskClass::Query;
 
 #[test]
 fn score_error_stops_with_prior_chunks_kept() {

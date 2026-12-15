@@ -1,5 +1,5 @@
 use crate::b::compute_d_types::ComputeDTypes;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_kind::DeviceKind;
 use crate::a::lib_tensor::LibTensor;
 use crate::c::model_descriptor::ModelDescriptor;
@@ -15,8 +15,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::pool_on_device::pool_on_device;
 use std::iter::Iterator;
 use std::vec::Vec;
-use crate::a::device_kind::DeviceKind::GpuKind;
-use crate::a::pooling::Pooling::Mean;
 
 /// A half precision encoder rounds every activation to an 11 bit mantissa (relative error up
 /// to 2^-11 per operation over 12 layers); the pooled direction must still agree.

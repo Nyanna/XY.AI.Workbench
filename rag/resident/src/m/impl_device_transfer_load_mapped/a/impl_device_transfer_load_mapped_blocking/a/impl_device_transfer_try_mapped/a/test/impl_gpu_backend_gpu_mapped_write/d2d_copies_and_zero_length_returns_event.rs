@@ -13,9 +13,6 @@ use std::iter::Iterator;
 use std::ops::Index;
 use std::option::Option::Some;
 use std::vec::Vec;
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::b::host_source::HostSource::Pageable;
 
 #[test]
 fn d2d_copies_and_zero_length_returns_event() {

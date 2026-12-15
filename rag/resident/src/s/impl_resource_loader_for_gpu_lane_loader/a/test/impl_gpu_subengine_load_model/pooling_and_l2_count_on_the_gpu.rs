@@ -31,11 +31,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::ops::Fn;
 use std::option::Option::None;
 use std::result::Result::Ok;
-use crate::a::operation_kind::OperationKind::L2Normalization;
-use crate::a::operation_kind::OperationKind::Pooling;
-use crate::d::ram_data::RamData::Floats;
-use crate::f::step_output::StepOutput::Ram;
-use crate::g::chain_input::ChainInput::Data;
 
 #[test]
 fn pooling_and_l2_count_on_the_gpu() {

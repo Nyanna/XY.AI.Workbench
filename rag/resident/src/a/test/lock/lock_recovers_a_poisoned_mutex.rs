@@ -3,7 +3,6 @@ use std::clone::Clone;
 use std::ops::Deref;
 use std::sync::Arc;
 use std::sync::Mutex;
-use std::thread;
 use std::thread::spawn;
 
 #[test]

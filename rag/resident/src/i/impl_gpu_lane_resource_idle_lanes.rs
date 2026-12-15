@@ -6,7 +6,6 @@ use crate::f::lane_slot::LaneSlot;
 use std::iter::Iterator;
 use std::marker::Send;
 use std::marker::Sync;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::SeqCst;
 
 impl<M, P> GpuLaneResource<M, P>

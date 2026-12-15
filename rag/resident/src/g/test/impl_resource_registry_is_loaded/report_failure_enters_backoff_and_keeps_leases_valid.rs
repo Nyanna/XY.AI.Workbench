@@ -12,9 +12,6 @@ use std::ops::Add;
 use std::ops::Deref;
 use std::option::Option::Some;
 use std::time::Instant;
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::e::init_request::InitRequest::Backoff;
-use crate::e::init_request::InitRequest::Ready;
 
 #[test]
 fn report_failure_enters_backoff_and_keeps_leases_valid() {

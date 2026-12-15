@@ -1,5 +1,6 @@
 use crate::b::format_error::FormatError;
 use crate::c::column_schema::column_schema;
+use arrow::datatypes::DataType::FixedSizeList;
 use arrow::datatypes::DataType;
 use arrow::datatypes::Schema;
 use std::cmp::PartialEq;
@@ -9,8 +10,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
-use arrow::datatypes::DataType::FixedSizeList;
-use crate::b::format_error::FormatError::ColumnSchemaMismatch;
 
 pub(crate) fn check_column_schema(found: &Schema, dimension: usize) -> Result<(), FormatError> {
     let expected = column_schema(dimension)?;

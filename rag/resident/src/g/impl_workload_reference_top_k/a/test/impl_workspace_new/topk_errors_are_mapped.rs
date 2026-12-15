@@ -20,7 +20,6 @@ use std::option::Option::None;
 use std::result::Result::Err;
 use std::string::ToString;
 use std::time::Duration;
-use crate::f::score_range::a::task_class::TaskClass::Query;
 
 #[test]
 fn topk_errors_are_mapped() {

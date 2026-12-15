@@ -5,9 +5,8 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::string::String;
 use std::sync::Arc;
-use std::thread;
-use std::vec::Vec;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn concurrent_completion_single_winner() {

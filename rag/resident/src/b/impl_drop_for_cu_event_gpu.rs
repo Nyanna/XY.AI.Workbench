@@ -1,8 +1,6 @@
 use crate::a::cu_event_gpu::CuEventGpu;
-use cudarc::driver::result as drv;
-use cudarc::driver::result;
-use std::ops::Drop;
 use cudarc::driver::result::event::destroy;
+use std::ops::Drop;
 
 impl Drop for CuEventGpu {
     fn drop(&mut self) {

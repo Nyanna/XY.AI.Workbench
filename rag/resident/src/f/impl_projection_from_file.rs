@@ -7,7 +7,6 @@ use std::option::Option::Some;
 use std::path::Path;
 use std::result::Result;
 use std::string::ToString;
-use crate::a::projection_error::ProjectionError::Load;
 
 impl Projection {
     pub(crate) fn from_file(

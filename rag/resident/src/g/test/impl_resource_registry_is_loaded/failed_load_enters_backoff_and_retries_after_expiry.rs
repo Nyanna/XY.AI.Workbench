@@ -16,9 +16,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::time::Duration;
 use std::time::Instant;
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::e::init_request::InitRequest::Backoff;
-use crate::e::init_request::InitRequest::Started;
 
 #[test]
 fn failed_load_enters_backoff_and_retries_after_expiry() {

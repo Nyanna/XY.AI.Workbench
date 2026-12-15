@@ -34,7 +34,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::convert::Into;
 use std::option::Option::Some;
 use std::result::Result::Err;
-use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 #[test]
 fn an_event_error_fails_every_task_of_the_batch() {

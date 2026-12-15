@@ -30,9 +30,6 @@ use std::clone::Clone;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Gpu;
-use crate::a::queue_kind::QueueKind::Shared;
 
 #[test]
 fn shutdown_aborts_waiting_operations() {

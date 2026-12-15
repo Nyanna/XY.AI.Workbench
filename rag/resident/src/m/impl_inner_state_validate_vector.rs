@@ -6,8 +6,6 @@ use std::convert::TryFrom;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::e::gpu_manager_error::GpuManagerError::InvalidVector;
-use crate::e::gpu_manager_error::GpuManagerError::TooManyTokens;
 
 impl InnerState {
     /// Token count of a vector, or the reason it does not fit a slot.

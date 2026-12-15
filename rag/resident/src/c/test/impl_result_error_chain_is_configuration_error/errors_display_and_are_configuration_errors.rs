@@ -2,13 +2,6 @@ use crate::a::data_shape::DataShape;
 use crate::a::report_error::ReportError;
 use crate::b::result_error_chain::ResultErrorChain;
 use std::string::ToString;
-use crate::a::data_shape::DataShape::HitList;
-use crate::a::report_error::ReportError::MissingSearchParams;
-use crate::b::result_error_chain::ResultErrorChain::EmbeddingSplit;
-use crate::b::result_error_chain::ResultErrorChain::KindMismatch;
-use crate::b::result_error_chain::ResultErrorChain::MissingResult;
-use crate::b::result_error_chain::ResultErrorChain::NotMaterialized;
-use crate::b::result_error_chain::ResultErrorChain::Report;
 
 #[test]
 fn errors_display_and_are_configuration_errors() {

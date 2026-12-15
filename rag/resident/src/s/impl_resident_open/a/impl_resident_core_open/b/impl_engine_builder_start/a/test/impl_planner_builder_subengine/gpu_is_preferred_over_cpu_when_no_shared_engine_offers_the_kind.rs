@@ -8,9 +8,6 @@ use crate::b::planned_op::PlannedOp;
 use crate::h::planned_operation::PlannedOperation;
 use crate::k::planner::Planner;
 use crate::a::queue_kind::QueueKind;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Gpu;
-use crate::a::queue_kind::QueueKind::Shared;
 use crate::a::resource_kind::ResourceKind;
 use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
@@ -27,7 +24,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
-use crate::a::resource_kind::ResourceKind::Index;
 
 #[test]
 fn gpu_is_preferred_over_cpu_when_no_shared_engine_offers_the_kind() {

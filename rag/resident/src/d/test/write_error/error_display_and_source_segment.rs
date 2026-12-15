@@ -4,8 +4,6 @@ use crate::d::write_error::WriteError;
 use std::convert::From;
 use std::error::Error;
 use std::string::ToString;
-use crate::c::slot_error::SlotError::SlotOutOfRange;
-use crate::d::write_error::WriteError::NotReserved;
 
 #[test]
 fn error_display_and_sourceSegment() {

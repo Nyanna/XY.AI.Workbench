@@ -13,9 +13,8 @@ use crate::b::resident_task_error::ResidentTaskError;
 use crate::n::step_closer::StepCloser;
 use crate::i::write_plan_registry::WritePlanRegistry;
 use crate::n::index_write_step::index_write_step::index_write_step;
-use std::result::Result;
-use crate::a::launch::Launch::Finished;
 use std::mem::take;
+use std::result::Result;
 
 impl BatchRunner<ResidentStep> for IndexWriteRunner {
     fn collect(

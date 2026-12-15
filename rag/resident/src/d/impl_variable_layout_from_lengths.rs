@@ -5,9 +5,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::addr_layout_error::AddrLayoutError::Overflow;
-use crate::a::addr_layout_error::AddrLayoutError::TooManyEntries;
-use crate::b::variable_repr::VariableRepr::Offsets;
 
 impl VariableLayout {
     /// Contiguous: exclusive prefix sum of the lengths on `base`; n lengths give n+1 offsets.

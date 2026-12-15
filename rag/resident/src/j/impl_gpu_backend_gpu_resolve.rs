@@ -9,7 +9,6 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::backend_error_memory::BackendErrorMemory::StaleRegion;
 
 impl GpuBackendGpu {
     /// Validates liveness and bounds of `handle` against the arena block in `slot`.

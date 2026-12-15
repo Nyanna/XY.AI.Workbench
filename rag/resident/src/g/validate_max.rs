@@ -1,6 +1,6 @@
 use crate::a::adapter_error::AdapterError;
 use crate::a::bounds::Bounds;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::e::doc_segment::DocSegment;
 use crate::b::geometry_max::GeometryMax;
 use crate::a::lib_tensor::LibTensor;
@@ -20,11 +20,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use crate::b::source_error_query::SourceErrorQuery::SlotRange;
-use crate::c::max_sim_error::MaxSimError::InvalidDim;
-use crate::c::max_sim_error::MaxSimError::Mismatch;
-use crate::c::max_sim_error::MaxSimError::Shape;
-use crate::c::max_sim_error::MaxSimError::Source;
 
 pub(crate) fn validateMax<'a>(
     req: &TopKRequest<'a>,

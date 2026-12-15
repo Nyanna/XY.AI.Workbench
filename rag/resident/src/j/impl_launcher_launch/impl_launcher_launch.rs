@@ -12,11 +12,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use crate::a::launch_mode::LaunchMode::Direct;
-use crate::a::launch_mode::LaunchMode::GraphCapture;
-use crate::a::launch_mode::LaunchMode::Persistent;
-use crate::d::launch_error::LaunchError::Kernel;
-use crate::d::launch_error::LaunchError::NotAvailable;
 
 impl Launcher {
     pub(crate) fn launch<W>(

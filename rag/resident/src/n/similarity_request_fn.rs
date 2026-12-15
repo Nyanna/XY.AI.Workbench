@@ -36,14 +36,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use crate::a::operation_kind::OperationKind::Similarity;
-use crate::a::scoring::Scoring::Cosine;
-use crate::a::scoring::Scoring::DotProduct;
-use crate::a::scoring::Scoring::NegEuclidean;
-use crate::b::resident_task_error::ResidentTaskError::Contract;
-use crate::d::ram_data::RamData::Floats;
-use crate::d::scope::Scope::All;
-use crate::f::step_output::StepOutput::Ram;
 
 /// Reads and checks the Similarity step of a scorer resource on `device`. `default_index` is the
 /// index the step scores when its requirements name none.

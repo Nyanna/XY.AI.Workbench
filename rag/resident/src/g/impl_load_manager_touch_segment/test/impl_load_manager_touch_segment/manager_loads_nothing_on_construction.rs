@@ -10,7 +10,6 @@ use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::
 use std::default::Default;
 use std::option::Option::None;
 use std::sync::atomic::Ordering;
-use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode::Ok;
 
 #[test]
 fn manager_loads_nothing_on_construction() {

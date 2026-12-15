@@ -10,9 +10,8 @@ use std::option::Option::Some;
 use std::string::String;
 use std::sync::Arc;
 use std::sync::Mutex;
-use std::thread;
-use std::vec::Vec;
 use std::thread::current;
+use std::vec::Vec;
 
 #[test]
 fn single_thread_preserves_order_and_names_thread() {

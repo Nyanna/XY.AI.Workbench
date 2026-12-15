@@ -4,7 +4,6 @@ use crate::a::shape_error::ShapeError;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::shape_error::ShapeError::DimMismatch;
 
 impl QueryBatch {
     pub(crate) fn push(&mut self, q: Query) -> Result<(), ShapeError> {

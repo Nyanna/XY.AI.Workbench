@@ -11,8 +11,6 @@ use std::ops::DerefMut;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::time::Instant;
-use crate::a::step_worker::StepWorker::Idle;
-use crate::a::step_worker::StepWorker::Worked;
 
 impl WorkSource for EngineWork {
     fn run_once(&self, worker: usize) -> StepWorker {

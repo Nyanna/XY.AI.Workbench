@@ -6,7 +6,6 @@ use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::result::Result;
 use std::sync::Arc;
-use crate::a::resident_error::ResidentError::Index;
 
 impl ResidentCore {
     /// The open index `name`.

@@ -1,17 +1,12 @@
 use crate::a::adapter_error::AdapterError;
-use crate::a::d_type::DTypeD;
-use crate::b::layout::LayoutLayout;
+use crate::a::d_type_d::DTypeD;
+use crate::b::layout_layout::LayoutLayout;
 use crate::b::region_handle::RegionHandle;
 use crate::e::wrap_region::a::validate_wrap::a::elems_to_bytes::elems_to_bytes;
 use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::adapter_error::AdapterError::LayoutExceedsRegion;
-use crate::a::adapter_error::AdapterError::Misaligned;
-use crate::a::adapter_error::AdapterError::NotContiguous;
-use crate::a::adapter_error::AdapterError::OutOfBounds;
-use crate::a::adapter_error::AdapterError::Overflow;
 
 pub(crate) fn validate_wrap(
     block_len: u64,

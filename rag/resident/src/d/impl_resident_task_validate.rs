@@ -7,9 +7,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::resident_task_error::ResidentTaskError::Contract;
-use crate::c::resident_task::ResidentTask::Embed;
-use crate::c::resident_task::ResidentTask::Search;
 
 impl ResidentTask {
     /// Checks the invariants the engine cannot report once the task is submitted.

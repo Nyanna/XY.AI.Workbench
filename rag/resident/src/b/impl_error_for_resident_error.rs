@@ -3,7 +3,6 @@ use std::error::Error;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
-use crate::a::resident_error::ResidentError::Io;
 
 impl Error for ResidentError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {

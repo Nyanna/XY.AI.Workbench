@@ -10,9 +10,8 @@ use std::default::Default;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::option::Option::Some;
-use std::vec::Vec;
-use crate::a::device_handle::DeviceHandle::GpuHandle;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn concurrent_calls_are_independent() {

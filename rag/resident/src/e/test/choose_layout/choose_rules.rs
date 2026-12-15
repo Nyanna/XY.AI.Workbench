@@ -4,7 +4,6 @@ use crate::a::fixed_layout::FixedLayout;
 use crate::c::variable_layout::VariableLayout;
 use crate::e::choose_layout::choose_layout;
 use std::result::Result::Err;
-use crate::d::addr_layout::AddrLayout::Fixed;
 
 #[test]
 fn choose_rules() {

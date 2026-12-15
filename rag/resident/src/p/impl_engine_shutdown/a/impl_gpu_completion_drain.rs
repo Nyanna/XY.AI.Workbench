@@ -9,12 +9,10 @@ use crate::a::taken_via::TakenVia;
 use crate::a::lock::lock;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
-use std::ops::DerefMut;
-use std::sync::atomic::Ordering;
-use std::vec::Vec;
-use crate::a::taken_via::TakenVia::EventQuery;
 use std::mem::take;
+use std::ops::DerefMut;
 use std::sync::atomic::Ordering::Release;
+use std::vec::Vec;
 
 impl GpuCompletion {
     pub(crate) fn drain(&self) -> Vec<FinishedLane> {

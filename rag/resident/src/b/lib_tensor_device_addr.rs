@@ -1,16 +1,15 @@
 use crate::a::lib_tensor::LibTensor;
 use candle_core::DType;
-use candle_core::Storage;
+use candle_core::Storage::Cuda;
 use cudarc::driver::DevicePtr;
 use std::cmp::PartialEq;
+use std::mem::size_of;
 use std::ops::Deref;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
-use candle_core::Storage::Cuda;
-use std::mem::size_of;
 
 /// Device address of the first element of a contiguous F32 tensor on a CUDA device.
 pub(crate) fn lib_tensor_device_addr(tensor: &LibTensor) -> Result<u64, String> {

@@ -6,9 +6,6 @@ use crate::b::lane_config::LaneConfig;
 use crate::a::lane_kind::LaneKind;
 use crate::a::priority::Priority;
 use std::option::Option::Some;
-use crate::a::device_handle::DeviceHandle::GpuHandle;
-use crate::a::lane_kind::LaneKind::Query;
-use crate::a::priority::Priority::Normal;
 
 /// Query lane with its own stream on device 0; keep the backend alive as long as the lane.
 pub(crate) fn gpu_laneGpuLane() -> (CudaBackend, Lane) {

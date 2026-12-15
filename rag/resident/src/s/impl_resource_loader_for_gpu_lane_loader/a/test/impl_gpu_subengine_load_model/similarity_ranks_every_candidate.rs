@@ -1,7 +1,7 @@
 use crate::f::batch_runner::BatchRunner;
 use crate::g::chain_input::ChainInput;
 use crate::a::chunk_meta::ChunkMeta;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
 use crate::a::device_kind::DeviceKind;
@@ -48,7 +48,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::clone::Clone;
 use std::convert::Into;
 use std::default::Default;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::iter::Iterator;
 use std::mem::drop;
 use std::ops::Fn;
@@ -61,15 +61,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::vec::Vec;
-use crate::a::operation_kind::OperationKind::Similarity;
-use crate::a::scoring::Scoring::Cosine;
-use crate::a::scoring::Scoring::DotProduct;
-use crate::c::resident_task::ResidentTask::Search;
-use crate::d::ram_data::RamData::Floats;
-use crate::d::ram_data::RamData::HitList;
-use crate::f::step_output::StepOutput::Ram;
-use crate::g::chain_input::ChainInput::Data;
-use std::fs::remove_dir_all;
 
 #[test]
 fn similarity_ranks_every_candidate() {

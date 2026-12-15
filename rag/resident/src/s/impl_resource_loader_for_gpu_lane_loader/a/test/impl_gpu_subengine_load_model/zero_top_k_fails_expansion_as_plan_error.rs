@@ -19,8 +19,6 @@ use std::clone::Clone;
 use std::ops::Fn;
 use std::option::Option::None;
 use std::string::ToString;
-use crate::c::plan_error::PlanError::Expand;
-use crate::g::task_spec::TaskSpec::Similarity;
 
 #[test]
 fn zero_top_k_fails_expansion_as_plan_error() {

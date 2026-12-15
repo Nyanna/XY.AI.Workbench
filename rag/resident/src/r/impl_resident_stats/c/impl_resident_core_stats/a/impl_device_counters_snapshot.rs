@@ -7,9 +7,8 @@ use crate::a::operation_kind::OperationKind;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::PoisonError;
-use std::sync::atomic::Ordering;
-use std::vec::Vec;
 use std::sync::atomic::Ordering::Relaxed;
+use std::vec::Vec;
 
 impl DeviceCounters {
     /// Non-zero counts, ascending by device and operation class.

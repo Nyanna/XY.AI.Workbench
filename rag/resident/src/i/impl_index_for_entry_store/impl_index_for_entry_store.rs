@@ -1,5 +1,5 @@
 use crate::a::access_method::AccessMethod;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::b::entry_error::EntryError;
 use crate::a::entry_id::EntryId;
 use crate::e::entry_store::EntryStore;
@@ -33,9 +33,6 @@ use std::result::Result;
 use std::string::ToString;
 use std::vec::Vec;
 use tracing::error;
-use crate::a::meta_source::MetaSource::Keep;
-use crate::b::index_error::IndexError::Backend;
-use crate::c::slot_entry::SlotEntry::Tombstone;
 
 impl Index for EntryStore {
     fn access_methods(&self) -> &[AccessMethod] {

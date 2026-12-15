@@ -52,14 +52,9 @@ use crate::a::lock::lock;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::task_output::task_output;
 use std::clone::Clone;
 use std::convert::Into;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::option::Option::None;
 use std::result::Result::Err;
-use crate::a::arena_kind::ArenaKind::Workspace;
-use crate::a::device_handle::DeviceHandle::GpuHandle;
-use crate::f::step_output::StepOutput::Device;
-use crate::g::chain_input::ChainInput::Data;
-use std::fs::remove_dir_all;
 
 #[test]
 fn an_event_error_gives_up_the_slots() {

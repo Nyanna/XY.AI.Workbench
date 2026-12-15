@@ -16,7 +16,6 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::vec::Vec;
-use crate::a::embedding_mode::EmbeddingMode::Passage;
 
 #[test]
 fn embedding_descriptor_carries_resource_and_mode() {

@@ -19,10 +19,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::projection_error::ProjectionError::IncompatibleDType;
-use crate::a::projection_error::ProjectionError::IncompatibleShape;
-use crate::a::projection_error::ProjectionError::WeightNameMismatch;
-use crate::c::build_projection::a::kind::Kind::Bf16;
 
 pub(crate) fn buildProjection(
     fetch: Fetch<'_, '_>,

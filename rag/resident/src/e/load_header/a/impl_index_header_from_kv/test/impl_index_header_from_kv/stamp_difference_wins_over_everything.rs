@@ -8,8 +8,6 @@ use crate::e::load_header::a::impl_index_header_from_kv::impl_index_header_from_
 use crate::e::load_header::a::impl_index_header_from_kv::impl_index_header_from_kv::tests::record_change::recordChange;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::c::check_file::b::change_check::ChangeCheck::ContentCheckRequired;
-use crate::c::check_file::b::change_check::ChangeCheck::Unchanged;
 
 #[test]
 fn stamp_difference_wins_over_everything() {

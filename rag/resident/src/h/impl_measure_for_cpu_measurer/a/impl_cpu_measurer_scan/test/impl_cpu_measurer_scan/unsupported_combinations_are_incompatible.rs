@@ -15,7 +15,6 @@ use crate::c::operands::operands;
 use crate::h::impl_measure_for_cpu_measurer::a::impl_cpu_measurer_scan::impl_cpu_measurer_scan::tests::plain_cpu::plainCpu;
 use crate::c::scoring_fn::scoring;
 use std::result::Result::Err;
-use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
 
 #[test]
 fn unsupported_combinations_are_incompatible() {

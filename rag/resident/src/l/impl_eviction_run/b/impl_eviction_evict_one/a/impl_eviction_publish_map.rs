@@ -7,7 +7,6 @@ use crate::a::segment_id::SegmentId;
 use log::warn;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use crate::b::map_error::MapError::StaleMapping;
 
 impl Eviction {
     pub(crate) fn publish_map(&self, first: AddressMap, segment: SegmentId) {

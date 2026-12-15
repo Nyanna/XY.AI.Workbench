@@ -2,12 +2,6 @@ use crate::c::entry_set::EntrySet;
 use crate::d::scope::Scope;
 use crate::a::scope_kind::ScopeKind;
 use std::option::Option::None;
-use crate::d::scope::Scope::All;
-use crate::d::scope::Scope::Centroid;
-use crate::d::scope::Scope::Prefix;
-use crate::d::scope::Scope::Range;
-use crate::d::scope::Scope::Set;
-use crate::d::scope::Scope::Subtree;
 
 #[test]
 fn scope_names_and_kinds() {

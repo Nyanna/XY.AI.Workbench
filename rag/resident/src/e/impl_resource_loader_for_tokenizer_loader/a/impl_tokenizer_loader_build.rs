@@ -11,9 +11,6 @@ use std::clone::Clone;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result;
-use crate::a::tokenizer_load_error::TokenizerLoadError::Normalization;
-use crate::a::tokenizer_source::TokenizerSource::File;
-use crate::a::tokenizer_source::TokenizerSource::Loaded;
 
 impl TokenizerLoader {
     pub(crate) fn build(&self) -> Result<LoadedTokenizer, TokenizerLoadError> {

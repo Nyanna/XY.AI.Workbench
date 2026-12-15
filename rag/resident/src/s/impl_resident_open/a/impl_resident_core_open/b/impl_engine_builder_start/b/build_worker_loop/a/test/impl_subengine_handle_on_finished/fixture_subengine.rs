@@ -13,11 +13,10 @@ use std::clone::Clone;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
-use std::vec::Vec;
 use std::sync::Mutex;
+use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering::SeqCst;
+use std::vec::Vec;
 
 pub(crate) fn fixtureSubengine(device: DeviceKind, owned_tag: u64) -> FixtureSubengineTest {
     let builds = Arc::new(AtomicUsize::new(0));

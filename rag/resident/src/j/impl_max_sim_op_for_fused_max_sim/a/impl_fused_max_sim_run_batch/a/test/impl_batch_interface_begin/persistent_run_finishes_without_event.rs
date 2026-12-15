@@ -16,7 +16,6 @@ use std::clone::Clone;
 use std::default::Default;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use crate::b::batch_mode::BatchMode::Persistent;
 
 #[test]
 fn persistent_run_finishes_without_event() {

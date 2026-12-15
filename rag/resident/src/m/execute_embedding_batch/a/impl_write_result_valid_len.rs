@@ -1,6 +1,4 @@
 use crate::c::write_result::WriteResult;
-use crate::c::write_result::WriteResult::Complete;
-use crate::c::write_result::WriteResult::Partial;
 
 impl WriteResult {
     pub(crate) fn valid_len(&self) -> u64 {

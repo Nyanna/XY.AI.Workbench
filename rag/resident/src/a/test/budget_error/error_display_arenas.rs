@@ -1,9 +1,7 @@
 use crate::a::budget_error::BudgetError;
 use std::convert::Into;
-use std::string::ToString;
-use crate::a::budget_error::BudgetError::DoesNotFit;
-use crate::a::budget_error::BudgetError::MemoryQueryFailed;
 use std::error::Error;
+use std::string::ToString;
 
 #[test]
 fn error_displayArenas() {

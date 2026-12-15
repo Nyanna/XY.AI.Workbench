@@ -1,5 +1,4 @@
 use crate::a::profile_selector::ProfileSelector;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::SeqCst;
 
 impl ProfileSelector {

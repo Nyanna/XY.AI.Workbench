@@ -16,10 +16,9 @@ use crate::a::stamp::Stamp;
 use crate::f::step_output::StepOutput;
 use crate::s::impl_resident_open::impl_resident_open::tests::temp_ingest::TempIngest;
 use std::clone::Clone;
-use std::fs;
-use std::result::Result::Err;
 use std::fs::create_dir;
 use std::fs::write;
+use std::result::Result::Err;
 
 #[test]
 fn a_failed_batch_does_not_persist_the_overlay() {

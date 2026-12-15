@@ -15,8 +15,6 @@ use std::option::Option::Some;
 use std::string::ToString;
 use std::time::Duration;
 use std::time::Instant;
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::a::memory_class::MemoryClass::Vram;
 
 #[test]
 fn eviction_respects_ttl_per_class() {

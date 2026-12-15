@@ -11,10 +11,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::free_error::FreeError::AlreadyFreed;
-use crate::b::free_error::FreeError::ForeignArena;
-use crate::b::free_error::FreeError::Mismatch;
-use crate::b::free_error::FreeError::UnknownRegion;
 
 impl Bookkeeping {
     pub(crate) fn free(

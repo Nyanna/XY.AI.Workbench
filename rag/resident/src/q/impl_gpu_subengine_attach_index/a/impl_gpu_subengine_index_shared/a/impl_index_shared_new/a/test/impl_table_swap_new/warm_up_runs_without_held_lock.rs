@@ -20,7 +20,6 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
-use crate::a::launch_mode::LaunchMode::Direct;
 
 #[test]
 fn warm_up_runs_without_held_lock() {

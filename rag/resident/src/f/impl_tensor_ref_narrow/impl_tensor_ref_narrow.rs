@@ -1,12 +1,11 @@
 use crate::c::access_region::AccessRegion;
-use crate::b::layout::LayoutLayout;
 use crate::a::layout_error::LayoutError;
+use crate::b::layout_layout::LayoutLayout;
 use crate::d::tensor_ref::TensorRef;
 use crate::b::tensor_ref_error::TensorRefError;
 use std::clone::Clone;
 use std::result::Result::Err;
 use std::result::Result;
-use crate::b::tensor_ref_error::TensorRefError::ExceedsRegion;
 
 impl TensorRef {
     pub(crate) fn narrow(

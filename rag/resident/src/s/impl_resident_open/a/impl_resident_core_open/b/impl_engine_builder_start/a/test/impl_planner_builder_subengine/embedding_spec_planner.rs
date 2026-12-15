@@ -5,8 +5,6 @@ use crate::a::model_id::ModelId;
 use crate::g::task_spec::TaskSpec;
 use std::option::Option;
 use std::string::ToString;
-use crate::a::embedding_mode::EmbeddingMode::Query;
-use crate::g::task_spec::TaskSpec::Embedding;
 
 pub(crate) fn embedding_specPlanner(model: &str, target: Option<&str>) -> TaskSpec {
     Embedding {

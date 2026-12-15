@@ -6,7 +6,6 @@ use crate::c::table_swap_error::TableSwapError;
 use crate::c::tracker::Tracker;
 use crate::a::lock::lock;
 use std::result::Result;
-use crate::c::table_swap_error::TableSwapError::UnknownReader;
 
 impl TableSwap {
     /// Reported epoch of the reader, independent of its quiescent flag.

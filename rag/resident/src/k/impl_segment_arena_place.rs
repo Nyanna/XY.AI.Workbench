@@ -14,7 +14,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::allocator_error::AllocatorError::AllocationFailed;
 
 impl<A: Borrow<Allocator>> SegmentArena<A> {
     /// Allocates a region of `region_len` bytes and aligns a segment of `len` bytes inside it.

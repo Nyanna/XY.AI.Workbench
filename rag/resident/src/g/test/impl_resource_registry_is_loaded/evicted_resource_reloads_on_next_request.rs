@@ -7,7 +7,6 @@ use crate::g::impl_resource_registry_is_loaded::tests::registry_with::registry_w
 use std::clone::Clone;
 use std::ops::Add;
 use std::time::Instant;
-use crate::a::memory_class::MemoryClass::Ram;
 
 #[test]
 fn evicted_resource_reloads_on_next_request() {

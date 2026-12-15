@@ -24,14 +24,6 @@ use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-use crate::d::ram_data::RamData::Floats;
-use crate::d::ram_data::RamData::TextList;
-use crate::f::chain_kind::ChainKind::Embedding;
-use crate::f::chain_kind::ChainKind::Inference;
-use crate::f::chain_kind::ChainKind::Similarity;
-use crate::f::step_output::StepOutput::Ram;
-use crate::g::chain_input::ChainInput::Data;
-use crate::g::chain_input::ChainInput::TextPair;
 
 /// Builds only the first node of the chain and the collector for its result.
 pub(crate) fn start_chain<O, D, E>(

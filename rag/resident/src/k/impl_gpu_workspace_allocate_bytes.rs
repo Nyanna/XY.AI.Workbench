@@ -8,7 +8,6 @@ use std::cmp::Ord;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
-use crate::a::arena_kind::ArenaKind::Workspace;
 
 impl GpuWorkspace {
     /// Region of `bytes` bytes (at least one).

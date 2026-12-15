@@ -12,7 +12,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::trio_engine::trioEngine;
 use std::clone::Clone;
 use std::sync::Arc;
-use crate::a::queue_kind::QueueKind::Cpu;
 
 pub(crate) fn blocked_fixture() -> (TestEngine, Arc<Probe>, ReleaseOnDrop) {
     let log = new_logEngine();

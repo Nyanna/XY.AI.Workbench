@@ -13,8 +13,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use crate::b::subengine_error::SubengineError::NotActive;
-use crate::b::subengine_error::SubengineError::UnknownLane;
 
 impl SubengineCore {
     /// Runs `f` with exclusive access to the lane of that kind.

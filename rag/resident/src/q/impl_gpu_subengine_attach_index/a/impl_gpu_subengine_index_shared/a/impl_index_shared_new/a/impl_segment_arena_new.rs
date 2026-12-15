@@ -11,7 +11,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Mutex;
-use crate::d::segment_arena_error::SegmentArenaError::InvalidConfig;
 
 impl<A: Borrow<Allocator>> SegmentArena<A> {
     pub(crate) fn new(

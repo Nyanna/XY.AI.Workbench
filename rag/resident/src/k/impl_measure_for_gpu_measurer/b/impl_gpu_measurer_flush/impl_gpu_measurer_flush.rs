@@ -13,7 +13,6 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::e::measure_error::MeasureError::Rig;
 
 impl<const DIM: usize> GpuMeasurer<DIM> {
     pub(crate) fn flush(&self) -> Result<(), MeasureError> {

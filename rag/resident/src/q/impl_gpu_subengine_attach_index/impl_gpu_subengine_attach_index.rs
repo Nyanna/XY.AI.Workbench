@@ -1,6 +1,6 @@
 use crate::g::allocator_set::AllocatorSet;
 use crate::b::arena_capacities::ArenaCapacities;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::i::eviction::Eviction;
 use crate::e::gpu_config::GpuConfig;
 use crate::b::gpu_device_info::GpuDeviceInfo;
@@ -35,9 +35,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
-use crate::a::resource_kind::ResourceKind::Index;
-use crate::f::gpu_error::GpuError::AlreadyAttached;
-use crate::f::gpu_error::GpuError::InvalidConfig;
 
 impl GpuSubengine {
     /// Builds the memory manager and the coordinator of an index. Loads nothing.

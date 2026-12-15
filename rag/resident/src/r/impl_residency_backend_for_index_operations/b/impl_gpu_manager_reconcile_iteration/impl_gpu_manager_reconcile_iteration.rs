@@ -31,8 +31,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::c::placement::Placement::AlreadyPresent;
-use crate::e::gpu_manager_error::GpuManagerError::Arena;
 
 impl GpuManager {
     /// `Ok(None)`: the index no longer exists.

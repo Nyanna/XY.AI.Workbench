@@ -19,9 +19,6 @@ use std::panic::catch_unwind;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
-use crate::a::device_handle::DeviceHandle::CpuHandle;
-use crate::a::launch::Launch::Finished;
-use crate::a::launch::Launch::Pending;
 
 impl<M, P> CpuLaneResource<M, P>
 where

@@ -6,8 +6,6 @@ use crate::b::event_error::EventError;
 use crate::h::gpu_backend_gpu::GpuBackendGpu;
 use crate::f::h2d::h2d;
 use std::string::ToString;
-use crate::a::blocking_error::BlockingError::Cancelled;
-use crate::a::blocking_error::BlockingError::Panicked;
 
 impl DeviceTransfer {
     pub(crate) fn blocking_failure(&self, error: BlockingError) -> DeviceTransferError {

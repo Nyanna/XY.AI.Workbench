@@ -1,7 +1,6 @@
 use crate::j::lease_manifest::LeaseManifest;
 use crate::i::manifest::Manifest;
 use crate::h::manifest_inner::ManifestInner;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::AcqRel;
 
 impl LeaseManifest {

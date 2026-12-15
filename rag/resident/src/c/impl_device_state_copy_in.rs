@@ -2,12 +2,10 @@ use crate::b::device_state::DeviceState;
 use crate::a::stream_owner_cuda::StreamOwnerCuda;
 use crate::a::lock::lock;
 use crate::a::text_cuda::textCuda;
-use cudarc::driver::result as drv;
-use cudarc::driver::result;
+use cudarc::driver::result::memcpy_htod_async;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
-use cudarc::driver::result::memcpy_htod_async;
 
 impl DeviceState {
     pub(crate) fn copy_in(&self, dst: u64, bytes: &[u8]) -> Result<(), String> {

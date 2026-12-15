@@ -1,10 +1,10 @@
 use crate::b::batch_info::BatchInfo;
-use crate::s::impl_resident_open::a::impl_resident_core_open::a::cpu_subengine_name::CPU_SUBENGINE_NAME;
+use crate::a::cpu_subengine_name::CPU_SUBENGINE_NAME;
 use crate::g::chain_input::ChainInput;
-use crate::s::impl_resident_open::a::impl_resident_core_open::a::cpu_deps::CpuDeps;
-use crate::s::impl_resident_open::a::impl_resident_core_open::b::cpu_setup::CpuSetup;
+use crate::i::cpu_deps::CpuDeps;
+use crate::j::cpu_setup::CpuSetup;
 use crate::e::cuda_backend::CudaBackend;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::b::device_counters::DeviceCounters;
 use crate::a::device_selection::DeviceSelection;
 use crate::o::engine::Engine;
@@ -15,14 +15,14 @@ use crate::n::engine_wiring::EngineWiring;
 use crate::f::gpu_backend_backend::GpuBackendBackend;
 use crate::e::gpu_config::GpuConfig;
 use crate::b::gpu_device_info::GpuDeviceInfo;
-use crate::s::impl_resident_open::a::impl_resident_core_open::a::gpu_setup::GpuSetup;
+use crate::j::gpu_setup::GpuSetup;
 use crate::a::index_id::IndexId;
 use crate::g::index_store::IndexStore;
 use crate::l::late_sink::LateSink;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::model_id::ModelId;
 use crate::e::model_registry::ModelRegistry;
-use crate::s::impl_resident_open::a::impl_resident_core_open::a::model_setup::ModelSetup;
+use crate::d::model_setup::ModelSetup;
 use crate::b::normalization_params::NormalizationParams;
 use crate::h::op_meta::OpMeta;
 use crate::c::plan_error::PlanError;
@@ -42,7 +42,9 @@ use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::j::subengine_handle::SubengineHandle;
 use crate::i::write_plan_registry::WritePlanRegistry;
-use crate::s::impl_resident_open::a::impl_resident_core_open::a::gpu_subengine_name::gpu_subengine_name;
+use crate::q::cpu_handle_factory_with_scoring::cpu_handle_factory_with_scoring::cpu_handle_factory_with_scoring;
+use crate::r::gpu_handle_factory_with_scoring::gpu_handle_factory_with_scoring::gpu_handle_factory_with_scoring;
+use crate::a::gpu_subengine_name::gpu_subengine_name;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::index_names::index_names;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::resident_batch_probe::resident_batch_probe;
 use crate::e::resident_descriptor::resident_descriptor;
@@ -52,11 +54,15 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::resident_plan_e
 use std::clone::Clone;
 use std::cmp::Ord;
 use std::cmp::PartialEq;
+use std::convert::From;
 use std::default::Default;
-use std::env;
+use std::env::temp_dir;
+use std::env::var_os;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
+use std::path::Path;
+use std::path::PathBuf;
 use std::process;
 use std::result::Result::Err;
 use std::result::Result::Ok;
@@ -66,17 +72,7 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
-use crate::s::impl_resident_open::a::impl_resident_core_open::c::cpu_handle_factory::cpu_handle_factory::cpu_handle_factory_with_scoring;
-use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::gpu_handle_factory::gpu_handle_factory_with_scoring;
-use crate::a::device_selection::DeviceSelection::CpuOnly;
-use crate::a::device_selection::DeviceSelection::Dual;
-use crate::a::device_selection::DeviceSelection::GpuOnly;
-use crate::a::resident_error::ResidentError::Device;
-use crate::b::engine_error::EngineError::Subengine;
-use std::env::temp_dir;
-use std::env::var_os;
-use std::path::Path;
-use std::path::PathBuf;
+
 impl ResidentCore {
     /// Opens the indexes and starts the engine on the selected devices. A GPU selection without a
     /// usable GPU fails with `ResidentError::Device`; there is no fallback to the CPU.
@@ -181,8 +177,22 @@ impl ResidentCore {
         })
     }
 }
+
 pub(crate) static NEXT_WORK_DIR: AtomicU64 = AtomicU64::new(0);
+
 pub(crate) type ResidentLateSink = LateSink<ResidentTask, ResidentTaskError>;
+
+pub(crate) fn calibration_root(index_dir: &Path) -> PathBuf {
+    var_os("XDG_CACHE_HOME")
+        .filter(|dir| !dir.is_empty())
+        .map(PathBuf::from)
+        .or_else(|| {
+            var_os("HOME").map(|dir| PathBuf::from(dir).join(".cache"))
+        })
+        .unwrap_or_else(|| index_dir.to_path_buf())
+        .join("xy-ai-resident")
+}
+
 /// Ordinals of the CUDA devices; an error when the driver is missing or reports no device.
 pub(crate) fn gpu_ordinals() -> Result<Vec<u32>, ResidentError> {
     let devices = CudaBackend::new()
@@ -193,6 +203,7 @@ pub(crate) fn gpu_ordinals() -> Result<Vec<u32>, ResidentError> {
     }
     Ok(devices.iter().map(|device| device.ordinal).collect())
 }
+
 /// CPU sub-engine setup of the resident engine; without `encode` the CPU only tokenizes, and
 /// `indexes` are the indexes it writes and scores.
 pub(crate) fn resident_cpu_setup(
@@ -217,6 +228,7 @@ pub(crate) fn resident_cpu_setup(
         counters,
     }
 }
+
 /// GPU sub-engine setup of device `ordinal` with 128 MiB of VRAM index segments (about 170k
 /// half-precision rows of the e5-small dimension) and 32 MiB of workspace.
 pub(crate) fn resident_gpu_setup(
@@ -247,14 +259,4 @@ pub(crate) fn resident_gpu_setup(
         counters,
         profiles: Vec::new(),
     }
-}
-fn calibration_root(index_dir: &Path) -> PathBuf {
-    var_os("XDG_CACHE_HOME")
-        .filter(|dir| !dir.is_empty())
-        .map(PathBuf::from)
-        .or_else(|| {
-            var_os("HOME").map(|dir| PathBuf::from(dir).join(".cache"))
-        })
-        .unwrap_or_else(|| index_dir.to_path_buf())
-        .join("xy-ai-resident")
 }

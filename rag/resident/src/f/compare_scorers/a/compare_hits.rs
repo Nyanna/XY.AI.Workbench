@@ -7,11 +7,6 @@ use std::cmp::Ord;
 use std::convert::From;
 use std::iter::Iterator;
 use std::vec::Vec;
-use crate::a::side::Side::Candidate;
-use crate::a::side::Side::Reference;
-use crate::b::deviation_kind::DeviationKind::CountMismatch;
-use crate::b::deviation_kind::DeviationKind::RankMismatch;
-use crate::b::deviation_kind::DeviationKind::ValueMismatch;
 
 pub(crate) fn compare_hits(
     segment: SegmentId,

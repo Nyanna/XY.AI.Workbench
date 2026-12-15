@@ -4,8 +4,8 @@ use crate::g::materialize::a::impl_tensor_ref_end_bytes::tests::mem_backend_memo
 use crate::g::materialize::a::impl_tensor_ref_end_bytes::tests::region_memory::regionMemory;
 use std::clone::Clone;
 use std::iter::Iterator;
-use std::vec::Vec;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn concurrent_disjoint_writes_do_not_interfere() {

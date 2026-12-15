@@ -1,7 +1,6 @@
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::data::Data;
 use crate::d::embedding_task::EmbeddingTask;
 use std::convert::From;
-use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::data::Data::Embed;
 
 impl From<EmbeddingTask> for Data {
     fn from(t: EmbeddingTask) -> Self {

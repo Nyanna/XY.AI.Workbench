@@ -13,7 +13,6 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use std::default::Default;
 use std::result::Result::Err;
 use std::sync::Arc;
-use crate::a::launch_mode::LaunchMode::Persistent;
 
 #[test]
 fn rejection_does_not_touch_unknown_reader() {

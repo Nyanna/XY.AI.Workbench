@@ -10,9 +10,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::atomic::Ordering::SeqCst;
-use crate::d::impl_ticket_take_result::a::result_error_queue::ResultErrorQueue::Abandoned;
-use crate::d::impl_ticket_take_result::a::result_error_queue::ResultErrorQueue::NotReady;
-use crate::d::impl_ticket_take_result::a::result_error_queue::ResultErrorQueue::Taken;
 
 impl<M, P, R, E> Ticket<M, P, R, E> {
     /// Move the result out (once).

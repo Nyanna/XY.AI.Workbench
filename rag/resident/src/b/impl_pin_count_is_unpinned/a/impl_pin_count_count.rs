@@ -1,5 +1,4 @@
 use crate::a::pin_count::PinCount;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::Acquire;
 
 impl PinCount {

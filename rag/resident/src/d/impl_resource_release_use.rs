@@ -1,5 +1,5 @@
 use crate::b::inner_resource::InnerResource;
-use crate::c::resource::Resource;
+use crate::c::resource_struct::Resource;
 use std::option::Option::Some;
 use std::option::Option;
 use std::time::Instant;

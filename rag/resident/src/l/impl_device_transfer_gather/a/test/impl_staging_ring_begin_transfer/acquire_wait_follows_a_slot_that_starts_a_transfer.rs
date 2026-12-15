@@ -6,10 +6,9 @@ use crate::g::staging_ring::StagingRing;
 use std::clone::Clone;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use std::thread;
-use std::time::Duration;
 use std::thread::sleep;
 use std::thread::spawn;
+use std::time::Duration;
 
 #[test]
 fn acquire_wait_follows_a_slot_that_starts_a_transfer() {

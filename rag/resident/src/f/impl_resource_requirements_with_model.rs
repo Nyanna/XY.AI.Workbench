@@ -8,3 +8,7 @@ impl ResourceRequirements {
         self
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_resource_requirements_with_model.rs"]
+mod tests;

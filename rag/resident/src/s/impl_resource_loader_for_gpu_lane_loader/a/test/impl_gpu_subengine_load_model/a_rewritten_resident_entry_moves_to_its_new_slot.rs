@@ -1,5 +1,5 @@
 use crate::a::chunk_meta::ChunkMeta;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::e::device_result::DeviceResult;
 use crate::a::entry_id::EntryId;
 use crate::p::gpu_index_write_runner::GpuIndexWriteRunner;
@@ -32,10 +32,9 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::a::lock::lock;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::task_output::task_output;
 use std::clone::Clone;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::option::Option::Some;
 use std::result::Result::Ok;
-use std::fs::remove_dir_all;
 
 #[test]
 fn a_rewritten_resident_entry_moves_to_its_new_slot() {

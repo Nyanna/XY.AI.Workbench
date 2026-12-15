@@ -9,6 +9,7 @@ use crate::f::save_record::a::encode_record::b::encode_pairs::encode_pairs;
 use crate::f::save_record::a::encode_record::a::escape::escape;
 use std::convert::From;
 use std::string::String;
+
 pub(crate) fn encode_record(r: &CalibrationRecord) -> String {
     let fp = &r.fingerprint;
     let mut out = String::from("# kalibrierung\n");
@@ -36,6 +37,7 @@ pub(crate) fn encode_record(r: &CalibrationRecord) -> String {
     push_annotated(&mut out, "pruned", &r.pruned);
     out
 }
+
 pub(crate) fn push_annotated(out: &mut String, key: &str, items: &[Annotated]) {
     for a in items {
         out.push_str(

@@ -23,20 +23,13 @@ use crate::s::impl_batch_runner_for_gpu_encode_runner::b::device_rows_step::devi
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::device_step::device_step;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::embed_task::embed_task;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::gpu_arena_subengine::gpu_arena_subengine;
-use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_workspace_for::gpu_workspace_for;
+use crate::r::gpu_handle_factory_with_scoring::b::gpu_workspace_for::gpu_workspace_for;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::ops::Fn;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::vec::Vec;
-use crate::a::arena_kind::ArenaKind::Workspace;
-use crate::a::operation_kind::OperationKind::L2Normalization;
-use crate::a::operation_kind::OperationKind::Pooling;
-use crate::d::ram_data::RamData::Floats;
-use crate::f::step_output::StepOutput::Device;
-use crate::f::step_output::StepOutput::Ram;
-use crate::g::chain_input::ChainInput::Data;
 
 #[test]
 fn device_rows_pass_on_or_are_read_and_released() {

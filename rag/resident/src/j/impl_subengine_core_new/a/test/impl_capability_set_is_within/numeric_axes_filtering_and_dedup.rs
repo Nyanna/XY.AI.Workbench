@@ -13,7 +13,6 @@ use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::
 use crate::c::tile_size::tile_size;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 #[test]
 fn numeric_axes_filtering_and_dedup() {

@@ -31,7 +31,7 @@ use crate::a::pool_error::PoolError;
 use crate::i::processor::Processor;
 use crate::d::queue::Queue;
 use crate::a::queue_kind::QueueKind;
-use crate::c::resource::Resource;
+use crate::c::resource_struct::Resource;
 use crate::e::resource_exec::ResourceExec;
 use crate::a::resource_kind::ResourceKind;
 use crate::d::impl_ticket_wait::a::state_queue::StateQueue;
@@ -56,20 +56,9 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::OnceLock;
 use std::sync::atomic::AtomicUsize;
-use std::sync::mpsc;
-use std::thread;
-use std::time::Duration;
-use crate::a::batch_limit::BatchLimit::Tasks;
-use crate::a::execution_environment::ExecutionEnvironment::Any;
-use crate::a::lane_kind::LaneKind::Query;
-use crate::a::queue_kind::QueueKind::Shared;
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::observation::Observation::CpuClaim;
-use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::observation::Observation::CpuRun;
-use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::observation::Observation::GpuRun;
-use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::observation::Observation::Write;
 use std::sync::mpsc::channel;
 use std::thread::current;
+use std::time::Duration;
 
 #[test]
 fn processor_workers_overlap_a_blocking_cpu_batch_with_gpu_completion_and_pull() {

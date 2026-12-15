@@ -9,7 +9,6 @@ use crate::c::transfer_error::TransferError;
 use std::clone::Clone;
 use std::convert::Into;
 use std::string::ToString;
-use crate::a::device_handle::DeviceHandle::GpuHandle;
 
 #[test]
 fn error_display_textsDevice() {

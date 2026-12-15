@@ -11,8 +11,6 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use std::clone::Clone;
 use std::default::Default;
 use std::sync::Arc;
-use std::thread;
-use crate::a::launch_mode::LaunchMode::Direct;
 use std::thread::spawn;
 
 #[test]

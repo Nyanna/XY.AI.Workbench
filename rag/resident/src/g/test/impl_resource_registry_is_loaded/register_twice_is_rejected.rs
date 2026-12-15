@@ -5,7 +5,6 @@ use crate::d::resource_registry::ResourceRegistry;
 use crate::g::impl_resource_registry_is_loaded::tests::registry_with::registry_with;
 use std::convert::Into;
 use std::result::Result::Err;
-use crate::a::memory_class::MemoryClass::Ram;
 
 #[test]
 fn register_twice_is_rejected() {

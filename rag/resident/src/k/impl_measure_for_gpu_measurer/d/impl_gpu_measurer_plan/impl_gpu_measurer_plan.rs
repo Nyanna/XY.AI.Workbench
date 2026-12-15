@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::i::gpu_measurer::GpuMeasurer;
 use crate::f::gpu_state_gpu::GpuStateGpu;
 use crate::a::measure_config::MeasureConfig;

@@ -1,11 +1,10 @@
 use crate::a::resident_error::ResidentError;
 use std::convert::From;
 use std::error::Error;
+use std::io::ErrorKind::PermissionDenied;
 use std::io;
 use std::path::PathBuf;
 use std::string::ToString;
-use crate::a::resident_error::ResidentError::Io;
-use std::io::ErrorKind::PermissionDenied;
 
 #[test]
 fn io_error_exposes_its_source() {

@@ -1,6 +1,6 @@
 use crate::c::capability_set::CapabilitySet;
 use crate::a::name::Name;
-use crate::c::fp32::fp32;
+use crate::c::fp32_fn::fp32;
 use crate::c::fusion::fusion;
 use crate::c::int8::int8;
 use crate::c::on_::on;

@@ -5,7 +5,7 @@ use crate::a::code_kind::CodeKind;
 use crate::b::compile_request::CompileRequest;
 use crate::a::compiler_error::CompilerError;
 use crate::a::compute_capability::ComputeCapability;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::a::kernel_error::KernelError;
 use crate::b::kernel_key::KernelKey;
@@ -24,12 +24,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::String;
 use std::string::ToString;
-use crate::a::code_kind::CodeKind::Cubin;
-use crate::a::code_kind::CodeKind::Ptx;
-use crate::a::compiler_error::CompilerError::Failed;
-use crate::a::kernel_error::KernelError::CompileError;
-use crate::a::kernel_error::KernelError::ModuleLoadError;
-use crate::a::load_failure::LoadFailure::PtxRejected;
 
 impl KernelRegister {
     pub(crate) fn build(&self, key: &KernelKey, src: &KernelSource) -> BuildResult {

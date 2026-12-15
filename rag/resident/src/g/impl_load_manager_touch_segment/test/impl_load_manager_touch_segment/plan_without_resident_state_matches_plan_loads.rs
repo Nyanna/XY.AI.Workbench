@@ -11,7 +11,6 @@ use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::
 use crate::g::impl_load_manager_plan::b::plan_loads::plan_loads::plan_loads;
 use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::set_load_strategy::setLoadStrategy;
 use std::default::Default;
-use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode::Ok;
 
 #[test]
 fn plan_without_resident_state_matches_plan_loads() {

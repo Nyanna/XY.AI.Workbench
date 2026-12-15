@@ -1,7 +1,7 @@
 use crate::a::batch::Batch;
 use crate::f::batch_runner::BatchRunner;
 use crate::g::chain_input::ChainInput;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::e::device_result::DeviceResult;
 use crate::c::encoder::Encoder;
@@ -52,9 +52,8 @@ use crate::s::impl_batch_runner_for_gpu_encode_runner::a::order_after_candle::or
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::ordered_rows::ordered_rows;
 use crate::a::panic_reason::panic_reason;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::pool_on_device::pool_on_device;
-use candle_core::Device;
-use cudarc::driver::result as drv;
-use cudarc::driver::result;
+use candle_core::Device::Cuda;
+use cudarc::driver::result::memcpy_dtod_async;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::convert::AsRef;
@@ -62,6 +61,8 @@ use std::convert::Into;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::mem::drop;
+use std::mem::size_of;
+use std::mem::take;
 use std::ops::Fn;
 use std::option::Option::None;
 use std::option::Option::Some;
@@ -75,19 +76,6 @@ use std::string::String;
 use std::string::ToString;
 use std::time::Instant;
 use std::vec::Vec;
-use candle_core::Device::Cuda;
-use crate::a::launch::Launch::Finished;
-use crate::a::launch::Launch::Pending;
-use crate::a::operation_kind::OperationKind::Embedding;
-use crate::e::init_request::InitRequest::Backoff;
-use crate::e::init_request::InitRequest::Loading;
-use crate::e::init_request::InitRequest::Ready;
-use crate::e::init_request::InitRequest::Started;
-use crate::e::init_request::InitRequest::Unavailable;
-use crate::f::step_output::StepOutput::Ram;
-use cudarc::driver::result::memcpy_dtod_async;
-use std::mem::size_of;
-use std::mem::take;
 
 impl BatchRunner<ResidentStep> for GpuEncodeRunner {
     fn collect(

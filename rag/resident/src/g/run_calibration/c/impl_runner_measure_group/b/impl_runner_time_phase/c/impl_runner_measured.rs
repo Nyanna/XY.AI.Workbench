@@ -10,11 +10,6 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;
 use std::time::Duration;
-use crate::a::discard_reason::DiscardReason::Other;
-use crate::a::skip_reason::SkipReason::DeviceUnavailable;
-use crate::b::outcome::Outcome::Discarded;
-use crate::b::outcome::Outcome::Measured;
-use crate::b::outcome::Outcome::Skipped;
 
 impl<'a> Runner<'a> {
     pub(crate) fn measured(&self, s: &SlotCalibration, stable: bool) -> Outcome {

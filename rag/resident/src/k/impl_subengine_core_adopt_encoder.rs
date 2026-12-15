@@ -14,7 +14,6 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use crate::a::resource_kind::ResourceKind::Encoder;
 
 impl SubengineCore {
     /// Adopts an already loaded encoder; loads nothing.

@@ -5,7 +5,6 @@ use crate::a::pooling::Pooling;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::b::impl_pool_norm_apply::impl_pool_norm_apply::tests::pn_pooling::pnPooling;
 use std::iter::Iterator;
 use std::ops::Mul;
-use crate::a::pooling::Pooling::Mean;
 
 #[test]
 fn l2_unit_norm_and_idempotent() {

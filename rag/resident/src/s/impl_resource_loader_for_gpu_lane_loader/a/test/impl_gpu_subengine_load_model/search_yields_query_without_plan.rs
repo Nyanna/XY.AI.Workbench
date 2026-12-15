@@ -4,9 +4,6 @@ use crate::d::ram_data::RamData;
 use crate::c::resident_task::ResidentTask;
 use crate::f::step_output::StepOutput;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::search_task::search_task;
-use crate::d::ram_data::RamData::Floats;
-use crate::f::step_output::StepOutput::Ram;
-use crate::g::chain_input::ChainInput::Data;
 
 #[test]
 fn search_yields_query_without_plan() {

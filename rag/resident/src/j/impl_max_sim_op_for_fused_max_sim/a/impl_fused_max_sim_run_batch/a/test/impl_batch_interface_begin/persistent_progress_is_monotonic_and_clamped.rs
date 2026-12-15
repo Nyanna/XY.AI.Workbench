@@ -14,8 +14,6 @@ use std::default::Default;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
-use crate::b::batch_mode::BatchMode::Persistent;
 use std::sync::atomic::Ordering::SeqCst;
 
 #[test]

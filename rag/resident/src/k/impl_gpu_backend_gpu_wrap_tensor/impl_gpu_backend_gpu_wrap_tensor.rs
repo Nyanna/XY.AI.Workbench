@@ -4,7 +4,7 @@ use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::a::block::Block;
 use crate::a::device_block::DeviceBlock;
 use crate::h::gpu_backend_gpu::GpuBackendGpu;
-use crate::b::layout::LayoutLayout;
+use crate::b::layout_layout::LayoutLayout;
 use crate::a::lib_tensor::LibTensor;
 use crate::b::region_handle::RegionHandle;
 use crate::a::read_gpu::readGpu;

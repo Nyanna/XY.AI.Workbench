@@ -5,7 +5,6 @@ use crate::a::slot_states::SlotStates;
 use std::ops::Index;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::Acquire;
 use std::sync::atomic::Ordering::Relaxed;
 

@@ -1,4 +1,4 @@
-use crate::a::advice::AdviceAdvice;
+use crate::a::advice_advice::AdviceAdvice;
 use crate::a::advice_error::AdviceError;
 use crate::b::advice_target::AdviceTarget;
 use crate::a::mmap_advisor::MmapAdvisor;
@@ -8,10 +8,6 @@ use crate::e::impl_lazy_index_file_loaded::a::impl_lazy_index_file_open::b::impl
 use crate::e::impl_lazy_index_file_loaded::a::impl_lazy_index_file_open::b::impl_lazy_index_file_load_backing::a::impl_mmap_advisor_new::tests::r_::r;
 use std::clone::Clone;
 use std::result::Result::Err;
-use crate::a::advice::AdviceAdvice::Cold;
-use crate::a::advice::AdviceAdvice::Random;
-use crate::a::advice::AdviceAdvice::Sequential;
-use crate::a::advice::AdviceAdvice::WillNeed;
 
 #[test]
 fn mmap_advisor_all_advice() {

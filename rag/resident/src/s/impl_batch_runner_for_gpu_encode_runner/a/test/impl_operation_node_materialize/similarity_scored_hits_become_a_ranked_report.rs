@@ -25,7 +25,6 @@ use std::ops::Index;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::vec::Vec;
-use crate::i::impl_collector_chain_collect::a::collected_result::CollectedResult::Report;
 
 #[test]
 fn similarity_scored_hits_become_a_ranked_report() {

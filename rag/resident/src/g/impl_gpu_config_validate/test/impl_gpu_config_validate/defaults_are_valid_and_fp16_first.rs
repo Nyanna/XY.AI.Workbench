@@ -1,6 +1,6 @@
 use crate::b::arena_capacities::ArenaCapacities;
 use crate::f::impl_default_for_gpu_config::a::default_headroom::DEFAULT_HEADROOM;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::e::gpu_config::GpuConfig;
 use crate::f::gpu_error::GpuError;
 use crate::a::lifecycle_config::LifecycleConfig;

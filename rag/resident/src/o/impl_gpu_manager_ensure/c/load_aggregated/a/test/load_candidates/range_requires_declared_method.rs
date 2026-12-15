@@ -11,8 +11,6 @@ use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::t
 use std::default::Default;
 use std::option::Option::None;
 use std::result::Result::Err;
-use crate::a::access_method::AccessMethod::Prefix;
-use crate::d::scope::Scope::Range;
 
 #[test]
 fn range_requires_declared_method() {

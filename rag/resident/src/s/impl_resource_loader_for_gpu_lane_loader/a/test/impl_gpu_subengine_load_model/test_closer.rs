@@ -8,7 +8,6 @@ use crate::b::resident_task_error::ResidentTaskError;
 use crate::n::step_closer::StepCloser;
 use std::option::Option::Some;
 use std::sync::Arc;
-use crate::a::device_class::DeviceClass::Cpu;
 
 pub(crate) fn test_closer() -> StepCloser {
     StepCloser {

@@ -1,11 +1,10 @@
-use crate::a::advice::AdviceAdvice;
+use crate::a::advice_advice::AdviceAdvice;
 use crate::a::advice_error::AdviceError;
 use crate::b::advice_target::AdviceTarget;
 use crate::a::mmap_advisor::MmapAdvisor;
 use crate::a::page_range::PageRange;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::advice::AdviceAdvice::Cold;
 
 impl AdviceTarget for MmapAdvisor {
     fn advise(&self, advice: AdviceAdvice, range: PageRange) -> Result<(), AdviceError> {

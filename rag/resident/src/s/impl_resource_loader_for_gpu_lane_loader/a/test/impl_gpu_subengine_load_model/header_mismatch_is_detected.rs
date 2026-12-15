@@ -1,5 +1,5 @@
 use crate::a::chunk_meta::ChunkMeta;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::g::index_store::IndexStore;
 use crate::c::model_descriptor::ModelDescriptor;
@@ -13,11 +13,9 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::scratch_dir_scratch_dir::scratch_dirScratchDir;
 use std::clone::Clone;
 use std::convert::Into;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use crate::a::resident_error::ResidentError::Index;
-use std::fs::remove_dir_all;
 
 #[test]
 fn header_mismatch_is_detected() {

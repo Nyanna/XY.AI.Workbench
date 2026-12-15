@@ -10,9 +10,6 @@ use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::batch_error_kernel::BatchErrorKernel::AlreadyFinished;
-use crate::b::batch_error_kernel::BatchErrorKernel::Busy;
-use crate::b::batch_error_kernel::BatchErrorKernel::UnknownBatch;
 
 impl<E: BatchExecutor> BatchInterface<E> {
     pub(crate) fn assign_ranges(&self, id: BatchId, ranges: &[RegionHandle]) -> Result<(), BatchErrorKernel> {

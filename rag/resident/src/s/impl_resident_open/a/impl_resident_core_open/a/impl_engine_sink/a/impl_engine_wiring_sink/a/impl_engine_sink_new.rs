@@ -21,9 +21,6 @@ use std::marker::Sync;
 use std::ops::Fn;
 use std::option::Option;
 use std::sync::Arc;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Gpu;
-use crate::a::queue_kind::QueueKind::Shared;
 
 impl<D, T, E, V, R, OE> EngineSink<D, T, E, V, R, OE>
 where

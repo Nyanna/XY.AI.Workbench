@@ -1,10 +1,7 @@
 use crate::a::encoder_build_error::EncoderBuildError;
 use std::convert::Into;
-use std::string::ToString;
-use crate::a::encoder_build_error::EncoderBuildError::Incompatible;
-use crate::a::encoder_build_error::EncoderBuildError::Load;
-use crate::a::encoder_build_error::EncoderBuildError::WeightNameMismatch;
 use std::error::Error;
+use std::string::ToString;
 
 #[test]
 fn error_display_stringsEncoderBuild() {

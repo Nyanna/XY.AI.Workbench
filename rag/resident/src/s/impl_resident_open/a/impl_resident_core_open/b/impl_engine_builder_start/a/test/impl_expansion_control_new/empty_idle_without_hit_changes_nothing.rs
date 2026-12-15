@@ -6,7 +6,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::notice::notice;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::sorted_keys::sorted_keys;
 use std::default::Default;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn empty_idle_without_hit_changes_nothing() {

@@ -19,11 +19,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::b::embedding_error::EmbeddingError::Backend;
-use crate::b::embedding_error::EmbeddingError::CountMismatch;
-use crate::b::embedding_error::EmbeddingError::Target;
-use crate::c::task_result::TaskResult::Embeddings;
-use crate::c::task_result::TaskResult::EntryRefs;
 
 impl EmbeddingTask {
     pub(crate) fn run(

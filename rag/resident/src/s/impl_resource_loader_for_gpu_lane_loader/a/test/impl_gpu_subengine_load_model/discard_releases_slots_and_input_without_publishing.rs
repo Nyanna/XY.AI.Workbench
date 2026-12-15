@@ -54,14 +54,10 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::index_rig_index_rig_fn::index_rigIndexRig;
 use crate::a::lock::lock;
 use std::clone::Clone;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
-use crate::a::arena_kind::ArenaKind::Workspace;
-use crate::f::step_output::StepOutput::Device;
-use crate::g::chain_input::ChainInput::Data;
-use std::fs::remove_dir_all;
 
 #[test]
 fn discard_releases_slots_and_input_without_publishing() {

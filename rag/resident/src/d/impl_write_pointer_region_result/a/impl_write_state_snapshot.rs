@@ -1,6 +1,5 @@
 use crate::a::state_snapshot::StateSnapshot;
 use crate::a::write_state::WriteState;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::Acquire;
 
 impl WriteState {

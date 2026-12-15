@@ -12,8 +12,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::c::decode_error::DecodeError::Data;
-use crate::c::decode_error::DecodeError::Format;
 
 impl ParquetDecoder {
     pub(crate) fn read_info_inner(&self, bytes: &[u8]) -> Result<FileInfo, DecodeError> {

@@ -28,9 +28,6 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;
 use std::sync::Arc;
-use crate::a::queue_kind::QueueKind::Shared;
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::a::resource_kind::ResourceKind::Index;
 
 #[test]
 fn activation_failure_stops_at_the_first_failing_engine() {

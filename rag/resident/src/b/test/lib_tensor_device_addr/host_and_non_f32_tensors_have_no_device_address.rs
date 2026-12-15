@@ -1,9 +1,9 @@
 use crate::a::lib_tensor::LibTensor;
 use crate::b::lib_tensor_device_addr::lib_tensor_device_addr;
-use candle_core::Device;
-use candle_core::Tensor;
 use candle_core::DType;
 use candle_core::Device::Cpu;
+use candle_core::Device;
+use candle_core::Tensor;
 
 #[test]
 fn host_and_non_f32_tensors_have_no_device_address() {

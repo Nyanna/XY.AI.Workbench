@@ -9,7 +9,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::c::table_swap_error::TableSwapError::StaleMapping;
 
 impl TablePublisher {
     pub(crate) fn publish_locked<F: FnMut(&mut SegmentTable)>(

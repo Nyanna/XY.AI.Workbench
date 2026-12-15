@@ -2,8 +2,8 @@ use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::b::arena::Arena;
 use crate::a::arena_kind::ArenaKind;
-use crate::a::d_type::DTypeD;
-use crate::b::layout::LayoutLayout;
+use crate::a::d_type_d::DTypeD;
+use crate::b::layout_layout::LayoutLayout;
 use crate::e::loaded_weights::LoadedWeights;
 use crate::d::tensor_ref::TensorRef;
 use crate::b::tensor_ref_error::TensorRefError;
@@ -20,9 +20,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::c::weight_error::WeightError::ArenaKindMismatch;
-use crate::c::weight_error::WeightError::CapacityExceeded;
 
 impl WeightFile {
     /// Copies all tensors selected by `select` into `region` starting at arena offset `base_offset`.

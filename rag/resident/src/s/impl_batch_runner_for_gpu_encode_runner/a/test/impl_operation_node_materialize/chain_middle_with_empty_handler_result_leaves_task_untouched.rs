@@ -10,9 +10,9 @@ use std::clone::Clone;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
-use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn chain_middle_with_empty_handler_result_leaves_task_untouched() {

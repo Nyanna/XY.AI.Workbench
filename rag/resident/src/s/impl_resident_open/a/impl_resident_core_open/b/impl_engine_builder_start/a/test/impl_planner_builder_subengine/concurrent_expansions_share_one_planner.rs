@@ -8,8 +8,7 @@ use crate::c::plan_error::PlanError;
 use crate::b::planned_op::PlannedOp;
 use crate::h::planned_operation::PlannedOperation;
 use crate::k::planner::Planner;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Shared;
+use crate::a::queue_kind::QueueKind;
 use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::f::task::Task;
@@ -28,9 +27,8 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
-use std::thread;
-use std::vec::Vec;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn concurrent_expansions_share_one_planner() {

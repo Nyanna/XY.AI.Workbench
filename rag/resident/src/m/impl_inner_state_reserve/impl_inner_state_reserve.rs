@@ -3,7 +3,7 @@ use crate::a::entry_id::EntryId;
 use crate::b::entry_ref::EntryRef;
 use crate::e::gpu_manager_error::GpuManagerError;
 use crate::l::inner_state::InnerState;
-use crate::g::record::RecordRecord;
+use crate::g::record_record::RecordRecord;
 use crate::b::region_handle::RegionHandle;
 use crate::c::reservation::Reservation;
 use crate::h::reserve::Reserve;
@@ -27,12 +27,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use crate::c::target_placement::TargetPlacement::Published;
-use crate::d::write_error::WriteError::NoFreeSlot;
-use crate::e::gpu_manager_error::GpuManagerError::SlotWrite;
-use crate::h::reserve::Reserve::Got;
-use crate::h::reserve::Reserve::NoRoom;
-use crate::h::reserve::Reserve::Present;
 
 impl InnerState {
     pub(crate) fn reserve(

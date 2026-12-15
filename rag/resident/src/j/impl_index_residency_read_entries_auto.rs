@@ -25,7 +25,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::vec::Vec;
-use crate::a::access_method::AccessMethod::Range;
 
 impl IndexResidency {
     /// Like `read_entries`, but the hint ranges are requested from the index.

@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::c::encoder::Encoder;
 use crate::a::projection::Projection;
 use crate::b::transformer_model::TransformerModel;

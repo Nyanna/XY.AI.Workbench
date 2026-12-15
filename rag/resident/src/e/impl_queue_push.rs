@@ -8,7 +8,7 @@ use crate::c::ticket::Ticket;
 use crossbeam::epoch::Atomic;
 use crossbeam::epoch::Owned;
 use crossbeam::epoch::Shared;
-use crossbeam::epoch;
+use crossbeam::epoch::pin;
 use std::cell::UnsafeCell;
 use std::clone::Clone;
 use std::marker::Send;
@@ -24,7 +24,6 @@ use std::sync::atomic::Ordering::Acquire;
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::atomic::Ordering::Release;
 use std::sync::atomic::Ordering::SeqCst;
-use crossbeam::epoch::pin;
 
 impl<M, P, R, E> Queue<M, P, R, E>
 where

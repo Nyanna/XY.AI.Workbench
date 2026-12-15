@@ -19,7 +19,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::PoisonError;
-use crate::b::engine_error::EngineError::ShutDown;
 
 impl<D, T, E, V, R, OE> Engine<D, T, E, V, R, OE>
 where

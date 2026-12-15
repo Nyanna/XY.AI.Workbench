@@ -19,8 +19,6 @@ use log::debug;
 use std::cmp::PartialEq;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::arena_kind::ArenaKind::Staging;
-use crate::b::backend_error_memory::BackendErrorMemory::AllocationFailed;
 
 impl MemoryBackend for GpuBackendGpu {
     fn allocate(

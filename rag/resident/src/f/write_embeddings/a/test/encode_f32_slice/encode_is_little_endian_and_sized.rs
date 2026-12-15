@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::d::output_error::OutputError;
 use crate::f::write_embeddings::a::encode_f32_slice::encode_f32_slice;
 use std::ops::Index;

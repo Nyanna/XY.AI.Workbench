@@ -1,7 +1,7 @@
 use crate::c::capability_set::CapabilitySet;
 use crate::a::name::Name;
 use crate::c::fp16_storage_fp32_compute::fp16_storage_fp32_compute;
-use crate::c::fp32::fp32;
+use crate::c::fp32_fn::fp32;
 use crate::c::int8::int8;
 use crate::c::int8_vnni::int8_vnni;
 use crate::c::operands::operands;

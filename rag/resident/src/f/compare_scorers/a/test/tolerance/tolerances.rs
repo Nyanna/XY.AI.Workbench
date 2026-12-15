@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::f::compare_scorers::a::tolerance::tolerance;
 use std::option::Option::None;
 use std::option::Option::Some;

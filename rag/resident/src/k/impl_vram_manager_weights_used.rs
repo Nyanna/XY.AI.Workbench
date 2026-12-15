@@ -5,8 +5,6 @@ use crate::h::reserved_vram::ReservedVram;
 use crate::j::vram_manager::VramManager;
 use crate::a::lock::lock;
 use std::ops::Deref;
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::i::phase_vram::PhaseVram::Ready;
 
 impl VramManager {
     /// Sum of the live extent sizes.

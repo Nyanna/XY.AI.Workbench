@@ -1,9 +1,9 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::n::impl_inner_state_place::a::impl_inner_state_write_slot::a::decode_rows::decode_rows;
-use std::iter::Iterator;
-use std::vec::Vec;
 use half::bf16;
 use half::f16;
+use std::iter::Iterator;
+use std::vec::Vec;
 
 #[test]
 fn rows_are_decoded_for_every_supported_dtype() {

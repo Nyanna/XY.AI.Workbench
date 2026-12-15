@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::b::index_error::IndexError;
 use crate::b::manifest_error::ManifestError;
 use crate::b::map_error::MapError;

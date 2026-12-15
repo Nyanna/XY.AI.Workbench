@@ -1,0 +1,43 @@
+use crate::e::batch_spec::BatchSpec;
+use crate::i::impl_fused_max_sim_new::tests::exec::Exec;
+use crate::i::impl_fused_max_sim_new::tests::fixture_max::FixtureMax;
+use crate::h::fused_max_sim::FusedMaxSim;
+use crate::a::hit_topk::HitTopk;
+use crate::a::launch_outcome::LaunchOutcome;
+use crate::c::max_sim_error::MaxSimError;
+use crate::g::max_sim_op::MaxSimOp;
+use crate::i::impl_fused_max_sim_new::tests::mock_io::MockIo;
+use crate::b::region_handle::RegionHandle;
+use crate::d::segment_desc::SegmentDesc;
+use crate::f::top_k_request::TopKRequest;
+use crate::i::impl_fused_max_sim_new::tests::assert_hits::assert_hits;
+use crate::i::impl_fused_max_sim_new::tests::fixture_max_fn::fixtureMax;
+use crate::i::impl_fused_max_sim_new::tests::flat::flat;
+use crate::i::impl_fused_max_sim_new::tests::fused::fused;
+use crate::i::impl_fused_max_sim_new::tests::queries::queries;
+use crate::i::impl_fused_max_sim_new::tests::region_max::regionMax;
+use std::ops::Deref;
+use std::ops::Index;
+use std::option::Option::Some;
+use std::result::Result::Ok;
+use std::vec::Vec;
+
+#[test]
+fn fused_fixed_subrange() {
+    let f = fixtureMax(&[3, 3, 3, 3]);
+    let (q0, q1, _) = queries();
+    let qs: Vec<&[f32]> = vec![& q0, & q1];
+    let io = MockIo::new(flat(&f.score_matrix(1..4, &qs)));
+    let params = Some(regionMax(5, 8));
+    let (op, specs) = fused(Ok(Hits { hits: 0 }), &io, params);
+    let got = op.top_k(&f.req(f.fixed(48), 1..4, &qs, 2)).unwrap();
+    assert_hits(&got, &f.expected(1..4, &qs, 2));
+    let specs = specs.lock().unwrap();
+    assert_eq!(specs.len(), 1);
+    assert_eq!(specs[0].query_count, 2);
+    assert_eq!(specs[0].params, params);
+    assert_eq!(specs[0].segments[0].base, 48);
+    assert_eq!(specs[0].segments[0].entries, 3);
+    assert_eq!(* io.alloc_bytes.lock().unwrap(), vec![2 * 3 * 4]);
+    assert_eq!(io.released.lock().unwrap().len(), 2);
+}

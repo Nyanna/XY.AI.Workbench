@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::b::norm_cache::NormCache;
@@ -12,6 +12,7 @@ use crate::a::dot_cpu::dotCpu;
 use crate::a::lock::lock;
 use std::cmp::PartialEq;
 use std::collections::HashMap;
+use std::mem::take;
 use std::ops::DerefMut;
 use std::option::Option::None;
 use std::option::Option::Some;
@@ -19,7 +20,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
-use std::mem::take;
 
 impl NormCache {
     /// Squared norm of the vector behind each ring entry, in ring order. A norm is taken from the

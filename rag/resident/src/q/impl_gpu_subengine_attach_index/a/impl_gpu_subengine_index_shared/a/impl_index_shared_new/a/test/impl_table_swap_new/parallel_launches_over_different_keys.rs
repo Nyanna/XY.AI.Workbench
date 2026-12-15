@@ -14,10 +14,8 @@ use std::convert::AsRef;
 use std::default::Default;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread;
-use std::vec::Vec;
-use crate::a::launch_mode::LaunchMode::Direct;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn parallel_launches_over_different_keys() {

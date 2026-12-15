@@ -6,7 +6,6 @@ use crate::j::subengine_handle::SubengineHandle;
 use crate::a::taken_via::TakenVia;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_subengine_handle_on_finished::tests::fixture_subengine::fixtureSubengine;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_subengine_handle_on_finished::tests::lane_with_tag::lane_with_tag;
-use crate::a::device_kind::DeviceKind::GpuKind;
 
 #[test]
 fn foreign_lane_is_returned_unchanged() {

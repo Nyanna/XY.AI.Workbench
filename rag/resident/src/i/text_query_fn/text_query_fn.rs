@@ -20,7 +20,7 @@ use crate::i::text_query_fn::a::settle_addons::settleAddons;
 use std::clone::Clone;
 use std::convert::AsRef;
 use std::convert::From;
-use std::fmt;
+use std::fmt::Debug;
 use std::ops::Fn;
 use std::option::Option::None;
 use std::option::Option::Some;
@@ -28,13 +28,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::embedding_mode::EmbeddingMode::Query;
-use crate::a::stage_addons::StageAddons::Embedding;
-use crate::a::stage_addons::StageAddons::Rerank;
-use crate::a::stage_addons::StageAddons::Similarity;
-use crate::b::addon_error::AddonError::NoQueryVectors;
-use crate::b::addon_error::AddonError::UnexpectedOutput;
-use std::fmt::Debug;
 
 /// Embedding in Query mode, then similarity over the result vectors, then optional rerank.
 pub(crate) async fn text_query<D, T, E>(

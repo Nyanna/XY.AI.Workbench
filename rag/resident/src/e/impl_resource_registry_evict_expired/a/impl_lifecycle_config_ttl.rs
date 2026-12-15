@@ -1,8 +1,6 @@
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::a::memory_class::MemoryClass;
 use std::time::Duration;
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::a::memory_class::MemoryClass::Vram;
 
 impl LifecycleConfig {
     pub(crate) fn ttl(&self, class: MemoryClass) -> Duration {

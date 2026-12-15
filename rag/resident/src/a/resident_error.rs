@@ -1,7 +1,6 @@
-use std::io;
+use std::io::Error;
 use std::path::PathBuf;
 use std::string::String;
-use std::io::Error;
 
 #[derive(Debug)]
 pub enum ResidentError {

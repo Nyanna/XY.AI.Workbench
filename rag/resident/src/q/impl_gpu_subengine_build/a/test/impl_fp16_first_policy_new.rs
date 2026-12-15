@@ -22,8 +22,8 @@ pub(crate) mod nothing_is_chosen_for_the_cpu_or_for_unknown_kinds;
 pub(crate) mod policy;
 #[path = "impl_fp16_first_policy_new/requirements_that_accept_both_keep_fp16.rs"]
 pub(crate) mod requirements_that_accept_both_keep_fp16;
-#[path = "impl_fp16_first_policy_new/scorer.rs"]
-pub(crate) mod scorer;
+#[path = "impl_fp16_first_policy_new/scorer_scorer.rs"]
+pub(crate) mod scorer_scorer;
 #[path = "impl_fp16_first_policy_new/single_only.rs"]
 pub(crate) mod single_only;
 #[path = "impl_fp16_first_policy_new/the_kernel_name_comes_from_the_map.rs"]

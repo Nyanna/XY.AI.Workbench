@@ -5,7 +5,6 @@ use crate::a::fixed_layout::FixedLayout;
 use crate::a::slot_kernel::SlotKernel;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::d::addr_layout::AddrLayout::Fixed;
 
 #[test]
 fn fixed_lookup() {

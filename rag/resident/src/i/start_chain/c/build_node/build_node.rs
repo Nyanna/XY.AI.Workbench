@@ -20,7 +20,6 @@ use std::option::Option::Some;
 use std::option::Option;
 use std::sync::Arc;
 use std::vec::Vec;
-use crate::g::chain_input::ChainInput::Data;
 
 pub(crate) fn build_node<O, D, E>(
     plan: &Arc<ChainPlan<O, E>>,

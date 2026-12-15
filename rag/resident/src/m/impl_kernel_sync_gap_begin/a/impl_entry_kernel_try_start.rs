@@ -1,6 +1,5 @@
 use crate::h::entry_kernel::EntryKernel;
 use crate::a::phase_pending::PHASE_PENDING;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::AcqRel;
 use std::sync::atomic::Ordering::Acquire;
 

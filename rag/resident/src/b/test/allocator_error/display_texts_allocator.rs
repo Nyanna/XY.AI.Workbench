@@ -1,8 +1,6 @@
 use crate::b::allocator_error::AllocatorError;
 use crate::a::arena_kind::ArenaKind;
 use std::string::ToString;
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::b::allocator_error::AllocatorError::OutOfMemory;
 
 #[test]
 fn display_textsAllocator() {

@@ -14,10 +14,6 @@ use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::setup_all
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::sync::Arc;
-use crate::a::arena_kind::ArenaKind::Staging;
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::a::device_kind::DeviceKind::CpuKind;
-use crate::a::device_kind::DeviceKind::GpuKind;
 
 #[test]
 fn set_rejects_duplicates_and_unknown_arena() {

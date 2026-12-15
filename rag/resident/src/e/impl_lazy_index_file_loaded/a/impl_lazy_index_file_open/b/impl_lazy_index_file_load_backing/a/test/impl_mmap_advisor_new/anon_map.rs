@@ -1,6 +1,6 @@
-use std::sync::Arc;
 use memmap2::Mmap;
 use memmap2::MmapMut;
+use std::sync::Arc;
 
 pub(crate) fn anon_map(len: usize) -> Arc<Mmap> {
     let mut m = MmapMut::map_anon(len).unwrap();

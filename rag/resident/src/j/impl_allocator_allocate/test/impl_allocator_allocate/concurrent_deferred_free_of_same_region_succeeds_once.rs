@@ -11,10 +11,10 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
-use std::vec::Vec;
 use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn concurrent_deferred_free_of_same_region_succeeds_once() {

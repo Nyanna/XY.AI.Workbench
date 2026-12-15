@@ -1,5 +1,5 @@
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::copied::COPIED;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
 use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
@@ -22,11 +22,11 @@ use crate::f::task::Task;
 use crate::a::task_id::TaskId;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::score_rig_fn::score_rig;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::scored_hits_of::scored_hits_of;
-use crate::r::impl_batch_runner_for_score_runner::a::similarity_step::similarity_step::similarity_step;
+use crate::p::similarity_step::similarity_step;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::similarity_step_of::similarity_step_of;
 use std::clone::Clone;
 use std::cmp::PartialEq;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::ops::Deref;
@@ -34,11 +34,6 @@ use std::ops::Index;
 use std::ops::Sub;
 use std::result::Result::Ok;
 use std::vec::Vec;
-use crate::a::scoring::Scoring::Cosine;
-use crate::a::scoring::Scoring::DotProduct;
-use crate::a::scoring::Scoring::NegEuclidean;
-use crate::d::ram_data::RamData::HitList;
-use std::fs::remove_dir_all;
 
 pub(crate) fn matches_the_cpu_reference(dtype: DTypeD, tag: &str) {
     let rig = score_rig(tag, 100, dtype);

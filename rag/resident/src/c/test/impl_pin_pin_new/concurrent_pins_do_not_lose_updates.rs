@@ -1,0 +1,25 @@
+use crate::a::pin_count::PinCount;
+use crate::b::pin_pin::PinPin;
+use std::clone::Clone;
+use std::iter::Iterator;
+use std::thread::spawn;
+use std::vec::Vec;
+
+#[test]
+fn concurrent_pins_do_not_lose_updates() {
+    let c = PinCount::new();
+    let handles: Vec<_> = (0..8)
+        .map(|i| {
+            let c = c.clone();
+            spawn(move || {
+                for j in 0..1000 {
+                    let _p = PinPin::new(i * j, &c);
+                }
+            })
+        })
+        .collect();
+    for h in handles {
+        h.join().unwrap();
+    }
+    assert!(c.is_unpinned());
+}

@@ -3,7 +3,6 @@ pub(crate) mod resident_ring;
 pub(crate) mod score_launch;
 pub(crate) mod score_layout;
 pub(crate) mod close_gap;
-pub(crate) mod impl_gpu_kernels_new;
 pub(crate) mod impl_gpu_manager_entry_at_global_slot;
 pub(crate) mod impl_gpu_manager_global_slot_of;
 pub(crate) mod impl_gpu_manager_sync_to_vram;

@@ -7,7 +7,7 @@ use crate::a::device_handle::DeviceHandle;
 use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::fake_probe::FakeProbe;
 use crate::a::name::Name;
 use crate::f::detect_capabilities::detect_capabilities::detect_capabilities;
-use crate::c::fp32::fp32;
+use crate::c::fp32_fn::fp32;
 use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::has::has;
 use crate::c::operands::operands;
 use crate::c::scoring_fn::scoring;
@@ -15,7 +15,6 @@ use crate::c::thread_count::thread_count;
 use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::device_handle::DeviceHandle::CpuHandle;
 
 #[test]
 fn gpu_probe_is_ignored_for_cpu() {
@@ -26,7 +25,7 @@ fn gpu_probe_is_ignored_for_cpu() {
         &CapabilityConfig::default(),
         )
         .unwrap();
-    assert!(has(& det.capabilities, crate::c::operands::operands(), crate::c::fp32::fp32()));
-    assert!(has(& det.capabilities, crate::c::scoring_fn::scoring(), crate::c::fp32::fp32()));
+    assert!(has(& det.capabilities, crate::c::operands::operands(), crate::c::fp32_fn::fp32()));
+    assert!(has(& det.capabilities, crate::c::scoring_fn::scoring(), crate::c::fp32_fn::fp32()));
     assert!(det.capabilities.values(& crate::c::thread_count::thread_count()).is_some());
 }

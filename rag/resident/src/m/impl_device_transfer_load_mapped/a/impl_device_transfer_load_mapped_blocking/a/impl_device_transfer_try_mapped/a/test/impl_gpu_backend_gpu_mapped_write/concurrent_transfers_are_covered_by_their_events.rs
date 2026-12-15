@@ -13,10 +13,8 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::sync::Arc;
-use std::vec::Vec;
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::b::host_source::HostSource::Pageable;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn concurrent_transfers_are_covered_by_their_events() {

@@ -7,8 +7,6 @@ use std::iter::Iterator;
 use std::ops::Div;
 use std::ops::Mul;
 use std::vec::Vec;
-use crate::a::scoring::Scoring::DotProduct;
-use crate::a::scoring::Scoring::NegEuclidean;
 
 /// Scores of `ring[i]` from its dot product with the query and, for the scorings that need
 /// them, the squared norms of query and document: the CPU reference's formulas.
@@ -43,3 +41,7 @@ pub(crate) fn scored_hits(
         })
         .collect()
 }
+
+#[cfg(test)]
+#[path = "test/scored_hits.rs"]
+mod tests;

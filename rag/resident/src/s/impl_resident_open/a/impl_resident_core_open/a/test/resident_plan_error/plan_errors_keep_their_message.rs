@@ -4,9 +4,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::resident_plan_e
 use std::convert::Into;
 use std::ops::Fn;
 use std::string::ToString;
-use crate::c::plan_error::PlanError::EmptyChain;
-use crate::c::plan_error::PlanError::NotStarted;
-use crate::c::plan_error::PlanError::UnknownModel;
 
 #[test]
 fn plan_errors_keep_their_message() {

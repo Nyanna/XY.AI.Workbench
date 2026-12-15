@@ -25,8 +25,6 @@ use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Mutex;
-use crate::e::measure_error::MeasureError::Capability;
-use crate::e::measure_error::MeasureError::Config;
 
 impl<const DIM: usize> GpuMeasurer<DIM> {
     pub(crate) fn new(

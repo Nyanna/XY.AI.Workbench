@@ -13,7 +13,6 @@ use std::default::Default;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
-use std::sync::mpsc;
 use std::sync::mpsc::channel;
 
 pub(crate) fn gated(first: FirstCall) -> Gated {

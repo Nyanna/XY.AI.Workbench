@@ -13,17 +13,12 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::default::Default;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::string::ToString;
-use crate::a::device_selection::DeviceSelection::CpuOnly;
-use crate::a::embedding_mode::EmbeddingMode::Passage;
-use crate::a::embedding_mode::EmbeddingMode::Query;
-use crate::c::task_result::TaskResult::Embeddings;
-use std::fs::remove_dir_all;
 
 #[test]
 fn embedded_passages_are_found_by_similarity() {

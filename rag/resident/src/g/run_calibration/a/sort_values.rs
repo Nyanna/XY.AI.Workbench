@@ -2,12 +2,12 @@ use crate::a::name::Name;
 use crate::b::value_capability::ValueCapability;
 use std::clone::Clone;
 use std::cmp::Ord;
+use std::collections::BTreeSet;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::vec::Vec;
-use std::collections::BTreeSet;
 
 pub(crate) fn sort_values(set: &BTreeSet<ValueCapability>) -> Vec<ValueCapability> {
     let mut numeric: Vec<(u64, ValueCapability)> = Vec::new();

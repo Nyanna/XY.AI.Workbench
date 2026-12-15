@@ -4,7 +4,6 @@ use crate::j::subengine_handle::SubengineHandle;
 use crate::p::subengine_spec::SubengineSpec;
 use std::marker::Send;
 use std::marker::Sync;
-use crate::p::subengine_spec::SubengineSpec::ReadyHandle;
 
 impl<D, T, E, V, R, OE> EngineBuilder<D, T, E, V, R, OE>
 where

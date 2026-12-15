@@ -4,7 +4,6 @@ use arrow::array::RecordBatch;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::c::decode_error::DecodeError::Data;
 
 pub(crate) fn column<'a, A: Array + 'static>(batch: &'a RecordBatch, name: &str) -> Result<&'a A, DecodeError> {
     let array = batch

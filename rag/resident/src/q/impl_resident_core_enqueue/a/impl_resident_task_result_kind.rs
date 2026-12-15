@@ -3,11 +3,6 @@ use crate::c::resident_task::ResidentTask;
 use crate::a::task_result_kind::TaskResultKind;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::task_result_kind::TaskResultKind::Embeddings;
-use crate::a::task_result_kind::TaskResultKind::EntryRefs;
-use crate::a::task_result_kind::TaskResultKind::Hits;
-use crate::c::resident_task::ResidentTask::Embed;
-use crate::c::resident_task::ResidentTask::Search;
 
 impl ResidentTask {
     /// `dim` is the model dimension; it is only used for embeddings without an index target.

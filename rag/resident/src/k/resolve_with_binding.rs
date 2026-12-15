@@ -15,8 +15,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::hit_resolve_error::HitResolveError::MissingMapping;
-use crate::b::hit_resolve_error::HitResolveError::StaleGeneration;
 
 pub(crate) fn resolve_with_binding(
     manifest: &Manifest,

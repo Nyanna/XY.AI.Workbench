@@ -11,7 +11,6 @@ use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::allocator_error::AllocatorError::StaleRegion;
 
 impl Allocator {
     /// Marks `region` for release once `event` has completed, then reaps immediately.

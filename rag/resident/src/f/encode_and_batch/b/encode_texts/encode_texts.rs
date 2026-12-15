@@ -14,9 +14,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::b::text_encoding_error::TextEncodingError::NoInputTexts;
-use crate::b::text_encoding_error::TextEncodingError::Normalize;
-use crate::b::text_encoding_error::TextEncodingError::Schema;
 
 /// Normalizes and encodes all texts with `schema`. `result[i]` belongs to `texts[i]`.
 /// The attention mask of every sequence is all ones, so the ids alone are sufficient

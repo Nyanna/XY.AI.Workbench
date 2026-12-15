@@ -1,8 +1,8 @@
-use crate::a::d_type::DTypeD;
-use std::iter::Iterator;
-use std::vec::Vec;
+use crate::a::d_type_d::DTypeD;
 use half::bf16;
 use half::f16;
+use std::iter::Iterator;
+use std::vec::Vec;
 
 pub(crate) fn decode_rows(dtype: DTypeD, bytes: &[u8]) -> Vec<f32> {
     match dtype {

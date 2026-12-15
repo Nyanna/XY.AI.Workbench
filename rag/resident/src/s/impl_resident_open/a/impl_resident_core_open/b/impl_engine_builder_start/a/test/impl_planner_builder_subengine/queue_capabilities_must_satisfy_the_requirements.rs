@@ -13,8 +13,6 @@ use crate::k::planner::Planner;
 use crate::k::planner_builder::PlannerBuilder;
 use crate::a::planner_config_error::PlannerConfigError;
 use crate::a::queue_kind::QueueKind;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Gpu;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::require_expander::RequireExpander;
 use crate::a::resource_kind::ResourceKind;
 use crate::f::step_output::StepOutput;
@@ -35,8 +33,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::clone::Clone;
 use std::option::Option::None;
 use std::sync::Arc;
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::a::task_kind_tag::TaskKindTag::Embedding;
 
 #[test]
 fn queue_capabilities_must_satisfy_the_requirements() {

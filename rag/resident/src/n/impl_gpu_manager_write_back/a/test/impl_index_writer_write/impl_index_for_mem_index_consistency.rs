@@ -1,5 +1,5 @@
 use crate::a::access_method::AccessMethod;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;
@@ -20,7 +20,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::b::index_error::IndexError::InvalidVectorLength;
 
 impl Index for MemIndexConsistency {
     fn access_methods(&self) -> &[AccessMethod] {

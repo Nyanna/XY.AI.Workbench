@@ -1,7 +1,7 @@
 use crate::a::entry_id::EntryId;
 use crate::m::gpu_manager::GpuManager;
 use crate::l::inner_state::InnerState;
-use crate::g::record::RecordRecord;
+use crate::g::record_record::RecordRecord;
 use crate::a::segment_id::SegmentId;
 use crate::a::slot_kernel::SlotKernel;
 use crate::b::slot_ref::SlotRef;

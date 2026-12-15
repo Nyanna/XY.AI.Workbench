@@ -12,8 +12,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::clone::Clone;
 use std::default::Default;
 use std::option::Option::Some;
-use crate::a::channel::Channel::Available;
-use crate::a::resource_kind::ResourceKind::Encoder;
 
 #[test]
 fn submit_pushes_into_task_queue() {

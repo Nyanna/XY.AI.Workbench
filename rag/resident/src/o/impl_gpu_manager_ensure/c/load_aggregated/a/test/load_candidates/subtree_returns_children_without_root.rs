@@ -10,7 +10,6 @@ use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::t
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::tree_index::tree_index;
 use std::default::Default;
 use std::option::Option::None;
-use crate::d::scope::Scope::Subtree;
 
 #[test]
 fn subtree_returns_children_without_root() {

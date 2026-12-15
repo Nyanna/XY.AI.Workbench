@@ -5,7 +5,6 @@ use crate::b::subengine_error::SubengineError;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::subengine_error::SubengineError::Incompatible;
 
 impl SubengineCore {
     pub(crate) fn require_offer(&self, kind: ResourceKind) -> Result<(), SubengineError> {

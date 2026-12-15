@@ -16,7 +16,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::d::bench_error::BenchError::CannotBuildUnique;
 
 impl Workload {
     pub(crate) fn build(cfg: WorkloadConfig) -> Result<Workload, BenchError> {

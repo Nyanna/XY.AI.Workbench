@@ -6,7 +6,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::projection_error::ProjectionError::InputDimMismatch;
 
 impl Projection {
     pub(crate) fn apply(&self, vectors: &[Vec<f32>]) -> Result<Vec<Vec<f32>>, ProjectionError> {
@@ -19,3 +18,7 @@ impl Projection {
         Ok(vectors.iter().map(|v| self.project(v)).collect())
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_projection_apply.rs"]
+mod tests;

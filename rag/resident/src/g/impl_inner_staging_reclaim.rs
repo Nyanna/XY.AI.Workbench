@@ -7,8 +7,6 @@ use std::cmp::PartialEq;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
-use crate::a::slot_state::SlotState::Free;
-use crate::a::slot_state::SlotState::InFlight;
 
 impl InnerStaging {
     pub(crate) fn reclaim(&mut self) {

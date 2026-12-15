@@ -14,7 +14,6 @@ use std::default::Default;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use crate::a::launch_mode::LaunchMode::GraphCapture;
 
 #[test]
 fn graph_capture_is_rejected_without_side_effects() {

@@ -8,14 +8,12 @@ use crate::f::task::Task;
 use crate::a::task_id::TaskId;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::test_op_operation::TestOpOperation;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::new_task_operation::new_taskOperation;
-use std::iter::Iterator;
-use std::ops::Index;
-use std::vec::Vec;
-use crate::a::operation_kind::OperationKind::Pooling;
-use crate::a::resource_kind::ResourceKind::Scorer;
 use log::LevelFilter::Debug;
 use log::set_logger;
 use log::set_max_level;
+use std::iter::Iterator;
+use std::ops::Index;
+use std::vec::Vec;
 
 #[test]
 fn new_logs_one_debug_record() {

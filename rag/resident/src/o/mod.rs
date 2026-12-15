@@ -21,3 +21,4 @@ pub(crate) mod impl_index_operations_publish_drained;
 pub(crate) mod impl_resource_loader_for_cpu_lane_loader;
 pub(crate) mod impl_step_closer_close_output;
 pub(crate) mod impl_update_applier_for_slot_updates;
+pub(crate) mod similarity_step_with;

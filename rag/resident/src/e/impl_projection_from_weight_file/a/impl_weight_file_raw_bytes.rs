@@ -4,7 +4,6 @@ use crate::b::weight_info::WeightInfo;
 use std::borrow::ToOwned;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::c::weight_error::WeightError::NotFound;
 
 impl WeightFile {
     /// Zero-copy slice into the mapping.

@@ -10,7 +10,6 @@ use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::embedding_mode::EmbeddingMode::Query;
 
 #[test]
 fn embedding_mode_query_in_descriptor() {

@@ -1,9 +1,8 @@
 use crate::c::walk_tree::tests::temp_tree::TempTree;
-use std::fs;
-use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 use std::env::temp_dir;
 use std::fs::create_dir;
+use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering;
 
 impl TempTree {
     pub(crate) fn new() -> Self {

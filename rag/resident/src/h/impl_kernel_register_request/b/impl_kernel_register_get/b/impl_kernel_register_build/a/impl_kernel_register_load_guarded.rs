@@ -9,7 +9,6 @@ use std::panic::catch_unwind;
 use std::result::Result::Err;
 use std::result::Result;
 use std::sync::Arc;
-use crate::a::load_failure::LoadFailure::Other;
 
 impl KernelRegister {
     pub(crate) fn load_guarded(

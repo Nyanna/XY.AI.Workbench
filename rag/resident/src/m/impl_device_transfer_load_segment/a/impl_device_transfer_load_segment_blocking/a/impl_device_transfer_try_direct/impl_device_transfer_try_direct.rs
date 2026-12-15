@@ -1,4 +1,4 @@
-use crate::a::advice::AdviceAdvice;
+use crate::a::advice_advice::AdviceAdvice;
 use crate::b::arena_bytes::ArenaBytes;
 use crate::a::arena_kind::ArenaKind;
 use crate::b::backend_error_memory::BackendErrorMemory;
@@ -33,9 +33,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::advice::AdviceAdvice::Sequential;
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::e::device_transfer_error::DeviceTransferError::Backend;
 
 impl DeviceTransfer {
     /// `Ok(None)` when the entries are not directly copyable.

@@ -1,6 +1,5 @@
 use crate::a::dispersion::Dispersion;
 use crate::g::run_calibration::c::impl_runner_measure_group::b::impl_runner_time_phase::b::dispersion_fn::dispersion;
-use crate::a::dispersion::Dispersion::TrimmedRange;
 
 #[test]
 fn trimmed_range_drops_slowest_fifth() {

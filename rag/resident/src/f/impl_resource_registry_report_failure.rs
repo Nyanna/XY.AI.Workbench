@@ -1,7 +1,7 @@
 use crate::b::inner_resource::InnerResource;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::b::lifecycle_error::LifecycleError;
-use crate::c::resource::Resource;
+use crate::c::resource_struct::Resource;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::a::resource_state::ResourceState;
 use crate::a::deadline::deadline;
@@ -14,8 +14,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::time::Instant;
-use crate::a::resource_state::ResourceState::Backoff;
-use crate::b::lifecycle_error::LifecycleError::UnknownResource;
 
 impl<H: Send + Sync + 'static> ResourceRegistry<H> {
     /// Start error of an operation on a loaded resource: any state -> Backoff.

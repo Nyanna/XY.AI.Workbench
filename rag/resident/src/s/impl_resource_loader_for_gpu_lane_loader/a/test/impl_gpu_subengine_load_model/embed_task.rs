@@ -6,8 +6,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::iter::Iterator;
 use std::option::Option;
 use std::string::ToString;
-use crate::a::embedding_mode::EmbeddingMode::Passage;
-use crate::c::resident_task::ResidentTask::Embed;
 
 pub(crate) fn embed_task(texts: &[&str], target: Option<IndexWriteRequest>) -> ResidentTask {
     Embed {

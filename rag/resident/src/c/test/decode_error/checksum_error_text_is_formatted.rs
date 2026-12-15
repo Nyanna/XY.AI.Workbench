@@ -1,6 +1,5 @@
 use crate::c::decode_error::DecodeError;
 use std::string::ToString;
-use crate::c::decode_error::DecodeError::Checksum;
 
 #[test]
 fn checksum_error_text_is_formatted() {

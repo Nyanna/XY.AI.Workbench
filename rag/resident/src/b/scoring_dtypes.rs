@@ -1,7 +1,5 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_kind::DeviceKind;
-use crate::a::device_kind::DeviceKind::CpuKind;
-use crate::a::device_kind::DeviceKind::GpuKind;
 
 /// Element types with a scoring kernel for the device kind, in fixed order.
 pub(crate) fn scoring_dtypes(kind: DeviceKind) -> &'static [DTypeD] {

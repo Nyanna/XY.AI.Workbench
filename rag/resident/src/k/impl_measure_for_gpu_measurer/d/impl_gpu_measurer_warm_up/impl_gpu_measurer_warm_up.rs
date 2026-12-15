@@ -1,5 +1,5 @@
 use crate::a::clock::Clock;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::k::impl_measure_for_gpu_measurer::d::impl_gpu_measurer_warm_up::a::gpu_warmup_ns::GPU_WARMUP_NS;
 use crate::i::gpu_measurer::GpuMeasurer;
 use crate::f::gpu_state_gpu::GpuStateGpu;
@@ -12,8 +12,6 @@ use crate::a::lock::lock;
 use std::cmp::Ord;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::k::impl_measure_for_gpu_measurer::a::warm::Warm::Done;
-use crate::k::impl_measure_for_gpu_measurer::a::warm::Warm::Interrupted;
 
 impl<const DIM: usize> GpuMeasurer<DIM> {
     /// Dense-dot work for at least `GPU_WARMUP_NS` of clock time, in groups of one launch that

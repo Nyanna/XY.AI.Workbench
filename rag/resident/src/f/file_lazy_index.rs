@@ -1,7 +1,7 @@
 use crate::c::advice_slot::AdviceSlot;
 use crate::b::index_header::IndexHeader;
 use crate::e::index_slot::IndexSlot;
-use crate::a::open_options::OpenOptionsOpen;
+use crate::a::open_options_open::OpenOptionsOpen;
 use std::path::PathBuf;
 use std::sync::Arc;
 

@@ -1,8 +1,8 @@
 use crate::a::lib_tensor::LibTensor;
 use crate::b::lib_tensor_device_addr::lib_tensor_device_addr;
+use candle_core::DType;
 use candle_core::Device;
 use candle_core::Tensor;
-use candle_core::DType;
 
 #[test]
 fn a_narrowed_tensor_starts_at_its_offset() {

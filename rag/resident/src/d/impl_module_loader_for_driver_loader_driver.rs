@@ -8,8 +8,8 @@ use crate::a::load_failure::LoadFailure;
 use crate::c::module_loader::ModuleLoader;
 use crate::a::module_owner_driver::ModuleOwnerDriver;
 use crate::a::text_driver::textDriver;
-use cudarc::driver::result as drv;
-use cudarc::driver::result;
+use cudarc::driver::result::module::get_function;
+use cudarc::driver::result::module::load_data;
 use cudarc::driver::sys::cudaError_enum as CUresult;
 use cudarc::driver::sys;
 use std::clone::Clone;
@@ -21,12 +21,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
-use crate::a::code_kind::CodeKind::Ptx;
-use crate::a::load_failure::LoadFailure::MissingSymbol;
-use crate::a::load_failure::LoadFailure::Other;
-use crate::a::load_failure::LoadFailure::PtxRejected;
-use cudarc::driver::result::module::get_function;
-use cudarc::driver::result::module::load_data;
 
 impl ModuleLoader for DriverLoaderDriver {
     fn device_capability(&self) -> Option<ComputeCapability> {

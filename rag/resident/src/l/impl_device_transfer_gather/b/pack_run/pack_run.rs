@@ -13,8 +13,6 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::l::impl_device_transfer_gather::a::pack_error::PackError::Exhausted;
-use crate::l::impl_device_transfer_gather::a::pack_error::PackError::Staging;
 
 /// Packs the leading entries of `items` into one slot of `slot_size` bytes. Entries without a
 /// stamp are removed and take no space. An entry that does not fit ends the run and stays in

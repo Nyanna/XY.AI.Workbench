@@ -12,7 +12,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::real_gpu::real_gpu;
 use std::sync::Arc;
 use std::time::Instant;
-use crate::e::init_request::InitRequest::Started;
 
 /// Sub-engine of GPU 0 with the e5 model registered and, if `load`, loaded; keep the manager
 /// alive as long as the sub-engine.

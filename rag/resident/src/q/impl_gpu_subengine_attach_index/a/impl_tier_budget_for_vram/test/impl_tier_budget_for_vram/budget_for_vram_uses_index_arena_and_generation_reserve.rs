@@ -2,8 +2,6 @@ use crate::b::arena_capacities::ArenaCapacities;
 use crate::a::arena_kind::ArenaKind;
 use crate::a::tier_budget::TierBudget;
 use std::default::Default;
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn budget_for_vram_uses_index_arena_and_generation_reserve() {

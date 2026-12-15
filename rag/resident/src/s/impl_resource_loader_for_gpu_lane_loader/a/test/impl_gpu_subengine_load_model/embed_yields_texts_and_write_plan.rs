@@ -7,9 +7,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::write_request::write_request;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::d::ram_data::RamData::TextList;
-use crate::f::step_output::StepOutput::Ram;
-use crate::g::chain_input::ChainInput::Data;
 
 #[test]
 fn embed_yields_texts_and_write_plan() {

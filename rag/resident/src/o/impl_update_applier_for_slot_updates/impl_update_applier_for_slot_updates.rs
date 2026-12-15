@@ -11,8 +11,8 @@ use crate::d::update_queue::UpdateQueue;
 use crate::c::warning::Warning;
 use crate::a::lock::lock;
 use log::warn;
-use std::ops::DerefMut;
 use std::mem::take;
+use std::ops::DerefMut;
 
 impl UpdateApplier for SlotUpdates {
     fn apply(&mut self, residency: &ResidencyDirectory) -> UpdateOutcome {

@@ -8,7 +8,6 @@ use crate::f::score_range::c::run_chunks::run_chunks::run_chunks;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::time::Duration;
-use crate::f::score_range::a::task_class::TaskClass::Query;
 
 #[test]
 fn chunk_error_is_immediate_and_not_observed() {

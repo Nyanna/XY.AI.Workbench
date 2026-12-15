@@ -1,5 +1,4 @@
 use crate::c::build_projection::a::kind::Kind;
-use crate::c::build_projection::a::kind::Kind::Bf16;
 
 impl Kind {
     pub(crate) fn size(self) -> usize {

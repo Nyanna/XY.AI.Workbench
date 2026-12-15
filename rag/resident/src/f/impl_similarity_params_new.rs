@@ -5,8 +5,6 @@ use crate::d::scope::Scope;
 use crate::a::scoring::Scoring;
 use crate::e::similarity_params::SimilarityParams;
 use std::default::Default;
-use crate::a::scoring::Scoring::Cosine;
-use crate::d::scope::Scope::All;
 
 impl SimilarityParams {
     pub(crate) fn new(index: IndexId) -> Self {

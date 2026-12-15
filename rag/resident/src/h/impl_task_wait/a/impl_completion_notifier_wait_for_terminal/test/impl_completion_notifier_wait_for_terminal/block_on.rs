@@ -4,10 +4,8 @@ use std::boxed::Box;
 use std::convert::From;
 use std::sync::Arc;
 use std::task::Context;
-use std::task::Poll;
-use std::task::Waker;
-use std::thread;
 use std::task::Poll::Ready;
+use std::task::Waker;
 use std::thread::current;
 use std::thread::park;
 

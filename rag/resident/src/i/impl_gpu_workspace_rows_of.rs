@@ -1,8 +1,8 @@
 use crate::a::arena_kind::ArenaKind;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::e::device_result::DeviceResult;
 use crate::h::gpu_workspace::GpuWorkspace;
-use crate::b::layout::LayoutLayout;
+use crate::b::layout_layout::LayoutLayout;
 use crate::b::region_handle::RegionHandle;
 use crate::d::tensor_ref::TensorRef;
 use std::cmp::PartialEq;
@@ -10,7 +10,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
-use crate::a::arena_kind::ArenaKind::Workspace;
 
 impl GpuWorkspace {
     /// Number of rows of a device output of this workspace that holds rows of `dim` F32 values.

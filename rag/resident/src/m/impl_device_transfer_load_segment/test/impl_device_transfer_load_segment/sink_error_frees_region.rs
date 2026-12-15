@@ -15,8 +15,6 @@ use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segme
 use std::convert::Into;
 use std::option::Option::Some;
 use std::result::Result::Err;
-use std::sync::atomic::Ordering;
-use crate::a::arena_kind::ArenaKind::IndexSegments;
 use std::sync::atomic::Ordering::SeqCst;
 
 #[test]

@@ -3,8 +3,6 @@ use crate::b::hit_result::HitResult;
 use crate::c::task_result::TaskResult;
 use std::ops::Index;
 use std::option::Option::Some;
-use crate::c::task_result::TaskResult::EntryRefs;
-use crate::c::task_result::TaskResult::Scores;
 
 #[test]
 fn accessors_match_only_own_variant() {

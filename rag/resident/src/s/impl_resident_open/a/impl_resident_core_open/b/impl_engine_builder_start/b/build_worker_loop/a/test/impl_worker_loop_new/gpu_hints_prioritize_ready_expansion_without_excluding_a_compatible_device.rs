@@ -38,15 +38,8 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::Mutex;
-use std::sync::mpsc;
-use std::vec::Vec;
-use crate::a::execution_environment::ExecutionEnvironment::Any;
-use crate::a::execution_environment::ExecutionEnvironment::CpuOnly;
-use crate::a::execution_environment::ExecutionEnvironment::GpuOnly;
-use crate::a::queue_kind::QueueKind::Shared;
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::a::resource_kind::ResourceKind::Scorer;
 use std::sync::mpsc::channel;
+use std::vec::Vec;
 
 #[test]
 fn gpu_hints_prioritize_ready_expansion_without_excluding_a_compatible_device() {

@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::i::gpu_measurer::GpuMeasurer;
 use crate::f::gpu_rig::GpuRig;
 use crate::f::gpu_state_gpu::GpuStateGpu;
@@ -7,7 +7,6 @@ use crate::e::measure_error::MeasureError;
 use crate::a::lock::lock;
 use std::result::Result;
 use std::vec::Vec;
-use crate::e::measure_error::MeasureError::Rig;
 
 impl<const DIM: usize> GpuMeasurer<DIM> {
     pub(crate) fn execute(&self, dtype: DTypeD, n: usize) -> Result<Vec<f32>, MeasureError> {

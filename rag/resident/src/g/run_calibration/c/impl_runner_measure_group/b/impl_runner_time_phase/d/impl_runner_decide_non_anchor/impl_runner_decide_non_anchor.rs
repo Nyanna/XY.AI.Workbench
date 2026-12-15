@@ -6,7 +6,6 @@ use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
-use crate::b::outcome::Outcome::Dominated;
 
 impl<'a> Runner<'a> {
     pub(crate) fn decide_non_anchor(&self, i: usize, slots: &[SlotCalibration]) -> Option<Outcome> {

@@ -1,4 +1,4 @@
-use crate::b::cuda_stream::CudaStreamCuda;
+use crate::b::cuda_stream_cuda::CudaStreamCuda;
 use crate::b::driver_function_driver::DriverFunctionDriver;
 use crate::a::driver_launcher_driver::DriverLauncherDriver;
 use crate::f::gpu_launcher::GpuLauncher;
@@ -8,9 +8,8 @@ use crate::a::launch_config::LaunchConfig;
 use crate::b::stream_backend::StreamBackend;
 use crate::a::stream_owner_cuda::StreamOwnerCuda;
 use cudarc::driver::CudaContext;
-use cudarc::driver::result as drv;
-use cudarc::driver::result;
-use cudarc::driver::sys;
+use cudarc::driver::result::launch_kernel;
+use cudarc::driver::sys::CUstream;
 use libc::c_void;
 use std::clone::Clone;
 use std::option::Option::Some;
@@ -20,8 +19,6 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
-use cudarc::driver::result::launch_kernel;
-use cudarc::driver::sys::CUstream;
 
 impl GpuLauncher for DriverLauncherDriver {
     fn launch(

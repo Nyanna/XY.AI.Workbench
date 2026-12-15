@@ -1,7 +1,7 @@
 use crate::b::inner_resource::InnerResource;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::d::load_ticket::LoadTicket;
-use crate::c::resource::Resource;
+use crate::c::resource_struct::Resource;
 use crate::a::resource_loader::ResourceLoader;
 use crate::a::resource_state::ResourceState;
 use crate::a::deadline::deadline;
@@ -25,10 +25,6 @@ use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
 use std::time::Instant;
-use crate::a::resource_state::ResourceState::Backoff;
-use crate::a::resource_state::ResourceState::Loading;
-use crate::a::resource_state::ResourceState::Ready;
-use crate::b::lifecycle_error::LifecycleError::Failed;
 
 impl<H: Send + Sync + 'static> LoadTicket<H> {
     /// Runs the loader synchronously on the caller's thread. A loader panic is

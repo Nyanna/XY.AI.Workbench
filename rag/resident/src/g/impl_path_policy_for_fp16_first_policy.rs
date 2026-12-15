@@ -1,6 +1,6 @@
 use crate::c::capability_set::CapabilitySet;
 use crate::b::compute_path::ComputePath;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::device_kind::DeviceKind;
 use crate::b::fp16_first_policy::Fp16FirstPolicy;
@@ -11,7 +11,7 @@ use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::a::variant::Variant;
 use crate::c::fp16::fp16;
-use crate::c::fp32::fp32;
+use crate::c::fp32_fn::fp32;
 use crate::c::operands::operands;
 use std::clone::Clone;
 use std::cmp::PartialEq;
@@ -19,8 +19,6 @@ use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
-use crate::a::device_kind::DeviceKind::GpuKind;
-use crate::a::lane_kind::LaneKind::Query;
 
 impl PathPolicy for Fp16FirstPolicy {
     fn select(

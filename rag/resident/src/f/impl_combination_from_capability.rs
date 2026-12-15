@@ -8,7 +8,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::c::combination_error::CombinationError::NotSingleValued;
 
 impl Combination {
     /// Every axis must carry exactly one value; `seq_lens` stays empty.

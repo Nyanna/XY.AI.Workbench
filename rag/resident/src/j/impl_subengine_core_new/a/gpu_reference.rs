@@ -2,7 +2,7 @@ use crate::c::capability_set::CapabilitySet;
 use crate::a::name::Name;
 use crate::c::accumulator::accumulator;
 use crate::c::fp16::fp16;
-use crate::c::fp32::fp32;
+use crate::c::fp32_fn::fp32;
 use crate::c::fusion::fusion;
 use crate::c::int8_dp4a::int8_dp4a;
 use crate::c::off_capability::offCapability;

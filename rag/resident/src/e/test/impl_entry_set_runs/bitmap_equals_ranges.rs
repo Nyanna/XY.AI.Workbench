@@ -4,7 +4,6 @@ use crate::e::impl_entry_set_runs::tests::hash_of_scopes::hash_ofScopes;
 use crate::e::impl_entry_set_runs::tests::is_bitmap::is_bitmap;
 use std::iter::Iterator;
 use std::vec::Vec;
-use crate::b::repr::Repr::Runs;
 
 #[test]
 fn bitmap_equals_ranges() {

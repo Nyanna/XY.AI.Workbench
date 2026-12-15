@@ -27,14 +27,13 @@ use std::ops::IndexMut;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use std::panic::resume_unwind;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::vec::Vec;
 use tracing::debug;
-use crate::c::resolve_error::ResolveError::IndexUnavailable;
-use std::panic::resume_unwind;
 
 /// Bundles requests per index, loads each index exactly once and the indexes concurrently.
 pub(crate) fn load_aggregated<I>(

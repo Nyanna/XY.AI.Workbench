@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::c::entries::Entries;
 use crate::a::stamp_counter::StampCounter;
 use crate::b::stamp_signal::StampSignal;

@@ -5,11 +5,10 @@ use std::clone::Clone;
 use std::result::Result::Err;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
-use std::thread;
-use std::time::Duration;
 use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 use std::thread::sleep;
+use std::time::Duration;
 
 #[test]
 fn shutdown_drains_and_rejects() {

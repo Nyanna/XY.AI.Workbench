@@ -7,9 +7,8 @@ use crate::g::create_default::a::impl_gpu_batch_compute_new::impl_gpu_batch_comp
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::vec::Vec;
-use crate::a::batch_kernel::BatchKernel::MatMul;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn concurrent_runs_on_one_instance() {

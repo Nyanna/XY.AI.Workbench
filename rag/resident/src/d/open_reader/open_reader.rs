@@ -11,7 +11,6 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::result::Result;
 use std::vec::Vec;
-use crate::c::decode_error::DecodeError::Data;
 
 pub(crate) fn open_reader(
     bytes: &[u8],

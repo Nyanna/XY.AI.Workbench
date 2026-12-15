@@ -1,7 +1,6 @@
 use crate::a::compute_capability::ComputeCapability;
 use crate::b::target_env_error::TargetEnvError;
 use std::string::ToString;
-use crate::b::target_env_error::TargetEnvError::UnsupportedCapability;
 
 #[test]
 fn display_contents() {

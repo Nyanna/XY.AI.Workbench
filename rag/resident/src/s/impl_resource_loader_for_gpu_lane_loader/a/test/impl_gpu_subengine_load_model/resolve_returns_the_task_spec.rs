@@ -17,8 +17,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::string::ToString;
-use crate::g::task_spec::TaskSpec::Embedding;
-use crate::g::task_spec::TaskSpec::Similarity;
 
 #[test]
 fn resolve_returns_the_task_spec() {

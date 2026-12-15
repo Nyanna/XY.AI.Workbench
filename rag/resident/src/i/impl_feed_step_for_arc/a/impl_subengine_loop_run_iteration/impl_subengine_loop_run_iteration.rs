@@ -7,10 +7,10 @@ use crate::e::resource_exec::ResourceExec;
 use crate::g::subengine_loop::SubengineLoop;
 use std::default::Default;
 use std::iter::Iterator;
+use std::iter::once;
 use std::marker::Send;
 use std::marker::Sync;
 use std::time::Instant;
-use std::iter::once;
 
 impl<M, P, H> SubengineLoop<M, P, H>
 where

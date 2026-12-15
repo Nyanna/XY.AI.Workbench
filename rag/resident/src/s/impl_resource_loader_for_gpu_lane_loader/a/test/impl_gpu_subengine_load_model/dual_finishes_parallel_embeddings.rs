@@ -10,20 +10,14 @@ use crate::a::resident_error::ResidentError;
 use crate::c::task_result::TaskResult;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::core_config::core_config;
 use std::cmp::PartialEq;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::option::Option::None;
 use std::result::Result::Ok;
-use std::thread;
-use std::vec::Vec;
-use crate::a::device_selection::DeviceSelection::Dual;
-use crate::a::embedding_mode::EmbeddingMode::Passage;
-use crate::c::task_result::TaskResult::Embeddings;
-use crate::r::impl_resident_stats::a::op_class::OpClass::Embedding;
-use std::fs::remove_dir_all;
 use std::thread::scope;
+use std::vec::Vec;
 
 #[test]
 fn dual_finishes_parallel_embeddings() {

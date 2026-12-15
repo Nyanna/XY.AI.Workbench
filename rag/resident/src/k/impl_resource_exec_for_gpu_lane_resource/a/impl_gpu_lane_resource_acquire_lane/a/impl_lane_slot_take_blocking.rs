@@ -3,7 +3,6 @@ use crate::f::lane_slot::LaneSlot;
 use crate::a::lock::lock;
 use std::option::Option::Some;
 use std::sync::PoisonError;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::SeqCst;
 
 impl LaneSlot {

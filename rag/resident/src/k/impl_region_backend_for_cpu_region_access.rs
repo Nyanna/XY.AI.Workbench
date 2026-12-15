@@ -6,7 +6,6 @@ use crate::b::region_backend::RegionBackend;
 use crate::b::region_handle::RegionHandle;
 use std::result::Result;
 use std::string::ToString;
-use crate::a::access_error::AccessError::Backend;
 
 impl RegionBackend for CpuRegionAccess {
     fn len(&self) -> usize {

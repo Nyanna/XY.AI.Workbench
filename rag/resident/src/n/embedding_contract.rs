@@ -21,8 +21,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use crate::a::operation_kind::OperationKind::Embedding;
-use crate::b::resident_task_error::ResidentTaskError::Contract;
 
 /// Checks an Embedding step of an encoded batch against its contract: kind, token input and the
 /// dimension the encoder yields.

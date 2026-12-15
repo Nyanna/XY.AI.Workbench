@@ -13,8 +13,6 @@ use crate::h::impl_measure_backend_new::tests::no_time::no_time;
 use crate::h::impl_measure_backend_new::tests::validity_fn::validity;
 use std::ops::Deref;
 use std::result::Result::Ok;
-use crate::a::validity_kind::ValidityKind::Valid;
-use crate::c::deviation_outcome::DeviationOutcome::Measured;
 
 #[test]
 fn measured_deviation_is_passed_through_with_the_sequence_lengths() {

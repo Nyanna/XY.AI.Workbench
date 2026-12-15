@@ -18,8 +18,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::vec::Vec;
-use crate::b::manifest_error::ManifestError::DuplicateSegment;
-use crate::b::manifest_error::ManifestError::GenerationOverflow;
 
 impl ManifestStore {
     pub(crate) fn successor(

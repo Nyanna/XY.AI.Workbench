@@ -6,7 +6,6 @@ use crate::b::transformer_model::TransformerModel;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_descriptor::e5_descriptor;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::padded_batch::padded_batch;
 use std::vec::Vec;
-use crate::a::device_kind::DeviceKind::GpuKind;
 
 #[test]
 fn hidden_states_stay_on_the_device_and_equal_encode() {

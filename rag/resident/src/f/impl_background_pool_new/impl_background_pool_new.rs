@@ -18,10 +18,8 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Condvar;
 use std::sync::Mutex;
-use std::thread;
-use std::vec::Vec;
-use crate::a::pool_error::PoolError::Spawn;
 use std::thread::Builder;
+use std::vec::Vec;
 
 impl BackgroundPool {
     pub(crate) fn new(name: &str, threads: usize) -> Result<BackgroundPool, PoolError> {

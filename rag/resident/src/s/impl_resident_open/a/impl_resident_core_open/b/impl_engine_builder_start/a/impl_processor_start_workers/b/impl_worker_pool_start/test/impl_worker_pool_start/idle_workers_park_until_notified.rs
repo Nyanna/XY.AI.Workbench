@@ -7,11 +7,10 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_processor_start_workers::b::impl_worker_pool_start::impl_worker_pool_start::tests::wait_until_worker::wait_untilWorker;
 use std::clone::Clone;
 use std::option::Option::Some;
-use std::sync::atomic::Ordering;
-use std::thread;
-use std::time::Duration;
 use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 use std::thread::sleep;
+use std::time::Duration;
 
 #[test]
 fn idle_workers_park_until_notified() {

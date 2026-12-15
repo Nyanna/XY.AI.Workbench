@@ -1,5 +1,5 @@
 use crate::c::capability_set::CapabilitySet;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::embedding_mode::EmbeddingMode;
 use crate::a::execution_environment::ExecutionEnvironment;
 use crate::b::expand_error_expander::ExpandErrorExpander;
@@ -26,8 +26,6 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::scoring::Scoring::DotProduct;
-use crate::b::scorer_choice::ScorerChoice::Vector;
 
 #[test]
 fn vector_similarity_chain() {

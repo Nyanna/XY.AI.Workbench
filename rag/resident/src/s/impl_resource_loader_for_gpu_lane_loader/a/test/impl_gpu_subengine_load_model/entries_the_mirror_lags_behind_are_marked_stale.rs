@@ -1,5 +1,5 @@
 use crate::a::chunk_meta::ChunkMeta;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::l::engine_step::EngineStep;
 use crate::a::entry_id::EntryId;
 use crate::p::gpu_score_runner::GpuScoreRunner;
@@ -24,14 +24,12 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::unit_vector::unit_vector;
 use std::clone::Clone;
 use std::cmp::PartialEq;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::iter::Iterator;
 use std::ops::DerefMut;
 use std::ops::Fn;
 use std::ops::Index;
 use std::vec::Vec;
-use crate::a::scoring::Scoring::DotProduct;
-use std::fs::remove_dir_all;
 
 #[test]
 fn entries_the_mirror_lags_behind_are_marked_stale() {

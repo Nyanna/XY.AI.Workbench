@@ -11,9 +11,6 @@ use std::clone::Clone;
 use std::ops::Deref;
 use std::option::Option::Some;
 use std::time::Instant;
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::e::init_request::InitRequest::Ready;
-use crate::e::init_request::InitRequest::Started;
 
 #[test]
 fn first_request_starts_and_run_makes_ready() {

@@ -1,4 +1,4 @@
-use crate::a::advice::AdviceAdvice;
+use crate::a::advice_advice::AdviceAdvice;
 use crate::a::advice_error::AdviceError;
 use crate::g::index_residency::IndexResidency;
 use crate::f::inner_index::InnerIndex;
@@ -13,7 +13,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::time::Instant;
 use std::vec::Vec;
-use crate::a::advice::AdviceAdvice::Cold;
 
 impl IndexResidency {
     /// Marks tracked ranges idle for at least `idle_after` as cold and stops tracking them.

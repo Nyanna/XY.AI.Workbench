@@ -12,7 +12,6 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::SeqCst;
 
 #[test]

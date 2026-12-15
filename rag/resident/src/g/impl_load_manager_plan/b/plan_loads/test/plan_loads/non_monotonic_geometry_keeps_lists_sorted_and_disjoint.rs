@@ -6,9 +6,6 @@ use crate::a::load_policy::LoadPolicy;
 use crate::g::impl_load_manager_plan::b::plan_loads::plan_loads::plan_loads;
 use std::default::Default;
 use std::ops::Index;
-use crate::d::load_plan::LoadPlan::Gather;
-use crate::d::load_plan::LoadPlan::Segments;
-use crate::g::impl_load_manager_plan::a::access::Access::Regular;
 
 #[test]
 fn non_monotonic_geometry_keeps_lists_sorted_and_disjoint() {

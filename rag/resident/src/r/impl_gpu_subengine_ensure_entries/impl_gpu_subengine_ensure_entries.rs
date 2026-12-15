@@ -21,8 +21,6 @@ use std::iter::Iterator;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::f::gpu_error::GpuError::IndexOp;
-use crate::f::gpu_error::GpuError::UnknownIndex;
 
 impl GpuSubengine {
     /// Loads the entries into VRAM in batches of `upload_batch`.

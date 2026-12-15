@@ -18,11 +18,9 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::String;
 use std::string::ToString;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::Ordering::AcqRel;
 use std::time::Duration;
 use std::time::Instant;
-use crate::b::change_status::ChangeStatus::Applied;
-use std::sync::atomic::Ordering::AcqRel;
 
 impl KernelSync {
     pub(crate) fn gap_begin(&self, lane: &Lane, kind: GapKind, budget: Duration) -> usize {

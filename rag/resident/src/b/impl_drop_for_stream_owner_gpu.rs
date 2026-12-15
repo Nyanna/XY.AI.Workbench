@@ -1,8 +1,6 @@
 use crate::a::stream_owner_gpu::StreamOwnerGpu;
-use cudarc::driver::result as drv;
-use cudarc::driver::result;
-use std::ops::Drop;
 use cudarc::driver::result::stream::destroy;
+use std::ops::Drop;
 
 impl Drop for StreamOwnerGpu {
     fn drop(&mut self) {

@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use std::clone::Clone;
 use std::cmp::Eq;
 use std::cmp::PartialEq;

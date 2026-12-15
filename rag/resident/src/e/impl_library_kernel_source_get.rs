@@ -5,7 +5,6 @@ use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::result::Result;
 use std::string::ToString;
-use crate::a::adapter_error::AdapterError::UnknownKernel;
 
 impl LibraryKernelSource {
     pub(crate) fn get(&self, name: &str) -> Result<&LibKernelEntry, AdapterError> {

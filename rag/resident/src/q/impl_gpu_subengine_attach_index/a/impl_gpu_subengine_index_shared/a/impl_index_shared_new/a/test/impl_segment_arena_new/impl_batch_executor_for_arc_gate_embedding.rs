@@ -9,7 +9,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
-use crate::a::launch_outcome::LaunchOutcome::Hits;
 
 impl BatchExecutor for Arc<GateEmbedding> {
     fn launch(

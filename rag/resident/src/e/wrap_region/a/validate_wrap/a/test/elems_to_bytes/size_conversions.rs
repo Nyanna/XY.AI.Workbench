@@ -1,5 +1,5 @@
 use crate::a::adapter_error::AdapterError;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::c::bytes_to_elems::bytes_to_elems;
 use crate::e::wrap_region::a::validate_wrap::a::elems_to_bytes::elems_to_bytes;
 use std::result::Result::Err;

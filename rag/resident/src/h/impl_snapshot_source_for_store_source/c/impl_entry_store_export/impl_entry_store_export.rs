@@ -18,9 +18,8 @@ use std::option::Option;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use std::sync::atomic::Ordering;
-use std::vec::Vec;
 use std::sync::atomic::Ordering::SeqCst;
+use std::vec::Vec;
 
 impl EntryStore {
     pub(crate) fn export(&self) -> Result<Option<Exported>, ExportError> {

@@ -7,7 +7,8 @@ use crate::a::segment_id::SegmentId;
 use crate::c::segment_spec::SegmentSpec;
 use crate::c::subscriber_slot::SubscriberSlot;
 use crate::a::lock::lock;
-use crossbeam::channel::TrySendError;
+use crossbeam::channel::TrySendError::Disconnected;
+use crossbeam::channel::TrySendError::Full;
 use std::cmp::PartialEq;
 use std::collections::HashMap;
 use std::iter::Iterator;
@@ -15,13 +16,8 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use std::sync::atomic::Ordering;
-use std::vec::Vec;
-use crate::a::change_kind::ChangeKind::Added;
-use crate::a::change_kind::ChangeKind::Changed;
-use crossbeam::channel::TrySendError::Disconnected;
-use crossbeam::channel::TrySendError::Full;
 use std::sync::atomic::Ordering::Relaxed;
+use std::vec::Vec;
 
 impl ManifestStore {
     pub(crate) fn notify(&self, prev: &ManifestInner, next: &ManifestInner) {

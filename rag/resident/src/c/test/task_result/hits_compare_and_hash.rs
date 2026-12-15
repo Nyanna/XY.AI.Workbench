@@ -3,7 +3,6 @@ use crate::b::hit_result::HitResult;
 use crate::c::task_result::TaskResult;
 use crate::c::task_result::tests::h_::h;
 use std::clone::Clone;
-use crate::c::task_result::TaskResult::Hits;
 
 #[test]
 fn hits_compare_and_hash() {

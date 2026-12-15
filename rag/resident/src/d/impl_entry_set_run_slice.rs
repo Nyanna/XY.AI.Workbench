@@ -3,6 +3,8 @@ use crate::c::entry_set::EntrySet;
 use crate::b::repr::Repr;
 use crate::a::run::Run;
 use crate::a::words_per_chunk::WORDS_PER_CHUNK;
+use std::borrow::Cow::Borrowed;
+use std::borrow::Cow::Owned;
 use std::borrow::Cow;
 use std::boxed::Box;
 use std::collections::BTreeMap;
@@ -10,10 +12,6 @@ use std::iter::Iterator;
 use std::ops::FnMut;
 use std::option::Option::Some;
 use std::vec::Vec;
-use crate::b::repr::Repr::Bitmap;
-use crate::b::repr::Repr::Runs;
-use std::borrow::Cow::Borrowed;
-use std::borrow::Cow::Owned;
 
 impl EntrySet {
     pub(crate) fn run_slice(&self) -> Cow<'_, [Run]> {

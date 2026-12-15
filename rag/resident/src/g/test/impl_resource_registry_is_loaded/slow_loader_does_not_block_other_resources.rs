@@ -19,15 +19,11 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
-use std::thread;
-use std::time::Instant;
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::a::resource_state::ResourceState::Loading;
-use crate::e::init_request::InitRequest::Started;
 use std::sync::mpsc::Receiver;
 use std::sync::mpsc::channel;
 use std::thread::spawn;
 use std::thread::yield_now;
+use std::time::Instant;
 
 #[test]
 fn slow_loader_does_not_block_other_resources() {

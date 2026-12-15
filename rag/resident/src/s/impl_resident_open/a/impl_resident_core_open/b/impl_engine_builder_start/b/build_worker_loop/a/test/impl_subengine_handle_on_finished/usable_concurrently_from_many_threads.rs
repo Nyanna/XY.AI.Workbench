@@ -11,11 +11,9 @@ use std::iter::Iterator;
 use std::ops::IndexMut;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::thread;
+use std::thread::spawn;
 use std::time::Instant;
 use std::vec::Vec;
-use crate::a::device_kind::DeviceKind::GpuKind;
-use std::thread::spawn;
 
 #[test]
 fn usable_concurrently_from_many_threads() {

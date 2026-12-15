@@ -14,8 +14,6 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::scoring::Scoring::Cosine;
-use crate::b::scorer_choice::ScorerChoice::Vector;
 
 #[test]
 fn top_k_is_clamped_to_u32() {

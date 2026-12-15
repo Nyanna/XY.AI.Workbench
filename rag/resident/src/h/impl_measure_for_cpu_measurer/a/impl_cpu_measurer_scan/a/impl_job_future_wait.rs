@@ -4,11 +4,9 @@ use crate::d::job_future::JobFuture;
 use crate::b::slot_background::SlotBackground;
 use crate::a::lock::lock;
 use std::marker::Send;
+use std::mem::replace;
 use std::ops::DerefMut;
 use std::result::Result;
-use crate::b::slot_background::SlotBackground::Ready;
-use crate::b::slot_background::SlotBackground::Taken;
-use std::mem::replace;
 
 impl<T: Send + 'static> JobFuture<T> {
     pub(crate) fn wait(self) -> Result<T, JobError> {

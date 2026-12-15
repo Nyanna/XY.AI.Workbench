@@ -10,11 +10,10 @@ use crate::e::lane::Lane;
 use crate::a::launch::Launch;
 use crate::a::row_span::RowSpan;
 use log::warn;
+use std::mem::replace;
 use std::option::Option::None;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::launch::Launch::Finished;
-use std::mem::replace;
 
 impl<P: CpuPayload> BatchRunner<P> for CpuRunnerCpu<P> {
     fn collect(

@@ -1,7 +1,7 @@
 use crate::b::inner_resource::InnerResource;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::a::memory_class::MemoryClass;
-use crate::c::resource::Resource;
+use crate::c::resource_struct::Resource;
 use crate::a::resource_key::ResourceKey;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::a::resource_state::ResourceState;
@@ -17,8 +17,6 @@ use std::option::Option::None;
 use std::sync::Arc;
 use std::time::Instant;
 use std::vec::Vec;
-use crate::a::resource_state::ResourceState::Ready;
-use crate::a::resource_state::ResourceState::Uninitialized;
 
 impl<H: Send + Sync + 'static> ResourceRegistry<H> {
     /// End-of-iteration eviction. Returns the evicted keys.

@@ -4,8 +4,6 @@ use crate::a::scope_kind::ScopeKind;
 use crate::h::scope_resolver_registry::ScopeResolverRegistry;
 use std::result::Result::Err;
 use std::sync::Arc;
-use crate::a::scope_kind::ScopeKind::All;
-use crate::a::scope_kind::ScopeKind::Set;
 
 #[test]
 fn all_and_set_are_always_taken() {

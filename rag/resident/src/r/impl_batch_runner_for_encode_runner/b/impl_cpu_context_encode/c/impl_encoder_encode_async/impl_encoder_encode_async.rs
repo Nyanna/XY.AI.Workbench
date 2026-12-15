@@ -1,7 +1,7 @@
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::e::completion_event::CompletionEvent;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::c::encoder::Encoder;
 use crate::a::encoder_error::EncoderError;
 use crate::b::error_slot::ErrorSlot;
@@ -9,7 +9,7 @@ use crate::d::event::Event;
 use crate::b::event_signal::EventSignal;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::job_encoder_interface::JobEncoderInterface;
 use crate::e::lane::Lane;
-use crate::b::layout::LayoutLayout;
+use crate::b::layout_layout::LayoutLayout;
 use crate::b::pool_norm::PoolNorm;
 use crate::a::pool_norm_error::PoolNormError;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::pool_norm_output::PoolNormOutput;
@@ -27,6 +27,7 @@ use crate::a::lock::lock;
 use crate::a::panic_payload_text::panic_payload_text;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::to_storage_bytes::to_storage_bytes::to_storage_bytes;
 use log::warn;
+use std::any::Any;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::convert::AsRef;
@@ -47,11 +48,6 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-use crate::a::encoder_error::EncoderError::Processing;
-use crate::a::pooling::Pooling::Cls;
-use crate::a::pooling::Pooling::Mean;
-use crate::a::pooling::Pooling::PerToken;
-use std::any::Any;
 
 impl Encoder {
     pub(crate) fn encode_async(

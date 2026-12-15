@@ -5,7 +5,6 @@ use crate::b::region_backend::RegionBackend;
 use crate::b::out_of_bounds::out_of_bounds;
 use std::result::Result::Err;
 use std::result::Result;
-use crate::a::access_error::AccessError::Backend;
 
 impl RegionBackend for DeviceRegion {
     fn len(&self) -> usize {

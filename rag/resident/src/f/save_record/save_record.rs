@@ -6,7 +6,11 @@ use crate::a::record_path::record_path;
 use std::borrow::ToOwned;
 use std::convert::From;
 use std::ffi::OsString;
-use std::fs;
+use std::fs::File;
+use std::fs::create_dir_all;
+use std::fs::remove_file;
+use std::fs::rename;
+use std::io::Error;
 use std::io::Write;
 use std::mem::drop;
 use std::ops::Fn;
@@ -18,12 +22,6 @@ use std::result::Result;
 use std::string::ToString;
 use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering;
-use crate::b::persist_error::PersistError::Io;
-use std::fs::File;
-use std::fs::create_dir_all;
-use std::fs::remove_file;
-use std::fs::rename;
-use std::io::Error;
 
 pub(crate) fn save_record(dir: &Path, record: &CalibrationRecord) -> Result<(), PersistError> {
     let io = |e: Error| Io(e.to_string());

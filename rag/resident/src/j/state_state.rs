@@ -1,6 +1,6 @@
 use crate::a::entry_id::EntryId;
 use crate::i::manifest::Manifest;
-use crate::g::record::RecordRecord;
+use crate::g::record_record::RecordRecord;
 use crate::b::region_handle::RegionHandle;
 use crate::b::slot_ref::SlotRef;
 use crate::g::unpublished::Unpublished;

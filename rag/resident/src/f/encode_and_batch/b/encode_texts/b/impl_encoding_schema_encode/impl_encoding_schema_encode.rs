@@ -12,11 +12,6 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::a::encoding_error::EncodingError::Tokenize;
-use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Passage;
-use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Query;
-use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::MultiVector;
-use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::Prefix;
 
 impl EncodingSchema {
     /// Encodes one text. Calls `validate()` first.

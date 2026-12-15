@@ -37,7 +37,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::result::Result::Ok;
-use crate::d::ram_data::RamData::Floats;
 
 #[test]
 fn gpu_rows_match_the_cpu_runner_and_keep_their_task() {

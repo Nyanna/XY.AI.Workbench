@@ -8,12 +8,11 @@ use crate::a::task_id::TaskId;
 use crate::h::view::View;
 use crate::i::make_meta::make_meta::make_meta;
 use crate::j::materialize_flag::materialize_flag;
+use std::iter::once;
 use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::c::plan_error::PlanError::NotStarted;
-use std::iter::once;
 
 impl<D, T, E, V> Planner<D, T, E, V> {
     /// Placement of one step created at run time. Announces the resource; never blocks and

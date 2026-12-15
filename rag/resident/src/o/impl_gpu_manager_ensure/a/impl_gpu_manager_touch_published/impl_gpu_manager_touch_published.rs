@@ -3,7 +3,7 @@ use crate::i::eviction::Eviction;
 use crate::m::gpu_manager::GpuManager;
 use crate::k::gpu_services::GpuServices;
 use crate::l::inner_state::InnerState;
-use crate::g::record::RecordRecord;
+use crate::g::record_record::RecordRecord;
 use crate::a::segment_id::SegmentId;
 use crate::j::state_state::StateState;
 use crate::a::lock::lock;

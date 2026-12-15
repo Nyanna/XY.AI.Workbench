@@ -8,8 +8,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::resident_error::ResidentError::Config;
-use crate::a::resident_error::ResidentError::Index;
 
 impl ResidentCore {
     pub(crate) fn search_vector(

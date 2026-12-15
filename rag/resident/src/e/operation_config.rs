@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::pooling::Pooling;
 use crate::a::precision::Precision;
 use crate::d::scope::Scope;

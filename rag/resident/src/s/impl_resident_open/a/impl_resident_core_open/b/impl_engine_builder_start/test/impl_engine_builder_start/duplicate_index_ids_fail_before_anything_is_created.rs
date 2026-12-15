@@ -16,8 +16,8 @@ use std::result::Result::Err;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 #[test]
 fn duplicate_index_ids_fail_before_anything_is_created() {

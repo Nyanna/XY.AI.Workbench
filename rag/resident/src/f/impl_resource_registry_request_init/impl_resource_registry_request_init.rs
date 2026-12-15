@@ -2,7 +2,7 @@ use crate::e::init_request::InitRequest;
 use crate::b::inner_resource::InnerResource;
 use crate::d::lease_resource::LeaseResource;
 use crate::d::load_ticket::LoadTicket;
-use crate::c::resource::Resource;
+use crate::c::resource_struct::Resource;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::a::resource_state::ResourceState;
 use log::debug;
@@ -14,9 +14,6 @@ use std::marker::Sync;
 use std::mem::drop;
 use std::option::Option::Some;
 use std::time::Instant;
-use crate::a::resource_state::ResourceState::Uninitialized;
-use crate::e::init_request::InitRequest::Started;
-use crate::e::init_request::InitRequest::Unavailable;
 
 impl<H: Send + Sync + 'static> ResourceRegistry<H> {
     /// Never blocks and never touches tasks. `task_id` is only used for logging.

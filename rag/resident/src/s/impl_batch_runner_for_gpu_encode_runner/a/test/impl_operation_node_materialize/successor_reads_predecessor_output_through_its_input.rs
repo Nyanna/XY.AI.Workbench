@@ -10,7 +10,6 @@ use std::clone::Clone;
 use std::option::Option::Some;
 use std::string::String;
 use std::string::ToString;
-use crate::a::resource_kind::ResourceKind::Scorer;
 
 #[test]
 fn successor_reads_predecessor_output_through_its_input() {

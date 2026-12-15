@@ -24,16 +24,15 @@ use crate::e::resident_descriptor::resident_descriptor;
 use std::borrow::ToOwned;
 use std::clone::Clone;
 use std::cmp::PartialEq;
-use std::fs;
+use std::fs::create_dir_all;
+use std::fs::metadata;
+use std::fs::write;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::mem::drop;
 use std::option::Option::Some;
 use std::time::UNIX_EPOCH;
 use tokenizers::Tokenizer;
-use std::fs::create_dir_all;
-use std::fs::metadata;
-use std::fs::write;
 
 #[test]
 fn ingests_multiple_batches_with_exact_meta_and_replaces_the_same_ids() {

@@ -7,7 +7,6 @@ use crate::e::memory_backend::MemoryBackend;
 use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 use std::clone::Clone;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn access_shares_bytes_with_backend() {

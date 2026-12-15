@@ -5,7 +5,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
-use crate::a::resident_error::ResidentError::Model;
 
 #[test]
 fn missing_model_file_is_named() {

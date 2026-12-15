@@ -3,7 +3,6 @@ use std::path::Path;
 use std::result::Result;
 use std::string::ToString;
 use tokenizers::Tokenizer;
-use crate::a::tokenizer_load_error::TokenizerLoadError::Load;
 
 pub(crate) fn read_tokenizer(path: &Path) -> Result<Tokenizer, TokenizerLoadError> {
     Tokenizer::from_file(path)

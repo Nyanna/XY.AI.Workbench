@@ -4,13 +4,12 @@ use crate::c::node_queue::NodeQueue;
 use crate::a::notifier_queue::NotifierQueue;
 use crate::a::pending_queue::PENDINGQueue;
 use crate::d::queue::Queue;
-use crossbeam::epoch;
+use crossbeam::epoch::unprotected;
 use std::mem::drop;
 use std::ops::Drop;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::atomic::Ordering::SeqCst;
-use crossbeam::epoch::unprotected;
 
 impl<M, P, R, E> Drop for Queue<M, P, R, E> {
     fn drop(&mut self) {

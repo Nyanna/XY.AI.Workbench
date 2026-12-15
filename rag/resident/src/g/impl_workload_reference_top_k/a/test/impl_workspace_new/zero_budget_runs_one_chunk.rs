@@ -10,7 +10,6 @@ use crate::f::score_range::c::run_chunks::run_chunks::run_chunks;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::time::Duration;
-use crate::f::score_range::a::task_class::TaskClass::Indexing;
 
 #[test]
 fn zero_budget_runs_one_chunk() {

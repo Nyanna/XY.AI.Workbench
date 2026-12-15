@@ -8,10 +8,10 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::Ordering;
 use std::task::Context;
 use std::task::Poll;
-use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn spurious_wakeup_rechecks() {

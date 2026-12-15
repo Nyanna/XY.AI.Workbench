@@ -9,7 +9,6 @@ use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 use std::result::Result::Err;
 use std::string::ToString;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn access_reports_stale_after_free() {

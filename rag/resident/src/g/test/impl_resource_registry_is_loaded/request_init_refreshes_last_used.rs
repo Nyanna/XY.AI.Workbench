@@ -9,7 +9,6 @@ use std::mem::drop;
 use std::ops::Add;
 use std::time::Duration;
 use std::time::Instant;
-use crate::a::memory_class::MemoryClass::Ram;
 
 #[test]
 fn request_init_refreshes_last_used() {

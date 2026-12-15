@@ -8,8 +8,6 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering;
-use crate::c::doorbell_error::DoorbellError::Inconsistent;
 use std::sync::atomic::Ordering::Acquire;
 
 impl Doorbell {

@@ -34,14 +34,6 @@ use std::iter::Extend;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::operation_kind::OperationKind::Embedding;
-use crate::a::operation_kind::OperationKind::IndexWrite;
-use crate::a::operation_kind::OperationKind::L2Normalization;
-use crate::a::operation_kind::OperationKind::Pooling;
-use crate::a::operation_kind::OperationKind::Tokenization;
-use crate::d::ram_data::RamData::TextList;
-use crate::f::step_output::StepOutput::Ram;
-use crate::g::chain_input::ChainInput::Data;
 
 #[test]
 fn embed_chain_matches_the_plan() {

@@ -1,12 +1,11 @@
 use crate::a::adapter_error::AdapterError;
 use crate::a::lib_tensor::LibTensor;
 use crate::b::lib_err::lib_err;
+use candle_core::DType;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use candle_core::DType;
-use crate::a::adapter_error::AdapterError::UnsupportedLibDType;
 
 impl LibTensor {
     pub(crate) fn to_host_bytes(&self) -> Result<Vec<u8>, AdapterError> {

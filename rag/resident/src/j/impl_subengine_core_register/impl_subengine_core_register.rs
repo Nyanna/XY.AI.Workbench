@@ -17,8 +17,6 @@ use crate::i::subengine_core::SubengineCore;
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::option::Option;
-use crate::a::execution_environment::ExecutionEnvironment::Any;
-use crate::a::queue_kind::QueueKind::Shared;
 
 impl SubengineCore {
     /// Registers one resource in every queue it is compatible with. Needs the state lock.

@@ -4,9 +4,6 @@ use crate::b::ptr_cell::PtrCell;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering;
-use crate::b::mutation_error::MutationError::Misaligned;
-use crate::b::mutation_error::MutationError::NullPointer;
 use std::sync::atomic::Ordering::Release;
 
 impl<'g> GapGuard<'g> {

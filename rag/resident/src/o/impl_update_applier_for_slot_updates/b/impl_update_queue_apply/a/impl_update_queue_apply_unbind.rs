@@ -17,8 +17,6 @@ use std::cmp::PartialEq;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::vec::Vec;
-use crate::a::update_kind::UpdateKind::Unbind;
-use crate::c::warning::Warning::UnmappedTarget;
 
 impl UpdateQueue {
     pub(crate) fn apply_unbind(

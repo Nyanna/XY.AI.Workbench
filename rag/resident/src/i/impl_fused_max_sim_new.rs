@@ -1,6 +1,6 @@
 use crate::f::batch_executor::BatchExecutor;
 use crate::g::batch_interface::BatchInterface;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::device_kind::DeviceKind;
 use crate::c::fused_io::FusedIo;
@@ -14,7 +14,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::time::Duration;
-use crate::c::max_sim_error::MaxSimError::Unavailable;
 
 impl<E: BatchExecutor> FusedMaxSim<E> {
     pub(crate) fn new(
@@ -45,3 +44,7 @@ impl<E: BatchExecutor> FusedMaxSim<E> {
 }
 
 pub(crate) const DEFAULT_TIME_BUDGET: Duration = Duration::from_secs(30);
+
+#[cfg(test)]
+#[path = "test/impl_fused_max_sim_new.rs"]
+mod tests;

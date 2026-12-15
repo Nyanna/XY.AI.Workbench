@@ -4,7 +4,6 @@ use std::clone::Clone;
 use std::convert::Into;
 use std::string::String;
 use tracing::error;
-use crate::a::open_error::OpenError::Unavailable;
 
 impl LazyIndexFile {
     pub(crate) fn fail(&self, cause: impl Into<String>) -> OpenError {

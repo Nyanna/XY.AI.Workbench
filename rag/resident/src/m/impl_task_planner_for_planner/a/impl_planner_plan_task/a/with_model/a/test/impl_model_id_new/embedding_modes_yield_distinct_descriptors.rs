@@ -10,8 +10,6 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::embedding_mode::EmbeddingMode::Passage;
-use crate::a::embedding_mode::EmbeddingMode::Query;
 
 #[test]
 fn embedding_modes_yield_distinct_descriptors() {

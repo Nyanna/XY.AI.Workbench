@@ -10,7 +10,6 @@ use crate::m::impl_device_transfer_load_mapped::a::impl_device_transfer_load_map
 use crate::m::impl_device_transfer_load_mapped::a::impl_device_transfer_load_mapped_blocking::a::impl_device_transfer_try_mapped::a::impl_gpu_backend_gpu_mapped_write::tests::pinned::pinned;
 use std::iter::Iterator;
 use std::option::Option::Some;
-use crate::a::arena_kind::ArenaKind::Workspace;
 
 #[test]
 fn fresh_blocks_are_zeroed() {

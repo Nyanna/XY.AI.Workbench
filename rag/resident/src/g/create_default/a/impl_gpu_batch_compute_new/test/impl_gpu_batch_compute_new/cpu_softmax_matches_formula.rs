@@ -5,7 +5,6 @@ use crate::a::cpu_batch_compute::CpuBatchCompute;
 use crate::a::float_batch::FloatBatch;
 use crate::g::create_default::a::impl_gpu_batch_compute_new::impl_gpu_batch_compute_new::tests::close_batch::closeBatch;
 use crate::g::create_default::a::impl_gpu_batch_compute_new::impl_gpu_batch_compute_new::tests::fb_::fb;
-use crate::a::batch_kernel::BatchKernel::SoftmaxLastDim;
 use std::f32::consts::E;
 
 #[test]

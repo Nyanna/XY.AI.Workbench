@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::q::gpu_device_manager::GpuDeviceManager;
 use crate::f::gpu_error::GpuError;
@@ -20,13 +20,12 @@ use crate::n::step_closer::StepCloser;
 use crate::i::write_plan_registry::WritePlanRegistry;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_descriptor::e5_descriptor;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::gpu_arena_subengine::gpu_arena_subengine;
-use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::gpu_index_write_runner_for::gpu_index_write_runner_for;
-use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_workspace_for::gpu_workspace_for;
+use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::gpu_index_write_runner_for::gpu_index_write_runner_for;
+use crate::r::gpu_handle_factory_with_scoring::b::gpu_workspace_for::gpu_workspace_for;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::scratch_dir_scratch_dir::scratch_dirScratchDir;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::test_closer::test_closer;
 use std::clone::Clone;
 use std::sync::Arc;
-use crate::a::device_class::DeviceClass::Gpu;
 
 /// Index `docs` of the e5 descriptor, attached to GPU 0 with single-row slots.
 pub(crate) fn index_rigIndexRig(tag: &str) -> IndexRigIndexRig {

@@ -11,16 +11,6 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::run_embedding::run_embedding;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::device_kind::DeviceKind::CpuKind;
-use crate::a::device_kind::DeviceKind::GpuKind;
-use crate::a::embedding_mode::EmbeddingMode::Query;
-use crate::a::execution_environment::ExecutionEnvironment::Any;
-use crate::a::execution_environment::ExecutionEnvironment::CpuOnly;
-use crate::a::operation_kind::OperationKind::Embedding;
-use crate::a::operation_kind::OperationKind::IndexWrite;
-use crate::a::operation_kind::OperationKind::L2Normalization;
-use crate::a::operation_kind::OperationKind::Pooling;
-use crate::a::operation_kind::OperationKind::Tokenization;
 
 #[test]
 fn encoder_claimants_do_not_depend_on_idle_devices() {

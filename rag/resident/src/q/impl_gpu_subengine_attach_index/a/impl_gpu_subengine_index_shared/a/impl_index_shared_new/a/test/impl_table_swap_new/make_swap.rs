@@ -14,8 +14,6 @@ use crate::c::table_sink::TableSink;
 use crate::g::table_swap::TableSwap;
 use std::default::Default;
 use std::sync::Arc;
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::a::device_kind::DeviceKind::GpuKind;
 
 pub(crate) fn make_swap() -> Arc<TableSwap> {
     let mut caps = ArenaCapacities::default();

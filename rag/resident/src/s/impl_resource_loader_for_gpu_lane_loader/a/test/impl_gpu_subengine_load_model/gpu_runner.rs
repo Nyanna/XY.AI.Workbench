@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::q::gpu_encode_runner::GpuEncodeRunner;
 use crate::p::gpu_subengine::GpuSubengine;
@@ -14,7 +14,6 @@ use std::collections::HashMap;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::Mutex;
-use crate::a::device_class::DeviceClass::Gpu;
 
 pub(crate) fn gpu_runner(sub: &Arc<GpuSubengine>) -> GpuEncodeRunner {
     let mut closer = test_closer();

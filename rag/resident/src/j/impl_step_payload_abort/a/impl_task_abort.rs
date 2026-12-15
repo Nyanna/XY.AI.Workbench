@@ -8,7 +8,6 @@ use crate::a::lock::lock;
 use std::mem::drop;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::AcqRel;
 use std::sync::atomic::Ordering::Acquire;
 

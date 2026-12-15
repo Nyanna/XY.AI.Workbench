@@ -8,13 +8,11 @@ use crate::b::region_handle::RegionHandle;
 use crate::a::transfer_direction::TransferDirection;
 use crate::a::read_gpu::readGpu;
 use crate::c::slot_of::slot_of;
-use cudarc::driver::sys;
+use cudarc::driver::sys::cuMemcpyDtoHAsync_v2;
 use libc::c_void;
 use std::result::Result::Err;
 use std::result::Result;
 use std::string::ToString;
-use crate::b::backend_error_memory::BackendErrorMemory::Transfer;
-use cudarc::driver::sys::cuMemcpyDtoHAsync_v2;
 
 impl GpuBackendGpu {
     pub(crate) fn download(

@@ -25,9 +25,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::default::Default;
 use std::option::Option::None;
 use std::string::ToString;
-use crate::a::execution_environment::ExecutionEnvironment::Any;
-use crate::a::resource_kind::ResourceKind::Scorer;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn expansion_without_matching_task_falls_back_to_the_oldest() {

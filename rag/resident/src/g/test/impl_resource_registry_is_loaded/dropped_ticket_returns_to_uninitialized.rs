@@ -9,8 +9,6 @@ use std::clone::Clone;
 use std::mem::drop;
 use std::option::Option::Some;
 use std::time::Instant;
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::e::init_request::InitRequest::Started;
 
 #[test]
 fn dropped_ticket_returns_to_uninitialized() {

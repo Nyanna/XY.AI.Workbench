@@ -25,16 +25,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::launch_outcome::LaunchOutcome::Hits;
-use crate::a::launch_outcome::LaunchOutcome::Partial;
-use crate::b::region_error::RegionError::Overflow;
-use crate::e::exec_error::ExecError::Arena;
-use crate::e::exec_error::ExecError::ArenaExhausted;
-use crate::e::exec_error::ExecError::Batch;
-use crate::e::exec_error::ExecError::InvalidConfig;
-use crate::e::exec_error::ExecError::Progress;
-use crate::e::exec_error::ExecError::ProgressOutOfRange;
-use crate::e::exec_error::ExecError::Region;
 
 /// Runs an already begun batch to its hits. Always ends the batch; on error all
 /// reserved segments are released, on success they belong to the caller.

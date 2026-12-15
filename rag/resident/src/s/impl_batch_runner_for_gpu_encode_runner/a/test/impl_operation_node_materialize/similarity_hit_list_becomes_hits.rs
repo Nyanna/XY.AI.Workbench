@@ -16,8 +16,6 @@ use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_ma
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::start::start;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::store_chain::storeChain;
 use std::result::Result::Ok;
-use crate::c::task_result::TaskResult::Hits;
-use crate::d::ram_data::RamData::HitList;
 
 #[test]
 fn similarity_hit_list_becomes_hits() {

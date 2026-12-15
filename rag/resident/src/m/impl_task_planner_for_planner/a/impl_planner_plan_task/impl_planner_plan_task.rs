@@ -40,14 +40,6 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::b::expand_error_expander::ExpandErrorExpander::ForeignTaskKind;
-use crate::c::plan_error::PlanError::Activation;
-use crate::c::plan_error::PlanError::EmptyChain;
-use crate::c::plan_error::PlanError::Expand;
-use crate::c::plan_error::PlanError::NotStarted;
-use crate::c::plan_error::PlanError::TaskNotClaimable;
-use crate::c::plan_error::PlanError::UnknownModel;
-use crate::g::task_spec::TaskSpec::Other;
 
 impl<D, T, E, V> Planner<D, T, E, V> {
     pub(crate) fn plan_task(

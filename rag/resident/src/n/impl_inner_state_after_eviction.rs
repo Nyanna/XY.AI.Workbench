@@ -5,7 +5,7 @@ use crate::b::eviction_decision::EvictionDecision;
 use crate::f::eviction_outcome::EvictionOutcome;
 use crate::e::gpu_manager_error::GpuManagerError;
 use crate::l::inner_state::InnerState;
-use crate::g::record::RecordRecord;
+use crate::g::record_record::RecordRecord;
 use crate::a::segment_id::SegmentId;
 use crate::c::segment_spec::SegmentSpec;
 use crate::c::segment_view::SegmentView;

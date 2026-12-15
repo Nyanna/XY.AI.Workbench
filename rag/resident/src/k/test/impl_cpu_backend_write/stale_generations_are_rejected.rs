@@ -9,7 +9,6 @@ use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 use std::convert::From;
 use std::result::Result::Err;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn stale_generations_are_rejected() {

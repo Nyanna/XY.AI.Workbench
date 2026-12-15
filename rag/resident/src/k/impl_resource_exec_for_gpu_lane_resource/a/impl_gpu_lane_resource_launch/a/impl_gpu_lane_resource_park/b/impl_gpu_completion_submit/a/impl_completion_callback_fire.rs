@@ -5,7 +5,6 @@ use crate::a::slot_gpu::SlotGpu;
 use crate::b::subengine_notifier::SubengineNotifier;
 use std::panic::AssertUnwindSafe;
 use std::panic::catch_unwind;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::AcqRel;
 use std::sync::atomic::Ordering::Acquire;
 

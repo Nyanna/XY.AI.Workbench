@@ -6,10 +6,9 @@ use crate::g::staging_ring::StagingRing;
 use std::clone::Clone;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use std::thread;
-use std::time::Duration;
 use std::thread::sleep;
 use std::thread::spawn;
+use std::time::Duration;
 
 #[test]
 fn acquire_blocks_until_complete() {

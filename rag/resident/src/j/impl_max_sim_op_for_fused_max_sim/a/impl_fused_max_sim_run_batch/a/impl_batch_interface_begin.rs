@@ -15,12 +15,8 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
-use std::vec::Vec;
-use crate::b::batch_error_kernel::BatchErrorKernel::InvalidSpec;
-use crate::b::batch_mode::BatchMode::Normal;
-use crate::b::batch_mode::BatchMode::Persistent;
 use std::sync::atomic::Ordering::SeqCst;
+use std::vec::Vec;
 
 impl<E: BatchExecutor> BatchInterface<E> {
     pub(crate) fn begin(&self, spec: BatchSpec, mode: BatchMode) -> Result<BatchId, BatchErrorKernel> {

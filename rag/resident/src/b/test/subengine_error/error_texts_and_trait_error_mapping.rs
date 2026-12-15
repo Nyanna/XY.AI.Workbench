@@ -3,7 +3,6 @@ use crate::a::lane_kind::LaneKind;
 use crate::b::subengine_error::SubengineError;
 use std::clone::Clone;
 use std::string::ToString;
-use crate::a::kernel_error::KernelError::UnknownKernel;
 
 #[test]
 fn error_texts_and_trait_error_mapping() {

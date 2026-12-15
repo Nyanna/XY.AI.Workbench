@@ -6,8 +6,6 @@ use crate::e::memory_backend::MemoryBackend;
 use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 use std::iter::Iterator;
-use crate::a::arena_kind::ArenaKind::MappedHost;
-use crate::a::arena_kind::ArenaKind::Weights;
 use std::thread::scope;
 
 #[test]

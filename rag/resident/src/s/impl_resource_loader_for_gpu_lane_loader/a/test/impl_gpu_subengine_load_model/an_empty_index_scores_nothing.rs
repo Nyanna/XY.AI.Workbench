@@ -1,6 +1,6 @@
 use crate::f::batch_runner::BatchRunner;
 use crate::e::cuda_backend::CudaBackend;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
 use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
@@ -24,11 +24,9 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::score_rig_fn::score_rig;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::scored_hits_of::scored_hits_of;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::similarity_step_of::similarity_step_of;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::ops::Deref;
 use std::option::Option::None;
-use crate::a::scoring::Scoring::Cosine;
-use std::fs::remove_dir_all;
 
 #[test]
 fn an_empty_index_scores_nothing() {

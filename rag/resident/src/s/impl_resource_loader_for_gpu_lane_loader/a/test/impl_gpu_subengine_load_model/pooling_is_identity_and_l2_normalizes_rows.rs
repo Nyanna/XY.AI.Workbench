@@ -35,13 +35,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::vec::Vec;
-use crate::a::operation_kind::OperationKind::L2Normalization;
-use crate::a::operation_kind::OperationKind::Pooling;
-use crate::a::operation_kind::OperationKind::Tokenization;
-use crate::d::ram_data::RamData::Floats;
-use crate::d::ram_data::RamData::TextList;
-use crate::f::step_output::StepOutput::Ram;
-use crate::g::chain_input::ChainInput::Data;
 
 #[test]
 fn pooling_is_identity_and_l2_normalizes_rows() {

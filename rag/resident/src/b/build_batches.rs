@@ -5,13 +5,12 @@ use crate::a::padded_len::padded_len;
 use std::cmp::Ord;
 use std::iter::Extend;
 use std::iter::Iterator;
+use std::iter::repeat;
 use std::ops::Index;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::batch_error_batching::BatchErrorBatching::InvalidConfig;
-use std::iter::repeat;
 
 pub(crate) fn build_batches(
     seqs: &[Vec<u32>],

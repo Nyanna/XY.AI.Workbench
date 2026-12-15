@@ -1,11 +1,11 @@
 use crate::a::name::Name;
 use crate::b::value_capability::ValueCapability;
 use crate::g::run_calibration::a::sort_values::sort_values;
+use std::collections::BTreeSet;
 use std::iter::Iterator;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-use std::collections::BTreeSet;
 
 #[test]
 fn value_order_numeric_before_text() {

@@ -8,7 +8,6 @@ use crate::a::transfer_direction::TransferDirection;
 use crate::c::transfer_error::TransferError;
 use std::option::Option::Some;
 use std::result::Result::Err;
-use crate::d::staging_error::StagingError::Transfer;
 
 #[test]
 fn failed_event_reports_transfer_error() {

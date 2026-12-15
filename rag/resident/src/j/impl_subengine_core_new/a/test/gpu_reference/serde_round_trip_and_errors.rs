@@ -1,10 +1,10 @@
 use crate::c::capability_set::CapabilitySet;
 use crate::a::name::Name;
 use crate::j::impl_subengine_core_new::a::gpu_reference::gpu_reference;
-use crate::tests::n_::n;
-use std::string::ToString;
+use crate::j::impl_subengine_core_new::a::gpu_reference::tests::n_::n;
 use serde_json::from_str;
 use serde_json::to_string;
+use std::string::ToString;
 
 #[test]
 fn serde_round_trip_and_errors() {

@@ -12,9 +12,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
 use std::sync::atomic::Ordering::SeqCst;
 
 #[test]

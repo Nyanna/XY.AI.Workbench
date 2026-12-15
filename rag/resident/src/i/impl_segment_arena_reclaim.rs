@@ -9,10 +9,10 @@ use log::warn;
 use std::borrow::Borrow;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
+use std::mem::take;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::vec::Vec;
-use std::mem::take;
 
 impl<A: Borrow<Allocator>> SegmentArena<A> {
     pub(crate) fn reclaim(&self, min_reader_epoch: Epoch) -> usize {

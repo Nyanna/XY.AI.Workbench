@@ -10,9 +10,9 @@ use std::clone::Clone;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
-use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn advance_without_output_fails_without_side_effects() {

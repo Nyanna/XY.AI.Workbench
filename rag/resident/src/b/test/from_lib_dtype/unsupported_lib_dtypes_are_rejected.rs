@@ -1,5 +1,5 @@
 use crate::a::adapter_error::AdapterError;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::b::from_lib_dtype::from_lib_dtype;
 use std::convert::Into;
 use std::result::Result::Err;

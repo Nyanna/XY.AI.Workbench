@@ -3,11 +3,10 @@ use std::cmp::PartialOrd;
 use std::ops::Add;
 use std::ops::DerefMut;
 use std::option::Option::Some;
-use std::sync::atomic::Ordering;
-use std::time::Duration;
-use std::time::Instant;
 use std::sync::atomic::Ordering::SeqCst;
 use std::thread::yield_now;
+use std::time::Duration;
+use std::time::Instant;
 
 impl FakeIndexLoad {
     pub(crate) fn meet(&self) {

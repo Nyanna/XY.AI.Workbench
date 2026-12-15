@@ -2,8 +2,6 @@ use crate::a::bounds::Bounds;
 use crate::b::geometry_max::GeometryMax;
 use std::convert::From;
 use std::ops::Div;
-use crate::a::bounds::Bounds::Fixed;
-use crate::a::bounds::Bounds::Variable;
 
 impl GeometryMax<'_> {
     /// (first row, row count) of a validated slot.

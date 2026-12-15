@@ -22,8 +22,6 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
-use crate::d::ram_data::RamData::Floats;
-use crate::f::step_output::StepOutput::Ram;
 
 #[test]
 fn last_node_is_materialized_and_stores_the_result() {

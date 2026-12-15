@@ -26,7 +26,3 @@ impl ManifestStore {
         }
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_manifest_store_new.rs"]
-mod tests;

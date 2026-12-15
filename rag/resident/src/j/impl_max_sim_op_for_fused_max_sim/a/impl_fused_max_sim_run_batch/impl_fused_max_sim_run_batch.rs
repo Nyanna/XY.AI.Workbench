@@ -18,10 +18,6 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::a::launch_outcome::LaunchOutcome::Hits;
-use crate::a::launch_outcome::LaunchOutcome::Partial;
-use crate::b::batch_mode::BatchMode::Normal;
-use crate::c::max_sim_error::MaxSimError::Launch;
 
 impl<E: BatchExecutor> FusedMaxSim<E> {
     pub(crate) fn run_batch(

@@ -26,8 +26,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::started_planner::startedPlanner;
 use std::option::Option::None;
 use std::sync::Arc;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn missing_encoder_queue_fails_without_side_effects() {

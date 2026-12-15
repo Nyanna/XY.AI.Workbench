@@ -1,4 +1,5 @@
 use crate::a::f32_to_f16_bits_float::tests::lcg_float::LcgFloat;
+
 impl LcgFloat {
     pub(crate) fn next(&mut self) -> u32 {
         self.0 = self

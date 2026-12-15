@@ -2,8 +2,6 @@ use crate::a::stamp::Stamp;
 use crate::a::stamp_counter::StampCounter;
 use crate::a::stamp_error::StampError;
 use std::result::Result;
-use std::sync::atomic::Ordering;
-use crate::a::stamp_error::StampError::Exhausted;
 use std::sync::atomic::Ordering::AcqRel;
 use std::sync::atomic::Ordering::Acquire;
 

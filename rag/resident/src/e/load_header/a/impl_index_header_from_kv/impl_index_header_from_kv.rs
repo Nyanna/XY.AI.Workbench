@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::expected_pooling::EXPECTED_POOLING;
 use crate::b::format_error::FormatError;
 use crate::a::hash_algorithm_enum::HashAlgorithm;
@@ -35,9 +35,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
-use crate::a::pooling::Pooling::Mean;
-use crate::a::pooling::Pooling::PerToken;
-use crate::b::format_error::FormatError::SchemaIncompatible;
 
 impl IndexHeader {
     pub(crate) fn from_kv(pairs: &[(String, String)]) -> Result<IndexHeader, FormatError> {

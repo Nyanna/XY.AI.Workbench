@@ -14,9 +14,9 @@ use std::clone::Clone;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
-use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn nested_gap_begin_is_noop_and_gap_end_reopens() {

@@ -1,0 +1,21 @@
+use crate::a::gpu_event_backend::GpuEventBackend;
+use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::mock_stream_fixture::MockStreamFixture;
+use crate::b::stream_backend::StreamBackend;
+use std::boxed::Box;
+use std::result::Result::Err;
+use std::result::Result;
+use std::string::String;
+use std::string::ToString;
+
+impl StreamBackend for MockStreamFixture {
+    fn record_event(
+        &self,
+    ) -> Result<
+        Box<
+            dyn GpuEventBackend,
+        >,
+        String,
+    > {
+        Err("mock stream records no events".to_string())
+    }
+}

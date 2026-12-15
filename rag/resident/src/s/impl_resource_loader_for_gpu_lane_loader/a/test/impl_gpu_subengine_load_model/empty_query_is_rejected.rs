@@ -3,7 +3,6 @@ use crate::b::resident_task_error::ResidentTaskError;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::search_task::search_task;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use crate::c::resident_task::ResidentTask::Search;
 
 #[test]
 fn empty_query_is_rejected() {

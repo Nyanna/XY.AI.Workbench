@@ -8,17 +8,13 @@ use crate::a::stream_owner_gpu::StreamOwnerGpu;
 use crate::a::transfer_direction::TransferDirection;
 use crate::a::lock::lock;
 use crate::a::text_gpu::textGpu;
-use cudarc::driver::result as drv;
-use cudarc::driver::result;
-use cudarc::driver::sys;
+use cudarc::driver::DriverError;
+use cudarc::driver::sys::CUstream;
 use std::ops::Fn;
 use std::ops::FnOnce;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
-use crate::b::backend_error_memory::BackendErrorMemory::Transfer;
-use cudarc::driver::result::DriverError;
-use cudarc::driver::sys::CUstream;
 
 impl GpuBackendGpu {
     /// Enqueues `op` on the copy stream and records the covering event under one lock.

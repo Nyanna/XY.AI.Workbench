@@ -3,7 +3,7 @@ use crate::f::batch_runner::BatchRunner;
 use crate::a::centroid_id::CentroidId;
 use crate::g::chain_input::ChainInput;
 use crate::a::chunk_meta::ChunkMeta;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::e::device_result::DeviceResult;
 use crate::a::driver_write_launcher::DriverWriteLauncher;
@@ -71,6 +71,7 @@ use std::convert::AsRef;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::mem::drop;
+use std::mem::take;
 use std::ops::Fn;
 use std::ops::Range;
 use std::option::Option::None;
@@ -84,14 +85,6 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::a::launch::Launch::Finished;
-use crate::a::launch::Launch::Pending;
-use crate::a::operation_kind::OperationKind::IndexWrite;
-use crate::a::pooling::Pooling::Mean;
-use crate::b::resident_task_error::ResidentTaskError::Contract;
-use crate::d::ram_data::RamData::HitList;
-use crate::f::step_output::StepOutput::Device;
-use std::mem::take;
 
 impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
     fn collect(

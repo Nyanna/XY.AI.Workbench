@@ -11,10 +11,8 @@ use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use std::thread;
-use std::vec::Vec;
-use crate::c::table_swap_error::TableSwapError::StaleMapping;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn parallel_publish_has_one_winner_per_epoch() {

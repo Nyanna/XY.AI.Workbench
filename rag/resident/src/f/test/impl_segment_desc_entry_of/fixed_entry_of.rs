@@ -2,7 +2,6 @@ use crate::d::segment_desc::SegmentDesc;
 use crate::c::segment_layout::SegmentLayout;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::c::segment_layout::SegmentLayout::Fixed;
 
 #[test]
 fn fixed_entry_of() {

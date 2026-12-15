@@ -8,9 +8,8 @@ use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering;
-use std::vec::Vec;
 use std::sync::atomic::Ordering::SeqCst;
+use std::vec::Vec;
 
 impl TaskPlanner<u32, u32, (), u32, u32> for TestPlannerProcessor {
     type Error = PErr;

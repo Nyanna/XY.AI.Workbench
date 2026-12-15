@@ -28,7 +28,6 @@ use std::option::Option::None;
 use std::result::Result::Err;
 use std::string::ToString;
 use std::sync::Arc;
-use crate::a::queue_kind::QueueKind::Gpu;
 
 #[test]
 fn failed_start_keeps_planner_stopped() {

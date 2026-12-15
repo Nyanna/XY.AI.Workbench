@@ -5,7 +5,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::b::resident_task_error::ResidentTaskError::Contract;
 
 /// Splits row-major floats into rows of `dim` values.
 pub(crate) fn floats_to_rows(

@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::b::pool_norm::PoolNorm;
 use crate::a::pooling::Pooling;
 use crate::a::projection::Projection;

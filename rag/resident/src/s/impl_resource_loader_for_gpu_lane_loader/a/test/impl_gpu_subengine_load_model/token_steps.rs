@@ -29,10 +29,6 @@ use std::string::String;
 use std::string::ToString;
 use std::time::Instant;
 use std::vec::Vec;
-use crate::a::operation_kind::OperationKind::Embedding;
-use crate::d::ram_data::RamData::TokenSequences;
-use crate::f::step_output::StepOutput::Ram;
-use crate::g::chain_input::ChainInput::Data;
 
 /// One Embedding step per entry of `tasks` (already prefixed texts), tokenized by the e5 CPU
 /// tokenizer; returns the steps, their task handles and the pad token id.

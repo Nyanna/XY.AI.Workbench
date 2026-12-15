@@ -5,7 +5,6 @@ use crate::b::residency_error_residency::ResidencyErrorResidency;
 use std::clone::Clone;
 use std::result::Result;
 use std::sync::Arc;
-use crate::b::residency_error_residency::ResidencyErrorResidency::UnknownIndex;
 
 impl ResidencyController {
     pub(crate) fn require(&self, id: &IndexId) -> Result<Arc<IndexEntry>, ResidencyErrorResidency> {

@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::entry_projection::EntryProjection;
 use crate::a::projection::Projection;
 use crate::a::projection_error::ProjectionError;
@@ -15,8 +15,6 @@ use std::option::Option;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use crate::a::projection_error::ProjectionError::WeightNameMismatch;
-use crate::c::weight_error::WeightError::NotFound;
 
 impl Projection {
     pub(crate) fn from_weight_file(

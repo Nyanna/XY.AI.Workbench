@@ -27,8 +27,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use crate::e::gpu_manager_error::GpuManagerError::IndexWrite;
-use crate::e::gpu_manager_error::GpuManagerError::InvalidVector;
 
 impl GpuManager {
     /// Writes processed results into the index and registers them as resident.

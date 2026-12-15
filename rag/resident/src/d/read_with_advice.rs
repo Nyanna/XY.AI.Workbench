@@ -1,4 +1,4 @@
-use crate::a::advice::AdviceAdvice;
+use crate::a::advice_advice::AdviceAdvice;
 use crate::a::advice_error::AdviceError;
 use crate::b::advice_target::AdviceTarget;
 use crate::a::blocking_error::BlockingError;
@@ -14,7 +14,6 @@ use std::result::Result::Err;
 use std::result::Result;
 use std::sync::Arc;
 use tracing::warn;
-use crate::a::advice::AdviceAdvice::WillNeed;
 
 /// Advises first, then reads in the blocking pool.
 /// `advice: None` means `Advice::WillNeed`; `source: None` means no hint.

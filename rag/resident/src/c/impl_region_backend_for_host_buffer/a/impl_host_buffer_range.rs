@@ -1,11 +1,10 @@
 use crate::a::access_error::AccessError;
 use crate::a::host_buffer::HostBuffer;
+use std::ops::Range;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::access_error::AccessError::OutOfBounds;
-use std::ops::Range;
 
 impl HostBuffer {
     pub(crate) fn range(

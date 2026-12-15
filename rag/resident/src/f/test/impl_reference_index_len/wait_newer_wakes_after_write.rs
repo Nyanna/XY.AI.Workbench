@@ -10,10 +10,9 @@ use crate::f::impl_reference_index_len::tests::pr_reference::prReference;
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::sync::Arc;
-use std::thread;
-use std::time::Duration;
 use std::thread::sleep;
 use std::thread::spawn;
+use std::time::Duration;
 
 #[test]
 fn wait_newer_wakes_after_write() {

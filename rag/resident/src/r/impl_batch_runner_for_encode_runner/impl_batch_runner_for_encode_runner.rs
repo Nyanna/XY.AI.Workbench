@@ -6,7 +6,7 @@ use crate::g::chain_input::ChainInput;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::j::cpu_subengine::CpuSubengine;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::o::encode_runner::EncodeRunner;
 use crate::c::encoder::Encoder;
@@ -16,7 +16,7 @@ use crate::b::exec_batch::ExecBatch;
 use crate::a::host_buffer::HostBuffer;
 use crate::e::lane::Lane;
 use crate::a::launch::Launch;
-use crate::b::layout::LayoutLayout;
+use crate::b::layout_layout::LayoutLayout;
 use crate::d::lease_resource::LeaseResource;
 use crate::d::loaded_encoder::LoadedEncoder;
 use crate::a::model_id::ModelId;
@@ -47,6 +47,7 @@ use std::cmp::PartialEq;
 use std::convert::AsRef;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
+use std::mem::take;
 use std::ops::Fn;
 use std::option::Option::None;
 use std::option::Option::Some;
@@ -61,10 +62,6 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::time::Instant;
 use std::vec::Vec;
-use crate::a::device_class::DeviceClass::Cpu;
-use crate::a::launch::Launch::Finished;
-use crate::a::operation_kind::OperationKind::Embedding;
-use std::mem::take;
 
 impl BatchRunner<ResidentStep> for EncodeRunner {
     fn collect(

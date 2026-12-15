@@ -5,6 +5,7 @@ use crate::b::slot_background::SlotBackground;
 use crate::a::lock::lock;
 use std::cmp::PartialOrd;
 use std::marker::Send;
+use std::mem::replace;
 use std::ops::DerefMut;
 use std::ops::Sub;
 use std::option::Option::None;
@@ -14,9 +15,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::time::Duration;
 use std::time::Instant;
-use crate::b::slot_background::SlotBackground::Ready;
-use crate::b::slot_background::SlotBackground::Taken;
-use std::mem::replace;
 
 impl<T: Send + 'static> JobFuture<T> {
     pub(crate) fn wait_timeout(self, timeout: Duration) -> Result<Result<T, JobError>, Self> {

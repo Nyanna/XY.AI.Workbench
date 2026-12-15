@@ -17,7 +17,6 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::time::Duration;
-use crate::a::gap_kind::GapKind::CommSlot;
 
 #[test]
 fn remaining_is_bounded_by_budget() {

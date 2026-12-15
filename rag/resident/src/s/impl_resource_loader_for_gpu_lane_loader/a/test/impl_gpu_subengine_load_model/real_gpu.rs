@@ -6,12 +6,12 @@ use crate::f::gpu_device_manager_config::GpuDeviceManagerConfig;
 use crate::f::gpu_error::GpuError;
 use crate::i::gpu_shared::GpuShared;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::runs_real::RUNSReal;
-use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::a::gpu_shared_for::gpu_shared_for::gpu_shared_for;
+use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::gpu_shared_for::gpu_shared_for;
 use std::clone::Clone;
 use std::default::Default;
+use std::env::temp_dir;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::env::temp_dir;
 
 /// Device manager over the real CUDA driver; fails loudly when no GPU is present.
 pub(crate) fn real_gpu() -> (GpuShared, GpuDeviceManager) {

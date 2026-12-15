@@ -7,7 +7,6 @@ use crate::g::reserved_placement::ReservedPlacement;
 use crate::f::segment_writer::SegmentWriter;
 use crate::d::write_error::WriteError;
 use std::result::Result;
-use crate::e::gpu_manager_error::GpuManagerError::SlotWrite;
 
 impl GpuManager {
     /// Makes a kernel-written slot valid; `event` is the completed event of the kernel write.

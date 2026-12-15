@@ -21,7 +21,6 @@ use std::convert::Into;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::vec::Vec;
-use crate::a::operation_kind::OperationKind::IndexWrite;
 
 impl IndexRigIndexRig {
     /// IndexWrite step of task `id` for `entries`, with its write plan registered.

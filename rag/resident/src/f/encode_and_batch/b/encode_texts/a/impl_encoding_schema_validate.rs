@@ -5,8 +5,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use crate::a::encoding_error::EncodingError::InvalidSchema;
-use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::MultiVector;
 
 impl EncodingSchema {
     /// Checks the multi-vector schema: both lengths must be greater than zero.

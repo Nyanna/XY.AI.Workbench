@@ -21,10 +21,8 @@ use std::result::Result::Err;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
 use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 #[test]
 fn builder_creates_nothing_before_start() {

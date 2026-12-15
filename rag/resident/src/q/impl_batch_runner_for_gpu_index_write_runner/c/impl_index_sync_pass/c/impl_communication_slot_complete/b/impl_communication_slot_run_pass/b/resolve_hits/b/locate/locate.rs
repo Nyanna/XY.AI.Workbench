@@ -20,8 +20,6 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::hit_resolve_error::HitResolveError::SlotOutOfRange;
-use crate::d::addr_layout::AddrLayout::Fixed;
 
 /// Converts a kernel hit into segment generation, slot and score, relative to
 /// the manifest whose table the kernel read.

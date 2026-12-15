@@ -11,9 +11,9 @@ use futures::executor::block_on;
 use std::option::Option::None;
 use std::result::Result::Ok;
 use std::sync::Mutex;
-use std::time::Duration;
 use std::thread::scope;
 use std::thread::sleep;
+use std::time::Duration;
 
 #[test]
 fn waiter_blocked_before_finish_is_woken() {

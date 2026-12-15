@@ -5,11 +5,6 @@ use crate::h::view::View;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::option::Option;
-use crate::a::execution_environment::ExecutionEnvironment::CpuOnly;
-use crate::a::execution_environment::ExecutionEnvironment::GpuOnly;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Gpu;
-use crate::a::queue_kind::QueueKind::Shared;
 
 impl View {
     pub(crate) fn assign(&self, resource: &ResourceRequirements) -> Option<QueueKind> {

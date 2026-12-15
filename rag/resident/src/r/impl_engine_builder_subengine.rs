@@ -5,7 +5,6 @@ use crate::p::subengine_spec::SubengineSpec;
 use std::marker::Send;
 use std::marker::Sync;
 use std::sync::Arc;
-use crate::p::subengine_spec::SubengineSpec::Ready;
 
 impl<D, T, E, V, R, OE> EngineBuilder<D, T, E, V, R, OE>
 where

@@ -1,6 +1,6 @@
 use crate::b::cpu_kernel_key::CpuKernelKey;
 use crate::d::cpu_kernel_register::CpuKernelRegister;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::c::kernel_state::KernelState;
 use crate::b::live_kernel::LiveKernel;
 use crate::k::impl_cpu_subengine_evict_expired::a::impl_cpu_kernel_register_evict_expired::a::kernel_resource_key::kernel_resource_key;

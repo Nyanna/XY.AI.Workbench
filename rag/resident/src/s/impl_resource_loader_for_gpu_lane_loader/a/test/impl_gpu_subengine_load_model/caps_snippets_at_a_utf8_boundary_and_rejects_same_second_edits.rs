@@ -4,14 +4,13 @@ use crate::a::file_mtime::file_mtime;
 use crate::r::impl_resident_search::b::resolve_search_hits::a::read_snippet::read_snippet;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::scratch_dir_scratch_dir::scratch_dirScratchDir;
 use std::fs::File;
-use std::fs;
-use std::ops::Add;
-use std::time::Duration;
-use std::time::UNIX_EPOCH;
 use std::fs::create_dir;
 use std::fs::metadata;
 use std::fs::remove_dir_all;
 use std::fs::write;
+use std::ops::Add;
+use std::time::Duration;
+use std::time::UNIX_EPOCH;
 
 #[test]
 fn caps_snippets_at_a_utf8_boundary_and_rejects_same_second_edits() {

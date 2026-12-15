@@ -22,10 +22,6 @@ use std::option::Option;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::a::resource_kind::ResourceKind::Normalizer;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
-use crate::a::resource_state::ResourceState::Ready;
 
 impl Subengine for CpuSubengine {
     fn activate(&self) -> Result<(), String> {

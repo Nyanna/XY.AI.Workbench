@@ -5,7 +5,6 @@ use crate::b::payload_index::PayloadIndex;
 use crate::c::row_lookup::RowLookup;
 use crate::a::shared_bytes::SharedBytes;
 use std::default::Default;
-use crate::c::row_lookup::RowLookup::Found;
 
 impl LazyIndexFile {
     pub(crate) fn read(&self, id: EntryId) -> PayloadIndex {

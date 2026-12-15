@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::e::gpu_config::GpuConfig;
 use crate::f::gpu_error::GpuError;
 use crate::a::lifecycle_config::LifecycleConfig;
@@ -9,7 +9,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
-use crate::f::gpu_error::GpuError::InvalidConfig;
 
 impl GpuConfig {
     /// Checks in order; the first violation is returned.

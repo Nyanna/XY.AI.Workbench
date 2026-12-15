@@ -18,7 +18,6 @@ use std::iter::Iterator;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::planner_config_error::PlannerConfigError::StartFailed;
 
 impl<D, T, E, V> Planner<D, T, E, V> {
     /// Starts every sub-engine in configuration order, then collects capabilities and offers.

@@ -1,6 +1,4 @@
 use crate::a::batch_limit::BatchLimit;
-use crate::a::batch_limit::BatchLimit::Tasks;
-use crate::a::batch_limit::BatchLimit::Tokens;
 
 impl BatchLimit {
     pub(crate) fn is_valid(&self) -> bool {

@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::f::ensure_report::EnsureReport;
 use crate::a::entry_id::EntryId;
 use crate::c::entry_set::EntrySet;
@@ -32,14 +32,9 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::sync::Arc;
 use std::time::Instant;
 use std::vec::Vec;
-use crate::c::placement::Placement::AlreadyPresent;
-use crate::d::scope::Scope::Set;
-use crate::e::gpu_manager_error::GpuManagerError::Arena;
-use crate::e::gpu_manager_error::GpuManagerError::DTypeMismatch;
-use crate::e::gpu_manager_error::GpuManagerError::Resolve;
-use std::sync::Arc;
 
 impl GpuManager {
     /// Places the missing members of `set` into slots. Placed segments are reported to the

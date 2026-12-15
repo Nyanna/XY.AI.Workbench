@@ -6,7 +6,7 @@ use std::cmp::PartialEq;
 use std::fs::File;
 use std::io::Read;
 use std::io::Seek;
-use std::io::SeekFrom;
+use std::io::SeekFrom::Start;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::ops::IndexMut;
@@ -18,7 +18,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::str;
 use std::string::String;
-use std::io::SeekFrom::Start;
 
 pub(crate) fn read_snippet(path: &Path, chunk: &ChunkMeta) -> Option<String> {
     const MAX_CHARS: usize = 400;

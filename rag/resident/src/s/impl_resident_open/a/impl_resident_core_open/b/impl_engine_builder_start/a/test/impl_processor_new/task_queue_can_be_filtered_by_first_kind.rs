@@ -13,8 +13,6 @@ use std::cmp::PartialEq;
 use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::a::resource_kind::ResourceKind::Scorer;
 
 #[test]
 fn task_queue_can_be_filtered_by_first_kind() {

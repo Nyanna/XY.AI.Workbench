@@ -20,10 +20,6 @@ use std::result::Result::Err;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
-use crate::a::device_handle::DeviceHandle::CpuHandle;
-use crate::a::lane_kind::LaneKind::Query;
-use crate::c::cpu_error::CpuError::InvalidConfig;
-use crate::c::cpu_error::CpuError::Lane;
 
 impl CpuSubengine {
     /// Builds the lane resource. Lanes are created on demand and dropped after `ram_ttl` unused.

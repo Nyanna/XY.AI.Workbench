@@ -1,6 +1,5 @@
 use crate::a::pool_config::PoolConfig;
 use std::cmp::Ord;
-use std::thread;
 use std::thread::available_parallelism;
 
 #[test]

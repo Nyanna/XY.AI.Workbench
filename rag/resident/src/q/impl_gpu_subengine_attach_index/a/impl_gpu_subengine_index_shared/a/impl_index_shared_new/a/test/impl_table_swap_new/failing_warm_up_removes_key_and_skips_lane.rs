@@ -13,9 +13,8 @@ use std::clone::Clone;
 use std::default::Default;
 use std::string::ToString;
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
-use crate::a::launch_mode::LaunchMode::Direct;
 use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 #[test]
 fn failing_warm_up_removes_key_and_skips_lane() {

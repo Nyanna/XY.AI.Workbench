@@ -7,8 +7,6 @@ use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode::impl_encoding_schema_encode::tests::pad_encoding::PADEncoding;
 use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode::impl_encoding_schema_encode::tests::sep::SEP;
 use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode::impl_encoding_schema_encode::tests::loaded_with::loaded_with;
-use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Query;
-use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::Prefix;
 
 #[test]
 fn prefix_schema_keeps_pad_tokens_in_text() {

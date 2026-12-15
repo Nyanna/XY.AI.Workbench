@@ -30,7 +30,6 @@ use std::iter::Iterator;
 use std::ops::Index;
 use std::option::Option::Some;
 use std::sync::Arc;
-use crate::g::chain_input::ChainInput::Upstream;
 
 #[test]
 fn nodes_are_chained_through_upstream_outputs() {

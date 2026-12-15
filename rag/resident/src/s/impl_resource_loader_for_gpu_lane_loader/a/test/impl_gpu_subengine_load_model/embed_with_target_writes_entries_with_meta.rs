@@ -1,5 +1,5 @@
 use crate::a::chunk_meta::ChunkMeta;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
 use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
@@ -33,16 +33,13 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::cmp::PartialEq;
 use std::convert::Into;
 use std::default::Default;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::iter::Iterator;
 use std::mem::drop;
 use std::ops::Mul;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::vec::Vec;
-use crate::d::ram_data::RamData::HitList;
-use crate::f::step_output::StepOutput::Ram;
-use std::fs::remove_dir_all;
 
 #[test]
 fn embed_with_target_writes_entries_with_meta() {

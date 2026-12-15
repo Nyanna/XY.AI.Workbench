@@ -8,11 +8,9 @@ use crate::c::warning::Warning;
 use std::cmp::PartialEq;
 use std::iter::Extend;
 use std::iter::Iterator;
+use std::mem::take;
 use std::ops::DerefMut;
 use std::vec::Vec;
-use crate::a::update_kind::UpdateKind::Bind;
-use crate::a::update_kind::UpdateKind::Unbind;
-use std::mem::take;
 
 impl UpdateQueue {
     /// Applies all pending updates, unbinds first, then binds, each ascending by entry id.

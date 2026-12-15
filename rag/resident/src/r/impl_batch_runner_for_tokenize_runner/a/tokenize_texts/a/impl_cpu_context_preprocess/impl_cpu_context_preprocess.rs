@@ -5,7 +5,6 @@ use crate::a::normalize_error::NormalizeError;
 use crate::d::text_preprocessor::TextPreprocessor;
 use std::borrow::Cow;
 use std::result::Result;
-use crate::c::cpu_error::CpuError::Normalize;
 
 impl<'a> CpuContext<'a> {
     pub(crate) fn preprocess<'t>(

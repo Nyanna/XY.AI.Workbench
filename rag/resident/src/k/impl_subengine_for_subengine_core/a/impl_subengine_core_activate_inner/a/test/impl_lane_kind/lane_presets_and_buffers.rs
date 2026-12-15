@@ -5,12 +5,6 @@ use crate::a::lane_kind::LaneKind;
 use crate::a::priority::Priority;
 use std::iter::Iterator;
 use std::option::Option::None;
-use crate::a::device_handle::DeviceHandle::CpuHandle;
-use crate::a::lane_kind::LaneKind::CopyD2H;
-use crate::a::lane_kind::LaneKind::CopyH2D;
-use crate::a::lane_kind::LaneKind::Insert;
-use crate::a::lane_kind::LaneKind::Query;
-use crate::a::lane_kind::LaneKind::Update;
 
 #[test]
 fn lane_presets_and_buffers() {

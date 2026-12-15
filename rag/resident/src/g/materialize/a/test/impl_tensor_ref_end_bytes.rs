@@ -18,8 +18,8 @@ pub(crate) mod impl_mem_backend_memory_failing;
 pub(crate) mod impl_mem_backend_memory_new;
 #[path = "impl_tensor_ref_end_bytes/impl_region_backend_for_mem_backend_memory.rs"]
 pub(crate) mod impl_region_backend_for_mem_backend_memory;
-#[path = "impl_tensor_ref_end_bytes/layout_fn.rs"]
-pub(crate) mod layout_fn;
+#[path = "impl_tensor_ref_end_bytes/layout.rs"]
+pub(crate) mod layout;
 #[path = "impl_tensor_ref_end_bytes/narrow_layout_errors_are_wrapped.rs"]
 pub(crate) mod narrow_layout_errors_are_wrapped;
 #[path = "impl_tensor_ref_end_bytes/narrow_moves_offset_by_start_stride.rs"]

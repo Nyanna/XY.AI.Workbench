@@ -7,8 +7,6 @@ use crate::d::event::Event;
 use std::clone::Clone;
 use std::result::Result;
 use std::string::ToString;
-use crate::b::batch_error_kernel::BatchErrorKernel::InvalidSpec;
-use crate::b::batch_error_kernel::BatchErrorKernel::UnknownBatch;
 
 impl<E: BatchExecutor> BatchInterface<E> {
     /// Normal mode: the batch event. Persistent mode: `InvalidSpec`.

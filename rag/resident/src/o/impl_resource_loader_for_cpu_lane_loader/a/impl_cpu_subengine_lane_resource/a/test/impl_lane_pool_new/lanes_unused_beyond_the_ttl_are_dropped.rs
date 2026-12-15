@@ -6,8 +6,6 @@ use crate::g::lane_pool::LanePool;
 use std::ops::Add;
 use std::time::Duration;
 use std::time::Instant;
-use crate::a::device_handle::DeviceHandle::CpuHandle;
-use crate::a::lane_kind::LaneKind::Query;
 
 #[test]
 fn lanes_unused_beyond_the_ttl_are_dropped() {

@@ -3,20 +3,20 @@ use crate::a::adapter_error::AdapterError;
 use crate::a::device_block::DeviceBlock;
 use crate::e::device_result::DeviceResult;
 use crate::h::gpu_workspace::GpuWorkspace;
-use crate::b::layout::LayoutLayout;
+use crate::b::layout_layout::LayoutLayout;
 use crate::a::lib_tensor::LibTensor;
 use crate::b::region_handle::RegionHandle;
 use crate::d::tensor_ref::TensorRef;
 use crate::e::wrap_region::wrap_region::wrap_region;
+use candle_core::Device::Cuda;
 use candle_core::Device;
 use std::clone::Clone;
+use std::panic::catch_unwind;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
-use candle_core::Device::Cuda;
-use std::panic::catch_unwind;
 
 impl GpuWorkspace {
     /// Candle view of a device output of rows of `dim` F32 values; valid while the region is.

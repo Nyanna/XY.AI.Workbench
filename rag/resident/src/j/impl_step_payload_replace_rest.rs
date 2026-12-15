@@ -2,8 +2,8 @@ use crate::g::operation_node::OperationNode;
 use crate::h::planned_step::PlannedStep;
 use crate::i::step_payload::StepPayload;
 use std::clone::Clone;
-use std::vec::Vec;
 use std::mem::replace;
+use std::vec::Vec;
 
 impl<M, O, I, T, D, E> StepPayload<M, O, I, T, D, E> {
     /// Replaces the planned rest and returns the old one; `ends_chain` becomes `rest.is_empty()`.

@@ -5,7 +5,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::access_error::AccessError::OutOfBounds;
 
 impl AccessRegion {
     /// `Ok(true)` if the backend must be called, `Ok(false)` for an empty in-bounds access.

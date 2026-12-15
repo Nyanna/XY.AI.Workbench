@@ -18,8 +18,6 @@ use std::panic::catch_unwind;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::time::Instant;
-use crate::a::launch::Launch::Finished;
-use crate::a::launch::Launch::Pending;
 
 impl<M, P> GpuLaneResource<M, P>
 where

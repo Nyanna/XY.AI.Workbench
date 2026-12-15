@@ -13,10 +13,10 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::Ordering;
 use std::time::Duration as D;
 use std::time::Duration;
-use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn resource_registration() {

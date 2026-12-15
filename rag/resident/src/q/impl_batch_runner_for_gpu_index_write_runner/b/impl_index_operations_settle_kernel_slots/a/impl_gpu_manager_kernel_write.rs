@@ -4,7 +4,7 @@ use crate::m::gpu_manager::GpuManager;
 use crate::e::gpu_manager_error::GpuManagerError;
 use crate::l::inner_state::InnerState;
 use crate::h::kernel_slot::KernelSlot;
-use crate::g::record::RecordRecord;
+use crate::g::record_record::RecordRecord;
 use crate::b::region_handle::RegionHandle;
 use crate::c::reservation::Reservation;
 use crate::g::reserved_placement::ReservedPlacement;
@@ -20,9 +20,6 @@ use std::iter::Iterator;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::c::target_placement::TargetPlacement::Published;
-use crate::c::target_placement::TargetPlacement::Unpublished;
-use crate::e::gpu_manager_error::GpuManagerError::Memory;
 
 impl GpuManager {
     /// Address of a committed kernel slot once its segment is published. Ends the in-flight

@@ -27,9 +27,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::arena_kind::ArenaKind::MappedHost;
-use crate::e::device_transfer_error::DeviceTransferError::ArenaExhausted;
-use crate::e::device_transfer_error::DeviceTransferError::Backend;
 
 impl DeviceTransfer {
     /// `Ok(None)` when the gather path has to take over.

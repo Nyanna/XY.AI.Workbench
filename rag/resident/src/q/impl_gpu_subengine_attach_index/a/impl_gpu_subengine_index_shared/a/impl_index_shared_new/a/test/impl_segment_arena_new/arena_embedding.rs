@@ -12,8 +12,6 @@ use crate::a::segment_arena_config::SegmentArenaConfig;
 use crate::d::segment_arena_error::SegmentArenaError;
 use std::default::Default;
 use std::sync::Arc;
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::a::device_kind::DeviceKind::GpuKind;
 
 pub(crate) fn arenaEmbedding(capacity: u64) -> SegmentArena<Arc<Allocator>> {
     let mut caps = ArenaCapacities::default();

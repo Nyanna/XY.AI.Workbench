@@ -4,7 +4,6 @@ use crate::a::mem_info::MemInfo;
 use crate::b::memory_query::MemoryQuery;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::budget_error::BudgetError::MemoryQueryFailed;
 
 impl Budget {
     pub(crate) fn from_query(q: &dyn MemoryQuery, generation_reserve: u64) -> Result<Budget, BudgetError> {

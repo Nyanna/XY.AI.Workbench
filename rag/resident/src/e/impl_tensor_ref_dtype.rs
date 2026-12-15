@@ -1,5 +1,5 @@
-use crate::a::d_type::DTypeD;
-use crate::b::layout::LayoutLayout;
+use crate::a::d_type_d::DTypeD;
+use crate::b::layout_layout::LayoutLayout;
 use crate::d::tensor_ref::TensorRef;
 
 impl TensorRef {

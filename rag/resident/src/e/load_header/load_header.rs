@@ -12,7 +12,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
-use crate::c::decode_error::DecodeError::Format;
 
 pub(crate) fn load_header(bytes: &[u8]) -> Result<(ArrowReaderMetadata, IndexHeader), DecodeError> {
     let meta = load_metadata(bytes)?;

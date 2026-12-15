@@ -7,7 +7,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::ops::IndexMut;
 use std::sync::atomic::Ordering;
 use std::time::Instant;
-use crate::a::device_kind::DeviceKind::CpuKind;
 
 #[test]
 fn feeds_of_different_workers_share_the_same_underlying_state() {

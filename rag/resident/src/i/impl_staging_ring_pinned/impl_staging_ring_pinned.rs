@@ -15,10 +15,6 @@ use std::result::Result;
 use std::sync::Condvar;
 use std::sync::Mutex;
 use std::vec::Vec;
-use crate::a::slot_state::SlotState::Free;
-use crate::b::payload_staging::PayloadStaging::Pinned;
-use crate::d::staging_error::StagingError::Backend;
-use crate::d::staging_error::StagingError::InvalidConfig;
 
 impl StagingRing {
     /// Slots backed by pinned host memory, so uploads from a slot stay asynchronous.

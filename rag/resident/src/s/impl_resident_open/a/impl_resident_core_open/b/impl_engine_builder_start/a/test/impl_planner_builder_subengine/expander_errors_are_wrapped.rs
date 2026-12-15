@@ -25,9 +25,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::trio_planner::trioPlanner;
 use std::option::Option::None;
 use std::string::ToString;
-use crate::a::scoring::Scoring::Cosine;
-use crate::b::scorer_choice::ScorerChoice::CrossEncoder;
-use crate::b::scorer_choice::ScorerChoice::Vector;
 
 #[test]
 fn expander_errors_are_wrapped() {

@@ -7,10 +7,9 @@ use std::ops::IndexMut;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
-use std::sync::atomic::Ordering;
-use std::sync::atomic::fence;
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::atomic::Ordering::Release;
+use std::sync::atomic::fence;
 
 impl TableSink for SharedMemorySink {
     fn write_visible(

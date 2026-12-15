@@ -11,14 +11,6 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::a::arena_kind::ArenaKind::MappedHost;
-use crate::a::arena_kind::ArenaKind::ParameterBlock;
-use crate::a::arena_kind::ArenaKind::Staging;
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::a::arena_kind::ArenaKind::Workspace;
-use crate::a::device_handle::DeviceHandle::GpuHandle;
-use crate::b::backend_error_memory::BackendErrorMemory::DeviceMemoryUnavailable;
 
 pub(crate) fn backendDevice() -> Option<Arc<GpuBackendGpu>> {
     let mut caps = ArenaCapacities::default();

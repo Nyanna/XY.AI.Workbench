@@ -10,9 +10,6 @@ use std::boxed::Box;
 use std::convert::Into;
 use std::error::Error;
 use std::string::ToString;
-use crate::b::region_error::RegionError::Overflow;
-use crate::d::segment_arena_error::SegmentArenaError::ZeroLength;
-use crate::e::index_build_error::IndexBuildError::Handle;
 
 #[test]
 fn builds_are_disjoint_and_error_displays() {

@@ -12,8 +12,6 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::c::table_swap_error::TableSwapError::NoTable;
-use crate::d::launch_error::LaunchError::Table;
 
 impl Launcher {
     pub(crate) fn pin(&self) -> Result<(LaunchArgs, Option<TableGuard<'_>>), LaunchError> {

@@ -7,8 +7,6 @@ use crate::a::budget::Budget;
 use crate::a::budget_error::BudgetError;
 use std::default::Default;
 use std::sync::Arc;
-use crate::a::arena_kind::ArenaKind::Staging;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 pub(crate) fn setupBookkeeping(cap: u64) -> Bookkeeping {
     let mut caps = ArenaCapacities::default();

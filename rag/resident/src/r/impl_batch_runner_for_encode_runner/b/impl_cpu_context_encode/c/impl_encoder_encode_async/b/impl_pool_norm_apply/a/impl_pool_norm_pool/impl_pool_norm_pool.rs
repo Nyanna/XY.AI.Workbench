@@ -9,10 +9,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::pool_norm_error::PoolNormError::UnsupportedPooling;
-use crate::a::pooling::Pooling::Cls;
-use crate::a::pooling::Pooling::Mean;
-use crate::a::pooling::Pooling::PerToken;
 
 impl PoolNorm {
     pub(crate) fn pool(

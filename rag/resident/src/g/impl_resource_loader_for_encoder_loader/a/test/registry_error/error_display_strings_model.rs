@@ -3,7 +3,6 @@ use crate::g::impl_resource_loader_for_encoder_loader::a::registry_error::Regist
 use std::clone::Clone;
 use std::convert::Into;
 use std::string::ToString;
-use crate::a::model_config_error::ModelConfigError::Incompatible;
 
 #[test]
 fn error_display_stringsModel() {

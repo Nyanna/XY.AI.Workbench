@@ -1,8 +1,7 @@
 use crate::a::access_error::AccessError;
 use std::convert::Into;
-use std::string::ToString;
-use crate::a::access_error::AccessError::OutOfBounds;
 use std::error::Error;
+use std::string::ToString;
 
 #[test]
 fn access_error_display() {

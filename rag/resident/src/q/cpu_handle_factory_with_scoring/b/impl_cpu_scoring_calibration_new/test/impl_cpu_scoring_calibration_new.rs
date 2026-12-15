@@ -1,0 +1,12 @@
+#[path = "impl_cpu_scoring_calibration_new/script.rs"]
+pub(crate) mod script;
+#[path = "impl_cpu_scoring_calibration_new/a_fast_kernel_over_tolerance_is_not_dispatchable.rs"]
+pub(crate) mod a_fast_kernel_over_tolerance_is_not_dispatchable;
+#[path = "impl_cpu_scoring_calibration_new/impl_measure_for_script.rs"]
+pub(crate) mod impl_measure_for_script;
+#[path = "impl_cpu_scoring_calibration_new/install.rs"]
+pub(crate) mod install;
+#[path = "impl_cpu_scoring_calibration_new/scorer_cpu.rs"]
+pub(crate) mod scorer_cpu;
+#[path = "impl_cpu_scoring_calibration_new/wishes_dispatch_two_registered_kernels_and_ties_prefer_precision.rs"]
+pub(crate) mod wishes_dispatch_two_registered_kernels_and_ties_prefer_precision;

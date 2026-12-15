@@ -1,5 +1,5 @@
-use crate::a::d_type::DTypeD;
-use crate::d::kernel::Kernel;
+use crate::a::d_type_d::DTypeD;
+use crate::d::kernel_enum::Kernel;
 use crate::a::kernel_error::KernelError;
 use crate::e::kernel_provider::KernelProvider;
 use crate::g::kernel_register::KernelRegister;

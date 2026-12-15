@@ -1,6 +1,7 @@
 use crate::a::f32_to_f16_bits_float::tests::lcg_float::LcgFloat;
 use crate::a::f32_to_bf16_bits_float::f32_to_bf16_bitsFloat;
 use crate::a::f32_to_f16_bits_float::tests::ref_bf16::ref_bf16;
+
 #[test]
 fn bf16_matches_reference_on_random_inputs() {
     let mut rng = LcgFloat(11);

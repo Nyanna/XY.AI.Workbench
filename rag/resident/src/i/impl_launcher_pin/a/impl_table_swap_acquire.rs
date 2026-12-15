@@ -12,8 +12,6 @@ use std::clone::Clone;
 use std::cmp::Ord;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::c::table_swap_error::TableSwapError::NoTable;
-use crate::c::table_swap_error::TableSwapError::UnknownReader;
 
 impl TableSwap {
     /// Pins the current version for `id`: the reader becomes active at that epoch.

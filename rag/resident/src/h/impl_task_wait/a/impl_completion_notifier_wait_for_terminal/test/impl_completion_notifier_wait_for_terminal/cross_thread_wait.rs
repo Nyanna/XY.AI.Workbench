@@ -3,8 +3,6 @@ use crate::h::impl_task_wait::a::impl_completion_notifier_wait_for_terminal::imp
 use std::clone::Clone;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering;
-use std::thread;
 use std::sync::atomic::Ordering::SeqCst;
 use std::thread::sleep;
 use std::thread::spawn;

@@ -14,10 +14,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::a::resident_error::ResidentError::Task;
-use crate::a::scoring::Scoring::Cosine;
-use crate::c::resident_task::ResidentTask::Search;
-use crate::c::task_result::TaskResult::Hits;
 
 impl ResidentCore {
     /// The `top_k` entries of `index` closest to `vector` by cosine, in rank order.

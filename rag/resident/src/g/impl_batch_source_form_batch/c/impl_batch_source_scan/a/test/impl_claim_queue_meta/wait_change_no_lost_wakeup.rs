@@ -6,11 +6,9 @@ use std::clone::Clone;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
-use std::thread;
-use std::time::Duration;
-use crate::a::channel::Channel::Available;
 use std::thread::sleep;
 use std::thread::spawn;
+use std::time::Duration;
 
 #[test]
 fn wait_change_no_lost_wakeup() {

@@ -33,7 +33,6 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-use crate::b::subengine_error::SubengineError::InvalidConfig;
 
 impl SubengineCore {
     /// Validates only; creates no lane and starts nothing.

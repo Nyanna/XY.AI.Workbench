@@ -9,10 +9,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::receive::receive;
 use std::ops::Index;
 use std::result::Result;
-use std::thread;
-use crate::a::launch::Launch::Finished;
-use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::observation::Observation::CpuRun;
-use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::observation::Observation::Write;
 use std::thread::current;
 
 impl BatchRunner<Chunk> for CpuRunnerProcessor {

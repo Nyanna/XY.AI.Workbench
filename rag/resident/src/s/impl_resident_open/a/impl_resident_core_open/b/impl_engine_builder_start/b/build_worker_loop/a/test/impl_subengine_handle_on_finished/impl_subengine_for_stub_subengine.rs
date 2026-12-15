@@ -10,9 +10,8 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
-use std::sync::atomic::Ordering;
-use std::vec::Vec;
 use std::sync::atomic::Ordering::SeqCst;
+use std::vec::Vec;
 
 impl Subengine for StubSubengine {
     fn activate(&self) -> Result<(), String> {

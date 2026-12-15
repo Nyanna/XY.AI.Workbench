@@ -2,6 +2,7 @@ use crate::a::cu_event_cuda::CuEventCuda;
 use crate::a::stream_owner_cuda::StreamOwnerCuda;
 use crate::a::text_cuda::textCuda;
 use cudarc::driver::result as drv;
+use cudarc::driver::result::event::create;
 use cudarc::driver::result;
 use cudarc::driver::sys::CUevent_flags_enum as CUevent_flags;
 use cudarc::driver::sys;
@@ -10,7 +11,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
-use cudarc::driver::result::event::create;
 
 impl StreamOwnerCuda {
     pub(crate) fn record(self: &Arc<Self>) -> Result<CuEventCuda, String> {

@@ -6,8 +6,6 @@ use crate::c::table_swap_error::TableSwapError;
 use std::default::Default;
 use std::ops::Fn;
 use std::option::Option::Some;
-use crate::c::table_swap_error::TableSwapError::NoTable;
-use crate::d::abort_cause::AbortCause::Table;
 
 #[test]
 fn outcome_merge_keeps_first_abort() {

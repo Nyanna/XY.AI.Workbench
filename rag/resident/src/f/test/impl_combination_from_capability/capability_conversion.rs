@@ -4,7 +4,7 @@ use crate::c::combination_error::CombinationError;
 use crate::a::name::Name;
 use crate::c::batch_size_capability::batch_sizeCapability;
 use crate::c::fp16::fp16;
-use crate::c::fp32::fp32;
+use crate::c::fp32_fn::fp32;
 use crate::c::scoring_fn::scoring;
 use std::clone::Clone;
 use std::option::Option::Some;

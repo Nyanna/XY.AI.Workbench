@@ -18,7 +18,6 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::vec::Vec;
-use crate::a::queue_kind::QueueKind::Cpu;
 
 /// Plan steps as the planner derives them from the standard expansion of `task`.
 pub(crate) fn plan_steps(task: &ResidentTask, id: TaskId) -> Vec<PlanStep> {

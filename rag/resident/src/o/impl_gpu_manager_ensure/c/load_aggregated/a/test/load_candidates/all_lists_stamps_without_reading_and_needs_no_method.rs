@@ -9,7 +9,6 @@ use crate::h::scope_resolver_registry::ScopeResolverRegistry;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::ctx::ctx;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::ids::ids;
 use std::option::Option::None;
-use crate::d::scope::Scope::All;
 
 #[test]
 fn all_lists_stamps_without_reading_and_needs_no_method() {

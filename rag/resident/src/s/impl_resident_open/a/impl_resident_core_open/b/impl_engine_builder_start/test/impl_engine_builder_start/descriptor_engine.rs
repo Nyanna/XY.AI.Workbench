@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::c::model_descriptor::ModelDescriptor;
 use std::path::Path;
 

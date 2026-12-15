@@ -13,7 +13,6 @@ use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::t
 use std::option::Option::None;
 use std::result::Result::Err;
 use std::sync::Arc;
-use crate::d::scope::Scope::Range;
 
 #[test]
 fn register_rejects_duplicates_and_keeps_state() {

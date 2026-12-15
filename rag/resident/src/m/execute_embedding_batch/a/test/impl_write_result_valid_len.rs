@@ -10,8 +10,8 @@ pub(crate) mod captured;
 pub(crate) mod from_snapshot_builds_complete_and_partial_results;
 #[path = "impl_write_result_valid_len/handle_write.rs"]
 pub(crate) mod handle_write;
-#[path = "impl_write_result_valid_len/impl_log_log_for_capture.rs"]
-pub(crate) mod impl_log_log_for_capture;
+#[path = "impl_write_result_valid_len/impl_log_for_capture.rs"]
+pub(crate) mod impl_log_for_capture;
 #[path = "impl_write_result_valid_len/no_log_without_overflow.rs"]
 pub(crate) mod no_log_without_overflow;
 #[path = "impl_write_result_valid_len/overflow_is_logged_exactly_once_per_state.rs"]

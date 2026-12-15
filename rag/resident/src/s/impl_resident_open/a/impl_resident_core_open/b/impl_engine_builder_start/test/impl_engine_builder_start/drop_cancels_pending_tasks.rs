@@ -16,7 +16,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::clone::Clone;
 use std::mem::drop;
 use std::sync::Arc;
-use std::thread;
 use std::thread::scope;
 
 #[test]

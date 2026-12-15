@@ -1,4 +1,4 @@
-use crate::c::resource::Resource;
+use crate::c::resource_struct::Resource;
 use std::sync::Arc;
 
 #[must_use]

@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::hash_algorithm_enum::HashAlgorithm;
 use crate::b::index_header::IndexHeader;
 use crate::a::key_compute_dtype::KEY_COMPUTE_DTYPE;
@@ -26,10 +26,6 @@ use std::ops::Fn;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::a::normalization::Normalization::None;
-use crate::a::pooling::Pooling::Cls;
-use crate::a::pooling::Pooling::Mean;
-use crate::a::pooling::Pooling::PerToken;
 
 impl IndexHeader {
     pub(crate) fn to_kv(&self) -> Vec<(String, String)> {

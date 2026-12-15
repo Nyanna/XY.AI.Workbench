@@ -1,6 +1,6 @@
 use crate::c::walk_tree::tests::temp_tree::TempTree;
-use std::fs;
 use std::fs::create_dir_all;
+use std::fs;
 
 impl TempTree {
     pub(crate) fn write(&self, path: &str, bytes: &[u8]) {

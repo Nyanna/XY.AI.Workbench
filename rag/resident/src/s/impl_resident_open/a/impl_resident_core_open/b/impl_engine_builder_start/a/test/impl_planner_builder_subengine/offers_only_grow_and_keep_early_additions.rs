@@ -20,8 +20,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::a::resource_kind::ResourceKind::Normalizer;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn offers_only_grow_and_keep_early_additions() {

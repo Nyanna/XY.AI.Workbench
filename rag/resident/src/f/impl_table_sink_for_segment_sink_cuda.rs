@@ -9,7 +9,6 @@ use std::result::Result::Err;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
-use crate::a::arena_kind::ArenaKind::IndexSegments;
 
 impl TableSink for SegmentSinkCuda {
     fn write_visible(&self, region: &RegionHandle, bytes: &[u8]) -> Result<(), String> {

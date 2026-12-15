@@ -7,10 +7,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::addr_layout_error::AddrLayoutError::Overflow;
-use crate::a::addr_layout_error::AddrLayoutError::Overlap;
-use crate::a::addr_layout_error::AddrLayoutError::TooManyEntries;
-use crate::b::variable_repr::VariableRepr::Extents;
 
 impl VariableLayout {
     /// Existing segments: slot i = extents[i]; any order, non-overlapping.

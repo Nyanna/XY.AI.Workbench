@@ -1,5 +1,5 @@
 use crate::a::arch_level::ArchLevel;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use std::clone::Clone;
 use std::option::Option;
 

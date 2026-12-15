@@ -10,8 +10,6 @@ use crate::b::planned_op::PlannedOp;
 use crate::h::planned_operation::PlannedOperation;
 use crate::k::planner::Planner;
 use crate::a::queue_kind::QueueKind;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Gpu;
 use crate::a::resource_kind::ResourceKind;
 use crate::b::scorer_choice::ScorerChoice;
 use crate::f::step_output::StepOutput;
@@ -31,7 +29,6 @@ use std::option::Option::None;
 use std::string::ToString;
 use std::sync::Arc;
 use std::vec::Vec;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn cross_encoder_chain_is_planned_when_capable() {

@@ -10,7 +10,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::b::format_error::FormatError::SchemaIncompatible;
 
 impl IndexHeader {
     pub(crate) fn check_binding(&self, expected: &IndexHeader) -> Result<(), FormatError> {

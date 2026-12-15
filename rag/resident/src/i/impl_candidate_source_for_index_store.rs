@@ -1,6 +1,6 @@
 use crate::b::candidate_similarity::CandidateSimilarity;
 use crate::e::candidate_source::CandidateSource;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::a::extensions::Extensions;
 use crate::d::index::Index;
@@ -20,7 +20,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::d::scope::Scope::All;
 
 /// Every stored vector of the store, decoded to f32; only `Scope::All` is supported.
 impl CandidateSource for IndexStore {

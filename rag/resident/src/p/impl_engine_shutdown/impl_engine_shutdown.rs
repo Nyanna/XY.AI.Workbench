@@ -34,10 +34,6 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Gpu;
-use crate::a::queue_kind::QueueKind::Shared;
-use crate::b::engine_error::EngineError::ShutdownFailed;
 
 impl<D, T, E, V, R, OE> Engine<D, T, E, V, R, OE>
 where

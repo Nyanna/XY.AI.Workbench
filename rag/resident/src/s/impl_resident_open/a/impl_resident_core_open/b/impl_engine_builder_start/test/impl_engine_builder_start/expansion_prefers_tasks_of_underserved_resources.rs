@@ -26,9 +26,6 @@ use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;
-use crate::a::execution_environment::ExecutionEnvironment::Any;
-use crate::a::resource_kind::ResourceKind::Scorer;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn expansion_prefers_tasks_of_underserved_resources() {

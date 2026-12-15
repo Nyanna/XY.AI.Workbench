@@ -35,8 +35,6 @@ use std::string::String;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-use crate::a::task_kind_tag::TaskKindTag::Embedding;
-use crate::a::task_kind_tag::TaskKindTag::Similarity;
 
 #[test]
 fn model_is_always_the_default_model() {

@@ -8,7 +8,6 @@ use crate::g::impl_load_manager_tier::a::tier_load_strategy::TierLoadStrategy;
 use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::manager_with::manager_with;
 use std::result::Result::Err;
 use std::sync::atomic::Ordering;
-use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode::FailOn;
 
 #[test]
 fn load_summaries_error_keeps_earlier_loads() {

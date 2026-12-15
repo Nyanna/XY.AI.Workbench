@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 
 pub(crate) fn dtype_name(dtype: DTypeD) -> &'static str {
     match dtype {

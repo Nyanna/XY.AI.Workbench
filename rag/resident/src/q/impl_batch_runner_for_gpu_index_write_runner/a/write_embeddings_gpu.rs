@@ -1,11 +1,11 @@
 use crate::a::access_error::AccessError;
 use crate::a::adapter_error::AdapterError;
 use crate::a::addr::Addr;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::d::event::Event;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::e::gpu_write_ticket::GpuWriteTicket;
-use crate::d::kernel::Kernel;
+use crate::d::kernel_enum::Kernel;
 use crate::a::kernel_error::KernelError;
 use crate::g::kernel_register::KernelRegister;
 use crate::e::lane::Lane;
@@ -31,16 +31,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use crate::a::access_error::AccessError::Backend;
-use crate::a::kernel_error::KernelError::UnknownKernel;
-use crate::a::pool_norm_error::PoolNormError::ZeroDimension;
-use crate::d::kernel::Kernel::Cpu;
-use crate::d::kernel::Kernel::Gpu;
-use crate::d::kernel::Kernel::Library;
-use crate::d::output_error::OutputError::Incompatible;
-use crate::d::output_error::OutputError::InvalidResult;
-use crate::d::output_error::OutputError::Memory;
-use crate::d::output_error::OutputError::SlotTooSmall;
 
 /// GPU path: enqueues the write kernel for `result` into `slot` and returns the ticket carrying
 /// the event; no bytes are written on the host and nothing blocks on the GPU.

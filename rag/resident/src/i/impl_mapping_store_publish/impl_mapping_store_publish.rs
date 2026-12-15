@@ -8,7 +8,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::map_error::MapError::StaleMapping;
 
 impl MappingStore {
     /// Publishes only when `map.epoch() == published + 1`; returns the new epoch.

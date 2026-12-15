@@ -13,11 +13,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
-use crate::a::kernel_error::KernelError::MissingFunction;
-use crate::a::kernel_error::KernelError::ModuleLoadError;
-use crate::a::load_failure::LoadFailure::MissingSymbol;
-use crate::a::load_failure::LoadFailure::Other;
-use crate::a::load_failure::LoadFailure::PtxRejected;
 
 impl KernelRegister {
     pub(crate) fn finish_load(

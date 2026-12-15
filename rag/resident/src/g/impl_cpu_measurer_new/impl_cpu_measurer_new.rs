@@ -19,8 +19,6 @@ use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Mutex;
-use crate::e::measure_error::MeasureError::Compute;
-use crate::e::measure_error::MeasureError::Config;
 
 impl CpuMeasurer {
     pub(crate) fn new(cfg: CpuConfig, hooks: Hooks) -> Result<Self, MeasureError> {

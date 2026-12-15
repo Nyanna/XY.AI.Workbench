@@ -1,5 +1,5 @@
 use crate::a::addr_layout_error::AddrLayoutError;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::b::entry_ref::EntryRef;
 use std::clone::Clone;
 use std::cmp::Eq;

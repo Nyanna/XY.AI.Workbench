@@ -7,7 +7,6 @@ use crate::e::memory_backend::MemoryBackend;
 use crate::c::mock_event_control::MockEventControl;
 use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
-use crate::a::arena_kind::ArenaKind::ParameterBlock;
 
 #[test]
 fn allocate_reaps_completed_deferred_frees() {

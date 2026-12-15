@@ -8,7 +8,6 @@ use std::convert::TryFrom;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::backend_error_memory::BackendErrorMemory::StaleRegion;
 
 impl InnerCpu {
     /// Validates a `[offset, offset + len)` access of `region` and returns its buffer and absolute start.

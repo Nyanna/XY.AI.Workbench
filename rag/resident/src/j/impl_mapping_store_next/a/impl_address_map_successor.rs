@@ -5,7 +5,6 @@ use std::clone::Clone;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use crate::b::map_error::MapError::EpochOverflow;
 
 impl AddressMap {
     /// Clone with epoch + 1 and the same segments.

@@ -21,11 +21,6 @@ use crate::f::task::Task;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::similarity_step_of::similarity_step_of;
 use std::convert::Into;
 use std::option::Option::Some;
-use crate::a::scoring::Scoring::Cosine;
-use crate::d::ram_data::RamData::TextList;
-use crate::d::scope::Scope::Prefix;
-use crate::f::step_output::StepOutput::Ram;
-use crate::g::chain_input::ChainInput::Data;
 
 pub(crate) fn broken(case: usize, id: u64) -> (ResidentStep, ResidentTaskHandle) {
     let mut query = vec![0.5; 384];

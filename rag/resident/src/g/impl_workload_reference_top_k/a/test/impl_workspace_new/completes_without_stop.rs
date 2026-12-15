@@ -10,7 +10,6 @@ use std::option::Option::None;
 use std::result::Result::Ok;
 use std::time::Duration;
 use std::vec::Vec;
-use crate::f::score_range::a::task_class::TaskClass::Indexing;
 
 #[test]
 fn completes_without_stop() {

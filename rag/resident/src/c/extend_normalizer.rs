@@ -19,12 +19,6 @@ use tokenizers::normalizers::NFKC;
 use tokenizers::normalizers::NFKD;
 use tokenizers::normalizers::Sequence;
 use tokenizers::normalizers::StripAccents;
-use crate::a::tokenizer_load_error::TokenizerLoadError::Normalization;
-use crate::a::unicode_form::UnicodeForm::Nfc;
-use crate::a::unicode_form::UnicodeForm::Nfd;
-use crate::a::unicode_form::UnicodeForm::Nfkc;
-use crate::a::unicode_form::UnicodeForm::Nfkd;
-use crate::a::unicode_form::UnicodeForm::None;
 
 pub(crate) fn extend_normalizer(
     tokenizer: &mut Tokenizer,

@@ -13,7 +13,6 @@ use std::clone::Clone;
 use std::default::Default;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use crate::a::launch_mode::LaunchMode::Direct;
 
 #[test]
 fn warm_up_runs_exactly_once_per_key() {

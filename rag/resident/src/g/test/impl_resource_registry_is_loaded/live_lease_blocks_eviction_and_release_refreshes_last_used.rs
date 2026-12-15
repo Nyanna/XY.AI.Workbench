@@ -12,8 +12,6 @@ use std::ops::Sub;
 use std::string::ToString;
 use std::time::Duration;
 use std::time::Instant;
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::e::init_request::InitRequest::Ready;
 
 #[test]
 fn live_lease_blocks_eviction_and_release_refreshes_last_used() {

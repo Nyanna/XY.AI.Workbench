@@ -11,7 +11,6 @@ use crate::e::load_header::a::impl_index_header_from_kv::impl_index_header_from_
 use crate::e::load_header::a::impl_index_header_from_kv::impl_index_header_from_kv::tests::record_change::recordChange;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::hash_algorithm_enum::HashAlgorithm::Cryptographic;
 
 #[test]
 fn compare_content_results() {

@@ -4,13 +4,6 @@ use crate::e::measure_error::MeasureError;
 use std::clone::Clone;
 use std::string::String;
 use std::string::ToString;
-use crate::e::measure_error::MeasureError::Bench;
-use crate::e::measure_error::MeasureError::Capability;
-use crate::e::measure_error::MeasureError::Compute;
-use crate::e::measure_error::MeasureError::Config;
-use crate::e::measure_error::MeasureError::Gpu;
-use crate::e::measure_error::MeasureError::NoSamples;
-use crate::e::measure_error::MeasureError::Rig;
 
 impl MeasureError {
     /// The cause without the variant prefix.

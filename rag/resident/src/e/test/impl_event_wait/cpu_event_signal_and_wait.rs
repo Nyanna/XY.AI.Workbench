@@ -5,11 +5,10 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::result::Result::Ok;
 use std::string::ToString;
-use std::thread;
-use std::time::Duration;
-use std::vec::Vec;
 use std::thread::sleep;
 use std::thread::spawn;
+use std::time::Duration;
+use std::vec::Vec;
 
 #[test]
 fn cpu_event_signal_and_wait() {

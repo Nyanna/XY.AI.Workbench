@@ -14,13 +14,6 @@ use std::ops::Deref;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering;
-use crate::a::mock_status::MockStatus::Complete;
-use crate::a::mock_status::MockStatus::Failed;
-use crate::a::mock_status::MockStatus::Pending;
-use crate::c::inner_device::InnerDevice::Cpu;
-use crate::c::inner_device::InnerDevice::Gpu;
-use crate::c::inner_device::InnerDevice::Mock;
 use std::sync::atomic::Ordering::Acquire;
 use std::sync::atomic::Ordering::Release;
 

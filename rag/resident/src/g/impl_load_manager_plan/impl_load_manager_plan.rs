@@ -17,9 +17,6 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
 use std::vec::Vec;
-use crate::d::load_plan::LoadPlan::DirectMap;
-use crate::d::load_plan::LoadPlan::Gather;
-use crate::d::load_plan::LoadPlan::Segments;
 
 impl LoadManager {
     /// Like `plan_loads`, minus segments (and their entries) that are already resident.

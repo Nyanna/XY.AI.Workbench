@@ -13,8 +13,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use crate::a::completion_error::CompletionError::NoIndexAttached;
-use crate::a::completion_error::CompletionError::StaleMapping;
 
 impl CommunicationSlot {
     /// Single attempt against the batch epoch; `Err(StaleMapping)` without any side effect.

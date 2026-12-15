@@ -10,14 +10,9 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
+use std::thread::sleep;
 use std::time::Duration;
 use std::time::Instant;
-use crate::b::lifecycle_error::LifecycleError::Failed;
-use crate::c::cpu_error::CpuError::Load;
-use crate::e::init_request::InitRequest::Loading;
-use crate::e::init_request::InitRequest::Ready;
-use crate::e::init_request::InitRequest::Started;
-use std::thread::sleep;
 
 pub(crate) fn acquire<H: Send + Sync + 'static>(
     registry: &ResourceRegistry<H>,

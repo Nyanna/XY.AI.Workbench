@@ -12,8 +12,6 @@ use std::ops::IndexMut;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::b::backend_error_memory::BackendErrorMemory::AllocationFailed;
-use crate::b::backend_error_memory::BackendErrorMemory::StaleRegion;
 
 impl InnerCpu {
     pub(crate) fn copy(&self, src: &RegionHandle, dst: &RegionHandle) -> Result<(), BackendErrorMemory> {

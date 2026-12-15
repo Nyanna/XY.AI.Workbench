@@ -10,14 +10,12 @@ use crate::c::task_result::TaskResult;
 use crate::a::task_result_kind::TaskResultKind;
 use crate::i::write_plan_registry::WritePlanRegistry;
 use crate::q::impl_resident_core_finish::a::task_result_fn::task_result_fn::task_result;
+use futures::executor::block_on;
 use std::clone::Clone;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use crate::a::task_error::TaskError::Cancelled;
-use crate::a::task_error::TaskError::Failed;
-use futures::executor::block_on;
 
 impl ResidentCore {
     /// Reads the task result and drops any write plan left by a finished task.

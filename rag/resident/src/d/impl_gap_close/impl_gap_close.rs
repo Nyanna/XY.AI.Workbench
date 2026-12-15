@@ -1,7 +1,6 @@
 use crate::b::doorbell::Doorbell;
 use crate::a::doorbell_cell::DoorbellCell;
 use crate::c::gap::Gap;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::Release;
 
 impl Gap<'_> {

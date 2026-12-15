@@ -4,7 +4,6 @@ use crate::a::resource_kind::ResourceKind;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::cand_backpressure::candBackpressure;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::resource_kind::ResourceKind::Scorer;
 
 #[test]
 fn select_without_notifications_takes_oldest() {

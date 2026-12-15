@@ -23,10 +23,6 @@ use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Gpu;
-use crate::a::queue_kind::QueueKind::Shared;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn factories_share_the_engine_queues() {

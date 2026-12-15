@@ -1,14 +1,13 @@
 use crate::e::abort::Abort;
-use crate::tests::impl_fx_eviction_add::a::fx_eviction::a::counting_sink::CountingSink;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::counting_sink::CountingSink;
 use crate::a::evict_key::EvictKey;
 use crate::i::eviction::Eviction;
 use crate::f::eviction_outcome::EvictionOutcome;
-use crate::tests::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::fx_eviction::FxEviction;
 use crate::a::tier_eviction::TierEviction;
 use crate::c::track_spec::TrackSpec;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::victims::victims;
 use std::option::Option::Some;
-use crate::a::tier_eviction::TierEviction::Ram;
 
 #[test]
 fn abort_keeps_earlier_decisions_and_stops_processing() {

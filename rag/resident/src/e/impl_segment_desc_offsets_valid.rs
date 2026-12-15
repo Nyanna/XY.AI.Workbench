@@ -3,8 +3,6 @@ use crate::c::segment_layout::SegmentLayout;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::c::segment_layout::SegmentLayout::Fixed;
-use crate::c::segment_layout::SegmentLayout::Variable;
 
 impl SegmentDesc {
     /// Variable layout: `offsets.len() == entries + 1` and non-decreasing. Fixed: always true.

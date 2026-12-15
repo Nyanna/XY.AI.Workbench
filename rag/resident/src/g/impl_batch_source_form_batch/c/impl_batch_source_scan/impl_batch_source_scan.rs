@@ -11,12 +11,12 @@ use crate::d::queue::Queue;
 use log::warn;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
+use std::iter::once;
 use std::marker::Send;
 use std::marker::Sync;
 use std::ops::Fn;
 use std::option::Option::Some;
 use std::vec::Vec;
-use std::iter::once;
 
 impl<M, P> BatchSource<'_, M, P>
 where

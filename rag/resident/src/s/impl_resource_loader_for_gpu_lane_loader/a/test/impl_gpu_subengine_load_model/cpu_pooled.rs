@@ -11,8 +11,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::convert::From;
 use std::iter::Iterator;
 use std::vec::Vec;
-use crate::a::device_kind::DeviceKind::CpuKind;
-use crate::a::pooling::Pooling::Mean;
 
 /// Pooled, normalized e5 vectors of the batch computed on the CPU reference path.
 pub(crate) fn cpu_pooled(ids: &[u32], mask: &[u32], rows: usize, seq_len: usize) -> Vec<f32> {

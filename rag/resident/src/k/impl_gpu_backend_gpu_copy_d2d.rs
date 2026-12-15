@@ -7,14 +7,11 @@ use crate::b::region_handle::RegionHandle;
 use crate::a::transfer_direction::TransferDirection;
 use crate::a::read_gpu::readGpu;
 use crate::c::slot_of::slot_of;
-use cudarc::driver::result as drv;
-use cudarc::driver::result;
+use cudarc::driver::result::memcpy_dtod_async;
 use std::cmp::PartialEq;
 use std::result::Result::Err;
 use std::result::Result;
 use std::string::ToString;
-use crate::b::backend_error_memory::BackendErrorMemory::Transfer;
-use cudarc::driver::result::memcpy_dtod_async;
 
 impl GpuBackendGpu {
     pub(crate) fn copy_d2d(

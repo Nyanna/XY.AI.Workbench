@@ -1,10 +1,9 @@
 use std::cmp::PartialOrd;
 use std::ops::Add;
 use std::ops::Fn;
-use std::thread;
+use std::thread::sleep;
 use std::time::Duration;
 use std::time::Instant;
-use std::thread::sleep;
 
 pub(crate) fn wait_untilEngine(f: impl Fn() -> bool) {
     let end = Instant::now() + Duration::from_secs(10);

@@ -30,16 +30,11 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::test_closer::test_closer;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::test_lane::test_lane;
 use std::clone::Clone;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::mem::drop;
 use std::option::Option::None;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use crate::a::operation_kind::OperationKind::TopK;
-use crate::d::ram_data::RamData::HitList;
-use crate::f::step_output::StepOutput::Ram;
-use crate::g::chain_input::ChainInput::Data;
-use std::fs::remove_dir_all;
 
 #[test]
 fn top_k_keeps_the_best_hits_in_rank_order() {

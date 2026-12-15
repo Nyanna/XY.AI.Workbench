@@ -13,7 +13,6 @@ use std::option::Option;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
-use crate::c::resident_task::ResidentTask::Embed;
 
 impl ResidentCore {
     /// Embeds `texts`; the result is `Embeddings` without `target`, else the written `EntryRefs`.

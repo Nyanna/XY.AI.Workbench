@@ -11,8 +11,8 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::sync::Arc;
-use std::vec::Vec;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn concurrent_no_overlap_and_single_free() {

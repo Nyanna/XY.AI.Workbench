@@ -21,10 +21,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::operation_kind::OperationKind::L2Normalization;
-use crate::b::resident_task_error::ResidentTaskError::Contract;
-use crate::d::ram_data::RamData::Floats;
-use crate::f::step_output::StepOutput::Ram;
 
 /// Pooling (identity on the pooled encoder rows) and L2Normalization (unit rows).
 /// `dimension` applies to steps whose parameters carry none.

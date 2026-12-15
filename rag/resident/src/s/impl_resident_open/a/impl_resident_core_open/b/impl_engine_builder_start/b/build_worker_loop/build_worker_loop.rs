@@ -14,7 +14,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::vec::Vec;
-use crate::a::device_kind::DeviceKind::GpuKind;
 
 pub(crate) fn build_worker_loop<X: ExpandStep + 'static>(
     gpu_worker: bool,

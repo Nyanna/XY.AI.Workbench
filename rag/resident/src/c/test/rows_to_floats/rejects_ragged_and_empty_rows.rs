@@ -2,7 +2,6 @@ use crate::b::resident_task_error::ResidentTaskError;
 use crate::c::rows_to_floats::rows_to_floats;
 use std::result::Result::Err;
 use std::vec::Vec;
-use crate::b::resident_task_error::ResidentTaskError::Contract;
 
 #[test]
 fn rejects_ragged_and_empty_rows() {

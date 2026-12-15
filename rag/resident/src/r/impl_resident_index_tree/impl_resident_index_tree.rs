@@ -25,18 +25,13 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::path::Path;
-use std::path;
+use std::path::absolute;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::time::Instant;
 use tokenizers::Tokenizer;
-use crate::a::resident_error::ResidentError::Config;
-use crate::a::resident_error::ResidentError::Io;
-use crate::a::resident_error::ResidentError::Model;
-use crate::a::resident_error::ResidentError::Task;
-use std::path::absolute;
 
 impl Resident {
     /// Writes passage embeddings to an open index. Reported writes are in the overlay until

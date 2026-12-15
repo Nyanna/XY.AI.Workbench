@@ -14,7 +14,6 @@ use std::marker::Sync;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
-use crate::a::resource_kind::ResourceKind::Index;
 
 impl<D, T, E, V, R, OE> Engine<D, T, E, V, R, OE>
 where

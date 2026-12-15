@@ -9,8 +9,6 @@ use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 use std::result::Result::Err;
-use crate::a::arena_kind::ArenaKind::Staging;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn foreign_region_is_stale() {

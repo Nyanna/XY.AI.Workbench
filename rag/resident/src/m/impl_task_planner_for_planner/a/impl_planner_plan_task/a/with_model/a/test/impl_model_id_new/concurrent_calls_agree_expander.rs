@@ -12,10 +12,9 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
-use std::vec::Vec;
-use crate::a::embedding_mode::EmbeddingMode::Passage;
 use std::sync::Arc;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
 fn concurrent_calls_agreeExpander() {

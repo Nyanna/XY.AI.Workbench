@@ -7,7 +7,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use crate::a::planner_config_error::PlannerConfigError::DuplicateSubengine;
 
 impl<D, T, E, V> PlannerBuilder<D, T, E, V> {
     pub(crate) fn subengine(

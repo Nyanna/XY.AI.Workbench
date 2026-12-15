@@ -4,7 +4,6 @@ use crate::a::lock::lock;
 use std::mem::drop;
 use std::ops::DerefMut;
 use std::option::Option::Some;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::SeqCst;
 
 impl LaneSlot {

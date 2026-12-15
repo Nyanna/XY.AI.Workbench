@@ -12,7 +12,6 @@ use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::ops::FnOnce;
 use std::result::Result::Err;
-use crate::a::task_state::TaskState::Claimed;
 
 impl<M, O, I, T, D, E: Clone> StepPayload<M, O, I, T, D, E> {
     /// Handles a failed step. `withdraw` removes entries of the task that were already pushed and

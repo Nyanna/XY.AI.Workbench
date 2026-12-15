@@ -1,5 +1,5 @@
 use crate::a::adapter_error::AdapterError;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::lib_tensor::LibTensor;
 use std::marker::Send;
 use std::marker::Sync;

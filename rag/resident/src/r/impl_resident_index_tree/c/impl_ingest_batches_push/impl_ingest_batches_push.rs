@@ -25,9 +25,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
-use crate::a::embedding_mode::EmbeddingMode::Passage;
-use crate::a::resident_error::ResidentError::Index;
-use crate::c::resident_task::ResidentTask::Embed;
 
 impl<'a> IngestBatches<'a> {
     pub(crate) fn push(

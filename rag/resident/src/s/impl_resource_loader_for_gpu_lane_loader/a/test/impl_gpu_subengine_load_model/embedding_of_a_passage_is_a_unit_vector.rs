@@ -18,7 +18,6 @@ use std::ops::Index;
 use std::ops::Mul;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use crate::d::ram_data::RamData::Floats;
 
 #[test]
 fn embedding_of_a_passage_is_a_unit_vector() {

@@ -10,8 +10,6 @@ use std::mem::drop;
 use std::ops::Add;
 use std::string::ToString;
 use std::time::Instant;
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::e::init_request::InitRequest::Ready;
 
 #[test]
 fn plain_drop_keeps_last_used() {

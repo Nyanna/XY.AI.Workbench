@@ -4,7 +4,6 @@ use crate::a::stamp::Stamp;
 use crate::c::update::Update;
 use crate::a::update_kind::UpdateKind;
 use crate::d::update_queue::UpdateQueue;
-use crate::a::update_kind::UpdateKind::Bind;
 
 impl UpdateQueue {
     /// Replaces any pending update of the same `entry.entry`.

@@ -3,7 +3,6 @@ use crate::c::model_descriptor::ModelDescriptor;
 use crate::d::model_descriptors::ModelDescriptors;
 use std::result::Result;
 use std::string::ToString;
-use crate::b::expand_error_expander::ExpandErrorExpander::UnknownModel;
 
 pub(crate) fn lookup_model<'a>(
     models: &'a ModelDescriptors,

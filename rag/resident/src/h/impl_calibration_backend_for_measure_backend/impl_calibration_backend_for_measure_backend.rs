@@ -14,15 +14,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::time::Duration;
-use crate::a::probe_error::ProbeError::Failed;
-use crate::a::probe_error::ProbeError::Fatal;
-use crate::a::probe_error::ProbeError::Rejected;
-use crate::a::probe_error::ProbeError::Unavailable;
-use crate::a::time_probe::TimeProbe::Time;
-use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
-use crate::c::deviation_outcome::DeviationOutcome::Measured;
-use crate::e::measure_error::MeasureError::Capability;
-use crate::e::measure_error::MeasureError::Config;
 
 impl CalibrationBackend for MeasureBackend {
     fn deviation(&self, c: &Combination, seq_lens: &[usize]) -> Result<f64, ProbeError> {

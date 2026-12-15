@@ -9,7 +9,6 @@ use crate::n::impl_gpu_manager_write_back::a::impl_index_writer_write::tests::v_
 use crate::n::impl_gpu_manager_write_back::a::impl_index_writer_write::tests::pr_consistency::prConsistency;
 use std::clone::Clone;
 use std::sync::Arc;
-use std::thread;
 use std::thread::spawn;
 
 #[test]

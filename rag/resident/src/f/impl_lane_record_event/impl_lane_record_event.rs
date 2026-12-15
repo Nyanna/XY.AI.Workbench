@@ -11,8 +11,6 @@ use std::ops::DerefMut;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::c::lane_error::LaneError::NoStreamBackend;
-use crate::c::lane_error::LaneError::Record;
 
 impl Lane {
     pub(crate) fn record_event(&self) -> Result<Event, LaneError> {
@@ -30,3 +28,7 @@ impl Lane {
         Ok(event)
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_lane_record_event.rs"]
+mod tests;

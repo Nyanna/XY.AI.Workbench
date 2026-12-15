@@ -13,7 +13,6 @@ use std::ops::Fn;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::string::ToString;
-use crate::a::resource_kind::ResourceKind::Encoder;
 
 #[test]
 fn only_the_last_of_three_nodes_completes_the_task() {

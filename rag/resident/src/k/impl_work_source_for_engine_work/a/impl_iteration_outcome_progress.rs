@@ -5,3 +5,7 @@ impl IterationOutcome {
         self.claimed > 0
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_iteration_outcome_progress.rs"]
+mod tests;

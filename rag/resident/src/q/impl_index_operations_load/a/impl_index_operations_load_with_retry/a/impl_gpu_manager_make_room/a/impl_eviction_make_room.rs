@@ -11,8 +11,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::evict_reason::EvictReason::SpaceNeed;
-use crate::a::eviction_error::EvictionError::Exhausted;
 
 impl Eviction {
     pub(crate) fn make_room(

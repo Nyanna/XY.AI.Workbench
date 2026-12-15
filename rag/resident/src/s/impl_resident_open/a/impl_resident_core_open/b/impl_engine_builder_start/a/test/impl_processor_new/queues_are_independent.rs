@@ -10,9 +10,6 @@ use crate::c::ticket::Ticket;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_processor_new::tests::make::make;
 use std::default::Default;
 use std::option::Option::None;
-use crate::a::channel::Channel::Available;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Gpu;
 
 #[test]
 fn queues_are_independent() {

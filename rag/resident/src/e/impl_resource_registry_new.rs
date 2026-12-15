@@ -1,5 +1,5 @@
 use crate::a::lifecycle_config::LifecycleConfig;
-use crate::c::resource::Resource;
+use crate::c::resource_struct::Resource;
 use crate::d::resource_registry::ResourceRegistry;
 use parking_lot::Mutex;
 use std::collections::HashMap;

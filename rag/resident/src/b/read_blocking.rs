@@ -2,8 +2,6 @@ use crate::a::blocking_error::BlockingError;
 use std::marker::Send;
 use std::ops::FnOnce;
 use std::result::Result;
-use crate::a::blocking_error::BlockingError::Cancelled;
-use crate::a::blocking_error::BlockingError::Panicked;
 use tokio::task::spawn_blocking;
 
 /// Read without advice: runs `f` in the blocking pool.

@@ -40,7 +40,6 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;
-use crate::a::execution_environment::ExecutionEnvironment::GpuOnly;
 
 #[test]
 fn place_step_places_and_announces_without_activating() {

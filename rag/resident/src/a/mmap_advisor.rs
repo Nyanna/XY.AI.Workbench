@@ -1,5 +1,5 @@
-use std::sync::Arc;
 use memmap2::Mmap;
+use std::sync::Arc;
 
 /// Concrete target over a memory mapping.
 pub(crate) struct MmapAdvisor {

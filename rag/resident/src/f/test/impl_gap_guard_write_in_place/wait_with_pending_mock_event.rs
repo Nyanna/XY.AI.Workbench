@@ -5,12 +5,10 @@ use crate::d::event::Event;
 use crate::c::gap::Gap;
 use crate::c::mock_event_control::MockEventControl;
 use crate::f::impl_gap_guard_write_in_place::tests::setup_doorbell::setupDoorbell;
-use std::sync::atomic::Ordering;
-use std::thread;
-use std::time::Duration;
 use std::sync::atomic::Ordering::Release;
 use std::thread::sleep;
 use std::thread::spawn;
+use std::time::Duration;
 
 #[test]
 fn wait_with_pending_mock_event() {

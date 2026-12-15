@@ -1,5 +1,5 @@
 use crate::a::access_method::AccessMethod;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;
@@ -17,10 +17,8 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering;
-use std::vec::Vec;
-use crate::b::index_error::IndexError::NotFound;
 use std::sync::atomic::Ordering::SeqCst;
+use std::vec::Vec;
 
 impl Index for Scripted {
     fn access_methods(&self) -> &[AccessMethod] {

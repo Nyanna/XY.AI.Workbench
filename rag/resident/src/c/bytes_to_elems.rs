@@ -1,9 +1,8 @@
 use crate::a::adapter_error::AdapterError;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::adapter_error::AdapterError::NotElementMultiple;
 
 pub(crate) fn bytes_to_elems(dtype: DTypeD, bytes: u64) -> Result<u64, AdapterError> {
     let elem_size = dtype.size_in_bytes();

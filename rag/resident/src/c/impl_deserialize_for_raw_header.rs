@@ -2,13 +2,14 @@ use crate::a::raw_entry::RawEntry;
 use crate::b::raw_header::RawHeader;
 use serde::Deserialize;
 use serde::Deserializer;
+use serde::de::Error;
 use serde::de::IgnoredAny;
 use serde::de::MapAccess;
 use serde::de::Visitor;
-use serde::de;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::collections::HashSet;
+use std::fmt::Formatter;
 use std::fmt;
 use std::option::Option::Some;
 use std::result::Result::Err;
@@ -16,8 +17,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
-use serde::de::Error;
-use std::fmt::Formatter;
 
 impl<'de> Deserialize<'de> for RawHeader {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {

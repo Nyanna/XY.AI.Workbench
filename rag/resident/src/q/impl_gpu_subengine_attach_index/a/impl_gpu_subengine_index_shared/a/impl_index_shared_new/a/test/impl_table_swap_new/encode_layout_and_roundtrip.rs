@@ -7,8 +7,6 @@ use crate::c::table_swap_error::TableSwapError;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::seg_table::segTable;
 use std::convert::From;
 use std::ops::Index;
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn encode_layout_and_roundtrip() {

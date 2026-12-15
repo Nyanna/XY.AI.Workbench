@@ -22,12 +22,6 @@ use std::ops::Fn;
 use std::option::Option::None;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use crate::a::device_class::DeviceClass::Gpu;
-use crate::a::operation_kind::OperationKind::Pooling;
-use crate::b::resident_task_error::ResidentTaskError::Op;
-use crate::d::ram_data::RamData::Floats;
-use crate::f::step_output::StepOutput::Ram;
-use crate::g::chain_input::ChainInput::Data;
 
 #[test]
 fn steps_count_on_the_closer_device() {

@@ -7,7 +7,6 @@ use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::vec::Vec;
-use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode::Ok;
 
 #[test]
 fn concurrent_loading_creates_no_double_state() {

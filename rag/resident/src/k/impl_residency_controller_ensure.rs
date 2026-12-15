@@ -17,8 +17,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result;
 use std::sync::Arc;
-use crate::b::residency_error_residency::ResidencyErrorResidency::Backend;
-use crate::b::residency_error_residency::ResidencyErrorResidency::UnknownIndex;
 
 impl ResidencyController {
     pub(crate) fn ensure(

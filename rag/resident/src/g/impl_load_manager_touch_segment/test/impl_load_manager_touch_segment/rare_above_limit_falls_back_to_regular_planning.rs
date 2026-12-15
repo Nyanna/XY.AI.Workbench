@@ -8,7 +8,6 @@ use crate::g::impl_load_manager_plan::b::plan_loads::plan_loads::plan_loads;
 use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::set_load_strategy::setLoadStrategy;
 use std::default::Default;
 use std::ops::Index;
-use crate::g::impl_load_manager_plan::a::access::Access::Rare;
 
 #[test]
 fn rare_above_limit_falls_back_to_regular_planning() {

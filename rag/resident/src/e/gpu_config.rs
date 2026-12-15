@@ -1,6 +1,6 @@
 use crate::b::arena_capacities::ArenaCapacities;
 use crate::d::capability_config::CapabilityConfig;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::lifecycle_config::LifecycleConfig;
 use std::clone::Clone;
 use std::time::Duration;

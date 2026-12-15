@@ -12,9 +12,8 @@ use std::path::Path;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
-use std::vec::Vec;
 use std::sync::atomic::Ordering::Relaxed;
+use std::vec::Vec;
 
 pub(crate) fn resolve_search_hits(
     index: &dyn Index,

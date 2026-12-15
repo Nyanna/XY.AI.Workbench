@@ -3,8 +3,8 @@ use crate::a::job_error::JobError;
 use crate::d::job_future::JobFuture;
 use crate::a::pool_error::PoolError;
 use std::result::Result::Ok;
-use std::time::Duration;
 use std::sync::mpsc::channel;
+use std::time::Duration;
 
 #[test]
 fn wait_timeout_returns_future_then_succeeds() {

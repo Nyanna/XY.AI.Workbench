@@ -1,7 +1,6 @@
 use cudarc::driver::CudaContext;
-use cudarc::driver::sys;
-use std::sync::Arc;
 use cudarc::driver::sys::CUstream;
+use std::sync::Arc;
 
 pub(crate) struct StreamOwnerCuda {
     pub(crate) ctx: Arc<CudaContext>,

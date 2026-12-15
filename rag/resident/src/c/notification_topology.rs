@@ -1,5 +1,5 @@
 use crate::b::subengine_notifier::SubengineNotifier;
-use crate::a::wake::WakeWake;
+use crate::a::wake_wake::WakeWake;
 use std::vec::Vec;
 
 pub(crate) struct NotificationTopology {

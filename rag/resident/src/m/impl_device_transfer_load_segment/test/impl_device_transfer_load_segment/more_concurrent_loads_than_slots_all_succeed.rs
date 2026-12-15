@@ -10,13 +10,13 @@ use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segme
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::fixture_device_fn::fixtureDevice;
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::free_all::free_all;
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::ids_device::idsDevice;
+use futures::future::join_all;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::vec::Vec;
 use tokio::runtime::Builder;
 use tokio::test;
-use futures::future::join_all;
 
 #[tokio::test]
 async fn more_concurrent_loads_than_slots_all_succeed() {

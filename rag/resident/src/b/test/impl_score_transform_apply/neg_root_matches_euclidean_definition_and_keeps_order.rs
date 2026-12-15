@@ -6,7 +6,6 @@ use std::ops::Add;
 use std::ops::Fn;
 use std::ops::Sub;
 use std::vec::Vec;
-use crate::a::score_transform::ScoreTransform::NegRoot;
 
 #[test]
 fn neg_root_matches_euclidean_definition_and_keeps_order() {

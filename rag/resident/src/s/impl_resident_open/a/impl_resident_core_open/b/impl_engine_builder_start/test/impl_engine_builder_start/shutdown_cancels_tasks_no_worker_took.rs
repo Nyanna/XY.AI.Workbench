@@ -26,7 +26,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use std::thread;
 use std::thread::scope;
 
 #[test]

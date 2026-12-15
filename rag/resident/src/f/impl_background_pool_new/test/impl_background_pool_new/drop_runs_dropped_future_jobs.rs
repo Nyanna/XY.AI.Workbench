@@ -5,8 +5,8 @@ use std::clone::Clone;
 use std::mem::drop;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 #[test]
 fn drop_runs_dropped_future_jobs() {

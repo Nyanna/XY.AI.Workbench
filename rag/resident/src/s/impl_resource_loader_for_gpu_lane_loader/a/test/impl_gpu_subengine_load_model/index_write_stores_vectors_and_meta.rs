@@ -1,7 +1,7 @@
 use crate::f::batch_runner::BatchRunner;
 use crate::g::chain_input::ChainInput;
 use crate::a::chunk_meta::ChunkMeta;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
 use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
@@ -43,7 +43,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::test_lane::test_lane;
 use std::clone::Clone;
 use std::convert::Into;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::iter::Extend;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
@@ -53,11 +53,6 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use crate::a::operation_kind::OperationKind::IndexWrite;
-use crate::d::ram_data::RamData::Floats;
-use crate::f::step_output::StepOutput::Ram;
-use crate::g::chain_input::ChainInput::Data;
-use std::fs::remove_dir_all;
 
 #[test]
 fn index_write_stores_vectors_and_meta() {

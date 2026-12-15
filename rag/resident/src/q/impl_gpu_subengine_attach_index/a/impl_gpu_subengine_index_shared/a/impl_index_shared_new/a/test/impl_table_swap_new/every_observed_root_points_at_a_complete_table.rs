@@ -17,13 +17,11 @@ use std::ops::Index;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
-use std::thread;
-use std::vec::Vec;
 use std::sync::atomic::Ordering::Acquire;
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::atomic::Ordering::Release;
 use std::thread::spawn;
+use std::vec::Vec;
 
 #[test]
     #[ignore]

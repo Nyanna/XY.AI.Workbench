@@ -5,7 +5,6 @@ use std::ops::Range;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::c::decode_error::DecodeError::Data;
 
 pub(crate) fn chunk_ranges(
     meta: &ParquetMetaData,

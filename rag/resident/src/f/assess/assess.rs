@@ -21,10 +21,6 @@ use std::result::Result::Ok;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::a::validity_kind::ValidityKind::Degenerate;
-use crate::a::validity_kind::ValidityKind::ExceedsMax;
-use crate::a::validity_kind::ValidityKind::NonFinite;
-use crate::a::validity_kind::ValidityKind::Valid;
 
 pub(crate) fn assess(
     reference: &[f32],

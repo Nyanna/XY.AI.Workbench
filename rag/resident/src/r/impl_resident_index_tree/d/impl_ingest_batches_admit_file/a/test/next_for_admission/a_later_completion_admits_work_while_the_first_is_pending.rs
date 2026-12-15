@@ -1,12 +1,11 @@
 use crate::r::impl_resident_index_tree::d::impl_ingest_batches_admit_file::a::next_for_admission::next_for_admission;
 use futures::FutureExt;
-use futures::channel::oneshot;
+use futures::channel::oneshot::channel;
 use futures::executor::block_on;
 use futures::stream::FuturesUnordered;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
-use futures::channel::oneshot::channel;
 
 #[test]
 fn a_later_completion_admits_work_while_the_first_is_pending() {

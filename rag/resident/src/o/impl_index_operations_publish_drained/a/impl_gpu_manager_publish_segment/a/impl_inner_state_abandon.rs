@@ -14,7 +14,6 @@ use crate::j::state_state::StateState;
 use crate::a::lock::lock;
 use log::warn;
 use std::result::Result::Err;
-use crate::e::readers::Readers::None;
 
 impl InnerState {
     /// Drops a segment that was not published; `release` hands it back to the arena.

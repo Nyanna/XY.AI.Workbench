@@ -15,10 +15,8 @@ use std::option::Option::Some;
 use std::option::Option;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering;
-use tracing::info;
-use crate::c::slot_entry::SlotEntry::Tombstone;
 use std::sync::atomic::Ordering::SeqCst;
+use tracing::info;
 
 impl EntryStore {
     pub(crate) fn remove(&self, id: EntryId) -> Result<Option<Stamp>, EntryError> {

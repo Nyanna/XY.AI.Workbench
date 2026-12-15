@@ -6,8 +6,6 @@ use crate::b::region_handle::RegionHandle;
 use crate::g::impl_gpu_backend_backend_for_cuda_backend::a::impl_region_handle_end::tests::arena_region::arenaRegion;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use crate::a::arena_kind::ArenaKind::Staging;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn check_in_order() {

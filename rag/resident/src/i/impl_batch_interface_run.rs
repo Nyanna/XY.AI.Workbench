@@ -21,13 +21,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
-use crate::a::launch_outcome::LaunchOutcome::Hits;
-use crate::a::launch_outcome::LaunchOutcome::Partial;
-use crate::b::batch_error_kernel::BatchErrorKernel::AlreadyFinished;
-use crate::b::batch_error_kernel::BatchErrorKernel::Busy;
-use crate::b::batch_error_kernel::BatchErrorKernel::Executor;
-use crate::b::batch_error_kernel::BatchErrorKernel::NeedsRanges;
-use crate::b::batch_error_kernel::BatchErrorKernel::UnknownBatch;
 
 impl<E: BatchExecutor> BatchInterface<E> {
     pub(crate) fn run(&self, id: BatchId, inputs: &BatchInputs) -> Result<RunOutcome, BatchErrorKernel> {

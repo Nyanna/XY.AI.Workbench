@@ -1,4 +1,4 @@
-use crate::b::layout::LayoutLayout;
+use crate::b::layout_layout::LayoutLayout;
 use crate::d::tensor_ref::TensorRef;
 
 impl TensorRef {

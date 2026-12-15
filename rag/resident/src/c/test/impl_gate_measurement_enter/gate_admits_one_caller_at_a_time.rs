@@ -4,11 +4,11 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
-use std::vec::Vec;
 use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 use std::thread::spawn;
 use std::thread::yield_now;
+use std::vec::Vec;
 
 #[test]
 fn gate_admits_one_caller_at_a_time() {

@@ -3,8 +3,6 @@ use crate::a::pool_norm_error::PoolNormError;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::pool_norm_error::PoolNormError::ShapeMismatch;
-use crate::a::pool_norm_error::PoolNormError::ZeroDimension;
 
 impl PoolNorm {
     pub(crate) fn check_shapes(

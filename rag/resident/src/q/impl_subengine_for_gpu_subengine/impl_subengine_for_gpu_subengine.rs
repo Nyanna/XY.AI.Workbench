@@ -21,8 +21,6 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::a::resource_state::ResourceState::Ready;
 
 impl Subengine for GpuSubengine {
     fn activate(&self) -> Result<(), String> {

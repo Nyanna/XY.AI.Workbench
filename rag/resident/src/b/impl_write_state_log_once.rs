@@ -3,7 +3,6 @@ use log::warn;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::AcqRel;
 use std::sync::atomic::Ordering::Acquire;
 

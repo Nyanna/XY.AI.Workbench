@@ -15,12 +15,9 @@ use std::cmp::PartialEq;
 use std::ops::Index;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use std::sync::atomic::Ordering;
-use std::vec::Vec;
-use crate::a::taken_via::TakenVia::Callback;
-use crate::a::taken_via::TakenVia::EventQuery;
 use std::sync::atomic::Ordering::AcqRel;
 use std::sync::atomic::Ordering::Acquire;
+use std::vec::Vec;
 
 impl GpuCompletion {
     /// Takes all lanes that are finished by callback entry or by event query.

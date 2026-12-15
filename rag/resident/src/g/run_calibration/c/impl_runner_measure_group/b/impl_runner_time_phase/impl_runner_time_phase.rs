@@ -22,15 +22,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::time::Instant;
 use std::vec::Vec;
-use crate::a::calibration_error::CalibrationError::Backend;
-use crate::a::discard_reason::DiscardReason::Other;
-use crate::a::probe_error::ProbeError::Fatal;
-use crate::a::probe_error::ProbeError::Interrupted;
-use crate::a::probe_error::ProbeError::Rejected;
-use crate::a::probe_error::ProbeError::Unavailable;
-use crate::a::skip_reason::SkipReason::DeviceUnavailable;
-use crate::b::outcome::Outcome::Discarded;
-use crate::b::outcome::Outcome::Skipped;
 
 impl<'a> Runner<'a> {
     pub(crate) fn time_phase(

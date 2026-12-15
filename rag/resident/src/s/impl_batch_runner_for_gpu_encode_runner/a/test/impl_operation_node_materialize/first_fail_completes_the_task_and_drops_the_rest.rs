@@ -18,9 +18,9 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
-use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn first_fail_completes_the_task_and_drops_the_rest() {

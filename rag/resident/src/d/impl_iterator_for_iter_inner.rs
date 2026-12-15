@@ -5,8 +5,6 @@ use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
-use crate::c::iter_inner::IterInner::Bitmap;
-use crate::c::iter_inner::IterInner::Runs;
 
 impl Iterator for IterInner<'_> {
     type Item = RawEntryId;

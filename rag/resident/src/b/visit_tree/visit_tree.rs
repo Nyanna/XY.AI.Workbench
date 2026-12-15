@@ -3,8 +3,11 @@ use crate::a::source_file::SourceFile;
 use crate::a::tree_filter::TreeFilter;
 use crate::b::visit_tree::a::tree_walker::TreeWalker;
 use std::collections::HashSet;
-use std::fs;
-use std::io;
+use std::fs::canonicalize;
+use std::fs::read_dir;
+use std::fs::symlink_metadata;
+use std::io::Error;
+use std::io::ErrorKind::InvalidInput;
 use std::ops::Fn;
 use std::ops::FnMut;
 use std::option::Option::Some;
@@ -14,12 +17,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
-use crate::a::resident_error::ResidentError::Io;
-use std::fs::canonicalize;
-use std::fs::read_dir;
-use std::fs::symlink_metadata;
-use std::io::Error;
-use std::io::ErrorKind::InvalidInput;
 
 /// Visits readable text files and returns the number of skipped file candidates.
 pub(crate) fn visit_tree(

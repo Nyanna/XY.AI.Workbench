@@ -1,7 +1,7 @@
 use crate::a::addr::Addr;
 use crate::a::centroid_id::CentroidId;
 use crate::e::cuda_backend::CudaBackend;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::driver_write_launcher::DriverWriteLauncher;
 use crate::a::entry_id::EntryId;
 use crate::b::entry_ref::EntryRef;
@@ -22,20 +22,17 @@ use crate::a::slot_kernel::SlotKernel;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::gpu_lane_gpu_lane::gpu_laneGpuLane;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::order_after_candle::order_after_candle;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::real_gpu::real_gpu;
-use crate::s::impl_resident_open::a::impl_resident_core_open::c::gpu_handle_factory::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::register_write_kernel;
+use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::register_write_kernel;
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::a::write_embeddings_gpu::write_embeddings_gpu;
 use candle_core::Device;
 use candle_core::Tensor;
 use cudarc::driver::CudaContext;
-use cudarc::driver::result as drv;
-use cudarc::driver::result;
-use std::option::Option::None;
-use std::vec::Vec;
-use crate::a::pooling::Pooling::Mean;
 use cudarc::driver::result::free_sync;
 use cudarc::driver::result::malloc_sync;
 use cudarc::driver::result::memcpy_dtoh_sync;
 use cudarc::driver::result::memset_d8_sync;
+use std::option::Option::None;
+use std::vec::Vec;
 
 /// Writes `rows` (row-major, `dim` wide) through the write kernel on a real lane and returns
 /// the bytes of the destination slot.

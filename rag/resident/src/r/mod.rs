@@ -1,7 +1,8 @@
+pub(crate) mod cpu_handle_factory;
+pub(crate) mod gpu_handle_factory_with_scoring;
 pub(crate) mod impl_backend_factory_for_gpu_subengine;
 pub(crate) mod impl_batch_runner_for_encode_runner;
 pub(crate) mod impl_batch_runner_for_index_write_runner;
-pub(crate) mod impl_batch_runner_for_score_runner;
 pub(crate) mod impl_batch_runner_for_tokenize_runner;
 pub(crate) mod impl_engine_builder_default_model;
 pub(crate) mod impl_engine_builder_new;
@@ -21,3 +22,4 @@ pub(crate) mod impl_resident_save;
 pub(crate) mod impl_resident_search;
 pub(crate) mod impl_resident_shutdown;
 pub(crate) mod impl_resident_stats;
+pub(crate) mod run_scoring;

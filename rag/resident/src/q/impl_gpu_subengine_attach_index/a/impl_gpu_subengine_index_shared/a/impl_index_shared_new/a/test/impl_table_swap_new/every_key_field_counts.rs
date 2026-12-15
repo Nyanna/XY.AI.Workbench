@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::lane_kind::LaneKind;
 use crate::c::launch_key::LaunchKey;
 use crate::a::variant::Variant;
@@ -7,7 +7,6 @@ use std::clone::Clone;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;
-use crate::a::lane_kind::LaneKind::Insert;
 
 #[test]
 fn every_key_field_counts() {

@@ -14,7 +14,6 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use std::default::Default;
 use std::ops::Index;
 use std::vec::Vec;
-use crate::a::launch_mode::LaunchMode::Direct;
 
 #[test]
 fn lane_receives_same_item_and_reported_args() {

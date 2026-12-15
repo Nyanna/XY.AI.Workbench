@@ -1,8 +1,8 @@
 use crate::h::gpu_workspace::GpuWorkspace;
 use crate::b::region_handle::RegionHandle;
+use std::mem::size_of;
 use std::result::Result;
 use std::string::String;
-use std::mem::size_of;
 
 impl GpuWorkspace {
     /// Region for `rows` rows of `dim` F32 values.

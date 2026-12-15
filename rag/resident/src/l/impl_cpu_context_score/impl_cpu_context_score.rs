@@ -7,7 +7,7 @@ use crate::l::impl_cpu_context_score::a::cpu_score_request::CpuScoreRequest;
 use crate::l::impl_cpu_context_score::b::cpu_score_result::CpuScoreResult;
 use crate::l::impl_cpu_context_score::a::cpu_scored::CpuScored;
 use crate::j::cpu_subengine::CpuSubengine;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::a::index_id::IndexId;
@@ -30,9 +30,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::time::Instant;
 use std::vec::Vec;
-use crate::c::cpu_error::CpuError::Kernel;
-use crate::c::cpu_error::CpuError::QueryDimMismatch;
-use crate::c::cpu_error::CpuError::UnknownIndex;
 
 impl<'a> CpuContext<'a> {
     pub(crate) fn score(&self, req: &CpuScoreRequest<'_>) -> Result<CpuScoreResult, CpuError> {

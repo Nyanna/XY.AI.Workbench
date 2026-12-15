@@ -1,6 +1,6 @@
 use crate::a::access_method::AccessMethod;
 use crate::a::cell_id::CellId;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::load_aggregated::tests::fake_index_load::FakeIndexLoad;
 use crate::d::index::Index;
@@ -18,10 +18,8 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering;
-use std::vec::Vec;
-use crate::b::index_error::IndexError::NotFound;
 use std::sync::atomic::Ordering::SeqCst;
+use std::vec::Vec;
 
 impl Index for FakeIndexLoad {
     fn access_methods(&self) -> &[AccessMethod] {

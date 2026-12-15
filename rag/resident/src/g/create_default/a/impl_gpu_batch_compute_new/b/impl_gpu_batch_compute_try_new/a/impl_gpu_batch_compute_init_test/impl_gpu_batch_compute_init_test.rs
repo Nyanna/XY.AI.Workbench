@@ -7,7 +7,6 @@ use std::cmp::PartialEq;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::batch_kernel::BatchKernel::Add;
 
 impl GpuBatchCompute {
     pub(crate) fn init_test(&self) -> Result<(), ComputeError> {

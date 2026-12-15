@@ -9,7 +9,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::budget_error::BudgetError::DoesNotFit;
 
 impl ArenaSet {
     /// Returns the arena, creating it on first call. Device arenas must fit

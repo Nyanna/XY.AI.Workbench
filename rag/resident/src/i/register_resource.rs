@@ -10,7 +10,6 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
-use crate::a::memory_class::MemoryClass::Vram;
 
 pub(crate) fn register_resource(
     registry: &ResourceRegistry<KernelRegister>,

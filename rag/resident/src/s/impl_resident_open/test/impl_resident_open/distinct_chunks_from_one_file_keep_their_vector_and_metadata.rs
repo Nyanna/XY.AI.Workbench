@@ -2,7 +2,7 @@ use crate::a::chunk_chunk::ChunkChunk;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::b::chunker::Chunker;
 use crate::a::chunking_config::ChunkingConfig;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
 use crate::a::embedding_mode::EmbeddingMode;
@@ -30,17 +30,14 @@ use crate::e::resident_descriptor::resident_descriptor;
 use std::borrow::ToOwned;
 use std::clone::Clone;
 use std::cmp::PartialEq;
-use std::fs;
+use std::fs::create_dir;
+use std::fs::write;
 use std::iter::Iterator;
 use std::ops::Fn;
 use std::ops::Sub;
 use std::option::Option::None;
 use std::vec::Vec;
 use tokenizers::Tokenizer;
-use crate::a::embedding_mode::EmbeddingMode::Passage;
-use crate::c::task_result::TaskResult::Embeddings;
-use std::fs::create_dir;
-use std::fs::write;
 
 #[test]
 fn distinct_chunks_from_one_file_keep_their_vector_and_metadata() {

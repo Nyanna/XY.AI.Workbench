@@ -1,5 +1,5 @@
 use crate::c::capability_set::CapabilitySet;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::d::detected_capabilities::DetectedCapabilities;
 use crate::a::device_handle::DeviceHandle;
 use crate::b::fp16_first_policy::Fp16FirstPolicy;
@@ -40,11 +40,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::sync::Mutex;
-use crate::a::lane_kind::LaneKind::CopyD2H;
-use crate::a::lane_kind::LaneKind::CopyH2D;
-use crate::a::lane_kind::LaneKind::Insert;
-use crate::a::lane_kind::LaneKind::Query;
-use crate::a::lane_kind::LaneKind::Update;
 
 impl GpuSubengine {
     pub(crate) fn build(

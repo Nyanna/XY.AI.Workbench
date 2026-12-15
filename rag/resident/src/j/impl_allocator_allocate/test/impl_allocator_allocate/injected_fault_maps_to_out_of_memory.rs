@@ -6,7 +6,6 @@ use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::cap::CAP;
 use crate::b::region_handle::RegionHandle;
 use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::setup_allocator::setupAllocator;
 use std::result::Result::Err;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn injected_fault_maps_to_out_of_memory() {

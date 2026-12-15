@@ -11,13 +11,6 @@ use std::option::Option::Some;
 use std::option::Option;
 use std::string::String;
 use std::time::SystemTime;
-use crate::c::check_file::a::check_reason::CheckReason::CtimeDiffers;
-use crate::c::check_file::a::check_reason::CheckReason::MtimeDiffers;
-use crate::c::check_file::a::check_reason::CheckReason::Racy;
-use crate::c::check_file::a::check_reason::CheckReason::SizeDiffers;
-use crate::c::check_file::a::check_reason::CheckReason::StampDiffers;
-use crate::c::check_file::b::change_check::ChangeCheck::ContentCheckRequired;
-use crate::c::check_file::b::change_check::ChangeCheck::Unchanged;
 
 /// Fallback chain without content hash. The first mismatch wins; an equal stamp alone
 /// never yields `Unchanged`.

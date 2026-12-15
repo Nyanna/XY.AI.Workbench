@@ -6,8 +6,6 @@ use crate::b::byte_range::ByteRange as IndexByteRange;
 use std::result::Result::Err;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::access_method::AccessMethod::Range;
-use crate::b::index_error::IndexError::Unsupported;
 
 pub(crate) fn fetch_ranges(
     index: &dyn Index,

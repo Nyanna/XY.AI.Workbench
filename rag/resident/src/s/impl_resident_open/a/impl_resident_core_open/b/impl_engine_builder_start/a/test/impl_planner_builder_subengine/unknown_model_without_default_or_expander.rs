@@ -33,7 +33,6 @@ use std::clone::Clone;
 use std::option::Option::None;
 use std::string::ToString;
 use std::sync::Arc;
-use crate::a::task_kind_tag::TaskKindTag::Similarity;
 
 #[test]
 fn unknown_model_without_default_or_expander() {

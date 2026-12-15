@@ -10,10 +10,6 @@ use crate::a::device_kind::DeviceKind;
 use std::clone::Clone;
 use std::default::Default;
 use std::sync::Arc;
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::a::arena_kind::ArenaKind::Staging;
-use crate::a::device_kind::DeviceKind::CpuKind;
-use crate::a::device_kind::DeviceKind::GpuKind;
 
 pub(crate) fn allocators(capacity: u64) -> (Arc<Allocator>, Arc<Allocator>) {
     let mut caps = ArenaCapacities::default();

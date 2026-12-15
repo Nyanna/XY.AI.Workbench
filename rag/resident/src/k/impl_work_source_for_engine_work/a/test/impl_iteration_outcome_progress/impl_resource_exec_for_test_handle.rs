@@ -1,0 +1,24 @@
+use crate::c::claim_queue::ClaimQueue;
+use crate::d::lease_resource::LeaseResource;
+use crate::e::resource_exec::ResourceExec;
+use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::test_handle::TestHandle;
+use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::test_meta_subengine::TestMetaSubengine;
+use std::mem::drop;
+use std::result::Result::Ok;
+use std::sync::atomic::Ordering::SeqCst;
+
+impl ResourceExec for TestHandle {
+    type Entry = ClaimQueue<TestMetaSubengine, u32, (), ()>;
+
+    fn execute(&self, mut entry: Self::Entry, lease: LeaseResource<Self>) {
+        self.remaining.fetch_sub(1, SeqCst);
+        let payload = entry.take_payload().unwrap();
+        self.log.lock().push(payload);
+        entry.complete(Ok(()));
+        drop(lease);
+    }
+
+    fn has_capacity(&self) -> bool {
+        self.remaining.load(SeqCst) > 0
+    }
+}

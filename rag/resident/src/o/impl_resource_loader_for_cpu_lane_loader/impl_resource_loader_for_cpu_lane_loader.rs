@@ -1,4 +1,5 @@
 use crate::a::batch_limit::BatchLimit;
+use crate::f::batch_runner::BatchRunner;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::n::cpu_lane_loader::CpuLaneLoader;
@@ -30,9 +31,7 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
 use std::time::Instant;
-use crate::a::batch_limit::BatchLimit::Tokens;
-use crate::a::device_handle::DeviceHandle::CpuHandle;
-use crate::a::lane_kind::LaneKind::Query;
+
 impl ResourceLoader<CpuLaneResource<OpMeta, ResidentStep>> for CpuLaneLoader {
     fn load(&self) -> Result<CpuLaneResource<OpMeta, ResidentStep>, String> {
         self.runner.activate()?;

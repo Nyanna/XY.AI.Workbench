@@ -10,9 +10,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use crate::a::planner_config_error::PlannerConfigError::InvalidModel;
-use crate::a::task_kind_tag::TaskKindTag::Embedding;
-use crate::a::task_kind_tag::TaskKindTag::Similarity;
 
 impl<D, T, E, V> PlannerBuilder<D, T, E, V> {
     /// Registers a model together with the standard expanders.

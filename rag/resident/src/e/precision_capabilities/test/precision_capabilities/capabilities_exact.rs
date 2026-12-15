@@ -2,7 +2,7 @@ use crate::c::capability_set::CapabilitySet;
 use crate::a::device_kind::DeviceKind;
 use crate::a::name::Name;
 use crate::c::fp16::fp16;
-use crate::c::fp32::fp32;
+use crate::c::fp32_fn::fp32;
 use crate::c::operands::operands;
 use crate::e::precision_capabilities::precision_capabilities::precision_capabilities;
 use crate::c::scoring_fn::scoring;

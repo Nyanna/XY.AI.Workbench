@@ -13,6 +13,7 @@ use std::convert::From;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::marker::Sized;
+use std::mem::take;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
@@ -20,9 +21,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::vec::Vec;
-use crate::o::impl_step_closer_close_output::b::step_error::StepError::Advance;
-use crate::o::impl_step_closer_close_output::b::step_error::StepError::OutputAlreadySet;
-use std::mem::take;
 
 impl<M, O, I, T: Clone, D, E> StepPayload<M, O, I, T, D, E> {
     /// Stores the result of a successfully executed step and continues the chain.

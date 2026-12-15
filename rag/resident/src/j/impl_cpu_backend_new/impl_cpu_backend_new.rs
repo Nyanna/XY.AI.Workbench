@@ -22,10 +22,6 @@ use std::result::Result;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-use crate::a::arena_kind::ArenaKind::Staging;
-use crate::a::device_kind::DeviceKind::CpuKind;
-use crate::b::backend_error_memory::BackendErrorMemory::AllocationFailed;
-use crate::b::backend_error_memory::BackendErrorMemory::OutOfMemory;
 
 impl CpuBackend {
     /// Creates one zeroed RAM block per arena except `Staging`. Arenas with capacity 0 are empty.

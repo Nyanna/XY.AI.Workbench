@@ -9,9 +9,6 @@ use std::convert::From;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use crate::c::max_sim_error::MaxSimError::Mismatch;
-use crate::c::segment_layout::SegmentLayout::Fixed;
-use crate::c::segment_layout::SegmentLayout::Variable;
 
 impl<E: BatchExecutor> FusedMaxSim<E> {
     /// Descriptor handed to the kernel, first scored slot, and scored slot count.

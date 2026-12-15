@@ -10,10 +10,6 @@ use std::collections::BTreeMap;
 use std::iter::Extend;
 use std::iter::Iterator;
 use std::vec::Vec;
-use crate::d::load_plan::LoadPlan::DirectMap;
-use crate::d::load_plan::LoadPlan::Gather;
-use crate::d::load_plan::LoadPlan::Segments;
-use crate::g::impl_load_manager_plan::a::access::Access::Rare;
 
 /// Pure planning: the segment plan comes first, then the gather plan.
 pub(crate) fn plan_loads(

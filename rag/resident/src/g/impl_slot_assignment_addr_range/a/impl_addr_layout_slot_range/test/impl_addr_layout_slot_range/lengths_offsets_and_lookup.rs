@@ -5,7 +5,6 @@ use crate::a::slot_kernel::SlotKernel;
 use crate::c::variable_layout::VariableLayout;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::d::addr_layout::AddrLayout::Variable;
 
 #[test]
 fn lengths_offsets_and_lookup() {

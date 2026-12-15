@@ -13,8 +13,6 @@ use std::ops::Deref;
 use std::option::Option::Some;
 use std::result::Result;
 use std::sync::Arc;
-use crate::a::device_handle::DeviceHandle::GpuHandle;
-use crate::f::gpu_error::GpuError::Capability;
 
 impl GpuSubengine {
     /// Validates, detects the capabilities and builds the core. Creates no lane, reserves no VRAM

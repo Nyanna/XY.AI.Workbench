@@ -8,7 +8,6 @@ use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode:
 use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode::impl_encoding_schema_encode::tests::assert_mask::assert_mask;
 use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode::impl_encoding_schema_encode::tests::loaded_encoding::loadedEncoding;
 use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode::impl_encoding_schema_encode::tests::mv_::mv;
-use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Query;
 
 #[test]
 fn query_longer_than_limit_is_cut_and_keeps_final_special_token() {

@@ -3,7 +3,6 @@ use crate::a::arena_kind::ArenaKind;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::i::cpu_backend::CpuBackend;
 use std::default::Default;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn huge_capacity_fails_without_abort() {

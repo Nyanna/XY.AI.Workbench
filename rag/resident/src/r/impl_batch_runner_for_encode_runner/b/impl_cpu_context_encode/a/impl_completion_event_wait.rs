@@ -9,7 +9,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use crate::a::encoder_error::EncoderError::Device;
 
 impl CompletionEvent {
     pub(crate) fn wait(&self) -> Result<(), EncoderError> {

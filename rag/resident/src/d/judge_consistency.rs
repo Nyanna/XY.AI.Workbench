@@ -6,9 +6,6 @@ use std::cmp::PartialEq;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
-use crate::c::verdict::Verdict::Current;
-use crate::c::verdict::Verdict::Gone;
-use crate::c::verdict::Verdict::Stale;
 
 pub(crate) fn judgeConsistency(held: &EntryIdentity, current: Option<Stamp>) -> Verdict {
     match current {

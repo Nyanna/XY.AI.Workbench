@@ -14,12 +14,12 @@ pub(crate) mod completes_without_stop;
 pub(crate) mod empty_range_runs_nothing;
 #[path = "impl_workspace_new/fixed_work.rs"]
 pub(crate) mod fixed_work;
+#[path = "impl_workspace_new/impl_display_for_boom.rs"]
+pub(crate) mod impl_display_for_boom;
+#[path = "impl_workspace_new/impl_error_for_boom.rs"]
+pub(crate) mod impl_error_for_boom;
 #[path = "impl_workspace_new/impl_tile_scorer_for_ramp.rs"]
 pub(crate) mod impl_tile_scorer_for_ramp;
-#[path = "impl_workspace_new/impl_fmt_display_for_boom.rs"]
-pub(crate) mod impl_fmt_display_for_boom;
-#[path = "impl_workspace_new/impl_std_error_error_for_boom.rs"]
-pub(crate) mod impl_std_error_error_for_boom;
 #[path = "impl_workspace_new/last_chunk_is_never_stopped.rs"]
 pub(crate) mod last_chunk_is_never_stopped;
 #[path = "impl_workspace_new/preemption_stops_indexing_only.rs"]

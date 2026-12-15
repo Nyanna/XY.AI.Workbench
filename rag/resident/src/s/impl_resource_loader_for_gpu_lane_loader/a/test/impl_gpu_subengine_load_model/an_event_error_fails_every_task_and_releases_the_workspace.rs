@@ -4,7 +4,7 @@ use crate::a::arena_kind::ArenaKind;
 use crate::f::batch_runner::BatchRunner;
 use crate::e::bookkeeping::Bookkeeping;
 use crate::e::cuda_backend::CudaBackend;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
 use crate::a::device_handle::DeviceHandle;
@@ -42,18 +42,13 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::task_output::task_output;
 use std::clone::Clone;
 use std::convert::Into;
-use std::fs;
+use std::fs::remove_dir_all;
 use std::iter::Iterator;
 use std::ops::Deref;
 use std::ops::Index;
 use std::option::Option::None;
 use std::result::Result::Err;
 use std::vec::Vec;
-use crate::a::arena_kind::ArenaKind::Workspace;
-use crate::a::device_handle::DeviceHandle::GpuHandle;
-use crate::a::scoring::Scoring::Cosine;
-use crate::a::scoring::Scoring::DotProduct;
-use std::fs::remove_dir_all;
 
 #[test]
 fn an_event_error_fails_every_task_and_releases_the_workspace() {

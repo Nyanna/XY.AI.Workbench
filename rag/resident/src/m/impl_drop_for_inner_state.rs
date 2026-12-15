@@ -8,10 +8,9 @@ use crate::d::segment_arena_error::SegmentArenaError;
 use crate::j::state_state::StateState;
 use crate::g::unpublished::Unpublished;
 use log::warn;
+use std::mem::take;
 use std::ops::Drop;
 use std::result::Result::Err;
-use crate::e::readers::Readers::None;
-use std::mem::take;
 
 impl Drop for InnerState {
     fn drop(&mut self) {

@@ -32,7 +32,6 @@ use std::ops::Index;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::time::Instant;
-use crate::b::resident_task_error::ResidentTaskError::Op;
 
 #[test]
 fn an_unloaded_encoder_fails_the_batch_without_launching() {

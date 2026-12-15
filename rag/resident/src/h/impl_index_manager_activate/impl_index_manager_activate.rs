@@ -15,10 +15,6 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
-use crate::b::manager_error::ManagerError::InitFailed;
-use crate::b::phase_manager::PhaseManager::Active;
-use crate::b::phase_manager::PhaseManager::Inactive;
-use crate::b::phase_manager::PhaseManager::Initializing;
 
 impl IndexManager {
     pub(crate) fn activate<F>(&self, init: F) -> Result<(), ManagerError>

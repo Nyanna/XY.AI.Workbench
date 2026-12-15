@@ -2,6 +2,7 @@ use std::clone::Clone;
 use std::cmp::Eq;
 use std::cmp::PartialEq;
 use std::marker::Copy;
+
 /// Instruction set used by the vectorised row kernels.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Isa {

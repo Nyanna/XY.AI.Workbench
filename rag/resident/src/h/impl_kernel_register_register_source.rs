@@ -5,7 +5,6 @@ use crate::a::lock::lock;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::kernel_error::KernelError::Unavailable;
 
 impl KernelRegister {
     pub(crate) fn register_source(&self, src: KernelSource) -> Result<(), KernelError> {

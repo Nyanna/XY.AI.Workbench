@@ -1,5 +1,4 @@
 use crate::j::manifest_store::ManifestStore;
-use std::sync::atomic::Ordering;
 use std::sync::atomic::Ordering::Relaxed;
 
 impl ManifestStore {

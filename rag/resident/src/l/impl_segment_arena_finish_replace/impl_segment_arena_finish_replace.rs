@@ -17,9 +17,6 @@ use std::option::Option::None;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::d::segment_arena_error::SegmentArenaError::NoReplacement;
-use crate::d::segment_arena_error::SegmentArenaError::OldNotInTable;
-use crate::d::segment_arena_error::SegmentArenaError::Publish;
 
 impl<A: Borrow<Allocator>> SegmentArena<A> {
     pub(crate) fn finish_replace(&self, swap: &TableSwap) -> Result<Epoch, SegmentArenaError> {

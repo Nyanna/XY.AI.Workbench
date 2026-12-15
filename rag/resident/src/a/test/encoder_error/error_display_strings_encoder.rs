@@ -1,7 +1,6 @@
 use crate::a::encoder_error::EncoderError;
 use std::convert::Into;
 use std::string::ToString;
-use crate::a::encoder_error::EncoderError::Incompatible;
 
 #[test]
 fn error_display_stringsEncoder() {

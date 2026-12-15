@@ -2,7 +2,7 @@ use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::e::device_result::DeviceResult;
 use crate::a::host_buffer::HostBuffer;
-use crate::b::layout::LayoutLayout;
+use crate::b::layout_layout::LayoutLayout;
 use crate::g::materialize::a::materialization::Materialization;
 use crate::c::materialize_error::MaterializeError;
 use crate::f::materialized::Materialized;
@@ -12,10 +12,6 @@ use std::clone::Clone;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-use crate::f::materialized::Materialized::Device;
-use crate::f::materialized::Materialized::Host;
-use crate::g::materialize::a::materialization::Materialization::KeepOnDevice;
-use crate::g::materialize::a::materialization::Materialization::ToHost;
 
 /// Executes the flag. Synchronous; blocks only for the duration of the region read.
 pub(crate) fn materialize(

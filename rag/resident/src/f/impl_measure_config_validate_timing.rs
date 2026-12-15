@@ -4,7 +4,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use crate::e::measure_error::MeasureError::Config;
 
 impl MeasureConfig {
     pub(crate) fn validate_timing(&self) -> Result<(), MeasureError> {

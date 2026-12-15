@@ -9,3 +9,7 @@ impl Encoder {
             .map_or_else(|| self.model.dimension(), |p| p.output_dim())
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_encoder_output_dim.rs"]
+mod tests;

@@ -7,7 +7,6 @@ use crate::d::resource_registry::ResourceRegistry;
 use crate::g::impl_resource_registry_is_loaded::tests::load::load;
 use crate::g::impl_resource_registry_is_loaded::tests::registry_with::registry_with;
 use std::time::Instant;
-use crate::a::memory_class::MemoryClass::Ram;
 
 #[test]
 fn disabled_resource_is_unavailable_and_keeps_state() {

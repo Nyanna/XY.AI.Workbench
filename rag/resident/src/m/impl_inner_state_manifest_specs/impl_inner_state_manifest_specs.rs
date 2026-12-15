@@ -1,7 +1,7 @@
 use crate::a::addr::Addr;
 use crate::e::gpu_manager_error::GpuManagerError;
 use crate::l::inner_state::InnerState;
-use crate::g::record::RecordRecord;
+use crate::g::record_record::RecordRecord;
 use crate::a::segment_id::SegmentId;
 use crate::c::segment_spec::SegmentSpec;
 use crate::c::segment_view::SegmentView;
@@ -14,7 +14,6 @@ use std::option::Option;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::e::gpu_manager_error::GpuManagerError::Slot;
 
 impl InnerState {
     /// Specs of all published records except `skip`, plus `extra`.

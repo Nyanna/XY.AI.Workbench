@@ -6,8 +6,6 @@ use std::convert::From;
 use std::iter::Iterator;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::d::addr_layout::AddrLayout::Fixed;
-use crate::d::addr_layout::AddrLayout::Variable;
 
 /// Chooses fixed vs. variable layout from entry lengths in bytes.
 /// `max_padding_permille` is the highest allowed padding share in per mille.

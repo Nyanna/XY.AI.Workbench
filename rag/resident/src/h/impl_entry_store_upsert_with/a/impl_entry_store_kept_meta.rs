@@ -9,7 +9,6 @@ use std::collections::BTreeMap;
 use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::c::slot_entry::SlotEntry::Tombstone;
 
 impl EntryStore {
     pub(crate) fn kept_meta(&self, overlay: &BTreeMap<EntryId, SlotEntry>, id: EntryId) -> SharedBytes {

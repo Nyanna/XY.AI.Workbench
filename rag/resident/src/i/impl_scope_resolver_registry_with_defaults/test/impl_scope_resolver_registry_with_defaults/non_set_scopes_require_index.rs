@@ -6,11 +6,6 @@ use crate::h::scope_resolver_registry::ScopeResolverRegistry;
 use std::default::Default;
 use std::option::Option::None;
 use std::result::Result::Err;
-use crate::d::scope::Scope::All;
-use crate::d::scope::Scope::Centroid;
-use crate::d::scope::Scope::Prefix;
-use crate::d::scope::Scope::Range;
-use crate::d::scope::Scope::Subtree;
 
 #[test]
 fn non_set_scopes_require_index() {

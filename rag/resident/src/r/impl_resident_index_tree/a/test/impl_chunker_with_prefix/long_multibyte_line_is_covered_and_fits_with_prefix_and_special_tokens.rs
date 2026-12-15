@@ -1,7 +1,7 @@
 use crate::a::chunk_chunk::ChunkChunk;
 use crate::b::chunker::Chunker;
 use crate::a::chunking_config::ChunkingConfig;
-use crate::r::impl_resident_index_tree::a::impl_chunker_with_prefix::tests::tokenizer_fn::tokenizer;
+use crate::r::impl_resident_index_tree::a::impl_chunker_with_prefix::tests::tokenizer::tokenizer;
 use std::ops::Index;
 
 #[test]

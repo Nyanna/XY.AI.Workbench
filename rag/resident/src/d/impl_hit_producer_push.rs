@@ -9,7 +9,6 @@ use log::warn;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::a::queue_error::QueueError::Full;
 
 impl HitProducer {
     pub(crate) fn push(&mut self, h: KernelHit) -> Result<(), PushError<KernelHit>> {

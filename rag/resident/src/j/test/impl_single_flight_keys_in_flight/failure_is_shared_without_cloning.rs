@@ -12,7 +12,6 @@ use std::convert::Into;
 use std::option::Option::None;
 use std::result::Result::Err;
 use std::sync::Mutex;
-use crate::a::task_error::TaskError::Failed;
 
 #[test]
 fn failure_is_shared_without_cloning() {

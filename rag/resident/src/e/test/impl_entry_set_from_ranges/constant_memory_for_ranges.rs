@@ -1,6 +1,5 @@
 use crate::c::entry_set::EntrySet;
 use crate::b::repr::Repr;
-use crate::b::repr::Repr::Runs;
 
 #[test]
 fn constant_memory_for_ranges() {

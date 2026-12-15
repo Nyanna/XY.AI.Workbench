@@ -8,7 +8,6 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result;
-use crate::a::batch_error_bench::BatchErrorBench::Ambiguous;
 
 pub(crate) fn query_count(combo: &CapabilitySet, max_queries: usize) -> Result<usize, BatchErrorBench> {
     match combo.values(&batch_sizeCapability()) {

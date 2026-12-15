@@ -3,12 +3,10 @@ use crate::c::driver_query_cuda::DriverQueryCuda;
 use crate::a::mem_info::MemInfo;
 use crate::b::memory_query::MemoryQuery;
 use crate::a::text_cuda::textCuda;
-use cudarc::driver::result as drv;
-use cudarc::driver::result;
+use cudarc::driver::result::mem_get_info;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
-use cudarc::driver::result::mem_get_info;
 
 impl MemoryQuery for DriverQueryCuda {
     fn query(&self) -> Result<MemInfo, String> {

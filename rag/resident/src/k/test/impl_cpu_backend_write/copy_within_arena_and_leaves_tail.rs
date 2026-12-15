@@ -8,7 +8,6 @@ use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::vec::Vec;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn copy_within_arena_and_leaves_tail() {

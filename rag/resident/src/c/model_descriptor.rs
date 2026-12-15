@@ -1,5 +1,5 @@
 use crate::b::compute_d_types::ComputeDTypes;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::multi_vector_config::MultiVectorConfig;
 use crate::a::normalization::Normalization;
 use crate::a::pooling::Pooling;

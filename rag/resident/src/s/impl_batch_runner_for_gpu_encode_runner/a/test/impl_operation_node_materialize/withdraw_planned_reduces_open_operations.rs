@@ -1,4 +1,4 @@
-use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::context_type::ContextContext;
+use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::context_context::ContextContext;
 use crate::d::queue::Queue;
 use crate::b::task_context::TaskContext;
 use crate::a::task_id::TaskId;

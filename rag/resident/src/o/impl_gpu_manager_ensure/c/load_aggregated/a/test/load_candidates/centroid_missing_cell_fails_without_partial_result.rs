@@ -12,7 +12,6 @@ use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
-use crate::d::scope::Scope::Centroid;
 
 #[test]
 fn centroid_missing_cell_fails_without_partial_result() {

@@ -10,8 +10,6 @@ use crate::a::device_kind::DeviceKind;
 use crate::b::region_handle::RegionHandle;
 use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::setup_allocator::setupAllocator;
 use std::convert::AsRef;
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::a::device_kind::DeviceKind::GpuKind;
 
 #[test]
 fn shared_is_the_instance_of_the_set() {

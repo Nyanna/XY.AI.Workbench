@@ -14,8 +14,6 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::models_with::models_with;
 use std::option::Option::None;
 use std::option::Option::Some;
-use crate::a::embedding_mode::EmbeddingMode::Query;
-use crate::a::pooling::Pooling::PerToken;
 
 #[test]
 fn embedding_without_pooling_keeps_token_vectors() {

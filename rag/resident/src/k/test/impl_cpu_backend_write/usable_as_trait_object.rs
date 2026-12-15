@@ -12,7 +12,6 @@ use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use crate::a::arena_kind::ArenaKind::Weights;
 
 #[test]
 fn usable_as_trait_object() {

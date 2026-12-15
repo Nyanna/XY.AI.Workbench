@@ -1,5 +1,5 @@
 use crate::i::impl_gpu_kernels_run::a::block_threads::BLOCK_THREADS;
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::d::event::Event;
 use crate::b::gpu_dtypes::GPU_DTYPES;
 use crate::d::gpu_kernel_error::GpuKernelError;
@@ -18,9 +18,6 @@ use std::ops::Index;
 use std::ops::IndexMut;
 use std::result::Result::Err;
 use std::result::Result;
-use crate::d::gpu_kernel_error::GpuKernelError::AckBehind;
-use crate::d::gpu_kernel_error::GpuKernelError::Launch;
-use crate::d::gpu_kernel_error::GpuKernelError::UnsupportedDType;
 
 impl<const DIM: usize> GpuKernels<DIM> {
     pub(crate) fn run(

@@ -16,7 +16,7 @@ use crate::a::reference_cache::ReferenceCache;
 use crate::a::time_probe::TimeProbe;
 use crate::c::workload::Workload;
 use crate::a::workload_config::WorkloadConfig;
-use crate::c::fp32::fp32;
+use crate::c::fp32_fn::fp32;
 use crate::d::incompatible_measurement::incompatibleMeasurement;
 use crate::g::judge_measurement::judge_measurement::judgeMeasurement;
 use crate::c::operands::operands;
@@ -31,10 +31,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
-use crate::a::time_probe::TimeProbe::Interrupted;
-use crate::a::time_probe::TimeProbe::Time;
-use crate::e::measure_error::MeasureError::Compute;
-use crate::e::measure_error::MeasureError::Config;
 
 impl Measure for CpuMeasurer {
     fn deviation(&self, combo: &Combination) -> Result<DeviationOutcome, MeasureError> {

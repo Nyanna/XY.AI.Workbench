@@ -14,9 +14,9 @@ use crate::g::unpublished::Unpublished;
 use crate::a::lock::lock;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
+use std::mem::take;
 use std::option::Option::Some;
 use std::vec::Vec;
-use std::mem::take;
 
 impl InnerState {
     /// Reports every unpublished segment with a committed slot to the queue; they are closed

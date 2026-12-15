@@ -13,7 +13,6 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::setup_launch::setupLaunch;
 use std::default::Default;
 use std::result::Result::Ok;
-use crate::a::launch_mode::LaunchMode::Direct;
 
 #[test]
 fn launcher_reports_epoch_but_leaves_quiescence_to_caller() {

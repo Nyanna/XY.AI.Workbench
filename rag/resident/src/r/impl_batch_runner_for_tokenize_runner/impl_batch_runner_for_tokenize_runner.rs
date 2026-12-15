@@ -28,17 +28,11 @@ use crate::c::cpu_op_error::cpu_op_error;
 use crate::h::step_input::step_input;
 use crate::r::impl_batch_runner_for_tokenize_runner::a::tokenize_texts::tokenize_texts::tokenize_texts;
 use std::cmp::PartialEq;
+use std::mem::take;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result;
 use std::string::ToString;
-use crate::a::launch::Launch::Finished;
-use crate::a::operation_kind::OperationKind::Tokenization;
-use crate::b::resident_task_error::ResidentTaskError::Contract;
-use crate::d::ram_data::RamData::TextList;
-use crate::d::ram_data::RamData::TokenSequences;
-use crate::f::step_output::StepOutput::Ram;
-use std::mem::take;
 
 impl BatchRunner<ResidentStep> for TokenizeRunner {
     fn collect(

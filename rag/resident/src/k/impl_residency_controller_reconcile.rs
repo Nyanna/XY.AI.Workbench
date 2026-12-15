@@ -13,8 +13,6 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use crate::b::residency_error_residency::ResidencyErrorResidency::Backend;
-use crate::b::residency_error_residency::ResidencyErrorResidency::UnknownIndex;
 
 impl ResidencyController {
     pub(crate) fn reconcile(&self, id: &IndexId) -> Result<ReconcileSummary, ResidencyErrorResidency> {

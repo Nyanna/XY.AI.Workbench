@@ -5,7 +5,7 @@ use crate::a::arena_kind::ArenaKind;
 use crate::a::compute_capability::ComputeCapability;
 use crate::a::cu_event_cuda::CuEventCuda;
 use crate::e::cuda_backend::CudaBackend;
-use crate::b::cuda_stream::CudaStreamCuda;
+use crate::b::cuda_stream_cuda::CudaStreamCuda;
 use crate::b::device_probe::DeviceProbe;
 use crate::c::device_region::DeviceRegion;
 use crate::b::device_state::DeviceState;
@@ -31,9 +31,11 @@ use crate::e::device_region_fn::device_region;
 use crate::a::lock::lock;
 use crate::a::text_cuda::textCuda;
 use cudarc::driver::CudaContext;
-use cudarc::driver::result as drv;
-use cudarc::driver::result;
-use cudarc::driver::sys;
+use cudarc::driver::result::device::get_count;
+use cudarc::driver::result::init;
+use cudarc::driver::result::malloc_host;
+use cudarc::driver::result::malloc_sync;
+use cudarc::driver::sys::CU_MEMHOSTALLOC_PORTABLE;
 use std::boxed::Box;
 use std::clone::Clone;
 use std::cmp::Ord;
@@ -57,14 +59,6 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::a::arena_kind::ArenaKind::ParameterBlock;
-use crate::a::priority::Priority::Normal;
-use cudarc::driver::result::device::get_count;
-use cudarc::driver::result::init;
-use cudarc::driver::result::malloc_host;
-use cudarc::driver::result::malloc_sync;
-use cudarc::driver::sys::CU_MEMHOSTALLOC_PORTABLE;
 
 impl GpuBackendBackend for CudaBackend {
     fn create_stream(

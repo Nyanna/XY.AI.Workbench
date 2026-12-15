@@ -4,7 +4,6 @@ use crate::e::entry_store::EntryStore;
 use crate::a::meta_source::MetaSource;
 use crate::a::stamp::Stamp;
 use std::result::Result;
-use crate::a::meta_source::MetaSource::Given;
 
 impl EntryStore {
     pub(crate) fn upsert(

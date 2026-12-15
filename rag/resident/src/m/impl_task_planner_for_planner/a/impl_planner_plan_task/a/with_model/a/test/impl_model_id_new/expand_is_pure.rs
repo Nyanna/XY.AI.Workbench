@@ -17,9 +17,6 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;
-use crate::a::device_kind::DeviceKind::GpuKind;
-use crate::a::embedding_mode::EmbeddingMode::Query;
-use crate::b::scorer_choice::ScorerChoice::CrossEncoder;
 
 #[test]
 fn expand_is_pure() {

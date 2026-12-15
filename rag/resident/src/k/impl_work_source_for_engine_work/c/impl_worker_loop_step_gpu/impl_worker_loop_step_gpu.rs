@@ -14,9 +14,6 @@ use std::option::Option::Some;
 use std::option::Option;
 use std::time::Instant;
 use std::vec::Vec;
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::k::impl_work_source_for_engine_work::a::stage_worker::StageWorker::GpuFeed;
-use crate::k::impl_work_source_for_engine_work::a::stage_worker::StageWorker::GpuResults;
 
 impl WorkerLoop {
     pub(crate) fn step_gpu(

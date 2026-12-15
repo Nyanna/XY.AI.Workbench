@@ -1,4 +1,4 @@
-use crate::a::d_type::DTypeD;
+use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::b::entry_ref::EntryRef;
 use crate::m::gpu_manager::GpuManager;
@@ -19,13 +19,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::d::write_error::WriteError::NoFreeSlot;
-use crate::e::gpu_manager_error::GpuManagerError::DTypeMismatch;
-use crate::e::gpu_manager_error::GpuManagerError::InvalidConfig;
-use crate::e::gpu_manager_error::GpuManagerError::SlotWrite;
-use crate::h::reserve::Reserve::Got;
-use crate::h::reserve::Reserve::NoRoom;
-use crate::h::reserve::Reserve::Present;
 
 impl GpuManager {
     /// Reserves one single-row slot per entry for a kernel write, in input order, and creates
