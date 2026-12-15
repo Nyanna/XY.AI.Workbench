@@ -132,22 +132,65 @@ fn impl_without_any_local_name_is_kept_without_dependencies() {
 #[test]
 fn all_conflicts_are_reported_together() {
     let dir = scratch("conflicts");
-    write(&dir, "Cargo.toml", "[dependencies]\ncandle-core = \"1\"\nmemmap2 = \"1\"\n");
-    write(&dir, "a.rs", "pub struct DType; pub fn twice() {}");
-    write(&dir, "b.rs", "pub enum Advice {} pub fn twice() {}");
     write(
         &dir,
-        "c.rs",
-        "fn convert(_: candle_core::DType) { let _ = candle_core::DType::F32; let _ = memmap2::Advice::WillNeed; }",
+        "Cargo.toml",
+        "[package]\nname = \"demo\"\nedition = \"2021\"\n\n[lib]\npath = \"src/lib.rs\"\n\n[dependencies]\ncandle-core = \"1\"\nmemmap2 = \"1\"\n",
+    );
+    write(&dir, "src/lib.rs", "mod a; mod b; mod c;");
+    write(&dir, "src/a.rs", "pub enum DType { F32 } pub fn twice() {}");
+    write(&dir, "src/b.rs", "pub enum Advice { WillNeed } pub fn twice() {}");
+    write(&dir, "src/c.rs", "mod adapter; mod mmap;");
+    write(
+        &dir,
+        "src/c/adapter.rs",
+        "use crate::a::DType; fn convert(d: candle_core::DType) -> DType { match d { candle_core::DType::F32 => DType::F32 } }",
+    );
+    write(
+        &dir,
+        "src/c/mmap.rs",
+        "use crate::b::Advice; struct MmapAdvisor; impl MmapAdvisor { fn advise(&self, advice: Advice) { let _ = match advice { Advice::WillNeed => memmap2::Advice::WillNeed }; } }",
     );
     let expected = vec![
-        NameConflict { name : "Advice".into(), files : vec![dir.join("b.rs")],
+        NameConflict { name : "Advice".into(), files : vec![dir.join("src/b.rs")],
         external_paths : vec!["memmap2::Advice".into()], }, NameConflict { name : "DType"
-        .into(), files : vec![dir.join("a.rs")], external_paths :
+        .into(), files : vec![dir.join("src/a.rs")], external_paths :
         vec!["candle_core::DType".into()], }, NameConflict { name : "twice".into(), files
-        : vec![dir.join("a.rs"), dir.join("b.rs")], external_paths : Vec::new(), },
+        : vec![dir.join("src/a.rs"), dir.join("src/b.rs")], external_paths : Vec::new(),
+        },
     ];
     assert_eq!(parse_project(& dir), Err(Error::NameConflicts(expected)));
+}
+#[test]
+fn external_names_are_listed_once_without_external_conflicts() {
+    let dir = scratch("external-names");
+    write(&dir, "Cargo.toml", "[dependencies]\nfirst = \"1\"\nsecond = \"1\"\n");
+    write(&dir, "a.rs", "use second::Kind; fn a(_: Kind, _: first::Kind) {}");
+    write(&dir, "b.rs", "use first::Other; fn b() { Other(); }");
+    let project = parse_project(&dir).unwrap();
+    assert_eq!(project.external_objects.len(), 2);
+    assert_eq!(project.external_objects["Kind"].path, "first::Kind");
+    assert!(project.external_objects["Kind"].is_type);
+    assert_eq!(project.external_objects["Other"].path, "first::Other");
+    assert!(! project.external_objects["Other"].is_type);
+    assert!(! project.objects.contains("Kind"));
+    assert!(! project.objects.contains("Other"));
+}
+#[test]
+fn an_import_used_as_a_type_conflicts_but_value_imports_do_not() {
+    let dir = scratch("imported-type-conflicts");
+    write(&dir, "Cargo.toml", "[dependencies]\ndep = \"1\"\n");
+    write(&dir, "a.rs", "struct DType; struct Make; struct Limit;");
+    write(
+        &dir,
+        "b.rs",
+        "use dep::{DType, Make, Limit}; fn f(_: DType) { Make(); let _ = Limit; }",
+    );
+    assert_eq!(
+        parse_project(& dir), Err(Error::NameConflicts(vec![NameConflict { name : "DType"
+        .into(), files : vec![dir.join("a.rs")], external_paths : vec!["dep::DType"
+        .into()], }]))
+    );
 }
 #[test]
 fn test_items_take_part_in_name_conflicts() {

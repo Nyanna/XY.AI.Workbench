@@ -46,6 +46,11 @@ pub struct Object {
     pub body: String,
     pub dependencies: Vec<String>,
 }
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExternalObject {
+    pub path: String,
+    pub is_type: bool,
+}
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Manifest {
     pub package: Option<String>,
@@ -65,6 +70,7 @@ pub struct Project {
     pub root: PathBuf,
     pub modules: Vec<Module>,
     pub objects: ObjectTable,
+    pub external_objects: BTreeMap<String, ExternalObject>,
     pub qualifiers: BTreeSet<String>,
     pub gates: BTreeMap<String, String>,
     pub aliases: BTreeMap<String, BTreeMap<String, String>>,
@@ -80,6 +86,7 @@ impl Project {
             root,
             modules: Vec::new(),
             objects: ObjectTable::new(),
+            external_objects: BTreeMap::new(),
             qualifiers: BTreeSet::new(),
             gates: BTreeMap::new(),
             aliases: BTreeMap::new(),

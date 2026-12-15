@@ -1,11 +1,11 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use crate::error::{Error, Result};
 use crate::ir::{Conflicts, ObjectTable, Project};
 use crate::parser::collect::{collect_items, Collected, Member};
 use crate::parser::dependencies::usage;
-use crate::parser::external::colliding_types;
+use crate::parser::external::collect_external_objects;
 use crate::parser::facade::{root_exports, Sources};
 use crate::parser::files::source_files;
 use crate::parser::gates::{declarations, file_gates};
@@ -36,24 +36,31 @@ pub fn parse_project(root: &Path) -> Result<Project> {
     for (file, (text, ast)) in &parsed {
         collect_items(file, text, &ast.items, &mut collected);
     }
+    project.qualifiers = std::mem::take(&mut collected.modules);
+    if let Some(package) = &project.manifest.package {
+        project.qualifiers.insert(package.replace('-', "_"));
+    } else if let Some(name) = root_module(root) {
+        project.qualifiers.insert(name);
+    }
+    for (_, ast) in parsed.values() {
+        collect_external_objects(
+            ast,
+            &project.manifest.dependency_crates,
+            &project.qualifiers,
+            &mut project.external_objects,
+        );
+    }
     let mut origins = Conflicts::new();
     for located in &collected.objects {
-        origins.record(&located.object.name, &located.file);
-    }
-    let internal_types: BTreeSet<&str> = collected
-        .objects
-        .iter()
-        .filter(|located| located.object.kind.lives_in_type_namespace())
-        .map(|located| located.object.name.as_str())
-        .collect();
-    if !internal_types.is_empty() {
-        for (_, ast) in parsed.values() {
-            for (name, path) in colliding_types(
-                ast,
-                &project.manifest.dependency_crates,
-                &internal_types,
-            ) {
-                origins.record_external(name, path);
+        let object = &located.object;
+        origins.record(&object.name, &located.file);
+        if object.kind.lives_in_type_namespace() {
+            if let Some(external) = project
+                .external_objects
+                .get(&object.name)
+                .filter(|object| object.is_type)
+            {
+                origins.record_external(&object.name, &external.path);
             }
         }
     }
@@ -88,12 +95,6 @@ pub fn parse_project(root: &Path) -> Result<Project> {
         project.members.insert(member.name.clone(), member.owner.clone());
     }
     link_members(&mut project.objects, &collected.members);
-    project.qualifiers = collected.modules;
-    if let Some(package) = &project.manifest.package {
-        project.qualifiers.insert(package.replace('-', "_"));
-    } else if let Some(name) = root_module(root) {
-        project.qualifiers.insert(name);
-    }
     project.objects.resolve_dependencies();
     Ok(project)
 }

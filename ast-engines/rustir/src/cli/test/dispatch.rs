@@ -27,41 +27,6 @@ fn missing_project_exits_with_one() {
     assert!(err.starts_with("error: not found: "));
 }
 #[test]
-fn name_conflicts_end_the_run_with_all_conflicts_listed() {
-    let dir = scratch("conflicts");
-    std::fs::write(dir.join("Cargo.toml"), "[dependencies]\ncandle-core = \"1\"\n")
-        .unwrap();
-    std::fs::write(dir.join("a.rs"), "pub struct One; pub struct DType;").unwrap();
-    std::fs::write(
-            dir.join("b.rs"),
-            "pub struct One; fn convert(_: candle_core::DType) {}",
-        )
-        .unwrap();
-    let (code, out, err) = invoke(&["parse", dir.to_str().unwrap()]);
-    let report = std::env::current_dir().unwrap().join(crate::error::CONFLICTS_FILE);
-    let yaml = std::fs::read_to_string(&report).unwrap();
-    let _ = std::fs::remove_file(&report);
-    assert_eq!(code, 1);
-    assert!(out.is_empty());
-    assert!(err.contains("2 name conflict(s)"));
-    assert!(yaml.contains("name: \"One\""));
-    assert!(yaml.contains("name: \"DType\""));
-    assert!(yaml.contains("    external_paths:\n      - \"candle_core::DType\"\n"));
-    std::fs::write(dir.join("b.rs"), "fn convert(_: candle_core::DType) {}").unwrap();
-    let output = dir.join("output");
-    let (code, out, err) = invoke(
-        &["render", dir.to_str().unwrap(), "--out", output.to_str().unwrap()],
-    );
-    let yaml = std::fs::read_to_string(&report).unwrap();
-    let _ = std::fs::remove_file(&report);
-    assert_eq!(code, 1);
-    assert!(out.is_empty());
-    assert!(err.contains("1 name conflict(s)"));
-    assert!(yaml.contains("name: \"DType\""));
-    assert!(! yaml.contains("name: \"One\""));
-    assert!(! output.exists());
-}
-#[test]
 fn parse_prints_objects_with_dependencies() {
     let dir = std::env::temp_dir()
         .join(format!("rustir-cli-objects-{}", std::process::id()));

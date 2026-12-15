@@ -20,17 +20,16 @@ fn duplicates_list_every_location_in_order() {
     );
 }
 #[test]
-fn external_paths_are_grouped_with_internal_definitions_and_deduplicated() {
+fn only_one_external_path_joins_an_internal_conflict() {
     let mut conflicts = Conflicts::new();
     conflicts.record("Kind", Path::new("one.rs"));
-    conflicts.record("Kind", Path::new("two.rs"));
     for path in ["z::Kind", "a::Kind", "a::Kind"] {
-        conflicts.record_external("Kind".into(), path.into());
+        conflicts.record_external("Kind", path);
     }
-    conflicts.record_external("Other".into(), "dep::Other".into());
+    conflicts.record_external("Other", "dep::Other");
+    conflicts.record_external("Other", "another::Other");
     assert_eq!(
         conflicts.duplicates(), vec![NameConflict { name : "Kind".into(), files :
-        vec![PathBuf::from("one.rs"), PathBuf::from("two.rs")], external_paths :
-        vec!["a::Kind".into(), "z::Kind".into()], }]
+        vec![PathBuf::from("one.rs")], external_paths : vec!["z::Kind".into()], }]
     );
 }
