@@ -413,6 +413,10 @@ fn impl_owner(tcx: TyCtxt<'_>, impl_id: DefId, references: &[DefId]) -> Option<S
         .map(|id| tcx.item_name(id).to_string())
         .min()
 }
+fn is_external_foreign_function(tcx: TyCtxt<'_>, id: DefId) -> bool {
+    !id.is_local() && matches!(tcx.def_kind(id), DefKind::Fn)
+        && matches!(tcx.def_kind(tcx.parent(id)), DefKind::ForeignMod)
+}
 fn item_of(tcx: TyCtxt<'_>, mut id: DefId) -> Option<DefId> {
     loop {
         if is_member(tcx, id) {
@@ -420,6 +424,7 @@ fn item_of(tcx: TyCtxt<'_>, mut id: DefId) -> Option<DefId> {
         }
         match tcx.def_kind(id) {
             DefKind::Impl { .. } => return impl_anchor(tcx, id),
+            DefKind::Fn if is_external_foreign_function(tcx, id) => return Some(id),
             DefKind::Struct
             | DefKind::Enum
             | DefKind::Union
@@ -527,6 +532,9 @@ fn external_path(tcx: TyCtxt<'_>, def_id: DefId, paths: &Importable) -> Option<S
         .get(&def_id)
         .cloned()
         .or_else(|| {
+            if is_external_foreign_function(tcx, def_id) {
+                return None;
+            }
             Some(
                 rustc_middle::ty::print::with_no_trimmed_paths!(tcx.def_path_str(def_id)),
             )

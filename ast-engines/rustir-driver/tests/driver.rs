@@ -1,5 +1,5 @@
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 const SAMPLE: &str = r#"
 pub mod resident {
@@ -71,20 +71,27 @@ pub fn outside() -> resident::Config {
 }
 "#;
 fn run(name: &str, prefix: &str) -> String {
-    let dir = std::env::temp_dir()
-        .join(format!("rustir-driver-{name}-{}", std::process::id()));
-    let _ = fs::remove_dir_all(&dir);
-    fs::create_dir_all(dir.join("src")).unwrap();
+    let dir = sample_dir(name);
     fs::write(
             dir.join("Cargo.toml"),
             "[package]\nname = \"sample\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[workspace]\n",
         )
         .unwrap();
     fs::write(dir.join("src/lib.rs"), SAMPLE).unwrap();
-    let out: PathBuf = dir.join("edges.txt");
+    collect_edges(&dir, prefix)
+}
+fn sample_dir(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir()
+        .join(format!("rustir-driver-{name}-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(dir.join("src")).unwrap();
+    dir
+}
+fn collect_edges(dir: &Path, prefix: &str) -> String {
+    let out = dir.join("edges.txt");
     let status = Command::new("cargo")
         .args(["check", "--lib"])
-        .current_dir(&dir)
+        .current_dir(dir)
         .env("RUSTC_WORKSPACE_WRAPPER", env!("CARGO_BIN_EXE_rustir-driver"))
         .env("RUSTIR_OUT", &out)
         .env("RUSTIR_PREFIX", prefix)
@@ -185,6 +192,48 @@ fn external_dependencies_are_full_paths() {
     assert!(
         holder.iter().any(| d | d.ends_with("HashMap") && d.contains("::")), "{holder:?}"
     );
+}
+#[test]
+fn external_foreign_functions_use_their_public_path() {
+    let dir = sample_dir("foreign_function");
+    let foreign = dir.join("foreign");
+    fs::create_dir_all(foreign.join("src")).unwrap();
+    fs::write(
+            foreign.join("Cargo.toml"),
+            "[package]\nname = \"foreign\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+        )
+        .unwrap();
+    fs::write(
+            foreign.join("src/lib.rs"),
+            r#"
+mod bindings {
+    unsafe extern "C" {
+        pub fn read_value() -> i32;
+    }
+}
+pub use bindings::read_value;
+"#,
+        )
+        .unwrap();
+    fs::write(
+            dir.join("Cargo.toml"),
+            "[package]\nname = \"sample\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\nforeign = { path = \"foreign\" }\n\n[workspace]\n",
+        )
+        .unwrap();
+    fs::write(
+            dir.join("src/lib.rs"),
+            r#"
+pub mod resident {
+    use foreign::read_value;
+    pub fn read() -> i32 {
+        unsafe { read_value() }
+    }
+}
+"#,
+        )
+        .unwrap();
+    let edges = collect_edges(&dir, "resident");
+    assert_eq!(edges, "read\tforeign::read_value\n");
 }
 #[test]
 fn items_outside_the_prefix_are_not_objects() {
