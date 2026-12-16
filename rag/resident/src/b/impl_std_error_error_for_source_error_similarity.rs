@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::a::source_error_similarity::SourceErrorSimilarity;
 
-impl std::error::Error for SourceErrorSimilarity {}
+impl Error for SourceErrorSimilarity {}

@@ -1,4 +1,5 @@
-use crate::a::device_kind::DeviceKind;
+use crate::a::device_kind::DeviceKind::Gpu;
+use std::thread::spawn;
 use crate::h::feed_step::FeedStep;
 use crate::f::finished_lane::FinishedLane;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_subengine_handle_on_finished::tests::fixture_subengine_test::FixtureSubengineTest;
@@ -11,17 +12,16 @@ use std::iter::Iterator;
 use std::ops::IndexMut;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::thread;
 use std::time::Instant;
 use std::vec::Vec;
 
 #[test]
 fn usable_concurrently_from_many_threads() {
-    let fx = Arc::new(fixtureSubengine(DeviceKind::Gpu, 5));
+    let fx = Arc::new(fixtureSubengine(Gpu, 5));
     let joins: Vec<_> = (0..4)
         .map(|_| {
             let fx = fx.clone();
-            thread::spawn(move || {
+            spawn(move || {
                 let mut feeds = fx.handle.feeds_for_worker();
                 feeds[0].feed(Instant::now());
                 assert!(fx.handle.on_finished(lane_with_tag(5)).is_ok());

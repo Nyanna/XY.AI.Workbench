@@ -1,3 +1,5 @@
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::sleep as thread_sleep;
 use crate::a::batch::Batch;
 use crate::f::batch_runner::BatchRunner;
 use crate::b::event_error::EventError;
@@ -16,8 +18,6 @@ use std::iter::Iterator;
 use std::ops::Index;
 use std::option::Option::Some;
 use std::result::Result;
-use std::sync::atomic::Ordering;
-use std::thread;
 use std::vec::Vec;
 
 impl BatchRunner<TestPayload> for TestRunner {
@@ -45,7 +45,7 @@ impl BatchRunner<TestPayload> for TestRunner {
                 spans: batch.spans.clone(),
                 batches: batch.batches.clone(),
             });
-        self.entered.fetch_add(1, Ordering::SeqCst);
+        self.entered.fetch_add(1, SeqCst);
         if self.panic_run {
             panic!("run failed");
         }
@@ -53,7 +53,7 @@ impl BatchRunner<TestPayload> for TestRunner {
             self.gate.wait();
         }
         if let Some((_, d)) = self.sleep.iter().find(|(k, _)| *k == lane.kind()) {
-            thread::sleep(*d);
+            thread_sleep(*d);
         }
         self.launch
     }

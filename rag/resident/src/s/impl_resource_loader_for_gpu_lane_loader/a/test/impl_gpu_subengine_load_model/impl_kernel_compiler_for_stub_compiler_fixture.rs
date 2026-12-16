@@ -1,5 +1,5 @@
+use crate::a::code_kind::CodeKind::Ptx;
 use crate::b::code_image::CodeImage;
-use crate::a::code_kind::CodeKind;
 use crate::b::compile_request::CompileRequest;
 use crate::a::compiler_error::CompilerError;
 use crate::c::kernel_compiler::KernelCompiler;
@@ -10,7 +10,7 @@ use std::result::Result;
 impl KernelCompiler for StubCompilerFixture {
     fn compile(&self, _req: &CompileRequest) -> Result<CodeImage, CompilerError> {
         Ok(CodeImage {
-            kind: CodeKind::Ptx,
+            kind: Ptx,
             bytes: vec![0],
         })
     }

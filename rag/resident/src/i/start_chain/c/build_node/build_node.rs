@@ -1,3 +1,4 @@
+use crate::g::chain_input::ChainInput::Data;
 use crate::g::chain_input::ChainInput;
 use crate::i::start_chain::a::chain_node::ChainNode;
 use crate::i::start_chain::b::chain_plan::ChainPlan;
@@ -56,7 +57,7 @@ where
 {
     Arc::new(move |output: &StepOutput, task: &Task<D, StepOutput, E>| {
         if index + 1 < plan.steps.len() {
-            let input = ChainInput::Data(output.clone());
+            let input = Data(output.clone());
             build_node(&plan, index + 1, input, task.clone()).into_iter().collect()
         } else {
             lock_slot(&plan.slot).get_or_insert_with(|| output.clone());

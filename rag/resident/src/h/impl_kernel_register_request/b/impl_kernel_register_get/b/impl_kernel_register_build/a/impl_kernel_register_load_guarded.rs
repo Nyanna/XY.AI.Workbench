@@ -1,3 +1,4 @@
+use crate::a::load_failure::LoadFailure::Other;
 use crate::b::code_image::CodeImage;
 use crate::a::kernel_function::KernelFunction;
 use crate::g::kernel_register::KernelRegister;
@@ -19,7 +20,7 @@ impl KernelRegister {
         catch_unwind(AssertUnwindSafe(|| self.loader.load(image, symbol)))
             .unwrap_or_else(|p| {
                 Err(
-                    LoadFailure::Other(
+                    Other(
                         format!(
                             "loader panicked: {}", panic_payload_text(&* p)
                             .unwrap_or("panic with non-text payload")

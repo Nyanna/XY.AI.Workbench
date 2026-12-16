@@ -1,3 +1,7 @@
+use crate::d::load_plan::LoadPlan::DirectMap;
+use crate::d::load_plan::LoadPlan::Gather;
+use crate::d::load_plan::LoadPlan::Segments;
+use crate::g::impl_load_manager_plan::a::access::Access::Rare;
 use crate::g::impl_load_manager_plan::a::access::Access;
 use crate::c::entry_set::EntrySet;
 use crate::a::geometry_load_strategy::GeometryLoadStrategy;
@@ -21,16 +25,16 @@ pub(crate) fn plan_loads(
     if set.is_empty() {
         return Vec::new();
     }
-    if access == Access::Rare {
+    if access == Rare {
         let total = set
             .iter()
             .fold(0u64, |acc, e| acc.saturating_add(geometry.entry_size(e)));
         if total <= policy.direct_map_max_bytes() {
-            let plan = LoadPlan::DirectMap {
+            let plan = DirectMap {
                 entries: set.clone(),
                 bytes: total,
             };
-            log::debug!("load plan: kind={} bytes={}", plan.kind(), total);
+            debug!("load plan: kind={} bytes={}", plan.kind(), total);
             return vec![plan];
         }
     }
@@ -53,7 +57,7 @@ pub(crate) fn plan_loads(
         let size = geometry.segment_size(segment);
         let whole = size > 0
             && group.requested as f64 >= policy.density_threshold() * size as f64;
-        log::debug!(
+        debug!(
             "segment decision: segment={} requested={} size={} whole={}", segment, group
             .requested, size, whole
         );
@@ -69,20 +73,20 @@ pub(crate) fn plan_loads(
     let mut plans = Vec::with_capacity(2);
     if !segments.is_empty() {
         plans
-            .push(LoadPlan::Segments {
+            .push(Segments {
                 segments,
                 bytes: segment_bytes,
             });
     }
     if !gather.is_empty() {
         plans
-            .push(LoadPlan::Gather {
+            .push(Gather {
                 entries: gather,
                 bytes: gather_bytes,
             });
     }
     for plan in &plans {
-        log::debug!("load plan: kind={} bytes={}", plan.kind(), plan.bytes());
+        debug!("load plan: kind={} bytes={}", plan.kind(), plan.bytes());
     }
     plans
 }

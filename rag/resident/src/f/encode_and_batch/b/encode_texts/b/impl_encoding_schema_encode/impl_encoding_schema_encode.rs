@@ -1,3 +1,8 @@
+use crate::a::encoding_error::EncodingError::Tokenize;
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Passage;
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Query;
+use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::MultiVector;
+use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::Prefix;
 use crate::f::encode_and_batch::a::embed_mode::EmbedMode;
 use crate::f::encode_and_batch::b::encode_texts::a::encoded_sequence::EncodedSequence;
 use crate::a::encoding_error::EncodingError;
@@ -23,11 +28,11 @@ impl EncodingSchema {
     ) -> Result<EncodedSequence, EncodingError> {
         self.validate()?;
         let lead = match self {
-            EncodingSchema::Prefix => tokenizer.schema().prefix(mode).to_string(),
-            EncodingSchema::MultiVector(mv) => {
+            Prefix => tokenizer.schema().prefix(mode).to_string(),
+            MultiVector(mv) => {
                 let marker = match mode {
-                    EmbedMode::Query => &mv.query_marker,
-                    EmbedMode::Passage => &mv.document_marker,
+                    Query => &mv.query_marker,
+                    Passage => &mv.document_marker,
                 };
                 if marker.is_empty() { String::new() } else { format!("{marker} ") }
             }
@@ -35,21 +40,21 @@ impl EncodingSchema {
         let encoding = tokenizer
             .tokenizer()
             .encode(format!("{lead}{text}"), true)
-            .map_err(|e| EncodingError::Tokenize {
+            .map_err(|e| Tokenize {
                 cause: e.to_string(),
             })?;
         let ids = encoding.get_ids();
         let special = encoding.get_special_tokens_mask();
         let ids = match self {
-            EncodingSchema::Prefix => ids.to_vec(),
-            EncodingSchema::MultiVector(mv) => {
+            Prefix => ids.to_vec(),
+            MultiVector(mv) => {
                 match mode {
-                    EmbedMode::Query => {
+                    Query => {
                         let mut out = cut(ids.to_vec(), special, mv.max_query_len);
                         out.resize(mv.max_query_len, mv.mask_token_id);
                         out
                     }
-                    EmbedMode::Passage => {
+                    Passage => {
                         let pad = tokenizer.pad_token_id();
                         let (kept, kept_special): (Vec<u32>, Vec<u32>) = ids
                             .iter()

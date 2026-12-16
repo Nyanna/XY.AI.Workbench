@@ -1,3 +1,9 @@
+use crate::q::impl_batch_runner_for_gpu_index_write_runner::a::defer_reason::DeferReason::UnmappedAddress;
+use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::b::impl_communication_slot_run_pass::a::write_step::WriteStep::Applied;
+use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::b::impl_communication_slot_run_pass::a::write_step::WriteStep::Failed;
+use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::b::impl_communication_slot_run_pass::a::write_step::WriteStep::Skipped;
+use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::b::impl_communication_slot_run_pass::a::write_step::WriteStep::Unmapped;
+use std::mem::take;
 use crate::l::communication_slot::CommunicationSlot;
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::a::defer_reason::DeferReason;
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::b::impl_communication_slot_run_pass::a::drained::Drained;
@@ -46,7 +52,7 @@ impl CommunicationSlot {
             ..SlotReport::default()
         };
         let drained = self.consumer.drain();
-        let mut work = std::mem::take(&mut self.deferred);
+        let mut work = take(&mut self.deferred);
         work.extend(drained.writes);
         let mut buf: Vec<u8> = Vec::new();
         let mut remaining: Vec<EmbeddingWrite> = Vec::new();
@@ -61,20 +67,20 @@ impl CommunicationSlot {
                 &mut buf,
             );
             match step {
-                WriteStep::Applied(len) => {
+                Applied(len) => {
                     report.writes_applied += 1;
                     report.progress_bytes += len.max(1) as u64;
                 }
-                WriteStep::Skipped => {
+                Skipped => {
                     report.writes_skipped += 1;
                     report.progress_bytes += 1;
                 }
-                WriteStep::Failed(len) => {
+                Failed(len) => {
                     report.writes_failed += 1;
                     report.progress_bytes += len.max(1) as u64;
                 }
-                WriteStep::Unmapped => {
-                    report.defer_reason = Some(DeferReason::UnmappedAddress(*w));
+                Unmapped => {
+                    report.defer_reason = Some(UnmappedAddress(*w));
                     remaining.extend_from_slice(&work[i..]);
                     break;
                 }

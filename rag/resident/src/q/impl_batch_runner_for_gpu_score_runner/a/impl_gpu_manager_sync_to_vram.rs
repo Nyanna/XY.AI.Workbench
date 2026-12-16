@@ -1,3 +1,4 @@
+use crate::e::gpu_manager_error::GpuManagerError::VramSync;
 use crate::a::addr::Addr;
 use crate::m::gpu_manager::GpuManager;
 use crate::e::gpu_manager_error::GpuManagerError;
@@ -60,7 +61,7 @@ impl GpuManager {
             let segments_addr = inner
                 .services
                 .write_kernel_table(lane, &bytes)
-                .map_err(GpuManagerError::VramSync)?;
+                .map_err(VramSync)?;
             VramTable {
                 segments_addr,
                 segment_count: entries.len() as u32,

@@ -1,4 +1,4 @@
-use crate::a::device_handle::DeviceHandle;
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::i::gpu_shared::GpuShared;
 use crate::g::kernel_register::KernelRegister;
 use crate::d::library_kernel_source::LibraryKernelSource;
@@ -15,7 +15,7 @@ pub(crate) fn shared_with(registry: ModelRegistry) -> GpuShared {
     GpuShared {
         kernels: Arc::new(
             KernelRegister::new(
-                DeviceHandle::Gpu(0),
+                Gpu(0),
                 Arc::new(StubCompilerFixture),
                 Arc::new(StubLoaderFixture),
                 library_kernel_source(),

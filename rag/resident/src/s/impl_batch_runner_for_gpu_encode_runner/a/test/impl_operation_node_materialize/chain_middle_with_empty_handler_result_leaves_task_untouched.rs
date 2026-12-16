@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::o::impl_step_closer_close_output::a::advance_error::AdvanceError;
 use crate::g::operation_node::OperationNode;
 use crate::f::task::Task;
@@ -10,7 +11,6 @@ use std::clone::Clone;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 #[test]
@@ -21,13 +21,13 @@ fn chain_middle_with_empty_handler_result_leaves_task_untouched() {
         .with_ends_chain(false)
         .with_continuation(
             handlerOperation(move |_, _| {
-                counter.fetch_add(1, Ordering::SeqCst);
+                counter.fetch_add(1, SeqCst);
                 Vec::new()
             }),
         );
     node.set_output("out".to_string()).unwrap();
     assert!(node.advance().unwrap().is_empty());
     assert!(node.advance().unwrap().is_empty());
-    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    assert_eq!(calls.load(SeqCst), 2);
     assert_eq!(node.task().state(), TaskState::Claimed);
 }

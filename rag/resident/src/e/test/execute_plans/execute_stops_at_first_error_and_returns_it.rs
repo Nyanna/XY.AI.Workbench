@@ -1,3 +1,4 @@
+use crate::d::load_plan::LoadPlan::Segments;
 use crate::d::load_plan::LoadPlan;
 use crate::e::execute_plans::execute_plans;
 use std::iter::Iterator;
@@ -9,7 +10,7 @@ use std::vec::Vec;
 #[test]
 fn execute_stops_at_first_error_and_returns_it() {
     let plans: Vec<LoadPlan> = (0..4)
-        .map(|i| LoadPlan::Segments {
+        .map(|i| Segments {
             segments: vec![i],
             bytes: 1,
         })

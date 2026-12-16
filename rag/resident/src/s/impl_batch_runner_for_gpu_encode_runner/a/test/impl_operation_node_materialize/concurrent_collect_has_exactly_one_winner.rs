@@ -1,3 +1,5 @@
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::spawn;
 use crate::g::chain_input::ChainInput;
 use crate::f::chain_kind::ChainKind;
 use crate::i::start_chain::b::chain_start::ChainStart;
@@ -17,7 +19,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 #[test]
@@ -29,9 +30,9 @@ fn concurrent_collect_has_exactly_one_winner() {
         .map(|_| {
             let collector = chain.collector.clone();
             let wins = wins.clone();
-            std::thread::spawn(move || match collector.collect() {
+            spawn(move || match collector.collect() {
                 Ok(_) => {
-                    wins.fetch_add(1, Ordering::SeqCst);
+                    wins.fetch_add(1, SeqCst);
                 }
                 Err(e) => assert_eq!(e, ResultErrorChain::MissingResult),
             })
@@ -40,5 +41,5 @@ fn concurrent_collect_has_exactly_one_winner() {
     for h in handles {
         h.join().unwrap();
     }
-    assert_eq!(wins.load(Ordering::SeqCst), 1);
+    assert_eq!(wins.load(SeqCst), 1);
 }

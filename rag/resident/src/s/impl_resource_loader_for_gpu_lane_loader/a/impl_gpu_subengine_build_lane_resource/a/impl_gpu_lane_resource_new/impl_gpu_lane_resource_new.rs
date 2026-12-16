@@ -1,3 +1,5 @@
+use crate::a::lane_set_error::LaneSetError::InvalidLimit;
+use crate::a::lane_set_error::LaneSetError::NoLanes;
 use crate::a::batch_limit::BatchLimit;
 use crate::b::batch_meta::BatchMeta;
 use crate::b::batch_payload::BatchPayload;
@@ -41,10 +43,10 @@ where
         runner: Arc<dyn BatchRunner<P>>,
     ) -> Result<Arc<Self>, LaneSetError> {
         if lanes.is_empty() {
-            return Err(LaneSetError::NoLanes);
+            return Err(NoLanes);
         }
         if !cfg.limit.is_valid() {
-            return Err(LaneSetError::InvalidLimit);
+            return Err(InvalidLimit);
         }
         let slots = lanes
             .into_iter()

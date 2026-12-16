@@ -1,3 +1,4 @@
+use crate::a::device_kind::DeviceKind::Cpu;
 use crate::d::built_encoder::BuiltEncoder;
 use crate::b::compute_d_types::ComputeDTypes;
 use crate::a::d_type_d::DTypeD;
@@ -7,7 +8,6 @@ use crate::c::model_descriptor::ModelDescriptor;
 use crate::b::transformer_model::TransformerModel;
 use crate::g::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::build_encoder::build_encoder;
 use crate::r::impl_batch_runner_for_encode_runner::a::impl_encoder_output_dim::tests::plain_encoder::plainEncoder;
-use crate::a::device_kind::DeviceKind as DeviceClass;
 
 #[test]
 fn compute_dtype_follows_descriptor() {
@@ -16,7 +16,7 @@ fn compute_dtype_follows_descriptor() {
         cpu: DTypeD::F16,
         gpu: DTypeD::F32,
     };
-    let built = build_encoder(&fx.desc, DeviceClass::Cpu).unwrap();
+    let built = build_encoder(&fx.desc, Cpu).unwrap();
     assert_eq!(built.compute_dtype(), DTypeD::F16);
     assert_eq!(built.model().compute_dtype(), DTypeD::F16);
 }

@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::d::bench_error::BenchError;
 
-impl std::error::Error for BenchError {}
+impl Error for BenchError {}

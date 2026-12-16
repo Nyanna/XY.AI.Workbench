@@ -1,3 +1,4 @@
+use std::fs::write;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::oneshot::tests::heads_encoder::HEADSEncoder;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::oneshot::tests::hidden_encoder::HIDDENEncoder;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::oneshot::tests::intermediate_encoder::INTERMEDIATEEncoder;
@@ -33,6 +34,6 @@ pub(crate) fn write_modelEncoder(dir: &Path) {
         VOCABEncoder, "max_position_embeddings" : MAX_POSEncoder, "hidden_act" : "gelu",
         "layer_norm_eps" : 1e-12, "type_vocab_size" : 2 }
     );
-    std::fs::write(dir.join("config.json"), config.to_string()).unwrap();
-    std::fs::write(dir.join("model.safetensors"), safetensors_bytes(&weights)).unwrap();
+    write(dir.join("config.json"), config.to_string()).unwrap();
+    write(dir.join("model.safetensors"), safetensors_bytes(&weights)).unwrap();
 }

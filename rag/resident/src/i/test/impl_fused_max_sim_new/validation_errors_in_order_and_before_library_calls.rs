@@ -1,3 +1,5 @@
+use candle_core::DType;
+use candle_core::Device::Cpu;
 use crate::i::impl_fused_max_sim_new::tests::cpu_ops::CpuOps;
 use crate::i::impl_fused_max_sim_new::tests::dim_max::DIMMax;
 use crate::e::doc_segment::DocSegment;
@@ -13,7 +15,6 @@ use crate::f::top_k_request::TopKRequest;
 use crate::i::impl_fused_max_sim_new::tests::fixture_max_fn::fixtureMax;
 use crate::i::impl_fused_max_sim_new::tests::queries::queries;
 use crate::i::impl_fused_max_sim_new::tests::tiled::tiled;
-use candle_core::Device;
 use candle_core::Tensor;
 use std::clone::Clone;
 use std::default::Default;
@@ -64,19 +65,19 @@ fn validation_errors_in_order_and_before_library_calls() {
     r.docs.offsets = &f.offsets[..2];
     assert!(matches!(op.top_k(& r), Err(MaxSimError::Mismatch(_))));
     let f16 = LibTensor::from_lib(
-        f.tensor.lib().to_dtype(candle_core::DType::F16).unwrap(),
+        f.tensor.lib().to_dtype(DType::F16).unwrap(),
     );
     let mut r = f.req(f.fixed(48), 0..4, &ok, 3);
     r.docs.tokens = &f16;
     assert!(matches!(op.top_k(& r), Err(MaxSimError::Mismatch(_))));
     let three = LibTensor::from_lib(
-        Tensor::zeros((4, 3), candle_core::DType::F32, &Device::Cpu).unwrap(),
+        Tensor::zeros((4, 3), DType::F32, &Cpu).unwrap(),
     );
     let mut r = f.req(f.fixed(48), 0..4, &ok, 3);
     r.docs.tokens = &three;
     assert!(matches!(op.top_k(& r), Err(MaxSimError::Mismatch(_))));
     let cube = LibTensor::from_lib(
-        Tensor::zeros((2, 2, DIMMax), candle_core::DType::F32, &Device::Cpu).unwrap(),
+        Tensor::zeros((2, 2, DIMMax), DType::F32, &Cpu).unwrap(),
     );
     let mut r = f.req(f.fixed(48), 0..4, &ok, 3);
     r.docs.tokens = &cube;

@@ -1,8 +1,8 @@
+use crate::a::unicode_form::UnicodeForm::Nfc;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_loaded_tokenizer_from_descriptor::impl_loaded_tokenizer_from_descriptor::tests::base_vocab::BASE_VOCAB;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::b::resolved_normalization::ResolvedNormalization;
 use crate::a::tokenizer_load_error::TokenizerLoadError;
-use crate::a::unicode_form::UnicodeForm;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_loaded_tokenizer_from_descriptor::impl_loaded_tokenizer_from_descriptor::tests::loaded_tokenizer_fn::loadedTokenizer;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_loaded_tokenizer_from_descriptor::impl_loaded_tokenizer_from_descriptor::tests::word_level_tokenizer::word_levelTokenizer;
 
@@ -11,7 +11,7 @@ fn extension_steps_precede_existing_normalizer() {
     let strip = "{\"type\":\"Strip\",\"strip_left\":true,\"strip_right\":true}";
     let t = loadedTokenizer(word_levelTokenizer(&BASE_VOCAB, strip), 4);
     let n = ResolvedNormalization {
-        unicode_form: UnicodeForm::Nfc,
+        unicode_form: Nfc,
         lowercase: true,
         strip_accents: false,
     };

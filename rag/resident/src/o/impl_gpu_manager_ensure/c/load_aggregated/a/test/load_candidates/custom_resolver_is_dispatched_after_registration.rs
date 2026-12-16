@@ -1,4 +1,4 @@
-use crate::a::access_method::AccessMethod;
+use crate::a::access_method::AccessMethod::Range;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::claims_kind::ClaimsKind;
 use crate::c::entry_set::EntrySet;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::fake_index_scope::FakeIndexScope;
@@ -17,7 +17,7 @@ use std::sync::Arc;
 fn custom_resolver_is_dispatched_after_registration() {
     let mut registry = ScopeResolverRegistry::new();
     registry.register(Arc::new(ClaimsKind(ScopeKind::Subtree))).unwrap();
-    let index = FakeIndexScope::new(&[AccessMethod::Range]);
+    let index = FakeIndexScope::new(&[Range]);
     let out = registry.resolve(&Scope::Subtree { root: 1 }, &ctx(&index, None)).unwrap();
     assert_eq!(ids(& out), vec![42]);
 }

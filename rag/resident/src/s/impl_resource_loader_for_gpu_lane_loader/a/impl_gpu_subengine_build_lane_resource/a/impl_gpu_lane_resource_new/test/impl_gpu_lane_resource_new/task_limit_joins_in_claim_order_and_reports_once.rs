@@ -1,5 +1,5 @@
+use crate::a::batch_limit::BatchLimit::Tasks;
 use crate::a::batch::Batch;
-use crate::a::batch_limit::BatchLimit;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::fx_lane::FxLane;
 use crate::h::gpu_lane_resource::GpuLaneResource;
 use crate::d::queue::Queue;
@@ -21,7 +21,7 @@ use std::vec::Vec;
 
 #[test]
 fn task_limit_joins_in_claim_order_and_reports_once() {
-    let fx = cpu_fx(BatchLimit::Tasks(3));
+    let fx = cpu_fx(Tasks(3));
     let tickets: Vec<Tk> = (1..=5).map(|i| entryLane(&fx.own, i, Some("a"), &[2])).collect();
     fx.exec_own();
     assert_eq!(fx.runner.run_ids(), vec![vec![1, 2, 3]]);

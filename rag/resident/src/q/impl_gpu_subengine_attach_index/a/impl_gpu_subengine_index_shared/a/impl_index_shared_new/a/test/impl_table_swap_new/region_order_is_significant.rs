@@ -1,5 +1,5 @@
+use crate::a::lane_kind::LaneKind::Query;
 use crate::a::d_type_d::DTypeD;
-use crate::a::lane_kind::LaneKind;
 use crate::c::launch_key::LaunchKey;
 use crate::b::region_handle::RegionHandle;
 use crate::a::variant::Variant;
@@ -16,7 +16,7 @@ fn region_order_is_significant() {
             regions,
             DTypeD::F32,
             Variant::default(),
-            LaneKind::Query,
+            Query,
         )
     };
     let a = handleLaunch(0, 1);

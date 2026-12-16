@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::f::ensure_report::EnsureReport;
 use crate::c::entry_set::EntrySet;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::fake_services::FakeServices;
@@ -11,19 +12,18 @@ use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_r
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::switch_sink::SwitchSink;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::rig_index_ops_fn::rigIndexOps;
 use std::result::Result::Ok;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn failing_publications_are_all_tried_and_return_the_first_error() {
     let r = rigIndexOps(MIBIndex);
     r.put(1..=20);
     r.gpu.ensure(&r.range(1..=20)).unwrap();
-    r.services.sink.fail.store(true, Ordering::SeqCst);
+    r.services.sink.fail.store(true, SeqCst);
     let err = r.ops.publish_pending().unwrap_err();
     assert!(matches!(err, IndexOpError::Transfer(_)));
     assert!(r.queue.is_empty());
     assert_eq!(r.gpu.segment_count(), 0);
-    r.services.sink.fail.store(false, Ordering::SeqCst);
+    r.services.sink.fail.store(false, SeqCst);
     r.gpu.ensure(&r.range(1..=20)).unwrap();
     assert_eq!(r.ops.publish_pending(), Ok(3));
 }

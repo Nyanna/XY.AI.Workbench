@@ -1,5 +1,5 @@
+use crate::a::lane_kind::LaneKind::Query;
 use crate::a::d_type_d::DTypeD;
-use crate::a::lane_kind::LaneKind;
 use crate::c::launch_key::LaunchKey;
 use crate::b::region_handle::RegionHandle;
 use crate::a::variant::Variant;
@@ -16,7 +16,7 @@ fn different_generation_gives_different_key() {
             &[handleLaunch(0, generation)],
             DTypeD::F32,
             Variant::default(),
-            LaneKind::Query,
+            Query,
         )
     };
     assert_ne!(new(1), new(2));

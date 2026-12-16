@@ -1,3 +1,10 @@
+use crate::c::check_file::a::check_reason::CheckReason::CtimeDiffers;
+use crate::c::check_file::a::check_reason::CheckReason::MtimeDiffers;
+use crate::c::check_file::a::check_reason::CheckReason::Racy;
+use crate::c::check_file::a::check_reason::CheckReason::SizeDiffers;
+use crate::c::check_file::a::check_reason::CheckReason::StampDiffers;
+use crate::c::check_file::b::change_check::ChangeCheck::ContentCheckRequired;
+use crate::c::check_file::b::change_check::ChangeCheck::Unchanged;
 use crate::c::check_file::b::change_check::ChangeCheck;
 use crate::c::check_file::a::check_reason::CheckReason;
 use crate::a::file_meta::FileMeta;
@@ -22,7 +29,7 @@ pub(crate) fn check_file(
     if let (Some(recorded), Some(now)) = (record.stamp, current_stamp) {
         if recorded != now {
             return required(
-                CheckReason::StampDiffers,
+                StampDiffers,
                 format!(
                     "Change-Stamp abweichend: aufgezeichnet={}, aktuell={}", recorded.0,
                     now.0
@@ -33,7 +40,7 @@ pub(crate) fn check_file(
     let recorded = &record.meta;
     if recorded.size != current.size {
         return required(
-            CheckReason::SizeDiffers,
+            SizeDiffers,
             format!(
                 "Größe abweichend: aufgezeichnet={} Byte, aktuell={} Byte", recorded
                 .size, current.size
@@ -42,7 +49,7 @@ pub(crate) fn check_file(
     }
     if recorded.mtime != current.mtime {
         return required(
-            CheckReason::MtimeDiffers,
+            MtimeDiffers,
             format!(
                 "Änderungszeit (mtime) abweichend: aufgezeichnet={}, aktuell={}",
                 format_time(recorded.mtime), format_time(current.mtime)
@@ -51,7 +58,7 @@ pub(crate) fn check_file(
     }
     if recorded.ctime != current.ctime {
         return required(
-            CheckReason::CtimeDiffers,
+            CtimeDiffers,
             format!(
                 "Statuszeit (ctime) abweichend: aufgezeichnet={}, aktuell={}",
                 format_optional_time(recorded.ctime), format_optional_time(current.ctime)
@@ -60,7 +67,7 @@ pub(crate) fn check_file(
     }
     if record.is_racy() {
         return required(
-            CheckReason::Racy,
+            Racy,
             format!(
                 "Racy-Aufzeichnung: mtime={}, ctime={}, Referenzzeitpunkt={}, Fenster={}s",
                 format_time(recorded.mtime), format_optional_time(recorded.ctime),
@@ -68,7 +75,7 @@ pub(crate) fn check_file(
             ),
         );
     }
-    ChangeCheck::Unchanged
+    Unchanged
 }
 
 pub(crate) const NO_VALUE: &str = "keine";
@@ -78,7 +85,7 @@ pub(crate) fn format_optional_time(t: Option<SystemTime>) -> String {
 }
 
 pub(crate) fn required(reason: CheckReason, diagnostic: String) -> ChangeCheck {
-    ChangeCheck::ContentCheckRequired {
+    ContentCheckRequired {
         reason,
         diagnostic,
     }

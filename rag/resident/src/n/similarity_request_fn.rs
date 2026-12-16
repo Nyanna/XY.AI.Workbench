@@ -1,3 +1,11 @@
+use crate::a::operation_kind::OperationKind::Similarity;
+use crate::a::scoring::Scoring::Cosine;
+use crate::a::scoring::Scoring::DotProduct;
+use crate::a::scoring::Scoring::NegEuclidean;
+use crate::b::resident_task_error::ResidentTaskError::Contract;
+use crate::d::ram_data::RamData::Floats;
+use crate::d::scope::Scope::All;
+use crate::f::step_output::StepOutput::Ram;
 use crate::g::chain_input::ChainInput;
 use crate::a::device_class::DeviceClass;
 use crate::l::engine_step::EngineStep;
@@ -6,21 +14,17 @@ use crate::a::index_id::IndexId;
 use crate::h::op_meta::OpMeta;
 use crate::e::operation_config::OperationConfig;
 use crate::g::operation_descriptor::OperationDescriptor;
-use crate::a::operation_kind::OperationKind;
 use crate::g::operation_node::OperationNode;
 use crate::f::operation_params::OperationParams;
 use crate::h::planned_operation::PlannedOperation;
 use crate::a::precision::Precision;
-use crate::d::ram_data::RamData;
 use crate::m::resident_step::ResidentStep;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::e::resource_requirements::ResourceRequirements;
-use crate::d::scope::Scope;
 use crate::a::scoring::Scoring;
 use crate::e::similarity_params::SimilarityParams;
 use crate::f::similarity_request::SimilarityRequest;
-use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::c::op_error::op_error;
 use crate::h::step_input::step_input;
@@ -46,20 +50,20 @@ pub(crate) fn similarity_request<'a>(
 ) -> Result<SimilarityRequest<'a>, ResidentTaskError> {
     let op = &step.step.node.operation;
     let kind = op.kind();
-    if kind != OperationKind::Similarity {
+    if kind != Similarity {
         return Err(
             op_error(device, kind, "the scorer resource runs Similarity and TopK only"),
         );
     }
-    let Some(StepOutput::Ram(RamData::Floats(query))) = step_input(&step.step.node.input)
+    let Some(Ram(Floats(query))) = step_input(&step.step.node.input)
     else {
         return Err(
-            ResidentTaskError::Contract("Similarity expects a query vector".to_string()),
+            Contract("Similarity expects a query vector".to_string()),
         );
     };
     if let Some(dim) = op.descriptor.params.dimension.filter(|d| *d != query.len()) {
         return Err(
-            ResidentTaskError::Contract(
+            Contract(
                 format!(
                     "Similarity expects a query of {dim} values, got {}", query.len()
                 ),
@@ -82,7 +86,7 @@ pub(crate) fn similarity_request<'a>(
             .clone()
             .unwrap_or_else(|| default_index.clone()),
         top_k: usize::MAX,
-        scope: op.config.scope.clone().unwrap_or(Scope::All),
+        scope: op.config.scope.clone().unwrap_or(All),
         scoring,
         precision: op.config.precision.unwrap_or_default(),
         extensions: Extensions::default(),
@@ -92,7 +96,7 @@ pub(crate) fn similarity_request<'a>(
 
 /// Inverse of the `Debug` names the expander writes into `OperationConfig::scorer`.
 pub(crate) fn parse_scoring(name: &str) -> Option<Scoring> {
-    [Scoring::Cosine, Scoring::DotProduct, Scoring::NegEuclidean]
+    [Cosine, DotProduct, NegEuclidean]
         .into_iter()
         .find(|scoring| format!("{scoring:?}") == name)
 }

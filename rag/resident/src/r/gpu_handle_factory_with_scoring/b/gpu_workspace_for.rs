@@ -1,7 +1,7 @@
+use crate::a::arena_kind::ArenaKind::Workspace;
 use crate::c::access_region::AccessRegion;
 use crate::a::addr::Addr;
 use crate::g::allocator_set::AllocatorSet;
-use crate::a::arena_kind::ArenaKind;
 use crate::a::device_block::DeviceBlock;
 use crate::a::generation::Generation;
 use crate::f::gpu_backend_backend::GpuBackendBackend;
@@ -29,12 +29,12 @@ pub(crate) fn gpu_workspace_for(sub: &GpuSubengine) -> Result<GpuWorkspace, Stri
     let reserved = sub.vram().reserved().map_err(|e| format!("{e:?}"))?;
     let region = reserved
         .regions
-        .get(&ArenaKind::Workspace)
+        .get(&Workspace)
         .cloned()
         .filter(|region| region.len() > 0)
         .ok_or_else(|| "the workspace arena is empty".to_string())?;
     let origin = RegionHandle {
-        arena: ArenaKind::Workspace,
+        arena: Workspace,
         offset: 0,
         len: 0,
         generation: Generation(0),

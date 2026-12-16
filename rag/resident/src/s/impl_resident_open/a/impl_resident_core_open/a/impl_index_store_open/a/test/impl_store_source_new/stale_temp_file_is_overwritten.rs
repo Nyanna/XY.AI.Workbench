@@ -1,3 +1,4 @@
+use std::fs::write;
 use crate::f::index_saver::IndexSaver;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::mock_source::MockSource;
 use crate::h::impl_index_store_save::a::save_error::SaveError;
@@ -9,13 +10,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::snapshot_fn::snapshot;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::tmp_of::tmp_of;
 use std::clone::Clone;
-use std::fs;
 use std::option::Option::Some;
 
 #[test]
 fn stale_temp_file_is_overwritten() {
     let dir = TempDirIndex::new("stale");
-    fs::write(tmp_of(&dir), vec![0xAB; 100_000]).unwrap();
+    write(tmp_of(&dir), vec![0xAB; 100_000]).unwrap();
     let snap = snapshot([1, 2, 3], 1);
     let source = MockSource::with(Some(snap.clone()));
     let saver = saver(&dir, source, 8);

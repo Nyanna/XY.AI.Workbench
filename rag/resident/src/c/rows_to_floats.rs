@@ -1,3 +1,4 @@
+use crate::b::resident_task_error::ResidentTaskError::Contract;
 use crate::b::resident_task_error::ResidentTaskError;
 use std::convert::Into;
 use std::iter::Iterator;
@@ -15,11 +16,11 @@ pub(crate) fn rows_to_floats(rows: &[Vec<f32>]) -> Result<(Vec<f32>, usize), Res
     };
     let dim = first.len();
     if dim == 0 {
-        return Err(ResidentTaskError::Contract("row dimension is zero".into()));
+        return Err(Contract("row dimension is zero".into()));
     }
     if let Some(row) = rows.iter().position(|r| r.len() != dim) {
         return Err(
-            ResidentTaskError::Contract(
+            Contract(
                 format!("row {row} has {} values, expected {dim}", rows[row].len()),
             ),
         );

@@ -1,3 +1,7 @@
+use crate::a::embedding_mode::EmbeddingMode::Passage;
+use crate::c::task_result::TaskResult::Embeddings;
+use std::fs::create_dir;
+use std::fs::write;
 use crate::a::chunk_chunk::ChunkChunk;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::b::chunker::Chunker;
@@ -5,7 +9,6 @@ use crate::a::chunking_config::ChunkingConfig;
 use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
-use crate::a::embedding_mode::EmbeddingMode;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::r::impl_resident_index_tree::a::index_report::IndexReport;
@@ -22,7 +25,6 @@ use crate::a::resident_error::ResidentError;
 use crate::a::shared_bytes::SharedBytes;
 use crate::a::stamp::Stamp;
 use crate::a::tokenizer_file_name::TOKENIZER_FILE_NAME;
-use crate::c::task_result::TaskResult;
 use crate::s::impl_resident_open::impl_resident_open::tests::temp_ingest::TempIngest;
 use crate::b::decode_vector::decode_vector;
 use crate::r::impl_resident_index_tree::c::impl_ingest_batches_push::a::entry_id_for::entry_id_for;
@@ -30,7 +32,6 @@ use crate::e::resident_descriptor::resident_descriptor;
 use std::borrow::ToOwned;
 use std::clone::Clone;
 use std::cmp::PartialEq;
-use std::fs;
 use std::iter::Iterator;
 use std::ops::Fn;
 use std::ops::Sub;
@@ -42,10 +43,10 @@ use tokenizers::Tokenizer;
 fn distinct_chunks_from_one_file_keep_their_vector_and_metadata() {
     let tmp = TempIngest::new();
     let root = tmp.0.join("sources");
-    fs::create_dir(&root).unwrap();
+    create_dir(&root).unwrap();
     let lines = ["blue green red.\n", "cat dog mouse.\n"];
     let text = lines.concat();
-    fs::write(root.join("a.txt"), &text).unwrap();
+    write(root.join("a.txt"), &text).unwrap();
     let mut cfg = tmp.config();
     let descriptor = resident_descriptor(&cfg.model_dir).unwrap();
     let mut tokenizer = Tokenizer::from_file(cfg.model_dir.join(TOKENIZER_FILE_NAME))
@@ -83,9 +84,9 @@ fn distinct_chunks_from_one_file_keep_their_vector_and_metadata() {
         .iter()
         .map(|chunk| {
             let text = &text[chunk.byte_range.clone()];
-            let TaskResult::Embeddings(mut rows) = resident
+            let Embeddings(mut rows) = resident
                 .core
-                .embed(vec![text.to_owned()], EmbeddingMode::Passage, None)
+                .embed(vec![text.to_owned()], Passage, None)
                 .unwrap() else {
                 panic!("expected a passage embedding");
             };

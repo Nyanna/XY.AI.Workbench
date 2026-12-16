@@ -1,3 +1,7 @@
+use crate::a::resident_error::ResidentError::Io;
+use std::fs::canonicalize;
+use std::fs::metadata as fs_metadata;
+use std::fs::read_dir;
 use crate::a::resident_error::ResidentError;
 use crate::a::source_file::SourceFile;
 use crate::a::tree_filter::TreeFilter;
@@ -7,7 +11,6 @@ use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::fs::File;
 use std::fs::ReadDir;
-use std::fs;
 use std::io::Read;
 use std::iter::Iterator;
 use std::ops::FnMut;
@@ -36,7 +39,7 @@ impl<F: FnMut(SourceFile, String) -> Result<(), ResidentError>> TreeWalker<'_, F
                 Err(source) => {
                     match root {
                         Some(path) => {
-                            return Err(ResidentError::Io {
+                            return Err(Io {
                                 path: path.to_path_buf(),
                                 source,
                             });
@@ -59,7 +62,7 @@ impl<F: FnMut(SourceFile, String) -> Result<(), ResidentError>> TreeWalker<'_, F
                 if !self.filter.follow_symlinks {
                     continue;
                 }
-                let Ok(meta) = fs::metadata(&abs) else {
+                let Ok(meta) = fs_metadata(&abs) else {
                     self.skipped += 1;
                     continue;
                 };
@@ -74,7 +77,7 @@ impl<F: FnMut(SourceFile, String) -> Result<(), ResidentError>> TreeWalker<'_, F
                     continue;
                 }
                 if self.filter.follow_symlinks {
-                    match fs::canonicalize(&abs) {
+                    match canonicalize(&abs) {
                         Ok(canonical) if !self.visited.insert(canonical.clone()) => {
                             continue;
                         }
@@ -85,7 +88,7 @@ impl<F: FnMut(SourceFile, String) -> Result<(), ResidentError>> TreeWalker<'_, F
                         }
                     }
                 }
-                match fs::read_dir(&abs) {
+                match read_dir(&abs) {
                     Ok(entries) => self.directory(entries, &rel, None)?,
                     Err(_) => self.skipped += 1,
                 }

@@ -1,5 +1,6 @@
+use crate::a::operation_kind::OperationKind::Pooling;
+use crate::a::operation_kind::OperationKind::TopK;
 use crate::g::operation_descriptor::OperationDescriptor;
-use crate::a::operation_kind::OperationKind;
 use crate::f::operation_params::OperationParams;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::reqs::reqs;
@@ -8,9 +9,9 @@ use std::collections::HashSet;
 
 #[test]
 fn descriptor_is_key() {
-    let a = OperationDescriptor::new(OperationKind::TopK, OperationParams::new(reqs()));
-    let b = OperationDescriptor::new(OperationKind::TopK, OperationParams::new(reqs()));
-    let c = OperationDescriptor::new(OperationKind::Pooling, OperationParams::new(reqs()));
+    let a = OperationDescriptor::new(TopK, OperationParams::new(reqs()));
+    let b = OperationDescriptor::new(TopK, OperationParams::new(reqs()));
+    let c = OperationDescriptor::new(Pooling, OperationParams::new(reqs()));
     assert_eq!(a, b);
     assert_ne!(a, c);
     let mut set = HashSet::new();

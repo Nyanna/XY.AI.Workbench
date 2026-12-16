@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::e::bookkeeping::Bookkeeping;
@@ -14,7 +15,7 @@ fn poisoned_lock_is_recoveredAllocator() {
     let (_bk, a, _b) = setupAllocator();
     let a = Arc::new(a);
     let a2 = Arc::clone(&a);
-    let _ = std::thread::spawn(move || {
+    let _ = spawn(move || {
             let _g = a2.pending.lock().unwrap();
             panic!("poison");
         })

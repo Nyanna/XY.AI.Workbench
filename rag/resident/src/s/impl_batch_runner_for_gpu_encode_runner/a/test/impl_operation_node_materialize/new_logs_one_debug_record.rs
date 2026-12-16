@@ -1,9 +1,12 @@
+use crate::a::operation_kind::OperationKind::Pooling;
+use crate::a::resource_kind::ResourceKind::Scorer;
+use log::LevelFilter::Debug;
+use log::set_logger;
+use log::set_max_level;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::capture_logger::CaptureLogger;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::logger::LOGGER;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::node_operation::NodeOperation;
-use crate::a::operation_kind::OperationKind;
 use crate::g::operation_node::OperationNode;
-use crate::a::resource_kind::ResourceKind;
 use crate::f::task::Task;
 use crate::a::task_id::TaskId;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::test_op_operation::TestOpOperation;
@@ -14,13 +17,13 @@ use std::vec::Vec;
 
 #[test]
 fn new_logs_one_debug_record() {
-    if log::set_logger(&LOGGER).is_err() {
+    if set_logger(&LOGGER).is_err() {
         return;
     }
-    log::set_max_level(log::LevelFilter::Debug);
+    set_max_level(Debug);
     let _node: NodeOperation = OperationNode::new(
         TaskId(987_654_321),
-        TestOpOperation::with_kinds(OperationKind::Pooling, ResourceKind::Scorer),
+        TestOpOperation::with_kinds(Pooling, Scorer),
         0,
         true,
         new_taskOperation(),

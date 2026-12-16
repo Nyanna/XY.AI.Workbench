@@ -1,7 +1,7 @@
-use crate::a::device_handle::DeviceHandle;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::CopyH2D;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
-use crate::a::lane_kind::LaneKind;
 use crate::i::manifest::Manifest;
 use crate::j::manifest_store::ManifestStore;
 use crate::c::segment_spec::SegmentSpec;
@@ -15,7 +15,7 @@ use std::vec::Vec;
 #[test]
 fn stage_copy_record_error_stages_nothing() {
     let s = storeManifest();
-    let cfg = LaneConfig::preset(LaneKind::CopyH2D, DeviceHandle::Cpu);
+    let cfg = LaneConfig::preset(CopyH2D, Cpu);
     let mut lane = Lane::new(cfg, None);
     let err = s.stage_copy(&mut lane, |_| Ok(()), next_of(&s, Vec::new())).unwrap_err();
     assert!(! err.cause.is_empty());

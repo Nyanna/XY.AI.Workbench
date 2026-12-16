@@ -1,5 +1,10 @@
+use crate::a::code_kind::CodeKind::Ptx;
+use crate::a::load_failure::LoadFailure::MissingSymbol;
+use crate::a::load_failure::LoadFailure::Other;
+use crate::a::load_failure::LoadFailure::PtxRejected;
+use cudarc::driver::result::module::get_function;
+use cudarc::driver::result::module::load_data;
 use crate::b::code_image::CodeImage;
-use crate::a::code_kind::CodeKind;
 use crate::a::compute_capability::ComputeCapability;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::driver_function_gpu::DriverFunctionGpu;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::driver_loader_gpu::DriverLoaderGpu;
@@ -8,10 +13,8 @@ use crate::a::load_failure::LoadFailure;
 use crate::c::module_loader::ModuleLoader;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::module_owner_gpu::ModuleOwnerGpu;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::text_gpu_kernel::textGpuKernel;
-use cudarc::driver::result as drv;
 use cudarc::driver::result;
 use cudarc::driver::sys::cudaError_enum as CUresult;
-use cudarc::driver::sys;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::ffi::CString;
@@ -32,15 +35,15 @@ impl ModuleLoader for DriverLoaderGpu {
             image: &CodeImage,
             symbol: &str,
         ) -> Result<Arc<dyn KernelFunction>, LoadFailure> {
-            self.ctx.bind_to_thread().map_err(|e| LoadFailure::Other(textGpuKernel(e)))?;
+            self.ctx.bind_to_thread().map_err(|e| Other(textGpuKernel(e)))?;
             let mut data = image.bytes.clone();
             data.push(0);
-            let raw = unsafe { drv::module::load_data(data.as_ptr().cast()) }
+            let raw = unsafe { load_data(data.as_ptr().cast()) }
                 .map_err(|e| {
-                    if image.kind == CodeKind::Ptx {
-                        LoadFailure::PtxRejected(textGpuKernel(e))
+                    if image.kind == Ptx {
+                        PtxRejected(textGpuKernel(e))
                     } else {
-                        LoadFailure::Other(textGpuKernel(e))
+                        Other(textGpuKernel(e))
                     }
                 })?;
             let module = Arc::new(ModuleOwnerGpu {
@@ -48,13 +51,13 @@ impl ModuleLoader for DriverLoaderGpu {
                 raw,
             });
             let name = CString::new(symbol)
-                .map_err(|e| LoadFailure::Other(e.to_string()))?;
-            let func = unsafe { drv::module::get_function(raw, name) }
+                .map_err(|e| Other(e.to_string()))?;
+            let func = unsafe { get_function(raw, name) }
                 .map_err(|e| {
-                    if e.0 == sys::CUresult::CUDA_ERROR_NOT_FOUND {
-                        LoadFailure::MissingSymbol(symbol.to_string())
+                    if e.0 == CUresult::CUDA_ERROR_NOT_FOUND {
+                        MissingSymbol(symbol.to_string())
                     } else {
-                        LoadFailure::Other(textGpuKernel(e))
+                        Other(textGpuKernel(e))
                     }
                 })?;
             Ok(

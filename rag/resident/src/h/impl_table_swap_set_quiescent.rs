@@ -1,3 +1,4 @@
+use crate::c::table_swap_error::TableSwapError::UnknownReader;
 use crate::a::reader_id::ReaderId;
 use crate::b::reader_state::ReaderState;
 use crate::g::table_swap::TableSwap;
@@ -16,6 +17,6 @@ impl TableSwap {
             .readers
             .get_mut(&id)
             .map(|reader| reader.quiescent = quiescent)
-            .ok_or(TableSwapError::UnknownReader(id))
+            .ok_or(UnknownReader(id))
     }
 }

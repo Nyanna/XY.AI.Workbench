@@ -1,9 +1,10 @@
+use crate::d::scope::Scope::All;
+use std::thread::spawn;
 use crate::a::ensure_summary::EnsureSummary;
 use crate::a::index_id::IndexId;
 use crate::r::gpu_handle_factory_with_scoring::a::impl_index_manager_new::impl_index_manager_new::tests::mock_factory::MockFactory;
 use crate::h::residency_controller::ResidencyController;
 use crate::b::residency_error_residency::ResidencyErrorResidency;
-use crate::d::scope::Scope;
 use crate::r::gpu_handle_factory_with_scoring::a::impl_index_manager_new::impl_index_manager_new::tests::id_residency::idResidency;
 use crate::r::gpu_handle_factory_with_scoring::a::impl_index_manager_new::impl_index_manager_new::tests::registered::registered;
 use std::clone::Clone;
@@ -11,7 +12,6 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -21,7 +21,7 @@ fn concurrent_ensure_creates_one_backend() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let c = Arc::clone(&controller);
-            thread::spawn(move || c.ensure(&idResidency("a"), &Scope::All).unwrap().loaded)
+            spawn(move || c.ensure(&idResidency("a"), &All).unwrap().loaded)
         })
         .collect();
     let loaded: u64 = handles.into_iter().map(|h| h.join().unwrap()).sum();

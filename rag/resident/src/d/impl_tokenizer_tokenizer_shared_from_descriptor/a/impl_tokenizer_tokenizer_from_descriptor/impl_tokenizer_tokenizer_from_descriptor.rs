@@ -1,3 +1,4 @@
+use crate::a::tokenizer_error::TokenizerError::InvalidConfig;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::tokenizer_file_name::TOKENIZER_FILE_NAME;
 use crate::a::tokenizer_error::TokenizerError;
@@ -15,7 +16,7 @@ impl TokenizerTokenizer {
         descriptor: &ModelDescriptor,
     ) -> Result<TokenizerTokenizer, TokenizerError> {
         if descriptor.max_seq_len == 0 {
-            return Err(TokenizerError::InvalidConfig {
+            return Err(InvalidConfig {
                 reason: "max_seq_len must be greater than zero".to_string(),
             });
         }

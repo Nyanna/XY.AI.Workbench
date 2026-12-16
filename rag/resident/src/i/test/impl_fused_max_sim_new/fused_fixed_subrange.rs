@@ -1,9 +1,9 @@
+use crate::a::launch_outcome::LaunchOutcome::Hits;
 use crate::e::batch_spec::BatchSpec;
 use crate::i::impl_fused_max_sim_new::tests::exec::Exec;
 use crate::i::impl_fused_max_sim_new::tests::fixture_max::FixtureMax;
 use crate::h::fused_max_sim::FusedMaxSim;
 use crate::a::hit_topk::HitTopk;
-use crate::a::launch_outcome::LaunchOutcome;
 use crate::c::max_sim_error::MaxSimError;
 use crate::g::max_sim_op::MaxSimOp;
 use crate::i::impl_fused_max_sim_new::tests::mock_io::MockIo;
@@ -29,7 +29,7 @@ fn fused_fixed_subrange() {
     let qs: Vec<&[f32]> = vec![& q0, & q1];
     let io = MockIo::new(flat(&f.score_matrix(1..4, &qs)));
     let params = Some(regionMax(5, 8));
-    let (op, specs) = fused(Ok(LaunchOutcome::Hits { hits: 0 }), &io, params);
+    let (op, specs) = fused(Ok(Hits { hits: 0 }), &io, params);
     let got = op.top_k(&f.req(f.fixed(48), 1..4, &qs, 2)).unwrap();
     assert_hits(&got, &f.expected(1..4, &qs, 2));
     let specs = specs.lock().unwrap();

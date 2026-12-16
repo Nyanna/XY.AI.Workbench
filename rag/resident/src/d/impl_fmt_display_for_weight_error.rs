@@ -1,3 +1,14 @@
+use crate::c::weight_error::WeightError::Access;
+use crate::c::weight_error::WeightError::ArenaKindMismatch;
+use crate::c::weight_error::WeightError::CapacityExceeded;
+use crate::c::weight_error::WeightError::Dtype;
+use crate::c::weight_error::WeightError::InvalidFormat;
+use crate::c::weight_error::WeightError::Io;
+use crate::c::weight_error::WeightError::NotFound;
+use crate::c::weight_error::WeightError::TensorRef;
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::fmt::Result;
 use crate::a::access_error::AccessError;
 use crate::a::arena_kind::ArenaKind;
 use crate::a::layout_error::LayoutError;
@@ -5,21 +16,21 @@ use crate::b::tensor_ref_error::TensorRefError;
 use crate::c::weight_error::WeightError;
 use std::fmt;
 
-impl fmt::Display for WeightError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for WeightError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         match self {
-            WeightError::Io { path, reason } => {
+            Io { path, reason } => {
                 write!(f, "weight file I/O error at {}: {}", path.display(), reason)
             }
-            WeightError::InvalidFormat { path, reason } => {
+            InvalidFormat { path, reason } => {
                 write!(f, "invalid safetensors file {}: {}", path.display(), reason)
             }
-            WeightError::Dtype(e) => write!(f, "unsupported weight dtype: {e:?}"),
-            WeightError::NotFound { name } => write!(f, "tensor not found: {name}"),
-            WeightError::ArenaKindMismatch { got } => {
+            Dtype(e) => write!(f, "unsupported weight dtype: {e:?}"),
+            NotFound { name } => write!(f, "tensor not found: {name}"),
+            ArenaKindMismatch { got } => {
                 write!(f, "arena kind mismatch: expected Weights, got {got:?}")
             }
-            WeightError::CapacityExceeded {
+            CapacityExceeded {
                 required_end,
                 arena_capacity,
                 region_len,
@@ -29,8 +40,8 @@ impl fmt::Display for WeightError {
                     "weights do not fit: required end {required_end}, arena capacity {arena_capacity}, region length {region_len}"
                 )
             }
-            WeightError::Access(e) => write!(f, "region access failed: {e}"),
-            WeightError::TensorRef(e) => write!(f, "tensor reference failed: {e}"),
+            Access(e) => write!(f, "region access failed: {e}"),
+            TensorRef(e) => write!(f, "tensor reference failed: {e}"),
         }
     }
 }

@@ -1,5 +1,5 @@
+use crate::a::lane_kind::LaneKind::Query;
 use crate::a::d_type_d::DTypeD;
-use crate::a::lane_kind::LaneKind;
 use crate::c::launch_key::LaunchKey;
 use crate::b::region_handle::RegionHandle;
 use crate::a::shape_class::ShapeClass;
@@ -14,7 +14,7 @@ fn key_uses_shape_class_of_extent() {
         &[],
         DTypeD::F32,
         Variant::default(),
-        LaneKind::Query,
+        Query,
     );
     let b = LaunchKey::new(
         "op",
@@ -22,7 +22,7 @@ fn key_uses_shape_class_of_extent() {
         &[],
         DTypeD::F32,
         Variant::default(),
-        LaneKind::Query,
+        Query,
     );
     let c = LaunchKey::new(
         "op",
@@ -30,7 +30,7 @@ fn key_uses_shape_class_of_extent() {
         &[],
         DTypeD::F32,
         Variant::default(),
-        LaneKind::Query,
+        Query,
     );
     assert_eq!(a, b);
     assert_ne!(b, c);

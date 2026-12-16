@@ -1,3 +1,4 @@
+use crate::a::tier_eviction::TierEviction::Vram;
 use crate::g::address_map::AddressMap;
 use crate::f::allocator::Allocator;
 use crate::a::entry_id::EntryId;
@@ -18,7 +19,6 @@ use crate::j::impl_segment_arena_stats::a::segment_stats::SegmentStats;
 use crate::c::segment_table::SegmentTable;
 use crate::b::slot_ref::SlotRef;
 use crate::g::table_swap::TableSwap;
-use crate::a::tier_eviction::TierEviction;
 use std::ops::Add;
 use std::time::Duration;
 use std::time::Instant;
@@ -30,7 +30,7 @@ fn idle_segments_are_evicted_and_cleaned_up() {
     f.services
         .eviction()
         .set_policy(
-            TierEviction::Vram,
+            Vram,
             EvictionPolicy { high: 0.9, low: 0.75, idle: Duration::from_secs(1) },
         );
     let quiet = f.manager.evict_step(Instant::now());

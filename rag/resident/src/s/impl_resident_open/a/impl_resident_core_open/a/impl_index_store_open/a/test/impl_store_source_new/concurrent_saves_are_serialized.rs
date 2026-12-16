@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::f::index_saver::IndexSaver;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::mock_source::MockSource;
 use crate::h::impl_index_store_save::a::save_error::SaveError;
@@ -29,7 +30,7 @@ fn concurrent_saves_are_serialized() {
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let saver = saver.clone();
-            std::thread::spawn(move || saver.save().unwrap())
+            spawn(move || saver.save().unwrap())
         })
         .collect();
     let outcomes: Vec<SaveOutcome> = handles

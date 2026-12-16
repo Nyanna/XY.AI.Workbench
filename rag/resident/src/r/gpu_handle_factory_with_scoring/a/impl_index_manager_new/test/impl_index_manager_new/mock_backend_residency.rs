@@ -1,3 +1,5 @@
+use std::sync::mpsc::Receiver;
+use std::sync::mpsc::Sender;
 use crate::a::reconcile_summary::ReconcileSummary;
 use std::collections::HashSet;
 use std::default::Default;
@@ -7,7 +9,6 @@ use std::string::String;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::AtomicUsize;
-use std::sync::mpsc;
 
 #[derive(Default)]
 pub(crate) struct MockBackendResidency {
@@ -22,5 +23,5 @@ pub(crate) struct MockBackendResidency {
     pub(crate) fail_shutdown: AtomicBool,
     pub(crate) panic_in_ensure: AtomicBool,
     pub(crate) reconcile_result: Mutex<Option<Result<Option<ReconcileSummary>, String>>>,
-    pub(crate) block: Mutex<Option<(mpsc::Sender<()>, mpsc::Receiver<()>)>>,
+    pub(crate) block: Mutex<Option<(Sender<()>, Receiver<()>)>>,
 }

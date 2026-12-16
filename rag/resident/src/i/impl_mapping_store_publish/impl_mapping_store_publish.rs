@@ -1,3 +1,4 @@
+use crate::b::map_error::MapError::StaleMapping;
 use crate::g::address_map::AddressMap;
 use crate::a::epoch::Epoch;
 use crate::b::map_error::MapError;
@@ -19,7 +20,7 @@ impl MappingStore {
             *guard = map;
             Ok(epoch)
         } else {
-            Err(MapError::StaleMapping {
+            Err(StaleMapping {
                 base: map.epoch().saturating_sub(1),
                 published,
             })

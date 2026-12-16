@@ -1,3 +1,5 @@
+use serde_json::Value;
+use std::fs::write;
 use crate::a::d_type_d::DTypeD;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::impl_transformer_model_encode::tests::fixture_transformer::FixtureTransformer;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::impl_transformer_model_encode::tests::hidden_transformer::HIDDENTransformer;
@@ -12,10 +14,10 @@ use std::string::ToString;
 pub(crate) fn fixture_withTransformer(
     prefix: &str,
     omit: Option<&str>,
-    config: &serde_json::Value,
+    config: &Value,
 ) -> FixtureTransformer {
     let dir = TestDirTransformer::new();
-    std::fs::write(dir.0.join("config.json"), config.to_string()).unwrap();
+    write(dir.0.join("config.json"), config.to_string()).unwrap();
     write_safetensorsTransformer(&dir.0.join("model.safetensors"), &weightsTransformer(prefix, omit));
     let mut desc = ModelDescriptor::e5_small_default(&dir.0, DTypeD::F32);
     desc.dimension = HIDDENTransformer;

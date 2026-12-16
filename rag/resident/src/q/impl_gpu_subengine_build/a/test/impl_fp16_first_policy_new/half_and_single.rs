@@ -6,5 +6,5 @@ use crate::c::fp32_fn::fp32;
 use crate::c::operands::operands;
 
 pub(crate) fn half_and_single() -> CapabilitySet {
-    capsPolicy(&[(crate::c::operands::operands(), crate::c::fp32_fn::fp32()), (crate::c::operands::operands(), crate::c::fp16::fp16())])
+    capsPolicy(&[(operands(), fp32()), (operands(), fp16())])
 }

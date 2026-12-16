@@ -1,9 +1,9 @@
+use crate::a::resource_kind::ResourceKind::Encoder;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::fixture_subengine_struct::FixtureSubengine;
 use crate::g::iteration_outcome::IterationOutcome;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::d::load_ticket::LoadTicket;
 use crate::d::queue::Queue;
-use crate::a::resource_kind::ResourceKind;
 use crate::d::impl_ticket_wait::a::state_queue::StateQueue;
 use crate::g::subengine_loop::SubengineLoop;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::test_handle::TestHandle;
@@ -18,7 +18,7 @@ use std::time::Instant;
 fn failed_load_leads_to_backoff_skip() {
     let f = buildSubengine(100, true, false, allow_flag());
     let now = Instant::now();
-    let ticket = f.own.push(metaSubengine(ResourceKind::Encoder), 1);
+    let ticket = f.own.push(metaSubengine(Encoder), 1);
     assert_eq!(f.engine.run_iteration(now).inits_started, 1);
     let started = f.tickets.lock().pop().unwrap();
     assert!(started.run(now).is_err());

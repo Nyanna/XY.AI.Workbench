@@ -1,10 +1,12 @@
+use crate::a::tier_eviction::TierEviction::Ram;
+use crate::a::tier_eviction::TierEviction::Vram;
 use crate::a::tier_eviction::TierEviction;
 
 impl TierEviction {
     pub(crate) fn index(self) -> usize {
         match self {
-            TierEviction::Vram => 0,
-            TierEviction::Ram => 1,
+            Vram => 0,
+            Ram => 1,
         }
     }
 }

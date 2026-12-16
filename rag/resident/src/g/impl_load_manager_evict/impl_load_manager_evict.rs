@@ -16,10 +16,10 @@ impl LoadManager {
         let mut st = self.lock();
         while freed < bytes {
             if let Some((segment, b)) = st.segments.pop_oldest() {
-                log::debug!("segment evicted: segment={} bytes={}", segment, b);
+                debug!("segment evicted: segment={} bytes={}", segment, b);
                 freed = freed.saturating_add(b);
             } else if let Some((node, b)) = st.summaries.pop_oldest() {
-                log::debug!("summary evicted: node={} bytes={}", node.0, b);
+                debug!("summary evicted: node={} bytes={}", node.0, b);
                 freed = freed.saturating_add(b);
             } else {
                 break;

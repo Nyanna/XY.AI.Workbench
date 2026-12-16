@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::b::batch_meta::BatchMeta;
 use crate::b::batch_payload::BatchPayload;
 use crate::h::gpu_lane_resource::GpuLaneResource;
@@ -6,7 +7,6 @@ use crate::f::lane_slot::LaneSlot;
 use std::iter::Iterator;
 use std::marker::Send;
 use std::marker::Sync;
-use std::sync::atomic::Ordering;
 
 impl<M, P> GpuLaneResource<M, P>
 where
@@ -14,6 +14,6 @@ where
     M: BatchMeta + HasResourceRequirements + Send + Sync + 'static, {
     /// Lanes with neither a running nor a pending job.
     pub(crate) fn idle_lanes(&self) -> usize {
-        self.slots.iter().filter(|s| !s.busy.load(Ordering::SeqCst)).count()
+        self.slots.iter().filter(|s| !s.busy.load(SeqCst)).count()
     }
 }

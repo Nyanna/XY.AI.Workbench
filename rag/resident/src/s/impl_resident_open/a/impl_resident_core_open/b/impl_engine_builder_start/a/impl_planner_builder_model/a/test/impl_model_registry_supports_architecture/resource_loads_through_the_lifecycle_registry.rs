@@ -1,11 +1,13 @@
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::e::init_request::InitRequest::Ready;
+use crate::e::init_request::InitRequest::Started;
 use crate::e::encoder_resource::EncoderResource;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::fixture_model::FixtureModel;
-use crate::e::init_request::InitRequest;
 use crate::d::lease_resource::LeaseResource;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::d::load_ticket::LoadTicket;
 use crate::d::loaded_encoder::LoadedEncoder;
-use crate::a::memory_class::MemoryClass;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::e::model_registry::ModelRegistry;
 use crate::d::resource_registry::ResourceRegistry;
@@ -13,7 +15,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::fixture_model_fn::fixtureModel;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::lifecycle_model::lifecycleModel;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::registry_with_custom::registry_with_custom;
-use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::clone::Clone;
 use std::convert::AsRef;
 use std::option::Option::None;
@@ -27,19 +28,19 @@ fn resource_loads_through_the_lifecycle_registry() {
     let (registry, calls) = registry_with_custom(&fx, None);
     let desc = Arc::new(custom_descriptor(&fx));
     let resource = Arc::new(registry)
-        .encoder_resource(Arc::clone(&desc), DeviceClass::Cpu);
+        .encoder_resource(Arc::clone(&desc), Cpu);
     let lifecycle = lifecycleModel();
-    lifecycle.register(resource.key.clone(), MemoryClass::Ram, resource.loader).unwrap();
+    lifecycle.register(resource.key.clone(), Ram, resource.loader).unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     let now = Instant::now();
     match lifecycle.request_init(&resource.key, 1, now) {
-        InitRequest::Started(ticket) => ticket.run(now).unwrap(),
+        Started(ticket) => ticket.run(now).unwrap(),
         _ => panic!("expected a load ticket"),
     }
     match lifecycle.request_init(&resource.key, 2, now) {
-        InitRequest::Ready(lease) => {
+        Ready(lease) => {
             assert_eq!(lease.handle().descriptor(), desc.as_ref());
-            assert_eq!(lease.handle().device_class(), DeviceClass::Cpu);
+            assert_eq!(lease.handle().device_class(), Cpu);
         }
         _ => panic!("expected a ready resource"),
     }

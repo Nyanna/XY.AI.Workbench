@@ -1,7 +1,8 @@
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Scorer;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::fixture_subengine_struct::FixtureSubengine;
 use crate::g::iteration_outcome::IterationOutcome;
 use crate::d::queue::Queue;
-use crate::a::resource_kind::ResourceKind;
 use crate::d::impl_ticket_wait::a::state_queue::StateQueue;
 use crate::g::subengine_loop::SubengineLoop;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::test_handle::TestHandle;
@@ -19,11 +20,11 @@ fn skipped_entry_does_not_block_later_entries() {
     let f = buildSubengine(100, false, false, allow_flag());
     let now = Instant::now();
     warm(&f, now);
-    let mut blocked = metaSubengine(ResourceKind::Encoder);
+    let mut blocked = metaSubengine(Encoder);
     blocked.allowed = false;
     let skipped = f.own.push(blocked, 1);
-    f.own.push(metaSubengine(ResourceKind::Encoder), 2);
-    f.own.push(metaSubengine(ResourceKind::Scorer), 3);
+    f.own.push(metaSubengine(Encoder), 2);
+    f.own.push(metaSubengine(Scorer), 3);
     assert_eq!(f.engine.run_iteration(now).claimed, 1);
     assert_eq!(f.engine.run_iteration(now).claimed, 1);
     assert_eq!(f.engine.run_iteration(now).claimed, 0);

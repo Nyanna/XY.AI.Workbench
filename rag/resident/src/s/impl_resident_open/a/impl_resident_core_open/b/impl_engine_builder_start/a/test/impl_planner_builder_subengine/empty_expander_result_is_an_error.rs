@@ -1,3 +1,4 @@
+use crate::a::task_kind_tag::TaskKindTag::Embedding;
 use crate::b::batch_info::BatchInfo;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::chain_builder::ChainBuilder;
 use crate::g::chain_input::ChainInput;
@@ -14,7 +15,6 @@ use crate::a::planner_config_error::PlannerConfigError;
 use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::f::task::Task;
-use crate::a::task_kind_tag::TaskKindTag;
 use crate::g::task_planner::TaskPlanner;
 use crate::g::task_spec::TaskSpec;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::builder::builder;
@@ -31,7 +31,7 @@ fn empty_expander_result_is_an_error() {
     let log = new_logPlanner();
     let values = ChainBuilder::new(None);
     let planner = builder(&trioPlanner(&log), &values)
-        .expander(E5_SMALL_MODEL_ID, TaskKindTag::Embedding, Arc::new(EmptyExpander))
+        .expander(E5_SMALL_MODEL_ID, Embedding, Arc::new(EmptyExpander))
         .build();
     planner.start().unwrap();
     assert_eq!(

@@ -1,3 +1,4 @@
+use crate::c::int8::int8 as int8_int8;
 use crate::b::axis_capability::AxisCapability;
 use crate::c::combination::Combination;
 use crate::c::combination_error::CombinationError;
@@ -18,19 +19,19 @@ use std::result::Result::Ok;
 fn precision_resolution() {
     let with = |axis: AxisCapability, value: ValueCapability| comboGpu("2").with(axis, value).unwrap();
     assert_eq!(gpu_dtype(& comboGpu("2")), Ok(DTypeD::F32));
-    assert_eq!(gpu_dtype(& with(crate::c::scoring_fn::scoring(), crate::c::fp16::fp16())), Ok(DTypeD::F16));
-    assert_eq!(gpu_dtype(& with(crate::c::operands::operands(), crate::c::fp16::fp16())), Ok(DTypeD::F16));
-    assert_eq!(gpu_dtype(& with(crate::c::scoring_fn::scoring(), crate::c::fp32_fn::fp32())), Ok(DTypeD::F32));
-    let both_same = with(crate::c::scoring_fn::scoring(), crate::c::fp16::fp16())
-        .with(crate::c::operands::operands(), crate::c::fp16::fp16())
+    assert_eq!(gpu_dtype(& with(scoring(), fp16())), Ok(DTypeD::F16));
+    assert_eq!(gpu_dtype(& with(operands(), fp16())), Ok(DTypeD::F16));
+    assert_eq!(gpu_dtype(& with(scoring(), fp32())), Ok(DTypeD::F32));
+    let both_same = with(scoring(), fp16())
+        .with(operands(), fp16())
         .unwrap();
     assert_eq!(gpu_dtype(& both_same), Ok(DTypeD::F16));
-    let differ = with(crate::c::scoring_fn::scoring(), crate::c::fp16::fp16())
-        .with(crate::c::operands::operands(), crate::c::fp32_fn::fp32())
+    let differ = with(scoring(), fp16())
+        .with(operands(), fp32())
         .unwrap();
     assert!(gpu_dtype(& differ).unwrap_err().contains("disagree"));
-    let unsupported = with(crate::c::scoring_fn::scoring(), ValueCapability::new("bf16"));
+    let unsupported = with(scoring(), ValueCapability::new("bf16"));
     assert!(gpu_dtype(& unsupported).unwrap_err().contains("scoring"));
-    let int8 = with(crate::c::operands::operands(), crate::c::int8::int8());
+    let int8 = with(operands(), int8_int8());
     assert!(gpu_dtype(& int8).unwrap_err().contains("operands"));
 }

@@ -11,7 +11,7 @@ use std::sync::Arc;
 
 #[test]
 fn probe_scales_to_the_window() {
-    let m = measurer(1, StepClockCpu::new(1_000_000), Arc::new(crate::a::never_pending::NeverPending));
+    let m = measurer(1, StepClockCpu::new(1_000_000), Arc::new(NeverPending));
     let probe = m.time_probe(&comboCpu("4")).unwrap();
     assert_eq!(probe, TimeProbe::Time(1_000_000.0 * 10.0 / (10.0 * 4.0)));
 }

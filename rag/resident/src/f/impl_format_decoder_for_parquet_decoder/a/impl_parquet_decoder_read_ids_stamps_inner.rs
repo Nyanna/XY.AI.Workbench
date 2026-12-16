@@ -1,3 +1,4 @@
+use crate::c::decode_error::DecodeError::Data;
 use crate::a::col_change_stamp::COL_CHANGE_STAMP;
 use crate::a::col_entry_id::COL_ENTRY_ID;
 use crate::c::decode_error::DecodeError;
@@ -19,7 +20,7 @@ impl ParquetDecoder {
         let meta = load_metadata(bytes)?;
         let pairs = read_pairs(bytes, &meta, COL_ENTRY_ID, COL_CHANGE_STAMP)?;
         if pairs.len() as u64 != info.rows {
-            return Err(DecodeError::Data(format!(
+            return Err(Data(format!(
                 "file holds {} rows, expected {}",
                 pairs.len(),
                 info.rows

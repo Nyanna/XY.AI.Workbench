@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::a::ensure_summary::EnsureSummary;
 use crate::a::index_id::IndexId;
 use crate::r::gpu_handle_factory_with_scoring::a::impl_index_manager_new::impl_index_manager_new::tests::mock_factory::MockFactory;
@@ -8,12 +9,11 @@ use crate::r::gpu_handle_factory_with_scoring::a::impl_index_manager_new::impl_i
 use crate::r::gpu_handle_factory_with_scoring::a::impl_index_manager_new::impl_index_manager_new::tests::registered::registered;
 use std::result::Result::Err;
 use std::string::ToString;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn factory_failure_is_not_cached() {
     let (factory, controller) = registered(&["a"]);
-    factory.fail_remaining.store(1, Ordering::SeqCst);
+    factory.fail_remaining.store(1, SeqCst);
     assert_eq!(
         controller.ensure(& idResidency("a"), & Scope::All),
         Err(ResidencyErrorResidency::Backend("factory failed".to_string()))
@@ -21,5 +21,5 @@ fn factory_failure_is_not_cached() {
     assert!(! controller.is_active(& idResidency("a")));
     assert_eq!(controller.active_count(), 0);
     assert_eq!(controller.ensure(& idResidency("a"), & Scope::All).unwrap().loaded, 3);
-    assert_eq!(factory.create_calls.load(Ordering::SeqCst), 2);
+    assert_eq!(factory.create_calls.load(SeqCst), 2);
 }

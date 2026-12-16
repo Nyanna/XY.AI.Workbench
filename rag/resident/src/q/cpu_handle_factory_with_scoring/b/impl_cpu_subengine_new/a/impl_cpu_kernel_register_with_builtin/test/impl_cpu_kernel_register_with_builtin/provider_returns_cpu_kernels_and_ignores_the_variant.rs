@@ -1,6 +1,6 @@
+use crate::d::kernel_enum::Kernel::Cpu;
 use crate::d::cpu_kernel_register::CpuKernelRegister;
 use crate::a::d_type_d::DTypeD;
-use crate::d::kernel_enum::Kernel;
 use crate::a::kernel_error::KernelError;
 use crate::e::kernel_provider::KernelProvider;
 use crate::a::variant::Variant;
@@ -19,7 +19,7 @@ fn provider_returns_cpu_kernels_and_ignores_the_variant() {
     };
     let kernel = KernelProvider::request(&register, "score_dot", DTypeD::F32, variant)
         .unwrap();
-    let Kernel::Cpu(k) = kernel else { panic!("expected a cpu kernel") };
+    let Cpu(k) = kernel else { panic!("expected a cpu kernel") };
     assert_eq!(run_kernel(k.as_ref(), & [1.0, 2.0], & [3.0, 4.0], 2), vec![11.0]);
     assert!(
         matches!(KernelProvider::request(& register, "score_dot", DTypeD::F16, variant),

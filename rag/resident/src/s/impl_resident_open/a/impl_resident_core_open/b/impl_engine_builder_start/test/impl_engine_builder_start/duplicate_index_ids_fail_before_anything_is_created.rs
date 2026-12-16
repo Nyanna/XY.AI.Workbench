@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::counting_index::CountingIndex;
 use crate::o::engine::Engine;
 use crate::q::engine_builder::EngineBuilder;
@@ -16,7 +17,6 @@ use std::result::Result::Err;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn duplicate_index_ids_fail_before_anything_is_created() {
@@ -28,7 +28,7 @@ fn duplicate_index_ids_fail_before_anything_is_created() {
             .subengine_with(
                 "gpu",
                 Box::new(move |_| {
-                    counter.fetch_add(1, Ordering::SeqCst);
+                    counter.fetch_add(1, SeqCst);
                     Err("unused".to_string())
                 }),
             )
@@ -38,5 +38,5 @@ fn duplicate_index_ids_fail_before_anything_is_created() {
             .start(),
     );
     assert_eq!(e, EngineError::DuplicateIndex("a".to_string()));
-    assert_eq!(calls.load(Ordering::SeqCst), 0);
+    assert_eq!(calls.load(SeqCst), 0);
 }

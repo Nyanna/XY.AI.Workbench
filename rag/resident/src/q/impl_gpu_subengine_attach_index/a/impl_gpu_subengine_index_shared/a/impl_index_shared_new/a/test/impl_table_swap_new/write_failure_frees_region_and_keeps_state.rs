@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::f::allocator::Allocator;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::fake_sink::FakeSink;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::fixture_table::FixtureTable;
@@ -12,7 +13,6 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn write_failure_frees_region_and_keeps_state() {
@@ -21,7 +21,7 @@ fn write_failure_frees_region_and_keeps_state() {
     let available = f.alloc.available();
     let root = f.swap.root_value();
     f.journal.take();
-    f.sink.fail.store(true, Ordering::SeqCst);
+    f.sink.fail.store(true, SeqCst);
     let mut table = f.swap.next_table();
     table.add(segTable(5));
     assert_eq!(f.swap.publish(table), Err(TableSwapError::Write("boom".to_string())));
@@ -30,7 +30,7 @@ fn write_failure_frees_region_and_keeps_state() {
     assert_eq!(f.swap.published_epoch(), 1);
     assert_eq!(f.swap.retired_count(), 0);
     assert!(f.journal.take().is_empty());
-    f.sink.fail.store(false, Ordering::SeqCst);
+    f.sink.fail.store(false, SeqCst);
     let mut table = f.swap.next_table();
     table.add(segTable(5));
     assert_eq!(f.swap.publish(table), Ok(2));

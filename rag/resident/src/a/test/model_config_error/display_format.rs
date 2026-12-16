@@ -1,10 +1,10 @@
-use crate::a::model_config_error::ModelConfigError;
+use crate::a::model_config_error::ModelConfigError::Incompatible;
 use std::convert::Into;
 use std::string::ToString;
 
 #[test]
 fn display_format() {
-    let e = ModelConfigError::Incompatible {
+    let e = Incompatible {
         reason: "x".into(),
     };
     assert_eq!(e.to_string(), "inkompatible Modellkonfiguration: x");

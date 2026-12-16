@@ -1,7 +1,17 @@
+use crate::a::device_class::DeviceClass::Gpu;
+use crate::a::device_selection::DeviceSelection::GpuOnly;
+use crate::a::embedding_mode::EmbeddingMode::Passage;
+use crate::a::embedding_mode::EmbeddingMode::Query;
+use crate::c::task_result::TaskResult::Embeddings;
+use crate::r::impl_resident_stats::a::op_class::OpClass::Embedding;
+use crate::r::impl_resident_stats::a::op_class::OpClass::IndexWrite;
+use crate::r::impl_resident_stats::a::op_class::OpClass::L2Normalization;
+use crate::r::impl_resident_stats::a::op_class::OpClass::Pooling;
+use crate::r::impl_resident_stats::a::op_class::OpClass::Similarity;
+use crate::r::impl_resident_stats::a::op_class::OpClass::TopK;
+use std::fs::remove_dir_all;
 use crate::a::device_class::DeviceClass;
-use crate::a::device_selection::DeviceSelection;
 use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
-use crate::a::embedding_mode::EmbeddingMode;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
 use crate::b::index_write_request::IndexWriteRequest;
@@ -16,7 +26,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::default::Default;
-use std::fs;
 use std::iter::Iterator;
 use std::ops::Fn;
 use std::ops::Index;
@@ -27,13 +36,13 @@ use std::string::ToString;
 
 #[test]
 fn gpu_only_keeps_encoder_and_scorer_off_the_cpu() {
-    let config = core_config("core-gpu-only", DeviceSelection::GpuOnly);
+    let config = core_config("core-gpu-only", GpuOnly);
     let core = ResidentCore::open(&config).unwrap_or_else(|e| panic!("open failed: {e}"));
     let (passages, request, ids) = passage_write();
-    let written = core.embed(passages, EmbeddingMode::Passage, Some(request));
+    let written = core.embed(passages, Passage, Some(request));
     assert!(matches!(&written, Ok(TaskResult::EntryRefs(refs)) if *refs == ids), "{written:?}");
     let query = vec!["which programming language is built for memory safety?".to_string()];
-    let Ok(TaskResult::Embeddings(rows)) = core.embed(query, EmbeddingMode::Query, None) else {
+    let Ok(Embeddings(rows)) = core.embed(query, Query, None) else {
         panic!("the query embedding must succeed");
     };
     let hits = core.similarity(rows[0].clone(), "docs", 2, Precision::default()).unwrap();
@@ -46,22 +55,22 @@ fn gpu_only_keeps_encoder_and_scorer_off_the_cpu() {
             .map(|(_, _, n)| *n)
             .sum::<u64>()
     };
-    let gpu = DeviceClass::Gpu(0);
-    assert_eq!(count(gpu, OpClass::Embedding), 2, "{ops:?}");
-    assert_eq!(count(gpu, OpClass::Similarity), 1, "{ops:?}");
-    assert!(count(gpu, OpClass::IndexWrite) > 0, "{ops:?}");
+    let gpu = Gpu(0);
+    assert_eq!(count(gpu, Embedding), 2, "{ops:?}");
+    assert_eq!(count(gpu, Similarity), 1, "{ops:?}");
+    assert!(count(gpu, IndexWrite) > 0, "{ops:?}");
     assert!(count(DeviceClass::Cpu, OpClass::Tokenization) > 0, "{ops:?}");
     let off_cpu = [
-        OpClass::Embedding,
-        OpClass::Pooling,
-        OpClass::L2Normalization,
-        OpClass::Similarity,
-        OpClass::TopK,
-        OpClass::IndexWrite,
+        Embedding,
+        Pooling,
+        L2Normalization,
+        Similarity,
+        TopK,
+        IndexWrite,
     ];
     for class in off_cpu {
         assert_eq!(count(DeviceClass::Cpu, class), 0, "{class:?} ran on the CPU: {ops:?}");
     }
     assert!(core.shutdown().is_ok());
-    let _ = fs::remove_dir_all(&config.index_dir);
+    let _ = remove_dir_all(&config.index_dir);
 }

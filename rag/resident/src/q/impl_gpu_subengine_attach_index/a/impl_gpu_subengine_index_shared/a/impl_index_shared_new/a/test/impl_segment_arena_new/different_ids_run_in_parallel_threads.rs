@@ -1,9 +1,10 @@
+use crate::b::batch_mode::BatchMode::Normal;
+use std::thread::spawn;
 use crate::f::allocator::Allocator;
 use crate::b::batch_error_kernel::BatchErrorKernel;
 use crate::a::batch_id::BatchId;
 use crate::m::execute_embedding_batch::a::batch_input::BatchInput;
 use crate::g::batch_interface::BatchInterface;
-use crate::b::batch_mode::BatchMode;
 use crate::e::batch_spec::BatchSpec;
 use crate::m::execute_embedding_batch::a::batch_success::BatchSuccess;
 use crate::m::execute_embedding_batch::a::exec_config::ExecConfig;
@@ -23,7 +24,6 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use std::clone::Clone;
 use std::default::Default;
 use std::sync::Arc;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -33,11 +33,11 @@ fn different_ids_run_in_parallel_threads() {
     let batch = Arc::new(BatchInterface::new(Arc::clone(&script)));
     let mut workers = Vec::new();
     for _ in 0..4 {
-        let id = batch.begin(specEmbedding(), BatchMode::Normal).unwrap();
+        let id = batch.begin(specEmbedding(), Normal).unwrap();
         let (arena, batch) = (Arc::clone(&arena), Arc::clone(&batch));
         workers
             .push(
-                thread::spawn(move || {
+                spawn(move || {
                     execute_embedding_batch(
                         &batch,
                         &arena,

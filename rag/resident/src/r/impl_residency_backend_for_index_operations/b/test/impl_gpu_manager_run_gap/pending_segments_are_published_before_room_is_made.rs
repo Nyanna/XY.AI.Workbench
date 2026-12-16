@@ -1,8 +1,9 @@
+use crate::a::index_op_error::IndexOpError::ArenaExhausted;
+use std::sync::atomic::Ordering::SeqCst;
 use crate::f::ensure_report::EnsureReport;
 use crate::c::entry_set::EntrySet;
 use crate::m::gpu_manager::GpuManager;
 use crate::e::gpu_manager_error::GpuManagerError;
-use crate::a::index_op_error::IndexOpError;
 use crate::n::index_operations::IndexOperations;
 use crate::h::loaded_queue::LoadedQueue;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::mib_index::MIBIndex;
@@ -11,7 +12,6 @@ use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_r
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn pending_segments_are_published_before_room_is_made() {
@@ -21,9 +21,9 @@ fn pending_segments_are_published_before_room_is_made() {
     let out = r
         .ops
         .load(|_, _| {
-            if calls.fetch_add(1, Ordering::SeqCst) == 0 {
+            if calls.fetch_add(1, SeqCst) == 0 {
                 r.gpu.ensure(&r.range(1..=3))?;
-                Err(IndexOpError::ArenaExhausted {
+                Err(ArenaExhausted {
                     requested: 1 << 20,
                     available: 0,
                 })

@@ -1,3 +1,8 @@
+use crate::c::weight_error::WeightError::Dtype;
+use crate::c::weight_error::WeightError::InvalidFormat;
+use crate::c::weight_error::WeightError::Io;
+use serde_json::from_slice;
+use std::io::Error;
 use crate::a::d_type_d::DTypeD;
 use crate::a::layout_error::LayoutError;
 use crate::a::raw_entry::RawEntry;
@@ -44,13 +49,13 @@ impl WeightFile {
         let data_start = usize::try_from(data_start64)
             .map_err(|_| invalidWeight(path, "header length exceeds address space"))?;
         let data_len = total - data_start64;
-        let raw: RawHeader = serde_json::from_slice(&mmap[8..data_start])
+        let raw: RawHeader = from_slice(&mmap[8..data_start])
             .map_err(|e| invalidWeight(path, format!("header JSON: {e}")))?;
         let mut infos = Vec::with_capacity(raw.0.len());
         for (name, e) in raw.0 {
             let source = format!("{}:{}", path.display(), name);
             let dtype = DTypeD::from_safetensors(&e.dtype, &source)
-                .map_err(WeightError::Dtype)?;
+                .map_err(Dtype)?;
             let [begin, end] = e.data_offsets;
             if begin > end {
                 return Err(
@@ -127,14 +132,14 @@ impl WeightFile {
 }
 
 pub(crate) fn invalidWeight(path: &Path, reason: impl Into<String>) -> WeightError {
-    WeightError::InvalidFormat {
+    InvalidFormat {
         path: path.to_path_buf(),
         reason: reason.into(),
     }
 }
 
-pub(crate) fn io_err(path: &Path, e: std::io::Error) -> WeightError {
-    WeightError::Io {
+pub(crate) fn io_err(path: &Path, e: Error) -> WeightError {
+    Io {
         path: path.to_path_buf(),
         reason: e.to_string(),
     }

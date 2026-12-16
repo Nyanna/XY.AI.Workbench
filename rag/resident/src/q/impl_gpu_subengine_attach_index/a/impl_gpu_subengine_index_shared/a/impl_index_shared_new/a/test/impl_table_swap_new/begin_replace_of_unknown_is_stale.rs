@@ -1,5 +1,5 @@
+use crate::e::readers::Readers::None;
 use crate::f::allocator::Allocator;
-use crate::e::readers::Readers;
 use crate::c::segment::Segment;
 use crate::g::segment_arena::SegmentArena;
 use crate::a::segment_arena_config::SegmentArenaConfig;
@@ -12,6 +12,6 @@ use std::result::Result::Err;
 fn begin_replace_of_unknown_is_stale() {
     let arena = arenaSegment(8192, SegmentArenaConfig::default());
     let s = arena.allocate(256).unwrap();
-    arena.release(&s, Readers::None).unwrap();
+    arena.release(&s, None).unwrap();
     assert_eq!(arena.begin_replace(& s), Err(SegmentArenaError::StaleRegion));
 }

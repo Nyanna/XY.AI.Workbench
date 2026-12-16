@@ -1,4 +1,5 @@
-use crate::a::access_method::AccessMethod;
+use crate::a::access_method::AccessMethod::Range;
+use crate::b::index_error::IndexError::Unsupported;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;
@@ -12,8 +13,8 @@ pub(crate) fn fetch_ranges(
     first: EntryId,
     last: EntryId,
 ) -> Result<Vec<IndexByteRange>, IndexError> {
-    if !index.access_methods().contains(&AccessMethod::Range) {
-        return Err(IndexError::Unsupported(AccessMethod::Range));
+    if !index.access_methods().contains(&Range) {
+        return Err(Unsupported(Range));
     }
     index.byte_ranges(first, last)
 }

@@ -1,3 +1,4 @@
+use crate::f::score_range::a::task_class::TaskClass::Query;
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::boom::Boom;
 use crate::d::chunk_error::ChunkError;
 use crate::f::score_range::b::chunk_outcome::ChunkOutcome;
@@ -9,7 +10,6 @@ use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::ramp:
 use crate::c::range_scorer::RangeScorer;
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::seg_work::SEGWork;
 use crate::a::segment_id::SegmentId;
-use crate::f::score_range::a::task_class::TaskClass;
 use crate::c::top_k_error::TopKError;
 use crate::a::workspace::Workspace;
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::batch_work::batchWork;
@@ -35,7 +35,7 @@ fn topk_errors_are_mapped() {
         SEGWork,
         Workspace::new(0, 4),
         Duration::from_secs(60),
-        TaskClass::Query,
+        Query,
         &g,
         &mut rs,
     );
@@ -50,7 +50,7 @@ fn topk_errors_are_mapped() {
         SEGWork,
         Workspace::new(0, 9),
         Duration::from_secs(60),
-        TaskClass::Query,
+        Query,
         &g,
         &mut rs,
     );

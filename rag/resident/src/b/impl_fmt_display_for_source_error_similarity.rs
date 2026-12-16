@@ -1,8 +1,11 @@
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::fmt::Result;
 use crate::a::source_error_similarity::SourceErrorSimilarity;
 use std::fmt;
 
-impl fmt::Display for SourceErrorSimilarity {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for SourceErrorSimilarity {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         write!(f, "candidate source error: {}", self.0)
     }
 }

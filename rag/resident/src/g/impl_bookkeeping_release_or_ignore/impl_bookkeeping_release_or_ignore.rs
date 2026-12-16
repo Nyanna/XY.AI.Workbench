@@ -1,3 +1,5 @@
+use crate::g::impl_bookkeeping_release_or_ignore::a::release_outcome::ReleaseOutcome::IgnoredStale;
+use crate::g::impl_bookkeeping_release_or_ignore::a::release_outcome::ReleaseOutcome::Released;
 use crate::a::arena_kind::ArenaKind;
 use crate::b::arena_state::ArenaState;
 use crate::e::bookkeeping::Bookkeeping;
@@ -25,13 +27,13 @@ impl Bookkeeping {
                 "released arena={:?} offset={} len={}", region.arena(), region.offset(),
                 region.len()
             );
-            ReleaseOutcome::Released
+            Released
         } else {
             warn!(
                 "ignoring stale region arena={:?} offset={} len={} generation={}", region
                 .arena(), region.offset(), region.len(), region.generation().0
             );
-            ReleaseOutcome::IgnoredStale
+            IgnoredStale
         }
     }
 }

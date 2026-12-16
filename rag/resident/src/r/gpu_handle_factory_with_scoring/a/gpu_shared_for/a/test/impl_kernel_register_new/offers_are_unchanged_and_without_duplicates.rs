@@ -1,4 +1,4 @@
-use crate::a::device_handle::DeviceHandle;
+use crate::a::device_handle::DeviceHandle::Cpu;
 use crate::a::resource_kind::ResourceKind;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::rig_subengine::RigSubengine;
 use crate::f::subengine::Subengine;
@@ -9,7 +9,7 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel
 
 #[test]
 fn offers_are_unchanged_and_without_duplicates() {
-    let mut cfg = configSubengine("cpu0", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("cpu0", Cpu);
     cfg.offers = vec![ResourceKind::Scorer, ResourceKind::Encoder, ResourceKind::Scorer];
     let r = rigSubengine(cfg);
     assert_eq!(r.core.offers(), vec![ResourceKind::Scorer, ResourceKind::Encoder]);

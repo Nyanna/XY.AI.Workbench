@@ -1,7 +1,7 @@
+use crate::p::subengine_spec::SubengineSpec::ReadyHandle;
 use crate::a::abort_step::AbortStep;
 use crate::q::engine_builder::EngineBuilder;
 use crate::j::subengine_handle::SubengineHandle;
-use crate::p::subengine_spec::SubengineSpec;
 use std::marker::Send;
 use std::marker::Sync;
 
@@ -15,7 +15,7 @@ where
     OE: Send + 'static, {
     /// Prebuilt sub-engine together with its feed steps and lane routing.
     fn subengine_handle(mut self, h: SubengineHandle) -> Self {
-        self.subengines.push(SubengineSpec::ReadyHandle(h));
+        self.subengines.push(ReadyHandle(h));
         self
     }
 }

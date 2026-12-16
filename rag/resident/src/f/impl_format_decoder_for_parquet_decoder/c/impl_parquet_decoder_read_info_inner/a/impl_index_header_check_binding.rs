@@ -1,3 +1,4 @@
+use crate::b::format_error::FormatError::SchemaIncompatible;
 use crate::b::format_error::FormatError;
 use crate::b::index_header::IndexHeader;
 use crate::a::key_compute_dtype::KEY_COMPUTE_DTYPE;
@@ -28,7 +29,7 @@ impl IndexHeader {
         if mismatches.is_empty() {
             Ok(())
         } else {
-            Err(FormatError::SchemaIncompatible {
+            Err(SchemaIncompatible {
                 mismatches,
             })
         }

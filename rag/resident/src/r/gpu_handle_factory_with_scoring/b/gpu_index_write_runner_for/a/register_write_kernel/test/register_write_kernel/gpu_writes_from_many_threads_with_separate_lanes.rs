@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::call_embedding::CallEmbedding;
 use crate::a::d_type_d::DTypeD;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::env_embedding::EnvEmbedding;
@@ -27,7 +28,7 @@ fn gpu_writes_from_many_threads_with_separate_lanes() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let e = e.clone();
-            std::thread::spawn(move || {
+            spawn(move || {
                 for _ in 0..20 {
                     let t = write_embeddings_gpu(
                         &e.register,

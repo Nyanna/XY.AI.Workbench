@@ -9,6 +9,4 @@ pub(crate) enum Isa {
     Scalar,
     #[cfg(target_arch = "x86_64")]
     Avx2Fma,
-    #[cfg(target_arch = "aarch64")]
-    Neon,
 }

@@ -1,4 +1,4 @@
-use crate::f::encode_and_batch::a::embed_mode::EmbedMode;
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Query;
 use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::b::text_encoding_error::TextEncodingError;
@@ -12,7 +12,7 @@ use crate::q::cpu_handle_factory_with_scoring::a::impl_cpu_subengine_register_mo
 fn empty_marker_adds_nothing() {
     let t = loadedText(16);
     let schema = multi_with_markers("", "", 1, 1);
-    let out = encode_texts(&t, &identity(), &schema, &["hello"], EmbedMode::Query)
+    let out = encode_texts(&t, &identity(), &schema, &["hello"], Query)
         .unwrap();
     assert_eq!(out, vec![vec![2]]);
 }

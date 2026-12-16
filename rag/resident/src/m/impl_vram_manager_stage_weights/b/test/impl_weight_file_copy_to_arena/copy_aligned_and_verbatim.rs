@@ -1,3 +1,4 @@
+use std::fs::remove_file;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::b::arena::Arena;
@@ -39,5 +40,5 @@ fn copy_aligned_and_verbatim() {
     let mut pad = [0u8; 1];
     r.read(300, &mut pad).unwrap();
     assert_eq!(pad[0], 0xEE);
-    std::fs::remove_file(&p).ok();
+    remove_file(&p).ok();
 }

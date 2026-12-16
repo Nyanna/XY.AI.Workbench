@@ -1,3 +1,12 @@
+use crate::c::placement::Placement::AlreadyPresent;
+use crate::c::placement::Placement::Placed as PlacementPlaced;
+use crate::c::target_placement::TargetPlacement::Published;
+use crate::c::target_placement::TargetPlacement::Unpublished as TargetPlacementUnpublished;
+use crate::d::write_error::WriteError::NoFreeSlot;
+use crate::e::gpu_manager_error::GpuManagerError::SlotWrite;
+use crate::h::reserve::Reserve::Got;
+use crate::h::reserve::Reserve::NoRoom;
+use crate::h::reserve::Reserve::Present;
 use crate::a::entry_id::EntryId;
 use crate::b::entry_ref::EntryRef;
 use crate::e::gpu_manager_error::GpuManagerError;
@@ -8,7 +17,6 @@ use crate::b::placed::Placed;
 use crate::c::placement::Placement;
 use crate::b::region_handle::RegionHandle;
 use crate::c::reservation::Reservation;
-use crate::h::reserve::Reserve;
 use crate::g::reserved_placement::ReservedPlacement;
 use crate::c::segment::Segment;
 use crate::a::segment_id::SegmentId;
@@ -16,10 +24,8 @@ use crate::a::slot_kernel::SlotKernel;
 use crate::b::slot_ref::SlotRef;
 use crate::a::stamp::Stamp;
 use crate::j::state_state::StateState;
-use crate::c::target_placement::TargetPlacement;
 use crate::g::unpublished::Unpublished;
 use crate::d::update_queue::UpdateQueue;
-use crate::d::write_error::WriteError;
 use crate::c::entry_ref_fn::entry_ref;
 use crate::a::lock::lock;
 use std::cmp::PartialEq;
@@ -44,18 +50,18 @@ impl InnerState {
     ) -> Result<Placement, GpuManagerError> {
         let entry = entry_ref(id);
         if recheck && self.is_waiting(id) {
-            return Ok(Placement::AlreadyPresent);
+            return Ok(AlreadyPresent);
         }
         let reserved = match self.reserve(entry, tokens, recheck)? {
-            Reserve::Present => return Ok(Placement::AlreadyPresent),
-            Reserve::Got(reserved) => reserved,
-            Reserve::NoRoom => {
+            Present => return Ok(AlreadyPresent),
+            Got(reserved) => reserved,
+            NoRoom => {
                 self.create_segment()?;
                 match self.reserve(entry, tokens, recheck)? {
-                    Reserve::Got(reserved) => reserved,
-                    Reserve::Present => return Ok(Placement::AlreadyPresent),
-                    Reserve::NoRoom => {
-                        return Err(GpuManagerError::SlotWrite(WriteError::NoFreeSlot));
+                    Got(reserved) => reserved,
+                    Present => return Ok(AlreadyPresent),
+                    NoRoom => {
+                        return Err(SlotWrite(NoFreeSlot));
                     }
                 }
             }
@@ -68,13 +74,13 @@ impl InnerState {
         }
         let slot = reserved.reservation.slot;
         let segment = match reserved.target {
-            TargetPlacement::Published(segment) => {
+            Published(segment) => {
                 self.services
                     .updates()
                     .push_bind(entry, SlotRef { segment, slot }, stamp);
                 Some(segment)
             }
-            TargetPlacement::Unpublished(region) => {
+            TargetPlacementUnpublished(region) => {
                 let mut state = lock(&self.state);
                 if let Some(open) = state
                     .unpublished
@@ -92,7 +98,7 @@ impl InnerState {
             }
         };
         Ok(
-            Placement::Placed(Placed {
+            PlacementPlaced(Placed {
                 bytes: self.slot_bytes,
                 segment,
             }),

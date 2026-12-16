@@ -1,3 +1,4 @@
+use crate::f::gpu_error::GpuError::UnknownModel;
 use crate::f::gpu_error::GpuError;
 use crate::p::gpu_subengine::GpuSubengine;
 use crate::a::model_id::ModelId;
@@ -11,6 +12,6 @@ impl GpuSubengine {
         lock(&self.models)
             .get(model)
             .cloned()
-            .ok_or_else(|| GpuError::UnknownModel(model.clone()))
+            .ok_or_else(|| UnknownModel(model.clone()))
     }
 }

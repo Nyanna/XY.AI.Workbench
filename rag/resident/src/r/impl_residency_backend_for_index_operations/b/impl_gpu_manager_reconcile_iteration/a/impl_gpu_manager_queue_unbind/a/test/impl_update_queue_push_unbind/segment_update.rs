@@ -1,5 +1,5 @@
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 use crate::a::addr::Addr;
-use crate::a::arena_kind::ArenaKind;
 use crate::a::d_type_d::DTypeD;
 use crate::f::entry_address::EntryAddress;
 use crate::a::generation::Generation;
@@ -18,7 +18,7 @@ use std::sync::Arc;
 
 pub(crate) fn segmentUpdate(id: u64, offset: u64, slots: u32) -> EntryAddress {
     let region = RegionHandle::new(
-        ArenaKind::IndexSegments,
+        IndexSegments,
         offset,
         u64::from(slots) * SLOT_BYTESUpdate,
         Generation(1),

@@ -13,17 +13,17 @@ use std::result::Result::Err;
 #[test]
 fn capability_conversion() {
     let set = CapabilitySet::new()
-        .with(crate::c::scoring_fn::scoring(), crate::c::fp16::fp16())
-        .with(crate::c::batch_size_capability::batch_sizeCapability(), "4");
+        .with(scoring(), fp16())
+        .with(batch_sizeCapability(), "4");
     let c = Combination::from_capability(&set).unwrap();
-    assert_eq!(c.value(&crate::c::scoring_fn::scoring()), Some(&crate::c::fp16::fp16()));
+    assert_eq!(c.value(&scoring()), Some(&fp16()));
     assert!(c.seq_lens.is_empty());
     assert_eq!(c.to_capability(), set);
 
-    let multi = set.clone().with(crate::c::scoring_fn::scoring(), crate::c::fp32_fn::fp32());
+    let multi = set.clone().with(scoring(), fp32());
     assert_eq!(
         Combination::from_capability(&multi),
-        Err(CombinationError::NotSingleValued { axis: crate::c::scoring_fn::scoring(), count: 2 })
+        Err(CombinationError::NotSingleValued { axis: scoring(), count: 2 })
     );
     assert_eq!(
         Combination::from_capability(&CapabilitySet::new()).unwrap(),

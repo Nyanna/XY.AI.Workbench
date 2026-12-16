@@ -1,8 +1,9 @@
+use crate::a::slot_state::SlotState::Free;
+use crate::b::payload_staging::PayloadStaging::Heap;
+use crate::d::staging_error::StagingError::InvalidConfig;
 use crate::d::event::Event;
 use crate::f::inner_staging::InnerStaging;
-use crate::b::payload_staging::PayloadStaging;
 use crate::e::slot_staging::SlotStaging;
-use crate::a::slot_state::SlotState;
 use crate::d::staging_error::StagingError;
 use crate::g::staging_ring::StagingRing;
 use std::iter::Iterator;
@@ -19,14 +20,14 @@ impl StagingRing {
         slot_size: usize,
     ) -> Result<StagingRing, StagingError> {
         if slot_count == 0 {
-            return Err(StagingError::InvalidConfig);
+            return Err(InvalidConfig);
         }
         let slots = (0..slot_count)
             .map(|_| SlotStaging {
-                state: SlotState::Free,
+                state: Free,
                 event: None,
                 seq: 0,
-                payload: PayloadStaging::Heap(vec![0u8; slot_size].into_boxed_slice()),
+                payload: Heap(vec![0u8; slot_size].into_boxed_slice()),
             })
             .collect();
         Ok(StagingRing {

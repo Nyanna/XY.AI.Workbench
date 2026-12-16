@@ -1,16 +1,16 @@
+use crate::d::segment_arena_error::SegmentArenaError::Exhausted;
+use crate::e::exec_error::ExecError::Arena;
 use crate::f::allocator::Allocator;
 use crate::a::batch_id::BatchId;
 use crate::m::execute_embedding_batch::a::batch_input::BatchInput;
 use crate::g::batch_interface::BatchInterface;
 use crate::m::execute_embedding_batch::a::batch_success::BatchSuccess;
 use crate::m::execute_embedding_batch::a::exec_config::ExecConfig;
-use crate::e::exec_error::ExecError;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_segment_arena_new::tests::fixed_embedding::FixedEmbedding;
 use crate::a::launch_outcome::LaunchOutcome;
 use crate::b::region_handle::RegionHandle;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_segment_arena_new::tests::script_embedding::ScriptEmbedding;
 use crate::g::segment_arena::SegmentArena;
-use crate::d::segment_arena_error::SegmentArenaError;
 use crate::j::impl_segment_arena_stats::a::segment_stats::SegmentStats;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_segment_arena_new::tests::arena_embedding::arenaEmbedding;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_segment_arena_new::tests::assert_ended::assert_ended;
@@ -41,7 +41,7 @@ fn arena_failure_releases_earlier_segments() {
         )
         .unwrap_err();
     match &err {
-        ExecError::Arena(SegmentArenaError::Exhausted { .. }) => {}
+        Arena(Exhausted { .. }) => {}
         other => panic!("unexpected {other:?}"),
     }
     assert!(err.to_string().starts_with("Arena erschöpft"));

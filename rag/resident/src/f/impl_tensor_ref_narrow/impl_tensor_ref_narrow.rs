@@ -1,3 +1,4 @@
+use crate::b::tensor_ref_error::TensorRefError::ExceedsRegion;
 use crate::c::access_region::AccessRegion;
 use crate::a::layout_error::LayoutError;
 use crate::b::layout_layout::LayoutLayout;
@@ -15,7 +16,7 @@ impl TensorRef {
         len: usize,
     ) -> Result<TensorRef, TensorRefError> {
         let layout = self.layout.narrow(dim, start, len)?;
-        let overflow = TensorRefError::ExceedsRegion {
+        let overflow = ExceedsRegion {
             required_end: usize::MAX,
             region_len: self.region.len(),
         };

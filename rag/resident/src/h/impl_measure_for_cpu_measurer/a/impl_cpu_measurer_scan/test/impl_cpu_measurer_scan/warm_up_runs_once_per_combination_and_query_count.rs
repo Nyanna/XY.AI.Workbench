@@ -23,7 +23,7 @@ fn warm_up_runs_once_per_combination_and_query_count() {
     assert_eq!(lock(& m.warmed).len(), 1);
     m.time_probe(&comboCpu("3")).unwrap();
     assert_eq!(lock(& m.warmed).len(), 2);
-    let flag = crate::a::pending_flag::PendingFlag::new();
+    let flag = PendingFlag::new();
     flag.set(true);
     let m = measurer(1, StepClockCpu::new(1_000_000), Arc::new(flag));
     assert_eq!(m.time_probe(& comboCpu("2")).unwrap(), TimeProbe::Interrupted);

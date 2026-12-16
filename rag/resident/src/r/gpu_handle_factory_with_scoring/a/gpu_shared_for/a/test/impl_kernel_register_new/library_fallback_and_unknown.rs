@@ -1,3 +1,4 @@
+use crate::d::kernel_enum::Kernel::Library;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_kernel::FixtureKernel;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::d::kernel_enum::Kernel;
@@ -15,7 +16,7 @@ use std::string::ToString;
 fn library_fallback_and_unknown() {
     let f = fixtureKernel();
     match f.reg.get(&keyKernel("matmul")).unwrap() {
-        Kernel::Library(e) => assert_eq!(e.name, "matmul"),
+        Library(e) => assert_eq!(e.name, "matmul"),
         _ => panic!("expected library kernel"),
     }
     assert_eq!(f.reg.len(), 0);

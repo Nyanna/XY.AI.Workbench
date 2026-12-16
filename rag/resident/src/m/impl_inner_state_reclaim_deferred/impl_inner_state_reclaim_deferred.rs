@@ -1,10 +1,11 @@
+use crate::e::readers::Readers::None;
+use std::mem::take;
 use crate::f::allocator::Allocator;
 use crate::a::epoch::Epoch;
 use crate::i::eviction::Eviction;
 use crate::k::gpu_services::GpuServices;
 use crate::l::inner_state::InnerState;
 use crate::j::manifest_store::ManifestStore;
-use crate::e::readers::Readers;
 use crate::b::region_handle::RegionHandle;
 use crate::c::segment::Segment;
 use crate::g::segment_arena::SegmentArena;
@@ -27,16 +28,16 @@ impl InnerState {
         count += self.services.manifests().reclaim().len();
         let ready: Vec<(Segment, Epoch)> = {
             let mut deferred = lock(&self.deferred);
-            let (ready, keep) = std::mem::take(&mut *deferred)
+            let (ready, keep) = take(&mut *deferred)
                 .into_iter()
                 .partition(|(_, epoch)| *epoch <= minimum);
             *deferred = keep;
             ready
         };
         for (segment, _) in ready {
-            match self.services.arena().release(&segment, Readers::None) {
+            match self.services.arena().release(&segment, None) {
                 Ok(()) => count += 1,
-                Err(e) => log::warn!("gpu_manager: deferred segment not released: {e}"),
+                Err(e) => warn!("gpu_manager: deferred segment not released: {e}"),
             }
         }
         count

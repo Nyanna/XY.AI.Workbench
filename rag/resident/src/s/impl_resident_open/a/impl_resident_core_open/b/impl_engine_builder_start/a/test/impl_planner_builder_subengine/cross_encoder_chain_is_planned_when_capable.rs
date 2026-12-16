@@ -1,3 +1,6 @@
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 use crate::b::batch_info::BatchInfo;
 use crate::c::capability_set::CapabilitySet;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::chain_builder::ChainBuilder;
@@ -9,7 +12,6 @@ use crate::c::plan_error::PlanError;
 use crate::b::planned_op::PlannedOp;
 use crate::h::planned_operation::PlannedOperation;
 use crate::k::planner::Planner;
-use crate::a::queue_kind::QueueKind;
 use crate::a::resource_kind::ResourceKind;
 use crate::b::scorer_choice::ScorerChoice;
 use crate::f::step_output::StepOutput;
@@ -35,19 +37,18 @@ fn cross_encoder_chain_is_planned_when_capable() {
     let log = new_logPlanner();
     let values = ChainBuilder::new(None);
     let cpu = Arc::new(
-        MockEngine::new("cpu", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log)
+        MockEngine::new("cpu", Cpu, &[Tokenizer], &log)
             .with_caps(
-                QueueKind::Cpu,
+                Cpu,
                 CapabilitySet::new().with("cross_encoder", "minilm"),
             ),
     );
     let gpu = Arc::new(
-        MockEngine::new("gpu", QueueKind::Gpu, &[ResourceKind::CrossEncoder], &log),
+        MockEngine::new("gpu", Gpu, &[ResourceKind::CrossEncoder], &log),
     );
     let planner = startedPlanner(&[cpu, gpu], &values);
     let spec = similarity_specPlanner(ScorerChoice::CrossEncoder("minilm".to_string()), 3);
     let op = one(planner.expand(&new_taskPlanner(spec)));
-    use QueueKind::*;
     assert_eq!(queues(& op), [Cpu, Gpu, Gpu]);
     let kinds: Vec<_> = chain_metas(&op).iter().map(|m| m.kind()).collect();
     assert_eq!(

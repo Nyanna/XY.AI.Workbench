@@ -1,3 +1,4 @@
+use crate::d::scope::Scope::All;
 use crate::a::ensure_summary::EnsureSummary;
 use crate::a::index_id::IndexId;
 use crate::r::gpu_handle_factory_with_scoring::a::impl_index_manager_new::impl_index_manager_new::tests::mock_backend_residency::MockBackendResidency;
@@ -5,7 +6,6 @@ use crate::r::gpu_handle_factory_with_scoring::a::impl_index_manager_new::impl_i
 use crate::a::reconcile_summary::ReconcileSummary;
 use crate::h::residency_controller::ResidencyController;
 use crate::b::residency_error_residency::ResidencyErrorResidency;
-use crate::d::scope::Scope;
 use crate::r::gpu_handle_factory_with_scoring::a::impl_index_manager_new::impl_index_manager_new::tests::id_residency::idResidency;
 use crate::a::lock::lock;
 use crate::r::gpu_handle_factory_with_scoring::a::impl_index_manager_new::impl_index_manager_new::tests::registered::registered;
@@ -21,7 +21,7 @@ use std::sync::atomic::Ordering;
 #[test]
 fn reconcile_forwards_to_active_backend() {
     let (factory, controller) = registered(&["a"]);
-    controller.ensure(&idResidency("a"), &Scope::All).unwrap();
+    controller.ensure(&idResidency("a"), &All).unwrap();
     let expected = ReconcileSummary {
         removed: 1,
         reloaded: 2,

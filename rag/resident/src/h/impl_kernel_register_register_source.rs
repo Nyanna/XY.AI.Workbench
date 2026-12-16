@@ -1,3 +1,4 @@
+use crate::a::kernel_error::KernelError::Unavailable;
 use crate::a::kernel_error::KernelError;
 use crate::g::kernel_register::KernelRegister;
 use crate::b::kernel_source::KernelSource;
@@ -11,7 +12,7 @@ impl KernelRegister {
         let mut sources = lock(&self.sources);
         if sources.contains_key(src.name) {
             return Err(
-                KernelError::Unavailable(
+                Unavailable(
                     format!("kernel source '{}' is already registered", src.name),
                 ),
             );

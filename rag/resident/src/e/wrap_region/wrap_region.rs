@@ -1,3 +1,8 @@
+use candle_core::Storage::Cuda;
+use cudarc::driver::sys::CUdeviceptr;
+use half::bf16;
+use half::f16;
+use std::mem::forget;
 use crate::a::adapter_error::AdapterError;
 use crate::a::d_type_d::DTypeD;
 use crate::a::device_block::DeviceBlock;
@@ -8,7 +13,6 @@ use crate::e::wrap_region::a::validate_wrap::validate_wrap::validate_wrap;
 use candle_core::CudaDevice;
 use candle_core::CudaStorage;
 use candle_core::Shape;
-use candle_core::Storage;
 use candle_core::Tensor;
 use candle_core::cuda_backend::CudaStorageSlice;
 use candle_core::op::BackpropOp;
@@ -39,30 +43,27 @@ pub(crate) unsafe fn wrap_device_memory(
     addr: u64,
     layout: &LayoutLayout,
 ) -> Result<Tensor, AdapterError> {
-    use candle_core::cuda_backend::CudaStorageSlice;
-    use candle_core::op::BackpropOp;
-    use candle_core::{CudaStorage, Shape, Storage};
     let stream = device.cuda_stream();
-    let ptr = addr as cudarc::driver::sys::CUdeviceptr;
+    let ptr = addr as CUdeviceptr;
     let n = layout.elem_count();
     let slice = match layout.dtype() {
         DTypeD::F32 => CudaStorageSlice::F32(stream.upgrade_device_ptr::<f32>(ptr, n)),
         DTypeD::F16 => {
-            CudaStorageSlice::F16(stream.upgrade_device_ptr::<half::f16>(ptr, n))
+            CudaStorageSlice::F16(stream.upgrade_device_ptr::<f16>(ptr, n))
         }
         DTypeD::BF16 => {
-            CudaStorageSlice::BF16(stream.upgrade_device_ptr::<half::bf16>(ptr, n))
+            CudaStorageSlice::BF16(stream.upgrade_device_ptr::<bf16>(ptr, n))
         }
         DTypeD::U8 => CudaStorageSlice::U8(stream.upgrade_device_ptr::<u8>(ptr, n)),
         DTypeD::U32 => CudaStorageSlice::U32(stream.upgrade_device_ptr::<u32>(ptr, n)),
         DTypeD::I64 => CudaStorageSlice::I64(stream.upgrade_device_ptr::<i64>(ptr, n)),
     };
-    let storage = Storage::Cuda(CudaStorage {
+    let storage = Cuda(CudaStorage {
         slice,
         device: device.clone(),
     });
     let shape = Shape::from(layout.shape().to_vec());
     let tensor = Tensor::from_storage(storage, shape, BackpropOp::none(), false);
-    std::mem::forget(tensor.clone());
+    forget(tensor.clone());
     Ok(tensor)
 }

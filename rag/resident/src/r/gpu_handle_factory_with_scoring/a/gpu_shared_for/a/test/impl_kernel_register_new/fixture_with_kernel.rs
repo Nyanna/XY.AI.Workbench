@@ -42,7 +42,7 @@ pub(crate) fn fixture_withKernel(
             device,
             compiler.clone(),
             loader.clone(),
-            crate::e::library_kernel_source_fn::library_kernel_source_fn::library_kernel_source(),
+            library_kernel_source(),
         ),
     );
     FixtureKernel { reg, compiler, loader }

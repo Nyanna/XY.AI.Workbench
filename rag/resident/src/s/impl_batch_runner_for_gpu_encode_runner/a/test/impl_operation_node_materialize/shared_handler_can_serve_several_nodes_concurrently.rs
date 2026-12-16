@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::o::impl_step_closer_close_output::a::advance_error::AdvanceError;
 use crate::g::operation_node::OperationNode;
 use crate::a::resource_kind::ResourceKind;
@@ -25,7 +26,7 @@ fn shared_handler_can_serve_several_nodes_concurrently() {
     let threads: Vec<_> = (0..4)
         .map(|_| {
             let shared = Arc::clone(&shared);
-            std::thread::spawn(move || {
+            spawn(move || {
                 let node = node_with(claimed_taskOperation()).with_continuation(shared);
                 node.set_output("abc".to_string()).unwrap();
                 let next = node.advance().unwrap();

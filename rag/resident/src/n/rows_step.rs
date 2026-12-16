@@ -1,3 +1,7 @@
+use crate::a::operation_kind::OperationKind::L2Normalization;
+use crate::b::resident_task_error::ResidentTaskError::Contract;
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Ram;
 use crate::g::chain_input::ChainInput;
 use crate::l::engine_step::EngineStep;
 use crate::h::op_meta::OpMeta;
@@ -10,7 +14,6 @@ use crate::d::ram_data::RamData;
 use crate::m::resident_step::ResidentStep;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
-use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::c::cpu_op_error::cpu_op_error;
 use crate::a::l2_normalize_rows::l2_normalize_rows;
@@ -27,25 +30,25 @@ use std::result::Result;
 pub(crate) fn rows_step(step: &ResidentStep, dimension: usize) -> Result<RamData, ResidentTaskError> {
     let op = &step.step.node.operation;
     let kind = op.kind();
-    if !matches!(kind, OperationKind::Pooling | OperationKind::L2Normalization) {
+    if !matches!(kind, OperationKind::Pooling | L2Normalization) {
         return Err(cpu_op_error(
             kind,
             "the encoder resource runs Embedding, Pooling and L2Normalization only",
         ));
     }
     let dim = op.descriptor.params.dimension.unwrap_or(dimension);
-    let Some(StepOutput::Ram(RamData::Floats(values))) = step_input(&step.step.node.input) else {
-        return Err(ResidentTaskError::Contract(format!("{kind:?} expects rows of floats")));
+    let Some(Ram(Floats(values))) = step_input(&step.step.node.input) else {
+        return Err(Contract(format!("{kind:?} expects rows of floats")));
     };
     if dim == 0 || values.len() % dim != 0 {
-        return Err(ResidentTaskError::Contract(format!(
+        return Err(Contract(format!(
             "{kind:?}: {} values are not rows of {dim}",
             values.len()
         )));
     }
     let mut rows = values.clone();
-    if kind == OperationKind::L2Normalization {
+    if kind == L2Normalization {
         l2_normalize_rows(&mut rows, dim);
     }
-    Ok(RamData::Floats(rows))
+    Ok(Floats(rows))
 }

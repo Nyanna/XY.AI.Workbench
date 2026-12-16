@@ -1,7 +1,7 @@
+use crate::a::scoring::Scoring::NegEuclidean;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
 use crate::b::report_hit::ReportHit;
-use crate::a::scoring::Scoring;
 use crate::i::text_query_fn::a::similarity_job::SimilarityJob;
 use crate::c::similarity_output::SimilarityOutput;
 use crate::e::similarity_params::SimilarityParams;
@@ -15,7 +15,7 @@ use std::iter::Iterator;
 fn rerank_job_matches_params_rerank() {
     let report = report_of(&[5, 2, 9, 2]);
     let before = report.clone();
-    let job = rerank_job(vec![vec![0.5, 0.5]], &report, Scoring::NegEuclidean);
+    let job = rerank_job(vec![vec![0.5, 0.5]], &report, NegEuclidean);
     assert_eq!(report, before);
     assert_eq!(job.queries, vec![vec![0.5, 0.5]]);
     let output = SimilarityOutput {
@@ -24,5 +24,5 @@ fn rerank_job_matches_params_rerank() {
             h.stale }).collect()
         ],
     };
-    assert_eq!(job.params, report.params.rerank(& output, Scoring::NegEuclidean));
+    assert_eq!(job.params, report.params.rerank(& output, NegEuclidean));
 }

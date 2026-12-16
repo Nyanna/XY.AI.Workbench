@@ -1,3 +1,5 @@
+use crate::a::access_method::AccessMethod::Range;
+use crate::b::index_error::IndexError::Unsupported;
 use crate::a::access_method::AccessMethod;
 use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
@@ -63,6 +65,6 @@ impl Index for MockIndexCpu {
         _id: EntryId,
         _payload: PayloadRef<'_>,
     ) -> Result<Stamp, IndexError> {
-        Err(IndexError::Unsupported(AccessMethod::Range))
+        Err(Unsupported(Range))
     }
 }

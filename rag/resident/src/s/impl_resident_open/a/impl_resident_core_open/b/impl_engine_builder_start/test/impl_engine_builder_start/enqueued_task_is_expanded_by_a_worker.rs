@@ -1,3 +1,4 @@
+use crate::a::task_state::TaskState::Claimed;
 use crate::o::engine::Engine;
 use crate::b::engine_error::EngineError;
 use crate::l::engine_step::EngineStep;
@@ -13,7 +14,6 @@ use crate::f::task::Task;
 use crate::b::task_meta::TaskMeta;
 use crate::a::task_params::TaskParams;
 use crate::g::task_spec::TaskSpec;
-use crate::a::task_state::TaskState;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::embedding_spec_engine::embedding_specEngine;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::entries_engine::entriesEngine;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::new_log_engine::new_logEngine;
@@ -31,7 +31,7 @@ fn enqueued_task_is_expanded_by_a_worker() {
     let probes = trioEngine(&log);
     let engine = start_with(&probes);
     let task = engine.enqueue_embedding(embedding_specEngine(), paramsEngine(1)).unwrap();
-    wait_untilEngine(|| task.state() == TaskState::Claimed);
+    wait_untilEngine(|| task.state() == Claimed);
     assert_eq!(engine.wiring().ops_queue(QueueKind::Cpu).len(), 1);
     let log = entriesEngine(&log);
     let activations: Vec<_> = log.iter().filter(|e| e.ends_with(":activate")).collect();

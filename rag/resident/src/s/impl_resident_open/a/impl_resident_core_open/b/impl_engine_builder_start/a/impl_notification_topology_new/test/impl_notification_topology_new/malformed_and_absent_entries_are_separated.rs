@@ -1,3 +1,4 @@
+use crate::a::metric::Metric::Dot;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::j::impl_cpu_manager_attach::a::cpu_index_spec::CpuIndexSpec;
@@ -11,7 +12,6 @@ use crate::a::entry_id::EntryId;
 use crate::b::index_header::IndexHeader;
 use crate::a::index_id::IndexId;
 use crate::e::lane::Lane;
-use crate::a::metric::Metric;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::mock_index_cpu::MockIndexCpu;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::cpu_lane_cpu::cpu_laneCpu;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::f16_bytes::f16_bytes;
@@ -47,7 +47,7 @@ fn malformed_and_absent_entries_are_separated() {
     let ctx = CpuContext::new(&sub, &lane);
     let entries = [EntryId(2), EntryId(1), EntryId(5), EntryId(3), EntryId(4)];
     let result = ctx
-        .score(&requestCpu(&id, Metric::Dot, &vec![1.0; DIMCpu], &entries))
+        .score(&requestCpu(&id, Dot, &vec![1.0; DIMCpu], &entries))
         .unwrap();
     assert_eq!(result.malformed, vec![EntryId(2), EntryId(3)]);
     assert_eq!(result.absent, vec![EntryId(5)]);

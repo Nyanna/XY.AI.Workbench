@@ -1,3 +1,6 @@
+use crate::b::batch_error_kernel::BatchErrorKernel::AlreadyFinished;
+use crate::b::batch_error_kernel::BatchErrorKernel::Busy;
+use crate::b::batch_error_kernel::BatchErrorKernel::UnknownBatch;
 use crate::b::batch_error_kernel::BatchErrorKernel;
 use crate::f::batch_executor::BatchExecutor;
 use crate::a::batch_id::BatchId;
@@ -14,12 +17,12 @@ use std::result::Result;
 impl<E: BatchExecutor> BatchInterface<E> {
     pub(crate) fn assign_ranges(&self, id: BatchId, ranges: &[RegionHandle]) -> Result<(), BatchErrorKernel> {
         let mut map = self.lock();
-        let state = map.get_mut(&id).ok_or(BatchErrorKernel::UnknownBatch(id))?;
+        let state = map.get_mut(&id).ok_or(UnknownBatch(id))?;
         if state.running {
-            return Err(BatchErrorKernel::Busy);
+            return Err(Busy);
         }
         if state.finished {
-            return Err(BatchErrorKernel::AlreadyFinished);
+            return Err(AlreadyFinished);
         }
         state.ranges.extend(ranges.iter().copied().map(RangeCursor::new));
         Ok(())

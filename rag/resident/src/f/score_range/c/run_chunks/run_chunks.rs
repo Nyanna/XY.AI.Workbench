@@ -1,7 +1,8 @@
+use crate::f::score_range::a::stop_reason::StopReason::Preemption;
+use crate::f::score_range::a::stop_reason::StopReason::TimeBudget;
 use crate::f::score_range::b::chunk_outcome::ChunkOutcome;
 use crate::a::chunk_sizer::ChunkSizer;
 use crate::a::preemption_gate::PreemptionGate;
-use crate::f::score_range::a::stop_reason::StopReason;
 use crate::f::score_range::a::task_class::TaskClass;
 use crate::a::workspace::Workspace;
 use std::cmp::PartialOrd;
@@ -42,14 +43,14 @@ where
             return Ok(ChunkOutcome {
                 done_slots,
                 rest,
-                stop: Some(StopReason::TimeBudget),
+                stop: Some(TimeBudget),
             });
         }
         if gate.should_preempt(class) {
             return Ok(ChunkOutcome {
                 done_slots,
                 rest,
-                stop: Some(StopReason::Preemption),
+                stop: Some(Preemption),
             });
         }
     }

@@ -1,3 +1,4 @@
+use crate::a::index_op_error::IndexOpError::Transfer;
 use crate::e::abort::Abort;
 use crate::d::abort_cause::AbortCause;
 use crate::q::impl_index_operations_load::a::impl_index_operations_load_with_retry::a::attempt_index::AttemptIndex;
@@ -30,7 +31,7 @@ impl IndexOperations {
         let outcome = self.gpu.make_room(requested)?;
         if let Some(abort) = outcome.aborted {
             return Err(
-                IndexOpError::Transfer(
+                Transfer(
                     format!(
                         "eviction aborted at segment {}: {:?}", abort.key.0, abort.cause
                     ),

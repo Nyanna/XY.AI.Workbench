@@ -1,3 +1,5 @@
+use crate::d::write_error::WriteError::Busy;
+use crate::d::write_error::WriteError::RebuildTarget;
 use crate::a::addr::Addr;
 use crate::a::centroid_id::CentroidId;
 use crate::d::compaction_plan::CompactionPlan;
@@ -28,14 +30,14 @@ impl SegmentWriter {
         let mut st = self.lock();
         Self::sweep_expired(&mut st, true);
         if !st.pending.is_empty() {
-            return Err(WriteError::Busy);
+            return Err(Busy);
         }
         let plan = self.plan_locked(&st);
         let fits = new_view.class() == self.view.class()
             && new_view.dim() == self.view.dim() && new_view.dtype() == self.view.dtype()
             && new_view.slot_count() as usize >= plan.moves.len();
         if !fits {
-            return Err(WriteError::RebuildTarget);
+            return Err(RebuildTarget);
         }
         let writer = SegmentWriter::new(new_view, new_device_base)?;
         let mut reservations = Vec::with_capacity(plan.moves.len());

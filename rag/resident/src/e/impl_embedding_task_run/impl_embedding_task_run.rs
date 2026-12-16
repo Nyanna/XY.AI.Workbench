@@ -1,3 +1,8 @@
+use crate::b::embedding_error::EmbeddingError::Backend;
+use crate::b::embedding_error::EmbeddingError::CountMismatch;
+use crate::b::embedding_error::EmbeddingError::Target;
+use crate::c::task_result::TaskResult::Embeddings;
+use crate::c::task_result::TaskResult::EntryRefs;
 use crate::a::backend_error_embedding::BackendErrorEmbedding;
 use crate::e::impl_embedding_task_run::a::embedding_backend::EmbeddingBackend;
 use crate::b::embedding_error::EmbeddingError;
@@ -29,22 +34,22 @@ impl EmbeddingTask {
         if texts.is_empty() {
             return Ok(
                 match self.target {
-                    Some(_) => TaskResult::EntryRefs(Vec::new()),
-                    None => TaskResult::Embeddings(Vec::new()),
+                    Some(_) => EntryRefs(Vec::new()),
+                    None => Embeddings(Vec::new()),
                 },
             );
         }
         let vectors = backend
             .embed(&self.model, self.mode, texts, &self.extensions)
-            .map_err(EmbeddingError::Backend)?;
+            .map_err(Backend)?;
         if vectors.len() != texts.len() {
-            return Err(EmbeddingError::CountMismatch {
+            return Err(CountMismatch {
                 expected: texts.len(),
                 got: vectors.len(),
             });
         }
         let Some(target) = &self.target else {
-            return Ok(TaskResult::Embeddings(vectors));
+            return Ok(Embeddings(vectors));
         };
         let expected = vectors.len();
         let metadata = texts
@@ -57,13 +62,13 @@ impl EmbeddingTask {
             .collect();
         let ids = target
             .write(vectors, metadata, &self.extensions)
-            .map_err(EmbeddingError::Target)?;
+            .map_err(Target)?;
         if ids.len() != expected {
-            return Err(EmbeddingError::CountMismatch {
+            return Err(CountMismatch {
                 expected,
                 got: ids.len(),
             });
         }
-        Ok(TaskResult::EntryRefs(ids))
+        Ok(EntryRefs(ids))
     }
 }

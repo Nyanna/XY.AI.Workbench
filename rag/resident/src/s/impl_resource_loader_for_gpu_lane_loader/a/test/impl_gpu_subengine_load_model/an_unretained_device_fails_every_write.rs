@@ -1,3 +1,4 @@
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 use crate::c::access_region::AccessRegion;
 use crate::b::arena::Arena;
 use crate::a::arena_kind::ArenaKind;
@@ -14,7 +15,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 #[test]
 fn an_unretained_device_fails_every_write() {
     let backend = real();
-    let handle = RegionHandle::new(ArenaKind::IndexSegments, 0, 8, Generation::INITIAL)
+    let handle = RegionHandle::new(IndexSegments, 0, 8, Generation::INITIAL)
         .unwrap();
     assert!(backend.table_sink(0).write_visible(& handle, & [1]).is_err());
     assert!(backend.write_visible(0, & handle, 0, & [1]).is_err());

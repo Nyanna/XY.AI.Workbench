@@ -1,3 +1,4 @@
+use crate::a::encoder_error::EncoderError::Incompatible;
 use crate::a::encoder_error::EncoderError;
 use std::convert::Into;
 use std::string::String;
@@ -7,7 +8,7 @@ pub(crate) fn incompatibleEncoderInterface(
     expected: impl Into<String>,
     actual: impl Into<String>,
 ) -> EncoderError {
-    EncoderError::Incompatible {
+    Incompatible {
         what,
         expected: expected.into(),
         actual: actual.into(),

@@ -1,5 +1,7 @@
-use crate::a::access_error::AccessError;
-use crate::a::arena_kind::ArenaKind;
+use crate::a::access_error::AccessError::OutOfBounds;
+use crate::a::arena_kind::ArenaKind::MappedHost;
+use crate::b::backend_error_memory::BackendErrorMemory::Access;
+use crate::b::backend_error_memory::BackendErrorMemory::ArenaMismatch;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::a::block::Block;
 use crate::h::gpu_backend_gpu::GpuBackendGpu;
@@ -23,18 +25,18 @@ impl GpuBackendGpu {
         offset: usize,
         len: usize,
     ) -> Result<(RwLockReadGuard<'_, Option<Block>>, *mut u8), BackendErrorMemory> {
-        if region.arena() != ArenaKind::MappedHost {
-            return Err(BackendErrorMemory::ArenaMismatch {
-                expected: ArenaKind::MappedHost,
+        if region.arena() != MappedHost {
+            return Err(ArenaMismatch {
+                expected: MappedHost,
                 found: region.arena(),
             });
         }
-        let guard = readGpu(&self.blocks[slot_of(ArenaKind::MappedHost)]);
+        let guard = readGpu(&self.blocks[slot_of(MappedHost)]);
         let ptr = {
             let (_, block, _) = self.resolve(&guard, region)?;
             let region_len = usize::try_from(region.len()).unwrap_or(usize::MAX);
             let out_of_bounds = || {
-                BackendErrorMemory::Access(AccessError::OutOfBounds {
+                Access(OutOfBounds {
                     offset,
                     len,
                     region_len,

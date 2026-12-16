@@ -1,3 +1,5 @@
+use crate::a::scoring::Scoring::DotProduct;
+use std::fs::remove_dir_all;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::d_type_d::DTypeD;
 use crate::l::engine_step::EngineStep;
@@ -10,7 +12,6 @@ use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::score_rig::ScoreRig;
 use crate::c::scored_hit_result::ScoredHitResult;
-use crate::a::scoring::Scoring;
 use crate::a::stamp::Stamp;
 use crate::f::step_output::StepOutput;
 use crate::f::task::Task;
@@ -24,7 +25,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::unit_vector::unit_vector;
 use std::clone::Clone;
 use std::cmp::PartialEq;
-use std::fs;
 use std::iter::Iterator;
 use std::ops::DerefMut;
 use std::ops::Fn;
@@ -36,7 +36,7 @@ fn entries_the_mirror_lags_behind_are_marked_stale() {
     let rig = score_rig("gpu-score-stale", 20, DTypeD::F16);
     let query = rig.entries[3].1.clone();
     let score = |task_id: u64| {
-        let (step, task) = similarity_step_of(Scoring::DotProduct, &query, task_id);
+        let (step, task) = similarity_step_of(DotProduct, &query, task_id);
         rig.run_scoring(vec![step]);
         scored_hits_of(&task)
     };
@@ -59,5 +59,5 @@ fn entries_the_mirror_lags_behind_are_marked_stale() {
     let current = fresh.hits.iter().find(|hit| hit.id == changed).unwrap();
     assert!((current.score - dotCpu(&query, &replacement)).abs() < 2e-3);
     assert_eq!((fresh.scored_count, fresh.dropped_count), (20, 0));
-    let _ = fs::remove_dir_all(&rig.dir);
+    let _ = remove_dir_all(&rig.dir);
 }

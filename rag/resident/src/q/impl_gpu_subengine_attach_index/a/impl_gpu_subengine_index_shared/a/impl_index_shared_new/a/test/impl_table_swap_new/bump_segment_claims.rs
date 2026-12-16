@@ -1,6 +1,6 @@
+use crate::e::readers::Readers::None;
 use crate::f::allocator::Allocator;
 use crate::d::bump_segment::BumpSegment;
-use crate::e::readers::Readers;
 use crate::c::segment::Segment;
 use crate::g::segment_arena::SegmentArena;
 use crate::a::segment_arena_config::SegmentArenaConfig;
@@ -33,5 +33,5 @@ fn bump_segment_claims() {
     );
     let (seg, written) = b.into_parts();
     assert_eq!(written, 16);
-    arena.release(&seg, Readers::None).unwrap();
+    arena.release(&seg, None).unwrap();
 }

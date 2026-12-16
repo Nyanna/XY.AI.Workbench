@@ -1,7 +1,7 @@
+use crate::c::inner_device::InnerDevice::Cpu;
 use crate::a::cpu_state::CpuState;
 use crate::d::event::Event;
 use crate::b::event_signal::EventSignal;
-use crate::c::inner_device::InnerDevice;
 use std::clone::Clone;
 use std::sync::Arc;
 use std::sync::Condvar;
@@ -14,7 +14,7 @@ impl Event {
             cv: Condvar::new(),
         });
         let event = Event {
-            inner: Arc::new(InnerDevice::Cpu(state.clone())),
+            inner: Arc::new(Cpu(state.clone())),
         };
         (event, EventSignal { state })
     }

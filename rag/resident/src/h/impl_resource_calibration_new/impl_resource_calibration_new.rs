@@ -1,9 +1,10 @@
+use crate::a::calibration_status::CalibrationStatus::Cached;
+use crate::a::calibration_status::CalibrationStatus::StaleModel;
+use crate::b::persist_error::PersistError::NotFound;
 use crate::f::active_calibration::ActiveCalibration;
 use crate::e::calibration_record::CalibrationRecord;
-use crate::a::calibration_status::CalibrationStatus;
 use crate::e::calibration_store::CalibrationStore;
 use crate::a::fingerprint::Fingerprint;
-use crate::b::persist_error::PersistError;
 use crate::c::precision_profile::PrecisionProfile;
 use crate::g::resource_calibration::ResourceCalibration;
 use crate::f::filter_profiles::filter_profiles;
@@ -33,9 +34,9 @@ impl ResourceCalibration {
                 }
                 if record.fingerprint == expected && !fingerprint.execution.is_empty() {
                     let status = if record.fingerprint == fingerprint {
-                        CalibrationStatus::Cached
+                        Cached
                     } else {
-                        CalibrationStatus::StaleModel
+                        StaleModel
                     };
                     filter_profiles(&mut record, supports);
                     if !record.profiles.is_empty() {
@@ -49,9 +50,9 @@ impl ResourceCalibration {
                     }
                 }
             }
-            Err(PersistError::NotFound) => {}
+            Err(NotFound) => {}
             Err(error) => {
-                log::warn!(
+                warn!(
                     "{} calibration cannot be read: {error}", fingerprint.subengine
                 )
             }

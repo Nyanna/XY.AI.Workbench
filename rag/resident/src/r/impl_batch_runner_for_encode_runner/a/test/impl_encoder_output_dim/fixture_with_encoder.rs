@@ -1,3 +1,4 @@
+use std::fs::write;
 use crate::a::d_type_d::DTypeD;
 use crate::r::impl_batch_runner_for_encode_runner::a::impl_encoder_output_dim::tests::fixture_encoder::FixtureEncoder;
 use crate::r::impl_batch_runner_for_encode_runner::a::impl_encoder_output_dim::tests::hidden_encoder_build::HIDDENEncoderBuild;
@@ -13,7 +14,7 @@ use std::vec::Vec;
 
 pub(crate) fn fixture_withEncoder(omit: Option<&str>, extra: &[(&str, Vec<usize>)]) -> FixtureEncoder {
     let dir = TestDirEncoderBuild::new();
-    std::fs::write(dir.0.join("config.json"), config_jsonEncoder().to_string()).unwrap();
+    write(dir.0.join("config.json"), config_jsonEncoder().to_string()).unwrap();
     write_safetensorsEncoder(&dir.0.join("model.safetensors"), &weightsEncoder(omit, extra));
     let mut desc = ModelDescriptor::e5_small_default(&dir.0, DTypeD::F32);
     desc.dimension = HIDDENEncoderBuild;

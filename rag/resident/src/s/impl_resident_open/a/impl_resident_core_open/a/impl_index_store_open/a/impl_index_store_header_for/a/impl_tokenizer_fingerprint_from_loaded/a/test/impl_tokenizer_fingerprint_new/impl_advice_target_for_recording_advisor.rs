@@ -1,3 +1,5 @@
+use crate::a::advice_error::AdviceError::Os;
+use std::io::Error;
 use crate::a::advice_advice::AdviceAdvice;
 use crate::a::advice_error::AdviceError;
 use crate::b::advice_target::AdviceTarget;
@@ -11,7 +13,7 @@ impl AdviceTarget for RecordingAdvisor {
     fn advise(&self, advice: AdviceAdvice, range: PageRange) -> Result<(), AdviceError> {
         self.calls.lock().unwrap().push((range.start, range.end - range.start, advice));
         if self.fail {
-            Err(AdviceError::Os(std::io::Error::other("rejected")))
+            Err(Os(Error::other("rejected")))
         } else {
             Ok(())
         }

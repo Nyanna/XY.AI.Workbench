@@ -1,13 +1,18 @@
+use crate::a::encoding_error::EncodingError::InvalidSchema;
+use crate::a::encoding_error::EncodingError::Tokenize;
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::fmt::Result;
 use crate::a::encoding_error::EncodingError;
 use std::fmt;
 
-impl fmt::Display for EncodingError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for EncodingError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         match self {
-            EncodingError::InvalidSchema { reason } => {
+            InvalidSchema { reason } => {
                 write!(f, "ungültiges Encoding-Schema: {reason}")
             }
-            EncodingError::Tokenize { cause } => {
+            Tokenize { cause } => {
                 write!(f, "Tokenisierung fehlgeschlagen: {cause}")
             }
         }

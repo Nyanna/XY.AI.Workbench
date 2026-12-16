@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::a::selection_error::SelectionError;
 
-impl std::error::Error for SelectionError {}
+impl Error for SelectionError {}

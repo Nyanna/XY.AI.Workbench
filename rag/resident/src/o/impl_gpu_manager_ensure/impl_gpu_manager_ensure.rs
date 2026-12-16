@@ -1,3 +1,10 @@
+use crate::c::placement::Placement::AlreadyPresent;
+use crate::c::placement::Placement::Placed as PlacementPlaced;
+use crate::d::scope::Scope::Set;
+use crate::e::gpu_manager_error::GpuManagerError::Arena;
+use crate::e::gpu_manager_error::GpuManagerError::DTypeMismatch;
+use crate::e::gpu_manager_error::GpuManagerError::Resolve;
+use std::sync::Arc;
 use crate::a::d_type_d::DTypeD;
 use crate::f::ensure_report::EnsureReport;
 use crate::a::entry_id::EntryId;
@@ -12,9 +19,7 @@ use crate::e::load_request::LoadRequest;
 use crate::c::loaded_entry::LoadedEntry;
 use crate::b::payload_index::PayloadIndex;
 use crate::b::placed::Placed;
-use crate::c::placement::Placement;
 use crate::c::resolve_error::ResolveError;
-use crate::d::scope::Scope;
 use crate::h::scope_resolver_registry::ScopeResolverRegistry;
 use crate::d::segment_arena_error::SegmentArenaError;
 use crate::a::shared_bytes::SharedBytes;
@@ -42,7 +47,7 @@ impl GpuManager {
         let inner = &*self.inner;
         let index = inner.index()?;
         if index.dtype() != inner.cfg.dtype {
-            return Err(GpuManagerError::DTypeMismatch {
+            return Err(DTypeMismatch {
                 index: index.dtype(),
                 configured: inner.cfg.dtype,
             });
@@ -57,10 +62,10 @@ impl GpuManager {
         } else {
             let request = LoadRequest {
                 index: (),
-                scope: Scope::Set(EntrySet::from_entry_ids(missing.iter().copied())),
+                scope: Set(EntrySet::from_entry_ids(missing.iter().copied())),
             };
-            let source = std::sync::Arc::clone(&index);
-            let lookup = move |_: &()| Some(std::sync::Arc::clone(&source));
+            let source = Arc::clone(&index);
+            let lookup = move |_: &()| Some(Arc::clone(&source));
             let mut loads = load_aggregated(
                 vec![request],
                 &inner.resolver,
@@ -68,7 +73,7 @@ impl GpuManager {
                 inner.cell_selector.as_deref(),
             );
             match loads.pop() {
-                Some(load) => load.result.map_err(GpuManagerError::Resolve)?,
+                Some(load) => load.result.map_err(Resolve)?,
                 None => Vec::new(),
             }
         };
@@ -89,12 +94,12 @@ impl GpuManager {
                     }
                 };
                 match inner.place(id, vector, tokens, entry.stamp, true) {
-                    Ok(Placement::Placed(placed)) => {
+                    Ok(PlacementPlaced(placed)) => {
                         report.loaded.push(id);
                         report.bytes_moved += placed.bytes;
                     }
-                    Ok(Placement::AlreadyPresent) => report.already_resident.push(id),
-                    Err(e @ GpuManagerError::Arena(_)) => {
+                    Ok(AlreadyPresent) => report.already_resident.push(id),
+                    Err(e @ Arena(_)) => {
                         exhausted = Some(e);
                         break;
                     }
@@ -106,7 +111,7 @@ impl GpuManager {
         report.already_resident.sort();
         report.already_resident.dedup();
         self.touch_published(Instant::now());
-        log::info!(
+        info!(
             "gpu_manager ensure: requested={} loaded={} bytes_moved={} segments_created={}",
             set.len(), report.loaded.len(), report.bytes_moved, report.segments_created
         );

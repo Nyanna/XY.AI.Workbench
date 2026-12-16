@@ -1,3 +1,6 @@
+use std::sync::atomic::AtomicBool;
+use std::sync::atomic::Ordering::Relaxed;
+use std::thread::spawn;
 use crate::a::centroid_id::CentroidId;
 use crate::b::entry_ref::EntryRef;
 use crate::d::event::Event;
@@ -14,19 +17,18 @@ use crate::m::impl_inner_state_reserve::a::impl_segment_writer_free_slots::impl_
 use std::clone::Clone;
 use std::option::Option::None;
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn readers_see_an_entry_while_it_is_updated() {
     let w = Arc::new(writerSegment(200));
     insert(&w, 1, 1);
-    let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let stop = Arc::new(AtomicBool::new(false));
     let reader = {
         let w = Arc::clone(&w);
         let stop = Arc::clone(&stop);
-        std::thread::spawn(move || {
+        spawn(move || {
             let asg = w.assignment();
-            while !stop.load(Ordering::Relaxed) {
+            while !stop.load(Relaxed) {
                 assert!(
                     asg.slot_of_entry(erefSegment(1)).is_some() || w.states().valid_count() >= 1
                 );
@@ -38,6 +40,6 @@ fn readers_see_an_entry_while_it_is_updated() {
         w.commit(&res, &done()).unwrap();
         assert_eq!(w.states().valid_count(), 1);
     }
-    stop.store(true, Ordering::Relaxed);
+    stop.store(true, Relaxed);
     reader.join().unwrap();
 }

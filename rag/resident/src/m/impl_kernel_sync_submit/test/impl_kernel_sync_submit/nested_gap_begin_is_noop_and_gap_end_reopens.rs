@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::a::change_error::ChangeError;
 use crate::i::change_handle::ChangeHandle;
 use crate::f::gap_context::GapContext;
@@ -14,7 +15,6 @@ use std::clone::Clone;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 #[test]
@@ -30,13 +30,13 @@ fn nested_gap_begin_is_noop_and_gap_end_reopens() {
         &l,
         Box::new(move |ctx| {
             assert_eq!(lp, ctx.lane as *const Lane as usize);
-            i2.store(s2.gap_begin(ctx.lane, ctx.kind, LONG), Ordering::SeqCst);
+            i2.store(s2.gap_begin(ctx.lane, ctx.kind, LONG), SeqCst);
             Ok(())
         }),
     )
     .unwrap();
     assert_eq!(sync.gap_begin(&l, GapKind::CommSlot, LONG), 1);
-    assert_eq!(inner.load(Ordering::SeqCst), 0);
+    assert_eq!(inner.load(SeqCst), 0);
     sync.gap_end(&l);
     sync.submit(&l, ok_change(&log, 1)).unwrap();
     assert_eq!(sync.gap_begin(&l, GapKind::BatchEnd, LONG), 1);

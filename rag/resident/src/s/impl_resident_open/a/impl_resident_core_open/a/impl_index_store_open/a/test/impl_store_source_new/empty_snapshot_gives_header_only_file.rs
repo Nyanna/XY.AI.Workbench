@@ -1,3 +1,4 @@
+use std::fs::File;
 use crate::f::index_saver::IndexSaver;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::mock_source::MockSource;
 use crate::h::impl_index_store_save::a::save_error::SaveError;
@@ -11,7 +12,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use parquet::file::reader::FileReader;
 use parquet::file::reader::SerializedFileReader;
 use std::clone::Clone;
-use std::fs;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::vec::Vec;
@@ -28,7 +28,7 @@ fn empty_snapshot_gives_header_only_file() {
     let saver = saver(&dir, source.clone(), 8);
     assert_eq!(saver.save(), Ok(SaveOutcome::Written { rows : 0, row_groups : 0 }));
     assert_eq!(source.saved(), vec![3]);
-    let reader = SerializedFileReader::new(fs::File::open(saver.path()).unwrap())
+    let reader = SerializedFileReader::new(File::open(saver.path()).unwrap())
         .unwrap();
     assert_eq!(reader.metadata().num_row_groups(), 0);
     assert_reads_back(saver.path(), &snap);

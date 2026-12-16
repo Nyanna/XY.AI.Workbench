@@ -1,4 +1,4 @@
-use crate::a::device_handle::DeviceHandle;
+use crate::a::device_handle::DeviceHandle::Cpu;
 use crate::c::index_segment::IndexSegment;
 use crate::d::loaded_encoder::LoadedEncoder;
 use crate::a::model_id::ModelId;
@@ -20,7 +20,7 @@ use std::result::Result::Err;
 
 #[test]
 fn not_offered_kinds_are_rejected_or_owned_unregistered() {
-    let mut cfg = configSubengine("cpu0", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("cpu0", Cpu);
     cfg.offers = vec![ResourceKind::Encoder];
     let r = rigSubengine(cfg);
     assert!(
@@ -31,7 +31,7 @@ fn not_offered_kinds_are_rejected_or_owned_unregistered() {
     r.core.activate().unwrap();
     assert!(r.regs.entries(QueueKind::Cpu).is_empty());
     assert!(! r.core.is_loaded(ResourceKind::Scorer, None));
-    let mut cfg = configSubengine("cpu1", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("cpu1", Cpu);
     cfg.offers = vec![ResourceKind::Scorer];
     let r = rigSubengine(cfg);
     assert!(

@@ -21,7 +21,7 @@ use std::string::String;
 impl BatchRunner<ResidentStep> for CalibratedScoreRunner {
     fn activate(&self) -> Result<(), String> {
         if let Err(error) = self.calibration.activate() {
-            log::warn!("CPU scorer activation failed: {error}");
+            warn!("CPU scorer activation failed: {error}");
         }
         Ok(())
     }

@@ -1,5 +1,6 @@
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::Query;
 use crate::a::d_type_d::DTypeD;
-use crate::a::device_handle::DeviceHandle;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::env_embedding::EnvEmbedding;
 use crate::b::event_error::EventError;
 use crate::e::gpu_write_ticket::GpuWriteTicket;
@@ -7,7 +8,6 @@ use crate::g::kernel_register::KernelRegister;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
 use crate::c::lane_error::LaneError;
-use crate::a::lane_kind::LaneKind;
 use crate::a::lib_tensor::LibTensor;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::mock_launcher_embedding::MockLauncherEmbedding;
 use crate::a::normalization::Normalization;
@@ -38,7 +38,7 @@ fn gpu_record_failure_is_a_lane_error() {
     );
     assert!(matches!(err, OutputError::Lane(LaneError::Record(_))));
     let cpu_lane = Lane::new(
-        LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
+        LaneConfig::preset(Query, Cpu),
         None,
     );
     let err = gpu_err(

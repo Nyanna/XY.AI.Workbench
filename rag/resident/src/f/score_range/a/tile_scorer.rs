@@ -1,3 +1,4 @@
+use std::error::Error as StdError;
 use crate::b::query_batch::QueryBatch;
 use crate::a::segment_id::SegmentId;
 use crate::a::workspace::Workspace;
@@ -8,7 +9,7 @@ use std::vec::Vec;
 
 /// Scores one tile against all queries of the batch.
 pub(crate) trait TileScorer: Send + Sync {
-    type Error: std::error::Error + Send + Sync + 'static;
+    type Error: StdError + Send + Sync + 'static;
 
     /// Query-major scores: `scores[q * tile.len() + i]` for slot `tile.start() + i`.
     fn score_tile(

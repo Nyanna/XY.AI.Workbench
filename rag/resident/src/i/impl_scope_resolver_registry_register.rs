@@ -1,3 +1,4 @@
+use crate::c::resolve_error::ResolveError::DuplicateResolver;
 use crate::c::resolve_error::ResolveError;
 use crate::a::scope_kind::ScopeKind;
 use crate::g::scope_resolver::ScopeResolver;
@@ -13,7 +14,7 @@ impl ScopeResolverRegistry {
         if matches!(kind, ScopeKind::All | ScopeKind::Set)
             || self.resolvers.contains_key(&kind)
         {
-            return Err(ResolveError::DuplicateResolver {
+            return Err(DuplicateResolver {
                 kind,
             });
         }

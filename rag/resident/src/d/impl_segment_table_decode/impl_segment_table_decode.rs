@@ -1,3 +1,4 @@
+use crate::c::table_swap_error::TableSwapError::Decode;
 use crate::a::arena_kind::ArenaKind;
 use crate::a::generation::Generation;
 use crate::b::region_error::RegionError;
@@ -19,7 +20,7 @@ use std::vec::Vec;
 
 impl SegmentTable {
     pub(crate) fn decode(bytes: &[u8]) -> Result<SegmentTable, TableSwapError> {
-        let decode_err = |text: String| TableSwapError::Decode(text);
+        let decode_err = |text: String| Decode(text);
         if bytes.len() < TABLE_HEADER_BYTES {
             return Err(
                 decode_err(

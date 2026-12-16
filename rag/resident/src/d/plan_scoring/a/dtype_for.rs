@@ -1,5 +1,6 @@
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::Gpu;
 use crate::a::d_type_d::DTypeD;
-use crate::a::device_kind::DeviceKind;
 use crate::a::precision_error::PrecisionError;
 use crate::c::has_scoring_kernel::has_scoring_kernel;
 use std::iter::IntoIterator;
@@ -10,7 +11,7 @@ use std::result::Result;
 
 /// `dtype` if some device has a scoring kernel for it.
 pub(crate) fn dtype_for(dtype: DTypeD) -> Result<DTypeD, PrecisionError> {
-    if [DeviceKind::Cpu, DeviceKind::Gpu]
+    if [Cpu, Gpu]
         .into_iter()
         .any(|kind| has_scoring_kernel(kind, dtype))
     {

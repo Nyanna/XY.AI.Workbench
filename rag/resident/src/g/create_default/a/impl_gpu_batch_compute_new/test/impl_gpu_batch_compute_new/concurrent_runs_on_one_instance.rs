@@ -1,5 +1,6 @@
+use crate::a::batch_kernel::BatchKernel::MatMul;
+use std::thread::spawn;
 use crate::b::batch_compute::BatchCompute;
-use crate::a::batch_kernel::BatchKernel;
 use crate::a::compute_error::ComputeError;
 use crate::a::cpu_batch_compute::CpuBatchCompute;
 use crate::a::float_batch::FloatBatch;
@@ -13,11 +14,11 @@ use std::vec::Vec;
 fn concurrent_runs_on_one_instance() {
     let c: Arc<dyn BatchCompute> = Arc::new(CpuBatchCompute::new());
     let a = Arc::new(pattern(8, 8, 0.3));
-    let expected = c.run(BatchKernel::MatMul, &[&a, &a]).unwrap();
+    let expected = c.run(MatMul, &[&a, &a]).unwrap();
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let (c, a) = (c.clone(), a.clone());
-            std::thread::spawn(move || c.run(BatchKernel::MatMul, &[&a, &a]).unwrap())
+            spawn(move || c.run(MatMul, &[&a, &a]).unwrap())
         })
         .collect();
     for h in handles {

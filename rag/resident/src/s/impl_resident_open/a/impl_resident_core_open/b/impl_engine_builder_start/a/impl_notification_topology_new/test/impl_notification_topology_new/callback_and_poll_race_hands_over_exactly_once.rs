@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::k::impl_resource_exec_for_gpu_lane_resource::a::impl_gpu_lane_resource_launch::a::impl_gpu_lane_resource_park::a::completion_callback::CompletionCallback;
 use crate::f::finished_lane::FinishedLane;
 use crate::g::gpu_completion::GpuCompletion;
@@ -9,7 +10,6 @@ use std::iter::Extend;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -24,7 +24,7 @@ fn callback_and_poll_race_hands_over_exactly_once() {
         callbacks.push(cb);
         ctls.push(ctl);
     }
-    let firing = thread::spawn(move || {
+    let firing = spawn(move || {
         for cb in callbacks {
             cb.fire();
         }
@@ -33,7 +33,7 @@ fn callback_and_poll_race_hands_over_exactly_once() {
     let pollers: Vec<_> = (0..3)
         .map(|_| {
             let gc = Arc::clone(&gc);
-            thread::spawn(move || {
+            spawn(move || {
                 let mut seen = Vec::new();
                 while seen.len() < n as usize {
                     let got = gc.poll();

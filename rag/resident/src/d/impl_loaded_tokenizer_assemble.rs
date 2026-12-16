@@ -1,3 +1,7 @@
+use crate::a::tokenizer_load_error::TokenizerLoadError::NoPadToken;
+use crate::a::tokenizer_load_error::TokenizerLoadError::Truncation;
+use tokenizers::TruncationDirection::Right;
+use tokenizers::TruncationStrategy::LongestFirst;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::b::resolved_normalization::ResolvedNormalization;
 use crate::a::tokenizer_load_error::TokenizerLoadError;
@@ -14,9 +18,7 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use tokenizers::Tokenizer;
-use tokenizers::TruncationDirection;
 use tokenizers::TruncationParams;
-use tokenizers::TruncationStrategy;
 
 impl LoadedTokenizer {
     pub(crate) fn assemble(
@@ -29,12 +31,12 @@ impl LoadedTokenizer {
         let normalization = normalization.unwrap_or_default();
         extend_normalizer(&mut tokenizer, &id, normalization)?;
         let (pad_token, pad_token_id) = find_pad_token(&tokenizer)
-            .ok_or_else(|| TokenizerLoadError::NoPadToken {
+            .ok_or_else(|| NoPadToken {
                 id: id.clone(),
             })?;
         tokenizer.with_padding(None);
         if max_seq_len == 0 {
-            return Err(TokenizerLoadError::Truncation {
+            return Err(Truncation {
                 id,
                 cause: "max_seq_len must be greater than zero".to_string(),
             });
@@ -43,12 +45,12 @@ impl LoadedTokenizer {
             .with_truncation(
                 Some(TruncationParams {
                     max_length: max_seq_len,
-                    strategy: TruncationStrategy::LongestFirst,
-                    direction: TruncationDirection::Right,
+                    strategy: LongestFirst,
+                    direction: Right,
                     stride: 0,
                 }),
             )
-            .map_err(|e| TokenizerLoadError::Truncation {
+            .map_err(|e| Truncation {
                 id: id.clone(),
                 cause: e.to_string(),
             })?;

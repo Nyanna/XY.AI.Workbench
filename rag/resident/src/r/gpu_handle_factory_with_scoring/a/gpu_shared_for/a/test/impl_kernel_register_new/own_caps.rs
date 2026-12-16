@@ -6,6 +6,6 @@ use crate::c::scoring_fn::scoring;
 
 pub(crate) fn own_caps() -> CapabilitySet {
     CapabilitySet::new()
-        .with(crate::c::operands::operands(), crate::c::fp32_fn::fp32())
-        .with(crate::c::scoring_fn::scoring(), crate::c::fp32_fn::fp32())
+        .with(operands(), fp32())
+        .with(scoring(), fp32())
 }

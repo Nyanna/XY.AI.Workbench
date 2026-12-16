@@ -1,4 +1,8 @@
-use crate::b::alloc_error::AllocError;
+use crate::b::alloc_error::AllocError::ArenaNotCreated;
+use crate::b::alloc_error::AllocError::OutOfSpace;
+use crate::b::alloc_error::AllocError::ZeroLength;
+use crate::b::allocator_error::AllocatorError::AllocationFailed;
+use crate::b::allocator_error::AllocatorError::OutOfMemory;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::a::arena_kind::ArenaKind;
@@ -13,15 +17,15 @@ impl Allocator {
         self.bookkeeping
             .allocate(self.arena, len)
             .map_err(|e| match e {
-                AllocError::OutOfSpace { requested, free, .. } => {
-                    AllocatorError::OutOfMemory {
+                OutOfSpace { requested, free, .. } => {
+                    OutOfMemory {
                         arena: self.arena,
                         requested,
                         free,
                     }
                 }
-                AllocError::ArenaNotCreated { .. } | AllocError::ZeroLength => {
-                    AllocatorError::AllocationFailed
+                ArenaNotCreated { .. } | ZeroLength => {
+                    AllocationFailed
                 }
             })
     }

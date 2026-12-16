@@ -1,6 +1,7 @@
+use crate::a::index_op_error::IndexOpError::ArenaExhausted;
+use std::sync::atomic::Ordering::SeqCst;
 use crate::a::ensure_summary::EnsureSummary;
 use crate::m::gpu_manager::GpuManager;
-use crate::a::index_op_error::IndexOpError;
 use crate::n::index_operations::IndexOperations;
 use crate::h::loaded_queue::LoadedQueue;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::mib_index::MIBIndex;
@@ -11,7 +12,6 @@ use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_r
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn exhaustion_makes_room_and_retries_once() {
@@ -23,8 +23,8 @@ fn exhaustion_makes_room_and_retries_once() {
     let out = r
         .ops
         .load(|_, _| {
-            if calls.fetch_add(1, Ordering::SeqCst) == 0 {
-                Err(IndexOpError::ArenaExhausted {
+            if calls.fetch_add(1, SeqCst) == 0 {
+                Err(ArenaExhausted {
                     requested: 1 << 20,
                     available: 0,
                 })
@@ -33,6 +33,6 @@ fn exhaustion_makes_room_and_retries_once() {
             }
         });
     assert_eq!(out, Ok(7));
-    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    assert_eq!(calls.load(SeqCst), 2);
     assert_eq!(r.gpu.segment_count(), 0);
 }

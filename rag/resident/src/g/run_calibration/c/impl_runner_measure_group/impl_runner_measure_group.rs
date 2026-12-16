@@ -1,9 +1,10 @@
+use crate::a::skip_reason::SkipReason::Budget;
+use crate::b::outcome::Outcome::Skipped;
 use crate::a::calibration_error::CalibrationError;
 use crate::c::combination::Combination;
 use crate::b::outcome::Outcome;
 use crate::d::report_entry::ReportEntry;
 use crate::g::run_calibration::a::runner::Runner;
-use crate::a::skip_reason::SkipReason;
 use crate::g::run_calibration::c::impl_runner_measure_group::a::slot_calibration::SlotCalibration;
 use crate::a::stage_calibration::StageCalibration;
 use std::clone::Clone;
@@ -27,7 +28,7 @@ impl<'a> Runner<'a> {
         self.time_phase(group, &mut slots)?;
         let outcomes: Vec<Outcome> = slots
             .into_iter()
-            .map(|s| s.result.unwrap_or(Outcome::Skipped(SkipReason::Budget)))
+            .map(|s| s.result.unwrap_or(Skipped(Budget)))
             .collect();
         for (c, o) in group.iter().zip(&outcomes) {
             self.entries

@@ -1,3 +1,8 @@
+use crate::c::table_swap_error::TableSwapError::NoTable;
+use std::sync::atomic::Ordering::Acquire;
+use std::sync::atomic::Ordering::Release;
+use std::thread::spawn;
+use std::thread::yield_now;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::fake_sink::FakeSink;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::fixture_table::FixtureTable;
 use crate::a::reader_id::ReaderId;
@@ -5,7 +10,6 @@ use crate::b::region_handle::RegionHandle;
 use crate::c::segment_table::SegmentTable;
 use crate::h::table_guard::TableGuard;
 use crate::g::table_swap::TableSwap;
-use crate::c::table_swap_error::TableSwapError;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::fixture_table_fn::fixtureTable;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::seg_table::segTable;
 use std::clone::Clone;
@@ -13,8 +17,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering;
-use std::thread;
 
 #[test]
 fn pinned_content_matches_epoch_under_concurrent_publish_and_reclaim() {
@@ -23,12 +25,12 @@ fn pinned_content_matches_epoch_under_concurrent_publish_and_reclaim() {
     let reader = {
         let f = Arc::clone(&f);
         let stop = Arc::clone(&stop);
-        thread::spawn(move || {
+        spawn(move || {
             let id = f.swap.register_reader();
             let mut checked = 0u64;
-            while !stop.load(Ordering::Acquire) {
+            while !stop.load(Acquire) {
                 match f.swap.acquire(id) {
-                    Err(TableSwapError::NoTable) => thread::yield_now(),
+                    Err(NoTable) => yield_now(),
                     Err(e) => panic!("unexpected error: {e}"),
                     Ok(guard) => {
                         let bytes = f
@@ -50,6 +52,6 @@ fn pinned_content_matches_epoch_under_concurrent_publish_and_reclaim() {
         f.swap.publish(table).unwrap();
         f.swap.reclaim(u64::MAX);
     }
-    stop.store(true, Ordering::Release);
+    stop.store(true, Release);
     assert!(reader.join().unwrap() > 0);
 }

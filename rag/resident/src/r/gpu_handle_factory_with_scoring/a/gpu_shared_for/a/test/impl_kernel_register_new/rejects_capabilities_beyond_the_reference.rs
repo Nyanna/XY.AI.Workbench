@@ -1,5 +1,6 @@
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::c::capability_set::CapabilitySet;
-use crate::a::device_handle::DeviceHandle;
 use crate::a::name::Name;
 use crate::d::subengine_config::SubengineConfig;
 use crate::b::subengine_error::SubengineError;
@@ -13,10 +14,10 @@ use crate::c::scoring_fn::scoring;
 
 #[test]
 fn rejects_capabilities_beyond_the_reference() {
-    let mut cfg = configSubengine("x", DeviceHandle::Cpu);
-    cfg.own_capabilities = own_caps().with(crate::c::operands::operands(), "fp128");
+    let mut cfg = configSubengine("x", Cpu);
+    cfg.own_capabilities = own_caps().with(operands(), "fp128");
     assert!(invalid_text(config_error(cfg)).contains("reference"));
-    let mut cfg = configSubengine("x", DeviceHandle::Gpu(0));
-    cfg.own_capabilities = own_caps().with(crate::c::scoring_fn::scoring(), crate::c::int8_vnni::int8_vnni());
+    let mut cfg = configSubengine("x", Gpu(0));
+    cfg.own_capabilities = own_caps().with(scoring(), int8_vnni());
     assert!(invalid_text(config_error(cfg)).contains("reference"));
 }

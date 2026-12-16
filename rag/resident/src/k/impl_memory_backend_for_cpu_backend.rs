@@ -1,3 +1,4 @@
+use crate::b::backend_error_memory::BackendErrorMemory::AllocationFailed;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::g::allocator_set::AllocatorSet;
@@ -26,7 +27,7 @@ impl MemoryBackend for CpuBackend {
             .inner
             .allocators
             .allocator(arena)
-            .ok_or(BackendErrorMemory::AllocationFailed)?;
+            .ok_or(AllocationFailed)?;
         let region = allocator.allocate(len)?;
         debug_assert_eq!(region.offset() % align, 0);
         Ok(region)

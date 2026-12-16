@@ -1,3 +1,6 @@
+use crate::e::gpu_manager_error::GpuManagerError::Memory;
+use crate::e::gpu_manager_error::GpuManagerError::Slot;
+use crate::e::gpu_manager_error::GpuManagerError::SlotWrite;
 use crate::a::d_type_d::DTypeD;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
@@ -28,24 +31,24 @@ impl InnerState {
         let bytes = reserved
             .view
             .encode_slot(tokens as usize, &values)
-            .map_err(GpuManagerError::Slot)?;
+            .map_err(Slot)?;
         let handle = reserved.view.region();
         let offset = reserved
             .reservation
             .target
             .start
             .checked_sub(handle.offset())
-            .ok_or_else(|| GpuManagerError::Memory(
+            .ok_or_else(|| Memory(
                 "slot lies before its segment".into(),
             ))?;
         let event = self
             .services
             .write_visible(&handle, offset, &bytes)
-            .map_err(GpuManagerError::Memory)?;
-        event.wait().map_err(|e| GpuManagerError::Memory(e.to_string()))?;
+            .map_err(Memory)?;
+        event.wait().map_err(|e| Memory(e.to_string()))?;
         reserved
             .writer
             .commit(&reserved.reservation, &event)
-            .map_err(GpuManagerError::SlotWrite)
+            .map_err(SlotWrite)
     }
 }

@@ -1,6 +1,6 @@
+use crate::a::launch_mode::LaunchMode::Direct;
 use crate::d::launch_error::LaunchError;
 use crate::c::launch_key::LaunchKey;
-use crate::a::launch_mode::LaunchMode;
 use crate::j::impl_launcher_launch::a::launch_report::LaunchReport;
 use crate::h::launcher::Launcher;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::recording_lane::RecordingLane;
@@ -20,7 +20,7 @@ fn lane_error_becomes_kernel_error_without_retry() {
     };
     let err = s
         .launcher
-        .launch(LaunchMode::Direct, &key_of("op"), &lane, &vec![])
+        .launch(Direct, &key_of("op"), &lane, &vec![])
         .unwrap_err();
     assert_eq!(err, LaunchError::Kernel("lane exploded".to_string()));
     assert!(err.to_string().contains("lane exploded"));

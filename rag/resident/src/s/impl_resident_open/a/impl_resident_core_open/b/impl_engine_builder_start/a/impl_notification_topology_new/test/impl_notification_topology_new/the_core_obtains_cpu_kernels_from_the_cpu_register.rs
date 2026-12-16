@@ -1,10 +1,10 @@
+use crate::a::lane_kind::LaneKind::Query;
+use crate::d::kernel_enum::Kernel::Cpu;
 use crate::b::compute_path::ComputePath;
 use crate::a::cpu_score_kernel::CpuScoreKernel;
 use crate::j::cpu_subengine::CpuSubengine;
 use crate::a::d_type_d::DTypeD;
-use crate::d::kernel_enum::Kernel;
 use crate::a::kernel_error::KernelError;
-use crate::a::lane_kind::LaneKind;
 use crate::i::subengine_core::SubengineCore;
 use crate::b::subengine_error::SubengineError;
 use crate::a::variant::Variant;
@@ -25,9 +25,9 @@ fn the_core_obtains_cpu_kernels_from_the_cpu_register() {
         kernel: "score_dot".to_string(),
         dtype: DTypeD::F32,
         variant: Variant { dim: None, tile: None },
-        lane: LaneKind::Query,
+        lane: Query,
     };
-    let Ok(Kernel::Cpu(kernel)) = sub.core().kernel(&path) else {
+    let Ok(Cpu(kernel)) = sub.core().kernel(&path) else {
         panic!("expected a cpu kernel");
     };
     let mut out = [0.0];

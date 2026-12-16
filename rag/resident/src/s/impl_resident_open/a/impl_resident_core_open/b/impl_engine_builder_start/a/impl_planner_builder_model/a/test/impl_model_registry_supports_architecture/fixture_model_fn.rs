@@ -1,3 +1,4 @@
+use std::fs::write;
 use crate::a::d_type_d::DTypeD;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::fixture_model::FixtureModel;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::hidden_model::HIDDENModel;
@@ -11,7 +12,7 @@ use std::string::ToString;
 
 pub(crate) fn fixtureModel() -> FixtureModel {
     let dir = TestDirModel::new();
-    std::fs::write(dir.0.join("config.json"), config_jsonModel().to_string()).unwrap();
+    write(dir.0.join("config.json"), config_jsonModel().to_string()).unwrap();
     write_safetensorsModel(&dir.0.join("model.safetensors"), &weightsModel());
     let mut desc = ModelDescriptor::e5_small_default(&dir.0, DTypeD::F32);
     desc.dimension = HIDDENModel;

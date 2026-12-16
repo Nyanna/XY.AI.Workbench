@@ -1,5 +1,7 @@
-pub(crate) fn is_float(d: candle_core::DType) -> bool {
+use candle_core::DType;
+
+pub(crate) fn is_float(d: DType) -> bool {
     matches!(
-        d, candle_core::DType::F32 | candle_core::DType::F16 | candle_core::DType::BF16
+        d, DType::F32 | DType::F16 | DType::BF16
     )
 }

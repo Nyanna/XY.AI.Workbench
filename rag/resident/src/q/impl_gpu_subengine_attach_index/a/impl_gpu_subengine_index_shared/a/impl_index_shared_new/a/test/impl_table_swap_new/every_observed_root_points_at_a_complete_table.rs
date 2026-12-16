@@ -1,3 +1,7 @@
+use std::sync::atomic::Ordering::Acquire;
+use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::Ordering::Release;
+use std::thread::spawn;
 use crate::f::allocator::Allocator;
 use crate::a::host_root_slot::HostRootSlot;
 use crate::a::root_sentinel::ROOT_SENTINEL;
@@ -17,8 +21,6 @@ use std::ops::Index;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -43,22 +45,22 @@ use std::vec::Vec;
             let words = Arc::clone(&words);
             let root = Arc::clone(&root);
             let stop = Arc::clone(&stop);
-            thread::spawn(move || {
+            spawn(move || {
                 let mut last_epoch = 0u64;
                 let mut observed = 0u64;
-                while !stop.load(Ordering::Acquire) {
+                while !stop.load(Acquire) {
                     let offset = root.load_acquire();
                     if offset == ROOT_SENTINEL {
                         continue;
                     }
                     let base = (offset / 8) as usize;
-                    let count = (words[base + 1].load(Ordering::Relaxed) & 0xffff_ffff)
+                    let count = (words[base + 1].load(Relaxed) & 0xffff_ffff)
                         as usize;
                     let total_words = (TABLE_HEADER_BYTES + SEGMENT_BYTESTable * count) / 8;
                     let mut bytes = Vec::with_capacity(total_words * 8);
                     for w in &words[base..base + total_words] {
                         bytes
-                            .extend_from_slice(&w.load(Ordering::Relaxed).to_le_bytes());
+                            .extend_from_slice(&w.load(Relaxed).to_le_bytes());
                     }
                     let table = SegmentTable::decode(&bytes).expect("complete table");
                     assert_eq!(table.len() as u64, table.epoch());
@@ -74,6 +76,6 @@ use std::vec::Vec;
             table.add(segTable(table.epoch()));
             swap.publish(table).unwrap();
         }
-        stop.store(true, Ordering::Release);
+        stop.store(true, Release);
         assert!(reader.join().unwrap() > 0);
     }

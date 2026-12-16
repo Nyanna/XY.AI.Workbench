@@ -1,3 +1,5 @@
+use crate::e::init_request::InitRequest::Ready;
+use crate::e::init_request::InitRequest::Started;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::device_kind::DeviceKind;
 use crate::c::encoder::Encoder;
@@ -5,7 +7,6 @@ use crate::q::gpu_device_manager::GpuDeviceManager;
 use crate::f::gpu_error::GpuError;
 use crate::i::gpu_shared::GpuShared;
 use crate::p::gpu_subengine::GpuSubengine;
-use crate::e::init_request::InitRequest;
 use crate::d::lease_resource::LeaseResource;
 use crate::d::load_ticket::LoadTicket;
 use crate::d::loaded_encoder::LoadedEncoder;
@@ -29,13 +30,13 @@ fn the_e5_model_loads_onto_the_gpu_and_runs_a_forward_pass() {
     let dim = descriptor.dimension;
     sub.register_model(model.clone(), Arc::new(descriptor)).unwrap();
     match sub.request_model(&model, 1, Instant::now()).unwrap() {
-        InitRequest::Started(ticket) => {
+        Started(ticket) => {
             sub.load_model(&model, ticket, Instant::now()).unwrap()
         }
         _ => panic!("the first request starts the load"),
     }
     let lease = match sub.request_model(&model, 2, Instant::now()).unwrap() {
-        InitRequest::Ready(lease) => lease,
+        Ready(lease) => lease,
         _ => panic!("the loaded model is ready"),
     };
     assert_eq!(lease.handle.class, DeviceKind::Gpu);

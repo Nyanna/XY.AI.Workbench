@@ -1,3 +1,4 @@
+use crate::b::index_error::IndexError::Backend;
 use crate::a::access_method::AccessMethod;
 use crate::b::byte_range::ByteRange;
 use crate::a::d_type_d::DTypeD;
@@ -38,7 +39,7 @@ impl Index for MockIndexIndex {
     }
 
     fn delete(&self, _id: EntryId) -> Result<Option<Stamp>, IndexError> {
-        Err(IndexError::Backend("read only".to_string()))
+        Err(Backend("read only".to_string()))
     }
 
     fn dtype(&self) -> DTypeD {
@@ -78,6 +79,6 @@ impl Index for MockIndexIndex {
         _id: EntryId,
         _payload: PayloadRef<'_>,
     ) -> Result<Stamp, IndexError> {
-        Err(IndexError::Backend("read only".to_string()))
+        Err(Backend("read only".to_string()))
     }
 }

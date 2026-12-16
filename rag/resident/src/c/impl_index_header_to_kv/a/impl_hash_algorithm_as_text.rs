@@ -1,11 +1,14 @@
+use crate::a::hash_algorithm_enum::HashAlgorithm::Cryptographic;
+use crate::a::hash_algorithm_enum::HashAlgorithm::Fast128;
+use crate::a::hash_algorithm_enum::HashAlgorithm::Fast64;
 use crate::a::hash_algorithm_enum::HashAlgorithm;
 
 impl HashAlgorithm {
     pub(crate) fn as_text(self) -> &'static str {
         match self {
-            HashAlgorithm::Fast64 => "fast_64_bit",
-            HashAlgorithm::Fast128 => "fast_128_bit",
-            HashAlgorithm::Cryptographic => "cryptographic",
+            Fast64 => "fast_64_bit",
+            Fast128 => "fast_128_bit",
+            Cryptographic => "cryptographic",
         }
     }
 }

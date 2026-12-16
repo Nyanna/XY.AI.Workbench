@@ -1,9 +1,9 @@
+use crate::d::scope::Scope::Centroid;
 use crate::c::entry_set::EntrySet;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::fake_index_scope::FakeIndexScope;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::fake_selector::FakeSelector;
 use crate::f::resolve_context::ResolveContext;
 use crate::c::resolve_error::ResolveError;
-use crate::d::scope::Scope;
 use crate::h::scope_resolver_registry::ScopeResolverRegistry;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::ctx::ctx;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::ids::ids;
@@ -18,7 +18,7 @@ fn centroid_dedups_in_order_and_truncates_to_count() {
     let selector = FakeSelector::new(&[3, 3, 1, 3, 2, 4]);
     let out = ScopeResolverRegistry::default()
         .resolve(
-            &Scope::Centroid {
+            &Centroid {
                 count: 2,
                 radius: None,
             },

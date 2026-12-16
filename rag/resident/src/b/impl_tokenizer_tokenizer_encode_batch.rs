@@ -1,3 +1,4 @@
+use crate::a::tokenizer_error::TokenizerError::Encode;
 use crate::a::tokenizer_error::TokenizerError;
 use crate::a::tokenizer_tokenizer::TokenizerTokenizer;
 use std::iter::IntoIterator;
@@ -15,7 +16,7 @@ impl TokenizerTokenizer {
         let encodings = self
             .inner
             .encode_batch(texts.to_vec(), true)
-            .map_err(|e| TokenizerError::Encode {
+            .map_err(|e| Encode {
                 reason: e.to_string(),
             })?;
         Ok(

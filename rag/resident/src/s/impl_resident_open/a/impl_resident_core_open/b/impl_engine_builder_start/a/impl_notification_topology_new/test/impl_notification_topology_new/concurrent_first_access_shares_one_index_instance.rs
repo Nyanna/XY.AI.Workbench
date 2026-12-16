@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::c::cpu_error::CpuError;
 use crate::j::impl_cpu_manager_attach::a::cpu_index_spec::CpuIndexSpec;
 use crate::i::cpu_manager::CpuManager;
@@ -20,7 +21,6 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::sync::Barrier;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -42,7 +42,7 @@ fn concurrent_first_access_shares_one_index_instance() {
                 id.clone(),
                 Arc::clone(&barrier),
             );
-            thread::spawn(move || {
+            spawn(move || {
                 barrier.wait();
                 sub.manager().index(&id).unwrap()
             })

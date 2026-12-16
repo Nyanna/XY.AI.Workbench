@@ -1,9 +1,15 @@
+use crate::b::manager_error::ManagerError::InitFailed;
+use crate::b::phase_manager::PhaseManager::Active;
+use crate::b::phase_manager::PhaseManager::Inactive;
+use crate::b::phase_manager::PhaseManager::Initializing;
+use self::RoleManager::Done as RoleManagerDone;
+use self::RoleManager::Initializer as RoleManagerInitializer;
+use self::RoleManager::Waiter as RoleManagerWaiter;
 use crate::a::attempt_manager::AttemptManager;
 use crate::d::index::Index;
 use crate::a::index_id::IndexId;
 use crate::f::index_manager::IndexManager;
 use crate::b::manager_error::ManagerError;
-use crate::b::phase_manager::PhaseManager;
 use crate::e::state_manager::StateManager;
 use std::clone::Clone;
 use std::ops::FnOnce;
@@ -25,24 +31,24 @@ impl IndexManager {
             let mut state = self.lock();
             let index = state.index.clone().ok_or_else(|| self.unavailable())?;
             let role = match &state.phase {
-                PhaseManager::Active => RoleManager::Done,
-                PhaseManager::Initializing(attempt) => RoleManager::Waiter(Arc::clone(attempt)),
-                PhaseManager::Inactive => {
+                Active => RoleManagerDone,
+                Initializing(attempt) => RoleManagerWaiter(Arc::clone(attempt)),
+                Inactive => {
                     let attempt = AttemptManager::new();
-                    state.phase = PhaseManager::Initializing(Arc::clone(&attempt));
-                    RoleManager::Initializer(attempt)
+                    state.phase = Initializing(Arc::clone(&attempt));
+                    RoleManagerInitializer(attempt)
                 }
             };
             (index, role)
         };
-        let failed = |reason: String| ManagerError::InitFailed {
+        let failed = |reason: String| InitFailed {
             index_id: self.index_id.clone(),
             reason,
         };
         match role {
-            RoleManager::Done => Ok(()),
-            RoleManager::Waiter(attempt) => attempt.wait().map_err(failed),
-            RoleManager::Initializer(attempt) => {
+            RoleManagerDone => Ok(()),
+            RoleManagerWaiter(attempt) => attempt.wait().map_err(failed),
+            RoleManagerInitializer(attempt) => {
                 let outcome = match catch_unwind(AssertUnwindSafe(|| init(&index))) {
                     Ok(result) => result,
                     Err(_) => Err("init panicked".to_string()),
@@ -50,9 +56,9 @@ impl IndexManager {
                 {
                     let mut state = self.lock();
                     state.phase = if outcome.is_ok() {
-                        PhaseManager::Active
+                        Active
                     } else {
-                        PhaseManager::Inactive
+                        Inactive
                     };
                 }
                 attempt.finish(outcome.clone());

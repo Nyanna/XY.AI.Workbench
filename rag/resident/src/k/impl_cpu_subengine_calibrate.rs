@@ -1,3 +1,4 @@
+use crate::c::cpu_error::CpuError::Pool;
 use crate::d::background_pool::BackgroundPool;
 use crate::d::calibration_backend::CalibrationBackend;
 use crate::c::calibration_config::CalibrationConfig;
@@ -34,6 +35,6 @@ impl CpuSubengine {
                 };
                 run_calibration(target, &capabilities, &model, backend.as_ref(), &config)
             })
-            .map_err(CpuError::Pool)
+            .map_err(Pool)
     }
 }

@@ -1,7 +1,9 @@
+use crate::a::scoring::Scoring::Cosine;
+use crate::a::scoring::Scoring::DotProduct;
+use crate::a::scoring::Scoring::NegEuclidean;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
 use crate::b::ring_entry::RingEntry;
-use crate::a::scoring::Scoring;
 use crate::a::dot_cpu::dotCpu;
 use crate::q::impl_batch_runner_for_gpu_score_runner::a::scored_hits::tests::entry::entry;
 use crate::o::similarity_step_with::b::run_similarity::a::score::score;
@@ -16,7 +18,7 @@ fn scores_follow_the_cpu_reference_formulas() {
     let ring: Vec<RingEntry> = (0..3).map(|i| entry(i, i == 1)).collect();
     let dots: Vec<f32> = documents.iter().map(|d| dotCpu(&query, d)).collect();
     let norms: Vec<f32> = documents.iter().map(|d| dotCpu(d, d)).collect();
-    for scoring in [Scoring::Cosine, Scoring::DotProduct, Scoring::NegEuclidean] {
+    for scoring in [Cosine, DotProduct, NegEuclidean] {
         let hits = scored_hits(scoring, &query, &ring, &dots, &norms);
         for (hit, document) in hits.iter().zip(&documents) {
             let expected = score(scoring, &query, document);

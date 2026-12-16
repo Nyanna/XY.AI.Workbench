@@ -1,6 +1,6 @@
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::b::code_image::CodeImage;
 use crate::a::compute_capability::ComputeCapability;
-use crate::a::device_handle::DeviceHandle;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_kernel::FixtureKernel;
 use crate::a::load_failure::LoadFailure;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_with_kernel::fixture_withKernel;
@@ -11,7 +11,7 @@ use std::result::Result::Ok;
 
 pub(crate) fn fixtureKernel() -> FixtureKernel {
     fixture_withKernel(
-        DeviceHandle::Gpu(0),
+        Gpu(0),
         Some(ComputeCapability::new(7, 5)),
         Box::new(ok_image),
         Box::new(|_, _| Ok(())),

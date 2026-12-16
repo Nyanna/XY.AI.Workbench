@@ -1,3 +1,5 @@
+use crate::a::pool_error::PoolError::Spawn;
+use std::thread::Builder;
 use crate::d::background_pool::BackgroundPool;
 use crate::a::pool_error::PoolError;
 use crate::c::pool_shared::PoolShared;
@@ -18,7 +20,6 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Condvar;
 use std::sync::Mutex;
-use std::thread;
 use std::vec::Vec;
 
 impl BackgroundPool {
@@ -39,14 +40,14 @@ impl BackgroundPool {
         };
         for i in 0..threads {
             let s = Arc::clone(&pool.shared);
-            let spawned = thread::Builder::new()
+            let spawned = Builder::new()
                 .name(format!("{name}-{i}"))
                 .spawn(move || worker_loopBackground(s));
             match spawned {
                 Ok(h) => lock(&pool.workers).push(h),
                 Err(e) => {
                     pool.shutdown();
-                    return Err(PoolError::Spawn(e));
+                    return Err(Spawn(e));
                 }
             }
         }

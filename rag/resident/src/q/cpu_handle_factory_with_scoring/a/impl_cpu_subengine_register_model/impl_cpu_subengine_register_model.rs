@@ -1,10 +1,13 @@
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::c::cpu_error::CpuError::AlreadyRegistered;
+use crate::c::cpu_error::CpuError::InvalidConfig;
 use crate::c::cpu_error::CpuError;
 use crate::j::cpu_subengine::CpuSubengine;
 use crate::e::encoder_resource::EncoderResource;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::d::loaded_encoder::LoadedEncoder;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
-use crate::a::memory_class::MemoryClass;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::e::model_entry::ModelEntry;
 use crate::a::model_id::ModelId;
@@ -17,7 +20,6 @@ use crate::d::resource_registry::ResourceRegistry;
 use crate::d::text_preprocessor::TextPreprocessor;
 use crate::c::tokenizer_loader::TokenizerLoader;
 use crate::a::lock::lock;
-use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::clone::Clone;
 use std::result::Result::Err;
 use std::result::Result::Ok;
@@ -33,14 +35,14 @@ impl CpuSubengine {
     ) -> Result<(), CpuError> {
         let mut entries = lock(&self.entries);
         if entries.contains_key(&model) {
-            return Err(CpuError::AlreadyRegistered(model));
+            return Err(AlreadyRegistered(model));
         }
         let preprocessor = TextPreprocessor::new(setup.external_normalizer);
         let encoder_key: ResourceKey = format!("enc:{model}");
         let tokenizer_key: ResourceKey = format!("tok:{model}");
         let encoder = self
             .models
-            .encoder_resource(Arc::clone(&setup.descriptor), DeviceClass::Cpu);
+            .encoder_resource(Arc::clone(&setup.descriptor), Cpu);
         let tokenizer = TokenizerLoader::from_descriptor(&setup.descriptor)
             .with_normalization(
                 Arc::new(
@@ -48,11 +50,11 @@ impl CpuSubengine {
                 ),
             );
         self.encoders
-            .register(encoder_key.clone(), MemoryClass::Ram, encoder.loader)
-            .map_err(|e| CpuError::InvalidConfig(format!("{e:?}")))?;
+            .register(encoder_key.clone(), Ram, encoder.loader)
+            .map_err(|e| InvalidConfig(format!("{e:?}")))?;
         self.tokenizers
-            .register(tokenizer_key.clone(), MemoryClass::Ram, Arc::new(tokenizer))
-            .map_err(|e| CpuError::InvalidConfig(format!("{e:?}")))?;
+            .register(tokenizer_key.clone(), Ram, Arc::new(tokenizer))
+            .map_err(|e| InvalidConfig(format!("{e:?}")))?;
         entries
             .insert(
                 model,

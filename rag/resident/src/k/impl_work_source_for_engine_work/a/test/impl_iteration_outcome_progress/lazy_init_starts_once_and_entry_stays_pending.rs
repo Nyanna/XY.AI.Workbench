@@ -1,9 +1,9 @@
+use crate::a::resource_kind::ResourceKind::Encoder;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::fixture_subengine_struct::FixtureSubengine;
 use crate::g::iteration_outcome::IterationOutcome;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::d::load_ticket::LoadTicket;
 use crate::d::queue::Queue;
-use crate::a::resource_kind::ResourceKind;
 use crate::d::impl_ticket_wait::a::state_queue::StateQueue;
 use crate::g::subengine_loop::SubengineLoop;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::test_handle::TestHandle;
@@ -19,7 +19,7 @@ use std::time::Instant;
 fn lazy_init_starts_once_and_entry_stays_pending() {
     let f = buildSubengine(100, false, false, allow_flag());
     let now = Instant::now();
-    let ticket = f.own.push(metaSubengine(ResourceKind::Encoder), 7);
+    let ticket = f.own.push(metaSubengine(Encoder), 7);
     let first = f.engine.run_iteration(now);
     assert_eq!(first.inits_started, 1);
     assert_eq!(first.claimed, 0);

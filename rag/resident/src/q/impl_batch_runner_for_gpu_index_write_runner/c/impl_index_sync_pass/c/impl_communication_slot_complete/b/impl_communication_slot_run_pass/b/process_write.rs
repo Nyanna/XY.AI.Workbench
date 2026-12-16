@@ -1,3 +1,8 @@
+use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::b::impl_communication_slot_run_pass::a::write_step::WriteStep::Applied;
+use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::b::impl_communication_slot_run_pass::a::write_step::WriteStep::Failed;
+use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::b::impl_communication_slot_run_pass::a::write_step::WriteStep::Readback;
+use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::b::impl_communication_slot_run_pass::a::write_step::WriteStep::Skipped;
+use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::b::impl_communication_slot_run_pass::a::write_step::WriteStep::Unmapped;
 use crate::a::addr::Addr;
 use crate::b::device_readback::DeviceReadback;
 use crate::b::embedding_write::EmbeddingWrite;
@@ -42,28 +47,28 @@ pub(crate) fn process_write(
     buf: &mut Vec<u8>,
 ) -> WriteStep {
     let Some(spec) = current.segments().iter().find(|s| s.id() == w.segment) else {
-        return WriteStep::Unmapped;
+        return Unmapped;
     };
     let Some(binding) = dir.binding(spec.id()) else {
-        return WriteStep::Unmapped;
+        return Unmapped;
     };
     let Some(entry_ref) = binding.assignment.lookup(w.slot) else {
-        return WriteStep::Skipped;
+        return Skipped;
     };
     let (Ok(addr), Ok(range)) = (
         binding.assignment.device_addr(w.slot),
         binding.assignment.byte_range(w.slot),
     ) else {
-        return WriteStep::Unmapped;
+        return Unmapped;
     };
     let Some(len) = range
         .end
         .checked_sub(range.start)
         .and_then(|l| usize::try_from(l).ok()) else {
-        return WriteStep::Unmapped;
+        return Unmapped;
     };
     if len == 0 {
-        return WriteStep::Skipped;
+        return Skipped;
     }
     let entry = entry_ref.entry;
     if entry != w.entry {
@@ -76,7 +81,7 @@ pub(crate) fn process_write(
     buf.clear();
     buf.resize(len, 0);
     if let Err(e) = readback.read_back(addr, &mut buf[..len]) {
-        return WriteStep::Readback(e);
+        return Readback(e);
     }
     let current_payload = index.read(entry);
     let payload = PayloadRef {
@@ -86,14 +91,14 @@ pub(crate) fn process_write(
     match index.write(entry, payload) {
         Ok(stamp) => {
             residency.set_known_stamp(entry, stamp);
-            WriteStep::Applied(len)
+            Applied(len)
         }
         Err(e) => {
             warn!(
                 target : LOG_TARGETCommunicationSlot, "index write failed entry={:?} slot={:?}: {}",
                 entry, w.slot, e
             );
-            WriteStep::Failed(len)
+            Failed(len)
         }
     }
 }

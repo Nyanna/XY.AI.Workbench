@@ -1,3 +1,9 @@
+use crate::a::lane_kind::LaneKind::Query;
+use crate::a::priority::Priority::Normal;
+use cudarc::driver::result::free_sync;
+use cudarc::driver::result::malloc_sync;
+use cudarc::driver::result::memcpy_dtoh_sync;
+use cudarc::driver::result::memset_d8_sync;
 use crate::a::arch_level::ArchLevel;
 use crate::a::code_kind::CodeKind;
 use crate::e::cuda_backend::CudaBackend;
@@ -19,15 +25,12 @@ use crate::b::kernel_source::KernelSource;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
 use crate::c::lane_error::LaneError;
-use crate::a::lane_kind::LaneKind;
 use crate::a::launch_config::LaunchConfig;
-use crate::a::priority::Priority;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::smoke_count::SMOKE_COUNT;
 use crate::a::variant::Variant;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::real_gpu::real_gpu;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::smoke_kernel::smoke_kernel;
 use cudarc::driver::CudaContext;
-use cudarc::driver::result as drv;
 use cudarc::driver::result;
 use std::default::Default;
 use std::iter::Iterator;
@@ -52,16 +55,16 @@ fn a_jit_compiled_kernel_runs_on_a_gpu_lane() {
     assert_eq!(kernel.image_kind, CodeKind::Ptx);
     let backend = CudaBackend::new();
     backend.retain_primary_context(0).unwrap();
-    let stream = backend.create_stream(0, Priority::Normal).unwrap();
+    let stream = backend.create_stream(0, Normal).unwrap();
     let lane = Lane::new(
-        LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
+        LaneConfig::preset(Query, DeviceHandle::Gpu(0)),
         Some(stream),
     );
     let ctx = CudaContext::new(0).unwrap();
     ctx.bind_to_thread().unwrap();
     let bytes = SMOKE_COUNT as usize * 4;
-    let out = unsafe { drv::malloc_sync(bytes) }.unwrap();
-    unsafe { drv::memset_d8_sync(out, 0, bytes) }.unwrap();
+    let out = unsafe { malloc_sync(bytes) }.unwrap();
+    unsafe { memset_d8_sync(out, 0, bytes) }.unwrap();
     let mut params = Vec::with_capacity(16);
     params.extend_from_slice(&out.to_ne_bytes());
     params.extend_from_slice(&7u32.to_ne_bytes());
@@ -81,8 +84,8 @@ fn a_jit_compiled_kernel_runs_on_a_gpu_lane() {
         });
     ctx.bind_to_thread().unwrap();
     let mut got = vec![0u32; SMOKE_COUNT as usize];
-    let copied = unsafe { drv::memcpy_dtoh_sync(&mut got, out) };
-    let _ = unsafe { drv::free_sync(out) };
+    let copied = unsafe { memcpy_dtoh_sync(&mut got, out) };
+    let _ = unsafe { free_sync(out) };
     finished.unwrap();
     copied.unwrap();
     let want: Vec<u32> = (0..SMOKE_COUNT).map(|i| 7 + i).collect();

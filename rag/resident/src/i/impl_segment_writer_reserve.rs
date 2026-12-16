@@ -1,3 +1,7 @@
+use crate::d::write_error::WriteError::InvalidCentroid;
+use crate::d::write_error::WriteError::NoFreeSlot;
+use crate::d::write_error::WriteError::TokensExceedClass;
+use crate::d::write_error::WriteError::TokensOutOfRange;
 use crate::a::addr::Addr;
 use crate::a::centroid_id::CentroidId;
 use crate::b::entry_ref::EntryRef;
@@ -30,16 +34,16 @@ impl SegmentWriter {
         centroid: Option<CentroidId>,
     ) -> Result<Reservation, WriteError> {
         if centroid == Some(CentroidId(NO_CENTROID)) {
-            return Err(WriteError::InvalidCentroid);
+            return Err(InvalidCentroid);
         }
         if tokens > MAX_TOKENSSegment {
-            return Err(WriteError::TokensOutOfRange {
+            return Err(TokensOutOfRange {
                 tokens,
             });
         }
         let max = self.view.class().max_tokens();
         if tokens > max {
-            return Err(WriteError::TokensExceedClass {
+            return Err(TokensExceedClass {
                 tokens,
                 max,
             });
@@ -47,7 +51,7 @@ impl SegmentWriter {
         let mut st = self.lock();
         Self::sweep_expired(&mut st, false);
         if st.cursor >= self.view.slot_count() {
-            return Err(WriteError::NoFreeSlot);
+            return Err(NoFreeSlot);
         }
         let slot = SlotKernel(st.cursor);
         let addr = self.assignment.device_addr(slot)?;

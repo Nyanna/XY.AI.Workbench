@@ -1,4 +1,4 @@
-use crate::a::advice_advice::AdviceAdvice;
+use crate::a::advice_advice::AdviceAdvice::WillNeed;
 use crate::a::blocking_error::BlockingError;
 use crate::b::byte_range::ByteRange;
 use crate::a::entry_id::EntryId;
@@ -24,7 +24,7 @@ impl IndexResidency {
     ) -> Result<OwnedPayload, ResidencyErrorIndex> {
         let index = self.index()?;
         if let Some(range) = hint {
-            self.inner.hint(range.offset, range.len, AdviceAdvice::WillNeed);
+            self.inner.hint(range.offset, range.len, WillNeed);
         }
         read_blocking(move || OwnedPayload::from(index.read(id)))
             .await

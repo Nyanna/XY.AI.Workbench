@@ -1,3 +1,4 @@
+use crate::c::decode_error::DecodeError::Data;
 use crate::a::copied_ranges::CopiedRanges;
 use crate::c::decode_error::DecodeError;
 use crate::a::read_batch_rows::READ_BATCH_ROWS;
@@ -30,5 +31,5 @@ pub(crate) fn open_reader(
 }
 
 pub(crate) fn reader_error(e: ParquetError) -> DecodeError {
-    DecodeError::Data(format!("unreadable row data: {e}"))
+    Data(format!("unreadable row data: {e}"))
 }

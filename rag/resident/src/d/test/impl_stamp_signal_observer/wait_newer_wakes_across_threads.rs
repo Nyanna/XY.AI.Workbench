@@ -1,3 +1,5 @@
+use std::thread::sleep;
+use std::thread::spawn;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;
@@ -9,7 +11,6 @@ use crate::d::impl_stamp_signal_observer::tests::pr_index::prIndex;
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::sync::Arc;
-use std::thread;
 use std::time::Duration;
 
 #[test]
@@ -18,8 +19,8 @@ fn wait_newer_wakes_across_threads() {
     let mut obs = idx.subscribe();
     let writer = {
         let idx = Arc::clone(&idx);
-        thread::spawn(move || {
-            thread::sleep(Duration::from_millis(20));
+        spawn(move || {
+            sleep(Duration::from_millis(20));
             idx.write(EntryId(1), prIndex(&[0; 4], b"")).unwrap()
         })
     };

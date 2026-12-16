@@ -1,3 +1,4 @@
+use crate::d::write_error::WriteError::NotReserved;
 use crate::d::event::Event;
 use crate::c::pending_slot::PendingSlot;
 use crate::c::reservation::Reservation;
@@ -22,7 +23,7 @@ impl SegmentWriter {
         match st.pending.get_mut(&res.slot.0) {
             Some(p) if !p.queued => p.queued = true,
             _ => {
-                return Err(WriteError::NotReserved {
+                return Err(NotReserved {
                     slot: res.slot,
                 });
             }

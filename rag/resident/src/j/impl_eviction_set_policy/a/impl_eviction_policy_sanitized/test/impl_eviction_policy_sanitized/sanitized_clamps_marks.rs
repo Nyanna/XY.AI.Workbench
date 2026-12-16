@@ -1,5 +1,5 @@
+use crate::a::tier_eviction::TierEviction::Vram;
 use crate::a::eviction_policy::EvictionPolicy;
-use crate::a::tier_eviction::TierEviction;
 use std::ops::Fn;
 use std::time::Duration;
 
@@ -7,7 +7,7 @@ use std::time::Duration;
 fn sanitized_clamps_marks() {
     let idle = Duration::from_secs(1);
     let clamp = |high: f64, low: f64| {
-        let p = EvictionPolicy { high, low, idle }.sanitized(TierEviction::Vram);
+        let p = EvictionPolicy { high, low, idle }.sanitized(Vram);
         (p.high, p.low)
     };
     assert_eq!(clamp(2.0, 5.0), (1.0, 1.0));
@@ -16,6 +16,6 @@ fn sanitized_clamps_marks() {
     assert_eq!(clamp(0.5, 0.2), (0.5, 0.2));
     assert_eq!(clamp(0.5, - 0.2), (0.5, 0.0));
     assert_eq!(
-        EvictionPolicy { high : 0.5, low : 0.2, idle } .sanitized(TierEviction::Vram).idle, idle
+        EvictionPolicy { high : 0.5, low : 0.2, idle } .sanitized(Vram).idle, idle
     );
 }

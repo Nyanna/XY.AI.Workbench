@@ -1,12 +1,12 @@
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Ram;
 use crate::g::chain_input::ChainInput;
 use crate::f::chain_kind::ChainKind;
 use crate::i::start_chain::b::chain_start::ChainStart;
 use crate::i::impl_collector_chain_collect::a::collected_result::CollectedResult;
 use crate::h::collector_chain::CollectorChain;
 use crate::g::operation_node::OperationNode;
-use crate::d::ram_data::RamData;
 use crate::b::result_error_chain::ResultErrorChain;
-use crate::f::step_output::StepOutput;
 use crate::f::task::Task;
 use crate::a::task_error::TaskError;
 use crate::a::task_id::TaskId;
@@ -36,7 +36,7 @@ fn last_node_is_materialized_and_stores_the_result() {
     assert_eq!(flags, [false, false, true]);
     assert!(nodes.iter().all(| n | n.task_id() == TaskId(42)));
     match task.result() {
-        Some(Ok(StepOutput::Ram(RamData::Floats(v)))) => assert_eq!(v, & vec![3.0, 4.0]),
+        Some(Ok(Ram(Floats(v)))) => assert_eq!(v, & vec![3.0, 4.0]),
         _ => panic!("task not completed with the last output"),
     }
     assert_eq!(

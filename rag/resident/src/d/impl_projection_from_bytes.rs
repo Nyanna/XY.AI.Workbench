@@ -1,3 +1,4 @@
+use serde_json::from_slice;
 use crate::a::entry_projection::EntryProjection;
 use crate::a::projection::Projection;
 use crate::a::projection_error::ProjectionError;
@@ -36,7 +37,7 @@ impl Projection {
             .checked_add(8)
             .filter(|end| *end <= bytes.len() as u64)
             .ok_or_else(|| load_errorProjection("header length exceeds input size"))? as usize;
-        let value: Value = serde_json::from_slice(&bytes[8..data_start])
+        let value: Value = from_slice(&bytes[8..data_start])
             .map_err(|e| load_errorProjection(format!("header JSON: {e}")))?;
         let header = value
             .as_object()

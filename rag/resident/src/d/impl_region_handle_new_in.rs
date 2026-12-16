@@ -1,3 +1,5 @@
+use crate::b::region_error::RegionError::OutOfBounds;
+use crate::b::region_error::RegionError::Overflow;
 use crate::b::arena::Arena;
 use crate::a::arena_kind::ArenaKind;
 use crate::a::arena_offset::ArenaOffset;
@@ -16,9 +18,9 @@ impl RegionHandle {
         len: u64,
         generation: Generation,
     ) -> Result<RegionHandle, RegionError> {
-        offset.checked_add(len).ok_or(RegionError::Overflow)?;
+        offset.checked_add(len).ok_or(Overflow)?;
         if !arena.contains(offset, len) {
-            return Err(RegionError::OutOfBounds {
+            return Err(OutOfBounds {
                 offset,
                 len,
                 capacity: arena.capacity,

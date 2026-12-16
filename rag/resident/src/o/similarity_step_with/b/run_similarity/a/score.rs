@@ -1,11 +1,13 @@
+use crate::a::scoring::Scoring::DotProduct;
+use crate::a::scoring::Scoring::NegEuclidean;
 use crate::a::scoring::Scoring;
 use crate::a::dot_cpu::dotCpu;
 use crate::a::sq_dist_cpu::sq_distCpu;
 
 pub(crate) fn score(scoring: Scoring, a: &[f32], b: &[f32]) -> f32 {
     match scoring {
-        Scoring::DotProduct => dotCpu(a, b),
-        Scoring::NegEuclidean => -sq_distCpu(a, b).sqrt(),
+        DotProduct => dotCpu(a, b),
+        NegEuclidean => -sq_distCpu(a, b).sqrt(),
         _ => {
             let na = dotCpu(a, a).sqrt();
             let nb = dotCpu(b, b).sqrt();

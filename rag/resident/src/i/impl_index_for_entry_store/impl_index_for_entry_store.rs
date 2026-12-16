@@ -1,3 +1,7 @@
+use crate::a::meta_source::MetaSource::Keep;
+use crate::b::index_error::IndexError::Backend;
+use crate::c::slot_entry::SlotEntry::Live as SlotEntryLive;
+use crate::c::slot_entry::SlotEntry::Tombstone;
 use crate::a::access_method::AccessMethod;
 use crate::a::d_type_d::DTypeD;
 use crate::b::entry_error::EntryError;
@@ -8,13 +12,11 @@ use crate::b::index_error::IndexError;
 use crate::b::index_header::IndexHeader;
 use crate::d::lazy_index_file::LazyIndexFile;
 use crate::b::live::Live;
-use crate::a::meta_source::MetaSource;
 use crate::a::open_error::OpenError;
 use crate::b::payload_index::PayloadIndex;
 use crate::a::payload_ref::PayloadRef;
 use crate::c::runtime::Runtime;
 use crate::a::shared_bytes::SharedBytes;
-use crate::c::slot_entry::SlotEntry;
 use crate::a::stamp::Stamp;
 use crate::c::stamp_observer::StampObserver;
 use crate::b::stamp_signal::StampSignal;
@@ -40,7 +42,7 @@ impl Index for EntryStore {
     }
 
     fn delete(&self, id: EntryId) -> Result<Option<Stamp>, IndexError> {
-        self.remove(id).map_err(|e| IndexError::Backend(e.to_string()))
+        self.remove(id).map_err(|e| Backend(e.to_string()))
     }
 
     fn dtype(&self) -> DTypeD {
@@ -49,21 +51,21 @@ impl Index for EntryStore {
 
     fn read(&self, id: EntryId) -> PayloadIndex {
         match self.overlay_lookup(id) {
-            Some(SlotEntry::Live(live)) => {
+            Some(SlotEntryLive(live)) => {
                 PayloadIndex {
                     vector: live.vector,
                     meta: live.meta,
                 }
             }
-            Some(SlotEntry::Tombstone) => PayloadIndex::default(),
+            Some(Tombstone) => PayloadIndex::default(),
             None => self.file.as_ref().map(|file| file.read(id)).unwrap_or_default(),
         }
     }
 
     fn stamp(&self, id: EntryId) -> Option<Stamp> {
         match self.overlay_lookup(id) {
-            Some(SlotEntry::Live(live)) => Some(live.stamp),
-            Some(SlotEntry::Tombstone) => None,
+            Some(SlotEntryLive(live)) => Some(live.stamp),
+            Some(Tombstone) => None,
             None => {
                 let file = self.file.as_ref()?;
                 file.stamp(id)
@@ -84,8 +86,8 @@ impl Index for EntryStore {
             .overlay_read()
             .iter()
             .map(|(id, slot)| match slot {
-                SlotEntry::Live(live) => (*id, Some(live.stamp)),
-                SlotEntry::Tombstone => (*id, None),
+                SlotEntryLive(live) => (*id, Some(live.stamp)),
+                Tombstone => (*id, None),
             })
             .collect();
         merge_stamps(file, overlay)
@@ -104,8 +106,8 @@ impl Index for EntryStore {
             payload.vector.len(), expected,
             "vector length does not match the index dimension"
         );
-        self.upsert_with(id, payload.vector, MetaSource::Keep)
-            .map_err(|e| IndexError::Backend(e.to_string()))
+        self.upsert_with(id, payload.vector, Keep)
+            .map_err(|e| Backend(e.to_string()))
     }
 }
 

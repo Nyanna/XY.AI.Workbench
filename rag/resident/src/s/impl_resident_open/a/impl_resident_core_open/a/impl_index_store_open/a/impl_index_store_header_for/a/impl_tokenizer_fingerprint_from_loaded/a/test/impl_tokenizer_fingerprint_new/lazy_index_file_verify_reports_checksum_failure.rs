@@ -1,3 +1,4 @@
+use std::fs::remove_file;
 use crate::a::entry_id::EntryId;
 use crate::d::lazy_index_file::LazyIndexFile;
 use crate::a::open_error::OpenError;
@@ -27,5 +28,5 @@ fn lazy_index_file_verify_reports_checksum_failure() {
     let lax = openParquet(&path, decoder(), true, false);
     lax.ensure_open().unwrap();
     assert_eq!(&* lax.read(EntryId(30)).vector, data[2].vector_bytes().as_slice());
-    let _ = std::fs::remove_file(path);
+    let _ = remove_file(path);
 }

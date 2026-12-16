@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::a::access_error::AccessError;
 
-impl std::error::Error for AccessError {}
+impl Error for AccessError {}

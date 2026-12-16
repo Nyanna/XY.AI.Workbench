@@ -1,3 +1,4 @@
+use crate::a::task_kind_tag::TaskKindTag::Similarity;
 use crate::b::batch_info::BatchInfo;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::chain_builder::ChainBuilder;
 use crate::g::chain_input::ChainInput;
@@ -16,7 +17,6 @@ use crate::a::planner_config_error::PlannerConfigError;
 use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::f::task::Task;
-use crate::a::task_kind_tag::TaskKindTag;
 use crate::g::task_planner::TaskPlanner;
 use crate::g::task_spec::TaskSpec;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::builder::builder;
@@ -54,7 +54,7 @@ fn unknown_model_without_default_or_expander() {
         PlanError::UnknownModel { model : "ghost".to_string() }
     );
     let planner = builder(&trioPlanner(&log), &values)
-        .without_expander(E5_SMALL_MODEL_ID, TaskKindTag::Similarity)
+        .without_expander(E5_SMALL_MODEL_ID, Similarity)
         .build();
     planner.start().unwrap();
     let error = plan_err(planner.expand(&new_taskPlanner(vector_spec())));

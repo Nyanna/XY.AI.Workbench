@@ -1,4 +1,5 @@
-use crate::a::arena_kind::ArenaKind;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use std::sync::atomic::Ordering::SeqCst;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::collect_sink::CollectSink;
 use crate::i::device_transfer::DeviceTransfer;
@@ -15,17 +16,16 @@ use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segme
 use std::convert::Into;
 use std::option::Option::Some;
 use std::result::Result::Err;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn sink_error_frees_region() {
     let source = MemSource::uniform(4, 32, true);
     let Some(f) = fixtureDevice(source, 2, 64) else { return };
-    let before = f.backend.available(ArenaKind::IndexSegments).unwrap();
-    f.sink.fail.store(true, Ordering::SeqCst);
+    let before = f.backend.available(IndexSegments).unwrap();
+    f.sink.fail.store(true, SeqCst);
     assert_eq!(
         f.transfer.load_segment_blocking(& idsDevice(0..4)),
         Err(DeviceTransferError::Sink(SinkError("refused".into())))
     );
-    assert_eq!(f.backend.available(ArenaKind::IndexSegments).unwrap(), before);
+    assert_eq!(f.backend.available(IndexSegments).unwrap(), before);
 }

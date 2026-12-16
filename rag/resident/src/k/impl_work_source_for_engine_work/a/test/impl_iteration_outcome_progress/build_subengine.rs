@@ -1,9 +1,9 @@
+use crate::a::memory_class::MemoryClass::Ram;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::enc::ENC;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::fixture_subengine_struct::FixtureSubengine;
 use crate::e::init_starter::InitStarter;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::d::load_ticket::LoadTicket;
-use crate::a::memory_class::MemoryClass;
 use crate::a::pull_filter::PullFilter;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::q_subengine::QSubengine;
 use crate::d::queue::Queue;
@@ -43,7 +43,7 @@ pub(crate) fn buildSubengine(
             fail,
             log: log.clone(),
         });
-        registry.register(key.to_string(), MemoryClass::Ram, loader).unwrap();
+        registry.register(key.to_string(), Ram, loader).unwrap();
     }
     let tickets: Arc<Mutex<Vec<LoadTicket<TestHandle>>>> = Arc::new(
         Mutex::new(Vec::new()),

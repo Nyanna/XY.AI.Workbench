@@ -1,4 +1,4 @@
-use crate::a::change_error::ChangeError;
+use crate::a::change_error::ChangeError::Failed;
 use crate::i::change_handle::ChangeHandle;
 use crate::b::change_status::ChangeStatus;
 use crate::f::gap_context::GapContext;
@@ -22,12 +22,12 @@ fn failure_and_panic_do_not_stop_gap() {
     let l = laneKernel();
     let log = Arc::new(Mutex::new(Vec::new()));
     let h1 = sync
-        .submit(&l, Box::new(|_| Err(ChangeError::Failed("x".into()))))
+        .submit(&l, Box::new(|_| Err(Failed("x".into()))))
         .unwrap();
     let h2 = sync.submit(&l, Box::new(|_| panic!("boom"))).unwrap();
     let h3 = sync.submit(&l, ok_change(&log, 3)).unwrap();
     assert_eq!(sync.gap_begin(&l, GapKind::BatchEnd, LONG), 3);
-    assert_eq!(h1.status(), ChangeStatus::Failed(ChangeError::Failed("x".into())));
-    assert_eq!(h2.status(), ChangeStatus::Failed(ChangeError::Failed("boom".into())));
+    assert_eq!(h1.status(), ChangeStatus::Failed(Failed("x".into())));
+    assert_eq!(h2.status(), ChangeStatus::Failed(Failed("boom".into())));
     assert_eq!(h3.status(), ChangeStatus::Applied);
 }

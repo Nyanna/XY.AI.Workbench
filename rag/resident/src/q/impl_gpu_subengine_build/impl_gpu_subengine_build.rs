@@ -1,3 +1,9 @@
+use crate::a::lane_kind::LaneKind::CopyD2H;
+use crate::a::lane_kind::LaneKind::CopyH2D;
+use crate::a::lane_kind::LaneKind::Insert;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::a::lane_kind::LaneKind::Update;
+use crate::f::gpu_error::GpuError::Subengine as GpuErrorSubengine;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::d_type_d::DTypeD;
 use crate::d::detected_capabilities::DetectedCapabilities;
@@ -16,7 +22,6 @@ use crate::h::index_shared::IndexShared;
 use crate::e::kernel_provider::KernelProvider;
 use crate::g::kernel_register::KernelRegister;
 use crate::b::lane_config::LaneConfig;
-use crate::a::lane_kind::LaneKind;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::d::loaded_encoder::LoadedEncoder;
 use crate::a::model_id::ModelId;
@@ -52,11 +57,11 @@ impl GpuSubengine {
         let ordinal = info.ordinal;
         let device = DeviceHandle::Gpu(ordinal);
         let lanes = [
-            LaneKind::Query,
-            LaneKind::Insert,
-            LaneKind::Update,
-            LaneKind::CopyH2D,
-            LaneKind::CopyD2H,
+            Query,
+            Insert,
+            Update,
+            CopyH2D,
+            CopyD2H,
         ]
             .into_iter()
             .map(|kind| lane_config(kind, device, cfg.lane_workspace_bytes))
@@ -80,7 +85,7 @@ impl GpuSubengine {
                 Arc::clone(&shared.kernels) as Arc<dyn KernelProvider>,
                 Arc::clone(&shared.registrations),
             )
-            .map_err(GpuError::Subengine)?;
+            .map_err(GpuErrorSubengine)?;
         core.adopt_scorer();
         let offers = Subengine::offers(&core);
         let vram = VramManager::new(ordinal, Arc::clone(&backend), &cfg);

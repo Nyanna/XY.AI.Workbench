@@ -1,4 +1,4 @@
-use crate::a::arena_kind::ArenaKind;
+use crate::a::arena_kind::ArenaKind::Workspace;
 use crate::a::d_type_d::DTypeD;
 use crate::e::device_result::DeviceResult;
 use crate::h::gpu_workspace::GpuWorkspace;
@@ -14,7 +14,7 @@ use std::string::String;
 impl GpuWorkspace {
     /// Number of rows of a device output of this workspace that holds rows of `dim` F32 values.
     pub(crate) fn rows_of(&self, result: &DeviceResult, dim: usize) -> Result<usize, String> {
-        if result.handle.arena() != ArenaKind::Workspace {
+        if result.handle.arena() != Workspace {
             return Err(format!("the device output lives in the {:?} arena", result.handle.arena()));
         }
         let layout = result.tensor.layout();

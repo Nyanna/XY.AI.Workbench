@@ -1,8 +1,8 @@
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::a::arch_level::ArchLevel;
 use crate::b::code_image::CodeImage;
 use crate::a::compute_capability::ComputeCapability;
 use crate::a::d_type_d::DTypeD;
-use crate::a::device_handle::DeviceHandle;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_kernel::FixtureKernel;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::d::kernel_enum::Kernel;
@@ -24,7 +24,7 @@ use std::result::Result::Ok;
 #[test]
 fn request_uses_target_arch() {
     let f = fixture_withKernel(
-        DeviceHandle::Gpu(0),
+        Gpu(0),
         Some(ComputeCapability::new(8, 6)),
         Box::new(ok_image),
         Box::new(|_, _| Ok(())),

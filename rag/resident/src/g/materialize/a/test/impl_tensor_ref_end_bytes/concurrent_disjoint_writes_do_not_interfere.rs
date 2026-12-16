@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::g::materialize::a::impl_tensor_ref_end_bytes::tests::mem_backend_memory::MemBackendMemory;
@@ -12,7 +13,7 @@ fn concurrent_disjoint_writes_do_not_interfere() {
     let handles: Vec<_> = (0..8u8)
         .map(|i| {
             let r = r.clone();
-            std::thread::spawn(move || {
+            spawn(move || {
                 let chunk = vec![i + 1; 1024];
                 for _ in 0..50 {
                     r.write(i as usize * 1024, &chunk).unwrap();

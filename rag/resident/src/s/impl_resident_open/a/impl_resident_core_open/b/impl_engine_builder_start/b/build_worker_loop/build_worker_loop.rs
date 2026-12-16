@@ -1,4 +1,4 @@
-use crate::a::device_kind::DeviceKind;
+use crate::a::device_kind::DeviceKind::Gpu;
 use crate::b::expand_step::ExpandStep;
 use crate::g::finished_handler::FinishedHandler;
 use crate::f::finished_lane::FinishedLane;
@@ -24,7 +24,7 @@ pub(crate) fn build_worker_loop<X: ExpandStep + 'static>(
     let mut gpu_feeds = Vec::new();
     let mut cpu_feeds = Vec::new();
     for handle in routes.iter() {
-        let gpu = handle.device() == DeviceKind::Gpu;
+        let gpu = handle.device() == Gpu;
         if gpu != gpu_worker {
             continue;
         }
@@ -43,7 +43,7 @@ pub(crate) fn build_worker_loop<X: ExpandStep + 'static>(
                 Err(unhandled) => lane = unhandled,
             }
         }
-        log::warn!("finished lane with tag {} belongs to no sub-engine", lane.tag);
+        warn!("finished lane with tag {} belongs to no sub-engine", lane.tag);
     });
     WorkerLoop::new(
         Arc::clone(completion),

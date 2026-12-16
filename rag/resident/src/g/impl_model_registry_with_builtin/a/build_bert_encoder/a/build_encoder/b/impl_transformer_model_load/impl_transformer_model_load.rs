@@ -1,3 +1,15 @@
+use candle_core::Error::CannotFindTensor;
+use candle_core::Error::Context;
+use candle_core::Error::WithBacktrace;
+use candle_core::Error::WithPath;
+use candle_transformers::models::bert::HiddenAct::Gelu;
+use candle_transformers::models::bert::HiddenAct::GeluApproximate;
+use candle_transformers::models::bert::HiddenAct::Relu;
+use crate::a::transformer_error::TransformerError::Incompatible;
+use crate::a::transformer_error::TransformerError::WeightNameMismatch;
+use serde_json::from_str;
+use std::fs::read_to_string;
+use std::panic::catch_unwind;
 use crate::g::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::a::config_fields::ConfigFields;
 use crate::a::d_type_d::DTypeD;
 use crate::a::device_handle::DeviceHandle;
@@ -14,7 +26,6 @@ use crate::a::device_kind::DeviceKind as DeviceClass;
 use candle_core::DType as LibDType;
 use candle_core::DType;
 use candle_core::Device;
-use candle_core::Error as E;
 use candle_core::Error;
 use candle_nn::VarBuilder;
 use candle_transformers::models::bert::BertModel;
@@ -139,7 +150,7 @@ impl TransformerModel {
         };
         for name in expected_tensor_names(prefix, config.num_hidden_layers) {
             if !has(&name) {
-                return Err(TransformerError::WeightNameMismatch {
+                return Err(WeightNameMismatch {
                     name,
                 });
             }
@@ -192,15 +203,15 @@ pub(crate) fn expected_tensor_names(prefix: &str, layers: usize) -> Vec<String> 
 }
 
 pub(crate) fn incompatibleTransformer(reason: impl Into<String>) -> TransformerError {
-    TransformerError::Incompatible {
+    Incompatible {
         reason: reason.into(),
     }
 }
 
-pub(crate) fn map_load_error(e: candle_core::Error) -> TransformerError {
+pub(crate) fn map_load_error(e: Error) -> TransformerError {
     match missing_tensor(&e) {
         Some(name) => {
-            TransformerError::WeightNameMismatch {
+            WeightNameMismatch {
                 name,
             }
         }
@@ -208,19 +219,18 @@ pub(crate) fn map_load_error(e: candle_core::Error) -> TransformerError {
     }
 }
 
-pub(crate) fn missing_tensor(e: &candle_core::Error) -> Option<String> {
-    use candle_core::Error as E;
+pub(crate) fn missing_tensor(e: &Error) -> Option<String> {
     match e {
-        E::CannotFindTensor { path } => Some(path.clone()),
-        E::Context { inner, .. }
-        | E::WithPath { inner, .. }
-        | E::WithBacktrace { inner, .. } => missing_tensor(inner),
+        CannotFindTensor { path } => Some(path.clone()),
+        Context { inner, .. }
+        | WithPath { inner, .. }
+        | WithBacktrace { inner, .. } => missing_tensor(inner),
         _ => None,
     }
 }
 
 pub(crate) fn open_gpu() -> Result<(Device, DeviceHandle), TransformerError> {
-    match std::panic::catch_unwind(|| Device::new_cuda(0)) {
+    match catch_unwind(|| Device::new_cuda(0)) {
         Ok(Ok(device)) => Ok((device, DeviceHandle::Gpu(0))),
         Ok(Err(e)) => Err(load_errorTransformer(format!("GPU-Device 0 nicht verfügbar: {e}"))),
         Err(_) => {
@@ -235,20 +245,20 @@ pub(crate) fn open_gpu() -> Result<(Device, DeviceHandle), TransformerError> {
 
 pub(crate) fn parse_hidden_act(name: &str) -> Option<HiddenAct> {
     match name {
-        "gelu" => Some(HiddenAct::Gelu),
+        "gelu" => Some(Gelu),
         "gelu_new" | "gelu_pytorch_tanh" | "gelu_fast" => {
-            Some(HiddenAct::GeluApproximate)
+            Some(GeluApproximate)
         }
-        "relu" => Some(HiddenAct::Relu),
+        "relu" => Some(Relu),
         _ => None,
     }
 }
 
 pub(crate) fn read_config(path: &Path) -> Result<ParsedConfig, TransformerError> {
     let shown = path.display().to_string();
-    let text = std::fs::read_to_string(path)
+    let text = read_to_string(path)
         .map_err(|e| load_errorTransformer(format!("Config {shown} nicht lesbar: {e}")))?;
-    let value: Value = serde_json::from_str(&text)
+    let value: Value = from_str(&text)
         .map_err(|e| load_errorTransformer(
             format!("Config {shown} ist kein gültiges JSON: {e}"),
         ))?;

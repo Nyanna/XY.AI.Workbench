@@ -1,4 +1,4 @@
-use crate::f::encode_and_batch::a::embed_mode::EmbedMode;
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Query;
 use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::q::cpu_handle_factory_with_scoring::a::impl_cpu_subengine_register_model::a::impl_text_preprocessor_new::tests::mask_text::MASKText;
@@ -17,7 +17,7 @@ fn query_padding_applies_after_truncation_up_to_query_len() {
             &identity(),
             &multi(5),
             &["hello world hello"],
-            EmbedMode::Query,
+            Query,
         )
         .unwrap();
     assert_eq!(out, vec![vec![7, 2, 3, MASKText, MASKText]]);

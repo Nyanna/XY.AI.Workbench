@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::c::capability_set::CapabilitySet;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::mock_engine::MockEngine;
 use crate::a::model_id::ModelId;
@@ -12,7 +13,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
-use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 impl Subengine for MockEngine {
@@ -21,7 +21,7 @@ impl Subengine for MockEngine {
         if let Some(reason) = &self.activate_error {
             return Err(reason.clone());
         }
-        self.activations.fetch_add(1, Ordering::SeqCst);
+        self.activations.fetch_add(1, SeqCst);
         Ok(())
     }
 
@@ -37,7 +37,7 @@ impl Subengine for MockEngine {
     }
 
     fn is_loaded(&self, _kind: ResourceKind, _model: Option<&ModelId>) -> bool {
-        self.loaded.load(Ordering::SeqCst)
+        self.loaded.load(SeqCst)
     }
 
     fn name(&self) -> String {
@@ -53,7 +53,7 @@ impl Subengine for MockEngine {
         if let Some(reason) = &self.start_error {
             return Err(reason.clone());
         }
-        self.starts.fetch_add(1, Ordering::SeqCst);
+        self.starts.fetch_add(1, SeqCst);
         Ok(())
     }
 }

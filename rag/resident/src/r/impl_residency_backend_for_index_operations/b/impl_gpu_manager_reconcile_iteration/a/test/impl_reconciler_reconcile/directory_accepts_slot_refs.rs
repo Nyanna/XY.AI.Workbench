@@ -10,8 +10,8 @@ use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_r
 #[test]
 fn directory_accepts_slot_refs() {
     
-    let from_store: crate::b::slot_ref::SlotRef = crate::b::slot_ref::SlotRef {
-        segment: crate::a::segment_id::SegmentId(3),
+    let from_store: SlotRef = SlotRef {
+        segment: SegmentId(3),
         slot: SlotKernel(4),
     };
     let dir = ResidencyDirectory::new();

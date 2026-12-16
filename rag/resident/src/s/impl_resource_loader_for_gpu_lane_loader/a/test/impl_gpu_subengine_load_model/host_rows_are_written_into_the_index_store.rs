@@ -1,5 +1,8 @@
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
+use std::fs::remove_dir_all;
 use crate::f::batch_runner::BatchRunner;
-use crate::g::chain_input::ChainInput;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::e::cuda_backend::CudaBackend;
 use crate::a::d_type_d::DTypeD;
@@ -27,7 +30,6 @@ use crate::b::resident_task_error::ResidentTaskError;
 use crate::a::shared_bytes::SharedBytes;
 use crate::b::slot_ref::SlotRef;
 use crate::n::step_closer::StepCloser;
-use crate::f::step_output::StepOutput;
 use crate::f::task::Task;
 use crate::a::task_id::TaskId;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::basis_vector::basis_vector;
@@ -38,7 +40,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::index_rig_index_rig_fn::index_rigIndexRig;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::task_output::task_output;
 use std::clone::Clone;
-use std::fs;
 use std::option::Option::None;
 use std::result::Result::Ok;
 
@@ -47,7 +48,7 @@ fn host_rows_are_written_into_the_index_store() {
     let rig = index_rigIndexRig("gpu-index-host");
     let (id, meta) = chunk_meta_for(4);
     let row = basis_vector(384, 5);
-    let input = ChainInput::Data(StepOutput::Ram(RamData::Floats(row.clone())));
+    let input = Data(Ram(Floats(row.clone())));
     let (step, task) = rig.write_step(TaskId(3), &[(id, meta.clone())], input);
     let (_backend, mut lane) = gpu_laneGpuLane();
 
@@ -63,5 +64,5 @@ fn host_rows_are_written_into_the_index_store() {
         rig.runner.closer.counters.snapshot().ops,
         vec![(DeviceClass::Gpu(0), OpClass::IndexWrite, 1)]
     );
-    let _ = fs::remove_dir_all(&rig.dir);
+    let _ = remove_dir_all(&rig.dir);
 }

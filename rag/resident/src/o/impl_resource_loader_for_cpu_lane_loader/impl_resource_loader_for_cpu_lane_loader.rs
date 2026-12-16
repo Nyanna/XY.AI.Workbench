@@ -1,16 +1,16 @@
-use crate::a::batch_limit::BatchLimit;
+use crate::a::batch_limit::BatchLimit::Tokens;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::Query;
 use crate::f::batch_runner::BatchRunner;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::n::cpu_lane_loader::CpuLaneLoader;
 use crate::h::cpu_lane_resource::CpuLaneResource;
 use crate::j::cpu_subengine::CpuSubengine;
-use crate::a::device_handle::DeviceHandle;
 use crate::l::engine_step::EngineStep;
 use crate::g::gpu_completion::GpuCompletion;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
-use crate::a::lane_kind::LaneKind;
 use crate::h::lane_resource_config::LaneResourceConfig;
 use crate::d::lease_resource::LeaseResource;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
@@ -36,12 +36,12 @@ impl ResourceLoader<CpuLaneResource<OpMeta, ResidentStep>> for CpuLaneLoader {
     fn load(&self) -> Result<CpuLaneResource<OpMeta, ResidentStep>, String> {
         self.runner.activate()?;
         let mut limit = self.limit.clone();
-        if let (Some(model), BatchLimit::Tokens { pad_token_id, .. }) = (
+        if let (Some(model), Tokens { pad_token_id, .. }) = (
             &self.pad_model,
             &mut limit,
         ) {
             let lane = Lane::new(
-                LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
+                LaneConfig::preset(Query, Cpu),
                 None,
             );
             let lease = CpuContext::new(&self.sub, &lane)
@@ -58,7 +58,7 @@ impl ResourceLoader<CpuLaneResource<OpMeta, ResidentStep>> for CpuLaneLoader {
             limit,
             notifier: self.notifier.clone(),
             kind: self.kind,
-            device: DeviceHandle::Cpu,
+            device: Cpu,
         };
         let resource = self
             .sub

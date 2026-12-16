@@ -1,3 +1,4 @@
+use crate::a::normalization::Normalization::None;
 use crate::a::d_type_d::DTypeD;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::env_embedding::EnvEmbedding;
 use crate::d::event::Event;
@@ -7,7 +8,6 @@ use crate::g::kernel_register::KernelRegister;
 use crate::e::lane::Lane;
 use crate::a::lib_tensor::LibTensor;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::mock_launcher_embedding::MockLauncherEmbedding;
-use crate::a::normalization::Normalization;
 use crate::d::output_error::OutputError;
 use crate::b::pool_norm::PoolNorm;
 use crate::c::reservation::Reservation;
@@ -27,7 +27,7 @@ fn ticket_event_clone_shares_the_state() {
         &e.launcher,
         &e.lane(),
         &result(1, 4),
-        &pnEmbedding(Normalization::None, 4),
+        &pnEmbedding(None, 4),
         DTypeD::F32,
         &reservation(64),
         )

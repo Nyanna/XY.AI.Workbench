@@ -1,3 +1,4 @@
+use std::mem::take;
 use crate::d::event::Event;
 use crate::e::markers::Markers;
 use crate::b::region_handle::RegionHandle;
@@ -10,7 +11,7 @@ use std::sync::PoisonError;
 impl Drop for SegmentState {
     fn drop(&mut self) {
         let markers = self.markers.get_mut().unwrap_or_else(PoisonError::into_inner);
-        let markers = std::mem::take(&mut markers.events);
+        let markers = take(&mut markers.events);
         lock(&self.retire)
             .push(RetiredManifest {
                 region: self.region,

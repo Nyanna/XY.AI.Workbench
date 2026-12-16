@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use crate::a::name::Name;
 use crate::b::value_capability::ValueCapability;
 use crate::g::run_calibration::a::sort_values::sort_values;
@@ -8,7 +9,7 @@ use std::vec::Vec;
 
 #[test]
 fn value_order_numeric_before_text() {
-    let set: std::collections::BTreeSet<ValueCapability> = ["10", "9", "abc", "2", "B"]
+    let set: BTreeSet<ValueCapability> = ["10", "9", "abc", "2", "B"]
         .iter()
         .map(|s| ValueCapability::new(s))
         .collect();

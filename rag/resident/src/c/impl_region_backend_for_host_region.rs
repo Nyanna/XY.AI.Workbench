@@ -1,3 +1,4 @@
+use std::ptr::copy_nonoverlapping;
 use crate::a::access_error::AccessError;
 use crate::a::host_region::HostRegion;
 use crate::b::region_backend::RegionBackend;
@@ -23,7 +24,7 @@ impl RegionBackend for HostRegion {
         }
         let _guard = lock(&self.access);
         unsafe {
-            ptr::copy_nonoverlapping(
+            copy_nonoverlapping(
                 base.as_ptr().add(offset),
                 dst.as_mut_ptr(),
                 dst.len(),
@@ -41,7 +42,7 @@ impl RegionBackend for HostRegion {
         }
         let _guard = lock(&self.access);
         unsafe {
-            ptr::copy_nonoverlapping(src.as_ptr(), base.as_ptr().add(offset), src.len())
+            copy_nonoverlapping(src.as_ptr(), base.as_ptr().add(offset), src.len())
         };
         Ok(())
     }

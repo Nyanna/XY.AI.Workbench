@@ -1,7 +1,11 @@
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::f::gpu_error::GpuError::Backend;
+use crate::f::gpu_error::GpuError::Capability;
+use crate::f::gpu_error::GpuError::InvalidConfig;
+use crate::f::gpu_error::GpuError::NoDevice;
 use crate::d::capability_config::CapabilityConfig;
 use crate::a::detect_error::DetectError;
 use crate::d::detected_capabilities::DetectedCapabilities;
-use crate::a::device_handle::DeviceHandle;
 use crate::f::gpu_backend_backend::GpuBackendBackend;
 use crate::e::gpu_config::GpuConfig;
 use crate::b::gpu_device_info::GpuDeviceInfo;
@@ -33,7 +37,7 @@ impl GpuDeviceManager {
         cfg: GpuDeviceManagerConfig,
     ) -> Result<GpuDeviceManager, GpuError> {
         cfg.gpu.validate()?;
-        let available = backend.devices().map_err(GpuError::Backend)?;
+        let available = backend.devices().map_err(Backend)?;
         let explicit = cfg.devices.is_some();
         let selected: Vec<GpuDeviceInfo> = match &cfg.devices {
             Some(list) => {
@@ -44,7 +48,7 @@ impl GpuDeviceManager {
                         .iter()
                         .find(|d| d.ordinal == ordinal)
                         .ok_or_else(|| {
-                            GpuError::InvalidConfig(
+                            InvalidConfig(
                                 format!("device {ordinal} does not exist"),
                             )
                         })?;
@@ -65,7 +69,7 @@ impl GpuDeviceManager {
             let ordinal = info.ordinal;
             if let Err(reason) = backend.retain_primary_context(ordinal) {
                 if explicit {
-                    return Err(GpuError::Backend(reason));
+                    return Err(Backend(reason));
                 }
                 warn!(
                     "gpu:{ordinal}: primary context not retained, device skipped: {reason}"
@@ -74,12 +78,12 @@ impl GpuDeviceManager {
             }
             let probe = backend.probe(ordinal);
             let detected = match detect_capabilities(
-                DeviceHandle::Gpu(ordinal),
+                Gpu(ordinal),
                 Some(&*probe),
                 &cfg.gpu.capability,
             ) {
                 Ok(detected) => detected,
-                Err(e) if explicit => return Err(GpuError::Capability(e)),
+                Err(e) if explicit => return Err(Capability(e)),
                 Err(e) => {
                     warn!(
                         "gpu:{ordinal}: capability detection failed, device skipped: {e}"
@@ -98,7 +102,7 @@ impl GpuDeviceManager {
             engines.push(engine);
         }
         if engines.is_empty() {
-            return Err(GpuError::NoDevice);
+            return Err(NoDevice);
         }
         Ok(GpuDeviceManager {
             _backend: backend,

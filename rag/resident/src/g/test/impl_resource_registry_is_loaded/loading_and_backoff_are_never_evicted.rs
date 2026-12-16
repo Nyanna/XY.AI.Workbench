@@ -1,9 +1,9 @@
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::e::init_request::InitRequest::Started;
 use crate::g::impl_resource_registry_is_loaded::tests::counting_loader::CountingLoader;
-use crate::e::init_request::InitRequest;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::d::load_ticket::LoadTicket;
-use crate::a::memory_class::MemoryClass;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::a::resource_state::ResourceState;
 use crate::g::impl_resource_registry_is_loaded::tests::vram_ttl::VRAM_TTL;
@@ -18,11 +18,11 @@ use std::time::Instant;
 #[test]
 fn loading_and_backoff_are_never_evicted() {
     let registry = ResourceRegistry::new(configResource());
-    registry.register("loading".into(), MemoryClass::Ram, CountingLoader::ok()).unwrap();
-    registry.register("backoff".into(), MemoryClass::Ram, CountingLoader::ok()).unwrap();
+    registry.register("loading".into(), Ram, CountingLoader::ok()).unwrap();
+    registry.register("backoff".into(), Ram, CountingLoader::ok()).unwrap();
     let t0 = Instant::now();
     let ticket = match registry.request_init("loading", 1, t0) {
-        InitRequest::Started(ticket) => ticket,
+        Started(ticket) => ticket,
         _ => panic!("expected Started"),
     };
     registry.report_failure("backoff", 2, "x", t0).unwrap();

@@ -1,3 +1,4 @@
+use crate::g::materialize::a::materialization::Materialization::ToHost;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::g::materialize::materialize::tests::counting_materialization::CountingMaterialization;
@@ -5,7 +6,6 @@ use crate::a::d_type_d::DTypeD;
 use crate::e::device_result::DeviceResult;
 use crate::a::layout_error::LayoutError;
 use crate::b::layout_layout::LayoutLayout;
-use crate::g::materialize::a::materialization::Materialization;
 use crate::c::materialize_error::MaterializeError;
 use crate::f::materialized::Materialized;
 use crate::d::tensor_ref::TensorRef;
@@ -20,7 +20,7 @@ fn to_host_keeps_strides_and_gap_bytes() {
     let b = CountingMaterialization::new((0..32).collect(), false);
     let layout = LayoutLayout::new(vec![2, 2], vec![12, 4], DTypeD::F32).unwrap();
     let src = deviceMaterialization(&b, layout.clone());
-    let m = materialize(Materialization::ToHost, src).unwrap();
+    let m = materialize(ToHost, src).unwrap();
     let t = m.tensor();
     assert_eq!(t.layout(), & layout);
     assert_eq!(t.region().len(), 12 + 4 + 4);

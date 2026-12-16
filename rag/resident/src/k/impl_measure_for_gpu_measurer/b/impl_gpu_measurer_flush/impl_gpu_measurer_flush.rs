@@ -1,3 +1,4 @@
+use crate::e::measure_error::MeasureError::Rig;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
 use crate::k::impl_measure_for_gpu_measurer::b::impl_gpu_measurer_flush::a::gpu_flush_bytes::GPU_FLUSH_BYTES;
@@ -23,7 +24,7 @@ impl<const DIM: usize> GpuMeasurer<DIM> {
         let event = self
             .rig
             .flush_cache(&mut st.lane, GPU_FLUSH_BYTES)
-            .map_err(MeasureError::Rig)?;
+            .map_err(Rig)?;
         st.in_flight = Some(event.clone());
         event.wait().map_err(event_error)?;
         st.in_flight = None;

@@ -1,3 +1,4 @@
+use crate::a::launch_outcome::LaunchOutcome::Hits;
 use crate::f::batch_executor::BatchExecutor;
 use crate::a::batch_id::BatchId;
 use crate::c::batch_inputs::BatchInputs;
@@ -30,6 +31,6 @@ impl BatchExecutor for Arc<ScriptEmbedding> {
             .lock()
             .unwrap()
             .pop_front()
-            .unwrap_or(Ok(LaunchOutcome::Hits { hits: 0 }))
+            .unwrap_or(Ok(Hits { hits: 0 }))
     }
 }

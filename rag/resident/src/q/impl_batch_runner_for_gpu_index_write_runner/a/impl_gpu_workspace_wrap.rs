@@ -1,3 +1,5 @@
+use candle_core::Device::Cuda;
+use std::panic::catch_unwind;
 use crate::c::access_region::AccessRegion;
 use crate::a::adapter_error::AdapterError;
 use crate::a::device_block::DeviceBlock;
@@ -28,9 +30,9 @@ impl GpuWorkspace {
             .block
             .get_or_init(|| {
                 let ordinal = self.ordinal as usize;
-                let device = std::panic::catch_unwind(move || Device::new_cuda(ordinal));
+                let device = catch_unwind(move || Device::new_cuda(ordinal));
                 match device {
-                    Ok(Ok(Device::Cuda(device))) => {
+                    Ok(Ok(Cuda(device))) => {
                         Ok(DeviceBlock {
                             device,
                             base_addr: self.base,

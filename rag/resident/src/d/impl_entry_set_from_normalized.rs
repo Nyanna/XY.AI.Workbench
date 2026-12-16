@@ -1,6 +1,7 @@
+use crate::b::repr::Repr::Bitmap;
+use crate::b::repr::Repr::Runs;
 use crate::a::chunk_bits::CHUNK_BITS;
 use crate::c::entry_set::EntrySet;
-use crate::b::repr::Repr;
 use crate::a::run::Run;
 use crate::a::words_per_chunk::WORDS_PER_CHUNK;
 use std::boxed::Box;
@@ -16,11 +17,11 @@ impl EntrySet {
     pub(crate) fn from_normalized(runs: Vec<Run>) -> Self {
         let len = runs.iter().map(|&(s, e)| (e - s) as u128 + 1).sum();
         let repr = if bitmap_worthwhile(&runs) {
-            Repr::Bitmap(build_bitmap(&runs))
+            Bitmap(build_bitmap(&runs))
         } else {
             let mut runs = runs;
             runs.shrink_to_fit();
-            Repr::Runs(runs)
+            Runs(runs)
         };
         EntrySet { repr, len }
     }

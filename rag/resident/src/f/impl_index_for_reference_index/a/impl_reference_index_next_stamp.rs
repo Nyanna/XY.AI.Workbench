@@ -1,3 +1,4 @@
+use crate::b::index_error::IndexError::Backend;
 use crate::b::index_error::IndexError;
 use crate::d::reference_index::ReferenceIndex;
 use crate::a::stamp::Stamp;
@@ -8,6 +9,6 @@ use std::string::ToString;
 
 impl ReferenceIndex {
     pub(crate) fn next_stamp(&self) -> Result<Stamp, IndexError> {
-        self.counter.next().map_err(|e| IndexError::Backend(e.to_string()))
+        self.counter.next().map_err(|e| Backend(e.to_string()))
     }
 }

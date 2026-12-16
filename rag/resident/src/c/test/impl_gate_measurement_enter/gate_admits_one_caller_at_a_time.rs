@@ -1,10 +1,12 @@
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::spawn;
+use std::thread::yield_now;
 use crate::b::gate_guard::GateGuard;
 use crate::a::gate_measurement::GateMeasurement;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 #[test]
@@ -15,12 +17,12 @@ fn gate_admits_one_caller_at_a_time() {
         .map(|_| {
             let gate = Arc::clone(&gate);
             let inside = Arc::clone(&inside);
-            std::thread::spawn(move || {
+            spawn(move || {
                 for _ in 0..5 {
                     let _turn = gate.enter();
-                    assert_eq!(inside.fetch_add(1, Ordering::SeqCst), 0);
-                    std::thread::yield_now();
-                    inside.fetch_sub(1, Ordering::SeqCst);
+                    assert_eq!(inside.fetch_add(1, SeqCst), 0);
+                    yield_now();
+                    inside.fetch_sub(1, SeqCst);
                 }
             })
         })

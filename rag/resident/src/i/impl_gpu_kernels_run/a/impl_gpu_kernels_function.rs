@@ -1,9 +1,12 @@
+use crate::a::kernel_error::KernelError::Unavailable;
+use crate::d::gpu_kernel_error::GpuKernelError::Kernel as GpuKernelErrorKernel;
+use crate::d::kernel_enum::Kernel::Cpu;
+use crate::d::kernel_enum::Kernel::Gpu;
+use crate::d::kernel_enum::Kernel::Library;
 use crate::a::d_type_d::DTypeD;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::d::gpu_kernel_error::GpuKernelError;
 use crate::h::gpu_kernels::GpuKernels;
-use crate::d::kernel_enum::Kernel;
-use crate::a::kernel_error::KernelError;
 use crate::a::kernel_function::KernelFunction;
 use crate::g::kernel_register::KernelRegister;
 use crate::c::lib_kernel_entry::LibKernelEntry;
@@ -23,15 +26,15 @@ impl<const DIM: usize> GpuKernels<DIM> {
         dtype: DTypeD,
     ) -> Result<Arc<dyn KernelFunction>, GpuKernelError> {
         let variant = Variant {
-            dim: Some(DIM as u32),
+            dim: Some(Self::DIM_U32),
             tile: None,
         };
         match self.register.request(name, dtype, variant) {
-            Ok(Kernel::Gpu(k)) => Ok(Arc::clone(&k.function)),
-            Ok(Kernel::Library(_) | Kernel::Cpu(_)) => {
+            Ok(Gpu(k)) => Ok(Arc::clone(&k.function)),
+            Ok(Library(_) | Cpu(_)) => {
                 Err(
-                    GpuKernelError::Kernel(
-                        KernelError::Unavailable(
+                    GpuKernelErrorKernel(
+                        Unavailable(
                             format!(
                                 "{name}: resolved to a library kernel, not a gpu kernel"
                             ),
@@ -39,7 +42,7 @@ impl<const DIM: usize> GpuKernels<DIM> {
                     ),
                 )
             }
-            Err(e) => Err(GpuKernelError::Kernel(e)),
+            Err(e) => Err(GpuKernelErrorKernel(e)),
         }
     }
 }

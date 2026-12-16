@@ -1,3 +1,4 @@
+use std::fs::remove_file;
 use crate::a::projection::Projection;
 use crate::a::projection_error::ProjectionError;
 use crate::a::projection_layer::ProjectionLayer;
@@ -20,6 +21,6 @@ fn from_file_matches_from_bytes() {
     let from_mapped = Projection::from_weight_file(&file, &layerProjection("proj.weight"), 3, 2)
         .unwrap();
     drop(file);
-    std::fs::remove_file(&path).unwrap();
+    remove_file(&path).unwrap();
     assert_eq!(from_mapped, from_bytes);
 }

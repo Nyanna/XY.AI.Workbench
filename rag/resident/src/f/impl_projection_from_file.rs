@@ -1,3 +1,4 @@
+use crate::a::projection_error::ProjectionError::Load;
 use crate::a::projection::Projection;
 use crate::a::projection_error::ProjectionError;
 use crate::a::projection_layer::ProjectionLayer;
@@ -16,7 +17,7 @@ impl Projection {
         output_dim: usize,
     ) -> Result<Projection, ProjectionError> {
         let file = WeightFile::open(path)
-            .map_err(|e| ProjectionError::Load {
+            .map_err(|e| Load {
                 path: Some(path.to_path_buf()),
                 reason: e.to_string(),
             })?;

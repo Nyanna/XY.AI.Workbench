@@ -1,3 +1,6 @@
+use crate::g::chain_input::ChainInput::Data;
+use crate::g::chain_input::ChainInput::TextPair;
+use crate::g::chain_input::ChainInput::Upstream;
 use crate::g::chain_input::ChainInput;
 use crate::a::output_handle::OutputHandle;
 use crate::f::step_output::StepOutput;
@@ -9,8 +12,8 @@ use std::option::Option;
 /// predecessor has no output and for text pairs.
 pub(crate) fn step_input(input: &ChainInput) -> Option<&StepOutput> {
     match input {
-        ChainInput::Data(output) => Some(output),
-        ChainInput::Upstream(handle) => handle.get(),
-        ChainInput::TextPair(..) => None,
+        Data(output) => Some(output),
+        Upstream(handle) => handle.get(),
+        TextPair(..) => None,
     }
 }

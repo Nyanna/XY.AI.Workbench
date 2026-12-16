@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::f::allocator::Allocator;
 use crate::a::arena_budget::ArenaBudget;
 use crate::c::segment::Segment;
@@ -10,7 +11,6 @@ use std::default::Default;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -19,7 +19,7 @@ fn parallel_allocate_respects_budget() {
     let handles: Vec<_> = (0..16)
         .map(|_| {
             let a = Arc::clone(&arena);
-            thread::spawn(move || a.allocate(256).is_ok())
+            spawn(move || a.allocate(256).is_ok())
         })
         .collect();
     let ok = handles.into_iter().map(|h| h.join().unwrap()).filter(|&b| b).count();

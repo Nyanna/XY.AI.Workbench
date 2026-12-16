@@ -1,3 +1,4 @@
+use std::io::Error;
 use crate::f::index_saver::IndexSaver;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::mock_source::MockSource;
 use crate::h::impl_index_store_save::a::save_error::SaveError;
@@ -10,7 +11,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::tmp_of::tmp_of;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::unavailable_cause::unavailable_cause;
 use std::clone::Clone;
-use std::io;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
@@ -21,7 +21,7 @@ fn directory_sync_failure_keeps_new_file_but_reports_error() {
     let snap = snapshot([1, 2], 4);
     let source = MockSource::with(Some(snap.clone()));
     let saver = saver(&dir, source.clone(), 8);
-    let result = saver.save_with(&|_| Err(io::Error::other("sync refused")));
+    let result = saver.save_with(&|_| Err(Error::other("sync refused")));
     let cause = unavailable_cause(result, saver.path());
     assert!(cause.contains("directory fsync"), "{cause}");
     assert!(source.saved().is_empty());

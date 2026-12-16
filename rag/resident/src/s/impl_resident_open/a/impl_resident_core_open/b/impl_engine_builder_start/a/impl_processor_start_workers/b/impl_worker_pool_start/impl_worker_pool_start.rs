@@ -1,8 +1,12 @@
+use crate::a::pool_error::PoolError::Spawn;
+use crate::a::step_worker::StepWorker::Idle;
+use crate::a::step_worker::StepWorker::Worked;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::Builder;
 use crate::a::notifier_worker::NotifierWorker;
 use crate::a::pool_config::PoolConfig;
 use crate::a::pool_error::PoolError;
 use crate::c::shared_worker::SharedWorker;
-use crate::a::step_worker::StepWorker;
 use crate::a::stop_state::StopState;
 use crate::b::work_source::WorkSource;
 use crate::d::worker_pool::WorkerPool;
@@ -19,7 +23,6 @@ use std::sync::Condvar;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 use std::thread;
 use std::vec::Vec;
 
@@ -37,14 +40,14 @@ impl WorkerPool {
         let mut handles = Vec::with_capacity(n);
         for index in 0..n {
             let s = Arc::clone(&shared);
-            let spawned = thread::Builder::new()
+            let spawned = Builder::new()
                 .name(format!("rag-worker-{index}"))
                 .spawn(move || worker_loopWorker(s, index));
             match spawned {
                 Ok(h) => handles.push(h),
                 Err(e) => {
                     stop_and_join(&shared, handles);
-                    return Err(PoolError::Spawn(e));
+                    return Err(Spawn(e));
                 }
             }
         }
@@ -65,19 +68,19 @@ impl WorkerPool {
 
 pub(crate) fn worker_loopWorker(shared: Arc<SharedWorker>, index: usize) {
     loop {
-        if shared.stop.load(Ordering::SeqCst) {
+        if shared.stop.load(SeqCst) {
             return;
         }
         let epoch = shared.notifier.epoch();
         let step = catch_unwind(AssertUnwindSafe(|| shared.source.run_once(index)));
         match step {
-            Ok(StepWorker::Idle) => {
-                if shared.stop.load(Ordering::SeqCst) {
+            Ok(Idle) => {
+                if shared.stop.load(SeqCst) {
                     return;
                 }
                 shared.notifier.park_while_unchanged(epoch, &shared.stop);
             }
-            Ok(StepWorker::Worked) | Err(_) => {}
+            Ok(Worked) | Err(_) => {}
         }
     }
 }

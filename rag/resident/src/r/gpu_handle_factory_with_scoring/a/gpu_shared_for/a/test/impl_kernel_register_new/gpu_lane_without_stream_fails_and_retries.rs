@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::e::lane::Lane;
 use crate::a::lane_kind::LaneKind;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::rig_subengine::RigSubengine;
@@ -8,12 +9,11 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::gpu_rig_fn::gpu_rig;
 use std::result::Result::Err;
 use std::string::ToString;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn gpu_lane_without_stream_fails_and_retries() {
     let r = gpu_rig();
-    r.factory.stream.store(false, Ordering::SeqCst);
+    r.factory.stream.store(false, SeqCst);
     let err = r.core.activate().unwrap_err();
     assert_eq!(
         err, SubengineError::LaneWithoutStream { kind : LaneKind::Query } .to_string()
@@ -23,7 +23,7 @@ fn gpu_lane_without_stream_fails_and_retries() {
     assert_eq!(
         r.core.with_lane(LaneKind::Query, | _ | ()), Err(SubengineError::NotActive)
     );
-    r.factory.stream.store(true, Ordering::SeqCst);
+    r.factory.stream.store(true, SeqCst);
     r.core.activate().unwrap();
     assert!(r.core.is_active());
     assert!(r.core.with_lane(LaneKind::Query, | l | l.stream().is_some()).unwrap());

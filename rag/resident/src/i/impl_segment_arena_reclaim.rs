@@ -1,3 +1,4 @@
+use std::mem::take;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::c::deferred_segment::DeferredSegment;
@@ -16,7 +17,7 @@ use std::vec::Vec;
 impl<A: Borrow<Allocator>> SegmentArena<A> {
     pub(crate) fn reclaim(&self, min_reader_epoch: Epoch) -> usize {
         let mut st = self.lock();
-        let (due, kept): (Vec<_>, Vec<_>) = std::mem::take(&mut st.deferred)
+        let (due, kept): (Vec<_>, Vec<_>) = take(&mut st.deferred)
             .into_iter()
             .partition(|d| d.epoch <= min_reader_epoch);
         st.deferred = kept;

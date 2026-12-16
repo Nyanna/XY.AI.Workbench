@@ -1,3 +1,6 @@
+use crate::a::blocking_error::BlockingError::Cancelled;
+use crate::a::blocking_error::BlockingError::Panicked;
+use tokio::task::spawn_blocking;
 use crate::a::blocking_error::BlockingError;
 use std::marker::Send;
 use std::ops::FnOnce;
@@ -9,10 +12,10 @@ where
     F: FnOnce() -> T + Send + 'static,
     T: Send + 'static,
 {
-    tokio::task::spawn_blocking(f)
+    spawn_blocking(f)
         .await
         .map_err(|e| {
-            if e.is_panic() { BlockingError::Panicked } else { BlockingError::Cancelled }
+            if e.is_panic() { Panicked } else { Cancelled }
         })
 }
 

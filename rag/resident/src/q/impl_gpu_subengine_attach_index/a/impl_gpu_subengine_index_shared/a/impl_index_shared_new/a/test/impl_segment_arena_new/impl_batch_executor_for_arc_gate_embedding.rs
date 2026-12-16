@@ -1,3 +1,4 @@
+use crate::a::launch_outcome::LaunchOutcome::Hits;
 use crate::f::batch_executor::BatchExecutor;
 use crate::a::batch_id::BatchId;
 use crate::c::batch_inputs::BatchInputs;
@@ -21,6 +22,6 @@ impl BatchExecutor for Arc<GateEmbedding> {
     ) -> Result<LaunchOutcome, String> {
         self.entered.lock().unwrap().send(()).unwrap();
         self.resume.lock().unwrap().recv().unwrap();
-        Ok(LaunchOutcome::Hits { hits: 3 })
+        Ok(Hits { hits: 3 })
     }
 }

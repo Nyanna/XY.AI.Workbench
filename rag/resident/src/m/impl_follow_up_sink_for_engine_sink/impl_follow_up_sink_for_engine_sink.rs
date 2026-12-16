@@ -1,3 +1,6 @@
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
 use crate::b::batch_info::BatchInfo;
 use crate::g::chain_input::ChainInput;
 use crate::j::engine_payload::EnginePayload;
@@ -51,7 +54,7 @@ where
             return;
         }
         let (Some(me), Some(planner)) = (self.me.upgrade(), self.planner.upgrade()) else {
-            log::debug!("engine sink: engine gone, follow-up step dropped");
+            debug!("engine sink: engine gone, follow-up step dropped");
             return;
         };
         let mut meta = match placement {
@@ -66,7 +69,7 @@ where
                 match placed {
                     Ok(meta) => meta,
                     Err(e) => {
-                        log::warn!(
+                        warn!(
                             "engine sink: step of task {task_id} not placeable: {e}"
                         );
                         let error = (self.plan_error)(&e);
@@ -80,7 +83,7 @@ where
             meta.batch = probe(&payload);
         }
         let Some(queue) = self.queues[queue_slot(meta.queue)].upgrade() else {
-            log::debug!("engine sink: queue gone, follow-up step dropped");
+            debug!("engine sink: queue gone, follow-up step dropped");
             return;
         };
         let sink: Arc<StepSink<D, E>> = me;
@@ -91,8 +94,8 @@ where
 
 fn queue_slot(kind: QueueKind) -> usize {
     match kind {
-        QueueKind::Cpu => 0,
-        QueueKind::Gpu => 1,
-        QueueKind::Shared => 2,
+        Cpu => 0,
+        Gpu => 1,
+        Shared => 2,
     }
 }

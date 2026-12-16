@@ -1,6 +1,6 @@
+use crate::d::ram_data::RamData::Floats;
 use crate::j::cpu_subengine::CpuSubengine;
 use crate::o::encode_runner::EncodeRunner;
-use crate::d::ram_data::RamData;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::n::step_closer::StepCloser;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_subengine::e5_subengine;
@@ -25,14 +25,14 @@ fn batched_rows_keep_their_task_and_order() {
     let alone: Vec<Vec<f32>> = [long, "passage: Hallo", "passage: Bananen sind gelb."]
         .iter()
         .map(|text| match &embed_rows(&runner, &sub, &[&[text]])[0] {
-            Ok(RamData::Floats(row)) => row.clone(),
+            Ok(Floats(row)) => row.clone(),
             other => panic!("embedding must succeed: {other:?}"),
         })
         .collect();
-    let Ok(RamData::Floats(first_rows)) = &batched[0] else {
+    let Ok(Floats(first_rows)) = &batched[0] else {
         panic!("embedding must succeed: {:?}", batched[0]);
     };
-    let Ok(RamData::Floats(second_rows)) = &batched[1] else {
+    let Ok(Floats(second_rows)) = &batched[1] else {
         panic!("embedding must succeed: {:?}", batched[1]);
     };
     assert_eq!(first_rows.len(), 2 * 384);

@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::a::readback_error::ReadbackError;
 
-impl std::error::Error for ReadbackError {}
+impl Error for ReadbackError {}

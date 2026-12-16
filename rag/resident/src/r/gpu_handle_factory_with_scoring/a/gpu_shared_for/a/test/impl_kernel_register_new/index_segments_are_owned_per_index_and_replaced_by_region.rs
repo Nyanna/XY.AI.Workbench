@@ -1,11 +1,11 @@
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::resource_kind::ResourceKind::Index as ResourceKindIndex;
 use crate::a::d_type_d::DTypeD;
 use crate::a::index_id::IndexId;
 use crate::c::index_segment::IndexSegment;
 use crate::b::layout_layout::LayoutLayout;
-use crate::a::queue_kind::QueueKind;
 use crate::h::queue_registrations::QueueRegistrations;
 use crate::g::registration::Registration;
-use crate::a::resource_kind::ResourceKind;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::rig_subengine::RigSubengine;
 use crate::f::subengine::Subengine;
 use crate::i::subengine_core::SubengineCore;
@@ -32,10 +32,10 @@ fn index_segments_are_owned_per_index_and_replaced_by_region() {
     assert!(r.core.index_segments(& IndexId::new("none")).is_empty());
     r.core.activate().unwrap();
     r.core.adopt_index_segment(segmentSubengine("i1", 8192, 1)).unwrap();
-    let own = r.regs.entries_of(QueueKind::Cpu, ResourceKind::Index);
+    let own = r.regs.entries_of(Cpu, ResourceKindIndex);
     assert_eq!(
-        summary(& own), vec![(ResourceKind::Index, None, Some("i1".to_string())),
-        (ResourceKind::Index, None, Some("i2".to_string())),]
+        summary(& own), vec![(ResourceKindIndex, None, Some("i1".to_string())),
+        (ResourceKindIndex, None, Some("i2".to_string())),]
     );
     assert_eq!(r.core.index_segments(& i1).len(), 3);
 }

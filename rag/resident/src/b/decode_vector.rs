@@ -1,3 +1,4 @@
+use crate::a::resident_error::ResidentError::Index;
 use crate::a::d_type_d::DTypeD;
 use crate::a::resident_error::ResidentError;
 use crate::a::append_f16_row::append_f16_row;
@@ -15,11 +16,11 @@ pub(crate) fn decode_vector(dtype: DTypeD, bytes: &[u8]) -> Result<Vec<f32>, Res
         DTypeD::F32 => 4,
         DTypeD::F16 | DTypeD::BF16 => 2,
         other => {
-            return Err(ResidentError::Index(format!("vectors cannot be stored as {other:?}")));
+            return Err(Index(format!("vectors cannot be stored as {other:?}")));
         }
     };
     if bytes.len() % width != 0 {
-        return Err(ResidentError::Index(format!(
+        return Err(Index(format!(
             "{} vector bytes are not a whole number of {dtype:?} values",
             bytes.len()
         )));

@@ -1,3 +1,4 @@
+use crate::d::output_error::OutputError::Incompatible;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::a::d_type_d::DTypeD;
@@ -21,7 +22,7 @@ pub(crate) fn write_embeddings(
     out_dtype: DTypeD,
 ) -> Result<WriteReport, OutputError> {
     if !is_supported_output(out_dtype) {
-        return Err(OutputError::Incompatible(out_dtype));
+        return Err(Incompatible(out_dtype));
     }
     let degenerate_count = norm.normalize(vectors)?;
     let buf = encode_f32_slice(vectors, out_dtype)?;

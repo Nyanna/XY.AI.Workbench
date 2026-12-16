@@ -1,9 +1,9 @@
-use crate::a::batch_limit::BatchLimit;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::launch::Launch::Pending;
 use crate::b::event_error::EventError;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::fx_lane::FxLane;
 use crate::h::gpu_lane_resource::GpuLaneResource;
 use crate::e::lane::Lane;
-use crate::a::launch::Launch;
 use crate::d::queue::Queue;
 use crate::d::impl_ticket_wait::a::state_queue::StateQueue;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::test_meta_lane::TestMetaLane;
@@ -23,9 +23,9 @@ fn pending_without_tracker_is_finished_inline() {
     let done = Arc::new(AtomicBool::new(true));
     let fail = Arc::new(AtomicBool::new(false));
     let fx = buildLane(
-        BatchLimit::Tasks(1),
+        Tasks(1),
         vec![gpu_laneGpu(& done, & fail)],
-        TestRunner::new(Launch::Pending),
+        TestRunner::new(Pending),
         false,
     );
     let t = entryLane(&fx.own, 1, Some("a"), &[]);

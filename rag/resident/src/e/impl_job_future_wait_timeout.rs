@@ -1,7 +1,9 @@
+use crate::b::slot_background::SlotBackground::Ready;
+use crate::b::slot_background::SlotBackground::Taken;
+use std::mem::replace;
 use crate::c::future_shared::FutureShared;
 use crate::a::job_error::JobError;
 use crate::d::job_future::JobFuture;
-use crate::b::slot_background::SlotBackground;
 use crate::a::lock::lock;
 use std::cmp::PartialOrd;
 use std::marker::Send;
@@ -21,8 +23,8 @@ impl<T: Send + 'static> JobFuture<T> {
         {
             let mut slot = lock(&self.shared.slot);
             loop {
-                match std::mem::replace(&mut *slot, SlotBackground::Taken) {
-                    SlotBackground::Ready(r) => return Ok(r),
+                match replace(&mut *slot, Taken) {
+                    Ready(r) => return Ok(r),
                     other => *slot = other,
                 }
                 let remaining = match deadline {

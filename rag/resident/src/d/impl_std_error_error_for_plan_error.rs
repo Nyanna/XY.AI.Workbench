@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::c::plan_error::PlanError;
 
-impl std::error::Error for PlanError {}
+impl Error for PlanError {}

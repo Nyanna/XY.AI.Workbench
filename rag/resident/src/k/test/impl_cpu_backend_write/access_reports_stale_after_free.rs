@@ -1,6 +1,6 @@
+use crate::a::arena_kind::ArenaKind::Weights;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
-use crate::a::arena_kind::ArenaKind;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::i::cpu_backend::CpuBackend;
 use crate::k::impl_cpu_backend_write::tests::g_::G;
@@ -13,7 +13,7 @@ use std::string::ToString;
 #[test]
 fn access_reports_stale_after_free() {
     let b = backendCpu();
-    let r = b.allocate(ArenaKind::Weights, G, 1).unwrap();
+    let r = b.allocate(Weights, G, 1).unwrap();
     let acc = b.access(&r).unwrap();
     b.free(&r).unwrap();
     let mut out = [0u8; 4];

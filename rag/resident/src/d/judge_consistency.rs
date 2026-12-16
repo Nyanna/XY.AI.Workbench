@@ -1,3 +1,6 @@
+use crate::c::verdict::Verdict::Current;
+use crate::c::verdict::Verdict::Gone;
+use crate::c::verdict::Verdict::Stale;
 use crate::a::entry_id::EntryId;
 use crate::b::entry_identity::EntryIdentity;
 use crate::a::stamp::Stamp;
@@ -9,13 +12,13 @@ use std::option::Option;
 
 pub(crate) fn judgeConsistency(held: &EntryIdentity, current: Option<Stamp>) -> Verdict {
     match current {
-        None => Verdict::Gone,
+        None => Gone,
         Some(s) => {
             let winner = EntryIdentity::new(held.id, s);
             if winner.stamp == held.stamp {
-                Verdict::Current
+                Current
             } else {
-                Verdict::Stale { winner }
+                Stale { winner }
             }
         }
     }

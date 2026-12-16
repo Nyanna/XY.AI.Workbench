@@ -1,4 +1,5 @@
-use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::first_call::FirstCall;
+use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::first_call::FirstCall::Fail;
+use std::thread::sleep;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::gated::Gated;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::gated_warm_up::GatedWarmUp;
 use crate::d::launch_error::LaunchError;
@@ -12,16 +13,15 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::spawn_launch::spawn_launch;
 use std::string::ToString;
 use std::sync::atomic::Ordering;
-use std::thread;
 
 #[test]
 fn failed_warm_up_hands_over_to_waiting_launch() {
-    let g = gated(FirstCall::Fail);
+    let g = gated(Fail);
     let key = key_of("op");
     let first = spawn_launch(&g, &key);
     g.entered.recv().unwrap();
     let second = spawn_launch(&g, &key);
-    thread::sleep(SETTLE);
+    sleep(SETTLE);
     assert!(! second.is_finished());
     g.open.send(()).unwrap();
     assert_eq!(

@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::g::backend_factory::BackendFactory;
 use crate::a::index_id::IndexId;
 use crate::f::index_manager::IndexManager;
@@ -14,7 +15,6 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
 
 impl BackendFactory for MockFactory {
     fn create(
@@ -23,11 +23,11 @@ impl BackendFactory for MockFactory {
         spec: &IndexSpec,
         _index: Arc<IndexManager>,
     ) -> Result<Arc<dyn ResidencyBackend>, String> {
-        self.create_calls.fetch_add(1, Ordering::SeqCst);
+        self.create_calls.fetch_add(1, SeqCst);
         *lock(&self.last_spec) = Some(*spec);
-        let failing = self.fail_remaining.load(Ordering::SeqCst) > 0;
+        let failing = self.fail_remaining.load(SeqCst) > 0;
         if failing {
-            self.fail_remaining.fetch_sub(1, Ordering::SeqCst);
+            self.fail_remaining.fetch_sub(1, SeqCst);
             return Err("factory failed".to_string());
         }
         let backend: Arc<dyn ResidencyBackend> = self.backend(id);

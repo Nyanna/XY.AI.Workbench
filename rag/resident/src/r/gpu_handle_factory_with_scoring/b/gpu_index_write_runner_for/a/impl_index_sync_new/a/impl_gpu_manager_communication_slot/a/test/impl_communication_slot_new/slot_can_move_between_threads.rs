@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::l::communication_slot::CommunicationSlot;
 use crate::a::completion_error::CompletionError;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_communication_slot_new::tests::env_communication::EnvCommunication;
@@ -12,6 +13,6 @@ fn slot_can_move_between_threads() {
     env.push_write(1, 1, 0);
     let batch = env.batch();
     let mut slot = env.slot;
-    let out = std::thread::spawn(move || slot.complete(&batch).unwrap()).join().unwrap();
+    let out = spawn(move || slot.complete(&batch).unwrap()).join().unwrap();
     assert_eq!(out.report.writes_applied, 1);
 }

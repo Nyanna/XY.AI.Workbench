@@ -1,3 +1,4 @@
+use crate::b::resident_task_error::ResidentTaskError::Op;
 use crate::a::device_class::DeviceClass;
 use crate::a::device_kind::DeviceKind;
 use crate::a::operation_kind::OperationKind;
@@ -14,5 +15,5 @@ pub(crate) fn op_error(
         DeviceClass::Cpu => DeviceKind::Cpu,
         DeviceClass::Gpu(_) => DeviceKind::Gpu,
     };
-    ResidentTaskError::Op { kind, device, reason: reason.into() }
+    Op { kind, device, reason: reason.into() }
 }

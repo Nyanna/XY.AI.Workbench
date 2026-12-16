@@ -1,5 +1,5 @@
+use crate::a::code_kind::CodeKind::Ptx;
 use crate::b::code_image::CodeImage;
-use crate::a::code_kind::CodeKind;
 use crate::b::driver_loader_driver::DriverLoaderDriver;
 use crate::a::load_failure::LoadFailure;
 use crate::c::module_loader::ModuleLoader;
@@ -9,7 +9,7 @@ use std::result::Result::Err;
 #[test]
 fn invalid_ptx_is_rejected() {
     let image = CodeImage {
-        kind: CodeKind::Ptx,
+        kind: Ptx,
         bytes: b"not ptx".to_vec(),
     };
     assert!(matches!(loader().load(& image, "probe"), Err(LoadFailure::PtxRejected(_))));

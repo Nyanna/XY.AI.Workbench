@@ -1,5 +1,6 @@
+use crate::a::code_kind::CodeKind::Ptx;
+use std::fs::remove_dir_all;
 use crate::b::code_image::CodeImage;
-use crate::a::code_kind::CodeKind;
 use crate::b::compile_request::CompileRequest;
 use crate::a::compiler_error::CompilerError;
 use crate::c::kernel_compiler::KernelCompiler;
@@ -15,11 +16,11 @@ fn work_files_are_removed_after_success_and_failure() {
     let dir = work_dir();
     let compiler = compiler(&dir);
     assert!(! dir.exists());
-    compiler.compile(&requestNvcc(CodeKind::Ptx)).unwrap();
+    compiler.compile(&requestNvcc(Ptx)).unwrap();
     assert_eq!(entriesNvcc(& dir), 0);
-    let mut bad = requestNvcc(CodeKind::Ptx);
+    let mut bad = requestNvcc(Ptx);
     bad.source = "broken".to_string();
     assert!(compiler.compile(& bad).is_err());
     assert_eq!(entriesNvcc(& dir), 0);
-    let _ = std::fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

@@ -1,17 +1,18 @@
+use crate::a::metric::Metric::Dot;
+use crate::a::metric::Metric::NegL2Sq;
 use crate::b::builtin_kernel::BuiltinKernel;
 use crate::d::cpu_kernel_register::CpuKernelRegister;
 use crate::a::cpu_score_kernel::CpuScoreKernel;
 use crate::a::d_type_d::DTypeD;
 use crate::a::isa::Isa;
 use crate::a::kernel_error::KernelError;
-use crate::a::metric::Metric;
 use std::sync::Arc;
 
 impl CpuKernelRegister {
     pub(crate) fn with_builtin() -> Self {
         let register = Self::new();
         let isa = Isa::detect();
-        for metric in [Metric::Dot, Metric::NegL2Sq] {
+        for metric in [Dot, NegL2Sq] {
             let kernel: Arc<dyn CpuScoreKernel> = Arc::new(BuiltinKernel {
                 metric,
                 isa,

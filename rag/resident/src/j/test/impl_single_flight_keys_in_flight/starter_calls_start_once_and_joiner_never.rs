@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::i::flight_completer::FlightCompleter;
 use crate::g::flight_load::FlightLoad;
 use crate::a::flight_role::FlightRole;
@@ -14,7 +15,6 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn starter_calls_start_once_and_joiner_never() {
@@ -25,7 +25,7 @@ fn starter_calls_start_once_and_joiner_never() {
         .join_or_start(
             key(),
             |c| {
-                starts.fetch_add(1, Ordering::SeqCst);
+                starts.fetch_add(1, SeqCst);
                 *slot.lock().unwrap() = Some(c);
             },
         );
@@ -33,12 +33,12 @@ fn starter_calls_start_once_and_joiner_never() {
         .join_or_start(
             key(),
             |_| {
-                starts.fetch_add(1, Ordering::SeqCst);
+                starts.fetch_add(1, SeqCst);
             },
         );
     assert_eq!(a.role(), FlightRole::Starter);
     assert_eq!(b.role(), FlightRole::Joiner);
-    assert_eq!(starts.load(Ordering::SeqCst), 1);
+    assert_eq!(starts.load(SeqCst), 1);
     assert_eq!(sf.in_flight(), 1);
     assert!(sf.is_in_flight(& key()));
     assert_eq!(sf.keys_in_flight(), vec![key()]);

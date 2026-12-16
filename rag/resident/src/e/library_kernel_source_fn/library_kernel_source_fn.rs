@@ -1,3 +1,5 @@
+use candle_nn::ops::softmax_last_dim;
+use crate::a::adapter_error::AdapterError::Mismatch;
 use crate::a::adapter_error::AdapterError;
 use crate::c::lib_kernel_entry::LibKernelEntry;
 use crate::b::lib_kernel_fn::LibKernelFn;
@@ -32,7 +34,7 @@ pub(crate) fn build_source() -> LibraryKernelSource {
         let run: LibKernelFn = Arc::new(move |args: &[LibTensor]| {
             if args.len() != arity {
                 return Err(
-                    AdapterError::Mismatch(
+                    Mismatch(
                         format!("{name}: expected {arity} operands, got {}", args.len()),
                     ),
                 );
@@ -60,7 +62,7 @@ pub(crate) fn kernel_matmul(args: &[LibTensor]) -> Result<LibTensor, AdapterErro
     check_pair("matmul", a, b)?;
     if !is_float(a.tensor.dtype()) {
         return Err(
-            AdapterError::Mismatch(
+            Mismatch(
                 format!("matmul: unsupported dtype {:?}", a.tensor.dtype()),
             ),
         );
@@ -70,7 +72,7 @@ pub(crate) fn kernel_matmul(args: &[LibTensor]) -> Result<LibTensor, AdapterErro
     if rank < 2 || db.len() != rank || da[..rank - 2] != db[..rank - 2]
         || da[rank - 1] != db[rank - 2]
     {
-        return Err(AdapterError::Mismatch(format!("matmul: shapes {da:?} x {db:?}")));
+        return Err(Mismatch(format!("matmul: shapes {da:?} x {db:?}")));
     }
     a.tensor.matmul(&b.tensor).map(LibTensor::from_lib).map_err(lib_err)
 }
@@ -86,7 +88,7 @@ pub(crate) fn kernel_softmax_last_dimLibrary(args: &[LibTensor]) -> Result<LibTe
     check_supported("softmax_last_dim", x)?;
     if !is_float(x.tensor.dtype()) || x.tensor.rank() == 0 {
         return Err(
-            AdapterError::Mismatch(
+            Mismatch(
                 format!(
                     "softmax_last_dim: dtype {:?}, rank {}", x.tensor.dtype(), x.tensor
                     .rank()
@@ -98,7 +100,7 @@ pub(crate) fn kernel_softmax_last_dimLibrary(args: &[LibTensor]) -> Result<LibTe
         return x.to_owned_copy();
     }
     let contiguous = x.tensor.contiguous().map_err(lib_err)?;
-    candle_nn::ops::softmax_last_dim(&contiguous)
+    softmax_last_dim(&contiguous)
         .map(LibTensor::from_lib)
         .map_err(lib_err)
 }

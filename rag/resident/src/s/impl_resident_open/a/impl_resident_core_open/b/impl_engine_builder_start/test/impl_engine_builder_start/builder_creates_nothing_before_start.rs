@@ -1,3 +1,6 @@
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
+use std::sync::atomic::Ordering::SeqCst;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::counting_index::CountingIndex;
 use crate::q::engine_builder::EngineBuilder;
 use crate::l::engine_step::EngineStep;
@@ -6,8 +9,6 @@ use crate::a::index_id::IndexId;
 use crate::l::late_sink::LateSink;
 use crate::a::pool_config::PoolConfig;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::probe::Probe;
-use crate::a::queue_kind::QueueKind;
-use crate::a::resource_kind::ResourceKind;
 use crate::f::step_output::StepOutput;
 use crate::g::task_spec::TaskSpec;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::base_engine::baseEngine;
@@ -21,7 +22,6 @@ use std::result::Result::Err;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn builder_creates_nothing_before_start() {
@@ -29,7 +29,7 @@ fn builder_creates_nothing_before_start() {
     let counter = Arc::clone(&calls);
     let log = new_logEngine();
     let probe = Arc::new(
-        Probe::new("cpu", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log),
+        Probe::new("cpu", Cpu, &[Tokenizer], &log),
     );
     let late = LateSink::new();
     let builder = baseEngine(&late)
@@ -37,7 +37,7 @@ fn builder_creates_nothing_before_start() {
         .subengine_with(
             "gpu",
             Box::new(move |_| {
-                counter.fetch_add(1, Ordering::SeqCst);
+                counter.fetch_add(1, SeqCst);
                 Err("unused".to_string())
             }),
         )
@@ -47,6 +47,6 @@ fn builder_creates_nothing_before_start() {
             max_workers: Some(3),
         });
     drop(builder);
-    assert_eq!(calls.load(Ordering::SeqCst), 0);
+    assert_eq!(calls.load(SeqCst), 0);
     assert!(entriesEngine(& log).is_empty());
 }

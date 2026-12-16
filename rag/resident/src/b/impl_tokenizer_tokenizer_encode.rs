@@ -1,3 +1,4 @@
+use crate::a::tokenizer_error::TokenizerError::Encode;
 use crate::a::tokenizer_error::TokenizerError;
 use crate::a::tokenizer_tokenizer::TokenizerTokenizer;
 use std::result::Result::Ok;
@@ -10,7 +11,7 @@ impl TokenizerTokenizer {
         let encoding = self
             .inner
             .encode(text, true)
-            .map_err(|e| TokenizerError::Encode {
+            .map_err(|e| Encode {
                 reason: e.to_string(),
             })?;
         let mut ids = encoding.get_ids().to_vec();

@@ -1,3 +1,4 @@
+use candle_core::DType;
 use crate::a::d_type_d::DTypeD;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::env_embedding::EnvEmbedding;
 use crate::e::gpu_write_ticket::GpuWriteTicket;
@@ -23,11 +24,11 @@ fn gpu_result_must_be_f32_n_by_dim() {
     let res = reservation(1 << 20);
     let norm = pnEmbedding(Normalization::L2, 4);
     for bad in [
-        tensor_of(candle_core::DType::F16, &[2, 4]),
-        tensor_of(candle_core::DType::U8, &[2, 4]),
-        tensor_of(candle_core::DType::F32, &[8]),
-        tensor_of(candle_core::DType::F32, &[2, 5]),
-        tensor_of(candle_core::DType::F32, &[1, 2, 4]),
+        tensor_of(DType::F16, &[2, 4]),
+        tensor_of(DType::U8, &[2, 4]),
+        tensor_of(DType::F32, &[8]),
+        tensor_of(DType::F32, &[2, 5]),
+        tensor_of(DType::F32, &[1, 2, 4]),
     ] {
         let err = gpu_err(
             write_embeddings_gpu(

@@ -1,3 +1,5 @@
+use crate::l::impl_device_transfer_gather::a::pack_error::PackError::Exhausted;
+use crate::l::impl_device_transfer_gather::a::pack_error::PackError::Staging;
 use crate::a::entry_id::EntryId;
 use crate::l::impl_device_transfer_gather::a::pack_error::PackError;
 use crate::l::impl_device_transfer_gather::a::packed_run::PackedRun;
@@ -37,12 +39,12 @@ pub(crate) fn pack_run(
         let len = data.len() as u64;
         let Some(off) = place(cur, len, align, slot_size) else {
             if run.entries.is_empty() {
-                return Err(PackError::Exhausted);
+                return Err(Exhausted);
             }
             *pending = Some(data);
             break;
         };
-        write(cur, off, &*data).map_err(PackError::Staging)?;
+        write(cur, off, &*data).map_err(Staging)?;
         run.entries.push(entry);
         run.stamps.push(stamp);
         run.offsets.push(off);

@@ -1,3 +1,4 @@
+use crate::a::resident_error::ResidentError::Index;
 use crate::f::index_saver::IndexSaver;
 use crate::g::index_store::IndexStore;
 use crate::a::resident_error::ResidentError;
@@ -9,6 +10,6 @@ use std::string::ToString;
 impl IndexStore {
     /// Blocking; `SaveOutcome::Unchanged` when nothing changed since the last save.
     pub(crate) fn save(&self) -> Result<SaveOutcome, ResidentError> {
-        self.saver.save().map_err(|e| ResidentError::Index(e.to_string()))
+        self.saver.save().map_err(|e| Index(e.to_string()))
     }
 }

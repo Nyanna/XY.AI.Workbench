@@ -1,3 +1,8 @@
+use crate::e::device_transfer_error::DeviceTransferError::Backend;
+use crate::e::device_transfer_error::DeviceTransferError::Sink;
+use crate::e::device_transfer_error::DeviceTransferError::Staging;
+use crate::e::device_transfer_error::DeviceTransferError::Transfer;
+use std::error::Error;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::e::device_transfer_error::DeviceTransferError;
 use crate::a::sink_error::SinkError;
@@ -7,13 +12,13 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
 
-impl std::error::Error for DeviceTransferError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+impl Error for DeviceTransferError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
-            DeviceTransferError::Transfer(e) => Some(e),
-            DeviceTransferError::Backend(e) => Some(e),
-            DeviceTransferError::Staging(e) => Some(e),
-            DeviceTransferError::Sink(e) => Some(e),
+            Transfer(e) => Some(e),
+            Backend(e) => Some(e),
+            Staging(e) => Some(e),
+            Sink(e) => Some(e),
             _ => None,
         }
     }

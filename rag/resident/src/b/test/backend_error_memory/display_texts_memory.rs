@@ -1,3 +1,4 @@
+use crate::b::backend_error_memory::BackendErrorMemory::Transfer;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::a::transfer_direction::TransferDirection;
 use std::convert::Into;
@@ -11,7 +12,7 @@ fn display_textsMemory() {
         BackendErrorMemory::DeviceMemoryUnavailable("no context".into()).to_string(),
         "Device-Speicher nicht verfügbar: no context"
     );
-    let t = BackendErrorMemory::Transfer {
+    let t = Transfer {
         direction: TransferDirection::H2D,
         reason: "size mismatch".into(),
     };

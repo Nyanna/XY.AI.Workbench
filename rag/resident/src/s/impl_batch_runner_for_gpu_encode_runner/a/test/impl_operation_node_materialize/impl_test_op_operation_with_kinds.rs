@@ -1,4 +1,4 @@
-use crate::a::execution_environment::ExecutionEnvironment;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
 use crate::a::operation_kind::OperationKind;
 use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
@@ -8,7 +8,7 @@ impl TestOpOperation {
     pub(crate) fn with_kinds(kind: OperationKind, resource: ResourceKind) -> Self {
         Self {
             kind,
-            requirements: ResourceRequirements::new(resource, ExecutionEnvironment::Any),
+            requirements: ResourceRequirements::new(resource, Any),
         }
     }
 }

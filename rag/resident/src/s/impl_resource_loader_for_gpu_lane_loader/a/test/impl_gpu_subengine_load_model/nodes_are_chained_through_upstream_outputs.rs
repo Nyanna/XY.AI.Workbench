@@ -1,5 +1,5 @@
+use crate::g::chain_input::ChainInput::Upstream;
 use crate::b::batch_info::BatchInfo;
-use crate::g::chain_input::ChainInput;
 use crate::l::engine_step::EngineStep;
 use crate::b::index_write_request::IndexWriteRequest;
 use crate::l::late_sink::LateSink;
@@ -41,7 +41,7 @@ fn nodes_are_chained_through_upstream_outputs() {
     assert!(!built.step.node.ends_chain);
     let mut previous = Arc::clone(&built.step.node.output);
     for (planned, step) in built.step.rest.iter().zip(&steps[1..]) {
-        let ChainInput::Upstream(handle) = &planned.node.input else {
+        let Upstream(handle) = &planned.node.input else {
             panic!("follow-up steps must read their predecessor");
         };
         assert!(Arc::ptr_eq(&handle.cell, &previous));

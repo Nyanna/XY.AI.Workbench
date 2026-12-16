@@ -1,3 +1,9 @@
+use crate::a::operation_kind::OperationKind::IndexWrite;
+use crate::b::resident_task_error::ResidentTaskError::Contract;
+use crate::b::resident_task_error::ResidentTaskError::Index as ResidentTaskErrorIndex;
+use crate::d::ram_data::RamData::Floats;
+use crate::d::ram_data::RamData::HitList;
+use crate::f::step_output::StepOutput::Ram;
 use crate::g::chain_input::ChainInput;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::d_type_d::DTypeD;
@@ -10,7 +16,6 @@ use crate::b::index_write_request::IndexWriteRequest;
 use crate::a::meta_error::MetaError;
 use crate::h::op_meta::OpMeta;
 use crate::g::operation_descriptor::OperationDescriptor;
-use crate::a::operation_kind::OperationKind;
 use crate::g::operation_node::OperationNode;
 use crate::f::operation_params::OperationParams;
 use crate::h::planned_operation::PlannedOperation;
@@ -20,7 +25,6 @@ use crate::m::resident_step::ResidentStep;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::a::stamp::Stamp;
-use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::a::task_id::TaskId;
 use crate::i::write_plan_registry::WritePlanRegistry;
@@ -46,7 +50,7 @@ pub(crate) fn index_write_step(
 ) -> Result<RamData, ResidentTaskError> {
     let op = &step.step.node.operation;
     let kind = op.kind();
-    if kind != OperationKind::IndexWrite {
+    if kind != IndexWrite {
         return Err(cpu_op_error(kind, "the index resource only runs IndexWrite"));
     }
     let id = step.step.node.task_id;
@@ -54,18 +58,18 @@ pub(crate) fn index_write_step(
         .take(id)
         .ok_or_else(|| cpu_op_error(kind, format!("no write plan for task {}", id.0)))?;
     if request.index != store.id {
-        return Err(ResidentTaskError::Contract(format!(
+        return Err(Contract(format!(
             "the write plan targets index {}, the step writes index {}",
             request.index, store.id
         )));
     }
-    let Some(StepOutput::Ram(RamData::Floats(values))) = step_input(&step.step.node.input) else {
-        return Err(ResidentTaskError::Contract("IndexWrite expects rows of floats".to_string()));
+    let Some(Ram(Floats(values))) = step_input(&step.step.node.input) else {
+        return Err(Contract("IndexWrite expects rows of floats".to_string()));
     };
     let dim = op.descriptor.params.dimension.unwrap_or(dimension);
     let entries = request.entries.len();
     if dim == 0 || values.len() % dim != 0 || values.len() / dim != entries {
-        return Err(ResidentTaskError::Contract(format!(
+        return Err(Contract(format!(
             "IndexWrite: {} values are not {entries} rows of {dim}",
             values.len()
         )));
@@ -73,12 +77,12 @@ pub(crate) fn index_write_step(
     let dtype = store.index().dtype();
     let mut hits = Vec::with_capacity(entries);
     for ((entry, meta), row) in request.entries.iter().zip(values.chunks_exact(dim)) {
-        let vector = encode_vector(dtype, row).map_err(|e| ResidentTaskError::Index(e.to_string()))?;
+        let vector = encode_vector(dtype, row).map_err(|e| ResidentTaskErrorIndex(e.to_string()))?;
         let meta = ChunkMeta::decode(meta).map_err(|e| {
-            ResidentTaskError::Contract(format!("entry {}: invalid meta: {e:?}", entry.0))
+            Contract(format!("entry {}: invalid meta: {e:?}", entry.0))
         })?;
-        store.upsert(*entry, &vector, &meta).map_err(|e| ResidentTaskError::Index(e.to_string()))?;
+        store.upsert(*entry, &vector, &meta).map_err(|e| ResidentTaskErrorIndex(e.to_string()))?;
         hits.push((*entry, 0.0));
     }
-    Ok(RamData::HitList(hits))
+    Ok(HitList(hits))
 }

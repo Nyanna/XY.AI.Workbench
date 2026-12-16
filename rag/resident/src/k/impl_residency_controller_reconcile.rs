@@ -1,3 +1,5 @@
+use crate::b::residency_error_residency::ResidencyErrorResidency::Backend;
+use crate::b::residency_error_residency::ResidencyErrorResidency::UnknownIndex;
 use crate::a::gate_residency::GateResidency;
 use crate::g::index_entry::IndexEntry;
 use crate::a::index_id::IndexId;
@@ -19,7 +21,7 @@ impl ResidencyController {
         let entry = self.require(id)?;
         let gate = lock(&entry.gate);
         if gate.closed {
-            return Err(ResidencyErrorResidency::UnknownIndex(id.clone()));
+            return Err(UnknownIndex(id.clone()));
         }
         let Some(backend) = entry.backend() else {
             return Ok(ReconcileSummary::default());
@@ -27,6 +29,6 @@ impl ResidencyController {
         backend
             .reconcile()
             .map(Option::unwrap_or_default)
-            .map_err(ResidencyErrorResidency::Backend)
+            .map_err(Backend)
     }
 }

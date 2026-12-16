@@ -1,3 +1,4 @@
+use std::fs::remove_file;
 use crate::c::weight_error::WeightError;
 use crate::c::weight_file::WeightFile;
 use crate::b::weight_info::WeightInfo;
@@ -15,5 +16,5 @@ fn open_and_raw_bytes() {
     assert_eq!(w.raw_bytes("a").unwrap().as_ptr(), w.raw_bytes("a").unwrap().as_ptr());
     assert!(matches!(w.raw_bytes("q"), Err(WeightError::NotFound { .. })));
     assert_eq!(w.info("b").unwrap().shape, vec![2]);
-    std::fs::remove_file(&p).ok();
+    remove_file(&p).ok();
 }

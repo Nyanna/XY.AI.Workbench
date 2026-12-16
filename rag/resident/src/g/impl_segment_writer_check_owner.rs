@@ -1,3 +1,4 @@
+use crate::d::write_error::WriteError::ForeignReservation;
 use crate::c::reservation::Reservation;
 use crate::f::segment_writer::SegmentWriter;
 use crate::d::write_error::WriteError;
@@ -10,7 +11,7 @@ impl SegmentWriter {
         if res.writer_id == self.id {
             Ok(())
         } else {
-            Err(WriteError::ForeignReservation)
+            Err(ForeignReservation)
         }
     }
 }

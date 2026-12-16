@@ -1,3 +1,6 @@
+use serde::de::Error;
+use std::fmt::Formatter;
+use std::fmt::Result as FmtResult;
 use crate::a::raw_entry::RawEntry;
 use crate::b::raw_header::RawHeader;
 use serde::Deserialize;
@@ -9,7 +12,6 @@ use serde::de;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::collections::HashSet;
-use std::fmt;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
@@ -22,7 +24,7 @@ impl<'de> Deserialize<'de> for RawHeader {
         struct V;
         impl<'de> Visitor<'de> for V {
             type Value = RawHeader;
-            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+            fn expecting(&self, f: &mut Formatter<'_>) -> FmtResult {
                 f.write_str("a safetensors header object")
             }
             fn visit_map<A: MapAccess<'de>>(
@@ -33,7 +35,7 @@ impl<'de> Deserialize<'de> for RawHeader {
                 let mut out = Vec::new();
                 while let Some(key) = map.next_key::<String>()? {
                     if !seen.insert(key.clone()) {
-                        return Err(de::Error::custom(format!("duplicate key {key}")));
+                        return Err(Error::custom(format!("duplicate key {key}")));
                     }
                     if key == METADATA_KEY {
                         map.next_value::<IgnoredAny>()?;

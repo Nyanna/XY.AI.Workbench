@@ -1,3 +1,4 @@
+use std::fs::remove_file;
 use crate::d::lazy_index_file::LazyIndexFile;
 use crate::a::open_error::OpenError;
 use crate::c::parquet_decoder::ParquetDecoder;
@@ -21,12 +22,12 @@ fn lazy_index_file_rejects_duplicate_ids_and_legacy_files() {
         .unwrap_err()
         .to_string();
     assert!(text.contains("duplicate id"), "{text}");
-    let _ = std::fs::remove_file(path);
+    let _ = remove_file(path);
     let path = write_tempParquet("garbage", b"not a parquet file at all");
     let text = openParquet(&path, decoder(), false, false)
         .ensure_open()
         .unwrap_err()
         .to_string();
     assert!(text.contains("unreadable file:"), "{text}");
-    let _ = std::fs::remove_file(path);
+    let _ = remove_file(path);
 }

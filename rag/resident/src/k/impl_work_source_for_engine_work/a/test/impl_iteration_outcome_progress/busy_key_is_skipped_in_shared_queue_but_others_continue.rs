@@ -1,7 +1,8 @@
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Scorer;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::fixture_subengine_struct::FixtureSubengine;
 use crate::g::iteration_outcome::IterationOutcome;
 use crate::d::queue::Queue;
-use crate::a::resource_kind::ResourceKind;
 use crate::g::subengine_loop::SubengineLoop;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::test_handle::TestHandle;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::test_meta_subengine::TestMetaSubengine;
@@ -18,10 +19,10 @@ fn busy_key_is_skipped_in_shared_queue_but_others_continue() {
     let f = buildSubengine(1, false, false, allow_flag());
     let now = Instant::now();
     warm(&f, now);
-    f.own.push(metaSubengine(ResourceKind::Encoder), 1);
-    f.own.push(metaSubengine(ResourceKind::Encoder), 2);
-    f.shared.push(metaSubengine(ResourceKind::Encoder), 3);
-    f.shared.push(metaSubengine(ResourceKind::Scorer), 4);
+    f.own.push(metaSubengine(Encoder), 1);
+    f.own.push(metaSubengine(Encoder), 2);
+    f.shared.push(metaSubengine(Encoder), 3);
+    f.shared.push(metaSubengine(Scorer), 4);
     assert_eq!(f.engine.run_iteration(now).claimed, 1);
     assert_eq!(f.engine.run_iteration(now).claimed, 1);
     assert_eq!(f.engine.run_iteration(now).claimed, 0);

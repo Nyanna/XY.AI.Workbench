@@ -1,4 +1,4 @@
-use crate::a::execution_environment::ExecutionEnvironment;
+use crate::a::execution_environment::ExecutionEnvironment::GpuOnly;
 use crate::h::planned_operation::PlannedOperation;
 use crate::e::resource_requirements::ResourceRequirements;
 use std::cmp::PartialEq;
@@ -14,6 +14,6 @@ pub(crate) fn materialize_flag(
     let Some(next) = next else {
         return true;
     };
-    !(op.resource().environment() == ExecutionEnvironment::GpuOnly
-        && next.resource().environment() == ExecutionEnvironment::GpuOnly)
+    !(op.resource().environment() == GpuOnly
+        && next.resource().environment() == GpuOnly)
 }

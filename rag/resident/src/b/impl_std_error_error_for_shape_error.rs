@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::a::shape_error::ShapeError;
 
-impl std::error::Error for ShapeError {}
+impl Error for ShapeError {}

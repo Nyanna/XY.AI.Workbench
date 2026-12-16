@@ -1,4 +1,4 @@
-use crate::g::impl_load_manager_plan::a::access::Access;
+use crate::g::impl_load_manager_plan::a::access::Access::Regular;
 use crate::c::entry_set::EntrySet;
 use crate::d::load_plan::LoadPlan;
 use crate::a::load_policy::LoadPolicy;
@@ -11,7 +11,7 @@ use std::default::Default;
 #[test]
 fn dense_segment_loads_whole_and_sparse_gathers() {
     let p = LoadPolicy::default();
-    let plans = plan_loads(&setLoadStrategy(&[0, 1, 15]), Access::Regular, &geo(), &p);
+    let plans = plan_loads(&setLoadStrategy(&[0, 1, 15]), Regular, &geo(), &p);
     assert_eq!(
         plans, vec![LoadPlan::Segments { segments : vec![0], bytes : 1000 },
         LoadPlan::Gather { entries : vec![15], bytes : 100 },]

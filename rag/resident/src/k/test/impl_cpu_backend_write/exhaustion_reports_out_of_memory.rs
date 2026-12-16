@@ -1,4 +1,4 @@
-use crate::a::arena_kind::ArenaKind;
+use crate::a::arena_kind::ArenaKind::ParameterBlock;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::i::cpu_backend::CpuBackend;
 use crate::k::impl_cpu_backend_write::tests::g_::G;
@@ -11,11 +11,11 @@ use std::result::Result::Err;
 #[test]
 fn exhaustion_reports_out_of_memory() {
     let b = backendCpu();
-    let r = b.allocate(ArenaKind::ParameterBlock, 4 * KIB, 1).unwrap();
+    let r = b.allocate(ParameterBlock, 4 * KIB, 1).unwrap();
     assert_eq!(
-        b.allocate(ArenaKind::ParameterBlock, 100, 1), Err(BackendErrorMemory::OutOfMemory {
-        arena : ArenaKind::ParameterBlock, requested : G, free : 0, })
+        b.allocate(ParameterBlock, 100, 1), Err(BackendErrorMemory::OutOfMemory {
+        arena : ParameterBlock, requested : G, free : 0, })
     );
     b.free(&r).unwrap();
-    assert!(b.allocate(ArenaKind::ParameterBlock, 100, 1).is_ok());
+    assert!(b.allocate(ParameterBlock, 100, 1).is_ok());
 }

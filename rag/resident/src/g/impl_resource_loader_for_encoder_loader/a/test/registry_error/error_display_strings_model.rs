@@ -1,4 +1,4 @@
-use crate::a::model_config_error::ModelConfigError;
+use crate::a::model_config_error::ModelConfigError::Incompatible;
 use crate::g::impl_resource_loader_for_encoder_loader::a::registry_error::RegistryError;
 use std::clone::Clone;
 use std::convert::Into;
@@ -14,7 +14,7 @@ fn error_display_stringsModel() {
         RegistryError::Load { architecture : "bert".into(), reason : "kaputt".into() }
         .to_string(), "Encoder-Laden fehlgeschlagen (bert): kaputt"
     );
-    let inner = ModelConfigError::Incompatible {
+    let inner = Incompatible {
         reason: "x".into(),
     };
     assert_eq!(RegistryError::Config(inner.clone()).to_string(), inner.to_string());

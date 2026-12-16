@@ -1,5 +1,11 @@
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::a::resource_kind::ResourceKind::Scorer;
+use crate::e::init_request::InitRequest::Ready;
+use crate::e::init_request::InitRequest::Started;
 use crate::a::batch_key::BatchKey;
-use crate::a::batch_limit::BatchLimit;
 use crate::c::claim_queue::ClaimQueue;
 use crate::c::cpu_error::CpuError;
 use crate::h::cpu_lane_resource::CpuLaneResource;
@@ -9,10 +15,8 @@ use crate::j::cpu_subengine::CpuSubengine;
 use crate::q::cpu_handle_factory_with_scoring::a::cpu_subengine_config::CpuSubengineConfig;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::dim_cpu::DIMCpu;
 use crate::a::device_handle::DeviceHandle;
-use crate::a::execution_environment::ExecutionEnvironment;
 use crate::g::gpu_completion::GpuCompletion;
 use crate::a::index_id::IndexId;
-use crate::e::init_request::InitRequest;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::job_log::JobLog;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::job_meta::JobMeta;
 use crate::g::lane_pool::LanePool;
@@ -21,11 +25,9 @@ use crate::d::lease_resource::LeaseResource;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::d::load_ticket::LoadTicket;
-use crate::a::memory_class::MemoryClass;
 use crate::c::notification_topology::NotificationTopology;
 use crate::d::queue::Queue;
 use crate::e::resource_exec::ResourceExec;
-use crate::a::resource_kind::ResourceKind;
 use crate::a::resource_loader::ResourceLoader;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::e::resource_requirements::ResourceRequirements;
@@ -67,9 +69,9 @@ fn cpu_lane_resource_builds_lanes_on_demand_and_runs_claims() {
             shared: None,
             filter: Arc::new(|_: &JobMeta| true),
             completion,
-            limit: BatchLimit::Tasks(4),
+            limit: Tasks(4),
             notifier: topology.notifier(0).unwrap(),
-            kind: ResourceKind::Scorer,
+            kind: Scorer,
             device,
         }
     };
@@ -80,18 +82,18 @@ fn cpu_lane_resource_builds_lanes_on_demand_and_runs_claims() {
     );
     let completion = Arc::new(GpuCompletion::new(topology.notifier(0).unwrap()));
     assert!(
-        matches!(sub.lane_resource(make_cfg(DeviceHandle::Cpu, Some(completion)), Arc::clone(&
+        matches!(sub.lane_resource(make_cfg(Cpu, Some(completion)), Arc::clone(&
         runner)), Err(CpuError::InvalidConfig(_)))
     );
-    let resource = sub.lane_resource(make_cfg(DeviceHandle::Cpu, None), runner).unwrap();
+    let resource = sub.lane_resource(make_cfg(Cpu, None), runner).unwrap();
     assert_eq!(resource.lanes.idle_lanes(), 0);
     assert!(resource.has_capacity());
     let log: JobLog = Arc::new(Mutex::new(Vec::new()));
     let meta = || JobMeta {
         key: Some(BatchKey("k".to_string())),
         requirements: ResourceRequirements::new(
-            ResourceKind::Scorer,
-            ExecutionEnvironment::Any,
+            Scorer,
+            Any,
         ),
     };
     let tickets: Vec<_> = (1..=3)
@@ -108,16 +110,16 @@ fn cpu_lane_resource_builds_lanes_on_demand_and_runs_claims() {
     registry
         .register(
             "lanes".to_string(),
-            MemoryClass::Ram,
+            Ram,
             Arc::new(Once(Mutex::new(Some(resource)))),
         )
         .unwrap();
     let now = Instant::now();
-    let InitRequest::Started(ticket) = registry.request_init("lanes", 1, now) else {
+    let Started(ticket) = registry.request_init("lanes", 1, now) else {
         panic!("load not started");
     };
     ticket.run(now).unwrap();
-    let InitRequest::Ready(lease) = registry.request_init("lanes", 1, now) else {
+    let Ready(lease) = registry.request_init("lanes", 1, now) else {
         panic!("not ready");
     };
     let resource = Arc::clone(lease.handle());

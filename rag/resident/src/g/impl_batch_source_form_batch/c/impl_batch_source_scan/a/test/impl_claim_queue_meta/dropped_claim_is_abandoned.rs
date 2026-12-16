@@ -1,4 +1,4 @@
-use crate::a::channel::Channel;
+use crate::a::channel::Channel::Completed;
 use crate::c::claim_queue::ClaimQueue;
 use crate::g::impl_batch_source_form_batch::c::impl_batch_source_scan::a::impl_claim_queue_meta::tests::q_queue::QQueue;
 use crate::d::queue::Queue;
@@ -12,9 +12,9 @@ use std::result::Result::Err;
 fn dropped_claim_is_abandoned() {
     let q = QQueue::new();
     let t = q.push(0, 0);
-    let e = q.epoch(Channel::Completed);
+    let e = q.epoch(Completed);
     drop(q.take().unwrap());
     assert_eq!(t.state(), StateQueue::Abandoned);
     assert_eq!(t.take_result(), Err(ResultErrorQueue::Abandoned));
-    assert_ne!(q.epoch(Channel::Completed), e);
+    assert_ne!(q.epoch(Completed), e);
 }

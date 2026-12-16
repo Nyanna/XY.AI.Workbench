@@ -1,3 +1,6 @@
+use crate::b::text_encoding_error::TextEncodingError::NoInputTexts;
+use crate::b::text_encoding_error::TextEncodingError::Normalize;
+use crate::b::text_encoding_error::TextEncodingError::Schema;
 use crate::f::encode_and_batch::a::embed_mode::EmbedMode;
 use crate::f::encode_and_batch::b::encode_texts::a::encoded_sequence::EncodedSequence;
 use crate::a::encoding_error::EncodingError;
@@ -26,17 +29,17 @@ pub(crate) fn encode_texts<S: AsRef<str>>(
     mode: EmbedMode,
 ) -> Result<Vec<Vec<u32>>, TextEncodingError> {
     if texts.is_empty() {
-        return Err(TextEncodingError::NoInputTexts);
+        return Err(NoInputTexts);
     }
-    schema.validate().map_err(TextEncodingError::Schema)?;
+    schema.validate().map_err(Schema)?;
     let mut ids: Vec<Vec<u32>> = Vec::with_capacity(texts.len());
     for text in texts {
         let normalized = preprocessor
             .apply(text.as_ref())
-            .map_err(TextEncodingError::Normalize)?;
+            .map_err(Normalize)?;
         let sequence = schema
             .encode(tokenizer, &normalized, mode)
-            .map_err(TextEncodingError::Schema)?;
+            .map_err(Schema)?;
         ids.push(sequence.ids);
     }
     debug!("encoded texts: mode={:?} texts={}", mode, texts.len());

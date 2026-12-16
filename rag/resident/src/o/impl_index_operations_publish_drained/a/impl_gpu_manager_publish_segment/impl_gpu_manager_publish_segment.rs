@@ -1,3 +1,5 @@
+use crate::a::tier_eviction::TierEviction::Vram;
+use crate::e::gpu_manager_error::GpuManagerError::Mapping;
 use crate::a::addr::Addr;
 use crate::g::address_map::AddressMap;
 use crate::f::entry_address::EntryAddress;
@@ -31,7 +33,6 @@ use crate::a::stamp::Stamp;
 use crate::j::state_state::StateState;
 use crate::a::structure_guard::StructureGuard;
 use crate::a::structure_lock::StructureLock;
-use crate::a::tier_eviction::TierEviction;
 use crate::c::track_spec::TrackSpec;
 use crate::d::update_queue::UpdateQueue;
 use crate::a::lock::lock;
@@ -73,7 +74,7 @@ impl GpuManager {
             Ok(entry) => entry,
             Err(e) => {
                 inner.abandon(&seg, true);
-                return Err(GpuManagerError::Mapping(e));
+                return Err(Mapping(e));
             }
         };
         let precheck = inner
@@ -83,7 +84,7 @@ impl GpuManager {
             .and_then(|mut map| map.add(entry.clone()));
         if let Err(e) = precheck {
             inner.abandon(&seg, true);
-            return Err(GpuManagerError::Mapping(e));
+            return Err(Mapping(e));
         }
         let table_epoch = match inner.publish_table(|table| table.add(region)) {
             Ok(epoch) => epoch,
@@ -112,7 +113,7 @@ impl GpuManager {
             {
                 Ok(_) => inner.rollback_table(&seg.segment),
                 Err(re) => {
-                    log::error!(
+                    error!(
                         "gpu_manager: mapping rollback failed, region kept: {re}"
                     );
                 }
@@ -152,7 +153,7 @@ impl GpuManager {
             .track(
                 EvictKey(id.0),
                 TrackSpec {
-                    tier: TierEviction::Vram,
+                    tier: Vram,
                     segment: id,
                     region,
                     size: region.len(),
@@ -180,7 +181,7 @@ impl GpuManager {
             }
             state.first_slots.remove(&region);
         }
-        log::info!(
+        info!(
             "gpu_manager: segment {} published (table epoch {table_epoch}, map epoch {map_epoch}, \
              manifest generation {})",
             id.0, inner.services.manifests().current().generation()

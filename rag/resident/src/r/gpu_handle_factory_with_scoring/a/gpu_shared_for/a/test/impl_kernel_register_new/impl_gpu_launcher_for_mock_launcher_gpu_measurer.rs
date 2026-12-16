@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::f::gpu_launcher::GpuLauncher;
 use crate::a::kernel_function::KernelFunction;
 use crate::e::lane::Lane;
@@ -10,7 +11,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
 
 impl GpuLauncher for MockLauncherGpuMeasurer {
     fn launch(
@@ -23,7 +23,7 @@ impl GpuLauncher for MockLauncherGpuMeasurer {
         if let Some(cause) = self.fail.lock().unwrap().clone() {
             return Err(cause);
         }
-        self.launches.fetch_add(1, Ordering::SeqCst);
+        self.launches.fetch_add(1, SeqCst);
         Ok(())
     }
 }

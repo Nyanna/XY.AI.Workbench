@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::b::target_env_error::TargetEnvError;
 
-impl std::error::Error for TargetEnvError {}
+impl Error for TargetEnvError {}

@@ -1,6 +1,8 @@
+use crate::a::addr_layout_error::AddrLayoutError::Overflow;
+use crate::c::slot_error::SlotError::Addr as SlotErrorAddr;
+use crate::c::slot_error::SlotError::RegionTooSmall;
+use crate::d::addr_layout::AddrLayout::Variable;
 use crate::a::addr::Addr;
-use crate::d::addr_layout::AddrLayout;
-use crate::a::addr_layout_error::AddrLayoutError;
 use crate::c::bindings::Bindings;
 use crate::b::region_handle::RegionHandle;
 use crate::e::slot_assignment::SlotAssignment;
@@ -24,16 +26,16 @@ impl SlotAssignment {
         let needed = lengths
             .iter()
             .try_fold(0u64, |acc, &l| acc.checked_add(l))
-            .ok_or(SlotError::Addr(AddrLayoutError::Overflow))?;
+            .ok_or(SlotErrorAddr(Overflow))?;
         if needed > region.len() {
-            return Err(SlotError::RegionTooSmall {
+            return Err(RegionTooSmall {
                 needed,
                 available: region.len(),
             });
         }
         Ok(SlotAssignment {
             bindings: RwLock::new(Bindings::default()),
-            layout: AddrLayout::Variable(layout),
+            layout: Variable(layout),
             region,
             device_base,
             slot_count: lengths.len() as u32,

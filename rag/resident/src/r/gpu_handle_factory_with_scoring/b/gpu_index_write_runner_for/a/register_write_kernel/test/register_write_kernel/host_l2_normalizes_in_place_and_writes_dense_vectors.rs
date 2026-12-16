@@ -1,11 +1,11 @@
 use crate::c::access_region::AccessRegion;
 use crate::a::d_type_d::DTypeD;
-use crate::k::fixture_or_skip::a::bytes::a::mem_backend_embedding::MemBackendEmbedding;
+use crate::tests::fixture_or_skip::a::bytes::a::mem_backend_embedding::MemBackendEmbedding;
 use crate::a::normalization::Normalization;
 use crate::d::output_error::OutputError;
 use crate::b::pool_norm::PoolNorm;
 use crate::f::write_embeddings::a::write_report::WriteReport;
-use crate::k::fixture_or_skip::a::bytes::bytes::bytes;
+use crate::tests::fixture_or_skip::a::bytes::bytes::bytes;
 use crate::f::write_embeddings::a::encode_f32_slice::encode_f32_slice;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::mem::mem;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::pn_embedding::pnEmbedding;

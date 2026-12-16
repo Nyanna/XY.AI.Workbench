@@ -1,10 +1,11 @@
+use crate::a::pooling::Pooling::Mean;
+use crate::a::pooling::Pooling::PerToken;
 use crate::a::d_type_d::DTypeD;
 use crate::c::encoder::Encoder;
 use crate::a::encoder_error::EncoderError;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::oneshot::tests::hidden_encoder::HIDDENEncoder;
 use crate::a::normalization::Normalization;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::oneshot::tests::out::OUT;
-use crate::a::pooling::Pooling;
 use crate::a::projection::Projection;
 use crate::a::projection_error::ProjectionError;
 use crate::a::projection_layer::ProjectionLayer;
@@ -24,7 +25,7 @@ use std::sync::Arc;
 fn new_validates_arguments() {
     let (_d, model) = load_model();
     for dt in [DTypeD::U8, DTypeD::U32, DTypeD::I64] {
-        let r = Encoder::new(model.clone(), None, Pooling::Mean, Normalization::L2, dt);
+        let r = Encoder::new(model.clone(), None, Mean, Normalization::L2, dt);
         assert!(matches!(r, Err(EncoderError::Incompatible { .. })));
     }
     let bad = Arc::new(
@@ -41,7 +42,7 @@ fn new_validates_arguments() {
     let r = Encoder::new(
         model.clone(),
         Some(bad),
-        Pooling::Mean,
+        Mean,
         Normalization::L2,
         DTypeD::F32,
     );
@@ -49,7 +50,7 @@ fn new_validates_arguments() {
     let e = Encoder::new(
         model.clone(),
         None,
-        Pooling::Mean,
+        Mean,
         Normalization::L2,
         DTypeD::F16,
         )
@@ -59,7 +60,7 @@ fn new_validates_arguments() {
     let p = Encoder::new(
         model,
         Some(projection()),
-        Pooling::PerToken,
+        PerToken,
         Normalization::None,
         DTypeD::BF16,
         )

@@ -1,3 +1,4 @@
+use std::thread::scope;
 use crate::i::impl_fused_max_sim_new::tests::cpu_ops::CpuOps;
 use crate::i::impl_fused_max_sim_new::tests::fixture_max::FixtureMax;
 use crate::a::hit_topk::HitTopk;
@@ -21,7 +22,7 @@ fn concurrent_calls_agreeMax() {
     let qs: Vec<&[f32]> = vec![& q0, & q1];
     let op = tiled(&Arc::new(CpuOps::default()), 2);
     let want = f.expected(0..3, &qs, 3);
-    std::thread::scope(|s| {
+    scope(|s| {
         for _ in 0..4 {
             s.spawn(|| {
                 let got = op.top_k(&f.req(f.variable(), 0..3, &qs, 3)).unwrap();

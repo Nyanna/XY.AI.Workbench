@@ -1,11 +1,12 @@
+use crate::a::stage_addons::StageAddons::Rerank;
+use crate::b::addon_error::AddonError::TaskFailed;
 use crate::b::addon_error::AddonError;
-use crate::a::stage_addons::StageAddons;
 use std::string::ToString;
 
 #[test]
 fn addon_error_display_is_informative() {
-    let e = AddonError::TaskFailed {
-        stage: StageAddons::Rerank,
+    let e = TaskFailed {
+        stage: Rerank,
         message: "x".to_string(),
     };
     assert!(e.to_string().contains("Rerank"));

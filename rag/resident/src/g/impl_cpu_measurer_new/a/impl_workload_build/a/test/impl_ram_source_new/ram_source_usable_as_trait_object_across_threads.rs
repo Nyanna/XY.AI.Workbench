@@ -1,3 +1,5 @@
+use std::sync::Arc;
+use std::thread::spawn;
 use crate::b::doc_source::DocSource;
 use crate::b::ram_source::RamSource;
 use crate::a::segment_id::SegmentId;
@@ -10,11 +12,11 @@ use std::vec::Vec;
 
 #[test]
 fn ram_source_usable_as_trait_object_across_threads() {
-    let s: std::sync::Arc<dyn DocSource> = std::sync::Arc::new(sample_source());
+    let s: Arc<dyn DocSource> = Arc::new(sample_source());
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let s = s.clone();
-            std::thread::spawn(move || s.slot_offset(SegmentId(1), SlotKernel(3)))
+            spawn(move || s.slot_offset(SegmentId(1), SlotKernel(3)))
         })
         .collect();
     for h in handles {

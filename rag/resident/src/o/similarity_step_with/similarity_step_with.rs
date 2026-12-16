@@ -1,10 +1,12 @@
+use crate::a::device_class::DeviceClass::Cpu;
+use crate::a::scoring::Scoring::Cosine;
+use crate::d::ram_data::RamData::HitList;
 use crate::a::calibration_status::CalibrationStatus;
 use crate::g::chain_input::ChainInput;
 use crate::a::cpu_score_kernel::CpuScoreKernel;
 use crate::h::cpu_scoring_calibration::CpuScoringCalibration;
 use crate::o::similarity_step_with::a::cpu_scoring_dispatch::CpuScoringDispatch;
 use crate::a::d_type_d::DTypeD;
-use crate::a::device_class::DeviceClass;
 use crate::l::engine_step::EngineStep;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
@@ -20,7 +22,6 @@ use crate::d::ram_data::RamData;
 use crate::m::resident_step::ResidentStep;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
-use crate::a::scoring::Scoring;
 use crate::b::similarity_error::SimilarityError;
 use crate::c::similarity_output::SimilarityOutput;
 use crate::e::similarity_params::SimilarityParams;
@@ -48,9 +49,9 @@ pub(crate) fn similarity_step_with(
     calibration: Option<&CpuScoringCalibration>,
 ) -> Result<RamData, ResidentTaskError> {
     let kind = step.step.node.operation.kind();
-    let request = similarity_request(step, DeviceClass::Cpu, &store.id)?;
+    let request = similarity_request(step, Cpu, &store.id)?;
     let queries = [request.query.to_vec()];
-    if calibration.is_some() && request.params.scoring != Scoring::Cosine {
+    if calibration.is_some() && request.params.scoring != Cosine {
         return Err(
             cpu_op_error(kind, "CPU scoring calibration covers cosine only".to_string()),
         );
@@ -82,7 +83,7 @@ pub(crate) fn similarity_step_with(
             .as_ref()
             .is_ok_and(|output| output.per_query.iter().any(|hits| !hits.is_empty()))
         {
-            log::debug!(
+            debug!(
                 "device=cpu stage=similarity requested={} position={} profiles={} status={:?} kernel={}",
                 request.params.precision.level(), dispatch.position.level(), dispatch
                 .eligible, dispatch.status, dispatch.name
@@ -94,5 +95,5 @@ pub(crate) fn similarity_step_with(
     }
         .map_err(|e| cpu_op_error(kind, e.to_string()))?;
     let hits = output.per_query.into_iter().next().unwrap_or_default();
-    Ok(RamData::HitList(hits.into_iter().map(|hit| (hit.id, hit.score)).collect()))
+    Ok(HitList(hits.into_iter().map(|hit| (hit.id, hit.score)).collect()))
 }

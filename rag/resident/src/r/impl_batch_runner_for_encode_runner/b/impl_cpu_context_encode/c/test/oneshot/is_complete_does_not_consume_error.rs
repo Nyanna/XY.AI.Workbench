@@ -1,3 +1,4 @@
+use crate::a::pooling::Pooling::Mean;
 use crate::e::completion_event::CompletionEvent;
 use crate::a::d_type_d::DTypeD;
 use crate::c::encoder::Encoder;
@@ -7,7 +8,6 @@ use crate::b::event_error::EventError;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::oneshot::tests::hidden_encoder::HIDDENEncoder;
 use crate::e::lane::Lane;
 use crate::a::normalization::Normalization;
-use crate::a::pooling::Pooling;
 use crate::a::projection::Projection;
 use crate::d::tensor_ref::TensorRef;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::oneshot::tests::test_dir_encoder::TestDirEncoder;
@@ -23,7 +23,7 @@ use std::result::Result::Ok;
 #[test]
 fn is_complete_does_not_consume_error() {
     let (_d, model) = load_model();
-    let enc = Encoder::new(model, None, Pooling::Mean, Normalization::L2, DTypeD::F32)
+    let enc = Encoder::new(model, None, Mean, Normalization::L2, DTypeD::F32)
         .unwrap();
     let input = batchEncoder(&[VOCABEncoder as u32, 1], &[1, 1], 1, 2);
     let output = tensorEncoder(&[1, HIDDENEncoder], DTypeD::F32);

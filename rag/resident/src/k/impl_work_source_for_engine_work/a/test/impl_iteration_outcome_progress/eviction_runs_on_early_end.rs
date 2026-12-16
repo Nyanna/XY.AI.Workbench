@@ -1,7 +1,7 @@
+use crate::a::resource_kind::ResourceKind::Encoder;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::fixture_subengine_struct::FixtureSubengine;
 use crate::g::iteration_outcome::IterationOutcome;
 use crate::d::queue::Queue;
-use crate::a::resource_kind::ResourceKind;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::score_const::SCORE;
 use crate::g::subengine_loop::SubengineLoop;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::test_handle::TestHandle;
@@ -21,8 +21,8 @@ fn eviction_runs_on_early_end() {
     let f = buildSubengine(1, false, true, allow_flag());
     let t0 = Instant::now();
     warm(&f, t0);
-    f.own.push(metaSubengine(ResourceKind::Encoder), 1);
-    f.own.push(metaSubengine(ResourceKind::Encoder), 2);
+    f.own.push(metaSubengine(Encoder), 1);
+    f.own.push(metaSubengine(Encoder), 2);
     let out = f.engine.run_iteration(t0 + Duration::from_secs(1000));
     assert_eq!(out.claimed, 1);
     assert_eq!(out.evicted, vec![SCORE.to_string()]);

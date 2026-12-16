@@ -1,4 +1,6 @@
-use crate::a::arena_kind::ArenaKind;
+use crate::a::arena_kind::ArenaKind::MappedHost;
+use crate::e::device_transfer_error::DeviceTransferError::ArenaExhausted;
+use crate::e::device_transfer_error::DeviceTransferError::Backend;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::i::device_transfer::DeviceTransfer;
 use crate::e::device_transfer_error::DeviceTransferError;
@@ -66,7 +68,7 @@ impl DeviceTransfer {
             warn!("nothing to map, using gather path");
             return Ok(None);
         }
-        let region = match self.backend.allocate(ArenaKind::MappedHost, total, align) {
+        let region = match self.backend.allocate(MappedHost, total, align) {
             Ok(region) => region,
             Err(e) => {
                 warn!("mapped allocation failed, using gather path: {e}");
@@ -75,11 +77,11 @@ impl DeviceTransfer {
         };
         for (&off, vector) in offsets.iter().zip(&vectors) {
             let written = usize::try_from(off)
-                .map_err(|_| DeviceTransferError::ArenaExhausted)
+                .map_err(|_| ArenaExhausted)
                 .and_then(|off| {
                     self.backend
                         .mapped_write(&region, off, vector)
-                        .map_err(DeviceTransferError::Backend)
+                        .map_err(Backend)
                 });
             if let Err(e) = written {
                 self.free_region(&region);

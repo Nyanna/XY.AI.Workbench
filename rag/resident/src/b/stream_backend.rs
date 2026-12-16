@@ -1,7 +1,7 @@
+use std::fmt::Debug;
 use crate::a::gpu_event_backend::GpuEventBackend;
 use std::any::Any;
 use std::boxed::Box;
-use std::fmt;
 use std::marker::Send;
 use std::marker::Sync;
 use std::mem::drop;
@@ -13,7 +13,7 @@ use std::result::Result;
 use std::string::String;
 
 /// Opaque stream. Implemented by the GPU binding; CPU lanes have none.
-pub(crate) trait StreamBackend: Send + Sync + fmt::Debug {
+pub(crate) trait StreamBackend: Send + Sync + Debug {
     fn record_event(&self) -> Result<Box<dyn GpuEventBackend>, String>;
     /// Runs `f` once all work enqueued on the stream so far has completed, on a thread owned by
     /// the backend. `f` must not call into the device API. `Ok(true)`: registered.

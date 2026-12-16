@@ -1,4 +1,4 @@
-use crate::a::arena_kind::ArenaKind;
+use crate::a::arena_kind::ArenaKind::Weights;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::i::cpu_backend::CpuBackend;
 use crate::k::impl_cpu_backend_write::tests::g_::G;
@@ -12,8 +12,8 @@ use std::vec::Vec;
 #[test]
 fn copy_within_arena_and_leaves_tail() {
     let b = backendCpu();
-    let src = b.allocate(ArenaKind::Weights, G, 1).unwrap();
-    let dst = b.allocate(ArenaKind::Weights, 2 * G, 1).unwrap();
+    let src = b.allocate(Weights, G, 1).unwrap();
+    let dst = b.allocate(Weights, 2 * G, 1).unwrap();
     let pattern: Vec<u8> = (0..G as usize).map(|i| i as u8).collect();
     b.write(&src, 0, &pattern).unwrap();
     b.write(&dst, 0, &[0xEE; 2 * G as usize]).unwrap();

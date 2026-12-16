@@ -1,3 +1,4 @@
+use crate::c::top_k_error::TopKError::Mismatch;
 use crate::c::range_scorer::RangeScorer;
 use crate::b::top_k::TopK;
 use crate::c::top_k_error::TopKError;
@@ -10,10 +11,10 @@ impl RangeScorer {
     /// Both sides must have the same `k` and the same number of queries.
     pub(crate) fn merge(&mut self, other: RangeScorer) -> Result<(), TopKError> {
         if self.k != other.k {
-            return Err(TopKError::Mismatch { what: "k" });
+            return Err(Mismatch { what: "k" });
         }
         if self.tops.len() != other.tops.len() {
-            return Err(TopKError::Mismatch {
+            return Err(Mismatch {
                 what: "query count",
             });
         }

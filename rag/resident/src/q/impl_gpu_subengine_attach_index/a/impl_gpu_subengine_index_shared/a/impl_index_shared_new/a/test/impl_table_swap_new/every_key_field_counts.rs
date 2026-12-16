@@ -1,5 +1,5 @@
+use crate::a::lane_kind::LaneKind::Insert;
 use crate::a::d_type_d::DTypeD;
-use crate::a::lane_kind::LaneKind;
 use crate::c::launch_key::LaunchKey;
 use crate::a::variant::Variant;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::key_of::key_of;
@@ -24,6 +24,6 @@ fn every_key_field_counts() {
     };
     assert_ne!(base, other);
     let mut other = base.clone();
-    other.lane_class = LaneKind::Insert;
+    other.lane_class = Insert;
     assert_ne!(base, other);
 }

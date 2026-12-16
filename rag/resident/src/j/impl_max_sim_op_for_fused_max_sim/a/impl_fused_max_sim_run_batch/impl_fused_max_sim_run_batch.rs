@@ -1,13 +1,15 @@
+use crate::a::launch_outcome::LaunchOutcome::Hits;
+use crate::a::launch_outcome::LaunchOutcome::Partial;
+use crate::b::batch_mode::BatchMode::Normal;
+use crate::c::max_sim_error::MaxSimError::Launch;
 use crate::b::batch_error_kernel::BatchErrorKernel;
 use crate::f::batch_executor::BatchExecutor;
 use crate::a::batch_id::BatchId;
 use crate::c::batch_inputs::BatchInputs;
 use crate::g::batch_interface::BatchInterface;
-use crate::b::batch_mode::BatchMode;
 use crate::e::batch_spec::BatchSpec;
 use crate::c::fused_io::FusedIo;
 use crate::h::fused_max_sim::FusedMaxSim;
-use crate::a::launch_outcome::LaunchOutcome;
 use crate::c::max_sim_error::MaxSimError;
 use crate::b::region_handle::RegionHandle;
 use crate::c::used_range::UsedRange;
@@ -27,10 +29,10 @@ impl<E: BatchExecutor> FusedMaxSim<E> {
         scores_region: RegionHandle,
         f32_count: usize,
     ) -> Result<Vec<f32>, MaxSimError> {
-        let launch = |e: String| MaxSimError::Launch(e);
+        let launch = |e: String| Launch(e);
         let id: BatchId = self
             .iface
-            .begin(spec, BatchMode::Normal)
+            .begin(spec, Normal)
             .map_err(|e| launch(e.to_string()))?;
         let run = (|| {
             self.iface
@@ -40,8 +42,8 @@ impl<E: BatchExecutor> FusedMaxSim<E> {
                 regions: vec![queries_region],
             };
             match self.iface.run(id, &inputs).map_err(|e| launch(e.to_string()))? {
-                LaunchOutcome::Hits { .. } => Ok(()),
-                LaunchOutcome::Partial { queries_done, .. } => {
+                Hits { .. } => Ok(()),
+                Partial { queries_done, .. } => {
                     Err(launch(format!("partial result after {queries_done} queries")))
                 }
             }
@@ -52,7 +54,7 @@ impl<E: BatchExecutor> FusedMaxSim<E> {
         let scores = self.io.read_scores(scores_region, f32_count).map_err(launch)?;
         if scores.len() < f32_count {
             return Err(
-                MaxSimError::Launch(
+                Launch(
                     format!("expected {f32_count} scores, got {}", scores.len()),
                 ),
             );

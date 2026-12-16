@@ -1,3 +1,6 @@
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
 use crate::e::ops_queue::OpsQueue;
 use crate::i::processor::Processor;
 use crate::d::queue::Queue;
@@ -21,9 +24,9 @@ where
     /// Shareable handle to the same queue `ops_queue` returns.
     pub(crate) fn ops_queue_arc(&self, kind: QueueKind) -> &Arc<OpsQueue<O, V, R, OE>> {
         match kind {
-            QueueKind::Cpu => &self.queues.cpu,
-            QueueKind::Gpu => &self.queues.gpu,
-            QueueKind::Shared => &self.queues.shared,
+            Cpu => &self.queues.cpu,
+            Gpu => &self.queues.gpu,
+            Shared => &self.queues.shared,
         }
     }
 }

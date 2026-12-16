@@ -13,19 +13,19 @@ use std::convert::From;
 
 pub(crate) fn cpu_capabilities(f: CpuFeatures, logical_cores: usize) -> CapabilitySet {
     let mut caps = CapabilitySet::new();
-    caps.add(crate::c::operands::operands(), crate::c::fp32_fn::fp32());
+    caps.add(operands(), fp32());
     if f.f16c {
-        caps.add(crate::c::operands::operands(), crate::c::fp16_storage_fp32_compute::fp16_storage_fp32_compute());
+        caps.add(operands(), fp16_storage_fp32_compute());
     }
-    caps.add(crate::c::scoring_fn::scoring(), crate::c::fp32_fn::fp32());
+    caps.add(scoring(), fp32());
     if f.avx2 || f.vnni {
-        caps.add(crate::c::scoring_fn::scoring(), crate::c::int8::int8());
+        caps.add(scoring(), int8());
     }
     if f.vnni {
-        caps.add(crate::c::scoring_fn::scoring(), crate::c::int8_vnni::int8_vnni());
+        caps.add(scoring(), int8_vnni());
     }
     for n in thread_counts(logical_cores) {
-        caps.add(crate::c::thread_count::thread_count(), Name::from_number(u64::from(n)));
+        caps.add(thread_count(), Name::from_number(u64::from(n)));
     }
     caps
 }

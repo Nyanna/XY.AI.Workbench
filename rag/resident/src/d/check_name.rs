@@ -1,3 +1,4 @@
+use crate::c::combination_error::CombinationError::InvalidName;
 use crate::c::combination_error::CombinationError;
 use std::cmp::PartialEq;
 use std::result::Result::Err;
@@ -12,7 +13,7 @@ pub(crate) fn check_name(name: &str) -> Result<(), CombinationError> {
         || name.contains('=')
         || name.trim() != name;
     if bad {
-        return Err(CombinationError::InvalidName(name.to_string()));
+        return Err(InvalidName(name.to_string()));
     }
     Ok(())
 }

@@ -1,4 +1,6 @@
-use crate::a::channel::Channel;
+use crate::a::channel::Channel::Available;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
 use crate::i::processor::Processor;
 use crate::d::queue::Queue;
 use crate::a::queue_kind::QueueKind;
@@ -14,10 +16,10 @@ use std::option::Option::None;
 #[test]
 fn queues_are_independent() {
     let p = make(vec![], false);
-    let e = p.ops_queue(QueueKind::Cpu).epoch(Channel::Available);
+    let e = p.ops_queue(Cpu).epoch(Available);
     p.submit(1, TaskParams::default(), None);
-    p.ops_queue(QueueKind::Gpu).push(1, 1);
-    assert_eq!(p.ops_queue(QueueKind::Cpu).epoch(Channel::Available), e);
-    assert!(std::ptr::eq(p.ops_queue(QueueKind::Gpu), p.ops_queue(QueueKind::Gpu)));
-    assert!(! std::ptr::eq(p.ops_queue(QueueKind::Gpu), p.ops_queue(QueueKind::Shared)));
+    p.ops_queue(Gpu).push(1, 1);
+    assert_eq!(p.ops_queue(Cpu).epoch(Available), e);
+    assert!(std::ptr::eq(p.ops_queue(Gpu), p.ops_queue(Gpu)));
+    assert!(! std::ptr::eq(p.ops_queue(Gpu), p.ops_queue(QueueKind::Shared)));
 }

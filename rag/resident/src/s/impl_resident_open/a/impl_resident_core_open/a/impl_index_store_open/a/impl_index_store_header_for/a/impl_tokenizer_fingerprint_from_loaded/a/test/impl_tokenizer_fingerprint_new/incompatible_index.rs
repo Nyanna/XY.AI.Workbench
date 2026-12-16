@@ -1,12 +1,14 @@
+use crate::b::format_error::FormatError::SchemaIncompatible;
+use std::fmt::Debug;
 use crate::b::format_error::FormatError;
 use crate::a::mismatch::Mismatch;
 use std::result::Result::Err;
 use std::result::Result;
 use std::vec::Vec;
 
-pub(crate) fn incompatibleIndex(r: Result<impl std::fmt::Debug, FormatError>) -> Vec<Mismatch> {
+pub(crate) fn incompatibleIndex(r: Result<impl Debug, FormatError>) -> Vec<Mismatch> {
     match r {
-        Err(FormatError::SchemaIncompatible { mismatches }) => {
+        Err(SchemaIncompatible { mismatches }) => {
             assert!(! mismatches.is_empty());
             mismatches
         }

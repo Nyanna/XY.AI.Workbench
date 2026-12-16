@@ -1,3 +1,4 @@
+use crate::a::metric::Metric::Dot;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::j::impl_cpu_manager_attach::a::cpu_index_spec::CpuIndexSpec;
@@ -12,7 +13,6 @@ use crate::a::entry_id::EntryId;
 use crate::b::index_header::IndexHeader;
 use crate::a::index_id::IndexId;
 use crate::e::lane::Lane;
-use crate::a::metric::Metric;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::model_id::ModelId;
 use crate::e::model_registry::ModelRegistry;
@@ -86,7 +86,7 @@ fn encoding_and_scoring_work_end_to_end_with_the_real_model() {
         )
         .remove(0);
     let entries = [EntryId(1), EntryId(2), EntryId(3)];
-    let result = ctx.score(&requestCpu(&id, Metric::Dot, &query, &entries)).unwrap();
+    let result = ctx.score(&requestCpu(&id, Dot, &query, &entries)).unwrap();
     let best = result.scored.iter().max_by(|a, b| a.score.total_cmp(&b.score)).unwrap();
     assert_eq!(best.entry, EntryId(1));
     let evicted = sub.evict_expired(Instant::now() + Duration::from_secs(31));

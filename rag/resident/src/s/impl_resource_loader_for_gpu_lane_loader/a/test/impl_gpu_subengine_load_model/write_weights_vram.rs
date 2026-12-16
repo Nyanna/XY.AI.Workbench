@@ -1,3 +1,4 @@
+use std::fs::write;
 use std::convert::From;
 use std::iter::Iterator;
 use std::path::Path;
@@ -32,5 +33,5 @@ pub(crate) fn write_weightsVram(path: &Path, tensors: &[(&str, usize)]) {
     file.extend_from_slice(&(header.len() as u64).to_le_bytes());
     file.extend_from_slice(header.as_bytes());
     file.extend_from_slice(&data);
-    std::fs::write(path, file).unwrap();
+    write(path, file).unwrap();
 }

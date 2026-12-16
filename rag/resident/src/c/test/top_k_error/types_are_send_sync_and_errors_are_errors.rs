@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::a::hit_topk::HitTopk;
 use crate::c::range_scorer::RangeScorer;
 use crate::b::top_k::TopK;
@@ -12,6 +13,6 @@ fn types_are_send_sync_and_errors_are_errors() {
     is_send_sync::<TopK>();
     is_send_sync::<RangeScorer>();
     is_send_sync::<TopKError>();
-    fn is_error<E: std::error::Error + Send + Sync>() {}
+    fn is_error<E: Error + Send + Sync>() {}
     is_error::<TopKError>();
 }

@@ -1,3 +1,4 @@
+use crate::a::operation_kind::OperationKind::IndexWrite;
 use crate::g::chain_input::ChainInput;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::l::engine_step::EngineStep;
@@ -5,7 +6,6 @@ use crate::a::entry_id::EntryId;
 use crate::a::index_id::IndexId;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::index_rig_index_rig::IndexRigIndexRig;
 use crate::b::index_write_request::IndexWriteRequest;
-use crate::a::operation_kind::OperationKind;
 use crate::m::resident_step::ResidentStep;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
@@ -36,7 +36,7 @@ impl IndexRigIndexRig {
         };
         let texts: Vec<&str> = entries.iter().map(|_| "text").collect();
         let data = embed_task(&texts, Some(request.clone()));
-        let (step, task) = single_step(&data, id, OperationKind::IndexWrite, input);
+        let (step, task) = single_step(&data, id, IndexWrite, input);
         self.plans.insert(id, &task, request);
         (step, task)
     }

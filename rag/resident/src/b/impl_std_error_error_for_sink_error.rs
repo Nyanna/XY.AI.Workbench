@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::a::sink_error::SinkError;
 
-impl std::error::Error for SinkError {}
+impl Error for SinkError {}

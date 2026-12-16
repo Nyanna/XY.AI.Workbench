@@ -1,17 +1,18 @@
+use crate::a::arena_kind::ArenaKind::Weights;
+use crate::b::allocator_error::AllocatorError::OutOfMemory;
 use crate::b::allocator_error::AllocatorError;
-use crate::a::arena_kind::ArenaKind;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use std::convert::From;
 
 #[test]
 fn allocator_errors_map_one_to_one() {
-    let oom = AllocatorError::OutOfMemory {
-        arena: ArenaKind::Weights,
+    let oom = OutOfMemory {
+        arena: Weights,
         requested: 5,
         free: 3,
     };
     assert_eq!(
-        BackendErrorMemory::from(oom), BackendErrorMemory::OutOfMemory { arena : ArenaKind::Weights,
+        BackendErrorMemory::from(oom), BackendErrorMemory::OutOfMemory { arena : Weights,
         requested : 5, free : 3 }
     );
     assert_eq!(

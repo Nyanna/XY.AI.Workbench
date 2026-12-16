@@ -1,4 +1,4 @@
-use crate::f::encode_and_batch::a::embed_mode::EmbedMode;
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Query;
 use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::b::text_encoding_error::TextEncodingError;
@@ -16,7 +16,7 @@ fn long_queries_are_cut_to_max_query_len() {
             &identity(),
             &multi(2),
             &["hello world hello"],
-            EmbedMode::Query,
+            Query,
         )
         .unwrap();
     assert_eq!(out, vec![vec![7, 2]]);

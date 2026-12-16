@@ -1,3 +1,4 @@
+use std::thread::scope as thread_scope;
 use crate::b::decoded_batch::DecodedBatch;
 use crate::a::file_info::FileInfo;
 use crate::c::format_decoder::FormatDecoder;
@@ -19,7 +20,7 @@ fn decoder_is_deterministic_and_parallel() {
     let d = Arc::new(decoder());
     let info = d.read_info(&bytes).unwrap();
     let first = d.decode_rows(&bytes, &info, 0, 8).unwrap();
-    std::thread::scope(|scope| {
+    thread_scope(|scope| {
         for _ in 0..4 {
             scope
                 .spawn(|| {

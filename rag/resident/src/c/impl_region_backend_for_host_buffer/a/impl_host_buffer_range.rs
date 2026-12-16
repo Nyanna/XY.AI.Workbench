@@ -1,3 +1,5 @@
+use crate::a::access_error::AccessError::OutOfBounds;
+use std::ops::Range;
 use crate::a::access_error::AccessError;
 use crate::a::host_buffer::HostBuffer;
 use std::option::Option::Some;
@@ -10,11 +12,11 @@ impl HostBuffer {
         &self,
         offset: usize,
         len: usize,
-    ) -> Result<std::ops::Range<usize>, AccessError> {
+    ) -> Result<Range<usize>, AccessError> {
         match offset.checked_add(len) {
             Some(end) if end <= self.len => Ok(offset..end),
             _ => {
-                Err(AccessError::OutOfBounds {
+                Err(OutOfBounds {
                     offset,
                     len,
                     region_len: self.len,

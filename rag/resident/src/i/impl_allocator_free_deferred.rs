@@ -1,3 +1,4 @@
+use crate::b::allocator_error::AllocatorError::StaleRegion;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::a::arena_kind::ArenaKind;
@@ -23,7 +24,7 @@ impl Allocator {
         if region.arena() != self.arena || !self.bookkeeping.is_live(region)
             || pending.iter().any(|p| p.region == *region)
         {
-            return Err(AllocatorError::StaleRegion);
+            return Err(StaleRegion);
         }
         pending.push(Pending { region: *region, event });
         self.reap_locked(&mut pending);

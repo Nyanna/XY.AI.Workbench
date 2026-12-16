@@ -1,3 +1,4 @@
+use crate::a::planner_config_error::PlannerConfigError::StartFailed;
 use crate::c::capability_set::CapabilitySet;
 use crate::d::engine_state::EngineState;
 use crate::a::name::Name;
@@ -30,7 +31,7 @@ impl<D, T, E, V> Planner<D, T, E, V> {
         for (name, engine) in &self.engines {
             engine
                 .start()
-                .map_err(|reason| PlannerConfigError::StartFailed {
+                .map_err(|reason| StartFailed {
                     subengine: name.clone(),
                     reason,
                 })?;
@@ -56,7 +57,7 @@ impl<D, T, E, V> Planner<D, T, E, V> {
         state.capabilities = capabilities;
         state.queue_capabilities = queue_capabilities;
         state.started = true;
-        log::debug!("planner started with {} sub-engines", self.engines.len());
+        debug!("planner started with {} sub-engines", self.engines.len());
         Ok(())
     }
 }

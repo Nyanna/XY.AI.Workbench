@@ -1,7 +1,8 @@
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::a::memory_class::MemoryClass::Vram;
 use crate::g::impl_resource_registry_is_loaded::tests::counting_loader::CountingLoader;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::b::lifecycle_error::LifecycleError;
-use crate::a::memory_class::MemoryClass;
 use crate::g::impl_resource_registry_is_loaded::tests::ram_ttl::RAM_TTL;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::a::resource_state::ResourceState;
@@ -19,8 +20,8 @@ use std::time::Instant;
 #[test]
 fn eviction_respects_ttl_per_class() {
     let registry = ResourceRegistry::new(configResource());
-    registry.register("ram".into(), MemoryClass::Ram, CountingLoader::ok()).unwrap();
-    registry.register("vram".into(), MemoryClass::Vram, CountingLoader::ok()).unwrap();
+    registry.register("ram".into(), Ram, CountingLoader::ok()).unwrap();
+    registry.register("vram".into(), Vram, CountingLoader::ok()).unwrap();
     let t0 = Instant::now();
     load(&registry, "ram", t0);
     load(&registry, "vram", t0);

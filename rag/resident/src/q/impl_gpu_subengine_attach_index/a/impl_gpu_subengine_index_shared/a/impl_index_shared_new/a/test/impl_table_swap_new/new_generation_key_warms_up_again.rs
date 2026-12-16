@@ -1,5 +1,5 @@
+use crate::a::lane_kind::LaneKind::Query;
 use crate::a::d_type_d::DTypeD;
-use crate::a::lane_kind::LaneKind;
 use crate::d::launch_error::LaunchError;
 use crate::c::launch_key::LaunchKey;
 use crate::a::launch_mode::LaunchMode;
@@ -25,7 +25,7 @@ fn new_generation_key_warms_up_again() {
             &[handleLaunch(0, generation)],
             DTypeD::F32,
             Variant::default(),
-            LaneKind::Query,
+            Query,
         )
     };
     assert!(

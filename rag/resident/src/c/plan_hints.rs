@@ -1,3 +1,5 @@
+use crate::b::hint_plan::HintPlan::Dense;
+use crate::b::hint_plan::HintPlan::Scattered;
 use crate::b::hint_plan::HintPlan;
 use crate::a::span::Span;
 use std::clone::Clone;
@@ -45,9 +47,9 @@ pub(crate) fn plan_hints(ranges: &[Option<Span>]) -> HintPlan {
         covered += u128::from(run_end - run_start);
     }
     if covered * 2 >= u128::from(span_len) {
-        HintPlan::Dense((start, span_len))
+        Dense((start, span_len))
     } else {
-        HintPlan::Scattered(distinct)
+        Scattered(distinct)
     }
 }
 

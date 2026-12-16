@@ -1,7 +1,7 @@
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 use crate::f::allocator::Allocator;
 use crate::g::allocator_set::AllocatorSet;
 use crate::b::arena_capacities::ArenaCapacities;
-use crate::a::arena_kind::ArenaKind;
 use crate::a::d_type_d::DTypeD;
 use crate::f::ensure_report::EnsureReport;
 use crate::a::entry_id::EntryId;
@@ -51,6 +51,6 @@ fn two_indexes_share_one_segment_arena() {
         .lock()
         .unwrap()
         .as_ref()
-        .map(|s| s.allocators().shared(ArenaKind::IndexSegments).unwrap().available());
-    assert!(used.unwrap() < configFixture().arenas.get(ArenaKind::IndexSegments));
+        .map(|s| s.allocators().shared(IndexSegments).unwrap().available());
+    assert!(used.unwrap() < configFixture().arenas.get(IndexSegments));
 }

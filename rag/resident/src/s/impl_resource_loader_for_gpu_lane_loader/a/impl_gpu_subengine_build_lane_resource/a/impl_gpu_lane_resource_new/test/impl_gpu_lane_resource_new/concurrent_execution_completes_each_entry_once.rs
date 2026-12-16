@@ -1,10 +1,11 @@
-use crate::a::batch_limit::BatchLimit;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::launch::Launch::Finished;
+use std::thread::spawn;
 use crate::c::claim_queue::ClaimQueue;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::fx_lane::FxLane;
 use crate::h::gpu_lane_resource::GpuLaneResource;
 use crate::e::lane::Lane;
 use crate::a::lane_kind::LaneKind;
-use crate::a::launch::Launch;
 use crate::d::lease_resource::LeaseResource;
 use crate::d::queue::Queue;
 use crate::e::resource_exec::ResourceExec;
@@ -26,15 +27,14 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
 fn concurrent_execution_completes_each_entry_once() {
     let fx = buildLane(
-        BatchLimit::Tasks(4),
+        Tasks(4),
         vec![cpu_laneLane(LaneKind::Query), cpu_laneLane(LaneKind::Insert)],
-        TestRunner::new(Launch::Finished),
+        TestRunner::new(Finished),
         false,
     );
     let tickets: Vec<Tk> = (0..60).map(|i| entryLane(&fx.own, i, Some("a"), &[2])).collect();
@@ -43,7 +43,7 @@ fn concurrent_execution_completes_each_entry_once() {
             let res = fx.res.clone();
             let own = fx.own.clone();
             let registry = fx.registry.clone();
-            thread::spawn(move || {
+            spawn(move || {
                 while let Some(claim) = own.take() {
                     res.execute(claim, lease_from(&registry));
                 }

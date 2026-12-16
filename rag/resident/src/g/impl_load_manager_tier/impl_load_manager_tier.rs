@@ -1,3 +1,6 @@
+use crate::g::impl_load_manager_tier::a::resident_load_strategy::ResidentLoadStrategy::Segment;
+use crate::g::impl_load_manager_tier::a::tier_load_strategy::TierLoadStrategy::NotLoaded;
+use crate::g::impl_load_manager_tier::a::tier_load_strategy::TierLoadStrategy::Vector;
 use crate::e::load_manager::LoadManager;
 use crate::b::lru_map::LruMap;
 use crate::a::node_id::NodeId;
@@ -11,10 +14,10 @@ impl LoadManager {
         let st = self.lock();
         match r {
             ResidentLoadStrategy::Summary(node) if st.summaries.contains(&node) => TierLoadStrategy::Summary,
-            ResidentLoadStrategy::Segment(segment) if st.segments.contains(&segment) => {
-                TierLoadStrategy::Vector
+            Segment(segment) if st.segments.contains(&segment) => {
+                Vector
             }
-            _ => TierLoadStrategy::NotLoaded,
+            _ => NotLoaded,
         }
     }
 }

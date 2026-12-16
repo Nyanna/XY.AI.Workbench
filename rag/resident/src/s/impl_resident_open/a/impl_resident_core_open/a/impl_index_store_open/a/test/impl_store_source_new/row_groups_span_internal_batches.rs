@@ -1,3 +1,4 @@
+use std::fs::File;
 use crate::f::index_saver::IndexSaver;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::mock_source::MockSource;
 use crate::h::impl_index_store_save::a::save_error::SaveError;
@@ -10,7 +11,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use parquet::file::reader::FileReader;
 use parquet::file::reader::SerializedFileReader;
 use std::clone::Clone;
-use std::fs;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 
@@ -21,7 +21,7 @@ fn row_groups_span_internal_batches() {
     let source = MockSource::with(Some(snap.clone()));
     let saver = saver(&dir, source, 4500);
     assert_eq!(saver.save(), Ok(SaveOutcome::Written { rows : 5000, row_groups : 2 }));
-    let reader = SerializedFileReader::new(fs::File::open(saver.path()).unwrap())
+    let reader = SerializedFileReader::new(File::open(saver.path()).unwrap())
         .unwrap();
     assert_eq!(reader.metadata().row_group(0).num_rows(), 4500);
     assert_eq!(reader.metadata().row_group(1).num_rows(), 500);

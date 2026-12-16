@@ -1,3 +1,4 @@
+use crate::c::max_sim_error::MaxSimError::Unavailable;
 use crate::f::batch_executor::BatchExecutor;
 use crate::g::batch_interface::BatchInterface;
 use crate::a::d_type_d::DTypeD;
@@ -25,7 +26,7 @@ impl<E: BatchExecutor> FusedMaxSim<E> {
     ) -> Result<Self, MaxSimError> {
         if !has_scoring_kernel(device.kind(), precision) {
             return Err(
-                MaxSimError::Unavailable(
+                Unavailable(
                     format!(
                         "precision {precision:?} not available on {:?}", device.kind()
                     ),

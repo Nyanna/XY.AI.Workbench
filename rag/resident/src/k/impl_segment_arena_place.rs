@@ -1,5 +1,6 @@
+use crate::b::allocator_error::AllocatorError::AllocationFailed;
+use crate::d::segment_arena_error::SegmentArenaError::Allocator as SegmentArenaErrorAllocator;
 use crate::f::allocator::Allocator;
-use crate::b::allocator_error::AllocatorError;
 use crate::b::region_handle::RegionHandle;
 use crate::c::segment::Segment;
 use crate::g::segment_arena::SegmentArena;
@@ -34,7 +35,7 @@ impl<A: Borrow<Allocator>> SegmentArena<A> {
                 if let Err(e) = self.alloc().free(&region) {
                     warn!("misfit region at offset {} not freed: {e}", region.offset());
                 }
-                Err(SegmentArenaError::Allocator(AllocatorError::AllocationFailed))
+                Err(SegmentArenaErrorAllocator(AllocationFailed))
             }
         }
     }

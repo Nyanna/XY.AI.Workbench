@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::e::measure_error::MeasureError;
 
-impl std::error::Error for MeasureError {}
+impl Error for MeasureError {}

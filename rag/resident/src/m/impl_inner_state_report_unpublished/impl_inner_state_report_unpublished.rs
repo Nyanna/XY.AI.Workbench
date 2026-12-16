@@ -1,3 +1,4 @@
+use std::mem::take;
 use crate::a::addr::Addr;
 use crate::l::inner_state::InnerState;
 use crate::c::loaded_binding::LoadedBinding;
@@ -23,7 +24,7 @@ impl InnerState {
     pub(crate) fn report_unpublished(&self) -> usize {
         let ready = {
             let mut state = lock(&self.state);
-            let (ready, open): (Vec<_>, Vec<_>) = std::mem::take(&mut state.unpublished)
+            let (ready, open): (Vec<_>, Vec<_>) = take(&mut state.unpublished)
                 .into_iter()
                 .partition(|u| !u.bindings.is_empty() || u.states.valid_count() > 0);
             state.unpublished = open;

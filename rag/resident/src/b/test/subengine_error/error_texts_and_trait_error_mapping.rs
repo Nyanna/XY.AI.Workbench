@@ -1,4 +1,4 @@
-use crate::a::kernel_error::KernelError;
+use crate::a::kernel_error::KernelError::UnknownKernel;
 use crate::a::lane_kind::LaneKind;
 use crate::b::subengine_error::SubengineError;
 use std::clone::Clone;
@@ -23,7 +23,7 @@ fn error_texts_and_trait_error_mapping() {
         SubengineError::UnknownLane(LaneKind::Query).to_string(),
         "Lane Query nicht vorhanden"
     );
-    let inner = KernelError::UnknownKernel("k".to_string());
+    let inner = UnknownKernel("k".to_string());
     assert_eq!(SubengineError::Kernel(inner.clone()).to_string(), inner.to_string());
     assert_eq!(
         SubengineError::Incompatible("y".to_string()).to_string(),

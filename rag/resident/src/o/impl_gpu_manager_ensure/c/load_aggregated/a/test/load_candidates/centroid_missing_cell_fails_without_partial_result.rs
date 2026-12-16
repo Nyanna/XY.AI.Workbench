@@ -1,10 +1,10 @@
+use crate::d::scope::Scope::Centroid;
 use crate::c::entry_set::EntrySet;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::fake_index_scope::FakeIndexScope;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::fake_selector::FakeSelector;
 use crate::b::index_error::IndexError;
 use crate::f::resolve_context::ResolveContext;
 use crate::c::resolve_error::ResolveError;
-use crate::d::scope::Scope;
 use crate::h::scope_resolver_registry::ScopeResolverRegistry;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::ctx::ctx;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::tree_index::tree_index;
@@ -20,7 +20,7 @@ fn centroid_missing_cell_fails_without_partial_result() {
     let selector = FakeSelector::new(&[1, 2]);
     let out = ScopeResolverRegistry::default()
         .resolve(
-            &Scope::Centroid {
+            &Centroid {
                 count: 2,
                 radius: None,
             },

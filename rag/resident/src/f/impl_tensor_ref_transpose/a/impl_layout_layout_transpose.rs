@@ -1,3 +1,4 @@
+use crate::a::layout_error::LayoutError::DimOutOfRange;
 use crate::a::layout_error::LayoutError;
 use crate::b::layout_layout::LayoutLayout;
 use std::clone::Clone;
@@ -10,7 +11,7 @@ impl LayoutLayout {
         let rank = self.rank();
         for dim in [dim1, dim2] {
             if dim >= rank {
-                return Err(LayoutError::DimOutOfRange { dim, rank });
+                return Err(DimOutOfRange { dim, rank });
             }
         }
         let mut out = self.clone();

@@ -1,8 +1,8 @@
+use crate::f::score_range::a::task_class::TaskClass::Query;
 use crate::f::score_range::b::chunk_outcome::ChunkOutcome;
 use crate::a::chunk_sizer::ChunkSizer;
 use crate::a::preemption_gate::PreemptionGate;
 use crate::f::score_range::a::stop_reason::StopReason;
-use crate::f::score_range::a::task_class::TaskClass;
 use crate::a::workspace::Workspace;
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::fixed_work::fixedWork;
 use crate::f::score_range::c::run_chunks::run_chunks::run_chunks;
@@ -13,7 +13,7 @@ use std::time::Duration;
 fn empty_range_runs_nothing() {
     let g = PreemptionGate::new();
     let r = Workspace::new(5, 5);
-    let out = run_chunks::<(), _>(&mut fixedWork(4), r, Duration::ZERO, TaskClass::Query, &g, |_| {
+    let out = run_chunks::<(), _>(&mut fixedWork(4), r, Duration::ZERO, Query, &g, |_| {
         panic!("no chunk expected")
     })
     .unwrap();

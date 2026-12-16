@@ -1,6 +1,6 @@
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 use crate::f::allocator::Allocator;
 use crate::g::allocator_set::AllocatorSet;
-use crate::a::arena_kind::ArenaKind;
 use crate::i::eviction::Eviction;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::fake_services::FakeServices;
 use crate::a::host_root_slot::HostRootSlot;
@@ -36,7 +36,7 @@ impl FakeServices {
         });
         let swap = Arc::new(
             TableSwap::new(
-                table_allocators.shared(ArenaKind::IndexSegments).unwrap(),
+                table_allocators.shared(IndexSegments).unwrap(),
                 Arc::clone(&sink) as Arc<dyn TableSink>,
                 Arc::new(HostRootSlot::new()) as Arc<dyn RootSlot>,
             ),
@@ -53,7 +53,7 @@ impl FakeServices {
             ),
         );
         let arena = SegmentArena::new(
-                allocators.shared(ArenaKind::IndexSegments).unwrap(),
+                allocators.shared(IndexSegments).unwrap(),
                 SegmentArenaConfig::default(),
             )
             .unwrap();

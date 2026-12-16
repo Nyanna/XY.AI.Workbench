@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::c::combination::Combination;
 use crate::c::deviation_outcome::DeviationOutcome;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::fx_gpu::FxGpu;
@@ -18,7 +19,7 @@ fn parallel_callers_are_serializedGpu() {
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let fx = Arc::clone(&fx);
-            std::thread::spawn(move || fx.gpu.deviation(&comboGpu("2")).unwrap())
+            spawn(move || fx.gpu.deviation(&comboGpu("2")).unwrap())
         })
         .collect();
     for h in handles {

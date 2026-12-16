@@ -1,3 +1,5 @@
+use crate::b::residency_error_residency::ResidencyErrorResidency::AlreadyRegistered;
+use crate::b::residency_error_residency::ResidencyErrorResidency::InvalidSpec;
 use crate::a::d_type_d::DTypeD;
 use crate::a::gate_residency::GateResidency;
 use crate::g::index_entry::IndexEntry;
@@ -27,13 +29,13 @@ impl ResidencyController {
         spec: IndexSpec,
     ) -> Result<(), ResidencyErrorResidency> {
         let needed = slot_size(spec.class, spec.dim, spec.dtype)
-            .map_err(|_| ResidencyErrorResidency::InvalidSpec)?;
+            .map_err(|_| InvalidSpec)?;
         if spec.dim == 0 || spec.segment_bytes < u64::from(needed) {
-            return Err(ResidencyErrorResidency::InvalidSpec);
+            return Err(InvalidSpec);
         }
         let mut registry = self.registry.write().unwrap_or_else(PoisonError::into_inner);
         if registry.contains_key(&id) {
-            return Err(ResidencyErrorResidency::AlreadyRegistered(id));
+            return Err(AlreadyRegistered(id));
         }
         registry
             .insert(

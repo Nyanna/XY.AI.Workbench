@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::a::layout_error::LayoutError;
 
-impl std::error::Error for LayoutError {}
+impl Error for LayoutError {}

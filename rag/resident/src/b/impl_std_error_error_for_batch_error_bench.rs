@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::a::batch_error_bench::BatchErrorBench;
 
-impl std::error::Error for BatchErrorBench {}
+impl Error for BatchErrorBench {}

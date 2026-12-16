@@ -1,3 +1,6 @@
+use crate::c::slot_error::SlotError::TooManyTokens;
+use crate::c::slot_error::SlotError::UnsupportedDType;
+use crate::c::slot_error::SlotError::ValueCountMismatch;
 use crate::a::d_type_d::DTypeD;
 use crate::a::mask_value::MASK_VALUE;
 use crate::a::slot_class::SlotClass;
@@ -20,13 +23,13 @@ pub(crate) fn encode_slot(
 ) -> Result<Vec<u8>, SlotError> {
     let size = slot_size(class, dim, dtype)?;
     if !matches!(dtype, DTypeD::F32 | DTypeD::F16 | DTypeD::BF16) {
-        return Err(SlotError::UnsupportedDType {
+        return Err(UnsupportedDType {
             dtype,
         });
     }
     let max = class.max_tokens() as usize;
     if tokens > max {
-        return Err(SlotError::TooManyTokens {
+        return Err(TooManyTokens {
             tokens,
             max,
         });
@@ -34,7 +37,7 @@ pub(crate) fn encode_slot(
     let dim = dim as usize;
     let expected = tokens * dim;
     if values.len() != expected {
-        return Err(SlotError::ValueCountMismatch {
+        return Err(ValueCountMismatch {
             expected,
             got: values.len(),
         });

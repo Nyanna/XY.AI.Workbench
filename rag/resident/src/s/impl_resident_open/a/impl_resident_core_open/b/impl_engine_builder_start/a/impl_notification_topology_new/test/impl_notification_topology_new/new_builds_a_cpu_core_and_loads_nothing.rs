@@ -1,3 +1,10 @@
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Index;
+use crate::a::resource_kind::ResourceKind::Normalizer;
+use crate::a::resource_kind::ResourceKind::Scorer;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
+use crate::c::fp32_fn::fp32 as fp32_capability;
 use crate::c::capability_set::CapabilitySet;
 use crate::i::cpu_deps::CpuDeps;
 use crate::c::cpu_error::CpuError;
@@ -6,13 +13,11 @@ use crate::j::cpu_subengine::CpuSubengine;
 use crate::q::cpu_handle_factory_with_scoring::a::cpu_subengine_config::CpuSubengineConfig;
 use crate::a::d_type_d::DTypeD;
 use crate::a::device_handle::DeviceHandle;
-use crate::a::device_kind::DeviceKind;
 use crate::a::model_id::ModelId;
 use crate::e::model_registry::ModelRegistry;
 use crate::a::name::Name;
 use crate::a::queue_kind::QueueKind;
 use crate::h::queue_registrations::QueueRegistrations;
-use crate::a::resource_kind::ResourceKind;
 use crate::f::subengine::Subengine;
 use crate::i::subengine_core::SubengineCore;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::config_cpu::configCpu;
@@ -31,10 +36,10 @@ use std::option::Option::None;
 fn new_builds_a_cpu_core_and_loads_nothing() {
     let (deps, _) = deps(registryCpu());
     let sub = CpuSubengine::new(configCpu(), deps).unwrap();
-    let expected = precision_capabilities(DeviceKind::Cpu);
+    let expected = precision_capabilities(Cpu);
     let mut fp32 = CapabilitySet::new();
-    fp32.add(crate::c::operands::operands(), crate::c::fp32_fn::fp32());
-    fp32.add(crate::c::scoring_fn::scoring(), crate::c::fp32_fn::fp32());
+    fp32.add(operands(), fp32_capability());
+    fp32.add(scoring(), fp32_capability());
     assert_eq!(expected, fp32);
     assert_eq!(
         Subengine::capabilities(&* sub), vec![(QueueKind::Cpu, expected.clone()),
@@ -49,11 +54,11 @@ fn new_builds_a_cpu_core_and_loads_nothing() {
     assert_eq!(sub.core().device(), DeviceHandle::Cpu);
     assert!(! sub.core().is_active());
     for kind in [
-        ResourceKind::Tokenizer,
-        ResourceKind::Normalizer,
-        ResourceKind::Encoder,
-        ResourceKind::Scorer,
-        ResourceKind::Index,
+        Tokenizer,
+        Normalizer,
+        Encoder,
+        Scorer,
+        Index,
     ] {
         assert!(! sub.is_loaded(kind, None));
     }

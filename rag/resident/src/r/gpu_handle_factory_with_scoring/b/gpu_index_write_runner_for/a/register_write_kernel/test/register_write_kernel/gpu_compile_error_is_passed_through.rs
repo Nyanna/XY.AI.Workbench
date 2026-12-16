@@ -1,6 +1,6 @@
-use crate::a::compiler_error::CompilerError;
+use crate::a::compiler_error::CompilerError::Failed;
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::a::d_type_d::DTypeD;
-use crate::a::device_handle::DeviceHandle;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::env_embedding::EnvEmbedding;
 use crate::e::gpu_write_ticket::GpuWriteTicket;
 use crate::a::kernel_error::KernelError;
@@ -26,9 +26,9 @@ use std::option::Option::Some;
 #[test]
 fn gpu_compile_error_is_passed_through() {
     let e = env_withEmbedding(
-        DeviceHandle::Gpu(0),
+        Gpu(0),
         true,
-        Some(CompilerError::Failed {
+        Some(Failed {
             log: "boom".into(),
         }),
         None,

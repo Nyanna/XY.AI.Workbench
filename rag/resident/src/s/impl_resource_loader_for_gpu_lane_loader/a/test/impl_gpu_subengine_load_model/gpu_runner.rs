@@ -1,5 +1,5 @@
+use crate::a::device_class::DeviceClass::Gpu;
 use crate::a::d_type_d::DTypeD;
-use crate::a::device_class::DeviceClass;
 use crate::q::gpu_encode_runner::GpuEncodeRunner;
 use crate::p::gpu_subengine::GpuSubengine;
 use crate::h::gpu_workspace::GpuWorkspace;
@@ -17,7 +17,7 @@ use std::sync::Mutex;
 
 pub(crate) fn gpu_runner(sub: &Arc<GpuSubengine>) -> GpuEncodeRunner {
     let mut closer = test_closer();
-    closer.device = DeviceClass::Gpu(0);
+    closer.device = Gpu(0);
     GpuEncodeRunner {
         sub: Arc::clone(sub),
         closer,

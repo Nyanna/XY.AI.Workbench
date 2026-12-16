@@ -1,3 +1,4 @@
+use crate::e::gpu_manager_error::GpuManagerError::SlotWrite;
 use crate::d::event::Event;
 use crate::m::gpu_manager::GpuManager;
 use crate::e::gpu_manager_error::GpuManagerError;
@@ -18,6 +19,6 @@ impl GpuManager {
         slot.placement
             .writer
             .commit(&slot.placement.reservation, event)
-            .map_err(GpuManagerError::SlotWrite)
+            .map_err(SlotWrite)
     }
 }

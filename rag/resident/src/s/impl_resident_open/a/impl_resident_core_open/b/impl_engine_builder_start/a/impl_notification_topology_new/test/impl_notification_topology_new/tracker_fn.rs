@@ -1,10 +1,10 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::g::gpu_completion::GpuCompletion;
 use crate::c::notification_topology::NotificationTopology;
 use crate::b::subengine_notifier::SubengineNotifier;
 use std::clone::Clone;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 
 pub(crate) fn tracker() -> (GpuCompletion, Arc<AtomicUsize>) {
     let count = Arc::new(AtomicUsize::new(0));
@@ -12,7 +12,7 @@ pub(crate) fn tracker() -> (GpuCompletion, Arc<AtomicUsize>) {
     let topo = NotificationTopology::new(
         1,
         Arc::new(move || {
-            c.fetch_add(1, Ordering::SeqCst);
+            c.fetch_add(1, SeqCst);
         }),
     );
     (GpuCompletion::new(topo.notifier(0).unwrap()), count)

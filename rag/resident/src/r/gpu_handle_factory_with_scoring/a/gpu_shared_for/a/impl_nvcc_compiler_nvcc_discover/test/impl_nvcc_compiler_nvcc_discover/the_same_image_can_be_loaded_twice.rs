@@ -1,5 +1,5 @@
+use crate::a::code_kind::CodeKind::Ptx;
 use crate::b::code_image::CodeImage;
-use crate::a::code_kind::CodeKind;
 use crate::b::driver_function_driver::DriverFunctionDriver;
 use crate::b::driver_loader_driver::DriverLoaderDriver;
 use crate::a::kernel_function::KernelFunction;
@@ -11,7 +11,7 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_nvcc_c
 #[test]
 fn the_same_image_can_be_loaded_twice() {
     let loader = loader();
-    let image = image(&loader, CodeKind::Ptx);
+    let image = image(&loader, Ptx);
     let first = loader.load(&image, "probe").unwrap();
     let second = loader.load(&image, "probe").unwrap();
     let (a, b) = (

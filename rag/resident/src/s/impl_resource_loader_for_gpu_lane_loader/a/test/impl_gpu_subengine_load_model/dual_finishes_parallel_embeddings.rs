@@ -1,35 +1,35 @@
+use crate::a::device_selection::DeviceSelection::Dual;
+use crate::a::embedding_mode::EmbeddingMode::Passage;
+use crate::c::task_result::TaskResult::Embeddings;
+use crate::r::impl_resident_stats::a::op_class::OpClass::Embedding;
+use std::fs::remove_dir_all;
+use std::thread::scope;
 use crate::a::device_class::DeviceClass;
-use crate::a::device_selection::DeviceSelection;
 use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
-use crate::a::embedding_mode::EmbeddingMode;
 use crate::b::index_write_request::IndexWriteRequest;
-use crate::r::impl_resident_stats::a::op_class::OpClass;
 use crate::b::resident_config::ResidentConfig;
 use crate::p::resident_core::resident_core::ResidentCore;
 use crate::a::resident_error::ResidentError;
-use crate::c::task_result::TaskResult;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::core_config::core_config;
 use std::cmp::PartialEq;
-use std::fs;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::option::Option::None;
 use std::result::Result::Ok;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
 fn dual_finishes_parallel_embeddings() {
-    let config = core_config("core-dual", DeviceSelection::Dual);
+    let config = core_config("core-dual", Dual);
     let core = ResidentCore::open(&config).unwrap_or_else(|e| panic!("open failed: {e}"));
-    let results: Vec<_> = thread::scope(|s| {
+    let results: Vec<_> = scope(|s| {
         let handles: Vec<_> = (0..32)
             .map(|i| {
                 let core = &core;
                 s.spawn(move || {
                     let text = format!("Passage number {i} talks about topic {}.", i * 7);
-                    core.embed(vec![text], EmbeddingMode::Passage, None)
+                    core.embed(vec![text], Passage, None)
                 })
             })
             .collect();
@@ -37,7 +37,7 @@ fn dual_finishes_parallel_embeddings() {
     });
     for result in &results {
         match result {
-            Ok(TaskResult::Embeddings(rows)) => {
+            Ok(Embeddings(rows)) => {
                 assert_eq!(rows.len(), 1);
                 assert_eq!(rows[0].len(), 384);
             }
@@ -47,12 +47,11 @@ fn dual_finishes_parallel_embeddings() {
     let ops = core.stats().ops;
     let per_device: Vec<(DeviceClass, u64)> = ops
         .iter()
-        .filter(|(_, class, _)| *class == OpClass::Embedding)
+        .filter(|(_, class, _)| *class == Embedding)
         .map(|(device, _, n)| (*device, *n))
         .collect();
-    println!("embedding operations per device: {per_device:?}");
     let total: u64 = per_device.iter().map(|(_, n)| *n).sum();
     assert_eq!(total, 32, "one embedding operation per task: {ops:?}");
     assert!(core.shutdown().is_ok());
-    let _ = fs::remove_dir_all(&config.index_dir);
+    let _ = remove_dir_all(&config.index_dir);
 }

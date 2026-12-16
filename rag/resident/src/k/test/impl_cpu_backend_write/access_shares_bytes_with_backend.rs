@@ -1,6 +1,6 @@
+use crate::a::arena_kind::ArenaKind::Weights;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
-use crate::a::arena_kind::ArenaKind;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::i::cpu_backend::CpuBackend;
 use crate::e::memory_backend::MemoryBackend;
@@ -11,7 +11,7 @@ use std::clone::Clone;
 #[test]
 fn access_shares_bytes_with_backend() {
     let b = backendCpu();
-    let r = b.allocate(ArenaKind::Weights, 200, 1).unwrap();
+    let r = b.allocate(Weights, 200, 1).unwrap();
     let acc = b.access(&r).unwrap();
     assert_eq!(acc.len(), r.len() as usize);
     acc.write(8, &[1, 2, 3]).unwrap();

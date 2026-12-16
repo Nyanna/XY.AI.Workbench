@@ -1,9 +1,11 @@
-use crate::a::execution_environment::ExecutionEnvironment;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::execution_environment::ExecutionEnvironment::CpuOnly;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Scorer;
 use crate::a::model_id::ModelId;
 use crate::a::queue_kind::QueueKind;
 use crate::h::queue_registrations::QueueRegistrations;
 use crate::g::registration::Registration;
-use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::rig_subengine::RigSubengine;
 use crate::f::subengine::Subengine;
@@ -16,11 +18,11 @@ use std::sync::atomic::Ordering;
 #[test]
 fn announce_only_records_deduplicated() {
     let r = cpu_rig();
-    let a = ResourceRequirements::new(ResourceKind::Encoder, ExecutionEnvironment::Any)
+    let a = ResourceRequirements::new(Encoder, Any)
         .with_model(ModelId::new("m"));
     let b = ResourceRequirements::new(
-        ResourceKind::Scorer,
-        ExecutionEnvironment::CpuOnly,
+        Scorer,
+        CpuOnly,
     );
     r.core.announce(&a);
     r.core.announce(&b);

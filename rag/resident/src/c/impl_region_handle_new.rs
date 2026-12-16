@@ -1,3 +1,4 @@
+use crate::b::region_error::RegionError::Overflow;
 use crate::a::arena_kind::ArenaKind;
 use crate::a::arena_offset::ArenaOffset;
 use crate::a::generation::Generation;
@@ -14,7 +15,7 @@ impl RegionHandle {
         len: u64,
         generation: Generation,
     ) -> Result<RegionHandle, RegionError> {
-        offset.checked_add(len).ok_or(RegionError::Overflow)?;
+        offset.checked_add(len).ok_or(Overflow)?;
         Ok(RegionHandle { arena, offset, len, generation })
     }
 }

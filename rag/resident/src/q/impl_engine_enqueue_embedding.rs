@@ -1,8 +1,8 @@
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 use crate::a::abort_step::AbortStep;
 use crate::o::engine::Engine;
 use crate::b::engine_error::EngineError;
 use crate::l::engine_step::EngineStep;
-use crate::a::resource_kind::ResourceKind;
 use crate::f::task::Task;
 use crate::a::task_params::TaskParams;
 use std::clone::Clone;
@@ -26,6 +26,6 @@ where
         data: D,
         params: TaskParams,
     ) -> Result<Task<D, T, E>, EngineError> {
-        self.submit(data, params, Some(ResourceKind::Tokenizer))
+        self.submit(data, params, Some(Tokenizer))
     }
 }

@@ -1,3 +1,4 @@
+use crate::l::impl_eviction_run::a::step_eviction::StepEviction::Aborted;
 use crate::e::abort::Abort;
 use crate::d::abort_cause::AbortCause;
 use crate::a::evict_key::EvictKey;
@@ -10,6 +11,6 @@ use crate::a::lock::lock;
 impl Eviction {
     pub(crate) fn restore(&self, key: EvictKey, tracked: Tracked, cause: AbortCause) -> StepEviction {
         lock(&self.state).entries.entry(key).or_insert(tracked);
-        StepEviction::Aborted(Abort { key, cause })
+        Aborted(Abort { key, cause })
     }
 }

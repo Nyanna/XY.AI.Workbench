@@ -1,3 +1,4 @@
+use crate::b::outcome::Outcome::Measured;
 use crate::b::outcome::Outcome;
 use crate::g::run_calibration::a::runner::Runner;
 use crate::g::run_calibration::c::impl_runner_measure_group::a::slot_calibration::SlotCalibration;
@@ -16,8 +17,8 @@ impl<'a> Runner<'a> {
             }
             match o.result {
                 None => return None,
-                Some(Outcome::Measured { stable: true, .. }) => any_stable = true,
-                Some(Outcome::Measured { stable: false, .. }) => any_unstable = true,
+                Some(Measured { stable: true, .. }) => any_stable = true,
+                Some(Measured { stable: false, .. }) => any_unstable = true,
                 _ => {}
             }
         }

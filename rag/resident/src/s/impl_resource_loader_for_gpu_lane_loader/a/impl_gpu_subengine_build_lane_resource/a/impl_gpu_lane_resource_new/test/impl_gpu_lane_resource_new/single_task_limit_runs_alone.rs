@@ -1,4 +1,4 @@
-use crate::a::batch_limit::BatchLimit;
+use crate::a::batch_limit::BatchLimit::Tasks;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::fx_lane::FxLane;
 use crate::d::queue::Queue;
 use crate::d::impl_ticket_wait::a::state_queue::StateQueue;
@@ -12,7 +12,7 @@ use std::option::Option::Some;
 
 #[test]
 fn single_task_limit_runs_alone() {
-    let fx = cpu_fx(BatchLimit::Tasks(1));
+    let fx = cpu_fx(Tasks(1));
     entryLane(&fx.own, 1, Some("a"), &[]);
     let t2 = entryLane(&fx.own, 2, Some("a"), &[]);
     fx.exec_own();

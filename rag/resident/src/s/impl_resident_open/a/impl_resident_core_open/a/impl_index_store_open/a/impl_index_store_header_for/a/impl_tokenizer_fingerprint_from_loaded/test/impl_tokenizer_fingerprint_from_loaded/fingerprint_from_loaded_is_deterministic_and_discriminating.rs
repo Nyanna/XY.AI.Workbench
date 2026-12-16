@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::b::format_error::FormatError;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::a::tokenizer_fingerprint::TokenizerFingerprint;
@@ -21,7 +22,7 @@ fn fingerprint_from_loaded_is_deterministic_and_discriminating() {
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let shared = Arc::clone(&shared);
-            std::thread::spawn(move || {
+            spawn(move || {
                 TokenizerFingerprint::from_loaded(&shared).unwrap()
             })
         })

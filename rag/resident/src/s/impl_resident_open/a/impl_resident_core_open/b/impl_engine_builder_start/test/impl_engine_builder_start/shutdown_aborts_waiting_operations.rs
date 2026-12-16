@@ -1,3 +1,6 @@
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
 use crate::g::chain_input::ChainInput;
 use crate::c::claim_queue::ClaimQueue;
 use crate::o::engine::Engine;
@@ -8,7 +11,6 @@ use crate::h::op_meta::OpMeta;
 use crate::h::planned_operation::PlannedOperation;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::probe::Probe;
 use crate::d::queue::Queue;
-use crate::a::queue_kind::QueueKind;
 use crate::a::shutdown_report::ShutdownReport;
 use crate::d::impl_ticket_wait::a::state_queue::StateQueue;
 use crate::f::step_output::StepOutput;
@@ -33,13 +35,13 @@ use std::result::Result::Ok;
 
 #[test]
 fn shutdown_aborts_waiting_operations() {
-    for kind in [QueueKind::Cpu, QueueKind::Gpu, QueueKind::Shared] {
+    for kind in [Cpu, Gpu, Shared] {
         let log = new_logEngine();
         let engine = start_with(&trioEngine(&log));
         let task = engine
             .enqueue_embedding(embedding_specEngine(), paramsEngine(1))
             .unwrap();
-        let cpu = engine.wiring().ops_queue(QueueKind::Cpu);
+        let cpu = engine.wiring().ops_queue(Cpu);
         wait_untilEngine(|| !cpu.is_empty());
         let mut claim = cpu.take().unwrap();
         let meta = claim.meta().clone();
@@ -55,7 +57,7 @@ fn shutdown_aborts_waiting_operations() {
         assert!(context.is_cancelled());
         assert_eq!(context.open_operations(), 0);
         assert!(context.first_error().is_none());
-        for queue in [QueueKind::Cpu, QueueKind::Gpu, QueueKind::Shared] {
+        for queue in [Cpu, Gpu, Shared] {
             assert!(engine.wiring().ops_queue(queue).is_empty());
         }
     }

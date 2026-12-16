@@ -1,3 +1,4 @@
+use crate::c::weight_error::WeightError::NotFound;
 use crate::c::weight_error::WeightError;
 use crate::c::weight_file::WeightFile;
 use crate::b::weight_info::WeightInfo;
@@ -10,7 +11,7 @@ impl WeightFile {
     pub(crate) fn raw_bytes(&self, name: &str) -> Result<&[u8], WeightError> {
         let info = self
             .info(name)
-            .ok_or_else(|| WeightError::NotFound {
+            .ok_or_else(|| NotFound {
                 name: name.to_owned(),
             })?;
         Ok(self.bytes_of(info))

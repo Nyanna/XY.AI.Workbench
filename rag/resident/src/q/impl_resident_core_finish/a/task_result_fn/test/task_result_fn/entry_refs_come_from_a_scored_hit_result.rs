@@ -1,9 +1,9 @@
+use crate::d::ram_data::RamData::ScoredHitResult as RamDataScoredHitResult;
+use crate::f::step_output::StepOutput::Ram;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
-use crate::d::ram_data::RamData;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::c::scored_hit_result::ScoredHitResult;
-use crate::f::step_output::StepOutput;
 use crate::c::task_result::TaskResult;
 use crate::a::task_result_kind::TaskResultKind;
 use crate::q::impl_resident_core_finish::a::task_result_fn::task_result_fn::task_result;
@@ -20,7 +20,7 @@ fn entry_refs_come_from_a_scored_hit_result() {
     };
     let result = task_result(
             TaskResultKind::EntryRefs,
-            StepOutput::Ram(RamData::ScoredHitResult(scored)),
+            Ram(RamDataScoredHitResult(scored)),
         )
         .unwrap();
     let TaskResult::EntryRefs(ids) = result else {

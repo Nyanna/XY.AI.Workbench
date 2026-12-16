@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::c::segment_view::SegmentView;
 use crate::c::slot_error::SlotError;
 use crate::a::slot_kernel::SlotKernel;
@@ -16,7 +17,7 @@ fn states_concurrent_same_word() {
     let handles: Vec<_> = (0..8u32)
         .map(|t| {
             let s = Arc::clone(&s);
-            std::thread::spawn(move || {
+            spawn(move || {
                 for round in 0..200u32 {
                     for i in 0..8u32 {
                         let slot = SlotKernel(t * 8 + i);

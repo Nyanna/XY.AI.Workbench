@@ -1,3 +1,4 @@
+use crate::a::stage_calibration::StageCalibration::Axis;
 use crate::c::calibration_config::CalibrationConfig;
 use crate::a::calibration_error::CalibrationError;
 use crate::f::calibration_report::CalibrationReport;
@@ -7,7 +8,6 @@ use crate::g::run_calibration::run_calibration::tests::mock_backend_calibration:
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::name::Name;
 use crate::d::report_entry::ReportEntry;
-use crate::a::stage_calibration::StageCalibration;
 use crate::a::target_calibration::TargetCalibration;
 use crate::g::run_calibration::run_calibration::tests::caps_calibration::capsCalibration;
 use crate::g::run_calibration::run_calibration::tests::combo_calibration::comboCalibration;
@@ -21,11 +21,11 @@ use std::iter::Iterator;
 
 #[test]
 fn core_axes_multiply_groups() {
-    let c = capsCalibration().with(crate::c::operands::operands(), "fp32").with(crate::c::operands::operands(), "fp16");
+    let c = capsCalibration().with(operands(), "fp32").with(operands(), "fp16");
     let b = MockBackendCalibration::new(vec![]);
     let r = run_calibration(target(), &c, &modelCalibration(), &b, &configCalibration()).unwrap();
     assert_eq!(r.product_size, 4);
-    let axis_entries = r.entries.iter().filter(|e| e.stage == StageCalibration::Axis).count();
+    let axis_entries = r.entries.iter().filter(|e| e.stage == Axis).count();
     assert_eq!(axis_entries, 4);
     let _ = comboCalibration(&[]);
 }

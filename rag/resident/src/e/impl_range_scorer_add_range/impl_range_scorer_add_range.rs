@@ -1,3 +1,4 @@
+use crate::c::top_k_error::TopKError::ScoreLen;
 use crate::b::doc_source::DocSource;
 use crate::c::range_scorer::RangeScorer;
 use crate::a::segment_id::SegmentId;
@@ -31,12 +32,12 @@ impl RangeScorer {
             .tops
             .len()
             .checked_mul(width)
-            .ok_or(TopKError::ScoreLen {
+            .ok_or(ScoreLen {
                 expected: usize::MAX,
                 got: scores.len(),
             })?;
         if scores.len() != expected {
-            return Err(TopKError::ScoreLen {
+            return Err(ScoreLen {
                 expected,
                 got: scores.len(),
             });

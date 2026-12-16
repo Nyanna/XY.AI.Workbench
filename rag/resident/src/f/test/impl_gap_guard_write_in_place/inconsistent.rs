@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::Release;
 use crate::b::doorbell::Doorbell;
 use crate::a::doorbell_cell::DoorbellCell;
 use crate::c::doorbell_error::DoorbellError;
@@ -9,8 +10,8 @@ use std::sync::atomic::Ordering;
 #[test]
 fn inconsistent() {
     let (mut db, c, a) = setupDoorbell();
-    c.test_store(3, Ordering::Release);
-    a.test_store(5, Ordering::Release);
+    c.test_store(3, Release);
+    a.test_store(5, Release);
     assert_eq!(
         db.poll().err(), Some(DoorbellError::Inconsistent { completed : 3, acked : 5 })
     );

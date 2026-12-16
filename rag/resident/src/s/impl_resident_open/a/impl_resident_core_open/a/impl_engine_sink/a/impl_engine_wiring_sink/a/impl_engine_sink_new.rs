@@ -1,3 +1,6 @@
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
 use crate::b::batch_info::BatchInfo;
 use crate::k::batch_probe::BatchProbe;
 use crate::g::chain_input::ChainInput;
@@ -12,7 +15,6 @@ use crate::l::planner_handle::PlannerHandle;
 use crate::m::proc::Proc;
 use crate::i::processor::Processor;
 use crate::d::queue::Queue;
-use crate::a::queue_kind::QueueKind;
 use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use std::clone::Clone;
@@ -42,9 +44,9 @@ where
             me: me.clone(),
             planner: Arc::downgrade(planner),
             queues: [
-                weak(QueueKind::Cpu),
-                weak(QueueKind::Gpu),
-                weak(QueueKind::Shared),
+                weak(Cpu),
+                weak(Gpu),
+                weak(Shared),
             ],
             topology: Arc::clone(topology),
             plan_error: Arc::clone(plan_error),

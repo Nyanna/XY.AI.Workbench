@@ -1,5 +1,5 @@
+use crate::a::code_kind::CodeKind::Ptx;
 use crate::b::code_image::CodeImage;
-use crate::a::code_kind::CodeKind;
 use crate::b::driver_loader_driver::DriverLoaderDriver;
 use crate::a::kernel_function::KernelFunction;
 use crate::a::load_failure::LoadFailure;
@@ -11,7 +11,7 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_nvcc_c
 fn function_outlives_the_loader() {
     let function = {
         let loader = loader();
-        loader.load(&image(&loader, CodeKind::Ptx), "probe").unwrap()
+        loader.load(&image(&loader, Ptx), "probe").unwrap()
     };
     assert_eq!(function.symbol(), "probe");
 }

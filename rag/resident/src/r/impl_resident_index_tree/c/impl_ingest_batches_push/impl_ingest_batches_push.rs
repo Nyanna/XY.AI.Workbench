@@ -1,5 +1,8 @@
+use crate::a::embedding_mode::EmbeddingMode::Passage;
+use crate::a::resident_error::ResidentError::Index;
+use crate::a::resident_error::ResidentError::Task as ResidentErrorTask;
+use crate::c::resident_task::ResidentTask::Embed;
 use crate::a::chunk_meta::ChunkMeta;
-use crate::a::embedding_mode::EmbeddingMode;
 use crate::a::entry_id::EntryId;
 use crate::e::entry_store::EntryStore;
 use crate::a::index_id::IndexId;
@@ -9,7 +12,6 @@ use crate::r::impl_resident_index_tree::b::ingest_batches::IngestBatches;
 use crate::a::model_id::ModelId;
 use crate::p::resident_core::resident_core::ResidentCore;
 use crate::a::resident_error::ResidentError;
-use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::f::step_output::StepOutput;
 use crate::f::task::Task;
@@ -35,7 +37,7 @@ impl<'a> IngestBatches<'a> {
         let id = entry_id_for(&self.store.id.0, &meta.path, meta.chunk);
         if self.in_flight.contains(&id) {
             return Err(
-                ResidentError::Index(
+                Index(
                     format!(
                         "duplicate planned entry id {} for {}#{}", id.0, meta.path, meta
                         .chunk
@@ -44,9 +46,9 @@ impl<'a> IngestBatches<'a> {
             );
         }
         check_entry_owner(self.store.store.as_ref(), id, meta)?;
-        let task = ResidentTask::Embed {
+        let task = Embed {
             texts: vec![text],
-            mode: EmbeddingMode::Passage,
+            mode: Passage,
             model: self.core.model.clone(),
             target: Some(IndexWriteRequest {
                 index: self.store.id.clone(),
@@ -56,7 +58,7 @@ impl<'a> IngestBatches<'a> {
         let (kind, task) = self
             .core
             .enqueue(task)
-            .map_err(|error| ResidentError::Task(
+            .map_err(|error| ResidentErrorTask(
                 format!("cannot enqueue index write: {error}"),
             ))?;
         self.in_flight.insert(id);

@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::f::segment_writer::SegmentWriter;
 use crate::a::slot_kernel::SlotKernel;
 use crate::a::slot_states::SlotStates;
@@ -12,7 +13,7 @@ fn poisoned_lock_is_recoveredSegment() {
     let w = Arc::new(writerSegment(4));
     let poisoner = {
         let w = Arc::clone(&w);
-        std::thread::spawn(move || {
+        spawn(move || {
             let _guard = w.state.lock().unwrap();
             panic!("poison");
         })

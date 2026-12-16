@@ -1,7 +1,7 @@
+use crate::b::format_error::FormatError::ColumnSchemaMismatch;
 use crate::a::col_entry_id::COL_ENTRY_ID;
 use crate::a::col_target_file::COL_TARGET_FILE;
 use crate::a::col_vector::COL_VECTOR;
-use crate::b::format_error::FormatError;
 use crate::e::load_header::a::check_column_schema::check_column_schema;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::schema_with::schema_with;
 use arrow::datatypes::DataType;
@@ -31,7 +31,7 @@ fn check_column_schema_detects_deviations() {
     ];
     for found in &cases {
         match check_column_schema(found, 4) {
-            Err(FormatError::ColumnSchemaMismatch { expected, found: text }) => {
+            Err(ColumnSchemaMismatch { expected, found: text }) => {
                 assert!(expected.contains("entry_id: UInt64, nullable=false"));
                 assert!(expected.contains("size=4"));
                 assert_ne!(expected, text);

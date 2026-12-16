@@ -1,19 +1,19 @@
+use crate::a::tier_eviction::TierEviction::Ram;
+use std::thread::scope;
 use crate::a::evict_key::EvictKey;
 use crate::i::eviction::Eviction;
 use crate::f::eviction_outcome::EvictionOutcome;
-use crate::l::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
+use crate::tests::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
 use crate::e::state_eviction::StateEviction;
-use crate::a::tier_eviction::TierEviction;
 use crate::c::track_spec::TrackSpec;
 use crate::a::lock::lock;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::victims::victims;
-use std::thread;
 
 #[test]
 fn poisoned_locks_are_taken_overEviction() {
     let fx = FxEviction::new();
-    fx.add(1, TierEviction::Ram, 10, 1.0, 0);
-    thread::scope(|s| {
+    fx.add(1, Ram, 10, 1.0, 0);
+    scope(|s| {
         let state = s
             .spawn(|| {
                 let _guard = lock(&fx.ev.state);

@@ -1,3 +1,4 @@
+use crate::a::transformer_error::TransformerError::EncodingFailed;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::impl_transformer_model_encode::tests::fixture_transformer::FixtureTransformer;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::impl_transformer_model_encode::tests::seq_transformer::SEQTransformer;
 use crate::a::transformer_error::TransformerError;
@@ -20,7 +21,7 @@ fn invalid_inputs_are_encoding_errors() {
     let model = load_cpu(&fixtureTransformer());
     let (ids, mask) = inputsTransformer(2, 4);
     let is_err = |r: Result<Vec<f32>, TransformerError>| {
-        matches!(r, Err(TransformerError::EncodingFailed { .. }))
+        matches!(r, Err(EncodingFailed { .. }))
     };
     assert!(is_err(model.encode(& ids[1..], & mask, 2, 4)));
     assert!(is_err(model.encode(& ids, & mask[1..], 2, 4)));
@@ -31,7 +32,7 @@ fn invalid_inputs_are_encoding_errors() {
     let mut bad = ids.clone();
     bad[3] = VOCABTransformer as u32;
     match model.encode(&bad, &mask, 2, 4) {
-        Err(TransformerError::EncodingFailed { reason }) => {
+        Err(EncodingFailed { reason }) => {
             assert!(reason.contains(& VOCABTransformer.to_string()), "{reason}");
         }
         other => panic!("unexpected: {other:?}"),

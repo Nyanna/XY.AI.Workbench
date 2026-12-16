@@ -1,3 +1,4 @@
+use serde_json::Value;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::heads_model::HEADSModel;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::hidden_model::HIDDENModel;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::intermediate_model::INTERMEDIATEModel;
@@ -6,7 +7,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::vocab_model::VOCABModel;
 use serde_json::json;
 
-pub(crate) fn config_jsonModel() -> serde_json::Value {
+pub(crate) fn config_jsonModel() -> Value {
     json!(
         { "model_type" : "bert", "hidden_size" : HIDDENModel, "num_hidden_layers" : LAYERSModel,
         "num_attention_heads" : HEADSModel, "intermediate_size" : INTERMEDIATEModel, "vocab_size" :

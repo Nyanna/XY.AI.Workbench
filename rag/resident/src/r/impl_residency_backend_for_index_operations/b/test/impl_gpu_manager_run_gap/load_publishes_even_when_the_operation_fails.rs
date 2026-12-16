@@ -1,3 +1,5 @@
+use crate::a::index_op_error::IndexOpError::Transfer;
+use std::sync::atomic::Ordering::SeqCst;
 use crate::f::ensure_report::EnsureReport;
 use crate::c::entry_set::EntrySet;
 use crate::m::gpu_manager::GpuManager;
@@ -12,7 +14,6 @@ use std::convert::Into;
 use std::result::Result::Err;
 use std::result::Result;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn load_publishes_even_when_the_operation_fails() {
@@ -22,13 +23,13 @@ fn load_publishes_even_when_the_operation_fails() {
     let err = r
         .ops
         .load(|_, _| -> Result<(), IndexOpError> {
-            calls.fetch_add(1, Ordering::SeqCst);
+            calls.fetch_add(1, SeqCst);
             r.gpu.ensure(&r.range(1..=3))?;
-            Err(IndexOpError::Transfer("boom".into()))
+            Err(Transfer("boom".into()))
         })
         .unwrap_err();
-    assert_eq!(err, IndexOpError::Transfer("boom".into()));
-    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    assert_eq!(err, Transfer("boom".into()));
+    assert_eq!(calls.load(SeqCst), 1);
     assert!(r.queue.is_empty());
     assert_eq!(r.gpu.segment_count(), 1);
 }

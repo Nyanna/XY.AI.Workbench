@@ -1,3 +1,6 @@
+use crate::c::resolve_error::ResolveError::IndexUnavailable;
+use std::panic::resume_unwind;
+use std::thread::scope as thread_scope;
 use crate::e::cell_selector::CellSelector;
 use crate::a::entry_id::EntryId;
 use crate::c::entry_set::EntrySet;
@@ -58,7 +61,7 @@ where
     if groups.is_empty() {
         return Vec::new();
     }
-    std::thread::scope(|s| {
+    thread_scope(|s| {
         let handles: Vec<_> = groups
             .iter()
             .map(|(index, scopes)| {
@@ -72,7 +75,7 @@ where
             .into_iter()
             .map(|handle| match handle.join() {
                 Ok(load) => load,
-                Err(payload) => std::panic::resume_unwind(payload),
+                Err(payload) => resume_unwind(payload),
             })
             .collect()
     })
@@ -92,11 +95,11 @@ pub(crate) fn load_index<I>(
     let (index, union) = match outcome {
         Ok(pair) => pair,
         Err(error) => {
-            tracing::debug!(requests, error = ? error, "load_aggregated index failed");
+            debug!(requests, error = ? error, "load_aggregated index failed");
             return Err(error);
         }
     };
-    tracing::debug!(requests, union = union.len(), "load_aggregated index");
+    debug!(requests, union = union.len(), "load_aggregated index");
     if union.is_empty() {
         return Ok(Vec::new());
     }
@@ -115,7 +118,7 @@ pub(crate) fn resolve_union<I>(
     lookup: &(dyn Fn(&I) -> Option<Arc<dyn Index>> + Sync),
     cell_selector: Option<&dyn CellSelector>,
 ) -> Result<(Arc<dyn Index>, EntrySet), ResolveError> {
-    let index = lookup(key).ok_or(ResolveError::IndexUnavailable)?;
+    let index = lookup(key).ok_or(IndexUnavailable)?;
     let ctx = ResolveContext {
         index: Some(index.as_ref()),
         cell_selector,

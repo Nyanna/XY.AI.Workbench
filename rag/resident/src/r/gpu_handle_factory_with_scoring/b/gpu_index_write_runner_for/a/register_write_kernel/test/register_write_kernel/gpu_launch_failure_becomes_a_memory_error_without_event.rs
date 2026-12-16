@@ -1,7 +1,7 @@
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::a::access_error::AccessError;
 use crate::a::compiler_error::CompilerError;
 use crate::a::d_type_d::DTypeD;
-use crate::a::device_handle::DeviceHandle;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::env_embedding::EnvEmbedding;
 use crate::e::gpu_write_ticket::GpuWriteTicket;
 use crate::g::kernel_register::KernelRegister;
@@ -25,7 +25,7 @@ use std::option::Option::Some;
 
 #[test]
 fn gpu_launch_failure_becomes_a_memory_error_without_event() {
-    let e = env_withEmbedding(DeviceHandle::Gpu(0), true, None, Some("launch refused"));
+    let e = env_withEmbedding(Gpu(0), true, None, Some("launch refused"));
     let err = gpu_err(
         write_embeddings_gpu(
             &e.register,

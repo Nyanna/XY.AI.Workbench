@@ -1,4 +1,4 @@
-use crate::a::arena_kind::ArenaKind;
+use crate::a::arena_kind::ArenaKind::Workspace;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
@@ -14,7 +14,7 @@ use std::option::Option::Some;
 #[test]
 fn fresh_blocks_are_zeroed() {
     let Some(b) = backendGpu() else { return };
-    let region = b.allocate(ArenaKind::Workspace, 512, 1).unwrap();
+    let region = b.allocate(Workspace, 512, 1).unwrap();
     let out = pinned(&b, &vec![0xFF; 512]);
     b.download(&region, &out).unwrap().wait().unwrap();
     assert!(out.as_slice().iter().all(|& v | v == 0));

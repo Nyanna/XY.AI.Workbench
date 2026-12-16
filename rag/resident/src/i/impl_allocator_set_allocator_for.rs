@@ -1,3 +1,4 @@
+use crate::b::allocator_error::AllocatorError::StaleRegion;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::g::allocator_set::AllocatorSet;
@@ -11,6 +12,6 @@ impl AllocatorSet {
         &self,
         region: &RegionHandle,
     ) -> Result<&Allocator, AllocatorError> {
-        self.allocator(region.arena()).ok_or(AllocatorError::StaleRegion)
+        self.allocator(region.arena()).ok_or(StaleRegion)
     }
 }

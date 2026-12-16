@@ -1,7 +1,7 @@
+use crate::a::unicode_form::UnicodeForm::None;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::b::resolved_normalization::ResolvedNormalization;
 use crate::a::tokenizer_load_error::TokenizerLoadError;
-use crate::a::unicode_form::UnicodeForm;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_loaded_tokenizer_from_descriptor::impl_loaded_tokenizer_from_descriptor::tests::base_tokenizer::baseTokenizer;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_loaded_tokenizer_from_descriptor::impl_loaded_tokenizer_from_descriptor::tests::ids_tokenizer::idsTokenizer;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_loaded_tokenizer_from_descriptor::impl_loaded_tokenizer_from_descriptor::tests::loaded_tokenizer_fn::loadedTokenizer;
@@ -9,7 +9,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 #[test]
 fn lowercase_and_strip_accents_extend_normalizer() {
     let n = ResolvedNormalization {
-        unicode_form: UnicodeForm::None,
+        unicode_form: None,
         lowercase: true,
         strip_accents: true,
     };

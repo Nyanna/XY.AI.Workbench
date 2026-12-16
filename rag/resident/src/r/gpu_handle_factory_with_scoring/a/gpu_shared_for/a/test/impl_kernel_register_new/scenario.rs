@@ -1,3 +1,6 @@
+use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::wait::Wait::Event;
+use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::wait::Wait::EventAfterAckProbe;
+use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::wait::Wait::Spin;
 use crate::a::d_type_d::DTypeD;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::dense_spec::DenseSpec;
 use crate::b::doorbell::Doorbell;
@@ -8,7 +11,6 @@ use crate::h::gpu_kernels::GpuKernels;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::lcg_gpu::LcgGpu;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::rig_gpu::RigGpu;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::seg::Seg;
-use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::wait::Wait;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::run_dense::run_dense;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::run_empty::run_empty;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::run_fused::run_fused;
@@ -31,7 +33,7 @@ pub(crate) fn scenario<const DIM: usize>(dtype: DTypeD) {
                 order: &[5, 0, 6, 2, 4, 1, 3],
                 query_len: 3,
             },
-            Wait::EventAfterAckProbe,
+            EventAfterAckProbe,
         );
         run_fused(
             &mut rig,
@@ -46,7 +48,7 @@ pub(crate) fn scenario<const DIM: usize>(dtype: DTypeD) {
                 order: vec![6, 1, 2, 0, 5, 4, 3],
                 query_len: 4,
             },
-            Wait::Event,
+            Event,
         );
         let big: Vec<u32> = (0..300u32).map(|i| i * 7 % 300).collect();
         run_dense(
@@ -60,7 +62,7 @@ pub(crate) fn scenario<const DIM: usize>(dtype: DTypeD) {
                 order: &big,
                 query_len: 2,
             },
-            Wait::Spin,
+            Spin,
         );
         run_fused(
             &mut rig,
@@ -75,7 +77,7 @@ pub(crate) fn scenario<const DIM: usize>(dtype: DTypeD) {
                 order: (0..257u32).rev().collect(),
                 query_len: 3,
             },
-            Wait::Spin,
+            Spin,
         );
         run_empty(&mut rig, false);
         run_empty(&mut rig, true);

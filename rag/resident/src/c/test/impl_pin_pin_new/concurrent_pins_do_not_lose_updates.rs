@@ -1,8 +1,8 @@
+use std::thread::spawn;
 use crate::a::pin_count::PinCount;
 use crate::b::pin_pin::PinPin;
 use std::clone::Clone;
 use std::iter::Iterator;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -11,7 +11,7 @@ fn concurrent_pins_do_not_lose_updates() {
     let handles: Vec<_> = (0..8)
         .map(|i| {
             let c = c.clone();
-            thread::spawn(move || {
+            spawn(move || {
                 for j in 0..1000 {
                     let _p = PinPin::new(i * j, &c);
                 }

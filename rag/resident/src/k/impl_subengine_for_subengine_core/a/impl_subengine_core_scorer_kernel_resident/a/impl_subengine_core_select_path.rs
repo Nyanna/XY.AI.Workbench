@@ -1,3 +1,4 @@
+use crate::b::subengine_error::SubengineError::NoPath;
 use crate::c::capability_set::CapabilitySet;
 use crate::b::compute_path::ComputePath;
 use crate::a::device_handle::DeviceHandle;
@@ -18,7 +19,7 @@ impl SubengineCore {
         &self,
         req: &ResourceRequirements,
     ) -> Result<ComputePath, SubengineError> {
-        let no_path = SubengineError::NoPath {
+        let no_path = NoPath {
             kind: req.kind(),
         };
         if !req.environment().accepts(self.cfg.device.kind()) {

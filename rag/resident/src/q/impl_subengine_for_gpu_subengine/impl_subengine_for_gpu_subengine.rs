@@ -1,3 +1,5 @@
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_state::ResourceState::Ready;
 use crate::c::capability_set::CapabilitySet;
 use crate::f::gpu_error::GpuError;
 use crate::p::gpu_subengine::GpuSubengine;
@@ -7,7 +9,6 @@ use crate::a::queue_kind::QueueKind;
 use crate::a::resource_kind::ResourceKind;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::e::resource_requirements::ResourceRequirements;
-use crate::a::resource_state::ResourceState;
 use crate::f::subengine::Subengine;
 use crate::i::subengine_core::SubengineCore;
 use crate::j::vram_manager::VramManager;
@@ -40,7 +41,7 @@ impl Subengine for GpuSubengine {
         if !self.offers.contains(&kind) {
             return false;
         }
-        if kind != ResourceKind::Encoder {
+        if kind != Encoder {
             return self.core.is_loaded(kind, model);
         }
         let models = lock(&self.models);
@@ -64,5 +65,5 @@ impl Subengine for GpuSubengine {
 }
 
 fn model_ready(registry: &ResourceRegistry<LoadedEncoder>, key: &str) -> bool {
-    registry.state(key) == Some(ResourceState::Ready)
+    registry.state(key) == Some(Ready)
 }

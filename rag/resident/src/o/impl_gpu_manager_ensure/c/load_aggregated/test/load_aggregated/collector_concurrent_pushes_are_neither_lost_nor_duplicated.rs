@@ -1,7 +1,8 @@
+use crate::d::scope::Scope::Set;
+use std::thread::scope as thread_scope;
 use crate::f::collector_load::CollectorLoad;
 use crate::c::entry_set::EntrySet;
 use crate::e::load_request::LoadRequest;
-use crate::d::scope::Scope;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::load_aggregated::tests::request_load::requestLoad;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::load_aggregated::tests::set_load::setLoad;
 use std::iter::Iterator;
@@ -10,7 +11,7 @@ use std::vec::Vec;
 #[test]
 fn collector_concurrent_pushes_are_neither_lost_nor_duplicated() {
     let c = CollectorLoad::new();
-    std::thread::scope(|s| {
+    thread_scope(|s| {
         for t in 0..8u32 {
             let c = &c;
             s.spawn(move || {
@@ -28,7 +29,7 @@ fn collector_concurrent_pushes_are_neither_lost_nor_duplicated() {
             .iter()
             .filter(|r| r.index == t)
             .map(|r| match &r.scope {
-                Scope::Set(s) => s.iter().next().unwrap(),
+                Set(s) => s.iter().next().unwrap(),
                 _ => unreachable!(),
             })
             .collect();

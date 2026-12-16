@@ -1,4 +1,5 @@
-use crate::a::embedding_mode::EmbeddingMode;
+use crate::a::embedding_mode::EmbeddingMode::Passage;
+use crate::a::embedding_mode::EmbeddingMode::Query;
 use crate::b::idle_notification::IdleNotification;
 use crate::g::operation_descriptor::OperationDescriptor;
 use crate::a::operation_kind::OperationKind;
@@ -13,8 +14,8 @@ use std::option::Option::Some;
 
 #[test]
 fn embedding_modes_yield_distinct_descriptors() {
-    let query = run_embedding(&embedding(EmbeddingMode::Query, Some("idx")), None);
-    let passage = run_embedding(&embedding(EmbeddingMode::Passage, Some("idx")), None);
+    let query = run_embedding(&embedding(Query, Some("idx")), None);
+    let passage = run_embedding(&embedding(Passage, Some("idx")), None);
     assert_eq!(kinds(& query), kinds(& passage));
     for (q, p) in query.iter().zip(&passage) {
         assert_ne!(q.descriptor(), p.descriptor());

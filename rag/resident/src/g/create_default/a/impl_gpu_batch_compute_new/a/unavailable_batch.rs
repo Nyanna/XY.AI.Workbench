@@ -1,6 +1,8 @@
+use crate::a::compute_error::ComputeError::GpuUnavailable;
+use std::fmt::Display;
 use crate::a::compute_error::ComputeError;
 use std::string::ToString;
 
-pub(crate) fn unavailableBatch(what: impl std::fmt::Display) -> ComputeError {
-        ComputeError::GpuUnavailable(what.to_string())
+pub(crate) fn unavailableBatch(what: impl Display) -> ComputeError {
+        GpuUnavailable(what.to_string())
     }

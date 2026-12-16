@@ -1,3 +1,5 @@
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::spawn;
 use crate::g::operation_node::OperationNode;
 use crate::f::task::Task;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::test_op_operation::TestOpOperation;
@@ -9,7 +11,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 #[test]
@@ -20,11 +21,11 @@ fn concurrent_set_output_has_single_winner() {
         .map(|i| {
             let node = Arc::clone(&node);
             let wins = Arc::clone(&wins);
-            std::thread::spawn(move || {
+            spawn(move || {
                 let value = format!("v{i}");
                 match node.set_output(value.clone()) {
                     Ok(()) => {
-                        wins.fetch_add(1, Ordering::SeqCst);
+                        wins.fetch_add(1, SeqCst);
                     }
                     Err(back) => assert_eq!(back, value),
                 }
@@ -34,6 +35,6 @@ fn concurrent_set_output_has_single_winner() {
     for t in threads {
         t.join().unwrap();
     }
-    assert_eq!(wins.load(Ordering::SeqCst), 1);
+    assert_eq!(wins.load(SeqCst), 1);
     assert!(node.output().is_some());
 }

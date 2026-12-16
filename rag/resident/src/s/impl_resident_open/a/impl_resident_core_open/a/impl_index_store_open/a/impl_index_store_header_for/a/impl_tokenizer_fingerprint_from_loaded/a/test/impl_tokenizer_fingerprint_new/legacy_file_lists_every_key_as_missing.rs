@@ -1,7 +1,7 @@
+use crate::b::format_error::FormatError::SchemaIncompatible;
 use crate::c::decode_error::DecodeError;
 use crate::a::file_info::FileInfo;
 use crate::c::format_decoder::FormatDecoder;
-use crate::b::format_error::FormatError;
 use crate::b::index_header::IndexHeader;
 use crate::a::mismatch::Mismatch;
 use crate::c::parquet_decoder::ParquetDecoder;
@@ -49,7 +49,7 @@ fn legacy_file_lists_every_key_as_missing() {
     let bytes = write_parts(schema, cols, &kv, 8, Compression::UNCOMPRESSED);
     let d = decoder();
     match format_error(d.read_header(&bytes).unwrap_err()) {
-        FormatError::SchemaIncompatible { mismatches } => {
+        SchemaIncompatible { mismatches } => {
             assert_eq!(mismatches.len(), 16);
             assert!(mismatches.iter().all(| m | m.found == "<fehlt>"));
         }

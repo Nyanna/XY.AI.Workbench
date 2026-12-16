@@ -1,3 +1,4 @@
+use crate::a::addr_layout_error::AddrLayoutError::CountMismatch;
 use crate::d::addr_layout::AddrLayout;
 use crate::a::addr_layout_error::AddrLayoutError;
 use crate::a::entry_id::EntryId;
@@ -12,7 +13,7 @@ impl AddrLayout {
     pub(crate) fn into_slot_map(self, ids: Vec<EntryId>) -> Result<SlotMap, AddrLayoutError> {
         let expected = self.len();
         if ids.len() != expected {
-            return Err(AddrLayoutError::CountMismatch {
+            return Err(CountMismatch {
                 expected,
                 got: ids.len(),
             });

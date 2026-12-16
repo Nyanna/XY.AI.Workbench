@@ -1,6 +1,6 @@
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Query;
 use crate::a::batch::Batch;
 use crate::a::batch_config::BatchConfig;
-use crate::f::encode_and_batch::a::embed_mode::EmbedMode;
 use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::q::cpu_handle_factory_with_scoring::a::impl_cpu_subengine_register_model::a::impl_text_preprocessor_new::tests::mask_text::MASKText;
@@ -22,7 +22,7 @@ fn padded_query_positions_stay_attended_in_batches() {
         &identity(),
         &multi(5),
         &["hello"],
-        EmbedMode::Query,
+        Query,
         &configText(),
         )
         .unwrap();

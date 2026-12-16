@@ -1,3 +1,5 @@
+use crate::k::impl_work_source_for_engine_work::a::stage_worker::StageWorker::CpuFeed;
+use crate::k::impl_work_source_for_engine_work::a::stage_worker::StageWorker::Expand;
 use crate::b::expand_step::ExpandStep;
 use crate::g::iteration_outcome::IterationOutcome;
 use crate::a::resource_kind::ResourceKind;
@@ -22,7 +24,7 @@ impl WorkerLoop {
         }
         let cpu = feed_until_progress(&mut self.cpu_feeds, now);
         if cpu.progress() {
-            return Some(feed_report(StageWorker::CpuFeed, cpu.claimed));
+            return Some(feed_report(CpuFeed, cpu.claimed));
         }
         (gpu_idle.is_empty() && self.expand.expand_next()).then(expanded_report)
     }
@@ -30,7 +32,7 @@ impl WorkerLoop {
 
 pub(crate) fn expanded_report() -> (StageWorker, WorkerReport) {
     (
-        StageWorker::Expand,
+        Expand,
         WorkerReport {
             operations: 1,
             expanded: 1,

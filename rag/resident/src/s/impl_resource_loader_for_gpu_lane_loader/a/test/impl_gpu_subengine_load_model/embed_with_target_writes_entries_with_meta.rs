@@ -1,3 +1,6 @@
+use crate::d::ram_data::RamData::HitList;
+use crate::f::step_output::StepOutput::Ram;
+use std::fs::remove_dir_all;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
@@ -14,14 +17,12 @@ use crate::b::index_write_request::IndexWriteRequest;
 use crate::a::meta_error::MetaError;
 use crate::r::impl_resident_stats::a::op_class::OpClass;
 use crate::b::payload_index::PayloadIndex;
-use crate::d::ram_data::RamData;
 use crate::a::resident_error::ResidentError;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::a::shared_bytes::SharedBytes;
 use crate::a::shutdown_report::ShutdownReport;
 use crate::a::stamp::Stamp;
-use crate::f::step_output::StepOutput;
 use crate::f::task::Task;
 use crate::a::task_error::TaskError;
 use crate::a::task_params::TaskParams;
@@ -33,7 +34,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::cmp::PartialEq;
 use std::convert::Into;
 use std::default::Default;
-use std::fs;
 use std::iter::Iterator;
 use std::mem::drop;
 use std::ops::Mul;
@@ -58,7 +58,7 @@ fn embed_with_target_writes_entries_with_meta() {
         .unwrap();
     let expected: Vec<_> = entries.iter().map(|(id, _)| (*id, 0.0)).collect();
     let output = wait_output(task);
-    let Ok(StepOutput::Ram(RamData::HitList(hits))) = &output else {
+    let Ok(Ram(HitList(hits))) = &output else {
         panic!("the index write must succeed: {output:?}");
     };
     assert_eq!(hits, & expected);
@@ -79,5 +79,5 @@ fn embed_with_target_writes_entries_with_meta() {
     assert!(engine.shutdown().is_ok());
     drop(engine);
     drop(store);
-    let _ = fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

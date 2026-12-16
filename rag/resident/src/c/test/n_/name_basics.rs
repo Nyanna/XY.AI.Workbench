@@ -1,5 +1,5 @@
 use crate::a::name::Name;
-use crate::c::n_::n;
+use crate::tests::name_fixture::n;
 use std::cmp::PartialOrd;
 use std::convert::From;
 use std::string::ToString;

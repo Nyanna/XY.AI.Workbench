@@ -1,5 +1,5 @@
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 use crate::a::addr::Addr;
-use crate::a::arena_kind::ArenaKind;
 use crate::a::d_type_d::DTypeD;
 use crate::a::generation::Generation;
 use crate::b::region_error::RegionError;
@@ -12,7 +12,7 @@ use crate::d::write_error::WriteError;
 
 pub(crate) fn writerEmbedding() -> SegmentWriter {
     let region = RegionHandle::new(
-            ArenaKind::IndexSegments,
+            IndexSegments,
             4096,
             1 << 22,
             Generation(1),

@@ -1,3 +1,4 @@
+use std::mem::take;
 use crate::g::address_map::AddressMap;
 use crate::a::entry_id::EntryId;
 use crate::l::inner_state::InnerState;
@@ -15,14 +16,14 @@ use std::ops::DerefMut;
 
 impl UpdateApplier for SlotUpdates {
     fn apply(&mut self, residency: &ResidencyDirectory) -> UpdateOutcome {
-        let candidates = std::mem::take(&mut *lock(&self.inner.mirror_candidates));
+        let candidates = take(&mut *lock(&self.inner.mirror_candidates));
         for (id, stamp) in candidates {
             self.inner.consider_mirror(residency, id, stamp);
         }
         let map = self.store.current();
         let applied = self.updates.apply(residency, &map);
         for warning in self.updates.take_warnings() {
-            log::warn!(target : "update_queue", "{warning:?}");
+            warn!(target : "update_queue", "{warning:?}");
         }
         UpdateOutcome { applied }
     }

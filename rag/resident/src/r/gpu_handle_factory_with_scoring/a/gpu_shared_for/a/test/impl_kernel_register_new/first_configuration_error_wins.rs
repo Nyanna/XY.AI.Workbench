@@ -1,8 +1,8 @@
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::a::queue_kind::QueueKind::Shared;
 use crate::c::capability_set::CapabilitySet;
-use crate::a::device_handle::DeviceHandle;
 use crate::b::lane_config::LaneConfig;
-use crate::a::lane_kind::LaneKind;
-use crate::a::queue_kind::QueueKind;
 use crate::d::subengine_config::SubengineConfig;
 use crate::b::subengine_error::SubengineError;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::config_subengine::configSubengine;
@@ -13,16 +13,16 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel
 
 #[test]
 fn first_configuration_error_wins() {
-    let mut cfg = configSubengine("", DeviceHandle::Cpu);
-    cfg.own_queue = QueueKind::Shared;
-    cfg.lanes.push(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu));
+    let mut cfg = configSubengine("", Cpu);
+    cfg.own_queue = Shared;
+    cfg.lanes.push(LaneConfig::preset(Query, Cpu));
     assert!(invalid_text(config_error(cfg)).contains("own queue"));
-    let mut cfg = configSubengine("", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("", Cpu);
     cfg.own_capabilities = shared_caps();
     cfg.shared_capabilities = own_caps();
-    cfg.lanes.push(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu));
+    cfg.lanes.push(LaneConfig::preset(Query, Cpu));
     assert!(invalid_text(config_error(cfg)).contains("shared"));
-    let mut cfg = configSubengine("", DeviceHandle::Cpu);
-    cfg.lanes.push(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu));
+    let mut cfg = configSubengine("", Cpu);
+    cfg.lanes.push(LaneConfig::preset(Query, Cpu));
     assert!(invalid_text(config_error(cfg)).contains("twice"));
 }

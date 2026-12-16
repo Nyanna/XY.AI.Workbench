@@ -1,5 +1,5 @@
+use crate::b::deviation_kind::DeviationKind::ValueMismatch;
 use crate::c::deviation::Deviation;
-use crate::b::deviation_kind::DeviationKind;
 use crate::a::hit_topk::HitTopk;
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::seg_reference::SEGReference;
 use crate::a::segment_id::SegmentId;
@@ -16,7 +16,7 @@ fn value_mismatch() {
     assert_eq!(d[0].segment, SEGReference);
     assert_eq!(d[0].query, 3);
     match d[0].kind {
-        DeviationKind::ValueMismatch { rank, candidate, reference, diff } => {
+        ValueMismatch { rank, candidate, reference, diff } => {
             assert_eq!(rank, 0);
             assert_eq!(candidate, 1.0);
             assert_eq!(reference, 0.9);

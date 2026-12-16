@@ -1,9 +1,10 @@
+use crate::a::operation_kind::OperationKind::Embedding;
+use crate::b::resident_task_error::ResidentTaskError::Contract;
 use crate::g::chain_input::ChainInput;
 use crate::a::device_class::DeviceClass;
 use crate::l::engine_step::EngineStep;
 use crate::h::op_meta::OpMeta;
 use crate::g::operation_descriptor::OperationDescriptor;
-use crate::a::operation_kind::OperationKind;
 use crate::g::operation_node::OperationNode;
 use crate::f::operation_params::OperationParams;
 use crate::h::planned_operation::PlannedOperation;
@@ -30,17 +31,17 @@ pub(crate) fn embedding_contract(
     device: DeviceClass,
 ) -> Result<(), ResidentTaskError> {
     let op = &step.step.node.operation;
-    if op.kind() != OperationKind::Embedding {
+    if op.kind() != Embedding {
         return Err(op_error(device, op.kind(), "joined an Embedding batch"));
     }
     if !matches!(
         step_input(&step.step.node.input),
         Some(StepOutput::Ram(RamData::TokenSequences(_)))
     ) {
-        return Err(ResidentTaskError::Contract("Embedding expects token sequences".to_string()));
+        return Err(Contract("Embedding expects token sequences".to_string()));
     }
     if let Some(expected) = op.descriptor.params.dimension.filter(|d| *d != dim) {
-        return Err(ResidentTaskError::Contract(format!(
+        return Err(Contract(format!(
             "Embedding expects dimension {expected}, the encoder yields {dim}"
         )));
     }

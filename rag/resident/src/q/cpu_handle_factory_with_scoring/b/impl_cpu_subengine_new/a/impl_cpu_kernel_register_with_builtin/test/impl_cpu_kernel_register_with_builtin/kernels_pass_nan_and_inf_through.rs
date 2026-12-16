@@ -1,6 +1,8 @@
+use crate::a::isa::Isa::Scalar;
+use crate::a::metric::Metric::Dot;
+use crate::a::metric::Metric::NegL2Sq;
 use crate::b::builtin_kernel::BuiltinKernel;
 use crate::a::isa::Isa;
-use crate::a::metric::Metric;
 use crate::q::cpu_handle_factory_with_scoring::b::impl_cpu_subengine_new::a::impl_cpu_kernel_register_with_builtin::impl_cpu_kernel_register_with_builtin::tests::run_kernel::run_kernel;
 use std::ops::Index;
 use std::ops::IndexMut;
@@ -9,12 +11,12 @@ use std::ops::IndexMut;
 fn kernels_pass_nan_and_inf_through() {
     let kernels = [
         BuiltinKernel {
-            metric: Metric::Dot,
+            metric: Dot,
             isa: Isa::detect(),
         },
         BuiltinKernel {
-            metric: Metric::Dot,
-            isa: Isa::Scalar,
+            metric: Dot,
+            isa: Scalar,
         },
     ];
     for k in &kernels {
@@ -30,7 +32,7 @@ fn kernels_pass_nan_and_inf_through() {
         assert!(run_kernel(k, & q, & row, 20) [0].is_nan());
     }
     let negl2 = BuiltinKernel {
-        metric: Metric::NegL2Sq,
+        metric: NegL2Sq,
         isa: Isa::detect(),
     };
     let mut row = vec![0.0f32; 12];

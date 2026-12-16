@@ -1,6 +1,6 @@
+use crate::a::launch_mode::LaunchMode::Direct;
 use crate::d::launch_error::LaunchError;
 use crate::c::launch_key::LaunchKey;
-use crate::a::launch_mode::LaunchMode;
 use crate::j::impl_launcher_launch::a::launch_report::LaunchReport;
 use crate::h::launcher::Launcher;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::recording_lane::RecordingLane;
@@ -14,6 +14,6 @@ fn no_warm_up_still_reports_first_launch_as_non_productive() {
     let s = setupLaunch();
     let lane = RecordingLane::default();
     let key = key_of("op");
-    let report = s.launcher.launch(LaunchMode::Direct, &key, &lane, &vec![]).unwrap();
+    let report = s.launcher.launch(Direct, &key, &lane, &vec![]).unwrap();
     assert!(! report.productive);
 }

@@ -1,3 +1,5 @@
+use std::sync::Mutex;
+use std::sync::atomic::Ordering::SeqCst;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_subengine_handle_on_finished::tests::counting_feed::CountingFeed;
 use crate::a::device_kind::DeviceKind;
 use crate::i::feed_factory::FeedFactory;
@@ -14,16 +16,15 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 pub(crate) fn fixtureSubengine(device: DeviceKind, owned_tag: u64) -> FixtureSubengineTest {
     let builds = Arc::new(AtomicUsize::new(0));
     let pulls = Arc::new(AtomicUsize::new(0));
-    let handled = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let handled = Arc::new(Mutex::new(Vec::new()));
     let (b, p, h) = (builds.clone(), pulls.clone(), handled.clone());
     let feeds: FeedFactory = Arc::new(move || {
-        b.fetch_add(1, Ordering::SeqCst);
+        b.fetch_add(1, SeqCst);
         vec![Box::new(CountingFeed { pulls : p.clone() }) as Box < dyn FeedStep >]
     });
     let router: FinishedRouter = Arc::new(move |lane: FinishedLane| {

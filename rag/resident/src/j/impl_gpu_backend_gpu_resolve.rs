@@ -1,3 +1,4 @@
+use crate::b::backend_error_memory::BackendErrorMemory::StaleRegion;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::g::allocator_set::AllocatorSet;
@@ -20,22 +21,22 @@ impl GpuBackendGpu {
         let allocator = self
             .allocators
             .allocator_for(handle)
-            .map_err(|_| BackendErrorMemory::StaleRegion)?;
+            .map_err(|_| StaleRegion)?;
         if !allocator.is_live(handle) {
-            return Err(BackendErrorMemory::StaleRegion);
+            return Err(StaleRegion);
         }
-        let block = slot.as_ref().ok_or(BackendErrorMemory::StaleRegion)?;
+        let block = slot.as_ref().ok_or(StaleRegion)?;
         let end = handle
             .offset()
             .checked_add(handle.len())
-            .ok_or(BackendErrorMemory::StaleRegion)?;
+            .ok_or(StaleRegion)?;
         if end > block.len {
-            return Err(BackendErrorMemory::StaleRegion);
+            return Err(StaleRegion);
         }
         let addr = block
             .dev
             .checked_add(handle.offset())
-            .ok_or(BackendErrorMemory::StaleRegion)?;
+            .ok_or(StaleRegion)?;
         Ok((*handle, block, addr))
     }
 }

@@ -1,7 +1,8 @@
+use crate::a::launch_mode::LaunchMode::Direct;
+use std::thread::spawn;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::counting_warm_up::CountingWarmUp;
 use crate::d::launch_error::LaunchError;
 use crate::c::launch_key::LaunchKey;
-use crate::a::launch_mode::LaunchMode;
 use crate::j::impl_launcher_launch::a::launch_report::LaunchReport;
 use crate::h::launcher::Launcher;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::recording_lane::RecordingLane;
@@ -18,7 +19,6 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -34,9 +34,9 @@ fn concurrent_first_launches_have_exactly_one_non_productive() {
             let launcher = Arc::clone(&launcher);
             let lane = Arc::clone(&lane);
             let key = key.clone();
-            thread::spawn(move || {
+            spawn(move || {
                 launcher
-                    .launch(LaunchMode::Direct, &key, lane.as_ref(), &vec![0u8])
+                    .launch(Direct, &key, lane.as_ref(), &vec![0u8])
                     .unwrap()
                     .productive
             })

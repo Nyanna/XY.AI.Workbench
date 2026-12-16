@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::b::text_encoding_error::TextEncodingError;
 
-impl std::error::Error for TextEncodingError {}
+impl Error for TextEncodingError {}

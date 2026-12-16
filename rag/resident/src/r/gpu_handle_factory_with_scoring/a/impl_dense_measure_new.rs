@@ -1,3 +1,4 @@
+use half::f16;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::i::dense_measure::DenseMeasure;
@@ -62,7 +63,7 @@ impl DenseMeasure {
                 bytes[at..at + 4].copy_from_slice(&q.to_le_bytes());
                 let value = (((i * 17 + r * 23) % 127) as f32 - 63.0)
                     / (127.0 * (dim as f32).sqrt());
-                let h = half::f16::from_f32(value);
+                let h = f16::from_f32(value);
                 let at = rows + (r * dim + i) * 2;
                 bytes[at..at + 2].copy_from_slice(&h.to_bits().to_le_bytes());
                 reference += f64::from(q) * f64::from(h.to_f32());

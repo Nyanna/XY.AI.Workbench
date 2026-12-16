@@ -1,8 +1,8 @@
+use std::ptr::copy_nonoverlapping;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::a::block::Block;
 use crate::h::gpu_backend_gpu::GpuBackendGpu;
 use crate::b::region_handle::RegionHandle;
-use std::ptr;
 use std::result::Result::Ok;
 use std::result::Result;
 
@@ -15,7 +15,7 @@ impl GpuBackendGpu {
     ) -> Result<(), BackendErrorMemory> {
         let (_guard, dst) = self.mapped_span(region, offset, src.len())?;
         if !src.is_empty() {
-            unsafe { ptr::copy_nonoverlapping(src.as_ptr(), dst, src.len()) };
+            unsafe { copy_nonoverlapping(src.as_ptr(), dst, src.len()) };
         }
         Ok(())
     }

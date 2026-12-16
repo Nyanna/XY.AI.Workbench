@@ -1,10 +1,14 @@
+use crate::a::model_config_error::ModelConfigError::Incompatible;
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::fmt::Result;
 use crate::a::model_config_error::ModelConfigError;
 use std::fmt;
 
-impl fmt::Display for ModelConfigError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for ModelConfigError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         match self {
-            ModelConfigError::Incompatible { reason } => {
+            Incompatible { reason } => {
                 write!(f, "inkompatible Modellkonfiguration: {reason}")
             }
         }

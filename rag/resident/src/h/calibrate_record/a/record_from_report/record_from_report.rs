@@ -1,3 +1,11 @@
+use crate::a::discard_reason::DiscardReason::ExceedsMax;
+use crate::a::discard_reason::DiscardReason::Failed;
+use crate::a::discard_reason::DiscardReason::NonFinite;
+use crate::a::discard_reason::DiscardReason::Other;
+use crate::b::outcome::Outcome::Discarded;
+use crate::b::outcome::Outcome::Dominated;
+use crate::b::outcome::Outcome::Measured;
+use crate::b::persist_error::PersistError::NoProfiles;
 use crate::d::annotated::Annotated;
 use crate::e::calibration_record::CalibrationRecord;
 use crate::f::calibration_report::CalibrationReport;
@@ -8,7 +16,6 @@ use crate::a::fingerprint::Fingerprint;
 use crate::d::front_point::FrontPoint;
 use crate::h::calibrate_record::a::record_from_report::a::measurement::Measurement;
 use crate::a::name::Name;
-use crate::b::outcome::Outcome;
 use crate::b::persist_error::PersistError;
 use crate::c::precision_profile::PrecisionProfile;
 use crate::a::profile_error::ProfileError;
@@ -41,27 +48,27 @@ pub(crate) fn record_from_report(
         .collect();
     let profiles = match derive_profiles(&measurements, DEFAULT_MERGE_THRESHOLD) {
         Ok(p) if !p.is_empty() => p,
-        _ => return Err(PersistError::NoProfiles),
+        _ => return Err(NoProfiles),
     };
     let mut unstable = false;
     let mut discarded = Vec::new();
     let mut pruned = Vec::new();
     for entry in &report.entries {
         match &entry.outcome {
-            Outcome::Measured {
+            Measured {
                 stable: false,
                 ..
             } if matches!(entry.stage, StageCalibration::Verification | StageCalibration::Full) => {
                 unstable = true;
             }
-            Outcome::Discarded(reason) => {
+            Discarded(reason) => {
                 discarded
                     .push(Annotated {
                         combination: entry.combination.clone(),
                         reason: discard_text(reason),
                     })
             }
-            Outcome::Dominated => {
+            Dominated => {
                 pruned
                     .push(Annotated {
                         combination: entry.combination.clone(),
@@ -82,9 +89,9 @@ pub(crate) fn record_from_report(
 
 pub(crate) fn discard_text(reason: &DiscardReason) -> String {
     match reason {
-        DiscardReason::Failed(m) => format!("failed: {m}"),
-        DiscardReason::NonFinite => "non-finite deviation".to_string(),
-        DiscardReason::ExceedsMax => "exceeds max deviation".to_string(),
-        DiscardReason::Other(m) => m.clone(),
+        Failed(m) => format!("failed: {m}"),
+        NonFinite => "non-finite deviation".to_string(),
+        ExceedsMax => "exceeds max deviation".to_string(),
+        Other(m) => m.clone(),
     }
 }

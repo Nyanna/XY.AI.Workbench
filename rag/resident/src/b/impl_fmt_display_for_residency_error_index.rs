@@ -1,11 +1,16 @@
+use crate::a::residency_error_index::ResidencyErrorIndex::NotAttached;
+use crate::a::residency_error_index::ResidencyErrorIndex::TaskAborted;
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::fmt::Result;
 use crate::a::residency_error_index::ResidencyErrorIndex;
 use std::fmt;
 
-impl fmt::Display for ResidencyErrorIndex {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for ResidencyErrorIndex {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         match self {
-            ResidencyErrorIndex::NotAttached => f.write_str("index not attached"),
-            ResidencyErrorIndex::TaskAborted => f.write_str("read task aborted"),
+            NotAttached => f.write_str("index not attached"),
+            TaskAborted => f.write_str("read task aborted"),
         }
     }
 }

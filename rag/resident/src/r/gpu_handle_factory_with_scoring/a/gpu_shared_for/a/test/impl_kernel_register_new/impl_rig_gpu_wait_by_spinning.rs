@@ -1,3 +1,4 @@
+use std::hint::spin_loop;
 use crate::b::doorbell::Doorbell;
 use crate::c::doorbell_error::DoorbellError;
 use crate::c::gap::Gap;
@@ -18,7 +19,7 @@ impl<const DIM: usize> RigGpu<DIM> {
                     return;
                 }
                 assert!(start.elapsed() < SPIN_LIMIT, "doorbell did not advance");
-                std::hint::spin_loop();
+                spin_loop();
             }
         }
 }

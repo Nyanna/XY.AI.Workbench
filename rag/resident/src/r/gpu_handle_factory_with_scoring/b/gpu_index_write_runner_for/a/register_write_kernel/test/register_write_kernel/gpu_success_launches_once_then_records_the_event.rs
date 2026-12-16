@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::a::addr::Addr;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::call_embedding::CallEmbedding;
 use crate::a::d_type_d::DTypeD;
@@ -25,7 +26,6 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn gpu_success_launches_once_then_records_the_event() {
@@ -55,7 +55,7 @@ fn gpu_success_launches_once_then_records_the_event() {
     assert_eq!(c.dims, vec![3, 4]);
     assert_eq!(* e.log.lock().unwrap(), vec!["launch", "record"]);
     assert_eq!(t.is_complete(), Ok(false));
-    e.ready.store(true, Ordering::SeqCst);
+    e.ready.store(true, SeqCst);
     assert_eq!(t.is_complete(), Ok(true));
     assert!(t.event().is_complete().unwrap());
     t.wait().unwrap();

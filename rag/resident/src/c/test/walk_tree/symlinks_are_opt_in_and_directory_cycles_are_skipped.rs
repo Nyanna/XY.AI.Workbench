@@ -1,3 +1,5 @@
+#[cfg(unix)]
+use std::os::unix::fs::symlink;
 use crate::a::resident_error::ResidentError;
 use crate::a::source_file::SourceFile;
 use crate::c::walk_tree::tests::temp_tree::TempTree;
@@ -13,8 +15,8 @@ use std::vec::Vec;
 fn symlinks_are_opt_in_and_directory_cycles_are_skipped() {
     let tree = TempTree::new();
     tree.write("a/real.txt", b"text");
-    std::os::unix::fs::symlink(&tree.0, tree.0.join("a/loop")).unwrap();
-    std::os::unix::fs::symlink("a/real.txt", tree.0.join("link.txt")).unwrap();
+    symlink(&tree.0, tree.0.join("a/loop")).unwrap();
+    symlink("a/real.txt", tree.0.join("link.txt")).unwrap();
     let mut filter = TreeFilter::default();
     assert_eq!(walk_tree(&tree.0, &filter).unwrap().len(), 1);
     filter.follow_symlinks = true;

@@ -1,25 +1,26 @@
+use crate::i::impl_calibration_store_resolve::a::missing_policy::MissingPolicy::ExplicitCalibrate;
+use crate::i::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration::Stale;
+use std::fs::create_dir_all;
+use std::fs::write;
 use crate::e::calibration_record::CalibrationRecord;
 use crate::e::calibration_request::CalibrationRequest;
 use crate::e::calibration_store::CalibrationStore;
 use crate::d::impl_model_descriptor_e5_small_default::a::e5_small_model_id::E5_SMALL_MODEL_ID;
 use crate::d::job_future::JobFuture;
-use crate::i::impl_calibration_store_resolve::a::missing_policy::MissingPolicy;
 use crate::b::persist_error::PersistError;
-use crate::i::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::temp_dir_calibration::TempDirCalibration;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::test_backend::TestBackend;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::finish::finish;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::request_calibration::requestCalibration;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::store_calibration::storeCalibration;
 use std::default::Default;
-use std::fs;
 
 #[test]
 fn defaulted_fingerprint_fields_count_as_stale() {
     let t = TempDirCalibration::new("defaulted");
     let s = storeCalibration(&t);
-    fs::create_dir_all(&t.0).unwrap();
-    fs::write(
+    create_dir_all(&t.0).unwrap();
+    write(
             s.path_for("cpu", E5_SMALL_MODEL_ID),
             format!(
                 "subengine=cpu\nmodel_id={E5_SMALL_MODEL_ID}\nprofile=0|batch_size=8\n"
@@ -27,8 +28,8 @@ fn defaulted_fingerprint_fields_count_as_stale() {
         )
         .unwrap();
     let req = requestCalibration("1", TestBackend::default());
-    let ResolutionCalibration::Stale { recalibration, .. } = s
-        .resolve(&req, MissingPolicy::ExplicitCalibrate) else {
+    let Stale { recalibration, .. } = s
+        .resolve(&req, ExplicitCalibrate) else {
         panic!("expected stale");
     };
     assert!(finish(recalibration.unwrap()).is_ok());

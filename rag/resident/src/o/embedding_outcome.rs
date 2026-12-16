@@ -1,6 +1,7 @@
+use crate::a::operation_kind::OperationKind::Embedding;
+use crate::d::ram_data::RamData::Floats;
 use crate::a::device_class::DeviceClass;
 use crate::l::engine_step::EngineStep;
-use crate::a::operation_kind::OperationKind;
 use crate::d::ram_data::RamData;
 use crate::m::resident_step::ResidentStep;
 use crate::c::resident_task::ResidentTask;
@@ -39,10 +40,10 @@ pub(crate) fn embedding_outcome(
         return Err(
             op_error(
                 device,
-                OperationKind::Embedding,
+                Embedding,
                 "rows of the task are missing in the batch",
             ),
         );
     }
-    Ok(RamData::Floats(values))
+    Ok(Floats(values))
 }

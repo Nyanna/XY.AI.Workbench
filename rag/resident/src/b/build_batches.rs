@@ -1,3 +1,5 @@
+use crate::a::batch_error_batching::BatchErrorBatching::InvalidConfig;
+use std::iter::repeat;
 use crate::a::batch::Batch;
 use crate::a::batch_config::BatchConfig;
 use crate::a::batch_error_batching::BatchErrorBatching;
@@ -16,7 +18,7 @@ pub(crate) fn build_batches(
     cfg: &BatchConfig,
 ) -> Result<Vec<Batch>, BatchErrorBatching> {
     if cfg.token_budget == 0 || cfg.max_seq_len == 0 {
-        return Err(BatchErrorBatching::InvalidConfig);
+        return Err(InvalidConfig);
     }
     let mut order: Vec<usize> = (0..seqs.len()).collect();
     order.sort_by_key(|&i| seqs[i].len());
@@ -49,10 +51,10 @@ pub(crate) fn finish_batch(seqs: &[Vec<u32>], members: &[usize], cfg: &BatchConf
         let seq = &seqs[idx];
         let real = seq.len().min(cfg.max_seq_len).min(seq_len);
         input_ids.extend_from_slice(&seq[..real]);
-        attention_mask.extend(std::iter::repeat(1u32).take(real));
+        attention_mask.extend(repeat(1u32).take(real));
         let pad = seq_len - real;
-        input_ids.extend(std::iter::repeat(cfg.pad_token_id).take(pad));
-        attention_mask.extend(std::iter::repeat(0u32).take(pad));
+        input_ids.extend(repeat(cfg.pad_token_id).take(pad));
+        attention_mask.extend(repeat(0u32).take(pad));
         positions.push(idx as u32);
     }
     Batch {

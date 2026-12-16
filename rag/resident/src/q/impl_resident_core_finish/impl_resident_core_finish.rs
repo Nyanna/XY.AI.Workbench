@@ -1,3 +1,7 @@
+use crate::a::resident_error::ResidentError::Task as ResidentErrorTask;
+use crate::a::task_error::TaskError::Cancelled;
+use crate::a::task_error::TaskError::Failed;
+use futures::executor::block_on;
 use crate::p::resident_core::resident_core::ResidentCore;
 use crate::a::resident_error::ResidentError;
 use crate::c::resident_task::ResidentTask;
@@ -5,7 +9,6 @@ use crate::b::resident_task_error::ResidentTaskError;
 use crate::g::resident_task_handle::ResidentTaskHandle;
 use crate::f::step_output::StepOutput;
 use crate::f::task::Task;
-use crate::a::task_error::TaskError;
 use crate::c::task_result::TaskResult;
 use crate::a::task_result_kind::TaskResultKind;
 use crate::i::write_plan_registry::WritePlanRegistry;
@@ -25,15 +28,15 @@ impl ResidentCore {
     ) -> Result<TaskResult, ResidentError> {
         let output = wait_task(task);
         self.plans.sweep();
-        task_result(kind, output?).map_err(|e| ResidentError::Task(e.to_string()))
+        task_result(kind, output?).map_err(|e| ResidentErrorTask(e.to_string()))
     }
 }
 
 /// Blocks until `task` finishes and returns its final step output.
 pub(crate) fn wait_task(task: &ResidentTaskHandle) -> Result<StepOutput, ResidentError> {
-    match futures::executor::block_on(task.wait()) {
+    match block_on(task.wait()) {
         Ok(output) => Ok(output.clone()),
-        Err(TaskError::Cancelled) => Err(ResidentError::Task("cancelled".to_string())),
-        Err(TaskError::Failed(error)) => Err(ResidentError::Task(error.to_string())),
+        Err(Cancelled) => Err(ResidentErrorTask("cancelled".to_string())),
+        Err(Failed(error)) => Err(ResidentErrorTask(error.to_string())),
     }
 }

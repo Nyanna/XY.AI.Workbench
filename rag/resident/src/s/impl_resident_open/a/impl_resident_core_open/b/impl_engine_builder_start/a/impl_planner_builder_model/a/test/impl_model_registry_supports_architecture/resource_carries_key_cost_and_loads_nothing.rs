@@ -1,3 +1,4 @@
+use crate::a::device_kind::DeviceKind::Gpu;
 use crate::g::impl_model_registry_encoder_resource::a::encoder_init_cost::ENCODER_INIT_COST;
 use crate::e::encoder_resource::EncoderResource;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::fixture_model::FixtureModel;
@@ -7,7 +8,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::g::impl_model_registry_encoder_resource::a::encoder_key::encoder_key;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::fixture_model_fn::fixtureModel;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::registry_with_custom::registry_with_custom;
-use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::clone::Clone;
 use std::option::Option::None;
 use std::sync::Arc;
@@ -19,9 +19,9 @@ fn resource_carries_key_cost_and_loads_nothing() {
     let (registry, calls) = registry_with_custom(&fx, None);
     let registry = Arc::new(registry);
     let desc = Arc::new(custom_descriptor(&fx));
-    let resource = registry.encoder_resource(Arc::clone(&desc), DeviceClass::Gpu);
+    let resource = registry.encoder_resource(Arc::clone(&desc), Gpu);
     assert_eq!(resource.key, "custom:gpu");
-    assert_eq!(resource.key, encoder_key(& desc.architecture, DeviceClass::Gpu));
+    assert_eq!(resource.key, encoder_key(& desc.architecture, Gpu));
     assert_eq!(resource.init_cost, ENCODER_INIT_COST);
     assert_eq!(resource.init_cost, 100);
     assert_eq!(calls.load(Ordering::SeqCst), 0);

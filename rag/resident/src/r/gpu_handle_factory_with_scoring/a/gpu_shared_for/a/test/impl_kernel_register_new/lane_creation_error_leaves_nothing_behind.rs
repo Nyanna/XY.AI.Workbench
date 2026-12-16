@@ -1,4 +1,4 @@
-use crate::a::lane_kind::LaneKind;
+use crate::a::lane_kind::LaneKind::Insert;
 use crate::a::queue_kind::QueueKind;
 use crate::h::queue_registrations::QueueRegistrations;
 use crate::g::registration::Registration;
@@ -16,7 +16,7 @@ use std::sync::atomic::Ordering;
 #[test]
 fn lane_creation_error_leaves_nothing_behind() {
     let r = gpu_rig();
-    *lock(&r.factory.fail) = Some(LaneKind::Insert);
+    *lock(&r.factory.fail) = Some(Insert);
     let err = r.core.activate().unwrap_err();
     assert_eq!(err, "Lane Insert nicht erstellbar: boom");
     assert!(! r.core.is_active());

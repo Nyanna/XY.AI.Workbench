@@ -1,3 +1,6 @@
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Shared;
+use std::thread::spawn;
 use crate::b::batch_info::BatchInfo;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::chain_builder::ChainBuilder;
 use crate::g::chain_input::ChainInput;
@@ -27,7 +30,6 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -39,14 +41,13 @@ fn concurrent_expansions_share_one_planner() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let planner = planner.clone();
-            thread::spawn(move || {
+            spawn(move || {
                 let task = new_taskPlanner(embedding_specPlanner("m", Some("idx")));
                 let ops = planner.expand(&task).unwrap();
                 (ops.len(), queues(&ops[0]))
             })
         })
         .collect();
-    use QueueKind::*;
     for handle in handles {
         let (len, placed) = handle.join().unwrap();
         assert_eq!(len, 1);

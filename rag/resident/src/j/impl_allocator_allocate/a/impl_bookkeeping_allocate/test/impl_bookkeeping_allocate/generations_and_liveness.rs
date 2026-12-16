@@ -1,5 +1,5 @@
+use crate::a::arena_kind::ArenaKind::Staging;
 use crate::b::alloc_error::AllocError;
-use crate::a::arena_kind::ArenaKind;
 use crate::e::bookkeeping::Bookkeeping;
 use crate::b::free_error::FreeError;
 use crate::a::generation::Generation;
@@ -21,6 +21,6 @@ fn generations_and_liveness() {
     assert_eq!(r1.generation(), Generation(1));
     assert!(b.is_live(&r1) && !b.is_live(&r0));
     assert_eq!(b.free(WBookkeeping, &r0), Err(FreeError::Mismatch));
-    let s = b.allocate(ArenaKind::Staging, 10).unwrap();
+    let s = b.allocate(Staging, 10).unwrap();
     assert_eq!(s.generation(), Generation(0));
 }

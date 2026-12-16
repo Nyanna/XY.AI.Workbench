@@ -1,3 +1,4 @@
+use crate::c::cpu_error::CpuError::UnknownModel;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::j::cpu_subengine::CpuSubengine;
@@ -14,6 +15,6 @@ impl<'a> CpuContext<'a> {
         lock(&self.sub.entries)
             .get(model)
             .map(|e| e.preprocessor.clone())
-            .ok_or_else(|| CpuError::UnknownModel(model.clone()))
+            .ok_or_else(|| UnknownModel(model.clone()))
     }
 }

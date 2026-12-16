@@ -1,3 +1,4 @@
+use std::borrow::Cow::Borrowed;
 use crate::a::normalize_error::NormalizeError;
 use crate::c::text_normalizer::TextNormalizer;
 use crate::d::text_preprocessor::TextPreprocessor;
@@ -11,7 +12,7 @@ use std::result::Result;
 impl TextPreprocessor {
     pub(crate) fn apply<'a>(&self, text: &'a str) -> Result<Cow<'a, str>, NormalizeError> {
         match &self.external {
-            None => Ok(Cow::Borrowed(text)),
+            None => Ok(Borrowed(text)),
             Some(normalizer) => {
                 normalizer
                     .normalize(text)

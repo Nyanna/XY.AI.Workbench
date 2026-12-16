@@ -1,3 +1,7 @@
+use crate::f::materialized::Materialized::Device;
+use crate::f::materialized::Materialized::Host;
+use crate::g::materialize::a::materialization::Materialization::KeepOnDevice;
+use crate::g::materialize::a::materialization::Materialization::ToHost;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::e::device_result::DeviceResult;
@@ -19,8 +23,8 @@ pub(crate) fn materialize(
     result: DeviceResult,
 ) -> Result<Materialized, MaterializeError> {
     match flag {
-        Materialization::KeepOnDevice => Ok(Materialized::Device(result)),
-        Materialization::ToHost => {
+        KeepOnDevice => Ok(Device(result)),
+        ToHost => {
             let src = result.tensor();
             let start = src.offset_bytes();
             let span = src.end_bytes() - start;
@@ -30,7 +34,7 @@ pub(crate) fn materialize(
             }
             let region = AccessRegion::new(Arc::new(HostBuffer::new(buf)));
             let t = TensorRef::new(region, src.layout().clone())?;
-            Ok(Materialized::Host(t))
+            Ok(Host(t))
         }
     }
 }

@@ -1,4 +1,5 @@
-use crate::c::check_file::b::change_check::ChangeCheck;
+use crate::c::check_file::b::change_check::ChangeCheck::ContentCheckRequired;
+use crate::c::check_file::b::change_check::ChangeCheck::Unchanged;
 use crate::c::check_file::a::check_reason::CheckReason;
 use crate::a::file_meta::FileMeta;
 use crate::b::file_record::FileRecord;
@@ -16,10 +17,10 @@ fn stamp_difference_wins_over_everything() {
     r.stamp = Some(Stamp(1));
     let other = metaChange(6, 101, None);
     match check_file(&r, &other, Some(Stamp(2))) {
-        ChangeCheck::ContentCheckRequired { reason, diagnostic } => {
+        ContentCheckRequired { reason, diagnostic } => {
             assert_eq!(reason, CheckReason::StampDiffers);
             assert!(diagnostic.contains('1') && diagnostic.contains('2'));
         }
-        ChangeCheck::Unchanged => panic!("expected content check"),
+        Unchanged => panic!("expected content check"),
     }
 }

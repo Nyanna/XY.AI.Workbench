@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::c::combination_error::CombinationError;
 
-impl std::error::Error for CombinationError {}
+impl Error for CombinationError {}

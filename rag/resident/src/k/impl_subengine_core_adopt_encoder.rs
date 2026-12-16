@@ -1,7 +1,7 @@
+use crate::a::resource_kind::ResourceKind::Encoder;
 use crate::a::index_id::IndexId;
 use crate::d::loaded_encoder::LoadedEncoder;
 use crate::a::model_id::ModelId;
-use crate::a::resource_kind::ResourceKind;
 use crate::g::state_subengine::StateSubengine;
 use crate::i::subengine_core::SubengineCore;
 use crate::b::subengine_error::SubengineError;
@@ -22,14 +22,14 @@ impl SubengineCore {
         model: ModelId,
         enc: Arc<LoadedEncoder>,
     ) -> Result<(), SubengineError> {
-        self.require_offer(ResourceKind::Encoder)?;
+        self.require_offer(Encoder)?;
         let mut st = lock(&self.state);
         match st.encoders.iter_mut().find(|(m, _)| *m == model) {
             Some(slot) => slot.1 = enc,
             None => st.encoders.push((model.clone(), enc)),
         }
         if st.active {
-            self.register(&st, ResourceKind::Encoder, Some(&model), None);
+            self.register(&st, Encoder, Some(&model), None);
         }
         Ok(())
     }

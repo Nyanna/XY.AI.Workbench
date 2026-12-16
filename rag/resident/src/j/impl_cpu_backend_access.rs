@@ -1,3 +1,4 @@
+use crate::b::backend_error_memory::BackendErrorMemory::StaleRegion;
 use crate::c::access_region::AccessRegion;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::i::cpu_backend::CpuBackend;
@@ -14,7 +15,7 @@ impl CpuBackend {
     /// Uniform byte access to `region`; `StaleRegion` if the region is not live.
     pub(crate) fn access(&self, region: &RegionHandle) -> Result<AccessRegion, BackendErrorMemory> {
         let region = self.inner.resolve(region)?;
-        let len = usize::try_from(region.len()).map_err(|_| BackendErrorMemory::StaleRegion)?;
+        let len = usize::try_from(region.len()).map_err(|_| StaleRegion)?;
         Ok(
             AccessRegion::new(
                 Arc::new(CpuRegionAccess {

@@ -1,3 +1,4 @@
+use std::borrow::Cow::Borrowed;
 use crate::q::cpu_handle_factory_with_scoring::a::impl_cpu_subengine_register_model::a::impl_text_preprocessor_new::tests::failing_text_encoding::FailingTextEncoding;
 use crate::a::normalize_error::NormalizeError;
 use crate::c::text_normalizer::TextNormalizer;
@@ -12,7 +13,7 @@ impl TextNormalizer for FailingTextEncoding {
         if text.contains("bad") {
             Err(NormalizeError("boom".to_string()))
         } else {
-            Ok(Cow::Borrowed(text))
+            Ok(Borrowed(text))
         }
     }
 }

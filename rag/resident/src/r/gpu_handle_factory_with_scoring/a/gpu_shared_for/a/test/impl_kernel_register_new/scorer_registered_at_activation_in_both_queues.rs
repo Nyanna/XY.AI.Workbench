@@ -1,3 +1,6 @@
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Shared;
+use crate::a::resource_kind::ResourceKind::Scorer;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::index_id::IndexId;
@@ -23,10 +26,10 @@ use std::vec::Vec;
 fn scorer_registered_at_activation_in_both_queues() {
     let r = cpu_rig();
     r.core.adopt_scorer();
-    assert!(r.regs.entries(QueueKind::Cpu).is_empty());
+    assert!(r.regs.entries(Cpu).is_empty());
     r.core.activate().unwrap();
-    let own = r.regs.entries_of(QueueKind::Cpu, ResourceKind::Scorer);
-    let shared = r.regs.entries_of(QueueKind::Shared, ResourceKind::Scorer);
+    let own = r.regs.entries_of(Cpu, Scorer);
+    let shared = r.regs.entries_of(Shared, Scorer);
     assert_eq!((own.len(), shared.len()), (1, 1));
     assert_eq!(own[0].subengine, "cpu0");
     assert_eq!(own[0].device, DeviceHandle::Cpu);
@@ -35,6 +38,6 @@ fn scorer_registered_at_activation_in_both_queues() {
     assert!(own[0].model.is_none() && own[0].index.is_none());
     let kinds: Vec<LaneKind> = own[0].lanes.iter().map(|(k, _)| *k).collect();
     assert_eq!(kinds, vec![LaneKind::Query, LaneKind::Insert]);
-    assert!(r.regs.entries_of(QueueKind::Cpu, ResourceKind::Encoder).is_empty());
+    assert!(r.regs.entries_of(Cpu, ResourceKind::Encoder).is_empty());
     assert!(r.regs.entries(QueueKind::Gpu).is_empty());
 }

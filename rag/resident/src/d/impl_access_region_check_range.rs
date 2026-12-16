@@ -1,3 +1,4 @@
+use crate::a::access_error::AccessError::OutOfBounds;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::b::region_backend::RegionBackend;
@@ -13,7 +14,7 @@ impl AccessRegion {
         match offset.checked_add(len) {
             Some(end) if end <= region_len => Ok(len != 0),
             _ => {
-                Err(AccessError::OutOfBounds {
+                Err(OutOfBounds {
                     offset,
                     len,
                     region_len,

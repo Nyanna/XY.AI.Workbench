@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;
@@ -12,7 +13,6 @@ use std::cmp::PartialOrd;
 use std::iter::Extend;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -21,7 +21,7 @@ fn parallel_writers_strictly_monotonic() {
     let handles: Vec<_> = (0..4u64)
         .map(|t| {
             let ix = ix.clone();
-            thread::spawn(move || {
+            spawn(move || {
                 (0..100u64)
                     .map(|i| ix.write(EntryId(t * 1000 + i % 10), prReference(&[0; 4], &[])).unwrap())
                     .collect::<Vec<_>>()

@@ -1,6 +1,9 @@
+use crate::b::allocator_error::AllocatorError::AllocationFailed;
+use crate::c::weight_error::WeightError::CapacityExceeded;
+use crate::f::gpu_error::GpuError::Backend;
+use crate::f::gpu_error::GpuError::Memory;
 use crate::c::access_region::AccessRegion;
 use crate::f::allocator::Allocator;
-use crate::b::allocator_error::AllocatorError;
 use crate::g::allocator_set::AllocatorSet;
 use crate::b::arena::Arena;
 use crate::a::arena_kind::ArenaKind;
@@ -11,7 +14,6 @@ use crate::h::reserved_vram::ReservedVram;
 use crate::d::tensor_ref::TensorRef;
 use crate::j::vram_manager::VramManager;
 use crate::m::impl_vram_manager_stage_weights::a::weight_align::WEIGHT_ALIGN;
-use crate::c::weight_error::WeightError;
 use crate::c::weight_file::WeightFile;
 use crate::b::weight_info::WeightInfo;
 use crate::i::weight_set::WeightSet;
@@ -38,7 +40,7 @@ impl VramManager {
     ) -> Result<Arc<WeightSet>, GpuError> {
         let reserved = self.reserved()?;
         let overflow = || {
-            GpuError::Weights(WeightError::CapacityExceeded {
+            GpuError::Weights(CapacityExceeded {
                 required_end: u64::MAX,
                 arena_capacity: reserved.weights.capacity,
                 region_len: 0,
@@ -62,14 +64,14 @@ impl VramManager {
         let allocator = reserved
             .allocators
             .shared(ArenaKind::Weights)
-            .ok_or(GpuError::Memory(AllocatorError::AllocationFailed))?;
+            .ok_or(Memory(AllocationFailed))?;
         let region = reserved
             .regions
             .get(&ArenaKind::Weights)
-            .ok_or_else(|| GpuError::Backend(
+            .ok_or_else(|| Backend(
                 "weights arena is not reserved".to_string(),
             ))?;
-        let extent = allocator.allocate(reserve_len).map_err(GpuError::Memory)?;
+        let extent = allocator.allocate(reserve_len).map_err(Memory)?;
         let release = |extent: &RegionHandle| {
             if let Err(e) = allocator.free(extent) {
                 warn!("weight extent at {} could not be freed: {e}", extent.offset());
@@ -77,7 +79,7 @@ impl VramManager {
         };
         if extent.offset() % WEIGHT_ALIGN != 0 {
             release(&extent);
-            return Err(GpuError::Memory(AllocatorError::AllocationFailed));
+            return Err(Memory(AllocationFailed));
         }
         let loaded = match file
             .copy_to_arena(&reserved.weights, region, extent.offset(), select)

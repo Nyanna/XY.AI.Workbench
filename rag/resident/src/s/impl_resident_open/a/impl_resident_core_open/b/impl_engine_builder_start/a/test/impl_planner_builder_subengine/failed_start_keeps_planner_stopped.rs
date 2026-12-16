@@ -1,3 +1,4 @@
+use crate::a::queue_kind::QueueKind::Gpu;
 use crate::b::batch_info::BatchInfo;
 use crate::c::capability_set::CapabilitySet;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::chain_builder::ChainBuilder;
@@ -10,7 +11,6 @@ use crate::h::planned_operation::PlannedOperation;
 use crate::k::planner::Planner;
 use crate::k::planner_builder::PlannerBuilder;
 use crate::a::planner_config_error::PlannerConfigError;
-use crate::a::queue_kind::QueueKind;
 use crate::a::resource_kind::ResourceKind;
 use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
@@ -34,7 +34,7 @@ fn failed_start_keeps_planner_stopped() {
     let log = new_logPlanner();
     let [cpu, gpu, shared] = trioPlanner(&log);
     let broken = Arc::new(
-        MockEngine::new("broken", QueueKind::Gpu, &[], &log).failing_start("no device"),
+        MockEngine::new("broken", Gpu, &[], &log).failing_start("no device"),
     );
     let values = ChainBuilder::new(None);
     let planner = builder(&[cpu.clone(), broken, gpu.clone(), shared], &values).build();

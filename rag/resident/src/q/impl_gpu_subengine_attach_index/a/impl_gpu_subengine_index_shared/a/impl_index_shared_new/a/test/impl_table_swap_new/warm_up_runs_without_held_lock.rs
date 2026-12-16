@@ -1,6 +1,6 @@
+use crate::a::launch_mode::LaunchMode::Direct;
 use crate::d::launch_error::LaunchError;
 use crate::c::launch_key::LaunchKey;
-use crate::a::launch_mode::LaunchMode;
 use crate::j::impl_launcher_launch::a::launch_report::LaunchReport;
 use crate::h::launcher::Launcher;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::lock_probe::LockProbe;
@@ -37,7 +37,7 @@ fn warm_up_runs_without_held_lock() {
     *lock(&cell) = Some(Arc::clone(&launcher));
     let lane = RecordingLane::default();
     let key = key_of("op");
-    launcher.launch(LaunchMode::Direct, &key, &lane, &vec![]).unwrap();
+    launcher.launch(Direct, &key, &lane, &vec![]).unwrap();
     assert!(probe.reached.load(Ordering::SeqCst));
     assert!(! probe.observed_warm.load(Ordering::SeqCst));
     assert!(launcher.is_warm(& key));

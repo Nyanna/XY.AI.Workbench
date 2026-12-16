@@ -1,3 +1,4 @@
+use std::thread::sleep;
 use crate::a::change_error::ChangeError;
 use crate::i::change_handle::ChangeHandle;
 use crate::f::gap_context::GapContext;
@@ -26,7 +27,7 @@ fn budget_exhaustion_keeps_order() {
     sync.submit(
         &l,
         Box::new(move |_| {
-            std::thread::sleep(Duration::from_millis(30));
+            sleep(Duration::from_millis(30));
             slow_log.lock().push(0);
             Ok(())
         }),

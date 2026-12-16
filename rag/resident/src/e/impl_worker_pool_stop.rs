@@ -1,14 +1,15 @@
+use std::mem::take;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::current;
 use crate::c::shared_worker::SharedWorker;
 use crate::a::stop_state::StopState;
 use crate::d::worker_pool::WorkerPool;
 use crate::a::lock::lock;
 use crate::d::stop_and_join::stop_and_join;
-use std::sync::atomic::Ordering;
-use std::thread;
 
 impl WorkerPool {
     pub(crate) fn stop(&self) {
-        let me = thread::current().id();
+        let me = current().id();
         let from_worker = self.worker_ids.contains(&me);
         let handles = {
             let mut st = lock(&self.state);
@@ -21,9 +22,9 @@ impl WorkerPool {
                 return;
             }
             st.started = true;
-            std::mem::take(&mut st.handles)
+            take(&mut st.handles)
         };
-        self.count.store(0, Ordering::SeqCst);
+        self.count.store(0, SeqCst);
         stop_and_join(&self.shared, handles);
         lock(&self.state).done = true;
         self.finished.notify_all();

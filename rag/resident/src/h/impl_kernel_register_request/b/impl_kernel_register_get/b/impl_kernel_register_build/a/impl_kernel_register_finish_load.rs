@@ -1,7 +1,11 @@
+use crate::a::kernel_error::KernelError::MissingFunction;
+use crate::a::kernel_error::KernelError::ModuleLoadError;
+use crate::a::load_failure::LoadFailure::MissingSymbol;
+use crate::a::load_failure::LoadFailure::Other;
+use crate::a::load_failure::LoadFailure::PtxRejected;
 use crate::d::build_result::BuildResult;
 use crate::a::code_kind::CodeKind;
 use crate::c::gpu_kernel::GpuKernel;
-use crate::a::kernel_error::KernelError;
 use crate::a::kernel_function::KernelFunction;
 use crate::b::kernel_key::KernelKey;
 use crate::g::kernel_register::KernelRegister;
@@ -32,14 +36,14 @@ impl KernelRegister {
                     }),
                 )
             }
-            Err(LoadFailure::MissingSymbol(_)) => {
-                Err(KernelError::MissingFunction {
+            Err(MissingSymbol(_)) => {
+                Err(MissingFunction {
                     kernel: key.name.clone(),
                     symbol: src.entry.to_string(),
                 })
             }
-            Err(LoadFailure::PtxRejected(t)) | Err(LoadFailure::Other(t)) => {
-                Err(KernelError::ModuleLoadError(t))
+            Err(PtxRejected(t)) | Err(Other(t)) => {
+                Err(ModuleLoadError(t))
             }
         }
     }

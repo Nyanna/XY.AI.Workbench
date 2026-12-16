@@ -1,3 +1,4 @@
+use crate::a::unicode_form::UnicodeForm::Nfc;
 use crate::b::normalization_params::NormalizationParams;
 use crate::b::resolved_normalization::ResolvedNormalization;
 use crate::d::text_preprocessor::TextPreprocessor;
@@ -10,7 +11,7 @@ use std::option::Option::Some;
 #[test]
 fn resolve_removes_declared_unicode_form() {
     let steps = NormalizationParams {
-        unicode_form: UnicodeForm::Nfc,
+        unicode_form: Nfc,
         ..Default::default()
     };
     let pre = TextPreprocessor::new(Some(UpperText::new(steps)));

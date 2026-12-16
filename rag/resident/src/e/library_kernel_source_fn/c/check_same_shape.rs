@@ -1,3 +1,4 @@
+use crate::a::adapter_error::AdapterError::Mismatch;
 use crate::a::adapter_error::AdapterError;
 use crate::a::lib_tensor::LibTensor;
 use crate::e::library_kernel_source_fn::b::check_pair::check_pair;
@@ -14,7 +15,7 @@ pub(crate) fn check_same_shape(
     check_pair(name, a, b)?;
     if a.tensor.dims() != b.tensor.dims() {
         return Err(
-            AdapterError::Mismatch(
+            Mismatch(
                 format!("{name}: shape {:?} vs {:?}", a.tensor.dims(), b.tensor.dims()),
             ),
         );

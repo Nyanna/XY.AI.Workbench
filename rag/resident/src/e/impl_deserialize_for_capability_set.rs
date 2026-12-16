@@ -1,5 +1,5 @@
+use crate::c::capability_error::CapabilityError::EmptyValueSet;
 use crate::b::axis_capability::AxisCapability;
-use crate::c::capability_error::CapabilityError;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::name::Name;
 use crate::b::value_capability::ValueCapability;
@@ -20,7 +20,7 @@ impl<'de> Deserialize<'de> for CapabilitySet {
         for (axis, vals) in raw {
             if vals.is_empty() {
                 return Err(
-                    D::Error::custom(CapabilityError::EmptyValueSet {
+                    D::Error::custom(EmptyValueSet {
                         axis,
                     }),
                 );

@@ -1,5 +1,5 @@
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Passage;
 use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode::impl_encoding_schema_encode::tests::cls::CLS;
-use crate::f::encode_and_batch::a::embed_mode::EmbedMode;
 use crate::f::encode_and_batch::b::encode_texts::a::encoded_sequence::EncodedSequence;
 use crate::a::encoding_error::EncodingError;
 use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema;
@@ -13,11 +13,11 @@ use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode:
 fn document_is_cut_but_not_padded() {
     let t = loadedEncoding(32);
     let long = mv(6, 5)
-        .encode(&t, "hello world hello world", EmbedMode::Passage)
+        .encode(&t, "hello world hello world", Passage)
         .unwrap();
     assert_eq!(long.ids, vec![CLS, 8, 2, 3, SEP]);
     assert_mask(&long);
-    let short = mv(6, 5).encode(&t, "hello", EmbedMode::Passage).unwrap();
+    let short = mv(6, 5).encode(&t, "hello", Passage).unwrap();
     assert_eq!(short.ids, vec![CLS, 8, 2, SEP]);
     assert_mask(&short);
 }

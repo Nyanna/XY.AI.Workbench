@@ -1,7 +1,8 @@
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::a::arena_kind::ArenaKind::Weights;
 use crate::c::access_region::AccessRegion;
 use crate::a::addr::Addr;
 use crate::b::arena::Arena;
-use crate::a::arena_kind::ArenaKind;
 use crate::e::cuda_backend::CudaBackend;
 use crate::a::generation::Generation;
 use crate::f::gpu_backend_backend::GpuBackendBackend;
@@ -17,15 +18,15 @@ use std::ops::Fn;
 fn device_addresses_follow_the_region_offsets() {
     let (backend, _) = retained();
     assert!(
-        backend.device_base(0, & RegionHandle::new(ArenaKind::IndexSegments, 0, 16,
+        backend.device_base(0, & RegionHandle::new(IndexSegments, 0, 16,
         Generation::INITIAL).unwrap()).is_none()
     );
     let _region = backend
-        .reserve_arena(0, arenaCuda(ArenaKind::IndexSegments, MIBFixture))
+        .reserve_arena(0, arenaCuda(IndexSegments, MIBFixture))
         .unwrap();
     let at = |offset: u64| {
         let handle = RegionHandle::new(
-                ArenaKind::IndexSegments,
+                IndexSegments,
                 offset,
                 256,
                 Generation::INITIAL,
@@ -37,14 +38,14 @@ fn device_addresses_follow_the_region_offsets() {
     assert_ne!(base, 0);
     assert_eq!(at(4096), base + 4096);
     let beyond = RegionHandle::new(
-        ArenaKind::IndexSegments,
+        IndexSegments,
         MIBFixture,
         256,
         Generation::INITIAL,
         )
         .unwrap();
     assert!(backend.device_base(0, & beyond).is_none());
-    let other = RegionHandle::new(ArenaKind::Weights, 0, 64, Generation::INITIAL)
+    let other = RegionHandle::new(Weights, 0, 64, Generation::INITIAL)
         .unwrap();
     assert!(backend.device_base(0, & other).is_none());
 }

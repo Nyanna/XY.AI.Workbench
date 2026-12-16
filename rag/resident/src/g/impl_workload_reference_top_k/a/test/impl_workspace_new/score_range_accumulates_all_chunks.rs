@@ -1,3 +1,4 @@
+use crate::f::score_range::a::task_class::TaskClass::Query;
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::boom::Boom;
 use crate::d::chunk_error::ChunkError;
 use crate::f::score_range::b::chunk_outcome::ChunkOutcome;
@@ -10,7 +11,6 @@ use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::ramp:
 use crate::c::range_scorer::RangeScorer;
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::seg_work::SEGWork;
 use crate::a::segment_id::SegmentId;
-use crate::f::score_range::a::task_class::TaskClass;
 use crate::a::workspace::Workspace;
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::batch_work::batchWork;
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::fixed_work::fixedWork;
@@ -34,7 +34,7 @@ fn score_range_accumulates_all_chunks() {
         SEGWork,
         Workspace::new(0, 10),
         Duration::from_secs(60),
-        TaskClass::Query,
+        Query,
         &g,
         &mut rs,
     )

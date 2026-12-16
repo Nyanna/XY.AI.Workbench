@@ -1,3 +1,4 @@
+use crate::a::device_handle::DeviceHandle::Cpu;
 use crate::a::arch_level::ArchLevel;
 use crate::b::code_image::CodeImage;
 use crate::a::compute_capability::ComputeCapability;
@@ -20,7 +21,7 @@ fn capability_only_on_gpu_device() {
     assert_eq!(f.reg.target_arch(), Some(ArchLevel::Sm75));
     assert_eq!(f.reg.device(), DeviceHandle::Gpu(0));
     let cpu = fixture_withKernel(
-        DeviceHandle::Cpu,
+        Cpu,
         Some(ComputeCapability::new(7, 5)),
         Box::new(ok_image),
         Box::new(|_, _| Ok(())),

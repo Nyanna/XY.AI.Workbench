@@ -1,3 +1,4 @@
+use std::iter::once;
 use crate::a::batch_key::BatchKey;
 use crate::a::batch_limit::BatchLimit;
 use crate::b::batch_meta::BatchMeta;
@@ -28,7 +29,7 @@ where
         payloads: &mut Vec<P>,
         claims: &mut Vec<ClaimOf<M, P>>,
     ) {
-        for queue in std::iter::once(self.own).chain(self.shared) {
+        for queue in once(self.own).chain(self.shared) {
             while !state.is_full(self.limit) {
                 let claimed = queue
                     .take_where(|m| {

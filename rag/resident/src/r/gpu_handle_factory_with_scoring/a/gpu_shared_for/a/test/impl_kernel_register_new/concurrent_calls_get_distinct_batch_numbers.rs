@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::call_gpu::CallGpu;
 use crate::a::d_type_d::DTypeD;
 use crate::d::event::Event;
@@ -22,7 +23,7 @@ fn concurrent_calls_get_distinct_batch_numbers() {
         let f = f.clone();
         handles
             .push(
-                std::thread::spawn(move || {
+                spawn(move || {
                     let mut lane = laneGpu();
                     for _ in 0..25 {
                         f.kernels

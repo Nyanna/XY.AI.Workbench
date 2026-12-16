@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::j::cpu_subengine::CpuSubengine;
@@ -19,7 +20,6 @@ use std::ops::Index;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::Barrier;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -40,7 +40,7 @@ fn concurrent_first_access_loads_once() {
                 model.clone(),
                 Arc::clone(&barrier),
             );
-            thread::spawn(move || {
+            spawn(move || {
                 barrier.wait();
                 let lane = cpu_laneCpu();
                 let lease = CpuContext::new(&sub, &lane).tokenizer(&model).unwrap();

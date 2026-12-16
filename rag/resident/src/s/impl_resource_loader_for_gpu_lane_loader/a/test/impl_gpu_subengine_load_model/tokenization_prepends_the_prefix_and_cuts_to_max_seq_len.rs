@@ -1,5 +1,9 @@
+use crate::a::operation_kind::OperationKind::Tokenization;
+use crate::d::ram_data::RamData::TextList;
+use crate::d::ram_data::RamData::TokenSequences;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
 use crate::f::batch_runner::BatchRunner;
-use crate::g::chain_input::ChainInput;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::j::cpu_subengine::CpuSubengine;
@@ -17,14 +21,11 @@ use crate::a::model_id::ModelId;
 use crate::r::impl_resident_stats::a::op_class::OpClass;
 use crate::h::op_meta::OpMeta;
 use crate::e::operation_config::OperationConfig;
-use crate::a::operation_kind::OperationKind;
 use crate::g::operation_node::OperationNode;
 use crate::h::planned_operation::PlannedOperation;
-use crate::d::ram_data::RamData;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::n::step_closer::StepCloser;
-use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::f::task::Task;
 use crate::a::task_id::TaskId;
@@ -52,19 +53,19 @@ use std::vec::Vec;
 fn tokenization_prepends_the_prefix_and_cuts_to_max_seq_len() {
     let long = "Rust is a systems programming language focused on safety and speed.";
     let data = embed_task(&["Hallo", long], None);
-    let texts = ChainInput::Data(
-        StepOutput::Ram(RamData::TextList(vec!["Hallo".into(), long.into(),])),
+    let texts = Data(
+        Ram(TextList(vec!["Hallo".into(), long.into(),])),
     );
     let (full, full_task) = single_step(
         &data,
         TaskId(1),
-        OperationKind::Tokenization,
+        Tokenization,
         texts.clone(),
     );
     let (mut short, short_task) = single_step(
         &data,
         TaskId(2),
-        OperationKind::Tokenization,
+        Tokenization,
         texts,
     );
     assert_eq!(full.step.node.operation.config.prefix.as_deref(), Some("passage: "));
@@ -86,10 +87,10 @@ fn tokenization_prepends_the_prefix_and_cuts_to_max_seq_len() {
     let sentence = encode(&format!("passage: {long}"));
     assert!(sentence.len() > 4);
     assert_eq!(
-        task_output(& full_task), Ok(RamData::TokenSequences(vec![hallo.clone(), sentence
+        task_output(& full_task), Ok(TokenSequences(vec![hallo.clone(), sentence
         .clone()]))
     );
-    let Ok(RamData::TokenSequences(cut)) = task_output(&short_task) else {
+    let Ok(TokenSequences(cut)) = task_output(&short_task) else {
         panic!("tokenization must succeed");
     };
     for (cut, full) in cut.iter().zip([&hallo, &sentence]) {

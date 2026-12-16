@@ -1,3 +1,4 @@
+use std::mem::take;
 use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
@@ -30,7 +31,7 @@ impl NormCache {
         dtype: DTypeD,
         ring: &[RingEntry],
     ) -> Result<Vec<f32>, String> {
-        let mut known = std::mem::take(&mut *lock(&self.norms));
+        let mut known = take(&mut *lock(&self.norms));
         let mut kept = HashMap::with_capacity(ring.len());
         let mut norms = Vec::with_capacity(ring.len());
         for item in ring {

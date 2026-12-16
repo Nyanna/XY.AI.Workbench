@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::Relaxed;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
 use crate::b::operation_kinds::OPERATION_KINDS;
@@ -8,7 +9,6 @@ use std::ops::Index;
 use std::option::Option::Some;
 use std::sync::PoisonError;
 use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 impl DeviceCounters {
@@ -20,7 +20,7 @@ impl DeviceCounters {
         {
             let devices = self.devices.read().unwrap_or_else(PoisonError::into_inner);
             if let Some(counts) = devices.get(&device) {
-                counts[slot].fetch_add(n, Ordering::Relaxed);
+                counts[slot].fetch_add(n, Relaxed);
                 return;
             }
         }
@@ -28,6 +28,6 @@ impl DeviceCounters {
         let counts = devices.entry(device).or_insert_with(|| {
             OPERATION_KINDS.iter().map(|_| AtomicU64::new(0)).collect::<Vec<_>>()
         });
-        counts[slot].fetch_add(n, Ordering::Relaxed);
+        counts[slot].fetch_add(n, Relaxed);
     }
 }

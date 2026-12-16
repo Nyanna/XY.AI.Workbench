@@ -1,6 +1,6 @@
+use crate::a::launch_mode::LaunchMode::Persistent;
 use crate::d::launch_error::LaunchError;
 use crate::c::launch_key::LaunchKey;
-use crate::a::launch_mode::LaunchMode;
 use crate::j::impl_launcher_launch::a::launch_report::LaunchReport;
 use crate::h::launcher::Launcher;
 use crate::e::impl_warm_up_for_no_warm_up::a::no_warm_up::NoWarmUp;
@@ -20,6 +20,6 @@ fn rejection_does_not_touch_unknown_reader() {
     publish(&swap);
     let launcher = Launcher::new(swap, ReaderId(999), Arc::new(NoWarmUp));
     let lane = RecordingLane::default();
-    let result = launcher.launch(LaunchMode::Persistent, &key_of("op"), &lane, &vec![]);
+    let result = launcher.launch(Persistent, &key_of("op"), &lane, &vec![]);
     assert!(matches!(result, Err(LaunchError::NotAvailable { .. })));
 }

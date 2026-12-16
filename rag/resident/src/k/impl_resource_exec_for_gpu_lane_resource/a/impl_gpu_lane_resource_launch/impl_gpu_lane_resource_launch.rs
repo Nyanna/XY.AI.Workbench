@@ -1,3 +1,5 @@
+use crate::a::launch::Launch::Finished;
+use crate::a::launch::Launch::Pending;
 use crate::b::batch_meta::BatchMeta;
 use crate::b::batch_payload::BatchPayload;
 use crate::f::batch_runner::BatchRunner;
@@ -7,7 +9,6 @@ use crate::e::formed::Formed;
 use crate::h::gpu_lane_resource::GpuLaneResource;
 use crate::f::has_resource_requirements::HasResourceRequirements;
 use crate::e::lane::Lane;
-use crate::a::launch::Launch;
 use crate::d::lease_resource::LeaseResource;
 use log::error;
 use std::marker::Send;
@@ -41,11 +42,11 @@ where
                 drop(batch);
                 self.abandon(slot, lane, claims, lease);
             }
-            Ok(Launch::Finished) => {
+            Ok(Finished) => {
                 drop(batch);
                 self.conclude(slot, lane, claims, lease, entries, start);
             }
-            Ok(Launch::Pending) => {
+            Ok(Pending) => {
                 self.park(slot, lane, batch, claims, lease, entries, start);
             }
         }

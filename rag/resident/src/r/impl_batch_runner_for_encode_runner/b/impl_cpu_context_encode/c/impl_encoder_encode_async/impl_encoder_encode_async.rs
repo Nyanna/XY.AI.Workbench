@@ -1,3 +1,8 @@
+use crate::a::encoder_error::EncoderError::Processing;
+use crate::a::pooling::Pooling::Cls;
+use crate::a::pooling::Pooling::Mean;
+use crate::a::pooling::Pooling::PerToken;
+use std::any::Any;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::e::completion_event::CompletionEvent;
@@ -13,7 +18,6 @@ use crate::b::layout_layout::LayoutLayout;
 use crate::b::pool_norm::PoolNorm;
 use crate::a::pool_norm_error::PoolNormError;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::pool_norm_output::PoolNormOutput;
-use crate::a::pooling::Pooling;
 use crate::a::projection::Projection;
 use crate::a::projection_error::ProjectionError;
 use crate::c::signal_on_drop::SignalOnDrop;
@@ -61,8 +65,8 @@ impl Encoder {
         let _ = lane;
         check_tensor("input", input, &[2, rows, seq_len], DTypeD::U32)?;
         let out_shape: Vec<usize> = match self.pooling {
-            Pooling::Mean | Pooling::Cls => vec![rows, self.output_dim()],
-            Pooling::PerToken => vec![rows, seq_len, self.output_dim()],
+            Mean | Cls => vec![rows, self.output_dim()],
+            PerToken => vec![rows, seq_len, self.output_dim()],
         };
         check_tensor("output", output, &out_shape, self.storage_dtype)?;
         let (event, signal) = Event::cpu();
@@ -175,7 +179,7 @@ pub(crate) fn execute(job: &JobEncoderInterface) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
-pub(crate) fn panic_text(payload: &(dyn std::any::Any + Send)) -> String {
+pub(crate) fn panic_text(payload: &(dyn Any + Send)) -> String {
     match panic_payload_text(payload) {
         Some(s) => format!("panic: {s}"),
         None => "panic".to_string(),
@@ -191,8 +195,8 @@ pub(crate) fn run_jobEncoderInterface(job: JobEncoderInterface, senders: Vec<Tas
     let outcome: TaskOutcome = match result {
         Ok(()) => Ok(()),
         Err(text) => {
-            log::warn!("embedding batch failed: {text}");
-            let e = EncoderError::Processing(text);
+            warn!("embedding batch failed: {text}");
+            let e = Processing(text);
             *lock(&error) = Some(e.clone());
             Err(e)
         }

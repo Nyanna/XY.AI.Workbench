@@ -1,3 +1,4 @@
+use crate::b::index_error::IndexError::Backend;
 use crate::a::access_method::AccessMethod;
 use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
@@ -46,7 +47,7 @@ impl Index for FlakyIndex {
 
     fn write(&self, id: EntryId, payload: PayloadRef<'_>) -> Result<Stamp, IndexError> {
         if self.failing.lock().unwrap().contains(&id) {
-            return Err(IndexError::Backend("down".into()));
+            return Err(Backend("down".into()));
         }
         self.inner.write(id, payload)
     }

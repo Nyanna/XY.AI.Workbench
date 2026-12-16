@@ -1,5 +1,7 @@
+use crate::a::normalization::Normalization::None;
+use crate::a::pool_norm_error::PoolNormError::ShapeMismatch;
+use crate::a::pool_norm_error::PoolNormError::ZeroDimension;
 use crate::a::norm_epsilon::NORM_EPSILON;
-use crate::a::normalization::Normalization;
 use crate::b::pool_norm::PoolNorm;
 use crate::a::pool_norm_error::PoolNormError;
 use std::cmp::PartialEq;
@@ -12,11 +14,11 @@ use std::result::Result;
 impl PoolNorm {
     pub(crate) fn normalize(&self, vectors: &mut [f32]) -> Result<usize, PoolNormError> {
         if self.dim == 0 {
-            return Err(PoolNormError::ZeroDimension);
+            return Err(ZeroDimension);
         }
         if vectors.len() % self.dim != 0 {
             return Err(
-                PoolNormError::ShapeMismatch(
+                ShapeMismatch(
                     format!(
                         "vectors length {} is not a multiple of dim {}", vectors.len(),
                         self.dim
@@ -24,7 +26,7 @@ impl PoolNorm {
                 ),
             );
         }
-        if self.normalization == Normalization::None {
+        if self.normalization == None {
             return Ok(0);
         }
         let eps = f64::from(NORM_EPSILON);

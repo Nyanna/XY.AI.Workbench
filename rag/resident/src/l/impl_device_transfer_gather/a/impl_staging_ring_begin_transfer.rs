@@ -1,8 +1,8 @@
+use crate::a::slot_state::SlotState::InFlight;
 use crate::d::event::Event;
 use crate::f::inner_staging::InnerStaging;
 use crate::a::slot_id::SlotId;
 use crate::e::slot_staging::SlotStaging;
-use crate::a::slot_state::SlotState;
 use crate::d::staging_error::StagingError;
 use crate::g::staging_ring::StagingRing;
 use std::option::Option::Some;
@@ -18,7 +18,7 @@ impl StagingRing {
         let mut guard = self.lock();
         let seq = guard.next_seq;
         let s = guard.occupied_mut(slot)?;
-        s.state = SlotState::InFlight;
+        s.state = InFlight;
         s.event = Some(event);
         s.seq = seq;
         guard.next_seq += 1;

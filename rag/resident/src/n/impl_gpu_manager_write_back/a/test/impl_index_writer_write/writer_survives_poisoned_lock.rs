@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::a::entry_id::EntryId;
 use crate::b::entry_identity::EntryIdentity;
 use crate::d::index::Index;
@@ -9,14 +10,13 @@ use crate::n::impl_gpu_manager_write_back::a::impl_index_writer_write::tests::v_
 use crate::n::impl_gpu_manager_write_back::a::impl_index_writer_write::tests::pr_consistency::prConsistency;
 use std::clone::Clone;
 use std::sync::Arc;
-use std::thread;
 
 #[test]
 fn writer_survives_poisoned_lock() {
     let ix = Arc::new(MemIndexConsistency::new());
     let w = Arc::new(IndexWriter::new(Arc::clone(&ix) as Arc<dyn Index>));
     let w2 = Arc::clone(&w);
-    let _ = thread::spawn(move || {
+    let _ = spawn(move || {
             let _g = w2.serial.lock().unwrap();
             panic!("poison");
         })

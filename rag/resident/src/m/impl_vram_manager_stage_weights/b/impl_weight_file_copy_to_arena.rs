@@ -1,7 +1,9 @@
+use crate::a::arena_kind::ArenaKind::Weights;
+use crate::c::weight_error::WeightError::ArenaKindMismatch;
+use crate::c::weight_error::WeightError::CapacityExceeded;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::b::arena::Arena;
-use crate::a::arena_kind::ArenaKind;
 use crate::a::d_type_d::DTypeD;
 use crate::b::layout_layout::LayoutLayout;
 use crate::e::loaded_weights::LoadedWeights;
@@ -30,13 +32,13 @@ impl WeightFile {
         base_offset: u64,
         select: &dyn Fn(&str) -> bool,
     ) -> Result<LoadedWeights, WeightError> {
-        if arena.kind != ArenaKind::Weights {
-            return Err(WeightError::ArenaKindMismatch {
+        if arena.kind != Weights {
+            return Err(ArenaKindMismatch {
                 got: arena.kind,
             });
         }
         let region_len = region.len() as u64;
-        let exceeded = |required_end: u64| WeightError::CapacityExceeded {
+        let exceeded = |required_end: u64| CapacityExceeded {
             required_end,
             arena_capacity: arena.capacity,
             region_len,

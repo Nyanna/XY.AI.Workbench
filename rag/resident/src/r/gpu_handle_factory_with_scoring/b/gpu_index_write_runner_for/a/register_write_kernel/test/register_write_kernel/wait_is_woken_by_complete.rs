@@ -1,3 +1,5 @@
+use tokio::spawn;
+use tokio::task::yield_now;
 use crate::b::claim_error_task::ClaimErrorTask;
 use crate::b::complete_error::CompleteError;
 use crate::f::task::Task;
@@ -16,10 +18,10 @@ async fn wait_is_woken_by_complete() {
     let waiters: Vec<_> = (0..4)
         .map(|_| {
             let t = task.clone();
-            tokio::spawn(async move { t.wait().await.map(|v| *v).map_err(|_| ()) })
+            spawn(async move { t.wait().await.map(|v| *v).map_err(|_| ()) })
         })
         .collect();
-    tokio::task::yield_now().await;
+    yield_now().await;
     task.claim().unwrap();
     task.complete(Ok(5)).unwrap();
     for w in waiters {

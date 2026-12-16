@@ -1,3 +1,4 @@
+use std::fs::write;
 use crate::b::entry_data::EntryData;
 use crate::a::entry_id::EntryId;
 use crate::f::index_saver::IndexSaver;
@@ -42,7 +43,7 @@ fn invalid_snapshots_leave_target_untouched() {
         .enumerate()
     {
         let dir = TempDirIndex::new(&format!("invalid_{i}"));
-        fs::write(dir.file("index.parquet"), b"OLD").unwrap();
+        write(dir.file("index.parquet"), b"OLD").unwrap();
         let source = MockSource::with(Some(snap));
         let saver = saver(&dir, source.clone(), 8);
         let cause = unavailable_cause(saver.save(), saver.path());

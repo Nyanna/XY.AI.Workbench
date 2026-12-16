@@ -1,6 +1,7 @@
+use crate::a::index_op_error::IndexOpError::ArenaExhausted;
+use std::sync::atomic::Ordering::SeqCst;
 use crate::a::ensure_summary::EnsureSummary;
 use crate::m::gpu_manager::GpuManager;
-use crate::a::index_op_error::IndexOpError;
 use crate::n::index_operations::IndexOperations;
 use crate::h::loaded_queue::LoadedQueue;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::mib_index::MIBIndex;
@@ -11,7 +12,6 @@ use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_r
 use std::result::Result::Err;
 use std::result::Result;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn unsatisfiable_need_is_not_retried() {
@@ -22,13 +22,13 @@ fn unsatisfiable_need_is_not_retried() {
     let out: Result<(), _> = r
         .ops
         .load(|_, _| {
-            calls.fetch_add(1, Ordering::SeqCst);
-            Err(IndexOpError::ArenaExhausted {
+            calls.fetch_add(1, SeqCst);
+            Err(ArenaExhausted {
                 requested: u64::MAX / 2,
                 available: 0,
             })
         });
-    assert!(matches!(out, Err(IndexOpError::ArenaExhausted { .. })));
-    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    assert!(matches!(out, Err(ArenaExhausted { .. })));
+    assert_eq!(calls.load(SeqCst), 1);
     assert_eq!(r.gpu.segment_count(), 1);
 }

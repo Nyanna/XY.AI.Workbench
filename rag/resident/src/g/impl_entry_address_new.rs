@@ -1,3 +1,4 @@
+use crate::b::map_error::MapError::RangeOverflow;
 use crate::a::addr::Addr;
 use crate::f::entry_address::EntryAddress;
 use crate::b::map_error::MapError;
@@ -19,7 +20,7 @@ impl EntryAddress {
         assignment: Arc<SlotAssignment>,
     ) -> Result<EntryAddress, MapError> {
         let start = view.region().offset();
-        let end = start.checked_add(view.total_bytes()).ok_or(MapError::RangeOverflow)?;
+        let end = start.checked_add(view.total_bytes()).ok_or(RangeOverflow)?;
         Ok(EntryAddress {
             id,
             view,

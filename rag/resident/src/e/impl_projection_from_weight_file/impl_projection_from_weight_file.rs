@@ -1,9 +1,10 @@
+use crate::a::projection_error::ProjectionError::WeightNameMismatch;
+use crate::c::weight_error::WeightError::NotFound;
 use crate::a::d_type_d::DTypeD;
 use crate::a::entry_projection::EntryProjection;
 use crate::a::projection::Projection;
 use crate::a::projection_error::ProjectionError;
 use crate::a::projection_layer::ProjectionLayer;
-use crate::c::weight_error::WeightError;
 use crate::c::weight_file::WeightFile;
 use crate::b::weight_info::WeightInfo;
 use crate::c::build_projection::build_projection::buildProjection;
@@ -38,8 +39,8 @@ pub(crate) fn fetch_from_file<'a>(
     let bytes = file
         .raw_bytes(name)
         .map_err(|e| match e {
-            WeightError::NotFound { name } => {
-                ProjectionError::WeightNameMismatch {
+            NotFound { name } => {
+                WeightNameMismatch {
                     name,
                 }
             }

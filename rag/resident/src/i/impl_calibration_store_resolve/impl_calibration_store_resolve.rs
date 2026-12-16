@@ -1,3 +1,11 @@
+use crate::b::persist_error::PersistError::Unreadable;
+use crate::i::impl_calibration_store_resolve::a::missing_policy::MissingPolicy::ExplicitCalibrate;
+use crate::i::impl_calibration_store_resolve::a::missing_policy::MissingPolicy::MostPreciseValid;
+use crate::i::impl_calibration_store_resolve::a::missing_resolution::MissingResolution::CalibrateCommand;
+use crate::i::impl_calibration_store_resolve::a::missing_resolution::MissingResolution::Fallback;
+use crate::i::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration::Calibrated;
+use crate::i::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration::Missing;
+use crate::i::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration::Stale;
 use crate::e::calibration_record::CalibrationRecord;
 use crate::e::calibration_request::CalibrationRequest;
 use crate::e::calibration_store::CalibrationStore;
@@ -6,8 +14,6 @@ use crate::c::combination::Combination;
 use crate::a::fingerprint::Fingerprint;
 use crate::d::job_future::JobFuture;
 use crate::i::impl_calibration_store_resolve::a::missing_policy::MissingPolicy;
-use crate::i::impl_calibration_store_resolve::a::missing_resolution::MissingResolution;
-use crate::b::persist_error::PersistError;
 use crate::i::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration;
 use crate::i::impl_calibration_store_resolve::a::most_precise_combination::most_precise_combination;
 use log::warn;
@@ -25,41 +31,41 @@ impl CalibrationStore {
     ) -> ResolutionCalibration {
         let fp = &req.fingerprint;
         match self.load(&fp.subengine, &fp.model_id) {
-            Ok(record) if record.fingerprint == *fp => ResolutionCalibration::Calibrated { record },
+            Ok(record) if record.fingerprint == *fp => Calibrated { record },
             Ok(record) => {
                 let recalibration = match self.request_calibration(req.clone()) {
                     Ok(future) => future,
                     Err(e) => {
-                        log::warn!(
+                        warn!(
                             "recalibration not started subengine={} model_id={}: {e}", fp
                             .subengine, fp.model_id
                         );
                         None
                     }
                 };
-                ResolutionCalibration::Stale {
+                Stale {
                     record,
                     recalibration,
                 }
             }
             Err(e) => {
-                if let PersistError::Unreadable(m) = &e {
-                    log::warn!(
+                if let Unreadable(m) = &e {
+                    warn!(
                         "calibration file unreadable subengine={} model_id={}: {m}", fp
                         .subengine, fp.model_id
                     );
                 }
                 match policy {
-                    MissingPolicy::ExplicitCalibrate => {
-                        ResolutionCalibration::Missing(MissingResolution::CalibrateCommand)
+                    ExplicitCalibrate => {
+                        Missing(CalibrateCommand)
                     }
-                    MissingPolicy::MostPreciseValid => {
-                        log::warn!(
+                    MostPreciseValid => {
+                        warn!(
                             "no calibration subengine={} model_id={}; using most precise combination",
                             fp.subengine, fp.model_id
                         );
-                        ResolutionCalibration::Missing(
-                            MissingResolution::Fallback(
+                        Missing(
+                            Fallback(
                                 most_precise_combination(&req.capabilities),
                             ),
                         )

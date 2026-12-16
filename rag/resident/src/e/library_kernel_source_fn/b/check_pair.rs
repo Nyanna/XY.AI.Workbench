@@ -1,3 +1,4 @@
+use crate::a::adapter_error::AdapterError::Mismatch;
 use crate::a::adapter_error::AdapterError;
 use crate::a::lib_tensor::LibTensor;
 use crate::e::library_kernel_source_fn::a::check_supported::check_supported;
@@ -10,14 +11,14 @@ pub(crate) fn check_pair(name: &str, a: &LibTensor, b: &LibTensor) -> Result<(),
     check_supported(name, a)?;
     if a.tensor.dtype() != b.tensor.dtype() {
         return Err(
-            AdapterError::Mismatch(
+            Mismatch(
                 format!("{name}: dtype {:?} vs {:?}", a.tensor.dtype(), b.tensor.dtype()),
             ),
         );
     }
     if !a.tensor.device().same_device(b.tensor.device()) {
         return Err(
-            AdapterError::Mismatch(format!("{name}: operands live on different devices")),
+            Mismatch(format!("{name}: operands live on different devices")),
         );
     }
     Ok(())

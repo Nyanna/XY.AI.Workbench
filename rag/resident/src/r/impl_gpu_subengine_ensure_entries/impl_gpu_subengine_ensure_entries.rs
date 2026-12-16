@@ -1,3 +1,5 @@
+use crate::f::gpu_error::GpuError::IndexOp;
+use crate::f::gpu_error::GpuError::UnknownIndex;
 use crate::f::ensure_report::EnsureReport;
 use crate::a::entry_id::EntryId;
 use crate::c::entry_set::EntrySet;
@@ -31,7 +33,7 @@ impl GpuSubengine {
     ) -> Result<EnsureReport, GpuError> {
         let memory = self
             .index_memory(index)
-            .ok_or_else(|| GpuError::UnknownIndex(index.clone()))?;
+            .ok_or_else(|| UnknownIndex(index.clone()))?;
         let mut seen = HashSet::with_capacity(ids.len());
         let unique: Vec<EntryId> = ids
             .iter()
@@ -48,7 +50,7 @@ impl GpuSubengine {
                         .ensure(&EntrySet::from_ids(chunk.iter().map(|id| id.0)))
                         .map_err(IndexOpError::from)
                 })
-                .map_err(GpuError::IndexOp)?;
+                .map_err(IndexOp)?;
             merge(&mut report, part);
         }
         Ok(report)

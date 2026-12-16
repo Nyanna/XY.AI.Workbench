@@ -1,3 +1,4 @@
+use std::mem::size_of;
 use crate::a::adapter_error::AdapterError;
 use crate::a::batch_kernel::BatchKernel;
 use crate::a::compute_error::ComputeError;
@@ -48,7 +49,7 @@ impl GpuBatchCompute {
                 );
             }
             let bytes = out.to_host_bytes()?;
-            let size = std::mem::size_of::<f32>();
+            let size = size_of::<f32>();
             if bytes.len() % size != 0 || bytes.len() / size != rows * cols {
                 return Err(
                     backendBatch(

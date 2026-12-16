@@ -1,3 +1,6 @@
+use crate::a::update_kind::UpdateKind::Bind;
+use crate::c::warning::Warning::BindRejected;
+use crate::c::warning::Warning::UnmappedTarget;
 use crate::g::address_map::AddressMap;
 use crate::f::entry_address::EntryAddress;
 use crate::a::entry_id::EntryId;
@@ -11,7 +14,6 @@ use crate::a::slot_kernel::SlotKernel;
 use crate::b::slot_ref::SlotRef;
 use crate::a::stamp::Stamp;
 use crate::c::update::Update;
-use crate::a::update_kind::UpdateKind;
 use crate::d::update_queue::UpdateQueue;
 use crate::c::warning::Warning;
 use std::cmp::PartialEq;
@@ -28,10 +30,10 @@ impl UpdateQueue {
         let Update { entry, slot, stamp, .. } = *update;
         let Some(target) = map.get(slot.segment) else {
             warnings
-                .push(Warning::UnmappedTarget {
+                .push(UnmappedTarget {
                     entry,
                     slot,
-                    kind: UpdateKind::Bind,
+                    kind: Bind,
                 });
             return false;
         };
@@ -49,7 +51,7 @@ impl UpdateQueue {
         }
         if assignment.bind(slot.slot, entry).is_err() {
             warnings
-                .push(Warning::BindRejected {
+                .push(BindRejected {
                     entry,
                     slot,
                 });

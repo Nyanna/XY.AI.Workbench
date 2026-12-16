@@ -1,3 +1,5 @@
+use crate::a::normalization::Normalization::None;
+use crate::a::pooling::Pooling::PerToken;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::e::completion_event::CompletionEvent;
@@ -7,12 +9,10 @@ use crate::a::encoder_error::EncoderError;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::oneshot::tests::hidden_encoder::HIDDENEncoder;
 use crate::e::lane::Lane;
 use crate::b::layout_layout::LayoutLayout;
-use crate::a::normalization::Normalization;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::oneshot::tests::out::OUT;
 use crate::b::pool_norm::PoolNorm;
 use crate::a::pool_norm_error::PoolNormError;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::pool_norm_output::PoolNormOutput;
-use crate::a::pooling::Pooling;
 use crate::a::projection::Projection;
 use crate::a::projection_error::ProjectionError;
 use crate::d::tensor_ref::TensorRef;
@@ -41,8 +41,8 @@ fn projection_without_pooling_in_f16_and_offset() {
     let enc = Encoder::new(
         model.clone(),
         Some(proj.clone()),
-        Pooling::PerToken,
-        Normalization::None,
+        PerToken,
+        None,
         DTypeD::F16,
         )
         .unwrap();
@@ -68,7 +68,7 @@ fn projection_without_pooling_in_f16_and_offset() {
         .flatten()
         .collect();
     let mask8: Vec<u8> = mask.iter().map(|&m| m as u8).collect();
-    let pooled = PoolNorm::new(Pooling::PerToken, Normalization::None, OUT)
+    let pooled = PoolNorm::new(PerToken, None, OUT)
         .unwrap()
         .apply(&projected, &mask8, rows, seq)
         .unwrap();

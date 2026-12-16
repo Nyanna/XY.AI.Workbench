@@ -1,3 +1,5 @@
+use crate::a::update_kind::UpdateKind::Unbind;
+use crate::c::warning::Warning::UnmappedTarget;
 use crate::g::address_map::AddressMap;
 use crate::f::entry_address::EntryAddress;
 use crate::a::entry_id::EntryId;
@@ -10,7 +12,6 @@ use crate::c::slot_error::SlotError;
 use crate::a::slot_kernel::SlotKernel;
 use crate::b::slot_ref::SlotRef;
 use crate::c::update::Update;
-use crate::a::update_kind::UpdateKind;
 use crate::d::update_queue::UpdateQueue;
 use crate::c::warning::Warning;
 use std::cmp::PartialEq;
@@ -30,10 +31,10 @@ impl UpdateQueue {
         match map.get(slot.segment) {
             None => {
                 warnings
-                    .push(Warning::UnmappedTarget {
+                    .push(UnmappedTarget {
                         entry,
                         slot,
-                        kind: UpdateKind::Unbind,
+                        kind: Unbind,
                     })
             }
             Some(segment) => {

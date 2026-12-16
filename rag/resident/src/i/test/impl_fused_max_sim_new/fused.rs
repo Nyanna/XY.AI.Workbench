@@ -1,7 +1,7 @@
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::g::batch_interface::BatchInterface;
 use crate::e::batch_spec::BatchSpec;
 use crate::a::d_type_d::DTypeD;
-use crate::a::device_handle::DeviceHandle;
 use crate::i::impl_fused_max_sim_new::tests::exec::Exec;
 use crate::c::fused_io::FusedIo;
 use crate::h::fused_max_sim::FusedMaxSim;
@@ -31,7 +31,7 @@ pub(crate) fn fused(
     );
     let io: Arc<dyn FusedIo> = io.clone();
     (
-        FusedMaxSim::new(DeviceHandle::Gpu(0), DTypeD::F32, iface, io, params).unwrap(),
+        FusedMaxSim::new(Gpu(0), DTypeD::F32, iface, io, params).unwrap(),
         specs,
     )
 }

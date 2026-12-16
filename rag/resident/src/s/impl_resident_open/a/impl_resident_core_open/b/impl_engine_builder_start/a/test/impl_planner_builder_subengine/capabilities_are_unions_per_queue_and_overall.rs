@@ -1,3 +1,6 @@
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 use crate::b::batch_info::BatchInfo;
 use crate::c::capability_set::CapabilitySet;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::chain_builder::ChainBuilder;
@@ -8,7 +11,6 @@ use crate::h::op_meta::OpMeta;
 use crate::h::planned_operation::PlannedOperation;
 use crate::k::planner::Planner;
 use crate::a::queue_kind::QueueKind;
-use crate::a::resource_kind::ResourceKind;
 use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::g::task_spec::TaskSpec;
@@ -22,20 +24,20 @@ use std::sync::Arc;
 fn capabilities_are_unions_per_queue_and_overall() {
     let log = new_logPlanner();
     let cpu = Arc::new(
-        MockEngine::new("cpu", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log)
-            .with_caps(QueueKind::Cpu, CapabilitySet::new().with("operands", "fp32")),
+        MockEngine::new("cpu", Cpu, &[Tokenizer], &log)
+            .with_caps(Cpu, CapabilitySet::new().with("operands", "fp32")),
     );
     let gpu_a = Arc::new(
-        MockEngine::new("gpu_a", QueueKind::Gpu, &[], &log)
-            .with_caps(QueueKind::Gpu, CapabilitySet::new().with("operands", "fp16")),
+        MockEngine::new("gpu_a", Gpu, &[], &log)
+            .with_caps(Gpu, CapabilitySet::new().with("operands", "fp16")),
     );
     let gpu_b = Arc::new(
-        MockEngine::new("gpu_b", QueueKind::Gpu, &[], &log)
-            .with_caps(QueueKind::Gpu, CapabilitySet::new().with("fusion", "on")),
+        MockEngine::new("gpu_b", Gpu, &[], &log)
+            .with_caps(Gpu, CapabilitySet::new().with("fusion", "on")),
     );
     let values = ChainBuilder::new(None);
     let planner = startedPlanner(&[cpu, gpu_a, gpu_b], &values);
-    let gpu_caps = planner.queue_capabilities(QueueKind::Gpu);
+    let gpu_caps = planner.queue_capabilities(Gpu);
     assert!(gpu_caps.contains(& "operands".into(), & "fp16".into()));
     assert!(gpu_caps.contains(& "fusion".into(), & "on".into()));
     assert!(! gpu_caps.contains(& "operands".into(), & "fp32".into()));

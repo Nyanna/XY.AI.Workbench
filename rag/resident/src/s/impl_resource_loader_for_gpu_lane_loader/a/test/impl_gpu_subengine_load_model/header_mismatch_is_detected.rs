@@ -1,9 +1,10 @@
+use crate::a::resident_error::ResidentError::Index;
+use std::fs::remove_dir_all;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::g::index_store::IndexStore;
 use crate::c::model_descriptor::ModelDescriptor;
-use crate::a::resident_error::ResidentError;
 use crate::a::save_outcome::SaveOutcome;
 use crate::a::stamp::Stamp;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_descriptor::e5_descriptor;
@@ -13,7 +14,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::scratch_dir_scratch_dir::scratch_dirScratchDir;
 use std::clone::Clone;
 use std::convert::Into;
-use std::fs;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 
@@ -35,7 +35,7 @@ fn header_mismatch_is_detected() {
     query.query_prefix = "question: ".into();
     for other in [passage, query] {
         match IndexStore::open(&dir, "docs", &other) {
-            Err(ResidentError::Index(message)) => {
+            Err(Index(message)) => {
                 assert!(message.contains("docs"), "{message}")
             }
             Err(e) => panic!("unexpected error {e:?}"),
@@ -43,5 +43,5 @@ fn header_mismatch_is_detected() {
         }
     }
     assert!(IndexStore::open(& dir, "docs", & descriptor).is_ok());
-    fs::remove_dir_all(&dir).unwrap();
+    remove_dir_all(&dir).unwrap();
 }

@@ -1,3 +1,4 @@
+use crate::b::engine_error::EngineError::ShutDown;
 use crate::a::abort_step::AbortStep;
 use crate::a::closed_gate::ClosedGate;
 use crate::o::engine::Engine;
@@ -36,7 +37,7 @@ where
     ) -> Result<Task<D, T, E>, EngineError> {
         let _open = self.gate.gate.read().unwrap_or_else(PoisonError::into_inner);
         if self.gate.is_closed() {
-            return Err(EngineError::ShutDown);
+            return Err(ShutDown);
         }
         let task = self.processor.submit(data, params, first_kind);
         self.notifier.notify();

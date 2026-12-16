@@ -1,3 +1,4 @@
+use crate::a::residency_error_index::ResidencyErrorIndex::NotAttached;
 use crate::d::index::Index;
 use crate::g::index_residency::IndexResidency;
 use crate::f::inner_index::InnerIndex;
@@ -12,5 +13,5 @@ impl IndexResidency {
 }
 
 pub(crate) fn not_attached() -> ResidencyErrorIndex {
-    ResidencyErrorIndex::NotAttached
+    NotAttached
 }

@@ -1,8 +1,8 @@
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::d::capability_config::CapabilityConfig;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::detect_error::DetectError;
 use crate::d::detected_capabilities::DetectedCapabilities;
-use crate::a::device_handle::DeviceHandle;
 use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::fake_probe::FakeProbe;
 use crate::a::name::Name;
 use crate::c::batch_size_capability::batch_sizeCapability;
@@ -24,7 +24,7 @@ fn empty_numeric_axes_are_not_created() {
         max_seq_len: Some(64),
         kernels: None,
     };
-    let det = detect_capabilities(DeviceHandle::Gpu(0), Some(&probe), &cfg).unwrap();
+    let det = detect_capabilities(Gpu(0), Some(&probe), &cfg).unwrap();
     assert!(det.capabilities.values(& crate::c::batch_size_capability::batch_sizeCapability()).is_none());
     assert!(det.capabilities.values(& crate::c::tile_size::tile_size()).is_none());
     assert!(has(& det.capabilities, crate::c::scoring_fn::scoring(), crate::c::fp32_fn::fp32()));

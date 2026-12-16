@@ -1,7 +1,7 @@
+use crate::a::slot_state::SlotState::InFlight;
 use crate::d::event::Event;
 use crate::f::inner_staging::InnerStaging;
 use crate::e::slot_staging::SlotStaging;
-use crate::a::slot_state::SlotState;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
@@ -12,7 +12,7 @@ impl InnerStaging {
         self.slots
             .iter()
             .enumerate()
-            .filter(|(_, s)| s.state == SlotState::InFlight)
+            .filter(|(_, s)| s.state == InFlight)
             .min_by_key(|(_, s)| s.seq)
             .and_then(|(i, s)| s.event.clone().map(|e| (i, s.seq, e)))
     }

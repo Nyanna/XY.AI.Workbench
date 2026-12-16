@@ -1,3 +1,4 @@
+use crate::e::device_transfer_error::DeviceTransferError::Sink;
 use crate::i::device_transfer::DeviceTransfer;
 use crate::e::device_transfer_error::DeviceTransferError;
 use crate::c::loaded_segment_device_transfer::LoadedSegmentDeviceTransfer;
@@ -13,7 +14,7 @@ impl DeviceTransfer {
             .accept(segment)
             .map_err(|e| {
                 self.free_region(&region);
-                DeviceTransferError::Sink(e)
+                Sink(e)
             })
     }
 }

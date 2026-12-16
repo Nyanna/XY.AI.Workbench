@@ -1,8 +1,10 @@
+use crate::a::device_handle::DeviceHandle::Gpu;
+use std::thread::sleep;
+use std::thread::spawn;
 use crate::b::code_image::CodeImage;
 use crate::b::compile_request::CompileRequest;
 use crate::a::compiler_error::CompilerError;
 use crate::a::compute_capability::ComputeCapability;
-use crate::a::device_handle::DeviceHandle;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_kernel::FixtureKernel;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::d::kernel_enum::Kernel;
@@ -33,10 +35,10 @@ use std::vec::Vec;
 #[test]
 fn concurrent_requests_single_flight() {
     let f = fixture_withKernel(
-        DeviceHandle::Gpu(0),
+        Gpu(0),
         Some(ComputeCapability::new(7, 5)),
         Box::new(|r| {
-            std::thread::sleep(Duration::from_millis(100));
+            sleep(Duration::from_millis(100));
             ok_image(r)
         }),
         Box::new(|_, _| Ok(())),
@@ -45,7 +47,7 @@ fn concurrent_requests_single_flight() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let reg = f.reg.clone();
-            std::thread::spawn(move || gpuKernel(reg.get(&keyKernel("scale")).unwrap()))
+            spawn(move || gpuKernel(reg.get(&keyKernel("scale")).unwrap()))
         })
         .collect();
     let results: Vec<_> = handles.into_iter().map(|h| h.join().unwrap()).collect();

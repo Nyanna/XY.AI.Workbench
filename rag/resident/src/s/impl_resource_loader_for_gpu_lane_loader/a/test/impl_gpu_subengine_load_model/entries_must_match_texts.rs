@@ -1,6 +1,6 @@
+use crate::b::resident_task_error::ResidentTaskError::Contract;
 use crate::b::index_write_request::IndexWriteRequest;
 use crate::c::resident_task::ResidentTask;
-use crate::b::resident_task_error::ResidentTaskError;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::embed_task::embed_task;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::write_request::write_request;
 use std::option::Option::None;
@@ -15,7 +15,7 @@ fn entries_must_match_texts() {
         let error = embed_task(&["a", "b"], Some(write_request(entries)))
             .validate()
             .unwrap_err();
-        let ResidentTaskError::Contract(text) = error else {
+        let Contract(text) = error else {
             panic!("length mismatch must be a contract error");
         };
         assert!(text.contains(&format!("{entries} entries")), "{text}");

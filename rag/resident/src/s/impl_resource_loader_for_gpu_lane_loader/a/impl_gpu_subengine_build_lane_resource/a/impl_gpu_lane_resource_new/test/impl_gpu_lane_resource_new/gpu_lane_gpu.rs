@@ -1,7 +1,7 @@
-use crate::a::device_handle::DeviceHandle;
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::lane_kind::LaneKind::Query;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
-use crate::a::lane_kind::LaneKind;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::mock_stream_lane::MockStreamLane;
 use std::boxed::Box;
 use std::clone::Clone;
@@ -15,7 +15,7 @@ pub(crate) fn gpu_laneGpu(done: &Arc<AtomicBool>, fail: &Arc<AtomicBool>) -> Lan
         fail: fail.clone(),
     };
     Lane::new(
-        LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
+        LaneConfig::preset(Query, Gpu(0)),
         Some(Box::new(stream)),
     )
 }

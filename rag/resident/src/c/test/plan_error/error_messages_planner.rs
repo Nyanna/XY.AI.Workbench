@@ -1,5 +1,5 @@
+use crate::b::expand_error_expander::ExpandErrorExpander::UnknownModel;
 use crate::b::claim_error_task::ClaimErrorTask;
-use crate::b::expand_error_expander::ExpandErrorExpander;
 use crate::a::operation_kind::OperationKind;
 use crate::c::plan_error::PlanError;
 use crate::a::resource_kind::ResourceKind;
@@ -26,7 +26,7 @@ fn error_messagesPlanner() {
         PlanError::TaskNotClaimable(ClaimErrorTask::Cancelled).to_string(),
         "Task nicht beanspruchbar: Cancelled"
     );
-    let inner = ExpandErrorExpander::UnknownModel {
+    let inner = UnknownModel {
         model: "m".to_string(),
     };
     assert_eq!(PlanError::Expand(inner.clone()).to_string(), inner.to_string());

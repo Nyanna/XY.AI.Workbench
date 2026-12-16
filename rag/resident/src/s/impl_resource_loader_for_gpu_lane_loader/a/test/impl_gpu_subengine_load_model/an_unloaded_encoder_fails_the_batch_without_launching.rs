@@ -1,3 +1,4 @@
+use crate::b::resident_task_error::ResidentTaskError::Op;
 use crate::f::batch_runner::BatchRunner;
 use crate::e::cuda_backend::CudaBackend;
 use crate::a::device_kind::DeviceKind;
@@ -17,7 +18,6 @@ use crate::a::operation_kind::OperationKind;
 use crate::e::pending_encode::PendingEncode;
 use crate::d::ram_data::RamData;
 use crate::c::resident_task::ResidentTask;
-use crate::b::resident_task_error::ResidentTaskError;
 use crate::f::step_output::StepOutput;
 use crate::f::task::Task;
 use crate::a::task_id::TaskId;
@@ -41,7 +41,7 @@ fn an_unloaded_encoder_fails_the_batch_without_launching() {
     let mut batch = exec_batch(steps, Some(pad));
     let (_backend, mut lane) = gpu_laneGpuLane();
     assert_eq!(runner.run(&mut lane, &mut batch), Launch::Finished);
-    let Err(ResidentTaskError::Op { kind, device, reason }) = task_output(&tasks[0]) else {
+    let Err(Op { kind, device, reason }) = task_output(&tasks[0]) else {
         panic!("the batch must fail");
     };
     assert_eq!((kind, device), (OperationKind::Embedding, DeviceKind::Gpu));

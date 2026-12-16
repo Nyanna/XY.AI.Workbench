@@ -1,3 +1,4 @@
+use arrow::datatypes::DataType::FixedSizeList;
 use crate::a::col_change_stamp::COL_CHANGE_STAMP;
 use crate::a::col_char_end::COL_CHAR_END;
 use crate::a::col_char_start::COL_CHAR_START;
@@ -24,7 +25,7 @@ fn column_schema_layout() {
     assert_eq!(s.field(0).data_type(), & DataType::UInt64);
     assert_eq!(s.field(1).data_type(), & DataType::UInt64);
     match s.field(2).data_type() {
-        DataType::FixedSizeList(item, n) => {
+        FixedSizeList(item, n) => {
             assert_eq!(* n, 384);
             assert_eq!(item.name(), "item");
             assert_eq!(item.data_type(), & DataType::Float16);

@@ -1,4 +1,4 @@
-use crate::a::device_handle::DeviceHandle;
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::b::driver_loader_driver::DriverLoaderDriver;
 use crate::i::gpu_shared::GpuShared;
 use crate::g::kernel_register::KernelRegister;
@@ -25,7 +25,7 @@ pub(crate) fn gpu_shared_for(ordinal: u32, work_dir: &Path) -> Result<GpuShared,
         .map_err(|e| format!("gpu:{ordinal}: module loader: {e}"))?;
     Ok(GpuShared {
         kernels: Arc::new(KernelRegister::new(
-            DeviceHandle::Gpu(ordinal),
+            Gpu(ordinal),
             Arc::new(compiler),
             Arc::new(loader),
             library_kernel_source(),

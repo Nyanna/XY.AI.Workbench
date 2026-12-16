@@ -1,5 +1,6 @@
+use crate::f::step_output::StepOutput::Device;
+use crate::g::chain_input::ChainInput::Data;
 use crate::f::batch_runner::BatchRunner;
-use crate::g::chain_input::ChainInput;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::e::cuda_backend::CudaBackend;
 use crate::e::device_result::DeviceResult;
@@ -16,7 +17,6 @@ use crate::a::launch::Launch;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::g::resident_task_handle::ResidentTaskHandle;
-use crate::f::step_output::StepOutput;
 use crate::f::task::Task;
 use crate::a::task_error::TaskError;
 use crate::a::task_id::TaskId;
@@ -39,7 +39,7 @@ impl IndexRigIndexRig {
             .write_step(
                 id,
                 entries,
-                ChainInput::Data(StepOutput::Device(input.clone())),
+                Data(Device(input.clone())),
             );
         let (_backend, mut lane) = gpu_laneGpuLane();
         let mut batch = exec_batch(vec![step], None);

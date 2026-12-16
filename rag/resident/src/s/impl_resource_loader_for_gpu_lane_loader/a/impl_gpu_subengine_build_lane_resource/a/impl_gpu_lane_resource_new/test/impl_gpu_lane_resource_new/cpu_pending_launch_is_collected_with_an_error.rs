@@ -1,9 +1,9 @@
+use crate::a::launch::Launch::Pending;
 use crate::c::claim_queue::ClaimQueue;
 use crate::h::cpu_lane_resource::CpuLaneResource;
 use crate::b::event_error::EventError;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::fx_cpu::FxCpu;
 use crate::g::lane_pool::LanePool;
-use crate::a::launch::Launch;
 use crate::d::lease_resource::LeaseResource;
 use crate::d::queue::Queue;
 use crate::e::resource_exec::ResourceExec;
@@ -23,7 +23,7 @@ use std::sync::atomic::Ordering;
 
 #[test]
 fn cpu_pending_launch_is_collected_with_an_error() {
-    let runner = Arc::new(TestRunner::new(Launch::Pending));
+    let runner = Arc::new(TestRunner::new(Pending));
     let fx = build_cpu(runner.clone(), Arc::new(AtomicUsize::new(0)));
     entryLane(&fx.own, 1, None, &[]);
     let claim = fx.own.take().unwrap();

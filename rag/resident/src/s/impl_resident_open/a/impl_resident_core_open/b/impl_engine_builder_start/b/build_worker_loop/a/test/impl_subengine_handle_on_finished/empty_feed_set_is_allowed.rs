@@ -1,4 +1,4 @@
-use crate::a::device_kind::DeviceKind;
+use crate::a::device_kind::DeviceKind::Cpu;
 use crate::i::feed_factory::FeedFactory;
 use crate::f::finished_lane::FinishedLane;
 use crate::g::finished_router::FinishedRouter;
@@ -13,6 +13,6 @@ use std::vec::Vec;
 fn empty_feed_set_is_allowed() {
     let feeds: FeedFactory = Arc::new(Vec::new);
     let router: FinishedRouter = Arc::new(Err);
-    let handle = SubengineHandle::new(stub("s"), DeviceKind::Cpu, feeds, router);
+    let handle = SubengineHandle::new(stub("s"), Cpu, feeds, router);
     assert!(handle.feeds_for_worker().is_empty());
 }

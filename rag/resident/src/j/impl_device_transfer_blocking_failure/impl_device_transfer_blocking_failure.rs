@@ -1,3 +1,5 @@
+use crate::a::blocking_error::BlockingError::Cancelled;
+use crate::a::blocking_error::BlockingError::Panicked;
 use crate::a::blocking_error::BlockingError;
 use crate::a::device_handle::DeviceHandle;
 use crate::i::device_transfer::DeviceTransfer;
@@ -10,8 +12,8 @@ use std::string::ToString;
 impl DeviceTransfer {
     pub(crate) fn blocking_failure(&self, error: BlockingError) -> DeviceTransferError {
         let cause = match error {
-            BlockingError::Cancelled => "cancelled",
-            BlockingError::Panicked => "panicked",
+            Cancelled => "cancelled",
+            Panicked => "panicked",
         };
         h2d(EventError {
             device: self.backend.device(),

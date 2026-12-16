@@ -10,12 +10,12 @@ use crate::c::thread_count::thread_count;
 #[test]
 fn reduce_keeps_unknown_axes_and_removes_unsupported_values() {
     let caps = CapabilitySet::new()
-        .with(crate::c::scoring_fn::scoring(), crate::c::fp32_fn::fp32())
-        .with(crate::c::scoring_fn::scoring(), crate::c::int8::int8())
-        .with(crate::c::thread_count::thread_count(), Name::from_number(4));
-    let kernels = CapabilitySet::new().with(crate::c::scoring_fn::scoring(), crate::c::fp32_fn::fp32());
+        .with(scoring(), fp32())
+        .with(scoring(), int8())
+        .with(thread_count(), Name::from_number(4));
+    let kernels = CapabilitySet::new().with(scoring(), fp32());
     let out = reduce_to_kernels(caps, &kernels, "cpu");
-    assert!(has(& out, crate::c::scoring_fn::scoring(), crate::c::fp32_fn::fp32()));
-    assert!(! has(& out, crate::c::scoring_fn::scoring(), crate::c::int8::int8()));
-    assert!(has(& out, crate::c::thread_count::thread_count(), Name::from_number(4)));
+    assert!(has(& out, scoring(), fp32()));
+    assert!(! has(& out, scoring(), int8()));
+    assert!(has(& out, thread_count(), Name::from_number(4)));
 }

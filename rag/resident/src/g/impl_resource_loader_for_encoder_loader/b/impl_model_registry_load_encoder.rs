@@ -1,3 +1,6 @@
+use crate::g::impl_resource_loader_for_encoder_loader::a::registry_error::RegistryError::Config;
+use crate::g::impl_resource_loader_for_encoder_loader::a::registry_error::RegistryError::Load;
+use crate::g::impl_resource_loader_for_encoder_loader::a::registry_error::RegistryError::UnsupportedArchitecture;
 use crate::c::encoder::Encoder;
 use crate::d::encoder_factory::EncoderFactory;
 use crate::d::loaded_encoder::LoadedEncoder;
@@ -17,16 +20,16 @@ impl ModelRegistry {
         descriptor: &ModelDescriptor,
         class: DeviceClass,
     ) -> Result<LoadedEncoder, RegistryError> {
-        descriptor.validate().map_err(RegistryError::Config)?;
+        descriptor.validate().map_err(Config)?;
         let factory = self
             .factories
             .get(&descriptor.architecture)
-            .ok_or_else(|| RegistryError::UnsupportedArchitecture(
+            .ok_or_else(|| UnsupportedArchitecture(
                 descriptor.architecture.clone(),
             ))?;
         let encoder = factory
             .build(descriptor, class)
-            .map_err(|reason| RegistryError::Load {
+            .map_err(|reason| Load {
                 architecture: descriptor.architecture.clone(),
                 reason,
             })?;

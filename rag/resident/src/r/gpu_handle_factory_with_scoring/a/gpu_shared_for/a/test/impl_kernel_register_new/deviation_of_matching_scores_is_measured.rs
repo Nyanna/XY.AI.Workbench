@@ -1,5 +1,5 @@
+use crate::c::deviation_outcome::DeviationOutcome::Measured;
 use crate::c::combination::Combination;
-use crate::c::deviation_outcome::DeviationOutcome;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::fx_gpu::FxGpu;
 use crate::i::gpu_measurer::GpuMeasurer;
 use crate::f::measure::Measure;
@@ -14,7 +14,7 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel
 fn deviation_of_matching_scores_is_measured() {
     let fx = fixtureGpuMeasurer();
     match fx.gpu.deviation(&comboGpu("3")).unwrap() {
-        DeviationOutcome::Measured { deviation, validity } => {
+        Measured { deviation, validity } => {
             assert_eq!(deviation, 0.0);
             assert_eq!(validity.kind, ValidityKind::Valid);
         }

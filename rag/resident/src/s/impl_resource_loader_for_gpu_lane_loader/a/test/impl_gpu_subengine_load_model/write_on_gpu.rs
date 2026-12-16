@@ -1,3 +1,8 @@
+use crate::a::pooling::Pooling::Mean;
+use cudarc::driver::result::free_sync;
+use cudarc::driver::result::malloc_sync;
+use cudarc::driver::result::memcpy_dtoh_sync;
+use cudarc::driver::result::memset_d8_sync;
 use crate::a::addr::Addr;
 use crate::a::centroid_id::CentroidId;
 use crate::e::cuda_backend::CudaBackend;
@@ -16,7 +21,6 @@ use crate::a::lib_tensor::LibTensor;
 use crate::a::normalization::Normalization;
 use crate::d::output_error::OutputError;
 use crate::b::pool_norm::PoolNorm;
-use crate::a::pooling::Pooling;
 use crate::c::reservation::Reservation;
 use crate::a::slot_kernel::SlotKernel;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::gpu_lane_gpu_lane::gpu_laneGpuLane;
@@ -27,7 +31,6 @@ use crate::q::impl_batch_runner_for_gpu_index_write_runner::a::write_embeddings_
 use candle_core::Device;
 use candle_core::Tensor;
 use cudarc::driver::CudaContext;
-use cudarc::driver::result as drv;
 use cudarc::driver::result;
 use std::option::Option::None;
 use std::vec::Vec;
@@ -45,8 +48,8 @@ pub(crate) fn write_on_gpu(rows: &[f32], dim: usize, normalization: Normalizatio
     let bytes = n * dim * out.size_in_bytes();
     let ctx = CudaContext::new(0).unwrap();
     ctx.bind_to_thread().unwrap();
-    let dst = unsafe { drv::malloc_sync(bytes) }.unwrap();
-    unsafe { drv::memset_d8_sync(dst, 0, bytes) }.unwrap();
+    let dst = unsafe { malloc_sync(bytes) }.unwrap();
+    unsafe { memset_d8_sync(dst, 0, bytes) }.unwrap();
     let slot = Reservation {
         slot: SlotKernel(0),
         entry: EntryRef { entry: EntryId(1), section: 0 },
@@ -56,7 +59,7 @@ pub(crate) fn write_on_gpu(rows: &[f32], dim: usize, normalization: Normalizatio
         target: 0..bytes as u64,
         writer_id: 0,
     };
-    let norm = PoolNorm { pooling: Pooling::Mean, normalization, dim };
+    let norm = PoolNorm { pooling: Mean, normalization, dim };
     let written = order_after_candle(&device, &lane)
         .map_err(|e| format!("ordering: {e}"))
         .and_then(|()| {
@@ -66,8 +69,8 @@ pub(crate) fn write_on_gpu(rows: &[f32], dim: usize, normalization: Normalizatio
         .and_then(|ticket| ticket.wait().map_err(|e| format!("event: {e:?}")));
     ctx.bind_to_thread().unwrap();
     let mut got = vec![0u8; bytes];
-    let copied = unsafe { drv::memcpy_dtoh_sync(&mut got, dst) };
-    let _ = unsafe { drv::free_sync(dst) };
+    let copied = unsafe { memcpy_dtoh_sync(&mut got, dst) };
+    let _ = unsafe { free_sync(dst) };
     written.unwrap();
     copied.unwrap();
     got

@@ -1,3 +1,4 @@
+use crate::a::arena_kind::ArenaKind::Weights;
 use crate::a::arena_kind::ArenaKind;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::h::gpu_backend_gpu::GpuBackendGpu;
@@ -11,17 +12,17 @@ use std::result::Result::Err;
 #[test]
 fn allocation_rounds_and_validates() {
     let Some(b) = backendGpu() else { return };
-    let r = b.allocate(ArenaKind::Weights, 100, 16).unwrap();
+    let r = b.allocate(Weights, 100, 16).unwrap();
     assert_eq!(r.len(), 256);
     assert_eq!(r.offset() % 256, 0);
     for (size, align) in [(0, 1), (8, 0), (8, 3), (8, 512), (u64::MAX, 1)] {
         assert_eq!(
-            b.allocate(ArenaKind::Weights, size, align),
+            b.allocate(Weights, size, align),
             Err(BackendErrorMemory::AllocationFailed)
         );
     }
     assert!(
-        matches!(b.allocate(ArenaKind::Weights, 16 * TEST_MIBGpu, 1),
+        matches!(b.allocate(Weights, 16 * TEST_MIBGpu, 1),
         Err(BackendErrorMemory::OutOfMemory { .. }))
     );
     assert!(

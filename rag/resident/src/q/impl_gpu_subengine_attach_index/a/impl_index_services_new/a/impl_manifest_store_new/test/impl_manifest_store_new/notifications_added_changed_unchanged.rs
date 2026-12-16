@@ -1,3 +1,4 @@
+use std::iter::from_fn;
 use crate::b::change_event::ChangeEvent;
 use crate::a::change_kind::ChangeKind;
 use crate::a::generation::Generation;
@@ -17,14 +18,14 @@ fn notifications_added_changed_unchanged() {
     let s = storeManifest();
     let sub = s.subscribe();
     publish_specs(&s, vec![specManifest(1, 0, 10, 0), specManifest(2, 10, 10, 0)]);
-    let ev: Vec<ChangeEvent> = std::iter::from_fn(|| sub.try_recv()).collect();
+    let ev: Vec<ChangeEvent> = from_fn(|| sub.try_recv()).collect();
     assert_eq!(ev.len(), 2);
     assert_eq!(ev[0].kind, ChangeKind::Added);
     assert_eq!(ev[0].segment_id, SegmentId(1));
     assert_eq!(ev[1].segment_id, SegmentId(2));
     assert!(ev.iter().all(| e | e.manifest_generation == 1));
     publish_specs(&s, vec![specManifest(1, 0, 10, 0), specManifest(2, 10, 10, 3), specManifest(3, 20, 10, 0)]);
-    let ev: Vec<ChangeEvent> = std::iter::from_fn(|| sub.try_recv()).collect();
+    let ev: Vec<ChangeEvent> = from_fn(|| sub.try_recv()).collect();
     assert_eq!(
         ev, vec![ChangeEvent { kind : ChangeKind::Changed, segment_id : SegmentId(2),
         segment_generation : Generation(3), manifest_generation : 2, }, ChangeEvent {

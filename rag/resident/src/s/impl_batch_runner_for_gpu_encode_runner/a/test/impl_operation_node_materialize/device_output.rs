@@ -1,5 +1,6 @@
+use crate::a::arena_kind::ArenaKind::Workspace;
+use crate::f::step_output::StepOutput::Device;
 use crate::c::access_region::AccessRegion;
-use crate::a::arena_kind::ArenaKind;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::bytes_bytes::BytesBytes;
 use crate::a::d_type_d::DTypeD;
 use crate::e::device_result::DeviceResult;
@@ -15,7 +16,7 @@ use std::sync::Mutex;
 
 pub(crate) fn device_output() -> StepOutput {
     let region = AccessRegion::new(Arc::new(BytesBytes(Mutex::new(vec![0; 16]))));
-    let handle = RegionHandle::new(ArenaKind::Workspace, 0, 16, Generation(1)).unwrap();
+    let handle = RegionHandle::new(Workspace, 0, 16, Generation(1)).unwrap();
     let tensor = TensorRef::new(region, LayoutLayout::contiguous(&[4], DTypeD::F32)).unwrap();
-    StepOutput::Device(DeviceResult::new(handle, tensor))
+    Device(DeviceResult::new(handle, tensor))
 }

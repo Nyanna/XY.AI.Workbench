@@ -1,3 +1,9 @@
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::a::lane_kind::LaneKind::CopyD2H;
+use crate::a::lane_kind::LaneKind::CopyH2D;
+use crate::a::lane_kind::LaneKind::Insert;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::a::lane_kind::LaneKind::Update;
 use crate::c::access_region::AccessRegion;
 use crate::a::addr::Addr;
 use crate::b::arena_capacities::ArenaCapacities;
@@ -12,7 +18,6 @@ use crate::e::gpu_config::GpuConfig;
 use crate::p::gpu_subengine::GpuSubengine;
 use crate::e::lane::Lane;
 use crate::c::lane_error::LaneError;
-use crate::a::lane_kind::LaneKind;
 use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
 use crate::f::subengine::Subengine;
@@ -25,7 +30,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 #[test]
 fn activation_reserves_real_arenas_and_creates_five_real_lanes() {
     let (backend, sub) = real_subengine();
-    let probe = RegionHandle::new(ArenaKind::IndexSegments, 0, 16, Generation::INITIAL)
+    let probe = RegionHandle::new(IndexSegments, 0, 16, Generation::INITIAL)
         .unwrap();
     assert!(backend.device_base(0, & probe).is_none());
     sub.activate().unwrap();
@@ -38,11 +43,11 @@ fn activation_reserves_real_arenas_and_creates_five_real_lanes() {
     }
     assert_ne!(backend.device_base(0, & probe).unwrap().0, 0);
     for kind in [
-        LaneKind::Query,
-        LaneKind::Insert,
-        LaneKind::Update,
-        LaneKind::CopyH2D,
-        LaneKind::CopyD2H,
+        Query,
+        Insert,
+        Update,
+        CopyH2D,
+        CopyD2H,
     ] {
         let event = sub
             .core()

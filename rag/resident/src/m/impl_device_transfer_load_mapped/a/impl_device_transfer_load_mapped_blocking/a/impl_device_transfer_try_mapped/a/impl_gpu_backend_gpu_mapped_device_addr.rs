@@ -1,4 +1,4 @@
-use crate::a::arena_kind::ArenaKind;
+use crate::a::arena_kind::ArenaKind::MappedHost;
 use crate::a::block::Block;
 use crate::h::gpu_backend_gpu::GpuBackendGpu;
 use crate::a::read_gpu::readGpu;
@@ -8,6 +8,6 @@ use std::option::Option;
 impl GpuBackendGpu {
     /// Device address of the start of the mapped host block.
     pub(crate) fn mapped_device_addr(&self) -> Option<u64> {
-        readGpu(&self.blocks[slot_of(ArenaKind::MappedHost)]).as_ref().map(|b| b.dev)
+        readGpu(&self.blocks[slot_of(MappedHost)]).as_ref().map(|b| b.dev)
     }
 }

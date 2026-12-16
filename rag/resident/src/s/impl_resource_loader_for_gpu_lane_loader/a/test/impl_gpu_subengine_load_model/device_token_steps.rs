@@ -1,4 +1,7 @@
-use crate::g::chain_input::ChainInput;
+use crate::a::operation_kind::OperationKind::Embedding;
+use crate::d::ram_data::RamData::TokenSequences;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::j::cpu_subengine::CpuSubengine;
@@ -8,13 +11,10 @@ use crate::e::lane::Lane;
 use crate::d::lease_resource::LeaseResource;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::a::model_id::ModelId;
-use crate::a::operation_kind::OperationKind;
-use crate::d::ram_data::RamData;
 use crate::m::resident_step::ResidentStep;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::g::resident_task_handle::ResidentTaskHandle;
-use crate::f::step_output::StepOutput;
 use crate::f::task::Task;
 use crate::a::task_id::TaskId;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::device_step::device_step;
@@ -47,10 +47,10 @@ pub(crate) fn device_token_steps(
     for (i, texts) in tasks.iter().enumerate() {
         let owned: Vec<String> = texts.iter().map(|t| t.to_string()).collect();
         let tokens = tokenize_texts(&ctx, &model, &owned, "", None).unwrap();
-        let input = ChainInput::Data(StepOutput::Ram(RamData::TokenSequences(tokens)));
+        let input = Data(Ram(TokenSequences(tokens)));
         let data = embed_task(texts, None);
         let id = TaskId(i as u64 + 1);
-        let (step, task) = device_step(&data, id, OperationKind::Embedding, input, materialize);
+        let (step, task) = device_step(&data, id, Embedding, input, materialize);
         steps.push(step);
         handles.push(task);
     }

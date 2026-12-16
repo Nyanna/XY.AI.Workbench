@@ -1,3 +1,5 @@
+use crate::a::scoring::Scoring::DotProduct;
+use crate::a::scoring::Scoring::NegEuclidean;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
 use crate::b::ring_entry::RingEntry;
@@ -24,8 +26,8 @@ pub(crate) fn scored_hits(
         .map(|(i, (item, dot))| {
             let document_norm = document_norms.get(i).copied().unwrap_or(0.0);
             let score = match scoring {
-                Scoring::DotProduct => *dot,
-                Scoring::NegEuclidean => {
+                DotProduct => *dot,
+                NegEuclidean => {
                     -(query_norm - 2.0 * dot + document_norm).max(0.0).sqrt()
                 }
                 _ => {

@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::f::access_sink::AccessSink;
 use crate::d::event::Event;
 use crate::b::region_handle::RegionHandle;
@@ -14,7 +15,6 @@ use std::option::Option::None;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn access_sink_without_event_only_runs_flush() {
@@ -24,11 +24,11 @@ fn access_sink_without_event_only_runs_flush() {
     let sink = access_sink(
         &store,
         Box::new(move || {
-            flag.store(true, Ordering::SeqCst);
+            flag.store(true, SeqCst);
             Ok(None)
         }),
     );
     sink.write_visible(&segTable(0), &[7; 4]).unwrap();
-    assert!(flushed.load(Ordering::SeqCst));
+    assert!(flushed.load(SeqCst));
     assert_eq!(& lock(& store.data) [..4], & [7; 4]);
 }

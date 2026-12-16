@@ -1,4 +1,5 @@
-use crate::a::arena_kind::ArenaKind;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::a::arena_kind::ArenaKind::Weights;
 use crate::a::generation::Generation;
 use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
@@ -14,7 +15,7 @@ fn encode_layout_and_roundtrip() {
     table
         .add(
             RegionHandle::new(
-                    ArenaKind::IndexSegments,
+                    IndexSegments,
                     0x1122_3344_5566_7788,
                     4096,
                     Generation(9),
@@ -23,7 +24,7 @@ fn encode_layout_and_roundtrip() {
         );
     table
         .add(
-            RegionHandle::new(ArenaKind::Weights, 8, 16, Generation(u64::from(u32::MAX)))
+            RegionHandle::new(Weights, 8, 16, Generation(u64::from(u32::MAX)))
                 .unwrap(),
         );
     table.add(segTable(512));

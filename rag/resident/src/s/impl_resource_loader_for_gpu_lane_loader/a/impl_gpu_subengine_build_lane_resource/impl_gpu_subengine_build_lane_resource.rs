@@ -1,3 +1,7 @@
+use crate::a::lane_kind::LaneKind::Query;
+use crate::f::gpu_error::GpuError::Backend;
+use crate::f::gpu_error::GpuError::InvalidConfig;
+use crate::f::gpu_error::GpuError::LaneSet;
 use crate::b::batch_meta::BatchMeta;
 use crate::b::batch_payload::BatchPayload;
 use crate::f::batch_runner::BatchRunner;
@@ -12,7 +16,6 @@ use crate::f::has_resource_requirements::HasResourceRequirements;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
 use crate::f::lane_factory::LaneFactory;
-use crate::a::lane_kind::LaneKind;
 use crate::h::lane_resource_config::LaneResourceConfig;
 use crate::a::lane_set_error::LaneSetError;
 use crate::d::lane_config_fn::lane_config;
@@ -40,7 +43,7 @@ impl GpuSubengine {
     {
         if cfg.device != self.device() {
             return Err(
-                GpuError::InvalidConfig(
+                InvalidConfig(
                     format!(
                         "lane resource device is {}, expected {}", cfg.device, self
                         .device()
@@ -50,20 +53,20 @@ impl GpuSubengine {
         }
         if cfg.completion.is_none() {
             return Err(
-                GpuError::InvalidConfig(
+                InvalidConfig(
                     "a GPU lane resource needs a completion tracker".to_string(),
                 ),
             );
         }
         let lane_cfg = lane_config(
-            LaneKind::Query,
+            Query,
             self.device(),
             self.cfg.lane_workspace_bytes,
         );
         let lanes = (0..self.cfg.worker_lanes)
             .map(|_| self.lanes.create(&lane_cfg))
             .collect::<Result<Vec<Lane>, String>>()
-            .map_err(GpuError::Backend)?;
-        GpuLaneResource::new(cfg, lanes, runner).map_err(GpuError::LaneSet)
+            .map_err(Backend)?;
+        GpuLaneResource::new(cfg, lanes, runner).map_err(LaneSet)
     }
 }

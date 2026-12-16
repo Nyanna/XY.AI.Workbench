@@ -1,4 +1,4 @@
-use crate::a::device_class::DeviceClass;
+use crate::a::device_class::DeviceClass::Cpu;
 use crate::b::device_counters::DeviceCounters;
 use crate::l::engine_step::EngineStep;
 use crate::h::op_meta::OpMeta;
@@ -14,6 +14,6 @@ pub(crate) fn test_closer() -> StepCloser {
         own: Arc::new(Queue::new()),
         shared: Some(Arc::new(Queue::new())),
         counters: Arc::new(DeviceCounters::new()),
-        device: DeviceClass::Cpu,
+        device: Cpu,
     }
 }

@@ -1,3 +1,5 @@
+use crate::c::combination_error::CombinationError::DuplicateAxis;
+use crate::c::combination_error::CombinationError::Parse;
 use crate::b::axis_capability::AxisCapability;
 use crate::c::combination::Combination;
 use crate::c::combination_error::CombinationError;
@@ -20,14 +22,14 @@ impl FromStr for Combination {
         for pair in text.split(',') {
             let pair = pair.trim();
             let Some((axis, value)) = pair.split_once('=') else {
-                return Err(CombinationError::Parse(format!("pair {pair:?} has no '='")));
+                return Err(Parse(format!("pair {pair:?} has no '='")));
             };
             if axis.is_empty() || value.is_empty() {
-                return Err(CombinationError::Parse(format!("pair {pair:?} has an empty part")));
+                return Err(Parse(format!("pair {pair:?} has an empty part")));
             }
             let axis = AxisCapability::new(axis);
             if combo.value(&axis).is_some() {
-                return Err(CombinationError::DuplicateAxis(axis));
+                return Err(DuplicateAxis(axis));
             }
             combo.set(axis, ValueCapability::new(value))?;
         }

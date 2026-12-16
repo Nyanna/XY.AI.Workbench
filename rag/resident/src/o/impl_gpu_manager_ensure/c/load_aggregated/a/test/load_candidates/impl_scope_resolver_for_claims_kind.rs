@@ -1,3 +1,4 @@
+use crate::a::access_method::AccessMethod::Range;
 use crate::a::access_method::AccessMethod;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::claims_kind::ClaimsKind;
 use crate::c::entry_set::EntrySet;
@@ -11,7 +12,7 @@ use std::result::Result;
 
 impl ScopeResolver for ClaimsKind {
     fn access_method(&self) -> AccessMethod {
-        AccessMethod::Range
+        Range
     }
 
     fn kind(&self) -> ScopeKind {

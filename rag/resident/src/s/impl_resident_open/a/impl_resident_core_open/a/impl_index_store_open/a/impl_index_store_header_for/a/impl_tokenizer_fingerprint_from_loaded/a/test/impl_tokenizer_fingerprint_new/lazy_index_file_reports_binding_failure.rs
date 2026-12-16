@@ -1,3 +1,4 @@
+use std::fs::remove_file;
 use crate::b::index_header::IndexHeader;
 use crate::d::lazy_index_file::LazyIndexFile;
 use crate::a::open_error::OpenError;
@@ -24,5 +25,5 @@ fn lazy_index_file_reports_binding_failure() {
     assert!(text.contains("Indexdatei nicht kompatibel:"), "{text}");
     assert!(text.contains("[model_id: erwartet 'another-model'"), "{text}");
     assert!(file.ensure_open().is_err());
-    let _ = std::fs::remove_file(path);
+    let _ = remove_file(path);
 }

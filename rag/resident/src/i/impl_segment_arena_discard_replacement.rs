@@ -1,3 +1,4 @@
+use crate::d::segment_arena_error::SegmentArenaError::NoReplacement;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::b::region_handle::RegionHandle;
@@ -13,7 +14,7 @@ use std::result::Result;
 impl<A: Borrow<Allocator>> SegmentArena<A> {
     pub(crate) fn discard_replacement(&self) -> Result<(), SegmentArenaError> {
         let mut st = self.lock();
-        let info = st.replacement.take().ok_or(SegmentArenaError::NoReplacement)?;
+        let info = st.replacement.take().ok_or(NoReplacement)?;
         st.live.remove(&info.new.region);
         self.alloc()
             .free(&info.new.region)

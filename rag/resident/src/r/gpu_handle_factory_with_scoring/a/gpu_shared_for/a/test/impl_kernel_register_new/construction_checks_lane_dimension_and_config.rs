@@ -1,11 +1,12 @@
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::lane_kind::LaneKind::Query;
 use crate::d::bench_error::BenchError;
-use crate::a::device_handle::DeviceHandle;
 use crate::h::gpu_kernels::GpuKernels;
 use crate::i::gpu_measurer::GpuMeasurer;
 use crate::b::hooks::Hooks;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
-use crate::a::lane_kind::LaneKind;
 use crate::a::measure_config::MeasureConfig;
 use crate::e::measure_error::MeasureError;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::mock_launcher_gpu_measurer::MockLauncherGpuMeasurer;
@@ -41,11 +42,11 @@ fn construction_checks_lane_dimension_and_config() {
         )
     };
     let cpu_lane = Lane::new(
-        LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
+        LaneConfig::preset(Query, Cpu),
         Some(Box::new(MockStreamGpuMeasurer)),
     );
     let streamless = Lane::new(
-        LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
+        LaneConfig::preset(Query, Gpu(0)),
         None,
     );
     let wl = || Workload::build(wcfg()).unwrap();

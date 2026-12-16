@@ -1,5 +1,6 @@
+use crate::e::readers::Readers::None;
+use std::thread::spawn;
 use crate::f::allocator::Allocator;
-use crate::e::readers::Readers;
 use crate::c::segment::Segment;
 use crate::g::segment_arena::SegmentArena;
 use crate::a::segment_arena_config::SegmentArenaConfig;
@@ -10,7 +11,6 @@ use std::default::Default;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -20,7 +20,7 @@ fn parallel_release_succeeds_once() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let a = Arc::clone(&arena);
-            thread::spawn(move || a.release(&s, Readers::None).is_ok())
+            spawn(move || a.release(&s, None).is_ok())
         })
         .collect();
     let ok = handles

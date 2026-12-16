@@ -1,3 +1,4 @@
+use crate::a::kernel_error::KernelError::Unavailable;
 use crate::d::cpu_kernel_register::CpuKernelRegister;
 use crate::a::cpu_score_kernel::CpuScoreKernel;
 use crate::a::d_type_d::DTypeD;
@@ -21,7 +22,7 @@ impl CpuKernelRegister {
         let key = (name.to_string(), dtype);
         if st.defined.contains_key(&key) {
             return Err(
-                KernelError::Unavailable(
+                Unavailable(
                     format!("kernel '{name}' for {dtype:?} is already registered"),
                 ),
             );

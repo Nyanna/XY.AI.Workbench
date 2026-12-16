@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::a::detect_error::DetectError;
 
-impl std::error::Error for DetectError {}
+impl Error for DetectError {}

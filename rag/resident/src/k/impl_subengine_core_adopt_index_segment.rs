@@ -1,8 +1,8 @@
+use crate::a::resource_kind::ResourceKind::Index;
 use crate::a::index_id::IndexId;
 use crate::c::index_segment::IndexSegment;
 use crate::a::model_id::ModelId;
 use crate::b::region_handle::RegionHandle;
-use crate::a::resource_kind::ResourceKind;
 use crate::g::state_subengine::StateSubengine;
 use crate::i::subengine_core::SubengineCore;
 use crate::b::subengine_error::SubengineError;
@@ -18,7 +18,7 @@ use std::result::Result;
 impl SubengineCore {
     /// Segments are identified by index and region; adopting one again replaces it.
     pub(crate) fn adopt_index_segment(&self, seg: IndexSegment) -> Result<(), SubengineError> {
-        self.require_offer(ResourceKind::Index)?;
+        self.require_offer(Index)?;
         let mut st = lock(&self.state);
         let index = seg.index.clone();
         match st
@@ -30,7 +30,7 @@ impl SubengineCore {
             None => st.segments.push(seg),
         }
         if st.active {
-            self.register(&st, ResourceKind::Index, None, Some(&index));
+            self.register(&st, Index, None, Some(&index));
         }
         Ok(())
     }

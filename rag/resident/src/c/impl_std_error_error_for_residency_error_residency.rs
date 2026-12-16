@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::b::residency_error_residency::ResidencyErrorResidency;
 
-impl std::error::Error for ResidencyErrorResidency {}
+impl Error for ResidencyErrorResidency {}

@@ -1,7 +1,7 @@
+use crate::a::slot_state::SlotState::InFlight;
 use crate::f::inner_staging::InnerStaging;
 use crate::a::slot_id::SlotId;
 use crate::e::slot_staging::SlotStaging;
-use crate::a::slot_state::SlotState;
 use crate::g::staging_ring::StagingRing;
 use std::cmp::PartialEq;
 use std::iter::IntoIterator;
@@ -16,7 +16,7 @@ impl StagingRing {
             .slots
             .iter()
             .enumerate()
-            .filter(|(_, s)| s.state == SlotState::InFlight)
+            .filter(|(_, s)| s.state == InFlight)
             .map(|(i, s)| (s.seq, i))
             .collect();
         v.sort();

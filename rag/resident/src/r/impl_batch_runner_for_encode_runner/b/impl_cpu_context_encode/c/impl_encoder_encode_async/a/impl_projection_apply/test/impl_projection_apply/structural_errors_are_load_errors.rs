@@ -1,5 +1,5 @@
+use crate::a::projection_error::ProjectionError::Load;
 use crate::a::projection::Projection;
-use crate::a::projection_error::ProjectionError;
 use crate::a::projection_layer::ProjectionLayer;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::impl_projection_apply::impl_projection_apply::tests::layer_projection::layerProjection;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::impl_projection_apply::impl_projection_apply::tests::raw_file::raw_file;
@@ -11,7 +11,7 @@ use std::result::Result::Err;
 fn structural_errors_are_load_errors() {
     let l = layerProjection("proj.weight");
     let load = |bytes: &[u8]| match Projection::from_bytes(bytes, &l, 3, 2) {
-        Err(ProjectionError::Load { path: None, .. }) => true,
+        Err(Load { path: None, .. }) => true,
         _ => false,
     };
     assert!(load(& []));

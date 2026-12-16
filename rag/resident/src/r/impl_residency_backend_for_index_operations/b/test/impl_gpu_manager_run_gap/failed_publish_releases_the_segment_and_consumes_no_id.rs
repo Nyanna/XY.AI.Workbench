@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::f::allocator::Allocator;
 use crate::f::ensure_report::EnsureReport;
 use crate::a::entry_id::EntryId;
@@ -16,7 +17,6 @@ use crate::a::stamp::Stamp;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::switch_sink::SwitchSink;
 use crate::c::table_swap_error::TableSwapError;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::wanted::wanted;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn failed_publish_releases_the_segment_and_consumes_no_id() {
@@ -26,13 +26,13 @@ fn failed_publish_releases_the_segment_and_consumes_no_id() {
     }
     f.manager.ensure(&wanted(3)).unwrap();
     let seg = f.queue.drain().pop().unwrap();
-    f.services.sink.fail.store(true, Ordering::SeqCst);
+    f.services.sink.fail.store(true, SeqCst);
     let err = f.manager.publish_segment(seg).unwrap_err();
     assert!(matches!(err, GpuManagerError::Publish(TableSwapError::Write(_))));
     assert_eq!(f.services.arena().stats().live_segments, 0);
     assert_eq!(f.manager.segment_count(), 0);
     assert_eq!(f.manager.pending_updates(), 0);
-    f.services.sink.fail.store(false, Ordering::SeqCst);
+    f.services.sink.fail.store(false, SeqCst);
     let report = f.manager.ensure(&wanted(3)).unwrap();
     assert_eq!(report.loaded.len(), 3);
     assert_eq!(f.publish_queued(), vec![SegmentId(0)]);

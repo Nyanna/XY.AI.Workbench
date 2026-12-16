@@ -4,6 +4,6 @@ use std::vec::Vec;
 
 impl FileRow {
     pub(crate) fn meta(&self) -> Vec<u8> {
-        crate::d::encode_meta_parts::encode_meta_parts(&self.source.0, self.source.1, self.source.2)
+        encode_meta_parts(&self.source.0, self.source.1, self.source.2)
     }
 }

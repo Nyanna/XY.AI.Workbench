@@ -1,5 +1,5 @@
+use crate::a::embedding_mode::EmbeddingMode::Query;
 use crate::c::capability_set::CapabilitySet;
-use crate::a::embedding_mode::EmbeddingMode;
 use crate::b::expand_error_expander::ExpandErrorExpander;
 use crate::b::idle_notification::IdleNotification;
 use crate::c::model_descriptor::ModelDescriptor;
@@ -20,7 +20,7 @@ fn embedding_without_normalization_skips_l2() {
     let mut cfg = descriptorExpander();
     cfg.normalization = Normalization::None;
     let ops = expand(
-            &embedding(EmbeddingMode::Query, Some("idx")),
+            &embedding(Query, Some("idx")),
             &models_with(cfg),
             &CapabilitySet::new(),
             None,

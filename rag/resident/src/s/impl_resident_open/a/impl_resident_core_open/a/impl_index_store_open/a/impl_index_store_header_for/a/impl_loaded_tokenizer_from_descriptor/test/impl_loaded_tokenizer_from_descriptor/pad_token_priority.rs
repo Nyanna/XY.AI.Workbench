@@ -1,3 +1,4 @@
+use tokenizers::PaddingParams;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_loaded_tokenizer_from_descriptor::impl_loaded_tokenizer_from_descriptor::tests::base_tokenizer::baseTokenizer;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_loaded_tokenizer_from_descriptor::impl_loaded_tokenizer_from_descriptor::tests::loaded_tokenizer_fn::loadedTokenizer;
@@ -14,7 +15,7 @@ fn pad_token_priority() {
     let mut configured = word_levelTokenizer(&both, "null");
     configured
         .with_padding(
-            Some(tokenizers::PaddingParams {
+            Some(PaddingParams {
                 pad_id: 1,
                 pad_token: "[PAD]".to_string(),
                 ..Default::default()

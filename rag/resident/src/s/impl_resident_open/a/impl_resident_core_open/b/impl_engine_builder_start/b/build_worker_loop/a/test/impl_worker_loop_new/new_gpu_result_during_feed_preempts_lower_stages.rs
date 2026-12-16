@@ -1,12 +1,12 @@
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::Query;
 use crate::k::impl_resource_exec_for_gpu_lane_resource::a::impl_gpu_lane_resource_launch::a::impl_gpu_lane_resource_park::a::completion_callback::CompletionCallback;
-use crate::a::device_handle::DeviceHandle;
 use crate::d::event::Event;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::fixture_worker::FixtureWorker;
 use crate::g::gpu_completion::GpuCompletion;
 use crate::g::iteration_outcome::IterationOutcome;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
-use crate::a::lane_kind::LaneKind;
 use crate::c::mock_event_control::MockEventControl;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::scripted_feed::ScriptedFeed;
 use crate::k::impl_work_source_for_engine_work::a::stage_worker::StageWorker;
@@ -28,7 +28,7 @@ fn new_gpu_result_during_feed_preempts_lower_stages() {
     let log = new_logWorker();
     let gc = completion();
     let (event, ctl) = Event::mock();
-    let lane = Lane::new(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu), None);
+    let lane = Lane::new(LaneConfig::preset(Query, Cpu), None);
     let cb = gc.submit(lane, event, 9);
     let mut ctl = Some(ctl);
     let mut cb = Some(cb);

@@ -1,3 +1,6 @@
+use std::panic::AssertUnwindSafe;
+use std::panic::catch_unwind;
+use std::sync::atomic::Ordering::Release;
 use crate::b::doorbell::Doorbell;
 use crate::a::doorbell_cell::DoorbellCell;
 use crate::c::doorbell_error::DoorbellError;
@@ -8,9 +11,9 @@ use std::sync::atomic::Ordering;
 #[test]
 fn open_gap_during_unwind_does_not_ack_or_double_panic() {
     let (mut db, c, a) = setupDoorbell();
-    c.test_store(1, Ordering::Release);
-    let r = std::panic::catch_unwind(
-        std::panic::AssertUnwindSafe(|| {
+    c.test_store(1, Release);
+    let r = catch_unwind(
+        AssertUnwindSafe(|| {
             let _gap = db.poll().unwrap().unwrap();
             panic!("boom");
         }),

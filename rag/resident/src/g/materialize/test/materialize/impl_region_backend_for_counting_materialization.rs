@@ -1,3 +1,5 @@
+use crate::a::access_error::AccessError::Backend;
+use std::sync::atomic::Ordering::SeqCst;
 use crate::a::access_error::AccessError;
 use crate::g::materialize::materialize::tests::counting_materialization::CountingMaterialization;
 use crate::b::region_backend::RegionBackend;
@@ -7,7 +9,6 @@ use std::ops::IndexMut;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering;
 
 impl RegionBackend for CountingMaterialization {
     fn len(&self) -> usize {
@@ -15,9 +16,9 @@ impl RegionBackend for CountingMaterialization {
     }
 
     fn read_raw(&self, offset: usize, dst: &mut [u8]) -> Result<(), AccessError> {
-        self.reads.fetch_add(1, Ordering::SeqCst);
+        self.reads.fetch_add(1, SeqCst);
         if self.fail {
-            return Err(AccessError::Backend("boom".into()));
+            return Err(Backend("boom".into()));
         }
         dst.copy_from_slice(&self.data.lock().unwrap()[offset..offset + dst.len()]);
         Ok(())

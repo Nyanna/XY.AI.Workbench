@@ -1,5 +1,9 @@
+use crate::a::operation_kind::OperationKind::IndexWrite;
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
+use std::fs::remove_dir_all;
 use crate::f::batch_runner::BatchRunner;
-use crate::g::chain_input::ChainInput;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
@@ -18,7 +22,6 @@ use crate::a::launch::Launch;
 use crate::a::meta_error::MetaError;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::r::impl_resident_stats::a::op_class::OpClass;
-use crate::a::operation_kind::OperationKind;
 use crate::b::payload_index::PayloadIndex;
 use crate::d::ram_data::RamData;
 use crate::a::resident_error::ResidentError;
@@ -26,7 +29,6 @@ use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::a::shared_bytes::SharedBytes;
 use crate::n::step_closer::StepCloser;
-use crate::f::step_output::StepOutput;
 use crate::f::task::Task;
 use crate::a::task_id::TaskId;
 use crate::i::write_plan_registry::WritePlanRegistry;
@@ -43,7 +45,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::test_lane::test_lane;
 use std::clone::Clone;
 use std::convert::Into;
-use std::fs;
 use std::iter::Extend;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
@@ -68,8 +69,8 @@ fn index_write_stores_vectors_and_meta() {
     let data = embed_task(&["a", "b"], Some(request.clone()));
     let mut rows = basis_vector(384, 0);
     rows.extend(basis_vector(384, 5).iter().map(|v| v * 0.5));
-    let input = ChainInput::Data(StepOutput::Ram(RamData::Floats(rows.clone())));
-    let (step, task) = single_step(&data, TaskId(4), OperationKind::IndexWrite, input);
+    let input = Data(Ram(Floats(rows.clone())));
+    let (step, task) = single_step(&data, TaskId(4), IndexWrite, input);
     let plans = WritePlanRegistry::new();
     plans.insert(TaskId(4), &task, request);
     let runner = IndexWriteRunner {
@@ -99,5 +100,5 @@ fn index_write_stores_vectors_and_meta() {
         vec![(DeviceClass::Cpu, OpClass::IndexWrite, 1)]
     );
     drop(store);
-    let _ = fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

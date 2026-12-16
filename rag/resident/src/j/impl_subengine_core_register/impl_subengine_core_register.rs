@@ -1,12 +1,12 @@
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::queue_kind::QueueKind::Shared;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::device_kind::DeviceKind;
-use crate::a::execution_environment::ExecutionEnvironment;
 use crate::a::index_id::IndexId;
 use crate::e::lane::Lane;
 use crate::a::lane_kind::LaneKind;
 use crate::a::model_id::ModelId;
-use crate::a::queue_kind::QueueKind;
 use crate::h::queue_registrations::QueueRegistrations;
 use crate::g::registration::Registration;
 use crate::a::resource_kind::ResourceKind;
@@ -30,7 +30,7 @@ impl SubengineCore {
         if !self.cfg.offers.contains(&kind) {
             return;
         }
-        let mut req = ResourceRequirements::new(kind, ExecutionEnvironment::Any);
+        let mut req = ResourceRequirements::new(kind, Any);
         if let Some(m) = model {
             req = req.with_model(m.clone());
         }
@@ -39,7 +39,7 @@ impl SubengineCore {
         }
         let mut targets = vec![(self.cfg.own_queue, & self.cfg.own_capabilities)];
         if !self.cfg.shared_capabilities.is_empty() {
-            targets.push((QueueKind::Shared, &self.cfg.shared_capabilities));
+            targets.push((Shared, &self.cfg.shared_capabilities));
         }
         for (queue, caps) in targets {
             if req.is_satisfied_by(self.cfg.device.kind(), caps) {

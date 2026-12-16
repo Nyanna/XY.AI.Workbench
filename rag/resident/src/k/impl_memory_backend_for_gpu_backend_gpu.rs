@@ -1,3 +1,5 @@
+use crate::a::arena_kind::ArenaKind::Staging;
+use crate::b::backend_error_memory::BackendErrorMemory::AllocationFailed;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::g::allocator_set::AllocatorSet;
@@ -31,14 +33,14 @@ impl MemoryBackend for GpuBackendGpu {
         let allocator = self
             .allocators
             .allocator(arena)
-            .ok_or(BackendErrorMemory::AllocationFailed)?;
+            .ok_or(AllocationFailed)?;
         let region = allocator.allocate(len)?;
         debug_assert_eq!(region.offset() % align, 0);
         Ok(region)
     }
 
     fn available(&self, arena: ArenaKind) -> Result<u64, BackendErrorMemory> {
-        if arena == ArenaKind::Staging || readGpu(&self.blocks[slot_of(arena)]).is_none() {
+        if arena == Staging || readGpu(&self.blocks[slot_of(arena)]).is_none() {
             return Ok(0);
         }
         Ok(self.allocators.allocator(arena).map_or(0, |a| a.available()))

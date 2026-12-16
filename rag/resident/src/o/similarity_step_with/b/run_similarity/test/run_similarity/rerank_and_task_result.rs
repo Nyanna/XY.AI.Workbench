@@ -1,3 +1,5 @@
+use crate::a::scoring::Scoring::DotProduct;
+use crate::c::task_result::TaskResult::Hits;
 use crate::b::candidate_similarity::CandidateSimilarity;
 use crate::c::entry_set::EntrySet;
 use crate::o::similarity_step_with::b::run_similarity::run_similarity::tests::fixed_similarity::FixedSimilarity;
@@ -7,7 +9,6 @@ use crate::a::scoring::Scoring;
 use crate::b::similarity_error::SimilarityError;
 use crate::c::similarity_output::SimilarityOutput;
 use crate::e::similarity_params::SimilarityParams;
-use crate::c::task_result::TaskResult;
 use crate::o::similarity_step_with::b::run_similarity::run_similarity::tests::cand_similarity::candSimilarity;
 use crate::o::similarity_step_with::b::run_similarity::run_similarity::tests::params_similarity::paramsSimilarity;
 use crate::o::similarity_step_with::b::run_similarity::run_similarity::run_similarity;
@@ -17,12 +18,12 @@ fn rerank_and_task_result() {
     let src = FixedSimilarity(vec![candSimilarity(1, & [1.0], false), candSimilarity(2, & [2.0], true)]);
     let p = paramsSimilarity();
     let out = run_similarity(&src, &[vec![1.0], vec![1.0]], &p).unwrap();
-    let r = p.rerank(&out, Scoring::DotProduct);
-    assert_eq!(r.scoring, Scoring::DotProduct);
+    let r = p.rerank(&out, DotProduct);
+    assert_eq!(r.scoring, DotProduct);
     assert_eq!(p.scoring, Scoring::Cosine);
     assert!(matches!(r.scope, Scope::Set(_)));
     match out.into_task_result() {
-        TaskResult::Hits(h) => assert_eq!(h.len(), 4),
+        Hits(h) => assert_eq!(h.len(), 4),
         _ => panic!("expected hits"),
     }
 }

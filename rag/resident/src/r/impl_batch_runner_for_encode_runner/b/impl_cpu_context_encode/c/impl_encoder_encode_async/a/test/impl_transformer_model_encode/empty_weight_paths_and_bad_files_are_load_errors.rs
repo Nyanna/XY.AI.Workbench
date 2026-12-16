@@ -1,3 +1,4 @@
+use std::fs::write;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::impl_transformer_model_encode::tests::fixture_transformer::FixtureTransformer;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::transformer_error::TransformerError;
@@ -23,7 +24,7 @@ fn empty_weight_paths_and_bad_files_are_load_errors() {
         Err(TransformerError::Load { .. }))
     );
     let broken = good[0].with_file_name("broken.safetensors");
-    std::fs::write(&broken, [1u8, 2, 3]).unwrap();
+    write(&broken, [1u8, 2, 3]).unwrap();
     fx.desc.weight_paths = vec![broken];
     assert!(
         matches!(TransformerModel::load(& fx.desc, DeviceClass::Cpu),

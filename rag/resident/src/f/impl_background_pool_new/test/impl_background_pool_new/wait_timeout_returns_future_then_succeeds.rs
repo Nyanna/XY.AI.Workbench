@@ -1,3 +1,4 @@
+use std::sync::mpsc::channel;
 use crate::d::background_pool::BackgroundPool;
 use crate::a::job_error::JobError;
 use crate::d::job_future::JobFuture;
@@ -8,7 +9,7 @@ use std::time::Duration;
 #[test]
 fn wait_timeout_returns_future_then_succeeds() {
     let pool = BackgroundPool::new("w", 1).unwrap();
-    let (tx, rx) = std::sync::mpsc::channel::<()>();
+    let (tx, rx) = channel::<()>();
     let f = pool
         .submit(move || {
             rx.recv().unwrap();

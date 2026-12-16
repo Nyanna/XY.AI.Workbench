@@ -1,3 +1,4 @@
+use crate::b::format_error::FormatError::TokenizerDefinition;
 use crate::b::format_error::FormatError;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::tokenizer_fp_algorithm::TOKENIZER_FP_ALGORITHM;
@@ -14,7 +15,7 @@ impl TokenizerFingerprint {
         let definition = loaded
             .tokenizer()
             .to_string(false)
-            .map_err(|e| FormatError::TokenizerDefinition(e.to_string()))?;
+            .map_err(|e| TokenizerDefinition(e.to_string()))?;
         Ok(
             TokenizerFingerprint::new(
                 TOKENIZER_FP_ALGORITHM,

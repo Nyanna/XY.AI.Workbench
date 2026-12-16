@@ -1,7 +1,7 @@
+use crate::e::readers::Readers::None;
 use crate::f::allocator::Allocator;
 use crate::h::index_build::IndexBuild;
 use crate::e::index_build_error::IndexBuildError;
-use crate::e::readers::Readers;
 use crate::c::segment::Segment;
 use crate::g::segment_arena::SegmentArena;
 use crate::d::segment_arena_error::SegmentArenaError;
@@ -14,10 +14,10 @@ fn abort_releases_and_double_release_is_stale() {
     let a = arenaIndex(8192);
     let b = IndexBuild::begin(&a, 512).unwrap();
     let seg = *b.segment();
-    b.abort(Readers::None).unwrap();
+    b.abort(None).unwrap();
     assert_eq!(a.stats().live_segments, 0);
     assert_eq!(
-        a.release(&seg, Readers::None),
+        a.release(&seg, None),
         Err(SegmentArenaError::StaleRegion)
     );
 }

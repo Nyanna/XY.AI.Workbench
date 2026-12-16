@@ -1,3 +1,4 @@
+use crate::a::arena_kind::ArenaKind::Staging;
 use crate::c::access_region::AccessRegion;
 use crate::a::arena_kind::ArenaKind;
 use crate::f::gpu_error::GpuError;
@@ -14,7 +15,7 @@ use std::sync::atomic::Ordering;
 fn a_backend_failure_releases_the_reserved_arenas_and_is_not_cached() {
     let backend = MockBackendFixture::single();
     let vram = managerVram(&backend);
-    *lock(&backend.fail_reserve) = Some(ArenaKind::Staging);
+    *lock(&backend.fail_reserve) = Some(Staging);
     let err = vram.ensure_arenas().unwrap_err();
     assert!(matches!(err, GpuError::Backend(_)), "{err:?}");
     assert_eq!(backend.live.load(Ordering::SeqCst), 0);

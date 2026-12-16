@@ -1,3 +1,4 @@
+use crate::b::lifecycle_error::LifecycleError::UnknownResource;
 use crate::b::inner_resource::InnerResource;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::c::resource_struct::Resource;
@@ -13,7 +14,7 @@ impl<H: Send + Sync + 'static> ResourceRegistry<H> {
     pub(crate) fn set_enabled(&self, key: &str, enabled: bool) -> Result<(), LifecycleError> {
         let resource = self
             .find(key)
-            .ok_or_else(|| LifecycleError::UnknownResource(key.to_string()))?;
+            .ok_or_else(|| UnknownResource(key.to_string()))?;
         resource.inner.lock().enabled = enabled;
         Ok(())
     }

@@ -1,3 +1,4 @@
+use std::fs::remove_dir_all;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
@@ -32,5 +33,5 @@ fn colliding_entry_is_rejected() {
     assert!(store.upsert(id, &vector, &moved).is_ok());
     assert!(!dir.join("docs.parquet").exists());
     drop(store);
-    std::fs::remove_dir_all(&dir).unwrap();
+    remove_dir_all(&dir).unwrap();
 }

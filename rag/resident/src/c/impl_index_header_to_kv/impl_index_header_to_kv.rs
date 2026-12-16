@@ -1,3 +1,7 @@
+use crate::a::normalization::Normalization::None;
+use crate::a::pooling::Pooling::Cls;
+use crate::a::pooling::Pooling::Mean;
+use crate::a::pooling::Pooling::PerToken;
 use crate::a::d_type_d::DTypeD;
 use crate::a::hash_algorithm_enum::HashAlgorithm;
 use crate::b::index_header::IndexHeader;
@@ -52,14 +56,14 @@ impl IndexHeader {
 pub(crate) fn normalization_text(n: Normalization) -> &'static str {
     match n {
         Normalization::L2 => "l2",
-        Normalization::None => "none",
+        None => "none",
     }
 }
 
 pub(crate) fn pooling_text(p: Pooling) -> &'static str {
     match p {
-        Pooling::Mean => "masked_mean",
-        Pooling::PerToken => "per_token",
-        Pooling::Cls => "cls",
+        Mean => "masked_mean",
+        PerToken => "per_token",
+        Cls => "cls",
     }
 }

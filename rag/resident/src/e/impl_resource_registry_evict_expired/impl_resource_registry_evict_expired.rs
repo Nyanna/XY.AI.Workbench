@@ -1,10 +1,11 @@
+use crate::a::resource_state::ResourceState::Ready;
+use crate::a::resource_state::ResourceState::Uninitialized;
 use crate::b::inner_resource::InnerResource;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::a::memory_class::MemoryClass;
 use crate::c::resource_struct::Resource;
 use crate::a::resource_key::ResourceKey;
 use crate::d::resource_registry::ResourceRegistry;
-use crate::a::resource_state::ResourceState;
 use log::debug;
 use std::clone::Clone;
 use std::cmp::PartialEq;
@@ -32,7 +33,7 @@ impl<H: Send + Sync + 'static> ResourceRegistry<H> {
             let ttl = self.config.ttl(resource.class);
             let dropped = {
                 let mut inner = resource.inner.lock();
-                let expired = inner.state == ResourceState::Ready && inner.in_use == 0
+                let expired = inner.state == Ready && inner.in_use == 0
                     && inner
                         .last_used
                         .map(|last| now.saturating_duration_since(last) >= ttl)
@@ -40,7 +41,7 @@ impl<H: Send + Sync + 'static> ResourceRegistry<H> {
                 if !expired {
                     continue;
                 }
-                inner.state = ResourceState::Uninitialized;
+                inner.state = Uninitialized;
                 inner.last_used = None;
                 inner.handle.take()
             };

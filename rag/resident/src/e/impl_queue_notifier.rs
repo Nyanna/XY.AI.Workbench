@@ -1,3 +1,5 @@
+use crate::a::channel::Channel::Available;
+use crate::a::channel::Channel::Completed;
 use crate::a::channel::Channel;
 use crate::b::channels::Channels;
 use crate::a::notifier_queue::NotifierQueue;
@@ -13,8 +15,8 @@ where
     E: Send + 'static, {
     pub(crate) fn notifier(&self, ch: Channel) -> &NotifierQueue {
         match ch {
-            Channel::Available => &self.channels.available,
-            Channel::Completed => &self.channels.completed,
+            Available => &self.channels.available,
+            Completed => &self.channels.completed,
         }
     }
 }

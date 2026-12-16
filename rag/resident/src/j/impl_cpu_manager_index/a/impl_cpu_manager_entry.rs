@@ -1,3 +1,4 @@
+use crate::c::cpu_error::CpuError::UnknownIndex;
 use crate::h::attached_index::AttachedIndex;
 use crate::c::cpu_error::CpuError;
 use crate::i::cpu_manager::CpuManager;
@@ -12,6 +13,6 @@ impl CpuManager {
         lock(&self.attached)
             .get(index)
             .cloned()
-            .ok_or_else(|| CpuError::UnknownIndex(index.clone()))
+            .ok_or_else(|| UnknownIndex(index.clone()))
     }
 }

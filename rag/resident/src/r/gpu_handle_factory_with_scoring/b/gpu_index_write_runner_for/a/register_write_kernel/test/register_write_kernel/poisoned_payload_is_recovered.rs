@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::b::claim_error_task::ClaimErrorTask;
 use crate::f::task::Task;
 use crate::e::task_inner::TaskInner;
@@ -8,7 +9,7 @@ use std::clone::Clone;
 fn poisoned_payload_is_recovered() {
     let task = new_taskTask();
     let poisoner = task.clone();
-    let _ = std::thread::spawn(move || {
+    let _ = spawn(move || {
             let _guard = poisoner.inner.payload.lock().unwrap();
             panic!("poison");
         })

@@ -1,7 +1,7 @@
+use crate::b::phase_manager::PhaseManager::Inactive;
 use crate::b::cycle_observer::CycleObserver;
 use crate::a::index_id::IndexId;
 use crate::f::index_manager::IndexManager;
-use crate::b::phase_manager::PhaseManager;
 use crate::e::state_manager::StateManager;
 use std::option::Option::None;
 use std::sync::Arc;
@@ -13,7 +13,7 @@ impl IndexManager {
             index_id,
             state: Mutex::new(StateManager {
                 index: None,
-                phase: PhaseManager::Inactive,
+                phase: Inactive,
             }),
             observer,
         }

@@ -1,7 +1,8 @@
+use crate::a::device_handle::DeviceHandle::Gpu;
+use std::thread::spawn;
 use crate::d::capability_config::CapabilityConfig;
 use crate::a::detect_error::DetectError;
 use crate::d::detected_capabilities::DetectedCapabilities;
-use crate::a::device_handle::DeviceHandle;
 use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::fake_probe::FakeProbe;
 use crate::f::detect_capabilities::detect_capabilities::detect_capabilities;
 use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::reference_probe::reference_probe;
@@ -16,10 +17,10 @@ use std::vec::Vec;
 fn concurrent_calls_are_independent() {
     let handles: Vec<_> = (0..4)
         .map(|_| {
-            std::thread::spawn(|| {
+            spawn(|| {
                 let probe = reference_probe();
                 detect_capabilities(
-                        DeviceHandle::Gpu(0),
+                        Gpu(0),
                         Some(&probe),
                         &CapabilityConfig::default(),
                     )

@@ -1,3 +1,7 @@
+use crate::a::arena_kind::ArenaKind::Staging;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::b::backend_error_memory::BackendErrorMemory::AllocationFailed;
+use crate::b::backend_error_memory::BackendErrorMemory::OutOfMemory;
 use crate::g::allocator_set::AllocatorSet;
 use crate::b::allocator_set_error::AllocatorSetError;
 use crate::b::arena::Arena;
@@ -10,7 +14,6 @@ use crate::e::bookkeeping::Bookkeeping;
 use crate::a::budget::Budget;
 use crate::a::budget_error::BudgetError;
 use crate::i::cpu_backend::CpuBackend;
-use crate::a::device_kind::DeviceKind;
 use crate::h::inner_cpu::InnerCpu;
 use crate::a::raw_buf::RawBuf;
 use std::clone::Clone;
@@ -38,13 +41,13 @@ impl CpuBackend {
         let mut buffers = HashMap::new();
         let mut specs = Vec::new();
         for kind in ArenaKind::ALL {
-            if kind == ArenaKind::Staging {
+            if kind == Staging {
                 continue;
             }
             let arena = arenas
                 .ensure(kind, &unrestricted)
-                .map_err(|_| BackendErrorMemory::AllocationFailed)?;
-            let exhausted = BackendErrorMemory::OutOfMemory {
+                .map_err(|_| AllocationFailed)?;
+            let exhausted = OutOfMemory {
                 arena: kind,
                 requested: arena.capacity,
                 free: 0,
@@ -59,11 +62,11 @@ impl CpuBackend {
                         data: Mutex::new(raw),
                     },
                 );
-            specs.push((arena, DeviceKind::Cpu));
+            specs.push((arena, Cpu));
         }
         let bookkeeping = Arc::new(Bookkeeping::new(Arc::clone(&arenas)));
         let allocators = AllocatorSet::new(Arc::clone(&bookkeeping), &specs)
-            .map_err(|_| BackendErrorMemory::AllocationFailed)?;
+            .map_err(|_| AllocationFailed)?;
         Ok(CpuBackend {
             inner: Arc::new(InnerCpu {
                 bookkeeping,

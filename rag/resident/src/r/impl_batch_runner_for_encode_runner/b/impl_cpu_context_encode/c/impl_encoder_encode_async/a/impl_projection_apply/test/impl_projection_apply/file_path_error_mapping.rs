@@ -1,3 +1,4 @@
+use std::fs::remove_file;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::impl_projection_apply::impl_projection_apply::tests::b_::B;
 use crate::a::projection::Projection;
 use crate::a::projection_error::ProjectionError;
@@ -33,5 +34,5 @@ fn file_path_error_mapping() {
         matches!(Projection::from_file(& path, & l, 2, 3).unwrap_err(),
         ProjectionError::IncompatibleShape { .. })
     );
-    std::fs::remove_file(&path).unwrap();
+    remove_file(&path).unwrap();
 }

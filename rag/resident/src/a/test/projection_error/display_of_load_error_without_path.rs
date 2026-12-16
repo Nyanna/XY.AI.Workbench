@@ -1,11 +1,11 @@
-use crate::a::projection_error::ProjectionError;
+use crate::a::projection_error::ProjectionError::Load;
 use std::convert::Into;
 use std::option::Option::None;
 use std::string::ToString;
 
 #[test]
 fn display_of_load_error_without_path() {
-    let err = ProjectionError::Load {
+    let err = Load {
         path: None,
         reason: "boom".into(),
     };

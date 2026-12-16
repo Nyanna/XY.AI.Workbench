@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::e::bookkeeping::Bookkeeping;
@@ -26,7 +27,7 @@ fn concurrent_reap_frees_each_region_once() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let a = Arc::clone(&a);
-            std::thread::spawn(move || a.reap())
+            spawn(move || a.reap())
         })
         .collect();
     let total: usize = handles.into_iter().map(|h| h.join().unwrap()).sum();

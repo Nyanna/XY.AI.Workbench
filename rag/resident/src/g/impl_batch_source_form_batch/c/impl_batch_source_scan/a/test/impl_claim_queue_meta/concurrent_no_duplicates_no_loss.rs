@@ -1,3 +1,5 @@
+use std::thread::spawn;
+use std::thread::yield_now;
 use crate::c::claim_queue::ClaimQueue;
 use crate::g::impl_batch_source_form_batch::c::impl_batch_source_scan::a::impl_claim_queue_meta::tests::q_queue::QQueue;
 use crate::d::queue::Queue;
@@ -10,7 +12,6 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::Mutex;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -24,7 +25,7 @@ fn concurrent_no_duplicates_no_loss() {
         let q = q.clone();
         handles
             .push(
-                thread::spawn(move || {
+                spawn(move || {
                     for i in 0..PER {
                         q.push(p * PER + i, 0);
                     }
@@ -38,7 +39,7 @@ fn concurrent_no_duplicates_no_loss() {
         let seen = seen.clone();
         consumers
             .push(
-                thread::spawn(move || {
+                spawn(move || {
                     let mut local = Vec::new();
                     loop {
                         if seen.lock().unwrap().len() + local.len() >= total
@@ -57,7 +58,7 @@ fn concurrent_no_duplicates_no_loss() {
                                     assert!(s.insert(v), "duplicate {v}");
                                 }
                                 drop(s);
-                                thread::yield_now();
+                                yield_now();
                             }
                         }
                         if local.len() % 256 == 0 {

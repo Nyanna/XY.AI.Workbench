@@ -1,3 +1,4 @@
+use std::ops::RangeInclusive;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;
@@ -8,7 +9,7 @@ use crate::a::stamp::Stamp;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::vector_fixture::vectorFixture;
 
 impl RigIndexOps {
-    pub(crate) fn put(&self, ids: std::ops::RangeInclusive<u64>) {
+    pub(crate) fn put(&self, ids: RangeInclusive<u64>) {
         for id in ids {
             self.index
                 .write(

@@ -1,3 +1,4 @@
+use crate::h::impl_entry_store_verify::a::verify_error::VerifyError::Entry;
 use crate::a::entry_id::EntryId;
 use crate::e::entry_store::EntryStore;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::mock_checksums::MockChecksums;
@@ -16,7 +17,7 @@ fn verify_reports_decode_and_provider_failures() {
     d.short_vector_id = Some(2);
     let (s, _) = with_decoder(d, "verify_short");
     match s.verify() {
-        Err(VerifyError::Entry { entry, cause }) => {
+        Err(Entry { entry, cause }) => {
             assert_eq!(entry, EntryId(2));
             assert!(cause.contains("decode failure"), "{cause}");
         }
@@ -25,7 +26,7 @@ fn verify_reports_decode_and_provider_failures() {
     let (s, checks) = with_file(&[(1, 1), (2, 2)], "verify_provider");
     *checks.fail_for.lock().unwrap() = Some(EntryId(2));
     assert_eq!(
-        s.verify(), Err(VerifyError::Entry { entry : EntryId(2), cause : "rejected"
+        s.verify(), Err(Entry { entry : EntryId(2), cause : "rejected"
         .into() })
     );
     let (s, checks) = with_file(&[(1, 1)], "verify_stored");
@@ -34,5 +35,5 @@ fn verify_reports_decode_and_provider_failures() {
     let mut d = MockDecoder::new(&[(1, 1)]);
     d.fail_rows = true;
     let (s, _) = with_decoder(d, "verify_rows");
-    assert!(matches!(s.verify(), Err(VerifyError::Entry { entry : EntryId(1), .. })));
+    assert!(matches!(s.verify(), Err(Entry { entry : EntryId(1), .. })));
 }

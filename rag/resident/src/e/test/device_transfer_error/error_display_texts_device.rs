@@ -1,5 +1,5 @@
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::b::backend_error_memory::BackendErrorMemory;
-use crate::a::device_handle::DeviceHandle;
 use crate::e::device_transfer_error::DeviceTransferError;
 use crate::b::event_error::EventError;
 use crate::a::sink_error::SinkError;
@@ -34,7 +34,7 @@ fn error_display_textsDevice() {
     let transfer = TransferError {
         direction: TransferDirection::H2D,
         cause: EventError {
-            device: DeviceHandle::Gpu(0),
+            device: Gpu(0),
             cause: "cancelled".into(),
         },
     };

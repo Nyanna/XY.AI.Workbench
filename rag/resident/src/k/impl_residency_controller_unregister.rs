@@ -1,3 +1,5 @@
+use crate::b::residency_error_residency::ResidencyErrorResidency::Backend;
+use crate::b::residency_error_residency::ResidencyErrorResidency::UnknownIndex;
 use crate::a::gate_residency::GateResidency;
 use crate::g::index_entry::IndexEntry;
 use crate::a::index_id::IndexId;
@@ -21,7 +23,7 @@ impl ResidencyController {
         let released = {
             let mut gate = lock(&entry.gate);
             if gate.closed {
-                return Err(ResidencyErrorResidency::UnknownIndex(id.clone()));
+                return Err(UnknownIndex(id.clone()));
             }
             let released = match entry.backend() {
                 Some(backend) => {
@@ -29,7 +31,7 @@ impl ResidencyController {
                         .shutdown()
                         .map_err(|msg| {
                             warn!("shutdown of index {} failed: {msg}", id.as_str());
-                            ResidencyErrorResidency::Backend(msg)
+                            Backend(msg)
                         })?
                 }
                 None => 0,

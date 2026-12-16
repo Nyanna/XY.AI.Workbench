@@ -1,5 +1,6 @@
+use crate::a::embedding_mode::EmbeddingMode::Passage;
+use crate::f::chain_kind::ChainKind::Embedding;
 use crate::f::chain_kind::ChainKind;
-use crate::a::embedding_mode::EmbeddingMode;
 use crate::d::embedding_task::EmbeddingTask;
 use crate::a::model_id::ModelId;
 use std::iter::Iterator;
@@ -9,7 +10,7 @@ use std::vec::Vec;
 
 pub(crate) fn embedding_kind(texts: &[&str]) -> ChainKind {
     let texts: Vec<String> = texts.iter().map(|t| t.to_string()).collect();
-    ChainKind::Embedding(
-        EmbeddingTask::new(texts, ModelId::new("m"), EmbeddingMode::Passage),
+    Embedding(
+        EmbeddingTask::new(texts, ModelId::new("m"), Passage),
     )
 }

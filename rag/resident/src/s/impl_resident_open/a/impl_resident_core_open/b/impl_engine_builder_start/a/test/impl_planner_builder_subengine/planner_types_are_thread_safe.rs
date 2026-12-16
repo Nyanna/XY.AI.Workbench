@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::g::chain_input::ChainInput;
 use crate::h::op_meta::OpMeta;
 use crate::c::plan_error::PlanError;
@@ -13,7 +14,7 @@ use std::marker::Sync;
 #[test]
 fn planner_types_are_thread_safe() {
     fn check<T: Send + Sync>() {}
-    fn check_error<T: Send + Sync + std::error::Error>() {}
+    fn check_error<T: Send + Sync + Error>() {}
     check_error::<PlanError>();
     check::<TestPlannerPlanner>();
 }

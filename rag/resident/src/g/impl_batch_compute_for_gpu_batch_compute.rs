@@ -1,3 +1,4 @@
+use crate::a::device_kind::DeviceKind::Gpu;
 use crate::b::batch_compute::BatchCompute;
 use crate::a::batch_kernel::BatchKernel;
 use crate::a::compute_error::ComputeError;
@@ -16,7 +17,7 @@ use std::result::Result;
 
 impl BatchCompute for GpuBatchCompute {
     fn kind(&self) -> DeviceKind {
-            DeviceKind::Gpu
+            Gpu
         }
 
     fn run(

@@ -1,3 +1,5 @@
+use crate::a::dispersion::Dispersion::CoefficientOfVariation;
+use crate::a::dispersion::Dispersion::TrimmedRange;
 use crate::a::dispersion::Dispersion;
 use crate::g::run_calibration::c::impl_runner_measure_group::b::impl_runner_time_phase::a::median_of_sorted_statistics::median_of_sortedStatistics;
 use crate::g::run_calibration::c::impl_runner_measure_group::b::impl_runner_time_phase::a::sorted_valid::sorted_valid;
@@ -12,12 +14,12 @@ pub(crate) fn dispersion(samples: &[f64], kind: Dispersion) -> f64 {
         return f64::INFINITY;
     }
     let (spread, center) = match kind {
-        Dispersion::CoefficientOfVariation => {
+        CoefficientOfVariation => {
             let mean = v.iter().sum::<f64>() / n as f64;
             let var = v.iter().map(|x| (x - mean) * (x - mean)).sum::<f64>() / (n - 1) as f64;
             (var.sqrt(), mean)
         }
-        Dispersion::TrimmedRange => {
+        TrimmedRange => {
             let kept = &v[..n - n / 5];
             (kept[kept.len() - 1] - kept[0], median_of_sortedStatistics(kept))
         }

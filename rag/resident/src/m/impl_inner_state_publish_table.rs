@@ -1,3 +1,5 @@
+use crate::c::table_swap_error::TableSwapError::StaleMapping;
+use crate::e::gpu_manager_error::GpuManagerError::Publish;
 use crate::a::epoch::Epoch;
 use crate::e::gpu_manager_error::GpuManagerError;
 use crate::k::gpu_services::GpuServices;
@@ -5,7 +7,6 @@ use crate::l::inner_state::InnerState;
 use crate::a::publish_attempts::PUBLISH_ATTEMPTS;
 use crate::c::segment_table::SegmentTable;
 use crate::g::table_swap::TableSwap;
-use crate::c::table_swap_error::TableSwapError;
 use std::ops::FnMut;
 use std::result::Result::Err;
 use std::result::Result::Ok;
@@ -25,11 +26,11 @@ impl InnerState {
             match swap.publish(table) {
                 Ok(epoch) => return Ok(epoch),
                 Err(
-                    TableSwapError::StaleMapping { .. },
+                    StaleMapping { .. },
                 ) if attempt < PUBLISH_ATTEMPTS => {
                     attempt += 1;
                 }
-                Err(e) => return Err(GpuManagerError::Publish(e)),
+                Err(e) => return Err(Publish(e)),
             }
         }
     }

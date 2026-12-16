@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::b::code_image::CodeImage;
 use crate::a::compute_capability::ComputeCapability;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::func_kernel::FuncKernel;
@@ -11,7 +12,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
 
 impl ModuleLoader for MockLoaderKernel {
     fn device_capability(&self) -> Option<ComputeCapability> {
@@ -23,7 +23,7 @@ impl ModuleLoader for MockLoaderKernel {
         image: &CodeImage,
         symbol: &str,
     ) -> Result<Arc<dyn KernelFunction>, LoadFailure> {
-        self.calls.fetch_add(1, Ordering::SeqCst);
+        self.calls.fetch_add(1, SeqCst);
         (self.f)(image, symbol)?;
         Ok(Arc::new(FuncKernel(symbol.to_string())))
     }

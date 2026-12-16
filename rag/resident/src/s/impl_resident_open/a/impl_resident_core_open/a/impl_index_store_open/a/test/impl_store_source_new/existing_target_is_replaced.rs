@@ -1,3 +1,4 @@
+use std::fs::write;
 use crate::f::index_saver::IndexSaver;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::mock_source::MockSource;
 use crate::h::impl_index_store_save::a::save_error::SaveError;
@@ -8,13 +9,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::saver::saver;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::snapshot_fn::snapshot;
 use std::clone::Clone;
-use std::fs;
 use std::option::Option::Some;
 
 #[test]
 fn existing_target_is_replaced() {
     let dir = TempDirIndex::new("replace");
-    fs::write(dir.file("index.parquet"), b"OLD").unwrap();
+    write(dir.file("index.parquet"), b"OLD").unwrap();
     let snap = snapshot([4, 8], 2);
     let source = MockSource::with(Some(snap.clone()));
     let saver = saver(&dir, source, 8);

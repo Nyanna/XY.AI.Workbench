@@ -1,3 +1,4 @@
+use crate::d::bench_error::BenchError::InvalidConfig;
 use crate::d::bench_error::BenchError;
 use crate::a::workload_config::WorkloadConfig;
 use std::convert::TryFrom;
@@ -9,7 +10,7 @@ use std::string::ToString;
 
 impl WorkloadConfig {
     pub(crate) fn validate(&self) -> Result<(), BenchError> {
-        let invalid = |what: &str| BenchError::InvalidConfig { what: what.to_string() };
+        let invalid = |what: &str| InvalidConfig { what: what.to_string() };
         if self.docs == 0 {
             return Err(invalid("docs must be at least 1"));
         }

@@ -1,7 +1,8 @@
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::a::arena_kind::ArenaKind::Weights;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::b::arena::Arena;
-use crate::a::arena_kind::ArenaKind;
 use crate::e::cuda_backend::CudaBackend;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
@@ -19,9 +20,9 @@ use std::vec::Vec;
 #[test]
 fn a_write_becomes_visible_and_its_event_completes() {
     let (backend, _) = retained();
-    let region = backend.reserve_arena(0, arenaCuda(ArenaKind::IndexSegments, MIBFixture)).unwrap();
+    let region = backend.reserve_arena(0, arenaCuda(IndexSegments, MIBFixture)).unwrap();
     let handle = RegionHandle::new(
-            ArenaKind::IndexSegments,
+            IndexSegments,
             256,
             1024,
             Generation::INITIAL,
@@ -35,7 +36,7 @@ fn a_write_becomes_visible_and_its_event_completes() {
     region.read(256 + 16, &mut back).unwrap();
     assert_eq!(back, bytes);
     assert!(backend.write_visible(0, & handle, 1000, & [0u8; 100]).is_err());
-    let other = RegionHandle::new(ArenaKind::Weights, 0, 64, Generation::INITIAL)
+    let other = RegionHandle::new(Weights, 0, 64, Generation::INITIAL)
         .unwrap();
     assert!(backend.write_visible(0, & other, 0, & [1]).is_err());
     let empty = backend.write_visible(0, &handle, 0, &[]).unwrap();

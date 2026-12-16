@@ -1,3 +1,4 @@
+use crate::a::advice_advice::AdviceAdvice::WillNeed;
 use crate::a::advice_advice::AdviceAdvice;
 use crate::a::advice_error::AdviceError;
 use crate::b::advice_target::AdviceTarget;
@@ -28,9 +29,9 @@ where
     T: Send + 'static,
 {
     if let Some(target) = source {
-        let advice = advice.unwrap_or(AdviceAdvice::WillNeed);
+        let advice = advice.unwrap_or(WillNeed);
         if let Err(err) = advise(target.as_ref(), advice, range) {
-            tracing::warn!(? advice, ? range, % err, "advice rejected");
+            warn!(? advice, ? range, % err, "advice rejected");
         }
     }
     read_blocking(f).await

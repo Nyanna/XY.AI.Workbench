@@ -1,3 +1,4 @@
+use std::iter::once;
 use crate::c::model_descriptor::ModelDescriptor;
 use std::iter::Iterator;
 use std::result::Result::Ok;
@@ -9,7 +10,7 @@ pub(crate) fn model_revision(model: &ModelDescriptor) -> Result<String, String> 
     model
         .weight_paths
         .iter()
-        .chain(std::iter::once(&model.config_path))
+        .chain(once(&model.config_path))
         .map(|path| {
             let meta = path
                 .metadata()

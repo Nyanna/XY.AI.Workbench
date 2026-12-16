@@ -1,6 +1,6 @@
+use crate::a::calibration_status::CalibrationStatus::Measured;
 use crate::f::active_calibration::ActiveCalibration;
 use crate::e::calibration_record::CalibrationRecord;
-use crate::a::calibration_status::CalibrationStatus;
 use crate::e::calibration_store::CalibrationStore;
 use crate::a::fingerprint::Fingerprint;
 use crate::b::persist_error::PersistError;
@@ -47,7 +47,7 @@ impl ResourceCalibration {
                     })?;
                 Ok(ActiveCalibration {
                     record,
-                    status: CalibrationStatus::Measured,
+                    status: Measured,
                 })
             })
             .as_ref()

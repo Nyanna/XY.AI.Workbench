@@ -1,4 +1,4 @@
-use crate::a::embedding_mode::EmbeddingMode;
+use crate::a::embedding_mode::EmbeddingMode::Query;
 use crate::b::idle_notification::IdleNotification;
 use crate::g::operation_descriptor::OperationDescriptor;
 use crate::h::planned_operation::PlannedOperation;
@@ -13,8 +13,7 @@ use std::option::Option::Some;
 
 #[test]
 fn descriptors_are_usable_as_keys() {
-    use std::collections::HashSet;
-    let ops = run_embedding(&embedding(EmbeddingMode::Query, Some("idx")), None);
+    let ops = run_embedding(&embedding(Query, Some("idx")), None);
     let set: HashSet<_> = ops.iter().map(|o| o.descriptor().clone()).collect();
     assert_eq!(set.len(), ops.len());
 }

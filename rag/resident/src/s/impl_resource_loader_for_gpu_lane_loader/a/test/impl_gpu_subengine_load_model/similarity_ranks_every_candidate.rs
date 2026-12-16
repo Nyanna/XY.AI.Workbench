@@ -1,5 +1,13 @@
+use crate::a::operation_kind::OperationKind::Similarity;
+use crate::a::scoring::Scoring::Cosine;
+use crate::a::scoring::Scoring::DotProduct;
+use crate::c::resident_task::ResidentTask::Search;
+use crate::d::ram_data::RamData::Floats;
+use crate::d::ram_data::RamData::HitList;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
+use std::fs::remove_dir_all;
 use crate::f::batch_runner::BatchRunner;
-use crate::g::chain_input::ChainInput;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
@@ -18,19 +26,14 @@ use crate::a::model_id::ModelId;
 use crate::r::impl_resident_stats::a::op_class::OpClass;
 use crate::h::op_meta::OpMeta;
 use crate::e::operation_config::OperationConfig;
-use crate::a::operation_kind::OperationKind;
 use crate::g::operation_node::OperationNode;
 use crate::h::planned_operation::PlannedOperation;
 use crate::a::precision::Precision;
-use crate::d::ram_data::RamData;
 use crate::a::resident_error::ResidentError;
-use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::o::score_runner::ScoreRunner;
-use crate::a::scoring::Scoring;
 use crate::a::stamp::Stamp;
 use crate::n::step_closer::StepCloser;
-use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::f::task::Task;
 use crate::a::task_id::TaskId;
@@ -48,7 +51,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::clone::Clone;
 use std::convert::Into;
 use std::default::Default;
-use std::fs;
 use std::iter::Iterator;
 use std::mem::drop;
 use std::ops::Fn;
@@ -78,7 +80,7 @@ fn similarity_ranks_every_candidate() {
     let mut query = vec![0.0; 384];
     query[0] = 0.6;
     query[1] = 0.8;
-    let search = |scoring| ResidentTask::Search {
+    let search = |scoring| Search {
         query: query.clone(),
         index: IndexId("docs".into()),
         model: e5_model(),
@@ -86,30 +88,30 @@ fn similarity_ranks_every_candidate() {
         scoring,
         precision: Precision::default(),
     };
-    let input = || ChainInput::Data(StepOutput::Ram(RamData::Floats(query.clone())));
+    let input = || Data(Ram(Floats(query.clone())));
     let (dot, dot_task) = single_step(
-        &search(Scoring::DotProduct),
+        &search(DotProduct),
         TaskId(1),
-        OperationKind::Similarity,
+        Similarity,
         input(),
     );
     let (cosine, cosine_task) = single_step(
-        &search(Scoring::Cosine),
+        &search(Cosine),
         TaskId(2),
-        OperationKind::Similarity,
+        Similarity,
         input(),
     );
     let (short, short_task) = single_step(
-        &search(Scoring::Cosine),
+        &search(Cosine),
         TaskId(3),
-        OperationKind::Similarity,
-        ChainInput::Data(StepOutput::Ram(RamData::Floats(vec![1.0; 3]))),
+        Similarity,
+        Data(Ram(Floats(vec![1.0; 3]))),
     );
     let (wrong, wrong_task) = single_step(
-        &search(Scoring::Cosine),
+        &search(Cosine),
         TaskId(4),
-        OperationKind::Similarity,
-        ChainInput::Data(StepOutput::Ram(RamData::Floats(query.clone()))),
+        Similarity,
+        Data(Ram(Floats(query.clone()))),
     );
     let mut wrong = wrong;
     wrong.step.node.operation.config.scorer = Some("Manhattan".into());
@@ -119,7 +121,7 @@ fn similarity_ranks_every_candidate() {
     };
     runner.run(&mut test_lane(), &mut exec_batch(vec![dot, cosine, short, wrong], None));
     for task in [&dot_task, &cosine_task] {
-        let Ok(RamData::HitList(hits)) = task_output(task) else {
+        let Ok(HitList(hits)) = task_output(task) else {
             panic!("similarity must succeed");
         };
         let ranked: Vec<_> = hits.iter().map(|(id, _)| *id).collect();
@@ -132,12 +134,12 @@ fn similarity_ranks_every_candidate() {
     assert!(matches!(task_output(& short_task), Err(ResidentTaskError::Contract(_))));
     assert!(
         matches!(task_output(& wrong_task), Err(ResidentTaskError::Op { kind :
-        OperationKind::Similarity, device : DeviceKind::Cpu, .. }))
+        Similarity, device : DeviceKind::Cpu, .. }))
     );
     assert_eq!(
         runner.closer.counters.snapshot().ops, vec![(DeviceClass::Cpu,
         OpClass::Similarity, 2)]
     );
     drop(store);
-    let _ = fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

@@ -1,3 +1,8 @@
+use crate::a::time_probe::TimeProbe::Time;
+use crate::a::validity_kind::ValidityKind::NonFinite;
+use crate::a::validity_kind::ValidityKind::Valid;
+use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
+use crate::c::deviation_outcome::DeviationOutcome::Measured;
 use crate::c::combination::Combination;
 use crate::a::cpu_score_kernel::CpuScoreKernel;
 use crate::b::cpu_scoring_measure::CpuScoringMeasure;
@@ -7,7 +12,6 @@ use crate::e::measure_error::MeasureError;
 use crate::a::rows_cpu::ROWSCpu;
 use crate::a::time_probe::TimeProbe;
 use crate::b::validity::Validity;
-use crate::a::validity_kind::ValidityKind;
 use crate::g::impl_measure_for_cpu_scoring_measure::a::cosine_wide::cosine_wide;
 use std::cmp::PartialOrd;
 use std::convert::From;
@@ -29,9 +33,9 @@ impl Measure for CpuScoringMeasure {
             kernel.score(query, &self.rows, query.len(), &mut out);
             for (row, value) in self.rows.chunks_exact(query.len()).zip(out) {
                 if !value.is_finite() {
-                    return Ok(DeviationOutcome::Incompatible {
+                    return Ok(Incompatible {
                         validity: Validity {
-                            kind: ValidityKind::NonFinite,
+                            kind: NonFinite,
                             text: "non-finite cosine score".to_string(),
                         },
                     });
@@ -40,10 +44,10 @@ impl Measure for CpuScoringMeasure {
                     .max(f64::from((value - cosine_wide(query, row)).abs()));
             }
         }
-        Ok(DeviationOutcome::Measured {
+        Ok(Measured {
             deviation,
             validity: Validity {
-                kind: ValidityKind::Valid,
+                kind: Valid,
                 text: String::new(),
             },
         })
@@ -61,6 +65,6 @@ impl Measure for CpuScoringMeasure {
             black_box(&out);
             count += 1;
         }
-        Ok(TimeProbe::Time(started.elapsed().as_secs_f64() * 1e9 / count as f64))
+        Ok(Time(started.elapsed().as_secs_f64() * 1e9 / count as f64))
     }
 }

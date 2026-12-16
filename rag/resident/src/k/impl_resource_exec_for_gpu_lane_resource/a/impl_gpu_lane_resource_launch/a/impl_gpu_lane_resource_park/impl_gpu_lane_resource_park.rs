@@ -1,3 +1,6 @@
+use crate::c::lane_error::LaneError::NoStreamBackend;
+use crate::c::lane_error::LaneError::Record;
+use std::sync::atomic::Ordering::Relaxed;
 use crate::b::batch_meta::BatchMeta;
 use crate::b::batch_payload::BatchPayload;
 use crate::d::claim_of::ClaimOf;
@@ -12,7 +15,6 @@ use crate::h::gpu_lane_resource::GpuLaneResource;
 use crate::f::has_resource_requirements::HasResourceRequirements;
 use crate::h::in_flight::InFlight;
 use crate::e::lane::Lane;
-use crate::c::lane_error::LaneError;
 use crate::d::lease_resource::LeaseResource;
 use crate::a::lock::lock;
 use log::error;
@@ -25,7 +27,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
 use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
 use std::time::Instant;
 use std::vec::Vec;
 
@@ -47,8 +48,8 @@ where
             Ok(event) => event,
             Err(e) => {
                 let cause = match e {
-                    LaneError::Record(inner) => inner,
-                    LaneError::NoStreamBackend => {
+                    Record(inner) => inner,
+                    NoStreamBackend => {
                         EventError {
                             device: lane.device(),
                             cause: "lane has no stream backend".to_string(),
@@ -86,7 +87,7 @@ where
             );
             return;
         };
-        let tag = NEXT_TAG.fetch_add(1, Ordering::Relaxed);
+        let tag = NEXT_TAG.fetch_add(1, Relaxed);
         lock(&self.in_flight)
             .insert(
                 tag,

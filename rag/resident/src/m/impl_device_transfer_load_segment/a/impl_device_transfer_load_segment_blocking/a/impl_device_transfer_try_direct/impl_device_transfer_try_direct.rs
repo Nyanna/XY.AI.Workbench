@@ -1,6 +1,7 @@
-use crate::a::advice_advice::AdviceAdvice;
+use crate::a::advice_advice::AdviceAdvice::Sequential;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::e::device_transfer_error::DeviceTransferError::Backend;
 use crate::b::arena_bytes::ArenaBytes;
-use crate::a::arena_kind::ArenaKind;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::b::byte_range::ByteRange;
 use crate::i::device_transfer::DeviceTransfer;
@@ -70,17 +71,17 @@ impl DeviceTransfer {
                 return Ok(None);
             }
         };
-        self.advise(AdviceAdvice::Sequential, range.offset, range.len);
+        self.advise(Sequential, range.offset, range.len);
         let stamps = capture_stamps(index, entries);
         let region = self
             .backend
-            .allocate(ArenaKind::IndexSegments, range.len, self.config.align)
-            .map_err(DeviceTransferError::Backend)?;
+            .allocate(IndexSegments, range.len, self.config.align)
+            .map_err(Backend)?;
         let event = match self.backend.upload(&region, bytes.host_source()) {
             Ok(event) => event,
             Err(e) => {
                 self.free_region(&region);
-                return Err(DeviceTransferError::Backend(e));
+                return Err(Backend(e));
             }
         };
         if let Err(cause) = event.wait() {

@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::l::communication_slot::CommunicationSlot;
 use crate::a::completion_error::CompletionError;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::impl_gpu_manager_communication_slot::a::impl_communication_slot_new::tests::env_communication::EnvCommunication;
@@ -16,7 +17,7 @@ fn poisoned_locks_are_taken_overCommunication() {
     env.push_write(1, 1, 0);
     let updates = Arc::clone(&env.updates);
     let residency = Arc::clone(&env.residency);
-    let _ = std::thread::spawn(move || {
+    let _ = spawn(move || {
             let _u = updates.lock().unwrap();
             let _r = residency.lock().unwrap();
             panic!("poison");

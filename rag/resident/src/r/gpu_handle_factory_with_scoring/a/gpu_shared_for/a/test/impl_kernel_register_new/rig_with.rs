@@ -1,6 +1,6 @@
+use crate::a::device_kind::DeviceKind::Gpu;
 use crate::b::compute_path::ComputePath;
 use crate::a::device_handle::DeviceHandle;
-use crate::a::device_kind::DeviceKind;
 use crate::g::kernel_register::KernelRegister;
 use crate::h::queue_registrations::QueueRegistrations;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::rig_subengine::RigSubengine;
@@ -18,7 +18,7 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 
 pub(crate) fn rig_with(cfg: SubengineConfig, regs: Arc<QueueRegistrations>) -> RigSubengine {
-    let gpu = cfg.device.kind() == DeviceKind::Gpu;
+    let gpu = cfg.device.kind() == Gpu;
     let factory = TestFactory::new(gpu);
     let policy = Arc::new(TestPolicy {
         calls: AtomicUsize::new(0),

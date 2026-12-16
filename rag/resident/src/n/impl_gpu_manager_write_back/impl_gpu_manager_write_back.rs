@@ -1,3 +1,5 @@
+use crate::e::gpu_manager_error::GpuManagerError::IndexWrite;
+use crate::e::gpu_manager_error::GpuManagerError::InvalidVector;
 use crate::a::entry_id::EntryId;
 use crate::b::entry_identity::EntryIdentity;
 use crate::b::entry_ref::EntryRef;
@@ -53,7 +55,7 @@ impl GpuManager {
                     .failed
                     .push((
                         item.id,
-                        GpuManagerError::InvalidVector {
+                        InvalidVector {
                             len: item.vector.len(),
                             row_bytes: inner.row_bytes,
                         },
@@ -67,7 +69,7 @@ impl GpuManager {
             let identity = match writer.write(item.id, payload) {
                 Ok(identity) => identity,
                 Err(e) => {
-                    report.failed.push((item.id, GpuManagerError::IndexWrite(e)));
+                    report.failed.push((item.id, IndexWrite(e)));
                     continue;
                 }
             };

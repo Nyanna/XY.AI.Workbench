@@ -1,3 +1,4 @@
+use crate::e::gpu_manager_error::GpuManagerError::Slot;
 use crate::a::addr::Addr;
 use crate::e::gpu_manager_error::GpuManagerError;
 use crate::l::inner_state::InnerState;
@@ -30,14 +31,14 @@ impl InnerState {
                     &record.view,
                     record.device_base,
                 )
-                .map_err(GpuManagerError::Slot)?;
+                .map_err(Slot)?;
             specs.push(spec);
         }
         if let Some((id, view, base)) = extra {
             specs
                 .push(
                     SegmentSpec::from_view(id, view, base)
-                        .map_err(GpuManagerError::Slot)?,
+                        .map_err(Slot)?,
                 );
         }
         Ok(specs)

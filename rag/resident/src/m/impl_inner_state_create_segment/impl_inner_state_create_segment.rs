@@ -1,9 +1,10 @@
+use crate::e::gpu_manager_error::GpuManagerError::Arena;
+use crate::e::readers::Readers::None;
 use crate::f::allocator::Allocator;
 use crate::b::gpu_manager_config::GpuManagerConfig;
 use crate::e::gpu_manager_error::GpuManagerError;
 use crate::k::gpu_services::GpuServices;
 use crate::l::inner_state::InnerState;
-use crate::e::readers::Readers;
 use crate::c::segment::Segment;
 use crate::g::segment_arena::SegmentArena;
 use crate::d::segment_arena_error::SegmentArenaError;
@@ -21,15 +22,15 @@ impl InnerState {
         let arena = self.services.arena();
         let segment = arena
             .allocate(self.cfg.segment_bytes)
-            .map_err(GpuManagerError::Arena)?;
+            .map_err(Arena)?;
         match self.build_unpublished(segment) {
             Ok(open) => {
                 lock(&self.state).unpublished.push(open);
                 Ok(())
             }
             Err(e) => {
-                if let Err(release) = arena.release(&segment, Readers::None) {
-                    log::warn!(
+                if let Err(release) = arena.release(&segment, None) {
+                    warn!(
                         "gpu_manager: segment not released after failed setup: {release}"
                     );
                 }

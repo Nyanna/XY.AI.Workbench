@@ -1,6 +1,6 @@
+use crate::a::arena_kind::ArenaKind::Weights;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
-use crate::a::arena_kind::ArenaKind;
 use crate::f::gpu_error::GpuError;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::mib_fixture::MIBFixture;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::mock_backend_fixture::MockBackendFixture;
@@ -30,7 +30,7 @@ fn weights_are_copied_to_aligned_offsets() {
         offsets(& set), vec![("a".to_string(), 0), ("b".to_string(), 512), ("c"
         .to_string(), 768)]
     );
-    let region = vram.arena_region(ArenaKind::Weights).unwrap();
+    let region = vram.arena_region(Weights).unwrap();
     let mut b = [0u8; 4];
     region.read(512, &mut b).unwrap();
     assert_eq!(f32::from_le_bytes(b), 2.0);

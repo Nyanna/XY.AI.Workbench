@@ -1,7 +1,7 @@
+use crate::b::hit_resolve_error::HitResolveError::StaleGeneration;
 use crate::b::entry_ref::EntryRef;
 use crate::a::generation::Generation;
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::b::impl_communication_slot_run_pass::b::resolve_hits::a::hit_location::HitLocation;
-use crate::b::hit_resolve_error::HitResolveError;
 use crate::i::manifest::Manifest;
 use crate::a::manifest_generation::ManifestGeneration;
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::b::impl_communication_slot_run_pass::a::resolution_hit::ResolutionHit;
@@ -49,7 +49,7 @@ pub(crate) fn transfer_one(
     let (entry, binding) = resolve_with_binding(current, dir, generation, slot)
         .or_else(|_| match previous {
             Some(prev) => resolve_with_binding(prev, dir, generation, slot),
-            None => Err(HitResolveError::StaleGeneration),
+            None => Err(StaleGeneration),
         })
         .ok()?;
     if binding.states.is_valid(slot)

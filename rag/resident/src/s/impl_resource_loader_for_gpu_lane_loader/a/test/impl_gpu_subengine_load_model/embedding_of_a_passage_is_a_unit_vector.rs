@@ -1,3 +1,4 @@
+use crate::d::ram_data::RamData::Floats;
 use crate::j::cpu_subengine::CpuSubengine;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
@@ -5,7 +6,6 @@ use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
 use crate::o::encode_runner::EncodeRunner;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::r::impl_resident_stats::a::op_class::OpClass;
-use crate::d::ram_data::RamData;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::n::step_closer::StepCloser;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::e5_descriptor::e5_descriptor;
@@ -24,7 +24,7 @@ fn embedding_of_a_passage_is_a_unit_vector() {
     let sub = e5_subengine();
     let runner = EncodeRunner { sub: Arc::clone(&sub), closer: test_closer(), dimension: 384 };
     let outputs = embed_rows(&runner, &sub, &[&["passage: Hallo"]]);
-    let Ok(RamData::Floats(vector)) = &outputs[0] else {
+    let Ok(Floats(vector)) = &outputs[0] else {
         panic!("embedding must succeed: {:?}", outputs[0]);
     };
     assert_eq!(vector.len(), e5_descriptor().dimension);

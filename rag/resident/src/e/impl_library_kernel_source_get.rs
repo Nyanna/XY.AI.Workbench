@@ -1,3 +1,4 @@
+use crate::a::adapter_error::AdapterError::UnknownKernel;
 use crate::a::adapter_error::AdapterError;
 use crate::c::lib_kernel_entry::LibKernelEntry;
 use crate::d::library_kernel_source::LibraryKernelSource;
@@ -11,6 +12,6 @@ impl LibraryKernelSource {
         self.entries
             .iter()
             .find(|e| e.name == name)
-            .ok_or_else(|| AdapterError::UnknownKernel(name.to_string()))
+            .ok_or_else(|| UnknownKernel(name.to_string()))
     }
 }

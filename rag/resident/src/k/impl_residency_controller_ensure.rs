@@ -1,3 +1,5 @@
+use crate::b::residency_error_residency::ResidencyErrorResidency::Backend;
+use crate::b::residency_error_residency::ResidencyErrorResidency::UnknownIndex;
 use crate::g::backend_factory::BackendFactory;
 use crate::a::ensure_summary::EnsureSummary;
 use crate::a::gate_residency::GateResidency;
@@ -27,7 +29,7 @@ impl ResidencyController {
         let entry = self.require(id)?;
         let gate = lock(&entry.gate);
         if gate.closed {
-            return Err(ResidencyErrorResidency::UnknownIndex(id.clone()));
+            return Err(UnknownIndex(id.clone()));
         }
         let backend = match entry.backend() {
             Some(backend) => backend,
@@ -39,12 +41,12 @@ impl ResidencyController {
                         warn!(
                             "backend creation for index {} failed: {msg}", id.as_str()
                         );
-                        ResidencyErrorResidency::Backend(msg)
+                        Backend(msg)
                     })?;
                 entry.set_backend(Some(Arc::clone(&backend)));
                 backend
             }
         };
-        backend.ensure(scope).map_err(ResidencyErrorResidency::Backend)
+        backend.ensure(scope).map_err(Backend)
     }
 }

@@ -1,7 +1,8 @@
+use crate::a::arena_kind::ArenaKind::Staging;
+use std::fs::remove_file;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::b::arena::Arena;
-use crate::a::arena_kind::ArenaKind;
 use crate::e::loaded_weights::LoadedWeights;
 use crate::d::tensor_ref::TensorRef;
 use crate::c::weight_error::WeightError;
@@ -18,7 +19,7 @@ fn copy_errors_and_empty_selection() {
     let r = regionWeight(1024);
     let all = |_: &str| true;
     let bad = Arena {
-        kind: ArenaKind::Staging,
+        kind: Staging,
         capacity: 1024,
     };
     assert!(
@@ -40,5 +41,5 @@ fn copy_errors_and_empty_selection() {
     let lw = w.copy_to_arena(&weights_arena(1024), &r, 7, &none).unwrap();
     assert!(lw.tensors.is_empty());
     assert_eq!(lw.end_offset, 7);
-    std::fs::remove_file(&p).ok();
+    remove_file(&p).ok();
 }

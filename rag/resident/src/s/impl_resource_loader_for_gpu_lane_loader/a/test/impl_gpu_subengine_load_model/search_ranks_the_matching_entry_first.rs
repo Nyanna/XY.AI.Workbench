@@ -1,8 +1,15 @@
+use crate::a::embedding_mode::EmbeddingMode::Query;
+use crate::a::scoring::Scoring::Cosine;
+use crate::c::resident_task::ResidentTask::Embed;
+use crate::c::resident_task::ResidentTask::Search;
+use crate::d::ram_data::RamData::Floats;
+use crate::d::ram_data::RamData::HitList;
+use crate::f::step_output::StepOutput::Ram;
+use std::fs::remove_dir_all;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
 use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
-use crate::a::embedding_mode::EmbeddingMode;
 use crate::o::engine::Engine;
 use crate::b::engine_error::EngineError;
 use crate::l::engine_step::EngineStep;
@@ -13,12 +20,8 @@ use crate::b::index_write_request::IndexWriteRequest;
 use crate::a::model_id::ModelId;
 use crate::r::impl_resident_stats::a::op_class::OpClass;
 use crate::a::precision::Precision;
-use crate::d::ram_data::RamData;
-use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
-use crate::a::scoring::Scoring;
 use crate::a::shutdown_report::ShutdownReport;
-use crate::f::step_output::StepOutput;
 use crate::f::task::Task;
 use crate::a::task_error::TaskError;
 use crate::a::task_params::TaskParams;
@@ -30,7 +33,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::cmp::PartialEq;
 use std::convert::Into;
 use std::default::Default;
-use std::fs;
 use std::iter::Iterator;
 use std::mem::drop;
 use std::ops::Index;
@@ -55,26 +57,26 @@ fn search_ranks_the_matching_entry_first() {
         .enqueue(embed_task(&passages, Some(request)), TaskParams::default())
         .unwrap();
     assert!(wait_output(ingest).is_ok());
-    let query = ResidentTask::Embed {
+    let query = Embed {
         texts: vec!["which programming language is built for memory safety?".into()],
-        mode: EmbeddingMode::Query,
+        mode: Query,
         model: e5_model(),
         target: None,
     };
     let embedded = wait_output(engine.enqueue(query, TaskParams::default()).unwrap());
-    let Ok(StepOutput::Ram(RamData::Floats(vector))) = embedded else {
+    let Ok(Ram(Floats(vector))) = embedded else {
         panic!("query embedding must succeed: {embedded:?}");
     };
-    let search = ResidentTask::Search {
+    let search = Search {
         query: vector,
         index: IndexId("docs".into()),
         model: e5_model(),
         top_k: 2,
-        scoring: Scoring::Cosine,
+        scoring: Cosine,
         precision: Precision::default(),
     };
     let found = wait_output(engine.enqueue(search, TaskParams::default()).unwrap());
-    let Ok(StepOutput::Ram(RamData::HitList(hits))) = &found else {
+    let Ok(Ram(HitList(hits))) = &found else {
         panic!("search must succeed: {found:?}");
     };
     assert_eq!(hits.len(), 2);
@@ -88,5 +90,5 @@ fn search_ranks_the_matching_entry_first() {
     assert!(engine.shutdown().is_ok());
     drop(engine);
     drop(store);
-    let _ = fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

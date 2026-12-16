@@ -1,4 +1,9 @@
-use crate::a::batch_limit::BatchLimit;
+use crate::a::batch_limit::BatchLimit::Tokens;
+use crate::e::init_request::InitRequest::Backoff;
+use crate::e::init_request::InitRequest::Loading;
+use crate::e::init_request::InitRequest::Ready;
+use crate::e::init_request::InitRequest::Started;
+use crate::e::init_request::InitRequest::Unavailable;
 use crate::f::batch_runner::BatchRunner;
 use crate::a::device_handle::DeviceHandle;
 use crate::c::encoder::Encoder;
@@ -8,7 +13,6 @@ use crate::f::gpu_error::GpuError;
 use crate::q::gpu_lane_loader::GpuLaneLoader;
 use crate::h::gpu_lane_resource::GpuLaneResource;
 use crate::p::gpu_subengine::GpuSubengine;
-use crate::e::init_request::InitRequest;
 use crate::h::lane_resource_config::LaneResourceConfig;
 use crate::d::lease_resource::LeaseResource;
 use crate::d::load_ticket::LoadTicket;
@@ -40,7 +44,7 @@ impl ResourceLoader<GpuLaneResource<OpMeta, ResidentStep>> for GpuLaneLoader {
         let mut limit = self.limit.clone();
         for (position, model) in self.encoders.iter().enumerate() {
             let pad = load_gpu_encoder(&self.sub, model)?;
-            if let (0, BatchLimit::Tokens { pad_token_id, .. }) = (
+            if let (0, Tokens { pad_token_id, .. }) = (
                 position,
                 &mut limit,
             ) {
@@ -75,20 +79,20 @@ fn load_gpu_encoder(sub: &GpuSubengine, model: &ModelId) -> Result<u32, String> 
             .map_err(|e| format!("encoder {model}: {e:?}"))
     };
     match request(sub)? {
-        InitRequest::Ready(lease) => lease.release(Instant::now()),
-        InitRequest::Started(ticket) => {
+        Ready(lease) => lease.release(Instant::now()),
+        Started(ticket) => {
             sub.load_model(model, ticket, Instant::now())
                 .map_err(|e| format!("encoder {model}: {e:?}"))?
         }
-        InitRequest::Loading => {
+        Loading => {
             return Err(format!("encoder {model} is loading elsewhere"));
         }
-        InitRequest::Backoff { .. } => {
+        Backoff { .. } => {
             return Err(format!("encoder {model} failed to load recently"));
         }
-        InitRequest::Unavailable => return Err(format!("encoder {model} is unavailable")),
+        Unavailable => return Err(format!("encoder {model} is unavailable")),
     }
-    let InitRequest::Ready(lease) = request(sub)? else {
+    let Ready(lease) = request(sub)? else {
         return Err(format!("encoder {model} is not ready after loading"));
     };
     let pad = lease.handle.encoder.model.config.pad_token_id;

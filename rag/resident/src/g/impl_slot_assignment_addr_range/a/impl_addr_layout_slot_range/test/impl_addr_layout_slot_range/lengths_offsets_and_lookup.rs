@@ -1,5 +1,5 @@
+use crate::d::addr_layout::AddrLayout::Variable;
 use crate::a::addr::Addr;
-use crate::d::addr_layout::AddrLayout;
 use crate::a::addr_layout_error::AddrLayoutError;
 use crate::a::slot_kernel::SlotKernel;
 use crate::c::variable_layout::VariableLayout;
@@ -10,7 +10,7 @@ use std::option::Option::Some;
 fn lengths_offsets_and_lookup() {
     let v = VariableLayout::from_lengths(10, &[4, 0, 0, 6, 0]).unwrap();
     assert_eq!(v.offsets().unwrap(), & [10, 14, 14, 14, 20, 20]);
-    let l = AddrLayout::Variable(v);
+    let l = Variable(v);
     assert_eq!(l.len(), 5);
     assert_eq!(l.slot_of(Addr(9)), None);
     assert_eq!(l.slot_of(Addr(10)), Some(SlotKernel(0)));

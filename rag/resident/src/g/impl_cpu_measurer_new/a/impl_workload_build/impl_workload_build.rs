@@ -1,3 +1,4 @@
+use crate::d::bench_error::BenchError::CannotBuildUnique;
 use crate::d::bench_error::BenchError;
 use crate::a::query::Query;
 use crate::b::query_batch::QueryBatch;
@@ -57,7 +58,7 @@ pub(crate) fn draw_unique_set(
         if zero || seen.contains(&bits) {
             rejections += 1;
             if rejections >= MAX_CONSECUTIVE_REJECTIONS {
-                return Err(BenchError::CannotBuildUnique { what });
+                return Err(CannotBuildUnique { what });
             }
             continue;
         }

@@ -1,3 +1,4 @@
+use crate::a::budget_error::BudgetError::MemoryQueryFailed;
 use crate::a::budget::Budget;
 use crate::a::budget_error::BudgetError;
 use crate::a::mem_info::MemInfo;
@@ -9,7 +10,7 @@ impl Budget {
     pub(crate) fn from_query(q: &dyn MemoryQuery, generation_reserve: u64) -> Result<Budget, BudgetError> {
         let info = q
             .query()
-            .map_err(|reason| BudgetError::MemoryQueryFailed { reason })?;
+            .map_err(|reason| MemoryQueryFailed { reason })?;
         Ok(Budget {
             free: info.free,
             total: info.total,

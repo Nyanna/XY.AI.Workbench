@@ -1,3 +1,4 @@
+use crate::c::table_swap_error::TableSwapError::UnknownReader;
 use crate::a::reader_id::ReaderId;
 use crate::b::reader_state::ReaderState;
 use crate::g::table_swap::TableSwap;
@@ -12,6 +13,6 @@ impl TableSwap {
             .readers
             .remove(&id)
             .map(|_| ())
-            .ok_or(TableSwapError::UnknownReader(id))
+            .ok_or(UnknownReader(id))
     }
 }

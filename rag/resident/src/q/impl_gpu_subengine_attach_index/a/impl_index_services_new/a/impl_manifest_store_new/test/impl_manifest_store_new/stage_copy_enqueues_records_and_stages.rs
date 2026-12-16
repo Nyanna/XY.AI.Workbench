@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::e::lane::Lane;
 use crate::i::manifest::Manifest;
 use crate::j::manifest_store::ManifestStore;
@@ -10,7 +11,6 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_index_services_new::a::im
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn stage_copy_enqueues_records_and_stages() {
@@ -30,7 +30,7 @@ fn stage_copy_enqueues_records_and_stages() {
     assert!(called);
     assert_eq!(s.staged_count(), 1);
     assert_eq!(s.publish_ready(), 0);
-    ready.store(true, Ordering::SeqCst);
+    ready.store(true, SeqCst);
     assert_eq!(s.publish_ready(), 1);
     assert_eq!(s.current().generation(), 1);
 }

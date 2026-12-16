@@ -1,3 +1,4 @@
+use crate::d::scope::Scope::Set;
 use crate::a::entry_id::EntryId;
 use crate::c::entry_set::EntrySet;
 use crate::b::hit_result::HitResult;
@@ -7,7 +8,7 @@ use std::iter::Iterator;
 
 impl SimilarityOutput {
     pub(crate) fn narrowed_scope(&self) -> Scope {
-        Scope::Set(
+        Set(
             EntrySet::from_entry_ids(self.per_query.iter().flatten().map(|h| h.id)),
         )
     }

@@ -1,3 +1,4 @@
+use crate::a::budget_error::BudgetError::DoesNotFit;
 use crate::b::arena::Arena;
 use crate::b::arena_capacities::ArenaCapacities;
 use crate::a::arena_kind::ArenaKind;
@@ -22,7 +23,7 @@ impl ArenaSet {
         if k.is_device() {
             let usable = budget.usable();
             if capacity > usable {
-                return Err(BudgetError::DoesNotFit {
+                return Err(DoesNotFit {
                     requested: capacity,
                     usable,
                 });

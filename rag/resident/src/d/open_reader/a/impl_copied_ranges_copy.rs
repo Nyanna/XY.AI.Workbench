@@ -1,3 +1,4 @@
+use crate::c::decode_error::DecodeError::Data;
 use crate::a::copied_ranges::CopiedRanges;
 use crate::c::decode_error::DecodeError;
 use std::cmp::Ord;
@@ -30,7 +31,7 @@ impl CopiedRanges {
                     .ok()
                     .zip(usize::try_from(range.end).ok())
                     .and_then(|(s, e)| bytes.get(s..e))
-                    .ok_or_else(|| DecodeError::Data("column chunk is outside the file".into()))?;
+                    .ok_or_else(|| Data("column chunk is outside the file".into()))?;
                 Ok((range.start, Bytes::copy_from_slice(slice)))
             })
             .collect::<Result<Vec<_>, DecodeError>>()?;

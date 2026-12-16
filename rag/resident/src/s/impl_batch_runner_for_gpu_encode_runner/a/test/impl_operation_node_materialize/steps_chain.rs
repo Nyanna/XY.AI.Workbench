@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::g::chain_input::ChainInput;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::log_chain::LogChain;
 use crate::i::start_chain::a::step_factory::StepFactory;
@@ -8,7 +9,6 @@ use std::iter::Iterator;
 use std::string::String;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 pub(crate) fn stepsChain(
@@ -21,7 +21,7 @@ pub(crate) fn stepsChain(
             let log = log.clone();
             let built = built.clone();
             let factory: StepFactory<TestOpChain, String> = Arc::new(move |input, _ctx| {
-                built.fetch_add(1, Ordering::SeqCst);
+                built.fetch_add(1, SeqCst);
                 log.lock().unwrap().push((index, input.clone()));
                 TestOpChain::new(index)
             });

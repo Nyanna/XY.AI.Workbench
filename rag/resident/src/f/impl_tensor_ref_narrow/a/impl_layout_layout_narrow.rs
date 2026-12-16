@@ -1,3 +1,5 @@
+use crate::a::layout_error::LayoutError::DimOutOfRange;
+use crate::a::layout_error::LayoutError::NarrowOutOfRange;
 use crate::a::layout_error::LayoutError;
 use crate::b::layout_layout::LayoutLayout;
 use std::clone::Clone;
@@ -12,13 +14,13 @@ impl LayoutLayout {
     pub(crate) fn narrow(&self, dim: usize, start: usize, len: usize) -> Result<LayoutLayout, LayoutError> {
         let rank = self.rank();
         if dim >= rank {
-            return Err(LayoutError::DimOutOfRange { dim, rank });
+            return Err(DimOutOfRange { dim, rank });
         }
         let size = self.shape[dim];
         match start.checked_add(len) {
             Some(end) if end <= size => {}
             _ => {
-                return Err(LayoutError::NarrowOutOfRange {
+                return Err(NarrowOutOfRange {
                     dim,
                     start,
                     len,

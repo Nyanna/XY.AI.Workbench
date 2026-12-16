@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::f::ensure_report::EnsureReport;
 use crate::a::entry_id::EntryId;
 use crate::f::gpu_error::GpuError;
@@ -15,7 +16,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::put_subengine::putSubengine;
 use std::clone::Clone;
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn resident_entries_are_not_copied_again() {
@@ -27,10 +27,10 @@ fn resident_entries_are_not_copied_again() {
     putSubengine(&rig, &[1, 2, 3]);
     let ids = entriesSubengine(&[1, 2, 3]);
     rig.sub.ensure_entries(&rig.id, &ids).unwrap();
-    let writes = rig.backend.visible_writes.load(Ordering::SeqCst);
+    let writes = rig.backend.visible_writes.load(SeqCst);
     let again = rig.sub.ensure_entries(&rig.id, &ids).unwrap();
     assert!(again.loaded.is_empty());
     assert_eq!(again.already_resident, ids);
     assert_eq!(again.bytes_moved, 0);
-    assert_eq!(rig.backend.visible_writes.load(Ordering::SeqCst), writes);
+    assert_eq!(rig.backend.visible_writes.load(SeqCst), writes);
 }

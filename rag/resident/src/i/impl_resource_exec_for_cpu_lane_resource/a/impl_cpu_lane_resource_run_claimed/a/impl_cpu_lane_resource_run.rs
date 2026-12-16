@@ -1,15 +1,16 @@
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::launch::Launch::Finished;
+use crate::a::launch::Launch::Pending;
 use crate::b::batch_meta::BatchMeta;
 use crate::b::batch_payload::BatchPayload;
 use crate::f::batch_runner::BatchRunner;
 use crate::c::claim_queue::ClaimQueue;
 use crate::h::cpu_lane_resource::CpuLaneResource;
-use crate::a::device_handle::DeviceHandle;
 use crate::b::event_error::EventError;
 use crate::b::exec_batch::ExecBatch;
 use crate::e::formed::Formed;
 use crate::f::has_resource_requirements::HasResourceRequirements;
 use crate::e::lane::Lane;
-use crate::a::launch::Launch;
 use log::error;
 use std::marker::Send;
 use std::marker::Sync;
@@ -29,14 +30,14 @@ where
         let Formed { mut batch, claims, .. } = formed;
         let outcome = catch_unwind(AssertUnwindSafe(|| self.runner.run(lane, &mut batch)));
         let completed = match outcome {
-            Ok(Launch::Finished) => {
+            Ok(Finished) => {
                 drop(batch);
                 true
             }
-            Ok(Launch::Pending) => {
+            Ok(Pending) => {
                 error!("cpu lane batching: runner left a batch pending");
                 let result = Err(EventError {
-                    device: DeviceHandle::Cpu,
+                    device: Cpu,
                     cause: "cpu batches run synchronously".to_string(),
                 });
                 let collected = catch_unwind(

@@ -1,5 +1,5 @@
-use crate::f::encode_and_batch::a::embed_mode::EmbedMode;
-use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema;
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Query;
+use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::Prefix;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::b::text_encoding_error::TextEncodingError;
 use crate::d::text_preprocessor::TextPreprocessor;
@@ -13,9 +13,9 @@ fn truncation_limits_to_max_seq_len() {
     let out = encode_texts(
             &t,
             &identity(),
-            &EncodingSchema::Prefix,
+            &Prefix,
             &["hello world hello world"],
-            EmbedMode::Query,
+            Query,
         )
         .unwrap();
     assert_eq!(out, vec![vec![4, 6, 2]]);

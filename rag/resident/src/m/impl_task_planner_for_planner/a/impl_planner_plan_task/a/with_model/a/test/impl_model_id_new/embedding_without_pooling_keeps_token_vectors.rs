@@ -1,11 +1,11 @@
+use crate::a::embedding_mode::EmbeddingMode::Query;
+use crate::a::pooling::Pooling::PerToken;
 use crate::c::capability_set::CapabilitySet;
-use crate::a::embedding_mode::EmbeddingMode;
 use crate::b::expand_error_expander::ExpandErrorExpander;
 use crate::b::idle_notification::IdleNotification;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::operation_kind::OperationKind;
 use crate::h::planned_operation::PlannedOperation;
-use crate::a::pooling::Pooling;
 use crate::g::task_spec::TaskSpec;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::descriptor_expander::descriptorExpander;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::embedding::embedding;
@@ -18,9 +18,9 @@ use std::option::Option::Some;
 #[test]
 fn embedding_without_pooling_keeps_token_vectors() {
     let mut cfg = descriptorExpander();
-    cfg.pooling = Pooling::PerToken;
+    cfg.pooling = PerToken;
     let ops = expand(
-            &embedding(EmbeddingMode::Query, Some("idx")),
+            &embedding(Query, Some("idx")),
             &models_with(cfg),
             &CapabilitySet::new(),
             None,

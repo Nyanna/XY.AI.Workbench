@@ -1,3 +1,9 @@
+use crate::d::scope::Scope::All;
+use crate::d::scope::Scope::Centroid;
+use crate::d::scope::Scope::Prefix;
+use crate::d::scope::Scope::Range;
+use crate::d::scope::Scope::Set;
+use crate::d::scope::Scope::Subtree;
 use crate::a::access_method::AccessMethod;
 use crate::a::centroid_resolver::CentroidResolver;
 use crate::c::entry_set::EntrySet;
@@ -7,7 +13,6 @@ use crate::a::prefix_resolver::PrefixResolver;
 use crate::a::range_resolver::RangeResolver;
 use crate::f::resolve_context::ResolveContext;
 use crate::c::resolve_error::ResolveError;
-use crate::d::scope::Scope;
 use crate::a::scope_kind::ScopeKind;
 use crate::g::scope_resolver::ScopeResolver;
 use crate::a::subtree_resolver::SubtreeResolver;
@@ -29,12 +34,12 @@ fn resolvers_reject_foreign_scopes_regardless_of_index() {
     let selector = FakeSelector::new(&[1]);
     let contexts = [ResolveContext::default(), ctx(&index, Some(&selector))];
     let foreign = [
-        Scope::All,
-        Scope::Set(EntrySet::empty()),
-        Scope::Range { start: 0, end: 1 },
-        Scope::Subtree { root: 10 },
-        Scope::Prefix { bytes: vec![1] },
-        Scope::Centroid {
+        All,
+        Set(EntrySet::empty()),
+        Range { start: 0, end: 1 },
+        Subtree { root: 10 },
+        Prefix { bytes: vec![1] },
+        Centroid {
             count: 1,
             radius: None,
         },

@@ -1,8 +1,8 @@
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Passage;
+use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::Prefix;
 use crate::a::batch::Batch;
 use crate::a::batch_config::BatchConfig;
 use crate::a::batch_error_batching::BatchErrorBatching;
-use crate::f::encode_and_batch::a::embed_mode::EmbedMode;
-use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::q::cpu_handle_factory_with_scoring::a::impl_cpu_subengine_register_model::a::impl_text_preprocessor_new::tests::pad_text::PADText;
 use crate::b::text_encoding_error::TextEncodingError;
@@ -23,9 +23,9 @@ fn batches_cover_every_input_index_exactly_once() {
     let ids = encode_texts(
             &t,
             &identity(),
-            &EncodingSchema::Prefix,
+            &Prefix,
             &texts,
-            EmbedMode::Passage,
+            Passage,
         )
         .unwrap();
     let cfg = BatchConfig {
@@ -36,9 +36,9 @@ fn batches_cover_every_input_index_exactly_once() {
     let batches = encode_and_batch(
             &t,
             &identity(),
-            &EncodingSchema::Prefix,
+            &Prefix,
             &texts,
-            EmbedMode::Passage,
+            Passage,
             &cfg,
         )
         .unwrap();

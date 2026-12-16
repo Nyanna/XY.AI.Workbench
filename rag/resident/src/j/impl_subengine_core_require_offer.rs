@@ -1,3 +1,4 @@
+use crate::b::subengine_error::SubengineError::Incompatible;
 use crate::a::resource_kind::ResourceKind;
 use crate::d::subengine_config::SubengineConfig;
 use crate::i::subengine_core::SubengineCore;
@@ -12,7 +13,7 @@ impl SubengineCore {
             Ok(())
         } else {
             Err(
-                SubengineError::Incompatible(
+                Incompatible(
                     format!("{kind:?} is not offered by {}", self.cfg.name),
                 ),
             )

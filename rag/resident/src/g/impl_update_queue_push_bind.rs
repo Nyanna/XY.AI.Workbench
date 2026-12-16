@@ -1,8 +1,8 @@
+use crate::a::update_kind::UpdateKind::Bind;
 use crate::b::entry_ref::EntryRef;
 use crate::b::slot_ref::SlotRef;
 use crate::a::stamp::Stamp;
 use crate::c::update::Update;
-use crate::a::update_kind::UpdateKind;
 use crate::d::update_queue::UpdateQueue;
 
 impl UpdateQueue {
@@ -12,7 +12,7 @@ impl UpdateQueue {
             entry,
             slot,
             stamp,
-            kind: UpdateKind::Bind,
+            kind: Bind,
         });
     }
 }

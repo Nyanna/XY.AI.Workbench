@@ -1,3 +1,6 @@
+use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::reply::Reply::Cancel;
+use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::reply::Reply::Done;
+use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::reply::Reply::Fail;
 use crate::b::claim_error_task::ClaimErrorTask;
 use crate::b::complete_error::CompleteError;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::data::Data;
@@ -5,7 +8,6 @@ use crate::g::enqueue::Enqueue;
 use crate::a::enqueue_error::EnqueueError;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::mock_queue::MockQueue;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::out_enum::Out;
-use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::reply::Reply;
 use crate::f::task::Task;
 use crate::a::task_params::TaskParams;
 use std::clone::Clone;
@@ -36,15 +38,15 @@ impl Enqueue<Data, Out, String> for MockQueue {
         let reply = (self.respond)(&data, n);
         let task = Task::new(data, params);
         match reply {
-            Reply::Done(out) => {
+            Done(out) => {
                 task.claim().unwrap();
                 task.complete(Ok(out)).unwrap();
             }
-            Reply::Fail(msg) => {
+            Fail(msg) => {
                 task.claim().unwrap();
                 task.complete(Err(msg.to_string())).unwrap();
             }
-            Reply::Cancel => {
+            Cancel => {
                 assert!(task.cancel());
             }
         }

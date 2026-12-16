@@ -1,7 +1,7 @@
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Query;
+use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::Prefix;
 use crate::a::batch::Batch;
 use crate::a::batch_config::BatchConfig;
-use crate::f::encode_and_batch::a::embed_mode::EmbedMode;
-use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema;
 use crate::q::cpu_handle_factory_with_scoring::a::impl_cpu_subengine_register_model::a::impl_text_preprocessor_new::tests::failing_text_encoding::FailingTextEncoding;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::a::normalize_error::NormalizeError;
@@ -22,18 +22,18 @@ fn normalizer_failure_is_passed_through() {
     let err = encode_texts(
             &t,
             &pre,
-            &EncodingSchema::Prefix,
+            &Prefix,
             &["hello", "bad text"],
-            EmbedMode::Query,
+            Query,
         )
         .unwrap_err();
     assert_eq!(err, TextEncodingError::Normalize(NormalizeError("boom".to_string())));
     let err = encode_and_batch(
         &t,
         &pre,
-        &EncodingSchema::Prefix,
+        &Prefix,
         &["bad"],
-        EmbedMode::Query,
+        Query,
         &configText(),
         )
         .unwrap_err();

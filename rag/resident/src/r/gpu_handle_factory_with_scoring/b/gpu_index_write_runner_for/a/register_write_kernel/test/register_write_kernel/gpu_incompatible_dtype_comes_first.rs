@@ -1,6 +1,7 @@
+use candle_core::DType;
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::a::compiler_error::CompilerError;
 use crate::a::d_type_d::DTypeD;
-use crate::a::device_handle::DeviceHandle;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::env_embedding::EnvEmbedding;
 use crate::e::gpu_write_ticket::GpuWriteTicket;
 use crate::g::kernel_register::KernelRegister;
@@ -22,9 +23,9 @@ use std::option::Option::None;
 
 #[test]
 fn gpu_incompatible_dtype_comes_first() {
-    let e = env_withEmbedding(DeviceHandle::Gpu(0), false, None, None);
+    let e = env_withEmbedding(Gpu(0), false, None, None);
     let res = reservation(0);
-    let bad = tensor_of(candle_core::DType::F16, &[2, 3]);
+    let bad = tensor_of(DType::F16, &[2, 3]);
     for d in [DTypeD::U8, DTypeD::U32, DTypeD::I64] {
         let err = gpu_err(
             write_embeddings_gpu(

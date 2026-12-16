@@ -1,8 +1,11 @@
+use crate::a::side::Side::Candidate;
+use crate::a::side::Side::Reference;
+use crate::b::deviation_kind::DeviationKind::CountMismatch;
+use crate::b::deviation_kind::DeviationKind::RankMismatch;
+use crate::b::deviation_kind::DeviationKind::ValueMismatch;
 use crate::c::deviation::Deviation;
-use crate::b::deviation_kind::DeviationKind;
 use crate::a::hit_topk::HitTopk;
 use crate::a::segment_id::SegmentId;
-use crate::a::side::Side;
 use std::cmp::Ord;
 use std::convert::From;
 use std::iter::Iterator;
@@ -23,7 +26,7 @@ pub(crate) fn compare_hits(
             out.push(Deviation {
                 segment,
                 query,
-                kind: DeviationKind::ValueMismatch {
+                kind: ValueMismatch {
                     rank: i,
                     candidate: c.score,
                     reference: r.score,
@@ -42,7 +45,7 @@ pub(crate) fn compare_hits(
                 out.push(Deviation {
                     segment,
                     query,
-                    kind: DeviationKind::RankMismatch {
+                    kind: RankMismatch {
                         rank: i,
                         candidate_offset: c.offset,
                         reference_offset: r.offset,
@@ -54,14 +57,14 @@ pub(crate) fn compare_hits(
     }
     if candidate.len() != reference.len() {
         let missing_on = if candidate.len() < reference.len() {
-            Side::Candidate
+            Candidate
         } else {
-            Side::Reference
+            Reference
         };
         out.push(Deviation {
             segment,
             query,
-            kind: DeviationKind::CountMismatch {
+            kind: CountMismatch {
                 candidate_len: candidate.len(),
                 reference_len: reference.len(),
                 from_rank: n,

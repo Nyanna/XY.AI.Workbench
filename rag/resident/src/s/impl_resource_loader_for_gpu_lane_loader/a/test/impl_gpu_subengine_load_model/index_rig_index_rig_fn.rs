@@ -1,5 +1,5 @@
+use crate::a::device_class::DeviceClass::Gpu;
 use crate::a::d_type_d::DTypeD;
-use crate::a::device_class::DeviceClass;
 use crate::q::gpu_device_manager::GpuDeviceManager;
 use crate::f::gpu_error::GpuError;
 use crate::p::gpu_index_write_runner::GpuIndexWriteRunner;
@@ -45,7 +45,7 @@ pub(crate) fn index_rigIndexRig(tag: &str) -> IndexRigIndexRig {
     let workspace = Arc::new(gpu_workspace_for(&sub).unwrap());
     let plans = WritePlanRegistry::new();
     let mut closer = test_closer();
-    closer.device = DeviceClass::Gpu(0);
+    closer.device = Gpu(0);
     let runner = gpu_index_write_runner_for(
         &sub,
         Arc::clone(&store),

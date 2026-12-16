@@ -1,3 +1,5 @@
+use crate::e::gpu_manager_error::GpuManagerError::Mapping;
+use crate::e::gpu_manager_error::GpuManagerError::UnknownSegment;
 use crate::a::addr::Addr;
 use crate::g::address_map::AddressMap;
 use crate::f::entry_address::EntryAddress;
@@ -48,7 +50,7 @@ impl GpuManager {
                 .records
                 .iter()
                 .find(|r| r.id == id)
-                .ok_or(GpuManagerError::UnknownSegment(id.0))?;
+                .ok_or(UnknownSegment(id.0))?;
             let entry = EntryAddress::new(
                     id,
                     record.view,
@@ -56,7 +58,7 @@ impl GpuManager {
                     Arc::clone(&record.states),
                     Arc::clone(&record.assignment),
                 )
-                .map_err(GpuManagerError::Mapping)?;
+                .map_err(Mapping)?;
             (record.segment, entry)
         };
         let region = segment.region;
@@ -83,7 +85,7 @@ impl GpuManager {
         inner.services.eviction().remove(EvictKey(id.0));
         let cleared = inner.cleanup_segment(id);
         lock(&inner.deferred).push((segment, table_epoch));
-        log::info!(
+        info!(
             "gpu_manager: segment {} released, {} entries cleared", id.0, cleared.len()
         );
         Ok(ReleasedSegment {

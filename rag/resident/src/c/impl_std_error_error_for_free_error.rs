@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::b::free_error::FreeError;
 
-impl std::error::Error for FreeError {}
+impl Error for FreeError {}

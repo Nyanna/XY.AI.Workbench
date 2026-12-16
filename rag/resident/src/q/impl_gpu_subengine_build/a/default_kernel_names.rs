@@ -1,3 +1,4 @@
+use crate::a::resource_kind::ResourceKind::Scorer;
 use crate::a::kernel_score_dot::KERNEL_SCORE_DOT;
 use crate::a::resource_kind::ResourceKind;
 use std::collections::HashMap;
@@ -6,7 +7,7 @@ use std::string::String;
 use std::string::ToString;
 
 pub(crate) fn default_kernel_names() -> HashMap<ResourceKind, String> {
-    HashMap::from([(ResourceKind::Scorer, KERNEL_SCORE_DOT.to_string())])
+    HashMap::from([(Scorer, KERNEL_SCORE_DOT.to_string())])
 }
 
 #[cfg(test)]

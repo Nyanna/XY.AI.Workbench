@@ -1,3 +1,4 @@
+use crate::b::index_error::IndexError::InvalidVectorLength;
 use crate::a::access_method::AccessMethod;
 use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
@@ -61,7 +62,7 @@ impl Index for MemIndexIndex {
     fn write(&self, id: EntryId, p: PayloadRef<'_>) -> Result<Stamp, IndexError> {
         let elem = self.dtype().size_in_bytes();
         if p.vector.len() % elem != 0 {
-            return Err(IndexError::InvalidVectorLength {
+            return Err(InvalidVectorLength {
                 len: p.vector.len(),
                 elem_size: elem,
             });

@@ -1,5 +1,5 @@
 use crate::c::access_region::AccessRegion;
-use crate::k::fixture_or_skip::a::bytes::a::mem_backend_embedding::MemBackendEmbedding;
+use crate::tests::fixture_or_skip::a::bytes::a::mem_backend_embedding::MemBackendEmbedding;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::mem_with::mem_with;
 use std::option::Option::None;
 use std::sync::Arc;

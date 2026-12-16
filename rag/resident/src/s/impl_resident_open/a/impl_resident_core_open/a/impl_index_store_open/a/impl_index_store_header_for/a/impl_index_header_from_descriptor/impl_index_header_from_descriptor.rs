@@ -1,3 +1,7 @@
+use crate::a::pooling::Pooling::Cls;
+use crate::a::pooling::Pooling::Mean;
+use crate::a::pooling::Pooling::PerToken;
+use crate::b::format_error::FormatError::SchemaIncompatible;
 use crate::b::compute_d_types::ComputeDTypes;
 use crate::a::d_type_d::DTypeD;
 use crate::a::expected_pooling::EXPECTED_POOLING;
@@ -13,7 +17,6 @@ use crate::a::key_storage_dtype::KEY_STORAGE_DTYPE;
 use crate::a::mismatch::Mismatch;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::normalization::Normalization;
-use crate::a::pooling::Pooling;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_index_header_from_descriptor::a::schema_version_index::SCHEMA_VERSIONIndex;
 use crate::a::tokenizer_fingerprint::TokenizerFingerprint;
 use std::borrow::ToOwned;
@@ -38,8 +41,8 @@ impl IndexHeader {
             mismatches.push(Mismatch::new(KEY_DIMENSION, EXPECTED_POSITIVE, "0"));
         }
         let pooling = match d.pooling {
-            Pooling::Mean | Pooling::PerToken => Some(d.pooling),
-            Pooling::Cls => {
+            Mean | PerToken => Some(d.pooling),
+            Cls => {
                 mismatches.push(Mismatch::new(KEY_POOLING, EXPECTED_POOLING, "cls"));
                 None
             }
@@ -55,12 +58,12 @@ impl IndexHeader {
                 );
         }
         let Some(pooling) = pooling else {
-            return Err(FormatError::SchemaIncompatible {
+            return Err(SchemaIncompatible {
                 mismatches,
             });
         };
         if !mismatches.is_empty() {
-            return Err(FormatError::SchemaIncompatible {
+            return Err(SchemaIncompatible {
                 mismatches,
             });
         }

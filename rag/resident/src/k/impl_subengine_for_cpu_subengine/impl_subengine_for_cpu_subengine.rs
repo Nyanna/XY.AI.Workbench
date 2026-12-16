@@ -1,3 +1,7 @@
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Normalizer;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
+use crate::a::resource_state::ResourceState::Ready;
 use crate::c::capability_set::CapabilitySet;
 use crate::j::cpu_subengine::CpuSubengine;
 use crate::d::loaded_encoder::LoadedEncoder;
@@ -8,7 +12,6 @@ use crate::a::resource_key::ResourceKey;
 use crate::a::resource_kind::ResourceKind;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::e::resource_requirements::ResourceRequirements;
-use crate::a::resource_state::ResourceState;
 use crate::f::subengine::Subengine;
 use crate::i::subengine_core::SubengineCore;
 use crate::f::encoder_key_of::encoder_key_of;
@@ -41,10 +44,10 @@ impl Subengine for CpuSubengine {
             return false;
         }
         match kind {
-            ResourceKind::Encoder => {
+            Encoder => {
                 any_ready(&self.encoders, &self.model_keys(model, encoder_key_of))
             }
-            ResourceKind::Tokenizer | ResourceKind::Normalizer => {
+            Tokenizer | Normalizer => {
                 any_ready(&self.tokenizers, &self.model_keys(model, tokenizer_key_of))
             }
             _ => self.core.is_loaded(kind, model),
@@ -68,5 +71,5 @@ fn any_ready<H: Send + Sync + 'static>(
     registry: &ResourceRegistry<H>,
     keys: &[ResourceKey],
 ) -> bool {
-    keys.iter().any(|k| registry.state(k) == Some(ResourceState::Ready))
+    keys.iter().any(|k| registry.state(k) == Some(Ready))
 }

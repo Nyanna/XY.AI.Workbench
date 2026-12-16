@@ -1,3 +1,8 @@
+use crate::a::access_method::AccessMethod::Centroid;
+use crate::a::access_method::AccessMethod::Range;
+use crate::b::index_error::IndexError::NotFound;
+use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode::FailOn;
+use std::sync::atomic::Ordering::SeqCst;
 use crate::a::access_method::AccessMethod;
 use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
@@ -23,12 +28,11 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Weak;
-use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 impl Index for MockIndexLoad {
     fn access_methods(&self) -> &[AccessMethod] {
-        &[AccessMethod::Centroid]
+        &[Centroid]
     }
 
     fn delete(&self, _id: EntryId) -> Result<Option<Stamp>, IndexError> {
@@ -56,13 +60,13 @@ impl Index for MockIndexLoad {
     }
 
     fn summary(&self, node: NodeId) -> Result<SummaryIndex, IndexError> {
-        self.calls.fetch_add(1, Ordering::SeqCst);
+        self.calls.fetch_add(1, SeqCst);
         if let Some(m) = self.manager.get().and_then(Weak::upgrade) {
             let _ = m.resident_bytes();
         }
         match self.mode {
-            Mode::Unsupported => Err(IndexError::Unsupported(AccessMethod::Centroid)),
-            Mode::FailOn(n) if n == node.0 => Err(IndexError::NotFound),
+            Mode::Unsupported => Err(IndexError::Unsupported(Centroid)),
+            FailOn(n) if n == node.0 => Err(NotFound),
             _ => {
                 Ok(SummaryIndex {
                     node,
@@ -79,6 +83,6 @@ impl Index for MockIndexLoad {
         _id: EntryId,
         _payload: PayloadRef<'_>,
     ) -> Result<Stamp, IndexError> {
-        Err(IndexError::Unsupported(AccessMethod::Range))
+        Err(IndexError::Unsupported(Range))
     }
 }

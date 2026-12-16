@@ -1,3 +1,4 @@
+use crate::b::resident_task_error::ResidentTaskError::Contract;
 use crate::g::chain_input::ChainInput;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
@@ -37,7 +38,7 @@ impl StepCloser {
                 match step.step.finish(output, &*step.sink) {
                     Ok(_) => return,
                     Err(e) => {
-                        ResidentTaskError::Contract(
+                        Contract(
                             format!("{kind:?} step could not continue its chain: {e:?}"),
                         )
                     }

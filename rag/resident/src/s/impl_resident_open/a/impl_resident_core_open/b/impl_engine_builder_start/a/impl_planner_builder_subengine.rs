@@ -1,3 +1,4 @@
+use crate::a::planner_config_error::PlannerConfigError::DuplicateSubengine;
 use crate::k::planner_builder::PlannerBuilder;
 use crate::a::planner_config_error::PlannerConfigError;
 use crate::f::subengine::Subengine;
@@ -15,7 +16,7 @@ impl<D, T, E, V> PlannerBuilder<D, T, E, V> {
     ) -> Result<Self, PlannerConfigError> {
         let name = s.name();
         if self.engines.iter().any(|(n, _)| *n == name) {
-            return Err(PlannerConfigError::DuplicateSubengine(name));
+            return Err(DuplicateSubengine(name));
         }
         self.engines.push((name, s));
         Ok(self)

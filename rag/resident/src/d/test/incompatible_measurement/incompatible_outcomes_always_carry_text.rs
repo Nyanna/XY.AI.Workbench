@@ -1,4 +1,4 @@
-use crate::c::deviation_outcome::DeviationOutcome;
+use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
 use crate::b::validity::Validity;
 use crate::a::validity_kind::ValidityKind;
 use crate::d::incompatible_measurement::incompatibleMeasurement;
@@ -9,7 +9,7 @@ use std::string::ToString;
 fn incompatible_outcomes_always_carry_text() {
     for text in ["why".to_string(), String::new()] {
         match incompatibleMeasurement(text) {
-            DeviationOutcome::Incompatible { validity } => {
+            Incompatible { validity } => {
                 assert_eq!(validity.kind, ValidityKind::Degenerate);
                 assert!(! validity.text.is_empty());
             }

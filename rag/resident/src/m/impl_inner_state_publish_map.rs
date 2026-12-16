@@ -1,3 +1,5 @@
+use crate::b::map_error::MapError::StaleMapping;
+use crate::e::gpu_manager_error::GpuManagerError::Mapping;
 use crate::g::address_map::AddressMap;
 use crate::a::epoch::Epoch;
 use crate::e::gpu_manager_error::GpuManagerError;
@@ -20,14 +22,14 @@ impl InnerState {
         let store = self.services.mapping_store();
         let mut attempt = 1;
         loop {
-            let mut map = store.next().map_err(GpuManagerError::Mapping)?;
-            edit(&mut map).map_err(GpuManagerError::Mapping)?;
+            let mut map = store.next().map_err(Mapping)?;
+            edit(&mut map).map_err(Mapping)?;
             match store.publish(map) {
                 Ok(epoch) => return Ok(epoch),
-                Err(MapError::StaleMapping { .. }) if attempt < PUBLISH_ATTEMPTS => {
+                Err(StaleMapping { .. }) if attempt < PUBLISH_ATTEMPTS => {
                     attempt += 1;
                 }
-                Err(e) => return Err(GpuManagerError::Mapping(e)),
+                Err(e) => return Err(Mapping(e)),
             }
         }
     }

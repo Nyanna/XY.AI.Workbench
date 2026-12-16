@@ -1,3 +1,4 @@
+use crate::a::resident_error::ResidentError::Index;
 use crate::a::d_type_d::DTypeD;
 use crate::a::resident_error::ResidentError;
 use half::bf16;
@@ -14,7 +15,7 @@ pub(crate) fn encode_vector(dtype: DTypeD, values: &[f32]) -> Result<Vec<u8>, Re
         DTypeD::F32 => Ok(values.iter().flat_map(|v| v.to_le_bytes()).collect()),
         DTypeD::F16 => Ok(values.iter().flat_map(|v| f16::from_f32(*v).to_le_bytes()).collect()),
         DTypeD::BF16 => Ok(values.iter().flat_map(|v| bf16::from_f32(*v).to_le_bytes()).collect()),
-        other => Err(ResidentError::Index(format!("vectors cannot be stored as {other:?}"))),
+        other => Err(Index(format!("vectors cannot be stored as {other:?}"))),
     }
 }
 

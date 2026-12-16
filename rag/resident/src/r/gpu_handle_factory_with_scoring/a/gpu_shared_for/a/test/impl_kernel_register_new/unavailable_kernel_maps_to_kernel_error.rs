@@ -1,6 +1,6 @@
+use crate::a::device_handle::DeviceHandle::Cpu;
 use crate::a::compute_capability::ComputeCapability;
 use crate::a::d_type_d::DTypeD;
-use crate::a::device_handle::DeviceHandle;
 use crate::d::event::Event;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_gpu::FixtureGpu;
 use crate::d::gpu_kernel_error::GpuKernelError;
@@ -15,7 +15,7 @@ use std::option::Option::None;
 
 #[test]
 fn unavailable_kernel_maps_to_kernel_error() {
-    let f = fixture_on::<8>(DeviceHandle::Cpu, None);
+    let f = fixture_on::<8>(Cpu, None);
     let mut lane = laneGpu();
     let err = f.kernels.dense_dot(&mut lane, DTypeD::F32, &params(0, 2), 0).unwrap_err();
     assert!(matches!(err, GpuKernelError::Kernel(KernelError::Unavailable(_))));

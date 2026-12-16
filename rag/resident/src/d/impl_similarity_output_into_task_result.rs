@@ -1,3 +1,4 @@
+use crate::c::task_result::TaskResult::Hits;
 use crate::b::hit_result::HitResult;
 use crate::c::similarity_output::SimilarityOutput;
 use crate::c::task_result::TaskResult;
@@ -6,6 +7,6 @@ use std::iter::Iterator;
 
 impl SimilarityOutput {
     pub(crate) fn into_task_result(self) -> TaskResult {
-        TaskResult::Hits(self.per_query.into_iter().flatten().collect())
+        Hits(self.per_query.into_iter().flatten().collect())
     }
 }

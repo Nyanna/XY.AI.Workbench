@@ -1,6 +1,9 @@
+use crate::b::repr::Repr::Bitmap;
+use crate::b::repr::Repr::Runs;
+use std::borrow::Cow::Borrowed;
+use std::borrow::Cow::Owned;
 use crate::a::chunk_bits::CHUNK_BITS;
 use crate::c::entry_set::EntrySet;
-use crate::b::repr::Repr;
 use crate::a::run::Run;
 use crate::a::words_per_chunk::WORDS_PER_CHUNK;
 use std::borrow::Cow;
@@ -14,8 +17,8 @@ use std::vec::Vec;
 impl EntrySet {
     pub(crate) fn run_slice(&self) -> Cow<'_, [Run]> {
         match &self.repr {
-            Repr::Runs(v) => Cow::Borrowed(v),
-            Repr::Bitmap(m) => Cow::Owned(bitmap_runs(m)),
+            Runs(v) => Borrowed(v),
+            Bitmap(m) => Owned(bitmap_runs(m)),
         }
     }
 }

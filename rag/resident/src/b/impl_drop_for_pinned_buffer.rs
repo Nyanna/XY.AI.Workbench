@@ -1,5 +1,5 @@
+use cudarc::driver::result::free_host;
 use crate::a::pinned_buffer::PinnedBuffer;
-use cudarc::driver::result as drv;
 use cudarc::driver::result;
 use libc::c_void;
 use std::ops::Drop;
@@ -12,7 +12,7 @@ impl Drop for PinnedBuffer {
         }
         if let Some(ctx) = &self.ctx {
             if ctx.bind_to_thread().is_ok() {
-                let _ = unsafe { drv::free_host(self.ptr.as_ptr().cast::<c_void>()) };
+                let _ = unsafe { free_host(self.ptr.as_ptr().cast::<c_void>()) };
             }
         }
     }

@@ -1,4 +1,5 @@
-use crate::a::bounds::Bounds;
+use crate::a::bounds::Bounds::Fixed;
+use crate::a::bounds::Bounds::Variable;
 use crate::b::geometry_max::GeometryMax;
 use std::convert::From;
 use std::ops::Div;
@@ -7,13 +8,13 @@ impl GeometryMax<'_> {
     /// (first row, row count) of a validated slot.
     pub(crate) fn rows(&self, slot: u32) -> (usize, usize) {
         match &self.bounds {
-            Bounds::Fixed { tokens_per_entry } => {
+            Fixed { tokens_per_entry } => {
                 (
                     u64::from(slot).wrapping_mul(*tokens_per_entry) as usize,
                     *tokens_per_entry as usize,
                 )
             }
-            Bounds::Variable { offsets, row_bytes } => {
+            Variable { offsets, row_bytes } => {
                 let i = slot as usize;
                 let start = offsets[i] / row_bytes;
                 let end = offsets[i + 1] / row_bytes;

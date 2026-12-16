@@ -1,3 +1,4 @@
+use std::sync::mpsc::channel;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::first_call::FirstCall;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::gated::Gated;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::gated_warm_up::GatedWarmUp;
@@ -13,11 +14,10 @@ use std::default::Default;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
-use std::sync::mpsc;
 
 pub(crate) fn gated(first: FirstCall) -> Gated {
-    let (entered_tx, entered) = mpsc::channel();
-    let (open, gate_rx) = mpsc::channel();
+    let (entered_tx, entered) = channel();
+    let (open, gate_rx) = channel();
     let warm = Arc::new(GatedWarmUp {
         calls: AtomicUsize::new(0),
         first,

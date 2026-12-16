@@ -1,8 +1,10 @@
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::a::arena_kind::ArenaKind::Workspace;
+use std::fs::remove_dir_all;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::f::allocator::Allocator;
 use crate::g::allocator_set::AllocatorSet;
-use crate::a::arena_kind::ArenaKind;
 use crate::e::bookkeeping::Bookkeeping;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::d_type_d::DTypeD;
@@ -51,7 +53,6 @@ use crate::a::lock::lock;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::task_output::task_output;
 use std::clone::Clone;
 use std::cmp::PartialEq;
-use std::fs;
 use std::iter::Extend;
 use std::iter::Iterator;
 use std::ops::Mul;
@@ -72,8 +73,8 @@ fn device_rows_reach_vram_and_the_index_store() {
     assert_eq!(task_output(&task), Ok(RamData::HitList(vec![(first, 0.0), (second, 0.0)])));
     let index = rig.store.index();
     let gpu = &rig.runner.memory.gpu;
-    let mut arena = vec![0u8; rig.sub.vram().arena_region(ArenaKind::IndexSegments).unwrap().len()];
-    rig.sub.vram().arena_region(ArenaKind::IndexSegments).unwrap().read(0, &mut arena).unwrap();
+    let mut arena = vec![0u8; rig.sub.vram().arena_region(IndexSegments).unwrap().len()];
+    rig.sub.vram().arena_region(IndexSegments).unwrap().read(0, &mut arena).unwrap();
     for ((id, meta), row) in entries.iter().zip(rows.chunks(384)) {
         let payload = index.read(*id);
         assert_eq!(decode_vector(index.dtype(), &payload.vector).unwrap(), row.to_vec());
@@ -91,7 +92,7 @@ fn device_rows_reach_vram_and_the_index_store() {
     assert!(rig.runner.pending.lock().unwrap().is_empty());
     assert_eq!(rig.plans.len(), 0);
     assert!(lock(&gpu.inner.state).in_flight.is_empty());
-    let allocator = rig.workspace.allocators.allocator(ArenaKind::Workspace).unwrap();
+    let allocator = rig.workspace.allocators.allocator(Workspace).unwrap();
     assert!(!allocator.bookkeeping.is_live(&input.handle), "the input region is released");
-    let _ = fs::remove_dir_all(&rig.dir);
+    let _ = remove_dir_all(&rig.dir);
 }

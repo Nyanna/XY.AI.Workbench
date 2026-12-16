@@ -1,4 +1,4 @@
-use crate::a::device_handle::DeviceHandle;
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::h::gpu_kernels::GpuKernels;
 use crate::a::kernel_error::KernelError;
 use crate::g::kernel_register::KernelRegister;
@@ -14,7 +14,7 @@ use std::sync::Arc;
 pub(crate) fn kernels(launcher: &Arc<MockLauncherGpuMeasurer>) -> Arc<GpuKernels<8>> {
     let register = Arc::new(
         KernelRegister::new(
-            DeviceHandle::Gpu(0),
+            Gpu(0),
             Arc::new(NullCompiler),
             Arc::new(MockLoaderGpuMeasurer),
             library_kernel_source(),

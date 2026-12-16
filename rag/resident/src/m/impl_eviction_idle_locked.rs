@@ -1,5 +1,5 @@
+use crate::a::evict_reason::EvictReason::Idle;
 use crate::a::evict_key::EvictKey;
-use crate::a::evict_reason::EvictReason;
 use crate::i::eviction::Eviction;
 use crate::f::eviction_outcome::EvictionOutcome;
 use crate::a::eviction_policy::EvictionPolicy;
@@ -29,6 +29,6 @@ impl Eviction {
             keys.sort();
             keys
         };
-        self.run(tier, keys, EvictReason::Idle)
+        self.run(tier, keys, Idle)
     }
 }

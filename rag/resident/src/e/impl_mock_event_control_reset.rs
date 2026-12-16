@@ -1,9 +1,9 @@
+use crate::a::mock_status::MockStatus::Pending;
 use crate::c::mock_event_control::MockEventControl;
-use crate::a::mock_status::MockStatus;
 
 impl MockEventControl {
     pub(crate) fn reset(&self) {
-        self.set(MockStatus::Pending);
+        self.set(Pending);
     }
 }
 

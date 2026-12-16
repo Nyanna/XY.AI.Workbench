@@ -1,3 +1,4 @@
+use crate::h::impl_index_store_save::a::save_error::SaveError::Unavailable;
 use crate::h::impl_index_store_save::a::save_error::SaveError;
 use crate::a::save_outcome::SaveOutcome;
 use std::path::Path;
@@ -7,7 +8,7 @@ use std::string::String;
 
 pub(crate) fn unavailable_cause(result: Result<SaveOutcome, SaveError>, path: &Path) -> String {
     match result {
-        Err(SaveError::Unavailable { path: p, cause }) => {
+        Err(Unavailable { path: p, cause }) => {
             assert_eq!(p, path);
             cause
         }

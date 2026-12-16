@@ -1,4 +1,4 @@
-use crate::a::arena_kind::ArenaKind;
+use crate::a::arena_kind::ArenaKind::Weights;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::i::cpu_backend::CpuBackend;
 use crate::k::impl_cpu_backend_write::tests::g_::G;
@@ -16,11 +16,11 @@ use std::vec::Vec;
 #[test]
 fn copy_rejects_sub_regions_and_uses_memmove_semantics() {
     let b = backendCpu();
-    let big = b.allocate(ArenaKind::Weights, 2 * G, 1).unwrap();
-    let src = RegionHandle::new(ArenaKind::Weights, big.offset(), G, big.generation())
+    let big = b.allocate(Weights, 2 * G, 1).unwrap();
+    let src = RegionHandle::new(Weights, big.offset(), G, big.generation())
         .unwrap();
     let dst = RegionHandle::new(
-            ArenaKind::Weights,
+            Weights,
             big.offset() + G / 2,
             G,
             big.generation(),

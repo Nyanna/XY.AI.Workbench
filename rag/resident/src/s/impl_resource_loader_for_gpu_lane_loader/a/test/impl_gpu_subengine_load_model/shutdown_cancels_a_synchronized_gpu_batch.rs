@@ -1,3 +1,9 @@
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
+use std::fs::remove_dir_all;
+use std::thread::scope as thread_scope;
+use std::thread::yield_now;
 use crate::a::closed_gate::ClosedGate;
 use crate::b::device_counters::DeviceCounters;
 use crate::o::engine::Engine;
@@ -19,7 +25,6 @@ use crate::c::plan_error::PlanError;
 use crate::l::planner_handle::PlannerHandle;
 use crate::i::processor::Processor;
 use crate::d::queue::Queue;
-use crate::a::queue_kind::QueueKind;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::a::resource_kind::ResourceKind;
@@ -40,7 +45,6 @@ use crate::a::lock::lock;
 use std::clone::Clone;
 use std::cmp::PartialOrd;
 use std::default::Default;
-use std::fs;
 use std::mem::drop;
 use std::ops::Add;
 use std::ops::Fn;
@@ -50,7 +54,6 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::sync::Arc;
-use std::thread;
 use std::time::Duration;
 use std::time::Instant;
 
@@ -80,7 +83,7 @@ fn shutdown_cancels_a_synchronized_gpu_batch() {
         assert!(Instant::now() < deadline, "no GPU batch was launched");
         let (_, hints) = gpu.step_gpu(Instant::now());
         general.step_general(Instant::now(), &hints);
-        thread::yield_now();
+        yield_now();
     }
     let (event, control) = Event::mock();
     {
@@ -92,10 +95,10 @@ fn shutdown_cancels_a_synchronized_gpu_batch() {
     drop(gpu);
     drop(general);
     assert_eq!(task.state(), TaskState::Claimed);
-    thread::scope(|scope| {
+    thread_scope(|scope| {
         let shutdown = scope.spawn(|| engine.shutdown());
         while !lock(&engine.wiring.completion.entries).is_empty() {
-            thread::yield_now();
+            yield_now();
         }
         let state_before_sync = task.state();
         let was_blocked = !shutdown.is_finished();
@@ -107,10 +110,10 @@ fn shutdown_cancels_a_synchronized_gpu_batch() {
     assert_eq!(task.state(), TaskState::Cancelled);
     assert!(matches!(task.result(), Some(Err(TaskError::Cancelled))));
     assert!(lock(& engine.wiring.completion.entries).is_empty());
-    for kind in [QueueKind::Cpu, QueueKind::Gpu, QueueKind::Shared] {
+    for kind in [Cpu, Gpu, Shared] {
         assert!(engine.wiring.ops_queue(kind).is_empty());
     }
     drop(engine);
     drop(store);
-    let _ = fs::remove_dir_all(dir);
+    let _ = remove_dir_all(dir);
 }

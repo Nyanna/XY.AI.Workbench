@@ -1,4 +1,4 @@
-use crate::a::device_kind::DeviceKind;
+use crate::a::device_kind::DeviceKind::Cpu;
 use crate::a::lib_tensor::LibTensor;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::transformer_error::TransformerError;
@@ -7,7 +7,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 
 #[test]
 fn invalid_batches_are_rejected() {
-    let model = TransformerModel::load(&e5_descriptor(), DeviceKind::Cpu).unwrap();
+    let model = TransformerModel::load(&e5_descriptor(), Cpu).unwrap();
     assert!(model.forward_hidden(&[], &[], 0, 4).is_err());
     assert!(model.forward_hidden(&[0, 1], &[1], 1, 2).is_err());
     assert!(model.forward_hidden(&[0, u32::MAX], &[1, 1], 1, 2).is_err());

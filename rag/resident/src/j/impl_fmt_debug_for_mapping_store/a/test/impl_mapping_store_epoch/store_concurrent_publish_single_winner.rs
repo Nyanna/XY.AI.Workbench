@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::g::address_map::AddressMap;
 use crate::b::map_error::MapError;
 use crate::h::mapping_store::MappingStore;
@@ -13,7 +14,7 @@ fn store_concurrent_publish_single_winner() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let s = Arc::clone(&store);
-            std::thread::spawn(move || {
+            spawn(move || {
                 let m = s.next().unwrap();
                 s.publish(m).is_ok()
             })

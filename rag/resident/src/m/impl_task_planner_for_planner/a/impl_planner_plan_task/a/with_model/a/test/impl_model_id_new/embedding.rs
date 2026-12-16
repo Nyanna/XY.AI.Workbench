@@ -1,3 +1,4 @@
+use crate::g::task_spec::TaskSpec::Embedding;
 use crate::a::embedding_mode::EmbeddingMode;
 use crate::d::embedding_task::EmbeddingTask;
 use crate::a::index_id::IndexId;
@@ -8,7 +9,7 @@ use std::option::Option;
 use std::string::ToString;
 
 pub(crate) fn embedding(mode: EmbeddingMode, target: Option<&str>) -> TaskSpec {
-    TaskSpec::Embedding {
+    Embedding {
         task: EmbeddingTask::new("hello".to_string(), ModelId::new(MODEL), mode),
         target_index: target.map(IndexId::new),
     }

@@ -1,6 +1,7 @@
+use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
+use crate::c::deviation_outcome::DeviationOutcome::Measured;
 use crate::d::bench_error::BenchError;
 use crate::a::deviation_config::DeviationConfig;
-use crate::c::deviation_outcome::DeviationOutcome;
 use crate::e::measure_error::MeasureError;
 use crate::a::reference_cache::ReferenceCache;
 use crate::b::validity::Validity;
@@ -26,7 +27,7 @@ fn judge_maps_every_validity() {
     let cfg = DeviationConfig::new(1e-3).unwrap();
     let reference = workload.reference_scores(2).unwrap();
     match judgeMeasurement(&workload, &cache, &cfg, 2, Ok(&reference)).unwrap() {
-        DeviationOutcome::Measured { deviation, validity } => {
+        Measured { deviation, validity } => {
             assert_eq!(deviation, 0.0);
             assert_eq!(validity.kind, ValidityKind::Valid);
         }
@@ -41,7 +42,7 @@ fn judge_maps_every_validity() {
         )
         .unwrap()
     {
-        DeviationOutcome::Incompatible { validity } => {
+        Incompatible { validity } => {
             assert!(! validity.text.is_empty());
             validity.kind
         }

@@ -1,6 +1,7 @@
+use crate::a::arena_kind::ArenaKind::ParameterBlock;
+use crate::a::lane_kind::LaneKind::Update;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
-use crate::a::arena_kind::ArenaKind;
 use crate::e::cuda_backend::CudaBackend;
 use crate::a::d_type_d::DTypeD;
 use crate::f::ensure_report::EnsureReport;
@@ -16,7 +17,6 @@ use crate::f::index_manager::IndexManager;
 use crate::o::index_memory::IndexMemory;
 use crate::b::index_spec::IndexSpec;
 use crate::e::lane::Lane;
-use crate::a::lane_kind::LaneKind;
 use crate::a::payload_ref::PayloadRef;
 use crate::d::reference_index::ReferenceIndex;
 use crate::a::stamp::Stamp;
@@ -56,12 +56,12 @@ fn the_kernel_table_of_an_index_is_written_to_vram() {
     sub.ensure_entries(&id, &[EntryId(1), EntryId(2), EntryId(3)]).unwrap();
     let table = sub
         .core()
-        .with_lane(LaneKind::Update, |lane| memory.gpu.sync_to_vram(lane))
+        .with_lane(Update, |lane| memory.gpu.sync_to_vram(lane))
         .unwrap()
         .unwrap();
     assert!(table.segment_count >= 1);
     assert_ne!(table.segments_addr, 0);
-    let region = sub.vram().arena_region(ArenaKind::ParameterBlock).unwrap();
+    let region = sub.vram().arena_region(ParameterBlock).unwrap();
     let mut head = vec![0u8; 32];
     region.read(0, &mut head).unwrap();
     assert!(head.iter().any(| b | * b != 0), "the table is empty");

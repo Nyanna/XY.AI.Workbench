@@ -1,3 +1,4 @@
+use crate::d::ram_data::RamData::Floats;
 use crate::f::batch_runner::BatchRunner;
 use crate::j::cpu_subengine::CpuSubengine;
 use crate::e::cuda_backend::CudaBackend;
@@ -17,7 +18,6 @@ use crate::c::lane_error::LaneError;
 use crate::a::launch::Launch;
 use crate::r::impl_resident_stats::a::op_class::OpClass;
 use crate::e::pending_encode::PendingEncode;
-use crate::d::ram_data::RamData;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::n::step_closer::StepCloser;
@@ -62,7 +62,7 @@ fn gpu_rows_match_the_cpu_runner_and_keep_their_task() {
 
     let mut rows = 0;
     for (gpu, cpu) in gpu_tasks.iter().zip(&cpu_tasks) {
-        let (Ok(RamData::Floats(g)), Ok(RamData::Floats(c))) = (task_output(gpu), task_output(cpu)) else {
+        let (Ok(Floats(g)), Ok(Floats(c))) = (task_output(gpu), task_output(cpu)) else {
             panic!("both runners must embed every task");
         };
         assert_eq!(g.len(), c.len());

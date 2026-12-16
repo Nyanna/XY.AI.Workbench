@@ -1,4 +1,5 @@
-use crate::a::arena_kind::ArenaKind;
+use crate::a::arena_kind::ArenaKind::MappedHost;
+use crate::a::arena_kind::ArenaKind::Weights;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::d::event::Event;
 use crate::h::gpu_backend_gpu::GpuBackendGpu;
@@ -14,8 +15,8 @@ use std::result::Result::Ok;
 #[test]
 fn shutdown_invalidates_everything_and_is_idempotent() {
     let Some(b) = backendGpu() else { return };
-    let r = b.allocate(ArenaKind::Weights, 256, 1).unwrap();
-    let m = b.allocate(ArenaKind::MappedHost, 256, 1).unwrap();
+    let r = b.allocate(Weights, 256, 1).unwrap();
+    let m = b.allocate(MappedHost, 256, 1).unwrap();
     b.shutdown();
     b.shutdown();
     assert_eq!(b.mapped_device_addr(), None);
@@ -24,5 +25,5 @@ fn shutdown_invalidates_everything_and_is_idempotent() {
         BackendErrorMemory::StaleRegion
     );
     assert_eq!(b.mapped_write(& m, 0, & [1]), Err(BackendErrorMemory::StaleRegion));
-    assert_eq!(b.available(ArenaKind::Weights), Ok(0));
+    assert_eq!(b.available(Weights), Ok(0));
 }

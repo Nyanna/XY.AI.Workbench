@@ -1,3 +1,4 @@
+use crate::c::combination_error::CombinationError::NotSingleValued;
 use crate::c::capability_set::CapabilitySet;
 use crate::c::combination::Combination;
 use crate::c::combination_error::CombinationError;
@@ -18,7 +19,7 @@ impl Combination {
             let single = match set.values(axis).and_then(|v| v.iter().next()) {
                 Some(v) if count == 1 => v,
                 _ => {
-                    return Err(CombinationError::NotSingleValued { axis: axis.clone(), count });
+                    return Err(NotSingleValued { axis: axis.clone(), count });
                 }
             };
             combo.set(axis.clone(), single.clone())?;

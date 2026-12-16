@@ -1,4 +1,4 @@
-use crate::a::arena_kind::ArenaKind;
+use crate::a::arena_kind::ArenaKind::Weights;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::i::cpu_backend::CpuBackend;
 use crate::k::impl_cpu_backend_write::tests::g_::G;
@@ -10,7 +10,7 @@ use std::result::Result::Err;
 #[test]
 fn access_to_freed_region_is_stale() {
     let b = backendCpu();
-    let r = b.allocate(ArenaKind::Weights, G, 1).unwrap();
+    let r = b.allocate(Weights, G, 1).unwrap();
     b.free(&r).unwrap();
     let mut out = [0u8; 4];
     assert_eq!(b.read(& r, 0, & mut out), Err(BackendErrorMemory::StaleRegion));

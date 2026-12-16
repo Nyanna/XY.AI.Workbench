@@ -1,3 +1,7 @@
+use crate::a::resource_kind::ResourceKind::Scorer;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
+use crate::b::scorer_choice::ScorerChoice::CrossEncoder;
+use crate::g::task_spec::TaskSpec::Other;
 use crate::b::batch_info::BatchInfo;
 use crate::c::capability_set::CapabilitySet;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::chain_builder::ChainBuilder;
@@ -11,12 +15,9 @@ use crate::d::model_descriptors::ModelDescriptors;
 use crate::h::op_meta::OpMeta;
 use crate::h::planned_operation::PlannedOperation;
 use crate::k::planner::Planner;
-use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
-use crate::b::scorer_choice::ScorerChoice;
 use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
-use crate::g::task_spec::TaskSpec;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::descriptor_planner::descriptorPlanner;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::embedding_spec_planner::embedding_specPlanner;
 use crate::j::impl_expander_for_standard_expander::a::expand::expand::expand;
@@ -38,15 +39,15 @@ fn first_resource_kind_matches_the_first_planned_operation() {
     let values = ChainBuilder::new(None);
     let planner = startedPlanner(&engines, &values);
     let specs = [
-        (embedding_specPlanner("m", None), Some(ResourceKind::Tokenizer)),
-        (embedding_specPlanner("m", Some("idx")), Some(ResourceKind::Tokenizer)),
-        (vector_spec(), Some(ResourceKind::Scorer)),
+        (embedding_specPlanner("m", None), Some(Tokenizer)),
+        (embedding_specPlanner("m", Some("idx")), Some(Tokenizer)),
+        (vector_spec(), Some(Scorer)),
         (
-            similarity_specPlanner(ScorerChoice::CrossEncoder("minilm".to_string()), 3),
-            Some(ResourceKind::Tokenizer),
+            similarity_specPlanner(CrossEncoder("minilm".to_string()), 3),
+            Some(Tokenizer),
         ),
         (
-            TaskSpec::Other {
+            Other {
                 kind: "x".to_string(),
             },
             None,
@@ -59,7 +60,7 @@ fn first_resource_kind_matches_the_first_planned_operation() {
         assert_eq!(planner.first_resource_kind(& spec), expected);
         if expected.is_some() {
             let spec = with_model(spec, E5_SMALL_MODEL_ID);
-            let chain = crate::j::impl_expander_for_standard_expander::a::expand::expand::expand(&spec, &models, &caps, None).unwrap();
+            let chain = expand(&spec, &models, &caps, None).unwrap();
             assert_eq!(Some(chain[0].resource().kind()), expected);
         }
     }

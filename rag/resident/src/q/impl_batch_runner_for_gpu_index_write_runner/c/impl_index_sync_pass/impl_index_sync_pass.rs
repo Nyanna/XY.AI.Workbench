@@ -1,3 +1,4 @@
+use std::mem::take;
 use crate::l::communication_slot::CommunicationSlot;
 use crate::a::completion_error::CompletionError;
 use crate::b::embedding_write::EmbeddingWrite;
@@ -32,7 +33,7 @@ impl IndexSync {
         drop(slot);
         let applied: Vec<EmbeddingWrite> = {
             let mut announced = lock(&self.announced);
-            let (waiting, applied) = std::mem::take(&mut *announced)
+            let (waiting, applied) = take(&mut *announced)
                 .into_iter()
                 .partition(|w| deferred.contains(w));
             *announced = waiting;

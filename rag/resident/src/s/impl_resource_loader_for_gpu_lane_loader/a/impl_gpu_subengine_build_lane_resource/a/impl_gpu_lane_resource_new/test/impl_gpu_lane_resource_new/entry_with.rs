@@ -1,8 +1,8 @@
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::resource_kind::ResourceKind::Encoder;
 use crate::a::batch_key::BatchKey;
-use crate::a::execution_environment::ExecutionEnvironment;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::q_lane::QLane;
 use crate::d::queue::Queue;
-use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::test_meta_lane::TestMetaLane;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::test_payload::TestPayload;
@@ -26,8 +26,8 @@ pub(crate) fn entry_with(
         lens: lens.to_vec(),
         allowed,
         requirements: ResourceRequirements::new(
-            ResourceKind::Encoder,
-            ExecutionEnvironment::Any,
+            Encoder,
+            Any,
         ),
     };
     let seqs = lens.iter().map(|&l| vec![7u32; l]).collect();

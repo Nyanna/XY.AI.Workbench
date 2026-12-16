@@ -1,3 +1,5 @@
+use std::fs::remove_file;
+use std::fs::write;
 use crate::f::file_lazy_index::FileLazyIndex;
 use crate::b::index_header::IndexHeader;
 use crate::e::index_slot::IndexSlot;
@@ -11,9 +13,9 @@ use std::default::Default;
 #[test]
 fn an_unreadable_file_is_an_error_and_leaves_the_slot_empty() {
     let path = missing_path();
-    std::fs::write(&path, b"not a parquet file").unwrap();
+    write(&path, b"not a parquet file").unwrap();
     let lazy = FileLazyIndex::new(path.clone(), headerFile(8), OpenOptionsOpen::default(), IndexSlot::default());
     assert!(lazy.get().is_err());
     assert!(lazy.slot().get().is_none());
-    let _ = std::fs::remove_file(path);
+    let _ = remove_file(path);
 }

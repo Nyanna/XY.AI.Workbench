@@ -1,6 +1,6 @@
+use crate::a::device_handle::DeviceHandle::Cpu;
 use crate::a::compiler_error::CompilerError;
 use crate::a::d_type_d::DTypeD;
-use crate::a::device_handle::DeviceHandle;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::env_embedding::EnvEmbedding;
 use crate::e::gpu_write_ticket::GpuWriteTicket;
 use crate::a::kernel_error::KernelError;
@@ -23,7 +23,7 @@ use std::option::Option::None;
 
 #[test]
 fn gpu_cpu_device_register_reports_unavailable() {
-    let e = env_withEmbedding(DeviceHandle::Cpu, true, None, None);
+    let e = env_withEmbedding(Cpu, true, None, None);
     let err = gpu_err(
         write_embeddings_gpu(
             &e.register,

@@ -1,6 +1,6 @@
+use crate::e::init_request::InitRequest::Ready;
 use crate::f::gpu_error::GpuError;
 use crate::p::gpu_subengine::GpuSubengine;
-use crate::e::init_request::InitRequest;
 use crate::d::lease_resource::LeaseResource;
 use crate::d::load_ticket::LoadTicket;
 use crate::d::loaded_encoder::LoadedEncoder;
@@ -32,7 +32,7 @@ fn expired_models_are_evicted_and_swapped_in_again() {
     rig.sub.load_model(&m, ticket, t0).unwrap();
     assert!(rig.sub.evict_expired_models(t0 + Duration::from_secs(119)).is_empty());
     assert!(rig.sub.is_loaded(ResourceKind::Encoder, Some(& m)));
-    let InitRequest::Ready(lease) = rig.sub.request_model(&m, 2, t0).unwrap() else {
+    let Ready(lease) = rig.sub.request_model(&m, 2, t0).unwrap() else {
         panic!("not ready");
     };
     assert!(rig.sub.evict_expired_models(t0 + Duration::from_secs(500)).is_empty());

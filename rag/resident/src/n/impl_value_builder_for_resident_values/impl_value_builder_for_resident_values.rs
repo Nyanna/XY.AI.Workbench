@@ -1,5 +1,5 @@
+use crate::g::chain_input::ChainInput::Upstream;
 use crate::b::batch_info::BatchInfo;
-use crate::g::chain_input::ChainInput;
 use crate::l::engine_step::EngineStep;
 use crate::b::index_write_request::IndexWriteRequest;
 use crate::l::late_sink::LateSink;
@@ -62,7 +62,7 @@ impl ValueBuilder<
                 step.meta.materialize,
                 task.clone(),
             );
-            input = ChainInput::Upstream(node.output_handle());
+            input = Upstream(node.output_handle());
             nodes.push(node);
         }
         let mut nodes = nodes.into_iter();

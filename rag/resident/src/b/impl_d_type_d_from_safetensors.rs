@@ -1,3 +1,4 @@
+use crate::a::layout_error::LayoutError::UnsupportedDType;
 use crate::a::d_type_d::DTypeD;
 use crate::a::layout_error::LayoutError;
 use std::borrow::ToOwned;
@@ -14,7 +15,7 @@ impl DTypeD {
             "U8" => Ok(DTypeD::U8),
             "U32" => Ok(DTypeD::U32),
             "I64" => Ok(DTypeD::I64),
-            _ => Err(LayoutError::UnsupportedDType {
+            _ => Err(UnsupportedDType {
                 dtype: dtype.to_owned(),
                 source: source.to_owned(),
             }),

@@ -1,3 +1,4 @@
+use std::fs::remove_file;
 use crate::a::entry_id::EntryId;
 use crate::d::lazy_index_file::LazyIndexFile;
 use crate::a::open_error::OpenError;
@@ -39,5 +40,5 @@ fn lazy_index_file_reads_decoded_rows() {
             assert_eq!(file.stamp_counter().unwrap().max_raw(), Some(30));
         }
     }
-    let _ = std::fs::remove_file(path);
+    let _ = remove_file(path);
 }

@@ -1,3 +1,5 @@
+use crate::a::resident_error::ResidentError::Config;
+use crate::a::resident_error::ResidentError::Index;
 use crate::b::hit_result::HitResult;
 use crate::g::index_store::IndexStore;
 use crate::a::precision::Precision;
@@ -18,10 +20,10 @@ impl ResidentCore {
         precision: Precision,
     ) -> Result<Vec<HitResult>, ResidentError> {
         if query_text.trim().is_empty() {
-            return Err(ResidentError::Config("search query is empty".to_owned()));
+            return Err(Config("search query is empty".to_owned()));
         }
         self.store(index).map_err(|error| match error {
-            ResidentError::Index(message) => ResidentError::Config(message),
+            Index(message) => Config(message),
             other => other,
         })?;
         if top_k == 0 {

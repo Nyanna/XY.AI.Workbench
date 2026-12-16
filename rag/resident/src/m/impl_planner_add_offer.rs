@@ -1,3 +1,4 @@
+use crate::a::planner_config_error::PlannerConfigError::UnknownSubengine;
 use crate::d::engine_state::EngineState;
 use crate::k::planner::Planner;
 use crate::a::planner_config_error::PlannerConfigError;
@@ -19,7 +20,7 @@ impl<D, T, E, V> Planner<D, T, E, V> {
     ) -> Result<(), PlannerConfigError> {
         let index = self
             .engine_index(subengine)
-            .ok_or_else(|| PlannerConfigError::UnknownSubengine(subengine.to_string()))?;
+            .ok_or_else(|| UnknownSubengine(subengine.to_string()))?;
         push_unique(&mut writePlanner(&self.state).engines[index].offers, kind);
         Ok(())
     }

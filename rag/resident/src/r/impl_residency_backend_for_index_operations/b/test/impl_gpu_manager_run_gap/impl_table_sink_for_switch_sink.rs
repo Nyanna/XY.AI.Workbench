@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::b::region_handle::RegionHandle;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::switch_sink::SwitchSink;
 use crate::c::table_sink::TableSink;
@@ -6,7 +7,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
-use std::sync::atomic::Ordering;
 
 impl TableSink for SwitchSink {
     fn write_visible(
@@ -14,7 +14,7 @@ impl TableSink for SwitchSink {
         _region: &RegionHandle,
         _bytes: &[u8],
     ) -> Result<(), String> {
-        if self.fail.load(Ordering::SeqCst) {
+        if self.fail.load(SeqCst) {
             return Err("table sink down".to_string());
         }
         Ok(())

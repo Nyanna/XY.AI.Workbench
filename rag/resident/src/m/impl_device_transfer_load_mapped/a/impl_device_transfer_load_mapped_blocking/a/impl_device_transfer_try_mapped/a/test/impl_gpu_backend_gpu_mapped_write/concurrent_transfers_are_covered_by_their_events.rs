@@ -1,9 +1,10 @@
-use crate::a::arena_kind::ArenaKind;
+use crate::a::arena_kind::ArenaKind::Weights;
+use crate::b::host_source::HostSource::Pageable;
+use std::thread::spawn;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
 use crate::h::gpu_backend_gpu::GpuBackendGpu;
-use crate::b::host_source::HostSource;
 use crate::e::memory_backend::MemoryBackend;
 use crate::a::pinned_buffer::PinnedBuffer;
 use crate::b::region_handle::RegionHandle;
@@ -22,10 +23,10 @@ fn concurrent_transfers_are_covered_by_their_events() {
     let handles: Vec<_> = (0..4u8)
         .map(|i| {
             let b = Arc::clone(&b);
-            std::thread::spawn(move || {
-                let r = b.allocate(ArenaKind::Weights, 256, 1).unwrap();
+            spawn(move || {
+                let r = b.allocate(Weights, 256, 1).unwrap();
                 let data = vec![i + 1; 256];
-                b.upload(&r, HostSource::Pageable(&data)).unwrap();
+                b.upload(&r, Pageable(&data)).unwrap();
                 let out = pinned(&b, &vec![0; 256]);
                 b.download(&r, &out).unwrap().wait().unwrap();
                 assert!(out.as_slice().iter().all(|& v | v == i + 1));

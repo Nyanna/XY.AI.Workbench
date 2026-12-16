@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::a::backend_error_embedding::BackendErrorEmbedding;
 use crate::e::impl_embedding_task_run::a::embedding_backend::EmbeddingBackend;
 use crate::a::embedding_mode::EmbeddingMode;
@@ -10,7 +11,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
-use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 impl EmbeddingBackend for MockBackendEmbedding {
@@ -21,7 +21,7 @@ impl EmbeddingBackend for MockBackendEmbedding {
         texts: &[String],
         _extensions: &Extensions,
     ) -> Result<Vec<Vec<f32>>, BackendErrorEmbedding> {
-        self.calls.fetch_add(1, Ordering::SeqCst);
+        self.calls.fetch_add(1, SeqCst);
         if self.fail {
             return Err(BackendErrorEmbedding("boom".into()));
         }

@@ -1,8 +1,9 @@
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::batch_limit::BatchLimit::Tokens;
 use crate::a::batch::Batch;
 use crate::a::batch_config::BatchConfig;
 use crate::a::batch_error_batching::BatchErrorBatching;
 use crate::a::batch_key::BatchKey;
-use crate::a::batch_limit::BatchLimit;
 use crate::b::batch_meta::BatchMeta;
 use crate::b::batch_payload::BatchPayload;
 use crate::e::batch_source::BatchSource;
@@ -47,7 +48,7 @@ where
         }
         let entries = if first_row == 0 { payloads.len() } else { first_row };
         let batches = match self.limit {
-            BatchLimit::Tokens { token_budget, max_seq_len, pad_token_id } => {
+            Tokens { token_budget, max_seq_len, pad_token_id } => {
                 let sequences: Vec<Vec<u32>> = payloads
                     .iter()
                     .flat_map(|p| p.sequences().iter().cloned())
@@ -65,7 +66,7 @@ where
                         }),
                 )
             }
-            BatchLimit::Tasks(_) => None,
+            Tasks(_) => None,
         };
         Formed {
             batch: ExecBatch {

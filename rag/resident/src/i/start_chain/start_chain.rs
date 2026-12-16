@@ -1,4 +1,11 @@
-use crate::g::chain_input::ChainInput;
+use crate::d::ram_data::RamData::Floats;
+use crate::d::ram_data::RamData::TextList;
+use crate::f::chain_kind::ChainKind::Embedding;
+use crate::f::chain_kind::ChainKind::Inference;
+use crate::f::chain_kind::ChainKind::Similarity;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
+use crate::g::chain_input::ChainInput::TextPair;
 use crate::f::chain_kind::ChainKind;
 use crate::i::start_chain::b::chain_plan::ChainPlan;
 use crate::i::start_chain::b::chain_start::ChainStart;
@@ -8,7 +15,6 @@ use crate::d::embedding_task::EmbeddingTask;
 use crate::b::has_operation_kind::HasOperationKind;
 use crate::f::has_resource_requirements::HasResourceRequirements;
 use crate::g::operation_node::OperationNode;
-use crate::d::ram_data::RamData;
 use crate::g::slot_chain::SlotChain;
 use crate::i::start_chain::a::step_factory::StepFactory;
 use crate::f::step_output::StepOutput;
@@ -38,17 +44,17 @@ where
     E: Send + Sync + 'static,
 {
     let (input0, texts) = match &kind {
-        ChainKind::Embedding(embedding) => {
+        Embedding(embedding) => {
             let texts = embedding.input.texts().to_vec();
             let count = texts.len();
-            (ChainInput::Data(StepOutput::Ram(RamData::TextList(texts))), count)
+            (Data(Ram(TextList(texts))), count)
         }
-        ChainKind::Similarity { queries, .. } => {
+        Similarity { queries, .. } => {
             let flat: Vec<f32> = queries.iter().flatten().copied().collect();
-            (ChainInput::Data(StepOutput::Ram(RamData::Floats(flat))), 0)
+            (Data(Ram(Floats(flat))), 0)
         }
-        ChainKind::Inference { query, passage } => {
-            (ChainInput::TextPair(query.clone(), passage.clone()), 0)
+        Inference { query, passage } => {
+            (TextPair(query.clone(), passage.clone()), 0)
         }
     };
     let slot: SlotChain = Arc::new(Mutex::new(None));

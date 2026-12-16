@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::a::projection::Projection;
 use crate::a::projection_error::ProjectionError;
 use crate::a::projection_layer::ProjectionLayer;
@@ -16,7 +17,7 @@ fn concurrent_apply() {
     let handles: Vec<_> = (0..8)
         .map(|t| {
             let p = Arc::clone(&p);
-            std::thread::spawn(move || {
+            spawn(move || {
                 for i in 0..200 {
                     let x = (t * 1000 + i) as f32;
                     let out = p.apply(&[vec![x, 0.0, 0.0]]).unwrap();

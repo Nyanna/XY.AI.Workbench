@@ -1,5 +1,6 @@
-use crate::a::batch_limit::BatchLimit;
-use crate::a::device_handle::DeviceHandle;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::f::gpu_error::GpuError;
 use crate::h::gpu_lane_resource::GpuLaneResource;
 use crate::p::gpu_subengine::GpuSubengine;
@@ -21,19 +22,19 @@ fn the_lane_resource_checks_device_and_completion() {
     let sub = subengine(&backend);
     let wrong = sub
         .build_lane_resource(
-            lane_cfg(DeviceHandle::Gpu(1), true, BatchLimit::Tasks(4)),
+            lane_cfg(Gpu(1), true, Tasks(4)),
             Arc::new(NoopRunner),
         );
     assert!(matches!(wrong, Err(GpuError::InvalidConfig(_))));
     let cpu = sub
         .build_lane_resource(
-            lane_cfg(DeviceHandle::Cpu, true, BatchLimit::Tasks(4)),
+            lane_cfg(Cpu, true, Tasks(4)),
             Arc::new(NoopRunner),
         );
     assert!(matches!(cpu, Err(GpuError::InvalidConfig(_))));
     let untracked = sub
         .build_lane_resource(
-            lane_cfg(DeviceHandle::Gpu(0), false, BatchLimit::Tasks(4)),
+            lane_cfg(Gpu(0), false, Tasks(4)),
             Arc::new(NoopRunner),
         );
     assert!(matches!(untracked, Err(GpuError::InvalidConfig(_))));

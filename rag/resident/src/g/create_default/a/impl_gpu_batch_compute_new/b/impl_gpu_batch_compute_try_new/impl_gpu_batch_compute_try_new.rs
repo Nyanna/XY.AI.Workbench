@@ -1,3 +1,4 @@
+use candle_core::Device::Cuda;
 use crate::a::compute_capability::ComputeCapability;
 use crate::a::compute_error::ComputeError;
 use crate::e::gpu_batch_compute::GpuBatchCompute;
@@ -7,7 +8,6 @@ use crate::g::create_default::a::impl_gpu_batch_compute_new::b::impl_gpu_batch_c
 use crate::e::library_kernel_source_fn::library_kernel_source_fn::library_kernel_source;
 use crate::g::create_default::a::impl_gpu_batch_compute_new::a::unavailable_batch::unavailableBatch;
 use candle_core::CudaDevice;
-use candle_core::Device;
 use std::convert::TryFrom;
 use std::result::Result::Ok;
 use std::result::Result;
@@ -24,7 +24,7 @@ impl GpuBatchCompute {
                 jit_target_for(cc).map_err(unavailableBatch)?;
             }
             let this = Self {
-                device: Device::Cuda(cuda),
+                device: Cuda(cuda),
                 source: library_kernel_source(),
             };
             this.init_test()?;

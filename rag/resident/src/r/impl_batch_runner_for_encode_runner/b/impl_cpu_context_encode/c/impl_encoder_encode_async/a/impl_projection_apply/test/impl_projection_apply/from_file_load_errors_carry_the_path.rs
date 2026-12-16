@@ -1,5 +1,7 @@
+use crate::a::projection_error::ProjectionError::Load;
+use std::env::temp_dir;
+use std::fs::remove_file;
 use crate::a::projection::Projection;
-use crate::a::projection_error::ProjectionError;
 use crate::a::projection_layer::ProjectionLayer;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::impl_projection_apply::impl_projection_apply::tests::tensor_spec::TensorSpec;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::impl_projection_apply::impl_projection_apply::tests::w_projection::WProjection;
@@ -13,9 +15,9 @@ use std::string::ToString;
 
 #[test]
 fn from_file_load_errors_carry_the_path() {
-    let missing = std::env::temp_dir().join("projection_layer_missing_file.safetensors");
+    let missing = temp_dir().join("projection_layer_missing_file.safetensors");
     match Projection::from_file(&missing, &layerProjection("proj.weight"), 3, 2).unwrap_err() {
-        ProjectionError::Load { path, reason } => {
+        Load { path, reason } => {
             assert_eq!(path.as_deref(), Some(missing.as_path()));
             assert!(! reason.is_empty());
         }
@@ -29,7 +31,7 @@ fn from_file_load_errors_carry_the_path() {
     );
     let path = temp_fileProjection(&bytes);
     let err = Projection::from_file(&path, &layerProjection("proj.weight"), 3, 2).unwrap_err();
-    assert!(matches!(err, ProjectionError::Load { path : Some(_), .. }));
+    assert!(matches!(err, Load { path : Some(_), .. }));
     assert!(err.to_string().starts_with("Load-Error: "));
-    std::fs::remove_file(&path).unwrap();
+    remove_file(&path).unwrap();
 }

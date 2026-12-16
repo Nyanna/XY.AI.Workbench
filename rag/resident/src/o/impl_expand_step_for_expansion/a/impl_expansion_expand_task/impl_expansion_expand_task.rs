@@ -1,5 +1,6 @@
+use crate::a::expand_error_processor::ExpandErrorProcessor::Planner;
+use crate::a::task_state::TaskState::Claimed;
 use crate::b::complete_error::CompleteError;
-use crate::a::expand_error_processor::ExpandErrorProcessor;
 use crate::n::expansion::Expansion;
 use crate::c::notification_topology::NotificationTopology;
 use crate::h::op_meta::OpMeta;
@@ -40,9 +41,9 @@ where
                 drop(tickets);
                 self.topology.notify_push();
             }
-            Err(ExpandErrorProcessor::Planner(e)) => {
-                log::warn!("task expansion failed: {e}");
-                if task.state() == TaskState::Claimed {
+            Err(Planner(e)) => {
+                warn!("task expansion failed: {e}");
+                if task.state() == Claimed {
                     let _ = task.complete(Err((self.plan_error)(&e)));
                 } else {
                     task.cancel();

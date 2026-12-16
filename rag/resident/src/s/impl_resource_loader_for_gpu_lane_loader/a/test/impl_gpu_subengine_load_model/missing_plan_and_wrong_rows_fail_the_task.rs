@@ -1,5 +1,9 @@
+use crate::a::operation_kind::OperationKind::IndexWrite;
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
+use std::fs::remove_dir_all;
 use crate::f::batch_runner::BatchRunner;
-use crate::g::chain_input::ChainInput;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
@@ -17,14 +21,11 @@ use crate::e::lane::Lane;
 use crate::a::launch::Launch;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::r::impl_resident_stats::a::op_class::OpClass;
-use crate::a::operation_kind::OperationKind;
-use crate::d::ram_data::RamData;
 use crate::a::resident_error::ResidentError;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::a::stamp::Stamp;
 use crate::n::step_closer::StepCloser;
-use crate::f::step_output::StepOutput;
 use crate::f::task::Task;
 use crate::a::task_id::TaskId;
 use crate::i::write_plan_registry::WritePlanRegistry;
@@ -39,7 +40,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::test_lane::test_lane;
 use std::clone::Clone;
 use std::convert::Into;
-use std::fs;
 use std::mem::drop;
 use std::ops::Fn;
 use std::option::Option::None;
@@ -59,9 +59,9 @@ fn missing_plan_and_wrong_rows_fail_the_task() {
         entries: vec![(first_id, first_meta.encode()), (second_id, second_meta.encode())],
     };
     let data = embed_task(&["a", "b"], Some(request.clone()));
-    let one_row = || ChainInput::Data(StepOutput::Ram(RamData::Floats(vec![0.5; 384])));
-    let (unplanned, unplanned_task) = single_step(&data, TaskId(1), OperationKind::IndexWrite, one_row());
-    let (short, short_task) = single_step(&data, TaskId(2), OperationKind::IndexWrite, one_row());
+    let one_row = || Data(Ram(Floats(vec![0.5; 384])));
+    let (unplanned, unplanned_task) = single_step(&data, TaskId(1), IndexWrite, one_row());
+    let (short, short_task) = single_step(&data, TaskId(2), IndexWrite, one_row());
     let plans = WritePlanRegistry::new();
     plans.insert(TaskId(2), &short_task, request);
     let runner = IndexWriteRunner {
@@ -74,11 +74,11 @@ fn missing_plan_and_wrong_rows_fail_the_task() {
 
     assert!(matches!(
         task_output(&unplanned_task),
-        Err(ResidentTaskError::Op { kind: OperationKind::IndexWrite, device: DeviceKind::Cpu, .. })
+        Err(ResidentTaskError::Op { kind: IndexWrite, device: DeviceKind::Cpu, .. })
     ));
     assert!(matches!(task_output(&short_task), Err(ResidentTaskError::Contract(_))));
     assert!(store.index().stamps().is_empty());
     assert!(runner.closer.counters.snapshot().ops.is_empty());
     drop(store);
-    let _ = fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

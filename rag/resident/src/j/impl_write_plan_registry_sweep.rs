@@ -1,10 +1,11 @@
+use crate::a::task_state::TaskState::Cancelled;
+use crate::a::task_state::TaskState::Completed;
 use crate::h::pending_write_plan::PendingWritePlan;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::f::step_output::StepOutput;
 use crate::f::task::Task;
 use crate::a::task_id::TaskId;
-use crate::a::task_state::TaskState;
 use crate::i::write_plan_registry::WritePlanRegistry;
 use std::cmp::PartialEq;
 use std::sync::PoisonError;
@@ -19,7 +20,7 @@ impl WritePlanRegistry {
         plans
             .retain(|_, pending| {
                 let state = pending.task.state();
-                state != TaskState::Completed && state != TaskState::Cancelled
+                state != Completed && state != Cancelled
             });
         before - plans.len()
     }

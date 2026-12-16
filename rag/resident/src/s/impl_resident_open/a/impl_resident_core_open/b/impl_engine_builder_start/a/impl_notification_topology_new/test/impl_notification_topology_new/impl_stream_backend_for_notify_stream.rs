@@ -1,6 +1,8 @@
+use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::notify_mode::NotifyMode::Fail;
+use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::notify_mode::NotifyMode::Immediate;
+use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::notify_mode::NotifyMode::Store;
 use crate::a::gpu_event_backend::GpuEventBackend;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::notify::Notify;
-use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::notify_mode::NotifyMode;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::notify_stream::NotifyStream;
 use crate::b::stream_backend::StreamBackend;
 use std::boxed::Box;
@@ -16,15 +18,15 @@ use std::string::ToString;
 impl StreamBackend for NotifyStream {
     fn notify_on_complete(&self, f: Notify) -> Result<bool, String> {
         match self.mode {
-            NotifyMode::Store => {
+            Store => {
                 *self.stored.lock().unwrap() = Some(f);
                 Ok(true)
             }
-            NotifyMode::Immediate => {
+            Immediate => {
                 f();
                 Ok(true)
             }
-            NotifyMode::Fail => Err("host function rejected".to_string()),
+            Fail => Err("host function rejected".to_string()),
         }
     }
 

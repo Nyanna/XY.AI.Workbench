@@ -1,4 +1,4 @@
-use crate::a::embedding_mode::EmbeddingMode;
+use crate::a::embedding_mode::EmbeddingMode::Query;
 use crate::b::idle_notification::IdleNotification;
 use crate::g::operation_descriptor::OperationDescriptor;
 use crate::f::operation_params::OperationParams;
@@ -13,9 +13,9 @@ use std::option::Option::Some;
 
 #[test]
 fn embedding_mode_query_in_descriptor() {
-    let ops = run_embedding(&embedding(EmbeddingMode::Query, None), None);
+    let ops = run_embedding(&embedding(Query, None), None);
     assert!(
         ops.iter().all(| o | o.descriptor().params().mode() ==
-        Some(EmbeddingMode::Query))
+        Some(Query))
     );
 }

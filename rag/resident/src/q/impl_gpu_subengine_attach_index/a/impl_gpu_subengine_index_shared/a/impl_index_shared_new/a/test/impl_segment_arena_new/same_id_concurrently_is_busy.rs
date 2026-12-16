@@ -1,9 +1,10 @@
+use crate::b::batch_mode::BatchMode::Normal;
+use std::thread::spawn;
 use crate::f::allocator::Allocator;
 use crate::b::batch_error_kernel::BatchErrorKernel;
 use crate::a::batch_id::BatchId;
 use crate::m::execute_embedding_batch::a::batch_input::BatchInput;
 use crate::g::batch_interface::BatchInterface;
-use crate::b::batch_mode::BatchMode;
 use crate::e::batch_spec::BatchSpec;
 use crate::m::execute_embedding_batch::a::batch_success::BatchSuccess;
 use crate::m::execute_embedding_batch::a::exec_config::ExecConfig;
@@ -23,7 +24,6 @@ use std::clone::Clone;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::mpsc::channel;
-use std::thread;
 
 #[test]
 fn same_id_concurrently_is_busy() {
@@ -35,10 +35,10 @@ fn same_id_concurrently_is_busy() {
         resume: Mutex::new(resume_rx),
     });
     let batch = Arc::new(BatchInterface::new(gate));
-    let id = batch.begin(specEmbedding(), BatchMode::Normal).unwrap();
+    let id = batch.begin(specEmbedding(), Normal).unwrap();
     let first = {
         let (arena, batch) = (Arc::clone(&arena), Arc::clone(&batch));
-        thread::spawn(move || {
+        spawn(move || {
             execute_embedding_batch(
                 &batch,
                 &arena,

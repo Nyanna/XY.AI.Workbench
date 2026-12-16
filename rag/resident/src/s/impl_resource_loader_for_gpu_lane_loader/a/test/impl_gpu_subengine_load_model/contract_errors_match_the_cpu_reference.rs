@@ -1,3 +1,5 @@
+use crate::b::resident_task_error::ResidentTaskError::Op;
+use std::fs::remove_dir_all;
 use crate::f::batch_runner::BatchRunner;
 use crate::e::cuda_backend::CudaBackend;
 use crate::a::d_type_d::DTypeD;
@@ -15,7 +17,6 @@ use crate::r::impl_resident_stats::a::op_class::OpClass;
 use crate::a::operation_kind::OperationKind;
 use crate::d::ram_data::RamData;
 use crate::c::resident_task::ResidentTask;
-use crate::b::resident_task_error::ResidentTaskError;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::score_rig::ScoreRig;
 use crate::n::step_closer::StepCloser;
 use crate::f::step_output::StepOutput;
@@ -27,7 +28,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::score_rig_fn::score_rig;
 use crate::p::similarity_step::similarity_step;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::task_output::task_output;
-use std::fs;
 use std::ops::Deref;
 use std::option::Option::None;
 
@@ -42,12 +42,12 @@ fn contract_errors_match_the_cpu_reference() {
         let gpu = task_output(&task).expect_err("the step must fail");
         let (reference, _) = broken(case, 2);
         let cpu = similarity_step(&rig.store, &reference).expect_err("the reference must fail");
-        if let ResidentTaskError::Op { kind, device, .. } = &gpu {
+        if let Op { kind, device, .. } = &gpu {
             assert_eq!((*kind, *device), (OperationKind::Similarity, DeviceKind::Gpu), "case {case}");
         }
         assert_eq!(on_the_cpu(gpu), cpu, "case {case}");
     }
     assert!(rig.runner.closer.counters.snapshot().ops.is_empty());
     assert_eq!(*rig.runner.in_flight.lock().unwrap(), 0);
-    let _ = fs::remove_dir_all(&rig.dir);
+    let _ = remove_dir_all(&rig.dir);
 }

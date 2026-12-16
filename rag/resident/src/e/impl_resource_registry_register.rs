@@ -1,3 +1,5 @@
+use crate::a::resource_state::ResourceState::Uninitialized;
+use crate::b::lifecycle_error::LifecycleError::AlreadyRegistered;
 use crate::b::inner_resource::InnerResource;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::b::lifecycle_error::LifecycleError;
@@ -6,7 +8,6 @@ use crate::c::resource_struct::Resource;
 use crate::a::resource_key::ResourceKey;
 use crate::a::resource_loader::ResourceLoader;
 use crate::d::resource_registry::ResourceRegistry;
-use crate::a::resource_state::ResourceState;
 use parking_lot::Mutex;
 use std::clone::Clone;
 use std::marker::Send;
@@ -27,7 +28,7 @@ impl<H: Send + Sync + 'static> ResourceRegistry<H> {
     ) -> Result<(), LifecycleError> {
         let mut resources = self.resources.lock();
         if resources.contains_key(&key) {
-            return Err(LifecycleError::AlreadyRegistered(key));
+            return Err(AlreadyRegistered(key));
         }
         let resource = Arc::new(Resource {
             key: key.clone(),
@@ -36,7 +37,7 @@ impl<H: Send + Sync + 'static> ResourceRegistry<H> {
             loader,
             inner: Mutex::new(InnerResource {
                 enabled: true,
-                state: ResourceState::Uninitialized,
+                state: Uninitialized,
                 handle: None,
                 backoff_until: None,
                 last_used: None,

@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::a::config_error::ConfigError;
 
-impl std::error::Error for ConfigError {}
+impl Error for ConfigError {}

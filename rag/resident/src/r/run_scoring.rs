@@ -1,3 +1,6 @@
+use crate::a::launch::Launch::Finished;
+use crate::a::operation_kind::OperationKind::TopK;
+use std::mem::take;
 use crate::g::chain_input::ChainInput;
 use crate::h::cpu_scoring_calibration::CpuScoringCalibration;
 use crate::l::engine_step::EngineStep;
@@ -5,7 +8,6 @@ use crate::b::exec_batch::ExecBatch;
 use crate::g::index_store::IndexStore;
 use crate::a::launch::Launch;
 use crate::h::op_meta::OpMeta;
-use crate::a::operation_kind::OperationKind;
 use crate::g::operation_node::OperationNode;
 use crate::h::planned_operation::PlannedOperation;
 use crate::d::ram_data::RamData;
@@ -25,15 +27,15 @@ pub(crate) fn run_scoring(
     batch: &mut ExecBatch<ResidentStep>,
     calibration: Option<&CpuScoringCalibration>,
 ) -> Launch {
-    let steps = std::mem::take(&mut batch.tasks);
+    let steps = take(&mut batch.tasks);
     runner
         .closer
         .run_each(
             steps,
             |step| match step.step.node.operation.kind() {
-                OperationKind::TopK => top_k_step(step),
+                TopK => top_k_step(step),
                 _ => similarity_step_with(&runner.store, step, calibration),
             },
         );
-    Launch::Finished
+    Finished
 }

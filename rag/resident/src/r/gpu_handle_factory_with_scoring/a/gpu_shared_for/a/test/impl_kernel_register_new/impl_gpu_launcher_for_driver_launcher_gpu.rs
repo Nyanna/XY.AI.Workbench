@@ -1,3 +1,4 @@
+use cudarc::driver::result::launch_kernel;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::driver_function_gpu::DriverFunctionGpu;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::driver_launcher_gpu::DriverLauncherGpu;
 use crate::f::gpu_launcher::GpuLauncher;
@@ -6,7 +7,6 @@ use crate::e::lane::Lane;
 use crate::a::launch_config::LaunchConfig;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::stream_handle::StreamHandle;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::text_gpu_kernel::textGpuKernel;
-use cudarc::driver::result as drv;
 use cudarc::driver::result;
 use libc::c_void;
 use std::result::Result;
@@ -30,7 +30,7 @@ impl GpuLauncher for DriverLauncherGpu {
             let mut bytes = params.to_vec();
             let mut args = [bytes.as_mut_ptr().cast::<c_void>()];
             unsafe {
-                drv::launch_kernel(
+                launch_kernel(
                     f.raw,
                     (cfg.grid, 1, 1),
                     (cfg.block, 1, 1),

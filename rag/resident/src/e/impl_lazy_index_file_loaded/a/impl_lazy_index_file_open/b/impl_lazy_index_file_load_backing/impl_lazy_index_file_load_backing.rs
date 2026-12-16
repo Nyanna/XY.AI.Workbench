@@ -1,5 +1,11 @@
+use crate::a::access_kind::AccessKind::FileRead;
+use crate::a::access_kind::AccessKind::Mmap as AccessKindMmap;
+use crate::a::advice_advice::AdviceAdvice::Random;
+use crate::a::backing::Backing::Heap;
+use crate::a::backing::Backing::Mapped;
+use memmap2::Mmap;
+use std::fs::read;
 use crate::a::access_kind::AccessKind;
-use crate::a::advice_advice::AdviceAdvice;
 use crate::a::advice_error::AdviceError;
 use crate::c::advice_slot::AdviceSlot;
 use crate::a::backing::Backing;
@@ -22,7 +28,7 @@ impl LazyIndexFile {
     pub(crate) fn load_backing(&self) -> Result<(Backing, AccessKind), OpenError> {
         if self.options.use_mmap {
             match File::open(&self.path)
-                .and_then(|f| { unsafe { memmap2::Mmap::map(&f) } })
+                .and_then(|f| { unsafe { Mmap::map(&f) } })
             {
                 Ok(map) => {
                     let map = Arc::new(map);
@@ -30,7 +36,7 @@ impl LazyIndexFile {
                     let advisor = Arc::new(MmapAdvisor::new(Arc::clone(&map)));
                     if let Err(err) = advise(
                         advisor.as_ref(),
-                        AdviceAdvice::Random,
+                        Random,
                         PageRange { start: 0, end: len },
                     ) {
                         warn!(
@@ -39,7 +45,7 @@ impl LazyIndexFile {
                         );
                     }
                     self.advice.set(advisor);
-                    return Ok((Backing::Mapped(map), AccessKind::Mmap));
+                    return Ok((Mapped(map), AccessKindMmap));
                 }
                 Err(err) => {
                     warn!(
@@ -49,8 +55,8 @@ impl LazyIndexFile {
                 }
             }
         }
-        match std::fs::read(&self.path) {
-            Ok(data) => Ok((Backing::Heap(data), AccessKind::FileRead)),
+        match read(&self.path) {
+            Ok(data) => Ok((Heap(data), FileRead)),
             Err(err) => Err(self.fail(format!("read failed: {err}"))),
         }
     }

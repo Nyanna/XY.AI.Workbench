@@ -1,8 +1,11 @@
+use std::fmt::Debug;
+use std::fmt::Formatter;
+use std::fmt::Result;
 use crate::c::subscriber::Subscriber;
 use std::fmt;
 
-impl fmt::Debug for Subscriber {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Debug for Subscriber {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         f.debug_struct("Subscriber").field("dropped", &self.dropped()).finish()
     }
 }

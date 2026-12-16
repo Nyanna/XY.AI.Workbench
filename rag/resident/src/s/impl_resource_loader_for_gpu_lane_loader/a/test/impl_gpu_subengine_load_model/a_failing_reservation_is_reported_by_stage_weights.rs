@@ -1,4 +1,4 @@
-use crate::a::arena_kind::ArenaKind;
+use crate::a::arena_kind::ArenaKind::Weights;
 use crate::f::gpu_error::GpuError;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::mock_backend_fixture::MockBackendFixture;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::test_dir_vram::TestDirVram;
@@ -18,7 +18,7 @@ fn a_failing_reservation_is_reported_by_stage_weights() {
     let dir = TestDirVram::new();
     let file = small_file(&dir);
     let backend = MockBackendFixture::single();
-    *lock(&backend.fail_reserve) = Some(ArenaKind::Weights);
+    *lock(&backend.fail_reserve) = Some(Weights);
     let vram = managerVram(&backend);
     assert!(matches!(vram.stage_weights(& file, & allVram), Err(GpuError::Backend(_))));
     assert_eq!(vram.weights_used(), 0);

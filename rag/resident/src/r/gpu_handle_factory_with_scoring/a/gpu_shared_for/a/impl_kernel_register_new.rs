@@ -1,3 +1,5 @@
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::a::compute_capability::ComputeCapability;
 use crate::a::device_handle::DeviceHandle;
 use crate::c::kernel_compiler::KernelCompiler;
@@ -20,8 +22,8 @@ impl KernelRegister {
         library: LibraryKernelSource,
     ) -> KernelRegister {
         let capability = match device {
-            DeviceHandle::Gpu(_) => loader.device_capability(),
-            DeviceHandle::Cpu => None,
+            Gpu(_) => loader.device_capability(),
+            Cpu => None,
         };
         KernelRegister {
             device,

@@ -1,3 +1,4 @@
+use crate::a::normalization::Normalization::None;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::call_embedding::CallEmbedding;
 use crate::a::d_type_d::DTypeD;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::env_embedding::EnvEmbedding;
@@ -6,7 +7,6 @@ use crate::g::kernel_register::KernelRegister;
 use crate::e::lane::Lane;
 use crate::a::lib_tensor::LibTensor;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::mock_launcher_embedding::MockLauncherEmbedding;
-use crate::a::normalization::Normalization;
 use crate::d::output_error::OutputError;
 use crate::b::pool_norm::PoolNorm;
 use crate::c::reservation::Reservation;
@@ -21,7 +21,7 @@ use crate::q::impl_batch_runner_for_gpu_index_write_runner::a::write_embeddings_
 fn gpu_slot_size_is_checked_per_output_dtype() {
     let e = envEmbedding();
     let r = result(3, 4);
-    let norm = pnEmbedding(Normalization::None, 4);
+    let norm = pnEmbedding(None, 4);
     for (dtype, need) in [(DTypeD::F32, 48u64), (DTypeD::F16, 24), (DTypeD::BF16, 24)] {
         let err = gpu_err(
             write_embeddings_gpu(

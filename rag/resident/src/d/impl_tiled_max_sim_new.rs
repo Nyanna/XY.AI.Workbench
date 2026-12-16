@@ -1,3 +1,4 @@
+use crate::c::max_sim_error::MaxSimError::Unavailable;
 use crate::a::d_type_d::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::device_kind::DeviceKind;
@@ -22,14 +23,14 @@ impl TiledMaxSim {
     ) -> Result<TiledMaxSim, MaxSimError> {
         if !has_scoring_kernel(device.kind(), precision) {
             return Err(
-                MaxSimError::Unavailable(
+                Unavailable(
                     format!(
                         "precision {precision:?} not available on {:?}", device.kind()
                     ),
                 ),
             );
         }
-        let ops = open(device).map_err(MaxSimError::Unavailable)?;
+        let ops = open(device).map_err(Unavailable)?;
         Ok(TiledMaxSim {
             device,
             precision,

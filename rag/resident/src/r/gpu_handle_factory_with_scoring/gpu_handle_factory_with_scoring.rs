@@ -1,3 +1,16 @@
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::batch_limit::BatchLimit::Tokens;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::a::memory_class::MemoryClass::Vram;
+use crate::a::queue_kind::QueueKind::Shared;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Index as ResourceKindIndex;
+use crate::a::resource_kind::ResourceKind::Scorer;
+use cudarc::driver::result::device::get;
+use cudarc::driver::result::device::get_uuid;
+use cudarc::driver::sys::cuDriverGetVersion;
+use std::thread::Builder;
 use crate::a::abort_step::AbortStep;
 use crate::a::batch_limit::BatchLimit;
 use crate::f::batch_runner::BatchRunner;
@@ -15,7 +28,6 @@ use crate::a::device_handle::DeviceHandle;
 use crate::a::device_kind::DeviceKind;
 use crate::l::engine_step::EngineStep;
 use crate::n::engine_wiring::EngineWiring;
-use crate::a::execution_environment::ExecutionEnvironment;
 use crate::i::feed_factory::FeedFactory;
 use crate::h::feed_step::FeedStep;
 use crate::a::fingerprint::Fingerprint;
@@ -53,12 +65,10 @@ use crate::g::kernel_register::KernelRegister;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
 use crate::f::lane_factory::LaneFactory;
-use crate::a::lane_kind::LaneKind;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::d::load_ticket::LoadTicket;
 use crate::g::measure_backend::MeasureBackend;
-use crate::a::memory_class::MemoryClass;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::model_id::ModelId;
 use crate::c::notification_topology::NotificationTopology;
@@ -80,7 +90,6 @@ use crate::b::resident_task_error::ResidentTaskError;
 use crate::c::resource_struct::Resource;
 use crate::g::resource_calibration::ResourceCalibration;
 use crate::a::resource_key::ResourceKey;
-use crate::a::resource_kind::ResourceKind;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::f::resource_resolver::ResourceResolver;
@@ -107,10 +116,8 @@ use crate::d::lane_config_fn::lane_config;
 use crate::d::model_revision::model_revision;
 use crate::r::gpu_handle_factory_with_scoring::a::register_gpu_encoders::register_gpu_encoders::register_gpu_encoders;
 use crate::d::supports_dense_profile::supports_dense_profile;
-use cudarc::driver::result as driver;
 use cudarc::driver::result;
 use cudarc::driver::sys::cudaError_enum as CUresult;
-use cudarc::driver::sys;
 use log::warn;
 use std::boxed::Box;
 use std::clone::Clone;
@@ -136,7 +143,6 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Mutex;
-use std::thread;
 use std::time::Duration;
 use std::time::Instant;
 use std::vec::Vec;
@@ -197,7 +203,7 @@ pub(crate) fn build_gpu_handle(
     let notifier = wiring.topology.notifier(position)
         .ok_or_else(|| format!("no notifier for sub-engine {name}"))?;
     let own = wiring.ops_queue(QueueKind::Gpu);
-    let shared = Some(wiring.ops_queue(QueueKind::Shared));
+    let shared = Some(wiring.ops_queue(Shared));
     let closer = StepCloser {
         own: Arc::clone(&own), shared: shared.clone(), counters: Arc::clone(&cfg.counters),
         device: DeviceClass::Gpu(cfg.ordinal),
@@ -220,18 +226,18 @@ pub(crate) fn build_gpu_handle(
             completion: Arc::clone(&wiring.completion), limit, notifier: notifier.clone(),
             kind: requirements.kind, encoders: load_first,
         };
-        registry.register(key.clone(), MemoryClass::Vram, Arc::new(loader))
+        registry.register(key.clone(), Vram, Arc::new(loader))
             .map_err(|e| format!("{name} resource {key}: {e:?}"))?;
         slots.push(ResourceSlot { key, requirements });
         Ok(())
     };
     let for_model = |kind| {
-        ResourceRequirements::new(kind, ExecutionEnvironment::Any).with_model(cfg.model.clone())
+        ResourceRequirements::new(kind, Any).with_model(cfg.model.clone())
     };
     let load_first: Vec<ModelId> = encoders.iter().map(|(_, model)| model.clone()).collect();
     add_resource(
-        for_model(ResourceKind::Encoder),
-        BatchLimit::Tokens {
+        for_model(Encoder),
+        Tokens {
             token_budget: cfg.token_budget, max_seq_len: cfg.descriptor.max_seq_len, pad_token_id: 0,
         },
         load_first,
@@ -244,11 +250,11 @@ pub(crate) fn build_gpu_handle(
         let for_index = |kind| for_model(kind).with_index(store.id.clone());
         let writer = gpu_index_write_runner_for(&sub, Arc::clone(store), Arc::clone(&workspace),
             cfg.plans.clone(), closer.clone(), dimension)?;
-        add_resource(for_index(ResourceKind::Index), BatchLimit::Tasks(1), Vec::new(), Arc::new(writer))?;
+        add_resource(for_index(ResourceKindIndex), Tasks(1), Vec::new(), Arc::new(writer))?;
         let mut scorer = gpu_score_runner_for(&sub, Arc::clone(store), Arc::clone(&workspace),
             closer.clone(), dimension, cfg.profiles.clone())?;
         scorer.calibration = scoring.clone();
-        add_resource(for_index(ResourceKind::Scorer), BatchLimit::Tasks(1), Vec::new(), Arc::new(scorer))?;
+        add_resource(for_index(Scorer), Tasks(1), Vec::new(), Arc::new(scorer))?;
     }
     let keys: Vec<ResourceKey> = slots.iter().map(|slot| slot.key.clone()).collect();
     let known: HashSet<ResourceKey> = keys.iter().cloned().collect();
@@ -319,14 +325,14 @@ pub(crate) fn gpu_init_starter(
 ) -> InitStarter<GpuLaneResource<OpMeta, ResidentStep>> {
     Arc::new(move |ticket: LoadTicket<GpuLaneResource<OpMeta, ResidentStep>>| {
         let done = notifier.clone();
-        let spawned = thread::Builder::new().name(format!("gpu:{ordinal}:load")).spawn(move || {
+        let spawned = Builder::new().name(format!("gpu:{ordinal}:load")).spawn(move || {
             if let Err(e) = ticket.run(Instant::now()) {
-                log::warn!("gpu:{ordinal}: loading a lane resource failed: {e:?}");
+                warn!("gpu:{ordinal}: loading a lane resource failed: {e:?}");
             }
             done.notify_init_done();
         });
         if let Err(e) = spawned {
-            log::warn!("gpu:{ordinal}: no thread for loading a lane resource: {e}");
+            warn!("gpu:{ordinal}: no thread for loading a lane resource: {e}");
             notifier.notify_init_done();
         }
     })
@@ -339,13 +345,13 @@ pub(crate) fn gpu_scoring_calibration(
     workspace: Arc<GpuWorkspace>,
 ) -> Result<GpuScoreCalibration, String> {
     let info = &sub.info;
-    let device = driver::device::get(info.ordinal as i32)
+    let device = get(info.ordinal as i32)
         .map_err(|error| format!("CUDA device: {error:?}"))?;
-    let uuid = driver::device::get_uuid(device)
+    let uuid = get_uuid(device)
         .map_err(|error| format!("CUDA device UUID: {error:?}"))?;
     let mut version = 0;
-    let status = unsafe { sys::cuDriverGetVersion(&mut version) };
-    if status != sys::CUresult::CUDA_SUCCESS {
+    let status = unsafe { cuDriverGetVersion(&mut version) };
+    if status != CUresult::CUDA_SUCCESS {
         return Err(format!("CUDA driver version: {status:?}"));
     }
     let mut fingerprint = Fingerprint::detect(
@@ -375,7 +381,7 @@ pub(crate) fn gpu_scoring_calibration(
         let lane = sub
             .lanes
             .create(
-                &lane_config(LaneKind::Query, sub.device(), sub.cfg.lane_workspace_bytes),
+                &lane_config(Query, sub.device(), sub.cfg.lane_workspace_bytes),
             )?;
         let measure = DenseMeasure::new(
             lane,

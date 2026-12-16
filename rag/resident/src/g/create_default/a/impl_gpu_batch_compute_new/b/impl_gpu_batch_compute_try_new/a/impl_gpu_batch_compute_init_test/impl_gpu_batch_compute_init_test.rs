@@ -1,4 +1,4 @@
-use crate::a::batch_kernel::BatchKernel;
+use crate::a::batch_kernel::BatchKernel::Add;
 use crate::a::compute_error::ComputeError;
 use crate::a::float_batch::FloatBatch;
 use crate::e::gpu_batch_compute::GpuBatchCompute;
@@ -13,7 +13,7 @@ impl GpuBatchCompute {
             let a = FloatBatch::new(1, 1, vec![1.5])?;
             let b = FloatBatch::new(1, 1, vec![2.25])?;
             let out = self
-                .exec(BatchKernel::Add, &[&a, &b], (1, 1))
+                .exec(Add, &[&a, &b], (1, 1))
                 .map_err(unavailableBatch)?;
             if out.as_slice() != [3.75f32] {
                 return Err(unavailableBatch("init test returned a wrong value"));

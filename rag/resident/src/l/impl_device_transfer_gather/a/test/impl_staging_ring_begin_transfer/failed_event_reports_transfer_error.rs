@@ -1,8 +1,8 @@
+use crate::d::staging_error::StagingError::Transfer;
 use crate::d::event::Event;
 use crate::c::mock_event_control::MockEventControl;
 use crate::a::slot_id::SlotId;
 use crate::a::slot_state::SlotState;
-use crate::d::staging_error::StagingError;
 use crate::g::staging_ring::StagingRing;
 use crate::a::transfer_direction::TransferDirection;
 use crate::c::transfer_error::TransferError;
@@ -17,7 +17,7 @@ fn failed_event_reports_transfer_error() {
     r.begin_transfer(s, e).unwrap();
     c.fail("boom");
     match r.acquire() {
-        Err(StagingError::Transfer(t)) => assert_eq!(t.direction, TransferDirection::H2D),
+        Err(Transfer(t)) => assert_eq!(t.direction, TransferDirection::H2D),
         other => panic!("unexpected {:?}", other),
     }
     assert_eq!(r.slot_state(s), Some(SlotState::InFlight));

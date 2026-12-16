@@ -1,4 +1,4 @@
-use crate::a::advice_advice::AdviceAdvice;
+use crate::a::advice_advice::AdviceAdvice::Cold;
 use crate::a::advice_error::AdviceError;
 use crate::g::index_residency::IndexResidency;
 use crate::f::inner_index::InnerIndex;
@@ -39,7 +39,7 @@ impl IndexResidency {
                 start: offset,
                 end: offset.saturating_add(len),
             };
-            if let Err(err) = advise(advisor.as_ref(), AdviceAdvice::Cold, range) {
+            if let Err(err) = advise(advisor.as_ref(), Cold, range) {
                 warn!("cold advice for [{offset}, +{len}) failed: {err}");
             }
         }

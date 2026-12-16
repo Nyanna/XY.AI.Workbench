@@ -1,3 +1,4 @@
+use futures::future::join_all;
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::collect_sink::CollectSink;
 use crate::i::device_transfer::DeviceTransfer;
 use crate::e::device_transfer_error::DeviceTransferError;
@@ -24,7 +25,7 @@ async fn more_concurrent_loads_than_slots_all_succeed() {
     let loads: Vec<_> = (0..6u64)
         .map(|i| f.transfer.load_segment(idsDevice(4 * i..4 * i + 4)))
         .collect();
-    for result in futures::future::join_all(loads).await {
+    for result in join_all(loads).await {
         assert_eq!(result.unwrap().entries_done, 4);
     }
     let segments = f.sink.segments.lock().unwrap().clone();

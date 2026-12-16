@@ -1,17 +1,17 @@
+use crate::d::impl_write_state_claim::a::claim_write::ClaimWrite::Ok;
+use std::thread::scope as thread_scope;
 use crate::a::claim_error_write::ClaimErrorWrite;
-use crate::d::impl_write_state_claim::a::claim_write::ClaimWrite;
 use crate::d::impl_write_state_claim_group::a::invalid_offset::INVALID_OFFSET;
 use crate::a::state_snapshot::StateSnapshot;
 use crate::a::write_state::WriteState;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::ops::AddAssign;
-use std::thread;
 use std::vec::Vec;
 
 pub(crate) fn run_threads(capacity: u64, threads: usize, per_thread: usize, group: bool) {
     let state = WriteState::new(capacity);
-    let claimed: Vec<Vec<(u64, u64)>> = thread::scope(|scope| {
+    let claimed: Vec<Vec<(u64, u64)>> = thread_scope(|scope| {
         let handles: Vec<_> = (0..threads)
             .map(|t| {
                 let state = &state;
@@ -34,7 +34,7 @@ pub(crate) fn run_threads(capacity: u64, threads: usize, per_thread: usize, grou
                                 i += 4;
                             } else {
                                 let len = ((t + i) % 7 + 1) as u64;
-                                if let ClaimWrite::Ok { offset } = state.claim(len) {
+                                if let Ok { offset } = state.claim(len) {
                                     won.push((offset, len));
                                 }
                                 i += 1;

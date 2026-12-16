@@ -1,3 +1,4 @@
+use std::env::temp_dir;
 use crate::e::cuda_backend::CudaBackend;
 use crate::f::gpu_backend_backend::GpuBackendBackend;
 use crate::b::gpu_device_info::GpuDeviceInfo;
@@ -19,7 +20,7 @@ pub(crate) fn real_gpu() -> (GpuShared, GpuDeviceManager) {
         .devices()
         .unwrap_or_else(|e| panic!("CUDA driver is not available, the GPU tests need it: {e}"));
     assert!(!devices.is_empty(), "no CUDA device found, the GPU tests need device 0");
-    let work_dir = std::env::temp_dir().join(format!(
+    let work_dir = temp_dir().join(format!(
         "xy_gpu_smoke_{}_{}",
         std::process::id(),
         RUNSReal.fetch_add(1, Ordering::SeqCst)

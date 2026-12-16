@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::b::persist_error::PersistError;
 
-impl std::error::Error for PersistError {}
+impl Error for PersistError {}

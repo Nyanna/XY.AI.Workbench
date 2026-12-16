@@ -1,3 +1,5 @@
+use crate::a::device_handle::DeviceHandle::Cpu;
+use std::sync::atomic::Ordering::SeqCst;
 use crate::i::impl_fused_max_sim_new::tests::cpu_ops::CpuOps;
 use crate::a::d_type_d::DTypeD;
 use crate::a::device_handle::DeviceHandle;
@@ -12,32 +14,31 @@ use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn construction_rules() {
     let calls = AtomicUsize::new(0);
     let open = |_: DeviceHandle| -> Result<Arc<dyn TileOps>, String> {
-        calls.fetch_add(1, Ordering::SeqCst);
+        calls.fetch_add(1, SeqCst);
         Ok(Arc::new(CpuOps::default()))
     };
     assert!(
-        matches!(TiledMaxSim::new(DeviceHandle::Cpu, DTypeD::F16, 4, & open),
+        matches!(TiledMaxSim::new(Cpu, DTypeD::F16, 4, & open),
         Err(MaxSimError::Unavailable(_)))
     );
     assert!(
         matches!(TiledMaxSim::new(DeviceHandle::Gpu(0), DTypeD::BF16, 4, & open),
         Err(MaxSimError::Unavailable(_)))
     );
-    assert_eq!(calls.load(Ordering::SeqCst), 0);
-    let op = TiledMaxSim::new(DeviceHandle::Cpu, DTypeD::F32, 0, &open).unwrap();
+    assert_eq!(calls.load(SeqCst), 0);
+    let op = TiledMaxSim::new(Cpu, DTypeD::F32, 0, &open).unwrap();
     assert_eq!(op.tile_size(), 1);
     assert_eq!(op.precision(), DTypeD::F32);
     let failing = |_: DeviceHandle| -> Result<Arc<dyn TileOps>, String> {
         Err("no device".into())
     };
     assert!(
-        matches!(TiledMaxSim::new(DeviceHandle::Cpu, DTypeD::F32, 4, & failing),
+        matches!(TiledMaxSim::new(Cpu, DTypeD::F32, 4, & failing),
         Err(MaxSimError::Unavailable(_)))
     );
 }

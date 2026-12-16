@@ -1,10 +1,10 @@
+use crossbeam::epoch::pin;
 use crate::b::channels::Channels;
 use crate::c::claim_queue::ClaimQueue;
 use crate::b::item::Item;
 use crate::c::node_queue::NodeQueue;
 use crate::a::pending_queue::PENDINGQueue;
 use crate::d::queue::Queue;
-use crossbeam::epoch;
 use std::clone::Clone;
 use std::marker::Send;
 use std::marker::Sync;
@@ -26,7 +26,7 @@ where
         &self,
         mut pred: F,
     ) -> Option<ClaimQueue<M, P, R, E>> {
-        let guard = &epoch::pin();
+        let guard = &pin();
         let head = self.head.load(Acquire, guard);
         let mut cur = unsafe { head.deref() }.next.load(Acquire, guard);
         while let Some(node) = unsafe { cur.as_ref() } {

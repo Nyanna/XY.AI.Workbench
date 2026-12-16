@@ -1,3 +1,4 @@
+use crate::h::impl_entry_store_verify::a::verify_error::VerifyError::Entry;
 use crate::b::entry_error::EntryError;
 use crate::a::entry_id::EntryId;
 use crate::e::entry_store::EntryStore;
@@ -6,7 +7,6 @@ use crate::h::impl_snapshot_source_for_store_source::b::exported::Exported;
 use crate::h::impl_snapshot_source_for_store_source::a::exported_entry::ExportedEntry;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::file_row::FileRow;
 use crate::a::stamp::Stamp;
-use crate::h::impl_entry_store_verify::a::verify_error::VerifyError;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::f16_vector::f16_vector;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::real_store::real_store;
 use std::cmp::PartialEq;
@@ -22,7 +22,7 @@ fn real_file_with_damaged_checksum_stays_detectable() {
     rows[1].checksum = Some(1234);
     let s = real_store(&rows, "real_bad", false);
     match s.verify() {
-        Err(VerifyError::Entry { entry, cause }) => {
+        Err(Entry { entry, cause }) => {
             assert_eq!(entry, EntryId(2));
             assert!(cause.contains("checksum mismatch"), "{cause}");
         }

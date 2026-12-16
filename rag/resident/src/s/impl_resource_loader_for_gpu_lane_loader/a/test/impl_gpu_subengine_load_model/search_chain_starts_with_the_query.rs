@@ -1,5 +1,7 @@
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
 use crate::b::batch_info::BatchInfo;
-use crate::g::chain_input::ChainInput;
 use crate::l::engine_step::EngineStep;
 use crate::l::late_sink::LateSink;
 use crate::h::op_meta::OpMeta;
@@ -10,11 +12,9 @@ use crate::f::operation_params::OperationParams;
 use crate::i::plan_step::PlanStep;
 use crate::h::planned_operation::PlannedOperation;
 use crate::h::planned_step::PlannedStep;
-use crate::d::ram_data::RamData;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::m::resident_values::ResidentValues;
-use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::f::task::Task;
 use crate::a::task_id::TaskId;
@@ -39,7 +39,7 @@ fn search_chain_starts_with_the_query() {
     assert_eq!(built.step.rest.len(), 1);
     assert_eq!(built.step.rest[0].node.operation.kind(), OperationKind::TopK);
     assert_eq!(built.step.rest[0].node.operation.descriptor.params.top_k, Some(4));
-    let ChainInput::Data(StepOutput::Ram(RamData::Floats(query))) = &built.step.node.input else {
+    let Data(Ram(Floats(query))) = &built.step.node.input else {
         panic!("similarity must receive the query vector");
     };
     assert_eq!(query, &[0.6, 0.8, 0.0]);

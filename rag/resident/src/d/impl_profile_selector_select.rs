@@ -1,3 +1,5 @@
+use crate::a::selection_error::SelectionError::NoActiveProfile;
+use std::sync::atomic::Ordering::SeqCst;
 use crate::a::precision::Precision;
 use crate::c::precision_profile::PrecisionProfile;
 use crate::a::profile_selector::ProfileSelector;
@@ -9,7 +11,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering;
 
 impl ProfileSelector {
     /// The profile closest to `wish`; on a tie the more precise one, on equal positions the first.
@@ -18,16 +19,16 @@ impl ProfileSelector {
         wish: Precision,
         profiles: &'a [PrecisionProfile],
     ) -> Result<&'a PrecisionProfile, SelectionError> {
-        if self.locked.load(Ordering::SeqCst) {
-            return Err(SelectionError::NoActiveProfile);
+        if self.locked.load(SeqCst) {
+            return Err(NoActiveProfile);
         }
         let Some((first, rest)) = profiles.split_first() else {
-            if !self.locked.swap(true, Ordering::SeqCst) {
-                log::warn!(
+            if !self.locked.swap(true, SeqCst) {
+                warn!(
                     "no active profile available; model locked for this subengine"
                 );
             }
-            return Err(SelectionError::NoActiveProfile);
+            return Err(NoActiveProfile);
         };
         let distance = |p: &PrecisionProfile| p.position.level().abs_diff(wish.level());
         let mut best = first;

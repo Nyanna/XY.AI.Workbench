@@ -1,3 +1,6 @@
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
 use crate::g::chain_input::ChainInput;
 use crate::c::claim_queue::ClaimQueue;
 use crate::o::engine::Engine;
@@ -11,7 +14,6 @@ use crate::h::planned_operation::PlannedOperation;
 use crate::h::planned_step::PlannedStep;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::probe::Probe;
 use crate::d::queue::Queue;
-use crate::a::queue_kind::QueueKind;
 use crate::a::shutdown_report::ShutdownReport;
 use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
@@ -39,7 +41,7 @@ fn shutdown_rejects_late_followups() {
     let log = new_logEngine();
     let engine = start_with(&trioEngine(&log));
     let task = engine.enqueue_embedding(embedding_specEngine(), paramsEngine(1)).unwrap();
-    let queue = engine.wiring().ops_queue(QueueKind::Cpu);
+    let queue = engine.wiring().ops_queue(Cpu);
     wait_untilEngine(|| !queue.is_empty());
     let mut claim = queue.take().unwrap();
     let meta = claim.meta().clone();
@@ -57,7 +59,7 @@ fn shutdown_rejects_late_followups() {
     assert_eq!(context.open_operations(), 0);
     assert!(context.first_error().is_none());
     assert!(matches!(task.result(), Some(Err(TaskError::Cancelled))));
-    for kind in [QueueKind::Cpu, QueueKind::Gpu, QueueKind::Shared] {
+    for kind in [Cpu, Gpu, Shared] {
         assert!(engine.wiring().ops_queue(kind).is_empty());
     }
 }

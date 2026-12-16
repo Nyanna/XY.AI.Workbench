@@ -1,3 +1,5 @@
+use crate::b::change_status::ChangeStatus::Applied;
+use std::sync::atomic::Ordering::AcqRel;
 use crate::a::change_error::ChangeError;
 use crate::b::change_status::ChangeStatus;
 use crate::a::device_handle::DeviceHandle;
@@ -18,7 +20,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::String;
 use std::string::ToString;
-use std::sync::atomic::Ordering;
 use std::time::Duration;
 use std::time::Instant;
 
@@ -27,7 +28,7 @@ impl KernelSync {
         let Some(state) = self.lane_state(lane_key(lane)) else {
             return 0;
         };
-        if state.open.swap(true, Ordering::AcqRel) {
+        if state.open.swap(true, AcqRel) {
             return 0;
         }
         let start = Instant::now();
@@ -51,7 +52,7 @@ impl KernelSync {
             let status = match change {
                 Some(change) => {
                     match catch_unwind(AssertUnwindSafe(|| change(&ctx))) {
-                        Ok(Ok(())) => ChangeStatus::Applied,
+                        Ok(Ok(())) => Applied,
                         Ok(Err(e)) => ChangeStatus::Failed(e),
                         Err(payload) => {
                             let msg = payload

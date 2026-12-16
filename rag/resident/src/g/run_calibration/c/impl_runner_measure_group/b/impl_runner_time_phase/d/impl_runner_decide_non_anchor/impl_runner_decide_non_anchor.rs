@@ -1,3 +1,4 @@
+use crate::b::outcome::Outcome::Dominated;
 use crate::c::calibration_config::CalibrationConfig;
 use crate::b::outcome::Outcome;
 use crate::g::run_calibration::a::runner::Runner;
@@ -23,7 +24,7 @@ impl<'a> Runner<'a> {
                             && self.estimate(&o.samples).map_or(false, |ej| ej < limit)
                     });
                 if dominated {
-                    return Some(Outcome::Dominated);
+                    return Some(Dominated);
                 }
             }
         }

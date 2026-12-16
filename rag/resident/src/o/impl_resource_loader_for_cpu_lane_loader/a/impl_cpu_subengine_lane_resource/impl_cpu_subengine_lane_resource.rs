@@ -1,14 +1,16 @@
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::c::cpu_error::CpuError::InvalidConfig;
+use crate::c::cpu_error::CpuError::Lane;
 use crate::b::batch_meta::BatchMeta;
 use crate::b::batch_payload::BatchPayload;
 use crate::f::batch_runner::BatchRunner;
 use crate::c::cpu_error::CpuError;
 use crate::h::cpu_lane_resource::CpuLaneResource;
 use crate::j::cpu_subengine::CpuSubengine;
-use crate::a::device_handle::DeviceHandle;
 use crate::g::gpu_completion::GpuCompletion;
 use crate::f::has_resource_requirements::HasResourceRequirements;
 use crate::b::lane_config::LaneConfig;
-use crate::a::lane_kind::LaneKind;
 use crate::g::lane_pool::LanePool;
 use crate::h::lane_resource_config::LaneResourceConfig;
 use crate::a::lane_set_error::LaneSetError;
@@ -32,26 +34,26 @@ impl CpuSubengine {
         P: BatchPayload,
         M: BatchMeta + HasResourceRequirements + Send + Sync + 'static,
     {
-        if cfg.device != DeviceHandle::Cpu {
+        if cfg.device != Cpu {
             return Err(
-                CpuError::InvalidConfig(
+                InvalidConfig(
                     format!("lane resource device is {}, expected the CPU", cfg.device),
                 ),
             );
         }
         if cfg.completion.is_some() {
             return Err(
-                CpuError::InvalidConfig(
+                InvalidConfig(
                     "a cpu lane resource runs its batches synchronously and takes no completion tracker"
                         .to_string(),
                 ),
             );
         }
         let lanes = LanePool::new(
-            LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
+            LaneConfig::preset(Query, Cpu),
             self.ram_ttl,
         );
         CpuLaneResource::new(cfg, lanes, Arc::clone(&self.active_workers), runner)
-            .map_err(CpuError::Lane)
+            .map_err(Lane)
     }
 }

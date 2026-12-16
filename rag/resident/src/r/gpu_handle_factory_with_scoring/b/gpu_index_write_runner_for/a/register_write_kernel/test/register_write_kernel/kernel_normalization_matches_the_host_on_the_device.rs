@@ -1,3 +1,4 @@
+use std::fs::remove_dir_all;
 use crate::a::d_type_d::DTypeD;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::gpu_run::GpuRun;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::lcg_embedding::LcgEmbedding;
@@ -64,5 +65,5 @@ fn kernel_normalization_matches_the_host_on_the_device() {
             );
         }
     }
-    let _ = std::fs::remove_dir_all(&run.dir);
+    let _ = remove_dir_all(&run.dir);
 }

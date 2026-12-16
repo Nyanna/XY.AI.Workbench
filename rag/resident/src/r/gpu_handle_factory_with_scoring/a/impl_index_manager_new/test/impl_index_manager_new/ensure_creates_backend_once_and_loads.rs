@@ -1,3 +1,4 @@
+use crate::d::scope::Scope::All;
 use crate::a::ensure_summary::EnsureSummary;
 use crate::a::entry_id::EntryId;
 use crate::a::index_id::IndexId;
@@ -5,7 +6,6 @@ use crate::b::index_spec::IndexSpec;
 use crate::r::gpu_handle_factory_with_scoring::a::impl_index_manager_new::impl_index_manager_new::tests::mock_factory::MockFactory;
 use crate::h::residency_controller::ResidencyController;
 use crate::b::residency_error_residency::ResidencyErrorResidency;
-use crate::d::scope::Scope;
 use crate::r::gpu_handle_factory_with_scoring::a::impl_index_manager_new::impl_index_manager_new::tests::id_residency::idResidency;
 use crate::a::lock::lock;
 use crate::r::gpu_handle_factory_with_scoring::a::impl_index_manager_new::impl_index_manager_new::tests::registered::registered;
@@ -17,9 +17,9 @@ use std::sync::atomic::Ordering;
 #[test]
 fn ensure_creates_backend_once_and_loads() {
     let (factory, controller) = registered(&["a"]);
-    let first = controller.ensure(&idResidency("a"), &Scope::All).unwrap();
+    let first = controller.ensure(&idResidency("a"), &All).unwrap();
     assert_eq!(first.loaded, 3);
-    let second = controller.ensure(&idResidency("a"), &Scope::All).unwrap();
+    let second = controller.ensure(&idResidency("a"), &All).unwrap();
     assert_eq!(second.loaded, 0);
     assert_eq!(second.already_resident, 3);
     assert_eq!(factory.create_calls.load(Ordering::SeqCst), 1);

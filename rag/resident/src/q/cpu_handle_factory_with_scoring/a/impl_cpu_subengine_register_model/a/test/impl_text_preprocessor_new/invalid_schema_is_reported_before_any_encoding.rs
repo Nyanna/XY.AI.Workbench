@@ -1,4 +1,4 @@
-use crate::f::encode_and_batch::a::embed_mode::EmbedMode;
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Query;
 use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema;
 use crate::q::cpu_handle_factory_with_scoring::a::impl_cpu_subengine_register_model::a::impl_text_preprocessor_new::tests::failing_text_encoding::FailingTextEncoding;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
@@ -19,7 +19,7 @@ fn invalid_schema_is_reported_before_any_encoding() {
         multi_with_markers("Q", "P", 0, 4),
         multi_with_markers("Q", "P", 4, 0),
     ] {
-        let err = encode_texts(&t, &pre, &schema, &["bad"], EmbedMode::Query)
+        let err = encode_texts(&t, &pre, &schema, &["bad"], Query)
             .unwrap_err();
         assert!(
             matches!(err, TextEncodingError::Schema(SchemaError::InvalidSchema { .. }))

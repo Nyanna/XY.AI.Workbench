@@ -1,7 +1,7 @@
+use crate::a::launch_mode::LaunchMode::Direct;
 use crate::b::launch_args::LaunchArgs;
 use crate::d::launch_error::LaunchError;
 use crate::c::launch_key::LaunchKey;
-use crate::a::launch_mode::LaunchMode;
 use crate::j::impl_launcher_launch::a::launch_report::LaunchReport;
 use crate::h::launcher::Launcher;
 use crate::a::root_sentinel::ROOT_SENTINEL;
@@ -17,7 +17,7 @@ fn no_table_yields_sentinel_args() {
     let lane = RecordingLane::default();
     let report = s
         .launcher
-        .launch(LaunchMode::Direct, &key_of("op"), &lane, &vec![])
+        .launch(Direct, &key_of("op"), &lane, &vec![])
         .unwrap();
     assert_eq!(report.args, LaunchArgs { root : ROOT_SENTINEL, epoch : 0 });
     assert_eq!(s.launcher.current_args().unwrap(), report.args);

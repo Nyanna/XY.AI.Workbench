@@ -1,3 +1,4 @@
+use std::thread::scope as thread_scope;
 use crate::f::ensure_report::EnsureReport;
 use crate::a::entry_id::EntryId;
 use crate::c::entry_set::EntrySet;
@@ -18,7 +19,7 @@ fn concurrent_calls_place_an_entry_once() {
         f.put(id, 2, id as f32);
     }
     let wanted = allEnsure(16);
-    let (a, b) = std::thread::scope(|scope| {
+    let (a, b) = thread_scope(|scope| {
         let first = scope.spawn(|| f.manager.ensure(&wanted).unwrap());
         let second = scope.spawn(|| f.manager.ensure(&wanted).unwrap());
         (first.join().unwrap(), second.join().unwrap())

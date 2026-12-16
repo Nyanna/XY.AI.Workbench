@@ -1,5 +1,6 @@
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
 use crate::c::index_segment::IndexSegment;
-use crate::a::queue_kind::QueueKind;
 use crate::h::queue_registrations::QueueRegistrations;
 use crate::g::registration::Registration;
 use crate::a::resource_kind::ResourceKind;
@@ -21,8 +22,8 @@ fn equal_inputs_give_equal_registrations() {
         r.core.adopt_index_segment(segmentSubengine("j", 0, 2)).unwrap();
         r.core.activate().unwrap();
         (
-            summary(&r.regs.entries(QueueKind::Gpu)),
-            summary(&r.regs.entries(QueueKind::Shared)),
+            summary(&r.regs.entries(Gpu)),
+            summary(&r.regs.entries(Shared)),
         )
     };
     assert_eq!(build(), build());

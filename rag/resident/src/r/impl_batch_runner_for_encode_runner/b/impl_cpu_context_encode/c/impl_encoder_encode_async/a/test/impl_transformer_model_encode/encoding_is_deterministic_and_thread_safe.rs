@@ -1,3 +1,4 @@
+use std::thread::scope as thread_scope;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::impl_transformer_model_encode::tests::fixture_transformer::FixtureTransformer;
 use crate::a::transformer_error::TransformerError;
 use crate::b::transformer_model::TransformerModel;
@@ -15,7 +16,7 @@ fn encoding_is_deterministic_and_thread_safe() {
     let (ids, mask) = inputsTransformer(rows, seq);
     let baseline = model.encode(&ids, &mask, rows, seq).unwrap();
     assert_eq!(baseline, model.encode(& ids, & mask, rows, seq).unwrap());
-    std::thread::scope(|scope| {
+    thread_scope(|scope| {
         let handles: Vec<_> = (0..4)
             .map(|_| scope.spawn(|| model.encode(&ids, &mask, rows, seq).unwrap()))
             .collect();

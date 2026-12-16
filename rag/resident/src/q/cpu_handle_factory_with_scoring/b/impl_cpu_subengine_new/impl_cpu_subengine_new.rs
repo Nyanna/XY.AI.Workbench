@@ -1,3 +1,10 @@
+use crate::a::lane_kind::LaneKind::CopyH2D;
+use crate::a::lane_kind::LaneKind::Insert;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::a::lane_kind::LaneKind::Update;
+use crate::c::cpu_error::CpuError::InvalidConfig;
+use crate::c::cpu_error::CpuError::Pool;
+use crate::c::cpu_error::CpuError::Subengine as CpuErrorSubengine;
 use crate::d::background_pool::BackgroundPool;
 use crate::c::capability_set::CapabilitySet;
 use crate::i::cpu_deps::CpuDeps;
@@ -12,7 +19,6 @@ use crate::a::device_handle::DeviceHandle;
 use crate::a::device_kind::DeviceKind;
 use crate::e::kernel_provider::KernelProvider;
 use crate::b::lane_config::LaneConfig;
-use crate::a::lane_kind::LaneKind;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::d::loaded_encoder::LoadedEncoder;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
@@ -52,16 +58,16 @@ impl CpuSubengine {
         deps: CpuDeps,
     ) -> Result<Arc<Self>, CpuError> {
         if cfg.name.is_empty() {
-            return Err(CpuError::InvalidConfig("name is empty".to_string()));
+            return Err(InvalidConfig("name is empty".to_string()));
         }
         let mut own = precision_capabilities(DeviceKind::Cpu);
         own.extend(cfg.extra_capabilities.iter().map(|(a, v)| (a.clone(), v.clone())));
         let shared = cfg.shared_capabilities.clone().unwrap_or_else(|| own.clone());
         let lanes = [
-            LaneKind::Query,
-            LaneKind::Insert,
-            LaneKind::Update,
-            LaneKind::CopyH2D,
+            Query,
+            Insert,
+            Update,
+            CopyH2D,
         ]
             .into_iter()
             .map(|kind| LaneConfig::preset(kind, DeviceHandle::Cpu))
@@ -82,13 +88,13 @@ impl CpuSubengine {
                 Arc::clone(&kernels) as Arc<dyn KernelProvider>,
                 Arc::clone(&deps.registrations),
             )
-            .map_err(CpuError::Subengine)?;
+            .map_err(CpuErrorSubengine)?;
         core.adopt_scorer();
         let calibration = BackgroundPool::new(
                 &format!("{}-calib", cfg.name),
                 cfg.calibration_threads.max(1),
             )
-            .map_err(CpuError::Pool)?;
+            .map_err(Pool)?;
         let offers = Subengine::offers(&core);
         Ok(
             Arc::new(Self {

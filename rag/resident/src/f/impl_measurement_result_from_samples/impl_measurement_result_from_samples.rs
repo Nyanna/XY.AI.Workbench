@@ -1,8 +1,12 @@
+use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
+use crate::c::deviation_outcome::DeviationOutcome::Measured;
+use crate::e::measure_error::MeasureError::NoSamples;
+use crate::f::impl_measurement_result_from_samples::a::stability::Stability::Stable;
+use crate::f::impl_measurement_result_from_samples::a::stability::Stability::Unstable;
 use crate::c::deviation_outcome::DeviationOutcome;
 use crate::e::measure_error::MeasureError;
 use crate::f::impl_measurement_result_from_samples::b::measurement_result::MeasurementResult;
 use crate::f::impl_measurement_result_from_samples::a::stable_max_spread::STABLE_MAX_SPREAD;
-use crate::f::impl_measurement_result_from_samples::a::stability::Stability;
 use crate::b::validity::Validity;
 use std::clone::Clone;
 use std::iter::Iterator;
@@ -20,7 +24,7 @@ impl MeasurementResult {
         deviation: &DeviationOutcome,
     ) -> Result<Self, MeasureError> {
         if samples.is_empty() || samples.iter().any(|s| !s.is_finite() || *s < 0.0) {
-            return Err(MeasureError::NoSamples);
+            return Err(NoSamples);
         }
         let n = samples.len();
         let median = median_of_sortedResult(&sorted_copy(samples));
@@ -40,15 +44,15 @@ impl MeasurementResult {
             f64::INFINITY
         };
         let stability = if n >= 2 && spread <= STABLE_MAX_SPREAD {
-            Stability::Stable
+            Stable
         } else {
-            Stability::Unstable
+            Unstable
         };
         let (deviation, validity) = match deviation {
-            DeviationOutcome::Measured { deviation, validity } => {
+            Measured { deviation, validity } => {
                 (Some(*deviation), validity.clone())
             }
-            DeviationOutcome::Incompatible { validity } => (None, validity.clone()),
+            Incompatible { validity } => (None, validity.clone()),
         };
         Ok(MeasurementResult {
             robust_time_ns: median,

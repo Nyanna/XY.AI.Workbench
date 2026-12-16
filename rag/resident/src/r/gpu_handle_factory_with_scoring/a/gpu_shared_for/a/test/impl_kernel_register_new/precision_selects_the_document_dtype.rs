@@ -1,3 +1,4 @@
+use crate::c::fp16::fp16 as fp16_capability;
 use crate::c::combination::Combination;
 use crate::c::combination_error::CombinationError;
 use crate::a::d_type_d::DTypeD;
@@ -21,14 +22,14 @@ use std::iter::Iterator;
 #[test]
 fn precision_selects_the_document_dtype() {
     let fx = fixtureGpuMeasurer();
-    let fp16 = comboGpu("2").with(crate::c::scoring_fn::scoring(), crate::c::fp16::fp16()).unwrap();
+    let fp16 = comboGpu("2").with(scoring(), fp16_capability()).unwrap();
     assert!(
         matches!(fx.gpu.deviation(& fp16).unwrap(), DeviationOutcome::Measured { .. })
     );
     assert!(fx.rigGpu.calls.lock().unwrap().iter().all(|c | c.0 == DTypeD::F16));
     fx.rigGpu.calls.lock().unwrap().clear();
     fx.gpu
-        .time_probe(&comboGpu("2").with(crate::c::operands::operands(), crate::c::fp32_fn::fp32()).unwrap())
+        .time_probe(&comboGpu("2").with(operands(), fp32()).unwrap())
         .unwrap();
     assert!(fx.rigGpu.calls.lock().unwrap().iter().all(|c | c.0 == DTypeD::F32));
 }

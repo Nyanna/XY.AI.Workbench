@@ -1,6 +1,6 @@
+use crate::a::device_class::DeviceClass::Gpu;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::d_type_d::DTypeD;
-use crate::a::device_class::DeviceClass;
 use crate::a::entry_id::EntryId;
 use crate::q::gpu_device_manager::GpuDeviceManager;
 use crate::f::gpu_error::GpuError;
@@ -62,7 +62,7 @@ pub(crate) fn score_rig(tag: &str, count: usize, dtype: DTypeD) -> ScoreRig {
     sub.attach_index(store.id.clone(), index_manager, spec).unwrap();
     let workspace = Arc::new(gpu_workspace_for(&sub).unwrap());
     let mut closer = test_closer();
-    closer.device = DeviceClass::Gpu(0);
+    closer.device = Gpu(0);
     let runner = gpu_score_runner_for(
             &sub,
             Arc::clone(&store),

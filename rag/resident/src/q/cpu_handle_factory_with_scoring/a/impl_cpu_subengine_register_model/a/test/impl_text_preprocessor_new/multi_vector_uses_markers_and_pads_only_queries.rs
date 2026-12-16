@@ -1,4 +1,5 @@
-use crate::f::encode_and_batch::a::embed_mode::EmbedMode;
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Passage;
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Query;
 use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::q::cpu_handle_factory_with_scoring::a::impl_cpu_subengine_register_model::a::impl_text_preprocessor_new::tests::mask_text::MASKText;
@@ -13,10 +14,10 @@ use crate::q::cpu_handle_factory_with_scoring::a::impl_cpu_subengine_register_mo
 fn multi_vector_uses_markers_and_pads_only_queries() {
     let t = loadedText(16);
     let schema = multi(5);
-    let q = encode_texts(&t, &identity(), &schema, &["hello"], EmbedMode::Query)
+    let q = encode_texts(&t, &identity(), &schema, &["hello"], Query)
         .unwrap();
     assert_eq!(q, vec![vec![7, 2, MASKText, MASKText, MASKText]]);
-    let p = encode_texts(&t, &identity(), &schema, &["hello"], EmbedMode::Passage)
+    let p = encode_texts(&t, &identity(), &schema, &["hello"], Passage)
         .unwrap();
     assert_eq!(p, vec![vec![8, 2]]);
 }

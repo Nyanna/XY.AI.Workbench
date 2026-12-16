@@ -1,9 +1,9 @@
+use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::out_enum::Out::Num;
 use crate::b::addon_error::AddonError;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::data::Data;
 use crate::a::enqueue_error::EnqueueError;
 use crate::b::follow_up::FollowUp;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::mock_queue::MockQueue;
-use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::out_enum::Out;
 use crate::f::task::Task;
 use crate::a::task_error::TaskError;
 use crate::a::task_params::TaskParams;
@@ -28,7 +28,7 @@ async fn cascade_stops_immediately_and_reports_enqueue_errors() {
             &q,
             num_item(0),
             |r| match r {
-                Ok(Out::Num(n)) => Some(num_item(*n + 1)),
+                Ok(Num(n)) => Some(num_item(*n + 1)),
                 _ => None,
             },
         )

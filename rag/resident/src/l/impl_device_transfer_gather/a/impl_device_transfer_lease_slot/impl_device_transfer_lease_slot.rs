@@ -1,3 +1,4 @@
+use crate::e::device_transfer_error::DeviceTransferError::Staging;
 use crate::i::device_transfer::DeviceTransfer;
 use crate::e::device_transfer_error::DeviceTransferError;
 use crate::a::slot_id::SlotId;
@@ -20,7 +21,7 @@ impl DeviceTransfer {
                 })
             }
             Err(StagingError::Transfer(t)) => Err(DeviceTransferError::Transfer(t)),
-            Err(e) => Err(DeviceTransferError::Staging(e)),
+            Err(e) => Err(Staging(e)),
         }
     }
 }

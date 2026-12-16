@@ -1,9 +1,12 @@
+use crate::a::launch::Launch::Finished;
+use std::sync::atomic::Ordering::SeqCst;
+use std::sync::mpsc::channel;
+use std::thread::spawn;
 use crate::c::claim_queue::ClaimQueue;
 use crate::h::cpu_lane_resource::CpuLaneResource;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::fx_cpu::FxCpu;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::gate_lane::GateLane;
 use crate::g::lane_pool::LanePool;
-use crate::a::launch::Launch;
 use crate::d::lease_resource::LeaseResource;
 use crate::d::queue::Queue;
 use crate::e::resource_exec::ResourceExec;
@@ -23,15 +26,12 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
-use std::sync::mpsc;
-use std::thread;
 use std::time::Duration;
 use std::vec::Vec;
 
 #[test]
 fn no_cpu_worker_waits_for_a_lane() {
-    let mut runner = TestRunner::new(Launch::Finished);
+    let mut runner = TestRunner::new(Finished);
     runner.gated = [1, 2, 3].into();
     let runner = Arc::new(runner);
     let fx = build_cpu(runner.clone(), Arc::new(AtomicUsize::new(0)));
@@ -41,17 +41,17 @@ fn no_cpu_worker_waits_for_a_lane() {
             let claim = fx.own.take().unwrap();
             let lease = fx.lease();
             let res = Arc::clone(&fx.res);
-            thread::spawn(move || res.execute(claim, lease))
+            spawn(move || res.execute(claim, lease))
         })
         .collect();
-    wait_untilLane(|| runner.entered.load(Ordering::SeqCst) == 3);
+    wait_untilLane(|| runner.entered.load(SeqCst) == 3);
     assert!(fx.res.has_capacity());
-    assert_eq!(fx.active.load(Ordering::SeqCst), 3);
-    let (done, finished) = mpsc::channel();
+    assert_eq!(fx.active.load(SeqCst), 3);
+    let (done, finished) = channel();
     let claim = fx.own.take().unwrap();
     let lease = fx.lease();
     let res = Arc::clone(&fx.res);
-    let free = thread::spawn(move || {
+    let free = spawn(move || {
         res.execute(claim, lease);
         done.send(()).unwrap();
     });
@@ -66,6 +66,6 @@ fn no_cpu_worker_waits_for_a_lane() {
     }
     free.join().unwrap();
     assert!(tickets.iter().all(| t | t.state() == StateQueue::Succeeded));
-    assert_eq!(fx.active.load(Ordering::SeqCst), 0);
+    assert_eq!(fx.active.load(SeqCst), 0);
     assert_eq!(fx.res.lanes.idle_lanes(), 4);
 }

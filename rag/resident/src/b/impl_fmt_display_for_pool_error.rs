@@ -1,11 +1,16 @@
+use crate::a::pool_error::PoolError::ShutDown;
+use crate::a::pool_error::PoolError::Spawn;
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::fmt::Result;
 use crate::a::pool_error::PoolError;
 use std::fmt;
 
-impl fmt::Display for PoolError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for PoolError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         match self {
-            PoolError::Spawn(e) => write!(f, "failed to spawn worker thread: {e}"),
-            PoolError::ShutDown => write!(f, "pool has been shut down"),
+            Spawn(e) => write!(f, "failed to spawn worker thread: {e}"),
+            ShutDown => write!(f, "pool has been shut down"),
         }
     }
 }

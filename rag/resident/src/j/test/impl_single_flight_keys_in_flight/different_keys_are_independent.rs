@@ -1,3 +1,4 @@
+use std::mem::forget;
 use crate::i::flight_completer::FlightCompleter;
 use crate::g::flight_load::FlightLoad;
 use crate::a::flight_role::FlightRole;
@@ -9,8 +10,8 @@ use std::string::ToString;
 #[test]
 fn different_keys_are_independent() {
     let sf = Flights::new();
-    let a = sf.join_or_start("a".to_string(), |c| std::mem::forget(c));
-    let b = sf.join_or_start("b".to_string(), |c| std::mem::forget(c));
+    let a = sf.join_or_start("a".to_string(), |c| forget(c));
+    let b = sf.join_or_start("b".to_string(), |c| forget(c));
     assert_eq!(a.role(), FlightRole::Starter);
     assert_eq!(b.role(), FlightRole::Starter);
     let mut keys = sf.keys_in_flight();

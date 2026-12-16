@@ -1,9 +1,9 @@
+use crate::a::resource_kind::ResourceKind::Index;
 use crate::a::abort_step::AbortStep;
 use crate::o::engine::Engine;
 use crate::l::engine_step::EngineStep;
 use crate::a::index_id::IndexId;
 use crate::a::model_id::ModelId;
-use crate::a::resource_kind::ResourceKind;
 use crate::f::subengine::Subengine;
 use crate::a::lock::lock;
 use std::clone::Clone;
@@ -27,6 +27,6 @@ where
     pub(crate) fn is_index_loaded(&self, id: &IndexId) -> Option<bool> {
         self.index(id)?;
         let engines = lock(&self.subengines).clone();
-        Some(engines.iter().any(|s| s.is_loaded(ResourceKind::Index, None)))
+        Some(engines.iter().any(|s| s.is_loaded(Index, None)))
     }
 }

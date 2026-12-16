@@ -1,5 +1,6 @@
+use crate::a::index_op_error::IndexOpError::ArenaExhausted;
+use std::sync::atomic::Ordering::SeqCst;
 use crate::a::ensure_summary::EnsureSummary;
-use crate::a::index_op_error::IndexOpError;
 use crate::n::index_operations::IndexOperations;
 use crate::h::loaded_queue::LoadedQueue;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::mib_index::MIBIndex;
@@ -10,7 +11,6 @@ use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_r
 use std::result::Result::Err;
 use std::result::Result;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn second_exhaustion_is_returned_without_a_third_attempt() {
@@ -21,14 +21,14 @@ fn second_exhaustion_is_returned_without_a_third_attempt() {
     let out: Result<(), _> = r
         .ops
         .load(|_, _| {
-            calls.fetch_add(1, Ordering::SeqCst);
-            Err(IndexOpError::ArenaExhausted {
+            calls.fetch_add(1, SeqCst);
+            Err(ArenaExhausted {
                 requested: 1 << 20,
                 available: 0,
             })
         });
     assert_eq!(
-        out, Err(IndexOpError::ArenaExhausted { requested : 1 << 20, available : 0 })
+        out, Err(ArenaExhausted { requested : 1 << 20, available : 0 })
     );
-    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    assert_eq!(calls.load(SeqCst), 2);
 }

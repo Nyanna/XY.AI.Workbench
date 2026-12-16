@@ -1,10 +1,10 @@
+use crate::a::pooling::Pooling::Mean;
 use crate::b::compute_d_types::ComputeDTypes;
 use crate::a::d_type_d::DTypeD;
 use crate::d::impl_model_descriptor_e5_small_default::a::e5_small_model_id::E5_SMALL_MODEL_ID;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::multi_vector_config::MultiVectorConfig;
 use crate::a::normalization::Normalization;
-use crate::a::pooling::Pooling;
 use crate::a::projection_layer::ProjectionLayer;
 use std::option::Option::None;
 use std::path::Path;
@@ -17,7 +17,7 @@ impl ModelDescriptor {
             model_id: E5_SMALL_MODEL_ID.to_string(),
             architecture: "bert".to_string(),
             dimension: 384,
-            pooling: Pooling::Mean,
+            pooling: Mean,
             normalization: Normalization::L2,
             query_prefix: "query: ".to_string(),
             passage_prefix: "passage: ".to_string(),

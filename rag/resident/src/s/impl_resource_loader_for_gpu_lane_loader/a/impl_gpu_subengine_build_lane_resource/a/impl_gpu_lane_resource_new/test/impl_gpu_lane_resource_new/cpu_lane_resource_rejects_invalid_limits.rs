@@ -1,17 +1,18 @@
+use crate::a::batch_limit::BatchLimit::Tokens;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::a::launch::Launch::Finished;
+use crate::a::resource_kind::ResourceKind::Encoder;
 use crate::a::batch_limit::BatchLimit;
 use crate::h::cpu_lane_resource::CpuLaneResource;
-use crate::a::device_handle::DeviceHandle;
 use crate::g::gpu_completion::GpuCompletion;
 use crate::b::lane_config::LaneConfig;
-use crate::a::lane_kind::LaneKind;
 use crate::g::lane_pool::LanePool;
 use crate::h::lane_resource_config::LaneResourceConfig;
 use crate::a::lane_set_error::LaneSetError;
-use crate::a::launch::Launch;
 use crate::c::notification_topology::NotificationTopology;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::q_lane::QLane;
 use crate::d::queue::Queue;
-use crate::a::resource_kind::ResourceKind;
 use crate::b::subengine_notifier::SubengineNotifier;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::test_meta_lane::TestMetaLane;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::test_payload::TestPayload;
@@ -34,21 +35,21 @@ fn cpu_lane_resource_rejects_invalid_limits() {
             completion: None,
             limit,
             notifier: topology.notifier(0).unwrap(),
-            kind: ResourceKind::Encoder,
-            device: DeviceHandle::Cpu,
+            kind: Encoder,
+            device: Cpu,
         };
         let lanes = LanePool::new(
-            LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
+            LaneConfig::preset(Query, Cpu),
             Duration::from_secs(60),
         );
         CpuLaneResource::new(
             cfg,
             lanes,
             Arc::new(AtomicUsize::new(0)),
-            Arc::new(TestRunner::new(Launch::Finished)),
+            Arc::new(TestRunner::new(Finished)),
         )
     };
-    let tokens = |token_budget, max_seq_len| BatchLimit::Tokens {
+    let tokens = |token_budget, max_seq_len| Tokens {
         token_budget,
         max_seq_len,
         pad_token_id: 0,

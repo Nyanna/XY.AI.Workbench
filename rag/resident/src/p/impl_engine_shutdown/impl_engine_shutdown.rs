@@ -1,3 +1,7 @@
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
+use crate::b::engine_error::EngineError::ShutdownFailed;
 use crate::a::abort_step::AbortStep;
 use crate::c::claim_queue::ClaimQueue;
 use crate::a::closed_gate::ClosedGate;
@@ -13,7 +17,6 @@ use crate::h::op_meta::OpMeta;
 use crate::l::planner_handle::PlannerHandle;
 use crate::i::processor::Processor;
 use crate::d::queue::Queue;
-use crate::a::queue_kind::QueueKind;
 use crate::a::shutdown_report::ShutdownReport;
 use crate::j::subengine_handle::SubengineHandle;
 use crate::f::task::Task;
@@ -74,7 +77,7 @@ where
                 failures.push("a GPU lane has no abort route".to_string());
             }
         }
-        for kind in [QueueKind::Cpu, QueueKind::Gpu, QueueKind::Shared] {
+        for kind in [Cpu, Gpu, Shared] {
             let queue = self.wiring.ops_queue(kind);
             while let Some(mut claim) = queue.take() {
                 if let Some(mut step) = claim.take_payload() {
@@ -104,7 +107,7 @@ where
                 cancelled_tasks: cancelled,
             })
         } else {
-            Err(EngineError::ShutdownFailed(failures.join("; ")))
+            Err(ShutdownFailed(failures.join("; ")))
         }
     }
 }

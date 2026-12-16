@@ -1,3 +1,7 @@
+use crate::c::slot_error::SlotError::SlotOutOfRange;
+use crate::c::slot_error::SlotError::ValueCountMismatch;
+use crate::d::write_error::WriteError::Slot;
+use std::sync::atomic::Ordering::Relaxed;
 use crate::b::entry_ref::EntryRef;
 use crate::d::event::Event;
 use crate::a::no_centroid::NO_CENTROID;
@@ -5,7 +9,6 @@ use crate::c::pending_slot::PendingSlot;
 use crate::c::segment_view::SegmentView;
 use crate::f::segment_writer::SegmentWriter;
 use crate::e::slot_assignment::SlotAssignment;
-use crate::c::slot_error::SlotError;
 use crate::a::slot_kernel::SlotKernel;
 use crate::a::slot_states::SlotStates;
 use crate::d::write_error::WriteError;
@@ -21,7 +24,6 @@ use std::sync::Mutex;
 use std::sync::RwLock;
 use std::sync::atomic::AtomicU32;
 use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
 use std::time::Duration;
 use std::time::Instant;
 
@@ -37,7 +39,7 @@ impl SegmentWriter {
         let count = view.slot_count();
         if used_slots > count {
             return Err(
-                WriteError::Slot(SlotError::SlotOutOfRange {
+                Slot(SlotOutOfRange {
                     slot: used_slots,
                     count,
                 }),
@@ -45,7 +47,7 @@ impl SegmentWriter {
         }
         if states.slot_count() != count {
             return Err(
-                WriteError::Slot(SlotError::SlotOutOfRange {
+                Slot(SlotOutOfRange {
                     slot: states.slot_count(),
                     count,
                 }),
@@ -53,7 +55,7 @@ impl SegmentWriter {
         }
         if assignment.slot_count() != count {
             return Err(
-                WriteError::Slot(SlotError::SlotOutOfRange {
+                Slot(SlotOutOfRange {
                     slot: assignment.slot_count(),
                     count,
                 }),
@@ -61,14 +63,14 @@ impl SegmentWriter {
         }
         if next_write_no == 0 {
             return Err(
-                WriteError::Slot(SlotError::ValueCountMismatch {
+                Slot(ValueCountMismatch {
                     expected: 1,
                     got: 0,
                 }),
             );
         }
         Ok(SegmentWriter {
-            id: NEXT_WRITER_ID.fetch_add(1, Ordering::Relaxed),
+            id: NEXT_WRITER_ID.fetch_add(1, Relaxed),
             view,
             state: Mutex::new(WriterState {
                 cursor: used_slots,

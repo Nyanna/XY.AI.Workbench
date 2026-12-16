@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::Release;
 use crate::b::doorbell::Doorbell;
 use crate::a::doorbell_cell::DoorbellCell;
 use crate::c::doorbell_error::DoorbellError;
@@ -8,9 +9,9 @@ use std::sync::atomic::Ordering;
 #[test]
 fn later_completion_not_acked_early() {
     let (mut db, c, a) = setupDoorbell();
-    c.test_store(2, Ordering::Release);
+    c.test_store(2, Release);
     let gap = db.poll().unwrap().unwrap();
-    c.test_store(3, Ordering::Release);
+    c.test_store(3, Release);
     gap.close();
     assert_eq!(a.test_load(Ordering::Acquire), 2);
     let gap = db.poll().unwrap().unwrap();

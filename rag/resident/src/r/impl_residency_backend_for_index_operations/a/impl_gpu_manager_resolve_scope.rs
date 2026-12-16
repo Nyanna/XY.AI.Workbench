@@ -1,3 +1,4 @@
+use crate::e::gpu_manager_error::GpuManagerError::Resolve;
 use crate::c::entry_set::EntrySet;
 use crate::m::gpu_manager::GpuManager;
 use crate::e::gpu_manager_error::GpuManagerError;
@@ -19,6 +20,6 @@ impl GpuManager {
             index: Some(&*index),
             cell_selector: inner.cell_selector.as_deref(),
         };
-        inner.resolver.resolve(scope, &ctx).map_err(GpuManagerError::Resolve)
+        inner.resolver.resolve(scope, &ctx).map_err(Resolve)
     }
 }

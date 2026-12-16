@@ -1,3 +1,7 @@
+use crate::a::task_error::TaskError::Failed;
+use crate::a::task_state::TaskState::Claimed;
+use crate::a::task_state::TaskState::Completed;
+use crate::a::task_state::TaskState::Enqueued;
 use crate::f::task::Task;
 use crate::a::task_error::TaskError;
 use crate::e::task_inner::TaskInner;
@@ -13,17 +17,17 @@ impl<D, T, E> Task<D, T, E> {
     /// `None` until the task is Completed or Cancelled.
     pub(crate) fn result(&self) -> Option<Result<&T, TaskError<&E>>> {
         match self.state() {
-            TaskState::Completed => {
+            Completed => {
                 self.inner
                     .result
                     .get()
                     .map(|r| match r {
                         Ok(value) => Ok(value),
-                        Err(error) => Err(TaskError::Failed(error)),
+                        Err(error) => Err(Failed(error)),
                     })
             }
             TaskState::Cancelled => Some(Err(TaskError::Cancelled)),
-            TaskState::Enqueued | TaskState::Claimed => None,
+            Enqueued | Claimed => None,
         }
     }
 }

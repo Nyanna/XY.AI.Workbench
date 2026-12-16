@@ -1,8 +1,8 @@
+use crate::a::compiler_error::CompilerError::Failed;
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::b::code_image::CodeImage;
 use crate::b::compile_request::CompileRequest;
-use crate::a::compiler_error::CompilerError;
 use crate::a::compute_capability::ComputeCapability;
-use crate::a::device_handle::DeviceHandle;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_kernel::FixtureKernel;
 use crate::d::kernel_enum::Kernel;
 use crate::a::kernel_error::KernelError;
@@ -25,9 +25,9 @@ use std::sync::atomic::Ordering;
 #[test]
 fn compile_failure_carries_log_without_fallback() {
     let f = fixture_withKernel(
-        DeviceHandle::Gpu(0),
+        Gpu(0),
         Some(ComputeCapability::new(7, 5)),
-        Box::new(|_| Err(CompilerError::Failed {
+        Box::new(|_| Err(Failed {
             log: "syntax".into(),
         })),
         Box::new(|_, _| Ok(())),

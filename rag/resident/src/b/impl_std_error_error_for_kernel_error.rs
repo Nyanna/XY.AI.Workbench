@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::a::kernel_error::KernelError;
 
-impl std::error::Error for KernelError {}
+impl Error for KernelError {}

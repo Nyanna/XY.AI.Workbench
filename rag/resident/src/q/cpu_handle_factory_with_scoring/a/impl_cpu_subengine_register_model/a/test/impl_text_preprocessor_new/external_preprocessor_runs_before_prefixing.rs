@@ -1,5 +1,5 @@
-use crate::f::encode_and_batch::a::embed_mode::EmbedMode;
-use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema;
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Passage;
+use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::Prefix;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::b::text_encoding_error::TextEncodingError;
 use crate::d::text_preprocessor::TextPreprocessor;
@@ -16,9 +16,9 @@ fn external_preprocessor_runs_before_prefixing() {
     let out = encode_texts(
             &t,
             &pre,
-            &EncodingSchema::Prefix,
+            &Prefix,
             &["HELLO"],
-            EmbedMode::Passage,
+            Passage,
         )
         .unwrap();
     assert_eq!(out, vec![vec![5, 6, 2]]);

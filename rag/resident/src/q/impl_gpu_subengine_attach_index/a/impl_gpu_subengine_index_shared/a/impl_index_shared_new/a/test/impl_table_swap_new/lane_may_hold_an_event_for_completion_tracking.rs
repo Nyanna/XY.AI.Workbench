@@ -1,8 +1,8 @@
+use crate::a::launch_mode::LaunchMode::Direct;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
 use crate::d::launch_error::LaunchError;
 use crate::c::launch_key::LaunchKey;
-use crate::a::launch_mode::LaunchMode;
 use crate::j::impl_launcher_launch::a::launch_report::LaunchReport;
 use crate::h::launcher::Launcher;
 use crate::c::mock_event_control::MockEventControl;
@@ -22,7 +22,7 @@ fn lane_may_hold_an_event_for_completion_tracking() {
         ..RecordingLane::default()
     };
     let s = setupLaunch();
-    s.launcher.launch(LaunchMode::Direct, &key_of("op"), &lane, &vec![]).unwrap();
+    s.launcher.launch(Direct, &key_of("op"), &lane, &vec![]).unwrap();
     control.complete();
     assert_eq!(lane.event.as_ref().unwrap().is_complete(), Ok(true));
 }

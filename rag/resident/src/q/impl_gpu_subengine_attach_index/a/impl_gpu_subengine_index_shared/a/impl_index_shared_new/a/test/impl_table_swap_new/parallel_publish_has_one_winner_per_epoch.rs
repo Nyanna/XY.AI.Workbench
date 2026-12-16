@@ -1,8 +1,9 @@
+use crate::c::table_swap_error::TableSwapError::StaleMapping;
+use std::thread::spawn;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::fixture_table::FixtureTable;
 use crate::b::region_handle::RegionHandle;
 use crate::c::segment_table::SegmentTable;
 use crate::g::table_swap::TableSwap;
-use crate::c::table_swap_error::TableSwapError;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::fixture_table_fn::fixtureTable;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::seg_table::segTable;
 use std::clone::Clone;
@@ -11,7 +12,6 @@ use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -20,14 +20,14 @@ fn parallel_publish_has_one_winner_per_epoch() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let f = Arc::clone(&f);
-            thread::spawn(move || {
+            spawn(move || {
                 let mut wins = 0u64;
                 for _ in 0..25 {
                     let mut table = f.swap.next_table();
                     table.add(segTable(table.epoch()));
                     match f.swap.publish(table) {
                         Ok(_) => wins += 1,
-                        Err(TableSwapError::StaleMapping { .. }) => {}
+                        Err(StaleMapping { .. }) => {}
                         Err(e) => panic!("unexpected error: {e}"),
                     }
                 }

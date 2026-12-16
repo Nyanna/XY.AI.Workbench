@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::d::capability_config::CapabilityConfig;
 use crate::a::cpu_features::CpuFeatures;
 use crate::a::detect_error::DetectError;
@@ -8,7 +9,7 @@ use std::marker::Sync;
 #[test]
 fn capability_types_are_thread_safe() {
     fn check<T: Send + Sync>() {}
-    fn check_error<T: Send + Sync + std::error::Error>() {}
+    fn check_error<T: Send + Sync + Error>() {}
     check::<CapabilityConfig>();
     check::<CpuFeatures>();
     check::<DetectedCapabilities>();

@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::b::region_error::RegionError;
 
-impl std::error::Error for RegionError {}
+impl Error for RegionError {}

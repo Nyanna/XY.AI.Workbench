@@ -1,3 +1,5 @@
+use crate::c::lane_error::LaneError::NoStreamBackend;
+use crate::c::lane_error::LaneError::Record;
 use crate::a::device_handle::DeviceHandle;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
@@ -14,11 +16,11 @@ use std::result::Result;
 
 impl Lane {
     pub(crate) fn record_event(&self) -> Result<Event, LaneError> {
-        let stream = self.stream.as_deref().ok_or(LaneError::NoStreamBackend)?;
+        let stream = self.stream.as_deref().ok_or(NoStreamBackend)?;
         let backend = stream
             .record_event()
             .map_err(|cause| {
-                LaneError::Record(EventError {
+                Record(EventError {
                     device: self.cfg.device,
                     cause,
                 })

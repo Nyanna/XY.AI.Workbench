@@ -1,4 +1,4 @@
-use crate::a::device_kind::DeviceKind;
+use crate::a::device_kind::DeviceKind::Cpu;
 use crate::h::feed_step::FeedStep;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_subengine_handle_on_finished::tests::fixture_subengine_test::FixtureSubengineTest;
 use crate::g::iteration_outcome::IterationOutcome;
@@ -10,7 +10,7 @@ use std::time::Instant;
 
 #[test]
 fn feeds_of_different_workers_share_the_same_underlying_state() {
-    let fx = fixtureSubengine(DeviceKind::Cpu, 1);
+    let fx = fixtureSubengine(Cpu, 1);
     let mut a = fx.handle.feeds_for_worker();
     let mut b = fx.handle.feeds_for_worker();
     let now = Instant::now();

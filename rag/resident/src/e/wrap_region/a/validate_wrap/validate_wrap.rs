@@ -1,3 +1,8 @@
+use crate::a::adapter_error::AdapterError::LayoutExceedsRegion;
+use crate::a::adapter_error::AdapterError::Misaligned;
+use crate::a::adapter_error::AdapterError::NotContiguous;
+use crate::a::adapter_error::AdapterError::OutOfBounds;
+use crate::a::adapter_error::AdapterError::Overflow;
 use crate::a::adapter_error::AdapterError;
 use crate::a::d_type_d::DTypeD;
 use crate::b::layout_layout::LayoutLayout;
@@ -16,9 +21,9 @@ pub(crate) fn validate_wrap(
 ) -> Result<(), AdapterError> {
     let offset = region.offset();
     let len = region.len();
-    let end = offset.checked_add(len).ok_or(AdapterError::Overflow)?;
+    let end = offset.checked_add(len).ok_or(Overflow)?;
     if end > block_len {
-        return Err(AdapterError::OutOfBounds {
+        return Err(OutOfBounds {
             offset,
             len,
             block_len,
@@ -29,19 +34,19 @@ pub(crate) fn validate_wrap(
         return Ok(());
     }
     if !layout.is_contiguous() {
-        return Err(AdapterError::NotContiguous);
+        return Err(NotContiguous);
     }
     let required = elems_to_bytes(layout.dtype(), elems)?;
     if required > len {
-        return Err(AdapterError::LayoutExceedsRegion {
+        return Err(LayoutExceedsRegion {
             required,
             region_len: len,
         });
     }
-    let addr = base_addr.checked_add(offset).ok_or(AdapterError::Overflow)?;
+    let addr = base_addr.checked_add(offset).ok_or(Overflow)?;
     let align = layout.dtype().size_in_bytes();
     if addr % align as u64 != 0 {
-        return Err(AdapterError::Misaligned {
+        return Err(Misaligned {
             addr,
             align,
         });
@@ -57,5 +62,5 @@ pub(crate) fn checked_elem_count(layout: &LayoutLayout) -> Result<u64, AdapterEr
         .shape()
         .iter()
         .try_fold(1u64, |acc, &d| acc.checked_mul(d as u64))
-        .ok_or(AdapterError::Overflow)
+        .ok_or(Overflow)
 }

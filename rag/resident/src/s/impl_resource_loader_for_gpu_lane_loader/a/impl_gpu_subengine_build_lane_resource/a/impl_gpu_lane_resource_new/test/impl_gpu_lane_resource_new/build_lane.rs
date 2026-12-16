@@ -1,9 +1,13 @@
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::e::init_request::InitRequest::Started;
+use std::sync::atomic::Ordering::SeqCst;
 use crate::a::batch_limit::BatchLimit;
-use crate::a::device_handle::DeviceHandle;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::fx_lane::FxLane;
 use crate::g::gpu_completion::GpuCompletion;
 use crate::h::gpu_lane_resource::GpuLaneResource;
-use crate::e::init_request::InitRequest;
 use crate::e::lane::Lane;
 use crate::h::lane_resource_config::LaneResourceConfig;
 use crate::a::lane_set_error::LaneSetError;
@@ -11,13 +15,11 @@ use crate::d::lease_resource::LeaseResource;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::d::load_ticket::LoadTicket;
-use crate::a::memory_class::MemoryClass;
 use crate::c::notification_topology::NotificationTopology;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::once_loader_lane::OnceLoaderLane;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::q_lane::QLane;
 use crate::d::queue::Queue;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::res_lane::ResLane;
-use crate::a::resource_kind::ResourceKind;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::b::subengine_notifier::SubengineNotifier;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::test_meta_lane::TestMetaLane;
@@ -30,7 +32,6 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 use std::time::Duration;
 use std::time::Instant;
 use std::vec::Vec;
@@ -46,7 +47,7 @@ pub(crate) fn buildLane(
     let topology = NotificationTopology::new(
         1,
         Arc::new(move || {
-            w.fetch_add(1, Ordering::SeqCst);
+            w.fetch_add(1, SeqCst);
         }),
     );
     let notifier = topology.notifier(0).unwrap();
@@ -62,8 +63,8 @@ pub(crate) fn buildLane(
         completion: completion.clone(),
         limit,
         notifier,
-        kind: ResourceKind::Encoder,
-        device: if with_completion { DeviceHandle::Gpu(0) } else { DeviceHandle::Cpu },
+        kind: Encoder,
+        device: if with_completion { Gpu(0) } else { Cpu },
     };
     let res = ResLane::new(cfg, lanes, runner.clone()).unwrap();
     let config = LifecycleConfig::new(
@@ -76,12 +77,12 @@ pub(crate) fn buildLane(
     registry
         .register(
             "lanes".to_string(),
-            MemoryClass::Ram,
+            Ram,
             Arc::new(OnceLoaderLane(Mutex::new(Some(res)))),
         )
         .unwrap();
     let now = Instant::now();
-    let InitRequest::Started(ticket) = registry.request_init("lanes", 1, now) else {
+    let Started(ticket) = registry.request_init("lanes", 1, now) else {
         panic!("load not started");
     };
     ticket.run(now).unwrap();

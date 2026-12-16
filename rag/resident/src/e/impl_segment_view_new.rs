@@ -1,3 +1,4 @@
+use crate::c::slot_error::SlotError::RegionTooSmall;
 use crate::a::d_type_d::DTypeD;
 use crate::a::generation::Generation;
 use crate::b::region_handle::RegionHandle;
@@ -23,7 +24,7 @@ impl SegmentView {
         let needed = u64::from(slot_count) * u64::from(slot_bytes);
         let available = region.len();
         if needed > available {
-            return Err(SlotError::RegionTooSmall {
+            return Err(RegionTooSmall {
                 needed,
                 available,
             });

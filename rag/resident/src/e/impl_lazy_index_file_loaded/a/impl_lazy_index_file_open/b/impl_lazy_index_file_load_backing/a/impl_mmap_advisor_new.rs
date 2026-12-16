@@ -1,8 +1,9 @@
+use memmap2::Mmap;
 use crate::a::mmap_advisor::MmapAdvisor;
 use std::sync::Arc;
 
 impl MmapAdvisor {
-    pub(crate) fn new(map: Arc<memmap2::Mmap>) -> Self {
+    pub(crate) fn new(map: Arc<Mmap>) -> Self {
         Self { map }
     }
 }

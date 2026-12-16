@@ -1,3 +1,4 @@
+use crate::a::kernel_error::KernelError::UnknownKernel;
 use crate::d::cpu_kernel_register::CpuKernelRegister;
 use crate::a::cpu_score_kernel::CpuScoreKernel;
 use crate::a::d_type_d::DTypeD;
@@ -29,7 +30,7 @@ impl CpuKernelRegister {
             return Ok(Arc::clone(&live.handle));
         }
         let Some(defined) = st.defined.get(&key).cloned() else {
-            return Err(KernelError::UnknownKernel(format!("{name} ({dtype:?})")));
+            return Err(UnknownKernel(format!("{name} ({dtype:?})")));
         };
         let handle: Arc<dyn CpuScoreKernel> = Arc::new(KernelHandle(defined));
         st.live

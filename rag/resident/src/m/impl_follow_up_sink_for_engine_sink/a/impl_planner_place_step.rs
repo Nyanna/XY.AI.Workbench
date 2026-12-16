@@ -1,3 +1,5 @@
+use crate::c::plan_error::PlanError::NotStarted;
+use std::iter::once;
 use crate::h::op_meta::OpMeta;
 use crate::c::plan_error::PlanError;
 use crate::h::planned_operation::PlannedOperation;
@@ -25,11 +27,11 @@ impl<D, T, E, V> Planner<D, T, E, V> {
     ) -> Result<OpMeta, PlanError> {
         let view = self.view();
         if !view.started {
-            return Err(PlanError::NotStarted);
+            return Err(NotStarted);
         }
         let queue = Self::queue_for(&view, op)?;
         let meta = make_meta(task_id, priority, queue, op, materialize_flag(op, next));
-        view.announce(std::iter::once((queue, meta.resource())));
+        view.announce(once((queue, meta.resource())));
         Ok(meta)
     }
 }

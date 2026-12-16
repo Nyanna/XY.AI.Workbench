@@ -1,3 +1,5 @@
+use std::env::temp_dir;
+use std::fs::remove_dir_all;
 use crate::b::code_image::CodeImage;
 use crate::a::code_kind::CodeKind;
 use crate::b::compile_request::CompileRequest;
@@ -13,7 +15,7 @@ use std::string::ToString;
 use std::sync::atomic::Ordering;
 
 pub(crate) fn image(loader: &DriverLoaderDriver, kind: CodeKind) -> CodeImage {
-    let dir = std::env::temp_dir()
+    let dir = temp_dir()
         .join(
             format!(
                 "xy_driver_loader_{}_{}", std::process::id(), DIRSDriverLoader.fetch_add(1,
@@ -33,6 +35,6 @@ pub(crate) fn image(loader: &DriverLoaderDriver, kind: CodeKind) -> CodeImage {
             },
         )
         .unwrap();
-    let _ = std::fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
     image
 }

@@ -1,12 +1,12 @@
+use crate::i::impl_calibration_store_resolve::a::missing_policy::MissingPolicy::ExplicitCalibrate;
+use crate::i::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration::Stale;
 use crate::d::background_pool::BackgroundPool;
 use crate::e::calibration_record::CalibrationRecord;
 use crate::e::calibration_request::CalibrationRequest;
 use crate::e::calibration_store::CalibrationStore;
 use crate::d::job_future::JobFuture;
-use crate::i::impl_calibration_store_resolve::a::missing_policy::MissingPolicy;
 use crate::b::persist_error::PersistError;
 use crate::a::pool_error::PoolError;
-use crate::i::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::temp_dir_calibration::TempDirCalibration;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::test_backend::TestBackend;
 use crate::a::lock::lock;
@@ -27,8 +27,8 @@ fn shut_down_pool_rejects_requests() {
     let req = requestCalibration("new", TestBackend::default());
     assert!(matches!(s.request_calibration(req.clone()), Err(PersistError::Pool(_))));
     assert!(lock(& s.in_flight).is_empty());
-    let ResolutionCalibration::Stale { record: stale, recalibration } = s
-        .resolve(&req, MissingPolicy::ExplicitCalibrate) else {
+    let Stale { record: stale, recalibration } = s
+        .resolve(&req, ExplicitCalibrate) else {
         panic!("expected stale");
     };
     assert!(recalibration.is_none());

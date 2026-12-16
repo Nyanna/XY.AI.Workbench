@@ -1,3 +1,6 @@
+use crate::o::impl_step_closer_close_output::b::step_error::StepError::Advance;
+use crate::o::impl_step_closer_close_output::b::step_error::StepError::OutputAlreadySet;
+use std::mem::take;
 use crate::o::impl_step_closer_close_output::a::advance_error::AdvanceError;
 use crate::a::follow_up_sink::FollowUpSink;
 use crate::g::operation_node::OperationNode;
@@ -38,10 +41,10 @@ impl<M, O, I, T: Clone, D, E> StepPayload<M, O, I, T, D, E> {
             });
         }
         if self.node.set_output(output).is_err() {
-            return Err(StepError::OutputAlreadySet);
+            return Err(OutputAlreadySet);
         }
-        let extra = self.node.advance().map_err(StepError::Advance)?;
-        let mut rest = std::mem::take(&mut self.rest).into_iter();
+        let extra = self.node.advance().map_err(Advance)?;
+        let mut rest = take(&mut self.rest).into_iter();
         let next = rest.next();
         let has_next = next.is_some();
         let follow_ups = extra.len() + usize::from(has_next);

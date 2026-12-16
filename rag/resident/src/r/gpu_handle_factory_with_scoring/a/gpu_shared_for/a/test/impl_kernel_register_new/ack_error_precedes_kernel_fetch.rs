@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::capturing_compiler::CapturingCompiler;
 use crate::a::d_type_d::DTypeD;
 use crate::d::event::Event;
@@ -9,7 +10,6 @@ use crate::e::lane::Lane;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_gpu_fn::fixtureGpu;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::lane_gpu::laneGpu;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::params::params;
-use std::sync::atomic::Ordering;
 
 #[test]
 fn ack_error_precedes_kernel_fetch() {
@@ -17,7 +17,7 @@ fn ack_error_precedes_kernel_fetch() {
     let mut lane = laneGpu();
     let p = params(0, 2);
     f.kernels.dense_dot(&mut lane, DTypeD::F32, &p, 0).unwrap();
-    let before = f.compiler.calls.load(Ordering::SeqCst);
+    let before = f.compiler.calls.load(SeqCst);
     let _ = f.kernels.dense_dot(&mut lane, DTypeD::F16, &p, 0).unwrap_err();
-    assert_eq!(f.compiler.calls.load(Ordering::SeqCst), before);
+    assert_eq!(f.compiler.calls.load(SeqCst), before);
 }

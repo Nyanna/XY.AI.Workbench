@@ -1,3 +1,7 @@
+use crate::a::resource_kind::ResourceKind::Index;
+use crate::f::gpu_error::GpuError::AlreadyAttached;
+use crate::f::gpu_error::GpuError::IndexMemory as GpuErrorIndexMemory;
+use crate::f::gpu_error::GpuError::InvalidConfig;
 use crate::g::allocator_set::AllocatorSet;
 use crate::b::arena_capacities::ArenaCapacities;
 use crate::a::d_type_d::DTypeD;
@@ -20,7 +24,6 @@ use crate::b::index_spec::IndexSpec;
 use crate::h::loaded_queue::LoadedQueue;
 use crate::g::managed_index::ManagedIndex;
 use crate::h::mapping_store::MappingStore;
-use crate::a::resource_kind::ResourceKind;
 use crate::h::scope_resolver_registry::ScopeResolverRegistry;
 use crate::a::slot_class::SlotClass;
 use crate::g::table_swap::TableSwap;
@@ -44,20 +47,20 @@ impl GpuSubengine {
         manager: Arc<IndexManager>,
         spec: IndexSpec,
     ) -> Result<Arc<IndexMemory>, GpuError> {
-        if !self.offers.contains(&ResourceKind::Index) {
+        if !self.offers.contains(&Index) {
             return Err(
-                GpuError::InvalidConfig(
+                InvalidConfig(
                     "the sub-engine does not offer indexes".to_string(),
                 ),
             );
         }
         if !self.vram.arenas_ready() {
             return Err(
-                GpuError::InvalidConfig("the VRAM arenas are not reserved".to_string()),
+                InvalidConfig("the VRAM arenas are not reserved".to_string()),
             );
         }
         if lock(&self.indexes).contains_key(&index) {
-            return Err(GpuError::AlreadyAttached(index));
+            return Err(AlreadyAttached(index));
         }
         let shared = self.index_shared()?;
         let store = Arc::new(MappingStore::new());
@@ -97,13 +100,13 @@ impl GpuSubengine {
                         segment_bytes: spec.segment_bytes,
                     },
                 )
-                .map_err(GpuError::IndexMemory)?,
+                .map_err(GpuErrorIndexMemory)?,
         );
         let ops = Arc::new(IndexOperations::new(manager, Arc::clone(&gpu), queue));
         let memory = Arc::new(IndexMemory { gpu, ops });
         let mut indexes = lock(&self.indexes);
         if indexes.contains_key(&index) {
-            return Err(GpuError::AlreadyAttached(index));
+            return Err(AlreadyAttached(index));
         }
         indexes.insert(index, Arc::clone(&memory));
         Ok(memory)

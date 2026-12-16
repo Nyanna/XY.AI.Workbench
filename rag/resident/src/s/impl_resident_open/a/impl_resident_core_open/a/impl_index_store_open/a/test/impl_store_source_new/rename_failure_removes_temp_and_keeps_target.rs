@@ -1,3 +1,5 @@
+use std::fs::create_dir;
+use std::fs::write;
 use crate::f::index_saver::IndexSaver;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::mock_source::MockSource;
 use crate::h::impl_index_store_save::a::save_error::SaveError;
@@ -9,15 +11,14 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::tmp_of::tmp_of;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::unavailable_cause::unavailable_cause;
 use std::clone::Clone;
-use std::fs;
 use std::option::Option::Some;
 
 #[test]
 fn rename_failure_removes_temp_and_keeps_target() {
     let dir = TempDirIndex::new("rename");
     let target = dir.file("index.parquet");
-    fs::create_dir(&target).unwrap();
-    fs::write(target.join("keep"), b"x").unwrap();
+    create_dir(&target).unwrap();
+    write(target.join("keep"), b"x").unwrap();
     let source = MockSource::with(Some(snapshot([1], 1)));
     let saver = saver(&dir, source.clone(), 8);
     let cause = unavailable_cause(saver.save(), saver.path());

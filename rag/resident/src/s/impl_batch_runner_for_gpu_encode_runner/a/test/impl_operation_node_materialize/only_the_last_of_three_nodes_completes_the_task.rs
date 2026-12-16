@@ -1,6 +1,6 @@
+use crate::a::resource_kind::ResourceKind::Encoder;
 use crate::o::impl_step_closer_close_output::a::advance_error::AdvanceError;
 use crate::g::operation_node::OperationNode;
-use crate::a::resource_kind::ResourceKind;
 use crate::f::task::Task;
 use crate::a::task_error::TaskError;
 use crate::a::task_id::TaskId;
@@ -20,7 +20,7 @@ fn only_the_last_of_three_nodes_completes_the_task() {
     let make = |ends: bool| {
         OperationNode::new(
             TaskId(7),
-            TestOpOperation::new(ResourceKind::Encoder),
+            TestOpOperation::new(Encoder),
             0,
             false,
             task.clone(),

@@ -1,3 +1,7 @@
+use crate::b::batch_error_kernel::BatchErrorKernel::InvalidSpec;
+use crate::b::batch_mode::BatchMode::Normal;
+use crate::b::batch_mode::BatchMode::Persistent;
+use std::sync::atomic::Ordering::SeqCst;
 use crate::b::batch_error_kernel::BatchErrorKernel;
 use crate::f::batch_executor::BatchExecutor;
 use crate::a::batch_id::BatchId;
@@ -15,20 +19,19 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
-use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 impl<E: BatchExecutor> BatchInterface<E> {
     pub(crate) fn begin(&self, spec: BatchSpec, mode: BatchMode) -> Result<BatchId, BatchErrorKernel> {
         if spec.query_count == 0 {
-            return Err(BatchErrorKernel::InvalidSpec("query_count must be greater than zero".to_string()));
+            return Err(InvalidSpec("query_count must be greater than zero".to_string()));
         }
         let (event, signal) = match mode {
-            BatchMode::Normal => {
+            Normal => {
                 let (event, signal) = Event::cpu();
                 (Some(event), Some(signal))
             }
-            BatchMode::Persistent { .. } => (None, None),
+            Persistent { .. } => (None, None),
         };
         let state = BatchState {
             spec: Arc::new(spec),
@@ -43,7 +46,7 @@ impl<E: BatchExecutor> BatchInterface<E> {
             finished: false,
         };
         let mut map = self.lock();
-        let id = BatchId(self.next_id.fetch_add(1, Ordering::SeqCst));
+        let id = BatchId(self.next_id.fetch_add(1, SeqCst));
         map.insert(id, state);
         Ok(id)
     }

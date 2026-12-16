@@ -1,9 +1,10 @@
+use crate::b::change_status::ChangeStatus::Cancelled;
+use std::sync::atomic::Ordering::AcqRel;
+use std::sync::atomic::Ordering::Acquire;
 use crate::a::change_error::ChangeError;
-use crate::b::change_status::ChangeStatus;
 use crate::h::entry_kernel::EntryKernel;
 use crate::f::gap_context::GapContext;
 use crate::a::phase_pending::PHASE_PENDING;
-use std::sync::atomic::Ordering;
 
 impl EntryKernel {
     pub(crate) fn try_cancel(&self) -> bool {
@@ -12,14 +13,14 @@ impl EntryKernel {
             .compare_exchange(
                 PHASE_PENDING,
                 PHASE_CANCELLED,
-                Ordering::AcqRel,
-                Ordering::Acquire,
+                AcqRel,
+                Acquire,
             )
             .is_ok();
         if cancelled {
-            self.live.fetch_sub(1, Ordering::AcqRel);
+            self.live.fetch_sub(1, AcqRel);
             self.change.lock().take();
-            self.finish(ChangeStatus::Cancelled);
+            self.finish(Cancelled);
         }
         cancelled
     }

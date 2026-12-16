@@ -1,3 +1,5 @@
+use crate::k::impl_measure_for_gpu_measurer::a::warm::Warm::Done;
+use crate::k::impl_measure_for_gpu_measurer::a::warm::Warm::Interrupted;
 use crate::a::clock::Clock;
 use crate::a::d_type_d::DTypeD;
 use crate::k::impl_measure_for_gpu_measurer::d::impl_gpu_measurer_warm_up::a::gpu_warmup_ns::GPU_WARMUP_NS;
@@ -23,7 +25,7 @@ impl<const DIM: usize> GpuMeasurer<DIM> {
         interruptible: bool,
     ) -> Result<Warm, MeasureError> {
         if lock(&self.state).warmed {
-            return Ok(Warm::Done);
+            return Ok(Done);
         }
         let docs = self.docs as usize;
         let chunk = self.cfg.chunk_budget_ns as f64;
@@ -36,13 +38,13 @@ impl<const DIM: usize> GpuMeasurer<DIM> {
                 break;
             }
             if interruptible && self.hooks.pending.productive_waiting() {
-                return Ok(Warm::Interrupted);
+                return Ok(Interrupted);
             }
             let per_slot = ns / slots as f64;
             slots = ((chunk / per_slot).floor() as usize).clamp(1, docs);
         }
         lock(&self.state).warmed = true;
-        Ok(Warm::Done)
+        Ok(Done)
     }
 }
 

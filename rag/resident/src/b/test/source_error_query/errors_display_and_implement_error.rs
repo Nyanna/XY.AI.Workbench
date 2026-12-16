@@ -1,15 +1,17 @@
+use crate::a::shape_error::ShapeError::NotMultipleOfDim;
+use crate::b::source_error_query::SourceErrorQuery::SlotRange;
+use std::error::Error;
 use crate::a::segment_id::SegmentId;
 use crate::a::shape_error::ShapeError;
-use crate::b::source_error_query::SourceErrorQuery;
 use std::marker::Send;
 use std::marker::Sync;
 use std::string::ToString;
 
 #[test]
 fn errors_display_and_implement_error() {
-    fn is_error<E: std::error::Error + Send + Sync>(_: &E) {}
-    let a = ShapeError::NotMultipleOfDim { len: 5, dim: 4 };
-    let b = SourceErrorQuery::SlotRange {
+    fn is_error<E: Error + Send + Sync>(_: &E) {}
+    let a = NotMultipleOfDim { len: 5, dim: 4 };
+    let b = SlotRange {
         segment: SegmentId(3),
         start: 1,
         end: 9,

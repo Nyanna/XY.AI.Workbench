@@ -1,3 +1,4 @@
+use crate::d::kernel_enum::Kernel::Cpu;
 use crate::d::cpu_kernel_register::CpuKernelRegister;
 use crate::a::d_type_d::DTypeD;
 use crate::d::kernel_enum::Kernel;
@@ -22,6 +23,6 @@ impl KernelProvider for CpuKernelRegister {
         dtype: DTypeD,
         _variant: Variant,
     ) -> Result<Kernel, KernelError> {
-        self.request_at(name, dtype, Instant::now()).map(Kernel::Cpu)
+        self.request_at(name, dtype, Instant::now()).map(Cpu)
     }
 }

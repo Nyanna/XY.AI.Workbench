@@ -1,8 +1,8 @@
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Query;
+use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::Prefix;
 use crate::a::batch::Batch;
 use crate::a::batch_config::BatchConfig;
 use crate::a::batch_error_batching::BatchErrorBatching;
-use crate::f::encode_and_batch::a::embed_mode::EmbedMode;
-use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::q::cpu_handle_factory_with_scoring::a::impl_cpu_subengine_register_model::a::impl_text_preprocessor_new::tests::pad_text::PADText;
 use crate::b::text_encoding_error::TextEncodingError;
@@ -22,9 +22,9 @@ fn invalid_batch_config_is_wrapped() {
     let err = encode_and_batch(
             &t,
             &identity(),
-            &EncodingSchema::Prefix,
+            &Prefix,
             &["hello"],
-            EmbedMode::Query,
+            Query,
             &cfg,
         )
         .unwrap_err();

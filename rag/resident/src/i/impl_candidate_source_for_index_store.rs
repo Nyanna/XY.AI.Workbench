@@ -1,3 +1,4 @@
+use crate::d::scope::Scope::All;
 use crate::b::candidate_similarity::CandidateSimilarity;
 use crate::e::candidate_source::CandidateSource;
 use crate::a::d_type_d::DTypeD;
@@ -33,7 +34,7 @@ impl CandidateSource for IndexStore {
         if *index != self.id {
             return Err(SourceErrorSimilarity(format!("index {index} is not index {}", self.id)));
         }
-        if *scope != Scope::All {
+        if *scope != All {
             return Err(SourceErrorSimilarity(format!("scope {scope:?} is not supported")));
         }
         let store = self.index();

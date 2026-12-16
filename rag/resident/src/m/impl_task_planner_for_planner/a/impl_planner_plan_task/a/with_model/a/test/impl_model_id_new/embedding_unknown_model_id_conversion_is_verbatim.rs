@@ -1,5 +1,6 @@
+use crate::a::embedding_mode::EmbeddingMode::Query;
+use crate::g::task_spec::TaskSpec::Embedding;
 use crate::c::capability_set::CapabilitySet;
-use crate::a::embedding_mode::EmbeddingMode;
 use crate::d::embedding_task::EmbeddingTask;
 use crate::b::expand_error_expander::ExpandErrorExpander;
 use crate::b::idle_notification::IdleNotification;
@@ -9,7 +10,6 @@ use crate::d::model_descriptors::ModelDescriptors;
 use crate::a::model_id::ModelId;
 use crate::h::planned_operation::PlannedOperation;
 use crate::e::resource_requirements::ResourceRequirements;
-use crate::g::task_spec::TaskSpec;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::descriptor_expander::descriptorExpander;
 use crate::j::impl_expander_for_standard_expander::a::expand::expand::expand;
 use std::cmp::PartialEq;
@@ -22,11 +22,11 @@ use std::string::ToString;
 fn embedding_unknown_model_id_conversion_is_verbatim() {
     let mut map = ModelDescriptors::new();
     map.insert("org/Model-1".to_string(), descriptorExpander());
-    let spec = TaskSpec::Embedding {
+    let spec = Embedding {
         task: EmbeddingTask::new(
             "hello".to_string(),
             ModelId::new("org/Model-1"),
-            EmbeddingMode::Query,
+            Query,
         ),
         target_index: None,
     };

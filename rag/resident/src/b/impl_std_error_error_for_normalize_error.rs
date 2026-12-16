@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::a::normalize_error::NormalizeError;
 
-impl std::error::Error for NormalizeError {}
+impl Error for NormalizeError {}

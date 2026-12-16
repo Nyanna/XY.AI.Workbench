@@ -1,3 +1,5 @@
+use crate::c::table_swap_error::TableSwapError::NoTable;
+use crate::c::table_swap_error::TableSwapError::UnknownReader;
 use crate::d::published::Published;
 use crate::a::reader_id::ReaderId;
 use crate::b::reader_state::ReaderState;
@@ -17,14 +19,14 @@ impl TableSwap {
     /// Pins the current version for `id`: the reader becomes active at that epoch.
     pub(crate) fn acquire(&self, id: ReaderId) -> Result<TableGuard<'_>, TableSwapError> {
         let state = lock(&self.state);
-        let table = state.table.clone().ok_or(TableSwapError::NoTable)?;
+        let table = state.table.clone().ok_or(NoTable)?;
         let root = self.root.load_acquire();
         let epoch = table.epoch();
         let mut tracker = lock(&self.tracker);
         let reader = tracker
             .readers
             .get_mut(&id)
-            .ok_or(TableSwapError::UnknownReader(id))?;
+            .ok_or(UnknownReader(id))?;
         reader.quiescent = false;
         reader.reported = reader.reported.max(epoch);
         Ok(TableGuard {

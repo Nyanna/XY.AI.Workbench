@@ -1,6 +1,6 @@
+use std::cmp::Ordering::Equal;
 use std::clone::Clone;
 use std::cmp::Ord;
-use std::cmp::Ordering;
 use std::cmp::PartialOrd;
 use std::iter::Iterator;
 use std::ops::Fn;
@@ -17,8 +17,8 @@ pub(crate) fn pareto_front<T: Clone>(items: &[T], key: impl Fn(&T) -> (f64, f64)
         .collect();
     keyed.sort_by(|a, b| {
         a.1.partial_cmp(&b.1)
-            .unwrap_or(Ordering::Equal)
-            .then(a.2.partial_cmp(&b.2).unwrap_or(Ordering::Equal))
+            .unwrap_or(Equal)
+            .then(a.2.partial_cmp(&b.2).unwrap_or(Equal))
             .then(a.0.cmp(&b.0))
     });
     let mut best = f64::INFINITY;

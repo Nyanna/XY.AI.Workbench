@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;
@@ -10,7 +11,6 @@ use std::clone::Clone;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -19,7 +19,7 @@ fn concurrent_writes_get_unique_stamps() {
     let handles: Vec<_> = (0..4)
         .map(|t| {
             let idx = Arc::clone(&idx);
-            thread::spawn(move || {
+            spawn(move || {
                 (0..50)
                     .map(|i| idx.write(EntryId(t * 100 + i), prIndex(&[], b"")).unwrap())
                     .collect::<Vec<_>>()

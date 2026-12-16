@@ -1,5 +1,10 @@
+use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Index;
+use crate::a::resource_kind::ResourceKind::Scorer;
+use crate::b::subengine_error::SubengineError::LaneCreation;
+use crate::b::subengine_error::SubengineError::LaneWithoutStream;
 use crate::a::device_handle::DeviceHandle;
-use crate::a::device_kind::DeviceKind;
 use crate::a::index_id::IndexId;
 use crate::c::index_segment::IndexSegment;
 use crate::e::lane::Lane;
@@ -8,7 +13,6 @@ use crate::f::lane_factory::LaneFactory;
 use crate::a::lane_kind::LaneKind;
 use crate::d::loaded_encoder::LoadedEncoder;
 use crate::a::model_id::ModelId;
-use crate::a::resource_kind::ResourceKind;
 use crate::f::shared_lane::SharedLane;
 use crate::g::state_subengine::StateSubengine;
 use crate::d::subengine_config::SubengineConfig;
@@ -32,7 +36,7 @@ impl SubengineCore {
             self.drain_pending();
             return Ok(());
         }
-        let gpu = self.cfg.device.kind() == DeviceKind::Gpu;
+        let gpu = self.cfg.device.kind() == Gpu;
         let mut lanes: Vec<(LaneKind, SharedLane)> = Vec::with_capacity(
             self.cfg.lanes.len(),
         );
@@ -40,12 +44,12 @@ impl SubengineCore {
             let lane = self
                 .lane_factory
                 .create(cfg)
-                .map_err(|reason| SubengineError::LaneCreation {
+                .map_err(|reason| LaneCreation {
                     kind: cfg.kind,
                     reason,
                 })?;
             if lane.kind() != cfg.kind || lane.device() != cfg.device {
-                return Err(SubengineError::LaneCreation {
+                return Err(LaneCreation {
                     kind: cfg.kind,
                     reason: format!(
                         "factory returned lane {:?} on {} instead", lane.kind(), lane
@@ -54,7 +58,7 @@ impl SubengineCore {
                 });
             }
             if gpu && lane.stream().is_none() {
-                return Err(SubengineError::LaneWithoutStream {
+                return Err(LaneWithoutStream {
                     kind: cfg.kind,
                 });
             }
@@ -65,13 +69,13 @@ impl SubengineCore {
             st.lanes = lanes;
             st.active = true;
             for (model, _) in &st.encoders {
-                self.register(&st, ResourceKind::Encoder, Some(model), None);
+                self.register(&st, Encoder, Some(model), None);
             }
             if st.scorer {
-                self.register(&st, ResourceKind::Scorer, None, None);
+                self.register(&st, Scorer, None, None);
             }
             for seg in &st.segments {
-                self.register(&st, ResourceKind::Index, None, Some(&seg.index));
+                self.register(&st, Index, None, Some(&seg.index));
             }
         }
         self.drain_pending();

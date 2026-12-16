@@ -10,7 +10,7 @@ impl ResourceExec for NoExec {
     fn execute(
         &self,
         _entry: Self::Entry,
-        _lease: crate::d::lease_resource::LeaseResource<
+        _lease: LeaseResource<
             Self,
         >,
     ) {}

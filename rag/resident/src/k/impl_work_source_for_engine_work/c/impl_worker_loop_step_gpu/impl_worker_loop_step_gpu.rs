@@ -1,3 +1,6 @@
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::k::impl_work_source_for_engine_work::a::stage_worker::StageWorker::GpuFeed;
+use crate::k::impl_work_source_for_engine_work::a::stage_worker::StageWorker::GpuResults;
 use crate::h::feed_step::FeedStep;
 use crate::f::idle_notice::IdleNotice;
 use crate::g::iteration_outcome::IterationOutcome;
@@ -27,20 +30,20 @@ impl WorkerLoop {
                 gpu_results: handled,
                 ..WorkerReport::default()
             };
-            return (Some((StageWorker::GpuResults, report)), Vec::new());
+            return (Some((GpuResults, report)), Vec::new());
         }
         let gpu = feed_until_progress(&mut self.gpu_feeds, now);
         if gpu.progress() {
-            return (Some(feed_report(StageWorker::GpuFeed, gpu.claimed)), Vec::new());
+            return (Some(feed_report(GpuFeed, gpu.claimed)), Vec::new());
         }
         let mut idle: Vec<_> = gpu.idle.iter().map(|notice| notice.kind).collect();
-        if !idle.contains(&ResourceKind::Encoder)
+        if !idle.contains(&Encoder)
             && self
                 .gpu_feeds
                 .iter()
-                .any(|feed| feed.has_idle_capacity(ResourceKind::Encoder))
+                .any(|feed| feed.has_idle_capacity(Encoder))
         {
-            idle.push(ResourceKind::Encoder);
+            idle.push(Encoder);
         }
         (None, idle)
     }

@@ -1,4 +1,4 @@
-use crate::a::lane_kind::LaneKind;
+use crate::a::lane_kind::LaneKind::Query;
 use crate::a::queue_kind::QueueKind;
 use crate::h::queue_registrations::QueueRegistrations;
 use crate::g::registration::Registration;
@@ -15,7 +15,7 @@ use std::option::Option::Some;
 fn failed_activation_registers_nothing() {
     let r = gpu_rig();
     r.core.adopt_scorer();
-    *lock(&r.factory.fail) = Some(LaneKind::Query);
+    *lock(&r.factory.fail) = Some(Query);
     assert!(r.core.activate().is_err());
     assert!(r.regs.entries(QueueKind::Gpu).is_empty());
     assert!(r.regs.entries(QueueKind::Shared).is_empty());

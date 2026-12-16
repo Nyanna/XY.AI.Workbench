@@ -1,3 +1,4 @@
+use crate::c::decode_error::DecodeError::Format;
 use crate::c::decode_error::DecodeError;
 use crate::b::format_error::FormatError;
 use crate::b::index_header::IndexHeader;
@@ -25,7 +26,7 @@ pub(crate) fn load_header(bytes: &[u8]) -> Result<(ArrowReaderMetadata, IndexHea
                 .collect()
         })
         .unwrap_or_default();
-    let header = IndexHeader::from_kv(&pairs).map_err(DecodeError::Format)?;
-    check_column_schema(meta.schema().as_ref(), header.dimension).map_err(DecodeError::Format)?;
+    let header = IndexHeader::from_kv(&pairs).map_err(Format)?;
+    check_column_schema(meta.schema().as_ref(), header.dimension).map_err(Format)?;
     Ok((meta, header))
 }

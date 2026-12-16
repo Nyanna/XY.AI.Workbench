@@ -1,3 +1,5 @@
+use crate::a::advice_advice::AdviceAdvice::Cold;
+use memmap2::Advice;
 use crate::a::advice_advice::AdviceAdvice;
 use crate::a::advice_error::AdviceError;
 use crate::b::advice_target::AdviceTarget;
@@ -9,10 +11,10 @@ use std::result::Result;
 impl AdviceTarget for MmapAdvisor {
     fn advise(&self, advice: AdviceAdvice, range: PageRange) -> Result<(), AdviceError> {
         let native = match advice {
-            AdviceAdvice::WillNeed => memmap2::Advice::WillNeed,
-            AdviceAdvice::Sequential => memmap2::Advice::Sequential,
-            AdviceAdvice::Random => memmap2::Advice::Random,
-            AdviceAdvice::Cold => return self.advise_cold(range),
+            AdviceAdvice::WillNeed => Advice::WillNeed,
+            AdviceAdvice::Sequential => Advice::Sequential,
+            AdviceAdvice::Random => Advice::Random,
+            Cold => return self.advise_cold(range),
         };
         self.map
             .advise_range(

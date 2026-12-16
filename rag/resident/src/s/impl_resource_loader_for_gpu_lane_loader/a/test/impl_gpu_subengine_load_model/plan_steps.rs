@@ -1,3 +1,4 @@
+use crate::a::queue_kind::QueueKind::Cpu;
 use crate::c::capability_set::CapabilitySet;
 use crate::b::expand_error_expander::ExpandErrorExpander;
 use crate::b::idle_notification::IdleNotification;
@@ -6,7 +7,6 @@ use crate::d::model_descriptors::ModelDescriptors;
 use crate::h::op_meta::OpMeta;
 use crate::i::plan_step::PlanStep;
 use crate::h::planned_operation::PlannedOperation;
-use crate::a::queue_kind::QueueKind;
 use crate::c::resident_task::ResidentTask;
 use crate::a::task_id::TaskId;
 use crate::g::task_spec::TaskSpec;
@@ -29,7 +29,7 @@ pub(crate) fn plan_steps(task: &ResidentTask, id: TaskId) -> Vec<PlanStep> {
         .iter()
         .enumerate()
         .map(|(i, op)| PlanStep {
-            meta: make_meta(id, 3, QueueKind::Cpu, op, materialize_flag(op, chain.get(i + 1))),
+            meta: make_meta(id, 3, Cpu, op, materialize_flag(op, chain.get(i + 1))),
             planned: op.clone(),
         })
         .collect()

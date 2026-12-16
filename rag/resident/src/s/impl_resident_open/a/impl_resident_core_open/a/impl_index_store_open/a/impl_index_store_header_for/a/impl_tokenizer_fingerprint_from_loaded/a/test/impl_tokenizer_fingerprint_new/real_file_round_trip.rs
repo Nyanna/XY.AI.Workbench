@@ -27,7 +27,7 @@ fn real_file_round_trip() {
     assert_eq!(s.max_stamp(), Some(Stamp(3)));
     assert_eq!(s.meta(EntryId(1)).map(| m | bytes_of(& m)), Some(rows[0].meta()));
     let vector = f16_vector(50.0);
-    let meta = crate::d::encode_meta_parts::encode_meta_parts("x.txt", 0, 5);
+    let meta = encode_meta_parts("x.txt", 0, 5);
     assert_eq!(s.upsert(EntryId(2), & vector, & meta), Ok(Stamp(4)));
     assert_eq!(s.remove(EntryId(3)), Ok(Some(Stamp(5))));
     assert_eq!(s.verify(), Ok(()));

@@ -1,4 +1,4 @@
-use crate::a::arena_kind::ArenaKind;
+use crate::a::arena_kind::ArenaKind::Weights;
 use crate::f::gpu_error::GpuError;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::mock_backend_fixture::MockBackendFixture;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::test_dir_vram::TestDirVram;
@@ -18,7 +18,7 @@ fn a_copy_error_frees_the_extent_again() {
     let dir = TestDirVram::new();
     let file = small_file(&dir);
     let backend = MockBackendFixture::single();
-    *lock(&backend.shrink) = Some(ArenaKind::Weights);
+    *lock(&backend.shrink) = Some(Weights);
     let vram = managerVram(&backend);
     let err = vram.stage_weights(&file, &allVram).err().unwrap();
     assert!(

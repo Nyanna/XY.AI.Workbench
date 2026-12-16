@@ -1,8 +1,8 @@
+use crate::b::batch_mode::BatchMode::Normal;
 use crate::b::batch_error_kernel::BatchErrorKernel;
 use crate::a::batch_id::BatchId;
 use crate::c::batch_inputs::BatchInputs;
 use crate::g::batch_interface::BatchInterface;
-use crate::b::batch_mode::BatchMode;
 use crate::e::batch_spec::BatchSpec;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
@@ -24,7 +24,7 @@ use std::sync::Arc;
 fn executor_error_keeps_state() {
     let exec = scriptedKernel(4, vec![Err("boom".to_string())]);
     let bi = BatchInterface::new(Arc::clone(&exec));
-    let id = bi.begin(specKernel(2), BatchMode::Normal).unwrap();
+    let id = bi.begin(specKernel(2), Normal).unwrap();
     let r = regionKernel(0, 16);
     bi.assign_ranges(id, &[r]).unwrap();
     let event = bi.event(id).unwrap();

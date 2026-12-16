@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::b::map_error::MapError;
 
-impl std::error::Error for MapError {}
+impl Error for MapError {}

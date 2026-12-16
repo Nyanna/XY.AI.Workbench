@@ -1,4 +1,4 @@
-use crate::a::arena_kind::ArenaKind;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 use crate::c::device_region::DeviceRegion;
 use crate::b::device_state::DeviceState;
 use crate::b::region_handle::RegionHandle;
@@ -15,7 +15,7 @@ impl TableSink for SegmentSinkCuda {
         let arena = device_region(
             &self.regions,
             self.ordinal,
-            ArenaKind::IndexSegments,
+            IndexSegments,
         )?;
         let end = region.offset().checked_add(bytes.len() as u64);
         if end.is_none_or(|e| e > arena.len as u64) {

@@ -1,3 +1,4 @@
+use crate::a::resident_error::ResidentError::Model;
 use crate::a::d_type_d::DTypeD;
 use crate::a::model_config_error::ModelConfigError;
 use crate::c::model_descriptor::ModelDescriptor;
@@ -15,13 +16,13 @@ pub(crate) fn resident_descriptor(model_dir: &Path) -> Result<ModelDescriptor, R
     for file in files {
         let path = model_dir.join(file);
         if !path.is_file() {
-            return Err(ResidentError::Model(format!("missing model file {}", path.display())));
+            return Err(Model(format!("missing model file {}", path.display())));
         }
     }
     let descriptor = ModelDescriptor::e5_small_default(model_dir, DTypeD::F16);
     descriptor
         .validate()
-        .map_err(|e| ResidentError::Model(format!("{}: {e}", model_dir.display())))?;
+        .map_err(|e| Model(format!("{}: {e}", model_dir.display())))?;
     Ok(descriptor)
 }
 

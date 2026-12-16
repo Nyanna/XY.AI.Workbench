@@ -1,3 +1,4 @@
+use crate::e::gpu_manager_error::GpuManagerError::SegmentLimit;
 use crate::e::gpu_manager_error::GpuManagerError;
 use crate::l::inner_state::InnerState;
 use crate::g::loaded_segment_types::LoadedSegmentTypes;
@@ -22,7 +23,7 @@ impl InnerState {
         let first = state.next_first_slot;
         let end = first + u64::from(seg.view.slot_count());
         if end > u64::from(u32::MAX) {
-            return Err(GpuManagerError::SegmentLimit);
+            return Err(SegmentLimit);
         }
         state.next_first_slot = end;
         state.first_slots.insert(seg.segment.region, first as u32);

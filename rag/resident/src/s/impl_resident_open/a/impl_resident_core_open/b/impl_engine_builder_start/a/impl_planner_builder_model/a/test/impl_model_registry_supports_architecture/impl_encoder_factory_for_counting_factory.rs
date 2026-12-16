@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::counting_factory::CountingFactory;
 use crate::c::encoder::Encoder;
 use crate::d::encoder_factory::EncoderFactory;
@@ -10,7 +11,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result;
 use std::string::String;
-use std::sync::atomic::Ordering;
 
 impl EncoderFactory for CountingFactory {
     fn build(
@@ -18,7 +18,7 @@ impl EncoderFactory for CountingFactory {
         _descriptor: &ModelDescriptor,
         class: DeviceClass,
     ) -> Result<Encoder, String> {
-        self.calls.fetch_add(1, Ordering::SeqCst);
+        self.calls.fetch_add(1, SeqCst);
         match &self.fail {
             Some(reason) => Err(reason.clone()),
             None => build_bert_encoder(&self.source, class),

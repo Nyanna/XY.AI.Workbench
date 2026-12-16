@@ -24,7 +24,7 @@ fn encode_has_specified_layout() {
     let expected = format!(
         "# kalibrierung\nschema_version=1\nsubengine=cpu\ngpu_name=\ncompute_capability=\n\
          driver_version=\ncpu_features=avx2\nmodel_id=intfloat/multilingual-e5-small\n\
-         engine_version=1.0\nunstable=true\nprofile=0|batch_size=8\nprofile=1|batch_size=1\n\
+         engine_version=1.0\nexecution=\nmodel_revision=\nunstable=true\nprofile=0|batch_size=8\nprofile=1|batch_size=1\n\
          discarded=batch_size=1;tile_size=16|non-finite deviation\npruned=|dominated\n"
     );
     assert_eq!(text, expected);

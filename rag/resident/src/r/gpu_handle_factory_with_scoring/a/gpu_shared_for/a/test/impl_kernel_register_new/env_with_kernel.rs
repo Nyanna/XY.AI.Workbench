@@ -1,6 +1,6 @@
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::b::compile_request::CompileRequest;
 use crate::a::compute_capability::ComputeCapability;
-use crate::a::device_handle::DeviceHandle;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::env_kernel::EnvKernel;
 use crate::a::kernel_error::KernelError;
 use crate::g::kernel_register::KernelRegister;
@@ -24,7 +24,7 @@ pub(crate) fn env_withKernel(register_kernels: bool) -> EnvKernel {
     });
     let register = Arc::new(
         KernelRegister::new(
-            DeviceHandle::Gpu(0),
+            Gpu(0),
             compiler.clone(),
             loader,
             library_kernel_source(),

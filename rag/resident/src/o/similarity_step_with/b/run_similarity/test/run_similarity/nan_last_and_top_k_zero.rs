@@ -1,8 +1,8 @@
+use crate::a::scoring::Scoring::DotProduct;
 use crate::b::candidate_similarity::CandidateSimilarity;
 use crate::a::entry_id::EntryId;
 use crate::o::similarity_step_with::b::run_similarity::run_similarity::tests::fixed_similarity::FixedSimilarity;
 use crate::b::hit_result::HitResult;
-use crate::a::scoring::Scoring;
 use crate::b::similarity_error::SimilarityError;
 use crate::c::similarity_output::SimilarityOutput;
 use crate::e::similarity_params::SimilarityParams;
@@ -17,7 +17,7 @@ fn nan_last_and_top_k_zero() {
     let out = run_similarity(
         &src,
         &[vec![1.0]],
-        &paramsSimilarity().with_scoring(Scoring::DotProduct),
+        &paramsSimilarity().with_scoring(DotProduct),
         )
         .unwrap();
     assert_eq!(out.per_query[0] [0].id, EntryId(2));

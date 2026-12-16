@@ -1,6 +1,9 @@
+use crate::a::pool_norm_error::PoolNormError::UnsupportedPooling;
+use crate::a::pooling::Pooling::Cls;
+use crate::a::pooling::Pooling::Mean;
+use crate::a::pooling::Pooling::PerToken;
 use crate::b::pool_norm::PoolNorm;
 use crate::a::pool_norm_error::PoolNormError;
-use crate::a::pooling::Pooling;
 use std::convert::From;
 use std::iter::Iterator;
 use std::ops::Index;
@@ -20,11 +23,11 @@ impl PoolNorm {
     ) -> Result<Vec<f32>, PoolNormError> {
         self.check_shapes(hidden, mask, batch, seq)?;
         match self.pooling {
-            Pooling::Cls => {
-                Err(PoolNormError::UnsupportedPooling(format!("{:?}", Pooling::Cls)))
+            Cls => {
+                Err(UnsupportedPooling(format!("{:?}", Cls)))
             }
-            Pooling::PerToken => Ok(hidden.to_vec()),
-            Pooling::Mean => {
+            PerToken => Ok(hidden.to_vec()),
+            Mean => {
                 let dim = self.dim;
                 let mut out = vec![0.0f32; batch * dim];
                 let mut acc = vec![0.0f64; dim];

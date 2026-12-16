@@ -1,5 +1,5 @@
+use crate::a::lane_kind::LaneKind::Query;
 use crate::a::d_type_d::DTypeD;
-use crate::a::lane_kind::LaneKind;
 use crate::c::launch_key::LaunchKey;
 use crate::b::region_handle::RegionHandle;
 use crate::a::variant::Variant;
@@ -13,6 +13,6 @@ pub(crate) fn key_of(op: &str) -> LaunchKey {
         &[handleLaunch(0, 1)],
         DTypeD::F32,
         Variant::default(),
-        LaneKind::Query,
+        Query,
     )
 }

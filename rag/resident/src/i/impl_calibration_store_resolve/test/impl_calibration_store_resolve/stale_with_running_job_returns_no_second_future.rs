@@ -1,12 +1,12 @@
+use crate::i::impl_calibration_store_resolve::a::missing_policy::MissingPolicy::ExplicitCalibrate;
+use crate::i::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration::Stale;
 use crate::e::calibration_record::CalibrationRecord;
 use crate::e::calibration_request::CalibrationRequest;
 use crate::e::calibration_store::CalibrationStore;
 use crate::d::impl_model_descriptor_e5_small_default::a::e5_small_model_id::E5_SMALL_MODEL_ID;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::gate_calibration::GateCalibration;
 use crate::d::job_future::JobFuture;
-use crate::i::impl_calibration_store_resolve::a::missing_policy::MissingPolicy;
 use crate::b::persist_error::PersistError;
-use crate::i::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::temp_dir_calibration::TempDirCalibration;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::test_backend::TestBackend;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::finish::finish;
@@ -35,8 +35,8 @@ fn stale_with_running_job_returns_no_second_future() {
     );
     let first = s.request_calibration(slow.clone()).unwrap().expect("started");
     assert!(s.request_calibration(slow.clone()).unwrap().is_none());
-    let ResolutionCalibration::Stale { recalibration, .. } = s
-        .resolve(&slow, MissingPolicy::ExplicitCalibrate) else {
+    let Stale { recalibration, .. } = s
+        .resolve(&slow, ExplicitCalibrate) else {
         panic!("expected stale");
     };
     assert!(recalibration.is_none());

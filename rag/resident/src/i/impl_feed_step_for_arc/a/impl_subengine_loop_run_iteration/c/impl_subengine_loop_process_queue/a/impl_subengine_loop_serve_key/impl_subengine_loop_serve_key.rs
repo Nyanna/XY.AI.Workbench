@@ -1,6 +1,10 @@
+use crate::e::init_request::InitRequest::Backoff;
+use crate::e::init_request::InitRequest::Loading;
+use crate::e::init_request::InitRequest::Ready;
+use crate::e::init_request::InitRequest::Started;
+use crate::e::init_request::InitRequest::Unavailable;
 use crate::c::claim_queue::ClaimQueue;
 use crate::f::has_resource_requirements::HasResourceRequirements;
-use crate::e::init_request::InitRequest;
 use crate::i::impl_feed_step_for_arc::a::impl_subengine_loop_run_iteration::a::iteration_state::IterationState;
 use crate::d::lease_resource::LeaseResource;
 use crate::d::load_ticket::LoadTicket;
@@ -33,7 +37,7 @@ where
         state: &mut IterationState,
     ) {
         match self.registry.request_init(key, 0, now) {
-            InitRequest::Ready(lease) => {
+            Ready(lease) => {
                 let handle = Arc::clone(lease.handle());
                 if !handle.has_capacity() {
                     debug!("resource {key}: no capacity, marked busy");
@@ -49,16 +53,16 @@ where
                     None => debug!("resource {key}: no claimable entry"),
                 }
             }
-            InitRequest::Started(ticket) => {
+            Started(ticket) => {
                 debug!("resource {key}: lazy init started");
                 (self.init)(ticket);
                 state.inits_started += 1;
             }
-            InitRequest::Loading => debug!("resource {key}: loading, skipped"),
-            InitRequest::Backoff { until } => {
+            Loading => debug!("resource {key}: loading, skipped"),
+            Backoff { until } => {
                 debug!("resource {key}: in backoff until {until:?}, skipped");
             }
-            InitRequest::Unavailable => debug!("resource {key}: unavailable, skipped"),
+            Unavailable => debug!("resource {key}: unavailable, skipped"),
         }
     }
 }

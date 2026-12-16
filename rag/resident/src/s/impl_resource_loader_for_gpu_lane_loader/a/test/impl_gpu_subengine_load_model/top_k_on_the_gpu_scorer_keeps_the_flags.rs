@@ -1,5 +1,10 @@
+use crate::a::operation_kind::OperationKind::TopK;
+use crate::d::ram_data::RamData::HitList;
+use crate::d::ram_data::RamData::ScoredHitResult as RamDataScoredHitResult;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
+use std::fs::remove_dir_all;
 use crate::f::batch_runner::BatchRunner;
-use crate::g::chain_input::ChainInput;
 use crate::e::cuda_backend::CudaBackend;
 use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
@@ -13,14 +18,11 @@ use crate::b::hit_result::HitResult;
 use crate::e::lane::Lane;
 use crate::a::launch::Launch;
 use crate::r::impl_resident_stats::a::op_class::OpClass;
-use crate::a::operation_kind::OperationKind;
-use crate::d::ram_data::RamData;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::score_rig::ScoreRig;
 use crate::c::scored_hit_result::ScoredHitResult;
 use crate::n::step_closer::StepCloser;
-use crate::f::step_output::StepOutput;
 use crate::f::task::Task;
 use crate::a::task_id::TaskId;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::exec_batch_fn::exec_batch;
@@ -30,7 +32,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::search_task::search_task;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::single_step::single_step;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::task_output::task_output;
-use std::fs;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::result::Result::Ok;
@@ -48,19 +49,19 @@ fn top_k_on_the_gpu_scorer_keeps_the_flags() {
     let (flagged, flagged_task) = single_step(
         &search_task(3),
         TaskId(1),
-        OperationKind::TopK,
-        ChainInput::Data(StepOutput::Ram(RamData::ScoredHitResult(scored))),
+        TopK,
+        Data(Ram(RamDataScoredHitResult(scored))),
     );
     let (listed, listed_task) = single_step(
         &search_task(2),
         TaskId(2),
-        OperationKind::TopK,
-        ChainInput::Data(StepOutput::Ram(RamData::HitList(plain))),
+        TopK,
+        Data(Ram(HitList(plain))),
     );
     let (_backend, mut lane) = gpu_laneGpuLane();
     let mut batch = exec_batch(vec![flagged, listed], None);
     assert_eq!(rig.runner.run(&mut lane, &mut batch), Launch::Finished);
-    let Ok(RamData::ScoredHitResult(kept)) = task_output(&flagged_task) else {
+    let Ok(RamDataScoredHitResult(kept)) = task_output(&flagged_task) else {
         panic!("TopK of a scored hit result stays a scored hit result");
     };
     assert_eq!((kept.scored_count, kept.dropped_count), (5, 2));
@@ -71,11 +72,11 @@ fn top_k_on_the_gpu_scorer_keeps_the_flags() {
     );
     assert_eq!(
         task_output(&listed_task),
-        Ok(RamData::HitList(vec![(EntryId(1), 0.9), (EntryId(3), 0.7)]))
+        Ok(HitList(vec![(EntryId(1), 0.9), (EntryId(3), 0.7)]))
     );
     assert_eq!(
         rig.runner.closer.counters.snapshot().ops,
         vec![(DeviceClass::Gpu(0), OpClass::TopK, 2)]
     );
-    let _ = fs::remove_dir_all(&rig.dir);
+    let _ = remove_dir_all(&rig.dir);
 }

@@ -1,3 +1,5 @@
+use crate::a::batch_kernel::BatchKernel::MatMul;
+use crate::a::compute_error::ComputeError::Overflow;
 use crate::a::batch_kernel::BatchKernel;
 use crate::a::compute_error::ComputeError;
 use crate::a::float_batch::FloatBatch;
@@ -16,7 +18,7 @@ pub(crate) fn trivial_result(
     inputs: &[&FloatBatch],
     (rows, cols): (usize, usize),
 ) -> Result<Option<FloatBatch>, ComputeError> {
-    let len = rows.checked_mul(cols).ok_or(ComputeError::Overflow)?;
+    let len = rows.checked_mul(cols).ok_or(Overflow)?;
     if len == 0 {
         return Ok(
             Some(FloatBatch {
@@ -26,7 +28,7 @@ pub(crate) fn trivial_result(
             }),
         );
     }
-    if kernel == BatchKernel::MatMul && inputs[0].cols == 0 {
+    if kernel == MatMul && inputs[0].cols == 0 {
         return Ok(
             Some(FloatBatch {
                 rows,

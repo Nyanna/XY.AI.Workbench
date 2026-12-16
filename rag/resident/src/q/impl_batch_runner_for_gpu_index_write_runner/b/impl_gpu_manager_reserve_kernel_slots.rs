@@ -1,3 +1,10 @@
+use crate::d::write_error::WriteError::NoFreeSlot;
+use crate::e::gpu_manager_error::GpuManagerError::DTypeMismatch;
+use crate::e::gpu_manager_error::GpuManagerError::InvalidConfig;
+use crate::e::gpu_manager_error::GpuManagerError::SlotWrite;
+use crate::h::reserve::Reserve::Got;
+use crate::h::reserve::Reserve::NoRoom;
+use crate::h::reserve::Reserve::Present;
 use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::b::entry_ref::EntryRef;
@@ -7,10 +14,8 @@ use crate::e::gpu_manager_error::GpuManagerError;
 use crate::d::index::Index;
 use crate::l::inner_state::InnerState;
 use crate::h::kernel_slot::KernelSlot;
-use crate::h::reserve::Reserve;
 use crate::g::reserved_placement::ReservedPlacement;
 use crate::a::slot_class::SlotClass;
-use crate::d::write_error::WriteError;
 use crate::c::entry_ref_fn::entry_ref;
 use crate::a::lock::lock;
 use std::cmp::PartialEq;
@@ -30,14 +35,14 @@ impl GpuManager {
         let inner = &*self.inner;
         let index = inner.index()?;
         if index.dtype() != inner.cfg.dtype {
-            return Err(GpuManagerError::DTypeMismatch {
+            return Err(DTypeMismatch {
                 index: index.dtype(),
                 configured: inner.cfg.dtype,
             });
         }
         let max = inner.cfg.class.max_tokens();
         if max != 1 {
-            return Err(GpuManagerError::InvalidConfig(format!(
+            return Err(InvalidConfig(format!(
                 "kernel writes need single-row slots, the slot class holds {max} rows"
             )));
         }
@@ -46,16 +51,16 @@ impl GpuManager {
         for &id in ids {
             let entry = entry_ref(id);
             let mut reserved = inner.reserve(entry, 1, false);
-            if matches!(reserved, Ok(Reserve::NoRoom)) {
+            if matches!(reserved, Ok(NoRoom)) {
                 reserved = inner.create_segment().and_then(|()| inner.reserve(entry, 1, false));
             }
             let failure = match reserved {
-                Ok(Reserve::Got(placement)) => {
+                Ok(Got(placement)) => {
                     slots.push(KernelSlot { entry: id, placement: *placement });
                     continue;
                 }
-                Ok(Reserve::Present | Reserve::NoRoom) => {
-                    GpuManagerError::SlotWrite(WriteError::NoFreeSlot)
+                Ok(Present | NoRoom) => {
+                    SlotWrite(NoFreeSlot)
                 }
                 Err(e) => e,
             };

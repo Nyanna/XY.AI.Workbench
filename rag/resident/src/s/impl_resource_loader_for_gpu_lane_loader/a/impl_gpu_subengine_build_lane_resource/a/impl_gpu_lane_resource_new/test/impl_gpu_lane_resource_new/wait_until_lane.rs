@@ -1,5 +1,5 @@
+use std::thread::sleep;
 use std::ops::Fn;
-use std::thread;
 use std::time::Duration;
 
 pub(crate) fn wait_untilLane(cond: impl Fn() -> bool) {
@@ -7,7 +7,7 @@ pub(crate) fn wait_untilLane(cond: impl Fn() -> bool) {
         if cond() {
             return;
         }
-        thread::sleep(Duration::from_millis(1));
+        sleep(Duration::from_millis(1));
     }
     panic!("condition not reached");
 }

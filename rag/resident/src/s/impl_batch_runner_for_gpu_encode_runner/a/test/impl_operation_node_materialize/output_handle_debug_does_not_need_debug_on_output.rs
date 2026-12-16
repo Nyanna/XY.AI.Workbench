@@ -1,6 +1,6 @@
+use crate::a::resource_kind::ResourceKind::Encoder;
 use crate::g::operation_node::OperationNode;
 use crate::a::output_handle::OutputHandle;
-use crate::a::resource_kind::ResourceKind;
 use crate::f::task::Task;
 use crate::a::task_id::TaskId;
 use crate::a::task_params::TaskParams;
@@ -12,7 +12,7 @@ fn output_handle_debug_does_not_need_debug_on_output() {
     struct Opaque;
     let cell: OperationNode<TestOpOperation, u32, Opaque, (), ()> = OperationNode::new(
         TaskId(1),
-        TestOpOperation::new(ResourceKind::Encoder),
+        TestOpOperation::new(Encoder),
         0,
         false,
         Task::new((), TaskParams::default()),

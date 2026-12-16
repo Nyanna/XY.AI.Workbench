@@ -1,8 +1,8 @@
+use crate::a::queue_error::QueueError::Full;
 use crate::c::hit_producer::HitProducer;
 use crate::b::kernel_hit::KernelHit;
 use crate::a::log_target_hit::LOG_TARGETHit;
 use crate::b::push_error::PushError;
-use crate::a::queue_error::QueueError;
 use crate::b::ring_tx::RingTx;
 use log::debug;
 use log::warn;
@@ -24,7 +24,7 @@ impl HitProducer {
                 );
                 Err(PushError {
                     item,
-                    error: QueueError::Full,
+                    error: Full,
                 })
             }
         }

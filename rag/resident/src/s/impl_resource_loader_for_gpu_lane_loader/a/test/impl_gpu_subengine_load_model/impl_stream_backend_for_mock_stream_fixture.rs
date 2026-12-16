@@ -12,7 +12,7 @@ impl StreamBackend for MockStreamFixture {
         &self,
     ) -> Result<
         Box<
-            dyn crate::a::gpu_event_backend::GpuEventBackend,
+            dyn GpuEventBackend,
         >,
         String,
     > {

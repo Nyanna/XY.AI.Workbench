@@ -1,3 +1,4 @@
+use crate::e::gpu_manager_error::GpuManagerError::InvalidConfig;
 use crate::e::cell_selector::CellSelector;
 use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
@@ -43,7 +44,7 @@ impl GpuManager {
         queue: LoadedQueue,
         cfg: GpuManagerConfig,
     ) -> Result<GpuManager, GpuManagerError> {
-        let invalid = |text: String| GpuManagerError::InvalidConfig(text);
+        let invalid = |text: String| InvalidConfig(text);
         if cfg.dim == 0 {
             return Err(invalid("dimension must be non-zero".into()));
         }

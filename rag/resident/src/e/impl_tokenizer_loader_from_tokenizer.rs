@@ -1,6 +1,6 @@
+use crate::a::tokenizer_source::TokenizerSource::Loaded;
 use crate::c::tokenizer_loader::TokenizerLoader;
 use crate::a::tokenizer_schema::TokenizerSchema;
-use crate::a::tokenizer_source::TokenizerSource;
 use std::string::String;
 use tokenizers::Tokenizer;
 
@@ -12,7 +12,7 @@ impl TokenizerLoader {
         max_seq_len: usize,
     ) -> Self {
         Self::new(
-            TokenizerSource::Loaded {
+            Loaded {
                 tokenizer,
                 id,
             },

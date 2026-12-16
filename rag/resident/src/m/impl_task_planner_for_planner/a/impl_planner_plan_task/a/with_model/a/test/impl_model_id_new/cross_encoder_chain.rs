@@ -1,3 +1,4 @@
+use crate::b::scorer_choice::ScorerChoice::CrossEncoder;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::d_type_d::DTypeD;
 use crate::a::embedding_mode::EmbeddingMode;
@@ -14,7 +15,6 @@ use crate::h::planned_operation::PlannedOperation;
 use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::d::scope::Scope;
-use crate::b::scorer_choice::ScorerChoice;
 use crate::g::task_spec::TaskSpec;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::cross_encoder_caps::cross_encoder_caps;
 use crate::j::impl_expander_for_standard_expander::a::expand::expand::expand;
@@ -30,7 +30,7 @@ use std::vec::Vec;
 
 #[test]
 fn cross_encoder_chain() {
-    let spec = similarity(ScorerChoice::CrossEncoder("minilm".to_string()), 4);
+    let spec = similarity(CrossEncoder("minilm".to_string()), 4);
     let ops = expand(&spec, &models(), &cross_encoder_caps(), None).unwrap();
     assert_eq!(
         kinds(& ops), vec![OperationKind::Tokenization, OperationKind::Inference,

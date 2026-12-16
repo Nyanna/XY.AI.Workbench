@@ -1,7 +1,7 @@
+use crate::f::encode_and_batch::a::embed_mode::EmbedMode::Query;
+use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::Prefix;
 use crate::a::batch::Batch;
 use crate::a::batch_config::BatchConfig;
-use crate::f::encode_and_batch::a::embed_mode::EmbedMode;
-use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::b::text_encoding_error::TextEncodingError;
 use crate::d::text_preprocessor::TextPreprocessor;
@@ -18,18 +18,18 @@ fn empty_input_is_error() {
     let err = encode_texts(
             &t,
             &identity(),
-            &EncodingSchema::Prefix,
+            &Prefix,
             &texts,
-            EmbedMode::Query,
+            Query,
         )
         .unwrap_err();
     assert_eq!(err, TextEncodingError::NoInputTexts);
     let err = encode_and_batch(
         &t,
         &identity(),
-        &EncodingSchema::Prefix,
+        &Prefix,
         &texts,
-        EmbedMode::Query,
+        Query,
         &configText(),
         )
         .unwrap_err();

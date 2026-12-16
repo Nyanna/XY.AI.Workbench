@@ -1,3 +1,6 @@
+use std::fs::remove_dir_all;
+use std::fs::write;
+use std::process::Command;
 use crate::b::compile_request::CompileRequest;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::captured_source::captured_source;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::find_nvcc_embedding::find_nvccEmbedding;
@@ -8,15 +11,14 @@ use std::string::String;
 #[test]
 fn jit_source_compiles_with_nvcc_when_available() {
     let Some(nvcc) = find_nvccEmbedding() else {
-        eprintln!("skipped: nvcc not found");
         return;
     };
     let dir = scratch_dirScratch("ptx");
     for dim in [1u32, 33, 384] {
         let req = captured_source(dim);
         let src = dir.join(format!("write_{dim}.cu"));
-        std::fs::write(&src, &req.source).unwrap();
-        let out = std::process::Command::new(&nvcc)
+        write(&src, &req.source).unwrap();
+        let out = Command::new(&nvcc)
             .arg("-ptx")
             .arg(format!("-arch={}", req.arch))
             .arg("-o")
@@ -29,5 +31,5 @@ fn jit_source_compiles_with_nvcc_when_available() {
             .stderr)
         );
     }
-    let _ = std::fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

@@ -1,3 +1,4 @@
+use crate::a::queue_kind::QueueKind::Shared;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::queue_kind::QueueKind;
 use crate::d::subengine_config::SubengineConfig;
@@ -9,7 +10,7 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel
 #[test]
 fn rejects_shared_and_mismatching_own_queue() {
     let mut cfg = configSubengine("x", DeviceHandle::Cpu);
-    cfg.own_queue = QueueKind::Shared;
+    cfg.own_queue = Shared;
     assert!(invalid_text(config_error(cfg)).contains("own queue"));
     let mut cfg = configSubengine("x", DeviceHandle::Cpu);
     cfg.own_queue = QueueKind::Gpu;

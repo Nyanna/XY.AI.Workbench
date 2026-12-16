@@ -1,9 +1,11 @@
+use crate::a::hash_algorithm_enum::HashAlgorithm::Cryptographic;
+use crate::a::hash_algorithm_enum::HashAlgorithm::Fast128;
+use crate::a::hash_algorithm_enum::HashAlgorithm::Fast64;
+use crate::a::normalization::Normalization::None;
+use crate::a::pooling::Pooling::PerToken;
 use crate::a::d_type_d::DTypeD;
 use crate::b::format_error::FormatError;
-use crate::a::hash_algorithm_enum::HashAlgorithm;
 use crate::b::index_header::IndexHeader;
-use crate::a::normalization::Normalization;
-use crate::a::pooling::Pooling;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::header_index::headerIndex;
 use std::clone::Clone;
 use std::result::Result::Ok;
@@ -20,17 +22,17 @@ fn kv_roundtrip_is_lossless() {
     odd.passage_prefix = " tail \n".to_string();
     odd.preprocessing_id = String::new();
     odd.compute_dtype = "anything, goes=1".to_string();
-    odd.hash_algorithm = HashAlgorithm::Cryptographic;
-    odd.pooling = Pooling::PerToken;
-    odd.normalization = Normalization::None;
+    odd.hash_algorithm = Cryptographic;
+    odd.pooling = PerToken;
+    odd.normalization = None;
     odd.storage_dtype = DTypeD::BF16;
     odd.schema_version = 9;
     odd.dimension = 1;
     assert_eq!(IndexHeader::from_kv(& odd.to_kv()), Ok(odd));
     for algorithm in [
-        HashAlgorithm::Fast64,
-        HashAlgorithm::Fast128,
-        HashAlgorithm::Cryptographic,
+        Fast64,
+        Fast128,
+        Cryptographic,
     ] {
         let mut x = h.clone();
         x.hash_algorithm = algorithm;

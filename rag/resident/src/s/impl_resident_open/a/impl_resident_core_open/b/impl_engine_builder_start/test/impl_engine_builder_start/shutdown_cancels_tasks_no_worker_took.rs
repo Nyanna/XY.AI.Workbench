@@ -1,3 +1,4 @@
+use std::thread::scope;
 use crate::a::closed_gate::ClosedGate;
 use crate::o::engine::Engine;
 use crate::b::engine_error::EngineError;
@@ -26,7 +27,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use std::thread;
 
 #[test]
 fn shutdown_cancels_tasks_no_worker_took() {
@@ -42,7 +42,7 @@ fn shutdown_cancels_tasks_no_worker_took() {
         .enqueue_similarity(similarity_specEngine(), paramsEngine(1))
         .unwrap();
     let gate = Arc::clone(&engine.gate);
-    let report = thread::scope(|s| {
+    let report = scope(|s| {
         s.spawn(|| {
             wait_untilEngine(|| gate.is_closed());
             cpu.release();

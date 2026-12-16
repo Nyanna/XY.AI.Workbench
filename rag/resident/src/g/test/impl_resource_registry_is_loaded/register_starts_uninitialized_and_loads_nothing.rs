@@ -1,5 +1,5 @@
+use crate::a::memory_class::MemoryClass::Ram;
 use crate::g::impl_resource_registry_is_loaded::tests::counting_loader::CountingLoader;
-use crate::a::memory_class::MemoryClass;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::a::resource_state::ResourceState;
 use crate::g::impl_resource_registry_is_loaded::tests::registry_with::registry_with;
@@ -10,7 +10,7 @@ use std::option::Option::Some;
 #[test]
 fn register_starts_uninitialized_and_loads_nothing() {
     let loader = CountingLoader::ok();
-    let registry = registry_with("m", MemoryClass::Ram, loader.clone());
+    let registry = registry_with("m", Ram, loader.clone());
     assert_eq!(registry.state("m"), Some(ResourceState::Uninitialized));
     assert!(registry.is_available("m"));
     assert!(! registry.is_loaded("m"));

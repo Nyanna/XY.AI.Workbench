@@ -1,3 +1,5 @@
+use crate::b::similarity_error::SimilarityError::EmptyQueryVector;
+use crate::b::similarity_error::SimilarityError::Source;
 use crate::b::candidate_similarity::CandidateSimilarity;
 use crate::e::candidate_source::CandidateSource;
 use crate::a::entry_id::EntryId;
@@ -31,13 +33,13 @@ pub(crate) fn run_similarity_with(
         return Ok(SimilarityOutput::default());
     }
     if let Some(query) = queries.iter().position(|q| q.is_empty()) {
-        return Err(SimilarityError::EmptyQueryVector {
+        return Err(EmptyQueryVector {
             query,
         });
     }
     let candidates = source
         .candidates(&params.index, &params.scope, params.precision, &params.extensions)
-        .map_err(SimilarityError::Source)?;
+        .map_err(Source)?;
     let mut seen = HashSet::with_capacity(candidates.len());
     let unique: Vec<&CandidateSimilarity> = candidates
         .iter()

@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::a::addr::Addr;
 use crate::b::entry_ref::EntryRef;
 use crate::c::segment_view::SegmentView;
@@ -20,7 +21,7 @@ fn assignment_concurrent_bind() {
     let handles: Vec<_> = (0..8u32)
         .map(|t| {
             let a = Arc::clone(&a);
-            std::thread::spawn(move || {
+            spawn(move || {
                 for i in 0..8u32 {
                     let slot = SlotKernel(t * 8 + i);
                     a.bind(slot, erefSlot(u64::from(slot.0), 0)).unwrap();

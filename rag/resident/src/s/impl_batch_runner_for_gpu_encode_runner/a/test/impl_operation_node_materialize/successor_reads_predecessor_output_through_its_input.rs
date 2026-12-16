@@ -1,6 +1,6 @@
+use crate::a::resource_kind::ResourceKind::Scorer;
 use crate::g::operation_node::OperationNode;
 use crate::a::output_handle::OutputHandle;
-use crate::a::resource_kind::ResourceKind;
 use crate::f::task::Task;
 use crate::a::task_id::TaskId;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::test_op_operation::TestOpOperation;
@@ -18,7 +18,7 @@ fn successor_reads_predecessor_output_through_its_input() {
     let first = node_with(task.clone()).with_ends_chain(false);
     let second: Chained = OperationNode::new(
         TaskId(7),
-        TestOpOperation::new(ResourceKind::Scorer),
+        TestOpOperation::new(Scorer),
         first.output_handle(),
         true,
         task,

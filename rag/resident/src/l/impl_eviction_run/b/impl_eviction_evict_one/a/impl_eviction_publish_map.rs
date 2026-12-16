@@ -1,7 +1,7 @@
+use crate::b::map_error::MapError::StaleMapping;
 use crate::g::address_map::AddressMap;
 use crate::i::eviction::Eviction;
 use crate::a::index_id::IndexId;
-use crate::b::map_error::MapError;
 use crate::h::mapping_store::MappingStore;
 use crate::a::segment_id::SegmentId;
 use log::warn;
@@ -14,7 +14,7 @@ impl Eviction {
         for attempt in 1..=MAP_PUBLISH_ATTEMPTS {
             match self.store.publish(map) {
                 Ok(_) => return,
-                Err(MapError::StaleMapping { .. }) if attempt < MAP_PUBLISH_ATTEMPTS => {
+                Err(StaleMapping { .. }) if attempt < MAP_PUBLISH_ATTEMPTS => {
                     match self.store.next() {
                         Ok(mut next) => {
                             if !next.remove(segment) {

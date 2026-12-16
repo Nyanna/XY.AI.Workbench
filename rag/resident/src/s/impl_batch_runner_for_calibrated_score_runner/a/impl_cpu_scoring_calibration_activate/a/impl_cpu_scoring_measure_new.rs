@@ -1,3 +1,5 @@
+use half::f16;
+use std::array::from_fn;
 use crate::a::compensated::COMPENSATED;
 use crate::d::cpu_kernel_register::CpuKernelRegister;
 use crate::b::cpu_scoring_measure::CpuScoringMeasure;
@@ -20,7 +22,7 @@ impl CpuScoringMeasure {
                 .request_at(name, DTypeD::F32, now)
                 .map_err(|error| format!("loading {name} for calibration: {error:?}"))
         };
-        let queries = std::array::from_fn(|q| {
+        let queries = from_fn(|q| {
             (0..dim)
                 .map(|i| (((i * (11 + q * 2) + q) % 97) as f32 - 48.0) / 97.0)
                 .collect()
@@ -28,7 +30,7 @@ impl CpuScoringMeasure {
         let rows = (0..dim * ROWSCpu)
             .map(|i| {
                 let value = (((i * 17 + i / dim * 23) % 127) as f32 - 63.0) / 127.0;
-                half::f16::from_f32(value).to_f32()
+                f16::from_f32(value).to_f32()
             })
             .collect();
         Ok(Self {

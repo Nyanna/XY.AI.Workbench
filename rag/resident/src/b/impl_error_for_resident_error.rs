@@ -1,3 +1,4 @@
+use crate::a::resident_error::ResidentError::Io;
 use crate::a::resident_error::ResidentError;
 use std::error::Error;
 use std::option::Option::None;
@@ -7,7 +8,7 @@ use std::option::Option;
 impl Error for ResidentError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
-            ResidentError::Io { source, .. } => Some(source),
+            Io { source, .. } => Some(source),
             _ => None,
         }
     }

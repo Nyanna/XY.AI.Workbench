@@ -1,5 +1,7 @@
+use crate::a::code_kind::CodeKind::Ptx;
+use std::fs::remove_dir_all;
+use std::thread::scope as thread_scope;
 use crate::b::code_image::CodeImage;
-use crate::a::code_kind::CodeKind;
 use crate::b::compile_request::CompileRequest;
 use crate::a::compiler_error::CompilerError;
 use crate::c::kernel_compiler::KernelCompiler;
@@ -18,13 +20,13 @@ use std::vec::Vec;
 fn parallel_compiles_of_one_file_name_do_not_clash() {
     let dir = work_dir();
     let compiler = compiler(&dir);
-    let images: Vec<CodeImage> = std::thread::scope(|scope| {
+    let images: Vec<CodeImage> = thread_scope(|scope| {
         let handles: Vec<_> = (0..4)
-            .map(|_| scope.spawn(|| compiler.compile(&requestNvcc(CodeKind::Ptx)).unwrap()))
+            .map(|_| scope.spawn(|| compiler.compile(&requestNvcc(Ptx)).unwrap()))
             .collect();
         handles.into_iter().map(|h| h.join().unwrap()).collect()
     });
     assert!(images.iter().all(| i | i.bytes == images[0].bytes));
     assert_eq!(entriesNvcc(& dir), 0);
-    let _ = std::fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

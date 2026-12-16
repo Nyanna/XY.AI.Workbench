@@ -1,3 +1,4 @@
+use crate::b::mutation_error::MutationError::Access;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::d::gap_guard::GapGuard;
@@ -17,7 +18,7 @@ impl<'g> GapGuard<'g> {
         if src.is_empty() {
             return Ok(());
         }
-        region.write(offset, src).map_err(MutationError::Access)
+        region.write(offset, src).map_err(Access)
     }
 }
 

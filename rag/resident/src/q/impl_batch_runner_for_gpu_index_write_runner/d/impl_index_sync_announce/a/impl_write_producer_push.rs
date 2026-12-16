@@ -1,7 +1,7 @@
+use crate::a::queue_error::QueueError::Full;
 use crate::b::embedding_write::EmbeddingWrite;
 use crate::a::log_target_hit::LOG_TARGETHit;
 use crate::b::push_error::PushError;
-use crate::a::queue_error::QueueError;
 use crate::b::ring_tx::RingTx;
 use crate::c::write_producer::WriteProducer;
 use log::debug;
@@ -26,7 +26,7 @@ impl WriteProducer {
                 );
                 Err(PushError {
                     item,
-                    error: QueueError::Full,
+                    error: Full,
                 })
             }
         }

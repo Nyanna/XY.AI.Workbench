@@ -1,5 +1,5 @@
+use crate::d::addr_layout::AddrLayout::Fixed;
 use crate::a::addr::Addr;
-use crate::d::addr_layout::AddrLayout;
 use crate::a::addr_layout_error::AddrLayoutError;
 use crate::c::bindings::Bindings;
 use crate::a::fixed_layout::FixedLayout;
@@ -24,7 +24,7 @@ impl SlotAssignment {
         )?;
         Ok(SlotAssignment {
             bindings: RwLock::new(Bindings::default()),
-            layout: AddrLayout::Fixed(layout),
+            layout: Fixed(layout),
             region: view.region(),
             device_base,
             slot_count: view.slot_count(),

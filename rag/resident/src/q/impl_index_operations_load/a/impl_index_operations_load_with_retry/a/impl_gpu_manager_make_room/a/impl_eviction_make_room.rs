@@ -1,5 +1,6 @@
+use crate::a::evict_reason::EvictReason::SpaceNeed;
+use crate::a::eviction_error::EvictionError::Exhausted;
 use crate::a::evict_key::EvictKey;
-use crate::a::evict_reason::EvictReason;
 use crate::i::eviction::Eviction;
 use crate::a::eviction_error::EvictionError;
 use crate::f::eviction_outcome::EvictionOutcome;
@@ -36,13 +37,13 @@ impl Eviction {
                 gathered = gathered.saturating_add(bytes);
             }
             if gathered < shortfall {
-                return Err(EvictionError::Exhausted {
+                return Err(Exhausted {
                     requested: need,
                     available: free.saturating_add(gathered),
                 });
             }
             keys
         };
-        Ok(self.run(tier, plan, EvictReason::SpaceNeed))
+        Ok(self.run(tier, plan, SpaceNeed))
     }
 }

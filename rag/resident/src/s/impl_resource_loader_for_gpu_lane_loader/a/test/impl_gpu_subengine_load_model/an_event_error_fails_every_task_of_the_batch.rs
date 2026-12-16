@@ -1,8 +1,8 @@
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::f::batch_runner::BatchRunner;
 use crate::e::cuda_backend::CudaBackend;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
-use crate::a::device_handle::DeviceHandle;
 use crate::a::device_kind::DeviceKind;
 use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
 use crate::l::engine_step::EngineStep;
@@ -44,7 +44,7 @@ fn an_event_error_fails_every_task_of_the_batch() {
     let (_backend, mut lane) = gpu_laneGpuLane();
     assert_eq!(runner.run(&mut lane, &mut batch), Launch::Pending);
     lane.record_event().unwrap().wait().unwrap();
-    let failure = EventError { device: DeviceHandle::Gpu(0), cause: "device lost".into() };
+    let failure = EventError { device: Gpu(0), cause: "device lost".into() };
     runner.collect(&mut lane, batch, Err(failure));
     for task in &tasks {
         assert_eq!(

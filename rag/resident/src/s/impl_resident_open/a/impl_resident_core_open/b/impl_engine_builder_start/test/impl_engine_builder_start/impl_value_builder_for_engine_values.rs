@@ -1,5 +1,8 @@
+use crate::d::ram_data::RamData::TextList;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
+use crate::g::chain_input::ChainInput::Upstream;
 use crate::b::batch_info::BatchInfo;
-use crate::g::chain_input::ChainInput;
 use crate::l::engine_step::EngineStep;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::engine_values::EngineValues;
 use crate::l::late_sink::LateSink;
@@ -9,7 +12,6 @@ use crate::a::output_handle::OutputHandle;
 use crate::i::plan_step::PlanStep;
 use crate::h::planned_operation::PlannedOperation;
 use crate::h::planned_step::PlannedStep;
-use crate::d::ram_data::RamData;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::step_engine::StepEngine;
 use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
@@ -43,8 +45,8 @@ impl ValueBuilder<TaskSpec, StepOutput, String, StepEngine> for EngineValues {
         let id = steps[0].meta.task_id;
         let context = TaskContext::new(id, steps[0].meta.priority, 1);
         let mut next_input = Some(
-            ChainInput::Data(
-                StepOutput::Ram(RamData::TextList(vec!["text".to_string(),])),
+            Data(
+                Ram(TextList(vec!["text".to_string(),])),
             ),
         );
         let mut nodes = Vec::new();
@@ -57,7 +59,7 @@ impl ValueBuilder<TaskSpec, StepOutput, String, StepEngine> for EngineValues {
                 step.meta.materialize,
                 task.clone(),
             );
-            next_input = Some(ChainInput::Upstream(node.output_handle()));
+            next_input = Some(Upstream(node.output_handle()));
             nodes.push(node);
         }
         let mut nodes = nodes.into_iter();

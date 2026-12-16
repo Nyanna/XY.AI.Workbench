@@ -1,5 +1,5 @@
+use crate::a::projection_error::ProjectionError::IncompatibleDType;
 use crate::a::projection::Projection;
-use crate::a::projection_error::ProjectionError;
 use crate::a::projection_layer::ProjectionLayer;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::impl_projection_apply::impl_projection_apply::tests::tensor_spec::TensorSpec;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::impl_projection_apply::impl_projection_apply::tests::layer_projection::layerProjection;
@@ -15,11 +15,11 @@ fn unsupported_weight_dtype() {
         let err = Projection::from_bytes(&bytes, &layerProjection("proj.weight"), 3, 2)
             .unwrap_err();
         assert_eq!(
-            err, ProjectionError::IncompatibleDType { tensor : "proj.weight".into(),
+            err, IncompatibleDType { tensor : "proj.weight".into(),
             dtype : dtype.into() }
         );
     }
-    let err = ProjectionError::IncompatibleDType {
+    let err = IncompatibleDType {
         tensor: "t".into(),
         dtype: "I64".into(),
     };

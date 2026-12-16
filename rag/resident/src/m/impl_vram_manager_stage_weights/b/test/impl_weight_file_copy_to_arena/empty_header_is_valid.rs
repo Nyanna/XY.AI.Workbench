@@ -1,3 +1,4 @@
+use std::fs::remove_file;
 use crate::c::weight_error::WeightError;
 use crate::c::weight_file::WeightFile;
 use crate::b::weight_info::WeightInfo;
@@ -8,5 +9,5 @@ fn empty_header_is_valid() {
     let p = write_fileWeight("{}", &[]);
     let w = WeightFile::open(&p).unwrap();
     assert!(w.tensors().is_empty());
-    std::fs::remove_file(&p).ok();
+    remove_file(&p).ok();
 }

@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::b::result_error_chain::ResultErrorChain;
 
-impl std::error::Error for ResultErrorChain {}
+impl Error for ResultErrorChain {}

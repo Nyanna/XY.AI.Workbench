@@ -1,3 +1,4 @@
+use crate::b::index_error::IndexError::Backend;
 use crate::a::access_method::AccessMethod;
 use crate::b::byte_range::ByteRange;
 use crate::a::cell_id::CellId;
@@ -84,7 +85,7 @@ impl Index for PendingMetaIndex {
             Ok(stamp) => Ok(stamp),
             Err(e) => {
                 lock(&self.metas).insert(id, meta);
-                Err(IndexError::Backend(e.to_string()))
+                Err(Backend(e.to_string()))
             }
         }
     }

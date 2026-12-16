@@ -1,3 +1,4 @@
+use crate::b::persist_error::PersistError::Calibration;
 use crate::c::calibration_config::CalibrationConfig;
 use crate::a::calibration_error::CalibrationError;
 use crate::e::calibration_record::CalibrationRecord;
@@ -28,6 +29,6 @@ pub(crate) fn calibrate_record(
             &*req.backend,
             &req.config,
         )
-        .map_err(PersistError::Calibration)?;
+        .map_err(Calibration)?;
     record_from_report(req.fingerprint.clone(), &report)
 }

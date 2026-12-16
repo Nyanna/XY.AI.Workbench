@@ -1,8 +1,8 @@
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::d::capability_config::CapabilityConfig;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::detect_error::DetectError;
 use crate::d::detected_capabilities::DetectedCapabilities;
-use crate::a::device_handle::DeviceHandle;
 use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::fake_probe::FakeProbe;
 use crate::a::name::Name;
 use crate::c::batch_size_capability::batch_sizeCapability;
@@ -29,7 +29,7 @@ use std::option::Option::Some;
 fn gpu_reference_device_default_catalog() {
     let probe = reference_probe();
     let det = detect_capabilities(
-            DeviceHandle::Gpu(0),
+            Gpu(0),
             Some(&probe),
             &CapabilityConfig::default(),
         )

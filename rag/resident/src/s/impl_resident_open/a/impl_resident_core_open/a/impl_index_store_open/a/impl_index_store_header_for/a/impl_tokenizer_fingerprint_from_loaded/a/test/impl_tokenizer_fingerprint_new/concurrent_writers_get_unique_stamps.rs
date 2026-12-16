@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::b::entry_error::EntryError;
 use crate::a::entry_id::EntryId;
 use crate::e::entry_store::EntryStore;
@@ -23,7 +24,7 @@ fn concurrent_writers_get_unique_stamps() {
         let s = Arc::clone(&s);
         handles
             .push(
-                std::thread::spawn(move || {
+                spawn(move || {
                     let mut stamps = Vec::new();
                     for i in 0..100u64 {
                         let id = EntryId(if i % 2 == 0 { t * 1000 + i } else { 1 });

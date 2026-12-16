@@ -1,5 +1,6 @@
+use crate::a::batch_kernel::BatchKernel::MatMul;
+use std::thread::spawn;
 use crate::b::batch_compute::BatchCompute;
-use crate::a::batch_kernel::BatchKernel;
 use crate::a::compute_error::ComputeError;
 use crate::a::cpu_batch_compute::CpuBatchCompute;
 use crate::a::float_batch::FloatBatch;
@@ -19,13 +20,13 @@ use std::vec::Vec;
         let gpu = Arc::new(gpu);
         let a = Arc::new(pattern(6, 6, 0.4));
         let expected = CpuBatchCompute::new()
-            .run(BatchKernel::MatMul, &[&a, &a])
+            .run(MatMul, &[&a, &a])
             .unwrap();
         let handles: Vec<_> = (0..4)
             .map(|_| {
                 let (g, a) = (gpu.clone(), a.clone());
-                std::thread::spawn(move || {
-                    g.run(BatchKernel::MatMul, &[&a, &a]).unwrap()
+                spawn(move || {
+                    g.run(MatMul, &[&a, &a]).unwrap()
                 })
             })
             .collect();

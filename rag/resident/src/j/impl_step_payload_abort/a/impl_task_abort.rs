@@ -1,3 +1,5 @@
+use std::sync::atomic::Ordering::AcqRel;
+use std::sync::atomic::Ordering::Acquire;
 use crate::a::cancelled::CANCELLED;
 use crate::a::claimed::CLAIMED;
 use crate::d::completion_notifier::CompletionNotifier;
@@ -8,12 +10,11 @@ use crate::a::lock::lock;
 use std::mem::drop;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use std::sync::atomic::Ordering;
 
 impl<D, T, E> Task<D, T, E> {
     pub(crate) fn abort(&self) -> bool {
         let guard = lock(&self.inner.payload);
-        let mut state = self.inner.state.load(Ordering::Acquire);
+        let mut state = self.inner.state.load(Acquire);
         loop {
             if state != ENQUEUED && state != CLAIMED {
                 return false;
@@ -24,8 +25,8 @@ impl<D, T, E> Task<D, T, E> {
                 .compare_exchange_weak(
                     state,
                     CANCELLED,
-                    Ordering::AcqRel,
-                    Ordering::Acquire,
+                    AcqRel,
+                    Acquire,
                 )
             {
                 Ok(_) => break,

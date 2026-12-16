@@ -1,3 +1,4 @@
+use std::slice::from_raw_parts_mut;
 use crate::a::raw_buf::RawBuf;
 
 impl RawBuf {
@@ -5,6 +6,6 @@ impl RawBuf {
         if self.len == 0 {
             return &mut [];
         }
-        unsafe { std::slice::from_raw_parts_mut(self.ptr.as_ptr(), self.len) }
+        unsafe { from_raw_parts_mut(self.ptr.as_ptr(), self.len) }
     }
 }

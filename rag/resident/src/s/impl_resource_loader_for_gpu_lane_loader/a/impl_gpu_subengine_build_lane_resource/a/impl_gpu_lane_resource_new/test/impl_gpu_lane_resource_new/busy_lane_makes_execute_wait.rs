@@ -1,11 +1,14 @@
-use crate::a::batch_limit::BatchLimit;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::launch::Launch::Finished;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::sleep;
+use std::thread::spawn;
 use crate::c::claim_queue::ClaimQueue;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::fx_lane::FxLane;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::gate_lane::GateLane;
 use crate::h::gpu_lane_resource::GpuLaneResource;
 use crate::e::lane::Lane;
 use crate::a::lane_kind::LaneKind;
-use crate::a::launch::Launch;
 use crate::d::lease_resource::LeaseResource;
 use crate::d::queue::Queue;
 use crate::e::resource_exec::ResourceExec;
@@ -22,29 +25,27 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_bu
 use std::clone::Clone;
 use std::convert::Into;
 use std::option::Option::Some;
-use std::sync::atomic::Ordering;
-use std::thread;
 use std::time::Duration;
 
 #[test]
 fn busy_lane_makes_execute_wait() {
-    let mut runner = TestRunner::new(Launch::Finished);
+    let mut runner = TestRunner::new(Finished);
     runner.gated = [1].into();
-    let fx = buildLane(BatchLimit::Tasks(1), vec![cpu_laneLane(LaneKind::Query)], runner, false);
+    let fx = buildLane(Tasks(1), vec![cpu_laneLane(LaneKind::Query)], runner, false);
     let t1 = entryLane(&fx.own, 1, Some("a"), &[]);
     let t2 = entryLane(&fx.own, 2, Some("b"), &[]);
     let first = fx.own.take().unwrap();
     let first_lease = fx.lease();
     let res = fx.res.clone();
-    let a = thread::spawn(move || res.execute(first, first_lease));
-    wait_untilLane(|| fx.runner.entered.load(Ordering::SeqCst) == 1);
+    let a = spawn(move || res.execute(first, first_lease));
+    wait_untilLane(|| fx.runner.entered.load(SeqCst) == 1);
     assert!(! fx.res.has_capacity());
     assert_eq!(fx.res.idle_lanes(), 0);
     let second = fx.own.take().unwrap();
     let second_lease = fx.lease();
     let res = fx.res.clone();
-    let b = thread::spawn(move || res.execute(second, second_lease));
-    thread::sleep(Duration::from_millis(40));
+    let b = spawn(move || res.execute(second, second_lease));
+    sleep(Duration::from_millis(40));
     assert_eq!(fx.runner.runs().len(), 1);
     assert_eq!(t2.state(), StateQueue::Running);
     fx.runner.gate.open();

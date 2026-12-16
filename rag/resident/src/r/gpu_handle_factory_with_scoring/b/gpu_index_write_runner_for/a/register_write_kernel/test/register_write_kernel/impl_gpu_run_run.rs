@@ -1,3 +1,6 @@
+use std::fs::read;
+use std::fs::write;
+use std::process::Command;
 use crate::a::d_type_d::DTypeD;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::register_write_kernel::register_write_kernel::tests::gpu_run::GpuRun;
 use std::cmp::PartialEq;
@@ -15,13 +18,13 @@ impl GpuRun {
         let in_path = self.dir.join("in.bin");
         let out_path = self.dir.join("out.bin");
         let raw: Vec<u8> = input.iter().flat_map(|x| x.to_le_bytes()).collect();
-        std::fs::write(&in_path, raw).unwrap();
+        write(&in_path, raw).unwrap();
         let code = match dtype {
             DTypeD::F32 => 0,
             DTypeD::F16 => 1,
             _ => 2,
         };
-        let status = std::process::Command::new(&self.exe)
+        let status = Command::new(&self.exe)
             .arg(&in_path)
             .arg(&out_path)
             .arg(n.to_string())
@@ -30,10 +33,9 @@ impl GpuRun {
             .status()
             .unwrap();
         if status.code() == Some(77) {
-            eprintln!("skipped: no CUDA device");
             return None;
         }
         assert!(status.success(), "harness failed: {status:?}");
-        Some(std::fs::read(&out_path).unwrap())
+        Some(read(&out_path).unwrap())
     }
 }

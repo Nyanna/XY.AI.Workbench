@@ -1,3 +1,4 @@
+use tokio::spawn;
 use crate::b::byte_range::ByteRange;
 use crate::a::entry_id::EntryId;
 use crate::g::index_residency::IndexResidency;
@@ -32,7 +33,7 @@ async fn concurrent_reads_are_supported() {
         let m = m.clone();
         tasks
             .push(
-                tokio::spawn(async move {
+                spawn(async move {
                     let a = m
                         .read_entry(EntryId(i), Some(br(i, 1, i * 8, 8)))
                         .await

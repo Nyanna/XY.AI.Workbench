@@ -1,3 +1,5 @@
+use crate::c::table_swap_error::TableSwapError::EpochAhead;
+use crate::c::table_swap_error::TableSwapError::UnknownReader;
 use crate::a::epoch::Epoch;
 use crate::d::published::Published;
 use crate::a::reader_id::ReaderId;
@@ -23,9 +25,9 @@ impl TableSwap {
         let reader = tracker
             .readers
             .get_mut(&id)
-            .ok_or(TableSwapError::UnknownReader(id))?;
+            .ok_or(UnknownReader(id))?;
         if epoch > state.epoch {
-            return Err(TableSwapError::EpochAhead {
+            return Err(EpochAhead {
                 reported: epoch,
                 published: state.epoch,
             });

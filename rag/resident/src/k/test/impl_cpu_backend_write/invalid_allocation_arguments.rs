@@ -1,3 +1,4 @@
+use crate::a::arena_kind::ArenaKind::Weights;
 use crate::a::arena_kind::ArenaKind;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::i::cpu_backend::CpuBackend;
@@ -10,7 +11,7 @@ use std::result::Result::Err;
 #[test]
 fn invalid_allocation_arguments() {
     let b = backendCpu();
-    let w = ArenaKind::Weights;
+    let w = Weights;
     assert_eq!(b.allocate(w, 0, 1), Err(BackendErrorMemory::AllocationFailed));
     assert_eq!(b.allocate(w, 8, 0), Err(BackendErrorMemory::AllocationFailed));
     assert_eq!(b.allocate(w, 8, 3), Err(BackendErrorMemory::AllocationFailed));

@@ -1,3 +1,5 @@
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Shared;
 use crate::b::batch_info::BatchInfo;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::chain_builder::ChainBuilder;
 use crate::g::chain_input::ChainInput;
@@ -33,7 +35,6 @@ fn embedding_prefers_the_shared_queue() {
     let op = one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", Some("idx")))));
     assert_eq!(op.kind, QueueKind::Cpu);
     assert_eq!(op.meta.kind(), OperationKind::Tokenization);
-    use QueueKind::*;
     assert_eq!(queues(& op), [Cpu, Shared, Shared, Shared, Shared]);
     assert_eq!(flags(& op), [true; 5]);
 }

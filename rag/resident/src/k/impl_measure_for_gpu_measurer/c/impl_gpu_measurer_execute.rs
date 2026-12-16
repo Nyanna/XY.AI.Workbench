@@ -1,3 +1,4 @@
+use crate::e::measure_error::MeasureError::Rig;
 use crate::a::d_type_d::DTypeD;
 use crate::i::gpu_measurer::GpuMeasurer;
 use crate::f::gpu_rig::GpuRig;
@@ -13,11 +14,11 @@ impl<const DIM: usize> GpuMeasurer<DIM> {
         let params = self
             .rig
             .kernel_params(dtype, n, 0..self.docs)
-            .map_err(MeasureError::Rig)?;
+            .map_err(Rig)?;
         {
             let mut st = lock(&self.state);
             self.launch(&mut st, dtype, &params, false)?;
         }
-        self.rig.read_scores(n).map_err(MeasureError::Rig)
+        self.rig.read_scores(n).map_err(Rig)
     }
 }

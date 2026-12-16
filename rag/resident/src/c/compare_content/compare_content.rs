@@ -1,3 +1,6 @@
+use crate::c::compare_content::a::content_check::ContentCheck::Changed;
+use crate::c::compare_content::a::content_check::ContentCheck::NoComparableHash;
+use crate::c::compare_content::a::content_check::ContentCheck::Unchanged;
 use crate::c::compare_content::a::content_check::ContentCheck;
 use crate::b::file_record::FileRecord;
 use crate::b::index_header::IndexHeader;
@@ -14,11 +17,11 @@ pub(crate) fn compare_content(
     match record.content_hash {
         Some(recorded) if hash_matches_header(header) => {
             if recorded == new_hash {
-                ContentCheck::Unchanged
+                Unchanged
             } else {
-                ContentCheck::Changed
+                Changed
             }
         }
-        _ => ContentCheck::NoComparableHash,
+        _ => NoComparableHash,
     }
 }

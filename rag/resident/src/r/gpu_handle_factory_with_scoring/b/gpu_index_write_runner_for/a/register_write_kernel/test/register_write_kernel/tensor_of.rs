@@ -1,7 +1,10 @@
+use candle_core::DType;
+use candle_core::Device::Cpu;
+use candle_core::Tensor;
 use crate::a::lib_tensor::LibTensor;
 
-pub(crate) fn tensor_of(dtype: candle_core::DType, shape: &[usize]) -> LibTensor {
+pub(crate) fn tensor_of(dtype: DType, shape: &[usize]) -> LibTensor {
     LibTensor::from_lib(
-        candle_core::Tensor::zeros(shape, dtype, &candle_core::Device::Cpu).unwrap(),
+        Tensor::zeros(shape, dtype, &Cpu).unwrap(),
     )
 }

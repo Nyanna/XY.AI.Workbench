@@ -1,3 +1,4 @@
+use std::cmp::Reverse;
 use crate::b::entry_ref::EntryRef;
 use crate::a::generation::Generation;
 use crate::i::manifest::Manifest;
@@ -21,7 +22,7 @@ pub(crate) fn find_current_location(
 ) -> Option<(Generation, SlotKernel)> {
     let specs = manifest.segments();
     let mut order: Vec<usize> = (0..specs.len()).collect();
-    order.sort_by_key(|&i| std::cmp::Reverse((specs[i].generation().0, i)));
+    order.sort_by_key(|&i| Reverse((specs[i].generation().0, i)));
     order
         .into_iter()
         .find_map(|i| {

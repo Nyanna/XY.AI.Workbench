@@ -1,3 +1,4 @@
+use crate::a::shape_error::ShapeError::NotMultipleOfDim;
 use crate::b::ram_source::RamSource;
 use crate::a::segment_id::SegmentId;
 use crate::a::shape_error::ShapeError;
@@ -18,7 +19,7 @@ impl RamSource {
         let dim = self.dim as usize;
         for v in slots.iter().flatten() {
             if v.len() % dim != 0 {
-                return Err(ShapeError::NotMultipleOfDim {
+                return Err(NotMultipleOfDim {
                     len: v.len(),
                     dim: self.dim,
                 });

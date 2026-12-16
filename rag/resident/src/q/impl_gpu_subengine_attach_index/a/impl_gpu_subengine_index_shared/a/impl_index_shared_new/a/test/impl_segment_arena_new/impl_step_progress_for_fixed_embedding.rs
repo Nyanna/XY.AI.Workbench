@@ -1,3 +1,4 @@
+use crate::c::write_result::WriteResult::Complete;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_segment_arena_new::tests::fixed_embedding::FixedEmbedding;
 use crate::b::region_handle::RegionHandle;
 use crate::m::execute_embedding_batch::a::step_progress::StepProgress;
@@ -13,7 +14,7 @@ impl StepProgress for FixedEmbedding {
         let mut at = self.1.lock().unwrap();
         let v = self.0.get(*at).cloned().unwrap_or(Ok(0));
         *at += 1;
-        v.map(|len| WriteResult::Complete {
+        v.map(|len| Complete {
             region: range,
             len,
         })

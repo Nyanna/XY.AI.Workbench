@@ -1,7 +1,7 @@
+use crate::a::arena_kind::ArenaKind::Weights;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::b::arena::Arena;
-use crate::a::arena_kind::ArenaKind;
 use crate::e::cuda_backend::CudaBackend;
 use crate::f::gpu_backend_backend::GpuBackendBackend;
 use crate::b::gpu_device_info::GpuDeviceInfo;
@@ -18,7 +18,7 @@ use std::vec::Vec;
 fn device_arenas_are_real_zeroed_vram() {
     let (backend, _) = retained();
     let before = backend.memory_query(0).query().unwrap().free;
-    let region = backend.reserve_arena(0, arenaCuda(ArenaKind::Weights, 256 * MIBFixture)).unwrap();
+    let region = backend.reserve_arena(0, arenaCuda(Weights, 256 * MIBFixture)).unwrap();
     let during = backend.memory_query(0).query().unwrap().free;
     assert!(during + 200 * MIBFixture <= before, "before {before}, during {during}");
     assert_eq!(region.len() as u64, 256 * MIBFixture);

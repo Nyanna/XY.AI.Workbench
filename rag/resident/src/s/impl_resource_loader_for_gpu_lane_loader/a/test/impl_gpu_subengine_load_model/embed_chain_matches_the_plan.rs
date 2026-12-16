@@ -1,21 +1,25 @@
+use crate::a::operation_kind::OperationKind::Embedding;
+use crate::a::operation_kind::OperationKind::IndexWrite;
+use crate::a::operation_kind::OperationKind::L2Normalization;
+use crate::a::operation_kind::OperationKind::Pooling;
+use crate::a::operation_kind::OperationKind::Tokenization;
+use crate::d::ram_data::RamData::TextList;
+use crate::f::step_output::StepOutput::Ram;
+use crate::g::chain_input::ChainInput::Data;
 use crate::b::batch_info::BatchInfo;
 use crate::a::batch_key::BatchKey;
-use crate::g::chain_input::ChainInput;
 use crate::l::engine_step::EngineStep;
 use crate::b::index_write_request::IndexWriteRequest;
 use crate::l::late_sink::LateSink;
 use crate::a::model_id::ModelId;
 use crate::h::op_meta::OpMeta;
-use crate::a::operation_kind::OperationKind;
 use crate::g::operation_node::OperationNode;
 use crate::i::plan_step::PlanStep;
 use crate::h::planned_operation::PlannedOperation;
 use crate::h::planned_step::PlannedStep;
-use crate::d::ram_data::RamData;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::m::resident_values::ResidentValues;
-use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::f::task::Task;
 use crate::b::task_context::TaskContext;
@@ -38,10 +42,10 @@ use std::option::Option::Some;
 #[test]
 fn embed_chain_matches_the_plan() {
     let encoder = [
-        OperationKind::Tokenization,
-        OperationKind::Embedding,
-        OperationKind::Pooling,
-        OperationKind::L2Normalization,
+        Tokenization,
+        Embedding,
+        Pooling,
+        L2Normalization,
     ];
     for (target, expect_write) in [(None, false), (Some(write_request(2)), true)] {
         let data = embed_task(&["abc", "de"], target);
@@ -54,12 +58,12 @@ fn embed_chain_matches_the_plan() {
         kinds.extend(built.step.rest.iter().map(|s| s.node.operation.kind()));
         let mut expected = encoder.to_vec();
         if expect_write {
-            expected.push(OperationKind::IndexWrite);
+            expected.push(IndexWrite);
         }
         assert_eq!(kinds, expected);
         assert_eq!(built.step.context.id, TaskId(5));
         assert_eq!(built.step.context.priority, 3);
-        let ChainInput::Data(StepOutput::Ram(RamData::TextList(texts))) = &built.step.node.input
+        let Data(Ram(TextList(texts))) = &built.step.node.input
         else {
             panic!("first step must receive the texts");
         };

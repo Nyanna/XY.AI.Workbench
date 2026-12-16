@@ -1,5 +1,6 @@
+use crate::a::code_kind::CodeKind::Ptx;
+use std::fs::remove_dir_all;
 use crate::b::code_image::CodeImage;
-use crate::a::code_kind::CodeKind;
 use crate::b::compile_request::CompileRequest;
 use crate::a::compiler_error::CompilerError;
 use crate::c::kernel_compiler::KernelCompiler;
@@ -13,8 +14,8 @@ use std::string::ToString;
 #[test]
 fn source_errors_are_reported_as_failures() {
     let dir = work_dir();
-    let mut req = requestNvcc(CodeKind::Ptx);
+    let mut req = requestNvcc(Ptx);
     req.source = "this is not cuda".to_string();
     assert!(matches!(compiler(& dir).compile(& req), Err(CompilerError::Failed { .. })));
-    let _ = std::fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

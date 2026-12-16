@@ -1,3 +1,5 @@
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 use crate::o::engine::Engine;
 use crate::q::engine_builder::EngineBuilder;
 use crate::b::engine_error::EngineError;
@@ -5,8 +7,6 @@ use crate::l::engine_step::EngineStep;
 use crate::n::engine_wiring::EngineWiring;
 use crate::l::late_sink::LateSink;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::probe::Probe;
-use crate::a::queue_kind::QueueKind;
-use crate::a::resource_kind::ResourceKind;
 use crate::f::step_output::StepOutput;
 use crate::f::subengine::Subengine;
 use crate::g::task_spec::TaskSpec;
@@ -33,7 +33,7 @@ fn factory_failures_are_reported() {
     );
     let log = new_logEngine();
     let probe = Arc::new(
-        Probe::new("other", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log),
+        Probe::new("other", Cpu, &[Tokenizer], &log),
     );
     let e = start_error(
         baseEngine(&late)

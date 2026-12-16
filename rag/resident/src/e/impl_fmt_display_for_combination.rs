@@ -1,8 +1,11 @@
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::fmt::Result;
 use crate::c::combination::Combination;
 use std::fmt;
 
-impl fmt::Display for Combination {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for Combination {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         f.write_str(&self.to_text())
     }
 }

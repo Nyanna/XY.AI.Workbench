@@ -1,3 +1,4 @@
+use std::fs::write;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::j::impl_cpu_manager_attach::a::cpu_index_spec::CpuIndexSpec;
@@ -44,7 +45,7 @@ fn scoring_validates_in_order() {
     assert!(ctx.score(& requestCpu(& id, Metric::Dot, & query, & entries)).is_ok());
     let dir = TempDirCpu::new();
     let broken = dir.file("broken.parquet");
-    std::fs::write(&broken, b"garbage").unwrap();
+    write(&broken, b"garbage").unwrap();
     sub.manager().attach(specCpu("broken", broken, headerCpu(DIMCpu))).unwrap();
     assert!(
         matches!(ctx.score(& requestCpu(& IndexId::new("broken"), Metric::Dot, & [], &

@@ -1,3 +1,4 @@
+use crate::a::pooling::Pooling::Mean;
 use crate::e::completion_event::CompletionEvent;
 use crate::a::d_type_d::DTypeD;
 use crate::c::encoder::Encoder;
@@ -5,7 +6,6 @@ use crate::a::encoder_error::EncoderError;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::oneshot::tests::hidden_encoder::HIDDENEncoder;
 use crate::e::lane::Lane;
 use crate::a::normalization::Normalization;
-use crate::a::pooling::Pooling;
 use crate::a::projection::Projection;
 use crate::d::tensor_ref::TensorRef;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::oneshot::tests::test_dir_encoder::TestDirEncoder;
@@ -21,7 +21,7 @@ use std::result::Result::Ok;
 #[test]
 fn empty_batches_are_accepted() {
     let (_d, model) = load_model();
-    let enc = Encoder::new(model, None, Pooling::Mean, Normalization::L2, DTypeD::F32)
+    let enc = Encoder::new(model, None, Mean, Normalization::L2, DTypeD::F32)
         .unwrap();
     for (rows, seq) in [(0usize, 3usize), (2, 0), (0, 0)] {
         let input = batchEncoder(&[], &[], rows, seq);

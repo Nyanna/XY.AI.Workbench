@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::c::lane_error::LaneError;
 
-impl std::error::Error for LaneError {}
+impl Error for LaneError {}

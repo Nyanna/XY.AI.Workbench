@@ -1,3 +1,7 @@
+use crate::a::resident_error::ResidentError::Task;
+use crate::a::scoring::Scoring::Cosine;
+use crate::c::resident_task::ResidentTask::Search;
+use crate::c::task_result::TaskResult::Hits;
 use crate::b::hit_result::HitResult;
 use crate::a::index_id::IndexId;
 use crate::g::index_store::IndexStore;
@@ -5,9 +9,6 @@ use crate::a::model_id::ModelId;
 use crate::a::precision::Precision;
 use crate::p::resident_core::resident_core::ResidentCore;
 use crate::a::resident_error::ResidentError;
-use crate::c::resident_task::ResidentTask;
-use crate::a::scoring::Scoring;
-use crate::c::task_result::TaskResult;
 use std::clone::Clone;
 use std::result::Result::Err;
 use std::result::Result::Ok;
@@ -25,17 +26,17 @@ impl ResidentCore {
         precision: Precision,
     ) -> Result<Vec<HitResult>, ResidentError> {
         let store = self.store(index)?;
-        let task = ResidentTask::Search {
+        let task = Search {
             query: vector,
             index: store.id.clone(),
             model: self.model.clone(),
             top_k,
-            scoring: Scoring::Cosine,
+            scoring: Cosine,
             precision,
         };
         match self.run(task)? {
-            TaskResult::Hits(hits) => Ok(hits),
-            _ => Err(ResidentError::Task("a search must yield hits".to_string())),
+            Hits(hits) => Ok(hits),
+            _ => Err(Task("a search must yield hits".to_string())),
         }
     }
 }

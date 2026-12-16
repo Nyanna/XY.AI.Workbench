@@ -1,7 +1,13 @@
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::lane_kind::LaneKind::Query;
+use cudarc::driver::result::stream::StreamKind::NonBlocking;
+use cudarc::driver::result::stream::create;
+use std::env::temp_dir;
+use std::fs::create_dir_all;
+use std::fs::remove_dir_all;
 use crate::a::compute_capability::ComputeCapability;
 use crate::a::d_type_d::DTypeD;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::dev_buf::DevBuf;
-use crate::a::device_handle::DeviceHandle;
 use crate::b::doorbell::Doorbell;
 use crate::a::doorbell_cell::DoorbellCell;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::driver_launcher_gpu::DriverLauncherGpu;
@@ -12,7 +18,6 @@ use crate::a::kernel_error::KernelError;
 use crate::g::kernel_register::KernelRegister;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
-use crate::a::lane_kind::LaneKind;
 use crate::d::library_kernel_source::LibraryKernelSource;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::mapped_cell::MappedCell;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::nvcc_compiler_gpu::NvccCompilerGpu;
@@ -23,7 +28,6 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel
 use crate::e::library_kernel_source_fn::library_kernel_source_fn::library_kernel_source;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_score_runner_for::a::register_gpu_kernels::register_gpu_kernels::register_gpu_kernels;
 use cudarc::driver::CudaContext;
-use cudarc::driver::result as drv;
 use cudarc::driver::result;
 use std::boxed::Box;
 use std::clone::Clone;
@@ -39,23 +43,23 @@ impl<const DIM: usize> RigGpu<DIM> {
             let ctx = CudaContext::new(0).unwrap();
             ctx.bind_to_thread().unwrap();
             let (major, minor) = ctx.compute_capability().unwrap();
-            let dir = std::env::temp_dir()
+            let dir = temp_dir()
                 .join(
                     format!(
                         "xy_gpu_kernel_launch_{}_{}", std::process::id(), RIG_COUNTER
                         .fetch_add(1, Ordering::SeqCst)
                     ),
                 );
-            let _ = std::fs::remove_dir_all(&dir);
-            std::fs::create_dir_all(&dir).unwrap();
-            let raw = drv::stream::create(drv::stream::StreamKind::NonBlocking).unwrap();
+            let _ = remove_dir_all(&dir);
+            create_dir_all(&dir).unwrap();
+            let raw = create(NonBlocking).unwrap();
             let owner = Arc::new(StreamHandle {
                 ctx: Arc::clone(&ctx),
                 raw,
             });
             let register = Arc::new(
                 KernelRegister::new(
-                    DeviceHandle::Gpu(0),
+                    Gpu(0),
                     Arc::new(NvccCompilerGpu {
                         nvcc,
                         dir: dir.clone(),
@@ -73,7 +77,7 @@ impl<const DIM: usize> RigGpu<DIM> {
                 owner: Arc::clone(&owner),
             });
             let lane = Lane::new(
-                LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
+                LaneConfig::preset(Query, Gpu(0)),
                 Some(Box::new(DriverStream { owner })),
             );
             let cell = Arc::new(MappedCell::new(&ctx));

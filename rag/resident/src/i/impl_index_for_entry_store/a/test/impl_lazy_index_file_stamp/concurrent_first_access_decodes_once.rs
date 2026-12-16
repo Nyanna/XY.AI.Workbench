@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::a::entry_id::EntryId;
 use crate::d::lazy_index_file::LazyIndexFile;
 use crate::i::impl_index_for_entry_store::a::impl_lazy_index_file_stamp::tests::mock_index_open::MockIndexOpen;
@@ -20,7 +21,7 @@ fn concurrent_first_access_decodes_once() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let f = f.clone();
-            std::thread::spawn(move || f.read(EntryId(5)))
+            spawn(move || f.read(EntryId(5)))
         })
         .collect();
     for h in handles {

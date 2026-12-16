@@ -1,5 +1,5 @@
+use crate::a::embedding_mode::EmbeddingMode::Query;
 use crate::a::d_type_d::DTypeD;
-use crate::a::embedding_mode::EmbeddingMode;
 use crate::a::execution_environment::ExecutionEnvironment;
 use crate::b::idle_notification::IdleNotification;
 use crate::a::index_id::IndexId;
@@ -21,7 +21,7 @@ use std::option::Option::Some;
 
 #[test]
 fn embedding_full_chain_order_and_configs() {
-    let ops = run_embedding(&embedding(EmbeddingMode::Query, Some("idx")), None);
+    let ops = run_embedding(&embedding(Query, Some("idx")), None);
     assert_eq!(
         kinds(& ops), vec![OperationKind::Tokenization, OperationKind::Embedding,
         OperationKind::Pooling, OperationKind::L2Normalization,

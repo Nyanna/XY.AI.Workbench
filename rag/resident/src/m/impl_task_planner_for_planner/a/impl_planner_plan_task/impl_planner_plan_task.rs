@@ -1,8 +1,15 @@
+use crate::b::expand_error_expander::ExpandErrorExpander::ForeignTaskKind;
+use crate::c::plan_error::PlanError::Activation;
+use crate::c::plan_error::PlanError::EmptyChain;
+use crate::c::plan_error::PlanError::Expand;
+use crate::c::plan_error::PlanError::NotStarted;
+use crate::c::plan_error::PlanError::TaskNotClaimable;
+use crate::c::plan_error::PlanError::UnknownModel;
+use crate::g::task_spec::TaskSpec::Other;
 use crate::b::batch_info::BatchInfo;
 use crate::c::capability_set::CapabilitySet;
 use crate::b::claim_error_task::ClaimErrorTask;
 use crate::g::engine_view::EngineView;
-use crate::b::expand_error_expander::ExpandErrorExpander;
 use crate::i::expander::Expander;
 use crate::e::expansion_context::ExpansionContext;
 use crate::b::idle_notification::IdleNotification;
@@ -48,16 +55,16 @@ impl<D, T, E, V> Planner<D, T, E, V> {
     ) -> Result<Vec<PlannedOp<OpMeta, V>>, PlanError> {
         let view = self.view();
         if !view.started {
-            return Err(PlanError::NotStarted);
+            return Err(NotStarted);
         }
-        let data = task.claim().map_err(PlanError::TaskNotClaimable)?;
+        let data = task.claim().map_err(TaskNotClaimable)?;
         let (task_id, spec) = self.resolver.resolve(task, &data);
         let tag = match &spec {
             TaskSpec::Embedding { .. } => TaskKindTag::Embedding,
             TaskSpec::Similarity(_) => TaskKindTag::Similarity,
-            TaskSpec::Other { kind } => {
+            Other { kind } => {
                 return Err(
-                    PlanError::Expand(ExpandErrorExpander::ForeignTaskKind {
+                    Expand(ForeignTaskKind {
                         expected: EXPECTED_TASK_KINDSPlanner.to_string(),
                         got: kind.clone(),
                     }),
@@ -65,11 +72,11 @@ impl<D, T, E, V> Planner<D, T, E, V> {
             }
         };
         let Some(model_id) = self.default_model.clone() else {
-            return Err(PlanError::UnknownModel {
+            return Err(UnknownModel {
                 model: requested_model(&spec),
             });
         };
-        let unknown = || PlanError::UnknownModel {
+        let unknown = || UnknownModel {
             model: model_id.clone(),
         };
         let descriptor = self.models.get(&model_id).ok_or_else(unknown)?;
@@ -92,9 +99,9 @@ impl<D, T, E, V> Planner<D, T, E, V> {
             offers: &offers,
             idle: &idle,
         };
-        let chain = expander.expand(&spec, &ctx).map_err(PlanError::Expand)?;
+        let chain = expander.expand(&spec, &ctx).map_err(Expand)?;
         if chain.is_empty() {
-            return Err(PlanError::EmptyChain);
+            return Err(EmptyChain);
         }
         let priority = task.params().priority;
         let steps = Self::plan_steps(&view, chain, task_id, priority)?;
@@ -103,7 +110,7 @@ impl<D, T, E, V> Planner<D, T, E, V> {
         for (name, engine) in &targets {
             engine
                 .activate()
-                .map_err(|reason| PlanError::Activation {
+                .map_err(|reason| Activation {
                     subengine: name.clone(),
                     reason,
                 })?;
@@ -111,7 +118,7 @@ impl<D, T, E, V> Planner<D, T, E, V> {
         let (values, batch) = self.values.build(task, data, &spec, &steps);
         let mut meta = steps[0].meta.clone();
         meta.batch = batch;
-        log::debug!(
+        debug!(
             "planned task {}: {} operations, first on {:?}", task_id.0, steps.len(), meta
             .queue
         );

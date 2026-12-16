@@ -1,7 +1,11 @@
+use crate::a::lane_kind::LaneKind::CopyD2H;
+use crate::a::lane_kind::LaneKind::CopyH2D;
+use crate::a::lane_kind::LaneKind::Insert;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::a::lane_kind::LaneKind::Update;
 use crate::a::arena_kind::ArenaKind;
 use crate::p::gpu_subengine::GpuSubengine;
 use crate::e::lane::Lane;
-use crate::a::lane_kind::LaneKind;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::mock_backend_fixture::MockBackendFixture;
 use crate::a::priority::Priority;
 use crate::f::subengine::Subengine;
@@ -31,11 +35,11 @@ fn activation_reserves_the_arenas_and_creates_five_lanes_with_streams() {
         Priority::Normal, Priority::High]
     );
     for kind in [
-        LaneKind::Query,
-        LaneKind::Insert,
-        LaneKind::Update,
-        LaneKind::CopyH2D,
-        LaneKind::CopyD2H,
+        Query,
+        Insert,
+        Update,
+        CopyH2D,
+        CopyD2H,
     ] {
         let has_stream = sub
             .core()

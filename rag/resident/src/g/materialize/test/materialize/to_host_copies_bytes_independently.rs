@@ -1,10 +1,10 @@
+use crate::g::materialize::a::materialization::Materialization::ToHost;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::g::materialize::materialize::tests::counting_materialization::CountingMaterialization;
 use crate::a::d_type_d::DTypeD;
 use crate::e::device_result::DeviceResult;
 use crate::b::layout_layout::LayoutLayout;
-use crate::g::materialize::a::materialization::Materialization;
 use crate::c::materialize_error::MaterializeError;
 use crate::f::materialized::Materialized;
 use crate::b::region_handle::RegionHandle;
@@ -20,7 +20,7 @@ use std::vec::Vec;
 fn to_host_copies_bytes_independently() {
     let b = CountingMaterialization::new((0..16).collect(), false);
     let src = deviceMaterialization(&b, LayoutLayout::contiguous(&[2, 2], DTypeD::F32));
-    let m = materialize(Materialization::ToHost, src.clone()).unwrap();
+    let m = materialize(ToHost, src.clone()).unwrap();
     assert!(m.is_host());
     assert_eq!(m.handle(), None);
     let t = m.tensor();

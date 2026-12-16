@@ -1,3 +1,4 @@
+use crossbeam::epoch::unprotected;
 use crate::b::channels::Channels;
 use crate::b::item::Item;
 use crate::c::node_queue::NodeQueue;
@@ -5,7 +6,6 @@ use crate::a::notifier_queue::NotifierQueue;
 use crate::d::queue::Queue;
 use crossbeam::epoch::Atomic;
 use crossbeam::epoch::Owned;
-use crossbeam::epoch;
 use std::marker::Send;
 use std::marker::Sync;
 use std::option::Option::None;
@@ -24,7 +24,7 @@ where
             item: None,
             next: Atomic::null(),
         });
-        let guard = unsafe { epoch::unprotected() };
+        let guard = unsafe { unprotected() };
         let sentinel = sentinel.into_shared(guard);
         let head = Atomic::null();
         let tail = Atomic::null();

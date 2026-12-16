@@ -1,3 +1,4 @@
+use candle_core::Device::Cpu;
 use crate::i::impl_fused_max_sim_new::tests::dim_max::DIMMax;
 use crate::i::impl_fused_max_sim_new::tests::fixture_max::FixtureMax;
 use crate::a::lib_tensor::LibTensor;
@@ -6,7 +7,6 @@ use crate::i::impl_fused_max_sim_new::tests::seg_max::SEGMax;
 use crate::a::segment_id::SegmentId;
 use crate::a::shape_error::ShapeError;
 use crate::i::impl_fused_max_sim_new::tests::val::val;
-use candle_core::Device;
 use candle_core::Tensor;
 use std::iter::Iterator;
 use std::ops::Add;
@@ -34,7 +34,7 @@ pub(crate) fn fixtureMax(tokens: &[usize]) -> FixtureMax {
     }
     let flat: Vec<f32> = slots.iter().flatten().copied().collect();
     let rows = flat.len() / DIMMax;
-    let t = Tensor::from_vec(flat, (rows, DIMMax), &Device::Cpu).unwrap();
+    let t = Tensor::from_vec(flat, (rows, DIMMax), &Cpu).unwrap();
     FixtureMax {
         src,
         slots,

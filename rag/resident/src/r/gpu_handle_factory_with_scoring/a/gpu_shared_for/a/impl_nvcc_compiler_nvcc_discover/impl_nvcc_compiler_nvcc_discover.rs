@@ -1,3 +1,4 @@
+use std::env::var_os;
 use crate::a::nvcc_compiler_nvcc::NvccCompilerNvcc;
 use std::convert::From;
 use std::convert::Into;
@@ -12,7 +13,7 @@ impl NvccCompilerNvcc {
     pub(crate) fn discover(work_dir: impl Into<PathBuf>) -> Option<Self> {
         let from_env = ["CUDA_HOME", "CUDA_PATH"]
             .iter()
-            .filter_map(std::env::var_os)
+            .filter_map(var_os)
             .map(|root| PathBuf::from(root).join("bin").join("nvcc"))
             .find(|path| path.is_file());
         let nvcc = from_env

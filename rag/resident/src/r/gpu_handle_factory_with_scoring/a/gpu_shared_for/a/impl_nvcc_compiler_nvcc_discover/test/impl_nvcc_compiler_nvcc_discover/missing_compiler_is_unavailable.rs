@@ -1,3 +1,4 @@
+use std::fs::remove_dir_all;
 use crate::b::code_image::CodeImage;
 use crate::a::code_kind::CodeKind;
 use crate::b::compile_request::CompileRequest;
@@ -16,5 +17,5 @@ fn missing_compiler_is_unavailable() {
         matches!(missing.compile(& requestNvcc(CodeKind::Ptx)),
         Err(CompilerError::Unavailable(_)))
     );
-    let _ = std::fs::remove_dir_all(&dir);
+    let _ = remove_dir_all(&dir);
 }

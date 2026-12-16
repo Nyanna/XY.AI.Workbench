@@ -1,3 +1,4 @@
+use crate::b::index_error::IndexError::NotFound;
 use crate::a::access_method::AccessMethod;
 use crate::a::cell_id::CellId;
 use crate::a::d_type_d::DTypeD;
@@ -29,7 +30,7 @@ impl Index for FakeIndexScope {
         self.cells
             .get(&cell.0)
             .map(|c| c.iter().map(|&n| EntryId(n)).collect())
-            .ok_or(IndexError::NotFound)
+            .ok_or(NotFound)
     }
 
     fn children(&self, node: NodeId) -> Result<Vec<NodeId>, IndexError> {
@@ -37,7 +38,7 @@ impl Index for FakeIndexScope {
         self.tree
             .get(&node.0)
             .map(|c| c.iter().map(|&n| NodeId(n)).collect())
-            .ok_or(IndexError::NotFound)
+            .ok_or(NotFound)
     }
 
     fn delete(&self, _id: EntryId) -> Result<Option<Stamp>, IndexError> {

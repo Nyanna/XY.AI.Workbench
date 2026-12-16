@@ -1,3 +1,4 @@
+use crate::a::index_op_error::IndexOpError::ArenaExhausted;
 use crate::q::impl_index_operations_load::a::impl_index_operations_load_with_retry::a::attempt_index::AttemptIndex;
 use crate::d::index::Index;
 use crate::a::index_op_error::IndexOpError;
@@ -19,7 +20,7 @@ impl IndexOperations {
     ) -> AttemptIndex<R> {
         let outcome = op(index, &self.queue);
         let exhausted = match &outcome {
-            Err(IndexOpError::ArenaExhausted { requested, .. }) => Some(*requested),
+            Err(ArenaExhausted { requested, .. }) => Some(*requested),
             _ => None,
         };
         let published = self.publish_pending();

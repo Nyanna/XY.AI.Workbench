@@ -1,3 +1,4 @@
+use std::fs::read_to_string;
 use crate::a::compensated::COMPENSATED;
 use crate::a::cosine_kernel::CosineKernel;
 use crate::d::cpu_kernel_register::CpuKernelRegister;
@@ -36,7 +37,7 @@ impl CpuScoringCalibration {
             env!("CARGO_PKG_VERSION"),
             None,
         );
-        let cpu = std::fs::read_to_string("/proc/cpuinfo")
+        let cpu = read_to_string("/proc/cpuinfo")
             .ok()
             .and_then(|text| {
                 text.lines()

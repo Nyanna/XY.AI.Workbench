@@ -1,3 +1,5 @@
+use std::task::Poll::Pending;
+use std::task::Poll::Ready;
 use crate::b::inner_completion::InnerCompletion;
 use crate::c::shared_completion::SharedCompletion;
 use crate::a::slot_completion::SlotCompletion;
@@ -16,14 +18,14 @@ impl Future for Subscription {
     fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()> {
         let mut inner = self.shared.lock();
         match inner.slots.get_mut(&self.id) {
-            None => Poll::Ready(()),
-            Some(slot) if slot.notified => Poll::Ready(()),
+            None => Ready(()),
+            Some(slot) if slot.notified => Ready(()),
             Some(slot) => {
                 match &slot.waker {
                     Some(existing) if existing.will_wake(cx.waker()) => {}
                     _ => slot.waker = Some(cx.waker().clone()),
                 }
-                Poll::Pending
+                Pending
             }
         }
     }

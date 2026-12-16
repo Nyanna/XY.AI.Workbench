@@ -1,3 +1,5 @@
+use crate::f::materialized::Materialized::Device;
+use crate::f::materialized::Materialized::Host;
 use crate::e::device_result::DeviceResult;
 use crate::f::materialized::Materialized;
 use crate::b::region_handle::RegionHandle;
@@ -10,8 +12,8 @@ impl Materialized {
     /// `Some` only for `Device`.
     pub(crate) fn handle(&self) -> Option<RegionHandle> {
         match self {
-            Materialized::Host(_) => None,
-            Materialized::Device(d) => Some(d.handle()),
+            Host(_) => None,
+            Device(d) => Some(d.handle()),
         }
     }
 }

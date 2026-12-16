@@ -1,4 +1,5 @@
-use crate::a::embedding_mode::EmbeddingMode;
+use crate::a::embedding_mode::EmbeddingMode::Passage;
+use crate::c::resident_task::ResidentTask::Embed;
 use crate::b::index_write_request::IndexWriteRequest;
 use crate::a::model_id::ModelId;
 use crate::c::resident_task::ResidentTask;
@@ -8,9 +9,9 @@ use std::option::Option;
 use std::string::ToString;
 
 pub(crate) fn embed_task(texts: &[&str], target: Option<IndexWriteRequest>) -> ResidentTask {
-    ResidentTask::Embed {
+    Embed {
         texts: texts.iter().map(|t| t.to_string()).collect(),
-        mode: EmbeddingMode::Passage,
+        mode: Passage,
         model: e5_model(),
         target,
     }

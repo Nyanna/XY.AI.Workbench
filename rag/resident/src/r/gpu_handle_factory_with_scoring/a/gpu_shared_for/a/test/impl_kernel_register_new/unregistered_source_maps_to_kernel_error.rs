@@ -1,9 +1,9 @@
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::call_gpu::CallGpu;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::capturing_compiler::CapturingCompiler;
 use crate::b::compile_request::CompileRequest;
 use crate::a::compute_capability::ComputeCapability;
 use crate::a::d_type_d::DTypeD;
-use crate::a::device_handle::DeviceHandle;
 use crate::d::event::Event;
 use crate::d::gpu_kernel_error::GpuKernelError;
 use crate::h::gpu_kernels::GpuKernels;
@@ -35,7 +35,7 @@ fn unregistered_source_maps_to_kernel_error() {
     });
     let register = Arc::new(
         KernelRegister::new(
-            DeviceHandle::Gpu(0),
+            Gpu(0),
             compiler.clone(),
             Arc::new(MockLoaderGpu {
                 cc: Some(ComputeCapability::new(7, 5)),

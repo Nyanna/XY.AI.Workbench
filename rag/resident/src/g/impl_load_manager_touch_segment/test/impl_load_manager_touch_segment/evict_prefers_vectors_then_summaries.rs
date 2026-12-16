@@ -1,7 +1,7 @@
+use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode::Ok;
 use crate::b::index_error::IndexError;
 use crate::e::load_manager::LoadManager;
 use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mock_index_load::MockIndexLoad;
-use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode;
 use crate::a::node_id::NodeId;
 use crate::g::impl_load_manager_tier::a::resident_load_strategy::ResidentLoadStrategy;
 use crate::g::impl_load_manager_tier::a::tier_load_strategy::TierLoadStrategy;
@@ -9,7 +9,7 @@ use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::
 
 #[test]
 fn evict_prefers_vectors_then_summaries() {
-    let (_, m) = manager_with(Mode::Ok);
+    let (_, m) = manager_with(Ok);
     m.load_summaries(&[NodeId(1), NodeId(2), NodeId(3)]).unwrap();
     m.mark_segment_loaded(7, 500);
     assert_eq!(m.evict(10), 500);

@@ -1,3 +1,5 @@
+use crate::h::impl_entry_store_verify::a::verify_error::VerifyError::Entry;
+use crate::h::impl_entry_store_verify::a::verify_error::VerifyError::Other;
 use crate::b::checksum_provider::ChecksumProvider;
 use crate::a::entry_id::EntryId;
 use crate::e::entry_store::EntryStore;
@@ -23,11 +25,11 @@ impl EntryStore {
         let mut stored = self
             .checksum
             .stored_checksums(file.path())
-            .map_err(VerifyError::Other)?;
+            .map_err(Other)?;
         stored.sort_by_key(|&(id, _)| id);
         let expected_len = self.header.vector_bytes();
         for (id, stored_checksum) in stored {
-            let fail = |cause: String| VerifyError::Entry {
+            let fail = |cause: String| Entry {
                 entry: id,
                 cause,
             };

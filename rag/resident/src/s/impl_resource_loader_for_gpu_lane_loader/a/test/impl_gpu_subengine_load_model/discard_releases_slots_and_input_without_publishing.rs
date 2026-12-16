@@ -1,10 +1,12 @@
+use crate::a::arena_kind::ArenaKind::Workspace;
+use crate::f::step_output::StepOutput::Device;
+use crate::g::chain_input::ChainInput::Data;
+use std::fs::remove_dir_all;
 use crate::a::abort_step::AbortStep;
 use crate::f::allocator::Allocator;
 use crate::g::allocator_set::AllocatorSet;
-use crate::a::arena_kind::ArenaKind;
 use crate::f::batch_runner::BatchRunner;
 use crate::e::bookkeeping::Bookkeeping;
-use crate::g::chain_input::ChainInput;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::e::cuda_backend::CudaBackend;
 use crate::a::device_class::DeviceClass;
@@ -39,7 +41,6 @@ use crate::b::slot_ref::SlotRef;
 use crate::a::stamp::Stamp;
 use crate::j::state_state::StateState;
 use crate::n::step_closer::StepCloser;
-use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::f::task::Task;
 use crate::b::task_context::TaskContext;
@@ -54,7 +55,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::index_rig_index_rig_fn::index_rigIndexRig;
 use crate::a::lock::lock;
 use std::clone::Clone;
-use std::fs;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
@@ -65,7 +65,7 @@ fn discard_releases_slots_and_input_without_publishing() {
     let (id, meta) = chunk_meta_for(6);
     let input = rig.device_rows(&basis_vector(384, 1));
     let (step, task) = rig.write_step(TaskId(5), &[(id, meta)],
-        ChainInput::Data(StepOutput::Device(input.clone())));
+        Data(Device(input.clone())));
     let context = step.step.context().clone();
     let (_backend, mut lane) = gpu_laneGpuLane();
     let mut batch = exec_batch(vec![step], None);
@@ -83,8 +83,8 @@ fn discard_releases_slots_and_input_without_publishing() {
     assert!(lock(&rig.runner.memory.gpu.inner.state).in_flight.is_empty());
     assert!(lock(&rig.runner.pending).is_empty());
     assert!(lock(&rig.plans.plans).is_empty());
-    let allocator = rig.workspace.allocators.allocator(ArenaKind::Workspace).unwrap();
+    let allocator = rig.workspace.allocators.allocator(Workspace).unwrap();
     assert!(!allocator.bookkeeping.is_live(&input.handle));
     assert!(rig.runner.closer.counters.snapshot().ops.is_empty());
-    let _ = fs::remove_dir_all(&rig.dir);
+    let _ = remove_dir_all(&rig.dir);
 }

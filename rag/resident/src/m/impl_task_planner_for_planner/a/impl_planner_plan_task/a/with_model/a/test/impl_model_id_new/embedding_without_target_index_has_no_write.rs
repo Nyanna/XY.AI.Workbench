@@ -1,4 +1,4 @@
-use crate::a::embedding_mode::EmbeddingMode;
+use crate::a::embedding_mode::EmbeddingMode::Query;
 use crate::b::idle_notification::IdleNotification;
 use crate::a::operation_kind::OperationKind;
 use crate::h::planned_operation::PlannedOperation;
@@ -10,7 +10,7 @@ use std::option::Option::None;
 
 #[test]
 fn embedding_without_target_index_has_no_write() {
-    let ops = run_embedding(&embedding(EmbeddingMode::Query, None), None);
+    let ops = run_embedding(&embedding(Query, None), None);
     assert!(! kinds(& ops).contains(& OperationKind::IndexWrite));
     assert_eq!(ops.len(), 4);
 }

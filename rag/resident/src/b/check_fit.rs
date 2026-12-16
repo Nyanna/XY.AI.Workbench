@@ -1,3 +1,4 @@
+use crate::a::budget_error::BudgetError::DoesNotFit;
 use crate::a::budget_error::BudgetError;
 use std::result::Result::Err;
 use std::result::Result::Ok;
@@ -8,6 +9,6 @@ pub(crate) fn check_fit(requested: u64, free: u64, headroom: u64) -> Result<(), 
     if requested <= usable {
         Ok(())
     } else {
-        Err(BudgetError::DoesNotFit { requested, usable })
+        Err(DoesNotFit { requested, usable })
     }
 }

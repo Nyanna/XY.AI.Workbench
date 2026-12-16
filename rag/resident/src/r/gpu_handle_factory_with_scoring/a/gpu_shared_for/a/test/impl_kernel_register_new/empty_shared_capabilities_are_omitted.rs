@@ -1,5 +1,5 @@
+use crate::a::device_handle::DeviceHandle::Cpu;
 use crate::c::capability_set::CapabilitySet;
-use crate::a::device_handle::DeviceHandle;
 use crate::a::queue_kind::QueueKind;
 use crate::h::queue_registrations::QueueRegistrations;
 use crate::g::registration::Registration;
@@ -14,7 +14,7 @@ use std::cmp::PartialEq;
 
 #[test]
 fn empty_shared_capabilities_are_omitted() {
-    let mut cfg = configSubengine("cpu0", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("cpu0", Cpu);
     cfg.shared_capabilities = CapabilitySet::new();
     let r = rigSubengine(cfg);
     assert!(r.core.capabilities() == vec![(QueueKind::Cpu, own_caps())]);

@@ -1,14 +1,14 @@
+use crate::a::encoder_error::EncoderError::Incompatible;
+use crate::a::pooling::Pooling::Mean;
 use crate::c::access_region::AccessRegion;
 use crate::e::completion_event::CompletionEvent;
 use crate::a::d_type_d::DTypeD;
 use crate::c::encoder::Encoder;
-use crate::a::encoder_error::EncoderError;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::oneshot::tests::hidden_encoder::HIDDENEncoder;
 use crate::e::lane::Lane;
 use crate::a::layout_error::LayoutError;
 use crate::b::layout_layout::LayoutLayout;
 use crate::a::normalization::Normalization;
-use crate::a::pooling::Pooling;
 use crate::a::projection::Projection;
 use crate::d::tensor_ref::TensorRef;
 use crate::b::tensor_ref_error::TensorRefError;
@@ -31,7 +31,7 @@ use std::vec::Vec;
 #[test]
 fn precheck_order_and_no_side_effects() {
     let (_d, model) = load_model();
-    let enc = Encoder::new(model, None, Pooling::Mean, Normalization::L2, DTypeD::F32)
+    let enc = Encoder::new(model, None, Mean, Normalization::L2, DTypeD::F32)
         .unwrap();
     let lane = laneEncoder();
     let good_in = batchEncoder(&[1; 4], &[1; 4], 2, 2);
@@ -46,7 +46,7 @@ fn precheck_order_and_no_side_effects() {
     for (i, o, what, exp, act) in cases {
         let (tx, rx) = oneshot();
         match enc.encode_async(&lane, &i, &o, 2, 2, vec![tx]) {
-            Err(EncoderError::Incompatible { what: w, expected, actual }) => {
+            Err(Incompatible { what: w, expected, actual }) => {
                 assert_eq!((w, expected.as_str(), actual.as_str()), (what, exp, act));
             }
             other => panic!("unexpected {:?}", other.map(| _ | ())),
@@ -56,7 +56,7 @@ fn precheck_order_and_no_side_effects() {
     let layout = LayoutLayout::new(vec![2, 2, 2], vec![32, 8, 4], DTypeD::U32).unwrap();
     let strided = TensorRef::new(regionEncoder(128), layout).unwrap();
     match enc.encode_async(&lane, &strided, &good_out, 2, 2, vec![]) {
-        Err(EncoderError::Incompatible { what, expected, actual }) => {
+        Err(Incompatible { what, expected, actual }) => {
             assert_eq!(what, "input");
             assert_eq!(expected, "contiguous");
             assert!(actual.contains("[32, 8, 4]"));

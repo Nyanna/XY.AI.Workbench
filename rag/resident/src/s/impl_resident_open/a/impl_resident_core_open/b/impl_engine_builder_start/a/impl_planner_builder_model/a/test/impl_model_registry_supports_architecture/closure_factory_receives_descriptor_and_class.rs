@@ -1,3 +1,4 @@
+use std::sync::Mutex;
 use crate::c::encoder::Encoder;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::fixture_model::FixtureModel;
 use crate::d::loaded_encoder::LoadedEncoder;
@@ -19,7 +20,7 @@ use std::vec::Vec;
 #[test]
 fn closure_factory_receives_descriptor_and_class() {
     let fx = fixtureModel();
-    let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let seen = Arc::new(Mutex::new(Vec::new()));
     let source = fx.desc.clone();
     let log = Arc::clone(&seen);
     let closure = move |d: &ModelDescriptor, c: DeviceClass| -> Result<Encoder, String> {

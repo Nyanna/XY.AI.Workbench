@@ -1,4 +1,4 @@
-use crate::g::impl_load_manager_plan::a::access::Access;
+use crate::g::impl_load_manager_plan::a::access::Access::Regular;
 use crate::c::entry_set::EntrySet;
 use crate::d::load_plan::LoadPlan;
 use crate::a::load_policy::LoadPolicy;
@@ -12,6 +12,6 @@ use std::iter::Iterator;
 #[test]
 fn regular_never_direct_maps() {
     let p = LoadPolicy::default();
-    let plans = plan_loads(&setLoadStrategy(&[1]), Access::Regular, &geo(), &p);
+    let plans = plan_loads(&setLoadStrategy(&[1]), Regular, &geo(), &p);
     assert!(plans.iter().all(| p | ! matches!(p, LoadPlan::DirectMap { .. })));
 }

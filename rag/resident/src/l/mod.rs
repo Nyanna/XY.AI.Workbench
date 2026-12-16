@@ -12,7 +12,6 @@ pub(crate) mod impl_cpu_context_tokenizer;
 pub(crate) mod impl_device_transfer_gather;
 pub(crate) mod impl_drop_for_reserve_guard;
 pub(crate) mod impl_eviction_run;
-pub(crate) mod impl_fx_eviction_add;
 pub(crate) mod impl_gpu_backend_gpu_mapped_read;
 pub(crate) mod impl_gpu_services_for_index_services;
 pub(crate) mod impl_index_build_abort;

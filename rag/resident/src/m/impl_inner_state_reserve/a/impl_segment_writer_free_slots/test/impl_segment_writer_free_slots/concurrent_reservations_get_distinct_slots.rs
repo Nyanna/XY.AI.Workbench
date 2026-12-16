@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::a::centroid_id::CentroidId;
 use crate::b::entry_ref::EntryRef;
 use crate::d::event::Event;
@@ -25,7 +26,7 @@ fn concurrent_reservations_get_distinct_slots() {
         let w = Arc::clone(&w);
         handles
             .push(
-                std::thread::spawn(move || {
+                spawn(move || {
                     (0..8u64)
                         .map(|i| {
                             let res = w.reserve(erefSegment(t * 100 + i), 1, None).unwrap();

@@ -1,3 +1,7 @@
+use crate::c::row_lookup::RowLookup::Failed;
+use crate::c::row_lookup::RowLookup::Found;
+use crate::c::row_lookup::RowLookup::Unavailable;
+use crate::c::row_lookup::RowLookup::Unknown;
 use crate::a::batch_rows_index::BATCH_ROWSIndex;
 use crate::a::backing::Backing;
 use crate::b::decoded_batch::DecodedBatch;
@@ -25,11 +29,11 @@ impl LazyIndexFile {
                     path = % self.path.display(), cause = % err,
                     "read on unavailable index"
                 );
-                return RowLookup::Unavailable;
+                return Unavailable;
             }
         };
         let Some(pos) = Self::find(loaded, id) else {
-            return RowLookup::Unknown;
+            return Unknown;
         };
         let row = loaded.entries[pos].row;
         let batch_no = (row / BATCH_ROWSIndex as u64) as usize;
@@ -42,13 +46,13 @@ impl LazyIndexFile {
                     .decode_rows(loaded.backing.bytes(), &loaded.info, start, end)
             });
         match result {
-            Ok(batch) => RowLookup::Found(batch, (row - start) as usize),
+            Ok(batch) => Found(batch, (row - start) as usize),
             Err(cause) => {
                 error!(
                     path = % self.path.display(), batch = batch_no, cause = % cause,
                     "batch decoding failed"
                 );
-                RowLookup::Failed
+                Failed
             }
         }
     }

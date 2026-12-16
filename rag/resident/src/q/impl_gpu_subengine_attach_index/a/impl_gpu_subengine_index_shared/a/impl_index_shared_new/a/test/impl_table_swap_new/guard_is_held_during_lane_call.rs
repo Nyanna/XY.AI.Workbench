@@ -1,7 +1,7 @@
+use crate::a::launch_mode::LaunchMode::Direct;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::guard_probe::GuardProbe;
 use crate::d::launch_error::LaunchError;
 use crate::c::launch_key::LaunchKey;
-use crate::a::launch_mode::LaunchMode;
 use crate::j::impl_launcher_launch::a::launch_report::LaunchReport;
 use crate::h::launcher::Launcher;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::setup::Setup;
@@ -24,7 +24,7 @@ fn guard_is_held_during_lane_call() {
         swap: Arc::clone(&s.swap),
         seen_min: Mutex::new(Vec::new()),
     };
-    s.launcher.launch(LaunchMode::Direct, &key_of("op"), &probe, &()).unwrap();
+    s.launcher.launch(Direct, &key_of("op"), &probe, &()).unwrap();
     publish(&s.swap);
     assert_eq!(lock(& probe.seen_min) [0], first);
 }

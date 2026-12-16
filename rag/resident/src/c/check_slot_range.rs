@@ -1,3 +1,4 @@
+use crate::b::source_error_query::SourceErrorQuery::SlotRange;
 use crate::b::doc_source::DocSource;
 use crate::a::segment_id::SegmentId;
 use crate::b::source_error_query::SourceErrorQuery;
@@ -16,7 +17,7 @@ pub(crate) fn check_slot_range(
     if range.start <= range.end && range.end <= slot_count {
         Ok(())
     } else {
-        Err(SourceErrorQuery::SlotRange {
+        Err(SlotRange {
             segment,
             start: range.start,
             end: range.end,

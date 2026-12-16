@@ -1,3 +1,6 @@
+use crate::a::pool_norm_error::PoolNormError::UnsupportedPooling;
+use crate::a::pool_norm_error::PoolNormError::ZeroDimension;
+use crate::a::pooling::Pooling::Cls;
 use crate::a::normalization::Normalization;
 use crate::b::pool_norm::PoolNorm;
 use crate::a::pool_norm_error::PoolNormError;
@@ -13,11 +16,11 @@ impl PoolNorm {
         normalization: Normalization,
         dim: usize,
     ) -> Result<Self, PoolNormError> {
-        if pooling == Pooling::Cls {
-            return Err(PoolNormError::UnsupportedPooling(format!("{pooling:?}")));
+        if pooling == Cls {
+            return Err(UnsupportedPooling(format!("{pooling:?}")));
         }
         if dim == 0 {
-            return Err(PoolNormError::ZeroDimension);
+            return Err(ZeroDimension);
         }
         Ok(Self {
             pooling,

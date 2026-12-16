@@ -1,3 +1,5 @@
+use crate::a::launch::Launch::Finished;
+use std::mem::take;
 use crate::f::batch_runner::BatchRunner;
 use crate::l::engine_step::EngineStep;
 use crate::b::event_error::EventError;
@@ -25,10 +27,10 @@ impl BatchRunner<ResidentStep> for IndexWriteRunner {
     }
 
     fn run(&self, _lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
-        let steps = std::mem::take(&mut batch.tasks);
+        let steps = take(&mut batch.tasks);
         self.closer.run_each(steps, |step| {
             index_write_step(&self.store, &self.plans, self.dimension, step)
         });
-        Launch::Finished
+        Finished
     }
 }

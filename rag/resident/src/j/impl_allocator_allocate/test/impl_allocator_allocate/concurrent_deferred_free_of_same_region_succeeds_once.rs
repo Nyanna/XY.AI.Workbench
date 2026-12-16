@@ -1,3 +1,5 @@
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::spawn;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::e::bookkeeping::Bookkeeping;
@@ -11,7 +13,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 #[test]
@@ -24,11 +25,11 @@ fn concurrent_deferred_free_of_same_region_succeeds_once() {
         .map(|_| {
             let a = Arc::clone(&a);
             let ok = Arc::clone(&ok);
-            std::thread::spawn(move || {
+            spawn(move || {
                 let (ev, _ctl) = Event::mock();
                 match a.free_deferred(&r, ev) {
                     Ok(()) => {
-                        ok.fetch_add(1, Ordering::SeqCst);
+                        ok.fetch_add(1, SeqCst);
                     }
                     Err(e) => assert_eq!(e, AllocatorError::StaleRegion),
                 }
@@ -38,6 +39,6 @@ fn concurrent_deferred_free_of_same_region_succeeds_once() {
     for h in handles {
         h.join().unwrap();
     }
-    assert_eq!(ok.load(Ordering::SeqCst), 1);
+    assert_eq!(ok.load(SeqCst), 1);
     assert_eq!(a.pending_count(), 1);
 }

@@ -1,7 +1,7 @@
-use crate::a::device_handle::DeviceHandle;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::Query;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
-use crate::a::lane_kind::LaneKind;
 use crate::g::lane_pool::LanePool;
 use std::time::Duration;
 use std::time::Instant;
@@ -9,7 +9,7 @@ use std::time::Instant;
 #[test]
 fn the_most_recently_used_lane_is_taken_first() {
     let pool = LanePool::new(
-        LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
+        LaneConfig::preset(Query, Cpu),
         Duration::from_secs(60),
     );
     let mut a = pool.take();

@@ -1,5 +1,5 @@
+use crate::a::evict_reason::EvictReason::Pressure;
 use crate::a::evict_key::EvictKey;
-use crate::a::evict_reason::EvictReason;
 use crate::i::eviction::Eviction;
 use crate::f::eviction_outcome::EvictionOutcome;
 use crate::a::eviction_policy::EvictionPolicy;
@@ -31,6 +31,6 @@ impl Eviction {
             }
             keys
         };
-        self.run(tier, keys, EvictReason::Pressure)
+        self.run(tier, keys, Pressure)
     }
 }

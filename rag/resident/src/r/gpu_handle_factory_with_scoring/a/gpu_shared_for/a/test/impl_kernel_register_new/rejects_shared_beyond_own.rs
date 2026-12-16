@@ -1,5 +1,5 @@
+use crate::a::device_handle::DeviceHandle::Cpu;
 use crate::c::capability_set::CapabilitySet;
-use crate::a::device_handle::DeviceHandle;
 use crate::d::subengine_config::SubengineConfig;
 use crate::b::subengine_error::SubengineError;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::config_subengine::configSubengine;
@@ -10,7 +10,7 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel
 
 #[test]
 fn rejects_shared_beyond_own() {
-    let mut cfg = configSubengine("x", DeviceHandle::Cpu);
+    let mut cfg = configSubengine("x", Cpu);
     cfg.own_capabilities = shared_caps();
     cfg.shared_capabilities = own_caps();
     assert!(invalid_text(config_error(cfg)).contains("shared"));

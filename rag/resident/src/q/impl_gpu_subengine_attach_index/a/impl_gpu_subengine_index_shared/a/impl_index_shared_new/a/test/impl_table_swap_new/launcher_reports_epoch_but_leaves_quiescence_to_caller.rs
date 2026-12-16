@@ -1,6 +1,6 @@
+use crate::a::launch_mode::LaunchMode::Direct;
 use crate::d::launch_error::LaunchError;
 use crate::c::launch_key::LaunchKey;
-use crate::a::launch_mode::LaunchMode;
 use crate::j::impl_launcher_launch::a::launch_report::LaunchReport;
 use crate::h::launcher::Launcher;
 use crate::a::reader_id::ReaderId;
@@ -20,7 +20,7 @@ fn launcher_reports_epoch_but_leaves_quiescence_to_caller() {
     let epoch = publish(&s.swap);
     assert_eq!(s.swap.reader_epoch(s.reader), Ok(0));
     let lane = RecordingLane::default();
-    s.launcher.launch(LaunchMode::Direct, &key_of("op"), &lane, &vec![]).unwrap();
+    s.launcher.launch(Direct, &key_of("op"), &lane, &vec![]).unwrap();
     assert_eq!(s.swap.reader_epoch(s.reader), Ok(epoch));
     s.swap.set_quiescent(s.reader, true).unwrap();
     assert_eq!(s.swap.retired_count(), 0);

@@ -1,21 +1,24 @@
+use crate::a::index_op_error::IndexOpError::ArenaExhausted;
+use crate::a::index_op_error::IndexOpError::Transfer;
+use crate::d::segment_arena_error::SegmentArenaError::Exhausted;
+use crate::e::gpu_manager_error::GpuManagerError::Arena;
 use crate::e::gpu_manager_error::GpuManagerError;
 use crate::a::index_op_error::IndexOpError;
-use crate::d::segment_arena_error::SegmentArenaError;
 use std::convert::From;
 use std::string::ToString;
 
 impl From<GpuManagerError> for IndexOpError {
     fn from(e: GpuManagerError) -> Self {
         match e {
-            GpuManagerError::Arena(
-                SegmentArenaError::Exhausted { requested, available },
+            Arena(
+                Exhausted { requested, available },
             ) => {
-                IndexOpError::ArenaExhausted {
+                ArenaExhausted {
                     requested,
                     available,
                 }
             }
-            other => IndexOpError::Transfer(other.to_string()),
+            other => Transfer(other.to_string()),
         }
     }
 }

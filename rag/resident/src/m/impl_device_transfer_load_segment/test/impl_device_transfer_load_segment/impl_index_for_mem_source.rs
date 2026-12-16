@@ -1,3 +1,6 @@
+use crate::a::access_method::AccessMethod::Range;
+use crate::b::index_error::IndexError::Backend;
+use crate::b::index_error::IndexError::Unsupported;
 use crate::a::access_method::AccessMethod;
 use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
@@ -26,7 +29,7 @@ use std::vec::Vec;
 
 impl Index for MemSource {
     fn access_methods(&self) -> &[AccessMethod] {
-        if self.ranged { &[AccessMethod::Range] } else { &[] }
+        if self.ranged { &[Range] } else { &[] }
     }
 
     fn byte_ranges(
@@ -35,7 +38,7 @@ impl Index for MemSource {
         last: EntryId,
     ) -> Result<Vec<IndexByteRange>, IndexError> {
         if !self.ranged {
-            return Err(IndexError::Unsupported(AccessMethod::Range));
+            return Err(Unsupported(Range));
         }
         let (a, b) = (first.0 as usize, last.0 as usize);
         let end = self.starts[b] + self.vectors[b].as_ref().map_or(0, Vec::len);
@@ -48,7 +51,7 @@ impl Index for MemSource {
     }
 
     fn delete(&self, _: EntryId) -> Result<Option<Stamp>, IndexError> {
-        Err(IndexError::Backend("read only".into()))
+        Err(Backend("read only".into()))
     }
 
     fn dtype(&self) -> DTypeD {
@@ -82,6 +85,6 @@ impl Index for MemSource {
     }
 
     fn write(&self, _: EntryId, _: PayloadRef<'_>) -> Result<Stamp, IndexError> {
-        Err(IndexError::Backend("read only".into()))
+        Err(Backend("read only".into()))
     }
 }

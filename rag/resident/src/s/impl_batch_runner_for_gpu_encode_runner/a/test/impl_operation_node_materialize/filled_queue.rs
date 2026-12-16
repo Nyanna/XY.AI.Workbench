@@ -7,7 +7,7 @@ use std::vec::Vec;
 pub(crate) fn filled_queue() -> (
     Queue<u32, u32, (), ()>,
     Vec<
-        crate::c::ticket::Ticket<
+        Ticket<
             u32,
             u32,
             (),

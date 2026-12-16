@@ -1,3 +1,4 @@
+use crate::a::lane_set_error::LaneSetError::InvalidLimit;
 use crate::a::batch_limit::BatchLimit;
 use crate::b::batch_meta::BatchMeta;
 use crate::b::batch_payload::BatchPayload;
@@ -26,7 +27,7 @@ impl<M, P> CpuLaneResource<M, P> {
         runner: Arc<dyn BatchRunner<P>>,
     ) -> Result<Arc<Self>, LaneSetError> {
         if !cfg.limit.is_valid() {
-            return Err(LaneSetError::InvalidLimit);
+            return Err(InvalidLimit);
         }
         Ok(
             Arc::new(Self {

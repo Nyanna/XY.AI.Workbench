@@ -1,6 +1,6 @@
+use crate::a::dispersion::Dispersion::CoefficientOfVariation;
+use crate::a::estimator::Estimator::Median;
 use crate::c::calibration_config::CalibrationConfig;
-use crate::a::dispersion::Dispersion;
-use crate::a::estimator::Estimator;
 use crate::a::name::Name;
 use crate::c::batch_size_capability::batch_sizeCapability;
 use crate::c::thread_count::thread_count;
@@ -18,8 +18,8 @@ impl Default for CalibrationConfig {
             stability_threshold: 0.05,
             chunk_budget: Duration::from_millis(5),
             backoff: Duration::from_millis(5),
-            dispersion: Dispersion::CoefficientOfVariation,
-            estimator: Estimator::Median,
+            dispersion: CoefficientOfVariation,
+            estimator: Median,
             max_attempts: 40,
             max_duration: Some(Duration::from_secs(30)),
             total_budget: Some(Duration::from_secs(600)),

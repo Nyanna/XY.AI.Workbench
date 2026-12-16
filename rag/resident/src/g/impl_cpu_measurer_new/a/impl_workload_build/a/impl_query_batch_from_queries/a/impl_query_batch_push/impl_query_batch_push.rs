@@ -1,3 +1,4 @@
+use crate::a::shape_error::ShapeError::DimMismatch;
 use crate::a::query::Query;
 use crate::b::query_batch::QueryBatch;
 use crate::a::shape_error::ShapeError;
@@ -8,7 +9,7 @@ use std::result::Result;
 impl QueryBatch {
     pub(crate) fn push(&mut self, q: Query) -> Result<(), ShapeError> {
         if q.dim() != self.dim {
-            return Err(ShapeError::DimMismatch {
+            return Err(DimMismatch {
                 expected: self.dim,
                 got: q.dim(),
             });

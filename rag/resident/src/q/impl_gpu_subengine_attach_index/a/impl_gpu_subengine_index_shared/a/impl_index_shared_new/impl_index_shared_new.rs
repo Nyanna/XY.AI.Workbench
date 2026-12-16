@@ -1,9 +1,11 @@
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::b::allocator_error::AllocatorError::AllocationFailed;
+use crate::e::gpu_manager_error::GpuManagerError::Arena;
+use crate::f::gpu_error::GpuError::IndexMemory;
+use crate::f::gpu_error::GpuError::Memory;
 use crate::f::allocator::Allocator;
-use crate::b::allocator_error::AllocatorError;
 use crate::g::allocator_set::AllocatorSet;
-use crate::a::arena_kind::ArenaKind;
 use crate::f::gpu_error::GpuError;
-use crate::e::gpu_manager_error::GpuManagerError;
 use crate::h::index_shared::IndexShared;
 use crate::a::root_slot::RootSlot;
 use crate::g::segment_arena::SegmentArena;
@@ -25,10 +27,10 @@ impl IndexShared {
         root: Arc<dyn RootSlot>,
     ) -> Result<IndexShared, GpuError> {
         let allocator = allocators
-            .shared(ArenaKind::IndexSegments)
-            .ok_or(GpuError::Memory(AllocatorError::AllocationFailed))?;
+            .shared(IndexSegments)
+            .ok_or(Memory(AllocationFailed))?;
         let arena = SegmentArena::new(Arc::clone(&allocator), SegmentArenaConfig::default())
-            .map_err(|e| GpuError::IndexMemory(GpuManagerError::Arena(e)))?;
+            .map_err(|e| IndexMemory(Arena(e)))?;
         let swap = Arc::new(TableSwap::new(allocator, sink, root));
         Ok(IndexShared {
             arena,

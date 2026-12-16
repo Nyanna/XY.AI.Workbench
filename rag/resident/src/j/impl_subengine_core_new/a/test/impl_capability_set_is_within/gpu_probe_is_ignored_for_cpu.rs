@@ -1,9 +1,9 @@
+use crate::a::device_handle::DeviceHandle::Cpu;
 use crate::d::capability_config::CapabilityConfig;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::compute_capability::ComputeCapability;
 use crate::a::detect_error::DetectError;
 use crate::d::detected_capabilities::DetectedCapabilities;
-use crate::a::device_handle::DeviceHandle;
 use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::fake_probe::FakeProbe;
 use crate::a::name::Name;
 use crate::f::detect_capabilities::detect_capabilities::detect_capabilities;
@@ -20,7 +20,7 @@ use std::option::Option::Some;
 fn gpu_probe_is_ignored_for_cpu() {
     let probe = FakeProbe { cc: None, name: None };
     let det = detect_capabilities(
-            DeviceHandle::Cpu,
+            Cpu,
             Some(&probe),
             &CapabilityConfig::default(),
         )

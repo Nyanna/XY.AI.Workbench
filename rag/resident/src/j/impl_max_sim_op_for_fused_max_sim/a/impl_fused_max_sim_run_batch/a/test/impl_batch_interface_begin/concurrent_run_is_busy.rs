@@ -1,8 +1,9 @@
+use crate::b::batch_mode::BatchMode::Normal;
+use std::thread::spawn;
 use crate::b::batch_error_kernel::BatchErrorKernel;
 use crate::a::batch_id::BatchId;
 use crate::c::batch_inputs::BatchInputs;
 use crate::g::batch_interface::BatchInterface;
-use crate::b::batch_mode::BatchMode;
 use crate::e::batch_spec::BatchSpec;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
@@ -29,13 +30,13 @@ fn concurrent_run_is_busy() {
         release: (Mutex::new(false), Condvar::new()),
     });
     let bi = Arc::new(BatchInterface::new(Arc::clone(&gate)));
-    let id = bi.begin(specKernel(2), BatchMode::Normal).unwrap();
-    let other = bi.begin(specKernel(2), BatchMode::Normal).unwrap();
+    let id = bi.begin(specKernel(2), Normal).unwrap();
+    let other = bi.begin(specKernel(2), Normal).unwrap();
     bi.assign_ranges(id, &[regionKernel(0, 8)]).unwrap();
 
     let worker = {
         let bi = Arc::clone(&bi);
-        std::thread::spawn(move || bi.run(id, &inputsKernel()))
+        spawn(move || bi.run(id, &inputsKernel()))
     };
     {
         let mut entered = gate.entered.0.lock().unwrap();

@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::barrier_runner::BarrierRunner;
 use crate::c::claim_queue::ClaimQueue;
 use crate::h::cpu_lane_resource::CpuLaneResource;
@@ -21,7 +22,6 @@ use std::sync::Condvar;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
-use std::thread;
 use std::time::Duration;
 use std::vec::Vec;
 
@@ -47,7 +47,7 @@ fn cpu_workers_run_batches_of_one_resource_concurrently() {
             let claim = fx.own.take().unwrap();
             let lease = fx.lease();
             let res = Arc::clone(&fx.res);
-            thread::spawn(move || res.execute(claim, lease))
+            spawn(move || res.execute(claim, lease))
         })
         .collect();
     for worker in workers {

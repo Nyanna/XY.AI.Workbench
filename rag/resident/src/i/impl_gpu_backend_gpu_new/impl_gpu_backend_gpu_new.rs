@@ -1,3 +1,21 @@
+use crate::a::arena_kind::ArenaKind::MappedHost;
+use crate::a::arena_kind::ArenaKind::Staging;
+use crate::a::lane_kind::LaneKind::CopyH2D;
+use crate::b::backend_error_memory::BackendErrorMemory::AllocationFailed;
+use cudarc::driver::result::device::get_default_mem_pool;
+use cudarc::driver::result::free_async;
+use cudarc::driver::result::free_host;
+use cudarc::driver::result::malloc_async;
+use cudarc::driver::result::malloc_host;
+use cudarc::driver::result::mem_pool::set_attribute;
+use cudarc::driver::result::memset_d8_async;
+use cudarc::driver::sys::CU_MEMHOSTALLOC_DEVICEMAP;
+use cudarc::driver::sys::CUdeviceptr;
+use cudarc::driver::sys::CUstream;
+use cudarc::driver::sys::cuMemHostGetDevicePointer_v2;
+use std::array::from_fn;
+use std::ptr::null_mut;
+use std::ptr::write_bytes;
 use crate::g::allocator_set::AllocatorSet;
 use crate::b::allocator_set_error::AllocatorSetError;
 use crate::b::arena::Arena;
@@ -17,7 +35,6 @@ use crate::a::driver_query_gpu::DriverQueryGpu;
 use crate::h::gpu_backend_gpu::GpuBackendGpu;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
-use crate::a::lane_kind::LaneKind;
 use crate::c::slots::SLOTS;
 use crate::a::stream_owner_gpu::StreamOwnerGpu;
 use crate::e::fit_check::fit_check;
@@ -27,10 +44,8 @@ use crate::c::slot_of::slot_of;
 use crate::a::text_gpu::textGpu;
 use crate::c::unavailable_gpu::unavailableGpu;
 use cudarc::driver::CudaContext;
-use cudarc::driver::result as drv;
 use cudarc::driver::result;
 use cudarc::driver::sys::CUmemPool_attribute_enum as CUmemPool_attribute;
-use cudarc::driver::sys;
 use libc::c_void;
 use log::info;
 use std::boxed::Box;
@@ -44,7 +59,6 @@ use std::option::Option::Some;
 use std::option::Option;
 use std::panic::AssertUnwindSafe;
 use std::panic::catch_unwind;
-use std::ptr;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
@@ -72,7 +86,7 @@ impl GpuBackendGpu {
         let budget = Budget::from_query(&query, 0)?;
         fit_check(&caps, budget.free, headroom)?;
         let arenas = Arc::new(ArenaSet::new(caps));
-        arenas.set_capacity(ArenaKind::Staging, 0);
+        arenas.set_capacity(Staging, 0);
         let mut created = Vec::with_capacity(SLOTS);
         for kind in ArenaKind::ALL {
             created.push(arenas.ensure(kind, &budget)?);
@@ -83,15 +97,15 @@ impl GpuBackendGpu {
             .map(|a| (*a, DeviceKind::Gpu))
             .collect();
         let allocators = AllocatorSet::new(bookkeeping, &specs)
-            .map_err(|_| BackendErrorMemory::AllocationFailed)?;
+            .map_err(|_| AllocationFailed)?;
         let owner = StreamOwnerGpu::create(&ctx).map_err(unavailableGpu)?;
         let built = setup_blocks(&ctx, &owner, &created).map_err(unavailableGpu)?;
-        let mut by_slot: [Option<Block>; SLOTS] = std::array::from_fn(|_| None);
+        let mut by_slot: [Option<Block>; SLOTS] = from_fn(|_| None);
         for (slot, block) in built {
             by_slot[slot] = Some(block);
         }
         let lane = Lane::new(
-            LaneConfig::preset(LaneKind::CopyH2D, device),
+            LaneConfig::preset(CopyH2D, device),
             Some(
                 Box::new(CopyStreamBackend {
                     owner: Arc::clone(&owner),
@@ -104,9 +118,9 @@ impl GpuBackendGpu {
             mib(created[slot_of(ArenaKind::Weights)].capacity),
             mib(created[slot_of(ArenaKind::IndexSegments)].capacity),
             mib(created[slot_of(ArenaKind::Workspace)].capacity),
-            mib(created[slot_of(ArenaKind::Staging)].capacity),
+            mib(created[slot_of(Staging)].capacity),
             mib(created[slot_of(ArenaKind::ParameterBlock)].capacity),
-            mib(created[slot_of(ArenaKind::MappedHost)].capacity),
+            mib(created[slot_of(MappedHost)].capacity),
         );
         Ok(GpuBackendGpu {
             device,
@@ -126,17 +140,17 @@ impl GpuBackendGpu {
     }
 }
 
-pub(crate) fn alloc_device(stream: sys::CUstream, capacity: u64) -> Result<Block, String> {
+pub(crate) fn alloc_device(stream: CUstream, capacity: u64) -> Result<Block, String> {
     let len = usize::try_from(capacity)
         .map_err(|_| "arena exceeds address space".to_string())?;
-    let dev = unsafe { drv::malloc_async(stream, len) }.map_err(textGpu)?;
-    if let Err(e) = unsafe { drv::memset_d8_async(dev, 0, len, stream) } {
-        let _ = unsafe { drv::free_async(dev, stream) };
+    let dev = unsafe { malloc_async(stream, len) }.map_err(textGpu)?;
+    if let Err(e) = unsafe { memset_d8_async(dev, 0, len, stream) } {
+        let _ = unsafe { free_async(dev, stream) };
         return Err(textGpu(e));
     }
     Ok(Block {
         dev,
-        host: ptr::null_mut(),
+        host: null_mut(),
         len: capacity,
     })
 }
@@ -144,22 +158,22 @@ pub(crate) fn alloc_device(stream: sys::CUstream, capacity: u64) -> Result<Block
 pub(crate) fn alloc_mapped(capacity: u64) -> Result<Block, String> {
     let len = usize::try_from(capacity)
         .map_err(|_| "arena exceeds address space".to_string())?;
-    let raw = unsafe { drv::malloc_host(len, sys::CU_MEMHOSTALLOC_DEVICEMAP) }
+    let raw = unsafe { malloc_host(len, CU_MEMHOSTALLOC_DEVICEMAP) }
         .map_err(textGpu)?;
-    let mut dev: sys::CUdeviceptr = 0;
-    if let Err(e) = unsafe { sys::cuMemHostGetDevicePointer_v2(&mut dev, raw, 0) }
+    let mut dev: CUdeviceptr = 0;
+    if let Err(e) = unsafe { cuMemHostGetDevicePointer_v2(&mut dev, raw, 0) }
         .result()
     {
-        let _ = unsafe { drv::free_host(raw) };
+        let _ = unsafe { free_host(raw) };
         return Err(textGpu(e));
     }
     let host = raw.cast::<u8>();
-    unsafe { ptr::write_bytes(host, 0, len) };
+    unsafe { write_bytes(host, 0, len) };
     Ok(Block { dev, host, len: capacity })
 }
 
 pub(crate) fn fill_blocks(
-    stream: sys::CUstream,
+    stream: CUstream,
     arenas: &[Arena],
     made: &mut Vec<(usize, Block)>,
 ) -> Result<(), String> {
@@ -169,7 +183,7 @@ pub(crate) fn fill_blocks(
         }
         let block = if arena.kind.is_device() {
             alloc_device(stream, arena.capacity)?
-        } else if arena.kind == ArenaKind::MappedHost {
+        } else if arena.kind == MappedHost {
             alloc_mapped(arena.capacity)?
         } else {
             continue;
@@ -180,13 +194,13 @@ pub(crate) fn fill_blocks(
 }
 
 pub(crate) fn finish_setup(ctx: &Arc<CudaContext>, owner: &StreamOwnerGpu) -> Result<(), String> {
-    let pool = unsafe { drv::device::get_default_mem_pool(ctx.cu_device()) }
+    let pool = unsafe { get_default_mem_pool(ctx.cu_device()) }
         .map_err(textGpu)?;
     let mut threshold = u64::MAX;
     unsafe {
-        drv::mem_pool::set_attribute(
+        set_attribute(
             pool,
-            sys::CUmemPool_attribute::CU_MEMPOOL_ATTR_RELEASE_THRESHOLD,
+            CUmemPool_attribute::CU_MEMPOOL_ATTR_RELEASE_THRESHOLD,
             (&mut threshold as *mut u64).cast::<c_void>(),
         )
     }

@@ -1,6 +1,6 @@
+use crate::a::memory_class::MemoryClass::Ram;
 use crate::g::impl_resource_registry_is_loaded::tests::counting_loader::CountingLoader;
 use crate::e::init_request::InitRequest;
-use crate::a::memory_class::MemoryClass;
 use crate::g::impl_resource_registry_is_loaded::tests::ram_ttl::RAM_TTL;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::g::impl_resource_registry_is_loaded::tests::load::load;
@@ -12,7 +12,7 @@ use std::time::Instant;
 
 #[test]
 fn request_init_refreshes_last_used() {
-    let registry = registry_with("m", MemoryClass::Ram, CountingLoader::ok());
+    let registry = registry_with("m", Ram, CountingLoader::ok());
     let t0 = Instant::now();
     load(&registry, "m", t0);
     let t1 = t0 + Duration::from_secs(8);

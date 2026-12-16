@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::b::manager_error::ManagerError;
 
-impl std::error::Error for ManagerError {}
+impl Error for ManagerError {}

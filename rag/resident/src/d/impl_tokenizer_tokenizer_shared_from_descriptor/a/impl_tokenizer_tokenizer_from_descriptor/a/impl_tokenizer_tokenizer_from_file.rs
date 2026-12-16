@@ -1,3 +1,8 @@
+use crate::a::tokenizer_error::TokenizerError::InvalidConfig;
+use crate::a::tokenizer_error::TokenizerError::Load;
+use tokenizers::Tokenizer;
+use tokenizers::TruncationDirection::Right;
+use tokenizers::TruncationStrategy::LongestFirst;
 use crate::a::tokenizer_error::TokenizerError;
 use crate::a::tokenizer_tokenizer::TokenizerTokenizer;
 use std::ops::Fn;
@@ -10,30 +15,28 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use tokenizers::PaddingParams;
-use tokenizers::TruncationDirection;
 use tokenizers::TruncationParams;
-use tokenizers::TruncationStrategy;
 
 impl TokenizerTokenizer {
     pub(crate) fn from_file(path: &Path, max_len: usize) -> Result<TokenizerTokenizer, TokenizerError> {
         if max_len == 0 {
-            return Err(TokenizerError::InvalidConfig {
+            return Err(InvalidConfig {
                 reason: "max_len must be greater than zero".to_string(),
             });
         }
-        let load_err = |reason: String| TokenizerError::Load {
+        let load_err = |reason: String| Load {
             path: path.to_path_buf(),
             reason,
         };
-        let mut inner = tokenizers::Tokenizer::from_file(path)
+        let mut inner = Tokenizer::from_file(path)
             .map_err(|e| load_err(e.to_string()))?;
         inner
             .with_truncation(
                 Some(TruncationParams {
                     max_length: max_len,
-                    strategy: TruncationStrategy::LongestFirst,
+                    strategy: LongestFirst,
                     stride: 0,
-                    direction: TruncationDirection::Right,
+                    direction: Right,
                 }),
             )
             .map_err(|e| load_err(e.to_string()))?;

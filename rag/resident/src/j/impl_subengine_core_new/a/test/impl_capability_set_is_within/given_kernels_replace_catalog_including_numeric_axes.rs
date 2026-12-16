@@ -1,8 +1,8 @@
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::d::capability_config::CapabilityConfig;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::detect_error::DetectError;
 use crate::d::detected_capabilities::DetectedCapabilities;
-use crate::a::device_handle::DeviceHandle;
 use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::fake_probe::FakeProbe;
 use crate::a::name::Name;
 use crate::c::batch_size_capability::batch_sizeCapability;
@@ -25,20 +25,20 @@ use std::option::Option::Some;
 fn given_kernels_replace_catalog_including_numeric_axes() {
     let probe = reference_probe();
     let kernels = CapabilitySet::new()
-        .with(crate::c::scoring_fn::scoring(), crate::c::fp32_fn::fp32())
-        .with(crate::c::batch_size_capability::batch_sizeCapability(), Name::from_number(8))
-        .with(crate::c::tile_size::tile_size(), Name::from_number(64));
+        .with(scoring(), fp32())
+        .with(batch_sizeCapability(), Name::from_number(8))
+        .with(tile_size(), Name::from_number(64));
     let cfg = CapabilityConfig {
         kernels: Some(kernels),
         ..Default::default()
     };
-    let det = detect_capabilities(DeviceHandle::Gpu(0), Some(&probe), &cfg).unwrap();
+    let det = detect_capabilities(Gpu(0), Some(&probe), &cfg).unwrap();
     let c = &det.capabilities;
-    assert_eq!(nums(c, & crate::c::batch_size_capability::batch_sizeCapability()), vec![8]);
-    assert_eq!(nums(c, & crate::c::tile_size::tile_size()), vec![64]);
-    assert!(has(c, crate::c::scoring_fn::scoring(), crate::c::fp32_fn::fp32()));
-    assert!(! has(c, crate::c::scoring_fn::scoring(), crate::c::fp16::fp16()));
-    assert!(! has(c, crate::c::scoring_fn::scoring(), crate::c::int8_dp4a::int8_dp4a()));
+    assert_eq!(nums(c, & batch_sizeCapability()), vec![8]);
+    assert_eq!(nums(c, & tile_size()), vec![64]);
+    assert!(has(c, scoring(), fp32()));
+    assert!(! has(c, scoring(), crate::c::fp16::fp16()));
+    assert!(! has(c, scoring(), crate::c::int8_dp4a::int8_dp4a()));
     assert!(has(c, crate::c::operands::operands(), crate::c::fp16::fp16()));
     assert!(has(c, crate::c::fusion::fusion(), crate::c::on_::on()));
 }

@@ -1,3 +1,4 @@
+use crate::b::expand_error_expander::ExpandErrorExpander::UnknownModel;
 use crate::b::expand_error_expander::ExpandErrorExpander;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::d::model_descriptors::ModelDescriptors;
@@ -10,7 +11,7 @@ pub(crate) fn lookup_model<'a>(
 ) -> Result<&'a ModelDescriptor, ExpandErrorExpander> {
     models
         .get(model)
-        .ok_or_else(|| ExpandErrorExpander::UnknownModel {
+        .ok_or_else(|| UnknownModel {
             model: model.to_string(),
         })
 }

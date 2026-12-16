@@ -1,6 +1,6 @@
+use crate::a::tokenizer_source::TokenizerSource::File;
 use crate::c::tokenizer_loader::TokenizerLoader;
 use crate::a::tokenizer_schema::TokenizerSchema;
-use crate::a::tokenizer_source::TokenizerSource;
 use std::path::PathBuf;
 
 impl TokenizerLoader {
@@ -9,6 +9,6 @@ impl TokenizerLoader {
         schema: TokenizerSchema,
         max_seq_len: usize,
     ) -> Self {
-        Self::new(TokenizerSource::File(path), schema, max_seq_len)
+        Self::new(File(path), schema, max_seq_len)
     }
 }

@@ -1,3 +1,5 @@
+use std::panic::AssertUnwindSafe;
+use std::panic::catch_unwind;
 use crate::a::normalize_error::NormalizeError;
 use crate::c::text_normalizer::TextNormalizer;
 use crate::d::text_preprocessor::TextPreprocessor;
@@ -15,8 +17,8 @@ fn apply_does_not_catch_panics() {
         }
     }
     let pre = TextPreprocessor::new(Some(Arc::new(Panicking)));
-    let result = std::panic::catch_unwind(
-        std::panic::AssertUnwindSafe(|| {
+    let result = catch_unwind(
+        AssertUnwindSafe(|| {
             let _ = pre.apply("x");
         }),
     );

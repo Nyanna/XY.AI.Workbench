@@ -1,3 +1,4 @@
+use crate::b::lifecycle_error::LifecycleError::InvalidConfig;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::b::lifecycle_error::LifecycleError;
 use std::cmp::PartialOrd;
@@ -13,7 +14,7 @@ impl LifecycleConfig {
         backoff: Duration,
     ) -> Result<Self, LifecycleError> {
         if vram_ttl <= ram_ttl {
-            return Err(LifecycleError::InvalidConfig);
+            return Err(InvalidConfig);
         }
         Ok(Self { ram_ttl, vram_ttl, backoff })
     }

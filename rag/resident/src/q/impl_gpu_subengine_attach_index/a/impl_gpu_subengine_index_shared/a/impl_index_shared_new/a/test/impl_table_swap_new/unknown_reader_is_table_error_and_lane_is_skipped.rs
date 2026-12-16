@@ -1,7 +1,7 @@
+use crate::a::launch_mode::LaunchMode::Direct;
 use crate::b::launch_args::LaunchArgs;
 use crate::d::launch_error::LaunchError;
 use crate::c::launch_key::LaunchKey;
-use crate::a::launch_mode::LaunchMode;
 use crate::j::impl_launcher_launch::a::launch_report::LaunchReport;
 use crate::h::launcher::Launcher;
 use crate::e::impl_warm_up_for_no_warm_up::a::no_warm_up::NoWarmUp;
@@ -23,7 +23,7 @@ fn unknown_reader_is_table_error_and_lane_is_skipped() {
     let launcher = Launcher::new(swap, ReaderId(4242), Arc::new(NoWarmUp));
     let lane = RecordingLane::default();
     let err = launcher
-        .launch(LaunchMode::Direct, &key_of("op"), &lane, &vec![])
+        .launch(Direct, &key_of("op"), &lane, &vec![])
         .unwrap_err();
     assert_eq!(err, LaunchError::Table(TableSwapError::UnknownReader(ReaderId(4242))));
     assert_eq!(lane.count(), 0);

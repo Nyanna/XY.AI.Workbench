@@ -1,3 +1,4 @@
+use std::thread::spawn;
 use crate::c::notification_topology::NotificationTopology;
 use crate::b::subengine_notifier::SubengineNotifier;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::counter_fn::counter;
@@ -14,7 +15,7 @@ fn concurrent_notifications_are_not_lost() {
     let handles: Vec<_> = (0..4)
         .map(|i| {
             let topo = Arc::clone(&topo);
-            std::thread::spawn(move || {
+            spawn(move || {
                 let n = topo.notifier(i).unwrap();
                 for _ in 0..100 {
                     n.notify_result();

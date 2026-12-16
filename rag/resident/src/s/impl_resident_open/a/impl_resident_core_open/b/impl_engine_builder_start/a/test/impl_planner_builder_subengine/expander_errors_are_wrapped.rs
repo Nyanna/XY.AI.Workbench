@@ -1,3 +1,6 @@
+use crate::a::scoring::Scoring::Cosine;
+use crate::b::scorer_choice::ScorerChoice::CrossEncoder;
+use crate::b::scorer_choice::ScorerChoice::Vector;
 use crate::b::batch_info::BatchInfo;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::chain_builder::ChainBuilder;
 use crate::g::chain_input::ChainInput;
@@ -9,8 +12,6 @@ use crate::c::plan_error::PlanError;
 use crate::b::planned_op::PlannedOp;
 use crate::h::planned_operation::PlannedOperation;
 use crate::k::planner::Planner;
-use crate::b::scorer_choice::ScorerChoice;
-use crate::a::scoring::Scoring;
 use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::f::task::Task;
@@ -31,13 +32,13 @@ fn expander_errors_are_wrapped() {
     let log = new_logPlanner();
     let values = ChainBuilder::new(None);
     let planner = startedPlanner(&trioPlanner(&log), &values);
-    let zero = new_taskPlanner(similarity_specPlanner(ScorerChoice::Vector(Scoring::Cosine), 0));
+    let zero = new_taskPlanner(similarity_specPlanner(Vector(Cosine), 0));
     assert_eq!(
         plan_err(planner.expand(& zero)),
         PlanError::Expand(ExpandErrorExpander::Config(ConfigError::ZeroTopK))
     );
     let cross = new_taskPlanner(
-        similarity_specPlanner(ScorerChoice::CrossEncoder("minilm".to_string()), 3),
+        similarity_specPlanner(CrossEncoder("minilm".to_string()), 3),
     );
     assert_eq!(
         plan_err(planner.expand(& cross)),

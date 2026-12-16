@@ -1,6 +1,8 @@
+use crate::a::arena_kind::ArenaKind::Workspace;
+use crate::d::ram_data::RamData::Floats;
+use crate::f::step_output::StepOutput::Device;
 use crate::f::allocator::Allocator;
 use crate::g::allocator_set::AllocatorSet;
-use crate::a::arena_kind::ArenaKind;
 use crate::f::batch_runner::BatchRunner;
 use crate::e::bookkeeping::Bookkeeping;
 use crate::e::cuda_backend::CudaBackend;
@@ -21,12 +23,10 @@ use crate::c::lane_error::LaneError;
 use crate::a::launch::Launch;
 use crate::r::impl_resident_stats::a::op_class::OpClass;
 use crate::e::pending_encode::PendingEncode;
-use crate::d::ram_data::RamData;
 use crate::b::region_handle::RegionHandle;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::n::step_closer::StepCloser;
-use crate::f::step_output::StepOutput;
 use crate::f::task::Task;
 use crate::a::task_error::TaskError;
 use crate::a::task_id::TaskId;
@@ -70,13 +70,13 @@ fn embedding_outputs_stay_in_the_workspace() {
     lane.record_event().unwrap().wait().unwrap();
     runner.collect(&mut lane, batch, Ok(()));
 
-    let allocator = workspace.allocators.allocator(ArenaKind::Workspace).unwrap();
+    let allocator = workspace.allocators.allocator(Workspace).unwrap();
     for (host, device) in host_tasks.iter().zip(&device_tasks) {
-        let Ok(RamData::Floats(expected)) = task_output(host) else {
+        let Ok(Floats(expected)) = task_output(host) else {
             panic!("the materializing run must embed every task");
         };
         let result = match device.result() {
-            Some(Ok(StepOutput::Device(result))) => result.clone(),
+            Some(Ok(Device(result))) => result.clone(),
             other => panic!("the output must stay on the device: {other:?}"),
         };
         assert!(allocator.bookkeeping.is_live(&result.handle));

@@ -1,10 +1,10 @@
+use std::thread::spawn;
 use crate::b::task_context::TaskContext;
 use crate::a::task_id::TaskId;
 use std::clone::Clone;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -13,7 +13,7 @@ fn concurrent_fail_single_winner() {
     let handles: Vec<_> = (0..16)
         .map(|i| {
             let c = Arc::clone(&c);
-            thread::spawn(move || c.fail(i))
+            spawn(move || c.fail(i))
         })
         .collect();
     let wins = handles.into_iter().map(|h| h.join().unwrap()).filter(|b| *b).count();

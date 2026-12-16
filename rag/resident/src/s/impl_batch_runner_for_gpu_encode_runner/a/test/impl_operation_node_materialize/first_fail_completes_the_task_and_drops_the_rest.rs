@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::SeqCst;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::fixture_step::FixtureStep;
 use crate::g::operation_node::OperationNode;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::payload_step::PayloadStep;
@@ -18,7 +19,6 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 #[test]
@@ -35,13 +35,13 @@ fn first_fail_completes_the_task_and_drops_the_rest() {
         .fail(
             "err".to_string(),
             || {
-                calls.fetch_add(1, Ordering::SeqCst);
+                calls.fetch_add(1, SeqCst);
                 0
             },
         );
     assert!(! report.task_finished);
     assert!(first.rest().is_empty());
-    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    assert_eq!(calls.load(SeqCst), 1);
     assert_eq!(fx.task.state(), TaskState::Completed);
     assert!(fx.task.result().unwrap().is_err());
     assert_eq!(fx.context.open_operations(), 1);

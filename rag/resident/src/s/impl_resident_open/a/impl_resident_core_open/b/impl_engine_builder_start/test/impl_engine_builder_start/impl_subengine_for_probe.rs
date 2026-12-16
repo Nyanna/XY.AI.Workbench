@@ -1,3 +1,5 @@
+use crate::a::resource_kind::ResourceKind::Index;
+use std::sync::atomic::Ordering::SeqCst;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::model_id::ModelId;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::probe::Probe;
@@ -15,14 +17,13 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::sync::PoisonError;
-use std::sync::atomic::Ordering;
 use std::time::Duration;
 use std::vec::Vec;
 
 impl Subengine for Probe {
     fn activate(&self) -> Result<(), String> {
         lock(&self.log).push(format!("{}:activate", self.name));
-        self.activations.fetch_add(1, Ordering::SeqCst);
+        self.activations.fetch_add(1, SeqCst);
         let mut blocked = lock(&self.blocked);
         while *blocked {
             let (next, timeout) = self
@@ -46,7 +47,7 @@ impl Subengine for Probe {
     }
 
     fn is_loaded(&self, kind: ResourceKind, _model: Option<&ModelId>) -> bool {
-        kind == ResourceKind::Index && self.loaded.load(Ordering::SeqCst)
+        kind == Index && self.loaded.load(SeqCst)
     }
 
     fn name(&self) -> String {

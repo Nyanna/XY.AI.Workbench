@@ -1,4 +1,7 @@
-use crate::a::advice_advice::AdviceAdvice;
+use crate::a::advice_advice::AdviceAdvice::Cold;
+use crate::a::advice_advice::AdviceAdvice::Random;
+use crate::a::advice_advice::AdviceAdvice::Sequential;
+use crate::a::advice_advice::AdviceAdvice::WillNeed;
 use crate::a::advice_error::AdviceError;
 use crate::b::advice_target::AdviceTarget;
 use crate::a::mmap_advisor::MmapAdvisor;
@@ -14,13 +17,13 @@ fn mmap_advisor_all_advice() {
     let map = anon_map(1 << 16);
     let a = MmapAdvisor::new(map.clone());
     assert_eq!(a.len(), 1 << 16);
-    for adv in [AdviceAdvice::WillNeed, AdviceAdvice::Sequential, AdviceAdvice::Random, AdviceAdvice::Cold] {
+    for adv in [WillNeed, Sequential, Random, Cold] {
         advise(&a, adv, r(5, 9000)).unwrap();
         advise(&a, adv, r(1 << 15, 1 << 16)).unwrap();
     }
     assert_eq!(map[5], 7);
     assert!(
-        matches!(advise(& a, AdviceAdvice::Cold, r(0, (1 << 16) + 1)),
+        matches!(advise(& a, Cold, r(0, (1 << 16) + 1)),
         Err(AdviceError::EndBeyondLen { .. }))
     );
 }

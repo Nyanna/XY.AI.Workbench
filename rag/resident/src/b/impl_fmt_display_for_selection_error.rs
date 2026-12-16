@@ -1,10 +1,14 @@
+use crate::a::selection_error::SelectionError::NoActiveProfile;
+use std::fmt::Display;
+use std::fmt::Formatter;
+use std::fmt::Result;
 use crate::a::selection_error::SelectionError;
 use std::fmt;
 
-impl fmt::Display for SelectionError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for SelectionError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         match self {
-            SelectionError::NoActiveProfile => f.write_str("no active profile"),
+            NoActiveProfile => f.write_str("no active profile"),
         }
     }
 }

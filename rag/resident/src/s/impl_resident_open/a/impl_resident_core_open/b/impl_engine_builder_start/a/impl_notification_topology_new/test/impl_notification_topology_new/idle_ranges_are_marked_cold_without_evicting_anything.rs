@@ -1,4 +1,4 @@
-use crate::a::advice_advice::AdviceAdvice;
+use crate::a::advice_advice::AdviceAdvice::Cold;
 use crate::b::byte_range::ByteRange;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::counting_advisor::CountingAdvisor;
 use crate::c::cpu_error::CpuError;
@@ -63,7 +63,7 @@ fn idle_ranges_are_marked_cold_without_evicting_anything() {
     assert!(sub.evict_expired(later).is_empty());
     let cold: Vec<_> = lock(&advisor.0)
         .iter()
-        .filter(|(_, _, a)| *a == AdviceAdvice::Cold)
+        .filter(|(_, _, a)| *a == Cold)
         .cloned()
         .collect();
     assert_eq!(cold.len(), 2);

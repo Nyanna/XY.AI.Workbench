@@ -1,5 +1,6 @@
+use crate::b::hit_resolve_error::HitResolveError::SlotOutOfRange;
+use crate::d::addr_layout::AddrLayout::Fixed;
 use crate::a::addr::Addr;
-use crate::d::addr_layout::AddrLayout;
 use crate::a::addr_layout_error::AddrLayoutError;
 use crate::a::fixed_layout::FixedLayout;
 use crate::a::generation::Generation;
@@ -46,13 +47,13 @@ pub(crate) fn locate(
             });
         }
     }
-    Err(HitResolveError::SlotOutOfRange)
+    Err(SlotOutOfRange)
 }
 
 pub(crate) fn fixed_slot(spec: &SegmentSpec, addr: u64) -> Option<SlotKernel> {
     let layout = FixedLayout::new(spec.start().0, spec.slot_stride(), spec.slot_count())
         .ok()?;
-    AddrLayout::Fixed(layout).slot_of(Addr(addr))
+    Fixed(layout).slot_of(Addr(addr))
 }
 
 pub(crate) fn variable_slot(

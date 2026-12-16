@@ -1,10 +1,10 @@
+use crate::a::compiler_error::CompilerError::Unavailable;
+use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::a::arch_level::ArchLevel;
 use crate::b::code_image::CodeImage;
 use crate::a::code_kind::CodeKind;
 use crate::b::compile_request::CompileRequest;
-use crate::a::compiler_error::CompilerError;
 use crate::a::compute_capability::ComputeCapability;
-use crate::a::device_handle::DeviceHandle;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_kernel::FixtureKernel;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::d::kernel_enum::Kernel;
@@ -27,9 +27,9 @@ use std::result::Result::Ok;
 #[test]
 fn compiler_unavailable_uses_precompiled() {
     let f = fixture_withKernel(
-        DeviceHandle::Gpu(0),
+        Gpu(0),
         Some(ComputeCapability::new(7, 5)),
-        Box::new(|_| Err(CompilerError::Unavailable("no nvrtc".into()))),
+        Box::new(|_| Err(Unavailable("no nvrtc".into()))),
         Box::new(|img, _| {
             assert_eq!(img.kind, CodeKind::Cubin);
             assert_eq!(img.bytes, vec![9, 9]);

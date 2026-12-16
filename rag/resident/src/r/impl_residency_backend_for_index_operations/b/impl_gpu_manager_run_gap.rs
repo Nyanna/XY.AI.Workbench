@@ -1,3 +1,4 @@
+use std::mem::take;
 use crate::a::entry_id::EntryId;
 use crate::r::impl_residency_backend_for_index_operations::a::gap_report_types::GapReportTypes;
 use crate::m::gpu_manager::GpuManager;
@@ -30,7 +31,7 @@ impl GpuManager {
     /// Call once per gap, after the Communication-Slot completion.
     pub(crate) fn run_gap(&self) -> GapReportTypes {
         let inner = &*self.inner;
-        let retired = std::mem::take(&mut lock(&inner.state).retired_slots);
+        let retired = take(&mut lock(&inner.state).retired_slots);
         let mut keep = Vec::new();
         let mut slots_hidden = 0;
         {
@@ -55,7 +56,7 @@ impl GpuManager {
                 match states.invalidate(slot.slot) {
                     Ok(()) => slots_hidden += 1,
                     Err(e) => {
-                        log::warn!("gpu_manager: slot {} not hidden: {e}", slot.slot.0)
+                        warn!("gpu_manager: slot {} not hidden: {e}", slot.slot.0)
                     }
                 }
             }

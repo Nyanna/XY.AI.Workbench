@@ -1,3 +1,4 @@
+use crate::a::layout_error::LayoutError::RankMismatch;
 use crate::a::d_type_d::DTypeD;
 use crate::a::layout_error::LayoutError;
 use crate::b::layout_layout::LayoutLayout;
@@ -9,7 +10,7 @@ use std::vec::Vec;
 impl LayoutLayout {
     pub(crate) fn new(shape: Vec<usize>, strides: Vec<usize>, dtype: DTypeD) -> Result<LayoutLayout, LayoutError> {
         if shape.len() != strides.len() {
-            return Err(LayoutError::RankMismatch {
+            return Err(RankMismatch {
                 shape_rank: shape.len(),
                 strides_rank: strides.len(),
             });

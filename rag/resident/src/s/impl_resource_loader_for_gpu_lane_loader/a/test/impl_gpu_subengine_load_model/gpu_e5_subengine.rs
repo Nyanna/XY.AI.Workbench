@@ -1,8 +1,8 @@
+use crate::e::init_request::InitRequest::Started;
 use crate::q::gpu_device_manager::GpuDeviceManager;
 use crate::f::gpu_error::GpuError;
 use crate::i::gpu_shared::GpuShared;
 use crate::p::gpu_subengine::GpuSubengine;
-use crate::e::init_request::InitRequest;
 use crate::d::load_ticket::LoadTicket;
 use crate::d::loaded_encoder::LoadedEncoder;
 use crate::c::model_descriptor::ModelDescriptor;
@@ -21,7 +21,7 @@ pub(crate) fn gpu_e5_subengine(load: bool) -> (GpuDeviceManager, Arc<GpuSubengin
     sub.register_model(e5_model(), Arc::new(e5_descriptor())).unwrap();
     if load {
         match sub.request_model(&e5_model(), 1, Instant::now()).unwrap() {
-            InitRequest::Started(ticket) => sub.load_model(&e5_model(), ticket, Instant::now()).unwrap(),
+            Started(ticket) => sub.load_model(&e5_model(), ticket, Instant::now()).unwrap(),
             _ => panic!("the first request starts the load"),
         }
     }

@@ -1,3 +1,4 @@
+use crate::a::metric::Metric::Dot;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::j::impl_cpu_manager_attach::a::cpu_index_spec::CpuIndexSpec;
@@ -11,7 +12,6 @@ use crate::a::entry_id::EntryId;
 use crate::b::index_header::IndexHeader;
 use crate::a::index_id::IndexId;
 use crate::e::lane::Lane;
-use crate::a::metric::Metric;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::mock_index_cpu::MockIndexCpu;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::cpu_lane_cpu::cpu_laneCpu;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::f16_bytes::f16_bytes;
@@ -44,7 +44,7 @@ fn scoring_passes_nan_and_inf_of_the_index_through() {
     let lane = cpu_laneCpu();
     let ctx = CpuContext::new(&sub, &lane);
     let result = ctx
-        .score(&requestCpu(&id, Metric::Dot, &vec![1.0; DIMCpu], &[EntryId(1), EntryId(2)]))
+        .score(&requestCpu(&id, Dot, &vec![1.0; DIMCpu], &[EntryId(1), EntryId(2)]))
         .unwrap();
     assert!(result.scored[0].score.is_nan());
     assert_eq!(result.scored[1].score, f32::INFINITY);

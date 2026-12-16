@@ -1,3 +1,4 @@
+use crate::c::table_swap_error::TableSwapError::StaleMapping;
 use crate::a::epoch::Epoch;
 use crate::c::segment_table::SegmentTable;
 use crate::h::table_publisher::TablePublisher;
@@ -21,7 +22,7 @@ impl TablePublisher {
             f(&mut table);
             match self.swap.publish(table) {
                 Ok(epoch) => return Ok(epoch),
-                Err(e @ TableSwapError::StaleMapping { .. }) => last = Some(e),
+                Err(e @ StaleMapping { .. }) => last = Some(e),
                 Err(e) => return Err(e),
             }
         }

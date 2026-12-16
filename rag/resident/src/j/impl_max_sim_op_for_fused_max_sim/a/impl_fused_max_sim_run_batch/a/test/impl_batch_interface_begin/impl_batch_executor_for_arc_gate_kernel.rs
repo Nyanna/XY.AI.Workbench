@@ -1,3 +1,4 @@
+use crate::a::launch_outcome::LaunchOutcome::Hits;
 use crate::f::batch_executor::BatchExecutor;
 use crate::a::batch_id::BatchId;
 use crate::c::batch_inputs::BatchInputs;
@@ -27,6 +28,6 @@ impl BatchExecutor for Arc<GateKernel> {
         while !*released {
             released = self.release.1.wait(released).unwrap();
         }
-        Ok(LaunchOutcome::Hits { hits: 1 })
+        Ok(Hits { hits: 1 })
     }
 }

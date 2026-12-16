@@ -1,3 +1,4 @@
+use crate::a::kernel_error::KernelError::Unavailable;
 use crate::a::arch_level::ArchLevel;
 use crate::a::d_type_d::DTypeD;
 use crate::d::kernel_enum::Kernel;
@@ -21,7 +22,7 @@ impl KernelRegister {
     ) -> Result<Kernel, KernelError> {
         let arch = self
             .target_arch()
-            .ok_or_else(|| KernelError::Unavailable(
+            .ok_or_else(|| Unavailable(
                 "no compute capability available".to_string(),
             ));
         match arch {

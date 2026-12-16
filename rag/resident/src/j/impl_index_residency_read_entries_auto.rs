@@ -1,4 +1,4 @@
-use crate::a::access_method::AccessMethod;
+use crate::a::access_method::AccessMethod::Range;
 use crate::a::blocking_error::BlockingError;
 use crate::b::byte_range::ByteRange;
 use crate::a::entry_id::EntryId;
@@ -54,7 +54,7 @@ pub(crate) fn locate_hints(index: &dyn Index, ids: &[EntryId]) -> Vec<Option<Spa
     else {
         return none;
     };
-    if !index.access_methods().contains(&AccessMethod::Range) {
+    if !index.access_methods().contains(&Range) {
         return none;
     }
     let ranges = match index.byte_ranges(min, max) {

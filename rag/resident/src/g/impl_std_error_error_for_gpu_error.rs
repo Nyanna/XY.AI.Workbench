@@ -1,3 +1,4 @@
+use std::error::Error;
 use crate::f::gpu_error::GpuError;
 
-impl std::error::Error for GpuError {}
+impl Error for GpuError {}

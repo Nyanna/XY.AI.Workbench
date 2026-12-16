@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering::Release;
 use crate::a::device_handle::DeviceHandle;
 use crate::b::doorbell::Doorbell;
 use crate::a::doorbell_cell::DoorbellCell;
@@ -13,7 +14,7 @@ use std::sync::atomic::Ordering;
 #[test]
 fn wait_failure_does_not_touch_cells() {
     let (mut db, c, a) = setupDoorbell();
-    c.test_store(2, Ordering::Release);
+    c.test_store(2, Release);
     let (event, ctl) = Event::mock();
     ctl.fail("x");
     let err = db.wait(&event).err().unwrap();

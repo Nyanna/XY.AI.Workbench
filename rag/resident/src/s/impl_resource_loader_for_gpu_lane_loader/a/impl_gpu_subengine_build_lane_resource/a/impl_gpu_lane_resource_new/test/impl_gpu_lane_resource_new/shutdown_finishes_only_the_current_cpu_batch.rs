@@ -1,4 +1,7 @@
-use crate::a::batch_limit::BatchLimit;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::launch::Launch::Finished;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::scope as thread_scope;
 use crate::j::engine_work::EngineWork;
 use crate::f::finished_lane::FinishedLane;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::fx_lane::FxLane;
@@ -8,7 +11,6 @@ use crate::h::gpu_lane_resource::GpuLaneResource;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::idle_expansion::IdleExpansion;
 use crate::e::lane::Lane;
 use crate::a::lane_kind::LaneKind;
-use crate::a::launch::Launch;
 use crate::c::notification_topology::NotificationTopology;
 use crate::a::pool_config::PoolConfig;
 use crate::a::pool_error::PoolError;
@@ -35,16 +37,14 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::Mutex;
-use std::sync::atomic::Ordering;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
 fn shutdown_finishes_only_the_current_cpu_batch() {
-    let mut runner = TestRunner::new(Launch::Finished);
+    let mut runner = TestRunner::new(Finished);
     runner.gated = [1].into();
     let fx = buildLane(
-        BatchLimit::Tasks(1),
+        Tasks(1),
         vec![cpu_laneLane(LaneKind::Query)],
         runner,
         false,
@@ -71,10 +71,10 @@ fn shutdown_finishes_only_the_current_cpu_batch() {
             }),
         )
         .unwrap();
-    wait_untilLane(|| fx.runner.entered.load(Ordering::SeqCst) == 1);
-    thread::scope(|scope| {
+    wait_untilLane(|| fx.runner.entered.load(SeqCst) == 1);
+    thread_scope(|scope| {
         let shutdown = scope.spawn(|| pool.stop());
-        wait_untilLane(|| pool.shared.stop.load(Ordering::SeqCst));
+        wait_untilLane(|| pool.shared.stop.load(SeqCst));
         assert_eq!(first.state(), StateQueue::Running);
         assert_eq!(second.state(), StateQueue::Pending);
         fx.runner.gate.open();
@@ -82,6 +82,6 @@ fn shutdown_finishes_only_the_current_cpu_batch() {
     });
     assert_eq!(first.state(), StateQueue::Succeeded);
     assert_eq!(second.state(), StateQueue::Pending);
-    assert_eq!(fx.runner.entered.load(Ordering::SeqCst), 1);
+    assert_eq!(fx.runner.entered.load(SeqCst), 1);
     assert_eq!(fx.res.idle_lanes(), 1);
 }

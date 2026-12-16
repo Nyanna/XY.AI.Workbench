@@ -1,5 +1,5 @@
+use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::data::Data::Num;
 use crate::b::addon_error::AddonError;
-use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::data::Data;
 use crate::b::follow_up::FollowUp;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::mock_queue::MockQueue;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::out_enum::Out;
@@ -24,7 +24,7 @@ fn enqueue_all_keeps_order_and_handles_empty() {
         .logged()
         .iter()
         .map(|(d, _)| match d {
-            Data::Num(n) => *n,
+            Num(n) => *n,
             _ => unreachable!(),
         })
         .collect();

@@ -1,8 +1,9 @@
+use crate::a::encoder_error::EncoderError::Processing;
+use crate::c::cpu_error::CpuError::Encoder as CpuErrorEncoder;
 use crate::e::completion_event::CompletionEvent;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::c::encoder::Encoder;
-use crate::a::encoder_error::EncoderError;
 use crate::e::lane::Lane;
 use crate::d::lease_resource::LeaseResource;
 use crate::d::loaded_encoder::LoadedEncoder;
@@ -33,15 +34,15 @@ impl<'a> CpuContext<'a> {
                 .handle()
                 .encoder()
                 .encode_async(self.lane, input, output, rows, seq_len, vec![sender])
-                .map_err(CpuError::Encoder)?;
-            event.wait().map_err(CpuError::Encoder)?;
+                .map_err(CpuErrorEncoder)?;
+            event.wait().map_err(CpuErrorEncoder)?;
             match receiver.recv() {
                 Ok(Ok(())) => Ok(()),
-                Ok(Err(e)) => Err(CpuError::Encoder(e)),
+                Ok(Err(e)) => Err(CpuErrorEncoder(e)),
                 Err(_) => {
                     Err(
-                        CpuError::Encoder(
-                            EncoderError::Processing(
+                        CpuErrorEncoder(
+                            Processing(
                                 "encoder result channel closed".to_string(),
                             ),
                         ),

@@ -1,11 +1,12 @@
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::kernel_error::KernelError::CompileError;
+use crate::a::kernel_error::KernelError::ModuleLoadError;
 use crate::b::code_image::CodeImage;
 use crate::b::compile_request::CompileRequest;
 use crate::a::compiler_error::CompilerError;
 use crate::a::compute_capability::ComputeCapability;
-use crate::a::device_handle::DeviceHandle;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::fixture_kernel::FixtureKernel;
 use crate::d::kernel_enum::Kernel;
-use crate::a::kernel_error::KernelError;
 use crate::b::kernel_key::KernelKey;
 use crate::g::kernel_register::KernelRegister;
 use crate::b::kernel_source::KernelSource;
@@ -20,26 +21,26 @@ use std::option::Option::Some;
 #[test]
 fn panics_become_errors_and_do_not_wedge() {
     let f = fixture_withKernel(
-        DeviceHandle::Gpu(0),
+        Gpu(0),
         Some(ComputeCapability::new(7, 5)),
         Box::new(|_| panic!("compiler exploded")),
         Box::new(|_, _| panic!("loader exploded")),
     );
     f.reg.register_source(sourceKernel("scale")).unwrap();
     match f.reg.get(&keyKernel("scale")).unwrap_err() {
-        KernelError::CompileError { log } => assert!(log.contains("compiler exploded")),
+        CompileError { log } => assert!(log.contains("compiler exploded")),
         e => panic!("unexpected {e:?}"),
     }
     assert!(f.reg.get(& keyKernel("scale")).is_err());
     let g = fixture_withKernel(
-        DeviceHandle::Gpu(0),
+        Gpu(0),
         Some(ComputeCapability::new(7, 5)),
         Box::new(ok_image),
         Box::new(|_, _| panic!("loader exploded")),
     );
     g.reg.register_source(sourceKernel("scale")).unwrap();
     match g.reg.get(&keyKernel("scale")).unwrap_err() {
-        KernelError::ModuleLoadError(t) => assert!(t.contains("loader exploded")),
+        ModuleLoadError(t) => assert!(t.contains("loader exploded")),
         e => panic!("unexpected {e:?}"),
     }
 }

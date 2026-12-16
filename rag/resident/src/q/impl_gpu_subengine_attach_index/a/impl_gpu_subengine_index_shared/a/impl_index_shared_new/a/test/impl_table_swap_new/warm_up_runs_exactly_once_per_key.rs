@@ -1,7 +1,7 @@
+use crate::a::launch_mode::LaunchMode::Direct;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::counting_warm_up::CountingWarmUp;
 use crate::d::launch_error::LaunchError;
 use crate::c::launch_key::LaunchKey;
-use crate::a::launch_mode::LaunchMode;
 use crate::j::impl_launcher_launch::a::launch_report::LaunchReport;
 use crate::h::launcher::Launcher;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::recording_lane::RecordingLane;
@@ -21,9 +21,9 @@ fn warm_up_runs_exactly_once_per_key() {
     let lane = RecordingLane::default();
     let key = key_of("op");
     for _ in 0..3 {
-        s.launcher.launch(LaunchMode::Direct, &key, &lane, &vec![]).unwrap();
+        s.launcher.launch(Direct, &key, &lane, &vec![]).unwrap();
     }
     assert_eq!(warm.calls.load(Ordering::SeqCst), 1);
-    s.launcher.launch(LaunchMode::Direct, &key_of("other"), &lane, &vec![]).unwrap();
+    s.launcher.launch(Direct, &key_of("other"), &lane, &vec![]).unwrap();
     assert_eq!(warm.calls.load(Ordering::SeqCst), 2);
 }
