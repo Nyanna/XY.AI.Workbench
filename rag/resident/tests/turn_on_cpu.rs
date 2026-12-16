@@ -1,3 +1,4 @@
+use std::fs::write as write_file;
 use xy_ai_rag::DeviceSelection::CpuOnly;
 use xy_ai_rag::OpClass::Embedding;
 use xy_ai_rag::OpClass::Similarity;
@@ -8,7 +9,6 @@ mod search_fixture;
 #[path = "turn_on_support/test_tree.rs"]
 mod test_tree;
 
-use std::fs;
 use xy_ai_rag::{DeviceClass, DeviceSelection, OpClass, Precision, Resident};
 
 use search_fixture::{fixture, index_and_reopen};
@@ -62,7 +62,7 @@ fn changed_source_has_no_snippet_after_reopen() {
 
         let reopened = Resident::open(config).unwrap();
         assert_eq!(search(&reopened, 2), hits);
-        fs::write(&source, "The indexed text has been replaced.\n").unwrap();
+        write_file(&source, "The indexed text has been replaced.\n").unwrap();
         let changed = search(&reopened, 1);
         assert_eq!(changed.len(), 1);
         assert_eq!(changed[0].path, source);

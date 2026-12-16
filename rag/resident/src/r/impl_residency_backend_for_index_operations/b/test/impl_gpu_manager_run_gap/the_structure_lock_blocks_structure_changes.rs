@@ -1,3 +1,4 @@
+use std::thread::scope;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::fixture_fixture::FixtureFixture;
 use crate::m::gpu_manager::GpuManager;
 use crate::e::gpu_manager_error::GpuManagerError;
@@ -17,7 +18,7 @@ fn the_structure_lock_blocks_structure_changes() {
     f.resident(3);
     let source = f.manager.mapping_source();
     let finished = AtomicBool::new(false);
-    std::thread::scope(|scope| {
+    scope(|scope| {
         let guard = source.lock_structure();
         let handle = scope.spawn(|| {
             f.manager.release_segment(SegmentId(0)).unwrap();

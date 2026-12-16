@@ -1,3 +1,4 @@
+use crate::a::resident_error::ResidentError::Task as ResidentErrorTask;
 use crate::p::resident_core::resident_core::ResidentCore;
 use crate::a::resident_error::ResidentError;
 use crate::c::resident_task::ResidentTask;
@@ -26,7 +27,7 @@ impl ResidentCore {
     ) -> Result<TaskResult, ResidentError> {
         let output = wait_task(task);
         self.plans.sweep();
-        task_result(kind, output?).map_err(|e| ResidentError::Task(e.to_string()))
+        task_result(kind, output?).map_err(|e| ResidentErrorTask(e.to_string()))
     }
 }
 
@@ -34,7 +35,7 @@ impl ResidentCore {
 pub(crate) fn wait_task(task: &ResidentTaskHandle) -> Result<StepOutput, ResidentError> {
     match block_on(task.wait()) {
         Ok(output) => Ok(output.clone()),
-        Err(Cancelled) => Err(ResidentError::Task("cancelled".to_string())),
-        Err(Failed(error)) => Err(ResidentError::Task(error.to_string())),
+        Err(Cancelled) => Err(ResidentErrorTask("cancelled".to_string())),
+        Err(Failed(error)) => Err(ResidentErrorTask(error.to_string())),
     }
 }

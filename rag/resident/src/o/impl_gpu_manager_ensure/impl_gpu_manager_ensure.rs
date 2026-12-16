@@ -1,3 +1,4 @@
+use crate::c::placement::Placement::Placed as PlacementPlaced;
 use crate::a::d_type_d::DTypeD;
 use crate::f::ensure_report::EnsureReport;
 use crate::a::entry_id::EntryId;
@@ -12,7 +13,6 @@ use crate::e::load_request::LoadRequest;
 use crate::c::loaded_entry::LoadedEntry;
 use crate::b::payload_index::PayloadIndex;
 use crate::b::placed::Placed;
-use crate::c::placement::Placement;
 use crate::c::resolve_error::ResolveError;
 use crate::d::scope::Scope;
 use crate::h::scope_resolver_registry::ScopeResolverRegistry;
@@ -90,7 +90,7 @@ impl GpuManager {
                     }
                 };
                 match inner.place(id, vector, tokens, entry.stamp, true) {
-                    Ok(Placement::Placed(placed)) => {
+                    Ok(PlacementPlaced(placed)) => {
                         report.loaded.push(id);
                         report.bytes_moved += placed.bytes;
                     }

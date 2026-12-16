@@ -1,9 +1,9 @@
+use crate::d::ram_data::RamData::ScoredHitResult as RamDataScoredHitResult;
 use crate::g::chain_input::ChainInput;
 use crate::l::engine_step::EngineStep;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
 use crate::a::operation_kind::OperationKind;
-use crate::d::ram_data::RamData;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::c::scored_hit_result::ScoredHitResult;
@@ -29,9 +29,9 @@ fn a_scored_hit_result_keeps_its_counts_and_stale_flags() {
         &search_task(3),
         TaskId(1),
         TopK,
-        Data(Ram(RamData::ScoredHitResult(scored))),
+        Data(Ram(RamDataScoredHitResult(scored))),
     );
-    let Ok(RamData::ScoredHitResult(top)) = top_k_step(&step) else {
+    let Ok(RamDataScoredHitResult(top)) = top_k_step(&step) else {
         panic!("TopK of a scored hit result stays one");
     };
     assert_eq!((top.scored_count, top.dropped_count), (9, 3));

@@ -30,7 +30,7 @@ pub(crate) fn order_after_candle(device: &Device, lane: &Lane) -> Result<(), Str
         wait_event(
             target.owner.raw,
             event.cu_event(),
-            sys::CUevent_wait_flags::CU_EVENT_WAIT_DEFAULT,
+            CUevent_wait_flags::CU_EVENT_WAIT_DEFAULT,
         )
     }
     .map_err(|e| e.to_string())

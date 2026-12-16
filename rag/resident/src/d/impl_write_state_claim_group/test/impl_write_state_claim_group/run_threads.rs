@@ -1,3 +1,4 @@
+use std::thread::scope;
 use crate::a::claim_error_write::ClaimErrorWrite;
 use crate::d::impl_write_state_claim::a::claim_write::ClaimWrite;
 use crate::d::impl_write_state_claim_group::a::invalid_offset::INVALID_OFFSET;
@@ -6,12 +7,11 @@ use crate::a::write_state::WriteState;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::ops::AddAssign;
-use std::thread;
 use std::vec::Vec;
 
 pub(crate) fn run_threads(capacity: u64, threads: usize, per_thread: usize, group: bool) {
     let state = WriteState::new(capacity);
-    let claimed: Vec<Vec<(u64, u64)>> = thread::scope(|scope| {
+    let claimed: Vec<Vec<(u64, u64)>> = scope(|scope| {
         let handles: Vec<_> = (0..threads)
             .map(|t| {
                 let state = &state;

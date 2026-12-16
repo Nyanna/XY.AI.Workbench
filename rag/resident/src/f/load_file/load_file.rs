@@ -1,3 +1,4 @@
+use std::io::ErrorKind;
 use crate::e::calibration_record::CalibrationRecord;
 use crate::b::persist_error::PersistError;
 use crate::f::load_file::a::decode_record::decode_record::decode_record;
@@ -11,7 +12,7 @@ use std::string::ToString;
 pub(crate) fn load_file(path: &Path) -> Result<CalibrationRecord, PersistError> {
     let bytes = read(path)
         .map_err(|e| {
-            if e.kind() == std::io::ErrorKind::NotFound {
+            if e.kind() == ErrorKind::NotFound {
                 PersistError::NotFound
             } else {
                 Unreadable(e.to_string())

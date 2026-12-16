@@ -1,3 +1,4 @@
+use crate::c::slot_entry::SlotEntry::Live as SlotEntryLive;
 use crate::b::entry_error::EntryError;
 use crate::a::entry_id::EntryId;
 use crate::e::entry_store::EntryStore;
@@ -5,7 +6,6 @@ use crate::d::lazy_index_file::LazyIndexFile;
 use crate::b::live::Live;
 use crate::a::open_error::OpenError;
 use crate::c::runtime::Runtime;
-use crate::c::slot_entry::SlotEntry;
 use crate::a::stamp::Stamp;
 use crate::a::stamp_counter::StampCounter;
 use crate::a::stamp_error::StampError;
@@ -27,7 +27,7 @@ impl EntryStore {
             None => false,
         };
         let exists = match overlay.get(&id) {
-            Some(SlotEntry::Live(_)) => true,
+            Some(SlotEntryLive(_)) => true,
             Some(Tombstone) => false,
             None => in_file,
         };

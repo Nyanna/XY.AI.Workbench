@@ -1,3 +1,4 @@
+use crate::d::gpu_kernel_error::GpuKernelError::Lane as GpuKernelErrorLane;
 use crate::i::impl_gpu_kernels_run::a::block_threads::BLOCK_THREADS;
 use crate::a::d_type_d::DTypeD;
 use crate::d::event::Event;
@@ -56,6 +57,6 @@ impl<const DIM: usize> GpuKernels<DIM> {
                 cause,
             })?;
         *launched = n + 1;
-        lane.record_event().map_err(GpuKernelError::Lane)
+        lane.record_event().map_err(GpuKernelErrorLane)
     }
 }

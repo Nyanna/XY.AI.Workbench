@@ -1,13 +1,15 @@
+use crate::a::device_kind::DeviceKind::CpuKind;
+use crate::a::device_kind::DeviceKind::GpuKind;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::device_handle::DeviceHandle;
-use crate::a::device_kind::DeviceKind;
 use crate::e::kernel_provider::KernelProvider;
 use crate::b::lane_config::LaneConfig;
 use crate::f::lane_factory::LaneFactory;
 use crate::a::lane_kind::LaneKind;
 use crate::a::name::Name;
 use crate::f::path_policy::PathPolicy;
-use crate::a::queue_kind::QueueKind;
 use crate::h::queue_registrations::QueueRegistrations;
 use crate::a::resource_kind::ResourceKind;
 use crate::g::state_subengine::StateSubengine;
@@ -47,8 +49,8 @@ impl SubengineCore {
             Err(InvalidConfig(text))
         };
         let (expected_queue, reference) = match cfg.device.kind() {
-            DeviceKind::CpuKind => (QueueKind::Cpu, cpu_reference()),
-            DeviceKind::GpuKind => (QueueKind::Gpu, gpu_reference()),
+            CpuKind => (Cpu, cpu_reference()),
+            GpuKind => (Gpu, gpu_reference()),
         };
         if cfg.own_queue != expected_queue {
             return invalid(

@@ -1,3 +1,4 @@
+use crate::c::resolve_error::ResolveError::Index as ResolveErrorIndex;
 use crate::a::access_method::AccessMethod;
 use crate::a::cell_id::CellId;
 use crate::e::cell_selector::CellSelector;
@@ -47,7 +48,7 @@ impl ScopeResolver for CentroidResolver {
         }
         let selected = selector
             .select(index, *count, *radius)
-            .map_err(ResolveError::Index)?;
+            .map_err(ResolveErrorIndex)?;
         let mut seen = HashSet::new();
         let cells = selected
             .into_iter()
@@ -55,7 +56,7 @@ impl ScopeResolver for CentroidResolver {
             .take(*count as usize);
         let mut ids: Vec<EntryId> = Vec::new();
         for cell in cells {
-            let entries = index.cell_entries(cell).map_err(ResolveError::Index)?;
+            let entries = index.cell_entries(cell).map_err(ResolveErrorIndex)?;
             ids.extend(entries);
         }
         Ok(EntrySet::from_entry_ids(ids))

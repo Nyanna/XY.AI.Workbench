@@ -1,3 +1,5 @@
+use crate::a::device_kind::DeviceKind::GpuKind;
+use crate::a::resource_kind::ResourceKind::Index as ResourceKindIndex;
 use crate::a::abort_step::AbortStep;
 use crate::a::batch_limit::BatchLimit;
 use crate::f::batch_runner::BatchRunner;
@@ -12,7 +14,6 @@ use crate::i::dense_measure::DenseMeasure;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
 use crate::a::device_handle::DeviceHandle;
-use crate::a::device_kind::DeviceKind;
 use crate::l::engine_step::EngineStep;
 use crate::n::engine_wiring::EngineWiring;
 use crate::a::execution_environment::ExecutionEnvironment;
@@ -80,7 +81,6 @@ use crate::b::resident_task_error::ResidentTaskError;
 use crate::c::resource_struct::Resource;
 use crate::g::resource_calibration::ResourceCalibration;
 use crate::a::resource_key::ResourceKey;
-use crate::a::resource_kind::ResourceKind;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::f::resource_resolver::ResourceResolver;
@@ -245,7 +245,7 @@ pub(crate) fn build_gpu_handle(
         let for_index = |kind| for_model(kind).with_index(store.id.clone());
         let writer = gpu_index_write_runner_for(&sub, Arc::clone(store), Arc::clone(&workspace),
             cfg.plans.clone(), closer.clone(), dimension)?;
-        add_resource(for_index(ResourceKind::Index), Tasks(1), Vec::new(), Arc::new(writer))?;
+        add_resource(for_index(ResourceKindIndex), Tasks(1), Vec::new(), Arc::new(writer))?;
         let mut scorer = gpu_score_runner_for(&sub, Arc::clone(store), Arc::clone(&workspace),
             closer.clone(), dimension, cfg.profiles.clone())?;
         scorer.calibration = scoring.clone();
@@ -267,7 +267,7 @@ pub(crate) fn build_gpu_handle(
         let feed: Box<dyn FeedStep> = Box::new(Arc::clone(&feed_loop));
         vec![feed]
     });
-    Ok(SubengineHandle::new(sub, DeviceKind::GpuKind, feeds, router).with_abort(aborted))
+    Ok(SubengineHandle::new(sub, GpuKind, feeds, router).with_abort(aborted))
 }
 
 pub(crate) fn gpu_aborted_router(

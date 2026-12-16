@@ -1,3 +1,7 @@
+use crate::a::device_handle::DeviceHandle::CpuHandle;
+use crate::a::device_kind::DeviceKind::CpuKind;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::c::cpu_error::CpuError::Subengine as CpuErrorSubengine;
 use crate::d::background_pool::BackgroundPool;
 use crate::c::capability_set::CapabilitySet;
 use crate::i::cpu_deps::CpuDeps;
@@ -8,8 +12,6 @@ use crate::i::cpu_manager::CpuManager;
 use crate::a::cpu_path_policy::CpuPathPolicy;
 use crate::j::cpu_subengine::CpuSubengine;
 use crate::q::cpu_handle_factory_with_scoring::a::cpu_subengine_config::CpuSubengineConfig;
-use crate::a::device_handle::DeviceHandle;
-use crate::a::device_kind::DeviceKind;
 use crate::e::kernel_provider::KernelProvider;
 use crate::b::lane_config::LaneConfig;
 use crate::a::lane_kind::LaneKind;
@@ -21,7 +23,6 @@ use crate::a::model_id::ModelId;
 use crate::e::model_registry::ModelRegistry;
 use crate::a::name::Name;
 use crate::a::pool_error::PoolError;
-use crate::a::queue_kind::QueueKind;
 use crate::h::queue_registrations::QueueRegistrations;
 use crate::a::resource_kind::ResourceKind;
 use crate::d::resource_registry::ResourceRegistry;
@@ -54,7 +55,7 @@ impl CpuSubengine {
         if cfg.name.is_empty() {
             return Err(InvalidConfig("name is empty".to_string()));
         }
-        let mut own = precision_capabilities(DeviceKind::CpuKind);
+        let mut own = precision_capabilities(CpuKind);
         own.extend(cfg.extra_capabilities.iter().map(|(a, v)| (a.clone(), v.clone())));
         let shared = cfg.shared_capabilities.clone().unwrap_or_else(|| own.clone());
         let lanes = [
@@ -64,14 +65,14 @@ impl CpuSubengine {
             CopyH2D,
         ]
             .into_iter()
-            .map(|kind| LaneConfig::preset(kind, DeviceHandle::CpuHandle))
+            .map(|kind| LaneConfig::preset(kind, CpuHandle))
             .collect();
         let kernels = Arc::new(CpuKernelRegister::with_builtin());
         let core = SubengineCore::new(
                 SubengineConfig {
                     name: cfg.name.clone(),
-                    device: DeviceHandle::CpuHandle,
-                    own_queue: QueueKind::Cpu,
+                    device: CpuHandle,
+                    own_queue: Cpu,
                     own_capabilities: own.clone(),
                     shared_capabilities: shared,
                     offers: cfg.offers.clone(),
@@ -82,7 +83,7 @@ impl CpuSubengine {
                 Arc::clone(&kernels) as Arc<dyn KernelProvider>,
                 Arc::clone(&deps.registrations),
             )
-            .map_err(CpuError::Subengine)?;
+            .map_err(CpuErrorSubengine)?;
         core.adopt_scorer();
         let calibration = BackgroundPool::new(
                 &format!("{}-calib", cfg.name),

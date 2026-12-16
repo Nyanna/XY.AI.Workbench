@@ -1,3 +1,4 @@
+use std::ptr::write_bytes;
 use crate::a::pinned_buffer::PinnedBuffer;
 use crate::a::text_gpu::textGpu;
 use cudarc::driver::CudaContext;
@@ -23,7 +24,7 @@ impl PinnedBuffer {
             .map_err(textGpu)?;
         let ptr = NonNull::new(raw.cast::<u8>())
             .ok_or_else(|| "null host allocation".to_string())?;
-        unsafe { ptr::write_bytes(ptr.as_ptr(), 0, len) };
+        unsafe { write_bytes(ptr.as_ptr(), 0, len) };
         Ok(PinnedBuffer {
             ptr,
             len,

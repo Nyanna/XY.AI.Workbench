@@ -1,3 +1,4 @@
+use crate::b::resident_task_error::ResidentTaskError::Index as ResidentTaskErrorIndex;
 use crate::g::chain_input::ChainInput;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::d_type_d::DTypeD;
@@ -73,11 +74,11 @@ pub(crate) fn index_write_step(
     let dtype = store.index().dtype();
     let mut hits = Vec::with_capacity(entries);
     for ((entry, meta), row) in request.entries.iter().zip(values.chunks_exact(dim)) {
-        let vector = encode_vector(dtype, row).map_err(|e| ResidentTaskError::Index(e.to_string()))?;
+        let vector = encode_vector(dtype, row).map_err(|e| ResidentTaskErrorIndex(e.to_string()))?;
         let meta = ChunkMeta::decode(meta).map_err(|e| {
             Contract(format!("entry {}: invalid meta: {e:?}", entry.0))
         })?;
-        store.upsert(*entry, &vector, &meta).map_err(|e| ResidentTaskError::Index(e.to_string()))?;
+        store.upsert(*entry, &vector, &meta).map_err(|e| ResidentTaskErrorIndex(e.to_string()))?;
         hits.push((*entry, 0.0));
     }
     Ok(HitList(hits))

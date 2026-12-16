@@ -19,7 +19,7 @@ impl StreamBackend for CopyStreamBackend {
     fn record_event(&self) -> Result<Box<dyn GpuEventBackend>, String> {
         let ctx = &self.owner.ctx;
         ctx.bind_to_thread().map_err(textGpu)?;
-        let raw = create(sys::CUevent_flags::CU_EVENT_DISABLE_TIMING)
+        let raw = create(CUevent_flags::CU_EVENT_DISABLE_TIMING)
             .map_err(textGpu)?;
         let event = CuEventGpu {
             ctx: Arc::clone(ctx),

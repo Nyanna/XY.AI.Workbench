@@ -1,3 +1,4 @@
+use std::fs::write as write_file;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -55,7 +56,7 @@ pub(crate) fn config(index_dir: &Path, devices: DeviceSelection) -> ResidentConf
 pub(crate) fn write(root: &Path, relative: &str, content: impl AsRef<[u8]>) -> PathBuf {
     let path = root.join(relative);
     create_dir_all(path.parent().unwrap()).unwrap();
-    fs::write(&path, content).unwrap();
+    write_file(&path, content).unwrap();
     path
 }
 

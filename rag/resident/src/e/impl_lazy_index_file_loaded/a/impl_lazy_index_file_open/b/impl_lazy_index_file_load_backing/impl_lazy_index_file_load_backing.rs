@@ -1,3 +1,5 @@
+use crate::a::access_kind::AccessKind::Mmap as AccessKindMmap;
+use memmap2::Mmap;
 use crate::a::access_kind::AccessKind;
 use crate::a::advice_advice::AdviceAdvice;
 use crate::a::advice_error::AdviceError;
@@ -23,7 +25,7 @@ impl LazyIndexFile {
     pub(crate) fn load_backing(&self) -> Result<(Backing, AccessKind), OpenError> {
         if self.options.use_mmap {
             match File::open(&self.path)
-                .and_then(|f| { unsafe { memmap2::Mmap::map(&f) } })
+                .and_then(|f| { unsafe { Mmap::map(&f) } })
             {
                 Ok(map) => {
                     let map = Arc::new(map);
@@ -40,7 +42,7 @@ impl LazyIndexFile {
                         );
                     }
                     self.advice.set(advisor);
-                    return Ok((Mapped(map), AccessKind::Mmap));
+                    return Ok((Mapped(map), AccessKindMmap));
                 }
                 Err(err) => {
                     warn!(

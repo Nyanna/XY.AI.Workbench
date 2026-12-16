@@ -32,7 +32,7 @@ impl StreamOwnerCuda {
         unsafe {
             cuStreamCreateWithPriority(
                 &mut raw,
-                sys::CUstream_flags::CU_STREAM_NON_BLOCKING as u32,
+                CUstream_flags::CU_STREAM_NON_BLOCKING as u32,
                 level,
             )
         }

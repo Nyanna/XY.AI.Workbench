@@ -1,3 +1,4 @@
+use crate::a::resident_error::ResidentError::Engine as ResidentErrorEngine;
 use crate::b::batch_info::BatchInfo;
 use crate::a::cpu_subengine_name::CPU_SUBENGINE_NAME;
 use crate::g::chain_input::ChainInput;
@@ -164,7 +165,7 @@ impl ResidentCore {
             })?;
         if !late.bind(engine.sink()) {
             return Err(
-                ResidentError::Engine("the step sink was already bound".to_string()),
+                ResidentErrorEngine("the step sink was already bound".to_string()),
             );
         }
         Ok(ResidentCore {

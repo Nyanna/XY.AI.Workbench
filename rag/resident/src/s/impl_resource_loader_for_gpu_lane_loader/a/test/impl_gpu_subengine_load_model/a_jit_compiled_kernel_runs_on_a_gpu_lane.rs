@@ -1,8 +1,9 @@
+use crate::a::device_handle::DeviceHandle::GpuHandle;
+use crate::d::kernel_enum::Kernel::Gpu;
 use crate::a::arch_level::ArchLevel;
 use crate::a::code_kind::CodeKind;
 use crate::e::cuda_backend::CudaBackend;
 use crate::a::d_type_d::DTypeD;
-use crate::a::device_handle::DeviceHandle;
 use crate::a::driver_launcher_driver::DriverLauncherDriver;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
@@ -11,7 +12,6 @@ use crate::q::gpu_device_manager::GpuDeviceManager;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::f::gpu_launcher::GpuLauncher;
 use crate::i::gpu_shared::GpuShared;
-use crate::d::kernel_enum::Kernel;
 use crate::a::kernel_error::KernelError;
 use crate::b::kernel_key::KernelKey;
 use crate::g::kernel_register::KernelRegister;
@@ -46,7 +46,7 @@ fn a_jit_compiled_kernel_runs_on_a_gpu_lane() {
         .kernels
         .request("smoke_write_values", DTypeD::F32, Variant::default())
     {
-        Ok(Kernel::Gpu(kernel)) => kernel,
+        Ok(Gpu(kernel)) => kernel,
         Ok(_) => panic!("a registered source yields a GPU kernel"),
         Err(e) => panic!("JIT build failed: {e:?}"),
     };
@@ -56,7 +56,7 @@ fn a_jit_compiled_kernel_runs_on_a_gpu_lane() {
     backend.retain_primary_context(0).unwrap();
     let stream = backend.create_stream(0, Normal).unwrap();
     let lane = Lane::new(
-        LaneConfig::preset(Query, DeviceHandle::GpuHandle(0)),
+        LaneConfig::preset(Query, GpuHandle(0)),
         Some(stream),
     );
     let ctx = CudaContext::new(0).unwrap();

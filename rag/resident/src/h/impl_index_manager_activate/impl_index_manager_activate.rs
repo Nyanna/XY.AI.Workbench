@@ -1,3 +1,6 @@
+use RoleManager::Done;
+use RoleManager::Initializer;
+use RoleManager::Waiter;
 use crate::a::attempt_manager::AttemptManager;
 use crate::d::index::Index;
 use crate::a::index_id::IndexId;
@@ -25,12 +28,12 @@ impl IndexManager {
             let mut state = self.lock();
             let index = state.index.clone().ok_or_else(|| self.unavailable())?;
             let role = match &state.phase {
-                Active => RoleManager::Done,
-                Initializing(attempt) => RoleManager::Waiter(Arc::clone(attempt)),
+                Active => Done,
+                Initializing(attempt) => Waiter(Arc::clone(attempt)),
                 Inactive => {
                     let attempt = AttemptManager::new();
                     state.phase = Initializing(Arc::clone(&attempt));
-                    RoleManager::Initializer(attempt)
+                    Initializer(attempt)
                 }
             };
             (index, role)
@@ -40,9 +43,9 @@ impl IndexManager {
             reason,
         };
         match role {
-            RoleManager::Done => Ok(()),
-            RoleManager::Waiter(attempt) => attempt.wait().map_err(failed),
-            RoleManager::Initializer(attempt) => {
+            Done => Ok(()),
+            Waiter(attempt) => attempt.wait().map_err(failed),
+            Initializer(attempt) => {
                 let outcome = match catch_unwind(AssertUnwindSafe(|| init(&index))) {
                     Ok(result) => result,
                     Err(_) => Err("init panicked".to_string()),

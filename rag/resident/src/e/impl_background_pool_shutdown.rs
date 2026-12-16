@@ -1,3 +1,4 @@
+use std::thread::current;
 use crate::d::background_pool::BackgroundPool;
 use crate::c::pool_shared::PoolShared;
 use crate::b::queue_state::QueueState;
@@ -10,7 +11,7 @@ impl BackgroundPool {
         lock(&self.shared.state).closed = true;
         self.shared.cv.notify_all();
         let mut workers = lock(&self.workers);
-        let current = thread::current().id();
+        let current = current().id();
         for h in workers.drain(..) {
             if h.thread().id() == current {
                 continue;

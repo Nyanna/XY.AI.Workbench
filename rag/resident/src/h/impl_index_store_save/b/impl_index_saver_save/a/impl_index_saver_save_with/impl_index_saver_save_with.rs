@@ -1,3 +1,4 @@
+use std::io::Result as IoResult;
 use crate::b::index_header::IndexHeader;
 use crate::f::index_saver::IndexSaver;
 use crate::c::save_config::SaveConfig;
@@ -7,7 +8,6 @@ use crate::d::snapshot::Snapshot;
 use crate::e::snapshot_source::SnapshotSource;
 use crate::a::snapshot_token::SnapshotToken;
 use std::clone::Clone;
-use std::io;
 use std::ops::Fn;
 use std::option::Option::Some;
 use std::path::Path;
@@ -22,7 +22,7 @@ use tracing::info;
 impl IndexSaver {
     pub(crate) fn save_with(
         &self,
-        sync_dir: &dyn Fn(&Path) -> io::Result<()>,
+        sync_dir: &dyn Fn(&Path) -> IoResult<()>,
     ) -> Result<SaveOutcome, SaveError> {
         let _serial = self.lock.lock().unwrap_or_else(PoisonError::into_inner);
         let Some(snapshot) = self.source.snapshot() else {

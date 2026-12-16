@@ -1,3 +1,4 @@
+use candle_core::DType;
 use crate::a::adapter_error::AdapterError;
 use crate::i::impl_fused_max_sim_new::tests::cpu_ops::CpuOps;
 use crate::i::impl_fused_max_sim_new::tests::dim_max::DIMMax;
@@ -59,7 +60,7 @@ impl TileOps for CpuOps {
     fn sum_f32(&self, v: &LibTensor) -> Result<f32, AdapterError> {
         let s = v
             .lib()
-            .to_dtype(candle_core::DType::F32)
+            .to_dtype(DType::F32)
             .map_err(lib)?
             .sum_all()
             .map_err(lib)?;

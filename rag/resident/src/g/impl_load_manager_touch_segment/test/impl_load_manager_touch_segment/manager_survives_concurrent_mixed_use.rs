@@ -1,3 +1,4 @@
+use std::thread::scope;
 use crate::g::impl_load_manager_plan::a::access::Access;
 use crate::c::entry_set::EntrySet;
 use crate::e::load_manager::LoadManager;
@@ -9,7 +10,7 @@ use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::
 #[test]
 fn manager_survives_concurrent_mixed_use() {
     let (_, m) = manager_with(Ok);
-    std::thread::scope(|scope| {
+    scope(|scope| {
         for t in 0..4u64 {
             let m = &m;
             scope

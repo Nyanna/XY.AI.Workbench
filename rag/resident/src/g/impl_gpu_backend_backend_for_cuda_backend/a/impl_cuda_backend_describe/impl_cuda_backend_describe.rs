@@ -18,11 +18,11 @@ impl CudaBackend {
         let capability = ComputeCapability {
             major: Self::attribute(
                 dev,
-                sys::CUdevice_attribute::CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR,
+                CUdevice_attribute::CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MAJOR,
             )?,
             minor: Self::attribute(
                 dev,
-                sys::CUdevice_attribute::CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MINOR,
+                CUdevice_attribute::CU_DEVICE_ATTRIBUTE_COMPUTE_CAPABILITY_MINOR,
             )?,
         };
         let info = GpuDeviceInfo {
@@ -31,7 +31,7 @@ impl CudaBackend {
             compute_capability: capability,
             multiprocessors: Self::attribute(
                 dev,
-                sys::CUdevice_attribute::CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT,
+                CUdevice_attribute::CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT,
             )?,
             total_memory: unsafe { total_mem(dev) }.map_err(textCuda)? as u64,
         };

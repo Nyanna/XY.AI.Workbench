@@ -1,3 +1,4 @@
+use crate::f::step_output::StepOutput::Device;
 use crate::a::batch::Batch;
 use crate::f::batch_runner::BatchRunner;
 use crate::g::chain_input::ChainInput;
@@ -260,7 +261,7 @@ fn device_embedding_outcome(
     if outcome.is_err() {
         workspace.release(handle);
     }
-    outcome.map(StepOutput::Device)
+    outcome.map(Device)
 }
 
 /// Leases the encoder of the batch without blocking, enqueues forward pass and pooling of every

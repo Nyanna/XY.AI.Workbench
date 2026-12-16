@@ -1,3 +1,4 @@
+use crate::a::resident_error::ResidentError::Index as ResidentErrorIndex;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
@@ -28,7 +29,7 @@ pub(crate) fn resolve_search_hits(
             continue;
         }
         let meta = ChunkMeta::decode(&entry.meta).map_err(|error| {
-            ResidentError::Index(format!("entry {:?}: invalid chunk metadata: {error}", hit.id))
+            ResidentErrorIndex(format!("entry {:?}: invalid chunk metadata: {error}", hit.id))
         })?;
         let path = Path::new(&meta.root).join(&meta.path);
         let snippet = read_snippet(&path, &meta);

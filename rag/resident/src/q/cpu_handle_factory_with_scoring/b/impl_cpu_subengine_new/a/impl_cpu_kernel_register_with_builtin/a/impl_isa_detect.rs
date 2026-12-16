@@ -1,3 +1,4 @@
+use crate::a::isa::Isa::Avx2Fma;
 use crate::a::isa::Isa;
 use std::is_x86_feature_detected;
 
@@ -5,10 +6,10 @@ impl Isa {
     pub(crate) fn detect() -> Isa {
         #[cfg(target_arch = "x86_64")]
         {
-            if std::is_x86_feature_detected!("avx2")
-                && std::is_x86_feature_detected!("fma")
+            if is_x86_feature_detected!("avx2")
+                && is_x86_feature_detected!("fma")
             {
-                return Isa::Avx2Fma;
+                return Avx2Fma;
             }
         }
         Scalar

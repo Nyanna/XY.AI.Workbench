@@ -1,3 +1,4 @@
+use std::thread::scope;
 use crate::a::closed_gate::ClosedGate;
 use crate::b::device_counters::DeviceCounters;
 use crate::o::engine::Engine;
@@ -93,7 +94,7 @@ fn shutdown_cancels_a_synchronized_gpu_batch() {
     drop(gpu);
     drop(general);
     assert_eq!(task.state(), TaskState::Claimed);
-    thread::scope(|scope| {
+    scope(|scope| {
         let shutdown = scope.spawn(|| engine.shutdown());
         while !lock(&engine.wiring.completion.entries).is_empty() {
             yield_now();

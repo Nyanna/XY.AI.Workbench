@@ -1,3 +1,4 @@
+use std::io::Result as IoResult;
 use crate::a::col_vector::COL_VECTOR;
 use crate::b::entry_data::EntryData;
 use crate::a::entry_id::EntryId;
@@ -62,7 +63,7 @@ impl IndexSaver {
     pub(crate) fn persist(
         &self,
         snapshot: &Snapshot,
-        sync_dir: &dyn Fn(&Path) -> io::Result<()>,
+        sync_dir: &dyn Fn(&Path) -> IoResult<()>,
     ) -> Result<SaveOutcome, String> {
         let config = &self.config;
         if config.row_group_rows == 0 {

@@ -50,7 +50,7 @@ impl ModuleLoader for DriverLoaderDriver {
         });
         let function = unsafe { get_function(raw, name) }
             .map_err(|e| {
-                if e.0 == sys::CUresult::CUDA_ERROR_NOT_FOUND {
+                if e.0 == CUresult::CUDA_ERROR_NOT_FOUND {
                     MissingSymbol(symbol.to_string())
                 } else {
                     Other(textDriver(e))

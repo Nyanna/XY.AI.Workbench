@@ -1,3 +1,4 @@
+use candle_core::Result as CandleResult;
 use crate::a::lib_tensor::LibTensor;
 use crate::a::norm_epsilon::NORM_EPSILON;
 use crate::a::normalization::Normalization;
@@ -34,7 +35,7 @@ pub(crate) fn pool_on_device(
             pool_norm.dim
         ));
     }
-    let pool = || -> candle_core::Result<Tensor> {
+    let pool = || -> CandleResult<Tensor> {
         let weights: Vec<f32> = mask.iter().map(|&m| if m != 0 { 1.0 } else { 0.0 }).collect();
         let weights = Tensor::from_vec(weights, (dims[0], dims[1]), hidden.tensor.device())?;
         let summed = hidden.tensor.broadcast_mul(&weights.unsqueeze(2)?)?.sum(1)?;

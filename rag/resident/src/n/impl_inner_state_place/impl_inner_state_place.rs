@@ -1,3 +1,5 @@
+use crate::c::placement::Placement::Placed as PlacementPlaced;
+use crate::c::target_placement::TargetPlacement::Unpublished as TargetPlacementUnpublished;
 use crate::a::entry_id::EntryId;
 use crate::b::entry_ref::EntryRef;
 use crate::e::gpu_manager_error::GpuManagerError;
@@ -16,7 +18,6 @@ use crate::a::slot_kernel::SlotKernel;
 use crate::b::slot_ref::SlotRef;
 use crate::a::stamp::Stamp;
 use crate::j::state_state::StateState;
-use crate::c::target_placement::TargetPlacement;
 use crate::g::unpublished::Unpublished;
 use crate::d::update_queue::UpdateQueue;
 use crate::d::write_error::WriteError;
@@ -74,7 +75,7 @@ impl InnerState {
                     .push_bind(entry, SlotRef { segment, slot }, stamp);
                 Some(segment)
             }
-            TargetPlacement::Unpublished(region) => {
+            TargetPlacementUnpublished(region) => {
                 let mut state = lock(&self.state);
                 if let Some(open) = state
                     .unpublished
@@ -92,7 +93,7 @@ impl InnerState {
             }
         };
         Ok(
-            Placement::Placed(Placed {
+            PlacementPlaced(Placed {
                 bytes: self.slot_bytes,
                 segment,
             }),

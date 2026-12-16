@@ -1,7 +1,9 @@
+use crate::a::device_handle::DeviceHandle::GpuHandle;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::f::gpu_error::GpuError::Subengine as GpuErrorSubengine;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::d_type_d::DTypeD;
 use crate::d::detected_capabilities::DetectedCapabilities;
-use crate::a::device_handle::DeviceHandle;
 use crate::b::fp16_first_policy::Fp16FirstPolicy;
 use crate::f::gpu_backend_backend::GpuBackendBackend;
 use crate::e::gpu_config::GpuConfig;
@@ -20,7 +22,6 @@ use crate::a::lane_kind::LaneKind;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::d::loaded_encoder::LoadedEncoder;
 use crate::a::model_id::ModelId;
-use crate::a::queue_kind::QueueKind;
 use crate::h::queue_registrations::QueueRegistrations;
 use crate::a::resource_kind::ResourceKind;
 use crate::d::resource_registry::ResourceRegistry;
@@ -50,7 +51,7 @@ impl GpuSubengine {
         detected: DetectedCapabilities,
     ) -> Result<Arc<GpuSubengine>, GpuError> {
         let ordinal = info.ordinal;
-        let device = DeviceHandle::GpuHandle(ordinal);
+        let device = GpuHandle(ordinal);
         let lanes = [
             Query,
             Insert,
@@ -65,7 +66,7 @@ impl GpuSubengine {
                 SubengineConfig {
                     name: format!("gpu:{ordinal}"),
                     device,
-                    own_queue: QueueKind::Gpu,
+                    own_queue: Gpu,
                     own_capabilities: detected.capabilities.clone(),
                     shared_capabilities: detected.capabilities.clone(),
                     offers: vec![
@@ -80,7 +81,7 @@ impl GpuSubengine {
                 Arc::clone(&shared.kernels) as Arc<dyn KernelProvider>,
                 Arc::clone(&shared.registrations),
             )
-            .map_err(GpuError::Subengine)?;
+            .map_err(GpuErrorSubengine)?;
         core.adopt_scorer();
         let offers = Subengine::offers(&core);
         let vram = VramManager::new(ordinal, Arc::clone(&backend), &cfg);

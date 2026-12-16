@@ -1,3 +1,8 @@
+use JobEngine::Handle;
+use JobEngine::Plain;
+use crate::b::engine_error::EngineError::Planner as EngineErrorPlanner;
+use crate::b::engine_error::EngineError::Subengine as EngineErrorSubengine;
+use crate::p::subengine_spec::SubengineSpec::HandleFactory as SubengineSpecHandleFactory;
 use crate::a::abort_step::AbortStep;
 use crate::b::batch_info::BatchInfo;
 use crate::g::chain_input::ChainInput;
@@ -34,7 +39,6 @@ use crate::f::subengine::Subengine;
 use crate::o::subengine_factory::SubengineFactory;
 use crate::j::subengine_handle::SubengineHandle;
 use crate::b::subengine_notifier::SubengineNotifier;
-use crate::p::subengine_spec::SubengineSpec;
 use crate::a::wake_wake::WakeWake;
 use crate::i::worker_loop::WorkerLoop;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::build_worker_loop::build_worker_loop;
@@ -104,9 +108,9 @@ where
             .unwrap_or_else(|| self.models[0].model_id.clone());
         let mut builder = PlannerBuilder::new(registry, resolver, values);
         for model in self.models {
-            builder = builder.model(model).map_err(EngineError::Planner)?;
+            builder = builder.model(model).map_err(EngineErrorPlanner)?;
         }
-        builder = builder.default_model(&default_model).map_err(EngineError::Planner)?;
+        builder = builder.default_model(&default_model).map_err(EngineErrorPlanner)?;
         for (id, _) in &self.indexes {
             builder = builder.index(id.clone());
         }
@@ -136,19 +140,19 @@ where
                     deferred.push(Arc::clone(&wrapper));
                     subengines.push(Arc::clone(&wrapper) as Arc<dyn Subengine>);
                     handles.push(None);
-                    jobs.push((index, name, wrapper, JobEngine::Plain(f)));
+                    jobs.push((index, name, wrapper, Plain(f)));
                 }
-                SubengineSpec::HandleFactory(name, f) => {
+                SubengineSpecHandleFactory(name, f) => {
                     let wrapper = DeferredSubengine::new(name.clone());
                     deferred.push(Arc::clone(&wrapper));
                     subengines.push(Arc::clone(&wrapper) as Arc<dyn Subengine>);
                     handles.push(None);
-                    jobs.push((index, name, wrapper, JobEngine::Handle(f)));
+                    jobs.push((index, name, wrapper, Handle(f)));
                 }
             }
         }
         for s in &subengines {
-            builder = builder.subengine(Arc::clone(s)).map_err(EngineError::Planner)?;
+            builder = builder.subengine(Arc::clone(s)).map_err(EngineErrorPlanner)?;
         }
         let planner = Arc::new(builder.build());
         let processor: Arc<Proc<D, T, E, V, R, OE>> = Processor::new(
@@ -184,12 +188,12 @@ where
         };
         for (index, name, wrapper, job) in jobs {
             let created = match job {
-                JobEngine::Plain(f) => f(&wiring).map(|s| (s, None)),
-                JobEngine::Handle(f) => {
+                Plain(f) => f(&wiring).map(|s| (s, None)),
+                Handle(f) => {
                     f(&wiring).map(|h| (Arc::clone(h.subengine()), Some(h)))
                 }
             };
-            let fail = |reason: String| EngineError::Subengine {
+            let fail = |reason: String| EngineErrorSubengine {
                 name: name.clone(),
                 reason,
             };
@@ -207,7 +211,7 @@ where
             wrapper.bind(instance);
             handles[index] = handle;
         }
-        planner.start().map_err(EngineError::Planner)?;
+        planner.start().map_err(EngineErrorPlanner)?;
         let cfg = self
             .workers
             .unwrap_or(PoolConfig {

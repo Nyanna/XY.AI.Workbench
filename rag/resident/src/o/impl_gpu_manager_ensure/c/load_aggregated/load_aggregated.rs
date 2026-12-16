@@ -1,3 +1,4 @@
+use std::thread::scope;
 use crate::e::cell_selector::CellSelector;
 use crate::a::entry_id::EntryId;
 use crate::c::entry_set::EntrySet;
@@ -59,7 +60,7 @@ where
     if groups.is_empty() {
         return Vec::new();
     }
-    std::thread::scope(|s| {
+    scope(|s| {
         let handles: Vec<_> = groups
             .iter()
             .map(|(index, scopes)| {

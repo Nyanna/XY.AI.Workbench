@@ -1,3 +1,4 @@
+use crate::d::ram_data::RamData::ScoredHitResult as RamDataScoredHitResult;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
@@ -17,7 +18,6 @@ use crate::a::model_id::ModelId;
 use crate::r::impl_resident_stats::a::op_class::OpClass;
 use crate::b::payload_index::PayloadIndex;
 use crate::a::precision::Precision;
-use crate::d::ram_data::RamData;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::c::scored_hit_result::ScoredHitResult;
@@ -95,7 +95,7 @@ fn embed_and_search_run_on_the_gpu() {
     let found = wait_output(engine.enqueue(search, TaskParams::default()).unwrap());
     let hits = match &found {
         Ok(Ram(HitList(hits))) => hits.clone(),
-        Ok(Ram(RamData::ScoredHitResult(result))) => {
+        Ok(Ram(RamDataScoredHitResult(result))) => {
             result.hits.iter().map(|hit| (hit.id, hit.score)).collect()
         }
         other => panic!("search must succeed: {other:?}"),

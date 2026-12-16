@@ -1,3 +1,4 @@
+use tokenizers::Tokenizer;
 use crate::a::tokenizer_error::TokenizerError;
 use crate::a::tokenizer_tokenizer::TokenizerTokenizer;
 use std::ops::Fn;
@@ -25,7 +26,7 @@ impl TokenizerTokenizer {
             path: path.to_path_buf(),
             reason,
         };
-        let mut inner = tokenizers::Tokenizer::from_file(path)
+        let mut inner = Tokenizer::from_file(path)
             .map_err(|e| load_err(e.to_string()))?;
         inner
             .with_truncation(

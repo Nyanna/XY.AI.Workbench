@@ -1,3 +1,4 @@
+use crate::d::gpu_kernel_error::GpuKernelError::Kernel as GpuKernelErrorKernel;
 use crate::a::d_type_d::DTypeD;
 use crate::c::gpu_kernel::GpuKernel;
 use crate::d::gpu_kernel_error::GpuKernelError;
@@ -30,7 +31,7 @@ impl<const DIM: usize> GpuKernels<DIM> {
             Ok(Gpu(k)) => Ok(Arc::clone(&k.function)),
             Ok(Library(_) | Cpu(_)) => {
                 Err(
-                    GpuKernelError::Kernel(
+                    GpuKernelErrorKernel(
                         Unavailable(
                             format!(
                                 "{name}: resolved to a library kernel, not a gpu kernel"
@@ -39,7 +40,7 @@ impl<const DIM: usize> GpuKernels<DIM> {
                     ),
                 )
             }
-            Err(e) => Err(GpuKernelError::Kernel(e)),
+            Err(e) => Err(GpuKernelErrorKernel(e)),
         }
     }
 }

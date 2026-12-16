@@ -1,3 +1,4 @@
+use crate::c::slot_entry::SlotEntry::Live as SlotEntryLive;
 use crate::b::checksum_provider::ChecksumProvider;
 use crate::b::entry_error::EntryError;
 use crate::a::entry_id::EntryId;
@@ -8,7 +9,6 @@ use crate::a::meta_source::MetaSource;
 use crate::a::open_error::OpenError;
 use crate::c::runtime::Runtime;
 use crate::a::shared_bytes::SharedBytes;
-use crate::c::slot_entry::SlotEntry;
 use crate::a::stamp::Stamp;
 use crate::a::stamp_counter::StampCounter;
 use crate::a::stamp_error::StampError;
@@ -49,7 +49,7 @@ impl EntryStore {
         overlay
             .insert(
                 id,
-                SlotEntry::Live(Live {
+                SlotEntryLive(Live {
                     vector: SharedBytes::from(vector),
                     meta,
                     stamp,

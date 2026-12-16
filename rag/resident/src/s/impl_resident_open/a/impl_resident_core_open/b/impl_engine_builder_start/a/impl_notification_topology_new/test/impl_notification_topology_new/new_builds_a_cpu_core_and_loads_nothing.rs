@@ -17,7 +17,7 @@ use crate::f::subengine::Subengine;
 use crate::i::subengine_core::SubengineCore;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::config_cpu::configCpu;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::deps::deps;
-use crate::c::fp32_fn::fp32;
+use crate::c::fp32_fn::fp32 as fp32_capability;
 use crate::a::logical_cores::logical_cores;
 use crate::c::operands::operands;
 use crate::e::precision_capabilities::precision_capabilities::precision_capabilities;
@@ -33,8 +33,8 @@ fn new_builds_a_cpu_core_and_loads_nothing() {
     let sub = CpuSubengine::new(configCpu(), deps).unwrap();
     let expected = precision_capabilities(CpuKind);
     let mut fp32 = CapabilitySet::new();
-    fp32.add(operands(), crate::c::fp32_fn::fp32());
-    fp32.add(scoring(), crate::c::fp32_fn::fp32());
+    fp32.add(operands(), fp32_capability());
+    fp32.add(scoring(), fp32_capability());
     assert_eq!(expected, fp32);
     assert_eq!(
         Subengine::capabilities(&* sub), vec![(QueueKind::Cpu, expected.clone()),

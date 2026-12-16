@@ -1,3 +1,4 @@
+use crate::d::write_error::WriteError::Event as WriteErrorEvent;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
 use crate::c::pending_slot::PendingSlot;
@@ -25,7 +26,7 @@ impl SegmentWriter {
             }
         }
         match transfer.is_complete() {
-            Err(e) => Err(WriteError::Event(e)),
+            Err(e) => Err(WriteErrorEvent(e)),
             Ok(false) => Err(NotReady),
             Ok(true) => self.apply(&mut st, res.slot),
         }

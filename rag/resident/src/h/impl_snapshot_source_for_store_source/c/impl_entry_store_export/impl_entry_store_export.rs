@@ -1,3 +1,4 @@
+use crate::c::slot_entry::SlotEntry::Live as SlotEntryLive;
 use crate::a::entry_id::EntryId;
 use crate::e::entry_store::EntryStore;
 use crate::h::impl_snapshot_source_for_store_source::a::export_error::ExportError;
@@ -8,7 +9,6 @@ use crate::b::live::Live;
 use crate::a::open_error::OpenError;
 use crate::c::runtime::Runtime;
 use crate::a::shared_bytes::SharedBytes;
-use crate::c::slot_entry::SlotEntry;
 use crate::a::stamp::Stamp;
 use crate::a::stamp_counter::StampCounter;
 use std::clone::Clone;
@@ -40,7 +40,7 @@ impl EntryStore {
             self.export_file_rows(file, &overlay, &mut entries)?;
         }
         for (id, slot) in overlay {
-            if let SlotEntry::Live(live) = slot {
+            if let SlotEntryLive(live) = slot {
                 entries
                     .push(ExportedEntry {
                         id,

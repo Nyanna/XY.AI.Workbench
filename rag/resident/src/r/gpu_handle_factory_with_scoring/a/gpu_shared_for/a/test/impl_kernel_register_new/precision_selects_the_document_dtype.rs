@@ -21,7 +21,7 @@ use std::iter::Iterator;
 #[test]
 fn precision_selects_the_document_dtype() {
     let fx = fixtureGpuMeasurer();
-    let fp16 = comboGpu("2").with(scoring(), crate::c::fp16::fp16()).unwrap();
+    let fp16 = comboGpu("2").with(scoring(), fp16()).unwrap();
     assert!(
         matches!(fx.gpu.deviation(& fp16).unwrap(), DeviationOutcome::Measured { .. })
     );

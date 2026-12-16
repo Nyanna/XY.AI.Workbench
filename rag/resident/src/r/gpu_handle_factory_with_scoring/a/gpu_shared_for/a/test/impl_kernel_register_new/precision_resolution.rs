@@ -31,6 +31,6 @@ fn precision_resolution() {
     assert!(gpu_dtype(& differ).unwrap_err().contains("disagree"));
     let unsupported = with(scoring(), ValueCapability::new("bf16"));
     assert!(gpu_dtype(& unsupported).unwrap_err().contains("scoring"));
-    let int8 = with(operands(), crate::c::int8::int8());
+    let int8 = with(operands(), int8());
     assert!(gpu_dtype(& int8).unwrap_err().contains("operands"));
 }

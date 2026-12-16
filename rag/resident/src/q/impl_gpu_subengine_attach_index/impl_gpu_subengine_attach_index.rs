@@ -1,3 +1,4 @@
+use crate::f::gpu_error::GpuError::IndexMemory as GpuErrorIndexMemory;
 use crate::g::allocator_set::AllocatorSet;
 use crate::b::arena_capacities::ArenaCapacities;
 use crate::a::d_type_d::DTypeD;
@@ -97,7 +98,7 @@ impl GpuSubengine {
                         segment_bytes: spec.segment_bytes,
                     },
                 )
-                .map_err(GpuError::IndexMemory)?,
+                .map_err(GpuErrorIndexMemory)?,
         );
         let ops = Arc::new(IndexOperations::new(manager, Arc::clone(&gpu), queue));
         let memory = Arc::new(IndexMemory { gpu, ops });

@@ -1,6 +1,6 @@
+use crate::d::ram_data::RamData::ScoredHitResult as RamDataScoredHitResult;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
-use crate::d::ram_data::RamData;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::c::scored_hit_result::ScoredHitResult;
 use crate::f::step_output::StepOutput;
@@ -34,7 +34,7 @@ pub(crate) fn task_result(
         (TaskResultKind::EntryRefs, HitList(hits)) => {
             Ok(TaskResult::EntryRefs(hits.into_iter().map(|(id, _)| id).collect()))
         }
-        (TaskResultKind::EntryRefs, RamData::ScoredHitResult(scored)) => {
+        (TaskResultKind::EntryRefs, RamDataScoredHitResult(scored)) => {
             Ok(
                 TaskResult::EntryRefs(
                     scored.hits.into_iter().map(|hit| hit.id).collect(),
@@ -55,7 +55,7 @@ pub(crate) fn task_result(
                 ),
             )
         }
-        (TaskResultKind::Hits, RamData::ScoredHitResult(scored)) => {
+        (TaskResultKind::Hits, RamDataScoredHitResult(scored)) => {
             Ok(TaskResult::Hits(scored.hits))
         }
         (kind, _) => {

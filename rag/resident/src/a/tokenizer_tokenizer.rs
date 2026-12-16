@@ -1,6 +1,8 @@
+use tokenizers::Tokenizer;
+
 /// Immutable after loading.
 pub(crate) struct TokenizerTokenizer {
-    pub(crate) inner: tokenizers::Tokenizer,
+    pub(crate) inner: Tokenizer,
     pub(crate) max_len: usize,
 }
 

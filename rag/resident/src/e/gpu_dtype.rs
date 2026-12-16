@@ -34,8 +34,8 @@ pub(crate) fn gpu_dtype(combo: &Combination) -> Result<DTypeD, String> {
             }
         }
     };
-    let scoring = crate::c::scoring_fn::scoring();
-    let operands = crate::c::operands::operands();
+    let scoring = scoring();
+    let operands = operands();
     let by_scoring = check(&scoring)?;
     let by_operands = check(&operands)?;
     match (by_scoring, by_operands) {

@@ -1,3 +1,4 @@
+use crate::a::resident_error::ResidentError::Task as ResidentErrorTask;
 use crate::a::entry_id::EntryId;
 use crate::r::impl_resident_index_tree::b::ingest_batches::IngestBatches;
 use crate::r::impl_resident_index_tree::a::pending_write::PendingWrite;
@@ -26,14 +27,14 @@ impl<'a> IngestBatches<'a> {
             }
             EntryRefs(refs) => {
                 Err(
-                    ResidentError::Task(
+                    ResidentErrorTask(
                         format!("expected one reference to entry {}, got {refs:?}", id.0),
                     ),
                 )
             }
             _ => {
                 Err(
-                    ResidentError::Task(
+                    ResidentErrorTask(
                         "index write must yield entry references".to_owned(),
                     ),
                 )

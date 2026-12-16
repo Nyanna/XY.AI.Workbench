@@ -1,3 +1,4 @@
+use crate::f::gpu_error::GpuError::Budget as GpuErrorBudget;
 use crate::c::access_region::AccessRegion;
 use crate::g::allocator_set::AllocatorSet;
 use crate::b::allocator_set_error::AllocatorSetError;
@@ -30,13 +31,13 @@ impl VramManager {
                 &*query,
                 self.capacities.generation_reserve(self.generations),
             )
-            .map_err(GpuError::Budget)?;
+            .map_err(GpuErrorBudget)?;
         fit_check(&self.capacities, budget.free, self.headroom)
-            .map_err(GpuError::Budget)?;
+            .map_err(GpuErrorBudget)?;
         let set = Arc::new(ArenaSet::new(self.capacities));
         let mut regions = HashMap::with_capacity(ArenaKind::ALL.len());
         for kind in ArenaKind::ALL {
-            let arena = set.ensure(kind, &budget).map_err(GpuError::Budget)?;
+            let arena = set.ensure(kind, &budget).map_err(GpuErrorBudget)?;
             let region = self
                 .backend
                 .reserve_arena(self.ordinal, arena)

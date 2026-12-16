@@ -1,3 +1,4 @@
+use std::thread::scope;
 use crate::b::index_error::IndexError;
 use crate::e::load_manager::LoadManager;
 use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mock_index_load::MockIndexLoad;
@@ -12,7 +13,7 @@ use std::vec::Vec;
 fn concurrent_loading_creates_no_double_state() {
     let (_, m) = manager_with(Ok);
     let nodes: Vec<NodeId> = (1..=10).map(NodeId).collect();
-    let loaded: usize = std::thread::scope(|scope| {
+    let loaded: usize = scope(|scope| {
         let handles: Vec<_> = (0..8)
             .map(|_| scope.spawn(|| m.load_summaries(&nodes).unwrap()))
             .collect();

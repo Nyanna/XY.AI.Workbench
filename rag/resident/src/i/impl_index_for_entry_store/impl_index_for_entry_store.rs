@@ -1,3 +1,4 @@
+use crate::c::slot_entry::SlotEntry::Live as SlotEntryLive;
 use crate::a::access_method::AccessMethod;
 use crate::a::d_type_d::DTypeD;
 use crate::b::entry_error::EntryError;
@@ -14,7 +15,6 @@ use crate::b::payload_index::PayloadIndex;
 use crate::a::payload_ref::PayloadRef;
 use crate::c::runtime::Runtime;
 use crate::a::shared_bytes::SharedBytes;
-use crate::c::slot_entry::SlotEntry;
 use crate::a::stamp::Stamp;
 use crate::c::stamp_observer::StampObserver;
 use crate::b::stamp_signal::StampSignal;
@@ -49,7 +49,7 @@ impl Index for EntryStore {
 
     fn read(&self, id: EntryId) -> PayloadIndex {
         match self.overlay_lookup(id) {
-            Some(SlotEntry::Live(live)) => {
+            Some(SlotEntryLive(live)) => {
                 PayloadIndex {
                     vector: live.vector,
                     meta: live.meta,
@@ -62,7 +62,7 @@ impl Index for EntryStore {
 
     fn stamp(&self, id: EntryId) -> Option<Stamp> {
         match self.overlay_lookup(id) {
-            Some(SlotEntry::Live(live)) => Some(live.stamp),
+            Some(SlotEntryLive(live)) => Some(live.stamp),
             Some(Tombstone) => None,
             None => {
                 let file = self.file.as_ref()?;
@@ -84,7 +84,7 @@ impl Index for EntryStore {
             .overlay_read()
             .iter()
             .map(|(id, slot)| match slot {
-                SlotEntry::Live(live) => (*id, Some(live.stamp)),
+                SlotEntryLive(live) => (*id, Some(live.stamp)),
                 Tombstone => (*id, None),
             })
             .collect();

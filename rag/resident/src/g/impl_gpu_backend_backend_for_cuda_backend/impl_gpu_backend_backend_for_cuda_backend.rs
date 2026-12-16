@@ -1,3 +1,4 @@
+use std::ptr::write_bytes;
 use crate::c::access_region::AccessRegion;
 use crate::a::addr::Addr;
 use crate::b::arena::Arena;
@@ -114,7 +115,7 @@ impl GpuBackendBackend for CudaBackend {
                 let raw = unsafe { malloc_host(len, CU_MEMHOSTALLOC_PORTABLE) }
                     .map_err(textCuda)?;
                 let ptr = NonNull::new(raw.cast::<u8>()).ok_or("null host allocation")?;
-                unsafe { ptr::write_bytes(ptr.as_ptr(), 0, len) };
+                unsafe { write_bytes(ptr.as_ptr(), 0, len) };
                 Some(ptr)
             };
             let region = HostRegion {

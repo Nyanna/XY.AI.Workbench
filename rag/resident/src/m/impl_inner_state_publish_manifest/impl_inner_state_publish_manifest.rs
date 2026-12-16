@@ -1,3 +1,4 @@
+use crate::e::gpu_manager_error::GpuManagerError::Manifest as GpuManagerErrorManifest;
 use crate::e::gpu_manager_error::GpuManagerError;
 use crate::k::gpu_services::GpuServices;
 use crate::l::inner_state::InnerState;
@@ -26,7 +27,7 @@ impl InnerState {
             let base = store.current();
             let next = store
                 .successor(&base, specs.to_vec())
-                .map_err(GpuManagerError::Manifest)?;
+                .map_err(GpuManagerErrorManifest)?;
             match store.publish(next) {
                 Ok(previous) => {
                     lock(&self.state).previous_manifest = Some(Arc::new(previous));
@@ -37,7 +38,7 @@ impl InnerState {
                 ) if attempt < PUBLISH_ATTEMPTS => {
                     attempt += 1;
                 }
-                Err(e) => return Err(GpuManagerError::Manifest(e)),
+                Err(e) => return Err(GpuManagerErrorManifest(e)),
             }
         }
     }

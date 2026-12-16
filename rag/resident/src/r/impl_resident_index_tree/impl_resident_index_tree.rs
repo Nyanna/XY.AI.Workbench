@@ -1,3 +1,4 @@
+use crate::a::resident_error::ResidentError::Index as ResidentErrorIndex;
 use crate::a::chunk_chunk::ChunkChunk;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::b::chunker::Chunker;
@@ -46,7 +47,7 @@ impl Resident {
             .core
             .store(index)
             .map_err(|error| match error {
-                ResidentError::Index(message) => Config(message),
+                ResidentErrorIndex(message) => Config(message),
                 other => other,
             })?;
         let _ingest = store.ingest.lock();
@@ -95,7 +96,7 @@ impl Resident {
                     batches.admit_file()?;
                     for chunk in chunks {
                         let range_error = |_| {
-                            ResidentError::Index(
+                            ResidentErrorIndex(
                                 format!(
                                     "{}: chunk location exceeds metadata limits", file.abs_path
                                     .display()

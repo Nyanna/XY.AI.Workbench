@@ -1,3 +1,5 @@
+use RoleKernel::Lead;
+use RoleKernel::Wait;
 use crate::a::arch_level::ArchLevel;
 use crate::a::code_kind::CodeKind;
 use crate::a::compute_capability::ComputeCapability;
@@ -50,17 +52,17 @@ impl KernelRegister {
             let mut slots = lock(&self.slots);
             match slots.get(key) {
                 Some(Ready(k)) => return Ok(Gpu(k.clone())),
-                Some(Pending(f)) => RoleKernel::Wait(f.clone()),
+                Some(Pending(f)) => Wait(f.clone()),
                 None => {
                     let f = Arc::new(FlightKernel::new());
                     slots.insert(key.clone(), Pending(f.clone()));
-                    RoleKernel::Lead(f)
+                    Lead(f)
                 }
             }
         };
         match role {
-            RoleKernel::Wait(f) => f.wait().map(Gpu),
-            RoleKernel::Lead(f) => {
+            Wait(f) => f.wait().map(Gpu),
+            Lead(f) => {
                 let started = Instant::now();
                 let result = self.build(key, &src);
                 {

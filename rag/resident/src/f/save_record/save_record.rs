@@ -1,3 +1,4 @@
+use std::io::Result as IoResult;
 use crate::e::calibration_record::CalibrationRecord;
 use crate::a::fingerprint::Fingerprint;
 use crate::b::persist_error::PersistError;
@@ -47,7 +48,7 @@ pub(crate) fn save_record(dir: &Path, record: &CalibrationRecord) -> Result<(), 
 
 pub(crate) static TMP_COUNTER: AtomicU64 = AtomicU64::new(0);
 
-pub(crate) fn write_then_rename(tmp: &Path, target: &Path, content: &str) -> std::io::Result<()> {
+pub(crate) fn write_then_rename(tmp: &Path, target: &Path, content: &str) -> IoResult<()> {
     let mut file = File::create(tmp)?;
     file.write_all(content.as_bytes())?;
     file.sync_all()?;

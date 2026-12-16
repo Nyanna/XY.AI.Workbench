@@ -1,3 +1,4 @@
+use crate::d::ram_data::RamData::ScoredHitResult as RamDataScoredHitResult;
 use crate::f::chain_kind::ChainKind;
 use crate::i::impl_collector_chain_collect::a::collected_result::CollectedResult;
 use crate::h::collector_chain::CollectorChain;
@@ -5,7 +6,6 @@ use crate::e::device_result::DeviceResult;
 use crate::d::embedding_task::EmbeddingTask;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
-use crate::d::ram_data::RamData;
 use crate::b::report_config::ReportConfig;
 use crate::a::report_error::ReportError;
 use crate::a::report_options::ReportOptions;
@@ -50,7 +50,7 @@ impl CollectorChain {
                             ),
                         )
                     }
-                    RamData::ScoredHitResult(result) => {
+                    RamDataScoredHitResult(result) => {
                         build_report(
                                 self.task_id,
                                 Some(params),

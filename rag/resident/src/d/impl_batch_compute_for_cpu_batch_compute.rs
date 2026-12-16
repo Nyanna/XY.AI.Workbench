@@ -1,3 +1,5 @@
+use crate::a::batch_kernel::BatchKernel::Add as BatchKernelAdd;
+use crate::a::batch_kernel::BatchKernel::Mul as BatchKernelMul;
 use crate::b::batch_compute::BatchCompute;
 use crate::a::batch_kernel::BatchKernel;
 use crate::a::compute_error::ComputeError;
@@ -32,10 +34,10 @@ impl BatchCompute for CpuBatchCompute {
         let a = inputs[0];
         let data = match kernel {
             MatMul => cpu_matmul(a, inputs[1])?,
-            BatchKernel::Add => {
+            BatchKernelAdd => {
                 a.data.iter().zip(&inputs[1].data).map(|(x, y)| x + y).collect()
             }
-            BatchKernel::Mul => {
+            BatchKernelMul => {
                 a.data.iter().zip(&inputs[1].data).map(|(x, y)| x * y).collect()
             }
             SoftmaxLastDim => cpu_softmax(a)?,

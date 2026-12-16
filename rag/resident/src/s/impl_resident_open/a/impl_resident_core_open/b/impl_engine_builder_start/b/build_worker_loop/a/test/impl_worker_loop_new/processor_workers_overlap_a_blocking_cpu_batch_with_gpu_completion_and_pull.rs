@@ -1,10 +1,11 @@
+use crate::a::device_handle::DeviceHandle::CpuHandle;
+use crate::a::queue_kind::QueueKind::Cpu;
 use crate::a::batch_limit::BatchLimit;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::chunk_struct::Chunk;
 use crate::c::claim_queue::ClaimQueue;
 use crate::k::impl_resource_exec_for_gpu_lane_resource::a::impl_gpu_lane_resource_launch::a::impl_gpu_lane_resource_park::a::completion_callback::CompletionCallback;
 use crate::h::cpu_lane_resource::CpuLaneResource;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::cpu_runner_processor::CpuRunnerProcessor;
-use crate::a::device_handle::DeviceHandle;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
 use crate::a::execution_environment::ExecutionEnvironment;
@@ -30,7 +31,6 @@ use crate::a::pool_config::PoolConfig;
 use crate::a::pool_error::PoolError;
 use crate::i::processor::Processor;
 use crate::d::queue::Queue;
-use crate::a::queue_kind::QueueKind;
 use crate::c::resource_struct::Resource;
 use crate::e::resource_exec::ResourceExec;
 use crate::a::resource_kind::ResourceKind;
@@ -95,17 +95,17 @@ fn processor_workers_overlap_a_blocking_cpu_batch_with_gpu_completion_and_pull()
     });
     let cpu = CpuLaneResource::new(
             LaneResourceConfig {
-                own: Arc::clone(processor.ops_queue_arc(QueueKind::Cpu)),
+                own: Arc::clone(processor.ops_queue_arc(Cpu)),
                 shared: Some(Arc::clone(&shared)),
                 filter: Arc::new(|_| true),
                 completion: None,
                 limit: Tasks(1),
                 notifier,
                 kind: Encoder,
-                device: DeviceHandle::CpuHandle,
+                device: CpuHandle,
             },
             LanePool::new(
-                LaneConfig::preset(Query, DeviceHandle::CpuHandle),
+                LaneConfig::preset(Query, CpuHandle),
                 Duration::from_secs(30),
             ),
             Arc::new(AtomicUsize::new(0)),
@@ -137,7 +137,7 @@ fn processor_workers_overlap_a_blocking_cpu_batch_with_gpu_completion_and_pull()
                     let id = claim.take_payload().unwrap().0;
                     let (event, control) = Event::mock();
                     let lane = Lane::new(
-                        LaneConfig::preset(Query, DeviceHandle::CpuHandle),
+                        LaneConfig::preset(Query, CpuHandle),
                         None,
                     );
                     let callback = gpu_completion.submit(lane, event, u64::from(id));

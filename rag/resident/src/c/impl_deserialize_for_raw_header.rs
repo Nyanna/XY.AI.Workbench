@@ -1,3 +1,4 @@
+use std::fmt::Result as FmtResult;
 use crate::a::raw_entry::RawEntry;
 use crate::b::raw_header::RawHeader;
 use serde::Deserialize;
@@ -23,7 +24,7 @@ impl<'de> Deserialize<'de> for RawHeader {
         struct V;
         impl<'de> Visitor<'de> for V {
             type Value = RawHeader;
-            fn expecting(&self, f: &mut Formatter<'_>) -> fmt::Result {
+            fn expecting(&self, f: &mut Formatter<'_>) -> FmtResult {
                 f.write_str("a safetensors header object")
             }
             fn visit_map<A: MapAccess<'de>>(

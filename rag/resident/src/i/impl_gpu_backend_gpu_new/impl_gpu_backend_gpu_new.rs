@@ -1,3 +1,5 @@
+use crate::a::device_handle::DeviceHandle::GpuHandle;
+use crate::a::device_kind::DeviceKind::GpuKind;
 use crate::g::allocator_set::AllocatorSet;
 use crate::b::allocator_set_error::AllocatorSetError;
 use crate::b::arena::Arena;
@@ -73,7 +75,7 @@ impl GpuBackendGpu {
         headroom: u64,
     ) -> Result<GpuBackendGpu, BackendErrorMemory> {
         let ordinal = match device {
-            DeviceHandle::GpuHandle(ordinal) => ordinal,
+            GpuHandle(ordinal) => ordinal,
             _ => return Err(unavailableGpu("device is not a GPU")),
         };
         let ctx = open_context(ordinal)?;
@@ -91,7 +93,7 @@ impl GpuBackendGpu {
         let bookkeeping = Arc::new(Bookkeeping::new(Arc::clone(&arenas)));
         let specs: Vec<(Arena, DeviceKind)> = created
             .iter()
-            .map(|a| (*a, DeviceKind::GpuKind))
+            .map(|a| (*a, GpuKind))
             .collect();
         let allocators = AllocatorSet::new(bookkeeping, &specs)
             .map_err(|_| AllocationFailed)?;
@@ -197,7 +199,7 @@ pub(crate) fn finish_setup(ctx: &Arc<CudaContext>, owner: &StreamOwnerGpu) -> Re
     unsafe {
         set_attribute(
             pool,
-            sys::CUmemPool_attribute::CU_MEMPOOL_ATTR_RELEASE_THRESHOLD,
+            CUmemPool_attribute::CU_MEMPOOL_ATTR_RELEASE_THRESHOLD,
             (&mut threshold as *mut u64).cast::<c_void>(),
         )
     }

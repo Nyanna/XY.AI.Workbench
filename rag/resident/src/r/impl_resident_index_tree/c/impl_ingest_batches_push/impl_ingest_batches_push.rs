@@ -1,3 +1,4 @@
+use crate::a::resident_error::ResidentError::Task as ResidentErrorTask;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::embedding_mode::EmbeddingMode;
 use crate::a::entry_id::EntryId;
@@ -56,7 +57,7 @@ impl<'a> IngestBatches<'a> {
         let (kind, task) = self
             .core
             .enqueue(task)
-            .map_err(|error| ResidentError::Task(
+            .map_err(|error| ResidentErrorTask(
                 format!("cannot enqueue index write: {error}"),
             ))?;
         self.in_flight.insert(id);

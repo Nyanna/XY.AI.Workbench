@@ -1,3 +1,4 @@
+use crate::c::placement::Placement::Placed as PlacementPlaced;
 use crate::a::entry_id::EntryId;
 use crate::m::gpu_manager::GpuManager;
 use crate::e::gpu_manager_error::GpuManagerError;
@@ -6,7 +7,6 @@ use crate::l::inner_state::InnerState;
 use crate::c::loaded_entry::LoadedEntry;
 use crate::b::payload_index::PayloadIndex;
 use crate::b::placed::Placed;
-use crate::c::placement::Placement;
 use crate::r::impl_residency_backend_for_index_operations::a::reconcile_outcome::ReconcileOutcome;
 use crate::e::reconciler::Reconciler;
 use crate::b::reconciliation::Reconciliation;
@@ -102,7 +102,7 @@ impl GpuManager {
                     continue;
                 };
                 match inner.place(id, vector, tokens, entry.stamp, false) {
-                    Ok(Placement::Placed(placed)) => {
+                    Ok(PlacementPlaced(placed)) => {
                         outcome.reloaded += 1;
                         if placed.segment != Some(resident.slot.segment) {
                             inner.retire(resident.slot, id);

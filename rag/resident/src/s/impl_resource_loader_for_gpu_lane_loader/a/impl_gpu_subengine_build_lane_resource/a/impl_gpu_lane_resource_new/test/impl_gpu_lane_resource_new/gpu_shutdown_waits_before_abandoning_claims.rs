@@ -1,3 +1,4 @@
+use std::thread::scope;
 use crate::a::batch_limit::BatchLimit;
 use crate::f::entry_gpu::EntryGpu;
 use crate::b::event_error::EventError;
@@ -17,7 +18,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_bu
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::wait_until_lane::wait_untilLane;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering::SeqCst;
-use std::thread;
 
 #[test]
 fn gpu_shutdown_waits_before_abandoning_claims() {
@@ -26,7 +26,7 @@ fn gpu_shutdown_waits_before_abandoning_claims() {
     fx.exec_own();
     let completion = fx.completion.as_ref().unwrap();
     assert_eq!(completion.entries.lock().unwrap().len(), 1);
-    thread::scope(|scope| {
+    scope(|scope| {
         let shutdown = scope.spawn(|| {
             let lanes = completion.drain();
             for lane in lanes {

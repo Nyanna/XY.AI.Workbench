@@ -1,3 +1,4 @@
+use crate::a::operation_kind::OperationKind::Pooling as OperationKindPooling;
 use crate::j::impl_expander_for_standard_expander::a::expand::a::cross_encoder_axis::CROSS_ENCODER_AXIS;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::config_error::ConfigError;
@@ -122,7 +123,7 @@ pub(crate) fn expand_embedding(
         chain
             .push(
                 planExpander(
-                    OperationKind::Pooling,
+                    OperationKindPooling,
                     params(Encoder, encoder_env, None),
                     OperationConfig {
                         pooling: Some(descriptor.pooling),

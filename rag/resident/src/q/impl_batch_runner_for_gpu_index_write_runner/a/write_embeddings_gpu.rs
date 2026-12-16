@@ -1,3 +1,6 @@
+use crate::d::output_error::OutputError::Kernel as OutputErrorKernel;
+use crate::d::output_error::OutputError::Lane as OutputErrorLane;
+use crate::d::output_error::OutputError::PoolNorm as OutputErrorPoolNorm;
 use crate::a::access_error::AccessError;
 use crate::a::adapter_error::AdapterError;
 use crate::a::addr::Addr;
@@ -47,7 +50,7 @@ pub(crate) fn write_embeddings_gpu(
         return Err(Incompatible(out_dtype));
     }
     if norm.dim == 0 {
-        return Err(OutputError::PoolNorm(ZeroDimension));
+        return Err(OutputErrorPoolNorm(ZeroDimension));
     }
     match result.dtype() {
         Ok(DTypeD::F32) => {}
@@ -99,12 +102,12 @@ pub(crate) fn write_embeddings_gpu(
                 tile: None,
             },
         )
-        .map_err(OutputError::Kernel)?;
+        .map_err(OutputErrorKernel)?;
     let kernel = match kernel {
         Gpu(k) => k,
         Library(_) | Cpu(_) => {
             return Err(
-                OutputError::Kernel(
+                OutputErrorKernel(
                     UnknownKernel(WRITE_KERNEL_NAME.to_string()),
                 ),
             );
@@ -122,7 +125,7 @@ pub(crate) fn write_embeddings_gpu(
             .launch(lane, &kernel, &args, result)
             .map_err(|text| Memory(Backend(text)))?;
     }
-    let event = lane.record_event().map_err(OutputError::Lane)?;
+    let event = lane.record_event().map_err(OutputErrorLane)?;
     Ok(GpuWriteTicket {
         result: result.clone(),
         event,

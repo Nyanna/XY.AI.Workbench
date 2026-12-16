@@ -1,8 +1,8 @@
+use std::io::Result as IoResult;
 use crate::f::index_saver::IndexSaver;
 use crate::h::impl_index_store_save::a::save_error::SaveError;
 use crate::a::save_outcome::SaveOutcome;
 use std::fs::File;
-use std::io;
 use std::path::Path;
 use std::result::Result;
 
@@ -13,6 +13,6 @@ impl IndexSaver {
     }
 }
 
-pub(crate) fn sync_directory(dir: &Path) -> io::Result<()> {
+pub(crate) fn sync_directory(dir: &Path) -> IoResult<()> {
     File::open(dir)?.sync_all()
 }

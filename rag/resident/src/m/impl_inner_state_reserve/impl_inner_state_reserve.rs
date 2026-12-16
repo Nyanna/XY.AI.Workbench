@@ -1,3 +1,4 @@
+use crate::c::target_placement::TargetPlacement::Unpublished as TargetPlacementUnpublished;
 use crate::a::centroid_id::CentroidId;
 use crate::a::entry_id::EntryId;
 use crate::b::entry_ref::EntryRef;
@@ -13,7 +14,6 @@ use crate::a::segment_id::SegmentId;
 use crate::c::segment_view::SegmentView;
 use crate::f::segment_writer::SegmentWriter;
 use crate::j::state_state::StateState;
-use crate::c::target_placement::TargetPlacement;
 use crate::g::unpublished::Unpublished;
 use crate::d::write_error::WriteError;
 use crate::a::lock::lock;
@@ -47,7 +47,7 @@ impl InnerState {
             match open.writer.reserve(entry, tokens, None) {
                 Ok(reservation) => {
                     found = Some(ReservedPlacement {
-                        target: TargetPlacement::Unpublished(open.segment.region),
+                        target: TargetPlacementUnpublished(open.segment.region),
                         writer: Arc::clone(&open.writer),
                         view: open.view,
                         reservation,

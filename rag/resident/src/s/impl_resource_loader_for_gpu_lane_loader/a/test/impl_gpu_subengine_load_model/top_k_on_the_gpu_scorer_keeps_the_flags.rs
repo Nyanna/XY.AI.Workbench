@@ -1,3 +1,4 @@
+use crate::d::ram_data::RamData::ScoredHitResult as RamDataScoredHitResult;
 use crate::f::batch_runner::BatchRunner;
 use crate::g::chain_input::ChainInput;
 use crate::e::cuda_backend::CudaBackend;
@@ -49,7 +50,7 @@ fn top_k_on_the_gpu_scorer_keeps_the_flags() {
         &search_task(3),
         TaskId(1),
         TopK,
-        Data(Ram(RamData::ScoredHitResult(scored))),
+        Data(Ram(RamDataScoredHitResult(scored))),
     );
     let (listed, listed_task) = single_step(
         &search_task(2),
@@ -60,7 +61,7 @@ fn top_k_on_the_gpu_scorer_keeps_the_flags() {
     let (_backend, mut lane) = gpu_laneGpuLane();
     let mut batch = exec_batch(vec![flagged, listed], None);
     assert_eq!(rig.runner.run(&mut lane, &mut batch), Launch::Finished);
-    let Ok(RamData::ScoredHitResult(kept)) = task_output(&flagged_task) else {
+    let Ok(RamDataScoredHitResult(kept)) = task_output(&flagged_task) else {
         panic!("TopK of a scored hit result stays a scored hit result");
     };
     assert_eq!((kept.scored_count, kept.dropped_count), (5, 2));

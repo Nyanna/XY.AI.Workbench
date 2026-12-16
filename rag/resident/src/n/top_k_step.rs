@@ -1,3 +1,4 @@
+use crate::d::ram_data::RamData::ScoredHitResult as RamDataScoredHitResult;
 use crate::g::chain_input::ChainInput;
 use crate::l::engine_step::EngineStep;
 use crate::a::entry_id::EntryId;
@@ -42,7 +43,7 @@ pub(crate) fn top_k_step(step: &ResidentStep) -> Result<RamData, ResidentTaskErr
     }
     let input = match step_input(&step.step.node.input) {
         Some(
-            Ram(data @ (HitList(_) | RamData::ScoredHitResult(_))),
+            Ram(data @ (HitList(_) | RamDataScoredHitResult(_))),
         ) => data,
         _ => {
             return Err(
@@ -64,8 +65,8 @@ pub(crate) fn top_k_step(step: &ResidentStep) -> Result<RamData, ResidentTaskErr
     };
     Ok(
         match input {
-            RamData::ScoredHitResult(scored) => {
-                RamData::ScoredHitResult(ScoredHitResult {
+            RamDataScoredHitResult(scored) => {
+                RamDataScoredHitResult(ScoredHitResult {
                     scored_count: scored.scored_count,
                     dropped_count: scored.dropped_count,
                     hits: rank(scored.hits.clone()),

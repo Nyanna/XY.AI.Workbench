@@ -1,4 +1,4 @@
-use std::io;
+use std::io::Error as IoError;
 use thiserror::Error;
 use thiserror::__private21::AsDisplay;
 
@@ -9,5 +9,5 @@ pub(crate) enum AdviceError {
     #[error("range end {end} exceeds mapping length {len}")]
     EndBeyondLen { end: u64, len: u64 },
     #[error("os error: {0}")]
-    Os(#[from] io::Error),
+    Os(#[from] IoError),
 }

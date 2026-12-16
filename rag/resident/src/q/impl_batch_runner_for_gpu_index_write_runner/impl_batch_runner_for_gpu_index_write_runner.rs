@@ -1,3 +1,4 @@
+use crate::b::resident_task_error::ResidentTaskError::Index as ResidentTaskErrorIndex;
 use crate::a::addr::Addr;
 use crate::f::batch_runner::BatchRunner;
 use crate::a::centroid_id::CentroidId;
@@ -283,7 +284,7 @@ fn launch_index_write(
         .memory
         .gpu
         .reserve_kernel_slots(&entries)
-        .map_err(|e| ResidentTaskError::Index(e.to_string()))?;
+        .map_err(|e| ResidentTaskErrorIndex(e.to_string()))?;
     match write_runs(runner, lane, &view, &slots, dim) {
         Ok(tickets) => {
             Ok(PendingIndexWrite {
@@ -348,9 +349,9 @@ fn settle_index_write(
                 }
             }
             match runner.sync.announce(writes) {
-                Err(e) => Err(ResidentTaskError::Index(e)),
+                Err(e) => Err(ResidentTaskErrorIndex(e)),
                 Ok(()) if failures.is_empty() => Ok(entries),
-                Ok(()) => Err(ResidentTaskError::Index(failures.join("; "))),
+                Ok(()) => Err(ResidentTaskErrorIndex(failures.join("; "))),
             }
         }
     };

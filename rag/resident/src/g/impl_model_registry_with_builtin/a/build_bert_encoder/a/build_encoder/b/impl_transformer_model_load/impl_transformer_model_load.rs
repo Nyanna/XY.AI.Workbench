@@ -1,3 +1,8 @@
+use candle_core::Device::Cpu;
+use crate::a::device_handle::DeviceHandle::CpuHandle;
+use crate::a::device_handle::DeviceHandle::GpuHandle;
+use crate::a::device_kind::DeviceKind::CpuKind;
+use crate::a::device_kind::DeviceKind::GpuKind;
 use crate::g::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::a::config_fields::ConfigFields;
 use crate::a::d_type_d::DTypeD;
 use crate::a::device_handle::DeviceHandle;
@@ -113,8 +118,8 @@ impl TransformerModel {
             );
         }
         let (device, handle) = match class {
-            DeviceClass::CpuKind => (Device::Cpu, DeviceHandle::CpuHandle),
-            DeviceClass::GpuKind => open_gpu()?,
+            CpuKind => (Cpu, CpuHandle),
+            GpuKind => open_gpu()?,
         };
         let dtype = desc.compute_dtype(class);
         let lib_dtype = to_lib_dtype(dtype);
@@ -229,7 +234,7 @@ pub(crate) fn missing_tensor(e: &Error) -> Option<String> {
 
 pub(crate) fn open_gpu() -> Result<(Device, DeviceHandle), TransformerError> {
     match catch_unwind(|| Device::new_cuda(0)) {
-        Ok(Ok(device)) => Ok((device, DeviceHandle::GpuHandle(0))),
+        Ok(Ok(device)) => Ok((device, GpuHandle(0))),
         Ok(Err(e)) => Err(load_errorTransformer(format!("GPU-Device 0 nicht verfügbar: {e}"))),
         Err(_) => {
             Err(

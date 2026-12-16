@@ -1,3 +1,4 @@
+use crate::a::device_kind::DeviceKind::CpuKind;
 use crate::a::batch_limit::BatchLimit;
 use crate::f::batch_runner::BatchRunner;
 use crate::a::cpu_subengine_name::CPU_SUBENGINE_NAME;
@@ -13,7 +14,6 @@ use crate::j::cpu_subengine::CpuSubengine;
 use crate::q::cpu_handle_factory_with_scoring::a::cpu_subengine_config::CpuSubengineConfig;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
-use crate::a::device_kind::DeviceKind;
 use crate::o::encode_runner::EncodeRunner;
 use crate::l::engine_step::EngineStep;
 use crate::n::engine_wiring::EngineWiring;
@@ -188,5 +188,5 @@ pub(crate) fn build_cpu_handle(
         vec![feed]
     });
     let router: FinishedRouter = Arc::new(|lane: FinishedLane| Err(lane));
-    Ok(SubengineHandle::new(sub, DeviceKind::CpuKind, feeds, router))
+    Ok(SubengineHandle::new(sub, CpuKind, feeds, router))
 }

@@ -1,3 +1,4 @@
+use crate::d::ram_data::RamData::ScoredHitResult as RamDataScoredHitResult;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::f::active_calibration::ActiveCalibration;
@@ -43,7 +44,6 @@ use crate::h::planned_operation::PlannedOperation;
 use crate::a::precision::Precision;
 use crate::c::precision_profile::PrecisionProfile;
 use crate::a::profile_selector::ProfileSelector;
-use crate::d::ram_data::RamData;
 use crate::a::reconcile_summary::ReconcileSummary;
 use crate::b::region_handle::RegionHandle;
 use crate::e::residency_backend::ResidencyBackend;
@@ -176,7 +176,7 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
             }
         }
         for (mut step, outcome) in finished {
-            self.closer.close(&mut step, outcome.map(RamData::ScoredHitResult));
+            self.closer.close(&mut step, outcome.map(RamDataScoredHitResult));
         }
     }
 
@@ -225,7 +225,7 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
                             continue;
                         }
                         Ok(Settled(result)) => {
-                            Ok(RamData::ScoredHitResult(result))
+                            Ok(RamDataScoredHitResult(result))
                         }
                         Err(error) => Err(error),
                     }

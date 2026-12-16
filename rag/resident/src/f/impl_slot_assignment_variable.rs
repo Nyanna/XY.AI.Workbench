@@ -1,3 +1,4 @@
+use crate::c::slot_error::SlotError::Addr as SlotErrorAddr;
 use crate::a::addr::Addr;
 use crate::d::addr_layout::AddrLayout;
 use crate::a::addr_layout_error::AddrLayoutError;
@@ -24,7 +25,7 @@ impl SlotAssignment {
         let needed = lengths
             .iter()
             .try_fold(0u64, |acc, &l| acc.checked_add(l))
-            .ok_or(SlotError::Addr(Overflow))?;
+            .ok_or(SlotErrorAddr(Overflow))?;
         if needed > region.len() {
             return Err(RegionTooSmall {
                 needed,

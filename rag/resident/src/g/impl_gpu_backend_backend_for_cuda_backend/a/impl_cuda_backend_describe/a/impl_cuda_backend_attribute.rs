@@ -12,7 +12,7 @@ use std::string::String;
 impl CudaBackend {
     pub(crate) fn attribute(
         dev: CUdevice,
-        attribute: sys::CUdevice_attribute,
+        attribute: CUdevice_attribute,
     ) -> Result<u32, String> {
         let value = unsafe { get_attribute(dev, attribute) }
             .map_err(textCuda)?;

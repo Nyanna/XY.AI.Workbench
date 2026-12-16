@@ -1,3 +1,4 @@
+use std::thread::scope;
 use crate::a::batch_limit::BatchLimit;
 use crate::j::engine_work::EngineWork;
 use crate::f::finished_lane::FinishedLane;
@@ -37,7 +38,6 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::Ordering;
-use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -73,7 +73,7 @@ fn shutdown_finishes_only_the_current_cpu_batch() {
         )
         .unwrap();
     wait_untilLane(|| fx.runner.entered.load(SeqCst) == 1);
-    thread::scope(|scope| {
+    scope(|scope| {
         let shutdown = scope.spawn(|| pool.stop());
         wait_untilLane(|| pool.shared.stop.load(SeqCst));
         assert_eq!(first.state(), StateQueue::Running);

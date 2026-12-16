@@ -1,3 +1,4 @@
+use std::path::absolute;
 use crate::a::resident_error::ResidentError;
 use crate::a::source_file::SourceFile;
 use crate::a::tree_filter::TreeFilter;
@@ -28,7 +29,7 @@ pub(crate) fn visit_tree(
         path: root.to_path_buf(),
         source,
     };
-    let absolute = path::absolute(root).map_err(root_error)?;
+    let absolute = absolute(root).map_err(root_error)?;
     let meta = symlink_metadata(&absolute).map_err(root_error)?;
     if !(meta.is_dir() || (meta.is_symlink() && filter.follow_symlinks)) {
         return Err(
