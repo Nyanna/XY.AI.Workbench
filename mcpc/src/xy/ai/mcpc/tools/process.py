@@ -122,8 +122,8 @@ def _spill_to_file(text: str, label: str) -> str:
     return path
 
 def _spill_extra_info(path: str, ctx: ToolContext) -> tuple[dict[str, Any], list[dict[str, Any]] | None, list[str]]:
-    """Describe a spilled-to-disk stream: file stats, plus the outline when ``ast_outline`` is enabled."""
-    stats = _compute_file_stats(Path(path)).payload()
+    """Describe a report file with minimal stats and an outline if ``ast_outline`` is enabled."""
+    stats = _compute_file_stats(Path(path), mode='minimal').payload()
     outline: list[dict[str, Any]] | None = None
     warnings: list[str] = []
     if ctx.has_feature(ToolFeature.PROVIDES_OUTLINE):
