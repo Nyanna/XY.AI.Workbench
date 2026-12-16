@@ -14,7 +14,7 @@ fn encode_layout_and_roundtrip() {
     table
         .add(
             RegionHandle::new(
-                    IndexSegments,
+                    ArenaKind::IndexSegments,
                     0x1122_3344_5566_7788,
                     4096,
                     Generation(9),
@@ -23,7 +23,7 @@ fn encode_layout_and_roundtrip() {
         );
     table
         .add(
-            RegionHandle::new(Weights, 8, 16, Generation(u64::from(u32::MAX)))
+            RegionHandle::new(ArenaKind::Weights, 8, 16, Generation(u64::from(u32::MAX)))
                 .unwrap(),
         );
     table.add(segTable(512));

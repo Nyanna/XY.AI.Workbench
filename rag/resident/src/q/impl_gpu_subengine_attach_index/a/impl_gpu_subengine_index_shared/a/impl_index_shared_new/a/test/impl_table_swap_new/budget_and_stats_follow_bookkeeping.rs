@@ -28,8 +28,8 @@ fn budget_and_stats_follow_bookkeeping() {
     assert!(bud.to_string().contains('%'));
     assert_eq!(arena.replacement_budget().live_bytes, 1278);
     assert_eq!(arena.replacement_budget().headroom(), 767);
-    arena.release(&b, None).unwrap();
+    arena.release(&b, Readers::None).unwrap();
     assert_eq!(arena.stats().largest_segment, 511);
-    arena.release(&a, None).unwrap();
+    arena.release(&a, Readers::None).unwrap();
     assert_eq!(arena.stats().largest_segment, 0);
 }

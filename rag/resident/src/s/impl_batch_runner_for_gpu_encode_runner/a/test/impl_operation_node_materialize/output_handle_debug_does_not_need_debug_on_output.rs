@@ -12,7 +12,7 @@ fn output_handle_debug_does_not_need_debug_on_output() {
     struct Opaque;
     let cell: OperationNode<TestOpOperation, u32, Opaque, (), ()> = OperationNode::new(
         TaskId(1),
-        TestOpOperation::new(Encoder),
+        TestOpOperation::new(ResourceKind::Encoder),
         0,
         false,
         Task::new((), TaskParams::default()),

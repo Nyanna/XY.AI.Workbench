@@ -9,8 +9,8 @@ impl AddrLayout {
     /// Address to slot; `None` when the address lies in no slot.
     pub(crate) fn slot_of(&self, addr: Addr) -> Option<SlotKernel> {
         match self {
-            Fixed(f) => f.slot_of(addr.0),
-            Variable(v) => v.slot_of(addr.0),
+            AddrLayout::Fixed(f) => f.slot_of(addr.0),
+            AddrLayout::Variable(v) => v.slot_of(addr.0),
         }
     }
 }

@@ -4,6 +4,6 @@ use std::string::String;
 
 impl From<String> for EmbeddingInput {
     fn from(s: String) -> Self {
-        One(s)
+        EmbeddingInput::One(s)
     }
 }

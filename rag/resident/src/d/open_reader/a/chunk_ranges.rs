@@ -18,7 +18,7 @@ pub(crate) fn chunk_ranges(
         let columns = meta
             .row_groups()
             .get(group)
-            .ok_or_else(|| Data(format!("row group {group} does not exist")))?
+            .ok_or_else(|| DecodeError::Data(format!("row group {group} does not exist")))?
             .columns();
         for (leaf, column) in columns.iter().enumerate() {
             if leaf >= schema.num_columns() || !roots.contains(&schema.get_column_root_idx(leaf)) {
@@ -29,7 +29,7 @@ pub(crate) fn chunk_ranges(
                 .checked_add(length)
                 .filter(|&end| end <= file_len)
                 .ok_or_else(|| {
-                    Data(format!("column chunk {leaf} of group {group} is outside the file"))
+                    DecodeError::Data(format!("column chunk {leaf} of group {group} is outside the file"))
                 })?;
             ranges.push(start..end);
         }

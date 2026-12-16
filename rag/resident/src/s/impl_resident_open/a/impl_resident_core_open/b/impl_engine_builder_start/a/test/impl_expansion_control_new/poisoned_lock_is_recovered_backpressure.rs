@@ -10,15 +10,15 @@ use std::clone::Clone;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
-use std::thread::spawn;
+use std::thread;
 
 #[test]
 fn poisoned_lock_is_recoveredBackpressure() {
     let control = Arc::new(ExpansionControl::new());
-    let kind = Tokenizer;
+    let kind = ResourceKind::Tokenizer;
     control.report_iteration(kind, &idleBackpressure(vec![notice(kind, "a")]));
     let poisoner = Arc::clone(&control);
-    let _ = spawn(move || {
+    let _ = thread::spawn(move || {
             let _guard = poisoner.state.lock().unwrap();
             panic!("poison");
         })

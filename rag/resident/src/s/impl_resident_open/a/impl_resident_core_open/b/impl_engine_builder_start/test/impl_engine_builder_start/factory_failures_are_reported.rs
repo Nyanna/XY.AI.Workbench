@@ -33,7 +33,7 @@ fn factory_failures_are_reported() {
     );
     let log = new_logEngine();
     let probe = Arc::new(
-        Probe::new("other", Cpu, &[Tokenizer], &log),
+        Probe::new("other", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log),
     );
     let e = start_error(
         baseEngine(&late)

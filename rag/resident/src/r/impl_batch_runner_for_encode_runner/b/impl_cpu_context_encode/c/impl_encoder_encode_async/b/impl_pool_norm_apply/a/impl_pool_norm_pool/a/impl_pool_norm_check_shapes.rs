@@ -13,25 +13,25 @@ impl PoolNorm {
         seq: usize,
     ) -> Result<(), PoolNormError> {
         if self.dim == 0 {
-            return Err(ZeroDimension);
+            return Err(PoolNormError::ZeroDimension);
         }
         let tokens = batch
             .checked_mul(seq)
             .ok_or_else(|| {
-                ShapeMismatch(
+                PoolNormError::ShapeMismatch(
                     format!("batch {batch} * seq {seq} overflows"),
                 )
             })?;
         let expected = tokens
             .checked_mul(self.dim)
             .ok_or_else(|| {
-                ShapeMismatch(
+                PoolNormError::ShapeMismatch(
                     format!("batch*seq {tokens} * dim {} overflows", self.dim),
                 )
             })?;
         if hidden.len() != expected {
             return Err(
-                ShapeMismatch(
+                PoolNormError::ShapeMismatch(
                     format!(
                         "hidden length {} != batch*seq*dim {}", hidden.len(), expected
                     ),
@@ -40,7 +40,7 @@ impl PoolNorm {
         }
         if mask.len() != tokens {
             return Err(
-                ShapeMismatch(
+                PoolNormError::ShapeMismatch(
                     format!("mask length {} != batch*seq {}", mask.len(), tokens),
                 ),
             );

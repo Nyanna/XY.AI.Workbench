@@ -5,7 +5,7 @@ use std::vec::Vec;
 impl EntrySet {
     pub(crate) fn empty() -> Self {
         EntrySet {
-            repr: Runs(Vec::new()),
+            repr: Repr::Runs(Vec::new()),
             len: 0,
         }
     }

@@ -11,7 +11,6 @@ use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_r
 use std::result::Result::Err;
 use std::result::Result;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::Ordering;
 
 #[test]
@@ -23,8 +22,8 @@ fn unsatisfiable_need_is_not_retried() {
     let out: Result<(), _> = r
         .ops
         .load(|_, _| {
-            calls.fetch_add(1, SeqCst);
-            Err(ArenaExhausted {
+            calls.fetch_add(1, Ordering::SeqCst);
+            Err(IndexOpError::ArenaExhausted {
                 requested: u64::MAX / 2,
                 available: 0,
             })

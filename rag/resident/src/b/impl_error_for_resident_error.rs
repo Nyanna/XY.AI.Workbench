@@ -7,7 +7,7 @@ use std::option::Option;
 impl Error for ResidentError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
-            Io { source, .. } => Some(source),
+            ResidentError::Io { source, .. } => Some(source),
             _ => None,
         }
     }

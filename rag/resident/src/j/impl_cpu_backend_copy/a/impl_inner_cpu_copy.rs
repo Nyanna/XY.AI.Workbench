@@ -17,7 +17,7 @@ impl InnerCpu {
     pub(crate) fn copy(&self, src: &RegionHandle, dst: &RegionHandle) -> Result<(), BackendErrorMemory> {
         let (src_buf, src_start) = self.locate(src, 0, src.len())?;
         let (dst_buf, dst_start) = self.locate(dst, 0, src.len())?;
-        let n = usize::try_from(src.len()).map_err(|_| StaleRegion)?;
+        let n = usize::try_from(src.len()).map_err(|_| BackendErrorMemory::StaleRegion)?;
         if n == 0 {
             return Ok(());
         }
@@ -27,7 +27,7 @@ impl InnerCpu {
             return Ok(());
         }
         let mut staging: Vec<u8> = Vec::new();
-        staging.try_reserve_exact(n).map_err(|_| AllocationFailed)?;
+        staging.try_reserve_exact(n).map_err(|_| BackendErrorMemory::AllocationFailed)?;
         {
             let data = lock(&src_buf.data);
             staging.extend_from_slice(&data.as_slice()[src_start..src_start + n]);

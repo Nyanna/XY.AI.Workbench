@@ -8,7 +8,7 @@ use crate::a::evict_key::EvictKey;
 use crate::i::eviction::Eviction;
 use crate::a::eviction_error::EvictionError;
 use crate::f::eviction_outcome::EvictionOutcome;
-use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::fx_eviction::FxEviction;
+use crate::l::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
 use crate::a::mib_arenas::MIBArenas;
 use crate::b::map_error::MapError;
 use crate::h::mapping_store::MappingStore;
@@ -24,7 +24,7 @@ use crate::g::table_swap::TableSwap;
 use crate::c::table_swap_error::TableSwapError;
 use crate::a::tier_eviction::TierEviction;
 use crate::c::track_spec::TrackSpec;
-use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::entry_at_eviction::entry_atEviction;
+use crate::l::impl_fx_eviction_add::b::impl_fx_eviction_spec::b::entry_at_eviction::entry_at_eviction::entry_atEviction;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::victims::victims;
 use std::default::Default;
 
@@ -33,7 +33,7 @@ fn segment_arena_on_shared_allocator_is_not_exhausted_after_eviction() {
     
     let fx = FxEviction::new();
     let arena = SegmentArena::new(
-            fx.allocators.shared(IndexSegments).unwrap(),
+            fx.allocators.shared(ArenaKind::IndexSegments).unwrap(),
             SegmentArenaConfig::default(),
         )
         .unwrap();
@@ -45,7 +45,7 @@ fn segment_arena_on_shared_allocator_is_not_exhausted_after_eviction() {
     map.add(entry_atEviction(1)).unwrap();
     fx.store.publish(map).unwrap();
     let spec = TrackSpec {
-        tier: Ram,
+        tier: TierEviction::Ram,
         segment: SegmentId(1),
         region: seg.region,
         size: 100,
@@ -53,12 +53,12 @@ fn segment_arena_on_shared_allocator_is_not_exhausted_after_eviction() {
         summary: false,
     };
     fx.ev.track(EvictKey(1), spec, fx.at(0));
-    let out = fx.ev.make_room(Ram, 950).unwrap();
+    let out = fx.ev.make_room(TierEviction::Ram, 950).unwrap();
     assert_eq!(victims(& out), vec![1]);
     assert_eq!(fx.reclaim_all(), 1);
     assert!(! fx.is_live(& seg.region));
     fx.allocators
-        .allocator(IndexSegments)
+        .allocator(ArenaKind::IndexSegments)
         .unwrap()
         .allocate(20 * MIBArenas)
         .unwrap();

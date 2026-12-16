@@ -38,7 +38,7 @@ impl Subengine for SubengineCore {
     fn capabilities(&self) -> Vec<(QueueKind, CapabilitySet)> {
         let mut out = vec![(self.cfg.own_queue, self.cfg.own_capabilities.clone())];
         if !self.cfg.shared_capabilities.is_empty() {
-            out.push((Shared, self.cfg.shared_capabilities.clone()));
+            out.push((QueueKind::Shared, self.cfg.shared_capabilities.clone()));
         }
         out
     }
@@ -49,14 +49,14 @@ impl Subengine for SubengineCore {
         }
         let st = lock(&self.state);
         match kind {
-            Encoder => {
+            ResourceKind::Encoder => {
                 match model {
                     Some(m) => st.encoders.iter().any(|(id, _)| id == m),
                     None => !st.encoders.is_empty(),
                 }
             }
-            Scorer => st.scorer && self.scorer_kernel_resident(),
-            Index => !st.segments.is_empty(),
+            ResourceKind::Scorer => st.scorer && self.scorer_kernel_resident(),
+            ResourceKind::Index => !st.segments.is_empty(),
             _ => st.active,
         }
     }

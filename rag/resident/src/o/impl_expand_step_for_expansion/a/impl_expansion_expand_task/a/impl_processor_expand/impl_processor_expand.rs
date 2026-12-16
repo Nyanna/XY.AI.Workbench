@@ -26,7 +26,7 @@ where
         &self,
         task: &Task<D, T, E>,
     ) -> Result<Vec<(QueueKind, Ticket<O, V, R, OE>)>, ExpandErrorProcessor<PL::Error>> {
-        let ops = self.planner.expand(task).map_err(Planner)?;
+        let ops = self.planner.expand(task).map_err(ExpandErrorProcessor::Planner)?;
         let mut tickets = Vec::with_capacity(ops.len());
         for op in ops {
             let ticket = self.ops_queue(op.kind).push(op.meta, op.values);

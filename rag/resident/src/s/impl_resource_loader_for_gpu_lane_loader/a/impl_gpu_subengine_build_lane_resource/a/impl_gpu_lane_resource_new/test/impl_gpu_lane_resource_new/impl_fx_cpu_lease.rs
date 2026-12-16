@@ -11,7 +11,7 @@ use std::time::Instant;
 impl FxCpu {
     pub(crate) fn lease(&self) -> LeaseResource<ResCpu> {
         match self.registry.request_init("lanes", 1, Instant::now()) {
-            Ready(lease) => lease,
+            InitRequest::Ready(lease) => lease,
             _ => panic!("resource not ready"),
         }
     }

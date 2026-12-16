@@ -16,7 +16,7 @@ impl Projection {
         output_dim: usize,
     ) -> Result<Projection, ProjectionError> {
         let file = WeightFile::open(path)
-            .map_err(|e| Load {
+            .map_err(|e| ProjectionError::Load {
                 path: Some(path.to_path_buf()),
                 reason: e.to_string(),
             })?;

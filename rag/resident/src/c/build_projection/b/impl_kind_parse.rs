@@ -8,7 +8,7 @@ impl Kind {
         match dtype {
             "F32" => Some(Kind::F32),
             "F16" => Some(Kind::F16),
-            "BF16" => Some(Bf16),
+            "BF16" => Some(Kind::Bf16),
             _ => None,
         }
     }

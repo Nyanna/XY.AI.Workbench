@@ -1,6 +1,6 @@
 use crate::i::eviction::Eviction;
 use crate::f::eviction_outcome::EvictionOutcome;
-use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::fx_eviction::FxEviction;
+use crate::l::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
 use crate::a::reader_id::ReaderId;
 use crate::b::region_handle::RegionHandle;
 use crate::h::table_guard::TableGuard;
@@ -13,11 +13,11 @@ use std::mem::drop;
 #[test]
 fn reclaim_respects_min_reader_epoch_of_active_readers() {
     let fx = FxEviction::new();
-    let spec = fx.add(1, Ram, 10, 1.0, 0);
+    let spec = fx.add(1, TierEviction::Ram, 10, 1.0, 0);
     let reader = fx.swap.register_reader();
     let guard = fx.swap.acquire(reader).unwrap();
     let held = guard.epoch();
-    fx.ev.evict_idle(Ram, fx.at(1000));
+    fx.ev.evict_idle(TierEviction::Ram, fx.at(1000));
     assert_eq!(fx.swap.min_reader_epoch(), held);
     assert_eq!(fx.reclaim_all(), 0);
     assert!(fx.is_live(& spec.region));

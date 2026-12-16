@@ -10,7 +10,7 @@ use std::result::Result::Err;
 use std::result::Result;
 
 pub(crate) fn query_count(combo: &CapabilitySet, max_queries: usize) -> Result<usize, BatchErrorBench> {
-    match combo.values(&batch_sizeCapability()) {
+    match combo.values(&crate::c::batch_size_capability::batch_sizeCapability()) {
         None => query_count_from_value(None, max_queries),
         Some(values) => match values.len() {
             0 => query_count_from_value(None, max_queries),
@@ -18,7 +18,7 @@ pub(crate) fn query_count(combo: &CapabilitySet, max_queries: usize) -> Result<u
                 let value = values.iter().next().map(|v| v.as_str());
                 query_count_from_value(value, max_queries)
             }
-            count => Err(Ambiguous { count }),
+            count => Err(BatchErrorBench::Ambiguous { count }),
         },
     }
 }

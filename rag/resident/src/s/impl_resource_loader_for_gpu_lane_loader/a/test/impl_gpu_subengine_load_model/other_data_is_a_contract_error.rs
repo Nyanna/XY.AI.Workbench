@@ -18,8 +18,8 @@ fn other_data_is_a_contract_error() {
     let (step, _task) = single_step(
         &search_task(3),
         TaskId(2),
-        TopK,
-        Data(Ram(Floats(vec![1.0]))),
+        OperationKind::TopK,
+        ChainInput::Data(StepOutput::Ram(RamData::Floats(vec![1.0]))),
     );
     assert_eq!(
         top_k_step(&step),

@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 pub(crate) fn gpuKernel(k: Kernel) -> Arc<GpuKernel> {
     match k {
-        Gpu(g) => g,
-        Library(_) | Cpu(_) => panic!("expected gpu kernel"),
+        Kernel::Gpu(g) => g,
+        Kernel::Library(_) | Kernel::Cpu(_) => panic!("expected gpu kernel"),
     }
 }

@@ -1,6 +1,6 @@
 use crate::a::evict_key::EvictKey;
 use crate::i::eviction::Eviction;
-use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::fx_eviction::FxEviction;
+use crate::l::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
 use crate::a::tier_eviction::TierEviction;
 use crate::c::track_spec::TrackSpec;
 use std::option::Option::None;
@@ -9,7 +9,7 @@ use std::option::Option::Some;
 #[test]
 fn track_sets_hits_priority_and_occupancy() {
     let fx = FxEviction::new();
-    fx.add(1, Vram, 100, 50.0, 0);
+    fx.add(1, TierEviction::Vram, 100, 50.0, 0);
     let key = EvictKey(1);
     assert!(fx.ev.contains(key));
     assert_eq!(fx.ev.hits(key), Some(1));

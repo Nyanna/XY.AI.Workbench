@@ -14,43 +14,42 @@ use std::ops::Deref;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering::Acquire;
-use std::sync::atomic::Ordering::Release;
+use std::sync::atomic::Ordering;
 
 impl Event {
     pub(crate) fn wait(&self) -> Result<(), EventError> {
         match &*self.inner {
-            Cpu(s) => {
+            InnerDevice::Cpu(s) => {
                 let mut done = lock(&s.done);
                 while !*done {
                     done = s.cv.wait(done).unwrap_or_else(|e| e.into_inner());
                 }
                 Ok(())
             }
-            Gpu(g) => {
-                if g.completed.load(Acquire) {
+            InnerDevice::Gpu(g) => {
+                if g.completed.load(Ordering::Acquire) {
                     return Ok(());
                 }
                 match g.backend.synchronize() {
                     Ok(()) => {
-                        g.completed.store(true, Release);
+                        g.completed.store(true, Ordering::Release);
                         Ok(())
                     }
                     Err(cause) => Err(gpu_error(g.device, cause)),
                 }
             }
-            Mock(m) => {
+            InnerDevice::Mock(m) => {
                 let mut status = lock(&m.status);
                 loop {
                     match &*status {
-                        Pending => {
+                        MockStatus::Pending => {
                             status = m
                                 .cv
                                 .wait(status)
                                 .unwrap_or_else(|e| e.into_inner());
                         }
-                        Complete => return Ok(()),
-                        Failed(c) => return Err(mock_error(c.clone())),
+                        MockStatus::Complete => return Ok(()),
+                        MockStatus::Failed(c) => return Err(mock_error(c.clone())),
                     }
                 }
             }

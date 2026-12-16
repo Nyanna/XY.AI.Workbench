@@ -8,8 +8,8 @@ use crate::a::load_failure::LoadFailure;
 use crate::c::module_loader::ModuleLoader;
 use crate::a::module_owner_driver::ModuleOwnerDriver;
 use crate::a::text_driver::textDriver;
-use cudarc::driver::result::module::get_function;
-use cudarc::driver::result::module::load_data;
+use cudarc::driver::result as drv;
+use cudarc::driver::result;
 use cudarc::driver::sys::cudaError_enum as CUresult;
 use cudarc::driver::sys;
 use std::clone::Clone;
@@ -32,28 +32,28 @@ impl ModuleLoader for DriverLoaderDriver {
         image: &CodeImage,
         symbol: &str,
     ) -> Result<Arc<dyn KernelFunction>, LoadFailure> {
-        let name = CString::new(symbol).map_err(|e| Other(e.to_string()))?;
-        self.ctx.bind_to_thread().map_err(|e| Other(textDriver(e)))?;
+        let name = CString::new(symbol).map_err(|e| LoadFailure::Other(e.to_string()))?;
+        self.ctx.bind_to_thread().map_err(|e| LoadFailure::Other(textDriver(e)))?;
         let mut data = image.bytes.clone();
         data.push(0);
-        let raw = unsafe { load_data(data.as_ptr().cast()) }
+        let raw = unsafe { drv::module::load_data(data.as_ptr().cast()) }
             .map_err(|e| {
-                if image.kind == Ptx {
-                    PtxRejected(textDriver(e))
+                if image.kind == CodeKind::Ptx {
+                    LoadFailure::PtxRejected(textDriver(e))
                 } else {
-                    Other(textDriver(e))
+                    LoadFailure::Other(textDriver(e))
                 }
             })?;
         let module = Arc::new(ModuleOwnerDriver {
             ctx: Arc::clone(&self.ctx),
             raw,
         });
-        let function = unsafe { get_function(raw, name) }
+        let function = unsafe { drv::module::get_function(raw, name) }
             .map_err(|e| {
-                if e.0 == CUresult::CUDA_ERROR_NOT_FOUND {
-                    MissingSymbol(symbol.to_string())
+                if e.0 == sys::CUresult::CUDA_ERROR_NOT_FOUND {
+                    LoadFailure::MissingSymbol(symbol.to_string())
                 } else {
-                    Other(textDriver(e))
+                    LoadFailure::Other(textDriver(e))
                 }
             })?;
         Ok(

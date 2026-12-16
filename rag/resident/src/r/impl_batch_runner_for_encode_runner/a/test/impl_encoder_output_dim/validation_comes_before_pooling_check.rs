@@ -10,7 +10,7 @@ use crate::r::impl_batch_runner_for_encode_runner::a::impl_encoder_output_dim::t
 fn validation_comes_before_pooling_check() {
     let mut fx = plainEncoder();
     fx.desc.max_seq_len = 0;
-    fx.desc.pooling = Cls;
+    fx.desc.pooling = Pooling::Cls;
     let reason = incompatible_reason(expect_errEncoder(&fx));
     assert!(! reason.contains("Cls"), "{reason}");
 }

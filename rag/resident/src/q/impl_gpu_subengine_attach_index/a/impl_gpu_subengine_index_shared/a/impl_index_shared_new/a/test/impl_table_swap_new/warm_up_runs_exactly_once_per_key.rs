@@ -21,9 +21,9 @@ fn warm_up_runs_exactly_once_per_key() {
     let lane = RecordingLane::default();
     let key = key_of("op");
     for _ in 0..3 {
-        s.launcher.launch(Direct, &key, &lane, &vec![]).unwrap();
+        s.launcher.launch(LaunchMode::Direct, &key, &lane, &vec![]).unwrap();
     }
     assert_eq!(warm.calls.load(Ordering::SeqCst), 1);
-    s.launcher.launch(Direct, &key_of("other"), &lane, &vec![]).unwrap();
+    s.launcher.launch(LaunchMode::Direct, &key_of("other"), &lane, &vec![]).unwrap();
     assert_eq!(warm.calls.load(Ordering::SeqCst), 2);
 }

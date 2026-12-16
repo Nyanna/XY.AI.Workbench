@@ -72,21 +72,21 @@ impl<'a> Runner<'a> {
                         round_t[i] = Some(t);
                     }
                     Err(ProbeError::Failed(m)) => {
-                        slot.result = Some(Discarded(DiscardReason::Failed(m)));
+                        slot.result = Some(Outcome::Discarded(DiscardReason::Failed(m)));
                         lost = true;
                     }
-                    Err(Rejected(m)) => {
-                        slot.result = Some(Discarded(Other(m)));
+                    Err(ProbeError::Rejected(m)) => {
+                        slot.result = Some(Outcome::Discarded(DiscardReason::Other(m)));
                         lost = true;
                     }
-                    Err(Interrupted) => {
+                    Err(ProbeError::Interrupted) => {
                         self.counters.interruptions += 1;
                         self.pause();
                     }
-                    Err(Unavailable) => {
+                    Err(ProbeError::Unavailable) => {
                         if slot.samples.is_empty() {
                             slot.result = Some(
-                                Skipped(DeviceUnavailable),
+                                Outcome::Skipped(SkipReason::DeviceUnavailable),
                             );
                             lost = true;
                         } else {
@@ -94,7 +94,7 @@ impl<'a> Runner<'a> {
                             self.pause();
                         }
                     }
-                    Err(Fatal(m)) => return Err(Backend(m)),
+                    Err(ProbeError::Fatal(m)) => return Err(CalibrationError::Backend(m)),
                 }
                 if lost && anchor == Some(i) {
                     anchor = slots.iter().position(|s| s.result.is_none());

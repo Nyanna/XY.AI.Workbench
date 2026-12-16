@@ -14,6 +14,6 @@ use std::string::ToString;
 #[test]
 fn cross_encoder_requires_the_dedicated_axis() {
     let caps = CapabilitySet::new().with("scoring", "minilm");
-    let spec = similarity(CrossEncoder("minilm".to_string()), 4);
+    let spec = similarity(ScorerChoice::CrossEncoder("minilm".to_string()), 4);
     assert!(expand(& spec, & models(), & caps, None).is_err());
 }

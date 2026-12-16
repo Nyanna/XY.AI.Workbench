@@ -10,7 +10,7 @@ impl LayoutLayout {
         let rank = self.rank();
         for dim in [dim1, dim2] {
             if dim >= rank {
-                return Err(DimOutOfRange { dim, rank });
+                return Err(LayoutError::DimOutOfRange { dim, rank });
             }
         }
         let mut out = self.clone();

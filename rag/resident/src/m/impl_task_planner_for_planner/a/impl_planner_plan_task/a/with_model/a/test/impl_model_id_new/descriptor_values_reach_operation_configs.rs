@@ -22,11 +22,11 @@ use std::option::Option::Some;
 #[test]
 fn descriptor_values_reach_operation_configs() {
     let mut d = descriptorExpander();
-    d.pooling = Cls;
+    d.pooling = Pooling::Cls;
     d.normalization = Normalization::None;
     d.storage_dtype = DTypeD::F32;
     let ops = expand(
-            &embedding(Passage, None),
+            &embedding(EmbeddingMode::Passage, None),
             &models_with(d),
             &CapabilitySet::new(),
             None,

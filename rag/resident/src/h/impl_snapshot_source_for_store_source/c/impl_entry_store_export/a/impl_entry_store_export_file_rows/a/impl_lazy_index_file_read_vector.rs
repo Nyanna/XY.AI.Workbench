@@ -8,7 +8,7 @@ use std::default::Default;
 impl LazyIndexFile {
     pub(crate) fn read_vector(&self, id: EntryId) -> SharedBytes {
         match self.lookup(id) {
-            Found(batch, i) => {
+            RowLookup::Found(batch, i) => {
                 batch.vectors.get(i).cloned().unwrap_or_default()
             }
             _ => SharedBytes::default(),

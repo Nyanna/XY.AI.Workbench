@@ -5,8 +5,8 @@ use std::convert::From;
 
 #[test]
 fn allocator_errors_map_one_to_one() {
-    let oom = OutOfMemory {
-        arena: Weights,
+    let oom = AllocatorError::OutOfMemory {
+        arena: ArenaKind::Weights,
         requested: 5,
         free: 3,
     };

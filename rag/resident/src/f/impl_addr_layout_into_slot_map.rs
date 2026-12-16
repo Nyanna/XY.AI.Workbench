@@ -12,7 +12,7 @@ impl AddrLayout {
     pub(crate) fn into_slot_map(self, ids: Vec<EntryId>) -> Result<SlotMap, AddrLayoutError> {
         let expected = self.len();
         if ids.len() != expected {
-            return Err(CountMismatch {
+            return Err(AddrLayoutError::CountMismatch {
                 expected,
                 got: ids.len(),
             });

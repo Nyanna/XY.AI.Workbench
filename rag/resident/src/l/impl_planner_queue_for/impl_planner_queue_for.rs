@@ -11,7 +11,7 @@ use std::result::Result;
 impl<D, T, E, V> Planner<D, T, E, V> {
     pub(crate) fn queue_for(view: &View, op: &PlannedOperation) -> Result<QueueKind, PlanError> {
         view.assign(op.resource())
-            .ok_or(MissingPlanningCapability {
+            .ok_or(PlanError::MissingPlanningCapability {
                 kind: op.kind(),
                 resource: op.resource().kind(),
             })

@@ -31,7 +31,7 @@ pub(crate) fn fused(
     );
     let io: Arc<dyn FusedIo> = io.clone();
     (
-        FusedMaxSim::new(GpuHandle(0), DTypeD::F32, iface, io, params).unwrap(),
+        FusedMaxSim::new(DeviceHandle::Gpu(0), DTypeD::F32, iface, io, params).unwrap(),
         specs,
     )
 }

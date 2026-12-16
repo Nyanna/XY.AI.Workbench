@@ -18,8 +18,8 @@ fn unresolved_and_unavailable_entries_stay_pending() {
     let f = buildSubengine(100, false, false, allow_flag());
     let now = Instant::now();
     warm(&f, now);
-    let unresolved = f.own.push(metaSubengine(Tokenizer), 1);
-    let ghost = f.own.push(metaSubengine(Index), 2);
+    let unresolved = f.own.push(metaSubengine(ResourceKind::Tokenizer), 1);
+    let ghost = f.own.push(metaSubengine(ResourceKind::Index), 2);
     let out = f.engine.run_iteration(now);
     assert_eq!(out.claimed, 0);
     assert_eq!(out.inits_started, 0);

@@ -10,7 +10,7 @@ fn every_proper_prefix_is_truncated() {
     let bytes = encode_meta_parts("hello", 1, 2);
     for len in 1..bytes.len() {
         match decode_meta(&bytes[..len]) {
-            Err(Truncated { needed, have }) => {
+            Err(MetaError::Truncated { needed, have }) => {
                 assert_eq!(have, len);
                 assert!(needed > have as u64);
             }

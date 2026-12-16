@@ -3,7 +3,7 @@ use crate::a::evict_reason::EvictReason;
 use crate::i::eviction::Eviction;
 use crate::b::eviction_decision::EvictionDecision;
 use crate::f::eviction_outcome::EvictionOutcome;
-use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::fx_eviction::FxEviction;
+use crate::l::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
 use crate::a::index_id::IndexId;
 use crate::h::mapping_store::MappingStore;
 use crate::b::region_handle::RegionHandle;
@@ -15,12 +15,12 @@ use crate::c::track_spec::TrackSpec;
 #[test]
 fn eviction_removes_segment_from_table_and_map_and_defers_region() {
     let fx = FxEviction::new();
-    let spec = fx.add(1, Ram, 100, 10.0, 0);
+    let spec = fx.add(1, TierEviction::Ram, 100, 10.0, 0);
     fx.ev.touch(EvictKey(1), fx.at(1));
     fx.ev.touch(EvictKey(1), fx.at(2));
     let table_before = fx.swap.published_epoch();
     let map_before = fx.store.epoch();
-    let out = fx.ev.evict_idle(Ram, fx.at(1000));
+    let out = fx.ev.evict_idle(TierEviction::Ram, fx.at(1000));
     assert_eq!(
         out.decisions, vec![EvictionDecision { index : IndexId::new("idx"), victim :
         EvictKey(1), segment : SegmentId(1), size : 100, bytes : 100, hits : 3, reason :

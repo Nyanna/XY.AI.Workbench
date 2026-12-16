@@ -19,8 +19,8 @@ use std::sync::Condvar;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering::SeqCst;
-use std::thread::Builder;
+use std::sync::atomic::Ordering;
+use std::thread;
 use std::vec::Vec;
 
 impl WorkerPool {
@@ -37,14 +37,14 @@ impl WorkerPool {
         let mut handles = Vec::with_capacity(n);
         for index in 0..n {
             let s = Arc::clone(&shared);
-            let spawned = Builder::new()
+            let spawned = thread::Builder::new()
                 .name(format!("rag-worker-{index}"))
                 .spawn(move || worker_loopWorker(s, index));
             match spawned {
                 Ok(h) => handles.push(h),
                 Err(e) => {
                     stop_and_join(&shared, handles);
-                    return Err(Spawn(e));
+                    return Err(PoolError::Spawn(e));
                 }
             }
         }
@@ -65,19 +65,19 @@ impl WorkerPool {
 
 pub(crate) fn worker_loopWorker(shared: Arc<SharedWorker>, index: usize) {
     loop {
-        if shared.stop.load(SeqCst) {
+        if shared.stop.load(Ordering::SeqCst) {
             return;
         }
         let epoch = shared.notifier.epoch();
         let step = catch_unwind(AssertUnwindSafe(|| shared.source.run_once(index)));
         match step {
-            Ok(Idle) => {
-                if shared.stop.load(SeqCst) {
+            Ok(StepWorker::Idle) => {
+                if shared.stop.load(Ordering::SeqCst) {
                     return;
                 }
                 shared.notifier.park_while_unchanged(epoch, &shared.stop);
             }
-            Ok(Worked) | Err(_) => {}
+            Ok(StepWorker::Worked) | Err(_) => {}
         }
     }
 }

@@ -13,15 +13,15 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::Ordering;
 use std::time::Duration as D;
 use std::time::Duration;
 
 #[test]
 fn resource_registration() {
+    use std::time::Duration as D;
     let registry: ResourceRegistry<KernelRegister> = ResourceRegistry::new(
-        LifecycleConfig::new(
+        crate::a::lifecycle_config::LifecycleConfig::new(
                 D::from_secs(1),
                 D::from_secs(2),
                 D::from_millis(10),
@@ -32,7 +32,7 @@ fn resource_registration() {
     let c = created.clone();
     let factory: Arc<dyn Fn() -> Result<KernelRegister, String> + Send + Sync> = Arc::new(move ||
     {
-        c.fetch_add(1, SeqCst);
+        c.fetch_add(1, Ordering::SeqCst);
         Err("no device".to_string())
     });
     register_resource(&registry, factory.clone()).unwrap();

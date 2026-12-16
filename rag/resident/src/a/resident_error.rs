@@ -1,11 +1,11 @@
-use std::io::Error;
+use std::io;
 use std::path::PathBuf;
 use std::string::String;
 
 #[derive(Debug)]
 pub enum ResidentError {
     Config(String),
-    Io { path: PathBuf, source: Error },
+    Io { path: PathBuf, source: io::Error },
     Model(String),
     Engine(String),
     Device(String),

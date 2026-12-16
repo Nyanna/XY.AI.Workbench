@@ -6,16 +6,16 @@ use crate::g::task_spec::TaskSpec;
 
 pub(crate) fn with_model(spec: TaskSpec, model: &str) -> TaskSpec {
     match spec {
-        Embedding { mut task, target_index } => {
+        TaskSpec::Embedding { mut task, target_index } => {
             task.model = ModelId::new(model);
-            Embedding {
+            TaskSpec::Embedding {
                 task,
                 target_index,
             }
         }
-        Similarity(mut similarity) => {
+        TaskSpec::Similarity(mut similarity) => {
             similarity.model = ModelId::new(model);
-            Similarity(similarity)
+            TaskSpec::Similarity(similarity)
         }
         other => other,
     }

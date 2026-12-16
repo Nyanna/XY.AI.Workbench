@@ -23,7 +23,7 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 #[test]
 fn start_creates_no_resources_and_registers_indexes() {
@@ -56,7 +56,7 @@ fn start_creates_no_resources_and_registers_indexes() {
     assert_eq!(engine.is_index_loaded(& IndexId::new("b")), Some(false));
     assert_eq!(engine.is_index_loaded(& IndexId::new("zzz")), None);
     assert_eq!(cpu.activations() + gpu.activations() + shared.activations(), 0);
-    shared.loaded.store(true, SeqCst);
+    shared.loaded.store(true, Ordering::SeqCst);
     assert_eq!(engine.is_index_loaded(& IndexId::new("a")), Some(true));
     assert_eq!(first.calls() + second.calls(), 0);
 }

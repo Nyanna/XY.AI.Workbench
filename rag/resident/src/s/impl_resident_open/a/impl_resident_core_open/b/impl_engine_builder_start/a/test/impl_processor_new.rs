@@ -8,12 +8,12 @@ pub(crate) mod test_planner_processor;
 pub(crate) mod expand_empty_and_error;
 #[path = "impl_processor_new/expand_routes_in_order.rs"]
 pub(crate) mod expand_routes_in_order;
-#[path = "impl_processor_new/impl_display_for_p_err.rs"]
-pub(crate) mod impl_display_for_p_err;
-#[path = "impl_processor_new/impl_error_for_p_err.rs"]
-pub(crate) mod impl_error_for_p_err;
 #[path = "impl_processor_new/impl_task_planner_for_test_planner_processor.rs"]
 pub(crate) mod impl_task_planner_for_test_planner_processor;
+#[path = "impl_processor_new/impl_std_error_error_for_p_err.rs"]
+pub(crate) mod impl_std_error_error_for_p_err;
+#[path = "impl_processor_new/impl_std_fmt_display_for_p_err.rs"]
+pub(crate) mod impl_std_fmt_display_for_p_err;
 #[path = "impl_processor_new/make.rs"]
 pub(crate) mod make;
 #[path = "impl_processor_new/queues_are_independent.rs"]

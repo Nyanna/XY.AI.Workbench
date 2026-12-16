@@ -11,10 +11,10 @@ use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode:
 #[test]
 fn prefix_schema_prepends_mode_prefix_and_keeps_tokens() {
     let t = loadedEncoding(32);
-    let q = Prefix.encode(&t, "hello", Query).unwrap();
+    let q = EncodingSchema::Prefix.encode(&t, "hello", EmbedMode::Query).unwrap();
     assert_eq!(q.ids, vec![CLS, 4, 6, 2, SEP]);
     assert_mask(&q);
-    let p = Prefix.encode(&t, "world", Passage).unwrap();
+    let p = EncodingSchema::Prefix.encode(&t, "world", EmbedMode::Passage).unwrap();
     assert_eq!(p.ids, vec![CLS, 5, 6, 3, SEP]);
     assert_mask(&p);
 }

@@ -7,7 +7,7 @@ use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c
 
 #[test]
 fn empty_batch() {
-    let p = pnPooling(Mean, Normalization::L2, 4);
+    let p = pnPooling(Pooling::Mean, Normalization::L2, 4);
     let out = p.apply(&[], &[], 0, 5).unwrap();
     assert_eq!(out.num_vectors, 0);
     assert!(out.vectors.is_empty());

@@ -7,5 +7,5 @@ use std::result::Result;
 pub(crate) fn check_supported(name: &str, t: &LibTensor) -> Result<(), AdapterError> {
     from_lib_dtype(t.tensor.dtype())
         .map(|_| ())
-        .map_err(|e| Mismatch(format!("{name}: {e}")))
+        .map_err(|e| AdapterError::Mismatch(format!("{name}: {e}")))
 }

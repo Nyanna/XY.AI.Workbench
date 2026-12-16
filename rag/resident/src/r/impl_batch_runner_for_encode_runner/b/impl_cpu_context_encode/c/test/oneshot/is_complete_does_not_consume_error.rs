@@ -23,7 +23,7 @@ use std::result::Result::Ok;
 #[test]
 fn is_complete_does_not_consume_error() {
     let (_d, model) = load_model();
-    let enc = Encoder::new(model, None, Mean, Normalization::L2, DTypeD::F32)
+    let enc = Encoder::new(model, None, Pooling::Mean, Normalization::L2, DTypeD::F32)
         .unwrap();
     let input = batchEncoder(&[VOCABEncoder as u32, 1], &[1, 1], 1, 2);
     let output = tensorEncoder(&[1, HIDDENEncoder], DTypeD::F32);

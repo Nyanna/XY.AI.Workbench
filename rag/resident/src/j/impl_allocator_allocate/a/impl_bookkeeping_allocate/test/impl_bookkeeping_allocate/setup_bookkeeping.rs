@@ -10,15 +10,15 @@ use std::sync::Arc;
 
 pub(crate) fn setupBookkeeping(cap: u64) -> Bookkeeping {
     let mut caps = ArenaCapacities::default();
-    caps.set(Weights, cap);
-    caps.set(Staging, cap);
+    caps.set(ArenaKind::Weights, cap);
+    caps.set(ArenaKind::Staging, cap);
     let set = Arc::new(ArenaSet::new(caps));
     let budget = Budget {
         free: u64::MAX / 2,
         total: u64::MAX / 2,
         generation_reserve: 0,
     };
-    set.ensure(Weights, &budget).unwrap();
-    set.ensure(Staging, &budget).unwrap();
+    set.ensure(ArenaKind::Weights, &budget).unwrap();
+    set.ensure(ArenaKind::Staging, &budget).unwrap();
     Bookkeeping::new(set)
 }

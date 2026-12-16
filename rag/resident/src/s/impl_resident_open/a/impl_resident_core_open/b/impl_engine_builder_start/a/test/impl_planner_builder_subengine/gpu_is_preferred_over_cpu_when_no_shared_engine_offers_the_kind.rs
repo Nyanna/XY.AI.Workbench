@@ -30,10 +30,11 @@ fn gpu_is_preferred_over_cpu_when_no_shared_engine_offers_the_kind() {
     let log = new_logPlanner();
     let [cpu, gpu, _] = trioPlanner(&log);
     let shared = Arc::new(
-        MockEngine::new("shared", Shared, &[Index], &log),
+        MockEngine::new("shared", QueueKind::Shared, &[ResourceKind::Index], &log),
     );
     let values = ChainBuilder::new(None);
     let planner = startedPlanner(&[cpu, gpu, shared], &values);
     let op = one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", Some("idx")))));
+    use QueueKind::*;
     assert_eq!(queues(& op), [Cpu, Gpu, Gpu, Gpu, Shared]);
 }

@@ -10,7 +10,7 @@ use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode:
 fn encode_is_deterministic() {
     let t = loadedEncoding(32);
     let schema = mv(6, 5);
-    let a = schema.encode(&t, "hello world", Query).unwrap();
-    let b = schema.encode(&t, "hello world", Query).unwrap();
+    let a = schema.encode(&t, "hello world", EmbedMode::Query).unwrap();
+    let b = schema.encode(&t, "hello world", EmbedMode::Query).unwrap();
     assert_eq!(a, b);
 }

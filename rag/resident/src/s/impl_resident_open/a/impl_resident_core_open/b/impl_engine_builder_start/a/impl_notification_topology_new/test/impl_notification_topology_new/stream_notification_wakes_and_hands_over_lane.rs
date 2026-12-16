@@ -14,19 +14,19 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::mem::drop;
 use std::ops::Index;
 use std::sync::atomic::Ordering;
-use std::thread::spawn;
+use std::thread;
 
 #[test]
 fn stream_notification_wakes_and_hands_over_lane() {
     let (gc, count) = tracker();
-    let (stream, stored) = notify_stream(Store);
+    let (stream, stored) = notify_stream(NotifyMode::Store);
     let (event, _ctl) = Event::mock();
     drop(gc.submit(lane_with(stream), event, 1));
     assert!(stored.lock().unwrap().is_some());
     assert_eq!(count.load(Ordering::SeqCst), 0);
     assert!(gc.poll().is_empty());
     let notify = stored.lock().unwrap().take().unwrap();
-    spawn(notify).join().unwrap();
+    thread::spawn(notify).join().unwrap();
     assert_eq!(count.load(Ordering::SeqCst), 1);
     let done = gc.poll();
     assert_eq!(done.len(), 1);

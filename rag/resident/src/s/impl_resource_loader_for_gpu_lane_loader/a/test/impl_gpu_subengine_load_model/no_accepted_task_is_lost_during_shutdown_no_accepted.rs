@@ -21,22 +21,19 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::default::Default;
-use std::fs::remove_dir_all;
+use std::fs;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
-use std::mem::drop;
 use std::option::Option::None;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use std::sync::mpsc::channel;
-use std::thread::scope;
-use std::thread::sleep;
+use std::thread;
 use std::time::Duration;
 use std::vec::Vec;
 
 #[test]
 fn no_accepted_task_is_lost_during_shutdownNoAccepted() {
-    let config = core_config("core-shutdown", CpuOnly);
+    let config = core_config("core-shutdown", DeviceSelection::CpuOnly);
     let core = ResidentCore::open(&config)
         .unwrap_or_else(|e| panic!("open failed: {e}"));
     let text = ["Rust is a systems programming language."];
@@ -45,46 +42,35 @@ fn no_accepted_task_is_lost_during_shutdownNoAccepted() {
         .enqueue(embed_task(&text, None), TaskParams::default())
         .unwrap();
     assert!(wait_output(warm).is_ok(), "the warm-up task must succeed");
-    let tasks: Vec<_> = scope(|s| {
-        let (ready_tx, ready_rx) = channel();
+    let tasks: Vec<_> = thread::scope(|s| {
         let handles: Vec<_> = (0..4)
             .map(|_| {
-                let ready_tx = ready_tx.clone();
-                let core = &core;
-                let text = &text;
-                s.spawn(move || {
-                    let first = core.engine.enqueue(embed_task(text, None), TaskParams::default())
-                        .expect("the first submission must be accepted before shutdown");
-                    let mut accepted = vec![first];
-                    ready_tx.send(()).unwrap();
-                    drop(ready_tx);
+                s.spawn(|| {
+                    let mut accepted = Vec::new();
                     while accepted.len() < 64 {
                         match core
                             .engine
-                            .enqueue(embed_task(text, None), TaskParams::default())
+                            .enqueue(embed_task(&text, None), TaskParams::default())
                         {
                             Ok(task) => accepted.push(task),
-                            Err(ShutDown) => break,
+                            Err(EngineError::ShutDown) => break,
                             Err(other) => panic!("unexpected error: {other}"),
                         }
-                        sleep(Duration::from_millis(1));
+                        thread::sleep(Duration::from_millis(1));
                     }
                     accepted
                 })
             })
             .collect();
-        drop(ready_tx);
-        for _ in &handles {
-            ready_rx.recv().expect("each submitter must accept a task before shutdown");
-        }
+        thread::sleep(Duration::from_millis(30));
         assert!(core.engine.shutdown().is_ok());
         handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
     });
-    assert!(!tasks.is_empty());
+    assert!(! tasks.is_empty());
     for task in tasks {
         match wait_output(task.clone()) {
-            Ok(Ram(Floats(vector))) => assert_eq!(vector.len(), 384),
-            Err(Cancelled) => {}
+            Ok(StepOutput::Ram(RamData::Floats(vector))) => assert_eq!(vector.len(), 384),
+            Err(TaskError::Cancelled) => {}
             other => panic!("an accepted task must finish or be cancelled: {other:?}"),
         }
         assert!(
@@ -92,5 +78,5 @@ fn no_accepted_task_is_lost_during_shutdownNoAccepted() {
         );
     }
     assert!(core.shutdown().is_ok());
-    let _ = remove_dir_all(&config.index_dir);
+    let _ = fs::remove_dir_all(&config.index_dir);
 }

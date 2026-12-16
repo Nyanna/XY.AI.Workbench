@@ -6,7 +6,6 @@ use crate::c::build_projection::build_projection::buildProjection;
 use crate::b::load_error_projection::load_errorProjection;
 use serde_json::Map;
 use serde_json::Value;
-use serde_json::from_slice;
 use std::cmp::PartialEq;
 use std::convert::TryFrom;
 use std::iter::Iterator;
@@ -37,7 +36,7 @@ impl Projection {
             .checked_add(8)
             .filter(|end| *end <= bytes.len() as u64)
             .ok_or_else(|| load_errorProjection("header length exceeds input size"))? as usize;
-        let value: Value = from_slice(&bytes[8..data_start])
+        let value: Value = serde_json::from_slice(&bytes[8..data_start])
             .map_err(|e| load_errorProjection(format!("header JSON: {e}")))?;
         let header = value
             .as_object()

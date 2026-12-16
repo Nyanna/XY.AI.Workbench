@@ -24,7 +24,7 @@ pub(crate) fn similarity_step_of(
     query: &[f32],
     id: u64,
 ) -> (ResidentStep, ResidentTaskHandle) {
-    let task = Search {
+    let task = ResidentTask::Search {
         query: query.to_vec(),
         index: IndexId("docs".into()),
         model: e5_model(),
@@ -35,7 +35,7 @@ pub(crate) fn similarity_step_of(
     single_step(
         &task,
         TaskId(id),
-        Similarity,
-        Data(Ram(Floats(query.to_vec()))),
+        OperationKind::Similarity,
+        ChainInput::Data(StepOutput::Ram(RamData::Floats(query.to_vec()))),
     )
 }

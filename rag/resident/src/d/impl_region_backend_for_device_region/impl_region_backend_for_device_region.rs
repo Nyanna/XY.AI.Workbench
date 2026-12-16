@@ -15,13 +15,13 @@ impl RegionBackend for DeviceRegion {
         if offset.checked_add(dst.len()).is_none_or(|end| end > self.len) {
             return Err(out_of_bounds(offset, dst.len(), self.len));
         }
-        self.state.copy_out(self.dev + offset as u64, dst).map_err(Backend)
+        self.state.copy_out(self.dev + offset as u64, dst).map_err(AccessError::Backend)
     }
 
     fn write_raw(&self, offset: usize, src: &[u8]) -> Result<(), AccessError> {
         if offset.checked_add(src.len()).is_none_or(|end| end > self.len) {
             return Err(out_of_bounds(offset, src.len(), self.len));
         }
-        self.state.copy_in(self.dev + offset as u64, src).map_err(Backend)
+        self.state.copy_in(self.dev + offset as u64, src).map_err(AccessError::Backend)
     }
 }

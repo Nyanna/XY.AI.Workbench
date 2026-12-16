@@ -1,4 +1,3 @@
-use crate::a::resident_error::ResidentError::Index as ResidentErrorIndex;
 use crate::a::chunk_chunk::ChunkChunk;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::b::chunker::Chunker;
@@ -26,7 +25,7 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::path::Path;
-use std::path::absolute;
+use std::path;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
@@ -47,25 +46,25 @@ impl Resident {
             .core
             .store(index)
             .map_err(|error| match error {
-                ResidentErrorIndex(message) => Config(message),
+                ResidentError::Index(message) => ResidentError::Config(message),
                 other => other,
             })?;
         let _ingest = store.ingest.lock();
-        let root_path = absolute(root)
-            .map_err(|source| Io {
+        let root_path = path::absolute(root)
+            .map_err(|source| ResidentError::Io {
                 path: root.to_path_buf(),
                 source,
             })?;
         let root_name = root_path
             .to_str()
             .ok_or_else(|| {
-                Config(
+                ResidentError::Config(
                     format!("index root is not UTF-8: {}", root_path.display()),
                 )
             })?;
         let descriptor = resident_descriptor(&self.config.model_dir)?;
         let tokenizer_path = self.config.model_dir.join(TOKENIZER_FILE_NAME);
-        let model_error = |error| Model(
+        let model_error = |error| ResidentError::Model(
             format!("{}: {error}", tokenizer_path.display()),
         );
         let mut tokenizer = Tokenizer::from_file(&tokenizer_path)
@@ -75,7 +74,7 @@ impl Resident {
         let mut cfg = self.config.chunking;
         cfg.max_tokens = cfg.max_tokens.min(descriptor.max_seq_len);
         let chunker = Chunker::with_prefix(&tokenizer, cfg, &descriptor.passage_prefix)
-            .map_err(Config)?;
+            .map_err(ResidentError::Config)?;
         let mut report = IndexReport::default();
         let mut batches = IngestBatches::new(&self.core, store);
         let result = visit_tree(
@@ -85,7 +84,7 @@ impl Resident {
                     let chunks = chunker
                         .split(&text)
                         .map_err(|error| {
-                            Task(
+                            ResidentError::Task(
                                 format!("{}: {error}", file.abs_path.display()),
                             )
                         })?;
@@ -96,7 +95,7 @@ impl Resident {
                     batches.admit_file()?;
                     for chunk in chunks {
                         let range_error = |_| {
-                            ResidentErrorIndex(
+                            ResidentError::Index(
                                 format!(
                                     "{}: chunk location exceeds metadata limits", file.abs_path
                                     .display()
@@ -130,8 +129,8 @@ impl Resident {
         if let Err(error) = result.and(drained) {
             return Err(
                 match error {
-                    Task(message) => {
-                        Task(
+                    ResidentError::Task(message) => {
+                        ResidentError::Task(
                             format!(
                                 "{message}; {} writes confirmed, any successful writes remain in the overlay until saved",
                                 report.entries_written,

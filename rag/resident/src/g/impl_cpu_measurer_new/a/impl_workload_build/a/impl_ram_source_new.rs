@@ -9,7 +9,7 @@ use std::result::Result;
 impl RamSource {
     pub(crate) fn new(dim: u32) -> Result<RamSource, ShapeError> {
         if dim == 0 {
-            return Err(ZeroDim);
+            return Err(ShapeError::ZeroDim);
         }
         Ok(RamSource {
             dim,

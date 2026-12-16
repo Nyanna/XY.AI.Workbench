@@ -21,7 +21,7 @@ impl TablePublisher {
             f(&mut table);
             match self.swap.publish(table) {
                 Ok(epoch) => return Ok(epoch),
-                Err(e @ StaleMapping { .. }) => last = Some(e),
+                Err(e @ TableSwapError::StaleMapping { .. }) => last = Some(e),
                 Err(e) => return Err(e),
             }
         }

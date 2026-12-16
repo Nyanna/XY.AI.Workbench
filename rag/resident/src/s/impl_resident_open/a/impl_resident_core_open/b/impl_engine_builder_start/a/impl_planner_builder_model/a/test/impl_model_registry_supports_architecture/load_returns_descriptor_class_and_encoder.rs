@@ -18,9 +18,9 @@ fn load_returns_descriptor_class_and_encoder() {
     let fx = fixtureModel();
     let (registry, calls) = registry_with_custom(&fx, None);
     let desc = custom_descriptor(&fx);
-    let loaded = registry.load_encoder(&desc, CpuKind).ok().unwrap();
+    let loaded = registry.load_encoder(&desc, DeviceClass::Cpu).ok().unwrap();
     assert_eq!(loaded.descriptor(), & desc);
-    assert_eq!(loaded.device_class(), DeviceClass::CpuKind);
+    assert_eq!(loaded.device_class(), DeviceClass::Cpu);
     assert_eq!(loaded.encoder().output_dim(), HIDDENModel);
     assert_eq!(loaded.encoder().storage_dtype(), DTypeD::F32);
     assert_eq!(calls.load(Ordering::SeqCst), 1);

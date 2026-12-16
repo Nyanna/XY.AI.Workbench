@@ -16,7 +16,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::unavailable_cause::unavailable_cause;
 use std::clone::Clone;
 use std::convert::Into;
-use std::fs::write;
 use std::fs;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
@@ -43,7 +42,7 @@ fn invalid_snapshots_leave_target_untouched() {
         .enumerate()
     {
         let dir = TempDirIndex::new(&format!("invalid_{i}"));
-        write(dir.file("index.parquet"), b"OLD").unwrap();
+        fs::write(dir.file("index.parquet"), b"OLD").unwrap();
         let source = MockSource::with(Some(snap));
         let saver = saver(&dir, source.clone(), 8);
         let cause = unavailable_cause(saver.save(), saver.path());

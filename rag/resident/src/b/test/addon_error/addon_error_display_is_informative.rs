@@ -4,8 +4,8 @@ use std::string::ToString;
 
 #[test]
 fn addon_error_display_is_informative() {
-    let e = TaskFailed {
-        stage: Rerank,
+    let e = AddonError::TaskFailed {
+        stage: StageAddons::Rerank,
         message: "x".to_string(),
     };
     assert!(e.to_string().contains("Rerank"));

@@ -13,7 +13,7 @@ use std::vec::Vec;
 #[test]
 fn hit_lists_become_entry_refs_and_hits() {
     let hits = vec![(EntryId(7), 0.9), (EntryId(3), 0.5)];
-    let refs = task_result(TaskResultKind::EntryRefs, Ram(HitList(hits.clone())))
+    let refs = task_result(TaskResultKind::EntryRefs, StepOutput::Ram(RamData::HitList(hits.clone())))
         .unwrap();
     let TaskResult::EntryRefs(ids) = refs else {
         panic!("expected entry refs");
@@ -21,7 +21,7 @@ fn hit_lists_become_entry_refs_and_hits() {
     assert_eq!(ids, [EntryId(7), EntryId(3)]);
     let TaskResult::Hits(found) = task_result(
             TaskResultKind::Hits,
-            Ram(HitList(hits)),
+            StepOutput::Ram(RamData::HitList(hits)),
         )
         .unwrap() else {
         panic!("expected hits");

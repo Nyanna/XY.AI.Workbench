@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<BenchError> for MeasureError {
     fn from(e: BenchError) -> Self {
-        Bench(e)
+        MeasureError::Bench(e)
     }
 }

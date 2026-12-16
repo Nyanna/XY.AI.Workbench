@@ -3,7 +3,7 @@ use crate::a::evict_key::EvictKey;
 use crate::i::eviction::Eviction;
 use crate::b::eviction_decision::EvictionDecision;
 use crate::f::eviction_outcome::EvictionOutcome;
-use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::fx_eviction::FxEviction;
+use crate::l::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
 use crate::a::generation::Generation;
 use crate::h::mapping_store::MappingStore;
 use crate::b::region_error::RegionError;
@@ -17,9 +17,9 @@ use crate::c::track_spec::TrackSpec;
 fn unknown_region_alone_publishes_nothing() {
     let fx = FxEviction::new();
     let ghost = TrackSpec {
-        tier: Ram,
+        tier: TierEviction::Ram,
         segment: SegmentId(77),
-        region: RegionHandle::new(IndexSegments, 1 << 40, 64, Generation(1))
+        region: RegionHandle::new(ArenaKind::IndexSegments, 1 << 40, 64, Generation(1))
             .unwrap(),
         size: 50,
         reload_cost: 1.0,
@@ -28,7 +28,7 @@ fn unknown_region_alone_publishes_nothing() {
     fx.ev.track(EvictKey(1), ghost, fx.at(0));
     let table_before = fx.swap.published_epoch();
     let map_before = fx.store.epoch();
-    let out = fx.ev.evict_idle(Ram, fx.at(1000));
+    let out = fx.ev.evict_idle(TierEviction::Ram, fx.at(1000));
     assert_eq!(out.skipped, vec![EvictKey(1)]);
     assert!(out.decisions.is_empty());
     assert_eq!(fx.swap.published_epoch(), table_before);

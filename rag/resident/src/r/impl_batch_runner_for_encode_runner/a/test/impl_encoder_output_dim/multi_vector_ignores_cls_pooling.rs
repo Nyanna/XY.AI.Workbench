@@ -15,6 +15,6 @@ use std::option::Option::Some;
 fn multi_vector_ignores_cls_pooling() {
     let mut fx = with_projection();
     fx.desc.multi_vector = Some(multi_vector(PROJ_OUT));
-    fx.desc.pooling = Cls;
-    assert!(build_encoder(& fx.desc, DeviceClass::CpuKind).is_ok());
+    fx.desc.pooling = Pooling::Cls;
+    assert!(build_encoder(& fx.desc, DeviceClass::Cpu).is_ok());
 }

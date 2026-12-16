@@ -7,6 +7,6 @@ use std::ops::Index;
 
 #[test]
 fn a_zero_vector_scores_zero_under_cosine() {
-    let hits = scored_hits(Cosine, &[1.0, 0.0], &[entry(1, false)], &[0.0], &[0.0]);
+    let hits = scored_hits(Scoring::Cosine, &[1.0, 0.0], &[entry(1, false)], &[0.0], &[0.0]);
     assert_eq!(hits[0].score, 0.0);
 }

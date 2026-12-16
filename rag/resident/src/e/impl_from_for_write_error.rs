@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<SlotError> for WriteError {
     fn from(e: SlotError) -> Self {
-        Slot(e)
+        WriteError::Slot(e)
     }
 }

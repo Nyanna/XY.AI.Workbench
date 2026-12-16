@@ -14,7 +14,6 @@ use crate::a::lock::lock;
 use log::warn;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
-use std::mem::take;
 use std::ops::DerefMut;
 use std::result::Result::Err;
 use std::result::Result::Ok;
@@ -28,16 +27,16 @@ impl InnerState {
         count += self.services.manifests().reclaim().len();
         let ready: Vec<(Segment, Epoch)> = {
             let mut deferred = lock(&self.deferred);
-            let (ready, keep) = take(&mut *deferred)
+            let (ready, keep) = std::mem::take(&mut *deferred)
                 .into_iter()
                 .partition(|(_, epoch)| *epoch <= minimum);
             *deferred = keep;
             ready
         };
         for (segment, _) in ready {
-            match self.services.arena().release(&segment, None) {
+            match self.services.arena().release(&segment, Readers::None) {
                 Ok(()) => count += 1,
-                Err(e) => warn!("gpu_manager: deferred segment not released: {e}"),
+                Err(e) => log::warn!("gpu_manager: deferred segment not released: {e}"),
             }
         }
         count

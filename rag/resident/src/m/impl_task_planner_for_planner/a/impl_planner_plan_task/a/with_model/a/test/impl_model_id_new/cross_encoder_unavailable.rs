@@ -14,7 +14,7 @@ use std::string::ToString;
 
 #[test]
 fn cross_encoder_unavailable() {
-    let spec = similarity(CrossEncoder("other".to_string()), 4);
+    let spec = similarity(ScorerChoice::CrossEncoder("other".to_string()), 4);
     let err = expand(&spec, &models(), &cross_encoder_caps(), None).unwrap_err();
     assert_eq!(err, ExpandErrorExpander::ScoringUnavailable { scorer : "other".to_string() });
     assert_eq!(err.to_string(), "Scoring-Verfahren nicht verfügbar: other");

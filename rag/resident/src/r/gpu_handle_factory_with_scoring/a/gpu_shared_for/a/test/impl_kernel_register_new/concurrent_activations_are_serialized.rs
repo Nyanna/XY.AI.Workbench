@@ -6,16 +6,15 @@ use crate::f::subengine::Subengine;
 use crate::i::subengine_core::SubengineCore;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::test_factory::TestFactory;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::gpu_rig_fn::gpu_rig;
-use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::Ordering;
-use std::thread::scope;
+use std::thread;
 
 #[test]
 fn concurrent_activations_are_serialized() {
     let r = gpu_rig();
-    r.factory.delay_ms.store(20, SeqCst);
+    r.factory.delay_ms.store(20, Ordering::SeqCst);
     r.core.adopt_scorer();
-    scope(|s| {
+    thread::scope(|s| {
         for _ in 0..8 {
             s.spawn(|| {
                 r.core.activate().unwrap();

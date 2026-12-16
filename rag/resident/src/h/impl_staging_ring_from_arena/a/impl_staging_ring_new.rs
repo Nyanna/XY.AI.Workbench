@@ -19,14 +19,14 @@ impl StagingRing {
         slot_size: usize,
     ) -> Result<StagingRing, StagingError> {
         if slot_count == 0 {
-            return Err(InvalidConfig);
+            return Err(StagingError::InvalidConfig);
         }
         let slots = (0..slot_count)
             .map(|_| SlotStaging {
-                state: Free,
+                state: SlotState::Free,
                 event: None,
                 seq: 0,
-                payload: Heap(vec![0u8; slot_size].into_boxed_slice()),
+                payload: PayloadStaging::Heap(vec![0u8; slot_size].into_boxed_slice()),
             })
             .collect();
         Ok(StagingRing {

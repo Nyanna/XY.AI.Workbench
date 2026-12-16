@@ -27,7 +27,7 @@ impl<H: Send + Sync + 'static> ResourceRegistry<H> {
     ) -> Result<(), LifecycleError> {
         let mut resources = self.resources.lock();
         if resources.contains_key(&key) {
-            return Err(AlreadyRegistered(key));
+            return Err(LifecycleError::AlreadyRegistered(key));
         }
         let resource = Arc::new(Resource {
             key: key.clone(),
@@ -36,7 +36,7 @@ impl<H: Send + Sync + 'static> ResourceRegistry<H> {
             loader,
             inner: Mutex::new(InnerResource {
                 enabled: true,
-                state: Uninitialized,
+                state: ResourceState::Uninitialized,
                 handle: None,
                 backoff_until: None,
                 last_used: None,

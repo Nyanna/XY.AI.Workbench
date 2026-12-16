@@ -11,7 +11,7 @@ use std::time::Instant;
 pub(crate) fn warm(fixture: &FixtureSubengine, now: Instant) {
     for key in [ENC, SCORE] {
         match fixture.registrySubengine.request_init(key, 0, now) {
-            Started(ticket) => ticket.run(now).unwrap(),
+            InitRequest::Started(ticket) => ticket.run(now).unwrap(),
             _ => panic!("expected Started"),
         }
     }

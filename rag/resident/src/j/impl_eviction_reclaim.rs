@@ -11,7 +11,6 @@ use crate::a::lock::lock;
 use log::warn;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
-use std::mem::take;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::vec::Vec;
@@ -22,7 +21,7 @@ impl Eviction {
     pub(crate) fn reclaim(&self, min_reader_epoch: Epoch) -> usize {
         let ready = {
             let mut st = lock(&self.state);
-            let (ready, kept): (Vec<DeferredEviction>, Vec<DeferredEviction>) = take(
+            let (ready, kept): (Vec<DeferredEviction>, Vec<DeferredEviction>) = std::mem::take(
                     &mut st.deferred,
                 )
                 .into_iter()

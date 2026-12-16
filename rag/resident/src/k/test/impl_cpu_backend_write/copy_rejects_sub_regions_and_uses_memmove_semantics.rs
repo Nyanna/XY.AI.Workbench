@@ -16,11 +16,11 @@ use std::vec::Vec;
 #[test]
 fn copy_rejects_sub_regions_and_uses_memmove_semantics() {
     let b = backendCpu();
-    let big = b.allocate(Weights, 2 * G, 1).unwrap();
-    let src = RegionHandle::new(Weights, big.offset(), G, big.generation())
+    let big = b.allocate(ArenaKind::Weights, 2 * G, 1).unwrap();
+    let src = RegionHandle::new(ArenaKind::Weights, big.offset(), G, big.generation())
         .unwrap();
     let dst = RegionHandle::new(
-            Weights,
+            ArenaKind::Weights,
             big.offset() + G / 2,
             G,
             big.generation(),

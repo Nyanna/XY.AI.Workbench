@@ -7,7 +7,7 @@ use std::option::Option;
 impl TaskResult {
     pub(crate) fn as_entry_refs(&self) -> Option<&[EntryId]> {
         match self {
-            EntryRefs(v) => Some(v),
+            TaskResult::EntryRefs(v) => Some(v),
             _ => None,
         }
     }

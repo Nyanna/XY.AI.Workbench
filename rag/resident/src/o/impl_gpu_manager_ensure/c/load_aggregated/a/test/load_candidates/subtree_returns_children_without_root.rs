@@ -15,11 +15,11 @@ use std::option::Option::None;
 fn subtree_returns_children_without_root() {
     let index = tree_index();
     let out = ScopeResolverRegistry::default()
-        .resolve(&Subtree { root: 10 }, &ctx(&index, None))
+        .resolve(&Scope::Subtree { root: 10 }, &ctx(&index, None))
         .unwrap();
     assert_eq!(ids(& out), vec![3, 5, 9]);
     let leaf = ScopeResolverRegistry::default()
-        .resolve(&Subtree { root: 11 }, &ctx(&index, None))
+        .resolve(&Scope::Subtree { root: 11 }, &ctx(&index, None))
         .unwrap();
     assert!(leaf.is_empty());
 }

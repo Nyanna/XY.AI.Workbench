@@ -30,10 +30,10 @@ impl UpdateQueue {
         match map.get(slot.segment) {
             None => {
                 warnings
-                    .push(UnmappedTarget {
+                    .push(Warning::UnmappedTarget {
                         entry,
                         slot,
-                        kind: Unbind,
+                        kind: UpdateKind::Unbind,
                     })
             }
             Some(segment) => {

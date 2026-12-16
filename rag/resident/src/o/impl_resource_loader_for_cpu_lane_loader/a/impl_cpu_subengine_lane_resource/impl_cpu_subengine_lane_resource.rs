@@ -32,26 +32,26 @@ impl CpuSubengine {
         P: BatchPayload,
         M: BatchMeta + HasResourceRequirements + Send + Sync + 'static,
     {
-        if cfg.device != CpuHandle {
+        if cfg.device != DeviceHandle::Cpu {
             return Err(
-                InvalidConfig(
+                CpuError::InvalidConfig(
                     format!("lane resource device is {}, expected the CPU", cfg.device),
                 ),
             );
         }
         if cfg.completion.is_some() {
             return Err(
-                InvalidConfig(
+                CpuError::InvalidConfig(
                     "a cpu lane resource runs its batches synchronously and takes no completion tracker"
                         .to_string(),
                 ),
             );
         }
         let lanes = LanePool::new(
-            LaneConfig::preset(Query, CpuHandle),
+            LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
             self.ram_ttl,
         );
         CpuLaneResource::new(cfg, lanes, Arc::clone(&self.active_workers), runner)
-            .map_err(Lane)
+            .map_err(CpuError::Lane)
     }
 }

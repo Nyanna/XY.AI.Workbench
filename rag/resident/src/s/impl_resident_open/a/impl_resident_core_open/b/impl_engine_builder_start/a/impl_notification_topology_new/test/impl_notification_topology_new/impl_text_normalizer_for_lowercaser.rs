@@ -2,7 +2,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::b::normalization_params::NormalizationParams;
 use crate::a::normalize_error::NormalizeError;
 use crate::c::text_normalizer::TextNormalizer;
-use std::borrow::Cow::Owned;
 use std::borrow::Cow;
 use std::default::Default;
 use std::result::Result::Err;
@@ -15,7 +14,7 @@ impl TextNormalizer for Lowercaser {
         if text.contains("fail") {
             return Err(NormalizeError("rejected".to_string()));
         }
-        Ok(Owned(text.to_lowercase()))
+        Ok(Cow::Owned(text.to_lowercase()))
     }
 
     fn performed_steps(&self) -> NormalizationParams {

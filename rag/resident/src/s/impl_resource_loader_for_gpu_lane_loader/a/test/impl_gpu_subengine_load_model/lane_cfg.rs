@@ -27,7 +27,7 @@ pub(crate) fn lane_cfg(
             .then(|| Arc::new(GpuCompletion::new(notifier.clone()))),
         limit,
         notifier,
-        kind: Scorer,
+        kind: ResourceKind::Scorer,
         device,
     }
 }

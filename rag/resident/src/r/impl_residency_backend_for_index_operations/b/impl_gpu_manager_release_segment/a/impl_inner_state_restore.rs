@@ -13,11 +13,11 @@ impl InnerState {
     /// Puts a segment back into table and, if it was removed there, into the map.
     pub(crate) fn restore(&self, entry: &EntryAddress, region: RegionHandle, map_removed: bool) {
         if let Err(e) = self.publish_table(|table| table.add(region)) {
-            error!("gpu_manager: table restore failed: {e}");
+            log::error!("gpu_manager: table restore failed: {e}");
         }
         if map_removed {
             if let Err(e) = self.publish_map(|map| map.add(entry.clone())) {
-                error!("gpu_manager: mapping restore failed: {e}");
+                log::error!("gpu_manager: mapping restore failed: {e}");
             }
         }
     }

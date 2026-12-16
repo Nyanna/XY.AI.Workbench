@@ -9,17 +9,16 @@ use std::clone::Clone;
 use std::convert::AsRef;
 use std::result::Result;
 use std::sync::Arc;
-use std::thread::JoinHandle;
-use std::thread::spawn;
+use std::thread;
 
 pub(crate) fn spawn_launch(
     g: &Gated,
     key: &LaunchKey,
-) -> JoinHandle<Result<LaunchReport, LaunchError>> {
+) -> thread::JoinHandle<Result<LaunchReport, LaunchError>> {
     let launcher = Arc::clone(&g.launcher);
     let lane = Arc::clone(&g.lane);
     let key = key.clone();
-    spawn(move || {
-        launcher.launch(Direct, &key, lane.as_ref(), &vec![0u8])
+    thread::spawn(move || {
+        launcher.launch(LaunchMode::Direct, &key, lane.as_ref(), &vec![0u8])
     })
 }

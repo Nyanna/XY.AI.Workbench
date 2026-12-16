@@ -15,7 +15,7 @@ fn entries_must_match_texts() {
         let error = embed_task(&["a", "b"], Some(write_request(entries)))
             .validate()
             .unwrap_err();
-        let Contract(text) = error else {
+        let ResidentTaskError::Contract(text) = error else {
             panic!("length mismatch must be a contract error");
         };
         assert!(text.contains(&format!("{entries} entries")), "{text}");

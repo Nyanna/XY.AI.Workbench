@@ -16,7 +16,7 @@ fn long_queries_are_cut_to_max_query_len() {
             &identity(),
             &multi(2),
             &["hello world hello"],
-            Query,
+            EmbedMode::Query,
         )
         .unwrap();
     assert_eq!(out, vec![vec![7, 2]]);

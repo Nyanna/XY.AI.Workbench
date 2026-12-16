@@ -43,7 +43,7 @@ impl ParquetDecoder {
         let declared = total_rows(&counts)?;
         if declared != info.rows {
             return Err(
-                Data(
+                DecodeError::Data(
                     format!("row groups hold {declared} rows, expected {}", info.rows),
                 ),
             );
@@ -85,7 +85,7 @@ impl ParquetDecoder {
                     if let Some(prev) = previous {
                         if id <= prev {
                             return Err(
-                                Data(
+                                DecodeError::Data(
                                     format!(
                                         "entry ids not strictly ascending at row {row}: {id} after {prev}"
                                     ),
@@ -96,7 +96,7 @@ impl ParquetDecoder {
                     previous = Some(id);
                     if stamp == 0 || stamp > header.max_stamp {
                         return Err(
-                            Data(
+                            DecodeError::Data(
                                 format!(
                                     "change stamp {stamp} at row {row} outside 1..={}", header
                                     .max_stamp
@@ -116,7 +116,7 @@ impl ParquetDecoder {
                         extensions.value(i),
                     );
                     if stored != computed {
-                        return Err(Checksum {
+                        return Err(DecodeError::Checksum {
                             row,
                             entry_id: id,
                             stored,
@@ -128,7 +128,7 @@ impl ParquetDecoder {
             }
             if row - group_first != count {
                 return Err(
-                    Data(
+                    DecodeError::Data(
                         format!(
                             "row group {group} holds {} rows, declared {count}", row -
                             group_first

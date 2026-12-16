@@ -32,3 +32,7 @@ impl CommunicationSlot {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_communication_slot_new.rs"]
+mod tests;

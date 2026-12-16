@@ -7,3 +7,7 @@ use std::result::Result;
 pub(crate) fn register_write_kernel(reg: &KernelRegister) -> Result<(), KernelError> {
     reg.register_source(write_kernel_source())
 }
+
+#[cfg(test)]
+#[path = "test/register_write_kernel.rs"]
+mod tests;

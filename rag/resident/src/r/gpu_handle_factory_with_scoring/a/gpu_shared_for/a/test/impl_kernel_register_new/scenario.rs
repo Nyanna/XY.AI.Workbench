@@ -31,7 +31,7 @@ pub(crate) fn scenario<const DIM: usize>(dtype: DTypeD) {
                 order: &[5, 0, 6, 2, 4, 1, 3],
                 query_len: 3,
             },
-            EventAfterAckProbe,
+            Wait::EventAfterAckProbe,
         );
         run_fused(
             &mut rig,
@@ -46,7 +46,7 @@ pub(crate) fn scenario<const DIM: usize>(dtype: DTypeD) {
                 order: vec![6, 1, 2, 0, 5, 4, 3],
                 query_len: 4,
             },
-            Event,
+            Wait::Event,
         );
         let big: Vec<u32> = (0..300u32).map(|i| i * 7 % 300).collect();
         run_dense(
@@ -60,7 +60,7 @@ pub(crate) fn scenario<const DIM: usize>(dtype: DTypeD) {
                 order: &big,
                 query_len: 2,
             },
-            Spin,
+            Wait::Spin,
         );
         run_fused(
             &mut rig,
@@ -75,7 +75,7 @@ pub(crate) fn scenario<const DIM: usize>(dtype: DTypeD) {
                 order: (0..257u32).rev().collect(),
                 query_len: 3,
             },
-            Spin,
+            Wait::Spin,
         );
         run_empty(&mut rig, false);
         run_empty(&mut rig, true);

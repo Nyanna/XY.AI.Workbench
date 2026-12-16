@@ -21,14 +21,14 @@ use std::result::Result::Err;
 #[test]
 fn load_failure_mapping() {
     let f = fixture_withKernel(
-        GpuHandle(0),
+        DeviceHandle::Gpu(0),
         Some(ComputeCapability::new(7, 5)),
         Box::new(ok_image),
         Box::new(|_, sym| {
             if sym == "k" {
-                Err(MissingSymbol(sym.into()))
+                Err(LoadFailure::MissingSymbol(sym.into()))
             } else {
-                Err(Other("boom".into()))
+                Err(LoadFailure::Other("boom".into()))
             }
         }),
     );

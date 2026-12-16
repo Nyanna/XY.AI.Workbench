@@ -23,7 +23,7 @@ async fn cascade_iterates_until_next_returns_none() {
         &q,
         num_item(0),
         |r| match r {
-            Ok(Num(n)) if *n < 3 => Some(num_item(*n + 1)),
+            Ok(Out::Num(n)) if *n < 3 => Some(num_item(*n + 1)),
             _ => None,
         },
     );

@@ -11,7 +11,7 @@ use std::time::Instant;
 #[test]
 fn evicted_resource_reloads_on_next_request() {
     let loader = CountingLoader::ok();
-    let registry = registry_with("m", Ram, loader.clone());
+    let registry = registry_with("m", MemoryClass::Ram, loader.clone());
     let t0 = Instant::now();
     load(&registry, "m", t0);
     registry.evict_expired(t0 + RAM_TTL);

@@ -5,7 +5,7 @@ use std::clone::Clone;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread::spawn;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -14,7 +14,7 @@ fn concurrent_acquirers_get_distinct_slots() {
     let hs: Vec<_> = (0..8)
         .map(|_| {
             let r = r.clone();
-            spawn(move || r.acquire().unwrap())
+            thread::spawn(move || r.acquire().unwrap())
         })
         .collect();
     let mut ids: Vec<_> = hs.into_iter().map(|h| h.join().unwrap()).collect();

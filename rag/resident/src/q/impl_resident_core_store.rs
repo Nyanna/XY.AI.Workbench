@@ -11,7 +11,7 @@ impl ResidentCore {
     /// The open index `name`.
     pub(crate) fn store(&self, name: &str) -> Result<&Arc<IndexStore>, ResidentError> {
         self.indexes.iter().find(|store| store.id.0 == name).ok_or_else(|| {
-            Index(format!(
+            ResidentError::Index(format!(
                 "index {name:?} is not open; list it in ResidentConfig::indexes"
             ))
         })

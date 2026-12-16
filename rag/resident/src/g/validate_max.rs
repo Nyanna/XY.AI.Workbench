@@ -27,13 +27,13 @@ pub(crate) fn validateMax<'a>(
 ) -> Result<GeometryMax<'a>, MaxSimError> {
     let dim = req.dim;
     if dim == 0 {
-        return Err(InvalidDim);
+        return Err(MaxSimError::InvalidDim);
     }
     check_slot_range(req.src, req.segment, req.range.clone())?;
     let desc = req.docs.desc;
     if u64::from(req.range.end) > desc.entries {
         return Err(
-            Source(SlotRange {
+            MaxSimError::Source(SourceErrorQuery::SlotRange {
                 segment: req.segment,
                 start: req.range.start,
                 end: req.range.end,
@@ -43,7 +43,7 @@ pub(crate) fn validateMax<'a>(
     }
     for (index, q) in req.queries.iter().enumerate() {
         if q.len() % dim != 0 {
-            return Err(Shape {
+            return Err(MaxSimError::Shape {
                 what: "query",
                 index,
                 len: q.len() as u64,
@@ -52,10 +52,10 @@ pub(crate) fn validateMax<'a>(
         }
     }
     let tokens = req.docs.tokens;
-    let dtype = tokens.dtype().map_err(|e| Mismatch(e.to_string()))?;
+    let dtype = tokens.dtype().map_err(|e| MaxSimError::Mismatch(e.to_string()))?;
     if dtype != precision {
         return Err(
-            Mismatch(
+            MaxSimError::Mismatch(
                 format!("doc dtype {dtype:?} != precision {precision:?}"),
             ),
         );
@@ -63,26 +63,26 @@ pub(crate) fn validateMax<'a>(
     let dims = tokens.dims();
     if dims.len() != 2 {
         return Err(
-            Mismatch(
+            MaxSimError::Mismatch(
                 format!("doc tensor has {} dims, expected 2", dims.len()),
             ),
         );
     }
     if dims[1] != dim {
-        return Err(Mismatch(format!("doc dim {} != {dim}", dims[1])));
+        return Err(MaxSimError::Mismatch(format!("doc dim {} != {dim}", dims[1])));
     }
     if !desc.offsets_valid(req.docs.offsets) {
-        return Err(Mismatch("offset table invalid".to_string()));
+        return Err(MaxSimError::Mismatch("offset table invalid".to_string()));
     }
     let row_bytes = (dim as u64)
         .checked_mul(precision.size_in_bytes() as u64)
-        .ok_or_else(|| Mismatch("row size overflow".to_string()))?;
+        .ok_or_else(|| MaxSimError::Mismatch("row size overflow".to_string()))?;
     let total_rows = dims[0] as u64;
     let non_empty = req.range.start < req.range.end;
     match desc.layout {
         SegmentLayout::Fixed { stride } => {
             if stride % row_bytes != 0 {
-                return Err(Shape {
+                return Err(MaxSimError::Shape {
                     what: "stride",
                     index: 0,
                     len: stride,
@@ -93,12 +93,12 @@ pub(crate) fn validateMax<'a>(
             if non_empty {
                 let needed = u64::from(req.range.end)
                     .checked_mul(tokens_per_entry)
-                    .ok_or_else(|| Mismatch(
+                    .ok_or_else(|| MaxSimError::Mismatch(
                         "row count overflow".to_string(),
                     ))?;
                 if needed > total_rows {
                     return Err(
-                        Mismatch(
+                        MaxSimError::Mismatch(
                             format!("doc tensor has {total_rows} rows, {needed} needed"),
                         ),
                     );
@@ -114,7 +114,7 @@ pub(crate) fn validateMax<'a>(
             let last = req.range.end as usize;
             for index in first..=last {
                 if offsets[index] % row_bytes != 0 {
-                    return Err(Shape {
+                    return Err(MaxSimError::Shape {
                         what: "offset",
                         index,
                         len: offsets[index],
@@ -124,7 +124,7 @@ pub(crate) fn validateMax<'a>(
             }
             if non_empty && offsets[last] / row_bytes > total_rows {
                 return Err(
-                    Mismatch(
+                    MaxSimError::Mismatch(
                         format!(
                             "doc tensor has {total_rows} rows, {} needed", offsets[last]
                             / row_bytes

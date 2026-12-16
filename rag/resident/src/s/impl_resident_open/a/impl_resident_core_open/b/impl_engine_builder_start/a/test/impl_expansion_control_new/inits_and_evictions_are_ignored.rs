@@ -10,7 +10,7 @@ use std::string::ToString;
 #[test]
 fn inits_and_evictions_are_ignored() {
     let control = ExpansionControl::new();
-    let kind = Tokenizer;
+    let kind = ResourceKind::Tokenizer;
     control.report_iteration(kind, &idleBackpressure(vec![notice(kind, "a")]));
     let outcome = IterationOutcome {
         inits_started: 3,

@@ -18,7 +18,7 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 
 pub(crate) fn rig_with(cfg: SubengineConfig, regs: Arc<QueueRegistrations>) -> RigSubengine {
-    let gpu = cfg.device.kind() == GpuKind;
+    let gpu = cfg.device.kind() == DeviceKind::Gpu;
     let factory = TestFactory::new(gpu);
     let policy = Arc::new(TestPolicy {
         calls: AtomicUsize::new(0),

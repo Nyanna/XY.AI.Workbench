@@ -17,7 +17,7 @@ fn budget_tracks_allocations() {
     assert_eq!(before.total, total);
     assert_eq!(before.free, total);
     assert_eq!(before.generation_reserve, capsCpu().generation_reserve(4));
-    let r = b.allocate(Weights, 1000, 1).unwrap();
+    let r = b.allocate(ArenaKind::Weights, 1000, 1).unwrap();
     let after = b.budget().unwrap();
     assert_eq!(after.free, total - r.len());
     assert!(after.free <= after.total);

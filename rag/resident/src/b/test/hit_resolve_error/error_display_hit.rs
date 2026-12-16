@@ -7,7 +7,7 @@ use std::string::ToString;
 fn error_displayHit() {
     assert_eq!(HitResolveError::SlotOutOfRange.to_string(), "slot out of range");
     assert_eq!(HitResolveError::StaleGeneration.to_string(), "stale generation");
-    let text = MissingMapping {
+    let text = HitResolveError::MissingMapping {
         generation: Generation(31),
         slot: SlotKernel(17),
     }

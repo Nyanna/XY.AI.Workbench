@@ -62,7 +62,7 @@ pub(crate) fn score_rig(tag: &str, count: usize, dtype: DTypeD) -> ScoreRig {
     sub.attach_index(store.id.clone(), index_manager, spec).unwrap();
     let workspace = Arc::new(gpu_workspace_for(&sub).unwrap());
     let mut closer = test_closer();
-    closer.device = Gpu(0);
+    closer.device = DeviceClass::Gpu(0);
     let runner = gpu_score_runner_for(
             &sub,
             Arc::clone(&store),

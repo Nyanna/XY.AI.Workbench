@@ -13,7 +13,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 #[test]
 fn from_descriptor_rejects_cls_pooling() {
     let mut d = descriptorIndex();
-    d.pooling = Cls;
+    d.pooling = Pooling::Cls;
     let m = incompatibleIndex(IndexHeader::from_descriptor(&d, "r", fingerprintIndex(), ""));
     assert_eq!(keys(& m), [KEY_POOLING]);
 }

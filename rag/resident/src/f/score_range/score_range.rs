@@ -31,7 +31,7 @@ pub(crate) fn score_range<S: TileScorer>(
     run_chunks(sizer, range, budget, class, gate, |tile| {
         let scores = scorer
             .score_tile(batch, segment, tile)
-            .map_err(Score)?;
+            .map_err(ChunkError::Score)?;
         rs.add_range(src, segment, tile, &scores)?;
         Ok(())
     })

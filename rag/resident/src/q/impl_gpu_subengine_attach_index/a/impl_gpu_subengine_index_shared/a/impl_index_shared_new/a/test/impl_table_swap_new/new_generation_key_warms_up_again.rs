@@ -25,7 +25,7 @@ fn new_generation_key_warms_up_again() {
             &[handleLaunch(0, generation)],
             DTypeD::F32,
             Variant::default(),
-            Query,
+            LaneKind::Query,
         )
     };
     assert!(

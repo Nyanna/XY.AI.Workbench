@@ -7,12 +7,12 @@ use crate::p::resident_core::resident_core::ResidentCore;
 use crate::a::resident_error::ResidentError;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::core_config::core_config;
 use std::default::Default;
-use std::fs::remove_dir_all;
+use std::fs;
 use std::result::Result::Err;
 
 #[test]
 fn validates_inputs_and_does_not_run_tasks_for_zero_top_k() {
-    let config = core_config("search-validation", CpuOnly);
+    let config = core_config("search-validation", DeviceSelection::CpuOnly);
     let core = ResidentCore::open(&config).unwrap();
     let before = core.stats();
     let precision = Precision::default();
@@ -22,5 +22,5 @@ fn validates_inputs_and_does_not_run_tasks_for_zero_top_k() {
     assert_eq!(core.stats(), before);
 
     core.shutdown().unwrap();
-    let _ = remove_dir_all(&config.index_dir);
+    let _ = fs::remove_dir_all(&config.index_dir);
 }

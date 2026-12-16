@@ -32,9 +32,9 @@ use std::result::Result::Ok;
 #[test]
 fn panic_fails_only_its_own_step() {
     let data = embed_task(&["a"], None);
-    let rows = || Data(Ram(Floats(vec![3.0, 4.0])));
-    let (first, first_task) = single_step(&data, TaskId(1), Pooling, rows());
-    let (second, second_task) = single_step(&data, TaskId(2), Pooling, rows());
+    let rows = || ChainInput::Data(StepOutput::Ram(RamData::Floats(vec![3.0, 4.0])));
+    let (first, first_task) = single_step(&data, TaskId(1), OperationKind::Pooling, rows());
+    let (second, second_task) = single_step(&data, TaskId(2), OperationKind::Pooling, rows());
     let closer = test_closer();
     closer.run_each(vec![first, second], |step| {
         if step.step.node.task_id == TaskId(1) {
@@ -42,10 +42,10 @@ fn panic_fails_only_its_own_step() {
         }
         rows_step(step, 2)
     });
-    let Err(Op { kind, device, reason }) = task_output(&first_task) else {
+    let Err(ResidentTaskError::Op { kind, device, reason }) = task_output(&first_task) else {
         panic!("the panicking step must fail with an operation error");
     };
-    assert_eq!((kind, device), (OperationKind::Pooling, DeviceKind::CpuKind));
+    assert_eq!((kind, device), (OperationKind::Pooling, DeviceKind::Cpu));
     assert!(reason.contains("broken row"), "{reason}");
     assert_eq!(task_output(&second_task), Ok(RamData::Floats(vec![3.0, 4.0])));
     assert_eq!(closer.counters.snapshot().ops, vec![(DeviceClass::Cpu, OpClass::Pooling, 1)]);

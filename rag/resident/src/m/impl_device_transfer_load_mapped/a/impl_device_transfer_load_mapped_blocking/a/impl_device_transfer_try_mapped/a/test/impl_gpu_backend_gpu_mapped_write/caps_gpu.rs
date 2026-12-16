@@ -5,11 +5,11 @@ use std::default::Default;
 
 pub(crate) fn capsGpu() -> ArenaCapacities {
     let mut caps = ArenaCapacities::default();
-    caps.set(Weights, 8 * TEST_MIBGpu);
-    caps.set(IndexSegments, 8 * TEST_MIBGpu);
-    caps.set(Workspace, 8 * TEST_MIBGpu);
-    caps.set(Staging, 4 * TEST_MIBGpu);
-    caps.set(ParameterBlock, TEST_MIBGpu);
-    caps.set(MappedHost, 2 * TEST_MIBGpu);
+    caps.set(ArenaKind::Weights, 8 * TEST_MIBGpu);
+    caps.set(ArenaKind::IndexSegments, 8 * TEST_MIBGpu);
+    caps.set(ArenaKind::Workspace, 8 * TEST_MIBGpu);
+    caps.set(ArenaKind::Staging, 4 * TEST_MIBGpu);
+    caps.set(ArenaKind::ParameterBlock, TEST_MIBGpu);
+    caps.set(ArenaKind::MappedHost, 2 * TEST_MIBGpu);
     caps
 }

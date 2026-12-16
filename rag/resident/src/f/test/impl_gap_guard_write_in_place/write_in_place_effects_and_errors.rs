@@ -16,7 +16,7 @@ use std::result::Result::Ok;
 fn write_in_place_effects_and_errors() {
     let mut db = doorbell_with_gap(1, 0);
     let gap = db.poll().unwrap().unwrap();
-    let guard = GapGuard::enter(&gap, Batch);
+    let guard = GapGuard::enter(&gap, KernelMode::Batch);
     let region = mock_region(16);
     guard.write_in_place(&region, 4, &[1, 2, 3]).unwrap();
     let mut buf = [0u8; 3];

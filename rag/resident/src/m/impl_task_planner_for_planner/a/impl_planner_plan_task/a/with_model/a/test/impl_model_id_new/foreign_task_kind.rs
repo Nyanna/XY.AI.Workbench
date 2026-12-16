@@ -11,7 +11,7 @@ use std::string::ToString;
 
 #[test]
 fn foreign_task_kind() {
-    let spec = Other {
+    let spec = TaskSpec::Other {
         kind: "Rerank".to_string(),
     };
     let err = expand(&spec, &models(), &CapabilitySet::new(), None).unwrap_err();

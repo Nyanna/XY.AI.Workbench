@@ -11,7 +11,6 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::sync::Arc;
-use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]
@@ -20,13 +19,13 @@ use std::vec::Vec;
         let gpu = Arc::new(gpu);
         let a = Arc::new(pattern(6, 6, 0.4));
         let expected = CpuBatchCompute::new()
-            .run(MatMul, &[&a, &a])
+            .run(BatchKernel::MatMul, &[&a, &a])
             .unwrap();
         let handles: Vec<_> = (0..4)
             .map(|_| {
                 let (g, a) = (gpu.clone(), a.clone());
-                spawn(move || {
-                    g.run(MatMul, &[&a, &a]).unwrap()
+                std::thread::spawn(move || {
+                    g.run(BatchKernel::MatMul, &[&a, &a]).unwrap()
                 })
             })
             .collect();

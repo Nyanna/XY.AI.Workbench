@@ -6,8 +6,8 @@ use crate::a::priority::Priority;
 impl LaneConfig {
     pub(crate) fn preset(kind: LaneKind, device: DeviceHandle) -> LaneConfig {
         let priority = match kind {
-            Query => High,
-            _ => Normal,
+            LaneKind::Query => Priority::High,
+            _ => Priority::Normal,
         };
         LaneConfig {
             kind,

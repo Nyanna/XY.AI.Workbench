@@ -8,7 +8,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 impl FusedIo for MockIo {
@@ -35,7 +35,7 @@ impl FusedIo for MockIo {
         _dim: usize,
         _p: DTypeD,
     ) -> Result<RegionHandle, String> {
-        self.uploads.fetch_add(1, SeqCst);
+        self.uploads.fetch_add(1, Ordering::SeqCst);
         if self.fail_upload {
             return Err("upload failed".into());
         }

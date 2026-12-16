@@ -39,7 +39,7 @@ fn shutdown_rejects_late_followups() {
     let log = new_logEngine();
     let engine = start_with(&trioEngine(&log));
     let task = engine.enqueue_embedding(embedding_specEngine(), paramsEngine(1)).unwrap();
-    let queue = engine.wiring().ops_queue(Cpu);
+    let queue = engine.wiring().ops_queue(QueueKind::Cpu);
     wait_untilEngine(|| !queue.is_empty());
     let mut claim = queue.take().unwrap();
     let meta = claim.meta().clone();
@@ -57,7 +57,7 @@ fn shutdown_rejects_late_followups() {
     assert_eq!(context.open_operations(), 0);
     assert!(context.first_error().is_none());
     assert!(matches!(task.result(), Some(Err(TaskError::Cancelled))));
-    for kind in [Cpu, Gpu, Shared] {
+    for kind in [QueueKind::Cpu, QueueKind::Gpu, QueueKind::Shared] {
         assert!(engine.wiring().ops_queue(kind).is_empty());
     }
 }

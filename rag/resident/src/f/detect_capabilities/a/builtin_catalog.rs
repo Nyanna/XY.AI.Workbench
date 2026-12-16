@@ -18,17 +18,17 @@ use crate::c::scoring_fn::scoring;
 pub(crate) fn builtin_catalog(kind: DeviceKind) -> CapabilitySet {
     let mut catalog = precision_capabilities(kind);
     match kind {
-        CpuKind => {
-            catalog.add(operands(), fp16_storage_fp32_compute());
-            catalog.add(scoring(), int8());
-            catalog.add(scoring(), int8_vnni());
+        DeviceKind::Cpu => {
+            catalog.add(crate::c::operands::operands(), crate::c::fp16_storage_fp32_compute::fp16_storage_fp32_compute());
+            catalog.add(crate::c::scoring_fn::scoring(), crate::c::int8::int8());
+            catalog.add(crate::c::scoring_fn::scoring(), crate::c::int8_vnni::int8_vnni());
         }
-        GpuKind => {
-            catalog.add(scoring(), int8_dp4a());
-            catalog.add(accumulator(), fp32());
-            catalog.add(accumulator(), fp16());
-            catalog.add(fusion(), on());
-            catalog.add(fusion(), offCapability());
+        DeviceKind::Gpu => {
+            catalog.add(crate::c::scoring_fn::scoring(), crate::c::int8_dp4a::int8_dp4a());
+            catalog.add(crate::c::accumulator::accumulator(), crate::c::fp32_fn::fp32());
+            catalog.add(crate::c::accumulator::accumulator(), crate::c::fp16::fp16());
+            catalog.add(crate::c::fusion::fusion(), crate::c::on_::on());
+            catalog.add(crate::c::fusion::fusion(), crate::c::off_capability::offCapability());
         }
         #[allow(unreachable_patterns)]
         _ => {}

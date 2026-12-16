@@ -12,13 +12,13 @@ use crate::j::impl_segment_arena_stats::a::segment_stats::SegmentStats;
 use crate::a::stamp::Stamp;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::set::set;
 use std::ops::Index;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 #[test]
 fn segment_without_device_address_is_released_again() {
     let f = FixtureFixture::new();
     f.put(1, 2, 1.0);
-    f.services.fail_base.store(true, SeqCst);
+    f.services.fail_base.store(true, Ordering::SeqCst);
     let report = f.manager.ensure(&set(&[1])).unwrap();
     assert!(matches!(report.failed[0].1, GpuManagerError::Memory(_)));
     assert_eq!(f.services.arena().stats().live_segments, 0);

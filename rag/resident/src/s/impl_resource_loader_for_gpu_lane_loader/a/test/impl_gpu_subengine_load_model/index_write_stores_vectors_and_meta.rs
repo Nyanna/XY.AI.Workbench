@@ -43,7 +43,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::test_lane::test_lane;
 use std::clone::Clone;
 use std::convert::Into;
-use std::fs::remove_dir_all;
+use std::fs;
 use std::iter::Extend;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
@@ -68,8 +68,8 @@ fn index_write_stores_vectors_and_meta() {
     let data = embed_task(&["a", "b"], Some(request.clone()));
     let mut rows = basis_vector(384, 0);
     rows.extend(basis_vector(384, 5).iter().map(|v| v * 0.5));
-    let input = Data(Ram(Floats(rows.clone())));
-    let (step, task) = single_step(&data, TaskId(4), IndexWrite, input);
+    let input = ChainInput::Data(StepOutput::Ram(RamData::Floats(rows.clone())));
+    let (step, task) = single_step(&data, TaskId(4), OperationKind::IndexWrite, input);
     let plans = WritePlanRegistry::new();
     plans.insert(TaskId(4), &task, request);
     let runner = IndexWriteRunner {
@@ -99,5 +99,5 @@ fn index_write_stores_vectors_and_meta() {
         vec![(DeviceClass::Cpu, OpClass::IndexWrite, 1)]
     );
     drop(store);
-    let _ = remove_dir_all(&dir);
+    let _ = fs::remove_dir_all(&dir);
 }

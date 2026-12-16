@@ -7,8 +7,8 @@ use std::result::Result::Ok;
 use std::result::Result;
 
 pub(crate) fn no_deviation() -> Result<DeviationOutcome, MeasureError> {
-    Ok(Measured {
+    Ok(DeviationOutcome::Measured {
         deviation: 0.0,
-        validity: validity(Valid),
+        validity: validity(ValidityKind::Valid),
     })
 }

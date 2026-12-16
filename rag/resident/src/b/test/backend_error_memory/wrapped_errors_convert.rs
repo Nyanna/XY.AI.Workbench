@@ -6,12 +6,12 @@ use std::convert::From;
 
 #[test]
 fn wrapped_errors_convert() {
-    let access = OutOfBounds {
+    let access = AccessError::OutOfBounds {
         offset: 1,
         len: 2,
         region_len: 2,
     };
     assert_eq!(BackendErrorMemory::from(access.clone()), BackendErrorMemory::Access(access));
-    let adapter = Overflow;
+    let adapter = AdapterError::Overflow;
     assert_eq!(BackendErrorMemory::from(adapter.clone()), BackendErrorMemory::Adapter(adapter));
 }

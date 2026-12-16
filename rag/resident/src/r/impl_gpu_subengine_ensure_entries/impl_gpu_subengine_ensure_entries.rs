@@ -31,7 +31,7 @@ impl GpuSubengine {
     ) -> Result<EnsureReport, GpuError> {
         let memory = self
             .index_memory(index)
-            .ok_or_else(|| UnknownIndex(index.clone()))?;
+            .ok_or_else(|| GpuError::UnknownIndex(index.clone()))?;
         let mut seen = HashSet::with_capacity(ids.len());
         let unique: Vec<EntryId> = ids
             .iter()
@@ -48,7 +48,7 @@ impl GpuSubengine {
                         .ensure(&EntrySet::from_ids(chunk.iter().map(|id| id.0)))
                         .map_err(IndexOpError::from)
                 })
-                .map_err(IndexOp)?;
+                .map_err(GpuError::IndexOp)?;
             merge(&mut report, part);
         }
         Ok(report)

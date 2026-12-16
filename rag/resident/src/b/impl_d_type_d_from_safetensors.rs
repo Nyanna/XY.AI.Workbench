@@ -14,7 +14,7 @@ impl DTypeD {
             "U8" => Ok(DTypeD::U8),
             "U32" => Ok(DTypeD::U32),
             "I64" => Ok(DTypeD::I64),
-            _ => Err(UnsupportedDType {
+            _ => Err(LayoutError::UnsupportedDType {
                 dtype: dtype.to_owned(),
                 source: source.to_owned(),
             }),

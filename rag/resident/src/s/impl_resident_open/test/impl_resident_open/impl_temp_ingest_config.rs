@@ -10,7 +10,7 @@ impl TempIngest {
         let model = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("model/multilingual-e5-small");
         let mut cfg = ResidentConfig::new(model, self.0.join("index"));
-        cfg.devices = CpuOnly;
+        cfg.devices = DeviceSelection::CpuOnly;
         cfg.workers = Some(2);
         cfg.indexes.push("docs".to_owned());
         cfg

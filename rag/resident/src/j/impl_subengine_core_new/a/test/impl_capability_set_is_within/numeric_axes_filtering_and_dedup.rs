@@ -23,7 +23,7 @@ fn numeric_axes_filtering_and_dedup() {
         max_seq_len: Some(200),
         kernels: None,
     };
-    let det = detect_capabilities(GpuHandle(0), Some(&probe), &cfg).unwrap();
+    let det = detect_capabilities(DeviceHandle::Gpu(0), Some(&probe), &cfg).unwrap();
     assert_eq!(det.max_seq_len, 200);
     assert_eq!(sortedCapability(nums(& det.capabilities, & crate::c::batch_size_capability::batch_sizeCapability())), vec![2, 4]);
     assert_eq!(

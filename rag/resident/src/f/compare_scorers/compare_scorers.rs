@@ -30,7 +30,7 @@ pub(crate) fn compare_scorers(
     k: usize,
     dtype: DTypeD,
 ) -> Result<CompareReport, CompareError> {
-    let tol = tolerance(dtype).ok_or(UnsupportedDType(dtype))?;
+    let tol = tolerance(dtype).ok_or(CompareError::UnsupportedDType(dtype))?;
     let mut cand_top = RangeScorer::new(batch.len(), k);
     let mut ref_top = RangeScorer::new(batch.len(), k);
     for &ws in workspaces {
@@ -39,11 +39,11 @@ pub(crate) fn compare_scorers(
         }
         let scores = candidate
             .score_range(src, segment, ws, batch)
-            .map_err(Candidate)?;
+            .map_err(CompareError::Candidate)?;
         cand_top.add_range(src, segment, ws, &scores)?;
         let scores = reference
             .score_range(src, segment, ws, batch)
-            .map_err(Reference)?;
+            .map_err(CompareError::Reference)?;
         ref_top.add_range(src, segment, ws, &scores)?;
     }
     let candidate_hits = cand_top.into_results();

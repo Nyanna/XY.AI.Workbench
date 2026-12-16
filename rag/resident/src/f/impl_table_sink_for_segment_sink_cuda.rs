@@ -15,7 +15,7 @@ impl TableSink for SegmentSinkCuda {
         let arena = device_region(
             &self.regions,
             self.ordinal,
-            IndexSegments,
+            ArenaKind::IndexSegments,
         )?;
         let end = region.offset().checked_add(bytes.len() as u64);
         if end.is_none_or(|e| e > arena.len as u64) {

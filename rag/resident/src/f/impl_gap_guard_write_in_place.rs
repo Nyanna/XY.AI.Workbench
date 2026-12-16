@@ -17,7 +17,7 @@ impl<'g> GapGuard<'g> {
         if src.is_empty() {
             return Ok(());
         }
-        region.write(offset, src).map_err(Access)
+        region.write(offset, src).map_err(MutationError::Access)
     }
 }
 

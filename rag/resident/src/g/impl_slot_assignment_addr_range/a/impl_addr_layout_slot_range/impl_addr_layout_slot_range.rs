@@ -9,8 +9,8 @@ impl AddrLayout {
     /// Address range of a slot (fixed: full stride width; variable: `[start, start+len)`).
     pub(crate) fn slot_range(&self, slot: SlotKernel) -> Option<Range<u64>> {
         match self {
-            Fixed(f) => f.slot_range(slot),
-            Variable(v) => v.slot_range(slot),
+            AddrLayout::Fixed(f) => f.slot_range(slot),
+            AddrLayout::Variable(v) => v.slot_range(slot),
         }
     }
 }

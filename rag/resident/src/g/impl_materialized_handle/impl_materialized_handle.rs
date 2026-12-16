@@ -10,8 +10,8 @@ impl Materialized {
     /// `Some` only for `Device`.
     pub(crate) fn handle(&self) -> Option<RegionHandle> {
         match self {
-            Host(_) => None,
-            Device(d) => Some(d.handle()),
+            Materialized::Host(_) => None,
+            Materialized::Device(d) => Some(d.handle()),
         }
     }
 }

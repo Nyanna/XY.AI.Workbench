@@ -15,7 +15,7 @@ pub(crate) fn shared_with(registry: ModelRegistry) -> GpuShared {
     GpuShared {
         kernels: Arc::new(
             KernelRegister::new(
-                GpuHandle(0),
+                DeviceHandle::Gpu(0),
                 Arc::new(StubCompilerFixture),
                 Arc::new(StubLoaderFixture),
                 library_kernel_source(),

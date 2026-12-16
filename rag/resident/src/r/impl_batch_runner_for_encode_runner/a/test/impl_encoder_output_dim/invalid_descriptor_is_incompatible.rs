@@ -10,6 +10,6 @@ fn invalid_descriptor_is_incompatible() {
     let mut fx = plainEncoder();
     fx.desc.dimension = 0;
     let expected = fx.desc.validate().unwrap_err();
-    let Incompatible { reason: expected } = expected;
+    let ModelConfigError::Incompatible { reason: expected } = expected;
     assert_eq!(expect_errEncoder(& fx), EncoderBuildError::Incompatible { reason : expected });
 }

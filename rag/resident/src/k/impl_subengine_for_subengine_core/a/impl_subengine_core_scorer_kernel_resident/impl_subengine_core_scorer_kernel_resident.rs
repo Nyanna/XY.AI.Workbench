@@ -10,8 +10,8 @@ use crate::b::subengine_error::SubengineError;
 impl SubengineCore {
     pub(crate) fn scorer_kernel_resident(&self) -> bool {
         let req = ResourceRequirements::new(
-            Scorer,
-            Any,
+            ResourceKind::Scorer,
+            ExecutionEnvironment::Any,
         );
         self.select_path(&req)
             .is_ok_and(|path| self.kernels.is_resident(&path.kernel, path.dtype))

@@ -6,12 +6,12 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 impl WarmUp for CountingWarmUp {
     fn warm_up(&self, _key: &LaunchKey) -> Result<(), String> {
-        self.calls.fetch_add(1, SeqCst);
-        if self.fail.load(SeqCst) {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        if self.fail.load(Ordering::SeqCst) {
             Err("warm boom".to_string())
         } else {
             Ok(())

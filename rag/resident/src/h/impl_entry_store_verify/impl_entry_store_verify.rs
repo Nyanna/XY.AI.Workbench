@@ -23,11 +23,11 @@ impl EntryStore {
         let mut stored = self
             .checksum
             .stored_checksums(file.path())
-            .map_err(Other)?;
+            .map_err(VerifyError::Other)?;
         stored.sort_by_key(|&(id, _)| id);
         let expected_len = self.header.vector_bytes();
         for (id, stored_checksum) in stored {
-            let fail = |cause: String| Entry {
+            let fail = |cause: String| VerifyError::Entry {
                 entry: id,
                 cause,
             };

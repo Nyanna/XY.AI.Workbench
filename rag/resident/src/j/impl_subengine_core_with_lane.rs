@@ -24,11 +24,11 @@ impl SubengineCore {
         let lane = {
             let st = lock(&self.state);
             if !st.active {
-                return Err(NotActive);
+                return Err(SubengineError::NotActive);
             }
             st.lanes.iter().find(|(k, _)| *k == kind).map(|(_, l)| Arc::clone(l))
         }
-            .ok_or(UnknownLane(kind))?;
+            .ok_or(SubengineError::UnknownLane(kind))?;
         let mut guard = lock(lane.as_ref());
         Ok(f(&mut guard))
     }

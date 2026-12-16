@@ -49,7 +49,7 @@ pub(crate) fn transfer_one(
     let (entry, binding) = resolve_with_binding(current, dir, generation, slot)
         .or_else(|_| match previous {
             Some(prev) => resolve_with_binding(prev, dir, generation, slot),
-            None => Err(StaleGeneration),
+            None => Err(HitResolveError::StaleGeneration),
         })
         .ok()?;
     if binding.states.is_valid(slot)

@@ -22,7 +22,7 @@ fn lane_may_hold_an_event_for_completion_tracking() {
         ..RecordingLane::default()
     };
     let s = setupLaunch();
-    s.launcher.launch(Direct, &key_of("op"), &lane, &vec![]).unwrap();
+    s.launcher.launch(LaunchMode::Direct, &key_of("op"), &lane, &vec![]).unwrap();
     control.complete();
     assert_eq!(lane.event.as_ref().unwrap().is_complete(), Ok(true));
 }

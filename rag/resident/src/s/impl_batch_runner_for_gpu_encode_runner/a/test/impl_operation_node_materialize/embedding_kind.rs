@@ -9,7 +9,7 @@ use std::vec::Vec;
 
 pub(crate) fn embedding_kind(texts: &[&str]) -> ChainKind {
     let texts: Vec<String> = texts.iter().map(|t| t.to_string()).collect();
-    Embedding(
-        EmbeddingTask::new(texts, ModelId::new("m"), Passage),
+    ChainKind::Embedding(
+        EmbeddingTask::new(texts, ModelId::new("m"), EmbeddingMode::Passage),
     )
 }

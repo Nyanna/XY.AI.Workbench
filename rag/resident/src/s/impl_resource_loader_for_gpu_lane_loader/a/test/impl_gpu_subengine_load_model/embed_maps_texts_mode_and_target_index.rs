@@ -19,7 +19,7 @@ fn embed_maps_texts_mode_and_target_index() {
         (None, None),
         (Some(write_request(2)), Some(IndexId("docs".into()))),
     ] {
-        let Embedding { task, target_index } = embed_task(&["a", "b"], target)
+        let TaskSpec::Embedding { task, target_index } = embed_task(&["a", "b"], target)
             .spec() else {
             panic!("embed must resolve to an embedding spec");
         };

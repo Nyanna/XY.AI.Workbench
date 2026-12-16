@@ -6,7 +6,7 @@ use std::string::String;
 
 pub(crate) fn reason(d: &ModelDescriptor) -> String {
     match d.validate() {
-        Err(Incompatible { reason }) => reason,
+        Err(ModelConfigError::Incompatible { reason }) => reason,
         Ok(()) => String::new(),
     }
 }

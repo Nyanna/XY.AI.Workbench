@@ -31,7 +31,7 @@ impl LoadManager {
             let summary = self.index.summary(node)?;
             let bytes = summary_bytes(&summary);
             if self.lock().summaries.insert_if_absent(node, summary, bytes) {
-                debug!("summary loaded: node={} bytes={}", node.0, bytes);
+                log::debug!("summary loaded: node={} bytes={}", node.0, bytes);
                 loaded += 1;
             }
         }

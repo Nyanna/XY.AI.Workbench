@@ -31,14 +31,14 @@ impl MemoryBackend for GpuBackendGpu {
         let allocator = self
             .allocators
             .allocator(arena)
-            .ok_or(AllocationFailed)?;
+            .ok_or(BackendErrorMemory::AllocationFailed)?;
         let region = allocator.allocate(len)?;
         debug_assert_eq!(region.offset() % align, 0);
         Ok(region)
     }
 
     fn available(&self, arena: ArenaKind) -> Result<u64, BackendErrorMemory> {
-        if arena == Staging || readGpu(&self.blocks[slot_of(arena)]).is_none() {
+        if arena == ArenaKind::Staging || readGpu(&self.blocks[slot_of(arena)]).is_none() {
             return Ok(0);
         }
         Ok(self.allocators.allocator(arena).map_or(0, |a| a.available()))

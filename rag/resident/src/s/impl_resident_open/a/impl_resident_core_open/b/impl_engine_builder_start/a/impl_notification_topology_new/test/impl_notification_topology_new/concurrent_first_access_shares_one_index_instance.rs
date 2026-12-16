@@ -20,7 +20,7 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::sync::Barrier;
-use std::thread::spawn;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -42,7 +42,7 @@ fn concurrent_first_access_shares_one_index_instance() {
                 id.clone(),
                 Arc::clone(&barrier),
             );
-            spawn(move || {
+            thread::spawn(move || {
                 barrier.wait();
                 sub.manager().index(&id).unwrap()
             })

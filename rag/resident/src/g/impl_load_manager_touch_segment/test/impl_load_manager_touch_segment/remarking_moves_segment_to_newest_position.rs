@@ -7,7 +7,7 @@ use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::
 
 #[test]
 fn remarking_moves_segment_to_newest_position() {
-    let (_, m) = manager_with(Ok);
+    let (_, m) = manager_with(Mode::Ok);
     m.mark_segment_loaded(1, 10);
     m.mark_segment_loaded(2, 10);
     m.mark_segment_loaded(1, 10);

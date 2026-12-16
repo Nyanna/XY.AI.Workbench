@@ -10,6 +10,6 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_nvcc_c
 #[test]
 fn cubin_loads_and_resolves_the_entry() {
     let loader = loader();
-    let function = loader.load(&image(&loader, Cubin), "probe").unwrap();
+    let function = loader.load(&image(&loader, CodeKind::Cubin), "probe").unwrap();
     assert_eq!(function.symbol(), "probe");
 }

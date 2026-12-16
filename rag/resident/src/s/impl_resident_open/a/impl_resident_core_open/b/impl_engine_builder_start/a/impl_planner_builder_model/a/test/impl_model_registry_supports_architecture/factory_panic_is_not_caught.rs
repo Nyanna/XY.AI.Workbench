@@ -23,7 +23,7 @@ fn factory_panic_is_not_caught() {
     let fx = fixtureModel();
     let desc = custom_descriptor(&fx);
     let outcome = catch_unwind(
-        AssertUnwindSafe(|| registry.load_encoder(&desc, CpuKind).is_ok()),
+        AssertUnwindSafe(|| registry.load_encoder(&desc, DeviceClass::Cpu).is_ok()),
     );
     assert!(outcome.is_err());
 }

@@ -24,6 +24,6 @@ fn every_key_field_counts() {
     };
     assert_ne!(base, other);
     let mut other = base.clone();
-    other.lane_class = Insert;
+    other.lane_class = LaneKind::Insert;
     assert_ne!(base, other);
 }

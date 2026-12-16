@@ -13,6 +13,6 @@ use std::vec::Vec;
 fn empty_feed_set_is_allowed() {
     let feeds: FeedFactory = Arc::new(Vec::new);
     let router: FinishedRouter = Arc::new(Err);
-    let handle = SubengineHandle::new(stub("s"), CpuKind, feeds, router);
+    let handle = SubengineHandle::new(stub("s"), DeviceKind::Cpu, feeds, router);
     assert!(handle.feeds_for_worker().is_empty());
 }

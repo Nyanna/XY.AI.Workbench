@@ -1,4 +1,3 @@
-use crate::a::resident_error::ResidentError::Index as ResidentErrorIndex;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
@@ -13,7 +12,7 @@ use std::path::Path;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 pub(crate) fn resolve_search_hits(
@@ -25,11 +24,11 @@ pub(crate) fn resolve_search_hits(
     for hit in hits {
         let entry = index.read(hit.id);
         if entry.vector.is_empty() && entry.meta.is_empty() {
-            discarded.fetch_add(1, Relaxed);
+            discarded.fetch_add(1, Ordering::Relaxed);
             continue;
         }
         let meta = ChunkMeta::decode(&entry.meta).map_err(|error| {
-            ResidentErrorIndex(format!("entry {:?}: invalid chunk metadata: {error}", hit.id))
+            ResidentError::Index(format!("entry {:?}: invalid chunk metadata: {error}", hit.id))
         })?;
         let path = Path::new(&meta.root).join(&meta.path);
         let snippet = read_snippet(&path, &meta);

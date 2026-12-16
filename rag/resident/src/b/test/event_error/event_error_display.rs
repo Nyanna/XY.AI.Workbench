@@ -6,7 +6,7 @@ use std::string::ToString;
 #[test]
 fn event_error_display() {
     let e = EventError {
-        device: GpuHandle(3),
+        device: DeviceHandle::Gpu(3),
         cause: "x".into(),
     };
     assert_eq!(e.to_string(), "event error on gpu:3: x");

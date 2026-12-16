@@ -3,7 +3,7 @@ use std::string::ToString;
 
 #[test]
 fn checksum_error_text_is_formatted() {
-    let e = Checksum {
+    let e = DecodeError::Checksum {
         row: 3,
         entry_id: 40,
         stored: 0xab,

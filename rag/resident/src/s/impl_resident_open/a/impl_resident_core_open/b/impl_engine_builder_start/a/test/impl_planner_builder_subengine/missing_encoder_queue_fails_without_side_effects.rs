@@ -31,7 +31,7 @@ use std::sync::Arc;
 fn missing_encoder_queue_fails_without_side_effects() {
     let log = new_logPlanner();
     let cpu = Arc::new(
-        MockEngine::new("cpu", Cpu, &[Tokenizer], &log),
+        MockEngine::new("cpu", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log),
     );
     let values = ChainBuilder::new(None);
     let planner = startedPlanner(&[cpu], &values);

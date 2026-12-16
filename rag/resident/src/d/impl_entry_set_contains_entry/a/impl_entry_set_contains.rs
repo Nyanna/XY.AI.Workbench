@@ -9,11 +9,11 @@ use std::option::Option::Some;
 impl EntrySet {
     pub(crate) fn contains(&self, id: RawEntryId) -> bool {
         match &self.repr {
-            Runs(v) => {
+            Repr::Runs(v) => {
                 let idx = v.partition_point(|&(s, _)| s <= id);
                 idx > 0 && v[idx - 1].1 >= id
             }
-            Bitmap(m) => {
+            Repr::Bitmap(m) => {
                 let mask = (1u64 << CHUNK_BITS) - 1;
                 match m.get(&(id >> CHUNK_BITS)) {
                     Some(w) => {

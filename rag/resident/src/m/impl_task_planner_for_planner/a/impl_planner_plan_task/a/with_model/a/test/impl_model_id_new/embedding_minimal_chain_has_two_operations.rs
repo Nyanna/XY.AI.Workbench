@@ -18,10 +18,10 @@ use std::option::Option::None;
 #[test]
 fn embedding_minimal_chain_has_two_operations() {
     let mut cfg = descriptorExpander();
-    cfg.pooling = PerToken;
+    cfg.pooling = Pooling::PerToken;
     cfg.normalization = Normalization::None;
     let ops = expand(
-            &embedding(Query, None),
+            &embedding(EmbeddingMode::Query, None),
             &models_with(cfg),
             &CapabilitySet::new(),
             None,

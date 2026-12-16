@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<PoolNormError> for OutputError {
     fn from(e: PoolNormError) -> Self {
-        PoolNorm(e)
+        OutputError::PoolNorm(e)
     }
 }

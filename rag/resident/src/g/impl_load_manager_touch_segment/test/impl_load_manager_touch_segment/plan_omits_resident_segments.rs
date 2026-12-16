@@ -8,7 +8,7 @@ use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::
 
 #[test]
 fn plan_omits_resident_segments() {
-    let (_, m) = manager_with(Ok);
+    let (_, m) = manager_with(Mode::Ok);
     let s = EntrySet::from_ranges([0..20u64]);
     assert_eq!(
         m.plan(& s, Access::Regular), vec![LoadPlan::Segments { segments : vec![0, 1],

@@ -17,7 +17,7 @@ use std::sync::Arc;
 fn run_without_ranges_needs_ranges() {
     let exec = scriptedKernel(0, vec![]);
     let bi = BatchInterface::new(Arc::clone(&exec));
-    let id = bi.begin(specKernel(2), Normal).unwrap();
+    let id = bi.begin(specKernel(2), BatchMode::Normal).unwrap();
     assert_eq!(bi.run(id, &inputsKernel()), Err(BatchErrorKernel::NeedsRanges));
     assert!(exec.calls.lock().unwrap().is_empty());
 }

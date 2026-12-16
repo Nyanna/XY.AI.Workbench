@@ -10,7 +10,7 @@ use std::option::Option;
 impl LazyIndexFile {
     pub(crate) fn read_meta(&self, id: EntryId) -> Option<SharedBytes> {
         match self.lookup(id) {
-            Found(batch, i) => {
+            RowLookup::Found(batch, i) => {
                 Some(batch.metas.get(i).cloned().unwrap_or_default())
             }
             _ => None,

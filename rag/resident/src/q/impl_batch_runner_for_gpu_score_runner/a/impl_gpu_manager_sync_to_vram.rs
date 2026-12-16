@@ -60,7 +60,7 @@ impl GpuManager {
             let segments_addr = inner
                 .services
                 .write_kernel_table(lane, &bytes)
-                .map_err(VramSync)?;
+                .map_err(GpuManagerError::VramSync)?;
             VramTable {
                 segments_addr,
                 segment_count: entries.len() as u32,

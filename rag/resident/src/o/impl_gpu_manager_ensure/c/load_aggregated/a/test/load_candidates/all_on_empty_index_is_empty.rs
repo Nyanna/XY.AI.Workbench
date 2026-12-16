@@ -13,7 +13,7 @@ use std::option::Option::None;
 fn all_on_empty_index_is_empty() {
     let index = FakeIndexScope::new(&[]);
     let out = ScopeResolverRegistry::new()
-        .resolve(&All, &ctx(&index, None))
+        .resolve(&Scope::All, &ctx(&index, None))
         .unwrap();
     assert!(out.is_empty());
 }

@@ -1,4 +1,3 @@
-use std::thread::scope;
 use crate::b::claim_error_task::ClaimErrorTask;
 use crate::b::complete_error::CompleteError;
 use crate::f::task::Task;
@@ -10,6 +9,7 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Barrier;
+use std::thread;
 
 #[test]
 fn complete_and_abort_race() {
@@ -17,7 +17,7 @@ fn complete_and_abort_race() {
         let task = Task::<(), u32, ()>::new((), TaskParams::default());
         task.claim().unwrap();
         let barrier = Barrier::new(2);
-        let (completed, aborted) = scope(|scope| {
+        let (completed, aborted) = thread::scope(|scope| {
             let completion = scope.spawn(|| { barrier.wait(); task.complete(Ok(7)).is_ok() });
             barrier.wait();
             let aborted = task.abort();

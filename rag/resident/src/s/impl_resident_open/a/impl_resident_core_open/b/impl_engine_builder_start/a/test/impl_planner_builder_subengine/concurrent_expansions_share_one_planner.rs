@@ -27,7 +27,7 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
-use std::thread::spawn;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -39,13 +39,14 @@ fn concurrent_expansions_share_one_planner() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let planner = planner.clone();
-            spawn(move || {
+            thread::spawn(move || {
                 let task = new_taskPlanner(embedding_specPlanner("m", Some("idx")));
                 let ops = planner.expand(&task).unwrap();
                 (ops.len(), queues(&ops[0]))
             })
         })
         .collect();
+    use QueueKind::*;
     for handle in handles {
         let (len, placed) = handle.join().unwrap();
         assert_eq!(len, 1);

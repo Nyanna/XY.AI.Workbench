@@ -36,7 +36,7 @@ where
     ) -> Result<Task<D, T, E>, EngineError> {
         let _open = self.gate.gate.read().unwrap_or_else(PoisonError::into_inner);
         if self.gate.is_closed() {
-            return Err(ShutDown);
+            return Err(EngineError::ShutDown);
         }
         let task = self.processor.submit(data, params, first_kind);
         self.notifier.notify();

@@ -4,9 +4,9 @@ use crate::d::embedding_task::EmbeddingTask;
 impl ChainKind {
     pub(crate) fn name(&self) -> &'static str {
         match self {
-            Embedding(_) => "embedding",
-            Similarity { .. } => "similarity",
-            Inference { .. } => "inference",
+            ChainKind::Embedding(_) => "embedding",
+            ChainKind::Similarity { .. } => "similarity",
+            ChainKind::Inference { .. } => "inference",
         }
     }
 }

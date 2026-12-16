@@ -18,7 +18,7 @@ impl SubengineCore {
         &self,
         req: &ResourceRequirements,
     ) -> Result<ComputePath, SubengineError> {
-        let no_path = NoPath {
+        let no_path = SubengineError::NoPath {
             kind: req.kind(),
         };
         if !req.environment().accepts(self.cfg.device.kind()) {

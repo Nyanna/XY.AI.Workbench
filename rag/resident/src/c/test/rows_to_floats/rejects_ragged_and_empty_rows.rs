@@ -6,7 +6,7 @@ use std::vec::Vec;
 #[test]
 fn rejects_ragged_and_empty_rows() {
     let ragged = rows_to_floats(&[vec![1.0, 2.0], vec![3.0]]).unwrap_err();
-    let Contract(text) = ragged else {
+    let ResidentTaskError::Contract(text) = ragged else {
         panic!("ragged rows must be a contract error");
     };
     assert!(text.contains("row 1"), "{text}");

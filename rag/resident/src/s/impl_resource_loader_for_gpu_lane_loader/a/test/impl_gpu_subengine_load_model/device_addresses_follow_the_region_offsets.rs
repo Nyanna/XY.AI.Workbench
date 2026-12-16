@@ -21,11 +21,11 @@ fn device_addresses_follow_the_region_offsets() {
         Generation::INITIAL).unwrap()).is_none()
     );
     let _region = backend
-        .reserve_arena(0, arenaCuda(IndexSegments, MIBFixture))
+        .reserve_arena(0, arenaCuda(ArenaKind::IndexSegments, MIBFixture))
         .unwrap();
     let at = |offset: u64| {
         let handle = RegionHandle::new(
-                IndexSegments,
+                ArenaKind::IndexSegments,
                 offset,
                 256,
                 Generation::INITIAL,
@@ -37,14 +37,14 @@ fn device_addresses_follow_the_region_offsets() {
     assert_ne!(base, 0);
     assert_eq!(at(4096), base + 4096);
     let beyond = RegionHandle::new(
-        IndexSegments,
+        ArenaKind::IndexSegments,
         MIBFixture,
         256,
         Generation::INITIAL,
         )
         .unwrap();
     assert!(backend.device_base(0, & beyond).is_none());
-    let other = RegionHandle::new(Weights, 0, 64, Generation::INITIAL)
+    let other = RegionHandle::new(ArenaKind::Weights, 0, 64, Generation::INITIAL)
         .unwrap();
     assert!(backend.device_base(0, & other).is_none());
 }

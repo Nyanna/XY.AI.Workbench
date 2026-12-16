@@ -8,7 +8,7 @@ use std::iter::Iterator;
 
 #[test]
 fn mean_all_masked_is_zero() {
-    let p = pnPooling(Mean, Normalization::L2, 2);
+    let p = pnPooling(Pooling::Mean, Normalization::L2, 2);
     let out = p.apply(&[f32::NAN; 4], &[0, 0], 1, 2).unwrap();
     assert_eq!(out.vectors.len(), 2);
     assert_eq!(out.num_vectors, 1);

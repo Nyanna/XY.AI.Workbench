@@ -26,8 +26,8 @@ pub(crate) fn entry_with(
         lens: lens.to_vec(),
         allowed,
         requirements: ResourceRequirements::new(
-            Encoder,
-            Any,
+            ResourceKind::Encoder,
+            ExecutionEnvironment::Any,
         ),
     };
     let seqs = lens.iter().map(|&l| vec![7u32; l]).collect();

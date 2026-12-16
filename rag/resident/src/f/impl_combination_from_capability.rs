@@ -18,7 +18,7 @@ impl Combination {
             let single = match set.values(axis).and_then(|v| v.iter().next()) {
                 Some(v) if count == 1 => v,
                 _ => {
-                    return Err(NotSingleValued { axis: axis.clone(), count });
+                    return Err(CombinationError::NotSingleValued { axis: axis.clone(), count });
                 }
             };
             combo.set(axis.clone(), single.clone())?;

@@ -22,20 +22,20 @@ use std::sync::Arc;
 fn capabilities_are_unions_per_queue_and_overall() {
     let log = new_logPlanner();
     let cpu = Arc::new(
-        MockEngine::new("cpu", Cpu, &[Tokenizer], &log)
-            .with_caps(Cpu, CapabilitySet::new().with("operands", "fp32")),
+        MockEngine::new("cpu", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log)
+            .with_caps(QueueKind::Cpu, CapabilitySet::new().with("operands", "fp32")),
     );
     let gpu_a = Arc::new(
-        MockEngine::new("gpu_a", Gpu, &[], &log)
-            .with_caps(Gpu, CapabilitySet::new().with("operands", "fp16")),
+        MockEngine::new("gpu_a", QueueKind::Gpu, &[], &log)
+            .with_caps(QueueKind::Gpu, CapabilitySet::new().with("operands", "fp16")),
     );
     let gpu_b = Arc::new(
-        MockEngine::new("gpu_b", Gpu, &[], &log)
-            .with_caps(Gpu, CapabilitySet::new().with("fusion", "on")),
+        MockEngine::new("gpu_b", QueueKind::Gpu, &[], &log)
+            .with_caps(QueueKind::Gpu, CapabilitySet::new().with("fusion", "on")),
     );
     let values = ChainBuilder::new(None);
     let planner = startedPlanner(&[cpu, gpu_a, gpu_b], &values);
-    let gpu_caps = planner.queue_capabilities(Gpu);
+    let gpu_caps = planner.queue_capabilities(QueueKind::Gpu);
     assert!(gpu_caps.contains(& "operands".into(), & "fp16".into()));
     assert!(gpu_caps.contains(& "fusion".into(), & "on".into()));
     assert!(! gpu_caps.contains(& "operands".into(), & "fp32".into()));

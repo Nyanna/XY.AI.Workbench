@@ -11,7 +11,7 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_nvcc_c
 #[test]
 fn the_same_image_can_be_loaded_twice() {
     let loader = loader();
-    let image = image(&loader, Ptx);
+    let image = image(&loader, CodeKind::Ptx);
     let first = loader.load(&image, "probe").unwrap();
     let second = loader.load(&image, "probe").unwrap();
     let (a, b) = (

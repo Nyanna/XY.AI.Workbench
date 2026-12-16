@@ -20,8 +20,8 @@ use std::result::Result::Err;
 fn unsupported_combinations_are_incompatible() {
     let m = plainCpu(1);
     let cases = [
-        comboCpu("2").with(scoring(), fp16()).unwrap(),
-        comboCpu("2").with(operands(), int8()).unwrap(),
+        comboCpu("2").with(crate::c::scoring_fn::scoring(), crate::c::fp16::fp16()).unwrap(),
+        comboCpu("2").with(crate::c::operands::operands(), crate::c::int8::int8()).unwrap(),
         comboCpu("0"),
         comboCpu("33"),
         comboCpu("abc"),
@@ -29,7 +29,7 @@ fn unsupported_combinations_are_incompatible() {
     ];
     for c in &cases {
         match m.deviation(c).unwrap() {
-            Incompatible { validity } => {
+            DeviationOutcome::Incompatible { validity } => {
                 assert_eq!(validity.kind, ValidityKind::Degenerate);
                 assert!(! validity.text.is_empty());
             }
@@ -38,10 +38,10 @@ fn unsupported_combinations_are_incompatible() {
         assert!(matches!(m.time_probe(c), Err(MeasureError::Config(_))), "{c}");
     }
     match m
-        .deviation(&comboCpu("2").with(scoring(), fp16()).unwrap())
+        .deviation(&comboCpu("2").with(crate::c::scoring_fn::scoring(), crate::c::fp16::fp16()).unwrap())
         .unwrap()
     {
-        Incompatible { validity } => {
+        DeviationOutcome::Incompatible { validity } => {
             assert!(validity.text.contains("scoring"))
         }
         other => panic!("unexpected {other:?}"),

@@ -38,8 +38,8 @@ impl IndexHeader {
             mismatches.push(Mismatch::new(KEY_DIMENSION, EXPECTED_POSITIVE, "0"));
         }
         let pooling = match d.pooling {
-            Mean | PerToken => Some(d.pooling),
-            Cls => {
+            Pooling::Mean | Pooling::PerToken => Some(d.pooling),
+            Pooling::Cls => {
                 mismatches.push(Mismatch::new(KEY_POOLING, EXPECTED_POOLING, "cls"));
                 None
             }
@@ -55,12 +55,12 @@ impl IndexHeader {
                 );
         }
         let Some(pooling) = pooling else {
-            return Err(SchemaIncompatible {
+            return Err(FormatError::SchemaIncompatible {
                 mismatches,
             });
         };
         if !mismatches.is_empty() {
-            return Err(SchemaIncompatible {
+            return Err(FormatError::SchemaIncompatible {
                 mismatches,
             });
         }

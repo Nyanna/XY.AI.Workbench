@@ -12,8 +12,8 @@ use std::result::Result;
 impl InnerStaging {
     pub(crate) fn occupied_mut(&mut self, slot: SlotId) -> Result<&mut SlotStaging, StagingError> {
         match self.slots.get_mut(slot.0) {
-            Some(s) if s.state == Occupied => Ok(s),
-            _ => Err(InvalidSlot),
+            Some(s) if s.state == SlotState::Occupied => Ok(s),
+            _ => Err(StagingError::InvalidSlot),
         }
     }
 }

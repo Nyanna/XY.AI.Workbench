@@ -30,7 +30,7 @@ fn partial_then_resume() {
         ],
     );
     let bi = BatchInterface::new(Arc::clone(&exec));
-    let id = bi.begin(specKernel(10), Normal).unwrap();
+    let id = bi.begin(specKernel(10), BatchMode::Normal).unwrap();
     let (r1, r2) = (regionKernel(0, 8), regionKernel(8, 20));
     bi.assign_ranges(id, &[r1]).unwrap();
     let event = bi.event(id).unwrap();

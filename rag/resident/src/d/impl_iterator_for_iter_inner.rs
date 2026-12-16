@@ -11,7 +11,7 @@ impl Iterator for IterInner<'_> {
 
     fn next(&mut self) -> Option<RawEntryId> {
         match self {
-            Runs { runs, cur } => {
+            IterInner::Runs { runs, cur } => {
                 loop {
                     if let Some((n, e)) = *cur {
                         *cur = if n == e { None } else { Some((n + 1, e)) };
@@ -20,7 +20,7 @@ impl Iterator for IterInner<'_> {
                     *cur = Some(*runs.next()?);
                 }
             }
-            Bitmap(b) => b.next(),
+            IterInner::Bitmap(b) => b.next(),
         }
     }
 }

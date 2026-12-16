@@ -9,7 +9,7 @@ use std::result::Result::Err;
 #[test]
 fn invalid_ptx_is_rejected() {
     let image = CodeImage {
-        kind: Ptx,
+        kind: CodeKind::Ptx,
         bytes: b"not ptx".to_vec(),
     };
     assert!(matches!(loader().load(& image, "probe"), Err(LoadFailure::PtxRejected(_))));

@@ -9,7 +9,3 @@ impl ArenaSet {
         self.lock().caps.set(k, bytes);
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_arena_set_set_capacity.rs"]
-mod tests;

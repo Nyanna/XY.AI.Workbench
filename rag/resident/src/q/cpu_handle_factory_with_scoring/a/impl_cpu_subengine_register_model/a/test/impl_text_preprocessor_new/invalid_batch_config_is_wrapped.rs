@@ -22,9 +22,9 @@ fn invalid_batch_config_is_wrapped() {
     let err = encode_and_batch(
             &t,
             &identity(),
-            &Prefix,
+            &EncodingSchema::Prefix,
             &["hello"],
-            Query,
+            EmbedMode::Query,
             &cfg,
         )
         .unwrap_err();

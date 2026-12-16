@@ -36,7 +36,7 @@ impl InnerState {
             .manifest_specs(&[], None)
             .and_then(|specs| self.publish_manifest(&specs));
         if let Err(e) = result {
-            error!("gpu_manager: manifest after eviction not published: {e}");
+            log::error!("gpu_manager: manifest after eviction not published: {e}");
         }
     }
 }

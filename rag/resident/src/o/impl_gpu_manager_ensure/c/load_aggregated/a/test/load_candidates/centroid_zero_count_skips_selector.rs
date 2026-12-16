@@ -17,7 +17,7 @@ fn centroid_zero_count_skips_selector() {
     let selector = FakeSelector::new(&[1]);
     let out = ScopeResolverRegistry::default()
         .resolve(
-            &Centroid {
+            &Scope::Centroid {
                 count: 0,
                 radius: None,
             },

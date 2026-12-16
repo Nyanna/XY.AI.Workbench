@@ -12,7 +12,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::str::from_utf8;
 use std::vec::Vec;
 
 pub(crate) fn decode_meta(bytes: &[u8]) -> Result<MetaFields, MetaError> {
@@ -21,7 +20,7 @@ pub(crate) fn decode_meta(bytes: &[u8]) -> Result<MetaFields, MetaError> {
     }
     let have = bytes.len();
     let Some(head) = bytes.get(..LEN_BYTES) else {
-        return Err(Truncated {
+        return Err(MetaError::Truncated {
             needed: MIN_BYTES,
             have,
         });
@@ -31,20 +30,20 @@ pub(crate) fn decode_meta(bytes: &[u8]) -> Result<MetaFields, MetaError> {
     let rest = &bytes[LEN_BYTES..];
     let Some(name_len) = usize::try_from(name_len).ok().filter(|&n| n <= rest.len())
     else {
-        return Err(Truncated {
+        return Err(MetaError::Truncated {
             needed,
             have,
         });
     };
     let (name, tail) = rest.split_at(name_len);
     if tail.len() < TAIL_BYTES {
-        return Err(Truncated {
+        return Err(MetaError::Truncated {
             needed,
             have,
         });
     }
     let extension = decode_extension(&tail[TAIL_BYTES..], needed, have)?;
-    let target_file = from_utf8(name).map_err(|_| Utf8)?.to_owned();
+    let target_file = std::str::from_utf8(name).map_err(|_| MetaError::Utf8)?.to_owned();
     Ok(MetaFields {
         target_file,
         char_start: read_u64Meta(&tail[..8]),
@@ -64,7 +63,7 @@ pub(crate) fn decode_extension(
     }
     let needed = needed.saturating_add(LEN_BYTES as u64);
     let Some(head) = rest.get(..LEN_BYTES) else {
-        return Err(Truncated {
+        return Err(MetaError::Truncated {
             needed,
             have,
         });
@@ -72,13 +71,13 @@ pub(crate) fn decode_extension(
     let declared = read_u64Meta(head);
     let body = &rest[LEN_BYTES..];
     let Some(len) = usize::try_from(declared).ok().filter(|&n| n <= body.len()) else {
-        return Err(Truncated {
+        return Err(MetaError::Truncated {
             needed: needed.saturating_add(declared),
             have,
         });
     };
     if body.len() > len {
-        return Err(Trailing {
+        return Err(MetaError::Trailing {
             extra: body.len() - len,
         });
     }

@@ -15,14 +15,13 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::clone::Clone;
 use std::option::Option::None;
 use std::sync::Arc;
-use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::Ordering;
 
 #[test]
 fn attach_stores_the_memory_and_loads_nothing() {
     let rig = index_rigIndex();
     rig.sub.activate().unwrap();
-    let writes_before = rig.backend.visible_writes.load(SeqCst);
+    let writes_before = rig.backend.visible_writes.load(Ordering::SeqCst);
     let memory = rig
         .sub
         .attach_index(rig.id.clone(), Arc::clone(&rig.manager), index_specSubengine())

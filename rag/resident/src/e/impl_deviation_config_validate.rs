@@ -8,7 +8,7 @@ use std::string::ToString;
 
 impl DeviationConfig {
     pub(crate) fn validate(&self) -> Result<(), BenchError> {
-        let invalid = |what: &str| InvalidConfig { what: what.to_string() };
+        let invalid = |what: &str| BenchError::InvalidConfig { what: what.to_string() };
         if self.max_deviation.is_nan() || self.max_deviation < 0.0 {
             return Err(invalid("max_deviation must be a non-negative number"));
         }

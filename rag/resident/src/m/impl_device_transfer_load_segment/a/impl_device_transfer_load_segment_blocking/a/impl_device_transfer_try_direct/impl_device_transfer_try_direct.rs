@@ -70,17 +70,17 @@ impl DeviceTransfer {
                 return Ok(None);
             }
         };
-        self.advise(Sequential, range.offset, range.len);
+        self.advise(AdviceAdvice::Sequential, range.offset, range.len);
         let stamps = capture_stamps(index, entries);
         let region = self
             .backend
-            .allocate(IndexSegments, range.len, self.config.align)
-            .map_err(Backend)?;
+            .allocate(ArenaKind::IndexSegments, range.len, self.config.align)
+            .map_err(DeviceTransferError::Backend)?;
         let event = match self.backend.upload(&region, bytes.host_source()) {
             Ok(event) => event,
             Err(e) => {
                 self.free_region(&region);
-                return Err(Backend(e));
+                return Err(DeviceTransferError::Backend(e));
             }
         };
         if let Err(cause) = event.wait() {

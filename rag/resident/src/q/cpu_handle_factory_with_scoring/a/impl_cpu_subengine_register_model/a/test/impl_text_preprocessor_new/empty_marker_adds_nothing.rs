@@ -12,7 +12,7 @@ use crate::q::cpu_handle_factory_with_scoring::a::impl_cpu_subengine_register_mo
 fn empty_marker_adds_nothing() {
     let t = loadedText(16);
     let schema = multi_with_markers("", "", 1, 1);
-    let out = encode_texts(&t, &identity(), &schema, &["hello"], Query)
+    let out = encode_texts(&t, &identity(), &schema, &["hello"], EmbedMode::Query)
         .unwrap();
     assert_eq!(out, vec![vec![2]]);
 }

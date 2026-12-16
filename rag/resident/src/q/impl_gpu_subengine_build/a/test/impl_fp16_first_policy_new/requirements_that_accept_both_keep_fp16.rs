@@ -17,11 +17,11 @@ use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::sc
 #[test]
 fn requirements_that_accept_both_keep_fp16() {
     let req = scorerScorer()
-        .with_capability(operands(), fp32())
-        .with_capability(operands(), fp16());
+        .with_capability(crate::c::operands::operands(), crate::c::fp32_fn::fp32())
+        .with_capability(crate::c::operands::operands(), crate::c::fp16::fp16());
     let path = policy().select(&req, &half_and_single(), gpuPolicy()).unwrap();
     assert_eq!(path.dtype, DTypeD::F16);
-    let req = scorerScorer().with_capability(operands(), fp16());
+    let req = scorerScorer().with_capability(crate::c::operands::operands(), crate::c::fp16::fp16());
     let path = policy().select(&req, &half_and_single(), gpuPolicy()).unwrap();
     assert_eq!(path.dtype, DTypeD::F16);
 }

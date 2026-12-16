@@ -1,15 +1,13 @@
-use crate::a::device_kind::DeviceKind::CpuKind;
-use crate::a::device_kind::DeviceKind::GpuKind;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Gpu;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::device_handle::DeviceHandle;
+use crate::a::device_kind::DeviceKind;
 use crate::e::kernel_provider::KernelProvider;
 use crate::b::lane_config::LaneConfig;
 use crate::f::lane_factory::LaneFactory;
 use crate::a::lane_kind::LaneKind;
 use crate::a::name::Name;
 use crate::f::path_policy::PathPolicy;
+use crate::a::queue_kind::QueueKind;
 use crate::h::queue_registrations::QueueRegistrations;
 use crate::a::resource_kind::ResourceKind;
 use crate::g::state_subengine::StateSubengine;
@@ -46,11 +44,11 @@ impl SubengineCore {
         registrations: Arc<QueueRegistrations>,
     ) -> Result<Self, SubengineError> {
         let invalid = |text: String| -> Result<Self, SubengineError> {
-            Err(InvalidConfig(text))
+            Err(SubengineError::InvalidConfig(text))
         };
         let (expected_queue, reference) = match cfg.device.kind() {
-            CpuKind => (Cpu, cpu_reference()),
-            GpuKind => (Gpu, gpu_reference()),
+            DeviceKind::Cpu => (QueueKind::Cpu, cpu_reference()),
+            DeviceKind::Gpu => (QueueKind::Gpu, gpu_reference()),
         };
         if cfg.own_queue != expected_queue {
             return invalid(
@@ -106,7 +104,7 @@ impl SubengineCore {
 
 /// Numeric tuning axes have no fixed value set, so the reference does not bound them.
 pub(crate) fn within_reference(own: &CapabilitySet, reference: &CapabilitySet) -> bool {
-    let tuning = [batch_sizeCapability(), tile_size(), thread_count()];
+    let tuning = [crate::c::batch_size_capability::batch_sizeCapability(), crate::c::tile_size::tile_size(), crate::c::thread_count::thread_count()];
     own.iter()
         .all(|(axis, value)| tuning.contains(axis) || reference.contains(axis, value))
 }

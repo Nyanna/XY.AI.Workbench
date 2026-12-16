@@ -6,17 +6,15 @@ use crate::g::impl_cpu_measurer_new::a::impl_workload_build::a::impl_ram_source_
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::Some;
-use std::sync::Arc;
-use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]
 fn ram_source_usable_as_trait_object_across_threads() {
-    let s: Arc<dyn DocSource> = Arc::new(sample_source());
+    let s: std::sync::Arc<dyn DocSource> = std::sync::Arc::new(sample_source());
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let s = s.clone();
-            spawn(move || s.slot_offset(SegmentId(1), SlotKernel(3)))
+            std::thread::spawn(move || s.slot_offset(SegmentId(1), SlotKernel(3)))
         })
         .collect();
     for h in handles {

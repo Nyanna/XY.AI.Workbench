@@ -14,6 +14,6 @@ fn no_warm_up_still_reports_first_launch_as_non_productive() {
     let s = setupLaunch();
     let lane = RecordingLane::default();
     let key = key_of("op");
-    let report = s.launcher.launch(Direct, &key, &lane, &vec![]).unwrap();
+    let report = s.launcher.launch(LaunchMode::Direct, &key, &lane, &vec![]).unwrap();
     assert!(! report.productive);
 }

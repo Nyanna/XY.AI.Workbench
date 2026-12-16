@@ -8,6 +8,6 @@ use crate::g::create_default::a::impl_gpu_batch_compute_new::impl_gpu_batch_comp
 #[test]
 fn matmul_with_zero_inner_dimension_is_zero_matrix() {
     let c = CpuBatchCompute::new();
-    let r = c.run(MatMul, &[&fb(2, 0, &[]), &fb(0, 3, &[])]).unwrap();
+    let r = c.run(BatchKernel::MatMul, &[&fb(2, 0, &[]), &fb(0, 3, &[])]).unwrap();
     assert_eq!(r, fb(2, 3, & [0.0; 6]));
 }

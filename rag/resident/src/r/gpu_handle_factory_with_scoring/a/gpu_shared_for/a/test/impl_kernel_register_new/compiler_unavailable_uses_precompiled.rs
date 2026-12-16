@@ -27,9 +27,9 @@ use std::result::Result::Ok;
 #[test]
 fn compiler_unavailable_uses_precompiled() {
     let f = fixture_withKernel(
-        GpuHandle(0),
+        DeviceHandle::Gpu(0),
         Some(ComputeCapability::new(7, 5)),
-        Box::new(|_| Err(Unavailable("no nvrtc".into()))),
+        Box::new(|_| Err(CompilerError::Unavailable("no nvrtc".into()))),
         Box::new(|img, _| {
             assert_eq!(img.kind, CodeKind::Cubin);
             assert_eq!(img.bytes, vec![9, 9]);

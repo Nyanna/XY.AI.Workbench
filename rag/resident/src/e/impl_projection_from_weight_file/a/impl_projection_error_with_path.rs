@@ -6,8 +6,8 @@ use std::path::Path;
 impl ProjectionError {
     pub(crate) fn with_path(self, path: &Path) -> ProjectionError {
         match self {
-            Load { path: None, reason } => {
-                Load {
+            ProjectionError::Load { path: None, reason } => {
+                ProjectionError::Load {
                     path: Some(path.to_path_buf()),
                     reason,
                 }

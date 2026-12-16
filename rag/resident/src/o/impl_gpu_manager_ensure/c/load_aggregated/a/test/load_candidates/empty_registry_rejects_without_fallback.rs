@@ -16,11 +16,11 @@ fn empty_registry_rejects_without_fallback() {
     let index = tree_index();
     let registry = ScopeResolverRegistry::new();
     let cases = [
-        (Range { start: 0, end: 4 }, "range"),
-        (Subtree { root: 10 }, "subtree"),
-        (Prefix { bytes: vec![1] }, "prefix"),
+        (Scope::Range { start: 0, end: 4 }, "range"),
+        (Scope::Subtree { root: 10 }, "subtree"),
+        (Scope::Prefix { bytes: vec![1] }, "prefix"),
         (
-            Centroid {
+            Scope::Centroid {
                 count: 1,
                 radius: None,
             },

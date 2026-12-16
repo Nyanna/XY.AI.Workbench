@@ -5,7 +5,6 @@ use crate::b::slot_background::SlotBackground;
 use crate::a::lock::lock;
 use std::cmp::PartialOrd;
 use std::marker::Send;
-use std::mem::replace;
 use std::ops::DerefMut;
 use std::ops::Sub;
 use std::option::Option::None;
@@ -22,8 +21,8 @@ impl<T: Send + 'static> JobFuture<T> {
         {
             let mut slot = lock(&self.shared.slot);
             loop {
-                match replace(&mut *slot, Taken) {
-                    Ready(r) => return Ok(r),
+                match std::mem::replace(&mut *slot, SlotBackground::Taken) {
+                    SlotBackground::Ready(r) => return Ok(r),
                     other => *slot = other,
                 }
                 let remaining = match deadline {

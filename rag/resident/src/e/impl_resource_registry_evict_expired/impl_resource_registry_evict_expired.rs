@@ -32,7 +32,7 @@ impl<H: Send + Sync + 'static> ResourceRegistry<H> {
             let ttl = self.config.ttl(resource.class);
             let dropped = {
                 let mut inner = resource.inner.lock();
-                let expired = inner.state == Ready && inner.in_use == 0
+                let expired = inner.state == ResourceState::Ready && inner.in_use == 0
                     && inner
                         .last_used
                         .map(|last| now.saturating_duration_since(last) >= ttl)
@@ -40,7 +40,7 @@ impl<H: Send + Sync + 'static> ResourceRegistry<H> {
                 if !expired {
                     continue;
                 }
-                inner.state = Uninitialized;
+                inner.state = ResourceState::Uninitialized;
                 inner.last_used = None;
                 inner.handle.take()
             };

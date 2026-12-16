@@ -1,4 +1,3 @@
-use crate::a::resident_error::ResidentError::Engine as ResidentErrorEngine;
 use crate::b::batch_info::BatchInfo;
 use crate::a::cpu_subengine_name::CPU_SUBENGINE_NAME;
 use crate::g::chain_input::ChainInput;
@@ -57,13 +56,10 @@ use std::cmp::Ord;
 use std::cmp::PartialEq;
 use std::convert::From;
 use std::default::Default;
-use std::env::temp_dir;
-use std::env::var_os;
+use std::env;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
-use std::path::Path;
-use std::path::PathBuf;
 use std::process;
 use std::result::Result::Err;
 use std::result::Result::Ok;
@@ -80,8 +76,8 @@ impl ResidentCore {
     pub(crate) fn open(cfg: &ResidentConfig) -> Result<ResidentCore, ResidentError> {
         let descriptor = resident_descriptor(&cfg.model_dir)?;
         let gpus = match cfg.devices {
-            CpuOnly => Vec::new(),
-            GpuOnly | Dual => gpu_ordinals()?,
+            DeviceSelection::CpuOnly => Vec::new(),
+            DeviceSelection::GpuOnly | DeviceSelection::Dual => gpu_ordinals()?,
         };
         let mut indexes = Vec::new();
         for name in index_names(&cfg.index_dir, &cfg.indexes)? {
@@ -91,7 +87,7 @@ impl ResidentCore {
         let counters = Arc::new(DeviceCounters::new());
         let plans = WritePlanRegistry::new();
         let late = ResidentLateSink::new();
-        let cpu_encodes = cfg.devices != GpuOnly;
+        let cpu_encodes = cfg.devices != DeviceSelection::GpuOnly;
         let mut cpu = resident_cpu_setup(
             &descriptor,
             cpu_encodes,
@@ -99,7 +95,7 @@ impl ResidentCore {
             plans.clone(),
             Arc::clone(&counters),
         );
-        if cfg.devices == Dual {
+        if cfg.devices == DeviceSelection::Dual {
             cpu.token_budget = 1024;
         }
         let cpu_scoring_cache = (cpu_encodes && !indexes.is_empty())
@@ -158,14 +154,14 @@ impl ResidentCore {
         let engine = builder
             .start()
             .map_err(|e| match e {
-                Subengine { name, reason } if name != CPU_SUBENGINE_NAME => {
-                    Device(format!("{name}: {reason}"))
+                EngineError::Subengine { name, reason } if name != CPU_SUBENGINE_NAME => {
+                    ResidentError::Device(format!("{name}: {reason}"))
                 }
                 other => resident_engine_error(other),
             })?;
         if !late.bind(engine.sink()) {
             return Err(
-                ResidentErrorEngine("the step sink was already bound".to_string()),
+                ResidentError::Engine("the step sink was already bound".to_string()),
             );
         }
         Ok(ResidentCore {
@@ -183,12 +179,12 @@ pub(crate) static NEXT_WORK_DIR: AtomicU64 = AtomicU64::new(0);
 
 pub(crate) type ResidentLateSink = LateSink<ResidentTask, ResidentTaskError>;
 
-pub(crate) fn calibration_root(index_dir: &Path) -> PathBuf {
-    var_os("XDG_CACHE_HOME")
+pub(crate) fn calibration_root(index_dir: &std::path::Path) -> std::path::PathBuf {
+    env::var_os("XDG_CACHE_HOME")
         .filter(|dir| !dir.is_empty())
-        .map(PathBuf::from)
+        .map(std::path::PathBuf::from)
         .or_else(|| {
-            var_os("HOME").map(|dir| PathBuf::from(dir).join(".cache"))
+            env::var_os("HOME").map(|dir| std::path::PathBuf::from(dir).join(".cache"))
         })
         .unwrap_or_else(|| index_dir.to_path_buf())
         .join("xy-ai-resident")
@@ -198,9 +194,9 @@ pub(crate) fn calibration_root(index_dir: &Path) -> PathBuf {
 pub(crate) fn gpu_ordinals() -> Result<Vec<u32>, ResidentError> {
     let devices = CudaBackend::new()
         .devices()
-        .map_err(|e| Device(format!("CUDA driver: {e}")))?;
+        .map_err(|e| ResidentError::Device(format!("CUDA driver: {e}")))?;
     if devices.is_empty() {
-        return Err(Device("no CUDA device found".to_string()));
+        return Err(ResidentError::Device("no CUDA device found".to_string()));
     }
     Ok(devices.iter().map(|device| device.ordinal).collect())
 }
@@ -239,7 +235,7 @@ pub(crate) fn resident_gpu_setup(
     plans: WritePlanRegistry,
     counters: Arc<DeviceCounters>,
 ) -> GpuSetup {
-    let work_dir = temp_dir()
+    let work_dir = env::temp_dir()
         .join(
             format!(
                 "xy-resident-nvcc-{}-{ordinal}-{}", process::id(), NEXT_WORK_DIR

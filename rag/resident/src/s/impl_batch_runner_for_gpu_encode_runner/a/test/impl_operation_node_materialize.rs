@@ -192,8 +192,6 @@ pub(crate) mod impl_has_operation_kind_for_test_op_step;
 pub(crate) mod impl_has_resource_requirements_for_test_op_operation;
 #[path = "impl_operation_node_materialize/impl_has_resource_requirements_for_test_op_step.rs"]
 pub(crate) mod impl_has_resource_requirements_for_test_op_step;
-#[path = "impl_operation_node_materialize/impl_log_for_capture_logger.rs"]
-pub(crate) mod impl_log_for_capture_logger;
 #[path = "impl_operation_node_materialize/impl_recording_sink_new.rs"]
 pub(crate) mod impl_recording_sink_new;
 #[path = "impl_operation_node_materialize/impl_test_op_operation_new.rs"]
@@ -202,6 +200,8 @@ pub(crate) mod impl_test_op_operation_new;
 pub(crate) mod impl_test_op_operation_with_kinds;
 #[path = "impl_operation_node_materialize/impl_test_op_step_new.rs"]
 pub(crate) mod impl_test_op_step_new;
+#[path = "impl_operation_node_materialize/impl_log_log_for_capture_logger.rs"]
+pub(crate) mod impl_log_log_for_capture_logger;
 #[path = "impl_operation_node_materialize/latest_handler_wins.rs"]
 pub(crate) mod latest_handler_wins;
 #[path = "impl_operation_node_materialize/new_logs_one_debug_record.rs"]

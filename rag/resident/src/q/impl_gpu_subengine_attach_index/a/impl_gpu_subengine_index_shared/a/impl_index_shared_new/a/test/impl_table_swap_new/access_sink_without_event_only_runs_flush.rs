@@ -14,7 +14,6 @@ use std::option::Option::None;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::Ordering;
 
 #[test]
@@ -25,7 +24,7 @@ fn access_sink_without_event_only_runs_flush() {
     let sink = access_sink(
         &store,
         Box::new(move || {
-            flag.store(true, SeqCst);
+            flag.store(true, Ordering::SeqCst);
             Ok(None)
         }),
     );

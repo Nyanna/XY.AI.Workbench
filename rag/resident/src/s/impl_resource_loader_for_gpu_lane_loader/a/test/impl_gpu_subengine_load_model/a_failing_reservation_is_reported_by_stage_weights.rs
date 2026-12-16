@@ -18,7 +18,7 @@ fn a_failing_reservation_is_reported_by_stage_weights() {
     let dir = TestDirVram::new();
     let file = small_file(&dir);
     let backend = MockBackendFixture::single();
-    *lock(&backend.fail_reserve) = Some(Weights);
+    *lock(&backend.fail_reserve) = Some(ArenaKind::Weights);
     let vram = managerVram(&backend);
     assert!(matches!(vram.stage_weights(& file, & allVram), Err(GpuError::Backend(_))));
     assert_eq!(vram.weights_used(), 0);

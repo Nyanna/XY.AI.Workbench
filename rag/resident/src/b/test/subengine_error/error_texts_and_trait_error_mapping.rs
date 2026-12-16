@@ -23,7 +23,7 @@ fn error_texts_and_trait_error_mapping() {
         SubengineError::UnknownLane(LaneKind::Query).to_string(),
         "Lane Query nicht vorhanden"
     );
-    let inner = UnknownKernel("k".to_string());
+    let inner = KernelError::UnknownKernel("k".to_string());
     assert_eq!(SubengineError::Kernel(inner.clone()).to_string(), inner.to_string());
     assert_eq!(
         SubengineError::Incompatible("y".to_string()).to_string(),

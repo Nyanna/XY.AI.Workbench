@@ -14,7 +14,7 @@ fn mmap_advisor_all_advice() {
     let map = anon_map(1 << 16);
     let a = MmapAdvisor::new(map.clone());
     assert_eq!(a.len(), 1 << 16);
-    for adv in [WillNeed, Sequential, Random, Cold] {
+    for adv in [AdviceAdvice::WillNeed, AdviceAdvice::Sequential, AdviceAdvice::Random, AdviceAdvice::Cold] {
         advise(&a, adv, r(5, 9000)).unwrap();
         advise(&a, adv, r(1 << 15, 1 << 16)).unwrap();
     }

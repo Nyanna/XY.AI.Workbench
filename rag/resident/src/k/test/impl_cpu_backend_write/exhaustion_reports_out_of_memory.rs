@@ -11,7 +11,7 @@ use std::result::Result::Err;
 #[test]
 fn exhaustion_reports_out_of_memory() {
     let b = backendCpu();
-    let r = b.allocate(ParameterBlock, 4 * KIB, 1).unwrap();
+    let r = b.allocate(ArenaKind::ParameterBlock, 4 * KIB, 1).unwrap();
     assert_eq!(
         b.allocate(ArenaKind::ParameterBlock, 100, 1), Err(BackendErrorMemory::OutOfMemory {
         arena : ArenaKind::ParameterBlock, requested : G, free : 0, })

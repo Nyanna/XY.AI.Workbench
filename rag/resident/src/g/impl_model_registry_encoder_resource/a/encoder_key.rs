@@ -3,8 +3,8 @@ use crate::a::device_kind::DeviceKind as DeviceClass;
 
 pub(crate) fn encoder_key(architecture: &str, class: DeviceClass) -> ResourceKey {
     let class = match class {
-        CpuKind => "cpu",
-        GpuKind => "gpu",
+        DeviceClass::Cpu => "cpu",
+        DeviceClass::Gpu => "gpu",
     };
     format!("{architecture}:{class}")
 }

@@ -47,7 +47,7 @@ where
         }
         let entries = if first_row == 0 { payloads.len() } else { first_row };
         let batches = match self.limit {
-            Tokens { token_budget, max_seq_len, pad_token_id } => {
+            BatchLimit::Tokens { token_budget, max_seq_len, pad_token_id } => {
                 let sequences: Vec<Vec<u32>> = payloads
                     .iter()
                     .flat_map(|p| p.sequences().iter().cloned())
@@ -65,7 +65,7 @@ where
                         }),
                 )
             }
-            Tasks(_) => None,
+            BatchLimit::Tasks(_) => None,
         };
         Formed {
             batch: ExecBatch {

@@ -13,7 +13,7 @@ impl IndexManager {
             index_id,
             state: Mutex::new(StateManager {
                 index: None,
-                phase: Inactive,
+                phase: PhaseManager::Inactive,
             }),
             observer,
         }

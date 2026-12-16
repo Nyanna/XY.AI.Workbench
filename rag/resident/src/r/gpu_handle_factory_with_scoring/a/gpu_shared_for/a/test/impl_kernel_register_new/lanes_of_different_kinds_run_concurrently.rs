@@ -6,15 +6,15 @@ use crate::i::subengine_core::SubengineCore;
 use crate::b::subengine_error::SubengineError;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::gpu_rig_fn::gpu_rig;
 use std::sync::Barrier;
-use std::thread::scope;
+use std::thread;
 
 #[test]
 fn lanes_of_different_kinds_run_concurrently() {
     let r = gpu_rig();
     r.core.activate().unwrap();
     let barrier = Barrier::new(2);
-    scope(|s| {
-        for kind in [Query, Insert] {
+    thread::scope(|s| {
+        for kind in [LaneKind::Query, LaneKind::Insert] {
             let (core, barrier) = (&r.core, &barrier);
             s.spawn(move || {
                 core.with_lane(

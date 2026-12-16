@@ -5,7 +5,7 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 
 pub(crate) fn num_queue() -> MockQueue {
     MockQueue::new(|d, _| match d {
-        Data::Num(n) => Done(Out::Num(*n)),
-        _ => Cancel,
+        Data::Num(n) => Reply::Done(Out::Num(*n)),
+        _ => Reply::Cancel,
     })
 }

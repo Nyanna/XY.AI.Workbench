@@ -42,28 +42,28 @@ pub(crate) fn process_write(
     buf: &mut Vec<u8>,
 ) -> WriteStep {
     let Some(spec) = current.segments().iter().find(|s| s.id() == w.segment) else {
-        return Unmapped;
+        return WriteStep::Unmapped;
     };
     let Some(binding) = dir.binding(spec.id()) else {
-        return Unmapped;
+        return WriteStep::Unmapped;
     };
     let Some(entry_ref) = binding.assignment.lookup(w.slot) else {
-        return Skipped;
+        return WriteStep::Skipped;
     };
     let (Ok(addr), Ok(range)) = (
         binding.assignment.device_addr(w.slot),
         binding.assignment.byte_range(w.slot),
     ) else {
-        return Unmapped;
+        return WriteStep::Unmapped;
     };
     let Some(len) = range
         .end
         .checked_sub(range.start)
         .and_then(|l| usize::try_from(l).ok()) else {
-        return Unmapped;
+        return WriteStep::Unmapped;
     };
     if len == 0 {
-        return Skipped;
+        return WriteStep::Skipped;
     }
     let entry = entry_ref.entry;
     if entry != w.entry {
@@ -76,7 +76,7 @@ pub(crate) fn process_write(
     buf.clear();
     buf.resize(len, 0);
     if let Err(e) = readback.read_back(addr, &mut buf[..len]) {
-        return Readback(e);
+        return WriteStep::Readback(e);
     }
     let current_payload = index.read(entry);
     let payload = PayloadRef {
@@ -86,14 +86,14 @@ pub(crate) fn process_write(
     match index.write(entry, payload) {
         Ok(stamp) => {
             residency.set_known_stamp(entry, stamp);
-            Applied(len)
+            WriteStep::Applied(len)
         }
         Err(e) => {
             warn!(
                 target : LOG_TARGETCommunicationSlot, "index write failed entry={:?} slot={:?}: {}",
                 entry, w.slot, e
             );
-            Failed(len)
+            WriteStep::Failed(len)
         }
     }
 }

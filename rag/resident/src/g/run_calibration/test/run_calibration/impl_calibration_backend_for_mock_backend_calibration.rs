@@ -13,7 +13,7 @@ use std::time::Duration;
 impl CalibrationBackend for MockBackendCalibration {
     fn deviation(&self, c: &Combination, _: &[usize]) -> Result<f64, ProbeError> {
         if self.fatal_on.as_ref() == Some(c) {
-            return Err(Fatal("boom".into()));
+            return Err(ProbeError::Fatal("boom".into()));
         }
         Ok(self.table.get(c).map_or(0.0, |e| e.0))
     }
@@ -26,7 +26,7 @@ impl CalibrationBackend for MockBackendCalibration {
         _: Duration,
     ) -> Result<Duration, ProbeError> {
         if self.unavailable_time {
-            return Err(Unavailable);
+            return Err(ProbeError::Unavailable);
         }
         Ok(Duration::from_micros(self.table.get(c).map_or(100, |e| e.1)))
     }

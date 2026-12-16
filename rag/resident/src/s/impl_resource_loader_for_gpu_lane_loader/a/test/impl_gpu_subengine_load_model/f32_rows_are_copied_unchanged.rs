@@ -8,7 +8,7 @@ use std::vec::Vec;
 fn f32_rows_are_copied_unchanged() {
     let dim = 64;
     let rows: Vec<f32> = (0..3 * dim).map(|i| i as f32 * 0.25 - 7.0).collect();
-    let bytes = write_on_gpu(&rows, dim, None, DTypeD::F32);
+    let bytes = write_on_gpu(&rows, dim, Normalization::None, DTypeD::F32);
     let got: Vec<f32> =
         bytes.chunks_exact(4).map(|c| f32::from_ne_bytes([c[0], c[1], c[2], c[3]])).collect();
     assert_eq!(got, rows);

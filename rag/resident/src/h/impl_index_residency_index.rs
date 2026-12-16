@@ -12,5 +12,5 @@ impl IndexResidency {
 }
 
 pub(crate) fn not_attached() -> ResidencyErrorIndex {
-    NotAttached
+    ResidencyErrorIndex::NotAttached
 }

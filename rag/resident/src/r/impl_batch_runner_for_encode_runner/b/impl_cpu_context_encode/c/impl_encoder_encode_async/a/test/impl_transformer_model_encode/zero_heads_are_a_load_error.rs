@@ -13,7 +13,7 @@ use std::result::Result::Err;
 fn zero_heads_are_a_load_error() {
     let fx = fixture_withTransformer("", None, &config_with("num_attention_heads", json!(0)));
     assert!(
-        matches!(TransformerModel::load(& fx.desc, DeviceClass::CpuKind),
+        matches!(TransformerModel::load(& fx.desc, DeviceClass::Cpu),
         Err(TransformerError::Load { .. }))
     );
 }

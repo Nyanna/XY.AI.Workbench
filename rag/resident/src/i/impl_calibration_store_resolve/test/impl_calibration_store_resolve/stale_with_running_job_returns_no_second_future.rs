@@ -35,8 +35,8 @@ fn stale_with_running_job_returns_no_second_future() {
     );
     let first = s.request_calibration(slow.clone()).unwrap().expect("started");
     assert!(s.request_calibration(slow.clone()).unwrap().is_none());
-    let Stale { recalibration, .. } = s
-        .resolve(&slow, ExplicitCalibrate) else {
+    let ResolutionCalibration::Stale { recalibration, .. } = s
+        .resolve(&slow, MissingPolicy::ExplicitCalibrate) else {
         panic!("expected stale");
     };
     assert!(recalibration.is_none());

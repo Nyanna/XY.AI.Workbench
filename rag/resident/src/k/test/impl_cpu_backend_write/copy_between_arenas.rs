@@ -10,8 +10,8 @@ use std::vec::Vec;
 #[test]
 fn copy_between_arenas() {
     let b = backendCpu();
-    let src = b.allocate(Weights, 100, 1).unwrap();
-    let dst = b.allocate(MappedHost, 100, 1).unwrap();
+    let src = b.allocate(ArenaKind::Weights, 100, 1).unwrap();
+    let dst = b.allocate(ArenaKind::MappedHost, 100, 1).unwrap();
     let pattern: Vec<u8> = (0..src.len() as usize).map(|i| i as u8).collect();
     b.write(&src, 0, &pattern).unwrap();
     b.copy(&src, &dst).unwrap();

@@ -11,7 +11,7 @@ use std::option::Option::Some;
 fn outcome_merge_keeps_first_abort() {
     let abort = |k| Abort {
         key: EvictKey(k),
-        cause: Table(NoTable),
+        cause: AbortCause::Table(TableSwapError::NoTable),
     };
     let mut total = EvictionOutcome::default();
     total

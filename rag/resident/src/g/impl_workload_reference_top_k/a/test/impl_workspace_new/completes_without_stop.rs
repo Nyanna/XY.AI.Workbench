@@ -19,7 +19,7 @@ fn completes_without_stop() {
         &mut fixedWork(4),
         Workspace::new(2, 12),
         Duration::from_secs(60),
-        Indexing,
+        TaskClass::Indexing,
         &g,
         |c| {
             seen.push((c.start(), c.end()));

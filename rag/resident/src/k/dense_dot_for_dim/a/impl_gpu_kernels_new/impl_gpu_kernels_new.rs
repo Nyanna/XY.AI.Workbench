@@ -6,7 +6,7 @@ use std::sync::Mutex;
 
 impl<const DIM: usize> GpuKernels<DIM> {
     pub(crate) fn new(register: Arc<KernelRegister>, launcher: Arc<dyn GpuLauncher>) -> Self {
-        Self::validate_dim();
+        let () = Self::DIM_VALID;
         GpuKernels {
             register,
             launcher,

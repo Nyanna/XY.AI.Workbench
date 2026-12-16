@@ -13,8 +13,8 @@ use std::iter::Iterator;
 use std::mem::drop;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering::Relaxed;
-use std::thread::spawn;
+use std::sync::atomic::Ordering;
+use std::thread;
 
 #[test]
 fn persistent_torn_read_yields_only_old_or_new_elements() {
@@ -24,9 +24,9 @@ fn persistent_torn_read_yields_only_old_or_new_elements() {
     let reader_region = region.clone();
     let stop = Arc::new(AtomicBool::new(false));
     let stop_r = Arc::clone(&stop);
-    let reader = spawn(move || {
+    let reader = thread::spawn(move || {
         let mut buf = [0u8; N];
-        while !stop_r.load(Relaxed) {
+        while !stop_r.load(Ordering::Relaxed) {
             for i in 0..N {
                 let mut b = [0u8; 1];
                 reader_region.read(i, &mut b).unwrap();
@@ -37,12 +37,12 @@ fn persistent_torn_read_yields_only_old_or_new_elements() {
     });
     let mut db = doorbell_with_gap(1, 0);
     let gap = db.poll().unwrap().unwrap();
-    let guard = GapGuard::enter(&gap, Persistent);
+    let guard = GapGuard::enter(&gap, KernelMode::Persistent);
     for i in 0..2000 {
         let v = if i % 2 == 0 { 2u8 } else { 1u8 };
         guard.write_in_place(&region, 0, &[v; N]).unwrap();
     }
-    stop.store(true, Relaxed);
+    stop.store(true, Ordering::Relaxed);
     reader.join().unwrap();
     drop(guard);
     gap.close();

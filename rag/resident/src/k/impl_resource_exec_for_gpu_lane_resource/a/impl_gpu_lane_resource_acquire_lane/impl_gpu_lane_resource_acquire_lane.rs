@@ -10,7 +10,7 @@ use std::marker::Send;
 use std::marker::Sync;
 use std::ops::Index;
 use std::option::Option::Some;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 impl<M, P> GpuLaneResource<M, P>
@@ -24,7 +24,7 @@ where
             .map(|s| s.meter.throughput())
             .collect();
         let mut idle: Vec<usize> = (0..self.slots.len())
-            .filter(|&i| !self.slots[i].busy.load(SeqCst))
+            .filter(|&i| !self.slots[i].busy.load(Ordering::SeqCst))
             .collect();
         idle.sort_by(|&a, &b| throughputs[b].total_cmp(&throughputs[a]));
         for i in idle {

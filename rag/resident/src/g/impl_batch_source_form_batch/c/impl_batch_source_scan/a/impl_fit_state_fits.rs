@@ -7,8 +7,8 @@ use std::iter::Iterator;
 impl FitState {
     pub(crate) fn fits(&self, limit: &BatchLimit, lens: &[usize]) -> bool {
         match limit {
-            Tasks(n) => self.tasks < *n,
-            Tokens { token_budget, max_seq_len, .. } => {
+            BatchLimit::Tasks(n) => self.tasks < *n,
+            BatchLimit::Tokens { token_budget, max_seq_len, .. } => {
                 if lens.is_empty() {
                     return true;
                 }

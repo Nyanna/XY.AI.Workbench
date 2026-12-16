@@ -17,7 +17,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 fn from_descriptor_collects_all_violations() {
     let mut d = descriptorIndex();
     d.dimension = 0;
-    d.pooling = Cls;
+    d.pooling = Pooling::Cls;
     d.storage_dtype = DTypeD::BF16;
     let m = incompatibleIndex(IndexHeader::from_descriptor(&d, "r", fingerprintIndex(), ""));
     assert_eq!(keys(& m), [KEY_DIMENSION, KEY_POOLING, KEY_STORAGE_DTYPE]);

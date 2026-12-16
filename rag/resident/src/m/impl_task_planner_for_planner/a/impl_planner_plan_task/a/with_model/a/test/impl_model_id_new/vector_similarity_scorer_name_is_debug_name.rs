@@ -17,12 +17,12 @@ use std::option::Option::Some;
 #[test]
 fn vector_similarity_scorer_name_is_debug_name() {
     for (scoring, name) in [
-        (Cosine, "Cosine"),
-        (DotProduct, "DotProduct"),
-        (NegEuclidean, "NegEuclidean"),
+        (Scoring::Cosine, "Cosine"),
+        (Scoring::DotProduct, "DotProduct"),
+        (Scoring::NegEuclidean, "NegEuclidean"),
     ] {
         let ops = expand(
-                &similarity(Vector(scoring), 3),
+                &similarity(ScorerChoice::Vector(scoring), 3),
                 &models(),
                 &CapabilitySet::new(),
                 None,

@@ -23,18 +23,18 @@ impl GpuBackendGpu {
         offset: usize,
         len: usize,
     ) -> Result<(RwLockReadGuard<'_, Option<Block>>, *mut u8), BackendErrorMemory> {
-        if region.arena() != MappedHost {
-            return Err(ArenaMismatch {
-                expected: MappedHost,
+        if region.arena() != ArenaKind::MappedHost {
+            return Err(BackendErrorMemory::ArenaMismatch {
+                expected: ArenaKind::MappedHost,
                 found: region.arena(),
             });
         }
-        let guard = readGpu(&self.blocks[slot_of(MappedHost)]);
+        let guard = readGpu(&self.blocks[slot_of(ArenaKind::MappedHost)]);
         let ptr = {
             let (_, block, _) = self.resolve(&guard, region)?;
             let region_len = usize::try_from(region.len()).unwrap_or(usize::MAX);
             let out_of_bounds = || {
-                Access(OutOfBounds {
+                BackendErrorMemory::Access(AccessError::OutOfBounds {
                     offset,
                     len,
                     region_len,

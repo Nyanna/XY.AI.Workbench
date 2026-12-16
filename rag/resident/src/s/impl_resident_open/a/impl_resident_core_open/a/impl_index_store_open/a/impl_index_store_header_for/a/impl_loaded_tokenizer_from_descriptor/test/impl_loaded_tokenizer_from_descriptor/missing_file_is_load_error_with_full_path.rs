@@ -10,7 +10,7 @@ use std::result::Result::Err;
 fn missing_file_is_load_error_with_full_path() {
     let path = model_dirTokenizerLoader().join("does-not-exist").join(TOKENIZER_FILE_NAME);
     match LoadedTokenizer::from_file(&path, schema(), 8) {
-        Err(Load { path: p, cause }) => {
+        Err(TokenizerLoadError::Load { path: p, cause }) => {
             assert_eq!(p, path);
             assert!(! cause.is_empty());
         }

@@ -20,7 +20,7 @@ use std::vec::Vec;
 #[test]
 fn embedding_rejects_other_shapes() {
     let (chain, _, _, _) = start(embedding_kind(&["a"]), 1);
-    storeChain(&chain, ram(HitList(Vec::new())));
+    storeChain(&chain, ram(RamData::HitList(Vec::new())));
     assert_eq!(
         chain.collector.collect(), Err(ResultErrorChain::KindMismatch { task_kind :
         "embedding", found : DataShape::HitList })

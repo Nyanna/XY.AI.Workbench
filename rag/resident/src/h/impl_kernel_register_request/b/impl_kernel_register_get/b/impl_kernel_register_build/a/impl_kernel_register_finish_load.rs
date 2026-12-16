@@ -32,14 +32,14 @@ impl KernelRegister {
                     }),
                 )
             }
-            Err(MissingSymbol(_)) => {
-                Err(MissingFunction {
+            Err(LoadFailure::MissingSymbol(_)) => {
+                Err(KernelError::MissingFunction {
                     kernel: key.name.clone(),
                     symbol: src.entry.to_string(),
                 })
             }
-            Err(PtxRejected(t)) | Err(Other(t)) => {
-                Err(ModuleLoadError(t))
+            Err(LoadFailure::PtxRejected(t)) | Err(LoadFailure::Other(t)) => {
+                Err(KernelError::ModuleLoadError(t))
             }
         }
     }

@@ -48,7 +48,7 @@ impl GpuManager {
                 .records
                 .iter()
                 .find(|r| r.id == id)
-                .ok_or(UnknownSegment(id.0))?;
+                .ok_or(GpuManagerError::UnknownSegment(id.0))?;
             let entry = EntryAddress::new(
                     id,
                     record.view,
@@ -56,7 +56,7 @@ impl GpuManager {
                     Arc::clone(&record.states),
                     Arc::clone(&record.assignment),
                 )
-                .map_err(Mapping)?;
+                .map_err(GpuManagerError::Mapping)?;
             (record.segment, entry)
         };
         let region = segment.region;
@@ -83,7 +83,7 @@ impl GpuManager {
         inner.services.eviction().remove(EvictKey(id.0));
         let cleared = inner.cleanup_segment(id);
         lock(&inner.deferred).push((segment, table_epoch));
-        info!(
+        log::info!(
             "gpu_manager: segment {} released, {} entries cleared", id.0, cleared.len()
         );
         Ok(ReleasedSegment {

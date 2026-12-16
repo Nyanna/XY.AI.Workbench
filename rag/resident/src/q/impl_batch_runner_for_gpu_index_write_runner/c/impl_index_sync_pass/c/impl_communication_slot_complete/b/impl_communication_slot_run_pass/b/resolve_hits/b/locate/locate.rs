@@ -46,13 +46,13 @@ pub(crate) fn locate(
             });
         }
     }
-    Err(SlotOutOfRange)
+    Err(HitResolveError::SlotOutOfRange)
 }
 
 pub(crate) fn fixed_slot(spec: &SegmentSpec, addr: u64) -> Option<SlotKernel> {
     let layout = FixedLayout::new(spec.start().0, spec.slot_stride(), spec.slot_count())
         .ok()?;
-    Fixed(layout).slot_of(Addr(addr))
+    AddrLayout::Fixed(layout).slot_of(Addr(addr))
 }
 
 pub(crate) fn variable_slot(

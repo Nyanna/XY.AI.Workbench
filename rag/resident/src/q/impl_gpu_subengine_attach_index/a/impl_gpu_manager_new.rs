@@ -43,7 +43,7 @@ impl GpuManager {
         queue: LoadedQueue,
         cfg: GpuManagerConfig,
     ) -> Result<GpuManager, GpuManagerError> {
-        let invalid = |text: String| InvalidConfig(text);
+        let invalid = |text: String| GpuManagerError::InvalidConfig(text);
         if cfg.dim == 0 {
             return Err(invalid("dimension must be non-zero".into()));
         }

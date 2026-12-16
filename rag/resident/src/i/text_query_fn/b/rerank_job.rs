@@ -17,7 +17,7 @@ pub(crate) fn rerank_job(
     scoring: Scoring,
 ) -> SimilarityJob {
     let mut params = report.params.clone();
-    params.scope = Set(
+    params.scope = Scope::Set(
         EntrySet::from_ids(report.hits.iter().map(|h| h.entry_id.0)),
     );
     params.scoring = scoring;

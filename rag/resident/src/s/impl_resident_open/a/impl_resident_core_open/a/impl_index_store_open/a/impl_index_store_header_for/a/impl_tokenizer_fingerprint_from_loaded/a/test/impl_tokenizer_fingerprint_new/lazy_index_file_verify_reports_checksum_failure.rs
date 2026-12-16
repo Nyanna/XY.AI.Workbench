@@ -10,7 +10,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::rows::rows;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::write_file_parquet::write_fileParquet;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::write_temp_parquet::write_tempParquet;
-use std::fs::remove_file;
 use std::ops::Deref;
 use std::ops::Index;
 use std::ops::IndexMut;
@@ -28,5 +27,5 @@ fn lazy_index_file_verify_reports_checksum_failure() {
     let lax = openParquet(&path, decoder(), true, false);
     lax.ensure_open().unwrap();
     assert_eq!(&* lax.read(EntryId(30)).vector, data[2].vector_bytes().as_slice());
-    let _ = remove_file(path);
+    let _ = std::fs::remove_file(path);
 }

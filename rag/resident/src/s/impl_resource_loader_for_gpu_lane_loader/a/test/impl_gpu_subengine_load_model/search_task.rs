@@ -7,12 +7,12 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::convert::Into;
 
 pub(crate) fn search_task(top_k: usize) -> ResidentTask {
-    Search {
+    ResidentTask::Search {
         query: vec![0.6, 0.8, 0.0],
         index: IndexId("docs".into()),
         model: e5_model(),
         top_k,
-        scoring: DotProduct,
+        scoring: Scoring::DotProduct,
         precision: Precision::new(64),
     }
 }

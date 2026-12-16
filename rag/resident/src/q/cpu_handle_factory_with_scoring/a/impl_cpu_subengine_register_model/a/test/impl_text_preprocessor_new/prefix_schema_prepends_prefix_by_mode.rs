@@ -10,11 +10,11 @@ use crate::q::cpu_handle_factory_with_scoring::a::impl_cpu_subengine_register_mo
 #[test]
 fn prefix_schema_prepends_prefix_by_mode() {
     let t = loadedText(16);
-    let schema = Prefix;
-    let q = encode_texts(&t, &identity(), &schema, &["hello"], Query)
+    let schema = EncodingSchema::Prefix;
+    let q = encode_texts(&t, &identity(), &schema, &["hello"], EmbedMode::Query)
         .unwrap();
     assert_eq!(q, vec![vec![4, 6, 2]]);
-    let p = encode_texts(&t, &identity(), &schema, &["world"], Passage)
+    let p = encode_texts(&t, &identity(), &schema, &["world"], EmbedMode::Passage)
         .unwrap();
     assert_eq!(p, vec![vec![5, 6, 3]]);
 }

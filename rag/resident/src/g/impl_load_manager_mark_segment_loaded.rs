@@ -6,6 +6,6 @@ use log::debug;
 impl LoadManager {
     pub(crate) fn mark_segment_loaded(&self, segment: u64, bytes: u64) {
         self.lock().segments.insert(segment, (), bytes);
-        debug!("segment loaded: segment={} bytes={}", segment, bytes);
+        log::debug!("segment loaded: segment={} bytes={}", segment, bytes);
     }
 }

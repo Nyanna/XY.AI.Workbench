@@ -18,7 +18,7 @@ fn deviation_of_fp32_is_measured_and_zero() {
     let m = plainCpu(2);
     let first = m.deviation(&comboCpu("4")).unwrap();
     match &first {
-        Measured { deviation, validity } => {
+        DeviationOutcome::Measured { deviation, validity } => {
             assert_eq!(* deviation, 0.0);
             assert_eq!(validity.kind, ValidityKind::Valid);
         }
@@ -26,9 +26,9 @@ fn deviation_of_fp32_is_measured_and_zero() {
     }
     assert_eq!(m.deviation(& comboCpu("4")).unwrap(), first);
     let explicit = comboCpu("4")
-        .with(scoring(), fp32())
+        .with(crate::c::scoring_fn::scoring(), crate::c::fp32_fn::fp32())
         .unwrap()
-        .with(operands(), fp32())
+        .with(crate::c::operands::operands(), crate::c::fp32_fn::fp32())
         .unwrap();
     assert!(
         matches!(m.deviation(& explicit).unwrap(), DeviationOutcome::Measured { .. })

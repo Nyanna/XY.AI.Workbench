@@ -18,6 +18,6 @@ impl GpuManager {
         slot.placement
             .writer
             .commit(&slot.placement.reservation, event)
-            .map_err(SlotWrite)
+            .map_err(GpuManagerError::SlotWrite)
     }
 }

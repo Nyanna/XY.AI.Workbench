@@ -13,7 +13,7 @@ use std::time::Duration;
 
 #[test]
 fn interrupted_probe_maps_to_interrupted() {
-    let script = ScriptCalibration::new(no_deviation(), Ok(Interrupted));
+    let script = ScriptCalibration::new(no_deviation(), Ok(TimeProbe::Interrupted));
     let error = backendCalibrationAdapter(&script)
         .time(&Combination::new(), &[], Duration::ZERO, Duration::ZERO)
         .unwrap_err();

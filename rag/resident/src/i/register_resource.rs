@@ -18,7 +18,7 @@ pub(crate) fn register_resource(
     registry
         .register(
             RESOURCE_KEY.to_string(),
-            Vram,
+            MemoryClass::Vram,
             Arc::new(FactoryLoader { factory }),
         )
 }

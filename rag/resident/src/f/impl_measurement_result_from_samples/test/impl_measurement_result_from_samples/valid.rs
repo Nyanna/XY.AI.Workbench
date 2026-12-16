@@ -4,7 +4,7 @@ use std::string::ToString;
 
 pub(crate) fn valid() -> Validity {
     Validity {
-        kind: Valid,
+        kind: ValidityKind::Valid,
         text: "ok".to_string(),
     }
 }

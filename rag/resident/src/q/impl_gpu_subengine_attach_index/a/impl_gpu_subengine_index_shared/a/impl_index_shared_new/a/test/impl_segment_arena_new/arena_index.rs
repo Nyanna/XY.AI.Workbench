@@ -15,15 +15,15 @@ use std::sync::Arc;
 
 pub(crate) fn arenaIndex(capacity: u64) -> SegmentArena<Arc<Alloc>> {
     let mut caps = ArenaCapacities::default();
-    caps.set(IndexSegments, capacity);
+    caps.set(ArenaKind::IndexSegments, capacity);
     let set = Arc::new(ArenaSet::new(caps));
     let budget = Budget {
         free: u64::MAX / 2,
         total: u64::MAX / 2,
         generation_reserve: 0,
     };
-    let seg = set.ensure(IndexSegments, &budget).unwrap();
+    let seg = set.ensure(ArenaKind::IndexSegments, &budget).unwrap();
     let bk = Arc::new(Bookkeeping::new(set));
-    let alloc = Arc::new(Alloc::new(seg, GpuKind, bk));
+    let alloc = Arc::new(Alloc::new(seg, DeviceKind::Gpu, bk));
     SegmentArena::new(alloc, SegmentArenaConfig::default()).unwrap()
 }

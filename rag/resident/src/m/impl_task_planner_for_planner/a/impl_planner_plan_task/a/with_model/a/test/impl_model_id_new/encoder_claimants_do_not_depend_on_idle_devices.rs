@@ -14,23 +14,23 @@ use std::option::Option::Some;
 
 #[test]
 fn encoder_claimants_do_not_depend_on_idle_devices() {
-    let spec = embedding(Query, Some("idx"));
+    let spec = embedding(EmbeddingMode::Query, Some("idx"));
     let cases = [
         None,
         Some(idleExpander(&[])),
-        Some(idleExpander(&[GpuKind])),
-        Some(idleExpander(&[CpuKind])),
-        Some(idleExpander(&[CpuKind, GpuKind])),
+        Some(idleExpander(&[DeviceKind::Gpu])),
+        Some(idleExpander(&[DeviceKind::Cpu])),
+        Some(idleExpander(&[DeviceKind::Cpu, DeviceKind::Gpu])),
     ];
     for notification in cases {
         let ops = run_embedding(&spec, notification.as_ref());
         for op in &ops {
             let expected = match op.kind() {
-                Embedding
-                | Pooling
-                | L2Normalization
-                | IndexWrite => Any,
-                Tokenization => CpuOnly,
+                OperationKind::Embedding
+                | OperationKind::Pooling
+                | OperationKind::L2Normalization
+                | OperationKind::IndexWrite => ExecutionEnvironment::Any,
+                OperationKind::Tokenization => ExecutionEnvironment::CpuOnly,
                 _ => unreachable!(),
             };
             assert_eq!(op.resource().environment(), expected);

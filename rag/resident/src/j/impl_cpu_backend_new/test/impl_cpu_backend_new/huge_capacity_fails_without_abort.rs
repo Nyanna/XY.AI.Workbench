@@ -7,7 +7,7 @@ use std::default::Default;
 #[test]
 fn huge_capacity_fails_without_abort() {
     let mut c = ArenaCapacities::default();
-    c.set(Weights, u64::MAX);
+    c.set(ArenaKind::Weights, u64::MAX);
     assert_eq!(
         CpuBackend::new(c, 1).unwrap_err(), BackendErrorMemory::OutOfMemory { arena :
         ArenaKind::Weights, requested : u64::MAX, free : 0, }

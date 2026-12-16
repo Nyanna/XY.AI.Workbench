@@ -18,10 +18,10 @@ fn is_loaded_follows_ownership_and_never_activates() {
     let r = cpu_rig();
     let m = ModelId::new("m");
     for kind in [
-        Encoder,
-        Scorer,
-        Index,
-        Tokenizer,
+        ResourceKind::Encoder,
+        ResourceKind::Scorer,
+        ResourceKind::Index,
+        ResourceKind::Tokenizer,
     ] {
         assert!(! r.core.is_loaded(kind, None));
     }

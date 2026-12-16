@@ -21,7 +21,7 @@ impl CpuKernelRegister {
         let key = (name.to_string(), dtype);
         if st.defined.contains_key(&key) {
             return Err(
-                Unavailable(
+                KernelError::Unavailable(
                     format!("kernel '{name}' for {dtype:?} is already registered"),
                 ),
             );

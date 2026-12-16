@@ -38,15 +38,15 @@ fn first_resource_kind_matches_the_first_planned_operation() {
     let values = ChainBuilder::new(None);
     let planner = startedPlanner(&engines, &values);
     let specs = [
-        (embedding_specPlanner("m", None), Some(Tokenizer)),
-        (embedding_specPlanner("m", Some("idx")), Some(Tokenizer)),
-        (vector_spec(), Some(Scorer)),
+        (embedding_specPlanner("m", None), Some(ResourceKind::Tokenizer)),
+        (embedding_specPlanner("m", Some("idx")), Some(ResourceKind::Tokenizer)),
+        (vector_spec(), Some(ResourceKind::Scorer)),
         (
-            similarity_specPlanner(CrossEncoder("minilm".to_string()), 3),
-            Some(Tokenizer),
+            similarity_specPlanner(ScorerChoice::CrossEncoder("minilm".to_string()), 3),
+            Some(ResourceKind::Tokenizer),
         ),
         (
-            Other {
+            TaskSpec::Other {
                 kind: "x".to_string(),
             },
             None,
@@ -59,7 +59,7 @@ fn first_resource_kind_matches_the_first_planned_operation() {
         assert_eq!(planner.first_resource_kind(& spec), expected);
         if expected.is_some() {
             let spec = with_model(spec, E5_SMALL_MODEL_ID);
-            let chain = expand(&spec, &models, &caps, None).unwrap();
+            let chain = crate::j::impl_expander_for_standard_expander::a::expand::expand::expand(&spec, &models, &caps, None).unwrap();
             assert_eq!(Some(chain[0].resource().kind()), expected);
         }
     }

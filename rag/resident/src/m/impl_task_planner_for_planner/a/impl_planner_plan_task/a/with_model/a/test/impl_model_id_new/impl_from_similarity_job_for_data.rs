@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<SimilarityJob> for Data {
     fn from(j: SimilarityJob) -> Self {
-        Sim(j)
+        Data::Sim(j)
     }
 }

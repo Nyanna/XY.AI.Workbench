@@ -36,7 +36,7 @@ impl FakeServices {
         });
         let swap = Arc::new(
             TableSwap::new(
-                table_allocators.shared(IndexSegments).unwrap(),
+                table_allocators.shared(ArenaKind::IndexSegments).unwrap(),
                 Arc::clone(&sink) as Arc<dyn TableSink>,
                 Arc::new(HostRootSlot::new()) as Arc<dyn RootSlot>,
             ),
@@ -53,7 +53,7 @@ impl FakeServices {
             ),
         );
         let arena = SegmentArena::new(
-                allocators.shared(IndexSegments).unwrap(),
+                allocators.shared(ArenaKind::IndexSegments).unwrap(),
                 SegmentArenaConfig::default(),
             )
             .unwrap();

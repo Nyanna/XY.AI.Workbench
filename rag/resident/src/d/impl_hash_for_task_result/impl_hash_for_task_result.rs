@@ -9,15 +9,15 @@ impl Hash for TaskResult {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.kind().hash(state);
         match self {
-            Embeddings(v) => {
+            TaskResult::Embeddings(v) => {
                 v.len().hash(state);
                 for inner in v {
                     hash_f32_slice(inner, state);
                 }
             }
-            EntryRefs(v) => v.hash(state),
-            Hits(v) => v.hash(state),
-            Scores(v) => hash_f32_slice(v, state),
+            TaskResult::EntryRefs(v) => v.hash(state),
+            TaskResult::Hits(v) => v.hash(state),
+            TaskResult::Scores(v) => hash_f32_slice(v, state),
         }
     }
 }

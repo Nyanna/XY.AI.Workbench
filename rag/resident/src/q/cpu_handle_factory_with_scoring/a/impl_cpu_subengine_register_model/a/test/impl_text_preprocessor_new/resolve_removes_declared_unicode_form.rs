@@ -10,7 +10,7 @@ use std::option::Option::Some;
 #[test]
 fn resolve_removes_declared_unicode_form() {
     let steps = NormalizationParams {
-        unicode_form: Nfc,
+        unicode_form: UnicodeForm::Nfc,
         ..Default::default()
     };
     let pre = TextPreprocessor::new(Some(UpperText::new(steps)));

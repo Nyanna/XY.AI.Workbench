@@ -52,14 +52,14 @@ impl IndexHeader {
 pub(crate) fn normalization_text(n: Normalization) -> &'static str {
     match n {
         Normalization::L2 => "l2",
-        None => "none",
+        Normalization::None => "none",
     }
 }
 
 pub(crate) fn pooling_text(p: Pooling) -> &'static str {
     match p {
-        Mean => "masked_mean",
-        PerToken => "per_token",
-        Cls => "cls",
+        Pooling::Mean => "masked_mean",
+        Pooling::PerToken => "per_token",
+        Pooling::Cls => "cls",
     }
 }

@@ -29,8 +29,8 @@ pub(crate) fn try_new(limit: BatchLimit, lanes: Vec<Lane>) -> Result<Arc<ResLane
         completion: None,
         limit,
         notifier: topology.notifier(0).unwrap(),
-        kind: Encoder,
-        device: CpuHandle,
+        kind: ResourceKind::Encoder,
+        device: DeviceHandle::Cpu,
     };
-    ResLane::new(cfg, lanes, Arc::new(TestRunner::new(Finished)))
+    ResLane::new(cfg, lanes, Arc::new(TestRunner::new(Launch::Finished)))
 }

@@ -20,7 +20,7 @@ fn lane_error_becomes_kernel_error_without_retry() {
     };
     let err = s
         .launcher
-        .launch(Direct, &key_of("op"), &lane, &vec![])
+        .launch(LaunchMode::Direct, &key_of("op"), &lane, &vec![])
         .unwrap_err();
     assert_eq!(err, LaunchError::Kernel("lane exploded".to_string()));
     assert!(err.to_string().contains("lane exploded"));

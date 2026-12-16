@@ -23,7 +23,7 @@ impl<const DIM: usize> GpuMeasurer<DIM> {
         let event = self
             .rig
             .flush_cache(&mut st.lane, GPU_FLUSH_BYTES)
-            .map_err(Rig)?;
+            .map_err(MeasureError::Rig)?;
         st.in_flight = Some(event.clone());
         event.wait().map_err(event_error)?;
         st.in_flight = None;

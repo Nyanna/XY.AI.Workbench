@@ -4,8 +4,8 @@ use crate::a::tier_eviction::TierEviction;
 impl EvictionPolicy {
     pub(crate) fn default_for(tier: TierEviction) -> Self {
         match tier {
-            Vram => Self::vram(),
-            Ram => Self::ram(),
+            TierEviction::Vram => Self::vram(),
+            TierEviction::Ram => Self::ram(),
         }
     }
 }

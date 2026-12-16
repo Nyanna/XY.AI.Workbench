@@ -12,7 +12,7 @@ impl UpdateQueue {
             entry,
             slot,
             stamp,
-            kind: Bind,
+            kind: UpdateKind::Bind,
         });
     }
 }

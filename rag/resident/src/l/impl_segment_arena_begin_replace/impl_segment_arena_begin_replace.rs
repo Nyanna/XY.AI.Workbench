@@ -19,12 +19,12 @@ impl<A: Borrow<Allocator>> SegmentArena<A> {
     pub(crate) fn begin_replace(&self, old: &Segment) -> Result<Segment, SegmentArenaError> {
         let mut st = self.lock();
         if st.replacement.is_some() {
-            return Err(ReplacementInProgress);
+            return Err(SegmentArenaError::ReplacementInProgress);
         }
         self.alloc().reap();
         let tracked = match st.live.get(&old.region) {
             Some(s) if self.alloc().is_live(&old.region) => *s,
-            _ => return Err(StaleRegion),
+            _ => return Err(SegmentArenaError::StaleRegion),
         };
         let size = tracked.region.len();
         let occupied = self.occupied();
@@ -38,7 +38,7 @@ impl<A: Borrow<Allocator>> SegmentArena<A> {
             .and_then(|n| n.checked_add(self.reserve))
             .is_some_and(|n| n <= self.capacity);
         if !fits {
-            return Err(Exhausted {
+            return Err(SegmentArenaError::Exhausted {
                 requested: size,
                 available: self
                     .capacity

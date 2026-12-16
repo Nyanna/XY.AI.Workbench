@@ -11,7 +11,7 @@ fn check_slot_range_rejects_invalid_ranges() {
     let s = sample_source();
     let seg = SegmentId(1);
     let err = |start, end| {
-        Err(SlotRange {
+        Err(SourceErrorQuery::SlotRange {
             segment: seg,
             start,
             end,

@@ -18,10 +18,10 @@ use std::time::Duration;
 impl CalibrationBackend for MeasureBackend {
     fn deviation(&self, c: &Combination, seq_lens: &[usize]) -> Result<f64, ProbeError> {
         match self.measure.deviation(&with_lengths(c, seq_lens)) {
-            Ok(Measured { deviation, .. }) => Ok(deviation),
-            Ok(Incompatible { validity }) => {
+            Ok(DeviationOutcome::Measured { deviation, .. }) => Ok(deviation),
+            Ok(DeviationOutcome::Incompatible { validity }) => {
                 Err(
-                    Rejected(
+                    ProbeError::Rejected(
                         format!("{:?}: {}", validity.kind, validity.text),
                     ),
                 )
@@ -38,12 +38,12 @@ impl CalibrationBackend for MeasureBackend {
         _chunk_budget: Duration,
     ) -> Result<Duration, ProbeError> {
         match self.measure.time_probe(&with_lengths(c, seq_lens)) {
-            Ok(Time(ns)) if ns.is_finite() && ns >= 0.0 => {
+            Ok(TimeProbe::Time(ns)) if ns.is_finite() && ns >= 0.0 => {
                 Duration::try_from_secs_f64(ns / NANOS_PER_SECOND)
-                    .map_err(|e| Failed(e.to_string()))
+                    .map_err(|e| ProbeError::Failed(e.to_string()))
             }
-            Ok(Time(ns)) => {
-                Err(Failed(format!("invalid time {ns}")))
+            Ok(TimeProbe::Time(ns)) => {
+                Err(ProbeError::Failed(format!("invalid time {ns}")))
             }
             Ok(TimeProbe::Interrupted) => Err(ProbeError::Interrupted),
             Err(e) => Err(probe_error(e)),
@@ -55,9 +55,9 @@ const NANOS_PER_SECOND: f64 = 1e9;
 
 fn probe_error(error: MeasureError) -> ProbeError {
     match error {
-        Capability(_) => Unavailable,
-        Config(text) => Fatal(text),
-        other => Failed(other.to_string()),
+        MeasureError::Capability(_) => ProbeError::Unavailable,
+        MeasureError::Config(text) => ProbeError::Fatal(text),
+        other => ProbeError::Failed(other.to_string()),
     }
 }
 

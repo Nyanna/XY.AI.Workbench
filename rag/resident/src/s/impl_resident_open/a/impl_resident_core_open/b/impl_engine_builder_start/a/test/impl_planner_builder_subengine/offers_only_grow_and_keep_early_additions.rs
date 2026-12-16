@@ -28,13 +28,13 @@ fn offers_only_grow_and_keep_early_additions() {
     let values = ChainBuilder::new(None);
     let planner = builder(&engines, &values).build();
     assert_eq!(planner.offers("gpu"), Some(Vec::new()));
-    planner.add_offer("gpu", Normalizer).unwrap();
+    planner.add_offer("gpu", ResourceKind::Normalizer).unwrap();
     planner.start().unwrap();
     let offers = planner.offers("gpu").unwrap();
     assert!(offers.contains(& ResourceKind::Normalizer));
     assert!(offers.contains(& ResourceKind::Encoder));
-    planner.add_offer("gpu", Normalizer).unwrap();
-    planner.add_offer("gpu", Tokenizer).unwrap();
+    planner.add_offer("gpu", ResourceKind::Normalizer).unwrap();
+    planner.add_offer("gpu", ResourceKind::Tokenizer).unwrap();
     let grown = planner.offers("gpu").unwrap();
     assert_eq!(grown.len(), offers.len() + 1);
     assert!(offers.iter().all(| k | grown.contains(k)));

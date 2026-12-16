@@ -35,7 +35,7 @@ fn score_error_stops_with_prior_chunks_kept() {
         SEGWork,
         Workspace::new(0, 10),
         Duration::from_secs(60),
-        Query,
+        TaskClass::Query,
         &g,
         &mut rs,
     );

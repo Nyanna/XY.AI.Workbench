@@ -7,34 +7,33 @@ use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::impl_transformer_model_encode::tests::fixture_transformer_fn::fixtureTransformer;
 use crate::a::device_kind::DeviceKind as DeviceClass;
 use serde_json::json;
-use std::fs::write;
 use std::result::Result::Err;
 use std::string::ToString;
 
 #[test]
 fn invalid_json_and_missing_fields_are_load_errors() {
     let fx = fixtureTransformer();
-    write(&fx.desc.config_path, "{ not json").unwrap();
+    std::fs::write(&fx.desc.config_path, "{ not json").unwrap();
     assert!(
-        matches!(TransformerModel::load(& fx.desc, DeviceClass::CpuKind),
+        matches!(TransformerModel::load(& fx.desc, DeviceClass::Cpu),
         Err(TransformerError::Load { .. }))
     );
     let mut config = config_jsonTransformer();
     config.as_object_mut().unwrap().remove("intermediate_size");
-    write(&fx.desc.config_path, config.to_string()).unwrap();
-    match TransformerModel::load(&fx.desc, CpuKind) {
-        Err(Load { reason }) => {
+    std::fs::write(&fx.desc.config_path, config.to_string()).unwrap();
+    match TransformerModel::load(&fx.desc, DeviceClass::Cpu) {
+        Err(TransformerError::Load { reason }) => {
             assert!(reason.contains("intermediate_size"))
         }
         other => panic!("unexpected: {:?}", other.err()),
     }
-    write(
+    std::fs::write(
             &fx.desc.config_path,
             config_with("vocab_size", json!("x")).to_string(),
         )
         .unwrap();
     assert!(
-        matches!(TransformerModel::load(& fx.desc, DeviceClass::CpuKind),
+        matches!(TransformerModel::load(& fx.desc, DeviceClass::Cpu),
         Err(TransformerError::Load { .. }))
     );
 }

@@ -18,18 +18,18 @@ fn empty_input_is_error() {
     let err = encode_texts(
             &t,
             &identity(),
-            &Prefix,
+            &EncodingSchema::Prefix,
             &texts,
-            Query,
+            EmbedMode::Query,
         )
         .unwrap_err();
     assert_eq!(err, TextEncodingError::NoInputTexts);
     let err = encode_and_batch(
         &t,
         &identity(),
-        &Prefix,
+        &EncodingSchema::Prefix,
         &texts,
-        Query,
+        EmbedMode::Query,
         &configText(),
         )
         .unwrap_err();

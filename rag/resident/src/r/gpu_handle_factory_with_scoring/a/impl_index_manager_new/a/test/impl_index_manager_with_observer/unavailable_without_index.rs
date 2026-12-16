@@ -10,7 +10,7 @@ use std::result::Result::Ok;
 #[test]
 fn unavailable_without_index() {
     let m = managerManager();
-    let err = IndexUnavailable {
+    let err = ManagerError::IndexUnavailable {
         index_id: m.index_id().clone(),
     };
     assert_eq!(m.index().err(), Some(err.clone()));

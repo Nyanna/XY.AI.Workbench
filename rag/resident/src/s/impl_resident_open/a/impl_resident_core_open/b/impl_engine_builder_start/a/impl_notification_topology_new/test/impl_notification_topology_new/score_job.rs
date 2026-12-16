@@ -7,7 +7,7 @@ use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
 use std::sync::Mutex;
-use std::thread::ThreadId;
+use std::thread;
 use std::vec::Vec;
 
 pub(crate) struct ScoreJob {
@@ -16,5 +16,5 @@ pub(crate) struct ScoreJob {
     pub(crate) query: Vec<f32>,
     pub(crate) entries: Vec<EntryId>,
     pub(crate) key: Option<BatchKey>,
-    pub(crate) log: Arc<Mutex<Vec<(u32, ThreadId, Result<CpuScoreResult, String>)>>>,
+    pub(crate) log: Arc<Mutex<Vec<(u32, thread::ThreadId, Result<CpuScoreResult, String>)>>>,
 }

@@ -8,7 +8,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 #[test]
 fn compatibility_form_uses_nfkd_for_accent_stripping() {
     let n = ResolvedNormalization {
-        unicode_form: Nfkc,
+        unicode_form: UnicodeForm::Nfkc,
         lowercase: false,
         strip_accents: true,
     };

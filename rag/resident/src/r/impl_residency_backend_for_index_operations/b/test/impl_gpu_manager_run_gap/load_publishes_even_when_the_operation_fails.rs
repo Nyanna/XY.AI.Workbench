@@ -12,7 +12,6 @@ use std::convert::Into;
 use std::result::Result::Err;
 use std::result::Result;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::Ordering;
 
 #[test]
@@ -23,9 +22,9 @@ fn load_publishes_even_when_the_operation_fails() {
     let err = r
         .ops
         .load(|_, _| -> Result<(), IndexOpError> {
-            calls.fetch_add(1, SeqCst);
+            calls.fetch_add(1, Ordering::SeqCst);
             r.gpu.ensure(&r.range(1..=3))?;
-            Err(Transfer("boom".into()))
+            Err(IndexOpError::Transfer("boom".into()))
         })
         .unwrap_err();
     assert_eq!(err, IndexOpError::Transfer("boom".into()));

@@ -18,10 +18,10 @@ fn busy_key_is_skipped_in_shared_queue_but_others_continue() {
     let f = buildSubengine(1, false, false, allow_flag());
     let now = Instant::now();
     warm(&f, now);
-    f.own.push(metaSubengine(Encoder), 1);
-    f.own.push(metaSubengine(Encoder), 2);
-    f.shared.push(metaSubengine(Encoder), 3);
-    f.shared.push(metaSubengine(Scorer), 4);
+    f.own.push(metaSubengine(ResourceKind::Encoder), 1);
+    f.own.push(metaSubengine(ResourceKind::Encoder), 2);
+    f.shared.push(metaSubengine(ResourceKind::Encoder), 3);
+    f.shared.push(metaSubengine(ResourceKind::Scorer), 4);
     assert_eq!(f.engine.run_iteration(now).claimed, 1);
     assert_eq!(f.engine.run_iteration(now).claimed, 1);
     assert_eq!(f.engine.run_iteration(now).claimed, 0);

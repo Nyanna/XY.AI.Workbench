@@ -21,8 +21,8 @@ fn equal_inputs_give_equal_registrations() {
         r.core.adopt_index_segment(segmentSubengine("j", 0, 2)).unwrap();
         r.core.activate().unwrap();
         (
-            summary(&r.regs.entries(Gpu)),
-            summary(&r.regs.entries(Shared)),
+            summary(&r.regs.entries(QueueKind::Gpu)),
+            summary(&r.regs.entries(QueueKind::Shared)),
         )
     };
     assert_eq!(build(), build());

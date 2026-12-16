@@ -26,7 +26,7 @@ fn error_messagesEngine() {
         EngineError::ShutdownFailed("y".to_string()).to_string(),
         "Shutdown fehlgeschlagen: y"
     );
-    let inner = StartFailed {
+    let inner = PlannerConfigError::StartFailed {
         subengine: "e".to_string(),
         reason: "r".to_string(),
     };

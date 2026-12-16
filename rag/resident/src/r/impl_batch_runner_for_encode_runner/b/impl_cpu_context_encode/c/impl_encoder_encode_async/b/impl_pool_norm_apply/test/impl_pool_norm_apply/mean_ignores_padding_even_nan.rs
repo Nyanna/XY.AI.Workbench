@@ -6,7 +6,7 @@ use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c
 
 #[test]
 fn mean_ignores_padding_even_nan() {
-    let p = pnPooling(Mean, None, 2);
+    let p = pnPooling(Pooling::Mean, Normalization::None, 2);
     let hidden = [1.0, 2.0, 3.0, 4.0, f32::NAN, f32::INFINITY];
     let out = p.pool(&hidden, &[1, 1, 0], 1, 3).unwrap();
     assert_eq!(out, vec![2.0, 3.0]);

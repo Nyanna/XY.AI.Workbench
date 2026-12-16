@@ -14,7 +14,6 @@ use std::clone::Clone;
 use std::ops::Deref;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use std::thread::sleep;
 use std::time::Duration;
 use std::vec::Vec;
 
@@ -27,7 +26,7 @@ fn budget_exhaustion_keeps_order() {
     sync.submit(
         &l,
         Box::new(move |_| {
-            sleep(Duration::from_millis(30));
+            std::thread::sleep(Duration::from_millis(30));
             slow_log.lock().push(0);
             Ok(())
         }),

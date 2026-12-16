@@ -14,6 +14,6 @@ pub(crate) fn materialize_flag(
     let Some(next) = next else {
         return true;
     };
-    !(op.resource().environment() == GpuOnly
-        && next.resource().environment() == GpuOnly)
+    !(op.resource().environment() == ExecutionEnvironment::GpuOnly
+        && next.resource().environment() == ExecutionEnvironment::GpuOnly)
 }

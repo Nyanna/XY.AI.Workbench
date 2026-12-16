@@ -10,7 +10,7 @@ use std::result::Result;
 
 /// `dtype` if some device has a scoring kernel for it.
 pub(crate) fn dtype_for(dtype: DTypeD) -> Result<DTypeD, PrecisionError> {
-    if [CpuKind, GpuKind]
+    if [DeviceKind::Cpu, DeviceKind::Gpu]
         .into_iter()
         .any(|kind| has_scoring_kernel(kind, dtype))
     {

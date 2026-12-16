@@ -9,13 +9,11 @@ use crate::c::kernel_compiler::KernelCompiler;
 use crate::c::module_loader::ModuleLoader;
 use crate::a::nvcc_compiler_nvcc::NvccCompilerNvcc;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::probe_driver::PROBEDriver;
-use std::env::temp_dir;
-use std::fs::remove_dir_all;
 use std::string::ToString;
 use std::sync::atomic::Ordering;
 
 pub(crate) fn image(loader: &DriverLoaderDriver, kind: CodeKind) -> CodeImage {
-    let dir = temp_dir()
+    let dir = std::env::temp_dir()
         .join(
             format!(
                 "xy_driver_loader_{}_{}", std::process::id(), DIRSDriverLoader.fetch_add(1,
@@ -35,6 +33,6 @@ pub(crate) fn image(loader: &DriverLoaderDriver, kind: CodeKind) -> CodeImage {
             },
         )
         .unwrap();
-    let _ = remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&dir);
     image
 }

@@ -16,6 +16,6 @@ impl TableSwap {
             .readers
             .get_mut(&id)
             .map(|reader| reader.quiescent = quiescent)
-            .ok_or(UnknownReader(id))
+            .ok_or(TableSwapError::UnknownReader(id))
     }
 }

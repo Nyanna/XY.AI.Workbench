@@ -5,8 +5,8 @@ use std::option::Option;
 
 pub(crate) fn estimate(samples: &[f64], estimator: Estimator) -> Option<f64> {
     match estimator {
-        Median => median(samples),
-        Minimum => minimum(samples),
+        Estimator::Median => median(samples),
+        Estimator::Minimum => minimum(samples),
     }
 }
 

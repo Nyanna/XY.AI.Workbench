@@ -14,7 +14,7 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel
 fn deviation_of_matching_scores_is_measured() {
     let fx = fixtureGpuMeasurer();
     match fx.gpu.deviation(&comboGpu("3")).unwrap() {
-        Measured { deviation, validity } => {
+        DeviationOutcome::Measured { deviation, validity } => {
             assert_eq!(deviation, 0.0);
             assert_eq!(validity.kind, ValidityKind::Valid);
         }

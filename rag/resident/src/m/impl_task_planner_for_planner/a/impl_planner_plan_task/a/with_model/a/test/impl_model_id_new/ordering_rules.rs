@@ -17,12 +17,12 @@ fn ordering_rules() {
     let none = baseResource();
     let some = baseResource().with_model(ModelId::from("m"));
     assert!(none < some);
-    let r = Region(
-        RegionHandle::new(Weights, 0, 1, Generation(0)).unwrap(),
+    let r = Affinity::Region(
+        RegionHandle::new(ArenaKind::Weights, 0, 1, Generation(0)).unwrap(),
     );
-    let c = Device(CpuHandle);
-    let g0 = Device(GpuHandle(0));
-    let g1 = Device(GpuHandle(1));
+    let c = Affinity::Device(DeviceHandle::Cpu);
+    let g0 = Affinity::Device(DeviceHandle::Gpu(0));
+    let g1 = Affinity::Device(DeviceHandle::Gpu(1));
     assert!(r < c && c < g0 && g0 < g1);
     assert!(baseResource() < baseResource().with_affinity(c));
     assert!(

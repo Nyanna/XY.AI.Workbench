@@ -12,11 +12,11 @@ use std::result::Result;
 impl PoolNorm {
     pub(crate) fn normalize(&self, vectors: &mut [f32]) -> Result<usize, PoolNormError> {
         if self.dim == 0 {
-            return Err(ZeroDimension);
+            return Err(PoolNormError::ZeroDimension);
         }
         if vectors.len() % self.dim != 0 {
             return Err(
-                ShapeMismatch(
+                PoolNormError::ShapeMismatch(
                     format!(
                         "vectors length {} is not a multiple of dim {}", vectors.len(),
                         self.dim
@@ -24,7 +24,7 @@ impl PoolNorm {
                 ),
             );
         }
-        if self.normalization == None {
+        if self.normalization == Normalization::None {
             return Ok(0);
         }
         let eps = f64::from(NORM_EPSILON);

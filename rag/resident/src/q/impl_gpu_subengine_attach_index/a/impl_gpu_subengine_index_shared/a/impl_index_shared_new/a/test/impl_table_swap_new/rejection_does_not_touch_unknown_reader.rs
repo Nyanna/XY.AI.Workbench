@@ -20,6 +20,6 @@ fn rejection_does_not_touch_unknown_reader() {
     publish(&swap);
     let launcher = Launcher::new(swap, ReaderId(999), Arc::new(NoWarmUp));
     let lane = RecordingLane::default();
-    let result = launcher.launch(Persistent, &key_of("op"), &lane, &vec![]);
+    let result = launcher.launch(LaunchMode::Persistent, &key_of("op"), &lane, &vec![]);
     assert!(matches!(result, Err(LaunchError::NotAvailable { .. })));
 }

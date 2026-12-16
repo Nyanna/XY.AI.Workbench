@@ -36,13 +36,13 @@ impl Eviction {
                 gathered = gathered.saturating_add(bytes);
             }
             if gathered < shortfall {
-                return Err(Exhausted {
+                return Err(EvictionError::Exhausted {
                     requested: need,
                     available: free.saturating_add(gathered),
                 });
             }
             keys
         };
-        Ok(self.run(tier, plan, SpaceNeed))
+        Ok(self.run(tier, plan, EvictReason::SpaceNeed))
     }
 }

@@ -52,7 +52,7 @@ use crate::a::lock::lock;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::task_output::task_output;
 use std::clone::Clone;
 use std::convert::Into;
-use std::fs::remove_dir_all;
+use std::fs;
 use std::option::Option::None;
 use std::result::Result::Err;
 
@@ -65,7 +65,7 @@ fn an_event_error_gives_up_the_slots() {
         .write_step(
             TaskId(5),
             &[(id, meta)],
-            Data(Device(input.clone())),
+            ChainInput::Data(StepOutput::Device(input.clone())),
         );
     let (_backend, mut lane) = gpu_laneGpuLane();
     let mut batch = exec_batch(vec![step], None);
@@ -73,13 +73,13 @@ fn an_event_error_gives_up_the_slots() {
     assert_eq!(launched, Launch::Pending, "{:?}", task.result());
     lane.record_event().unwrap().wait().unwrap();
     let failure = EventError {
-        device: GpuHandle(0),
+        device: DeviceHandle::Gpu(0),
         cause: "device lost".into(),
     };
     rig.runner.collect(&mut lane, batch, Err(failure));
     assert_eq!(
         task_output(& task), Err(ResidentTaskError::Op { kind :
-        OperationKind::IndexWrite, device : DeviceKind::GpuKind, reason : "device lost"
+        OperationKind::IndexWrite, device : DeviceKind::Gpu, reason : "device lost"
         .into(), })
     );
     assert_eq!(rig.store.index().stamp(id), None);
@@ -87,8 +87,8 @@ fn an_event_error_gives_up_the_slots() {
     assert_eq!(gpu.slot_of(id), None);
     assert!(lock(& gpu.inner.state).in_flight.is_empty());
     assert!(rig.runner.pending.lock().unwrap().is_empty());
-    let allocator = rig.workspace.allocators.allocator(Workspace).unwrap();
+    let allocator = rig.workspace.allocators.allocator(ArenaKind::Workspace).unwrap();
     assert!(! allocator.bookkeeping.is_live(& input.handle));
     assert!(rig.runner.closer.counters.snapshot().ops.is_empty());
-    let _ = remove_dir_all(&rig.dir);
+    let _ = fs::remove_dir_all(&rig.dir);
 }

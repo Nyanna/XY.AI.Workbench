@@ -21,25 +21,25 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
-use std::sync::atomic::Ordering::SeqCst;
-use std::thread::sleep;
+use std::sync::atomic::Ordering;
+use std::thread;
 use std::time::Duration;
 
 impl LaneFactory for TestFactory {
     fn create(&self, cfg: &LaneConfig) -> Result<Lane, String> {
-        self.calls.fetch_add(1, SeqCst);
-        let delay = self.delay_ms.load(SeqCst);
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        let delay = self.delay_ms.load(Ordering::SeqCst);
         if delay > 0 {
-            sleep(Duration::from_millis(delay as u64));
+            thread::sleep(Duration::from_millis(delay as u64));
         }
         if *lock(&self.fail) == Some(cfg.kind) {
             return Err("boom".to_string());
         }
         let stream: Option<Box<dyn StreamBackend>> = if self
             .stream
-            .load(SeqCst) && cfg.device.kind() == GpuKind
+            .load(Ordering::SeqCst) && cfg.device.kind() == DeviceKind::Gpu
         {
-            self.live_streams.fetch_add(1, SeqCst);
+            self.live_streams.fetch_add(1, Ordering::SeqCst);
             Some(
                 Box::new(MockStreamSubengine {
                     live: Arc::clone(&self.live_streams),
@@ -48,7 +48,7 @@ impl LaneFactory for TestFactory {
         } else {
             None
         };
-        self.created.fetch_add(1, SeqCst);
+        self.created.fetch_add(1, Ordering::SeqCst);
         Ok(Lane::new(cfg.clone(), stream))
     }
 }

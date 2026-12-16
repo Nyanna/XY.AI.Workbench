@@ -7,7 +7,7 @@ use std::result::Result;
 
 impl SourceRef {
     pub(crate) fn from_meta(bytes: &[u8]) -> Result<SourceRef, MetaError> {
-        decode_meta(bytes).map(SourceRef::from)
+        crate::c::decode_meta::decode_meta::decode_meta(bytes).map(SourceRef::from)
     }
 }
 

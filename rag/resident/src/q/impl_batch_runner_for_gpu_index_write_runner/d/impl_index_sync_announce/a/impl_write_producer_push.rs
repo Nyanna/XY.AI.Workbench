@@ -26,7 +26,7 @@ impl WriteProducer {
                 );
                 Err(PushError {
                     item,
-                    error: Full,
+                    error: QueueError::Full,
                 })
             }
         }

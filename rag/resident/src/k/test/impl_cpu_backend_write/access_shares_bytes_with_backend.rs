@@ -11,7 +11,7 @@ use std::clone::Clone;
 #[test]
 fn access_shares_bytes_with_backend() {
     let b = backendCpu();
-    let r = b.allocate(Weights, 200, 1).unwrap();
+    let r = b.allocate(ArenaKind::Weights, 200, 1).unwrap();
     let acc = b.access(&r).unwrap();
     assert_eq!(acc.len(), r.len() as usize);
     acc.write(8, &[1, 2, 3]).unwrap();

@@ -8,7 +8,6 @@ use crate::c::segment_spec::SegmentSpec;
 use crate::e::slot_assignment::SlotAssignment;
 use crate::a::slot_kernel::SlotKernel;
 use crate::a::slot_states::SlotStates;
-use std::cmp::Reverse;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::option::Option;
@@ -22,7 +21,7 @@ pub(crate) fn find_current_location(
 ) -> Option<(Generation, SlotKernel)> {
     let specs = manifest.segments();
     let mut order: Vec<usize> = (0..specs.len()).collect();
-    order.sort_by_key(|&i| Reverse((specs[i].generation().0, i)));
+    order.sort_by_key(|&i| std::cmp::Reverse((specs[i].generation().0, i)));
     order
         .into_iter()
         .find_map(|i| {

@@ -5,8 +5,7 @@ use crate::a::slot_gpu::SlotGpu;
 use crate::b::subengine_notifier::SubengineNotifier;
 use std::panic::AssertUnwindSafe;
 use std::panic::catch_unwind;
-use std::sync::atomic::Ordering::AcqRel;
-use std::sync::atomic::Ordering::Acquire;
+use std::sync::atomic::Ordering;
 
 impl CompletionCallback {
     /// Records the completion entry and raises `notify_result()`.
@@ -15,7 +14,7 @@ impl CompletionCallback {
         let _ = self
             .slot
             .state
-            .compare_exchange(PENDINGGpu, DONE, AcqRel, Acquire);
+            .compare_exchange(PENDINGGpu, DONE, Ordering::AcqRel, Ordering::Acquire);
         let _ = catch_unwind(AssertUnwindSafe(|| self.notifier.notify_result()));
     }
 }

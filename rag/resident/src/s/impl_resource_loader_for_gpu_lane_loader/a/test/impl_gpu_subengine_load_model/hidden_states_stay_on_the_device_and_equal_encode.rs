@@ -10,7 +10,7 @@ use std::vec::Vec;
 #[test]
 fn hidden_states_stay_on_the_device_and_equal_encode() {
     let descriptor = e5_descriptor();
-    let model = TransformerModel::load(&descriptor, GpuKind)
+    let model = TransformerModel::load(&descriptor, DeviceKind::Gpu)
         .unwrap_or_else(|e| panic!("the GPU tests need CUDA device 0: {e:?}"));
     let (ids, mask, rows, seq_len) = padded_batch();
     let hidden = model.forward_hidden(&ids, &mask, rows, seq_len).unwrap();

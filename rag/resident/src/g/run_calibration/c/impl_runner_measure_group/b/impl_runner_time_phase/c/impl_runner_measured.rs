@@ -14,20 +14,20 @@ use std::time::Duration;
 impl<'a> Runner<'a> {
     pub(crate) fn measured(&self, s: &SlotCalibration, stable: bool) -> Outcome {
         if s.samples.is_empty() {
-            return Skipped(DeviceUnavailable);
+            return Outcome::Skipped(SkipReason::DeviceUnavailable);
         }
         let time = self
             .estimate(&s.samples)
             .and_then(|e| Duration::try_from_secs_f64(e).ok());
         match time {
             Some(time) => {
-                Measured {
+                Outcome::Measured {
                     time,
                     deviation: s.deviation,
                     stable,
                     samples: s.samples.len(),
                     uncertainty: {
-                        let spread = dispersion(
+                        let spread = crate::g::run_calibration::c::impl_runner_measure_group::b::impl_runner_time_phase::b::dispersion_fn::dispersion(
                             &s.samples,
                             self.cfg.dispersion,
                         );
@@ -39,7 +39,7 @@ impl<'a> Runner<'a> {
                     },
                 }
             }
-            None => Discarded(Other("no samples".to_string())),
+            None => Outcome::Discarded(DiscardReason::Other("no samples".to_string())),
         }
     }
 }

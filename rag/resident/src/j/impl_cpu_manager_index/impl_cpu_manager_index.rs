@@ -12,6 +12,6 @@ impl CpuManager {
     /// Opens the index on the first call and returns the same instance afterwards.
     pub(crate) fn index(&self, index: &IndexId) -> Result<Arc<dyn Index>, CpuError> {
         let entry = self.entry(index)?;
-        entry.lazy.get().map_err(IndexOpen)
+        entry.lazy.get().map_err(CpuError::IndexOpen)
     }
 }

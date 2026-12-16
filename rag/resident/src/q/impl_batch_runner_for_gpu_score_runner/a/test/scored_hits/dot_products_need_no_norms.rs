@@ -7,6 +7,6 @@ use std::ops::Index;
 
 #[test]
 fn dot_products_need_no_norms() {
-    let hits = scored_hits(DotProduct, &[1.0, 0.0], &[entry(1, false)], &[0.75], &[]);
+    let hits = scored_hits(Scoring::DotProduct, &[1.0, 0.0], &[entry(1, false)], &[0.75], &[]);
     assert_eq!(hits[0].score, 0.75);
 }

@@ -8,13 +8,13 @@ use std::vec::Vec;
 impl Query {
     pub(crate) fn new(dim: u32, data: Vec<f32>) -> Result<Query, ShapeError> {
         if dim == 0 {
-            return Err(ZeroDim);
+            return Err(ShapeError::ZeroDim);
         }
         if data.is_empty() {
-            return Err(EmptyData);
+            return Err(ShapeError::EmptyData);
         }
         if data.len() % dim as usize != 0 {
-            return Err(NotMultipleOfDim {
+            return Err(ShapeError::NotMultipleOfDim {
                 len: data.len(),
                 dim,
             });

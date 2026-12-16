@@ -19,7 +19,6 @@ use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::iter::Extend;
 use std::iter::Iterator;
-use std::mem::take;
 use std::ops::Deref;
 use std::option::Option::Some;
 use std::result::Result::Err;
@@ -31,7 +30,7 @@ impl GpuManager {
     /// Call once per gap, after the Communication-Slot completion.
     pub(crate) fn run_gap(&self) -> GapReportTypes {
         let inner = &*self.inner;
-        let retired = take(&mut lock(&inner.state).retired_slots);
+        let retired = std::mem::take(&mut lock(&inner.state).retired_slots);
         let mut keep = Vec::new();
         let mut slots_hidden = 0;
         {
@@ -56,7 +55,7 @@ impl GpuManager {
                 match states.invalidate(slot.slot) {
                     Ok(()) => slots_hidden += 1,
                     Err(e) => {
-                        warn!("gpu_manager: slot {} not hidden: {e}", slot.slot.0)
+                        log::warn!("gpu_manager: slot {} not hidden: {e}", slot.slot.0)
                     }
                 }
             }

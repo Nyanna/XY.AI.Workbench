@@ -11,19 +11,18 @@ use crate::d::update_queue::UpdateQueue;
 use crate::c::warning::Warning;
 use crate::a::lock::lock;
 use log::warn;
-use std::mem::take;
 use std::ops::DerefMut;
 
 impl UpdateApplier for SlotUpdates {
     fn apply(&mut self, residency: &ResidencyDirectory) -> UpdateOutcome {
-        let candidates = take(&mut *lock(&self.inner.mirror_candidates));
+        let candidates = std::mem::take(&mut *lock(&self.inner.mirror_candidates));
         for (id, stamp) in candidates {
             self.inner.consider_mirror(residency, id, stamp);
         }
         let map = self.store.current();
         let applied = self.updates.apply(residency, &map);
         for warning in self.updates.take_warnings() {
-            warn!(target : "update_queue", "{warning:?}");
+            log::warn!(target : "update_queue", "{warning:?}");
         }
         UpdateOutcome { applied }
     }

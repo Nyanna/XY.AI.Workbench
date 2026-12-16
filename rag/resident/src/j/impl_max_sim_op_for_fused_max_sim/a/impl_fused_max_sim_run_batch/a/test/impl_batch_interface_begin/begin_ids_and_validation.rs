@@ -14,7 +14,7 @@ use std::result::Result::Err;
 fn begin_ids_and_validation() {
     let bi = BatchInterface::new(scriptedKernel(0, vec![]));
     assert!(matches!(bi.begin(specKernel(0), BatchMode::Normal), Err(BatchErrorKernel::InvalidSpec(_))));
-    let a = bi.begin(specKernel(1), Normal).unwrap();
-    let b = bi.begin(specKernel(1), Normal).unwrap();
+    let a = bi.begin(specKernel(1), BatchMode::Normal).unwrap();
+    let b = bi.begin(specKernel(1), BatchMode::Normal).unwrap();
     assert!(a < b);
 }

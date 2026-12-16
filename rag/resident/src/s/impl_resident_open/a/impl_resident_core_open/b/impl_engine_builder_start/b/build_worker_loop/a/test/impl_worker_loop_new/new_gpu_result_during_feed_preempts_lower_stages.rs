@@ -28,7 +28,7 @@ fn new_gpu_result_during_feed_preempts_lower_stages() {
     let log = new_logWorker();
     let gc = completion();
     let (event, ctl) = Event::mock();
-    let lane = Lane::new(LaneConfig::preset(Query, CpuHandle), None);
+    let lane = Lane::new(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu), None);
     let cb = gc.submit(lane, event, 9);
     let mut ctl = Some(ctl);
     let mut cb = Some(cb);

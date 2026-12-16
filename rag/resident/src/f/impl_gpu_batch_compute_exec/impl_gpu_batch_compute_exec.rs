@@ -9,7 +9,6 @@ use crate::d::library_kernel_source::LibraryKernelSource;
 use crate::b::backend_batch::backendBatch;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
-use std::mem::size_of;
 use std::ops::Fn;
 use std::result::Result::Err;
 use std::result::Result;
@@ -49,7 +48,7 @@ impl GpuBatchCompute {
                 );
             }
             let bytes = out.to_host_bytes()?;
-            let size = size_of::<f32>();
+            let size = std::mem::size_of::<f32>();
             if bytes.len() % size != 0 || bytes.len() / size != rows * cols {
                 return Err(
                     backendBatch(

@@ -1,4 +1,3 @@
-use crate::a::device_kind::DeviceKind;
 use crate::c::encoder::Encoder;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::fixture_model::FixtureModel;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::hidden_model::HIDDENModel;
@@ -9,12 +8,12 @@ use crate::g::impl_resource_loader_for_encoder_loader::a::registry_error::Regist
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::custom_descriptor::custom_descriptor;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::fixture_model_fn::fixtureModel;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::registry_with_custom::registry_with_custom;
+use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]
@@ -27,9 +26,9 @@ fn concurrent_loads_are_not_serialized_or_shared() {
         .map(|_| {
             let registry = Arc::clone(&registry);
             let desc = Arc::clone(&desc);
-            spawn(move || {
+            std::thread::spawn(move || {
                 registry
-                    .load_encoder(&desc, CpuKind)
+                    .load_encoder(&desc, DeviceClass::Cpu)
                     .ok()
                     .unwrap()
                     .encoder()

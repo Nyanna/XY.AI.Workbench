@@ -11,25 +11,23 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::gpu_rig_fn::gpu_rig;
 use std::cmp::PartialOrd;
 use std::option::Option::None;
-use std::sync::atomic::Ordering::SeqCst;
-use std::thread::scope;
-use std::thread::sleep;
+use std::sync::atomic::Ordering;
+use std::thread;
 use std::time::Duration;
-use std::time::Instant;
 
 #[test]
 fn state_queries_do_not_wait_for_activation() {
     let r = gpu_rig();
-    r.factory.delay_ms.store(150, SeqCst);
-    scope(|s| {
+    r.factory.delay_ms.store(150, Ordering::SeqCst);
+    thread::scope(|s| {
         s.spawn(|| r.core.activate().unwrap());
-        sleep(Duration::from_millis(40));
-        let started = Instant::now();
+        thread::sleep(Duration::from_millis(40));
+        let started = std::time::Instant::now();
         r.core
             .announce(
                 &ResourceRequirements::new(
-                    Index,
-                    Any,
+                    ResourceKind::Index,
+                    ExecutionEnvironment::Any,
                 ),
             );
         assert!(! r.core.is_loaded(ResourceKind::Index, None));

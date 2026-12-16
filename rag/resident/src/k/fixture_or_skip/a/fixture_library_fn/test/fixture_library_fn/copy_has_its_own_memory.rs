@@ -1,0 +1,30 @@
+use crate::a::adapter_error::AdapterError;
+use crate::a::d_type_d::DTypeD;
+use crate::a::device_block::DeviceBlock;
+use crate::k::fixture_or_skip::a::fixture_library_fn::a::fixture_library::FixtureLibrary;
+use crate::b::layout_layout::LayoutLayout;
+use crate::a::lib_tensor::LibTensor;
+use crate::b::region_handle::RegionHandle;
+use crate::k::fixture_or_skip::a::fixture_library_fn::fixture_library_fn::tests::bytes_f32::bytes_f32;
+use crate::k::fixture_or_skip::a::fixture_library_fn::fixture_library_fn::fixtureLibrary;
+use crate::k::fixture_or_skip::a::fixture_library_fn::fixture_library_fn::tests::region_library::regionLibrary;
+use crate::k::fixture_or_skip::a::fixture_library_fn::fixture_library_fn::tests::sequence::sequence;
+use crate::e::wrap_region::wrap_region::wrap_region;
+use std::ops::Index;
+
+#[test]
+    fn copy_has_its_own_memory() {
+        let bytes = sequence();
+        let mut fx = fixture_or_skip!(& bytes);
+        let layout = LayoutLayout::contiguous(&[2, 3], DTypeD::F32);
+        let w = unsafe { wrap_region(&fx.block, &regionLibrary(16, 24), &layout) }.unwrap();
+        let c = w.to_owned_copy().unwrap();
+        assert!(! c.is_borrowed());
+        assert_eq!(c.to_host_bytes().unwrap(), bytes[16..40].to_vec());
+        fx.write(&vec![0u8; 64]);
+        assert_eq!(c.to_host_bytes().unwrap(), bytes[16..40].to_vec());
+        assert_eq!(w.to_host_bytes().unwrap(), vec![0u8; 24]);
+        c.write_from(&fx.tensor(vec![7.0; 6], &[2, 3])).unwrap();
+        assert_eq!(fx.read(), vec![0u8; 64]);
+        assert_eq!(bytes_f32(& c.to_host_bytes().unwrap()), vec![7.0; 6]);
+    }

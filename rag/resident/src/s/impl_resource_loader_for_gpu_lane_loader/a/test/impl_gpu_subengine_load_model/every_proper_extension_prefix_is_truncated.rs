@@ -18,7 +18,7 @@ fn every_proper_extension_prefix_is_truncated() {
             &extension[..len],
         );
         match ChunkMeta::decode(&bytes) {
-            Err(Truncated { needed, have }) => {
+            Err(MetaError::Truncated { needed, have }) => {
                 assert_eq!(have, len);
                 assert!(needed > len as u64, "extension prefix of {len} bytes");
             }

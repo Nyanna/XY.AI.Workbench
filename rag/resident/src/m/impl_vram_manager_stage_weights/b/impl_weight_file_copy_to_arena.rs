@@ -30,13 +30,13 @@ impl WeightFile {
         base_offset: u64,
         select: &dyn Fn(&str) -> bool,
     ) -> Result<LoadedWeights, WeightError> {
-        if arena.kind != Weights {
-            return Err(ArenaKindMismatch {
+        if arena.kind != ArenaKind::Weights {
+            return Err(WeightError::ArenaKindMismatch {
                 got: arena.kind,
             });
         }
         let region_len = region.len() as u64;
-        let exceeded = |required_end: u64| CapacityExceeded {
+        let exceeded = |required_end: u64| WeightError::CapacityExceeded {
             required_end,
             arena_capacity: arena.capacity,
             region_len,

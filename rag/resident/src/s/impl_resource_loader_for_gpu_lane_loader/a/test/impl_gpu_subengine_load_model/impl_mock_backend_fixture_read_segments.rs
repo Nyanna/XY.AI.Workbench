@@ -10,7 +10,7 @@ use std::vec::Vec;
 impl MockBackendFixture {
     pub(crate) fn read_segments(&self, ordinal: u32, offset: u64, len: usize) -> Vec<u8> {
         let region = lock(&self.memory)
-            .get(&(ordinal, IndexSegments))
+            .get(&(ordinal, ArenaKind::IndexSegments))
             .and_then(Weak::upgrade)
             .expect("the IndexSegments arena is reserved");
         let mut out = vec![0u8; len];

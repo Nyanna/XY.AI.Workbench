@@ -3,7 +3,7 @@ use std::string::ToString;
 
 #[test]
 fn stale_mapping_display() {
-    let e = StaleMapping {
+    let e = TableSwapError::StaleMapping {
         expected: 2,
         got: 1,
     };

@@ -12,8 +12,8 @@ use std::option::Option::Some;
 #[test]
 fn select_falls_back_to_oldest_when_nothing_matches() {
     let control = ExpansionControl::new();
-    let s = Scorer;
+    let s = ResourceKind::Scorer;
     control.report_iteration(s, &idleBackpressure(vec![notice(s, "a")]));
-    let candidates = [candBackpressure(0, None), candBackpressure(1, Some(Tokenizer))];
+    let candidates = [candBackpressure(0, None), candBackpressure(1, Some(ResourceKind::Tokenizer))];
     assert_eq!(control.select(& candidates), Some(0));
 }

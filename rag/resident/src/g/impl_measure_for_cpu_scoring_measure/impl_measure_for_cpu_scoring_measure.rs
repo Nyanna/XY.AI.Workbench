@@ -29,9 +29,9 @@ impl Measure for CpuScoringMeasure {
             kernel.score(query, &self.rows, query.len(), &mut out);
             for (row, value) in self.rows.chunks_exact(query.len()).zip(out) {
                 if !value.is_finite() {
-                    return Ok(Incompatible {
+                    return Ok(DeviationOutcome::Incompatible {
                         validity: Validity {
-                            kind: NonFinite,
+                            kind: ValidityKind::NonFinite,
                             text: "non-finite cosine score".to_string(),
                         },
                     });
@@ -40,10 +40,10 @@ impl Measure for CpuScoringMeasure {
                     .max(f64::from((value - cosine_wide(query, row)).abs()));
             }
         }
-        Ok(Measured {
+        Ok(DeviationOutcome::Measured {
             deviation,
             validity: Validity {
-                kind: Valid,
+                kind: ValidityKind::Valid,
                 text: String::new(),
             },
         })
@@ -61,6 +61,6 @@ impl Measure for CpuScoringMeasure {
             black_box(&out);
             count += 1;
         }
-        Ok(Time(started.elapsed().as_secs_f64() * 1e9 / count as f64))
+        Ok(TimeProbe::Time(started.elapsed().as_secs_f64() * 1e9 / count as f64))
     }
 }

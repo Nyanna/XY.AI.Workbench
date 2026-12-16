@@ -26,7 +26,7 @@ use crate::p::similarity_step::similarity_step;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::similarity_step_of::similarity_step_of;
 use std::clone::Clone;
 use std::cmp::PartialEq;
-use std::fs::remove_dir_all;
+use std::fs;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::ops::Deref;
@@ -38,13 +38,13 @@ use std::vec::Vec;
 pub(crate) fn matches_the_cpu_reference(dtype: DTypeD, tag: &str) {
     let rig = score_rig(tag, 100, dtype);
     let query = rig.entries[COPIED].1.clone();
-    let scorings = [Cosine, DotProduct, NegEuclidean];
+    let scorings = [Scoring::Cosine, Scoring::DotProduct, Scoring::NegEuclidean];
     for (n, scoring) in scorings.into_iter().enumerate() {
         let (step, task) = similarity_step_of(scoring, &query, n as u64 + 1);
         rig.run_scoring(vec![step]);
         let gpu = scored_hits_of(&task);
         let (reference, _) = similarity_step_of(scoring, &query, 100);
-        let Ok(HitList(cpu)) = similarity_step(&rig.store, &reference) else {
+        let Ok(RamData::HitList(cpu)) = similarity_step(&rig.store, &reference) else {
             panic!("the CPU reference must succeed");
         };
         assert_eq!((gpu.scored_count, gpu.dropped_count), (100, 0), "{scoring:?}");
@@ -59,7 +59,7 @@ pub(crate) fn matches_the_cpu_reference(dtype: DTypeD, tag: &str) {
             );
         }
         assert_eq!(gpu.hits[0].id, rig.entries[COPIED].0, "{scoring:?}");
-        let best = if scoring == NegEuclidean { 0.0 } else { 1.0 };
+        let best = if scoring == Scoring::NegEuclidean { 0.0 } else { 1.0 };
         assert!(
             (gpu.hits[0].score - best).abs() < 2e-3, "{scoring:?}: {}", gpu.hits[0].score
         );
@@ -70,5 +70,5 @@ pub(crate) fn matches_the_cpu_reference(dtype: DTypeD, tag: &str) {
     );
     assert!(rig.runner.pending.lock().unwrap().is_empty());
     assert_eq!(* rig.runner.in_flight.lock().unwrap(), 0);
-    let _ = remove_dir_all(&rig.dir);
+    let _ = fs::remove_dir_all(&rig.dir);
 }

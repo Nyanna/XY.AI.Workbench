@@ -14,7 +14,7 @@ use std::time::Duration;
 #[test]
 fn non_finite_and_negative_times_fail() {
     for bad in [f64::NAN, f64::INFINITY, -1.0] {
-        let script = ScriptCalibration::new(no_deviation(), Ok(Time(bad)));
+        let script = ScriptCalibration::new(no_deviation(), Ok(TimeProbe::Time(bad)));
         let error = backendCalibrationAdapter(&script)
             .time(&Combination::new(), &[], Duration::ZERO, Duration::ZERO)
             .unwrap_err();

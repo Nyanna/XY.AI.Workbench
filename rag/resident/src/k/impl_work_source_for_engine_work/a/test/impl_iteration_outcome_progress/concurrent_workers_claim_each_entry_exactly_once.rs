@@ -14,9 +14,8 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::Ordering;
-use std::thread::spawn;
+use std::thread;
 use std::time::Instant;
 use std::vec::Vec;
 
@@ -26,10 +25,10 @@ fn concurrent_workers_claim_each_entry_exactly_once() {
     let now = Instant::now();
     warm(&f, now);
     for i in 0..200u32 {
-        f.own.push(metaSubengine(Encoder), i);
+        f.own.push(metaSubengine(ResourceKind::Encoder), i);
     }
     for i in 200..400u32 {
-        f.shared.push(metaSubengine(Scorer), i);
+        f.shared.push(metaSubengine(ResourceKind::Scorer), i);
     }
     let engine = Arc::new(f.engine);
     let total = Arc::new(AtomicUsize::new(0));
@@ -37,14 +36,14 @@ fn concurrent_workers_claim_each_entry_exactly_once() {
         .map(|_| {
             let engine = engine.clone();
             let total = total.clone();
-            spawn(move || {
+            thread::spawn(move || {
                 loop {
                     let claimed = engine.run_iteration(now).claimed;
                     assert!(claimed <= 1, "an iteration executed {claimed} batches");
                     if claimed == 0 {
                         break;
                     }
-                    total.fetch_add(claimed, SeqCst);
+                    total.fetch_add(claimed, Ordering::SeqCst);
                 }
             })
         })

@@ -10,7 +10,7 @@ impl VramManager {
     /// Sum of the live extent sizes.
     pub(crate) fn weights_used(&self) -> u64 {
         match &*lock(&self.phase) {
-            Ready(r) => r.bookkeeping.live_bytes(Weights),
+            PhaseVram::Ready(r) => r.bookkeeping.live_bytes(ArenaKind::Weights),
             _ => 0,
         }
     }

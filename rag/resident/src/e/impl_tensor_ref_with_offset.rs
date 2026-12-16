@@ -19,12 +19,12 @@ impl TensorRef {
         let region_len = region.len();
         let end_bytes = span_bytes(&layout)
             .and_then(|span| offset_bytes.checked_add(span))
-            .ok_or(ExceedsRegion {
+            .ok_or(TensorRefError::ExceedsRegion {
                 required_end: usize::MAX,
                 region_len,
             })?;
         if end_bytes > region_len {
-            return Err(ExceedsRegion {
+            return Err(TensorRefError::ExceedsRegion {
                 required_end: end_bytes,
                 region_len,
             });

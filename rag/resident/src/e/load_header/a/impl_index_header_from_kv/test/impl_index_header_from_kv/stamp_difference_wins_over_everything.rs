@@ -16,10 +16,10 @@ fn stamp_difference_wins_over_everything() {
     r.stamp = Some(Stamp(1));
     let other = metaChange(6, 101, None);
     match check_file(&r, &other, Some(Stamp(2))) {
-        ContentCheckRequired { reason, diagnostic } => {
+        ChangeCheck::ContentCheckRequired { reason, diagnostic } => {
             assert_eq!(reason, CheckReason::StampDiffers);
             assert!(diagnostic.contains('1') && diagnostic.contains('2'));
         }
-        Unchanged => panic!("expected content check"),
+        ChangeCheck::Unchanged => panic!("expected content check"),
     }
 }

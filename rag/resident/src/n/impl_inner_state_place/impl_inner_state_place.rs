@@ -1,5 +1,3 @@
-use crate::c::placement::Placement::Placed as PlacementPlaced;
-use crate::c::target_placement::TargetPlacement::Unpublished as TargetPlacementUnpublished;
 use crate::a::entry_id::EntryId;
 use crate::b::entry_ref::EntryRef;
 use crate::e::gpu_manager_error::GpuManagerError;
@@ -18,6 +16,7 @@ use crate::a::slot_kernel::SlotKernel;
 use crate::b::slot_ref::SlotRef;
 use crate::a::stamp::Stamp;
 use crate::j::state_state::StateState;
+use crate::c::target_placement::TargetPlacement;
 use crate::g::unpublished::Unpublished;
 use crate::d::update_queue::UpdateQueue;
 use crate::d::write_error::WriteError;
@@ -45,18 +44,18 @@ impl InnerState {
     ) -> Result<Placement, GpuManagerError> {
         let entry = entry_ref(id);
         if recheck && self.is_waiting(id) {
-            return Ok(AlreadyPresent);
+            return Ok(Placement::AlreadyPresent);
         }
         let reserved = match self.reserve(entry, tokens, recheck)? {
-            Present => return Ok(AlreadyPresent),
-            Got(reserved) => reserved,
-            NoRoom => {
+            Reserve::Present => return Ok(Placement::AlreadyPresent),
+            Reserve::Got(reserved) => reserved,
+            Reserve::NoRoom => {
                 self.create_segment()?;
                 match self.reserve(entry, tokens, recheck)? {
-                    Got(reserved) => reserved,
-                    Present => return Ok(AlreadyPresent),
-                    NoRoom => {
-                        return Err(SlotWrite(NoFreeSlot));
+                    Reserve::Got(reserved) => reserved,
+                    Reserve::Present => return Ok(Placement::AlreadyPresent),
+                    Reserve::NoRoom => {
+                        return Err(GpuManagerError::SlotWrite(WriteError::NoFreeSlot));
                     }
                 }
             }
@@ -69,13 +68,13 @@ impl InnerState {
         }
         let slot = reserved.reservation.slot;
         let segment = match reserved.target {
-            Published(segment) => {
+            TargetPlacement::Published(segment) => {
                 self.services
                     .updates()
                     .push_bind(entry, SlotRef { segment, slot }, stamp);
                 Some(segment)
             }
-            TargetPlacementUnpublished(region) => {
+            TargetPlacement::Unpublished(region) => {
                 let mut state = lock(&self.state);
                 if let Some(open) = state
                     .unpublished
@@ -93,7 +92,7 @@ impl InnerState {
             }
         };
         Ok(
-            PlacementPlaced(Placed {
+            Placement::Placed(Placed {
                 bytes: self.slot_bytes,
                 segment,
             }),

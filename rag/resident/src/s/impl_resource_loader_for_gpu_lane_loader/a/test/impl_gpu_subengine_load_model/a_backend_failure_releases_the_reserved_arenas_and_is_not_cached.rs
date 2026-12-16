@@ -14,7 +14,7 @@ use std::sync::atomic::Ordering;
 fn a_backend_failure_releases_the_reserved_arenas_and_is_not_cached() {
     let backend = MockBackendFixture::single();
     let vram = managerVram(&backend);
-    *lock(&backend.fail_reserve) = Some(Staging);
+    *lock(&backend.fail_reserve) = Some(ArenaKind::Staging);
     let err = vram.ensure_arenas().unwrap_err();
     assert!(matches!(err, GpuError::Backend(_)), "{err:?}");
     assert_eq!(backend.live.load(Ordering::SeqCst), 0);

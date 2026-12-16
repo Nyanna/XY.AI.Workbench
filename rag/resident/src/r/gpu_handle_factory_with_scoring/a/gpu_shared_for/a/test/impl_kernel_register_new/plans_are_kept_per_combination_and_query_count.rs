@@ -17,7 +17,7 @@ fn plans_are_kept_per_combination_and_query_count() {
     let fx = fixtureGpuMeasurer();
     fx.gpu.time_probe(&comboGpu("2")).unwrap();
     fx.gpu.time_probe(&comboGpu("3")).unwrap();
-    let other = comboGpu("2").with(tile_size(), "64").unwrap();
+    let other = comboGpu("2").with(crate::c::tile_size::tile_size(), "64").unwrap();
     fx.gpu.time_probe(&other).unwrap();
     assert_eq!(fx.plans().len(), 3);
     assert_eq!(fx.launches(), WARMUP_LAUNCHES + 3 * 11);

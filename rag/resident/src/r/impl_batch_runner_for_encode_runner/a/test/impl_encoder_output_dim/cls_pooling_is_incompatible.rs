@@ -9,7 +9,7 @@ use crate::r::impl_batch_runner_for_encode_runner::a::impl_encoder_output_dim::t
 #[test]
 fn cls_pooling_is_incompatible() {
     let mut fx = plainEncoder();
-    fx.desc.pooling = Cls;
+    fx.desc.pooling = Pooling::Cls;
     let reason = incompatible_reason(expect_errEncoder(&fx));
     assert!(reason.contains("Cls"), "{reason}");
 }

@@ -15,12 +15,12 @@ pub(crate) fn query_count_from_value(value: Option<&str>, max_queries: usize) ->
         return Ok(DEFAULT_QUERIES.min(max_queries));
     };
     if text.is_empty() || !text.bytes().all(|b| b.is_ascii_digit()) {
-        return Err(NotNumeric { value: text.to_string() });
+        return Err(BatchErrorBench::NotNumeric { value: text.to_string() });
     }
-    let too_large = || TooLarge { value: text.to_string(), max: max_queries };
+    let too_large = || BatchErrorBench::TooLarge { value: text.to_string(), max: max_queries };
     let parsed: u64 = text.parse().map_err(|_| too_large())?;
     if parsed == 0 {
-        return Err(Zero);
+        return Err(BatchErrorBench::Zero);
     }
     match usize::try_from(parsed) {
         Ok(n) if n <= max_queries => Ok(n),

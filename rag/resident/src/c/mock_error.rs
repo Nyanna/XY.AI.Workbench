@@ -4,7 +4,7 @@ use std::string::String;
 
 pub(crate) fn mock_error(cause: String) -> EventError {
     EventError {
-        device: CpuHandle,
+        device: DeviceHandle::Cpu,
         cause,
     }
 }

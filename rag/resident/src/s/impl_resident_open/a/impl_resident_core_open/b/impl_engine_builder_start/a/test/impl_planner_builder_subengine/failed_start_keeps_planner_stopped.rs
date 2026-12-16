@@ -34,7 +34,7 @@ fn failed_start_keeps_planner_stopped() {
     let log = new_logPlanner();
     let [cpu, gpu, shared] = trioPlanner(&log);
     let broken = Arc::new(
-        MockEngine::new("broken", Gpu, &[], &log).failing_start("no device"),
+        MockEngine::new("broken", QueueKind::Gpu, &[], &log).failing_start("no device"),
     );
     let values = ChainBuilder::new(None);
     let planner = builder(&[cpu.clone(), broken, gpu.clone(), shared], &values).build();

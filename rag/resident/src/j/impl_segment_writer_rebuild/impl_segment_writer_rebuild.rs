@@ -28,14 +28,14 @@ impl SegmentWriter {
         let mut st = self.lock();
         Self::sweep_expired(&mut st, true);
         if !st.pending.is_empty() {
-            return Err(Busy);
+            return Err(WriteError::Busy);
         }
         let plan = self.plan_locked(&st);
         let fits = new_view.class() == self.view.class()
             && new_view.dim() == self.view.dim() && new_view.dtype() == self.view.dtype()
             && new_view.slot_count() as usize >= plan.moves.len();
         if !fits {
-            return Err(RebuildTarget);
+            return Err(WriteError::RebuildTarget);
         }
         let writer = SegmentWriter::new(new_view, new_device_base)?;
         let mut reservations = Vec::with_capacity(plan.moves.len());

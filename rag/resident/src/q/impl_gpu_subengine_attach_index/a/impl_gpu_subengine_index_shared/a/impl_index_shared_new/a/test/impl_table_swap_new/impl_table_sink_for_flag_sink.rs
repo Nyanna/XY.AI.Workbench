@@ -6,7 +6,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 impl TableSink for FlagSink {
     fn write_visible(
@@ -14,6 +14,6 @@ impl TableSink for FlagSink {
         _region: &RegionHandle,
         _bytes: &[u8],
     ) -> Result<(), String> {
-        if self.fail.load(SeqCst) { Err("boom".to_string()) } else { Ok(()) }
+        if self.fail.load(Ordering::SeqCst) { Err("boom".to_string()) } else { Ok(()) }
     }
 }

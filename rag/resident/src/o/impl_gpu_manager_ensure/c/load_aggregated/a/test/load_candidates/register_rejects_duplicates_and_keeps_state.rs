@@ -23,7 +23,7 @@ fn register_rejects_duplicates_and_keeps_state() {
     );
     let index = tree_index();
     let out = registry
-        .resolve(&Range { start: 1, end: 3 }, &ctx(&index, None))
+        .resolve(&Scope::Range { start: 1, end: 3 }, &ctx(&index, None))
         .unwrap();
     assert_eq!(ids(& out), vec![1, 2]);
 }

@@ -1,8 +1,3 @@
-use JobEngine::Handle;
-use JobEngine::Plain;
-use crate::b::engine_error::EngineError::Planner as EngineErrorPlanner;
-use crate::b::engine_error::EngineError::Subengine as EngineErrorSubengine;
-use crate::p::subengine_spec::SubengineSpec::HandleFactory as SubengineSpecHandleFactory;
 use crate::a::abort_step::AbortStep;
 use crate::b::batch_info::BatchInfo;
 use crate::g::chain_input::ChainInput;
@@ -39,6 +34,7 @@ use crate::f::subengine::Subengine;
 use crate::o::subengine_factory::SubengineFactory;
 use crate::j::subengine_handle::SubengineHandle;
 use crate::b::subengine_notifier::SubengineNotifier;
+use crate::p::subengine_spec::SubengineSpec;
 use crate::a::wake_wake::WakeWake;
 use crate::i::worker_loop::WorkerLoop;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::build_worker_loop::build_worker_loop;
@@ -76,28 +72,28 @@ where
     /// The explicit start call: validates, wires, initializes. Consumes the builder.
     pub(crate) fn start(self) -> Result<Engine<D, T, E, V, R, OE>, EngineError> {
         if self.models.is_empty() {
-            return Err(Config {
+            return Err(EngineError::Config {
                 field: "model",
             });
         }
         let resolver = self
             .resolver
-            .ok_or(Config {
+            .ok_or(EngineError::Config {
                 field: "task_resolver",
             })?;
         let values = self
             .values
-            .ok_or(Config {
+            .ok_or(EngineError::Config {
                 field: "value_builder",
             })?;
         let plan_error = self
             .plan_error
-            .ok_or(Config {
+            .ok_or(EngineError::Config {
                 field: "plan_error",
             })?;
         for (i, (id, _)) in self.indexes.iter().enumerate() {
             if self.indexes[..i].iter().any(|(other, _)| other == id) {
-                return Err(DuplicateIndex(id.as_str().to_string()));
+                return Err(EngineError::DuplicateIndex(id.as_str().to_string()));
             }
         }
         let registry = self
@@ -108,9 +104,9 @@ where
             .unwrap_or_else(|| self.models[0].model_id.clone());
         let mut builder = PlannerBuilder::new(registry, resolver, values);
         for model in self.models {
-            builder = builder.model(model).map_err(EngineErrorPlanner)?;
+            builder = builder.model(model).map_err(EngineError::Planner)?;
         }
-        builder = builder.default_model(&default_model).map_err(EngineErrorPlanner)?;
+        builder = builder.default_model(&default_model).map_err(EngineError::Planner)?;
         for (id, _) in &self.indexes {
             builder = builder.index(id.clone());
         }
@@ -127,32 +123,32 @@ where
         for spec in self.subengines {
             let index = subengines.len();
             match spec {
-                Ready(s) => {
+                SubengineSpec::Ready(s) => {
                     subengines.push(s);
                     handles.push(None);
                 }
-                ReadyHandle(h) => {
+                SubengineSpec::ReadyHandle(h) => {
                     subengines.push(Arc::clone(h.subengine()));
                     handles.push(Some(h));
                 }
-                Factory(name, f) => {
+                SubengineSpec::Factory(name, f) => {
                     let wrapper = DeferredSubengine::new(name.clone());
                     deferred.push(Arc::clone(&wrapper));
                     subengines.push(Arc::clone(&wrapper) as Arc<dyn Subengine>);
                     handles.push(None);
-                    jobs.push((index, name, wrapper, Plain(f)));
+                    jobs.push((index, name, wrapper, JobEngine::Plain(f)));
                 }
-                SubengineSpecHandleFactory(name, f) => {
+                SubengineSpec::HandleFactory(name, f) => {
                     let wrapper = DeferredSubengine::new(name.clone());
                     deferred.push(Arc::clone(&wrapper));
                     subengines.push(Arc::clone(&wrapper) as Arc<dyn Subengine>);
                     handles.push(None);
-                    jobs.push((index, name, wrapper, Handle(f)));
+                    jobs.push((index, name, wrapper, JobEngine::Handle(f)));
                 }
             }
         }
         for s in &subengines {
-            builder = builder.subengine(Arc::clone(s)).map_err(EngineErrorPlanner)?;
+            builder = builder.subengine(Arc::clone(s)).map_err(EngineError::Planner)?;
         }
         let planner = Arc::new(builder.build());
         let processor: Arc<Proc<D, T, E, V, R, OE>> = Processor::new(
@@ -171,7 +167,7 @@ where
         let topology = Arc::new(NotificationTopology::new(names.len() + 1, wake));
         let completion_notifier = topology
             .notifier(names.len())
-            .ok_or_else(|| Pool(
+            .ok_or_else(|| EngineError::Pool(
                 "notification topology too small".to_string(),
             ))?;
         let completion = Arc::new(GpuCompletion::new(completion_notifier));
@@ -188,12 +184,12 @@ where
         };
         for (index, name, wrapper, job) in jobs {
             let created = match job {
-                Plain(f) => f(&wiring).map(|s| (s, None)),
-                Handle(f) => {
+                JobEngine::Plain(f) => f(&wiring).map(|s| (s, None)),
+                JobEngine::Handle(f) => {
                     f(&wiring).map(|h| (Arc::clone(h.subengine()), Some(h)))
                 }
             };
-            let fail = |reason: String| EngineErrorSubengine {
+            let fail = |reason: String| EngineError::Subengine {
                 name: name.clone(),
                 reason,
             };
@@ -211,7 +207,7 @@ where
             wrapper.bind(instance);
             handles[index] = handle;
         }
-        planner.start().map_err(EngineErrorPlanner)?;
+        planner.start().map_err(EngineError::Planner)?;
         let cfg = self
             .workers
             .unwrap_or(PoolConfig {
@@ -222,7 +218,7 @@ where
         let routes: Arc<Vec<SubengineHandle>> = Arc::new(
             handles.into_iter().flatten().collect(),
         );
-        let has_gpu = routes.iter().any(|handle| handle.device() == GpuKind);
+        let has_gpu = routes.iter().any(|handle| handle.device() == DeviceKind::Gpu);
         let notifier = processor
             .start_workers(
                 cfg,
@@ -242,7 +238,7 @@ where
                     )
                 },
             )
-            .map_err(|e| Pool(e.to_string()))?;
+            .map_err(|e| EngineError::Pool(e.to_string()))?;
         let _ = wake_target.set(notifier.clone());
         Ok(Engine {
             processor,

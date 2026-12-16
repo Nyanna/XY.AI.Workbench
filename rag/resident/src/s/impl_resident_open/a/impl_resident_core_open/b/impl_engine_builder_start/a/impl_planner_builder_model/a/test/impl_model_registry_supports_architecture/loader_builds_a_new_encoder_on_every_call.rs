@@ -18,10 +18,10 @@ fn loader_builds_a_new_encoder_on_every_call() {
     let fx = fixtureModel();
     let (registry, calls) = registry_with_custom(&fx, None);
     let resource = Arc::new(registry)
-        .encoder_resource(Arc::new(custom_descriptor(&fx)), CpuKind);
+        .encoder_resource(Arc::new(custom_descriptor(&fx)), DeviceClass::Cpu);
     let first = resource.loader.load().ok().unwrap();
     let second = resource.loader.load().ok().unwrap();
     assert!(! std::ptr::eq(first.encoder(), second.encoder()));
-    assert_eq!(first.device_class(), DeviceClass::CpuKind);
+    assert_eq!(first.device_class(), DeviceClass::Cpu);
     assert_eq!(calls.load(Ordering::SeqCst), 2);
 }

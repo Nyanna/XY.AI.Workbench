@@ -21,14 +21,14 @@ use std::time::Duration;
 
 #[test]
 fn report_tracks_capacity_and_throughput() {
-    let mut runner = TestRunner::new(Finished);
+    let mut runner = TestRunner::new(Launch::Finished);
     runner.sleep = vec![(LaneKind::Query, Duration::from_millis(5))];
-    let fx = buildLane(Tasks(1), vec![cpu_laneLane(LaneKind::Query)], runner, false);
+    let fx = buildLane(BatchLimit::Tasks(1), vec![cpu_laneLane(LaneKind::Query)], runner, false);
     let before = fx.res.report();
     assert_eq!(before.throughput, 0.0);
     assert_eq!(before.capacity, 1);
     assert_eq!(before.kind, ResourceKind::Encoder);
-    assert_eq!(before.device, DeviceHandle::CpuHandle);
+    assert_eq!(before.device, DeviceHandle::Cpu);
     entryLane(&fx.own, 1, Some("a"), &[4]);
     fx.exec_own();
     let after = fx.res.report();

@@ -32,7 +32,7 @@ impl SubengineCore {
             self.drain_pending();
             return Ok(());
         }
-        let gpu = self.cfg.device.kind() == GpuKind;
+        let gpu = self.cfg.device.kind() == DeviceKind::Gpu;
         let mut lanes: Vec<(LaneKind, SharedLane)> = Vec::with_capacity(
             self.cfg.lanes.len(),
         );
@@ -40,12 +40,12 @@ impl SubengineCore {
             let lane = self
                 .lane_factory
                 .create(cfg)
-                .map_err(|reason| LaneCreation {
+                .map_err(|reason| SubengineError::LaneCreation {
                     kind: cfg.kind,
                     reason,
                 })?;
             if lane.kind() != cfg.kind || lane.device() != cfg.device {
-                return Err(LaneCreation {
+                return Err(SubengineError::LaneCreation {
                     kind: cfg.kind,
                     reason: format!(
                         "factory returned lane {:?} on {} instead", lane.kind(), lane
@@ -54,7 +54,7 @@ impl SubengineCore {
                 });
             }
             if gpu && lane.stream().is_none() {
-                return Err(LaneWithoutStream {
+                return Err(SubengineError::LaneWithoutStream {
                     kind: cfg.kind,
                 });
             }
@@ -65,13 +65,13 @@ impl SubengineCore {
             st.lanes = lanes;
             st.active = true;
             for (model, _) in &st.encoders {
-                self.register(&st, Encoder, Some(model), None);
+                self.register(&st, ResourceKind::Encoder, Some(model), None);
             }
             if st.scorer {
-                self.register(&st, Scorer, None, None);
+                self.register(&st, ResourceKind::Scorer, None, None);
             }
             for seg in &st.segments {
-                self.register(&st, Index, None, Some(&seg.index));
+                self.register(&st, ResourceKind::Index, None, Some(&seg.index));
             }
         }
         self.drain_pending();

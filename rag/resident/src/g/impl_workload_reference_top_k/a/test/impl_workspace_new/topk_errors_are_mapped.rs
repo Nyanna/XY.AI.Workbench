@@ -35,7 +35,7 @@ fn topk_errors_are_mapped() {
         SEGWork,
         Workspace::new(0, 4),
         Duration::from_secs(60),
-        Query,
+        TaskClass::Query,
         &g,
         &mut rs,
     );
@@ -50,7 +50,7 @@ fn topk_errors_are_mapped() {
         SEGWork,
         Workspace::new(0, 9),
         Duration::from_secs(60),
-        Query,
+        TaskClass::Query,
         &g,
         &mut rs,
     );

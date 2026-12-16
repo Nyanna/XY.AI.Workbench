@@ -19,11 +19,11 @@ fn skipped_entry_does_not_block_later_entries() {
     let f = buildSubengine(100, false, false, allow_flag());
     let now = Instant::now();
     warm(&f, now);
-    let mut blocked = metaSubengine(Encoder);
+    let mut blocked = metaSubengine(ResourceKind::Encoder);
     blocked.allowed = false;
     let skipped = f.own.push(blocked, 1);
-    f.own.push(metaSubengine(Encoder), 2);
-    f.own.push(metaSubengine(Scorer), 3);
+    f.own.push(metaSubengine(ResourceKind::Encoder), 2);
+    f.own.push(metaSubengine(ResourceKind::Scorer), 3);
     assert_eq!(f.engine.run_iteration(now).claimed, 1);
     assert_eq!(f.engine.run_iteration(now).claimed, 1);
     assert_eq!(f.engine.run_iteration(now).claimed, 0);

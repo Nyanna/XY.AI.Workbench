@@ -30,7 +30,7 @@ impl IndexOperations {
         let outcome = self.gpu.make_room(requested)?;
         if let Some(abort) = outcome.aborted {
             return Err(
-                Transfer(
+                IndexOpError::Transfer(
                     format!(
                         "eviction aborted at segment {}: {:?}", abort.key.0, abort.cause
                     ),

@@ -21,7 +21,7 @@ use std::result::Result::Ok;
 #[test]
 fn empty_batches_are_accepted() {
     let (_d, model) = load_model();
-    let enc = Encoder::new(model, None, Mean, Normalization::L2, DTypeD::F32)
+    let enc = Encoder::new(model, None, Pooling::Mean, Normalization::L2, DTypeD::F32)
         .unwrap();
     for (rows, seq) in [(0usize, 3usize), (2, 0), (0, 0)] {
         let input = batchEncoder(&[], &[], rows, seq);

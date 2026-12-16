@@ -13,8 +13,8 @@ where
     E: Send + 'static, {
     pub(crate) fn notifier(&self, ch: Channel) -> &NotifierQueue {
         match ch {
-            Available => &self.channels.available,
-            Completed => &self.channels.completed,
+            Channel::Available => &self.channels.available,
+            Channel::Completed => &self.channels.completed,
         }
     }
 }

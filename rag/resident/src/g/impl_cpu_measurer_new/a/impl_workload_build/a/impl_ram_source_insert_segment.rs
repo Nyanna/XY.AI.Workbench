@@ -18,7 +18,7 @@ impl RamSource {
         let dim = self.dim as usize;
         for v in slots.iter().flatten() {
             if v.len() % dim != 0 {
-                return Err(NotMultipleOfDim {
+                return Err(ShapeError::NotMultipleOfDim {
                     len: v.len(),
                     dim: self.dim,
                 });

@@ -16,7 +16,7 @@ use std::time::Duration;
 fn time_errors_map_like_deviation_errors() {
     let script = ScriptCalibration::new(
         no_deviation(),
-        Err(Capability("no gpu".into())),
+        Err(MeasureError::Capability("no gpu".into())),
     );
     let error = backendCalibrationAdapter(&script)
         .time(&Combination::new(), &[], Duration::ZERO, Duration::ZERO)

@@ -20,7 +20,7 @@ use std::sync::atomic::Ordering;
 
 #[test]
 fn cpu_run_panic_abandons_claims_and_returns_the_lane() {
-    let mut runner = TestRunner::new(Finished);
+    let mut runner = TestRunner::new(Launch::Finished);
     runner.panic_run = true;
     let fx = build_cpu(Arc::new(runner), Arc::new(AtomicUsize::new(0)));
     let ticket = entryLane(&fx.own, 1, None, &[]);

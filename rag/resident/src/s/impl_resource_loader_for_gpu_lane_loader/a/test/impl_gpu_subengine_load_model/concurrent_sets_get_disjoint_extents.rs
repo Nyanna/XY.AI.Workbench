@@ -1,4 +1,3 @@
-use std::thread::scope;
 use crate::f::gpu_error::GpuError;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::mock_backend_fixture::MockBackendFixture;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::test_dir_vram::TestDirVram;
@@ -14,6 +13,7 @@ use std::iter::Iterator;
 use std::mem::drop;
 use std::ops::Index;
 use std::sync::Arc;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -22,7 +22,7 @@ fn concurrent_sets_get_disjoint_extents() {
     let file = small_file(&dir);
     let backend = MockBackendFixture::single();
     let vram = managerVram(&backend);
-    let sets: Vec<Arc<WeightSet>> = scope(|scope| {
+    let sets: Vec<Arc<WeightSet>> = thread::scope(|scope| {
         let handles: Vec<_> = (0..8)
             .map(|_| scope.spawn(|| vram.stage_weights(&file, &|n| n != "c").unwrap()))
             .collect();

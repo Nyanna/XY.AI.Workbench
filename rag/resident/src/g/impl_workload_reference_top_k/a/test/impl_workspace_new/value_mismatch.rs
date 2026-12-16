@@ -16,7 +16,7 @@ fn value_mismatch() {
     assert_eq!(d[0].segment, SEGReference);
     assert_eq!(d[0].query, 3);
     match d[0].kind {
-        ValueMismatch { rank, candidate, reference, diff } => {
+        DeviationKind::ValueMismatch { rank, candidate, reference, diff } => {
             assert_eq!(rank, 0);
             assert_eq!(candidate, 1.0);
             assert_eq!(reference, 0.9);

@@ -12,11 +12,11 @@ use std::option::Option::Some;
 #[test]
 fn select_prefers_first_underserved_candidate() {
     let control = ExpansionControl::new();
-    let (t, s) = (Tokenizer, Scorer);
+    let (t, s) = (ResourceKind::Tokenizer, ResourceKind::Scorer);
     control.report_iteration(s, &idleBackpressure(vec![notice(s, "a")]));
     control.report_iteration(t, &idleBackpressure(vec![notice(t, "b")]));
     let candidates = [
-        candBackpressure(0, Some(Encoder)),
+        candBackpressure(0, Some(ResourceKind::Encoder)),
         candBackpressure(1, None),
         candBackpressure(2, Some(s)),
         candBackpressure(3, Some(t)),

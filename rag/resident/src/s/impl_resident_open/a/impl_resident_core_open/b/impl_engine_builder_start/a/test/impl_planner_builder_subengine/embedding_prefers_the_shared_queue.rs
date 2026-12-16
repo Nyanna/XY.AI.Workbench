@@ -33,6 +33,7 @@ fn embedding_prefers_the_shared_queue() {
     let op = one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", Some("idx")))));
     assert_eq!(op.kind, QueueKind::Cpu);
     assert_eq!(op.meta.kind(), OperationKind::Tokenization);
+    use QueueKind::*;
     assert_eq!(queues(& op), [Cpu, Shared, Shared, Shared, Shared]);
     assert_eq!(flags(& op), [true; 5]);
 }

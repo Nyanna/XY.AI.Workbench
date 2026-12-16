@@ -4,19 +4,18 @@ use std::boxed::Box;
 use std::convert::From;
 use std::sync::Arc;
 use std::task::Context;
-use std::task::Poll::Ready;
+use std::task::Poll;
 use std::task::Waker;
-use std::thread::current;
-use std::thread::park;
+use std::thread;
 
 pub(crate) fn block_on<F: Future>(fut: F) -> F::Output {
     let mut fut = Box::pin(fut);
-    let waker = Waker::from(Arc::new(ThreadWaker(current())));
+    let waker = Waker::from(Arc::new(ThreadWaker(thread::current())));
     let mut cx = Context::from_waker(&waker);
     loop {
-        if let Ready(v) = fut.as_mut().poll(&mut cx) {
+        if let Poll::Ready(v) = fut.as_mut().poll(&mut cx) {
             return v;
         }
-        park();
+        thread::park();
     }
 }

@@ -12,9 +12,9 @@ impl<E: BatchExecutor> BatchInterface<E> {
     /// Normal mode: the batch event. Persistent mode: `InvalidSpec`.
     pub(crate) fn event(&self, id: BatchId) -> Result<Event, BatchErrorKernel> {
         let map = self.lock();
-        let state = map.get(&id).ok_or(UnknownBatch(id))?;
+        let state = map.get(&id).ok_or(BatchErrorKernel::UnknownBatch(id))?;
         state.event.clone().ok_or_else(|| {
-            InvalidSpec("persistent batches have no event".to_string())
+            BatchErrorKernel::InvalidSpec("persistent batches have no event".to_string())
         })
     }
 }

@@ -34,15 +34,15 @@ fn expansion_without_matching_task_falls_back_to_the_oldest() {
     let newer = processor.submit(embedding_specEngine(), paramsEngine(1), None);
     let notice = IdleNotice {
         key: "k".to_string(),
-        kind: Scorer,
+        kind: ResourceKind::Scorer,
         requirements: ResourceRequirements::new(
-            Scorer,
-            Any,
+            ResourceKind::Scorer,
+            ExecutionEnvironment::Any,
         ),
     };
     control
         .report_iteration(
-            Tokenizer,
+            ResourceKind::Tokenizer,
             &IterationOutcome {
                 idle: vec![notice],
                 ..Default::default()

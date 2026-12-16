@@ -11,7 +11,7 @@ use std::result::Result::Ok;
 
 pub(crate) fn fixtureKernel() -> FixtureKernel {
     fixture_withKernel(
-        GpuHandle(0),
+        DeviceHandle::Gpu(0),
         Some(ComputeCapability::new(7, 5)),
         Box::new(ok_image),
         Box::new(|_, _| Ok(())),

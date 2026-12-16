@@ -1,18 +1,16 @@
 use std::convert::From;
 use std::option::Option::Some;
 use std::option::Option;
-use std::path::PathBuf;
-use std::process::Command;
 
-pub(crate) fn find_nvccWrite() -> Option<PathBuf> {
-    let fixed = PathBuf::from("/usr/local/cuda-13.3/bin/nvcc");
+pub(crate) fn find_nvccWrite() -> Option<std::path::PathBuf> {
+    let fixed = std::path::PathBuf::from("/usr/local/cuda-13.3/bin/nvcc");
     if fixed.exists() {
         return Some(fixed);
     }
-    Command::new("nvcc")
+    std::process::Command::new("nvcc")
         .arg("--version")
         .output()
         .ok()
         .filter(|o| o.status.success())
-        .map(|_| PathBuf::from("nvcc"))
+        .map(|_| std::path::PathBuf::from("nvcc"))
 }

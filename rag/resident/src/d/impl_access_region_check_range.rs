@@ -13,7 +13,7 @@ impl AccessRegion {
         match offset.checked_add(len) {
             Some(end) if end <= region_len => Ok(len != 0),
             _ => {
-                Err(OutOfBounds {
+                Err(AccessError::OutOfBounds {
                     offset,
                     len,
                     region_len,

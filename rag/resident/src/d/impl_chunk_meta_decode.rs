@@ -13,7 +13,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::str::from_utf8;
 
 impl ChunkMeta {
     /// Inverse of `encode`. Truncation inside the extension is reported relative to the
@@ -25,20 +24,20 @@ impl ChunkMeta {
         let ext = fields.extension.as_slice();
         let have = ext.len();
         let Some(&version) = ext.first() else {
-            return Err(Truncated {
+            return Err(MetaError::Truncated {
                 needed: HEAD as u64,
                 have,
             });
         };
         if version != CHUNK_META_VERSION && version != CHUNK_META_VERSION_NANOS {
-            return Err(Version {
+            return Err(MetaError::Version {
                 expected: CHUNK_META_VERSION,
                 found: version,
             });
         }
         let field = move |at: usize, len: usize| {
             ext.get(at..at + len)
-                .ok_or(Truncated {
+                .ok_or(MetaError::Truncated {
                     needed: (at + len) as u64,
                     have,
                 })
@@ -51,7 +50,7 @@ impl ChunkMeta {
         };
         let declared = u64::from_le_bytes(bytes8_at(1)?);
         let Some(root_len) = usize::try_from(declared).ok().filter(|&n| n <= have) else {
-            return Err(Truncated {
+            return Err(MetaError::Truncated {
                 needed: declared.saturating_add((HEAD + TAIL) as u64),
                 have,
             });
@@ -59,18 +58,18 @@ impl ChunkMeta {
         let has_nanos = version == CHUNK_META_VERSION_NANOS;
         let total = HEAD + root_len + TAIL + if has_nanos { 4 } else { 0 };
         if have < total {
-            return Err(Truncated {
+            return Err(MetaError::Truncated {
                 needed: total as u64,
                 have,
             });
         }
         if have > total {
-            return Err(Trailing {
+            return Err(MetaError::Trailing {
                 extra: have - total,
             });
         }
-        let root = from_utf8(&ext[HEAD..HEAD + root_len])
-            .map_err(|_| Utf8)?
+        let root = std::str::from_utf8(&ext[HEAD..HEAD + root_len])
+            .map_err(|_| MetaError::Utf8)?
             .to_owned();
         let at = HEAD + root_len;
         Ok(ChunkMeta {

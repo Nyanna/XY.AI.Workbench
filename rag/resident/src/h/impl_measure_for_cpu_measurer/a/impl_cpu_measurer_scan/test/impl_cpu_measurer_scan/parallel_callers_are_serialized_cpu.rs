@@ -8,7 +8,6 @@ use crate::h::impl_measure_for_cpu_measurer::a::impl_cpu_measurer_scan::impl_cpu
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]
@@ -17,7 +16,7 @@ fn parallel_callers_are_serializedCpu() {
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let m = Arc::clone(&m);
-            spawn(move || m.deviation(&comboCpu("2")).unwrap())
+            std::thread::spawn(move || m.deviation(&comboCpu("2")).unwrap())
         })
         .collect();
     for h in handles {

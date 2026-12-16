@@ -16,9 +16,9 @@ impl RegionHandle {
         len: u64,
         generation: Generation,
     ) -> Result<RegionHandle, RegionError> {
-        offset.checked_add(len).ok_or(Overflow)?;
+        offset.checked_add(len).ok_or(RegionError::Overflow)?;
         if !arena.contains(offset, len) {
-            return Err(OutOfBounds {
+            return Err(RegionError::OutOfBounds {
                 offset,
                 len,
                 capacity: arena.capacity,

@@ -31,13 +31,13 @@ fn expander_errors_are_wrapped() {
     let log = new_logPlanner();
     let values = ChainBuilder::new(None);
     let planner = startedPlanner(&trioPlanner(&log), &values);
-    let zero = new_taskPlanner(similarity_specPlanner(Vector(Cosine), 0));
+    let zero = new_taskPlanner(similarity_specPlanner(ScorerChoice::Vector(Scoring::Cosine), 0));
     assert_eq!(
         plan_err(planner.expand(& zero)),
         PlanError::Expand(ExpandErrorExpander::Config(ConfigError::ZeroTopK))
     );
     let cross = new_taskPlanner(
-        similarity_specPlanner(CrossEncoder("minilm".to_string()), 3),
+        similarity_specPlanner(ScorerChoice::CrossEncoder("minilm".to_string()), 3),
     );
     assert_eq!(
         plan_err(planner.expand(& cross)),

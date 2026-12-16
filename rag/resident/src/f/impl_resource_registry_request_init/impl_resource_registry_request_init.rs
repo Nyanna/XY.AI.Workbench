@@ -19,11 +19,11 @@ impl<H: Send + Sync + 'static> ResourceRegistry<H> {
     /// Never blocks and never touches tasks. `task_id` is only used for logging.
     pub(crate) fn request_init(&self, key: &str, task_id: u64, now: Instant) -> InitRequest<H> {
         let Some(resource) = self.find(key) else {
-            return Unavailable;
+            return InitRequest::Unavailable;
         };
         let mut inner = resource.inner.lock();
         if !inner.enabled {
-            return Unavailable;
+            return InitRequest::Unavailable;
         }
         match inner.state {
             ResourceState::Ready => {
@@ -31,8 +31,8 @@ impl<H: Send + Sync + 'static> ResourceRegistry<H> {
                     error!(
                         "resource {key}: state Ready without handle (task {task_id})"
                     );
-                    inner.state = Uninitialized;
-                    return Unavailable;
+                    inner.state = ResourceState::Uninitialized;
+                    return InitRequest::Unavailable;
                 };
                 inner.in_use += 1;
                 inner.last_used = Some(now);
@@ -51,13 +51,13 @@ impl<H: Send + Sync + 'static> ResourceRegistry<H> {
                 let epoch = Self::begin_load(&mut inner);
                 drop(inner);
                 debug!("resource {key}: retry after backoff started by task {task_id}");
-                Started(LoadTicket::new(resource, task_id, epoch))
+                InitRequest::Started(LoadTicket::new(resource, task_id, epoch))
             }
-            Uninitialized => {
+            ResourceState::Uninitialized => {
                 let epoch = Self::begin_load(&mut inner);
                 drop(inner);
                 debug!("resource {key}: load started by task {task_id}");
-                Started(LoadTicket::new(resource, task_id, epoch))
+                InitRequest::Started(LoadTicket::new(resource, task_id, epoch))
             }
         }
     }

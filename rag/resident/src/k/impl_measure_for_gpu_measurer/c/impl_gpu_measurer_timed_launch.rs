@@ -15,7 +15,7 @@ impl<const DIM: usize> GpuMeasurer<DIM> {
         n: usize,
         slots: Range<u32>,
     ) -> Result<f64, MeasureError> {
-        let params = self.rig.kernel_params(dtype, n, slots).map_err(Rig)?;
+        let params = self.rig.kernel_params(dtype, n, slots).map_err(MeasureError::Rig)?;
         let mut st = lock(&self.state);
         self.launch(&mut st, dtype, &params, true)
     }

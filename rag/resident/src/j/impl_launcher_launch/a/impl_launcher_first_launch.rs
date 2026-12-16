@@ -1,4 +1,3 @@
-use crate::d::launch_error::LaunchError::WarmUp as LaunchErrorWarmUp;
 use crate::d::launch_error::LaunchError;
 use crate::c::launch_key::LaunchKey;
 use crate::h::launcher::Launcher;
@@ -39,7 +38,7 @@ impl Launcher {
                 ticket.success = true;
                 Ok(true)
             }
-            Err(text) => Err(LaunchErrorWarmUp(text)),
+            Err(text) => Err(LaunchError::WarmUp(text)),
         }
     }
 }

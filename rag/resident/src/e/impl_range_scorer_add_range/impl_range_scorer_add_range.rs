@@ -31,12 +31,12 @@ impl RangeScorer {
             .tops
             .len()
             .checked_mul(width)
-            .ok_or(ScoreLen {
+            .ok_or(TopKError::ScoreLen {
                 expected: usize::MAX,
                 got: scores.len(),
             })?;
         if scores.len() != expected {
-            return Err(ScoreLen {
+            return Err(TopKError::ScoreLen {
                 expected,
                 got: scores.len(),
             });

@@ -10,11 +10,11 @@ use std::result::Result;
 /// `size` must be non-zero, `align` a power of two in `1..=MAX_ALIGN`, and the rounding must not overflow.
 pub(crate) fn rounded_len(size: u64, align: u64) -> Result<u64, BackendErrorMemory> {
     if size == 0 || !align.is_power_of_two() || align > MAX_ALIGNMemory {
-        return Err(AllocationFailed);
+        return Err(BackendErrorMemory::AllocationFailed);
     }
     let padded = size
         .checked_add(ALLOC_GRANULE - 1)
-        .ok_or(AllocationFailed)?;
+        .ok_or(BackendErrorMemory::AllocationFailed)?;
     Ok(padded / ALLOC_GRANULE * ALLOC_GRANULE)
 }
 

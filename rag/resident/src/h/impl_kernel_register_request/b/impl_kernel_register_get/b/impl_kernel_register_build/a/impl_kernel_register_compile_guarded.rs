@@ -13,7 +13,7 @@ impl KernelRegister {
     pub(crate) fn compile_guarded(&self, req: &CompileRequest) -> Result<CodeImage, CompilerError> {
         catch_unwind(AssertUnwindSafe(|| self.compiler.compile(req)))
             .unwrap_or_else(|p| {
-                Err(Failed {
+                Err(CompilerError::Failed {
                     log: format!(
                         "compiler panicked: {}", panic_payload_text(&* p)
                         .unwrap_or("panic with non-text payload")

@@ -9,7 +9,7 @@ use std::result::Result::Err;
 #[test]
 fn invalid_cubin_is_a_plain_load_failure() {
     let image = CodeImage {
-        kind: Cubin,
+        kind: CodeKind::Cubin,
         bytes: b"not a cubin".to_vec(),
     };
     assert!(matches!(loader().load(& image, "probe"), Err(LoadFailure::Other(_))));

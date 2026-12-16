@@ -22,6 +22,6 @@ impl IndexArenaSource for MemSource {
 
     fn range_bytes(&self, range: &IndexByteRange) -> Result<ArenaBytes<'_>, IndexError> {
         let start = range.offset as usize;
-        Ok(Ordinary(&self.blob[start..start + range.len as usize]))
+        Ok(ArenaBytes::Ordinary(&self.blob[start..start + range.len as usize]))
     }
 }

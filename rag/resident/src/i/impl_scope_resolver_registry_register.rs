@@ -13,7 +13,7 @@ impl ScopeResolverRegistry {
         if matches!(kind, ScopeKind::All | ScopeKind::Set)
             || self.resolvers.contains_key(&kind)
         {
-            return Err(DuplicateResolver {
+            return Err(ResolveError::DuplicateResolver {
                 kind,
             });
         }

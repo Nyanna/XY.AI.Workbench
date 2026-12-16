@@ -4,8 +4,7 @@ use crate::g::staging_ring::StagingRing;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread::sleep;
-use std::thread::spawn;
+use std::thread;
 use std::time::Duration;
 use std::vec::Vec;
 
@@ -15,9 +14,9 @@ fn acquire_wait_serves_more_threads_than_slots() {
     let handles: Vec<_> = (0..16)
         .map(|_| {
             let r = r.clone();
-            spawn(move || {
+            thread::spawn(move || {
                 let s = r.acquire_wait().unwrap();
-                sleep(Duration::from_millis(5));
+                thread::sleep(Duration::from_millis(5));
                 r.release(s).unwrap();
             })
         })

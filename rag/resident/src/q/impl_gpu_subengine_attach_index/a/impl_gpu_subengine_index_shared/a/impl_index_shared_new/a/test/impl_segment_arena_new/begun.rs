@@ -10,6 +10,6 @@ use std::sync::Arc;
 
 pub(crate) fn begun(script: &Arc<ScriptEmbedding>) -> (BatchInterface<Arc<ScriptEmbedding>>, BatchId) {
     let batch = BatchInterface::new(Arc::clone(script));
-    let id = batch.begin(specEmbedding(), Normal).unwrap();
+    let id = batch.begin(specEmbedding(), BatchMode::Normal).unwrap();
     (batch, id)
 }

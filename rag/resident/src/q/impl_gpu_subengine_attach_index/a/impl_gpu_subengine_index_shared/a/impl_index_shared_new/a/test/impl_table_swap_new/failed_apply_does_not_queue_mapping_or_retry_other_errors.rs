@@ -8,12 +8,12 @@ use std::boxed::Box;
 use std::ops::Deref;
 use std::ops::DerefMut;
 use std::sync::Mutex;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 #[test]
 fn failed_apply_does_not_queue_mapping_or_retry_other_errors() {
     let (p, swap, sink) = publisher();
-    sink.fail.store(true, SeqCst);
+    sink.fail.store(true, Ordering::SeqCst);
     let calls = Mutex::new(0usize);
     let err = p
         .apply_with_mapping(

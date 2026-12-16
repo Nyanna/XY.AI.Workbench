@@ -8,14 +8,12 @@ use crate::b::mutation_error::MutationError;
 use crate::b::ptr_cell::PtrCell;
 use crate::f::impl_gap_guard_write_in_place::tests::doorbell_with_gap::doorbell_with_gap;
 use std::clone::Clone;
-use std::hint::spin_loop;
 use std::iter::Iterator;
 use std::mem::drop;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering::Relaxed;
 use std::sync::atomic::Ordering;
-use std::thread::spawn;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -23,10 +21,10 @@ fn release_acquire_publishes_structure() {
     let data: Arc<Vec<AtomicU64>> = Arc::new(
         (0..16).map(|_| AtomicU64::new(0)).collect(),
     );
-    let cell = PtrCell::new_local(Segment, 8);
+    let cell = PtrCell::new_local(LevelLevel::Segment, 8);
     let reader_cell = cell.share();
     let reader_data = Arc::clone(&data);
-    let reader = spawn(move || {
+    let reader = thread::spawn(move || {
         loop {
             if reader_cell.load() == 0x4000 {
                 for slot in reader_data.iter() {
@@ -34,15 +32,15 @@ fn release_acquire_publishes_structure() {
                 }
                 break;
             }
-            spin_loop();
+            std::hint::spin_loop();
         }
     });
     for slot in data.iter() {
-        slot.store(0xABCD, Relaxed);
+        slot.store(0xABCD, Ordering::Relaxed);
     }
     let mut db = doorbell_with_gap(1, 0);
     let gap = db.poll().unwrap().unwrap();
-    let guard = GapGuard::enter(&gap, Batch);
+    let guard = GapGuard::enter(&gap, KernelMode::Batch);
     guard.swap_ptr(&cell, 0x4000).unwrap();
     reader.join().unwrap();
     drop(guard);

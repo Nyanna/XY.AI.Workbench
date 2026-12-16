@@ -11,7 +11,7 @@ use std::result::Result::Ok;
 #[test]
 fn zero_capacity_arena_is_empty() {
     let mut c = capsCpu();
-    c.set(Workspace, 0);
+    c.set(ArenaKind::Workspace, 0);
     let b = CpuBackend::new(c, 1).unwrap();
     assert!(
         matches!(b.allocate(ArenaKind::Workspace, 1, 1), Err(BackendErrorMemory::OutOfMemory {

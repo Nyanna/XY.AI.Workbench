@@ -7,7 +7,7 @@ use std::ops::Index;
 
 #[test]
 fn nan_vector_untouched() {
-    let p = pnPooling(Mean, Normalization::L2, 2);
+    let p = pnPooling(Pooling::Mean, Normalization::L2, 2);
     let mut v = vec![f32::NAN, 1.0];
     assert_eq!(p.normalize(& mut v).unwrap(), 0);
     assert!(v[0].is_nan());

@@ -23,7 +23,7 @@ fn lane_receives_same_item_and_reported_args() {
     let item = vec![7u8; 4];
     let report = s
         .launcher
-        .launch(Direct, &key_of("op"), &lane, &item)
+        .launch(LaunchMode::Direct, &key_of("op"), &lane, &item)
         .unwrap();
     let calls = lock(&lane.calls);
     assert_eq!(calls.len(), 1);

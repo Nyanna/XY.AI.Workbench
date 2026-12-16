@@ -28,24 +28,24 @@ impl InnerState {
         let bytes = reserved
             .view
             .encode_slot(tokens as usize, &values)
-            .map_err(Slot)?;
+            .map_err(GpuManagerError::Slot)?;
         let handle = reserved.view.region();
         let offset = reserved
             .reservation
             .target
             .start
             .checked_sub(handle.offset())
-            .ok_or_else(|| Memory(
+            .ok_or_else(|| GpuManagerError::Memory(
                 "slot lies before its segment".into(),
             ))?;
         let event = self
             .services
             .write_visible(&handle, offset, &bytes)
-            .map_err(Memory)?;
-        event.wait().map_err(|e| Memory(e.to_string()))?;
+            .map_err(GpuManagerError::Memory)?;
+        event.wait().map_err(|e| GpuManagerError::Memory(e.to_string()))?;
         reserved
             .writer
             .commit(&reserved.reservation, &event)
-            .map_err(SlotWrite)
+            .map_err(GpuManagerError::SlotWrite)
     }
 }

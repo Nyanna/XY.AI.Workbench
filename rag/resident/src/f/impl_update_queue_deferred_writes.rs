@@ -8,6 +8,6 @@ use std::iter::Iterator;
 impl UpdateQueue {
     /// Number of pending binds.
     pub(crate) fn deferred_writes(&self) -> usize {
-        self.lock_pending().values().filter(|u| u.kind == Bind).count()
+        self.lock_pending().values().filter(|u| u.kind == UpdateKind::Bind).count()
     }
 }

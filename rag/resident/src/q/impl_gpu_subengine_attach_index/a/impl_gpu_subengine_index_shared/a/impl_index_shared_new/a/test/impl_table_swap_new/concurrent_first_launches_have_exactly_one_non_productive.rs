@@ -18,7 +18,7 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::thread::spawn;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -34,9 +34,9 @@ fn concurrent_first_launches_have_exactly_one_non_productive() {
             let launcher = Arc::clone(&launcher);
             let lane = Arc::clone(&lane);
             let key = key.clone();
-            spawn(move || {
+            thread::spawn(move || {
                 launcher
-                    .launch(Direct, &key, lane.as_ref(), &vec![0u8])
+                    .launch(LaunchMode::Direct, &key, lane.as_ref(), &vec![0u8])
                     .unwrap()
                     .productive
             })

@@ -18,10 +18,10 @@ impl ResidentCore {
         precision: Precision,
     ) -> Result<Vec<HitResult>, ResidentError> {
         if query_text.trim().is_empty() {
-            return Err(Config("search query is empty".to_owned()));
+            return Err(ResidentError::Config("search query is empty".to_owned()));
         }
         self.store(index).map_err(|error| match error {
-            Index(message) => Config(message),
+            ResidentError::Index(message) => ResidentError::Config(message),
             other => other,
         })?;
         if top_k == 0 {

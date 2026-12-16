@@ -5,7 +5,7 @@ use std::string::String;
 
 impl MockEventControl {
     pub(crate) fn fail(&self, cause: impl Into<String>) {
-        self.set(Failed(cause.into()));
+        self.set(MockStatus::Failed(cause.into()));
     }
 }
 

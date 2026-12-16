@@ -19,7 +19,7 @@ fn unsupported_weight_dtype() {
             dtype : dtype.into() }
         );
     }
-    let err = IncompatibleDType {
+    let err = ProjectionError::IncompatibleDType {
         tensor: "t".into(),
         dtype: "I64".into(),
     };

@@ -1,8 +1,3 @@
-use candle_core::Device::Cpu;
-use crate::a::device_handle::DeviceHandle::CpuHandle;
-use crate::a::device_handle::DeviceHandle::GpuHandle;
-use crate::a::device_kind::DeviceKind::CpuKind;
-use crate::a::device_kind::DeviceKind::GpuKind;
 use crate::g::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::a::config_fields::ConfigFields;
 use crate::a::d_type_d::DTypeD;
 use crate::a::device_handle::DeviceHandle;
@@ -19,32 +14,23 @@ use crate::a::device_kind::DeviceKind as DeviceClass;
 use candle_core::DType as LibDType;
 use candle_core::DType;
 use candle_core::Device;
-use candle_core::Error::CannotFindTensor;
-use candle_core::Error::Context;
-use candle_core::Error::WithBacktrace;
-use candle_core::Error::WithPath;
+use candle_core::Error as E;
 use candle_core::Error;
 use candle_nn::VarBuilder;
 use candle_transformers::models::bert::BertModel;
 use candle_transformers::models::bert::Config;
-use candle_transformers::models::bert::HiddenAct::Gelu;
-use candle_transformers::models::bert::HiddenAct::GeluApproximate;
-use candle_transformers::models::bert::HiddenAct::Relu;
 use candle_transformers::models::bert::HiddenAct;
 use serde_json::Value;
-use serde_json::from_str;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::convert::Into;
 use std::default::Default;
-use std::fs::read_to_string;
 use std::iter::Iterator;
 use std::mem::drop;
 use std::ops::Fn;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
-use std::panic::catch_unwind;
 use std::path::Path;
 use std::result::Result::Err;
 use std::result::Result::Ok;
@@ -118,8 +104,8 @@ impl TransformerModel {
             );
         }
         let (device, handle) = match class {
-            CpuKind => (Cpu, CpuHandle),
-            GpuKind => open_gpu()?,
+            DeviceClass::Cpu => (Device::Cpu, DeviceHandle::Cpu),
+            DeviceClass::Gpu => open_gpu()?,
         };
         let dtype = desc.compute_dtype(class);
         let lib_dtype = to_lib_dtype(dtype);
@@ -153,7 +139,7 @@ impl TransformerModel {
         };
         for name in expected_tensor_names(prefix, config.num_hidden_layers) {
             if !has(&name) {
-                return Err(WeightNameMismatch {
+                return Err(TransformerError::WeightNameMismatch {
                     name,
                 });
             }
@@ -206,15 +192,15 @@ pub(crate) fn expected_tensor_names(prefix: &str, layers: usize) -> Vec<String> 
 }
 
 pub(crate) fn incompatibleTransformer(reason: impl Into<String>) -> TransformerError {
-    Incompatible {
+    TransformerError::Incompatible {
         reason: reason.into(),
     }
 }
 
-pub(crate) fn map_load_error(e: Error) -> TransformerError {
+pub(crate) fn map_load_error(e: candle_core::Error) -> TransformerError {
     match missing_tensor(&e) {
         Some(name) => {
-            WeightNameMismatch {
+            TransformerError::WeightNameMismatch {
                 name,
             }
         }
@@ -222,19 +208,20 @@ pub(crate) fn map_load_error(e: Error) -> TransformerError {
     }
 }
 
-pub(crate) fn missing_tensor(e: &Error) -> Option<String> {
+pub(crate) fn missing_tensor(e: &candle_core::Error) -> Option<String> {
+    use candle_core::Error as E;
     match e {
-        CannotFindTensor { path } => Some(path.clone()),
-        Context { inner, .. }
-        | WithPath { inner, .. }
-        | WithBacktrace { inner, .. } => missing_tensor(inner),
+        E::CannotFindTensor { path } => Some(path.clone()),
+        E::Context { inner, .. }
+        | E::WithPath { inner, .. }
+        | E::WithBacktrace { inner, .. } => missing_tensor(inner),
         _ => None,
     }
 }
 
 pub(crate) fn open_gpu() -> Result<(Device, DeviceHandle), TransformerError> {
-    match catch_unwind(|| Device::new_cuda(0)) {
-        Ok(Ok(device)) => Ok((device, GpuHandle(0))),
+    match std::panic::catch_unwind(|| Device::new_cuda(0)) {
+        Ok(Ok(device)) => Ok((device, DeviceHandle::Gpu(0))),
         Ok(Err(e)) => Err(load_errorTransformer(format!("GPU-Device 0 nicht verfügbar: {e}"))),
         Err(_) => {
             Err(
@@ -248,20 +235,20 @@ pub(crate) fn open_gpu() -> Result<(Device, DeviceHandle), TransformerError> {
 
 pub(crate) fn parse_hidden_act(name: &str) -> Option<HiddenAct> {
     match name {
-        "gelu" => Some(Gelu),
+        "gelu" => Some(HiddenAct::Gelu),
         "gelu_new" | "gelu_pytorch_tanh" | "gelu_fast" => {
-            Some(GeluApproximate)
+            Some(HiddenAct::GeluApproximate)
         }
-        "relu" => Some(Relu),
+        "relu" => Some(HiddenAct::Relu),
         _ => None,
     }
 }
 
 pub(crate) fn read_config(path: &Path) -> Result<ParsedConfig, TransformerError> {
     let shown = path.display().to_string();
-    let text = read_to_string(path)
+    let text = std::fs::read_to_string(path)
         .map_err(|e| load_errorTransformer(format!("Config {shown} nicht lesbar: {e}")))?;
-    let value: Value = from_str(&text)
+    let value: Value = serde_json::from_str(&text)
         .map_err(|e| load_errorTransformer(
             format!("Config {shown} ist kein gültiges JSON: {e}"),
         ))?;

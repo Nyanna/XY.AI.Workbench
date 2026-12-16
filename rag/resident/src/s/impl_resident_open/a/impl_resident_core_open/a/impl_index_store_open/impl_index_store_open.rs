@@ -19,7 +19,7 @@ use std::borrow::ToOwned;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::default::Default;
-use std::fs::create_dir_all;
+use std::fs;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::path::Path;
@@ -37,10 +37,10 @@ impl IndexStore {
         descriptor: &ModelDescriptor,
     ) -> Result<IndexStore, ResidentError> {
         if name.is_empty() || name == "." || name == ".." || name.contains(['/', '\\']) {
-            return Err(Config(format!("invalid index name {name:?}")));
+            return Err(ResidentError::Config(format!("invalid index name {name:?}")));
         }
-        create_dir_all(dir)
-            .map_err(|source| Io {
+        fs::create_dir_all(dir)
+            .map_err(|source| ResidentError::Io {
                 path: dir.to_path_buf(),
                 source,
             })?;
@@ -52,7 +52,7 @@ impl IndexStore {
         let file = if path.exists() {
             let file = LazyIndexFile::new(&path, decoder, OpenOptionsOpen::default());
             file.ensure_open()
-                .map_err(|e| Index(format!("index {name}: {e}")))?;
+                .map_err(|e| ResidentError::Index(format!("index {name}: {e}")))?;
             Some(Arc::new(file))
         } else {
             None

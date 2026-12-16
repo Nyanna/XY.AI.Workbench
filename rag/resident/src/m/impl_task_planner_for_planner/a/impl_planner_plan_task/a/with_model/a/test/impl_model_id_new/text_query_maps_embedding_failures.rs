@@ -17,21 +17,21 @@ use tokio::test;
 
 #[tokio::test]
 async fn text_query_maps_embedding_failures() {
-    let q = MockQueue::new(|_, _| Cancel);
+    let q = MockQueue::new(|_, _| Reply::Cancel);
     assert_eq!(
         query_error(& q, None). await, AddonError::Cancelled { stage : StageAddons::Embedding }
     );
-    let q = MockQueue::new(|_, _| Fail("bad"));
+    let q = MockQueue::new(|_, _| Reply::Fail("bad"));
     assert_eq!(
         query_error(& q, None). await, AddonError::TaskFailed { stage : StageAddons::Embedding,
         message : format!("{:?}", "bad".to_string()), }
     );
-    let q = MockQueue::new(|_, _| Done(Num(1)));
+    let q = MockQueue::new(|_, _| Reply::Done(Out::Num(1)));
     assert_eq!(
         query_error(& q, None). await, AddonError::UnexpectedOutput { stage :
         StageAddons::Embedding }
     );
-    let q = MockQueue::new(|_, _| Done(Vectors(Vec::new())));
+    let q = MockQueue::new(|_, _| Reply::Done(Out::Vectors(Vec::new())));
     assert_eq!(query_error(& q, None). await, AddonError::NoQueryVectors);
     let q = text_queue().failing_at(0);
     assert_eq!(

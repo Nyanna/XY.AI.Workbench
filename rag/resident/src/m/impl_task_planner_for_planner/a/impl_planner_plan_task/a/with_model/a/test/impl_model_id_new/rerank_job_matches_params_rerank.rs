@@ -15,7 +15,7 @@ use std::iter::Iterator;
 fn rerank_job_matches_params_rerank() {
     let report = report_of(&[5, 2, 9, 2]);
     let before = report.clone();
-    let job = rerank_job(vec![vec![0.5, 0.5]], &report, NegEuclidean);
+    let job = rerank_job(vec![vec![0.5, 0.5]], &report, Scoring::NegEuclidean);
     assert_eq!(report, before);
     assert_eq!(job.queries, vec![vec![0.5, 0.5]]);
     let output = SimilarityOutput {

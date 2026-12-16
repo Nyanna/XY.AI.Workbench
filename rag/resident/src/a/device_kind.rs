@@ -6,6 +6,6 @@ use std::marker::Copy;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub(crate) enum DeviceKind {
-    CpuKind,
-    GpuKind,
+    Cpu,
+    Gpu,
 }

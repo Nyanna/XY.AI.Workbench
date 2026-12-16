@@ -12,7 +12,7 @@ use std::string::ToString;
 
 impl CompletionEvent {
     pub(crate) fn wait(&self) -> Result<(), EncoderError> {
-        self.event.wait().map_err(|e| Device(e.to_string()))?;
+        self.event.wait().map_err(|e| EncoderError::Device(e.to_string()))?;
         match lock(&self.error).take() {
             Some(e) => Err(e),
             None => Ok(()),

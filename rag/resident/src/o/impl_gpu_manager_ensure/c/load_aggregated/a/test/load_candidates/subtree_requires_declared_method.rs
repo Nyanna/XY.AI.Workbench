@@ -14,8 +14,8 @@ use std::result::Result::Err;
 
 #[test]
 fn subtree_requires_declared_method() {
-    let index = FakeIndexScope::new(&[Range]);
+    let index = FakeIndexScope::new(&[AccessMethod::Range]);
     let out = ScopeResolverRegistry::default()
-        .resolve(&Subtree { root: 1 }, &ctx(&index, None));
+        .resolve(&Scope::Subtree { root: 1 }, &ctx(&index, None));
     assert_eq!(out, Err(unsupported_err("subtree")));
 }

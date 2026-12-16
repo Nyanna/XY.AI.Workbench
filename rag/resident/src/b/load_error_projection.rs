@@ -4,7 +4,7 @@ use std::option::Option::None;
 use std::string::String;
 
 pub(crate) fn load_errorProjection(reason: impl Into<String>) -> ProjectionError {
-    Load {
+    ProjectionError::Load {
         path: None,
         reason: reason.into(),
     }

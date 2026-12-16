@@ -9,20 +9,18 @@ use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a:
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::channel_fn::tests::hit_hit::hitHit;
 use crate::r::gpu_handle_factory_with_scoring::b::gpu_index_write_runner_for::a::impl_index_sync_new::a::channel_fn::tests::write_hit::writeHit;
 use std::iter::Iterator;
-use std::thread::spawn;
-use std::thread::yield_now;
 
 #[test]
 fn threaded_write_before_hit_order() {
     let (mut w, mut h, mut c) = channel(8, 8);
     const N: u64 = 20_000;
-    let wt = spawn(move || {
+    let wt = std::thread::spawn(move || {
         for i in 0..N {
             while w.push(writeHit(i)).is_err() {
-                yield_now();
+                std::thread::yield_now();
             }
             while h.push(hitHit(i)).is_err() {
-                yield_now();
+                std::thread::yield_now();
             }
         }
     });

@@ -28,7 +28,6 @@ use crate::c::cpu_op_error::cpu_op_error;
 use crate::h::step_input::step_input;
 use crate::r::impl_batch_runner_for_tokenize_runner::a::tokenize_texts::tokenize_texts::tokenize_texts;
 use std::cmp::PartialEq;
-use std::mem::take;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result;
@@ -44,10 +43,10 @@ impl BatchRunner<ResidentStep> for TokenizeRunner {
     }
 
     fn run(&self, lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
-        let steps = take(&mut batch.tasks);
+        let steps = std::mem::take(&mut batch.tasks);
         let ctx = CpuContext::new(&self.sub, lane);
         self.closer.run_each(steps, |step| tokenize_step(&ctx, step));
-        Finished
+        Launch::Finished
     }
 }
 
@@ -58,17 +57,17 @@ fn tokenize_step(
 ) -> Result<RamData, ResidentTaskError> {
     let op = &step.step.node.operation;
     let kind = op.kind();
-    if kind != Tokenization {
+    if kind != OperationKind::Tokenization {
         return Err(cpu_op_error(kind, "the tokenizer resource only runs Tokenization"));
     }
     let model = op.descriptor.params.requirements.model.as_ref().ok_or_else(|| {
-        Contract("Tokenization step without a model".to_string())
+        ResidentTaskError::Contract("Tokenization step without a model".to_string())
     })?;
-    let Some(Ram(TextList(texts))) = step_input(&step.step.node.input) else {
-        return Err(Contract("Tokenization expects a text list".to_string()));
+    let Some(StepOutput::Ram(RamData::TextList(texts))) = step_input(&step.step.node.input) else {
+        return Err(ResidentTaskError::Contract("Tokenization expects a text list".to_string()));
     };
     let prefix = op.config.prefix.as_deref().unwrap_or("");
     tokenize_texts(ctx, model, texts, prefix, op.config.max_seq_len)
-        .map(TokenSequences)
+        .map(RamData::TokenSequences)
         .map_err(|reason| cpu_op_error(kind, reason))
 }

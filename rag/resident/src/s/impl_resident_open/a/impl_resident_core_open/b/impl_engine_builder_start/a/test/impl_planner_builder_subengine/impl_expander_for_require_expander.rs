@@ -30,7 +30,7 @@ impl Expander for RequireExpander {
             chain
                 .into_iter()
                 .map(|op| {
-                    if op.resource().kind() != Encoder {
+                    if op.resource().kind() != ResourceKind::Encoder {
                         return op;
                     }
                     let resource = op

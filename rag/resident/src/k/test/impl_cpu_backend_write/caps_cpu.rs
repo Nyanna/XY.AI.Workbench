@@ -5,10 +5,10 @@ use std::default::Default;
 
 pub(crate) fn capsCpu() -> ArenaCapacities {
     let mut c = ArenaCapacities::default();
-    c.set(Weights, 64 * KIB);
-    c.set(IndexSegments, 64 * KIB);
-    c.set(Workspace, 16 * KIB);
-    c.set(ParameterBlock, 4 * KIB);
-    c.set(MappedHost, 16 * KIB);
+    c.set(ArenaKind::Weights, 64 * KIB);
+    c.set(ArenaKind::IndexSegments, 64 * KIB);
+    c.set(ArenaKind::Workspace, 16 * KIB);
+    c.set(ArenaKind::ParameterBlock, 4 * KIB);
+    c.set(ArenaKind::MappedHost, 16 * KIB);
     c
 }

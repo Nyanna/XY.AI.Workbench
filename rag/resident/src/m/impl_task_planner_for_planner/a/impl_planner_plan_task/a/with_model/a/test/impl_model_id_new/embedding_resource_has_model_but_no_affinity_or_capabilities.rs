@@ -15,7 +15,7 @@ use std::option::Option::Some;
 
 #[test]
 fn embedding_resource_has_model_but_no_affinity_or_capabilities() {
-    let ops = run_embedding(&embedding(Query, None), None);
+    let ops = run_embedding(&embedding(EmbeddingMode::Query, None), None);
     for op in &ops {
         assert_eq!(op.resource().model(), Some(& ModelId::new(MODEL)));
         assert!(op.resource().affinity().is_none());

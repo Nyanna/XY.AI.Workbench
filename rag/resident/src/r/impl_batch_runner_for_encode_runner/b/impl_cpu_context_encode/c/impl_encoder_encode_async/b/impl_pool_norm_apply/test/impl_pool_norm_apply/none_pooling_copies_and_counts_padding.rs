@@ -8,7 +8,7 @@ use std::ops::Index;
 
 #[test]
 fn none_pooling_copies_and_counts_padding() {
-    let p = pnPooling(PerToken, Normalization::L2, 2);
+    let p = pnPooling(Pooling::PerToken, Normalization::L2, 2);
     let hidden = [3.0, 4.0, 0.0, 0.0];
     let out = p.apply(&hidden, &[1, 0], 1, 2).unwrap();
     assert_eq!(out.num_vectors, 2);

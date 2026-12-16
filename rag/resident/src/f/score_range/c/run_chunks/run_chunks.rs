@@ -42,14 +42,14 @@ where
             return Ok(ChunkOutcome {
                 done_slots,
                 rest,
-                stop: Some(TimeBudget),
+                stop: Some(StopReason::TimeBudget),
             });
         }
         if gate.should_preempt(class) {
             return Ok(ChunkOutcome {
                 done_slots,
                 rest,
-                stop: Some(Preemption),
+                stop: Some(StopReason::Preemption),
             });
         }
     }

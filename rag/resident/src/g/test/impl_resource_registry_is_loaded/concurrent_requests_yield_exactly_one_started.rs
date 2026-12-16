@@ -9,30 +9,29 @@ use std::clone::Clone;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::sync::Barrier;
-use std::thread::spawn;
+use std::thread;
 use std::time::Instant;
 use std::vec::Vec;
 
 #[test]
 fn concurrent_requests_yield_exactly_one_started() {
     let loader = CountingLoader::ok();
-    let registry = Arc::new(registry_with("m", Ram, loader.clone()));
+    let registry = Arc::new(registry_with("m", MemoryClass::Ram, loader.clone()));
     let now = Instant::now();
-    let barrier = Arc::new(Barrier::new(8));
+    let barrier = Arc::new(std::sync::Barrier::new(8));
     let handles: Vec<_> = (0..8)
         .map(|id| {
             let registry = Arc::clone(&registry);
             let barrier = Arc::clone(&barrier);
-            spawn(move || {
+            thread::spawn(move || {
                 barrier.wait();
                 match registry.request_init("m", id, now) {
-                    Started(ticket) => {
+                    InitRequest::Started(ticket) => {
                         barrier.wait();
                         ticket.run(now).unwrap();
                         1usize
                     }
-                    Loading => {
+                    InitRequest::Loading => {
                         barrier.wait();
                         0
                     }

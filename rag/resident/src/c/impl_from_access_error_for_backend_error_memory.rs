@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<AccessError> for BackendErrorMemory {
     fn from(e: AccessError) -> Self {
-        Access(e)
+        BackendErrorMemory::Access(e)
     }
 }

@@ -1,8 +1,7 @@
-use memmap2::Mmap;
 use std::sync::Arc;
 use std::vec::Vec;
 
 pub(crate) enum Backing {
-    Mapped(Arc<Mmap>),
+    Mapped(Arc<memmap2::Mmap>),
     Heap(Vec<u8>),
 }

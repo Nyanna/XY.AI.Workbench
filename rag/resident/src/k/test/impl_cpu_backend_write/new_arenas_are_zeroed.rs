@@ -9,7 +9,7 @@ use std::iter::Iterator;
 #[test]
 fn new_arenas_are_zeroed() {
     let b = backendCpu();
-    let r = b.allocate(Weights, 1000, 1).unwrap();
+    let r = b.allocate(ArenaKind::Weights, 1000, 1).unwrap();
     let mut buf = vec![0xAAu8; r.len() as usize];
     b.read(&r, 0, &mut buf).unwrap();
     assert!(buf.iter().all(|& x | x == 0));

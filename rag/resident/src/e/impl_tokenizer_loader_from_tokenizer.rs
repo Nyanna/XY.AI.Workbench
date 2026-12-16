@@ -12,7 +12,7 @@ impl TokenizerLoader {
         max_seq_len: usize,
     ) -> Self {
         Self::new(
-            Loaded {
+            TokenizerSource::Loaded {
                 tokenizer,
                 id,
             },

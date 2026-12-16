@@ -4,5 +4,5 @@ use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
 
 pub(crate) fn regionDevice(offset: u64, len: u64) -> RegionHandle {
-    RegionHandle::new(IndexSegments, offset, len, Generation(0)).unwrap()
+    RegionHandle::new(ArenaKind::IndexSegments, offset, len, Generation(0)).unwrap()
 }

@@ -1,26 +1,21 @@
 use crate::b::compile_request::CompileRequest;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::find_nvcc_gpu::find_nvccGpu;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::requested_sources::requested_sources;
-use std::env::temp_dir;
-use std::fs::create_dir_all;
-use std::fs::remove_dir_all;
-use std::fs::write;
 use std::iter::Iterator;
-use std::process::Command;
 use std::string::String;
 
 #[test]
 fn kernel_sources_compile_with_nvcc() {
     let nvcc = find_nvccGpu().unwrap();
-    let dir = temp_dir()
+    let dir = std::env::temp_dir()
         .join(format!("xy_gpu_kernel_nvcc_{}", std::process::id()));
-    let _ = remove_dir_all(&dir);
-    create_dir_all(&dir).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
     for (i, req) in requested_sources::<384>().iter().enumerate() {
         let src = dir.join(format!("k{i}.cu"));
         let out = dir.join(format!("k{i}.cubin"));
-        write(&src, &req.source).unwrap();
-        let result = Command::new(&nvcc)
+        std::fs::write(&src, &req.source).unwrap();
+        let result = std::process::Command::new(&nvcc)
             .arg("-cubin")
             .arg("-arch=sm_75")
             .arg("-o")
@@ -33,5 +28,5 @@ fn kernel_sources_compile_with_nvcc() {
             String::from_utf8_lossy(& result.stderr)
         );
     }
-    let _ = remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&dir);
 }

@@ -1,4 +1,3 @@
-use crate::d::ram_data::RamData::ScoredHitResult as RamDataScoredHitResult;
 use crate::g::chain_input::ChainInput;
 use crate::f::chain_kind::ChainKind;
 use crate::i::start_chain::b::chain_start::ChainStart;
@@ -6,6 +5,7 @@ use crate::i::impl_collector_chain_collect::a::collected_result::CollectedResult
 use crate::h::collector_chain::CollectorChain;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
+use crate::d::ram_data::RamData;
 use crate::b::report_hit::ReportHit;
 use crate::b::result_error_chain::ResultErrorChain;
 use crate::c::scored_hit_result::ScoredHitResult;
@@ -39,9 +39,9 @@ fn similarity_scored_hits_become_a_ranked_report() {
         dropped_count: 0,
         hits: vec![hit(1, 0.2), hit(2, 0.8), hit(3, 0.5)],
     };
-    storeChain(&chain, ram(RamDataScoredHitResult(result)));
+    storeChain(&chain, ram(RamData::ScoredHitResult(result)));
     match chain.collector.collect() {
-        Ok(Report(report)) => {
+        Ok(CollectedResult::Report(report)) => {
             assert_eq!(report.task_id, TaskId(42));
             assert_eq!(report.candidate_count, 3);
             let ids: Vec<u64> = report.hits.iter().map(|h| h.entry_id.0).collect();

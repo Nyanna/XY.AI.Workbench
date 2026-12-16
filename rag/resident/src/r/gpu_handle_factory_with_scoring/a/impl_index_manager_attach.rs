@@ -12,7 +12,7 @@ impl IndexManager {
         let mut state = self.lock();
         if state.index.is_some() {
             drop(state);
-            warn!(
+            tracing::warn!(
                 index_id = % self.index_id, "index already attached; attach ignored"
             );
             return false;

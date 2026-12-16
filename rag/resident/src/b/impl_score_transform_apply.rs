@@ -3,8 +3,8 @@ use crate::a::score_transform::ScoreTransform;
 impl ScoreTransform {
     pub(crate) fn apply(self, score: f32) -> f32 {
         match self {
-            Identity => score,
-            NegRoot => {
+            ScoreTransform::Identity => score,
+            ScoreTransform::NegRoot => {
                 let d = -score;
                 -(if d < 0.0 { 0.0 } else { d }).sqrt()
             }

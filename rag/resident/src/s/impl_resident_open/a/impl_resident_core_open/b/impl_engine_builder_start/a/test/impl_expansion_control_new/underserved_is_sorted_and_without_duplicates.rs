@@ -9,7 +9,7 @@ use std::clone::Clone;
 #[test]
 fn underserved_is_sorted_and_without_duplicates() {
     let control = ExpansionControl::new();
-    for kind in [Scorer, Tokenizer, Encoder] {
+    for kind in [ResourceKind::Scorer, ResourceKind::Tokenizer, ResourceKind::Encoder] {
         control
             .report_iteration(kind, &idleBackpressure(vec![notice(kind, "a"), notice(kind, "b")]));
     }

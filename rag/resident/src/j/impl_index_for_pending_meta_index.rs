@@ -84,7 +84,7 @@ impl Index for PendingMetaIndex {
             Ok(stamp) => Ok(stamp),
             Err(e) => {
                 lock(&self.metas).insert(id, meta);
-                Err(Backend(e.to_string()))
+                Err(IndexError::Backend(e.to_string()))
             }
         }
     }

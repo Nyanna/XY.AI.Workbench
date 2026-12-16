@@ -10,7 +10,7 @@ impl SegmentWriter {
         if res.writer_id == self.id {
             Ok(())
         } else {
-            Err(ForeignReservation)
+            Err(WriteError::ForeignReservation)
         }
     }
 }

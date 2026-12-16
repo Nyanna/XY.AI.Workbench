@@ -13,14 +13,14 @@ impl SegmentDesc {
         }
         let rel = addr - self.base;
         match self.layout {
-            Fixed { stride } => {
+            SegmentLayout::Fixed { stride } => {
                 if stride == 0 {
                     return None;
                 }
                 let idx = rel / stride;
                 (idx < self.entries).then_some(idx)
             }
-            Variable { .. } => {
+            SegmentLayout::Variable { .. } => {
                 if !self.offsets_valid(offsets) {
                     return None;
                 }

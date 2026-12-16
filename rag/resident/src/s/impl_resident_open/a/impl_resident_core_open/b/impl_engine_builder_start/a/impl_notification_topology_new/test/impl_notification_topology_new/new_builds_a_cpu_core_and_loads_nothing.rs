@@ -17,7 +17,7 @@ use crate::f::subengine::Subengine;
 use crate::i::subengine_core::SubengineCore;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::config_cpu::configCpu;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::deps::deps;
-use crate::c::fp32_fn::fp32 as fp32_capability;
+use crate::c::fp32_fn::fp32;
 use crate::a::logical_cores::logical_cores;
 use crate::c::operands::operands;
 use crate::e::precision_capabilities::precision_capabilities::precision_capabilities;
@@ -31,10 +31,10 @@ use std::option::Option::None;
 fn new_builds_a_cpu_core_and_loads_nothing() {
     let (deps, _) = deps(registryCpu());
     let sub = CpuSubengine::new(configCpu(), deps).unwrap();
-    let expected = precision_capabilities(CpuKind);
+    let expected = precision_capabilities(DeviceKind::Cpu);
     let mut fp32 = CapabilitySet::new();
-    fp32.add(operands(), fp32_capability());
-    fp32.add(scoring(), fp32_capability());
+    fp32.add(crate::c::operands::operands(), crate::c::fp32_fn::fp32());
+    fp32.add(crate::c::scoring_fn::scoring(), crate::c::fp32_fn::fp32());
     assert_eq!(expected, fp32);
     assert_eq!(
         Subengine::capabilities(&* sub), vec![(QueueKind::Cpu, expected.clone()),
@@ -46,14 +46,14 @@ fn new_builds_a_cpu_core_and_loads_nothing() {
     assert_eq!(
         sub.worker_load(), CpuLoad { active_workers : 0, cores : logical_cores() }
     );
-    assert_eq!(sub.core().device(), DeviceHandle::CpuHandle);
+    assert_eq!(sub.core().device(), DeviceHandle::Cpu);
     assert!(! sub.core().is_active());
     for kind in [
-        Tokenizer,
-        Normalizer,
-        Encoder,
-        Scorer,
-        Index,
+        ResourceKind::Tokenizer,
+        ResourceKind::Normalizer,
+        ResourceKind::Encoder,
+        ResourceKind::Scorer,
+        ResourceKind::Index,
     ] {
         assert!(! sub.is_loaded(kind, None));
     }

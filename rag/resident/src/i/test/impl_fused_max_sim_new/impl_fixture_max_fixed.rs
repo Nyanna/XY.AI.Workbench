@@ -7,7 +7,7 @@ impl FixtureMax {
         SegmentDesc {
             base: 0,
             entries: self.slots.len() as u64,
-            layout: Fixed { stride },
+            layout: SegmentLayout::Fixed { stride },
         }
     }
 }

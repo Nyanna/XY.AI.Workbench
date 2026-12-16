@@ -11,6 +11,6 @@ use std::result::Result::Err;
 #[test]
 fn unknown_symbol_is_reported() {
     let loader = loader();
-    let result = loader.load(&image(&loader, Ptx), "nope");
+    let result = loader.load(&image(&loader, CodeKind::Ptx), "nope");
     assert!(matches!(result, Err(LoadFailure::MissingSymbol(name)) if name == "nope"));
 }

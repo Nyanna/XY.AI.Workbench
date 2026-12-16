@@ -34,7 +34,7 @@ fn scoring_processes_more_rows_than_one_block() {
     let ctx = CpuContext::new(&sub, &lane);
     let query = rng.vector(DIMCpu);
     let entries: Vec<EntryId> = (1..=total as u64).rev().map(EntryId).collect();
-    let result = ctx.score(&requestCpu(&id, Dot, &query, &entries)).unwrap();
+    let result = ctx.score(&requestCpu(&id, Metric::Dot, &query, &entries)).unwrap();
     assert_eq!(result.scored.len(), total);
     for (scored, expected_id) in result.scored.iter().zip((1..=total as u64).rev()) {
         assert_eq!(scored.entry, EntryId(expected_id));

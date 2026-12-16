@@ -1,4 +1,3 @@
-use crate::d::ram_data::RamData::ScoredHitResult as RamDataScoredHitResult;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::f::active_calibration::ActiveCalibration;
@@ -44,6 +43,7 @@ use crate::h::planned_operation::PlannedOperation;
 use crate::a::precision::Precision;
 use crate::c::precision_profile::PrecisionProfile;
 use crate::a::profile_selector::ProfileSelector;
+use crate::d::ram_data::RamData;
 use crate::a::reconcile_summary::ReconcileSummary;
 use crate::b::region_handle::RegionHandle;
 use crate::e::residency_backend::ResidencyBackend;
@@ -91,7 +91,6 @@ use std::convert::AsRef;
 use std::convert::TryFrom;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
-use std::mem::take;
 use std::ops::Deref;
 use std::ops::DerefMut;
 use std::ops::Fn;
@@ -106,7 +105,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 impl BatchRunner<ResidentStep> for GpuScoreRunner {
@@ -116,7 +115,7 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
                 return Ok(());
             }
             if let Err(error) = calibration.cache.activate(&calibration.measure) {
-                warn!("{:?} scorer activation failed: {error}", self.closer.device);
+                log::warn!("{:?} scorer activation failed: {error}", self.closer.device);
             }
         }
         Ok(())
@@ -138,7 +137,7 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
                     Err(
                         op_error(
                             device,
-                            Similarity,
+                            OperationKind::Similarity,
                             "the scoring was not launched",
                         ),
                     )
@@ -146,7 +145,7 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
                 (Some(pending), Err(e)) => {
                     completed += 1;
                     self.workspace.release(pending.region);
-                    Err(op_error(device, Similarity, e.cause.clone()))
+                    Err(op_error(device, OperationKind::Similarity, e.cause.clone()))
                 }
                 (Some(pending), Ok(())) => {
                     completed += 1;
@@ -157,7 +156,7 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
                             Err(
                                 op_error(
                                     device,
-                                    Similarity,
+                                    OperationKind::Similarity,
                                     panic_reason(payload.as_ref()),
                                 ),
                             )
@@ -176,7 +175,7 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
             }
         }
         for (mut step, outcome) in finished {
-            self.closer.close(&mut step, outcome.map(RamDataScoredHitResult));
+            self.closer.close(&mut step, outcome.map(RamData::ScoredHitResult));
         }
     }
 
@@ -197,20 +196,20 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
 
     fn run(&self, lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
         let device = self.closer.device;
-        let steps = take(&mut batch.tasks);
-        let spans = take(&mut batch.spans);
+        let steps = std::mem::take(&mut batch.tasks);
+        let spans = std::mem::take(&mut batch.spans);
         let mut launched = Vec::new();
         let mut launched_spans = Vec::new();
         for (mut step, span) in steps.into_iter().zip(spans) {
             let kind = step.step.node.operation.kind();
             let outcome = match kind {
-                TopK => {
+                OperationKind::TopK => {
                     catch_unwind(AssertUnwindSafe(|| top_k_step(&step)))
                         .unwrap_or_else(|payload| {
                             Err(op_error(device, kind, panic_reason(payload.as_ref())))
                         })
                 }
-                Similarity => {
+                OperationKind::Similarity => {
                     let started = catch_unwind(
                             AssertUnwindSafe(|| launch_score(self, lane, &step)),
                         )
@@ -218,14 +217,14 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
                             Err(op_error(device, kind, panic_reason(payload.as_ref())))
                         });
                     match started {
-                        Ok(InFlight(pending)) => {
+                        Ok(ScoreLaunch::InFlight(pending)) => {
                             lock(&self.pending).insert(step.step.node.task_id, pending);
                             launched.push(step);
                             launched_spans.push(span);
                             continue;
                         }
-                        Ok(Settled(result)) => {
-                            Ok(RamDataScoredHitResult(result))
+                        Ok(ScoreLaunch::Settled(result)) => {
+                            Ok(RamData::ScoredHitResult(result))
                         }
                         Err(error) => Err(error),
                     }
@@ -243,11 +242,11 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
             self.closer.close(&mut step, outcome);
         }
         if launched.is_empty() {
-            return Finished;
+            return Launch::Finished;
         }
         batch.tasks = launched;
         batch.spans = launched_spans;
-        Pending
+        Launch::Pending
     }
 }
 
@@ -324,13 +323,13 @@ fn launch_score(
     step: &ResidentStep,
 ) -> Result<ScoreLaunch, ResidentTaskError> {
     let device = runner.closer.device;
-    let fail = |reason: String| op_error(device, Similarity, reason);
+    let fail = |reason: String| op_error(device, OperationKind::Similarity, reason);
     let request = similarity_request(step, device, &runner.store.id)?;
     let (query, params) = (request.query, request.params);
     if query.is_empty() {
         return Err(
             fail(
-                EmptyQueryVector {
+                SimilarityError::EmptyQueryVector {
                     query: 0,
                 }
                     .to_string(),
@@ -338,19 +337,19 @@ fn launch_score(
         );
     }
     let source = |reason: String| {
-        fail(Source(SourceErrorSimilarity(reason)).to_string())
+        fail(SimilarityError::Source(SourceErrorSimilarity(reason)).to_string())
     };
     if params.index != runner.store.id {
         return Err(
             source(format!("index {} is not index {}", params.index, runner.store.id)),
         );
     }
-    if params.scope != All {
+    if params.scope != Scope::All {
         return Err(source(format!("scope {:?} is not supported", params.scope)));
     }
     if query.len() != runner.dimension {
         return Ok(
-            Settled(ScoredHitResult {
+            ScoreLaunch::Settled(ScoredHitResult {
                 scored_count: 0,
                 dropped_count: 0,
                 hits: Vec::new(),
@@ -397,14 +396,14 @@ fn launch_score(
     let ring = resident_ring(&runner.memory.gpu, &index.stamps());
     if ring.entries.is_empty() {
         return Ok(
-            Settled(ScoredHitResult {
+            ScoreLaunch::Settled(ScoredHitResult {
                 scored_count: 0,
                 dropped_count: ring.dropped,
                 hits: Vec::new(),
             }),
         );
     }
-    let document_norms = if params.scoring == DotProduct {
+    let document_norms = if params.scoring == Scoring::DotProduct {
         Vec::new()
     } else {
         runner.norms.squared_norms(&*index, storage, &ring.entries).map_err(&fail)?
@@ -422,14 +421,14 @@ fn launch_score(
         .unwrap_or_else(|payload| Err(panic_reason(payload.as_ref())))
         .map_err(&fail)?;
     if let Some((position, status, count)) = selection {
-        debug!(
+        log::debug!(
             "device={device:?} stage=similarity requested={} position={} profiles={count} status={status:?} kernel=dense_dot storage=F16 accumulation=F32",
             params.precision.level(), position.level()
         );
     }
     *in_flight += 1;
     Ok(
-        InFlight(PendingScore {
+        ScoreLaunch::InFlight(PendingScore {
             ring: ring.entries,
             document_norms,
             query: query.to_vec(),
@@ -449,14 +448,14 @@ fn launch_score(
 /// unconditional.
 fn prepare_mirror(runner: &GpuScoreRunner, idle: bool) -> Result<(), String> {
     let ops = &runner.memory.ops;
-    if idle && (!runner.watching.load(SeqCst) || ops.pending()) {
+    if idle && (!runner.watching.load(Ordering::SeqCst) || ops.pending()) {
         let outcome = ops.reconcile().map_err(|e| format!("reconcile: {e}"))?;
         if outcome.is_none() {
             return Err(format!("index {} no longer exists", runner.store.id));
         }
-        runner.watching.store(true, SeqCst);
+        runner.watching.store(true, Ordering::SeqCst);
     }
-    ops.ensure(&All).map_err(|e| format!("residency: {e}"))?;
+    ops.ensure(&Scope::All).map_err(|e| format!("residency: {e}"))?;
     if idle {
         close_gap(runner);
     }
@@ -494,7 +493,7 @@ fn settle_score(
     pending: &PendingScore,
 ) -> Result<ScoredHitResult, ResidentTaskError> {
     let fail = |reason: String| {
-        op_error(runner.closer.device, Similarity, reason)
+        op_error(runner.closer.device, OperationKind::Similarity, reason)
     };
     let mut bytes = vec![0u8; pending.ring.len() * 4];
     runner

@@ -33,18 +33,18 @@ fn expansion_prefers_tasks_of_underserved_resources() {
     let (mut expansion, processor, control, _gate) = expansion_parts(&trioEngine(&log), true);
     let plain = processor.submit(embedding_specEngine(), paramsEngine(1), None);
     let wanted = processor
-        .submit(embedding_specEngine(), paramsEngine(1), Some(Tokenizer));
+        .submit(embedding_specEngine(), paramsEngine(1), Some(ResourceKind::Tokenizer));
     let notice = IdleNotice {
         key: "k".to_string(),
-        kind: Scorer,
+        kind: ResourceKind::Scorer,
         requirements: ResourceRequirements::new(
-            Scorer,
-            Any,
+            ResourceKind::Scorer,
+            ExecutionEnvironment::Any,
         ),
     };
     control
         .report_iteration(
-            Tokenizer,
+            ResourceKind::Tokenizer,
             &IterationOutcome {
                 idle: vec![notice],
                 ..Default::default()

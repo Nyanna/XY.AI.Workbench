@@ -19,7 +19,6 @@ use std::clone::Clone;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::Ordering;
 use std::time::Instant;
 
@@ -28,13 +27,13 @@ fn idle_reported_for_free_slot_without_hit() {
     let calls = Arc::new(AtomicUsize::new(0));
     let counter = calls.clone();
     let filter: PullFilter<TestMetaSubengine> = Arc::new(move |_| {
-        counter.fetch_add(1, SeqCst) == 0
+        counter.fetch_add(1, Ordering::SeqCst) == 0
     });
     let mut f = buildSubengine(5, false, true, filter);
     f.filter_calls = calls;
     let now = Instant::now();
     warm(&f, now);
-    let entry = f.own.push(metaSubengine(Encoder), 1);
+    let entry = f.own.push(metaSubengine(ResourceKind::Encoder), 1);
     let out = f.engine.run_iteration(now);
     assert_eq!(out.claimed, 0);
     assert!(! out.progress());

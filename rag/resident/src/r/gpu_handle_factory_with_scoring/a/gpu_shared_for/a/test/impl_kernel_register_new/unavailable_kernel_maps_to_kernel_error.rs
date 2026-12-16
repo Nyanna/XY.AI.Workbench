@@ -15,7 +15,7 @@ use std::option::Option::None;
 
 #[test]
 fn unavailable_kernel_maps_to_kernel_error() {
-    let f = fixture_on::<8>(CpuHandle, None);
+    let f = fixture_on::<8>(DeviceHandle::Cpu, None);
     let mut lane = laneGpu();
     let err = f.kernels.dense_dot(&mut lane, DTypeD::F32, &params(0, 2), 0).unwrap_err();
     assert!(matches!(err, GpuKernelError::Kernel(KernelError::Unavailable(_))));

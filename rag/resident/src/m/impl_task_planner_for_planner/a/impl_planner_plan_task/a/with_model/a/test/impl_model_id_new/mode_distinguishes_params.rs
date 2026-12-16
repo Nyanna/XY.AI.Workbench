@@ -8,8 +8,8 @@ use std::option::Option::Some;
 #[test]
 fn mode_distinguishes_params() {
     let p = OperationParams::new(reqs());
-    let query = p.clone().with_mode(Query);
-    let passage = p.clone().with_mode(Passage);
+    let query = p.clone().with_mode(EmbeddingMode::Query);
+    let passage = p.clone().with_mode(EmbeddingMode::Passage);
     assert_eq!(query.mode(), Some(EmbeddingMode::Query));
     assert_ne!(query, passage);
     assert_ne!(query, p);

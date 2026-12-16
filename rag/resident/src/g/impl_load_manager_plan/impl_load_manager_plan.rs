@@ -49,7 +49,7 @@ pub(crate) fn prune_resident(
         entries.iter().fold(0u64, |acc, e| acc.saturating_add(geometry.entry_size(*e)))
     };
     match plan {
-        Segments { segments, .. } => {
+        LoadPlan::Segments { segments, .. } => {
             let kept: Vec<u64> = segments
                 .into_iter()
                 .filter(|s| !resident.contains(s))
@@ -60,34 +60,34 @@ pub(crate) fn prune_resident(
             let bytes = kept
                 .iter()
                 .fold(0u64, |acc, s| acc.saturating_add(geometry.segment_size(*s)));
-            Some(Segments {
+            Some(LoadPlan::Segments {
                 segments: kept,
                 bytes,
             })
         }
-        Gather { entries, .. } => {
+        LoadPlan::Gather { entries, .. } => {
             let kept: Vec<u64> = entries.into_iter().filter(keep_entry).collect();
             if kept.is_empty() {
                 return None;
             }
             let bytes = entry_bytes(&kept);
-            Some(Gather {
+            Some(LoadPlan::Gather {
                 entries: kept,
                 bytes,
             })
         }
-        DirectMap { entries, bytes } => {
+        LoadPlan::DirectMap { entries, bytes } => {
             let kept: Vec<u64> = entries.iter().filter(keep_entry).collect();
             if kept.is_empty() {
                 None
             } else if kept.len() as u128 == entries.len() {
-                Some(DirectMap {
+                Some(LoadPlan::DirectMap {
                     entries,
                     bytes,
                 })
             } else {
                 let bytes = entry_bytes(&kept);
-                Some(DirectMap {
+                Some(LoadPlan::DirectMap {
                     entries: EntrySet::from_ids(kept),
                     bytes,
                 })

@@ -8,7 +8,6 @@ use crate::c::warning::Warning;
 use std::cmp::PartialEq;
 use std::iter::Extend;
 use std::iter::Iterator;
-use std::mem::take;
 use std::ops::DerefMut;
 use std::vec::Vec;
 
@@ -16,17 +15,17 @@ impl UpdateQueue {
     /// Applies all pending updates, unbinds first, then binds, each ascending by entry id.
     /// Returns the number of applied updates.
     pub(crate) fn apply(&self, dir: &ResidencyDirectory, map: &AddressMap) -> usize {
-        let batch = take(&mut *self.lock_pending());
+        let batch = std::mem::take(&mut *self.lock_pending());
         if batch.is_empty() {
             return 0;
         }
         let mut warnings = Vec::new();
         let mut applied = 0;
-        for update in batch.values().filter(|u| u.kind == Unbind) {
+        for update in batch.values().filter(|u| u.kind == UpdateKind::Unbind) {
             Self::apply_unbind(update, dir, map, &mut warnings);
             applied += 1;
         }
-        for update in batch.values().filter(|u| u.kind == Bind) {
+        for update in batch.values().filter(|u| u.kind == UpdateKind::Bind) {
             if Self::apply_bind(update, dir, map, &mut warnings) {
                 applied += 1;
             }

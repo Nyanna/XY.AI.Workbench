@@ -20,7 +20,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::trio_planner::trioPlanner;
 use std::ops::Fn;
 use std::option::Option::None;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 #[test]
 fn resource_status_reports_available_and_loaded() {
@@ -38,7 +38,7 @@ fn resource_status_reports_available_and_loaded() {
         status(& planner, ResourceKind::Tokenizer), ResourceStatus { available : true,
         loaded : false }
     );
-    engines[0].loaded.store(true, SeqCst);
+    engines[0].loaded.store(true, Ordering::SeqCst);
     assert_eq!(
         status(& planner, ResourceKind::Tokenizer), ResourceStatus { available : true,
         loaded : true }

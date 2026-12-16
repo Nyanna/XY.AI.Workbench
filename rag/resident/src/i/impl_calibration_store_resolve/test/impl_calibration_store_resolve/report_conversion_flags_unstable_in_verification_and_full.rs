@@ -17,7 +17,7 @@ use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::te
 
 #[test]
 fn report_conversion_flags_unstable_in_verification_and_full() {
-    for stage in [Verification, Full] {
+    for stage in [StageCalibration::Verification, StageCalibration::Full] {
         let e = vec![entryCalibration(stage, comb(& [("a", "1")]), measuredCalibration(false))];
         assert!(
             record_from_report(fingerprintCalibration("1"), & report(e, front())).unwrap().unstable

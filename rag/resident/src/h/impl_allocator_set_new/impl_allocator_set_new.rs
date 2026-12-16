@@ -20,7 +20,7 @@ impl AllocatorSet {
         let mut allocators = HashMap::with_capacity(arenas.len());
         for (arena, device) in arenas {
             if allocators.contains_key(&arena.kind) {
-                return Err(DuplicateArena(arena.kind));
+                return Err(AllocatorSetError::DuplicateArena(arena.kind));
             }
             allocators
                 .insert(

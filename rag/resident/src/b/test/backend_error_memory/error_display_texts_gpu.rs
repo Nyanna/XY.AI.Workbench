@@ -5,7 +5,7 @@ use std::string::ToString;
 
 #[test]
 fn error_display_textsGpu() {
-    let e = Transfer {
+    let e = BackendErrorMemory::Transfer {
         direction: TransferDirection::D2D,
         reason: "same arena".to_string(),
     };

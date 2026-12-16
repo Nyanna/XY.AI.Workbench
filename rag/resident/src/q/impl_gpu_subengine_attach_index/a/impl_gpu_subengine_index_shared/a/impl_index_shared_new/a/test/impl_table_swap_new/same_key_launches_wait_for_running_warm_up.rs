@@ -11,16 +11,16 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::key_of::key_of;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::spawn_launch::spawn_launch;
 use std::sync::atomic::Ordering;
-use std::thread::sleep;
+use std::thread;
 
 #[test]
 fn same_key_launches_wait_for_running_warm_up() {
-    let g = gated(Succeed);
+    let g = gated(FirstCall::Succeed);
     let key = key_of("op");
     let first = spawn_launch(&g, &key);
     g.entered.recv().unwrap();
     let second = spawn_launch(&g, &key);
-    sleep(SETTLE);
+    thread::sleep(SETTLE);
     assert!(! second.is_finished());
     assert_eq!(g.lane.count(), 0);
     assert!(! g.launcher.is_warm(& key));

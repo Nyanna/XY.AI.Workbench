@@ -8,7 +8,7 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::option::Option;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 impl PathPolicy for TestPolicy {
     fn select(
@@ -17,7 +17,7 @@ impl PathPolicy for TestPolicy {
         _caps: &CapabilitySet,
         _device: DeviceHandle,
     ) -> Option<ComputePath> {
-        self.calls.fetch_add(1, SeqCst);
-        (req.kind() == Scorer).then(|| self.answer.clone())
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        (req.kind() == ResourceKind::Scorer).then(|| self.answer.clone())
     }
 }

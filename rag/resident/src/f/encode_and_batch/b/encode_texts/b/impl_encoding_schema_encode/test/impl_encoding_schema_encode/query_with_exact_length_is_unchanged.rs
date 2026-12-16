@@ -11,6 +11,6 @@ use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode:
 #[test]
 fn query_with_exact_length_is_unchanged() {
     let t = loadedEncoding(32);
-    let q = mv(4, 8).encode(&t, "hello", Query).unwrap();
+    let q = mv(4, 8).encode(&t, "hello", EmbedMode::Query).unwrap();
     assert_eq!(q.ids, vec![CLS, 7, 2, SEP]);
 }

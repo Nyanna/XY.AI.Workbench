@@ -5,7 +5,7 @@ use crate::a::pinned_buffer::PinnedBuffer;
 impl ArenaBytes<'_> {
     pub(crate) fn host_source(&self) -> HostSource<'_> {
         match self {
-            Ordinary(bytes) => Pageable(bytes),
+            ArenaBytes::Ordinary(bytes) => HostSource::Pageable(bytes),
             ArenaBytes::Pinned(buffer) => HostSource::Pinned(buffer),
         }
     }

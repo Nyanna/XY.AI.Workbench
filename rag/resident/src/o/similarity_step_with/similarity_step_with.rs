@@ -48,9 +48,9 @@ pub(crate) fn similarity_step_with(
     calibration: Option<&CpuScoringCalibration>,
 ) -> Result<RamData, ResidentTaskError> {
     let kind = step.step.node.operation.kind();
-    let request = similarity_request(step, Cpu, &store.id)?;
+    let request = similarity_request(step, DeviceClass::Cpu, &store.id)?;
     let queries = [request.query.to_vec()];
-    if calibration.is_some() && request.params.scoring != Cosine {
+    if calibration.is_some() && request.params.scoring != Scoring::Cosine {
         return Err(
             cpu_op_error(kind, "CPU scoring calibration covers cosine only".to_string()),
         );
@@ -82,7 +82,7 @@ pub(crate) fn similarity_step_with(
             .as_ref()
             .is_ok_and(|output| output.per_query.iter().any(|hits| !hits.is_empty()))
         {
-            debug!(
+            log::debug!(
                 "device=cpu stage=similarity requested={} position={} profiles={} status={:?} kernel={}",
                 request.params.precision.level(), dispatch.position.level(), dispatch
                 .eligible, dispatch.status, dispatch.name
@@ -94,5 +94,5 @@ pub(crate) fn similarity_step_with(
     }
         .map_err(|e| cpu_op_error(kind, e.to_string()))?;
     let hits = output.per_query.into_iter().next().unwrap_or_default();
-    Ok(HitList(hits.into_iter().map(|hit| (hit.id, hit.score)).collect()))
+    Ok(RamData::HitList(hits.into_iter().map(|hit| (hit.id, hit.score)).collect()))
 }

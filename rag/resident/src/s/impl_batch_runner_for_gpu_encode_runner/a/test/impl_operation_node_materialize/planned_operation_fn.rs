@@ -10,12 +10,12 @@ use std::default::Default;
 
 pub(crate) fn planned_operation() -> PlannedOperation {
     let resource = ResourceRequirements::new(
-        Scorer,
-        Any,
+        ResourceKind::Scorer,
+        ExecutionEnvironment::Any,
     );
     PlannedOperation::new(
         OperationDescriptor::new(
-            Similarity,
+            OperationKind::Similarity,
             OperationParams::new(resource),
         ),
         OperationConfig::default(),

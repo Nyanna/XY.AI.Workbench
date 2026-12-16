@@ -11,7 +11,7 @@ use crate::a::lock::lock;
 use std::clone::Clone;
 use std::result::Result::Err;
 use std::sync::Arc;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 #[test]
 fn the_headroom_is_part_of_the_fit_check() {
@@ -19,7 +19,7 @@ fn the_headroom_is_part_of_the_fit_check() {
     let mut cfg = configFixture();
     cfg.headroom = 62 * MIBFixture;
     let vram = VramManager::new(0, Arc::clone(&backend) as Arc<dyn GpuBackendBackend>, &cfg);
-    backend.free.store(64 * MIBFixture, SeqCst);
+    backend.free.store(64 * MIBFixture, Ordering::SeqCst);
     assert!(matches!(vram.ensure_arenas(), Err(GpuError::Budget(_))));
     assert!(lock(& backend.reserved).is_empty());
 }

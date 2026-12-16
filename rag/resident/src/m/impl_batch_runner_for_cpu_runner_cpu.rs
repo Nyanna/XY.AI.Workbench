@@ -10,7 +10,6 @@ use crate::e::lane::Lane;
 use crate::a::launch::Launch;
 use crate::a::row_span::RowSpan;
 use log::warn;
-use std::mem::replace;
 use std::option::Option::None;
 use std::result::Result;
 use std::vec::Vec;
@@ -22,7 +21,7 @@ impl<P: CpuPayload> BatchRunner<P> for CpuRunnerCpu<P> {
         _batch: ExecBatch<P>,
         _result: Result<
             (),
-            EventError,
+            crate::b::event_error::EventError,
         >,
     ) {
         warn!(
@@ -31,7 +30,7 @@ impl<P: CpuPayload> BatchRunner<P> for CpuRunnerCpu<P> {
     }
 
     fn run(&self, lane: &mut Lane, batch: &mut ExecBatch<P>) -> Launch {
-        let owned = replace(
+        let owned = std::mem::replace(
             batch,
             ExecBatch {
                 tasks: Vec::new(),
@@ -41,6 +40,6 @@ impl<P: CpuPayload> BatchRunner<P> for CpuRunnerCpu<P> {
         );
         let ctx = CpuContext::new(&self.sub, lane);
         P::execute_batch(owned, &ctx);
-        Finished
+        Launch::Finished
     }
 }

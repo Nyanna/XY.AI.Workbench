@@ -13,16 +13,16 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel
 
 #[test]
 fn first_configuration_error_wins() {
-    let mut cfg = configSubengine("", CpuHandle);
-    cfg.own_queue = Shared;
-    cfg.lanes.push(LaneConfig::preset(Query, CpuHandle));
+    let mut cfg = configSubengine("", DeviceHandle::Cpu);
+    cfg.own_queue = QueueKind::Shared;
+    cfg.lanes.push(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu));
     assert!(invalid_text(config_error(cfg)).contains("own queue"));
-    let mut cfg = configSubengine("", CpuHandle);
+    let mut cfg = configSubengine("", DeviceHandle::Cpu);
     cfg.own_capabilities = shared_caps();
     cfg.shared_capabilities = own_caps();
-    cfg.lanes.push(LaneConfig::preset(Query, CpuHandle));
+    cfg.lanes.push(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu));
     assert!(invalid_text(config_error(cfg)).contains("shared"));
-    let mut cfg = configSubengine("", CpuHandle);
-    cfg.lanes.push(LaneConfig::preset(Query, CpuHandle));
+    let mut cfg = configSubengine("", DeviceHandle::Cpu);
+    cfg.lanes.push(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu));
     assert!(invalid_text(config_error(cfg)).contains("twice"));
 }

@@ -10,7 +10,7 @@ use std::option::Option::Some;
 fn lengths_offsets_and_lookup() {
     let v = VariableLayout::from_lengths(10, &[4, 0, 0, 6, 0]).unwrap();
     assert_eq!(v.offsets().unwrap(), & [10, 14, 14, 14, 20, 20]);
-    let l = Variable(v);
+    let l = AddrLayout::Variable(v);
     assert_eq!(l.len(), 5);
     assert_eq!(l.slot_of(Addr(9)), None);
     assert_eq!(l.slot_of(Addr(10)), Some(SlotKernel(0)));

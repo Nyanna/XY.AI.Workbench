@@ -20,11 +20,11 @@ impl PoolNorm {
     ) -> Result<Vec<f32>, PoolNormError> {
         self.check_shapes(hidden, mask, batch, seq)?;
         match self.pooling {
-            Cls => {
-                Err(UnsupportedPooling(format!("{:?}", Pooling::Cls)))
+            Pooling::Cls => {
+                Err(PoolNormError::UnsupportedPooling(format!("{:?}", Pooling::Cls)))
             }
-            PerToken => Ok(hidden.to_vec()),
-            Mean => {
+            Pooling::PerToken => Ok(hidden.to_vec()),
+            Pooling::Mean => {
                 let dim = self.dim;
                 let mut out = vec![0.0f32; batch * dim];
                 let mut acc = vec![0.0f64; dim];

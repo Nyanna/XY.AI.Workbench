@@ -10,7 +10,7 @@ impl TokenizerTokenizer {
         let encoding = self
             .inner
             .encode(text, true)
-            .map_err(|e| Encode {
+            .map_err(|e| TokenizerError::Encode {
                 reason: e.to_string(),
             })?;
         let mut ids = encoding.get_ids().to_vec();

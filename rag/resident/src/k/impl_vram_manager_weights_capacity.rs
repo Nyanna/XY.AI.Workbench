@@ -4,6 +4,6 @@ use crate::j::vram_manager::VramManager;
 
 impl VramManager {
     pub(crate) fn weights_capacity(&self) -> u64 {
-        self.capacities.get(Weights)
+        self.capacities.get(ArenaKind::Weights)
     }
 }

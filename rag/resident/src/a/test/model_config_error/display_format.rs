@@ -4,7 +4,7 @@ use std::string::ToString;
 
 #[test]
 fn display_format() {
-    let e = Incompatible {
+    let e = ModelConfigError::Incompatible {
         reason: "x".into(),
     };
     assert_eq!(e.to_string(), "inkompatible Modellkonfiguration: x");

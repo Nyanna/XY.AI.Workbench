@@ -9,7 +9,7 @@ use std::iter::Extend;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread::spawn;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -24,7 +24,7 @@ fn callback_and_poll_race_hands_over_exactly_once() {
         callbacks.push(cb);
         ctls.push(ctl);
     }
-    let firing = spawn(move || {
+    let firing = thread::spawn(move || {
         for cb in callbacks {
             cb.fire();
         }
@@ -33,7 +33,7 @@ fn callback_and_poll_race_hands_over_exactly_once() {
     let pollers: Vec<_> = (0..3)
         .map(|_| {
             let gc = Arc::clone(&gc);
-            spawn(move || {
+            thread::spawn(move || {
                 let mut seen = Vec::new();
                 while seen.len() < n as usize {
                     let got = gc.poll();

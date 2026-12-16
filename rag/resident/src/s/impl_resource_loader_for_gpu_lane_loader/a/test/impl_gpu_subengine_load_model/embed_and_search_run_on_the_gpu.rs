@@ -1,4 +1,3 @@
-use crate::d::ram_data::RamData::ScoredHitResult as RamDataScoredHitResult;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
@@ -18,6 +17,7 @@ use crate::a::model_id::ModelId;
 use crate::r::impl_resident_stats::a::op_class::OpClass;
 use crate::b::payload_index::PayloadIndex;
 use crate::a::precision::Precision;
+use crate::d::ram_data::RamData;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::c::scored_hit_result::ScoredHitResult;
@@ -38,7 +38,7 @@ use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::convert::Into;
 use std::default::Default;
-use std::fs::remove_dir_all;
+use std::fs;
 use std::iter::Iterator;
 use std::mem::drop;
 use std::ops::Fn;
@@ -72,30 +72,30 @@ fn embed_and_search_run_on_the_gpu() {
         let payload = store.index().read(*id);
         assert_eq!(ChunkMeta::decode(& payload.meta).as_ref(), Ok(meta));
     }
-    let query = Embed {
+    let query = ResidentTask::Embed {
         texts: vec!["which programming language is built for memory safety?".into()],
-        mode: Query,
+        mode: EmbeddingMode::Query,
         model: e5_model(),
         target: None,
     };
     let embedded = wait_output(engine.enqueue(query, TaskParams::default()).unwrap());
-    let Ok(Ram(Floats(vector))) = embedded else {
+    let Ok(StepOutput::Ram(RamData::Floats(vector))) = embedded else {
         panic!("query embedding must succeed: {embedded:?}");
     };
     let norm = vector.iter().map(|v| v * v).sum::<f32>().sqrt();
     assert!((norm - 1.0).abs() < 1e-2, "query norm {norm}");
-    let search = Search {
+    let search = ResidentTask::Search {
         query: vector,
         index: IndexId("docs".into()),
         model: e5_model(),
         top_k: 2,
-        scoring: Cosine,
+        scoring: Scoring::Cosine,
         precision: Precision::default(),
     };
     let found = wait_output(engine.enqueue(search, TaskParams::default()).unwrap());
     let hits = match &found {
-        Ok(Ram(HitList(hits))) => hits.clone(),
-        Ok(Ram(RamDataScoredHitResult(result))) => {
+        Ok(StepOutput::Ram(RamData::HitList(hits))) => hits.clone(),
+        Ok(StepOutput::Ram(RamData::ScoredHitResult(result))) => {
             result.hits.iter().map(|hit| (hit.id, hit.score)).collect()
         }
         other => panic!("search must succeed: {other:?}"),
@@ -110,19 +110,19 @@ fn embed_and_search_run_on_the_gpu() {
             .map(|(_, _, n)| *n)
             .sum::<u64>()
     };
-    let gpu = Gpu(0);
+    let gpu = DeviceClass::Gpu(0);
     assert_eq!(count(gpu, OpClass::Embedding), 2, "{ops:?}");
     assert_eq!(count(gpu, OpClass::Similarity), 1, "{ops:?}");
     assert_eq!(count(gpu, OpClass::TopK), 1, "{ops:?}");
     assert!(count(gpu, OpClass::IndexWrite) > 0, "{ops:?}");
     assert!(count(DeviceClass::Cpu, OpClass::Tokenization) > 0, "{ops:?}");
     let off_cpu = [
-        Embedding,
-        Pooling,
-        L2Normalization,
-        Similarity,
-        TopK,
-        IndexWrite,
+        OpClass::Embedding,
+        OpClass::Pooling,
+        OpClass::L2Normalization,
+        OpClass::Similarity,
+        OpClass::TopK,
+        OpClass::IndexWrite,
     ];
     for class in off_cpu {
         assert_eq!(
@@ -132,5 +132,5 @@ fn embed_and_search_run_on_the_gpu() {
     assert!(engine.shutdown().is_ok());
     drop(engine);
     drop(store);
-    let _ = remove_dir_all(&dir);
+    let _ = fs::remove_dir_all(&dir);
 }

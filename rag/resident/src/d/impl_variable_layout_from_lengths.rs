@@ -10,17 +10,17 @@ impl VariableLayout {
     /// Contiguous: exclusive prefix sum of the lengths on `base`; n lengths give n+1 offsets.
     pub(crate) fn from_lengths(base: u64, lengths: &[u64]) -> Result<Self, AddrLayoutError> {
         if lengths.len() > u32::MAX as usize {
-            return Err(TooManyEntries);
+            return Err(AddrLayoutError::TooManyEntries);
         }
         let mut offsets = Vec::with_capacity(lengths.len() + 1);
         let mut cur = base;
         offsets.push(cur);
         for &len in lengths {
-            cur = cur.checked_add(len).ok_or(Overflow)?;
+            cur = cur.checked_add(len).ok_or(AddrLayoutError::Overflow)?;
             offsets.push(cur);
         }
         Ok(Self {
-            repr: Offsets(offsets),
+            repr: VariableRepr::Offsets(offsets),
         })
     }
 }

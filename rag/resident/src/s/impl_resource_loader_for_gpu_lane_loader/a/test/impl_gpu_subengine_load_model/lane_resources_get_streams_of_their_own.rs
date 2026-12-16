@@ -37,16 +37,16 @@ fn lane_resources_get_streams_of_their_own() {
                 shared: None,
                 filter: Arc::new(|_: &MetaCuda| true),
                 completion: Some(Arc::new(GpuCompletion::new(notifier.clone()))),
-                limit: Tasks(1),
+                limit: BatchLimit::Tasks(1),
                 notifier: notifier.clone(),
-                kind: Scorer,
+                kind: ResourceKind::Scorer,
                 device,
             },
             Arc::new(Recorder::default()) as Arc<dyn BatchRunner<JobCuda>>,
         )
     };
-    assert!(matches!(build(DeviceHandle::CpuHandle), Err(GpuError::InvalidConfig(_))));
-    let resource = build(GpuHandle(0)).unwrap();
+    assert!(matches!(build(DeviceHandle::Cpu), Err(GpuError::InvalidConfig(_))));
+    let resource = build(DeviceHandle::Gpu(0)).unwrap();
     assert_eq!(resource.lane_count(), GpuConfig::default().worker_lanes);
     assert!(! sub.core().is_active());
 }

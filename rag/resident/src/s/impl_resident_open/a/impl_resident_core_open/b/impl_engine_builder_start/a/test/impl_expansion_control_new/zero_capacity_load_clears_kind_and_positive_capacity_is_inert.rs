@@ -10,15 +10,15 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 #[test]
 fn zero_capacity_load_clears_kind_and_positive_capacity_is_inert() {
     let control = ExpansionControl::new();
-    let (t, s) = (Tokenizer, Scorer);
+    let (t, s) = (ResourceKind::Tokenizer, ResourceKind::Scorer);
     control.report_iteration(t, &idleBackpressure(vec![notice(t, "a")]));
     control.report_iteration(s, &idleBackpressure(vec![notice(s, "b")]));
     control.observe_load(&loadBackpressure(t, 4));
-    control.observe_load(&loadBackpressure(Encoder, 4));
+    control.observe_load(&loadBackpressure(ResourceKind::Encoder, 4));
     assert_eq!(control.snapshot().len(), 2);
     assert!(control.notifications(ResourceKind::Encoder).is_empty());
     control.observe_load(&loadBackpressure(t, 0));
     assert_eq!(control.underserved(), vec![s]);
-    control.observe_load(&loadBackpressure(Encoder, 0));
+    control.observe_load(&loadBackpressure(ResourceKind::Encoder, 0));
     assert_eq!(control.underserved(), vec![s]);
 }

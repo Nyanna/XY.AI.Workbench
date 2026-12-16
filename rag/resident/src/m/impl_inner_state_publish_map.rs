@@ -20,14 +20,14 @@ impl InnerState {
         let store = self.services.mapping_store();
         let mut attempt = 1;
         loop {
-            let mut map = store.next().map_err(Mapping)?;
-            edit(&mut map).map_err(Mapping)?;
+            let mut map = store.next().map_err(GpuManagerError::Mapping)?;
+            edit(&mut map).map_err(GpuManagerError::Mapping)?;
             match store.publish(map) {
                 Ok(epoch) => return Ok(epoch),
-                Err(StaleMapping { .. }) if attempt < PUBLISH_ATTEMPTS => {
+                Err(MapError::StaleMapping { .. }) if attempt < PUBLISH_ATTEMPTS => {
                     attempt += 1;
                 }
-                Err(e) => return Err(Mapping(e)),
+                Err(e) => return Err(GpuManagerError::Mapping(e)),
             }
         }
     }

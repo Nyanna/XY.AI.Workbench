@@ -39,18 +39,18 @@ use std::vec::Vec;
 #[test]
 fn pooling_is_identity_and_l2_normalizes_rows() {
     let data = embed_task(&["a", "b"], None);
-    let floats = |values: Vec<f32>| Data(Ram(Floats(values)));
+    let floats = |values: Vec<f32>| ChainInput::Data(StepOutput::Ram(RamData::Floats(values)));
     let rows = vec![3.0, 4.0, 0.0, 0.0];
-    let (pool, pool_task) = single_step(&data, TaskId(1), Pooling, floats(rows.clone()));
+    let (pool, pool_task) = single_step(&data, TaskId(1), OperationKind::Pooling, floats(rows.clone()));
     let (norm, norm_task) =
-        single_step(&data, TaskId(2), L2Normalization, floats(rows.clone()));
+        single_step(&data, TaskId(2), OperationKind::L2Normalization, floats(rows.clone()));
     let (ragged, ragged_task) =
-        single_step(&data, TaskId(3), L2Normalization, floats(vec![1.0; 3]));
+        single_step(&data, TaskId(3), OperationKind::L2Normalization, floats(vec![1.0; 3]));
     let (wrong, wrong_task) = single_step(
         &data,
         TaskId(4),
-        Tokenization,
-        Data(Ram(TextList(vec!["a".into()]))),
+        OperationKind::Tokenization,
+        ChainInput::Data(StepOutput::Ram(RamData::TextList(vec!["a".into()]))),
     );
     let runner = EncodeRunner { sub: e5_subengine(), closer: test_closer(), dimension: 2 };
     let mut lane = test_lane();
@@ -62,7 +62,7 @@ fn pooling_is_identity_and_l2_normalizes_rows() {
     assert!(matches!(task_output(&ragged_task), Err(ResidentTaskError::Contract(_))));
     assert!(matches!(
         task_output(&wrong_task),
-        Err(ResidentTaskError::Op { kind: OperationKind::Tokenization, device: DeviceKind::CpuKind, .. })
+        Err(ResidentTaskError::Op { kind: OperationKind::Tokenization, device: DeviceKind::Cpu, .. })
     ));
     assert_eq!(
         runner.closer.counters.snapshot().ops,

@@ -7,7 +7,7 @@ use std::option::Option::Some;
 
 impl<H: Send + Sync + 'static> ResourceRegistry<H> {
     pub(crate) fn is_loaded(&self, key: &str) -> bool {
-        self.state(key) == Some(Ready)
+        self.state(key) == Some(ResourceState::Ready)
     }
 }
 

@@ -27,16 +27,16 @@ impl<A: Borrow<Allocator>> SegmentArena<A> {
         let mut st = self.lock();
         let region = seg.region;
         if !st.live.contains_key(&region) || !self.alloc().is_live(&region) {
-            return Err(StaleRegion);
+            return Err(SegmentArenaError::StaleRegion);
         }
         if let Some(r) = &st.replacement {
             if r.old.region == region || r.new.region == region {
-                return Err(ReplacementInProgress);
+                return Err(SegmentArenaError::ReplacementInProgress);
             }
         }
         let result = match readers {
-            None => self.alloc().free(&region),
-            After(ev) => self.alloc().free_deferred(&region, ev),
+            Readers::None => self.alloc().free(&region),
+            Readers::After(ev) => self.alloc().free_deferred(&region, ev),
         };
         result.map_err(|e| map_allocator_error(e, region.len()))?;
         st.live.remove(&region);

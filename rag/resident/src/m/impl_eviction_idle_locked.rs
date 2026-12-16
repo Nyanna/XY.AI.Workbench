@@ -29,6 +29,6 @@ impl Eviction {
             keys.sort();
             keys
         };
-        self.run(tier, keys, Idle)
+        self.run(tier, keys, EvictReason::Idle)
     }
 }

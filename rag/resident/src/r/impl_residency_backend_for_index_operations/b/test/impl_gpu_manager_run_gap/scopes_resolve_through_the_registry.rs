@@ -12,10 +12,10 @@ fn scopes_resolve_through_the_registry() {
     let f = FixtureFixture::new();
     f.put(1, 2, 1.0);
     f.put(2, 2, 2.0);
-    let resolved = f.manager.resolve_scope(&Set(set(&[4, 5]))).unwrap();
+    let resolved = f.manager.resolve_scope(&Scope::Set(set(&[4, 5]))).unwrap();
     assert_eq!(resolved.len(), 2);
-    let everything = f.manager.resolve_scope(&All).unwrap();
+    let everything = f.manager.resolve_scope(&Scope::All).unwrap();
     assert_eq!(everything.len(), 2);
-    let err = f.manager.resolve_scope(&Range { start: 1, end: 3 }).unwrap_err();
+    let err = f.manager.resolve_scope(&Scope::Range { start: 1, end: 3 }).unwrap_err();
     assert!(matches!(err, GpuManagerError::Resolve(ResolveError::Unsupported { .. })));
 }

@@ -10,7 +10,7 @@ use std::string::String;
 /// Validates a detected CC and returns the JIT arch string for it.
 pub(crate) fn jit_target_for(detected: ComputeCapability) -> Result<String, TargetEnvError> {
     if detected < MIN_ACQUIRE_CC {
-        Err(UnsupportedCapability(detected))
+        Err(TargetEnvError::UnsupportedCapability(detected))
     } else {
         Ok(detected.jit_arch())
     }

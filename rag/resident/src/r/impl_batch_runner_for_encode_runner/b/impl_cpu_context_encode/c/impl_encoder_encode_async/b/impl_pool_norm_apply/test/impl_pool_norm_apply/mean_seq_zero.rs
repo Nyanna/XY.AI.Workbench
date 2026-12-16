@@ -7,7 +7,7 @@ use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c
 
 #[test]
 fn mean_seq_zero() {
-    let p = pnPooling(Mean, Normalization::L2, 3);
+    let p = pnPooling(Pooling::Mean, Normalization::L2, 3);
     let out = p.apply(&[], &[], 2, 0).unwrap();
     assert_eq!(out.vectors, vec![0.0; 6]);
     assert_eq!(out.degenerate_count, 2);

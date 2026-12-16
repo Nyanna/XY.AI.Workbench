@@ -14,8 +14,8 @@ use std::result::Result::Err;
 
 #[test]
 fn prefix_requires_declared_method() {
-    let index = FakeIndexScope::new(&[Range]);
+    let index = FakeIndexScope::new(&[AccessMethod::Range]);
     let out = ScopeResolverRegistry::default()
-        .resolve(&Prefix { bytes: vec![1] }, &ctx(&index, None));
+        .resolve(&Scope::Prefix { bytes: vec![1] }, &ctx(&index, None));
     assert_eq!(out, Err(unsupported_err("prefix")));
 }

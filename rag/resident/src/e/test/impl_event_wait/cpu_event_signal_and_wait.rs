@@ -5,8 +5,7 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::result::Result::Ok;
 use std::string::ToString;
-use std::thread::sleep;
-use std::thread::spawn;
+use std::thread;
 use std::time::Duration;
 use std::vec::Vec;
 
@@ -18,10 +17,10 @@ fn cpu_event_signal_and_wait() {
     let waiters: Vec<_> = (0..3)
         .map(|_| {
             let e = ev.clone();
-            spawn(move || e.wait())
+            thread::spawn(move || e.wait())
         })
         .collect();
-    sleep(Duration::from_millis(20));
+    thread::sleep(Duration::from_millis(20));
     sig.signal();
     sig.signal();
     for w in waiters {

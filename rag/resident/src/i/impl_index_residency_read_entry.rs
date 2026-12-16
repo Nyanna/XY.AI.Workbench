@@ -24,7 +24,7 @@ impl IndexResidency {
     ) -> Result<OwnedPayload, ResidencyErrorIndex> {
         let index = self.index()?;
         if let Some(range) = hint {
-            self.inner.hint(range.offset, range.len, WillNeed);
+            self.inner.hint(range.offset, range.len, AdviceAdvice::WillNeed);
         }
         read_blocking(move || OwnedPayload::from(index.read(id)))
             .await

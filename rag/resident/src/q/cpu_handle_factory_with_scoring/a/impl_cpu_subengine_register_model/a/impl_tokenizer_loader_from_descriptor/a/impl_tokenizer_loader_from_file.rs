@@ -9,6 +9,6 @@ impl TokenizerLoader {
         schema: TokenizerSchema,
         max_seq_len: usize,
     ) -> Self {
-        Self::new(File(path), schema, max_seq_len)
+        Self::new(TokenizerSource::File(path), schema, max_seq_len)
     }
 }

@@ -29,7 +29,7 @@ fn encoders_are_owned_registered_and_replaced_in_place() {
     r.core.activate().unwrap();
     r.core.adopt_encoder(m2.clone(), enc.clone()).unwrap();
     r.core.adopt_encoder(m1.clone(), enc.clone()).unwrap();
-    let own = r.regs.entries_of(Cpu, Encoder);
+    let own = r.regs.entries_of(QueueKind::Cpu, ResourceKind::Encoder);
     assert_eq!(
         own.iter().map(| x | x.model.clone().unwrap()).collect::< Vec < _ >> (), vec![m1
         .clone(), m2.clone()]

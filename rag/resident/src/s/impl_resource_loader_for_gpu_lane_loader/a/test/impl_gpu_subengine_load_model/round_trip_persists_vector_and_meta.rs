@@ -18,7 +18,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::sample_vector::sample_vector;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::scratch_dir_scratch_dir::scratch_dirScratchDir;
 use std::convert::Into;
-use std::fs::remove_dir_all;
+use std::fs;
 use std::mem::drop;
 use std::ops::Deref;
 use std::result::Result::Ok;
@@ -46,5 +46,5 @@ fn round_trip_persists_vector_and_meta() {
         descriptor.dimension
     );
     drop(reopened);
-    remove_dir_all(&dir).unwrap();
+    fs::remove_dir_all(&dir).unwrap();
 }

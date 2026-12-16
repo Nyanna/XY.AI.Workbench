@@ -7,6 +7,6 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel
 
 #[test]
 fn rejects_empty_name() {
-    let cfg = configSubengine("", CpuHandle);
+    let cfg = configSubengine("", DeviceHandle::Cpu);
     assert!(invalid_text(config_error(cfg)).contains("name"));
 }

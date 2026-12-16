@@ -15,11 +15,11 @@ use std::sync::Arc;
 fn lane_factory_creates_lanes_with_a_stream_of_the_device() {
     let backend = MockBackendFixture::single();
     let factory = GpuLaneFactory::new(Arc::clone(&backend) as Arc<dyn GpuBackendBackend>, 0);
-    for kind in [Query, Insert, CopyH2D] {
-        let cfg = LaneConfig::preset(kind, GpuHandle(0));
+    for kind in [LaneKind::Query, LaneKind::Insert, LaneKind::CopyH2D] {
+        let cfg = LaneConfig::preset(kind, DeviceHandle::Gpu(0));
         let lane = factory.create(&cfg).unwrap();
         assert_eq!(lane.kind(), kind);
-        assert_eq!(lane.device(), DeviceHandle::GpuHandle(0));
+        assert_eq!(lane.device(), DeviceHandle::Gpu(0));
         assert!(lane.stream().is_some());
     }
     let streams = lock(&backend.streams).clone();

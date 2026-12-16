@@ -22,7 +22,7 @@ use std::result::Result::Ok;
 #[test]
 fn no_capability_blocks_jit_only() {
     let f = fixture_withKernel(
-        CpuHandle,
+        DeviceHandle::Cpu,
         None,
         Box::new(ok_image),
         Box::new(|_, _| Ok(())),

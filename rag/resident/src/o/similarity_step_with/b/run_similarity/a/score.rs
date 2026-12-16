@@ -4,8 +4,8 @@ use crate::a::sq_dist_cpu::sq_distCpu;
 
 pub(crate) fn score(scoring: Scoring, a: &[f32], b: &[f32]) -> f32 {
     match scoring {
-        DotProduct => dotCpu(a, b),
-        NegEuclidean => -sq_distCpu(a, b).sqrt(),
+        Scoring::DotProduct => dotCpu(a, b),
+        Scoring::NegEuclidean => -sq_distCpu(a, b).sqrt(),
         _ => {
             let na = dotCpu(a, a).sqrt();
             let nb = dotCpu(b, b).sqrt();

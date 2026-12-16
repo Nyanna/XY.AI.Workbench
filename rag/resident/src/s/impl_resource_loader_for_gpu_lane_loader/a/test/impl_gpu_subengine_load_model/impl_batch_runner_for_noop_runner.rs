@@ -14,11 +14,11 @@ impl BatchRunner<JobSubengine> for NoopRunner {
         _batch: ExecBatch<JobSubengine>,
         _result: Result<
             (),
-            EventError,
+            crate::b::event_error::EventError,
         >,
     ) {}
 
     fn run(&self, _lane: &mut Lane, _batch: &mut ExecBatch<JobSubengine>) -> Launch {
-        Pending
+        Launch::Pending
     }
 }

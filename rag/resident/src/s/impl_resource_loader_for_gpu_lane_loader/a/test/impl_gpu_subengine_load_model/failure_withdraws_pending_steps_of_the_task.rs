@@ -35,24 +35,24 @@ use std::result::Result::Err;
 #[test]
 fn failure_withdraws_pending_steps_of_the_task() {
     let data = embed_task(&["a"], None);
-    let rows = || Data(Ram(Floats(vec![1.0])));
+    let rows = || ChainInput::Data(StepOutput::Ram(RamData::Floats(vec![1.0])));
     let (mut failing, failing_task) = single_step(
         &data,
         TaskId(1),
-        Pooling,
+        OperationKind::Pooling,
         rows(),
     );
     failing.step.context = TaskContext::new(TaskId(1), 3, 2);
     let (pending, _) = single_step(
         &data,
         TaskId(1),
-        L2Normalization,
+        OperationKind::L2Normalization,
         rows(),
     );
     let (other, _) = single_step(
         &data,
         TaskId(9),
-        L2Normalization,
+        OperationKind::L2Normalization,
         rows(),
     );
     let closer = test_closer();
@@ -62,7 +62,7 @@ fn failure_withdraws_pending_steps_of_the_task() {
     closer
         .run_each(
             vec![failing],
-            |_| Err(Contract("bad rows".into())),
+            |_| Err(ResidentTaskError::Contract("bad rows".into())),
         );
     assert_eq!(
         task_output(& failing_task), Err(ResidentTaskError::Contract("bad rows".into()))

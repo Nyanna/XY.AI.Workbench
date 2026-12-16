@@ -7,7 +7,7 @@ use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::
 
 #[test]
 fn evict_frees_segments_in_lru_order() {
-    let (_, m) = manager_with(Ok);
+    let (_, m) = manager_with(Mode::Ok);
     m.mark_segment_loaded(1, 100);
     m.mark_segment_loaded(2, 200);
     m.mark_segment_loaded(3, 300);

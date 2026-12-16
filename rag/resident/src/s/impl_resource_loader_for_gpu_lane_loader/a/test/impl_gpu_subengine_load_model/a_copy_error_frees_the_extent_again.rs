@@ -18,7 +18,7 @@ fn a_copy_error_frees_the_extent_again() {
     let dir = TestDirVram::new();
     let file = small_file(&dir);
     let backend = MockBackendFixture::single();
-    *lock(&backend.shrink) = Some(Weights);
+    *lock(&backend.shrink) = Some(ArenaKind::Weights);
     let vram = managerVram(&backend);
     let err = vram.stage_weights(&file, &allVram).err().unwrap();
     assert!(

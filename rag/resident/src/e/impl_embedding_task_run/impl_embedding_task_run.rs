@@ -29,22 +29,22 @@ impl EmbeddingTask {
         if texts.is_empty() {
             return Ok(
                 match self.target {
-                    Some(_) => EntryRefs(Vec::new()),
-                    None => Embeddings(Vec::new()),
+                    Some(_) => TaskResult::EntryRefs(Vec::new()),
+                    None => TaskResult::Embeddings(Vec::new()),
                 },
             );
         }
         let vectors = backend
             .embed(&self.model, self.mode, texts, &self.extensions)
-            .map_err(Backend)?;
+            .map_err(EmbeddingError::Backend)?;
         if vectors.len() != texts.len() {
-            return Err(CountMismatch {
+            return Err(EmbeddingError::CountMismatch {
                 expected: texts.len(),
                 got: vectors.len(),
             });
         }
         let Some(target) = &self.target else {
-            return Ok(Embeddings(vectors));
+            return Ok(TaskResult::Embeddings(vectors));
         };
         let expected = vectors.len();
         let metadata = texts
@@ -57,13 +57,13 @@ impl EmbeddingTask {
             .collect();
         let ids = target
             .write(vectors, metadata, &self.extensions)
-            .map_err(Target)?;
+            .map_err(EmbeddingError::Target)?;
         if ids.len() != expected {
-            return Err(CountMismatch {
+            return Err(EmbeddingError::CountMismatch {
                 expected,
                 got: ids.len(),
             });
         }
-        Ok(EntryRefs(ids))
+        Ok(TaskResult::EntryRefs(ids))
     }
 }

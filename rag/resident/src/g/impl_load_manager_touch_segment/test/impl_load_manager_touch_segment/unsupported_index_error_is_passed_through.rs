@@ -9,7 +9,7 @@ use std::result::Result::Err;
 
 #[test]
 fn unsupported_index_error_is_passed_through() {
-    let (_, m) = manager_with(Unsupported);
+    let (_, m) = manager_with(Mode::Unsupported);
     assert_eq!(
         m.load_summaries(& [NodeId(1)]),
         Err(IndexError::Unsupported(AccessMethod::Centroid))

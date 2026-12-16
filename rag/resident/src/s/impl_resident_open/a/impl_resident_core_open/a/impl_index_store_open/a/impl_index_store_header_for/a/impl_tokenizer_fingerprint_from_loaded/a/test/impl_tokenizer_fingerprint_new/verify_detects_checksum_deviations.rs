@@ -17,7 +17,7 @@ fn verify_detects_checksum_deviations() {
     flipped[3].vector[1] ^= 0x0100;
     let bytes = write_fileParquet(6, &flipped, 4);
     match verify_error(&bytes, 6) {
-        Checksum { row, entry_id, stored, computed } => {
+        DecodeError::Checksum { row, entry_id, stored, computed } => {
             assert_eq!((row, entry_id, stored), (3, 40, good));
             assert_ne!(computed, good);
         }
@@ -27,7 +27,7 @@ fn verify_detects_checksum_deviations() {
     moved[5].checksum = Some(clean[5].stored_checksum());
     moved[5].end += 1;
     match verify_error(&write_fileParquet(6, &moved, 4), 6) {
-        Checksum { row, entry_id, .. } => {
+        DecodeError::Checksum { row, entry_id, .. } => {
             assert_eq!((row, entry_id), (5, 60))
         }
         other => panic!("{other:?}"),
@@ -35,7 +35,7 @@ fn verify_detects_checksum_deviations() {
     let mut stored = clean.clone();
     stored[0].checksum = Some(clean[0].stored_checksum() ^ 1);
     match verify_error(&write_fileParquet(6, &stored, 4), 6) {
-        Checksum { row, entry_id, stored: s, computed } => {
+        DecodeError::Checksum { row, entry_id, stored: s, computed } => {
             assert_eq!((row, entry_id), (0, 10));
             assert_eq!(s, computed ^ 1);
         }

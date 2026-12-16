@@ -16,7 +16,7 @@ use std::result::Result;
 
 impl BatchCompute for GpuBatchCompute {
     fn kind(&self) -> DeviceKind {
-        GpuKind
+            DeviceKind::Gpu
         }
 
     fn run(

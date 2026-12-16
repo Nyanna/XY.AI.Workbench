@@ -36,32 +36,32 @@ impl InnerState {
         segment: Segment,
     ) -> Result<Unpublished, GpuManagerError> {
         let handle = RegionHandle::new(
-                IndexSegments,
+                ArenaKind::IndexSegments,
                 segment.offset,
                 segment.len,
                 segment.region.generation(),
             )
-            .map_err(|e| Memory(e.to_string()))?;
+            .map_err(|e| GpuManagerError::Memory(e.to_string()))?;
         let device_base = self
             .services
             .device_base(&handle)
-            .ok_or_else(|| Memory(
+            .ok_or_else(|| GpuManagerError::Memory(
                 "segment has no device address".into(),
             ))?;
         let slot_count = segment.len / self.slot_bytes;
         if slot_count == 0 {
             return Err(
-                InvalidConfig("segment is shorter than one slot".into()),
+                GpuManagerError::InvalidConfig("segment is shorter than one slot".into()),
             );
         }
         let slot_count = u32::try_from(slot_count)
-            .map_err(|_| SegmentLimit)?;
+            .map_err(|_| GpuManagerError::SegmentLimit)?;
         let first_slot = lock(&self.state).next_first_slot;
         let end = first_slot + u64::from(slot_count);
         let first = u32::try_from(first_slot)
-            .map_err(|_| SegmentLimit)?;
+            .map_err(|_| GpuManagerError::SegmentLimit)?;
         if end > u64::from(u32::MAX) {
-            return Err(SegmentLimit);
+            return Err(GpuManagerError::SegmentLimit);
         }
         let view = SegmentView::new(
                 handle,
@@ -71,9 +71,9 @@ impl InnerState {
                 self.cfg.dtype,
                 handle.generation(),
             )
-            .map_err(Slot)?;
+            .map_err(GpuManagerError::Slot)?;
         let writer = Arc::new(
-            SegmentWriter::new(view, device_base).map_err(SlotWrite)?,
+            SegmentWriter::new(view, device_base).map_err(GpuManagerError::SlotWrite)?,
         );
         lock(&self.state).next_first_slot = end;
         Ok(Unpublished {

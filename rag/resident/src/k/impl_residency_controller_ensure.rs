@@ -27,7 +27,7 @@ impl ResidencyController {
         let entry = self.require(id)?;
         let gate = lock(&entry.gate);
         if gate.closed {
-            return Err(UnknownIndex(id.clone()));
+            return Err(ResidencyErrorResidency::UnknownIndex(id.clone()));
         }
         let backend = match entry.backend() {
             Some(backend) => backend,
@@ -39,12 +39,12 @@ impl ResidencyController {
                         warn!(
                             "backend creation for index {} failed: {msg}", id.as_str()
                         );
-                        Backend(msg)
+                        ResidencyErrorResidency::Backend(msg)
                     })?;
                 entry.set_backend(Some(Arc::clone(&backend)));
                 backend
             }
         };
-        backend.ensure(scope).map_err(Backend)
+        backend.ensure(scope).map_err(ResidencyErrorResidency::Backend)
     }
 }

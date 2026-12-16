@@ -17,7 +17,7 @@ fn centroid_passes_absent_radius_unchanged() {
     let selector = FakeSelector::new(&[1]);
     ScopeResolverRegistry::default()
         .resolve(
-            &Centroid {
+            &Scope::Centroid {
                 count: 7,
                 radius: None,
             },

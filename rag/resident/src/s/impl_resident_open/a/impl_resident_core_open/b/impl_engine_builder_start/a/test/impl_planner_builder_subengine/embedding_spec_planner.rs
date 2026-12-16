@@ -7,11 +7,11 @@ use std::option::Option;
 use std::string::ToString;
 
 pub(crate) fn embedding_specPlanner(model: &str, target: Option<&str>) -> TaskSpec {
-    Embedding {
+    TaskSpec::Embedding {
         task: EmbeddingTask::new(
             "hello".to_string(),
             ModelId::new(model),
-            Query,
+            EmbeddingMode::Query,
         ),
         target_index: target.map(IndexId::new),
     }

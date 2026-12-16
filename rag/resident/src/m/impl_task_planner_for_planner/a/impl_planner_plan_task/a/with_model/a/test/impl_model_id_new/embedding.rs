@@ -8,7 +8,7 @@ use std::option::Option;
 use std::string::ToString;
 
 pub(crate) fn embedding(mode: EmbeddingMode, target: Option<&str>) -> TaskSpec {
-    Embedding {
+    TaskSpec::Embedding {
         task: EmbeddingTask::new("hello".to_string(), ModelId::new(MODEL), mode),
         target_index: target.map(IndexId::new),
     }

@@ -4,7 +4,7 @@ use crate::a::arena_kind::ArenaKind;
 #[test]
 fn arena_contains() {
     let a = Arena {
-        kind: Weights,
+        kind: ArenaKind::Weights,
         capacity: 100,
     };
     assert!(a.contains(0, 100));
@@ -14,7 +14,7 @@ fn arena_contains() {
     assert!(! a.contains(u64::MAX, 2));
     assert!(! a.contains(1, u64::MAX));
     let z = Arena {
-        kind: Staging,
+        kind: ArenaKind::Staging,
         capacity: 0,
     };
     assert!(z.contains(0, 0));

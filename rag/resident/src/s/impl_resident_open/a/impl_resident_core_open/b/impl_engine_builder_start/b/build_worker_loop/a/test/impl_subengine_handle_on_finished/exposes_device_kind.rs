@@ -5,6 +5,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 
 #[test]
 fn exposes_device_kind() {
-    assert_eq!(fixtureSubengine(DeviceKind::GpuKind, 1).handle.device(), DeviceKind::GpuKind);
-    assert_eq!(fixtureSubengine(DeviceKind::CpuKind, 1).handle.device(), DeviceKind::CpuKind);
+    assert_eq!(fixtureSubengine(DeviceKind::Gpu, 1).handle.device(), DeviceKind::Gpu);
+    assert_eq!(fixtureSubengine(DeviceKind::Cpu, 1).handle.device(), DeviceKind::Cpu);
 }

@@ -10,6 +10,6 @@ use std::result::Result::Err;
 #[test]
 fn symbol_with_interior_nul_is_rejected() {
     let loader = loader();
-    let result = loader.load(&image(&loader, Ptx), "pro\0be");
+    let result = loader.load(&image(&loader, CodeKind::Ptx), "pro\0be");
     assert!(matches!(result, Err(LoadFailure::Other(_))));
 }

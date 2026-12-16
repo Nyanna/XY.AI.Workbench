@@ -7,19 +7,18 @@ use std::clone::Clone;
 use std::result::Result::Err;
 use std::string::ToString;
 use std::sync::Arc;
-use std::sync::mpsc::channel;
-use std::thread::sleep;
-use std::thread::spawn;
+use std::sync::mpsc;
+use std::thread;
 use std::time::Duration;
 
 #[test]
 fn waiters_share_result_and_status_does_not_block() {
     let m = Arc::new(managerManager());
     m.attach(FakeIndexManager::arc(4));
-    let (started_tx, started_rx) = channel();
-    let (release_tx, release_rx) = channel::<()>();
+    let (started_tx, started_rx) = mpsc::channel();
+    let (release_tx, release_rx) = mpsc::channel::<()>();
     let init_m = Arc::clone(&m);
-    let initializer = spawn(move || {
+    let initializer = thread::spawn(move || {
         init_m
             .activate(|_| {
                 started_tx.send(()).unwrap();
@@ -29,10 +28,10 @@ fn waiters_share_result_and_status_does_not_block() {
     });
     started_rx.recv().unwrap();
     let waiter_m = Arc::clone(&m);
-    let waiter = spawn(move || {
+    let waiter = thread::spawn(move || {
         waiter_m.activate(|_| panic!("waiter init must not run"))
     });
-    sleep(Duration::from_millis(50));
+    thread::sleep(Duration::from_millis(50));
     let s = m.status();
     assert!(! s.active);
     assert_eq!(s.resident_entries, 4);

@@ -13,14 +13,14 @@ use std::time::Instant;
 #[test]
 fn loader_panic_is_treated_as_error() {
     let loader = CountingLoader::panicking();
-    let registry = registry_with("m", Ram, loader);
+    let registry = registry_with("m", MemoryClass::Ram, loader);
     let now = Instant::now();
     let result = match registry.request_init("m", 1, now) {
-        Started(ticket) => ticket.run(now),
+        InitRequest::Started(ticket) => ticket.run(now),
         _ => panic!("expected Started"),
     };
     match result {
-        Err(Failed(message)) => assert!(message.contains("boom")),
+        Err(LifecycleError::Failed(message)) => assert!(message.contains("boom")),
         other => panic!("unexpected result {other:?}"),
     }
     assert_eq!(registry.state("m"), Some(ResourceState::Backoff));

@@ -13,7 +13,7 @@ use std::sync::atomic::Ordering;
 fn new_and_start_create_nothing() {
     let r = cpu_rig();
     assert!(! r.core.is_active());
-    assert_eq!(r.core.device(), DeviceHandle::CpuHandle);
+    assert_eq!(r.core.device(), DeviceHandle::Cpu);
     assert_eq!(r.core.name(), "cpu0");
     assert!(r.core.start().is_ok());
     assert!(r.core.start().is_ok());

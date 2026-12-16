@@ -20,7 +20,7 @@ impl<'de> Deserialize<'de> for CapabilitySet {
         for (axis, vals) in raw {
             if vals.is_empty() {
                 return Err(
-                    D::Error::custom(EmptyValueSet {
+                    D::Error::custom(CapabilityError::EmptyValueSet {
                         axis,
                     }),
                 );

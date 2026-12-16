@@ -14,8 +14,8 @@ use std::option::Option::None;
 #[test]
 fn cpu_detection_is_deterministic_and_valid() {
     let cfg = CapabilityConfig::default();
-    let a = detect_capabilities(CpuHandle, None, &cfg).unwrap();
-    let b = detect_capabilities(CpuHandle, None, &cfg).unwrap();
+    let a = detect_capabilities(DeviceHandle::Cpu, None, &cfg).unwrap();
+    let b = detect_capabilities(DeviceHandle::Cpu, None, &cfg).unwrap();
     assert_eq!(a, b);
     for axis in a.capabilities.axes() {
         assert!(! a.capabilities.values(axis).unwrap().is_empty());

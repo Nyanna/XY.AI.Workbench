@@ -1,4 +1,3 @@
-use crate::d::ram_data::RamData::ScoredHitResult as RamDataScoredHitResult;
 use crate::f::chain_kind::ChainKind;
 use crate::i::impl_collector_chain_collect::a::collected_result::CollectedResult;
 use crate::h::collector_chain::CollectorChain;
@@ -6,6 +5,7 @@ use crate::e::device_result::DeviceResult;
 use crate::d::embedding_task::EmbeddingTask;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
+use crate::d::ram_data::RamData;
 use crate::b::report_config::ReportConfig;
 use crate::a::report_error::ReportError;
 use crate::a::report_options::ReportOptions;
@@ -29,19 +29,19 @@ use std::result::Result;
 impl CollectorChain {
     /// Takes the stored result (once) and converts it per `ChainKind`.
     pub(crate) fn collect(&self) -> Result<CollectedResult, ResultErrorChain> {
-        let stored = lock_slot(&self.slot).take().ok_or(MissingResult)?;
+        let stored = lock_slot(&self.slot).take().ok_or(ResultErrorChain::MissingResult)?;
         let data = match stored {
-            Ram(data) => data,
-            Device(_) => return Err(NotMaterialized),
+            StepOutput::Ram(data) => data,
+            StepOutput::Device(_) => return Err(ResultErrorChain::NotMaterialized),
         };
         match &self.kind {
-            Embedding(_) => self.collect_embeddings(data),
-            Similarity { params, report, .. } => {
+            ChainKind::Embedding(_) => self.collect_embeddings(data),
+            ChainKind::Similarity { params, report, .. } => {
                 match data {
-                    HitList(hits) => {
+                    RamData::HitList(hits) => {
                         Ok(
-                            Task(
-                                Hits(
+                            CollectedResult::Task(
+                                TaskResult::Hits(
                                     hits
                                         .into_iter()
                                         .map(|(id, score)| HitResult { id, score, stale: false })
@@ -50,7 +50,7 @@ impl CollectorChain {
                             ),
                         )
                     }
-                    RamDataScoredHitResult(result) => {
+                    RamData::ScoredHitResult(result) => {
                         build_report(
                                 self.task_id,
                                 Some(params),
@@ -64,10 +64,10 @@ impl CollectorChain {
                     other => Err(self.mismatch(&other)),
                 }
             }
-            Inference { .. } => {
+            ChainKind::Inference { .. } => {
                 match data {
-                    Floats(scores) => {
-                        Ok(Task(Scores(scores)))
+                    RamData::Floats(scores) => {
+                        Ok(CollectedResult::Task(TaskResult::Scores(scores)))
                     }
                     other => Err(self.mismatch(&other)),
                 }

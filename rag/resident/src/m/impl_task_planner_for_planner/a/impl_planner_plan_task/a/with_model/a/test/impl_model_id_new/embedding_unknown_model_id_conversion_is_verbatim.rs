@@ -22,11 +22,11 @@ use std::string::ToString;
 fn embedding_unknown_model_id_conversion_is_verbatim() {
     let mut map = ModelDescriptors::new();
     map.insert("org/Model-1".to_string(), descriptorExpander());
-    let spec = Embedding {
+    let spec = TaskSpec::Embedding {
         task: EmbeddingTask::new(
             "hello".to_string(),
             ModelId::new("org/Model-1"),
-            Query,
+            EmbeddingMode::Query,
         ),
         target_index: None,
     };

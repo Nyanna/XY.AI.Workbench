@@ -5,13 +5,13 @@ use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progre
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::test_meta_subengine::TestMetaSubengine;
 use std::mem::drop;
 use std::result::Result::Ok;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 impl ResourceExec for TestHandle {
     type Entry = ClaimQueue<TestMetaSubengine, u32, (), ()>;
 
     fn execute(&self, mut entry: Self::Entry, lease: LeaseResource<Self>) {
-        self.remaining.fetch_sub(1, SeqCst);
+        self.remaining.fetch_sub(1, Ordering::SeqCst);
         let payload = entry.take_payload().unwrap();
         self.log.lock().push(payload);
         entry.complete(Ok(()));
@@ -19,6 +19,6 @@ impl ResourceExec for TestHandle {
     }
 
     fn has_capacity(&self) -> bool {
-        self.remaining.load(SeqCst) > 0
+        self.remaining.load(Ordering::SeqCst) > 0
     }
 }

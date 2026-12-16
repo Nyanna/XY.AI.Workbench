@@ -24,7 +24,7 @@ pub(crate) fn env_withKernel(register_kernels: bool) -> EnvKernel {
     });
     let register = Arc::new(
         KernelRegister::new(
-            GpuHandle(0),
+            DeviceHandle::Gpu(0),
             compiler.clone(),
             loader,
             library_kernel_source(),

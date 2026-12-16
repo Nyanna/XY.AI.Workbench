@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl<E> From<TopKError> for ChunkError<E> {
     fn from(e: TopKError) -> Self {
-        TopK(e)
+        ChunkError::TopK(e)
     }
 }

@@ -6,7 +6,7 @@ use std::string::ToString;
 
 #[test]
 fn display_mentions_path_and_name() {
-    let e = InvalidFormat {
+    let e = WeightError::InvalidFormat {
         path: PathBuf::from("/x/y.safetensors"),
         reason: "boom".into(),
     };

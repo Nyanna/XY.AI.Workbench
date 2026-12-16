@@ -14,6 +14,6 @@ impl TableSwap {
             .readers
             .get(&id)
             .map(|reader| reader.reported)
-            .ok_or(UnknownReader(id))
+            .ok_or(TableSwapError::UnknownReader(id))
     }
 }

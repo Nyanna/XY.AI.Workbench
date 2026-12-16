@@ -19,7 +19,7 @@ use std::vec::Vec;
 #[test]
 fn inference_rejects_other_shapes() {
     let (chain, _, _, _) = start(inference_kind(), 1);
-    storeChain(&chain, ram(TextList(Vec::new())));
+    storeChain(&chain, ram(RamData::TextList(Vec::new())));
     assert_eq!(
         chain.collector.collect(), Err(ResultErrorChain::KindMismatch { task_kind :
         "inference", found : DataShape::TextList })

@@ -11,7 +11,7 @@ pub(crate) fn group_rows(meta: &ParquetMetaData) -> Result<Vec<u64>, DecodeError
         .enumerate()
         .map(|(i, group)| {
             u64::try_from(group.num_rows())
-                .map_err(|_| Data(format!("row group {i} has a negative row count")))
+                .map_err(|_| DecodeError::Data(format!("row group {i} has a negative row count")))
         })
         .collect()
 }

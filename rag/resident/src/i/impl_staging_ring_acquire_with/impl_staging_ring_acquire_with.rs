@@ -25,8 +25,8 @@ impl StagingRing {
             guard.reclaim();
             let n = guard.slots.len();
             let candidate = (guard.last + 1) % n;
-            if guard.slots[candidate].state == Free {
-                guard.slots[candidate].state = Occupied;
+            if guard.slots[candidate].state == SlotState::Free {
+                guard.slots[candidate].state = SlotState::Occupied;
                 guard.last = candidate;
                 return Ok(SlotId(candidate));
             }
@@ -36,7 +36,7 @@ impl StagingRing {
                     guard = self.changed.wait(guard).unwrap_or_else(|p| p.into_inner());
                     continue;
                 }
-                None => return Err(Exhausted),
+                None => return Err(StagingError::Exhausted),
             };
             drop(guard);
             let result = event.wait();
@@ -44,14 +44,14 @@ impl StagingRing {
             match result {
                 Ok(()) => {
                     let s = &mut guard.slots[idx];
-                    if s.state == InFlight && s.seq == seq {
-                        s.state = Free;
+                    if s.state == SlotState::InFlight && s.seq == seq {
+                        s.state = SlotState::Free;
                         s.event = None;
                     }
                 }
                 Err(cause) => {
                     return Err(
-                        Transfer(TransferError {
+                        StagingError::Transfer(TransferError {
                             direction: TransferDirection::H2D,
                             cause,
                         }),

@@ -1,4 +1,3 @@
-use crate::b::resident_task_error::ResidentTaskError::Index as ResidentTaskErrorIndex;
 use crate::g::chain_input::ChainInput;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::d_type_d::DTypeD;
@@ -47,7 +46,7 @@ pub(crate) fn index_write_step(
 ) -> Result<RamData, ResidentTaskError> {
     let op = &step.step.node.operation;
     let kind = op.kind();
-    if kind != IndexWrite {
+    if kind != OperationKind::IndexWrite {
         return Err(cpu_op_error(kind, "the index resource only runs IndexWrite"));
     }
     let id = step.step.node.task_id;
@@ -55,18 +54,18 @@ pub(crate) fn index_write_step(
         .take(id)
         .ok_or_else(|| cpu_op_error(kind, format!("no write plan for task {}", id.0)))?;
     if request.index != store.id {
-        return Err(Contract(format!(
+        return Err(ResidentTaskError::Contract(format!(
             "the write plan targets index {}, the step writes index {}",
             request.index, store.id
         )));
     }
-    let Some(Ram(Floats(values))) = step_input(&step.step.node.input) else {
-        return Err(Contract("IndexWrite expects rows of floats".to_string()));
+    let Some(StepOutput::Ram(RamData::Floats(values))) = step_input(&step.step.node.input) else {
+        return Err(ResidentTaskError::Contract("IndexWrite expects rows of floats".to_string()));
     };
     let dim = op.descriptor.params.dimension.unwrap_or(dimension);
     let entries = request.entries.len();
     if dim == 0 || values.len() % dim != 0 || values.len() / dim != entries {
-        return Err(Contract(format!(
+        return Err(ResidentTaskError::Contract(format!(
             "IndexWrite: {} values are not {entries} rows of {dim}",
             values.len()
         )));
@@ -74,12 +73,12 @@ pub(crate) fn index_write_step(
     let dtype = store.index().dtype();
     let mut hits = Vec::with_capacity(entries);
     for ((entry, meta), row) in request.entries.iter().zip(values.chunks_exact(dim)) {
-        let vector = encode_vector(dtype, row).map_err(|e| ResidentTaskErrorIndex(e.to_string()))?;
+        let vector = encode_vector(dtype, row).map_err(|e| ResidentTaskError::Index(e.to_string()))?;
         let meta = ChunkMeta::decode(meta).map_err(|e| {
-            Contract(format!("entry {}: invalid meta: {e:?}", entry.0))
+            ResidentTaskError::Contract(format!("entry {}: invalid meta: {e:?}", entry.0))
         })?;
-        store.upsert(*entry, &vector, &meta).map_err(|e| ResidentTaskErrorIndex(e.to_string()))?;
+        store.upsert(*entry, &vector, &meta).map_err(|e| ResidentTaskError::Index(e.to_string()))?;
         hits.push((*entry, 0.0));
     }
-    Ok(HitList(hits))
+    Ok(RamData::HitList(hits))
 }

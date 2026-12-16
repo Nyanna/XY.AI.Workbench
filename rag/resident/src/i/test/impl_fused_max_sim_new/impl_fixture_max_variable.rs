@@ -9,7 +9,7 @@ impl FixtureMax {
         SegmentDesc {
             base: 0,
             entries: self.slots.len() as u64,
-            layout: Variable {
+            layout: SegmentLayout::Variable {
                 offsets: regionMax(9, 64),
             },
         }

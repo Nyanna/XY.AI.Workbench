@@ -34,9 +34,9 @@ fn higher_scores_are_better_for_both_metrics() {
             .map(|s| s.score)
             .collect()
     };
-    let dot = by(Dot);
+    let dot = by(Metric::Dot);
     assert!(dot[0] > dot[1] && dot[1] > dot[2]);
-    let negl2 = by(NegL2Sq);
+    let negl2 = by(Metric::NegL2Sq);
     assert_eq!(negl2[0], 0.0);
     assert!(negl2[0] > negl2[1] && negl2[1] > negl2[2]);
 }

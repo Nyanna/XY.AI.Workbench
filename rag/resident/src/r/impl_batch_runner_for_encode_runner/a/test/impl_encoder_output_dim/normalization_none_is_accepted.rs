@@ -10,6 +10,6 @@ use crate::a::device_kind::DeviceKind as DeviceClass;
 #[test]
 fn normalization_none_is_accepted() {
     let mut fx = plainEncoder();
-    fx.desc.normalization = None;
-    assert!(build_encoder(& fx.desc, DeviceClass::CpuKind).is_ok());
+    fx.desc.normalization = Normalization::None;
+    assert!(build_encoder(& fx.desc, DeviceClass::Cpu).is_ok());
 }

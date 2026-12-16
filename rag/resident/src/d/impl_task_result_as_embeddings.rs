@@ -7,7 +7,7 @@ use std::vec::Vec;
 impl TaskResult {
     pub(crate) fn as_embeddings(&self) -> Option<&[Vec<f32>]> {
         match self {
-            Embeddings(v) => Some(v),
+            TaskResult::Embeddings(v) => Some(v),
             _ => None,
         }
     }

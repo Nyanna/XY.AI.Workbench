@@ -14,7 +14,7 @@ impl TokenizerFingerprint {
         let definition = loaded
             .tokenizer()
             .to_string(false)
-            .map_err(|e| TokenizerDefinition(e.to_string()))?;
+            .map_err(|e| FormatError::TokenizerDefinition(e.to_string()))?;
         Ok(
             TokenizerFingerprint::new(
                 TOKENIZER_FP_ALGORITHM,

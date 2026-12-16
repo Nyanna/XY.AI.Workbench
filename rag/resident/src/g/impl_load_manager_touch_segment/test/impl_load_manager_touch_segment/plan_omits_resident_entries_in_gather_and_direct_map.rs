@@ -10,7 +10,7 @@ use std::clone::Clone;
 
 #[test]
 fn plan_omits_resident_entries_in_gather_and_direct_map() {
-    let (_, m) = manager_with(Ok);
+    let (_, m) = manager_with(Mode::Ok);
     let s = setLoadStrategy(&[5, 15]);
     assert_eq!(
         m.plan(& s, Access::Regular), vec![LoadPlan::Gather { entries : vec![5, 15],

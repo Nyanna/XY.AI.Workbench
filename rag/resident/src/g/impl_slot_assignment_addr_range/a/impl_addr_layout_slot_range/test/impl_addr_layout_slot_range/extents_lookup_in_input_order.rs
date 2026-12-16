@@ -19,7 +19,7 @@ fn extents_lookup_in_input_order() {
         )
         .unwrap();
     assert!(v.offsets().is_none());
-    let l = Variable(v);
+    let l = AddrLayout::Variable(v);
     assert_eq!(l.len(), 4);
     assert_eq!(l.slot_of(Addr(0)), Some(SlotKernel(1)));
     assert_eq!(l.slot_of(Addr(5)), Some(SlotKernel(3)));

@@ -16,10 +16,10 @@ impl Allocator {
     pub(crate) fn free(&self, region: &RegionHandle) -> Result<(), AllocatorError> {
         let pending = lock(&self.pending);
         if region.arena() != self.arena || pending.iter().any(|p| p.region == *region) {
-            return Err(StaleRegion);
+            return Err(AllocatorError::StaleRegion);
         }
         self.bookkeeping
             .free(self.arena, region)
-            .map_err(|_| StaleRegion)
+            .map_err(|_| AllocatorError::StaleRegion)
     }
 }

@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<SegmentArenaError> for IndexBuildError {
     fn from(e: SegmentArenaError) -> Self {
-        Arena(e)
+        IndexBuildError::Arena(e)
     }
 }

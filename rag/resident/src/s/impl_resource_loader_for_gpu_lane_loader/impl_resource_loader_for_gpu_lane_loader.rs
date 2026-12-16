@@ -40,7 +40,7 @@ impl ResourceLoader<GpuLaneResource<OpMeta, ResidentStep>> for GpuLaneLoader {
         let mut limit = self.limit.clone();
         for (position, model) in self.encoders.iter().enumerate() {
             let pad = load_gpu_encoder(&self.sub, model)?;
-            if let (0, Tokens { pad_token_id, .. }) = (
+            if let (0, BatchLimit::Tokens { pad_token_id, .. }) = (
                 position,
                 &mut limit,
             ) {
@@ -75,20 +75,20 @@ fn load_gpu_encoder(sub: &GpuSubengine, model: &ModelId) -> Result<u32, String> 
             .map_err(|e| format!("encoder {model}: {e:?}"))
     };
     match request(sub)? {
-        Ready(lease) => lease.release(Instant::now()),
-        Started(ticket) => {
+        InitRequest::Ready(lease) => lease.release(Instant::now()),
+        InitRequest::Started(ticket) => {
             sub.load_model(model, ticket, Instant::now())
                 .map_err(|e| format!("encoder {model}: {e:?}"))?
         }
-        Loading => {
+        InitRequest::Loading => {
             return Err(format!("encoder {model} is loading elsewhere"));
         }
-        Backoff { .. } => {
+        InitRequest::Backoff { .. } => {
             return Err(format!("encoder {model} failed to load recently"));
         }
-        Unavailable => return Err(format!("encoder {model} is unavailable")),
+        InitRequest::Unavailable => return Err(format!("encoder {model} is unavailable")),
     }
-    let Ready(lease) = request(sub)? else {
+    let InitRequest::Ready(lease) = request(sub)? else {
         return Err(format!("encoder {model} is not ready after loading"));
     };
     let pad = lease.handle.encoder.model.config.pad_token_id;

@@ -11,7 +11,7 @@ use std::result::Result;
 
 impl ScopeResolver for ClaimsKind {
     fn access_method(&self) -> AccessMethod {
-        Range
+        AccessMethod::Range
     }
 
     fn kind(&self) -> ScopeKind {

@@ -23,7 +23,7 @@ use std::string::ToString;
 #[test]
 fn zero_top_k_fails_expansion_as_plan_error() {
     let spec = search_task(0).spec();
-    let Similarity(similarity) = &spec else {
+    let TaskSpec::Similarity(similarity) = &spec else {
         panic!("search must resolve to a similarity spec");
     };
     assert_eq!(similarity.params.top_k, 0);
@@ -32,7 +32,7 @@ fn zero_top_k_fails_expansion_as_plan_error() {
     models.insert(descriptor.model_id.clone(), descriptor);
     let error = expand(&spec, &models, &CapabilitySet::new(), None).unwrap_err();
     assert_eq!(error, ExpandErrorExpander::Config(ConfigError::ZeroTopK));
-    let plan_error = Expand(error);
+    let plan_error = PlanError::Expand(error);
     let mapped = resident_plan_error()(&plan_error);
     assert_eq!(mapped, ResidentTaskError::Plan(plan_error.to_string()));
 }

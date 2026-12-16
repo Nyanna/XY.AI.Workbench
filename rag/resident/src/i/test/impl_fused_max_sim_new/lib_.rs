@@ -1,7 +1,6 @@
 use crate::a::adapter_error::AdapterError;
-use candle_core::Error;
 use std::string::ToString;
 
-pub(crate) fn lib(e: Error) -> AdapterError {
-    Library(e.to_string())
+pub(crate) fn lib(e: candle_core::Error) -> AdapterError {
+    AdapterError::Library(e.to_string())
 }

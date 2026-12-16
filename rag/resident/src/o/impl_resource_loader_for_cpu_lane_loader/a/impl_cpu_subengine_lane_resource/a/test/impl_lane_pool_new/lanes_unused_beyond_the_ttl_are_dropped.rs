@@ -10,7 +10,7 @@ use std::time::Instant;
 #[test]
 fn lanes_unused_beyond_the_ttl_are_dropped() {
     let pool = LanePool::new(
-        LaneConfig::preset(Query, CpuHandle),
+        LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
         Duration::from_millis(50),
     );
     let t0 = Instant::now();

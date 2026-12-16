@@ -21,19 +21,19 @@ fn the_lane_resource_checks_device_and_completion() {
     let sub = subengine(&backend);
     let wrong = sub
         .build_lane_resource(
-            lane_cfg(GpuHandle(1), true, Tasks(4)),
+            lane_cfg(DeviceHandle::Gpu(1), true, BatchLimit::Tasks(4)),
             Arc::new(NoopRunner),
         );
     assert!(matches!(wrong, Err(GpuError::InvalidConfig(_))));
     let cpu = sub
         .build_lane_resource(
-            lane_cfg(CpuHandle, true, Tasks(4)),
+            lane_cfg(DeviceHandle::Cpu, true, BatchLimit::Tasks(4)),
             Arc::new(NoopRunner),
         );
     assert!(matches!(cpu, Err(GpuError::InvalidConfig(_))));
     let untracked = sub
         .build_lane_resource(
-            lane_cfg(GpuHandle(0), false, Tasks(4)),
+            lane_cfg(DeviceHandle::Gpu(0), false, BatchLimit::Tasks(4)),
             Arc::new(NoopRunner),
         );
     assert!(matches!(untracked, Err(GpuError::InvalidConfig(_))));

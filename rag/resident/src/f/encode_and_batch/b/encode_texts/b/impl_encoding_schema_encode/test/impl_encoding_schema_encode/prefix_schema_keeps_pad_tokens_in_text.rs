@@ -11,6 +11,6 @@ use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode:
 #[test]
 fn prefix_schema_keeps_pad_tokens_in_text() {
     let t = loaded_with(32, true, "");
-    let q = Prefix.encode(&t, "hello [PAD]", Query).unwrap();
+    let q = EncodingSchema::Prefix.encode(&t, "hello [PAD]", EmbedMode::Query).unwrap();
     assert_eq!(q.ids, vec![CLS, 2, PADEncoding, SEP]);
 }

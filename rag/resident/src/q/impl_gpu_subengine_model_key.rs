@@ -11,6 +11,6 @@ impl GpuSubengine {
         lock(&self.models)
             .get(model)
             .cloned()
-            .ok_or_else(|| UnknownModel(model.clone()))
+            .ok_or_else(|| GpuError::UnknownModel(model.clone()))
     }
 }

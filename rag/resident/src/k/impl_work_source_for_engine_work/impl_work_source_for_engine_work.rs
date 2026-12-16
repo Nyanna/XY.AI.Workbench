@@ -15,7 +15,7 @@ use std::time::Instant;
 impl WorkSource for EngineWork {
     fn run_once(&self, worker: usize) -> StepWorker {
         let Some(slot) = self.loops.get(worker) else {
-            return Idle;
+            return StepWorker::Idle;
         };
         let mut worker_loop = lock(slot);
         let now = Instant::now();
@@ -31,6 +31,6 @@ impl WorkSource for EngineWork {
             }
             None => worker_loop.step_general(now, &[]),
         };
-        if progress.is_some() { Worked } else { Idle }
+        if progress.is_some() { StepWorker::Worked } else { StepWorker::Idle }
     }
 }

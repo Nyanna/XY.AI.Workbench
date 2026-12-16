@@ -4,7 +4,7 @@ use std::string::ToString;
 
 #[test]
 fn error_display_and_sourceSlot() {
-    let e = Addr(Overflow);
+    let e = SlotError::Addr(AddrLayoutError::Overflow);
     assert!(! e.to_string().is_empty());
     assert!(std::error::Error::source(& e).is_some());
     assert!(! SlotError::InvalidDimension.to_string().is_empty());

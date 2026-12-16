@@ -9,7 +9,7 @@ use std::string::ToString;
 fn incompatible_outcomes_always_carry_text() {
     for text in ["why".to_string(), String::new()] {
         match incompatibleMeasurement(text) {
-            Incompatible { validity } => {
+            DeviationOutcome::Incompatible { validity } => {
                 assert_eq!(validity.kind, ValidityKind::Degenerate);
                 assert!(! validity.text.is_empty());
             }

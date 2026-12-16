@@ -33,5 +33,5 @@ fn bump_segment_claims() {
     );
     let (seg, written) = b.into_parts();
     assert_eq!(written, 16);
-    arena.release(&seg, None).unwrap();
+    arena.release(&seg, Readers::None).unwrap();
 }

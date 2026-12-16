@@ -11,15 +11,15 @@ use std::vec::Vec;
 impl<'a> VectorColumn<'a> {
     pub(crate) fn append(&self, row: usize, out: &mut Vec<u8>) -> Result<(), DecodeError> {
         let offset = usize::try_from(self.list.value_offset(row))
-            .map_err(|_| Data("negative vector offset".into()))?;
+            .map_err(|_| DecodeError::Data("negative vector offset".into()))?;
         let end = offset
             .checked_add(self.dimension)
-            .ok_or_else(|| Data("vector offset overflow".into()))?;
+            .ok_or_else(|| DecodeError::Data("vector offset overflow".into()))?;
         let elements = self
             .values
             .values()
             .get(offset..end)
-            .ok_or_else(|| Data(format!("vector at row {row} is out of range")))?;
+            .ok_or_else(|| DecodeError::Data(format!("vector at row {row} is out of range")))?;
         out.extend(elements.iter().flat_map(|v| v.to_bits().to_le_bytes()));
         Ok(())
     }

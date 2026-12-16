@@ -15,7 +15,7 @@ impl TensorRef {
         len: usize,
     ) -> Result<TensorRef, TensorRefError> {
         let layout = self.layout.narrow(dim, start, len)?;
-        let overflow = ExceedsRegion {
+        let overflow = TensorRefError::ExceedsRegion {
             required_end: usize::MAX,
             region_len: self.region.len(),
         };

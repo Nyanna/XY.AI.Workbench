@@ -5,5 +5,5 @@ use std::convert::Into;
 use std::string::String;
 
 pub(crate) fn cpu_op_error(kind: OperationKind, reason: impl Into<String>) -> ResidentTaskError {
-    Op { kind, device: CpuKind, reason: reason.into() }
+    ResidentTaskError::Op { kind, device: DeviceKind::Cpu, reason: reason.into() }
 }

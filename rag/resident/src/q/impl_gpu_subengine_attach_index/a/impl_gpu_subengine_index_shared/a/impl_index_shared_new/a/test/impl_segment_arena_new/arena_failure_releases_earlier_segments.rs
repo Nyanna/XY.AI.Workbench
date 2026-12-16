@@ -41,7 +41,7 @@ fn arena_failure_releases_earlier_segments() {
         )
         .unwrap_err();
     match &err {
-        Arena(Exhausted { .. }) => {}
+        ExecError::Arena(SegmentArenaError::Exhausted { .. }) => {}
         other => panic!("unexpected {other:?}"),
     }
     assert!(err.to_string().starts_with("Arena erschöpft"));

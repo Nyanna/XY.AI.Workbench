@@ -13,9 +13,9 @@ fn truncation_limits_to_max_seq_len() {
     let out = encode_texts(
             &t,
             &identity(),
-            &Prefix,
+            &EncodingSchema::Prefix,
             &["hello world hello world"],
-            Query,
+            EmbedMode::Query,
         )
         .unwrap();
     assert_eq!(out, vec![vec![4, 6, 2]]);

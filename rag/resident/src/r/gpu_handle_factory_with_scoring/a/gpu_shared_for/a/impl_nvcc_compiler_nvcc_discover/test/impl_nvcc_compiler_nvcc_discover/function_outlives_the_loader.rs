@@ -11,7 +11,7 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_nvcc_c
 fn function_outlives_the_loader() {
     let function = {
         let loader = loader();
-        loader.load(&image(&loader, Ptx), "probe").unwrap()
+        loader.load(&image(&loader, CodeKind::Ptx), "probe").unwrap()
     };
     assert_eq!(function.symbol(), "probe");
 }

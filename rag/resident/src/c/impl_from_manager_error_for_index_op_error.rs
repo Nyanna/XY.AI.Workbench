@@ -5,6 +5,6 @@ use std::string::ToString;
 
 impl From<ManagerError> for IndexOpError {
     fn from(e: ManagerError) -> Self {
-        Transfer(e.to_string())
+        IndexOpError::Transfer(e.to_string())
     }
 }

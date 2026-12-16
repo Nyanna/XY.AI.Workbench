@@ -13,7 +13,8 @@ use std::option::Option::Some;
 
 #[test]
 fn descriptors_are_usable_as_keys() {
-    let ops = run_embedding(&embedding(Query, Some("idx")), None);
+    use std::collections::HashSet;
+    let ops = run_embedding(&embedding(EmbeddingMode::Query, Some("idx")), None);
     let set: HashSet<_> = ops.iter().map(|o| o.descriptor().clone()).collect();
     assert_eq!(set.len(), ops.len());
 }

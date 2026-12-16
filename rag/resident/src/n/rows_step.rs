@@ -34,18 +34,18 @@ pub(crate) fn rows_step(step: &ResidentStep, dimension: usize) -> Result<RamData
         ));
     }
     let dim = op.descriptor.params.dimension.unwrap_or(dimension);
-    let Some(Ram(Floats(values))) = step_input(&step.step.node.input) else {
-        return Err(Contract(format!("{kind:?} expects rows of floats")));
+    let Some(StepOutput::Ram(RamData::Floats(values))) = step_input(&step.step.node.input) else {
+        return Err(ResidentTaskError::Contract(format!("{kind:?} expects rows of floats")));
     };
     if dim == 0 || values.len() % dim != 0 {
-        return Err(Contract(format!(
+        return Err(ResidentTaskError::Contract(format!(
             "{kind:?}: {} values are not rows of {dim}",
             values.len()
         )));
     }
     let mut rows = values.clone();
-    if kind == L2Normalization {
+    if kind == OperationKind::L2Normalization {
         l2_normalize_rows(&mut rows, dim);
     }
-    Ok(Floats(rows))
+    Ok(RamData::Floats(rows))
 }

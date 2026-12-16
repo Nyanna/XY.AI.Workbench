@@ -45,7 +45,7 @@ pub(crate) fn index_rigIndexRig(tag: &str) -> IndexRigIndexRig {
     let workspace = Arc::new(gpu_workspace_for(&sub).unwrap());
     let plans = WritePlanRegistry::new();
     let mut closer = test_closer();
-    closer.device = Gpu(0);
+    closer.device = DeviceClass::Gpu(0);
     let runner = gpu_index_write_runner_for(
         &sub,
         Arc::clone(&store),

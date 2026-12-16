@@ -26,6 +26,6 @@ where
         data: D,
         params: TaskParams,
     ) -> Result<Task<D, T, E>, EngineError> {
-        self.submit(data, params, Some(Tokenizer))
+        self.submit(data, params, Some(ResourceKind::Tokenizer))
     }
 }

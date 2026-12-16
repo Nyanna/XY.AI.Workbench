@@ -36,15 +36,15 @@ impl Enqueue<Data, Out, String> for MockQueue {
         let reply = (self.respond)(&data, n);
         let task = Task::new(data, params);
         match reply {
-            Done(out) => {
+            Reply::Done(out) => {
                 task.claim().unwrap();
                 task.complete(Ok(out)).unwrap();
             }
-            Fail(msg) => {
+            Reply::Fail(msg) => {
                 task.claim().unwrap();
                 task.complete(Err(msg.to_string())).unwrap();
             }
-            Cancel => {
+            Reply::Cancel => {
                 assert!(task.cancel());
             }
         }

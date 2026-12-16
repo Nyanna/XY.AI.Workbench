@@ -4,9 +4,9 @@ use crate::a::validity_kind::ValidityKind;
 use std::string::ToString;
 
 pub(crate) fn incompatibleResult() -> DeviationOutcome {
-    Incompatible {
+    DeviationOutcome::Incompatible {
         validity: Validity {
-            kind: ExceedsMax,
+            kind: ValidityKind::ExceedsMax,
             text: "too far".to_string(),
         },
     }

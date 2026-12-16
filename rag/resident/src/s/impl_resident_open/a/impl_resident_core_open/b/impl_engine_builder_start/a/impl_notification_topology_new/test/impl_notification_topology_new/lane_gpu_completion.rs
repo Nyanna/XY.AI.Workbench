@@ -5,5 +5,5 @@ use crate::a::lane_kind::LaneKind;
 use std::option::Option::None;
 
 pub(crate) fn laneGpuCompletion() -> Lane {
-    Lane::new(LaneConfig::preset(Query, CpuHandle), None)
+    Lane::new(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu), None)
 }

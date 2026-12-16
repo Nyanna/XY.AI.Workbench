@@ -11,7 +11,7 @@ impl StagingRing {
     pub(crate) fn release(&self, slot: SlotId) -> Result<(), StagingError> {
         let mut guard = self.lock();
         let s = guard.occupied_mut(slot)?;
-        s.state = Free;
+        s.state = SlotState::Free;
         self.changed.notify_all();
         Ok(())
     }

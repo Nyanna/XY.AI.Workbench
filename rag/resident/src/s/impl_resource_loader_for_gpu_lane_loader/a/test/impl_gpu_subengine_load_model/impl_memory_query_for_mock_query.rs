@@ -4,12 +4,12 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 impl MemoryQuery for MockQuery {
     fn query(&self) -> Result<MemInfo, String> {
         Ok(MemInfo {
-            free: self.free.load(SeqCst),
+            free: self.free.load(Ordering::SeqCst),
             total: self.total,
         })
     }

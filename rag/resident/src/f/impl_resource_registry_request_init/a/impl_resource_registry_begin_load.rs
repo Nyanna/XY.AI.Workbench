@@ -7,7 +7,7 @@ use std::option::Option::None;
 
 impl<H: Send + Sync + 'static> ResourceRegistry<H> {
     pub(crate) fn begin_load(inner: &mut InnerResource<H>) -> u64 {
-        inner.state = Loading;
+        inner.state = ResourceState::Loading;
         inner.backoff_until = None;
         inner.epoch += 1;
         inner.epoch

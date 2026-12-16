@@ -12,20 +12,20 @@ use std::mem::drop;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering::Relaxed;
-use std::thread::spawn;
+use std::sync::atomic::Ordering;
+use std::thread;
 
 #[test]
 fn reader_sees_only_old_or_new() {
     const OLD: u64 = 0x1000;
     const NEW: u64 = 0x2000;
-    let cell = PtrCell::new_local(LookupTable, OLD);
+    let cell = PtrCell::new_local(LevelLevel::LookupTable, OLD);
     let reader_cell = cell.share();
     let stop = Arc::new(AtomicBool::new(false));
     let stop_r = Arc::clone(&stop);
-    let reader = spawn(move || {
+    let reader = thread::spawn(move || {
         let mut n = 0u64;
-        while !stop_r.load(Relaxed) {
+        while !stop_r.load(Ordering::Relaxed) {
             let v = reader_cell.load();
             assert!(v == OLD || v == NEW, "unexpected value {v:#x}");
             n += 1;
@@ -34,12 +34,12 @@ fn reader_sees_only_old_or_new() {
     });
     let mut db = doorbell_with_gap(1, 0);
     let gap = db.poll().unwrap().unwrap();
-    let guard = GapGuard::enter(&gap, Persistent);
+    let guard = GapGuard::enter(&gap, KernelMode::Persistent);
     for i in 0..100_000 {
         let (next, prev) = if i % 2 == 0 { (NEW, OLD) } else { (OLD, NEW) };
         assert_eq!(guard.swap_ptr(& cell, next), Ok(prev));
     }
-    stop.store(true, Relaxed);
+    stop.store(true, Ordering::Relaxed);
     assert!(reader.join().unwrap() > 0);
     drop(guard);
     gap.close();

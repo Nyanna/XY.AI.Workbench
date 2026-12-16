@@ -11,17 +11,17 @@ use std::iter::Iterator;
 use std::ops::IndexMut;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::thread::spawn;
+use std::thread;
 use std::time::Instant;
 use std::vec::Vec;
 
 #[test]
 fn usable_concurrently_from_many_threads() {
-    let fx = Arc::new(fixtureSubengine(GpuKind, 5));
+    let fx = Arc::new(fixtureSubengine(DeviceKind::Gpu, 5));
     let joins: Vec<_> = (0..4)
         .map(|_| {
             let fx = fx.clone();
-            spawn(move || {
+            thread::spawn(move || {
                 let mut feeds = fx.handle.feeds_for_worker();
                 feeds[0].feed(Instant::now());
                 assert!(fx.handle.on_finished(lane_with_tag(5)).is_ok());

@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<AccessError> for MutationError {
     fn from(e: AccessError) -> Self {
-        Access(e)
+        MutationError::Access(e)
     }
 }

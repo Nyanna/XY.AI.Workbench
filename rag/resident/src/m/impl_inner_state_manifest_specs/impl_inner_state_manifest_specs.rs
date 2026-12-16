@@ -30,14 +30,14 @@ impl InnerState {
                     &record.view,
                     record.device_base,
                 )
-                .map_err(Slot)?;
+                .map_err(GpuManagerError::Slot)?;
             specs.push(spec);
         }
         if let Some((id, view, base)) = extra {
             specs
                 .push(
                     SegmentSpec::from_view(id, view, base)
-                        .map_err(Slot)?,
+                        .map_err(GpuManagerError::Slot)?,
                 );
         }
         Ok(specs)

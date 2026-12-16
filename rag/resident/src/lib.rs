@@ -11,6 +11,7 @@ pub(crate) mod g;
 pub(crate) mod h;
 pub(crate) mod i;
 pub(crate) mod j;
+#[macro_use]
 pub(crate) mod k;
 pub(crate) mod l;
 pub(crate) mod m;

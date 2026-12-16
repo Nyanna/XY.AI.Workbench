@@ -53,7 +53,7 @@ impl GpuManager {
                     .failed
                     .push((
                         item.id,
-                        InvalidVector {
+                        GpuManagerError::InvalidVector {
                             len: item.vector.len(),
                             row_bytes: inner.row_bytes,
                         },
@@ -67,7 +67,7 @@ impl GpuManager {
             let identity = match writer.write(item.id, payload) {
                 Ok(identity) => identity,
                 Err(e) => {
-                    report.failed.push((item.id, IndexWrite(e)));
+                    report.failed.push((item.id, GpuManagerError::IndexWrite(e)));
                     continue;
                 }
             };

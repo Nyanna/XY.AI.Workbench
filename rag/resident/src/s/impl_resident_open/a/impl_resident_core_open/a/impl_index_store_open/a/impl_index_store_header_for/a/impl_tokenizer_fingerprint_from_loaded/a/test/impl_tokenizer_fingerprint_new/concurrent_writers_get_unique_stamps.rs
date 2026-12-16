@@ -12,7 +12,6 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::sync::Arc;
-use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]
@@ -24,7 +23,7 @@ fn concurrent_writers_get_unique_stamps() {
         let s = Arc::clone(&s);
         handles
             .push(
-                spawn(move || {
+                std::thread::spawn(move || {
                     let mut stamps = Vec::new();
                     for i in 0..100u64 {
                         let id = EntryId(if i % 2 == 0 { t * 1000 + i } else { 1 });

@@ -9,7 +9,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::receive::receive;
 use std::ops::Index;
 use std::result::Result;
-use std::thread::current;
+use std::thread;
 
 impl BatchRunner<Chunk> for CpuRunnerProcessor {
     fn collect(&self, _: &mut Lane, _: ExecBatch<Chunk>, _: Result<(), EventError>) {}
@@ -17,9 +17,9 @@ impl BatchRunner<Chunk> for CpuRunnerProcessor {
     fn run(&self, _: &mut Lane, batch: &mut ExecBatch<Chunk>) -> Launch {
         assert_eq!(batch.tasks.len(), 1);
         let id = batch.tasks[0].0;
-        self.events.send(CpuRun(id, current().id())).unwrap();
+        self.events.send(Observation::CpuRun(id, thread::current().id())).unwrap();
         receive(&self.resume.lock().unwrap());
-        self.events.send(Write(id, current().id())).unwrap();
-        Finished
+        self.events.send(Observation::Write(id, thread::current().id())).unwrap();
+        Launch::Finished
     }
 }

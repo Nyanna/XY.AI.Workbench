@@ -17,14 +17,14 @@ use std::string::ToString;
 #[test]
 fn check_order_kind_then_model_then_top_k_then_scorer() {
     let empty = ModelDescriptors::new();
-    let foreign = Other {
+    let foreign = TaskSpec::Other {
         kind: "x".to_string(),
     };
     assert!(
         matches!(expand(& foreign, & empty, & CapabilitySet::new(), None),
         Err(ExpandErrorExpander::ForeignTaskKind { .. }))
     );
-    let bad = similarity(CrossEncoder("nope".to_string()), 0);
+    let bad = similarity(ScorerChoice::CrossEncoder("nope".to_string()), 0);
     assert!(
         matches!(expand(& bad, & empty, & CapabilitySet::new(), None),
         Err(ExpandErrorExpander::UnknownModel { .. }))

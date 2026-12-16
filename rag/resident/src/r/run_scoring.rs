@@ -18,7 +18,6 @@ use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::o::similarity_step_with::similarity_step_with::similarity_step_with;
 use crate::n::top_k_step::top_k_step;
-use std::mem::take;
 use std::option::Option;
 
 pub(crate) fn run_scoring(
@@ -26,15 +25,15 @@ pub(crate) fn run_scoring(
     batch: &mut ExecBatch<ResidentStep>,
     calibration: Option<&CpuScoringCalibration>,
 ) -> Launch {
-    let steps = take(&mut batch.tasks);
+    let steps = std::mem::take(&mut batch.tasks);
     runner
         .closer
         .run_each(
             steps,
             |step| match step.step.node.operation.kind() {
-                TopK => top_k_step(step),
+                OperationKind::TopK => top_k_step(step),
                 _ => similarity_step_with(&runner.store, step, calibration),
             },
         );
-    Finished
+    Launch::Finished
 }

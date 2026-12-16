@@ -12,6 +12,6 @@ impl EntryStore {
         vector: &[u8],
         meta: &[u8],
     ) -> Result<Stamp, EntryError> {
-        self.upsert_with(id, vector, Given(meta))
+        self.upsert_with(id, vector, MetaSource::Given(meta))
     }
 }

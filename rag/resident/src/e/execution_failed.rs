@@ -10,5 +10,5 @@ pub(crate) fn execution_failed(text: impl Into<String>) -> Assessment {
     if text.is_empty() {
         text = "execution failed".to_string();
     }
-    verdict(ExecutionFailed, text)
+    verdict(ValidityKind::ExecutionFailed, text)
 }

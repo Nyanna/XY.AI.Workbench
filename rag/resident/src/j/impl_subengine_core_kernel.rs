@@ -1,4 +1,3 @@
-use crate::b::subengine_error::SubengineError::Kernel as SubengineErrorKernel;
 use crate::b::compute_path::ComputePath;
 use crate::a::d_type_d::DTypeD;
 use crate::d::kernel_enum::Kernel;
@@ -14,6 +13,6 @@ impl SubengineCore {
     pub(crate) fn kernel(&self, path: &ComputePath) -> Result<Kernel, SubengineError> {
         self.kernels
             .request(&path.kernel, path.dtype, path.variant)
-            .map_err(SubengineErrorKernel)
+            .map_err(SubengineError::Kernel)
     }
 }

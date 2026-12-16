@@ -15,9 +15,9 @@ use std::result::Result::Ok;
 
 #[test]
 fn incompatible_deviation_is_rejected() {
-    let validity = validity(NonFinite);
+    let validity = validity(ValidityKind::NonFinite);
     let script = ScriptCalibration::new(
-        Ok(Incompatible {
+        Ok(DeviationOutcome::Incompatible {
             validity,
         }),
         no_time(),

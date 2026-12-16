@@ -1,11 +1,10 @@
-use crate::a::device_handle::DeviceHandle::CpuHandle;
-use crate::a::queue_kind::QueueKind::Cpu;
 use crate::a::batch_limit::BatchLimit;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::chunk_struct::Chunk;
 use crate::c::claim_queue::ClaimQueue;
 use crate::k::impl_resource_exec_for_gpu_lane_resource::a::impl_gpu_lane_resource_launch::a::impl_gpu_lane_resource_park::a::completion_callback::CompletionCallback;
 use crate::h::cpu_lane_resource::CpuLaneResource;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::cpu_runner_processor::CpuRunnerProcessor;
+use crate::a::device_handle::DeviceHandle;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
 use crate::a::execution_environment::ExecutionEnvironment;
@@ -31,6 +30,7 @@ use crate::a::pool_config::PoolConfig;
 use crate::a::pool_error::PoolError;
 use crate::i::processor::Processor;
 use crate::d::queue::Queue;
+use crate::a::queue_kind::QueueKind;
 use crate::c::resource_struct::Resource;
 use crate::e::resource_exec::ResourceExec;
 use crate::a::resource_kind::ResourceKind;
@@ -56,8 +56,8 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::OnceLock;
 use std::sync::atomic::AtomicUsize;
-use std::sync::mpsc::channel;
-use std::thread::current;
+use std::sync::mpsc;
+use std::thread;
 use std::time::Duration;
 
 #[test]
@@ -72,10 +72,10 @@ fn processor_workers_overlap_a_blocking_cpu_batch_with_gpu_completion_and_pull()
         (),
         NoPlanner,
     >::new(NoPlanner);
-    let shared = Arc::clone(processor.ops_queue_arc(Shared));
-    let first = shared.push(meta(Any, 1), Chunk(1));
-    let second = shared.push(meta(Any, 2), Chunk(2));
-    let wake = Arc::new(OnceLock::<NotifierWorker>::new());
+    let shared = Arc::clone(processor.ops_queue_arc(QueueKind::Shared));
+    let first = shared.push(meta(ExecutionEnvironment::Any, 1), Chunk(1));
+    let second = shared.push(meta(ExecutionEnvironment::Any, 2), Chunk(2));
+    let wake = Arc::new(OnceLock::<crate::a::notifier_worker::NotifierWorker>::new());
     let wake_on_event = Arc::clone(&wake);
     let topology = NotificationTopology::new(
         1,
@@ -87,25 +87,25 @@ fn processor_workers_overlap_a_blocking_cpu_batch_with_gpu_completion_and_pull()
     );
     let notifier = topology.notifier(0).unwrap();
     let completion = Arc::new(GpuCompletion::new(notifier.clone()));
-    let (events, rx) = channel();
-    let (resume, resume_rx) = channel();
+    let (events, rx) = mpsc::channel();
+    let (resume, resume_rx) = mpsc::channel();
     let runner = Arc::new(CpuRunnerProcessor {
         events: events.clone(),
         resume: Mutex::new(resume_rx),
     });
     let cpu = CpuLaneResource::new(
             LaneResourceConfig {
-                own: Arc::clone(processor.ops_queue_arc(Cpu)),
+                own: Arc::clone(processor.ops_queue_arc(QueueKind::Cpu)),
                 shared: Some(Arc::clone(&shared)),
                 filter: Arc::new(|_| true),
                 completion: None,
-                limit: Tasks(1),
+                limit: BatchLimit::Tasks(1),
                 notifier,
-                kind: Encoder,
-                device: CpuHandle,
+                kind: ResourceKind::Encoder,
+                device: DeviceHandle::Cpu,
             },
             LanePool::new(
-                LaneConfig::preset(Query, CpuHandle),
+                LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
                 Duration::from_secs(30),
             ),
             Arc::new(AtomicUsize::new(0)),
@@ -113,7 +113,7 @@ fn processor_workers_overlap_a_blocking_cpu_batch_with_gpu_completion_and_pull()
         )
         .unwrap();
     let pending = Arc::new(Mutex::new(None::<ClaimQueue<Meta, Chunk, (), ()>>));
-    let (third_tx, third_rx) = channel();
+    let (third_tx, third_rx) = mpsc::channel();
     let notifier = processor
         .start_workers(
             PoolConfig {
@@ -137,16 +137,16 @@ fn processor_workers_overlap_a_blocking_cpu_batch_with_gpu_completion_and_pull()
                     let id = claim.take_payload().unwrap().0;
                     let (event, control) = Event::mock();
                     let lane = Lane::new(
-                        LaneConfig::preset(Query, CpuHandle),
+                        LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
                         None,
                     );
                     let callback = gpu_completion.submit(lane, event, u64::from(id));
                     *pending = Some(claim);
                     gpu_events
                         .send(
-                            GpuRun(
+                            Observation::GpuRun(
                                 id,
-                                current().id(),
+                                thread::current().id(),
                                 control,
                                 callback,
                             ),
@@ -158,17 +158,17 @@ fn processor_workers_overlap_a_blocking_cpu_batch_with_gpu_completion_and_pull()
                 let gpu_events = events.clone();
                 let next = Arc::clone(&shared);
                 let third_tx = third_tx.clone();
-                let finish_gpu = move |finished: FinishedLane| {
+                let finish_gpu = move |finished: crate::f::finished_lane::FinishedLane| {
                     let id = u32::try_from(finished.tag).unwrap();
                     finished.result.unwrap();
                     gpu_pending.lock().unwrap().take().unwrap().complete(Ok(()));
                     gpu_events
-                        .send(Write(id, current().id()))
+                        .send(Observation::Write(id, thread::current().id()))
                         .unwrap();
                     if id == 1 {
                         third_tx
                             .send(
-                                next.push(meta(Any, 3), Chunk(3)),
+                                next.push(meta(ExecutionEnvironment::Any, 3), Chunk(3)),
                             )
                             .unwrap();
                     }
@@ -182,7 +182,7 @@ fn processor_workers_overlap_a_blocking_cpu_batch_with_gpu_completion_and_pull()
                     };
                     cpu_events
                         .send(
-                            CpuClaim(claim.meta().1, current().id()),
+                            Observation::CpuClaim(claim.meta().1, thread::current().id()),
                         )
                         .unwrap();
                     cpu.execute(
@@ -209,16 +209,16 @@ fn processor_workers_overlap_a_blocking_cpu_batch_with_gpu_completion_and_pull()
     let mut initial = [receive(&rx), receive(&rx), receive(&rx)];
     initial
         .sort_by_key(|event| match event {
-            GpuRun(..) => 0,
-            CpuClaim(..) => 1,
-            CpuRun(..) => 2,
-            Write(..) => 3,
+            Observation::GpuRun(..) => 0,
+            Observation::CpuClaim(..) => 1,
+            Observation::CpuRun(..) => 2,
+            Observation::Write(..) => 3,
         });
     let [gpu, cpu_claim, cpu_run] = initial;
-    let GpuRun(1, gpu_worker, control, callback) = gpu else {
+    let Observation::GpuRun(1, gpu_worker, control, callback) = gpu else {
         panic!("GPU did not pull the first batch")
     };
-    let CpuClaim(2, cpu_worker) = cpu_claim else {
+    let Observation::CpuClaim(2, cpu_worker) = cpu_claim else {
         panic!("CPU did not pull while GPU was busy")
     };
     assert!(matches!(cpu_run, Observation::CpuRun(2, worker) if worker == cpu_worker));
@@ -232,7 +232,7 @@ fn processor_workers_overlap_a_blocking_cpu_batch_with_gpu_completion_and_pull()
     assert!(
         matches!(receive(& rx), Observation::Write(1, worker) if worker == gpu_worker)
     );
-    let GpuRun(3, worker, control, callback) = receive(&rx) else {
+    let Observation::GpuRun(3, worker, control, callback) = receive(&rx) else {
         panic!("next GPU batch did not start")
     };
     assert_eq!(worker, gpu_worker);

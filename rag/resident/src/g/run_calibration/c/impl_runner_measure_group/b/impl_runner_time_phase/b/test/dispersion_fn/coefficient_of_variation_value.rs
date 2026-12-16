@@ -3,6 +3,6 @@ use crate::g::run_calibration::c::impl_runner_measure_group::b::impl_runner_time
 
 #[test]
 fn coefficient_of_variation_value() {
-    let d = dispersion(&[1.0, 2.0, 3.0], CoefficientOfVariation);
+    let d = dispersion(&[1.0, 2.0, 3.0], Dispersion::CoefficientOfVariation);
     assert!((d - 0.5).abs() < 1e-12);
 }

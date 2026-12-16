@@ -10,14 +10,14 @@ pub(crate) fn check_pair(name: &str, a: &LibTensor, b: &LibTensor) -> Result<(),
     check_supported(name, a)?;
     if a.tensor.dtype() != b.tensor.dtype() {
         return Err(
-            Mismatch(
+            AdapterError::Mismatch(
                 format!("{name}: dtype {:?} vs {:?}", a.tensor.dtype(), b.tensor.dtype()),
             ),
         );
     }
     if !a.tensor.device().same_device(b.tensor.device()) {
         return Err(
-            Mismatch(format!("{name}: operands live on different devices")),
+            AdapterError::Mismatch(format!("{name}: operands live on different devices")),
         );
     }
     Ok(())

@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<ShapeError> for BenchError {
     fn from(e: ShapeError) -> Self {
-        Shape(e)
+        BenchError::Shape(e)
     }
 }

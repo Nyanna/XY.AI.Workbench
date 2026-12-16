@@ -1,4 +1,3 @@
-use crate::a::device_kind::DeviceKind;
 use crate::e::encoder_resource::EncoderResource;
 use crate::b::gpu_device_info::GpuDeviceInfo;
 use crate::f::gpu_error::GpuError;
@@ -13,6 +12,7 @@ use crate::e::model_registry::ModelRegistry;
 use crate::a::resource_key::ResourceKey;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::a::lock::lock;
+use crate::a::device_kind::DeviceKind as DeviceClass;
 use std::clone::Clone;
 use std::result::Result::Err;
 use std::result::Result::Ok;
@@ -28,16 +28,16 @@ impl GpuSubengine {
     ) -> Result<(), GpuError> {
         let mut models = lock(&self.models);
         if models.contains_key(&model) {
-            return Err(AlreadyRegistered(model));
+            return Err(GpuError::AlreadyRegistered(model));
         }
         let key: ResourceKey = format!("gpu:{}:{}", self.info.ordinal, model.as_str());
         let resource = self
             .shared
             .registry
-            .encoder_resource(descriptor, GpuKind);
+            .encoder_resource(descriptor, DeviceClass::Gpu);
         self.encoders
-            .register(key.clone(), Vram, resource.loader)
-            .map_err(Lifecycle)?;
+            .register(key.clone(), MemoryClass::Vram, resource.loader)
+            .map_err(GpuError::Lifecycle)?;
         models.insert(model, key);
         Ok(())
     }

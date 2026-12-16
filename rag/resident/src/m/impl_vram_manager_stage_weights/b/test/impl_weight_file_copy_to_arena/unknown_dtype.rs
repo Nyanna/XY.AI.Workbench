@@ -9,7 +9,7 @@ fn unknown_dtype() {
         &[0; 8],
     );
     match e {
-        Dtype(UnsupportedDType { dtype, source }) => {
+        WeightError::Dtype(LayoutError::UnsupportedDType { dtype, source }) => {
             assert_eq!(dtype, "F64");
             assert!(source.ends_with(":a"));
         }

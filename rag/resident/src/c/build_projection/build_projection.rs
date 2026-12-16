@@ -28,7 +28,7 @@ pub(crate) fn buildProjection(
 ) -> Result<Projection, ProjectionError> {
     let weight_name = layer.tensor_name.as_str();
     let weight = fetch(weight_name)?
-        .ok_or_else(|| WeightNameMismatch {
+        .ok_or_else(|| ProjectionError::WeightNameMismatch {
             name: weight_name.to_owned(),
         })?;
     let weight_kind = check_entry(&weight, weight_name, &[output_dim, input_dim])?;
@@ -58,14 +58,14 @@ pub(crate) fn check_entry(
     expected: &[usize],
 ) -> Result<Kind, ProjectionError> {
     if entry.shape != expected {
-        return Err(IncompatibleShape {
+        return Err(ProjectionError::IncompatibleShape {
             tensor: name.to_owned(),
             actual: entry.shape.clone(),
             expected: expected.to_vec(),
         });
     }
     Kind::parse(entry.dtype)
-        .ok_or_else(|| IncompatibleDType {
+        .ok_or_else(|| ProjectionError::IncompatibleDType {
             tensor: name.to_owned(),
             dtype: entry.dtype.to_owned(),
         })
@@ -101,7 +101,7 @@ pub(crate) fn decode(bytes: &[u8], kind: Kind) -> Vec<f32> {
                 .map(|c| f16_to_f32Projection(u16::from_le_bytes([c[0], c[1]])))
                 .collect()
         }
-        Bf16 => {
+        Kind::Bf16 => {
             bytes
                 .chunks_exact(2)
                 .map(|c| bf16_to_f32Projection(u16::from_le_bytes([c[0], c[1]])))

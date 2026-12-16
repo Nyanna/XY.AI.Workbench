@@ -13,7 +13,7 @@ use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_r
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread::spawn;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -23,7 +23,7 @@ fn concurrent_loads_publish_every_segment_once() {
     let handles: Vec<_> = (0..4u64)
         .map(|i| {
             let r = Arc::clone(&r);
-            spawn(move || {
+            thread::spawn(move || {
                 let ids: Vec<u64> = (i * 8 + 1..=i * 8 + 8).collect();
                 ResidencyBackend::ensure(&r.ops, &r.scope(&ids)).unwrap();
                 r.ops.publish_pending().unwrap();

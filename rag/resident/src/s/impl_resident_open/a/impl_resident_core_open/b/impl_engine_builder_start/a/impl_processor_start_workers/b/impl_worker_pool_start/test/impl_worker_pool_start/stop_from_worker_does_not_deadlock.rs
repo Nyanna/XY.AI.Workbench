@@ -13,7 +13,7 @@ use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 #[test]
 fn stop_from_worker_does_not_deadlock() {
@@ -24,7 +24,7 @@ fn stop_from_worker_does_not_deadlock() {
     let p = Arc::new(WorkerPool::start(cfgWorker(2, Some(2)), src.clone()).unwrap());
     *lock(&src.pool) = Some(Arc::clone(&p));
     p.notifier().notify();
-    wait_untilWorker(|| src.done.load(SeqCst));
+    wait_untilWorker(|| src.done.load(Ordering::SeqCst));
     *lock(&src.pool) = None;
     p.stop();
     assert!(! p.is_running());

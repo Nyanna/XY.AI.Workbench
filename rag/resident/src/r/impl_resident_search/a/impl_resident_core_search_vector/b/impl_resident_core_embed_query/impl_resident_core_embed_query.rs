@@ -13,11 +13,11 @@ use std::vec::Vec;
 
 impl ResidentCore {
     pub(crate) fn embed_query(&self, query_text: &str) -> Result<Vec<f32>, ResidentError> {
-        match self.embed(vec![query_text.to_owned()], Query, None)? {
-            Embeddings(mut rows) if rows.len() == 1 && rows[0].len() == self.dimension => {
+        match self.embed(vec![query_text.to_owned()], EmbeddingMode::Query, None)? {
+            TaskResult::Embeddings(mut rows) if rows.len() == 1 && rows[0].len() == self.dimension => {
                 Ok(rows.swap_remove(0))
             }
-            _ => Err(Task(format!(
+            _ => Err(ResidentError::Task(format!(
                 "a query embedding must yield exactly one vector of dimension {}",
                 self.dimension,
             ))),

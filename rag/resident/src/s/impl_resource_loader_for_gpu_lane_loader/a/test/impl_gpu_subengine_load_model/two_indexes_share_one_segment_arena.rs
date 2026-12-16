@@ -51,6 +51,6 @@ fn two_indexes_share_one_segment_arena() {
         .lock()
         .unwrap()
         .as_ref()
-        .map(|s| s.allocators().shared(IndexSegments).unwrap().available());
+        .map(|s| s.allocators().shared(ArenaKind::IndexSegments).unwrap().available());
     assert!(used.unwrap() < configFixture().arenas.get(ArenaKind::IndexSegments));
 }

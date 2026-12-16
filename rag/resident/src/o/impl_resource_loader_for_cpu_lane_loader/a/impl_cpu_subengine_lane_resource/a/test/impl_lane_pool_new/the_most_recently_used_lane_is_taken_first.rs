@@ -9,7 +9,7 @@ use std::time::Instant;
 #[test]
 fn the_most_recently_used_lane_is_taken_first() {
     let pool = LanePool::new(
-        LaneConfig::preset(Query, CpuHandle),
+        LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
         Duration::from_secs(60),
     );
     let mut a = pool.take();

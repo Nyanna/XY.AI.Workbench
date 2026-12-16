@@ -17,12 +17,12 @@ fn resolve_missing_follows_policy_and_writes_nothing() {
     let t = TempDirCalibration::new("missing");
     let s = storeCalibration(&t);
     let req = requestCalibration("1", TestBackend::default());
-    match s.resolve(&req, ExplicitCalibrate) {
-        Missing(CalibrateCommand) => {}
+    match s.resolve(&req, MissingPolicy::ExplicitCalibrate) {
+        ResolutionCalibration::Missing(MissingResolution::CalibrateCommand) => {}
         _ => panic!("expected calibrate command"),
     }
-    match s.resolve(&req, MostPreciseValid) {
-        Missing(Fallback(c)) => {
+    match s.resolve(&req, MissingPolicy::MostPreciseValid) {
+        ResolutionCalibration::Missing(MissingResolution::Fallback(c)) => {
             assert_eq!(c, comb(& [("batch_size", "1"), ("tile_size", "16")]));
         }
         _ => panic!("expected fallback"),

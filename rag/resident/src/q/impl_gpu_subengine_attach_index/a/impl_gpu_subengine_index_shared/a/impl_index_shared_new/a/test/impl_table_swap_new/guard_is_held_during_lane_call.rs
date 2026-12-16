@@ -24,7 +24,7 @@ fn guard_is_held_during_lane_call() {
         swap: Arc::clone(&s.swap),
         seen_min: Mutex::new(Vec::new()),
     };
-    s.launcher.launch(Direct, &key_of("op"), &probe, &()).unwrap();
+    s.launcher.launch(LaunchMode::Direct, &key_of("op"), &probe, &()).unwrap();
     publish(&s.swap);
     assert_eq!(lock(& probe.seen_min) [0], first);
 }

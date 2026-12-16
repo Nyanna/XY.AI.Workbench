@@ -1,4 +1,3 @@
-use candle_core::Result as CandleResult;
 use crate::a::lib_tensor::LibTensor;
 use candle_core::Tensor;
 use std::clone::Clone;
@@ -36,7 +35,7 @@ pub(crate) fn ordered_rows(groups: &[(Vec<u32>, LibTensor)], total: usize) -> Re
     if let Some(row) = source.iter().position(|s| *s == u32::MAX) {
         return Err(format!("row {row} was not pooled"));
     }
-    let order = || -> CandleResult<Tensor> {
+    let order = || -> candle_core::Result<Tensor> {
         let parts: Vec<&Tensor> = groups.iter().map(|(_, rows)| &rows.tensor).collect();
         let all = Tensor::cat(&parts, 0)?;
         let index = Tensor::from_vec(source.clone(), total, first.tensor.device())?;

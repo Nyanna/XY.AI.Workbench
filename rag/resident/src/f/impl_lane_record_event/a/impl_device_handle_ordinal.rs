@@ -6,8 +6,8 @@ use std::option::Option;
 impl DeviceHandle {
     pub(crate) fn ordinal(&self) -> Option<u32> {
         match self {
-            CpuHandle => None,
-            GpuHandle(n) => Some(*n),
+            DeviceHandle::Cpu => None,
+            DeviceHandle::Gpu(n) => Some(*n),
         }
     }
 }

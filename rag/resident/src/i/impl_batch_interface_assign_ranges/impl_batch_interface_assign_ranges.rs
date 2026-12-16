@@ -14,12 +14,12 @@ use std::result::Result;
 impl<E: BatchExecutor> BatchInterface<E> {
     pub(crate) fn assign_ranges(&self, id: BatchId, ranges: &[RegionHandle]) -> Result<(), BatchErrorKernel> {
         let mut map = self.lock();
-        let state = map.get_mut(&id).ok_or(UnknownBatch(id))?;
+        let state = map.get_mut(&id).ok_or(BatchErrorKernel::UnknownBatch(id))?;
         if state.running {
-            return Err(Busy);
+            return Err(BatchErrorKernel::Busy);
         }
         if state.finished {
-            return Err(AlreadyFinished);
+            return Err(BatchErrorKernel::AlreadyFinished);
         }
         state.ranges.extend(ranges.iter().copied().map(RangeCursor::new));
         Ok(())

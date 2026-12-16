@@ -17,7 +17,7 @@ fn acquire_wait_reports_failed_event() {
     r.begin_transfer(s, e).unwrap();
     c.fail("boom");
     match r.acquire_wait() {
-        Err(Transfer(t)) => assert_eq!(t.direction, TransferDirection::H2D),
+        Err(StagingError::Transfer(t)) => assert_eq!(t.direction, TransferDirection::H2D),
         other => panic!("unexpected {:?}", other),
     }
     assert_eq!(r.slot_state(s), Some(SlotState::InFlight));

@@ -30,6 +30,6 @@ impl BatchExecutor for Arc<ScriptEmbedding> {
             .lock()
             .unwrap()
             .pop_front()
-            .unwrap_or(Ok(Hits { hits: 0 }))
+            .unwrap_or(Ok(LaunchOutcome::Hits { hits: 0 }))
     }
 }

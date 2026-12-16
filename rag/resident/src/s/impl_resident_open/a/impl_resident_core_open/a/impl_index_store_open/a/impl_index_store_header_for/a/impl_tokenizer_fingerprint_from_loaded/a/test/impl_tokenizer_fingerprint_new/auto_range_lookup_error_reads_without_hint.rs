@@ -24,7 +24,7 @@ async fn auto_range_lookup_error_reads_without_hint() {
     let advisor = Arc::new(RecordingAdvisor::default());
     let mut index = MockIndexIndex::new(&[1]);
     index.methods = vec![AccessMethod::Range];
-    index.ranges = Err(Backend("boom".to_string()));
+    index.ranges = Err(IndexError::Backend("boom".to_string()));
     let m = residency(Arc::new(index), &advisor, Duration::ZERO);
     assert_eq!(m.read_entries_auto(& [EntryId(1)]). await, Ok(vec![ownedOwned(1)]));
     assert!(advisor.calls().is_empty());

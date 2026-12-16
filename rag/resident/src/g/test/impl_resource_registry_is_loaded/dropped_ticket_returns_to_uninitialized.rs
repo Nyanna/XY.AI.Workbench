@@ -13,10 +13,10 @@ use std::time::Instant;
 #[test]
 fn dropped_ticket_returns_to_uninitialized() {
     let loader = CountingLoader::ok();
-    let registry = registry_with("m", Ram, loader.clone());
+    let registry = registry_with("m", MemoryClass::Ram, loader.clone());
     let now = Instant::now();
     match registry.request_init("m", 1, now) {
-        Started(ticket) => drop(ticket),
+        InitRequest::Started(ticket) => drop(ticket),
         _ => panic!("expected Started"),
     }
     assert_eq!(registry.state("m"), Some(ResourceState::Uninitialized));

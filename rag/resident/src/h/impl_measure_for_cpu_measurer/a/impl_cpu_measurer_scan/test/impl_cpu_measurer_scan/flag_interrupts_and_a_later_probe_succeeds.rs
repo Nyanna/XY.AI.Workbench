@@ -12,7 +12,7 @@ use std::sync::Arc;
 
 #[test]
 fn flag_interrupts_and_a_later_probe_succeeds() {
-    let flag = PendingFlag::new();
+    let flag = crate::a::pending_flag::PendingFlag::new();
     let m = measurer(1, StepClockCpu::new(1_000_000), Arc::new(flag.clone()));
     flag.set(true);
     assert_eq!(m.time_probe(& comboCpu("2")).unwrap(), TimeProbe::Interrupted);

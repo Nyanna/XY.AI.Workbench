@@ -20,7 +20,7 @@ impl GpuManager {
         let eviction = inner.services.eviction();
         let swap = inner.services.table_swap();
         eviction.reclaim(swap.min_reader_epoch());
-        let outcome = eviction.make_room(Vram, need)?;
+        let outcome = eviction.make_room(TierEviction::Vram, need)?;
         inner.after_eviction(&outcome);
         eviction.reclaim(swap.min_reader_epoch());
         Ok(outcome)

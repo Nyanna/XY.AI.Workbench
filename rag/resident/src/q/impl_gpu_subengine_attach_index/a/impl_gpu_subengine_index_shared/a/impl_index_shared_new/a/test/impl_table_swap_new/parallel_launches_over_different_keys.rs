@@ -14,7 +14,7 @@ use std::convert::AsRef;
 use std::default::Default;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread::spawn;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -27,13 +27,13 @@ fn parallel_launches_over_different_keys() {
         .map(|i| {
             let launcher = Arc::clone(&launcher);
             let lane = Arc::clone(&lane);
-            spawn(move || {
+            thread::spawn(move || {
                 let key = key_of(&format!("op{i}"));
                 let first = launcher
-                    .launch(Direct, &key, lane.as_ref(), &vec![])
+                    .launch(LaunchMode::Direct, &key, lane.as_ref(), &vec![])
                     .unwrap();
                 let second = launcher
-                    .launch(Direct, &key, lane.as_ref(), &vec![])
+                    .launch(LaunchMode::Direct, &key, lane.as_ref(), &vec![])
                     .unwrap();
                 (first.productive, second.productive)
             })

@@ -16,9 +16,9 @@ fn external_preprocessor_runs_before_prefixing() {
     let out = encode_texts(
             &t,
             &pre,
-            &Prefix,
+            &EncodingSchema::Prefix,
             &["HELLO"],
-            Passage,
+            EmbedMode::Passage,
         )
         .unwrap();
     assert_eq!(out, vec![vec![5, 6, 2]]);

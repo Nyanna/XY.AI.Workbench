@@ -19,9 +19,9 @@ use std::string::ToString;
 fn tokenization_counts_characters() {
     let steps = plan_steps(&embed_task(&["x"], None), TaskId(1));
     let texts = vec!["hällo".to_string(), String::new(), "ab".to_string()];
-    let input = Data(Ram(TextList(texts)));
+    let input = ChainInput::Data(StepOutput::Ram(RamData::TextList(texts)));
     let info = batch_info_for(&steps[0].planned, &input).unwrap();
     assert_eq!(info.seq_lengths, [5, 0, 2]);
-    let floats = Data(Ram(Floats(vec![1.0])));
+    let floats = ChainInput::Data(StepOutput::Ram(RamData::Floats(vec![1.0])));
     assert_eq!(batch_info_for(&steps[0].planned, &floats), None);
 }

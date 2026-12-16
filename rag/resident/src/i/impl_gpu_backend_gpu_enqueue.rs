@@ -8,8 +8,9 @@ use crate::a::stream_owner_gpu::StreamOwnerGpu;
 use crate::a::transfer_direction::TransferDirection;
 use crate::a::lock::lock;
 use crate::a::text_gpu::textGpu;
-use cudarc::driver::DriverError;
-use cudarc::driver::sys::CUstream;
+use cudarc::driver::result as drv;
+use cudarc::driver::result;
+use cudarc::driver::sys;
 use std::ops::Fn;
 use std::ops::FnOnce;
 use std::result::Result;
@@ -25,9 +26,9 @@ impl GpuBackendGpu {
         op: F,
     ) -> Result<Event, BackendErrorMemory>
     where
-        F: FnOnce(CUstream) -> Result<(), DriverError>,
+        F: FnOnce(sys::CUstream) -> Result<(), drv::DriverError>,
     {
-        let fail = |reason: String| Transfer {
+        let fail = |reason: String| BackendErrorMemory::Transfer {
             direction,
             reason,
         };

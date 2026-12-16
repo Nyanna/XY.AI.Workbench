@@ -14,11 +14,11 @@ use std::result::Result;
 impl<E: BatchExecutor> BatchInterface<E> {
     pub(crate) fn progress(&self, id: BatchId) -> Result<u64, BatchErrorKernel> {
         let mut map = self.lock();
-        let state = map.get_mut(&id).ok_or(UnknownBatch(id))?;
+        let state = map.get_mut(&id).ok_or(BatchErrorKernel::UnknownBatch(id))?;
         let total = u64::from(state.spec.query_count);
         let current = match &state.mode {
-            Normal => u64::from(state.queries_done),
-            Persistent { counter } => counter.load(),
+            BatchMode::Normal => u64::from(state.queries_done),
+            BatchMode::Persistent { counter } => counter.load(),
         };
         state.reported = state.reported.max(current.min(total)).min(total);
         Ok(state.reported)

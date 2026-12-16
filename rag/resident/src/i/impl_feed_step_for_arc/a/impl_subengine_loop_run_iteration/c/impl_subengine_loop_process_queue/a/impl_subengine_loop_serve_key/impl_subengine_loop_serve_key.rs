@@ -33,7 +33,7 @@ where
         state: &mut IterationState,
     ) {
         match self.registry.request_init(key, 0, now) {
-            Ready(lease) => {
+            InitRequest::Ready(lease) => {
                 let handle = Arc::clone(lease.handle());
                 if !handle.has_capacity() {
                     debug!("resource {key}: no capacity, marked busy");
@@ -49,16 +49,16 @@ where
                     None => debug!("resource {key}: no claimable entry"),
                 }
             }
-            Started(ticket) => {
+            InitRequest::Started(ticket) => {
                 debug!("resource {key}: lazy init started");
                 (self.init)(ticket);
                 state.inits_started += 1;
             }
-            Loading => debug!("resource {key}: loading, skipped"),
-            Backoff { until } => {
+            InitRequest::Loading => debug!("resource {key}: loading, skipped"),
+            InitRequest::Backoff { until } => {
                 debug!("resource {key}: in backoff until {until:?}, skipped");
             }
-            Unavailable => debug!("resource {key}: unavailable, skipped"),
+            InitRequest::Unavailable => debug!("resource {key}: unavailable, skipped"),
         }
     }
 }

@@ -1,6 +1,6 @@
 use crate::a::evict_key::EvictKey;
 use crate::i::eviction::Eviction;
-use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::fx_eviction::FxEviction;
+use crate::l::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
 use crate::h::mapping_store::MappingStore;
 use crate::b::pin_pin::PinPin;
 use crate::b::region_handle::RegionHandle;
@@ -14,7 +14,7 @@ use std::option::Option::Some;
 #[test]
 fn remove_only_stops_tracking() {
     let fx = FxEviction::new();
-    let spec = fx.add(1, Ram, 100, 1.0, 0);
+    let spec = fx.add(1, TierEviction::Ram, 100, 1.0, 0);
     let table_epoch = fx.swap.published_epoch();
     let map_epoch = fx.store.epoch();
     let pin = fx.ev.pin(EvictKey(1)).unwrap();

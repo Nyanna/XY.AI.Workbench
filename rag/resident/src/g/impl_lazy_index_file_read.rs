@@ -9,7 +9,7 @@ use std::default::Default;
 impl LazyIndexFile {
     pub(crate) fn read(&self, id: EntryId) -> PayloadIndex {
         match self.lookup(id) {
-            Found(batch, i) => {
+            RowLookup::Found(batch, i) => {
                 PayloadIndex {
                     vector: batch.vectors.get(i).cloned().unwrap_or_default(),
                     meta: batch.metas.get(i).cloned().unwrap_or_default(),

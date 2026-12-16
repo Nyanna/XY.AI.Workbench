@@ -15,7 +15,7 @@ use std::option::Option::Some;
 fn failed_activation_registers_nothing() {
     let r = gpu_rig();
     r.core.adopt_scorer();
-    *lock(&r.factory.fail) = Some(Query);
+    *lock(&r.factory.fail) = Some(LaneKind::Query);
     assert!(r.core.activate().is_err());
     assert!(r.regs.entries(QueueKind::Gpu).is_empty());
     assert!(r.regs.entries(QueueKind::Shared).is_empty());

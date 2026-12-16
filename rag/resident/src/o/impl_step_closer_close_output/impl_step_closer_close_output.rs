@@ -37,7 +37,7 @@ impl StepCloser {
                 match step.step.finish(output, &*step.sink) {
                     Ok(_) => return,
                     Err(e) => {
-                        Contract(
+                        ResidentTaskError::Contract(
                             format!("{kind:?} step could not continue its chain: {e:?}"),
                         )
                     }

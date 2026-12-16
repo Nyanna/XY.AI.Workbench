@@ -25,7 +25,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
 use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::Ordering;
 use std::time::Instant;
 use std::vec::Vec;
 
@@ -47,8 +47,8 @@ where
             Ok(event) => event,
             Err(e) => {
                 let cause = match e {
-                    Record(inner) => inner,
-                    NoStreamBackend => {
+                    LaneError::Record(inner) => inner,
+                    LaneError::NoStreamBackend => {
                         EventError {
                             device: lane.device(),
                             cause: "lane has no stream backend".to_string(),
@@ -86,7 +86,7 @@ where
             );
             return;
         };
-        let tag = NEXT_TAG.fetch_add(1, Relaxed);
+        let tag = NEXT_TAG.fetch_add(1, Ordering::Relaxed);
         lock(&self.in_flight)
             .insert(
                 tag,

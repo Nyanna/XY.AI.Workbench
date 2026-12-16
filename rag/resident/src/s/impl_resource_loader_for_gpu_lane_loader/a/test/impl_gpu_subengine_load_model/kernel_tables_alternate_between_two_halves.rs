@@ -19,10 +19,10 @@ use std::option::Option::None;
 fn kernel_tables_alternate_between_two_halves() {
     let (backend, _) = retained();
     let region = backend
-        .reserve_arena(0, arenaCuda(ParameterBlock, 4096))
+        .reserve_arena(0, arenaCuda(ArenaKind::ParameterBlock, 4096))
         .unwrap();
     let mut lane = Lane::new(
-        LaneConfig::preset(Update, GpuHandle(0)),
+        LaneConfig::preset(LaneKind::Update, DeviceHandle::Gpu(0)),
         None,
     );
     let a = vec![1u8; 100];

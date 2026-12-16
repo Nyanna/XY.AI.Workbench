@@ -22,15 +22,15 @@ impl PathPolicy for CpuPathPolicy {
         _device: DeviceHandle,
     ) -> Option<ComputePath> {
         let kernel = match req.kind() {
-            Scorer => KERNEL_SCORE_DOT,
-            Encoder | CrossEncoder => ENCODER_KERNEL,
+            ResourceKind::Scorer => KERNEL_SCORE_DOT,
+            ResourceKind::Encoder | ResourceKind::CrossEncoder => ENCODER_KERNEL,
             _ => return None,
         };
         Some(ComputePath {
             kernel: kernel.to_string(),
             dtype: DTypeD::F32,
             variant: Variant { dim: None, tile: None },
-            lane: Query,
+            lane: LaneKind::Query,
         })
     }
 }

@@ -11,7 +11,6 @@ use crate::d::queue::Queue;
 use log::warn;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
-use std::iter::once;
 use std::marker::Send;
 use std::marker::Sync;
 use std::ops::Fn;
@@ -29,7 +28,7 @@ where
         payloads: &mut Vec<P>,
         claims: &mut Vec<ClaimOf<M, P>>,
     ) {
-        for queue in once(self.own).chain(self.shared) {
+        for queue in std::iter::once(self.own).chain(self.shared) {
             while !state.is_full(self.limit) {
                 let claimed = queue
                     .take_where(|m| {

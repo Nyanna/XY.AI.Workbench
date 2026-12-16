@@ -7,7 +7,7 @@ use std::iter::Iterator;
 
 impl SimilarityOutput {
     pub(crate) fn narrowed_scope(&self) -> Scope {
-        Set(
+        Scope::Set(
             EntrySet::from_entry_ids(self.per_query.iter().flatten().map(|h| h.id)),
         )
     }

@@ -11,17 +11,17 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::sync::Arc;
-use std::thread::spawn;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
 fn concurrent_use_keeps_state_consistent() {
     let control = Arc::new(ExpansionControl::new());
-    let kind = Tokenizer;
+    let kind = ResourceKind::Tokenizer;
     let handles: Vec<_> = (0..4)
         .map(|i| {
             let control = Arc::clone(&control);
-            spawn(move || {
+            thread::spawn(move || {
                 for n in 0..200 {
                     let key = format!("k{}", (i + n) % 5);
                     control.report_iteration(kind, &idleBackpressure(vec![notice(kind, & key)]));

@@ -47,10 +47,10 @@ pub(crate) fn device_token_steps(
     for (i, texts) in tasks.iter().enumerate() {
         let owned: Vec<String> = texts.iter().map(|t| t.to_string()).collect();
         let tokens = tokenize_texts(&ctx, &model, &owned, "", None).unwrap();
-        let input = Data(Ram(TokenSequences(tokens)));
+        let input = ChainInput::Data(StepOutput::Ram(RamData::TokenSequences(tokens)));
         let data = embed_task(texts, None);
         let id = TaskId(i as u64 + 1);
-        let (step, task) = device_step(&data, id, Embedding, input, materialize);
+        let (step, task) = device_step(&data, id, OperationKind::Embedding, input, materialize);
         steps.push(step);
         handles.push(task);
     }

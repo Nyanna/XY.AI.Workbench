@@ -17,12 +17,12 @@ fn rerank_and_task_result() {
     let src = FixedSimilarity(vec![candSimilarity(1, & [1.0], false), candSimilarity(2, & [2.0], true)]);
     let p = paramsSimilarity();
     let out = run_similarity(&src, &[vec![1.0], vec![1.0]], &p).unwrap();
-    let r = p.rerank(&out, DotProduct);
+    let r = p.rerank(&out, Scoring::DotProduct);
     assert_eq!(r.scoring, Scoring::DotProduct);
     assert_eq!(p.scoring, Scoring::Cosine);
     assert!(matches!(r.scope, Scope::Set(_)));
     match out.into_task_result() {
-        Hits(h) => assert_eq!(h.len(), 4),
+        TaskResult::Hits(h) => assert_eq!(h.len(), 4),
         _ => panic!("expected hits"),
     }
 }

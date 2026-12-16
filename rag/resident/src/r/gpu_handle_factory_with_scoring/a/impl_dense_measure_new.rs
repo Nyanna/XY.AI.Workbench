@@ -9,7 +9,6 @@ use crate::a::rows_gpu::ROWSGpu;
 use crate::b::region_handle::RegionHandle;
 use crate::a::segment_entry::SegmentEntry;
 use crate::b::encode_segment_table::encode_segment_table::encode_segment_table;
-use half::f16;
 use std::convert::From;
 use std::iter::Iterator;
 use std::ops::IndexMut;
@@ -63,7 +62,7 @@ impl DenseMeasure {
                 bytes[at..at + 4].copy_from_slice(&q.to_le_bytes());
                 let value = (((i * 17 + r * 23) % 127) as f32 - 63.0)
                     / (127.0 * (dim as f32).sqrt());
-                let h = f16::from_f32(value);
+                let h = half::f16::from_f32(value);
                 let at = rows + (r * dim + i) * 2;
                 bytes[at..at + 2].copy_from_slice(&h.to_bits().to_le_bytes());
                 reference += f64::from(q) * f64::from(h.to_f32());

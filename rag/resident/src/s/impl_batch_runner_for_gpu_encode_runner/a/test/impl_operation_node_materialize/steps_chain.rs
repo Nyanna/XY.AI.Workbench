@@ -8,7 +8,7 @@ use std::iter::Iterator;
 use std::string::String;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 pub(crate) fn stepsChain(
@@ -21,7 +21,7 @@ pub(crate) fn stepsChain(
             let log = log.clone();
             let built = built.clone();
             let factory: StepFactory<TestOpChain, String> = Arc::new(move |input, _ctx| {
-                built.fetch_add(1, SeqCst);
+                built.fetch_add(1, Ordering::SeqCst);
                 log.lock().unwrap().push((index, input.clone()));
                 TestOpChain::new(index)
             });

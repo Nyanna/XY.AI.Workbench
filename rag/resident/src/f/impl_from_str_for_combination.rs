@@ -20,14 +20,14 @@ impl FromStr for Combination {
         for pair in text.split(',') {
             let pair = pair.trim();
             let Some((axis, value)) = pair.split_once('=') else {
-                return Err(Parse(format!("pair {pair:?} has no '='")));
+                return Err(CombinationError::Parse(format!("pair {pair:?} has no '='")));
             };
             if axis.is_empty() || value.is_empty() {
-                return Err(Parse(format!("pair {pair:?} has an empty part")));
+                return Err(CombinationError::Parse(format!("pair {pair:?} has an empty part")));
             }
             let axis = AxisCapability::new(axis);
             if combo.value(&axis).is_some() {
-                return Err(DuplicateAxis(axis));
+                return Err(CombinationError::DuplicateAxis(axis));
             }
             combo.set(axis, ValueCapability::new(value))?;
         }

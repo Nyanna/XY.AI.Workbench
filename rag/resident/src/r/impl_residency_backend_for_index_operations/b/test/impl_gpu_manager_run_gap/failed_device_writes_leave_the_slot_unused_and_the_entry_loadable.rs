@@ -17,7 +17,7 @@ use crate::a::stamp::Stamp;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::all_ensure::allEnsure;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::ids_ensure::idsEnsure;
 use std::iter::Iterator;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 #[test]
@@ -26,7 +26,7 @@ fn failed_device_writes_leave_the_slot_unused_and_the_entry_loadable() {
     for id in 1..=3 {
         f.put(id, 2, id as f32);
     }
-    f.services.fail_visible.store(true, SeqCst);
+    f.services.fail_visible.store(true, Ordering::SeqCst);
     let report = f.manager.ensure(&allEnsure(3)).unwrap();
     assert!(report.loaded.is_empty());
     assert_eq!(report.failed.len(), 3);
@@ -35,7 +35,7 @@ fn failed_device_writes_leave_the_slot_unused_and_the_entry_loadable() {
     );
     assert_eq!(report.segments_created, 0);
     assert!(f.queue.is_empty());
-    f.services.fail_visible.store(false, SeqCst);
+    f.services.fail_visible.store(false, Ordering::SeqCst);
     let report = f.manager.ensure(&allEnsure(3)).unwrap();
     assert_eq!(idsEnsure(& report.loaded), vec![1, 2, 3]);
     assert_eq!(report.segments_created, 1);

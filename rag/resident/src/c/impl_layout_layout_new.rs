@@ -9,7 +9,7 @@ use std::vec::Vec;
 impl LayoutLayout {
     pub(crate) fn new(shape: Vec<usize>, strides: Vec<usize>, dtype: DTypeD) -> Result<LayoutLayout, LayoutError> {
         if shape.len() != strides.len() {
-            return Err(RankMismatch {
+            return Err(LayoutError::RankMismatch {
                 shape_rank: shape.len(),
                 strides_rank: strides.len(),
             });

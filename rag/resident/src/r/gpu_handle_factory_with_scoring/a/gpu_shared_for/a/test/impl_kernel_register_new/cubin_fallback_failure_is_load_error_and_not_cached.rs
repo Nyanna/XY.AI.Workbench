@@ -22,10 +22,10 @@ use std::sync::atomic::Ordering;
 #[test]
 fn cubin_fallback_failure_is_load_error_and_not_cached() {
     let f = fixture_withKernel(
-        GpuHandle(0),
+        DeviceHandle::Gpu(0),
         Some(ComputeCapability::new(7, 5)),
         Box::new(ok_image),
-        Box::new(|_, _| Err(PtxRejected("no".into()))),
+        Box::new(|_, _| Err(LoadFailure::PtxRejected("no".into()))),
     );
     f.reg.register_source(sourceKernel("scale")).unwrap();
     let e = f.reg.get(&keyKernel("scale")).unwrap_err();

@@ -22,7 +22,7 @@ fn sweep_drops_plans_of_finished_tasks_only() {
     let cancelled = task_handle(embed_task(&["a"], None));
     running.claim().unwrap();
     failed.claim().unwrap();
-    failed.complete(Err(Cancelled)).unwrap();
+    failed.complete(Err(ResidentTaskError::Cancelled)).unwrap();
     assert!(cancelled.cancel());
     for (id, task) in [(1, &enqueued), (2, &running), (3, &failed), (4, &cancelled)] {
         registry.insert(TaskId(id), task, write_request(1));

@@ -19,7 +19,7 @@ use std::option::Option::None;
 fn lane_without_stream_counts_the_batch() {
     let f = fixtureGpu::<8>();
     let mut lane = Lane::new(
-        LaneConfig::preset(Query, GpuHandle(0)),
+        LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
         None,
     );
     let err = f.kernels.dense_dot(&mut lane, DTypeD::F32, &params(0, 2), 0).unwrap_err();

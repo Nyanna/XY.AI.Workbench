@@ -16,11 +16,11 @@ use std::sync::atomic::Ordering;
 #[test]
 fn announce_only_records_deduplicated() {
     let r = cpu_rig();
-    let a = ResourceRequirements::new(Encoder, Any)
+    let a = ResourceRequirements::new(ResourceKind::Encoder, ExecutionEnvironment::Any)
         .with_model(ModelId::new("m"));
     let b = ResourceRequirements::new(
-        Scorer,
-        CpuOnly,
+        ResourceKind::Scorer,
+        ExecutionEnvironment::CpuOnly,
     );
     r.core.announce(&a);
     r.core.announce(&b);

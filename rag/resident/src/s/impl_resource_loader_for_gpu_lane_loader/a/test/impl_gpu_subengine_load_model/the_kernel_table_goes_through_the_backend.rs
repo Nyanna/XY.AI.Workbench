@@ -16,7 +16,7 @@ use std::option::Option::None;
 fn the_kernel_table_goes_through_the_backend() {
     let rig = rigIndex();
     let s = services(&rig, 0, "a");
-    let mut lane = Lane::new(LaneConfig::preset(Query, GpuHandle(0)), None);
+    let mut lane = Lane::new(LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)), None);
     let first = s.write_kernel_table(&mut lane, &[9, 9]).unwrap();
     let second = s.write_kernel_table(&mut lane, &[7]).unwrap();
     assert_ne!(first, second);

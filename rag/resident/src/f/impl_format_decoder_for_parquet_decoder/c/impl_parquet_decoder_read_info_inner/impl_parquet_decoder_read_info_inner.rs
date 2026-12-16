@@ -18,9 +18,9 @@ impl ParquetDecoder {
         let (meta, header) = load_header(bytes)?;
         header
             .check_binding(&self.expected)
-            .map_err(Format)?;
+            .map_err(DecodeError::Format)?;
         let schema_version = u32::try_from(header.schema_version).map_err(|_| {
-            Data(format!(
+            DecodeError::Data(format!(
                 "schema version {} does not fit into 32 bits",
                 header.schema_version
             ))
@@ -28,9 +28,9 @@ impl ParquetDecoder {
         let counts = group_rows(meta.metadata())?;
         let rows = total_rows(&counts)?;
         let file_rows = u64::try_from(meta.metadata().file_metadata().num_rows())
-            .map_err(|_| Data("negative file row count".into()))?;
+            .map_err(|_| DecodeError::Data("negative file row count".into()))?;
         if rows != file_rows {
-            return Err(Data(format!(
+            return Err(DecodeError::Data(format!(
                 "row groups hold {rows} rows, file declares {file_rows}"
             )));
         }

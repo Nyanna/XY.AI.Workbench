@@ -44,8 +44,8 @@ fn model_is_always_the_default_model() {
         seen_models: Mutex::new(Vec::new()),
     });
     let planner = builder(&trioPlanner(&log), &values)
-        .expander(E5_SMALL_MODEL_ID, Embedding, recorder.clone())
-        .expander(E5_SMALL_MODEL_ID, Similarity, recorder.clone())
+        .expander(E5_SMALL_MODEL_ID, TaskKindTag::Embedding, recorder.clone())
+        .expander(E5_SMALL_MODEL_ID, TaskKindTag::Similarity, recorder.clone())
         .build();
     planner.start().unwrap();
     let op = one(planner.expand(&new_taskPlanner(embedding_specPlanner("ghost", None))));

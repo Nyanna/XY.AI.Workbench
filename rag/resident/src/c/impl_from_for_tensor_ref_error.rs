@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<LayoutError> for TensorRefError {
     fn from(e: LayoutError) -> Self {
-        Layout(e)
+        TensorRefError::Layout(e)
     }
 }

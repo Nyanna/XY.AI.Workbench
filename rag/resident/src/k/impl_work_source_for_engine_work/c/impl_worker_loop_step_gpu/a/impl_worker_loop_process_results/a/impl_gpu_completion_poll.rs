@@ -15,8 +15,7 @@ use std::cmp::PartialEq;
 use std::ops::Index;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use std::sync::atomic::Ordering::AcqRel;
-use std::sync::atomic::Ordering::Acquire;
+use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 impl GpuCompletion {
@@ -28,7 +27,7 @@ impl GpuCompletion {
         let mut i = 0;
         while i < entries.len() {
             let entry = &entries[i];
-            let queried = match entry.slot.state.load(Acquire) {
+            let queried = match entry.slot.state.load(Ordering::Acquire) {
                 DONE => Ok(()),
                 PENDINGGpu => {
                     match entry.event.is_complete() {
@@ -45,25 +44,25 @@ impl GpuCompletion {
                     continue;
                 }
             };
-            let previous = entry.slot.state.swap(TAKEN, AcqRel);
+            let previous = entry.slot.state.swap(TAKEN, Ordering::AcqRel);
             if previous == TAKEN {
                 i += 1;
                 continue;
             }
             let entry = entries.remove(i);
             let (via, result) = if previous == DONE {
-                (Callback, Ok(()))
+                (TakenVia::Callback, Ok(()))
             } else {
-                (EventQuery, queried)
+                (TakenVia::EventQuery, queried)
             };
             match &result {
                 Err(e) => {
-                    warn!(
+                    log::warn!(
                         "gpu completion: event query failed (tag {}): {}", entry.tag, e
                     )
                 }
-                Ok(()) if via == EventQuery => {
-                    debug!("gpu completion: tag {} found by event query", entry.tag)
+                Ok(()) if via == TakenVia::EventQuery => {
+                    log::debug!("gpu completion: tag {} found by event query", entry.tag)
                 }
                 Ok(()) => {}
             }

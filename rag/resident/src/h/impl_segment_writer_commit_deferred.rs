@@ -22,7 +22,7 @@ impl SegmentWriter {
         match st.pending.get_mut(&res.slot.0) {
             Some(p) if !p.queued => p.queued = true,
             _ => {
-                return Err(NotReserved {
+                return Err(WriteError::NotReserved {
                     slot: res.slot,
                 });
             }

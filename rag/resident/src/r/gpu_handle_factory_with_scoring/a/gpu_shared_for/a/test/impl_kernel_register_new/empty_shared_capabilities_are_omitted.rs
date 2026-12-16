@@ -14,7 +14,7 @@ use std::cmp::PartialEq;
 
 #[test]
 fn empty_shared_capabilities_are_omitted() {
-    let mut cfg = configSubengine("cpu0", CpuHandle);
+    let mut cfg = configSubengine("cpu0", DeviceHandle::Cpu);
     cfg.shared_capabilities = CapabilitySet::new();
     let r = rigSubengine(cfg);
     assert!(r.core.capabilities() == vec![(QueueKind::Cpu, own_caps())]);

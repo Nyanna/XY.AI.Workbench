@@ -8,13 +8,13 @@ use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_r
 use std::clone::Clone;
 use std::option::Option::None;
 use std::sync::Arc;
-use std::thread::spawn;
+use std::thread;
 
 #[test]
 fn directory_survives_poisoned_lock() {
     let dir = Arc::new(ResidencyDirectory::new());
     let d2 = dir.clone();
-    let _ = spawn(move || {
+    let _ = thread::spawn(move || {
             let _guard = d2.map.lock().unwrap();
             panic!("poison");
         })

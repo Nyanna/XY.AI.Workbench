@@ -27,20 +27,20 @@ impl WorkerLoop {
                 gpu_results: handled,
                 ..WorkerReport::default()
             };
-            return (Some((GpuResults, report)), Vec::new());
+            return (Some((StageWorker::GpuResults, report)), Vec::new());
         }
         let gpu = feed_until_progress(&mut self.gpu_feeds, now);
         if gpu.progress() {
-            return (Some(feed_report(GpuFeed, gpu.claimed)), Vec::new());
+            return (Some(feed_report(StageWorker::GpuFeed, gpu.claimed)), Vec::new());
         }
         let mut idle: Vec<_> = gpu.idle.iter().map(|notice| notice.kind).collect();
-        if !idle.contains(&Encoder)
+        if !idle.contains(&ResourceKind::Encoder)
             && self
                 .gpu_feeds
                 .iter()
-                .any(|feed| feed.has_idle_capacity(Encoder))
+                .any(|feed| feed.has_idle_capacity(ResourceKind::Encoder))
         {
-            idle.push(Encoder);
+            idle.push(ResourceKind::Encoder);
         }
         (None, idle)
     }

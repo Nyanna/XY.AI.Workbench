@@ -19,7 +19,7 @@ fn last_chunk_is_never_stopped() {
         &mut fixedWork(4),
         Workspace::new(0, 4),
         Duration::ZERO,
-        Indexing,
+        TaskClass::Indexing,
         &g,
         |_| Ok(()),
     )

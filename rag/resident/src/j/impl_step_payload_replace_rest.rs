@@ -2,7 +2,6 @@ use crate::g::operation_node::OperationNode;
 use crate::h::planned_step::PlannedStep;
 use crate::i::step_payload::StepPayload;
 use std::clone::Clone;
-use std::mem::replace;
 use std::vec::Vec;
 
 impl<M, O, I, T, D, E> StepPayload<M, O, I, T, D, E> {
@@ -13,6 +12,6 @@ impl<M, O, I, T, D, E> StepPayload<M, O, I, T, D, E> {
         rest: Vec<PlannedStep<M, O, I, T, D, E>>,
     ) -> Vec<PlannedStep<M, O, I, T, D, E>> {
         self.node.set_ends_chain(rest.is_empty());
-        replace(&mut self.rest, rest)
+        std::mem::replace(&mut self.rest, rest)
     }
 }

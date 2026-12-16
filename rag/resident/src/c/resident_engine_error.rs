@@ -6,6 +6,6 @@ use std::string::ToString;
 pub(crate) fn resident_engine_error(error: EngineError) -> ResidentError {
     match error {
         EngineError::ShutDown => ResidentError::ShutDown,
-        other => Engine(other.to_string()),
+        other => ResidentError::Engine(other.to_string()),
     }
 }

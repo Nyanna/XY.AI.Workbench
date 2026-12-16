@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<BudgetError> for BackendErrorMemory {
     fn from(e: BudgetError) -> Self {
-        Budget(e)
+        BackendErrorMemory::Budget(e)
     }
 }

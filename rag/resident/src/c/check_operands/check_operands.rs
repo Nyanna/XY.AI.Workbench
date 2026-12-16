@@ -13,7 +13,7 @@ pub(crate) fn check_operands(
 ) -> Result<(usize, usize), ComputeError> {
     if inputs.len() != kernel.arity() {
         return Err(
-            Mismatch(
+            ComputeError::Mismatch(
                 format!(
                     "{}: expected {} operands, got {}", kernel.name(), kernel.arity(),
                     inputs.len()
@@ -23,11 +23,11 @@ pub(crate) fn check_operands(
     }
     let a = inputs[0];
     let shape = match kernel {
-        MatMul => {
+        BatchKernel::MatMul => {
             let b = inputs[1];
             if a.cols != b.rows {
                 return Err(
-                    Mismatch(
+                    ComputeError::Mismatch(
                         format!(
                             "matmul: [{}, {}] x [{}, {}]", a.rows, a.cols, b.rows, b.cols
                         ),
@@ -36,11 +36,11 @@ pub(crate) fn check_operands(
             }
             (a.rows, b.cols)
         }
-        Add | Mul => {
+        BatchKernel::Add | BatchKernel::Mul => {
             let b = inputs[1];
             if (a.rows, a.cols) != (b.rows, b.cols) {
                 return Err(
-                    Mismatch(
+                    ComputeError::Mismatch(
                         format!(
                             "{}: [{}, {}] vs [{}, {}]", kernel.name(), a.rows, a.cols, b
                             .rows, b.cols
@@ -50,8 +50,8 @@ pub(crate) fn check_operands(
             }
             (a.rows, a.cols)
         }
-        SoftmaxLastDim => (a.rows, a.cols),
+        BatchKernel::SoftmaxLastDim => (a.rows, a.cols),
     };
-    shape.0.checked_mul(shape.1).ok_or(Overflow)?;
+    shape.0.checked_mul(shape.1).ok_or(ComputeError::Overflow)?;
     Ok(shape)
 }

@@ -4,5 +4,5 @@ use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
 
 pub(crate) fn handleWrite(len: u64) -> RegionHandle {
-    RegionHandle::new(Workspace, 4096, len, Generation(3)).unwrap()
+    RegionHandle::new(ArenaKind::Workspace, 4096, len, Generation(3)).unwrap()
 }

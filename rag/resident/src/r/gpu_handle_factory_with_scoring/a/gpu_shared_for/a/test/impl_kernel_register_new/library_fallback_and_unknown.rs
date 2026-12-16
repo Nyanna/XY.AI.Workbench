@@ -15,7 +15,7 @@ use std::string::ToString;
 fn library_fallback_and_unknown() {
     let f = fixtureKernel();
     match f.reg.get(&keyKernel("matmul")).unwrap() {
-        Library(e) => assert_eq!(e.name, "matmul"),
+        Kernel::Library(e) => assert_eq!(e.name, "matmul"),
         _ => panic!("expected library kernel"),
     }
     assert_eq!(f.reg.len(), 0);

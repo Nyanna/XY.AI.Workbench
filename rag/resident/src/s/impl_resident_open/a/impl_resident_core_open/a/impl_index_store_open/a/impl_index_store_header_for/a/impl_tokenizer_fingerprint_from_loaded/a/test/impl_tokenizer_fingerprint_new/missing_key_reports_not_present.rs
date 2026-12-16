@@ -26,7 +26,7 @@ fn missing_key_reports_not_present() {
         .collect();
     let bytes = write_kv(&kv, DIMParquet, &rows(2), 8);
     match format_error(decoder().read_header(&bytes).unwrap_err()) {
-        SchemaIncompatible { mismatches } => {
+        FormatError::SchemaIncompatible { mismatches } => {
             assert_eq!(mismatches.len(), 1);
             assert_eq!(mismatches[0].key, KEY_MODEL_ID);
             assert_eq!(mismatches[0].found, "<fehlt>");

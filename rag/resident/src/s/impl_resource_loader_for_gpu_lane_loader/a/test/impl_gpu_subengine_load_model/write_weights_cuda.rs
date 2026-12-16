@@ -1,11 +1,9 @@
 use std::convert::From;
-use std::fs::write;
 use std::iter::Iterator;
-use std::path::Path;
 use std::string::String;
 use std::vec::Vec;
 
-pub(crate) fn write_weightsCuda(path: &Path) {
+pub(crate) fn write_weightsCuda(path: &std::path::Path) {
     let tensors: [(&str, usize); 3] = [("a", 100), ("b", 10), ("c", 64)];
     let mut header = String::from("{");
     let mut data: Vec<u8> = Vec::new();
@@ -33,5 +31,5 @@ pub(crate) fn write_weightsCuda(path: &Path) {
     file.extend_from_slice(&(header.len() as u64).to_le_bytes());
     file.extend_from_slice(header.as_bytes());
     file.extend_from_slice(&data);
-    write(path, file).unwrap();
+    std::fs::write(path, file).unwrap();
 }

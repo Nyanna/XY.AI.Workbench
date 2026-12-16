@@ -35,6 +35,7 @@ fn gpu_idle_leaves_encoder_steps_shared() {
     let op = one(
         planner.expand(&new_taskPlanner(embedding_specPlanner("m", Some("idx")))),
     );
+    use QueueKind::*;
     assert_eq!(queues(& op), [Cpu, Shared, Shared, Shared, Shared]);
     assert_eq!(flags(& op), [true; 5]);
     let op = one(planner.expand(&new_taskPlanner(embedding_specPlanner("m", None))));

@@ -20,17 +20,17 @@ fn kv_roundtrip_is_lossless() {
     odd.passage_prefix = " tail \n".to_string();
     odd.preprocessing_id = String::new();
     odd.compute_dtype = "anything, goes=1".to_string();
-    odd.hash_algorithm = Cryptographic;
-    odd.pooling = PerToken;
-    odd.normalization = None;
+    odd.hash_algorithm = HashAlgorithm::Cryptographic;
+    odd.pooling = Pooling::PerToken;
+    odd.normalization = Normalization::None;
     odd.storage_dtype = DTypeD::BF16;
     odd.schema_version = 9;
     odd.dimension = 1;
     assert_eq!(IndexHeader::from_kv(& odd.to_kv()), Ok(odd));
     for algorithm in [
-        Fast64,
-        Fast128,
-        Cryptographic,
+        HashAlgorithm::Fast64,
+        HashAlgorithm::Fast128,
+        HashAlgorithm::Cryptographic,
     ] {
         let mut x = h.clone();
         x.hash_algorithm = algorithm;

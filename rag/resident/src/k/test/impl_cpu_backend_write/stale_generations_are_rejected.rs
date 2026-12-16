@@ -13,7 +13,7 @@ use std::result::Result::Err;
 #[test]
 fn stale_generations_are_rejected() {
     let b = backendCpu();
-    let h = b.allocate(Weights, G, 1).unwrap();
+    let h = b.allocate(ArenaKind::Weights, G, 1).unwrap();
     let big = h.with_generation(Generation(u64::from(u32::MAX) + 1));
     assert_eq!(b.free(& big), Err(BackendErrorMemory::StaleRegion));
     let wrong = h.with_generation(Generation(h.generation().0 + 1));

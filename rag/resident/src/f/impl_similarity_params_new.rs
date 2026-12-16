@@ -11,8 +11,8 @@ impl SimilarityParams {
         Self {
             index,
             top_k: 10,
-            scope: All,
-            scoring: Cosine,
+            scope: Scope::All,
+            scoring: Scoring::Cosine,
             precision: Precision::default(),
             extensions: Extensions::default(),
         }

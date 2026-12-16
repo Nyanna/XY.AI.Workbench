@@ -33,7 +33,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::cmp::PartialEq;
 use std::convert::Into;
 use std::default::Default;
-use std::fs::remove_dir_all;
+use std::fs;
 use std::iter::Iterator;
 use std::mem::drop;
 use std::ops::Mul;
@@ -58,7 +58,7 @@ fn embed_with_target_writes_entries_with_meta() {
         .unwrap();
     let expected: Vec<_> = entries.iter().map(|(id, _)| (*id, 0.0)).collect();
     let output = wait_output(task);
-    let Ok(Ram(HitList(hits))) = &output else {
+    let Ok(StepOutput::Ram(RamData::HitList(hits))) = &output else {
         panic!("the index write must succeed: {output:?}");
     };
     assert_eq!(hits, & expected);
@@ -79,5 +79,5 @@ fn embed_with_target_writes_entries_with_meta() {
     assert!(engine.shutdown().is_ok());
     drop(engine);
     drop(store);
-    let _ = remove_dir_all(&dir);
+    let _ = fs::remove_dir_all(&dir);
 }

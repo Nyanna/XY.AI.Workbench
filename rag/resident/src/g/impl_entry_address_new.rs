@@ -19,7 +19,7 @@ impl EntryAddress {
         assignment: Arc<SlotAssignment>,
     ) -> Result<EntryAddress, MapError> {
         let start = view.region().offset();
-        let end = start.checked_add(view.total_bytes()).ok_or(RangeOverflow)?;
+        let end = start.checked_add(view.total_bytes()).ok_or(MapError::RangeOverflow)?;
         Ok(EntryAddress {
             id,
             view,

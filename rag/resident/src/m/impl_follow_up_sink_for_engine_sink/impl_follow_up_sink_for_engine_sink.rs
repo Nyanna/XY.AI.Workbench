@@ -51,7 +51,7 @@ where
             return;
         }
         let (Some(me), Some(planner)) = (self.me.upgrade(), self.planner.upgrade()) else {
-            debug!("engine sink: engine gone, follow-up step dropped");
+            log::debug!("engine sink: engine gone, follow-up step dropped");
             return;
         };
         let mut meta = match placement {
@@ -66,7 +66,7 @@ where
                 match placed {
                     Ok(meta) => meta,
                     Err(e) => {
-                        warn!(
+                        log::warn!(
                             "engine sink: step of task {task_id} not placeable: {e}"
                         );
                         let error = (self.plan_error)(&e);
@@ -80,7 +80,7 @@ where
             meta.batch = probe(&payload);
         }
         let Some(queue) = self.queues[queue_slot(meta.queue)].upgrade() else {
-            debug!("engine sink: queue gone, follow-up step dropped");
+            log::debug!("engine sink: queue gone, follow-up step dropped");
             return;
         };
         let sink: Arc<StepSink<D, E>> = me;
@@ -91,8 +91,8 @@ where
 
 fn queue_slot(kind: QueueKind) -> usize {
     match kind {
-        Cpu => 0,
-        Gpu => 1,
-        Shared => 2,
+        QueueKind::Cpu => 0,
+        QueueKind::Gpu => 1,
+        QueueKind::Shared => 2,
     }
 }

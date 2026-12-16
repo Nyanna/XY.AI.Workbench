@@ -18,9 +18,9 @@ fn result_keeps_input_order_and_accepts_owned_strings() {
     let out = encode_texts(
             &t,
             &identity(),
-            &Prefix,
+            &EncodingSchema::Prefix,
             &texts,
-            Passage,
+            EmbedMode::Passage,
         )
         .unwrap();
     assert_eq!(out.len(), 3);

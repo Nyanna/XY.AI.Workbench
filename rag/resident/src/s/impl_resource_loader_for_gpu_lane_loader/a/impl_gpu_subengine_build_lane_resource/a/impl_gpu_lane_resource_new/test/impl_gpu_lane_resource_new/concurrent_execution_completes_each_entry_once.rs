@@ -26,15 +26,15 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::sync::atomic::Ordering;
-use std::thread::spawn;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
 fn concurrent_execution_completes_each_entry_once() {
     let fx = buildLane(
-        Tasks(4),
+        BatchLimit::Tasks(4),
         vec![cpu_laneLane(LaneKind::Query), cpu_laneLane(LaneKind::Insert)],
-        TestRunner::new(Finished),
+        TestRunner::new(Launch::Finished),
         false,
     );
     let tickets: Vec<Tk> = (0..60).map(|i| entryLane(&fx.own, i, Some("a"), &[2])).collect();
@@ -43,7 +43,7 @@ fn concurrent_execution_completes_each_entry_once() {
             let res = fx.res.clone();
             let own = fx.own.clone();
             let registry = fx.registry.clone();
-            spawn(move || {
+            thread::spawn(move || {
                 while let Some(claim) = own.take() {
                     res.execute(claim, lease_from(&registry));
                 }

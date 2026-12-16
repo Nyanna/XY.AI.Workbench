@@ -7,7 +7,7 @@ use crate::c::scoring_fn::scoring;
 
 #[test]
 fn fallback_numeric_precision_ties_take_first_and_empty_is_empty() {
-    let c = CapabilitySet::new().with(scoring(), "2").with(scoring(), "1");
+    let c = CapabilitySet::new().with(crate::c::scoring_fn::scoring(), "2").with(crate::c::scoring_fn::scoring(), "1");
     assert_eq!(most_precise_combination(& c), comb(& [("scoring", "1")]));
     assert_eq!(most_precise_combination(& CapabilitySet::new()), comb(& []));
 }

@@ -1,4 +1,3 @@
-use crate::a::device_kind::DeviceKind::CpuKind;
 use crate::a::batch_limit::BatchLimit;
 use crate::f::batch_runner::BatchRunner;
 use crate::a::cpu_subengine_name::CPU_SUBENGINE_NAME;
@@ -14,6 +13,7 @@ use crate::j::cpu_subengine::CpuSubengine;
 use crate::q::cpu_handle_factory_with_scoring::a::cpu_subengine_config::CpuSubengineConfig;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
+use crate::a::device_kind::DeviceKind;
 use crate::o::encode_runner::EncodeRunner;
 use crate::l::engine_step::EngineStep;
 use crate::n::engine_wiring::EngineWiring;
@@ -107,7 +107,7 @@ pub(crate) fn build_cpu_handle(
     let notifier = wiring.topology.notifier(position)
         .ok_or_else(|| format!("no notifier for sub-engine {CPU_SUBENGINE_NAME}"))?;
     let own = wiring.ops_queue(QueueKind::Cpu);
-    let shared = Some(wiring.ops_queue(Shared));
+    let shared = Some(wiring.ops_queue(QueueKind::Shared));
     let closer = StepCloser {
         own: Arc::clone(&own), shared: shared.clone(), counters: Arc::clone(&cfg.counters),
         device: DeviceClass::Cpu,
@@ -134,22 +134,22 @@ pub(crate) fn build_cpu_handle(
             sub: Arc::clone(&sub), runner, own: Arc::clone(&own), shared: shared.clone(),
             filter, limit, notifier: notifier.clone(), kind: requirements.kind, pad_model,
         };
-        registry.register(key.clone(), Ram, Arc::new(loader))
+        registry.register(key.clone(), MemoryClass::Ram, Arc::new(loader))
             .map_err(|e| format!("CPU resource {key}: {e:?}"))?;
         slots.push(ResourceSlot { key, requirements });
         Ok(())
     };
     let for_model = |kind| {
-        ResourceRequirements::new(kind, Any).with_model(cfg.model.clone())
+        ResourceRequirements::new(kind, ExecutionEnvironment::Any).with_model(cfg.model.clone())
     };
     add_resource(
-        for_model(Tokenizer), Tasks(cfg.tokenize_batch.max(1)), None,
+        for_model(ResourceKind::Tokenizer), BatchLimit::Tasks(cfg.tokenize_batch.max(1)), None,
         Arc::new(TokenizeRunner { sub: Arc::clone(&sub), closer: closer.clone() }),
     )?;
     if cfg.encode {
         add_resource(
-            for_model(Encoder),
-            Tokens {
+            for_model(ResourceKind::Encoder),
+            BatchLimit::Tokens {
                 token_budget: cfg.token_budget, max_seq_len: cfg.setup.descriptor.max_seq_len, pad_token_id: 0,
             },
             Some(cfg.model.clone()),
@@ -159,7 +159,7 @@ pub(crate) fn build_cpu_handle(
     for store in &cfg.indexes {
         let for_index = |kind| for_model(kind).with_index(store.id.clone());
         add_resource(
-            for_index(Index), Tasks(1), None,
+            for_index(ResourceKind::Index), BatchLimit::Tasks(1), None,
             Arc::new(IndexWriteRunner { store: Arc::clone(store), plans: cfg.plans.clone(), closer: closer.clone(), dimension }),
         )?;
         let reference = ScoreRunner { store: Arc::clone(store), closer: closer.clone() };
@@ -167,7 +167,7 @@ pub(crate) fn build_cpu_handle(
             Some(calibration) => Arc::new(CalibratedScoreRunner { runner: reference, calibration: Arc::clone(calibration) }),
             None => Arc::new(reference),
         };
-        add_resource(for_index(Scorer), Tasks(1), None, runner)?;
+        add_resource(for_index(ResourceKind::Scorer), BatchLimit::Tasks(1), None, runner)?;
     }
     let keys: HashSet<ResourceKey> = slots.iter().map(|slot| slot.key.clone()).collect();
     let resolver: ResourceResolver = Arc::new(move |requirements: &ResourceRequirements| {
@@ -178,7 +178,7 @@ pub(crate) fn build_cpu_handle(
     });
     let init: InitStarter<CpuLaneResource<OpMeta, ResidentStep>> = Arc::new(move |ticket| {
         if let Err(e) = ticket.run(Instant::now()) {
-            warn!("cpu sub-engine: loading a lane resource failed: {e:?}");
+            log::warn!("cpu sub-engine: loading a lane resource failed: {e:?}");
         }
         notifier.notify_init_done();
     });
@@ -188,5 +188,5 @@ pub(crate) fn build_cpu_handle(
         vec![feed]
     });
     let router: FinishedRouter = Arc::new(|lane: FinishedLane| Err(lane));
-    Ok(SubengineHandle::new(sub, CpuKind, feeds, router))
+    Ok(SubengineHandle::new(sub, DeviceKind::Cpu, feeds, router))
 }

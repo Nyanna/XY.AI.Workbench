@@ -13,15 +13,15 @@ impl Allocator {
         self.bookkeeping
             .allocate(self.arena, len)
             .map_err(|e| match e {
-                OutOfSpace { requested, free, .. } => {
-                    OutOfMemory {
+                AllocError::OutOfSpace { requested, free, .. } => {
+                    AllocatorError::OutOfMemory {
                         arena: self.arena,
                         requested,
                         free,
                     }
                 }
-                ArenaNotCreated { .. } | ZeroLength => {
-                    AllocationFailed
+                AllocError::ArenaNotCreated { .. } | AllocError::ZeroLength => {
+                    AllocatorError::AllocationFailed
                 }
             })
     }

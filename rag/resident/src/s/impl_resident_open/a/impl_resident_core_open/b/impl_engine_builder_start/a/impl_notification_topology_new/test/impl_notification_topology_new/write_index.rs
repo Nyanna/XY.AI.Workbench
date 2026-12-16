@@ -29,7 +29,7 @@ pub(crate) fn write_index(path: &Path, header: &IndexHeader, rows: &[(u64, Vec<f
         EntryStore::new(header.clone(), None, Arc::new(PayloadChecksums::new(decoder))),
     );
     for (id, values) in rows {
-        let meta = encode_meta_parts(
+        let meta = crate::d::encode_meta_parts::encode_meta_parts(
             &format!("f/{id}.txt"),
             id * 10,
             id * 10 + 5,

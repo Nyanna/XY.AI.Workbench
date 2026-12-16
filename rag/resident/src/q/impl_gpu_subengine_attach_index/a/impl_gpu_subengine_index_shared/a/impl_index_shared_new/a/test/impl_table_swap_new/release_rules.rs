@@ -16,11 +16,11 @@ use std::result::Result::Err;
 fn release_rules() {
     let arena = arenaSegment(8192, SegmentArenaConfig::default());
     let s = arena.allocate(256).unwrap();
-    arena.release(&s, None).unwrap();
+    arena.release(&s, Readers::None).unwrap();
     assert_eq!(arena.release(& s, Readers::None), Err(SegmentArenaError::StaleRegion));
     let s = arena.allocate(256).unwrap();
     let (ev, ctl) = Event::mock();
-    arena.release(&s, After(ev)).unwrap();
+    arena.release(&s, Readers::After(ev)).unwrap();
     assert_eq!(arena.stats().live_segments, 0);
     assert_eq!(arena.replacement_budget().live_bytes, 511);
     ctl.complete();

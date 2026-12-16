@@ -22,7 +22,7 @@ pub(crate) fn check_file(
     if let (Some(recorded), Some(now)) = (record.stamp, current_stamp) {
         if recorded != now {
             return required(
-                StampDiffers,
+                CheckReason::StampDiffers,
                 format!(
                     "Change-Stamp abweichend: aufgezeichnet={}, aktuell={}", recorded.0,
                     now.0
@@ -33,7 +33,7 @@ pub(crate) fn check_file(
     let recorded = &record.meta;
     if recorded.size != current.size {
         return required(
-            SizeDiffers,
+            CheckReason::SizeDiffers,
             format!(
                 "Größe abweichend: aufgezeichnet={} Byte, aktuell={} Byte", recorded
                 .size, current.size
@@ -42,7 +42,7 @@ pub(crate) fn check_file(
     }
     if recorded.mtime != current.mtime {
         return required(
-            MtimeDiffers,
+            CheckReason::MtimeDiffers,
             format!(
                 "Änderungszeit (mtime) abweichend: aufgezeichnet={}, aktuell={}",
                 format_time(recorded.mtime), format_time(current.mtime)
@@ -51,7 +51,7 @@ pub(crate) fn check_file(
     }
     if recorded.ctime != current.ctime {
         return required(
-            CtimeDiffers,
+            CheckReason::CtimeDiffers,
             format!(
                 "Statuszeit (ctime) abweichend: aufgezeichnet={}, aktuell={}",
                 format_optional_time(recorded.ctime), format_optional_time(current.ctime)
@@ -60,7 +60,7 @@ pub(crate) fn check_file(
     }
     if record.is_racy() {
         return required(
-            Racy,
+            CheckReason::Racy,
             format!(
                 "Racy-Aufzeichnung: mtime={}, ctime={}, Referenzzeitpunkt={}, Fenster={}s",
                 format_time(recorded.mtime), format_optional_time(recorded.ctime),
@@ -68,7 +68,7 @@ pub(crate) fn check_file(
             ),
         );
     }
-    Unchanged
+    ChangeCheck::Unchanged
 }
 
 pub(crate) const NO_VALUE: &str = "keine";
@@ -78,7 +78,7 @@ pub(crate) fn format_optional_time(t: Option<SystemTime>) -> String {
 }
 
 pub(crate) fn required(reason: CheckReason, diagnostic: String) -> ChangeCheck {
-    ContentCheckRequired {
+    ChangeCheck::ContentCheckRequired {
         reason,
         diagnostic,
     }

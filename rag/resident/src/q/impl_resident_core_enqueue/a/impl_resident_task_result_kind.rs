@@ -8,9 +8,9 @@ impl ResidentTask {
     /// `dim` is the model dimension; it is only used for embeddings without an index target.
     pub(crate) fn result_kind(&self, dim: usize) -> TaskResultKind {
         match self {
-            Embed { target: Some(_), .. } => EntryRefs,
-            Embed { target: None, .. } => Embeddings { dim },
-            Search { .. } => Hits,
+            ResidentTask::Embed { target: Some(_), .. } => TaskResultKind::EntryRefs,
+            ResidentTask::Embed { target: None, .. } => TaskResultKind::Embeddings { dim },
+            ResidentTask::Search { .. } => TaskResultKind::Hits,
         }
     }
 }

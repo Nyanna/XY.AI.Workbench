@@ -18,7 +18,7 @@ impl StagingRing {
         let mut guard = self.lock();
         let seq = guard.next_seq;
         let s = guard.occupied_mut(slot)?;
-        s.state = InFlight;
+        s.state = SlotState::InFlight;
         s.event = Some(event);
         s.seq = seq;
         guard.next_seq += 1;

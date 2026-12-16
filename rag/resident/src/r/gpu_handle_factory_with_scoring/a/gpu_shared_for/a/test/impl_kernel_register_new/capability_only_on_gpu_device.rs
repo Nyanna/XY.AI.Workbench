@@ -18,9 +18,9 @@ fn capability_only_on_gpu_device() {
     let f = fixtureKernel();
     assert_eq!(f.reg.capability(), Some(ComputeCapability::new(7, 5)));
     assert_eq!(f.reg.target_arch(), Some(ArchLevel::Sm75));
-    assert_eq!(f.reg.device(), DeviceHandle::GpuHandle(0));
+    assert_eq!(f.reg.device(), DeviceHandle::Gpu(0));
     let cpu = fixture_withKernel(
-        CpuHandle,
+        DeviceHandle::Cpu,
         Some(ComputeCapability::new(7, 5)),
         Box::new(ok_image),
         Box::new(|_, _| Ok(())),

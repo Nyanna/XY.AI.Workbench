@@ -10,7 +10,7 @@ use std::time::Instant;
 
 #[test]
 fn disabled_uninitialized_does_not_change_state() {
-    let registry = registry_with("m", Ram, CountingLoader::ok());
+    let registry = registry_with("m", MemoryClass::Ram, CountingLoader::ok());
     registry.set_enabled("m", false).unwrap();
     assert!(
         matches!(registry.request_init("m", 1, Instant::now()), InitRequest::Unavailable)

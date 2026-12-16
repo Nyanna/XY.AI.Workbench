@@ -3,8 +3,8 @@ use crate::a::tier_eviction::TierEviction;
 impl TierEviction {
     pub(crate) fn index(self) -> usize {
         match self {
-            Vram => 0,
-            Ram => 1,
+            TierEviction::Vram => 0,
+            TierEviction::Ram => 1,
         }
     }
 }

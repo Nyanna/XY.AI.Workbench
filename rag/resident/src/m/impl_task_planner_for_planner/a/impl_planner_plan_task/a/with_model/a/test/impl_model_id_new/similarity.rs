@@ -8,10 +8,10 @@ use crate::f::similarity_spec::SimilaritySpec;
 use crate::g::task_spec::TaskSpec;
 
 pub(crate) fn similarity(scorer: ScorerChoice, top_k: usize) -> TaskSpec {
-    Similarity(SimilaritySpec {
+    TaskSpec::Similarity(SimilaritySpec {
         params: SimilarityParams::new(IndexId::new("42"))
             .with_top_k(top_k)
-            .with_scope(Subtree { root: 7 }),
+            .with_scope(Scope::Subtree { root: 7 }),
         model: ModelId::new(MODEL),
         scorer,
     })

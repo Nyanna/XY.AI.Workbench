@@ -74,7 +74,7 @@ where
                 failures.push("a GPU lane has no abort route".to_string());
             }
         }
-        for kind in [Cpu, Gpu, Shared] {
+        for kind in [QueueKind::Cpu, QueueKind::Gpu, QueueKind::Shared] {
             let queue = self.wiring.ops_queue(kind);
             while let Some(mut claim) = queue.take() {
                 if let Some(mut step) = claim.take_payload() {
@@ -104,7 +104,7 @@ where
                 cancelled_tasks: cancelled,
             })
         } else {
-            Err(ShutdownFailed(failures.join("; ")))
+            Err(EngineError::ShutdownFailed(failures.join("; ")))
         }
     }
 }

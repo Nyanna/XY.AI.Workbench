@@ -14,14 +14,14 @@ use crate::a::device_kind::DeviceKind as DeviceClass;
 #[test]
 fn plain_model_builds_without_projection() {
     let fx = plainEncoder();
-    let built = build_encoder(&fx.desc, CpuKind).unwrap();
+    let built = build_encoder(&fx.desc, DeviceClass::Cpu).unwrap();
     assert!(built.projection().is_none());
     assert!(! built.is_multi_vector());
     assert_eq!(built.encoder().output_dim(), fx.desc.dimension);
     assert_eq!(built.encoder().storage_dtype(), DTypeD::F32);
     assert_eq!(built.storage_dtype(), DTypeD::F32);
-    assert_eq!(built.device_class(), DeviceClass::CpuKind);
-    assert_eq!(built.compute_dtype(), fx.desc.compute_dtype(DeviceClass::CpuKind));
+    assert_eq!(built.device_class(), DeviceClass::Cpu);
+    assert_eq!(built.compute_dtype(), fx.desc.compute_dtype(DeviceClass::Cpu));
     assert_eq!(built.compute_dtype(), built.model().compute_dtype());
     assert_eq!(built.model().dimension(), HIDDENEncoderBuild);
 }

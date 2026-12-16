@@ -15,13 +15,13 @@ fn racy_diagnostic_names_values() {
     let mut r = recordChange(m);
     r.reference = at(101);
     match check_file(&r, &m, None) {
-        ContentCheckRequired { reason, diagnostic } => {
+        ChangeCheck::ContentCheckRequired { reason, diagnostic } => {
             assert_eq!(reason, CheckReason::Racy);
             assert!(diagnostic.contains("mtime=100."));
             assert!(diagnostic.contains("ctime=keine"));
             assert!(diagnostic.contains("Referenzzeitpunkt=101."));
             assert!(diagnostic.contains("Fenster=2s"));
         }
-        Unchanged => panic!("expected racy"),
+        ChangeCheck::Unchanged => panic!("expected racy"),
     }
 }

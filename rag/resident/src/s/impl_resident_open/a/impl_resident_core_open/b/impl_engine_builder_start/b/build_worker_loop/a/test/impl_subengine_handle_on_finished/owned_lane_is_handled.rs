@@ -8,7 +8,7 @@ use std::ops::Deref;
 
 #[test]
 fn owned_lane_is_handled() {
-    let fx = fixtureSubengine(GpuKind, 7);
+    let fx = fixtureSubengine(DeviceKind::Gpu, 7);
     assert!(fx.handle.on_finished(lane_with_tag(7)).is_ok());
     assert_eq!(* fx.handled.lock().unwrap(), vec![7]);
 }

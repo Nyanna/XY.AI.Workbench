@@ -5,8 +5,8 @@ use crate::a::metric::Metric;
 impl Metric {
     pub(crate) fn kernel_name(self) -> &'static str {
         match self {
-            Dot => KERNEL_SCORE_DOT,
-            NegL2Sq => KERNEL_SCORE_NEGL2,
+            Metric::Dot => KERNEL_SCORE_DOT,
+            Metric::NegL2Sq => KERNEL_SCORE_NEGL2,
         }
     }
 }

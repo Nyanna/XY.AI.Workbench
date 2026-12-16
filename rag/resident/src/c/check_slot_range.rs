@@ -16,7 +16,7 @@ pub(crate) fn check_slot_range(
     if range.start <= range.end && range.end <= slot_count {
         Ok(())
     } else {
-        Err(SlotRange {
+        Err(SourceErrorQuery::SlotRange {
             segment,
             start: range.start,
             end: range.end,

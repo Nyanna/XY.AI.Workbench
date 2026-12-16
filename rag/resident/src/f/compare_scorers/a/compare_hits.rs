@@ -23,7 +23,7 @@ pub(crate) fn compare_hits(
             out.push(Deviation {
                 segment,
                 query,
-                kind: ValueMismatch {
+                kind: DeviationKind::ValueMismatch {
                     rank: i,
                     candidate: c.score,
                     reference: r.score,
@@ -42,7 +42,7 @@ pub(crate) fn compare_hits(
                 out.push(Deviation {
                     segment,
                     query,
-                    kind: RankMismatch {
+                    kind: DeviationKind::RankMismatch {
                         rank: i,
                         candidate_offset: c.offset,
                         reference_offset: r.offset,
@@ -54,14 +54,14 @@ pub(crate) fn compare_hits(
     }
     if candidate.len() != reference.len() {
         let missing_on = if candidate.len() < reference.len() {
-            Candidate
+            Side::Candidate
         } else {
-            Reference
+            Side::Reference
         };
         out.push(Deviation {
             segment,
             query,
-            kind: CountMismatch {
+            kind: DeviationKind::CountMismatch {
                 candidate_len: candidate.len(),
                 reference_len: reference.len(),
                 from_rank: n,

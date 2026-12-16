@@ -12,7 +12,7 @@ use std::option::Option::Some;
 #[test]
 fn keys_follow_the_resource_kind() {
     let full = |kind| {
-        ResourceRequirements::new(kind, Any)
+        ResourceRequirements::new(kind, ExecutionEnvironment::Any)
             .with_model(ModelId("e5".into()))
             .with_index(IndexId("docs".into()))
     };
@@ -23,7 +23,7 @@ fn keys_follow_the_resource_kind() {
     assert_eq!(key(ResourceKind::Index).as_deref(), Some("index:docs"));
     assert_eq!(key(ResourceKind::Scorer).as_deref(), Some("scorer:docs"));
     assert_eq!(key(ResourceKind::CrossEncoder), None);
-    let bare = |kind| cpu_resource_key(&ResourceRequirements::new(kind, Any));
+    let bare = |kind| cpu_resource_key(&ResourceRequirements::new(kind, ExecutionEnvironment::Any));
     assert_eq!(bare(ResourceKind::Encoder), None);
     assert_eq!(bare(ResourceKind::Scorer), None);
 }

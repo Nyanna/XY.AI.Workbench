@@ -13,7 +13,7 @@ use std::sync::atomic::Ordering;
 
 #[test]
 fn manager_loads_nothing_on_construction() {
-    let (index, m) = manager_with(Ok);
+    let (index, m) = manager_with(Mode::Ok);
     assert_eq!(index.calls.load(Ordering::SeqCst), 0);
     assert_eq!(m.resident_bytes(), 0);
     assert_eq!(m.tier(ResidentLoadStrategy::Summary(NodeId(1))), TierLoadStrategy::NotLoaded);

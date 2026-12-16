@@ -1,11 +1,10 @@
 use crate::a::access_error::AccessError;
 use std::convert::Into;
-use std::error::Error;
 use std::string::ToString;
 
 #[test]
 fn access_error_display() {
-    let e = OutOfBounds {
+    let e = AccessError::OutOfBounds {
         offset: 1,
         len: 2,
         region_len: 3,
@@ -16,5 +15,5 @@ fn access_error_display() {
     assert_eq!(
         AccessError::Backend("x".into()).to_string(), "Speicherzugriff fehlgeschlagen: x"
     );
-    let _: &dyn Error = &e;
+    let _: &dyn std::error::Error = &e;
 }

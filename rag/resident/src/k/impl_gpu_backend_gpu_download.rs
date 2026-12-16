@@ -8,7 +8,7 @@ use crate::b::region_handle::RegionHandle;
 use crate::a::transfer_direction::TransferDirection;
 use crate::a::read_gpu::readGpu;
 use crate::c::slot_of::slot_of;
-use cudarc::driver::sys::cuMemcpyDtoHAsync_v2;
+use cudarc::driver::sys;
 use libc::c_void;
 use std::result::Result::Err;
 use std::result::Result;
@@ -24,7 +24,7 @@ impl GpuBackendGpu {
         let guard = readGpu(&self.blocks[slot_of(src.arena())]);
         let (_, _, addr) = self.resolve(&guard, src)?;
         if dst.len() as u64 > src.len() {
-            return Err(Transfer {
+            return Err(BackendErrorMemory::Transfer {
                 direction,
                 reason: "size mismatch".to_string(),
             });
@@ -34,7 +34,7 @@ impl GpuBackendGpu {
             direction,
             len > 0,
             |stream| unsafe {
-                cuMemcpyDtoHAsync_v2(host, addr, len, stream).result()
+                sys::cuMemcpyDtoHAsync_v2(host, addr, len, stream).result()
             },
         )
     }

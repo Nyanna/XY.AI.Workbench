@@ -19,9 +19,9 @@ fn resource_carries_key_cost_and_loads_nothing() {
     let (registry, calls) = registry_with_custom(&fx, None);
     let registry = Arc::new(registry);
     let desc = Arc::new(custom_descriptor(&fx));
-    let resource = registry.encoder_resource(Arc::clone(&desc), GpuKind);
+    let resource = registry.encoder_resource(Arc::clone(&desc), DeviceClass::Gpu);
     assert_eq!(resource.key, "custom:gpu");
-    assert_eq!(resource.key, encoder_key(& desc.architecture, DeviceClass::GpuKind));
+    assert_eq!(resource.key, encoder_key(& desc.architecture, DeviceClass::Gpu));
     assert_eq!(resource.init_cost, ENCODER_INIT_COST);
     assert_eq!(resource.init_cost, 100);
     assert_eq!(calls.load(Ordering::SeqCst), 0);

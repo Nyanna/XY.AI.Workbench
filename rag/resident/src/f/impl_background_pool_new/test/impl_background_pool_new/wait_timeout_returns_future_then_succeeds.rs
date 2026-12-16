@@ -3,13 +3,12 @@ use crate::a::job_error::JobError;
 use crate::d::job_future::JobFuture;
 use crate::a::pool_error::PoolError;
 use std::result::Result::Ok;
-use std::sync::mpsc::channel;
 use std::time::Duration;
 
 #[test]
 fn wait_timeout_returns_future_then_succeeds() {
     let pool = BackgroundPool::new("w", 1).unwrap();
-    let (tx, rx) = channel::<()>();
+    let (tx, rx) = std::sync::mpsc::channel::<()>();
     let f = pool
         .submit(move || {
             rx.recv().unwrap();

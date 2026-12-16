@@ -6,10 +6,9 @@ use crate::d::reference_index::ReferenceIndex;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::rig_index_ops::RigIndexOps;
 use crate::a::stamp::Stamp;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::vector_fixture::vectorFixture;
-use std::ops::RangeInclusive;
 
 impl RigIndexOps {
-    pub(crate) fn put(&self, ids: RangeInclusive<u64>) {
+    pub(crate) fn put(&self, ids: std::ops::RangeInclusive<u64>) {
         for id in ids {
             self.index
                 .write(

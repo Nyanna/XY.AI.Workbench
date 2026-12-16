@@ -7,7 +7,7 @@ use std::string::String;
 
 pub(crate) fn unavailable_cause(result: Result<SaveOutcome, SaveError>, path: &Path) -> String {
     match result {
-        Err(Unavailable { path: p, cause }) => {
+        Err(SaveError::Unavailable { path: p, cause }) => {
             assert_eq!(p, path);
             cause
         }

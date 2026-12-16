@@ -3,5 +3,5 @@ use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
 
 pub(crate) fn baseResource() -> ResourceRequirements {
-    ResourceRequirements::new(Encoder, Any)
+    ResourceRequirements::new(ResourceKind::Encoder, ExecutionEnvironment::Any)
 }

@@ -47,7 +47,6 @@ use std::cmp::PartialEq;
 use std::convert::AsRef;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
-use std::mem::take;
 use std::ops::Fn;
 use std::option::Option::None;
 use std::option::Option::Some;
@@ -77,11 +76,11 @@ impl BatchRunner<ResidentStep> for EncodeRunner {
         let embedding = batch
             .tasks
             .first()
-            .is_some_and(|step| step.step.node.operation.kind() == Embedding);
+            .is_some_and(|step| step.step.node.operation.kind() == OperationKind::Embedding);
         if !embedding {
-            let steps = take(&mut batch.tasks);
+            let steps = std::mem::take(&mut batch.tasks);
             self.closer.run_each(steps, |step| rows_step(step, self.dimension));
-            return Finished;
+            return Launch::Finished;
         }
         let view: &ExecBatch<ResidentStep> = batch;
         let outcomes = catch_unwind(AssertUnwindSafe(|| embed_batch(&ctx, view)))
@@ -89,17 +88,17 @@ impl BatchRunner<ResidentStep> for EncodeRunner {
                 let reason = panic_reason(payload.as_ref());
                 view.tasks
                     .iter()
-                    .map(|_| Err(cpu_op_error(Embedding, reason.clone())))
+                    .map(|_| Err(cpu_op_error(OperationKind::Embedding, reason.clone())))
                     .collect()
             });
         let mut outcomes = outcomes.into_iter();
-        for mut step in take(&mut batch.tasks) {
+        for mut step in std::mem::take(&mut batch.tasks) {
             let outcome = outcomes.next().unwrap_or_else(|| {
-                Err(cpu_op_error(Embedding, "no result for the task"))
+                Err(cpu_op_error(OperationKind::Embedding, "no result for the task"))
             });
             self.closer.close(&mut step, outcome);
         }
-        Finished
+        Launch::Finished
     }
 }
 
@@ -109,7 +108,7 @@ fn embed_batch(
     ctx: &CpuContext<'_>,
     batch: &ExecBatch<ResidentStep>,
 ) -> Vec<Result<RamData, ResidentTaskError>> {
-    let kind = Embedding;
+    let kind = OperationKind::Embedding;
     let fail_all = |reason: String| -> Vec<Result<RamData, ResidentTaskError>> {
         batch.tasks.iter().map(|_| Err(cpu_op_error(kind, reason.clone()))).collect()
     };
@@ -164,7 +163,7 @@ fn embed_batch(
                 kind,
                 first_error.clone().unwrap_or_else(|| "row was not encoded".to_string()),
             );
-            embedding_outcome(task, *span, &rows, dim, Cpu, &missing)
+            embedding_outcome(task, *span, &rows, dim, DeviceClass::Cpu, &missing)
         })
         .collect()
 }

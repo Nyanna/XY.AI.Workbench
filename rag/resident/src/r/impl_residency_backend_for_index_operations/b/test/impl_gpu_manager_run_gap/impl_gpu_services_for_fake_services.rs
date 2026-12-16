@@ -27,7 +27,7 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Mutex;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 impl GpuServices for FakeServices {
     fn arena(&self) -> &SegmentArena<Arc<Allocator>> {
@@ -35,7 +35,7 @@ impl GpuServices for FakeServices {
     }
 
     fn device_base(&self, handle: &RegionHandle) -> Option<Addr> {
-        if self.fail_base.load(SeqCst) {
+        if self.fail_base.load(Ordering::SeqCst) {
             return None;
         }
         Some(Addr(DEVICE_ORIGIN + handle.offset()))
@@ -70,7 +70,7 @@ impl GpuServices for FakeServices {
     }
 
     fn write_kernel_table(&self, _lane: &mut Lane, table: &[u8]) -> Result<u64, String> {
-        if self.fail_kernel_table.load(SeqCst) {
+        if self.fail_kernel_table.load(Ordering::SeqCst) {
             return Err("kernel table write failed".to_string());
         }
         let mut tables = lock(&self.tables);
@@ -84,7 +84,7 @@ impl GpuServices for FakeServices {
         offset: u64,
         bytes: &[u8],
     ) -> Result<Event, String> {
-        if self.fail_visible.load(SeqCst) {
+        if self.fail_visible.load(Ordering::SeqCst) {
             return Err("device write failed".to_string());
         }
         let start = (handle.offset() + offset) as usize;

@@ -5,7 +5,7 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::string::String;
 use std::sync::Arc;
-use std::thread::spawn;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -15,7 +15,7 @@ fn concurrent_completion_single_winner() {
     let handles: Vec<_> = (0..n)
         .map(|_| {
             let c = Arc::clone(&c);
-            spawn(move || c.complete_operation())
+            thread::spawn(move || c.complete_operation())
         })
         .collect();
     let wins = handles.into_iter().map(|h| h.join().unwrap()).filter(|b| *b).count();

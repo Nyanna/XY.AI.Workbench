@@ -9,9 +9,9 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 
 pub(crate) fn text_queue() -> MockQueue {
     MockQueue::new(|d, n| match (d, n) {
-        (Embed(_), _) => Done(Vectors(vec![vec![1.0, 0.0]])),
-        (Sim(_), 1) => Done(Report(report_of(&[3, 1, 2]))),
-        (Sim(_), _) => Done(Report(report_of(&[1, 3]))),
-        _ => Cancel,
+        (Data::Embed(_), _) => Reply::Done(Out::Vectors(vec![vec![1.0, 0.0]])),
+        (Data::Sim(_), 1) => Reply::Done(Out::Report(report_of(&[3, 1, 2]))),
+        (Data::Sim(_), _) => Reply::Done(Out::Report(report_of(&[1, 3]))),
+        _ => Reply::Cancel,
     })
 }

@@ -27,8 +27,8 @@ impl GpuManager {
     pub(crate) fn kernel_write(&self, slot: &KernelSlot) -> Result<EmbeddingWrite, GpuManagerError> {
         let mut state = lock(&self.inner.state);
         let segment = match slot.placement.target {
-            Published(id) => Some(id),
-            Unpublished(region) => state
+            TargetPlacement::Published(id) => Some(id),
+            TargetPlacement::Unpublished(region) => state
                 .records
                 .iter()
                 .find(|record| record.segment.region == region)
@@ -38,7 +38,7 @@ impl GpuManager {
             state.in_flight.remove(&slot.entry);
         }
         let segment = segment.ok_or_else(|| {
-            Memory("the segment of the kernel slot is not published".into())
+            GpuManagerError::Memory("the segment of the kernel slot is not published".into())
         })?;
         Ok(EmbeddingWrite { entry: slot.entry, segment, slot: slot.placement.reservation.slot })
     }

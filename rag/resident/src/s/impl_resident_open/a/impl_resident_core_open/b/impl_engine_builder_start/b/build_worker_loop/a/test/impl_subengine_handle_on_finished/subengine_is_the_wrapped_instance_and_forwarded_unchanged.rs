@@ -18,7 +18,7 @@ fn subengine_is_the_wrapped_instance_and_forwarded_unchanged() {
     let dynamic: Arc<dyn Subengine> = inner.clone();
     let feeds: FeedFactory = Arc::new(Vec::new);
     let router: FinishedRouter = Arc::new(Err);
-    let handle = SubengineHandle::new(dynamic.clone(), CpuKind, feeds, router);
+    let handle = SubengineHandle::new(dynamic.clone(), DeviceKind::Cpu, feeds, router);
     assert!(Arc::ptr_eq(handle.subengine(), & dynamic));
     assert_eq!(handle.subengine().name(), "wrapped");
     handle.subengine().start().unwrap();

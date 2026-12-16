@@ -18,9 +18,9 @@ use std::option::Option::Some;
 #[test]
 fn embedding_without_pooling_keeps_token_vectors() {
     let mut cfg = descriptorExpander();
-    cfg.pooling = PerToken;
+    cfg.pooling = Pooling::PerToken;
     let ops = expand(
-            &embedding(Query, Some("idx")),
+            &embedding(EmbeddingMode::Query, Some("idx")),
             &models_with(cfg),
             &CapabilitySet::new(),
             None,

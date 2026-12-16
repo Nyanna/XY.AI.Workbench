@@ -8,8 +8,8 @@ impl TestOpChain {
         Self {
             index,
             requirements: ResourceRequirements::new(
-                Encoder,
-                Any,
+                ResourceKind::Encoder,
+                ExecutionEnvironment::Any,
             ),
         }
     }

@@ -54,7 +54,7 @@ where
         }
         (Ok(_), Err(e)) => {
             release_all(arena, &segments);
-            Err(Batch(e))
+            Err(ExecError::Batch(e))
         }
         (Err(e), _) => {
             release_all(arena, &segments);
@@ -77,17 +77,17 @@ where
     A: Borrow<Allocator>,
 {
     if config.range_len == 0 || config.max_ranges == 0 {
-        return Err(InvalidConfig);
+        return Err(ExecError::InvalidConfig);
     }
     let mut partials: u32 = 0;
     let mut current = input.region;
     loop {
         if segments.len() >= config.max_ranges {
-            return Err(ArenaExhausted {
+            return Err(ExecError::ArenaExhausted {
                 max_ranges: config.max_ranges,
             });
         }
-        let seg = arena.allocate(config.range_len).map_err(Arena)?;
+        let seg = arena.allocate(config.range_len).map_err(ExecError::Arena)?;
         segments.push(seg);
         let handle = RegionHandle::new(
                 seg.region.arena(),
@@ -95,21 +95,21 @@ where
                 seg.len,
                 seg.region.generation(),
             )
-            .map_err(Region)?;
-        batch.assign_ranges(id, &[handle]).map_err(Batch)?;
+            .map_err(ExecError::Region)?;
+        batch.assign_ranges(id, &[handle]).map_err(ExecError::Batch)?;
         let inputs = BatchInputs {
             regions: vec![current],
         };
-        match batch.run(id, &inputs).map_err(Batch)? {
-            Hits { hits } => return Ok((partials, hits)),
-            Partial { .. } => {
+        match batch.run(id, &inputs).map_err(ExecError::Batch)? {
+            LaunchOutcome::Hits { hits } => return Ok((partials, hits)),
+            LaunchOutcome::Partial { .. } => {
                 partials = partials.saturating_add(1);
                 let processed = progress
                     .write_result(handle)
-                    .map_err(Progress)?
+                    .map_err(ExecError::Progress)?
                     .valid_len();
                 if processed > current.len() {
-                    return Err(ProgressOutOfRange {
+                    return Err(ExecError::ProgressOutOfRange {
                         processed,
                         input_len: current.len(),
                     });
@@ -117,14 +117,14 @@ where
                 let offset = current
                     .offset()
                     .checked_add(processed)
-                    .ok_or(Region(Overflow))?;
+                    .ok_or(ExecError::Region(RegionError::Overflow))?;
                 current = RegionHandle::new(
                         current.arena(),
                         offset,
                         current.len() - processed,
                         current.generation(),
                     )
-                    .map_err(Region)?;
+                    .map_err(ExecError::Region)?;
             }
         }
     }

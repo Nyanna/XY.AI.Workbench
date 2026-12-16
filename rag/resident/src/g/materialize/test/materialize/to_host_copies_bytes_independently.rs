@@ -20,7 +20,7 @@ use std::vec::Vec;
 fn to_host_copies_bytes_independently() {
     let b = CountingMaterialization::new((0..16).collect(), false);
     let src = deviceMaterialization(&b, LayoutLayout::contiguous(&[2, 2], DTypeD::F32));
-    let m = materialize(ToHost, src.clone()).unwrap();
+    let m = materialize(Materialization::ToHost, src.clone()).unwrap();
     assert!(m.is_host());
     assert_eq!(m.handle(), None);
     let t = m.tensor();

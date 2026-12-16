@@ -4,7 +4,8 @@ use crate::a::gpu_event_backend::GpuEventBackend;
 use crate::b::stream_backend::StreamBackend;
 use crate::a::stream_owner_cuda::StreamOwnerCuda;
 use crate::a::text_cuda::textCuda;
-use cudarc::driver::result::stream::launch_host_function;
+use cudarc::driver::result as drv;
+use cudarc::driver::result;
 use libc::c_void;
 use std::any::Any;
 use std::boxed::Box;
@@ -29,7 +30,7 @@ impl StreamBackend for CudaStreamCuda {
         self.owner.ctx.bind_to_thread().map_err(textCuda)?;
         let arg = Box::into_raw(Box::new(f)).cast::<c_void>();
         match unsafe {
-            launch_host_function(self.owner.raw, run_callback, arg)
+            drv::stream::launch_host_function(self.owner.raw, run_callback, arg)
         } {
             Ok(()) => Ok(true),
             Err(e) => {

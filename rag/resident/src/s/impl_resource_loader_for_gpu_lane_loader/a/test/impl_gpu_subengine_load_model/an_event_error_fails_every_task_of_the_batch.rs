@@ -44,14 +44,14 @@ fn an_event_error_fails_every_task_of_the_batch() {
     let (_backend, mut lane) = gpu_laneGpuLane();
     assert_eq!(runner.run(&mut lane, &mut batch), Launch::Pending);
     lane.record_event().unwrap().wait().unwrap();
-    let failure = EventError { device: GpuHandle(0), cause: "device lost".into() };
+    let failure = EventError { device: DeviceHandle::Gpu(0), cause: "device lost".into() };
     runner.collect(&mut lane, batch, Err(failure));
     for task in &tasks {
         assert_eq!(
             task_output(task),
             Err(ResidentTaskError::Op {
                 kind: OperationKind::Embedding,
-                device: DeviceKind::GpuKind,
+                device: DeviceKind::Gpu,
                 reason: "device lost".into(),
             })
         );

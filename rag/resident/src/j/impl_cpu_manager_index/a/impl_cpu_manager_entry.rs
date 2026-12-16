@@ -12,6 +12,6 @@ impl CpuManager {
         lock(&self.attached)
             .get(index)
             .cloned()
-            .ok_or_else(|| UnknownIndex(index.clone()))
+            .ok_or_else(|| CpuError::UnknownIndex(index.clone()))
     }
 }

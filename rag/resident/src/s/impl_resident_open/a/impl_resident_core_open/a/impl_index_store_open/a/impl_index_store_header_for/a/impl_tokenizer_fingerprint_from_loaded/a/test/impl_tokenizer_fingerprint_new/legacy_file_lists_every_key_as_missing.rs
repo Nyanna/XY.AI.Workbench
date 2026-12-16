@@ -49,7 +49,7 @@ fn legacy_file_lists_every_key_as_missing() {
     let bytes = write_parts(schema, cols, &kv, 8, Compression::UNCOMPRESSED);
     let d = decoder();
     match format_error(d.read_header(&bytes).unwrap_err()) {
-        SchemaIncompatible { mismatches } => {
+        FormatError::SchemaIncompatible { mismatches } => {
             assert_eq!(mismatches.len(), 16);
             assert!(mismatches.iter().all(| m | m.found == "<fehlt>"));
         }

@@ -7,8 +7,8 @@ impl TestOpStep {
     pub(crate) fn new() -> Self {
         Self {
             requirements: ResourceRequirements::new(
-                Encoder,
-                Any,
+                ResourceKind::Encoder,
+                ExecutionEnvironment::Any,
             ),
         }
     }

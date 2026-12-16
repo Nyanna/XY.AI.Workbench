@@ -30,7 +30,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::cmp::PartialEq;
 use std::convert::Into;
 use std::default::Default;
-use std::fs::remove_dir_all;
+use std::fs;
 use std::iter::Iterator;
 use std::mem::drop;
 use std::ops::Index;
@@ -55,26 +55,26 @@ fn search_ranks_the_matching_entry_first() {
         .enqueue(embed_task(&passages, Some(request)), TaskParams::default())
         .unwrap();
     assert!(wait_output(ingest).is_ok());
-    let query = Embed {
+    let query = ResidentTask::Embed {
         texts: vec!["which programming language is built for memory safety?".into()],
-        mode: Query,
+        mode: EmbeddingMode::Query,
         model: e5_model(),
         target: None,
     };
     let embedded = wait_output(engine.enqueue(query, TaskParams::default()).unwrap());
-    let Ok(Ram(Floats(vector))) = embedded else {
+    let Ok(StepOutput::Ram(RamData::Floats(vector))) = embedded else {
         panic!("query embedding must succeed: {embedded:?}");
     };
-    let search = Search {
+    let search = ResidentTask::Search {
         query: vector,
         index: IndexId("docs".into()),
         model: e5_model(),
         top_k: 2,
-        scoring: Cosine,
+        scoring: Scoring::Cosine,
         precision: Precision::default(),
     };
     let found = wait_output(engine.enqueue(search, TaskParams::default()).unwrap());
-    let Ok(Ram(HitList(hits))) = &found else {
+    let Ok(StepOutput::Ram(RamData::HitList(hits))) = &found else {
         panic!("search must succeed: {found:?}");
     };
     assert_eq!(hits.len(), 2);
@@ -88,5 +88,5 @@ fn search_ranks_the_matching_entry_first() {
     assert!(engine.shutdown().is_ok());
     drop(engine);
     drop(store);
-    let _ = remove_dir_all(&dir);
+    let _ = fs::remove_dir_all(&dir);
 }

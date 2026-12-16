@@ -6,7 +6,7 @@ use std::string::String;
 
 pub(crate) fn invalidGpu(r: Result<Event, GpuKernelError>) -> String {
     match r {
-        Err(InvalidParams(m)) => m,
+        Err(GpuKernelError::InvalidParams(m)) => m,
         other => panic!("expected InvalidParams, got {other:?}"),
     }
 }

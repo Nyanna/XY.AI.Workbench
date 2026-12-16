@@ -23,13 +23,10 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel
 use crate::e::library_kernel_source_fn::library_kernel_source_fn::library_kernel_source;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_score_runner_for::a::register_gpu_kernels::register_gpu_kernels::register_gpu_kernels;
 use cudarc::driver::CudaContext;
-use cudarc::driver::result::stream::StreamKind::NonBlocking;
-use cudarc::driver::result::stream::create;
+use cudarc::driver::result as drv;
+use cudarc::driver::result;
 use std::boxed::Box;
 use std::clone::Clone;
-use std::env::temp_dir;
-use std::fs::create_dir_all;
-use std::fs::remove_dir_all;
 use std::option::Option::Some;
 use std::ptr::NonNull;
 use std::sync::Arc;
@@ -42,23 +39,23 @@ impl<const DIM: usize> RigGpu<DIM> {
             let ctx = CudaContext::new(0).unwrap();
             ctx.bind_to_thread().unwrap();
             let (major, minor) = ctx.compute_capability().unwrap();
-            let dir = temp_dir()
+            let dir = std::env::temp_dir()
                 .join(
                     format!(
                         "xy_gpu_kernel_launch_{}_{}", std::process::id(), RIG_COUNTER
                         .fetch_add(1, Ordering::SeqCst)
                     ),
                 );
-            let _ = remove_dir_all(&dir);
-            create_dir_all(&dir).unwrap();
-            let raw = create(NonBlocking).unwrap();
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(&dir).unwrap();
+            let raw = drv::stream::create(drv::stream::StreamKind::NonBlocking).unwrap();
             let owner = Arc::new(StreamHandle {
                 ctx: Arc::clone(&ctx),
                 raw,
             });
             let register = Arc::new(
                 KernelRegister::new(
-                    GpuHandle(0),
+                    DeviceHandle::Gpu(0),
                     Arc::new(NvccCompilerGpu {
                         nvcc,
                         dir: dir.clone(),
@@ -76,7 +73,7 @@ impl<const DIM: usize> RigGpu<DIM> {
                 owner: Arc::clone(&owner),
             });
             let lane = Lane::new(
-                LaneConfig::preset(Query, GpuHandle(0)),
+                LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
                 Some(Box::new(DriverStream { owner })),
             );
             let cell = Arc::new(MappedCell::new(&ctx));

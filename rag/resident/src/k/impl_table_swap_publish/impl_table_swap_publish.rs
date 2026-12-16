@@ -26,7 +26,7 @@ impl TableSwap {
         let published = lock(&self.state).epoch;
         let expected = published.saturating_add(1);
         if table.epoch() != expected {
-            return Err(StaleMapping {
+            return Err(TableSwapError::StaleMapping {
                 expected,
                 got: table.epoch(),
             });
@@ -35,7 +35,7 @@ impl TableSwap {
         let region = self
             .allocator
             .allocate(bytes.len() as u64)
-            .map_err(Allocation)?;
+            .map_err(TableSwapError::Allocation)?;
         if let Err(text) = self.sink.write_visible(&region, &bytes) {
             if let Err(e) = self.allocator.free(&region) {
                 warn!(
@@ -43,7 +43,7 @@ impl TableSwap {
                     .offset()
                 );
             }
-            return Err(Write(text));
+            return Err(TableSwapError::Write(text));
         }
         let epoch = table.epoch();
         let segment_count = table.len();

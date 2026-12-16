@@ -8,18 +8,18 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering::Acquire;
+use std::sync::atomic::Ordering;
 
 impl Doorbell {
     /// Non-blocking. `Ok(None)` if `completed == acked`.
     pub(crate) fn poll(&mut self) -> Result<Option<Gap<'_>>, DoorbellError> {
-        let completed = self.completed.load(Acquire);
-        let acked = self.acked.load(Acquire);
+        let completed = self.completed.load(Ordering::Acquire);
+        let acked = self.acked.load(Ordering::Acquire);
         if completed == acked {
             return Ok(None);
         }
         if completed < acked {
-            return Err(Inconsistent {
+            return Err(DoorbellError::Inconsistent {
                 completed,
                 acked,
             });

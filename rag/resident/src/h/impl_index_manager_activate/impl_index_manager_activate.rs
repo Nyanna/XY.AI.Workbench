@@ -1,6 +1,3 @@
-use RoleManager::Done;
-use RoleManager::Initializer;
-use RoleManager::Waiter;
 use crate::a::attempt_manager::AttemptManager;
 use crate::d::index::Index;
 use crate::a::index_id::IndexId;
@@ -28,24 +25,24 @@ impl IndexManager {
             let mut state = self.lock();
             let index = state.index.clone().ok_or_else(|| self.unavailable())?;
             let role = match &state.phase {
-                Active => Done,
-                Initializing(attempt) => Waiter(Arc::clone(attempt)),
-                Inactive => {
+                PhaseManager::Active => RoleManager::Done,
+                PhaseManager::Initializing(attempt) => RoleManager::Waiter(Arc::clone(attempt)),
+                PhaseManager::Inactive => {
                     let attempt = AttemptManager::new();
-                    state.phase = Initializing(Arc::clone(&attempt));
-                    Initializer(attempt)
+                    state.phase = PhaseManager::Initializing(Arc::clone(&attempt));
+                    RoleManager::Initializer(attempt)
                 }
             };
             (index, role)
         };
-        let failed = |reason: String| InitFailed {
+        let failed = |reason: String| ManagerError::InitFailed {
             index_id: self.index_id.clone(),
             reason,
         };
         match role {
-            Done => Ok(()),
-            Waiter(attempt) => attempt.wait().map_err(failed),
-            Initializer(attempt) => {
+            RoleManager::Done => Ok(()),
+            RoleManager::Waiter(attempt) => attempt.wait().map_err(failed),
+            RoleManager::Initializer(attempt) => {
                 let outcome = match catch_unwind(AssertUnwindSafe(|| init(&index))) {
                     Ok(result) => result,
                     Err(_) => Err("init panicked".to_string()),
@@ -53,9 +50,9 @@ impl IndexManager {
                 {
                     let mut state = self.lock();
                     state.phase = if outcome.is_ok() {
-                        Active
+                        PhaseManager::Active
                     } else {
-                        Inactive
+                        PhaseManager::Inactive
                     };
                 }
                 attempt.finish(outcome.clone());

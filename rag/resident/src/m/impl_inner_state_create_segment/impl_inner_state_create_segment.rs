@@ -21,15 +21,15 @@ impl InnerState {
         let arena = self.services.arena();
         let segment = arena
             .allocate(self.cfg.segment_bytes)
-            .map_err(Arena)?;
+            .map_err(GpuManagerError::Arena)?;
         match self.build_unpublished(segment) {
             Ok(open) => {
                 lock(&self.state).unpublished.push(open);
                 Ok(())
             }
             Err(e) => {
-                if let Err(release) = arena.release(&segment, None) {
-                    warn!(
+                if let Err(release) = arena.release(&segment, Readers::None) {
+                    log::warn!(
                         "gpu_manager: segment not released after failed setup: {release}"
                     );
                 }

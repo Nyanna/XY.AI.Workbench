@@ -56,11 +56,11 @@ impl Measure for CpuMeasurer {
         let _turn = self.gate.enter();
         let max_queries = self.workload.config().max_queries;
         let (n, ()) = preflight(combo, max_queries, cpu_precision)
-            .map_err(Config)?;
+            .map_err(MeasureError::Config)?;
         let key = (combo.to_text(), n);
-        self.warm_up(&key).map_err(Compute)?;
+        self.warm_up(&key).map_err(MeasureError::Compute)?;
         if self.hooks.pending.productive_waiting() {
-            return Ok(Interrupted);
+            return Ok(TimeProbe::Interrupted);
         }
         let first = self.timed_pass(n)?;
         let window = self.cfg.common.window_ns as f64;
@@ -72,19 +72,19 @@ impl Measure for CpuMeasurer {
         let mut total = first;
         for _ in 1..passes {
             if self.hooks.pending.productive_waiting() {
-                return Ok(Interrupted);
+                return Ok(TimeProbe::Interrupted);
             }
             total += self.timed_pass(n)?;
         }
-        Ok(Time(sample_ns(total, passes, n)))
+        Ok(TimeProbe::Time(sample_ns(total, passes, n)))
     }
 }
 
 /// Only fp32 is supported by the cpu scorer.
 fn cpu_precision(combo: &Combination) -> Result<(), String> {
-    for axis in [scoring(), operands()] {
+    for axis in [crate::c::scoring_fn::scoring(), crate::c::operands::operands()] {
         if let Some(value) = combo.value(&axis) {
-            if *value != fp32() {
+            if *value != crate::c::fp32_fn::fp32() {
                 return Err(
                     format!(
                         "axis {axis}: value {value} is not supported by the cpu scorer (fp32 only)"

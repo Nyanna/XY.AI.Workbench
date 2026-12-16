@@ -8,19 +8,19 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 impl WarmUp for GatedWarmUp {
     fn warm_up(&self, _key: &LaunchKey) -> Result<(), String> {
-        if self.calls.fetch_add(1, SeqCst) > 0 {
+        if self.calls.fetch_add(1, Ordering::SeqCst) > 0 {
             return Ok(());
         }
         lock(&self.entered).send(()).unwrap();
         lock(&self.gate).recv().unwrap();
         match self.first {
-            Succeed => Ok(()),
-            Fail => Err("gated boom".to_string()),
-            Panic => panic!("warm-up panic"),
+            FirstCall::Succeed => Ok(()),
+            FirstCall::Fail => Err("gated boom".to_string()),
+            FirstCall::Panic => panic!("warm-up panic"),
         }
     }
 }

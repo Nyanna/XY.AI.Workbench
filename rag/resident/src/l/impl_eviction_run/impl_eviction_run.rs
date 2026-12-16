@@ -20,10 +20,10 @@ impl Eviction {
         let mut out = EvictionOutcome::default();
         for key in keys {
             match self.evict_one(key, tier, reason) {
-                Evicted(decision) => out.decisions.push(decision),
-                Skipped => out.skipped.push(key),
-                Gone => {}
-                Aborted(abort) => {
+                StepEviction::Evicted(decision) => out.decisions.push(decision),
+                StepEviction::Skipped => out.skipped.push(key),
+                StepEviction::Gone => {}
+                StepEviction::Aborted(abort) => {
                     out.aborted = Some(abort);
                     break;
                 }

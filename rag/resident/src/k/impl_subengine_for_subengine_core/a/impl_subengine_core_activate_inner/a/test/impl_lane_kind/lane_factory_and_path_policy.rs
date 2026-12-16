@@ -1,10 +1,10 @@
-use crate::a::device_handle::DeviceHandle::CpuHandle;
-use crate::a::device_kind::DeviceKind::CpuKind;
 use crate::c::capability_set::CapabilitySet;
 use crate::b::compute_path::ComputePath;
 use crate::a::cpu_lane_factory::CpuLaneFactory;
 use crate::a::cpu_path_policy::CpuPathPolicy;
 use crate::a::d_type_d::DTypeD;
+use crate::a::device_handle::DeviceHandle;
+use crate::a::device_kind::DeviceKind;
 use crate::a::execution_environment::ExecutionEnvironment;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
@@ -23,27 +23,27 @@ use std::string::ToString;
 #[test]
 fn lane_factory_and_path_policy() {
     let lane = CpuLaneFactory
-        .create(&LaneConfig::preset(Insert, CpuHandle))
+        .create(&LaneConfig::preset(LaneKind::Insert, DeviceHandle::Cpu))
         .unwrap();
-    assert_eq!((lane.kind(), lane.device()), (LaneKind::Insert, CpuHandle));
+    assert_eq!((lane.kind(), lane.device()), (LaneKind::Insert, DeviceHandle::Cpu));
     assert!(lane.stream().is_none());
-    let caps = precision_capabilities(CpuKind);
+    let caps = precision_capabilities(DeviceKind::Cpu);
     let select = |kind| {
         CpuPathPolicy
             .select(
                 &ResourceRequirements::new(
                     kind,
-                    Any,
+                    crate::a::execution_environment::ExecutionEnvironment::Any,
                 ),
                 &caps,
-                CpuHandle,
+                DeviceHandle::Cpu,
             )
     };
     let path = |kernel: &str| ComputePath {
         kernel: kernel.to_string(),
         dtype: DTypeD::F32,
         variant: Variant { dim: None, tile: None },
-        lane: Query,
+        lane: LaneKind::Query,
     };
     assert_eq!(select(ResourceKind::Scorer), Some(path("score_dot")));
     assert_eq!(select(ResourceKind::Encoder), Some(path("encoder")));

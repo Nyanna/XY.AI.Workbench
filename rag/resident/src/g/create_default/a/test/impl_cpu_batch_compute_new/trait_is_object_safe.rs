@@ -9,6 +9,6 @@ use std::sync::Arc;
 fn trait_is_object_safe() {
     let boxed: Box<dyn BatchCompute> = Box::new(CpuBatchCompute::new());
     let arc: Arc<dyn BatchCompute> = Arc::new(CpuBatchCompute::default());
-    assert_eq!(boxed.kind(), DeviceKind::CpuKind);
-    assert_eq!(arc.kind(), DeviceKind::CpuKind);
+    assert_eq!(boxed.kind(), DeviceKind::Cpu);
+    assert_eq!(arc.kind(), DeviceKind::Cpu);
 }

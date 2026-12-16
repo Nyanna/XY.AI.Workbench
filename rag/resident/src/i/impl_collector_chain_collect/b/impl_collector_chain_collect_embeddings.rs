@@ -12,12 +12,12 @@ use std::result::Result;
 impl CollectorChain {
     pub(crate) fn collect_embeddings(&self, data: RamData) -> Result<CollectedResult, ResultErrorChain> {
         let values = match data {
-            Floats(values) => values,
+            RamData::Floats(values) => values,
             other => return Err(self.mismatch(&other)),
         };
         let texts = self.texts;
         if texts == 0 || values.len() % texts != 0 {
-            return Err(EmbeddingSplit {
+            return Err(ResultErrorChain::EmbeddingSplit {
                 values: values.len(),
                 texts,
             });
@@ -26,6 +26,6 @@ impl CollectorChain {
         let vectors = (0..texts)
             .map(|i| values[i * dim..(i + 1) * dim].to_vec())
             .collect();
-        Ok(Task(Embeddings(vectors)))
+        Ok(CollectedResult::Task(TaskResult::Embeddings(vectors)))
     }
 }

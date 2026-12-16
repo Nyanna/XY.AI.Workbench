@@ -8,10 +8,8 @@ use crate::a::lib_tensor::LibTensor;
 use crate::b::region_handle::RegionHandle;
 use crate::d::tensor_ref::TensorRef;
 use crate::e::wrap_region::wrap_region::wrap_region;
-use candle_core::Device::Cuda;
 use candle_core::Device;
 use std::clone::Clone;
-use std::panic::catch_unwind;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
@@ -30,9 +28,9 @@ impl GpuWorkspace {
             .block
             .get_or_init(|| {
                 let ordinal = self.ordinal as usize;
-                let device = catch_unwind(move || Device::new_cuda(ordinal));
+                let device = std::panic::catch_unwind(move || Device::new_cuda(ordinal));
                 match device {
-                    Ok(Ok(Cuda(device))) => {
+                    Ok(Ok(Device::Cuda(device))) => {
                         Ok(DeviceBlock {
                             device,
                             base_addr: self.base,

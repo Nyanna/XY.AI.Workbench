@@ -11,7 +11,7 @@ pub(crate) fn cpu_fx(limit: BatchLimit) -> FxLane {
     buildLane(
         limit,
         vec![cpu_laneLane(LaneKind::Query)],
-        TestRunner::new(Finished),
+        TestRunner::new(Launch::Finished),
         false,
     )
 }

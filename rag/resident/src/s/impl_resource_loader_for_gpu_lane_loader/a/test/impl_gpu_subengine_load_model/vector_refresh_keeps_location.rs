@@ -18,7 +18,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::sample_vector::sample_vector;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::scratch_dir_scratch_dir::scratch_dirScratchDir;
 use std::clone::Clone;
-use std::fs::remove_dir_all;
+use std::fs;
 use std::mem::drop;
 use std::ops::Deref;
 use std::result::Result::Ok;
@@ -47,5 +47,5 @@ fn vector_refresh_keeps_location() {
     assert_eq!(&*payload.vector, second.as_slice());
     assert_eq!(ChunkMeta::decode(&payload.meta), Ok(meta));
     drop(store);
-    remove_dir_all(&dir).unwrap();
+    fs::remove_dir_all(&dir).unwrap();
 }

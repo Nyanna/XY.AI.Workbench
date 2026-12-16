@@ -25,13 +25,13 @@ impl Bookkeeping {
                 "released arena={:?} offset={} len={}", region.arena(), region.offset(),
                 region.len()
             );
-            Released
+            ReleaseOutcome::Released
         } else {
             warn!(
                 "ignoring stale region arena={:?} offset={} len={} generation={}", region
                 .arena(), region.offset(), region.len(), region.generation().0
             );
-            IgnoredStale
+            ReleaseOutcome::IgnoredStale
         }
     }
 }

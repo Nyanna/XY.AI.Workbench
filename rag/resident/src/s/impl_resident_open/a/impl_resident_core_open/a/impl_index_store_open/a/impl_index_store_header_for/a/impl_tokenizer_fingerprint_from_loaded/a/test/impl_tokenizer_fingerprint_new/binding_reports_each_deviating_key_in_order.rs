@@ -33,13 +33,13 @@ fn binding_reports_each_deviating_key_in_order() {
     let expected = headerIndex();
     let mut file = expected.clone();
     file.schema_version = 3;
-    file.hash_algorithm = Fast128;
+    file.hash_algorithm = HashAlgorithm::Fast128;
     file.hash_version = 3;
     file.model_id = "other".to_string();
     file.model_revision = "rev-2".to_string();
     file.dimension = 768;
-    file.pooling = PerToken;
-    file.normalization = None;
+    file.pooling = Pooling::PerToken;
+    file.normalization = Normalization::None;
     file.query_prefix = "q".to_string();
     file.passage_prefix = "p".to_string();
     file.storage_dtype = DTypeD::F32;

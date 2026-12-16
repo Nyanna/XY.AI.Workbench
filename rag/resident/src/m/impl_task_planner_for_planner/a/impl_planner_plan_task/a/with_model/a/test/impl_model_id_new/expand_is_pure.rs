@@ -20,12 +20,12 @@ use std::string::ToString;
 
 #[test]
 fn expand_is_pure() {
-    let spec = embedding(Query, Some("idx"));
-    let gpu = idleExpander(&[GpuKind]);
+    let spec = embedding(EmbeddingMode::Query, Some("idx"));
+    let gpu = idleExpander(&[DeviceKind::Gpu]);
     let a = run_embedding(&spec, Some(&gpu));
     let b = run_embedding(&spec, Some(&gpu));
     assert_eq!(a, b);
-    let sim = similarity(CrossEncoder("minilm".to_string()), 9);
+    let sim = similarity(ScorerChoice::CrossEncoder("minilm".to_string()), 9);
     let a = expand(&sim, &models(), &cross_encoder_caps(), None).unwrap();
     let b = expand(&sim, &models(), &cross_encoder_caps(), None).unwrap();
     assert_eq!(a, b);

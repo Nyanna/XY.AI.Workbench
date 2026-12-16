@@ -9,12 +9,12 @@ impl MeasureConfig {
     pub(crate) fn validate_timing(&self) -> Result<(), MeasureError> {
         if self.window_ns == 0 {
             return Err(
-                Config("window_ns must be greater than zero".to_string()),
+                MeasureError::Config("window_ns must be greater than zero".to_string()),
             );
         }
         if self.chunk_budget_ns == 0 {
             return Err(
-                Config(
+                MeasureError::Config(
                     "chunk_budget_ns must be greater than zero".to_string(),
                 ),
             );

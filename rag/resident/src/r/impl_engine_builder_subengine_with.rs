@@ -22,7 +22,7 @@ where
         name: impl Into<String>,
         f: SubengineFactory<D, T, E, V, R, OE>,
     ) -> Self {
-        self.subengines.push(Factory(name.into(), f));
+        self.subengines.push(SubengineSpec::Factory(name.into(), f));
         self
     }
 }

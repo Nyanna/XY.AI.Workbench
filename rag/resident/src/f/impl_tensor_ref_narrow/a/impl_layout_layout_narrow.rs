@@ -12,13 +12,13 @@ impl LayoutLayout {
     pub(crate) fn narrow(&self, dim: usize, start: usize, len: usize) -> Result<LayoutLayout, LayoutError> {
         let rank = self.rank();
         if dim >= rank {
-            return Err(DimOutOfRange { dim, rank });
+            return Err(LayoutError::DimOutOfRange { dim, rank });
         }
         let size = self.shape[dim];
         match start.checked_add(len) {
             Some(end) if end <= size => {}
             _ => {
-                return Err(NarrowOutOfRange {
+                return Err(LayoutError::NarrowOutOfRange {
                     dim,
                     start,
                     len,

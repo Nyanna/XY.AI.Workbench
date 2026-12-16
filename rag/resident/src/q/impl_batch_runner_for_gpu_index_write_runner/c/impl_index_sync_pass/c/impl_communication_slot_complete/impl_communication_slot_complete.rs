@@ -23,11 +23,11 @@ impl CommunicationSlot {
     /// Structure-Lock.
     pub(crate) fn complete(&mut self, batch: &Manifest) -> Result<SlotOutput, CompletionError> {
         match self.try_complete(batch) {
-            Err(StaleMapping) => {}
+            Err(CompletionError::StaleMapping) => {}
             other => return other,
         }
         warn!(target : LOG_TARGETCommunicationSlot, "stale Mapping");
-        let index = self.index.clone().ok_or(NoIndexAttached)?;
+        let index = self.index.clone().ok_or(CompletionError::NoIndexAttached)?;
         let mapping = Arc::clone(&self.mapping);
         let updates = Arc::clone(&self.updates);
         let residency = Arc::clone(&self.residency);

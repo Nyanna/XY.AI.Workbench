@@ -14,7 +14,7 @@ use std::convert::Into;
 
 #[test]
 fn search_maps_params_and_vector_scorer() {
-    let Similarity(spec) = search_task(5).spec() else {
+    let TaskSpec::Similarity(spec) = search_task(5).spec() else {
         panic!("search must resolve to a similarity spec");
     };
     assert_eq!(spec.params.index, IndexId("docs".into()));

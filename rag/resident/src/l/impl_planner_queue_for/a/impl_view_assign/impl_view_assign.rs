@@ -16,11 +16,11 @@ impl View {
 }
 
 pub(crate) fn candidate_queues(environment: ExecutionEnvironment) -> &'static [QueueKind] {
-    if environment == GpuOnly {
-        &[Gpu]
-    } else if environment == CpuOnly {
-        &[Cpu]
+    if environment == ExecutionEnvironment::GpuOnly {
+        &[QueueKind::Gpu]
+    } else if environment == ExecutionEnvironment::CpuOnly {
+        &[QueueKind::Cpu]
     } else {
-        &[Shared, Gpu, Cpu]
+        &[QueueKind::Shared, QueueKind::Gpu, QueueKind::Cpu]
     }
 }

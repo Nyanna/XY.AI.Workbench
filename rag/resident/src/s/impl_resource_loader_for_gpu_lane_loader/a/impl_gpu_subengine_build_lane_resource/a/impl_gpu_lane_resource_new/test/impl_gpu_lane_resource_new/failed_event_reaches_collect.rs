@@ -15,14 +15,14 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_bu
 use std::clone::Clone;
 use std::ops::Index;
 use std::option::Option::Some;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 #[test]
 fn failed_event_reaches_collect() {
-    let (fx, _, fail) = gpu_fx(Tasks(1), TestRunner::new(Pending));
+    let (fx, _, fail) = gpu_fx(BatchLimit::Tasks(1), TestRunner::new(Launch::Pending));
     entryLane(&fx.own, 1, Some("a"), &[]);
     fx.exec_own();
-    fail.store(true, SeqCst);
+    fail.store(true, Ordering::SeqCst);
     let mut finished = fx.completion.clone().unwrap().poll();
     assert_eq!(finished.len(), 1);
     assert!(fx.res.on_finished(finished.remove(0)).is_ok());

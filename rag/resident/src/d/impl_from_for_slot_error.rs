@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<AddrLayoutError> for SlotError {
     fn from(e: AddrLayoutError) -> Self {
-        Addr(e)
+        SlotError::Addr(e)
     }
 }

@@ -11,7 +11,7 @@ fn display_textsMemory() {
         BackendErrorMemory::DeviceMemoryUnavailable("no context".into()).to_string(),
         "Device-Speicher nicht verfügbar: no context"
     );
-    let t = Transfer {
+    let t = BackendErrorMemory::Transfer {
         direction: TransferDirection::H2D,
         reason: "size mismatch".into(),
     };

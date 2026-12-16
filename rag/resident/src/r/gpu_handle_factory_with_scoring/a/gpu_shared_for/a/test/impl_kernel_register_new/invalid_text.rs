@@ -3,7 +3,7 @@ use std::string::String;
 
 pub(crate) fn invalid_text(e: SubengineError) -> String {
     match e {
-        InvalidConfig(text) => text,
+        SubengineError::InvalidConfig(text) => text,
         other => panic!("unexpected error {other:?}"),
     }
 }

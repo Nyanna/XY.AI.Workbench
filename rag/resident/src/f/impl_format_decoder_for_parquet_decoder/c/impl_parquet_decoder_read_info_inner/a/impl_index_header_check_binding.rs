@@ -28,7 +28,7 @@ impl IndexHeader {
         if mismatches.is_empty() {
             Ok(())
         } else {
-            Err(SchemaIncompatible {
+            Err(FormatError::SchemaIncompatible {
                 mismatches,
             })
         }

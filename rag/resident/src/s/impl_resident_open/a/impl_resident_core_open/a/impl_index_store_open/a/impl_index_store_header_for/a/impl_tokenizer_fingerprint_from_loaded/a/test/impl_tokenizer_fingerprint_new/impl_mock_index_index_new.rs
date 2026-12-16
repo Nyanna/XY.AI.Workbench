@@ -18,7 +18,7 @@ impl MockIndexIndex {
                 .map(|&i| (i, (vec![i as u8; 4], vec![i as u8 + 100])))
                 .collect(),
             methods: Vec::new(),
-            ranges: Err(Unsupported(Range)),
+            ranges: Err(IndexError::Unsupported(AccessMethod::Range)),
             panic_on: None,
             reads: Mutex::new(Vec::new()),
             range_calls: Mutex::new(Vec::new()),

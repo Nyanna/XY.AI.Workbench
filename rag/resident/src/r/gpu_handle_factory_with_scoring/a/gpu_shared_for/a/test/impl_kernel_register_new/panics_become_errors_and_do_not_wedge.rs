@@ -20,26 +20,26 @@ use std::option::Option::Some;
 #[test]
 fn panics_become_errors_and_do_not_wedge() {
     let f = fixture_withKernel(
-        GpuHandle(0),
+        DeviceHandle::Gpu(0),
         Some(ComputeCapability::new(7, 5)),
         Box::new(|_| panic!("compiler exploded")),
         Box::new(|_, _| panic!("loader exploded")),
     );
     f.reg.register_source(sourceKernel("scale")).unwrap();
     match f.reg.get(&keyKernel("scale")).unwrap_err() {
-        CompileError { log } => assert!(log.contains("compiler exploded")),
+        KernelError::CompileError { log } => assert!(log.contains("compiler exploded")),
         e => panic!("unexpected {e:?}"),
     }
     assert!(f.reg.get(& keyKernel("scale")).is_err());
     let g = fixture_withKernel(
-        GpuHandle(0),
+        DeviceHandle::Gpu(0),
         Some(ComputeCapability::new(7, 5)),
         Box::new(ok_image),
         Box::new(|_, _| panic!("loader exploded")),
     );
     g.reg.register_source(sourceKernel("scale")).unwrap();
     match g.reg.get(&keyKernel("scale")).unwrap_err() {
-        ModuleLoadError(t) => assert!(t.contains("loader exploded")),
+        KernelError::ModuleLoadError(t) => assert!(t.contains("loader exploded")),
         e => panic!("unexpected {e:?}"),
     }
 }

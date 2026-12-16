@@ -41,7 +41,7 @@ fn nodes_are_chained_through_upstream_outputs() {
     assert!(!built.step.node.ends_chain);
     let mut previous = Arc::clone(&built.step.node.output);
     for (planned, step) in built.step.rest.iter().zip(&steps[1..]) {
-        let Upstream(handle) = &planned.node.input else {
+        let ChainInput::Upstream(handle) = &planned.node.input else {
             panic!("follow-up steps must read their predecessor");
         };
         assert!(Arc::ptr_eq(&handle.cell, &previous));

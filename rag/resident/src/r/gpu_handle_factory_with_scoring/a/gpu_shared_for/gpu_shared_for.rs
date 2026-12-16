@@ -25,7 +25,7 @@ pub(crate) fn gpu_shared_for(ordinal: u32, work_dir: &Path) -> Result<GpuShared,
         .map_err(|e| format!("gpu:{ordinal}: module loader: {e}"))?;
     Ok(GpuShared {
         kernels: Arc::new(KernelRegister::new(
-            GpuHandle(ordinal),
+            DeviceHandle::Gpu(ordinal),
             Arc::new(compiler),
             Arc::new(loader),
             library_kernel_source(),

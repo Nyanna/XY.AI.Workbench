@@ -9,7 +9,6 @@ use crate::c::weight_file::WeightFile;
 use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena::tests::region_weight::regionWeight;
 use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena::tests::sample_weight::sampleWeight;
 use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena::tests::weights_arena::weights_arena;
-use std::fs::remove_file;
 use std::result::Result::Err;
 
 #[test]
@@ -19,7 +18,7 @@ fn copy_errors_and_empty_selection() {
     let r = regionWeight(1024);
     let all = |_: &str| true;
     let bad = Arena {
-        kind: Staging,
+        kind: ArenaKind::Staging,
         capacity: 1024,
     };
     assert!(
@@ -41,5 +40,5 @@ fn copy_errors_and_empty_selection() {
     let lw = w.copy_to_arena(&weights_arena(1024), &r, 7, &none).unwrap();
     assert!(lw.tensors.is_empty());
     assert_eq!(lw.end_offset, 7);
-    remove_file(&p).ok();
+    std::fs::remove_file(&p).ok();
 }

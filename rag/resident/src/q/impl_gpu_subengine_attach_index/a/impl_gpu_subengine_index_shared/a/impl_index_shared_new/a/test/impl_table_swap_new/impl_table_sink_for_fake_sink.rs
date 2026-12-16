@@ -8,14 +8,14 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 impl TableSink for FakeSink {
     fn write_visible(&self, region: &RegionHandle, bytes: &[u8]) -> Result<(), String> {
-        if self.panic_next.swap(false, SeqCst) {
+        if self.panic_next.swap(false, Ordering::SeqCst) {
             panic!("sink panic");
         }
-        if self.fail.load(SeqCst) {
+        if self.fail.load(Ordering::SeqCst) {
             return Err("boom".to_string());
         }
         self.journal.push("write".to_string());

@@ -27,13 +27,13 @@ impl ResidencyController {
         spec: IndexSpec,
     ) -> Result<(), ResidencyErrorResidency> {
         let needed = slot_size(spec.class, spec.dim, spec.dtype)
-            .map_err(|_| InvalidSpec)?;
+            .map_err(|_| ResidencyErrorResidency::InvalidSpec)?;
         if spec.dim == 0 || spec.segment_bytes < u64::from(needed) {
-            return Err(InvalidSpec);
+            return Err(ResidencyErrorResidency::InvalidSpec);
         }
         let mut registry = self.registry.write().unwrap_or_else(PoisonError::into_inner);
         if registry.contains_key(&id) {
-            return Err(AlreadyRegistered(id));
+            return Err(ResidencyErrorResidency::AlreadyRegistered(id));
         }
         registry
             .insert(

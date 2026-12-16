@@ -53,7 +53,7 @@ impl<const DIM: usize> Measure for GpuMeasurer<DIM> {
         let _turn = self.gate.enter();
         let max_queries = self.workload.config().max_queries;
         let (n, dtype) = preflight(combo, max_queries, gpu_dtype)
-            .map_err(Config)?;
+            .map_err(MeasureError::Config)?;
         if let Warm::Interrupted = self.warm_up(dtype, n, true)? {
             return Ok(TimeProbe::Interrupted);
         }
@@ -80,6 +80,6 @@ impl<const DIM: usize> Measure for GpuMeasurer<DIM> {
             }
             done += group;
         }
-        Ok(Time(sample_ns(total, plan.reps, n)))
+        Ok(TimeProbe::Time(sample_ns(total, plan.reps, n)))
     }
 }

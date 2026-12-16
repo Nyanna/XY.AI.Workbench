@@ -3,13 +3,13 @@ use crate::d::segment_arena_error::SegmentArenaError;
 
 pub(crate) fn map_allocator_error(e: AllocatorError, requested: u64) -> SegmentArenaError {
     match e {
-        OutOfMemory { free, .. } => {
-            Exhausted {
+        AllocatorError::OutOfMemory { free, .. } => {
+            SegmentArenaError::Exhausted {
                 requested,
                 available: free,
             }
         }
         AllocatorError::StaleRegion => SegmentArenaError::StaleRegion,
-        other => Allocator(other),
+        other => SegmentArenaError::Allocator(other),
     }
 }

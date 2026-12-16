@@ -8,7 +8,7 @@ use std::result::Result;
 impl SlotStates {
     pub(crate) fn check(&self, slot: SlotKernel) -> Result<usize, SlotError> {
         if slot.0 >= self.slot_count {
-            return Err(SlotOutOfRange {
+            return Err(SlotError::SlotOutOfRange {
                 slot: slot.0,
                 count: self.slot_count,
             });

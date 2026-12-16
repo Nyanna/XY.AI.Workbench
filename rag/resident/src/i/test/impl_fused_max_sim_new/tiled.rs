@@ -11,7 +11,7 @@ use std::sync::Arc;
 pub(crate) fn tiled(ops: &Arc<CpuOps>, tile: usize) -> TiledMaxSim {
     let ops = Arc::clone(ops);
     TiledMaxSim::new(
-        CpuHandle,
+        DeviceHandle::Cpu,
         DTypeD::F32,
         tile,
         &move |_| {

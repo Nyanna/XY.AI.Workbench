@@ -30,7 +30,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::test_closer::test_closer;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::test_lane::test_lane;
 use std::clone::Clone;
-use std::fs::remove_dir_all;
+use std::fs;
 use std::mem::drop;
 use std::option::Option::None;
 use std::result::Result::Ok;
@@ -47,8 +47,8 @@ fn top_k_keeps_the_best_hits_in_rank_order() {
         (EntryId(1), 0.9),
         (EntryId(5), 0.5),
     ];
-    let input = Data(Ram(HitList(hits)));
-    let (top, top_task) = single_step(&search_task(3), TaskId(1), TopK, input);
+    let input = ChainInput::Data(StepOutput::Ram(RamData::HitList(hits)));
+    let (top, top_task) = single_step(&search_task(3), TaskId(1), OperationKind::TopK, input);
     let runner = ScoreRunner { store: Arc::clone(&store), closer: test_closer() };
     runner.run(&mut test_lane(), &mut exec_batch(vec![top], None));
     assert_eq!(
@@ -57,5 +57,5 @@ fn top_k_keeps_the_best_hits_in_rank_order() {
     );
     assert_eq!(runner.closer.counters.snapshot().ops, vec![(DeviceClass::Cpu, OpClass::TopK, 1)]);
     drop(store);
-    let _ = remove_dir_all(&dir);
+    let _ = fs::remove_dir_all(&dir);
 }

@@ -12,8 +12,8 @@ impl<H> Drop for LoadTicket<H> {
             return;
         }
         let mut inner = self.resource.inner.lock();
-        if inner.state == Loading && inner.epoch == self.epoch {
-            inner.state = Uninitialized;
+        if inner.state == ResourceState::Loading && inner.epoch == self.epoch {
+            inner.state = ResourceState::Uninitialized;
             debug!(
                 "resource {}: ticket of task {} dropped without run", self.resource.key,
                 self.task_id

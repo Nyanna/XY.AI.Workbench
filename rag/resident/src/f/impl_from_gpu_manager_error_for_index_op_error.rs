@@ -7,15 +7,15 @@ use std::string::ToString;
 impl From<GpuManagerError> for IndexOpError {
     fn from(e: GpuManagerError) -> Self {
         match e {
-            Arena(
-                Exhausted { requested, available },
+            GpuManagerError::Arena(
+                SegmentArenaError::Exhausted { requested, available },
             ) => {
-                ArenaExhausted {
+                IndexOpError::ArenaExhausted {
                     requested,
                     available,
                 }
             }
-            other => Transfer(other.to_string()),
+            other => IndexOpError::Transfer(other.to_string()),
         }
     }
 }

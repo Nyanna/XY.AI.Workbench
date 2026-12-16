@@ -24,7 +24,7 @@ impl HitProducer {
                 );
                 Err(PushError {
                     item,
-                    error: Full,
+                    error: QueueError::Full,
                 })
             }
         }

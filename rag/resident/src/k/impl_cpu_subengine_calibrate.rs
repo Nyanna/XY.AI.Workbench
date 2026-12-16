@@ -34,6 +34,6 @@ impl CpuSubengine {
                 };
                 run_calibration(target, &capabilities, &model, backend.as_ref(), &config)
             })
-            .map_err(Pool)
+            .map_err(CpuError::Pool)
     }
 }

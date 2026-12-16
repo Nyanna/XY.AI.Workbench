@@ -20,7 +20,7 @@ use std::sync::atomic::Ordering;
 #[test]
 fn small_param_block_is_rejected() {
     let f = fixtureGpu::<8>();
-    let mut cfg = LaneConfig::preset(Query, GpuHandle(0));
+    let mut cfg = LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0));
     cfg.param_block_size = 64;
     let mut lane = Lane::new(cfg, Some(Box::new(MockStreamGpu)));
     invalidGpu(f.kernels.dense_dot(&mut lane, DTypeD::F32, &params(0, 1), 0));

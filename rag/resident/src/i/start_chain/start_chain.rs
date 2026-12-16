@@ -38,17 +38,17 @@ where
     E: Send + Sync + 'static,
 {
     let (input0, texts) = match &kind {
-        Embedding(embedding) => {
+        ChainKind::Embedding(embedding) => {
             let texts = embedding.input.texts().to_vec();
             let count = texts.len();
-            (Data(Ram(TextList(texts))), count)
+            (ChainInput::Data(StepOutput::Ram(RamData::TextList(texts))), count)
         }
-        Similarity { queries, .. } => {
+        ChainKind::Similarity { queries, .. } => {
             let flat: Vec<f32> = queries.iter().flatten().copied().collect();
-            (Data(Ram(Floats(flat))), 0)
+            (ChainInput::Data(StepOutput::Ram(RamData::Floats(flat))), 0)
         }
-        Inference { query, passage } => {
-            (TextPair(query.clone(), passage.clone()), 0)
+        ChainKind::Inference { query, passage } => {
+            (ChainInput::TextPair(query.clone(), passage.clone()), 0)
         }
     };
     let slot: SlotChain = Arc::new(Mutex::new(None));

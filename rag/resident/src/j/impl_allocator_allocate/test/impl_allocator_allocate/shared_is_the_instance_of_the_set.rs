@@ -19,16 +19,16 @@ fn shared_is_the_instance_of_the_set() {
             &[
                 (
                     Arena {
-                        kind: Weights,
+                        kind: ArenaKind::Weights,
                         capacity: CAP,
                     },
-                    GpuKind,
+                    DeviceKind::Gpu,
                 ),
             ],
         )
         .unwrap();
     assert!(set.shared(ArenaKind::Staging).is_none());
-    let shared = set.shared(Weights).unwrap();
+    let shared = set.shared(ArenaKind::Weights).unwrap();
     assert!(std::ptr::eq(shared.as_ref(), set.allocator(ArenaKind::Weights).unwrap()));
     let before = shared.available();
     let r = shared.allocate(100).unwrap();

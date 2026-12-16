@@ -54,7 +54,7 @@ fn unknown_model_without_default_or_expander() {
         PlanError::UnknownModel { model : "ghost".to_string() }
     );
     let planner = builder(&trioPlanner(&log), &values)
-        .without_expander(E5_SMALL_MODEL_ID, Similarity)
+        .without_expander(E5_SMALL_MODEL_ID, TaskKindTag::Similarity)
         .build();
     planner.start().unwrap();
     let error = plan_err(planner.expand(&new_taskPlanner(vector_spec())));

@@ -7,7 +7,7 @@ use crate::a::operation_kind::OperationKind;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::PoisonError;
-use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 impl DeviceCounters {
@@ -18,7 +18,7 @@ impl DeviceCounters {
             .iter()
             .flat_map(|(device, counts)| {
                 OPERATION_KINDS.into_iter().zip(counts).filter_map(move |(kind, count)| {
-                    let n = count.load(Relaxed);
+                    let n = count.load(Ordering::Relaxed);
                     (n > 0).then(|| (*device, op_class_for(kind), n))
                 })
             })

@@ -14,9 +14,9 @@ use std::result::Result::Err;
 fn foreign_region_is_stale() {
     let b = backendCpu();
     let other = backendCpu();
-    let r = other.allocate(Weights, G, 1).unwrap();
+    let r = other.allocate(ArenaKind::Weights, G, 1).unwrap();
     assert_eq!(b.free(& r), Err(BackendErrorMemory::StaleRegion));
-    let staging = RegionHandle::new(Staging, 0, G, Generation(0)).unwrap();
+    let staging = RegionHandle::new(ArenaKind::Staging, 0, G, Generation(0)).unwrap();
     assert_eq!(b.free(& staging), Err(BackendErrorMemory::StaleRegion));
     assert_eq!(b.access(& staging).unwrap_err(), BackendErrorMemory::StaleRegion);
 }

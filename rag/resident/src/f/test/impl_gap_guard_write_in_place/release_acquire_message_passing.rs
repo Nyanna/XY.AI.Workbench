@@ -7,20 +7,18 @@ use std::clone::Clone;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering::Relaxed;
-use std::sync::atomic::Ordering::Release;
 use std::sync::atomic::Ordering;
-use std::thread::spawn;
+use std::thread;
 
 #[test]
 fn release_acquire_message_passing() {
     let (mut db, c, _a) = setupDoorbell();
     let data = Arc::new(AtomicU64::new(0));
     let d = Arc::clone(&data);
-    let t = spawn(move || {
+    let t = thread::spawn(move || {
         for i in 1..=2000u64 {
-            d.store(i, Relaxed);
-            c.test_store(i, Release);
+            d.store(i, Ordering::Relaxed);
+            c.test_store(i, Ordering::Release);
         }
     });
     let mut seen = 0;

@@ -6,20 +6,20 @@ use crate::a::resource_kind::ResourceKind;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::a::impl_load_meter_new::impl_load_meter_new::tests::secs::secs;
 use std::clone::Clone;
 use std::sync::Arc;
-use std::thread::spawn;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
 fn concurrent_records_all_count() {
     let m = Arc::new(
-        LoadMeter::with_alpha(Index, CpuHandle, 0, 0.5),
+        LoadMeter::with_alpha(ResourceKind::Index, DeviceHandle::Cpu, 0, 0.5),
     );
     let mut handles = Vec::new();
     for i in 0..8usize {
         let m = Arc::clone(&m);
         handles
             .push(
-                spawn(move || {
+                thread::spawn(move || {
                     for _ in 0..1000 {
                         m.record(100, secs(1));
                         m.set_capacity(i);

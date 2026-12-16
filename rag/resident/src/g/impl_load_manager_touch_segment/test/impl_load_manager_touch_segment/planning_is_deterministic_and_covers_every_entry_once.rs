@@ -13,15 +13,15 @@ use std::iter::Iterator;
 fn planning_is_deterministic_and_covers_every_entry_once() {
     let p = LoadPolicy::default();
     let s = EntrySet::from_ranges([0..13u64, 40..42, 77..78]);
-    let a = plan_loads(&s, Regular, &geo(), &p);
-    let b = plan_loads(&s, Regular, &geo(), &p);
+    let a = plan_loads(&s, Access::Regular, &geo(), &p);
+    let b = plan_loads(&s, Access::Regular, &geo(), &p);
     assert_eq!(a, b);
     let g = geo();
     for e in s.iter() {
         let in_segment = a
             .iter()
             .any(|plan| match plan {
-                Segments { segments, .. } => {
+                LoadPlan::Segments { segments, .. } => {
                     segments.contains(&g.segment_of(e))
                 }
                 _ => false,
@@ -29,7 +29,7 @@ fn planning_is_deterministic_and_covers_every_entry_once() {
         let in_gather = a
             .iter()
             .any(|plan| match plan {
-                Gather { entries, .. } => entries.contains(&e),
+                LoadPlan::Gather { entries, .. } => entries.contains(&e),
                 _ => false,
             });
         assert!(in_segment ^ in_gather, "entry {e} must be in exactly one plan");

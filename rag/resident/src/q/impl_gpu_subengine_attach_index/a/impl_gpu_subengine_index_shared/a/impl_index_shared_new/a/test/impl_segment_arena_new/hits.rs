@@ -4,5 +4,5 @@ use std::result::Result;
 use std::string::String;
 
 pub(crate) fn hits(n: u64) -> Result<LaunchOutcome, String> {
-    Ok(Hits { hits: n })
+    Ok(LaunchOutcome::Hits { hits: n })
 }

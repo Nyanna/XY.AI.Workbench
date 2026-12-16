@@ -26,7 +26,7 @@ fn judge_maps_every_validity() {
     let cfg = DeviationConfig::new(1e-3).unwrap();
     let reference = workload.reference_scores(2).unwrap();
     match judgeMeasurement(&workload, &cache, &cfg, 2, Ok(&reference)).unwrap() {
-        Measured { deviation, validity } => {
+        DeviationOutcome::Measured { deviation, validity } => {
             assert_eq!(deviation, 0.0);
             assert_eq!(validity.kind, ValidityKind::Valid);
         }
@@ -41,7 +41,7 @@ fn judge_maps_every_validity() {
         )
         .unwrap()
     {
-        Incompatible { validity } => {
+        DeviationOutcome::Incompatible { validity } => {
             assert!(! validity.text.is_empty());
             validity.kind
         }

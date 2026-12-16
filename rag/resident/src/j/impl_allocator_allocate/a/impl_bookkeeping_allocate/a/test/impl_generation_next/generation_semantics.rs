@@ -11,7 +11,7 @@ fn generation_semantics() {
     assert_eq!(Generation::default(), Generation::INITIAL);
     assert_eq!(Generation(1).next(), Some(Generation(2)));
     assert_eq!(Generation(u64::MAX).next(), None);
-    let h = RegionHandle::new(Weights, 1, 2, Generation(5)).unwrap();
+    let h = RegionHandle::new(ArenaKind::Weights, 1, 2, Generation(5)).unwrap();
     assert!(h.is_current(Generation(5)));
     assert!(!h.is_current(Generation(4)));
     assert!(!h.is_current(Generation(6)));

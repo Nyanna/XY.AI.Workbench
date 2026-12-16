@@ -25,10 +25,10 @@ impl IndexShared {
         root: Arc<dyn RootSlot>,
     ) -> Result<IndexShared, GpuError> {
         let allocator = allocators
-            .shared(IndexSegments)
-            .ok_or(Memory(AllocationFailed))?;
+            .shared(ArenaKind::IndexSegments)
+            .ok_or(GpuError::Memory(AllocatorError::AllocationFailed))?;
         let arena = SegmentArena::new(Arc::clone(&allocator), SegmentArenaConfig::default())
-            .map_err(|e| IndexMemory(Arena(e)))?;
+            .map_err(|e| GpuError::IndexMemory(GpuManagerError::Arena(e)))?;
         let swap = Arc::new(TableSwap::new(allocator, sink, root));
         Ok(IndexShared {
             arena,

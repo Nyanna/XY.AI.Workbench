@@ -14,7 +14,6 @@ use std::clone::Clone;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
@@ -31,7 +30,7 @@ fn nested_gap_begin_is_noop_and_gap_end_reopens() {
         &l,
         Box::new(move |ctx| {
             assert_eq!(lp, ctx.lane as *const Lane as usize);
-            i2.store(s2.gap_begin(ctx.lane, ctx.kind, LONG), SeqCst);
+            i2.store(s2.gap_begin(ctx.lane, ctx.kind, LONG), Ordering::SeqCst);
             Ok(())
         }),
     )

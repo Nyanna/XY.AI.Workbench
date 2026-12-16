@@ -15,7 +15,7 @@ fn reap_drops_entry_for_invalid_region_without_counting() {
     let r = a.allocate(50).unwrap();
     let (ev, ctl) = Event::mock();
     a.free_deferred(&r, ev).unwrap();
-    bk.free(Weights, &r).unwrap();
+    bk.free(ArenaKind::Weights, &r).unwrap();
     ctl.complete();
     assert_eq!(a.reap(), 0);
     assert_eq!(a.pending_count(), 0);

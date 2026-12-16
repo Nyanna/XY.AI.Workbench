@@ -31,11 +31,11 @@ fn activation_reserves_the_arenas_and_creates_five_lanes_with_streams() {
         Priority::Normal, Priority::High]
     );
     for kind in [
-        Query,
-        Insert,
-        Update,
-        CopyH2D,
-        CopyD2H,
+        LaneKind::Query,
+        LaneKind::Insert,
+        LaneKind::Update,
+        LaneKind::CopyH2D,
+        LaneKind::CopyD2H,
     ] {
         let has_stream = sub
             .core()

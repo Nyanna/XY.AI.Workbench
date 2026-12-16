@@ -30,6 +30,6 @@ impl BatchExecutor for Arc<ScriptKernel> {
         for r in ranges.iter_mut() {
             let _ = r.advance(self.write);
         }
-        self.outcomes.lock().unwrap().pop_front().unwrap_or(Ok(Hits { hits: 0 }))
+        self.outcomes.lock().unwrap().pop_front().unwrap_or(Ok(LaunchOutcome::Hits { hits: 0 }))
     }
 }

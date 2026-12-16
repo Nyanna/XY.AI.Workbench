@@ -7,7 +7,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::rows::rows;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::write_file_parquet::write_fileParquet;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::write_temp_parquet::write_tempParquet;
-use std::fs::remove_file;
 use std::ops::Index;
 use std::ops::IndexMut;
 use std::string::ToString;
@@ -22,12 +21,12 @@ fn lazy_index_file_rejects_duplicate_ids_and_legacy_files() {
         .unwrap_err()
         .to_string();
     assert!(text.contains("duplicate id"), "{text}");
-    let _ = remove_file(path);
+    let _ = std::fs::remove_file(path);
     let path = write_tempParquet("garbage", b"not a parquet file at all");
     let text = openParquet(&path, decoder(), false, false)
         .ensure_open()
         .unwrap_err()
         .to_string();
     assert!(text.contains("unreadable file:"), "{text}");
-    let _ = remove_file(path);
+    let _ = std::fs::remove_file(path);
 }

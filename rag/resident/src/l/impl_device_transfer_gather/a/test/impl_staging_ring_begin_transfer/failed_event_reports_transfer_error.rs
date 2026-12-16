@@ -17,7 +17,7 @@ fn failed_event_reports_transfer_error() {
     r.begin_transfer(s, e).unwrap();
     c.fail("boom");
     match r.acquire() {
-        Err(Transfer(t)) => assert_eq!(t.direction, TransferDirection::H2D),
+        Err(StagingError::Transfer(t)) => assert_eq!(t.direction, TransferDirection::H2D),
         other => panic!("unexpected {:?}", other),
     }
     assert_eq!(r.slot_state(s), Some(SlotState::InFlight));

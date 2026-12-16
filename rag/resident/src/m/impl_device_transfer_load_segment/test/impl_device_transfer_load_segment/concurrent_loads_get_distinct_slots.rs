@@ -24,7 +24,7 @@ async fn concurrent_loads_get_distinct_slots() {
     let Some(f) = fixtureDevice(source.clone(), 3, 64) else { return };
     let a = f.transfer.load_segment(idsDevice(0..8));
     let b = f.transfer.load_segment(idsDevice(8..16));
-    let (a, b) = join!(a, b);
+    let (a, b) = tokio::join!(a, b);
     assert_eq!(a.unwrap().entries_done, 8);
     assert_eq!(b.unwrap().entries_done, 8);
     let segments = f.sink.segments.lock().unwrap().clone();

@@ -12,7 +12,7 @@ use std::option::Option::Some;
 #[test]
 fn select_does_not_consume_notifications() {
     let control = ExpansionControl::new();
-    let s = Scorer;
+    let s = ResourceKind::Scorer;
     control.report_iteration(s, &idleBackpressure(vec![notice(s, "a")]));
     let candidates = [candBackpressure(0, None), candBackpressure(1, Some(s))];
     for _ in 0..3 {

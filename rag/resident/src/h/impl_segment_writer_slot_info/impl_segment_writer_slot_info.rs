@@ -9,7 +9,7 @@ use crate::d::write_error::WriteError;
 use std::ops::Index;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::Ordering;
 
 impl SegmentWriter {
     pub(crate) fn slot_info(&self, slot: SlotKernel) -> Result<SlotInfo, WriteError> {
@@ -18,7 +18,7 @@ impl SegmentWriter {
         Ok(SlotInfo {
             valid: meta.valid,
             tokens: meta.tokens,
-            write_no: self.write_nos[idx].load(Relaxed),
+            write_no: self.write_nos[idx].load(Ordering::Relaxed),
             centroid: self.centroid_at(idx),
         })
     }

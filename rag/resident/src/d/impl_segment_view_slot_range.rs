@@ -11,7 +11,7 @@ impl SegmentView {
     /// Byte range of a slot relative to the region start.
     pub(crate) fn slot_range(&self, slot: SlotKernel) -> Result<Range<u64>, SlotError> {
         if slot.0 >= self.slot_count {
-            return Err(SlotOutOfRange {
+            return Err(SlotError::SlotOutOfRange {
                 slot: slot.0,
                 count: self.slot_count,
             });

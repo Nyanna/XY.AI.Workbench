@@ -22,13 +22,13 @@ fn fused_unavailable_precisions() {
     let io: Arc<dyn FusedIo> = MockIo::new(vec![]);
     let iface = Arc::new(
         BatchInterface::new(Exec {
-            outcome: Ok(Hits { hits: 0 }),
+            outcome: Ok(LaunchOutcome::Hits { hits: 0 }),
             specs: Arc::new(Mutex::new(Vec::new())),
         }),
     );
     for (device, dtype) in [
-        (CpuHandle, DTypeD::F16),
-        (GpuHandle(0), DTypeD::BF16),
+        (DeviceHandle::Cpu, DTypeD::F16),
+        (DeviceHandle::Gpu(0), DTypeD::BF16),
     ] {
         let r = FusedMaxSim::new(
             device,

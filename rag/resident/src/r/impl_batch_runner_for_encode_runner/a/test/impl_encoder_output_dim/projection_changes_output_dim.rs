@@ -1,5 +1,4 @@
 use crate::d::built_encoder::BuiltEncoder;
-use crate::a::device_kind::DeviceKind;
 use crate::c::encoder::Encoder;
 use crate::a::encoder_build_error::EncoderBuildError;
 use crate::r::impl_batch_runner_for_encode_runner::a::impl_encoder_output_dim::tests::fixture_encoder::FixtureEncoder;
@@ -9,11 +8,12 @@ use crate::r::impl_batch_runner_for_encode_runner::a::impl_encoder_output_dim::t
 use crate::a::projection::Projection;
 use crate::g::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::build_encoder::build_encoder;
 use crate::r::impl_batch_runner_for_encode_runner::a::impl_encoder_output_dim::tests::with_projection::with_projection;
+use crate::a::device_kind::DeviceKind as DeviceClass;
 
 #[test]
 fn projection_changes_output_dim() {
     let fx = with_projection();
-    let built = build_encoder(&fx.desc, CpuKind).unwrap();
+    let built = build_encoder(&fx.desc, DeviceClass::Cpu).unwrap();
     let p = built.projection().expect("projection");
     assert_eq!(p.input_dim(), HIDDENEncoderBuild);
     assert_eq!(p.output_dim(), PROJ_OUT);

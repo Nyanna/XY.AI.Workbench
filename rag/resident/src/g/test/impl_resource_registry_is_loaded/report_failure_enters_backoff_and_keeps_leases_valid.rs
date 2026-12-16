@@ -15,11 +15,11 @@ use std::time::Instant;
 
 #[test]
 fn report_failure_enters_backoff_and_keeps_leases_valid() {
-    let registry = registry_with("m", Ram, CountingLoader::ok());
+    let registry = registry_with("m", MemoryClass::Ram, CountingLoader::ok());
     let t0 = Instant::now();
     load(&registry, "m", t0);
     let lease = match registry.request_init("m", 1, t0) {
-        Ready(lease) => lease,
+        InitRequest::Ready(lease) => lease,
         _ => panic!("expected Ready"),
     };
     registry.report_failure("m", 1, "launch failed", t0).unwrap();
@@ -27,7 +27,7 @@ fn report_failure_enters_backoff_and_keeps_leases_valid() {
     assert_eq!(** lease.handle(), 0);
     assert!(registry.is_available("m"));
     match registry.request_init("m", 2, t0) {
-        Backoff { until } => assert_eq!(until, t0 + BACKOFF),
+        InitRequest::Backoff { until } => assert_eq!(until, t0 + BACKOFF),
         _ => panic!("expected Backoff"),
     }
 }

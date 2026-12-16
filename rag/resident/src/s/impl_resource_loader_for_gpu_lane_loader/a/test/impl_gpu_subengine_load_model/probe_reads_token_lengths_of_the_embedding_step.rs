@@ -30,7 +30,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::clone::Clone;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
-use std::mem::take;
 use std::ops::Fn;
 use std::option::Option::None;
 use std::vec::Vec;
@@ -43,8 +42,8 @@ fn probe_reads_token_lengths_of_the_embedding_step() {
     let values = ResidentValues { late: LateSink::new(), plans: WritePlanRegistry::new() };
     let (mut built, _) = values.build(&task, data.clone(), &data.spec(), &steps);
     let tokens = vec![vec![0, 11, 12, 2], vec![0, 13, 2]];
-    built.step.node.output.set(Ram(TokenSequences(tokens))).unwrap();
-    let mut rest = take(&mut built.step.rest).into_iter();
+    built.step.node.output.set(StepOutput::Ram(RamData::TokenSequences(tokens))).unwrap();
+    let mut rest = std::mem::take(&mut built.step.rest).into_iter();
     let embedding = rest.next().unwrap().node;
     let payload = StepPayload::new(embedding, TaskContext::new(TaskId(9), 0, 1), rest.collect());
     let info = resident_batch_probe()(&payload).unwrap();

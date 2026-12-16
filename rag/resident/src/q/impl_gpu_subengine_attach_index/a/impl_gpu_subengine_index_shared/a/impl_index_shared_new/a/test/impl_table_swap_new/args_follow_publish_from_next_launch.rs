@@ -21,15 +21,15 @@ fn args_follow_publish_from_next_launch() {
     let lane = RecordingLane::default();
     let key = key_of("op");
     let item = vec![];
-    let before = s.launcher.launch(Direct, &key, &lane, &item).unwrap();
+    let before = s.launcher.launch(LaunchMode::Direct, &key, &lane, &item).unwrap();
     assert_eq!(before.args.root, ROOT_SENTINEL);
     let epoch = publish(&s.swap);
-    let after = s.launcher.launch(Direct, &key, &lane, &item).unwrap();
+    let after = s.launcher.launch(LaunchMode::Direct, &key, &lane, &item).unwrap();
     assert_eq!(after.args.epoch, epoch);
     assert_eq!(after.args.root, s.swap.root_value());
     assert_ne!(after.args.root, ROOT_SENTINEL);
     let epoch2 = publish(&s.swap);
-    let latest = s.launcher.launch(Direct, &key, &lane, &item).unwrap();
+    let latest = s.launcher.launch(LaunchMode::Direct, &key, &lane, &item).unwrap();
     assert_eq!(latest.args.epoch, epoch2);
     assert_eq!(latest.args.root, s.swap.root_value());
     let calls = lock(&lane.calls);

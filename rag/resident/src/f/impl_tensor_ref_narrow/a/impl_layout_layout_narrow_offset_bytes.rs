@@ -9,11 +9,11 @@ impl LayoutLayout {
     pub(crate) fn narrow_offset_bytes(&self, dim: usize, start: usize) -> Result<usize, LayoutError> {
         let rank = self.rank();
         if dim >= rank {
-            return Err(DimOutOfRange { dim, rank });
+            return Err(LayoutError::DimOutOfRange { dim, rank });
         }
         let size = self.shape[dim];
         if start > size {
-            return Err(NarrowOutOfRange {
+            return Err(LayoutError::NarrowOutOfRange {
                 dim,
                 start,
                 len: 0,

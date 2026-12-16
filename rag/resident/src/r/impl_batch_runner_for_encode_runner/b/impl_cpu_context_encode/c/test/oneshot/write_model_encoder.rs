@@ -8,7 +8,6 @@ use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::oneshot::tests::safetensors_bytes::safetensors_bytes;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::oneshot::tests::tensor_shapes_encoder::tensor_shapesEncoder;
 use serde_json::json;
-use std::fs::write;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::path::Path;
@@ -34,6 +33,6 @@ pub(crate) fn write_modelEncoder(dir: &Path) {
         VOCABEncoder, "max_position_embeddings" : MAX_POSEncoder, "hidden_act" : "gelu",
         "layer_norm_eps" : 1e-12, "type_vocab_size" : 2 }
     );
-    write(dir.join("config.json"), config.to_string()).unwrap();
-    write(dir.join("model.safetensors"), safetensors_bytes(&weights)).unwrap();
+    std::fs::write(dir.join("config.json"), config.to_string()).unwrap();
+    std::fs::write(dir.join("model.safetensors"), safetensors_bytes(&weights)).unwrap();
 }

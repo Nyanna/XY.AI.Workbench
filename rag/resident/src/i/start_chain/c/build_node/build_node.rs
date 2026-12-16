@@ -56,7 +56,7 @@ where
 {
     Arc::new(move |output: &StepOutput, task: &Task<D, StepOutput, E>| {
         if index + 1 < plan.steps.len() {
-            let input = Data(output.clone());
+            let input = ChainInput::Data(output.clone());
             build_node(&plan, index + 1, input, task.clone()).into_iter().collect()
         } else {
             lock_slot(&plan.slot).get_or_insert_with(|| output.clone());

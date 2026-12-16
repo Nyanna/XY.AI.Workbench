@@ -24,20 +24,20 @@ impl Bookkeeping {
         let capacity = match self.arenas.get(arena) {
             Some(a) => a.capacity,
             None => {
-                return Err(ArenaNotCreated {
+                return Err(AllocError::ArenaNotCreated {
                     arena,
                 });
             }
         };
         if len == 0 {
-            return Err(ZeroLength);
+            return Err(AllocError::ZeroLength);
         }
         let mut guard = self.lock();
         let st = guard.entry(arena).or_default();
         let free = capacity.saturating_sub(st.live_bytes);
         if st.inject > 0 {
             st.inject -= 1;
-            return Err(OutOfSpace {
+            return Err(AllocError::OutOfSpace {
                 arena,
                 requested: len,
                 free,
@@ -46,7 +46,7 @@ impl Bookkeeping {
         let offset = match st.find_first_fit(capacity, len) {
             Some(o) => o,
             None => {
-                return Err(OutOfSpace {
+                return Err(AllocError::OutOfSpace {
                     arena,
                     requested: len,
                     free,
@@ -60,7 +60,7 @@ impl Bookkeeping {
         let handle = match RegionHandle::new(arena, offset, len, generation) {
             Ok(handle) => handle,
             Err(_) => {
-                return Err(OutOfSpace {
+                return Err(AllocError::OutOfSpace {
                     arena,
                     requested: len,
                     free,

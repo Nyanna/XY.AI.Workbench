@@ -27,8 +27,8 @@ fn shut_down_pool_rejects_requests() {
     let req = requestCalibration("new", TestBackend::default());
     assert!(matches!(s.request_calibration(req.clone()), Err(PersistError::Pool(_))));
     assert!(lock(& s.in_flight).is_empty());
-    let Stale { record: stale, recalibration } = s
-        .resolve(&req, ExplicitCalibrate) else {
+    let ResolutionCalibration::Stale { record: stale, recalibration } = s
+        .resolve(&req, MissingPolicy::ExplicitCalibrate) else {
         panic!("expected stale");
     };
     assert!(recalibration.is_none());

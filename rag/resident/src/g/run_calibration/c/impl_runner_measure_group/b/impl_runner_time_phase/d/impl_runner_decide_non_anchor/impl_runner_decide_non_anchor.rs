@@ -23,7 +23,7 @@ impl<'a> Runner<'a> {
                             && self.estimate(&o.samples).map_or(false, |ej| ej < limit)
                     });
                 if dominated {
-                    return Some(Dominated);
+                    return Some(Outcome::Dominated);
                 }
             }
         }

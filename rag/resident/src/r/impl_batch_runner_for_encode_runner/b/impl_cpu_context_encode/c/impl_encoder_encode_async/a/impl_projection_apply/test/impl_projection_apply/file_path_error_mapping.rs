@@ -9,7 +9,6 @@ use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::impl_projection_apply::impl_projection_apply::tests::spec_projection::specProjection;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::impl_projection_apply::impl_projection_apply::tests::temp_file_projection::temp_fileProjection;
 use std::convert::Into;
-use std::fs::remove_file;
 
 #[test]
 fn file_path_error_mapping() {
@@ -34,5 +33,5 @@ fn file_path_error_mapping() {
         matches!(Projection::from_file(& path, & l, 2, 3).unwrap_err(),
         ProjectionError::IncompatibleShape { .. })
     );
-    remove_file(&path).unwrap();
+    std::fs::remove_file(&path).unwrap();
 }

@@ -24,7 +24,7 @@ fn enqueue_all_keeps_order_and_handles_empty() {
         .logged()
         .iter()
         .map(|(d, _)| match d {
-            Num(n) => *n,
+            Data::Num(n) => *n,
             _ => unreachable!(),
         })
         .collect();

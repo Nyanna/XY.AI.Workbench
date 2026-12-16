@@ -29,18 +29,18 @@ fn the_e5_model_loads_onto_the_gpu_and_runs_a_forward_pass() {
     let dim = descriptor.dimension;
     sub.register_model(model.clone(), Arc::new(descriptor)).unwrap();
     match sub.request_model(&model, 1, Instant::now()).unwrap() {
-        Started(ticket) => {
+        InitRequest::Started(ticket) => {
             sub.load_model(&model, ticket, Instant::now()).unwrap()
         }
         _ => panic!("the first request starts the load"),
     }
     let lease = match sub.request_model(&model, 2, Instant::now()).unwrap() {
-        Ready(lease) => lease,
+        InitRequest::Ready(lease) => lease,
         _ => panic!("the loaded model is ready"),
     };
-    assert_eq!(lease.handle.class, DeviceKind::GpuKind);
+    assert_eq!(lease.handle.class, DeviceKind::Gpu);
     let transformer = &lease.handle.encoder.model;
-    assert_eq!(transformer.device(), DeviceHandle::GpuHandle(0));
+    assert_eq!(transformer.device(), DeviceHandle::Gpu(0));
     assert!(transformer.device.is_cuda(), "weights live on a CUDA device");
     let ids = [0u32, 33600, 31, 5, 2];
     let mask = [1u32; 5];

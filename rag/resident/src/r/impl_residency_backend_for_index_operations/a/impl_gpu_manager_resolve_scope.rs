@@ -19,6 +19,6 @@ impl GpuManager {
             index: Some(&*index),
             cell_selector: inner.cell_selector.as_deref(),
         };
-        inner.resolver.resolve(scope, &ctx).map_err(Resolve)
+        inner.resolver.resolve(scope, &ctx).map_err(GpuManagerError::Resolve)
     }
 }

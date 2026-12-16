@@ -10,7 +10,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use std::thread::sleep;
 use std::time::Duration;
 use std::time::Instant;
 
@@ -20,11 +19,11 @@ pub(crate) fn acquire<H: Send + Sync + 'static>(
 ) -> Result<LeaseResource<H>, CpuError> {
     loop {
         match registry.request_init(key, 0, Instant::now()) {
-            Ready(lease) => return Ok(lease),
-            Started(ticket) => {
+            InitRequest::Ready(lease) => return Ok(lease),
+            InitRequest::Started(ticket) => {
                 ticket.run(Instant::now()).map_err(load_errorCpu)?
             }
-            Loading => sleep(LOADING_POLL),
+            InitRequest::Loading => std::thread::sleep(LOADING_POLL),
             InitRequest::Backoff { until } => return Err(CpuError::Backoff { until }),
             InitRequest::Unavailable => {
                 return Err(CpuError::Unavailable(key.to_string()));
@@ -37,7 +36,7 @@ pub(crate) const LOADING_POLL: Duration = Duration::from_millis(1);
 
 pub(crate) fn load_errorCpu(error: LifecycleError) -> CpuError {
     match error {
-        Failed(message) => Load(message),
-        other => Load(format!("{other:?}")),
+        LifecycleError::Failed(message) => CpuError::Load(message),
+        other => CpuError::Load(format!("{other:?}")),
     }
 }

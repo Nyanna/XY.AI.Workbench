@@ -26,7 +26,7 @@ impl GpuSubengine {
             return Err(e);
         }
         let started = Instant::now();
-        let outcome = ticket.run(now).map_err(Lifecycle);
+        let outcome = ticket.run(now).map_err(GpuError::Lifecycle);
         let took = started.elapsed();
         if took > self.cfg.vram_init_deadline {
             warn!(

@@ -48,7 +48,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::clone::Clone;
 use std::convert::Into;
 use std::default::Default;
-use std::fs::remove_dir_all;
+use std::fs;
 use std::iter::Iterator;
 use std::mem::drop;
 use std::ops::Fn;
@@ -78,7 +78,7 @@ fn similarity_ranks_every_candidate() {
     let mut query = vec![0.0; 384];
     query[0] = 0.6;
     query[1] = 0.8;
-    let search = |scoring| Search {
+    let search = |scoring| ResidentTask::Search {
         query: query.clone(),
         index: IndexId("docs".into()),
         model: e5_model(),
@@ -86,30 +86,30 @@ fn similarity_ranks_every_candidate() {
         scoring,
         precision: Precision::default(),
     };
-    let input = || Data(Ram(Floats(query.clone())));
+    let input = || ChainInput::Data(StepOutput::Ram(RamData::Floats(query.clone())));
     let (dot, dot_task) = single_step(
-        &search(DotProduct),
+        &search(Scoring::DotProduct),
         TaskId(1),
-        Similarity,
+        OperationKind::Similarity,
         input(),
     );
     let (cosine, cosine_task) = single_step(
-        &search(Cosine),
+        &search(Scoring::Cosine),
         TaskId(2),
-        Similarity,
+        OperationKind::Similarity,
         input(),
     );
     let (short, short_task) = single_step(
-        &search(Cosine),
+        &search(Scoring::Cosine),
         TaskId(3),
-        Similarity,
-        Data(Ram(Floats(vec![1.0; 3]))),
+        OperationKind::Similarity,
+        ChainInput::Data(StepOutput::Ram(RamData::Floats(vec![1.0; 3]))),
     );
     let (wrong, wrong_task) = single_step(
-        &search(Cosine),
+        &search(Scoring::Cosine),
         TaskId(4),
-        Similarity,
-        Data(Ram(Floats(query.clone()))),
+        OperationKind::Similarity,
+        ChainInput::Data(StepOutput::Ram(RamData::Floats(query.clone()))),
     );
     let mut wrong = wrong;
     wrong.step.node.operation.config.scorer = Some("Manhattan".into());
@@ -119,7 +119,7 @@ fn similarity_ranks_every_candidate() {
     };
     runner.run(&mut test_lane(), &mut exec_batch(vec![dot, cosine, short, wrong], None));
     for task in [&dot_task, &cosine_task] {
-        let Ok(HitList(hits)) = task_output(task) else {
+        let Ok(RamData::HitList(hits)) = task_output(task) else {
             panic!("similarity must succeed");
         };
         let ranked: Vec<_> = hits.iter().map(|(id, _)| *id).collect();
@@ -132,12 +132,12 @@ fn similarity_ranks_every_candidate() {
     assert!(matches!(task_output(& short_task), Err(ResidentTaskError::Contract(_))));
     assert!(
         matches!(task_output(& wrong_task), Err(ResidentTaskError::Op { kind :
-        OperationKind::Similarity, device : DeviceKind::CpuKind, .. }))
+        OperationKind::Similarity, device : DeviceKind::Cpu, .. }))
     );
     assert_eq!(
         runner.closer.counters.snapshot().ops, vec![(DeviceClass::Cpu,
         OpClass::Similarity, 2)]
     );
     drop(store);
-    let _ = remove_dir_all(&dir);
+    let _ = fs::remove_dir_all(&dir);
 }

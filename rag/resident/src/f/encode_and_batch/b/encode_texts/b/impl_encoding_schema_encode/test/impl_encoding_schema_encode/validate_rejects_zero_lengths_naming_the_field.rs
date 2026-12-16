@@ -8,13 +8,13 @@ fn validate_rejects_zero_lengths_naming_the_field() {
     assert_eq!(EncodingSchema::Prefix.validate(), Ok(()));
     assert_eq!(mv(1, 1).validate(), Ok(()));
     match mv(0, 4).validate().unwrap_err() {
-        InvalidSchema { reason } => {
+        EncodingError::InvalidSchema { reason } => {
             assert!(reason.contains("max_query_len"))
         }
         other => panic!("unexpected {other:?}"),
     }
     match mv(4, 0).validate().unwrap_err() {
-        InvalidSchema { reason } => {
+        EncodingError::InvalidSchema { reason } => {
             assert!(reason.contains("max_document_len"))
         }
         other => panic!("unexpected {other:?}"),

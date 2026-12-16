@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<AdapterError> for BackendErrorMemory {
     fn from(e: AdapterError) -> Self {
-        Adapter(e)
+        BackendErrorMemory::Adapter(e)
     }
 }

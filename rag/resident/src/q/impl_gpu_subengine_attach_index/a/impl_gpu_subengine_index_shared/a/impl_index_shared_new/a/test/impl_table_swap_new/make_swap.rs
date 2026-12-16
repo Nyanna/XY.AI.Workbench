@@ -17,16 +17,16 @@ use std::sync::Arc;
 
 pub(crate) fn make_swap() -> Arc<TableSwap> {
     let mut caps = ArenaCapacities::default();
-    caps.set(IndexSegments, 1 << 16);
+    caps.set(ArenaKind::IndexSegments, 1 << 16);
     let set = Arc::new(ArenaSet::new(caps));
     let budget = Budget {
         free: u64::MAX / 2,
         total: u64::MAX / 2,
         generation_reserve: 0,
     };
-    let arena = set.ensure(IndexSegments, &budget).unwrap();
+    let arena = set.ensure(ArenaKind::IndexSegments, &budget).unwrap();
     let bookkeeping = Arc::new(Bookkeeping::new(set));
-    let alloc = Arc::new(Allocator::new(arena, GpuKind, bookkeeping));
+    let alloc = Arc::new(Allocator::new(arena, DeviceKind::Gpu, bookkeeping));
     Arc::new(
         TableSwap::new(
             alloc,

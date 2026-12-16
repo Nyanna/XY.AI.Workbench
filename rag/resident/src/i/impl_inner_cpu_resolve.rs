@@ -10,7 +10,7 @@ impl InnerCpu {
     /// Returns the handle if it denotes a live region.
     pub(crate) fn resolve(&self, handle: &RegionHandle) -> Result<RegionHandle, BackendErrorMemory> {
         if !self.bookkeeping.is_live(handle) {
-            return Err(StaleRegion);
+            return Err(BackendErrorMemory::StaleRegion);
         }
         Ok(*handle)
     }

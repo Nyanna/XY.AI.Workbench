@@ -11,7 +11,7 @@ use std::option::Option::Some;
 
 #[test]
 fn own_queue_is_scanned_before_shared_queue() {
-    let fx = cpu_fx(Tasks(10));
+    let fx = cpu_fx(BatchLimit::Tasks(10));
     entryLane(&fx.own, 1, Some("a"), &[]);
     entryLane(&fx.shared, 2, Some("a"), &[]);
     entryLane(&fx.own, 3, Some("a"), &[]);

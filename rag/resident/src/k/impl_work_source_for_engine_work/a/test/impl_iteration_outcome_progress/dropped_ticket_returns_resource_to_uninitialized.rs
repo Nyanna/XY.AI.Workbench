@@ -16,7 +16,7 @@ use std::time::Instant;
 fn dropped_ticket_returns_resource_to_uninitialized() {
     let f = buildSubengine(100, false, false, allow_flag());
     let now = Instant::now();
-    f.own.push(metaSubengine(Encoder), 1);
+    f.own.push(metaSubengine(ResourceKind::Encoder), 1);
     assert_eq!(f.engine.run_iteration(now).inits_started, 1);
     f.tickets.lock().clear();
     assert_eq!(f.engine.run_iteration(now).inits_started, 1);

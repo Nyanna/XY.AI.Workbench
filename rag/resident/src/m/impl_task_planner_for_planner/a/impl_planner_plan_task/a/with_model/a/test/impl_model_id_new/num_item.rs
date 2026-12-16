@@ -5,7 +5,7 @@ use std::default::Default;
 
 pub(crate) fn num_item(n: u32) -> FollowUp<Data> {
     FollowUp {
-        data: Num(n),
+        data: Data::Num(n),
         params: TaskParams::default(),
     }
 }

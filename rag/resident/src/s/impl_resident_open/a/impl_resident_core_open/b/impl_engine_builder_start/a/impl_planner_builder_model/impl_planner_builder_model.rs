@@ -16,10 +16,10 @@ impl<D, T, E, V> PlannerBuilder<D, T, E, V> {
     pub(crate) fn model(mut self, d: ModelDescriptor) -> Result<Self, PlannerConfigError> {
         if d.validate().is_err() || !self.registry.supports_architecture(&d.architecture)
         {
-            return Err(InvalidModel(d.model_id));
+            return Err(PlannerConfigError::InvalidModel(d.model_id));
         }
         let id = d.model_id.clone();
-        for tag in [Embedding, Similarity] {
+        for tag in [TaskKindTag::Embedding, TaskKindTag::Similarity] {
             self.expanders.insert((id.clone(), tag), Arc::new(StandardExpander));
         }
         self.models.insert(id, d);

@@ -19,9 +19,9 @@ fn iteration_ends_after_one_batch() {
     let f = buildSubengine(100, false, false, allow_flag());
     let now = Instant::now();
     warm(&f, now);
-    f.own.push(metaSubengine(Encoder), 1);
-    f.own.push(metaSubengine(Scorer), 2);
-    f.shared.push(metaSubengine(Encoder), 3);
+    f.own.push(metaSubengine(ResourceKind::Encoder), 1);
+    f.own.push(metaSubengine(ResourceKind::Scorer), 2);
+    f.shared.push(metaSubengine(ResourceKind::Encoder), 3);
     let out = f.engine.run_iteration(now);
     assert_eq!(out.claimed, 1);
     assert!(out.idle.is_empty());

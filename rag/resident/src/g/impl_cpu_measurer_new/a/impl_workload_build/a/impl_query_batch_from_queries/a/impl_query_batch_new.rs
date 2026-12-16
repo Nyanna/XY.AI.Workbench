@@ -9,7 +9,7 @@ use std::vec::Vec;
 impl QueryBatch {
     pub(crate) fn new(dim: u32) -> Result<QueryBatch, ShapeError> {
         if dim == 0 {
-            return Err(ZeroDim);
+            return Err(ShapeError::ZeroDim);
         }
         Ok(QueryBatch {
             dim,

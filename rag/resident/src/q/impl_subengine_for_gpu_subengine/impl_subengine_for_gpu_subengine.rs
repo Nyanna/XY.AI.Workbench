@@ -40,7 +40,7 @@ impl Subengine for GpuSubengine {
         if !self.offers.contains(&kind) {
             return false;
         }
-        if kind != Encoder {
+        if kind != ResourceKind::Encoder {
             return self.core.is_loaded(kind, model);
         }
         let models = lock(&self.models);
@@ -64,5 +64,5 @@ impl Subengine for GpuSubengine {
 }
 
 fn model_ready(registry: &ResourceRegistry<LoadedEncoder>, key: &str) -> bool {
-    registry.state(key) == Some(Ready)
+    registry.state(key) == Some(ResourceState::Ready)
 }

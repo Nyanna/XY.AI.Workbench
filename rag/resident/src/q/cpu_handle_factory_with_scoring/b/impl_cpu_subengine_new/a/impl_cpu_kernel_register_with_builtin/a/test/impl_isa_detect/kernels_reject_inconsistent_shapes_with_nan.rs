@@ -8,7 +8,7 @@ use std::ops::Index;
 #[test]
 fn kernels_reject_inconsistent_shapes_with_nan() {
     let k = BuiltinKernel {
-        metric: Dot,
+        metric: Metric::Dot,
         isa: Isa::detect(),
     };
     let mut out = vec![0.0; 2];

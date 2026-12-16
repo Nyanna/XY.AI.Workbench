@@ -19,7 +19,7 @@ fn provider_returns_cpu_kernels_and_ignores_the_variant() {
     };
     let kernel = KernelProvider::request(&register, "score_dot", DTypeD::F32, variant)
         .unwrap();
-    let Cpu(k) = kernel else { panic!("expected a cpu kernel") };
+    let Kernel::Cpu(k) = kernel else { panic!("expected a cpu kernel") };
     assert_eq!(run_kernel(k.as_ref(), & [1.0, 2.0], & [3.0, 4.0], 2), vec![11.0]);
     assert!(
         matches!(KernelProvider::request(& register, "score_dot", DTypeD::F16, variant),

@@ -51,7 +51,7 @@ impl CalibrationStore {
             });
         match submitted {
             Ok(future) => Ok(Some(future)),
-            Err(e) => Err(Pool(e.to_string())),
+            Err(e) => Err(PersistError::Pool(e.to_string())),
         }
     }
 }
@@ -71,14 +71,14 @@ pub(crate) fn run_jobCalibration(
         });
     match outcome {
         Ok((record, old)) => {
-            info!(
+            log::info!(
                 "calibration replaced subengine={} model_id={} profiles={} new={:?} old={:?}",
                 fp.subengine, fp.model_id, record.profiles.len(), record.fingerprint, old
             );
             Ok(record)
         }
         Err(e) => {
-            warn!(
+            log::warn!(
                 "recalibration failed subengine={} model_id={}: {e}", fp.subengine, fp
                 .model_id
             );

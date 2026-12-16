@@ -8,7 +8,7 @@ pub(crate) fn check_config(config: &TransferConfig) -> Result<(), DeviceTransfer
     if (1..=MAX_ALIGNDeviceTransfer).contains(&config.align) && config.align.is_power_of_two() {
         Ok(())
     } else {
-        Err(InvalidConfig)
+        Err(DeviceTransferError::InvalidConfig)
     }
 }
 

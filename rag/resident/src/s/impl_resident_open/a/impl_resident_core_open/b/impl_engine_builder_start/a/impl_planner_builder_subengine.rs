@@ -15,7 +15,7 @@ impl<D, T, E, V> PlannerBuilder<D, T, E, V> {
     ) -> Result<Self, PlannerConfigError> {
         let name = s.name();
         if self.engines.iter().any(|(n, _)| *n == name) {
-            return Err(DuplicateSubengine(name));
+            return Err(PlannerConfigError::DuplicateSubengine(name));
         }
         self.engines.push((name, s));
         Ok(self)

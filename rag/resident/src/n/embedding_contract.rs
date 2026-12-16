@@ -30,17 +30,17 @@ pub(crate) fn embedding_contract(
     device: DeviceClass,
 ) -> Result<(), ResidentTaskError> {
     let op = &step.step.node.operation;
-    if op.kind() != Embedding {
+    if op.kind() != OperationKind::Embedding {
         return Err(op_error(device, op.kind(), "joined an Embedding batch"));
     }
     if !matches!(
         step_input(&step.step.node.input),
         Some(StepOutput::Ram(RamData::TokenSequences(_)))
     ) {
-        return Err(Contract("Embedding expects token sequences".to_string()));
+        return Err(ResidentTaskError::Contract("Embedding expects token sequences".to_string()));
     }
     if let Some(expected) = op.descriptor.params.dimension.filter(|d| *d != dim) {
-        return Err(Contract(format!(
+        return Err(ResidentTaskError::Contract(format!(
             "Embedding expects dimension {expected}, the encoder yields {dim}"
         )));
     }

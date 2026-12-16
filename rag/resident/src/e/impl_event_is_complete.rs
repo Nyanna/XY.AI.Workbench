@@ -14,31 +14,30 @@ use std::ops::Deref;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering::Acquire;
-use std::sync::atomic::Ordering::Release;
+use std::sync::atomic::Ordering;
 
 impl Event {
     pub(crate) fn is_complete(&self) -> Result<bool, EventError> {
         match &*self.inner {
-            Cpu(s) => Ok(*lock(&s.done)),
-            Gpu(g) => {
-                if g.completed.load(Acquire) {
+            InnerDevice::Cpu(s) => Ok(*lock(&s.done)),
+            InnerDevice::Gpu(g) => {
+                if g.completed.load(Ordering::Acquire) {
                     return Ok(true);
                 }
                 match g.backend.query() {
                     Ok(true) => {
-                        g.completed.store(true, Release);
+                        g.completed.store(true, Ordering::Release);
                         Ok(true)
                     }
                     Ok(false) => Ok(false),
                     Err(cause) => Err(gpu_error(g.device, cause)),
                 }
             }
-            Mock(m) => {
+            InnerDevice::Mock(m) => {
                 match &*lock(&m.status) {
-                    Pending => Ok(false),
-                    Complete => Ok(true),
-                    Failed(c) => Err(mock_error(c.clone())),
+                    MockStatus::Pending => Ok(false),
+                    MockStatus::Complete => Ok(true),
+                    MockStatus::Failed(c) => Err(mock_error(c.clone())),
                 }
             }
         }

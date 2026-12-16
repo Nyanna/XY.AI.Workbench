@@ -11,7 +11,7 @@ use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use std::thread::spawn;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -20,14 +20,14 @@ fn parallel_publish_has_one_winner_per_epoch() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let f = Arc::clone(&f);
-            spawn(move || {
+            thread::spawn(move || {
                 let mut wins = 0u64;
                 for _ in 0..25 {
                     let mut table = f.swap.next_table();
                     table.add(segTable(table.epoch()));
                     match f.swap.publish(table) {
                         Ok(_) => wins += 1,
-                        Err(StaleMapping { .. }) => {}
+                        Err(TableSwapError::StaleMapping { .. }) => {}
                         Err(e) => panic!("unexpected error: {e}"),
                     }
                 }

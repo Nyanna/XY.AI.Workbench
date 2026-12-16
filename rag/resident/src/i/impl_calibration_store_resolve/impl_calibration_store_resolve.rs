@@ -25,41 +25,41 @@ impl CalibrationStore {
     ) -> ResolutionCalibration {
         let fp = &req.fingerprint;
         match self.load(&fp.subengine, &fp.model_id) {
-            Ok(record) if record.fingerprint == *fp => Calibrated { record },
+            Ok(record) if record.fingerprint == *fp => ResolutionCalibration::Calibrated { record },
             Ok(record) => {
                 let recalibration = match self.request_calibration(req.clone()) {
                     Ok(future) => future,
                     Err(e) => {
-                        warn!(
+                        log::warn!(
                             "recalibration not started subengine={} model_id={}: {e}", fp
                             .subengine, fp.model_id
                         );
                         None
                     }
                 };
-                Stale {
+                ResolutionCalibration::Stale {
                     record,
                     recalibration,
                 }
             }
             Err(e) => {
-                if let Unreadable(m) = &e {
-                    warn!(
+                if let PersistError::Unreadable(m) = &e {
+                    log::warn!(
                         "calibration file unreadable subengine={} model_id={}: {m}", fp
                         .subengine, fp.model_id
                     );
                 }
                 match policy {
-                    ExplicitCalibrate => {
-                        Missing(CalibrateCommand)
+                    MissingPolicy::ExplicitCalibrate => {
+                        ResolutionCalibration::Missing(MissingResolution::CalibrateCommand)
                     }
-                    MostPreciseValid => {
-                        warn!(
+                    MissingPolicy::MostPreciseValid => {
+                        log::warn!(
                             "no calibration subengine={} model_id={}; using most precise combination",
                             fp.subengine, fp.model_id
                         );
-                        Missing(
-                            Fallback(
+                        ResolutionCalibration::Missing(
+                            MissingResolution::Fallback(
                                 most_precise_combination(&req.capabilities),
                             ),
                         )

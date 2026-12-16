@@ -34,10 +34,10 @@ impl<const DIM: usize> GpuMeasurer<DIM> {
         let acked = if self.kernels.launched() == 0 {
             0
         } else {
-            self.rig.ack_completed().map_err(Rig)?
+            self.rig.ack_completed().map_err(MeasureError::Rig)?
         };
         let start = if timed {
-            Some(self.rig.mark(&st.lane).map_err(Rig)?)
+            Some(self.rig.mark(&st.lane).map_err(MeasureError::Rig)?)
         } else {
             None
         };
@@ -48,13 +48,13 @@ impl<const DIM: usize> GpuMeasurer<DIM> {
             st.in_flight = None;
             return Ok(0.0);
         };
-        let end = self.rig.mark(&st.lane).map_err(Rig)?;
+        let end = self.rig.mark(&st.lane).map_err(MeasureError::Rig)?;
         st.in_flight = Some(end.event.clone());
         end.event.wait().map_err(event_error)?;
         st.in_flight = None;
-        let ns = self.rig.elapsed_ns(&start, &end).map_err(Rig)?;
+        let ns = self.rig.elapsed_ns(&start, &end).map_err(MeasureError::Rig)?;
         if !ns.is_finite() || ns < 0.0 {
-            return Err(Rig(format!("invalid elapsed time {ns} ns")));
+            return Err(MeasureError::Rig(format!("invalid elapsed time {ns} ns")));
         }
         Ok(ns)
     }

@@ -20,7 +20,7 @@ impl VramManager {
             capacities: cfg.arenas,
             headroom: cfg.headroom,
             generations: cfg.generations.max(1),
-            phase: Mutex::new(Idle),
+            phase: Mutex::new(PhaseVram::Idle),
             changed: Condvar::new(),
         })
     }

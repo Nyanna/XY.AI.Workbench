@@ -26,17 +26,17 @@ pub(crate) fn encode_texts<S: AsRef<str>>(
     mode: EmbedMode,
 ) -> Result<Vec<Vec<u32>>, TextEncodingError> {
     if texts.is_empty() {
-        return Err(NoInputTexts);
+        return Err(TextEncodingError::NoInputTexts);
     }
-    schema.validate().map_err(Schema)?;
+    schema.validate().map_err(TextEncodingError::Schema)?;
     let mut ids: Vec<Vec<u32>> = Vec::with_capacity(texts.len());
     for text in texts {
         let normalized = preprocessor
             .apply(text.as_ref())
-            .map_err(Normalize)?;
+            .map_err(TextEncodingError::Normalize)?;
         let sequence = schema
             .encode(tokenizer, &normalized, mode)
-            .map_err(Schema)?;
+            .map_err(TextEncodingError::Schema)?;
         ids.push(sequence.ids);
     }
     debug!("encoded texts: mode={:?} texts={}", mode, texts.len());

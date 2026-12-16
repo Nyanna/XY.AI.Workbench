@@ -14,9 +14,9 @@ use std::option::Option::None;
 #[test]
 fn queues_are_independent() {
     let p = make(vec![], false);
-    let e = p.ops_queue(Cpu).epoch(Available);
+    let e = p.ops_queue(QueueKind::Cpu).epoch(Channel::Available);
     p.submit(1, TaskParams::default(), None);
-    p.ops_queue(Gpu).push(1, 1);
+    p.ops_queue(QueueKind::Gpu).push(1, 1);
     assert_eq!(p.ops_queue(QueueKind::Cpu).epoch(Channel::Available), e);
     assert!(std::ptr::eq(p.ops_queue(QueueKind::Gpu), p.ops_queue(QueueKind::Gpu)));
     assert!(! std::ptr::eq(p.ops_queue(QueueKind::Gpu), p.ops_queue(QueueKind::Shared)));

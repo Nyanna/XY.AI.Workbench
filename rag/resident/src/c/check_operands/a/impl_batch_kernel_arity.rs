@@ -3,8 +3,8 @@ use crate::a::batch_kernel::BatchKernel;
 impl BatchKernel {
     pub(crate) fn arity(&self) -> usize {
         match self {
-            MatMul | Add | Mul => 2,
-            SoftmaxLastDim => 1,
+            BatchKernel::MatMul | BatchKernel::Add | BatchKernel::Mul => 2,
+            BatchKernel::SoftmaxLastDim => 1,
         }
     }
 }

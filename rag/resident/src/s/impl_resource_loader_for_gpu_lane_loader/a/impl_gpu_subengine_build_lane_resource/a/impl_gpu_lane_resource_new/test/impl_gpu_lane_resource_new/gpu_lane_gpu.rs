@@ -15,7 +15,7 @@ pub(crate) fn gpu_laneGpu(done: &Arc<AtomicBool>, fail: &Arc<AtomicBool>) -> Lan
         fail: fail.clone(),
     };
     Lane::new(
-        LaneConfig::preset(Query, GpuHandle(0)),
+        LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
         Some(Box::new(stream)),
     )
 }

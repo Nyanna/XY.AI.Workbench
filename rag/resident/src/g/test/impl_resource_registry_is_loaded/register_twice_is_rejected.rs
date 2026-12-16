@@ -8,7 +8,7 @@ use std::result::Result::Err;
 
 #[test]
 fn register_twice_is_rejected() {
-    let registry = registry_with("m", Ram, CountingLoader::ok());
+    let registry = registry_with("m", MemoryClass::Ram, CountingLoader::ok());
     assert_eq!(
         registry.register("m".into(), MemoryClass::Vram, CountingLoader::ok()),
         Err(LifecycleError::AlreadyRegistered("m".into()))

@@ -34,21 +34,21 @@ fn cpu_lane_resource_rejects_invalid_limits() {
             completion: None,
             limit,
             notifier: topology.notifier(0).unwrap(),
-            kind: Encoder,
-            device: CpuHandle,
+            kind: ResourceKind::Encoder,
+            device: DeviceHandle::Cpu,
         };
         let lanes = LanePool::new(
-            LaneConfig::preset(Query, CpuHandle),
+            LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
             Duration::from_secs(60),
         );
         CpuLaneResource::new(
             cfg,
             lanes,
             Arc::new(AtomicUsize::new(0)),
-            Arc::new(TestRunner::new(Finished)),
+            Arc::new(TestRunner::new(Launch::Finished)),
         )
     };
-    let tokens = |token_budget, max_seq_len| Tokens {
+    let tokens = |token_budget, max_seq_len| BatchLimit::Tokens {
         token_budget,
         max_seq_len,
         pad_token_id: 0,

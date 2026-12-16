@@ -8,8 +8,8 @@ impl VariableLayout {
     /// The n+1 absolute offsets, only for `from_lengths`.
     pub(crate) fn offsets(&self) -> Option<&[u64]> {
         match &self.repr {
-            Offsets(o) => Some(o),
-            Extents { .. } => None,
+            VariableRepr::Offsets(o) => Some(o),
+            VariableRepr::Extents { .. } => None,
         }
     }
 }

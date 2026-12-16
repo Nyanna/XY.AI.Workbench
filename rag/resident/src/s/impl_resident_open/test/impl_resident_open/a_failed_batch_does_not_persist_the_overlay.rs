@@ -16,23 +16,22 @@ use crate::a::stamp::Stamp;
 use crate::f::step_output::StepOutput;
 use crate::s::impl_resident_open::impl_resident_open::tests::temp_ingest::TempIngest;
 use std::clone::Clone;
-use std::fs::create_dir;
-use std::fs::write;
+use std::fs;
 use std::result::Result::Err;
 
 #[test]
 fn a_failed_batch_does_not_persist_the_overlay() {
     let tmp = TempIngest::new();
     let root = tmp.0.join("sources");
-    create_dir(&root).unwrap();
-    write(root.join("a.txt"), "some text").unwrap();
+    fs::create_dir(&root).unwrap();
+    fs::write(root.join("a.txt"), "some text").unwrap();
     let config = tmp.config();
     let resident = Resident::open(config.clone()).unwrap();
     assert_eq!(resident.index_tree("docs", & root).unwrap().entries_written, 1);
     let index = resident.core.store("docs").unwrap().index();
     let before = index.stamps();
     resident.core.engine.shutdown().unwrap();
-    write(root.join("b.txt"), "more text").unwrap();
+    fs::write(root.join("b.txt"), "more text").unwrap();
     let failure = resident.index_tree("docs", &root);
     assert!(
         matches!(& failure, Err(ResidentError::Task(message)) if message

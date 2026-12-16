@@ -25,11 +25,11 @@ impl InnerState {
             match swap.publish(table) {
                 Ok(epoch) => return Ok(epoch),
                 Err(
-                    StaleMapping { .. },
+                    TableSwapError::StaleMapping { .. },
                 ) if attempt < PUBLISH_ATTEMPTS => {
                     attempt += 1;
                 }
-                Err(e) => return Err(Publish(e)),
+                Err(e) => return Err(GpuManagerError::Publish(e)),
             }
         }
     }

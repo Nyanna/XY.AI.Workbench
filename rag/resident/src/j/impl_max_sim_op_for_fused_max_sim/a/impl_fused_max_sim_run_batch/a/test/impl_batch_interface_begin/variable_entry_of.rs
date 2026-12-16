@@ -10,7 +10,7 @@ fn variable_entry_of() {
     let d = SegmentDesc {
         base: 100,
         entries: 4,
-        layout: Variable { offsets: regionKernel(0, 40) },
+        layout: SegmentLayout::Variable { offsets: regionKernel(0, 40) },
     };
     let offsets = [0u64, 10, 10, 25, 40];
     assert!(d.offsets_valid(&offsets));

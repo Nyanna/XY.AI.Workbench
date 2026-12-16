@@ -20,16 +20,16 @@ fn the_core_selects_fp16_for_scorers_and_nothing_for_encoders() {
     assert_eq!(path.kernel, "score_dot");
     assert_eq!(path.lane, LaneKind::Query);
     let encoder = ResourceRequirements::new(
-        Encoder,
-        Any,
+        ResourceKind::Encoder,
+        ExecutionEnvironment::Any,
     );
     assert_eq!(
         sub.core().select_path(& encoder).unwrap_err(), SubengineError::NoPath { kind :
         ResourceKind::Encoder }
     );
     let cpu_only = ResourceRequirements::new(
-        Scorer,
-        CpuOnly,
+        ResourceKind::Scorer,
+        ExecutionEnvironment::CpuOnly,
     );
     assert!(sub.core().select_path(& cpu_only).is_err());
 }

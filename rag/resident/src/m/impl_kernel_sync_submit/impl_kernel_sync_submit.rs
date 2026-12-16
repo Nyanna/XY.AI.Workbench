@@ -21,8 +21,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU8;
-use std::sync::atomic::Ordering::AcqRel;
-use std::sync::atomic::Ordering::Acquire;
+use std::sync::atomic::Ordering;
 
 impl KernelSync {
     pub(crate) fn submit(
@@ -30,33 +29,33 @@ impl KernelSync {
         lane: &Lane,
         change: Change,
     ) -> Result<ChangeHandle, SyncErrorKernel> {
-        if self.closed.load(Acquire) {
-            return Err(Closed);
+        if self.closed.load(Ordering::Acquire) {
+            return Err(SyncErrorKernel::Closed);
         }
         let state = self.lane_state_or_insert(lane_key(lane));
         let reserved = state
             .live
             .try_update(
-                AcqRel,
-                Acquire,
+                Ordering::AcqRel,
+                Ordering::Acquire,
                 |n| { if n < self.capacity { Some(n + 1) } else { None } },
             );
         if reserved.is_err() {
-            return Err(QueueFull);
+            return Err(SyncErrorKernel::QueueFull);
         }
         let (event, signal) = Event::cpu();
         let entry = Arc::new(EntryKernel {
             phase: AtomicU8::new(PHASE_PENDING),
             change: Mutex::new(Some(change)),
-            status: Mutex::new(Pending),
+            status: Mutex::new(ChangeStatus::Pending),
             event,
             signal,
             live: state.live.clone(),
         });
         state.queue.push(entry.clone());
-        if self.closed.load(Acquire) {
+        if self.closed.load(Ordering::Acquire) {
             entry.try_cancel();
-            return Err(Closed);
+            return Err(SyncErrorKernel::Closed);
         }
         Ok(ChangeHandle { entry })
     }

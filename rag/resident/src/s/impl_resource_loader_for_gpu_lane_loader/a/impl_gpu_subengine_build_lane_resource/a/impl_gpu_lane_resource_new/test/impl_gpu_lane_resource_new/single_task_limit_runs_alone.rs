@@ -12,7 +12,7 @@ use std::option::Option::Some;
 
 #[test]
 fn single_task_limit_runs_alone() {
-    let fx = cpu_fx(Tasks(1));
+    let fx = cpu_fx(BatchLimit::Tasks(1));
     entryLane(&fx.own, 1, Some("a"), &[]);
     let t2 = entryLane(&fx.own, 2, Some("a"), &[]);
     fx.exec_own();

@@ -30,7 +30,7 @@ impl<D, T, E, V> Planner<D, T, E, V> {
         for (name, engine) in &self.engines {
             engine
                 .start()
-                .map_err(|reason| StartFailed {
+                .map_err(|reason| PlannerConfigError::StartFailed {
                     subengine: name.clone(),
                     reason,
                 })?;
@@ -56,7 +56,7 @@ impl<D, T, E, V> Planner<D, T, E, V> {
         state.capabilities = capabilities;
         state.queue_capabilities = queue_capabilities;
         state.started = true;
-        debug!("planner started with {} sub-engines", self.engines.len());
+        log::debug!("planner started with {} sub-engines", self.engines.len());
         Ok(())
     }
 }

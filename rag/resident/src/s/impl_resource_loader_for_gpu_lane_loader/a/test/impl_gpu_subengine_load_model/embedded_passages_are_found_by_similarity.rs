@@ -13,7 +13,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::default::Default;
-use std::fs::remove_dir_all;
+use std::fs;
 use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
@@ -22,13 +22,13 @@ use std::string::ToString;
 
 #[test]
 fn embedded_passages_are_found_by_similarity() {
-    let config = core_config("core-similarity", CpuOnly);
+    let config = core_config("core-similarity", DeviceSelection::CpuOnly);
     let core = ResidentCore::open(&config).unwrap_or_else(|e| panic!("open failed: {e}"));
     let (passages, request, ids) = passage_write();
-    let written = core.embed(passages, Passage, Some(request));
+    let written = core.embed(passages, EmbeddingMode::Passage, Some(request));
     assert!(matches!(&written, Ok(TaskResult::EntryRefs(refs)) if *refs == ids), "{written:?}");
     let query = vec!["which programming language is built for memory safety?".to_string()];
-    let Ok(Embeddings(rows)) = core.embed(query, Query, None) else {
+    let Ok(TaskResult::Embeddings(rows)) = core.embed(query, EmbeddingMode::Query, None) else {
         panic!("the query embedding must succeed");
     };
     let hits = core.similarity(rows[0].clone(), "docs", 2, Precision::default()).unwrap();
@@ -36,5 +36,5 @@ fn embedded_passages_are_found_by_similarity() {
     assert_eq!(hits[0].id, ids[1], "{hits:?}");
     assert!(hits[0].score > hits[1].score, "{hits:?}");
     assert!(core.shutdown().is_ok());
-    let _ = remove_dir_all(&config.index_dir);
+    let _ = fs::remove_dir_all(&config.index_dir);
 }

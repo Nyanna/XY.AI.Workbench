@@ -23,7 +23,7 @@ use std::sync::atomic::Ordering;
 
 #[test]
 fn cpu_pending_launch_is_collected_with_an_error() {
-    let runner = Arc::new(TestRunner::new(Pending));
+    let runner = Arc::new(TestRunner::new(Launch::Pending));
     let fx = build_cpu(runner.clone(), Arc::new(AtomicUsize::new(0)));
     entryLane(&fx.own, 1, None, &[]);
     let claim = fx.own.take().unwrap();

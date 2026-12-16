@@ -40,9 +40,9 @@ where
                 drop(tickets);
                 self.topology.notify_push();
             }
-            Err(Planner(e)) => {
-                warn!("task expansion failed: {e}");
-                if task.state() == Claimed {
+            Err(ExpandErrorProcessor::Planner(e)) => {
+                log::warn!("task expansion failed: {e}");
+                if task.state() == TaskState::Claimed {
                     let _ = task.complete(Err((self.plan_error)(&e)));
                 } else {
                     task.cancel();

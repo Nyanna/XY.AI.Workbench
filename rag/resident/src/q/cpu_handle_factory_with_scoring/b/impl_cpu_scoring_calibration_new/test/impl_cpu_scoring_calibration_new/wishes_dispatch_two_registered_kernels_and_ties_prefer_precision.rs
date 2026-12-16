@@ -1,4 +1,3 @@
-use std::fs::remove_dir_all;
 use crate::a::compensated::COMPENSATED;
 use crate::a::cpu_score_kernel::CpuScoreKernel;
 use crate::h::cpu_scoring_calibration::CpuScoringCalibration;
@@ -9,6 +8,7 @@ use crate::a::precision::Precision;
 use crate::g::impl_measure_for_cpu_scoring_measure::a::cosine_wide::cosine_wide;
 use crate::q::cpu_handle_factory_with_scoring::b::impl_cpu_scoring_calibration_new::impl_cpu_scoring_calibration_new::tests::install::install;
 use crate::q::cpu_handle_factory_with_scoring::b::impl_cpu_scoring_calibration_new::impl_cpu_scoring_calibration_new::tests::scorer_cpu::scorerCpu;
+use std::fs;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
@@ -34,5 +34,5 @@ fn wishes_dispatch_two_registered_kernels_and_ties_prefer_precision() {
             assert!((score - cosine_wide(& query, row)).abs() <= MAX_DEVIATIONCpu as f32);
         }
     }
-    remove_dir_all(path).unwrap();
+    fs::remove_dir_all(path).unwrap();
 }

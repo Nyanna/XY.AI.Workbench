@@ -6,7 +6,6 @@ use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]
@@ -17,7 +16,7 @@ fn concurrent_apply() {
     let handles: Vec<_> = (0..8)
         .map(|t| {
             let p = Arc::clone(&p);
-            spawn(move || {
+            std::thread::spawn(move || {
                 for i in 0..200 {
                     let x = (t * 1000 + i) as f32;
                     let out = p.apply(&[vec![x, 0.0, 0.0]]).unwrap();

@@ -16,7 +16,7 @@ where
     OE: Send + 'static, {
     /// Prebuilt sub-engine (the caller wired its queues). It contributes no feed steps.
     pub(crate) fn subengine(mut self, s: Arc<dyn Subengine>) -> Self {
-        self.subengines.push(Ready(s));
+        self.subengines.push(SubengineSpec::Ready(s));
         self
     }
 }

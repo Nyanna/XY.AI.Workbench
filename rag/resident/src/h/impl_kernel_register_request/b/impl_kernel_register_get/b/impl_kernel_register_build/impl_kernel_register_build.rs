@@ -38,12 +38,12 @@ impl KernelRegister {
             file_name: name.clone(),
             source: source.clone(),
             arch: key.arch.jit_arch(),
-            kind: Ptx,
+            kind: CodeKind::Ptx,
         };
         match self.compile_guarded(&ptx_req) {
             Ok(image) => {
                 match self.load_guarded(&image, src.entry) {
-                    Err(PtxRejected(reason)) => {
+                    Err(LoadFailure::PtxRejected(reason)) => {
                         warn!(
                             "kernel '{}' PTX rejected by driver ({reason}); retrying with cubin for {}",
                             key.name, capability.jit_arch()
@@ -52,24 +52,24 @@ impl KernelRegister {
                             file_name: name,
                             source,
                             arch: capability.jit_arch(),
-                            kind: Cubin,
+                            kind: CodeKind::Cubin,
                         };
                         let image = match self.compile_guarded(&cubin_req) {
                             Ok(i) => i,
                             Err(CompilerError::Unavailable(t)) => {
-                                return Err(ModuleLoadError(t));
+                                return Err(KernelError::ModuleLoadError(t));
                             }
-                            Err(Failed { log }) => {
-                                return Err(ModuleLoadError(log));
+                            Err(CompilerError::Failed { log }) => {
+                                return Err(KernelError::ModuleLoadError(log));
                             }
                         };
                         let loaded = self.load_guarded(&image, src.entry);
-                        self.finish_load(key, src, loaded, Cubin)
+                        self.finish_load(key, src, loaded, CodeKind::Cubin)
                     }
-                    other => self.finish_load(key, src, other, Ptx),
+                    other => self.finish_load(key, src, other, CodeKind::Ptx),
                 }
             }
-            Err(Failed { log }) => Err(CompileError { log }),
+            Err(CompilerError::Failed { log }) => Err(KernelError::CompileError { log }),
             Err(CompilerError::Unavailable(text)) => {
                 let bytes = src
                     .precompiled
@@ -82,13 +82,13 @@ impl KernelRegister {
                             key.name
                         );
                         let image = CodeImage {
-                            kind: Cubin,
+                            kind: CodeKind::Cubin,
                             bytes: bytes.to_vec(),
                         };
                         let loaded = self.load_guarded(&image, src.entry);
-                        self.finish_load(key, src, loaded, Cubin)
+                        self.finish_load(key, src, loaded, CodeKind::Cubin)
                     }
-                    None => Err(ModuleLoadError(text)),
+                    None => Err(KernelError::ModuleLoadError(text)),
                 }
             }
         }

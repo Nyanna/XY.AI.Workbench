@@ -6,8 +6,7 @@ use crate::g::staging_ring::StagingRing;
 use std::clone::Clone;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use std::thread::sleep;
-use std::thread::spawn;
+use std::thread;
 use std::time::Duration;
 
 #[test]
@@ -17,8 +16,8 @@ fn acquire_blocks_until_complete() {
     let (e, c) = Event::mock();
     r.begin_transfer(s, e).unwrap();
     let r2 = r.clone();
-    let h = spawn(move || r2.acquire());
-    sleep(Duration::from_millis(50));
+    let h = thread::spawn(move || r2.acquire());
+    thread::sleep(Duration::from_millis(50));
     assert_eq!(r.in_flight_count(), 1);
     c.complete();
     assert_eq!(h.join().unwrap(), Ok(SlotId(0)));

@@ -12,7 +12,7 @@ impl VramManager {
     /// Region of a reserved arena (clone); `None` before `ensure_arenas`.
     pub(crate) fn arena_region(&self, kind: ArenaKind) -> Option<AccessRegion> {
         match &*lock(&self.phase) {
-            Ready(r) => r.regions.get(&kind).cloned(),
+            PhaseVram::Ready(r) => r.regions.get(&kind).cloned(),
             _ => None,
         }
     }

@@ -20,22 +20,22 @@ impl GpuBackendGpu {
         let allocator = self
             .allocators
             .allocator_for(handle)
-            .map_err(|_| StaleRegion)?;
+            .map_err(|_| BackendErrorMemory::StaleRegion)?;
         if !allocator.is_live(handle) {
-            return Err(StaleRegion);
+            return Err(BackendErrorMemory::StaleRegion);
         }
-        let block = slot.as_ref().ok_or(StaleRegion)?;
+        let block = slot.as_ref().ok_or(BackendErrorMemory::StaleRegion)?;
         let end = handle
             .offset()
             .checked_add(handle.len())
-            .ok_or(StaleRegion)?;
+            .ok_or(BackendErrorMemory::StaleRegion)?;
         if end > block.len {
-            return Err(StaleRegion);
+            return Err(BackendErrorMemory::StaleRegion);
         }
         let addr = block
             .dev
             .checked_add(handle.offset())
-            .ok_or(StaleRegion)?;
+            .ok_or(BackendErrorMemory::StaleRegion)?;
         Ok((*handle, block, addr))
     }
 }

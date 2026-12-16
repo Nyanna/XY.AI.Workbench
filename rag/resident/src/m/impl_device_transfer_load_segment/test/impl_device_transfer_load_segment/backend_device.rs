@@ -14,15 +14,18 @@ use std::sync::Arc;
 
 pub(crate) fn backendDevice() -> Option<Arc<GpuBackendGpu>> {
     let mut caps = ArenaCapacities::default();
-    caps.set(Weights, 8 * TEST_MIBDevice);
-    caps.set(IndexSegments, 8 * TEST_MIBDevice);
-    caps.set(Workspace, 8 * TEST_MIBDevice);
-    caps.set(Staging, 4 * TEST_MIBDevice);
-    caps.set(ParameterBlock, TEST_MIBDevice);
-    caps.set(MappedHost, 2 * TEST_MIBDevice);
-    match GpuBackendGpu::new(GpuHandle(0), caps, TEST_MIBDevice) {
+    caps.set(ArenaKind::Weights, 8 * TEST_MIBDevice);
+    caps.set(ArenaKind::IndexSegments, 8 * TEST_MIBDevice);
+    caps.set(ArenaKind::Workspace, 8 * TEST_MIBDevice);
+    caps.set(ArenaKind::Staging, 4 * TEST_MIBDevice);
+    caps.set(ArenaKind::ParameterBlock, TEST_MIBDevice);
+    caps.set(ArenaKind::MappedHost, 2 * TEST_MIBDevice);
+    match GpuBackendGpu::new(DeviceHandle::Gpu(0), caps, TEST_MIBDevice) {
         Ok(b) => Some(Arc::new(b)),
-        Err(DeviceMemoryUnavailable(_)) => None,
+        Err(BackendErrorMemory::DeviceMemoryUnavailable(reason)) => {
+            eprintln!("skipped, no device: {reason}");
+            None
+        }
         Err(e) => panic!("unexpected error: {e}"),
     }
 }

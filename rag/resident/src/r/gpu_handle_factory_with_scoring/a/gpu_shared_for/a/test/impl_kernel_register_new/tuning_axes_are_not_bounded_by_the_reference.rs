@@ -24,13 +24,13 @@ use std::sync::atomic::AtomicUsize;
 
 #[test]
 fn tuning_axes_are_not_bounded_by_the_reference() {
-    for device in [CpuHandle, GpuHandle(0)] {
+    for device in [DeviceHandle::Cpu, DeviceHandle::Gpu(0)] {
         let mut cfg = configSubengine("x", device);
         cfg.own_capabilities = own_caps()
-            .with(batch_sizeCapability(), "1")
-            .with(batch_sizeCapability(), "4096")
-            .with(tile_size(), "64")
-            .with(thread_count(), "12");
+            .with(crate::c::batch_size_capability::batch_sizeCapability(), "1")
+            .with(crate::c::batch_size_capability::batch_sizeCapability(), "4096")
+            .with(crate::c::tile_size::tile_size(), "64")
+            .with(crate::c::thread_count::thread_count(), "12");
         cfg.shared_capabilities = own_caps();
         let result = SubengineCore::new(
             cfg,
@@ -44,9 +44,9 @@ fn tuning_axes_are_not_bounded_by_the_reference() {
         );
         assert!(result.is_ok(), "{device:?}");
     }
-    let mut cfg = configSubengine("x", GpuHandle(0));
+    let mut cfg = configSubengine("x", DeviceHandle::Gpu(0));
     cfg.own_capabilities = own_caps()
-        .with(batch_sizeCapability(), "8")
-        .with(operands(), "fp128");
+        .with(crate::c::batch_size_capability::batch_sizeCapability(), "8")
+        .with(crate::c::operands::operands(), "fp128");
     assert!(invalid_text(config_error(cfg)).contains("reference"));
 }

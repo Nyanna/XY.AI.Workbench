@@ -7,7 +7,7 @@ pub(crate) fn incompatibleEncoderInterface(
     expected: impl Into<String>,
     actual: impl Into<String>,
 ) -> EncoderError {
-    Incompatible {
+    EncoderError::Incompatible {
         what,
         expected: expected.into(),
         actual: actual.into(),

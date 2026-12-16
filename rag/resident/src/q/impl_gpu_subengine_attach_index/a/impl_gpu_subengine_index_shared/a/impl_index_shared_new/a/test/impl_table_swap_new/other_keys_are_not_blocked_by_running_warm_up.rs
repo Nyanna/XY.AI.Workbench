@@ -13,14 +13,14 @@ use std::convert::AsRef;
 
 #[test]
 fn other_keys_are_not_blocked_by_running_warm_up() {
-    let g = gated(Succeed);
+    let g = gated(FirstCall::Succeed);
     let slow = key_of("slow");
     let first = spawn_launch(&g, &slow);
     g.entered.recv().unwrap();
     let other = key_of("other");
     let report = g
         .launcher
-        .launch(Direct, &other, g.lane.as_ref(), &vec![0u8])
+        .launch(LaunchMode::Direct, &other, g.lane.as_ref(), &vec![0u8])
         .unwrap();
     assert!(! report.productive);
     assert_eq!(g.lane.count(), 1);

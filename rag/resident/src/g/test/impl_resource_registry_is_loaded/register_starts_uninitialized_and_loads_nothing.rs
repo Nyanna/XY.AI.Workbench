@@ -10,7 +10,7 @@ use std::option::Option::Some;
 #[test]
 fn register_starts_uninitialized_and_loads_nothing() {
     let loader = CountingLoader::ok();
-    let registry = registry_with("m", Ram, loader.clone());
+    let registry = registry_with("m", MemoryClass::Ram, loader.clone());
     assert_eq!(registry.state("m"), Some(ResourceState::Uninitialized));
     assert!(registry.is_available("m"));
     assert!(! registry.is_loaded("m"));

@@ -3,7 +3,7 @@ use std::convert::Into;
 use std::string::String;
 
 pub(crate) fn load_errorTransformer(reason: impl Into<String>) -> TransformerError {
-    Load {
+    TransformerError::Load {
         reason: reason.into(),
     }
 }

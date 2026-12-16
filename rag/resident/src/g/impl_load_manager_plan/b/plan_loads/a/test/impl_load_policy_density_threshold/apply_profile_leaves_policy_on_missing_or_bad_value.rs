@@ -12,7 +12,7 @@ fn apply_profile_leaves_policy_on_missing_or_bad_value() {
     assert!(! p.apply_profile(& profileProfile(& [])));
     assert_eq!(p, before);
     for bad in ["abc", "-5", "0.5", ""] {
-        let bad_profile = profileProfile(&[(density(), Name::new(bad))]);
+        let bad_profile = profileProfile(&[(crate::d::impl_load_policy_apply_profile::a::density::density(), Name::new(bad))]);
         assert!(! p.apply_profile(& bad_profile));
         assert_eq!(p, before);
     }

@@ -16,7 +16,6 @@ use std::result::Result::Err;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::Ordering;
 
 #[test]
@@ -29,7 +28,7 @@ fn duplicate_index_ids_fail_before_anything_is_created() {
             .subengine_with(
                 "gpu",
                 Box::new(move |_| {
-                    counter.fetch_add(1, SeqCst);
+                    counter.fetch_add(1, Ordering::SeqCst);
                     Err("unused".to_string())
                 }),
             )

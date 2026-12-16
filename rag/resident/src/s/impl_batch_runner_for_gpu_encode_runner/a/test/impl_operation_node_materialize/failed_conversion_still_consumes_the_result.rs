@@ -19,7 +19,7 @@ use std::vec::Vec;
 #[test]
 fn failed_conversion_still_consumes_the_result() {
     let (chain, _, _, _) = start(inference_kind(), 1);
-    storeChain(&chain, ram(HitList(Vec::new())));
+    storeChain(&chain, ram(RamData::HitList(Vec::new())));
     assert!(chain.collector.collect().is_err());
     assert_eq!(chain.collector.collect(), Err(ResultErrorChain::MissingResult));
 }

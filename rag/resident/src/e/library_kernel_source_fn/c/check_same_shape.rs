@@ -14,7 +14,7 @@ pub(crate) fn check_same_shape(
     check_pair(name, a, b)?;
     if a.tensor.dims() != b.tensor.dims() {
         return Err(
-            Mismatch(
+            AdapterError::Mismatch(
                 format!("{name}: shape {:?} vs {:?}", a.tensor.dims(), b.tensor.dims()),
             ),
         );

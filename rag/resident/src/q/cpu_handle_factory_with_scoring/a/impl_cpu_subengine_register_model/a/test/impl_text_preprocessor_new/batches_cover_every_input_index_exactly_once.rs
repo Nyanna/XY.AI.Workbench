@@ -23,9 +23,9 @@ fn batches_cover_every_input_index_exactly_once() {
     let ids = encode_texts(
             &t,
             &identity(),
-            &Prefix,
+            &EncodingSchema::Prefix,
             &texts,
-            Passage,
+            EmbedMode::Passage,
         )
         .unwrap();
     let cfg = BatchConfig {
@@ -36,9 +36,9 @@ fn batches_cover_every_input_index_exactly_once() {
     let batches = encode_and_batch(
             &t,
             &identity(),
-            &Prefix,
+            &EncodingSchema::Prefix,
             &texts,
-            Passage,
+            EmbedMode::Passage,
             &cfg,
         )
         .unwrap();

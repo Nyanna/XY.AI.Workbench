@@ -22,18 +22,18 @@ fn normalizer_failure_is_passed_through() {
     let err = encode_texts(
             &t,
             &pre,
-            &Prefix,
+            &EncodingSchema::Prefix,
             &["hello", "bad text"],
-            Query,
+            EmbedMode::Query,
         )
         .unwrap_err();
     assert_eq!(err, TextEncodingError::Normalize(NormalizeError("boom".to_string())));
     let err = encode_and_batch(
         &t,
         &pre,
-        &Prefix,
+        &EncodingSchema::Prefix,
         &["bad"],
-        Query,
+        EmbedMode::Query,
         &configText(),
         )
         .unwrap_err();

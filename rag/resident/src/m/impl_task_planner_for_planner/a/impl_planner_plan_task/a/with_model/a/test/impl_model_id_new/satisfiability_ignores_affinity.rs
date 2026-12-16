@@ -9,10 +9,10 @@ use std::clone::Clone;
 #[test]
 fn satisfiability_ignores_affinity() {
     let a = baseResource().with_capability("a", "x");
-    let b = a.clone().with_affinity(Device(GpuHandle(1)));
+    let b = a.clone().with_affinity(Affinity::Device(DeviceHandle::Gpu(1)));
     let dev = CapabilitySet::new().with("a", "x");
-    assert!(a.is_satisfied_by(DeviceKind::CpuKind, & dev));
-    assert!(b.is_satisfied_by(DeviceKind::CpuKind, & dev));
-    assert!(! a.is_satisfied_by(DeviceKind::CpuKind, & CapabilitySet::new()));
-    assert!(baseResource().is_satisfied_by(DeviceKind::GpuKind, & CapabilitySet::new()));
+    assert!(a.is_satisfied_by(DeviceKind::Cpu, & dev));
+    assert!(b.is_satisfied_by(DeviceKind::Cpu, & dev));
+    assert!(! a.is_satisfied_by(DeviceKind::Cpu, & CapabilitySet::new()));
+    assert!(baseResource().is_satisfied_by(DeviceKind::Gpu, & CapabilitySet::new()));
 }

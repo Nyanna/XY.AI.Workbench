@@ -9,7 +9,7 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel
 
 #[test]
 fn offers_are_unchanged_and_without_duplicates() {
-    let mut cfg = configSubengine("cpu0", CpuHandle);
+    let mut cfg = configSubengine("cpu0", DeviceHandle::Cpu);
     cfg.offers = vec![ResourceKind::Scorer, ResourceKind::Encoder, ResourceKind::Scorer];
     let r = rigSubengine(cfg);
     assert_eq!(r.core.offers(), vec![ResourceKind::Scorer, ResourceKind::Encoder]);

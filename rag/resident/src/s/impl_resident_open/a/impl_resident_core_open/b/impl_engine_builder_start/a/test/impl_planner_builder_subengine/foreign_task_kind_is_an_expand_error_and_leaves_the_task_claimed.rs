@@ -28,7 +28,7 @@ fn foreign_task_kind_is_an_expand_error_and_leaves_the_task_claimed() {
     let log = new_logPlanner();
     let values = ChainBuilder::new(None);
     let planner = startedPlanner(&trioPlanner(&log), &values);
-    let task = new_taskPlanner(Other {
+    let task = new_taskPlanner(TaskSpec::Other {
         kind: "ocr".to_string(),
     });
     assert_eq!(

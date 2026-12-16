@@ -7,11 +7,11 @@ use std::option::Option::None;
 use std::string::ToString;
 
 pub(crate) fn embedding_specEngine() -> TaskSpec {
-    Embedding {
+    TaskSpec::Embedding {
         task: EmbeddingTask::new(
             "hello".to_string(),
             ModelId::new("m"),
-            Query,
+            EmbeddingMode::Query,
         ),
         target_index: None,
     }

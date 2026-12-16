@@ -15,7 +15,7 @@ use crate::a::lock::lock;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::Ordering;
 use std::time::Instant;
 
 impl DenseMeasure {
@@ -23,15 +23,15 @@ impl DenseMeasure {
         self.workspace
             .region
             .write(self.region.offset() as usize + self.offsets[1], &[0; 16])
-            .map_err(|error| Rig(error.to_string()))?;
+            .map_err(|error| MeasureError::Rig(error.to_string()))?;
         let mut lane = lock(&self.lane);
-        self.in_flight.store(true, Relaxed);
+        self.in_flight.store(true, Ordering::Relaxed);
         let started = Instant::now();
         dense_dot_for_dim(self.dim, &self.kernels, &mut lane, DTypeD::F16, &self.params)
-            .map_err(Rig)?
+            .map_err(MeasureError::Rig)?
             .wait()
-            .map_err(|error| Rig(format!("{error:?}")))?;
-        self.in_flight.store(false, Relaxed);
+            .map_err(|error| MeasureError::Rig(format!("{error:?}")))?;
+        self.in_flight.store(false, Ordering::Relaxed);
         Ok(started.elapsed().as_secs_f64() * 1e9)
     }
 }

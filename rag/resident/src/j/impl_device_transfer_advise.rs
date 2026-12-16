@@ -18,7 +18,7 @@ impl DeviceTransfer {
             start: offset,
             end: offset.saturating_add(len),
         };
-        if let Err(e) = advise(target.as_ref(), advice, range) {
+        if let Err(e) = crate::c::advise::advise::advise(target.as_ref(), advice, range) {
             warn!("page advice {advice:?} failed: {e}");
         }
     }

@@ -25,11 +25,11 @@ impl LazyIndexFile {
                     path = % self.path.display(), cause = % err,
                     "read on unavailable index"
                 );
-                return Unavailable;
+                return RowLookup::Unavailable;
             }
         };
         let Some(pos) = Self::find(loaded, id) else {
-            return Unknown;
+            return RowLookup::Unknown;
         };
         let row = loaded.entries[pos].row;
         let batch_no = (row / BATCH_ROWSIndex as u64) as usize;
@@ -42,13 +42,13 @@ impl LazyIndexFile {
                     .decode_rows(loaded.backing.bytes(), &loaded.info, start, end)
             });
         match result {
-            Ok(batch) => Found(batch, (row - start) as usize),
+            Ok(batch) => RowLookup::Found(batch, (row - start) as usize),
             Err(cause) => {
                 error!(
                     path = % self.path.display(), batch = batch_no, cause = % cause,
                     "batch decoding failed"
                 );
-                Failed
+                RowLookup::Failed
             }
         }
     }

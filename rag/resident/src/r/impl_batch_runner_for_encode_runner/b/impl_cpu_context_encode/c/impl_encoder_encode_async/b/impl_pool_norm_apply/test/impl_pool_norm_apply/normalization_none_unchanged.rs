@@ -6,7 +6,7 @@ use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c
 
 #[test]
 fn normalization_none_unchanged() {
-    let p = pnPooling(Mean, None, 2);
+    let p = pnPooling(Pooling::Mean, Normalization::None, 2);
     let mut v = vec![0.0, 0.0, 5.0, 5.0];
     assert_eq!(p.normalize(& mut v).unwrap(), 0);
     assert_eq!(v, vec![0.0, 0.0, 5.0, 5.0]);

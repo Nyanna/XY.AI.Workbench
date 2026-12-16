@@ -12,9 +12,12 @@ use std::result::Result::Ok;
 
 /// `None` when no usable Nvidia device is present.
 pub(crate) fn backendGpu() -> Option<GpuBackendGpu> {
-    match GpuBackendGpu::new(GpuHandle(0), capsGpu(), TEST_MIBGpu) {
+    match GpuBackendGpu::new(DeviceHandle::Gpu(0), capsGpu(), TEST_MIBGpu) {
         Ok(b) => Some(b),
-        Err(DeviceMemoryUnavailable(_)) => None,
+        Err(BackendErrorMemory::DeviceMemoryUnavailable(reason)) => {
+            eprintln!("skipped, no device: {reason}");
+            None
+        }
         Err(e) => panic!("unexpected error: {e}"),
     }
 }

@@ -5,5 +5,5 @@ use crate::c::fp32_fn::fp32;
 use crate::c::operands::operands;
 
 pub(crate) fn single_only() -> CapabilitySet {
-    capsPolicy(&[(operands(), fp32())])
+    capsPolicy(&[(crate::c::operands::operands(), crate::c::fp32_fn::fp32())])
 }

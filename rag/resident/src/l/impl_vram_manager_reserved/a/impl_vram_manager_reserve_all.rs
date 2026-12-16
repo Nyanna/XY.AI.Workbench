@@ -1,4 +1,3 @@
-use crate::f::gpu_error::GpuError::Budget as GpuErrorBudget;
 use crate::c::access_region::AccessRegion;
 use crate::g::allocator_set::AllocatorSet;
 use crate::b::allocator_set_error::AllocatorSetError;
@@ -31,36 +30,36 @@ impl VramManager {
                 &*query,
                 self.capacities.generation_reserve(self.generations),
             )
-            .map_err(GpuErrorBudget)?;
+            .map_err(GpuError::Budget)?;
         fit_check(&self.capacities, budget.free, self.headroom)
-            .map_err(GpuErrorBudget)?;
+            .map_err(GpuError::Budget)?;
         let set = Arc::new(ArenaSet::new(self.capacities));
         let mut regions = HashMap::with_capacity(ArenaKind::ALL.len());
         for kind in ArenaKind::ALL {
-            let arena = set.ensure(kind, &budget).map_err(GpuErrorBudget)?;
+            let arena = set.ensure(kind, &budget).map_err(GpuError::Budget)?;
             let region = self
                 .backend
                 .reserve_arena(self.ordinal, arena)
-                .map_err(Backend)?;
+                .map_err(GpuError::Backend)?;
             regions.insert(kind, region);
         }
         let arena_of = |kind: ArenaKind| {
             set.get(kind)
-                .ok_or_else(|| Backend(format!("arena {kind:?} is missing")))
+                .ok_or_else(|| GpuError::Backend(format!("arena {kind:?} is missing")))
         };
-        let weights = arena_of(Weights)?;
-        let segments = arena_of(IndexSegments)?;
-        let workspace = arena_of(Workspace)?;
+        let weights = arena_of(ArenaKind::Weights)?;
+        let segments = arena_of(ArenaKind::IndexSegments)?;
+        let workspace = arena_of(ArenaKind::Workspace)?;
         let bookkeeping = Arc::new(Bookkeeping::new(Arc::clone(&set)));
         let allocators = AllocatorSet::new(
                 Arc::clone(&bookkeeping),
                 &[
-                    (weights, GpuKind),
-                    (segments, GpuKind),
-                    (workspace, GpuKind),
+                    (weights, DeviceKind::Gpu),
+                    (segments, DeviceKind::Gpu),
+                    (workspace, DeviceKind::Gpu),
                 ],
             )
-            .map_err(|e| InvalidConfig(e.to_string()))?;
+            .map_err(|e| GpuError::InvalidConfig(e.to_string()))?;
         Ok(ReservedVram {
             regions,
             bookkeeping,

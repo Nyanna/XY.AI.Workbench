@@ -10,8 +10,8 @@ use std::result::Result::Err;
 #[test]
 fn copy_with_stale_region_is_rejected() {
     let b = backendCpu();
-    let src = b.allocate(Weights, G, 1).unwrap();
-    let dst = b.allocate(Weights, G, 1).unwrap();
+    let src = b.allocate(ArenaKind::Weights, G, 1).unwrap();
+    let dst = b.allocate(ArenaKind::Weights, G, 1).unwrap();
     b.free(&dst).unwrap();
     assert_eq!(b.copy(& src, & dst), Err(BackendErrorMemory::StaleRegion));
     assert_eq!(b.copy(& dst, & src), Err(BackendErrorMemory::StaleRegion));

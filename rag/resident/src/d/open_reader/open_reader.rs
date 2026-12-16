@@ -30,5 +30,5 @@ pub(crate) fn open_reader(
 }
 
 pub(crate) fn reader_error(e: ParquetError) -> DecodeError {
-    Data(format!("unreadable row data: {e}"))
+    DecodeError::Data(format!("unreadable row data: {e}"))
 }

@@ -27,10 +27,10 @@ impl<E: BatchExecutor> FusedMaxSim<E> {
         scores_region: RegionHandle,
         f32_count: usize,
     ) -> Result<Vec<f32>, MaxSimError> {
-        let launch = |e: String| Launch(e);
+        let launch = |e: String| MaxSimError::Launch(e);
         let id: BatchId = self
             .iface
-            .begin(spec, Normal)
+            .begin(spec, BatchMode::Normal)
             .map_err(|e| launch(e.to_string()))?;
         let run = (|| {
             self.iface
@@ -40,8 +40,8 @@ impl<E: BatchExecutor> FusedMaxSim<E> {
                 regions: vec![queries_region],
             };
             match self.iface.run(id, &inputs).map_err(|e| launch(e.to_string()))? {
-                Hits { .. } => Ok(()),
-                Partial { queries_done, .. } => {
+                LaunchOutcome::Hits { .. } => Ok(()),
+                LaunchOutcome::Partial { queries_done, .. } => {
                     Err(launch(format!("partial result after {queries_done} queries")))
                 }
             }
@@ -52,7 +52,7 @@ impl<E: BatchExecutor> FusedMaxSim<E> {
         let scores = self.io.read_scores(scores_region, f32_count).map_err(launch)?;
         if scores.len() < f32_count {
             return Err(
-                Launch(
+                MaxSimError::Launch(
                     format!("expected {f32_count} scores, got {}", scores.len()),
                 ),
             );

@@ -10,7 +10,7 @@ use std::option::Option::Some;
 use std::string::String;
 use std::sync::Arc;
 use std::sync::Mutex;
-use std::thread::current;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -28,7 +28,7 @@ fn single_thread_preserves_order_and_names_thread() {
     }
     assert_eq!(*log.lock().unwrap(), (0..20).collect::<Vec<_>>());
     let name = pool
-        .submit(|| current().name().map(String::from))
+        .submit(|| thread::current().name().map(String::from))
         .unwrap()
         .wait()
         .unwrap();

@@ -39,7 +39,7 @@ impl IndexRigIndexRig {
             .write_step(
                 id,
                 entries,
-                Data(Device(input.clone())),
+                ChainInput::Data(StepOutput::Device(input.clone())),
             );
         let (_backend, mut lane) = gpu_laneGpuLane();
         let mut batch = exec_batch(vec![step], None);

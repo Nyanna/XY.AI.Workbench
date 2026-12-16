@@ -13,7 +13,7 @@ impl DeviceTransfer {
             .accept(segment)
             .map_err(|e| {
                 self.free_region(&region);
-                Sink(e)
+                DeviceTransferError::Sink(e)
             })
     }
 }

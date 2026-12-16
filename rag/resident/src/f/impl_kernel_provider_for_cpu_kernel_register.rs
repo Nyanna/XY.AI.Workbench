@@ -22,6 +22,6 @@ impl KernelProvider for CpuKernelRegister {
         dtype: DTypeD,
         _variant: Variant,
     ) -> Result<Kernel, KernelError> {
-        self.request_at(name, dtype, Instant::now()).map(Cpu)
+        self.request_at(name, dtype, Instant::now()).map(Kernel::Cpu)
     }
 }

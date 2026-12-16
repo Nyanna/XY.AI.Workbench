@@ -44,7 +44,7 @@ fn scoring_passes_nan_and_inf_of_the_index_through() {
     let lane = cpu_laneCpu();
     let ctx = CpuContext::new(&sub, &lane);
     let result = ctx
-        .score(&requestCpu(&id, Dot, &vec![1.0; DIMCpu], &[EntryId(1), EntryId(2)]))
+        .score(&requestCpu(&id, Metric::Dot, &vec![1.0; DIMCpu], &[EntryId(1), EntryId(2)]))
         .unwrap();
     assert!(result.scored[0].score.is_nan());
     assert_eq!(result.scored[1].score, f32::INFINITY);

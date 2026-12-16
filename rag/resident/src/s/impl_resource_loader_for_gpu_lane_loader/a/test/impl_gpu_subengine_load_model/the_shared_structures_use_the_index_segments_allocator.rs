@@ -11,6 +11,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 #[test]
 fn the_shared_structures_use_the_index_segments_allocator() {
     let rig = rigIndex();
-    let allocator = rig.shared.allocators().shared(IndexSegments).unwrap();
+    let allocator = rig.shared.allocators().shared(ArenaKind::IndexSegments).unwrap();
     assert_eq!(allocator.capacity(), configFixture().arenas.get(ArenaKind::IndexSegments));
 }

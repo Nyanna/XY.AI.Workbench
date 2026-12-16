@@ -27,6 +27,6 @@ where
     pub(crate) fn is_index_loaded(&self, id: &IndexId) -> Option<bool> {
         self.index(id)?;
         let engines = lock(&self.subengines).clone();
-        Some(engines.iter().any(|s| s.is_loaded(Index, None)))
+        Some(engines.iter().any(|s| s.is_loaded(ResourceKind::Index, None)))
     }
 }

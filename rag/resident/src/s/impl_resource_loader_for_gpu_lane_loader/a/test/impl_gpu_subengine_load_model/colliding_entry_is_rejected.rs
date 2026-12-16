@@ -12,7 +12,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::scratch_dir_scratch_dir::scratch_dirScratchDir;
 use std::clone::Clone;
 use std::convert::Into;
-use std::fs::remove_dir_all;
 use std::mem::drop;
 use std::result::Result::Err;
 
@@ -33,5 +32,5 @@ fn colliding_entry_is_rejected() {
     assert!(store.upsert(id, &vector, &moved).is_ok());
     assert!(!dir.join("docs.parquet").exists());
     drop(store);
-    remove_dir_all(&dir).unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
 }

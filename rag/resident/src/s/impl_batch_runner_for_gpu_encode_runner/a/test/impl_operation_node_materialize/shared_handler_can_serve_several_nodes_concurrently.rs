@@ -12,7 +12,6 @@ use std::iter::Iterator;
 use std::ops::Index;
 use std::string::ToString;
 use std::sync::Arc;
-use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]
@@ -26,7 +25,7 @@ fn shared_handler_can_serve_several_nodes_concurrently() {
     let threads: Vec<_> = (0..4)
         .map(|_| {
             let shared = Arc::clone(&shared);
-            spawn(move || {
+            std::thread::spawn(move || {
                 let node = node_with(claimed_taskOperation()).with_continuation(shared);
                 node.set_output("abc".to_string()).unwrap();
                 let next = node.advance().unwrap();

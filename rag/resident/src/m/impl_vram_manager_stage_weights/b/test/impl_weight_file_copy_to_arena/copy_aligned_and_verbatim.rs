@@ -9,7 +9,6 @@ use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena
 use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena::tests::sample_weight::sampleWeight;
 use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena::tests::weights_arena::weights_arena;
 use std::borrow::ToOwned;
-use std::fs::remove_file;
 use std::ops::Index;
 use std::sync::Mutex;
 use std::vec::Vec;
@@ -40,5 +39,5 @@ fn copy_aligned_and_verbatim() {
     let mut pad = [0u8; 1];
     r.read(300, &mut pad).unwrap();
     assert_eq!(pad[0], 0xEE);
-    remove_file(&p).ok();
+    std::fs::remove_file(&p).ok();
 }

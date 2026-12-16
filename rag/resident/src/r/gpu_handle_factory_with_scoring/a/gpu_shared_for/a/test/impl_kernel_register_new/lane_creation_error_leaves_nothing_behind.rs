@@ -16,7 +16,7 @@ use std::sync::atomic::Ordering;
 #[test]
 fn lane_creation_error_leaves_nothing_behind() {
     let r = gpu_rig();
-    *lock(&r.factory.fail) = Some(Insert);
+    *lock(&r.factory.fail) = Some(LaneKind::Insert);
     let err = r.core.activate().unwrap_err();
     assert_eq!(err, "Lane Insert nicht erstellbar: boom");
     assert!(! r.core.is_active());

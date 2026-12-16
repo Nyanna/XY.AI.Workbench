@@ -13,18 +13,17 @@ use std::clone::Clone;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
-use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 pub(crate) fn fixtureSubengine(device: DeviceKind, owned_tag: u64) -> FixtureSubengineTest {
     let builds = Arc::new(AtomicUsize::new(0));
     let pulls = Arc::new(AtomicUsize::new(0));
-    let handled = Arc::new(Mutex::new(Vec::new()));
+    let handled = Arc::new(std::sync::Mutex::new(Vec::new()));
     let (b, p, h) = (builds.clone(), pulls.clone(), handled.clone());
     let feeds: FeedFactory = Arc::new(move || {
-        b.fetch_add(1, SeqCst);
+        b.fetch_add(1, Ordering::SeqCst);
         vec![Box::new(CountingFeed { pulls : p.clone() }) as Box < dyn FeedStep >]
     });
     let router: FinishedRouter = Arc::new(move |lane: FinishedLane| {

@@ -28,11 +28,11 @@ impl ManifestStore {
         let generation = base
             .generation()
             .checked_add(1)
-            .ok_or(GenerationOverflow)?;
+            .ok_or(ManifestError::GenerationOverflow)?;
         let mut seen = HashSet::with_capacity(specs.len());
         for s in &specs {
             if !seen.insert(s.id()) {
-                return Err(DuplicateSegment(s.id()));
+                return Err(ManifestError::DuplicateSegment(s.id()));
             }
         }
         let base_index: HashMap<SegmentId, usize> = base

@@ -13,11 +13,11 @@ impl<const DIM: usize> GpuMeasurer<DIM> {
         let params = self
             .rig
             .kernel_params(dtype, n, 0..self.docs)
-            .map_err(Rig)?;
+            .map_err(MeasureError::Rig)?;
         {
             let mut st = lock(&self.state);
             self.launch(&mut st, dtype, &params, false)?;
         }
-        self.rig.read_scores(n).map_err(Rig)
+        self.rig.read_scores(n).map_err(MeasureError::Rig)
     }
 }

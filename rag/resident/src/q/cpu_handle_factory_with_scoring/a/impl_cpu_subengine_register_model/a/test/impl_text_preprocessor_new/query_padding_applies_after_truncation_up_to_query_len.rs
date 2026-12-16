@@ -17,7 +17,7 @@ fn query_padding_applies_after_truncation_up_to_query_len() {
             &identity(),
             &multi(5),
             &["hello world hello"],
-            Query,
+            EmbedMode::Query,
         )
         .unwrap();
     assert_eq!(out, vec![vec![7, 2, 3, MASKText, MASKText]]);

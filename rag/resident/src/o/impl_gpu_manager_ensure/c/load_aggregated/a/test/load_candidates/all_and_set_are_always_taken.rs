@@ -8,7 +8,7 @@ use std::sync::Arc;
 #[test]
 fn all_and_set_are_always_taken() {
     let mut registry = ScopeResolverRegistry::new();
-    for kind in [All, Set] {
+    for kind in [ScopeKind::All, ScopeKind::Set] {
         assert_eq!(
             registry.register(Arc::new(ClaimsKind(kind))),
             Err(ResolveError::DuplicateResolver { kind })

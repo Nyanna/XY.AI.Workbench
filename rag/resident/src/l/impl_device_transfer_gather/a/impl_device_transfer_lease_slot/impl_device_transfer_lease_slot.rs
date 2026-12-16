@@ -20,7 +20,7 @@ impl DeviceTransfer {
                 })
             }
             Err(StagingError::Transfer(t)) => Err(DeviceTransferError::Transfer(t)),
-            Err(e) => Err(Staging(e)),
+            Err(e) => Err(DeviceTransferError::Staging(e)),
         }
     }
 }

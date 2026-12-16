@@ -1,6 +1,6 @@
 use crate::a::evict_key::EvictKey;
 use crate::i::eviction::Eviction;
-use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::fx_eviction::FxEviction;
+use crate::l::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
 use crate::a::tier_eviction::TierEviction;
 use crate::c::track_spec::TrackSpec;
 use std::option::Option::Some;
@@ -8,7 +8,7 @@ use std::option::Option::Some;
 #[test]
 fn touch_counts_hits_and_recomputes_priority() {
     let fx = FxEviction::new();
-    fx.add(1, Vram, 10, 10.0, 0);
+    fx.add(1, TierEviction::Vram, 10, 10.0, 0);
     let key = EvictKey(1);
     assert!(fx.ev.touch(key, fx.at(5)));
     assert_eq!(fx.ev.hits(key), Some(2));

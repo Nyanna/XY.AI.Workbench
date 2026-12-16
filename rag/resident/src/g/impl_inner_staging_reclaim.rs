@@ -11,14 +11,14 @@ use std::result::Result::Ok;
 impl InnerStaging {
     pub(crate) fn reclaim(&mut self) {
         for slot in self.slots.iter_mut() {
-            if slot.state != InFlight {
+            if slot.state != SlotState::InFlight {
                 continue;
             }
             let done = matches!(
                 slot.event.as_ref().map(| e | e.is_complete()), Some(Ok(true))
             );
             if done {
-                slot.state = Free;
+                slot.state = SlotState::Free;
                 slot.event = None;
             }
         }

@@ -15,13 +15,13 @@ impl SlotAssignment {
         }
         let mut guard = self.write();
         if let Some(&current) = guard.forward.get(&slot.0) {
-            return Err(SlotOccupied {
+            return Err(SlotError::SlotOccupied {
                 slot: slot.0,
                 entry: current,
             });
         }
         if let Some(&existing) = guard.backward.get(&entry) {
-            return Err(EntryAlreadyBound {
+            return Err(SlotError::EntryAlreadyBound {
                 entry,
                 slot: existing,
             });

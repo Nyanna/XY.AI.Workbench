@@ -63,6 +63,6 @@ impl Index for MockIndexCpu {
         _id: EntryId,
         _payload: PayloadRef<'_>,
     ) -> Result<Stamp, IndexError> {
-        Err(Unsupported(Range))
+        Err(IndexError::Unsupported(AccessMethod::Range))
     }
 }

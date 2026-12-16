@@ -17,12 +17,12 @@ impl<E: BatchExecutor> FusedMaxSim<E> {
     ) -> Result<(SegmentDesc, usize, usize), MaxSimError> {
         let desc = req.docs.desc;
         match desc.layout {
-            Fixed { stride } => {
+            SegmentLayout::Fixed { stride } => {
                 let len = u64::from(req.range.end - req.range.start);
                 let shift = u64::from(req.range.start)
                     .checked_mul(stride)
                     .and_then(|s| desc.base.checked_add(s))
-                    .ok_or_else(|| Mismatch(
+                    .ok_or_else(|| MaxSimError::Mismatch(
                         "segment base overflow".to_string(),
                     ))?;
                 let narrowed = SegmentDesc {
@@ -32,7 +32,7 @@ impl<E: BatchExecutor> FusedMaxSim<E> {
                 };
                 Ok((narrowed, 0, len as usize))
             }
-            Variable { .. } => {
+            SegmentLayout::Variable { .. } => {
                 Ok((desc, req.range.start as usize, desc.entries as usize))
             }
         }

@@ -1,6 +1,4 @@
 use crate::a::d_type_d::DTypeD;
-use half::bf16;
-use half::f16;
 use std::iter::Iterator;
 use std::vec::Vec;
 
@@ -9,13 +7,13 @@ pub(crate) fn decode_rows(dtype: DTypeD, bytes: &[u8]) -> Vec<f32> {
         DTypeD::F16 => {
             bytes
                 .chunks_exact(2)
-                .map(|c| f16::from_le_bytes([c[0], c[1]]).to_f32())
+                .map(|c| half::f16::from_le_bytes([c[0], c[1]]).to_f32())
                 .collect()
         }
         DTypeD::BF16 => {
             bytes
                 .chunks_exact(2)
-                .map(|c| bf16::from_le_bytes([c[0], c[1]]).to_f32())
+                .map(|c| half::bf16::from_le_bytes([c[0], c[1]]).to_f32())
                 .collect()
         }
         _ => {

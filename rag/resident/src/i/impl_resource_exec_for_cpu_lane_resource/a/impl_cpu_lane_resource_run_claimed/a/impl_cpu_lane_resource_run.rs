@@ -29,14 +29,14 @@ where
         let Formed { mut batch, claims, .. } = formed;
         let outcome = catch_unwind(AssertUnwindSafe(|| self.runner.run(lane, &mut batch)));
         let completed = match outcome {
-            Ok(Finished) => {
+            Ok(Launch::Finished) => {
                 drop(batch);
                 true
             }
-            Ok(Pending) => {
+            Ok(Launch::Pending) => {
                 error!("cpu lane batching: runner left a batch pending");
                 let result = Err(EventError {
-                    device: CpuHandle,
+                    device: DeviceHandle::Cpu,
                     cause: "cpu batches run synchronously".to_string(),
                 });
                 let collected = catch_unwind(

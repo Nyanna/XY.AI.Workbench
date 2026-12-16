@@ -1,6 +1,3 @@
-use crate::d::output_error::OutputError::Kernel as OutputErrorKernel;
-use crate::d::output_error::OutputError::Lane as OutputErrorLane;
-use crate::d::output_error::OutputError::PoolNorm as OutputErrorPoolNorm;
 use crate::a::access_error::AccessError;
 use crate::a::adapter_error::AdapterError;
 use crate::a::addr::Addr;
@@ -47,24 +44,24 @@ pub(crate) fn write_embeddings_gpu(
     slot: &Reservation,
 ) -> Result<GpuWriteTicket, OutputError> {
     if !is_supported_output(out_dtype) {
-        return Err(Incompatible(out_dtype));
+        return Err(OutputError::Incompatible(out_dtype));
     }
     if norm.dim == 0 {
-        return Err(OutputErrorPoolNorm(ZeroDimension));
+        return Err(OutputError::PoolNorm(PoolNormError::ZeroDimension));
     }
     match result.dtype() {
         Ok(DTypeD::F32) => {}
         Ok(other) => {
             return Err(
-                InvalidResult(format!("result dtype {other:?} is not F32")),
+                OutputError::InvalidResult(format!("result dtype {other:?} is not F32")),
             );
         }
-        Err(e) => return Err(InvalidResult(e.to_string())),
+        Err(e) => return Err(OutputError::InvalidResult(e.to_string())),
     }
     let dims = result.dims();
     if dims.len() != 2 || dims[1] != norm.dim {
         return Err(
-            InvalidResult(
+            OutputError::InvalidResult(
                 format!("result dims {dims:?} do not match [n, {}]", norm.dim),
             ),
         );
@@ -77,20 +74,20 @@ pub(crate) fn write_embeddings_gpu(
     match required {
         Some(required) if required <= available => {}
         Some(required) => {
-            return Err(SlotTooSmall {
+            return Err(OutputError::SlotTooSmall {
                 required,
                 available,
             });
         }
         None => {
-            return Err(SlotTooSmall {
+            return Err(OutputError::SlotTooSmall {
                 required: u64::MAX,
                 available,
             });
         }
     }
     let dim = u32::try_from(norm.dim)
-        .map_err(|_| InvalidResult(
+        .map_err(|_| OutputError::InvalidResult(
             format!("dim {} exceeds u32", norm.dim),
         ))?;
     let kernel = register
@@ -102,13 +99,13 @@ pub(crate) fn write_embeddings_gpu(
                 tile: None,
             },
         )
-        .map_err(OutputErrorKernel)?;
+        .map_err(OutputError::Kernel)?;
     let kernel = match kernel {
-        Gpu(k) => k,
-        Library(_) | Cpu(_) => {
+        Kernel::Gpu(k) => k,
+        Kernel::Library(_) | Kernel::Cpu(_) => {
             return Err(
-                OutputErrorKernel(
-                    UnknownKernel(WRITE_KERNEL_NAME.to_string()),
+                OutputError::Kernel(
+                    KernelError::UnknownKernel(WRITE_KERNEL_NAME.to_string()),
                 ),
             );
         }
@@ -123,9 +120,9 @@ pub(crate) fn write_embeddings_gpu(
         };
         launcher
             .launch(lane, &kernel, &args, result)
-            .map_err(|text| Memory(Backend(text)))?;
+            .map_err(|text| OutputError::Memory(AccessError::Backend(text)))?;
     }
-    let event = lane.record_event().map_err(OutputErrorLane)?;
+    let event = lane.record_event().map_err(OutputError::Lane)?;
     Ok(GpuWriteTicket {
         result: result.clone(),
         event,

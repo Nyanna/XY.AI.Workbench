@@ -41,10 +41,10 @@ where
         runner: Arc<dyn BatchRunner<P>>,
     ) -> Result<Arc<Self>, LaneSetError> {
         if lanes.is_empty() {
-            return Err(NoLanes);
+            return Err(LaneSetError::NoLanes);
         }
         if !cfg.limit.is_valid() {
-            return Err(InvalidLimit);
+            return Err(LaneSetError::InvalidLimit);
         }
         let slots = lanes
             .into_iter()

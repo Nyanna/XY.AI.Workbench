@@ -17,7 +17,7 @@ use std::sync::Arc;
 fn custom_resolver_is_dispatched_after_registration() {
     let mut registry = ScopeResolverRegistry::new();
     registry.register(Arc::new(ClaimsKind(ScopeKind::Subtree))).unwrap();
-    let index = FakeIndexScope::new(&[Range]);
+    let index = FakeIndexScope::new(&[AccessMethod::Range]);
     let out = registry.resolve(&Scope::Subtree { root: 1 }, &ctx(&index, None)).unwrap();
     assert_eq!(ids(& out), vec![42]);
 }

@@ -15,7 +15,7 @@ impl<D, E> FollowUpSink<OpMeta, EnginePayload<D, E>> for LateSink<D, E> {
     fn submit(&self, placement: Option<OpMeta>, payload: EnginePayload<D, E>) {
         match self.inner.get() {
             Some(sink) => sink.submit(placement, payload),
-            None => warn!("late sink: not bound, follow-up step dropped"),
+            None => log::warn!("late sink: not bound, follow-up step dropped"),
         }
     }
 }

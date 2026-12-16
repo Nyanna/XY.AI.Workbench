@@ -14,7 +14,7 @@ use std::sync::Arc;
 #[test]
 fn hash_algorithm_difference_is_a_binding_error() {
     let mut expected = headerParquet(0);
-    expected.hash_algorithm = Fast128;
+    expected.hash_algorithm = HashAlgorithm::Fast128;
     let d = ParquetDecoder::new(expected, Arc::new(checksum_of));
     let bytes = write_fileParquet(2, &rows(2), 4);
     assert!(d.read_info(& bytes).unwrap_err().contains(KEY_HASH_ALGORITHM));

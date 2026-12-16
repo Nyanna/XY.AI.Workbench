@@ -14,8 +14,8 @@ use std::result::Result::Err;
 
 #[test]
 fn range_requires_declared_method() {
-    let index = FakeIndexScope::new(&[Prefix]);
+    let index = FakeIndexScope::new(&[AccessMethod::Prefix]);
     let out = ScopeResolverRegistry::default()
-        .resolve(&Range { start: 0, end: 4 }, &ctx(&index, None));
+        .resolve(&Scope::Range { start: 0, end: 4 }, &ctx(&index, None));
     assert_eq!(out, Err(unsupported_err("range")));
 }

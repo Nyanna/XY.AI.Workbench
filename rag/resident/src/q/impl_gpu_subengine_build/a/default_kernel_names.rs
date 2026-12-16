@@ -6,7 +6,7 @@ use std::string::String;
 use std::string::ToString;
 
 pub(crate) fn default_kernel_names() -> HashMap<ResourceKind, String> {
-    HashMap::from([(Scorer, KERNEL_SCORE_DOT.to_string())])
+    HashMap::from([(ResourceKind::Scorer, KERNEL_SCORE_DOT.to_string())])
 }
 
 #[cfg(test)]

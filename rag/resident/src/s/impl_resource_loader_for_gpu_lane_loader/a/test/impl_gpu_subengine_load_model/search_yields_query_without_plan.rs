@@ -8,7 +8,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 #[test]
 fn search_yields_query_without_plan() {
     let (input, plan) = search_task(4).into_parts();
-    let Data(Ram(Floats(query))) = input else {
+    let ChainInput::Data(StepOutput::Ram(RamData::Floats(query))) = input else {
         panic!("search must start with the query vector");
     };
     assert_eq!(query, [0.6, 0.8, 0.0]);

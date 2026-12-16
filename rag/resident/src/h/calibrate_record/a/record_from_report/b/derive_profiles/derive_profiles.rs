@@ -22,7 +22,7 @@ pub(crate) fn derive_profiles(
     merge_threshold: f64,
 ) -> Result<Vec<PrecisionProfile>, ProfileError> {
     if !merge_threshold.is_finite() || merge_threshold < 0.0 {
-        return Err(InvalidThreshold(merge_threshold));
+        return Err(ProfileError::InvalidThreshold(merge_threshold));
     }
     let usable: Vec<Measurement> = measurements
         .iter()
@@ -40,7 +40,7 @@ pub(crate) fn derive_profiles(
     for (i, m) in front.iter().enumerate() {
         let removed = i < last && t_hat[i + 1] - t_hat[i] < merge_threshold;
         if removed {
-            info!(
+            log::info!(
                 "profile filter removed config={:?} time={} deviation={}", m.config, m
                 .time, m.deviation
             );

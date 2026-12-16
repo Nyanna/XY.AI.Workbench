@@ -31,7 +31,7 @@ fn enqueued_task_is_expanded_by_a_worker() {
     let probes = trioEngine(&log);
     let engine = start_with(&probes);
     let task = engine.enqueue_embedding(embedding_specEngine(), paramsEngine(1)).unwrap();
-    wait_untilEngine(|| task.state() == Claimed);
+    wait_untilEngine(|| task.state() == TaskState::Claimed);
     assert_eq!(engine.wiring().ops_queue(QueueKind::Cpu).len(), 1);
     let log = entriesEngine(&log);
     let activations: Vec<_> = log.iter().filter(|e| e.ends_with(":activate")).collect();

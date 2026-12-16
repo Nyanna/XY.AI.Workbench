@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<RegionError> for IndexBuildError {
     fn from(e: RegionError) -> Self {
-        Handle(e)
+        IndexBuildError::Handle(e)
     }
 }

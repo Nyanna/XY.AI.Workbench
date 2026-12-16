@@ -24,21 +24,21 @@ fn deviation_judges_the_read_back_scores() {
     reversed.reverse();
     *fx.rigGpu.scores.lock().unwrap() = Some(Ok(reversed));
     match fx.gpu.deviation(&comboGpu("2")).unwrap() {
-        Incompatible { validity } => {
+        DeviationOutcome::Incompatible { validity } => {
             assert_eq!(validity.kind, ValidityKind::ExceedsMax);
         }
         other => panic!("unexpected {other:?}"),
     }
     *fx.rigGpu.scores.lock().unwrap() = Some(Ok(vec![1.0; 3]));
     match fx.gpu.deviation(&comboGpu("2")).unwrap() {
-        Incompatible { validity } => {
+        DeviationOutcome::Incompatible { validity } => {
             assert_eq!(validity.kind, ValidityKind::Degenerate);
         }
         other => panic!("unexpected {other:?}"),
     }
     *fx.rigGpu.scores.lock().unwrap() = Some(Err("device lost".to_string()));
     match fx.gpu.deviation(&comboGpu("2")).unwrap() {
-        Incompatible { validity } => {
+        DeviationOutcome::Incompatible { validity } => {
             assert_eq!(validity.kind, ValidityKind::ExecutionFailed);
             assert_eq!(validity.text, "device lost");
         }

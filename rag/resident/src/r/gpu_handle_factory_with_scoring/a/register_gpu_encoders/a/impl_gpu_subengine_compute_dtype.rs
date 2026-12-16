@@ -14,7 +14,7 @@ impl GpuSubengine {
         let half = self
             .detected
             .capabilities
-            .contains(&operands(), &fp16());
+            .contains(&crate::c::operands::operands(), &crate::c::fp16::fp16());
         if self.cfg.default_dtype == DTypeD::F16 && half {
             DTypeD::F16
         } else {

@@ -10,7 +10,7 @@ use std::result::Result::Err;
 #[test]
 fn injected_fault_maps_to_out_of_memory() {
     let (bk, a, _b) = setupAllocator();
-    bk.inject_alloc_failure(Weights, 1);
+    bk.inject_alloc_failure(ArenaKind::Weights, 1);
     assert!(
         matches!(a.allocate(10), Err(AllocatorError::OutOfMemory { arena :
         ArenaKind::Weights, requested : 10, free : CAP, }))

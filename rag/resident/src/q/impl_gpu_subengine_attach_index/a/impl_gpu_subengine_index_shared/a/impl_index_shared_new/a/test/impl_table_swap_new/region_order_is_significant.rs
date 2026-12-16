@@ -16,7 +16,7 @@ fn region_order_is_significant() {
             regions,
             DTypeD::F32,
             Variant::default(),
-            Query,
+            LaneKind::Query,
         )
     };
     let a = handleLaunch(0, 1);

@@ -12,9 +12,8 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::snapshot_fn::snapshot;
 use arrow::array::Array;
 use arrow::array::UInt64Array;
-use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
 use std::clone::Clone;
-use std::fs::File;
+use std::fs;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::ops::IndexMut;
@@ -32,8 +31,8 @@ fn stored_checksum_is_kept_unchanged() {
     let source = MockSource::with(Some(snap));
     let saver = saver(&dir, source, 8);
     saver.save().unwrap();
-    let file = File::open(saver.path()).unwrap();
-    let builder = ParquetRecordBatchReaderBuilder::try_new(
+    let file = fs::File::open(saver.path()).unwrap();
+    let builder = parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder::try_new(
             file,
         )
         .unwrap();

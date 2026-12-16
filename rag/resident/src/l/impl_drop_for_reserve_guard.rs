@@ -8,7 +8,7 @@ use std::ops::Drop;
 impl Drop for ReserveGuard<'_> {
     fn drop(&mut self) {
         if self.armed {
-            *lock(&self.owner.phase) = Idle;
+            *lock(&self.owner.phase) = PhaseVram::Idle;
             self.owner.changed.notify_all();
         }
     }

@@ -1,4 +1,3 @@
-use candle_core::Result as CandleResult;
 use crate::a::transformer_error::TransformerError;
 use crate::b::transformer_model::TransformerModel;
 use crate::c::check_encode_input::check_encode_input;
@@ -29,7 +28,7 @@ impl TransformerModel {
         if cells == 0 {
             return Ok(Vec::new());
         }
-        let forward = || -> CandleResult<Vec<f32>> {
+        let forward = || -> candle_core::Result<Vec<f32>> {
             let shape = (rows, seq_len);
             let input_ids = Tensor::from_vec(ids.to_vec(), shape, &self.device)?;
             let token_types = input_ids.zeros_like()?;

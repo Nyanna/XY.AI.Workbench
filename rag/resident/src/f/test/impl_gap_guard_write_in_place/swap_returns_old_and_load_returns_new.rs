@@ -14,8 +14,8 @@ use std::result::Result::Ok;
 fn swap_returns_old_and_load_returns_new() {
     let mut db = doorbell_with_gap(3, 0);
     let gap = db.poll().unwrap().unwrap();
-    let guard = GapGuard::enter(&gap, Batch);
-    let cell = PtrCell::new_local(Root, 0x1000);
+    let guard = GapGuard::enter(&gap, KernelMode::Batch);
+    let cell = PtrCell::new_local(LevelLevel::Root, 0x1000);
     assert_eq!(cell.level(), LevelLevel::Root);
     assert_eq!(guard.swap_ptr(& cell, 0x2000), Ok(0x1000));
     assert_eq!(cell.load(), 0x2000);

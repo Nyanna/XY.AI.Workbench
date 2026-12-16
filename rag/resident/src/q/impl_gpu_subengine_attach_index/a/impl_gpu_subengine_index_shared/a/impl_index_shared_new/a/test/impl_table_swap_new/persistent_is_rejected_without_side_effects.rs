@@ -23,7 +23,7 @@ fn persistent_is_rejected_without_side_effects() {
     let key = key_of("op");
     let err = s
         .launcher
-        .launch(Persistent, &key, &lane, &vec![1u8])
+        .launch(LaunchMode::Persistent, &key, &lane, &vec![1u8])
         .unwrap_err();
     assert_eq!(
         err, LaunchError::NotAvailable { mode : LaunchMode::Persistent, reason :

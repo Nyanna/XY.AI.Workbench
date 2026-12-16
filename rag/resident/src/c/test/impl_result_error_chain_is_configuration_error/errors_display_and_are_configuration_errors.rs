@@ -6,17 +6,17 @@ use std::string::ToString;
 #[test]
 fn errors_display_and_are_configuration_errors() {
     let errors = [
-        MissingResult,
-        NotMaterialized,
-        KindMismatch {
+        ResultErrorChain::MissingResult,
+        ResultErrorChain::NotMaterialized,
+        ResultErrorChain::KindMismatch {
             task_kind: "inference",
-            found: HitList,
+            found: DataShape::HitList,
         },
-        EmbeddingSplit {
+        ResultErrorChain::EmbeddingSplit {
             values: 5,
             texts: 2,
         },
-        Report(MissingSearchParams),
+        ResultErrorChain::Report(ReportError::MissingSearchParams),
     ];
     for e in &errors {
         assert!(e.is_configuration_error());

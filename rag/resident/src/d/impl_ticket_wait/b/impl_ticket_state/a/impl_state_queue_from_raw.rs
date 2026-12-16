@@ -7,11 +7,11 @@ use crate::d::impl_ticket_wait::a::state_queue::StateQueue;
 impl StateQueue {
     pub(crate) fn from_raw(raw: u8) -> StateQueue {
         match raw {
-            PENDINGQueue => Pending,
-            RUNNING => Running,
-            SUCCEEDED => Succeeded,
-            FAILED => Failed,
-            _ => Abandoned,
+            PENDINGQueue => StateQueue::Pending,
+            RUNNING => StateQueue::Running,
+            SUCCEEDED => StateQueue::Succeeded,
+            FAILED => StateQueue::Failed,
+            _ => StateQueue::Abandoned,
         }
     }
 }

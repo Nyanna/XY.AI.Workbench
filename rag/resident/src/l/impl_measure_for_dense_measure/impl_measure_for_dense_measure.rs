@@ -25,30 +25,30 @@ impl Measure for DenseMeasure {
         self.workspace
             .region
             .read(self.region.offset() as usize + self.offsets[0], &mut bytes)
-            .map_err(|error| Rig(error.to_string()))?;
+            .map_err(|error| MeasureError::Rig(error.to_string()))?;
         let mut deviation = 0.0f64;
         for (raw, expected) in bytes.chunks_exact(4).zip(self.expected) {
             let score = f32::from_le_bytes([raw[0], raw[1], raw[2], raw[3]]);
             if !score.is_finite() {
-                return Ok(Incompatible {
+                return Ok(DeviationOutcome::Incompatible {
                     validity: Validity {
-                        kind: NonFinite,
+                        kind: ValidityKind::NonFinite,
                         text: "non-finite dense dot score".to_string(),
                     },
                 });
             }
             deviation = deviation.max(f64::from((score - expected).abs()));
         }
-        Ok(Measured {
+        Ok(DeviationOutcome::Measured {
             deviation,
             validity: Validity {
-                kind: Valid,
+                kind: ValidityKind::Valid,
                 text: String::new(),
             },
         })
     }
 
     fn time_probe(&self, _: &Combination) -> Result<TimeProbe, MeasureError> {
-        self.launch().map(Time)
+        self.launch().map(TimeProbe::Time)
     }
 }

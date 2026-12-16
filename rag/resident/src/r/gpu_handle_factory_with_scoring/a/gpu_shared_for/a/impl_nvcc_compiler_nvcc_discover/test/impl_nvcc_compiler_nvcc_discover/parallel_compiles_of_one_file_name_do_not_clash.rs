@@ -1,4 +1,3 @@
-use std::thread::scope;
 use crate::b::code_image::CodeImage;
 use crate::a::code_kind::CodeKind;
 use crate::b::compile_request::CompileRequest;
@@ -10,7 +9,6 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_nvcc_c
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::request_nvcc::requestNvcc;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::work_dir::work_dir;
 use std::cmp::PartialEq;
-use std::fs::remove_dir_all;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::ops::Index;
@@ -20,13 +18,13 @@ use std::vec::Vec;
 fn parallel_compiles_of_one_file_name_do_not_clash() {
     let dir = work_dir();
     let compiler = compiler(&dir);
-    let images: Vec<CodeImage> = scope(|scope| {
+    let images: Vec<CodeImage> = std::thread::scope(|scope| {
         let handles: Vec<_> = (0..4)
-            .map(|_| scope.spawn(|| compiler.compile(&requestNvcc(Ptx)).unwrap()))
+            .map(|_| scope.spawn(|| compiler.compile(&requestNvcc(CodeKind::Ptx)).unwrap()))
             .collect();
         handles.into_iter().map(|h| h.join().unwrap()).collect()
     });
     assert!(images.iter().all(| i | i.bytes == images[0].bytes));
     assert_eq!(entriesNvcc(& dir), 0);
-    let _ = remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&dir);
 }

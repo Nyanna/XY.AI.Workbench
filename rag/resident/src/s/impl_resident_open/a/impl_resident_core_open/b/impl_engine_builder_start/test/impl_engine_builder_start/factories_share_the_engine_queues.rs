@@ -31,7 +31,7 @@ fn factories_share_the_engine_queues() {
     let sink = Arc::clone(&seen);
     let log = new_logEngine();
     let probe = Arc::new(
-        Probe::new("cpu", Cpu, &[Tokenizer], &log),
+        Probe::new("cpu", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log),
     );
     let engine = baseEngine(&late)
         .subengine_with(
@@ -39,13 +39,13 @@ fn factories_share_the_engine_queues() {
             Box::new(move |wiring| {
                 lock(&sink)
                     .push((
-                        wiring.ops_queue(Cpu),
-                        wiring.ops_queue(Cpu),
+                        wiring.ops_queue(QueueKind::Cpu),
+                        wiring.ops_queue(QueueKind::Cpu),
                     ));
                 lock(&sink)
                     .push((
-                        wiring.ops_queue(Gpu),
-                        wiring.ops_queue(Shared),
+                        wiring.ops_queue(QueueKind::Gpu),
+                        wiring.ops_queue(QueueKind::Shared),
                     ));
                 Ok(probe as Arc<dyn Subengine>)
             }),

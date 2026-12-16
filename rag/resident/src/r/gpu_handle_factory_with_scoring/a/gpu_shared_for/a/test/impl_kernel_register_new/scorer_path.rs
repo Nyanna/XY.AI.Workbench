@@ -10,6 +10,6 @@ pub(crate) fn scorer_path() -> ComputePath {
         kernel: "test_kernel".to_string(),
         dtype: DTypeD::F32,
         variant: Variant::default(),
-        lane: Query,
+        lane: LaneKind::Query,
     }
 }

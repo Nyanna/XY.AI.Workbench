@@ -16,7 +16,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::clone::Clone;
 use std::mem::drop;
 use std::sync::Arc;
-use std::thread::scope;
+use std::thread;
 
 #[test]
 fn drop_cancels_pending_tasks() {
@@ -25,7 +25,7 @@ fn drop_cancels_pending_tasks() {
     wait_untilEngine(|| cpu.activations() >= 1);
     let pending = engine.enqueue_embedding(embedding_specEngine(), paramsEngine(1)).unwrap();
     let gate = Arc::clone(&engine.gate);
-    scope(|s| {
+    thread::scope(|s| {
         s.spawn(|| {
             wait_untilEngine(|| gate.is_closed());
             cpu.release();

@@ -22,7 +22,7 @@ pub(crate) fn preflight<T>(
     if let Some(i) = combo.seq_lens.iter().position(|len| *len == 0) {
         return Err(format!("sequence length at position {i} is zero"));
     }
-    let batch = combo.value(&batch_sizeCapability()).map(|v| v.as_str());
+    let batch = combo.value(&crate::c::batch_size_capability::batch_sizeCapability()).map(|v| v.as_str());
     let n = query_count_from_value(batch, max_queries).map_err(|e| e.to_string())?;
     let checked = precision(combo)?;
     Ok((n, checked))

@@ -40,13 +40,13 @@ impl Eviction {
             }
         };
         let Some(tracked) = taken else {
-            return Gone;
+            return StepEviction::Gone;
         };
         let spec = tracked.spec;
         let mut table = self.swap.next_table();
         let mut map = match self.store.next() {
             Ok(map) => map,
-            Err(e) => return self.restore(key, tracked, Map(e)),
+            Err(e) => return self.restore(key, tracked, AbortCause::Map(e)),
         };
         let in_table = table.remove(&spec.region);
         let in_map = map.remove(spec.segment);
@@ -55,12 +55,12 @@ impl Eviction {
                 "eviction index={} victim={} segment={} skipped: region unknown", self
                 .index, key.0, spec.segment.0
             );
-            return Skipped;
+            return StepEviction::Skipped;
         }
         let epoch = if in_table {
             match self.swap.publish(table) {
                 Ok(epoch) => epoch,
-                Err(e) => return self.restore(key, tracked, Table(e)),
+                Err(e) => return self.restore(key, tracked, AbortCause::Table(e)),
             }
         } else {
             self.swap.published_epoch()
@@ -77,7 +77,7 @@ impl Eviction {
                     bytes: spec.size,
                     tier,
                 });
-            if reason != Idle {
+            if reason != EvictReason::Idle {
                 let floor = &mut st.floors[tier.index()];
                 *floor = floor.max(tracked.priority);
             }
@@ -96,6 +96,6 @@ impl Eviction {
             decision.index, key.0, decision.segment.0, decision.size, decision.bytes,
             decision.hits, reason
         );
-        Evicted(decision)
+        StepEviction::Evicted(decision)
     }
 }

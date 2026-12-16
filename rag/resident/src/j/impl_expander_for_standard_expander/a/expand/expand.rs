@@ -1,4 +1,3 @@
-use crate::a::operation_kind::OperationKind::Pooling as OperationKindPooling;
 use crate::j::impl_expander_for_standard_expander::a::expand::a::cross_encoder_axis::CROSS_ENCODER_AXIS;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::config_error::ConfigError;
@@ -56,15 +55,15 @@ pub(crate) fn expand(
         TaskSpec::Embedding { task, target_index } => {
             ("embedding", expand_embedding(task, target_index.as_ref(), models, idle)?)
         }
-        Similarity(spec) => expand_similarity(spec, models, capabilities)?,
-        Other { kind } => {
-            return Err(ForeignTaskKind {
+        TaskSpec::Similarity(spec) => expand_similarity(spec, models, capabilities)?,
+        TaskSpec::Other { kind } => {
+            return Err(ExpandErrorExpander::ForeignTaskKind {
                 expected: EXPECTED_TASK_KINDSExpander.to_string(),
                 got: kind.clone(),
             });
         }
     };
-    debug!("expand: task kind {label}, {} operations", chain.len());
+    log::debug!("expand: task kind {label}, {} operations", chain.len());
     Ok(chain)
 }
 
@@ -80,10 +79,10 @@ pub(crate) fn expand_embedding(
     let model = &task.model;
     let mode = task.mode;
     let prefix = match mode {
-        Query => &descriptor.query_prefix,
-        Passage => &descriptor.passage_prefix,
+        EmbeddingMode::Query => &descriptor.query_prefix,
+        EmbeddingMode::Passage => &descriptor.passage_prefix,
     };
-    let encoder_env = Any;
+    let encoder_env = ExecutionEnvironment::Any;
     let params = |
         resource_kind: ResourceKind,
         environment: ExecutionEnvironment,
@@ -98,8 +97,8 @@ pub(crate) fn expand_embedding(
     chain
         .push(
             planExpander(
-                Tokenization,
-                params(Tokenizer, CpuOnly, None),
+                OperationKind::Tokenization,
+                params(ResourceKind::Tokenizer, ExecutionEnvironment::CpuOnly, None),
                 OperationConfig {
                     prefix: Some(prefix.clone()),
                     max_seq_len: Some(descriptor.max_seq_len),
@@ -111,7 +110,7 @@ pub(crate) fn expand_embedding(
         .push(
             planExpander(
                 OperationKind::Embedding,
-                params(Encoder, encoder_env, None)
+                params(ResourceKind::Encoder, encoder_env, None)
                     .with_dimension(descriptor.dimension),
                 OperationConfig {
                     dtype: Some(descriptor.storage_dtype),
@@ -119,12 +118,12 @@ pub(crate) fn expand_embedding(
                 },
             ),
         );
-    if descriptor.pooling != PerToken {
+    if descriptor.pooling != Pooling::PerToken {
         chain
             .push(
                 planExpander(
-                    OperationKindPooling,
-                    params(Encoder, encoder_env, None),
+                    OperationKind::Pooling,
+                    params(ResourceKind::Encoder, encoder_env, None),
                     OperationConfig {
                         pooling: Some(descriptor.pooling),
                         ..OperationConfig::default()
@@ -136,8 +135,8 @@ pub(crate) fn expand_embedding(
         chain
             .push(
                 planExpander(
-                    L2Normalization,
-                    params(Encoder, encoder_env, None),
+                    OperationKind::L2Normalization,
+                    params(ResourceKind::Encoder, encoder_env, None),
                     OperationConfig::default(),
                 ),
             );
@@ -146,8 +145,8 @@ pub(crate) fn expand_embedding(
         chain
             .push(
                 planExpander(
-                    IndexWrite,
-                    params(Index, encoder_env, Some(index)),
+                    OperationKind::IndexWrite,
+                    params(ResourceKind::Index, encoder_env, Some(index)),
                     OperationConfig::default(),
                 ),
             );
@@ -162,11 +161,11 @@ pub(crate) fn expand_similarity(
 ) -> Result<(&'static str, Vec<PlannedOperation>), ExpandErrorExpander> {
     let descriptor = lookup_model(models, spec.model.as_str())?;
     if spec.params.top_k == 0 {
-        return Err(Config(ZeroTopK));
+        return Err(ExpandErrorExpander::Config(ConfigError::ZeroTopK));
     }
-    if let CrossEncoder(name) = &spec.scorer {
+    if let ScorerChoice::CrossEncoder(name) = &spec.scorer {
         if !capabilities.contains(&Name::new(CROSS_ENCODER_AXIS), &Name::new(name)) {
-            return Err(ScoringUnavailable {
+            return Err(ExpandErrorExpander::ScoringUnavailable {
                 scorer: name.clone(),
             });
         }
@@ -185,7 +184,7 @@ pub(crate) fn expand_similarity(
         )
     };
     match &spec.scorer {
-        Vector(scoring) => {
+        ScorerChoice::Vector(scoring) => {
             let chain = vec![
                 planExpander(OperationKind::Similarity, params(ResourceKind::Scorer,
                 ExecutionEnvironment::Any, Some(& index)).with_dimension(descriptor
@@ -198,7 +197,7 @@ pub(crate) fn expand_similarity(
             ];
             Ok(("similarity", chain))
         }
-        CrossEncoder(name) => {
+        ScorerChoice::CrossEncoder(name) => {
             let chain = vec![
                 planExpander(OperationKind::Tokenization, params(ResourceKind::Tokenizer,
                 ExecutionEnvironment::CpuOnly, Some(& index),), OperationConfig {

@@ -12,13 +12,13 @@ impl VariableLayout {
     pub(crate) fn slot_range(&self, slot: SlotKernel) -> Option<Range<u64>> {
         let i = slot.0 as usize;
         match &self.repr {
-            Offsets(o) => {
+            VariableRepr::Offsets(o) => {
                 if i + 1 >= o.len() {
                     return None;
                 }
                 Some(o[i]..o[i + 1])
             }
-            Extents { by_slot, .. } => {
+            VariableRepr::Extents { by_slot, .. } => {
                 let e = by_slot.get(i)?;
                 Some(e.start..e.start + e.len)
             }

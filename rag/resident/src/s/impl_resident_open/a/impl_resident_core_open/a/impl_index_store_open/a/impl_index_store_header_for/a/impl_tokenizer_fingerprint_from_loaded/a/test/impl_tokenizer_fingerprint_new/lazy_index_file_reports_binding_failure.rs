@@ -10,7 +10,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::write_file_parquet::write_fileParquet;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::write_temp_parquet::write_tempParquet;
 use std::convert::Into;
-use std::fs::remove_file;
 use std::string::ToString;
 use std::sync::Arc;
 
@@ -25,5 +24,5 @@ fn lazy_index_file_reports_binding_failure() {
     assert!(text.contains("Indexdatei nicht kompatibel:"), "{text}");
     assert!(text.contains("[model_id: erwartet 'another-model'"), "{text}");
     assert!(file.ensure_open().is_err());
-    let _ = remove_file(path);
+    let _ = std::fs::remove_file(path);
 }

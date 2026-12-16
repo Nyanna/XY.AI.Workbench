@@ -12,6 +12,6 @@ impl TableSwap {
             .readers
             .remove(&id)
             .map(|_| ())
-            .ok_or(UnknownReader(id))
+            .ok_or(TableSwapError::UnknownReader(id))
     }
 }

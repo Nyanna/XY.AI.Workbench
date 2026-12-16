@@ -29,7 +29,7 @@ use std::option::Option::Some;
 
 #[test]
 fn vector_similarity_chain() {
-    let spec = similarity(Vector(DotProduct), 5);
+    let spec = similarity(ScorerChoice::Vector(Scoring::DotProduct), 5);
     let ops = expand(&spec, &models(), &CapabilitySet::new(), None).unwrap();
     assert_eq!(kinds(& ops), vec![OperationKind::Similarity, OperationKind::TopK]);
     let index = IndexId::new("42");

@@ -34,7 +34,7 @@ fn score_range_accumulates_all_chunks() {
         SEGWork,
         Workspace::new(0, 10),
         Duration::from_secs(60),
-        Query,
+        TaskClass::Query,
         &g,
         &mut rs,
     )

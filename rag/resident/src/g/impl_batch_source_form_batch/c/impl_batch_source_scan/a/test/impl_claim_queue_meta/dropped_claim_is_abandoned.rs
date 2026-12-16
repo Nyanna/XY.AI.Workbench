@@ -12,7 +12,7 @@ use std::result::Result::Err;
 fn dropped_claim_is_abandoned() {
     let q = QQueue::new();
     let t = q.push(0, 0);
-    let e = q.epoch(Completed);
+    let e = q.epoch(Channel::Completed);
     drop(q.take().unwrap());
     assert_eq!(t.state(), StateQueue::Abandoned);
     assert_eq!(t.take_result(), Err(ResultErrorQueue::Abandoned));

@@ -17,16 +17,16 @@ impl ModelRegistry {
         descriptor: &ModelDescriptor,
         class: DeviceClass,
     ) -> Result<LoadedEncoder, RegistryError> {
-        descriptor.validate().map_err(Config)?;
+        descriptor.validate().map_err(RegistryError::Config)?;
         let factory = self
             .factories
             .get(&descriptor.architecture)
-            .ok_or_else(|| UnsupportedArchitecture(
+            .ok_or_else(|| RegistryError::UnsupportedArchitecture(
                 descriptor.architecture.clone(),
             ))?;
         let encoder = factory
             .build(descriptor, class)
-            .map_err(|reason| Load {
+            .map_err(|reason| RegistryError::Load {
                 architecture: descriptor.architecture.clone(),
                 reason,
             })?;

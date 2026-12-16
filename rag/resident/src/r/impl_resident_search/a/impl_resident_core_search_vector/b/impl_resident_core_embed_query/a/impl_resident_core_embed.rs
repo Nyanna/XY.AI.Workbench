@@ -26,7 +26,7 @@ impl ResidentCore {
         if let Some(request) = &target {
             self.store(&request.index.0)?;
         }
-        self.run(Embed {
+        self.run(ResidentTask::Embed {
             texts,
             mode,
             model: self.model.clone(),

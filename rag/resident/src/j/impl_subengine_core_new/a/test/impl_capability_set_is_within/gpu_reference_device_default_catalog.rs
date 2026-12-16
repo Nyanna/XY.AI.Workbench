@@ -29,9 +29,9 @@ use std::option::Option::Some;
 fn gpu_reference_device_default_catalog() {
     let probe = reference_probe();
     let det = detect_capabilities(
-        GpuHandle(0),
-        Some(&probe),
-        &CapabilityConfig::default(),
+            DeviceHandle::Gpu(0),
+            Some(&probe),
+            &CapabilityConfig::default(),
         )
         .unwrap();
     let c = &det.capabilities;

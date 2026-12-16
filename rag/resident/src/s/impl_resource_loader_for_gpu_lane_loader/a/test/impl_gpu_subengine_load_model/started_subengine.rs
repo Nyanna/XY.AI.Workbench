@@ -9,10 +9,10 @@ use std::time::Instant;
 
 pub(crate) fn startedSubengine(sub: &GpuSubengine, id: &ModelId, now: Instant) -> LoadTicket<LoadedEncoder> {
     match sub.request_model(id, 1, now).unwrap() {
-        Started(ticket) => ticket,
-        Ready(_) => panic!("already ready"),
-        Loading => panic!("already loading"),
-        Backoff { .. } => panic!("in backoff"),
-        Unavailable => panic!("unavailable"),
+        InitRequest::Started(ticket) => ticket,
+        InitRequest::Ready(_) => panic!("already ready"),
+        InitRequest::Loading => panic!("already loading"),
+        InitRequest::Backoff { .. } => panic!("in backoff"),
+        InitRequest::Unavailable => panic!("unavailable"),
     }
 }

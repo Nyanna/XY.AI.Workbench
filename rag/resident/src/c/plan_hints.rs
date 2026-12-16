@@ -45,9 +45,9 @@ pub(crate) fn plan_hints(ranges: &[Option<Span>]) -> HintPlan {
         covered += u128::from(run_end - run_start);
     }
     if covered * 2 >= u128::from(span_len) {
-        Dense((start, span_len))
+        HintPlan::Dense((start, span_len))
     } else {
-        Scattered(distinct)
+        HintPlan::Scattered(distinct)
     }
 }
 

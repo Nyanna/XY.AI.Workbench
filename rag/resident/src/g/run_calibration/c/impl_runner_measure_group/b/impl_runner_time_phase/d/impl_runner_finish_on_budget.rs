@@ -9,7 +9,7 @@ impl<'a> Runner<'a> {
         for i in 0..slots.len() {
             if slots[i].result.is_none() {
                 let outcome = if slots[i].samples.is_empty() {
-                    Skipped(Budget)
+                    Outcome::Skipped(SkipReason::Budget)
                 } else {
                     self.measured(&slots[i], false)
                 };

@@ -17,7 +17,7 @@ use std::sync::atomic::Ordering;
 #[test]
 fn immediate_stream_notification_is_not_lost() {
     let (gc, count) = tracker();
-    let (stream, _) = notify_stream(Immediate);
+    let (stream, _) = notify_stream(NotifyMode::Immediate);
     let (event, _ctl) = Event::mock();
     drop(gc.submit(lane_with(stream), event, 2));
     assert_eq!(count.load(Ordering::SeqCst), 1);

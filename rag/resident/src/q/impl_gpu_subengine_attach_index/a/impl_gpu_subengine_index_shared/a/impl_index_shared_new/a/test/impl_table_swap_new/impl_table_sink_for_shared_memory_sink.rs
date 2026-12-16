@@ -7,8 +7,7 @@ use std::ops::IndexMut;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
-use std::sync::atomic::Ordering::Relaxed;
-use std::sync::atomic::Ordering::Release;
+use std::sync::atomic::Ordering;
 use std::sync::atomic::fence;
 
 impl TableSink for SharedMemorySink {
@@ -21,9 +20,9 @@ impl TableSink for SharedMemorySink {
             for (i, chunk) in bytes.chunks(8).enumerate() {
                 let mut word = [0u8; 8];
                 word[..chunk.len()].copy_from_slice(chunk);
-                self.words[base + i].store(u64::from_le_bytes(word), Relaxed);
+                self.words[base + i].store(u64::from_le_bytes(word), Ordering::Relaxed);
             }
-            fence(Release);
+            fence(Ordering::Release);
             Ok(())
         }
 }

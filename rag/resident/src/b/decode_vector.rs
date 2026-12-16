@@ -15,11 +15,11 @@ pub(crate) fn decode_vector(dtype: DTypeD, bytes: &[u8]) -> Result<Vec<f32>, Res
         DTypeD::F32 => 4,
         DTypeD::F16 | DTypeD::BF16 => 2,
         other => {
-            return Err(Index(format!("vectors cannot be stored as {other:?}")));
+            return Err(ResidentError::Index(format!("vectors cannot be stored as {other:?}")));
         }
     };
     if bytes.len() % width != 0 {
-        return Err(Index(format!(
+        return Err(ResidentError::Index(format!(
             "{} vector bytes are not a whole number of {dtype:?} values",
             bytes.len()
         )));

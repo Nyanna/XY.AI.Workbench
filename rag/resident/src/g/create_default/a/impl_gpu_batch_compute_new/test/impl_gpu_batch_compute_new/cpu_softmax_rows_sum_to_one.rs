@@ -10,7 +10,7 @@ use std::iter::Iterator;
 fn cpu_softmax_rows_sum_to_one() {
     let c = CpuBatchCompute::new();
     let x = fb(2, 3, &[1.0, 2.0, 3.0, 1000.0, 1000.0, 1000.0]);
-    let out = c.run(SoftmaxLastDim, &[&x]).unwrap();
+    let out = c.run(BatchKernel::SoftmaxLastDim, &[&x]).unwrap();
     for row in out.as_slice().chunks(3) {
         assert!((row.iter().sum::< f32 > () - 1.0).abs() < 1e-5);
     }

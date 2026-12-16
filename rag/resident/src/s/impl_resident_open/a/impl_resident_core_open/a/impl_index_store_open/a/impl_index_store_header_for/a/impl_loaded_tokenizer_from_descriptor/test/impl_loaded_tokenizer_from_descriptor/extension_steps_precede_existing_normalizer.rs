@@ -11,7 +11,7 @@ fn extension_steps_precede_existing_normalizer() {
     let strip = "{\"type\":\"Strip\",\"strip_left\":true,\"strip_right\":true}";
     let t = loadedTokenizer(word_levelTokenizer(&BASE_VOCAB, strip), 4);
     let n = ResolvedNormalization {
-        unicode_form: Nfc,
+        unicode_form: UnicodeForm::Nfc,
         lowercase: true,
         strip_accents: false,
     };

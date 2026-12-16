@@ -12,7 +12,7 @@ fn verify_reports_first_failing_entry_ascending() {
     checks.set(2, 2);
     checks.reverse();
     match s.verify() {
-        Err(Entry { entry, cause }) => {
+        Err(VerifyError::Entry { entry, cause }) => {
             assert_eq!(entry, EntryId(2));
             assert!(cause.contains("checksum mismatch"), "{cause}");
         }

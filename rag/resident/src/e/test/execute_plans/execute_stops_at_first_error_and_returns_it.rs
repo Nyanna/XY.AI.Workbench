@@ -9,7 +9,7 @@ use std::vec::Vec;
 #[test]
 fn execute_stops_at_first_error_and_returns_it() {
     let plans: Vec<LoadPlan> = (0..4)
-        .map(|i| Segments {
+        .map(|i| LoadPlan::Segments {
             segments: vec![i],
             bytes: 1,
         })

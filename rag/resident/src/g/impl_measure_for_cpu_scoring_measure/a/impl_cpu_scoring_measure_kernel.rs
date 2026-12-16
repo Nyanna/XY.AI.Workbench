@@ -19,7 +19,7 @@ impl CpuScoringMeasure {
             Some(FP32) => Ok(self.kernels[0].as_ref()),
             Some(COMPENSATED) => Ok(self.kernels[1].as_ref()),
             _ => {
-                Err(Config("unsupported CPU scoring resource".to_string()))
+                Err(MeasureError::Config("unsupported CPU scoring resource".to_string()))
             }
         }
     }

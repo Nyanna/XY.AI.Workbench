@@ -11,7 +11,7 @@ use std::sync::atomic::Ordering;
 
 #[test]
 fn load_summaries_error_keeps_earlier_loads() {
-    let (index, m) = manager_with(FailOn(3));
+    let (index, m) = manager_with(Mode::FailOn(3));
     let result = m.load_summaries(&[NodeId(1), NodeId(2), NodeId(3), NodeId(4)]);
     assert_eq!(result, Err(IndexError::NotFound));
     assert_eq!(index.calls.load(Ordering::SeqCst), 3);

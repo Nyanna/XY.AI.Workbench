@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<TensorRefError> for WeightError {
     fn from(e: TensorRefError) -> Self {
-        TensorRef(e)
+        WeightError::TensorRef(e)
     }
 }

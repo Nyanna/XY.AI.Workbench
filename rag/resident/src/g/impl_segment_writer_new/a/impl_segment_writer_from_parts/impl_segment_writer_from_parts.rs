@@ -21,7 +21,7 @@ use std::sync::Mutex;
 use std::sync::RwLock;
 use std::sync::atomic::AtomicU32;
 use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::Ordering;
 use std::time::Duration;
 use std::time::Instant;
 
@@ -37,7 +37,7 @@ impl SegmentWriter {
         let count = view.slot_count();
         if used_slots > count {
             return Err(
-                Slot(SlotOutOfRange {
+                WriteError::Slot(SlotError::SlotOutOfRange {
                     slot: used_slots,
                     count,
                 }),
@@ -45,7 +45,7 @@ impl SegmentWriter {
         }
         if states.slot_count() != count {
             return Err(
-                Slot(SlotOutOfRange {
+                WriteError::Slot(SlotError::SlotOutOfRange {
                     slot: states.slot_count(),
                     count,
                 }),
@@ -53,7 +53,7 @@ impl SegmentWriter {
         }
         if assignment.slot_count() != count {
             return Err(
-                Slot(SlotOutOfRange {
+                WriteError::Slot(SlotError::SlotOutOfRange {
                     slot: assignment.slot_count(),
                     count,
                 }),
@@ -61,14 +61,14 @@ impl SegmentWriter {
         }
         if next_write_no == 0 {
             return Err(
-                Slot(ValueCountMismatch {
+                WriteError::Slot(SlotError::ValueCountMismatch {
                     expected: 1,
                     got: 0,
                 }),
             );
         }
         Ok(SegmentWriter {
-            id: NEXT_WRITER_ID.fetch_add(1, Relaxed),
+            id: NEXT_WRITER_ID.fetch_add(1, Ordering::Relaxed),
             view,
             state: Mutex::new(WriterState {
                 cursor: used_slots,

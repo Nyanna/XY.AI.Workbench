@@ -17,7 +17,7 @@ use std::sync::atomic::Ordering;
 #[test]
 fn failed_stream_registration_keeps_event_query_path() {
     let (gc, count) = tracker();
-    let (stream, _) = notify_stream(Fail);
+    let (stream, _) = notify_stream(NotifyMode::Fail);
     let (event, ctl) = Event::mock();
     drop(gc.submit(lane_with(stream), event, 3));
     assert_eq!(gc.in_flight(), 1);

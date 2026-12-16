@@ -39,7 +39,7 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::string::ToString;
 use std::sync::Arc;
-use std::thread::sleep;
+use std::thread;
 use std::time::Duration;
 use std::time::Instant;
 
@@ -67,14 +67,14 @@ fn engine_starts_with_resident_parts_and_without_sub_engine() {
         .enqueue(embed_task(&["a"], Some(write_request(1))), TaskParams::default())
         .unwrap();
     let deadline = Instant::now() + Duration::from_secs(10);
-    while task.state() != Completed && Instant::now() < deadline {
-        sleep(Duration::from_millis(5));
+    while task.state() != TaskState::Completed && Instant::now() < deadline {
+        thread::sleep(Duration::from_millis(5));
     }
-    let expected = MissingPlanningCapability {
-        kind: Tokenization,
-        resource: Tokenizer,
+    let expected = PlanError::MissingPlanningCapability {
+        kind: OperationKind::Tokenization,
+        resource: ResourceKind::Tokenizer,
     };
-    let Some(Err(Failed(error))) = task.result() else {
+    let Some(Err(TaskError::Failed(error))) = task.result() else {
         panic!("task must fail with a plan error, state {:?}", task.state());
     };
     assert_eq!(error, & ResidentTaskError::Plan(expected.to_string()));

@@ -5,7 +5,7 @@ use arrow::array::FixedSizeListArray;
 use arrow::array::Float16Array;
 use arrow::array::StringArray;
 use arrow::array::UInt64Array;
-use arrow::datatypes::DataType::Float16;
+use arrow::datatypes::DataType;
 use arrow::datatypes::Field;
 use half::f16;
 use std::convert::From;
@@ -20,7 +20,7 @@ pub(crate) fn columns(rows: &[Row], dim: usize) -> Vec<ArrayRef> {
         .iter()
         .flat_map(|r| r.vector.iter().map(|b| f16::from_bits(*b)))
         .collect();
-    let item = Field::new("item", Float16, false);
+    let item = Field::new("item", DataType::Float16, false);
     let list = FixedSizeListArray::try_new(
             Arc::new(item),
             dim as i32,

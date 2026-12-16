@@ -13,10 +13,10 @@ use crate::c::scoring_fn::scoring;
 
 #[test]
 fn rejects_capabilities_beyond_the_reference() {
-    let mut cfg = configSubengine("x", CpuHandle);
-    cfg.own_capabilities = own_caps().with(operands(), "fp128");
+    let mut cfg = configSubengine("x", DeviceHandle::Cpu);
+    cfg.own_capabilities = own_caps().with(crate::c::operands::operands(), "fp128");
     assert!(invalid_text(config_error(cfg)).contains("reference"));
-    let mut cfg = configSubengine("x", GpuHandle(0));
-    cfg.own_capabilities = own_caps().with(scoring(), int8_vnni());
+    let mut cfg = configSubengine("x", DeviceHandle::Gpu(0));
+    cfg.own_capabilities = own_caps().with(crate::c::scoring_fn::scoring(), crate::c::int8_vnni::int8_vnni());
     assert!(invalid_text(config_error(cfg)).contains("reference"));
 }

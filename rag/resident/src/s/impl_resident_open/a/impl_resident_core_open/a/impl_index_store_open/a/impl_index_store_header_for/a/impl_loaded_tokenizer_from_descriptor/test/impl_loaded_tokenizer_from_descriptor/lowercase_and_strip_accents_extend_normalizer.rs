@@ -9,7 +9,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 #[test]
 fn lowercase_and_strip_accents_extend_normalizer() {
     let n = ResolvedNormalization {
-        unicode_form: None,
+        unicode_form: UnicodeForm::None,
         lowercase: true,
         strip_accents: true,
     };

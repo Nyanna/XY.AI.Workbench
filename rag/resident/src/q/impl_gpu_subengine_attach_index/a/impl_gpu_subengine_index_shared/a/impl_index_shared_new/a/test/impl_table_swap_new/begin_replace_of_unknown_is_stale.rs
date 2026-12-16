@@ -12,6 +12,6 @@ use std::result::Result::Err;
 fn begin_replace_of_unknown_is_stale() {
     let arena = arenaSegment(8192, SegmentArenaConfig::default());
     let s = arena.allocate(256).unwrap();
-    arena.release(&s, None).unwrap();
+    arena.release(&s, Readers::None).unwrap();
     assert_eq!(arena.begin_replace(& s), Err(SegmentArenaError::StaleRegion));
 }

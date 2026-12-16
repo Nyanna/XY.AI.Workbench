@@ -10,19 +10,18 @@ use std::default::Default;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::option::Option::Some;
-use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]
 fn concurrent_calls_are_independent() {
     let handles: Vec<_> = (0..4)
         .map(|_| {
-            spawn(|| {
+            std::thread::spawn(|| {
                 let probe = reference_probe();
                 detect_capabilities(
-                    GpuHandle(0),
-                    Some(&probe),
-                    &CapabilityConfig::default(),
+                        DeviceHandle::Gpu(0),
+                        Some(&probe),
+                        &CapabilityConfig::default(),
                     )
                     .unwrap()
             })

@@ -3,7 +3,7 @@ use crate::a::arena_kind::ArenaKind;
 
 pub(crate) fn weights_arena(capacity: u64) -> Arena {
     Arena {
-        kind: Weights,
+        kind: ArenaKind::Weights,
         capacity,
     }
 }

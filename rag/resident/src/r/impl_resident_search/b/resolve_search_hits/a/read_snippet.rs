@@ -6,7 +6,7 @@ use std::cmp::PartialEq;
 use std::fs::File;
 use std::io::Read;
 use std::io::Seek;
-use std::io::SeekFrom::Start;
+use std::io::SeekFrom;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::ops::IndexMut;
@@ -37,7 +37,7 @@ pub(crate) fn read_snippet(path: &Path, chunk: &ChunkMeta) -> Option<String> {
     let len = chunk.byte_end.checked_sub(chunk.byte_start)?;
     let mut buffer = [0; MAX_BYTES];
     let bytes = &mut buffer[..len.min(MAX_BYTES as u64) as usize];
-    file.seek(Start(chunk.byte_start)).ok()?;
+    file.seek(SeekFrom::Start(chunk.byte_start)).ok()?;
     file.read_exact(bytes).ok()?;
     let after = file.metadata().ok()?;
     if after.len() != metadata.len() || file_mtime(&after)? != (secs, nanos) {

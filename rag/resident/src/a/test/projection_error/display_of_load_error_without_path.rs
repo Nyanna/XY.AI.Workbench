@@ -5,7 +5,7 @@ use std::string::ToString;
 
 #[test]
 fn display_of_load_error_without_path() {
-    let err = Load {
+    let err = ProjectionError::Load {
         path: None,
         reason: "boom".into(),
     };

@@ -6,6 +6,6 @@ use crate::m::impl_device_transfer_load_mapped::a::impl_device_transfer_load_map
 
 #[test]
 fn cpu_device_is_unavailable() {
-    let err = GpuBackendGpu::new(CpuHandle, capsGpu(), 0).unwrap_err();
+    let err = GpuBackendGpu::new(DeviceHandle::Cpu, capsGpu(), 0).unwrap_err();
     assert!(matches!(err, BackendErrorMemory::DeviceMemoryUnavailable(_)));
 }

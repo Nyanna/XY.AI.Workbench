@@ -63,7 +63,7 @@ fn idle_ranges_are_marked_cold_without_evicting_anything() {
     assert!(sub.evict_expired(later).is_empty());
     let cold: Vec<_> = lock(&advisor.0)
         .iter()
-        .filter(|(_, _, a)| *a == Cold)
+        .filter(|(_, _, a)| *a == AdviceAdvice::Cold)
         .cloned()
         .collect();
     assert_eq!(cold.len(), 2);

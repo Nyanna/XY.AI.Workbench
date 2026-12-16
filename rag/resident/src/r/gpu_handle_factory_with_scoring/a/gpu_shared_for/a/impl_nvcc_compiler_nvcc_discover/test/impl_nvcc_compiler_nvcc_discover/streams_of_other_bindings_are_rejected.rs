@@ -19,7 +19,7 @@ use std::option::Option::Some;
 fn streams_of_other_bindings_are_rejected() {
     let rig = rigDriver();
     let lane = Lane::new(
-        LaneConfig::preset(Query, GpuHandle(0)),
+        LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
         Some(Box::new(ForeignStream)),
     );
     let result = DriverLauncherDriver

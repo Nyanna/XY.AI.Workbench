@@ -35,7 +35,7 @@ pub(crate) fn extend_normalizer(
     tokenizer
         .with_normalizer(Some(Sequence::new(steps)))
         .map(|_| ())
-        .map_err(|e| Normalization {
+        .map_err(|e| TokenizerLoadError::Normalization {
             id: id.to_string(),
             cause: e.to_string(),
         })
@@ -45,7 +45,7 @@ pub(crate) fn extension_steps(n: ResolvedNormalization) -> Vec<NormalizerWrapper
     let mut steps: Vec<NormalizerWrapper> = Vec::new();
     if n.strip_accents {
         match n.unicode_form {
-            Nfkc | Nfkd => steps.push(NFKD.into()),
+            UnicodeForm::Nfkc | UnicodeForm::Nfkd => steps.push(NFKD.into()),
             _ => steps.push(NFD.into()),
         }
         steps.push(StripAccents.into());
@@ -54,11 +54,11 @@ pub(crate) fn extension_steps(n: ResolvedNormalization) -> Vec<NormalizerWrapper
         steps.push(Lowercase.into());
     }
     match n.unicode_form {
-        None => {}
-        Nfc => steps.push(NFC.into()),
-        Nfd => steps.push(NFD.into()),
-        Nfkc => steps.push(NFKC.into()),
-        Nfkd => steps.push(NFKD.into()),
+        UnicodeForm::None => {}
+        UnicodeForm::Nfc => steps.push(NFC.into()),
+        UnicodeForm::Nfd => steps.push(NFD.into()),
+        UnicodeForm::Nfkc => steps.push(NFKC.into()),
+        UnicodeForm::Nfkd => steps.push(NFKD.into()),
     }
     steps
 }

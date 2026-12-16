@@ -11,7 +11,6 @@ use crate::a::task_id::TaskId;
 use crate::i::impl_collector_chain_collect::a::build_report::a::compute_metrics::compute_metrics;
 use std::clone::Clone;
 use std::cmp::Ord;
-use std::cmp::Ordering::Equal;
 use std::cmp::Ordering;
 use std::cmp::PartialOrd;
 use std::iter::Iterator;
@@ -29,7 +28,7 @@ pub(crate) fn build_report(
     options: ReportOptions,
     source_link: &dyn Fn(EntryId) -> Option<String>,
 ) -> Result<SimilarityReport, ReportError> {
-    let params = params.ok_or(MissingSearchParams)?;
+    let params = params.ok_or(ReportError::MissingSearchParams)?;
     let mut valid: Vec<&HitResult> = input
         .hits
         .iter()
@@ -65,7 +64,7 @@ pub(crate) fn build_report(
 pub(crate) fn rank_orderSimilarityReport(a: &HitResult, b: &HitResult) -> Ordering {
     b.score
         .partial_cmp(&a.score)
-        .unwrap_or(Equal)
+        .unwrap_or(Ordering::Equal)
         .then_with(|| a.id.cmp(&b.id))
 }
 

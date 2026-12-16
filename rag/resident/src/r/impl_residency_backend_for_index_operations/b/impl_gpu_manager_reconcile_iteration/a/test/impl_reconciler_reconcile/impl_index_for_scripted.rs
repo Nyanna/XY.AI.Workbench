@@ -17,7 +17,7 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 impl Index for Scripted {
@@ -35,7 +35,7 @@ impl Index for Scripted {
 
     fn read(&self, _id: EntryId) -> PayloadIndex {
         self.log.lock().unwrap().push("read");
-        let n = self.reads.fetch_add(1, SeqCst) + 1;
+        let n = self.reads.fetch_add(1, Ordering::SeqCst) + 1;
         PayloadIndex {
             vector: vec![n].into(),
             meta: Vec::new().into(),
@@ -64,6 +64,6 @@ impl Index for Scripted {
         _id: EntryId,
         _payload: PayloadRef<'_>,
     ) -> Result<Stamp, IndexError> {
-        Err(NotFound)
+        Err(IndexError::NotFound)
     }
 }

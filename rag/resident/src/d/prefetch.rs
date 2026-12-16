@@ -7,5 +7,5 @@ use std::result::Result;
 
 /// Equivalent to `advise(target, Advice::WillNeed, range)`.
 pub(crate) fn prefetch(target: &dyn AdviceTarget, range: PageRange) -> Result<(), AdviceError> {
-    advise(target, WillNeed, range)
+    advise(target, AdviceAdvice::WillNeed, range)
 }

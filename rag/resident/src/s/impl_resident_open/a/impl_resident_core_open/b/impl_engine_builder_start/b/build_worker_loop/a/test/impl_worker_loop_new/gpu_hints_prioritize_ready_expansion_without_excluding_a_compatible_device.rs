@@ -38,12 +38,12 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::Mutex;
-use std::sync::mpsc::channel;
+use std::sync::mpsc;
 use std::vec::Vec;
 
 #[test]
 fn gpu_hints_prioritize_ready_expansion_without_excluding_a_compatible_device() {
-    for hint in [None, Some(Encoder), Some(Scorer)] {
+    for hint in [None, Some(ResourceKind::Encoder), Some(ResourceKind::Scorer)] {
         let processor = Processor::<
             (),
             (),
@@ -54,12 +54,12 @@ fn gpu_hints_prioritize_ready_expansion_without_excluding_a_compatible_device() 
             (),
             NoPlanner,
         >::new(NoPlanner);
-        let shared = processor.ops_queue_arc(Shared);
+        let shared = processor.ops_queue_arc(QueueKind::Shared);
         let tickets = [
-            CpuOnly,
-            GpuOnly,
-            Any,
-            Any,
+            ExecutionEnvironment::CpuOnly,
+            ExecutionEnvironment::GpuOnly,
+            ExecutionEnvironment::Any,
+            ExecutionEnvironment::Any,
         ]
             .into_iter()
             .enumerate()
@@ -68,7 +68,7 @@ fn gpu_hints_prioritize_ready_expansion_without_excluding_a_compatible_device() 
                 shared.push(meta(env, id), Chunk(id))
             })
             .collect::<Vec<_>>();
-        let (tx, rx) = channel();
+        let (tx, rx) = mpsc::channel();
         let topology = NotificationTopology::new(1, Arc::new(|| {}));
         let completion = Arc::new(GpuCompletion::new(topology.notifier(0).unwrap()));
         let make_loop = || {
@@ -79,7 +79,7 @@ fn gpu_hints_prioritize_ready_expansion_without_excluding_a_compatible_device() 
                 if pulls < 2 {
                     if let Some(mut claim) = queue
                         .take_where(|m| {
-                            m.0.environment() != CpuOnly
+                            m.0.environment() != ExecutionEnvironment::CpuOnly
                         })
                     {
                         pulls += 1;
@@ -95,7 +95,7 @@ fn gpu_hints_prioritize_ready_expansion_without_excluding_a_compatible_device() 
                             kind,
                             requirements: ResourceRequirements::new(
                                 kind,
-                                GpuOnly,
+                                ExecutionEnvironment::GpuOnly,
                             ),
                         })
                         .into_iter()
@@ -107,7 +107,7 @@ fn gpu_hints_prioritize_ready_expansion_without_excluding_a_compatible_device() 
             let events = tx.clone();
             let cpu = Feed(move || {
                 let Some(mut claim) = queue
-                    .take_where(|m| m.0.environment() != GpuOnly)
+                    .take_where(|m| m.0.environment() != ExecutionEnvironment::GpuOnly)
                 else {
                     return IterationOutcome::default();
                 };

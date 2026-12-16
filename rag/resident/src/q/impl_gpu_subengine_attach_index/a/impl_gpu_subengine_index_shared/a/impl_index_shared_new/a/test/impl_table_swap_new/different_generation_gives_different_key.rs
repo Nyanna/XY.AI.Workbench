@@ -16,7 +16,7 @@ fn different_generation_gives_different_key() {
             &[handleLaunch(0, generation)],
             DTypeD::F32,
             Variant::default(),
-            Query,
+            LaneKind::Query,
         )
     };
     assert_ne!(new(1), new(2));

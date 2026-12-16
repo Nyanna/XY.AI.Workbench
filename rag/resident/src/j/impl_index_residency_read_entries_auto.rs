@@ -54,7 +54,7 @@ pub(crate) fn locate_hints(index: &dyn Index, ids: &[EntryId]) -> Vec<Option<Spa
     else {
         return none;
     };
-    if !index.access_methods().contains(&Range) {
+    if !index.access_methods().contains(&AccessMethod::Range) {
         return none;
     }
     let ranges = match index.byte_ranges(min, max) {

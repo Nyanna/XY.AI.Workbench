@@ -21,6 +21,6 @@ fn generations_and_liveness() {
     assert_eq!(r1.generation(), Generation(1));
     assert!(b.is_live(&r1) && !b.is_live(&r0));
     assert_eq!(b.free(WBookkeeping, &r0), Err(FreeError::Mismatch));
-    let s = b.allocate(Staging, 10).unwrap();
+    let s = b.allocate(ArenaKind::Staging, 10).unwrap();
     assert_eq!(s.generation(), Generation(0));
 }

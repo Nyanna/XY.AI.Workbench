@@ -15,7 +15,7 @@ use std::string::ToString;
 fn to_host_propagates_backend_error() {
     let b = CountingMaterialization::new(vec![0; 8], true);
     let src = deviceMaterialization(&b, LayoutLayout::contiguous(&[2], DTypeD::F32));
-    let e = materialize(ToHost, src).unwrap_err();
+    let e = materialize(Materialization::ToHost, src).unwrap_err();
     assert_eq!(e, MaterializeError::Access(AccessError::Backend("boom".into())));
     assert!(! e.to_string().is_empty());
 }

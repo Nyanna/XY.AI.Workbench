@@ -15,7 +15,7 @@ where
     OE: Send + 'static, {
     /// Prebuilt sub-engine together with its feed steps and lane routing.
     fn subengine_handle(mut self, h: SubengineHandle) -> Self {
-        self.subengines.push(ReadyHandle(h));
+        self.subengines.push(SubengineSpec::ReadyHandle(h));
         self
     }
 }

@@ -26,7 +26,7 @@ fn fused_failures_release_regions() {
     let (q0, _, _) = queries();
     let qs: Vec<&[f32]> = vec![& q0];
     for outcome in [
-        Ok(Partial {
+        Ok(LaunchOutcome::Partial {
             queries_done: 0,
             hits: 0,
         }),
@@ -42,7 +42,7 @@ fn fused_failures_release_regions() {
         fail_alloc: true,
         ..Arc::try_unwrap(MockIo::new(vec![])).ok().unwrap()
     });
-    let (op, specs) = fused(Ok(Hits { hits: 0 }), &io, None);
+    let (op, specs) = fused(Ok(LaunchOutcome::Hits { hits: 0 }), &io, None);
     assert!(
         matches!(op.top_k(& f.req(f.fixed(48), 0..2, & qs, 2)),
         Err(MaxSimError::Launch(_)))
@@ -53,7 +53,7 @@ fn fused_failures_release_regions() {
         fail_upload: true,
         ..Arc::try_unwrap(MockIo::new(vec![])).ok().unwrap()
     });
-    let (op, _) = fused(Ok(Hits { hits: 0 }), &io, None);
+    let (op, _) = fused(Ok(LaunchOutcome::Hits { hits: 0 }), &io, None);
     assert!(
         matches!(op.top_k(& f.req(f.fixed(48), 0..2, & qs, 2)),
         Err(MaxSimError::Launch(_)))

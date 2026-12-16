@@ -20,8 +20,8 @@ impl KernelRegister {
         library: LibraryKernelSource,
     ) -> KernelRegister {
         let capability = match device {
-            GpuHandle(_) => loader.device_capability(),
-            CpuHandle => None,
+            DeviceHandle::Gpu(_) => loader.device_capability(),
+            DeviceHandle::Cpu => None,
         };
         KernelRegister {
             device,

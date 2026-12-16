@@ -7,7 +7,7 @@ impl ArenaCapacities {
     /// `index - index / max(generations, 1)`: the share of the index arena that
     /// is not the largest single generation.
     pub(crate) fn generation_reserve(&self, generations: u32) -> u64 {
-        let idx = self.get(IndexSegments);
+        let idx = self.get(ArenaKind::IndexSegments);
         idx - idx / u64::from(generations.max(1))
     }
 }

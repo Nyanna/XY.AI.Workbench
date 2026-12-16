@@ -6,7 +6,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 impl TableSink for SwitchSink {
     fn write_visible(
@@ -14,7 +14,7 @@ impl TableSink for SwitchSink {
         _region: &RegionHandle,
         _bytes: &[u8],
     ) -> Result<(), String> {
-        if self.fail.load(SeqCst) {
+        if self.fail.load(Ordering::SeqCst) {
             return Err("table sink down".to_string());
         }
         Ok(())

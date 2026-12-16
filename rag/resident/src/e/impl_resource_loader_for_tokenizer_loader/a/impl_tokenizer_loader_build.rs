@@ -15,15 +15,15 @@ use std::result::Result;
 impl TokenizerLoader {
     pub(crate) fn build(&self) -> Result<LoadedTokenizer, TokenizerLoadError> {
         let (tokenizer, id) = match &self.source {
-            File(path) => (read_tokenizer(path)?, path_id(path)),
-            Loaded { tokenizer, id } => (tokenizer.clone(), id.clone()),
+            TokenizerSource::File(path) => (read_tokenizer(path)?, path_id(path)),
+            TokenizerSource::Loaded { tokenizer, id } => (tokenizer.clone(), id.clone()),
         };
         let normalization = match &self.normalization {
             Some(source) => {
                 Some(
                     source
                         .load()
-                        .map_err(|cause| Normalization {
+                        .map_err(|cause| TokenizerLoadError::Normalization {
                             id: id.clone(),
                             cause,
                         })?,

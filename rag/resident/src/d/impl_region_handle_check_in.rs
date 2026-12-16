@@ -11,13 +11,13 @@ impl RegionHandle {
     /// Checks kind and bounds against an arena; generation is ignored.
     pub(crate) fn check_in(&self, arena: &Arena) -> Result<(), RegionError> {
         if arena.kind != self.arena {
-            return Err(ArenaMismatch {
+            return Err(RegionError::ArenaMismatch {
                 handle: self.arena,
                 arena: arena.kind,
             });
         }
         if !arena.contains(self.offset, self.len) {
-            return Err(OutOfBounds {
+            return Err(RegionError::OutOfBounds {
                 offset: self.offset,
                 len: self.len,
                 capacity: arena.capacity,

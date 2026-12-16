@@ -24,10 +24,10 @@ fn encoder_steps_are_keyed_by_kind_and_model() {
     for step in &steps {
         let key = batch_key_for(&step.planned);
         match step.planned.kind() {
-            Tokenization => {
+            OperationKind::Tokenization => {
                 assert_eq!(key, Some(BatchKey(format!("Tokenization/{}", model.0))));
             }
-            Embedding => {
+            OperationKind::Embedding => {
                 assert_eq!(key, Some(BatchKey(format!("Embedding/{}", model.0))));
             }
             other => assert_eq!(key, None, "{other:?}"),

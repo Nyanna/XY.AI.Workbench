@@ -8,21 +8,21 @@ use crate::b::mutation_error::MutationError;
 use crate::b::ptr_cell::PtrCell;
 use crate::f::impl_gap_guard_write_in_place::tests::doorbell_with_gap::doorbell_with_gap;
 use std::mem::drop;
-use std::thread::spawn;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
 fn concurrent_swaps_each_get_replaced_value() {
-    let cell = PtrCell::new_local(Root, 8);
+    let cell = PtrCell::new_local(LevelLevel::Root, 8);
     let mut handles = Vec::new();
     for t in 1..=4u64 {
         let c = cell.share();
         handles
             .push(
-                spawn(move || {
+                thread::spawn(move || {
                     let mut db = doorbell_with_gap(1, 0);
                     let gap = db.poll().unwrap().unwrap();
-                    let guard = GapGuard::enter(&gap, Batch);
+                    let guard = GapGuard::enter(&gap, KernelMode::Batch);
                     let mut olds = Vec::new();
                     for i in 0..1000u64 {
                         let new = (t * 100_000 + i + 1) * 8;

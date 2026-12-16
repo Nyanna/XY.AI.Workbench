@@ -23,9 +23,9 @@ fn pending_without_tracker_is_finished_inline() {
     let done = Arc::new(AtomicBool::new(true));
     let fail = Arc::new(AtomicBool::new(false));
     let fx = buildLane(
-        Tasks(1),
+        BatchLimit::Tasks(1),
         vec![gpu_laneGpu(& done, & fail)],
-        TestRunner::new(Pending),
+        TestRunner::new(Launch::Pending),
         false,
     );
     let t = entryLane(&fx.own, 1, Some("a"), &[]);

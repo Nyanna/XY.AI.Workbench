@@ -8,12 +8,12 @@ use std::default::Default;
 /// step outputs that stay on the device; the other arenas get small fixed capacities.
 pub(crate) fn resident_gpu_config(index_bytes: u64, workspace_bytes: u64) -> GpuConfig {
     let mut gpu = GpuConfig::default();
-    gpu.arenas.set(Weights, MIBArenas);
-    gpu.arenas.set(IndexSegments, index_bytes);
-    gpu.arenas.set(Workspace, workspace_bytes);
-    gpu.arenas.set(Staging, 4 * MIBArenas);
-    gpu.arenas.set(ParameterBlock, 64 * 1024);
-    gpu.arenas.set(MappedHost, 64 * 1024);
+    gpu.arenas.set(ArenaKind::Weights, MIBArenas);
+    gpu.arenas.set(ArenaKind::IndexSegments, index_bytes);
+    gpu.arenas.set(ArenaKind::Workspace, workspace_bytes);
+    gpu.arenas.set(ArenaKind::Staging, 4 * MIBArenas);
+    gpu.arenas.set(ArenaKind::ParameterBlock, 64 * 1024);
+    gpu.arenas.set(ArenaKind::MappedHost, 64 * 1024);
     gpu
 }
 

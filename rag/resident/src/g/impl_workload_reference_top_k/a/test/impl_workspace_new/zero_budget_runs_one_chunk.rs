@@ -19,7 +19,7 @@ fn zero_budget_runs_one_chunk() {
         &mut fixedWork(4),
         Workspace::new(0, 10),
         Duration::ZERO,
-        Indexing,
+        TaskClass::Indexing,
         &g,
         |_| Ok(()),
     )

@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<AccessError> for OutputError {
     fn from(e: AccessError) -> Self {
-        Memory(e)
+        OutputError::Memory(e)
     }
 }

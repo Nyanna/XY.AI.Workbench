@@ -27,7 +27,6 @@ use std::cmp::Ord;
 use std::default::Default;
 use std::iter::Extend;
 use std::iter::Iterator;
-use std::mem::take;
 use std::ops::Deref;
 use std::option::Option::Some;
 use std::vec::Vec;
@@ -47,7 +46,7 @@ impl CommunicationSlot {
             ..SlotReport::default()
         };
         let drained = self.consumer.drain();
-        let mut work = take(&mut self.deferred);
+        let mut work = std::mem::take(&mut self.deferred);
         work.extend(drained.writes);
         let mut buf: Vec<u8> = Vec::new();
         let mut remaining: Vec<EmbeddingWrite> = Vec::new();
@@ -62,20 +61,20 @@ impl CommunicationSlot {
                 &mut buf,
             );
             match step {
-                Applied(len) => {
+                WriteStep::Applied(len) => {
                     report.writes_applied += 1;
                     report.progress_bytes += len.max(1) as u64;
                 }
-                Skipped => {
+                WriteStep::Skipped => {
                     report.writes_skipped += 1;
                     report.progress_bytes += 1;
                 }
-                Failed(len) => {
+                WriteStep::Failed(len) => {
                     report.writes_failed += 1;
                     report.progress_bytes += len.max(1) as u64;
                 }
-                Unmapped => {
-                    report.defer_reason = Some(UnmappedAddress(*w));
+                WriteStep::Unmapped => {
+                    report.defer_reason = Some(DeferReason::UnmappedAddress(*w));
                     remaining.extend_from_slice(&work[i..]);
                     break;
                 }

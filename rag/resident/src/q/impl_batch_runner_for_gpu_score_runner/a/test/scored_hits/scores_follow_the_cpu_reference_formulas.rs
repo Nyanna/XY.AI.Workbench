@@ -16,7 +16,7 @@ fn scores_follow_the_cpu_reference_formulas() {
     let ring: Vec<RingEntry> = (0..3).map(|i| entry(i, i == 1)).collect();
     let dots: Vec<f32> = documents.iter().map(|d| dotCpu(&query, d)).collect();
     let norms: Vec<f32> = documents.iter().map(|d| dotCpu(d, d)).collect();
-    for scoring in [Cosine, DotProduct, NegEuclidean] {
+    for scoring in [Scoring::Cosine, Scoring::DotProduct, Scoring::NegEuclidean] {
         let hits = scored_hits(scoring, &query, &ring, &dots, &norms);
         for (hit, document) in hits.iter().zip(&documents) {
             let expected = score(scoring, &query, document);

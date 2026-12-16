@@ -20,7 +20,7 @@ use crate::i::text_query_fn::a::settle_addons::settleAddons;
 use std::clone::Clone;
 use std::convert::AsRef;
 use std::convert::From;
-use std::fmt::Debug;
+use std::fmt;
 use std::ops::Fn;
 use std::option::Option::None;
 use std::option::Option::Some;
@@ -37,7 +37,7 @@ pub(crate) async fn text_query<D, T, E>(
 where
     D: From<EmbeddingTask> + From<SimilarityJob>,
     T: AddonOutput,
-    E: Debug,
+    E: fmt::Debug,
 {
     let TextQuery {
         text,
@@ -49,18 +49,18 @@ where
         rerank_task_params,
         rerank,
     } = query;
-    let embed_job = EmbeddingTask::new(text, model, Query)
+    let embed_job = EmbeddingTask::new(text, model, EmbeddingMode::Query)
         .with_extensions(embed_extensions);
     let embedding = q.enqueue(D::from(embed_job), embed_task_params)?;
     let vectors: Vec<Vec<f32>> = {
-        let output = settleAddons(&embedding, Embedding).await?;
+        let output = settleAddons(&embedding, StageAddons::Embedding).await?;
         let vectors = output
             .embeddings()
-            .ok_or(UnexpectedOutput {
-                stage: Embedding,
+            .ok_or(AddonError::UnexpectedOutput {
+                stage: StageAddons::Embedding,
             })?;
         if vectors.is_empty() {
-            return Err(NoQueryVectors);
+            return Err(AddonError::NoQueryVectors);
         }
         vectors.to_vec()
     };
@@ -74,13 +74,13 @@ where
         params: search,
     };
     let similarity = q.enqueue(D::from(search_job), search_task_params)?;
-    let mut report = settle_report(&similarity, Similarity).await?;
+    let mut report = settle_report(&similarity, StageAddons::Similarity).await?;
     let mut rerank_task = None;
     if let (Some(policy), Some(queries)) = (rerank.as_ref(), rerank_queries) {
         if let Some(scoring) = (policy.as_ref())(&report) {
             let job = rerank_job(queries, &report, scoring);
             let task = q.enqueue(D::from(job), rerank_task_params)?;
-            report = settle_report(&task, Rerank).await?;
+            report = settle_report(&task, StageAddons::Rerank).await?;
             rerank_task = Some(task);
         }
     }
@@ -98,13 +98,13 @@ pub(crate) async fn settle_report<D, T, E>(
 ) -> Result<SimilarityReport, AddonError>
 where
     T: AddonOutput,
-    E: Debug,
+    E: fmt::Debug,
 {
     let output = settleAddons(task, stage).await?;
     output
         .similarity_report()
         .cloned()
-        .ok_or(UnexpectedOutput {
+        .ok_or(AddonError::UnexpectedOutput {
             stage,
         })
 }

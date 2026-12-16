@@ -1,4 +1,3 @@
-use std::fs::remove_dir_all;
 use crate::f::active_calibration::ActiveCalibration;
 use crate::e::calibration_record::CalibrationRecord;
 use crate::a::calibration_status::CalibrationStatus;
@@ -12,6 +11,7 @@ use crate::h::impl_resource_calibration_ready::tests::fingerprint_fn::fingerprin
 use crate::h::impl_resource_calibration_ready::tests::measured::measured;
 use std::clone::Clone;
 use std::convert::Into;
+use std::fs;
 
 #[test]
 fn distinguishes_compatible_model_change_from_execution_change() {
@@ -25,5 +25,5 @@ fn distinguishes_compatible_model_change_from_execution_change() {
     let incompatible = ResourceCalibration::new(dir.clone(), fp, true, |_| true);
     assert!(incompatible.ready().is_err());
     assert_eq!(incompatible.activate(measured).unwrap().status, CalibrationStatus::Measured);
-    remove_dir_all(dir).unwrap();
+    fs::remove_dir_all(dir).unwrap();
 }

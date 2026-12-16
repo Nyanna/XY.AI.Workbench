@@ -17,7 +17,7 @@ use std::sync::Arc;
 #[test]
 fn failed_planner_start_aborts() {
     let log = new_logEngine();
-    let probe = Probe::new("cpu", Cpu, &[Tokenizer], &log)
+    let probe = Probe::new("cpu", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log)
         .failing_start("nope");
     let late = LateSink::new();
     let e = start_error(baseEngine(&late).subengine(Arc::new(probe)).start());

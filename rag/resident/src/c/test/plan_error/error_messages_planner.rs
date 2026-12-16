@@ -26,7 +26,7 @@ fn error_messagesPlanner() {
         PlanError::TaskNotClaimable(ClaimErrorTask::Cancelled).to_string(),
         "Task nicht beanspruchbar: Cancelled"
     );
-    let inner = UnknownModel {
+    let inner = ExpandErrorExpander::UnknownModel {
         model: "m".to_string(),
     };
     assert_eq!(PlanError::Expand(inner.clone()).to_string(), inner.to_string());

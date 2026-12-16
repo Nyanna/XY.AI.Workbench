@@ -12,7 +12,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::passage_write::passage_write;
 use std::cmp::PartialEq;
 use std::default::Default;
-use std::fs::remove_dir_all;
+use std::fs;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::ops::Mul;
@@ -20,10 +20,10 @@ use std::option::Option::Some;
 
 #[test]
 fn embeds_a_unit_query_vector_and_returns_ranked_hits_up_to_the_limit() {
-    let config = core_config("search-vector", CpuOnly);
+    let config = core_config("search-vector", DeviceSelection::CpuOnly);
     let core = ResidentCore::open(&config).unwrap();
     let (passages, request, ids) = passage_write();
-    let written = core.embed(passages, Passage, Some(request)).unwrap();
+    let written = core.embed(passages, EmbeddingMode::Passage, Some(request)).unwrap();
     assert!(matches!(written, TaskResult::EntryRefs(refs) if refs == ids));
 
     let query = "which programming language is built for memory safety?";
@@ -41,5 +41,5 @@ fn embeds_a_unit_query_vector_and_returns_ranked_hits_up_to_the_limit() {
     assert_eq!(top[0].id, hits[0].id);
 
     core.shutdown().unwrap();
-    let _ = remove_dir_all(&config.index_dir);
+    let _ = fs::remove_dir_all(&config.index_dir);
 }

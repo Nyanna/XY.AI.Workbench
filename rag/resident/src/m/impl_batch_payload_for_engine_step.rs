@@ -25,11 +25,11 @@ impl BatchPayload for EngineStep<ResidentTask, ResidentTaskError> {
     }
 
     fn sequences(&self) -> &[Vec<u32>] {
-        if self.step.node.operation.kind() != Embedding {
+        if self.step.node.operation.kind() != OperationKind::Embedding {
             return &[];
         }
         match step_input(&self.step.node.input) {
-            Some(Ram(TokenSequences(sequences))) => sequences,
+            Some(StepOutput::Ram(RamData::TokenSequences(sequences))) => sequences,
             _ => &[],
         }
     }

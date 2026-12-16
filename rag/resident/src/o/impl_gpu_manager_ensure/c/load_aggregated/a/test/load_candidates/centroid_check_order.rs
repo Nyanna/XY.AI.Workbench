@@ -16,13 +16,13 @@ use std::result::Result::Err;
 
 #[test]
 fn centroid_check_order() {
-    let scope = Centroid {
+    let scope = Scope::Centroid {
         count: 1,
         radius: None,
     };
     let registry = ScopeResolverRegistry::default();
     let selector = FakeSelector::new(&[1]);
-    let undeclared = FakeIndexScope::new(&[Range]);
+    let undeclared = FakeIndexScope::new(&[AccessMethod::Range]);
     assert_eq!(
         registry.resolve(& scope, & ctx(& undeclared, Some(& selector))),
         Err(unsupported_err("centroid"))

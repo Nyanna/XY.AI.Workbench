@@ -14,18 +14,18 @@ use std::sync::Arc;
 
 pub(crate) fn setupAllocator() -> (Arc<Bookkeeping>, Allocator, Allocator) {
     let mut caps = ArenaCapacities::default();
-    caps.set(Weights, CAP);
-    caps.set(Staging, 512);
+    caps.set(ArenaKind::Weights, CAP);
+    caps.set(ArenaKind::Staging, 512);
     let set = Arc::new(ArenaSet::new(caps));
     let budget = Budget {
         free: u64::MAX / 2,
         total: u64::MAX / 2,
         generation_reserve: 0,
     };
-    let weights = set.ensure(Weights, &budget).unwrap();
-    let staging = set.ensure(Staging, &budget).unwrap();
+    let weights = set.ensure(ArenaKind::Weights, &budget).unwrap();
+    let staging = set.ensure(ArenaKind::Staging, &budget).unwrap();
     let bk = Arc::new(Bookkeeping::new(set));
-    let a = Allocator::new(weights, GpuKind, Arc::clone(&bk));
-    let b = Allocator::new(staging, CpuKind, Arc::clone(&bk));
+    let a = Allocator::new(weights, DeviceKind::Gpu, Arc::clone(&bk));
+    let b = Allocator::new(staging, DeviceKind::Cpu, Arc::clone(&bk));
     (bk, a, b)
 }

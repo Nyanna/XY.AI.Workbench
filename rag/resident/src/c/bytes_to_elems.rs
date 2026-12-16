@@ -7,7 +7,7 @@ use std::result::Result;
 pub(crate) fn bytes_to_elems(dtype: DTypeD, bytes: u64) -> Result<u64, AdapterError> {
     let elem_size = dtype.size_in_bytes();
     if bytes % elem_size as u64 != 0 {
-        return Err(NotElementMultiple {
+        return Err(AdapterError::NotElementMultiple {
             bytes,
             elem_size,
         });

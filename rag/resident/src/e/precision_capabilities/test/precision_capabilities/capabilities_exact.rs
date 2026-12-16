@@ -10,13 +10,13 @@ use crate::c::scoring_fn::scoring;
 #[test]
 fn capabilities_exact() {
     let cpu = CapabilitySet::new()
-        .with(operands(), fp32())
-        .with(scoring(), fp32());
-    assert_eq!(precision_capabilities(DeviceKind::CpuKind), cpu);
+        .with(crate::c::operands::operands(), crate::c::fp32_fn::fp32())
+        .with(crate::c::scoring_fn::scoring(), crate::c::fp32_fn::fp32());
+    assert_eq!(precision_capabilities(DeviceKind::Cpu), cpu);
     let gpu = CapabilitySet::new()
-        .with(operands(), fp32())
-        .with(operands(), fp16())
-        .with(scoring(), fp32())
-        .with(scoring(), fp16());
-    assert_eq!(precision_capabilities(DeviceKind::GpuKind), gpu);
+        .with(crate::c::operands::operands(), crate::c::fp32_fn::fp32())
+        .with(crate::c::operands::operands(), crate::c::fp16::fp16())
+        .with(crate::c::scoring_fn::scoring(), crate::c::fp32_fn::fp32())
+        .with(crate::c::scoring_fn::scoring(), crate::c::fp16::fp16());
+    assert_eq!(precision_capabilities(DeviceKind::Gpu), gpu);
 }

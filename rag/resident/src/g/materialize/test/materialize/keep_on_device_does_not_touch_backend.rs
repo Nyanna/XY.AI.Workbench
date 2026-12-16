@@ -19,7 +19,7 @@ use std::sync::atomic::Ordering;
 fn keep_on_device_does_not_touch_backend() {
     let b = CountingMaterialization::new((0..16).collect(), false);
     let r = deviceMaterialization(&b, LayoutLayout::contiguous(&[4], DTypeD::F32));
-    let m = materialize(KeepOnDevice, r.clone()).unwrap();
+    let m = materialize(Materialization::KeepOnDevice, r.clone()).unwrap();
     assert!(m.is_device() && ! m.is_host());
     assert_eq!(m.handle(), Some(r.handle()));
     assert!(m.tensor().region().same_region(r.tensor().region()));

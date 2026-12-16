@@ -19,8 +19,8 @@ pub(crate) fn materialize(
     result: DeviceResult,
 ) -> Result<Materialized, MaterializeError> {
     match flag {
-        KeepOnDevice => Ok(Device(result)),
-        ToHost => {
+        Materialization::KeepOnDevice => Ok(Materialized::Device(result)),
+        Materialization::ToHost => {
             let src = result.tensor();
             let start = src.offset_bytes();
             let span = src.end_bytes() - start;
@@ -30,7 +30,7 @@ pub(crate) fn materialize(
             }
             let region = AccessRegion::new(Arc::new(HostBuffer::new(buf)));
             let t = TensorRef::new(region, src.layout().clone())?;
-            Ok(Host(t))
+            Ok(Materialized::Host(t))
         }
     }
 }

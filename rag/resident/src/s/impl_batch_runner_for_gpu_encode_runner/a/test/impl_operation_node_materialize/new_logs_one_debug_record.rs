@@ -8,22 +8,19 @@ use crate::f::task::Task;
 use crate::a::task_id::TaskId;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::test_op_operation::TestOpOperation;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::new_task_operation::new_taskOperation;
-use log::LevelFilter::Debug;
-use log::set_logger;
-use log::set_max_level;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::vec::Vec;
 
 #[test]
 fn new_logs_one_debug_record() {
-    if set_logger(&LOGGER).is_err() {
+    if log::set_logger(&LOGGER).is_err() {
         return;
     }
-    set_max_level(Debug);
+    log::set_max_level(log::LevelFilter::Debug);
     let _node: NodeOperation = OperationNode::new(
         TaskId(987_654_321),
-        TestOpOperation::with_kinds(Pooling, Scorer),
+        TestOpOperation::with_kinds(OperationKind::Pooling, ResourceKind::Scorer),
         0,
         true,
         new_taskOperation(),

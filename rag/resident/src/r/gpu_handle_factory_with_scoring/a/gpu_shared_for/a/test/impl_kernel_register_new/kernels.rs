@@ -14,7 +14,7 @@ use std::sync::Arc;
 pub(crate) fn kernels(launcher: &Arc<MockLauncherGpuMeasurer>) -> Arc<GpuKernels<8>> {
     let register = Arc::new(
         KernelRegister::new(
-            GpuHandle(0),
+            DeviceHandle::Gpu(0),
             Arc::new(NullCompiler),
             Arc::new(MockLoaderGpuMeasurer),
             library_kernel_source(),

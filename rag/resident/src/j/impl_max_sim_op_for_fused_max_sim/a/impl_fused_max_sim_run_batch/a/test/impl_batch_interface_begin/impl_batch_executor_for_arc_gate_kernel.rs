@@ -27,6 +27,6 @@ impl BatchExecutor for Arc<GateKernel> {
         while !*released {
             released = self.release.1.wait(released).unwrap();
         }
-        Ok(Hits { hits: 1 })
+        Ok(LaunchOutcome::Hits { hits: 1 })
     }
 }

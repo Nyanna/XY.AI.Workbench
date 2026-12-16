@@ -25,13 +25,13 @@ fn embedding_counts_tokens_of_the_upstream_output() {
     let embedding = &steps[1].planned;
     assert_eq!(embedding.kind(), OperationKind::Embedding);
     let cell = Arc::new(OnceLock::new());
-    let input = Upstream(OutputHandle { cell: Arc::clone(&cell) });
+    let input = ChainInput::Upstream(OutputHandle { cell: Arc::clone(&cell) });
     assert_eq!(batch_info_for(embedding, &input), None);
-    cell.set(Ram(TokenSequences(vec![vec![0, 5, 2], vec![0, 2]])))
+    cell.set(StepOutput::Ram(RamData::TokenSequences(vec![vec![0, 5, 2], vec![0, 2]])))
         .unwrap();
     let info = batch_info_for(embedding, &input).unwrap();
     assert_eq!(info.seq_lengths, [3, 2]);
     let search = plan_steps(&search_task(2), TaskId(2));
-    let query = Data(Ram(Floats(vec![1.0])));
+    let query = ChainInput::Data(StepOutput::Ram(RamData::Floats(vec![1.0])));
     assert_eq!(batch_info_for(&search[0].planned, &query), None);
 }

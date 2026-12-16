@@ -21,7 +21,7 @@ pub(crate) fn write_embeddings(
     out_dtype: DTypeD,
 ) -> Result<WriteReport, OutputError> {
     if !is_supported_output(out_dtype) {
-        return Err(Incompatible(out_dtype));
+        return Err(OutputError::Incompatible(out_dtype));
     }
     let degenerate_count = norm.normalize(vectors)?;
     let buf = encode_f32_slice(vectors, out_dtype)?;

@@ -10,7 +10,7 @@ impl LibTensor {
     pub(crate) fn write_from(&self, src: &LibTensor) -> Result<(), AdapterError> {
         if self.tensor.dtype() != src.tensor.dtype() {
             return Err(
-                Mismatch(
+                AdapterError::Mismatch(
                     format!(
                         "dtype {:?} vs {:?}", self.tensor.dtype(), src.tensor.dtype()
                     ),
@@ -19,18 +19,18 @@ impl LibTensor {
         }
         if self.tensor.dims() != src.tensor.dims() {
             return Err(
-                Mismatch(
+                AdapterError::Mismatch(
                     format!("shape {:?} vs {:?}", self.tensor.dims(), src.tensor.dims()),
                 ),
             );
         }
         if !self.tensor.device().same_device(src.tensor.device()) {
             return Err(
-                Mismatch("operands live on different devices".into()),
+                AdapterError::Mismatch("operands live on different devices".into()),
             );
         }
         if !self.tensor.is_contiguous() {
-            return Err(Mismatch("destination is not contiguous".into()));
+            return Err(AdapterError::Mismatch("destination is not contiguous".into()));
         }
         copy_into(&self.tensor, &src.tensor)
     }

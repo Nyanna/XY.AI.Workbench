@@ -11,6 +11,6 @@ use std::default::Default;
 fn density_boundary_is_inclusive() {
     let g = UniformGeometry::new(100, 10);
     let p = LoadPolicy::default().with_density(0.1);
-    let plans = plan_loads(&setLoadStrategy(&[3]), Regular, &g, &p);
+    let plans = plan_loads(&setLoadStrategy(&[3]), Access::Regular, &g, &p);
     assert_eq!(plans, vec![LoadPlan::Segments { segments : vec![0], bytes : 1000 }]);
 }

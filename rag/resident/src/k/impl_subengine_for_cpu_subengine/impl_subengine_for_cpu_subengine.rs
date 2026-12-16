@@ -41,10 +41,10 @@ impl Subengine for CpuSubengine {
             return false;
         }
         match kind {
-            Encoder => {
+            ResourceKind::Encoder => {
                 any_ready(&self.encoders, &self.model_keys(model, encoder_key_of))
             }
-            Tokenizer | Normalizer => {
+            ResourceKind::Tokenizer | ResourceKind::Normalizer => {
                 any_ready(&self.tokenizers, &self.model_keys(model, tokenizer_key_of))
             }
             _ => self.core.is_loaded(kind, model),
@@ -68,5 +68,5 @@ fn any_ready<H: Send + Sync + 'static>(
     registry: &ResourceRegistry<H>,
     keys: &[ResourceKey],
 ) -> bool {
-    keys.iter().any(|k| registry.state(k) == Some(Ready))
+    keys.iter().any(|k| registry.state(k) == Some(ResourceState::Ready))
 }

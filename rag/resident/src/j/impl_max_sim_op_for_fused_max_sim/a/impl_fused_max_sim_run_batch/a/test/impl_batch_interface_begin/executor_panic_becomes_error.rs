@@ -16,7 +16,7 @@ use std::result::Result::Err;
 #[test]
 fn executor_panic_becomes_error() {
     let bi = BatchInterface::new(PanicExec);
-    let id = bi.begin(specKernel(2), Normal).unwrap();
+    let id = bi.begin(specKernel(2), BatchMode::Normal).unwrap();
     bi.assign_ranges(id, &[regionKernel(0, 16)]).unwrap();
     assert!(matches!(bi.run(id, &inputsKernel()), Err(BatchErrorKernel::Executor(_))));
     assert!(matches!(bi.run(id, &inputsKernel()), Err(BatchErrorKernel::Executor(_))));

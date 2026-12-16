@@ -31,16 +31,16 @@ fn loader_works_through_registry() {
     );
     let loader = NormalizerLoader::new(all_steps(), TextPreprocessor::new(None));
     registry
-        .register("normalizer".to_string(), Ram, Arc::new(loader))
+        .register("normalizer".to_string(), MemoryClass::Ram, Arc::new(loader))
         .unwrap();
     assert!(! registry.is_loaded("normalizer"));
     let now = Instant::now();
     match registry.request_init("normalizer", 0, now) {
-        Started(ticket) => ticket.run(now).unwrap(),
+        InitRequest::Started(ticket) => ticket.run(now).unwrap(),
         _ => panic!("expected Started"),
     }
     match registry.request_init("normalizer", 1, now) {
-        Ready(lease) => {
+        InitRequest::Ready(lease) => {
             assert!(same(* lease.handle().as_ref(), all_steps()));
             lease.release(now);
         }

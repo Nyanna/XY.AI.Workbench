@@ -6,23 +6,20 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_nvcc_c
 use crate::c::kernel_compiler::KernelCompiler;
 use crate::a::nvcc_compiler_nvcc::NvccCompilerNvcc;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::request_nvcc::requestNvcc;
-use std::env::temp_dir;
-use std::fs::remove_file;
-use std::fs::write;
 use std::result::Result::Err;
 use std::sync::atomic::Ordering;
 
 #[test]
 fn unusable_work_dir_is_unavailable() {
-    let file = temp_dir()
+    let file = std::env::temp_dir()
         .join(
             format!(
                 "xy_nvcc_compiler_file_{}_{}", std::process::id(), DIRSNvcc.fetch_add(1,
                                                                                       Ordering::SeqCst)
             ),
         );
-    write(&file, b"x").unwrap();
-    let result = NvccCompilerNvcc::new("nvcc", &file).compile(&requestNvcc(Ptx));
+    std::fs::write(&file, b"x").unwrap();
+    let result = NvccCompilerNvcc::new("nvcc", &file).compile(&requestNvcc(CodeKind::Ptx));
     assert!(matches!(result, Err(CompilerError::Unavailable(_))));
-    let _ = remove_file(&file);
+    let _ = std::fs::remove_file(&file);
 }

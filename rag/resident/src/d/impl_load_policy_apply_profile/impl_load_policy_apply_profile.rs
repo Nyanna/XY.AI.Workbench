@@ -10,7 +10,7 @@ impl LoadPolicy {
     pub(crate) fn apply_profile(&mut self, profile: &PrecisionProfile) -> bool {
         let permille = profile
             .config
-            .get(&density())
+            .get(&crate::d::impl_load_policy_apply_profile::a::density::density())
             .and_then(|v| v.as_str().parse::<u64>().ok());
         match permille {
             Some(p) => {

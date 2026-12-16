@@ -6,7 +6,7 @@ use std::time::Instant;
 
 pub(crate) fn load(registry: &ResourceRegistry<u32>, key: &str, now: Instant) {
     match registry.request_init(key, 0, now) {
-        Started(ticket) => ticket.run(now).unwrap(),
+        InitRequest::Started(ticket) => ticket.run(now).unwrap(),
         _ => panic!("expected Started"),
     }
 }

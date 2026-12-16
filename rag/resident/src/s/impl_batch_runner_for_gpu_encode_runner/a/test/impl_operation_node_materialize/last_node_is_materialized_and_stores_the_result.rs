@@ -36,7 +36,7 @@ fn last_node_is_materialized_and_stores_the_result() {
     assert_eq!(flags, [false, false, true]);
     assert!(nodes.iter().all(| n | n.task_id() == TaskId(42)));
     match task.result() {
-        Some(Ok(Ram(Floats(v)))) => assert_eq!(v, & vec![3.0, 4.0]),
+        Some(Ok(StepOutput::Ram(RamData::Floats(v)))) => assert_eq!(v, & vec![3.0, 4.0]),
         _ => panic!("task not completed with the last output"),
     }
     assert_eq!(

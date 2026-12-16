@@ -13,7 +13,7 @@ use std::option::Option::Some;
 
 #[test]
 fn embedding_mode_query_in_descriptor() {
-    let ops = run_embedding(&embedding(Query, None), None);
+    let ops = run_embedding(&embedding(EmbeddingMode::Query, None), None);
     assert!(
         ops.iter().all(| o | o.descriptor().params().mode() ==
         Some(EmbeddingMode::Query))

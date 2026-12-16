@@ -6,7 +6,7 @@ use std::string::ToString;
 
 #[test]
 fn display_textsManifest() {
-    let e = StaleGeneration {
+    let e = ManifestError::StaleGeneration {
         current: 3,
         got: 2,
     };

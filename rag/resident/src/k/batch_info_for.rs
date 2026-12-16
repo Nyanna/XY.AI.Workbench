@@ -19,15 +19,15 @@ use std::vec::Vec;
 pub(crate) fn batch_info_for(op: &PlannedOperation, input: &ChainInput) -> Option<BatchInfo> {
     let key = batch_key_for(op)?;
     let output = match input {
-        Data(output) => output,
-        Upstream(handle) => handle.get()?,
-        TextPair(..) => return None,
+        ChainInput::Data(output) => output,
+        ChainInput::Upstream(handle) => handle.get()?,
+        ChainInput::TextPair(..) => return None,
     };
     let seq_lengths = match (op.kind(), output) {
-        (Tokenization, Ram(TextList(texts))) => {
+        (OperationKind::Tokenization, StepOutput::Ram(RamData::TextList(texts))) => {
             texts.iter().map(|t| t.chars().count()).collect()
         }
-        (Embedding, Ram(TokenSequences(seqs))) => {
+        (OperationKind::Embedding, StepOutput::Ram(RamData::TokenSequences(seqs))) => {
             seqs.iter().map(Vec::len).collect()
         }
         _ => return None,

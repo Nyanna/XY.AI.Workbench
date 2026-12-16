@@ -22,7 +22,7 @@ fn real_file_with_damaged_checksum_stays_detectable() {
     rows[1].checksum = Some(1234);
     let s = real_store(&rows, "real_bad", false);
     match s.verify() {
-        Err(Entry { entry, cause }) => {
+        Err(VerifyError::Entry { entry, cause }) => {
             assert_eq!(entry, EntryId(2));
             assert!(cause.contains("checksum mismatch"), "{cause}");
         }

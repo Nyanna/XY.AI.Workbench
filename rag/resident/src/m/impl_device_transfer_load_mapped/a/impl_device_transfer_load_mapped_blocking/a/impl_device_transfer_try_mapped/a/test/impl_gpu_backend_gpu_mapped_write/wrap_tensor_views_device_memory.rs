@@ -20,10 +20,10 @@ use std::vec::Vec;
 #[test]
 fn wrap_tensor_views_device_memory() {
     let Some(b) = backendGpu() else { return };
-    let region = b.allocate(Weights, 16, 4).unwrap();
+    let region = b.allocate(ArenaKind::Weights, 16, 4).unwrap();
     let values = [1.0f32, 2.0, 3.0, 4.0];
     let bytes: Vec<u8> = values.iter().flat_map(|v| v.to_le_bytes()).collect();
-    b.upload(&region, Pageable(&bytes)).unwrap().wait().unwrap();
+    b.upload(&region, HostSource::Pageable(&bytes)).unwrap().wait().unwrap();
     let layout = LayoutLayout::contiguous(&[4], DTypeD::F32);
     let tensor = unsafe { b.wrap_tensor(&region, &layout) }.unwrap();
     assert_eq!(tensor.dims(), & [4]);

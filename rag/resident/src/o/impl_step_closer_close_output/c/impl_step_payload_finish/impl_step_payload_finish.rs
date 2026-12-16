@@ -13,7 +13,6 @@ use std::convert::From;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::marker::Sized;
-use std::mem::take;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
@@ -39,10 +38,10 @@ impl<M, O, I, T: Clone, D, E> StepPayload<M, O, I, T, D, E> {
             });
         }
         if self.node.set_output(output).is_err() {
-            return Err(OutputAlreadySet);
+            return Err(StepError::OutputAlreadySet);
         }
-        let extra = self.node.advance().map_err(Advance)?;
-        let mut rest = take(&mut self.rest).into_iter();
+        let extra = self.node.advance().map_err(StepError::Advance)?;
+        let mut rest = std::mem::take(&mut self.rest).into_iter();
         let next = rest.next();
         let has_next = next.is_some();
         let follow_ups = extra.len() + usize::from(has_next);

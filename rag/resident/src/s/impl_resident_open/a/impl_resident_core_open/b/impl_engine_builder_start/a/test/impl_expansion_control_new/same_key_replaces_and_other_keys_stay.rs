@@ -12,12 +12,12 @@ use std::clone::Clone;
 #[test]
 fn same_key_replaces_and_other_keys_stay() {
     let control = ExpansionControl::new();
-    let kind = Encoder;
+    let kind = ResourceKind::Encoder;
     control.report_iteration(kind, &idleBackpressure(vec![notice(kind, "a"), notice(kind, "b")]));
     let mut replacement = notice(kind, "a");
     replacement.requirements = ResourceRequirements::new(
         kind,
-        GpuOnly,
+        ExecutionEnvironment::GpuOnly,
     );
     control.report_iteration(kind, &idleBackpressure(vec![replacement.clone()]));
     let notices = control.notifications(kind);

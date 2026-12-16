@@ -9,14 +9,14 @@ use std::vec::Vec;
 impl AddonOutput for Out {
     fn embeddings(&self) -> Option<&[Vec<f32>]> {
         match self {
-            Vectors(v) => Some(v),
+            Out::Vectors(v) => Some(v),
             _ => None,
         }
     }
 
     fn similarity_report(&self) -> Option<&SimilarityReport> {
         match self {
-            Report(r) => Some(r),
+            Out::Report(r) => Some(r),
             _ => None,
         }
     }

@@ -5,7 +5,7 @@ use std::clone::Clone;
 
 impl IndexManager {
     pub(crate) fn unavailable(&self) -> ManagerError {
-        IndexUnavailable {
+        ManagerError::IndexUnavailable {
             index_id: self.index_id.clone(),
         }
     }

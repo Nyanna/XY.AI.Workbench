@@ -35,18 +35,19 @@ fn cross_encoder_chain_is_planned_when_capable() {
     let log = new_logPlanner();
     let values = ChainBuilder::new(None);
     let cpu = Arc::new(
-        MockEngine::new("cpu", Cpu, &[Tokenizer], &log)
+        MockEngine::new("cpu", QueueKind::Cpu, &[ResourceKind::Tokenizer], &log)
             .with_caps(
-                Cpu,
+                QueueKind::Cpu,
                 CapabilitySet::new().with("cross_encoder", "minilm"),
             ),
     );
     let gpu = Arc::new(
-        MockEngine::new("gpu", Gpu, &[ResourceKind::CrossEncoder], &log),
+        MockEngine::new("gpu", QueueKind::Gpu, &[ResourceKind::CrossEncoder], &log),
     );
     let planner = startedPlanner(&[cpu, gpu], &values);
     let spec = similarity_specPlanner(ScorerChoice::CrossEncoder("minilm".to_string()), 3);
     let op = one(planner.expand(&new_taskPlanner(spec)));
+    use QueueKind::*;
     assert_eq!(queues(& op), [Cpu, Gpu, Gpu]);
     let kinds: Vec<_> = chain_metas(&op).iter().map(|m| m.kind()).collect();
     assert_eq!(

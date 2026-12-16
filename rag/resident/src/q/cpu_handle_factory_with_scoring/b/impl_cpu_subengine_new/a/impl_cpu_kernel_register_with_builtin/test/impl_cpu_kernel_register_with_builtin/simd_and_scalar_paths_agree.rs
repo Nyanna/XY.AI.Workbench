@@ -10,9 +10,9 @@ fn simd_and_scalar_paths_agree() {
     for dim in [3usize, 8, 17, 64, 384] {
         let query = rng.vector(dim);
         let row = rng.vector(dim);
-        for metric in [Dot, NegL2Sq] {
+        for metric in [Metric::Dot, Metric::NegL2Sq] {
             let simd = row_score(detected, metric, &query, &row);
-            let scalar = row_score(Scalar, metric, &query, &row);
+            let scalar = row_score(Isa::Scalar, metric, &query, &row);
             assert!(
                 (simd - scalar).abs() <= 1e-4 * (1.0 + scalar.abs()),
                 "{metric:?} dim {dim}"

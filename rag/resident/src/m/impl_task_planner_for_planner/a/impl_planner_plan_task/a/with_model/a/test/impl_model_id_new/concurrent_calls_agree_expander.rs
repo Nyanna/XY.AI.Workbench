@@ -12,20 +12,18 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
-use std::sync::Arc;
-use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]
 fn concurrent_calls_agreeExpander() {
-    let spec = Arc::new(embedding(Passage, Some("idx")));
-    let models = Arc::new(models());
-    let caps = Arc::new(CapabilitySet::new());
+    let spec = std::sync::Arc::new(embedding(EmbeddingMode::Passage, Some("idx")));
+    let models = std::sync::Arc::new(models());
+    let caps = std::sync::Arc::new(CapabilitySet::new());
     let expected = expand(&spec, &models, &caps, None).unwrap();
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let (spec, models, caps) = (spec.clone(), models.clone(), caps.clone());
-            spawn(move || expand(&spec, &models, &caps, None).unwrap())
+            std::thread::spawn(move || expand(&spec, &models, &caps, None).unwrap())
         })
         .collect();
     for h in handles {

@@ -19,7 +19,7 @@ impl<D, T, E, V> Planner<D, T, E, V> {
     ) -> Result<(), PlannerConfigError> {
         let index = self
             .engine_index(subengine)
-            .ok_or_else(|| UnknownSubengine(subengine.to_string()))?;
+            .ok_or_else(|| PlannerConfigError::UnknownSubengine(subengine.to_string()))?;
         push_unique(&mut writePlanner(&self.state).engines[index].offers, kind);
         Ok(())
     }

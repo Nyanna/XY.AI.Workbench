@@ -22,7 +22,7 @@ impl ArenaSet {
         if k.is_device() {
             let usable = budget.usable();
             if capacity > usable {
-                return Err(DoesNotFit {
+                return Err(BudgetError::DoesNotFit {
                     requested: capacity,
                     usable,
                 });

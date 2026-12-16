@@ -39,8 +39,8 @@ impl ValueBuilder<TaskSpec, StepOutput, String, PayloadPlanner> for ChainBuilder
         let id = steps[0].meta.task_id;
         let context = TaskContext::new(id, steps[0].meta.priority, 1);
         let mut next_input = Some(
-            Data(
-                Ram(TextList(vec!["text".to_string(),])),
+            ChainInput::Data(
+                StepOutput::Ram(RamData::TextList(vec!["text".to_string(),])),
             ),
         );
         let mut nodes = Vec::new();
@@ -53,7 +53,7 @@ impl ValueBuilder<TaskSpec, StepOutput, String, PayloadPlanner> for ChainBuilder
                 step.meta.materialize,
                 task.clone(),
             );
-            next_input = Some(Upstream(node.output_handle()));
+            next_input = Some(ChainInput::Upstream(node.output_handle()));
             nodes.push(node);
         }
         let mut nodes = nodes.into_iter();

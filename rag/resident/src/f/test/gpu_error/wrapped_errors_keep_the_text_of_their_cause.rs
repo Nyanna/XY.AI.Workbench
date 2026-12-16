@@ -7,9 +7,9 @@ use std::string::ToString;
 
 #[test]
 fn wrapped_errors_keep_the_text_of_their_cause() {
-    let e = LaneSet(NoLanes);
+    let e = GpuError::LaneSet(LaneSetError::NoLanes);
     assert!(e.to_string().contains(& LaneSetError::NoLanes.to_string()));
-    let e = Budget(DoesNotFit {
+    let e = GpuError::Budget(BudgetError::DoesNotFit {
         requested: 2,
         usable: 1,
     });
@@ -17,8 +17,8 @@ fn wrapped_errors_keep_the_text_of_their_cause() {
         e.to_string().contains(& format!("{}", BudgetError::DoesNotFit { requested : 2,
         usable : 1 }))
     );
-    let e = Subengine(NotActive);
+    let e = GpuError::Subengine(SubengineError::NotActive);
     assert_eq!(e.to_string(), SubengineError::NotActive.to_string());
-    let e = Lifecycle(Failed("nope".to_string()));
+    let e = GpuError::Lifecycle(LifecycleError::Failed("nope".to_string()));
     assert!(e.to_string().contains("nope"));
 }

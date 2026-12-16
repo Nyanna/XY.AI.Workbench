@@ -5,7 +5,7 @@ use crate::c::impl_cpu_score_kernel_for_builtin_kernel::a::row_score::b::sq_dist
 
 pub(crate) fn row_score(isa: Isa, metric: Metric, query: &[f32], row: &[f32]) -> f32 {
     match metric {
-        Dot => dot_with(isa, query, row),
-        NegL2Sq => -sq_dist_with(isa, query, row),
+        Metric::Dot => dot_with(isa, query, row),
+        Metric::NegL2Sq => -sq_dist_with(isa, query, row),
     }
 }

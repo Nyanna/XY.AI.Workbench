@@ -15,7 +15,7 @@ fn lane_state_is_exclusive_and_survives_a_panic() {
     r.core.activate().unwrap();
     r.core
         .with_lane(
-            Query,
+            LaneKind::Query,
             |l| {
                 l.params_mut()[1] = 5;
                 l.ensure_workspace(64);
@@ -28,7 +28,7 @@ fn lane_state_is_exclusive_and_survives_a_panic() {
             let _ = r
                 .core
                 .with_lane(
-                    Query,
+                    LaneKind::Query,
                     |_: &mut Lane| {
                         panic!("closure failure");
                     },
@@ -36,6 +36,6 @@ fn lane_state_is_exclusive_and_survives_a_panic() {
         }),
     );
     assert!(caught.is_err());
-    let state = r.core.with_lane(Query, |l| (l.params()[1], l.workspace()[0]));
+    let state = r.core.with_lane(LaneKind::Query, |l| (l.params()[1], l.workspace()[0]));
     assert_eq!(state, Ok((5, 3)));
 }

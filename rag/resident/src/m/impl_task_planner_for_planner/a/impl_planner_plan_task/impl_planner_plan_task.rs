@@ -48,16 +48,16 @@ impl<D, T, E, V> Planner<D, T, E, V> {
     ) -> Result<Vec<PlannedOp<OpMeta, V>>, PlanError> {
         let view = self.view();
         if !view.started {
-            return Err(NotStarted);
+            return Err(PlanError::NotStarted);
         }
-        let data = task.claim().map_err(TaskNotClaimable)?;
+        let data = task.claim().map_err(PlanError::TaskNotClaimable)?;
         let (task_id, spec) = self.resolver.resolve(task, &data);
         let tag = match &spec {
             TaskSpec::Embedding { .. } => TaskKindTag::Embedding,
             TaskSpec::Similarity(_) => TaskKindTag::Similarity,
-            Other { kind } => {
+            TaskSpec::Other { kind } => {
                 return Err(
-                    Expand(ForeignTaskKind {
+                    PlanError::Expand(ExpandErrorExpander::ForeignTaskKind {
                         expected: EXPECTED_TASK_KINDSPlanner.to_string(),
                         got: kind.clone(),
                     }),
@@ -65,11 +65,11 @@ impl<D, T, E, V> Planner<D, T, E, V> {
             }
         };
         let Some(model_id) = self.default_model.clone() else {
-            return Err(UnknownModel {
+            return Err(PlanError::UnknownModel {
                 model: requested_model(&spec),
             });
         };
-        let unknown = || UnknownModel {
+        let unknown = || PlanError::UnknownModel {
             model: model_id.clone(),
         };
         let descriptor = self.models.get(&model_id).ok_or_else(unknown)?;
@@ -92,9 +92,9 @@ impl<D, T, E, V> Planner<D, T, E, V> {
             offers: &offers,
             idle: &idle,
         };
-        let chain = expander.expand(&spec, &ctx).map_err(Expand)?;
+        let chain = expander.expand(&spec, &ctx).map_err(PlanError::Expand)?;
         if chain.is_empty() {
-            return Err(EmptyChain);
+            return Err(PlanError::EmptyChain);
         }
         let priority = task.params().priority;
         let steps = Self::plan_steps(&view, chain, task_id, priority)?;
@@ -103,7 +103,7 @@ impl<D, T, E, V> Planner<D, T, E, V> {
         for (name, engine) in &targets {
             engine
                 .activate()
-                .map_err(|reason| Activation {
+                .map_err(|reason| PlanError::Activation {
                     subengine: name.clone(),
                     reason,
                 })?;
@@ -111,7 +111,7 @@ impl<D, T, E, V> Planner<D, T, E, V> {
         let (values, batch) = self.values.build(task, data, &spec, &steps);
         let mut meta = steps[0].meta.clone();
         meta.batch = batch;
-        debug!(
+        log::debug!(
             "planned task {}: {} operations, first on {:?}", task_id.0, steps.len(), meta
             .queue
         );

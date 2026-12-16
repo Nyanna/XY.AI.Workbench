@@ -12,7 +12,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 impl Subengine for MockEngine {
@@ -21,7 +21,7 @@ impl Subengine for MockEngine {
         if let Some(reason) = &self.activate_error {
             return Err(reason.clone());
         }
-        self.activations.fetch_add(1, SeqCst);
+        self.activations.fetch_add(1, Ordering::SeqCst);
         Ok(())
     }
 
@@ -37,7 +37,7 @@ impl Subengine for MockEngine {
     }
 
     fn is_loaded(&self, _kind: ResourceKind, _model: Option<&ModelId>) -> bool {
-        self.loaded.load(SeqCst)
+        self.loaded.load(Ordering::SeqCst)
     }
 
     fn name(&self) -> String {
@@ -53,7 +53,7 @@ impl Subengine for MockEngine {
         if let Some(reason) = &self.start_error {
             return Err(reason.clone());
         }
-        self.starts.fetch_add(1, SeqCst);
+        self.starts.fetch_add(1, Ordering::SeqCst);
         Ok(())
     }
 }

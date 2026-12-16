@@ -1,4 +1,3 @@
-use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::wait::Wait::Event as WaitEvent;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::dev_buf::DevBuf;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
@@ -17,12 +16,12 @@ pub(crate) fn settleGpu<const DIM: usize>(
         wait: Wait,
     ) {
         match wait {
-            Spin => rig.wait_by_spinning(),
-            WaitEvent | EventAfterAckProbe => {
+            Wait::Spin => rig.wait_by_spinning(),
+            Wait::Event | Wait::EventAfterAckProbe => {
                 ev.wait().unwrap();
-                if wait == EventAfterAckProbe {
+                if wait == Wait::EventAfterAckProbe {
                     let n = rig.kernels.launched();
-                    let behind = AckBehind {
+                    let behind = GpuKernelError::AckBehind {
                         required: n,
                         acked: n - 1,
                     };

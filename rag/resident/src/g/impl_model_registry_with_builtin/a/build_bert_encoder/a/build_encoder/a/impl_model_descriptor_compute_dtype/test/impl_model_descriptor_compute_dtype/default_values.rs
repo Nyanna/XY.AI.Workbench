@@ -23,8 +23,8 @@ fn default_values() {
     assert_eq!(d.passage_prefix, "passage: ");
     assert_eq!(d.max_seq_len, 512);
     assert_eq!(d.storage_dtype, DTypeD::F16);
-    assert_eq!(d.compute_dtype(DeviceClass::CpuKind), DTypeD::F32);
-    assert_eq!(d.compute_dtype(DeviceClass::GpuKind), DTypeD::F32);
+    assert_eq!(d.compute_dtype(DeviceClass::Cpu), DTypeD::F32);
+    assert_eq!(d.compute_dtype(DeviceClass::Gpu), DTypeD::F32);
     assert!(d.projection_layers.is_empty());
     assert!(d.multi_vector.is_none());
     assert_eq!(d.config_path, Path::new("/nonexistent/config.json"));

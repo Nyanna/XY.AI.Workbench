@@ -75,10 +75,10 @@ pub(crate) const SYNC_QUEUE: usize = 4096;
 pub(crate) fn arena_readback_for(sub: &GpuSubengine) -> Result<ArenaReadback, String> {
     let region = sub
         .vram()
-        .arena_region(IndexSegments)
+        .arena_region(ArenaKind::IndexSegments)
         .ok_or_else(|| "the IndexSegments arena is not reserved".to_string())?;
     let origin = RegionHandle {
-        arena: IndexSegments,
+        arena: ArenaKind::IndexSegments,
         offset: 0,
         len: 0,
         generation: Generation(0),

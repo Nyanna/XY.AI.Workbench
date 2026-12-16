@@ -10,11 +10,11 @@ impl ResidentTask {
     /// Splits the task into the input of its first step and its write plan.
     pub(crate) fn into_parts(self) -> (ChainInput, Option<IndexWriteRequest>) {
         match self {
-            Embed { texts, target, .. } => {
-                (Data(Ram(TextList(texts))), target)
+            ResidentTask::Embed { texts, target, .. } => {
+                (ChainInput::Data(StepOutput::Ram(RamData::TextList(texts))), target)
             }
-            Search { query, .. } => {
-                (Data(Ram(Floats(query))), None)
+            ResidentTask::Search { query, .. } => {
+                (ChainInput::Data(StepOutput::Ram(RamData::Floats(query))), None)
             }
         }
     }

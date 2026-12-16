@@ -3,8 +3,8 @@ use crate::c::write_result::WriteResult;
 impl WriteResult {
     pub(crate) fn valid_len(&self) -> u64 {
         match self {
-            Complete { len, .. } => *len,
-            Partial { valid_len, .. } => *valid_len,
+            WriteResult::Complete { len, .. } => *len,
+            WriteResult::Partial { valid_len, .. } => *valid_len,
         }
     }
 }

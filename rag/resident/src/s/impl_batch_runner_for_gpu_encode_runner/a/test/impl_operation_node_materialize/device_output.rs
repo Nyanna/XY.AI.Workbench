@@ -15,7 +15,7 @@ use std::sync::Mutex;
 
 pub(crate) fn device_output() -> StepOutput {
     let region = AccessRegion::new(Arc::new(BytesBytes(Mutex::new(vec![0; 16]))));
-    let handle = RegionHandle::new(Workspace, 0, 16, Generation(1)).unwrap();
+    let handle = RegionHandle::new(ArenaKind::Workspace, 0, 16, Generation(1)).unwrap();
     let tensor = TensorRef::new(region, LayoutLayout::contiguous(&[4], DTypeD::F32)).unwrap();
-    Device(DeviceResult::new(handle, tensor))
+    StepOutput::Device(DeviceResult::new(handle, tensor))
 }

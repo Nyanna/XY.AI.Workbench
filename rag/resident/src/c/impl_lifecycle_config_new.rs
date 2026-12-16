@@ -13,7 +13,7 @@ impl LifecycleConfig {
         backoff: Duration,
     ) -> Result<Self, LifecycleError> {
         if vram_ttl <= ram_ttl {
-            return Err(InvalidConfig);
+            return Err(LifecycleError::InvalidConfig);
         }
         Ok(Self { ram_ttl, vram_ttl, backoff })
     }

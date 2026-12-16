@@ -5,7 +5,7 @@ use crate::a::tier_budget::TierBudget;
 impl TierBudget {
     pub(crate) fn for_vram(caps: &ArenaCapacities, generations: u32, headroom: u64) -> Self {
         TierBudget::new(
-            caps.get(IndexSegments),
+            caps.get(ArenaKind::IndexSegments),
             caps.generation_reserve(generations),
             headroom,
         )

@@ -13,7 +13,7 @@ use std::result::Result::Err;
 fn unknown_hidden_act_is_a_load_error() {
     let fx = fixture_withTransformer("", None, &config_with("hidden_act", json!("swish")));
     assert!(
-        matches!(TransformerModel::load(& fx.desc, DeviceClass::CpuKind),
+        matches!(TransformerModel::load(& fx.desc, DeviceClass::Cpu),
         Err(TransformerError::Load { .. }))
     );
 }

@@ -19,7 +19,7 @@ fn centroid_truncation_does_not_touch_surplus_cells() {
     let selector = FakeSelector::new(&[1, 4]);
     let out = ScopeResolverRegistry::default()
         .resolve(
-            &Centroid {
+            &Scope::Centroid {
                 count: 1,
                 radius: None,
             },

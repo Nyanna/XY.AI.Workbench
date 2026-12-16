@@ -30,16 +30,16 @@ impl SegmentWriter {
         centroid: Option<CentroidId>,
     ) -> Result<Reservation, WriteError> {
         if centroid == Some(CentroidId(NO_CENTROID)) {
-            return Err(InvalidCentroid);
+            return Err(WriteError::InvalidCentroid);
         }
         if tokens > MAX_TOKENSSegment {
-            return Err(TokensOutOfRange {
+            return Err(WriteError::TokensOutOfRange {
                 tokens,
             });
         }
         let max = self.view.class().max_tokens();
         if tokens > max {
-            return Err(TokensExceedClass {
+            return Err(WriteError::TokensExceedClass {
                 tokens,
                 max,
             });
@@ -47,7 +47,7 @@ impl SegmentWriter {
         let mut st = self.lock();
         Self::sweep_expired(&mut st, false);
         if st.cursor >= self.view.slot_count() {
-            return Err(NoFreeSlot);
+            return Err(WriteError::NoFreeSlot);
         }
         let slot = SlotKernel(st.cursor);
         let addr = self.assignment.device_addr(slot)?;

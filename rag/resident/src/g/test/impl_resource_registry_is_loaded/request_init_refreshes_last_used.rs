@@ -12,7 +12,7 @@ use std::time::Instant;
 
 #[test]
 fn request_init_refreshes_last_used() {
-    let registry = registry_with("m", Ram, CountingLoader::ok());
+    let registry = registry_with("m", MemoryClass::Ram, CountingLoader::ok());
     let t0 = Instant::now();
     load(&registry, "m", t0);
     let t1 = t0 + Duration::from_secs(8);

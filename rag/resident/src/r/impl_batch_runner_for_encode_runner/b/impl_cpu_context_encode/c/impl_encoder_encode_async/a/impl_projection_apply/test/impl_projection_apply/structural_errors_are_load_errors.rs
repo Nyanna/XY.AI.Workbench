@@ -11,7 +11,7 @@ use std::result::Result::Err;
 fn structural_errors_are_load_errors() {
     let l = layerProjection("proj.weight");
     let load = |bytes: &[u8]| match Projection::from_bytes(bytes, &l, 3, 2) {
-        Err(Load { path: None, .. }) => true,
+        Err(ProjectionError::Load { path: None, .. }) => true,
         _ => false,
     };
     assert!(load(& []));

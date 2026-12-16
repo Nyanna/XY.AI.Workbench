@@ -1,3 +1,3 @@
-use std::thread::Thread;
+use std::thread;
 
-pub(crate) struct ThreadWaker(pub(crate) Thread);
+pub(crate) struct ThreadWaker(pub(crate) thread::Thread);

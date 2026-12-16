@@ -3,5 +3,5 @@ use std::result::Result::Err;
 use std::result::Result;
 
 pub(crate) fn require_bf16_compute() -> Result<(), TargetEnvError> {
-    Err(PathNotOffered("bf16_compute"))
+    Err(TargetEnvError::PathNotOffered("bf16_compute"))
 }

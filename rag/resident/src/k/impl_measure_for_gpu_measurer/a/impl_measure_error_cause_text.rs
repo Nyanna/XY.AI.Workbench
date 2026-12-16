@@ -9,13 +9,13 @@ impl MeasureError {
     /// The cause without the variant prefix.
     pub(crate) fn cause_text(&self) -> String {
         match self {
-            Capability(t)
-            | Config(t)
-            | Rig(t)
-            | Compute(t) => t.clone(),
-            NoSamples => self.to_string(),
-            Bench(e) => e.to_string(),
-            Gpu(e) => e.to_string(),
+            MeasureError::Capability(t)
+            | MeasureError::Config(t)
+            | MeasureError::Rig(t)
+            | MeasureError::Compute(t) => t.clone(),
+            MeasureError::NoSamples => self.to_string(),
+            MeasureError::Bench(e) => e.to_string(),
+            MeasureError::Gpu(e) => e.to_string(),
         }
     }
 }

@@ -10,7 +10,7 @@ fn compute_dtypes_are_independent() {
         cpu: DTypeD::F32,
         gpu: DTypeD::F16,
     };
-    assert_eq!(d.compute_dtype(DeviceClass::CpuKind), DTypeD::F32);
-    assert_eq!(d.compute_dtype(DeviceClass::GpuKind), DTypeD::F16);
+    assert_eq!(d.compute_dtype(DeviceClass::Cpu), DTypeD::F32);
+    assert_eq!(d.compute_dtype(DeviceClass::Gpu), DTypeD::F16);
     assert_eq!(d.storage_dtype, DTypeD::U8);
 }

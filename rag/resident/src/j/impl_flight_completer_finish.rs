@@ -21,11 +21,11 @@ impl<K: Eq + Hash, V, E> FlightCompleter<K, V, E> {
         match task.claim() {
             Ok(()) => {
                 if let Err(error) = task.complete(result) {
-                    warn!(error = ? error, "single_flight complete rejected");
+                    tracing::warn!(error = ? error, "single_flight complete rejected");
                 }
             }
             Err(error) => {
-                warn!(error = ? error, "single_flight claim rejected");
+                tracing::warn!(error = ? error, "single_flight claim rejected");
             }
         }
     }

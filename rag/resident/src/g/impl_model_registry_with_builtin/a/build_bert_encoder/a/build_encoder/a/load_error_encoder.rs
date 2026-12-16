@@ -3,7 +3,7 @@ use std::convert::Into;
 use std::string::String;
 
 pub(crate) fn load_errorEncoder(reason: impl Into<String>) -> EncoderBuildError {
-    Load {
+    EncoderBuildError::Load {
         reason: reason.into(),
     }
 }

@@ -17,9 +17,9 @@ use std::result::Result::Ok;
 #[test]
 fn measured_deviation_is_passed_through_with_the_sequence_lengths() {
     let script = ScriptCalibration::new(
-        Ok(Measured {
+        Ok(DeviationOutcome::Measured {
             deviation: 0.25,
-            validity: validity(Valid),
+            validity: validity(ValidityKind::Valid),
         }),
         no_time(),
     );

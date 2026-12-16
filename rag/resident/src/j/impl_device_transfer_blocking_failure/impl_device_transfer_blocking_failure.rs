@@ -10,8 +10,8 @@ use std::string::ToString;
 impl DeviceTransfer {
     pub(crate) fn blocking_failure(&self, error: BlockingError) -> DeviceTransferError {
         let cause = match error {
-            Cancelled => "cancelled",
-            Panicked => "panicked",
+            BlockingError::Cancelled => "cancelled",
+            BlockingError::Panicked => "panicked",
         };
         h2d(EventError {
             device: self.backend.device(),

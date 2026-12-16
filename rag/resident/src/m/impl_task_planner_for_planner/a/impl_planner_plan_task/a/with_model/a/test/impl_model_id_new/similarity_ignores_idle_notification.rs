@@ -19,8 +19,8 @@ use std::option::Option::Some;
 
 #[test]
 fn similarity_ignores_idle_notification() {
-    let spec = similarity(Vector(Cosine), 3);
-    let gpu = idleExpander(&[GpuKind]);
+    let spec = similarity(ScorerChoice::Vector(Scoring::Cosine), 3);
+    let gpu = idleExpander(&[DeviceKind::Gpu]);
     let ops = expand(&spec, &models(), &CapabilitySet::new(), Some(&gpu)).unwrap();
     assert!(
         ops.iter().all(| o | o.resource().environment() == ExecutionEnvironment::Any)

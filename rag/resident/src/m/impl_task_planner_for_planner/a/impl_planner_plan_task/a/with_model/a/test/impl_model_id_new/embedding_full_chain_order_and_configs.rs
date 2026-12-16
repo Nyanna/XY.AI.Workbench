@@ -21,7 +21,7 @@ use std::option::Option::Some;
 
 #[test]
 fn embedding_full_chain_order_and_configs() {
-    let ops = run_embedding(&embedding(Query, Some("idx")), None);
+    let ops = run_embedding(&embedding(EmbeddingMode::Query, Some("idx")), None);
     assert_eq!(
         kinds(& ops), vec![OperationKind::Tokenization, OperationKind::Embedding,
         OperationKind::Pooling, OperationKind::L2Normalization,

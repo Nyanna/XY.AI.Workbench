@@ -15,7 +15,7 @@ use std::sync::atomic::Ordering;
 fn to_host_empty_does_not_read() {
     let b = CountingMaterialization::new(vec![0; 8], false);
     let src = deviceMaterialization(&b, LayoutLayout::contiguous(&[0], DTypeD::F32));
-    let m = materialize(ToHost, src).unwrap();
+    let m = materialize(Materialization::ToHost, src).unwrap();
     assert_eq!(m.tensor().region().len(), 0);
     assert_eq!(b.reads.load(Ordering::SeqCst), 0);
 }

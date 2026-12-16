@@ -3,7 +3,7 @@ use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
 use std::sync::Mutex;
-use std::thread::ThreadId;
+use std::thread;
 use std::vec::Vec;
 
-pub(crate) type JobLog = Arc<Mutex<Vec<(u32, ThreadId, Result<CpuScoreResult, String>)>>>;
+pub(crate) type JobLog = Arc<Mutex<Vec<(u32, thread::ThreadId, Result<CpuScoreResult, String>)>>>;

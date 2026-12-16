@@ -43,11 +43,11 @@ pub(crate) fn build_encoder(
         })?;
     let multi_vector = desc.multi_vector.is_some();
     let pooling = if multi_vector {
-        PerToken
+        Pooling::PerToken
     } else {
         match desc.pooling {
-            Mean | PerToken => desc.pooling,
-            Cls => {
+            Pooling::Mean | Pooling::PerToken => desc.pooling,
+            Pooling::Cls => {
                 return Err(incompatibleEncoder("Pooling Cls wird nicht unterstützt"));
             }
         }
@@ -163,7 +163,7 @@ pub(crate) fn map_model_error(e: TransformerError) -> EncoderBuildError {
             }
         }
         TransformerError::Load { reason }
-        | EncodingFailed { reason } => {
+        | TransformerError::EncodingFailed { reason } => {
             EncoderBuildError::Load { reason }
         }
     }
@@ -176,15 +176,15 @@ pub(crate) fn map_projection_error(e: ProjectionError) -> EncoderBuildError {
                 name,
             }
         }
-        IncompatibleShape { tensor, actual, expected } => {
+        ProjectionError::IncompatibleShape { tensor, actual, expected } => {
             incompatibleEncoder(
                 format!("Tensor {tensor} hat Shape {actual:?}, erwartet {expected:?}"),
             )
         }
-        IncompatibleDType { tensor, dtype } => {
+        ProjectionError::IncompatibleDType { tensor, dtype } => {
             incompatibleEncoder(format!("Tensor {tensor} hat nicht unterstützten Typ {dtype}"))
         }
-        InputDimMismatch { expected, actual } => {
+        ProjectionError::InputDimMismatch { expected, actual } => {
             incompatibleEncoder(
                 format!("Projection-Eingabedimension {actual} statt {expected}"),
             )

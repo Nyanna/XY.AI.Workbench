@@ -9,7 +9,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 pub(crate) fn segment_handle(rig: &RigIndex) -> RegionHandle {
     rig.shared
         .allocators()
-        .shared(IndexSegments)
+        .shared(ArenaKind::IndexSegments)
         .unwrap()
         .allocate(256)
         .unwrap()

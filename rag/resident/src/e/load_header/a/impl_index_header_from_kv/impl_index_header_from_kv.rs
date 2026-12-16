@@ -92,7 +92,7 @@ impl IndexHeader {
         match header {
             Some(h) if r.mismatches.is_empty() => Ok(h),
             _ => {
-                Err(SchemaIncompatible {
+                Err(FormatError::SchemaIncompatible {
                     mismatches: r.mismatches,
                 })
             }
@@ -122,8 +122,8 @@ pub(crate) fn normalization_from_text(s: &str) -> Option<Normalization> {
 
 pub(crate) fn pooling_from_text(s: &str) -> Option<Pooling> {
     match s {
-        "masked_mean" => Some(Mean),
-        "per_token" => Some(PerToken),
+        "masked_mean" => Some(Pooling::Mean),
+        "per_token" => Some(Pooling::PerToken),
         _ => None,
     }
 }

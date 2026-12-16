@@ -15,7 +15,7 @@ impl TokenizerTokenizer {
         let encodings = self
             .inner
             .encode_batch(texts.to_vec(), true)
-            .map_err(|e| Encode {
+            .map_err(|e| TokenizerError::Encode {
                 reason: e.to_string(),
             })?;
         Ok(

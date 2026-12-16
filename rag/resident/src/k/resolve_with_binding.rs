@@ -26,12 +26,12 @@ pub(crate) fn resolve_with_binding(
         .segments()
         .iter()
         .find(|s| s.generation() == generation)
-        .ok_or(StaleGeneration)?;
-    let binding = dir.binding(spec.id()).ok_or(StaleGeneration)?;
+        .ok_or(HitResolveError::StaleGeneration)?;
+    let binding = dir.binding(spec.id()).ok_or(HitResolveError::StaleGeneration)?;
     match binding.assignment.lookup(slot) {
         Some(entry) => Ok((entry, binding)),
         None => {
-            Err(MissingMapping {
+            Err(HitResolveError::MissingMapping {
                 generation,
                 slot,
             })

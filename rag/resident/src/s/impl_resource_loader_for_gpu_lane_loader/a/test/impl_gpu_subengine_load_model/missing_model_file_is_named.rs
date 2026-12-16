@@ -10,7 +10,7 @@ use std::string::ToString;
 fn missing_model_file_is_named() {
     let dir = scratch_dirScratchDir("descriptor-missing");
     match resident_descriptor(&dir) {
-        Err(Model(text)) => {
+        Err(ResidentError::Model(text)) => {
             assert!(text.contains(&dir.join("model.safetensors").display().to_string()), "{text}");
         }
         Err(other) => panic!("unexpected error: {other}"),

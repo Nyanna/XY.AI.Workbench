@@ -42,7 +42,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::task_output::task_output;
 use std::clone::Clone;
 use std::convert::Into;
-use std::fs::remove_dir_all;
+use std::fs;
 use std::iter::Iterator;
 use std::ops::Deref;
 use std::ops::Index;
@@ -54,8 +54,8 @@ use std::vec::Vec;
 fn an_event_error_fails_every_task_and_releases_the_workspace() {
     let rig = score_rig("gpu-score-event-error", 10, DTypeD::F16);
     let query = rig.entries[0].1.clone();
-    let (first, first_task) = similarity_step_of(Cosine, &query, 1);
-    let (second, second_task) = similarity_step_of(DotProduct, &query, 2);
+    let (first, first_task) = similarity_step_of(Scoring::Cosine, &query, 1);
+    let (second, second_task) = similarity_step_of(Scoring::DotProduct, &query, 2);
     let (_backend, mut lane) = gpu_laneGpuLane();
     let mut batch = exec_batch(vec![first, second], None);
     let launched = rig.runner.run(&mut lane, &mut batch);
@@ -67,23 +67,23 @@ fn an_event_error_fails_every_task_and_releases_the_workspace() {
     assert_eq!(regions.len(), 2);
     lane.record_event().unwrap().wait().unwrap();
     let failure = EventError {
-        device: GpuHandle(0),
+        device: DeviceHandle::Gpu(0),
         cause: "device lost".into(),
     };
     rig.runner.collect(&mut lane, batch, Err(failure));
     for task in [&first_task, &second_task] {
         assert_eq!(
             task_output(task), Err(ResidentTaskError::Op { kind :
-            OperationKind::Similarity, device : DeviceKind::GpuKind, reason : "device lost"
+            OperationKind::Similarity, device : DeviceKind::Gpu, reason : "device lost"
             .into(), })
         );
     }
-    let allocator = rig.workspace.allocators.allocator(Workspace).unwrap();
+    let allocator = rig.workspace.allocators.allocator(ArenaKind::Workspace).unwrap();
     for region in &regions {
         assert!(! allocator.bookkeeping.is_live(region), "the region is released");
     }
     assert!(rig.runner.closer.counters.snapshot().ops.is_empty());
     assert!(lock(& rig.runner.pending).is_empty());
     assert_eq!(* lock(& rig.runner.in_flight), 0);
-    let _ = remove_dir_all(&rig.dir);
+    let _ = fs::remove_dir_all(&rig.dir);
 }

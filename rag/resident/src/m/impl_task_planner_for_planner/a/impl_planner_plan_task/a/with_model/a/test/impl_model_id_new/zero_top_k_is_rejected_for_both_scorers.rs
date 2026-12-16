@@ -16,8 +16,8 @@ use std::string::ToString;
 
 #[test]
 fn zero_top_k_is_rejected_for_both_scorers() {
-    let vector = similarity(Vector(Cosine), 0);
-    let cross = similarity(CrossEncoder("minilm".to_string()), 0);
+    let vector = similarity(ScorerChoice::Vector(Scoring::Cosine), 0);
+    let cross = similarity(ScorerChoice::CrossEncoder("minilm".to_string()), 0);
     for spec in [vector, cross] {
         let err = expand(&spec, &models(), &cross_encoder_caps(), None).unwrap_err();
         assert_eq!(err, ExpandErrorExpander::Config(ConfigError::ZeroTopK));

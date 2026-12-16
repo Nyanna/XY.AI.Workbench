@@ -576,8 +576,6 @@ pub(crate) mod impl_table_sink_for_null_sink_fixture;
 pub(crate) mod impl_test_dir_subengine_new;
 #[path = "impl_gpu_subengine_load_model/impl_test_dir_vram_new.rs"]
 pub(crate) mod impl_test_dir_vram_new;
-#[path = "impl_gpu_subengine_load_model/impl_weight_set_bytes.rs"]
-pub(crate) mod impl_weight_set_bytes;
 #[path = "impl_gpu_subengine_load_model/index_entries_arrive_in_the_vram_of_the_card.rs"]
 pub(crate) mod index_entries_arrive_in_the_vram_of_the_card;
 #[path = "impl_gpu_subengine_load_model/index_rig_index_fn.rs"]

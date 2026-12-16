@@ -12,7 +12,7 @@ pub(crate) fn check_name(name: &str) -> Result<(), CombinationError> {
         || name.contains('=')
         || name.trim() != name;
     if bad {
-        return Err(InvalidName(name.to_string()));
+        return Err(CombinationError::InvalidName(name.to_string()));
     }
     Ok(())
 }

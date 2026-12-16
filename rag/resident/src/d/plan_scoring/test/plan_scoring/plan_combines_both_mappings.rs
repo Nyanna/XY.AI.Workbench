@@ -9,12 +9,12 @@ use std::result::Result::Err;
 
 #[test]
 fn plan_combines_both_mappings() {
-    let p = planScoring(NegEuclidean, DTypeD::F16).unwrap();
+    let p = planScoring(Scoring::NegEuclidean, DTypeD::F16).unwrap();
     assert_eq!(
         p, ScoringPlan { metric : Metric::NegL2Sq, transform : ScoreTransform::NegRoot,
         dtype : DTypeD::F16, }
     );
-    let p = planScoring(Cosine, DTypeD::F32).unwrap();
+    let p = planScoring(Scoring::Cosine, DTypeD::F32).unwrap();
     assert_eq!((p.metric, p.dtype), (Metric::Dot, DTypeD::F32));
     assert_eq!(planScoring(Scoring::Cosine, DTypeD::I64), Err(PrecisionError("I64")));
 }

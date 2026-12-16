@@ -15,15 +15,15 @@ use std::option::Option::Some;
 #[test]
 fn streams_record_events_that_complete() {
     let (backend, _) = retained();
-    for priority in [High, Normal, Low] {
+    for priority in [Priority::High, Priority::Normal, Priority::Low] {
         let stream = backend.create_stream(0, priority).unwrap();
         let lane = Lane::new(
-            LaneConfig::preset(Query, GpuHandle(0)),
+            LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
             Some(stream),
         );
         let event = lane.record_event().unwrap();
         event.wait().unwrap();
         assert!(event.is_complete().unwrap());
-        assert_eq!(event.device(), DeviceHandle::GpuHandle(0));
+        assert_eq!(event.device(), DeviceHandle::Gpu(0));
     }
 }

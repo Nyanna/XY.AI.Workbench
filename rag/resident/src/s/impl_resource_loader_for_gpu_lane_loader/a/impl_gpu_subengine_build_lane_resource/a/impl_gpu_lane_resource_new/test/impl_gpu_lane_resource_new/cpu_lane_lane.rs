@@ -5,5 +5,5 @@ use crate::a::lane_kind::LaneKind;
 use std::option::Option::None;
 
 pub(crate) fn cpu_laneLane(kind: LaneKind) -> Lane {
-    Lane::new(LaneConfig::preset(kind, CpuHandle), None)
+    Lane::new(LaneConfig::preset(kind, DeviceHandle::Cpu), None)
 }

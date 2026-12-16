@@ -14,19 +14,19 @@ use std::cmp::PartialOrd;
 
 pub(crate) fn gpu_capabilities(cc: ComputeCapability) -> CapabilitySet {
     let mut caps = CapabilitySet::new();
-    caps.add(operands(), fp32());
-    caps.add(accumulator(), fp32());
-    caps.add(scoring(), fp32());
+    caps.add(crate::c::operands::operands(), crate::c::fp32_fn::fp32());
+    caps.add(crate::c::accumulator::accumulator(), crate::c::fp32_fn::fp32());
+    caps.add(crate::c::scoring_fn::scoring(), crate::c::fp32_fn::fp32());
     if cc >= MIN_FP16_CC {
-        caps.add(operands(), fp16());
-        caps.add(accumulator(), fp16());
-        caps.add(scoring(), fp16());
+        caps.add(crate::c::operands::operands(), crate::c::fp16::fp16());
+        caps.add(crate::c::accumulator::accumulator(), crate::c::fp16::fp16());
+        caps.add(crate::c::scoring_fn::scoring(), crate::c::fp16::fp16());
     }
     if cc >= MIN_DP4A_CC {
-        caps.add(scoring(), int8_dp4a());
+        caps.add(crate::c::scoring_fn::scoring(), crate::c::int8_dp4a::int8_dp4a());
     }
-    caps.add(fusion(), on());
-    caps.add(fusion(), offCapability());
+    caps.add(crate::c::fusion::fusion(), crate::c::on_::on());
+    caps.add(crate::c::fusion::fusion(), crate::c::off_capability::offCapability());
     caps
 }
 

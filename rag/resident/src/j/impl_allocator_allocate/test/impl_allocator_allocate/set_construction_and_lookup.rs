@@ -22,17 +22,17 @@ fn set_construction_and_lookup() {
             &[
                 (
                     Arena {
-                        kind: Weights,
+                        kind: ArenaKind::Weights,
                         capacity: CAP,
                     },
-                    GpuKind,
+                    DeviceKind::Gpu,
                 ),
                 (
                     Arena {
-                        kind: Staging,
+                        kind: ArenaKind::Staging,
                         capacity: 512,
                     },
-                    CpuKind,
+                    DeviceKind::Cpu,
                 ),
             ],
         )
@@ -43,8 +43,8 @@ fn set_construction_and_lookup() {
     assert_eq!(set.size_hint(ArenaKind::Staging), Some(512));
     assert_eq!(set.size_hint(ArenaKind::Workspace), None);
     assert!(set.allocator(ArenaKind::Workspace).is_none());
-    let wa = set.allocator(Weights).unwrap();
-    assert_eq!(wa.device_kind(), DeviceKind::GpuKind);
+    let wa = set.allocator(ArenaKind::Weights).unwrap();
+    assert_eq!(wa.device_kind(), DeviceKind::Gpu);
     let r = wa.allocate(10).unwrap();
     assert_eq!(set.allocator_for(& r).unwrap().arena(), ArenaKind::Weights);
     assert!(a.is_live(& r));

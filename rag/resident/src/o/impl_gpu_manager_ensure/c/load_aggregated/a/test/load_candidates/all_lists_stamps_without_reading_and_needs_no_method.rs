@@ -14,7 +14,7 @@ use std::option::Option::None;
 fn all_lists_stamps_without_reading_and_needs_no_method() {
     let index = FakeIndexScope::new(&[]).with_entries(&[7, 2, 9]);
     let registry = ScopeResolverRegistry::new();
-    let out = registry.resolve(&All, &ctx(&index, None)).unwrap();
+    let out = registry.resolve(&Scope::All, &ctx(&index, None)).unwrap();
     assert_eq!(ids(& out), vec![2, 7, 9]);
     assert!(index.reads.lock().unwrap().is_empty());
 }

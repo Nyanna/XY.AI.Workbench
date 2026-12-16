@@ -23,8 +23,8 @@ fn resolve_stale_recalibrates_in_background() {
     let old = recordCalibration("old");
     s.save(&old).unwrap();
     let req = requestCalibration("new", TestBackend::default());
-    let Stale { record, recalibration } = s
-        .resolve(&req, ExplicitCalibrate) else {
+    let ResolutionCalibration::Stale { record, recalibration } = s
+        .resolve(&req, MissingPolicy::ExplicitCalibrate) else {
         panic!("expected stale");
     };
     assert_eq!(record, old);

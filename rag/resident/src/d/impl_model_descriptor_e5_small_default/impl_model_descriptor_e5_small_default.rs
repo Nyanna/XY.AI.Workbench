@@ -17,7 +17,7 @@ impl ModelDescriptor {
             model_id: E5_SMALL_MODEL_ID.to_string(),
             architecture: "bert".to_string(),
             dimension: 384,
-            pooling: Mean,
+            pooling: Pooling::Mean,
             normalization: Normalization::L2,
             query_prefix: "query: ".to_string(),
             passage_prefix: "passage: ".to_string(),

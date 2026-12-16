@@ -8,8 +8,8 @@ fn display_textsAllocator() {
         AllocatorError::AllocationFailed.to_string(), "Allokation fehlgeschlagen"
     );
     assert_eq!(AllocatorError::StaleRegion.to_string(), "stale Region");
-    let oom = OutOfMemory {
-        arena: Weights,
+    let oom = AllocatorError::OutOfMemory {
+        arena: ArenaKind::Weights,
         requested: 5,
         free: 3,
     };

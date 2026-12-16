@@ -14,7 +14,7 @@ use std::time::Duration;
 
 #[test]
 fn time_is_converted_from_nanoseconds() {
-    let script = ScriptCalibration::new(no_deviation(), Ok(Time(2_500.0)));
+    let script = ScriptCalibration::new(no_deviation(), Ok(TimeProbe::Time(2_500.0)));
     let t = backendCalibrationAdapter(&script)
         .time(
             &Combination::new(),

@@ -23,13 +23,13 @@ fn resolve_returns_the_task_spec() {
     let resolver = ResidentResolver::new();
     let embed = embed_task(&["a"], Some(write_request(1)));
     let (_, spec) = resolver.resolve(&task_handle(embed.clone()), &embed);
-    let Embedding { target_index, .. } = spec else {
+    let TaskSpec::Embedding { target_index, .. } = spec else {
         panic!("expected an embedding spec");
     };
     assert_eq!(target_index.map(|i| i.0), Some("docs".to_string()));
     let search = search_task(2);
     let (_, spec) = resolver.resolve(&task_handle(search.clone()), &search);
-    let Similarity(similarity) = spec else {
+    let TaskSpec::Similarity(similarity) = spec else {
         panic!("expected a similarity spec");
     };
     assert_eq!(similarity.params.top_k, 2);

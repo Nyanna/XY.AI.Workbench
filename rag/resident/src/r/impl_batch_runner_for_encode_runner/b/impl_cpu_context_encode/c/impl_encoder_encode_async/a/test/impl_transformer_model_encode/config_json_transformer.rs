@@ -4,10 +4,9 @@ use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::impl_transformer_model_encode::tests::layers_transformer::LAYERSTransformer;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::impl_transformer_model_encode::tests::max_pos_transformer::MAX_POSTransformer;
 use crate::r::impl_batch_runner_for_encode_runner::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::impl_transformer_model_encode::tests::vocab_transformer::VOCABTransformer;
-use serde_json::Value;
 use serde_json::json;
 
-pub(crate) fn config_jsonTransformer() -> Value {
+pub(crate) fn config_jsonTransformer() -> serde_json::Value {
     json!(
         { "model_type" : "bert", "hidden_size" : HIDDENTransformer, "num_hidden_layers" : LAYERSTransformer,
         "num_attention_heads" : HEADSTransformer, "intermediate_size" : INTERMEDIATETransformer, "vocab_size" :

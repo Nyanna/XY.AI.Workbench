@@ -9,7 +9,7 @@ use std::sync::Arc;
 impl AddressMap {
     /// Clone with epoch + 1 and the same segments.
     pub(crate) fn successor(&self) -> Result<AddressMap, MapError> {
-        let epoch = self.epoch.checked_add(1).ok_or(EpochOverflow)?;
+        let epoch = self.epoch.checked_add(1).ok_or(MapError::EpochOverflow)?;
         Ok(AddressMap {
             epoch,
             segments: Arc::clone(&self.segments),

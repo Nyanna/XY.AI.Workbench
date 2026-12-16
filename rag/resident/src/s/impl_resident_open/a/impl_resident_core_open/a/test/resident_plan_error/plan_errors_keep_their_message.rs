@@ -8,7 +8,7 @@ use std::string::ToString;
 #[test]
 fn plan_errors_keep_their_message() {
     let map = resident_plan_error();
-    for error in [NotStarted, EmptyChain, UnknownModel {
+    for error in [PlanError::NotStarted, PlanError::EmptyChain, PlanError::UnknownModel {
         model: "m".into(),
     }] {
         assert_eq!(map(&error), ResidentTaskError::Plan(error.to_string()));

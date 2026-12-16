@@ -23,12 +23,12 @@ pub(crate) fn choose_layout(
             let padding = full - sum;
             if padding * 1000 <= u128::from(max_padding_permille) * full {
                 return Ok(
-                    Fixed(FixedLayout::new(base, stride as u32, n as u32)?),
+                    AddrLayout::Fixed(FixedLayout::new(base, stride as u32, n as u32)?),
                 );
             }
         }
     }
-    Ok(Variable(VariableLayout::from_lengths(base, lengths)?))
+    Ok(AddrLayout::Variable(VariableLayout::from_lengths(base, lengths)?))
 }
 
 #[cfg(test)]

@@ -20,7 +20,7 @@ fn embedding_without_normalization_skips_l2() {
     let mut cfg = descriptorExpander();
     cfg.normalization = Normalization::None;
     let ops = expand(
-            &embedding(Query, Some("idx")),
+            &embedding(EmbeddingMode::Query, Some("idx")),
             &models_with(cfg),
             &CapabilitySet::new(),
             None,

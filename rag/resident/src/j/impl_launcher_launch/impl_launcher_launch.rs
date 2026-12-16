@@ -22,15 +22,15 @@ impl Launcher {
         item: &W,
     ) -> Result<LaunchReport, LaunchError> {
         match mode {
-            Direct => {}
-            GraphCapture => {
-                return Err(NotAvailable {
+            LaunchMode::Direct => {}
+            LaunchMode::GraphCapture => {
+                return Err(LaunchError::NotAvailable {
                     mode,
                     reason: GRAPH_CAPTURE_DISABLED.to_string(),
                 });
             }
-            Persistent => {
-                return Err(NotAvailable {
+            LaunchMode::Persistent => {
+                return Err(LaunchError::NotAvailable {
                     mode,
                     reason: PERSISTENT_DISABLED.to_string(),
                 });
@@ -42,7 +42,7 @@ impl Launcher {
             "launch operation={} shape={} epoch={} root={} productive={}", key.operation,
             key.shape.get(), args.epoch, args.root, productive
         );
-        lane.launch(item, &args).map_err(Kernel)?;
+        lane.launch(item, &args).map_err(LaunchError::Kernel)?;
         Ok(LaunchReport { args, productive })
     }
 }

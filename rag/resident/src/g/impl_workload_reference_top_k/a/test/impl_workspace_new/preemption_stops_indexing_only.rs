@@ -20,7 +20,7 @@ fn preemption_stops_indexing_only() {
         &mut fixedWork(4),
         Workspace::new(0, 10),
         Duration::from_secs(60),
-        Indexing,
+        TaskClass::Indexing,
         &g,
         |_| Ok(()),
     )
@@ -33,7 +33,7 @@ fn preemption_stops_indexing_only() {
         &mut fixedWork(4),
         Workspace::new(0, 10),
         Duration::from_secs(60),
-        Query,
+        TaskClass::Query,
         &g,
         |_| Ok(()),
     )

@@ -1,4 +1,3 @@
-use crate::b::text_encoding_error::TextEncodingError::Batch as TextEncodingErrorBatch;
 use crate::a::batch::Batch;
 use crate::a::batch_config::BatchConfig;
 use crate::a::batch_error_batching::BatchErrorBatching;
@@ -25,7 +24,7 @@ pub(crate) fn encode_and_batch<S: AsRef<str>>(
     batch_config: &BatchConfig,
 ) -> Result<Vec<Batch>, TextEncodingError> {
     let ids = encode_texts(tokenizer, preprocessor, schema, texts, mode)?;
-    let batches = build_batches(&ids, batch_config).map_err(TextEncodingErrorBatch)?;
+    let batches = build_batches(&ids, batch_config).map_err(TextEncodingError::Batch)?;
     debug!("built batches: count={}", batches.len());
     Ok(batches)
 }

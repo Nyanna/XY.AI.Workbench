@@ -6,11 +6,11 @@ use std::string::ToString;
 
 #[test]
 fn device_handle_basics() {
-    assert_eq!(DeviceHandle::CpuHandle.kind(), DeviceKind::CpuKind);
-    assert_eq!(DeviceHandle::GpuHandle(2).kind(), DeviceKind::GpuKind);
-    assert_eq!(DeviceHandle::GpuHandle(2).ordinal(), Some(2));
-    assert_eq!(DeviceHandle::CpuHandle.ordinal(), None);
-    assert_ne!(DeviceHandle::GpuHandle(0), DeviceHandle::CpuHandle);
-    assert_eq!(DeviceHandle::CpuHandle.to_string(), "cpu");
-    assert_eq!(DeviceHandle::GpuHandle(1).to_string(), "gpu:1");
+    assert_eq!(DeviceHandle::Cpu.kind(), DeviceKind::Cpu);
+    assert_eq!(DeviceHandle::Gpu(2).kind(), DeviceKind::Gpu);
+    assert_eq!(DeviceHandle::Gpu(2).ordinal(), Some(2));
+    assert_eq!(DeviceHandle::Cpu.ordinal(), None);
+    assert_ne!(DeviceHandle::Gpu(0), DeviceHandle::Cpu);
+    assert_eq!(DeviceHandle::Cpu.to_string(), "cpu");
+    assert_eq!(DeviceHandle::Gpu(1).to_string(), "gpu:1");
 }

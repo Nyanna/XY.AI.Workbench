@@ -19,7 +19,7 @@ impl ResidencyController {
         let entry = self.require(id)?;
         let gate = lock(&entry.gate);
         if gate.closed {
-            return Err(UnknownIndex(id.clone()));
+            return Err(ResidencyErrorResidency::UnknownIndex(id.clone()));
         }
         let Some(backend) = entry.backend() else {
             return Ok(ReconcileSummary::default());
@@ -27,6 +27,6 @@ impl ResidencyController {
         backend
             .reconcile()
             .map(Option::unwrap_or_default)
-            .map_err(Backend)
+            .map_err(ResidencyErrorResidency::Backend)
     }
 }

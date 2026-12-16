@@ -22,7 +22,7 @@ fn persistent_run_finishes_without_event() {
     let exec = scriptedKernel(1, vec![Ok(LaunchOutcome::Hits { hits: 1 })]);
     let bi = BatchInterface::new(Arc::clone(&exec));
     let counter = Arc::new(Counter::default());
-    let id = bi.begin(specKernel(4), Persistent { counter }).unwrap();
+    let id = bi.begin(specKernel(4), BatchMode::Persistent { counter }).unwrap();
     bi.assign_ranges(id, &[regionKernel(0, 4)]).unwrap();
     assert_eq!(bi.run(id, &inputsKernel()), Ok(LaunchOutcome::Hits { hits: 1 }));
     assert_eq!(bi.progress(id), Ok(4));

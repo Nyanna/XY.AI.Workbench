@@ -6,7 +6,7 @@ use std::sync::atomic::Ordering;
 
 #[test]
 fn feeds_for_worker_builds_a_fresh_set_per_call() {
-    let fx = fixtureSubengine(GpuKind, 1);
+    let fx = fixtureSubengine(DeviceKind::Gpu, 1);
     assert_eq!(fx.builds.load(Ordering::SeqCst), 0);
     let first = fx.handle.feeds_for_worker();
     let second = fx.handle.feeds_for_worker();

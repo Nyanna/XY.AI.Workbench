@@ -8,7 +8,6 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_nvcc_c
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::entries_nvcc::entriesNvcc;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::request_nvcc::requestNvcc;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::work_dir::work_dir;
-use std::fs::remove_dir_all;
 use std::string::ToString;
 
 #[test]
@@ -16,11 +15,11 @@ fn work_files_are_removed_after_success_and_failure() {
     let dir = work_dir();
     let compiler = compiler(&dir);
     assert!(! dir.exists());
-    compiler.compile(&requestNvcc(Ptx)).unwrap();
+    compiler.compile(&requestNvcc(CodeKind::Ptx)).unwrap();
     assert_eq!(entriesNvcc(& dir), 0);
-    let mut bad = requestNvcc(Ptx);
+    let mut bad = requestNvcc(CodeKind::Ptx);
     bad.source = "broken".to_string();
     assert!(compiler.compile(& bad).is_err());
     assert_eq!(entriesNvcc(& dir), 0);
-    let _ = remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&dir);
 }

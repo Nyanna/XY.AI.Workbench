@@ -7,6 +7,6 @@ use std::string::ToString;
 
 impl CompletionEvent {
     pub(crate) fn is_complete(&self) -> Result<bool, EncoderError> {
-        self.event.is_complete().map_err(|e| Device(e.to_string()))
+        self.event.is_complete().map_err(|e| EncoderError::Device(e.to_string()))
     }
 }

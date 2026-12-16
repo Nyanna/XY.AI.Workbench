@@ -15,15 +15,15 @@ fn error_display_and_conversions() {
         "inkompatibel: Output-Datentyp U8"
     );
     let all = [
-        Memory(Backend("x".into())),
-        PoolNorm(ZeroDimension),
-        InvalidResult("bad".into()),
-        SlotTooSmall {
+        OutputError::Memory(AccessError::Backend("x".into())),
+        OutputError::PoolNorm(PoolNormError::ZeroDimension),
+        OutputError::InvalidResult("bad".into()),
+        OutputError::SlotTooSmall {
             required: 8,
             available: 4,
         },
-        Kernel(UnknownKernel("k".into())),
-        Lane(NoStreamBackend),
+        OutputError::Kernel(KernelError::UnknownKernel("k".into())),
+        OutputError::Lane(LaneError::NoStreamBackend),
     ];
     for e in &all {
         assert!(! e.to_string().is_empty());

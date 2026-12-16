@@ -15,7 +15,7 @@ use std::sync::Arc;
 #[test]
 fn loader_applies_normalization_source() {
     let n = ResolvedNormalization {
-        unicode_form: None,
+        unicode_form: UnicodeForm::None,
         lowercase: true,
         strip_accents: false,
     };

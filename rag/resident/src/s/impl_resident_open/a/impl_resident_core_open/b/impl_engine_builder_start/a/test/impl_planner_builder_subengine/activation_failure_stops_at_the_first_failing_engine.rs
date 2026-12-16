@@ -36,8 +36,8 @@ fn activation_failure_stops_at_the_first_failing_engine() {
     let shared = Arc::new(
         MockEngine::new(
                 "shared",
-                Shared,
-                &[Encoder, Index],
+                QueueKind::Shared,
+                &[ResourceKind::Encoder, ResourceKind::Index],
                 &log,
             )
             .failing_activate("boom"),

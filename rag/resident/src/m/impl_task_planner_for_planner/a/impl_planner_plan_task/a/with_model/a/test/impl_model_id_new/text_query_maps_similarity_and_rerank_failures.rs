@@ -20,28 +20,28 @@ use tokio::test;
 #[tokio::test]
 async fn text_query_maps_similarity_and_rerank_failures() {
     let q = MockQueue::new(|d, _| match d {
-        Embed(_) => Done(Vectors(vec![vec![1.0]])),
-        _ => Done(Num(1)),
+        Data::Embed(_) => Reply::Done(Out::Vectors(vec![vec![1.0]])),
+        _ => Reply::Done(Out::Num(1)),
     });
     assert_eq!(
         query_error(& q, None). await, AddonError::UnexpectedOutput { stage :
         StageAddons::Similarity }
     );
     let q = MockQueue::new(|d, _| match d {
-        Embed(_) => Done(Vectors(vec![vec![1.0]])),
-        _ => Cancel,
+        Data::Embed(_) => Reply::Done(Out::Vectors(vec![vec![1.0]])),
+        _ => Reply::Cancel,
     });
     assert_eq!(
         query_error(& q, None). await, AddonError::Cancelled { stage : StageAddons::Similarity
         }
     );
     let q = MockQueue::new(|d, n| match (d, n) {
-        (Embed(_), _) => Done(Vectors(vec![vec![1.0]])),
-        (_, 1) => Done(Report(report_of(&[1]))),
-        _ => Fail("rr"),
+        (Data::Embed(_), _) => Reply::Done(Out::Vectors(vec![vec![1.0]])),
+        (_, 1) => Reply::Done(Out::Report(report_of(&[1]))),
+        _ => Reply::Fail("rr"),
     });
     let policy: Arc<RerankPolicy> = Arc::new(|_: &SimilarityReport| Some(
-        Cosine,
+        Scoring::Cosine,
     ));
     assert_eq!(
         query_error(& q, Some(policy)). await, AddonError::TaskFailed { stage :

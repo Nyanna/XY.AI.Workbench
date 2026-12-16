@@ -3,7 +3,7 @@ use crate::a::unicode_form::UnicodeForm;
 
 pub(crate) fn all_steps() -> NormalizationParams {
     NormalizationParams {
-        unicode_form: Nfkc,
+        unicode_form: UnicodeForm::Nfkc,
         lowercase: true,
         strip_accents: true,
     }

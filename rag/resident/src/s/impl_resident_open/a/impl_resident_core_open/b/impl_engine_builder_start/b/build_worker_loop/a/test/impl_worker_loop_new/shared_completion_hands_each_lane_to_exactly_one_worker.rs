@@ -14,7 +14,7 @@ use std::iter::Iterator;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
-use std::thread::spawn;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -29,7 +29,7 @@ fn shared_completion_hands_each_lane_to_exactly_one_worker() {
         .map(|_| {
             let gc = Arc::clone(&gc);
             let seen = Arc::clone(&seen);
-            spawn(move || {
+            thread::spawn(move || {
                 let mut worker = WorkerLoop::new(
                     gc,
                     Box::new(move |f| seen.lock().unwrap().push(f.tag)),

@@ -8,13 +8,12 @@ use crate::a::lane_kind::LaneKind;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::mock_backend_fixture::MockBackendFixture;
 use std::clone::Clone;
 use std::sync::Arc;
-use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn lane_factory_reports_stream_errors() {
     let backend = MockBackendFixture::single();
-    backend.streams_before_failure.store(0, SeqCst);
+    backend.streams_before_failure.store(0, std::sync::atomic::Ordering::SeqCst);
     let factory = GpuLaneFactory::new(Arc::clone(&backend) as Arc<dyn GpuBackendBackend>, 0);
-    let cfg = LaneConfig::preset(Query, GpuHandle(0));
+    let cfg = LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0));
     assert!(factory.create(&cfg).is_err());
 }

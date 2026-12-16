@@ -14,7 +14,7 @@ fn key_uses_shape_class_of_extent() {
         &[],
         DTypeD::F32,
         Variant::default(),
-        Query,
+        LaneKind::Query,
     );
     let b = LaunchKey::new(
         "op",
@@ -22,7 +22,7 @@ fn key_uses_shape_class_of_extent() {
         &[],
         DTypeD::F32,
         Variant::default(),
-        Query,
+        LaneKind::Query,
     );
     let c = LaunchKey::new(
         "op",
@@ -30,7 +30,7 @@ fn key_uses_shape_class_of_extent() {
         &[],
         DTypeD::F32,
         Variant::default(),
-        Query,
+        LaneKind::Query,
     );
     assert_eq!(a, b);
     assert_ne!(b, c);

@@ -5,8 +5,8 @@ use crate::a::device_kind::DeviceKind as DeviceClass;
 impl ComputeDTypes {
     pub(crate) const fn for_device(&self, class: DeviceClass) -> DTypeD {
         match class {
-            CpuKind => self.cpu,
-            GpuKind => self.gpu,
+            DeviceClass::Cpu => self.cpu,
+            DeviceClass::Gpu => self.gpu,
         }
     }
 }

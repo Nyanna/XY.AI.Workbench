@@ -18,7 +18,7 @@ fn centroid_dedups_in_order_and_truncates_to_count() {
     let selector = FakeSelector::new(&[3, 3, 1, 3, 2, 4]);
     let out = ScopeResolverRegistry::default()
         .resolve(
-            &Centroid {
+            &Scope::Centroid {
                 count: 2,
                 radius: None,
             },

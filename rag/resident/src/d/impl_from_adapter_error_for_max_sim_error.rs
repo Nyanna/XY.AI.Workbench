@@ -5,6 +5,6 @@ use std::string::ToString;
 
 impl From<AdapterError> for MaxSimError {
     fn from(e: AdapterError) -> Self {
-        Launch(e.to_string())
+        MaxSimError::Launch(e.to_string())
     }
 }

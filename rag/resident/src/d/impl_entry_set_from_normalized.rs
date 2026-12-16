@@ -16,11 +16,11 @@ impl EntrySet {
     pub(crate) fn from_normalized(runs: Vec<Run>) -> Self {
         let len = runs.iter().map(|&(s, e)| (e - s) as u128 + 1).sum();
         let repr = if bitmap_worthwhile(&runs) {
-            Bitmap(build_bitmap(&runs))
+            Repr::Bitmap(build_bitmap(&runs))
         } else {
             let mut runs = runs;
             runs.shrink_to_fit();
-            Runs(runs)
+            Repr::Runs(runs)
         };
         EntrySet { repr, len }
     }

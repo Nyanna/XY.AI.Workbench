@@ -11,7 +11,7 @@ use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode:
 #[test]
 fn prefix_schema_with_empty_prefix_and_empty_text() {
     let t = loaded_with(32, true, "");
-    let q = Prefix.encode(&t, "", Query).unwrap();
+    let q = EncodingSchema::Prefix.encode(&t, "", EmbedMode::Query).unwrap();
     assert_eq!(q.ids, vec![CLS, SEP]);
     assert_mask(&q);
 }

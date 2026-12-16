@@ -9,7 +9,7 @@ use std::result::Result::Err;
 
 pub(crate) fn release_all<A: Borrow<Allocator>>(arena: &SegmentArena<A>, segments: &[Segment]) {
     for seg in segments {
-        if let Err(e) = arena.release(seg, None) {
+        if let Err(e) = arena.release(seg, Readers::None) {
             warn!("releasing embedding batch segment failed: {e}");
         }
     }

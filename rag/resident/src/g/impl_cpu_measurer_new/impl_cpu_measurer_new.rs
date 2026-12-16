@@ -23,14 +23,14 @@ use std::sync::Mutex;
 impl CpuMeasurer {
     pub(crate) fn new(cfg: CpuConfig, hooks: Hooks) -> Result<Self, MeasureError> {
         if cfg.threads == 0 {
-            return Err(Config("threads must be at least 1".to_string()));
+            return Err(MeasureError::Config("threads must be at least 1".to_string()));
         }
         cfg.common.validate_timing()?;
         let mut wc = WorkloadConfig::new(cfg.seed);
         wc.docs = CPU_DOCS;
         let workload = Arc::new(Workload::build(wc)?);
         let pool = BackgroundPool::new(POOL_NAME, cfg.threads)
-            .map_err(|e| Compute(
+            .map_err(|e| MeasureError::Compute(
                 format!("cannot create worker pool: {e}"),
             ))?;
         Ok(CpuMeasurer {

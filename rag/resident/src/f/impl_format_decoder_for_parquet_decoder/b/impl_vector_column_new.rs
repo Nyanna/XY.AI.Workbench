@@ -17,7 +17,7 @@ impl<'a> VectorColumn<'a> {
     pub(crate) fn new(batch: &'a RecordBatch, dimension: usize) -> Result<Self, DecodeError> {
         let list = column::<FixedSizeListArray>(batch, COL_VECTOR)?;
         if usize::try_from(list.value_length()) != Ok(dimension) {
-            return Err(Data(format!(
+            return Err(DecodeError::Data(format!(
                 "vector list size {} differs from dimension {dimension}",
                 list.value_length()
             )));
@@ -26,9 +26,9 @@ impl<'a> VectorColumn<'a> {
             .values()
             .as_any()
             .downcast_ref::<Float16Array>()
-            .ok_or_else(|| Data("vector elements are not Float16".into()))?;
+            .ok_or_else(|| DecodeError::Data("vector elements are not Float16".into()))?;
         if values.null_count() > 0 {
-            return Err(Data("vector elements contain nulls".into()));
+            return Err(DecodeError::Data("vector elements contain nulls".into()));
         }
         Ok(VectorColumn {
             list,

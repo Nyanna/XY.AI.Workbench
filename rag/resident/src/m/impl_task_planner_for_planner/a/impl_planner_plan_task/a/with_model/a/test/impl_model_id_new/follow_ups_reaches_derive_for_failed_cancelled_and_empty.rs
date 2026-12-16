@@ -20,17 +20,17 @@ use tokio::test;
 #[tokio::test]
 async fn follow_ups_reaches_derive_for_failed_cancelled_and_empty() {
     let q = MockQueue::new(|d, _| match d {
-        Data::Num(0) => Fail("boom"),
-        Data::Num(1) => Cancel,
-        Data::Num(n) => Done(Out::Num(*n)),
-        _ => Cancel,
+        Data::Num(0) => Reply::Fail("boom"),
+        Data::Num(1) => Reply::Cancel,
+        Data::Num(n) => Reply::Done(Out::Num(*n)),
+        _ => Reply::Cancel,
     });
     let failed = q.enqueue(Data::Num(0), TaskParams::default()).unwrap();
     let handles = follow_ups(
             &q,
             &failed,
             |r| match r {
-                Err(Failed(e)) => {
+                Err(TaskError::Failed(e)) => {
                     assert_eq!(e, "boom");
                     vec![num_item(10)]
                 }
@@ -45,7 +45,7 @@ async fn follow_ups_reaches_derive_for_failed_cancelled_and_empty() {
             &q,
             &cancelled,
             |r| match r {
-                Err(Cancelled) => vec![num_item(11)],
+                Err(TaskError::Cancelled) => vec![num_item(11)],
                 _ => Vec::new(),
             },
         )

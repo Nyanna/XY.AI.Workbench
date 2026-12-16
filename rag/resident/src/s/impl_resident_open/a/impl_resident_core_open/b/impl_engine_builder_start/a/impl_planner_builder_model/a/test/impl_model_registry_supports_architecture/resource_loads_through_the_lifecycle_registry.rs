@@ -27,19 +27,19 @@ fn resource_loads_through_the_lifecycle_registry() {
     let (registry, calls) = registry_with_custom(&fx, None);
     let desc = Arc::new(custom_descriptor(&fx));
     let resource = Arc::new(registry)
-        .encoder_resource(Arc::clone(&desc), CpuKind);
+        .encoder_resource(Arc::clone(&desc), DeviceClass::Cpu);
     let lifecycle = lifecycleModel();
-    lifecycle.register(resource.key.clone(), Ram, resource.loader).unwrap();
+    lifecycle.register(resource.key.clone(), MemoryClass::Ram, resource.loader).unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     let now = Instant::now();
     match lifecycle.request_init(&resource.key, 1, now) {
-        Started(ticket) => ticket.run(now).unwrap(),
+        InitRequest::Started(ticket) => ticket.run(now).unwrap(),
         _ => panic!("expected a load ticket"),
     }
     match lifecycle.request_init(&resource.key, 2, now) {
-        Ready(lease) => {
+        InitRequest::Ready(lease) => {
             assert_eq!(lease.handle().descriptor(), desc.as_ref());
-            assert_eq!(lease.handle().device_class(), DeviceClass::CpuKind);
+            assert_eq!(lease.handle().device_class(), DeviceClass::Cpu);
         }
         _ => panic!("expected a ready resource"),
     }

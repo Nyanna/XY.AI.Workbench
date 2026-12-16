@@ -12,10 +12,10 @@ pub(crate) fn cpu_resource_key(requirements: &ResourceRequirements) -> Option<Re
     let model = requirements.model.as_ref();
     let index = requirements.index.as_ref();
     match requirements.kind {
-        Tokenizer | Normalizer => model.map(|m| format!("tok:{m}")),
-        Encoder => model.map(|m| format!("enc:{m}")),
-        Index => index.map(|i| format!("index:{i}")),
-        Scorer => index.map(|i| format!("scorer:{i}")),
+        ResourceKind::Tokenizer | ResourceKind::Normalizer => model.map(|m| format!("tok:{m}")),
+        ResourceKind::Encoder => model.map(|m| format!("enc:{m}")),
+        ResourceKind::Index => index.map(|i| format!("index:{i}")),
+        ResourceKind::Scorer => index.map(|i| format!("scorer:{i}")),
         _ => None,
     }
 }

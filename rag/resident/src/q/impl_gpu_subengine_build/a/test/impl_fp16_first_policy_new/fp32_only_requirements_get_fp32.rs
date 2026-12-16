@@ -15,7 +15,7 @@ use crate::q::impl_gpu_subengine_build::a::impl_fp16_first_policy_new::tests::sc
 
 #[test]
 fn fp32_only_requirements_get_fp32() {
-    let req = scorerScorer().with_capability(operands(), fp32());
+    let req = scorerScorer().with_capability(crate::c::operands::operands(), crate::c::fp32_fn::fp32());
     let path = policy().select(&req, &half_and_single(), gpuPolicy()).unwrap();
     assert_eq!(path.dtype, DTypeD::F32);
 }

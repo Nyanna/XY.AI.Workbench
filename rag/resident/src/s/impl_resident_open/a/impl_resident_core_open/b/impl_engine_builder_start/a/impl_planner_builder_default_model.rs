@@ -10,7 +10,7 @@ use std::string::ToString;
 impl<D, T, E, V> PlannerBuilder<D, T, E, V> {
     pub(crate) fn default_model(mut self, model_id: &str) -> Result<Self, PlannerConfigError> {
         if !self.models.contains_key(model_id) {
-            return Err(UnknownDefaultModel(model_id.to_string()));
+            return Err(PlannerConfigError::UnknownDefaultModel(model_id.to_string()));
         }
         self.default_model = Some(model_id.to_string());
         Ok(self)

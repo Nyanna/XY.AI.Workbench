@@ -31,13 +31,13 @@ pub(crate) fn run_similarity_with(
         return Ok(SimilarityOutput::default());
     }
     if let Some(query) = queries.iter().position(|q| q.is_empty()) {
-        return Err(EmptyQueryVector {
+        return Err(SimilarityError::EmptyQueryVector {
             query,
         });
     }
     let candidates = source
         .candidates(&params.index, &params.scope, params.precision, &params.extensions)
-        .map_err(Source)?;
+        .map_err(SimilarityError::Source)?;
     let mut seen = HashSet::with_capacity(candidates.len());
     let unique: Vec<&CandidateSimilarity> = candidates
         .iter()

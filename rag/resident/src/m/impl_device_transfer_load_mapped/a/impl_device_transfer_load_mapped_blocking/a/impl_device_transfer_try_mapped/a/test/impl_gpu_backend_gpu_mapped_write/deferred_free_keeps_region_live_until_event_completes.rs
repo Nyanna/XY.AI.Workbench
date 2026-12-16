@@ -11,12 +11,12 @@ use std::option::Option::Some;
 #[test]
 fn deferred_free_keeps_region_live_until_event_completes() {
     let Some(b) = backendGpu() else { return };
-    let r = b.allocate(Weights, 256, 1).unwrap();
+    let r = b.allocate(ArenaKind::Weights, 256, 1).unwrap();
     let (event, control) = Event::mock();
-    let before = b.available(Weights).unwrap();
+    let before = b.available(ArenaKind::Weights).unwrap();
     b.free_deferred(&r, event).unwrap();
     assert_eq!(b.available(ArenaKind::Weights).unwrap(), before);
     control.complete();
-    let again = b.allocate(Weights, 256, 1).unwrap();
+    let again = b.allocate(ArenaKind::Weights, 256, 1).unwrap();
     assert_eq!(again.offset(), r.offset());
 }

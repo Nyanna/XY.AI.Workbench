@@ -12,10 +12,10 @@ use std::result::Result::Ok;
 
 pub(crate) fn lane_with_tag(tag: u64) -> FinishedLane {
     FinishedLane {
-        lane: Lane::new(LaneConfig::preset(Query, CpuHandle), None),
+        lane: Lane::new(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu), None),
         event: Event::mock().0,
         tag,
         result: Ok(()),
-        via: Callback,
+        via: TakenVia::Callback,
     }
 }

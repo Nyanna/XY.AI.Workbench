@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<EnqueueError> for AddonError {
     fn from(e: EnqueueError) -> Self {
-        Enqueue(e)
+        AddonError::Enqueue(e)
     }
 }

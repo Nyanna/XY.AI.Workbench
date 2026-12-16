@@ -13,10 +13,8 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering::Acquire;
-use std::sync::atomic::Ordering::Release;
-use std::thread::spawn;
-use std::thread::yield_now;
+use std::sync::atomic::Ordering;
+use std::thread;
 
 #[test]
 fn pinned_content_matches_epoch_under_concurrent_publish_and_reclaim() {
@@ -25,12 +23,12 @@ fn pinned_content_matches_epoch_under_concurrent_publish_and_reclaim() {
     let reader = {
         let f = Arc::clone(&f);
         let stop = Arc::clone(&stop);
-        spawn(move || {
+        thread::spawn(move || {
             let id = f.swap.register_reader();
             let mut checked = 0u64;
-            while !stop.load(Acquire) {
+            while !stop.load(Ordering::Acquire) {
                 match f.swap.acquire(id) {
-                    Err(NoTable) => yield_now(),
+                    Err(TableSwapError::NoTable) => thread::yield_now(),
                     Err(e) => panic!("unexpected error: {e}"),
                     Ok(guard) => {
                         let bytes = f
@@ -52,6 +50,6 @@ fn pinned_content_matches_epoch_under_concurrent_publish_and_reclaim() {
         f.swap.publish(table).unwrap();
         f.swap.reclaim(u64::MAX);
     }
-    stop.store(true, Release);
+    stop.store(true, Ordering::Release);
     assert!(reader.join().unwrap() > 0);
 }

@@ -31,7 +31,7 @@ fn empty_expander_result_is_an_error() {
     let log = new_logPlanner();
     let values = ChainBuilder::new(None);
     let planner = builder(&trioPlanner(&log), &values)
-        .expander(E5_SMALL_MODEL_ID, Embedding, Arc::new(EmptyExpander))
+        .expander(E5_SMALL_MODEL_ID, TaskKindTag::Embedding, Arc::new(EmptyExpander))
         .build();
     planner.start().unwrap();
     assert_eq!(

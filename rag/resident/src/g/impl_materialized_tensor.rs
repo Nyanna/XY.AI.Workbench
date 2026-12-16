@@ -5,8 +5,8 @@ use crate::d::tensor_ref::TensorRef;
 impl Materialized {
     pub(crate) fn tensor(&self) -> &TensorRef {
         match self {
-            Host(t) => t,
-            Device(d) => d.tensor(),
+            Materialized::Host(t) => t,
+            Materialized::Device(d) => d.tensor(),
         }
     }
 }

@@ -24,8 +24,8 @@ pub(crate) fn scored_hits(
         .map(|(i, (item, dot))| {
             let document_norm = document_norms.get(i).copied().unwrap_or(0.0);
             let score = match scoring {
-                DotProduct => *dot,
-                NegEuclidean => {
+                Scoring::DotProduct => *dot,
+                Scoring::NegEuclidean => {
                     -(query_norm - 2.0 * dot + document_norm).max(0.0).sqrt()
                 }
                 _ => {

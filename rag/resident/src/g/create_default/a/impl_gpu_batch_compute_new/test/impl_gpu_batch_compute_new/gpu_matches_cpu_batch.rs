@@ -14,7 +14,7 @@ use std::vec::Vec;
 #[test]
     fn gpu_matches_cpuBatch() {
         let Some(gpu) = gpu_or_skip() else { return };
-        assert_eq!(gpu.kind(), DeviceKind::GpuKind);
+        assert_eq!(gpu.kind(), DeviceKind::Gpu);
         let cpu = CpuBatchCompute::new();
         let a = pattern(5, 7, 0.1);
         let b = pattern(7, 4, 0.9);

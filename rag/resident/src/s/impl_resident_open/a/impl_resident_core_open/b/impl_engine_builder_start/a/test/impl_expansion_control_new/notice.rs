@@ -8,6 +8,6 @@ pub(crate) fn notice(kind: ResourceKind, key: &str) -> IdleNotice {
     IdleNotice {
         key: key.to_string(),
         kind,
-        requirements: ResourceRequirements::new(kind, Any),
+        requirements: ResourceRequirements::new(kind, ExecutionEnvironment::Any),
     }
 }

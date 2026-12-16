@@ -11,8 +11,8 @@ use std::ops::Index;
 #[test]
 fn planning_saturates() {
     let p = LoadPolicy::default().with_density(1.0);
-    let plans = plan_loads(&setLoadStrategy(&[1, 2, 3]), Regular, &Huge, &p);
+    let plans = plan_loads(&setLoadStrategy(&[1, 2, 3]), Access::Regular, &Huge, &p);
     assert_eq!(plans[0].bytes(), u64::MAX);
-    let rare = plan_loads(&setLoadStrategy(&[1, 2]), Rare, &Huge, &p);
+    let rare = plan_loads(&setLoadStrategy(&[1, 2]), Access::Rare, &Huge, &p);
     assert!(matches!(rare[0], LoadPlan::Segments { .. }));
 }

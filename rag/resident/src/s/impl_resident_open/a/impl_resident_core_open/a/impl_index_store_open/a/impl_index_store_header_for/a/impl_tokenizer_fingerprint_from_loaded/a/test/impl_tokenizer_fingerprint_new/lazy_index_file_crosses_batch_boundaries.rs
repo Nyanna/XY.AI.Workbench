@@ -10,7 +10,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::open_parquet::openParquet;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::write_file_parquet::write_fileParquet;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::write_temp_parquet::write_tempParquet;
-use std::fs::remove_file;
 use std::iter::Iterator;
 use std::ops::Deref;
 use std::ops::Index;
@@ -27,5 +26,5 @@ fn lazy_index_file_crosses_batch_boundaries() {
         let payload = file.read(EntryId(data[i].id));
         assert_eq!(&* payload.vector, data[i].vector_bytes().as_slice(), "row {i}");
     }
-    let _ = remove_file(path);
+    let _ = std::fs::remove_file(path);
 }

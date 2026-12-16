@@ -31,22 +31,22 @@ impl BackgroundPool {
         T: Send + 'static,
     {
         let fshared = Arc::new(FutureShared {
-            slot: Mutex::new(Pending),
+            slot: Mutex::new(SlotBackground::Pending),
             cv: Condvar::new(),
         });
         let producer = Arc::clone(&fshared);
         let boxed: JobBackground = Box::new(move || {
             let result = catch_unwind(AssertUnwindSafe(job))
-                .map_err(|p| Panicked(
+                .map_err(|p| JobError::Panicked(
                     panic_payload_text(&*p).unwrap_or("unknown panic").to_string(),
                 ));
-            *lock(&producer.slot) = Ready(result);
+            *lock(&producer.slot) = SlotBackground::Ready(result);
             producer.cv.notify_all();
         });
         {
             let mut st = lock(&self.shared.state);
             if st.closed {
-                return Err(ShutDown);
+                return Err(PoolError::ShutDown);
             }
             st.jobs.push_back(boxed);
         }

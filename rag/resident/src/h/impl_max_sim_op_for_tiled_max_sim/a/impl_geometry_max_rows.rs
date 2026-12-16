@@ -7,13 +7,13 @@ impl GeometryMax<'_> {
     /// (first row, row count) of a validated slot.
     pub(crate) fn rows(&self, slot: u32) -> (usize, usize) {
         match &self.bounds {
-            Fixed { tokens_per_entry } => {
+            Bounds::Fixed { tokens_per_entry } => {
                 (
                     u64::from(slot).wrapping_mul(*tokens_per_entry) as usize,
                     *tokens_per_entry as usize,
                 )
             }
-            Variable { offsets, row_bytes } => {
+            Bounds::Variable { offsets, row_bytes } => {
                 let i = slot as usize;
                 let start = offsets[i] / row_bytes;
                 let end = offsets[i + 1] / row_bytes;

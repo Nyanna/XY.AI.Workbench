@@ -10,7 +10,7 @@ use std::result::Result;
 impl KernelCompiler for StubCompilerSubengine {
     fn compile(&self, _req: &CompileRequest) -> Result<CodeImage, CompilerError> {
         Ok(CodeImage {
-            kind: Ptx,
+            kind: CodeKind::Ptx,
             bytes: vec![0],
         })
     }

@@ -8,12 +8,12 @@ use std::option::Option::None;
 
 #[test]
 fn lane_presets_and_buffers() {
-    let q = LaneConfig::preset(Query, CpuHandle);
+    let q = LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu);
     assert_eq!(q.priority, Priority::High);
     assert_eq!(q.param_block_size, 256);
     assert_eq!(q.workspace_size, 0);
-    for k in [Insert, Update, CopyH2D, CopyD2H] {
-        assert_eq!(LaneConfig::preset(k, DeviceHandle::CpuHandle).priority, Priority::Normal);
+    for k in [LaneKind::Insert, LaneKind::Update, LaneKind::CopyH2D, LaneKind::CopyD2H] {
+        assert_eq!(LaneConfig::preset(k, DeviceHandle::Cpu).priority, Priority::Normal);
     }
     let mut lane = Lane::new(q, None);
     assert_eq!(lane.params().len(), 256);
@@ -29,5 +29,5 @@ fn lane_presets_and_buffers() {
     assert_eq!(lane.params().len(), 256);
     assert!(lane.stream().is_none());
     assert_eq!(lane.kind(), LaneKind::Query);
-    assert_eq!(lane.device(), DeviceHandle::CpuHandle);
+    assert_eq!(lane.device(), DeviceHandle::Cpu);
 }

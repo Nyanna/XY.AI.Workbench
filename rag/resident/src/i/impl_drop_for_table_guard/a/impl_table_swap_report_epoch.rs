@@ -23,9 +23,9 @@ impl TableSwap {
         let reader = tracker
             .readers
             .get_mut(&id)
-            .ok_or(UnknownReader(id))?;
+            .ok_or(TableSwapError::UnknownReader(id))?;
         if epoch > state.epoch {
-            return Err(EpochAhead {
+            return Err(TableSwapError::EpochAhead {
                 reported: epoch,
                 published: state.epoch,
             });

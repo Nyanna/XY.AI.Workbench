@@ -24,7 +24,7 @@ use std::result::Result::Ok;
 #[test]
 fn runs_on_calling_thread_and_is_complete_on_return() {
     let (_d, model) = load_model();
-    let enc = Encoder::new(model, None, Mean, Normalization::L2, DTypeD::F32)
+    let enc = Encoder::new(model, None, Pooling::Mean, Normalization::L2, DTypeD::F32)
         .unwrap();
     let (ids, mask) = sampleEncoder(2, 3);
     let input = batchEncoder(&ids, &mask, 2, 3);

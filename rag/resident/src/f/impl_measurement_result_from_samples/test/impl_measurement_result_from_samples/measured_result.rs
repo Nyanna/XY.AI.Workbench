@@ -3,7 +3,7 @@ use crate::b::validity::Validity;
 use crate::f::impl_measurement_result_from_samples::impl_measurement_result_from_samples::tests::valid::valid;
 
 pub(crate) fn measuredResult(d: f64) -> DeviationOutcome {
-    Measured {
+    DeviationOutcome::Measured {
         deviation: d,
         validity: valid(),
     }

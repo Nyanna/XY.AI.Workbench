@@ -7,7 +7,7 @@ use crate::q::impl_resident_core_finish::a::task_result_fn::task_result_fn::task
 
 #[test]
 fn embeddings_are_split_by_dim() {
-    let output = Ram(Floats(vec![1.0, 0.0, 0.0, 1.0]));
+    let output = StepOutput::Ram(RamData::Floats(vec![1.0, 0.0, 0.0, 1.0]));
     let TaskResult::Embeddings(rows) = task_result(TaskResultKind::Embeddings { dim: 2 }, output)
         .unwrap()
     else {

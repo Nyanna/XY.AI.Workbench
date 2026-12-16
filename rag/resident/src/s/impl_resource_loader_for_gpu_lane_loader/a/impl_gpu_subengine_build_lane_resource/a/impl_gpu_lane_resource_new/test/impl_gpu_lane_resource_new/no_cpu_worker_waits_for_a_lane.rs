@@ -23,16 +23,15 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::Ordering;
-use std::sync::mpsc::channel;
-use std::thread::spawn;
+use std::sync::mpsc;
+use std::thread;
 use std::time::Duration;
 use std::vec::Vec;
 
 #[test]
 fn no_cpu_worker_waits_for_a_lane() {
-    let mut runner = TestRunner::new(Finished);
+    let mut runner = TestRunner::new(Launch::Finished);
     runner.gated = [1, 2, 3].into();
     let runner = Arc::new(runner);
     let fx = build_cpu(runner.clone(), Arc::new(AtomicUsize::new(0)));
@@ -42,17 +41,17 @@ fn no_cpu_worker_waits_for_a_lane() {
             let claim = fx.own.take().unwrap();
             let lease = fx.lease();
             let res = Arc::clone(&fx.res);
-            spawn(move || res.execute(claim, lease))
+            thread::spawn(move || res.execute(claim, lease))
         })
         .collect();
-    wait_untilLane(|| runner.entered.load(SeqCst) == 3);
+    wait_untilLane(|| runner.entered.load(Ordering::SeqCst) == 3);
     assert!(fx.res.has_capacity());
     assert_eq!(fx.active.load(Ordering::SeqCst), 3);
-    let (done, finished) = channel();
+    let (done, finished) = mpsc::channel();
     let claim = fx.own.take().unwrap();
     let lease = fx.lease();
     let res = Arc::clone(&fx.res);
-    let free = spawn(move || {
+    let free = thread::spawn(move || {
         res.execute(claim, lease);
         done.send(()).unwrap();
     });

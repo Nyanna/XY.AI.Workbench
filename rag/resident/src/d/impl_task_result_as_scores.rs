@@ -6,7 +6,7 @@ use std::option::Option;
 impl TaskResult {
     pub(crate) fn as_scores(&self) -> Option<&[f32]> {
         match self {
-            Scores(v) => Some(v),
+            TaskResult::Scores(v) => Some(v),
             _ => None,
         }
     }

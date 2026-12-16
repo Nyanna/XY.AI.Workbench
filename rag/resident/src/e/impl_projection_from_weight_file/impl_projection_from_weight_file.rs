@@ -38,8 +38,8 @@ pub(crate) fn fetch_from_file<'a>(
     let bytes = file
         .raw_bytes(name)
         .map_err(|e| match e {
-            NotFound { name } => {
-                WeightNameMismatch {
+            WeightError::NotFound { name } => {
+                ProjectionError::WeightNameMismatch {
                     name,
                 }
             }

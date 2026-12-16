@@ -31,7 +31,7 @@ fn invalid_inputs_are_encoding_errors() {
     let mut bad = ids.clone();
     bad[3] = VOCABTransformer as u32;
     match model.encode(&bad, &mask, 2, 4) {
-        Err(EncodingFailed { reason }) => {
+        Err(TransformerError::EncodingFailed { reason }) => {
             assert!(reason.contains(& VOCABTransformer.to_string()), "{reason}");
         }
         other => panic!("unexpected: {other:?}"),

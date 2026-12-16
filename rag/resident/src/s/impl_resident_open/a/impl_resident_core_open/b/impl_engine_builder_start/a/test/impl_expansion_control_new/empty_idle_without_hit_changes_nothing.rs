@@ -10,7 +10,7 @@ use std::default::Default;
 #[test]
 fn empty_idle_without_hit_changes_nothing() {
     let control = ExpansionControl::new();
-    let kind = Tokenizer;
+    let kind = ResourceKind::Tokenizer;
     control.report_iteration(kind, &idleBackpressure(vec![notice(kind, "a")]));
     control.report_iteration(kind, &IterationOutcome::default());
     assert_eq!(sorted_keys(control.snapshot()), vec!["a"]);

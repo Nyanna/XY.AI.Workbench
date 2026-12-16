@@ -25,7 +25,7 @@ impl<'a> Runner<'a> {
         let mut tries = 0usize;
         loop {
             if self.out_of_budget() {
-                slot.result = Some(Skipped(Budget));
+                slot.result = Some(Outcome::Skipped(SkipReason::Budget));
                 return Ok(());
             }
             tries += 1;
@@ -33,10 +33,10 @@ impl<'a> Runner<'a> {
             match backend.deviation(c, &self.seq) {
                 Ok(v) => {
                     if !v.is_finite() {
-                        slot.result = Some(Discarded(NonFinite));
+                        slot.result = Some(Outcome::Discarded(DiscardReason::NonFinite));
                     } else if v > self.cfg.max_deviation {
                         slot.result = Some(
-                            Discarded(ExceedsMax),
+                            Outcome::Discarded(DiscardReason::ExceedsMax),
                         );
                     } else {
                         slot.deviation = v;
@@ -44,30 +44,30 @@ impl<'a> Runner<'a> {
                     return Ok(());
                 }
                 Err(ProbeError::Failed(m)) => {
-                    slot.result = Some(Discarded(DiscardReason::Failed(m)));
+                    slot.result = Some(Outcome::Discarded(DiscardReason::Failed(m)));
                     return Ok(());
                 }
-                Err(Rejected(m)) => {
-                    slot.result = Some(Discarded(Other(m)));
+                Err(ProbeError::Rejected(m)) => {
+                    slot.result = Some(Outcome::Discarded(DiscardReason::Other(m)));
                     return Ok(());
                 }
-                Err(Unavailable) => {
-                    slot.result = Some(Skipped(DeviceUnavailable));
+                Err(ProbeError::Unavailable) => {
+                    slot.result = Some(Outcome::Skipped(SkipReason::DeviceUnavailable));
                     return Ok(());
                 }
-                Err(Interrupted) => {
+                Err(ProbeError::Interrupted) => {
                     self.counters.interruptions += 1;
                     if tries >= self.cfg.max_attempts {
                         slot.result = Some(
-                            Discarded(
-                                Other("interrupted".to_string()),
+                            Outcome::Discarded(
+                                DiscardReason::Other("interrupted".to_string()),
                             ),
                         );
                         return Ok(());
                     }
                     self.pause();
                 }
-                Err(Fatal(m)) => return Err(Backend(m)),
+                Err(ProbeError::Fatal(m)) => return Err(CalibrationError::Backend(m)),
             }
         }
     }

@@ -14,7 +14,7 @@ impl Event {
             cv: Condvar::new(),
         });
         let event = Event {
-            inner: Arc::new(Cpu(state.clone())),
+            inner: Arc::new(InnerDevice::Cpu(state.clone())),
         };
         (event, EventSignal { state })
     }

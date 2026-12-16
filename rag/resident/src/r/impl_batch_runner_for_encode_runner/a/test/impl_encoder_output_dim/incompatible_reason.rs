@@ -3,7 +3,7 @@ use std::string::String;
 
 pub(crate) fn incompatible_reason(e: EncoderBuildError) -> String {
     match e {
-        Incompatible { reason } => reason,
+        EncoderBuildError::Incompatible { reason } => reason,
         other => panic!("expected Incompatible, got {other:?}"),
     }
 }

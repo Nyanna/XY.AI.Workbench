@@ -14,11 +14,11 @@ pub(crate) fn compare_content(
     match record.content_hash {
         Some(recorded) if hash_matches_header(header) => {
             if recorded == new_hash {
-                Unchanged
+                ContentCheck::Unchanged
             } else {
-                Changed
+                ContentCheck::Changed
             }
         }
-        _ => NoComparableHash,
+        _ => ContentCheck::NoComparableHash,
     }
 }

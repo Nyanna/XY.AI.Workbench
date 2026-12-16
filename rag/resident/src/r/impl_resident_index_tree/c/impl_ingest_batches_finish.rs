@@ -1,4 +1,3 @@
-use crate::a::resident_error::ResidentError::Task as ResidentErrorTask;
 use crate::a::entry_id::EntryId;
 use crate::r::impl_resident_index_tree::b::ingest_batches::IngestBatches;
 use crate::r::impl_resident_index_tree::a::pending_write::PendingWrite;
@@ -21,20 +20,20 @@ impl<'a> IngestBatches<'a> {
     pub(crate) fn finish(&mut self, (id, kind, task): PendingWrite) -> Result<(), ResidentError> {
         self.in_flight.remove(&id);
         match self.core.finish(kind, &task)? {
-            EntryRefs(refs) if refs.len() == 1 && refs[0] == id => {
+            TaskResult::EntryRefs(refs) if refs.len() == 1 && refs[0] == id => {
                 self.entries_written += 1;
                 Ok(())
             }
-            EntryRefs(refs) => {
+            TaskResult::EntryRefs(refs) => {
                 Err(
-                    ResidentErrorTask(
+                    ResidentError::Task(
                         format!("expected one reference to entry {}, got {refs:?}", id.0),
                     ),
                 )
             }
             _ => {
                 Err(
-                    ResidentErrorTask(
+                    ResidentError::Task(
                         "index write must yield entry references".to_owned(),
                     ),
                 )

@@ -19,7 +19,7 @@ impl IndexOperations {
     ) -> AttemptIndex<R> {
         let outcome = op(index, &self.queue);
         let exhausted = match &outcome {
-            Err(ArenaExhausted { requested, .. }) => Some(*requested),
+            Err(IndexOpError::ArenaExhausted { requested, .. }) => Some(*requested),
             _ => None,
         };
         let published = self.publish_pending();

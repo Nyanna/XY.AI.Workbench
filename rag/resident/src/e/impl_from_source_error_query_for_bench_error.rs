@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<SourceErrorQuery> for BenchError {
     fn from(e: SourceErrorQuery) -> Self {
-        Source(e)
+        BenchError::Source(e)
     }
 }

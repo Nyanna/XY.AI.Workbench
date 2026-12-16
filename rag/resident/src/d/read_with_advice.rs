@@ -28,9 +28,9 @@ where
     T: Send + 'static,
 {
     if let Some(target) = source {
-        let advice = advice.unwrap_or(WillNeed);
+        let advice = advice.unwrap_or(AdviceAdvice::WillNeed);
         if let Err(err) = advise(target.as_ref(), advice, range) {
-            warn!(? advice, ? range, % err, "advice rejected");
+            tracing::warn!(? advice, ? range, % err, "advice rejected");
         }
     }
     read_blocking(f).await

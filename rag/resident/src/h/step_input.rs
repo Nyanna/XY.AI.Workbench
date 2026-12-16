@@ -9,8 +9,8 @@ use std::option::Option;
 /// predecessor has no output and for text pairs.
 pub(crate) fn step_input(input: &ChainInput) -> Option<&StepOutput> {
     match input {
-        Data(output) => Some(output),
-        Upstream(handle) => handle.get(),
-        TextPair(..) => None,
+        ChainInput::Data(output) => Some(output),
+        ChainInput::Upstream(handle) => handle.get(),
+        ChainInput::TextPair(..) => None,
     }
 }

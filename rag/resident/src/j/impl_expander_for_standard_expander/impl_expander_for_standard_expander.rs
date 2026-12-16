@@ -18,6 +18,6 @@ impl Expander for StandardExpander {
         spec: &TaskSpec,
         ctx: &ExpansionContext<'_>,
     ) -> Result<Vec<PlannedOperation>, ExpandErrorExpander> {
-        expand(spec, ctx.models, ctx.capabilities, Some(ctx.idle))
+        crate::j::impl_expander_for_standard_expander::a::expand::expand::expand(spec, ctx.models, ctx.capabilities, Some(ctx.idle))
     }
 }

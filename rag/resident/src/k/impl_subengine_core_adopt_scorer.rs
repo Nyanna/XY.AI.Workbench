@@ -12,7 +12,7 @@ impl SubengineCore {
         let mut st = lock(&self.state);
         st.scorer = true;
         if st.active {
-            self.register(&st, Scorer, None, None);
+            self.register(&st, ResourceKind::Scorer, None, None);
         }
     }
 }

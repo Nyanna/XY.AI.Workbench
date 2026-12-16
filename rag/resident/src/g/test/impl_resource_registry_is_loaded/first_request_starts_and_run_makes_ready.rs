@@ -15,10 +15,10 @@ use std::time::Instant;
 #[test]
 fn first_request_starts_and_run_makes_ready() {
     let loader = CountingLoader::ok();
-    let registry = registry_with("m", Ram, loader.clone());
+    let registry = registry_with("m", MemoryClass::Ram, loader.clone());
     let now = Instant::now();
     let ticket = match registry.request_init("m", 1, now) {
-        Started(ticket) => ticket,
+        InitRequest::Started(ticket) => ticket,
         _ => panic!("expected Started"),
     };
     assert_eq!(registry.state("m"), Some(ResourceState::Loading));
@@ -28,7 +28,7 @@ fn first_request_starts_and_run_makes_ready() {
     assert!(registry.is_loaded("m"));
     assert_eq!(loader.calls(), 1);
     match registry.request_init("m", 3, now) {
-        Ready(lease) => assert_eq!(** lease.handle(), 0),
+        InitRequest::Ready(lease) => assert_eq!(** lease.handle(), 0),
         _ => panic!("expected Ready"),
     }
     assert_eq!(loader.calls(), 1);

@@ -16,10 +16,10 @@ fn first_launch_is_not_productive_then_productive() {
     let key = key_of("op");
     let item = vec![1u8, 2];
     assert!(! s.launcher.is_warm(& key));
-    let first = s.launcher.launch(Direct, &key, &lane, &item).unwrap();
+    let first = s.launcher.launch(LaunchMode::Direct, &key, &lane, &item).unwrap();
     assert!(! first.productive);
     assert!(s.launcher.is_warm(& key));
-    let second = s.launcher.launch(Direct, &key, &lane, &item).unwrap();
+    let second = s.launcher.launch(LaunchMode::Direct, &key, &lane, &item).unwrap();
     assert!(second.productive);
     assert_eq!(lane.count(), 2);
 }

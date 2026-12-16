@@ -7,12 +7,12 @@ use std::iter::Iterator;
 impl PartialEq for TaskResult {
     fn eq(&self, other: &Self) -> bool {
         match (self, other) {
-            (Embeddings(a), Embeddings(b)) => {
+            (TaskResult::Embeddings(a), TaskResult::Embeddings(b)) => {
                 a.len() == b.len() && a.iter().zip(b).all(|(x, y)| slice_bits_eq(x, y))
             }
-            (EntryRefs(a), EntryRefs(b)) => a == b,
-            (Hits(a), Hits(b)) => a == b,
-            (Scores(a), Scores(b)) => slice_bits_eq(a, b),
+            (TaskResult::EntryRefs(a), TaskResult::EntryRefs(b)) => a == b,
+            (TaskResult::Hits(a), TaskResult::Hits(b)) => a == b,
+            (TaskResult::Scores(a), TaskResult::Scores(b)) => slice_bits_eq(a, b),
             _ => false,
         }
     }

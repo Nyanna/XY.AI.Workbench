@@ -26,7 +26,7 @@ impl MemoryBackend for CpuBackend {
             .inner
             .allocators
             .allocator(arena)
-            .ok_or(AllocationFailed)?;
+            .ok_or(BackendErrorMemory::AllocationFailed)?;
         let region = allocator.allocate(len)?;
         debug_assert_eq!(region.offset() % align, 0);
         Ok(region)

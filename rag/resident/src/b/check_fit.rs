@@ -8,6 +8,6 @@ pub(crate) fn check_fit(requested: u64, free: u64, headroom: u64) -> Result<(), 
     if requested <= usable {
         Ok(())
     } else {
-        Err(DoesNotFit { requested, usable })
+        Err(BudgetError::DoesNotFit { requested, usable })
     }
 }

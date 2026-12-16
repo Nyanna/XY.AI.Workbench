@@ -8,7 +8,7 @@ use std::option::Option::Some;
 
 pub(crate) fn laneGpu() -> Lane {
     Lane::new(
-        LaneConfig::preset(Query, GpuHandle(0)),
+        LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
         Some(Box::new(MockStreamGpu)),
     )
 }

@@ -21,7 +21,7 @@ impl KernelRegister {
     ) -> Result<Kernel, KernelError> {
         let arch = self
             .target_arch()
-            .ok_or_else(|| Unavailable(
+            .ok_or_else(|| KernelError::Unavailable(
                 "no compute capability available".to_string(),
             ));
         match arch {

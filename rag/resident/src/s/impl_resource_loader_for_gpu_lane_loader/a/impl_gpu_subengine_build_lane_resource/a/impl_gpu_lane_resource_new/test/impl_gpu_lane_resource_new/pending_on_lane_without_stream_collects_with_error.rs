@@ -22,9 +22,9 @@ use std::option::Option::Some;
 #[test]
 fn pending_on_lane_without_stream_collects_with_error() {
     let fx = buildLane(
-        Tasks(1),
+        BatchLimit::Tasks(1),
         vec![cpu_laneLane(LaneKind::Query)],
-        TestRunner::new(Pending),
+        TestRunner::new(Launch::Pending),
         true,
     );
     let t = entryLane(&fx.own, 1, Some("a"), &[]);

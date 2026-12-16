@@ -4,7 +4,7 @@ use crate::i::eviction::Eviction;
 use crate::b::eviction_decision::EvictionDecision;
 use crate::a::eviction_error::EvictionError;
 use crate::f::eviction_outcome::EvictionOutcome;
-use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::fx_eviction::FxEviction;
+use crate::l::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
 use crate::b::pin_pin::PinPin;
 use crate::b::region_handle::RegionHandle;
 use crate::a::tier_eviction::TierEviction;
@@ -14,9 +14,8 @@ use std::mem::drop;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering::SeqCst;
-use std::thread::scope;
-use std::thread::yield_now;
+use std::sync::atomic::Ordering;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -25,12 +24,12 @@ fn concurrent_use_keeps_table_map_and_tracking_consistent() {
     let fx = FxEviction::new();
     let mut specs = Vec::new();
     for id in 0..N {
-        let tier = if id % 2 == 0 { Vram } else { Ram };
+        let tier = if id % 2 == 0 { TierEviction::Vram } else { TierEviction::Ram };
         specs.push(fx.add(id, tier, 10, 1.0 + (id % 5) as f64, 0));
     }
     let done = AtomicBool::new(false);
     let far = fx.at(100_000);
-    let (decided, mut reclaimed) = scope(|s| {
+    let (decided, mut reclaimed) = thread::scope(|s| {
         let mut workers = Vec::new();
         for w in 0..4u64 {
             let fx = &fx;
@@ -47,8 +46,8 @@ fn concurrent_use_keeps_table_map_and_tracking_consistent() {
                                     }
                                     drop(pin);
                                 }
-                                fx.ev.occupancy(Ram);
-                                fx.ev.len_tier(Vram);
+                                fx.ev.occupancy(TierEviction::Ram);
+                                fx.ev.len_tier(TierEviction::Vram);
                             }
                         }),
                 );
@@ -57,23 +56,23 @@ fn concurrent_use_keeps_table_map_and_tracking_consistent() {
             .spawn(|| {
                 let mut decided = 0usize;
                 let mut reclaimed = 0usize;
-                while !done.load(SeqCst) {
+                while !done.load(Ordering::SeqCst) {
                     let out = fx.ev.tick(far);
                     assert!(out.aborted.is_none());
                     decided += out.decisions.len();
-                    if let Ok(room) = fx.ev.make_room(Ram, 5) {
+                    if let Ok(room) = fx.ev.make_room(TierEviction::Ram, 5) {
                         assert!(room.aborted.is_none());
                         decided += room.decisions.len();
                     }
                     reclaimed += fx.reclaim_all();
-                    yield_now();
+                    thread::yield_now();
                 }
                 (decided, reclaimed)
             });
         for w in workers {
             w.join().unwrap();
         }
-        done.store(true, SeqCst);
+        done.store(true, Ordering::SeqCst);
         evictor.join().unwrap()
     });
     reclaimed += fx.reclaim_all();

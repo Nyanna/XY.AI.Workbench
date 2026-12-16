@@ -9,7 +9,7 @@ use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::
 
 #[test]
 fn tiers_are_disjoint_between_summary_and_segment() {
-    let (_, m) = manager_with(Ok);
+    let (_, m) = manager_with(Mode::Ok);
     m.load_summaries(&[NodeId(4)]).unwrap();
     m.mark_segment_loaded(4, 10);
     assert_eq!(m.tier(ResidentLoadStrategy::Summary(NodeId(4))), TierLoadStrategy::Summary);

@@ -17,14 +17,14 @@ impl TableSwap {
     /// Pins the current version for `id`: the reader becomes active at that epoch.
     pub(crate) fn acquire(&self, id: ReaderId) -> Result<TableGuard<'_>, TableSwapError> {
         let state = lock(&self.state);
-        let table = state.table.clone().ok_or(NoTable)?;
+        let table = state.table.clone().ok_or(TableSwapError::NoTable)?;
         let root = self.root.load_acquire();
         let epoch = table.epoch();
         let mut tracker = lock(&self.tracker);
         let reader = tracker
             .readers
             .get_mut(&id)
-            .ok_or(UnknownReader(id))?;
+            .ok_or(TableSwapError::UnknownReader(id))?;
         reader.quiescent = false;
         reader.reported = reader.reported.max(epoch);
         Ok(TableGuard {

@@ -30,7 +30,7 @@ impl SubengineCore {
         if !self.cfg.offers.contains(&kind) {
             return;
         }
-        let mut req = ResourceRequirements::new(kind, Any);
+        let mut req = ResourceRequirements::new(kind, ExecutionEnvironment::Any);
         if let Some(m) = model {
             req = req.with_model(m.clone());
         }
@@ -39,7 +39,7 @@ impl SubengineCore {
         }
         let mut targets = vec![(self.cfg.own_queue, & self.cfg.own_capabilities)];
         if !self.cfg.shared_capabilities.is_empty() {
-            targets.push((Shared, &self.cfg.shared_capabilities));
+            targets.push((QueueKind::Shared, &self.cfg.shared_capabilities));
         }
         for (queue, caps) in targets {
             if req.is_satisfied_by(self.cfg.device.kind(), caps) {

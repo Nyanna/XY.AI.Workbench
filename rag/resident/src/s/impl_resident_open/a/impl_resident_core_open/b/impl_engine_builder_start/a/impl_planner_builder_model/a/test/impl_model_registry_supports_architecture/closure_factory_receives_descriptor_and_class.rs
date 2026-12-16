@@ -14,13 +14,12 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
-use std::sync::Mutex;
 use std::vec::Vec;
 
 #[test]
 fn closure_factory_receives_descriptor_and_class() {
     let fx = fixtureModel();
-    let seen = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
     let source = fx.desc.clone();
     let log = Arc::clone(&seen);
     let closure = move |d: &ModelDescriptor, c: DeviceClass| -> Result<Encoder, String> {
@@ -29,6 +28,6 @@ fn closure_factory_receives_descriptor_and_class() {
     };
     let mut registry = ModelRegistry::new();
     registry.register_architecture("custom", Arc::new(closure));
-    assert!(registry.load_encoder(& custom_descriptor(& fx), DeviceClass::CpuKind).is_ok());
-    assert_eq!(* seen.lock().unwrap(), vec![("custom".to_string(), DeviceClass::CpuKind)]);
+    assert!(registry.load_encoder(& custom_descriptor(& fx), DeviceClass::Cpu).is_ok());
+    assert_eq!(* seen.lock().unwrap(), vec![("custom".to_string(), DeviceClass::Cpu)]);
 }

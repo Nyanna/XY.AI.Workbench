@@ -34,7 +34,7 @@ fn error_display_textsDevice() {
     let transfer = TransferError {
         direction: TransferDirection::H2D,
         cause: EventError {
-            device: GpuHandle(0),
+            device: DeviceHandle::Gpu(0),
             cause: "cancelled".into(),
         },
     };

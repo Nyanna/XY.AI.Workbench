@@ -11,10 +11,10 @@ use std::time::Instant;
 
 #[test]
 fn stale_ticket_does_not_overwrite_reported_failure() {
-    let registry = registry_with("m", Ram, CountingLoader::ok());
+    let registry = registry_with("m", MemoryClass::Ram, CountingLoader::ok());
     let t0 = Instant::now();
     let ticket = match registry.request_init("m", 1, t0) {
-        Started(ticket) => ticket,
+        InitRequest::Started(ticket) => ticket,
         _ => panic!("expected Started"),
     };
     registry.report_failure("m", 2, "x", t0).unwrap();

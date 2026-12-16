@@ -27,10 +27,10 @@ impl<H: Send + Sync + 'static> ResourceRegistry<H> {
     ) -> Result<(), LifecycleError> {
         let resource = self
             .find(key)
-            .ok_or_else(|| UnknownResource(key.to_string()))?;
+            .ok_or_else(|| LifecycleError::UnknownResource(key.to_string()))?;
         let dropped = {
             let mut inner = resource.inner.lock();
-            inner.state = Backoff;
+            inner.state = ResourceState::Backoff;
             inner.backoff_until = Some(deadline(now, self.config.backoff));
             inner.epoch += 1;
             inner.handle.take()

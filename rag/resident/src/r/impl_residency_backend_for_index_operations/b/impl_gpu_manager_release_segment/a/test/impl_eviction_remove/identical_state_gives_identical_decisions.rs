@@ -2,7 +2,7 @@ use crate::i::eviction::Eviction;
 use crate::b::eviction_decision::EvictionDecision;
 use crate::a::eviction_error::EvictionError;
 use crate::f::eviction_outcome::EvictionOutcome;
-use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::fx_eviction::FxEviction;
+use crate::l::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
 use crate::a::tier_eviction::TierEviction;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::populate_mixed::populate_mixed;
 use std::time::Instant;
@@ -18,8 +18,8 @@ fn identical_state_gives_identical_decisions() {
     let out_b = b.ev.tick(b.at(5));
     assert!(! out_a.decisions.is_empty());
     assert_eq!(out_a, out_b);
-    let room_a = a.ev.make_room(Vram, 200);
-    let room_b = b.ev.make_room(Vram, 200);
+    let room_a = a.ev.make_room(TierEviction::Vram, 200);
+    let room_b = b.ev.make_room(TierEviction::Vram, 200);
     assert!(room_a.as_ref().is_ok_and(| o | ! o.decisions.is_empty()));
     assert_eq!(room_a, room_b);
 }

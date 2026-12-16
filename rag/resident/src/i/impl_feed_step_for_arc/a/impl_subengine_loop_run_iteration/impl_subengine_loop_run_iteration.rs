@@ -7,7 +7,6 @@ use crate::e::resource_exec::ResourceExec;
 use crate::g::subengine_loop::SubengineLoop;
 use std::default::Default;
 use std::iter::Iterator;
-use std::iter::once;
 use std::marker::Send;
 use std::marker::Sync;
 use std::time::Instant;
@@ -21,7 +20,7 @@ where
     /// batch. Never waits for a lane, never panics by itself.
     pub(crate) fn run_iteration(&self, now: Instant) -> IterationOutcome {
         let mut state = IterationState::default();
-        for queue in once(&self.own).chain(self.shared.as_ref()) {
+        for queue in std::iter::once(&self.own).chain(self.shared.as_ref()) {
             if state.claimed > 0 || self.all_busy(&state) {
                 break;
             }

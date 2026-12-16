@@ -8,7 +8,6 @@ use crate::e::library_kernel_source_fn::c::check_same_shape::check_same_shape;
 use crate::e::library_kernel_source_fn::a::check_supported::check_supported;
 use crate::e::library_kernel_source_fn::a::is_float::is_float;
 use crate::b::lib_err::lib_err;
-use candle_nn::ops::softmax_last_dim;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::ops::Add;
@@ -33,7 +32,7 @@ pub(crate) fn build_source() -> LibraryKernelSource {
         let run: LibKernelFn = Arc::new(move |args: &[LibTensor]| {
             if args.len() != arity {
                 return Err(
-                    Mismatch(
+                    AdapterError::Mismatch(
                         format!("{name}: expected {arity} operands, got {}", args.len()),
                     ),
                 );
@@ -61,7 +60,7 @@ pub(crate) fn kernel_matmul(args: &[LibTensor]) -> Result<LibTensor, AdapterErro
     check_pair("matmul", a, b)?;
     if !is_float(a.tensor.dtype()) {
         return Err(
-            Mismatch(
+            AdapterError::Mismatch(
                 format!("matmul: unsupported dtype {:?}", a.tensor.dtype()),
             ),
         );
@@ -71,7 +70,7 @@ pub(crate) fn kernel_matmul(args: &[LibTensor]) -> Result<LibTensor, AdapterErro
     if rank < 2 || db.len() != rank || da[..rank - 2] != db[..rank - 2]
         || da[rank - 1] != db[rank - 2]
     {
-        return Err(Mismatch(format!("matmul: shapes {da:?} x {db:?}")));
+        return Err(AdapterError::Mismatch(format!("matmul: shapes {da:?} x {db:?}")));
     }
     a.tensor.matmul(&b.tensor).map(LibTensor::from_lib).map_err(lib_err)
 }
@@ -87,7 +86,7 @@ pub(crate) fn kernel_softmax_last_dimLibrary(args: &[LibTensor]) -> Result<LibTe
     check_supported("softmax_last_dim", x)?;
     if !is_float(x.tensor.dtype()) || x.tensor.rank() == 0 {
         return Err(
-            Mismatch(
+            AdapterError::Mismatch(
                 format!(
                     "softmax_last_dim: dtype {:?}, rank {}", x.tensor.dtype(), x.tensor
                     .rank()
@@ -99,7 +98,7 @@ pub(crate) fn kernel_softmax_last_dimLibrary(args: &[LibTensor]) -> Result<LibTe
         return x.to_owned_copy();
     }
     let contiguous = x.tensor.contiguous().map_err(lib_err)?;
-    softmax_last_dim(&contiguous)
+    candle_nn::ops::softmax_last_dim(&contiguous)
         .map(LibTensor::from_lib)
         .map_err(lib_err)
 }

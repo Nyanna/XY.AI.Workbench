@@ -12,7 +12,7 @@ impl KernelRegister {
     pub(crate) fn library_kernel(&self, name: &str) -> Result<Kernel, KernelError> {
         self.library
             .get(name)
-            .map(|e| Library(e.clone()))
-            .map_err(|_| UnknownKernel(name.to_string()))
+            .map(|e| Kernel::Library(e.clone()))
+            .map_err(|_| KernelError::UnknownKernel(name.to_string()))
     }
 }

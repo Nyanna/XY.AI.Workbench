@@ -53,9 +53,9 @@ pub(crate) fn embed_rows(
     for (i, texts) in tasks.iter().enumerate() {
         let owned: Vec<String> = texts.iter().map(|t| t.to_string()).collect();
         let tokens = tokenize_texts(&ctx, &model, &owned, "", None).unwrap();
-        let input = Data(Ram(TokenSequences(tokens)));
+        let input = ChainInput::Data(StepOutput::Ram(RamData::TokenSequences(tokens)));
         let data = embed_task(texts, None);
-        let (step, task) = single_step(&data, TaskId(i as u64 + 1), Embedding, input);
+        let (step, task) = single_step(&data, TaskId(i as u64 + 1), OperationKind::Embedding, input);
         steps.push(step);
         handles.push(task);
     }

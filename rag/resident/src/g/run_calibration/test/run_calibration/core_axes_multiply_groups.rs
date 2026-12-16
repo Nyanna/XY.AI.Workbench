@@ -21,11 +21,11 @@ use std::iter::Iterator;
 
 #[test]
 fn core_axes_multiply_groups() {
-    let c = capsCalibration().with(operands(), "fp32").with(operands(), "fp16");
+    let c = capsCalibration().with(crate::c::operands::operands(), "fp32").with(crate::c::operands::operands(), "fp16");
     let b = MockBackendCalibration::new(vec![]);
     let r = run_calibration(target(), &c, &modelCalibration(), &b, &configCalibration()).unwrap();
     assert_eq!(r.product_size, 4);
-    let axis_entries = r.entries.iter().filter(|e| e.stage == Axis).count();
+    let axis_entries = r.entries.iter().filter(|e| e.stage == StageCalibration::Axis).count();
     assert_eq!(axis_entries, 4);
     let _ = comboCalibration(&[]);
 }

@@ -7,13 +7,13 @@ use std::result::Result;
 /// Validation only: start<=end, end<=len.
 pub(crate) fn check_rangePage(range: PageRange, len: u64) -> Result<(), AdviceError> {
     if range.start > range.end {
-        return Err(StartAfterEnd {
+        return Err(AdviceError::StartAfterEnd {
             start: range.start,
             end: range.end,
         });
     }
     if range.end > len {
-        return Err(EndBeyondLen {
+        return Err(AdviceError::EndBeyondLen {
             end: range.end,
             len,
         });

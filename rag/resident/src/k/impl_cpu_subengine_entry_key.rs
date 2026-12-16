@@ -16,6 +16,6 @@ impl CpuSubengine {
         lock(&self.entries)
             .get(model)
             .map(|e| key_of(e).clone())
-            .ok_or_else(|| UnknownModel(model.clone()))
+            .ok_or_else(|| CpuError::UnknownModel(model.clone()))
     }
 }

@@ -39,7 +39,7 @@ impl IndexResidency {
                 start: offset,
                 end: offset.saturating_add(len),
             };
-            if let Err(err) = advise(advisor.as_ref(), Cold, range) {
+            if let Err(err) = advise(advisor.as_ref(), AdviceAdvice::Cold, range) {
                 warn!("cold advice for [{offset}, +{len}) failed: {err}");
             }
         }

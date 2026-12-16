@@ -10,26 +10,26 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 impl LazyIndex for TestLazy {
     fn get(&self) -> Result<Arc<dyn Index>, String> {
         if let Some(index) = self.slot.lock().unwrap().as_ref() {
             return Ok(Arc::clone(index));
         }
-        self.attempts.fetch_add(1, SeqCst);
+        self.attempts.fetch_add(1, Ordering::SeqCst);
         if let Some(gate) = &self.gate {
             gate.wait();
         }
         let failing = {
-            let mut left = self.failures_left.load(SeqCst);
+            let mut left = self.failures_left.load(Ordering::SeqCst);
             loop {
                 if left == 0 {
                     break false;
                 }
                 match self
                     .failures_left
-                    .compare_exchange(left, left - 1, SeqCst, SeqCst)
+                    .compare_exchange(left, left - 1, Ordering::SeqCst, Ordering::SeqCst)
                 {
                     Ok(_) => break true,
                     Err(actual) => left = actual,

@@ -4,8 +4,8 @@ use crate::f::score_range::a::task_class::TaskClass;
 impl PreemptionGate {
     pub(crate) fn should_preempt(&self, class: TaskClass) -> bool {
         match class {
-            Query => false,
-            Indexing => self.waiting_queries() > 0,
+            TaskClass::Query => false,
+            TaskClass::Indexing => self.waiting_queries() > 0,
         }
     }
 }

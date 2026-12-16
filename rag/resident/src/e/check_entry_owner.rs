@@ -1,4 +1,3 @@
-use crate::a::resident_error::ResidentError::Index as ResidentErrorIndex;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
@@ -23,10 +22,10 @@ pub(crate) fn check_entry_owner(
         return Ok(());
     }
     let stored = ChunkMeta::decode(&existing.meta).map_err(|e| {
-        ResidentErrorIndex(format!("entry {}: stored meta is unreadable: {e}", id.0))
+        ResidentError::Index(format!("entry {}: stored meta is unreadable: {e}", id.0))
     })?;
     if stored.path != meta.path || stored.chunk != meta.chunk {
-        return Err(ResidentErrorIndex(format!(
+        return Err(ResidentError::Index(format!(
             "entry id {} collision: stored {}#{}, new {}#{}",
             id.0, stored.path, stored.chunk, meta.path, meta.chunk
         )));

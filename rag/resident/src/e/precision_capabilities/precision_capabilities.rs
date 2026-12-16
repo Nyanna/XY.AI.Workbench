@@ -13,8 +13,8 @@ use std::iter::Iterator;
 pub(crate) fn precision_capabilities(kind: DeviceKind) -> CapabilitySet {
     let mut set = CapabilitySet::new();
     for value in scoring_dtypes(kind).iter().filter_map(|d| dtype_value(*d)) {
-        set.add(operands(), value.clone());
-        set.add(scoring(), value);
+        set.add(crate::c::operands::operands(), value.clone());
+        set.add(crate::c::scoring_fn::scoring(), value);
     }
     set
 }

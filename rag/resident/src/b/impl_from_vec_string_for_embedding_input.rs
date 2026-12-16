@@ -5,6 +5,6 @@ use std::vec::Vec;
 
 impl From<Vec<String>> for EmbeddingInput {
     fn from(v: Vec<String>) -> Self {
-        Many(v)
+        EmbeddingInput::Many(v)
     }
 }

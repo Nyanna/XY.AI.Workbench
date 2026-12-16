@@ -32,9 +32,9 @@ fn remaining_is_bounded_by_budget() {
         }),
     )
     .unwrap();
-    sync.gap_begin(&l, CommSlot, Duration::from_secs(1));
+    sync.gap_begin(&l, GapKind::CommSlot, Duration::from_secs(1));
     let (rem, kind, dev) = seen.lock().take().unwrap();
     assert!(rem <= Duration::from_secs(1));
     assert_eq!(kind, GapKind::CommSlot);
-    assert_eq!(dev, DeviceHandle::CpuHandle);
+    assert_eq!(dev, DeviceHandle::Cpu);
 }

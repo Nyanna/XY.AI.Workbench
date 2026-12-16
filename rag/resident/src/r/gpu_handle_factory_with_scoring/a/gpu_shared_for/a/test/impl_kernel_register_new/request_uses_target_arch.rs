@@ -24,7 +24,7 @@ use std::result::Result::Ok;
 #[test]
 fn request_uses_target_arch() {
     let f = fixture_withKernel(
-        GpuHandle(0),
+        DeviceHandle::Gpu(0),
         Some(ComputeCapability::new(8, 6)),
         Box::new(ok_image),
         Box::new(|_, _| Ok(())),

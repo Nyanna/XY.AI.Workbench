@@ -3,7 +3,7 @@ use std::result::Result::Err;
 use std::result::Result;
 
 pub(crate) fn require_tensor_core_path() -> Result<(), TargetEnvError> {
-    Err(PathNotOffered("tensor_core"))
+    Err(TargetEnvError::PathNotOffered("tensor_core"))
 }
 
 #[cfg(test)]

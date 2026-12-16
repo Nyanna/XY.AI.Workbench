@@ -7,17 +7,17 @@ use crate::a::vram_table::VramTable;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::lane_fixture::laneFixture;
 use crate::a::lock::lock;
 use std::string::ToString;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 #[test]
 fn failed_write_keeps_the_cache_and_is_retried() {
     let f = FixtureFixture::new();
     f.resident(3);
     let mut lane = laneFixture();
-    f.services.fail_kernel_table.store(true, SeqCst);
+    f.services.fail_kernel_table.store(true, Ordering::SeqCst);
     let err = f.manager.sync_to_vram(&mut lane).unwrap_err();
     assert_eq!(err, GpuManagerError::VramSync("kernel table write failed".to_string()));
-    f.services.fail_kernel_table.store(false, SeqCst);
+    f.services.fail_kernel_table.store(false, Ordering::SeqCst);
     let table = f.manager.sync_to_vram(&mut lane).unwrap();
     assert_eq!(table.segment_count, 1);
     assert_eq!(lock(& f.services.tables).len(), 1);

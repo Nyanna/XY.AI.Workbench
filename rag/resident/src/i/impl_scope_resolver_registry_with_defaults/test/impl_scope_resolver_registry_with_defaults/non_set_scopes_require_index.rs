@@ -11,11 +11,11 @@ use std::result::Result::Err;
 fn non_set_scopes_require_index() {
     let registry = ScopeResolverRegistry::with_defaults();
     let scopes = [
-        All,
-        Range { start: 0, end: 5 },
-        Subtree { root: 1 },
-        Prefix { bytes: vec![1] },
-        Centroid {
+        Scope::All,
+        Scope::Range { start: 0, end: 5 },
+        Scope::Subtree { root: 1 },
+        Scope::Prefix { bytes: vec![1] },
+        Scope::Centroid {
             count: 1,
             radius: None,
         },

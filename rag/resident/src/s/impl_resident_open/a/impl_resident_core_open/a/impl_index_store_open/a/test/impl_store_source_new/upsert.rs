@@ -6,7 +6,7 @@ use crate::d::encode_meta_parts::encode_meta_parts;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::vector_bytes::vector_bytes;
 
 pub(crate) fn upsert(store: &EntryStore, id: u64) {
-    let meta = encode_meta_parts(
+    let meta = crate::d::encode_meta_parts::encode_meta_parts(
         &format!("f/{id}.txt"),
         id * 10,
         id * 10 + 5,

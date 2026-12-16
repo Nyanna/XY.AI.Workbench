@@ -20,8 +20,8 @@ use std::result::Result::Ok;
 #[test]
 fn similarity_hit_list_becomes_hits() {
     let (chain, _, _, _) = start(similarity_kind(vec![vec![1.0]], 5), 1);
-    storeChain(&chain, ram(HitList(vec![(EntryId(7), 0.9), (EntryId(3), 0.1)])));
-    let expected = Hits(
+    storeChain(&chain, ram(RamData::HitList(vec![(EntryId(7), 0.9), (EntryId(3), 0.1)])));
+    let expected = TaskResult::Hits(
         vec![
             HitResult { id : EntryId(7), score : 0.9, stale : false }, HitResult { id : EntryId(3),
             score : 0.1, stale : false },

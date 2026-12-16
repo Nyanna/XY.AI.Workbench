@@ -13,7 +13,7 @@ use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode:
 #[test]
 fn query_is_padded_even_when_general_truncation_is_shorter() {
     let t = loadedEncoding(4);
-    let q = mv(6, 8).encode(&t, "hello world hello", Query).unwrap();
+    let q = mv(6, 8).encode(&t, "hello world hello", EmbedMode::Query).unwrap();
     assert_eq!(q.ids, vec![CLS, 7, 2, SEP, MASKEncoding, MASKEncoding]);
     assert_mask(&q);
 }

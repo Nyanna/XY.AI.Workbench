@@ -25,7 +25,7 @@ impl CpuManager {
     pub(crate) fn attach(&self, spec: CpuIndexSpec) -> Result<(), CpuError> {
         let mut attached = lock(&self.attached);
         if attached.contains_key(&spec.index) {
-            return Err(AlreadyAttached(spec.index));
+            return Err(CpuError::AlreadyAttached(spec.index));
         }
         let slot: IndexSlot = IndexSlot::default();
         let advice = Arc::new(AdviceSlot::default());

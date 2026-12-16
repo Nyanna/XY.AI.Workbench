@@ -14,14 +14,14 @@ use std::option::Option::Some;
 impl SubengineCore {
     pub(crate) fn is_owned(st: &StateSubengine, req: &ResourceRequirements) -> bool {
         match req.kind() {
-            Encoder => {
+            ResourceKind::Encoder => {
                 match req.model() {
                     Some(m) => st.encoders.iter().any(|(id, _)| id == m),
                     None => !st.encoders.is_empty(),
                 }
             }
-            Scorer => st.scorer,
-            Index => {
+            ResourceKind::Scorer => st.scorer,
+            ResourceKind::Index => {
                 match req.index() {
                     Some(i) => st.segments.iter().any(|s| s.index == *i),
                     None => !st.segments.is_empty(),

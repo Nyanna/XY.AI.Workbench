@@ -1,4 +1,3 @@
-use crate::c::resolve_error::ResolveError::Index as ResolveErrorIndex;
 use crate::a::access_method::AccessMethod;
 use crate::c::entry_set::EntrySet;
 use crate::d::index::Index;
@@ -34,8 +33,8 @@ impl ScopeResolver for SubtreeResolver {
         let Scope::Subtree { root } = scope else {
             return Err(unsupported(self.access_method()));
         };
-        let index = ctx.index.ok_or(IndexUnavailable)?;
-        let children = index.children(NodeId(*root)).map_err(ResolveErrorIndex)?;
+        let index = ctx.index.ok_or(ResolveError::IndexUnavailable)?;
+        let children = index.children(NodeId(*root)).map_err(ResolveError::Index)?;
         Ok(EntrySet::from_ids(children.into_iter().map(|n| n.0)))
     }
 }

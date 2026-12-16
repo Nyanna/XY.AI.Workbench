@@ -19,18 +19,18 @@ impl Bookkeeping {
         region: &RegionHandle,
     ) -> Result<(), FreeError> {
         if region.arena() != arena {
-            return Err(ForeignArena {
+            return Err(FreeError::ForeignArena {
                 expected: arena,
                 found: region.arena(),
             });
         }
         let mut guard = self.lock();
-        let st = guard.get_mut(&arena).ok_or(UnknownRegion)?;
+        let st = guard.get_mut(&arena).ok_or(FreeError::UnknownRegion)?;
         let live_at = st.live.get(&region.offset()).copied();
         if let Some((len, generation)) = live_at {
             if len == region.len() {
                 if generation != region.generation() {
-                    return Err(Mismatch);
+                    return Err(FreeError::Mismatch);
                 }
                 st.remove(region);
                 drop(guard);
@@ -43,14 +43,14 @@ impl Bookkeeping {
         }
         if let Some(&last) = st.last_gen.get(&(region.offset(), region.len())) {
             return if last == region.generation() {
-                Err(AlreadyFreed)
+                Err(FreeError::AlreadyFreed)
             } else {
-                Err(Mismatch)
+                Err(FreeError::Mismatch)
             };
         }
         if live_at.is_some() {
-            return Err(Mismatch);
+            return Err(FreeError::Mismatch);
         }
-        Err(UnknownRegion)
+        Err(FreeError::UnknownRegion)
     }
 }

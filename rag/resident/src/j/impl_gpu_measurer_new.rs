@@ -35,19 +35,19 @@ impl<const DIM: usize> GpuMeasurer<DIM> {
         cfg: MeasureConfig,
         hooks: Hooks,
     ) -> Result<Self, MeasureError> {
-        if !matches!(lane.device(), DeviceHandle::GpuHandle(_)) {
+        if !matches!(lane.device(), DeviceHandle::Gpu(_)) {
             return Err(
-                Capability(
+                MeasureError::Capability(
                     format!("lane belongs to device {}, not to a gpu", lane.device()),
                 ),
             );
         }
         if lane.stream().is_none() {
-            return Err(Capability("lane has no stream".to_string()));
+            return Err(MeasureError::Capability("lane has no stream".to_string()));
         }
         if workload.config().dim != DIM {
             return Err(
-                Config(
+                MeasureError::Config(
                     format!(
                         "workload dimension {} differs from kernel dimension {DIM}",
                         workload.config().dim
@@ -57,9 +57,9 @@ impl<const DIM: usize> GpuMeasurer<DIM> {
         }
         cfg.validate_timing()?;
         DeviationConfig::new(cfg.max_deviation)
-            .map_err(|e| Config(e.to_string()))?;
+            .map_err(|e| MeasureError::Config(e.to_string()))?;
         let docs = u32::try_from(workload.config().docs)
-            .map_err(|_| Config(
+            .map_err(|_| MeasureError::Config(
                 "document count does not fit in u32".to_string(),
             ))?;
         Ok(GpuMeasurer {

@@ -1,4 +1,4 @@
-use crate::d::ram_data::RamData::ScoredHitResult as RamDataScoredHitResult;
+use crate::d::ram_data::RamData;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::g::resident_task_handle::ResidentTaskHandle;
@@ -11,7 +11,7 @@ use std::result::Result::Ok;
 /// The scored hit result a finished Similarity task produced.
 pub(crate) fn scored_hits_of(task: &ResidentTaskHandle) -> ScoredHitResult {
     match task_output(task) {
-        Ok(RamDataScoredHitResult(scored)) => scored,
+        Ok(RamData::ScoredHitResult(scored)) => scored,
         other => panic!("similarity must yield a scored hit result, got {other:?}"),
     }
 }

@@ -26,6 +26,6 @@ fn finish_keeps_segment_live_and_builds_handle() {
     assert_eq!(h.offset(), built.segment.offset);
     assert_eq!(h.len(), 100);
     assert_eq!(h.generation(), Generation(7));
-    a.release(&built.segment, None).unwrap();
+    a.release(&built.segment, Readers::None).unwrap();
     assert_eq!(a.stats().live_segments, 0);
 }

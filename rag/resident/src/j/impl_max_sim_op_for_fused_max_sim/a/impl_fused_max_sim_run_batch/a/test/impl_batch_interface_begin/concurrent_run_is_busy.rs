@@ -21,7 +21,6 @@ use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::Condvar;
 use std::sync::Mutex;
-use std::thread::spawn;
 
 #[test]
 fn concurrent_run_is_busy() {
@@ -30,13 +29,13 @@ fn concurrent_run_is_busy() {
         release: (Mutex::new(false), Condvar::new()),
     });
     let bi = Arc::new(BatchInterface::new(Arc::clone(&gate)));
-    let id = bi.begin(specKernel(2), Normal).unwrap();
-    let other = bi.begin(specKernel(2), Normal).unwrap();
+    let id = bi.begin(specKernel(2), BatchMode::Normal).unwrap();
+    let other = bi.begin(specKernel(2), BatchMode::Normal).unwrap();
     bi.assign_ranges(id, &[regionKernel(0, 8)]).unwrap();
 
     let worker = {
         let bi = Arc::clone(&bi);
-        spawn(move || bi.run(id, &inputsKernel()))
+        std::thread::spawn(move || bi.run(id, &inputsKernel()))
     };
     {
         let mut entered = gate.entered.0.lock().unwrap();

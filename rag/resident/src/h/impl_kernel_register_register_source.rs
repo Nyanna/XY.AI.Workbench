@@ -11,7 +11,7 @@ impl KernelRegister {
         let mut sources = lock(&self.sources);
         if sources.contains_key(src.name) {
             return Err(
-                Unavailable(
+                KernelError::Unavailable(
                     format!("kernel source '{}' is already registered", src.name),
                 ),
             );

@@ -12,18 +12,18 @@ use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_r
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::rig_index_ops_fn::rigIndexOps;
 use std::result::Result::Err;
 use std::result::Result;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 #[test]
 fn reconcile_iteration_returns_the_operation_error_and_does_not_retry() {
     let r = rigIndexOps(MIBIndex);
     r.put(1..=3);
-    r.services.sink.fail.store(true, SeqCst);
+    r.services.sink.fail.store(true, Ordering::SeqCst);
     let out: Result<(), _> = r
         .ops
         .reconcile_iteration(|_, _| {
             r.gpu.ensure(&r.range(1..=3))?;
-            Err(ArenaExhausted {
+            Err(IndexOpError::ArenaExhausted {
                 requested: 1,
                 available: 0,
             })

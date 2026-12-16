@@ -11,14 +11,14 @@ fn hits_compare_and_hash() {
         score: 0.5,
         stale: false,
     };
-    let a = Hits(vec![hit]);
+    let a = TaskResult::Hits(vec![hit]);
     let b = a.clone();
     assert_eq!(a, b);
     assert_eq!(h(& a), h(& b));
     assert_ne!(
         a, TaskResult::Hits(vec![HitResult { id : EntryId(3), score : 0.6, stale : false }])
     );
-    let stale = Hits(vec![HitResult { stale : true, ..hit }]);
+    let stale = TaskResult::Hits(vec![HitResult { stale : true, ..hit }]);
     assert_ne!(a, stale);
     assert_ne!(h(& a), h(& stale));
 }

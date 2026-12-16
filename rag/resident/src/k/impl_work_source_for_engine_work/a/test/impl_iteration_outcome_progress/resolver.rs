@@ -10,9 +10,9 @@ use std::sync::Arc;
 
 pub(crate) fn resolver() -> ResourceResolver {
     Arc::new(|req: &ResourceRequirements| match req.kind() {
-        Encoder => Some(ENC.to_string()),
-        Scorer => Some(SCORE.to_string()),
-        Index => Some("ghost".to_string()),
+        ResourceKind::Encoder => Some(ENC.to_string()),
+        ResourceKind::Scorer => Some(SCORE.to_string()),
+        ResourceKind::Index => Some("ghost".to_string()),
         _ => None,
     })
 }

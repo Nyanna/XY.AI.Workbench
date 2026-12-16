@@ -6,7 +6,7 @@ use tokenizers::Tokenizer;
 
 pub(crate) fn read_tokenizer(path: &Path) -> Result<Tokenizer, TokenizerLoadError> {
     Tokenizer::from_file(path)
-        .map_err(|e| Load {
+        .map_err(|e| TokenizerLoadError::Load {
             path: path.to_path_buf(),
             cause: e.to_string(),
         })

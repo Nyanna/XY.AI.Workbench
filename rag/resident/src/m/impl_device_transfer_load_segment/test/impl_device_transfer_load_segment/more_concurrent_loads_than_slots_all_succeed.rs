@@ -10,7 +10,6 @@ use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segme
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::fixture_device_fn::fixtureDevice;
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::free_all::free_all;
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::ids_device::idsDevice;
-use futures::future::join_all;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::Some;
@@ -25,7 +24,7 @@ async fn more_concurrent_loads_than_slots_all_succeed() {
     let loads: Vec<_> = (0..6u64)
         .map(|i| f.transfer.load_segment(idsDevice(4 * i..4 * i + 4)))
         .collect();
-    for result in join_all(loads).await {
+    for result in futures::future::join_all(loads).await {
         assert_eq!(result.unwrap().entries_done, 4);
     }
     let segments = f.sink.segments.lock().unwrap().clone();

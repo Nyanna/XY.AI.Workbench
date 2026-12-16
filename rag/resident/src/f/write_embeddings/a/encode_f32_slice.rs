@@ -11,7 +11,7 @@ use std::vec::Vec;
 /// Little-endian bytes of `vectors` in `dtype`.
 pub(crate) fn encode_f32_slice(vectors: &[f32], dtype: DTypeD) -> Result<Vec<u8>, OutputError> {
     if !is_supported_output(dtype) {
-        return Err(Incompatible(dtype));
+        return Err(OutputError::Incompatible(dtype));
     }
     let mut out = Vec::with_capacity(vectors.len() * dtype.size_in_bytes());
     match dtype {

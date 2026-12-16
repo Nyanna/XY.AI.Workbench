@@ -17,7 +17,7 @@ use std::option::Option::None;
 fn lane_without_a_stream_is_rejected() {
     let rig = rigDriver();
     let lane = Lane::new(
-        LaneConfig::preset(Query, GpuHandle(0)),
+        LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
         None,
     );
     let result = DriverLauncherDriver

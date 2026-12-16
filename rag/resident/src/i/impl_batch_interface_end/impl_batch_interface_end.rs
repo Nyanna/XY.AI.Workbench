@@ -18,11 +18,11 @@ impl<E: BatchExecutor> BatchInterface<E> {
     pub(crate) fn end(&self, id: BatchId) -> Result<Vec<UsedRange>, BatchErrorKernel> {
         let mut map = self.lock();
         match map.get(&id) {
-            None => return Err(UnknownBatch(id)),
-            Some(state) if state.running => return Err(Busy),
+            None => return Err(BatchErrorKernel::UnknownBatch(id)),
+            Some(state) if state.running => return Err(BatchErrorKernel::Busy),
             Some(_) => {}
         }
-        let state = map.remove(&id).ok_or(UnknownBatch(id))?;
+        let state = map.remove(&id).ok_or(BatchErrorKernel::UnknownBatch(id))?;
         Ok(state
             .ranges
             .iter()

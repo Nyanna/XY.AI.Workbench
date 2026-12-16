@@ -25,9 +25,7 @@ fn f16_matches_reference_on_ties_neighbours_and_random_inputs() {
     }
     for x in inputs {
         for v in [x, -x] {
-            assert_eq!(
-                f32_to_f16_bitsFloat(v), ref_f16(& table, v), "{:#010x}", v.to_bits()
-            );
+            assert_eq!(f32_to_f16_bitsFloat(v), ref_f16(&table, v), "{:#010x}", v.to_bits());
         }
     }
 }

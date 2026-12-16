@@ -26,7 +26,7 @@ impl<M, P> CpuLaneResource<M, P> {
         runner: Arc<dyn BatchRunner<P>>,
     ) -> Result<Arc<Self>, LaneSetError> {
         if !cfg.limit.is_valid() {
-            return Err(InvalidLimit);
+            return Err(LaneSetError::InvalidLimit);
         }
         Ok(
             Arc::new(Self {

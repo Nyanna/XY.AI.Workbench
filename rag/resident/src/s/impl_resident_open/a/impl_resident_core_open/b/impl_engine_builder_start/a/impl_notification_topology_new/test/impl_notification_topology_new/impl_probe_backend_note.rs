@@ -4,11 +4,11 @@ use std::ops::Deref;
 use std::option::Option::Some;
 use std::string::ToString;
 use std::sync::PoisonError;
-use std::thread::current;
+use std::thread;
 
 impl ProbeBackend {
     pub(crate) fn note(&self) {
-        lock(&self.threads).push(current().name().map(str::to_string));
+        lock(&self.threads).push(thread::current().name().map(str::to_string));
         if self.panic {
             panic!("probe failed");
         }

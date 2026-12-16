@@ -24,7 +24,7 @@ use std::sync::Arc;
 fn new_validates_arguments() {
     let (_d, model) = load_model();
     for dt in [DTypeD::U8, DTypeD::U32, DTypeD::I64] {
-        let r = Encoder::new(model.clone(), None, Mean, Normalization::L2, dt);
+        let r = Encoder::new(model.clone(), None, Pooling::Mean, Normalization::L2, dt);
         assert!(matches!(r, Err(EncoderError::Incompatible { .. })));
     }
     let bad = Arc::new(
@@ -41,7 +41,7 @@ fn new_validates_arguments() {
     let r = Encoder::new(
         model.clone(),
         Some(bad),
-        Mean,
+        Pooling::Mean,
         Normalization::L2,
         DTypeD::F32,
     );
@@ -49,7 +49,7 @@ fn new_validates_arguments() {
     let e = Encoder::new(
         model.clone(),
         None,
-        Mean,
+        Pooling::Mean,
         Normalization::L2,
         DTypeD::F16,
         )
@@ -59,7 +59,7 @@ fn new_validates_arguments() {
     let p = Encoder::new(
         model,
         Some(projection()),
-        PerToken,
+        Pooling::PerToken,
         Normalization::None,
         DTypeD::BF16,
         )

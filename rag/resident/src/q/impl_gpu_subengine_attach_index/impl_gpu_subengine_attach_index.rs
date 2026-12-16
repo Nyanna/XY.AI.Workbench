@@ -1,4 +1,3 @@
-use crate::f::gpu_error::GpuError::IndexMemory as GpuErrorIndexMemory;
 use crate::g::allocator_set::AllocatorSet;
 use crate::b::arena_capacities::ArenaCapacities;
 use crate::a::d_type_d::DTypeD;
@@ -45,20 +44,20 @@ impl GpuSubengine {
         manager: Arc<IndexManager>,
         spec: IndexSpec,
     ) -> Result<Arc<IndexMemory>, GpuError> {
-        if !self.offers.contains(&Index) {
+        if !self.offers.contains(&ResourceKind::Index) {
             return Err(
-                InvalidConfig(
+                GpuError::InvalidConfig(
                     "the sub-engine does not offer indexes".to_string(),
                 ),
             );
         }
         if !self.vram.arenas_ready() {
             return Err(
-                InvalidConfig("the VRAM arenas are not reserved".to_string()),
+                GpuError::InvalidConfig("the VRAM arenas are not reserved".to_string()),
             );
         }
         if lock(&self.indexes).contains_key(&index) {
-            return Err(AlreadyAttached(index));
+            return Err(GpuError::AlreadyAttached(index));
         }
         let shared = self.index_shared()?;
         let store = Arc::new(MappingStore::new());
@@ -98,13 +97,13 @@ impl GpuSubengine {
                         segment_bytes: spec.segment_bytes,
                     },
                 )
-                .map_err(GpuErrorIndexMemory)?,
+                .map_err(GpuError::IndexMemory)?,
         );
         let ops = Arc::new(IndexOperations::new(manager, Arc::clone(&gpu), queue));
         let memory = Arc::new(IndexMemory { gpu, ops });
         let mut indexes = lock(&self.indexes);
         if indexes.contains_key(&index) {
-            return Err(AlreadyAttached(index));
+            return Err(GpuError::AlreadyAttached(index));
         }
         indexes.insert(index, Arc::clone(&memory));
         Ok(memory)

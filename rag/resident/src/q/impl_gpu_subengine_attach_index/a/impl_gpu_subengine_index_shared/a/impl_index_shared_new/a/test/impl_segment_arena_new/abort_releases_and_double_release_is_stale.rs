@@ -14,7 +14,7 @@ fn abort_releases_and_double_release_is_stale() {
     let a = arenaIndex(8192);
     let b = IndexBuild::begin(&a, 512).unwrap();
     let seg = *b.segment();
-    b.abort(None).unwrap();
+    b.abort(Readers::None).unwrap();
     assert_eq!(a.stats().live_segments, 0);
     assert_eq!(
         a.release(&seg, Readers::None),

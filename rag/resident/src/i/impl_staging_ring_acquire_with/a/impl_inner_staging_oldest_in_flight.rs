@@ -12,7 +12,7 @@ impl InnerStaging {
         self.slots
             .iter()
             .enumerate()
-            .filter(|(_, s)| s.state == InFlight)
+            .filter(|(_, s)| s.state == SlotState::InFlight)
             .min_by_key(|(_, s)| s.seq)
             .and_then(|(i, s)| s.event.clone().map(|e| (i, s.seq, e)))
     }

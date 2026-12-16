@@ -7,7 +7,7 @@ use std::string::ToString;
 
 #[test]
 fn exhaustion_errors_keep_their_numbers() {
-    let arena = Arena(Exhausted {
+    let arena = GpuManagerError::Arena(SegmentArenaError::Exhausted {
         requested: 9,
         available: 3,
     });

@@ -18,7 +18,7 @@ impl<M, O, I, T, D, E: Clone> StepPayload<M, O, I, T, D, E> {
     /// returns how many it removed (see `withdraw_pending`).
     pub(crate) fn fail<W: FnOnce() -> usize>(&mut self, error: E, withdraw: W) -> StepReport {
         if self.context.fail(error.clone())
-            && self.node.task().state() == Claimed
+            && self.node.task().state() == TaskState::Claimed
         {
             if let Err(e) = self.node.task().complete(Err(error)) {
                 debug!(

@@ -8,7 +8,7 @@ use crate::c::ticket::Ticket;
 use crossbeam::epoch::Atomic;
 use crossbeam::epoch::Owned;
 use crossbeam::epoch::Shared;
-use crossbeam::epoch::pin;
+use crossbeam::epoch;
 use std::cell::UnsafeCell;
 use std::clone::Clone;
 use std::marker::Send;
@@ -43,7 +43,7 @@ where
         });
         self.pending.fetch_add(1, SeqCst);
         {
-            let guard = &pin();
+            let guard = &epoch::pin();
             let mut new = Owned::new(NodeQueue {
                 item: Some(item.clone()),
                 next: Atomic::null(),

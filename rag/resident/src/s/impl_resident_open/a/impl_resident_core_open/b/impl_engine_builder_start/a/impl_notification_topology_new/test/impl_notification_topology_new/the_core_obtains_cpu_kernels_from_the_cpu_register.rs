@@ -25,9 +25,9 @@ fn the_core_obtains_cpu_kernels_from_the_cpu_register() {
         kernel: "score_dot".to_string(),
         dtype: DTypeD::F32,
         variant: Variant { dim: None, tile: None },
-        lane: Query,
+        lane: LaneKind::Query,
     };
-    let Ok(Cpu(kernel)) = sub.core().kernel(&path) else {
+    let Ok(Kernel::Cpu(kernel)) = sub.core().kernel(&path) else {
         panic!("expected a cpu kernel");
     };
     let mut out = [0.0];

@@ -5,10 +5,10 @@ use std::string::ToString;
 
 #[test]
 fn error_display_and_sourceMutation() {
-    let e = Misaligned {
+    let e = MutationError::Misaligned {
         value: 5,
     };
     assert!(e.to_string().contains("0x5"));
-    let a = Access(Backend("x".into()));
+    let a = MutationError::Access(AccessError::Backend("x".into()));
     assert!(std::error::Error::source(& a).is_some());
 }

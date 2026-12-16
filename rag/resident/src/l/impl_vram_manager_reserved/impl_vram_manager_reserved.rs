@@ -18,24 +18,24 @@ impl VramManager {
         let mut phase = lock(&self.phase);
         loop {
             match &*phase {
-                Ready(r) => return Ok(Arc::clone(r)),
-                Reserving => {
+                PhaseVram::Ready(r) => return Ok(Arc::clone(r)),
+                PhaseVram::Reserving => {
                     phase = self
                         .changed
                         .wait(phase)
                         .unwrap_or_else(PoisonError::into_inner);
                 }
-                Idle => break,
+                PhaseVram::Idle => break,
             }
         }
-        *phase = Reserving;
+        *phase = PhaseVram::Reserving;
         drop(phase);
         let mut guard = ReserveGuard {
             owner: self,
             armed: true,
         };
         let reserved = Arc::new(self.reserve_all()?);
-        *lock(&self.phase) = Ready(Arc::clone(&reserved));
+        *lock(&self.phase) = PhaseVram::Ready(Arc::clone(&reserved));
         guard.armed = false;
         self.changed.notify_all();
         Ok(reserved)

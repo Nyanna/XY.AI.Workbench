@@ -1,4 +1,3 @@
-use std::ptr::write_bytes;
 use crate::c::access_region::AccessRegion;
 use crate::a::addr::Addr;
 use crate::b::arena::Arena;
@@ -32,11 +31,9 @@ use crate::e::device_region_fn::device_region;
 use crate::a::lock::lock;
 use crate::a::text_cuda::textCuda;
 use cudarc::driver::CudaContext;
-use cudarc::driver::result::device::get_count;
-use cudarc::driver::result::init;
-use cudarc::driver::result::malloc_host;
-use cudarc::driver::result::malloc_sync;
-use cudarc::driver::sys::CU_MEMHOSTALLOC_PORTABLE;
+use cudarc::driver::result as drv;
+use cudarc::driver::result;
+use cudarc::driver::sys;
 use std::boxed::Box;
 use std::clone::Clone;
 use std::cmp::Ord;
@@ -82,7 +79,7 @@ impl GpuBackendBackend for CudaBackend {
 
     fn devices(&self) -> Result<Vec<GpuDeviceInfo>, String> {
         ensure_driver()?;
-        let count = get_count().map_err(textCuda)?;
+        let count = drv::device::get_count().map_err(textCuda)?;
         (0..count.max(0) as u32)
             .map(|ordinal| Self::describe(ordinal).map(|(info, _)| info))
             .collect()
@@ -112,10 +109,10 @@ impl GpuBackendBackend for CudaBackend {
             let ptr = if len == 0 {
                 None
             } else {
-                let raw = unsafe { malloc_host(len, CU_MEMHOSTALLOC_PORTABLE) }
+                let raw = unsafe { drv::malloc_host(len, sys::CU_MEMHOSTALLOC_PORTABLE) }
                     .map_err(textCuda)?;
                 let ptr = NonNull::new(raw.cast::<u8>()).ok_or("null host allocation")?;
-                unsafe { write_bytes(ptr.as_ptr(), 0, len) };
+                unsafe { ptr::write_bytes(ptr.as_ptr(), 0, len) };
                 Some(ptr)
             };
             let region = HostRegion {
@@ -129,7 +126,7 @@ impl GpuBackendBackend for CudaBackend {
         let dev = if len == 0 {
             0
         } else {
-            unsafe { malloc_sync(len) }.map_err(textCuda)?
+            unsafe { drv::malloc_sync(len) }.map_err(textCuda)?
         };
         let region = Arc::new(DeviceRegion {
             state: Arc::clone(&state),
@@ -151,7 +148,7 @@ impl GpuBackendBackend for CudaBackend {
         let ctx = catch_unwind(AssertUnwindSafe(|| CudaContext::new(ordinal as usize)))
             .map_err(|_| "CUDA driver could not be loaded".to_string())?
             .map_err(textCuda)?;
-        let copy = StreamOwnerCuda::create(&ctx, Normal)?;
+        let copy = StreamOwnerCuda::create(&ctx, Priority::Normal)?;
         let root = Arc::new(MappedRoot::create(&ctx)?);
         let state = Arc::new(DeviceState {
             ctx,
@@ -167,7 +164,7 @@ impl GpuBackendBackend for CudaBackend {
     fn root_slot(&self, ordinal: u32) -> Arc<dyn RootSlot> {
         match self.state(ordinal) {
             Ok(state) => Arc::clone(&state.root) as Arc<dyn RootSlot>,
-            Err(_) => Arc::new(HostRootSlot::new()),
+            Err(_) => Arc::new(crate::a::host_root_slot::HostRootSlot::new()),
         }
     }
 
@@ -194,7 +191,7 @@ impl GpuBackendBackend for CudaBackend {
         table: &[u8],
     ) -> Result<u64, String> {
         let state = self.state(ordinal)?;
-        let arena = device_region(&self.regions, ordinal, ParameterBlock)?;
+        let arena = device_region(&self.regions, ordinal, ArenaKind::ParameterBlock)?;
         let half = (arena.len / 2) / TABLE_ALIGN * TABLE_ALIGN;
         if table.len() > half {
             return Err(
@@ -219,10 +216,10 @@ impl GpuBackendBackend for CudaBackend {
         bytes: &[u8],
     ) -> Result<Event, String> {
         let state = self.state(ordinal)?;
-        let arena = device_region(&self.regions, ordinal, IndexSegments)?;
+        let arena = device_region(&self.regions, ordinal, ArenaKind::IndexSegments)?;
         let start = handle.offset().checked_add(offset);
         let end = start.and_then(|s| s.checked_add(bytes.len() as u64));
-        if handle.arena() != IndexSegments
+        if handle.arena() != ArenaKind::IndexSegments
             || offset.checked_add(bytes.len() as u64).is_none_or(|e| e > handle.len())
             || end.is_none_or(|e| e > arena.len as u64)
         {
@@ -236,7 +233,7 @@ impl GpuBackendBackend for CudaBackend {
 const TABLE_ALIGN: usize = 256;
 
 fn ensure_driver() -> Result<(), String> {
-    match catch_unwind(AssertUnwindSafe(init)) {
+    match catch_unwind(AssertUnwindSafe(drv::init)) {
         Ok(Ok(())) => Ok(()),
         Ok(Err(e)) => Err(textCuda(e)),
         Err(_) => Err("CUDA driver could not be loaded".to_string()),

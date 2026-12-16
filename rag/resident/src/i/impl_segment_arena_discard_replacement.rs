@@ -13,7 +13,7 @@ use std::result::Result;
 impl<A: Borrow<Allocator>> SegmentArena<A> {
     pub(crate) fn discard_replacement(&self) -> Result<(), SegmentArenaError> {
         let mut st = self.lock();
-        let info = st.replacement.take().ok_or(NoReplacement)?;
+        let info = st.replacement.take().ok_or(SegmentArenaError::NoReplacement)?;
         st.live.remove(&info.new.region);
         self.alloc()
             .free(&info.new.region)

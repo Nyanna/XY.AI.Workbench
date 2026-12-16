@@ -1,8 +1,7 @@
 use crate::a::chunk_chunk::ChunkChunk;
 use crate::b::chunker::Chunker;
 use crate::a::chunking_config::ChunkingConfig;
-use std::borrow::Cow::Borrowed;
-use std::borrow::Cow::Owned;
+use std::borrow::Cow;
 use std::clone::Clone;
 use std::option::Option::None;
 use std::vec::Vec;
@@ -20,9 +19,9 @@ pub(crate) fn chunk_text(
         if tokenizer.with_truncation(None).is_err() {
             return Vec::new();
         }
-        Owned(tokenizer)
+        Cow::Owned(tokenizer)
     } else {
-        Borrowed(tokenizer)
+        Cow::Borrowed(tokenizer)
     };
     Chunker::new(&tokenizer, *cfg, prefix_tokens, "")
         .and_then(|chunker| chunker.split(text))

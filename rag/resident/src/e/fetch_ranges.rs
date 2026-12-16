@@ -12,8 +12,8 @@ pub(crate) fn fetch_ranges(
     first: EntryId,
     last: EntryId,
 ) -> Result<Vec<IndexByteRange>, IndexError> {
-    if !index.access_methods().contains(&Range) {
-        return Err(Unsupported(Range));
+    if !index.access_methods().contains(&AccessMethod::Range) {
+        return Err(IndexError::Unsupported(AccessMethod::Range));
     }
     index.byte_ranges(first, last)
 }

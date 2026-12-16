@@ -13,10 +13,10 @@ fn allocate_arena_not_created() {
     let (bk, _a, _b) = setupAllocator();
     let lone = Allocator::new(
         Arena {
-            kind: Workspace,
+            kind: ArenaKind::Workspace,
             capacity: 64,
         },
-        GpuKind,
+        DeviceKind::Gpu,
         bk,
     );
     assert_eq!(lone.allocate(8), Err(AllocatorError::AllocationFailed));

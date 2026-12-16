@@ -25,17 +25,17 @@ impl ResidentCore {
         precision: Precision,
     ) -> Result<Vec<HitResult>, ResidentError> {
         let store = self.store(index)?;
-        let task = Search {
+        let task = ResidentTask::Search {
             query: vector,
             index: store.id.clone(),
             model: self.model.clone(),
             top_k,
-            scoring: Cosine,
+            scoring: Scoring::Cosine,
             precision,
         };
         match self.run(task)? {
-            Hits(hits) => Ok(hits),
-            _ => Err(Task("a search must yield hits".to_string())),
+            TaskResult::Hits(hits) => Ok(hits),
+            _ => Err(ResidentError::Task("a search must yield hits".to_string())),
         }
     }
 }

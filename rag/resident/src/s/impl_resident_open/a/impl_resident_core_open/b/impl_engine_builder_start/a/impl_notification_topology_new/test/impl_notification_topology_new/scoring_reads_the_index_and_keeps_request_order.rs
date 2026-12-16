@@ -41,7 +41,7 @@ fn scoring_reads_the_index_and_keeps_request_order() {
         EntryId(1),
         EntryId(99),
     ];
-    for metric in [Dot, NegL2Sq] {
+    for metric in [Metric::Dot, Metric::NegL2Sq] {
         let result = ctx.score(&requestCpu(&id, metric, &query, &entries)).unwrap();
         let order: Vec<u64> = result.scored.iter().map(|s| s.entry.0).collect();
         assert_eq!(order, vec![4, 2, 6, 1]);
@@ -50,12 +50,12 @@ fn scoring_reads_the_index_and_keeps_request_order() {
         for scored in &result.scored {
             let row = f16_round(&rows[scored.entry.0 as usize - 1].1);
             let expected = match metric {
-                Dot => dot_refCpuSubengine(&query, &row),
-                NegL2Sq => negl2_refCpuSubengine(&query, &row),
+                Metric::Dot => dot_refCpuSubengine(&query, &row),
+                Metric::NegL2Sq => negl2_refCpuSubengine(&query, &row),
             };
             assert_closeCpuSubengine(scored.score, expected);
         }
     }
-    let empty = ctx.score(&requestCpu(&id, Dot, &query, &[])).unwrap();
+    let empty = ctx.score(&requestCpu(&id, Metric::Dot, &query, &[])).unwrap();
     assert_eq!(empty, CpuScoreResult::default());
 }

@@ -17,7 +17,7 @@ use std::sync::Mutex;
 
 pub(crate) fn gpu_runner(sub: &Arc<GpuSubengine>) -> GpuEncodeRunner {
     let mut closer = test_closer();
-    closer.device = Gpu(0);
+    closer.device = DeviceClass::Gpu(0);
     GpuEncodeRunner {
         sub: Arc::clone(sub),
         closer,

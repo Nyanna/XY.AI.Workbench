@@ -14,6 +14,6 @@ impl<'a> CpuContext<'a> {
         lock(&self.sub.entries)
             .get(model)
             .map(|e| e.preprocessor.clone())
-            .ok_or_else(|| UnknownModel(model.clone()))
+            .ok_or_else(|| CpuError::UnknownModel(model.clone()))
     }
 }

@@ -22,14 +22,14 @@ impl TiledMaxSim {
     ) -> Result<TiledMaxSim, MaxSimError> {
         if !has_scoring_kernel(device.kind(), precision) {
             return Err(
-                Unavailable(
+                MaxSimError::Unavailable(
                     format!(
                         "precision {precision:?} not available on {:?}", device.kind()
                     ),
                 ),
             );
         }
-        let ops = open(device).map_err(Unavailable)?;
+        let ops = open(device).map_err(MaxSimError::Unavailable)?;
         Ok(TiledMaxSim {
             device,
             precision,

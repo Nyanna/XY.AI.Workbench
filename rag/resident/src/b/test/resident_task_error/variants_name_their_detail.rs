@@ -7,18 +7,18 @@ use std::string::ToString;
 #[test]
 fn variants_name_their_detail() {
     let cases = [
-        (Plan("zero top_k".into()), ["planning", "zero top_k"]),
+        (ResidentTaskError::Plan("zero top_k".into()), ["planning", "zero top_k"]),
         (
-            Op {
-                kind: Embedding,
-                device: GpuKind,
+            ResidentTaskError::Op {
+                kind: OperationKind::Embedding,
+                device: DeviceKind::Gpu,
                 reason: "oom".into(),
             },
             ["Embedding on Gpu", "oom"],
         ),
-        (Contract("rows".into()), ["contract", "rows"]),
-        (Index("missing".into()), ["index", "missing"]),
-        (Cancelled, ["cancelled", "task"]),
+        (ResidentTaskError::Contract("rows".into()), ["contract", "rows"]),
+        (ResidentTaskError::Index("missing".into()), ["index", "missing"]),
+        (ResidentTaskError::Cancelled, ["cancelled", "task"]),
     ];
     for (error, parts) in cases {
         let text = error.to_string();

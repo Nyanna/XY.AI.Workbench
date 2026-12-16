@@ -3,5 +3,5 @@ use std::convert::Into;
 use std::string::String;
 
 pub(crate) fn unavailableGpu(reason: impl Into<String>) -> BackendErrorMemory {
-    DeviceMemoryUnavailable(reason.into())
+    BackendErrorMemory::DeviceMemoryUnavailable(reason.into())
 }

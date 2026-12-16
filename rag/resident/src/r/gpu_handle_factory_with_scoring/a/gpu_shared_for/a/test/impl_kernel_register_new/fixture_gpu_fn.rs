@@ -5,5 +5,5 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel
 use std::option::Option::Some;
 
 pub(crate) fn fixtureGpu<const DIM: usize>() -> FixtureGpu<DIM> {
-    fixture_on(GpuHandle(0), Some(ComputeCapability::new(7, 5)))
+    fixture_on(DeviceHandle::Gpu(0), Some(ComputeCapability::new(7, 5)))
 }

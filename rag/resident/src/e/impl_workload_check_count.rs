@@ -8,7 +8,7 @@ use std::result::Result;
 impl Workload {
     pub(crate) fn check_count(&self, n_queries: usize) -> Result<(), BenchError> {
         if n_queries > self.config.max_queries {
-            return Err(TooManyQueries {
+            return Err(BenchError::TooManyQueries {
                 requested: n_queries,
                 max: self.config.max_queries,
             });

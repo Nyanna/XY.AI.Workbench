@@ -11,7 +11,7 @@ use std::sync::Arc;
 pub(crate) fn cpu_register() -> Arc<KernelRegister> {
     Arc::new(
         KernelRegister::new(
-            CpuHandle,
+            DeviceHandle::Cpu,
             Arc::new(StubCompilerSubengine),
             Arc::new(StubLoaderSubengine { capability: None }),
             library_kernel_source(),

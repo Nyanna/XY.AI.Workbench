@@ -5,7 +5,7 @@ use std::string::ToString;
 use std::sync::Arc;
 
 pub(crate) fn resident_plan_error() -> PlanErrorFn<ResidentTaskError> {
-    Arc::new(|error: &PlanError| Plan(error.to_string()))
+    Arc::new(|error: &PlanError| ResidentTaskError::Plan(error.to_string()))
 }
 
 #[cfg(test)]

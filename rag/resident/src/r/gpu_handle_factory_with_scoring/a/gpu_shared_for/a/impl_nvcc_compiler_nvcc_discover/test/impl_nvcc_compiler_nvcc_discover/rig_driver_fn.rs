@@ -22,8 +22,6 @@ use crate::a::priority::Priority;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::rig_driver::RigDriver;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_nvcc_compiler_nvcc_discover::impl_nvcc_compiler_nvcc_discover::tests::write_values::WRITE_VALUES;
 use std::clone::Clone;
-use std::env::temp_dir;
-use std::fs::remove_dir_all;
 use std::option::Option::Some;
 use std::string::ToString;
 use std::sync::Arc;
@@ -33,13 +31,13 @@ pub(crate) fn rigDriver() -> RigDriver {
     let backend = CudaBackend::new();
     assert!(! backend.devices().expect("CUDA driver is available").is_empty());
     backend.retain_primary_context(0).unwrap();
-    let stream = backend.create_stream(0, Normal).unwrap();
+    let stream = backend.create_stream(0, Priority::Normal).unwrap();
     let lane = Lane::new(
-        LaneConfig::preset(Query, GpuHandle(0)),
+        LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
         Some(stream),
     );
     let loader = DriverLoaderDriver::new(0).unwrap();
-    let dir = temp_dir()
+    let dir = std::env::temp_dir()
         .join(
             format!(
                 "xy_driver_launcher_{}_{}", std::process::id(), DIRSDriver.fetch_add(1,
@@ -54,11 +52,11 @@ pub(crate) fn rigDriver() -> RigDriver {
                 file_name: "write_values.cu".to_string(),
                 source: WRITE_VALUES.to_string(),
                 arch: loader.device_capability().unwrap().jit_arch(),
-                kind: Ptx,
+                kind: CodeKind::Ptx,
             },
         )
         .unwrap();
-    let _ = remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&dir);
     let function = loader.load(&image, "write_values").unwrap();
     let ctx = Arc::clone(loader.context());
     let buffer = Buffer::new(&ctx, COUNT as usize);

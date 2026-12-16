@@ -10,7 +10,7 @@ use std::option::Option::None;
 
 pub(crate) fn submitWorker(gc: &GpuCompletion, tag: u64) -> MockEventControl {
     let (event, ctl) = Event::mock();
-    let lane = Lane::new(LaneConfig::preset(Query, CpuHandle), None);
+    let lane = Lane::new(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu), None);
     let _cb = gc.submit(lane, event, tag);
     ctl
 }

@@ -16,6 +16,6 @@ use std::convert::Into;
 fn embedding_input_is_the_text_list() {
     let (chain, _, _, _) = start(embedding_kind(&["a", "b"]), 2);
     let first = chain.first.unwrap();
-    let expected = TextList(vec!["a".into(), "b".into()]);
+    let expected = RamData::TextList(vec!["a".into(), "b".into()]);
     assert!(same_ram(data_of(first.input()), & expected));
 }

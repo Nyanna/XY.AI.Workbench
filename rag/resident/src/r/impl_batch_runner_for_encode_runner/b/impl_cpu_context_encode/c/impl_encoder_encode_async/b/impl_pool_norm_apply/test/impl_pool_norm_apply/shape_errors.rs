@@ -7,7 +7,7 @@ use std::result::Result::Err;
 
 #[test]
 fn shape_errors() {
-    let p = pnPooling(Mean, Normalization::L2, 2);
+    let p = pnPooling(Pooling::Mean, Normalization::L2, 2);
     assert!(
         matches!(p.pool(& [1.0; 3], & [1], 1, 1), Err(PoolNormError::ShapeMismatch(_)))
     );
@@ -17,7 +17,7 @@ fn shape_errors() {
     );
     assert!(matches!(p.normalize(& mut [1.0; 3]), Err(PoolNormError::ShapeMismatch(_))));
     assert_eq!(p.normalize(& mut []).unwrap(), 0);
-    let n = pnPooling(PerToken, None, 2);
+    let n = pnPooling(Pooling::PerToken, Normalization::None, 2);
     assert!(
         matches!(n.pool(& [1.0; 2], & [1, 1], 1, 1),
         Err(PoolNormError::ShapeMismatch(_)))

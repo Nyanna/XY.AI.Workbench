@@ -6,9 +6,9 @@ use std::option::Option;
 impl HashAlgorithm {
     pub(crate) fn from_text(s: &str) -> Option<HashAlgorithm> {
         match s {
-            "fast_64_bit" => Some(Fast64),
-            "fast_128_bit" => Some(Fast128),
-            "cryptographic" => Some(Cryptographic),
+            "fast_64_bit" => Some(HashAlgorithm::Fast64),
+            "fast_128_bit" => Some(HashAlgorithm::Fast128),
+            "cryptographic" => Some(HashAlgorithm::Cryptographic),
             _ => None,
         }
     }

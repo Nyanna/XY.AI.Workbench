@@ -6,7 +6,7 @@ use std::cmp::PartialEq;
 /// Whether the GPU resource of kind `resource` executes `op`. The resources match the CPU ones
 /// except that tokenization stays on the CPU.
 pub(crate) fn gpu_op_accepted(resource: ResourceKind, op: OperationKind) -> bool {
-    op != Tokenization && cpu_op_accepted(resource, op)
+    op != OperationKind::Tokenization && cpu_op_accepted(resource, op)
 }
 
 #[cfg(test)]

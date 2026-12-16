@@ -11,9 +11,9 @@ use std::result::Result::Err;
 impl GpuWorkspace {
     /// Returns a region whose device work has completed to the workspace.
     pub(crate) fn release(&self, handle: RegionHandle) {
-        if let Some(allocator) = self.allocators.allocator(Workspace) {
+        if let Some(allocator) = self.allocators.allocator(ArenaKind::Workspace) {
             if let Err(e) = allocator.free(&handle) {
-                warn!("workspace region {handle:?} was not released: {e}");
+                log::warn!("workspace region {handle:?} was not released: {e}");
             }
         }
     }

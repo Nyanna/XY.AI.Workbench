@@ -12,7 +12,7 @@ impl BumpSegment {
     /// Returns the absolute arena address aligned to `align` (power of two >= 1).
     pub(crate) fn claim(&mut self, len: u64, align: u64) -> Result<u64, SegmentArenaError> {
         if !align.is_power_of_two() {
-            return Err(InvalidAlignment);
+            return Err(SegmentArenaError::InvalidAlignment);
         }
         let base = self.segment.offset;
         let placed = base
@@ -28,7 +28,7 @@ impl BumpSegment {
                 Ok(addr)
             }
             None => {
-                Err(Exhausted {
+                Err(SegmentArenaError::Exhausted {
                     requested: len,
                     available: self.remaining(),
                 })

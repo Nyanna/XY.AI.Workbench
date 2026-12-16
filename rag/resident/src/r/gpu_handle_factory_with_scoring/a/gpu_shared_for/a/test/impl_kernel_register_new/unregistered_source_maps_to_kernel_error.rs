@@ -35,7 +35,7 @@ fn unregistered_source_maps_to_kernel_error() {
     });
     let register = Arc::new(
         KernelRegister::new(
-            GpuHandle(0),
+            DeviceHandle::Gpu(0),
             compiler.clone(),
             Arc::new(MockLoaderGpu {
                 cc: Some(ComputeCapability::new(7, 5)),

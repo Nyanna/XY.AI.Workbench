@@ -3,18 +3,18 @@ use crate::a::task_id::TaskId;
 use log::warn;
 use std::result::Result::Err;
 use std::result::Result::Ok;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 impl<E> TaskContext<E> {
     pub(crate) fn complete_operation(&self) -> bool {
-        let mut cur = self.open.load(SeqCst);
+        let mut cur = self.open.load(Ordering::SeqCst);
         let prev = loop {
             if cur == 0 {
                 break Err(());
             }
             match self
                 .open
-                .compare_exchange_weak(cur, cur - 1, SeqCst, SeqCst)
+                .compare_exchange_weak(cur, cur - 1, Ordering::SeqCst, Ordering::SeqCst)
             {
                 Ok(_) => break Ok(cur),
                 Err(actual) => cur = actual,

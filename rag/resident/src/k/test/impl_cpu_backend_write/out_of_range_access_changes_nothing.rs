@@ -11,8 +11,8 @@ use std::result::Result::Err;
 #[test]
 fn out_of_range_access_changes_nothing() {
     let b = backendCpu();
-    let r = b.allocate(Weights, G, 1).unwrap();
-    let next = b.allocate(Weights, G, 1).unwrap();
+    let r = b.allocate(ArenaKind::Weights, G, 1).unwrap();
+    let next = b.allocate(ArenaKind::Weights, G, 1).unwrap();
     b.write(&next, 0, &[7; G as usize]).unwrap();
     assert_eq!(b.write(& r, G - 4, & [1; 8]), Err(BackendErrorMemory::StaleRegion));
     assert_eq!(b.write(& r, u64::MAX, & [1; 8]), Err(BackendErrorMemory::StaleRegion));

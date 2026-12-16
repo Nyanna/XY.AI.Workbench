@@ -30,7 +30,7 @@ fn weights_are_copied_to_aligned_offsets() {
         offsets(& set), vec![("a".to_string(), 0), ("b".to_string(), 512), ("c"
         .to_string(), 768)]
     );
-    let region = vram.arena_region(Weights).unwrap();
+    let region = vram.arena_region(ArenaKind::Weights).unwrap();
     let mut b = [0u8; 4];
     region.read(512, &mut b).unwrap();
     assert_eq!(f32::from_le_bytes(b), 2.0);

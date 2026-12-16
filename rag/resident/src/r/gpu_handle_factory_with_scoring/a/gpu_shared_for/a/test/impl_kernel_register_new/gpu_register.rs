@@ -15,10 +15,10 @@ use std::sync::Arc;
 
 pub(crate) fn gpu_register() -> Arc<KernelRegister> {
     let register = KernelRegister::new(
-        GpuHandle(0),
+        DeviceHandle::Gpu(0),
         Arc::new(StubCompilerSubengine),
         Arc::new(StubLoaderSubengine {
-            capability: Some(Sm75.capability()),
+            capability: Some(ArchLevel::Sm75.capability()),
         }),
         library_kernel_source(),
     );

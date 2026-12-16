@@ -29,25 +29,25 @@ impl<E: BatchExecutor> MaxSimOp for FusedMaxSim<E> {
             return Ok(vec![Vec::new(); req.queries.len()]);
         }
         let query_count = u32::try_from(req.queries.len())
-            .map_err(|_| Launch("too many queries".to_string()))?;
+            .map_err(|_| MaxSimError::Launch("too many queries".to_string()))?;
         let (desc, skip, slots) = Self::kernel_segment(req)?;
         let f32_count = req
             .queries
             .len()
             .checked_mul(slots)
-            .ok_or_else(|| Launch("score count overflow".to_string()))?;
+            .ok_or_else(|| MaxSimError::Launch("score count overflow".to_string()))?;
         let score_bytes = (f32_count as u64)
             .checked_mul(4)
-            .ok_or_else(|| Launch("score size overflow".to_string()))?;
+            .ok_or_else(|| MaxSimError::Launch("score size overflow".to_string()))?;
         let queries_region = self
             .io
             .upload_queries(req.queries, req.dim, self.precision)
-            .map_err(Launch)?;
+            .map_err(MaxSimError::Launch)?;
         let scores_region = match self.io.alloc_scores(score_bytes) {
             Ok(r) => r,
             Err(e) => {
                 self.io.release(queries_region);
-                return Err(Launch(e));
+                return Err(MaxSimError::Launch(e));
             }
         };
         let spec = BatchSpec {

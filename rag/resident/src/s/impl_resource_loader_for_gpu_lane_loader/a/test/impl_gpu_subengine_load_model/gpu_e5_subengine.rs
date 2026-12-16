@@ -21,7 +21,7 @@ pub(crate) fn gpu_e5_subengine(load: bool) -> (GpuDeviceManager, Arc<GpuSubengin
     sub.register_model(e5_model(), Arc::new(e5_descriptor())).unwrap();
     if load {
         match sub.request_model(&e5_model(), 1, Instant::now()).unwrap() {
-            Started(ticket) => sub.load_model(&e5_model(), ticket, Instant::now()).unwrap(),
+            InitRequest::Started(ticket) => sub.load_model(&e5_model(), ticket, Instant::now()).unwrap(),
             _ => panic!("the first request starts the load"),
         }
     }

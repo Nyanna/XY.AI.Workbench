@@ -73,7 +73,7 @@ impl GpuManager {
             Ok(entry) => entry,
             Err(e) => {
                 inner.abandon(&seg, true);
-                return Err(Mapping(e));
+                return Err(GpuManagerError::Mapping(e));
             }
         };
         let precheck = inner
@@ -83,7 +83,7 @@ impl GpuManager {
             .and_then(|mut map| map.add(entry.clone()));
         if let Err(e) = precheck {
             inner.abandon(&seg, true);
-            return Err(Mapping(e));
+            return Err(GpuManagerError::Mapping(e));
         }
         let table_epoch = match inner.publish_table(|table| table.add(region)) {
             Ok(epoch) => epoch,
@@ -112,7 +112,7 @@ impl GpuManager {
             {
                 Ok(_) => inner.rollback_table(&seg.segment),
                 Err(re) => {
-                    error!(
+                    log::error!(
                         "gpu_manager: mapping rollback failed, region kept: {re}"
                     );
                 }
@@ -152,7 +152,7 @@ impl GpuManager {
             .track(
                 EvictKey(id.0),
                 TrackSpec {
-                    tier: Vram,
+                    tier: TierEviction::Vram,
                     segment: id,
                     region,
                     size: region.len(),
@@ -180,7 +180,7 @@ impl GpuManager {
             }
             state.first_slots.remove(&region);
         }
-        info!(
+        log::info!(
             "gpu_manager: segment {} published (table epoch {table_epoch}, map epoch {map_epoch}, \
              manifest generation {})",
             id.0, inner.services.manifests().current().generation()

@@ -13,8 +13,8 @@ fn guard_does_not_close_gap() {
     let mut db = doorbell_with_gap(2, 0);
     let gap = db.poll().unwrap().unwrap();
     {
-        let guard = GapGuard::enter(&gap, Batch);
-        let cell = PtrCell::new_local(SegmentTable, 8);
+        let guard = GapGuard::enter(&gap, KernelMode::Batch);
+        let cell = PtrCell::new_local(LevelLevel::SegmentTable, 8);
         guard.swap_ptr(&cell, 16).unwrap();
         assert_eq!(guard.mode(), KernelMode::Batch);
     }

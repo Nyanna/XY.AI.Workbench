@@ -17,7 +17,7 @@ fn creation_reports_layout_and_zeroed_state() {
     assert_eq!(c.get(ArenaKind::Staging), 0);
     assert_eq!(c.get(ArenaKind::Weights), 8 * TEST_MIBGpu);
     assert!(b.mapped_device_addr().is_some());
-    assert_eq!(b.device(), DeviceHandle::GpuHandle(0));
+    assert_eq!(b.device(), DeviceHandle::Gpu(0));
     assert_eq!(b.available(ArenaKind::Staging), Ok(0));
     assert_eq!(b.available(ArenaKind::Weights), Ok(8 * TEST_MIBGpu));
     let budget = b.budget().unwrap();

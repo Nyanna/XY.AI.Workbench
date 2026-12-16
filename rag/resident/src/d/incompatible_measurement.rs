@@ -10,9 +10,9 @@ pub(crate) fn incompatibleMeasurement(text: String) -> DeviationOutcome {
     } else {
         text
     };
-    Incompatible {
+    DeviationOutcome::Incompatible {
         validity: Validity {
-            kind: Degenerate,
+            kind: ValidityKind::Degenerate,
             text,
         },
     }

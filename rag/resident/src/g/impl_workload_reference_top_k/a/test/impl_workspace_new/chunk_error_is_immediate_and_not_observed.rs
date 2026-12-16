@@ -18,7 +18,7 @@ fn chunk_error_is_immediate_and_not_observed() {
         &mut sizer,
         Workspace::new(0, 10),
         Duration::from_secs(60),
-        Query,
+        TaskClass::Query,
         &g,
         |_| {
             calls += 1;

@@ -10,7 +10,7 @@ impl Event {
     pub(crate) fn gpu(device: u32, backend: Box<dyn GpuEventBackend>) -> Event {
         Event {
             inner: Arc::new(
-                Gpu(GpuStateDevice {
+                InnerDevice::Gpu(GpuStateDevice {
                     device,
                     backend,
                     completed: AtomicBool::new(false),

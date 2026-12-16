@@ -9,10 +9,10 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 #[test]
 fn mark_busy_removes_only_matching_key() {
     let control = ExpansionControl::new();
-    let kind = Scorer;
+    let kind = ResourceKind::Scorer;
     control.report_iteration(kind, &idleBackpressure(vec![notice(kind, "a"), notice(kind, "b")]));
     control.mark_busy(kind, "unknown");
-    control.mark_busy(Tokenizer, "a");
+    control.mark_busy(ResourceKind::Tokenizer, "a");
     assert_eq!(control.notifications(kind).len(), 2);
     control.mark_busy(kind, "a");
     assert_eq!(sorted_keys(control.notifications(kind)), vec!["b"]);

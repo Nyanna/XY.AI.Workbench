@@ -19,10 +19,10 @@ pub(crate) fn scan_slots(
     dim: usize,
 ) -> Result<Vec<f32>, CpuComputeError> {
     if dim == 0 {
-        return Err(InvalidDim);
+        return Err(CpuComputeError::InvalidDim);
     }
     if range.start > range.end || range.end > slots.len() {
-        return Err(RangeOutOfBounds {
+        return Err(CpuComputeError::RangeOutOfBounds {
             start: range.start,
             end: range.end,
             slots: slots.len(),
@@ -30,8 +30,8 @@ pub(crate) fn scan_slots(
     }
     for (i, q) in queries.iter().enumerate() {
         if q.len() % dim != 0 {
-            return Err(Shape {
-                what: Query(i),
+            return Err(CpuComputeError::Shape {
+                what: ShapeSource::Query(i),
                 len: q.len(),
                 dim,
             });
@@ -42,8 +42,8 @@ pub(crate) fn scan_slots(
     for slot in range.clone() {
         let doc: &[f32] = slots[slot].unwrap_or(&[]);
         if doc.len() % dim != 0 {
-            return Err(Shape {
-                what: Slot(slot),
+            return Err(CpuComputeError::Shape {
+                what: ShapeSource::Slot(slot),
                 len: doc.len(),
                 dim,
             });

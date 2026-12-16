@@ -13,7 +13,6 @@ use std::clone::Clone;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::mem::drop;
-use std::mem::take;
 use std::ops::DerefMut;
 use std::result::Result::Ok;
 use std::result::Result;
@@ -33,7 +32,7 @@ impl IndexSync {
         drop(slot);
         let applied: Vec<EmbeddingWrite> = {
             let mut announced = lock(&self.announced);
-            let (waiting, applied) = take(&mut *announced)
+            let (waiting, applied) = std::mem::take(&mut *announced)
                 .into_iter()
                 .partition(|w| deferred.contains(w));
             *announced = waiting;

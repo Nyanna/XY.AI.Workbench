@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<SourceErrorQuery> for TopKError {
     fn from(e: SourceErrorQuery) -> Self {
-        Source(e)
+        TopKError::Source(e)
     }
 }

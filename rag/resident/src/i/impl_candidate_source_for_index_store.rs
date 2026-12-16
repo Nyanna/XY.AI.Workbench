@@ -33,7 +33,7 @@ impl CandidateSource for IndexStore {
         if *index != self.id {
             return Err(SourceErrorSimilarity(format!("index {index} is not index {}", self.id)));
         }
-        if *scope != All {
+        if *scope != Scope::All {
             return Err(SourceErrorSimilarity(format!("scope {scope:?} is not supported")));
         }
         let store = self.index();

@@ -37,12 +37,12 @@ pub(crate) fn pack_run(
         let len = data.len() as u64;
         let Some(off) = place(cur, len, align, slot_size) else {
             if run.entries.is_empty() {
-                return Err(Exhausted);
+                return Err(PackError::Exhausted);
             }
             *pending = Some(data);
             break;
         };
-        write(cur, off, &*data).map_err(Staging)?;
+        write(cur, off, &*data).map_err(PackError::Staging)?;
         run.entries.push(entry);
         run.stamps.push(stamp);
         run.offsets.push(off);

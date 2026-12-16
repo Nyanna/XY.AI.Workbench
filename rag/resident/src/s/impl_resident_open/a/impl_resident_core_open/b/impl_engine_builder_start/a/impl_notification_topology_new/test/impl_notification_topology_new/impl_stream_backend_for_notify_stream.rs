@@ -16,15 +16,15 @@ use std::string::ToString;
 impl StreamBackend for NotifyStream {
     fn notify_on_complete(&self, f: Notify) -> Result<bool, String> {
         match self.mode {
-            Store => {
+            NotifyMode::Store => {
                 *self.stored.lock().unwrap() = Some(f);
                 Ok(true)
             }
-            Immediate => {
+            NotifyMode::Immediate => {
                 f();
                 Ok(true)
             }
-            Fail => Err("host function rejected".to_string()),
+            NotifyMode::Fail => Err("host function rejected".to_string()),
         }
     }
 

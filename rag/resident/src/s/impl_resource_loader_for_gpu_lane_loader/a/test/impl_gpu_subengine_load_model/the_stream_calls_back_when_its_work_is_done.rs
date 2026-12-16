@@ -5,19 +5,18 @@ use crate::a::priority::Priority;
 use crate::b::stream_backend::StreamBackend;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::retained::retained;
 use std::boxed::Box;
-use std::sync::mpsc::channel;
-use std::thread::current;
+use std::sync::mpsc;
 use std::time::Duration;
 
 #[test]
 fn the_stream_calls_back_when_its_work_is_done() {
     let (backend, _) = retained();
-    let stream = backend.create_stream(0, High).unwrap();
-    let (tx, rx) = channel();
+    let stream = backend.create_stream(0, Priority::High).unwrap();
+    let (tx, rx) = mpsc::channel();
     let registered = stream
         .notify_on_complete(
             Box::new(move || {
-                let _ = tx.send(current().id());
+                let _ = tx.send(std::thread::current().id());
             }),
         )
         .unwrap();

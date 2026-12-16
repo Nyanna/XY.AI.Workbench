@@ -9,7 +9,7 @@ fn huge_declared_length_does_not_overflow() {
     for declared in [u64::MAX, u64::MAX - 23, u64::MAX - 24, 1 << 63, 1 << 40] {
         let bytes = raw(b"ab", declared, 1, 2);
         match decode_meta(&bytes) {
-            Err(Truncated { needed, have }) => {
+            Err(MetaError::Truncated { needed, have }) => {
                 assert_eq!(have, bytes.len());
                 assert_eq!(needed, 24u64.saturating_add(declared));
             }

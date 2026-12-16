@@ -13,11 +13,11 @@ use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode:
 fn document_is_cut_but_not_padded() {
     let t = loadedEncoding(32);
     let long = mv(6, 5)
-        .encode(&t, "hello world hello world", Passage)
+        .encode(&t, "hello world hello world", EmbedMode::Passage)
         .unwrap();
     assert_eq!(long.ids, vec![CLS, 8, 2, 3, SEP]);
     assert_mask(&long);
-    let short = mv(6, 5).encode(&t, "hello", Passage).unwrap();
+    let short = mv(6, 5).encode(&t, "hello", EmbedMode::Passage).unwrap();
     assert_eq!(short.ids, vec![CLS, 8, 2, SEP]);
     assert_mask(&short);
 }

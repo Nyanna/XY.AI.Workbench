@@ -5,7 +5,6 @@ use crate::h::gpu_kernels::GpuKernels;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::rig_gpu::RigGpu;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::spin_limit::SPIN_LIMIT;
 use std::cmp::PartialOrd;
-use std::hint::spin_loop;
 use std::option::Option::Some;
 use std::time::Instant;
 
@@ -19,7 +18,7 @@ impl<const DIM: usize> RigGpu<DIM> {
                     return;
                 }
                 assert!(start.elapsed() < SPIN_LIMIT, "doorbell did not advance");
-                spin_loop();
+                std::hint::spin_loop();
             }
         }
 }

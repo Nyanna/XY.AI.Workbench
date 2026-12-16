@@ -12,14 +12,14 @@ impl<D, T, E, V> Planner<D, T, E, V> {
     /// Resource kind of the first operation of this task kind. Pure.
     pub(crate) fn first_resource_kind(&self, spec: &TaskSpec) -> Option<ResourceKind> {
         match spec {
-            Embedding { .. } => Some(Tokenizer),
-            Similarity(similarity) => {
+            TaskSpec::Embedding { .. } => Some(ResourceKind::Tokenizer),
+            TaskSpec::Similarity(similarity) => {
                 match similarity.scorer {
-                    Vector(_) => Some(Scorer),
-                    CrossEncoder(_) => Some(Tokenizer),
+                    ScorerChoice::Vector(_) => Some(ResourceKind::Scorer),
+                    ScorerChoice::CrossEncoder(_) => Some(ResourceKind::Tokenizer),
                 }
             }
-            Other { .. } => None,
+            TaskSpec::Other { .. } => None,
         }
     }
 }

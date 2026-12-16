@@ -31,6 +31,6 @@ impl Eviction {
             }
             keys
         };
-        self.run(tier, keys, Pressure)
+        self.run(tier, keys, EvictReason::Pressure)
     }
 }

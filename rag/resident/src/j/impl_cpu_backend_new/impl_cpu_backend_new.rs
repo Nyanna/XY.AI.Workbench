@@ -38,13 +38,13 @@ impl CpuBackend {
         let mut buffers = HashMap::new();
         let mut specs = Vec::new();
         for kind in ArenaKind::ALL {
-            if kind == Staging {
+            if kind == ArenaKind::Staging {
                 continue;
             }
             let arena = arenas
                 .ensure(kind, &unrestricted)
-                .map_err(|_| AllocationFailed)?;
-            let exhausted = OutOfMemory {
+                .map_err(|_| BackendErrorMemory::AllocationFailed)?;
+            let exhausted = BackendErrorMemory::OutOfMemory {
                 arena: kind,
                 requested: arena.capacity,
                 free: 0,
@@ -59,11 +59,11 @@ impl CpuBackend {
                         data: Mutex::new(raw),
                     },
                 );
-            specs.push((arena, CpuKind));
+            specs.push((arena, DeviceKind::Cpu));
         }
         let bookkeeping = Arc::new(Bookkeeping::new(Arc::clone(&arenas)));
         let allocators = AllocatorSet::new(Arc::clone(&bookkeeping), &specs)
-            .map_err(|_| AllocationFailed)?;
+            .map_err(|_| BackendErrorMemory::AllocationFailed)?;
         Ok(CpuBackend {
             inner: Arc::new(InnerCpu {
                 bookkeeping,

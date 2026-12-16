@@ -14,7 +14,7 @@ impl MappingStore {
         if guard.epoch() == base {
             Ok(guard.clone())
         } else {
-            Err(StaleMapping {
+            Err(MapError::StaleMapping {
                 base,
                 published: guard.epoch(),
             })

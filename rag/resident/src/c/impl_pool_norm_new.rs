@@ -13,11 +13,11 @@ impl PoolNorm {
         normalization: Normalization,
         dim: usize,
     ) -> Result<Self, PoolNormError> {
-        if pooling == Cls {
-            return Err(UnsupportedPooling(format!("{pooling:?}")));
+        if pooling == Pooling::Cls {
+            return Err(PoolNormError::UnsupportedPooling(format!("{pooling:?}")));
         }
         if dim == 0 {
-            return Err(ZeroDimension);
+            return Err(PoolNormError::ZeroDimension);
         }
         Ok(Self {
             pooling,

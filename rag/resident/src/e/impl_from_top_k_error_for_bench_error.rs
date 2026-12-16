@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<TopKError> for BenchError {
     fn from(e: TopKError) -> Self {
-        TopK(e)
+        BenchError::TopK(e)
     }
 }

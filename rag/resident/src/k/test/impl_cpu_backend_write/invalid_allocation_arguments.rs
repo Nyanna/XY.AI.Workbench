@@ -10,7 +10,7 @@ use std::result::Result::Err;
 #[test]
 fn invalid_allocation_arguments() {
     let b = backendCpu();
-    let w = Weights;
+    let w = ArenaKind::Weights;
     assert_eq!(b.allocate(w, 0, 1), Err(BackendErrorMemory::AllocationFailed));
     assert_eq!(b.allocate(w, 8, 0), Err(BackendErrorMemory::AllocationFailed));
     assert_eq!(b.allocate(w, 8, 3), Err(BackendErrorMemory::AllocationFailed));

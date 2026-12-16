@@ -11,7 +11,7 @@ use crate::a::name::Name;
 use crate::c::batch_size_capability::batch_sizeCapability;
 use crate::f::detect_capabilities::a::builtin_catalog::builtin_catalog;
 use crate::f::detect_capabilities::a::cpu_capabilities::cpu_capabilities::cpu_capabilities;
-#[cfg(target_arch = "x86_64")]
+#[cfg(any (target_arch = "x86" , target_arch = "x86_64"))]
 use crate::b::detect_cpu_features_capability::detect_cpu_featuresCapability;
 use crate::f::detect_capabilities::a::gpu_capabilities::gpu_capabilities;
 use crate::f::detect_capabilities::a::has_tensor_cores::has_tensor_cores;
@@ -37,10 +37,10 @@ pub(crate) fn detect_capabilities(
 ) -> Result<DetectedCapabilities, DetectError> {
     let kind = device.kind();
     let (mut caps, subengine) = match kind {
-        CpuKind => (cpu_capabilities(detect_cpu_featuresCapability(), logical_cores()), "cpu"),
-        GpuKind => (detect_gpu(gpu)?, "gpu"),
+        DeviceKind::Cpu => (cpu_capabilities(detect_cpu_featuresCapability(), logical_cores()), "cpu"),
+        DeviceKind::Gpu => (detect_gpu(gpu)?, "gpu"),
         #[allow(unreachable_patterns)]
-        other => return Err(UnsupportedDevice(format!("{other:?}"))),
+        other => return Err(DetectError::UnsupportedDevice(format!("{other:?}"))),
     };
 
     let max_seq_len = add_numeric_axes(&mut caps, cfg);
@@ -91,7 +91,7 @@ pub(crate) fn add_numeric_axes(caps: &mut CapabilitySet, cfg: &CapabilityConfig)
         }
         keep
     });
-    add_axis(caps, batch_sizeCapability(), batches);
+    add_axis(caps, crate::c::batch_size_capability::batch_sizeCapability(), batches);
 
     let tiles = tile_sizes.iter().copied().filter(|&t| {
         let keep = t > 0 && t <= max_seq_len;
@@ -100,15 +100,15 @@ pub(crate) fn add_numeric_axes(caps: &mut CapabilitySet, cfg: &CapabilityConfig)
         }
         keep
     });
-    add_axis(caps, tile_size(), tiles);
+    add_axis(caps, crate::c::tile_size::tile_size(), tiles);
     max_seq_len
 }
 
 pub(crate) fn detect_gpu(gpu: Option<&dyn GpuProbe>) -> Result<CapabilitySet, DetectError> {
-    let probe = gpu.ok_or(NoGpuSupport)?;
+    let probe = gpu.ok_or(DetectError::NoGpuSupport)?;
     let cc = probe
         .compute_capability()
-        .ok_or(NoDeviceContext)?;
+        .ok_or(DetectError::NoDeviceContext)?;
     let name = probe.device_name();
     info!(
         "tensor cores: {} cc={}.{} name={}",

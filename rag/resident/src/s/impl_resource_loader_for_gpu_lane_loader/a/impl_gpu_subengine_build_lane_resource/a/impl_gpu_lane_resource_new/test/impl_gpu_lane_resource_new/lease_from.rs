@@ -9,7 +9,7 @@ use std::time::Instant;
 
 pub(crate) fn lease_from(registry: &ResourceRegistry<ResLane>) -> LeaseResource<ResLane> {
     match registry.request_init("lanes", 1, Instant::now()) {
-        Ready(lease) => lease,
+        InitRequest::Ready(lease) => lease,
         _ => panic!("resource not ready"),
     }
 }

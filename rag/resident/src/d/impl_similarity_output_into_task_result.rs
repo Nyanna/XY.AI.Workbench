@@ -6,6 +6,6 @@ use std::iter::Iterator;
 
 impl SimilarityOutput {
     pub(crate) fn into_task_result(self) -> TaskResult {
-        Hits(self.per_query.into_iter().flatten().collect())
+        TaskResult::Hits(self.per_query.into_iter().flatten().collect())
     }
 }

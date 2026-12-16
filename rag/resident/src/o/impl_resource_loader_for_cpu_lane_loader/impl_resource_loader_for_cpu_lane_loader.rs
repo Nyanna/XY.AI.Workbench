@@ -36,12 +36,12 @@ impl ResourceLoader<CpuLaneResource<OpMeta, ResidentStep>> for CpuLaneLoader {
     fn load(&self) -> Result<CpuLaneResource<OpMeta, ResidentStep>, String> {
         self.runner.activate()?;
         let mut limit = self.limit.clone();
-        if let (Some(model), Tokens { pad_token_id, .. }) = (
+        if let (Some(model), BatchLimit::Tokens { pad_token_id, .. }) = (
             &self.pad_model,
             &mut limit,
         ) {
             let lane = Lane::new(
-                LaneConfig::preset(Query, CpuHandle),
+                LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
                 None,
             );
             let lease = CpuContext::new(&self.sub, &lane)
@@ -58,7 +58,7 @@ impl ResourceLoader<CpuLaneResource<OpMeta, ResidentStep>> for CpuLaneLoader {
             limit,
             notifier: self.notifier.clone(),
             kind: self.kind,
-            device: CpuHandle,
+            device: DeviceHandle::Cpu,
         };
         let resource = self
             .sub

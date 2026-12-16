@@ -10,16 +10,10 @@ use crate::a::variant::Variant;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::env_kernel_fn::envKernel;
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::variant_fn::variant;
 use std::clone::Clone;
-use std::env::temp_dir;
-use std::env::var;
-use std::fs::create_dir_all;
-use std::fs::remove_dir_all;
-use std::fs::write;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
-use std::process::Command;
 use std::result::Result::Ok;
 use std::string::String;
 use std::string::ToString;
@@ -27,28 +21,28 @@ use std::string::ToString;
 #[test]
 fn jit_sources_compile_with_nvcc_when_available() {
     let candidates = [
-        var("CUDA_HOME").map(|h| format!("{h}/bin/nvcc")).unwrap_or_default(),
+        std::env::var("CUDA_HOME").map(|h| format!("{h}/bin/nvcc")).unwrap_or_default(),
         "/usr/local/cuda-13.3/bin/nvcc".to_string(),
         "nvcc".to_string(),
     ];
-    let dir = temp_dir()
+    let dir = std::env::temp_dir()
         .join(format!("kernel_scoring_nvcc_{}", std::process::id()));
-    create_dir_all(&dir).unwrap();
+    std::fs::create_dir_all(&dir).unwrap();
     for (metric, dtype, dim) in [
-        (Dot, DTypeD::F32, 384u32),
-        (Dot, DTypeD::F16, 384),
-        (NegL2Sq, DTypeD::F32, 33),
-        (NegL2Sq, DTypeD::F16, 1),
+        (Metric::Dot, DTypeD::F32, 384u32),
+        (Metric::Dot, DTypeD::F16, 384),
+        (Metric::NegL2Sq, DTypeD::F32, 33),
+        (Metric::NegL2Sq, DTypeD::F16, 1),
     ] {
         let e = envKernel();
         e.register.request(metric.kernel_name(), dtype, variant(dim)).unwrap();
         let req = e.compiler.requests.lock().unwrap()[0].clone();
         let src = dir.join(format!("{}_{:?}_{dim}.cu", metric.kernel_name(), dtype));
         let out = dir.join("out.ptx");
-        write(&src, &req.source).unwrap();
+        std::fs::write(&src, &req.source).unwrap();
         let mut status = None;
         for nvcc in candidates.iter().filter(|c| !c.is_empty()) {
-            let run = Command::new(nvcc)
+            let run = std::process::Command::new(nvcc)
                 .arg("-ptx")
                 .arg(format!("-arch={}", req.arch))
                 .arg("-o")
@@ -62,6 +56,7 @@ fn jit_sources_compile_with_nvcc_when_available() {
         }
         match status {
             None => {
+                eprintln!("skipped: nvcc not found");
                 break;
             }
             Some(o) => {
@@ -72,5 +67,5 @@ fn jit_sources_compile_with_nvcc_when_available() {
             }
         }
     }
-    let _ = remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&dir);
 }

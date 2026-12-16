@@ -13,7 +13,7 @@ pub(crate) fn root_indices(meta: &ArrowReaderMetadata, names: &[&str]) -> Result
             fields
                 .iter()
                 .position(|field| field.name() == *name)
-                .ok_or_else(|| Data(format!("missing column {name}")))
+                .ok_or_else(|| DecodeError::Data(format!("missing column {name}")))
         })
         .collect()
 }

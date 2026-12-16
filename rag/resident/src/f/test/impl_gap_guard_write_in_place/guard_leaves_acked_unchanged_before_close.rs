@@ -8,19 +8,18 @@ use crate::a::level_level::LevelLevel;
 use crate::b::mutation_error::MutationError;
 use crate::b::ptr_cell::PtrCell;
 use std::mem::drop;
-use std::sync::atomic::Ordering::Release;
 use std::sync::atomic::Ordering;
 
 #[test]
 fn guard_leaves_acked_unchanged_before_close() {
     let acked = DoorbellCell::new_local();
     let completed = DoorbellCell::new_local();
-    completed.test_store(5, Release);
+    completed.test_store(5, Ordering::Release);
     let probe = acked.share();
     let mut db = Doorbell::new(completed, acked);
     let gap = db.poll().unwrap().unwrap();
-    let guard = GapGuard::enter(&gap, Batch);
-    let cell = PtrCell::new_local(OffsetTable, 8);
+    let guard = GapGuard::enter(&gap, KernelMode::Batch);
+    let cell = PtrCell::new_local(LevelLevel::OffsetTable, 8);
     guard.swap_ptr(&cell, 16).unwrap();
     assert_eq!(probe.test_load(Ordering::Acquire), 0);
     drop(guard);

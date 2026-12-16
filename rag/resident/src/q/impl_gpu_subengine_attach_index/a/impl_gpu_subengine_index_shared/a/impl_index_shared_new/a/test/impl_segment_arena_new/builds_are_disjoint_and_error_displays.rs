@@ -18,8 +18,8 @@ fn builds_are_disjoint_and_error_displays() {
     let b2 = IndexBuild::begin(&a, 512).unwrap();
     let (s1, s2) = (*b1.segment(), *b2.segment());
     assert!(s1.offset + s1.len <= s2.offset || s2.offset + s2.len <= s1.offset);
-    let e: IndexBuildError = ZeroLength.into();
+    let e: IndexBuildError = SegmentArenaError::ZeroLength.into();
     assert!(!e.to_string().is_empty());
-    let e: Box<dyn Error> = Box::new(Handle(Overflow));
+    let e: Box<dyn std::error::Error> = Box::new(IndexBuildError::Handle(RegionError::Overflow));
     assert!(e.source().is_some());
 }

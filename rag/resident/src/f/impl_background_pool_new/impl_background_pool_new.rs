@@ -18,7 +18,7 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Condvar;
 use std::sync::Mutex;
-use std::thread::Builder;
+use std::thread;
 use std::vec::Vec;
 
 impl BackgroundPool {
@@ -39,14 +39,14 @@ impl BackgroundPool {
         };
         for i in 0..threads {
             let s = Arc::clone(&pool.shared);
-            let spawned = Builder::new()
+            let spawned = thread::Builder::new()
                 .name(format!("{name}-{i}"))
                 .spawn(move || worker_loopBackground(s));
             match spawned {
                 Ok(h) => lock(&pool.workers).push(h),
                 Err(e) => {
                     pool.shutdown();
-                    return Err(Spawn(e));
+                    return Err(PoolError::Spawn(e));
                 }
             }
         }

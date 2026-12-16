@@ -4,7 +4,7 @@ use std::string::ToString;
 
 #[test]
 fn error_display_stringsEncoder() {
-    let e = Incompatible {
+    let e = EncoderError::Incompatible {
         what: "input",
         expected: "[2, 4, 32]".into(),
         actual: "[2, 4, 8]".into(),

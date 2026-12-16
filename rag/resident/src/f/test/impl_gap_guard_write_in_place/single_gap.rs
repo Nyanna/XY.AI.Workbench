@@ -3,12 +3,12 @@ use crate::a::doorbell_cell::DoorbellCell;
 use crate::c::doorbell_error::DoorbellError;
 use crate::c::gap::Gap;
 use crate::f::impl_gap_guard_write_in_place::tests::setup_doorbell::setupDoorbell;
-use std::sync::atomic::Ordering::Release;
+use std::sync::atomic::Ordering;
 
 #[test]
 fn single_gap() {
     let (mut db, c, _a) = setupDoorbell();
-    c.test_store(1, Release);
+    c.test_store(1, Ordering::Release);
     let gap = db.poll().unwrap().unwrap();
     assert_eq!((gap.first(), gap.last(), gap.len()), (1, 1, 1));
     gap.close();

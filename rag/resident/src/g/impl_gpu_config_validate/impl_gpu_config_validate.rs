@@ -13,7 +13,7 @@ use std::string::ToString;
 impl GpuConfig {
     /// Checks in order; the first violation is returned.
     pub(crate) fn validate(&self) -> Result<(), GpuError> {
-        let invalid = |text: String| Err(InvalidConfig(text));
+        let invalid = |text: String| Err(GpuError::InvalidConfig(text));
         if !matches!(self.default_dtype, DTypeD::F16 | DTypeD::F32) {
             return invalid(
                 format!("default dtype {:?} is neither F16 nor F32", self.default_dtype),

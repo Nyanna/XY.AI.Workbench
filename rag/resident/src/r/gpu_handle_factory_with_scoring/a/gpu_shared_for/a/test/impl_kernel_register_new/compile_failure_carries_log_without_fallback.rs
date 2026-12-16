@@ -25,9 +25,9 @@ use std::sync::atomic::Ordering;
 #[test]
 fn compile_failure_carries_log_without_fallback() {
     let f = fixture_withKernel(
-        GpuHandle(0),
+        DeviceHandle::Gpu(0),
         Some(ComputeCapability::new(7, 5)),
-        Box::new(|_| Err(Failed {
+        Box::new(|_| Err(CompilerError::Failed {
             log: "syntax".into(),
         })),
         Box::new(|_, _| Ok(())),

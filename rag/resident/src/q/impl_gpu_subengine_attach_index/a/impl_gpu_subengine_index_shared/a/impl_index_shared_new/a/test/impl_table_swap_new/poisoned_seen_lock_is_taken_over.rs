@@ -11,14 +11,14 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use std::clone::Clone;
 use std::default::Default;
 use std::sync::Arc;
-use std::thread::spawn;
+use std::thread;
 
 #[test]
 fn poisoned_seen_lock_is_taken_over() {
     let s = setupLaunch();
     let launcher = Arc::new(s.launcher);
     let poisoner = Arc::clone(&launcher);
-    let _ = spawn(move || {
+    let _ = thread::spawn(move || {
             let _guard = poisoner.seen.lock().unwrap();
             panic!("poison");
         })
@@ -26,7 +26,7 @@ fn poisoned_seen_lock_is_taken_over() {
     assert!(launcher.seen.is_poisoned());
     let lane = RecordingLane::default();
     let key = key_of("op");
-    let report = launcher.launch(Direct, &key, &lane, &vec![]).unwrap();
+    let report = launcher.launch(LaunchMode::Direct, &key, &lane, &vec![]).unwrap();
     assert!(! report.productive);
     assert!(launcher.is_warm(& key));
 }

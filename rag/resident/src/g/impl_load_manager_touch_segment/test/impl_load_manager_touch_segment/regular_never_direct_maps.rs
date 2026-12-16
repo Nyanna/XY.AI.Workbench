@@ -12,6 +12,6 @@ use std::iter::Iterator;
 #[test]
 fn regular_never_direct_maps() {
     let p = LoadPolicy::default();
-    let plans = plan_loads(&setLoadStrategy(&[1]), Regular, &geo(), &p);
+    let plans = plan_loads(&setLoadStrategy(&[1]), Access::Regular, &geo(), &p);
     assert!(plans.iter().all(| p | ! matches!(p, LoadPlan::DirectMap { .. })));
 }

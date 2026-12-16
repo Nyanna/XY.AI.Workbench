@@ -20,10 +20,10 @@ use std::option::Option::None;
 impl ResidentTask {
     pub(crate) fn spec(&self) -> TaskSpec {
         match self {
-            Embed { texts, mode, model, target } => {
-                Embedding {
+            ResidentTask::Embed { texts, mode, model, target } => {
+                TaskSpec::Embedding {
                     task: EmbeddingTask {
-                        input: Many(texts.clone()),
+                        input: EmbeddingInput::Many(texts.clone()),
                         model: model.clone(),
                         mode: *mode,
                         target: None,
@@ -32,18 +32,18 @@ impl ResidentTask {
                     target_index: target.as_ref().map(|t| t.index.clone()),
                 }
             }
-            Search { index, model, top_k, scoring, precision, .. } => {
-                Similarity(SimilaritySpec {
+            ResidentTask::Search { index, model, top_k, scoring, precision, .. } => {
+                TaskSpec::Similarity(SimilaritySpec {
                     params: SimilarityParams {
                         index: index.clone(),
                         top_k: *top_k,
-                        scope: All,
+                        scope: Scope::All,
                         scoring: *scoring,
                         precision: *precision,
                         extensions: Extensions::default(),
                     },
                     model: model.clone(),
-                    scorer: Vector(*scoring),
+                    scorer: ScorerChoice::Vector(*scoring),
                 })
             }
         }

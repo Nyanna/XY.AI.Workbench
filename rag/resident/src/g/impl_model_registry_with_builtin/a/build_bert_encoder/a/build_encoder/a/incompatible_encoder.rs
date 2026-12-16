@@ -3,7 +3,7 @@ use std::convert::Into;
 use std::string::String;
 
 pub(crate) fn incompatibleEncoder(reason: impl Into<String>) -> EncoderBuildError {
-    Incompatible {
+    EncoderBuildError::Incompatible {
         reason: reason.into(),
     }
 }

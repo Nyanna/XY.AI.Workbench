@@ -20,7 +20,7 @@ fn only_the_last_of_three_nodes_completes_the_task() {
     let make = |ends: bool| {
         OperationNode::new(
             TaskId(7),
-            TestOpOperation::new(Encoder),
+            TestOpOperation::new(ResourceKind::Encoder),
             0,
             false,
             task.clone(),

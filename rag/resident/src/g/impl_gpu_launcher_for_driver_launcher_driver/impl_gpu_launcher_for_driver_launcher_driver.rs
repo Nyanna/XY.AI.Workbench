@@ -8,8 +8,9 @@ use crate::a::launch_config::LaunchConfig;
 use crate::b::stream_backend::StreamBackend;
 use crate::a::stream_owner_cuda::StreamOwnerCuda;
 use cudarc::driver::CudaContext;
-use cudarc::driver::result::launch_kernel;
-use cudarc::driver::sys::CUstream;
+use cudarc::driver::result as drv;
+use cudarc::driver::result;
+use cudarc::driver::sys;
 use libc::c_void;
 use std::clone::Clone;
 use std::option::Option::Some;
@@ -46,7 +47,7 @@ impl GpuLauncher for DriverLauncherDriver {
         let mut block = params.to_vec();
         let mut args = [block.as_mut_ptr().cast::<c_void>()];
         unsafe {
-            launch_kernel(
+            drv::launch_kernel(
                 function.raw(),
                 (cfg.grid, 1, 1),
                 (cfg.block, 1, 1),
@@ -62,7 +63,7 @@ impl GpuLauncher for DriverLauncherDriver {
 /// Context and raw handle of a stream created by this backend; `None` for any other stream.
 fn stream_of(
     stream: &dyn StreamBackend,
-) -> Option<(Arc<CudaContext>, CUstream)> {
+) -> Option<(Arc<CudaContext>, sys::CUstream)> {
     let cuda = stream.as_any()?.downcast_ref::<CudaStreamCuda>()?;
     Some((Arc::clone(&cuda.owner.ctx), cuda.owner.raw))
 }

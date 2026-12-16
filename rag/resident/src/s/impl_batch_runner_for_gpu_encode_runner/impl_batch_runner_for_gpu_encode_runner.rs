@@ -1,4 +1,3 @@
-use crate::f::step_output::StepOutput::Device;
 use crate::a::batch::Batch;
 use crate::f::batch_runner::BatchRunner;
 use crate::g::chain_input::ChainInput;
@@ -53,8 +52,9 @@ use crate::s::impl_batch_runner_for_gpu_encode_runner::a::order_after_candle::or
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::ordered_rows::ordered_rows;
 use crate::a::panic_reason::panic_reason;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::pool_on_device::pool_on_device;
-use candle_core::Device::Cuda;
-use cudarc::driver::result::memcpy_dtod_async;
+use candle_core::Device;
+use cudarc::driver::result as drv;
+use cudarc::driver::result;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::convert::AsRef;
@@ -62,8 +62,6 @@ use std::convert::Into;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::mem::drop;
-use std::mem::size_of;
-use std::mem::take;
 use std::ops::Fn;
 use std::option::Option::None;
 use std::option::Option::Some;
@@ -91,7 +89,7 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
         };
         let device = self.closer.device;
         let workspace = self.workspace.as_deref();
-        let fail = |reason: String| op_error(device, Embedding, reason);
+        let fail = |reason: String| op_error(device, OperationKind::Embedding, reason);
         let release = |staged: &StagedOutputs| {
             if let Some(workspace) = workspace {
                 for handle in staged.regions.iter().flatten() {
@@ -149,7 +147,7 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
                             match &rows {
                                 Ok(rows) => {
                                     embedding_outcome(step, *span, rows, dim, device, &missing)
-                                        .map(Ram)
+                                        .map(StepOutput::Ram)
                                 }
                                 Err(reason) => Err(fail(reason.clone())),
                             }
@@ -179,17 +177,17 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
 
     fn run(&self, lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
         let Some(seed) = batch.tasks.first() else {
-            return Finished;
+            return Launch::Finished;
         };
-        if seed.step.node.operation.kind() != Embedding {
-            let steps = take(&mut batch.tasks);
+        if seed.step.node.operation.kind() != OperationKind::Embedding {
+            let steps = std::mem::take(&mut batch.tasks);
             let workspace = self.workspace.as_deref();
             self.closer
                 .run_each_output(
                     steps,
                     |step| device_rows_step(step, self.dimension, workspace),
                 );
-            return Finished;
+            return Launch::Finished;
         }
         let key = seed.step.node.task_id;
         let view: &ExecBatch<ResidentStep> = batch;
@@ -198,18 +196,18 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
         match launched {
             Ok(pending) => {
                 lock(&self.pending).insert(key, pending);
-                Pending
+                Launch::Pending
             }
             Err(reason) => {
                 let error = op_error(
                     self.closer.device,
-                    Embedding,
+                    OperationKind::Embedding,
                     reason,
                 );
-                for mut step in take(&mut batch.tasks) {
+                for mut step in std::mem::take(&mut batch.tasks) {
                     self.closer.close(&mut step, Err(error.clone()));
                 }
-                Finished
+                Launch::Finished
             }
         }
     }
@@ -232,14 +230,14 @@ fn copy_rows_to_device(
     if rows == 0 {
         return Ok(());
     }
-    let Cuda(cuda) = tensor.tensor.device() else {
+    let Device::Cuda(cuda) = tensor.tensor.device() else {
         return Err("the rows are not on a CUDA device".to_string());
     };
-    let width = dim * size_of::<f32>();
+    let width = dim * std::mem::size_of::<f32>();
     let src = lib_tensor_device_addr(tensor)? + (first * width) as u64;
     let stream = cuda.cuda_stream();
     stream.context().bind_to_thread().map_err(|e| e.to_string())?;
-    unsafe { memcpy_dtod_async(dst, src, rows * width, stream.cu_stream()) }
+    unsafe { drv::memcpy_dtod_async(dst, src, rows * width, stream.cu_stream()) }
         .map_err(|e| e.to_string())
 }
 
@@ -256,12 +254,12 @@ fn device_embedding_outcome(
     let outcome = embedding_contract(step, dim, device).and_then(|()| {
         workspace
             .device_result(handle, span.rows, dim)
-            .map_err(|e| op_error(device, Embedding, e))
+            .map_err(|e| op_error(device, OperationKind::Embedding, e))
     });
     if outcome.is_err() {
         workspace.release(handle);
     }
-    outcome.map(Device)
+    outcome.map(StepOutput::Device)
 }
 
 /// Leases the encoder of the batch without blocking, enqueues forward pass and pooling of every
@@ -283,16 +281,16 @@ fn launch_encode(
         .request_model(model, seed.step.node.task_id.0, Instant::now())
         .map_err(|e| format!("encoder {model}: {e:?}"))?;
     let lease = match request {
-        Ready(lease) => lease,
-        Started(ticket) => {
+        InitRequest::Ready(lease) => lease,
+        InitRequest::Started(ticket) => {
             drop(ticket);
             return Err(format!("encoder {model} is not loaded"));
         }
-        Loading => return Err(format!("encoder {model} is still loading")),
-        Backoff { .. } => {
+        InitRequest::Loading => return Err(format!("encoder {model} is still loading")),
+        InitRequest::Backoff { .. } => {
             return Err(format!("encoder {model} failed to load"));
         }
-        Unavailable => return Err(format!("encoder {model} is unavailable")),
+        InitRequest::Unavailable => return Err(format!("encoder {model} is unavailable")),
     };
     let encoder = &lease.handle.encoder;
     if encoder.projection.is_some() {

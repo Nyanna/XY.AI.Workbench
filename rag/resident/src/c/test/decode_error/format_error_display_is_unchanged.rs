@@ -6,7 +6,7 @@ use std::string::ToString;
 
 #[test]
 fn format_error_display_is_unchanged() {
-    let e = ColumnSchemaMismatch {
+    let e = FormatError::ColumnSchemaMismatch {
         expected: "a".into(),
         found: "b".into(),
     };

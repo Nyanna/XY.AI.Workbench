@@ -15,6 +15,6 @@ impl StepCloser {
         step: &mut ResidentStep,
         outcome: Result<RamData, ResidentTaskError>,
     ) {
-        self.close_output(step, outcome.map(Ram));
+        self.close_output(step, outcome.map(StepOutput::Ram));
     }
 }

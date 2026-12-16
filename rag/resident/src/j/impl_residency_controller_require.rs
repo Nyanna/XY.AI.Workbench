@@ -8,6 +8,6 @@ use std::sync::Arc;
 
 impl ResidencyController {
     pub(crate) fn require(&self, id: &IndexId) -> Result<Arc<IndexEntry>, ResidencyErrorResidency> {
-        self.find(id).ok_or_else(|| UnknownIndex(id.clone()))
+        self.find(id).ok_or_else(|| ResidencyErrorResidency::UnknownIndex(id.clone()))
     }
 }

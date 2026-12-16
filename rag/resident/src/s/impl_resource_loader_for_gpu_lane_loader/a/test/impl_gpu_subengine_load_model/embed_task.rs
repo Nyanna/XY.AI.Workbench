@@ -8,9 +8,9 @@ use std::option::Option;
 use std::string::ToString;
 
 pub(crate) fn embed_task(texts: &[&str], target: Option<IndexWriteRequest>) -> ResidentTask {
-    Embed {
+    ResidentTask::Embed {
         texts: texts.iter().map(|t| t.to_string()).collect(),
-        mode: Passage,
+        mode: EmbeddingMode::Passage,
         model: e5_model(),
         target,
     }

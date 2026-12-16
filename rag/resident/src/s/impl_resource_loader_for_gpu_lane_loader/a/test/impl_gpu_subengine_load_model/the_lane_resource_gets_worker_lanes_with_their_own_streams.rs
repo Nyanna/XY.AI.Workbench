@@ -24,10 +24,10 @@ fn the_lane_resource_gets_worker_lanes_with_their_own_streams() {
     let backend = MockBackendFixture::single();
     let mut cfg = configFixture();
     cfg.worker_lanes = 3;
-    let sub = subengine_with(&backend, cfg);
+    let sub = crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::subengine_with::subengine_with(&backend, cfg);
     let resource = sub
         .build_lane_resource(
-            lane_cfg(GpuHandle(0), true, Tasks(4)),
+            lane_cfg(DeviceHandle::Gpu(0), true, BatchLimit::Tasks(4)),
             Arc::new(NoopRunner),
         )
         .unwrap();

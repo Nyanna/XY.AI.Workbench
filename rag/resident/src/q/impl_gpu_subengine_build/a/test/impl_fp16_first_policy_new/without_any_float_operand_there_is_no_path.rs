@@ -15,6 +15,6 @@ use crate::c::scoring_fn::scoring;
 #[test]
 fn without_any_float_operand_there_is_no_path() {
     assert!(policy().select(&scorerScorer(), &CapabilitySet::new(), gpuPolicy()).is_none());
-    let int8 = capsPolicy(&[(scoring(), int8_dp4a())]);
+    let int8 = capsPolicy(&[(crate::c::scoring_fn::scoring(), crate::c::int8_dp4a::int8_dp4a())]);
     assert!(policy().select(&scorerScorer(), &int8, gpuPolicy()).is_none());
 }

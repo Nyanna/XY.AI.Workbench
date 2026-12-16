@@ -9,23 +9,22 @@ use crate::a::taken_via::TakenVia;
 use crate::a::lock::lock;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
-use std::mem::take;
 use std::ops::DerefMut;
-use std::sync::atomic::Ordering::Release;
+use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 impl GpuCompletion {
     pub(crate) fn drain(&self) -> Vec<FinishedLane> {
-        let entries = take(&mut *lock(&self.entries));
+        let entries = std::mem::take(&mut *lock(&self.entries));
         entries.into_iter().map(|entry| {
             let result = entry.event.wait();
-            entry.slot.state.store(2, Release);
+            entry.slot.state.store(2, Ordering::Release);
             FinishedLane {
                 lane: entry.lane,
                 event: entry.event,
                 tag: entry.tag,
                 result,
-                via: EventQuery,
+                via: TakenVia::EventQuery,
             }
         }).collect()
     }

@@ -164,12 +164,6 @@ pub(crate) mod fixture_gpu_fn;
 pub(crate) mod fixture_on;
 #[path = "impl_kernel_register_new/fused_reference.rs"]
 pub(crate) mod fused_reference;
-#[path = "impl_kernel_register_new/impl_debug_for_driver_event.rs"]
-pub(crate) mod impl_debug_for_driver_event;
-#[path = "impl_kernel_register_new/impl_debug_for_driver_function_gpu.rs"]
-pub(crate) mod impl_debug_for_driver_function_gpu;
-#[path = "impl_kernel_register_new/impl_debug_for_stream_handle.rs"]
-pub(crate) mod impl_debug_for_stream_handle;
 #[path = "impl_kernel_register_new/impl_dev_buf_addr.rs"]
 pub(crate) mod impl_dev_buf_addr;
 #[path = "impl_kernel_register_new/impl_dev_buf_fill.rs"]
@@ -250,6 +244,12 @@ pub(crate) mod impl_sync_for_mapped_cell;
 pub(crate) mod impl_sync_for_module_owner_gpu;
 #[path = "impl_kernel_register_new/impl_sync_for_stream_handle.rs"]
 pub(crate) mod impl_sync_for_stream_handle;
+#[path = "impl_kernel_register_new/impl_std_fmt_debug_for_driver_event.rs"]
+pub(crate) mod impl_std_fmt_debug_for_driver_event;
+#[path = "impl_kernel_register_new/impl_std_fmt_debug_for_driver_function_gpu.rs"]
+pub(crate) mod impl_std_fmt_debug_for_driver_function_gpu;
+#[path = "impl_kernel_register_new/impl_std_fmt_debug_for_stream_handle.rs"]
+pub(crate) mod impl_std_fmt_debug_for_stream_handle;
 #[path = "impl_kernel_register_new/invalid_gpu.rs"]
 pub(crate) mod invalid_gpu;
 #[path = "impl_kernel_register_new/invalid_params_are_rejected_before_any_fetch.rs"]

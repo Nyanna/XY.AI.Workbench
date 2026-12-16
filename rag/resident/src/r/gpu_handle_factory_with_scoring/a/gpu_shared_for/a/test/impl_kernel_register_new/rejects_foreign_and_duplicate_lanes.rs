@@ -9,10 +9,10 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel
 
 #[test]
 fn rejects_foreign_and_duplicate_lanes() {
-    let mut cfg = configSubengine("x", CpuHandle);
-    cfg.lanes.push(LaneConfig::preset(Update, GpuHandle(0)));
+    let mut cfg = configSubengine("x", DeviceHandle::Cpu);
+    cfg.lanes.push(LaneConfig::preset(LaneKind::Update, DeviceHandle::Gpu(0)));
     assert!(invalid_text(config_error(cfg)).contains("configured for device"));
-    let mut cfg = configSubengine("x", CpuHandle);
-    cfg.lanes.push(LaneConfig::preset(Query, CpuHandle));
+    let mut cfg = configSubengine("x", DeviceHandle::Cpu);
+    cfg.lanes.push(LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu));
     assert!(invalid_text(config_error(cfg)).contains("twice"));
 }

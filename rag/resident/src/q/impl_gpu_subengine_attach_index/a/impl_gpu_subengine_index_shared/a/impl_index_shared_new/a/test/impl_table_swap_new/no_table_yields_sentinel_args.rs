@@ -17,7 +17,7 @@ fn no_table_yields_sentinel_args() {
     let lane = RecordingLane::default();
     let report = s
         .launcher
-        .launch(Direct, &key_of("op"), &lane, &vec![])
+        .launch(LaunchMode::Direct, &key_of("op"), &lane, &vec![])
         .unwrap();
     assert_eq!(report.args, LaunchArgs { root : ROOT_SENTINEL, epoch : 0 });
     assert_eq!(s.launcher.current_args().unwrap(), report.args);

@@ -8,7 +8,7 @@ impl FitState {
     pub(crate) fn absorb(&mut self, limit: &BatchLimit, lens: &[usize]) {
         self.tasks += 1;
         self.rows += lens.len();
-        if let Tokens { max_seq_len, .. } = limit {
+        if let BatchLimit::Tokens { max_seq_len, .. } = limit {
             self.padded = lens
                 .iter()
                 .map(|&l| padded_len(l, *max_seq_len))

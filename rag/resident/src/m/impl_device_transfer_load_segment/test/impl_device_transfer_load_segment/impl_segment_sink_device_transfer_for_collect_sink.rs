@@ -6,11 +6,11 @@ use std::convert::Into;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 impl SegmentSinkDeviceTransfer for CollectSink {
     fn accept(&self, segment: LoadedSegmentDeviceTransfer) -> Result<(), SinkError> {
-        if self.fail.load(SeqCst) {
+        if self.fail.load(Ordering::SeqCst) {
             return Err(SinkError("refused".into()));
         }
         self.segments.lock().unwrap().push(segment);

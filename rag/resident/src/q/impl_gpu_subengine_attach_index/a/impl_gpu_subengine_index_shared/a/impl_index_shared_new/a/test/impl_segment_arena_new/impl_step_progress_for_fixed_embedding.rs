@@ -13,7 +13,7 @@ impl StepProgress for FixedEmbedding {
         let mut at = self.1.lock().unwrap();
         let v = self.0.get(*at).cloned().unwrap_or(Ok(0));
         *at += 1;
-        v.map(|len| Complete {
+        v.map(|len| WriteResult::Complete {
             region: range,
             len,
         })

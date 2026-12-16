@@ -6,7 +6,7 @@ use std::result::Result::Err;
 
 #[test]
 fn rounded_len_rejects_invalid_requests() {
-    let bad = Err(AllocationFailed);
+    let bad = Err(BackendErrorMemory::AllocationFailed);
     assert_eq!(rounded_len(0, 1), bad);
     assert_eq!(rounded_len(8, 0), bad);
     assert_eq!(rounded_len(8, 3), bad);

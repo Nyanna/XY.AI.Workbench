@@ -38,7 +38,7 @@ impl Index for MockIndexIndex {
     }
 
     fn delete(&self, _id: EntryId) -> Result<Option<Stamp>, IndexError> {
-        Err(Backend("read only".to_string()))
+        Err(IndexError::Backend("read only".to_string()))
     }
 
     fn dtype(&self) -> DTypeD {
@@ -78,6 +78,6 @@ impl Index for MockIndexIndex {
         _id: EntryId,
         _payload: PayloadRef<'_>,
     ) -> Result<Stamp, IndexError> {
-        Err(Backend("read only".to_string()))
+        Err(IndexError::Backend("read only".to_string()))
     }
 }

@@ -14,7 +14,7 @@ use std::default::Default;
 
 #[test]
 fn plan_without_resident_state_matches_plan_loads() {
-    let (_, m) = manager_with(Ok);
+    let (_, m) = manager_with(Mode::Ok);
     let s = setLoadStrategy(&[0, 1, 15, 33]);
     assert_eq!(
         m.plan(& s, Access::Regular), plan_loads(& s, Access::Regular, & geo(), &

@@ -62,7 +62,7 @@ impl ValueBuilder<
                 step.meta.materialize,
                 task.clone(),
             );
-            input = Upstream(node.output_handle());
+            input = ChainInput::Upstream(node.output_handle());
             nodes.push(node);
         }
         let mut nodes = nodes.into_iter();

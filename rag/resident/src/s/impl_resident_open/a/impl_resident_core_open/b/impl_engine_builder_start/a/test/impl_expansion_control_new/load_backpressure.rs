@@ -5,7 +5,7 @@ use crate::a::resource_kind::ResourceKind;
 pub(crate) fn loadBackpressure(kind: ResourceKind, capacity: usize) -> LoadReport {
     LoadReport {
         kind,
-        device: CpuHandle,
+        device: DeviceHandle::Cpu,
         capacity,
         throughput: 0.0,
     }

@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<EmbeddingTask> for Data {
     fn from(t: EmbeddingTask) -> Self {
-        Embed(t)
+        Data::Embed(t)
     }
 }

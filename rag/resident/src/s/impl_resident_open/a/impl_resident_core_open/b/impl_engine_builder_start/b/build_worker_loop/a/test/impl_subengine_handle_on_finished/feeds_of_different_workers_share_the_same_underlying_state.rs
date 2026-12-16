@@ -10,7 +10,7 @@ use std::time::Instant;
 
 #[test]
 fn feeds_of_different_workers_share_the_same_underlying_state() {
-    let fx = fixtureSubengine(CpuKind, 1);
+    let fx = fixtureSubengine(DeviceKind::Cpu, 1);
     let mut a = fx.handle.feeds_for_worker();
     let mut b = fx.handle.feeds_for_worker();
     let now = Instant::now();

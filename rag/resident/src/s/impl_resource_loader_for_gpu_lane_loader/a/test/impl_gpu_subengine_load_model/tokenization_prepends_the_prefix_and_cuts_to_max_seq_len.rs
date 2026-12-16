@@ -52,19 +52,19 @@ use std::vec::Vec;
 fn tokenization_prepends_the_prefix_and_cuts_to_max_seq_len() {
     let long = "Rust is a systems programming language focused on safety and speed.";
     let data = embed_task(&["Hallo", long], None);
-    let texts = Data(
-        Ram(TextList(vec!["Hallo".into(), long.into(),])),
+    let texts = ChainInput::Data(
+        StepOutput::Ram(RamData::TextList(vec!["Hallo".into(), long.into(),])),
     );
     let (full, full_task) = single_step(
         &data,
         TaskId(1),
-        Tokenization,
+        OperationKind::Tokenization,
         texts.clone(),
     );
     let (mut short, short_task) = single_step(
         &data,
         TaskId(2),
-        Tokenization,
+        OperationKind::Tokenization,
         texts,
     );
     assert_eq!(full.step.node.operation.config.prefix.as_deref(), Some("passage: "));
@@ -89,7 +89,7 @@ fn tokenization_prepends_the_prefix_and_cuts_to_max_seq_len() {
         task_output(& full_task), Ok(RamData::TokenSequences(vec![hallo.clone(), sentence
         .clone()]))
     );
-    let Ok(TokenSequences(cut)) = task_output(&short_task) else {
+    let Ok(RamData::TokenSequences(cut)) = task_output(&short_task) else {
         panic!("tokenization must succeed");
     };
     for (cut, full) in cut.iter().zip([&hallo, &sentence]) {

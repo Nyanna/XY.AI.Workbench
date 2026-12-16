@@ -5,5 +5,5 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::rig_subengine_fn::rigSubengine;
 
 pub(crate) fn cpu_rig() -> RigSubengine {
-    rigSubengine(configSubengine("cpu0", CpuHandle))
+    rigSubengine(configSubengine("cpu0", DeviceHandle::Cpu))
 }

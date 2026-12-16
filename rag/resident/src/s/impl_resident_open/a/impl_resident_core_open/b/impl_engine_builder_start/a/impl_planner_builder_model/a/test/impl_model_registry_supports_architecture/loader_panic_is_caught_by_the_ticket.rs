@@ -30,12 +30,12 @@ fn loader_panic_is_caught_by_the_ticket() {
     registry.register_architecture("custom", Arc::new(boom));
     let fx = fixtureModel();
     let resource = Arc::new(registry)
-        .encoder_resource(Arc::new(custom_descriptor(&fx)), CpuKind);
+        .encoder_resource(Arc::new(custom_descriptor(&fx)), DeviceClass::Cpu);
     let lifecycle = lifecycleModel();
-    lifecycle.register(resource.key.clone(), Ram, resource.loader).unwrap();
+    lifecycle.register(resource.key.clone(), MemoryClass::Ram, resource.loader).unwrap();
     let now = Instant::now();
     match lifecycle.request_init(&resource.key, 1, now) {
-        Started(ticket) => assert!(ticket.run(now).is_err()),
+        InitRequest::Started(ticket) => assert!(ticket.run(now).is_err()),
         _ => panic!("expected a load ticket"),
     }
     assert_eq!(lifecycle.state(& resource.key), Some(ResourceState::Backoff));

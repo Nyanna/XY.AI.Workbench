@@ -13,7 +13,7 @@ use std::time::Duration;
 fn empty_range_runs_nothing() {
     let g = PreemptionGate::new();
     let r = Workspace::new(5, 5);
-    let out = run_chunks::<(), _>(&mut fixedWork(4), r, Duration::ZERO, Query, &g, |_| {
+    let out = run_chunks::<(), _>(&mut fixedWork(4), r, Duration::ZERO, TaskClass::Query, &g, |_| {
         panic!("no chunk expected")
     })
     .unwrap();

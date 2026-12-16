@@ -30,14 +30,14 @@ impl GpuManager {
         let inner = &*self.inner;
         let index = inner.index()?;
         if index.dtype() != inner.cfg.dtype {
-            return Err(DTypeMismatch {
+            return Err(GpuManagerError::DTypeMismatch {
                 index: index.dtype(),
                 configured: inner.cfg.dtype,
             });
         }
         let max = inner.cfg.class.max_tokens();
         if max != 1 {
-            return Err(InvalidConfig(format!(
+            return Err(GpuManagerError::InvalidConfig(format!(
                 "kernel writes need single-row slots, the slot class holds {max} rows"
             )));
         }
@@ -50,12 +50,12 @@ impl GpuManager {
                 reserved = inner.create_segment().and_then(|()| inner.reserve(entry, 1, false));
             }
             let failure = match reserved {
-                Ok(Got(placement)) => {
+                Ok(Reserve::Got(placement)) => {
                     slots.push(KernelSlot { entry: id, placement: *placement });
                     continue;
                 }
-                Ok(Present | NoRoom) => {
-                    SlotWrite(NoFreeSlot)
+                Ok(Reserve::Present | Reserve::NoRoom) => {
+                    GpuManagerError::SlotWrite(WriteError::NoFreeSlot)
                 }
                 Err(e) => e,
             };

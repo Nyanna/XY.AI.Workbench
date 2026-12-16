@@ -13,7 +13,7 @@ use std::option::Option::Some;
 
 #[test]
 fn unbatchable_seed_runs_alone() {
-    let fx = cpu_fx(Tasks(8));
+    let fx = cpu_fx(BatchLimit::Tasks(8));
     entryLane(&fx.own, 1, None, &[]);
     let t2 = entryLane(&fx.own, 2, Some("a"), &[]);
     entryLane(&fx.own, 3, Some("a"), &[]);

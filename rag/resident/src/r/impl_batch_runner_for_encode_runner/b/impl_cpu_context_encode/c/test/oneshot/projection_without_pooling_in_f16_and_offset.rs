@@ -41,8 +41,8 @@ fn projection_without_pooling_in_f16_and_offset() {
     let enc = Encoder::new(
         model.clone(),
         Some(proj.clone()),
-        PerToken,
-        None,
+        Pooling::PerToken,
+        Normalization::None,
         DTypeD::F16,
         )
         .unwrap();
@@ -68,7 +68,7 @@ fn projection_without_pooling_in_f16_and_offset() {
         .flatten()
         .collect();
     let mask8: Vec<u8> = mask.iter().map(|&m| m as u8).collect();
-    let pooled = PoolNorm::new(PerToken, None, OUT)
+    let pooled = PoolNorm::new(Pooling::PerToken, Normalization::None, OUT)
         .unwrap()
         .apply(&projected, &mask8, rows, seq)
         .unwrap();

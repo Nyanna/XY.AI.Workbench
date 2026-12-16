@@ -15,7 +15,6 @@ use crate::g::resource_calibration::ResourceCalibration;
 use crate::d::kernel_name::kernel_name;
 use crate::d::model_revision::model_revision;
 use std::borrow::ToOwned;
-use std::fs::read_to_string;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::path::PathBuf;
@@ -37,7 +36,7 @@ impl CpuScoringCalibration {
             env!("CARGO_PKG_VERSION"),
             None,
         );
-        let cpu = read_to_string("/proc/cpuinfo")
+        let cpu = std::fs::read_to_string("/proc/cpuinfo")
             .ok()
             .and_then(|text| {
                 text.lines()

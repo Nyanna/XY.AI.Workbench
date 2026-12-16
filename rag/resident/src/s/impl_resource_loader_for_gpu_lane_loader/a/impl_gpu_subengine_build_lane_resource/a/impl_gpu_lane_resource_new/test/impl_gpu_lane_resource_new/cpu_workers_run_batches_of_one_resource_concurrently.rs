@@ -21,7 +21,7 @@ use std::sync::Condvar;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
-use std::thread::spawn;
+use std::thread;
 use std::time::Duration;
 use std::vec::Vec;
 
@@ -47,7 +47,7 @@ fn cpu_workers_run_batches_of_one_resource_concurrently() {
             let claim = fx.own.take().unwrap();
             let lease = fx.lease();
             let res = Arc::clone(&fx.res);
-            spawn(move || res.execute(claim, lease))
+            thread::spawn(move || res.execute(claim, lease))
         })
         .collect();
     for worker in workers {

@@ -31,7 +31,7 @@ where
         self.slots.iter().filter(|slot| slot.requirements.kind() == kind).any(|slot| {
             self.registry.find(&slot.key).is_some_and(|resource| {
                 let inner = resource.inner.lock();
-                inner.enabled && inner.state == Ready
+                inner.enabled && inner.state == ResourceState::Ready
                     && inner.handle.as_ref().is_some_and(|handle| handle.has_capacity())
             })
         })

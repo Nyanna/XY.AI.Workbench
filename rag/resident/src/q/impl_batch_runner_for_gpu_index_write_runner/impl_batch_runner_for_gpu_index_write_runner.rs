@@ -1,4 +1,3 @@
-use crate::b::resident_task_error::ResidentTaskError::Index as ResidentTaskErrorIndex;
 use crate::a::addr::Addr;
 use crate::f::batch_runner::BatchRunner;
 use crate::a::centroid_id::CentroidId;
@@ -72,7 +71,6 @@ use std::convert::AsRef;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::mem::drop;
-use std::mem::take;
 use std::ops::Fn;
 use std::ops::Range;
 use std::option::Option::None;
@@ -103,7 +101,7 @@ impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
                     Err(
                         op_error(
                             device,
-                            IndexWrite,
+                            OperationKind::IndexWrite,
                             "the write was not launched",
                         ),
                     )
@@ -111,18 +109,18 @@ impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
                 (Some(pending), Err(e)) => {
                     self.memory.gpu.abandon_kernel_slots(pending.slots);
                     self.workspace.release(pending.input);
-                    Err(op_error(device, IndexWrite, e.cause.clone()))
+                    Err(op_error(device, OperationKind::IndexWrite, e.cause.clone()))
                 }
                 (Some(pending), Ok(())) => settle_index_write(self, pending),
             };
             finished.push((step, outcome));
         }
         if let Err(e) = self.sync.pass() {
-            warn!("index {}: synchronization pass failed: {e}", self.store.id);
+            log::warn!("index {}: synchronization pass failed: {e}", self.store.id);
         }
         for (mut step, outcome) in finished {
             let hits = outcome
-                .map(|entries| HitList(
+                .map(|entries| RamData::HitList(
                     entries.into_iter().map(|id| (id, 0.0)).collect(),
                 ));
             self.closer.close(&mut step, hits);
@@ -141,13 +139,13 @@ impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
 
     fn run(&self, lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
         let device = self.closer.device;
-        let steps = take(&mut batch.tasks);
-        let spans = take(&mut batch.spans);
+        let steps = std::mem::take(&mut batch.tasks);
+        let spans = std::mem::take(&mut batch.spans);
         let mut launched = Vec::new();
         let mut launched_spans = Vec::new();
         for (mut step, span) in steps.into_iter().zip(spans) {
             let input = match step_input(&step.step.node.input) {
-                Some(Device(input)) => input.clone(),
+                Some(StepOutput::Device(input)) => input.clone(),
                 _ => {
                     let outcome = catch_unwind(
                             AssertUnwindSafe(|| {
@@ -163,7 +161,7 @@ impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
                             Err(
                                 op_error(
                                     device,
-                                    IndexWrite,
+                                    OperationKind::IndexWrite,
                                     panic_reason(payload.as_ref()),
                                 ),
                             )
@@ -179,7 +177,7 @@ impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
                     Err(
                         op_error(
                             device,
-                            IndexWrite,
+                            OperationKind::IndexWrite,
                             panic_reason(payload.as_ref()),
                         ),
                     )
@@ -197,11 +195,11 @@ impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
             }
         }
         if launched.is_empty() {
-            return Finished;
+            return Launch::Finished;
         }
         batch.tasks = launched;
         batch.spans = launched_spans;
-        Pending
+        Launch::Pending
     }
 }
 
@@ -234,8 +232,8 @@ fn launch_index_write(
 ) -> Result<PendingIndexWrite, ResidentTaskError> {
     let op = &step.step.node.operation;
     let device = runner.closer.device;
-    let fail = |reason: String| op_error(device, IndexWrite, reason);
-    if op.kind() != IndexWrite {
+    let fail = |reason: String| op_error(device, OperationKind::IndexWrite, reason);
+    if op.kind() != OperationKind::IndexWrite {
         return Err(
             op_error(device, op.kind(), "the index resource only runs IndexWrite"),
         );
@@ -247,7 +245,7 @@ fn launch_index_write(
         .ok_or_else(|| fail(format!("no write plan for task {}", id.0)))?;
     if request.index != runner.store.id {
         return Err(
-            Contract(
+            ResidentTaskError::Contract(
                 format!(
                     "the write plan targets index {}, the step writes index {}", request
                     .index, runner.store.id
@@ -259,10 +257,10 @@ fn launch_index_write(
     let rows = runner
         .workspace
         .rows_of(input, dim)
-        .map_err(Contract)?;
+        .map_err(ResidentTaskError::Contract)?;
     if rows != request.entries.len() {
         return Err(
-            Contract(
+            ResidentTaskError::Contract(
                 format!("IndexWrite: {rows} rows for {} entries", request.entries.len()),
             ),
         );
@@ -272,7 +270,7 @@ fn launch_index_write(
     for (entry, meta) in &request.entries {
         let meta = ChunkMeta::decode(meta)
             .map_err(|e| {
-                Contract(
+                ResidentTaskError::Contract(
                     format!("entry {}: invalid meta: {e:?}", entry.0),
                 )
             })?;
@@ -284,7 +282,7 @@ fn launch_index_write(
         .memory
         .gpu
         .reserve_kernel_slots(&entries)
-        .map_err(|e| ResidentTaskErrorIndex(e.to_string()))?;
+        .map_err(|e| ResidentTaskError::Index(e.to_string()))?;
     match write_runs(runner, lane, &view, &slots, dim) {
         Ok(tickets) => {
             Ok(PendingIndexWrite {
@@ -349,9 +347,9 @@ fn settle_index_write(
                 }
             }
             match runner.sync.announce(writes) {
-                Err(e) => Err(ResidentTaskErrorIndex(e)),
+                Err(e) => Err(ResidentTaskError::Index(e)),
                 Ok(()) if failures.is_empty() => Ok(entries),
-                Ok(()) => Err(ResidentTaskErrorIndex(failures.join("; "))),
+                Ok(()) => Err(ResidentTaskError::Index(failures.join("; "))),
             }
         }
     };
@@ -368,7 +366,7 @@ fn write_runs(
     dim: usize,
 ) -> Result<Vec<GpuWriteTicket>, String> {
     let norm = PoolNorm {
-        pooling: Mean,
+        pooling: Pooling::Mean,
         normalization: Normalization::None,
         dim,
     };

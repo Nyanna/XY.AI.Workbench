@@ -30,7 +30,7 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 use std::time::Duration;
 use std::time::Instant;
 use std::vec::Vec;
@@ -46,7 +46,7 @@ pub(crate) fn buildLane(
     let topology = NotificationTopology::new(
         1,
         Arc::new(move || {
-            w.fetch_add(1, SeqCst);
+            w.fetch_add(1, Ordering::SeqCst);
         }),
     );
     let notifier = topology.notifier(0).unwrap();
@@ -62,8 +62,8 @@ pub(crate) fn buildLane(
         completion: completion.clone(),
         limit,
         notifier,
-        kind: Encoder,
-        device: if with_completion { GpuHandle(0) } else { CpuHandle },
+        kind: ResourceKind::Encoder,
+        device: if with_completion { DeviceHandle::Gpu(0) } else { DeviceHandle::Cpu },
     };
     let res = ResLane::new(cfg, lanes, runner.clone()).unwrap();
     let config = LifecycleConfig::new(
@@ -76,12 +76,12 @@ pub(crate) fn buildLane(
     registry
         .register(
             "lanes".to_string(),
-            Ram,
+            MemoryClass::Ram,
             Arc::new(OnceLoaderLane(Mutex::new(Some(res)))),
         )
         .unwrap();
     let now = Instant::now();
-    let Started(ticket) = registry.request_init("lanes", 1, now) else {
+    let InitRequest::Started(ticket) = registry.request_init("lanes", 1, now) else {
         panic!("load not started");
     };
     ticket.run(now).unwrap();

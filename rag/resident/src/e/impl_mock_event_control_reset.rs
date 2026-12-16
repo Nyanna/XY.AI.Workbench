@@ -3,7 +3,7 @@ use crate::a::mock_status::MockStatus;
 
 impl MockEventControl {
     pub(crate) fn reset(&self) {
-        self.set(Pending);
+        self.set(MockStatus::Pending);
     }
 }
 

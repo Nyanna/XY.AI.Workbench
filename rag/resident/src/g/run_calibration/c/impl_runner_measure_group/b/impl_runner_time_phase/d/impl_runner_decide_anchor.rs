@@ -16,8 +16,8 @@ impl<'a> Runner<'a> {
             }
             match o.result {
                 None => return None,
-                Some(Measured { stable: true, .. }) => any_stable = true,
-                Some(Measured { stable: false, .. }) => any_unstable = true,
+                Some(Outcome::Measured { stable: true, .. }) => any_stable = true,
+                Some(Outcome::Measured { stable: false, .. }) => any_unstable = true,
                 _ => {}
             }
         }

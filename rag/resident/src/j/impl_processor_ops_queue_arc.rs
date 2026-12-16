@@ -21,9 +21,9 @@ where
     /// Shareable handle to the same queue `ops_queue` returns.
     pub(crate) fn ops_queue_arc(&self, kind: QueueKind) -> &Arc<OpsQueue<O, V, R, OE>> {
         match kind {
-            Cpu => &self.queues.cpu,
-            Gpu => &self.queues.gpu,
-            Shared => &self.queues.shared,
+            QueueKind::Cpu => &self.queues.cpu,
+            QueueKind::Gpu => &self.queues.gpu,
+            QueueKind::Shared => &self.queues.shared,
         }
     }
 }

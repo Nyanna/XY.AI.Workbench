@@ -14,7 +14,7 @@ use std::string::String;
 impl GpuWorkspace {
     /// Number of rows of a device output of this workspace that holds rows of `dim` F32 values.
     pub(crate) fn rows_of(&self, result: &DeviceResult, dim: usize) -> Result<usize, String> {
-        if result.handle.arena() != Workspace {
+        if result.handle.arena() != ArenaKind::Workspace {
             return Err(format!("the device output lives in the {:?} arena", result.handle.arena()));
         }
         let layout = result.tensor.layout();

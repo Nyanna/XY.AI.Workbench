@@ -1,9 +1,9 @@
 use crate::s::impl_resident_open::impl_resident_open::tests::temp_ingest::TempIngest;
-use std::fs::remove_dir_all;
+use std::fs;
 use std::ops::Drop;
 
 impl Drop for TempIngest {
     fn drop(&mut self) {
-        let _ = remove_dir_all(&self.0);
+        let _ = fs::remove_dir_all(&self.0);
     }
 }

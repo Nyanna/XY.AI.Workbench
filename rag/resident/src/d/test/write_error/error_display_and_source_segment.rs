@@ -7,12 +7,13 @@ use std::string::ToString;
 
 #[test]
 fn error_display_and_sourceSegment() {
-    let e = NotReserved {
+    use std::error::Error;
+    let e = WriteError::NotReserved {
         slot: SlotKernel(3),
     };
     assert!(e.to_string().contains('3'));
     assert!(e.source().is_none());
-    let s = WriteError::from(SlotOutOfRange {
+    let s = WriteError::from(SlotError::SlotOutOfRange {
         slot: 1,
         count: 1,
     });

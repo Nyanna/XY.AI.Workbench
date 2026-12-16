@@ -23,7 +23,7 @@ impl Launcher {
                 };
                 Ok((args, Some(guard)))
             }
-            Err(NoTable) => {
+            Err(TableSwapError::NoTable) => {
                 Ok((
                     LaunchArgs {
                         root: ROOT_SENTINEL,
@@ -32,7 +32,7 @@ impl Launcher {
                     None,
                 ))
             }
-            Err(err) => Err(Table(err)),
+            Err(err) => Err(LaunchError::Table(err)),
         }
     }
 }

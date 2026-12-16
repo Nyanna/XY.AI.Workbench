@@ -5,11 +5,11 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
-use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::Ordering;
 
 impl SegmentWriter {
     pub(crate) fn centroid_at(&self, idx: usize) -> Option<CentroidId> {
-        match self.centroids[idx].load(Relaxed) {
+        match self.centroids[idx].load(Ordering::Relaxed) {
             NO_CENTROID => None,
             v => Some(CentroidId(v)),
         }

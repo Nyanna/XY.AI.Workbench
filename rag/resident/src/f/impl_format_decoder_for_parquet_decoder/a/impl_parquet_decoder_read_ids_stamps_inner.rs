@@ -19,7 +19,7 @@ impl ParquetDecoder {
         let meta = load_metadata(bytes)?;
         let pairs = read_pairs(bytes, &meta, COL_ENTRY_ID, COL_CHANGE_STAMP)?;
         if pairs.len() as u64 != info.rows {
-            return Err(Data(format!(
+            return Err(DecodeError::Data(format!(
                 "file holds {} rows, expected {}",
                 pairs.len(),
                 info.rows

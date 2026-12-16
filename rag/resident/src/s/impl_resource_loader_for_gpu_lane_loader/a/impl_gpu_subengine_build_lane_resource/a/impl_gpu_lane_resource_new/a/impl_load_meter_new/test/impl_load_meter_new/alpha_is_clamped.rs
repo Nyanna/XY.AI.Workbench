@@ -5,8 +5,8 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_bu
 
 #[test]
 fn alpha_is_clamped() {
-    let k = Scorer;
-    let d = CpuHandle;
+    let k = ResourceKind::Scorer;
+    let d = DeviceHandle::Cpu;
     let hi = LoadMeter::with_alpha(k, d, 1, 5.0);
     hi.record(10, secs(1));
     hi.record(30, secs(1));

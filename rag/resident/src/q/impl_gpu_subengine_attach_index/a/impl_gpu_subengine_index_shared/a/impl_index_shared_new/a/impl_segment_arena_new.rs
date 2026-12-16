@@ -20,7 +20,7 @@ impl<A: Borrow<Allocator>> SegmentArena<A> {
         if !config.alignment.is_power_of_two() || config.alignment < MIN_ALIGNMENT
             || config.reserve_bp > 10_000 || config.concurrent_replacements == 0
         {
-            return Err(InvalidConfig);
+            return Err(SegmentArenaError::InvalidConfig);
         }
         let capacity = allocator.borrow().capacity();
         let reserve = ((u128::from(capacity) * u128::from(config.reserve_bp) + 9_999)

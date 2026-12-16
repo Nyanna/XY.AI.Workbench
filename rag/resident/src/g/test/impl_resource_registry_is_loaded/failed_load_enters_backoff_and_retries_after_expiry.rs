@@ -20,22 +20,22 @@ use std::time::Instant;
 #[test]
 fn failed_load_enters_backoff_and_retries_after_expiry() {
     let loader = CountingLoader::failing("disk gone");
-    let registry = registry_with("m", Ram, loader.clone());
+    let registry = registry_with("m", MemoryClass::Ram, loader.clone());
     let t0 = Instant::now();
     let result = match registry.request_init("m", 1, t0) {
-        Started(ticket) => ticket.run(t0),
+        InitRequest::Started(ticket) => ticket.run(t0),
         _ => panic!("expected Started"),
     };
     assert_eq!(result, Err(LifecycleError::Failed("disk gone".into())));
     assert_eq!(registry.state("m"), Some(ResourceState::Backoff));
     assert!(registry.is_available("m"));
     match registry.request_init("m", 2, t0 + BACKOFF - Duration::from_millis(1)) {
-        Backoff { until } => assert_eq!(until, t0 + BACKOFF),
+        InitRequest::Backoff { until } => assert_eq!(until, t0 + BACKOFF),
         _ => panic!("expected Backoff"),
     }
     assert_eq!(loader.calls(), 1);
     match registry.request_init("m", 3, t0 + BACKOFF) {
-        Started(ticket) => {
+        InitRequest::Started(ticket) => {
             assert_eq!(registry.state("m"), Some(ResourceState::Loading));
             drop(ticket);
         }

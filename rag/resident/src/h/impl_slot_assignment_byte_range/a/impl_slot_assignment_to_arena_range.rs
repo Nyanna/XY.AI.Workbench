@@ -1,4 +1,3 @@
-use crate::c::slot_error::SlotError::Addr as SlotErrorAddr;
 use crate::a::addr::Addr;
 use crate::a::addr_layout_error::AddrLayoutError;
 use crate::b::region_handle::RegionHandle;
@@ -10,7 +9,7 @@ use std::result::Result;
 
 impl SlotAssignment {
     pub(crate) fn to_arena_range(&self, r: Range<u64>) -> Result<Range<u64>, SlotError> {
-        let overflow = || SlotErrorAddr(Overflow);
+        let overflow = || SlotError::Addr(AddrLayoutError::Overflow);
         let origin = self.region.offset();
         let base = self.device_base.0;
         let start = r

@@ -24,7 +24,7 @@ fn failure_is_shared_without_cloning() {
     assert_eq!(block_on(a.wait()), Err(TaskError::Failed(& expected)));
     assert_eq!(block_on(b.wait()), Err(TaskError::Failed(& expected)));
     let (ea, eb) = match (block_on(a.wait()), block_on(b.wait())) {
-        (Err(Failed(x)), Err(Failed(y))) => (x, y),
+        (Err(TaskError::Failed(x)), Err(TaskError::Failed(y))) => (x, y),
         _ => unreachable!(),
     };
     assert!(std::ptr::eq(ea, eb));

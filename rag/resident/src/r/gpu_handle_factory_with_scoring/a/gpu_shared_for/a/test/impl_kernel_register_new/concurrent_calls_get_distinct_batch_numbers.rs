@@ -12,7 +12,6 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel
 use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel_register_new::tests::params::params;
 use std::clone::Clone;
 use std::sync::Arc;
-use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]
@@ -23,7 +22,7 @@ fn concurrent_calls_get_distinct_batch_numbers() {
         let f = f.clone();
         handles
             .push(
-                spawn(move || {
+                std::thread::spawn(move || {
                     let mut lane = laneGpu();
                     for _ in 0..25 {
                         f.kernels

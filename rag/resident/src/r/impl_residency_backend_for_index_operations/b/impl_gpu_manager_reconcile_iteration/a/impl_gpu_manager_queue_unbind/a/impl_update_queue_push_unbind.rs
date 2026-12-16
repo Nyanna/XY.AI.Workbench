@@ -12,7 +12,11 @@ impl UpdateQueue {
             entry,
             slot,
             stamp,
-            kind: Unbind,
+            kind: UpdateKind::Unbind,
         });
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_update_queue_push_unbind.rs"]
+mod tests;

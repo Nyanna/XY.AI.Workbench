@@ -8,7 +8,7 @@ use tracing::info_span;
 impl CycleObserver for TracingCycleObserver {
     fn enter(&self, index_id: &IndexId, cycle: &str) -> Box<dyn CycleGuard> {
         Box::new(
-            info_span!("index_cycle", index_id = % index_id, cycle = % cycle)
+            tracing::info_span!("index_cycle", index_id = % index_id, cycle = % cycle)
                 .entered(),
         )
     }

@@ -41,11 +41,11 @@ fn construction_checks_lane_dimension_and_config() {
         )
     };
     let cpu_lane = Lane::new(
-        LaneConfig::preset(Query, CpuHandle),
+        LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
         Some(Box::new(MockStreamGpuMeasurer)),
     );
     let streamless = Lane::new(
-        LaneConfig::preset(Query, GpuHandle(0)),
+        LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)),
         None,
     );
     let wl = || Workload::build(wcfg()).unwrap();

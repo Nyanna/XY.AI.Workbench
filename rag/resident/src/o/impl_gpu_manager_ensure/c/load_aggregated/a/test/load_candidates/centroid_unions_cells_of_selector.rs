@@ -17,7 +17,7 @@ fn centroid_unions_cells_of_selector() {
     let selector = FakeSelector::new(&[1, 2]);
     let out = ScopeResolverRegistry::default()
         .resolve(
-            &Centroid {
+            &Scope::Centroid {
                 count: 2,
                 radius: Some(0.5),
             },

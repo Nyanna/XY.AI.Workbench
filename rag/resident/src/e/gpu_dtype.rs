@@ -34,8 +34,8 @@ pub(crate) fn gpu_dtype(combo: &Combination) -> Result<DTypeD, String> {
             }
         }
     };
-    let scoring = scoring();
-    let operands = operands();
+    let scoring = crate::c::scoring_fn::scoring();
+    let operands = crate::c::operands::operands();
     let by_scoring = check(&scoring)?;
     let by_operands = check(&operands)?;
     match (by_scoring, by_operands) {
@@ -54,9 +54,9 @@ pub(crate) fn gpu_dtype(combo: &Combination) -> Result<DTypeD, String> {
 }
 
 pub(crate) fn dtype_of(value: &ValueCapability) -> Option<DTypeD> {
-    if *value == fp32() {
+    if *value == crate::c::fp32_fn::fp32() {
         Some(DTypeD::F32)
-    } else if *value == fp16() {
+    } else if *value == crate::c::fp16::fp16() {
         Some(DTypeD::F16)
     } else {
         None

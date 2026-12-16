@@ -13,7 +13,6 @@ use crate::b::resident_task_error::ResidentTaskError;
 use crate::n::step_closer::StepCloser;
 use crate::i::write_plan_registry::WritePlanRegistry;
 use crate::n::index_write_step::index_write_step::index_write_step;
-use std::mem::take;
 use std::result::Result;
 
 impl BatchRunner<ResidentStep> for IndexWriteRunner {
@@ -26,10 +25,10 @@ impl BatchRunner<ResidentStep> for IndexWriteRunner {
     }
 
     fn run(&self, _lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
-        let steps = take(&mut batch.tasks);
+        let steps = std::mem::take(&mut batch.tasks);
         self.closer.run_each(steps, |step| {
             index_write_step(&self.store, &self.plans, self.dimension, step)
         });
-        Finished
+        Launch::Finished
     }
 }

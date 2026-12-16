@@ -42,9 +42,9 @@ where
             me: me.clone(),
             planner: Arc::downgrade(planner),
             queues: [
-                weak(Cpu),
-                weak(Gpu),
-                weak(Shared),
+                weak(QueueKind::Cpu),
+                weak(QueueKind::Gpu),
+                weak(QueueKind::Shared),
             ],
             topology: Arc::clone(topology),
             plan_error: Arc::clone(plan_error),

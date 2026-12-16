@@ -10,7 +10,6 @@ use std::clone::Clone;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering::SeqCst;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
@@ -21,7 +20,7 @@ fn advance_without_output_fails_without_side_effects() {
     let node = node_with(claimed_taskOperation())
         .with_continuation(
             handlerOperation(move |_, _| {
-                counter.fetch_add(1, SeqCst);
+                counter.fetch_add(1, Ordering::SeqCst);
                 Vec::new()
             }),
         );

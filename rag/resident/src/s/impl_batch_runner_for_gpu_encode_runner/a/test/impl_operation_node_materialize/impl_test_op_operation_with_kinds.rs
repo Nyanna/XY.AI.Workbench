@@ -8,7 +8,7 @@ impl TestOpOperation {
     pub(crate) fn with_kinds(kind: OperationKind, resource: ResourceKind) -> Self {
         Self {
             kind,
-            requirements: ResourceRequirements::new(resource, Any),
+            requirements: ResourceRequirements::new(resource, ExecutionEnvironment::Any),
         }
     }
 }

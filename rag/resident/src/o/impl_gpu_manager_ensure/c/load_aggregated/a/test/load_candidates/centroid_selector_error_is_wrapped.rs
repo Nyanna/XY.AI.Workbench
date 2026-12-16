@@ -18,10 +18,10 @@ use std::result::Result::Err;
 fn centroid_selector_error_is_wrapped() {
     let index = tree_index();
     let mut selector = FakeSelector::new(&[]);
-    selector.error = Some(Backend("boom".into()));
+    selector.error = Some(IndexError::Backend("boom".into()));
     let out = ScopeResolverRegistry::default()
         .resolve(
-            &Centroid {
+            &Scope::Centroid {
                 count: 1,
                 radius: None,
             },

@@ -21,16 +21,16 @@ pub(crate) fn plan_loads(
     if set.is_empty() {
         return Vec::new();
     }
-    if access == Rare {
+    if access == Access::Rare {
         let total = set
             .iter()
             .fold(0u64, |acc, e| acc.saturating_add(geometry.entry_size(e)));
         if total <= policy.direct_map_max_bytes() {
-            let plan = DirectMap {
+            let plan = LoadPlan::DirectMap {
                 entries: set.clone(),
                 bytes: total,
             };
-            debug!("load plan: kind={} bytes={}", plan.kind(), total);
+            log::debug!("load plan: kind={} bytes={}", plan.kind(), total);
             return vec![plan];
         }
     }
@@ -53,7 +53,7 @@ pub(crate) fn plan_loads(
         let size = geometry.segment_size(segment);
         let whole = size > 0
             && group.requested as f64 >= policy.density_threshold() * size as f64;
-        debug!(
+        log::debug!(
             "segment decision: segment={} requested={} size={} whole={}", segment, group
             .requested, size, whole
         );
@@ -69,20 +69,20 @@ pub(crate) fn plan_loads(
     let mut plans = Vec::with_capacity(2);
     if !segments.is_empty() {
         plans
-            .push(Segments {
+            .push(LoadPlan::Segments {
                 segments,
                 bytes: segment_bytes,
             });
     }
     if !gather.is_empty() {
         plans
-            .push(Gather {
+            .push(LoadPlan::Gather {
                 entries: gather,
                 bytes: gather_bytes,
             });
     }
     for plan in &plans {
-        debug!("load plan: kind={} bytes={}", plan.kind(), plan.bytes());
+        log::debug!("load plan: kind={} bytes={}", plan.kind(), plan.bytes());
     }
     plans
 }

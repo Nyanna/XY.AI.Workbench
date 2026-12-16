@@ -10,10 +10,10 @@ impl RangeScorer {
     /// Both sides must have the same `k` and the same number of queries.
     pub(crate) fn merge(&mut self, other: RangeScorer) -> Result<(), TopKError> {
         if self.k != other.k {
-            return Err(Mismatch { what: "k" });
+            return Err(TopKError::Mismatch { what: "k" });
         }
         if self.tops.len() != other.tops.len() {
-            return Err(Mismatch {
+            return Err(TopKError::Mismatch {
                 what: "query count",
             });
         }

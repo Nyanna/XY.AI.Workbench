@@ -5,6 +5,6 @@ use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_r
 
 impl RigIndexOps {
     pub(crate) fn scope(&self, ids: &[u64]) -> Scope {
-        Set(set(ids))
+        Scope::Set(set(ids))
     }
 }

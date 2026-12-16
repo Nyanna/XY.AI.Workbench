@@ -35,7 +35,7 @@ fn mean_pooling_matches_reference() {
     let enc = Encoder::new(
         model.clone(),
         None,
-        Mean,
+        Pooling::Mean,
         Normalization::L2,
         DTypeD::F32,
         )
@@ -56,7 +56,7 @@ fn mean_pooling_matches_reference() {
     assert_eq!(done.wait(), Ok(()));
     let hidden = model.encode(&ids, &mask, rows, seq).unwrap();
     let mask8: Vec<u8> = mask.iter().map(|&m| m as u8).collect();
-    let reference = PoolNorm::new(Mean, Normalization::L2, HIDDENEncoder)
+    let reference = PoolNorm::new(Pooling::Mean, Normalization::L2, HIDDENEncoder)
         .unwrap()
         .apply(&hidden, &mask8, rows, seq)
         .unwrap();

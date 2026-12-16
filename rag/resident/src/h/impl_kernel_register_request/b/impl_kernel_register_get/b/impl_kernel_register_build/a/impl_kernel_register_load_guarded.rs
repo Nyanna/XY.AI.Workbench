@@ -19,7 +19,7 @@ impl KernelRegister {
         catch_unwind(AssertUnwindSafe(|| self.loader.load(image, symbol)))
             .unwrap_or_else(|p| {
                 Err(
-                    Other(
+                    LoadFailure::Other(
                         format!(
                             "loader panicked: {}", panic_payload_text(&* p)
                             .unwrap_or("panic with non-text payload")

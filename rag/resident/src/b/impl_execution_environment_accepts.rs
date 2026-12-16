@@ -4,9 +4,9 @@ use crate::a::execution_environment::ExecutionEnvironment;
 impl ExecutionEnvironment {
     pub(crate) fn accepts(&self, kind: DeviceKind) -> bool {
         match self {
-            Any => true,
-            CpuOnly => matches!(kind, DeviceKind::CpuKind),
-            GpuOnly => matches!(kind, DeviceKind::GpuKind),
+            ExecutionEnvironment::Any => true,
+            ExecutionEnvironment::CpuOnly => matches!(kind, DeviceKind::Cpu),
+            ExecutionEnvironment::GpuOnly => matches!(kind, DeviceKind::Gpu),
         }
     }
 }

@@ -7,7 +7,7 @@ use std::clone::Clone;
 use std::default::Default;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread::spawn;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -17,9 +17,9 @@ fn counts_add_up_per_device_and_kind() {
     let workers: Vec<_> = (0..4)
         .map(|_| {
             let counters = Arc::clone(&counters);
-            spawn(move || {
+            thread::spawn(move || {
                 for _ in 0..100 {
-                    counters.add(Cpu, Embedding, 1);
+                    counters.add(DeviceClass::Cpu, OperationKind::Embedding, 1);
                 }
             })
         })
@@ -27,9 +27,9 @@ fn counts_add_up_per_device_and_kind() {
     for worker in workers {
         worker.join().unwrap();
     }
-    counters.add(Gpu(1), Similarity, 3);
-    counters.add(Cpu, Tokenization, 2);
-    counters.add(Gpu(0), TopK, 0);
+    counters.add(DeviceClass::Gpu(1), OperationKind::Similarity, 3);
+    counters.add(DeviceClass::Cpu, OperationKind::Tokenization, 2);
+    counters.add(DeviceClass::Gpu(0), OperationKind::TopK, 0);
     assert_eq!(
         counters.snapshot().ops,
         vec![

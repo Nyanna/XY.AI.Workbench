@@ -29,12 +29,12 @@ use std::result::Result::Ok;
 #[test]
 fn ptx_rejected_falls_back_to_cubin_for_real_cc() {
     let f = fixture_withKernel(
-        GpuHandle(0),
+        DeviceHandle::Gpu(0),
         Some(ComputeCapability::new(7, 2)),
         Box::new(ok_image),
         Box::new(|img, _| {
-            if img.kind == Ptx {
-                Err(PtxRejected("too new".into()))
+            if img.kind == CodeKind::Ptx {
+                Err(LoadFailure::PtxRejected("too new".into()))
             } else {
                 Ok(())
             }

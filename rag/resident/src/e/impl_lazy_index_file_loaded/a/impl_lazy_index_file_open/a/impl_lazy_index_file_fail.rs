@@ -9,7 +9,7 @@ impl LazyIndexFile {
     pub(crate) fn fail(&self, cause: impl Into<String>) -> OpenError {
         let cause = cause.into();
         error!(path = % self.path.display(), cause = % cause, "index open failed");
-        Unavailable {
+        OpenError::Unavailable {
             path: self.path.clone(),
             cause,
         }

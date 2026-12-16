@@ -19,7 +19,7 @@ use std::vec::Vec;
 
 impl SegmentTable {
     pub(crate) fn decode(bytes: &[u8]) -> Result<SegmentTable, TableSwapError> {
-        let decode_err = |text: String| Decode(text);
+        let decode_err = |text: String| TableSwapError::Decode(text);
         if bytes.len() < TABLE_HEADER_BYTES {
             return Err(
                 decode_err(

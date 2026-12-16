@@ -7,18 +7,18 @@ use std::result::Result;
 
 pub(crate) fn max_sim(query: &[f32], doc: &[f32], dim: usize) -> Result<f32, CpuComputeError> {
     if dim == 0 {
-        return Err(InvalidDim);
+        return Err(CpuComputeError::InvalidDim);
     }
     if query.len() % dim != 0 {
-        return Err(Shape {
-            what: Query(0),
+        return Err(CpuComputeError::Shape {
+            what: ShapeSource::Query(0),
             len: query.len(),
             dim,
         });
     }
     if doc.len() % dim != 0 {
-        return Err(Shape {
-            what: Doc,
+        return Err(CpuComputeError::Shape {
+            what: ShapeSource::Doc,
             len: doc.len(),
             dim,
         });

@@ -22,7 +22,7 @@ impl InnerState {
         let first = state.next_first_slot;
         let end = first + u64::from(seg.view.slot_count());
         if end > u64::from(u32::MAX) {
-            return Err(SegmentLimit);
+            return Err(GpuManagerError::SegmentLimit);
         }
         state.next_first_slot = end;
         state.first_slots.insert(seg.segment.region, first as u32);

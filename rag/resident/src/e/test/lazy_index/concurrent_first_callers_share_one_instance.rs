@@ -7,7 +7,7 @@ use std::ops::Index;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::Barrier;
-use std::thread::spawn;
+use std::thread;
 use std::vec::Vec;
 
 #[test]
@@ -17,7 +17,7 @@ fn concurrent_first_callers_share_one_instance() {
     let handles: Vec<_> = (0..N)
         .map(|_| {
             let lazy = Arc::clone(&lazy);
-            spawn(move || lazy.get().unwrap())
+            thread::spawn(move || lazy.get().unwrap())
         })
         .collect();
     let all: Vec<_> = handles.into_iter().map(|h| h.join().unwrap()).collect();

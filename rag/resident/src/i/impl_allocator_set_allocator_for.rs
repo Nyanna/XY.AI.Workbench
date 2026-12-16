@@ -11,6 +11,6 @@ impl AllocatorSet {
         &self,
         region: &RegionHandle,
     ) -> Result<&Allocator, AllocatorError> {
-        self.allocator(region.arena()).ok_or(StaleRegion)
+        self.allocator(region.arena()).ok_or(AllocatorError::StaleRegion)
     }
 }

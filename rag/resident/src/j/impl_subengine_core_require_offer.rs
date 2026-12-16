@@ -12,7 +12,7 @@ impl SubengineCore {
             Ok(())
         } else {
             Err(
-                Incompatible(
+                SubengineError::Incompatible(
                     format!("{kind:?} is not offered by {}", self.cfg.name),
                 ),
             )

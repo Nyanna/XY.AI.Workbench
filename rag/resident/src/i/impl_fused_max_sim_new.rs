@@ -25,7 +25,7 @@ impl<E: BatchExecutor> FusedMaxSim<E> {
     ) -> Result<Self, MaxSimError> {
         if !has_scoring_kernel(device.kind(), precision) {
             return Err(
-                Unavailable(
+                MaxSimError::Unavailable(
                     format!(
                         "precision {precision:?} not available on {:?}", device.kind()
                     ),

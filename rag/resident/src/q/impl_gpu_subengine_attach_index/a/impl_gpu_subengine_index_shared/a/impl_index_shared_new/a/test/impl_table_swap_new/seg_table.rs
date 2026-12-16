@@ -4,5 +4,5 @@ use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
 
 pub(crate) fn segTable(offset: u64) -> RegionHandle {
-    RegionHandle::new(IndexSegments, offset, 64, Generation(1)).unwrap()
+    RegionHandle::new(ArenaKind::IndexSegments, offset, 64, Generation(1)).unwrap()
 }

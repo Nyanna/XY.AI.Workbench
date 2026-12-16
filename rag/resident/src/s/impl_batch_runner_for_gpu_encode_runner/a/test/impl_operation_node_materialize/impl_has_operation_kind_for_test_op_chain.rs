@@ -4,6 +4,6 @@ use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_ma
 
 impl HasOperationKind for TestOpChain {
     fn operation_kind(&self) -> OperationKind {
-        Embedding
+        OperationKind::Embedding
     }
 }

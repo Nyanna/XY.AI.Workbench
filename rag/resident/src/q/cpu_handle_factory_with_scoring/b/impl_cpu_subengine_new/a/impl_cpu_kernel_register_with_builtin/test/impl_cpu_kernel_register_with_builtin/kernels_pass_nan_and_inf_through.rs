@@ -9,12 +9,12 @@ use std::ops::IndexMut;
 fn kernels_pass_nan_and_inf_through() {
     let kernels = [
         BuiltinKernel {
-            metric: Dot,
+            metric: Metric::Dot,
             isa: Isa::detect(),
         },
         BuiltinKernel {
-            metric: Dot,
-            isa: Scalar,
+            metric: Metric::Dot,
+            isa: Isa::Scalar,
         },
     ];
     for k in &kernels {
@@ -30,7 +30,7 @@ fn kernels_pass_nan_and_inf_through() {
         assert!(run_kernel(k, & q, & row, 20) [0].is_nan());
     }
     let negl2 = BuiltinKernel {
-        metric: NegL2Sq,
+        metric: Metric::NegL2Sq,
         isa: Isa::detect(),
     };
     let mut row = vec![0.0f32; 12];

@@ -43,7 +43,7 @@ pub(crate) fn buildSubengine(
             fail,
             log: log.clone(),
         });
-        registry.register(key.to_string(), Ram, loader).unwrap();
+        registry.register(key.to_string(), MemoryClass::Ram, loader).unwrap();
     }
     let tickets: Arc<Mutex<Vec<LoadTicket<TestHandle>>>> = Arc::new(
         Mutex::new(Vec::new()),

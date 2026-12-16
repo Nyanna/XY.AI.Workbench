@@ -11,7 +11,7 @@ use crate::q::cpu_handle_factory_with_scoring::a::impl_cpu_subengine_register_mo
 #[test]
 fn query_padding_equal_length_is_unchanged() {
     let t = loadedText(16);
-    let out = encode_texts(&t, &identity(), &multi(2), &["hello"], Query)
+    let out = encode_texts(&t, &identity(), &multi(2), &["hello"], EmbedMode::Query)
         .unwrap();
     assert_eq!(out, vec![vec![7, 2]]);
 }

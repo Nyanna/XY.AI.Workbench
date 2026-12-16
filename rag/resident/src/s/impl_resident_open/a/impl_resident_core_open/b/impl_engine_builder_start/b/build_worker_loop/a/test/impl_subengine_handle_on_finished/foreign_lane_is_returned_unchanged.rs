@@ -9,7 +9,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 
 #[test]
 fn foreign_lane_is_returned_unchanged() {
-    let fx = fixtureSubengine(GpuKind, 7);
+    let fx = fixtureSubengine(DeviceKind::Gpu, 7);
     let back = fx.handle.on_finished(lane_with_tag(9)).err().unwrap();
     assert_eq!(back.tag, 9);
     assert_eq!(back.via, TakenVia::Callback);

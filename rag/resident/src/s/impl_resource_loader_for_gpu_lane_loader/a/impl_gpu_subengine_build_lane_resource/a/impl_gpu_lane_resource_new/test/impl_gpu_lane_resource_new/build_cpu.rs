@@ -43,13 +43,13 @@ pub(crate) fn build_cpu(runner: Arc<dyn BatchRunner<TestPayload>>, active: Arc<A
         shared: None,
         filter: Arc::new(|m: &TestMetaLane| m.allowed),
         completion: None,
-        limit: Tasks(1),
+        limit: BatchLimit::Tasks(1),
         notifier: topology.notifier(0).unwrap(),
-        kind: Encoder,
-        device: CpuHandle,
+        kind: ResourceKind::Encoder,
+        device: DeviceHandle::Cpu,
     };
     let lanes = LanePool::new(
-        LaneConfig::preset(Query, CpuHandle),
+        LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
         Duration::from_secs(60),
     );
     let res = CpuLaneResource::new(cfg, lanes, Arc::clone(&active), runner).unwrap();
@@ -63,16 +63,16 @@ pub(crate) fn build_cpu(runner: Arc<dyn BatchRunner<TestPayload>>, active: Arc<A
     registry
         .register(
             "lanes".to_string(),
-            Ram,
+            MemoryClass::Ram,
             Arc::new(OnceLoaderCpu(Mutex::new(Some(res)))),
         )
         .unwrap();
     let now = Instant::now();
-    let Started(ticket) = registry.request_init("lanes", 1, now) else {
+    let InitRequest::Started(ticket) = registry.request_init("lanes", 1, now) else {
         panic!("load not started");
     };
     ticket.run(now).unwrap();
-    let Ready(lease) = registry.request_init("lanes", 1, now) else {
+    let InitRequest::Ready(lease) = registry.request_init("lanes", 1, now) else {
         panic!("not ready");
     };
     let res = Arc::clone(lease.handle());

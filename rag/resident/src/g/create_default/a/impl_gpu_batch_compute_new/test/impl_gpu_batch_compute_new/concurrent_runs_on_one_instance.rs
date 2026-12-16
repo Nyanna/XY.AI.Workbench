@@ -7,18 +7,17 @@ use crate::g::create_default::a::impl_gpu_batch_compute_new::impl_gpu_batch_comp
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]
 fn concurrent_runs_on_one_instance() {
     let c: Arc<dyn BatchCompute> = Arc::new(CpuBatchCompute::new());
     let a = Arc::new(pattern(8, 8, 0.3));
-    let expected = c.run(MatMul, &[&a, &a]).unwrap();
+    let expected = c.run(BatchKernel::MatMul, &[&a, &a]).unwrap();
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let (c, a) = (c.clone(), a.clone());
-            spawn(move || c.run(MatMul, &[&a, &a]).unwrap())
+            std::thread::spawn(move || c.run(BatchKernel::MatMul, &[&a, &a]).unwrap())
         })
         .collect();
     for h in handles {

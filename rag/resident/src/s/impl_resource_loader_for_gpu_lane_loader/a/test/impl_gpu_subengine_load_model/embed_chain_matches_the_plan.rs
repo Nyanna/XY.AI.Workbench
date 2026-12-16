@@ -38,10 +38,10 @@ use std::option::Option::Some;
 #[test]
 fn embed_chain_matches_the_plan() {
     let encoder = [
-        Tokenization,
-        Embedding,
-        Pooling,
-        L2Normalization,
+        OperationKind::Tokenization,
+        OperationKind::Embedding,
+        OperationKind::Pooling,
+        OperationKind::L2Normalization,
     ];
     for (target, expect_write) in [(None, false), (Some(write_request(2)), true)] {
         let data = embed_task(&["abc", "de"], target);
@@ -54,12 +54,12 @@ fn embed_chain_matches_the_plan() {
         kinds.extend(built.step.rest.iter().map(|s| s.node.operation.kind()));
         let mut expected = encoder.to_vec();
         if expect_write {
-            expected.push(IndexWrite);
+            expected.push(OperationKind::IndexWrite);
         }
         assert_eq!(kinds, expected);
         assert_eq!(built.step.context.id, TaskId(5));
         assert_eq!(built.step.context.priority, 3);
-        let Data(Ram(TextList(texts))) = &built.step.node.input
+        let ChainInput::Data(StepOutput::Ram(RamData::TextList(texts))) = &built.step.node.input
         else {
             panic!("first step must receive the texts");
         };

@@ -3,5 +3,5 @@ use crate::b::load_meter::LoadMeter;
 use crate::a::resource_kind::ResourceKind;
 
 pub(crate) fn meter() -> LoadMeter {
-    LoadMeter::new(Encoder, GpuHandle(1), 8)
+    LoadMeter::new(ResourceKind::Encoder, DeviceHandle::Gpu(1), 8)
 }

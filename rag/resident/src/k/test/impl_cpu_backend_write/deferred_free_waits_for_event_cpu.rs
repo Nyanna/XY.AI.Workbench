@@ -15,7 +15,7 @@ use std::result::Result::Ok;
 #[test]
 fn deferred_free_waits_for_eventCpu() {
     let b = backendCpu();
-    let r = b.allocate(ParameterBlock, 4 * KIB, 1).unwrap();
+    let r = b.allocate(ArenaKind::ParameterBlock, 4 * KIB, 1).unwrap();
     let (ev, ctl) = Event::mock();
     b.free_deferred(&r, ev.clone()).unwrap();
     let budget = b.budget().unwrap();

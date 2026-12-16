@@ -10,7 +10,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use parquet::file::reader::FileReader;
 use parquet::file::reader::SerializedFileReader;
 use std::clone::Clone;
-use std::fs::File;
+use std::fs;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::result::Result::Ok;
@@ -23,7 +23,7 @@ fn row_groups_are_full_except_the_last() {
     let source = MockSource::with(Some(snap.clone()));
     let saver = saver(&dir, source, 4);
     assert_eq!(saver.save(), Ok(SaveOutcome::Written { rows : 10, row_groups : 3 }));
-    let reader = SerializedFileReader::new(File::open(saver.path()).unwrap())
+    let reader = SerializedFileReader::new(fs::File::open(saver.path()).unwrap())
         .unwrap();
     let rows: Vec<i64> = (0..3)
         .map(|i| reader.metadata().row_group(i).num_rows())

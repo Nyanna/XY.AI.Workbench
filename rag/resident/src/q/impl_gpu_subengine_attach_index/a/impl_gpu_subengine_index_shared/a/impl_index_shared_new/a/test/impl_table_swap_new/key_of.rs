@@ -13,6 +13,6 @@ pub(crate) fn key_of(op: &str) -> LaunchKey {
         &[handleLaunch(0, 1)],
         DTypeD::F32,
         Variant::default(),
-        Query,
+        LaneKind::Query,
     )
 }

@@ -29,12 +29,12 @@ fn resolvers_reject_foreign_scopes_regardless_of_index() {
     let selector = FakeSelector::new(&[1]);
     let contexts = [ResolveContext::default(), ctx(&index, Some(&selector))];
     let foreign = [
-        All,
-        Set(EntrySet::empty()),
-        Range { start: 0, end: 1 },
-        Subtree { root: 10 },
-        Prefix { bytes: vec![1] },
-        Centroid {
+        Scope::All,
+        Scope::Set(EntrySet::empty()),
+        Scope::Range { start: 0, end: 1 },
+        Scope::Subtree { root: 10 },
+        Scope::Prefix { bytes: vec![1] },
+        Scope::Centroid {
             count: 1,
             radius: None,
         },

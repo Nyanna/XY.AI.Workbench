@@ -21,6 +21,6 @@ impl IndexStore {
         check_entry_owner(self.store.as_ref(), id, meta)?;
         self.store
             .upsert(id, vector, &meta.encode())
-            .map_err(|e| Index(format!("entry {}: {e}", id.0)))
+            .map_err(|e| ResidentError::Index(format!("entry {}: {e}", id.0)))
     }
 }

@@ -1,14 +1,10 @@
-use std::path::absolute;
 use crate::a::resident_error::ResidentError;
 use crate::a::source_file::SourceFile;
 use crate::a::tree_filter::TreeFilter;
 use crate::b::visit_tree::a::tree_walker::TreeWalker;
 use std::collections::HashSet;
-use std::fs::canonicalize;
-use std::fs::read_dir;
-use std::fs::symlink_metadata;
-use std::io::Error;
-use std::io::ErrorKind::InvalidInput;
+use std::fs;
+use std::io;
 use std::ops::Fn;
 use std::ops::FnMut;
 use std::option::Option::Some;
@@ -25,23 +21,23 @@ pub(crate) fn visit_tree(
     filter: &TreeFilter,
     mut visit: impl FnMut(SourceFile, String) -> Result<(), ResidentError>,
 ) -> Result<usize, ResidentError> {
-    let root_error = |source| Io {
+    let root_error = |source| ResidentError::Io {
         path: root.to_path_buf(),
         source,
     };
-    let absolute = absolute(root).map_err(root_error)?;
-    let meta = symlink_metadata(&absolute).map_err(root_error)?;
+    let absolute = path::absolute(root).map_err(root_error)?;
+    let meta = fs::symlink_metadata(&absolute).map_err(root_error)?;
     if !(meta.is_dir() || (meta.is_symlink() && filter.follow_symlinks)) {
         return Err(
             root_error(
-                Error::new(InvalidInput, "expected a directory"),
+                io::Error::new(io::ErrorKind::InvalidInput, "expected a directory"),
             ),
         );
     }
-    let dirs = read_dir(&absolute).map_err(root_error)?;
+    let dirs = fs::read_dir(&absolute).map_err(root_error)?;
     let mut visited = HashSet::new();
     if filter.follow_symlinks {
-        visited.insert(canonicalize(&absolute).map_err(root_error)?);
+        visited.insert(fs::canonicalize(&absolute).map_err(root_error)?);
     }
     let mut walker = TreeWalker {
         filter,

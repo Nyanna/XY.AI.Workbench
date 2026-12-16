@@ -8,7 +8,7 @@ use std::result::Result;
 impl QueryBatch {
     pub(crate) fn push(&mut self, q: Query) -> Result<(), ShapeError> {
         if q.dim() != self.dim {
-            return Err(DimMismatch {
+            return Err(ShapeError::DimMismatch {
                 expected: self.dim,
                 got: q.dim(),
             });

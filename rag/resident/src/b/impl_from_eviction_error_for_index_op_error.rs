@@ -5,8 +5,8 @@ use std::convert::From;
 impl From<EvictionError> for IndexOpError {
     fn from(e: EvictionError) -> Self {
         match e {
-            Exhausted { requested, available } => {
-                ArenaExhausted {
+            EvictionError::Exhausted { requested, available } => {
+                IndexOpError::ArenaExhausted {
                     requested,
                     available,
                 }

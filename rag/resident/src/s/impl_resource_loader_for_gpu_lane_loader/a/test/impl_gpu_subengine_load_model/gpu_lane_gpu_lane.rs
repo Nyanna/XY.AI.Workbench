@@ -13,7 +13,7 @@ pub(crate) fn gpu_laneGpuLane() -> (CudaBackend, Lane) {
     backend
         .retain_primary_context(0)
         .unwrap_or_else(|e| panic!("CUDA device 0 is needed: {e}"));
-    let stream = backend.create_stream(0, Normal).unwrap();
-    let lane = Lane::new(LaneConfig::preset(Query, GpuHandle(0)), Some(stream));
+    let stream = backend.create_stream(0, Priority::Normal).unwrap();
+    let lane = Lane::new(LaneConfig::preset(LaneKind::Query, DeviceHandle::Gpu(0)), Some(stream));
     (backend, lane)
 }

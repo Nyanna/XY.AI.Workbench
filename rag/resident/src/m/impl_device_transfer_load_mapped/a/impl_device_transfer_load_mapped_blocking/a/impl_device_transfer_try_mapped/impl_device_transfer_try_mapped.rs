@@ -66,7 +66,7 @@ impl DeviceTransfer {
             warn!("nothing to map, using gather path");
             return Ok(None);
         }
-        let region = match self.backend.allocate(MappedHost, total, align) {
+        let region = match self.backend.allocate(ArenaKind::MappedHost, total, align) {
             Ok(region) => region,
             Err(e) => {
                 warn!("mapped allocation failed, using gather path: {e}");
@@ -75,11 +75,11 @@ impl DeviceTransfer {
         };
         for (&off, vector) in offsets.iter().zip(&vectors) {
             let written = usize::try_from(off)
-                .map_err(|_| ArenaExhausted)
+                .map_err(|_| DeviceTransferError::ArenaExhausted)
                 .and_then(|off| {
                     self.backend
                         .mapped_write(&region, off, vector)
-                        .map_err(Backend)
+                        .map_err(DeviceTransferError::Backend)
                 });
             if let Err(e) = written {
                 self.free_region(&region);

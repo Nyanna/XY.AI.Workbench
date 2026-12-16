@@ -15,7 +15,7 @@ impl Drop for WeightSet {
         let (Some(extent), Some(owner)) = (self.extent.take(), self.owner.take()) else {
             return;
         };
-        let Some(allocator) = owner.allocators.shared(Weights) else {
+        let Some(allocator) = owner.allocators.shared(ArenaKind::Weights) else {
             return;
         };
         if let Err(e) = allocator.free(&extent) {

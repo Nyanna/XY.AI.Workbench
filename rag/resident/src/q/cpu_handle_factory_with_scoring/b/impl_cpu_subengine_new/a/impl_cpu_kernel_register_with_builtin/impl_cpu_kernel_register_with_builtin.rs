@@ -11,7 +11,7 @@ impl CpuKernelRegister {
     pub(crate) fn with_builtin() -> Self {
         let register = Self::new();
         let isa = Isa::detect();
-        for metric in [Dot, NegL2Sq] {
+        for metric in [Metric::Dot, Metric::NegL2Sq] {
             let kernel: Arc<dyn CpuScoreKernel> = Arc::new(BuiltinKernel {
                 metric,
                 isa,

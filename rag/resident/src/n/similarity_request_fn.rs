@@ -46,20 +46,20 @@ pub(crate) fn similarity_request<'a>(
 ) -> Result<SimilarityRequest<'a>, ResidentTaskError> {
     let op = &step.step.node.operation;
     let kind = op.kind();
-    if kind != Similarity {
+    if kind != OperationKind::Similarity {
         return Err(
             op_error(device, kind, "the scorer resource runs Similarity and TopK only"),
         );
     }
-    let Some(Ram(Floats(query))) = step_input(&step.step.node.input)
+    let Some(StepOutput::Ram(RamData::Floats(query))) = step_input(&step.step.node.input)
     else {
         return Err(
-            Contract("Similarity expects a query vector".to_string()),
+            ResidentTaskError::Contract("Similarity expects a query vector".to_string()),
         );
     };
     if let Some(dim) = op.descriptor.params.dimension.filter(|d| *d != query.len()) {
         return Err(
-            Contract(
+            ResidentTaskError::Contract(
                 format!(
                     "Similarity expects a query of {dim} values, got {}", query.len()
                 ),
@@ -82,7 +82,7 @@ pub(crate) fn similarity_request<'a>(
             .clone()
             .unwrap_or_else(|| default_index.clone()),
         top_k: usize::MAX,
-        scope: op.config.scope.clone().unwrap_or(All),
+        scope: op.config.scope.clone().unwrap_or(Scope::All),
         scoring,
         precision: op.config.precision.unwrap_or_default(),
         extensions: Extensions::default(),
@@ -92,7 +92,7 @@ pub(crate) fn similarity_request<'a>(
 
 /// Inverse of the `Debug` names the expander writes into `OperationConfig::scorer`.
 pub(crate) fn parse_scoring(name: &str) -> Option<Scoring> {
-    [Cosine, DotProduct, NegEuclidean]
+    [Scoring::Cosine, Scoring::DotProduct, Scoring::NegEuclidean]
         .into_iter()
         .find(|scoring| format!("{scoring:?}") == name)
 }

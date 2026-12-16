@@ -22,7 +22,7 @@ fn padded_query_positions_stay_attended_in_batches() {
         &identity(),
         &multi(5),
         &["hello"],
-        Query,
+        EmbedMode::Query,
         &configText(),
         )
         .unwrap();

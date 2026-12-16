@@ -9,7 +9,7 @@ pub(crate) fn keyKernel(name: &str) -> KernelKey {
     KernelKey {
         name: name.to_string(),
         dtype: DTypeD::F32,
-        arch: Sm75,
+        arch: ArchLevel::Sm75,
         variant: Variant::default(),
     }
 }

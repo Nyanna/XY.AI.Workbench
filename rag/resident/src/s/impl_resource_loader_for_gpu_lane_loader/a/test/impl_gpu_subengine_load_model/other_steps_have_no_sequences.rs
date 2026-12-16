@@ -22,15 +22,15 @@ use std::option::Option::Some;
 #[test]
 fn other_steps_have_no_sequences() {
     let data = embed_task(&["abc"], Some(write_request(1)));
-    let texts = Data(Ram(TextList(vec!["abc".into()])));
-    let (tokenize, _task) = single_step(&data, TaskId(1), Tokenization, texts);
+    let texts = ChainInput::Data(StepOutput::Ram(RamData::TextList(vec!["abc".into()])));
+    let (tokenize, _task) = single_step(&data, TaskId(1), OperationKind::Tokenization, texts);
     assert!(tokenize.sequences().is_empty());
     assert_eq!(
         tokenize.batch_key(),
         Some(BatchKey(format!("Tokenization/{}", e5_model().0)))
     );
-    let floats = Data(Ram(Floats(vec![1.0; 4])));
-    let (write, _task) = single_step(&data, TaskId(1), IndexWrite, floats);
+    let floats = ChainInput::Data(StepOutput::Ram(RamData::Floats(vec![1.0; 4])));
+    let (write, _task) = single_step(&data, TaskId(1), OperationKind::IndexWrite, floats);
     assert!(write.sequences().is_empty());
     assert_eq!(write.batch_key(), None);
 }

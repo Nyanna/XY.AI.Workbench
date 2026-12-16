@@ -55,7 +55,7 @@ fn index_entries_arrive_in_the_vram_of_the_card() {
     assert_eq!(report.loaded, ids);
     assert!(report.failed.is_empty());
     assert!(report.bytes_moved > 0);
-    let region = sub.vram().arena_region(IndexSegments).unwrap();
+    let region = sub.vram().arena_region(ArenaKind::IndexSegments).unwrap();
     let mut arena = vec![0u8; region.len()];
     region.read(0, &mut arena).unwrap();
     for entry in &ids {

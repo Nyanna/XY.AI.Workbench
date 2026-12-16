@@ -27,18 +27,16 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
-use std::thread::sleep;
-use std::thread::spawn;
 use std::time::Duration;
 use std::vec::Vec;
 
 #[test]
 fn concurrent_requests_single_flight() {
     let f = fixture_withKernel(
-        GpuHandle(0),
+        DeviceHandle::Gpu(0),
         Some(ComputeCapability::new(7, 5)),
         Box::new(|r| {
-            sleep(Duration::from_millis(100));
+            std::thread::sleep(Duration::from_millis(100));
             ok_image(r)
         }),
         Box::new(|_, _| Ok(())),
@@ -47,7 +45,7 @@ fn concurrent_requests_single_flight() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let reg = f.reg.clone();
-            spawn(move || gpuKernel(reg.get(&keyKernel("scale")).unwrap()))
+            std::thread::spawn(move || gpuKernel(reg.get(&keyKernel("scale")).unwrap()))
         })
         .collect();
     let results: Vec<_> = handles.into_iter().map(|h| h.join().unwrap()).collect();

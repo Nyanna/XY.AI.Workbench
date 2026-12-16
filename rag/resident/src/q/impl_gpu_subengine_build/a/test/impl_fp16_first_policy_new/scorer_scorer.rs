@@ -3,5 +3,5 @@ use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
 
 pub(crate) fn scorerScorer() -> ResourceRequirements {
-    ResourceRequirements::new(Scorer, Any)
+    ResourceRequirements::new(ResourceKind::Scorer, ExecutionEnvironment::Any)
 }

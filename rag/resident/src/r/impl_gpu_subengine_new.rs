@@ -26,11 +26,11 @@ impl GpuSubengine {
         cfg.validate()?;
         let probe = backend.probe(info.ordinal);
         let detected = detect_capabilities(
-            GpuHandle(info.ordinal),
-            Some(&*probe),
-            &cfg.capability,
+                DeviceHandle::Gpu(info.ordinal),
+                Some(&*probe),
+                &cfg.capability,
             )
-            .map_err(Capability)?;
+            .map_err(GpuError::Capability)?;
         GpuSubengine::build(info, backend, shared, cfg, detected)
     }
 }

@@ -16,17 +16,17 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_bu
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::sync::Arc;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 #[test]
 fn abort_in_flight_abandons_claims_and_releases_leases() {
-    let (fx, done, _) = gpu_fx(Tasks(2), TestRunner::new(Pending));
+    let (fx, done, _) = gpu_fx(BatchLimit::Tasks(2), TestRunner::new(Launch::Pending));
     let t1 = entryLane(&fx.own, 1, Some("a"), &[]);
     let t2 = entryLane(&fx.own, 2, Some("a"), &[]);
     fx.exec_own();
     assert_eq!(t1.state(), StateQueue::Running);
     let holders = Arc::strong_count(&fx.res);
-    done.store(true, SeqCst);
+    done.store(true, Ordering::SeqCst);
     let mut finished = fx.completion.clone().unwrap().drain();
     let tasks = fx.res.abort_in_flight(finished.remove(0)).ok().unwrap();
     assert_eq!(tasks.len(), 2);

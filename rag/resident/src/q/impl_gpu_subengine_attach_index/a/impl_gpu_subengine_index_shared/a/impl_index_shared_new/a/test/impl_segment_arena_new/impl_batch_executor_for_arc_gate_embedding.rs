@@ -21,6 +21,6 @@ impl BatchExecutor for Arc<GateEmbedding> {
     ) -> Result<LaunchOutcome, String> {
         self.entered.lock().unwrap().send(()).unwrap();
         self.resume.lock().unwrap().recv().unwrap();
-        Ok(Hits { hits: 3 })
+        Ok(LaunchOutcome::Hits { hits: 3 })
     }
 }

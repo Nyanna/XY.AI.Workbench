@@ -10,9 +10,9 @@ use std::result::Result::Ok;
 #[test]
 fn preflight_ignores_other_axes() {
     let c = Combination::new()
-        .with(tile_size(), "zzz")
+        .with(crate::c::tile_size::tile_size(), "zzz")
         .unwrap()
-        .with(batch_sizeCapability(), "2")
+        .with(crate::c::batch_size_capability::batch_sizeCapability(), "2")
         .unwrap();
     assert_eq!(preflight(& c, 6, no_precision), Ok((2, ())));
 }

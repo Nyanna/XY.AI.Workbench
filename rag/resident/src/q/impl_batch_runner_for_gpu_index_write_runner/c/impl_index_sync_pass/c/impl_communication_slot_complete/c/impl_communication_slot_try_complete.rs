@@ -20,7 +20,7 @@ impl CommunicationSlot {
         &mut self,
         batch: &Manifest,
     ) -> Result<SlotOutput, CompletionError> {
-        let index = self.index.clone().ok_or(NoIndexAttached)?;
+        let index = self.index.clone().ok_or(CompletionError::NoIndexAttached)?;
         let mapping = Arc::clone(&self.mapping);
         let updates = Arc::clone(&self.updates);
         let residency = Arc::clone(&self.residency);
@@ -28,7 +28,7 @@ impl CommunicationSlot {
         let residency_guard = lock(&residency);
         let snap = mapping.snapshot();
         if snap.current.generation() != batch.generation() {
-            return Err(StaleMapping);
+            return Err(CompletionError::StaleMapping);
         }
         Ok(self.run_pass(batch, &snap, &*index, &mut *updates_guard, &residency_guard))
     }

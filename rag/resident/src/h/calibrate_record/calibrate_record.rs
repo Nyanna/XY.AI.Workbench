@@ -28,6 +28,6 @@ pub(crate) fn calibrate_record(
             &*req.backend,
             &req.config,
         )
-        .map_err(Calibration)?;
+        .map_err(PersistError::Calibration)?;
     record_from_report(req.fingerprint.clone(), &report)
 }

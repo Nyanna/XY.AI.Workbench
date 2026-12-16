@@ -23,7 +23,7 @@ impl Allocator {
         if region.arena() != self.arena || !self.bookkeeping.is_live(region)
             || pending.iter().any(|p| p.region == *region)
         {
-            return Err(StaleRegion);
+            return Err(AllocatorError::StaleRegion);
         }
         pending.push(Pending { region: *region, event });
         self.reap_locked(&mut pending);

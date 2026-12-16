@@ -41,27 +41,27 @@ pub(crate) fn record_from_report(
         .collect();
     let profiles = match derive_profiles(&measurements, DEFAULT_MERGE_THRESHOLD) {
         Ok(p) if !p.is_empty() => p,
-        _ => return Err(NoProfiles),
+        _ => return Err(PersistError::NoProfiles),
     };
     let mut unstable = false;
     let mut discarded = Vec::new();
     let mut pruned = Vec::new();
     for entry in &report.entries {
         match &entry.outcome {
-            Measured {
+            Outcome::Measured {
                 stable: false,
                 ..
             } if matches!(entry.stage, StageCalibration::Verification | StageCalibration::Full) => {
                 unstable = true;
             }
-            Discarded(reason) => {
+            Outcome::Discarded(reason) => {
                 discarded
                     .push(Annotated {
                         combination: entry.combination.clone(),
                         reason: discard_text(reason),
                     })
             }
-            Dominated => {
+            Outcome::Dominated => {
                 pruned
                     .push(Annotated {
                         combination: entry.combination.clone(),
@@ -82,9 +82,9 @@ pub(crate) fn record_from_report(
 
 pub(crate) fn discard_text(reason: &DiscardReason) -> String {
     match reason {
-        Failed(m) => format!("failed: {m}"),
-        NonFinite => "non-finite deviation".to_string(),
-        ExceedsMax => "exceeds max deviation".to_string(),
-        Other(m) => m.clone(),
+        DiscardReason::Failed(m) => format!("failed: {m}"),
+        DiscardReason::NonFinite => "non-finite deviation".to_string(),
+        DiscardReason::ExceedsMax => "exceeds max deviation".to_string(),
+        DiscardReason::Other(m) => m.clone(),
     }
 }

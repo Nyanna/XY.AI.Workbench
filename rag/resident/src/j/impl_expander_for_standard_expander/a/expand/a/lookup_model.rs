@@ -10,7 +10,7 @@ pub(crate) fn lookup_model<'a>(
 ) -> Result<&'a ModelDescriptor, ExpandErrorExpander> {
     models
         .get(model)
-        .ok_or_else(|| UnknownModel {
+        .ok_or_else(|| ExpandErrorExpander::UnknownModel {
             model: model.to_string(),
         })
 }

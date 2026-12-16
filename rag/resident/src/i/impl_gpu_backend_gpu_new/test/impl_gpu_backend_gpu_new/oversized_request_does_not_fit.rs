@@ -10,9 +10,9 @@ use std::result::Result::Err;
 #[test]
 fn oversized_request_does_not_fit() {
     let mut caps = ArenaCapacities::default();
-    caps.set(Weights, u64::MAX / 2);
-    match GpuBackendGpu::new(GpuHandle(0), caps, 0) {
-        Err(Budget(_)) | Err(DeviceMemoryUnavailable(_)) => {}
+    caps.set(ArenaKind::Weights, u64::MAX / 2);
+    match GpuBackendGpu::new(DeviceHandle::Gpu(0), caps, 0) {
+        Err(BackendErrorMemory::Budget(_)) | Err(BackendErrorMemory::DeviceMemoryUnavailable(_)) => {}
         other => panic!("unexpected: {other:?}"),
     }
 }

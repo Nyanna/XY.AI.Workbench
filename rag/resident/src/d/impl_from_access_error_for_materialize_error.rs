@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<AccessError> for MaterializeError {
     fn from(e: AccessError) -> Self {
-        Access(e)
+        MaterializeError::Access(e)
     }
 }

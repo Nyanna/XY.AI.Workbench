@@ -29,12 +29,12 @@ impl CalibrationBackend for TestBackend {
             panic!("backend panic");
         }
         if self.fail {
-            return Err(Fatal("boom".into()));
+            return Err(ProbeError::Fatal("boom".into()));
         }
         if let Some(g) = &self.gate {
             g.pass();
         }
-        let fast = c.value(&batch_sizeCapability()).map(|v| v.as_str()) == Some("8");
+        let fast = c.value(&crate::c::batch_size_capability::batch_sizeCapability()).map(|v| v.as_str()) == Some("8");
         Ok(Duration::from_micros(if fast { 100 } else { 200 }))
     }
 }

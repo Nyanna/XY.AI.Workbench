@@ -32,7 +32,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::a::lock::lock;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::task_output::task_output;
 use std::clone::Clone;
-use std::fs::remove_dir_all;
+use std::fs;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 
@@ -60,5 +60,5 @@ fn a_rewritten_resident_entry_moves_to_its_new_slot() {
     let resident = lock(gpu.inner.services.residency()).get(id).unwrap();
     assert_eq!(Some(resident.stamp), index.stamp(id));
     assert!(lock(&gpu.inner.state).retired_slots.contains(&(old, id)), "the old slot is retired");
-    let _ = remove_dir_all(&rig.dir);
+    let _ = fs::remove_dir_all(&rig.dir);
 }

@@ -18,22 +18,22 @@ impl InnerCpu {
         len: u64,
     ) -> Result<(&ArenaBuf, usize), BackendErrorMemory> {
         if !self.bookkeeping.is_live(region) {
-            return Err(StaleRegion);
+            return Err(BackendErrorMemory::StaleRegion);
         }
-        let end = offset.checked_add(len).ok_or(StaleRegion)?;
+        let end = offset.checked_add(len).ok_or(BackendErrorMemory::StaleRegion)?;
         if end > region.len() {
-            return Err(StaleRegion);
+            return Err(BackendErrorMemory::StaleRegion);
         }
-        let buf = self.buffers.get(&region.arena()).ok_or(StaleRegion)?;
+        let buf = self.buffers.get(&region.arena()).ok_or(BackendErrorMemory::StaleRegion)?;
         let start = region
             .offset()
             .checked_add(offset)
-            .ok_or(StaleRegion)?;
-        let abs_end = start.checked_add(len).ok_or(StaleRegion)?;
+            .ok_or(BackendErrorMemory::StaleRegion)?;
+        let abs_end = start.checked_add(len).ok_or(BackendErrorMemory::StaleRegion)?;
         if abs_end > buf.capacity {
-            return Err(StaleRegion);
+            return Err(BackendErrorMemory::StaleRegion);
         }
-        let start = usize::try_from(start).map_err(|_| StaleRegion)?;
+        let start = usize::try_from(start).map_err(|_| BackendErrorMemory::StaleRegion)?;
         Ok((buf, start))
     }
 }

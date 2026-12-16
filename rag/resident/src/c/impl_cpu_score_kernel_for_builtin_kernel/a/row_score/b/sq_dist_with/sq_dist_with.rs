@@ -1,4 +1,3 @@
-use crate::a::isa::Isa::Avx2Fma;
 use crate::a::isa::Isa;
 use crate::a::sq_dist_cpu::sq_distCpu;
 #[cfg(target_arch = "x86_64")]
@@ -9,7 +8,9 @@ pub(crate) fn sq_dist_with(isa: Isa, a: &[f32], b: &[f32]) -> f32 {
     assert_eq!(a.len(), b.len(), "sq_dist: length mismatch");
     match isa {
         #[cfg(target_arch = "x86_64")]
-        Avx2Fma => unsafe { sq_distCpuCompute(a, b) }
-        Scalar => sq_distCpu(a, b),
+        Isa::Avx2Fma => unsafe { sq_distCpuCompute(a, b) }
+        #[cfg(target_arch = "aarch64")]
+        Isa::Neon => unsafe { sq_dist_neon(a, b) }
+        Isa::Scalar => sq_distCpu(a, b),
     }
 }

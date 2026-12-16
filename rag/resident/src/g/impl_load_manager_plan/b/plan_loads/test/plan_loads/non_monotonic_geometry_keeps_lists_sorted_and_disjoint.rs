@@ -11,14 +11,14 @@ use std::ops::Index;
 fn non_monotonic_geometry_keeps_lists_sorted_and_disjoint() {
     let p = LoadPolicy::default().with_density(0.0);
     let s = EntrySet::from_ranges([0..12u64]);
-    let plans = plan_loads(&s, Regular, &Interleaved, &p);
+    let plans = plan_loads(&s, Access::Regular, &Interleaved, &p);
     assert_eq!(plans.len(), 2);
-    let Segments { segments, bytes } = &plans[0] else {
+    let LoadPlan::Segments { segments, bytes } = &plans[0] else {
         panic!("segments plan expected");
     };
     assert_eq!(segments, & vec![0, 1]);
     assert_eq!(* bytes, 2000);
-    let Gather { entries, bytes } = &plans[1] else {
+    let LoadPlan::Gather { entries, bytes } = &plans[1] else {
         panic!("gather plan expected");
     };
     assert_eq!(entries, & vec![2, 5, 8, 11]);

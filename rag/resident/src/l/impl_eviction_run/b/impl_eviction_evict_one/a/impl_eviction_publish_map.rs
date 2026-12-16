@@ -14,7 +14,7 @@ impl Eviction {
         for attempt in 1..=MAP_PUBLISH_ATTEMPTS {
             match self.store.publish(map) {
                 Ok(_) => return,
-                Err(StaleMapping { .. }) if attempt < MAP_PUBLISH_ATTEMPTS => {
+                Err(MapError::StaleMapping { .. }) if attempt < MAP_PUBLISH_ATTEMPTS => {
                     match self.store.next() {
                         Ok(mut next) => {
                             if !next.remove(segment) {

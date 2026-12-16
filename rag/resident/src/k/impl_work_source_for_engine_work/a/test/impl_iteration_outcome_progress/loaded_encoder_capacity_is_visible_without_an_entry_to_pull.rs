@@ -23,6 +23,7 @@ fn loaded_encoder_capacity_is_visible_without_an_entry_to_pull() {
     
     
     
+    use std::sync::Arc;
 
     let now = Instant::now();
     let idle = buildSubengine(5, false, true, allow_flag());
@@ -32,7 +33,7 @@ fn loaded_encoder_capacity_is_visible_without_an_entry_to_pull() {
     let registry = idle.registrySubengine.clone();
     let mut feed = Arc::new(idle.engine);
     assert!(!feed.has_idle_capacity(ResourceKind::Encoder));
-    let Started(ticket) = registry.request_init(ENC, 0, now) else {
+    let InitRequest::Started(ticket) = registry.request_init(ENC, 0, now) else {
         panic!("expected a load ticket");
     };
     ticket.run(now).unwrap();

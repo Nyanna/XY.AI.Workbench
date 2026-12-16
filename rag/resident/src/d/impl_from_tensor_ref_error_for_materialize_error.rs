@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<TensorRefError> for MaterializeError {
     fn from(e: TensorRefError) -> Self {
-        Tensor(e)
+        MaterializeError::Tensor(e)
     }
 }

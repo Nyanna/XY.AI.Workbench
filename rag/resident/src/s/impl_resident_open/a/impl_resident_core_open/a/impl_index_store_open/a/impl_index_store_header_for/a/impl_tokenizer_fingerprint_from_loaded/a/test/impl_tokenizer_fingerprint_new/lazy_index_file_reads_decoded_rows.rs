@@ -13,7 +13,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::write_file_parquet::write_fileParquet;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::write_temp_parquet::write_tempParquet;
 use std::default::Default;
-use std::fs::remove_file;
 use std::ops::Deref;
 use std::option::Option::Some;
 
@@ -40,5 +39,5 @@ fn lazy_index_file_reads_decoded_rows() {
             assert_eq!(file.stamp_counter().unwrap().max_raw(), Some(30));
         }
     }
-    let _ = remove_file(path);
+    let _ = std::fs::remove_file(path);
 }

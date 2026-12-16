@@ -11,7 +11,7 @@ use std::option::Option::Some;
 #[test]
 fn embed_yields_texts_and_write_plan() {
     let (input, plan) = embed_task(&["x", "y"], Some(write_request(2))).into_parts();
-    let Data(Ram(TextList(texts))) = input else {
+    let ChainInput::Data(StepOutput::Ram(RamData::TextList(texts))) = input else {
         panic!("embed must start with a text list");
     };
     assert_eq!(texts, ["x", "y"]);

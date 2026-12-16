@@ -5,12 +5,12 @@ use std::string::ToString;
 #[test]
 fn message_variants_name_their_detail() {
     let cases = [
-        (Config("cfg-detail".into()), "configuration", "cfg-detail"),
-        (Model("model-detail".into()), "model", "model-detail"),
-        (Engine("engine-detail".into()), "engine", "engine-detail"),
-        (Device("device-detail".into()), "device", "device-detail"),
-        (Index("index-detail".into()), "index", "index-detail"),
-        (Task("task-detail".into()), "task", "task-detail"),
+        (ResidentError::Config("cfg-detail".into()), "configuration", "cfg-detail"),
+        (ResidentError::Model("model-detail".into()), "model", "model-detail"),
+        (ResidentError::Engine("engine-detail".into()), "engine", "engine-detail"),
+        (ResidentError::Device("device-detail".into()), "device", "device-detail"),
+        (ResidentError::Index("index-detail".into()), "index", "index-detail"),
+        (ResidentError::Task("task-detail".into()), "task", "task-detail"),
     ];
     for (error, category, detail) in cases {
         let text = error.to_string();

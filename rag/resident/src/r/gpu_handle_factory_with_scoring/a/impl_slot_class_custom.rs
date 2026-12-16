@@ -8,7 +8,7 @@ use std::result::Result;
 impl SlotClass {
     pub(crate) fn custom(max_tokens: u32) -> Result<SlotClass, SlotError> {
         if max_tokens == 0 || max_tokens > MAX_CLASS_TOKENS {
-            return Err(InvalidClass {
+            return Err(SlotError::InvalidClass {
                 max_tokens,
             });
         }

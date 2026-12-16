@@ -41,11 +41,11 @@ where
                 drop(batch);
                 self.abandon(slot, lane, claims, lease);
             }
-            Ok(Finished) => {
+            Ok(Launch::Finished) => {
                 drop(batch);
                 self.conclude(slot, lane, claims, lease, entries, start);
             }
-            Ok(Pending) => {
+            Ok(Launch::Pending) => {
                 self.park(slot, lane, batch, claims, lease, entries, start);
             }
         }

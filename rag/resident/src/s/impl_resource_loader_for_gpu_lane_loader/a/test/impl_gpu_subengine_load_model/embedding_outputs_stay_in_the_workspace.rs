@@ -70,13 +70,13 @@ fn embedding_outputs_stay_in_the_workspace() {
     lane.record_event().unwrap().wait().unwrap();
     runner.collect(&mut lane, batch, Ok(()));
 
-    let allocator = workspace.allocators.allocator(Workspace).unwrap();
+    let allocator = workspace.allocators.allocator(ArenaKind::Workspace).unwrap();
     for (host, device) in host_tasks.iter().zip(&device_tasks) {
-        let Ok(Floats(expected)) = task_output(host) else {
+        let Ok(RamData::Floats(expected)) = task_output(host) else {
             panic!("the materializing run must embed every task");
         };
         let result = match device.result() {
-            Some(Ok(Device(result))) => result.clone(),
+            Some(Ok(StepOutput::Device(result))) => result.clone(),
             other => panic!("the output must stay on the device: {other:?}"),
         };
         assert!(allocator.bookkeeping.is_live(&result.handle));

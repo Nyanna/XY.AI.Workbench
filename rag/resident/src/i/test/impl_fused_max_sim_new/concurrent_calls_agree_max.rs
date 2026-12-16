@@ -12,7 +12,6 @@ use crate::i::impl_fused_max_sim_new::tests::queries::queries;
 use crate::i::impl_fused_max_sim_new::tests::tiled::tiled;
 use std::default::Default;
 use std::sync::Arc;
-use std::thread::scope;
 use std::vec::Vec;
 
 #[test]
@@ -22,7 +21,7 @@ fn concurrent_calls_agreeMax() {
     let qs: Vec<&[f32]> = vec![& q0, & q1];
     let op = tiled(&Arc::new(CpuOps::default()), 2);
     let want = f.expected(0..3, &qs, 3);
-    scope(|s| {
+    std::thread::scope(|s| {
         for _ in 0..4 {
             s.spawn(|| {
                 let got = op.top_k(&f.req(f.variable(), 0..3, &qs, 3)).unwrap();

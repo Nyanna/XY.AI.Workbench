@@ -12,7 +12,6 @@ use crate::a::dot_cpu::dotCpu;
 use crate::a::lock::lock;
 use std::cmp::PartialEq;
 use std::collections::HashMap;
-use std::mem::take;
 use std::ops::DerefMut;
 use std::option::Option::None;
 use std::option::Option::Some;
@@ -31,7 +30,7 @@ impl NormCache {
         dtype: DTypeD,
         ring: &[RingEntry],
     ) -> Result<Vec<f32>, String> {
-        let mut known = take(&mut *lock(&self.norms));
+        let mut known = std::mem::take(&mut *lock(&self.norms));
         let mut kept = HashMap::with_capacity(ring.len());
         let mut norms = Vec::with_capacity(ring.len());
         for item in ring {

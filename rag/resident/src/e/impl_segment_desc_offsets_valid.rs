@@ -8,8 +8,8 @@ impl SegmentDesc {
     /// Variable layout: `offsets.len() == entries + 1` and non-decreasing. Fixed: always true.
     pub(crate) fn offsets_valid(&self, offsets: &[u64]) -> bool {
         match self.layout {
-            Fixed { .. } => true,
-            Variable { .. } => {
+            SegmentLayout::Fixed { .. } => true,
+            SegmentLayout::Variable { .. } => {
                 let expected = match self.entries.checked_add(1) {
                     Some(n) => n,
                     None => return false,

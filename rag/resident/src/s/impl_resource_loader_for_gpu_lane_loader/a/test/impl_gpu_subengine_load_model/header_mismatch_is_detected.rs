@@ -13,7 +13,7 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_lo
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_load_model::tests::scratch_dir_scratch_dir::scratch_dirScratchDir;
 use std::clone::Clone;
 use std::convert::Into;
-use std::fs::remove_dir_all;
+use std::fs;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 
@@ -35,7 +35,7 @@ fn header_mismatch_is_detected() {
     query.query_prefix = "question: ".into();
     for other in [passage, query] {
         match IndexStore::open(&dir, "docs", &other) {
-            Err(Index(message)) => {
+            Err(ResidentError::Index(message)) => {
                 assert!(message.contains("docs"), "{message}")
             }
             Err(e) => panic!("unexpected error {e:?}"),
@@ -43,5 +43,5 @@ fn header_mismatch_is_detected() {
         }
     }
     assert!(IndexStore::open(& dir, "docs", & descriptor).is_ok());
-    remove_dir_all(&dir).unwrap();
+    fs::remove_dir_all(&dir).unwrap();
 }

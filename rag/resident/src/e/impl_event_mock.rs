@@ -11,11 +11,11 @@ use std::sync::Mutex;
 impl Event {
     pub(crate) fn mock() -> (Event, MockEventControl) {
         let state = Arc::new(MockState {
-            status: Mutex::new(Pending),
+            status: Mutex::new(MockStatus::Pending),
             cv: Condvar::new(),
         });
         let event = Event {
-            inner: Arc::new(Mock(state.clone())),
+            inner: Arc::new(InnerDevice::Mock(state.clone())),
         };
         (event, MockEventControl { state })
     }

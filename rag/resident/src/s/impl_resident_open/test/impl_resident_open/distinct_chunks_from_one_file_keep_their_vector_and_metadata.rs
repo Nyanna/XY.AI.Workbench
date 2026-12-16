@@ -30,8 +30,7 @@ use crate::e::resident_descriptor::resident_descriptor;
 use std::borrow::ToOwned;
 use std::clone::Clone;
 use std::cmp::PartialEq;
-use std::fs::create_dir;
-use std::fs::write;
+use std::fs;
 use std::iter::Iterator;
 use std::ops::Fn;
 use std::ops::Sub;
@@ -43,10 +42,10 @@ use tokenizers::Tokenizer;
 fn distinct_chunks_from_one_file_keep_their_vector_and_metadata() {
     let tmp = TempIngest::new();
     let root = tmp.0.join("sources");
-    create_dir(&root).unwrap();
+    fs::create_dir(&root).unwrap();
     let lines = ["blue green red.\n", "cat dog mouse.\n"];
     let text = lines.concat();
-    write(root.join("a.txt"), &text).unwrap();
+    fs::write(root.join("a.txt"), &text).unwrap();
     let mut cfg = tmp.config();
     let descriptor = resident_descriptor(&cfg.model_dir).unwrap();
     let mut tokenizer = Tokenizer::from_file(cfg.model_dir.join(TOKENIZER_FILE_NAME))
@@ -84,9 +83,9 @@ fn distinct_chunks_from_one_file_keep_their_vector_and_metadata() {
         .iter()
         .map(|chunk| {
             let text = &text[chunk.byte_range.clone()];
-            let Embeddings(mut rows) = resident
+            let TaskResult::Embeddings(mut rows) = resident
                 .core
-                .embed(vec![text.to_owned()], Passage, None)
+                .embed(vec![text.to_owned()], EmbeddingMode::Passage, None)
                 .unwrap() else {
                 panic!("expected a passage embedding");
             };

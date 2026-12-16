@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<GpuKernelError> for MeasureError {
     fn from(e: GpuKernelError) -> Self {
-        Gpu(e)
+        MeasureError::Gpu(e)
     }
 }

@@ -6,13 +6,13 @@ use std::option::Option::None;
 #[test]
 fn scope_names_and_kinds() {
     let cases = [
-        (All, "all"),
-        (Range { start: 5, end: 1 }, "range"),
-        (Set(EntrySet::empty()), "set"),
-        (Subtree { root: 1 }, "subtree"),
-        (Prefix { bytes: vec![] }, "prefix"),
+        (Scope::All, "all"),
+        (Scope::Range { start: 5, end: 1 }, "range"),
+        (Scope::Set(EntrySet::empty()), "set"),
+        (Scope::Subtree { root: 1 }, "subtree"),
+        (Scope::Prefix { bytes: vec![] }, "prefix"),
         (
-            Centroid {
+            Scope::Centroid {
                 count: 3,
                 radius: None,
             },

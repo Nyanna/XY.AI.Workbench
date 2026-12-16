@@ -11,7 +11,7 @@ fn bitmap_equals_ranges() {
     let a = EntrySet::from_ids(ids.iter().copied());
     assert!(is_bitmap(& a));
     let b = EntrySet {
-        repr: Runs(ids.iter().map(|&i| (i, i)).collect()),
+        repr: Repr::Runs(ids.iter().map(|&i| (i, i)).collect()),
         len: ids.len() as u128,
     };
     assert_eq!(a, b);

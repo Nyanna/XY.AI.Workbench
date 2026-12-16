@@ -7,8 +7,8 @@ use std::string::ToString;
 
 pub(crate) fn requested_model(spec: &TaskSpec) -> String {
     match spec {
-        Embedding { task, .. } => task.model.as_str().to_string(),
-        Similarity(similarity) => similarity.model.as_str().to_string(),
-        Other { .. } => String::new(),
+        TaskSpec::Embedding { task, .. } => task.model.as_str().to_string(),
+        TaskSpec::Similarity(similarity) => similarity.model.as_str().to_string(),
+        TaskSpec::Other { .. } => String::new(),
     }
 }

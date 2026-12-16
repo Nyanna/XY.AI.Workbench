@@ -24,6 +24,6 @@ fn expand_routes_in_order() {
     assert_eq!(p.ops_queue(QueueKind::Gpu).len(), 2);
     assert_eq!(p.ops_queue(QueueKind::Cpu).len(), 1);
     assert_eq!(p.ops_queue(QueueKind::Shared).len(), 0);
-    let c = p.ops_queue(Gpu).take().unwrap();
+    let c = p.ops_queue(QueueKind::Gpu).take().unwrap();
     assert_eq!(* c.meta(), 0);
 }

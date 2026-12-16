@@ -31,7 +31,7 @@ use std::vec::Vec;
 #[test]
 fn precheck_order_and_no_side_effects() {
     let (_d, model) = load_model();
-    let enc = Encoder::new(model, None, Mean, Normalization::L2, DTypeD::F32)
+    let enc = Encoder::new(model, None, Pooling::Mean, Normalization::L2, DTypeD::F32)
         .unwrap();
     let lane = laneEncoder();
     let good_in = batchEncoder(&[1; 4], &[1; 4], 2, 2);
@@ -46,7 +46,7 @@ fn precheck_order_and_no_side_effects() {
     for (i, o, what, exp, act) in cases {
         let (tx, rx) = oneshot();
         match enc.encode_async(&lane, &i, &o, 2, 2, vec![tx]) {
-            Err(Incompatible { what: w, expected, actual }) => {
+            Err(EncoderError::Incompatible { what: w, expected, actual }) => {
                 assert_eq!((w, expected.as_str(), actual.as_str()), (what, exp, act));
             }
             other => panic!("unexpected {:?}", other.map(| _ | ())),
@@ -56,7 +56,7 @@ fn precheck_order_and_no_side_effects() {
     let layout = LayoutLayout::new(vec![2, 2, 2], vec![32, 8, 4], DTypeD::U32).unwrap();
     let strided = TensorRef::new(regionEncoder(128), layout).unwrap();
     match enc.encode_async(&lane, &strided, &good_out, 2, 2, vec![]) {
-        Err(Incompatible { what, expected, actual }) => {
+        Err(EncoderError::Incompatible { what, expected, actual }) => {
             assert_eq!(what, "input");
             assert_eq!(expected, "contiguous");
             assert!(actual.contains("[32, 8, 4]"));

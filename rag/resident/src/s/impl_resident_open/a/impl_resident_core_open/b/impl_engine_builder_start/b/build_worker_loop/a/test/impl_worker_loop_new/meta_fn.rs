@@ -4,5 +4,5 @@ use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
 
 pub(crate) fn meta(environment: ExecutionEnvironment, id: u32) -> Meta {
-    Meta(ResourceRequirements::new(Encoder, environment), id)
+    Meta(ResourceRequirements::new(ResourceKind::Encoder, environment), id)
 }

@@ -13,10 +13,10 @@ use crate::q::cpu_handle_factory_with_scoring::a::impl_cpu_subengine_register_mo
 fn multi_vector_uses_markers_and_pads_only_queries() {
     let t = loadedText(16);
     let schema = multi(5);
-    let q = encode_texts(&t, &identity(), &schema, &["hello"], Query)
+    let q = encode_texts(&t, &identity(), &schema, &["hello"], EmbedMode::Query)
         .unwrap();
     assert_eq!(q, vec![vec![7, 2, MASKText, MASKText, MASKText]]);
-    let p = encode_texts(&t, &identity(), &schema, &["hello"], Passage)
+    let p = encode_texts(&t, &identity(), &schema, &["hello"], EmbedMode::Passage)
         .unwrap();
     assert_eq!(p, vec![vec![8, 2]]);
 }

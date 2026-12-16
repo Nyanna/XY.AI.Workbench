@@ -14,11 +14,11 @@ use std::result::Result;
 
 impl Lane {
     pub(crate) fn record_event(&self) -> Result<Event, LaneError> {
-        let stream = self.stream.as_deref().ok_or(NoStreamBackend)?;
+        let stream = self.stream.as_deref().ok_or(LaneError::NoStreamBackend)?;
         let backend = stream
             .record_event()
             .map_err(|cause| {
-                Record(EventError {
+                LaneError::Record(EventError {
                     device: self.cfg.device,
                     cause,
                 })
@@ -28,7 +28,3 @@ impl Lane {
         Ok(event)
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_lane_record_event.rs"]
-mod tests;

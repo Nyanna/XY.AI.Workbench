@@ -13,15 +13,15 @@ use std::string::String;
 #[test]
 fn empty_marker_adds_no_lead() {
     let t = loadedEncoding(32);
-    let schema = MultiVector(MultiVectorSchema {
+    let schema = EncodingSchema::MultiVector(MultiVectorSchema {
         query_marker: String::new(),
         document_marker: String::new(),
         max_query_len: 4,
         max_document_len: 4,
         mask_token_id: MASKEncoding,
     });
-    let q = schema.encode(&t, "hello", Query).unwrap();
+    let q = schema.encode(&t, "hello", EmbedMode::Query).unwrap();
     assert_eq!(q.ids, vec![CLS, 2, SEP, MASKEncoding]);
-    let d = schema.encode(&t, "", Passage).unwrap();
+    let d = schema.encode(&t, "", EmbedMode::Passage).unwrap();
     assert_eq!(d.ids, vec![CLS, SEP]);
 }

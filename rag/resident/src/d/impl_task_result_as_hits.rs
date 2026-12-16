@@ -7,7 +7,7 @@ use std::option::Option;
 impl TaskResult {
     pub(crate) fn as_hits(&self) -> Option<&[HitResult]> {
         match self {
-            Hits(v) => Some(v),
+            TaskResult::Hits(v) => Some(v),
             _ => None,
         }
     }

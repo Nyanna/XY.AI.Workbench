@@ -37,7 +37,7 @@ fn warm_up_runs_without_held_lock() {
     *lock(&cell) = Some(Arc::clone(&launcher));
     let lane = RecordingLane::default();
     let key = key_of("op");
-    launcher.launch(Direct, &key, &lane, &vec![]).unwrap();
+    launcher.launch(LaunchMode::Direct, &key, &lane, &vec![]).unwrap();
     assert!(probe.reached.load(Ordering::SeqCst));
     assert!(! probe.observed_warm.load(Ordering::SeqCst));
     assert!(launcher.is_warm(& key));

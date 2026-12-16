@@ -4,5 +4,5 @@ use std::result::Result::Ok;
 use std::result::Result;
 
 pub(crate) fn no_time() -> Result<TimeProbe, MeasureError> {
-    Ok(Interrupted)
+    Ok(TimeProbe::Interrupted)
 }

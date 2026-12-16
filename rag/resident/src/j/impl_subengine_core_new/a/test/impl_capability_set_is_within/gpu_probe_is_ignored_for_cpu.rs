@@ -20,9 +20,9 @@ use std::option::Option::Some;
 fn gpu_probe_is_ignored_for_cpu() {
     let probe = FakeProbe { cc: None, name: None };
     let det = detect_capabilities(
-        CpuHandle,
-        Some(&probe),
-        &CapabilityConfig::default(),
+            DeviceHandle::Cpu,
+            Some(&probe),
+            &CapabilityConfig::default(),
         )
         .unwrap();
     assert!(has(& det.capabilities, crate::c::operands::operands(), crate::c::fp32_fn::fp32()));

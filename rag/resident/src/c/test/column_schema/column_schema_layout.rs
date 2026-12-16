@@ -8,7 +8,6 @@ use crate::a::col_target_file::COL_TARGET_FILE;
 use crate::a::col_vector::COL_VECTOR;
 use crate::b::format_error::FormatError;
 use crate::c::column_schema::column_schema;
-use arrow::datatypes::DataType::FixedSizeList;
 use arrow::datatypes::DataType;
 use std::iter::Iterator;
 use std::vec::Vec;
@@ -25,7 +24,7 @@ fn column_schema_layout() {
     assert_eq!(s.field(0).data_type(), & DataType::UInt64);
     assert_eq!(s.field(1).data_type(), & DataType::UInt64);
     match s.field(2).data_type() {
-        FixedSizeList(item, n) => {
+        DataType::FixedSizeList(item, n) => {
             assert_eq!(* n, 384);
             assert_eq!(item.name(), "item");
             assert_eq!(item.data_type(), & DataType::Float16);

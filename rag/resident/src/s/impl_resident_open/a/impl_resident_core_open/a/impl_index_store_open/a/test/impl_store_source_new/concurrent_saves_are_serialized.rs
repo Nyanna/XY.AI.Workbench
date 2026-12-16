@@ -14,7 +14,6 @@ use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::Ordering;
-use std::thread::spawn;
 use std::time::Duration;
 use std::vec::Vec;
 
@@ -30,7 +29,7 @@ fn concurrent_saves_are_serialized() {
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let saver = saver.clone();
-            spawn(move || saver.save().unwrap())
+            std::thread::spawn(move || saver.save().unwrap())
         })
         .collect();
     let outcomes: Vec<SaveOutcome> = handles

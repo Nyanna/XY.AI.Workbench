@@ -14,7 +14,7 @@ fn error_display_stringsModel() {
         RegistryError::Load { architecture : "bert".into(), reason : "kaputt".into() }
         .to_string(), "Encoder-Laden fehlgeschlagen (bert): kaputt"
     );
-    let inner = Incompatible {
+    let inner = ModelConfigError::Incompatible {
         reason: "x".into(),
     };
     assert_eq!(RegistryError::Config(inner.clone()).to_string(), inner.to_string());

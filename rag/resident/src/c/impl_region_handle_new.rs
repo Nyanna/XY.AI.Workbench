@@ -14,7 +14,7 @@ impl RegionHandle {
         len: u64,
         generation: Generation,
     ) -> Result<RegionHandle, RegionError> {
-        offset.checked_add(len).ok_or(Overflow)?;
+        offset.checked_add(len).ok_or(RegionError::Overflow)?;
         Ok(RegionHandle { arena, offset, len, generation })
     }
 }

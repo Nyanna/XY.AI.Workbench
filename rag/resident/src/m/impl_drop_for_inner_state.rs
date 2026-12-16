@@ -8,16 +8,15 @@ use crate::d::segment_arena_error::SegmentArenaError;
 use crate::j::state_state::StateState;
 use crate::g::unpublished::Unpublished;
 use log::warn;
-use std::mem::take;
 use std::ops::Drop;
 use std::result::Result::Err;
 
 impl Drop for InnerState {
     fn drop(&mut self) {
         let state = self.state.get_mut().unwrap_or_else(|e| e.into_inner());
-        for open in take(&mut state.unpublished) {
-            if let Err(e) = self.services.arena().release(&open.segment, None) {
-                warn!("gpu_manager: unpublished segment not released: {e}");
+        for open in std::mem::take(&mut state.unpublished) {
+            if let Err(e) = self.services.arena().release(&open.segment, Readers::None) {
+                log::warn!("gpu_manager: unpublished segment not released: {e}");
             }
         }
     }

@@ -1,6 +1,6 @@
 use crate::i::eviction::Eviction;
 use crate::f::eviction_outcome::EvictionOutcome;
-use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::fx_eviction::FxEviction;
+use crate::l::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
 use crate::h::mapping_store::MappingStore;
 use crate::b::region_handle::RegionHandle;
 use crate::c::segment_table::SegmentTable;
@@ -13,13 +13,13 @@ use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_r
 #[test]
 fn segment_only_in_map_uses_published_epoch() {
     let fx = FxEviction::new();
-    let spec = fx.add(1, Ram, 10, 1.0, 0);
+    let spec = fx.add(1, TierEviction::Ram, 10, 1.0, 0);
     let mut table = fx.swap.next_table();
     assert!(table.remove(& spec.region));
     fx.swap.publish(table).unwrap();
     let table_epoch = fx.swap.published_epoch();
     let map_before = fx.store.epoch();
-    let out = fx.ev.evict_idle(Ram, fx.at(1000));
+    let out = fx.ev.evict_idle(TierEviction::Ram, fx.at(1000));
     assert_eq!(victims(& out), vec![1]);
     assert_eq!(fx.swap.published_epoch(), table_epoch);
     assert_eq!(fx.store.epoch(), map_before + 1);

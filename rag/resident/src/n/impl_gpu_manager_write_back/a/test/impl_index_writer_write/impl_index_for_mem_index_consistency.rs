@@ -61,7 +61,7 @@ impl Index for MemIndexConsistency {
     fn write(&self, id: EntryId, p: PayloadRef<'_>) -> Result<Stamp, IndexError> {
         let elem = self.dtype().size_in_bytes();
         if p.vector.len() % elem != 0 {
-            return Err(InvalidVectorLength {
+            return Err(IndexError::InvalidVectorLength {
                 len: p.vector.len(),
                 elem_size: elem,
             });

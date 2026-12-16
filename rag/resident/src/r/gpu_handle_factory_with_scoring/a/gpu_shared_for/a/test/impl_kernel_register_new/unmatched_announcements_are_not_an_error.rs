@@ -15,7 +15,7 @@ fn unmatched_announcements_are_not_an_error() {
     let r = cpu_rig();
     r.core
         .announce(
-            &ResourceRequirements::new(Encoder, Any)
+            &ResourceRequirements::new(ResourceKind::Encoder, ExecutionEnvironment::Any)
                 .with_model(ModelId::new("nobody-owns-this")),
         );
     assert!(r.core.activate().is_ok());

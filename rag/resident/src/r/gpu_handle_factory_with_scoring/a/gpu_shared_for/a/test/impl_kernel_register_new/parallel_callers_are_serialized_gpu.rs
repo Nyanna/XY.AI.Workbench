@@ -10,7 +10,6 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_shared_for::a::impl_kernel
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
-use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]
@@ -19,7 +18,7 @@ fn parallel_callers_are_serializedGpu() {
     let handles: Vec<_> = (0..4)
         .map(|_| {
             let fx = Arc::clone(&fx);
-            spawn(move || fx.gpu.deviation(&comboGpu("2")).unwrap())
+            std::thread::spawn(move || fx.gpu.deviation(&comboGpu("2")).unwrap())
         })
         .collect();
     for h in handles {

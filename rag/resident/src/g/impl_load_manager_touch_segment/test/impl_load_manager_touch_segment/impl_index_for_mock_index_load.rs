@@ -23,12 +23,12 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Weak;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 use std::vec::Vec;
 
 impl Index for MockIndexLoad {
     fn access_methods(&self) -> &[AccessMethod] {
-        &[Centroid]
+        &[AccessMethod::Centroid]
     }
 
     fn delete(&self, _id: EntryId) -> Result<Option<Stamp>, IndexError> {
@@ -56,13 +56,13 @@ impl Index for MockIndexLoad {
     }
 
     fn summary(&self, node: NodeId) -> Result<SummaryIndex, IndexError> {
-        self.calls.fetch_add(1, SeqCst);
+        self.calls.fetch_add(1, Ordering::SeqCst);
         if let Some(m) = self.manager.get().and_then(Weak::upgrade) {
             let _ = m.resident_bytes();
         }
         match self.mode {
-            Mode::Unsupported => Err(IndexError::Unsupported(Centroid)),
-            FailOn(n) if n == node.0 => Err(NotFound),
+            Mode::Unsupported => Err(IndexError::Unsupported(AccessMethod::Centroid)),
+            Mode::FailOn(n) if n == node.0 => Err(IndexError::NotFound),
             _ => {
                 Ok(SummaryIndex {
                     node,
@@ -79,6 +79,6 @@ impl Index for MockIndexLoad {
         _id: EntryId,
         _payload: PayloadRef<'_>,
     ) -> Result<Stamp, IndexError> {
-        Err(IndexError::Unsupported(Range))
+        Err(IndexError::Unsupported(AccessMethod::Range))
     }
 }

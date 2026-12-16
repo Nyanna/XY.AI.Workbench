@@ -16,6 +16,6 @@ use std::result::Result::Err;
 fn subtree_passes_index_errors_through() {
     let index = tree_index();
     let out = ScopeResolverRegistry::default()
-        .resolve(&Subtree { root: 99 }, &ctx(&index, None));
+        .resolve(&Scope::Subtree { root: 99 }, &ctx(&index, None));
     assert_eq!(out, Err(ResolveError::Index(IndexError::NotFound)));
 }

@@ -28,7 +28,7 @@ async fn cascade_stops_immediately_and_reports_enqueue_errors() {
             &q,
             num_item(0),
             |r| match r {
-                Ok(Num(n)) => Some(num_item(*n + 1)),
+                Ok(Out::Num(n)) => Some(num_item(*n + 1)),
                 _ => None,
             },
         )

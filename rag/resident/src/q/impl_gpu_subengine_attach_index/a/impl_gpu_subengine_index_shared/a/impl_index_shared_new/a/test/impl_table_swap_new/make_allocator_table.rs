@@ -12,14 +12,14 @@ use std::sync::Arc;
 
 pub(crate) fn make_allocatorTable(capacity: u64) -> Arc<Allocator> {
     let mut caps = ArenaCapacities::default();
-    caps.set(IndexSegments, capacity);
+    caps.set(ArenaKind::IndexSegments, capacity);
     let set = Arc::new(ArenaSet::new(caps));
     let budget = Budget {
         free: u64::MAX / 2,
         total: u64::MAX / 2,
         generation_reserve: 0,
     };
-    let arena = set.ensure(IndexSegments, &budget).unwrap();
+    let arena = set.ensure(ArenaKind::IndexSegments, &budget).unwrap();
     let bookkeeping = Arc::new(Bookkeeping::new(set));
-    Arc::new(Allocator::new(arena, GpuKind, bookkeeping))
+    Arc::new(Allocator::new(arena, DeviceKind::Gpu, bookkeeping))
 }

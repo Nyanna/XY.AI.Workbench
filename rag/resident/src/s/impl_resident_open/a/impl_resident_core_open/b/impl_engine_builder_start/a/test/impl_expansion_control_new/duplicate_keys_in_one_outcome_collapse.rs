@@ -8,7 +8,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 #[test]
 fn duplicate_keys_in_one_outcome_collapse() {
     let control = ExpansionControl::new();
-    let kind = Index;
+    let kind = ResourceKind::Index;
     control.report_iteration(kind, &idleBackpressure(vec![notice(kind, "a"), notice(kind, "a")]));
     assert_eq!(control.notifications(kind).len(), 1);
 }

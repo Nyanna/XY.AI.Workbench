@@ -1,6 +1,6 @@
-use crate::d::ram_data::RamData::ScoredHitResult as RamDataScoredHitResult;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
+use crate::d::ram_data::RamData;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::c::scored_hit_result::ScoredHitResult;
 use crate::f::step_output::StepOutput;
@@ -18,9 +18,9 @@ pub(crate) fn task_result(
     kind: TaskResultKind,
     output: StepOutput,
 ) -> Result<TaskResult, ResidentTaskError> {
-    let Ram(data) = output else {
+    let StepOutput::Ram(data) = output else {
         return Err(
-            Contract(
+            ResidentTaskError::Contract(
                 format!(
                     "{kind:?} result is still on the device; the last step must materialize"
                 ),
@@ -28,20 +28,20 @@ pub(crate) fn task_result(
         );
     };
     match (kind, data) {
-        (TaskResultKind::Embeddings { dim }, Floats(floats)) => {
+        (TaskResultKind::Embeddings { dim }, RamData::Floats(floats)) => {
             Ok(TaskResult::Embeddings(floats_to_rows(&floats, dim)?))
         }
-        (TaskResultKind::EntryRefs, HitList(hits)) => {
+        (TaskResultKind::EntryRefs, RamData::HitList(hits)) => {
             Ok(TaskResult::EntryRefs(hits.into_iter().map(|(id, _)| id).collect()))
         }
-        (TaskResultKind::EntryRefs, RamDataScoredHitResult(scored)) => {
+        (TaskResultKind::EntryRefs, RamData::ScoredHitResult(scored)) => {
             Ok(
                 TaskResult::EntryRefs(
                     scored.hits.into_iter().map(|hit| hit.id).collect(),
                 ),
             )
         }
-        (TaskResultKind::Hits, HitList(hits)) => {
+        (TaskResultKind::Hits, RamData::HitList(hits)) => {
             Ok(
                 TaskResult::Hits(
                     hits
@@ -55,7 +55,7 @@ pub(crate) fn task_result(
                 ),
             )
         }
-        (TaskResultKind::Hits, RamDataScoredHitResult(scored)) => {
+        (TaskResultKind::Hits, RamData::ScoredHitResult(scored)) => {
             Ok(TaskResult::Hits(scored.hits))
         }
         (kind, _) => {
@@ -64,7 +64,7 @@ pub(crate) fn task_result(
                 TaskResultKind::EntryRefs | TaskResultKind::Hits => "HitList",
             };
             Err(
-                Contract(
+                ResidentTaskError::Contract(
                     format!("{kind:?} result expects {expected}"),
                 ),
             )

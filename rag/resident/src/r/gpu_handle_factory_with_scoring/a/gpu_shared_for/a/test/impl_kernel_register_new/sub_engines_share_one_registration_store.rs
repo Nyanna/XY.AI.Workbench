@@ -17,16 +17,16 @@ use std::vec::Vec;
 #[test]
 fn sub_engines_share_one_registration_store() {
     let regs = Arc::new(QueueRegistrations::new());
-    let a = rig_with(configSubengine("cpu0", CpuHandle), regs.clone());
-    let b = rig_with(configSubengine("gpu0", GpuHandle(0)), regs.clone());
+    let a = rig_with(configSubengine("cpu0", DeviceHandle::Cpu), regs.clone());
+    let b = rig_with(configSubengine("gpu0", DeviceHandle::Gpu(0)), regs.clone());
     for r in [&b, &a] {
         r.core.adopt_scorer();
         r.core.activate().unwrap();
     }
-    let shared = regs.entries(Shared);
+    let shared = regs.entries(QueueKind::Shared);
     let names: Vec<&str> = shared.iter().map(|r| r.subengine.as_str()).collect();
     assert_eq!(names, vec!["gpu0", "cpu0"]);
     assert_eq!(regs.entries(QueueKind::Gpu).len(), 1);
     assert_eq!(regs.entries(QueueKind::Cpu).len(), 1);
-    assert_eq!(regs.entries(QueueKind::Gpu) [0].device, DeviceHandle::GpuHandle(0));
+    assert_eq!(regs.entries(QueueKind::Gpu) [0].device, DeviceHandle::Gpu(0));
 }

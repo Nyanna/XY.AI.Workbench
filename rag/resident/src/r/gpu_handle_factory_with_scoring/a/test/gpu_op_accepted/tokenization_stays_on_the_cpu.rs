@@ -6,7 +6,7 @@ use crate::r::gpu_handle_factory_with_scoring::a::gpu_op_accepted::gpu_op_accept
 fn tokenization_stays_on_the_cpu() {
     assert!(!gpu_op_accepted(ResourceKind::Tokenizer, OperationKind::Tokenization));
     assert!(!gpu_op_accepted(ResourceKind::Normalizer, OperationKind::Tokenization));
-    for op in [Embedding, Pooling, L2Normalization] {
+    for op in [OperationKind::Embedding, OperationKind::Pooling, OperationKind::L2Normalization] {
         assert!(gpu_op_accepted(ResourceKind::Encoder, op), "{op:?}");
     }
     assert!(gpu_op_accepted(ResourceKind::Index, OperationKind::IndexWrite));

@@ -3,7 +3,7 @@ use std::convert::Into;
 use std::string::String;
 
 pub(crate) fn encoding_failed(reason: impl Into<String>) -> TransformerError {
-    EncodingFailed {
+    TransformerError::EncodingFailed {
         reason: reason.into(),
     }
 }

@@ -4,7 +4,7 @@ use crate::a::transfer_direction::TransferDirection;
 use crate::c::transfer_error::TransferError;
 
 pub(crate) fn h2d(cause: EventError) -> DeviceTransferError {
-    Transfer(TransferError {
+    DeviceTransferError::Transfer(TransferError {
         direction: TransferDirection::H2D,
         cause,
     })

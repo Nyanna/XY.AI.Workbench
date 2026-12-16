@@ -11,13 +11,13 @@ use std::result::Result::Err;
 #[test]
 fn mismatched_data_is_a_contract_error() {
     let cases = [
-        (Embeddings { dim: 2 }, HitList(vec![(EntryId(1), 0.0)])),
-        (Embeddings { dim: 2 }, Floats(vec![1.0, 2.0, 3.0])),
-        (Hits, Floats(vec![1.0])),
-        (EntryRefs, TextList(vec!["x".into()])),
+        (TaskResultKind::Embeddings { dim: 2 }, RamData::HitList(vec![(EntryId(1), 0.0)])),
+        (TaskResultKind::Embeddings { dim: 2 }, RamData::Floats(vec![1.0, 2.0, 3.0])),
+        (TaskResultKind::Hits, RamData::Floats(vec![1.0])),
+        (TaskResultKind::EntryRefs, RamData::TextList(vec!["x".into()])),
     ];
     for (kind, data) in cases {
-        let result = task_result(kind, Ram(data));
+        let result = task_result(kind, StepOutput::Ram(data));
         assert!(matches!(result, Err(ResidentTaskError::Contract(_))), "{kind:?}");
     }
 }

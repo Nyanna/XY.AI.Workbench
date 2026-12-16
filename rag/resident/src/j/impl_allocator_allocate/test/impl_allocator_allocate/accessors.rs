@@ -10,10 +10,10 @@ fn accessors() {
     let (_bk, a, b) = setupAllocator();
     assert_eq!(a.arena(), ArenaKind::Weights);
     assert_eq!(a.capacity(), CAP);
-    assert_eq!(a.device_kind(), DeviceKind::GpuKind);
+    assert_eq!(a.device_kind(), DeviceKind::Gpu);
     assert_eq!(b.arena(), ArenaKind::Staging);
     assert_eq!(b.capacity(), 512);
-    assert_eq!(b.device_kind(), DeviceKind::CpuKind);
+    assert_eq!(b.device_kind(), DeviceKind::Cpu);
     assert_eq!(a.available(), CAP);
     assert_eq!(a.pending_count(), 0);
 }

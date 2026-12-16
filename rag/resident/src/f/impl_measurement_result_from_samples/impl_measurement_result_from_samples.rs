@@ -20,7 +20,7 @@ impl MeasurementResult {
         deviation: &DeviationOutcome,
     ) -> Result<Self, MeasureError> {
         if samples.is_empty() || samples.iter().any(|s| !s.is_finite() || *s < 0.0) {
-            return Err(NoSamples);
+            return Err(MeasureError::NoSamples);
         }
         let n = samples.len();
         let median = median_of_sortedResult(&sorted_copy(samples));
@@ -40,15 +40,15 @@ impl MeasurementResult {
             f64::INFINITY
         };
         let stability = if n >= 2 && spread <= STABLE_MAX_SPREAD {
-            Stable
+            Stability::Stable
         } else {
-            Unstable
+            Stability::Unstable
         };
         let (deviation, validity) = match deviation {
-            Measured { deviation, validity } => {
+            DeviationOutcome::Measured { deviation, validity } => {
                 (Some(*deviation), validity.clone())
             }
-            Incompatible { validity } => (None, validity.clone()),
+            DeviationOutcome::Incompatible { validity } => (None, validity.clone()),
         };
         Ok(MeasurementResult {
             robust_time_ns: median,

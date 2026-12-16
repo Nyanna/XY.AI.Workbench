@@ -23,11 +23,11 @@ impl EncodingSchema {
     ) -> Result<EncodedSequence, EncodingError> {
         self.validate()?;
         let lead = match self {
-            Prefix => tokenizer.schema().prefix(mode).to_string(),
-            MultiVector(mv) => {
+            EncodingSchema::Prefix => tokenizer.schema().prefix(mode).to_string(),
+            EncodingSchema::MultiVector(mv) => {
                 let marker = match mode {
-                    Query => &mv.query_marker,
-                    Passage => &mv.document_marker,
+                    EmbedMode::Query => &mv.query_marker,
+                    EmbedMode::Passage => &mv.document_marker,
                 };
                 if marker.is_empty() { String::new() } else { format!("{marker} ") }
             }
@@ -35,21 +35,21 @@ impl EncodingSchema {
         let encoding = tokenizer
             .tokenizer()
             .encode(format!("{lead}{text}"), true)
-            .map_err(|e| Tokenize {
+            .map_err(|e| EncodingError::Tokenize {
                 cause: e.to_string(),
             })?;
         let ids = encoding.get_ids();
         let special = encoding.get_special_tokens_mask();
         let ids = match self {
-            Prefix => ids.to_vec(),
-            MultiVector(mv) => {
+            EncodingSchema::Prefix => ids.to_vec(),
+            EncodingSchema::MultiVector(mv) => {
                 match mode {
-                    Query => {
+                    EmbedMode::Query => {
                         let mut out = cut(ids.to_vec(), special, mv.max_query_len);
                         out.resize(mv.max_query_len, mv.mask_token_id);
                         out
                     }
-                    Passage => {
+                    EmbedMode::Passage => {
                         let pad = tokenizer.pad_token_id();
                         let (kept, kept_special): (Vec<u32>, Vec<u32>) = ids
                             .iter()

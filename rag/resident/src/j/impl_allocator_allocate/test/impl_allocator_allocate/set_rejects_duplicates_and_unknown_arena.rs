@@ -19,16 +19,16 @@ use std::sync::Arc;
 fn set_rejects_duplicates_and_unknown_arena() {
     let (bk, _a, _b) = setupAllocator();
     let arena = Arena {
-        kind: Weights,
+        kind: ArenaKind::Weights,
         capacity: CAP,
     };
     let dup = AllocatorSet::new(
         Arc::clone(&bk),
-        &[(arena, GpuKind), (arena, CpuKind)],
+        &[(arena, DeviceKind::Gpu), (arena, DeviceKind::Cpu)],
     );
     assert_eq!(dup.err(), Some(AllocatorSetError::DuplicateArena(ArenaKind::Weights)));
-    let set = AllocatorSet::new(Arc::clone(&bk), &[(arena, GpuKind)]).unwrap();
-    let foreign = RegionHandle::new(Staging, 0, 8, Generation::INITIAL)
+    let set = AllocatorSet::new(Arc::clone(&bk), &[(arena, DeviceKind::Gpu)]).unwrap();
+    let foreign = RegionHandle::new(ArenaKind::Staging, 0, 8, Generation::INITIAL)
         .unwrap();
     assert_eq!(set.allocator_for(& foreign).err(), Some(AllocatorError::StaleRegion));
 }

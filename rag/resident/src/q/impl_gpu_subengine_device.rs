@@ -4,6 +4,6 @@ use crate::p::gpu_subengine::GpuSubengine;
 
 impl GpuSubengine {
     pub(crate) fn device(&self) -> DeviceHandle {
-        GpuHandle(self.info.ordinal)
+        DeviceHandle::Gpu(self.info.ordinal)
     }
 }

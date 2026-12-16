@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<CpuComputeError> for BenchError {
     fn from(e: CpuComputeError) -> Self {
-        Compute(e)
+        BenchError::Compute(e)
     }
 }

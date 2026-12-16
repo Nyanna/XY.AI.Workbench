@@ -12,11 +12,11 @@ impl IndexStore {
     /// Header binding an index to the model, its tokenizer and the chunk meta layout.
     pub(crate) fn header_for(descriptor: &ModelDescriptor) -> Result<IndexHeader, ResidentError> {
         let tokenizer = LoadedTokenizer::from_descriptor(descriptor)
-            .map_err(|e| Model(format!("cannot load tokenizer: {e}")))?;
+            .map_err(|e| ResidentError::Model(format!("cannot load tokenizer: {e}")))?;
         let fingerprint = TokenizerFingerprint::from_loaded(&tokenizer)
-            .map_err(|e| Model(format!("cannot fingerprint tokenizer: {e}")))?;
+            .map_err(|e| ResidentError::Model(format!("cannot fingerprint tokenizer: {e}")))?;
         IndexHeader::from_descriptor(descriptor, "", fingerprint, INDEX_PREPROCESSING_ID)
-            .map_err(|e| Index(format!("model cannot back an index: {e}")))
+            .map_err(|e| ResidentError::Index(format!("model cannot back an index: {e}")))
     }
 }
 

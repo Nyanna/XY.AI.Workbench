@@ -4,5 +4,5 @@ use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
 
 pub(crate) fn input_region(len: u64) -> RegionHandle {
-    RegionHandle::new(MappedHost, 4096, len, Generation(0)).unwrap()
+    RegionHandle::new(ArenaKind::MappedHost, 4096, len, Generation(0)).unwrap()
 }

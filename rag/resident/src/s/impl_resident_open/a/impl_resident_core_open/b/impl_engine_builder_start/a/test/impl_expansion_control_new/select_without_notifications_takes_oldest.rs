@@ -8,6 +8,6 @@ use std::option::Option::Some;
 #[test]
 fn select_without_notifications_takes_oldest() {
     let control = ExpansionControl::new();
-    let candidates = [candBackpressure(0, Some(Scorer)), candBackpressure(1, None)];
+    let candidates = [candBackpressure(0, Some(ResourceKind::Scorer)), candBackpressure(1, None)];
     assert_eq!(control.select(& candidates), Some(0));
 }

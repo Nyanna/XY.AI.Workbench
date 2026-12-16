@@ -19,7 +19,7 @@ impl InnerState {
         {
             Ok(epoch) => lock(&self.deferred).push((*segment, epoch)),
             Err(e) => {
-                error!("gpu_manager: table rollback failed, region kept: {e}");
+                log::error!("gpu_manager: table rollback failed, region kept: {e}");
             }
         }
     }

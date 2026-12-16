@@ -24,11 +24,11 @@ use std::result::Result::Err;
 fn incompatible_combinations_touch_no_device() {
     let fx = fixtureGpuMeasurer();
     let cases = [
-        comboGpu("2").with(scoring(), ValueCapability::new("bf16")).unwrap(),
+        comboGpu("2").with(crate::c::scoring_fn::scoring(), ValueCapability::new("bf16")).unwrap(),
         comboGpu("2")
-            .with(scoring(), fp16())
+            .with(crate::c::scoring_fn::scoring(), crate::c::fp16::fp16())
             .unwrap()
-            .with(operands(), fp32())
+            .with(crate::c::operands::operands(), crate::c::fp32_fn::fp32())
             .unwrap(),
         comboGpu("0"),
         comboGpu("7"),
@@ -37,7 +37,7 @@ fn incompatible_combinations_touch_no_device() {
     ];
     for c in &cases {
         match fx.gpu.deviation(c).unwrap() {
-            Incompatible { validity } => {
+            DeviationOutcome::Incompatible { validity } => {
                 assert_eq!(validity.kind, ValidityKind::Degenerate);
                 assert!(! validity.text.is_empty());
             }

@@ -5,13 +5,13 @@ use crate::f::inner_index::InnerIndex;
 impl InnerIndex {
     pub(crate) fn apply(&self, plan: &HintPlan) {
         match plan {
-            None => {}
-            Dense((offset, len)) => {
-                self.hint(*offset, *len, Sequential)
+            HintPlan::None => {}
+            HintPlan::Dense((offset, len)) => {
+                self.hint(*offset, *len, AdviceAdvice::Sequential)
             }
-            Scattered(spans) => {
+            HintPlan::Scattered(spans) => {
                 for &(offset, len) in spans {
-                    self.hint(offset, len, Random);
+                    self.hint(offset, len, AdviceAdvice::Random);
                 }
             }
         }

@@ -9,13 +9,13 @@ use std::option::Option;
 
 pub(crate) fn judgeConsistency(held: &EntryIdentity, current: Option<Stamp>) -> Verdict {
     match current {
-        None => Gone,
+        None => Verdict::Gone,
         Some(s) => {
             let winner = EntryIdentity::new(held.id, s);
             if winner.stamp == held.stamp {
-                Current
+                Verdict::Current
             } else {
-                Stale { winner }
+                Verdict::Stale { winner }
             }
         }
     }

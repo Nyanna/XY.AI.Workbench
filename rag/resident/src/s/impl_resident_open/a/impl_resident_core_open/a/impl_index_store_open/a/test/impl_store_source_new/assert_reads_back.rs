@@ -22,7 +22,7 @@ pub(crate) fn assert_reads_back(path: &Path, expected: &Snapshot) {
         assert_eq!(id, entry.id);
         assert_eq!(stamp.0, entry.stamp.0);
         assert_eq!(& file.read_vector(id) [..], & entry.data.vector[..]);
-        let meta = encode_meta_parts(
+        let meta = crate::d::encode_meta_parts::encode_meta_parts(
             &entry.data.source.target_file,
             entry.data.source.char_start,
             entry.data.source.char_end,

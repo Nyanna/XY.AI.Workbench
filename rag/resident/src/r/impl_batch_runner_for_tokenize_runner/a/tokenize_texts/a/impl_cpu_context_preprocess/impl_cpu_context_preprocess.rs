@@ -12,6 +12,6 @@ impl<'a> CpuContext<'a> {
         model: &ModelId,
         text: &'t str,
     ) -> Result<Cow<'t, str>, CpuError> {
-        self.preprocessor(model)?.apply(text).map_err(|e| Normalize(e.0))
+        self.preprocessor(model)?.apply(text).map_err(|e| CpuError::Normalize(e.0))
     }
 }

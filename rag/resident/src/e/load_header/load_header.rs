@@ -25,7 +25,7 @@ pub(crate) fn load_header(bytes: &[u8]) -> Result<(ArrowReaderMetadata, IndexHea
                 .collect()
         })
         .unwrap_or_default();
-    let header = IndexHeader::from_kv(&pairs).map_err(Format)?;
-    check_column_schema(meta.schema().as_ref(), header.dimension).map_err(Format)?;
+    let header = IndexHeader::from_kv(&pairs).map_err(DecodeError::Format)?;
+    check_column_schema(meta.schema().as_ref(), header.dimension).map_err(DecodeError::Format)?;
     Ok((meta, header))
 }

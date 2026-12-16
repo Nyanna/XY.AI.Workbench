@@ -29,12 +29,12 @@ pub(crate) fn gpu_workspace_for(sub: &GpuSubengine) -> Result<GpuWorkspace, Stri
     let reserved = sub.vram().reserved().map_err(|e| format!("{e:?}"))?;
     let region = reserved
         .regions
-        .get(&Workspace)
+        .get(&ArenaKind::Workspace)
         .cloned()
         .filter(|region| region.len() > 0)
         .ok_or_else(|| "the workspace arena is empty".to_string())?;
     let origin = RegionHandle {
-        arena: Workspace,
+        arena: ArenaKind::Workspace,
         offset: 0,
         len: 0,
         generation: Generation(0),

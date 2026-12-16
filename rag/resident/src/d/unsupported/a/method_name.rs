@@ -2,10 +2,10 @@ use crate::a::access_method::AccessMethod;
 
 pub(crate) const fn method_name(m: AccessMethod) -> &'static str {
     match m {
-        Centroid => "centroid",
-        Prefix => "prefix",
-        Subtree => "subtree",
-        Range => "range",
+        AccessMethod::Centroid => "centroid",
+        AccessMethod::Prefix => "prefix",
+        AccessMethod::Subtree => "subtree",
+        AccessMethod::Range => "range",
     }
 }
 

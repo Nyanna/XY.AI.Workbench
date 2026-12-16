@@ -11,10 +11,10 @@ impl LoadManager {
         let st = self.lock();
         match r {
             ResidentLoadStrategy::Summary(node) if st.summaries.contains(&node) => TierLoadStrategy::Summary,
-            Segment(segment) if st.segments.contains(&segment) => {
-                Vector
+            ResidentLoadStrategy::Segment(segment) if st.segments.contains(&segment) => {
+                TierLoadStrategy::Vector
             }
-            _ => NotLoaded,
+            _ => TierLoadStrategy::NotLoaded,
         }
     }
 }

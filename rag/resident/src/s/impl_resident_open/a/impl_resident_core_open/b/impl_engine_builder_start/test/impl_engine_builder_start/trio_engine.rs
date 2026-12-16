@@ -5,22 +5,23 @@ use crate::a::resource_kind::ResourceKind;
 use std::sync::Arc;
 
 pub(crate) fn trioEngine(log: &LogEngine) -> [Arc<Probe>; 3] {
+    use ResourceKind::*;
     [
         Arc::new(
             Probe::new(
                 "cpu",
-                Cpu,
+                QueueKind::Cpu,
                 &[Tokenizer, Encoder, Index, Scorer, CrossEncoder],
                 log,
             ),
         ),
         Arc::new(
-            Probe::new("gpu", Gpu, &[Encoder, Scorer, CrossEncoder], log),
+            Probe::new("gpu", QueueKind::Gpu, &[Encoder, Scorer, CrossEncoder], log),
         ),
         Arc::new(
             Probe::new(
                 "shared",
-                Shared,
+                QueueKind::Shared,
                 &[Encoder, Index, Scorer, CrossEncoder],
                 log,
             ),

@@ -15,15 +15,15 @@ impl<M, P, R, E> Ticket<M, P, R, E> {
     /// Move the result out (once).
     pub(crate) fn take_result(&self) -> Result<Result<R, E>, ResultErrorQueue> {
         match self.item.state() {
-            PENDINGQueue | RUNNING => Err(NotReady),
-            ABANDONED => Err(Abandoned),
+            PENDINGQueue | RUNNING => Err(ResultErrorQueue::NotReady),
+            ABANDONED => Err(ResultErrorQueue::Abandoned),
             _ => {
                 if self.item.result_taken.swap(true, SeqCst) {
-                    return Err(Taken);
+                    return Err(ResultErrorQueue::Taken);
                 }
                 match unsafe { (*self.item.result.get()).take() } {
                     Some(result) => Ok(result),
-                    None => Err(Taken),
+                    None => Err(ResultErrorQueue::Taken),
                 }
             }
         }

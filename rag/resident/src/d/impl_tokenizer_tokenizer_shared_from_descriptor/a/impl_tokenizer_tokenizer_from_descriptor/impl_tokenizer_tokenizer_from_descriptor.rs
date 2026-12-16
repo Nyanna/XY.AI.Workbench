@@ -15,7 +15,7 @@ impl TokenizerTokenizer {
         descriptor: &ModelDescriptor,
     ) -> Result<TokenizerTokenizer, TokenizerError> {
         if descriptor.max_seq_len == 0 {
-            return Err(InvalidConfig {
+            return Err(TokenizerError::InvalidConfig {
                 reason: "max_seq_len must be greater than zero".to_string(),
             });
         }

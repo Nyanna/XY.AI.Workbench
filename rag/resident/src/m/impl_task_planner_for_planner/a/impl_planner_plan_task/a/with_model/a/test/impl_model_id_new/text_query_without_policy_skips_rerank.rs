@@ -36,7 +36,7 @@ async fn text_query_without_policy_skips_rerank() {
     assert_eq!(log[0].1.priority, 1);
     assert_eq!(log[1].1.priority, 2);
     match &log[0].0 {
-        Embed(t) => {
+        Data::Embed(t) => {
             assert_eq!(t.mode, EmbeddingMode::Query);
             assert!(t.target.is_none());
             assert_eq!(t.input.texts(), & ["hello".to_string()]);
@@ -44,7 +44,7 @@ async fn text_query_without_policy_skips_rerank() {
         _ => panic!("first task must be the embedding task"),
     }
     match &log[1].0 {
-        Sim(j) => assert_eq!(j.queries, vec![vec![1.0, 0.0]]),
+        Data::Sim(j) => assert_eq!(j.queries, vec![vec![1.0, 0.0]]),
         _ => panic!("second task must be the similarity task"),
     }
 }

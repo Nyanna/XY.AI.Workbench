@@ -18,13 +18,13 @@ use std::sync::atomic::Ordering;
 
 #[test]
 fn unknown_tag_is_rejected() {
-    let fx = cpu_fx(Tasks(1));
+    let fx = cpu_fx(BatchLimit::Tasks(1));
     let finished = FinishedLane {
-        lane: cpu_laneLane(Query),
+        lane: cpu_laneLane(LaneKind::Query),
         event: Event::mock().0,
         tag: u64::MAX,
         result: Ok(()),
-        via: Callback,
+        via: TakenVia::Callback,
     };
     assert!(fx.res.on_finished(finished).is_err());
     assert!(fx.runner.collects.lock().unwrap().is_empty());

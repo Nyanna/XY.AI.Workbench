@@ -4,7 +4,7 @@ use crate::d::unsupported::a::method_name::method_name;
 use std::string::ToString;
 
 pub(crate) fn unsupported(m: AccessMethod) -> ResolveError {
-    Unsupported {
+    ResolveError::Unsupported {
         method: method_name(m).to_string(),
     }
 }

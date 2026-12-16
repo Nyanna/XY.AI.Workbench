@@ -17,7 +17,6 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::header_cpu::headerCpu;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::request_cpu::requestCpu;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::spec_cpu::specCpu;
-use std::fs::write;
 use std::ops::Index;
 use std::result::Result::Err;
 
@@ -45,7 +44,7 @@ fn scoring_validates_in_order() {
     assert!(ctx.score(& requestCpu(& id, Metric::Dot, & query, & entries)).is_ok());
     let dir = TempDirCpu::new();
     let broken = dir.file("broken.parquet");
-    write(&broken, b"garbage").unwrap();
+    std::fs::write(&broken, b"garbage").unwrap();
     sub.manager().attach(specCpu("broken", broken, headerCpu(DIMCpu))).unwrap();
     assert!(
         matches!(ctx.score(& requestCpu(& IndexId::new("broken"), Metric::Dot, & [], &

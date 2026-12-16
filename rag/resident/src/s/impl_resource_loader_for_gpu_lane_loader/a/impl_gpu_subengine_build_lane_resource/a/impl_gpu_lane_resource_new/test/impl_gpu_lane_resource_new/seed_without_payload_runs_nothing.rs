@@ -18,7 +18,7 @@ use std::sync::atomic::Ordering;
 
 #[test]
 fn seed_without_payload_runs_nothing() {
-    let fx = cpu_fx(Tasks(4));
+    let fx = cpu_fx(BatchLimit::Tasks(4));
     let t = entryLane(&fx.own, 1, Some("a"), &[]);
     let mut claim = fx.own.take().unwrap();
     assert!(claim.take_payload().is_some());

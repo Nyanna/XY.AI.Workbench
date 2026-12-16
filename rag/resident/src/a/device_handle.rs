@@ -6,6 +6,6 @@ use std::marker::Copy;
 /// Device handle: the CPU or a GPU ordinal.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum DeviceHandle {
-    CpuHandle,
-    GpuHandle(u32),
+    Cpu,
+    Gpu(u32),
 }

@@ -5,7 +5,7 @@ use std::string::ToString;
 
 #[test]
 fn tensor_ref_error_conversion_and_display() {
-    let e: TensorRefError = DimOutOfRange {
+    let e: TensorRefError = LayoutError::DimOutOfRange {
         dim: 1,
         rank: 0,
     }
@@ -13,7 +13,7 @@ fn tensor_ref_error_conversion_and_display() {
     assert!(matches!(e, TensorRefError::Layout(_)));
     assert!(! e.to_string().is_empty());
     assert!(std::error::Error::source(& e).is_some());
-    let x = ExceedsRegion {
+    let x = TensorRefError::ExceedsRegion {
         required_end: 5,
         region_len: 4,
     };

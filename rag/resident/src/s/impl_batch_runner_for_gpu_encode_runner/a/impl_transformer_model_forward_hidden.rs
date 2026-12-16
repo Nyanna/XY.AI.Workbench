@@ -1,4 +1,3 @@
-use candle_core::Result as CandleResult;
 use crate::a::lib_tensor::LibTensor;
 use crate::a::transformer_error::TransformerError;
 use crate::b::transformer_model::TransformerModel;
@@ -29,7 +28,7 @@ impl TransformerModel {
         if check_encode_input(self, ids, mask, rows, seq_len)? == 0 {
             return Err(encoding_failed("empty batch"));
         }
-        let forward = || -> CandleResult<Tensor> {
+        let forward = || -> candle_core::Result<Tensor> {
             let shape = (rows, seq_len);
             let input_ids = Tensor::from_vec(ids.to_vec(), shape, &self.device)?;
             let token_types = input_ids.zeros_like()?;

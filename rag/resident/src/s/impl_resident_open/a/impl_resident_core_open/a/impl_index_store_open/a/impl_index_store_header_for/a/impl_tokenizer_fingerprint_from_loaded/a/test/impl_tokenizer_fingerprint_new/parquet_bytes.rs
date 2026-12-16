@@ -11,7 +11,7 @@ use arrow::array::Float16Array;
 use arrow::array::RecordBatch;
 use arrow::array::StringArray;
 use arrow::array::UInt64Array;
-use arrow::datatypes::DataType::Float16;
+use arrow::datatypes::DataType;
 use arrow::datatypes::Field;
 use half::f16;
 use parquet::arrow::ArrowWriter;
@@ -38,7 +38,7 @@ pub(crate) fn parquet_bytes(rows: &[FileRow], max_stamp: u64) -> Vec<u8> {
         })
         .collect();
     let list = FixedSizeListArray::try_new(
-            Arc::new(Field::new("item", Float16, false)),
+            Arc::new(Field::new("item", DataType::Float16, false)),
             DIMEntry as i32,
             Arc::new(Float16Array::from(flat)),
             None,

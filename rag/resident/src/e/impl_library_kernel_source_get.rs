@@ -11,6 +11,6 @@ impl LibraryKernelSource {
         self.entries
             .iter()
             .find(|e| e.name == name)
-            .ok_or_else(|| UnknownKernel(name.to_string()))
+            .ok_or_else(|| AdapterError::UnknownKernel(name.to_string()))
     }
 }

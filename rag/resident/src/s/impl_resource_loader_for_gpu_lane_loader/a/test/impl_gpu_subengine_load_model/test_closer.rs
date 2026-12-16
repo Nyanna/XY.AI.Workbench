@@ -14,6 +14,6 @@ pub(crate) fn test_closer() -> StepCloser {
         own: Arc::new(Queue::new()),
         shared: Some(Arc::new(Queue::new())),
         counters: Arc::new(DeviceCounters::new()),
-        device: Cpu,
+        device: DeviceClass::Cpu,
     }
 }

@@ -10,7 +10,7 @@ use std::vec::Vec;
 impl Projection {
     pub(crate) fn apply(&self, vectors: &[Vec<f32>]) -> Result<Vec<Vec<f32>>, ProjectionError> {
         if let Some(bad) = vectors.iter().find(|v| v.len() != self.input_dim) {
-            return Err(InputDimMismatch {
+            return Err(ProjectionError::InputDimMismatch {
                 expected: self.input_dim,
                 actual: bad.len(),
             });

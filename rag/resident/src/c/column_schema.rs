@@ -9,7 +9,6 @@ use crate::a::col_vector::COL_VECTOR;
 use crate::b::format_error::FormatError;
 use crate::a::key_dimension::KEY_DIMENSION;
 use crate::a::mismatch::Mismatch;
-use arrow::datatypes::DataType::Float16;
 use arrow::datatypes::DataType;
 use arrow::datatypes::Field;
 use arrow::datatypes::Schema;
@@ -24,7 +23,7 @@ pub(crate) fn column_schema(dimension: usize) -> Result<Schema, FormatError> {
         .ok()
         .filter(|&n| n > 0)
         .ok_or_else(|| dimension_error(dimension))?;
-    let item = Field::new("item", Float16, false);
+    let item = Field::new("item", DataType::Float16, false);
     Ok(
         Schema::new(
             vec![
@@ -44,7 +43,7 @@ pub(crate) fn column_schema(dimension: usize) -> Result<Schema, FormatError> {
 pub(crate) const EXPECTED_VECTOR_DIMENSION: &str = "1..=2147483647";
 
 pub(crate) fn dimension_error(dimension: usize) -> FormatError {
-    SchemaIncompatible {
+    FormatError::SchemaIncompatible {
         mismatches: vec![
             Mismatch::new(KEY_DIMENSION, EXPECTED_VECTOR_DIMENSION, & dimension
             .to_string(),)

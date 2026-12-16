@@ -8,7 +8,7 @@ use std::option::Option::Some;
 
 pub(crate) fn lane_with(stream: impl StreamBackend + 'static) -> Lane {
     Lane::new(
-        LaneConfig::preset(Query, CpuHandle),
+        LaneConfig::preset(LaneKind::Query, DeviceHandle::Cpu),
         Some(Box::new(stream)),
     )
 }

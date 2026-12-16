@@ -2,16 +2,16 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::a::step_worker::StepWorker;
 use crate::b::work_source::WorkSource;
 use crate::a::lock::lock;
-use std::sync::atomic::Ordering::SeqCst;
+use std::sync::atomic::Ordering;
 
 impl WorkSource for CountingWorker {
     fn run_once(&self, worker: usize) -> StepWorker {
-        self.calls.fetch_add(1, SeqCst);
+        self.calls.fetch_add(1, Ordering::SeqCst);
         lock(&self.seen).insert(worker);
         let ok = self
             .budget
-            .try_update(SeqCst, SeqCst, |b| b.checked_sub(1))
+            .try_update(Ordering::SeqCst, Ordering::SeqCst, |b| b.checked_sub(1))
             .is_ok();
-        if ok { Worked } else { Idle }
+        if ok { StepWorker::Worked } else { StepWorker::Idle }
     }
 }

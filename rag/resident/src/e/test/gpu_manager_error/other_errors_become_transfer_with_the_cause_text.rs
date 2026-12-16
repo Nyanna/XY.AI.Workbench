@@ -10,13 +10,13 @@ use std::string::ToString;
 
 #[test]
 fn other_errors_become_transfer_with_the_cause_text() {
-    let e = UnknownSegment(4);
+    let e = GpuManagerError::UnknownSegment(4);
     assert_eq!(IndexOpError::from(e.clone()), IndexOpError::Transfer(e.to_string()));
-    let e = Arena(StaleRegion);
+    let e = GpuManagerError::Arena(SegmentArenaError::StaleRegion);
     assert_eq!(IndexOpError::from(e.clone()), IndexOpError::Transfer(e.to_string()));
-    let e = NotFound;
+    let e = IndexError::NotFound;
     assert_eq!(IndexOpError::from(e.clone()), IndexOpError::Transfer(e.to_string()));
-    let e = IndexUnavailable {
+    let e = ManagerError::IndexUnavailable {
         index_id: IndexId::new("x"),
     };
     assert_eq!(IndexOpError::from(e.clone()), IndexOpError::Transfer(e.to_string()));

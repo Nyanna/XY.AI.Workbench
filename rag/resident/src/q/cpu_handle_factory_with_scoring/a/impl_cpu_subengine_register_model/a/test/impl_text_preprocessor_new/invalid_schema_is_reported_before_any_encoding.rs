@@ -19,7 +19,7 @@ fn invalid_schema_is_reported_before_any_encoding() {
         multi_with_markers("Q", "P", 0, 4),
         multi_with_markers("Q", "P", 4, 0),
     ] {
-        let err = encode_texts(&t, &pre, &schema, &["bad"], Query)
+        let err = encode_texts(&t, &pre, &schema, &["bad"], EmbedMode::Query)
             .unwrap_err();
         assert!(
             matches!(err, TextEncodingError::Schema(SchemaError::InvalidSchema { .. }))

@@ -21,7 +21,6 @@ use crate::n::rows_step::rows_step;
 use crate::h::step_input::step_input;
 use std::clone::Clone;
 use std::cmp::PartialEq;
-use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
 use std::result::Result::Err;
@@ -42,7 +41,7 @@ pub(crate) fn device_rows_step(
     let kind = op.kind();
     let dim = op.descriptor.params.dimension.unwrap_or(dimension);
     match step_input(&step.step.node.input) {
-        Some(Device(result)) => {
+        Some(StepOutput::Device(result)) => {
             if !matches!(
                 kind,
                 OperationKind::Pooling | OperationKind::L2Normalization | OperationKind::DeviceToRam
@@ -50,27 +49,27 @@ pub(crate) fn device_rows_step(
                 return Err(cpu_op_error(kind, "the encoder resource does not run this operation"));
             }
             let workspace = workspace.ok_or_else(|| {
-                Contract(format!("{kind:?}: device input without a workspace"))
+                ResidentTaskError::Contract(format!("{kind:?}: device input without a workspace"))
             })?;
-            workspace.rows_of(result, dim).map_err(Contract)?;
-            if kind != DeviceToRam && !step.step.node.materialize() {
-                return Ok(Device(result.clone()));
+            workspace.rows_of(result, dim).map_err(ResidentTaskError::Contract)?;
+            if kind != OperationKind::DeviceToRam && !step.step.node.materialize() {
+                return Ok(StepOutput::Device(result.clone()));
             }
             let mut rows = workspace.read_rows(result, dim).map_err(|e| {
-                Contract(format!("{kind:?}: {e}"))
+                ResidentTaskError::Contract(format!("{kind:?}: {e}"))
             })?;
             workspace.release(result.handle);
-            if kind == L2Normalization {
+            if kind == OperationKind::L2Normalization {
                 l2_normalize_rows(&mut rows, dim);
             }
-            Ok(Ram(Floats(rows)))
+            Ok(StepOutput::Ram(RamData::Floats(rows)))
         }
-        Some(Ram(Floats(values))) if kind == DeviceToRam => {
-            Ok(Ram(Floats(values.clone())))
+        Some(StepOutput::Ram(RamData::Floats(values))) if kind == OperationKind::DeviceToRam => {
+            Ok(StepOutput::Ram(RamData::Floats(values.clone())))
         }
-        None if kind == DeviceToRam => {
-            Err(Contract("DeviceToRam expects rows".to_string()))
+        Option::None if kind == OperationKind::DeviceToRam => {
+            Err(ResidentTaskError::Contract("DeviceToRam expects rows".to_string()))
         }
-        _ => rows_step(step, dimension).map(Ram),
+        _ => rows_step(step, dimension).map(StepOutput::Ram),
     }
 }

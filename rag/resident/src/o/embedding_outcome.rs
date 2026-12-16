@@ -39,10 +39,10 @@ pub(crate) fn embedding_outcome(
         return Err(
             op_error(
                 device,
-                Embedding,
+                OperationKind::Embedding,
                 "rows of the task are missing in the batch",
             ),
         );
     }
-    Ok(Floats(values))
+    Ok(RamData::Floats(values))
 }

@@ -21,7 +21,7 @@ impl ResidencyController {
         let released = {
             let mut gate = lock(&entry.gate);
             if gate.closed {
-                return Err(UnknownIndex(id.clone()));
+                return Err(ResidencyErrorResidency::UnknownIndex(id.clone()));
             }
             let released = match entry.backend() {
                 Some(backend) => {
@@ -29,7 +29,7 @@ impl ResidencyController {
                         .shutdown()
                         .map_err(|msg| {
                             warn!("shutdown of index {} failed: {msg}", id.as_str());
-                            Backend(msg)
+                            ResidencyErrorResidency::Backend(msg)
                         })?
                 }
                 None => 0,

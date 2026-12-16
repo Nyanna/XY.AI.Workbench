@@ -9,7 +9,7 @@ impl Budget {
     pub(crate) fn from_query(q: &dyn MemoryQuery, generation_reserve: u64) -> Result<Budget, BudgetError> {
         let info = q
             .query()
-            .map_err(|reason| MemoryQueryFailed { reason })?;
+            .map_err(|reason| BudgetError::MemoryQueryFailed { reason })?;
         Ok(Budget {
             free: info.free,
             total: info.total,

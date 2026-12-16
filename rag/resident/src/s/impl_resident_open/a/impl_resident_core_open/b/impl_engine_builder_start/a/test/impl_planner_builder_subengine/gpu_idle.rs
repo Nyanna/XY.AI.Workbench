@@ -3,6 +3,6 @@ use crate::b::idle_notification::IdleNotification;
 
 pub(crate) fn gpu_idle() -> IdleNotification {
     IdleNotification {
-        idle_devices: vec![DeviceKind::GpuKind],
+        idle_devices: vec![DeviceKind::Gpu],
     }
 }

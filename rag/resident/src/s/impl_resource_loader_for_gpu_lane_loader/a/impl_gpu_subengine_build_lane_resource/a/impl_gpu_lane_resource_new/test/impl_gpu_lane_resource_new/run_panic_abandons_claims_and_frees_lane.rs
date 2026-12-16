@@ -18,9 +18,9 @@ use std::sync::atomic::Ordering;
 
 #[test]
 fn run_panic_abandons_claims_and_frees_lane() {
-    let mut runner = TestRunner::new(Finished);
+    let mut runner = TestRunner::new(Launch::Finished);
     runner.panic_run = true;
-    let fx = buildLane(Tasks(2), vec![cpu_laneLane(LaneKind::Query)], runner, false);
+    let fx = buildLane(BatchLimit::Tasks(2), vec![cpu_laneLane(LaneKind::Query)], runner, false);
     let t1 = entryLane(&fx.own, 1, Some("a"), &[]);
     let t2 = entryLane(&fx.own, 2, Some("a"), &[]);
     fx.exec_own();

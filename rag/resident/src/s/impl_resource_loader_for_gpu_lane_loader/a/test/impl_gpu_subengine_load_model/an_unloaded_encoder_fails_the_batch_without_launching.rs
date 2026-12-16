@@ -41,10 +41,10 @@ fn an_unloaded_encoder_fails_the_batch_without_launching() {
     let mut batch = exec_batch(steps, Some(pad));
     let (_backend, mut lane) = gpu_laneGpuLane();
     assert_eq!(runner.run(&mut lane, &mut batch), Launch::Finished);
-    let Err(Op { kind, device, reason }) = task_output(&tasks[0]) else {
+    let Err(ResidentTaskError::Op { kind, device, reason }) = task_output(&tasks[0]) else {
         panic!("the batch must fail");
     };
-    assert_eq!((kind, device), (OperationKind::Embedding, DeviceKind::GpuKind));
+    assert_eq!((kind, device), (OperationKind::Embedding, DeviceKind::Gpu));
     assert!(reason.contains("not loaded"), "{reason}");
     assert!(runner.pending.lock().unwrap().is_empty());
     assert!(matches!(

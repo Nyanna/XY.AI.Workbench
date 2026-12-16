@@ -16,7 +16,7 @@ impl StagingRing {
             .slots
             .iter()
             .enumerate()
-            .filter(|(_, s)| s.state == InFlight)
+            .filter(|(_, s)| s.state == SlotState::InFlight)
             .map(|(i, s)| (s.seq, i))
             .collect();
         v.sort();

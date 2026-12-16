@@ -62,7 +62,7 @@ fn gpu_rows_match_the_cpu_runner_and_keep_their_task() {
 
     let mut rows = 0;
     for (gpu, cpu) in gpu_tasks.iter().zip(&cpu_tasks) {
-        let (Ok(Floats(g)), Ok(Floats(c))) = (task_output(gpu), task_output(cpu)) else {
+        let (Ok(RamData::Floats(g)), Ok(RamData::Floats(c))) = (task_output(gpu), task_output(cpu)) else {
             panic!("both runners must embed every task");
         };
         assert_eq!(g.len(), c.len());

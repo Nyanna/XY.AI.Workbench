@@ -28,10 +28,10 @@ impl UpdateQueue {
         let Update { entry, slot, stamp, .. } = *update;
         let Some(target) = map.get(slot.segment) else {
             warnings
-                .push(UnmappedTarget {
+                .push(Warning::UnmappedTarget {
                     entry,
                     slot,
-                    kind: Bind,
+                    kind: UpdateKind::Bind,
                 });
             return false;
         };
@@ -49,7 +49,7 @@ impl UpdateQueue {
         }
         if assignment.bind(slot.slot, entry).is_err() {
             warnings
-                .push(BindRejected {
+                .push(Warning::BindRejected {
                     entry,
                     slot,
                 });

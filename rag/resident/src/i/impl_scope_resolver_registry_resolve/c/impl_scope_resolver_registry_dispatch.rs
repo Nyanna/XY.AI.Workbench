@@ -24,10 +24,10 @@ impl ScopeResolverRegistry {
         scope: &Scope,
         ctx: &ResolveContext<'_>,
     ) -> Result<EntrySet, ResolveError> {
-        if let Set(set) = scope {
+        if let Scope::Set(set) = scope {
             return Ok(set.clone());
         }
-        let index = ctx.index.ok_or(IndexUnavailable)?;
+        let index = ctx.index.ok_or(ResolveError::IndexUnavailable)?;
         if matches!(scope, Scope::All) {
             return Ok(
                 EntrySet::from_entry_ids(index.stamps().into_iter().map(|(id, _)| id)),
@@ -36,7 +36,7 @@ impl ScopeResolverRegistry {
         let resolver = self
             .resolvers
             .get(&scope.kind())
-            .ok_or_else(|| Unsupported {
+            .ok_or_else(|| ResolveError::Unsupported {
                 method: scope.name().to_string(),
             })?;
         let method = resolver.access_method();

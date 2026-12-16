@@ -6,14 +6,14 @@ use std::option::Option::Some;
 
 pub(crate) fn outcome_of(assessment: Assessment) -> DeviationOutcome {
     match (assessment.validity.kind, assessment.worst_deviation) {
-        (Valid, Some(deviation)) => {
-            Measured {
+        (ValidityKind::Valid, Some(deviation)) => {
+            DeviationOutcome::Measured {
                 deviation,
                 validity: assessment.validity,
             }
         }
         _ => {
-            Incompatible {
+            DeviationOutcome::Incompatible {
                 validity: assessment.validity,
             }
         }

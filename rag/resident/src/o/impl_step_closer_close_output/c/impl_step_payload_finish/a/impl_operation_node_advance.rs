@@ -15,7 +15,7 @@ impl<O, I, T: Clone, D, E> OperationNode<O, I, T, D, E> {
     /// Returns the follow-up nodes. Without follow-ups the task is completed with the output if
     /// this node ends the chain; otherwise the task is left untouched.
     pub(crate) fn advance(&self) -> Result<Vec<Self>, AdvanceError> {
-        let output = self.output.get().ok_or(OutputNotSet)?;
+        let output = self.output.get().ok_or(AdvanceError::OutputNotSet)?;
         if let Some(handler) = &self.continuation {
             let next = handler(output, &self.task);
             if !next.is_empty() {
@@ -23,7 +23,7 @@ impl<O, I, T: Clone, D, E> OperationNode<O, I, T, D, E> {
             }
         }
         if self.ends_chain {
-            self.task.complete(Ok(output.clone())).map_err(Complete)?;
+            self.task.complete(Ok(output.clone())).map_err(AdvanceError::Complete)?;
         }
         Ok(Vec::new())
     }

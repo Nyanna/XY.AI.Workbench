@@ -4,8 +4,8 @@ use crate::a::pinned_buffer::PinnedBuffer;
 impl ArenaBytes<'_> {
     pub(crate) fn len(&self) -> usize {
         match self {
-            Ordinary(bytes) => bytes.len(),
-            Pinned(buffer) => buffer.len(),
+            ArenaBytes::Ordinary(bytes) => bytes.len(),
+            ArenaBytes::Pinned(buffer) => buffer.len(),
         }
     }
 }

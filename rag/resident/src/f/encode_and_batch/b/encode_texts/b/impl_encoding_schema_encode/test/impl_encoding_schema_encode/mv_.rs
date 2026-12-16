@@ -4,7 +4,7 @@ use crate::a::multi_vector_schema::MultiVectorSchema;
 use std::string::ToString;
 
 pub(crate) fn mv(query_len: usize, document_len: usize) -> EncodingSchema {
-    MultiVector(MultiVectorSchema {
+    EncodingSchema::MultiVector(MultiVectorSchema {
         query_marker: "Q".to_string(),
         document_marker: "P".to_string(),
         max_query_len: query_len,

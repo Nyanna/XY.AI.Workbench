@@ -16,7 +16,7 @@ fn verify_reports_decode_and_provider_failures() {
     d.short_vector_id = Some(2);
     let (s, _) = with_decoder(d, "verify_short");
     match s.verify() {
-        Err(Entry { entry, cause }) => {
+        Err(VerifyError::Entry { entry, cause }) => {
             assert_eq!(entry, EntryId(2));
             assert!(cause.contains("decode failure"), "{cause}");
         }

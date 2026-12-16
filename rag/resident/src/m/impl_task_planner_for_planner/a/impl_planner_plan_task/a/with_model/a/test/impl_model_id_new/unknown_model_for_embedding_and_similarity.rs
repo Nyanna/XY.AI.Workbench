@@ -19,7 +19,7 @@ use std::string::ToString;
 fn unknown_model_for_embedding_and_similarity() {
     let empty = ModelDescriptors::new();
     let err = expand(
-            &embedding(Query, None),
+            &embedding(EmbeddingMode::Query, None),
             &empty,
             &CapabilitySet::new(),
             None,
@@ -28,7 +28,7 @@ fn unknown_model_for_embedding_and_similarity() {
     assert_eq!(err, ExpandErrorExpander::UnknownModel { model : MODEL.to_string() });
     assert_eq!(err.to_string(), "unbekanntes Modell: e5");
     let err = expand(
-            &similarity(Vector(Cosine), 3),
+            &similarity(ScorerChoice::Vector(Scoring::Cosine), 3),
             &empty,
             &CapabilitySet::new(),
             None,

@@ -19,7 +19,7 @@ impl WritePlanRegistry {
         plans
             .retain(|_, pending| {
                 let state = pending.task.state();
-                state != Completed && state != Cancelled
+                state != TaskState::Completed && state != TaskState::Cancelled
             });
         before - plans.len()
     }

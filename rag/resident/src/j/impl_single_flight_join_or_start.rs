@@ -16,7 +16,7 @@ use std::mem::drop;
 use std::ops::FnOnce;
 use std::option::Option::Some;
 use std::sync::Arc;
-use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::Ordering;
 use tracing::debug;
 
 impl<K: Eq + Hash + Clone + Debug, V, E> SingleFlight<K, V, E> {
@@ -30,14 +30,14 @@ impl<K: Eq + Hash + Clone + Debug, V, E> SingleFlight<K, V, E> {
             let mut flights = lock(&self.shared.flights);
             if let Some(entry) = flights.get(&key) {
                 let flight = FlightLoad {
-                    role: Joiner,
+                    role: FlightRole::Joiner,
                     task: entry.task.clone(),
                 };
                 drop(flights);
-                debug!(key = ? key, "single_flight joiner");
+                tracing::debug!(key = ? key, "single_flight joiner");
                 return flight;
             }
-            let id = self.shared.next_id.fetch_add(1, Relaxed);
+            let id = self.shared.next_id.fetch_add(1, Ordering::Relaxed);
             let task = Task::new((), TaskParams::default());
             flights
                 .insert(
@@ -55,7 +55,7 @@ impl<K: Eq + Hash + Clone + Debug, V, E> SingleFlight<K, V, E> {
             };
             (
                 FlightLoad {
-                    role: Starter,
+                    role: FlightRole::Starter,
                     task,
                 },
                 completer,

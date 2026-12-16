@@ -17,7 +17,7 @@ use std::option::Option::Some;
 
 #[test]
 fn top_k_is_clamped_to_u32() {
-    let spec = similarity(Vector(Cosine), usize::MAX);
+    let spec = similarity(ScorerChoice::Vector(Scoring::Cosine), usize::MAX);
     let ops = expand(&spec, &models(), &CapabilitySet::new(), None).unwrap();
     assert_eq!(ops[1].descriptor().params().top_k(), Some(u32::MAX as usize));
 }

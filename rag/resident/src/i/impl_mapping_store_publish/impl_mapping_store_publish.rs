@@ -19,7 +19,7 @@ impl MappingStore {
             *guard = map;
             Ok(epoch)
         } else {
-            Err(StaleMapping {
+            Err(MapError::StaleMapping {
                 base: map.epoch().saturating_sub(1),
                 published,
             })

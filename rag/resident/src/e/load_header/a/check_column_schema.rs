@@ -1,6 +1,5 @@
 use crate::b::format_error::FormatError;
 use crate::c::column_schema::column_schema;
-use arrow::datatypes::DataType::FixedSizeList;
 use arrow::datatypes::DataType;
 use arrow::datatypes::Schema;
 use std::cmp::PartialEq;
@@ -25,7 +24,7 @@ pub(crate) fn check_column_schema(found: &Schema, dimension: usize) -> Result<()
     if fields_match {
         Ok(())
     } else {
-        Err(ColumnSchemaMismatch {
+        Err(FormatError::ColumnSchemaMismatch {
             expected: schema_text(&expected),
             found: schema_text(found),
         })
@@ -34,7 +33,7 @@ pub(crate) fn check_column_schema(found: &Schema, dimension: usize) -> Result<()
 
 pub(crate) fn data_type_text(data_type: &DataType) -> String {
     match data_type {
-        FixedSizeList(item, size) => {
+        DataType::FixedSizeList(item, size) => {
             format!(
                 "FixedSizeList({}, nullable={}, size={size})", data_type_text(item
                 .data_type()), item.is_nullable()
@@ -46,7 +45,7 @@ pub(crate) fn data_type_text(data_type: &DataType) -> String {
 
 pub(crate) fn data_types_match(expected: &DataType, found: &DataType) -> bool {
     match (expected, found) {
-        (FixedSizeList(e, en), FixedSizeList(f, fn_)) => {
+        (DataType::FixedSizeList(e, en), DataType::FixedSizeList(f, fn_)) => {
             en == fn_ && e.is_nullable() == f.is_nullable()
                 && data_types_match(e.data_type(), f.data_type())
         }

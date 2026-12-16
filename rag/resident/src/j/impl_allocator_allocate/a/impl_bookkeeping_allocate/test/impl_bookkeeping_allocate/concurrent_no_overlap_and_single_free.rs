@@ -11,7 +11,6 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::sync::Arc;
-use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]
@@ -20,7 +19,7 @@ fn concurrent_no_overlap_and_single_free() {
     let handles: Vec<_> = (0..8)
         .map(|_| {
             let b = b.clone();
-            spawn(move || {
+            std::thread::spawn(move || {
                 (0..20).filter_map(|_| b.allocate(WBookkeeping, 10).ok()).collect::<Vec<_>>()
             })
         })
@@ -39,7 +38,7 @@ fn concurrent_no_overlap_and_single_free() {
     let results: Vec<_> = (0..4)
         .map(|_| {
             let b = b.clone();
-            spawn(move || b.free(WBookkeeping, &r))
+            std::thread::spawn(move || b.free(WBookkeeping, &r))
         })
         .collect::<Vec<_>>()
         .into_iter()

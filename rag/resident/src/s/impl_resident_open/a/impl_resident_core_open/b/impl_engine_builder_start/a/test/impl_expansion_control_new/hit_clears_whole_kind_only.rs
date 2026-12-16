@@ -9,7 +9,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 #[test]
 fn hit_clears_whole_kind_only() {
     let control = ExpansionControl::new();
-    let (t, s) = (Tokenizer, Scorer);
+    let (t, s) = (ResourceKind::Tokenizer, ResourceKind::Scorer);
     control.report_iteration(t, &idleBackpressure(vec![notice(t, "a"), notice(t, "b")]));
     control.report_iteration(s, &idleBackpressure(vec![notice(s, "c")]));
     let mut outcome = hitBackpressure();

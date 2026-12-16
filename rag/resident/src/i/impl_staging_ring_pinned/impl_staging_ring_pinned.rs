@@ -24,19 +24,19 @@ impl StagingRing {
         slot_size: usize,
     ) -> Result<StagingRing, StagingError> {
         if slot_count == 0 {
-            return Err(InvalidConfig);
+            return Err(StagingError::InvalidConfig);
         }
         let mut slots = Vec::with_capacity(slot_count);
         for _ in 0..slot_count {
             let buffer = backend
                 .allocate_pinned(slot_size)
-                .map_err(Backend)?;
+                .map_err(StagingError::Backend)?;
             slots
                 .push(SlotStaging {
-                    state: Free,
+                    state: SlotState::Free,
                     event: None,
                     seq: 0,
-                    payload: Pinned(buffer),
+                    payload: PayloadStaging::Pinned(buffer),
                 });
         }
         Ok(StagingRing {

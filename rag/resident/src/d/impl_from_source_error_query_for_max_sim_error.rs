@@ -4,6 +4,6 @@ use std::convert::From;
 
 impl From<SourceErrorQuery> for MaxSimError {
     fn from(e: SourceErrorQuery) -> Self {
-        Source(e)
+        MaxSimError::Source(e)
     }
 }

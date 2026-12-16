@@ -12,11 +12,11 @@ impl ResidentTask {
     /// Checks the invariants the engine cannot report once the task is submitted.
     pub(crate) fn validate(&self) -> Result<(), ResidentTaskError> {
         match self {
-            Embed { texts, target: Some(target), .. }
+            ResidentTask::Embed { texts, target: Some(target), .. }
                 if target.entries.len() != texts.len() =>
             {
                 Err(
-                    Contract(
+                    ResidentTaskError::Contract(
                         format!(
                             "index write has {} entries for {} texts",
                             target.entries.len(),
@@ -25,8 +25,8 @@ impl ResidentTask {
                     ),
                 )
             }
-            Search { query, .. } if query.is_empty() => {
-                Err(Contract("search query vector is empty".into()))
+            ResidentTask::Search { query, .. } if query.is_empty() => {
+                Err(ResidentTaskError::Contract("search query vector is empty".into()))
             }
             _ => Ok(()),
         }

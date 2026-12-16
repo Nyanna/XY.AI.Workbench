@@ -16,12 +16,12 @@ use std::option::Option::Some;
 #[test]
 fn submit_pushes_into_task_queue() {
     let p = make(vec![], false);
-    let a = p.task_queue().epoch(Available);
+    let a = p.task_queue().epoch(Channel::Available);
     let params = TaskParams {
         priority: 3,
         ..Default::default()
     };
-    let t = p.submit(7, params.clone(), Some(Encoder));
+    let t = p.submit(7, params.clone(), Some(ResourceKind::Encoder));
     assert_eq!(t.params(), & params);
     assert_ne!(p.task_queue().epoch(Channel::Available), a);
     assert_eq!(p.task_queue().len(), 1);

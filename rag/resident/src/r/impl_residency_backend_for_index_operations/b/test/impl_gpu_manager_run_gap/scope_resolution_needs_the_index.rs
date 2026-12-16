@@ -11,6 +11,6 @@ use std::sync::Arc;
 #[test]
 fn scope_resolution_needs_the_index() {
     let (_services, _queue, manager) = buildFixture(Arc::new(MissingIndex));
-    let err = manager.resolve_scope(&All).unwrap_err();
+    let err = manager.resolve_scope(&Scope::All).unwrap_err();
     assert!(matches!(err, GpuManagerError::Index(_)));
 }
