@@ -53,9 +53,12 @@ public class MCPConnector implements IAIConnector<MCPRequest, MCPResponse> {
       return new MCPResponse(req.id, "MCP connection closed" + restart);
     }
     if (req.command instanceof ToolCommand tc) {
-      JsonNode tool = client.findTool(tc.parameter(0));
+      String name = tc.parameter(0);
+      if (mon != null)
+        mon.setTaskName("MCP: tool schema — " + name);
+      JsonNode tool = client.findTool(name);
       if (tool == null)
-        throw new IllegalArgumentException("Unknown tool: " + tc.parameter(0));
+        throw new IllegalArgumentException("Unknown tool: " + name);
       return new MCPResponse(req.id, control.renderSchema(tool));
     }
     if (req.command instanceof CallCommand call) {
@@ -64,20 +67,22 @@ public class MCPConnector implements IAIConnector<MCPRequest, MCPResponse> {
         return new MCPResponse(req.id, control.renderToolResult(TextNode.valueOf(call.parameter(0)), TextNode.valueOf(denialMessage)));
       if (req.yamlBlock == null || req.yamlBlock.isBlank())
         throw new IllegalArgumentException("No preceding ```yaml tool call block found before /call");
-      return invokeCall(req, control.parseYaml(req.yamlBlock));
+      return invokeCall(req, control.parseYaml(req.yamlBlock), mon);
     }
     if (req.command instanceof CallEditCommand) {
       if (req.command.parameter(0) == null || req.command.parameter(0).isBlank())
         throw new IllegalArgumentException("No ```yaml tool call block found");
-      return invokeCall(req, control.parseYaml(req.command.parameter(0)));
+      return invokeCall(req, control.parseYaml(req.command.parameter(0)), mon);
     }
     throw new UnsupportedOperationException("Unsupported command: " + req.command.prefix());
   }
 
-  private MCPResponse invokeCall(MCPRequest req, JsonNode call) {
+  private MCPResponse invokeCall(MCPRequest req, JsonNode call, IProgress mon) {
     String name = call.path("tool").asText(null);
     if (name == null || name.isBlank())
       throw new IllegalArgumentException("Tool call is missing the 'tool' field");
+    if (mon != null)
+      mon.setTaskName("MCP: calling — " + name);
     JsonNode tool = client.findTool(name);
     JsonNode arguments = control.fillReason(tool, call.path("arguments"));
     JsonNode result = client.callTool(name, arguments, call.path("id"), sessionKeyOf(req.getPrompt()), req.tools);

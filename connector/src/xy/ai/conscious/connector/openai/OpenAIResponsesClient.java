@@ -63,7 +63,7 @@ class OpenAIResponsesClient extends BatchesResponsesClientImpl {
   private static JsonNode fold(Stream<String> lines, IProgress progress) {
     ArrayNode items = MAPPER.createArrayNode();
     JsonNode finalResponse = null;
-    String lastTaskName = null;
+    Long lastMessageNanos = null;
     for (var it = lines.iterator(); it.hasNext(); ) {
       String line = it.next();
       if (!line.startsWith("data:"))
@@ -71,6 +71,7 @@ class OpenAIResponsesClient extends BatchesResponsesClientImpl {
       String data = line.substring(5).trim();
       if (data.isEmpty() || data.equals("[DONE]"))
         continue;
+      long messageNanos = progress == null ? 0 : System.nanoTime();
       JsonNode event;
       try {
         event = MAPPER.readTree(data);
@@ -79,11 +80,9 @@ class OpenAIResponsesClient extends BatchesResponsesClientImpl {
       }
       String type = event.path("type").asText();
       if (progress != null && !type.isBlank()) {
-        String taskName = streamTaskName(type, event);
-        if (!taskName.equals(lastTaskName)) {
-          progress.setTaskName(taskName);
-          lastTaskName = taskName;
-        }
+        long elapsedNanos = lastMessageNanos == null ? 0 : messageNanos - lastMessageNanos;
+        lastMessageNanos = messageNanos;
+        progress.setTaskName(streamTaskName(type, event, data, elapsedNanos));
       }
       switch(type) {
         case "response.output_item.done":
@@ -114,7 +113,7 @@ class OpenAIResponsesClient extends BatchesResponsesClientImpl {
     return result;
   }
 
-  private static String streamTaskName(String type, JsonNode event) {
+  private static String streamTaskName(String type, JsonNode event, String data, long elapsedNanos) {
     String detail = switch(type) {
       case "response.output_text.delta", "response.refusal.delta", "response.reasoning_summary_text.delta" ->
         event.path("delta").asText("");
@@ -129,8 +128,22 @@ class OpenAIResponsesClient extends BatchesResponsesClientImpl {
         "";
     };
     detail = detail.replaceAll("[\\p{Cc}\\p{Zl}\\p{Zp}]+", " ").strip();
-    String label = "OpenAI: " + type + (detail.isEmpty() ? "" : " — " + detail);
+    int characters = data.codePointCount(0, data.length());
+    String rate = elapsedNanos > 0 ? Long.toString(Math.round(characters * 1_000_000_000.0 / elapsedNanos)) : "–";
+    String label = "OpenAI: [" + streamMessageHash(data) + " " + characters + "c " + rate + "c/s] " + type + (detail.isEmpty() ? "" : " — " + detail);
     int maxLength = 120;
     return label.codePointCount(0, label.length()) > maxLength ? label.substring(0, label.offsetByCodePoints(0, maxLength - 1)) + "…" : label;
+  }
+
+  private static String streamMessageHash(String data) {
+    String alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    int base = alphabet.length();
+    int hash = Math.floorMod(data.hashCode(), base * base * base * base);
+    char[] digits = new char[4];
+    for (int i = digits.length - 1; i >= 0; i--) {
+      digits[i] = alphabet.charAt(hash % base);
+      hash /= base;
+    }
+    return new String(digits);
   }
 }
