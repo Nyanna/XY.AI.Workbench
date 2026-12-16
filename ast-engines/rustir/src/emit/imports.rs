@@ -55,16 +55,22 @@ fn use_lines<'a>(
         .filter(|name| *name != object.name && project.objects.contains(name))
         .filter(|name| !layout.is_macro(name) && !is_member(project, name))
         .collect();
-    let alias_only = |name: &str| {
-        project
+    let variants: Vec<_> = object
+        .dependencies
+        .iter()
+        .filter_map(|path| { project.objects.variant_import(path) })
+        .collect();
+    let indirect_only = |name: &str| {
+        let aliased = project
             .aliases
             .get(&object.name)
-            .is_some_and(|aliases| aliases.values().any(|target| target == name))
+            .is_some_and(|aliases| aliases.values().any(|target| target == name));
+        (aliased || variants.iter().any(|(parent, _)| *parent == name))
             && !mentions(&object.body, name)
     };
     let mut lines: Vec<String> = internal
         .iter()
-        .filter(|name| !alias_only(name))
+        .filter(|name| !indirect_only(name))
         .filter_map(|name| {
             layout
                 .module(name)
@@ -100,6 +106,13 @@ fn use_lines<'a>(
         .map(|path| (format!("use {path};"), local_name(path)))
         .collect();
     let mut external_bindings = BTreeSet::new();
+    for (parent, variant) in variants {
+        if let Some(module) = layout.module(parent) {
+            let gate = dependency_gate(parent);
+            lines.push(format!("{gate}use crate::{module}::{parent}::{variant};"));
+            external_bindings.extend(local_name(variant));
+        }
+    }
     for (line, binding) in external {
         lines.push(line);
         external_bindings.extend(binding);

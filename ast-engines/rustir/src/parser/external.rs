@@ -4,11 +4,18 @@ use syn::{File, Generics, Item, Path, UseTree};
 use crate::ir::ExternalObject;
 use crate::parser::collect::describe;
 use std::mem::take;
-use syn::{Block, ExprPath, ExprStruct, ImplItem, ItemImpl, ItemMod, PatStruct, PatTupleStruct, QSelf, TraitBound, TraitItem, TypePath};
+use syn::{
+    Block, ExprPath, ExprStruct, ImplItem, ItemImpl, ItemMod, PatStruct, PatTupleStruct,
+    QSelf, TraitBound, TraitItem, TypePath,
+};
 use syn::Item::{Enum, ExternCrate, Impl, Mod, Struct, Trait, TraitAlias, Union, Use};
 use syn::Stmt::Item as StmtItem;
 use syn::UseTree::{Glob, Group, Name, Path as UseTreePath, Rename};
-use syn::visit::{visit_block, visit_expr_path, visit_expr_struct, visit_impl_item, visit_item, visit_item_impl, visit_pat_struct, visit_pat_tuple_struct, visit_trait_bound, visit_trait_item, visit_type_path};
+use syn::visit::{
+    visit_block, visit_expr_path, visit_expr_struct, visit_impl_item, visit_item,
+    visit_item_impl, visit_pat_struct, visit_pat_tuple_struct, visit_trait_bound,
+    visit_trait_item, visit_type_path,
+};
 pub fn collect_external_objects(
     file: &File,
     dependency_crates: &BTreeSet<String>,
@@ -286,12 +293,12 @@ impl<'ast> Visit<'ast> for ExternalObjects<'_> {
         visit_pat_tuple_struct(self, pat);
     }
 }
-struct Import {
-    path: Vec<String>,
-    binding: String,
-    absolute: bool,
+pub(super) struct Import {
+    pub path: Vec<String>,
+    pub binding: String,
+    pub absolute: bool,
 }
-fn explicit_imports(
+pub(super) fn explicit_imports(
     tree: &UseTree,
     prefix: &mut Vec<String>,
     absolute: bool,
@@ -311,9 +318,7 @@ fn explicit_imports(
             return;
         }
         Name(name) => (name.ident.to_string(), None),
-        Rename(rename) => {
-            (rename.ident.to_string(), Some(rename.rename.to_string()))
-        }
+        Rename(rename) => (rename.ident.to_string(), Some(rename.rename.to_string())),
         Glob(_) => return,
     };
     let mut path = prefix.clone();

@@ -8,5 +8,6 @@ mod gates;
 mod manifest;
 mod project;
 mod source;
+mod variants;
 pub use edges::load_edges;
 pub use project::parse_project;

@@ -2,6 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use crate::ir::{conjoin, Object, ObjectKind};
 use crate::parser::gates::cfg_predicates;
+use crate::parser::variants::{VariantImports, Variants};
 use syn::spanned::Spanned;
 use syn::{Attribute, ImplItem, Item, ItemImpl, Type};
 use crate::parser::dependencies::{header_names, item_names, member_names};
@@ -30,6 +31,7 @@ pub struct Collected {
     pub impl_nodes: BTreeSet<String>,
     pub modules: BTreeSet<String>,
     pub file_gates: BTreeMap<PathBuf, Vec<String>>,
+    pub(super) variants: Variants,
 }
 struct Scope {
     gates: Vec<String>,
@@ -46,6 +48,7 @@ fn collect_scoped(
     scope: &Scope,
     out: &mut Collected,
 ) {
+    let imports = out.variants.imports(items);
     for item in items {
         let attrs = attributes(item);
         let mut gates = scope.gates.clone();
@@ -58,10 +61,10 @@ fn collect_scoped(
                     collect_scoped(file, source, inner, &inner_scope, out);
                 }
             }
-            Item::Impl(block) => collect_impl(file, source, block, &gates, out),
+            Item::Impl(block) => collect_impl(file, source, block, &gates, &imports, out),
             other => {
                 if let Some((name, kind)) = describe(other) {
-                    let mut names = item_names(other);
+                    let mut names = imports.dependencies(item_names(other));
                     names.remove(&name);
                     out.objects
                         .push(Located {
@@ -121,6 +124,7 @@ fn collect_impl(
     source: &str,
     block: &ItemImpl,
     gates: &[String],
+    imports: &VariantImports,
     out: &mut Collected,
 ) {
     let head = text_before(source, block.span(), block.brace_token.span.open());
@@ -133,7 +137,10 @@ fn collect_impl(
                     name: owner.clone(),
                     kind: ObjectKind::Impl,
                     body: format!("{head} {{}}"),
-                    dependencies: header_names(block).into_iter().collect(),
+                    dependencies: imports
+                        .dependencies(header_names(block))
+                        .into_iter()
+                        .collect(),
                 },
                 file: file.to_path_buf(),
                 gate: conjoin(gates.iter().map(String::as_str)),
@@ -144,7 +151,7 @@ fn collect_impl(
     for (index, item) in block.items.iter().enumerate() {
         let (ident, kind) = describe_member(item, index);
         let name = format!("{owner}::{ident}");
-        let mut names = member_names(item);
+        let mut names = imports.dependencies(member_names(item));
         names.remove(&ident);
         names.insert(owner.clone());
         let mut member_gates = gates.to_vec();

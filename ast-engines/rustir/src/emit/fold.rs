@@ -44,6 +44,18 @@ fn direct_hosts(project: &Project, below: usize) -> BTreeMap<String, String> {
         .aliases
         .values()
         .flat_map(|aliases| aliases.values().map(String::as_str))
+        .chain(
+            table
+                .iter()
+                .flat_map(|object| {
+                    object
+                        .dependencies
+                        .iter()
+                        .filter_map(|dep| {
+                            table.variant_import(dep).map(|(parent, _)| parent)
+                        })
+                }),
+        )
         .collect();
     let foldable = |object: &Object| {
         object.kind != Macro && object.kind != Impl
@@ -55,6 +67,7 @@ fn direct_hosts(project: &Project, below: usize) -> BTreeMap<String, String> {
             && !project.gates.contains_key(&object.name)
             && !project.aliases.contains_key(&object.name)
             && !project.module_aliases.contains_key(&object.name)
+            && !object.dependencies.iter().any(|dep| table.variant_import(dep).is_some())
             && is_private_item(&object.body)
     };
     table
@@ -65,9 +78,7 @@ fn direct_hosts(project: &Project, below: usize) -> BTreeMap<String, String> {
             let owner = owners.next()?;
             let hostable = table
                 .get(owner)
-                .is_some_and(|host| {
-                    host.kind != Macro && !tests.contains(owner)
-                });
+                .is_some_and(|host| { host.kind != Macro && !tests.contains(owner) });
             (owners.next().is_none() && hostable)
                 .then(|| (object.name.clone(), owner.clone()))
         })
@@ -99,7 +110,10 @@ fn imported<'a>(table: &ObjectTable, object: &'a Object) -> BTreeSet<&'a str> {
     object
         .dependencies
         .iter()
-        .filter(|path| path.contains("::") && !path.starts_with("crate::"))
+        .filter(|path| {
+            table.variant_import(path).is_some()
+                || path.contains("::") && !path.starts_with("crate::")
+        })
         .filter(|path| !table.contains(path))
         .filter_map(|path| local_name(path))
         .collect()

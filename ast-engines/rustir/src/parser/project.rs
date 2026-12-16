@@ -44,6 +44,9 @@ pub fn parse_project(root: &Path) -> RustirResult<Project> {
     }
     let mut collected = Collected::default();
     collected.file_gates = file_gates(&declared);
+    for (_, ast) in parsed.values() {
+        collected.variants.record(&ast.items);
+    }
     for (file, (text, ast)) in &parsed {
         collect_items(file, text, &ast.items, &mut collected);
     }

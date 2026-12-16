@@ -12,6 +12,23 @@ pub fn load_edges(project: &mut Project, file: &Path) -> RustirResult<()> {
     let edges = read_edges(file, &text)?;
     for (owner, mut dependencies) in edges.dependencies {
         dependencies.retain(|name| !is_module(project, name));
+        if let Some(object) = project.objects.get(&owner) {
+            for path in &object.dependencies {
+                if project.objects.variant_import(path).is_some() {
+                    dependencies.push(path.clone());
+                }
+            }
+        }
+        let parents: Vec<_> = dependencies
+            .iter()
+            .filter_map(|path| {
+                project
+                    .objects
+                    .variant_import(path)
+                    .map(|(parent, _)| parent.to_string())
+            })
+            .collect();
+        dependencies.extend(parents);
         if let Some(parent) = project.members.get(&owner) {
             dependencies.push(parent.clone());
         }

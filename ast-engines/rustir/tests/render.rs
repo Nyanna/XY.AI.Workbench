@@ -110,6 +110,48 @@ fn rendered_demo_project_compiles_and_behaves_like_the_original() {
     assert_eq!(String::from_utf8(run.stdout).unwrap(), "tri:3 total=6\n1\n");
 }
 #[test]
+fn local_enum_variant_imports_survive_rendering_with_and_without_edges() {
+    let project = fresh("variant-in");
+    write_fixture(
+        &project,
+        "Cargo.toml",
+        "[package]\nname = \"variant-demo\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+    );
+    write_fixture(&project, "src/lib.rs", "mod ops;\npub use ops::check;\n");
+    write_fixture(
+        &project,
+        "src/ops.rs",
+        "use self::{Op::{Add, Mul}, Failure::{Mismatch as Bad, Overflow}};\n\
+         enum Op { Add, Mul }\n\
+         enum Failure { Mismatch(u8), Overflow }\n\
+         pub fn check() -> Result<(), u8> {\n\
+             let error = match Add { Add => Bad(7), Mul => Overflow };\n\
+             match error { Bad(n) => Err(n), Overflow => Ok(()) }\n\
+         }\n",
+    );
+    write_fixture(&project, "edges.tsv", "check\t\n");
+    let edges = project.join("edges.tsv");
+    for (name, edges) in [
+        ("variant-parsed", None),
+        ("variant-edges", Some(edges.as_path())),
+    ] {
+        let output = fresh(name).join("crate");
+        render(&project, &output, edges);
+        let second = output.with_file_name("rerendered");
+        render(&output, &second, None);
+        for generated in [output, second] {
+            write_fixture(
+                &generated,
+                "tests/consumer.rs",
+                "#[test]\nfn result() { assert_eq!(variant_demo::check(), Err(7)); }\n",
+            );
+            let run = cargo(&["test", "--quiet"], &generated);
+            let stderr = String::from_utf8_lossy(&run.stderr);
+            assert!(run.status.success(), "{}: {stderr}", generated.display());
+        }
+    }
+}
+#[test]
 fn replacing_sources_preserves_the_facade_for_cargo_consumers() {
     let fixture = fresh("facade");
     let manifest = "[package]\nname = \"facade-fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n[lib]\nname = \"facade_api\"\npath = \"src/lib.rs\"\n";

@@ -3,7 +3,7 @@ use syn::parse_file;
 use syn::Item::Impl;
 fn names_of(source: &str) -> Vec<String> {
     let file = parse_file(source).unwrap();
-    item_names(&file.items[0]).into_iter().collect()
+    item_names(&file.items[0]).names.into_iter().collect()
 }
 #[test]
 fn collects_field_types() {
@@ -67,7 +67,7 @@ fn header_names_cover_generics_target_and_trait_but_not_members() {
     let Impl(block) = &file.items[0] else {
         panic!("expected an impl block");
     };
-    let names = header_names(block);
+    let names = header_names(block).names;
     for expected in ["Bound", "Contract", "Target"] {
         assert!(names.contains(expected), "{names:?}");
     }
@@ -80,7 +80,7 @@ fn member_names_cover_the_signature_and_the_body() {
     let Impl(block) = &file.items[0] else {
         panic!("expected an impl block");
     };
-    let names = member_names(&block.items[0]);
+    let names = member_names(&block.items[0]).names;
     for expected in ["In", "Out", "Helper", "make"] {
         assert!(names.contains(expected), "{names:?}");
     }

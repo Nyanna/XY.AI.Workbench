@@ -4,17 +4,25 @@ use syn::visit::Visit;
 use syn::Item;
 use syn::{ExprMethodCall, ImplItem, ItemImpl};
 use proc_macro2::TokenTree::{Group, Ident, Literal};
-use syn::{Macro, Path, parse_file};
-use syn::visit::{visit_expr_method_call, visit_path};
+use syn::{Macro, PatIdent, Path, parse_file};
+use syn::visit::{visit_expr_method_call, visit_pat_ident, visit_path};
 #[derive(Default)]
 struct NameCollector {
     names: BTreeSet<String>,
     calls: BTreeSet<String>,
+    bindings: BTreeSet<String>,
 }
 impl NameCollector {
     fn insert_name(&mut self, name: &str) {
         if !matches!(name, "crate" | "self" | "super" | "Self") {
             self.names.insert(name.to_string());
+        }
+    }
+    fn finish(self) -> Usage {
+        Usage {
+            names: self.names,
+            calls: self.calls,
+            bindings: self.bindings,
         }
     }
     fn scan_tokens(&mut self, tokens: TokenStream) {
@@ -23,6 +31,7 @@ impl NameCollector {
                 Ident(ident) => {
                     self.calls.insert(ident.to_string());
                     self.names.insert(ident.to_string());
+                    self.bindings.insert(ident.to_string());
                 }
                 Group(group) => self.scan_tokens(group.stream()),
                 Literal(literal) => self.scan_captures(&literal.to_string()),
@@ -59,6 +68,9 @@ impl<'ast> Visit<'ast> for NameCollector {
             .collect();
         if let Some((last, leading)) = segments.split_last() {
             self.insert_name(last);
+            if leading.is_empty() {
+                self.bindings.insert(last.clone());
+            }
             if let Some(parent) = leading
                 .last()
                 .filter(|s| s.starts_with(char::is_uppercase))
@@ -67,6 +79,12 @@ impl<'ast> Visit<'ast> for NameCollector {
             }
         }
         visit_path(self, path);
+    }
+    fn visit_pat_ident(&mut self, pat: &'ast PatIdent) {
+        if pat.by_ref.is_none() && pat.mutability.is_none() && pat.subpat.is_none() {
+            self.bindings.insert(pat.ident.to_string());
+        }
+        visit_pat_ident(self, pat);
     }
     fn visit_macro(&mut self, mac: &'ast Macro) {
         self.visit_path(&mac.path);
@@ -77,37 +95,35 @@ impl<'ast> Visit<'ast> for NameCollector {
         visit_expr_method_call(self, call);
     }
 }
-pub fn item_names(item: &Item) -> BTreeSet<String> {
+pub fn item_names(item: &Item) -> Usage {
     let mut collector = NameCollector::default();
     collector.visit_item(item);
-    collector.names
+    collector.finish()
 }
-pub fn header_names(block: &ItemImpl) -> BTreeSet<String> {
+pub fn header_names(block: &ItemImpl) -> Usage {
     let mut collector = NameCollector::default();
     collector.visit_generics(&block.generics);
     collector.visit_type(&block.self_ty);
     if let Some((_, path, _)) = &block.trait_ {
         collector.visit_path(path);
     }
-    collector.names
+    collector.finish()
 }
-pub fn member_names(member: &ImplItem) -> BTreeSet<String> {
+pub fn member_names(member: &ImplItem) -> Usage {
     let mut collector = NameCollector::default();
     collector.visit_impl_item(member);
-    collector.names
+    collector.finish()
 }
 pub struct Usage {
     pub names: BTreeSet<String>,
     pub calls: BTreeSet<String>,
+    pub bindings: BTreeSet<String>,
 }
 pub fn usage(body: &str) -> Option<Usage> {
     let file = parse_file(body).ok()?;
     let mut collector = NameCollector::default();
     collector.visit_file(&file);
-    Some(Usage {
-        names: collector.names,
-        calls: collector.calls,
-    })
+    Some(collector.finish())
 }
 #[cfg(test)]
 #[path = "test/dependencies.rs"]
