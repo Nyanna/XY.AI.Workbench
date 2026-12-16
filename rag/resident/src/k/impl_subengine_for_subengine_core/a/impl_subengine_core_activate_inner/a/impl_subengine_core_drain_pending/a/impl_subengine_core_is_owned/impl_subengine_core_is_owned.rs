@@ -1,6 +1,3 @@
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::a::resource_kind::ResourceKind::Index;
-use crate::a::resource_kind::ResourceKind::Scorer;
 use crate::a::index_id::IndexId;
 use crate::c::index_segment::IndexSegment;
 use crate::d::loaded_encoder::LoadedEncoder;
@@ -8,6 +5,9 @@ use crate::a::model_id::ModelId;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::g::state_subengine::StateSubengine;
 use crate::i::subengine_core::SubengineCore;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Index;
+use crate::a::resource_kind::ResourceKind::Scorer;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::option::Option::None;

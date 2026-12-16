@@ -1,7 +1,7 @@
-use crate::a::access_error::AccessError::OutOfBounds;
-use std::ops::Range;
 use crate::a::access_error::AccessError;
 use crate::a::host_buffer::HostBuffer;
+use crate::a::access_error::AccessError::OutOfBounds;
+use std::ops::Range;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;

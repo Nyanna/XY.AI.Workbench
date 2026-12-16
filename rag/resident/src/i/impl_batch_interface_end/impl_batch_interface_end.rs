@@ -1,5 +1,3 @@
-use crate::b::batch_error_kernel::BatchErrorKernel::Busy;
-use crate::b::batch_error_kernel::BatchErrorKernel::UnknownBatch;
 use crate::b::batch_error_kernel::BatchErrorKernel;
 use crate::f::batch_executor::BatchExecutor;
 use crate::a::batch_id::BatchId;
@@ -8,6 +6,8 @@ use crate::f::batch_state::BatchState;
 use crate::c::range_cursor::RangeCursor;
 use crate::b::region_handle::RegionHandle;
 use crate::c::used_range::UsedRange;
+use crate::b::batch_error_kernel::BatchErrorKernel::Busy;
+use crate::b::batch_error_kernel::BatchErrorKernel::UnknownBatch;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;

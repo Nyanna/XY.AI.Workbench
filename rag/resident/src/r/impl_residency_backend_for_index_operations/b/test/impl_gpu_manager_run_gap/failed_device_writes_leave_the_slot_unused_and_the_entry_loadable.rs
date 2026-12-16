@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::f::allocator::Allocator;
 use crate::f::ensure_report::EnsureReport;
 use crate::a::entry_id::EntryId;
@@ -18,6 +17,7 @@ use crate::a::stamp::Stamp;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::all_ensure::allEnsure;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::ids_ensure::idsEnsure;
 use std::iter::Iterator;
+use std::sync::atomic::Ordering::SeqCst;
 use std::vec::Vec;
 
 #[test]

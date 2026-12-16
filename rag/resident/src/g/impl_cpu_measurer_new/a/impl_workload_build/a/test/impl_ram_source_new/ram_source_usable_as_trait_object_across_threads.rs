@@ -1,5 +1,3 @@
-use std::sync::Arc;
-use std::thread::spawn;
 use crate::b::doc_source::DocSource;
 use crate::b::ram_source::RamSource;
 use crate::a::segment_id::SegmentId;
@@ -8,6 +6,8 @@ use crate::g::impl_cpu_measurer_new::a::impl_workload_build::a::impl_ram_source_
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::Some;
+use std::sync::Arc;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

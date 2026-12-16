@@ -1,7 +1,3 @@
-use crate::a::job_error::JobError::Panicked;
-use crate::a::pool_error::PoolError::ShutDown;
-use crate::b::slot_background::SlotBackground::Pending;
-use crate::b::slot_background::SlotBackground::Ready;
 use crate::d::background_pool::BackgroundPool;
 use crate::c::future_shared::FutureShared;
 use crate::a::job_background::JobBackground;
@@ -11,6 +7,10 @@ use crate::c::pool_shared::PoolShared;
 use crate::b::queue_state::QueueState;
 use crate::a::lock::lock;
 use crate::a::panic_payload_text::panic_payload_text;
+use crate::a::job_error::JobError::Panicked;
+use crate::a::pool_error::PoolError::ShutDown;
+use crate::b::slot_background::SlotBackground::Pending;
+use crate::b::slot_background::SlotBackground::Ready;
 use std::boxed::Box;
 use std::clone::Clone;
 use std::marker::Send;

@@ -1,5 +1,3 @@
-use crate::a::operation_kind::OperationKind::Embedding;
-use crate::b::resident_task_error::ResidentTaskError::Contract;
 use crate::g::chain_input::ChainInput;
 use crate::a::device_class::DeviceClass;
 use crate::l::engine_step::EngineStep;
@@ -16,6 +14,8 @@ use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::c::op_error::op_error;
 use crate::h::step_input::step_input;
+use crate::a::operation_kind::OperationKind::Embedding;
+use crate::b::resident_task_error::ResidentTaskError::Contract;
 use std::cmp::PartialEq;
 use std::option::Option::Some;
 use std::result::Result::Err;

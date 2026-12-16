@@ -1,6 +1,6 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::a::preemption_gate::PreemptionGate;
 use crate::b::query_guard::QueryGuard;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl PreemptionGate {
     /// Registers a waiting or running query task until the guard is dropped.

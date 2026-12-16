@@ -1,6 +1,3 @@
-use crate::c::slot_error::SlotError::TooManyTokens;
-use crate::c::slot_error::SlotError::UnsupportedDType;
-use crate::c::slot_error::SlotError::ValueCountMismatch;
 use crate::a::d_type_d::DTypeD;
 use crate::a::mask_value::MASK_VALUE;
 use crate::a::slot_class::SlotClass;
@@ -8,6 +5,9 @@ use crate::c::slot_error::SlotError;
 use crate::a::f32_to_bf16_bits_float::f32_to_bf16_bitsFloat;
 use crate::a::f32_to_f16_bits_float::f32_to_f16_bitsFloat;
 use crate::d::slot_size::slot_size;
+use crate::c::slot_error::SlotError::TooManyTokens;
+use crate::c::slot_error::SlotError::UnsupportedDType;
+use crate::c::slot_error::SlotError::ValueCountMismatch;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

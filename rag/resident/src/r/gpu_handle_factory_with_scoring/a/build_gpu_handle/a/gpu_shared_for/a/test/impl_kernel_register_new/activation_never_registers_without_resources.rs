@@ -1,0 +1,15 @@
+use crate::a::queue_kind::QueueKind;
+use crate::h::queue_registrations::QueueRegistrations;
+use crate::g::registration::Registration;
+use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_shared_for::a::impl_kernel_register_new::tests::rig_subengine::RigSubengine;
+use crate::f::subengine::Subengine;
+use crate::i::subengine_core::SubengineCore;
+use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_shared_for::a::impl_kernel_register_new::tests::cpu_rig::cpu_rig;
+
+#[test]
+fn activation_never_registers_without_resources() {
+    let r = cpu_rig();
+    r.core.activate().unwrap();
+    assert!(r.regs.entries(QueueKind::Cpu).is_empty());
+    assert!(r.regs.entries(QueueKind::Shared).is_empty());
+}

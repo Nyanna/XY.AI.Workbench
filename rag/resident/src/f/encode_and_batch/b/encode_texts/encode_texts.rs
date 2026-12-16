@@ -1,6 +1,3 @@
-use crate::b::text_encoding_error::TextEncodingError::NoInputTexts;
-use crate::b::text_encoding_error::TextEncodingError::Normalize;
-use crate::b::text_encoding_error::TextEncodingError::Schema;
 use crate::f::encode_and_batch::a::embed_mode::EmbedMode;
 use crate::f::encode_and_batch::b::encode_texts::a::encoded_sequence::EncodedSequence;
 use crate::a::encoding_error::EncodingError;
@@ -9,6 +6,9 @@ use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::a::normalize_error::NormalizeError;
 use crate::b::text_encoding_error::TextEncodingError;
 use crate::d::text_preprocessor::TextPreprocessor;
+use crate::b::text_encoding_error::TextEncodingError::NoInputTexts;
+use crate::b::text_encoding_error::TextEncodingError::Normalize;
+use crate::b::text_encoding_error::TextEncodingError::Schema;
 use log::debug;
 use log::trace;
 use std::convert::AsRef;

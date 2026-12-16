@@ -1,13 +1,13 @@
-use std::env::temp_dir;
-use std::fs::create_dir_all;
-use std::fs::remove_dir_all;
-use std::fs::write;
-use std::process::Command;
 use crate::a::write_pointer_device_src::tests::harness_write::HARNESSWrite;
 use crate::a::write_pointer_device_src::WRITE_POINTER_DEVICE_SRC;
 use crate::a::write_pointer_device_src::tests::find_nvcc_write::find_nvccWrite;
 use std::cmp::PartialEq;
+use std::env::temp_dir;
+use std::fs::create_dir_all;
+use std::fs::remove_dir_all;
+use std::fs::write;
 use std::option::Option::Some;
+use std::process::Command;
 use std::string::String;
 
 #[test]

@@ -1,6 +1,5 @@
-use cudarc::driver::result::stream::destroy;
 use crate::a::stream_owner_cuda::StreamOwnerCuda;
-use cudarc::driver::result;
+use cudarc::driver::result::stream::destroy;
 use std::ops::Drop;
 
 impl Drop for StreamOwnerCuda {

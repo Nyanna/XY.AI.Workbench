@@ -1,8 +1,8 @@
-use crate::a::arena_kind::ArenaKind::Staging;
-use crate::d::staging_error::StagingError::InvalidConfig;
 use crate::b::arena::Arena;
 use crate::d::staging_error::StagingError;
 use crate::g::staging_ring::StagingRing;
+use crate::a::arena_kind::ArenaKind::Staging;
+use crate::d::staging_error::StagingError::InvalidConfig;
 use std::cmp::PartialEq;
 use std::convert::TryFrom;
 use std::result::Result::Err;

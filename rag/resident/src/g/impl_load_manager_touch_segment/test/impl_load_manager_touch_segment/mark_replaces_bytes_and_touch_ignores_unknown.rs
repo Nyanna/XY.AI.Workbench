@@ -1,9 +1,9 @@
-use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode::Ok;
 use crate::e::load_manager::LoadManager;
 use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mock_index_load::MockIndexLoad;
 use crate::g::impl_load_manager_tier::a::resident_load_strategy::ResidentLoadStrategy;
 use crate::g::impl_load_manager_tier::a::tier_load_strategy::TierLoadStrategy;
 use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::manager_with::manager_with;
+use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode::Ok;
 
 #[test]
 fn mark_replaces_bytes_and_touch_ignores_unknown() {

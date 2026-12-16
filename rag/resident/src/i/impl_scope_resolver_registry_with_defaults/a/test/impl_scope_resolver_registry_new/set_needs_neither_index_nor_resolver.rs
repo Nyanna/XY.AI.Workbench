@@ -1,8 +1,8 @@
-use crate::d::scope::Scope::Set;
 use crate::c::entry_set::EntrySet;
 use crate::f::resolve_context::ResolveContext;
 use crate::c::resolve_error::ResolveError;
 use crate::h::scope_resolver_registry::ScopeResolverRegistry;
+use crate::d::scope::Scope::Set;
 use std::clone::Clone;
 use std::default::Default;
 

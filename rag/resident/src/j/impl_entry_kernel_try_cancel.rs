@@ -1,10 +1,10 @@
-use crate::b::change_status::ChangeStatus::Cancelled;
-use std::sync::atomic::Ordering::AcqRel;
-use std::sync::atomic::Ordering::Acquire;
 use crate::a::change_error::ChangeError;
 use crate::h::entry_kernel::EntryKernel;
 use crate::f::gap_context::GapContext;
 use crate::a::phase_pending::PHASE_PENDING;
+use crate::b::change_status::ChangeStatus::Cancelled;
+use std::sync::atomic::Ordering::AcqRel;
+use std::sync::atomic::Ordering::Acquire;
 
 impl EntryKernel {
     pub(crate) fn try_cancel(&self) -> bool {

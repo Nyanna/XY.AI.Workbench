@@ -1,7 +1,3 @@
-use crate::a::operation_kind::OperationKind::L2Normalization;
-use crate::b::resident_task_error::ResidentTaskError::Contract;
-use crate::d::ram_data::RamData::Floats;
-use crate::f::step_output::StepOutput::Ram;
 use crate::g::chain_input::ChainInput;
 use crate::l::engine_step::EngineStep;
 use crate::h::op_meta::OpMeta;
@@ -18,6 +14,10 @@ use crate::i::step_payload::StepPayload;
 use crate::c::cpu_op_error::cpu_op_error;
 use crate::a::l2_normalize_rows::l2_normalize_rows;
 use crate::h::step_input::step_input;
+use crate::a::operation_kind::OperationKind::L2Normalization;
+use crate::d::ram_data::RamData::Floats;
+use crate::b::resident_task_error::ResidentTaskError::Contract;
+use crate::f::step_output::StepOutput::Ram;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::option::Option::Some;

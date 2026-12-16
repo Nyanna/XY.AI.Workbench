@@ -1,4 +1,3 @@
-use crate::b::format_error::FormatError::SchemaIncompatible;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::dim_parquet::DIMParquet;
 use crate::c::decode_error::DecodeError;
 use crate::b::index_header::IndexHeader;
@@ -11,6 +10,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::header_parquet::headerParquet;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::rows::rows;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::write_kv::write_kv;
+use crate::b::format_error::FormatError::SchemaIncompatible;
 use std::cmp::PartialEq;
 use std::iter::IntoIterator;
 use std::iter::Iterator;

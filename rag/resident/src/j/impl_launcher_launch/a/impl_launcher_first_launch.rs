@@ -1,4 +1,3 @@
-use crate::d::launch_error::LaunchError::WarmUp as LaunchErrorWarmUp;
 use crate::d::launch_error::LaunchError;
 use crate::c::launch_key::LaunchKey;
 use crate::h::launcher::Launcher;
@@ -6,6 +5,7 @@ use crate::d::phases::Phases;
 use crate::d::warm_up::WarmUp;
 use crate::i::warming_ticket::WarmingTicket;
 use crate::a::lock::lock;
+use crate::d::launch_error::LaunchError::WarmUp as LaunchErrorWarmUp;
 use std::clone::Clone;
 use std::mem::drop;
 use std::result::Result::Err;

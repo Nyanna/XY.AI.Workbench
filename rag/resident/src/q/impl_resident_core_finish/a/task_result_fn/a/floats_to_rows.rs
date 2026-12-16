@@ -1,5 +1,5 @@
-use crate::b::resident_task_error::ResidentTaskError::Contract;
 use crate::b::resident_task_error::ResidentTaskError;
+use crate::b::resident_task_error::ResidentTaskError::Contract;
 use std::convert::Into;
 use std::iter::Iterator;
 use std::result::Result::Err;

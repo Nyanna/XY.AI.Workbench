@@ -1,4 +1,3 @@
-use std::fs::read;
 use crate::b::checksum_provider::ChecksumProvider;
 use crate::c::decode_error::DecodeError;
 use crate::a::entry_id::EntryId;
@@ -9,6 +8,7 @@ use crate::d::payload_checksums::PayloadChecksums;
 use crate::d::compute_checksum_parts::compute_checksum_parts;
 use crate::c::decode_meta::decode_meta::decode_meta;
 use crate::b::extend_checksum::extend_checksum;
+use std::fs::read;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::path::Path;

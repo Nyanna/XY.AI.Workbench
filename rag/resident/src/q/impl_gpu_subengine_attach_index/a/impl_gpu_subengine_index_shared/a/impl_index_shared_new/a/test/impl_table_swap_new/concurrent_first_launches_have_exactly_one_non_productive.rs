@@ -1,5 +1,3 @@
-use crate::a::launch_mode::LaunchMode::Direct;
-use std::thread::spawn;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::counting_warm_up::CountingWarmUp;
 use crate::d::launch_error::LaunchError;
 use crate::c::launch_key::LaunchKey;
@@ -12,6 +10,7 @@ use crate::d::warm_up::WarmUp;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::key_of::key_of;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::publish::publish;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::setup_with::setup_with;
+use crate::a::launch_mode::LaunchMode::Direct;
 use std::clone::Clone;
 use std::convert::AsRef;
 use std::default::Default;
@@ -19,6 +18,7 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

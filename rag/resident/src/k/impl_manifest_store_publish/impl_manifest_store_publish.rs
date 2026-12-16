@@ -1,15 +1,15 @@
-use crate::b::manifest_error::ManifestError::StaleGeneration;
-use std::sync::atomic::Ordering::Relaxed;
 use crate::i::manifest::Manifest;
 use crate::b::manifest_error::ManifestError;
 use crate::h::manifest_inner::ManifestInner;
 use crate::j::manifest_store::ManifestStore;
+use crate::b::manifest_error::ManifestError::StaleGeneration;
 use arc_swap::Guard;
 use std::clone::Clone;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use std::sync::atomic::Ordering::Relaxed;
 
 impl ManifestStore {
     pub(crate) fn publish(&self, next: Manifest) -> Result<Manifest, ManifestError> {

@@ -1,4 +1,3 @@
-use crate::a::hash_algorithm_enum::HashAlgorithm::Fast128;
 use crate::a::file_info::FileInfo;
 use crate::c::format_decoder::FormatDecoder;
 use crate::b::index_header::IndexHeader;
@@ -9,6 +8,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::header_parquet::headerParquet;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::rows::rows;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::write_file_parquet::write_fileParquet;
+use crate::a::hash_algorithm_enum::HashAlgorithm::Fast128;
 use std::sync::Arc;
 
 #[test]

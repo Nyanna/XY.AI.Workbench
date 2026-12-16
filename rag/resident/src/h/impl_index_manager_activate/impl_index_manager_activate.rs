@@ -1,16 +1,16 @@
-use crate::b::manager_error::ManagerError::InitFailed;
-use crate::b::phase_manager::PhaseManager::Active;
-use crate::b::phase_manager::PhaseManager::Inactive;
-use crate::b::phase_manager::PhaseManager::Initializing;
-use self::RoleManager::Done as RoleManagerDone;
-use self::RoleManager::Initializer as RoleManagerInitializer;
-use self::RoleManager::Waiter as RoleManagerWaiter;
 use crate::a::attempt_manager::AttemptManager;
 use crate::d::index::Index;
 use crate::a::index_id::IndexId;
 use crate::f::index_manager::IndexManager;
 use crate::b::manager_error::ManagerError;
 use crate::e::state_manager::StateManager;
+use crate::b::manager_error::ManagerError::InitFailed;
+use crate::b::phase_manager::PhaseManager::Active;
+use crate::b::phase_manager::PhaseManager::Inactive;
+use crate::b::phase_manager::PhaseManager::Initializing;
+use crate::h::impl_index_manager_activate::a::role_manager::RoleManager::Done as RoleManagerDone;
+use crate::h::impl_index_manager_activate::a::role_manager::RoleManager::Initializer as RoleManagerInitializer;
+use crate::h::impl_index_manager_activate::a::role_manager::RoleManager::Waiter as RoleManagerWaiter;
 use std::clone::Clone;
 use std::ops::FnOnce;
 use std::panic::AssertUnwindSafe;
@@ -66,10 +66,4 @@ impl IndexManager {
             }
         }
     }
-}
-
-pub(crate) enum RoleManager {
-    Done,
-    Initializer(Arc<AttemptManager>),
-    Waiter(Arc<AttemptManager>),
 }

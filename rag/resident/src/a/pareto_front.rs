@@ -1,6 +1,6 @@
-use std::cmp::Ordering::Equal;
 use std::clone::Clone;
 use std::cmp::Ord;
+use std::cmp::Ordering::Equal;
 use std::cmp::PartialOrd;
 use std::iter::Iterator;
 use std::ops::Fn;

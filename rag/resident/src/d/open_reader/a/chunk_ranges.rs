@@ -1,5 +1,5 @@
-use crate::c::decode_error::DecodeError::Data;
 use crate::c::decode_error::DecodeError;
+use crate::c::decode_error::DecodeError::Data;
 use parquet::file::metadata::ParquetMetaData;
 use std::iter::Iterator;
 use std::ops::Range;

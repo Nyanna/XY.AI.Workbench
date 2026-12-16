@@ -1,8 +1,8 @@
-use crate::b::variable_repr::VariableRepr::Extents;
-use crate::b::variable_repr::VariableRepr::Offsets;
 use crate::a::extent::Extent;
 use crate::a::slot_kernel::SlotKernel;
 use crate::c::variable_layout::VariableLayout;
+use crate::b::variable_repr::VariableRepr::Extents;
+use crate::b::variable_repr::VariableRepr::Offsets;
 use std::ops::Index;
 use std::ops::Range;
 use std::option::Option::None;

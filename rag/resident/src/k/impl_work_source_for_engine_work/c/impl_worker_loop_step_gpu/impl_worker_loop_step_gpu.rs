@@ -1,6 +1,3 @@
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::k::impl_work_source_for_engine_work::a::stage_worker::StageWorker::GpuFeed;
-use crate::k::impl_work_source_for_engine_work::a::stage_worker::StageWorker::GpuResults;
 use crate::h::feed_step::FeedStep;
 use crate::f::idle_notice::IdleNotice;
 use crate::g::iteration_outcome::IterationOutcome;
@@ -10,6 +7,9 @@ use crate::i::worker_loop::WorkerLoop;
 use crate::a::worker_report::WorkerReport;
 use crate::k::impl_work_source_for_engine_work::b::feed_report::feed_report;
 use crate::k::impl_work_source_for_engine_work::b::feed_until_progress::feed_until_progress;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::k::impl_work_source_for_engine_work::a::stage_worker::StageWorker::GpuFeed;
+use crate::k::impl_work_source_for_engine_work::a::stage_worker::StageWorker::GpuResults;
 use std::default::Default;
 use std::iter::Iterator;
 use std::option::Option::None;

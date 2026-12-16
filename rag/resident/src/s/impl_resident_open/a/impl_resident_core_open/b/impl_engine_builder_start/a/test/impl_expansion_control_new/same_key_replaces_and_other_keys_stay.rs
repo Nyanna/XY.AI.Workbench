@@ -1,5 +1,3 @@
-use crate::a::execution_environment::ExecutionEnvironment::GpuOnly;
-use crate::a::resource_kind::ResourceKind::Encoder;
 use crate::h::expansion_control::ExpansionControl;
 use crate::f::idle_notice::IdleNotice;
 use crate::g::iteration_outcome::IterationOutcome;
@@ -7,6 +5,8 @@ use crate::e::resource_requirements::ResourceRequirements;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::idle_backpressure::idleBackpressure;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::notice::notice;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::sorted_keys::sorted_keys;
+use crate::a::execution_environment::ExecutionEnvironment::GpuOnly;
+use crate::a::resource_kind::ResourceKind::Encoder;
 use std::clone::Clone;
 
 #[test]

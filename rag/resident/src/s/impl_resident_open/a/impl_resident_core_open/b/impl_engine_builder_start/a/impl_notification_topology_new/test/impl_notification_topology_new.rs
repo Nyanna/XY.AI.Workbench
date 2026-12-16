@@ -196,12 +196,12 @@ pub(crate) mod finished_lanes_are_returned_in_submit_order;
 pub(crate) mod fire_works_on_another_thread;
 #[path = "impl_notification_topology_new/immediate_stream_notification_is_not_lost.rs"]
 pub(crate) mod immediate_stream_notification_is_not_lost;
+#[path = "impl_notification_topology_new/impl_debug_for_notify_stream.rs"]
+pub(crate) mod impl_debug_for_notify_stream;
 #[path = "impl_notification_topology_new/impl_stream_backend_for_notify_stream.rs"]
 pub(crate) mod impl_stream_backend_for_notify_stream;
 #[path = "impl_notification_topology_new/impl_stream_backend_for_plain_stream.rs"]
 pub(crate) mod impl_stream_backend_for_plain_stream;
-#[path = "impl_notification_topology_new/impl_std_fmt_debug_for_notify_stream.rs"]
-pub(crate) mod impl_std_fmt_debug_for_notify_stream;
 #[path = "impl_notification_topology_new/lane_gpu_completion.rs"]
 pub(crate) mod lane_gpu_completion;
 #[path = "impl_notification_topology_new/lane_with.rs"]

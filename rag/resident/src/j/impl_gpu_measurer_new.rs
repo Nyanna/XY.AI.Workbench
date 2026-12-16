@@ -1,5 +1,3 @@
-use crate::e::measure_error::MeasureError::Capability;
-use crate::e::measure_error::MeasureError::Config;
 use crate::d::bench_error::BenchError;
 use crate::a::deviation_config::DeviationConfig;
 use crate::a::device_handle::DeviceHandle;
@@ -17,6 +15,8 @@ use crate::a::plan::Plan;
 use crate::a::reference_cache::ReferenceCache;
 use crate::c::workload::Workload;
 use crate::a::workload_config::WorkloadConfig;
+use crate::e::measure_error::MeasureError::Capability;
+use crate::e::measure_error::MeasureError::Config;
 use std::collections::HashMap;
 use std::convert::TryFrom;
 use std::default::Default;

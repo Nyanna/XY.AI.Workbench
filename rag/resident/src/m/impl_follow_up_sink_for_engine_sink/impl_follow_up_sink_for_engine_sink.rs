@@ -1,6 +1,3 @@
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Gpu;
-use crate::a::queue_kind::QueueKind::Shared;
 use crate::b::batch_info::BatchInfo;
 use crate::g::chain_input::ChainInput;
 use crate::j::engine_payload::EnginePayload;
@@ -25,6 +22,7 @@ use crate::b::task_context::TaskContext;
 use crate::a::task_id::TaskId;
 use crate::a::task_params::TaskParams;
 use crate::c::ticket::Ticket;
+use crate::m::impl_follow_up_sink_for_engine_sink::a::queue_slot::queue_slot;
 use log::debug;
 use log::warn;
 use std::clone::Clone;
@@ -89,13 +87,5 @@ where
         let sink: Arc<StepSink<D, E>> = me;
         queue.push(meta, V::from(EngineStep { step: payload, sink }));
         self.topology.notify_push();
-    }
-}
-
-fn queue_slot(kind: QueueKind) -> usize {
-    match kind {
-        Cpu => 0,
-        Gpu => 1,
-        Shared => 2,
     }
 }

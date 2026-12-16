@@ -1,6 +1,6 @@
+use crate::c::slot_error::SlotError;
 use crate::a::addr_layout_error::AddrLayoutError::Overflow;
 use crate::c::slot_error::SlotError::Addr;
-use crate::c::slot_error::SlotError;
 use std::string::ToString;
 
 #[test]

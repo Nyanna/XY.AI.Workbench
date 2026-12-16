@@ -1,4 +1,3 @@
-use crate::e::gpu_manager_error::GpuManagerError::Slot;
 use crate::a::addr::Addr;
 use crate::e::gpu_manager_error::GpuManagerError;
 use crate::l::inner_state::InnerState;
@@ -9,6 +8,7 @@ use crate::c::segment_view::SegmentView;
 use crate::c::slot_error::SlotError;
 use crate::j::state_state::StateState;
 use crate::a::lock::lock;
+use crate::e::gpu_manager_error::GpuManagerError::Slot;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::option::Option;

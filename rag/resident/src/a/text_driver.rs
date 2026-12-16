@@ -1,5 +1,4 @@
-use cudarc::driver::result::DriverError;
-use cudarc::driver::result;
+use cudarc::driver::DriverError;
 use std::string::String;
 use std::string::ToString;
 

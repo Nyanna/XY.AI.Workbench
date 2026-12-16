@@ -1,6 +1,3 @@
-use std::sync::atomic::Ordering::Relaxed;
-use std::sync::atomic::Ordering::Release;
-use std::thread::spawn;
 use crate::b::doorbell::Doorbell;
 use crate::a::doorbell_cell::DoorbellCell;
 use crate::c::doorbell_error::DoorbellError;
@@ -10,6 +7,9 @@ use std::clone::Clone;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::Ordering::Release;
+use std::thread::spawn;
 
 #[test]
 fn release_acquire_message_passing() {

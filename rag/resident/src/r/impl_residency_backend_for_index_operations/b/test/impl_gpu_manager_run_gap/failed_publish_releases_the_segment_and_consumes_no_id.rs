@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::f::allocator::Allocator;
 use crate::f::ensure_report::EnsureReport;
 use crate::a::entry_id::EntryId;
@@ -17,6 +16,7 @@ use crate::a::stamp::Stamp;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::switch_sink::SwitchSink;
 use crate::c::table_swap_error::TableSwapError;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::wanted::wanted;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn failed_publish_releases_the_segment_and_consumes_no_id() {

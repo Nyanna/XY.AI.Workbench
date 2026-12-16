@@ -1,8 +1,8 @@
-use crate::a::tier_eviction::TierEviction::Vram;
 use crate::i::eviction::Eviction;
 use crate::f::eviction_outcome::EvictionOutcome;
-use crate::tests::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::fx_eviction::FxEviction;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::fill_pressure_scenario::fill_pressure_scenario;
+use crate::a::tier_eviction::TierEviction::Vram;
 use std::default::Default;
 
 #[test]

@@ -1,9 +1,9 @@
-use crate::a::batch_kernel::BatchKernel::MatMul;
-use crate::a::compute_error::ComputeError::Overflow;
 use crate::a::batch_kernel::BatchKernel;
 use crate::a::compute_error::ComputeError;
 use crate::a::float_batch::FloatBatch;
 use crate::b::alloc_zeros::alloc_zeros;
+use crate::a::batch_kernel::BatchKernel::MatMul;
+use crate::a::compute_error::ComputeError::Overflow;
 use std::cmp::PartialEq;
 use std::option::Option::None;
 use std::option::Option::Some;

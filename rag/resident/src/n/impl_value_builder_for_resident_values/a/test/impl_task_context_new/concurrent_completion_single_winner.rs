@@ -1,4 +1,3 @@
-use std::thread::spawn;
 use crate::b::task_context::TaskContext;
 use crate::a::task_id::TaskId;
 use std::clone::Clone;
@@ -6,6 +5,7 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::string::String;
 use std::sync::Arc;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

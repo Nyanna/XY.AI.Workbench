@@ -1,10 +1,10 @@
+use crate::a::index_id::IndexId;
+use crate::a::index_op_error::IndexOpError;
+use crate::e::gpu_manager_error::GpuManagerError::Arena;
+use crate::e::gpu_manager_error::GpuManagerError::UnknownSegment;
 use crate::b::index_error::IndexError::NotFound;
 use crate::b::manager_error::ManagerError::IndexUnavailable;
 use crate::d::segment_arena_error::SegmentArenaError::StaleRegion;
-use crate::e::gpu_manager_error::GpuManagerError::Arena;
-use crate::e::gpu_manager_error::GpuManagerError::UnknownSegment;
-use crate::a::index_id::IndexId;
-use crate::a::index_op_error::IndexOpError;
 use std::clone::Clone;
 use std::convert::From;
 use std::string::ToString;

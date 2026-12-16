@@ -1,7 +1,7 @@
-use crate::a::validity_kind::ValidityKind::Degenerate;
-use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
 use crate::c::deviation_outcome::DeviationOutcome;
 use crate::b::validity::Validity;
+use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
+use crate::a::validity_kind::ValidityKind::Degenerate;
 use std::string::String;
 use std::string::ToString;
 

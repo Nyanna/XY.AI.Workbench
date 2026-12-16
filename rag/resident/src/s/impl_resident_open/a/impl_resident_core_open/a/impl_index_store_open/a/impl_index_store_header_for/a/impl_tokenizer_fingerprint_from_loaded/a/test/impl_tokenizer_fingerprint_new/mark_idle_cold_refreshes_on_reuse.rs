@@ -1,4 +1,3 @@
-use std::thread::sleep;
 use crate::b::byte_range::ByteRange;
 use crate::g::index_residency::IndexResidency;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::mock_index_index::MockIndexIndex;
@@ -8,6 +7,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use std::default::Default;
 use std::ops::Add;
 use std::sync::Arc;
+use std::thread::sleep;
 use std::time::Duration;
 use std::time::Instant;
 

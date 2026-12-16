@@ -1,8 +1,8 @@
-use crate::a::slot_state::SlotState::InFlight;
 use crate::f::inner_staging::InnerStaging;
 use crate::a::slot_id::SlotId;
 use crate::e::slot_staging::SlotStaging;
 use crate::g::staging_ring::StagingRing;
+use crate::a::slot_state::SlotState::InFlight;
 use std::cmp::PartialEq;
 use std::iter::IntoIterator;
 use std::iter::Iterator;

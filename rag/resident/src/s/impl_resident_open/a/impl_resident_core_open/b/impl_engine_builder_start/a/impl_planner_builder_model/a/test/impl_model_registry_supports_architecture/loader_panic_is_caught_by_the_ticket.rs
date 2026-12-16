@@ -1,6 +1,3 @@
-use crate::a::device_kind::DeviceKind::Cpu;
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::e::init_request::InitRequest::Started;
 use crate::c::encoder::Encoder;
 use crate::e::encoder_resource::EncoderResource;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::fixture_model::FixtureModel;
@@ -15,6 +12,9 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::fixture_model_fn::fixtureModel;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::lifecycle_model::lifecycleModel;
 use crate::a::device_kind::DeviceKind as DeviceClass;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::e::init_request::InitRequest::Started;
+use crate::a::memory_class::MemoryClass::Ram;
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::result::Result;

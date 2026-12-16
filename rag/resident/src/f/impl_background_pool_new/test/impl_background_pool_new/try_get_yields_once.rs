@@ -1,10 +1,10 @@
-use std::thread::yield_now;
 use crate::d::background_pool::BackgroundPool;
 use crate::a::job_error::JobError;
 use crate::d::job_future::JobFuture;
 use crate::a::pool_error::PoolError;
 use std::option::Option::Some;
 use std::result::Result::Ok;
+use std::thread::yield_now;
 
 #[test]
 fn try_get_yields_once() {

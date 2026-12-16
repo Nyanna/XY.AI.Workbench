@@ -1,8 +1,8 @@
-use crate::d::addr_layout::AddrLayout::Fixed;
 use crate::a::addr::Addr;
 use crate::a::addr_layout_error::AddrLayoutError;
 use crate::a::fixed_layout::FixedLayout;
 use crate::a::slot_kernel::SlotKernel;
+use crate::d::addr_layout::AddrLayout::Fixed;
 use std::option::Option::None;
 use std::option::Option::Some;
 

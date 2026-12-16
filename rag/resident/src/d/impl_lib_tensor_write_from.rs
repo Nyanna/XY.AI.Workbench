@@ -1,7 +1,7 @@
-use crate::a::adapter_error::AdapterError::Mismatch;
 use crate::a::adapter_error::AdapterError;
 use crate::a::lib_tensor::LibTensor;
 use crate::c::copy_into::copy_into;
+use crate::a::adapter_error::AdapterError::Mismatch;
 use std::cmp::PartialEq;
 use std::convert::Into;
 use std::result::Result::Err;

@@ -1,4 +1,3 @@
-use std::thread::spawn;
 use crate::b::alloc_error::AllocError;
 use crate::a::arena_kind::ArenaKind;
 use crate::e::bookkeeping::Bookkeeping;
@@ -12,6 +11,7 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::sync::Arc;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

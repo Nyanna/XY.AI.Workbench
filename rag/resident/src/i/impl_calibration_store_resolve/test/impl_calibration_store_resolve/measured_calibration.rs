@@ -1,5 +1,5 @@
-use crate::b::outcome::Outcome::Measured;
 use crate::b::outcome::Outcome;
+use crate::b::outcome::Outcome::Measured;
 use std::time::Duration;
 
 pub(crate) fn measuredCalibration(stable: bool) -> Outcome {

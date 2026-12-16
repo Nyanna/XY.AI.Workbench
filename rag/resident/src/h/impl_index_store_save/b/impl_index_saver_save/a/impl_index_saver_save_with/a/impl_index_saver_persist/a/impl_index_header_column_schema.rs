@@ -1,6 +1,6 @@
 use crate::b::format_error::FormatError;
 use crate::b::index_header::IndexHeader;
-use crate::c::column_schema::column_schema;
+use crate::c::column_schema::column_schema::column_schema;
 use arrow::datatypes::Schema;
 use std::result::Result;
 

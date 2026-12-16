@@ -1,9 +1,9 @@
-use crate::a::device_handle::DeviceHandle::Gpu;
-use crate::c::affinity::Affinity::Device;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::device_kind::DeviceKind;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::base_resource::baseResource;
+use crate::c::affinity::Affinity::Device;
+use crate::a::device_handle::DeviceHandle::Gpu;
 use std::clone::Clone;
 
 #[test]

@@ -1,15 +1,3 @@
-use candle_core::Error::CannotFindTensor;
-use candle_core::Error::Context;
-use candle_core::Error::WithBacktrace;
-use candle_core::Error::WithPath;
-use candle_transformers::models::bert::HiddenAct::Gelu;
-use candle_transformers::models::bert::HiddenAct::GeluApproximate;
-use candle_transformers::models::bert::HiddenAct::Relu;
-use crate::a::transformer_error::TransformerError::Incompatible;
-use crate::a::transformer_error::TransformerError::WeightNameMismatch;
-use serde_json::from_str;
-use std::fs::read_to_string;
-use std::panic::catch_unwind;
 use crate::g::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::a::config_fields::ConfigFields;
 use crate::a::d_type_d::DTypeD;
 use crate::a::device_handle::DeviceHandle;
@@ -20,28 +8,34 @@ use crate::b::transformer_model::TransformerModel;
 use crate::c::weight_error::WeightError;
 use crate::c::weight_file::WeightFile;
 use crate::b::weight_info::WeightInfo;
+use crate::g::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::a::incompatible_transformer::incompatibleTransformer;
 use crate::g::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::a::load_error_transformer::load_errorTransformer;
+use crate::g::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::b::map_load_error::map_load_error;
 use crate::g::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::a::to_lib_dtype::to_lib_dtype;
 use crate::a::device_kind::DeviceKind as DeviceClass;
+use crate::a::transformer_error::TransformerError::WeightNameMismatch;
 use candle_core::DType as LibDType;
-use candle_core::DType;
 use candle_core::Device;
-use candle_core::Error;
 use candle_nn::VarBuilder;
 use candle_transformers::models::bert::BertModel;
 use candle_transformers::models::bert::Config;
+use candle_transformers::models::bert::HiddenAct::Gelu;
+use candle_transformers::models::bert::HiddenAct::GeluApproximate;
+use candle_transformers::models::bert::HiddenAct::Relu;
 use candle_transformers::models::bert::HiddenAct;
 use serde_json::Value;
+use serde_json::from_str;
 use std::clone::Clone;
 use std::cmp::PartialEq;
-use std::convert::Into;
 use std::default::Default;
+use std::fs::read_to_string;
 use std::iter::Iterator;
 use std::mem::drop;
 use std::ops::Fn;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use std::panic::catch_unwind;
 use std::path::Path;
 use std::result::Result::Err;
 use std::result::Result::Ok;
@@ -200,33 +194,6 @@ pub(crate) fn expected_tensor_names(prefix: &str, layers: usize) -> Vec<String> 
         }
     }
     names
-}
-
-pub(crate) fn incompatibleTransformer(reason: impl Into<String>) -> TransformerError {
-    Incompatible {
-        reason: reason.into(),
-    }
-}
-
-pub(crate) fn map_load_error(e: Error) -> TransformerError {
-    match missing_tensor(&e) {
-        Some(name) => {
-            WeightNameMismatch {
-                name,
-            }
-        }
-        None => load_errorTransformer(e.to_string()),
-    }
-}
-
-pub(crate) fn missing_tensor(e: &Error) -> Option<String> {
-    match e {
-        CannotFindTensor { path } => Some(path.clone()),
-        Context { inner, .. }
-        | WithPath { inner, .. }
-        | WithBacktrace { inner, .. } => missing_tensor(inner),
-        _ => None,
-    }
 }
 
 pub(crate) fn open_gpu() -> Result<(Device, DeviceHandle), TransformerError> {

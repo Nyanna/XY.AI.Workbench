@@ -1,6 +1,6 @@
-use crate::h::impl_index_store_save::a::save_error::SaveError::Unavailable;
 use crate::h::impl_index_store_save::a::save_error::SaveError;
 use crate::a::save_outcome::SaveOutcome;
+use crate::h::impl_index_store_save::a::save_error::SaveError::Unavailable;
 use std::path::Path;
 use std::result::Result::Err;
 use std::result::Result;

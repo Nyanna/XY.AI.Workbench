@@ -1,9 +1,8 @@
-use cudarc::driver::result::event::query as event_query;
-use cudarc::driver::result::event::synchronize as event_synchronize;
 use crate::a::cu_event_gpu::CuEventGpu;
 use crate::a::gpu_event_backend::GpuEventBackend;
 use crate::a::text_gpu::textGpu;
-use cudarc::driver::result;
+use cudarc::driver::result::event::query as event_query;
+use cudarc::driver::result::event::synchronize as event_synchronize;
 use cudarc::driver::sys::cudaError_enum as CUresult;
 use std::cmp::PartialEq;
 use std::result::Result::Err;

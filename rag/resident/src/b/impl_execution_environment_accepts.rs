@@ -1,8 +1,8 @@
+use crate::a::device_kind::DeviceKind;
+use crate::a::execution_environment::ExecutionEnvironment;
 use crate::a::execution_environment::ExecutionEnvironment::Any;
 use crate::a::execution_environment::ExecutionEnvironment::CpuOnly;
 use crate::a::execution_environment::ExecutionEnvironment::GpuOnly;
-use crate::a::device_kind::DeviceKind;
-use crate::a::execution_environment::ExecutionEnvironment;
 
 impl ExecutionEnvironment {
     pub(crate) fn accepts(&self, kind: DeviceKind) -> bool {

@@ -1,8 +1,8 @@
-use crate::a::device_kind::DeviceKind::Cpu;
-use crate::a::device_kind::DeviceKind::Gpu;
 use crate::b::compute_d_types::ComputeDTypes;
 use crate::a::d_type_d::DTypeD;
 use crate::a::device_kind::DeviceKind as DeviceClass;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::Gpu;
 
 impl ComputeDTypes {
     pub(crate) const fn for_device(&self, class: DeviceClass) -> DTypeD {

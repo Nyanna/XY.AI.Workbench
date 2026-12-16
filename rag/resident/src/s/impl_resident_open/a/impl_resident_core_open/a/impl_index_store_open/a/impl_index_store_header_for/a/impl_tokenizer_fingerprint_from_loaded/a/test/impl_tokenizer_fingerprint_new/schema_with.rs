@@ -1,5 +1,5 @@
 use crate::b::format_error::FormatError;
-use crate::c::column_schema::column_schema;
+use crate::c::column_schema::column_schema::column_schema;
 use arrow::datatypes::Field;
 use arrow::datatypes::Schema;
 use std::clone::Clone;

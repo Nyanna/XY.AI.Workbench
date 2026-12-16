@@ -1,9 +1,8 @@
-use crate::a::selection_error::SelectionError::NoActiveProfile;
-use std::sync::atomic::Ordering::SeqCst;
 use crate::a::precision::Precision;
 use crate::c::precision_profile::PrecisionProfile;
 use crate::a::profile_selector::ProfileSelector;
 use crate::a::selection_error::SelectionError;
+use crate::a::selection_error::SelectionError::NoActiveProfile;
 use log::warn;
 use std::cmp::PartialOrd;
 use std::ops::Fn;
@@ -11,6 +10,7 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl ProfileSelector {
     /// The profile closest to `wish`; on a tie the more precise one, on equal positions the first.

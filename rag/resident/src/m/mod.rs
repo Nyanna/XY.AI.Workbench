@@ -40,6 +40,7 @@ pub(crate) mod impl_kernel_sync_pending;
 pub(crate) mod impl_kernel_sync_submit;
 pub(crate) mod impl_late_sink_is_bound;
 pub(crate) mod impl_late_sink_new;
+pub(crate) mod impl_measure_for_dense_measure;
 pub(crate) mod impl_planner_add_offer;
 pub(crate) mod impl_planner_offers;
 pub(crate) mod impl_planner_resource_status;

@@ -1,7 +1,7 @@
 use crate::a::budget_error::BudgetError::DoesNotFit;
 use crate::a::budget_error::BudgetError::MemoryQueryFailed;
-use std::error::Error;
 use std::convert::Into;
+use std::error::Error;
 use std::string::ToString;
 
 #[test]

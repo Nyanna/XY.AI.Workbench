@@ -1,8 +1,8 @@
-use std::error::Error;
 use crate::d::capability_config::CapabilityConfig;
 use crate::a::cpu_features::CpuFeatures;
 use crate::a::detect_error::DetectError;
 use crate::d::detected_capabilities::DetectedCapabilities;
+use std::error::Error;
 use std::marker::Send;
 use std::marker::Sync;
 

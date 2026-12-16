@@ -1,5 +1,5 @@
-use crate::c::combination_error::CombinationError::InvalidName;
 use crate::c::combination_error::CombinationError;
+use crate::c::combination_error::CombinationError::InvalidName;
 use std::cmp::PartialEq;
 use std::result::Result::Err;
 use std::result::Result::Ok;

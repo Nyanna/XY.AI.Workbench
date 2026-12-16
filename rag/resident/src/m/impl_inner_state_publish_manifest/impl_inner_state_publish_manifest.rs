@@ -1,5 +1,3 @@
-use crate::b::manifest_error::ManifestError::StaleGeneration;
-use crate::e::gpu_manager_error::GpuManagerError::Manifest as GpuManagerErrorManifest;
 use crate::e::gpu_manager_error::GpuManagerError;
 use crate::k::gpu_services::GpuServices;
 use crate::l::inner_state::InnerState;
@@ -9,6 +7,8 @@ use crate::a::publish_attempts::PUBLISH_ATTEMPTS;
 use crate::c::segment_spec::SegmentSpec;
 use crate::j::state_state::StateState;
 use crate::a::lock::lock;
+use crate::e::gpu_manager_error::GpuManagerError::Manifest as GpuManagerErrorManifest;
+use crate::b::manifest_error::ManifestError::StaleGeneration;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;

@@ -1,5 +1,3 @@
-use crate::f::gpu_error::GpuError::IndexOp;
-use crate::f::gpu_error::GpuError::UnknownIndex;
 use crate::f::ensure_report::EnsureReport;
 use crate::a::entry_id::EntryId;
 use crate::c::entry_set::EntrySet;
@@ -13,6 +11,8 @@ use crate::o::index_memory::IndexMemory;
 use crate::a::index_op_error::IndexOpError;
 use crate::n::index_operations::IndexOperations;
 use crate::h::loaded_queue::LoadedQueue;
+use crate::f::gpu_error::GpuError::IndexOp;
+use crate::f::gpu_error::GpuError::UnknownIndex;
 use std::clone::Clone;
 use std::cmp::Ord;
 use std::collections::HashSet;

@@ -1,4 +1,3 @@
-use std::thread::spawn;
 use crate::a::stamp::Stamp;
 use crate::a::stamp_counter::StampCounter;
 use crate::a::stamp_error::StampError;
@@ -7,6 +6,7 @@ use std::collections::HashSet;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::sync::Arc;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

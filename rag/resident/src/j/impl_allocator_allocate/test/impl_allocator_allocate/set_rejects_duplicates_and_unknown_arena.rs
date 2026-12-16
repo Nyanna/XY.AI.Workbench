@@ -1,7 +1,3 @@
-use crate::a::arena_kind::ArenaKind::Staging;
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::a::device_kind::DeviceKind::Cpu;
-use crate::a::device_kind::DeviceKind::Gpu;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::g::allocator_set::AllocatorSet;
@@ -13,6 +9,10 @@ use crate::a::generation::Generation;
 use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
 use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::setup_allocator::setupAllocator;
+use crate::a::arena_kind::ArenaKind::Staging;
+use crate::a::arena_kind::ArenaKind::Weights;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::Gpu;
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::sync::Arc;

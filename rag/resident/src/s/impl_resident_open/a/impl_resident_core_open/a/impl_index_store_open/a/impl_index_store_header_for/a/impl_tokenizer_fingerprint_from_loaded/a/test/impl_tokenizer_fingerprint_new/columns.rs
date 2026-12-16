@@ -1,4 +1,3 @@
-use arrow::datatypes::DataType::Float16;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::row::Row;
 use arrow::array::ArrayRef;
 use arrow::array::BinaryArray;
@@ -6,6 +5,7 @@ use arrow::array::FixedSizeListArray;
 use arrow::array::Float16Array;
 use arrow::array::StringArray;
 use arrow::array::UInt64Array;
+use arrow::datatypes::DataType::Float16;
 use arrow::datatypes::Field;
 use half::f16;
 use std::convert::From;

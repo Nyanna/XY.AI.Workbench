@@ -1,7 +1,7 @@
-use std::thread::sleep;
 use std::cmp::PartialOrd;
 use std::ops::Add;
 use std::ops::Fn;
+use std::thread::sleep;
 use std::time::Duration;
 use std::time::Instant;
 

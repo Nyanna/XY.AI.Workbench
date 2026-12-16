@@ -1,5 +1,3 @@
-use crate::a::index_op_error::IndexOpError::ArenaExhausted;
-use std::sync::atomic::Ordering::SeqCst;
 use crate::a::ensure_summary::EnsureSummary;
 use crate::n::index_operations::IndexOperations;
 use crate::h::loaded_queue::LoadedQueue;
@@ -8,9 +6,11 @@ use crate::e::residency_backend::ResidencyBackend;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::rig_index_ops::RigIndexOps;
 use crate::d::scope::Scope;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::rig_index_ops_fn::rigIndexOps;
+use crate::a::index_op_error::IndexOpError::ArenaExhausted;
 use std::result::Result::Err;
 use std::result::Result;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn second_exhaustion_is_returned_without_a_third_attempt() {

@@ -1,13 +1,13 @@
-use crate::a::arena_kind::ArenaKind::MappedHost;
-use crate::a::arena_kind::ArenaKind::Weights;
-use std::thread::scope;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::a::budget::Budget;
 use crate::i::cpu_backend::CpuBackend;
 use crate::e::memory_backend::MemoryBackend;
 use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
+use crate::a::arena_kind::ArenaKind::MappedHost;
+use crate::a::arena_kind::ArenaKind::Weights;
 use std::iter::Iterator;
+use std::thread::scope;
 
 #[test]
 fn concurrent_use_from_many_threads() {

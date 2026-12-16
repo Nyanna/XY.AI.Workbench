@@ -1,10 +1,10 @@
-use crate::d::load_plan::LoadPlan::Gather;
-use crate::d::load_plan::LoadPlan::Segments;
-use crate::g::impl_load_manager_plan::a::access::Access::Regular;
 use crate::c::entry_set::EntrySet;
 use crate::g::impl_load_manager_plan::b::plan_loads::plan_loads::tests::interleaved::Interleaved;
 use crate::a::load_policy::LoadPolicy;
 use crate::g::impl_load_manager_plan::b::plan_loads::plan_loads::plan_loads;
+use crate::g::impl_load_manager_plan::a::access::Access::Regular;
+use crate::d::load_plan::LoadPlan::Gather;
+use crate::d::load_plan::LoadPlan::Segments;
 use std::default::Default;
 use std::ops::Index;
 

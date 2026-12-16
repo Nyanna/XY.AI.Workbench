@@ -1,5 +1,3 @@
-use crate::b::backend_error_memory::BackendErrorMemory::AllocationFailed;
-use crate::b::backend_error_memory::BackendErrorMemory::StaleRegion;
 use crate::b::arena_buf::ArenaBuf;
 use crate::a::arena_kind::ArenaKind;
 use crate::b::backend_error_memory::BackendErrorMemory;
@@ -7,6 +5,8 @@ use crate::h::inner_cpu::InnerCpu;
 use crate::a::raw_buf::RawBuf;
 use crate::b::region_handle::RegionHandle;
 use crate::a::lock::lock;
+use crate::b::backend_error_memory::BackendErrorMemory::AllocationFailed;
+use crate::b::backend_error_memory::BackendErrorMemory::StaleRegion;
 use std::cmp::PartialEq;
 use std::convert::TryFrom;
 use std::ops::Index;

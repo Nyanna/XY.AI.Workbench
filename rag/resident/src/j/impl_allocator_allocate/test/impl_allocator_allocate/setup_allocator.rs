@@ -1,7 +1,3 @@
-use crate::a::arena_kind::ArenaKind::Staging;
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::a::device_kind::DeviceKind::Cpu;
-use crate::a::device_kind::DeviceKind::Gpu;
 use crate::f::allocator::Allocator;
 use crate::b::arena::Arena;
 use crate::b::arena_capacities::ArenaCapacities;
@@ -10,6 +6,10 @@ use crate::e::bookkeeping::Bookkeeping;
 use crate::a::budget::Budget;
 use crate::a::budget_error::BudgetError;
 use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::cap::CAP;
+use crate::a::arena_kind::ArenaKind::Staging;
+use crate::a::arena_kind::ArenaKind::Weights;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::Gpu;
 use std::clone::Clone;
 use std::default::Default;
 use std::sync::Arc;

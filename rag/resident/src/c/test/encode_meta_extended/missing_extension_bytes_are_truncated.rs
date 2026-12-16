@@ -1,7 +1,7 @@
-use crate::a::meta_error::MetaError::Truncated;
 use crate::a::meta_fields::MetaFields;
 use crate::c::decode_meta::decode_meta::decode_meta;
 use crate::c::encode_meta_extended::encode_meta_extended;
+use crate::a::meta_error::MetaError::Truncated;
 use std::result::Result::Err;
 
 #[test]

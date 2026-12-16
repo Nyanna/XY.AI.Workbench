@@ -1,7 +1,3 @@
-use crate::c::slot_error::SlotError::SlotOutOfRange;
-use crate::c::slot_error::SlotError::ValueCountMismatch;
-use crate::d::write_error::WriteError::Slot;
-use std::sync::atomic::Ordering::Relaxed;
 use crate::b::entry_ref::EntryRef;
 use crate::d::event::Event;
 use crate::a::no_centroid::NO_CENTROID;
@@ -13,6 +9,9 @@ use crate::a::slot_kernel::SlotKernel;
 use crate::a::slot_states::SlotStates;
 use crate::d::write_error::WriteError;
 use crate::e::writer_state::WriterState;
+use crate::c::slot_error::SlotError::SlotOutOfRange;
+use crate::c::slot_error::SlotError::ValueCountMismatch;
+use crate::d::write_error::WriteError::Slot;
 use std::collections::HashMap;
 use std::collections::VecDeque;
 use std::iter::Iterator;
@@ -24,6 +23,7 @@ use std::sync::Mutex;
 use std::sync::RwLock;
 use std::sync::atomic::AtomicU32;
 use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering::Relaxed;
 use std::time::Duration;
 use std::time::Instant;
 

@@ -1,11 +1,11 @@
+use crate::a::arch_level::ArchLevel;
+use crate::a::compute_capability::ComputeCapability;
 use crate::a::arch_level::ArchLevel::Sm61;
 use crate::a::arch_level::ArchLevel::Sm70;
 use crate::a::arch_level::ArchLevel::Sm75;
 use crate::a::arch_level::ArchLevel::Sm80;
 use crate::a::arch_level::ArchLevel::Sm86;
 use crate::a::arch_level::ArchLevel::Sm89;
-use crate::a::arch_level::ArchLevel;
-use crate::a::compute_capability::ComputeCapability;
 
 impl ArchLevel {
     pub(crate) fn capability(self) -> ComputeCapability {

@@ -1,8 +1,8 @@
-use crate::b::residency_error_residency::ResidencyErrorResidency::UnknownIndex;
 use crate::g::index_entry::IndexEntry;
 use crate::a::index_id::IndexId;
 use crate::h::residency_controller::ResidencyController;
 use crate::b::residency_error_residency::ResidencyErrorResidency;
+use crate::b::residency_error_residency::ResidencyErrorResidency::UnknownIndex;
 use std::clone::Clone;
 use std::result::Result;
 use std::sync::Arc;

@@ -1,7 +1,7 @@
-use crate::b::arena_bytes::ArenaBytes::Ordinary;
-use crate::b::arena_bytes::ArenaBytes::Pinned;
 use crate::b::arena_bytes::ArenaBytes;
 use crate::a::pinned_buffer::PinnedBuffer;
+use crate::b::arena_bytes::ArenaBytes::Ordinary;
+use crate::b::arena_bytes::ArenaBytes::Pinned;
 
 impl ArenaBytes<'_> {
     pub(crate) fn len(&self) -> usize {

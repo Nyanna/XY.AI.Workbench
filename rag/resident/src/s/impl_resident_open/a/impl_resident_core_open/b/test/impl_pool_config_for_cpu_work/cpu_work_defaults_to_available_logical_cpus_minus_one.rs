@@ -1,6 +1,6 @@
-use std::thread::available_parallelism;
 use crate::a::pool_config::PoolConfig;
 use std::cmp::Ord;
+use std::thread::available_parallelism;
 
 #[test]
 fn cpu_work_defaults_to_available_logical_cpus_minus_one() {

@@ -1,4 +1,3 @@
-use crate::c::cpu_error::CpuError::AlreadyAttached;
 use crate::c::advice_slot::AdviceSlot;
 use crate::b::advice_target::AdviceTarget;
 use crate::h::attached_index::AttachedIndex;
@@ -12,6 +11,7 @@ use crate::g::index_residency::IndexResidency;
 use crate::e::index_slot::IndexSlot;
 use crate::a::open_options_open::OpenOptionsOpen;
 use crate::a::lock::lock;
+use crate::c::cpu_error::CpuError::AlreadyAttached;
 use std::clone::Clone;
 use std::default::Default;
 use std::option::Option::None;

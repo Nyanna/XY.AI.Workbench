@@ -1,10 +1,10 @@
-use crate::a::compiler_error::CompilerError::Failed;
 use crate::b::code_image::CodeImage;
 use crate::b::compile_request::CompileRequest;
 use crate::a::compiler_error::CompilerError;
 use crate::c::kernel_compiler::KernelCompiler;
 use crate::g::kernel_register::KernelRegister;
 use crate::a::panic_payload_text::panic_payload_text;
+use crate::a::compiler_error::CompilerError::Failed;
 use std::panic::AssertUnwindSafe;
 use std::panic::catch_unwind;
 use std::result::Result::Err;

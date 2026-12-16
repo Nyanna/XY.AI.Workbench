@@ -1,5 +1,3 @@
-use crate::a::resident_error::ResidentError::Task as ResidentErrorTask;
-use crate::c::task_result::TaskResult::EntryRefs;
 use crate::a::entry_id::EntryId;
 use crate::r::impl_resident_index_tree::b::ingest_batches::IngestBatches;
 use crate::r::impl_resident_index_tree::a::pending_write::PendingWrite;
@@ -10,6 +8,8 @@ use crate::b::resident_task_error::ResidentTaskError;
 use crate::f::step_output::StepOutput;
 use crate::f::task::Task;
 use crate::a::task_result_kind::TaskResultKind;
+use crate::a::resident_error::ResidentError::Task as ResidentErrorTask;
+use crate::c::task_result::TaskResult::EntryRefs;
 use std::borrow::ToOwned;
 use std::cmp::PartialEq;
 use std::ops::Index;

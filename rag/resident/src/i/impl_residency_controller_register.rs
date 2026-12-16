@@ -1,5 +1,3 @@
-use crate::b::residency_error_residency::ResidencyErrorResidency::AlreadyRegistered;
-use crate::b::residency_error_residency::ResidencyErrorResidency::InvalidSpec;
 use crate::a::d_type_d::DTypeD;
 use crate::a::gate_residency::GateResidency;
 use crate::g::index_entry::IndexEntry;
@@ -11,6 +9,8 @@ use crate::b::residency_error_residency::ResidencyErrorResidency;
 use crate::a::slot_class::SlotClass;
 use crate::c::slot_error::SlotError;
 use crate::d::slot_size::slot_size;
+use crate::b::residency_error_residency::ResidencyErrorResidency::AlreadyRegistered;
+use crate::b::residency_error_residency::ResidencyErrorResidency::InvalidSpec;
 use std::convert::From;
 use std::option::Option::None;
 use std::result::Result::Err;

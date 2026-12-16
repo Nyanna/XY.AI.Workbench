@@ -1,7 +1,7 @@
-use crate::a::eviction_error::EvictionError::Exhausted;
-use std::error::Error;
 use crate::a::evict_reason::EvictReason;
+use crate::a::eviction_error::EvictionError::Exhausted;
 use std::boxed::Box;
+use std::error::Error;
 use std::string::ToString;
 
 #[test]

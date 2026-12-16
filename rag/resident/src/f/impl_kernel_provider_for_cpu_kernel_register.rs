@@ -1,4 +1,3 @@
-use crate::d::kernel_enum::Kernel::Cpu;
 use crate::d::cpu_kernel_register::CpuKernelRegister;
 use crate::a::d_type_d::DTypeD;
 use crate::d::kernel_enum::Kernel;
@@ -8,6 +7,7 @@ use crate::c::kernel_state::KernelState;
 use crate::b::live_kernel::LiveKernel;
 use crate::a::variant::Variant;
 use crate::a::lock::lock;
+use crate::d::kernel_enum::Kernel::Cpu;
 use std::result::Result;
 use std::string::ToString;
 use std::time::Instant;

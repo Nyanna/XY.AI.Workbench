@@ -1,6 +1,3 @@
-use crate::d::scope::Scope::All;
-use crate::d::scope::Scope::Range;
-use crate::d::scope::Scope::Set;
 use crate::c::entry_set::EntrySet;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::fixture_fixture::FixtureFixture;
 use crate::m::gpu_manager::GpuManager;
@@ -8,6 +5,9 @@ use crate::e::gpu_manager_error::GpuManagerError;
 use crate::c::resolve_error::ResolveError;
 use crate::a::stamp::Stamp;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::set::set;
+use crate::d::scope::Scope::All;
+use crate::d::scope::Scope::Range;
+use crate::d::scope::Scope::Set;
 
 #[test]
 fn scopes_resolve_through_the_registry() {

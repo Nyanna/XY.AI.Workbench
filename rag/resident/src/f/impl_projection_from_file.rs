@@ -1,9 +1,9 @@
-use crate::a::projection_error::ProjectionError::Load;
 use crate::a::projection::Projection;
 use crate::a::projection_error::ProjectionError;
 use crate::a::projection_layer::ProjectionLayer;
 use crate::c::weight_error::WeightError;
 use crate::c::weight_file::WeightFile;
+use crate::a::projection_error::ProjectionError::Load;
 use std::option::Option::Some;
 use std::path::Path;
 use std::result::Result;

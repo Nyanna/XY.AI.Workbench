@@ -1,4 +1,3 @@
-use crate::a::resource_kind::ResourceKind::Encoder;
 use crate::b::expand_error_expander::ExpandErrorExpander;
 use crate::i::expander::Expander;
 use crate::e::expansion_context::ExpansionContext;
@@ -11,6 +10,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::a::standard_expander::StandardExpander;
 use crate::g::task_spec::TaskSpec;
+use crate::a::resource_kind::ResourceKind::Encoder;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::iter::IntoIterator;

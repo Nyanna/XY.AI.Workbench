@@ -1,6 +1,6 @@
-use crate::c::decode_error::DecodeError::Footer;
 use crate::c::decode_error::DecodeError;
 use crate::a::slice_source::SliceSource;
+use crate::c::decode_error::DecodeError::Footer;
 use parquet::arrow::arrow_reader::ArrowReaderMetadata;
 use parquet::arrow::arrow_reader::ArrowReaderOptions;
 use std::result::Result;

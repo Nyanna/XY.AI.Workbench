@@ -1,7 +1,7 @@
-use crate::c::top_k_error::TopKError::Mismatch;
 use crate::c::range_scorer::RangeScorer;
 use crate::b::top_k::TopK;
 use crate::c::top_k_error::TopKError;
+use crate::c::top_k_error::TopKError::Mismatch;
 use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;

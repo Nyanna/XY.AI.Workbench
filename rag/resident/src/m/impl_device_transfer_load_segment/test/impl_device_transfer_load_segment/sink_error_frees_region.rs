@@ -1,5 +1,3 @@
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use std::sync::atomic::Ordering::SeqCst;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::collect_sink::CollectSink;
 use crate::i::device_transfer::DeviceTransfer;
@@ -13,9 +11,11 @@ use crate::a::sink_error::SinkError;
 use crate::a::transfer_report::TransferReport;
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::fixture_device_fn::fixtureDevice;
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::ids_device::idsDevice;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 use std::convert::Into;
 use std::option::Option::Some;
 use std::result::Result::Err;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn sink_error_frees_region() {

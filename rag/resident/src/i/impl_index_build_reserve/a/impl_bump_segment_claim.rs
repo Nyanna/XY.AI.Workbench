@@ -1,9 +1,9 @@
-use crate::d::segment_arena_error::SegmentArenaError::Exhausted;
-use crate::d::segment_arena_error::SegmentArenaError::InvalidAlignment;
 use crate::d::bump_segment::BumpSegment;
 use crate::c::segment::Segment;
 use crate::d::segment_arena_error::SegmentArenaError;
 use crate::a::align_up_segment::align_upSegment;
+use crate::d::segment_arena_error::SegmentArenaError::Exhausted;
+use crate::d::segment_arena_error::SegmentArenaError::InvalidAlignment;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;

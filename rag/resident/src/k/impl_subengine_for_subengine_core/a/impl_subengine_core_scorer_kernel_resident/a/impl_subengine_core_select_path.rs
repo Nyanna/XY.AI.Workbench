@@ -1,4 +1,3 @@
-use crate::b::subengine_error::SubengineError::NoPath;
 use crate::c::capability_set::CapabilitySet;
 use crate::b::compute_path::ComputePath;
 use crate::a::device_handle::DeviceHandle;
@@ -10,6 +9,7 @@ use crate::e::resource_requirements::ResourceRequirements;
 use crate::d::subengine_config::SubengineConfig;
 use crate::i::subengine_core::SubengineCore;
 use crate::b::subengine_error::SubengineError;
+use crate::b::subengine_error::SubengineError::NoPath;
 use std::result::Result::Err;
 use std::result::Result;
 

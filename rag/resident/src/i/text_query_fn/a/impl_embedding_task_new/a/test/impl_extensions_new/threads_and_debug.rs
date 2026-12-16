@@ -1,7 +1,7 @@
-use std::thread::spawn;
 use crate::a::extensions::Extensions;
 use crate::i::text_query_fn::a::impl_embedding_task_new::a::impl_extensions_new::tests::not_clone::NotClone;
 use std::clone::Clone;
+use std::thread::spawn;
 
 #[test]
 fn threads_and_debug() {

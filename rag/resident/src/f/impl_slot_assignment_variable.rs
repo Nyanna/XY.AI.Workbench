@@ -1,13 +1,13 @@
-use crate::a::addr_layout_error::AddrLayoutError::Overflow;
-use crate::c::slot_error::SlotError::Addr as SlotErrorAddr;
-use crate::c::slot_error::SlotError::RegionTooSmall;
-use crate::d::addr_layout::AddrLayout::Variable;
 use crate::a::addr::Addr;
 use crate::c::bindings::Bindings;
 use crate::b::region_handle::RegionHandle;
 use crate::e::slot_assignment::SlotAssignment;
 use crate::c::slot_error::SlotError;
 use crate::c::variable_layout::VariableLayout;
+use crate::d::addr_layout::AddrLayout::Variable;
+use crate::a::addr_layout_error::AddrLayoutError::Overflow;
+use crate::c::slot_error::SlotError::Addr as SlotErrorAddr;
+use crate::c::slot_error::SlotError::RegionTooSmall;
 use std::default::Default;
 use std::iter::Iterator;
 use std::result::Result::Err;

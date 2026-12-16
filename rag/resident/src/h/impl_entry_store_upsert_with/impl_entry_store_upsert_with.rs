@@ -1,9 +1,3 @@
-use crate::a::meta_source::MetaSource::Given;
-use crate::a::meta_source::MetaSource::Keep;
-use crate::b::entry_error::EntryError::Meta;
-use crate::b::entry_error::EntryError::Schema;
-use crate::c::slot_entry::SlotEntry::Live as SlotEntryLive;
-use std::sync::atomic::Ordering::SeqCst;
 use crate::b::checksum_provider::ChecksumProvider;
 use crate::b::entry_error::EntryError;
 use crate::a::entry_id::EntryId;
@@ -18,10 +12,16 @@ use crate::a::stamp::Stamp;
 use crate::a::stamp_counter::StampCounter;
 use crate::a::stamp_error::StampError;
 use crate::b::stamp_signal::StampSignal;
+use crate::b::entry_error::EntryError::Meta;
+use crate::b::entry_error::EntryError::Schema;
+use crate::a::meta_source::MetaSource::Given;
+use crate::a::meta_source::MetaSource::Keep;
+use crate::c::slot_entry::SlotEntry::Live as SlotEntryLive;
 use std::convert::From;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::sync::atomic::Ordering::SeqCst;
 use tracing::info;
 
 impl EntryStore {

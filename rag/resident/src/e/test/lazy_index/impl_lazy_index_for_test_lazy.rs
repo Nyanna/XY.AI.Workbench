@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::e::lazy_index::tests::fake_index_manager_test::FakeIndexManagerTest;
 use crate::d::index::Index;
 use crate::e::lazy_index::LazyIndex;
@@ -11,6 +10,7 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl LazyIndex for TestLazy {
     fn get(&self) -> Result<Arc<dyn Index>, String> {

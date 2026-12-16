@@ -1,12 +1,12 @@
-use crate::b::mutation_error::MutationError::Misaligned;
-use crate::b::mutation_error::MutationError::NullPointer;
-use std::sync::atomic::Ordering::Release;
 use crate::d::gap_guard::GapGuard;
 use crate::b::mutation_error::MutationError;
 use crate::b::ptr_cell::PtrCell;
+use crate::b::mutation_error::MutationError::Misaligned;
+use crate::b::mutation_error::MutationError::NullPointer;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::sync::atomic::Ordering::Release;
 
 impl<'g> GapGuard<'g> {
     /// Copy-on-write publish: atomically swaps the pointer to `new` (Release) and

@@ -1,14 +1,14 @@
-use crate::a::task_result_kind::TaskResultKind::Embeddings;
-use crate::a::task_result_kind::TaskResultKind::EntryRefs;
-use crate::a::task_result_kind::TaskResultKind::Hits;
-use crate::d::ram_data::RamData::Floats;
-use crate::d::ram_data::RamData::HitList;
-use crate::d::ram_data::RamData::TextList;
-use crate::f::step_output::StepOutput::Ram;
 use crate::a::entry_id::EntryId;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::c::task_result::TaskResult;
 use crate::q::impl_resident_core_finish::a::task_result_fn::task_result_fn::task_result;
+use crate::d::ram_data::RamData::Floats;
+use crate::d::ram_data::RamData::HitList;
+use crate::d::ram_data::RamData::TextList;
+use crate::f::step_output::StepOutput::Ram;
+use crate::a::task_result_kind::TaskResultKind::Embeddings;
+use crate::a::task_result_kind::TaskResultKind::EntryRefs;
+use crate::a::task_result_kind::TaskResultKind::Hits;
 use std::convert::Into;
 use std::result::Result::Err;
 

@@ -1,11 +1,11 @@
+use crate::a::compute_capability::ComputeCapability;
+use crate::h::impl_kernel_register_request::a::impl_kernel_register_target_arch::a::arch_level_for::arch_level_for;
 use crate::a::arch_level::ArchLevel::Sm61;
 use crate::a::arch_level::ArchLevel::Sm70;
 use crate::a::arch_level::ArchLevel::Sm75;
 use crate::a::arch_level::ArchLevel::Sm80;
 use crate::a::arch_level::ArchLevel::Sm86;
 use crate::a::arch_level::ArchLevel::Sm89;
-use crate::a::compute_capability::ComputeCapability;
-use crate::h::impl_kernel_register_request::a::impl_kernel_register_target_arch::a::arch_level_for::arch_level_for;
 
 #[test]
 fn arch_mapping() {

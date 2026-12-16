@@ -1,5 +1,3 @@
-use crate::e::readers::Readers::None;
-use std::mem::take;
 use crate::f::allocator::Allocator;
 use crate::a::epoch::Epoch;
 use crate::i::eviction::Eviction;
@@ -12,9 +10,11 @@ use crate::g::segment_arena::SegmentArena;
 use crate::d::segment_arena_error::SegmentArenaError;
 use crate::g::table_swap::TableSwap;
 use crate::a::lock::lock;
+use crate::e::readers::Readers::None;
 use log::warn;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
+use std::mem::take;
 use std::ops::DerefMut;
 use std::result::Result::Err;
 use std::result::Result::Ok;

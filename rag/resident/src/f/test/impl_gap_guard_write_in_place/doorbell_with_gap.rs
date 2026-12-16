@@ -1,6 +1,6 @@
-use std::sync::atomic::Ordering::Release;
 use crate::b::doorbell::Doorbell;
 use crate::a::doorbell_cell::DoorbellCell;
+use std::sync::atomic::Ordering::Release;
 
 pub(crate) fn doorbell_with_gap(completed: u64, acked: u64) -> Doorbell {
     let c = DoorbellCell::new_local();

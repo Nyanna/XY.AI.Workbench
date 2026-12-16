@@ -1,9 +1,3 @@
-use crate::d::scope::Scope::All;
-use crate::d::scope::Scope::Centroid;
-use crate::d::scope::Scope::Prefix;
-use crate::d::scope::Scope::Range;
-use crate::d::scope::Scope::Set;
-use crate::d::scope::Scope::Subtree;
 use crate::a::access_method::AccessMethod;
 use crate::a::centroid_resolver::CentroidResolver;
 use crate::c::entry_set::EntrySet;
@@ -20,6 +14,12 @@ use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::t
 use crate::d::unsupported::a::method_name::method_name;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::tree_index::tree_index;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::unsupported_err::unsupported_err;
+use crate::d::scope::Scope::All;
+use crate::d::scope::Scope::Centroid;
+use crate::d::scope::Scope::Prefix;
+use crate::d::scope::Scope::Range;
+use crate::d::scope::Scope::Set;
+use crate::d::scope::Scope::Subtree;
 use std::cmp::PartialEq;
 use std::default::Default;
 use std::iter::Iterator;

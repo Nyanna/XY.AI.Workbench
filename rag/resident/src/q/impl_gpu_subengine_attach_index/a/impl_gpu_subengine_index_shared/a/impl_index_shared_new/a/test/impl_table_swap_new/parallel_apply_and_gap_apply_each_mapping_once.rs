@@ -1,4 +1,3 @@
-use std::thread::spawn;
 use crate::a::epoch::Epoch;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::flag_sink::FlagSink;
 use crate::i::impl_table_publisher_run_gap::a::gap_report_consistency::GapReportConsistency;
@@ -17,6 +16,7 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::sync::Mutex;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

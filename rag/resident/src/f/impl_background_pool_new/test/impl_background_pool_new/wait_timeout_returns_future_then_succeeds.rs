@@ -1,9 +1,9 @@
-use std::sync::mpsc::channel;
 use crate::d::background_pool::BackgroundPool;
 use crate::a::job_error::JobError;
 use crate::d::job_future::JobFuture;
 use crate::a::pool_error::PoolError;
 use std::result::Result::Ok;
+use std::sync::mpsc::channel;
 use std::time::Duration;
 
 #[test]

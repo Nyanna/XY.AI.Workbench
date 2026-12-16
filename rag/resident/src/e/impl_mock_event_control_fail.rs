@@ -1,5 +1,5 @@
-use crate::a::mock_status::MockStatus::Failed;
 use crate::c::mock_event_control::MockEventControl;
+use crate::a::mock_status::MockStatus::Failed;
 use std::convert::Into;
 use std::string::String;
 

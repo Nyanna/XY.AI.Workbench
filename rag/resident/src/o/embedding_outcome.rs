@@ -1,5 +1,3 @@
-use crate::a::operation_kind::OperationKind::Embedding;
-use crate::d::ram_data::RamData::Floats;
 use crate::a::device_class::DeviceClass;
 use crate::l::engine_step::EngineStep;
 use crate::d::ram_data::RamData;
@@ -9,6 +7,8 @@ use crate::b::resident_task_error::ResidentTaskError;
 use crate::a::row_span::RowSpan;
 use crate::n::embedding_contract::embedding_contract;
 use crate::c::op_error::op_error;
+use crate::a::operation_kind::OperationKind::Embedding;
+use crate::d::ram_data::RamData::Floats;
 use std::clone::Clone;
 use std::option::Option::None;
 use std::option::Option::Some;

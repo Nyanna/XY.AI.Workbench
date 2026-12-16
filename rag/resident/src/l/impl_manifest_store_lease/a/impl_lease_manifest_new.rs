@@ -1,7 +1,7 @@
-use std::sync::atomic::Ordering::AcqRel;
 use crate::j::lease_manifest::LeaseManifest;
 use crate::i::manifest::Manifest;
 use crate::h::manifest_inner::ManifestInner;
+use std::sync::atomic::Ordering::AcqRel;
 
 impl LeaseManifest {
     pub(crate) fn new(manifest: Manifest) -> LeaseManifest {

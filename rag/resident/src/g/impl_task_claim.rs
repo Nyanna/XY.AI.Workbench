@@ -1,21 +1,21 @@
-use crate::b::claim_error_task::ClaimErrorTask::Busy;
-use crate::b::claim_error_task::ClaimErrorTask::NotEnqueued;
-use std::sync::TryLockError::Poisoned;
-use std::sync::TryLockError::WouldBlock;
-use std::sync::atomic::Ordering::AcqRel;
-use std::sync::atomic::Ordering::Acquire;
 use crate::a::claimed::CLAIMED;
 use crate::b::claim_error_task::ClaimErrorTask;
 use crate::a::enqueued::ENQUEUED;
 use crate::f::task::Task;
 use crate::e::task_inner::TaskInner;
 use crate::a::task_state::TaskState;
+use crate::b::claim_error_task::ClaimErrorTask::Busy;
+use crate::b::claim_error_task::ClaimErrorTask::NotEnqueued;
 use log::debug;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::sync::TryLockError::Poisoned;
+use std::sync::TryLockError::WouldBlock;
+use std::sync::atomic::Ordering::AcqRel;
+use std::sync::atomic::Ordering::Acquire;
 
 impl<D, T, E> Task<D, T, E> {
     /// Moves the task data out and marks the task Claimed. Exactly one caller can win.

@@ -1,9 +1,9 @@
-use crate::c::decode_error::DecodeError::Format;
 use crate::c::decode_error::DecodeError;
 use crate::b::format_error::FormatError;
 use crate::b::index_header::IndexHeader;
 use crate::e::load_header::a::check_column_schema::check_column_schema;
 use crate::d::load_metadata::load_metadata;
+use crate::c::decode_error::DecodeError::Format;
 use parquet::arrow::arrow_reader::ArrowReaderMetadata;
 use std::clone::Clone;
 use std::convert::AsRef;

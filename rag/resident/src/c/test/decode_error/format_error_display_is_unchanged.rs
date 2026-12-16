@@ -1,5 +1,5 @@
-use crate::b::format_error::FormatError::ColumnSchemaMismatch;
 use crate::c::decode_error::DecodeError;
+use crate::b::format_error::FormatError::ColumnSchemaMismatch;
 use std::clone::Clone;
 use std::convert::Into;
 use std::string::ToString;

@@ -1,11 +1,3 @@
-use crate::a::advice_advice::AdviceAdvice::Random;
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::b::host_source::HostSource::Pageable;
-use crate::e::device_transfer_error::DeviceTransferError::ArenaExhausted;
-use crate::e::device_transfer_error::DeviceTransferError::Backend;
-use crate::e::device_transfer_error::DeviceTransferError::GatherNoProgress;
-use crate::l::impl_device_transfer_gather::a::pack_error::PackError::Exhausted;
-use std::slice::from_raw_parts;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::b::byte_range::ByteRange;
 use crate::i::device_transfer::DeviceTransfer;
@@ -37,6 +29,13 @@ use crate::e::fetch_ranges::fetch_ranges;
 use crate::f::h2d::h2d;
 use crate::l::impl_device_transfer_gather::b::pack_run::pack_run::pack_run;
 use crate::l::impl_device_transfer_gather::b::write_slot::write_slot::write_slot;
+use crate::a::advice_advice::AdviceAdvice::Random;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::e::device_transfer_error::DeviceTransferError::ArenaExhausted;
+use crate::e::device_transfer_error::DeviceTransferError::Backend;
+use crate::e::device_transfer_error::DeviceTransferError::GatherNoProgress;
+use crate::b::host_source::HostSource::Pageable;
+use crate::l::impl_device_transfer_gather::a::pack_error::PackError::Exhausted;
 use std::clone::Clone;
 use std::default::Default;
 use std::iter::Iterator;
@@ -46,6 +45,7 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::slice::from_raw_parts;
 use std::vec::Vec;
 
 impl DeviceTransfer {

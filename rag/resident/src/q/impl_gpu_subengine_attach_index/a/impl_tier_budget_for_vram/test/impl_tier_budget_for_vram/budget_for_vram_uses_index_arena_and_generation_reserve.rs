@@ -1,7 +1,7 @@
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::a::arena_kind::ArenaKind::Weights;
 use crate::b::arena_capacities::ArenaCapacities;
 use crate::a::tier_budget::TierBudget;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::a::arena_kind::ArenaKind::Weights;
 use std::default::Default;
 
 #[test]

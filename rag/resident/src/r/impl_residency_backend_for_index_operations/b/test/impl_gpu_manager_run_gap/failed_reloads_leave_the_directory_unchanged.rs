@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::a::entry_id::EntryId;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::fake_services::FakeServices;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::fixture_fixture::FixtureFixture;
@@ -8,6 +7,7 @@ use crate::r::impl_residency_backend_for_index_operations::a::reconcile_outcome:
 use crate::b::slot_ref::SlotRef;
 use crate::a::stamp::Stamp;
 use std::option::Option::Some;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn failed_reloads_leave_the_directory_unchanged() {

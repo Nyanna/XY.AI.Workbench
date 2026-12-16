@@ -1,5 +1,5 @@
-use crate::c::decode_error::DecodeError::Data;
 use crate::c::decode_error::DecodeError;
+use crate::c::decode_error::DecodeError::Data;
 use std::convert::Into;
 use std::result::Result;
 

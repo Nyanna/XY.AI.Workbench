@@ -1,9 +1,9 @@
-use crate::a::resource_kind::ResourceKind::Scorer;
 use crate::a::index_id::IndexId;
 use crate::a::model_id::ModelId;
 use crate::g::state_subengine::StateSubengine;
 use crate::i::subengine_core::SubengineCore;
 use crate::a::lock::lock;
+use crate::a::resource_kind::ResourceKind::Scorer;
 use std::option::Option::None;
 
 impl SubengineCore {

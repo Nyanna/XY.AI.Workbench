@@ -1,8 +1,8 @@
-use crate::a::device_kind::DeviceKind::Cpu;
-use crate::a::device_kind::DeviceKind::Gpu;
 use crate::a::d_type_d::DTypeD;
 use crate::a::precision_error::PrecisionError;
 use crate::c::has_scoring_kernel::has_scoring_kernel;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::Gpu;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::result::Result::Err;

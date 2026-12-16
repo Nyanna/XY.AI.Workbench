@@ -1,6 +1,6 @@
-use crate::e::measure_error::MeasureError::Config;
 use crate::a::measure_config::MeasureConfig;
 use crate::e::measure_error::MeasureError;
+use crate::e::measure_error::MeasureError::Config;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

@@ -1,12 +1,12 @@
-use std::sync::atomic::Ordering::Acquire;
-use std::sync::atomic::Ordering::Relaxed;
-use std::sync::atomic::Ordering::Release;
 use crate::a::ring::Ring;
 use crate::b::ring_rx::RingRx;
 use std::ops::Deref;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use std::sync::atomic::Ordering::Acquire;
+use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::Ordering::Release;
 
 impl<T> RingRx<T> {
     pub(crate) fn pop(&mut self) -> Option<T> {

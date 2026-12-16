@@ -1,7 +1,7 @@
-use crate::a::shape_error::ShapeError::ZeroDim;
 use crate::b::ram_source::RamSource;
 use crate::a::segment_id::SegmentId;
 use crate::a::shape_error::ShapeError;
+use crate::a::shape_error::ShapeError::ZeroDim;
 use std::collections::HashMap;
 use std::result::Result::Err;
 use std::result::Result::Ok;

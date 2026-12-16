@@ -1,5 +1,3 @@
-use crate::d::segment_arena_error::SegmentArenaError::Exhausted;
-use crate::d::segment_arena_error::SegmentArenaError::ZeroLength;
 use crate::f::allocator::Allocator;
 use crate::a::arena_budget::ArenaBudget;
 use crate::b::region_handle::RegionHandle;
@@ -9,6 +7,8 @@ use crate::a::segment_arena_config::SegmentArenaConfig;
 use crate::d::segment_arena_error::SegmentArenaError;
 use crate::e::state_segment::StateSegment;
 use crate::a::align_up_segment::align_upSegment;
+use crate::d::segment_arena_error::SegmentArenaError::Exhausted;
+use crate::d::segment_arena_error::SegmentArenaError::ZeroLength;
 use log::debug;
 use std::borrow::Borrow;
 use std::cmp::Ord;

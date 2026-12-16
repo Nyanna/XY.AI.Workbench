@@ -1,8 +1,8 @@
-use crate::c::combination_error::CombinationError::NotSingleValued;
 use crate::c::capability_set::CapabilitySet;
 use crate::c::combination::Combination;
 use crate::c::combination_error::CombinationError;
 use crate::a::name::Name;
+use crate::c::combination_error::CombinationError::NotSingleValued;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::Some;

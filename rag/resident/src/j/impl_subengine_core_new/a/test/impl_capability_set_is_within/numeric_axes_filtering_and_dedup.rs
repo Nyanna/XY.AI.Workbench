@@ -1,4 +1,3 @@
-use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::d::capability_config::CapabilityConfig;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::detect_error::DetectError;
@@ -11,6 +10,7 @@ use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::
 use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::reference_probe::reference_probe;
 use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::sorted_capability::sortedCapability;
 use crate::c::tile_size::tile_size;
+use crate::a::device_handle::DeviceHandle::Gpu;
 use std::option::Option::None;
 use std::option::Option::Some;
 

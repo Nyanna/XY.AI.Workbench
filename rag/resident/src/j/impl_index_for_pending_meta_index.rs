@@ -1,4 +1,3 @@
-use crate::b::index_error::IndexError::Backend;
 use crate::a::access_method::AccessMethod;
 use crate::b::byte_range::ByteRange;
 use crate::a::cell_id::CellId;
@@ -18,6 +17,7 @@ use crate::a::stamp::Stamp;
 use crate::c::stamp_observer::StampObserver;
 use crate::b::summary_index::SummaryIndex;
 use crate::a::lock::lock;
+use crate::b::index_error::IndexError::Backend;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::option::Option;

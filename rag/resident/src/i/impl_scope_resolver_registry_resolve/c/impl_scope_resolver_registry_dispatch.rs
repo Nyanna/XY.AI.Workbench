@@ -1,6 +1,3 @@
-use crate::c::resolve_error::ResolveError::IndexUnavailable;
-use crate::c::resolve_error::ResolveError::Unsupported;
-use crate::d::scope::Scope::Set;
 use crate::a::access_method::AccessMethod;
 use crate::a::entry_id::EntryId;
 use crate::c::entry_set::EntrySet;
@@ -13,6 +10,9 @@ use crate::g::scope_resolver::ScopeResolver;
 use crate::h::scope_resolver_registry::ScopeResolverRegistry;
 use crate::a::stamp::Stamp;
 use crate::d::unsupported::unsupported::unsupported;
+use crate::c::resolve_error::ResolveError::IndexUnavailable;
+use crate::c::resolve_error::ResolveError::Unsupported;
+use crate::d::scope::Scope::Set;
 use std::clone::Clone;
 use std::iter::IntoIterator;
 use std::iter::Iterator;

@@ -1,9 +1,9 @@
-use crate::b::repr::Repr::Bitmap;
-use crate::b::repr::Repr::Runs;
 use crate::a::chunk_bits::CHUNK_BITS;
 use crate::c::entry_set::EntrySet;
 use crate::a::run::Run;
 use crate::a::words_per_chunk::WORDS_PER_CHUNK;
+use crate::b::repr::Repr::Bitmap;
+use crate::b::repr::Repr::Runs;
 use std::boxed::Box;
 use std::cmp::PartialEq;
 use std::collections::BTreeMap;

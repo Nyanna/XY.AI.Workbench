@@ -1,7 +1,7 @@
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::b::resolved_normalization::ResolvedNormalization;
 use crate::a::tokenizer_load_error::TokenizerLoadError;
-use crate::c::extend_normalizer::extend_normalizer;
+use crate::c::extend_normalizer::extend_normalizer::extend_normalizer;
 use std::result::Result::Ok;
 use std::result::Result;
 

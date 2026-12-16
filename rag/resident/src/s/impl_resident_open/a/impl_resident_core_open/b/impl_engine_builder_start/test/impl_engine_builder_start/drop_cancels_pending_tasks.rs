@@ -1,4 +1,3 @@
-use std::thread::scope;
 use crate::a::closed_gate::ClosedGate;
 use crate::o::engine::Engine;
 use crate::b::engine_error::EngineError;
@@ -17,6 +16,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use std::clone::Clone;
 use std::mem::drop;
 use std::sync::Arc;
+use std::thread::scope;
 
 #[test]
 fn drop_cancels_pending_tasks() {

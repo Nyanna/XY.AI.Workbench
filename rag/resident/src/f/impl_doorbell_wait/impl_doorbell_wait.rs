@@ -1,9 +1,9 @@
-use crate::c::doorbell_error::DoorbellError::Event as DoorbellErrorEvent;
 use crate::b::doorbell::Doorbell;
 use crate::c::doorbell_error::DoorbellError;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
 use crate::c::gap::Gap;
+use crate::c::doorbell_error::DoorbellError::Event as DoorbellErrorEvent;
 use std::option::Option;
 use std::result::Result;
 

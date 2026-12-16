@@ -1,5 +1,3 @@
-use crate::a::completion_error::CompletionError::NoIndexAttached;
-use crate::a::completion_error::CompletionError::StaleMapping;
 use crate::l::communication_slot::CommunicationSlot;
 use crate::a::completion_error::CompletionError;
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::a::log_target_communication_slot::LOG_TARGETCommunicationSlot;
@@ -10,6 +8,8 @@ use crate::d::residency_directory::ResidencyDirectory;
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::b::slot_output::SlotOutput;
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::b::slot_report::SlotReport;
 use crate::a::lock::lock;
+use crate::a::completion_error::CompletionError::NoIndexAttached;
+use crate::a::completion_error::CompletionError::StaleMapping;
 use log::warn;
 use std::clone::Clone;
 use std::mem::drop;

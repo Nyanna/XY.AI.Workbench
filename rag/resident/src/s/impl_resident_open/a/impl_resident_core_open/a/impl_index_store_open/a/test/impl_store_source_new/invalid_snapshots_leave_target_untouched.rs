@@ -1,4 +1,3 @@
-use std::fs::write;
 use crate::b::entry_data::EntryData;
 use crate::a::entry_id::EntryId;
 use crate::f::index_saver::IndexSaver;
@@ -17,6 +16,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::unavailable_cause::unavailable_cause;
 use std::clone::Clone;
 use std::convert::Into;
+use std::fs::write;
 use std::fs;
 use std::iter::IntoIterator;
 use std::iter::Iterator;

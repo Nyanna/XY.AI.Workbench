@@ -1,4 +1,3 @@
-use std::thread::scope as thread_scope;
 use crate::b::decoded_batch::DecodedBatch;
 use crate::a::file_info::FileInfo;
 use crate::c::format_decoder::FormatDecoder;
@@ -12,6 +11,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::write_file_parquet::write_fileParquet;
 use std::iter::Iterator;
 use std::sync::Arc;
+use std::thread::scope as thread_scope;
 use std::vec::Vec;
 
 #[test]

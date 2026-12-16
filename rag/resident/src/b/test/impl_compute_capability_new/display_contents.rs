@@ -1,6 +1,6 @@
-use crate::b::target_env_error::TargetEnvError::UnsupportedCapability;
 use crate::a::compute_capability::ComputeCapability;
 use crate::b::target_env_error::TargetEnvError;
+use crate::b::target_env_error::TargetEnvError::UnsupportedCapability;
 use std::string::ToString;
 
 #[test]

@@ -1,6 +1,6 @@
-use crate::a::tokenizer_error::TokenizerError::Encode;
 use crate::a::tokenizer_error::TokenizerError;
 use crate::a::tokenizer_tokenizer::TokenizerTokenizer;
+use crate::a::tokenizer_error::TokenizerError::Encode;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;

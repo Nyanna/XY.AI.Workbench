@@ -1,6 +1,6 @@
-use crate::c::max_sim_error::MaxSimError::Launch;
 use crate::a::adapter_error::AdapterError;
 use crate::c::max_sim_error::MaxSimError;
+use crate::c::max_sim_error::MaxSimError::Launch;
 use std::convert::From;
 use std::string::ToString;
 

@@ -1,5 +1,3 @@
-use crate::b::batch_mode::BatchMode::Normal;
-use std::thread::spawn;
 use crate::f::allocator::Allocator;
 use crate::b::batch_error_kernel::BatchErrorKernel;
 use crate::a::batch_id::BatchId;
@@ -20,10 +18,12 @@ use crate::m::execute_embedding_batch::execute_embedding_batch::execute_embeddin
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_segment_arena_new::tests::fixed_embedding_fn::fixedEmbedding;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_segment_arena_new::tests::input_region::input_region;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_segment_arena_new::tests::spec_embedding::specEmbedding;
+use crate::b::batch_mode::BatchMode::Normal;
 use std::clone::Clone;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::mpsc::channel;
+use std::thread::spawn;
 
 #[test]
 fn same_id_concurrently_is_busy() {

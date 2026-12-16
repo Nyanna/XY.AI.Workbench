@@ -1,11 +1,11 @@
-use crate::a::resource_kind::ResourceKind::Scorer;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
 use crate::h::expansion_control::ExpansionControl;
 use crate::f::idle_notice::IdleNotice;
 use crate::g::iteration_outcome::IterationOutcome;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::hit_backpressure::hitBackpressure;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::idle_backpressure::idleBackpressure;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::notice::notice;
+use crate::a::resource_kind::ResourceKind::Scorer;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 
 #[test]
 fn hit_clears_whole_kind_only() {

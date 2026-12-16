@@ -1,13 +1,13 @@
-use crate::b::free_error::FreeError::AlreadyFreed;
-use crate::b::free_error::FreeError::ForeignArena;
-use crate::b::free_error::FreeError::Mismatch;
-use crate::b::free_error::FreeError::UnknownRegion;
 use crate::a::arena_kind::ArenaKind;
 use crate::b::arena_state::ArenaState;
 use crate::e::bookkeeping::Bookkeeping;
 use crate::b::free_error::FreeError;
 use crate::a::generation::Generation;
 use crate::b::region_handle::RegionHandle;
+use crate::b::free_error::FreeError::AlreadyFreed;
+use crate::b::free_error::FreeError::ForeignArena;
+use crate::b::free_error::FreeError::Mismatch;
+use crate::b::free_error::FreeError::UnknownRegion;
 use log::debug;
 use std::cmp::PartialEq;
 use std::mem::drop;

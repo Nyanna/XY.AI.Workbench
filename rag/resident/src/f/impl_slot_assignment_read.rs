@@ -1,6 +1,6 @@
-use std::sync::RwLockReadGuard;
 use crate::c::bindings::Bindings;
 use crate::e::slot_assignment::SlotAssignment;
+use std::sync::RwLockReadGuard;
 
 impl SlotAssignment {
     pub(crate) fn read(&self) -> RwLockReadGuard<'_, Bindings> {

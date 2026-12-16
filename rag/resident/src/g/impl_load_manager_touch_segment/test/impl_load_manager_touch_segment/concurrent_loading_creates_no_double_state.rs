@@ -1,12 +1,12 @@
-use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode::Ok;
-use std::thread::scope as thread_scope;
 use crate::b::index_error::IndexError;
 use crate::e::load_manager::LoadManager;
 use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mock_index_load::MockIndexLoad;
 use crate::a::node_id::NodeId;
 use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::manager_with::manager_with;
+use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode::Ok;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
+use std::thread::scope as thread_scope;
 use std::vec::Vec;
 
 #[test]

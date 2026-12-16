@@ -1,7 +1,7 @@
-use half::bf16;
-use half::f16;
 use crate::a::d_type_d::DTypeD;
 use crate::n::impl_inner_state_place::a::impl_inner_state_write_slot::a::decode_rows::decode_rows;
+use half::bf16;
+use half::f16;
 use std::iter::Iterator;
 use std::vec::Vec;
 

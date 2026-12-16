@@ -1,4 +1,3 @@
-use crate::d::scope::Scope::All;
 use crate::b::candidate_similarity::CandidateSimilarity;
 use crate::e::candidate_source::CandidateSource;
 use crate::a::d_type_d::DTypeD;
@@ -15,6 +14,7 @@ use crate::a::shared_bytes::SharedBytes;
 use crate::a::source_error_similarity::SourceErrorSimilarity;
 use crate::a::stamp::Stamp;
 use crate::b::decode_vector::decode_vector;
+use crate::d::scope::Scope::All;
 use std::cmp::PartialEq;
 use std::result::Result::Err;
 use std::result::Result::Ok;

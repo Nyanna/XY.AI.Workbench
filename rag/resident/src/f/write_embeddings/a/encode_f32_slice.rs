@@ -1,9 +1,9 @@
-use crate::d::output_error::OutputError::Incompatible;
 use crate::a::d_type_d::DTypeD;
 use crate::d::output_error::OutputError;
 use crate::a::f32_to_bf16_bits_float::f32_to_bf16_bitsFloat;
 use crate::a::f32_to_f16_bits_float::f32_to_f16_bitsFloat;
 use crate::b::is_supported_output::is_supported_output;
+use crate::d::output_error::OutputError::Incompatible;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

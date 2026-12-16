@@ -1,5 +1,3 @@
-use crate::a::index_op_error::IndexOpError::Transfer;
-use std::sync::atomic::Ordering::SeqCst;
 use crate::f::ensure_report::EnsureReport;
 use crate::c::entry_set::EntrySet;
 use crate::m::gpu_manager::GpuManager;
@@ -10,10 +8,12 @@ use crate::h::loaded_queue::LoadedQueue;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::mib_index::MIBIndex;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::rig_index_ops::RigIndexOps;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::rig_index_ops_fn::rigIndexOps;
+use crate::a::index_op_error::IndexOpError::Transfer;
 use std::convert::Into;
 use std::result::Result::Err;
 use std::result::Result;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn load_publishes_even_when_the_operation_fails() {

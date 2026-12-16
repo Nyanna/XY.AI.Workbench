@@ -11,7 +11,6 @@ pub(crate) mod g;
 pub(crate) mod h;
 pub(crate) mod i;
 pub(crate) mod j;
-#[macro_use]
 pub(crate) mod k;
 pub(crate) mod l;
 pub(crate) mod m;
@@ -34,7 +33,3 @@ pub use crate::r::impl_resident_index_tree::a::index_report::IndexReport;
 pub use crate::r::impl_resident_search::a::search_hit::SearchHit;
 pub use crate::r::impl_resident_stats::a::op_class::OpClass;
 pub use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
-
-#[cfg(test)]
-#[path = "test/lib.rs"]
-mod tests;

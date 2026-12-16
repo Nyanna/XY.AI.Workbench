@@ -1,11 +1,11 @@
-use crate::b::result_error_chain::ResultErrorChain::EmbeddingSplit;
-use crate::c::task_result::TaskResult::Embeddings;
-use crate::d::ram_data::RamData::Floats;
-use crate::i::impl_collector_chain_collect::a::collected_result::CollectedResult::Task;
 use crate::i::impl_collector_chain_collect::a::collected_result::CollectedResult;
 use crate::h::collector_chain::CollectorChain;
 use crate::d::ram_data::RamData;
 use crate::b::result_error_chain::ResultErrorChain;
+use crate::i::impl_collector_chain_collect::a::collected_result::CollectedResult::Task;
+use crate::d::ram_data::RamData::Floats;
+use crate::b::result_error_chain::ResultErrorChain::EmbeddingSplit;
+use crate::c::task_result::TaskResult::Embeddings;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::result::Result::Err;

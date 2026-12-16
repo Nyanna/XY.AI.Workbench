@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::Release;
 use crate::a::device_handle::DeviceHandle;
 use crate::b::doorbell::Doorbell;
 use crate::a::doorbell_cell::DoorbellCell;
@@ -9,6 +8,7 @@ use crate::c::gap::Gap;
 use crate::c::mock_event_control::MockEventControl;
 use crate::f::impl_gap_guard_write_in_place::tests::setup_doorbell::setupDoorbell;
 use std::string::ToString;
+use std::sync::atomic::Ordering::Release;
 use std::sync::atomic::Ordering;
 
 #[test]

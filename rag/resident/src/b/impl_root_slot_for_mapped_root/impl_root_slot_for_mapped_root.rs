@@ -1,7 +1,7 @@
-use std::sync::atomic::Ordering::Acquire;
-use std::sync::atomic::Ordering::Release;
 use crate::a::mapped_root::MappedRoot;
 use crate::a::root_slot::RootSlot;
+use std::sync::atomic::Ordering::Acquire;
+use std::sync::atomic::Ordering::Release;
 
 impl RootSlot for MappedRoot {
     fn load_acquire(&self) -> u64 {

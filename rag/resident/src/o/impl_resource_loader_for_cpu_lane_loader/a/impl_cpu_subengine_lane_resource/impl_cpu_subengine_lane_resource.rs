@@ -1,7 +1,3 @@
-use crate::a::device_handle::DeviceHandle::Cpu;
-use crate::a::lane_kind::LaneKind::Query;
-use crate::c::cpu_error::CpuError::InvalidConfig;
-use crate::c::cpu_error::CpuError::Lane;
 use crate::b::batch_meta::BatchMeta;
 use crate::b::batch_payload::BatchPayload;
 use crate::f::batch_runner::BatchRunner;
@@ -14,6 +10,10 @@ use crate::b::lane_config::LaneConfig;
 use crate::g::lane_pool::LanePool;
 use crate::h::lane_resource_config::LaneResourceConfig;
 use crate::a::lane_set_error::LaneSetError;
+use crate::c::cpu_error::CpuError::InvalidConfig;
+use crate::c::cpu_error::CpuError::Lane;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::Query;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::marker::Send;

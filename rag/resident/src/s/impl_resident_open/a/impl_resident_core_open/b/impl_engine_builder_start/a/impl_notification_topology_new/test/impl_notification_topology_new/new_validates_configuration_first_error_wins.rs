@@ -2,7 +2,7 @@ use crate::c::capability_set::CapabilitySet;
 use crate::i::cpu_deps::CpuDeps;
 use crate::c::cpu_error::CpuError;
 use crate::j::cpu_subengine::CpuSubengine;
-use crate::q::cpu_handle_factory_with_scoring::a::cpu_subengine_config::CpuSubengineConfig;
+use crate::q::cpu_handle_factory_with_scoring::a::build_cpu_handle::a::cpu_subengine_config::CpuSubengineConfig;
 use crate::e::model_registry::ModelRegistry;
 use crate::a::name::Name;
 use crate::h::queue_registrations::QueueRegistrations;

@@ -1,6 +1,6 @@
-use crate::a::device_kind::DeviceKind::Cpu;
 use crate::g::impl_model_registry_encoder_resource::a::encoder_key::encoder_key;
 use crate::a::device_kind::DeviceKind as DeviceClass;
+use crate::a::device_kind::DeviceKind::Cpu;
 
 #[test]
 fn keys_differ_by_class_and_architecture() {

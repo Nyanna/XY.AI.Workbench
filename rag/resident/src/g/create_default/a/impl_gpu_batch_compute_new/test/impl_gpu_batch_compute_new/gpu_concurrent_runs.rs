@@ -1,5 +1,3 @@
-use crate::a::batch_kernel::BatchKernel::MatMul;
-use std::thread::spawn;
 use crate::b::batch_compute::BatchCompute;
 use crate::a::compute_error::ComputeError;
 use crate::a::cpu_batch_compute::CpuBatchCompute;
@@ -8,10 +6,12 @@ use crate::e::gpu_batch_compute::GpuBatchCompute;
 use crate::g::create_default::a::impl_gpu_batch_compute_new::impl_gpu_batch_compute_new::tests::close_batch::closeBatch;
 use crate::g::create_default::a::impl_gpu_batch_compute_new::impl_gpu_batch_compute_new::tests::gpu_or_skip::gpu_or_skip;
 use crate::g::create_default::a::impl_gpu_batch_compute_new::impl_gpu_batch_compute_new::tests::pattern::pattern;
+use crate::a::batch_kernel::BatchKernel::MatMul;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::sync::Arc;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

@@ -1,7 +1,7 @@
-use crate::b::source_error_query::SourceErrorQuery::SlotRange;
 use crate::b::doc_source::DocSource;
 use crate::a::segment_id::SegmentId;
 use crate::b::source_error_query::SourceErrorQuery;
+use crate::b::source_error_query::SourceErrorQuery::SlotRange;
 use std::ops::Range;
 use std::result::Result::Err;
 use std::result::Result::Ok;

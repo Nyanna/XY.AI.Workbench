@@ -1,6 +1,3 @@
-use crate::a::operation_kind::OperationKind::Embedding;
-use crate::d::ram_data::RamData::TokenSequences;
-use crate::f::step_output::StepOutput::Ram;
 use crate::a::batch_key::BatchKey;
 use crate::b::batch_payload::BatchPayload;
 use crate::g::chain_input::ChainInput;
@@ -13,6 +10,9 @@ use crate::b::resident_task_error::ResidentTaskError;
 use crate::i::step_payload::StepPayload;
 use crate::j::batch_key_for::batch_key_for;
 use crate::h::step_input::step_input;
+use crate::a::operation_kind::OperationKind::Embedding;
+use crate::d::ram_data::RamData::TokenSequences;
+use crate::f::step_output::StepOutput::Ram;
 use std::cmp::PartialEq;
 use std::option::Option::Some;
 use std::option::Option;

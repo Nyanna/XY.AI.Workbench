@@ -1,9 +1,9 @@
-use crate::b::format_error::FormatError::ColumnSchemaMismatch;
 use crate::a::col_entry_id::COL_ENTRY_ID;
 use crate::a::col_target_file::COL_TARGET_FILE;
 use crate::a::col_vector::COL_VECTOR;
 use crate::e::load_header::a::check_column_schema::check_column_schema;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::schema_with::schema_with;
+use crate::b::format_error::FormatError::ColumnSchemaMismatch;
 use arrow::datatypes::DataType;
 use arrow::datatypes::Field;
 use arrow::datatypes::Schema;

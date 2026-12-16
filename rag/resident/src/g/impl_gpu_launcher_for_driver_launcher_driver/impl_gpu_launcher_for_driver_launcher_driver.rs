@@ -1,5 +1,3 @@
-use cudarc::driver::result::launch_kernel;
-use cudarc::driver::sys::CUstream;
 use crate::b::cuda_stream_cuda::CudaStreamCuda;
 use crate::b::driver_function_driver::DriverFunctionDriver;
 use crate::a::driver_launcher_driver::DriverLauncherDriver;
@@ -10,7 +8,8 @@ use crate::a::launch_config::LaunchConfig;
 use crate::b::stream_backend::StreamBackend;
 use crate::a::stream_owner_cuda::StreamOwnerCuda;
 use cudarc::driver::CudaContext;
-use cudarc::driver::result;
+use cudarc::driver::result::launch_kernel;
+use cudarc::driver::sys::CUstream;
 use libc::c_void;
 use std::clone::Clone;
 use std::option::Option::Some;

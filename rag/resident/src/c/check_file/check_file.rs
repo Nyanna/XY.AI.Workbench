@@ -1,17 +1,16 @@
-use crate::c::check_file::a::check_reason::CheckReason::CtimeDiffers;
-use crate::c::check_file::a::check_reason::CheckReason::MtimeDiffers;
-use crate::c::check_file::a::check_reason::CheckReason::Racy;
-use crate::c::check_file::a::check_reason::CheckReason::SizeDiffers;
-use crate::c::check_file::a::check_reason::CheckReason::StampDiffers;
-use crate::c::check_file::b::change_check::ChangeCheck::ContentCheckRequired;
-use crate::c::check_file::b::change_check::ChangeCheck::Unchanged;
 use crate::c::check_file::b::change_check::ChangeCheck;
-use crate::c::check_file::a::check_reason::CheckReason;
 use crate::a::file_meta::FileMeta;
 use crate::b::file_record::FileRecord;
 use crate::c::check_file::a::racy_window::RACY_WINDOW;
 use crate::a::stamp::Stamp;
 use crate::c::check_file::a::format_time::format_time;
+use crate::c::check_file::c::required::required;
+use crate::c::check_file::b::change_check::ChangeCheck::Unchanged;
+use crate::c::check_file::a::check_reason::CheckReason::CtimeDiffers;
+use crate::c::check_file::a::check_reason::CheckReason::MtimeDiffers;
+use crate::c::check_file::a::check_reason::CheckReason::Racy;
+use crate::c::check_file::a::check_reason::CheckReason::SizeDiffers;
+use crate::c::check_file::a::check_reason::CheckReason::StampDiffers;
 use std::borrow::ToOwned;
 use std::cmp::PartialEq;
 use std::option::Option::Some;
@@ -82,11 +81,4 @@ pub(crate) const NO_VALUE: &str = "keine";
 
 pub(crate) fn format_optional_time(t: Option<SystemTime>) -> String {
     t.map_or_else(|| NO_VALUE.to_owned(), format_time)
-}
-
-pub(crate) fn required(reason: CheckReason, diagnostic: String) -> ChangeCheck {
-    ContentCheckRequired {
-        reason,
-        diagnostic,
-    }
 }

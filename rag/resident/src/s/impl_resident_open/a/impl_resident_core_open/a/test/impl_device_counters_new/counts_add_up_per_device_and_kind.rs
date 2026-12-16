@@ -1,17 +1,17 @@
+use crate::b::device_counters::DeviceCounters;
+use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
+use crate::r::impl_resident_stats::a::op_class::OpClass;
 use crate::a::device_class::DeviceClass::Cpu;
 use crate::a::device_class::DeviceClass::Gpu;
 use crate::a::operation_kind::OperationKind::Embedding;
 use crate::a::operation_kind::OperationKind::Similarity;
 use crate::a::operation_kind::OperationKind::Tokenization;
 use crate::a::operation_kind::OperationKind::TopK;
-use std::thread::spawn;
-use crate::b::device_counters::DeviceCounters;
-use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
-use crate::r::impl_resident_stats::a::op_class::OpClass;
 use std::clone::Clone;
 use std::default::Default;
 use std::iter::Iterator;
 use std::sync::Arc;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

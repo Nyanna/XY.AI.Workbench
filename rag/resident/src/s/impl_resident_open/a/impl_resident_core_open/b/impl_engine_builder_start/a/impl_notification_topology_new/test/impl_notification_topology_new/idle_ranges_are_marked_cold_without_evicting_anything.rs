@@ -1,4 +1,3 @@
-use crate::a::advice_advice::AdviceAdvice::Cold;
 use crate::b::byte_range::ByteRange;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::counting_advisor::CountingAdvisor;
 use crate::c::cpu_error::CpuError;
@@ -14,6 +13,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::a::lock::lock;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::spec_cpu::specCpu;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::sub::sub;
+use crate::a::advice_advice::AdviceAdvice::Cold;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::convert::From;

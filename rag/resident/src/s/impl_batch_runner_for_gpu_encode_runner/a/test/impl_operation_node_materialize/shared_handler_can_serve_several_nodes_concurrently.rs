@@ -1,4 +1,3 @@
-use std::thread::spawn;
 use crate::o::impl_step_closer_close_output::a::advance_error::AdvanceError;
 use crate::g::operation_node::OperationNode;
 use crate::a::resource_kind::ResourceKind;
@@ -13,6 +12,7 @@ use std::iter::Iterator;
 use std::ops::Index;
 use std::string::ToString;
 use std::sync::Arc;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

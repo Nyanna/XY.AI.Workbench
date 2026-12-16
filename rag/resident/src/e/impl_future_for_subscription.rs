@@ -1,5 +1,3 @@
-use std::task::Poll::Pending;
-use std::task::Poll::Ready;
 use crate::b::inner_completion::InnerCompletion;
 use crate::c::shared_completion::SharedCompletion;
 use crate::a::slot_completion::SlotCompletion;
@@ -10,6 +8,8 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::pin::Pin;
 use std::task::Context;
+use std::task::Poll::Pending;
+use std::task::Poll::Ready;
 use std::task::Poll;
 
 impl Future for Subscription {

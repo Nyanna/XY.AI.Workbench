@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::i::flight_completer::FlightCompleter;
 use crate::g::flight_load::FlightLoad;
 use crate::a::flight_role::FlightRole;
@@ -15,6 +14,7 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn starter_calls_start_once_and_joiner_never() {

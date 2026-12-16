@@ -1,12 +1,12 @@
-use crate::b::slot_background::SlotBackground::Ready;
-use crate::b::slot_background::SlotBackground::Taken;
-use std::mem::replace;
 use crate::c::future_shared::FutureShared;
 use crate::a::job_error::JobError;
 use crate::d::job_future::JobFuture;
 use crate::a::lock::lock;
+use crate::b::slot_background::SlotBackground::Ready;
+use crate::b::slot_background::SlotBackground::Taken;
 use std::cmp::PartialOrd;
 use std::marker::Send;
+use std::mem::replace;
 use std::ops::DerefMut;
 use std::ops::Sub;
 use std::option::Option::None;

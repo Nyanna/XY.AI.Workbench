@@ -1,9 +1,9 @@
-use crate::a::resident_error::ResidentError::Index;
 use crate::f::index_saver::IndexSaver;
 use crate::g::index_store::IndexStore;
 use crate::a::resident_error::ResidentError;
 use crate::h::impl_index_store_save::a::save_error::SaveError;
 use crate::a::save_outcome::SaveOutcome;
+use crate::a::resident_error::ResidentError::Index;
 use std::result::Result;
 use std::string::ToString;
 

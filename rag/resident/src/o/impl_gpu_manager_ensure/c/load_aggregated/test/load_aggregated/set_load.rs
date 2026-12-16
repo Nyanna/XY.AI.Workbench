@@ -1,6 +1,6 @@
-use crate::d::scope::Scope::Set;
 use crate::c::entry_set::EntrySet;
 use crate::d::scope::Scope;
+use crate::d::scope::Scope::Set;
 use std::iter::Iterator;
 
 pub(crate) fn setLoad(ids: &[u64]) -> Scope {

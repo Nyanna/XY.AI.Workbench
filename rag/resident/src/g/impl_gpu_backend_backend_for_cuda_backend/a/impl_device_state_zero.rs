@@ -1,9 +1,8 @@
-use cudarc::driver::result::memset_d8_async;
 use crate::b::device_state::DeviceState;
 use crate::a::stream_owner_cuda::StreamOwnerCuda;
 use crate::a::lock::lock;
 use crate::a::text_cuda::textCuda;
-use cudarc::driver::result;
+use cudarc::driver::result::memset_d8_async;
 use std::result::Result;
 use std::string::String;
 

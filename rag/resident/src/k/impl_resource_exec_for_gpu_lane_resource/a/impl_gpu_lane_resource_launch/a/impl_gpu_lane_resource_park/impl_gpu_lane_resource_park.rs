@@ -1,6 +1,3 @@
-use crate::c::lane_error::LaneError::NoStreamBackend;
-use crate::c::lane_error::LaneError::Record;
-use std::sync::atomic::Ordering::Relaxed;
 use crate::b::batch_meta::BatchMeta;
 use crate::b::batch_payload::BatchPayload;
 use crate::d::claim_of::ClaimOf;
@@ -17,6 +14,8 @@ use crate::h::in_flight::InFlight;
 use crate::e::lane::Lane;
 use crate::d::lease_resource::LeaseResource;
 use crate::a::lock::lock;
+use crate::c::lane_error::LaneError::NoStreamBackend;
+use crate::c::lane_error::LaneError::Record;
 use log::error;
 use log::warn;
 use std::marker::Send;
@@ -27,6 +26,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
 use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering::Relaxed;
 use std::time::Instant;
 use std::vec::Vec;
 

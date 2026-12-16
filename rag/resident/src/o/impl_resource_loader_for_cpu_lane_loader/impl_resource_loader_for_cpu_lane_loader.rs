@@ -1,6 +1,3 @@
-use crate::a::batch_limit::BatchLimit::Tokens;
-use crate::a::device_handle::DeviceHandle::Cpu;
-use crate::a::lane_kind::LaneKind::Query;
 use crate::f::batch_runner::BatchRunner;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
@@ -23,6 +20,9 @@ use crate::b::resident_task_error::ResidentTaskError;
 use crate::a::resource_kind::ResourceKind;
 use crate::a::resource_loader::ResourceLoader;
 use crate::b::subengine_notifier::SubengineNotifier;
+use crate::a::batch_limit::BatchLimit::Tokens;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::Query;
 use std::clone::Clone;
 use std::option::Option::None;
 use std::option::Option::Some;

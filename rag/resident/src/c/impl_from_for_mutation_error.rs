@@ -1,6 +1,6 @@
-use crate::b::mutation_error::MutationError::Access;
 use crate::a::access_error::AccessError;
 use crate::b::mutation_error::MutationError;
+use crate::b::mutation_error::MutationError::Access;
 use std::convert::From;
 
 impl From<AccessError> for MutationError {

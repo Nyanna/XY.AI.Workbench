@@ -1,4 +1,3 @@
-use crate::a::access_method::AccessMethod::Range;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::claims_kind::ClaimsKind;
 use crate::c::entry_set::EntrySet;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::fake_index_scope::FakeIndexScope;
@@ -10,6 +9,7 @@ use crate::a::scope_kind::ScopeKind;
 use crate::h::scope_resolver_registry::ScopeResolverRegistry;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::ctx::ctx;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::ids::ids;
+use crate::a::access_method::AccessMethod::Range;
 use std::option::Option::None;
 use std::sync::Arc;
 

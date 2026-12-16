@@ -1,5 +1,5 @@
-use std::fs::write;
 use std::convert::From;
+use std::fs::write;
 use std::iter::Iterator;
 use std::path::Path;
 use std::string::String;

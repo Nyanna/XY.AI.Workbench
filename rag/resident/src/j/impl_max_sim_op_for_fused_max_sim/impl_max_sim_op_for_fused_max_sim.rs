@@ -1,4 +1,3 @@
-use crate::c::max_sim_error::MaxSimError::Launch;
 use crate::f::batch_executor::BatchExecutor;
 use crate::e::batch_spec::BatchSpec;
 use crate::a::d_type_d::DTypeD;
@@ -14,6 +13,7 @@ use crate::f::top_k_request::TopKRequest;
 use crate::g::collect_top_k::collect_top_k;
 use crate::g::empty_result::empty_result;
 use crate::g::validate_max::validateMax;
+use crate::c::max_sim_error::MaxSimError::Launch;
 use std::convert::TryFrom;
 use std::iter::Iterator;
 use std::ops::Index;

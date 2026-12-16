@@ -1,4 +1,3 @@
-use std::thread::sleep;
 use crate::a::change_error::ChangeError;
 use crate::i::change_handle::ChangeHandle;
 use crate::f::gap_context::GapContext;
@@ -15,6 +14,7 @@ use std::clone::Clone;
 use std::ops::Deref;
 use std::result::Result::Ok;
 use std::sync::Arc;
+use std::thread::sleep;
 use std::time::Duration;
 use std::vec::Vec;
 

@@ -1,10 +1,10 @@
-use std::sync::atomic::Ordering::AcqRel;
-use std::sync::atomic::Ordering::Acquire;
 use crate::a::write_state::WriteState;
 use log::warn;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use std::sync::atomic::Ordering::AcqRel;
+use std::sync::atomic::Ordering::Acquire;
 
 impl WriteState {
     /// Logs only for the caller that flips `logged` from 0 to 1.

@@ -1,7 +1,7 @@
-use crate::a::layout_error::LayoutError::DimOutOfRange;
-use crate::a::layout_error::LayoutError::NarrowOutOfRange;
 use crate::a::layout_error::LayoutError;
 use crate::b::layout_layout::LayoutLayout;
+use crate::a::layout_error::LayoutError::DimOutOfRange;
+use crate::a::layout_error::LayoutError::NarrowOutOfRange;
 use std::clone::Clone;
 use std::ops::Index;
 use std::ops::IndexMut;

@@ -1,6 +1,3 @@
-use crate::c::resolve_error::ResolveError::IndexUnavailable;
-use std::panic::resume_unwind;
-use std::thread::scope as thread_scope;
 use crate::e::cell_selector::CellSelector;
 use crate::a::entry_id::EntryId;
 use crate::c::entry_set::EntrySet;
@@ -9,11 +6,11 @@ use crate::o::impl_gpu_manager_ensure::b::index_load::IndexLoad;
 use crate::e::load_request::LoadRequest;
 use crate::c::loaded_entry::LoadedEntry;
 use crate::o::impl_gpu_manager_ensure::a::loaded_load::LoadedLoad;
-use crate::f::resolve_context::ResolveContext;
 use crate::c::resolve_error::ResolveError;
 use crate::d::scope::Scope;
 use crate::h::scope_resolver_registry::ScopeResolverRegistry;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::load_candidates;
+use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::resolve_union::resolve_union;
 use std::clone::Clone;
 use std::cmp::Eq;
 use std::cmp::Ord;
@@ -30,10 +27,12 @@ use std::ops::IndexMut;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
+use std::panic::resume_unwind;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
+use std::thread::scope as thread_scope;
 use std::vec::Vec;
 use tracing::debug;
 
@@ -109,26 +108,6 @@ pub(crate) fn load_index<I>(
     let mut loaded: LoadedLoad = Vec::with_capacity(capacity);
     load_candidates(index.as_ref(), &union, |id, entry| loaded.push((id, entry)));
     Ok(loaded)
-}
-
-pub(crate) fn resolve_union<I>(
-    key: &I,
-    scopes: &[Scope],
-    registry: &ScopeResolverRegistry,
-    lookup: &(dyn Fn(&I) -> Option<Arc<dyn Index>> + Sync),
-    cell_selector: Option<&dyn CellSelector>,
-) -> Result<(Arc<dyn Index>, EntrySet), ResolveError> {
-    let index = lookup(key).ok_or(IndexUnavailable)?;
-    let ctx = ResolveContext {
-        index: Some(index.as_ref()),
-        cell_selector,
-    };
-    let mut union = EntrySet::empty();
-    for scope in scopes {
-        let set = registry.resolve(scope, &ctx)?;
-        union = union.union(&set);
-    }
-    Ok((index, union))
 }
 
 #[cfg(test)]

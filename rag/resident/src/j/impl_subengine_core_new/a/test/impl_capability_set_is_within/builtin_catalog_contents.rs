@@ -1,5 +1,3 @@
-use crate::a::device_kind::DeviceKind::Cpu;
-use crate::a::device_kind::DeviceKind::Gpu;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::name::Name;
 use crate::c::batch_size_capability::batch_sizeCapability;
@@ -15,6 +13,8 @@ use crate::c::operands::operands;
 use crate::c::scoring_fn::scoring;
 use crate::c::thread_count::thread_count;
 use crate::c::tile_size::tile_size;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::Gpu;
 
 #[test]
 fn builtin_catalog_contents() {

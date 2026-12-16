@@ -1,6 +1,3 @@
-use crate::a::device_kind::DeviceKind::Gpu;
-use crate::a::scoring::Scoring::Cosine;
-use crate::b::scorer_choice::ScorerChoice::Vector;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::execution_environment::ExecutionEnvironment;
 use crate::b::expand_error_expander::ExpandErrorExpander;
@@ -13,6 +10,9 @@ use crate::j::impl_expander_for_standard_expander::a::expand::expand::expand;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::idle_expander::idleExpander;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::models::models;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::similarity::similarity;
+use crate::a::device_kind::DeviceKind::Gpu;
+use crate::b::scorer_choice::ScorerChoice::Vector;
+use crate::a::scoring::Scoring::Cosine;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::option::Option::Some;

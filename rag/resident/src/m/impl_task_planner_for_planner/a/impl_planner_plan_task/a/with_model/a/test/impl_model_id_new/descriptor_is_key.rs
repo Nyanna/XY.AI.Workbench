@@ -1,9 +1,9 @@
-use crate::a::operation_kind::OperationKind::Pooling;
-use crate::a::operation_kind::OperationKind::TopK;
 use crate::g::operation_descriptor::OperationDescriptor;
 use crate::f::operation_params::OperationParams;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::reqs::reqs;
+use crate::a::operation_kind::OperationKind::Pooling;
+use crate::a::operation_kind::OperationKind::TopK;
 use std::clone::Clone;
 use std::collections::HashSet;
 

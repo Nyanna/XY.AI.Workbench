@@ -1,7 +1,7 @@
-use crate::b::resident_task_error::ResidentTaskError::Plan;
 use crate::c::plan_error::PlanError;
 use crate::d::plan_error_fn::PlanErrorFn;
 use crate::b::resident_task_error::ResidentTaskError;
+use crate::b::resident_task_error::ResidentTaskError::Plan;
 use std::string::ToString;
 use std::sync::Arc;
 

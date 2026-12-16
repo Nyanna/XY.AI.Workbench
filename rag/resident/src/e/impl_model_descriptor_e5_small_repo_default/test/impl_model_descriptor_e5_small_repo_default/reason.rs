@@ -1,5 +1,5 @@
-use crate::a::model_config_error::ModelConfigError::Incompatible;
 use crate::c::model_descriptor::ModelDescriptor;
+use crate::a::model_config_error::ModelConfigError::Incompatible;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::String;

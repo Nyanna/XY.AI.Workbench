@@ -1,4 +1,3 @@
-use crate::e::gpu_manager_error::GpuManagerError::InvalidConfig;
 use crate::e::cell_selector::CellSelector;
 use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
@@ -19,6 +18,7 @@ use crate::a::stamp::Stamp;
 use crate::j::state_state::StateState;
 use crate::a::vram_table::VramTable;
 use crate::d::slot_size::slot_size;
+use crate::e::gpu_manager_error::GpuManagerError::InvalidConfig;
 use std::convert::From;
 use std::convert::Into;
 use std::default::Default;

@@ -1,5 +1,5 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::a::profile_selector::ProfileSelector;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl ProfileSelector {
     /// Releases the latch; returns true iff it was locked before.

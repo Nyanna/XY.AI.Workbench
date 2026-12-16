@@ -1,5 +1,3 @@
-use candle_core::DType;
-use candle_core::Device::Cpu;
 use crate::i::impl_fused_max_sim_new::tests::cpu_ops::CpuOps;
 use crate::i::impl_fused_max_sim_new::tests::dim_max::DIMMax;
 use crate::e::doc_segment::DocSegment;
@@ -15,6 +13,8 @@ use crate::f::top_k_request::TopKRequest;
 use crate::i::impl_fused_max_sim_new::tests::fixture_max_fn::fixtureMax;
 use crate::i::impl_fused_max_sim_new::tests::queries::queries;
 use crate::i::impl_fused_max_sim_new::tests::tiled::tiled;
+use candle_core::DType;
+use candle_core::Device::Cpu;
 use candle_core::Tensor;
 use std::clone::Clone;
 use std::default::Default;

@@ -1,6 +1,6 @@
-use crate::d::bench_error::BenchError::InvalidConfig;
 use crate::d::bench_error::BenchError;
 use crate::a::workload_config::WorkloadConfig;
+use crate::d::bench_error::BenchError::InvalidConfig;
 use std::convert::TryFrom;
 use std::ops::Fn;
 use std::result::Result::Err;

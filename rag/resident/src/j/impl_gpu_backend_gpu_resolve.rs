@@ -1,4 +1,3 @@
-use crate::b::backend_error_memory::BackendErrorMemory::StaleRegion;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::g::allocator_set::AllocatorSet;
@@ -6,6 +5,7 @@ use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::a::block::Block;
 use crate::h::gpu_backend_gpu::GpuBackendGpu;
 use crate::b::region_handle::RegionHandle;
+use crate::b::backend_error_memory::BackendErrorMemory::StaleRegion;
 use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;

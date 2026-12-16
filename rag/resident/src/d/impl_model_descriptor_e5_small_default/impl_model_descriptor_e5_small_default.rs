@@ -1,4 +1,3 @@
-use crate::a::pooling::Pooling::Mean;
 use crate::b::compute_d_types::ComputeDTypes;
 use crate::a::d_type_d::DTypeD;
 use crate::d::impl_model_descriptor_e5_small_default::a::e5_small_model_id::E5_SMALL_MODEL_ID;
@@ -6,6 +5,7 @@ use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::multi_vector_config::MultiVectorConfig;
 use crate::a::normalization::Normalization;
 use crate::a::projection_layer::ProjectionLayer;
+use crate::a::pooling::Pooling::Mean;
 use std::option::Option::None;
 use std::path::Path;
 use std::string::ToString;

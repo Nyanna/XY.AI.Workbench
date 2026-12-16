@@ -1,11 +1,5 @@
-use crate::a::detect_error::DetectError::NoDeviceContext;
-use crate::a::detect_error::DetectError::NoGpuSupport;
-use crate::a::detect_error::DetectError::UnsupportedDevice;
-use crate::a::device_kind::DeviceKind::Cpu;
-use crate::a::device_kind::DeviceKind::Gpu;
 use crate::d::capability_config::CapabilityConfig;
 use crate::c::capability_set::CapabilitySet;
-use crate::a::compute_capability::ComputeCapability;
 use crate::a::cpu_features::CpuFeatures;
 use crate::a::detect_error::DetectError;
 use crate::d::detected_capabilities::DetectedCapabilities;
@@ -17,11 +11,13 @@ use crate::f::detect_capabilities::a::builtin_catalog::builtin_catalog;
 use crate::f::detect_capabilities::a::cpu_capabilities::cpu_capabilities::cpu_capabilities;
 #[cfg(target_arch = "x86_64")]
 use crate::b::detect_cpu_features_capability::detect_cpu_featuresCapability;
-use crate::f::detect_capabilities::a::gpu_capabilities::gpu_capabilities;
-use crate::f::detect_capabilities::a::has_tensor_cores::has_tensor_cores;
+use crate::f::detect_capabilities::a::detect_gpu::detect_gpu::detect_gpu;
 use crate::a::logical_cores::logical_cores;
 use crate::f::detect_capabilities::a::reduce_to_kernels::reduce_to_kernels;
 use crate::c::tile_size::tile_size;
+use crate::a::detect_error::DetectError::UnsupportedDevice;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::Gpu;
 use log::info;
 use log::warn;
 use std::clone::Clone;
@@ -106,24 +102,4 @@ pub(crate) fn add_numeric_axes(caps: &mut CapabilitySet, cfg: &CapabilityConfig)
     });
     add_axis(caps, tile_size(), tiles);
     max_seq_len
-}
-
-pub(crate) fn detect_gpu(gpu: Option<&dyn GpuProbe>) -> Result<CapabilitySet, DetectError> {
-    let probe = gpu.ok_or(NoGpuSupport)?;
-    let cc = probe
-        .compute_capability()
-        .ok_or(NoDeviceContext)?;
-    let name = probe.device_name();
-    info!(
-        "tensor cores: {} cc={}.{} name={}",
-        if has_tensor_cores(cc, name.as_deref()) {
-            "yes"
-        } else {
-            "no"
-        },
-        cc.major,
-        cc.minor,
-        name.as_deref().unwrap_or("unknown")
-    );
-    Ok(gpu_capabilities(cc))
 }

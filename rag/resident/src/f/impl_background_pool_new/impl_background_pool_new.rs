@@ -1,5 +1,3 @@
-use crate::a::pool_error::PoolError::Spawn;
-use std::thread::Builder;
 use crate::d::background_pool::BackgroundPool;
 use crate::a::pool_error::PoolError;
 use crate::c::pool_shared::PoolShared;
@@ -7,6 +5,7 @@ use crate::b::queue_state::QueueState;
 use crate::a::lock::lock;
 #[cfg(target_os = "linux")]
 use crate::f::impl_background_pool_new::a::lower_priority_background::lower_priorityBackground;
+use crate::a::pool_error::PoolError::Spawn;
 use std::clone::Clone;
 use std::cmp::Ord;
 use std::collections::VecDeque;
@@ -20,6 +19,7 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Condvar;
 use std::sync::Mutex;
+use std::thread::Builder;
 use std::vec::Vec;
 
 impl BackgroundPool {

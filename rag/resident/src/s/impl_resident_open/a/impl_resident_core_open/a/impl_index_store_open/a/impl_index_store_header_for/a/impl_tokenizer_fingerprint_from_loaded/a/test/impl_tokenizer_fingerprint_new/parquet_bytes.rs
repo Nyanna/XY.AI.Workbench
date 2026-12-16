@@ -1,9 +1,8 @@
-use arrow::datatypes::DataType::Float16;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::dim_entry::DIMEntry;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::file_row::FileRow;
 use crate::b::format_error::FormatError;
 use crate::b::index_header::IndexHeader;
-use crate::c::column_schema::column_schema;
+use crate::c::column_schema::column_schema::column_schema;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::header_entry::headerEntry;
 use arrow::array::ArrayRef;
 use arrow::array::BinaryArray;
@@ -12,6 +11,7 @@ use arrow::array::Float16Array;
 use arrow::array::RecordBatch;
 use arrow::array::StringArray;
 use arrow::array::UInt64Array;
+use arrow::datatypes::DataType::Float16;
 use arrow::datatypes::Field;
 use half::f16;
 use parquet::arrow::ArrowWriter;

@@ -1,5 +1,3 @@
-use crate::a::access_method::AccessMethod::Range;
-use crate::b::index_error::IndexError::Unsupported;
 use crate::a::access_method::AccessMethod;
 use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
@@ -12,6 +10,8 @@ use crate::a::shared_bytes::SharedBytes;
 use crate::a::stamp::Stamp;
 use crate::c::stamp_observer::StampObserver;
 use crate::b::stamp_signal::StampSignal;
+use crate::a::access_method::AccessMethod::Range;
+use crate::b::index_error::IndexError::Unsupported;
 use std::clone::Clone;
 use std::convert::From;
 use std::default::Default;

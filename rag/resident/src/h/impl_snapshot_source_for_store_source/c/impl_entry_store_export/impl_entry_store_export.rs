@@ -1,5 +1,3 @@
-use crate::c::slot_entry::SlotEntry::Live as SlotEntryLive;
-use std::sync::atomic::Ordering::SeqCst;
 use crate::a::entry_id::EntryId;
 use crate::e::entry_store::EntryStore;
 use crate::h::impl_snapshot_source_for_store_source::a::export_error::ExportError;
@@ -12,6 +10,7 @@ use crate::c::runtime::Runtime;
 use crate::a::shared_bytes::SharedBytes;
 use crate::a::stamp::Stamp;
 use crate::a::stamp_counter::StampCounter;
+use crate::c::slot_entry::SlotEntry::Live as SlotEntryLive;
 use std::clone::Clone;
 use std::option::Option::None;
 use std::option::Option::Some;
@@ -19,6 +18,7 @@ use std::option::Option;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
+use std::sync::atomic::Ordering::SeqCst;
 use std::vec::Vec;
 
 impl EntryStore {

@@ -1,4 +1,3 @@
-use crate::a::resource_state::ResourceState::Ready;
 use crate::c::claim_queue::ClaimQueue;
 use crate::h::feed_step::FeedStep;
 use crate::f::has_resource_requirements::HasResourceRequirements;
@@ -11,6 +10,7 @@ use crate::d::resource_registry::ResourceRegistry;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::f::resource_slot::ResourceSlot;
 use crate::g::subengine_loop::SubengineLoop;
+use crate::a::resource_state::ResourceState::Ready;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::marker::Send;

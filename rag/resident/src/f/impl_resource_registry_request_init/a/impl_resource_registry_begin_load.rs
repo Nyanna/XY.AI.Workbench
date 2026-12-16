@@ -1,6 +1,6 @@
-use crate::a::resource_state::ResourceState::Loading;
 use crate::b::inner_resource::InnerResource;
 use crate::d::resource_registry::ResourceRegistry;
+use crate::a::resource_state::ResourceState::Loading;
 use std::marker::Send;
 use std::marker::Sync;
 use std::option::Option::None;

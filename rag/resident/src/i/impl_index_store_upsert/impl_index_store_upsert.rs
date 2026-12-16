@@ -1,4 +1,3 @@
-use crate::a::resident_error::ResidentError::Index;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::b::entry_error::EntryError;
 use crate::a::entry_id::EntryId;
@@ -7,6 +6,7 @@ use crate::g::index_store::IndexStore;
 use crate::a::resident_error::ResidentError;
 use crate::a::stamp::Stamp;
 use crate::e::check_entry_owner::check_entry_owner;
+use crate::a::resident_error::ResidentError::Index;
 use std::convert::AsRef;
 use std::result::Result;
 

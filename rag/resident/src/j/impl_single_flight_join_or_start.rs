@@ -1,6 +1,3 @@
-use crate::a::flight_role::FlightRole::Joiner;
-use crate::a::flight_role::FlightRole::Starter;
-use std::sync::atomic::Ordering::Relaxed;
 use crate::i::flight_completer::FlightCompleter;
 use crate::g::flight_entry::FlightEntry;
 use crate::g::flight_load::FlightLoad;
@@ -9,6 +6,8 @@ use crate::i::single_flight::SingleFlight;
 use crate::f::task::Task;
 use crate::a::task_params::TaskParams;
 use crate::a::lock::lock;
+use crate::a::flight_role::FlightRole::Joiner;
+use crate::a::flight_role::FlightRole::Starter;
 use std::clone::Clone;
 use std::cmp::Eq;
 use std::default::Default;
@@ -18,6 +17,7 @@ use std::mem::drop;
 use std::ops::FnOnce;
 use std::option::Option::Some;
 use std::sync::Arc;
+use std::sync::atomic::Ordering::Relaxed;
 use tracing::debug;
 
 impl<K: Eq + Hash + Clone + Debug, V, E> SingleFlight<K, V, E> {

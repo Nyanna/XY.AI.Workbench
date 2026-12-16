@@ -1,4 +1,3 @@
-use crate::c::resident_task::ResidentTask::Embed;
 use crate::a::embedding_mode::EmbeddingMode;
 use crate::a::index_id::IndexId;
 use crate::g::index_store::IndexStore;
@@ -7,6 +6,7 @@ use crate::a::model_id::ModelId;
 use crate::p::resident_core::resident_core::ResidentCore;
 use crate::a::resident_error::ResidentError;
 use crate::c::task_result::TaskResult;
+use crate::c::resident_task::ResidentTask::Embed;
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::option::Option;

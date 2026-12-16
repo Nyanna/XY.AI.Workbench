@@ -1,4 +1,3 @@
-use crate::a::arena_kind::ArenaKind::Weights;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::i::cpu_backend::CpuBackend;
 use crate::k::impl_cpu_backend_write::tests::g_::G;
@@ -8,6 +7,7 @@ use crate::a::raw_buf::RawBuf;
 use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
+use crate::a::arena_kind::ArenaKind::Weights;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::result::Result::Err;

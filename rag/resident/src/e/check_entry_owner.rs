@@ -1,4 +1,3 @@
-use crate::a::resident_error::ResidentError::Index as ResidentErrorIndex;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
@@ -6,6 +5,7 @@ use crate::a::meta_error::MetaError;
 use crate::b::payload_index::PayloadIndex;
 use crate::a::resident_error::ResidentError;
 use crate::a::shared_bytes::SharedBytes;
+use crate::a::resident_error::ResidentError::Index as ResidentErrorIndex;
 use std::cmp::PartialEq;
 use std::result::Result::Err;
 use std::result::Result::Ok;

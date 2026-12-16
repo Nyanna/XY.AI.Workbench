@@ -1,11 +1,11 @@
-use crate::a::scoring::Scoring::Cosine;
-use crate::a::scoring::Scoring::NegEuclidean;
 use crate::a::d_type_d::DTypeD;
 use crate::a::metric::Metric;
 use crate::a::precision_error::PrecisionError;
 use crate::a::score_transform::ScoreTransform;
 use crate::d::plan_scoring::a::scoring_plan::ScoringPlan;
 use crate::d::plan_scoring::plan_scoring::planScoring;
+use crate::a::scoring::Scoring::Cosine;
+use crate::a::scoring::Scoring::NegEuclidean;
 use std::result::Result::Err;
 
 #[test]

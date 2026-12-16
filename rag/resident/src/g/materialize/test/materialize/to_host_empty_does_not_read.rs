@@ -1,4 +1,3 @@
-use crate::g::materialize::a::materialization::Materialization::ToHost;
 use crate::c::access_region::AccessRegion;
 use crate::g::materialize::materialize::tests::counting_materialization::CountingMaterialization;
 use crate::a::d_type_d::DTypeD;
@@ -9,6 +8,7 @@ use crate::f::materialized::Materialized;
 use crate::d::tensor_ref::TensorRef;
 use crate::g::materialize::materialize::tests::device_materialization::deviceMaterialization;
 use crate::g::materialize::materialize::materialize;
+use crate::g::materialize::a::materialization::Materialization::ToHost;
 use std::sync::atomic::Ordering;
 
 #[test]

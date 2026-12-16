@@ -1,4 +1,3 @@
-use std::thread::spawn;
 use crate::f::allocator::Allocator;
 use crate::a::arena_budget::ArenaBudget;
 use crate::c::segment::Segment;
@@ -11,6 +10,7 @@ use std::default::Default;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

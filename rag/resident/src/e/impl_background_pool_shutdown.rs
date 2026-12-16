@@ -1,10 +1,9 @@
-use std::thread::current as thread_current;
 use crate::d::background_pool::BackgroundPool;
 use crate::c::pool_shared::PoolShared;
 use crate::b::queue_state::QueueState;
 use crate::a::lock::lock;
 use std::cmp::PartialEq;
-use std::thread;
+use std::thread::current as thread_current;
 
 impl BackgroundPool {
     pub(crate) fn shutdown(&self) {

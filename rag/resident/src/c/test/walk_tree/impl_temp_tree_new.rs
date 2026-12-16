@@ -1,6 +1,6 @@
+use crate::c::walk_tree::tests::temp_tree::TempTree;
 use std::env::temp_dir;
 use std::fs::create_dir;
-use crate::c::walk_tree::tests::temp_tree::TempTree;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
 

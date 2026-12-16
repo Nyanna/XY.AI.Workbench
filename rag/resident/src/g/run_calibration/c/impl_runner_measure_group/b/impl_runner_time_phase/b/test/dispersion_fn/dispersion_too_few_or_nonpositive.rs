@@ -1,6 +1,6 @@
+use crate::g::run_calibration::c::impl_runner_measure_group::b::impl_runner_time_phase::b::dispersion_fn::dispersion;
 use crate::a::dispersion::Dispersion::CoefficientOfVariation;
 use crate::a::dispersion::Dispersion::TrimmedRange;
-use crate::g::run_calibration::c::impl_runner_measure_group::b::impl_runner_time_phase::b::dispersion_fn::dispersion;
 
 #[test]
 fn dispersion_too_few_or_nonpositive() {

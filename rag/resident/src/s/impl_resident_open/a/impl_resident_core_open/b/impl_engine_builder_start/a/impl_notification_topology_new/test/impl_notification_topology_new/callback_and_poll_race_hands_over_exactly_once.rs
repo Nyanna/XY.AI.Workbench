@@ -1,4 +1,3 @@
-use std::thread::spawn;
 use crate::k::impl_resource_exec_for_gpu_lane_resource::a::impl_gpu_lane_resource_launch::a::impl_gpu_lane_resource_park::a::completion_callback::CompletionCallback;
 use crate::f::finished_lane::FinishedLane;
 use crate::g::gpu_completion::GpuCompletion;
@@ -10,6 +9,7 @@ use std::iter::Extend;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

@@ -1,4 +1,3 @@
-use crate::a::calibration_status::CalibrationStatus::Measured;
 use crate::f::active_calibration::ActiveCalibration;
 use crate::e::calibration_record::CalibrationRecord;
 use crate::e::calibration_store::CalibrationStore;
@@ -7,6 +6,7 @@ use crate::b::persist_error::PersistError;
 use crate::c::precision_profile::PrecisionProfile;
 use crate::g::resource_calibration::ResourceCalibration;
 use crate::f::filter_profiles::filter_profiles;
+use crate::a::calibration_status::CalibrationStatus::Measured;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::convert::Into;

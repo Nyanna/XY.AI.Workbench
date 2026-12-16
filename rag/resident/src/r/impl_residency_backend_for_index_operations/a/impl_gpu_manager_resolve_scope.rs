@@ -1,4 +1,3 @@
-use crate::e::gpu_manager_error::GpuManagerError::Resolve;
 use crate::c::entry_set::EntrySet;
 use crate::m::gpu_manager::GpuManager;
 use crate::e::gpu_manager_error::GpuManagerError;
@@ -7,6 +6,7 @@ use crate::f::resolve_context::ResolveContext;
 use crate::c::resolve_error::ResolveError;
 use crate::d::scope::Scope;
 use crate::h::scope_resolver_registry::ScopeResolverRegistry;
+use crate::e::gpu_manager_error::GpuManagerError::Resolve;
 use std::ops::Deref;
 use std::option::Option::Some;
 use std::result::Result;

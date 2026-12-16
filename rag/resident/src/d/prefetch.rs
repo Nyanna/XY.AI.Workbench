@@ -1,8 +1,8 @@
-use crate::a::advice_advice::AdviceAdvice::WillNeed;
 use crate::a::advice_error::AdviceError;
 use crate::b::advice_target::AdviceTarget;
 use crate::a::page_range::PageRange;
 use crate::c::advise::advise::advise;
+use crate::a::advice_advice::AdviceAdvice::WillNeed;
 use std::result::Result;
 
 /// Equivalent to `advise(target, Advice::WillNeed, range)`.

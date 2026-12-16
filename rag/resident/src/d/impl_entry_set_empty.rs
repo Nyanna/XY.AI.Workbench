@@ -1,5 +1,5 @@
-use crate::b::repr::Repr::Runs;
 use crate::c::entry_set::EntrySet;
+use crate::b::repr::Repr::Runs;
 use std::vec::Vec;
 
 impl EntrySet {

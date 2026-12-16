@@ -1,9 +1,9 @@
-use crate::b::index_error::IndexError::Backend;
 use crate::b::index_error::IndexError;
 use crate::d::reference_index::ReferenceIndex;
 use crate::a::stamp::Stamp;
 use crate::a::stamp_counter::StampCounter;
 use crate::a::stamp_error::StampError;
+use crate::b::index_error::IndexError::Backend;
 use std::result::Result;
 use std::string::ToString;
 

@@ -1,8 +1,3 @@
-use crate::a::task_state::TaskState::Claimed;
-use crate::a::task_state::TaskState::Completed;
-use crate::b::complete_error::CompleteError::NotClaimed;
-use std::sync::atomic::Ordering::Acquire;
-use std::sync::atomic::Ordering::Release;
 use crate::a::claimed::CLAIMED;
 use crate::a::completed::COMPLETED;
 use crate::b::complete_error::CompleteError;
@@ -11,6 +6,9 @@ use crate::f::task::Task;
 use crate::e::task_inner::TaskInner;
 use crate::a::task_state::TaskState;
 use crate::a::lock::lock;
+use crate::b::complete_error::CompleteError::NotClaimed;
+use crate::a::task_state::TaskState::Claimed;
+use crate::a::task_state::TaskState::Completed;
 use log::debug;
 use log::warn;
 use std::cmp::PartialEq;
@@ -18,6 +16,8 @@ use std::mem::drop;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::sync::atomic::Ordering::Acquire;
+use std::sync::atomic::Ordering::Release;
 
 impl<D, T, E> Task<D, T, E> {
     pub(crate) fn complete(&self, result: Result<T, E>) -> Result<(), CompleteError> {

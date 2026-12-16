@@ -1,5 +1,3 @@
-use crate::a::arena_kind::ArenaKind::Staging;
-use std::fs::remove_file;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::b::arena::Arena;
@@ -10,6 +8,8 @@ use crate::c::weight_file::WeightFile;
 use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena::tests::region_weight::regionWeight;
 use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena::tests::sample_weight::sampleWeight;
 use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena::tests::weights_arena::weights_arena;
+use crate::a::arena_kind::ArenaKind::Staging;
+use std::fs::remove_file;
 use std::result::Result::Err;
 
 #[test]

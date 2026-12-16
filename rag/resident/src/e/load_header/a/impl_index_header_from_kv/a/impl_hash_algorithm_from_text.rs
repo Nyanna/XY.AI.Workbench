@@ -1,7 +1,7 @@
+use crate::a::hash_algorithm_enum::HashAlgorithm;
 use crate::a::hash_algorithm_enum::HashAlgorithm::Cryptographic;
 use crate::a::hash_algorithm_enum::HashAlgorithm::Fast128;
 use crate::a::hash_algorithm_enum::HashAlgorithm::Fast64;
-use crate::a::hash_algorithm_enum::HashAlgorithm;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;

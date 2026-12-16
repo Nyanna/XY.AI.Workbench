@@ -1,4 +1,3 @@
-use crate::e::gpu_manager_error::GpuManagerError::SegmentLimit;
 use crate::e::gpu_manager_error::GpuManagerError;
 use crate::l::inner_state::InnerState;
 use crate::g::loaded_segment_types::LoadedSegmentTypes;
@@ -7,6 +6,7 @@ use crate::c::segment::Segment;
 use crate::c::segment_view::SegmentView;
 use crate::j::state_state::StateState;
 use crate::a::lock::lock;
+use crate::e::gpu_manager_error::GpuManagerError::SegmentLimit;
 use std::convert::From;
 use std::option::Option::Some;
 use std::result::Result::Err;

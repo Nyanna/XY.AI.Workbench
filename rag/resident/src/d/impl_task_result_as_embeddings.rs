@@ -1,5 +1,5 @@
-use crate::c::task_result::TaskResult::Embeddings;
 use crate::c::task_result::TaskResult;
+use crate::c::task_result::TaskResult::Embeddings;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;

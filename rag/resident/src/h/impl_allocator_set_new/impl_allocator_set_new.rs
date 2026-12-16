@@ -1,4 +1,3 @@
-use crate::b::allocator_set_error::AllocatorSetError::DuplicateArena;
 use crate::f::allocator::Allocator;
 use crate::g::allocator_set::AllocatorSet;
 use crate::b::allocator_set_error::AllocatorSetError;
@@ -6,6 +5,7 @@ use crate::b::arena::Arena;
 use crate::a::arena_kind::ArenaKind;
 use crate::e::bookkeeping::Bookkeeping;
 use crate::a::device_kind::DeviceKind;
+use crate::b::allocator_set_error::AllocatorSetError::DuplicateArena;
 use std::clone::Clone;
 use std::collections::HashMap;
 use std::result::Result::Err;

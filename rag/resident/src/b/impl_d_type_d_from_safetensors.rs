@@ -1,6 +1,6 @@
-use crate::a::layout_error::LayoutError::UnsupportedDType;
 use crate::a::d_type_d::DTypeD;
 use crate::a::layout_error::LayoutError;
+use crate::a::layout_error::LayoutError::UnsupportedDType;
 use std::borrow::ToOwned;
 use std::result::Result::Err;
 use std::result::Result::Ok;

@@ -1,26 +1,20 @@
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::a::resource_kind::ResourceKind::Normalizer;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
-use crate::a::resource_state::ResourceState::Ready;
 use crate::c::capability_set::CapabilitySet;
 use crate::j::cpu_subengine::CpuSubengine;
 use crate::d::loaded_encoder::LoadedEncoder;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::a::model_id::ModelId;
 use crate::a::queue_kind::QueueKind;
-use crate::a::resource_key::ResourceKey;
 use crate::a::resource_kind::ResourceKind;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::f::subengine::Subengine;
 use crate::i::subengine_core::SubengineCore;
+use crate::k::impl_subengine_for_cpu_subengine::a::any_ready::any_ready;
 use crate::f::encoder_key_of::encoder_key_of;
 use crate::f::tokenizer_key_of::tokenizer_key_of;
-use std::cmp::PartialEq;
-use std::iter::Iterator;
-use std::marker::Send;
-use std::marker::Sync;
-use std::option::Option::Some;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Normalizer;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 use std::option::Option;
 use std::result::Result;
 use std::string::String;
@@ -65,11 +59,4 @@ impl Subengine for CpuSubengine {
     fn start(&self) -> Result<(), String> {
         self.core.start()
     }
-}
-
-fn any_ready<H: Send + Sync + 'static>(
-    registry: &ResourceRegistry<H>,
-    keys: &[ResourceKey],
-) -> bool {
-    keys.iter().any(|k| registry.state(k) == Some(Ready))
 }

@@ -1,5 +1,3 @@
-use std::sync::Mutex;
-use std::sync::atomic::Ordering::SeqCst;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_subengine_handle_on_finished::tests::counting_feed::CountingFeed;
 use crate::a::device_kind::DeviceKind;
 use crate::i::feed_factory::FeedFactory;
@@ -15,7 +13,9 @@ use std::clone::Clone;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
+use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
 use std::vec::Vec;
 
 pub(crate) fn fixtureSubengine(device: DeviceKind, owned_tag: u64) -> FixtureSubengineTest {

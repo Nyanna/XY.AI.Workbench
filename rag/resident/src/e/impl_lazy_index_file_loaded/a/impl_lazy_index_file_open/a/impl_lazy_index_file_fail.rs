@@ -1,6 +1,6 @@
-use crate::a::open_error::OpenError::Unavailable;
 use crate::d::lazy_index_file::LazyIndexFile;
 use crate::a::open_error::OpenError;
+use crate::a::open_error::OpenError::Unavailable;
 use std::clone::Clone;
 use std::convert::Into;
 use std::string::String;

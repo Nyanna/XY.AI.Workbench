@@ -1,10 +1,10 @@
-use crate::a::resident_error::ResidentError::Config;
-use crate::a::resident_error::ResidentError::Index;
 use crate::b::hit_result::HitResult;
 use crate::g::index_store::IndexStore;
 use crate::a::precision::Precision;
 use crate::p::resident_core::resident_core::ResidentCore;
 use crate::a::resident_error::ResidentError;
+use crate::a::resident_error::ResidentError::Config;
+use crate::a::resident_error::ResidentError::Index;
 use std::borrow::ToOwned;
 use std::result::Result::Err;
 use std::result::Result::Ok;

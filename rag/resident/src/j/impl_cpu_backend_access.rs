@@ -1,10 +1,10 @@
-use crate::b::backend_error_memory::BackendErrorMemory::StaleRegion;
 use crate::c::access_region::AccessRegion;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::i::cpu_backend::CpuBackend;
 use crate::i::cpu_region_access::CpuRegionAccess;
 use crate::h::inner_cpu::InnerCpu;
 use crate::b::region_handle::RegionHandle;
+use crate::b::backend_error_memory::BackendErrorMemory::StaleRegion;
 use std::clone::Clone;
 use std::convert::TryFrom;
 use std::result::Result::Ok;

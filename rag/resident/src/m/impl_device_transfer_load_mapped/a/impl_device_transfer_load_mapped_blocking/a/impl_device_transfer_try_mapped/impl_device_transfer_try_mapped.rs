@@ -1,6 +1,3 @@
-use crate::a::arena_kind::ArenaKind::MappedHost;
-use crate::e::device_transfer_error::DeviceTransferError::ArenaExhausted;
-use crate::e::device_transfer_error::DeviceTransferError::Backend;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::i::device_transfer::DeviceTransfer;
 use crate::e::device_transfer_error::DeviceTransferError;
@@ -19,6 +16,9 @@ use crate::a::transfer_report::TransferReport;
 use crate::a::align_up_device_transfer::align_upDeviceTransfer;
 use crate::d::build_segment::build_segment;
 use crate::e::capture_stamps::capture_stamps;
+use crate::a::arena_kind::ArenaKind::MappedHost;
+use crate::e::device_transfer_error::DeviceTransferError::ArenaExhausted;
+use crate::e::device_transfer_error::DeviceTransferError::Backend;
 use log::warn;
 use std::convert::TryFrom;
 use std::iter::Iterator;

@@ -1,4 +1,3 @@
-use crate::e::measure_error::MeasureError::Capability;
 use crate::d::calibration_backend::CalibrationBackend;
 use crate::c::combination::Combination;
 use crate::c::deviation_outcome::DeviationOutcome;
@@ -8,6 +7,7 @@ use crate::h::impl_measure_backend_new::tests::script_calibration::ScriptCalibra
 use crate::a::time_probe::TimeProbe;
 use crate::h::impl_measure_backend_new::tests::backend_calibration_adapter::backendCalibrationAdapter;
 use crate::h::impl_measure_backend_new::tests::no_deviation::no_deviation;
+use crate::e::measure_error::MeasureError::Capability;
 use std::convert::Into;
 use std::result::Result::Err;
 use std::time::Duration;

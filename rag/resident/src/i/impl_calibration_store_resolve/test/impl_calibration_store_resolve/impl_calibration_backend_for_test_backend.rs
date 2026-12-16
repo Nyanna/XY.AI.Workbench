@@ -1,4 +1,3 @@
-use crate::a::probe_error::ProbeError::Fatal;
 use crate::d::calibration_backend::CalibrationBackend;
 use crate::c::combination::Combination;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::gate_calibration::GateCalibration;
@@ -6,6 +5,7 @@ use crate::a::name::Name;
 use crate::a::probe_error::ProbeError;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::test_backend::TestBackend;
 use crate::c::batch_size_capability::batch_sizeCapability;
+use crate::a::probe_error::ProbeError::Fatal;
 use std::cmp::PartialEq;
 use std::convert::Into;
 use std::option::Option::Some;

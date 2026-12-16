@@ -1,5 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
-use std::thread::spawn;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::e::bookkeeping::Bookkeeping;
@@ -13,6 +11,8 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

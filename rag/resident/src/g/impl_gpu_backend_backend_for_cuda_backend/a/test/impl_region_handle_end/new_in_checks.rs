@@ -1,10 +1,10 @@
-use crate::a::arena_kind::ArenaKind::Staging;
-use crate::a::arena_kind::ArenaKind::Workspace;
 use crate::b::arena::Arena;
 use crate::a::generation::Generation;
 use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
 use crate::g::impl_gpu_backend_backend_for_cuda_backend::a::impl_region_handle_end::tests::arena_region::arenaRegion;
+use crate::a::arena_kind::ArenaKind::Staging;
+use crate::a::arena_kind::ArenaKind::Workspace;
 use std::result::Result::Err;
 
 #[test]

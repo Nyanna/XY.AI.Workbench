@@ -1,6 +1,6 @@
-use crate::a::tokenizer_source::TokenizerSource::Loaded;
 use crate::c::tokenizer_loader::TokenizerLoader;
 use crate::a::tokenizer_schema::TokenizerSchema;
+use crate::a::tokenizer_source::TokenizerSource::Loaded;
 use std::string::String;
 use tokenizers::Tokenizer;
 

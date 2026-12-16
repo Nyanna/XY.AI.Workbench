@@ -1,6 +1,6 @@
-use crate::b::addon_error::AddonError::Enqueue;
 use crate::b::addon_error::AddonError;
 use crate::a::enqueue_error::EnqueueError;
+use crate::b::addon_error::AddonError::Enqueue;
 use std::convert::From;
 
 impl From<EnqueueError> for AddonError {

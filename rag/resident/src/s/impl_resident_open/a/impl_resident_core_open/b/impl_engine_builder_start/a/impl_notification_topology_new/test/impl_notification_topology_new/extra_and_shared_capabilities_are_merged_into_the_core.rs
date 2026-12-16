@@ -1,7 +1,6 @@
-use crate::a::device_kind::DeviceKind::Cpu;
 use crate::c::capability_set::CapabilitySet;
 use crate::j::cpu_subengine::CpuSubengine;
-use crate::q::cpu_handle_factory_with_scoring::a::cpu_subengine_config::CpuSubengineConfig;
+use crate::q::cpu_handle_factory_with_scoring::a::build_cpu_handle::a::cpu_subengine_config::CpuSubengineConfig;
 use crate::e::model_registry::ModelRegistry;
 use crate::a::name::Name;
 use crate::a::queue_kind::QueueKind;
@@ -14,6 +13,7 @@ use crate::e::precision_capabilities::precision_capabilities::precision_capabili
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::registry_cpu::registryCpu;
 use crate::c::scoring_fn::scoring;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::sub_with::sub_with;
+use crate::a::device_kind::DeviceKind::Cpu;
 use std::ops::Deref;
 use std::ops::Index;
 use std::option::Option::Some;

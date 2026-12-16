@@ -1,0 +1,38 @@
+use crate::l::communication_slot::CommunicationSlot;
+use crate::a::completion_error::CompletionError;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::env_communication::EnvCommunication;
+use crate::i::manifest::Manifest;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::reclaimed::RECLAIMED;
+use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::a::resolved_hit::ResolvedHit;
+use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::b::slot_output::SlotOutput;
+use crate::q::impl_batch_runner_for_gpu_index_write_runner::b::slot_report::SlotReport;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::events::events;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::read_event::read_event;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::seg1::seg1;
+use std::clone::Clone;
+use std::ops::Index;
+use std::string::ToString;
+use std::sync::Arc;
+
+#[test]
+fn complete_repeats_under_structure_lock() {
+    let mut env = EnvCommunication::attached(2);
+    env.bind(1, 0, 1, true);
+    env.seed(1, b"");
+    env.push_write(1, 1, 0);
+    env.push_hit(seg1(0) + 16, 0.5);
+    let older = Arc::clone(&env.manifests[0]);
+    let out = env.slot.complete(&older).unwrap();
+    let r = &out.report;
+    assert!(r.retried_after_stale_mapping);
+    assert_eq!(r.reclaimed, RECLAIMED);
+    assert_eq!(r.writes_applied, 1);
+    assert_eq!(out.hits.len(), 1);
+    assert!(out.hits[0].stale);
+    assert_eq!(r.hits_stale, 1);
+    assert_eq!(
+        events(& env.log), vec!["snapshot".to_string(), "lock_structure".to_string(),
+        "snapshot".to_string(), read_event(seg1(0)), "apply".to_string(),
+        "unlock_structure".to_string(), "reclaim".to_string(),]
+    );
+}

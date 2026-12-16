@@ -1,9 +1,9 @@
-use std::thread::spawn;
 use crate::a::lock::lock;
 use std::clone::Clone;
 use std::ops::Deref;
 use std::sync::Arc;
 use std::sync::Mutex;
+use std::thread::spawn;
 
 #[test]
 fn lock_recovers_a_poisoned_mutex() {

@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::a::change_error::ChangeError;
 use crate::i::change_handle::ChangeHandle;
 use crate::f::gap_context::GapContext;
@@ -15,6 +14,7 @@ use std::clone::Clone;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
 use std::vec::Vec;
 
 #[test]

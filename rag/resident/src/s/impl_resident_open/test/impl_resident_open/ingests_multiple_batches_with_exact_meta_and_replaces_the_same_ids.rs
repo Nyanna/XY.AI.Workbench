@@ -1,6 +1,3 @@
-use std::fs::create_dir_all;
-use std::fs::metadata;
-use std::fs::write;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::chunking_config::ChunkingConfig;
 use crate::a::device_class::DeviceClass;
@@ -27,6 +24,9 @@ use crate::e::resident_descriptor::resident_descriptor;
 use std::borrow::ToOwned;
 use std::clone::Clone;
 use std::cmp::PartialEq;
+use std::fs::create_dir_all;
+use std::fs::metadata;
+use std::fs::write;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::mem::drop;

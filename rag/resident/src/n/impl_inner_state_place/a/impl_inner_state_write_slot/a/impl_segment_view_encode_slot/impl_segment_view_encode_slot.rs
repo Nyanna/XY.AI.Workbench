@@ -15,7 +15,3 @@ impl SegmentView {
         encode_slot(self.class, self.dim, self.dtype, tokens, values)
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_segment_view_encode_slot.rs"]
-mod tests;

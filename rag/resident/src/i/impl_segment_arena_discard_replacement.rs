@@ -1,4 +1,3 @@
-use crate::d::segment_arena_error::SegmentArenaError::NoReplacement;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::b::region_handle::RegionHandle;
@@ -8,6 +7,7 @@ use crate::g::segment_arena::SegmentArena;
 use crate::d::segment_arena_error::SegmentArenaError;
 use crate::e::state_segment::StateSegment;
 use crate::e::map_allocator_error::map_allocator_error;
+use crate::d::segment_arena_error::SegmentArenaError::NoReplacement;
 use std::borrow::Borrow;
 use std::result::Result;
 

@@ -1,7 +1,3 @@
-use crate::a::queue_kind::QueueKind::Shared;
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::a::resource_kind::ResourceKind::Index;
-use crate::a::resource_kind::ResourceKind::Scorer;
 use crate::c::capability_set::CapabilitySet;
 use crate::c::index_segment::IndexSegment;
 use crate::d::loaded_encoder::LoadedEncoder;
@@ -15,6 +11,10 @@ use crate::d::subengine_config::SubengineConfig;
 use crate::i::subengine_core::SubengineCore;
 use crate::b::subengine_error::SubengineError;
 use crate::a::lock::lock;
+use crate::a::queue_kind::QueueKind::Shared;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Index;
+use crate::a::resource_kind::ResourceKind::Scorer;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::iter::Iterator;

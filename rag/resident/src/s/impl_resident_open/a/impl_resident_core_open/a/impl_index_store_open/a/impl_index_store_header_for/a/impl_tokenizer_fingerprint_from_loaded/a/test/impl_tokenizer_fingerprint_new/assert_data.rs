@@ -1,6 +1,6 @@
+use crate::c::decode_error::DecodeError;
 use crate::c::decode_error::DecodeError::Data;
 use std::fmt::Debug;
-use crate::c::decode_error::DecodeError;
 use std::result::Result::Err;
 use std::result::Result;
 

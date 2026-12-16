@@ -1,4 +1,3 @@
-use std::iter::once;
 use crate::a::batch_key::BatchKey;
 use crate::a::batch_limit::BatchLimit;
 use crate::b::batch_meta::BatchMeta;
@@ -12,6 +11,7 @@ use crate::d::queue::Queue;
 use log::warn;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
+use std::iter::once;
 use std::marker::Send;
 use std::marker::Sync;
 use std::ops::Fn;

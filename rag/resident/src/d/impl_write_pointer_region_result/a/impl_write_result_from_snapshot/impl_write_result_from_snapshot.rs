@@ -1,8 +1,8 @@
-use crate::c::write_result::WriteResult::Complete;
-use crate::c::write_result::WriteResult::Partial;
 use crate::b::region_handle::RegionHandle;
 use crate::a::state_snapshot::StateSnapshot;
 use crate::c::write_result::WriteResult;
+use crate::c::write_result::WriteResult::Complete;
+use crate::c::write_result::WriteResult::Partial;
 
 impl WriteResult {
     pub(crate) fn from_snapshot(region: RegionHandle, s: &StateSnapshot) -> WriteResult {

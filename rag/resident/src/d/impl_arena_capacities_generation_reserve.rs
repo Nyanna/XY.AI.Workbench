@@ -1,5 +1,5 @@
-use crate::a::arena_kind::ArenaKind::IndexSegments;
 use crate::b::arena_capacities::ArenaCapacities;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 use std::cmp::Ord;
 use std::convert::From;
 

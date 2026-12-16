@@ -1,10 +1,10 @@
-use crate::c::combination_error::CombinationError::DuplicateAxis;
-use crate::c::combination_error::CombinationError::Parse;
 use crate::b::axis_capability::AxisCapability;
 use crate::c::combination::Combination;
 use crate::c::combination_error::CombinationError;
 use crate::a::name::Name;
 use crate::b::value_capability::ValueCapability;
+use crate::c::combination_error::CombinationError::DuplicateAxis;
+use crate::c::combination_error::CombinationError::Parse;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;

@@ -1,12 +1,12 @@
-use std::sync::atomic::Ordering::SeqCst;
-use std::thread::spawn;
-use std::thread::yield_now;
 use crate::b::gate_guard::GateGuard;
 use crate::a::gate_measurement::GateMeasurement;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::spawn;
+use std::thread::yield_now;
 use std::vec::Vec;
 
 #[test]

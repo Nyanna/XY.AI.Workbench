@@ -1,9 +1,9 @@
-use crate::e::gpu_manager_error::GpuManagerError::InvalidVector;
-use crate::e::gpu_manager_error::GpuManagerError::TooManyTokens;
 use crate::b::gpu_manager_config::GpuManagerConfig;
 use crate::e::gpu_manager_error::GpuManagerError;
 use crate::l::inner_state::InnerState;
 use crate::a::slot_class::SlotClass;
+use crate::e::gpu_manager_error::GpuManagerError::InvalidVector;
+use crate::e::gpu_manager_error::GpuManagerError::TooManyTokens;
 use std::convert::TryFrom;
 use std::result::Result::Err;
 use std::result::Result::Ok;

@@ -1,5 +1,3 @@
-use crate::a::resource_state::ResourceState::Uninitialized;
-use crate::b::lifecycle_error::LifecycleError::AlreadyRegistered;
 use crate::b::inner_resource::InnerResource;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::b::lifecycle_error::LifecycleError;
@@ -8,6 +6,8 @@ use crate::c::resource_struct::Resource;
 use crate::a::resource_key::ResourceKey;
 use crate::a::resource_loader::ResourceLoader;
 use crate::d::resource_registry::ResourceRegistry;
+use crate::b::lifecycle_error::LifecycleError::AlreadyRegistered;
+use crate::a::resource_state::ResourceState::Uninitialized;
 use parking_lot::Mutex;
 use std::clone::Clone;
 use std::marker::Send;

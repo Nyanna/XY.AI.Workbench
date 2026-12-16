@@ -1,7 +1,3 @@
-use crate::a::resource_kind::ResourceKind::Scorer;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
-use crate::b::scorer_choice::ScorerChoice::CrossEncoder;
-use crate::g::task_spec::TaskSpec::Other;
 use crate::b::batch_info::BatchInfo;
 use crate::c::capability_set::CapabilitySet;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::chain_builder::ChainBuilder;
@@ -27,6 +23,10 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::trio_planner::trioPlanner;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::vector_spec::vector_spec;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::with_model::with_model;
+use crate::a::resource_kind::ResourceKind::Scorer;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
+use crate::b::scorer_choice::ScorerChoice::CrossEncoder;
+use crate::g::task_spec::TaskSpec::Other;
 use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;

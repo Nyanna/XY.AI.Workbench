@@ -1,5 +1,3 @@
-use crate::a::evict_reason::EvictReason::SpaceNeed;
-use crate::a::eviction_error::EvictionError::Exhausted;
 use crate::a::evict_key::EvictKey;
 use crate::i::eviction::Eviction;
 use crate::a::eviction_error::EvictionError;
@@ -7,6 +5,8 @@ use crate::f::eviction_outcome::EvictionOutcome;
 use crate::e::state_eviction::StateEviction;
 use crate::a::tier_eviction::TierEviction;
 use crate::a::lock::lock;
+use crate::a::evict_reason::EvictReason::SpaceNeed;
+use crate::a::eviction_error::EvictionError::Exhausted;
 use std::default::Default;
 use std::result::Result::Err;
 use std::result::Result::Ok;

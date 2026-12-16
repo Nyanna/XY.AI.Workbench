@@ -1,6 +1,3 @@
-use crate::a::device_handle::DeviceHandle::Cpu;
-use crate::a::launch::Launch::Finished;
-use crate::a::launch::Launch::Pending;
 use crate::b::batch_meta::BatchMeta;
 use crate::b::batch_payload::BatchPayload;
 use crate::f::batch_runner::BatchRunner;
@@ -11,6 +8,9 @@ use crate::b::exec_batch::ExecBatch;
 use crate::e::formed::Formed;
 use crate::f::has_resource_requirements::HasResourceRequirements;
 use crate::e::lane::Lane;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::launch::Launch::Finished;
+use crate::a::launch::Launch::Pending;
 use log::error;
 use std::marker::Send;
 use std::marker::Sync;

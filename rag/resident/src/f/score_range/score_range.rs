@@ -1,4 +1,3 @@
-use crate::d::chunk_error::ChunkError::Score;
 use crate::d::chunk_error::ChunkError;
 use crate::f::score_range::b::chunk_outcome::ChunkOutcome;
 use crate::a::chunk_sizer::ChunkSizer;
@@ -12,6 +11,7 @@ use crate::f::score_range::a::tile_scorer::TileScorer;
 use crate::c::top_k_error::TopKError;
 use crate::a::workspace::Workspace;
 use crate::f::score_range::c::run_chunks::run_chunks::run_chunks;
+use crate::d::chunk_error::ChunkError::Score;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::time::Duration;

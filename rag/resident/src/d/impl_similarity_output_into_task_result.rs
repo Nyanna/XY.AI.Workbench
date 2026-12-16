@@ -1,7 +1,7 @@
-use crate::c::task_result::TaskResult::Hits;
 use crate::b::hit_result::HitResult;
 use crate::c::similarity_output::SimilarityOutput;
 use crate::c::task_result::TaskResult;
+use crate::c::task_result::TaskResult::Hits;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 

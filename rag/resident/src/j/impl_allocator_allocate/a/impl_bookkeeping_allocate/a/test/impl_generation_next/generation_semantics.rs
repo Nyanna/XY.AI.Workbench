@@ -1,7 +1,7 @@
-use crate::a::arena_kind::ArenaKind::Weights;
 use crate::a::generation::Generation;
 use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
+use crate::a::arena_kind::ArenaKind::Weights;
 use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;

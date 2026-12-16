@@ -1,7 +1,7 @@
-use crate::a::adapter_error::AdapterError::UnknownKernel;
 use crate::a::adapter_error::AdapterError;
 use crate::c::lib_kernel_entry::LibKernelEntry;
 use crate::d::library_kernel_source::LibraryKernelSource;
+use crate::a::adapter_error::AdapterError::UnknownKernel;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::result::Result;

@@ -1,5 +1,3 @@
-use crate::c::resolve_error::ResolveError::Index as ResolveErrorIndex;
-use crate::c::resolve_error::ResolveError::IndexUnavailable;
 use crate::a::access_method::AccessMethod;
 use crate::c::entry_set::EntrySet;
 use crate::d::index::Index;
@@ -12,6 +10,8 @@ use crate::a::scope_kind::ScopeKind;
 use crate::g::scope_resolver::ScopeResolver;
 use crate::a::subtree_resolver::SubtreeResolver;
 use crate::d::unsupported::unsupported::unsupported;
+use crate::c::resolve_error::ResolveError::Index as ResolveErrorIndex;
+use crate::c::resolve_error::ResolveError::IndexUnavailable;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::result::Result::Err;

@@ -1,5 +1,3 @@
-use crate::h::impl_entry_store_verify::a::verify_error::VerifyError::Entry;
-use crate::h::impl_entry_store_verify::a::verify_error::VerifyError::Other;
 use crate::b::checksum_provider::ChecksumProvider;
 use crate::a::entry_id::EntryId;
 use crate::e::entry_store::EntryStore;
@@ -9,6 +7,8 @@ use crate::a::open_error::OpenError;
 use crate::b::payload_index::PayloadIndex;
 use crate::a::shared_bytes::SharedBytes;
 use crate::h::impl_entry_store_verify::a::verify_error::VerifyError;
+use crate::h::impl_entry_store_verify::a::verify_error::VerifyError::Entry;
+use crate::h::impl_entry_store_verify::a::verify_error::VerifyError::Other;
 use std::ops::Fn;
 use std::option::Option::Some;
 use std::result::Result::Err;

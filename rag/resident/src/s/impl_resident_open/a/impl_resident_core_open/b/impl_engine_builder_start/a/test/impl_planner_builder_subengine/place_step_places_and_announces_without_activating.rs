@@ -1,4 +1,3 @@
-use crate::a::execution_environment::ExecutionEnvironment::GpuOnly;
 use crate::b::batch_info::BatchInfo;
 use crate::c::capability_set::CapabilitySet;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::chain_builder::ChainBuilder;
@@ -35,6 +34,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::started_planner::startedPlanner;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::trio_planner::trioPlanner;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::with_model::with_model;
+use crate::a::execution_environment::ExecutionEnvironment::GpuOnly;
 use std::clone::Clone;
 use std::ops::Index;
 use std::option::Option::None;

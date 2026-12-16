@@ -1,4 +1,3 @@
-use crate::a::resource_kind::ResourceKind::Encoder;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::fixture_subengine_struct::FixtureSubengine;
 use crate::g::iteration_outcome::IterationOutcome;
 use crate::d::load_ticket::LoadTicket;
@@ -10,6 +9,7 @@ use crate::c::ticket::Ticket;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::allow_flag::allow_flag;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::build_subengine::buildSubengine;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::meta_subengine_fn::metaSubengine;
+use crate::a::resource_kind::ResourceKind::Encoder;
 use std::time::Instant;
 
 #[test]

@@ -1,4 +1,3 @@
-use crate::b::subengine_error::SubengineError::InvalidConfig;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::device_kind::DeviceKind;
@@ -20,6 +19,7 @@ use crate::j::impl_subengine_core_new::a::cpu_reference::cpu_reference;
 use crate::j::impl_subengine_core_new::a::gpu_reference::gpu_reference;
 use crate::c::thread_count::thread_count;
 use crate::c::tile_size::tile_size;
+use crate::b::subengine_error::SubengineError::InvalidConfig;
 use std::cmp::PartialEq;
 use std::default::Default;
 use std::iter::Iterator;

@@ -1,6 +1,3 @@
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::e::init_request::InitRequest::Backoff;
-use crate::e::init_request::InitRequest::Ready;
 use crate::g::impl_resource_registry_is_loaded::tests::backoff::BACKOFF;
 use crate::g::impl_resource_registry_is_loaded::tests::counting_loader::CountingLoader;
 use crate::d::lease_resource::LeaseResource;
@@ -9,6 +6,9 @@ use crate::d::resource_registry::ResourceRegistry;
 use crate::a::resource_state::ResourceState;
 use crate::g::impl_resource_registry_is_loaded::tests::load::load;
 use crate::g::impl_resource_registry_is_loaded::tests::registry_with::registry_with;
+use crate::e::init_request::InitRequest::Backoff;
+use crate::e::init_request::InitRequest::Ready;
+use crate::a::memory_class::MemoryClass::Ram;
 use std::ops::Add;
 use std::ops::Deref;
 use std::option::Option::Some;

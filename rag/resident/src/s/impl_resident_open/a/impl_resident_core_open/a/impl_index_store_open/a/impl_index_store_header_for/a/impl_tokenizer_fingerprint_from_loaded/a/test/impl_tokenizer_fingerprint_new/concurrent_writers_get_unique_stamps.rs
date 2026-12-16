@@ -1,4 +1,3 @@
-use std::thread::spawn;
 use crate::b::entry_error::EntryError;
 use crate::a::entry_id::EntryId;
 use crate::e::entry_store::EntryStore;
@@ -13,6 +12,7 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::sync::Arc;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

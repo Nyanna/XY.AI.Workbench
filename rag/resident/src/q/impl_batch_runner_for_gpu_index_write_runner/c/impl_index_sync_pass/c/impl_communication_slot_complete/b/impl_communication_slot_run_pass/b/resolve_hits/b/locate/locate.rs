@@ -1,8 +1,4 @@
-use crate::b::hit_resolve_error::HitResolveError::SlotOutOfRange;
-use crate::d::addr_layout::AddrLayout::Fixed;
 use crate::a::addr::Addr;
-use crate::a::addr_layout_error::AddrLayoutError;
-use crate::a::fixed_layout::FixedLayout;
 use crate::a::generation::Generation;
 use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::b::impl_communication_slot_run_pass::b::resolve_hits::a::hit_location::HitLocation;
 use crate::b::hit_resolve_error::HitResolveError;
@@ -14,6 +10,8 @@ use crate::a::segment_id::SegmentId;
 use crate::c::segment_spec::SegmentSpec;
 use crate::e::slot_assignment::SlotAssignment;
 use crate::a::slot_kernel::SlotKernel;
+use crate::q::impl_batch_runner_for_gpu_index_write_runner::c::impl_index_sync_pass::c::impl_communication_slot_complete::b::impl_communication_slot_run_pass::b::resolve_hits::b::locate::b::fixed_slot::fixed_slot::fixed_slot;
+use crate::b::hit_resolve_error::HitResolveError::SlotOutOfRange;
 use std::cmp::Ord;
 use std::option::Option::None;
 use std::option::Option::Some;
@@ -48,12 +46,6 @@ pub(crate) fn locate(
         }
     }
     Err(SlotOutOfRange)
-}
-
-pub(crate) fn fixed_slot(spec: &SegmentSpec, addr: u64) -> Option<SlotKernel> {
-    let layout = FixedLayout::new(spec.start().0, spec.slot_stride(), spec.slot_count())
-        .ok()?;
-    Fixed(layout).slot_of(Addr(addr))
 }
 
 pub(crate) fn variable_slot(

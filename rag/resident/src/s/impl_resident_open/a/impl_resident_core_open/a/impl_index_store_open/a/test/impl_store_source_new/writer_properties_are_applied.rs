@@ -1,4 +1,3 @@
-use std::fs::File;
 use crate::a::col_vector::COL_VECTOR;
 use crate::b::format_error::FormatError;
 use crate::b::index_header::IndexHeader;
@@ -17,6 +16,7 @@ use parquet::file::reader::FileReader;
 use parquet::file::reader::SerializedFileReader;
 use std::clone::Clone;
 use std::cmp::PartialEq;
+use std::fs::File;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::string::String;

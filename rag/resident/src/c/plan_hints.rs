@@ -1,7 +1,7 @@
-use crate::b::hint_plan::HintPlan::Dense;
-use crate::b::hint_plan::HintPlan::Scattered;
 use crate::b::hint_plan::HintPlan;
 use crate::a::span::Span;
+use crate::b::hint_plan::HintPlan::Dense;
+use crate::b::hint_plan::HintPlan::Scattered;
 use std::clone::Clone;
 use std::cmp::Ord;
 use std::collections::HashSet;

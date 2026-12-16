@@ -1,4 +1,3 @@
-use crate::a::queue_kind::QueueKind::Gpu;
 use crate::c::claim_queue::ClaimQueue;
 use crate::a::expand_error_processor::ExpandErrorProcessor;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_processor_new::tests::p_err::PErr;
@@ -11,6 +10,7 @@ use crate::a::task_params::TaskParams;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_processor_new::tests::test_planner_processor::TestPlannerProcessor;
 use crate::c::ticket::Ticket;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_processor_new::tests::make::make;
+use crate::a::queue_kind::QueueKind::Gpu;
 use std::default::Default;
 use std::ops::Index;
 use std::option::Option::None;

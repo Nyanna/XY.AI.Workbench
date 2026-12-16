@@ -1,10 +1,10 @@
-use arrow::datatypes::DataType::FixedSizeList;
-use arrow::datatypes::DataType::Float16;
 use crate::a::col_vector::COL_VECTOR;
 use crate::b::format_error::FormatError;
 use crate::e::load_header::a::check_column_schema::check_column_schema;
-use crate::c::column_schema::column_schema;
+use crate::c::column_schema::column_schema::column_schema;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::schema_with::schema_with;
+use arrow::datatypes::DataType::FixedSizeList;
+use arrow::datatypes::DataType::Float16;
 use arrow::datatypes::Field;
 use std::collections::HashMap;
 use std::convert::From;

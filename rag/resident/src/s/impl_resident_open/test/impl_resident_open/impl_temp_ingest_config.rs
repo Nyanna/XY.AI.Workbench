@@ -1,6 +1,6 @@
-use crate::a::device_selection::DeviceSelection::CpuOnly;
 use crate::b::resident_config::ResidentConfig;
 use crate::s::impl_resident_open::impl_resident_open::tests::temp_ingest::TempIngest;
+use crate::a::device_selection::DeviceSelection::CpuOnly;
 use std::borrow::ToOwned;
 use std::option::Option::Some;
 use std::path::Path;

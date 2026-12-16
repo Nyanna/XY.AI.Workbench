@@ -1,6 +1,3 @@
-use crate::a::flight_role::FlightRole::Starter;
-use std::sync::atomic::Ordering::SeqCst;
-use std::thread::scope;
 use crate::i::flight_completer::FlightCompleter;
 use crate::g::flight_load::FlightLoad;
 use crate::j::impl_single_flight_keys_in_flight::tests::flights::Flights;
@@ -9,6 +6,7 @@ use crate::i::single_flight::SingleFlight;
 use crate::j::impl_single_flight_keys_in_flight::tests::slot_load::SlotLoad;
 use crate::a::task_error::TaskError;
 use crate::j::impl_single_flight_keys_in_flight::tests::key::key;
+use crate::a::flight_role::FlightRole::Starter;
 use futures::executor::block_on;
 use std::cmp::PartialEq;
 use std::iter::IntoIterator;
@@ -20,6 +18,8 @@ use std::result::Result::Ok;
 use std::sync::Barrier;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::scope;
 use std::vec::Vec;
 
 #[test]

@@ -1,16 +1,3 @@
-use crate::a::calibration_error::CalibrationError::Capability;
-use crate::a::calibration_error::CalibrationError::InvalidName;
-use crate::a::calibration_error::CalibrationError::Model;
-use crate::a::calibration_error::CalibrationError::TargetMismatch;
-use crate::a::model_config_error::ModelConfigError::Incompatible;
-use crate::a::stage_calibration::StageCalibration::Axis;
-use crate::a::stage_calibration::StageCalibration::Full;
-use crate::a::stage_calibration::StageCalibration::Verification;
-use crate::b::outcome::Outcome::Discarded;
-use crate::b::outcome::Outcome::Dominated;
-use crate::b::outcome::Outcome::Measured;
-use crate::b::outcome::Outcome::Skipped;
-use std::iter::once;
 use crate::b::axis_capability::AxisCapability;
 use crate::a::budget_status::BudgetStatus;
 use crate::d::calibration_backend::CalibrationBackend;
@@ -31,11 +18,24 @@ use crate::a::skip_reason::SkipReason;
 use crate::e::summary_calibration::SummaryCalibration;
 use crate::a::target_calibration::TargetCalibration;
 use crate::b::value_capability::ValueCapability;
+use crate::g::run_calibration::b::build_front::build_front;
 use crate::d::check_name::check_name;
 use crate::g::run_calibration::a::describe::describe::describe;
 use crate::g::run_calibration::a::put_calibration::putCalibration;
 use crate::g::run_calibration::a::sequence_lengths::sequence_lengths;
 use crate::g::run_calibration::a::sort_values::sort_values;
+use crate::a::calibration_error::CalibrationError::Capability;
+use crate::a::calibration_error::CalibrationError::InvalidName;
+use crate::a::calibration_error::CalibrationError::Model;
+use crate::a::calibration_error::CalibrationError::TargetMismatch;
+use crate::a::model_config_error::ModelConfigError::Incompatible;
+use crate::b::outcome::Outcome::Discarded;
+use crate::b::outcome::Outcome::Dominated;
+use crate::b::outcome::Outcome::Measured;
+use crate::b::outcome::Outcome::Skipped;
+use crate::a::stage_calibration::StageCalibration::Axis;
+use crate::a::stage_calibration::StageCalibration::Full;
+use crate::a::stage_calibration::StageCalibration::Verification;
 use std::clone::Clone;
 use std::cmp::Ord;
 use std::cmp::PartialEq;
@@ -43,12 +43,12 @@ use std::cmp::PartialOrd;
 use std::collections::HashSet;
 use std::default::Default;
 use std::iter::Iterator;
+use std::iter::once;
 use std::ops::Index;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::string::String;
 use std::string::ToString;
 use std::time::Duration;
 use std::time::Instant;
@@ -224,46 +224,6 @@ pub(crate) fn run_calibration(
         counters,
         log: runner.log,
     })
-}
-
-pub(crate) fn build_front(
-    entries: &[ReportEntry],
-    log: &mut Vec<String>,
-) -> (Vec<FrontPoint>, usize) {
-    let mut points: Vec<FrontPoint> = Vec::new();
-    let mut count = 0usize;
-    for e in entries {
-        if e.stage == Axis {
-            continue;
-        }
-        count += 1;
-        if let Measured { time, deviation, .. } = &e.outcome {
-            points
-                .push(FrontPoint {
-                    combination: e.combination.clone(),
-                    time: *time,
-                    deviation: *deviation,
-                });
-        }
-    }
-    points
-        .sort_by(|a, b| {
-            a.time.cmp(&b.time).then_with(|| a.deviation.total_cmp(&b.deviation))
-        });
-    let mut front: Vec<FrontPoint> = Vec::new();
-    for p in points {
-        let keep = front.last().map_or(true, |l| p.deviation < l.deviation);
-        log.push(
-            format!(
-                "{}: {} time={:?} deviation={}", if keep { "front" } else { "excluded" },
-                describe(& p.combination), p.time, p.deviation
-            ),
-        );
-        if keep {
-            front.push(p);
-        }
-    }
-    (front, count)
 }
 
 pub(crate) fn pareto_winners(points: &[(ValueCapability, Duration, f64)]) -> Vec<ValueCapability> {

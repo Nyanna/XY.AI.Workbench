@@ -1,7 +1,7 @@
-use crate::b::manifest_error::ManifestError::StaleGeneration;
 use crate::b::manifest_error::ManifestError;
 use crate::a::segment_id::SegmentId;
 use crate::a::sync_error_manifest::SyncErrorManifest;
+use crate::b::manifest_error::ManifestError::StaleGeneration;
 use std::convert::Into;
 use std::string::ToString;
 

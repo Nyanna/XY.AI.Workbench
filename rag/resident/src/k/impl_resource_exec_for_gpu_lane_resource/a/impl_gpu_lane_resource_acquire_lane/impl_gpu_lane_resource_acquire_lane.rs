@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::b::batch_meta::BatchMeta;
 use crate::b::batch_payload::BatchPayload;
 use crate::h::gpu_lane_resource::GpuLaneResource;
@@ -11,6 +10,7 @@ use std::marker::Send;
 use std::marker::Sync;
 use std::ops::Index;
 use std::option::Option::Some;
+use std::sync::atomic::Ordering::SeqCst;
 use std::vec::Vec;
 
 impl<M, P> GpuLaneResource<M, P>

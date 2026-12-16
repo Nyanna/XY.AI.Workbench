@@ -1,8 +1,8 @@
-use crate::a::memory_class::MemoryClass::Ram;
 use crate::g::impl_resource_registry_is_loaded::tests::counting_loader::CountingLoader;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::a::resource_state::ResourceState;
 use crate::g::impl_resource_registry_is_loaded::tests::registry_with::registry_with;
+use crate::a::memory_class::MemoryClass::Ram;
 use std::clone::Clone;
 use std::option::Option::None;
 use std::option::Option::Some;

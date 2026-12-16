@@ -1,6 +1,3 @@
-use crate::e::gpu_manager_error::GpuManagerError::Memory;
-use crate::e::gpu_manager_error::GpuManagerError::Slot;
-use crate::e::gpu_manager_error::GpuManagerError::SlotWrite;
 use crate::a::d_type_d::DTypeD;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
@@ -16,6 +13,9 @@ use crate::f::segment_writer::SegmentWriter;
 use crate::c::slot_error::SlotError;
 use crate::d::write_error::WriteError;
 use crate::n::impl_inner_state_place::a::impl_inner_state_write_slot::a::decode_rows::decode_rows;
+use crate::e::gpu_manager_error::GpuManagerError::Memory;
+use crate::e::gpu_manager_error::GpuManagerError::Slot;
+use crate::e::gpu_manager_error::GpuManagerError::SlotWrite;
 use std::convert::Into;
 use std::result::Result;
 use std::string::ToString;

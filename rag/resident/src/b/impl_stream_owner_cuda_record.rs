@@ -1,9 +1,8 @@
-use cudarc::driver::result::event::create;
-use cudarc::driver::result::event::record as event_record;
 use crate::a::cu_event_cuda::CuEventCuda;
 use crate::a::stream_owner_cuda::StreamOwnerCuda;
 use crate::a::text_cuda::textCuda;
-use cudarc::driver::result;
+use cudarc::driver::result::event::create;
+use cudarc::driver::result::event::record as event_record;
 use cudarc::driver::sys::CUevent_flags_enum as CUevent_flags;
 use std::clone::Clone;
 use std::result::Result::Ok;

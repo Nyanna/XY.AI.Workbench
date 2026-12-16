@@ -1,4 +1,3 @@
-use std::fs::remove_file;
 use crate::b::index_header::IndexHeader;
 use crate::d::lazy_index_file::LazyIndexFile;
 use crate::a::open_error::OpenError;
@@ -11,6 +10,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::write_file_parquet::write_fileParquet;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::write_temp_parquet::write_tempParquet;
 use std::convert::Into;
+use std::fs::remove_file;
 use std::string::ToString;
 use std::sync::Arc;
 

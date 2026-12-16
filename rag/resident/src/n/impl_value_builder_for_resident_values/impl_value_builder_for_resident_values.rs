@@ -1,4 +1,3 @@
-use crate::g::chain_input::ChainInput::Upstream;
 use crate::b::batch_info::BatchInfo;
 use crate::l::engine_step::EngineStep;
 use crate::b::index_write_request::IndexWriteRequest;
@@ -23,6 +22,7 @@ use crate::g::task_spec::TaskSpec;
 use crate::j::value_builder::ValueBuilder;
 use crate::i::write_plan_registry::WritePlanRegistry;
 use crate::k::batch_info_for::batch_info_for;
+use crate::g::chain_input::ChainInput::Upstream;
 use std::clone::Clone;
 use std::iter::IntoIterator;
 use std::iter::Iterator;

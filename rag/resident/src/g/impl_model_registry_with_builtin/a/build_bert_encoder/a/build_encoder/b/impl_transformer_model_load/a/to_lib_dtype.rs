@@ -1,5 +1,5 @@
-use candle_core::DType;
 use crate::a::d_type_d::DTypeD;
+use candle_core::DType;
 
 pub(crate) fn to_lib_dtype(d: DTypeD) -> DType {
     match d {

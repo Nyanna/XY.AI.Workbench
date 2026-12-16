@@ -1,7 +1,7 @@
-use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::MultiVector;
 use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema;
 use crate::f::encode_and_batch::b::encode_texts::b::impl_encoding_schema_encode::impl_encoding_schema_encode::tests::mask_encoding::MASKEncoding;
 use crate::a::multi_vector_schema::MultiVectorSchema;
+use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::MultiVector;
 use std::string::ToString;
 
 pub(crate) fn mv(query_len: usize, document_len: usize) -> EncodingSchema {

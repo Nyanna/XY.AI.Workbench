@@ -1,7 +1,7 @@
-use crate::c::task_result::TaskResult::Hits;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
 use crate::c::task_result::tests::h_::h;
+use crate::c::task_result::TaskResult::Hits;
 use std::clone::Clone;
 
 #[test]

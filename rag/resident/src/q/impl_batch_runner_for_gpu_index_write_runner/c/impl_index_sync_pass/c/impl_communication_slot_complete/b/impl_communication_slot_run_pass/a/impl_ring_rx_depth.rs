@@ -1,7 +1,7 @@
-use std::sync::atomic::Ordering::Acquire;
-use std::sync::atomic::Ordering::Relaxed;
 use crate::a::ring::Ring;
 use crate::b::ring_rx::RingRx;
+use std::sync::atomic::Ordering::Acquire;
+use std::sync::atomic::Ordering::Relaxed;
 
 impl<T> RingRx<T> {
     pub(crate) fn depth(&self) -> usize {

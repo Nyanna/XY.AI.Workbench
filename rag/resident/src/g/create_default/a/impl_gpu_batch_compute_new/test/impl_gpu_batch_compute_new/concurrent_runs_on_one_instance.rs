@@ -1,13 +1,13 @@
-use crate::a::batch_kernel::BatchKernel::MatMul;
-use std::thread::spawn;
 use crate::b::batch_compute::BatchCompute;
 use crate::a::compute_error::ComputeError;
 use crate::a::cpu_batch_compute::CpuBatchCompute;
 use crate::a::float_batch::FloatBatch;
 use crate::g::create_default::a::impl_gpu_batch_compute_new::impl_gpu_batch_compute_new::tests::pattern::pattern;
+use crate::a::batch_kernel::BatchKernel::MatMul;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

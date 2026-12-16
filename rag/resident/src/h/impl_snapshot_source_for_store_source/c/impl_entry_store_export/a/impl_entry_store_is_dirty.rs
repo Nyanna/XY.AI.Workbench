@@ -1,5 +1,5 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::e::entry_store::EntryStore;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl EntryStore {
     pub(crate) fn is_dirty(&self) -> bool {

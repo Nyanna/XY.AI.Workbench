@@ -1,9 +1,9 @@
-use crate::b::allocator_error::AllocatorError::StaleRegion;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::g::allocator_set::AllocatorSet;
 use crate::a::arena_kind::ArenaKind;
 use crate::b::region_handle::RegionHandle;
+use crate::b::allocator_error::AllocatorError::StaleRegion;
 use std::result::Result;
 
 impl AllocatorSet {

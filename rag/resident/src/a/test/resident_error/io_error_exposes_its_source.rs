@@ -1,8 +1,8 @@
 use crate::a::resident_error::ResidentError::Io;
-use std::io::Error as IoError;
-use std::io::ErrorKind::PermissionDenied;
 use std::convert::From;
 use std::error::Error;
+use std::io::Error as IoError;
+use std::io::ErrorKind::PermissionDenied;
 use std::path::PathBuf;
 use std::string::ToString;
 

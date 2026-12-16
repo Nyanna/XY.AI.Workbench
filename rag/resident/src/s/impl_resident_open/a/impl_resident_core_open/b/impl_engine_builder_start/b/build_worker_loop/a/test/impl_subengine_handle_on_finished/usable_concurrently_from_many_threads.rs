@@ -1,5 +1,3 @@
-use crate::a::device_kind::DeviceKind::Gpu;
-use std::thread::spawn;
 use crate::h::feed_step::FeedStep;
 use crate::f::finished_lane::FinishedLane;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_subengine_handle_on_finished::tests::fixture_subengine_test::FixtureSubengineTest;
@@ -7,11 +5,13 @@ use crate::g::iteration_outcome::IterationOutcome;
 use crate::j::subengine_handle::SubengineHandle;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_subengine_handle_on_finished::tests::fixture_subengine::fixtureSubengine;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_subengine_handle_on_finished::tests::lane_with_tag::lane_with_tag;
+use crate::a::device_kind::DeviceKind::Gpu;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::ops::IndexMut;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::thread::spawn;
 use std::time::Instant;
 use std::vec::Vec;
 

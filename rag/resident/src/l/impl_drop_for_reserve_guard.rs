@@ -1,7 +1,7 @@
-use crate::i::phase_vram::PhaseVram::Idle;
 use crate::k::reserve_guard::ReserveGuard;
 use crate::j::vram_manager::VramManager;
 use crate::a::lock::lock;
+use crate::i::phase_vram::PhaseVram::Idle;
 use std::ops::DerefMut;
 use std::ops::Drop;
 

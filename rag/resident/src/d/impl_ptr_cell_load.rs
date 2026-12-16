@@ -1,5 +1,5 @@
-use std::sync::atomic::Ordering::Acquire;
 use crate::b::ptr_cell::PtrCell;
+use std::sync::atomic::Ordering::Acquire;
 
 impl PtrCell {
     /// Acquire load; allowed at any time.

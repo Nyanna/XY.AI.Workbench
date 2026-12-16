@@ -1,4 +1,3 @@
-use crate::a::kernel_error::KernelError::Unavailable;
 use crate::a::arch_level::ArchLevel;
 use crate::a::d_type_d::DTypeD;
 use crate::d::kernel_enum::Kernel;
@@ -8,6 +7,7 @@ use crate::g::kernel_register::KernelRegister;
 use crate::b::kernel_source::KernelSource;
 use crate::a::variant::Variant;
 use crate::a::lock::lock;
+use crate::a::kernel_error::KernelError::Unavailable;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

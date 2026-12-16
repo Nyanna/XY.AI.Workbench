@@ -1,4 +1,3 @@
-use std::thread::spawn;
 use crate::c::notification_topology::NotificationTopology;
 use crate::b::subengine_notifier::SubengineNotifier;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::counter_fn::counter;
@@ -6,6 +5,7 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

@@ -1,9 +1,9 @@
-use crate::d::scope::Scope::Set;
 use crate::a::entry_id::EntryId;
 use crate::c::entry_set::EntrySet;
 use crate::b::hit_result::HitResult;
 use crate::d::scope::Scope;
 use crate::c::similarity_output::SimilarityOutput;
+use crate::d::scope::Scope::Set;
 use std::iter::Iterator;
 
 impl SimilarityOutput {

@@ -1,0 +1,33 @@
+use crate::r::impl_batch_runner_for_encode_runner::a::embed_batch::a::impl_encoder_output_dim::tests::rng_encoder_build::RngEncoderBuild;
+use crate::r::impl_batch_runner_for_encode_runner::a::embed_batch::a::impl_encoder_output_dim::tests::tensor_shapes_encoder_build::tensor_shapesEncoderBuild;
+use std::clone::Clone;
+use std::cmp::PartialEq;
+use std::iter::Extend;
+use std::iter::IntoIterator;
+use std::iter::Iterator;
+use std::option::Option::Some;
+use std::option::Option;
+use std::string::String;
+use std::string::ToString;
+use std::vec::Vec;
+
+pub(crate) fn weightsEncoder(
+    omit: Option<&str>,
+    extra: &[(&str, Vec<usize>)],
+) -> Vec<(String, Vec<usize>, Vec<f32>)> {
+    let mut rng = RngEncoderBuild(42);
+    let mut shapes = tensor_shapesEncoderBuild();
+    shapes.extend(extra.iter().map(|(n, s)| (n.to_string(), s.clone())));
+    shapes
+        .into_iter()
+        .filter(|(name, _)| Some(name.as_str()) != omit)
+        .map(|(name, shape)| {
+            let n: usize = shape.iter().product();
+            let ln_weight = name.contains("LayerNorm") && name.ends_with(".weight");
+            let values = (0..n)
+                .map(|_| if ln_weight { 1.0 + rng.next() * 0.1 } else { rng.next() })
+                .collect();
+            (name, shape, values)
+        })
+        .collect()
+}

@@ -1,8 +1,8 @@
-use crate::a::device_handle::DeviceHandle::Cpu;
-use crate::a::lane_kind::LaneKind::Query;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
 use crate::g::lane_pool::LanePool;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::Query;
 use std::time::Duration;
 use std::time::Instant;
 

@@ -1,9 +1,9 @@
-use crate::a::embedding_mode::EmbeddingMode::Query;
-use crate::g::task_spec::TaskSpec::Embedding;
 use crate::d::embedding_task::EmbeddingTask;
 use crate::a::index_id::IndexId;
 use crate::a::model_id::ModelId;
 use crate::g::task_spec::TaskSpec;
+use crate::a::embedding_mode::EmbeddingMode::Query;
+use crate::g::task_spec::TaskSpec::Embedding;
 use std::option::Option::None;
 use std::string::ToString;
 

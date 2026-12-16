@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::Relaxed;
 use crate::a::centroid_id::CentroidId;
 use crate::f::segment_writer::SegmentWriter;
 use crate::c::slot_error::SlotError;
@@ -10,6 +9,7 @@ use crate::d::write_error::WriteError;
 use std::ops::Index;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::sync::atomic::Ordering::Relaxed;
 
 impl SegmentWriter {
     pub(crate) fn slot_info(&self, slot: SlotKernel) -> Result<SlotInfo, WriteError> {

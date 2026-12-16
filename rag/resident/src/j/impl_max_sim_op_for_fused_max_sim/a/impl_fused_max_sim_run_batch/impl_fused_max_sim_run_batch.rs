@@ -1,7 +1,3 @@
-use crate::a::launch_outcome::LaunchOutcome::Hits;
-use crate::a::launch_outcome::LaunchOutcome::Partial;
-use crate::b::batch_mode::BatchMode::Normal;
-use crate::c::max_sim_error::MaxSimError::Launch;
 use crate::b::batch_error_kernel::BatchErrorKernel;
 use crate::f::batch_executor::BatchExecutor;
 use crate::a::batch_id::BatchId;
@@ -13,6 +9,10 @@ use crate::h::fused_max_sim::FusedMaxSim;
 use crate::c::max_sim_error::MaxSimError;
 use crate::b::region_handle::RegionHandle;
 use crate::c::used_range::UsedRange;
+use crate::b::batch_mode::BatchMode::Normal;
+use crate::a::launch_outcome::LaunchOutcome::Hits;
+use crate::a::launch_outcome::LaunchOutcome::Partial;
+use crate::c::max_sim_error::MaxSimError::Launch;
 use std::ops::Fn;
 use std::result::Result::Err;
 use std::result::Result::Ok;

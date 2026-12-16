@@ -1,9 +1,9 @@
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::i::phase_vram::PhaseVram::Ready;
 use crate::e::bookkeeping::Bookkeeping;
 use crate::h::reserved_vram::ReservedVram;
 use crate::j::vram_manager::VramManager;
 use crate::a::lock::lock;
+use crate::a::arena_kind::ArenaKind::Weights;
+use crate::i::phase_vram::PhaseVram::Ready;
 use std::ops::Deref;
 
 impl VramManager {

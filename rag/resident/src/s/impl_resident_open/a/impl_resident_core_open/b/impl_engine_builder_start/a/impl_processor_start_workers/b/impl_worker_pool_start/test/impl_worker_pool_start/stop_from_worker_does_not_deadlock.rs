@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::a::notifier_worker::NotifierWorker;
 use crate::a::pool_config::PoolConfig;
 use crate::a::pool_error::PoolError;
@@ -14,6 +13,7 @@ use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn stop_from_worker_does_not_deadlock() {

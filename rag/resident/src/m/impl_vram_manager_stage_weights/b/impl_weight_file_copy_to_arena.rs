@@ -1,6 +1,3 @@
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::c::weight_error::WeightError::ArenaKindMismatch;
-use crate::c::weight_error::WeightError::CapacityExceeded;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::b::arena::Arena;
@@ -13,6 +10,9 @@ use crate::m::impl_vram_manager_stage_weights::a::weight_align::WEIGHT_ALIGN;
 use crate::c::weight_error::WeightError;
 use crate::c::weight_file::WeightFile;
 use crate::b::weight_info::WeightInfo;
+use crate::a::arena_kind::ArenaKind::Weights;
+use crate::c::weight_error::WeightError::ArenaKindMismatch;
+use crate::c::weight_error::WeightError::CapacityExceeded;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::convert::TryFrom;

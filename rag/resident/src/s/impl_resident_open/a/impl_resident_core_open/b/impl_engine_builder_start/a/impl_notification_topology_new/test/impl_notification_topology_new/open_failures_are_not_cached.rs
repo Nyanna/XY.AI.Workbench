@@ -1,6 +1,3 @@
-use crate::c::cpu_error::CpuError::IndexOpen;
-use std::fs::remove_file;
-use std::fs::write;
 use crate::j::impl_cpu_manager_attach::a::cpu_index_spec::CpuIndexSpec;
 use crate::i::cpu_manager::CpuManager;
 use crate::j::cpu_subengine::CpuSubengine;
@@ -16,7 +13,10 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::header_cpu::headerCpu;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::spec_cpu::specCpu;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::sub::sub;
+use crate::c::cpu_error::CpuError::IndexOpen;
 use std::clone::Clone;
+use std::fs::remove_file;
+use std::fs::write;
 use std::result::Result::Err;
 
 #[test]

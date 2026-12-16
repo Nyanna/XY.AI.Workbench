@@ -1,6 +1,3 @@
-use crate::d::compare_error::CompareError::Candidate;
-use crate::d::compare_error::CompareError::Reference;
-use crate::d::compare_error::CompareError::UnsupportedDType;
 use crate::d::compare_error::CompareError;
 use crate::d::compare_report::CompareReport;
 use crate::a::d_type_d::DTypeD;
@@ -15,6 +12,9 @@ use crate::c::top_k_error::TopKError;
 use crate::a::workspace::Workspace;
 use crate::f::compare_scorers::a::compare_hits::compare_hits;
 use crate::f::compare_scorers::a::tolerance::tolerance;
+use crate::d::compare_error::CompareError::Candidate;
+use crate::d::compare_error::CompareError::Reference;
+use crate::d::compare_error::CompareError::UnsupportedDType;
 use log::warn;
 use std::iter::Extend;
 use std::iter::Iterator;

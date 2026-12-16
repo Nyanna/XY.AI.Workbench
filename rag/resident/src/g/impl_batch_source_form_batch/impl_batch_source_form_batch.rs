@@ -1,5 +1,3 @@
-use crate::a::batch_limit::BatchLimit::Tasks;
-use crate::a::batch_limit::BatchLimit::Tokens;
 use crate::a::batch::Batch;
 use crate::a::batch_config::BatchConfig;
 use crate::a::batch_error_batching::BatchErrorBatching;
@@ -15,6 +13,8 @@ use crate::e::formed::Formed;
 use crate::f::has_resource_requirements::HasResourceRequirements;
 use crate::a::row_span::RowSpan;
 use crate::b::build_batches::build_batches;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::batch_limit::BatchLimit::Tokens;
 use log::error;
 use std::default::Default;
 use std::iter::Iterator;

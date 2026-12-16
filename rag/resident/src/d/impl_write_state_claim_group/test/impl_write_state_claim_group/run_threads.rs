@@ -1,12 +1,12 @@
-use crate::d::impl_write_state_claim::a::claim_write::ClaimWrite::Ok;
-use std::thread::scope as thread_scope;
 use crate::a::claim_error_write::ClaimErrorWrite;
 use crate::d::impl_write_state_claim_group::a::invalid_offset::INVALID_OFFSET;
 use crate::a::state_snapshot::StateSnapshot;
 use crate::a::write_state::WriteState;
+use crate::d::impl_write_state_claim::a::claim_write::ClaimWrite::Ok;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::ops::AddAssign;
+use std::thread::scope as thread_scope;
 use std::vec::Vec;
 
 pub(crate) fn run_threads(capacity: u64, threads: usize, per_thread: usize, group: bool) {

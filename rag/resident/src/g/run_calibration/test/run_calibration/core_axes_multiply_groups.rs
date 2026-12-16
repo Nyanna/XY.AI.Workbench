@@ -1,4 +1,3 @@
-use crate::a::stage_calibration::StageCalibration::Axis;
 use crate::c::calibration_config::CalibrationConfig;
 use crate::a::calibration_error::CalibrationError;
 use crate::f::calibration_report::CalibrationReport;
@@ -16,6 +15,7 @@ use crate::g::run_calibration::run_calibration::tests::model_calibration::modelC
 use crate::c::operands::operands;
 use crate::g::run_calibration::run_calibration::run_calibration;
 use crate::g::run_calibration::run_calibration::tests::target::target;
+use crate::a::stage_calibration::StageCalibration::Axis;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
 

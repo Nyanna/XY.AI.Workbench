@@ -1,6 +1,3 @@
-use std::sync::atomic::AtomicBool;
-use std::sync::atomic::Ordering::Relaxed;
-use std::thread::spawn;
 use crate::e::calibration_record::CalibrationRecord;
 use crate::e::calibration_store::CalibrationStore;
 use crate::d::impl_model_descriptor_e5_small_default::a::e5_small_model_id::E5_SMALL_MODEL_ID;
@@ -13,6 +10,9 @@ use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::te
 use std::clone::Clone;
 use std::result::Result::Ok;
 use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
+use std::sync::atomic::Ordering::Relaxed;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

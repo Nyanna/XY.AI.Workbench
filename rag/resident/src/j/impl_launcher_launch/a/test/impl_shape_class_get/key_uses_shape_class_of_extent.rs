@@ -1,9 +1,9 @@
-use crate::a::lane_kind::LaneKind::Query;
 use crate::a::d_type_d::DTypeD;
 use crate::c::launch_key::LaunchKey;
 use crate::b::region_handle::RegionHandle;
 use crate::a::shape_class::ShapeClass;
 use crate::a::variant::Variant;
+use crate::a::lane_kind::LaneKind::Query;
 use std::default::Default;
 
 #[test]

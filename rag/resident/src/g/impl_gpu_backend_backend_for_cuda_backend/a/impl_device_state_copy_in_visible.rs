@@ -1,10 +1,9 @@
-use cudarc::driver::result::memcpy_htod_async;
 use crate::a::cu_event_cuda::CuEventCuda;
 use crate::b::device_state::DeviceState;
 use crate::a::stream_owner_cuda::StreamOwnerCuda;
 use crate::a::lock::lock;
 use crate::a::text_cuda::textCuda;
-use cudarc::driver::result;
+use cudarc::driver::result::memcpy_htod_async;
 use std::result::Result;
 use std::string::String;
 

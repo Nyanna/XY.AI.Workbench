@@ -1,10 +1,10 @@
-use std::io::ErrorKind::Interrupted;
-use std::io::Result;
 use crate::a::fnv_offset::FNV_OFFSET;
 use crate::b::content_hash_reader::a::read_block_size::READ_BLOCK_SIZE;
 use crate::a::fnv1a64_extend::fnv1a64_extend;
 use std::cmp::PartialEq;
+use std::io::ErrorKind::Interrupted;
 use std::io::Read;
+use std::io::Result;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 

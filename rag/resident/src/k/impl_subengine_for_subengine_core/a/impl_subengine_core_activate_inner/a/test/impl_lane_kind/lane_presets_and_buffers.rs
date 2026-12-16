@@ -1,12 +1,12 @@
+use crate::e::lane::Lane;
+use crate::b::lane_config::LaneConfig;
+use crate::a::priority::Priority;
 use crate::a::device_handle::DeviceHandle::Cpu;
 use crate::a::lane_kind::LaneKind::CopyD2H;
 use crate::a::lane_kind::LaneKind::CopyH2D;
 use crate::a::lane_kind::LaneKind::Insert;
 use crate::a::lane_kind::LaneKind::Query;
 use crate::a::lane_kind::LaneKind::Update;
-use crate::e::lane::Lane;
-use crate::b::lane_config::LaneConfig;
-use crate::a::priority::Priority;
 use std::iter::Iterator;
 use std::option::Option::None;
 

@@ -1,4 +1,3 @@
-use crate::a::resource_kind::ResourceKind::Scorer;
 use crate::g::operation_node::OperationNode;
 use crate::a::output_handle::OutputHandle;
 use crate::f::task::Task;
@@ -6,6 +5,7 @@ use crate::a::task_id::TaskId;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::test_op_operation::TestOpOperation;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::claimed_task_operation::claimed_taskOperation;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::node_with::node_with;
+use crate::a::resource_kind::ResourceKind::Scorer;
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::string::String;

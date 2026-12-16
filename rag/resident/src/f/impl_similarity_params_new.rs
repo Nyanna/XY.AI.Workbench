@@ -1,9 +1,9 @@
-use crate::a::scoring::Scoring::Cosine;
-use crate::d::scope::Scope::All;
 use crate::a::extensions::Extensions;
 use crate::a::index_id::IndexId;
 use crate::a::precision::Precision;
 use crate::e::similarity_params::SimilarityParams;
+use crate::d::scope::Scope::All;
+use crate::a::scoring::Scoring::Cosine;
 use std::default::Default;
 
 impl SimilarityParams {

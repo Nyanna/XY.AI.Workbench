@@ -1,7 +1,6 @@
-use cudarc::driver::result::stream::synchronize as stream_synchronize;
 use crate::a::stream_owner_cuda::StreamOwnerCuda;
 use crate::a::text_cuda::textCuda;
-use cudarc::driver::result;
+use cudarc::driver::result::stream::synchronize as stream_synchronize;
 use std::result::Result;
 use std::string::String;
 

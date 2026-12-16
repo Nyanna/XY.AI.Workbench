@@ -1,5 +1,3 @@
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::a::resource_state::ResourceState::Ready;
 use crate::c::capability_set::CapabilitySet;
 use crate::f::gpu_error::GpuError;
 use crate::p::gpu_subengine::GpuSubengine;
@@ -13,6 +11,8 @@ use crate::f::subengine::Subengine;
 use crate::i::subengine_core::SubengineCore;
 use crate::j::vram_manager::VramManager;
 use crate::a::lock::lock;
+use crate::q::impl_subengine_for_gpu_subengine::a::model_ready::model_ready;
+use crate::a::resource_kind::ResourceKind::Encoder;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::option::Option::None;
@@ -62,8 +62,4 @@ impl Subengine for GpuSubengine {
     fn start(&self) -> Result<(), String> {
         self.core.start()
     }
-}
-
-fn model_ready(registry: &ResourceRegistry<LoadedEncoder>, key: &str) -> bool {
-    registry.state(key) == Some(Ready)
 }

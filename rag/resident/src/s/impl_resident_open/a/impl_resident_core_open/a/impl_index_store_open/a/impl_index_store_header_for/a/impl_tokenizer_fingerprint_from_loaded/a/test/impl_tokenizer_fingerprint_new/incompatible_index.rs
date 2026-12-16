@@ -1,7 +1,7 @@
-use crate::b::format_error::FormatError::SchemaIncompatible;
-use std::fmt::Debug;
 use crate::b::format_error::FormatError;
 use crate::a::mismatch::Mismatch;
+use crate::b::format_error::FormatError::SchemaIncompatible;
+use std::fmt::Debug;
 use std::result::Result::Err;
 use std::result::Result;
 use std::vec::Vec;

@@ -1,6 +1,3 @@
-use crate::g::impl_resource_loader_for_encoder_loader::a::registry_error::RegistryError::Config;
-use crate::g::impl_resource_loader_for_encoder_loader::a::registry_error::RegistryError::Load;
-use crate::g::impl_resource_loader_for_encoder_loader::a::registry_error::RegistryError::UnsupportedArchitecture;
 use crate::c::encoder::Encoder;
 use crate::d::encoder_factory::EncoderFactory;
 use crate::d::loaded_encoder::LoadedEncoder;
@@ -9,6 +6,9 @@ use crate::c::model_descriptor::ModelDescriptor;
 use crate::e::model_registry::ModelRegistry;
 use crate::g::impl_resource_loader_for_encoder_loader::a::registry_error::RegistryError;
 use crate::a::device_kind::DeviceKind as DeviceClass;
+use crate::g::impl_resource_loader_for_encoder_loader::a::registry_error::RegistryError::Config;
+use crate::g::impl_resource_loader_for_encoder_loader::a::registry_error::RegistryError::Load;
+use crate::g::impl_resource_loader_for_encoder_loader::a::registry_error::RegistryError::UnsupportedArchitecture;
 use std::clone::Clone;
 use std::result::Result::Ok;
 use std::result::Result;

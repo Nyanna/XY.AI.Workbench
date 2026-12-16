@@ -1,6 +1,6 @@
-use crate::b::backend_error_memory::BackendErrorMemory::Access;
 use crate::a::access_error::AccessError;
 use crate::b::backend_error_memory::BackendErrorMemory;
+use crate::b::backend_error_memory::BackendErrorMemory::Access;
 use std::convert::From;
 
 impl From<AccessError> for BackendErrorMemory {

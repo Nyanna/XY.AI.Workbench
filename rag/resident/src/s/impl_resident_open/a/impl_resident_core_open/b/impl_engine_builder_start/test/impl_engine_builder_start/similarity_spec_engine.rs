@@ -1,12 +1,12 @@
-use crate::a::scoring::Scoring::Cosine;
-use crate::b::scorer_choice::ScorerChoice::Vector;
-use crate::d::scope::Scope::Subtree;
-use crate::g::task_spec::TaskSpec::Similarity;
 use crate::a::index_id::IndexId;
 use crate::a::model_id::ModelId;
 use crate::e::similarity_params::SimilarityParams;
 use crate::f::similarity_spec::SimilaritySpec;
 use crate::g::task_spec::TaskSpec;
+use crate::d::scope::Scope::Subtree;
+use crate::b::scorer_choice::ScorerChoice::Vector;
+use crate::a::scoring::Scoring::Cosine;
+use crate::g::task_spec::TaskSpec::Similarity;
 
 pub(crate) fn similarity_specEngine() -> TaskSpec {
     Similarity(SimilaritySpec {

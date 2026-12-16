@@ -1,10 +1,10 @@
-use crate::b::map_error::MapError::DuplicateId;
-use crate::b::map_error::MapError::EmptySegment;
-use crate::b::map_error::MapError::Overlap;
 use crate::g::address_map::AddressMap;
 use crate::f::entry_address::EntryAddress;
 use crate::b::map_error::MapError;
 use crate::a::segment_id::SegmentId;
+use crate::b::map_error::MapError::DuplicateId;
+use crate::b::map_error::MapError::EmptySegment;
+use crate::b::map_error::MapError::Overlap;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::ops::Index;

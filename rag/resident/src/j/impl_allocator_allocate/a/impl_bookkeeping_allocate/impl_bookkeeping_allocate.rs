@@ -1,6 +1,3 @@
-use crate::b::alloc_error::AllocError::ArenaNotCreated;
-use crate::b::alloc_error::AllocError::OutOfSpace;
-use crate::b::alloc_error::AllocError::ZeroLength;
 use crate::b::alloc_error::AllocError;
 use crate::b::arena::Arena;
 use crate::a::arena_kind::ArenaKind;
@@ -10,6 +7,9 @@ use crate::e::bookkeeping::Bookkeeping;
 use crate::a::generation::Generation;
 use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
+use crate::b::alloc_error::AllocError::ArenaNotCreated;
+use crate::b::alloc_error::AllocError::OutOfSpace;
+use crate::b::alloc_error::AllocError::ZeroLength;
 use log::debug;
 use std::mem::drop;
 use std::option::Option::None;

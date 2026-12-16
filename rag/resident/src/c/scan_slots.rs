@@ -1,10 +1,10 @@
-use crate::a::shape_source::ShapeSource::Query;
-use crate::a::shape_source::ShapeSource::Slot;
+use crate::b::cpu_compute_error::CpuComputeError;
+use crate::b::max_sim_checked::max_sim_checked;
 use crate::b::cpu_compute_error::CpuComputeError::InvalidDim;
 use crate::b::cpu_compute_error::CpuComputeError::RangeOutOfBounds;
 use crate::b::cpu_compute_error::CpuComputeError::Shape;
-use crate::b::cpu_compute_error::CpuComputeError;
-use crate::b::max_sim_checked::max_sim_checked;
+use crate::a::shape_source::ShapeSource::Query;
+use crate::a::shape_source::ShapeSource::Slot;
 use std::clone::Clone;
 use std::iter::ExactSizeIterator;
 use std::iter::Iterator;

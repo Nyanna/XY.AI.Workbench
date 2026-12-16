@@ -1,7 +1,7 @@
-use crate::a::device_kind::DeviceKind::Cpu;
-use crate::b::resident_task_error::ResidentTaskError::Op;
 use crate::a::operation_kind::OperationKind;
 use crate::b::resident_task_error::ResidentTaskError;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::b::resident_task_error::ResidentTaskError::Op;
 use std::convert::Into;
 use std::string::String;
 

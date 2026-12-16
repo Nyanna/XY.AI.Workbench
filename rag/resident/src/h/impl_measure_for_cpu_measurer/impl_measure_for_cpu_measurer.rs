@@ -1,7 +1,3 @@
-use crate::a::time_probe::TimeProbe::Interrupted;
-use crate::a::time_probe::TimeProbe::Time;
-use crate::e::measure_error::MeasureError::Compute;
-use crate::e::measure_error::MeasureError::Config;
 use crate::c::combination::Combination;
 use crate::b::cpu_config::CpuConfig;
 use crate::e::cpu_measurer::CpuMeasurer;
@@ -27,6 +23,10 @@ use crate::c::operands::operands;
 use crate::e::preflight::preflight;
 use crate::b::sample_ns::sample_ns;
 use crate::c::scoring_fn::scoring;
+use crate::e::measure_error::MeasureError::Compute;
+use crate::e::measure_error::MeasureError::Config;
+use crate::a::time_probe::TimeProbe::Interrupted;
+use crate::a::time_probe::TimeProbe::Time;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::convert::From;

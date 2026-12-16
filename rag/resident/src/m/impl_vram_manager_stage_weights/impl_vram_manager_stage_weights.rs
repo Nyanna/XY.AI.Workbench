@@ -1,7 +1,3 @@
-use crate::b::allocator_error::AllocatorError::AllocationFailed;
-use crate::c::weight_error::WeightError::CapacityExceeded;
-use crate::f::gpu_error::GpuError::Backend;
-use crate::f::gpu_error::GpuError::Memory;
 use crate::c::access_region::AccessRegion;
 use crate::f::allocator::Allocator;
 use crate::g::allocator_set::AllocatorSet;
@@ -18,6 +14,10 @@ use crate::c::weight_file::WeightFile;
 use crate::b::weight_info::WeightInfo;
 use crate::i::weight_set::WeightSet;
 use crate::m::impl_vram_manager_stage_weights::b::align_up_vram::align_upVram;
+use crate::b::allocator_error::AllocatorError::AllocationFailed;
+use crate::f::gpu_error::GpuError::Backend;
+use crate::f::gpu_error::GpuError::Memory;
+use crate::c::weight_error::WeightError::CapacityExceeded;
 use log::warn;
 use std::clone::Clone;
 use std::ops::Fn;

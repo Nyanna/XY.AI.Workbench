@@ -1,7 +1,3 @@
-use crate::i::impl_calibration_store_resolve::a::missing_policy::MissingPolicy::ExplicitCalibrate;
-use crate::i::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration::Stale;
-use std::fs::create_dir_all;
-use std::fs::write;
 use crate::e::calibration_record::CalibrationRecord;
 use crate::e::calibration_request::CalibrationRequest;
 use crate::e::calibration_store::CalibrationStore;
@@ -13,7 +9,11 @@ use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::te
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::finish::finish;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::request_calibration::requestCalibration;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::store_calibration::storeCalibration;
+use crate::i::impl_calibration_store_resolve::a::missing_policy::MissingPolicy::ExplicitCalibrate;
+use crate::i::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration::Stale;
 use std::default::Default;
+use std::fs::create_dir_all;
+use std::fs::write;
 
 #[test]
 fn defaulted_fingerprint_fields_count_as_stale() {

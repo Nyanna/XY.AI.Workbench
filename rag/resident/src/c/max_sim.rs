@@ -1,9 +1,9 @@
-use crate::a::shape_source::ShapeSource::Doc;
-use crate::a::shape_source::ShapeSource::Query;
-use crate::b::cpu_compute_error::CpuComputeError::InvalidDim;
-use crate::b::cpu_compute_error::CpuComputeError::Shape;
 use crate::b::cpu_compute_error::CpuComputeError;
 use crate::b::max_sim_checked::max_sim_checked;
+use crate::b::cpu_compute_error::CpuComputeError::InvalidDim;
+use crate::b::cpu_compute_error::CpuComputeError::Shape;
+use crate::a::shape_source::ShapeSource::Doc;
+use crate::a::shape_source::ShapeSource::Query;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

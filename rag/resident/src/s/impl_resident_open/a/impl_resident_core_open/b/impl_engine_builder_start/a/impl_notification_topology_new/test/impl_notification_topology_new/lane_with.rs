@@ -1,8 +1,8 @@
-use crate::a::device_handle::DeviceHandle::Cpu;
-use crate::a::lane_kind::LaneKind::Query;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
 use crate::b::stream_backend::StreamBackend;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::Query;
 use std::boxed::Box;
 use std::option::Option::Some;
 

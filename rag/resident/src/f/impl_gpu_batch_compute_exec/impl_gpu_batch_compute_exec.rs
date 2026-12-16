@@ -1,4 +1,3 @@
-use std::mem::size_of;
 use crate::a::adapter_error::AdapterError;
 use crate::a::batch_kernel::BatchKernel;
 use crate::a::compute_error::ComputeError;
@@ -10,6 +9,7 @@ use crate::d::library_kernel_source::LibraryKernelSource;
 use crate::b::backend_batch::backendBatch;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
+use std::mem::size_of;
 use std::ops::Fn;
 use std::result::Result::Err;
 use std::result::Result;

@@ -1,9 +1,9 @@
-use crate::b::tensor_ref_error::TensorRefError::ExceedsRegion;
 use crate::c::access_region::AccessRegion;
 use crate::a::layout_error::LayoutError;
 use crate::b::layout_layout::LayoutLayout;
 use crate::d::tensor_ref::TensorRef;
 use crate::b::tensor_ref_error::TensorRefError;
+use crate::b::tensor_ref_error::TensorRefError::ExceedsRegion;
 use std::clone::Clone;
 use std::result::Result::Err;
 use std::result::Result;

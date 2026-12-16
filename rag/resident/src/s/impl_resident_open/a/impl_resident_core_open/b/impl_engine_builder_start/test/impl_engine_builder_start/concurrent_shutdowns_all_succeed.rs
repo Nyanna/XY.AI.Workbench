@@ -1,4 +1,3 @@
-use std::thread::scope;
 use crate::o::engine::Engine;
 use crate::b::engine_error::EngineError;
 use crate::l::engine_step::EngineStep;
@@ -11,6 +10,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::trio_engine::trioEngine;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
+use std::thread::scope;
 use std::vec::Vec;
 
 #[test]

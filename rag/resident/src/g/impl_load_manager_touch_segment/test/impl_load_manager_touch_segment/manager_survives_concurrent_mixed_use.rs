@@ -1,11 +1,11 @@
-use crate::g::impl_load_manager_plan::a::access::Access::Regular;
-use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode::Ok;
-use std::thread::scope as thread_scope;
 use crate::c::entry_set::EntrySet;
 use crate::e::load_manager::LoadManager;
 use crate::d::load_plan::LoadPlan;
 use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mock_index_load::MockIndexLoad;
 use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::manager_with::manager_with;
+use crate::g::impl_load_manager_plan::a::access::Access::Regular;
+use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode::Ok;
+use std::thread::scope as thread_scope;
 
 #[test]
 fn manager_survives_concurrent_mixed_use() {

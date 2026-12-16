@@ -1,10 +1,10 @@
+use crate::a::scope_kind::ScopeKind;
 use crate::a::scope_kind::ScopeKind::All;
 use crate::a::scope_kind::ScopeKind::Centroid;
 use crate::a::scope_kind::ScopeKind::Prefix;
 use crate::a::scope_kind::ScopeKind::Range;
 use crate::a::scope_kind::ScopeKind::Set;
 use crate::a::scope_kind::ScopeKind::Subtree;
-use crate::a::scope_kind::ScopeKind;
 
 impl ScopeKind {
     pub(crate) const fn name(self) -> &'static str {

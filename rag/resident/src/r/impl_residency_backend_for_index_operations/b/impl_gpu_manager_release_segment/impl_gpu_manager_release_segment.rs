@@ -1,5 +1,3 @@
-use crate::e::gpu_manager_error::GpuManagerError::Mapping;
-use crate::e::gpu_manager_error::GpuManagerError::UnknownSegment;
 use crate::a::addr::Addr;
 use crate::g::address_map::AddressMap;
 use crate::f::entry_address::EntryAddress;
@@ -25,6 +23,8 @@ use crate::j::state_state::StateState;
 use crate::a::structure_guard::StructureGuard;
 use crate::a::structure_lock::StructureLock;
 use crate::a::lock::lock;
+use crate::e::gpu_manager_error::GpuManagerError::Mapping;
+use crate::e::gpu_manager_error::GpuManagerError::UnknownSegment;
 use log::info;
 use std::clone::Clone;
 use std::cmp::PartialEq;

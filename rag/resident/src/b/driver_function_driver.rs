@@ -1,5 +1,5 @@
-use cudarc::driver::sys::CUfunction;
 use crate::a::module_owner_driver::ModuleOwnerDriver;
+use cudarc::driver::sys::CUfunction;
 use std::string::String;
 use std::sync::Arc;
 

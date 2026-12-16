@@ -1,6 +1,3 @@
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
-use std::sync::atomic::Ordering::SeqCst;
 use crate::c::capability_set::CapabilitySet;
 use crate::g::deferred_subengine::DeferredSubengine;
 use crate::a::model_id::ModelId;
@@ -8,12 +5,15 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::a::resource_kind::ResourceKind;
 use crate::f::subengine::Subengine;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::new_log_engine::new_logEngine;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 use std::clone::Clone;
 use std::option::Option::None;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::ToString;
 use std::sync::Arc;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn deferred_subengine_forwards_after_binding_only() {

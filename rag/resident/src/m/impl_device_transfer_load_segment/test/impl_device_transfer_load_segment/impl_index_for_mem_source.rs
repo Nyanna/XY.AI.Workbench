@@ -1,6 +1,3 @@
-use crate::a::access_method::AccessMethod::Range;
-use crate::b::index_error::IndexError::Backend;
-use crate::b::index_error::IndexError::Unsupported;
 use crate::a::access_method::AccessMethod;
 use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
@@ -15,6 +12,9 @@ use crate::c::stamp_observer::StampObserver;
 use crate::b::stamp_signal::StampSignal;
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::id_device::idDevice;
 use crate::b::byte_range::ByteRange as IndexByteRange;
+use crate::a::access_method::AccessMethod::Range;
+use crate::b::index_error::IndexError::Backend;
+use crate::b::index_error::IndexError::Unsupported;
 use std::clone::Clone;
 use std::convert::From;
 use std::convert::Into;

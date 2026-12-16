@@ -1,8 +1,8 @@
-use candle_core::DType;
-use crate::a::adapter_error::AdapterError::UnsupportedLibDType;
 use crate::a::adapter_error::AdapterError;
 use crate::a::lib_tensor::LibTensor;
 use crate::b::lib_err::lib_err;
+use crate::a::adapter_error::AdapterError::UnsupportedLibDType;
+use candle_core::DType;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

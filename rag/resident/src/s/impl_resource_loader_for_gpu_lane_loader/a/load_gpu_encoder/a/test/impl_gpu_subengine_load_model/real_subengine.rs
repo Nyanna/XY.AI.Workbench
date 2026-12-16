@@ -1,0 +1,11 @@
+use crate::e::cuda_backend::CudaBackend;
+use crate::q::gpu_device_manager::GpuDeviceManager;
+use crate::p::gpu_subengine::GpuSubengine;
+use crate::s::impl_resource_loader_for_gpu_lane_loader::a::load_gpu_encoder::a::impl_gpu_subengine_load_model::tests::real_manager::real_manager;
+use std::sync::Arc;
+
+pub(crate) fn real_subengine() -> (Arc<CudaBackend>, Arc<GpuSubengine>) {
+    let (backend, manager) = real_manager();
+    let sub = manager.subengine(0).expect("device 0 is usable");
+    (backend, sub)
+}

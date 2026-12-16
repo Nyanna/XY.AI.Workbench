@@ -1,6 +1,6 @@
-use crate::b::lifecycle_error::LifecycleError::InvalidConfig;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::b::lifecycle_error::LifecycleError;
+use crate::b::lifecycle_error::LifecycleError::InvalidConfig;
 use std::cmp::PartialOrd;
 use std::result::Result::Err;
 use std::result::Result::Ok;

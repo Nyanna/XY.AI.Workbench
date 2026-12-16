@@ -1,4 +1,3 @@
-use crate::a::tier_eviction::TierEviction::Vram;
 use crate::g::address_map::AddressMap;
 use crate::f::allocator::Allocator;
 use crate::a::entry_id::EntryId;
@@ -19,6 +18,7 @@ use crate::j::impl_segment_arena_stats::a::segment_stats::SegmentStats;
 use crate::c::segment_table::SegmentTable;
 use crate::b::slot_ref::SlotRef;
 use crate::g::table_swap::TableSwap;
+use crate::a::tier_eviction::TierEviction::Vram;
 use std::ops::Add;
 use std::time::Duration;
 use std::time::Instant;

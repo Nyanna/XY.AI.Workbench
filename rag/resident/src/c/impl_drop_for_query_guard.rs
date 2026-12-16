@@ -1,7 +1,7 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::a::preemption_gate::PreemptionGate;
 use crate::b::query_guard::QueryGuard;
 use std::ops::Drop;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl Drop for QueryGuard<'_> {
     fn drop(&mut self) {

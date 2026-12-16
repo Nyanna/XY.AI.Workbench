@@ -1,7 +1,7 @@
-use crate::b::hit_resolve_error::HitResolveError::MissingMapping;
 use crate::a::generation::Generation;
 use crate::b::hit_resolve_error::HitResolveError;
 use crate::a::slot_kernel::SlotKernel;
+use crate::b::hit_resolve_error::HitResolveError::MissingMapping;
 use std::string::ToString;
 
 #[test]

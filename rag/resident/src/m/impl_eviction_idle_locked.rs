@@ -1,4 +1,3 @@
-use crate::a::evict_reason::EvictReason::Idle;
 use crate::a::evict_key::EvictKey;
 use crate::i::eviction::Eviction;
 use crate::f::eviction_outcome::EvictionOutcome;
@@ -7,6 +6,7 @@ use crate::e::state_eviction::StateEviction;
 use crate::a::tier_eviction::TierEviction;
 use crate::d::tracked::Tracked;
 use crate::a::lock::lock;
+use crate::a::evict_reason::EvictReason::Idle;
 use std::cmp::PartialOrd;
 use std::iter::Iterator;
 use std::time::Instant;

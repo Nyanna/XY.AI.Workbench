@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::a::index_id::IndexId;
 use crate::f::index_manager::IndexManager;
 use crate::a::index_op_error::IndexOpError;
@@ -10,6 +9,7 @@ use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_r
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn load_without_an_index_does_not_call_the_operation() {

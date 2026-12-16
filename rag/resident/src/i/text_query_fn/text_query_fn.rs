@@ -1,10 +1,3 @@
-use crate::a::embedding_mode::EmbeddingMode::Query;
-use crate::a::stage_addons::StageAddons::Embedding;
-use crate::a::stage_addons::StageAddons::Rerank;
-use crate::a::stage_addons::StageAddons::Similarity;
-use crate::b::addon_error::AddonError::NoQueryVectors;
-use crate::b::addon_error::AddonError::UnexpectedOutput;
-use std::fmt::Debug;
 use crate::b::addon_error::AddonError;
 use crate::i::text_query_fn::a::addon_output::AddonOutput;
 use crate::d::embedding_task::EmbeddingTask;
@@ -16,16 +9,23 @@ use crate::a::scoring::Scoring;
 use crate::i::text_query_fn::a::similarity_job::SimilarityJob;
 use crate::e::similarity_params::SimilarityParams;
 use crate::f::similarity_report::SimilarityReport;
-use crate::a::stage_addons::StageAddons;
 use crate::f::task::Task;
 use crate::a::task_params::TaskParams;
 use crate::i::text_query_fn::a::text_query::text_query::TextQuery;
 use crate::i::text_query_fn::a::text_query_outcome::TextQueryOutcome;
 use crate::i::text_query_fn::b::rerank_job::rerank_job;
 use crate::i::text_query_fn::a::settle_addons::settleAddons;
+use crate::i::text_query_fn::b::settle_report::settle_report;
+use crate::b::addon_error::AddonError::NoQueryVectors;
+use crate::b::addon_error::AddonError::UnexpectedOutput;
+use crate::a::embedding_mode::EmbeddingMode::Query;
+use crate::a::stage_addons::StageAddons::Embedding;
+use crate::a::stage_addons::StageAddons::Rerank;
+use crate::a::stage_addons::StageAddons::Similarity;
 use std::clone::Clone;
 use std::convert::AsRef;
 use std::convert::From;
+use std::fmt::Debug;
 use std::ops::Fn;
 use std::option::Option::None;
 use std::option::Option::Some;
@@ -95,21 +95,4 @@ where
         rerank: rerank_task,
         report,
     })
-}
-
-pub(crate) async fn settle_report<D, T, E>(
-    task: &Task<D, T, E>,
-    stage: StageAddons,
-) -> Result<SimilarityReport, AddonError>
-where
-    T: AddonOutput,
-    E: Debug,
-{
-    let output = settleAddons(task, stage).await?;
-    output
-        .similarity_report()
-        .cloned()
-        .ok_or(UnexpectedOutput {
-            stage,
-        })
 }

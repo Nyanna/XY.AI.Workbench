@@ -1,7 +1,3 @@
-use crate::a::lane_kind::LaneKind::Query;
-use crate::a::resource_kind::ResourceKind::CrossEncoder;
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::a::resource_kind::ResourceKind::Scorer;
 use crate::c::capability_set::CapabilitySet;
 use crate::b::compute_path::ComputePath;
 use crate::a::cpu_path_policy::CpuPathPolicy;
@@ -11,6 +7,10 @@ use crate::a::kernel_score_dot::KERNEL_SCORE_DOT;
 use crate::f::path_policy::PathPolicy;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::a::variant::Variant;
+use crate::a::lane_kind::LaneKind::Query;
+use crate::a::resource_kind::ResourceKind::CrossEncoder;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Scorer;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;

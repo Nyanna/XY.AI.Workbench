@@ -1,6 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
-use std::thread::scope as thread_scope;
-use std::thread::sleep;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::fixture_fixture::FixtureFixture;
 use crate::m::gpu_manager::GpuManager;
 use crate::e::gpu_manager_error::GpuManagerError;
@@ -9,6 +6,9 @@ use crate::r::impl_residency_backend_for_index_operations::a::released_segment::
 use crate::a::segment_id::SegmentId;
 use std::mem::drop;
 use std::sync::atomic::AtomicBool;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::scope as thread_scope;
+use std::thread::sleep;
 use std::time::Duration;
 
 #[test]

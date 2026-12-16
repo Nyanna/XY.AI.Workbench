@@ -1,9 +1,9 @@
-use std::cmp::Ordering::Equal;
-use std::cmp::Ordering::Greater;
-use std::cmp::Ordering::Less;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
 use std::cmp::Ord;
+use std::cmp::Ordering::Equal;
+use std::cmp::Ordering::Greater;
+use std::cmp::Ordering::Less;
 use std::cmp::Ordering;
 use std::cmp::PartialOrd;
 

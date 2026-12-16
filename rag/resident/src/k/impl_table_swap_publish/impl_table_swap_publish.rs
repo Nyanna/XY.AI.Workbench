@@ -1,6 +1,3 @@
-use crate::c::table_swap_error::TableSwapError::Allocation;
-use crate::c::table_swap_error::TableSwapError::StaleMapping;
-use crate::c::table_swap_error::TableSwapError::Write;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::a::epoch::Epoch;
@@ -13,6 +10,9 @@ use crate::c::table_sink::TableSink;
 use crate::g::table_swap::TableSwap;
 use crate::c::table_swap_error::TableSwapError;
 use crate::a::lock::lock;
+use crate::c::table_swap_error::TableSwapError::Allocation;
+use crate::c::table_swap_error::TableSwapError::StaleMapping;
+use crate::c::table_swap_error::TableSwapError::Write;
 use log::info;
 use log::warn;
 use std::option::Option::Some;

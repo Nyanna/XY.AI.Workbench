@@ -1,7 +1,7 @@
-use crate::b::target_env_error::TargetEnvError::UnsupportedCapability;
 use crate::a::compute_capability::ComputeCapability;
 use crate::b::min_acquire_cc::MIN_ACQUIRE_CC;
 use crate::b::target_env_error::TargetEnvError;
+use crate::b::target_env_error::TargetEnvError::UnsupportedCapability;
 use std::cmp::PartialOrd;
 use std::result::Result::Err;
 use std::result::Result::Ok;

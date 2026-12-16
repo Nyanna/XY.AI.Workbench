@@ -1,6 +1,6 @@
 use crate::b::compute_path::ComputePath;
 use crate::j::cpu_subengine::CpuSubengine;
-use crate::q::cpu_handle_factory_with_scoring::a::cpu_subengine_config::CpuSubengineConfig;
+use crate::q::cpu_handle_factory_with_scoring::a::build_cpu_handle::a::cpu_subengine_config::CpuSubengineConfig;
 use crate::d::kernel_enum::Kernel;
 use crate::a::model_id::ModelId;
 use crate::e::model_registry::ModelRegistry;

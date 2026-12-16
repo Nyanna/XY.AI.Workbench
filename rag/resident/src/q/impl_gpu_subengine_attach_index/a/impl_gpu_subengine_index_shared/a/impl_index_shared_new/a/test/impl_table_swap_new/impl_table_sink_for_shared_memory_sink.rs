@@ -1,5 +1,3 @@
-use std::sync::atomic::Ordering::Relaxed;
-use std::sync::atomic::Ordering::Release;
 use crate::b::region_handle::RegionHandle;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::shared_memory_sink::SharedMemorySink;
 use crate::c::table_sink::TableSink;
@@ -9,6 +7,8 @@ use std::ops::IndexMut;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
+use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::Ordering::Release;
 use std::sync::atomic::fence;
 
 impl TableSink for SharedMemorySink {

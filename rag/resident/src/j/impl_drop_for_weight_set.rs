@@ -1,10 +1,10 @@
-use crate::a::arena_kind::ArenaKind::Weights;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::g::allocator_set::AllocatorSet;
 use crate::b::region_handle::RegionHandle;
 use crate::h::reserved_vram::ReservedVram;
 use crate::i::weight_set::WeightSet;
+use crate::a::arena_kind::ArenaKind::Weights;
 use log::warn;
 use std::ops::Drop;
 use std::option::Option::Some;

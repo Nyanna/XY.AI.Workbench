@@ -1,5 +1,3 @@
-use crate::e::gpu_manager_error::GpuManagerError::IndexWrite;
-use crate::e::gpu_manager_error::GpuManagerError::InvalidVector;
 use crate::a::entry_id::EntryId;
 use crate::b::entry_identity::EntryIdentity;
 use crate::b::entry_ref::EntryRef;
@@ -19,6 +17,8 @@ use crate::a::stamp::Stamp;
 use crate::d::update_queue::UpdateQueue;
 use crate::c::entry_ref_fn::entry_ref;
 use crate::a::lock::lock;
+use crate::e::gpu_manager_error::GpuManagerError::IndexWrite;
+use crate::e::gpu_manager_error::GpuManagerError::InvalidVector;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::default::Default;

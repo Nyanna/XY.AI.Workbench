@@ -1,5 +1,3 @@
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::a::memory_class::MemoryClass::Vram;
 use crate::g::impl_resource_registry_is_loaded::tests::counting_loader::CountingLoader;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::b::lifecycle_error::LifecycleError;
@@ -9,6 +7,8 @@ use crate::a::resource_state::ResourceState;
 use crate::g::impl_resource_registry_is_loaded::tests::vram_ttl::VRAM_TTL;
 use crate::g::impl_resource_registry_is_loaded::tests::config_resource::configResource;
 use crate::g::impl_resource_registry_is_loaded::tests::load::load;
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::a::memory_class::MemoryClass::Vram;
 use std::convert::Into;
 use std::ops::Add;
 use std::ops::Sub;

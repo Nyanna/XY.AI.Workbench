@@ -1,6 +1,3 @@
-use crate::a::update_kind::UpdateKind::Bind;
-use crate::c::warning::Warning::BindRejected;
-use crate::c::warning::Warning::UnmappedTarget;
 use crate::g::address_map::AddressMap;
 use crate::f::entry_address::EntryAddress;
 use crate::a::entry_id::EntryId;
@@ -16,6 +13,9 @@ use crate::a::stamp::Stamp;
 use crate::c::update::Update;
 use crate::d::update_queue::UpdateQueue;
 use crate::c::warning::Warning;
+use crate::a::update_kind::UpdateKind::Bind;
+use crate::c::warning::Warning::BindRejected;
+use crate::c::warning::Warning::UnmappedTarget;
 use std::cmp::PartialEq;
 use std::option::Option::Some;
 use std::vec::Vec;

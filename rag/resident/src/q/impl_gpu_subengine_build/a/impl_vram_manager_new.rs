@@ -1,8 +1,8 @@
-use crate::i::phase_vram::PhaseVram::Idle;
 use crate::b::arena_capacities::ArenaCapacities;
 use crate::f::gpu_backend_backend::GpuBackendBackend;
 use crate::e::gpu_config::GpuConfig;
 use crate::j::vram_manager::VramManager;
+use crate::i::phase_vram::PhaseVram::Idle;
 use std::cmp::Ord;
 use std::sync::Arc;
 use std::sync::Condvar;

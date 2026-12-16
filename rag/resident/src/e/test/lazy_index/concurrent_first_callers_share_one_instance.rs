@@ -1,4 +1,3 @@
-use std::thread::spawn;
 use crate::e::lazy_index::LazyIndex;
 use crate::e::lazy_index::tests::test_lazy::TestLazy;
 use std::clone::Clone;
@@ -8,6 +7,7 @@ use std::ops::Index;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::Barrier;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

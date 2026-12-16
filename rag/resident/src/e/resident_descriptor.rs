@@ -1,9 +1,9 @@
-use crate::a::resident_error::ResidentError::Model;
 use crate::a::d_type_d::DTypeD;
 use crate::a::model_config_error::ModelConfigError;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::resident_error::ResidentError;
 use crate::a::tokenizer_file_name::TOKENIZER_FILE_NAME;
+use crate::a::resident_error::ResidentError::Model;
 use std::path::Path;
 use std::result::Result::Err;
 use std::result::Result::Ok;

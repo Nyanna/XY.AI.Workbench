@@ -1,5 +1,3 @@
-use crate::a::step_worker::StepWorker::Idle;
-use crate::a::step_worker::StepWorker::Worked;
 use crate::j::engine_work::EngineWork;
 use crate::a::resource_kind::ResourceKind;
 use crate::k::impl_work_source_for_engine_work::a::stage_worker::StageWorker;
@@ -8,6 +6,8 @@ use crate::b::work_source::WorkSource;
 use crate::i::worker_loop::WorkerLoop;
 use crate::a::worker_report::WorkerReport;
 use crate::a::lock::lock;
+use crate::a::step_worker::StepWorker::Idle;
+use crate::a::step_worker::StepWorker::Worked;
 use std::clone::Clone;
 use std::ops::DerefMut;
 use std::option::Option::None;

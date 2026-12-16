@@ -1,7 +1,3 @@
-use crate::a::launch::Launch::Finished;
-use std::sync::atomic::Ordering::SeqCst;
-use std::sync::mpsc::channel;
-use std::thread::spawn;
 use crate::c::claim_queue::ClaimQueue;
 use crate::h::cpu_lane_resource::CpuLaneResource;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::fx_cpu::FxCpu;
@@ -18,6 +14,7 @@ use crate::c::ticket::Ticket;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::build_cpu::build_cpu;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::entry_lane::entryLane;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::wait_until_lane::wait_untilLane;
+use crate::a::launch::Launch::Finished;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::convert::Into;
@@ -26,6 +23,9 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
+use std::sync::mpsc::channel;
+use std::thread::spawn;
 use std::time::Duration;
 use std::vec::Vec;
 

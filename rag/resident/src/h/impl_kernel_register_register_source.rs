@@ -1,8 +1,8 @@
-use crate::a::kernel_error::KernelError::Unavailable;
 use crate::a::kernel_error::KernelError;
 use crate::g::kernel_register::KernelRegister;
 use crate::b::kernel_source::KernelSource;
 use crate::a::lock::lock;
+use crate::a::kernel_error::KernelError::Unavailable;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

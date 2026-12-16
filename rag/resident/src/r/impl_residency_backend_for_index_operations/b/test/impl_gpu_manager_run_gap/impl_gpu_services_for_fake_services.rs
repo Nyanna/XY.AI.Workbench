@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::a::addr::Addr;
 use crate::f::allocator::Allocator;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::device_origin::DEVICE_ORIGIN;
@@ -28,6 +27,7 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::Mutex;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl GpuServices for FakeServices {
     fn arena(&self) -> &SegmentArena<Arc<Allocator>> {

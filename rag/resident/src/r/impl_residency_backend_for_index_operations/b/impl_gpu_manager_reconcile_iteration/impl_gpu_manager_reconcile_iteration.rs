@@ -1,6 +1,3 @@
-use crate::c::placement::Placement::AlreadyPresent;
-use crate::c::placement::Placement::Placed as PlacementPlaced;
-use crate::e::gpu_manager_error::GpuManagerError::Arena;
 use crate::a::entry_id::EntryId;
 use crate::m::gpu_manager::GpuManager;
 use crate::e::gpu_manager_error::GpuManagerError;
@@ -22,6 +19,9 @@ use crate::a::stamp::Stamp;
 use crate::d::update_queue::UpdateQueue;
 use crate::e::load_entry::load_entry::load_entry;
 use crate::a::lock::lock;
+use crate::e::gpu_manager_error::GpuManagerError::Arena;
+use crate::c::placement::Placement::AlreadyPresent;
+use crate::c::placement::Placement::Placed as PlacementPlaced;
 use log::warn;
 use std::cmp::PartialEq;
 use std::iter::Iterator;

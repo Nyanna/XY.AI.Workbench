@@ -1,5 +1,5 @@
-use std::fs::remove_dir_all;
 use crate::s::impl_resident_open::impl_resident_open::tests::temp_ingest::TempIngest;
+use std::fs::remove_dir_all;
 use std::ops::Drop;
 
 impl Drop for TempIngest {

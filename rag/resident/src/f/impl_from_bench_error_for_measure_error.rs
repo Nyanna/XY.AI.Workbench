@@ -1,6 +1,6 @@
-use crate::e::measure_error::MeasureError::Bench;
 use crate::d::bench_error::BenchError;
 use crate::e::measure_error::MeasureError;
+use crate::e::measure_error::MeasureError::Bench;
 use std::convert::From;
 
 impl From<BenchError> for MeasureError {

@@ -1,8 +1,8 @@
+use crate::a::addr_layout_error::AddrLayoutError;
+use crate::c::variable_layout::VariableLayout;
 use crate::a::addr_layout_error::AddrLayoutError::Overflow;
 use crate::a::addr_layout_error::AddrLayoutError::TooManyEntries;
 use crate::b::variable_repr::VariableRepr::Offsets;
-use crate::a::addr_layout_error::AddrLayoutError;
-use crate::c::variable_layout::VariableLayout;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

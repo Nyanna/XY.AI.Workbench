@@ -1,5 +1,5 @@
-use crate::c::decode_error::DecodeError::Data;
 use crate::c::decode_error::DecodeError;
+use crate::c::decode_error::DecodeError::Data;
 use parquet::arrow::arrow_reader::ArrowReaderMetadata;
 use std::cmp::PartialEq;
 use std::iter::Iterator;

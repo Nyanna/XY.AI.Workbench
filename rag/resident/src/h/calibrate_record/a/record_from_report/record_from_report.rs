@@ -1,11 +1,3 @@
-use crate::a::discard_reason::DiscardReason::ExceedsMax;
-use crate::a::discard_reason::DiscardReason::Failed;
-use crate::a::discard_reason::DiscardReason::NonFinite;
-use crate::a::discard_reason::DiscardReason::Other;
-use crate::b::outcome::Outcome::Discarded;
-use crate::b::outcome::Outcome::Dominated;
-use crate::b::outcome::Outcome::Measured;
-use crate::b::persist_error::PersistError::NoProfiles;
 use crate::d::annotated::Annotated;
 use crate::e::calibration_record::CalibrationRecord;
 use crate::f::calibration_report::CalibrationReport;
@@ -23,12 +15,16 @@ use crate::d::report_entry::ReportEntry;
 use crate::a::stage_calibration::StageCalibration;
 use crate::e::summary_calibration::SummaryCalibration;
 use crate::h::calibrate_record::a::record_from_report::b::derive_profiles::derive_profiles::derive_profiles;
+use crate::h::calibrate_record::a::record_from_report::a::discard_text::discard_text;
+use crate::b::outcome::Outcome::Discarded;
+use crate::b::outcome::Outcome::Dominated;
+use crate::b::outcome::Outcome::Measured;
+use crate::b::persist_error::PersistError::NoProfiles;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
 
@@ -85,13 +81,4 @@ pub(crate) fn record_from_report(
         discarded,
         pruned,
     })
-}
-
-pub(crate) fn discard_text(reason: &DiscardReason) -> String {
-    match reason {
-        Failed(m) => format!("failed: {m}"),
-        NonFinite => "non-finite deviation".to_string(),
-        ExceedsMax => "exceeds max deviation".to_string(),
-        Other(m) => m.clone(),
-    }
 }

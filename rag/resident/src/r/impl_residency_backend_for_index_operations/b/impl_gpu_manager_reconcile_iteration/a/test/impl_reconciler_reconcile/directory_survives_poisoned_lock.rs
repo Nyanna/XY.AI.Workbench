@@ -1,4 +1,3 @@
-use std::thread::spawn;
 use crate::a::entry_id::EntryId;
 use crate::d::residency_directory::ResidencyDirectory;
 use crate::c::resident_reconcile::ResidentReconcile;
@@ -9,6 +8,7 @@ use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_r
 use std::clone::Clone;
 use std::option::Option::None;
 use std::sync::Arc;
+use std::thread::spawn;
 
 #[test]
 fn directory_survives_poisoned_lock() {

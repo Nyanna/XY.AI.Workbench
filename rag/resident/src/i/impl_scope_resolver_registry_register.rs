@@ -1,8 +1,8 @@
-use crate::c::resolve_error::ResolveError::DuplicateResolver;
 use crate::c::resolve_error::ResolveError;
 use crate::a::scope_kind::ScopeKind;
 use crate::g::scope_resolver::ScopeResolver;
 use crate::h::scope_resolver_registry::ScopeResolverRegistry;
+use crate::c::resolve_error::ResolveError::DuplicateResolver;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

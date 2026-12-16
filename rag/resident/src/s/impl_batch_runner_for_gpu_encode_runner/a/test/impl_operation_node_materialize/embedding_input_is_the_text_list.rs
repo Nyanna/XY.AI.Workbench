@@ -1,4 +1,3 @@
-use crate::d::ram_data::RamData::TextList;
 use crate::g::chain_input::ChainInput;
 use crate::f::chain_kind::ChainKind;
 use crate::i::start_chain::b::chain_start::ChainStart;
@@ -10,6 +9,7 @@ use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_ma
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::embedding_kind::embedding_kind;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::same_ram::same_ram;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::start::start;
+use crate::d::ram_data::RamData::TextList;
 use std::convert::Into;
 
 #[test]

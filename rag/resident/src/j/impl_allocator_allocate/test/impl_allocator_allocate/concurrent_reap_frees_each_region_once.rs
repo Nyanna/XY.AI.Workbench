@@ -1,4 +1,3 @@
-use std::thread::spawn;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::e::bookkeeping::Bookkeeping;
@@ -11,6 +10,7 @@ use std::clone::Clone;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

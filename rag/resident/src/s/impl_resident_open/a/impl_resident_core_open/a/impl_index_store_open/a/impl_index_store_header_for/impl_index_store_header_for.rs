@@ -1,5 +1,3 @@
-use crate::a::resident_error::ResidentError::Index;
-use crate::a::resident_error::ResidentError::Model;
 use crate::b::format_error::FormatError;
 use crate::b::index_header::IndexHeader;
 use crate::g::index_store::IndexStore;
@@ -8,6 +6,8 @@ use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::resident_error::ResidentError;
 use crate::a::tokenizer_fingerprint::TokenizerFingerprint;
 use crate::a::tokenizer_load_error::TokenizerLoadError;
+use crate::a::resident_error::ResidentError::Index;
+use crate::a::resident_error::ResidentError::Model;
 use std::result::Result;
 
 impl IndexStore {

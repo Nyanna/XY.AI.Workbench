@@ -1,5 +1,3 @@
-use crate::e::measure_error::MeasureError::Compute;
-use crate::e::measure_error::MeasureError::Config;
 use crate::d::background_pool::BackgroundPool;
 use crate::d::bench_error::BenchError;
 use crate::g::impl_cpu_measurer_new::a::cpu_docs::CPU_DOCS;
@@ -13,6 +11,8 @@ use crate::a::pool_error::PoolError;
 use crate::a::reference_cache::ReferenceCache;
 use crate::c::workload::Workload;
 use crate::a::workload_config::WorkloadConfig;
+use crate::e::measure_error::MeasureError::Compute;
+use crate::e::measure_error::MeasureError::Config;
 use std::collections::HashSet;
 use std::default::Default;
 use std::result::Result::Err;

@@ -1,5 +1,3 @@
-use crate::a::task_state::TaskState::Cancelled;
-use crate::a::task_state::TaskState::Completed;
 use crate::h::pending_write_plan::PendingWritePlan;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
@@ -7,6 +5,8 @@ use crate::f::step_output::StepOutput;
 use crate::f::task::Task;
 use crate::a::task_id::TaskId;
 use crate::i::write_plan_registry::WritePlanRegistry;
+use crate::a::task_state::TaskState::Cancelled;
+use crate::a::task_state::TaskState::Completed;
 use std::cmp::PartialEq;
 use std::sync::PoisonError;
 

@@ -1,5 +1,3 @@
-use crate::i::impl_calibration_store_resolve::a::missing_policy::MissingPolicy::ExplicitCalibrate;
-use crate::i::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration::Stale;
 use crate::d::background_pool::BackgroundPool;
 use crate::e::calibration_record::CalibrationRecord;
 use crate::e::calibration_request::CalibrationRequest;
@@ -12,6 +10,8 @@ use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::te
 use crate::a::lock::lock;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::record_calibration::recordCalibration;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::request_calibration::requestCalibration;
+use crate::i::impl_calibration_store_resolve::a::missing_policy::MissingPolicy::ExplicitCalibrate;
+use crate::i::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration::Stale;
 use std::clone::Clone;
 use std::default::Default;
 use std::result::Result::Err;

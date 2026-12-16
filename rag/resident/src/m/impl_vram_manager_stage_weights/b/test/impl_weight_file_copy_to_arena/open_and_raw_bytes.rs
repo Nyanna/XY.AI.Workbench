@@ -1,8 +1,8 @@
-use std::fs::remove_file;
 use crate::c::weight_error::WeightError;
 use crate::c::weight_file::WeightFile;
 use crate::b::weight_info::WeightInfo;
 use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena::tests::sample_weight::sampleWeight;
+use std::fs::remove_file;
 use std::ops::Index;
 use std::result::Result::Err;
 

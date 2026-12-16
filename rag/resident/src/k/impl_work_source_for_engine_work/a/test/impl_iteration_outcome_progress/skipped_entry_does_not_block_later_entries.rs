@@ -1,5 +1,3 @@
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::a::resource_kind::ResourceKind::Scorer;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::fixture_subengine_struct::FixtureSubengine;
 use crate::g::iteration_outcome::IterationOutcome;
 use crate::d::queue::Queue;
@@ -12,6 +10,8 @@ use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progre
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::build_subengine::buildSubengine;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::meta_subengine_fn::metaSubengine;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::warm_fn::warm;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Scorer;
 use std::clone::Clone;
 use std::time::Instant;
 

@@ -1,12 +1,12 @@
+use crate::a::index_id::IndexId;
+use crate::a::model_id::ModelId;
+use crate::a::resource_key::ResourceKey;
+use crate::e::resource_requirements::ResourceRequirements;
 use crate::a::resource_kind::ResourceKind::Encoder;
 use crate::a::resource_kind::ResourceKind::Index;
 use crate::a::resource_kind::ResourceKind::Normalizer;
 use crate::a::resource_kind::ResourceKind::Scorer;
 use crate::a::resource_kind::ResourceKind::Tokenizer;
-use crate::a::index_id::IndexId;
-use crate::a::model_id::ModelId;
-use crate::a::resource_key::ResourceKey;
-use crate::e::resource_requirements::ResourceRequirements;
 use std::option::Option::None;
 use std::option::Option;
 

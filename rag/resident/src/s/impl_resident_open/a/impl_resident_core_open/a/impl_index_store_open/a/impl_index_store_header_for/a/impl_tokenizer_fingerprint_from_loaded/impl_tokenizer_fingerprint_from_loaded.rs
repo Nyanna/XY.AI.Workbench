@@ -1,9 +1,9 @@
-use crate::b::format_error::FormatError::TokenizerDefinition;
 use crate::b::format_error::FormatError;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::tokenizer_fp_algorithm::TOKENIZER_FP_ALGORITHM;
 use crate::a::tokenizer_fingerprint::TokenizerFingerprint;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::fnv1a64_fn::fnv1a64;
+use crate::b::format_error::FormatError::TokenizerDefinition;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;

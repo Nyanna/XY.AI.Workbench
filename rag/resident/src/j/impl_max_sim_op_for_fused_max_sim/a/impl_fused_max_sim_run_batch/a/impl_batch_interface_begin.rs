@@ -1,7 +1,3 @@
-use crate::b::batch_error_kernel::BatchErrorKernel::InvalidSpec;
-use crate::b::batch_mode::BatchMode::Normal;
-use crate::b::batch_mode::BatchMode::Persistent;
-use std::sync::atomic::Ordering::SeqCst;
 use crate::b::batch_error_kernel::BatchErrorKernel;
 use crate::f::batch_executor::BatchExecutor;
 use crate::a::batch_id::BatchId;
@@ -12,6 +8,9 @@ use crate::f::batch_state::BatchState;
 use crate::d::event::Event;
 use crate::b::event_signal::EventSignal;
 use crate::c::range_cursor::RangeCursor;
+use crate::b::batch_error_kernel::BatchErrorKernel::InvalidSpec;
+use crate::b::batch_mode::BatchMode::Normal;
+use crate::b::batch_mode::BatchMode::Persistent;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
@@ -19,6 +18,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
+use std::sync::atomic::Ordering::SeqCst;
 use std::vec::Vec;
 
 impl<E: BatchExecutor> BatchInterface<E> {

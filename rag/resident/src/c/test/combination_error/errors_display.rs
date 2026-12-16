@@ -1,9 +1,9 @@
+use crate::b::axis_capability::AxisCapability;
+use crate::a::name::Name;
 use crate::c::combination_error::CombinationError::DuplicateAxis;
 use crate::c::combination_error::CombinationError::InvalidName;
 use crate::c::combination_error::CombinationError::NotSingleValued;
 use crate::c::combination_error::CombinationError::Parse;
-use crate::b::axis_capability::AxisCapability;
-use crate::a::name::Name;
 use std::convert::Into;
 use std::iter::Iterator;
 use std::string::ToString;

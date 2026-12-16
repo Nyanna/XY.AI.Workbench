@@ -1,5 +1,3 @@
-use crate::c::lane_error::LaneError::NoStreamBackend;
-use crate::c::lane_error::LaneError::Record;
 use crate::a::device_handle::DeviceHandle;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
@@ -8,6 +6,8 @@ use crate::b::lane_config::LaneConfig;
 use crate::c::lane_error::LaneError;
 use crate::b::stream_backend::StreamBackend;
 use crate::a::lock::lock;
+use crate::c::lane_error::LaneError::NoStreamBackend;
+use crate::c::lane_error::LaneError::Record;
 use std::clone::Clone;
 use std::ops::DerefMut;
 use std::option::Option::Some;
@@ -30,3 +30,7 @@ impl Lane {
         Ok(event)
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_lane_record_event.rs"]
+mod tests;

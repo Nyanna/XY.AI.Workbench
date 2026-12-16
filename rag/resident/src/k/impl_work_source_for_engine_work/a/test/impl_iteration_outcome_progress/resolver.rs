@@ -1,10 +1,10 @@
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::a::resource_kind::ResourceKind::Index;
-use crate::a::resource_kind::ResourceKind::Scorer;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::enc::ENC;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::f::resource_resolver::ResourceResolver;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::score_const::SCORE;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Index;
+use crate::a::resource_kind::ResourceKind::Scorer;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::string::ToString;

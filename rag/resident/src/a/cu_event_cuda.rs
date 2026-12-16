@@ -1,5 +1,5 @@
-use cudarc::driver::sys::CUevent;
 use cudarc::driver::CudaContext;
+use cudarc::driver::sys::CUevent;
 use std::sync::Arc;
 
 #[derive(Debug)]

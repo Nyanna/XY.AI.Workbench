@@ -1,10 +1,10 @@
-use crate::f::chain_kind::ChainKind::Similarity;
 use crate::f::chain_kind::ChainKind;
 use crate::a::entry_id::EntryId;
 use crate::a::index_id::IndexId;
 use crate::b::report_config::ReportConfig;
 use crate::a::report_options::ReportOptions;
 use crate::e::similarity_params::SimilarityParams;
+use crate::f::chain_kind::ChainKind::Similarity;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::vec::Vec;

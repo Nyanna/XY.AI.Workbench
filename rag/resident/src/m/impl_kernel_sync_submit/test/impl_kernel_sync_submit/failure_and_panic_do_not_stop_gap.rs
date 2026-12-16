@@ -1,4 +1,3 @@
-use crate::a::change_error::ChangeError::Failed;
 use crate::i::change_handle::ChangeHandle;
 use crate::b::change_status::ChangeStatus;
 use crate::f::gap_context::GapContext;
@@ -9,6 +8,7 @@ use crate::e::lane::Lane;
 use crate::m::impl_kernel_sync_submit::a::sync_error_kernel::SyncErrorKernel;
 use crate::m::impl_kernel_sync_submit::impl_kernel_sync_submit::tests::lane_kernel::laneKernel;
 use crate::m::impl_kernel_sync_submit::impl_kernel_sync_submit::tests::ok_change::ok_change;
+use crate::a::change_error::ChangeError::Failed;
 use parking_lot::Mutex;
 use std::boxed::Box;
 use std::convert::Into;

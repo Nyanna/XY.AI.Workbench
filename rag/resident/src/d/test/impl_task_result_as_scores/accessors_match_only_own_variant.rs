@@ -1,7 +1,7 @@
-use crate::c::task_result::TaskResult::EntryRefs;
-use crate::c::task_result::TaskResult::Scores;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
+use crate::c::task_result::TaskResult::EntryRefs;
+use crate::c::task_result::TaskResult::Scores;
 use std::ops::Index;
 use std::option::Option::Some;
 

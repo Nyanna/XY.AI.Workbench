@@ -1,5 +1,3 @@
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::a::device_kind::DeviceKind::Gpu;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::g::allocator_set::AllocatorSet;
@@ -10,6 +8,8 @@ use crate::e::bookkeeping::Bookkeeping;
 use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::cap::CAP;
 use crate::b::region_handle::RegionHandle;
 use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::setup_allocator::setupAllocator;
+use crate::a::arena_kind::ArenaKind::Weights;
+use crate::a::device_kind::DeviceKind::Gpu;
 use std::convert::AsRef;
 
 #[test]

@@ -1,9 +1,9 @@
-use std::mem::take;
 use crate::a::epoch::Epoch;
 use crate::i::impl_table_publisher_run_gap::a::gap_report_consistency::GapReportConsistency;
 use crate::h::table_publisher::TablePublisher;
 use crate::g::table_swap::TableSwap;
 use crate::a::lock::lock;
+use std::mem::take;
 use std::ops::DerefMut;
 use std::ops::FnOnce;
 

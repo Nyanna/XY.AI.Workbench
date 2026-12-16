@@ -1,5 +1,5 @@
-use crate::a::resident_error::ResidentError::Io;
 use crate::a::resident_error::ResidentError;
+use crate::a::resident_error::ResidentError::Io;
 use std::error::Error;
 use std::option::Option::None;
 use std::option::Option::Some;

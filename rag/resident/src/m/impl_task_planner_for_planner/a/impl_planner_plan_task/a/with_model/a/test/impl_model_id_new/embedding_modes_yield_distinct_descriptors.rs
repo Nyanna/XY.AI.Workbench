@@ -1,5 +1,3 @@
-use crate::a::embedding_mode::EmbeddingMode::Passage;
-use crate::a::embedding_mode::EmbeddingMode::Query;
 use crate::b::idle_notification::IdleNotification;
 use crate::g::operation_descriptor::OperationDescriptor;
 use crate::a::operation_kind::OperationKind;
@@ -8,6 +6,8 @@ use crate::g::task_spec::TaskSpec;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::embedding::embedding;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::kinds_fn::kinds;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::run_embedding::run_embedding;
+use crate::a::embedding_mode::EmbeddingMode::Passage;
+use crate::a::embedding_mode::EmbeddingMode::Query;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;

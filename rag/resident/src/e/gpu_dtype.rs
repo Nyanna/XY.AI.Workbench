@@ -1,5 +1,3 @@
-use crate::c::operands::operands as operands_operands;
-use crate::c::scoring_fn::scoring as scoring_fn_scoring;
 use crate::b::axis_capability::AxisCapability;
 use crate::c::combination::Combination;
 use crate::a::d_type_d::DTypeD;
@@ -9,6 +7,8 @@ use crate::c::fp16::fp16;
 use crate::c::fp32_fn::fp32;
 use crate::c::operands::operands;
 use crate::c::scoring_fn::scoring;
+use crate::c::operands::operands as operands_operands;
+use crate::c::scoring_fn::scoring as scoring_fn_scoring;
 use std::cmp::PartialEq;
 use std::ops::Fn;
 use std::option::Option::None;

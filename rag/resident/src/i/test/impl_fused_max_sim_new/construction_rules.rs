@@ -1,11 +1,10 @@
-use crate::a::device_handle::DeviceHandle::Cpu;
-use std::sync::atomic::Ordering::SeqCst;
 use crate::i::impl_fused_max_sim_new::tests::cpu_ops::CpuOps;
 use crate::a::d_type_d::DTypeD;
 use crate::a::device_handle::DeviceHandle;
 use crate::c::max_sim_error::MaxSimError;
 use crate::b::tile_ops::TileOps;
 use crate::c::tiled_max_sim::TiledMaxSim;
+use crate::a::device_handle::DeviceHandle::Cpu;
 use std::convert::Into;
 use std::default::Default;
 use std::result::Result::Err;
@@ -14,6 +13,7 @@ use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn construction_rules() {

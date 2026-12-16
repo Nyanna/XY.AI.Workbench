@@ -1,0 +1,136 @@
+use crate::a::access_error::AccessError;
+use crate::c::access_region::AccessRegion;
+use crate::a::d_type_d::DTypeD;
+use crate::b::error_slot::ErrorSlot;
+use crate::b::event_signal::EventSignal;
+use crate::r::impl_batch_runner_for_encode_runner::a::embed_batch::b::impl_cpu_context_encode::c::impl_encoder_encode_async::a::job_encoder_interface::JobEncoderInterface;
+use crate::b::layout_layout::LayoutLayout;
+use crate::b::pool_norm::PoolNorm;
+use crate::a::pool_norm_error::PoolNormError;
+use crate::r::impl_batch_runner_for_encode_runner::a::embed_batch::b::impl_cpu_context_encode::c::impl_encoder_encode_async::b::run_job_encoder_interface::a::pool_norm_output::PoolNormOutput;
+use crate::a::projection::Projection;
+use crate::a::projection_error::ProjectionError;
+use crate::c::signal_on_drop::SignalOnDrop;
+use crate::r::impl_batch_runner_for_encode_runner::a::embed_batch::b::impl_cpu_context_encode::a::task_outcome::TaskOutcome;
+use crate::r::impl_batch_runner_for_encode_runner::a::embed_batch::b::impl_cpu_context_encode::b::task_sender::TaskSender;
+use crate::d::tensor_ref::TensorRef;
+use crate::a::transformer_error::TransformerError;
+use crate::b::transformer_model::TransformerModel;
+use crate::a::lock::lock;
+use crate::a::panic_payload_text::panic_payload_text;
+use crate::r::impl_batch_runner_for_encode_runner::a::embed_batch::b::impl_cpu_context_encode::c::impl_encoder_encode_async::b::run_job_encoder_interface::a::to_storage_bytes::to_storage_bytes::to_storage_bytes;
+use crate::a::encoder_error::EncoderError::Processing;
+use log::warn;
+use std::any::Any;
+use std::clone::Clone;
+use std::convert::AsRef;
+use std::convert::From;
+use std::iter::IntoIterator;
+use std::iter::Iterator;
+use std::marker::Send;
+use std::ops::DerefMut;
+use std::option::Option::None;
+use std::option::Option::Some;
+use std::panic::AssertUnwindSafe;
+use std::panic::catch_unwind;
+use std::result::Result::Err;
+use std::result::Result::Ok;
+use std::result::Result;
+use std::string::String;
+use std::string::ToString;
+use std::vec::Vec;
+
+pub(crate) fn run_jobEncoderInterface(job: JobEncoderInterface, senders: Vec<TaskSender>, error: ErrorSlot, signal: EventSignal) {
+    let _signal = SignalOnDrop(signal);
+    let result = match catch_unwind(AssertUnwindSafe(|| execute(&job))) {
+        Ok(r) => r,
+        Err(payload) => Err(panic_text(payload.as_ref())),
+    };
+    let outcome: TaskOutcome = match result {
+        Ok(()) => Ok(()),
+        Err(text) => {
+            warn!("embedding batch failed: {text}");
+            let e = Processing(text);
+            *lock(&error) = Some(e.clone());
+            Err(e)
+        }
+    };
+    for sender in senders {
+        let _ = sender.send(outcome.clone());
+    }
+}
+
+pub(crate) fn execute(job: &JobEncoderInterface) -> Result<(), String> {
+    let cells = job
+        .rows
+        .checked_mul(job.seq_len)
+        .ok_or_else(|| "rows * seq_len overflows".to_string())?;
+    let words = cells
+        .checked_mul(2)
+        .ok_or_else(|| "2 * rows * seq_len overflows".to_string())?;
+    let byte_len = job.input.layout().byte_len();
+    if byte_len != words * 4 {
+        return Err(format!("input has {byte_len} bytes, expected {}", words * 4));
+    }
+    let mut raw = vec![0u8; byte_len];
+    job.input
+        .region()
+        .read(job.input.offset_bytes(), &mut raw)
+        .map_err(|e| e.to_string())?;
+    let values: Vec<u32> = raw
+        .chunks_exact(4)
+        .map(|c| u32::from_le_bytes([c[0], c[1], c[2], c[3]]))
+        .collect();
+    let (ids, mask) = values.split_at(cells);
+    let dim = job.model.dimension();
+    if dim == 0 {
+        return Err("model dimension is zero".to_string());
+    }
+    let hidden = job
+        .model
+        .encode(ids, mask, job.rows, job.seq_len)
+        .map_err(|e| e.to_string())?;
+    if hidden.len() != cells * dim {
+        return Err(
+            format!("encoder returned {} values, expected {}", hidden.len(), cells * dim),
+        );
+    }
+    let hidden = match &job.projection {
+        Some(p) => {
+            let tokens: Vec<Vec<f32>> = hidden
+                .chunks_exact(dim)
+                .map(<[f32]>::to_vec)
+                .collect();
+            p.apply(&tokens).map_err(|e| e.to_string())?.into_iter().flatten().collect()
+        }
+        None => hidden,
+    };
+    let mask_u8: Vec<u8> = mask.iter().map(|&m| u8::from(m != 0)).collect();
+    let pooled = job
+        .pool_norm
+        .apply(&hidden, &mask_u8, job.rows, job.seq_len)
+        .map_err(|e| e.to_string())?;
+    let expected = job.output.layout().elem_count();
+    if pooled.vectors.len() != expected {
+        return Err(
+            format!(
+                "result has {} values, output holds {expected}", pooled.vectors.len()
+            ),
+        );
+    }
+    let bytes = to_storage_bytes(&pooled.vectors, job.dtype)?;
+    if bytes.is_empty() {
+        return Ok(());
+    }
+    job.output
+        .region()
+        .write(job.output.offset_bytes(), &bytes)
+        .map_err(|e| e.to_string())
+}
+
+pub(crate) fn panic_text(payload: &(dyn Any + Send)) -> String {
+    match panic_payload_text(payload) {
+        Some(s) => format!("panic: {s}"),
+        None => "panic".to_string(),
+    }
+}

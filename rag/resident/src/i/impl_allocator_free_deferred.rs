@@ -1,4 +1,3 @@
-use crate::b::allocator_error::AllocatorError::StaleRegion;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::a::arena_kind::ArenaKind;
@@ -7,6 +6,7 @@ use crate::d::event::Event;
 use crate::e::pending::Pending;
 use crate::b::region_handle::RegionHandle;
 use crate::a::lock::lock;
+use crate::b::allocator_error::AllocatorError::StaleRegion;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::result::Result::Err;

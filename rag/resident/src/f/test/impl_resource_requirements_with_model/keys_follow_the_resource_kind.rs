@@ -1,9 +1,9 @@
-use crate::a::execution_environment::ExecutionEnvironment::Any;
 use crate::a::index_id::IndexId;
 use crate::a::model_id::ModelId;
 use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::f::cpu_resource_key::cpu_resource_key;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
 use std::convert::Into;
 use std::ops::Fn;
 use std::option::Option::None;

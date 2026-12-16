@@ -1,6 +1,6 @@
-use crate::e::device_transfer_error::DeviceTransferError::InvalidConfig;
 use crate::e::device_transfer_error::DeviceTransferError;
 use crate::a::transfer_config::TransferConfig;
+use crate::e::device_transfer_error::DeviceTransferError::InvalidConfig;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

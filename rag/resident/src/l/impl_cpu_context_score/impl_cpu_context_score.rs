@@ -1,6 +1,3 @@
-use crate::c::cpu_error::CpuError::Kernel;
-use crate::c::cpu_error::CpuError::QueryDimMismatch;
-use crate::c::cpu_error::CpuError::UnknownIndex;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::d::cpu_kernel_register::CpuKernelRegister;
@@ -20,6 +17,9 @@ use crate::b::payload_index::PayloadIndex;
 use crate::l::impl_cpu_context_score::a::score_block_rows::SCORE_BLOCK_ROWS;
 use crate::a::shared_bytes::SharedBytes;
 use crate::a::append_f16_row::append_f16_row;
+use crate::c::cpu_error::CpuError::Kernel;
+use crate::c::cpu_error::CpuError::QueryDimMismatch;
+use crate::c::cpu_error::CpuError::UnknownIndex;
 use log::warn;
 use std::clone::Clone;
 use std::cmp::Ord;

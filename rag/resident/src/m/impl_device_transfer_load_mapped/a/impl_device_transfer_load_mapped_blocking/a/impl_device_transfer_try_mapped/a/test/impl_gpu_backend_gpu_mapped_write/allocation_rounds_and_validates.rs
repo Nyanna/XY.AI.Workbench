@@ -1,4 +1,3 @@
-use crate::a::arena_kind::ArenaKind::Weights;
 use crate::a::arena_kind::ArenaKind;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::h::gpu_backend_gpu::GpuBackendGpu;
@@ -6,6 +5,7 @@ use crate::e::memory_backend::MemoryBackend;
 use crate::b::region_handle::RegionHandle;
 use crate::m::impl_device_transfer_load_mapped::a::impl_device_transfer_load_mapped_blocking::a::impl_device_transfer_try_mapped::a::impl_gpu_backend_gpu_mapped_write::tests::test_mib_gpu::TEST_MIBGpu;
 use crate::m::impl_device_transfer_load_mapped::a::impl_device_transfer_load_mapped_blocking::a::impl_device_transfer_try_mapped::a::impl_gpu_backend_gpu_mapped_write::tests::backend_gpu::backendGpu;
+use crate::a::arena_kind::ArenaKind::Weights;
 use std::option::Option::Some;
 use std::result::Result::Err;
 

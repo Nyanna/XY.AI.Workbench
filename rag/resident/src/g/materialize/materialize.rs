@@ -1,7 +1,3 @@
-use crate::f::materialized::Materialized::Device;
-use crate::f::materialized::Materialized::Host;
-use crate::g::materialize::a::materialization::Materialization::KeepOnDevice;
-use crate::g::materialize::a::materialization::Materialization::ToHost;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::e::device_result::DeviceResult;
@@ -12,6 +8,10 @@ use crate::c::materialize_error::MaterializeError;
 use crate::f::materialized::Materialized;
 use crate::d::tensor_ref::TensorRef;
 use crate::b::tensor_ref_error::TensorRefError;
+use crate::g::materialize::a::materialization::Materialization::KeepOnDevice;
+use crate::g::materialize::a::materialization::Materialization::ToHost;
+use crate::f::materialized::Materialized::Device;
+use crate::f::materialized::Materialized::Host;
 use std::clone::Clone;
 use std::result::Result::Ok;
 use std::result::Result;

@@ -1,5 +1,3 @@
-use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
-use crate::c::deviation_outcome::DeviationOutcome::Measured;
 use crate::d::bench_error::BenchError;
 use crate::a::deviation_config::DeviationConfig;
 use crate::e::measure_error::MeasureError;
@@ -9,6 +7,8 @@ use crate::a::validity_kind::ValidityKind;
 use crate::c::workload::Workload;
 use crate::g::judge_measurement::judge_measurement::judgeMeasurement;
 use crate::g::judge_measurement::judge_measurement::tests::small_workload::small_workload;
+use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
+use crate::c::deviation_outcome::DeviationOutcome::Measured;
 use std::clone::Clone;
 use std::default::Default;
 use std::ops::Fn;

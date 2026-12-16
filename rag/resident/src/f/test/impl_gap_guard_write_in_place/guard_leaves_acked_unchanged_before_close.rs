@@ -1,6 +1,3 @@
-use crate::a::kernel_mode::KernelMode::Batch;
-use crate::a::level_level::LevelLevel::OffsetTable;
-use std::sync::atomic::Ordering::Release;
 use crate::b::doorbell::Doorbell;
 use crate::a::doorbell_cell::DoorbellCell;
 use crate::c::doorbell_error::DoorbellError;
@@ -8,7 +5,10 @@ use crate::c::gap::Gap;
 use crate::d::gap_guard::GapGuard;
 use crate::b::mutation_error::MutationError;
 use crate::b::ptr_cell::PtrCell;
+use crate::a::kernel_mode::KernelMode::Batch;
+use crate::a::level_level::LevelLevel::OffsetTable;
 use std::mem::drop;
+use std::sync::atomic::Ordering::Release;
 use std::sync::atomic::Ordering;
 
 #[test]

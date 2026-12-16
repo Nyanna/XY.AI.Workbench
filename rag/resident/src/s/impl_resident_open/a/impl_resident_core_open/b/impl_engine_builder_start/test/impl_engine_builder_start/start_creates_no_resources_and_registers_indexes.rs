@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::counting_index::CountingIndex;
 use crate::o::engine::Engine;
 use crate::q::engine_builder::EngineBuilder;
@@ -24,6 +23,7 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::Arc;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn start_creates_no_resources_and_registers_indexes() {

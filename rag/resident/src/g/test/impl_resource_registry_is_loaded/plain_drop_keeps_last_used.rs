@@ -1,11 +1,11 @@
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::e::init_request::InitRequest::Ready;
 use crate::g::impl_resource_registry_is_loaded::tests::counting_loader::CountingLoader;
 use crate::d::lease_resource::LeaseResource;
 use crate::g::impl_resource_registry_is_loaded::tests::ram_ttl::RAM_TTL;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::g::impl_resource_registry_is_loaded::tests::load::load;
 use crate::g::impl_resource_registry_is_loaded::tests::registry_with::registry_with;
+use crate::e::init_request::InitRequest::Ready;
+use crate::a::memory_class::MemoryClass::Ram;
 use std::mem::drop;
 use std::ops::Add;
 use std::string::ToString;

@@ -1,7 +1,3 @@
-use crate::a::meta_source::MetaSource::Keep;
-use crate::b::index_error::IndexError::Backend;
-use crate::c::slot_entry::SlotEntry::Live as SlotEntryLive;
-use crate::c::slot_entry::SlotEntry::Tombstone;
 use crate::a::access_method::AccessMethod;
 use crate::a::d_type_d::DTypeD;
 use crate::b::entry_error::EntryError;
@@ -20,6 +16,10 @@ use crate::a::shared_bytes::SharedBytes;
 use crate::a::stamp::Stamp;
 use crate::c::stamp_observer::StampObserver;
 use crate::b::stamp_signal::StampSignal;
+use crate::b::index_error::IndexError::Backend;
+use crate::a::meta_source::MetaSource::Keep;
+use crate::c::slot_entry::SlotEntry::Live as SlotEntryLive;
+use crate::c::slot_entry::SlotEntry::Tombstone;
 use std::cmp::PartialEq;
 use std::cmp::PartialOrd;
 use std::default::Default;

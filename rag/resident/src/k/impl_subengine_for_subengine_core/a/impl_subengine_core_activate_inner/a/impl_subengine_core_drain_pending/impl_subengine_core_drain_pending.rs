@@ -1,4 +1,3 @@
-use std::mem::take;
 use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::g::state_subengine::StateSubengine;
@@ -6,6 +5,7 @@ use crate::d::subengine_config::SubengineConfig;
 use crate::i::subengine_core::SubengineCore;
 use crate::a::lock::lock;
 use log::debug;
+use std::mem::take;
 
 impl SubengineCore {
     /// Announced requirements are consumed by an activation; nothing is loaded for them.

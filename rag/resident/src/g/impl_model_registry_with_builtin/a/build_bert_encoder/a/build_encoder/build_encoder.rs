@@ -1,10 +1,3 @@
-use crate::a::pooling::Pooling::Cls;
-use crate::a::pooling::Pooling::Mean;
-use crate::a::pooling::Pooling::PerToken;
-use crate::a::projection_error::ProjectionError::IncompatibleDType;
-use crate::a::projection_error::ProjectionError::IncompatibleShape;
-use crate::a::projection_error::ProjectionError::InputDimMismatch;
-use crate::a::transformer_error::TransformerError::EncodingFailed;
 use crate::d::built_encoder::BuiltEncoder;
 use crate::a::d_type_d::DTypeD;
 use crate::c::encoder::Encoder;
@@ -14,6 +7,7 @@ use crate::a::model_config_error::ModelConfigError;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::multi_vector_config::MultiVectorConfig;
 use crate::a::normalization::Normalization;
+use crate::a::pooling::Pooling;
 use crate::a::projection::Projection;
 use crate::a::projection_error::ProjectionError;
 use crate::a::projection_layer::ProjectionLayer;
@@ -24,8 +18,13 @@ use crate::c::weight_file::WeightFile;
 use crate::b::weight_info::WeightInfo;
 use crate::g::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::a::incompatible_encoder::incompatibleEncoder;
 use crate::g::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::a::load_error_encoder::load_errorEncoder;
+use crate::g::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::a::map_model_error::map_model_error;
+use crate::g::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::map_projection_error::map_projection_error;
 use crate::g::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::a::resolve_normalization::resolve_normalization::resolve_normalization;
 use crate::a::device_kind::DeviceKind as DeviceClass;
+use crate::a::pooling::Pooling::Cls;
+use crate::a::pooling::Pooling::Mean;
+use crate::a::pooling::Pooling::PerToken;
 use std::clone::Clone;
 use std::option::Option::None;
 use std::option::Option::Some;
@@ -34,7 +33,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::sync::Arc;
-
+use crate::a::encoder_build_error::EncoderBuildError::WeightNameMismatch;
 pub(crate) fn build_encoder(
     desc: &ModelDescriptor,
     class: DeviceClass,
@@ -100,7 +99,6 @@ pub(crate) fn build_encoder(
         multi_vector,
     })
 }
-
 pub(crate) fn load_projection(
     desc: &ModelDescriptor,
     layer: &ProjectionLayer,
@@ -114,7 +112,7 @@ pub(crate) fn load_projection(
     let info = file
         .info(&layer.tensor_name)
         .ok_or_else(|| {
-            EncoderBuildError::WeightNameMismatch {
+            WeightNameMismatch {
                 name: layer.tensor_name.clone(),
             }
         })?;
@@ -154,50 +152,4 @@ pub(crate) fn load_projection(
     }
     Projection::from_weight_file(&file, layer, input, output)
         .map_err(map_projection_error)
-}
-
-pub(crate) fn map_model_error(e: TransformerError) -> EncoderBuildError {
-    match e {
-        TransformerError::Incompatible { reason } => {
-            EncoderBuildError::Incompatible {
-                reason,
-            }
-        }
-        TransformerError::WeightNameMismatch { name } => {
-            EncoderBuildError::WeightNameMismatch {
-                name,
-            }
-        }
-        TransformerError::Load { reason }
-        | EncodingFailed { reason } => {
-            EncoderBuildError::Load { reason }
-        }
-    }
-}
-
-pub(crate) fn map_projection_error(e: ProjectionError) -> EncoderBuildError {
-    match e {
-        ProjectionError::WeightNameMismatch { name } => {
-            EncoderBuildError::WeightNameMismatch {
-                name,
-            }
-        }
-        IncompatibleShape { tensor, actual, expected } => {
-            incompatibleEncoder(
-                format!("Tensor {tensor} hat Shape {actual:?}, erwartet {expected:?}"),
-            )
-        }
-        IncompatibleDType { tensor, dtype } => {
-            incompatibleEncoder(format!("Tensor {tensor} hat nicht unterstützten Typ {dtype}"))
-        }
-        InputDimMismatch { expected, actual } => {
-            incompatibleEncoder(
-                format!("Projection-Eingabedimension {actual} statt {expected}"),
-            )
-        }
-        ProjectionError::Load { path: Some(path), reason } => {
-            load_errorEncoder(format!("{reason} ({})", path.display()))
-        }
-        ProjectionError::Load { path: None, reason } => load_errorEncoder(reason),
-    }
 }

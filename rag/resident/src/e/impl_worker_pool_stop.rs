@@ -1,11 +1,11 @@
-use std::mem::take;
-use std::sync::atomic::Ordering::SeqCst;
-use std::thread::current;
 use crate::c::shared_worker::SharedWorker;
 use crate::a::stop_state::StopState;
 use crate::d::worker_pool::WorkerPool;
 use crate::a::lock::lock;
 use crate::d::stop_and_join::stop_and_join;
+use std::mem::take;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::current;
 
 impl WorkerPool {
     pub(crate) fn stop(&self) {

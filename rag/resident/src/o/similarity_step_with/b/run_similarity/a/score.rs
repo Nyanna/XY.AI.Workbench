@@ -1,8 +1,8 @@
-use crate::a::scoring::Scoring::DotProduct;
-use crate::a::scoring::Scoring::NegEuclidean;
 use crate::a::scoring::Scoring;
 use crate::a::dot_cpu::dotCpu;
 use crate::a::sq_dist_cpu::sq_distCpu;
+use crate::a::scoring::Scoring::DotProduct;
+use crate::a::scoring::Scoring::NegEuclidean;
 
 pub(crate) fn score(scoring: Scoring, a: &[f32], b: &[f32]) -> f32 {
     match scoring {

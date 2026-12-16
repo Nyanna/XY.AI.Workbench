@@ -1,11 +1,10 @@
-use cudarc::driver::result::stream::launch_host_function;
 use crate::a::cu_event_cuda::CuEventCuda;
 use crate::b::cuda_stream_cuda::CudaStreamCuda;
 use crate::a::gpu_event_backend::GpuEventBackend;
 use crate::b::stream_backend::StreamBackend;
 use crate::a::stream_owner_cuda::StreamOwnerCuda;
 use crate::a::text_cuda::textCuda;
-use cudarc::driver::result;
+use cudarc::driver::result::stream::launch_host_function;
 use libc::c_void;
 use std::any::Any;
 use std::boxed::Box;

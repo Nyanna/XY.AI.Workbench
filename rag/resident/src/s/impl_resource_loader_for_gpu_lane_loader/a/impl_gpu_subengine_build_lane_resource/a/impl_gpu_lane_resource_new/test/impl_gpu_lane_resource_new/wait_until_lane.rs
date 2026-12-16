@@ -1,5 +1,5 @@
-use std::thread::sleep;
 use std::ops::Fn;
+use std::thread::sleep;
 use std::time::Duration;
 
 pub(crate) fn wait_untilLane(cond: impl Fn() -> bool) {

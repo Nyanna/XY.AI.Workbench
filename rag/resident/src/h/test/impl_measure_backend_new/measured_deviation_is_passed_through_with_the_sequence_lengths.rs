@@ -1,5 +1,3 @@
-use crate::a::validity_kind::ValidityKind::Valid;
-use crate::c::deviation_outcome::DeviationOutcome::Measured;
 use crate::d::calibration_backend::CalibrationBackend;
 use crate::c::combination::Combination;
 use crate::g::measure_backend::MeasureBackend;
@@ -11,6 +9,8 @@ use crate::b::validity::Validity;
 use crate::h::impl_measure_backend_new::tests::backend_calibration_adapter::backendCalibrationAdapter;
 use crate::h::impl_measure_backend_new::tests::no_time::no_time;
 use crate::h::impl_measure_backend_new::tests::validity_fn::validity;
+use crate::c::deviation_outcome::DeviationOutcome::Measured;
+use crate::a::validity_kind::ValidityKind::Valid;
 use std::ops::Deref;
 use std::result::Result::Ok;
 

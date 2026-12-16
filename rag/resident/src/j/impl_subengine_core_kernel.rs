@@ -1,4 +1,3 @@
-use crate::b::subengine_error::SubengineError::Kernel as SubengineErrorKernel;
 use crate::b::compute_path::ComputePath;
 use crate::a::d_type_d::DTypeD;
 use crate::d::kernel_enum::Kernel;
@@ -7,6 +6,7 @@ use crate::e::kernel_provider::KernelProvider;
 use crate::i::subengine_core::SubengineCore;
 use crate::b::subengine_error::SubengineError;
 use crate::a::variant::Variant;
+use crate::b::subengine_error::SubengineError::Kernel as SubengineErrorKernel;
 use std::result::Result;
 
 impl SubengineCore {

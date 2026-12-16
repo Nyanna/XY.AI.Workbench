@@ -5,7 +5,7 @@ use crate::d::lease_resource::LeaseResource;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::a::model_id::ModelId;
 use crate::d::resource_registry::ResourceRegistry;
-use crate::g::acquire::acquire;
+use crate::g::acquire::acquire::acquire;
 use crate::f::tokenizer_key_of::tokenizer_key_of;
 use std::result::Result;
 

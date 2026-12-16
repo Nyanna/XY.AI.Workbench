@@ -1,4 +1,3 @@
-use crate::a::launch_outcome::LaunchOutcome::Hits;
 use crate::f::batch_executor::BatchExecutor;
 use crate::a::batch_id::BatchId;
 use crate::c::batch_inputs::BatchInputs;
@@ -8,6 +7,7 @@ use crate::c::range_cursor::RangeCursor;
 use crate::a::range_full::RangeFull;
 use crate::b::region_handle::RegionHandle;
 use crate::j::impl_max_sim_op_for_fused_max_sim::a::impl_fused_max_sim_run_batch::a::impl_batch_interface_begin::tests::script_kernel::ScriptKernel;
+use crate::a::launch_outcome::LaunchOutcome::Hits;
 use std::iter::Iterator;
 use std::result::Result::Ok;
 use std::result::Result;

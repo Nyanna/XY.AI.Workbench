@@ -1,9 +1,9 @@
-use candle_core::Storage::Cuda;
-use std::mem::size_of;
 use crate::a::lib_tensor::LibTensor;
 use candle_core::DType;
+use candle_core::Storage::Cuda;
 use cudarc::driver::DevicePtr;
 use std::cmp::PartialEq;
+use std::mem::size_of;
 use std::ops::Deref;
 use std::result::Result::Err;
 use std::result::Result::Ok;

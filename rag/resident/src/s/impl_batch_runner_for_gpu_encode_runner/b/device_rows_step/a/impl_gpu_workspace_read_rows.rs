@@ -1,10 +1,10 @@
-use std::mem::size_of;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::e::device_result::DeviceResult;
 use crate::h::gpu_workspace::GpuWorkspace;
 use crate::d::tensor_ref::TensorRef;
 use std::iter::Iterator;
+use std::mem::size_of;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;

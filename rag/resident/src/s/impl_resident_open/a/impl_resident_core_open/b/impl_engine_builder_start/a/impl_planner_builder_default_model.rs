@@ -1,7 +1,7 @@
-use crate::a::planner_config_error::PlannerConfigError::UnknownDefaultModel;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::k::planner_builder::PlannerBuilder;
 use crate::a::planner_config_error::PlannerConfigError;
+use crate::a::planner_config_error::PlannerConfigError::UnknownDefaultModel;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;

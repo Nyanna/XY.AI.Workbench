@@ -1,4 +1,3 @@
-use std::io::SeekFrom::Start;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::file_mtime::file_mtime;
 use std::borrow::ToOwned;
@@ -7,6 +6,7 @@ use std::cmp::PartialEq;
 use std::fs::File;
 use std::io::Read;
 use std::io::Seek;
+use std::io::SeekFrom::Start;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::ops::IndexMut;

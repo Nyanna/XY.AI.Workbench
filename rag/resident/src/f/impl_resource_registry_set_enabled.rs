@@ -1,8 +1,8 @@
-use crate::b::lifecycle_error::LifecycleError::UnknownResource;
 use crate::b::inner_resource::InnerResource;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::c::resource_struct::Resource;
 use crate::d::resource_registry::ResourceRegistry;
+use crate::b::lifecycle_error::LifecycleError::UnknownResource;
 use std::marker::Send;
 use std::marker::Sync;
 use std::result::Result::Ok;

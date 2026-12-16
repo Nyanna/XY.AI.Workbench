@@ -1,6 +1,6 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::h::impl_task_wait::a::impl_completion_notifier_wait_for_terminal::impl_completion_notifier_wait_for_terminal::tests::count_waker::CountWaker;
 use std::sync::Arc;
+use std::sync::atomic::Ordering::SeqCst;
 use std::task::Wake;
 
 impl Wake for CountWaker {

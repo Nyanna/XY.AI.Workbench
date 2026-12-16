@@ -1,4 +1,3 @@
-use crate::b::engine_error::EngineError::ShutDown;
 use crate::a::abort_step::AbortStep;
 use crate::a::closed_gate::ClosedGate;
 use crate::o::engine::Engine;
@@ -11,6 +10,7 @@ use crate::i::processor::Processor;
 use crate::a::resource_kind::ResourceKind;
 use crate::f::task::Task;
 use crate::a::task_params::TaskParams;
+use crate::b::engine_error::EngineError::ShutDown;
 use std::clone::Clone;
 use std::convert::From;
 use std::marker::Send;

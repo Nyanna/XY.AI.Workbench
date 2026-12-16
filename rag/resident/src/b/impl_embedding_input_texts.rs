@@ -1,7 +1,7 @@
+use crate::a::embedding_input::EmbeddingInput;
 use crate::a::embedding_input::EmbeddingInput::Many;
 use crate::a::embedding_input::EmbeddingInput::One;
 use std::slice::from_ref;
-use crate::a::embedding_input::EmbeddingInput;
 use std::string::String;
 
 impl EmbeddingInput {

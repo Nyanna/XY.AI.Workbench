@@ -1,9 +1,9 @@
-use crate::a::batch_error_bench::BatchErrorBench::Ambiguous;
 use crate::a::batch_error_bench::BatchErrorBench;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::name::Name;
 use crate::c::batch_size_capability::batch_sizeCapability;
 use crate::b::query_count_from_value::query_count_from_value;
+use crate::a::batch_error_bench::BatchErrorBench::Ambiguous;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;

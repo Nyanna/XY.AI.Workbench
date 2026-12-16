@@ -1,10 +1,10 @@
-use crate::c::slot_error::SlotError::EntryAlreadyBound;
-use crate::c::slot_error::SlotError::SlotOccupied;
 use crate::c::bindings::Bindings;
 use crate::b::entry_ref::EntryRef;
 use crate::e::slot_assignment::SlotAssignment;
 use crate::c::slot_error::SlotError;
 use crate::a::slot_kernel::SlotKernel;
+use crate::c::slot_error::SlotError::EntryAlreadyBound;
+use crate::c::slot_error::SlotError::SlotOccupied;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;

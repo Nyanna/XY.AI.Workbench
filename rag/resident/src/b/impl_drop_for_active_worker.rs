@@ -1,6 +1,6 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::a::active_worker::ActiveWorker;
 use std::ops::Drop;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl Drop for ActiveWorker<'_> {
     fn drop(&mut self) {

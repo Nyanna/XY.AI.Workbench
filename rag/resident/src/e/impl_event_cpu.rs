@@ -1,7 +1,7 @@
-use crate::c::inner_device::InnerDevice::Cpu;
 use crate::a::cpu_state::CpuState;
 use crate::d::event::Event;
 use crate::b::event_signal::EventSignal;
+use crate::c::inner_device::InnerDevice::Cpu;
 use std::clone::Clone;
 use std::sync::Arc;
 use std::sync::Condvar;

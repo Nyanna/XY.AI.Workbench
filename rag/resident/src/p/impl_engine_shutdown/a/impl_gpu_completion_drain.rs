@@ -1,6 +1,3 @@
-use crate::a::taken_via::TakenVia::EventQuery;
-use std::mem::take;
-use std::sync::atomic::Ordering::Release;
 use crate::f::entry_gpu::EntryGpu;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
@@ -9,9 +6,12 @@ use crate::g::gpu_completion::GpuCompletion;
 use crate::e::lane::Lane;
 use crate::a::slot_gpu::SlotGpu;
 use crate::a::lock::lock;
+use crate::a::taken_via::TakenVia::EventQuery;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
+use std::mem::take;
 use std::ops::DerefMut;
+use std::sync::atomic::Ordering::Release;
 use std::vec::Vec;
 
 impl GpuCompletion {

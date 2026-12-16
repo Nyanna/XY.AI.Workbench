@@ -1,6 +1,6 @@
-use crate::a::adapter_error::AdapterError::NotElementMultiple;
 use crate::a::adapter_error::AdapterError;
 use crate::a::d_type_d::DTypeD;
+use crate::a::adapter_error::AdapterError::NotElementMultiple;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

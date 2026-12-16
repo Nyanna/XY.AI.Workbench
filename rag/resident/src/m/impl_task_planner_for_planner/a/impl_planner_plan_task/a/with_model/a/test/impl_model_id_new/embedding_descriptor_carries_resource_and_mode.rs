@@ -1,4 +1,3 @@
-use crate::a::embedding_mode::EmbeddingMode::Passage;
 use crate::b::idle_notification::IdleNotification;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::model::MODEL;
 use crate::a::model_id::ModelId;
@@ -11,6 +10,7 @@ use crate::e::resource_requirements::ResourceRequirements;
 use crate::g::task_spec::TaskSpec;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::embedding::embedding;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::run_embedding::run_embedding;
+use crate::a::embedding_mode::EmbeddingMode::Passage;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::option::Option::None;

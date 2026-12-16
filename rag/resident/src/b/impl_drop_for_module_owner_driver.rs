@@ -1,6 +1,5 @@
-use cudarc::driver::result::module::unload;
 use crate::a::module_owner_driver::ModuleOwnerDriver;
-use cudarc::driver::result;
+use cudarc::driver::result::module::unload;
 use std::ops::Drop;
 
 impl Drop for ModuleOwnerDriver {

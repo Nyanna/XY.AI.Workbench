@@ -1,4 +1,3 @@
-use crate::a::index_op_error::IndexOpError::Transfer;
 use crate::e::abort::Abort;
 use crate::d::abort_cause::AbortCause;
 use crate::q::impl_index_operations_load::a::impl_index_operations_load_with_retry::a::attempt_index::AttemptIndex;
@@ -11,6 +10,7 @@ use crate::d::index::Index;
 use crate::a::index_op_error::IndexOpError;
 use crate::n::index_operations::IndexOperations;
 use crate::h::loaded_queue::LoadedQueue;
+use crate::a::index_op_error::IndexOpError::Transfer;
 use log::info;
 use std::ops::FnMut;
 use std::option::Option::Some;

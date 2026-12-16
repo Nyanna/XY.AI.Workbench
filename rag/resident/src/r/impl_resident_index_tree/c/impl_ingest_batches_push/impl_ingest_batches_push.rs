@@ -1,7 +1,3 @@
-use crate::a::embedding_mode::EmbeddingMode::Passage;
-use crate::a::resident_error::ResidentError::Index;
-use crate::a::resident_error::ResidentError::Task as ResidentErrorTask;
-use crate::c::resident_task::ResidentTask::Embed;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::entry_id::EntryId;
 use crate::e::entry_store::EntryStore;
@@ -19,6 +15,10 @@ use crate::a::task_error::TaskError;
 use crate::a::task_result_kind::TaskResultKind;
 use crate::e::check_entry_owner::check_entry_owner;
 use crate::r::impl_resident_index_tree::c::impl_ingest_batches_push::a::entry_id_for::entry_id_for;
+use crate::a::embedding_mode::EmbeddingMode::Passage;
+use crate::a::resident_error::ResidentError::Index;
+use crate::a::resident_error::ResidentError::Task as ResidentErrorTask;
+use crate::c::resident_task::ResidentTask::Embed;
 use futures::FutureExt;
 use std::clone::Clone;
 use std::convert::AsRef;

@@ -1,4 +1,3 @@
-use crate::c::decode_error::DecodeError::Data;
 use crate::a::col_change_stamp::COL_CHANGE_STAMP;
 use crate::a::col_entry_id::COL_ENTRY_ID;
 use crate::c::decode_error::DecodeError;
@@ -6,6 +5,7 @@ use crate::a::file_info::FileInfo;
 use crate::c::parquet_decoder::ParquetDecoder;
 use crate::d::load_metadata::load_metadata;
 use crate::e::read_pairs::read_pairs;
+use crate::c::decode_error::DecodeError::Data;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

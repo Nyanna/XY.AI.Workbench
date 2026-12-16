@@ -1,10 +1,10 @@
-use crate::a::dispersion::Dispersion::CoefficientOfVariation;
-use crate::a::estimator::Estimator::Median;
 use crate::c::calibration_config::CalibrationConfig;
 use crate::a::name::Name;
 use crate::c::batch_size_capability::batch_sizeCapability;
 use crate::c::thread_count::thread_count;
 use crate::c::tile_size::tile_size;
+use crate::a::dispersion::Dispersion::CoefficientOfVariation;
+use crate::a::estimator::Estimator::Median;
 use std::default::Default;
 use std::option::Option::Some;
 use std::time::Duration;

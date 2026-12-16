@@ -1,6 +1,3 @@
-use crate::a::pooling::Pooling::Mean;
-use crate::a::pooling::Pooling::PerToken;
-use crate::b::format_error::FormatError::SchemaIncompatible;
 use crate::a::d_type_d::DTypeD;
 use crate::a::expected_pooling::EXPECTED_POOLING;
 use crate::b::format_error::FormatError;
@@ -28,6 +25,8 @@ use crate::a::mismatch::Mismatch;
 use crate::a::normalization::Normalization;
 use crate::a::pooling::Pooling;
 use crate::a::tokenizer_fingerprint::TokenizerFingerprint;
+use crate::e::load_header::a::impl_index_header_from_kv::a::pooling_from_text::pooling_from_text;
+use crate::b::format_error::FormatError::SchemaIncompatible;
 use std::iter::Iterator;
 use std::ops::FnOnce;
 use std::option::Option::None;
@@ -119,14 +118,6 @@ pub(crate) fn normalization_from_text(s: &str) -> Option<Normalization> {
     match s {
         "l2" => Some(Normalization::L2),
         "none" => Some(Normalization::None),
-        _ => None,
-    }
-}
-
-pub(crate) fn pooling_from_text(s: &str) -> Option<Pooling> {
-    match s {
-        "masked_mean" => Some(Mean),
-        "per_token" => Some(PerToken),
         _ => None,
     }
 }

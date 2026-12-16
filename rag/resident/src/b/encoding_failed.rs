@@ -1,5 +1,5 @@
-use crate::a::transformer_error::TransformerError::EncodingFailed;
 use crate::a::transformer_error::TransformerError;
+use crate::a::transformer_error::TransformerError::EncodingFailed;
 use std::convert::Into;
 use std::string::String;
 

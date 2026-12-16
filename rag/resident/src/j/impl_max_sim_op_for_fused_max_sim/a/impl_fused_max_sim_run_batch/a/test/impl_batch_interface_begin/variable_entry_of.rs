@@ -1,7 +1,7 @@
-use crate::c::segment_layout::SegmentLayout::Variable;
 use crate::b::region_handle::RegionHandle;
 use crate::d::segment_desc::SegmentDesc;
 use crate::j::impl_max_sim_op_for_fused_max_sim::a::impl_fused_max_sim_run_batch::a::impl_batch_interface_begin::tests::region_kernel::regionKernel;
+use crate::c::segment_layout::SegmentLayout::Variable;
 use std::option::Option::None;
 use std::option::Option::Some;
 

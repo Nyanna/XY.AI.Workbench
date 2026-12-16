@@ -1,7 +1,7 @@
-use crate::a::addr_layout_error::AddrLayoutError::Overflow;
-use crate::a::addr_layout_error::AddrLayoutError::ZeroStride;
 use crate::a::addr_layout_error::AddrLayoutError;
 use crate::a::fixed_layout::FixedLayout;
+use crate::a::addr_layout_error::AddrLayoutError::Overflow;
+use crate::a::addr_layout_error::AddrLayoutError::ZeroStride;
 use std::convert::From;
 use std::result::Result::Err;
 use std::result::Result::Ok;

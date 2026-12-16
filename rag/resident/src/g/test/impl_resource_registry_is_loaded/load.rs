@@ -1,7 +1,7 @@
-use crate::e::init_request::InitRequest::Started;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::d::load_ticket::LoadTicket;
 use crate::d::resource_registry::ResourceRegistry;
+use crate::e::init_request::InitRequest::Started;
 use std::time::Instant;
 
 pub(crate) fn load(registry: &ResourceRegistry<u32>, key: &str, now: Instant) {

@@ -1,10 +1,10 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::e::lane::Lane;
 use crate::f::lane_slot::LaneSlot;
 use crate::a::lock::lock;
 use std::mem::drop;
 use std::ops::DerefMut;
 use std::option::Option::Some;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl LaneSlot {
     pub(crate) fn give_back(&self, lane: Lane) {

@@ -1,7 +1,3 @@
-use crate::a::validity_kind::ValidityKind::Degenerate;
-use crate::a::validity_kind::ValidityKind::ExceedsMax;
-use crate::a::validity_kind::ValidityKind::NonFinite;
-use crate::a::validity_kind::ValidityKind::Valid;
 use crate::c::assessment::Assessment;
 use crate::d::bench_error::BenchError;
 use crate::a::deviation_config::DeviationConfig;
@@ -9,11 +5,15 @@ use crate::a::length_mismatch::LengthMismatch;
 use crate::a::row_metrics::RowMetrics;
 use crate::b::validity::Validity;
 use crate::f::assess::b::cosine_deviation::cosine_deviation;
+use crate::f::assess::a::degenerate::degenerate;
 use crate::f::assess::a::is_noise::is_noise;
 use crate::f::assess::a::norm::norm;
 use crate::f::assess::b::relative_error::relative_error;
 use crate::f::assess::b::top_k_overlap::top_k_overlap;
 use crate::d::verdict_fn::verdict;
+use crate::a::validity_kind::ValidityKind::ExceedsMax;
+use crate::a::validity_kind::ValidityKind::NonFinite;
+use crate::a::validity_kind::ValidityKind::Valid;
 use std::convert::From;
 use std::iter::Iterator;
 use std::ops::Fn;
@@ -21,7 +21,6 @@ use std::ops::Index;
 use std::option::Option::Some;
 use std::option::Option;
 use std::result::Result::Ok;
-use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
 
@@ -142,10 +141,6 @@ pub(crate) fn assess(
 pub(crate) const CONSTANT_ROW_EPS: f64 = 1e-9;
 
 pub(crate) const INVALID_CONFIGURATION: &str = "invalid configuration";
-
-pub(crate) fn degenerate(text: String) -> Assessment {
-    verdict(Degenerate, text)
-}
 
 pub(crate) fn first_non_finite(m: &[f32]) -> Option<usize> {
     m.iter().position(|x| !x.is_finite())

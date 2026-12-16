@@ -1,9 +1,9 @@
-use crate::a::device_handle::DeviceHandle::Cpu;
 use crate::i::impl_fused_max_sim_new::tests::cpu_ops::CpuOps;
 use crate::a::d_type_d::DTypeD;
 use crate::c::max_sim_error::MaxSimError;
 use crate::b::tile_ops::TileOps;
 use crate::c::tiled_max_sim::TiledMaxSim;
+use crate::a::device_handle::DeviceHandle::Cpu;
 use std::clone::Clone;
 use std::result::Result::Ok;
 use std::sync::Arc;

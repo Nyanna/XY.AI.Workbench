@@ -1,12 +1,12 @@
-use crate::c::max_sim_error::MaxSimError::Mismatch;
-use crate::c::segment_layout::SegmentLayout::Fixed;
-use crate::c::segment_layout::SegmentLayout::Variable;
 use crate::f::batch_executor::BatchExecutor;
 use crate::e::doc_segment::DocSegment;
 use crate::h::fused_max_sim::FusedMaxSim;
 use crate::c::max_sim_error::MaxSimError;
 use crate::d::segment_desc::SegmentDesc;
 use crate::f::top_k_request::TopKRequest;
+use crate::c::max_sim_error::MaxSimError::Mismatch;
+use crate::c::segment_layout::SegmentLayout::Fixed;
+use crate::c::segment_layout::SegmentLayout::Variable;
 use std::convert::From;
 use std::result::Result::Ok;
 use std::result::Result;

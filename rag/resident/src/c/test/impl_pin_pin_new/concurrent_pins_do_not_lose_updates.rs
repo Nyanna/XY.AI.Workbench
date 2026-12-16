@@ -1,8 +1,8 @@
-use std::thread::spawn;
 use crate::a::pin_count::PinCount;
 use crate::b::pin_pin::PinPin;
 use std::clone::Clone;
 use std::iter::Iterator;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

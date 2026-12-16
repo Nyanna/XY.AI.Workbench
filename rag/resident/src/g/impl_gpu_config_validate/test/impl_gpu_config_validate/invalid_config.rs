@@ -1,5 +1,5 @@
-use crate::f::gpu_error::GpuError::InvalidConfig;
 use crate::e::gpu_config::GpuConfig;
+use crate::f::gpu_error::GpuError::InvalidConfig;
 use std::result::Result::Err;
 use std::string::String;
 

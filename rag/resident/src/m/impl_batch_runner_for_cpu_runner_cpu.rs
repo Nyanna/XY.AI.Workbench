@@ -1,5 +1,3 @@
-use crate::a::launch::Launch::Finished;
-use std::mem::replace;
 use crate::a::batch::Batch;
 use crate::f::batch_runner::BatchRunner;
 use crate::k::cpu_context::CpuContext;
@@ -11,7 +9,9 @@ use crate::b::exec_batch::ExecBatch;
 use crate::e::lane::Lane;
 use crate::a::launch::Launch;
 use crate::a::row_span::RowSpan;
+use crate::a::launch::Launch::Finished;
 use log::warn;
+use std::mem::replace;
 use std::option::Option::None;
 use std::result::Result;
 use std::vec::Vec;

@@ -1,9 +1,9 @@
-use crate::a::slot_state::SlotState::Occupied;
-use crate::d::staging_error::StagingError::InvalidSlot;
 use crate::f::inner_staging::InnerStaging;
 use crate::a::slot_id::SlotId;
 use crate::e::slot_staging::SlotStaging;
 use crate::d::staging_error::StagingError;
+use crate::a::slot_state::SlotState::Occupied;
+use crate::d::staging_error::StagingError::InvalidSlot;
 use std::cmp::PartialEq;
 use std::option::Option::Some;
 use std::result::Result::Err;

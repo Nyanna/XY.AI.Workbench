@@ -1,5 +1,3 @@
-use std::fs::create_dir;
-use std::fs::write;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::b::entry_error::EntryError;
 use crate::a::entry_id::EntryId;
@@ -20,6 +18,8 @@ use crate::i::write_plan_registry::WritePlanRegistry;
 use crate::r::impl_resident_index_tree::c::impl_ingest_batches_push::a::entry_id_for::entry_id_for;
 use std::borrow::ToOwned;
 use std::default::Default;
+use std::fs::create_dir;
+use std::fs::write;
 use std::ops::Deref;
 use std::result::Result::Err;
 

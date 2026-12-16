@@ -1,5 +1,3 @@
-use crate::a::arena_kind::ArenaKind::Workspace;
-use crate::f::step_output::StepOutput::Device;
 use crate::c::access_region::AccessRegion;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::bytes_bytes::BytesBytes;
 use crate::a::d_type_d::DTypeD;
@@ -11,6 +9,8 @@ use crate::b::region_handle::RegionHandle;
 use crate::f::step_output::StepOutput;
 use crate::d::tensor_ref::TensorRef;
 use crate::b::tensor_ref_error::TensorRefError;
+use crate::a::arena_kind::ArenaKind::Workspace;
+use crate::f::step_output::StepOutput::Device;
 use std::sync::Arc;
 use std::sync::Mutex;
 

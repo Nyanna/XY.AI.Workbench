@@ -1,4 +1,3 @@
-use crate::b::batch_mode::BatchMode::Normal;
 use crate::b::batch_error_kernel::BatchErrorKernel;
 use crate::a::batch_id::BatchId;
 use crate::c::batch_inputs::BatchInputs;
@@ -9,6 +8,7 @@ use crate::j::impl_max_sim_op_for_fused_max_sim::a::impl_fused_max_sim_run_batch
 use crate::j::impl_max_sim_op_for_fused_max_sim::a::impl_fused_max_sim_run_batch::a::impl_batch_interface_begin::tests::inputs_kernel::inputsKernel;
 use crate::j::impl_max_sim_op_for_fused_max_sim::a::impl_fused_max_sim_run_batch::a::impl_batch_interface_begin::tests::scripted_kernel::scriptedKernel;
 use crate::j::impl_max_sim_op_for_fused_max_sim::a::impl_fused_max_sim_run_batch::a::impl_batch_interface_begin::tests::spec_kernel::specKernel;
+use crate::b::batch_mode::BatchMode::Normal;
 use std::clone::Clone;
 use std::result::Result::Err;
 use std::sync::Arc;

@@ -1,13 +1,13 @@
-use crate::c::slot_error::SlotError::TokensExceedClass;
-use std::sync::atomic::Ordering::Relaxed;
-use std::sync::atomic::Ordering::Release;
 use crate::c::slot_error::SlotError;
 use crate::a::slot_kernel::SlotKernel;
 use crate::a::slot_states::SlotStates;
+use crate::c::slot_error::SlotError::TokensExceedClass;
 use std::ops::Index;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::Ordering::Release;
 
 impl SlotStates {
     pub(crate) fn set_filled(&self, slot: SlotKernel, tokens: u32) -> Result<(), SlotError> {

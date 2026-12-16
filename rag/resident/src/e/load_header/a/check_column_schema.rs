@@ -1,7 +1,7 @@
-use arrow::datatypes::DataType::FixedSizeList;
-use crate::b::format_error::FormatError::ColumnSchemaMismatch;
 use crate::b::format_error::FormatError;
-use crate::c::column_schema::column_schema;
+use crate::c::column_schema::column_schema::column_schema;
+use crate::b::format_error::FormatError::ColumnSchemaMismatch;
+use arrow::datatypes::DataType::FixedSizeList;
 use arrow::datatypes::DataType;
 use arrow::datatypes::Schema;
 use std::cmp::PartialEq;

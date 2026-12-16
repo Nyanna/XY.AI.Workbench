@@ -1,4 +1,3 @@
-use crate::h::impl_entry_store_verify::a::verify_error::VerifyError::Entry;
 use crate::b::entry_error::EntryError;
 use crate::a::entry_id::EntryId;
 use crate::e::entry_store::EntryStore;
@@ -9,6 +8,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use crate::a::stamp::Stamp;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::f16_vector::f16_vector;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::real_store::real_store;
+use crate::h::impl_entry_store_verify::a::verify_error::VerifyError::Entry;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::ops::IndexMut;

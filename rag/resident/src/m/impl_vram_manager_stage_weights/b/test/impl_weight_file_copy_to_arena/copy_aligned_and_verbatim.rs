@@ -1,4 +1,3 @@
-use std::fs::remove_file;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::b::arena::Arena;
@@ -10,6 +9,7 @@ use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena
 use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena::tests::sample_weight::sampleWeight;
 use crate::m::impl_vram_manager_stage_weights::b::impl_weight_file_copy_to_arena::tests::weights_arena::weights_arena;
 use std::borrow::ToOwned;
+use std::fs::remove_file;
 use std::ops::Index;
 use std::sync::Mutex;
 use std::vec::Vec;

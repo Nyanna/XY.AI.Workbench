@@ -1,5 +1,3 @@
-use std::thread::scope;
-use std::thread::sleep;
 use crate::i::flight_completer::FlightCompleter;
 use crate::g::flight_load::FlightLoad;
 use crate::j::impl_single_flight_keys_in_flight::tests::flights::Flights;
@@ -13,6 +11,8 @@ use futures::executor::block_on;
 use std::option::Option::None;
 use std::result::Result::Ok;
 use std::sync::Mutex;
+use std::thread::scope;
+use std::thread::sleep;
 use std::time::Duration;
 
 #[test]

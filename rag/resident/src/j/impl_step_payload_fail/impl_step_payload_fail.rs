@@ -1,4 +1,3 @@
-use crate::a::task_state::TaskState::Claimed;
 use crate::b::complete_error::CompleteError;
 use crate::g::operation_node::OperationNode;
 use crate::h::planned_step::PlannedStep;
@@ -7,6 +6,7 @@ use crate::a::step_report::StepReport;
 use crate::f::task::Task;
 use crate::b::task_context::TaskContext;
 use crate::a::task_id::TaskId;
+use crate::a::task_state::TaskState::Claimed;
 use log::debug;
 use std::clone::Clone;
 use std::cmp::PartialEq;

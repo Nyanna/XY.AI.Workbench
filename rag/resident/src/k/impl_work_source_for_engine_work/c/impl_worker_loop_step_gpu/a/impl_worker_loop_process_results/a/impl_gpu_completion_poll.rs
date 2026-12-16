@@ -1,7 +1,3 @@
-use crate::a::taken_via::TakenVia::Callback;
-use crate::a::taken_via::TakenVia::EventQuery;
-use std::sync::atomic::Ordering::AcqRel;
-use std::sync::atomic::Ordering::Acquire;
 use crate::a::done::DONE;
 use crate::f::entry_gpu::EntryGpu;
 use crate::d::event::Event;
@@ -12,12 +8,16 @@ use crate::e::lane::Lane;
 use crate::a::pending_gpu::PENDINGGpu;
 use crate::a::slot_gpu::SlotGpu;
 use crate::a::lock::lock;
+use crate::a::taken_via::TakenVia::Callback;
+use crate::a::taken_via::TakenVia::EventQuery;
 use log::debug;
 use log::warn;
 use std::cmp::PartialEq;
 use std::ops::Index;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use std::sync::atomic::Ordering::AcqRel;
+use std::sync::atomic::Ordering::Acquire;
 use std::vec::Vec;
 
 impl GpuCompletion {

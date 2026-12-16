@@ -1,4 +1,3 @@
-use crate::a::metric::Metric::Dot;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::l::impl_cpu_context_score::a::cpu_score_request::CpuScoreRequest;
@@ -18,6 +17,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::dot_ref_cpu_subengine::dot_refCpuSubengine;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::f16_round::f16_round;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::request_cpu::requestCpu;
+use crate::a::metric::Metric::Dot;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::vec::Vec;

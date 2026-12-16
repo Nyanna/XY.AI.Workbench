@@ -1,5 +1,5 @@
-use std::slice::from_raw_parts;
 use crate::a::raw_buf::RawBuf;
+use std::slice::from_raw_parts;
 
 impl RawBuf {
     pub(crate) fn as_slice(&self) -> &[u8] {

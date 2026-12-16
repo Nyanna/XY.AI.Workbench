@@ -1,6 +1,3 @@
-use crate::a::advice_advice::AdviceAdvice::Sequential;
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::e::device_transfer_error::DeviceTransferError::Backend;
 use crate::b::arena_bytes::ArenaBytes;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::b::byte_range::ByteRange;
@@ -25,6 +22,9 @@ use crate::e::capture_stamps::capture_stamps;
 use crate::e::fetch_ranges::fetch_ranges;
 use crate::f::h2d::h2d;
 use crate::m::impl_device_transfer_load_segment::a::impl_device_transfer_load_segment_blocking::a::impl_device_transfer_try_direct::b::plan_direct::plan_direct;
+use crate::a::advice_advice::AdviceAdvice::Sequential;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::e::device_transfer_error::DeviceTransferError::Backend;
 use log::debug;
 use std::iter::Iterator;
 use std::option::Option::None;

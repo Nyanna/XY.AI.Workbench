@@ -1,8 +1,8 @@
-use crate::c::table_swap_error::TableSwapError::NoTable;
-use crate::d::abort_cause::AbortCause::Table;
 use crate::e::abort::Abort;
 use crate::a::evict_key::EvictKey;
 use crate::f::eviction_outcome::EvictionOutcome;
+use crate::d::abort_cause::AbortCause::Table;
+use crate::c::table_swap_error::TableSwapError::NoTable;
 use std::default::Default;
 use std::ops::Fn;
 use std::option::Option::Some;

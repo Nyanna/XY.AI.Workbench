@@ -1,12 +1,12 @@
+use crate::b::arena_capacities::ArenaCapacities;
+use crate::e::gpu_config::GpuConfig;
+use crate::a::mib_arenas::MIBArenas;
 use crate::a::arena_kind::ArenaKind::IndexSegments;
 use crate::a::arena_kind::ArenaKind::MappedHost;
 use crate::a::arena_kind::ArenaKind::ParameterBlock;
 use crate::a::arena_kind::ArenaKind::Staging;
 use crate::a::arena_kind::ArenaKind::Weights;
 use crate::a::arena_kind::ArenaKind::Workspace;
-use crate::b::arena_capacities::ArenaCapacities;
-use crate::e::gpu_config::GpuConfig;
-use crate::a::mib_arenas::MIBArenas;
 use std::default::Default;
 
 /// GPU configuration with `index_bytes` for the VRAM index segments and `workspace_bytes` for

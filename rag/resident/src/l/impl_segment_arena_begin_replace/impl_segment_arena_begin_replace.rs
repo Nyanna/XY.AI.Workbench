@@ -1,6 +1,3 @@
-use crate::d::segment_arena_error::SegmentArenaError::Exhausted;
-use crate::d::segment_arena_error::SegmentArenaError::ReplacementInProgress;
-use crate::d::segment_arena_error::SegmentArenaError::StaleRegion;
 use crate::f::allocator::Allocator;
 use crate::a::arena_budget::ArenaBudget;
 use crate::b::region_handle::RegionHandle;
@@ -11,6 +8,9 @@ use crate::g::segment_arena::SegmentArena;
 use crate::a::segment_arena_config::SegmentArenaConfig;
 use crate::d::segment_arena_error::SegmentArenaError;
 use crate::e::state_segment::StateSegment;
+use crate::d::segment_arena_error::SegmentArenaError::Exhausted;
+use crate::d::segment_arena_error::SegmentArenaError::ReplacementInProgress;
+use crate::d::segment_arena_error::SegmentArenaError::StaleRegion;
 use log::debug;
 use std::borrow::Borrow;
 use std::option::Option::Some;

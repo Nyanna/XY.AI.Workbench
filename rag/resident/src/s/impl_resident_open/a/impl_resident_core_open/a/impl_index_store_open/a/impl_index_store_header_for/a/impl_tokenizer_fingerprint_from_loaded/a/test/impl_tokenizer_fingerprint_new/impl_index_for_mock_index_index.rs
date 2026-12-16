@@ -1,4 +1,3 @@
-use crate::b::index_error::IndexError::Backend;
 use crate::a::access_method::AccessMethod;
 use crate::b::byte_range::ByteRange;
 use crate::a::d_type_d::DTypeD;
@@ -12,6 +11,7 @@ use crate::a::shared_bytes::SharedBytes;
 use crate::a::stamp::Stamp;
 use crate::c::stamp_observer::StampObserver;
 use crate::b::stamp_signal::StampSignal;
+use crate::b::index_error::IndexError::Backend;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::convert::From;

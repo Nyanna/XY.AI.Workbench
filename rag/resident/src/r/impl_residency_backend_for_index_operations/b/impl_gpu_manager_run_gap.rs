@@ -1,4 +1,3 @@
-use std::mem::take;
 use crate::a::entry_id::EntryId;
 use crate::r::impl_residency_backend_for_index_operations::a::gap_report_types::GapReportTypes;
 use crate::m::gpu_manager::GpuManager;
@@ -20,6 +19,7 @@ use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::iter::Extend;
 use std::iter::Iterator;
+use std::mem::take;
 use std::ops::Deref;
 use std::option::Option::Some;
 use std::result::Result::Err;

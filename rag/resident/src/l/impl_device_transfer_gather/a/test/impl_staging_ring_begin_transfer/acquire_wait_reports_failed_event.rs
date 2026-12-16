@@ -1,4 +1,3 @@
-use crate::d::staging_error::StagingError::Transfer;
 use crate::d::event::Event;
 use crate::c::mock_event_control::MockEventControl;
 use crate::a::slot_id::SlotId;
@@ -6,6 +5,7 @@ use crate::a::slot_state::SlotState;
 use crate::g::staging_ring::StagingRing;
 use crate::a::transfer_direction::TransferDirection;
 use crate::c::transfer_error::TransferError;
+use crate::d::staging_error::StagingError::Transfer;
 use std::option::Option::Some;
 use std::result::Result::Err;
 

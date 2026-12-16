@@ -1,8 +1,8 @@
-use std::sync::atomic::Ordering::AcqRel;
 use crate::a::pin_count::PinCount;
 use crate::b::pin_pin::PinPin;
 use std::ops::Drop;
 use std::option::Option::Some;
+use std::sync::atomic::Ordering::AcqRel;
 
 impl<R> Drop for PinPin<R> {
     fn drop(&mut self) {

@@ -1,10 +1,10 @@
+use crate::a::entry_id::EntryId;
+use crate::b::hit_result::HitResult;
+use crate::c::task_result::TaskResult;
 use crate::c::task_result::TaskResult::Embeddings;
 use crate::c::task_result::TaskResult::EntryRefs;
 use crate::c::task_result::TaskResult::Hits;
 use crate::c::task_result::TaskResult::Scores;
-use crate::a::entry_id::EntryId;
-use crate::b::hit_result::HitResult;
-use crate::c::task_result::TaskResult;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
 

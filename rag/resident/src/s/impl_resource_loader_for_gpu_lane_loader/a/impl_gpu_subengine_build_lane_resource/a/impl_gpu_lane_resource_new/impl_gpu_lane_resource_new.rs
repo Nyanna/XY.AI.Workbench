@@ -1,5 +1,3 @@
-use crate::a::lane_set_error::LaneSetError::InvalidLimit;
-use crate::a::lane_set_error::LaneSetError::NoLanes;
 use crate::a::batch_limit::BatchLimit;
 use crate::b::batch_meta::BatchMeta;
 use crate::b::batch_payload::BatchPayload;
@@ -17,6 +15,8 @@ use crate::b::load_meter::LoadMeter;
 use crate::d::queue::Queue;
 use crate::a::resource_kind::ResourceKind;
 use crate::b::subengine_notifier::SubengineNotifier;
+use crate::a::lane_set_error::LaneSetError::InvalidLimit;
+use crate::a::lane_set_error::LaneSetError::NoLanes;
 use std::collections::HashMap;
 use std::iter::IntoIterator;
 use std::iter::Iterator;

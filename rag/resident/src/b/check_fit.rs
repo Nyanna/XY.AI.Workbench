@@ -1,5 +1,5 @@
-use crate::a::budget_error::BudgetError::DoesNotFit;
 use crate::a::budget_error::BudgetError;
+use crate::a::budget_error::BudgetError::DoesNotFit;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

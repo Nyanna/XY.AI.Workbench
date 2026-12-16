@@ -1,9 +1,9 @@
-use std::panic::panic_any;
 use crate::d::background_pool::BackgroundPool;
 use crate::a::job_error::JobError;
 use crate::d::job_future::JobFuture;
 use crate::a::pool_error::PoolError;
 use std::convert::Into;
+use std::panic::panic_any;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 

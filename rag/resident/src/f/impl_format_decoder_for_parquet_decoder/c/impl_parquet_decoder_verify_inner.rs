@@ -1,5 +1,3 @@
-use crate::c::decode_error::DecodeError::Checksum;
-use crate::c::decode_error::DecodeError::Data;
 use crate::a::col_change_stamp::COL_CHANGE_STAMP;
 use crate::a::col_char_end::COL_CHAR_END;
 use crate::a::col_char_start::COL_CHAR_START;
@@ -21,6 +19,8 @@ use crate::e::load_header::load_header::load_header;
 use crate::d::open_reader::open_reader::open_reader;
 use crate::d::root_indices::root_indices;
 use crate::f::impl_format_decoder_for_parquet_decoder::b::total_rows::total_rows;
+use crate::c::decode_error::DecodeError::Checksum;
+use crate::c::decode_error::DecodeError::Data;
 use arrow::array::BinaryArray;
 use arrow::array::StringArray;
 use arrow::array::UInt64Array;

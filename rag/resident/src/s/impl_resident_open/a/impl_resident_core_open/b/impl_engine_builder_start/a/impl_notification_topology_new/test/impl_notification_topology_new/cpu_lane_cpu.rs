@@ -1,7 +1,7 @@
-use crate::a::device_handle::DeviceHandle::Cpu;
-use crate::a::lane_kind::LaneKind::Query;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
+use crate::a::device_handle::DeviceHandle::Cpu;
+use crate::a::lane_kind::LaneKind::Query;
 use std::option::Option::None;
 
 pub(crate) fn cpu_laneCpu() -> Lane {

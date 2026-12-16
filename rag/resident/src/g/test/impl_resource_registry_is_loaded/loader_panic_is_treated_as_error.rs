@@ -1,11 +1,11 @@
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::b::lifecycle_error::LifecycleError::Failed;
-use crate::e::init_request::InitRequest::Started;
 use crate::g::impl_resource_registry_is_loaded::tests::counting_loader::CountingLoader;
 use crate::d::load_ticket::LoadTicket;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::a::resource_state::ResourceState;
 use crate::g::impl_resource_registry_is_loaded::tests::registry_with::registry_with;
+use crate::e::init_request::InitRequest::Started;
+use crate::b::lifecycle_error::LifecycleError::Failed;
+use crate::a::memory_class::MemoryClass::Ram;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::time::Instant;

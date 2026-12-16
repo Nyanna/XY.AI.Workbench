@@ -1,5 +1,3 @@
-use crate::a::scoring::Scoring::DotProduct;
-use crate::c::task_result::TaskResult::Hits;
 use crate::b::candidate_similarity::CandidateSimilarity;
 use crate::c::entry_set::EntrySet;
 use crate::o::similarity_step_with::b::run_similarity::run_similarity::tests::fixed_similarity::FixedSimilarity;
@@ -12,6 +10,8 @@ use crate::e::similarity_params::SimilarityParams;
 use crate::o::similarity_step_with::b::run_similarity::run_similarity::tests::cand_similarity::candSimilarity;
 use crate::o::similarity_step_with::b::run_similarity::run_similarity::tests::params_similarity::paramsSimilarity;
 use crate::o::similarity_step_with::b::run_similarity::run_similarity::run_similarity;
+use crate::a::scoring::Scoring::DotProduct;
+use crate::c::task_result::TaskResult::Hits;
 
 #[test]
 fn rerank_and_task_result() {

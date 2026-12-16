@@ -1,7 +1,7 @@
-use crate::a::update_kind::UpdateKind::Bind;
 use crate::a::entry_id::EntryId;
 use crate::c::update::Update;
 use crate::d::update_queue::UpdateQueue;
+use crate::a::update_kind::UpdateKind::Bind;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
 

@@ -1,5 +1,5 @@
-use crate::a::embedding_input::EmbeddingInput::Many;
 use crate::a::embedding_input::EmbeddingInput;
+use crate::a::embedding_input::EmbeddingInput::Many;
 use std::convert::From;
 use std::string::String;
 use std::vec::Vec;

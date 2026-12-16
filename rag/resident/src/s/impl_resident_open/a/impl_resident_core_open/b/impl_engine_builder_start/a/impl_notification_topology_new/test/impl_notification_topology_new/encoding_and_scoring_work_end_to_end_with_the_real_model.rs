@@ -1,4 +1,3 @@
-use crate::a::metric::Metric::Dot;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::j::impl_cpu_manager_attach::a::cpu_index_spec::CpuIndexSpec;
@@ -7,7 +6,7 @@ use crate::l::impl_cpu_context_score::a::cpu_score_request::CpuScoreRequest;
 use crate::l::impl_cpu_context_score::b::cpu_score_result::CpuScoreResult;
 use crate::l::impl_cpu_context_score::a::cpu_scored::CpuScored;
 use crate::j::cpu_subengine::CpuSubengine;
-use crate::q::cpu_handle_factory_with_scoring::a::cpu_subengine_config::CpuSubengineConfig;
+use crate::q::cpu_handle_factory_with_scoring::a::build_cpu_handle::a::cpu_subengine_config::CpuSubengineConfig;
 use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
 use crate::b::index_header::IndexHeader;
@@ -30,6 +29,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::spec_cpu::specCpu;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::sub_with::sub_with;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::write_index::write_index;
+use crate::a::metric::Metric::Dot;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::ops::Add;

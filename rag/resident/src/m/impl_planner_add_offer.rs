@@ -1,4 +1,3 @@
-use crate::a::planner_config_error::PlannerConfigError::UnknownSubengine;
 use crate::d::engine_state::EngineState;
 use crate::k::planner::Planner;
 use crate::a::planner_config_error::PlannerConfigError;
@@ -6,6 +5,7 @@ use crate::a::resource_kind::ResourceKind;
 use crate::e::state_planner::StatePlanner;
 use crate::a::push_unique::push_unique;
 use crate::a::write_planner::writePlanner;
+use crate::a::planner_config_error::PlannerConfigError::UnknownSubengine;
 use std::ops::IndexMut;
 use std::result::Result::Ok;
 use std::result::Result;

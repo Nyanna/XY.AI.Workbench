@@ -1,5 +1,3 @@
-use crate::a::tier_eviction::TierEviction::Vram;
-use crate::e::gpu_manager_error::GpuManagerError::Mapping;
 use crate::a::addr::Addr;
 use crate::g::address_map::AddressMap;
 use crate::f::entry_address::EntryAddress;
@@ -36,6 +34,8 @@ use crate::a::structure_lock::StructureLock;
 use crate::c::track_spec::TrackSpec;
 use crate::d::update_queue::UpdateQueue;
 use crate::a::lock::lock;
+use crate::e::gpu_manager_error::GpuManagerError::Mapping;
+use crate::a::tier_eviction::TierEviction::Vram;
 use log::error;
 use log::info;
 use std::clone::Clone;

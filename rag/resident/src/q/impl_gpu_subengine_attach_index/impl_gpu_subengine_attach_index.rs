@@ -1,7 +1,3 @@
-use crate::a::resource_kind::ResourceKind::Index;
-use crate::f::gpu_error::GpuError::AlreadyAttached;
-use crate::f::gpu_error::GpuError::IndexMemory as GpuErrorIndexMemory;
-use crate::f::gpu_error::GpuError::InvalidConfig;
 use crate::g::allocator_set::AllocatorSet;
 use crate::b::arena_capacities::ArenaCapacities;
 use crate::a::d_type_d::DTypeD;
@@ -30,6 +26,10 @@ use crate::g::table_swap::TableSwap;
 use crate::a::tier_budget::TierBudget;
 use crate::j::vram_manager::VramManager;
 use crate::a::lock::lock;
+use crate::f::gpu_error::GpuError::AlreadyAttached;
+use crate::f::gpu_error::GpuError::IndexMemory as GpuErrorIndexMemory;
+use crate::f::gpu_error::GpuError::InvalidConfig;
+use crate::a::resource_kind::ResourceKind::Index;
 use std::clone::Clone;
 use std::cmp::Ord;
 use std::default::Default;

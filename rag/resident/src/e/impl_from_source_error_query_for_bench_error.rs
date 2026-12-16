@@ -1,6 +1,6 @@
-use crate::d::bench_error::BenchError::Source;
 use crate::d::bench_error::BenchError;
 use crate::b::source_error_query::SourceErrorQuery;
+use crate::d::bench_error::BenchError::Source;
 use std::convert::From;
 
 impl From<SourceErrorQuery> for BenchError {

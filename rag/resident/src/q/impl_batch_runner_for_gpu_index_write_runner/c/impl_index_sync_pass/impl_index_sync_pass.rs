@@ -1,4 +1,3 @@
-use std::mem::take;
 use crate::l::communication_slot::CommunicationSlot;
 use crate::a::completion_error::CompletionError;
 use crate::b::embedding_write::EmbeddingWrite;
@@ -14,6 +13,7 @@ use std::clone::Clone;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::mem::drop;
+use std::mem::take;
 use std::ops::DerefMut;
 use std::result::Result::Ok;
 use std::result::Result;

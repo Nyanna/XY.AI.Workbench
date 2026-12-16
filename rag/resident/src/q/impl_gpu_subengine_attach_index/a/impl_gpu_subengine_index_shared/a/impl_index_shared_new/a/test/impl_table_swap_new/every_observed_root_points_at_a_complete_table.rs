@@ -1,7 +1,3 @@
-use std::sync::atomic::Ordering::Acquire;
-use std::sync::atomic::Ordering::Relaxed;
-use std::sync::atomic::Ordering::Release;
-use std::thread::spawn;
 use crate::f::allocator::Allocator;
 use crate::a::host_root_slot::HostRootSlot;
 use crate::a::root_sentinel::ROOT_SENTINEL;
@@ -21,6 +17,10 @@ use std::ops::Index;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering::Acquire;
+use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::Ordering::Release;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

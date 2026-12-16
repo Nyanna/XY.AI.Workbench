@@ -1,6 +1,6 @@
+use crate::d::segment_desc::SegmentDesc;
 use crate::c::segment_layout::SegmentLayout::Fixed;
 use crate::c::segment_layout::SegmentLayout::Variable;
-use crate::d::segment_desc::SegmentDesc;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;

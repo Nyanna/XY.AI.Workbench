@@ -1,7 +1,3 @@
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Gpu;
-use crate::a::queue_kind::QueueKind::Shared;
-use crate::b::engine_error::EngineError::ShutdownFailed;
 use crate::a::abort_step::AbortStep;
 use crate::c::claim_queue::ClaimQueue;
 use crate::a::closed_gate::ClosedGate;
@@ -22,6 +18,10 @@ use crate::j::subengine_handle::SubengineHandle;
 use crate::f::task::Task;
 use crate::b::task_meta::TaskMeta;
 use crate::a::lock::lock;
+use crate::b::engine_error::EngineError::ShutdownFailed;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
 use std::clone::Clone;
 use std::convert::From;
 use std::marker::Send;

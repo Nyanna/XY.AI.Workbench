@@ -1,8 +1,8 @@
-use crate::a::dispersion::Dispersion::CoefficientOfVariation;
-use crate::a::dispersion::Dispersion::TrimmedRange;
 use crate::a::dispersion::Dispersion;
 use crate::g::run_calibration::c::impl_runner_measure_group::b::impl_runner_time_phase::a::median_of_sorted_statistics::median_of_sortedStatistics;
 use crate::g::run_calibration::c::impl_runner_measure_group::b::impl_runner_time_phase::a::sorted_valid::sorted_valid;
+use crate::a::dispersion::Dispersion::CoefficientOfVariation;
+use crate::a::dispersion::Dispersion::TrimmedRange;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::ops::Sub;

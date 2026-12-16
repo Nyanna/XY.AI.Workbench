@@ -1,11 +1,11 @@
-use crate::a::side::Side::Candidate;
-use crate::a::side::Side::Reference;
-use crate::b::deviation_kind::DeviationKind::CountMismatch;
-use crate::b::deviation_kind::DeviationKind::RankMismatch;
-use crate::b::deviation_kind::DeviationKind::ValueMismatch;
 use crate::c::deviation::Deviation;
 use crate::a::hit_topk::HitTopk;
 use crate::a::segment_id::SegmentId;
+use crate::b::deviation_kind::DeviationKind::CountMismatch;
+use crate::b::deviation_kind::DeviationKind::RankMismatch;
+use crate::b::deviation_kind::DeviationKind::ValueMismatch;
+use crate::a::side::Side::Candidate;
+use crate::a::side::Side::Reference;
 use std::cmp::Ord;
 use std::convert::From;
 use std::iter::Iterator;

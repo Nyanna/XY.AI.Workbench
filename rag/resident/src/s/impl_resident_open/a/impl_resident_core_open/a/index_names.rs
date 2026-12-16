@@ -1,9 +1,9 @@
-use crate::a::resident_error::ResidentError::Io;
-use std::fs::read_dir;
 use crate::a::resident_error::ResidentError;
+use crate::a::resident_error::ResidentError::Io;
 use std::borrow::ToOwned;
 use std::cmp::PartialEq;
 use std::ffi::OsStr;
+use std::fs::read_dir;
 use std::option::Option::Some;
 use std::path::Path;
 use std::result::Result::Ok;

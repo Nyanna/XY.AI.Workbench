@@ -1,7 +1,3 @@
-use crate::c::row_lookup::RowLookup::Failed;
-use crate::c::row_lookup::RowLookup::Found;
-use crate::c::row_lookup::RowLookup::Unavailable;
-use crate::c::row_lookup::RowLookup::Unknown;
 use crate::a::batch_rows_index::BATCH_ROWSIndex;
 use crate::a::backing::Backing;
 use crate::b::decoded_batch::DecodedBatch;
@@ -13,6 +9,10 @@ use crate::d::lazy_index_file::LazyIndexFile;
 use crate::c::loaded_index::LoadedIndex;
 use crate::a::open_error::OpenError;
 use crate::c::row_lookup::RowLookup;
+use crate::c::row_lookup::RowLookup::Failed;
+use crate::c::row_lookup::RowLookup::Found;
+use crate::c::row_lookup::RowLookup::Unavailable;
+use crate::c::row_lookup::RowLookup::Unknown;
 use std::cmp::Ord;
 use std::ops::Index;
 use std::option::Option::Some;

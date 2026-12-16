@@ -1,8 +1,8 @@
-use crate::a::encoding_error::EncodingError::InvalidSchema;
-use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::MultiVector;
 use crate::a::encoding_error::EncodingError;
 use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema;
 use crate::a::multi_vector_schema::MultiVectorSchema;
+use crate::a::encoding_error::EncodingError::InvalidSchema;
+use crate::f::encode_and_batch::a::encoding_schema::EncodingSchema::MultiVector;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

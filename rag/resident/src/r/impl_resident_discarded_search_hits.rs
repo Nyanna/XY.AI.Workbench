@@ -1,5 +1,5 @@
-use std::sync::atomic::Ordering::Relaxed;
 use crate::q::resident::Resident;
+use std::sync::atomic::Ordering::Relaxed;
 
 impl Resident {
     /// Total hits omitted because their index entries disappeared after scoring.

@@ -1,6 +1,6 @@
-use std::thread::current;
 use crate::a::blocking_error::BlockingError;
 use crate::b::read_blocking::read_blocking;
+use std::thread::current;
 use tokio::runtime::Builder;
 use tokio::test;
 

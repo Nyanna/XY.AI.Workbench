@@ -1,5 +1,3 @@
-use crate::b::residency_error_residency::ResidencyErrorResidency::Backend;
-use crate::b::residency_error_residency::ResidencyErrorResidency::UnknownIndex;
 use crate::a::gate_residency::GateResidency;
 use crate::g::index_entry::IndexEntry;
 use crate::a::index_id::IndexId;
@@ -7,6 +5,8 @@ use crate::e::residency_backend::ResidencyBackend;
 use crate::h::residency_controller::ResidencyController;
 use crate::b::residency_error_residency::ResidencyErrorResidency;
 use crate::a::lock::lock;
+use crate::b::residency_error_residency::ResidencyErrorResidency::Backend;
+use crate::b::residency_error_residency::ResidencyErrorResidency::UnknownIndex;
 use log::warn;
 use std::clone::Clone;
 use std::option::Option::None;

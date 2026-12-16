@@ -1,4 +1,3 @@
-use crate::c::table_swap_error::TableSwapError::Decode;
 use crate::a::arena_kind::ArenaKind;
 use crate::a::generation::Generation;
 use crate::b::region_error::RegionError;
@@ -7,6 +6,7 @@ use crate::a::segment_bytes_table::SEGMENT_BYTESTable;
 use crate::c::segment_table::SegmentTable;
 use crate::a::table_header_bytes::TABLE_HEADER_BYTES;
 use crate::c::table_swap_error::TableSwapError;
+use crate::c::table_swap_error::TableSwapError::Decode;
 use std::convert::From;
 use std::convert::TryFrom;
 use std::ops::Fn;

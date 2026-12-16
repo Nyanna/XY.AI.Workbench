@@ -1,15 +1,15 @@
-use crate::a::update_kind::UpdateKind::Bind;
-use crate::a::update_kind::UpdateKind::Unbind;
-use std::mem::take;
 use crate::g::address_map::AddressMap;
 use crate::a::entry_id::EntryId;
 use crate::d::residency_directory::ResidencyDirectory;
 use crate::c::update::Update;
 use crate::d::update_queue::UpdateQueue;
 use crate::c::warning::Warning;
+use crate::a::update_kind::UpdateKind::Bind;
+use crate::a::update_kind::UpdateKind::Unbind;
 use std::cmp::PartialEq;
 use std::iter::Extend;
 use std::iter::Iterator;
+use std::mem::take;
 use std::ops::DerefMut;
 use std::vec::Vec;
 

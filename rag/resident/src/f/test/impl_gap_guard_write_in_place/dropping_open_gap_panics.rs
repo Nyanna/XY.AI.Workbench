@@ -1,9 +1,9 @@
-use std::sync::atomic::Ordering::Release;
 use crate::b::doorbell::Doorbell;
 use crate::a::doorbell_cell::DoorbellCell;
 use crate::c::doorbell_error::DoorbellError;
 use crate::c::gap::Gap;
 use crate::f::impl_gap_guard_write_in_place::tests::setup_doorbell::setupDoorbell;
+use std::sync::atomic::Ordering::Release;
 
 #[test]
 #[should_panic(expected = "without close")]

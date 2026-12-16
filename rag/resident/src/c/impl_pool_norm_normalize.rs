@@ -1,9 +1,9 @@
-use crate::a::normalization::Normalization::None;
-use crate::a::pool_norm_error::PoolNormError::ShapeMismatch;
-use crate::a::pool_norm_error::PoolNormError::ZeroDimension;
 use crate::a::norm_epsilon::NORM_EPSILON;
 use crate::b::pool_norm::PoolNorm;
 use crate::a::pool_norm_error::PoolNormError;
+use crate::a::normalization::Normalization::None;
+use crate::a::pool_norm_error::PoolNormError::ShapeMismatch;
+use crate::a::pool_norm_error::PoolNormError::ZeroDimension;
 use std::cmp::PartialEq;
 use std::convert::From;
 use std::iter::Iterator;

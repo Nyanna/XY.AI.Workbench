@@ -1,3 +1,2 @@
-pub(crate) mod impl_notifier_worker_epoch;
 pub(crate) mod impl_notifier_worker_new;
-pub(crate) mod impl_notifier_worker_park_while_unchanged;
+pub(crate) mod worker_loop_worker;

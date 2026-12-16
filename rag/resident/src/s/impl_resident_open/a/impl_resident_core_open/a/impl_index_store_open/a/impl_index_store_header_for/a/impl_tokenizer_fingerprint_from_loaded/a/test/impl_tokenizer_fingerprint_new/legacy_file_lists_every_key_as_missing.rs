@@ -1,4 +1,3 @@
-use crate::b::format_error::FormatError::SchemaIncompatible;
 use crate::c::decode_error::DecodeError;
 use crate::a::file_info::FileInfo;
 use crate::c::format_decoder::FormatDecoder;
@@ -8,6 +7,7 @@ use crate::c::parquet_decoder::ParquetDecoder;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::decoder::decoder;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::format_error_fn::format_error;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::write_parts::write_parts;
+use crate::b::format_error::FormatError::SchemaIncompatible;
 use arrow::array::ArrayRef;
 use arrow::array::UInt64Array;
 use arrow::datatypes::DataType;

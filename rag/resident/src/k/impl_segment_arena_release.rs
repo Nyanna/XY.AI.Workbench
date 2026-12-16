@@ -1,7 +1,3 @@
-use crate::d::segment_arena_error::SegmentArenaError::ReplacementInProgress;
-use crate::d::segment_arena_error::SegmentArenaError::StaleRegion;
-use crate::e::readers::Readers::After;
-use crate::e::readers::Readers::None;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::a::arena_budget::ArenaBudget;
@@ -14,6 +10,10 @@ use crate::g::segment_arena::SegmentArena;
 use crate::d::segment_arena_error::SegmentArenaError;
 use crate::e::state_segment::StateSegment;
 use crate::e::map_allocator_error::map_allocator_error;
+use crate::e::readers::Readers::After;
+use crate::e::readers::Readers::None;
+use crate::d::segment_arena_error::SegmentArenaError::ReplacementInProgress;
+use crate::d::segment_arena_error::SegmentArenaError::StaleRegion;
 use log::debug;
 use std::borrow::Borrow;
 use std::cmp::PartialEq;

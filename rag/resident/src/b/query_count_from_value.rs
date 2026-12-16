@@ -1,7 +1,7 @@
+use crate::a::batch_error_bench::BatchErrorBench;
 use crate::a::batch_error_bench::BatchErrorBench::NotNumeric;
 use crate::a::batch_error_bench::BatchErrorBench::TooLarge;
 use crate::a::batch_error_bench::BatchErrorBench::Zero;
-use crate::a::batch_error_bench::BatchErrorBench;
 use std::cmp::Ord;
 use std::convert::TryFrom;
 use std::iter::Iterator;

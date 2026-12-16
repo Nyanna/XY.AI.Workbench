@@ -1,8 +1,8 @@
-use crate::a::metric::Metric::Dot;
-use crate::a::metric::Metric::NegL2Sq;
 use crate::a::kernel_score_dot::KERNEL_SCORE_DOT;
 use crate::a::kernel_score_negl2::KERNEL_SCORE_NEGL2;
 use crate::a::metric::Metric;
+use crate::a::metric::Metric::Dot;
+use crate::a::metric::Metric::NegL2Sq;
 
 impl Metric {
     pub(crate) fn kernel_name(self) -> &'static str {

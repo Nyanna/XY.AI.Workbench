@@ -1,6 +1,6 @@
+use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::a::access_error::AccessError::OutOfBounds;
 use crate::a::adapter_error::AdapterError::Overflow;
-use crate::b::backend_error_memory::BackendErrorMemory;
 use std::clone::Clone;
 use std::convert::From;
 

@@ -1,9 +1,9 @@
-use crate::a::tier_eviction::TierEviction::Ram;
 use crate::i::eviction::Eviction;
 use crate::b::eviction_decision::EvictionDecision;
 use crate::f::eviction_outcome::EvictionOutcome;
-use crate::tests::impl_fx_eviction_add::a::fx_eviction::fx_eviction::FxEviction;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::fx_eviction::FxEviction;
 use crate::c::track_spec::TrackSpec;
+use crate::a::tier_eviction::TierEviction::Ram;
 
 #[test]
 fn evict_idle_with_earlier_now_does_not_panic() {

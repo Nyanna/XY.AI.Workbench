@@ -1,4 +1,3 @@
-use crate::d::scope::Scope::All;
 use crate::a::access_method::AccessMethod;
 use crate::c::entry_set::EntrySet;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::fake_index_scope::FakeIndexScope;
@@ -7,6 +6,7 @@ use crate::f::resolve_context::ResolveContext;
 use crate::c::resolve_error::ResolveError;
 use crate::h::scope_resolver_registry::ScopeResolverRegistry;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::ctx::ctx;
+use crate::d::scope::Scope::All;
 use std::option::Option::None;
 
 #[test]

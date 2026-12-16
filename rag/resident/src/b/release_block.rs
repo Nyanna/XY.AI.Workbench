@@ -1,9 +1,8 @@
+use crate::a::block::Block;
+use crate::a::text_gpu::textGpu;
 use cudarc::driver::result::free_async;
 use cudarc::driver::result::free_host;
 use cudarc::driver::sys::CUstream;
-use crate::a::block::Block;
-use crate::a::text_gpu::textGpu;
-use cudarc::driver::result;
 use libc::c_void;
 use std::result::Result;
 use std::string::String;

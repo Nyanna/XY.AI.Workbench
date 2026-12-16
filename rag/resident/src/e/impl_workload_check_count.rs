@@ -1,7 +1,7 @@
-use crate::d::bench_error::BenchError::TooManyQueries;
 use crate::d::bench_error::BenchError;
 use crate::c::workload::Workload;
 use crate::a::workload_config::WorkloadConfig;
+use crate::d::bench_error::BenchError::TooManyQueries;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

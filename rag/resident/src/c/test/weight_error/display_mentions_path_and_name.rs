@@ -1,5 +1,5 @@
-use crate::c::weight_error::WeightError::InvalidFormat;
 use crate::c::weight_error::WeightError;
+use crate::c::weight_error::WeightError::InvalidFormat;
 use std::convert::From;
 use std::convert::Into;
 use std::path::PathBuf;

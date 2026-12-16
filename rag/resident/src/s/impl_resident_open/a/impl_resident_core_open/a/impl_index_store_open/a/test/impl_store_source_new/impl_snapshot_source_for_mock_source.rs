@@ -1,5 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
-use std::thread::sleep;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::mock_source::MockSource;
 use crate::d::snapshot::Snapshot;
 use crate::e::snapshot_source::SnapshotSource;
@@ -9,6 +7,8 @@ use std::cmp::PartialEq;
 use std::ops::DerefMut;
 use std::option::Option::None;
 use std::option::Option;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::sleep;
 
 impl SnapshotSource for MockSource {
     fn mark_saved(&self, token: SnapshotToken) {

@@ -1,4 +1,3 @@
-use crate::c::max_sim_error::MaxSimError::Unavailable;
 use crate::f::batch_executor::BatchExecutor;
 use crate::g::batch_interface::BatchInterface;
 use crate::a::d_type_d::DTypeD;
@@ -9,6 +8,7 @@ use crate::h::fused_max_sim::FusedMaxSim;
 use crate::c::max_sim_error::MaxSimError;
 use crate::b::region_handle::RegionHandle;
 use crate::c::has_scoring_kernel::has_scoring_kernel;
+use crate::c::max_sim_error::MaxSimError::Unavailable;
 use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;

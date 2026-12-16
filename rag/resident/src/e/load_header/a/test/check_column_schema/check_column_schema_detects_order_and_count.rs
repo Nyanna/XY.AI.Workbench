@@ -1,6 +1,6 @@
 use crate::b::format_error::FormatError;
 use crate::e::load_header::a::check_column_schema::check_column_schema;
-use crate::c::column_schema::column_schema;
+use crate::c::column_schema::column_schema::column_schema;
 use arrow::datatypes::Field;
 use arrow::datatypes::Schema;
 use std::clone::Clone;

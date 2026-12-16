@@ -1,5 +1,3 @@
-use std::thread::sleep;
-use std::thread::spawn;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
 use crate::b::event_signal::EventSignal;
@@ -7,6 +5,8 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::result::Result::Ok;
 use std::string::ToString;
+use std::thread::sleep;
+use std::thread::spawn;
 use std::time::Duration;
 use std::vec::Vec;
 

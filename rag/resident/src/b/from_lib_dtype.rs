@@ -1,7 +1,7 @@
-use candle_core::DType;
-use crate::a::adapter_error::AdapterError::UnsupportedLibDType;
 use crate::a::adapter_error::AdapterError;
 use crate::a::d_type_d::DTypeD;
+use crate::a::adapter_error::AdapterError::UnsupportedLibDType;
+use candle_core::DType;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

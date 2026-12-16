@@ -1,6 +1,3 @@
-use crate::a::tokenizer_load_error::TokenizerLoadError::Normalization;
-use crate::a::tokenizer_source::TokenizerSource::File;
-use crate::a::tokenizer_source::TokenizerSource::Loaded;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::b::resolved_normalization::ResolvedNormalization;
 use crate::a::resource_loader::ResourceLoader;
@@ -9,6 +6,9 @@ use crate::c::tokenizer_loader::TokenizerLoader;
 use crate::a::tokenizer_schema::TokenizerSchema;
 use crate::a::path_id::path_id;
 use crate::b::read_tokenizer::read_tokenizer;
+use crate::a::tokenizer_load_error::TokenizerLoadError::Normalization;
+use crate::a::tokenizer_source::TokenizerSource::File;
+use crate::a::tokenizer_source::TokenizerSource::Loaded;
 use std::clone::Clone;
 use std::option::Option::None;
 use std::option::Option::Some;

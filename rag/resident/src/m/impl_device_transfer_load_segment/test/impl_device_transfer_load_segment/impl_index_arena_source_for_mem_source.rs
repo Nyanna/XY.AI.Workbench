@@ -1,4 +1,3 @@
-use crate::b::arena_bytes::ArenaBytes::Ordinary;
 use crate::b::advice_target::AdviceTarget;
 use crate::b::arena_bytes::ArenaBytes;
 use crate::d::index::Index;
@@ -6,6 +5,7 @@ use crate::e::index_arena_source::IndexArenaSource;
 use crate::b::index_error::IndexError;
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::mem_source::MemSource;
 use crate::b::byte_range::ByteRange as IndexByteRange;
+use crate::b::arena_bytes::ArenaBytes::Ordinary;
 use std::option::Option::None;
 use std::option::Option;
 use std::result::Result::Ok;

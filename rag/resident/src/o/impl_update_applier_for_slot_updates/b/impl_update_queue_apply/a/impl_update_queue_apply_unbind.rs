@@ -1,5 +1,3 @@
-use crate::a::update_kind::UpdateKind::Unbind;
-use crate::c::warning::Warning::UnmappedTarget;
 use crate::g::address_map::AddressMap;
 use crate::f::entry_address::EntryAddress;
 use crate::a::entry_id::EntryId;
@@ -14,6 +12,8 @@ use crate::b::slot_ref::SlotRef;
 use crate::c::update::Update;
 use crate::d::update_queue::UpdateQueue;
 use crate::c::warning::Warning;
+use crate::a::update_kind::UpdateKind::Unbind;
+use crate::c::warning::Warning::UnmappedTarget;
 use std::cmp::PartialEq;
 use std::option::Option::None;
 use std::option::Option::Some;

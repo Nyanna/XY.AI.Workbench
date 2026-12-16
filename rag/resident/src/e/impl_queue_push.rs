@@ -1,4 +1,3 @@
-use crossbeam::epoch::pin;
 use crate::b::channels::Channels;
 use crate::b::item::Item;
 use crate::c::node_queue::NodeQueue;
@@ -9,6 +8,7 @@ use crate::c::ticket::Ticket;
 use crossbeam::epoch::Atomic;
 use crossbeam::epoch::Owned;
 use crossbeam::epoch::Shared;
+use crossbeam::epoch::pin;
 use std::cell::UnsafeCell;
 use std::clone::Clone;
 use std::marker::Send;

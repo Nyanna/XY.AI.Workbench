@@ -1,5 +1,3 @@
-use crate::b::hit_resolve_error::HitResolveError::MissingMapping;
-use crate::b::hit_resolve_error::HitResolveError::StaleGeneration;
 use crate::b::entry_ref::EntryRef;
 use crate::a::generation::Generation;
 use crate::b::hit_resolve_error::HitResolveError;
@@ -10,6 +8,8 @@ use crate::a::segment_id::SegmentId;
 use crate::c::segment_spec::SegmentSpec;
 use crate::e::slot_assignment::SlotAssignment;
 use crate::a::slot_kernel::SlotKernel;
+use crate::b::hit_resolve_error::HitResolveError::MissingMapping;
+use crate::b::hit_resolve_error::HitResolveError::StaleGeneration;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::option::Option::None;

@@ -1,8 +1,8 @@
-use crate::c::iter_inner::IterInner::Bitmap;
-use crate::c::iter_inner::IterInner::Runs;
 use crate::b::bit_iter::BitIter;
 use crate::c::iter_inner::IterInner;
 use crate::a::raw_entry_id::RawEntryId;
+use crate::c::iter_inner::IterInner::Bitmap;
+use crate::c::iter_inner::IterInner::Runs;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;

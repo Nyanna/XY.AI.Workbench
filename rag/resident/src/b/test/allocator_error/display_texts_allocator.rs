@@ -1,6 +1,6 @@
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::b::allocator_error::AllocatorError::OutOfMemory;
 use crate::b::allocator_error::AllocatorError;
+use crate::b::allocator_error::AllocatorError::OutOfMemory;
+use crate::a::arena_kind::ArenaKind::Weights;
 use std::string::ToString;
 
 #[test]

@@ -1,8 +1,8 @@
-use crate::d::segment_arena_error::SegmentArenaError::Exhausted;
-use crate::e::exec_error::ExecError::Progress;
-use std::error::Error;
 use crate::e::exec_error::ExecError;
+use crate::e::exec_error::ExecError::Progress;
+use crate::d::segment_arena_error::SegmentArenaError::Exhausted;
 use std::clone::Clone;
+use std::error::Error;
 use std::string::ToString;
 
 #[test]

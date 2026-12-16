@@ -1,5 +1,3 @@
-use crate::a::embedding_mode::EmbeddingMode::Query;
-use crate::a::pooling::Pooling::PerToken;
 use crate::c::capability_set::CapabilitySet;
 use crate::b::expand_error_expander::ExpandErrorExpander;
 use crate::b::idle_notification::IdleNotification;
@@ -13,6 +11,8 @@ use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_
 use crate::j::impl_expander_for_standard_expander::a::expand::expand::expand;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::kinds_fn::kinds;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::models_with::models_with;
+use crate::a::embedding_mode::EmbeddingMode::Query;
+use crate::a::pooling::Pooling::PerToken;
 use std::option::Option::None;
 
 #[test]

@@ -1,6 +1,6 @@
-use crate::a::execution_environment::ExecutionEnvironment::GpuOnly;
 use crate::h::planned_operation::PlannedOperation;
 use crate::e::resource_requirements::ResourceRequirements;
+use crate::a::execution_environment::ExecutionEnvironment::GpuOnly;
 use std::cmp::PartialEq;
 use std::option::Option::Some;
 use std::option::Option;

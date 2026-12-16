@@ -1,10 +1,10 @@
-use crate::b::backend_error_memory::BackendErrorMemory::StaleRegion;
 use crate::b::arena_buf::ArenaBuf;
 use crate::a::arena_kind::ArenaKind;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::e::bookkeeping::Bookkeeping;
 use crate::h::inner_cpu::InnerCpu;
 use crate::b::region_handle::RegionHandle;
+use crate::b::backend_error_memory::BackendErrorMemory::StaleRegion;
 use std::convert::TryFrom;
 use std::result::Result::Err;
 use std::result::Result::Ok;

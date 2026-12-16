@@ -1,12 +1,12 @@
-use std::sync::atomic::Ordering::SeqCst;
-use std::thread::sleep;
-use std::thread::spawn;
-use std::time::Duration;
 use crate::d::completion_notifier::CompletionNotifier;
 use crate::h::impl_task_wait::a::impl_completion_notifier_wait_for_terminal::impl_completion_notifier_wait_for_terminal::tests::block_on::block_on;
 use std::clone::Clone;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::sleep;
+use std::thread::spawn;
+use std::time::Duration;
 
 #[test]
 fn cross_thread_wait() {

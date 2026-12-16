@@ -1,7 +1,7 @@
 use crate::a::resident_error::ResidentError::Io;
+use std::convert::From;
 use std::io::Error;
 use std::io::ErrorKind::NotFound;
-use std::convert::From;
 use std::path::PathBuf;
 use std::string::ToString;
 

@@ -1,8 +1,8 @@
-use crate::b::subengine_error::SubengineError::Incompatible;
 use crate::a::resource_kind::ResourceKind;
 use crate::d::subengine_config::SubengineConfig;
 use crate::i::subengine_core::SubengineCore;
 use crate::b::subengine_error::SubengineError;
+use crate::b::subengine_error::SubengineError::Incompatible;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

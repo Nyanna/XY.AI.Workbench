@@ -1,5 +1,3 @@
-use crate::b::similarity_error::SimilarityError::EmptyQueryVector;
-use crate::b::similarity_error::SimilarityError::Source;
 use crate::b::candidate_similarity::CandidateSimilarity;
 use crate::e::candidate_source::CandidateSource;
 use crate::a::entry_id::EntryId;
@@ -13,6 +11,8 @@ use crate::c::similarity_output::SimilarityOutput;
 use crate::e::similarity_params::SimilarityParams;
 use crate::a::source_error_similarity::SourceErrorSimilarity;
 use crate::c::rank_order_similarity::rank_orderSimilarity;
+use crate::b::similarity_error::SimilarityError::EmptyQueryVector;
+use crate::b::similarity_error::SimilarityError::Source;
 use std::collections::HashSet;
 use std::default::Default;
 use std::iter::Iterator;

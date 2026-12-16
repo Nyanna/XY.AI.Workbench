@@ -1,6 +1,6 @@
-use crate::a::time_probe::TimeProbe::Interrupted;
 use crate::e::measure_error::MeasureError;
 use crate::a::time_probe::TimeProbe;
+use crate::a::time_probe::TimeProbe::Interrupted;
 use std::result::Result::Ok;
 use std::result::Result;
 

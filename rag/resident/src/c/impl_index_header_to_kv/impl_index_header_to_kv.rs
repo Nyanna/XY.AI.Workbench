@@ -1,7 +1,3 @@
-use crate::a::normalization::Normalization::None;
-use crate::a::pooling::Pooling::Cls;
-use crate::a::pooling::Pooling::Mean;
-use crate::a::pooling::Pooling::PerToken;
 use crate::a::d_type_d::DTypeD;
 use crate::a::hash_algorithm_enum::HashAlgorithm;
 use crate::b::index_header::IndexHeader;
@@ -24,6 +20,8 @@ use crate::a::key_tokenizer_fingerprint::KEY_TOKENIZER_FINGERPRINT;
 use crate::a::normalization::Normalization;
 use crate::a::pooling::Pooling;
 use crate::a::tokenizer_fingerprint::TokenizerFingerprint;
+use crate::c::impl_index_header_to_kv::a::normalization_text::normalization_text;
+use crate::c::impl_index_header_to_kv::a::pooling_text::pooling_text;
 use std::borrow::ToOwned;
 use std::clone::Clone;
 use std::ops::Fn;
@@ -50,20 +48,5 @@ impl IndexHeader {
             .tokenizer_fingerprint.as_str().to_owned(),), pair(KEY_PREPROCESSING_ID, self
             .preprocessing_id.clone()),
         ]
-    }
-}
-
-pub(crate) fn normalization_text(n: Normalization) -> &'static str {
-    match n {
-        Normalization::L2 => "l2",
-        None => "none",
-    }
-}
-
-pub(crate) fn pooling_text(p: Pooling) -> &'static str {
-    match p {
-        Mean => "masked_mean",
-        PerToken => "per_token",
-        Cls => "cls",
     }
 }

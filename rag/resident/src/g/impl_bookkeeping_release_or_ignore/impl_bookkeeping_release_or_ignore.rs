@@ -1,11 +1,11 @@
-use crate::g::impl_bookkeeping_release_or_ignore::a::release_outcome::ReleaseOutcome::IgnoredStale;
-use crate::g::impl_bookkeeping_release_or_ignore::a::release_outcome::ReleaseOutcome::Released;
 use crate::a::arena_kind::ArenaKind;
 use crate::b::arena_state::ArenaState;
 use crate::e::bookkeeping::Bookkeeping;
 use crate::a::generation::Generation;
 use crate::b::region_handle::RegionHandle;
 use crate::g::impl_bookkeeping_release_or_ignore::a::release_outcome::ReleaseOutcome;
+use crate::g::impl_bookkeeping_release_or_ignore::a::release_outcome::ReleaseOutcome::IgnoredStale;
+use crate::g::impl_bookkeeping_release_or_ignore::a::release_outcome::ReleaseOutcome::Released;
 use log::debug;
 use log::warn;
 use std::option::Option::Some;

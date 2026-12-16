@@ -1,5 +1,5 @@
-use crate::a::tokenizer_load_error::TokenizerLoadError::Load;
 use crate::a::tokenizer_load_error::TokenizerLoadError;
+use crate::a::tokenizer_load_error::TokenizerLoadError::Load;
 use std::path::Path;
 use std::result::Result;
 use std::string::ToString;

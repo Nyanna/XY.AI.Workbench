@@ -1,8 +1,8 @@
-use crate::a::budget_error::BudgetError::MemoryQueryFailed;
 use crate::a::budget::Budget;
 use crate::a::budget_error::BudgetError;
 use crate::a::mem_info::MemInfo;
 use crate::b::memory_query::MemoryQuery;
+use crate::a::budget_error::BudgetError::MemoryQueryFailed;
 use std::result::Result::Ok;
 use std::result::Result;
 

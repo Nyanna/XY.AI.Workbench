@@ -1,5 +1,3 @@
-use crate::a::device_kind::DeviceKind::Gpu;
-use crate::a::lane_kind::LaneKind::Query;
 use crate::c::capability_set::CapabilitySet;
 use crate::b::compute_path::ComputePath;
 use crate::a::d_type_d::DTypeD;
@@ -13,6 +11,8 @@ use crate::a::variant::Variant;
 use crate::c::fp16::fp16;
 use crate::c::fp32_fn::fp32;
 use crate::c::operands::operands;
+use crate::a::device_kind::DeviceKind::Gpu;
+use crate::a::lane_kind::LaneKind::Query;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::default::Default;

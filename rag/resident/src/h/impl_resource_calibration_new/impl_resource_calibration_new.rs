@@ -1,6 +1,3 @@
-use crate::a::calibration_status::CalibrationStatus::Cached;
-use crate::a::calibration_status::CalibrationStatus::StaleModel;
-use crate::b::persist_error::PersistError::NotFound;
 use crate::f::active_calibration::ActiveCalibration;
 use crate::e::calibration_record::CalibrationRecord;
 use crate::e::calibration_store::CalibrationStore;
@@ -8,6 +5,9 @@ use crate::a::fingerprint::Fingerprint;
 use crate::c::precision_profile::PrecisionProfile;
 use crate::g::resource_calibration::ResourceCalibration;
 use crate::f::filter_profiles::filter_profiles;
+use crate::a::calibration_status::CalibrationStatus::Cached;
+use crate::a::calibration_status::CalibrationStatus::StaleModel;
+use crate::b::persist_error::PersistError::NotFound;
 use log::warn;
 use std::clone::Clone;
 use std::cmp::PartialEq;

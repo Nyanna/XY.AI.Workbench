@@ -1,10 +1,10 @@
-use std::io::Error;
-use std::io::ErrorKind::Interrupted;
-use std::io::Result;
 use crate::b::content_hash_reader::content_hash_reader::tests::flaky::Flaky;
 use std::cmp::Ord;
 use std::convert::From;
+use std::io::Error;
+use std::io::ErrorKind::Interrupted;
 use std::io::Read;
+use std::io::Result;
 use std::ops::Index;
 use std::ops::IndexMut;
 use std::result::Result::Err;

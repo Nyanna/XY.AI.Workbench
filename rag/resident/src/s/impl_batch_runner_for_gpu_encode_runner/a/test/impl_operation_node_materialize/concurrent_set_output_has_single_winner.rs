@@ -1,5 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
-use std::thread::spawn;
 use crate::g::operation_node::OperationNode;
 use crate::f::task::Task;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::test_op_operation::TestOpOperation;
@@ -11,6 +9,8 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

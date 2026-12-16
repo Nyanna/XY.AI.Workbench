@@ -1,8 +1,8 @@
+use crate::a::segment_id::SegmentId;
+use crate::a::shape_error::ShapeError;
 use crate::a::shape_error::ShapeError::NotMultipleOfDim;
 use crate::b::source_error_query::SourceErrorQuery::SlotRange;
 use std::error::Error;
-use crate::a::segment_id::SegmentId;
-use crate::a::shape_error::ShapeError;
 use std::marker::Send;
 use std::marker::Sync;
 use std::string::ToString;

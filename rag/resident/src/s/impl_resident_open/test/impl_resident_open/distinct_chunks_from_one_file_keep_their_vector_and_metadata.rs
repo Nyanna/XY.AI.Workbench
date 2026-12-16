@@ -1,7 +1,3 @@
-use crate::a::embedding_mode::EmbeddingMode::Passage;
-use crate::c::task_result::TaskResult::Embeddings;
-use std::fs::create_dir;
-use std::fs::write;
 use crate::a::chunk_chunk::ChunkChunk;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::b::chunker::Chunker;
@@ -29,9 +25,13 @@ use crate::s::impl_resident_open::impl_resident_open::tests::temp_ingest::TempIn
 use crate::b::decode_vector::decode_vector;
 use crate::r::impl_resident_index_tree::c::impl_ingest_batches_push::a::entry_id_for::entry_id_for;
 use crate::e::resident_descriptor::resident_descriptor;
+use crate::a::embedding_mode::EmbeddingMode::Passage;
+use crate::c::task_result::TaskResult::Embeddings;
 use std::borrow::ToOwned;
 use std::clone::Clone;
 use std::cmp::PartialEq;
+use std::fs::create_dir;
+use std::fs::write;
 use std::iter::Iterator;
 use std::ops::Fn;
 use std::ops::Sub;

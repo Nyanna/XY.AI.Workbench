@@ -1,9 +1,9 @@
-use crate::a::arena_kind::ArenaKind::Workspace;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::g::allocator_set::AllocatorSet;
 use crate::h::gpu_workspace::GpuWorkspace;
 use crate::b::region_handle::RegionHandle;
+use crate::a::arena_kind::ArenaKind::Workspace;
 use log::warn;
 use std::option::Option::Some;
 use std::result::Result::Err;

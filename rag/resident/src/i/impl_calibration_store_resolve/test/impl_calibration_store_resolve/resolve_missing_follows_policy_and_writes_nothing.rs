@@ -1,8 +1,3 @@
-use crate::i::impl_calibration_store_resolve::a::missing_policy::MissingPolicy::ExplicitCalibrate;
-use crate::i::impl_calibration_store_resolve::a::missing_policy::MissingPolicy::MostPreciseValid;
-use crate::i::impl_calibration_store_resolve::a::missing_resolution::MissingResolution::CalibrateCommand;
-use crate::i::impl_calibration_store_resolve::a::missing_resolution::MissingResolution::Fallback;
-use crate::i::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration::Missing;
 use crate::e::calibration_request::CalibrationRequest;
 use crate::e::calibration_store::CalibrationStore;
 use crate::c::combination::Combination;
@@ -12,6 +7,11 @@ use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::te
 use crate::a::lock::lock;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::request_calibration::requestCalibration;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::store_calibration::storeCalibration;
+use crate::i::impl_calibration_store_resolve::a::missing_policy::MissingPolicy::ExplicitCalibrate;
+use crate::i::impl_calibration_store_resolve::a::missing_policy::MissingPolicy::MostPreciseValid;
+use crate::i::impl_calibration_store_resolve::a::missing_resolution::MissingResolution::CalibrateCommand;
+use crate::i::impl_calibration_store_resolve::a::missing_resolution::MissingResolution::Fallback;
+use crate::i::impl_calibration_store_resolve::b::resolution_calibration::ResolutionCalibration::Missing;
 use std::default::Default;
 
 #[test]

@@ -1,6 +1,3 @@
-use crate::b::backend_error_memory::BackendErrorMemory::Transfer;
-use cudarc::driver::result::DriverError;
-use cudarc::driver::sys::CUstream;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::f::copy_stream::CopyStream;
 use crate::d::event::Event;
@@ -11,7 +8,9 @@ use crate::a::stream_owner_gpu::StreamOwnerGpu;
 use crate::a::transfer_direction::TransferDirection;
 use crate::a::lock::lock;
 use crate::a::text_gpu::textGpu;
-use cudarc::driver::result;
+use crate::b::backend_error_memory::BackendErrorMemory::Transfer;
+use cudarc::driver::DriverError;
+use cudarc::driver::sys::CUstream;
 use std::ops::Fn;
 use std::ops::FnOnce;
 use std::result::Result;

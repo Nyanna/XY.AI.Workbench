@@ -1,5 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
-use std::thread::sleep as thread_sleep;
 use crate::a::batch::Batch;
 use crate::f::batch_runner::BatchRunner;
 use crate::b::event_error::EventError;
@@ -18,6 +16,8 @@ use std::iter::Iterator;
 use std::ops::Index;
 use std::option::Option::Some;
 use std::result::Result;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::sleep as thread_sleep;
 use std::vec::Vec;
 
 impl BatchRunner<TestPayload> for TestRunner {

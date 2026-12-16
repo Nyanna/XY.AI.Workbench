@@ -1,7 +1,7 @@
-use crate::a::access_error::AccessError::OutOfBounds;
-use std::error::Error;
 use crate::a::access_error::AccessError;
+use crate::a::access_error::AccessError::OutOfBounds;
 use std::convert::Into;
+use std::error::Error;
 use std::string::ToString;
 
 #[test]

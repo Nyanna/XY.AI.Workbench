@@ -1,11 +1,11 @@
+use crate::c::entry_set::EntrySet;
+use crate::a::scope_kind::ScopeKind;
 use crate::d::scope::Scope::All;
 use crate::d::scope::Scope::Centroid;
 use crate::d::scope::Scope::Prefix;
 use crate::d::scope::Scope::Range;
 use crate::d::scope::Scope::Set;
 use crate::d::scope::Scope::Subtree;
-use crate::c::entry_set::EntrySet;
-use crate::a::scope_kind::ScopeKind;
 use std::option::Option::None;
 
 #[test]

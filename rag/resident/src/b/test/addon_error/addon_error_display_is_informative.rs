@@ -1,6 +1,6 @@
-use crate::a::stage_addons::StageAddons::Rerank;
-use crate::b::addon_error::AddonError::TaskFailed;
 use crate::b::addon_error::AddonError;
+use crate::b::addon_error::AddonError::TaskFailed;
+use crate::a::stage_addons::StageAddons::Rerank;
 use std::string::ToString;
 
 #[test]

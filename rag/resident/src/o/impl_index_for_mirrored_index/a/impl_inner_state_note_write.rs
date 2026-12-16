@@ -1,5 +1,3 @@
-use std::sync::TryLockError::Poisoned;
-use std::sync::TryLockError::WouldBlock;
 use crate::a::entry_id::EntryId;
 use crate::k::gpu_services::GpuServices;
 use crate::l::inner_state::InnerState;
@@ -9,6 +7,8 @@ use crate::a::stamp::Stamp;
 use crate::a::lock::lock;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use std::sync::TryLockError::Poisoned;
+use std::sync::TryLockError::WouldBlock;
 
 impl InnerState {
     /// Called after a successful index write through the wrapper. The residency mutex may be

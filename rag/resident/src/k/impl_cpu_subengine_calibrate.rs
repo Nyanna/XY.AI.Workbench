@@ -1,4 +1,3 @@
-use crate::c::cpu_error::CpuError::Pool;
 use crate::d::background_pool::BackgroundPool;
 use crate::d::calibration_backend::CalibrationBackend;
 use crate::c::calibration_config::CalibrationConfig;
@@ -12,6 +11,7 @@ use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::pool_error::PoolError;
 use crate::a::target_calibration::TargetCalibration;
 use crate::g::run_calibration::run_calibration::run_calibration;
+use crate::c::cpu_error::CpuError::Pool;
 use std::clone::Clone;
 use std::convert::AsRef;
 use std::result::Result;

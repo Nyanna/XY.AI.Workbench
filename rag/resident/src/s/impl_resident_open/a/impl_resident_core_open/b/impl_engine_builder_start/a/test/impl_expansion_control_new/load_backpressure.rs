@@ -1,6 +1,6 @@
-use crate::a::device_handle::DeviceHandle::Cpu;
 use crate::b::load_report::LoadReport;
 use crate::a::resource_kind::ResourceKind;
+use crate::a::device_handle::DeviceHandle::Cpu;
 
 pub(crate) fn loadBackpressure(kind: ResourceKind, capacity: usize) -> LoadReport {
     LoadReport {

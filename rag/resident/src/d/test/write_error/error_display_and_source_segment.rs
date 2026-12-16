@@ -1,7 +1,7 @@
-use crate::c::slot_error::SlotError::SlotOutOfRange;
-use crate::d::write_error::WriteError::NotReserved;
 use crate::a::slot_kernel::SlotKernel;
 use crate::d::write_error::WriteError;
+use crate::c::slot_error::SlotError::SlotOutOfRange;
+use crate::d::write_error::WriteError::NotReserved;
 use std::convert::From;
 use std::error::Error;
 use std::string::ToString;

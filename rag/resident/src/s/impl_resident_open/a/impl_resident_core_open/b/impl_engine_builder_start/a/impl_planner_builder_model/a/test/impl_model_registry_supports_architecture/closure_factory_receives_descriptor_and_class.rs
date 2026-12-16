@@ -1,4 +1,3 @@
-use std::sync::Mutex;
 use crate::c::encoder::Encoder;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::fixture_model::FixtureModel;
 use crate::d::loaded_encoder::LoadedEncoder;
@@ -15,6 +14,7 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
+use std::sync::Mutex;
 use std::vec::Vec;
 
 #[test]

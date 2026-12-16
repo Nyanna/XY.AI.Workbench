@@ -1,11 +1,11 @@
-use crate::i::phase_vram::PhaseVram::Idle;
-use crate::i::phase_vram::PhaseVram::Ready;
-use crate::i::phase_vram::PhaseVram::Reserving;
 use crate::f::gpu_error::GpuError;
 use crate::k::reserve_guard::ReserveGuard;
 use crate::h::reserved_vram::ReservedVram;
 use crate::j::vram_manager::VramManager;
 use crate::a::lock::lock;
+use crate::i::phase_vram::PhaseVram::Idle;
+use crate::i::phase_vram::PhaseVram::Ready;
+use crate::i::phase_vram::PhaseVram::Reserving;
 use std::clone::Clone;
 use std::mem::drop;
 use std::ops::Deref;

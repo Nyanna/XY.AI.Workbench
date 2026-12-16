@@ -1,5 +1,3 @@
-use crate::a::task_kind_tag::TaskKindTag::Embedding;
-use crate::a::task_kind_tag::TaskKindTag::Similarity;
 use crate::b::batch_info::BatchInfo;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::chain_builder::ChainBuilder;
 use crate::g::chain_input::ChainInput;
@@ -28,6 +26,8 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::requested_model::requested_model;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::trio_planner::trioPlanner;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::vector_spec::vector_spec;
+use crate::a::task_kind_tag::TaskKindTag::Embedding;
+use crate::a::task_kind_tag::TaskKindTag::Similarity;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::None;

@@ -1,14 +1,14 @@
-use crate::a::access_error::AccessError::Backend;
-use std::sync::atomic::Ordering::SeqCst;
 use crate::a::access_error::AccessError;
 use crate::g::materialize::materialize::tests::counting_materialization::CountingMaterialization;
 use crate::b::region_backend::RegionBackend;
+use crate::a::access_error::AccessError::Backend;
 use std::convert::Into;
 use std::ops::Index;
 use std::ops::IndexMut;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl RegionBackend for CountingMaterialization {
     fn len(&self) -> usize {

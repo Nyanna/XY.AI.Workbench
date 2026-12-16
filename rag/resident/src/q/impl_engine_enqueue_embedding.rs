@@ -1,10 +1,10 @@
-use crate::a::resource_kind::ResourceKind::Tokenizer;
 use crate::a::abort_step::AbortStep;
 use crate::o::engine::Engine;
 use crate::b::engine_error::EngineError;
 use crate::l::engine_step::EngineStep;
 use crate::f::task::Task;
 use crate::a::task_params::TaskParams;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 use std::clone::Clone;
 use std::convert::From;
 use std::marker::Send;

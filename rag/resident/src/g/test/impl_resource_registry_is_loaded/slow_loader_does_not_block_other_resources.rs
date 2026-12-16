@@ -1,10 +1,3 @@
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::a::resource_state::ResourceState::Loading;
-use crate::e::init_request::InitRequest::Started;
-use std::sync::mpsc::Receiver;
-use std::sync::mpsc::channel;
-use std::thread::spawn;
-use std::thread::yield_now;
 use crate::g::impl_resource_registry_is_loaded::tests::counting_loader::CountingLoader;
 use crate::e::init_request::InitRequest;
 use crate::a::lifecycle_config::LifecycleConfig;
@@ -14,6 +7,9 @@ use crate::a::resource_loader::ResourceLoader;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::g::impl_resource_registry_is_loaded::tests::config_resource::configResource;
 use crate::g::impl_resource_registry_is_loaded::tests::load::load;
+use crate::e::init_request::InitRequest::Started;
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::a::resource_state::ResourceState::Loading;
 use parking_lot::Mutex;
 use std::clone::Clone;
 use std::cmp::PartialEq;
@@ -24,6 +20,10 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
+use std::sync::mpsc::Receiver;
+use std::sync::mpsc::channel;
+use std::thread::spawn;
+use std::thread::yield_now;
 use std::time::Instant;
 
 #[test]

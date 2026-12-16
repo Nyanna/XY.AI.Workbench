@@ -1,13 +1,13 @@
-use crate::a::channel::Channel::Available;
-use std::thread::sleep;
-use std::thread::spawn;
 use crate::g::impl_batch_source_form_batch::c::impl_batch_source_scan::a::impl_claim_queue_meta::tests::q_queue::QQueue;
 use crate::d::queue::Queue;
 use crate::c::ticket::Ticket;
+use crate::a::channel::Channel::Available;
 use std::clone::Clone;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::sync::Arc;
+use std::thread::sleep;
+use std::thread::spawn;
 use std::time::Duration;
 
 #[test]

@@ -1,5 +1,3 @@
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::a::device_kind::DeviceKind::Gpu;
 use crate::f::allocator::Allocator;
 use crate::b::arena::Arena;
 use crate::b::arena_capacities::ArenaCapacities;
@@ -12,6 +10,8 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use crate::a::root_slot::RootSlot;
 use crate::c::table_sink::TableSink;
 use crate::g::table_swap::TableSwap;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::a::device_kind::DeviceKind::Gpu;
 use std::default::Default;
 use std::sync::Arc;
 

@@ -1,7 +1,7 @@
-use crate::a::layout_error::LayoutError::RankMismatch;
 use crate::a::d_type_d::DTypeD;
 use crate::a::layout_error::LayoutError;
 use crate::b::layout_layout::LayoutLayout;
+use crate::a::layout_error::LayoutError::RankMismatch;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

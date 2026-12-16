@@ -1,6 +1,3 @@
-use crate::d::segment_arena_error::SegmentArenaError::NoReplacement;
-use crate::d::segment_arena_error::SegmentArenaError::OldNotInTable;
-use crate::d::segment_arena_error::SegmentArenaError::Publish;
 use crate::f::allocator::Allocator;
 use crate::a::arena_budget::ArenaBudget;
 use crate::c::deferred_segment::DeferredSegment;
@@ -14,6 +11,9 @@ use crate::c::segment_table::SegmentTable;
 use crate::e::state_segment::StateSegment;
 use crate::g::table_swap::TableSwap;
 use crate::c::table_swap_error::TableSwapError;
+use crate::d::segment_arena_error::SegmentArenaError::NoReplacement;
+use crate::d::segment_arena_error::SegmentArenaError::OldNotInTable;
+use crate::d::segment_arena_error::SegmentArenaError::Publish;
 use log::debug;
 use std::borrow::Borrow;
 use std::option::Option::None;

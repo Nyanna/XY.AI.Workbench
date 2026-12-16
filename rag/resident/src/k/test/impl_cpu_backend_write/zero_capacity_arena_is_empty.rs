@@ -1,10 +1,10 @@
-use crate::a::arena_kind::ArenaKind::Workspace;
 use crate::b::arena_capacities::ArenaCapacities;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::i::cpu_backend::CpuBackend;
 use crate::e::memory_backend::MemoryBackend;
 use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::caps_cpu::capsCpu;
+use crate::a::arena_kind::ArenaKind::Workspace;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 

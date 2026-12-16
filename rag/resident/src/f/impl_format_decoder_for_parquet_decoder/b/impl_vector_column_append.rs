@@ -1,6 +1,6 @@
-use crate::c::decode_error::DecodeError::Data;
 use crate::c::decode_error::DecodeError;
 use crate::f::impl_format_decoder_for_parquet_decoder::a::vector_column::VectorColumn;
+use crate::c::decode_error::DecodeError::Data;
 use std::convert::Into;
 use std::convert::TryFrom;
 use std::iter::Extend;

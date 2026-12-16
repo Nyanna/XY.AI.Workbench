@@ -1,7 +1,7 @@
-use crate::d::segment_arena_error::SegmentArenaError::Exhausted;
-use crate::e::gpu_manager_error::GpuManagerError::Arena;
 use crate::a::eviction_error::EvictionError;
 use crate::a::index_op_error::IndexOpError;
+use crate::e::gpu_manager_error::GpuManagerError::Arena;
+use crate::d::segment_arena_error::SegmentArenaError::Exhausted;
 use std::convert::From;
 use std::string::ToString;
 

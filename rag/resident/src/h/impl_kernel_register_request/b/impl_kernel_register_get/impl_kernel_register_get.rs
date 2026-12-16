@@ -1,9 +1,3 @@
-use crate::a::kernel_error::KernelError::Unavailable;
-use crate::d::kernel_enum::Kernel::Gpu;
-use crate::f::slot_kernel_register::SlotKernelRegister::Pending;
-use crate::f::slot_kernel_register::SlotKernelRegister::Ready;
-use self::RoleKernel::Lead as RoleKernelLead;
-use self::RoleKernel::Wait as RoleKernelWait;
 use crate::a::arch_level::ArchLevel;
 use crate::a::code_kind::CodeKind;
 use crate::a::compute_capability::ComputeCapability;
@@ -18,6 +12,12 @@ use crate::b::kernel_source::KernelSource;
 use crate::a::variant::Variant;
 use crate::h::impl_kernel_register_request::b::impl_kernel_register_get::a::dtype_name::dtype_name;
 use crate::a::lock::lock;
+use crate::d::kernel_enum::Kernel::Gpu;
+use crate::a::kernel_error::KernelError::Unavailable;
+use crate::h::impl_kernel_register_request::b::impl_kernel_register_get::a::role_kernel::RoleKernel::Lead as RoleKernelLead;
+use crate::h::impl_kernel_register_request::b::impl_kernel_register_get::a::role_kernel::RoleKernel::Wait as RoleKernelWait;
+use crate::f::slot_kernel_register::SlotKernelRegister::Pending;
+use crate::f::slot_kernel_register::SlotKernelRegister::Ready;
 use log::info;
 use std::clone::Clone;
 use std::cmp::PartialEq;
@@ -91,9 +91,4 @@ impl KernelRegister {
             }
         }
     }
-}
-
-pub(crate) enum RoleKernel {
-    Lead(Arc<FlightKernel>),
-    Wait(Arc<FlightKernel>),
 }

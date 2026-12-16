@@ -1,8 +1,8 @@
-use std::sync::atomic::Ordering::Release;
 use crate::h::entry_kernel::EntryKernel;
 use crate::k::kernel_sync::KernelSync;
 use crate::i::lane_state::LaneState;
 use std::option::Option::Some;
+use std::sync::atomic::Ordering::Release;
 
 impl KernelSync {
     pub(crate) fn close(&self) {

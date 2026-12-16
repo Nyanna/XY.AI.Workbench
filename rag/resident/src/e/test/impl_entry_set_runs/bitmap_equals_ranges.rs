@@ -1,7 +1,7 @@
-use crate::b::repr::Repr::Runs;
 use crate::c::entry_set::EntrySet;
 use crate::e::impl_entry_set_runs::tests::hash_of_scopes::hash_ofScopes;
 use crate::e::impl_entry_set_runs::tests::is_bitmap::is_bitmap;
+use crate::b::repr::Repr::Runs;
 use std::iter::Iterator;
 use std::vec::Vec;
 

@@ -1,5 +1,3 @@
-use crate::a::scoring::Scoring::DotProduct;
-use crate::b::scorer_choice::ScorerChoice::Vector;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::d_type_d::DTypeD;
 use crate::a::embedding_mode::EmbeddingMode;
@@ -23,6 +21,8 @@ use crate::j::impl_expander_for_standard_expander::a::expand::expand::expand;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::kinds_fn::kinds;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::models::models;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::similarity::similarity;
+use crate::b::scorer_choice::ScorerChoice::Vector;
+use crate::a::scoring::Scoring::DotProduct;
 use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;

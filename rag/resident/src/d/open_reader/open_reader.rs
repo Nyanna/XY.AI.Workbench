@@ -1,13 +1,12 @@
-use crate::c::decode_error::DecodeError::Data;
 use crate::a::copied_ranges::CopiedRanges;
 use crate::c::decode_error::DecodeError;
 use crate::a::read_batch_rows::READ_BATCH_ROWS;
 use crate::d::open_reader::a::chunk_ranges::chunk_ranges;
+use crate::d::open_reader::a::reader_error::reader_error;
 use parquet::arrow::ProjectionMask;
 use parquet::arrow::arrow_reader::ArrowReaderMetadata;
 use parquet::arrow::arrow_reader::ParquetRecordBatchReader;
 use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
-use parquet::errors::ParquetError;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::result::Result;
@@ -28,8 +27,4 @@ pub(crate) fn open_reader(
         .with_batch_size(READ_BATCH_ROWS)
         .build()
         .map_err(reader_error)
-}
-
-pub(crate) fn reader_error(e: ParquetError) -> DecodeError {
-    Data(format!("unreadable row data: {e}"))
 }

@@ -1,4 +1,3 @@
-use crate::a::scoring::Scoring::NegEuclidean;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
 use crate::b::report_hit::ReportHit;
@@ -8,6 +7,7 @@ use crate::e::similarity_params::SimilarityParams;
 use crate::f::similarity_report::SimilarityReport;
 use crate::m::impl_task_planner_for_planner::a::impl_planner_plan_task::a::with_model::a::impl_model_id_new::tests::report_of::report_of;
 use crate::i::text_query_fn::b::rerank_job::rerank_job;
+use crate::a::scoring::Scoring::NegEuclidean;
 use std::clone::Clone;
 use std::iter::Iterator;
 

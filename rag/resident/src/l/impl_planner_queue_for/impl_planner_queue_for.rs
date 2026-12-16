@@ -1,4 +1,3 @@
-use crate::c::plan_error::PlanError::MissingPlanningCapability;
 use crate::a::operation_kind::OperationKind;
 use crate::c::plan_error::PlanError;
 use crate::h::planned_operation::PlannedOperation;
@@ -7,6 +6,7 @@ use crate::a::queue_kind::QueueKind;
 use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::h::view::View;
+use crate::c::plan_error::PlanError::MissingPlanningCapability;
 use std::result::Result;
 
 impl<D, T, E, V> Planner<D, T, E, V> {

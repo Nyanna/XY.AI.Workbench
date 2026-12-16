@@ -1,9 +1,9 @@
-use crate::c::table_swap_error::TableSwapError::StaleMapping;
 use crate::a::epoch::Epoch;
 use crate::c::segment_table::SegmentTable;
 use crate::h::table_publisher::TablePublisher;
 use crate::g::table_swap::TableSwap;
 use crate::c::table_swap_error::TableSwapError;
+use crate::c::table_swap_error::TableSwapError::StaleMapping;
 use std::ops::FnMut;
 use std::option::Option::None;
 use std::option::Option::Some;

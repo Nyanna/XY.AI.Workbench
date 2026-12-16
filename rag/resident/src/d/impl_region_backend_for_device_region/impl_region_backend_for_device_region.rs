@@ -1,9 +1,9 @@
-use crate::a::access_error::AccessError::Backend;
 use crate::a::access_error::AccessError;
 use crate::c::device_region::DeviceRegion;
 use crate::b::device_state::DeviceState;
 use crate::b::region_backend::RegionBackend;
 use crate::b::out_of_bounds::out_of_bounds;
+use crate::a::access_error::AccessError::Backend;
 use std::result::Result::Err;
 use std::result::Result;
 

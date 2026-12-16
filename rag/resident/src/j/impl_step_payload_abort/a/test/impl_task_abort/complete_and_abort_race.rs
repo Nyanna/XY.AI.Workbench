@@ -1,4 +1,3 @@
-use std::thread::scope as thread_scope;
 use crate::b::claim_error_task::ClaimErrorTask;
 use crate::b::complete_error::CompleteError;
 use crate::f::task::Task;
@@ -10,6 +9,7 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Barrier;
+use std::thread::scope as thread_scope;
 
 #[test]
 fn complete_and_abort_race() {

@@ -1,12 +1,7 @@
-#[cfg(target_os = "linux")]
 use libc::PRIO_PROCESS;
-#[cfg(target_os = "linux")]
 use libc::SYS_gettid;
-#[cfg(target_os = "linux")]
 use libc::id_t;
-#[cfg(target_os = "linux")]
 use libc::setpriority;
-#[cfg(target_os = "linux")]
 use libc::syscall;
 use log::warn;
 

@@ -1,6 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
-use std::thread::sleep;
-use std::thread::spawn;
 use crate::f::access_sink::AccessSink;
 use crate::d::event::Event;
 use crate::c::mock_event_control::MockEventControl;
@@ -16,6 +13,9 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::sleep;
+use std::thread::spawn;
 use std::time::Duration;
 
 #[test]

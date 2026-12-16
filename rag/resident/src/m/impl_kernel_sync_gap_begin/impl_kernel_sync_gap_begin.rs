@@ -1,5 +1,3 @@
-use crate::b::change_status::ChangeStatus::Applied;
-use std::sync::atomic::Ordering::AcqRel;
 use crate::a::change_error::ChangeError;
 use crate::b::change_status::ChangeStatus;
 use crate::a::device_handle::DeviceHandle;
@@ -10,6 +8,7 @@ use crate::k::kernel_sync::KernelSync;
 use crate::e::lane::Lane;
 use crate::i::lane_state::LaneState;
 use crate::f::lane_key::lane_key;
+use crate::b::change_status::ChangeStatus::Applied;
 use std::cmp::PartialOrd;
 use std::ops::FnOnce;
 use std::option::Option::None;
@@ -20,6 +19,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::string::String;
 use std::string::ToString;
+use std::sync::atomic::Ordering::AcqRel;
 use std::time::Duration;
 use std::time::Instant;
 

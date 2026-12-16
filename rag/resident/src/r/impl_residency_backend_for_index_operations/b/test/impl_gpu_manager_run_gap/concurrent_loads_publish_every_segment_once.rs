@@ -1,4 +1,3 @@
-use std::thread::spawn;
 use crate::a::ensure_summary::EnsureSummary;
 use crate::a::entry_id::EntryId;
 use crate::m::gpu_manager::GpuManager;
@@ -14,6 +13,7 @@ use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_r
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::sync::Arc;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

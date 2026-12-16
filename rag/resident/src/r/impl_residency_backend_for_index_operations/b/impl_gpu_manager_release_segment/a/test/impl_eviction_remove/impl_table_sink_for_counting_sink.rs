@@ -1,5 +1,4 @@
-use std::sync::atomic::Ordering::SeqCst;
-use crate::tests::impl_fx_eviction_add::a::fx_eviction::a::counting_sink::CountingSink;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::counting_sink::CountingSink;
 use crate::b::region_handle::RegionHandle;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::sink_error_const::SINK_ERROR;
 use crate::c::table_sink::TableSink;
@@ -8,6 +7,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl TableSink for CountingSink {
     fn write_visible(

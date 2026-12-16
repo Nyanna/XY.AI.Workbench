@@ -1,8 +1,8 @@
-use crate::a::device_handle::DeviceHandle::Gpu;
-use crate::a::lane_kind::LaneKind::Query;
 use crate::e::lane::Lane;
 use crate::b::lane_config::LaneConfig;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::mock_stream_lane::MockStreamLane;
+use crate::a::device_handle::DeviceHandle::Gpu;
+use crate::a::lane_kind::LaneKind::Query;
 use std::boxed::Box;
 use std::clone::Clone;
 use std::option::Option::Some;

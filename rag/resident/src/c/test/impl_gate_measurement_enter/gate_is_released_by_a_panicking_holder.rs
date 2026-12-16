@@ -1,8 +1,8 @@
-use std::thread::spawn;
 use crate::b::gate_guard::GateGuard;
 use crate::a::gate_measurement::GateMeasurement;
 use std::clone::Clone;
 use std::sync::Arc;
+use std::thread::spawn;
 
 #[test]
 fn gate_is_released_by_a_panicking_holder() {

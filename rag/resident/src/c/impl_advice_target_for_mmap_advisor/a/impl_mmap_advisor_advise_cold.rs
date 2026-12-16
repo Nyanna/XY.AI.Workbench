@@ -1,19 +1,13 @@
-#[cfg(target_os = "linux")]
-use libc::_SC_PAGESIZE;
-#[cfg(target_os = "linux")]
-use libc::c_int;
-#[cfg(target_os = "linux")]
-use libc::c_void;
-#[cfg(target_os = "linux")]
-use libc::madvise;
-#[cfg(target_os = "linux")]
-use libc::sysconf;
-#[cfg(target_os = "linux")]
-use std::io::Error;
 use crate::a::advice_error::AdviceError;
 use crate::a::mmap_advisor::MmapAdvisor;
 use crate::a::page_range::PageRange;
+use libc::_SC_PAGESIZE;
+use libc::c_int;
+use libc::c_void;
+use libc::madvise;
+use libc::sysconf;
 use std::convert::Into;
+use std::io::Error;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

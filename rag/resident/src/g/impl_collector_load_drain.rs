@@ -1,7 +1,7 @@
-use std::mem::take;
 use crate::f::collector_load::CollectorLoad;
 use crate::e::load_request::LoadRequest;
 use crate::a::lock::lock;
+use std::mem::take;
 use std::ops::DerefMut;
 use std::vec::Vec;
 

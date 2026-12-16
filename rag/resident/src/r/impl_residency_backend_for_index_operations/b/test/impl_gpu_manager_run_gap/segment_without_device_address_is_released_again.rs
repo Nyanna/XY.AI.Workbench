@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::f::allocator::Allocator;
 use crate::f::ensure_report::EnsureReport;
 use crate::a::entry_id::EntryId;
@@ -13,6 +12,7 @@ use crate::j::impl_segment_arena_stats::a::segment_stats::SegmentStats;
 use crate::a::stamp::Stamp;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::set::set;
 use std::ops::Index;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn segment_without_device_address_is_released_again() {

@@ -1,5 +1,3 @@
-use crate::b::map_error::MapError::StaleMapping;
-use crate::e::gpu_manager_error::GpuManagerError::Mapping;
 use crate::g::address_map::AddressMap;
 use crate::a::epoch::Epoch;
 use crate::e::gpu_manager_error::GpuManagerError;
@@ -8,6 +6,8 @@ use crate::l::inner_state::InnerState;
 use crate::b::map_error::MapError;
 use crate::h::mapping_store::MappingStore;
 use crate::a::publish_attempts::PUBLISH_ATTEMPTS;
+use crate::e::gpu_manager_error::GpuManagerError::Mapping;
+use crate::b::map_error::MapError::StaleMapping;
 use std::ops::FnMut;
 use std::result::Result::Err;
 use std::result::Result::Ok;

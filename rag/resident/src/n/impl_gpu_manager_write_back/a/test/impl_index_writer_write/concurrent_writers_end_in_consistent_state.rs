@@ -1,5 +1,3 @@
-use crate::c::verdict::Verdict::Current;
-use std::thread::spawn;
 use crate::a::entry_id::EntryId;
 use crate::b::entry_identity::EntryIdentity;
 use crate::d::index::Index;
@@ -11,12 +9,14 @@ use crate::a::stamp::Stamp;
 use crate::n::impl_gpu_manager_write_back::a::impl_index_writer_write::tests::v_::V;
 use crate::e::check::check;
 use crate::n::impl_gpu_manager_write_back::a::impl_index_writer_write::tests::pr_consistency::prConsistency;
+use crate::c::verdict::Verdict::Current;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::iter::Extend;
 use std::iter::Iterator;
 use std::ops::Deref;
 use std::sync::Arc;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

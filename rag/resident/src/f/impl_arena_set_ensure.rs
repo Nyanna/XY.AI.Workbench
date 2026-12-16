@@ -1,4 +1,3 @@
-use crate::a::budget_error::BudgetError::DoesNotFit;
 use crate::b::arena::Arena;
 use crate::b::arena_capacities::ArenaCapacities;
 use crate::a::arena_kind::ArenaKind;
@@ -6,6 +5,7 @@ use crate::d::arena_set::ArenaSet;
 use crate::a::budget::Budget;
 use crate::a::budget_error::BudgetError;
 use crate::c::state_arenas::StateArenas;
+use crate::a::budget_error::BudgetError::DoesNotFit;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;

@@ -1,8 +1,8 @@
-use crate::e::measure_error::MeasureError::Compute;
 use crate::a::clock::Clock;
 use crate::e::cpu_measurer::CpuMeasurer;
 use crate::b::hooks::Hooks;
 use crate::e::measure_error::MeasureError;
+use crate::e::measure_error::MeasureError::Compute;
 use std::mem::drop;
 use std::result::Result::Ok;
 use std::result::Result;

@@ -1,3 +1,4 @@
+pub(crate) mod job_engine;
 pub(crate) mod impl_closed_gate_new;
 pub(crate) mod impl_deferred_subengine_bind;
 pub(crate) mod impl_deferred_subengine_new;

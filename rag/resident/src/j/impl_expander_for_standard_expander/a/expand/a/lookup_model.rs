@@ -1,7 +1,7 @@
-use crate::b::expand_error_expander::ExpandErrorExpander::UnknownModel;
 use crate::b::expand_error_expander::ExpandErrorExpander;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::d::model_descriptors::ModelDescriptors;
+use crate::b::expand_error_expander::ExpandErrorExpander::UnknownModel;
 use std::result::Result;
 use std::string::ToString;
 

@@ -1,8 +1,8 @@
-use crate::a::mock_status::MockStatus::Pending;
-use crate::c::inner_device::InnerDevice::Mock;
 use crate::d::event::Event;
 use crate::c::mock_event_control::MockEventControl;
 use crate::b::mock_state::MockState;
+use crate::c::inner_device::InnerDevice::Mock;
+use crate::a::mock_status::MockStatus::Pending;
 use std::clone::Clone;
 use std::sync::Arc;
 use std::sync::Condvar;

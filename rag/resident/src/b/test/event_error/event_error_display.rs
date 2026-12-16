@@ -1,5 +1,5 @@
-use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::b::event_error::EventError;
+use crate::a::device_handle::DeviceHandle::Gpu;
 use std::convert::Into;
 use std::string::ToString;
 

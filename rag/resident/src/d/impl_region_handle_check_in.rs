@@ -1,9 +1,9 @@
-use crate::b::region_error::RegionError::ArenaMismatch;
-use crate::b::region_error::RegionError::OutOfBounds;
 use crate::b::arena::Arena;
 use crate::a::arena_kind::ArenaKind;
 use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
+use crate::b::region_error::RegionError::ArenaMismatch;
+use crate::b::region_error::RegionError::OutOfBounds;
 use std::cmp::PartialEq;
 use std::result::Result::Err;
 use std::result::Result::Ok;

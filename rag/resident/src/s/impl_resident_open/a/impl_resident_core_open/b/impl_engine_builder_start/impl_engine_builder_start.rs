@@ -1,15 +1,3 @@
-use crate::a::device_kind::DeviceKind::Gpu;
-use crate::b::engine_error::EngineError::Config;
-use crate::b::engine_error::EngineError::DuplicateIndex;
-use crate::b::engine_error::EngineError::Planner as EngineErrorPlanner;
-use crate::b::engine_error::EngineError::Pool;
-use crate::b::engine_error::EngineError::Subengine as EngineErrorSubengine;
-use crate::p::subengine_spec::SubengineSpec::Factory;
-use crate::p::subengine_spec::SubengineSpec::HandleFactory as SubengineSpecHandleFactory;
-use crate::p::subengine_spec::SubengineSpec::Ready;
-use crate::p::subengine_spec::SubengineSpec::ReadyHandle;
-use self::JobEngine::Handle as JobEngineHandle;
-use self::JobEngine::Plain as JobEnginePlain;
 use crate::a::abort_step::AbortStep;
 use crate::b::batch_info::BatchInfo;
 use crate::g::chain_input::ChainInput;
@@ -22,8 +10,8 @@ use crate::n::engine_wiring::EngineWiring;
 use crate::n::expansion::Expansion;
 use crate::h::expansion_control::ExpansionControl;
 use crate::g::gpu_completion::GpuCompletion;
-use crate::o::handle_factory::HandleFactory;
 use crate::a::index_id::IndexId;
+use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::job_engine::JobEngine;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::e::model_registry::ModelRegistry;
 use crate::c::notification_topology::NotificationTopology;
@@ -42,12 +30,23 @@ use crate::i::processor::Processor;
 use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::f::subengine::Subengine;
-use crate::o::subengine_factory::SubengineFactory;
 use crate::j::subengine_handle::SubengineHandle;
 use crate::b::subengine_notifier::SubengineNotifier;
 use crate::a::wake_wake::WakeWake;
 use crate::i::worker_loop::WorkerLoop;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::build_worker_loop::build_worker_loop;
+use crate::a::device_kind::DeviceKind::Gpu;
+use crate::b::engine_error::EngineError::Config;
+use crate::b::engine_error::EngineError::DuplicateIndex;
+use crate::b::engine_error::EngineError::Planner as EngineErrorPlanner;
+use crate::b::engine_error::EngineError::Pool;
+use crate::b::engine_error::EngineError::Subengine as EngineErrorSubengine;
+use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::job_engine::JobEngine::Handle as JobEngineHandle;
+use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::job_engine::JobEngine::Plain as JobEnginePlain;
+use crate::p::subengine_spec::SubengineSpec::Factory;
+use crate::p::subengine_spec::SubengineSpec::HandleFactory as SubengineSpecHandleFactory;
+use crate::p::subengine_spec::SubengineSpec::Ready;
+use crate::p::subengine_spec::SubengineSpec::ReadyHandle;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::iter::IntoIterator;
@@ -263,11 +262,6 @@ where
             shutdown_done: Mutex::new(false),
         })
     }
-}
-
-pub(crate) enum JobEngine<D, T, E, V, R, OE> {
-    Plain(SubengineFactory<D, T, E, V, R, OE>),
-    Handle(HandleFactory<D, T, E, V, R, OE>),
 }
 
 #[cfg(test)]

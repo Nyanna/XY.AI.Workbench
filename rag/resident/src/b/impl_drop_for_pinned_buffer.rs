@@ -1,6 +1,5 @@
-use cudarc::driver::result::free_host;
 use crate::a::pinned_buffer::PinnedBuffer;
-use cudarc::driver::result;
+use cudarc::driver::result::free_host;
 use libc::c_void;
 use std::ops::Drop;
 use std::option::Option::Some;

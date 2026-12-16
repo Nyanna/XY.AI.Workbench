@@ -1,4 +1,3 @@
-use crate::d::write_error::WriteError::NotReserved;
 use crate::d::event::Event;
 use crate::c::pending_slot::PendingSlot;
 use crate::c::reservation::Reservation;
@@ -6,6 +5,7 @@ use crate::f::segment_writer::SegmentWriter;
 use crate::a::slot_kernel::SlotKernel;
 use crate::d::write_error::WriteError;
 use crate::e::writer_state::WriterState;
+use crate::d::write_error::WriteError::NotReserved;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;

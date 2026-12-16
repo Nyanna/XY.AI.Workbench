@@ -1,4 +1,3 @@
-use std::iter::once;
 use crate::c::claim_queue::ClaimQueue;
 use crate::f::has_resource_requirements::HasResourceRequirements;
 use crate::g::iteration_outcome::IterationOutcome;
@@ -8,6 +7,7 @@ use crate::e::resource_exec::ResourceExec;
 use crate::g::subengine_loop::SubengineLoop;
 use std::default::Default;
 use std::iter::Iterator;
+use std::iter::once;
 use std::marker::Send;
 use std::marker::Sync;
 use std::time::Instant;

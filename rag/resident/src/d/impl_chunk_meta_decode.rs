@@ -1,14 +1,13 @@
-use crate::a::meta_error::MetaError::Trailing;
-use crate::a::meta_error::MetaError::Truncated;
-use crate::a::meta_error::MetaError::Utf8;
-use crate::a::meta_error::MetaError::Version;
-use std::str::from_utf8;
 use crate::a::chunk_meta_version::CHUNK_META_VERSION;
 use crate::a::chunk_meta_version_nanos::CHUNK_META_VERSION_NANOS;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::meta_error::MetaError;
 use crate::a::meta_fields::MetaFields;
 use crate::c::decode_meta::decode_meta::decode_meta;
+use crate::a::meta_error::MetaError::Trailing;
+use crate::a::meta_error::MetaError::Truncated;
+use crate::a::meta_error::MetaError::Utf8;
+use crate::a::meta_error::MetaError::Version;
 use std::borrow::ToOwned;
 use std::convert::TryFrom;
 use std::ops::Fn;
@@ -18,6 +17,7 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::str::from_utf8;
 
 impl ChunkMeta {
     /// Inverse of `encode`. Truncation inside the extension is reported relative to the

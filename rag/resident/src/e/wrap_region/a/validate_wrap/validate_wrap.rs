@@ -1,14 +1,14 @@
+use crate::a::adapter_error::AdapterError;
+use crate::a::d_type_d::DTypeD;
+use crate::b::layout_layout::LayoutLayout;
+use crate::b::region_handle::RegionHandle;
+use crate::e::wrap_region::a::validate_wrap::a::checked_elem_count::checked_elem_count;
+use crate::e::wrap_region::a::validate_wrap::a::elems_to_bytes::elems_to_bytes;
 use crate::a::adapter_error::AdapterError::LayoutExceedsRegion;
 use crate::a::adapter_error::AdapterError::Misaligned;
 use crate::a::adapter_error::AdapterError::NotContiguous;
 use crate::a::adapter_error::AdapterError::OutOfBounds;
 use crate::a::adapter_error::AdapterError::Overflow;
-use crate::a::adapter_error::AdapterError;
-use crate::a::d_type_d::DTypeD;
-use crate::b::layout_layout::LayoutLayout;
-use crate::b::region_handle::RegionHandle;
-use crate::e::wrap_region::a::validate_wrap::a::elems_to_bytes::elems_to_bytes;
-use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
@@ -52,15 +52,4 @@ pub(crate) fn validate_wrap(
         });
     }
     Ok(())
-}
-
-pub(crate) fn checked_elem_count(layout: &LayoutLayout) -> Result<u64, AdapterError> {
-    if layout.shape().contains(&0) {
-        return Ok(0);
-    }
-    layout
-        .shape()
-        .iter()
-        .try_fold(1u64, |acc, &d| acc.checked_mul(d as u64))
-        .ok_or(Overflow)
 }

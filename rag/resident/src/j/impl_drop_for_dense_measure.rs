@@ -1,9 +1,9 @@
-use std::sync::atomic::Ordering::Relaxed;
 use crate::i::dense_measure::DenseMeasure;
 use crate::h::gpu_workspace::GpuWorkspace;
 use crate::b::region_handle::RegionHandle;
 use std::clone::Clone;
 use std::ops::Drop;
+use std::sync::atomic::Ordering::Relaxed;
 
 impl Drop for DenseMeasure {
     fn drop(&mut self) {

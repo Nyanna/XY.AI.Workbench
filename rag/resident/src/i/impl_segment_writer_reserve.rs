@@ -1,7 +1,3 @@
-use crate::d::write_error::WriteError::InvalidCentroid;
-use crate::d::write_error::WriteError::NoFreeSlot;
-use crate::d::write_error::WriteError::TokensExceedClass;
-use crate::d::write_error::WriteError::TokensOutOfRange;
 use crate::a::addr::Addr;
 use crate::a::centroid_id::CentroidId;
 use crate::b::entry_ref::EntryRef;
@@ -17,6 +13,10 @@ use crate::c::slot_error::SlotError;
 use crate::a::slot_kernel::SlotKernel;
 use crate::d::write_error::WriteError;
 use crate::e::writer_state::WriterState;
+use crate::d::write_error::WriteError::InvalidCentroid;
+use crate::d::write_error::WriteError::NoFreeSlot;
+use crate::d::write_error::WriteError::TokensExceedClass;
+use crate::d::write_error::WriteError::TokensOutOfRange;
 use std::cmp::PartialEq;
 use std::option::Option::Some;
 use std::option::Option;

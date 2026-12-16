@@ -1,6 +1,6 @@
-use crate::a::kernel_error::KernelError::UnknownKernel;
 use crate::a::lane_kind::LaneKind;
 use crate::b::subengine_error::SubengineError;
+use crate::a::kernel_error::KernelError::UnknownKernel;
 use std::clone::Clone;
 use std::string::ToString;
 

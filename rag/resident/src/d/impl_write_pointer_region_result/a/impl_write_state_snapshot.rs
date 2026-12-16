@@ -1,6 +1,6 @@
-use std::sync::atomic::Ordering::Acquire;
 use crate::a::state_snapshot::StateSnapshot;
 use crate::a::write_state::WriteState;
+use std::sync::atomic::Ordering::Acquire;
 
 impl WriteState {
     pub(crate) fn snapshot(&self) -> StateSnapshot {

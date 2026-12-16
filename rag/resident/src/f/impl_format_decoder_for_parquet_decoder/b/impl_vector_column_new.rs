@@ -1,8 +1,8 @@
-use crate::c::decode_error::DecodeError::Data;
 use crate::a::col_vector::COL_VECTOR;
 use crate::c::decode_error::DecodeError;
 use crate::f::impl_format_decoder_for_parquet_decoder::a::vector_column::VectorColumn;
 use crate::d::column::column;
+use crate::c::decode_error::DecodeError::Data;
 use arrow::array::Array;
 use arrow::array::FixedSizeListArray;
 use arrow::array::Float16Array;

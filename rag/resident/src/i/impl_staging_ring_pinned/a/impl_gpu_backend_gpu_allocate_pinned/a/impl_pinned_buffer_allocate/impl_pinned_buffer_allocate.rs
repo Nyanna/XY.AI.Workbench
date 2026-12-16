@@ -1,14 +1,12 @@
-use cudarc::driver::result::malloc_host;
-use cudarc::driver::sys::CU_MEMHOSTALLOC_PORTABLE;
-use std::ptr::write_bytes;
 use crate::a::pinned_buffer::PinnedBuffer;
 use crate::a::text_gpu::textGpu;
 use cudarc::driver::CudaContext;
-use cudarc::driver::result;
+use cudarc::driver::result::malloc_host;
+use cudarc::driver::sys::CU_MEMHOSTALLOC_PORTABLE;
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::ptr::NonNull;
-use std::ptr;
+use std::ptr::write_bytes;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;

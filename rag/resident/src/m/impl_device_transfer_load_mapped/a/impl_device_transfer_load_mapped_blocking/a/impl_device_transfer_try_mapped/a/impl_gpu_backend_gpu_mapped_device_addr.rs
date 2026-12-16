@@ -1,8 +1,8 @@
-use crate::a::arena_kind::ArenaKind::MappedHost;
 use crate::a::block::Block;
 use crate::h::gpu_backend_gpu::GpuBackendGpu;
 use crate::a::read_gpu::readGpu;
 use crate::c::slot_of::slot_of;
+use crate::a::arena_kind::ArenaKind::MappedHost;
 use std::option::Option;
 
 impl GpuBackendGpu {

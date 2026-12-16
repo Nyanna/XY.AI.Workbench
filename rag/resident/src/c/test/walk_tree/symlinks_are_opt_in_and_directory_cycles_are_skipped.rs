@@ -1,5 +1,3 @@
-#[cfg(unix)]
-use std::os::unix::fs::symlink;
 use crate::a::resident_error::ResidentError;
 use crate::a::source_file::SourceFile;
 use crate::c::walk_tree::tests::temp_tree::TempTree;
@@ -8,6 +6,7 @@ use crate::c::walk_tree::walk_tree;
 use std::default::Default;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
+use std::os::unix::fs::symlink;
 use std::vec::Vec;
 
 #[cfg(unix)]

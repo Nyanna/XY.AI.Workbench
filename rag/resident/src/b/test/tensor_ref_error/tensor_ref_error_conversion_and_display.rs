@@ -1,6 +1,6 @@
+use crate::b::tensor_ref_error::TensorRefError;
 use crate::a::layout_error::LayoutError::DimOutOfRange;
 use crate::b::tensor_ref_error::TensorRefError::ExceedsRegion;
-use crate::b::tensor_ref_error::TensorRefError;
 use std::convert::Into;
 use std::string::ToString;
 

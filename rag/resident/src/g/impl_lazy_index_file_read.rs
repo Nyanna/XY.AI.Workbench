@@ -1,9 +1,9 @@
-use crate::c::row_lookup::RowLookup::Found;
 use crate::b::decoded_batch::DecodedBatch;
 use crate::a::entry_id::EntryId;
 use crate::d::lazy_index_file::LazyIndexFile;
 use crate::b::payload_index::PayloadIndex;
 use crate::a::shared_bytes::SharedBytes;
+use crate::c::row_lookup::RowLookup::Found;
 use std::default::Default;
 
 impl LazyIndexFile {

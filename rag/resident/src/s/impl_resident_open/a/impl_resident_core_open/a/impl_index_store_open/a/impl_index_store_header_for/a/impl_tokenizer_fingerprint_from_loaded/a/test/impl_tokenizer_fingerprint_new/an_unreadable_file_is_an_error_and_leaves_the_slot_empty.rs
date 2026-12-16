@@ -1,5 +1,3 @@
-use std::fs::remove_file;
-use std::fs::write;
 use crate::f::file_lazy_index::FileLazyIndex;
 use crate::b::index_header::IndexHeader;
 use crate::e::index_slot::IndexSlot;
@@ -9,6 +7,8 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::missing_path::missing_path;
 use std::clone::Clone;
 use std::default::Default;
+use std::fs::remove_file;
+use std::fs::write;
 
 #[test]
 fn an_unreadable_file_is_an_error_and_leaves_the_slot_empty() {

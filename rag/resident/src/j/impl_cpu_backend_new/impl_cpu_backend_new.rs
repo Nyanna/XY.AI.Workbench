@@ -1,7 +1,3 @@
-use crate::a::arena_kind::ArenaKind::Staging;
-use crate::a::device_kind::DeviceKind::Cpu;
-use crate::b::backend_error_memory::BackendErrorMemory::AllocationFailed;
-use crate::b::backend_error_memory::BackendErrorMemory::OutOfMemory;
 use crate::g::allocator_set::AllocatorSet;
 use crate::b::allocator_set_error::AllocatorSetError;
 use crate::b::arena::Arena;
@@ -16,6 +12,10 @@ use crate::a::budget_error::BudgetError;
 use crate::i::cpu_backend::CpuBackend;
 use crate::h::inner_cpu::InnerCpu;
 use crate::a::raw_buf::RawBuf;
+use crate::a::arena_kind::ArenaKind::Staging;
+use crate::b::backend_error_memory::BackendErrorMemory::AllocationFailed;
+use crate::b::backend_error_memory::BackendErrorMemory::OutOfMemory;
+use crate::a::device_kind::DeviceKind::Cpu;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::collections::HashMap;

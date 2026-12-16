@@ -1,6 +1,6 @@
-use crate::a::resource_kind::ResourceKind::Scorer;
 use crate::a::kernel_score_dot::KERNEL_SCORE_DOT;
 use crate::a::resource_kind::ResourceKind;
+use crate::a::resource_kind::ResourceKind::Scorer;
 use std::collections::HashMap;
 use std::convert::From;
 use std::string::String;

@@ -1,6 +1,6 @@
+use crate::s::impl_resident_open::impl_resident_open::tests::temp_ingest::TempIngest;
 use std::env::temp_dir;
 use std::fs::create_dir;
-use crate::s::impl_resident_open::impl_resident_open::tests::temp_ingest::TempIngest;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
 

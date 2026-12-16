@@ -1,5 +1,5 @@
-use cudarc::driver::sys::CUmodule;
 use cudarc::driver::CudaContext;
+use cudarc::driver::sys::CUmodule;
 use std::sync::Arc;
 
 pub(crate) struct ModuleOwnerDriver {

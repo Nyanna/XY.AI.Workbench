@@ -1,4 +1,3 @@
-use crate::g::materialize::a::materialization::Materialization::KeepOnDevice;
 use crate::c::access_region::AccessRegion;
 use crate::g::materialize::materialize::tests::counting_materialization::CountingMaterialization;
 use crate::a::d_type_d::DTypeD;
@@ -10,6 +9,7 @@ use crate::b::region_handle::RegionHandle;
 use crate::d::tensor_ref::TensorRef;
 use crate::g::materialize::materialize::tests::device_materialization::deviceMaterialization;
 use crate::g::materialize::materialize::materialize;
+use crate::g::materialize::a::materialization::Materialization::KeepOnDevice;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::Some;

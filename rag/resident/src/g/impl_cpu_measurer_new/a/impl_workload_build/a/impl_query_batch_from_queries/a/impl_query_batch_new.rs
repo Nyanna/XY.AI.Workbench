@@ -1,7 +1,7 @@
-use crate::a::shape_error::ShapeError::ZeroDim;
 use crate::a::query::Query;
 use crate::b::query_batch::QueryBatch;
 use crate::a::shape_error::ShapeError;
+use crate::a::shape_error::ShapeError::ZeroDim;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

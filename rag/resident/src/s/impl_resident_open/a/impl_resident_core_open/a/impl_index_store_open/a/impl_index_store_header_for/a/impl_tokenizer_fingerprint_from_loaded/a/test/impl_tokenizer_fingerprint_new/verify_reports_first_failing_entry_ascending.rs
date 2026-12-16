@@ -1,8 +1,8 @@
-use crate::h::impl_entry_store_verify::a::verify_error::VerifyError::Entry;
 use crate::a::entry_id::EntryId;
 use crate::e::entry_store::EntryStore;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::mock_checksums::MockChecksums;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_tokenizer_fingerprint_from_loaded::a::impl_tokenizer_fingerprint_new::tests::with_file::with_file;
+use crate::h::impl_entry_store_verify::a::verify_error::VerifyError::Entry;
 use std::result::Result::Err;
 
 #[test]

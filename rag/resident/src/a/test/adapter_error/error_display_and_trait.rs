@@ -1,8 +1,8 @@
-use crate::a::adapter_error::AdapterError::NotContiguous;
-use std::error::Error;
 use crate::a::adapter_error::AdapterError;
+use crate::a::adapter_error::AdapterError::NotContiguous;
 use std::boxed::Box;
 use std::convert::Into;
+use std::error::Error;
 use std::string::ToString;
 
 #[test]

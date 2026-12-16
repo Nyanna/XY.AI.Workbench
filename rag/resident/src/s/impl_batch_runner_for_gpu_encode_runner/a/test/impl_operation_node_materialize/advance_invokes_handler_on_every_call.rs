@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::o::impl_step_closer_close_output::a::advance_error::AdvanceError;
 use crate::g::operation_node::OperationNode;
 use crate::a::resource_kind::ResourceKind;
@@ -12,6 +11,7 @@ use std::clone::Clone;
 use std::string::ToString;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn advance_invokes_handler_on_every_call() {

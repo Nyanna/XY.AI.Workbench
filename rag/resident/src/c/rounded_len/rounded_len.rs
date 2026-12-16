@@ -1,7 +1,7 @@
-use crate::b::backend_error_memory::BackendErrorMemory::AllocationFailed;
 use crate::a::alloc_granule::ALLOC_GRANULE;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::c::rounded_len::a::max_align_memory::MAX_ALIGNMemory;
+use crate::b::backend_error_memory::BackendErrorMemory::AllocationFailed;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

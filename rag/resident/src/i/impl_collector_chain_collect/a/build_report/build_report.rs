@@ -1,5 +1,3 @@
-use crate::a::report_error::ReportError::MissingSearchParams;
-use std::cmp::Ordering::Equal;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
 use crate::c::metrics::Metrics;
@@ -11,8 +9,10 @@ use crate::e::similarity_params::SimilarityParams;
 use crate::f::similarity_report::SimilarityReport;
 use crate::a::task_id::TaskId;
 use crate::i::impl_collector_chain_collect::a::build_report::a::compute_metrics::compute_metrics;
+use crate::a::report_error::ReportError::MissingSearchParams;
 use std::clone::Clone;
 use std::cmp::Ord;
+use std::cmp::Ordering::Equal;
 use std::cmp::Ordering;
 use std::cmp::PartialOrd;
 use std::iter::Iterator;

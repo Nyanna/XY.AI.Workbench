@@ -1,4 +1,3 @@
-use std::thread::spawn;
 use crate::b::format_error::FormatError;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::a::tokenizer_fingerprint::TokenizerFingerprint;
@@ -7,6 +6,7 @@ use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::sync::Arc;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

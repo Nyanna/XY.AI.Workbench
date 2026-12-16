@@ -1,4 +1,3 @@
-use std::thread::current;
 use crate::d::background_pool::BackgroundPool;
 use crate::a::job_error::JobError;
 use crate::d::job_future::JobFuture;
@@ -11,6 +10,7 @@ use std::option::Option::Some;
 use std::string::String;
 use std::sync::Arc;
 use std::sync::Mutex;
+use std::thread::current;
 use std::vec::Vec;
 
 #[test]

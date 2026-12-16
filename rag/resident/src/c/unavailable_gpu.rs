@@ -1,5 +1,5 @@
-use crate::b::backend_error_memory::BackendErrorMemory::DeviceMemoryUnavailable;
 use crate::b::backend_error_memory::BackendErrorMemory;
+use crate::b::backend_error_memory::BackendErrorMemory::DeviceMemoryUnavailable;
 use std::convert::Into;
 use std::string::String;
 

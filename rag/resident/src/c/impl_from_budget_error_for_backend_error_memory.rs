@@ -1,6 +1,6 @@
-use crate::b::backend_error_memory::BackendErrorMemory::Budget;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::a::budget_error::BudgetError;
+use crate::b::backend_error_memory::BackendErrorMemory::Budget;
 use std::convert::From;
 
 impl From<BudgetError> for BackendErrorMemory {

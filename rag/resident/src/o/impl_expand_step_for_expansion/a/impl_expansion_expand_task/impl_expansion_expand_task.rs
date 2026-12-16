@@ -1,5 +1,3 @@
-use crate::a::expand_error_processor::ExpandErrorProcessor::Planner;
-use crate::a::task_state::TaskState::Claimed;
 use crate::b::complete_error::CompleteError;
 use crate::n::expansion::Expansion;
 use crate::c::notification_topology::NotificationTopology;
@@ -11,6 +9,8 @@ use crate::a::queue_kind::QueueKind;
 use crate::f::task::Task;
 use crate::a::task_state::TaskState;
 use crate::c::ticket::Ticket;
+use crate::a::expand_error_processor::ExpandErrorProcessor::Planner;
+use crate::a::task_state::TaskState::Claimed;
 use log::warn;
 use std::cmp::PartialEq;
 use std::marker::Send;

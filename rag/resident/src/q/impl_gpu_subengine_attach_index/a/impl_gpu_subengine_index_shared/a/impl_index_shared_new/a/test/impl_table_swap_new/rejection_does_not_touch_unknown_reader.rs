@@ -1,4 +1,3 @@
-use crate::a::launch_mode::LaunchMode::Persistent;
 use crate::d::launch_error::LaunchError;
 use crate::c::launch_key::LaunchKey;
 use crate::j::impl_launcher_launch::a::launch_report::LaunchReport;
@@ -10,6 +9,7 @@ use crate::g::table_swap::TableSwap;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::key_of::key_of;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::make_swap::make_swap;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::publish::publish;
+use crate::a::launch_mode::LaunchMode::Persistent;
 use std::default::Default;
 use std::result::Result::Err;
 use std::sync::Arc;

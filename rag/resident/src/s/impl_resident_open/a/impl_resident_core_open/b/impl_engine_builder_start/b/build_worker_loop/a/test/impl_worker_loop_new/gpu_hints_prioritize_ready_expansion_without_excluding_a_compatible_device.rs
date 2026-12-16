@@ -1,10 +1,3 @@
-use crate::a::execution_environment::ExecutionEnvironment::Any;
-use crate::a::execution_environment::ExecutionEnvironment::CpuOnly;
-use crate::a::execution_environment::ExecutionEnvironment::GpuOnly;
-use crate::a::queue_kind::QueueKind::Shared;
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::a::resource_kind::ResourceKind::Scorer;
-use std::sync::mpsc::channel;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::chunk_struct::Chunk;
 use crate::c::claim_queue::ClaimQueue;
 use crate::j::engine_work::EngineWork;
@@ -30,6 +23,12 @@ use crate::i::worker_loop::WorkerLoop;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::meta_fn::meta;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::receive::receive;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_worker_loop_new::tests::worked::worked;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::execution_environment::ExecutionEnvironment::CpuOnly;
+use crate::a::execution_environment::ExecutionEnvironment::GpuOnly;
+use crate::a::queue_kind::QueueKind::Shared;
+use crate::a::resource_kind::ResourceKind::Encoder;
+use crate::a::resource_kind::ResourceKind::Scorer;
 use std::boxed::Box;
 use std::clone::Clone;
 use std::cmp::PartialEq;
@@ -43,6 +42,7 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::Mutex;
+use std::sync::mpsc::channel;
 use std::vec::Vec;
 
 #[test]

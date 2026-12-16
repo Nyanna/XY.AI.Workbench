@@ -1,5 +1,5 @@
-use crate::a::resource_state::ResourceState::Ready;
 use crate::d::resource_registry::ResourceRegistry;
+use crate::a::resource_state::ResourceState::Ready;
 use std::cmp::PartialEq;
 use std::marker::Send;
 use std::marker::Sync;

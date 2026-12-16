@@ -1,5 +1,3 @@
-use crate::d::ram_data::RamData::ScoredHitResult as RamDataScoredHitResult;
-use crate::i::impl_collector_chain_collect::a::collected_result::CollectedResult::Report;
 use crate::g::chain_input::ChainInput;
 use crate::f::chain_kind::ChainKind;
 use crate::i::start_chain::b::chain_start::ChainStart;
@@ -19,6 +17,8 @@ use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_ma
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::similarity_kind::similarity_kind;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::start::start;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::store_chain::storeChain;
+use crate::i::impl_collector_chain_collect::a::collected_result::CollectedResult::Report;
+use crate::d::ram_data::RamData::ScoredHitResult as RamDataScoredHitResult;
 use std::iter::Iterator;
 use std::ops::Fn;
 use std::ops::Index;

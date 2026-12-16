@@ -1,5 +1,3 @@
-use crate::a::resource_kind::ResourceKind::Normalizer;
-use crate::a::resource_kind::ResourceKind::Tokenizer;
 use crate::b::batch_info::BatchInfo;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::chain_builder::ChainBuilder;
 use crate::g::chain_input::ChainInput;
@@ -16,6 +14,8 @@ use crate::g::task_spec::TaskSpec;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::builder::builder;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::new_log_planner::new_logPlanner;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_subengine::tests::trio_planner::trioPlanner;
+use crate::a::resource_kind::ResourceKind::Normalizer;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;

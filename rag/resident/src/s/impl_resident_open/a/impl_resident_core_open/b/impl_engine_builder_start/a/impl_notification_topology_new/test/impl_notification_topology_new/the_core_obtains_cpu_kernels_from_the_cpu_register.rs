@@ -1,14 +1,15 @@
-use crate::a::lane_kind::LaneKind::Query;
-use crate::d::kernel_enum::Kernel::Cpu;
 use crate::b::compute_path::ComputePath;
 use crate::a::cpu_score_kernel::CpuScoreKernel;
 use crate::j::cpu_subengine::CpuSubengine;
 use crate::a::d_type_d::DTypeD;
+use crate::d::kernel_enum::Kernel;
 use crate::a::kernel_error::KernelError;
 use crate::i::subengine_core::SubengineCore;
 use crate::b::subengine_error::SubengineError;
 use crate::a::variant::Variant;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::sub::sub;
+use crate::d::kernel_enum::Kernel::Cpu;
+use crate::a::lane_kind::LaneKind::Query;
 use std::mem::drop;
 use std::ops::Add;
 use std::option::Option::None;

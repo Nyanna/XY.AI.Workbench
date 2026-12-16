@@ -1,5 +1,3 @@
-use crate::b::allocator_error::AllocatorError::AllocationFailed;
-use crate::d::segment_arena_error::SegmentArenaError::Allocator as SegmentArenaErrorAllocator;
 use crate::f::allocator::Allocator;
 use crate::b::region_handle::RegionHandle;
 use crate::c::segment::Segment;
@@ -8,6 +6,8 @@ use crate::a::segment_arena_config::SegmentArenaConfig;
 use crate::d::segment_arena_error::SegmentArenaError;
 use crate::a::align_up_segment::align_upSegment;
 use crate::e::map_allocator_error::map_allocator_error;
+use crate::b::allocator_error::AllocatorError::AllocationFailed;
+use crate::d::segment_arena_error::SegmentArenaError::Allocator as SegmentArenaErrorAllocator;
 use log::warn;
 use std::borrow::Borrow;
 use std::option::Option::None;

@@ -1,7 +1,7 @@
-use crate::c::slot_error::SlotError::SlotOutOfRange;
 use crate::c::segment_view::SegmentView;
 use crate::c::slot_error::SlotError;
 use crate::a::slot_kernel::SlotKernel;
+use crate::c::slot_error::SlotError::SlotOutOfRange;
 use std::convert::From;
 use std::ops::Range;
 use std::result::Result::Err;

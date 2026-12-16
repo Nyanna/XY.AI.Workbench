@@ -1,7 +1,7 @@
-use crate::a::arena_kind::ArenaKind::Weights;
 use crate::b::arena_capacities::ArenaCapacities;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::i::cpu_backend::CpuBackend;
+use crate::a::arena_kind::ArenaKind::Weights;
 use std::default::Default;
 
 #[test]

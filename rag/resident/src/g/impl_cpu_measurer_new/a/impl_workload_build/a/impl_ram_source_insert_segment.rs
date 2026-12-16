@@ -1,7 +1,7 @@
-use crate::a::shape_error::ShapeError::NotMultipleOfDim;
 use crate::b::ram_source::RamSource;
 use crate::a::segment_id::SegmentId;
 use crate::a::shape_error::ShapeError;
+use crate::a::shape_error::ShapeError::NotMultipleOfDim;
 use std::iter::Iterator;
 use std::option::Option;
 use std::result::Result::Err;

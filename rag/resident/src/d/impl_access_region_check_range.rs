@@ -1,7 +1,7 @@
-use crate::a::access_error::AccessError::OutOfBounds;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::b::region_backend::RegionBackend;
+use crate::a::access_error::AccessError::OutOfBounds;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;

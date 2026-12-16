@@ -1,4 +1,3 @@
-use std::fs::File;
 use crate::f::index_saver::IndexSaver;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::mock_source::MockSource;
 use crate::h::impl_index_store_save::a::save_error::SaveError;
@@ -11,6 +10,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use parquet::file::reader::FileReader;
 use parquet::file::reader::SerializedFileReader;
 use std::clone::Clone;
+use std::fs::File;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::result::Result::Ok;

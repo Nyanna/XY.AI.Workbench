@@ -1,4 +1,3 @@
-use tokio::spawn;
 use crate::b::byte_range::ByteRange;
 use crate::a::entry_id::EntryId;
 use crate::g::index_residency::IndexResidency;
@@ -19,6 +18,7 @@ use std::time::Duration;
 use std::time::Instant;
 use std::vec::Vec;
 use tokio::runtime::Builder;
+use tokio::spawn;
 use tokio::test;
 
 #[tokio::test]

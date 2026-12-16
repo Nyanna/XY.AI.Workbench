@@ -1,6 +1,6 @@
-use crate::d::load_plan::LoadPlan::Segments;
 use crate::d::load_plan::LoadPlan;
 use crate::e::execute_plans::execute_plans;
+use crate::d::load_plan::LoadPlan::Segments;
 use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;

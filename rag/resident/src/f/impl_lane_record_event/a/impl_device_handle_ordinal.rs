@@ -1,6 +1,6 @@
+use crate::a::device_handle::DeviceHandle;
 use crate::a::device_handle::DeviceHandle::Cpu;
 use crate::a::device_handle::DeviceHandle::Gpu;
-use crate::a::device_handle::DeviceHandle;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;

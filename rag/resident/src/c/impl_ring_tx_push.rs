@@ -1,12 +1,12 @@
-use std::sync::atomic::Ordering::Acquire;
-use std::sync::atomic::Ordering::Relaxed;
-use std::sync::atomic::Ordering::Release;
 use crate::a::ring::Ring;
 use crate::b::ring_tx::RingTx;
 use std::ops::Deref;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::sync::atomic::Ordering::Acquire;
+use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::Ordering::Release;
 
 impl<T> RingTx<T> {
     pub(crate) fn push(&mut self, item: T) -> Result<(), T> {

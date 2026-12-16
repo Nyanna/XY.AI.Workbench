@@ -1,4 +1,3 @@
-use crate::a::profile_error::ProfileError::InvalidThreshold;
 use crate::h::calibrate_record::a::record_from_report::a::measurement::Measurement;
 use crate::a::name::Name;
 use crate::a::precision::Precision;
@@ -7,6 +6,7 @@ use crate::a::profile_error::ProfileError;
 use crate::h::calibrate_record::a::record_from_report::b::derive_profiles::a::normalize_pareto::normalizePareto;
 use crate::a::pareto_front::pareto_front;
 use crate::h::calibrate_record::a::record_from_report::b::derive_profiles::b::positions::positions;
+use crate::a::profile_error::ProfileError::InvalidThreshold;
 use log::info;
 use std::clone::Clone;
 use std::iter::IntoIterator;

@@ -1,8 +1,8 @@
-use crate::a::tokenizer_error::TokenizerError::InvalidConfig;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::tokenizer_file_name::TOKENIZER_FILE_NAME;
 use crate::a::tokenizer_error::TokenizerError;
 use crate::a::tokenizer_tokenizer::TokenizerTokenizer;
+use crate::a::tokenizer_error::TokenizerError::InvalidConfig;
 use std::convert::From;
 use std::option::Option::None;
 use std::option::Option::Some;

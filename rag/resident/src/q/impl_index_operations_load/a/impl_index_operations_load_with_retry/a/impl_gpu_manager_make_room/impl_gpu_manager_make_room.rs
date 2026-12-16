@@ -1,4 +1,3 @@
-use crate::a::tier_eviction::TierEviction::Vram;
 use crate::i::eviction::Eviction;
 use crate::a::eviction_error::EvictionError;
 use crate::f::eviction_outcome::EvictionOutcome;
@@ -8,6 +7,7 @@ use crate::l::inner_state::InnerState;
 use crate::a::structure_guard::StructureGuard;
 use crate::a::structure_lock::StructureLock;
 use crate::g::table_swap::TableSwap;
+use crate::a::tier_eviction::TierEviction::Vram;
 use std::ops::Deref;
 use std::result::Result::Ok;
 use std::result::Result;

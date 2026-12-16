@@ -1,7 +1,7 @@
-use crate::a::lane_kind::LaneKind::Query;
 use crate::b::compute_path::ComputePath;
 use crate::a::d_type_d::DTypeD;
 use crate::a::variant::Variant;
+use crate::a::lane_kind::LaneKind::Query;
 use std::option::Option::None;
 use std::string::ToString;
 

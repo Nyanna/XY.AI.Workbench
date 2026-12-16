@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::model_id::ModelId;
 use crate::a::queue_kind::QueueKind;
@@ -11,6 +10,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
+use std::sync::atomic::Ordering::SeqCst;
 use std::vec::Vec;
 
 impl Subengine for StubSubengine {

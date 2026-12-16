@@ -1,16 +1,16 @@
-use crate::e::readers::Readers::None;
-use std::thread::spawn;
 use crate::f::allocator::Allocator;
 use crate::c::segment::Segment;
 use crate::g::segment_arena::SegmentArena;
 use crate::a::segment_arena_config::SegmentArenaConfig;
 use crate::d::segment_arena_error::SegmentArenaError;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::arena_segment::arenaSegment;
+use crate::e::readers::Readers::None;
 use std::clone::Clone;
 use std::default::Default;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

@@ -1,5 +1,3 @@
-use crate::d::write_error::WriteError::Busy;
-use crate::d::write_error::WriteError::RebuildTarget;
 use crate::a::addr::Addr;
 use crate::a::centroid_id::CentroidId;
 use crate::d::compaction_plan::CompactionPlan;
@@ -14,6 +12,8 @@ use crate::a::slot_kernel::SlotKernel;
 use crate::c::slot_move::SlotMove;
 use crate::d::write_error::WriteError;
 use crate::e::writer_state::WriterState;
+use crate::d::write_error::WriteError::Busy;
+use crate::d::write_error::WriteError::RebuildTarget;
 use std::cmp::PartialEq;
 use std::result::Result::Err;
 use std::result::Result::Ok;

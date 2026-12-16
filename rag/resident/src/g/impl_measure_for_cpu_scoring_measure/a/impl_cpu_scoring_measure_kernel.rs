@@ -1,4 +1,3 @@
-use crate::e::measure_error::MeasureError::Config;
 use crate::a::compensated::COMPENSATED;
 use crate::c::combination::Combination;
 use crate::a::cpu_score_kernel::CpuScoreKernel;
@@ -7,6 +6,7 @@ use crate::a::fp32::FP32;
 use crate::a::kernel::KERNEL;
 use crate::e::measure_error::MeasureError;
 use crate::a::name::Name;
+use crate::e::measure_error::MeasureError::Config;
 use std::convert::AsRef;
 use std::option::Option::Some;
 use std::result::Result::Err;

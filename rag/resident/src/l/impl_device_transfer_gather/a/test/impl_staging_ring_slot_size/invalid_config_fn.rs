@@ -1,7 +1,7 @@
-use crate::a::arena_kind::ArenaKind::Staging;
 use crate::b::arena::Arena;
 use crate::d::staging_error::StagingError;
 use crate::g::staging_ring::StagingRing;
+use crate::a::arena_kind::ArenaKind::Staging;
 use std::option::Option::Some;
 
 #[test]

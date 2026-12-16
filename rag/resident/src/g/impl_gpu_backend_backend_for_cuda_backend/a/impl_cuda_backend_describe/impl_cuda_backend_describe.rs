@@ -1,12 +1,11 @@
-use cudarc::driver::result::device::get;
-use cudarc::driver::result::device::get_name;
-use cudarc::driver::result::device::total_mem;
-use cudarc::driver::sys::CUdevice;
 use crate::a::compute_capability::ComputeCapability;
 use crate::e::cuda_backend::CudaBackend;
 use crate::b::gpu_device_info::GpuDeviceInfo;
 use crate::a::text_cuda::textCuda;
-use cudarc::driver::result;
+use cudarc::driver::result::device::get;
+use cudarc::driver::result::device::get_name;
+use cudarc::driver::result::device::total_mem;
+use cudarc::driver::sys::CUdevice;
 use cudarc::driver::sys::CUdevice_attribute_enum as CUdevice_attribute;
 use std::result::Result::Ok;
 use std::result::Result;

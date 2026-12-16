@@ -1,8 +1,8 @@
-use crate::a::meta_source::MetaSource::Given;
 use crate::b::entry_error::EntryError;
 use crate::a::entry_id::EntryId;
 use crate::e::entry_store::EntryStore;
 use crate::a::stamp::Stamp;
+use crate::a::meta_source::MetaSource::Given;
 use std::result::Result;
 
 impl EntryStore {

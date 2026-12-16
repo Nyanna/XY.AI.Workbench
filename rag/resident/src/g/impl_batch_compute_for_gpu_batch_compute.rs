@@ -1,4 +1,3 @@
-use crate::a::device_kind::DeviceKind::Gpu;
 use crate::b::batch_compute::BatchCompute;
 use crate::a::batch_kernel::BatchKernel;
 use crate::a::compute_error::ComputeError;
@@ -8,6 +7,7 @@ use crate::e::gpu_batch_compute::GpuBatchCompute;
 use crate::b::backend_batch::backendBatch;
 use crate::c::check_operands::check_operands::check_operands;
 use crate::c::trivial_result::trivial_result;
+use crate::a::device_kind::DeviceKind::Gpu;
 use std::option::Option::Some;
 use std::panic::AssertUnwindSafe;
 use std::panic::catch_unwind;

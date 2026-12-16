@@ -1,6 +1,6 @@
-use crate::a::resident_error::ResidentError::Index;
 use crate::a::d_type_d::DTypeD;
 use crate::a::resident_error::ResidentError;
+use crate::a::resident_error::ResidentError::Index;
 use half::bf16;
 use half::f16;
 use std::iter::Iterator;

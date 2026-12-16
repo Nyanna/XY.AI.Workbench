@@ -1,10 +1,10 @@
-use crate::a::load_failure::LoadFailure::Other;
 use crate::b::code_image::CodeImage;
 use crate::a::kernel_function::KernelFunction;
 use crate::g::kernel_register::KernelRegister;
 use crate::a::load_failure::LoadFailure;
 use crate::c::module_loader::ModuleLoader;
 use crate::a::panic_payload_text::panic_payload_text;
+use crate::a::load_failure::LoadFailure::Other;
 use std::panic::AssertUnwindSafe;
 use std::panic::catch_unwind;
 use std::result::Result::Err;

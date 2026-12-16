@@ -1,10 +1,10 @@
-use crate::a::advice_advice::AdviceAdvice::Cold;
 use crate::a::advice_error::AdviceError;
 use crate::g::index_residency::IndexResidency;
 use crate::f::inner_index::InnerIndex;
 use crate::a::page_range::PageRange;
 use crate::a::span::Span;
 use crate::c::advise::advise::advise;
+use crate::a::advice_advice::AdviceAdvice::Cold;
 use log::warn;
 use std::cmp::PartialOrd;
 use std::convert::AsRef;

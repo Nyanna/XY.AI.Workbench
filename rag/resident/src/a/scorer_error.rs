@@ -1,5 +1,5 @@
-use std::error::Error;
 use std::boxed::Box;
+use std::error::Error;
 use std::marker::Send;
 use std::marker::Sync;
 

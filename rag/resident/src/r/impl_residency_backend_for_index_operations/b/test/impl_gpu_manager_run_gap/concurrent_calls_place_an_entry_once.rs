@@ -1,4 +1,3 @@
-use std::thread::scope as thread_scope;
 use crate::f::ensure_report::EnsureReport;
 use crate::a::entry_id::EntryId;
 use crate::c::entry_set::EntrySet;
@@ -11,6 +10,7 @@ use crate::g::loaded_segment_types::LoadedSegmentTypes;
 use crate::a::stamp::Stamp;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::all_ensure::allEnsure;
 use std::iter::Iterator;
+use std::thread::scope as thread_scope;
 
 #[test]
 fn concurrent_calls_place_an_entry_once() {

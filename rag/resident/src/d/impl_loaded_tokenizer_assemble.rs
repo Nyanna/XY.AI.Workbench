@@ -1,12 +1,10 @@
-use crate::a::tokenizer_load_error::TokenizerLoadError::NoPadToken;
-use crate::a::tokenizer_load_error::TokenizerLoadError::Truncation;
-use tokenizers::TruncationDirection::Right;
-use tokenizers::TruncationStrategy::LongestFirst;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::b::resolved_normalization::ResolvedNormalization;
 use crate::a::tokenizer_load_error::TokenizerLoadError;
 use crate::a::tokenizer_schema::TokenizerSchema;
-use crate::c::extend_normalizer::extend_normalizer;
+use crate::c::extend_normalizer::extend_normalizer::extend_normalizer;
+use crate::a::tokenizer_load_error::TokenizerLoadError::NoPadToken;
+use crate::a::tokenizer_load_error::TokenizerLoadError::Truncation;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::None;
@@ -18,7 +16,9 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use tokenizers::Tokenizer;
+use tokenizers::TruncationDirection::Right;
 use tokenizers::TruncationParams;
+use tokenizers::TruncationStrategy::LongestFirst;
 
 impl LoadedTokenizer {
     pub(crate) fn assemble(

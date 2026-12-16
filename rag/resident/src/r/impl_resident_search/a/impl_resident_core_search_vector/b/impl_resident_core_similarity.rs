@@ -1,7 +1,3 @@
-use crate::a::resident_error::ResidentError::Task;
-use crate::a::scoring::Scoring::Cosine;
-use crate::c::resident_task::ResidentTask::Search;
-use crate::c::task_result::TaskResult::Hits;
 use crate::b::hit_result::HitResult;
 use crate::a::index_id::IndexId;
 use crate::g::index_store::IndexStore;
@@ -9,6 +5,10 @@ use crate::a::model_id::ModelId;
 use crate::a::precision::Precision;
 use crate::p::resident_core::resident_core::ResidentCore;
 use crate::a::resident_error::ResidentError;
+use crate::a::resident_error::ResidentError::Task;
+use crate::c::resident_task::ResidentTask::Search;
+use crate::a::scoring::Scoring::Cosine;
+use crate::c::task_result::TaskResult::Hits;
 use std::clone::Clone;
 use std::result::Result::Err;
 use std::result::Result::Ok;

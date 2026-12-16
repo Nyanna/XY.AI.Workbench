@@ -1,6 +1,6 @@
-use crate::c::task_result::TaskResult::Hits;
 use crate::b::hit_result::HitResult;
 use crate::c::task_result::TaskResult;
+use crate::c::task_result::TaskResult::Hits;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;

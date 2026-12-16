@@ -1,5 +1,5 @@
-use crate::a::launch_outcome::LaunchOutcome::Hits;
 use crate::a::launch_outcome::LaunchOutcome;
+use crate::a::launch_outcome::LaunchOutcome::Hits;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;

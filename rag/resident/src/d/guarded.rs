@@ -1,5 +1,5 @@
-use crate::c::decode_error::DecodeError::Footer;
 use crate::c::decode_error::DecodeError;
+use crate::c::decode_error::DecodeError::Footer;
 use std::convert::Into;
 use std::ops::FnOnce;
 use std::panic::AssertUnwindSafe;

@@ -1,9 +1,9 @@
-use crate::d::addr_layout::AddrLayout::Fixed;
 use crate::d::addr_layout::AddrLayout;
 use crate::a::addr_layout_error::AddrLayoutError;
 use crate::a::fixed_layout::FixedLayout;
 use crate::c::variable_layout::VariableLayout;
 use crate::e::choose_layout::choose_layout;
+use crate::d::addr_layout::AddrLayout::Fixed;
 use std::result::Result::Err;
 
 #[test]

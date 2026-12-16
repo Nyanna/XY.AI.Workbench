@@ -1,4 +1,3 @@
-use crate::a::arena_kind::ArenaKind::Workspace;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::a::budget::Budget;
 use crate::i::cpu_backend::CpuBackend;
@@ -7,6 +6,7 @@ use crate::e::memory_backend::MemoryBackend;
 use crate::b::memory_query::MemoryQuery;
 use crate::b::region_handle::RegionHandle;
 use crate::k::impl_cpu_backend_write::tests::backend_cpu::backendCpu;
+use crate::a::arena_kind::ArenaKind::Workspace;
 
 #[test]
 fn memory_query_matches_budget() {

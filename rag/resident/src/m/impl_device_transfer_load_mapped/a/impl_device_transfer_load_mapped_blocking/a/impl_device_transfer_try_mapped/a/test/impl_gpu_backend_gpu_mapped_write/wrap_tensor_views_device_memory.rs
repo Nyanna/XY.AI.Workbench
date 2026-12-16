@@ -1,5 +1,3 @@
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::b::host_source::HostSource::Pageable;
 use crate::a::adapter_error::AdapterError;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::a::d_type_d::DTypeD;
@@ -11,6 +9,8 @@ use crate::a::lib_tensor::LibTensor;
 use crate::e::memory_backend::MemoryBackend;
 use crate::b::region_handle::RegionHandle;
 use crate::m::impl_device_transfer_load_mapped::a::impl_device_transfer_load_mapped_blocking::a::impl_device_transfer_try_mapped::a::impl_gpu_backend_gpu_mapped_write::tests::backend_gpu::backendGpu;
+use crate::a::arena_kind::ArenaKind::Weights;
+use crate::b::host_source::HostSource::Pageable;
 use std::iter::Iterator;
 use std::mem::drop;
 use std::option::Option::Some;

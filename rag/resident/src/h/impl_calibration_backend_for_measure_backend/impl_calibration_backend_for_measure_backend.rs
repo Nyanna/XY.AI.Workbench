@@ -1,12 +1,3 @@
-use crate::a::probe_error::ProbeError::Failed;
-use crate::a::probe_error::ProbeError::Fatal;
-use crate::a::probe_error::ProbeError::Rejected;
-use crate::a::probe_error::ProbeError::Unavailable;
-use crate::a::time_probe::TimeProbe::Time;
-use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
-use crate::c::deviation_outcome::DeviationOutcome::Measured;
-use crate::e::measure_error::MeasureError::Capability;
-use crate::e::measure_error::MeasureError::Config;
 use crate::d::calibration_backend::CalibrationBackend;
 use crate::c::combination::Combination;
 use crate::f::measure::Measure;
@@ -16,6 +7,12 @@ use crate::a::probe_error::ProbeError;
 use crate::a::time_probe::TimeProbe;
 use crate::b::validity::Validity;
 use crate::a::validity_kind::ValidityKind;
+use crate::h::impl_calibration_backend_for_measure_backend::a::probe_error_fn::probe_error;
+use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
+use crate::c::deviation_outcome::DeviationOutcome::Measured;
+use crate::a::probe_error::ProbeError::Failed;
+use crate::a::probe_error::ProbeError::Rejected;
+use crate::a::time_probe::TimeProbe::Time;
 use std::clone::Clone;
 use std::result::Result::Err;
 use std::result::Result::Ok;
@@ -60,14 +57,6 @@ impl CalibrationBackend for MeasureBackend {
 }
 
 const NANOS_PER_SECOND: f64 = 1e9;
-
-fn probe_error(error: MeasureError) -> ProbeError {
-    match error {
-        Capability(_) => Unavailable,
-        Config(text) => Fatal(text),
-        other => Failed(other.to_string()),
-    }
-}
 
 fn with_lengths(c: &Combination, seq_lens: &[usize]) -> Combination {
     c.clone().with_seq_lens(seq_lens.to_vec())

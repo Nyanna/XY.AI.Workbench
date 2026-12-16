@@ -1,4 +1,3 @@
-use crate::f::score_range::a::task_class::TaskClass::Query;
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::boom::Boom;
 use crate::d::chunk_error::ChunkError;
 use crate::f::score_range::b::chunk_outcome::ChunkOutcome;
@@ -16,6 +15,7 @@ use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::batch
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::fixed_work::fixedWork;
 use crate::f::score_range::score_range::score_range;
 use crate::g::impl_workload_reference_top_k::a::impl_workspace_new::tests::source_work::sourceWork;
+use crate::f::score_range::a::task_class::TaskClass::Query;
 use std::option::Option::None;
 use std::result::Result::Err;
 use std::string::ToString;

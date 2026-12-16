@@ -1,5 +1,3 @@
-use crate::a::execution_environment::ExecutionEnvironment::Any;
-use crate::a::queue_kind::QueueKind::Shared;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::device_handle::DeviceHandle;
 use crate::a::device_kind::DeviceKind;
@@ -14,6 +12,8 @@ use crate::e::resource_requirements::ResourceRequirements;
 use crate::g::state_subengine::StateSubengine;
 use crate::d::subengine_config::SubengineConfig;
 use crate::i::subengine_core::SubengineCore;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::queue_kind::QueueKind::Shared;
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::option::Option;

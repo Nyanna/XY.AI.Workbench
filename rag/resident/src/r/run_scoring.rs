@@ -1,6 +1,3 @@
-use crate::a::launch::Launch::Finished;
-use crate::a::operation_kind::OperationKind::TopK;
-use std::mem::take;
 use crate::g::chain_input::ChainInput;
 use crate::h::cpu_scoring_calibration::CpuScoringCalibration;
 use crate::l::engine_step::EngineStep;
@@ -20,6 +17,9 @@ use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::o::similarity_step_with::similarity_step_with::similarity_step_with;
 use crate::n::top_k_step::top_k_step;
+use crate::a::launch::Launch::Finished;
+use crate::a::operation_kind::OperationKind::TopK;
+use std::mem::take;
 use std::option::Option;
 
 pub(crate) fn run_scoring(

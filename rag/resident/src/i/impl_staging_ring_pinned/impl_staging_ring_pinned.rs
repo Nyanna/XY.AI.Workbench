@@ -1,7 +1,3 @@
-use crate::a::slot_state::SlotState::Free;
-use crate::b::payload_staging::PayloadStaging::Pinned;
-use crate::d::staging_error::StagingError::Backend;
-use crate::d::staging_error::StagingError::InvalidConfig;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::d::event::Event;
 use crate::h::gpu_backend_gpu::GpuBackendGpu;
@@ -10,6 +6,10 @@ use crate::a::pinned_buffer::PinnedBuffer;
 use crate::e::slot_staging::SlotStaging;
 use crate::d::staging_error::StagingError;
 use crate::g::staging_ring::StagingRing;
+use crate::b::payload_staging::PayloadStaging::Pinned;
+use crate::a::slot_state::SlotState::Free;
+use crate::d::staging_error::StagingError::Backend;
+use crate::d::staging_error::StagingError::InvalidConfig;
 use std::option::Option::None;
 use std::result::Result::Err;
 use std::result::Result::Ok;

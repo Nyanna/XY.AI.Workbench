@@ -1,5 +1,5 @@
-use crate::a::encoder_build_error::EncoderBuildError::Incompatible;
 use crate::a::encoder_build_error::EncoderBuildError;
+use crate::a::encoder_build_error::EncoderBuildError::Incompatible;
 use std::convert::Into;
 use std::string::String;
 

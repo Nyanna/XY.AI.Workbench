@@ -1,7 +1,7 @@
-use crate::a::memory_class::MemoryClass::Ram;
-use crate::a::memory_class::MemoryClass::Vram;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::a::memory_class::MemoryClass;
+use crate::a::memory_class::MemoryClass::Ram;
+use crate::a::memory_class::MemoryClass::Vram;
 use std::time::Duration;
 
 impl LifecycleConfig {

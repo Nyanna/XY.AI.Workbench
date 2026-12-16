@@ -1,11 +1,11 @@
-use crate::a::task_result_kind::TaskResultKind::Embeddings;
-use crate::a::task_result_kind::TaskResultKind::EntryRefs;
-use crate::a::task_result_kind::TaskResultKind::Hits;
-use crate::c::resident_task::ResidentTask::Embed;
-use crate::c::resident_task::ResidentTask::Search;
 use crate::b::index_write_request::IndexWriteRequest;
 use crate::c::resident_task::ResidentTask;
 use crate::a::task_result_kind::TaskResultKind;
+use crate::c::resident_task::ResidentTask::Embed;
+use crate::c::resident_task::ResidentTask::Search;
+use crate::a::task_result_kind::TaskResultKind::Embeddings;
+use crate::a::task_result_kind::TaskResultKind::EntryRefs;
+use crate::a::task_result_kind::TaskResultKind::Hits;
 use std::option::Option::None;
 use std::option::Option::Some;
 

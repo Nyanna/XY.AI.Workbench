@@ -1,12 +1,12 @@
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Gpu;
-use crate::a::queue_kind::QueueKind::Shared;
 use crate::e::ops_queue::OpsQueue;
 use crate::i::processor::Processor;
 use crate::d::queue::Queue;
 use crate::a::queue_kind::QueueKind;
 use crate::h::queues::Queues;
 use crate::g::task_planner::TaskPlanner;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
 use std::marker::Send;
 use std::marker::Sync;
 use std::sync::Arc;

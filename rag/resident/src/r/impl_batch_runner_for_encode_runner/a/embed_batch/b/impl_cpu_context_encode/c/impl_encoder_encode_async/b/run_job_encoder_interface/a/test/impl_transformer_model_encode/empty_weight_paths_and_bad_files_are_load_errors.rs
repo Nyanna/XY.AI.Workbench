@@ -1,0 +1,33 @@
+use crate::r::impl_batch_runner_for_encode_runner::a::embed_batch::b::impl_cpu_context_encode::c::impl_encoder_encode_async::b::run_job_encoder_interface::a::impl_transformer_model_encode::tests::fixture_transformer::FixtureTransformer;
+use crate::c::model_descriptor::ModelDescriptor;
+use crate::a::transformer_error::TransformerError;
+use crate::b::transformer_model::TransformerModel;
+use crate::r::impl_batch_runner_for_encode_runner::a::embed_batch::b::impl_cpu_context_encode::c::impl_encoder_encode_async::b::run_job_encoder_interface::a::impl_transformer_model_encode::tests::fixture_transformer_fn::fixtureTransformer;
+use crate::a::device_kind::DeviceKind as DeviceClass;
+use std::clone::Clone;
+use std::fs::write;
+use std::ops::Index;
+use std::result::Result::Err;
+
+#[test]
+fn empty_weight_paths_and_bad_files_are_load_errors() {
+    let mut fx = fixtureTransformer();
+    let good = fx.desc.weight_paths.clone();
+    fx.desc.weight_paths.clear();
+    assert!(
+        matches!(TransformerModel::load(& fx.desc, DeviceClass::Cpu),
+        Err(TransformerError::Load { .. }))
+    );
+    fx.desc.weight_paths = vec![good[0].with_file_name("absent.safetensors")];
+    assert!(
+        matches!(TransformerModel::load(& fx.desc, DeviceClass::Cpu),
+        Err(TransformerError::Load { .. }))
+    );
+    let broken = good[0].with_file_name("broken.safetensors");
+    write(&broken, [1u8, 2, 3]).unwrap();
+    fx.desc.weight_paths = vec![broken];
+    assert!(
+        matches!(TransformerModel::load(& fx.desc, DeviceClass::Cpu),
+        Err(TransformerError::Load { .. }))
+    );
+}

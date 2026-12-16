@@ -1,4 +1,3 @@
-use crate::a::task_error::TaskError::Failed;
 use crate::i::flight_completer::FlightCompleter;
 use crate::g::flight_load::FlightLoad;
 use crate::j::impl_single_flight_keys_in_flight::tests::flights::Flights;
@@ -7,6 +6,7 @@ use crate::i::single_flight::SingleFlight;
 use crate::j::impl_single_flight_keys_in_flight::tests::slot_load::SlotLoad;
 use crate::j::impl_single_flight_keys_in_flight::tests::key::key;
 use crate::j::impl_single_flight_keys_in_flight::tests::park::park;
+use crate::a::task_error::TaskError::Failed;
 use futures::executor::block_on;
 use std::convert::Into;
 use std::option::Option::None;

@@ -1,7 +1,7 @@
-use crate::a::compute_error::ComputeError::Mismatch;
-use crate::a::compute_error::ComputeError::Overflow;
 use crate::a::compute_error::ComputeError;
 use crate::a::float_batch::FloatBatch;
+use crate::a::compute_error::ComputeError::Mismatch;
+use crate::a::compute_error::ComputeError::Overflow;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

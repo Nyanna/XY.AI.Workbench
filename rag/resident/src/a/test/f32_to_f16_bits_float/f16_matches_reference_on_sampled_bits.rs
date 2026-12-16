@@ -1,5 +1,5 @@
-use half::f16;
 use crate::a::f32_to_f16_bits_float::f32_to_f16_bitsFloat;
+use half::f16;
 use std::option::Option::None;
 use std::option::Option::Some;
 

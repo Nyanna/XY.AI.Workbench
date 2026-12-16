@@ -1,6 +1,6 @@
-use crate::a::layout_error::LayoutError::DimOutOfRange;
 use crate::a::layout_error::LayoutError;
 use crate::b::layout_layout::LayoutLayout;
+use crate::a::layout_error::LayoutError::DimOutOfRange;
 use std::clone::Clone;
 use std::result::Result::Err;
 use std::result::Result::Ok;

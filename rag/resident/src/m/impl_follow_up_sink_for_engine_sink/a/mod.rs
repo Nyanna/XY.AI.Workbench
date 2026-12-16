@@ -5,3 +5,4 @@ pub(crate) mod impl_planner_place_step;
 pub(crate) mod impl_step_payload_context;
 pub(crate) mod impl_step_payload_node;
 pub(crate) mod impl_step_payload_rest;
+pub(crate) mod queue_slot;

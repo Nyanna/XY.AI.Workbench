@@ -1,10 +1,10 @@
-use crate::d::segment_arena_error::SegmentArenaError::InvalidConfig;
 use crate::f::allocator::Allocator;
 use crate::a::min_alignment::MIN_ALIGNMENT;
 use crate::g::segment_arena::SegmentArena;
 use crate::a::segment_arena_config::SegmentArenaConfig;
 use crate::d::segment_arena_error::SegmentArenaError;
 use crate::e::state_segment::StateSegment;
+use crate::d::segment_arena_error::SegmentArenaError::InvalidConfig;
 use std::borrow::Borrow;
 use std::convert::From;
 use std::default::Default;

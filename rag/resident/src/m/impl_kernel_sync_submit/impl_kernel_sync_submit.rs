@@ -1,8 +1,3 @@
-use crate::b::change_status::ChangeStatus::Pending;
-use crate::m::impl_kernel_sync_submit::a::sync_error_kernel::SyncErrorKernel::Closed;
-use crate::m::impl_kernel_sync_submit::a::sync_error_kernel::SyncErrorKernel::QueueFull;
-use std::sync::atomic::Ordering::AcqRel;
-use std::sync::atomic::Ordering::Acquire;
 use crate::g::change::Change;
 use crate::a::change_error::ChangeError;
 use crate::i::change_handle::ChangeHandle;
@@ -16,6 +11,9 @@ use crate::i::lane_state::LaneState;
 use crate::a::phase_pending::PHASE_PENDING;
 use crate::m::impl_kernel_sync_submit::a::sync_error_kernel::SyncErrorKernel;
 use crate::f::lane_key::lane_key;
+use crate::b::change_status::ChangeStatus::Pending;
+use crate::m::impl_kernel_sync_submit::a::sync_error_kernel::SyncErrorKernel::Closed;
+use crate::m::impl_kernel_sync_submit::a::sync_error_kernel::SyncErrorKernel::QueueFull;
 use parking_lot::Mutex;
 use std::clone::Clone;
 use std::option::Option::None;
@@ -25,6 +23,8 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
 use std::sync::atomic::AtomicU8;
+use std::sync::atomic::Ordering::AcqRel;
+use std::sync::atomic::Ordering::Acquire;
 
 impl KernelSync {
     pub(crate) fn submit(

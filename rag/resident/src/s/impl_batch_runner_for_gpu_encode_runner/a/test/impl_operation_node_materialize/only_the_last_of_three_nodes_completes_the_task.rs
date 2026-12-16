@@ -1,4 +1,3 @@
-use crate::a::resource_kind::ResourceKind::Encoder;
 use crate::o::impl_step_closer_close_output::a::advance_error::AdvanceError;
 use crate::g::operation_node::OperationNode;
 use crate::f::task::Task;
@@ -7,6 +6,7 @@ use crate::a::task_id::TaskId;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::test_op_operation::TestOpOperation;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::claimed_task_operation::claimed_taskOperation;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::result_of::result_of;
+use crate::a::resource_kind::ResourceKind::Encoder;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::ops::Fn;

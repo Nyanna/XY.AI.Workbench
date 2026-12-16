@@ -1,5 +1,3 @@
-use crate::b::manifest_error::ManifestError::DuplicateSegment;
-use crate::b::manifest_error::ManifestError::GenerationOverflow;
 use crate::i::manifest::Manifest;
 use crate::b::manifest_error::ManifestError;
 use crate::h::manifest_inner::ManifestInner;
@@ -9,6 +7,8 @@ use crate::e::retired_manifest::RetiredManifest;
 use crate::a::segment_id::SegmentId;
 use crate::c::segment_spec::SegmentSpec;
 use crate::g::segment_state::SegmentState;
+use crate::b::manifest_error::ManifestError::DuplicateSegment;
+use crate::b::manifest_error::ManifestError::GenerationOverflow;
 use std::clone::Clone;
 use std::collections::HashMap;
 use std::collections::HashSet;

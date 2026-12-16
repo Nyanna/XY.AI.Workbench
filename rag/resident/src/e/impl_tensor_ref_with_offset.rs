@@ -1,9 +1,9 @@
-use crate::b::tensor_ref_error::TensorRefError::ExceedsRegion;
 use crate::c::access_region::AccessRegion;
 use crate::a::d_type_d::DTypeD;
 use crate::b::layout_layout::LayoutLayout;
 use crate::d::tensor_ref::TensorRef;
 use crate::b::tensor_ref_error::TensorRefError;
+use crate::b::tensor_ref_error::TensorRefError::ExceedsRegion;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::option::Option;

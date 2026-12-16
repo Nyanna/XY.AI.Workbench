@@ -1,7 +1,7 @@
-use std::error::Error as StdError;
 use crate::b::query_batch::QueryBatch;
 use crate::a::segment_id::SegmentId;
 use crate::a::workspace::Workspace;
+use std::error::Error as StdError;
 use std::marker::Send;
 use std::marker::Sync;
 use std::result::Result;

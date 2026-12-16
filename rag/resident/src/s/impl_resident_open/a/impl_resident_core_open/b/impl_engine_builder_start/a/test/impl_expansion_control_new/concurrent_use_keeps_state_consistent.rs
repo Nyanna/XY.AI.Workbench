@@ -1,5 +1,3 @@
-use crate::a::resource_kind::ResourceKind::Tokenizer;
-use std::thread::spawn;
 use crate::k::impl_expansion_control_select::a::candidate_backpressure::CandidateBackpressure;
 use crate::h::expansion_control::ExpansionControl;
 use crate::f::idle_notice::IdleNotice;
@@ -8,10 +6,12 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::idle_backpressure::idleBackpressure;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::notice::notice;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_expansion_control_new::tests::sorted_keys::sorted_keys;
+use crate::a::resource_kind::ResourceKind::Tokenizer;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::sync::Arc;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

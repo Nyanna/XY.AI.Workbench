@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::b::decoded_batch::DecodedBatch;
 use crate::a::file_info::FileInfo;
 use crate::c::format_decoder::FormatDecoder;
@@ -14,6 +13,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
+use std::sync::atomic::Ordering::SeqCst;
 use std::vec::Vec;
 
 impl FormatDecoder for MockIndexOpen {

@@ -1,5 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
-use std::thread::sleep;
 use crate::d::background_pool::BackgroundPool;
 use crate::d::job_future::JobFuture;
 use crate::a::pool_error::PoolError;
@@ -7,6 +5,8 @@ use std::clone::Clone;
 use std::result::Result::Err;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::sleep;
 use std::time::Duration;
 
 #[test]

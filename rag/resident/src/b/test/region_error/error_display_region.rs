@@ -1,6 +1,6 @@
 use crate::b::region_error::RegionError::Overflow;
-use std::error::Error;
 use std::boxed::Box;
+use std::error::Error;
 use std::string::ToString;
 
 #[test]

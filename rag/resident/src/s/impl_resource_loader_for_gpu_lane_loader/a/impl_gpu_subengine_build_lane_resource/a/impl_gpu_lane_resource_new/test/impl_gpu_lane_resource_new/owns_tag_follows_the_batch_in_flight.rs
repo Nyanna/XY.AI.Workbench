@@ -1,6 +1,3 @@
-use crate::a::batch_limit::BatchLimit::Tasks;
-use crate::a::launch::Launch::Pending;
-use std::sync::atomic::Ordering::SeqCst;
 use crate::f::finished_lane::FinishedLane;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::fx_lane::FxLane;
 use crate::g::gpu_completion::GpuCompletion;
@@ -12,9 +9,12 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_bu
 use crate::c::ticket::Ticket;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::entry_lane::entryLane;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::gpu_fx::gpu_fx;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::launch::Launch::Pending;
 use std::clone::Clone;
 use std::ops::Index;
 use std::option::Option::Some;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn owns_tag_follows_the_batch_in_flight() {

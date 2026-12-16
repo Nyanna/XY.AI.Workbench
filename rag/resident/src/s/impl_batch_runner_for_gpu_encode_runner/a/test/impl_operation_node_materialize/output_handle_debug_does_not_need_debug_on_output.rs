@@ -1,10 +1,10 @@
-use crate::a::resource_kind::ResourceKind::Encoder;
 use crate::g::operation_node::OperationNode;
 use crate::a::output_handle::OutputHandle;
 use crate::f::task::Task;
 use crate::a::task_id::TaskId;
 use crate::a::task_params::TaskParams;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::test_op_operation::TestOpOperation;
+use crate::a::resource_kind::ResourceKind::Encoder;
 use std::default::Default;
 
 #[test]

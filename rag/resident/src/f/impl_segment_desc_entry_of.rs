@@ -1,7 +1,7 @@
-use crate::c::segment_layout::SegmentLayout::Fixed;
-use crate::c::segment_layout::SegmentLayout::Variable;
 use crate::a::device_addr::DeviceAddr;
 use crate::d::segment_desc::SegmentDesc;
+use crate::c::segment_layout::SegmentLayout::Fixed;
+use crate::c::segment_layout::SegmentLayout::Variable;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;

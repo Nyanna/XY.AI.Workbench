@@ -1,13 +1,13 @@
-use crate::a::access_error::AccessError::OutOfBounds;
-use crate::a::arena_kind::ArenaKind::MappedHost;
-use crate::b::backend_error_memory::BackendErrorMemory::Access;
-use crate::b::backend_error_memory::BackendErrorMemory::ArenaMismatch;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::a::block::Block;
 use crate::h::gpu_backend_gpu::GpuBackendGpu;
 use crate::b::region_handle::RegionHandle;
 use crate::a::read_gpu::readGpu;
 use crate::c::slot_of::slot_of;
+use crate::a::access_error::AccessError::OutOfBounds;
+use crate::a::arena_kind::ArenaKind::MappedHost;
+use crate::b::backend_error_memory::BackendErrorMemory::Access;
+use crate::b::backend_error_memory::BackendErrorMemory::ArenaMismatch;
 use std::cmp::PartialEq;
 use std::convert::TryFrom;
 use std::ops::Fn;

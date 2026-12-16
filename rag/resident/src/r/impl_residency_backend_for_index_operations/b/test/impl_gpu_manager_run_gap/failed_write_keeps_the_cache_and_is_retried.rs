@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::fake_services::FakeServices;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::fixture_fixture::FixtureFixture;
 use crate::m::gpu_manager::GpuManager;
@@ -8,6 +7,7 @@ use crate::a::vram_table::VramTable;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::lane_fixture::laneFixture;
 use crate::a::lock::lock;
 use std::string::ToString;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn failed_write_keeps_the_cache_and_is_retried() {

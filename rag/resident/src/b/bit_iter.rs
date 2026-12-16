@@ -1,6 +1,6 @@
-use std::collections::btree_map::Iter;
 use crate::a::words_per_chunk::WORDS_PER_CHUNK;
 use std::boxed::Box;
+use std::collections::btree_map::Iter;
 use std::option::Option;
 
 pub(crate) struct BitIter<'a> {

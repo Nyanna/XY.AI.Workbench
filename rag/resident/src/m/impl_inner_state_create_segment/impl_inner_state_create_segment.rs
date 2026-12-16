@@ -1,5 +1,3 @@
-use crate::e::gpu_manager_error::GpuManagerError::Arena;
-use crate::e::readers::Readers::None;
 use crate::f::allocator::Allocator;
 use crate::b::gpu_manager_config::GpuManagerConfig;
 use crate::e::gpu_manager_error::GpuManagerError;
@@ -11,6 +9,8 @@ use crate::d::segment_arena_error::SegmentArenaError;
 use crate::j::state_state::StateState;
 use crate::g::unpublished::Unpublished;
 use crate::a::lock::lock;
+use crate::e::gpu_manager_error::GpuManagerError::Arena;
+use crate::e::readers::Readers::None;
 use log::warn;
 use std::result::Result::Err;
 use std::result::Result::Ok;

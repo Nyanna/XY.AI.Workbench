@@ -1,5 +1,3 @@
-use crate::a::kernel_mode::KernelMode::Batch;
-use crate::a::level_level::LevelLevel::Root;
 use crate::b::doorbell::Doorbell;
 use crate::c::doorbell_error::DoorbellError;
 use crate::c::gap::Gap;
@@ -7,6 +5,8 @@ use crate::d::gap_guard::GapGuard;
 use crate::b::mutation_error::MutationError;
 use crate::b::ptr_cell::PtrCell;
 use crate::f::impl_gap_guard_write_in_place::tests::doorbell_with_gap::doorbell_with_gap;
+use crate::a::kernel_mode::KernelMode::Batch;
+use crate::a::level_level::LevelLevel::Root;
 use std::mem::drop;
 use std::result::Result::Ok;
 

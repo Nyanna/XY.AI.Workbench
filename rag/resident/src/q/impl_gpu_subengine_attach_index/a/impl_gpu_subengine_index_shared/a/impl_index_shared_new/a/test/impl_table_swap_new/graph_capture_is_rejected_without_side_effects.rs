@@ -1,4 +1,3 @@
-use crate::a::launch_mode::LaunchMode::GraphCapture;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::counting_warm_up::CountingWarmUp;
 use crate::d::launch_error::LaunchError;
 use crate::c::launch_key::LaunchKey;
@@ -9,6 +8,7 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use crate::d::warm_up::WarmUp;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::key_of::key_of;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::setup_with::setup_with;
+use crate::a::launch_mode::LaunchMode::GraphCapture;
 use std::clone::Clone;
 use std::default::Default;
 use std::string::ToString;

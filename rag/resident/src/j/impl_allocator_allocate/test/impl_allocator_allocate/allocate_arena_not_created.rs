@@ -1,11 +1,11 @@
-use crate::a::arena_kind::ArenaKind::Workspace;
-use crate::a::device_kind::DeviceKind::Gpu;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::b::arena::Arena;
 use crate::e::bookkeeping::Bookkeeping;
 use crate::b::region_handle::RegionHandle;
 use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::setup_allocator::setupAllocator;
+use crate::a::arena_kind::ArenaKind::Workspace;
+use crate::a::device_kind::DeviceKind::Gpu;
 use std::result::Result::Err;
 
 #[test]

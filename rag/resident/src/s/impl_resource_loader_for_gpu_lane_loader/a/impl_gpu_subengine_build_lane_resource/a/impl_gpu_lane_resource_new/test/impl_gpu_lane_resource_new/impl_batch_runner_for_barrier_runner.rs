@@ -1,5 +1,3 @@
-use crate::a::launch::Launch::Finished;
-use std::sync::atomic::Ordering::SeqCst;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::barrier_runner::BarrierRunner;
 use crate::f::batch_runner::BatchRunner;
 use crate::b::event_error::EventError;
@@ -8,10 +6,12 @@ use crate::e::lane::Lane;
 use crate::a::launch::Launch;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::test_payload::TestPayload;
 use crate::a::lock::lock;
+use crate::a::launch::Launch::Finished;
 use std::mem::drop;
 use std::ops::DerefMut;
 use std::result::Result;
 use std::sync::PoisonError;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl BatchRunner<TestPayload> for BarrierRunner {
     fn collect(

@@ -1,7 +1,3 @@
-use crate::a::advice_advice::AdviceAdvice::Cold;
-use crate::a::advice_advice::AdviceAdvice::Random;
-use crate::a::advice_advice::AdviceAdvice::Sequential;
-use crate::a::advice_advice::AdviceAdvice::WillNeed;
 use crate::a::advice_error::AdviceError;
 use crate::b::advice_target::AdviceTarget;
 use crate::a::mmap_advisor::MmapAdvisor;
@@ -9,6 +5,10 @@ use crate::a::page_range::PageRange;
 use crate::c::advise::advise::advise;
 use crate::e::impl_lazy_index_file_loaded::a::impl_lazy_index_file_open::b::impl_lazy_index_file_load_backing::a::impl_mmap_advisor_new::tests::anon_map::anon_map;
 use crate::e::impl_lazy_index_file_loaded::a::impl_lazy_index_file_open::b::impl_lazy_index_file_load_backing::a::impl_mmap_advisor_new::tests::r_::r;
+use crate::a::advice_advice::AdviceAdvice::Cold;
+use crate::a::advice_advice::AdviceAdvice::Random;
+use crate::a::advice_advice::AdviceAdvice::Sequential;
+use crate::a::advice_advice::AdviceAdvice::WillNeed;
 use std::clone::Clone;
 use std::result::Result::Err;
 

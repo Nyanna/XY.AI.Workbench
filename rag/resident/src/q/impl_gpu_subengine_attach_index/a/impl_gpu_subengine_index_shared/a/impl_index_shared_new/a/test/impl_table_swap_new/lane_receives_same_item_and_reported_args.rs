@@ -1,4 +1,3 @@
-use crate::a::launch_mode::LaunchMode::Direct;
 use crate::b::launch_args::LaunchArgs;
 use crate::d::launch_error::LaunchError;
 use crate::c::launch_key::LaunchKey;
@@ -11,6 +10,7 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use crate::a::lock::lock;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::publish::publish;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::setup_launch::setupLaunch;
+use crate::a::launch_mode::LaunchMode::Direct;
 use std::default::Default;
 use std::ops::Index;
 use std::vec::Vec;

@@ -1,0 +1,47 @@
+use crate::a::d_type_d::DTypeD;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::env_embedding::EnvEmbedding;
+use crate::e::gpu_write_ticket::GpuWriteTicket;
+use crate::g::kernel_register::KernelRegister;
+use crate::e::lane::Lane;
+use crate::a::lib_tensor::LibTensor;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::mock_launcher_embedding::MockLauncherEmbedding;
+use crate::a::normalization::Normalization;
+use crate::d::output_error::OutputError;
+use crate::b::pool_norm::PoolNorm;
+use crate::c::reservation::Reservation;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::assert_untouched::assert_untouched;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::env_embedding_fn::envEmbedding;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::gpu_err::gpu_err;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::pn_embedding::pnEmbedding;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::reservation_fn::reservation;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::tensor_of::tensor_of;
+use crate::q::impl_batch_runner_for_gpu_index_write_runner::b::launch_index_write::a::write_runs::a::write_embeddings_gpu::write_embeddings_gpu;
+use candle_core::DType;
+
+#[test]
+fn gpu_result_must_be_f32_n_by_dim() {
+    let e = envEmbedding();
+    let res = reservation(1 << 20);
+    let norm = pnEmbedding(Normalization::L2, 4);
+    for bad in [
+        tensor_of(DType::F16, &[2, 4]),
+        tensor_of(DType::U8, &[2, 4]),
+        tensor_of(DType::F32, &[8]),
+        tensor_of(DType::F32, &[2, 5]),
+        tensor_of(DType::F32, &[1, 2, 4]),
+    ] {
+        let err = gpu_err(
+            write_embeddings_gpu(
+                &e.register,
+                &e.launcher,
+                &e.lane(),
+                &bad,
+                &norm,
+                DTypeD::F32,
+                &res,
+            ),
+        );
+        assert!(matches!(err, OutputError::InvalidResult(_)), "{err:?}");
+    }
+    assert_untouched(&e);
+}

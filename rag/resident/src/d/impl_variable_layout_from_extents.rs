@@ -1,10 +1,10 @@
+use crate::a::addr_layout_error::AddrLayoutError;
+use crate::a::extent::Extent;
+use crate::c::variable_layout::VariableLayout;
 use crate::a::addr_layout_error::AddrLayoutError::Overflow;
 use crate::a::addr_layout_error::AddrLayoutError::Overlap;
 use crate::a::addr_layout_error::AddrLayoutError::TooManyEntries;
 use crate::b::variable_repr::VariableRepr::Extents;
-use crate::a::addr_layout_error::AddrLayoutError;
-use crate::a::extent::Extent;
-use crate::c::variable_layout::VariableLayout;
 use std::iter::Iterator;
 use std::result::Result::Err;
 use std::result::Result::Ok;

@@ -1,8 +1,8 @@
-use crate::a::resource_state::ResourceState::Loading;
-use crate::a::resource_state::ResourceState::Uninitialized;
 use crate::b::inner_resource::InnerResource;
 use crate::d::load_ticket::LoadTicket;
 use crate::c::resource_struct::Resource;
+use crate::a::resource_state::ResourceState::Loading;
+use crate::a::resource_state::ResourceState::Uninitialized;
 use log::debug;
 use std::cmp::PartialEq;
 use std::ops::Drop;

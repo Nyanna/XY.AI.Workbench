@@ -1,5 +1,3 @@
-use crate::a::arena_kind::ArenaKind::IndexSegments;
-use crate::a::device_kind::DeviceKind::Gpu;
 use crate::b::arena::Arena;
 use crate::b::arena_capacities::ArenaCapacities;
 use crate::d::arena_set::ArenaSet;
@@ -10,6 +8,8 @@ use crate::g::segment_arena::SegmentArena;
 use crate::a::segment_arena_config::SegmentArenaConfig;
 use crate::d::segment_arena_error::SegmentArenaError;
 use crate::f::allocator::Allocator as Alloc;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
+use crate::a::device_kind::DeviceKind::Gpu;
 use std::default::Default;
 use std::sync::Arc;
 

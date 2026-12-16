@@ -1,4 +1,3 @@
-use crate::a::advice_advice::AdviceAdvice::WillNeed;
 use crate::a::advice_advice::AdviceAdvice;
 use crate::a::advice_error::AdviceError;
 use crate::b::advice_target::AdviceTarget;
@@ -6,6 +5,7 @@ use crate::a::blocking_error::BlockingError;
 use crate::a::page_range::PageRange;
 use crate::c::advise::advise::advise;
 use crate::b::read_blocking::read_blocking;
+use crate::a::advice_advice::AdviceAdvice::WillNeed;
 use std::convert::AsRef;
 use std::marker::Send;
 use std::ops::FnOnce;

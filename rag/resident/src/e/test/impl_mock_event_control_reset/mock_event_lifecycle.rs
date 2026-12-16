@@ -1,5 +1,3 @@
-use std::thread::sleep;
-use std::thread::spawn;
 use crate::a::device_handle::DeviceHandle;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
@@ -7,6 +5,8 @@ use crate::c::mock_event_control::MockEventControl;
 use std::clone::Clone;
 use std::result::Result::Ok;
 use std::string::ToString;
+use std::thread::sleep;
+use std::thread::spawn;
 use std::time::Duration;
 
 #[test]

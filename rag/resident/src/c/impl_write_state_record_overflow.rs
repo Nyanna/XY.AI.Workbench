@@ -1,7 +1,7 @@
-use std::sync::atomic::Ordering::AcqRel;
-use std::sync::atomic::Ordering::Release;
 use crate::a::write_state::WriteState;
 use std::option::Option::Some;
+use std::sync::atomic::Ordering::AcqRel;
+use std::sync::atomic::Ordering::Release;
 
 impl WriteState {
     pub(crate) fn record_overflow(&self, boundary: u64, claim_len: u64) {

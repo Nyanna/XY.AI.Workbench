@@ -1,6 +1,6 @@
-use std::mem::forget;
 use crate::a::pin_count::PinCount;
 use crate::b::pin_pin::PinPin;
+use std::mem::forget;
 
 #[test]
 fn forget_keeps_count_raised() {

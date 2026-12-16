@@ -1,5 +1,3 @@
-use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
-use std::fs::File;
 use crate::b::entry_data::EntryData;
 use crate::f::index_saver::IndexSaver;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::mock_source::MockSource;
@@ -14,7 +12,9 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::snapshot_fn::snapshot;
 use arrow::array::Array;
 use arrow::array::UInt64Array;
+use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
 use std::clone::Clone;
+use std::fs::File;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::ops::IndexMut;

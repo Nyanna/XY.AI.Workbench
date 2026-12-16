@@ -1,4 +1,3 @@
-use serde_json::from_slice;
 use crate::a::entry_projection::EntryProjection;
 use crate::a::projection::Projection;
 use crate::a::projection_error::ProjectionError;
@@ -7,6 +6,7 @@ use crate::c::build_projection::build_projection::buildProjection;
 use crate::b::load_error_projection::load_errorProjection;
 use serde_json::Map;
 use serde_json::Value;
+use serde_json::from_slice;
 use std::cmp::PartialEq;
 use std::convert::TryFrom;
 use std::iter::Iterator;

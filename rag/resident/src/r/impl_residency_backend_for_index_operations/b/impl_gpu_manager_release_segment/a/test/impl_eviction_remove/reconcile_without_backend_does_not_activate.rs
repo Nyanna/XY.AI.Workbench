@@ -1,0 +1,18 @@
+use crate::a::index_id::IndexId;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::mock_factory::MockFactory;
+use crate::a::reconcile_summary::ReconcileSummary;
+use crate::h::residency_controller::ResidencyController;
+use crate::b::residency_error_residency::ResidencyErrorResidency;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::id_residency::idResidency;
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::registered::registered;
+use std::default::Default;
+use std::result::Result::Ok;
+use std::sync::atomic::Ordering;
+
+#[test]
+fn reconcile_without_backend_does_not_activate() {
+    let (factory, controller) = registered(&["a"]);
+    assert_eq!(controller.reconcile(& idResidency("a")), Ok(ReconcileSummary::default()));
+    assert_eq!(factory.create_calls.load(Ordering::SeqCst), 0);
+    assert!(! controller.is_active(& idResidency("a")));
+}

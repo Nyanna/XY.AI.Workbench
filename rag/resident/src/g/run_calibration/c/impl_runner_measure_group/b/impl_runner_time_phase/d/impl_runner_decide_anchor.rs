@@ -1,7 +1,7 @@
-use crate::b::outcome::Outcome::Measured;
 use crate::b::outcome::Outcome;
 use crate::g::run_calibration::a::runner::Runner;
 use crate::g::run_calibration::c::impl_runner_measure_group::a::slot_calibration::SlotCalibration;
+use crate::b::outcome::Outcome::Measured;
 use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;

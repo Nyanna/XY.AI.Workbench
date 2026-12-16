@@ -1,4 +1,3 @@
-use crate::b::text_encoding_error::TextEncodingError::Batch as TextEncodingErrorBatch;
 use crate::a::batch::Batch;
 use crate::a::batch_config::BatchConfig;
 use crate::a::batch_error_batching::BatchErrorBatching;
@@ -9,6 +8,7 @@ use crate::b::text_encoding_error::TextEncodingError;
 use crate::d::text_preprocessor::TextPreprocessor;
 use crate::b::build_batches::build_batches;
 use crate::f::encode_and_batch::b::encode_texts::encode_texts::encode_texts;
+use crate::b::text_encoding_error::TextEncodingError::Batch as TextEncodingErrorBatch;
 use log::debug;
 use std::convert::AsRef;
 use std::result::Result::Ok;

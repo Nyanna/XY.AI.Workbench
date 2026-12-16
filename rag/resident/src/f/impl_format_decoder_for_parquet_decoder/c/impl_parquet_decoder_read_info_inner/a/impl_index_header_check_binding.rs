@@ -1,9 +1,9 @@
-use crate::b::format_error::FormatError::SchemaIncompatible;
 use crate::b::format_error::FormatError;
 use crate::b::index_header::IndexHeader;
 use crate::a::key_compute_dtype::KEY_COMPUTE_DTYPE;
 use crate::a::key_max_stamp::KEY_MAX_STAMP;
 use crate::a::mismatch::Mismatch;
+use crate::b::format_error::FormatError::SchemaIncompatible;
 use std::cmp::PartialEq;
 use std::iter::IntoIterator;
 use std::iter::Iterator;

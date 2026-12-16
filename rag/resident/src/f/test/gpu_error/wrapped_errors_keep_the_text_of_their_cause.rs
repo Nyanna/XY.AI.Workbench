@@ -1,11 +1,11 @@
 use crate::a::budget_error::BudgetError::DoesNotFit;
-use crate::a::lane_set_error::LaneSetError::NoLanes;
-use crate::b::lifecycle_error::LifecycleError::Failed;
-use crate::b::subengine_error::SubengineError::NotActive;
 use crate::f::gpu_error::GpuError::Budget;
 use crate::f::gpu_error::GpuError::LaneSet;
 use crate::f::gpu_error::GpuError::Lifecycle;
 use crate::f::gpu_error::GpuError::Subengine;
+use crate::a::lane_set_error::LaneSetError::NoLanes;
+use crate::b::lifecycle_error::LifecycleError::Failed;
+use crate::b::subengine_error::SubengineError::NotActive;
 use std::string::ToString;
 
 #[test]

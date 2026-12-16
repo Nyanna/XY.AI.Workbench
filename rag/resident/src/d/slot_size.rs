@@ -1,8 +1,8 @@
-use crate::c::slot_error::SlotError::InvalidDimension;
-use crate::c::slot_error::SlotError::SlotSizeOverflow;
 use crate::a::d_type_d::DTypeD;
 use crate::a::slot_class::SlotClass;
 use crate::c::slot_error::SlotError;
+use crate::c::slot_error::SlotError::InvalidDimension;
+use crate::c::slot_error::SlotError::SlotSizeOverflow;
 use std::convert::From;
 use std::convert::TryFrom;
 use std::result::Result::Err;

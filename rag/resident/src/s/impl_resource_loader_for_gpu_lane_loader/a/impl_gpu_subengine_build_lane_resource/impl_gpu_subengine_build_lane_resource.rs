@@ -1,7 +1,3 @@
-use crate::a::lane_kind::LaneKind::Query;
-use crate::f::gpu_error::GpuError::Backend;
-use crate::f::gpu_error::GpuError::InvalidConfig;
-use crate::f::gpu_error::GpuError::LaneSet;
 use crate::b::batch_meta::BatchMeta;
 use crate::b::batch_payload::BatchPayload;
 use crate::f::batch_runner::BatchRunner;
@@ -19,6 +15,10 @@ use crate::f::lane_factory::LaneFactory;
 use crate::h::lane_resource_config::LaneResourceConfig;
 use crate::a::lane_set_error::LaneSetError;
 use crate::d::lane_config_fn::lane_config;
+use crate::f::gpu_error::GpuError::Backend;
+use crate::f::gpu_error::GpuError::InvalidConfig;
+use crate::f::gpu_error::GpuError::LaneSet;
+use crate::a::lane_kind::LaneKind::Query;
 use std::cmp::PartialEq;
 use std::iter::Iterator;
 use std::marker::Send;

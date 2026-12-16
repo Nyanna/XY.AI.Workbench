@@ -1,5 +1,3 @@
-use std::thread::sleep;
-use std::thread::spawn;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;
@@ -11,6 +9,8 @@ use crate::d::impl_stamp_signal_observer::tests::pr_index::prIndex;
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::sync::Arc;
+use std::thread::sleep;
+use std::thread::spawn;
 use std::time::Duration;
 
 #[test]

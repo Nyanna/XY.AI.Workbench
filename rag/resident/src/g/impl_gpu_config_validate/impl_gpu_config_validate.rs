@@ -1,8 +1,8 @@
-use crate::f::gpu_error::GpuError::InvalidConfig;
 use crate::a::d_type_d::DTypeD;
 use crate::e::gpu_config::GpuConfig;
 use crate::f::gpu_error::GpuError;
 use crate::a::lifecycle_config::LifecycleConfig;
+use crate::f::gpu_error::GpuError::InvalidConfig;
 use std::cmp::PartialOrd;
 use std::ops::Fn;
 use std::result::Result::Err;

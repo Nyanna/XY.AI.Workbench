@@ -1,4 +1,3 @@
-use crate::a::launch_mode::LaunchMode::Direct;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
 use crate::d::launch_error::LaunchError;
@@ -10,6 +9,7 @@ use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_share
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::setup::Setup;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::key_of::key_of;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::setup_launch::setupLaunch;
+use crate::a::launch_mode::LaunchMode::Direct;
 use std::default::Default;
 use std::option::Option::Some;
 use std::result::Result::Ok;

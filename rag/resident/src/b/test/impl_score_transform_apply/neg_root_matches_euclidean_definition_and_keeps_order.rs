@@ -1,5 +1,5 @@
-use crate::a::score_transform::ScoreTransform::NegRoot;
 use crate::b::impl_score_transform_apply::tests::neg_l2sq::neg_l2sq;
+use crate::a::score_transform::ScoreTransform::NegRoot;
 use std::cmp::PartialOrd;
 use std::iter::Iterator;
 use std::ops::Add;

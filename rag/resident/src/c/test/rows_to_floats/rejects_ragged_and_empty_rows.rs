@@ -1,5 +1,5 @@
-use crate::b::resident_task_error::ResidentTaskError::Contract;
 use crate::c::rows_to_floats::rows_to_floats;
+use crate::b::resident_task_error::ResidentTaskError::Contract;
 use std::result::Result::Err;
 use std::vec::Vec;
 

@@ -1,4 +1,3 @@
-use std::mem::take;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::c::deferred_segment::DeferredSegment;
@@ -10,6 +9,7 @@ use log::warn;
 use std::borrow::Borrow;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
+use std::mem::take;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::vec::Vec;

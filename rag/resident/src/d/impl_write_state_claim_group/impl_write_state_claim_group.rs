@@ -1,13 +1,13 @@
-use crate::a::claim_error_write::ClaimErrorWrite::LengthMismatch;
-use std::sync::atomic::Ordering::AcqRel;
 use crate::a::claim_error_write::ClaimErrorWrite;
 use crate::d::impl_write_state_claim_group::a::invalid_offset::INVALID_OFFSET;
 use crate::a::write_state::WriteState;
+use crate::a::claim_error_write::ClaimErrorWrite::LengthMismatch;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::sync::atomic::Ordering::AcqRel;
 
 impl WriteState {
     /// One pointer update for the whole group; a failed member fails all later ones.

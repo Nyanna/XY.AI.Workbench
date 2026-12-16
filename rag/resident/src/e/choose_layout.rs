@@ -1,9 +1,9 @@
-use crate::d::addr_layout::AddrLayout::Fixed;
-use crate::d::addr_layout::AddrLayout::Variable;
 use crate::d::addr_layout::AddrLayout;
 use crate::a::addr_layout_error::AddrLayoutError;
 use crate::a::fixed_layout::FixedLayout;
 use crate::c::variable_layout::VariableLayout;
+use crate::d::addr_layout::AddrLayout::Fixed;
+use crate::d::addr_layout::AddrLayout::Variable;
 use std::convert::From;
 use std::iter::Iterator;
 use std::result::Result::Ok;

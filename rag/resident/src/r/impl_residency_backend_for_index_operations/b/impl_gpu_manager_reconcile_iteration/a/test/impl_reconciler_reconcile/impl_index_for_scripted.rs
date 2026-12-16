@@ -1,5 +1,3 @@
-use crate::b::index_error::IndexError::NotFound;
-use std::sync::atomic::Ordering::SeqCst;
 use crate::a::access_method::AccessMethod;
 use crate::a::d_type_d::DTypeD;
 use crate::a::entry_id::EntryId;
@@ -12,6 +10,7 @@ use crate::a::shared_bytes::SharedBytes;
 use crate::a::stamp::Stamp;
 use crate::c::stamp_observer::StampObserver;
 use crate::b::stamp_signal::StampSignal;
+use crate::b::index_error::IndexError::NotFound;
 use std::convert::Into;
 use std::option::Option::None;
 use std::option::Option::Some;
@@ -19,6 +18,7 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::sync::atomic::Ordering::SeqCst;
 use std::vec::Vec;
 
 impl Index for Scripted {

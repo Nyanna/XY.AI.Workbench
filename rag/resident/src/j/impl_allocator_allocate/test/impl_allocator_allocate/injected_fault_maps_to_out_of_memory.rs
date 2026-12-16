@@ -1,10 +1,10 @@
-use crate::a::arena_kind::ArenaKind::Weights;
 use crate::f::allocator::Allocator;
 use crate::b::allocator_error::AllocatorError;
 use crate::e::bookkeeping::Bookkeeping;
 use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::cap::CAP;
 use crate::b::region_handle::RegionHandle;
 use crate::j::impl_allocator_allocate::impl_allocator_allocate::tests::setup_allocator::setupAllocator;
+use crate::a::arena_kind::ArenaKind::Weights;
 use std::result::Result::Err;
 
 #[test]

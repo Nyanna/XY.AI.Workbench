@@ -1,8 +1,3 @@
-use candle_core::Storage::Cuda;
-use cudarc::driver::sys::CUdeviceptr;
-use half::bf16;
-use half::f16;
-use std::mem::forget;
 use crate::a::adapter_error::AdapterError;
 use crate::a::d_type_d::DTypeD;
 use crate::a::device_block::DeviceBlock;
@@ -13,11 +8,16 @@ use crate::e::wrap_region::a::validate_wrap::validate_wrap::validate_wrap;
 use candle_core::CudaDevice;
 use candle_core::CudaStorage;
 use candle_core::Shape;
+use candle_core::Storage::Cuda;
 use candle_core::Tensor;
 use candle_core::cuda_backend::CudaStorageSlice;
 use candle_core::op::BackpropOp;
+use cudarc::driver::sys::CUdeviceptr;
+use half::bf16;
+use half::f16;
 use std::clone::Clone;
 use std::convert::From;
+use std::mem::forget;
 use std::result::Result::Ok;
 use std::result::Result;
 

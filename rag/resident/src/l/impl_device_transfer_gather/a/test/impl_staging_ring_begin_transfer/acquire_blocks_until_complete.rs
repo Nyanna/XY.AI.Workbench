@@ -1,5 +1,3 @@
-use std::thread::sleep;
-use std::thread::spawn;
 use crate::d::event::Event;
 use crate::c::mock_event_control::MockEventControl;
 use crate::a::slot_id::SlotId;
@@ -8,6 +6,8 @@ use crate::g::staging_ring::StagingRing;
 use std::clone::Clone;
 use std::result::Result::Ok;
 use std::sync::Arc;
+use std::thread::sleep;
+use std::thread::spawn;
 use std::time::Duration;
 
 #[test]

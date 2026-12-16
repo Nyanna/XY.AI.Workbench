@@ -1,4 +1,3 @@
-use crate::a::device_kind::DeviceKind::Cpu;
 use crate::c::encoder::Encoder;
 use crate::e::encoder_resource::EncoderResource;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::fixture_model::FixtureModel;
@@ -9,6 +8,7 @@ use crate::a::resource_loader::ResourceLoader;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::custom_descriptor::custom_descriptor;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::fixture_model_fn::fixtureModel;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_planner_builder_model::a::impl_model_registry_supports_architecture::tests::registry_with_custom::registry_with_custom;
+use crate::a::device_kind::DeviceKind::Cpu;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;

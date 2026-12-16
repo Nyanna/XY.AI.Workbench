@@ -1,4 +1,3 @@
-use crate::a::device_handle::DeviceHandle::Cpu;
 use crate::d::capability_config::CapabilityConfig;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::compute_capability::ComputeCapability;
@@ -12,6 +11,7 @@ use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::
 use crate::c::operands::operands;
 use crate::c::scoring_fn::scoring;
 use crate::c::thread_count::thread_count;
+use crate::a::device_handle::DeviceHandle::Cpu;
 use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;

@@ -1,4 +1,3 @@
-use crate::e::device_transfer_error::DeviceTransferError::Staging;
 use crate::i::device_transfer::DeviceTransfer;
 use crate::e::device_transfer_error::DeviceTransferError;
 use crate::a::slot_id::SlotId;
@@ -6,6 +5,7 @@ use crate::h::slot_lease::SlotLease;
 use crate::d::staging_error::StagingError;
 use crate::g::staging_ring::StagingRing;
 use crate::c::transfer_error::TransferError;
+use crate::e::device_transfer_error::DeviceTransferError::Staging;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

@@ -1,8 +1,3 @@
-use crate::a::pool_error::PoolError::Spawn;
-use crate::a::step_worker::StepWorker::Idle;
-use crate::a::step_worker::StepWorker::Worked;
-use std::sync::atomic::Ordering::SeqCst;
-use std::thread::Builder;
 use crate::a::notifier_worker::NotifierWorker;
 use crate::a::pool_config::PoolConfig;
 use crate::a::pool_error::PoolError;
@@ -11,10 +6,10 @@ use crate::a::stop_state::StopState;
 use crate::b::work_source::WorkSource;
 use crate::d::worker_pool::WorkerPool;
 use crate::d::stop_and_join::stop_and_join;
+use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_processor_start_workers::b::impl_worker_pool_start::a::worker_loop_worker::worker_loop_worker::worker_loopWorker;
+use crate::a::pool_error::PoolError::Spawn;
 use std::clone::Clone;
 use std::iter::Iterator;
-use std::panic::AssertUnwindSafe;
-use std::panic::catch_unwind;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
@@ -23,7 +18,7 @@ use std::sync::Condvar;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::AtomicUsize;
-use std::thread;
+use std::thread::Builder;
 use std::vec::Vec;
 
 impl WorkerPool {
@@ -63,25 +58,6 @@ impl WorkerPool {
             }),
             finished: Condvar::new(),
         })
-    }
-}
-
-pub(crate) fn worker_loopWorker(shared: Arc<SharedWorker>, index: usize) {
-    loop {
-        if shared.stop.load(SeqCst) {
-            return;
-        }
-        let epoch = shared.notifier.epoch();
-        let step = catch_unwind(AssertUnwindSafe(|| shared.source.run_once(index)));
-        match step {
-            Ok(Idle) => {
-                if shared.stop.load(SeqCst) {
-                    return;
-                }
-                shared.notifier.park_while_unchanged(epoch, &shared.stop);
-            }
-            Ok(Worked) | Err(_) => {}
-        }
     }
 }
 

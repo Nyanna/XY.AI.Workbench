@@ -1,9 +1,9 @@
-use crate::f::materialized::Materialized::Device;
-use crate::f::materialized::Materialized::Host;
 use crate::e::device_result::DeviceResult;
 use crate::f::materialized::Materialized;
 use crate::b::region_handle::RegionHandle;
 use crate::d::tensor_ref::TensorRef;
+use crate::f::materialized::Materialized::Device;
+use crate::f::materialized::Materialized::Host;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;

@@ -1,4 +1,3 @@
-use crate::a::gap_kind::GapKind::CommSlot;
 use crate::a::change_error::ChangeError;
 use crate::i::change_handle::ChangeHandle;
 use crate::a::device_handle::DeviceHandle;
@@ -7,6 +6,7 @@ use crate::k::kernel_sync::KernelSync;
 use crate::e::lane::Lane;
 use crate::m::impl_kernel_sync_submit::a::sync_error_kernel::SyncErrorKernel;
 use crate::m::impl_kernel_sync_submit::impl_kernel_sync_submit::tests::lane_kernel::laneKernel;
+use crate::a::gap_kind::GapKind::CommSlot;
 use parking_lot::Mutex;
 use std::boxed::Box;
 use std::clone::Clone;

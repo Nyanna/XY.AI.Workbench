@@ -1,4 +1,3 @@
-use candle_core::Device::Cpu;
 use crate::i::impl_fused_max_sim_new::tests::dim_max::DIMMax;
 use crate::i::impl_fused_max_sim_new::tests::fixture_max::FixtureMax;
 use crate::a::lib_tensor::LibTensor;
@@ -7,6 +6,7 @@ use crate::i::impl_fused_max_sim_new::tests::seg_max::SEGMax;
 use crate::a::segment_id::SegmentId;
 use crate::a::shape_error::ShapeError;
 use crate::i::impl_fused_max_sim_new::tests::val::val;
+use candle_core::Device::Cpu;
 use candle_core::Tensor;
 use std::iter::Iterator;
 use std::ops::Add;

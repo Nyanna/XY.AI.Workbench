@@ -1,4 +1,3 @@
-use crate::a::arena_kind::ArenaKind::IndexSegments;
 use crate::f::allocator::Allocator;
 use crate::g::allocator_set::AllocatorSet;
 use crate::i::eviction::Eviction;
@@ -20,6 +19,7 @@ use crate::g::table_swap::TableSwap;
 use crate::a::tier_budget::TierBudget;
 use crate::d::update_queue::UpdateQueue;
 use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_run_gap::tests::allocator_set_fn::allocator_set;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 use std::clone::Clone;
 use std::default::Default;
 use std::sync::Arc;

@@ -1,6 +1,5 @@
-use cudarc::driver::result::free_host;
 use crate::a::mapped_root::MappedRoot;
-use cudarc::driver::result;
+use cudarc::driver::result::free_host;
 use libc::c_void;
 use std::ops::Drop;
 

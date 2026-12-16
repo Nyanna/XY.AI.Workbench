@@ -1,4 +1,3 @@
-use std::mem::take;
 use crate::g::address_map::AddressMap;
 use crate::a::entry_id::EntryId;
 use crate::l::inner_state::InnerState;
@@ -12,6 +11,7 @@ use crate::d::update_queue::UpdateQueue;
 use crate::c::warning::Warning;
 use crate::a::lock::lock;
 use log::warn;
+use std::mem::take;
 use std::ops::DerefMut;
 
 impl UpdateApplier for SlotUpdates {

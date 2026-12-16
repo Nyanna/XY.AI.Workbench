@@ -1,7 +1,7 @@
-use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
 use crate::b::validity::Validity;
 use crate::a::validity_kind::ValidityKind;
 use crate::d::incompatible_measurement::incompatibleMeasurement;
+use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
 use std::string::String;
 use std::string::ToString;
 

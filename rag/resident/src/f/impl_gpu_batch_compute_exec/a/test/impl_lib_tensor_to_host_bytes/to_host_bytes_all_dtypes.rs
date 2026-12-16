@@ -1,7 +1,7 @@
-use candle_core::Device::Cpu;
 use crate::a::adapter_error::AdapterError;
 use crate::a::d_type_d::DTypeD;
 use crate::a::lib_tensor::LibTensor;
+use candle_core::Device::Cpu;
 use candle_core::Tensor;
 use std::iter::Iterator;
 use std::result::Result::Ok;

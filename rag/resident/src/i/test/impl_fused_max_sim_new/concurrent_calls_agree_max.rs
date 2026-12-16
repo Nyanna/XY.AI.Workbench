@@ -1,4 +1,3 @@
-use std::thread::scope;
 use crate::i::impl_fused_max_sim_new::tests::cpu_ops::CpuOps;
 use crate::i::impl_fused_max_sim_new::tests::fixture_max::FixtureMax;
 use crate::a::hit_topk::HitTopk;
@@ -13,6 +12,7 @@ use crate::i::impl_fused_max_sim_new::tests::queries::queries;
 use crate::i::impl_fused_max_sim_new::tests::tiled::tiled;
 use std::default::Default;
 use std::sync::Arc;
+use std::thread::scope;
 use std::vec::Vec;
 
 #[test]

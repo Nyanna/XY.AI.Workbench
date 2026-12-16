@@ -1,5 +1,3 @@
-use crate::c::plan_error::PlanError::NotStarted;
-use std::iter::once;
 use crate::h::op_meta::OpMeta;
 use crate::c::plan_error::PlanError;
 use crate::h::planned_operation::PlannedOperation;
@@ -10,6 +8,8 @@ use crate::a::task_id::TaskId;
 use crate::h::view::View;
 use crate::i::make_meta::make_meta::make_meta;
 use crate::j::materialize_flag::materialize_flag;
+use crate::c::plan_error::PlanError::NotStarted;
+use std::iter::once;
 use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;

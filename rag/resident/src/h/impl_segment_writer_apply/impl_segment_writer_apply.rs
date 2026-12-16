@@ -1,5 +1,3 @@
-use crate::d::write_error::WriteError::NotReserved;
-use std::sync::atomic::Ordering::Relaxed;
 use crate::a::centroid_id::CentroidId;
 use crate::b::entry_ref::EntryRef;
 use crate::a::no_centroid::NO_CENTROID;
@@ -11,12 +9,14 @@ use crate::a::slot_kernel::SlotKernel;
 use crate::a::slot_states::SlotStates;
 use crate::d::write_error::WriteError;
 use crate::e::writer_state::WriterState;
+use crate::d::write_error::WriteError::NotReserved;
 use log::warn;
 use std::ops::Index;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::sync::atomic::Ordering::Relaxed;
 
 impl SegmentWriter {
     pub(crate) fn apply(&self, st: &mut WriterState, slot: SlotKernel) -> Result<(), WriteError> {

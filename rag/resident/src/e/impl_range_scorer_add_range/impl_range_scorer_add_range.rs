@@ -1,4 +1,3 @@
-use crate::c::top_k_error::TopKError::ScoreLen;
 use crate::b::doc_source::DocSource;
 use crate::c::range_scorer::RangeScorer;
 use crate::a::segment_id::SegmentId;
@@ -8,6 +7,7 @@ use crate::b::top_k::TopK;
 use crate::c::top_k_error::TopKError;
 use crate::a::workspace::Workspace;
 use crate::c::check_slot_range::check_slot_range;
+use crate::c::top_k_error::TopKError::ScoreLen;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::option::Option;

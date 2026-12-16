@@ -1,5 +1,3 @@
-use std::sync::atomic::Ordering::AcqRel;
-use std::sync::atomic::Ordering::Acquire;
 use crate::a::cancelled::CANCELLED;
 use crate::a::claimed::CLAIMED;
 use crate::d::completion_notifier::CompletionNotifier;
@@ -10,6 +8,8 @@ use crate::a::lock::lock;
 use std::mem::drop;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use std::sync::atomic::Ordering::AcqRel;
+use std::sync::atomic::Ordering::Acquire;
 
 impl<D, T, E> Task<D, T, E> {
     pub(crate) fn abort(&self) -> bool {

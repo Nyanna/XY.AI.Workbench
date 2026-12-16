@@ -1,5 +1,3 @@
-use half::f16;
-use std::array::from_fn;
 use crate::a::compensated::COMPENSATED;
 use crate::d::cpu_kernel_register::CpuKernelRegister;
 use crate::b::cpu_scoring_measure::CpuScoringMeasure;
@@ -7,6 +5,8 @@ use crate::a::d_type_d::DTypeD;
 use crate::a::fp32::FP32;
 use crate::a::kernel_error::KernelError;
 use crate::a::rows_cpu::ROWSCpu;
+use half::f16;
+use std::array::from_fn;
 use std::iter::Iterator;
 use std::ops::Fn;
 use std::result::Result::Ok;

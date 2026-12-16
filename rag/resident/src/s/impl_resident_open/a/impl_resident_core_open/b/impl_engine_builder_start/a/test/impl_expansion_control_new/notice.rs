@@ -1,7 +1,7 @@
-use crate::a::execution_environment::ExecutionEnvironment::Any;
 use crate::f::idle_notice::IdleNotice;
 use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
 use std::string::ToString;
 
 pub(crate) fn notice(kind: ResourceKind, key: &str) -> IdleNotice {

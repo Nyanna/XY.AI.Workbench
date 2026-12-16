@@ -1,9 +1,9 @@
-use crate::d::addr_layout::AddrLayout::Fixed;
-use crate::d::addr_layout::AddrLayout::Variable;
 use crate::d::addr_layout::AddrLayout;
 use crate::a::fixed_layout::FixedLayout;
 use crate::a::slot_kernel::SlotKernel;
 use crate::c::variable_layout::VariableLayout;
+use crate::d::addr_layout::AddrLayout::Fixed;
+use crate::d::addr_layout::AddrLayout::Variable;
 use std::ops::Range;
 use std::option::Option;
 

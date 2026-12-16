@@ -1,6 +1,3 @@
-use crate::a::channel::Channel::Available;
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Gpu;
 use crate::i::processor::Processor;
 use crate::d::queue::Queue;
 use crate::a::queue_kind::QueueKind;
@@ -10,6 +7,9 @@ use crate::a::task_params::TaskParams;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_processor_new::tests::test_planner_processor::TestPlannerProcessor;
 use crate::c::ticket::Ticket;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_processor_new::tests::make::make;
+use crate::a::channel::Channel::Available;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
 use std::default::Default;
 use std::option::Option::None;
 

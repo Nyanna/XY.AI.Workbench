@@ -1,5 +1,5 @@
-use crate::a::embedding_input::EmbeddingInput::One;
 use crate::a::embedding_input::EmbeddingInput;
+use crate::a::embedding_input::EmbeddingInput::One;
 use std::convert::From;
 use std::string::ToString;
 

@@ -1,5 +1,5 @@
-use crate::a::tier_eviction::TierEviction::Vram;
 use crate::a::eviction_policy::EvictionPolicy;
+use crate::a::tier_eviction::TierEviction::Vram;
 use std::ops::Fn;
 use std::time::Duration;
 

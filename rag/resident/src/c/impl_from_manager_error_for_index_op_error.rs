@@ -1,6 +1,6 @@
-use crate::a::index_op_error::IndexOpError::Transfer;
 use crate::a::index_op_error::IndexOpError;
 use crate::b::manager_error::ManagerError;
+use crate::a::index_op_error::IndexOpError::Transfer;
 use std::convert::From;
 use std::string::ToString;
 

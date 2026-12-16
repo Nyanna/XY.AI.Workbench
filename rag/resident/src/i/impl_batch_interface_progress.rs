@@ -1,6 +1,3 @@
-use crate::b::batch_error_kernel::BatchErrorKernel::UnknownBatch;
-use crate::b::batch_mode::BatchMode::Normal;
-use crate::b::batch_mode::BatchMode::Persistent;
 use crate::b::batch_error_kernel::BatchErrorKernel;
 use crate::f::batch_executor::BatchExecutor;
 use crate::a::batch_id::BatchId;
@@ -8,6 +5,9 @@ use crate::g::batch_interface::BatchInterface;
 use crate::e::batch_spec::BatchSpec;
 use crate::f::batch_state::BatchState;
 use crate::a::progress_counter::ProgressCounter;
+use crate::b::batch_error_kernel::BatchErrorKernel::UnknownBatch;
+use crate::b::batch_mode::BatchMode::Normal;
+use crate::b::batch_mode::BatchMode::Persistent;
 use std::cmp::Ord;
 use std::convert::From;
 use std::result::Result::Ok;

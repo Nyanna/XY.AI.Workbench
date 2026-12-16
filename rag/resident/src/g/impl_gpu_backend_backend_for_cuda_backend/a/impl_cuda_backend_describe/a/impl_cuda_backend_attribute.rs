@@ -1,8 +1,7 @@
-use cudarc::driver::result::device::get_attribute;
-use cudarc::driver::sys::CUdevice;
 use crate::e::cuda_backend::CudaBackend;
 use crate::a::text_cuda::textCuda;
-use cudarc::driver::result;
+use cudarc::driver::result::device::get_attribute;
+use cudarc::driver::sys::CUdevice;
 use cudarc::driver::sys::CUdevice_attribute_enum as CUdevice_attribute;
 use std::convert::TryFrom;
 use std::result::Result::Ok;

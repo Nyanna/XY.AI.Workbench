@@ -1,6 +1,5 @@
-use cudarc::driver::result::event::destroy;
 use crate::a::cu_event_cuda::CuEventCuda;
-use cudarc::driver::result;
+use cudarc::driver::result::event::destroy;
 use std::ops::Drop;
 
 impl Drop for CuEventCuda {

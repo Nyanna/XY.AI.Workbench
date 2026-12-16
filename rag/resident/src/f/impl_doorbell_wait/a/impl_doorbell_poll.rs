@@ -1,15 +1,15 @@
-use crate::c::doorbell_error::DoorbellError::Inconsistent;
-use std::sync::atomic::Ordering::Acquire;
 use crate::b::doorbell::Doorbell;
 use crate::a::doorbell_cell::DoorbellCell;
 use crate::c::doorbell_error::DoorbellError;
 use crate::c::gap::Gap;
+use crate::c::doorbell_error::DoorbellError::Inconsistent;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::sync::atomic::Ordering::Acquire;
 
 impl Doorbell {
     /// Non-blocking. `Ok(None)` if `completed == acked`.

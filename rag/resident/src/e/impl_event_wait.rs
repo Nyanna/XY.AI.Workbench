@@ -1,11 +1,3 @@
-use crate::a::mock_status::MockStatus::Complete;
-use crate::a::mock_status::MockStatus::Failed;
-use crate::a::mock_status::MockStatus::Pending;
-use crate::c::inner_device::InnerDevice::Cpu;
-use crate::c::inner_device::InnerDevice::Gpu;
-use crate::c::inner_device::InnerDevice::Mock;
-use std::sync::atomic::Ordering::Acquire;
-use std::sync::atomic::Ordering::Release;
 use crate::a::cpu_state::CpuState;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
@@ -15,11 +7,19 @@ use crate::b::mock_state::MockState;
 use crate::c::gpu_error_fn::gpu_error;
 use crate::a::lock::lock;
 use crate::c::mock_error::mock_error;
+use crate::c::inner_device::InnerDevice::Cpu;
+use crate::c::inner_device::InnerDevice::Gpu;
+use crate::c::inner_device::InnerDevice::Mock;
+use crate::a::mock_status::MockStatus::Complete;
+use crate::a::mock_status::MockStatus::Failed;
+use crate::a::mock_status::MockStatus::Pending;
 use std::clone::Clone;
 use std::ops::Deref;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::sync::atomic::Ordering::Acquire;
+use std::sync::atomic::Ordering::Release;
 
 impl Event {
     pub(crate) fn wait(&self) -> Result<(), EventError> {

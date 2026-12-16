@@ -1,7 +1,3 @@
-use crate::a::batch_limit::BatchLimit::Tasks;
-use crate::a::launch::Launch::Pending;
-use std::sync::atomic::Ordering::SeqCst;
-use std::thread::scope as thread_scope;
 use crate::f::entry_gpu::EntryGpu;
 use crate::b::event_error::EventError;
 use crate::f::finished_lane::FinishedLane;
@@ -17,7 +13,11 @@ use crate::c::ticket::Ticket;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::entry_lane::entryLane;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::gpu_fx::gpu_fx;
 use crate::s::impl_resource_loader_for_gpu_lane_loader::a::impl_gpu_subengine_build_lane_resource::a::impl_gpu_lane_resource_new::impl_gpu_lane_resource_new::tests::wait_until_lane::wait_untilLane;
+use crate::a::batch_limit::BatchLimit::Tasks;
+use crate::a::launch::Launch::Pending;
 use std::option::Option::Some;
+use std::sync::atomic::Ordering::SeqCst;
+use std::thread::scope as thread_scope;
 
 #[test]
 fn gpu_shutdown_waits_before_abandoning_claims() {

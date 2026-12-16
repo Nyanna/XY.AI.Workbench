@@ -1,5 +1,3 @@
-use crate::c::check_file::b::change_check::ChangeCheck::ContentCheckRequired;
-use crate::c::check_file::b::change_check::ChangeCheck::Unchanged;
 use crate::c::check_file::a::check_reason::CheckReason;
 use crate::a::file_meta::FileMeta;
 use crate::b::file_record::FileRecord;
@@ -7,6 +5,8 @@ use crate::a::stamp::Stamp;
 use crate::c::check_file::check_file::check_file;
 use crate::e::load_header::a::impl_index_header_from_kv::impl_index_header_from_kv::tests::meta_change::metaChange;
 use crate::e::load_header::a::impl_index_header_from_kv::impl_index_header_from_kv::tests::record_change::recordChange;
+use crate::c::check_file::b::change_check::ChangeCheck::ContentCheckRequired;
+use crate::c::check_file::b::change_check::ChangeCheck::Unchanged;
 use std::option::Option::None;
 use std::option::Option::Some;
 

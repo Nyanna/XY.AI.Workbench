@@ -1,11 +1,11 @@
-use std::sync::atomic::Ordering::AcqRel;
-use std::sync::atomic::Ordering::Release;
 use crate::c::slot_error::SlotError;
 use crate::a::slot_kernel::SlotKernel;
 use crate::a::slot_states::SlotStates;
 use std::ops::Index;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::sync::atomic::Ordering::AcqRel;
+use std::sync::atomic::Ordering::Release;
 
 impl SlotStates {
     /// Tombstone: clears the valid bit and the token count; idempotent.

@@ -1,10 +1,10 @@
-use crate::a::arena_kind::ArenaKind::IndexSegments;
 use crate::c::device_region::DeviceRegion;
 use crate::b::device_state::DeviceState;
 use crate::b::region_handle::RegionHandle;
 use crate::e::segment_sink_cuda::SegmentSinkCuda;
 use crate::c::table_sink::TableSink;
 use crate::e::device_region_fn::device_region;
+use crate::a::arena_kind::ArenaKind::IndexSegments;
 use std::result::Result::Err;
 use std::result::Result;
 use std::string::String;

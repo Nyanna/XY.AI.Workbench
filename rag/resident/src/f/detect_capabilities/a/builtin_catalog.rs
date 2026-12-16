@@ -1,5 +1,3 @@
-use crate::a::device_kind::DeviceKind::Cpu;
-use crate::a::device_kind::DeviceKind::Gpu;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::device_kind::DeviceKind;
 use crate::a::name::Name;
@@ -16,6 +14,8 @@ use crate::c::on_::on;
 use crate::c::operands::operands;
 use crate::e::precision_capabilities::precision_capabilities::precision_capabilities;
 use crate::c::scoring_fn::scoring;
+use crate::a::device_kind::DeviceKind::Cpu;
+use crate::a::device_kind::DeviceKind::Gpu;
 
 pub(crate) fn builtin_catalog(kind: DeviceKind) -> CapabilitySet {
     let mut catalog = precision_capabilities(kind);

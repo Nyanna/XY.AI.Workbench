@@ -1,5 +1,3 @@
-use crate::c::decode_error::DecodeError::Data;
-use crate::c::decode_error::DecodeError::Format;
 use crate::c::decode_error::DecodeError;
 use crate::a::file_info::FileInfo;
 use crate::b::format_error::FormatError;
@@ -8,6 +6,8 @@ use crate::c::parquet_decoder::ParquetDecoder;
 use crate::f::impl_format_decoder_for_parquet_decoder::a::group_rows::group_rows;
 use crate::e::load_header::load_header::load_header;
 use crate::f::impl_format_decoder_for_parquet_decoder::b::total_rows::total_rows;
+use crate::c::decode_error::DecodeError::Data;
+use crate::c::decode_error::DecodeError::Format;
 use std::convert::Into;
 use std::convert::TryFrom;
 use std::option::Option::Some;

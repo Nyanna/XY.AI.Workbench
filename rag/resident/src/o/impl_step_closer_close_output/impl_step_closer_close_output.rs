@@ -1,4 +1,3 @@
-use crate::b::resident_task_error::ResidentTaskError::Contract;
 use crate::g::chain_input::ChainInput;
 use crate::a::device_class::DeviceClass;
 use crate::b::device_counters::DeviceCounters;
@@ -18,6 +17,7 @@ use crate::i::step_payload::StepPayload;
 use crate::a::step_report::StepReport;
 use crate::a::task_id::TaskId;
 use crate::f::withdraw_pending::withdraw_pending;
+use crate::b::resident_task_error::ResidentTaskError::Contract;
 use std::cmp::PartialEq;
 use std::ops::Deref;
 use std::result::Result::Err;

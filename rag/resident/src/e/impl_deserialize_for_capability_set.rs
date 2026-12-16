@@ -1,8 +1,8 @@
-use crate::c::capability_error::CapabilityError::EmptyValueSet;
 use crate::b::axis_capability::AxisCapability;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::name::Name;
 use crate::b::value_capability::ValueCapability;
+use crate::c::capability_error::CapabilityError::EmptyValueSet;
 use serde::Deserialize;
 use serde::Deserializer;
 use serde::de::Error;

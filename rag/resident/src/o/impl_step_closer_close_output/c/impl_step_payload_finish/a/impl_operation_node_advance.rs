@@ -1,11 +1,11 @@
-use crate::o::impl_step_closer_close_output::a::advance_error::AdvanceError::Complete;
-use crate::o::impl_step_closer_close_output::a::advance_error::AdvanceError::OutputNotSet;
 use crate::o::impl_step_closer_close_output::a::advance_error::AdvanceError;
 use crate::b::complete_error::CompleteError;
 use crate::b::has_operation_kind::HasOperationKind;
 use crate::f::has_resource_requirements::HasResourceRequirements;
 use crate::g::operation_node::OperationNode;
 use crate::f::task::Task;
+use crate::o::impl_step_closer_close_output::a::advance_error::AdvanceError::Complete;
+use crate::o::impl_step_closer_close_output::a::advance_error::AdvanceError::OutputNotSet;
 use std::clone::Clone;
 use std::ops::Fn;
 use std::option::Option::Some;

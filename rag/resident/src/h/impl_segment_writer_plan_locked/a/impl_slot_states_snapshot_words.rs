@@ -1,6 +1,6 @@
-use std::sync::atomic::Ordering::Acquire;
 use crate::a::slot_states::SlotStates;
 use std::iter::Iterator;
+use std::sync::atomic::Ordering::Acquire;
 use std::vec::Vec;
 
 impl SlotStates {

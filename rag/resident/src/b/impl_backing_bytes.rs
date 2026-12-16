@@ -1,6 +1,6 @@
+use crate::a::backing::Backing;
 use crate::a::backing::Backing::Heap;
 use crate::a::backing::Backing::Mapped;
-use crate::a::backing::Backing;
 use std::ops::Deref;
 
 impl Backing {

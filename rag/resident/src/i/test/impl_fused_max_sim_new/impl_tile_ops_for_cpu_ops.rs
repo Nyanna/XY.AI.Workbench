@@ -1,7 +1,3 @@
-use candle_core::D::Minus1;
-use candle_core::DType;
-use candle_core::Device::Cpu;
-use std::sync::atomic::Ordering::SeqCst;
 use crate::a::adapter_error::AdapterError;
 use crate::i::impl_fused_max_sim_new::tests::cpu_ops::CpuOps;
 use crate::i::impl_fused_max_sim_new::tests::dim_max::DIMMax;
@@ -11,9 +7,13 @@ use crate::a::mask_value::MASK_VALUE;
 use crate::b::tile_ops::TileOps;
 use crate::i::impl_fused_max_sim_new::tests::lib_::lib;
 use crate::g::impl_model_registry_with_builtin::a::build_bert_encoder::a::build_encoder::b::impl_transformer_model_load::a::to_lib_dtype::to_lib_dtype;
+use candle_core::D::Minus1;
+use candle_core::DType;
+use candle_core::Device::Cpu;
 use candle_core::Tensor;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::sync::atomic::Ordering::SeqCst;
 
 impl TileOps for CpuOps {
     fn add_broadcast(

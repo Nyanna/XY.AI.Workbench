@@ -1,4 +1,3 @@
-use crate::a::launch_outcome::LaunchOutcome::Hits;
 use crate::e::batch_spec::BatchSpec;
 use crate::i::impl_fused_max_sim_new::tests::exec::Exec;
 use crate::i::impl_fused_max_sim_new::tests::fixture_max::FixtureMax;
@@ -15,6 +14,7 @@ use crate::i::impl_fused_max_sim_new::tests::fixture_max_fn::fixtureMax;
 use crate::i::impl_fused_max_sim_new::tests::flat::flat;
 use crate::i::impl_fused_max_sim_new::tests::fused::fused;
 use crate::i::impl_fused_max_sim_new::tests::queries::queries;
+use crate::a::launch_outcome::LaunchOutcome::Hits;
 use std::ops::Deref;
 use std::ops::Index;
 use std::option::Option::None;

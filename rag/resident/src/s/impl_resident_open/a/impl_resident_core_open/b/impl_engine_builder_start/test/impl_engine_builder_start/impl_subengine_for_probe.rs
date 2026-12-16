@@ -1,5 +1,3 @@
-use crate::a::resource_kind::ResourceKind::Index;
-use std::sync::atomic::Ordering::SeqCst;
 use crate::c::capability_set::CapabilitySet;
 use crate::a::model_id::ModelId;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::impl_engine_builder_start::tests::probe::Probe;
@@ -8,6 +6,7 @@ use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::f::subengine::Subengine;
 use crate::a::lock::lock;
+use crate::a::resource_kind::ResourceKind::Index;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::ops::Deref;
@@ -17,6 +16,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::sync::PoisonError;
+use std::sync::atomic::Ordering::SeqCst;
 use std::time::Duration;
 use std::vec::Vec;
 

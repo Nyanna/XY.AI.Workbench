@@ -1,7 +1,7 @@
-use crate::f::score_range::a::task_class::TaskClass::Indexing;
-use crate::f::score_range::a::task_class::TaskClass::Query;
 use crate::a::preemption_gate::PreemptionGate;
 use crate::f::score_range::a::task_class::TaskClass;
+use crate::f::score_range::a::task_class::TaskClass::Indexing;
+use crate::f::score_range::a::task_class::TaskClass::Query;
 
 impl PreemptionGate {
     pub(crate) fn should_preempt(&self, class: TaskClass) -> bool {

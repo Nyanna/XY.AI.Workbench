@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::q::impl_gpu_subengine_attach_index::a::impl_gpu_subengine_index_shared::a::impl_index_shared_new::a::impl_table_swap_new::tests::flag_sink::FlagSink;
 use crate::c::segment_table::SegmentTable;
 use crate::h::table_publisher::TablePublisher;
@@ -9,6 +8,7 @@ use std::boxed::Box;
 use std::ops::Deref;
 use std::ops::DerefMut;
 use std::sync::Mutex;
+use std::sync::atomic::Ordering::SeqCst;
 
 #[test]
 fn failed_apply_does_not_queue_mapping_or_retry_other_errors() {

@@ -1,8 +1,8 @@
+use crate::b::content_hash_reader::content_hash_reader::tests::failing_change::FailingChange;
 use std::io::Error;
 use std::io::ErrorKind::PermissionDenied;
-use std::io::Result;
-use crate::b::content_hash_reader::content_hash_reader::tests::failing_change::FailingChange;
 use std::io::Read;
+use std::io::Result;
 use std::result::Result::Err;
 
 impl Read for FailingChange {

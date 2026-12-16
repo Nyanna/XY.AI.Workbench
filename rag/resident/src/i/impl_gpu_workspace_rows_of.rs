@@ -1,10 +1,10 @@
-use crate::a::arena_kind::ArenaKind::Workspace;
 use crate::a::d_type_d::DTypeD;
 use crate::e::device_result::DeviceResult;
 use crate::h::gpu_workspace::GpuWorkspace;
 use crate::b::layout_layout::LayoutLayout;
 use crate::b::region_handle::RegionHandle;
 use crate::d::tensor_ref::TensorRef;
+use crate::a::arena_kind::ArenaKind::Workspace;
 use std::cmp::PartialEq;
 use std::result::Result::Err;
 use std::result::Result::Ok;

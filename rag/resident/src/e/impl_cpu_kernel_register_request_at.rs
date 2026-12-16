@@ -1,4 +1,3 @@
-use crate::a::kernel_error::KernelError::UnknownKernel;
 use crate::d::cpu_kernel_register::CpuKernelRegister;
 use crate::a::cpu_score_kernel::CpuScoreKernel;
 use crate::a::d_type_d::DTypeD;
@@ -7,6 +6,7 @@ use crate::b::kernel_handle::KernelHandle;
 use crate::c::kernel_state::KernelState;
 use crate::b::live_kernel::LiveKernel;
 use crate::a::lock::lock;
+use crate::a::kernel_error::KernelError::UnknownKernel;
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::result::Result::Err;

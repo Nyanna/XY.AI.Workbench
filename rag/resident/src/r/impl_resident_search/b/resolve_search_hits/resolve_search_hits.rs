@@ -1,5 +1,3 @@
-use crate::a::resident_error::ResidentError::Index as ResidentErrorIndex;
-use std::sync::atomic::Ordering::Relaxed;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::entry_id::EntryId;
 use crate::b::hit_result::HitResult;
@@ -10,10 +8,12 @@ use crate::a::resident_error::ResidentError;
 use crate::r::impl_resident_search::a::search_hit::SearchHit;
 use crate::a::shared_bytes::SharedBytes;
 use crate::r::impl_resident_search::b::resolve_search_hits::a::read_snippet::read_snippet;
+use crate::a::resident_error::ResidentError::Index as ResidentErrorIndex;
 use std::path::Path;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering::Relaxed;
 use std::vec::Vec;
 
 pub(crate) fn resolve_search_hits(

@@ -1,8 +1,8 @@
-use crate::a::scope_kind::ScopeKind::All;
-use crate::a::scope_kind::ScopeKind::Set;
 use crate::o::impl_gpu_manager_ensure::c::load_aggregated::a::load_candidates::tests::claims_kind::ClaimsKind;
 use crate::c::resolve_error::ResolveError;
 use crate::h::scope_resolver_registry::ScopeResolverRegistry;
+use crate::a::scope_kind::ScopeKind::All;
+use crate::a::scope_kind::ScopeKind::Set;
 use std::result::Result::Err;
 use std::sync::Arc;
 

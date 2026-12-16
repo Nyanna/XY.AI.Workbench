@@ -1,4 +1,3 @@
-use crate::a::memory_class::MemoryClass::Ram;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::enc::ENC;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::fixture_subengine_struct::FixtureSubengine;
 use crate::e::init_starter::InitStarter;
@@ -19,6 +18,7 @@ use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progre
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::registry_fn::registry;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::requirements_fn::requirements;
 use crate::k::impl_work_source_for_engine_work::a::impl_iteration_outcome_progress::tests::resolver::resolver;
+use crate::a::memory_class::MemoryClass::Ram;
 use parking_lot::Mutex;
 use std::clone::Clone;
 use std::option::Option::Some;

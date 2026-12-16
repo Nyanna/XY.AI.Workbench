@@ -1,9 +1,9 @@
-use crate::a::update_kind::UpdateKind::Unbind;
 use crate::b::entry_ref::EntryRef;
 use crate::b::slot_ref::SlotRef;
 use crate::a::stamp::Stamp;
 use crate::c::update::Update;
 use crate::d::update_queue::UpdateQueue;
+use crate::a::update_kind::UpdateKind::Unbind;
 
 impl UpdateQueue {
     /// Replaces any pending update of the same `entry.entry`.
@@ -16,7 +16,3 @@ impl UpdateQueue {
         });
     }
 }
-
-#[cfg(test)]
-#[path = "test/impl_update_queue_push_unbind.rs"]
-mod tests;

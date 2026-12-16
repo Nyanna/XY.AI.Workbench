@@ -1,6 +1,6 @@
-use crate::c::decode_error::DecodeError::Data;
 use crate::a::copied_ranges::CopiedRanges;
 use crate::c::decode_error::DecodeError;
+use crate::c::decode_error::DecodeError::Data;
 use std::cmp::Ord;
 use std::convert::Into;
 use std::convert::TryFrom;

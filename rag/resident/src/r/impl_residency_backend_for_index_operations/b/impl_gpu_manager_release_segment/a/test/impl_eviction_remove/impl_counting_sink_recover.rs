@@ -1,5 +1,5 @@
+use crate::r::impl_residency_backend_for_index_operations::b::impl_gpu_manager_release_segment::a::impl_eviction_remove::tests::counting_sink::CountingSink;
 use std::sync::atomic::Ordering::SeqCst;
-use crate::tests::impl_fx_eviction_add::a::fx_eviction::a::counting_sink::CountingSink;
 
 impl CountingSink {
     pub(crate) fn recover(&self) {

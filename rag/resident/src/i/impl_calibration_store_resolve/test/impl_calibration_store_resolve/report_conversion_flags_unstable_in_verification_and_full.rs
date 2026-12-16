@@ -1,5 +1,3 @@
-use crate::a::stage_calibration::StageCalibration::Full;
-use crate::a::stage_calibration::StageCalibration::Verification;
 use crate::e::calibration_record::CalibrationRecord;
 use crate::f::calibration_report::CalibrationReport;
 use crate::c::combination::Combination;
@@ -15,6 +13,8 @@ use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::te
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::measured_calibration::measuredCalibration;
 use crate::h::calibrate_record::a::record_from_report::record_from_report::record_from_report;
 use crate::i::impl_calibration_store_resolve::impl_calibration_store_resolve::tests::report::report;
+use crate::a::stage_calibration::StageCalibration::Full;
+use crate::a::stage_calibration::StageCalibration::Verification;
 
 #[test]
 fn report_conversion_flags_unstable_in_verification_and_full() {

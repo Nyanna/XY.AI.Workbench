@@ -1,9 +1,9 @@
-use crate::a::memory_class::MemoryClass::Ram;
 use crate::g::impl_resource_registry_is_loaded::tests::counting_loader::CountingLoader;
 use crate::g::impl_resource_registry_is_loaded::tests::ram_ttl::RAM_TTL;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::g::impl_resource_registry_is_loaded::tests::load::load;
 use crate::g::impl_resource_registry_is_loaded::tests::registry_with::registry_with;
+use crate::a::memory_class::MemoryClass::Ram;
 use std::clone::Clone;
 use std::ops::Add;
 use std::time::Instant;

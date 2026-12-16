@@ -1,7 +1,7 @@
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::b::allocator_error::AllocatorError::OutOfMemory;
 use crate::b::allocator_error::AllocatorError;
 use crate::b::backend_error_memory::BackendErrorMemory;
+use crate::b::allocator_error::AllocatorError::OutOfMemory;
+use crate::a::arena_kind::ArenaKind::Weights;
 use std::convert::From;
 
 #[test]

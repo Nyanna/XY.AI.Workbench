@@ -1,11 +1,11 @@
-use crate::b::region_error::RegionError::OutOfBounds;
-use crate::b::region_error::RegionError::Overflow;
 use crate::b::arena::Arena;
 use crate::a::arena_kind::ArenaKind;
 use crate::a::arena_offset::ArenaOffset;
 use crate::a::generation::Generation;
 use crate::b::region_error::RegionError;
 use crate::b::region_handle::RegionHandle;
+use crate::b::region_error::RegionError::OutOfBounds;
+use crate::b::region_error::RegionError::Overflow;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

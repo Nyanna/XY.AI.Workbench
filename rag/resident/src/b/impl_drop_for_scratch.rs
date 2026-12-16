@@ -1,5 +1,5 @@
-use std::fs::remove_file;
 use crate::a::scratch::Scratch;
+use std::fs::remove_file;
 use std::ops::Drop;
 
 impl Drop for Scratch {

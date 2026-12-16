@@ -5,7 +5,7 @@ use crate::c::accumulator::accumulator;
 use crate::c::fp16::fp16;
 use crate::c::fp32_fn::fp32;
 use crate::c::fusion::fusion;
-use crate::f::detect_capabilities::a::gpu_capabilities::gpu_capabilities;
+use crate::f::detect_capabilities::a::detect_gpu::a::gpu_capabilities::gpu_capabilities;
 use crate::j::impl_subengine_core_new::a::gpu_reference::gpu_reference;
 use crate::j::impl_subengine_core_new::a::impl_capability_set_is_within::tests::has::has;
 use crate::c::int8_dp4a::int8_dp4a;

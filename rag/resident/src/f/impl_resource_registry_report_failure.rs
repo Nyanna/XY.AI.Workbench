@@ -1,11 +1,11 @@
-use crate::a::resource_state::ResourceState::Backoff;
-use crate::b::lifecycle_error::LifecycleError::UnknownResource;
 use crate::b::inner_resource::InnerResource;
 use crate::a::lifecycle_config::LifecycleConfig;
 use crate::b::lifecycle_error::LifecycleError;
 use crate::c::resource_struct::Resource;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::a::deadline::deadline;
+use crate::b::lifecycle_error::LifecycleError::UnknownResource;
+use crate::a::resource_state::ResourceState::Backoff;
 use log::error;
 use std::marker::Send;
 use std::marker::Sync;

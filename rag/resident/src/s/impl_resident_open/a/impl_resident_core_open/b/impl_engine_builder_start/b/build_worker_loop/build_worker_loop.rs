@@ -1,10 +1,10 @@
-use crate::a::device_kind::DeviceKind::Gpu;
 use crate::b::expand_step::ExpandStep;
 use crate::g::finished_handler::FinishedHandler;
 use crate::f::finished_lane::FinishedLane;
 use crate::g::gpu_completion::GpuCompletion;
 use crate::j::subengine_handle::SubengineHandle;
 use crate::i::worker_loop::WorkerLoop;
+use crate::a::device_kind::DeviceKind::Gpu;
 use log::warn;
 use std::boxed::Box;
 use std::clone::Clone;

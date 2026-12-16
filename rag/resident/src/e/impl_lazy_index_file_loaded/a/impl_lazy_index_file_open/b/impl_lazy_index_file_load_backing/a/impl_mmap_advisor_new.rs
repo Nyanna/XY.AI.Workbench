@@ -1,5 +1,5 @@
-use memmap2::Mmap;
 use crate::a::mmap_advisor::MmapAdvisor;
+use memmap2::Mmap;
 use std::sync::Arc;
 
 impl MmapAdvisor {

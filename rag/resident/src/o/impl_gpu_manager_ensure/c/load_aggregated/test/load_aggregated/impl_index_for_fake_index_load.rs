@@ -1,5 +1,3 @@
-use crate::b::index_error::IndexError::NotFound;
-use std::sync::atomic::Ordering::SeqCst;
 use crate::a::access_method::AccessMethod;
 use crate::a::cell_id::CellId;
 use crate::a::d_type_d::DTypeD;
@@ -13,6 +11,7 @@ use crate::a::payload_ref::PayloadRef;
 use crate::a::stamp::Stamp;
 use crate::c::stamp_observer::StampObserver;
 use crate::b::stamp_signal::StampSignal;
+use crate::b::index_error::IndexError::NotFound;
 use std::default::Default;
 use std::iter::Iterator;
 use std::option::Option::None;
@@ -20,6 +19,7 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
+use std::sync::atomic::Ordering::SeqCst;
 use std::vec::Vec;
 
 impl Index for FakeIndexLoad {

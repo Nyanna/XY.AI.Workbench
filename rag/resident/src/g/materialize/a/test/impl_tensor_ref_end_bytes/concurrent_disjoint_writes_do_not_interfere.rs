@@ -1,10 +1,10 @@
-use std::thread::spawn;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::g::materialize::a::impl_tensor_ref_end_bytes::tests::mem_backend_memory::MemBackendMemory;
 use crate::g::materialize::a::impl_tensor_ref_end_bytes::tests::region_memory::regionMemory;
 use std::clone::Clone;
 use std::iter::Iterator;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

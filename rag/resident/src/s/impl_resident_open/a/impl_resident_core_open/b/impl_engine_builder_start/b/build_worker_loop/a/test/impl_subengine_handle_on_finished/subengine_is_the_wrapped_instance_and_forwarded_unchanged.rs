@@ -1,4 +1,3 @@
-use crate::a::device_kind::DeviceKind::Cpu;
 use crate::i::feed_factory::FeedFactory;
 use crate::f::finished_lane::FinishedLane;
 use crate::g::finished_router::FinishedRouter;
@@ -6,6 +5,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_bui
 use crate::f::subengine::Subengine;
 use crate::j::subengine_handle::SubengineHandle;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::b::build_worker_loop::a::impl_subengine_handle_on_finished::tests::stub::stub;
+use crate::a::device_kind::DeviceKind::Cpu;
 use std::clone::Clone;
 use std::result::Result::Err;
 use std::sync::Arc;

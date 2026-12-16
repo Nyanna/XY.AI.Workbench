@@ -1,4 +1,3 @@
-use std::thread::spawn;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::j::cpu_subengine::CpuSubengine;
@@ -20,6 +19,7 @@ use std::ops::Index;
 use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::Barrier;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

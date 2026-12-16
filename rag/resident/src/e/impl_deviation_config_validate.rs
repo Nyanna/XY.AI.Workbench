@@ -1,6 +1,6 @@
-use crate::d::bench_error::BenchError::InvalidConfig;
 use crate::d::bench_error::BenchError;
 use crate::a::deviation_config::DeviationConfig;
+use crate::d::bench_error::BenchError::InvalidConfig;
 use std::ops::Fn;
 use std::result::Result::Err;
 use std::result::Result::Ok;

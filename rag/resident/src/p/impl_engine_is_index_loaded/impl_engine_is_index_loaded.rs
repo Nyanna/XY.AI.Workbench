@@ -1,4 +1,3 @@
-use crate::a::resource_kind::ResourceKind::Index;
 use crate::a::abort_step::AbortStep;
 use crate::o::engine::Engine;
 use crate::l::engine_step::EngineStep;
@@ -6,6 +5,7 @@ use crate::a::index_id::IndexId;
 use crate::a::model_id::ModelId;
 use crate::f::subengine::Subengine;
 use crate::a::lock::lock;
+use crate::a::resource_kind::ResourceKind::Index;
 use std::clone::Clone;
 use std::convert::From;
 use std::iter::Iterator;

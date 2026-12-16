@@ -1,4 +1,3 @@
-use crate::d::output_error::OutputError::Incompatible;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::a::d_type_d::DTypeD;
@@ -8,6 +7,7 @@ use crate::a::pool_norm_error::PoolNormError;
 use crate::f::write_embeddings::a::write_report::WriteReport;
 use crate::f::write_embeddings::a::encode_f32_slice::encode_f32_slice;
 use crate::b::is_supported_output::is_supported_output;
+use crate::d::output_error::OutputError::Incompatible;
 use log::warn;
 use std::result::Result::Err;
 use std::result::Result::Ok;

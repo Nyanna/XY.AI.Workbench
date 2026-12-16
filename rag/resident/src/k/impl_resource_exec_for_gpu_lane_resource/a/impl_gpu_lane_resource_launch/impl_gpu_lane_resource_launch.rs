@@ -1,5 +1,3 @@
-use crate::a::launch::Launch::Finished;
-use crate::a::launch::Launch::Pending;
 use crate::b::batch_meta::BatchMeta;
 use crate::b::batch_payload::BatchPayload;
 use crate::f::batch_runner::BatchRunner;
@@ -10,6 +8,8 @@ use crate::h::gpu_lane_resource::GpuLaneResource;
 use crate::f::has_resource_requirements::HasResourceRequirements;
 use crate::e::lane::Lane;
 use crate::d::lease_resource::LeaseResource;
+use crate::a::launch::Launch::Finished;
+use crate::a::launch::Launch::Pending;
 use log::error;
 use std::marker::Send;
 use std::marker::Sync;

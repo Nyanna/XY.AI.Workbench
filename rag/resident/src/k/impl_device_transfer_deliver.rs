@@ -1,10 +1,10 @@
-use crate::e::device_transfer_error::DeviceTransferError::Sink;
 use crate::i::device_transfer::DeviceTransfer;
 use crate::e::device_transfer_error::DeviceTransferError;
 use crate::c::loaded_segment_device_transfer::LoadedSegmentDeviceTransfer;
 use crate::b::region_handle::RegionHandle;
 use crate::d::segment_sink_device_transfer::SegmentSinkDeviceTransfer;
 use crate::a::sink_error::SinkError;
+use crate::e::device_transfer_error::DeviceTransferError::Sink;
 use std::result::Result;
 
 impl DeviceTransfer {

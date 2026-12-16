@@ -1,4 +1,3 @@
-use std::sync::atomic::Ordering::SeqCst;
 use crate::g::chain_input::ChainInput;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::impl_operation_node_materialize::tests::log_chain::LogChain;
 use crate::i::start_chain::a::step_factory::StepFactory;
@@ -9,6 +8,7 @@ use std::iter::Iterator;
 use std::string::String;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
+use std::sync::atomic::Ordering::SeqCst;
 use std::vec::Vec;
 
 pub(crate) fn stepsChain(

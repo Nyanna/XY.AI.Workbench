@@ -1,4 +1,3 @@
-use std::thread::spawn;
 use crate::f::index_saver::IndexSaver;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_store_source_new::tests::mock_source::MockSource;
 use crate::h::impl_index_store_save::a::save_error::SaveError;
@@ -15,6 +14,7 @@ use std::option::Option::Some;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::Ordering;
+use std::thread::spawn;
 use std::time::Duration;
 use std::vec::Vec;
 

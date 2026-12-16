@@ -1,6 +1,6 @@
+use crate::a::d_type_d::DTypeD;
 use half::bf16;
 use half::f16;
-use crate::a::d_type_d::DTypeD;
 use std::iter::Iterator;
 use std::vec::Vec;
 

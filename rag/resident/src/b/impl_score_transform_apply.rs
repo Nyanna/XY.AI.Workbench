@@ -1,6 +1,6 @@
+use crate::a::score_transform::ScoreTransform;
 use crate::a::score_transform::ScoreTransform::Identity;
 use crate::a::score_transform::ScoreTransform::NegRoot;
-use crate::a::score_transform::ScoreTransform;
 
 impl ScoreTransform {
     pub(crate) fn apply(self, score: f32) -> f32 {

@@ -1,5 +1,3 @@
-use crate::c::resolve_error::ResolveError::Index as ResolveErrorIndex;
-use crate::c::resolve_error::ResolveError::IndexUnavailable;
 use crate::a::access_method::AccessMethod;
 use crate::a::cell_id::CellId;
 use crate::e::cell_selector::CellSelector;
@@ -14,6 +12,8 @@ use crate::d::scope::Scope;
 use crate::a::scope_kind::ScopeKind;
 use crate::g::scope_resolver::ScopeResolver;
 use crate::d::unsupported::unsupported::unsupported;
+use crate::c::resolve_error::ResolveError::Index as ResolveErrorIndex;
+use crate::c::resolve_error::ResolveError::IndexUnavailable;
 use std::collections::HashSet;
 use std::iter::Extend;
 use std::iter::IntoIterator;

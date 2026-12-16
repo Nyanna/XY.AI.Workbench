@@ -1,4 +1,3 @@
-use crate::a::device_handle::DeviceHandle::Gpu;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::e::device_transfer_error::DeviceTransferError;
 use crate::b::event_error::EventError;
@@ -6,6 +5,7 @@ use crate::a::sink_error::SinkError;
 use crate::d::staging_error::StagingError;
 use crate::a::transfer_direction::TransferDirection;
 use crate::c::transfer_error::TransferError;
+use crate::a::device_handle::DeviceHandle::Gpu;
 use std::clone::Clone;
 use std::convert::Into;
 use std::string::ToString;

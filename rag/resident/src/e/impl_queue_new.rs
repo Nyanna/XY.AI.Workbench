@@ -1,4 +1,3 @@
-use crossbeam::epoch::unprotected;
 use crate::b::channels::Channels;
 use crate::b::item::Item;
 use crate::c::node_queue::NodeQueue;
@@ -6,6 +5,7 @@ use crate::a::notifier_queue::NotifierQueue;
 use crate::d::queue::Queue;
 use crossbeam::epoch::Atomic;
 use crossbeam::epoch::Owned;
+use crossbeam::epoch::unprotected;
 use std::marker::Send;
 use std::marker::Sync;
 use std::option::Option::None;

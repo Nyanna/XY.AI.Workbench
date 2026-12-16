@@ -1,8 +1,8 @@
-use crate::b::repr::Repr::Bitmap;
-use crate::b::repr::Repr::Runs;
 use crate::a::chunk_bits::CHUNK_BITS;
 use crate::c::entry_set::EntrySet;
 use crate::a::raw_entry_id::RawEntryId;
+use crate::b::repr::Repr::Bitmap;
+use crate::b::repr::Repr::Runs;
 use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;

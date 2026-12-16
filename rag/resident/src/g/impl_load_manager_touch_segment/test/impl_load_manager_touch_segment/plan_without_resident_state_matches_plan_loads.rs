@@ -1,4 +1,3 @@
-use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode::Ok;
 use crate::g::impl_load_manager_plan::a::access::Access;
 use crate::c::entry_set::EntrySet;
 use crate::e::load_manager::LoadManager;
@@ -10,6 +9,7 @@ use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::
 use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::manager_with::manager_with;
 use crate::g::impl_load_manager_plan::b::plan_loads::plan_loads::plan_loads;
 use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::set_load_strategy::setLoadStrategy;
+use crate::g::impl_load_manager_touch_segment::impl_load_manager_touch_segment::tests::mode::Mode::Ok;
 use std::default::Default;
 
 #[test]

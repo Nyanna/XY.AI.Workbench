@@ -1,6 +1,3 @@
-use crate::a::arena_kind::ArenaKind::Weights;
-use crate::b::host_source::HostSource::Pageable;
-use crate::b::host_source::HostSource::Pinned;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::d::event::Event;
 use crate::b::event_error::EventError;
@@ -10,6 +7,9 @@ use crate::a::pinned_buffer::PinnedBuffer;
 use crate::b::region_handle::RegionHandle;
 use crate::m::impl_device_transfer_load_mapped::a::impl_device_transfer_load_mapped_blocking::a::impl_device_transfer_try_mapped::a::impl_gpu_backend_gpu_mapped_write::tests::backend_gpu::backendGpu;
 use crate::m::impl_device_transfer_load_mapped::a::impl_device_transfer_load_mapped_blocking::a::impl_device_transfer_try_mapped::a::impl_gpu_backend_gpu_mapped_write::tests::pinned::pinned;
+use crate::a::arena_kind::ArenaKind::Weights;
+use crate::b::host_source::HostSource::Pageable;
+use crate::b::host_source::HostSource::Pinned;
 use std::iter::Iterator;
 use std::ops::Index;
 use std::option::Option::Some;

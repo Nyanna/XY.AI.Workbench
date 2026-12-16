@@ -1,4 +1,3 @@
-use crate::c::decode_error::DecodeError::Data;
 use crate::a::col_char_end::COL_CHAR_END;
 use crate::a::col_char_start::COL_CHAR_START;
 use crate::a::col_meta_extension::COL_META_EXTENSION;
@@ -20,6 +19,7 @@ use crate::f::impl_format_decoder_for_parquet_decoder::a::group_rows::group_rows
 use crate::d::load_metadata::load_metadata;
 use crate::d::open_reader::open_reader::open_reader;
 use crate::d::root_indices::root_indices;
+use crate::c::decode_error::DecodeError::Data;
 use arrow::array::BinaryArray;
 use arrow::array::StringArray;
 use arrow::array::UInt64Array;

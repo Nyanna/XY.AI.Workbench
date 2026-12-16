@@ -1,7 +1,7 @@
-use crate::c::slot_error::SlotError::SlotOutOfRange;
 use crate::c::slot_error::SlotError;
 use crate::a::slot_kernel::SlotKernel;
 use crate::a::slot_states::SlotStates;
+use crate::c::slot_error::SlotError::SlotOutOfRange;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;

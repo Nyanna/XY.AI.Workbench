@@ -1,6 +1,6 @@
-use crate::d::write_error::WriteError::Slot;
 use crate::c::slot_error::SlotError;
 use crate::d::write_error::WriteError;
+use crate::d::write_error::WriteError::Slot;
 use std::convert::From;
 
 impl From<SlotError> for WriteError {

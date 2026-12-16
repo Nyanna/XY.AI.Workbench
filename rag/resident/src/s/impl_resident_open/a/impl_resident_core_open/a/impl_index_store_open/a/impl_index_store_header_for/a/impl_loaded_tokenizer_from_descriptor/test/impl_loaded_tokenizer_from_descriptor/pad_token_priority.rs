@@ -1,4 +1,3 @@
-use tokenizers::PaddingParams;
 use crate::c::loaded_tokenizer::LoadedTokenizer;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_loaded_tokenizer_from_descriptor::impl_loaded_tokenizer_from_descriptor::tests::base_tokenizer::baseTokenizer;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_store_open::a::impl_index_store_header_for::a::impl_loaded_tokenizer_from_descriptor::impl_loaded_tokenizer_from_descriptor::tests::loaded_tokenizer_fn::loadedTokenizer;
@@ -6,6 +5,7 @@ use crate::s::impl_resident_open::a::impl_resident_core_open::a::impl_index_stor
 use std::default::Default;
 use std::option::Option::Some;
 use std::string::ToString;
+use tokenizers::PaddingParams;
 
 #[test]
 fn pad_token_priority() {

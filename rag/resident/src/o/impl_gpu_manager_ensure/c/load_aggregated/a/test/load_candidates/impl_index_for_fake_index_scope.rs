@@ -1,4 +1,3 @@
-use crate::b::index_error::IndexError::NotFound;
 use crate::a::access_method::AccessMethod;
 use crate::a::cell_id::CellId;
 use crate::a::d_type_d::DTypeD;
@@ -12,6 +11,7 @@ use crate::a::payload_ref::PayloadRef;
 use crate::a::stamp::Stamp;
 use crate::c::stamp_observer::StampObserver;
 use crate::b::stamp_signal::StampSignal;
+use crate::b::index_error::IndexError::NotFound;
 use std::default::Default;
 use std::iter::Iterator;
 use std::option::Option::None;

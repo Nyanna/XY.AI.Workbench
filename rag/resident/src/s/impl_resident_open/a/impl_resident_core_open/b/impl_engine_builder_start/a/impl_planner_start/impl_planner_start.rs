@@ -1,4 +1,3 @@
-use crate::a::planner_config_error::PlannerConfigError::StartFailed;
 use crate::c::capability_set::CapabilitySet;
 use crate::d::engine_state::EngineState;
 use crate::a::name::Name;
@@ -11,6 +10,7 @@ use crate::f::subengine::Subengine;
 use crate::a::lock::lock;
 use crate::a::push_unique::push_unique;
 use crate::a::write_planner::writePlanner;
+use crate::a::planner_config_error::PlannerConfigError::StartFailed;
 use log::debug;
 use std::clone::Clone;
 use std::collections::HashMap;

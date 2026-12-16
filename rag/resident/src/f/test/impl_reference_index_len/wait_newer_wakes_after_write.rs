@@ -1,5 +1,3 @@
-use std::thread::sleep;
-use std::thread::spawn;
 use crate::a::entry_id::EntryId;
 use crate::d::index::Index;
 use crate::b::index_error::IndexError;
@@ -12,6 +10,8 @@ use crate::f::impl_reference_index_len::tests::pr_reference::prReference;
 use std::clone::Clone;
 use std::option::Option::Some;
 use std::sync::Arc;
+use std::thread::sleep;
+use std::thread::spawn;
 use std::time::Duration;
 
 #[test]

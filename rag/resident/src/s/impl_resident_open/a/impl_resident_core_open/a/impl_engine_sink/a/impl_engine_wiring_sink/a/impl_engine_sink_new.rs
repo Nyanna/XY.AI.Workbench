@@ -1,6 +1,3 @@
-use crate::a::queue_kind::QueueKind::Cpu;
-use crate::a::queue_kind::QueueKind::Gpu;
-use crate::a::queue_kind::QueueKind::Shared;
 use crate::b::batch_info::BatchInfo;
 use crate::k::batch_probe::BatchProbe;
 use crate::g::chain_input::ChainInput;
@@ -17,6 +14,9 @@ use crate::i::processor::Processor;
 use crate::d::queue::Queue;
 use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
+use crate::a::queue_kind::QueueKind::Cpu;
+use crate::a::queue_kind::QueueKind::Gpu;
+use crate::a::queue_kind::QueueKind::Shared;
 use std::clone::Clone;
 use std::marker::Send;
 use std::marker::Sync;

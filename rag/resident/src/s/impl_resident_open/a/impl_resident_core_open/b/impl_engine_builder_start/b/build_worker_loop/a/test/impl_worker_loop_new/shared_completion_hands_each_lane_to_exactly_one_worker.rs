@@ -1,4 +1,3 @@
-use std::thread::spawn;
 use crate::f::finished_lane::FinishedLane;
 use crate::g::gpu_completion::GpuCompletion;
 use crate::c::mock_event_control::MockEventControl;
@@ -15,6 +14,7 @@ use std::iter::Iterator;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicUsize;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

@@ -1,6 +1,6 @@
-use crate::b::backend_error_memory::BackendErrorMemory::Transfer;
 use crate::b::backend_error_memory::BackendErrorMemory;
 use crate::a::transfer_direction::TransferDirection;
+use crate::b::backend_error_memory::BackendErrorMemory::Transfer;
 use std::convert::Into;
 use std::string::ToString;
 

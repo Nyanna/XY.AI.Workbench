@@ -1,6 +1,3 @@
-use crate::a::kernel_mode::KernelMode::Persistent;
-use std::sync::atomic::Ordering::Relaxed;
-use std::thread::spawn;
 use crate::a::access_error::AccessError;
 use crate::c::access_region::AccessRegion;
 use crate::b::doorbell::Doorbell;
@@ -10,11 +7,14 @@ use crate::d::gap_guard::GapGuard;
 use crate::b::mutation_error::MutationError;
 use crate::f::impl_gap_guard_write_in_place::tests::doorbell_with_gap::doorbell_with_gap;
 use crate::f::impl_gap_guard_write_in_place::tests::mock_region::mock_region;
+use crate::a::kernel_mode::KernelMode::Persistent;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::mem::drop;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
+use std::sync::atomic::Ordering::Relaxed;
+use std::thread::spawn;
 
 #[test]
 fn persistent_torn_read_yields_only_old_or_new_elements() {

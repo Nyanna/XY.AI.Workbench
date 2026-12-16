@@ -1,6 +1,3 @@
-use crate::a::resource_state::ResourceState::Uninitialized;
-use crate::e::init_request::InitRequest::Started;
-use crate::e::init_request::InitRequest::Unavailable;
 use crate::e::init_request::InitRequest;
 use crate::b::inner_resource::InnerResource;
 use crate::d::lease_resource::LeaseResource;
@@ -8,6 +5,9 @@ use crate::d::load_ticket::LoadTicket;
 use crate::c::resource_struct::Resource;
 use crate::d::resource_registry::ResourceRegistry;
 use crate::a::resource_state::ResourceState;
+use crate::e::init_request::InitRequest::Started;
+use crate::e::init_request::InitRequest::Unavailable;
+use crate::a::resource_state::ResourceState::Uninitialized;
 use log::debug;
 use log::error;
 use std::clone::Clone;

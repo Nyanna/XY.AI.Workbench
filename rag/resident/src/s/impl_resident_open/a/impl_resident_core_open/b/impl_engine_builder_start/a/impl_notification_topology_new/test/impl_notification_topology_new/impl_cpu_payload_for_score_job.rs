@@ -1,5 +1,3 @@
-use crate::a::metric::Metric::Dot;
-use std::thread::current;
 use crate::k::cpu_context::CpuContext;
 use crate::c::cpu_error::CpuError;
 use crate::l::cpu_payload::CpuPayload;
@@ -11,7 +9,9 @@ use crate::a::index_id::IndexId;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::score_job::ScoreJob;
 use crate::a::lock::lock;
 use crate::s::impl_resident_open::a::impl_resident_core_open::b::impl_engine_builder_start::a::impl_notification_topology_new::impl_notification_topology_new::tests::request_cpu::requestCpu;
+use crate::a::metric::Metric::Dot;
 use std::string::ToString;
+use std::thread::current;
 
 impl CpuPayload for ScoreJob {
     fn execute_batch(batch: ExecBatch<Self>, ctx: &CpuContext<'_>) {

@@ -1,4 +1,3 @@
-use futures::future::join_all;
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::collect_sink::CollectSink;
 use crate::i::device_transfer::DeviceTransfer;
 use crate::e::device_transfer_error::DeviceTransferError;
@@ -11,6 +10,7 @@ use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segme
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::fixture_device_fn::fixtureDevice;
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::free_all::free_all;
 use crate::m::impl_device_transfer_load_segment::impl_device_transfer_load_segment::tests::ids_device::idsDevice;
+use futures::future::join_all;
 use std::clone::Clone;
 use std::iter::Iterator;
 use std::option::Option::Some;

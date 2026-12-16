@@ -1,4 +1,3 @@
-use crate::a::evict_reason::EvictReason::Pressure;
 use crate::a::evict_key::EvictKey;
 use crate::i::eviction::Eviction;
 use crate::f::eviction_outcome::EvictionOutcome;
@@ -6,6 +5,7 @@ use crate::a::eviction_policy::EvictionPolicy;
 use crate::e::state_eviction::StateEviction;
 use crate::a::tier_eviction::TierEviction;
 use crate::a::lock::lock;
+use crate::a::evict_reason::EvictReason::Pressure;
 use std::default::Default;
 use std::vec::Vec;
 

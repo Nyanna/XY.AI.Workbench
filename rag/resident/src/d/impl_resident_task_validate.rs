@@ -1,10 +1,10 @@
-use crate::b::resident_task_error::ResidentTaskError::Contract;
-use crate::c::resident_task::ResidentTask::Embed;
-use crate::c::resident_task::ResidentTask::Search;
 use crate::a::entry_id::EntryId;
 use crate::b::index_write_request::IndexWriteRequest;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
+use crate::c::resident_task::ResidentTask::Embed;
+use crate::c::resident_task::ResidentTask::Search;
+use crate::b::resident_task_error::ResidentTaskError::Contract;
 use std::convert::Into;
 use std::option::Option::Some;
 use std::result::Result::Err;

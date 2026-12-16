@@ -1,4 +1,3 @@
-use std::thread::spawn;
 use crate::c::cpu_error::CpuError;
 use crate::j::impl_cpu_manager_attach::a::cpu_index_spec::CpuIndexSpec;
 use crate::i::cpu_manager::CpuManager;
@@ -21,6 +20,7 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::sync::Barrier;
+use std::thread::spawn;
 use std::vec::Vec;
 
 #[test]

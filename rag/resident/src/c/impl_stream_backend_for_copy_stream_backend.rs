@@ -1,12 +1,11 @@
-use cudarc::driver::result::event::create;
-use cudarc::driver::result::event::record;
 use crate::b::copy_stream_backend::CopyStreamBackend;
 use crate::a::cu_event_gpu::CuEventGpu;
 use crate::a::gpu_event_backend::GpuEventBackend;
 use crate::b::stream_backend::StreamBackend;
 use crate::a::stream_owner_gpu::StreamOwnerGpu;
 use crate::a::text_gpu::textGpu;
-use cudarc::driver::result;
+use cudarc::driver::result::event::create;
+use cudarc::driver::result::event::record;
 use cudarc::driver::sys::CUevent_flags_enum as CUevent_flags;
 use std::boxed::Box;
 use std::clone::Clone;

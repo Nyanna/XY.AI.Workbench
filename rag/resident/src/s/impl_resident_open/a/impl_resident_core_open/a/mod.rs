@@ -1,5 +1,6 @@
 pub(crate) mod resident_engine_builder;
 pub(crate) mod default_max_workers;
+pub(crate) mod gpu_ordinals;
 pub(crate) mod impl_device_counters_new;
 pub(crate) mod impl_engine_sink;
 pub(crate) mod impl_engine_builder_batch_probe;

@@ -1,9 +1,9 @@
-use std::error::Error;
 use crate::a::hit_topk::HitTopk;
 use crate::c::range_scorer::RangeScorer;
 use crate::b::top_k::TopK;
 use crate::c::top_k_error::TopKError;
 use crate::c::top_k_error::tests::is_send_sync::is_send_sync;
+use std::error::Error;
 use std::marker::Send;
 use std::marker::Sync;
 
