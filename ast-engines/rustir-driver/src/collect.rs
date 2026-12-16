@@ -40,6 +40,7 @@ struct References<'tcx> {
     tcx: TyCtxt<'tcx>,
     found: Vec<DefId>,
     spelled: Vec<(String, DefId)>,
+    external_bindings: Vec<(DefId, String)>,
     variants: Vec<DefId>,
     results: Option<&'tcx TypeckResults<'tcx>>,
     skip_members: bool,
@@ -50,6 +51,7 @@ impl<'tcx> References<'tcx> {
             tcx,
             found: Vec::new(),
             spelled: Vec::new(),
+            external_bindings: Vec::new(),
             variants: Vec::new(),
             results: None,
             skip_members,
@@ -129,22 +131,21 @@ impl<'tcx> Visitor<'tcx> for References<'tcx> {
             .filter(|_| !path.span.from_expansion())
         {
             match first.res {
-                Res::Def(DefKind::Mod, id) if !id.is_local() && !id.is_crate_root() => {
-                    self.push(id);
-                }
                 Res::Def(
                     DefKind::Variant | DefKind::Ctor(CtorOf::Variant, _),
                     id,
                 ) if !id.is_local() => self.variants.push(id),
-                Res::Def(_, id) if !id.is_local() && !id.is_crate_root() => self.push(id),
+                Res::Def(_, id) if !id.is_local() => {
+                    self.external_bindings.push((id, first.ident.name.to_string()));
+                }
                 _ => {}
             }
         }
         intravisit::walk_path(self, path);
     }
     fn visit_path_segment(&mut self, segment: &'tcx PathSegment<'tcx>) {
-        if !segment.ident.span.from_expansion() {
-            if let Res::Def(_, id) = segment.res {
+        if let Res::Def(_, id) = segment.res {
+            if id.is_local() && !segment.ident.span.from_expansion() {
                 self.spelled.push((segment.ident.name.to_string(), id));
             }
         }
@@ -253,6 +254,11 @@ fn record(
             }
         }
     }
+    for (id, spelled) in &references.external_bindings {
+        if let Some(binding) = external_binding(tcx, *id, spelled, prefix, paths) {
+            entry.insert(binding);
+        }
+    }
     for variant in &references.variants {
         let variant = match tcx.def_kind(*variant) {
             DefKind::Ctor(..) => tcx.parent(*variant),
@@ -263,18 +269,13 @@ fn record(
         }
     }
     for (spelled, id) in &references.spelled {
-        if let Some(module) = aliased_module(tcx, *id, spelled, prefix) {
-            aliases
-                .entry(owner.to_string())
-                .or_default()
-                .insert((module, spelled.clone()));
-        } else if let Some(target) = aliased_target(tcx, *id, spelled, prefix) {
+        let target = aliased_module(tcx, *id, spelled, prefix)
+            .or_else(|| aliased_target(tcx, *id, spelled, prefix));
+        if let Some(target) = target {
             aliases
                 .entry(owner.to_string())
                 .or_default()
                 .insert((target, spelled.clone()));
-        } else if let Some(renamed) = external_rename(tcx, *id, spelled, paths) {
-            entry.insert(renamed);
         }
     }
 }
@@ -553,34 +554,30 @@ fn external_macro(tcx: TyCtxt<'_>, def_id: DefId, paths: &Importable) -> Option<
     }
     external_path(tcx, def_id, paths)
 }
-fn external_rename(
+fn external_binding(
     tcx: TyCtxt<'_>,
     id: DefId,
     spelled: &str,
+    prefix: &str,
     paths: &Importable,
 ) -> Option<String> {
-    if id.is_local() || spelled == "_" {
+    if spelled == "_" {
         return None;
     }
-    if id.is_crate_root() {
+    let path = if id.is_crate_root() {
         let name = tcx.crate_name(id.krate).to_string();
         if name == spelled {
             return None;
         }
-        let path = paths.get(&id).cloned().unwrap_or(name);
-        return Some(
-            match path.rsplit("::").next() {
-                Some(last) if last == spelled => path,
-                _ => format!("{path} as {spelled}"),
-            },
-        );
-    }
-    let module = matches!(tcx.def_kind(id), DefKind::Mod);
-    if !(module || item_of(tcx, id) == Some(id)) {
-        return None;
-    }
-    if tcx.item_name(id).as_str() == spelled {
-        return None;
-    }
-    external_path(tcx, id, paths).map(|path| format!("{path} as {spelled}"))
+        name
+    } else {
+        dependency_name(tcx, id, prefix, paths)?
+    };
+    Some(
+        if path.rsplit("::").next() == Some(spelled) {
+            path
+        } else {
+            format!("{path} as {spelled}")
+        },
+    )
 }

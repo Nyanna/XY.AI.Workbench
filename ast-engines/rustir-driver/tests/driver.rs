@@ -4,6 +4,27 @@ use std::process::Command;
 const SAMPLE: &str = r#"
 pub mod resident {
     use std::collections::HashMap;
+    use std::fmt::Result as FmtResult;
+    use std::result::Result;
+
+    pub fn distinct_results(value: Result<(), u8>) -> FmtResult {
+        let _ = value;
+        Ok(())
+    }
+
+    pub fn qualified_result() -> std::fmt::Result {
+        Ok(())
+    }
+
+    pub mod formatting {
+        use std::fmt::Result;
+        use std::fmt::Result as FmtResult;
+
+        pub fn both_spellings(value: Result) -> FmtResult {
+            value
+        }
+    }
+
     pub struct Config;
     pub trait Loader {
         fn load(&self) -> Config;
@@ -191,6 +212,22 @@ fn external_dependencies_are_full_paths() {
     assert!(holder.contains(& "Config"));
     assert!(
         holder.iter().any(| d | d.ends_with("HashMap") && d.contains("::")), "{holder:?}"
+    );
+}
+#[test]
+fn external_imports_follow_the_bindings_used_in_the_source() {
+    let edges = analyze("external_bindings", "resident");
+    let distinct = deps_of(&edges, "distinct_results");
+    assert!(distinct.contains(& "std::fmt::Result as FmtResult"), "{distinct:?}");
+    assert!(distinct.contains(& "std::result::Result"), "{distinct:?}");
+    assert!(! distinct.contains(& "std::fmt::Result"), "{distinct:?}");
+    let both = deps_of(&edges, "both_spellings");
+    assert!(both.contains(& "std::fmt::Result"), "{both:?}");
+    assert!(both.contains(& "std::fmt::Result as FmtResult"), "{both:?}");
+    let qualified = deps_of(&edges, "qualified_result");
+    assert!(
+        ! qualified.iter().any(| path | path.starts_with("std::fmt::Result")),
+        "{qualified:?}"
     );
 }
 #[test]
