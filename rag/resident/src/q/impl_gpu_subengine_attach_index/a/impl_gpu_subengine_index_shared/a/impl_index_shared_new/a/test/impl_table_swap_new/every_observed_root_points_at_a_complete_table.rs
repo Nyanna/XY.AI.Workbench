@@ -22,60 +22,56 @@ use std::sync::atomic::Ordering::Relaxed;
 use std::sync::atomic::Ordering::Release;
 use std::thread::spawn;
 use std::vec::Vec;
-
 #[test]
-    #[ignore]
-    fn every_observed_root_points_at_a_complete_table() {
-        const ARENA_BYTES: u64 = 8 << 20;
-        let words: Arc<Vec<AtomicU64>> = Arc::new(
-            (0..ARENA_BYTES / 8).map(|_| AtomicU64::new(0)).collect(),
-        );
-        let root = Arc::new(HostRootSlot::new());
-        let swap = Arc::new(
-            TableSwap::new(
-                make_allocatorTable(ARENA_BYTES),
-                Arc::new(SharedMemorySink {
-                    words: Arc::clone(&words),
-                }),
-                Arc::clone(&root) as Arc<dyn RootSlot>,
-            ),
-        );
-        let stop = Arc::new(AtomicBool::new(false));
-        let reader = {
-            let words = Arc::clone(&words);
-            let root = Arc::clone(&root);
-            let stop = Arc::clone(&stop);
-            spawn(move || {
-                let mut last_epoch = 0u64;
-                let mut observed = 0u64;
-                while !stop.load(Acquire) {
-                    let offset = root.load_acquire();
-                    if offset == ROOT_SENTINEL {
-                        continue;
-                    }
-                    let base = (offset / 8) as usize;
-                    let count = (words[base + 1].load(Relaxed) & 0xffff_ffff)
-                        as usize;
-                    let total_words = (TABLE_HEADER_BYTES + SEGMENT_BYTESTable * count) / 8;
-                    let mut bytes = Vec::with_capacity(total_words * 8);
-                    for w in &words[base..base + total_words] {
-                        bytes
-                            .extend_from_slice(&w.load(Relaxed).to_le_bytes());
-                    }
-                    let table = SegmentTable::decode(&bytes).expect("complete table");
-                    assert_eq!(table.len() as u64, table.epoch());
-                    assert!(table.epoch() >= last_epoch);
-                    last_epoch = table.epoch();
-                    observed += 1;
+fn every_observed_root_points_at_a_complete_table() {
+    const ARENA_BYTES: u64 = 8 << 20;
+    let words: Arc<Vec<AtomicU64>> = Arc::new(
+        (0..ARENA_BYTES / 8).map(|_| AtomicU64::new(0)).collect(),
+    );
+    let root = Arc::new(HostRootSlot::new());
+    let swap = Arc::new(
+        TableSwap::new(
+            make_allocatorTable(ARENA_BYTES),
+            Arc::new(SharedMemorySink {
+                words: Arc::clone(&words),
+            }),
+            Arc::clone(&root) as Arc<dyn RootSlot>,
+        ),
+    );
+    let stop = Arc::new(AtomicBool::new(false));
+    let reader = {
+        let words = Arc::clone(&words);
+        let root = Arc::clone(&root);
+        let stop = Arc::clone(&stop);
+        spawn(move || {
+            let mut last_epoch = 0u64;
+            let mut observed = 0u64;
+            while !stop.load(Acquire) {
+                let offset = root.load_acquire();
+                if offset == ROOT_SENTINEL {
+                    continue;
                 }
-                observed
-            })
-        };
-        for _ in 0..300 {
-            let mut table = swap.next_table();
-            table.add(segTable(table.epoch()));
-            swap.publish(table).unwrap();
-        }
-        stop.store(true, Release);
-        assert!(reader.join().unwrap() > 0);
+                let base = (offset / 8) as usize;
+                let count = (words[base + 1].load(Relaxed) & 0xffff_ffff) as usize;
+                let total_words = (TABLE_HEADER_BYTES + SEGMENT_BYTESTable * count) / 8;
+                let mut bytes = Vec::with_capacity(total_words * 8);
+                for w in &words[base..base + total_words] {
+                    bytes.extend_from_slice(&w.load(Relaxed).to_le_bytes());
+                }
+                let table = SegmentTable::decode(&bytes).expect("complete table");
+                assert_eq!(table.len() as u64, table.epoch());
+                assert!(table.epoch() >= last_epoch);
+                last_epoch = table.epoch();
+                observed += 1;
+            }
+            observed
+        })
+    };
+    for _ in 0..300 {
+        let mut table = swap.next_table();
+        table.add(segTable(table.epoch()));
+        swap.publish(table).unwrap();
     }
+    stop.store(true, Release);
+    assert!(reader.join().unwrap() > 0);
+}
