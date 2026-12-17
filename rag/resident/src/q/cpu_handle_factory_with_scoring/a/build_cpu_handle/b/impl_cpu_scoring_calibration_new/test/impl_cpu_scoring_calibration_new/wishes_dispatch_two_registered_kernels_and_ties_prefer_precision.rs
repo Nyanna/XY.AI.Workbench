@@ -12,7 +12,7 @@ use std::fs::remove_dir_all;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
-
+use crate::b::score_cpu_row::score_cpu_row;
 #[test]
 fn wishes_dispatch_two_registered_kernels_and_ties_prefer_precision() {
     let (path, scorer) = scorerCpu();
@@ -27,12 +27,14 @@ fn wishes_dispatch_two_registered_kernels_and_ties_prefer_precision() {
     assert!(! Arc::ptr_eq(& fast.kernel, & precise.kernel));
     let query = [0.75, -0.5, 0.25, 0.5];
     let rows = [1.0, 0.5, 0.25, -0.5, 0.25, 1.0, -0.5, 0.0];
-    for dispatch in [fast, precise] {
-        let mut output = [f32::NAN; 2];
-        dispatch.kernel.score(&query, &rows, query.len(), &mut output);
-        for (score, row) in output.into_iter().zip(rows.chunks_exact(query.len())) {
-            assert!((score - cosine_wide(& query, row)).abs() <= MAX_DEVIATIONCpu as f32);
+    for row in rows.chunks_exact(query.len()) {
+        let reference = cosine_wide(&query, row);
+        let fast_score = score_cpu_row(fast.kernel.as_ref(), &query, row);
+        let precise_score = score_cpu_row(precise.kernel.as_ref(), &query, row);
+        for score in [fast_score, precise_score] {
+            assert!((score - reference).abs() <= MAX_DEVIATIONCpu as f32);
         }
+        assert!((fast_score - precise_score).abs() <= 2.0 * MAX_DEVIATIONCpu as f32);
     }
     remove_dir_all(path).unwrap();
 }

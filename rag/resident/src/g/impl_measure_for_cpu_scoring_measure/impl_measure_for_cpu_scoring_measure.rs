@@ -4,7 +4,6 @@ use crate::b::cpu_scoring_measure::CpuScoringMeasure;
 use crate::c::deviation_outcome::DeviationOutcome;
 use crate::f::measure::Measure;
 use crate::e::measure_error::MeasureError;
-use crate::a::rows_cpu::ROWSCpu;
 use crate::a::time_probe::TimeProbe;
 use crate::b::validity::Validity;
 use crate::g::impl_measure_for_cpu_scoring_measure::a::cosine_wide::cosine_wide;
@@ -23,15 +22,14 @@ use std::string::String;
 use std::string::ToString;
 use std::time::Duration;
 use std::time::Instant;
-
+use crate::b::score_cpu_row::score_cpu_row;
 impl Measure for CpuScoringMeasure {
     fn deviation(&self, combo: &Combination) -> Result<DeviationOutcome, MeasureError> {
         let kernel = self.kernel(combo)?;
-        let mut out = [0.0; ROWSCpu];
         let mut deviation = 0.0f64;
         for query in &self.queries {
-            kernel.score(query, &self.rows, query.len(), &mut out);
-            for (row, value) in self.rows.chunks_exact(query.len()).zip(out) {
+            for row in self.rows.chunks_exact(query.len()) {
+                let value = score_cpu_row(kernel, query, row);
                 if !value.is_finite() {
                     return Ok(Incompatible {
                         validity: Validity {
@@ -52,17 +50,16 @@ impl Measure for CpuScoringMeasure {
             },
         })
     }
-
     fn time_probe(&self, combo: &Combination) -> Result<TimeProbe, MeasureError> {
         let kernel = self.kernel(combo)?;
-        let mut out = [0.0; ROWSCpu];
         let started = Instant::now();
         let mut count = 0;
         while count < 128 && (count < 3 || started.elapsed() < Duration::from_millis(2))
         {
             let query = &self.queries[count % self.queries.len()];
-            kernel.score(query, &self.rows, query.len(), black_box(&mut out));
-            black_box(&out);
+            for row in self.rows.chunks_exact(query.len()) {
+                black_box(score_cpu_row(kernel, query, row));
+            }
             count += 1;
         }
         Ok(Time(started.elapsed().as_secs_f64() * 1e9 / count as f64))

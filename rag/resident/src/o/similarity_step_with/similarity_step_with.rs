@@ -42,7 +42,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-
+use crate::b::score_cpu_row::score_cpu_row;
 pub(crate) fn similarity_step_with(
     store: &IndexStore,
     step: &ResidentStep,
@@ -73,20 +73,16 @@ pub(crate) fn similarity_step_with(
             store,
             &queries,
             &request.params,
-            |query, row| {
-                let mut out = [0.0];
-                dispatch.kernel.score(query, row, query.len(), &mut out);
-                out[0]
-            },
+            |query, row| score_cpu_row(dispatch.kernel.as_ref(), query, row),
         );
         if result
             .as_ref()
             .is_ok_and(|output| output.per_query.iter().any(|hits| !hits.is_empty()))
         {
             debug!(
-                "device=cpu stage=similarity requested={} position={} profiles={} status={:?} kernel={}",
+                "device=cpu stage=similarity requested={} position={} profiles={} status={:?} kernel={} storage={:?} accumulation=F32",
                 request.params.precision.level(), dispatch.position.level(), dispatch
-                .eligible, dispatch.status, dispatch.name
+                .eligible, dispatch.status, dispatch.name, store.index().dtype()
             );
         }
         result

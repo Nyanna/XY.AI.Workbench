@@ -1,12 +1,9 @@
 use xy_ai_rag::DeviceSelection::Dual;
-
 #[path = "turn_on_support/test_tree.rs"]
 mod test_tree;
-
 use xy_ai_rag::{DeviceSelection, Precision, Resident};
-
 use test_tree::{config, watchdog, write};
-
+use xy_ai_rag::OpClass::Similarity;
 #[test]
 fn dual_indexes_and_searches_a_small_corpus() {
     watchdog(|scratch| {
@@ -28,7 +25,6 @@ fn dual_indexes_and_searches_a_small_corpus() {
         for (path, text) in documents {
             write(&root, path, text);
         }
-
         let config = config(&scratch.join("index"), Dual);
         let resident = Resident::open(config).expect("open dual resident");
         let report = resident.index_tree("docs", &root).expect("index corpus");
@@ -37,7 +33,6 @@ fn dual_indexes_and_searches_a_small_corpus() {
         assert_eq!(report.files_skipped, 0, "{report:?}");
         assert_eq!(report.chunks, documents.len(), "{report:?}");
         assert_eq!(report.entries_written, documents.len(), "{report:?}");
-
         let hits = resident
             .search(
                 "docs",
@@ -48,6 +43,14 @@ fn dual_indexes_and_searches_a_small_corpus() {
             .expect("search dual index");
         assert_eq!(hits.len(), documents.len(), "{hits:?}");
         assert_eq!(hits[0].path, root.join(documents[0].0), "{hits:?}");
+        let stats = resident.stats();
+        let scoring: Vec<_> = stats
+            .ops
+            .iter()
+            .filter(|(_, op, count)| *op == Similarity && *count > 0)
+            .collect();
+        assert_eq!(scoring.len(), 1, "one device should claim the search: {stats:?}");
+        assert_eq!(scoring[0].2, 1, "one similarity operation should run: {stats:?}");
         resident.shutdown().expect("shut down dual resident");
     });
 }

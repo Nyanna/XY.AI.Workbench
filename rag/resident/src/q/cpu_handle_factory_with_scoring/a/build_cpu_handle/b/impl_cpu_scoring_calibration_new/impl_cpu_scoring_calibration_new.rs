@@ -24,7 +24,6 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
-
 impl CpuScoringCalibration {
     pub(crate) fn new(
         directory: PathBuf,
@@ -48,7 +47,7 @@ impl CpuScoringCalibration {
                 "cannot identify the CPU for scoring calibration".to_string()
             })?;
         fp.execution = format!(
-            "resident-cosine-v1;{cpu};dim={};max_seq={};layout={:?};rows={ROWSCpu};error={MAX_DEVIATIONCpu}",
+            "resident-cosine-per-row-v2;{cpu};dim={};max_seq={};layout={:?};rows={ROWSCpu};error={MAX_DEVIATIONCpu}",
             model.dimension, model.max_seq_len, model.storage_dtype,
         );
         fp.model_revision = model_revision(&model)?;
@@ -71,7 +70,6 @@ impl CpuScoringCalibration {
         })
     }
 }
-
 #[cfg(test)]
 #[path = "test/impl_cpu_scoring_calibration_new.rs"]
 mod tests;

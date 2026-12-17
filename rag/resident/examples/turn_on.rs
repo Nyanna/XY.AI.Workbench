@@ -61,7 +61,9 @@ fn run() -> Result<(), Box<dyn Error>> {
                 sample = Some(Duration::from_secs(positive(&mut args, &flag)? as u64));
             }
             "--top-k" if !indexing => top_k = positive(&mut args, &flag)?,
-            "--repeat" if !indexing => repeat = positive(&mut args, &flag)?,
+            "--repeat" if !indexing => {
+                repeat = positive(&mut args, &flag)?;
+            }
             "--precision" if !indexing => {
                 let value = required(&mut args, "--precision value")?;
                 let level = value
