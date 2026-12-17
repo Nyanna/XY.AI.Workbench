@@ -4,6 +4,9 @@ use crate::test_tree::write;
 use xy_ai_rag::TaskOptions;
 const BREAD: &str = "Sauerteigbrot backen\nMehl, Wasser und Sauerteigstarter mischen. Den Teig gehen lassen und im heißen Ofen backen.\n";
 const HTTP: &str = "// Ein TCP-Listener nimmt Verbindungen entgegen.\n// HTTP-Anfrage parsen: Methode, Pfad und Kopfzeilen aus dem Datenstrom lesen.\n";
+const TOMATOES: &str = "Tomaten im Garten pflanzen, regelmäßig gießen und mit Stäben stützen.\n";
+const BINARY: [u8; 3] = [0, 0xff, 1];
+const BLANK: &str = "  \n";
 const QUERIES: [(&str, &str, &str); 2] = [
     ("Wie backe ich Sauerteigbrot?", "kueche/brot.md", BREAD),
     ("how to parse an HTTP request", "code/http_server.rs", HTTP),
@@ -11,16 +14,12 @@ const QUERIES: [(&str, &str, &str); 2] = [
 pub(crate) fn fixture(root: &Path, max_file_bytes: u64) {
     write(root, "kueche/brot.md", BREAD);
     write(root, "code/http_server.rs", HTTP);
-    write(
-        root,
-        "garten/tomaten.md",
-        "Tomaten im Garten pflanzen, regelmäßig gießen und mit Stäben stützen.\n",
-    );
+    write(root, "garten/tomaten.md", TOMATOES);
     write(root, ".git/config", "[core]\n\tbare = false\n");
     write(root, ".git/ignored.md", BREAD);
-    write(root, "bin/blob.dat", [0, 0xff, 1]);
+    write(root, "bin/blob.dat", BINARY);
     write(root, "big.log", vec![b'x'; max_file_bytes as usize + 1]);
-    write(root, "blank.txt", "  \n");
+    write(root, "blank.txt", BLANK);
 }
 pub(crate) fn index_and_reopen(
     config: ResidentConfig,
@@ -49,11 +48,21 @@ pub(crate) fn index_and_reopen(
     assert_eq!(report.files_seen, 6, "{report:?}");
     assert_eq!(report.chunks, 3, "{report:?}");
     assert_eq!(report.entries_written, report.chunks, "{report:?}");
+    let indexed_bytes = (BREAD.len() + HTTP.len() + TOMATOES.len()) as u64;
     let initial = snapshots.first().unwrap();
+    let skipped_bytes = (BINARY.len() + BLANK.len()) as u64;
+    assert_eq!(initial.bytes_total, Some(indexed_bytes + skipped_bytes));
+    assert_eq!(initial.bytes_processed, 0);
     assert_eq!(initial.files_total, Some(report.files_seen));
     assert_eq!(initial.files_prepared, 0);
     assert_eq!(initial.chunks_written, 0);
     let final_progress = snapshots.last().unwrap();
+    assert_eq!(final_progress.bytes_total, Some(indexed_bytes));
+    assert_eq!(final_progress.bytes_processed, indexed_bytes);
+    assert!(
+        snapshots.windows(2).all(| pair | pair[0].bytes_processed <= pair[1]
+        .bytes_processed)
+    );
     assert_eq!(final_progress.files_prepared, report.files_seen);
     assert_eq!(final_progress.chunks_prepared, report.chunks);
     assert_eq!(final_progress.chunks_written, report.entries_written);

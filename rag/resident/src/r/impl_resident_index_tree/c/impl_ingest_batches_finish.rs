@@ -19,12 +19,13 @@ use std::result::Result;
 impl<'a> IngestBatches<'a> {
     pub(crate) fn finish(
         &mut self,
-        (id, kind, task): PendingWrite,
+        (id, kind, task, source_bytes): PendingWrite,
     ) -> Result<(), ResidentError> {
         self.in_flight.remove(&id);
         match self.core.finish(kind, &task)? {
             EntryRefs(refs) if refs.len() == 1 && refs[0] == id => {
                 self.progress.chunks_written += 1;
+                self.progress.bytes_processed += source_bytes;
                 (self.observe)(self.progress);
                 Ok(())
             }

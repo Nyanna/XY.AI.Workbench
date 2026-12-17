@@ -32,6 +32,7 @@ impl<'a> IngestBatches<'a> {
         &mut self,
         text: String,
         meta: &ChunkMeta,
+        source_bytes: u64,
     ) -> Result<(), ResidentError> {
         let id = entry_id_for(&self.store.id.0, &meta.path, meta.chunk);
         if self.in_flight.contains(&id) {
@@ -66,7 +67,7 @@ impl<'a> IngestBatches<'a> {
             .push(
                 async move {
                     let _ = task.wait().await;
-                    (id, kind, task)
+                    (id, kind, task, source_bytes)
                 }
                     .boxed(),
             );

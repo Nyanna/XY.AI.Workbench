@@ -43,6 +43,7 @@ use crate::b::visit_tree::visit_tree::visit_source_paths;
 use crate::r::impl_resident_index_tree::a::index_progress::IndexProgress;
 use std::ops::FnMut;
 use std::vec::Vec;
+use std::fs::metadata;
 impl Resident {
     /// Writes passage embeddings using one precision wish for the ingest tasks.
     /// The wish does not change chunking, device placement, or the document storage format.
@@ -96,11 +97,17 @@ impl Resident {
             .map_err(Config)?;
         let filter = &self.config.filter;
         let mut paths = Vec::new();
+        let mut bytes_total = 0;
         let skipped = visit_source_paths(
             root,
             filter,
             |abs, rel| {
-                paths.push((abs, rel.to_path_buf()));
+                let bytes = metadata(&abs)
+                    .ok()
+                    .filter(|meta| meta.is_file() && meta.len() <= filter.max_file_bytes)
+                    .map_or(0, |meta| meta.len());
+                bytes_total += bytes;
+                paths.push((abs, rel.to_path_buf(), bytes));
                 Ok(())
             },
         )?;
@@ -115,9 +122,10 @@ impl Resident {
             &mut observe,
         );
         batches.progress.files_total = Some(paths.len());
+        batches.progress.bytes_total = Some(bytes_total);
         (batches.observe)(batches.progress);
         let result = (|| {
-            for (abs, rel) in paths {
+            for (abs, rel, discovered_bytes) in paths {
                 let prepared = read_source(abs, &rel, filter)
                     .map(|(file, text)| {
                         chunker
@@ -131,16 +139,26 @@ impl Resident {
                 let chunk_count = prepared
                     .as_ref()
                     .map_or(0, |(_, _, chunks)| chunks.len());
+                let prepared = prepared.filter(|_| chunk_count != 0);
+                let source_bytes = prepared.as_ref().map_or(0, |(file, _, _)| file.len);
+                bytes_total = bytes_total - discovered_bytes + source_bytes;
+                batches.progress.bytes_total = Some(bytes_total);
                 batches.progress.files_prepared += 1;
                 batches.progress.chunks_prepared += chunk_count;
                 (batches.observe)(batches.progress);
-                let Some((file, text, chunks)) = prepared.filter(|_| chunk_count != 0)
-                else {
+                let Some((file, text, chunks)) = prepared else {
                     report.files_skipped += 1;
                     continue;
                 };
                 batches.admit_file()?;
-                for chunk in chunks {
+                let mut chunks = chunks.into_iter().peekable();
+                let mut accounted_bytes = 0;
+                while let Some(chunk) = chunks.next() {
+                    let next_byte = chunks
+                        .peek()
+                        .map_or(file.len, |next| next.byte_range.start as u64);
+                    let source_bytes = next_byte - accounted_bytes;
+                    accounted_bytes = next_byte;
                     let range_error = |_| {
                         ResidentErrorIndex(
                             format!(
@@ -163,7 +181,8 @@ impl Resident {
                         mtime_secs: file.mtime_secs,
                         mtime_nanos: Some(file.mtime_nanos),
                     };
-                    batches.push(text[chunk.byte_range].to_owned(), &meta)?;
+                    batches
+                        .push(text[chunk.byte_range].to_owned(), &meta, source_bytes)?;
                     report.chunks += 1;
                 }
                 report.files_indexed += 1;

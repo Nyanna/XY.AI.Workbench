@@ -15,7 +15,7 @@ export CUDA_HOME=/usr/local/cuda-13.3
 export PATH="$CUDA_HOME/bin:$PATH"
 cargo build --release --bin resident
 
-.bin/release/resident index .bin/index/my-project /path/to/project --sample-seconds 3
+.bin/release/resident index .bin/index/my-project /path/to/project
 .bin/release/resident search .bin/index/my-project 'Where is the database connection opened?' --top-k 5
 ```
 
@@ -76,4 +76,4 @@ Inference, multiple models at once, fused MaxSim kernel, persistent kernel mode,
 
 Dual is the production default. Ingest queues all chunks from an admitted file as independent tasks; devices form batches when they pull. After CPU tokenization, both encoders can pull compatible work from the Shared queue. In GPU-only and dual mode, one Processor pool worker exclusively drains GPU completions and feeds GPU subengines. At least one other worker handles task expansion and CPU work, including tokenization. GPU capacity hints can prioritize expansion but do not change which devices can claim a task. In CPU-only and dual mode, the default pool uses the available logical CPU count minus one (minimum one). In CPU-only mode, no worker is reserved for GPU work.
 
-`resident index` prints a status line every 5 seconds after opening the engine. Use `--sample-seconds N` to change the interval. Chunk throughput counts confirmed writes in the last interval and since ingest started. The ingest ETA uses the average write rate and estimates chunks in unprepared files from the chunks per file observed so far. The ETA is unknown until there is enough data and during the final save. CPU-only and GPU-only are diagnostic controls.
+`resident index` prints a status line every 5 seconds after opening the engine. Chunk throughput is the number of confirmed writes divided by the elapsed ingest time. The ETA divides remaining source bytes by the average rate of processed source bytes since ingest started. Source bytes count on confirmed writes without double-counting chunk overlap. The ETA is unknown before file discovery completes, before any bytes are processed if work remains, and during the final save. CPU-only and GPU-only are diagnostic controls.

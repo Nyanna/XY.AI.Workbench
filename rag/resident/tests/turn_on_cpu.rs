@@ -42,6 +42,37 @@ fn cpu_indexes_searches_and_reopens() {
     });
 }
 #[test]
+fn index_progress_counts_overlapping_chunks_once() {
+    watchdog(|scratch| {
+        let root = scratch.join("sources");
+        let text = "The index stores multilingual text. ".repeat(12);
+        write(&root, "document.txt", &text);
+        let mut config = config(&scratch.join("index"), CpuOnly);
+        config.chunking.max_tokens = 24;
+        config.chunking.overlap_tokens = 6;
+        let resident = Resident::open(config).unwrap();
+        let mut snapshots = Vec::new();
+        let report = resident
+            .index_tree_with_progress(
+                "docs",
+                &root,
+                TaskOptions::default(),
+                |progress| {
+                    snapshots.push(progress);
+                },
+            )
+            .unwrap();
+        assert!(report.entries_written > 1, "{report:?}");
+        let bytes = text.len() as u64;
+        assert_eq!(snapshots.last().unwrap().bytes_processed, bytes);
+        assert!(
+            snapshots.iter().any(| progress | { progress.chunks_written > 0 && (1..bytes)
+            .contains(& progress.bytes_processed) })
+        );
+        resident.shutdown().unwrap();
+    });
+}
+#[test]
 fn changed_source_has_no_snippet_after_reopen() {
     watchdog(|scratch| {
         let root = scratch.join("sources");

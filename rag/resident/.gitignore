@@ -3,6 +3,7 @@
 .idea
 .claude
 .xyrag
+.index
 /model/*
 !/model/README.md
 /src/resident_old

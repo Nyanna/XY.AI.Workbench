@@ -21,7 +21,7 @@ use xy_ai_rag::OpClass::Embedding;
 use xy_ai_rag::{
     DeviceStats, Precision, Resident, ResidentConfig, ResidentError, TaskOptions,
 };
-const USAGE: &str = "Usage:\n  resident index <index_path> <root> [--devices cpu|gpu|dual] [--sample-seconds N] [--precision <0..255>]\n  resident search <index_path> <query> [--top-k N] [--devices cpu|gpu|dual] [--repeat N] [--precision <0..255>]\n\n<index_path> can be relative or absolute; .parquet is optional.\n--sample-seconds sets the index status interval (default: 5).\n--repeat runs the same query on one open Resident (default: 1).";
+const USAGE: &str = "Usage:\n  resident index <index_path> <root> [--devices cpu|gpu|dual] [--precision <0..255>]\n  resident search <index_path> <query> [--top-k N] [--devices cpu|gpu|dual] [--repeat N] [--precision <0..255>]\n\n<index_path> can be relative or absolute; .parquet is optional.\n--repeat runs the same query on one open Resident (default: 1).";
 fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
@@ -54,7 +54,6 @@ fn run() -> Result<(), Box<dyn Error>> {
     let mut top_k = 5;
     let mut repeat = 1;
     let mut options = TaskOptions::default();
-    let mut sample = Duration::from_secs(5);
     while let Some(flag) = args.next() {
         match flag.as_str() {
             "--devices" => {
@@ -68,9 +67,6 @@ fn run() -> Result<(), Box<dyn Error>> {
                         );
                     }
                 };
-            }
-            "--sample-seconds" if indexing => {
-                sample = Duration::from_secs(positive(&mut args, &flag)? as u64);
             }
             "--top-k" if !indexing => top_k = positive(&mut args, &flag)?,
             "--repeat" if !indexing => {
@@ -100,7 +96,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     let resident = Resident::open(config)?;
     println!("Open elapsed: {:.3} ms", started.elapsed().as_secs_f64() * 1_000.0);
     if indexing {
-        index_and_save(&resident, &name, Path::new(&input), sample, options)?;
+        index_and_save(&resident, &name, Path::new(&input), options)?;
     } else {
         println!("Query: {input:?}");
         for attempt in 1..=repeat {
@@ -140,7 +136,6 @@ fn index_and_save(
     resident: &Resident,
     name: &str,
     root: &Path,
-    interval: Duration,
     options: TaskOptions,
 ) -> Result<(), ResidentError> {
     let state = Mutex::new(Some(IndexProgress::default()));
@@ -150,10 +145,8 @@ fn index_and_save(
         let state = &state;
         scope
             .spawn(move || {
-                let mut last_time = 0.0;
-                let mut last_writes = 0;
                 let mut last_embeddings = [0_u64; 2];
-                while let Err(Timeout) = stop.recv_timeout(interval) {
+                while let Err(Timeout) = stop.recv_timeout(Duration::from_secs(5)) {
                     let time = start.elapsed().as_secs_f64();
                     let progress = *state.lock().unwrap();
                     let Some(progress) = progress else {
@@ -170,10 +163,8 @@ fn index_and_save(
                     }
                     let cpu = embeddings[0].saturating_sub(last_embeddings[0]);
                     let gpu = embeddings[1].saturating_sub(last_embeddings[1]);
-                    let writes = progress.chunks_written.saturating_sub(last_writes);
-                    let rate = writes as f64 / (time - last_time);
                     let average = progress.chunks_written as f64 / time;
-                    let eta = estimate_seconds(progress, average)
+                    let eta = estimate_seconds(progress, time)
                         .map_or_else(
                             || "unknown".to_owned(),
                             |secs| format!("~{:.0}s", secs.ceil()),
@@ -189,11 +180,9 @@ fn index_and_save(
                             },
                         );
                     println!(
-                        "Index status {time:.1}s: {files}; {} chunks written; {rate:.2} chunks/s (avg {average:.2}); ETA {eta}; embedding CPU +{cpu}, GPU +{gpu}",
+                        "Index status {time:.1}s: {files}; {} chunks written; {average:.2} chunks/s; ETA {eta}; embedding CPU +{cpu}, GPU +{gpu}",
                         progress.chunks_written,
                     );
-                    last_time = time;
-                    last_writes = progress.chunks_written;
                     last_embeddings = embeddings;
                 }
             });
