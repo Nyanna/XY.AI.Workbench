@@ -4,7 +4,7 @@ use crate::b::file_record::FileRecord;
 use crate::c::check_file::a::racy_window::RACY_WINDOW;
 use crate::a::stamp::Stamp;
 use crate::c::check_file::a::format_time::format_time;
-use crate::c::check_file::c::required::required;
+use crate::c::check_file::c::required::requiredCheck;
 use crate::c::check_file::b::change_check::ChangeCheck::Unchanged;
 use crate::c::check_file::a::check_reason::CheckReason::CtimeDiffers;
 use crate::c::check_file::a::check_reason::CheckReason::MtimeDiffers;
@@ -27,7 +27,7 @@ pub(crate) fn check_file(
 ) -> ChangeCheck {
     if let (Some(recorded), Some(now)) = (record.stamp, current_stamp) {
         if recorded != now {
-            return required(
+            return requiredCheck(
                 StampDiffers,
                 format!(
                     "Change-Stamp abweichend: aufgezeichnet={}, aktuell={}", recorded.0,
@@ -38,7 +38,7 @@ pub(crate) fn check_file(
     }
     let recorded = &record.meta;
     if recorded.size != current.size {
-        return required(
+        return requiredCheck(
             SizeDiffers,
             format!(
                 "Größe abweichend: aufgezeichnet={} Byte, aktuell={} Byte", recorded
@@ -47,7 +47,7 @@ pub(crate) fn check_file(
         );
     }
     if recorded.mtime != current.mtime {
-        return required(
+        return requiredCheck(
             MtimeDiffers,
             format!(
                 "Änderungszeit (mtime) abweichend: aufgezeichnet={}, aktuell={}",
@@ -56,7 +56,7 @@ pub(crate) fn check_file(
         );
     }
     if recorded.ctime != current.ctime {
-        return required(
+        return requiredCheck(
             CtimeDiffers,
             format!(
                 "Statuszeit (ctime) abweichend: aufgezeichnet={}, aktuell={}",
@@ -65,7 +65,7 @@ pub(crate) fn check_file(
         );
     }
     if record.is_racy() {
-        return required(
+        return requiredCheck(
             Racy,
             format!(
                 "Racy-Aufzeichnung: mtime={}, ctime={}, Referenzzeitpunkt={}, Fenster={}s",

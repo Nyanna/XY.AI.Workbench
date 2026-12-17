@@ -33,7 +33,7 @@ fn main() -> ExitCode {
 }
 fn run() -> Result<(), Box<dyn Error>> {
     let mut args = env_args().skip(1);
-    let command = required(&mut args, "command")?;
+    let command = requiredArgument(&mut args, "command")?;
     if matches!(command.as_str(), "-h" | "--help") {
         println!("{USAGE}");
         return Ok(());
@@ -43,8 +43,8 @@ fn run() -> Result<(), Box<dyn Error>> {
         "search" => false,
         _ => return Err(invalid(format!("unknown command: {command}")).into()),
     };
-    let (index_dir, name) = index_location(&required(&mut args, "index_path")?)?;
-    let input = required(&mut args, if indexing { "root" } else { "query" })?;
+    let (index_dir, name) = index_location(&requiredArgument(&mut args, "index_path")?)?;
+    let input = requiredArgument(&mut args, if indexing { "root" } else { "query" })?;
     let executable = current_exe()?;
     let profile_dir = executable
         .parent()
@@ -57,7 +57,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     while let Some(flag) = args.next() {
         match flag.as_str() {
             "--devices" => {
-                config.devices = match required(&mut args, "--devices value")?.as_str() {
+                config.devices = match requiredArgument(&mut args, "--devices value")?.as_str() {
                     "cpu" => CpuOnly,
                     "gpu" => GpuOnly,
                     "dual" => Dual,
@@ -73,7 +73,7 @@ fn run() -> Result<(), Box<dyn Error>> {
                 repeat = positive(&mut args, &flag)?;
             }
             "--precision" => {
-                let value = required(&mut args, "--precision value")?;
+                let value = requiredArgument(&mut args, "--precision value")?;
                 let level = value
                     .parse::<u8>()
                     .map_err(|_| {
@@ -221,11 +221,11 @@ fn print_stats(stats: DeviceStats) {
         println!("{device:<10} {:<20} {count:>12}", format!("{op:?}"));
     }
 }
-fn required(args: &mut impl Iterator<Item = String>, name: &str) -> IoResult<String> {
+fn requiredArgument(args: &mut impl Iterator<Item = String>, name: &str) -> IoResult<String> {
     args.next().ok_or_else(|| invalid(format!("missing {name}")))
 }
 fn positive(args: &mut impl Iterator<Item = String>, flag: &str) -> IoResult<usize> {
-    required(args, flag)?
+    requiredArgument(args, flag)?
         .parse::<usize>()
         .ok()
         .filter(|&value| value > 0)
