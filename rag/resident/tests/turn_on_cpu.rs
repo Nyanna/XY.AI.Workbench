@@ -11,6 +11,7 @@ use xy_ai_rag::{DeviceClass, DeviceSelection, OpClass, Precision, Resident};
 use search_fixture::{fixture, index_and_reopen};
 use test_tree::{config, watchdog, write};
 use xy_ai_rag::TaskOptions;
+use std::process::Command;
 #[test]
 fn cpu_indexes_searches_and_reopens() {
     watchdog(|scratch| {
@@ -88,5 +89,36 @@ fn changed_source_has_no_snippet_after_reopen() {
         assert!(changed[0].stale);
         assert!(changed[0].snippet.is_empty());
         reopened.shutdown().unwrap();
+    });
+}
+#[test]
+fn cli_indexes_and_searches_from_another_working_directory() {
+    watchdog(|scratch| {
+        let root = scratch.join("sources");
+        let text = "Rust uses ownership to guarantee memory safety.";
+        write(&root, "rust.md", format!("{text}\n"));
+        write(&root, ".gitignore", "rust.md\n");
+        write(&root, ".git/hidden.md", "Private repository metadata.\n");
+        let run = |args: &[&str]| {
+            let output = Command::new(env!("CARGO_BIN_EXE_resident"))
+                .current_dir(scratch)
+                .args(args)
+                .args(["--devices", "cpu"])
+                .output()
+                .expect("run resident CLI");
+            assert!(
+                output.status.success(), "resident {args:?} failed: {}\n{}\n{}", output
+                .status, String::from_utf8_lossy(& output.stdout),
+                String::from_utf8_lossy(& output.stderr),
+            );
+            String::from_utf8(output.stdout).expect("UTF-8 CLI output")
+        };
+        run(&["index", "index", "docs", "sources"]);
+        let results = run(
+            &["search", "index", "docs", "Which language uses ownership?"],
+        );
+        assert!(results.contains("rust.md:1-2"), "{results}");
+        assert!(results.contains(text), "{results}");
+        assert!(! results.contains("hidden.md"), "{results}");
     });
 }

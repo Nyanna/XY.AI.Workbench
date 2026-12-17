@@ -1,20 +1,22 @@
-use std::env;
+use std::array::from_fn;
+use std::env::{args as env_args, current_exe};
 use std::error::Error;
-use std::io;
+use std::io::{Error as IoError, Result as IoResult};
+use std::io::ErrorKind::InvalidInput;
 use std::path::Path;
 use std::process::ExitCode;
-use std::time::Instant;
+use std::sync::mpsc::channel;
+use std::sync::mpsc::RecvTimeoutError::Timeout;
+use std::thread::scope;
+use std::time::{Duration, Instant};
+use xy_ai_rag::DeviceClass::{Cpu, Gpu};
+use xy_ai_rag::DeviceSelection::{CpuOnly, Dual, GpuOnly};
+use xy_ai_rag::OpClass::{Embedding, IndexWrite};
 use xy_ai_rag::{
-    DeviceClass, DeviceSelection, DeviceStats, Precision, Resident, ResidentConfig,
+    DeviceStats, IndexReport, Precision, Resident, ResidentConfig, ResidentError,
+    TaskOptions,
 };
-use std::time::Duration;
-use std::thread;
-use std::sync::mpsc;
-use xy_ai_rag::OpClass;
-use xy_ai_rag::IndexReport;
-use xy_ai_rag::ResidentError;
-use xy_ai_rag::TaskOptions;
-const USAGE: &str = "Usage:\n  turn_on index <index_dir> <name> <root> [--devices cpu|gpu|dual] [--sample-seconds N] [--precision <0..255>]\n  turn_on search <index_dir> <name> <query> [--top-k N] [--devices cpu|gpu|dual] [--repeat N] [--precision <0..255>]\n\n--repeat runs the same query on one open Resident (default: 1).";
+const USAGE: &str = "Usage:\n  resident index <index_dir> <name> <root> [--devices cpu|gpu|dual] [--sample-seconds N] [--precision <0..255>]\n  resident search <index_dir> <name> <query> [--top-k N] [--devices cpu|gpu|dual] [--repeat N] [--precision <0..255>]\n\n--repeat runs the same query on one open Resident (default: 1).";
 fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
@@ -25,7 +27,7 @@ fn main() -> ExitCode {
     }
 }
 fn run() -> Result<(), Box<dyn Error>> {
-    let mut args = env::args().skip(1);
+    let mut args = env_args().skip(1);
     let command = required(&mut args, "command")?;
     if matches!(command.as_str(), "-h" | "--help") {
         println!("{USAGE}");
@@ -39,7 +41,12 @@ fn run() -> Result<(), Box<dyn Error>> {
     let index_dir = required(&mut args, "index_dir")?;
     let name = required(&mut args, "name")?;
     let input = required(&mut args, if indexing { "root" } else { "query" })?;
-    let mut config = ResidentConfig::new("./model/multilingual-e5-small", index_dir);
+    let executable = current_exe()?;
+    let profile_dir = executable
+        .parent()
+        .ok_or_else(|| IoError::other("executable has no parent directory"))?;
+    let model_dir = profile_dir.join("../../model/multilingual-e5-small");
+    let mut config = ResidentConfig::new(model_dir, index_dir);
     let mut top_k = 5;
     let mut repeat = 1;
     let mut options = TaskOptions::default();
@@ -48,9 +55,9 @@ fn run() -> Result<(), Box<dyn Error>> {
         match flag.as_str() {
             "--devices" => {
                 config.devices = match required(&mut args, "--devices value")?.as_str() {
-                    "cpu" => DeviceSelection::CpuOnly,
-                    "gpu" => DeviceSelection::GpuOnly,
-                    "dual" => DeviceSelection::Dual,
+                    "cpu" => CpuOnly,
+                    "gpu" => GpuOnly,
+                    "dual" => Dual,
                     other => {
                         return Err(
                             invalid(format!("unknown device mode: {other}")).into(),
@@ -131,31 +138,28 @@ fn index_tree(
     let Some(interval) = sample else {
         return resident.index_tree(name, root, options);
     };
-    let (done, stop) = mpsc::channel::<()>();
+    let (done, stop) = channel::<()>();
     let start = Instant::now();
-    thread::scope(|scope| {
+    scope(|scope| {
         scope
             .spawn(move || {
                 let mut last_time = 0.0;
                 let mut last = [0; 3];
                 loop {
-                    let done = stop.recv_timeout(interval)
-                        != Err(mpsc::RecvTimeoutError::Timeout);
+                    let done = stop.recv_timeout(interval) != Err(Timeout);
                     let time = start.elapsed().as_secs_f64();
                     let mut totals = [0; 3];
                     for (device, op, count) in resident.stats().ops {
                         match (device, op) {
-                            (DeviceClass::Cpu, OpClass::Embedding) => totals[0] += count,
-                            (DeviceClass::Gpu(_), OpClass::Embedding) => {
+                            (Cpu, Embedding) => totals[0] += count,
+                            (Gpu(_), Embedding) => {
                                 totals[1] += count;
                             }
-                            (_, OpClass::IndexWrite) => totals[2] += count,
+                            (_, IndexWrite) => totals[2] += count,
                             _ => {}
                         }
                     }
-                    let [cpu, gpu, writes] = std::array::from_fn(|i| {
-                        totals[i] - last[i]
-                    });
+                    let [cpu, gpu, writes] = from_fn(|i| { totals[i] - last[i] });
                     println!(
                         "Ingest {last_time:.3}..{time:.3}s: embedding CPU +{cpu}, GPU +{gpu}; writes +{writes} ({:.2} chunks/s)",
                         writes as f64 / (time - last_time)
@@ -179,22 +183,22 @@ fn print_stats(stats: DeviceStats) {
     ops.sort_unstable();
     for (device, op, count) in ops {
         let device = match device {
-            DeviceClass::Cpu => "cpu".to_owned(),
-            DeviceClass::Gpu(ordinal) => format!("gpu:{ordinal}"),
+            Cpu => "cpu".to_owned(),
+            Gpu(ordinal) => format!("gpu:{ordinal}"),
         };
         println!("{device:<10} {:<20} {count:>12}", format!("{op:?}"));
     }
 }
-fn required(args: &mut impl Iterator<Item = String>, name: &str) -> io::Result<String> {
+fn required(args: &mut impl Iterator<Item = String>, name: &str) -> IoResult<String> {
     args.next().ok_or_else(|| invalid(format!("missing {name}")))
 }
-fn positive(args: &mut impl Iterator<Item = String>, flag: &str) -> io::Result<usize> {
+fn positive(args: &mut impl Iterator<Item = String>, flag: &str) -> IoResult<usize> {
     required(args, flag)?
         .parse::<usize>()
         .ok()
         .filter(|&value| value > 0)
         .ok_or_else(|| invalid(format!("{flag} requires a positive integer")))
 }
-fn invalid(message: impl Into<String>) -> io::Error {
-    io::Error::new(io::ErrorKind::InvalidInput, message.into())
+fn invalid(message: impl Into<String>) -> IoError {
+    IoError::new(InvalidInput, message.into())
 }

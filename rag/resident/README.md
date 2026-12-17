@@ -6,6 +6,23 @@ Resident is a long-running engine for **embedding** and **similarity** against i
 
 Target environment: GTX 1660 SUPER (SM 7.5), CUDA 13.3, kernels compiled via JIT. First model: multilingual-e5-small (safetensors).
 
+## Command line
+
+Build from the repository root, then index a project and query the saved index:
+
+```sh
+export CUDA_HOME=/usr/local/cuda-13.3
+export PATH="$CUDA_HOME/bin:$PATH"
+cargo build --release --bin resident
+
+.bin/release/resident index .bin/index my-project /path/to/project --sample-seconds 3
+.bin/release/resident search .bin/index my-project 'Where is the database connection opened?' --top-k 5
+```
+
+The binary loads `../../model/multilingual-e5-small` relative to its executable directory, so `.bin/release/resident` uses the repository's `model/multilingual-e5-small` regardless of the working directory. Keep the binary in the build output directory. Relative CLI arguments still resolve from the working directory.
+
+Indexing uses the built-in tree filter, not `.gitignore`. The filter skips `.git`, `target`, `.bin`, and `node_modules`, does not follow symlinks, and limits files to 1 MiB and supported text extensions. Keep the source files at their indexed paths for search snippets.
+
 ## Components
 
 - **Engine:** facade. Configure, initialize, enqueue tasks.
@@ -37,7 +54,7 @@ Target environment: GTX 1660 SUPER (SM 7.5), CUDA 13.3, kernels compiled via JIT
 
 ## Task precision and calibration
 
-A task has one precision wish from 0 to 255. Both `Resident::search` and `Resident::index_tree` take `TaskOptions`. `TaskOptions::default()` sets the wish to `Precision::FASTEST` (`0`); callers can set `precision` explicitly. A search passes that same wish to query encoding and similarity scoring. Ingest passes it to document encoding. The `turn_on` example accepts `--precision` for both commands. The scale is relative, not a datatype, a latency guarantee, or an accuracy level comparable between devices.
+A task has one precision wish from 0 to 255. Both `Resident::search` and `Resident::index_tree` take `TaskOptions`. `TaskOptions::default()` sets the wish to `Precision::FASTEST` (`0`); callers can set `precision` explicitly. A search passes that same wish to query encoding and similarity scoring. Ingest passes it to document encoding. The `resident` CLI accepts `--precision` for both commands. The scale is relative, not a datatype, a latency guarantee, or an accuracy level comparable between devices.
 
 Each executing subengine selects from the measured Pareto profiles for that resource, model and device. Encoder calibration includes the forward pass and fused pooling and normalization. CPU encoding currently has one registered FP32 path; CUDA encoding measures FP32 and hardware-supported FP16. CPU cosine scoring measures ordinary and compensated FP32 accumulation; CUDA dense scoring has one FP16-document, FP32-accumulation path. Only eligible measured configurations become profiles. Tokenization, ranking, and format conversion do not gain artificial alternatives.
 
@@ -51,4 +68,4 @@ Inference, multiple models at once, fused MaxSim kernel, persistent kernel mode,
 
 Dual is the production default. Ingest queues all chunks from an admitted file as independent tasks; devices form batches when they pull. After CPU tokenization, both encoders can pull compatible work from the Shared queue. In GPU-only and dual mode, one Processor pool worker exclusively drains GPU completions and feeds GPU subengines. At least one other worker handles task expansion and CPU work, including tokenization. GPU capacity hints can prioritize expansion but do not change which devices can claim a task. In CPU-only and dual mode, the default pool uses the available logical CPU count minus one (minimum one). In CPU-only mode, no worker is reserved for GPU work.
 
-Use `cargo run --release --example turn_on -- index <index_dir> <name> <root> --sample-seconds 3` to show windowed embedding and write completions while indexing. CPU-only and GPU-only are diagnostic controls.
+Use `--sample-seconds 3` with `resident index` to show windowed embedding and write completions while indexing. CPU-only and GPU-only are diagnostic controls.
