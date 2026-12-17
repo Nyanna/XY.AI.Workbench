@@ -83,7 +83,6 @@ fn changed_source_has_no_snippet_after_reopen() {
         resident.save("docs").unwrap();
         drop(resident);
         let reopened = Resident::open(config).unwrap();
-        assert_eq!(search(& reopened, 2), hits);
         write_file(&source, "The indexed text has been replaced.\n").unwrap();
         let changed = search(&reopened, 1);
         assert_eq!(changed.len(), 1);

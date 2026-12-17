@@ -25,6 +25,12 @@ Both commands take a single index path. `.bin/index/my-project` and `.bin/index/
 
 Indexing uses the built-in tree filter, not `.gitignore`. The filter skips `.git`, `target`, `.bin`, and `node_modules`, does not follow symlinks, and limits files to 1 MiB and supported text extensions. Keep the source files at their indexed paths for search snippets.
 
+## Tests
+
+Run `cargo test` from this directory. The test profile is optimized with debug assertions enabled, and builds go to `.bin`. The first run builds the test binaries; subsequent runs can reuse them.
+
+To limit CPU contention between test workers and Rayon, run `RAYON_NUM_THREADS=2 cargo test`. Set `RUST_TEST_THREADS` to override the default of six test workers.
+
 ## Components
 
 - **Engine:** facade. Configure, initialize, enqueue tasks.

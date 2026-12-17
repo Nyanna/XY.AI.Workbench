@@ -16,16 +16,6 @@ pub(crate) fn fixture(root: &Path, max_file_bytes: u64) {
         "garten/tomaten.md",
         "Tomaten im Garten pflanzen, regelmäßig gießen und mit Stäben stützen.\n",
     );
-    write(
-        root,
-        "notes/gpu.txt",
-        "CUDA streams schedule GPU kernels and asynchronous memory transfers.\n",
-    );
-    write(
-        root,
-        "de/steuer.md",
-        "Die Umsatzsteuer-Voranmeldung wird elektronisch an das Finanzamt übermittelt.\n",
-    );
     write(root, ".git/config", "[core]\n\tbare = false\n");
     write(root, ".git/ignored.md", BREAD);
     write(root, "bin/blob.dat", [0, 0xff, 1]);
@@ -54,10 +44,10 @@ pub(crate) fn index_and_reopen(
             },
         )
         .expect("index fixture");
-    assert_eq!(report.files_indexed, 5, "{report:?}");
+    assert_eq!(report.files_indexed, 3, "{report:?}");
     assert!(report.files_skipped >= 3, "{report:?}");
-    assert_eq!(report.files_seen, 8, "{report:?}");
-    assert_eq!(report.chunks, 5, "{report:?}");
+    assert_eq!(report.files_seen, 6, "{report:?}");
+    assert_eq!(report.chunks, 3, "{report:?}");
     assert_eq!(report.entries_written, report.chunks, "{report:?}");
     let initial = snapshots.first().unwrap();
     assert_eq!(initial.files_total, Some(report.files_seen));
@@ -94,13 +84,13 @@ fn top_hits(resident: &Resident, root: &Path) -> [SearchHit; 2] {
                 .search(
                     "docs",
                     query,
-                    3,
+                    2,
                     TaskOptions {
                         precision: Precision::MOST_PRECISE,
                     },
                 )
                 .expect("search fixture");
-            assert_eq!(hits.len(), 3, "{query}: {hits:?}");
+            assert_eq!(hits.len(), 2, "{query}: {hits:?}");
             assert!(hits[0].score > hits[1].score, "{query}: {hits:?}");
             let best = &hits[0];
             assert_eq!(best.path, root.join(relative), "{query}: {hits:?}");

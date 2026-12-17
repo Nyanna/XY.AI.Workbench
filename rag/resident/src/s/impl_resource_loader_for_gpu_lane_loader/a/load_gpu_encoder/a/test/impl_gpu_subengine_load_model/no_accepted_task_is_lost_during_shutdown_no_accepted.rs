@@ -27,9 +27,8 @@ use std::iter::Iterator;
 use std::option::Option::None;
 use std::result::Result::Err;
 use std::result::Result::Ok;
+use std::sync::Barrier;
 use std::thread::scope;
-use std::thread::sleep;
-use std::time::Duration;
 use std::vec::Vec;
 
 #[test]
@@ -43,31 +42,38 @@ fn no_accepted_task_is_lost_during_shutdownNoAccepted() {
         .enqueue(embed_task(&text, None), TaskParams::default())
         .unwrap();
     assert!(wait_output(warm).is_ok(), "the warm-up task must succeed");
+    const PRODUCERS: usize = 4;
+    let race = Barrier::new(PRODUCERS + 1);
     let tasks: Vec<_> = scope(|s| {
-        let handles: Vec<_> = (0..4)
+        let handles: Vec<_> = (0..PRODUCERS)
             .map(|_| {
                 s.spawn(|| {
-                    let mut accepted = Vec::new();
-                    while accepted.len() < 64 {
-                        match core
-                            .engine
-                            .enqueue(embed_task(&text, None), TaskParams::default())
-                        {
-                            Ok(task) => accepted.push(task),
-                            Err(ShutDown) => break,
-                            Err(other) => panic!("unexpected error: {other}"),
-                        }
-                        sleep(Duration::from_millis(1));
+                    let first = core
+                        .engine
+                        .enqueue(embed_task(&text, None), TaskParams::default());
+                    race.wait();
+                    let mut accepted = vec![first.unwrap()];
+                    match core
+                        .engine
+                        .enqueue(embed_task(&text, None), TaskParams::default())
+                    {
+                        Ok(task) => accepted.push(task),
+                        Err(ShutDown) => {},
+                        Err(other) => panic!("unexpected error: {other}"),
                     }
                     accepted
                 })
             })
             .collect();
-        sleep(Duration::from_millis(30));
+        race.wait();
         assert!(core.engine.shutdown().is_ok());
         handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
     });
-    assert!(! tasks.is_empty());
+    assert!(tasks.len() >= PRODUCERS);
+    assert!(matches!(
+        core.engine.enqueue(embed_task(&text, None), TaskParams::default()),
+        Err(ShutDown)
+    ));
     for task in tasks {
         match wait_output(task.clone()) {
             Ok(Ram(Floats(vector))) => assert_eq!(vector.len(), 384),

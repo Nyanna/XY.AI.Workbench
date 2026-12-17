@@ -40,6 +40,11 @@ libc = "0.2"
 proptest = "1"
 futures = "0.3"
 
+[profile.test]
+opt-level = 2
+debug = 0
+debug-assertions = true
+
 [patch.crates-io]
 candle-kernels = { path = "third_party/candle-kernels" }
 candle-transformers = { path = "third_party/candle-transformers" }

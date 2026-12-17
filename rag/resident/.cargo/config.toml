@@ -3,6 +3,7 @@ target-dir = ".bin"
 rustflags = ["-A", "non_snake_case", "-A", "non_upper_case_globals", "-L", "native=/usr/local/cuda-13.3/lib64", "-C", "link-arg=-Wl,-rpath,/usr/local/cuda-13.3/lib64"]
 
 [env]
+RUST_TEST_THREADS = { value = "6", force = false }
 CUDA_PATH = { value = "/usr/local/cuda-13.3", force = false }
 CUDA_HOME = { value = "/usr/local/cuda-13.3", force = false }
 CUDA_COMPUTE_CAP = { value = "75", force = false }

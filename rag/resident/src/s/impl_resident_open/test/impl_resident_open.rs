@@ -10,7 +10,7 @@ pub(crate) mod impl_drop_for_temp_ingest;
 pub(crate) mod impl_temp_ingest_config;
 #[path = "impl_resident_open/impl_temp_ingest_new.rs"]
 pub(crate) mod impl_temp_ingest_new;
-#[path = "impl_resident_open/ingests_multiple_batches_with_exact_meta_and_replaces_the_same_ids.rs"]
-pub(crate) mod ingests_multiple_batches_with_exact_meta_and_replaces_the_same_ids;
+#[path = "impl_resident_open/ingests_tree_with_exact_meta_and_replaces_the_same_ids.rs"]
+pub(crate) mod ingests_tree_with_exact_meta_and_replaces_the_same_ids;
 #[path = "impl_resident_open/rejects_unknown_indexes_and_does_not_overwrite_foreign_entries.rs"]
 pub(crate) mod rejects_unknown_indexes_and_does_not_overwrite_foreign_entries;

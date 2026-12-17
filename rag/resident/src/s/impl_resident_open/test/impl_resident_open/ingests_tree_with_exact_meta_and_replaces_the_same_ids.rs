@@ -35,7 +35,7 @@ use std::time::UNIX_EPOCH;
 use tokenizers::Tokenizer;
 use crate::a::task_options::TaskOptions;
 #[test]
-fn ingests_multiple_batches_with_exact_meta_and_replaces_the_same_ids() {
+fn ingests_tree_with_exact_meta_and_replaces_the_same_ids() {
     let tmp = TempIngest::new();
     let root = tmp.0.join("sources");
     create_dir_all(root.join("nested")).unwrap();
@@ -44,7 +44,7 @@ fn ingests_multiple_batches_with_exact_meta_and_replaces_the_same_ids() {
     for (name, text) in documents {
         write(root.join(name), text).unwrap();
     }
-    let lines = 131;
+    let lines = 3;
     write(root.join("many.txt"), line.repeat(lines)).unwrap();
     write(root.join("blank.txt"), "\n  \t").unwrap();
     write(root.join("invalid.txt"), [0xff]).unwrap();

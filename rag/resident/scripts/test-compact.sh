@@ -30,7 +30,7 @@ if [ "$rc" -ne 0 ]; then
     exit "$rc"
 fi
 
-cargo test --quiet --target-dir .bin "$@" >"$out" 2>"$err"
+RAYON_NUM_THREADS="${RAYON_NUM_THREADS:-2}" cargo test --quiet --target-dir .bin "$@" >"$out" 2>"$err"
 rc=$?
 
 # Counters from all "test result:" lines (lib, bins, integration tests, doctests)

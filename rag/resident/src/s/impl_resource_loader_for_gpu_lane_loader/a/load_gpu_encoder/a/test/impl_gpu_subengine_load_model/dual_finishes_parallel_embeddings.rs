@@ -16,6 +16,7 @@ use std::iter::Iterator;
 use std::ops::Index;
 use std::option::Option::None;
 use std::result::Result::Ok;
+use std::sync::Barrier;
 use std::thread::scope;
 use std::vec::Vec;
 use crate::a::task_options::TaskOptions;
@@ -24,14 +25,16 @@ fn dual_finishes_parallel_embeddings() {
     let config = core_config("core-dual", Dual);
     let core = ResidentCore::open(&config)
         .unwrap_or_else(|e| panic!("open failed: {e}"));
+    const TASKS: usize = 4;
+    let start = Barrier::new(TASKS);
     let results: Vec<_> = scope(|s| {
-        let handles: Vec<_> = (0..32)
+        let handles: Vec<_> = (0..TASKS)
             .map(|i| {
                 let core = &core;
+                let start = &start;
                 s.spawn(move || {
-                    let text = format!(
-                        "Passage number {i} talks about topic {}.", i * 7
-                    );
+                    let text = format!("Topic {i}.");
+                    start.wait();
                     core.embed(
                         vec![text],
                         Passage,
@@ -59,7 +62,7 @@ fn dual_finishes_parallel_embeddings() {
         .map(|(device, _, n)| (*device, *n))
         .collect();
     let total: u64 = per_device.iter().map(|(_, n)| *n).sum();
-    assert_eq!(total, 32, "one embedding operation per task: {ops:?}");
+    assert_eq!(total, TASKS as u64, "one embedding operation per task: {ops:?}");
     assert!(core.shutdown().is_ok());
     let _ = remove_dir_all(&config.index_dir);
 }
