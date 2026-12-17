@@ -1,5 +1,4 @@
 use crate::c::combination::Combination;
-use crate::a::cpu_score_kernel::CpuScoreKernel;
 use crate::b::cpu_scoring_measure::CpuScoringMeasure;
 use crate::c::deviation_outcome::DeviationOutcome;
 use crate::f::measure::Measure;
@@ -7,6 +6,7 @@ use crate::e::measure_error::MeasureError;
 use crate::a::time_probe::TimeProbe;
 use crate::b::validity::Validity;
 use crate::g::impl_measure_for_cpu_scoring_measure::a::cosine_wide::cosine_wide;
+use crate::b::score_cpu_row::score_cpu_row;
 use crate::c::deviation_outcome::DeviationOutcome::Incompatible;
 use crate::c::deviation_outcome::DeviationOutcome::Measured;
 use crate::a::time_probe::TimeProbe::Time;
@@ -15,14 +15,13 @@ use crate::a::validity_kind::ValidityKind::Valid;
 use std::cmp::PartialOrd;
 use std::convert::From;
 use std::hint::black_box;
-use std::iter::Iterator;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::time::Duration;
 use std::time::Instant;
-use crate::b::score_cpu_row::score_cpu_row;
+
 impl Measure for CpuScoringMeasure {
     fn deviation(&self, combo: &Combination) -> Result<DeviationOutcome, MeasureError> {
         let kernel = self.kernel(combo)?;
@@ -50,6 +49,7 @@ impl Measure for CpuScoringMeasure {
             },
         })
     }
+
     fn time_probe(&self, combo: &Combination) -> Result<TimeProbe, MeasureError> {
         let kernel = self.kernel(combo)?;
         let started = Instant::now();

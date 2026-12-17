@@ -20,6 +20,7 @@ use crate::g::task_spec::TaskSpec::Similarity;
 use std::clone::Clone;
 use std::default::Default;
 use std::option::Option::None;
+
 impl ResidentTask {
     pub(crate) fn spec(&self) -> TaskSpec {
         match self {

@@ -1,6 +1,7 @@
 pub(crate) mod abandoned;
 pub(crate) mod alloc_granule;
 pub(crate) mod arena_count;
+pub(crate) mod axis;
 pub(crate) mod abort_step;
 pub(crate) mod access_error;
 pub(crate) mod access_kind;
@@ -133,6 +134,7 @@ pub(crate) mod expand_error_processor;
 pub(crate) mod extensions;
 pub(crate) mod extent;
 pub(crate) mod failed;
+pub(crate) mod fixture_shapes;
 pub(crate) mod fnv_offset;
 pub(crate) mod fp32;
 pub(crate) mod failed_sink;
@@ -206,6 +208,7 @@ pub(crate) mod load_failure;
 pub(crate) mod load_policy;
 pub(crate) mod mask_value;
 pub(crate) mod max_class_tokens;
+pub(crate) mod max_deviation;
 pub(crate) mod max_deviation_cpu;
 pub(crate) mod max_reps;
 pub(crate) mod max_tokens_segment;
@@ -419,8 +422,6 @@ pub(crate) mod append_f16_row;
 pub(crate) mod batch_size_for;
 pub(crate) mod cut_fn;
 pub(crate) mod deadline;
-#[macro_use]
-pub(crate) mod device_common;
 pub(crate) mod dot_cpu;
 pub(crate) mod encode_chunk;
 pub(crate) mod f32_to_bf16_bits_float;
@@ -431,10 +432,9 @@ pub(crate) mod gpu_subengine_name;
 pub(crate) mod l2_normalize_rows;
 pub(crate) mod lock;
 pub(crate) mod logical_cores;
-#[cfg(not(target_os = "linux"))]
+#[cfg(not (target_os = "linux"))]
 pub(crate) mod lower_priority_background_pool;
 pub(crate) mod outside;
-pub(crate) mod task_options;
 pub(crate) mod padded_len;
 pub(crate) mod panic_payload_text;
 pub(crate) mod panic_reason;

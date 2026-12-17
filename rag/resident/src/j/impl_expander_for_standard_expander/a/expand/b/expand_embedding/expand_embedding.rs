@@ -11,6 +11,7 @@ use crate::a::normalization::Normalization;
 use crate::e::operation_config::OperationConfig;
 use crate::f::operation_params::OperationParams;
 use crate::h::planned_operation::PlannedOperation;
+use crate::a::precision::Precision;
 use crate::a::resource_kind::ResourceKind;
 use crate::e::resource_requirements::ResourceRequirements;
 use crate::j::impl_expander_for_standard_expander::a::expand::a::lookup_model::lookup_model;
@@ -20,6 +21,7 @@ use crate::a::embedding_mode::EmbeddingMode::Passage;
 use crate::a::embedding_mode::EmbeddingMode::Query;
 use crate::a::execution_environment::ExecutionEnvironment::Any;
 use crate::a::execution_environment::ExecutionEnvironment::CpuOnly;
+use crate::a::operation_kind::OperationKind::Embedding;
 use crate::a::operation_kind::OperationKind::IndexWrite;
 use crate::a::operation_kind::OperationKind::L2Normalization;
 use crate::a::operation_kind::OperationKind::Pooling as OperationKindPooling;
@@ -38,7 +40,7 @@ use std::option::Option;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::operation_kind::OperationKind::Embedding;
+
 pub(crate) fn expand_embedding(
     task: &EmbeddingTask,
     target_index: Option<&IndexId>,

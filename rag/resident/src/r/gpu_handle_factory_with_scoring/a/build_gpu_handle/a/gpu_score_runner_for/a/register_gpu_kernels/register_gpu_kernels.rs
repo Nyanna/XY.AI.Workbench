@@ -1,9 +1,9 @@
 use crate::a::arch_level::ArchLevel;
-use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_score_runner_for::a::register_gpu_kernels::a::dense_dot_body::DENSE_DOT_BODY;
+use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_score_runner_for::a::register_gpu_kernels::b::dense_dot_body::DENSE_DOT_BODY;
 use crate::a::d_type_d::DTypeD;
 use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_score_runner_for::a::register_gpu_kernels::a::entry_dense_dot::ENTRY_DENSE_DOT;
 use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_score_runner_for::a::register_gpu_kernels::a::entry_fused_maxsim::ENTRY_FUSED_MAXSIM;
-use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_score_runner_for::a::register_gpu_kernels::a::fused_maxsim_body::FUSED_MAXSIM_BODY;
+use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_score_runner_for::a::register_gpu_kernels::b::fused_maxsim_body::FUSED_MAXSIM_BODY;
 use crate::b::gpu_dtypes::GPU_DTYPES;
 use crate::a::kernel_dense_dot::KERNEL_DENSE_DOT;
 use crate::a::kernel_fused_maxsim::KERNEL_FUSED_MAXSIM;

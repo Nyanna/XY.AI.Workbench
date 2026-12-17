@@ -3,6 +3,7 @@ use crate::d::scope::Scope;
 use crate::a::scoring::Scoring;
 use crate::e::similarity_params::SimilarityParams;
 use crate::o::similarity_step_with::b::run_similarity::run_similarity::tests::params_similarity::paramsSimilarity;
+
 #[test]
 fn defaults() {
     let p = paramsSimilarity();

@@ -241,4 +241,5 @@ pub(crate) mod preflight;
 pub(crate) mod query_count;
 pub(crate) mod read_pairs;
 pub(crate) mod resident_descriptor;
+pub(crate) mod supports_gpu_encoder;
 pub(crate) mod wrap_region;

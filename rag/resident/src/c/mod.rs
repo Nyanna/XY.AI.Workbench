@@ -156,6 +156,7 @@ pub(crate) mod impl_default_for_hooks;
 pub(crate) mod impl_default_for_host_root_slot;
 pub(crate) mod impl_default_for_monotonic_clock;
 pub(crate) mod impl_default_for_stamp_counter;
+pub(crate) mod impl_default_for_task_options;
 pub(crate) mod impl_descriptor_to_fixed_layout;
 pub(crate) mod impl_deserialize_for_raw_header;
 pub(crate) mod impl_device_state_copy_in;

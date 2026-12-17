@@ -17,13 +17,15 @@ use crate::a::resident_error::ResidentError;
 use crate::a::shared_bytes::SharedBytes;
 use crate::a::stamp::Stamp;
 use crate::a::tokenizer_file_name::TOKENIZER_FILE_NAME;
+use crate::b::task_options::TaskOptions;
 use crate::s::impl_resident_open::impl_resident_open::tests::temp_ingest::TempIngest;
 use crate::i::write_plan_registry::WritePlanRegistry;
-use crate::r::impl_resident_index_tree::c::impl_ingest_batches_push::a::entry_id_for::entry_id_for;
+use crate::r::impl_resident_index_tree::b::impl_resident_index_tree_with_progress::c::impl_ingest_batches_push::a::entry_id_for::entry_id_for;
 use crate::e::resident_descriptor::resident_descriptor;
 use std::borrow::ToOwned;
 use std::clone::Clone;
 use std::cmp::PartialEq;
+use std::default::Default;
 use std::fs::create_dir_all;
 use std::fs::metadata;
 use std::fs::write;
@@ -33,7 +35,7 @@ use std::mem::drop;
 use std::option::Option::Some;
 use std::time::UNIX_EPOCH;
 use tokenizers::Tokenizer;
-use crate::a::task_options::TaskOptions;
+
 #[test]
 fn ingests_tree_with_exact_meta_and_replaces_the_same_ids() {
     let tmp = TempIngest::new();

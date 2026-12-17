@@ -3,6 +3,7 @@ use crate::a::index_id::IndexId;
 use crate::g::index_store::IndexStore;
 use crate::b::index_write_request::IndexWriteRequest;
 use crate::a::model_id::ModelId;
+use crate::a::precision::Precision;
 use crate::p::resident_core::resident_core::ResidentCore;
 use crate::a::resident_error::ResidentError;
 use crate::c::task_result::TaskResult;
@@ -13,7 +14,7 @@ use std::option::Option;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
-use crate::a::precision::Precision;
+
 impl ResidentCore {
     pub(crate) fn embed(
         &self,

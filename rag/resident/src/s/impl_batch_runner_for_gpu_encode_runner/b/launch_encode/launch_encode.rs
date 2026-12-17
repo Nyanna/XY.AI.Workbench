@@ -1,17 +1,18 @@
 use crate::a::batch::Batch;
+use crate::a::calibration_status::CalibrationStatus;
 use crate::g::chain_input::ChainInput;
 use crate::a::d_type_d::DTypeD;
+use crate::a::device_class::DeviceClass;
 use crate::c::encoder::Encoder;
+use crate::h::encoder_profiles::EncoderProfiles;
 use crate::l::engine_step::EngineStep;
 use crate::b::exec_batch::ExecBatch;
 use crate::q::gpu_encode_runner::GpuEncodeRunner;
-use crate::f::gpu_error::GpuError;
 use crate::p::gpu_subengine::GpuSubengine;
 use crate::h::gpu_workspace::GpuWorkspace;
 use crate::e::lane::Lane;
 use crate::d::lease_resource::LeaseResource;
 use crate::a::lib_tensor::LibTensor;
-use crate::d::load_ticket::LoadTicket;
 use crate::d::loaded_encoder::LoadedEncoder;
 use crate::a::model_id::ModelId;
 use crate::h::op_meta::OpMeta;
@@ -19,37 +20,36 @@ use crate::e::operation_config::OperationConfig;
 use crate::g::operation_node::OperationNode;
 use crate::e::pending_encode::PendingEncode;
 use crate::h::planned_operation::PlannedOperation;
-use crate::b::pool_norm::PoolNorm;
-use crate::a::projection::Projection;
+use crate::a::precision::Precision;
 use crate::b::region_handle::RegionHandle;
 use crate::m::resident_step::ResidentStep;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::a::row_span::RowSpan;
 use crate::c::staged_outputs::StagedOutputs;
+use crate::n::step_closer::StepCloser;
 use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::a::task_id::TaskId;
-use crate::a::transformer_error::TransformerError;
 use crate::b::transformer_model::TransformerModel;
+use crate::s::impl_batch_runner_for_gpu_encode_runner::a::gpu_encode_group::gpu_encode_group::gpu_encode_group;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::b::launch_encode::a::gpu_encoder_for::gpu_encoder_for;
+use crate::s::impl_batch_runner_for_gpu_encode_runner::a::gpu_encoder_lease::gpu_encoder_lease;
 use crate::b::lib_tensor_device_addr::lib_tensor_device_addr;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::b::launch_encode::a::order_after_candle::order_after_candle;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::b::launch_encode::a::ordered_rows::ordered_rows;
-use crate::s::impl_batch_runner_for_gpu_encode_runner::b::launch_encode::a::pool_on_device::pool_on_device;
-use crate::e::init_request::InitRequest::Backoff;
-use crate::e::init_request::InitRequest::Loading;
-use crate::e::init_request::InitRequest::Ready;
-use crate::e::init_request::InitRequest::Started;
-use crate::e::init_request::InitRequest::Unavailable;
+use crate::a::d_type_d::DTypeD::F32;
 use candle_core::Device::Cuda;
 use cudarc::driver::result::memcpy_dtod_async;
+use log::debug;
 use std::clone::Clone;
+use std::cmp::PartialEq;
+use std::convert::Into;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
-use std::mem::drop;
 use std::mem::size_of;
 use std::ops::Fn;
+use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
@@ -60,12 +60,7 @@ use std::string::String;
 use std::string::ToString;
 use std::time::Instant;
 use std::vec::Vec;
-use crate::a::d_type_d::DTypeD::F32;
-use crate::s::impl_batch_runner_for_gpu_encode_runner::b::launch_encode::a::gpu_encoder_work::{
-    gpu_encode_group, gpu_encoder_lease,
-};
-use crate::s::impl_batch_runner_for_gpu_encode_runner::b::launch_encode::a::encoder_sub_batch::encoder_sub_batch;
-use log::debug;
+
 /// Dispatches already-claimed rows to the selected encoders without changing their task spans.
 pub(crate) fn launch_encode(
     runner: &GpuEncodeRunner,
@@ -202,6 +197,7 @@ pub(crate) fn launch_encode(
         staged,
     })
 }
+
 /// Enqueues the copy of `rows` rows of the contiguous F32 `[n, dim]` tensor, starting at row
 /// `first`, to the device address `dst` on the tensor's stream.
 pub(crate) fn copy_rows_to_device(
@@ -229,6 +225,28 @@ pub(crate) fn copy_rows_to_device(
     unsafe { memcpy_dtod_async(dst, src, rows * width, stream.cu_stream()) }
         .map_err(|e| e.to_string())
 }
+
+pub(crate) fn encoder_sub_batch(batch: &Batch, assignments: &[DTypeD], compute: DTypeD) -> Batch {
+    let mut group = Batch {
+        seq_len: batch.seq_len,
+        rows: 0,
+        input_ids: Vec::new(),
+        attention_mask: Vec::new(),
+        positions: Vec::new(),
+    };
+    for (row, &position) in batch.positions.iter().enumerate() {
+        if assignments[position as usize] == compute {
+            let start = row * group.seq_len;
+            let end = start + group.seq_len;
+            group.input_ids.extend_from_slice(&batch.input_ids[start..end]);
+            group.attention_mask.extend_from_slice(&batch.attention_mask[start..end]);
+            group.positions.push(position);
+            group.rows += 1;
+        }
+    }
+    group
+}
+
 /// Enqueues, after the pooling of `groups`, the copy of the rows of every task that keeps its
 /// output on the device into a workspace region of its own. Without a workspace every task
 /// materializes.

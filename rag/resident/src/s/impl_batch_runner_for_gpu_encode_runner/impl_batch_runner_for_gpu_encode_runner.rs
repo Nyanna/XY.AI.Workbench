@@ -1,22 +1,26 @@
+use crate::a::batch::Batch;
 use crate::f::batch_runner::BatchRunner;
 use crate::g::chain_input::ChainInput;
+use crate::a::d_type_d::DTypeD;
 use crate::a::device_class::DeviceClass;
 use crate::c::encoder::Encoder;
+use crate::h::encoder_profiles::EncoderProfiles;
 use crate::l::engine_step::EngineStep;
 use crate::b::event_error::EventError;
 use crate::b::exec_batch::ExecBatch;
 use crate::q::gpu_encode_runner::GpuEncodeRunner;
+use crate::p::gpu_subengine::GpuSubengine;
 use crate::h::gpu_workspace::GpuWorkspace;
 use crate::e::lane::Lane;
 use crate::a::launch::Launch;
 use crate::d::lease_resource::LeaseResource;
 use crate::a::lib_tensor::LibTensor;
 use crate::d::loaded_encoder::LoadedEncoder;
+use crate::a::model_id::ModelId;
 use crate::h::op_meta::OpMeta;
 use crate::g::operation_node::OperationNode;
 use crate::e::pending_encode::PendingEncode;
 use crate::h::planned_operation::PlannedOperation;
-use crate::b::pool_norm::PoolNorm;
 use crate::d::ram_data::RamData;
 use crate::b::region_handle::RegionHandle;
 use crate::m::resident_step::ResidentStep;
@@ -28,9 +32,12 @@ use crate::n::step_closer::StepCloser;
 use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
 use crate::a::task_id::TaskId;
+use crate::b::transformer_model::TransformerModel;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::device_embedding_outcome::device_embedding_outcome::device_embedding_outcome;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::b::device_rows_step::device_rows_step::device_rows_step;
 use crate::o::embedding_outcome::embedding_outcome;
+use crate::s::impl_batch_runner_for_gpu_encode_runner::a::gpu_encode_group::gpu_encode_group::gpu_encode_group;
+use crate::s::impl_batch_runner_for_gpu_encode_runner::a::gpu_encoder_lease::gpu_encoder_lease;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::b::launch_encode::launch_encode::launch_encode;
 use crate::a::lock::lock;
 use crate::c::op_error::op_error;
@@ -39,6 +46,7 @@ use crate::a::launch::Launch::Finished;
 use crate::a::launch::Launch::Pending;
 use crate::a::operation_kind::OperationKind::Embedding;
 use crate::f::step_output::StepOutput::Ram;
+use log::warn;
 use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::convert::AsRef;
@@ -57,13 +65,10 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::string::ToString;
+use std::sync::Arc;
 use std::time::Instant;
 use std::vec::Vec;
-use crate::s::impl_batch_runner_for_gpu_encode_runner::b::launch_encode::a::gpu_encoder_work::{
-    gpu_encode_group, gpu_encoder_lease,
-};
-use log::warn;
-use std::sync::Arc;
+
 impl BatchRunner<ResidentStep> for GpuEncodeRunner {
     fn activate(&self) -> Result<(), String> {
         if let Some(profiles) = &self.profiles {
@@ -98,6 +103,7 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
         }
         Ok(())
     }
+
     fn collect(
         &self,
         _lane: &mut Lane,
@@ -185,6 +191,7 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
             self.closer.close_output(&mut step, outcome);
         }
     }
+
     fn discard(&self, batch: &ExecBatch<ResidentStep>) {
         let Some(key) = batch.tasks.first().map(|step| step.step.node.task_id) else {
             return
@@ -200,6 +207,7 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
             }
         }
     }
+
     fn run(&self, lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
         let Some(seed) = batch.tasks.first() else {
             return Finished;
@@ -233,6 +241,7 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
         }
     }
 }
+
 /// Host copy of the pooled rows of a completed batch; `result[p]` is concatenated row `p`.
 fn pooled_rows(
     pending: &PendingEncode,

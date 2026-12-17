@@ -10,6 +10,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+
 impl ResidentCore {
     pub(crate) fn search_vector(
         &self,

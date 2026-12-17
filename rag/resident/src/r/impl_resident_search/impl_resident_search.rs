@@ -1,15 +1,17 @@
 use crate::b::hit_result::HitResult;
 use crate::g::index_store::IndexStore;
+use crate::a::precision::Precision;
 use crate::q::resident::Resident;
 use crate::p::resident_core::resident_core::ResidentCore;
 use crate::a::resident_error::ResidentError;
 use crate::r::impl_resident_search::a::search_hit::SearchHit;
+use crate::b::task_options::TaskOptions;
 use crate::r::impl_resident_search::b::resolve_search_hits::resolve_search_hits::resolve_search_hits;
 use std::convert::AsRef;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::task_options::TaskOptions;
+
 impl Resident {
     /// Searches an open index and returns up to `top_k` hits, highest score first.
     /// The task-wide `precision` wish applies to query encoding and similarity scoring.

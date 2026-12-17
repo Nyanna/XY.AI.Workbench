@@ -1,4 +1,5 @@
 pub(crate) mod cpu_handle_factory;
+#[macro_use]
 pub(crate) mod gpu_handle_factory_with_scoring;
 pub(crate) mod impl_backend_factory_for_gpu_subengine;
 pub(crate) mod impl_batch_runner_for_encode_runner;

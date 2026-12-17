@@ -294,5 +294,6 @@ pub(crate) mod schema_of;
 pub(crate) mod slot_size;
 pub(crate) mod stop_and_join;
 pub(crate) mod supports_dense_profile;
+pub(crate) mod supports_fp32_encoder;
 pub(crate) mod unsupported;
 pub(crate) mod verdict_fn;

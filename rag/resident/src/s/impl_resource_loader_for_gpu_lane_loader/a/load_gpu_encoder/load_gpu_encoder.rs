@@ -47,3 +47,7 @@ pub(crate) fn load_gpu_encoder(sub: &GpuSubengine, model: &ModelId) -> Result<u3
     u32::try_from(pad)
         .map_err(|_| format!("encoder {model}: pad token {pad} is out of range"))
 }
+
+#[cfg(test)]
+#[path = "test/load_gpu_encoder.rs"]
+mod tests;

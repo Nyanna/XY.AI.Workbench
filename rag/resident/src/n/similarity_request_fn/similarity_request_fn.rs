@@ -28,6 +28,7 @@ use crate::d::scope::Scope::All;
 use crate::f::step_output::StepOutput::Ram;
 use std::clone::Clone;
 use std::cmp::PartialEq;
+use std::convert::Into;
 use std::default::Default;
 use std::option::Option::None;
 use std::option::Option::Some;
@@ -35,6 +36,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
+
 /// Reads and checks the Similarity step of a scorer resource on `device`. `default_index` is the
 /// index the step scores when its requirements name none.
 pub(crate) fn similarity_request<'a>(

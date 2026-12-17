@@ -14,6 +14,7 @@ use crate::a::meta_error::MetaError;
 use crate::c::model_descriptor::ModelDescriptor;
 use crate::r::impl_resident_stats::a::op_class::OpClass;
 use crate::b::payload_index::PayloadIndex;
+use crate::a::precision::Precision;
 use crate::q::resident::Resident;
 use crate::b::resident_config::ResidentConfig;
 use crate::p::resident_core::resident_core::ResidentCore;
@@ -21,15 +22,17 @@ use crate::a::resident_error::ResidentError;
 use crate::a::shared_bytes::SharedBytes;
 use crate::a::stamp::Stamp;
 use crate::a::tokenizer_file_name::TOKENIZER_FILE_NAME;
+use crate::b::task_options::TaskOptions;
 use crate::s::impl_resident_open::impl_resident_open::tests::temp_ingest::TempIngest;
 use crate::b::decode_vector::decode_vector;
-use crate::r::impl_resident_index_tree::c::impl_ingest_batches_push::a::entry_id_for::entry_id_for;
+use crate::r::impl_resident_index_tree::b::impl_resident_index_tree_with_progress::c::impl_ingest_batches_push::a::entry_id_for::entry_id_for;
 use crate::e::resident_descriptor::resident_descriptor;
 use crate::a::embedding_mode::EmbeddingMode::Passage;
 use crate::c::task_result::TaskResult::Embeddings;
 use std::borrow::ToOwned;
 use std::clone::Clone;
 use std::cmp::PartialEq;
+use std::default::Default;
 use std::fs::create_dir;
 use std::fs::write;
 use std::iter::Iterator;
@@ -38,7 +41,7 @@ use std::ops::Sub;
 use std::option::Option::None;
 use std::vec::Vec;
 use tokenizers::Tokenizer;
-use crate::a::task_options::TaskOptions;
+
 #[test]
 fn distinct_chunks_from_one_file_keep_their_vector_and_metadata() {
     let tmp = TempIngest::new();

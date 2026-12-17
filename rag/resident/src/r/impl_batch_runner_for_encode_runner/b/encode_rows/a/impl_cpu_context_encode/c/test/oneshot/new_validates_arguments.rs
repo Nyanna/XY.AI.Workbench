@@ -1,0 +1,69 @@
+use crate::a::d_type_d::DTypeD;
+use crate::c::encoder::Encoder;
+use crate::a::encoder_error::EncoderError;
+use crate::r::impl_batch_runner_for_encode_runner::b::encode_rows::a::impl_cpu_context_encode::c::oneshot::tests::hidden_encoder::HIDDENEncoder;
+use crate::a::normalization::Normalization;
+use crate::r::impl_batch_runner_for_encode_runner::b::encode_rows::a::impl_cpu_context_encode::c::oneshot::tests::out::OUT;
+use crate::a::projection::Projection;
+use crate::a::projection_error::ProjectionError;
+use crate::a::projection_layer::ProjectionLayer;
+use crate::r::impl_batch_runner_for_encode_runner::b::encode_rows::a::impl_cpu_context_encode::c::oneshot::tests::test_dir_encoder::TestDirEncoder;
+use crate::b::transformer_model::TransformerModel;
+use crate::r::impl_batch_runner_for_encode_runner::b::encode_rows::a::impl_cpu_context_encode::c::oneshot::tests::load_model::load_model;
+use crate::r::impl_batch_runner_for_encode_runner::b::encode_rows::a::impl_cpu_context_encode::c::oneshot::tests::projection_fn::projection;
+use crate::r::impl_batch_runner_for_encode_runner::b::encode_rows::a::impl_cpu_context_encode::c::oneshot::tests::safetensors_bytes::safetensors_bytes;
+use crate::a::pooling::Pooling::Mean;
+use crate::a::pooling::Pooling::PerToken;
+use std::clone::Clone;
+use std::option::Option::None;
+use std::option::Option::Some;
+use std::result::Result::Err;
+use std::string::ToString;
+use std::sync::Arc;
+
+#[test]
+fn new_validates_arguments() {
+    let (_d, model) = load_model();
+    for dt in [DTypeD::U8, DTypeD::U32, DTypeD::I64] {
+        let r = Encoder::new(model.clone(), None, Mean, Normalization::L2, dt);
+        assert!(matches!(r, Err(EncoderError::Incompatible { .. })));
+    }
+    let bad = Arc::new(
+        Projection::from_bytes(
+                &safetensors_bytes(&[("p".to_string(), vec![2, 3], vec![0.0; 6])]),
+                &ProjectionLayer {
+                    tensor_name: "p".to_string(),
+                },
+                3,
+                2,
+            )
+            .unwrap(),
+    );
+    let r = Encoder::new(
+        model.clone(),
+        Some(bad),
+        Mean,
+        Normalization::L2,
+        DTypeD::F32,
+    );
+    assert!(matches!(r, Err(EncoderError::Incompatible { .. })));
+    let e = Encoder::new(
+        model.clone(),
+        None,
+        Mean,
+        Normalization::L2,
+        DTypeD::F16,
+        )
+        .unwrap();
+    assert_eq!(e.output_dim(), HIDDENEncoder);
+    assert_eq!(e.storage_dtype(), DTypeD::F16);
+    let p = Encoder::new(
+        model,
+        Some(projection()),
+        PerToken,
+        Normalization::None,
+        DTypeD::BF16,
+        )
+        .unwrap();
+    assert_eq!(p.output_dim(), OUT);
+}

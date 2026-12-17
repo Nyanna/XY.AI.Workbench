@@ -43,6 +43,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
+
 pub(crate) fn expand_similarity(
     spec: &SimilaritySpec,
     models: &ModelDescriptors,

@@ -1,4 +1,5 @@
 use crate::a::d_type_d::DTypeD;
+use crate::h::encoder_profiles::EncoderProfiles;
 use crate::p::gpu_subengine::GpuSubengine;
 use crate::h::gpu_workspace::GpuWorkspace;
 use crate::a::model_id::ModelId;
@@ -10,7 +11,7 @@ use std::option::Option;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-use crate::h::encoder_profiles::EncoderProfiles;
+
 /// Runner of the GPU encoder resource: Embedding batches are encoded, pooled and normalized on
 /// the device; Pooling and L2Normalization act on the already pooled rows. Outputs of steps with
 /// `materialize == false` stay in the workspace.

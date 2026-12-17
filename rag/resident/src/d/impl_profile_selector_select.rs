@@ -43,3 +43,7 @@ impl ProfileSelector {
         Ok(best)
     }
 }
+
+#[cfg(test)]
+#[path = "test/impl_profile_selector_select.rs"]
+mod tests;

@@ -11,6 +11,7 @@ use crate::g::task_spec::TaskSpec;
 use crate::j::impl_expander_for_standard_expander::a::expand::b::expand_embedding::expand_embedding::expand_embedding;
 use crate::j::impl_expander_for_standard_expander::a::expand::b::expand_similarity::expand_similarity::expand_similarity;
 use crate::b::expand_error_expander::ExpandErrorExpander::ForeignTaskKind;
+use crate::g::task_spec::TaskSpec::Embedding;
 use crate::g::task_spec::TaskSpec::Other;
 use crate::g::task_spec::TaskSpec::Similarity;
 use log::debug;
@@ -21,7 +22,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::vec::Vec;
-use crate::g::task_spec::TaskSpec::Embedding;
+
 pub(crate) fn expand(
     task: &TaskSpec,
     models: &ModelDescriptors,
@@ -43,4 +44,5 @@ pub(crate) fn expand(
     debug!("expand: task kind {label}, {} operations", chain.len());
     Ok(chain)
 }
+
 pub(crate) const EXPECTED_TASK_KINDSExpander: &str = "Embedding/Similarity";

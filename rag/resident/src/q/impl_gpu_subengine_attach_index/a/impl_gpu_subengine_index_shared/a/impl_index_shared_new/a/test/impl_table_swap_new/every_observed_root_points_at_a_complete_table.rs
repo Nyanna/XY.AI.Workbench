@@ -22,6 +22,7 @@ use std::sync::atomic::Ordering::Relaxed;
 use std::sync::atomic::Ordering::Release;
 use std::thread::spawn;
 use std::vec::Vec;
+
 #[test]
 fn every_observed_root_points_at_a_complete_table() {
     const ARENA_BYTES: u64 = 8 << 20;

@@ -1,0 +1,22 @@
+use crate::i::cpu_deps::CpuDeps;
+use crate::c::cpu_error::CpuError;
+use crate::j::cpu_subengine::CpuSubengine;
+use crate::q::cpu_handle_factory_with_scoring::a::build_cpu_handle::a::cpu_subengine_config::CpuSubengineConfig;
+use crate::a::model_id::ModelId;
+use crate::e::model_registry::ModelRegistry;
+use crate::d::model_setup::ModelSetup;
+use crate::h::queue_registrations::QueueRegistrations;
+use crate::s::impl_resource_loader_for_gpu_lane_loader::a::load_gpu_encoder::load_gpu_encoder::tests::e5_model::e5_model;
+use crate::s::impl_resource_loader_for_gpu_lane_loader::a::load_gpu_encoder::load_gpu_encoder::tests::e5_setup::e5_setup;
+use std::sync::Arc;
+
+/// CPU sub-engine with the e5 model registered; nothing is loaded yet.
+pub(crate) fn e5_subengine() -> Arc<CpuSubengine> {
+    let deps = CpuDeps {
+        models: Arc::new(ModelRegistry::with_builtin()),
+        registrations: Arc::new(QueueRegistrations::new()),
+    };
+    let sub = CpuSubengine::new(CpuSubengineConfig::new("cpu"), deps).unwrap();
+    sub.register_model(e5_model(), e5_setup()).unwrap();
+    sub
+}

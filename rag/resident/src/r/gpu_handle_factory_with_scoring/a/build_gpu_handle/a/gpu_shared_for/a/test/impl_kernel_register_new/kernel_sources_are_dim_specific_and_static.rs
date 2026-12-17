@@ -1,9 +1,9 @@
 use crate::j::impl_gpu_kernels_run::a::block_threads::BLOCK_THREADS;
 use crate::b::compile_request::CompileRequest;
-use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_score_runner_for::a::register_gpu_kernels::a::dense_dot_body::DENSE_DOT_BODY;
+use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_score_runner_for::a::register_gpu_kernels::b::dense_dot_body::DENSE_DOT_BODY;
 use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_score_runner_for::a::register_gpu_kernels::a::entry_dense_dot::ENTRY_DENSE_DOT;
 use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_score_runner_for::a::register_gpu_kernels::a::entry_fused_maxsim::ENTRY_FUSED_MAXSIM;
-use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_score_runner_for::a::register_gpu_kernels::a::fused_maxsim_body::FUSED_MAXSIM_BODY;
+use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_score_runner_for::a::register_gpu_kernels::b::fused_maxsim_body::FUSED_MAXSIM_BODY;
 use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_shared_for::a::impl_kernel_register_new::tests::requested_sources::requested_sources;
 
 #[test]

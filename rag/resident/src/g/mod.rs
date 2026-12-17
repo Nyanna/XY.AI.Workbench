@@ -116,6 +116,7 @@ pub(crate) mod impl_materialized_is_device;
 pub(crate) mod impl_materialized_is_host;
 pub(crate) mod impl_materialized_tensor;
 pub(crate) mod impl_measure_for_cpu_scoring_measure;
+pub(crate) mod impl_measure_for_encoder_measure;
 pub(crate) mod impl_measure_config_deviation_config;
 pub(crate) mod impl_model_registry_encoder_resource;
 pub(crate) mod impl_model_registry_with_builtin;

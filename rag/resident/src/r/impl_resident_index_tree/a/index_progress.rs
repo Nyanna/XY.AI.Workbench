@@ -1,3 +1,8 @@
+use std::clone::Clone;
+use std::default::Default;
+use std::marker::Copy;
+use std::option::Option;
+
 #[derive(Clone, Copy, Debug, Default)]
 pub struct IndexProgress {
     /// Number of candidate paths once discovery is complete.

@@ -1,4 +1,5 @@
 use crate::b::index_write_request::IndexWriteRequest;
+use crate::a::precision::Precision;
 use crate::p::resident_core::resident_core::ResidentCore;
 use crate::a::resident_error::ResidentError;
 use crate::a::embedding_mode::EmbeddingMode::Query;
@@ -11,7 +12,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-use crate::a::precision::Precision;
+
 impl ResidentCore {
     pub(crate) fn embed_query(
         &self,

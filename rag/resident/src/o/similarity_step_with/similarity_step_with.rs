@@ -1,6 +1,5 @@
 use crate::a::calibration_status::CalibrationStatus;
 use crate::g::chain_input::ChainInput;
-use crate::a::cpu_score_kernel::CpuScoreKernel;
 use crate::h::cpu_scoring_calibration::CpuScoringCalibration;
 use crate::o::similarity_step_with::a::cpu_scoring_dispatch::CpuScoringDispatch;
 use crate::a::d_type_d::DTypeD;
@@ -28,12 +27,14 @@ use crate::i::step_payload::StepPayload;
 use crate::c::cpu_op_error::cpu_op_error;
 use crate::o::similarity_step_with::b::run_similarity::run_similarity::run_similarity;
 use crate::o::similarity_step_with::a::run_similarity_with::run_similarity_with;
+use crate::b::score_cpu_row::score_cpu_row;
 use crate::n::similarity_request_fn::similarity_request_fn::similarity_request;
 use crate::a::device_class::DeviceClass::Cpu;
 use crate::d::ram_data::RamData::HitList;
 use crate::a::scoring::Scoring::Cosine;
 use log::debug;
 use std::cmp::PartialEq;
+use std::convert::AsRef;
 use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::option::Option::Some;
@@ -42,7 +43,7 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-use crate::b::score_cpu_row::score_cpu_row;
+
 pub(crate) fn similarity_step_with(
     store: &IndexStore,
     step: &ResidentStep,

@@ -14,12 +14,14 @@ use crate::b::resident_task_error::ResidentTaskError;
 use crate::a::shutdown_report::ShutdownReport;
 use crate::a::stamp::Stamp;
 use crate::f::step_output::StepOutput;
+use crate::b::task_options::TaskOptions;
 use crate::s::impl_resident_open::impl_resident_open::tests::temp_ingest::TempIngest;
 use std::clone::Clone;
+use std::default::Default;
 use std::fs::create_dir;
 use std::fs::write;
 use std::result::Result::Err;
-use crate::a::task_options::TaskOptions;
+
 #[test]
 fn a_failed_batch_does_not_persist_the_overlay() {
     let tmp = TempIngest::new();
