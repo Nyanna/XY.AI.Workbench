@@ -30,7 +30,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::sync::Arc;
-
 impl IndexStore {
     /// Opens `<dir>/<name>.parquet`, or starts an empty index that is written there on save.
     /// An existing file is verified and must carry the header of `descriptor`.
@@ -54,8 +53,7 @@ impl IndexStore {
         let checksums = Arc::new(PayloadChecksums::new(Arc::clone(&decoder)));
         let file = if path.exists() {
             let file = LazyIndexFile::new(&path, decoder, OpenOptionsOpen::default());
-            file.ensure_open()
-                .map_err(|e| Index(format!("index {name}: {e}")))?;
+            file.ensure_open().map_err(|e| Index(format!("index {name}: {e}")))?;
             Some(Arc::new(file))
         } else {
             None
@@ -77,5 +75,4 @@ impl IndexStore {
         })
     }
 }
-
 pub(crate) const INDEX_ROW_GROUP_ROWS: usize = 4096;

@@ -16,7 +16,9 @@ use xy_ai_rag::{
     DeviceStats, IndexReport, Precision, Resident, ResidentConfig, ResidentError,
     TaskOptions,
 };
-const USAGE: &str = "Usage:\n  resident index <index_dir> <name> <root> [--devices cpu|gpu|dual] [--sample-seconds N] [--precision <0..255>]\n  resident search <index_dir> <name> <query> [--top-k N] [--devices cpu|gpu|dual] [--repeat N] [--precision <0..255>]\n\n--repeat runs the same query on one open Resident (default: 1).";
+use std::ffi::OsStr;
+use std::path::{absolute, PathBuf};
+const USAGE: &str = "Usage:\n  resident index <index_path> <root> [--devices cpu|gpu|dual] [--sample-seconds N] [--precision <0..255>]\n  resident search <index_path> <query> [--top-k N] [--devices cpu|gpu|dual] [--repeat N] [--precision <0..255>]\n\n<index_path> can be relative or absolute; .parquet is optional.\n--repeat runs the same query on one open Resident (default: 1).";
 fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
@@ -38,8 +40,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         "search" => false,
         _ => return Err(invalid(format!("unknown command: {command}")).into()),
     };
-    let index_dir = required(&mut args, "index_dir")?;
-    let name = required(&mut args, "name")?;
+    let (index_dir, name) = index_location(&required(&mut args, "index_path")?)?;
     let input = required(&mut args, if indexing { "root" } else { "query" })?;
     let executable = current_exe()?;
     let profile_dir = executable
@@ -127,6 +128,18 @@ fn run() -> Result<(), Box<dyn Error>> {
     print_stats(resident.stats());
     resident.shutdown()?;
     Ok(())
+}
+fn index_location(input: &str) -> IoResult<(PathBuf, String)> {
+    let invalid_path = || invalid(format!("invalid index path: {input:?}"));
+    let path = Path::new(input);
+    let name = path.file_name().and_then(OsStr::to_str).ok_or_else(&invalid_path)?;
+    let name = name.strip_suffix(".parquet").unwrap_or(name);
+    if matches!(name, "" | "." | "..") || name.contains('\\') {
+        return Err(invalid_path());
+    }
+    let absolute_path = absolute(path)?;
+    let dir = absolute_path.parent().ok_or_else(invalid_path)?;
+    Ok((dir.to_path_buf(), name.to_owned()))
 }
 fn index_tree(
     resident: &Resident,

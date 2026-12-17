@@ -15,11 +15,13 @@ export CUDA_HOME=/usr/local/cuda-13.3
 export PATH="$CUDA_HOME/bin:$PATH"
 cargo build --release --bin resident
 
-.bin/release/resident index .bin/index my-project /path/to/project --sample-seconds 3
-.bin/release/resident search .bin/index my-project 'Where is the database connection opened?' --top-k 5
+.bin/release/resident index .bin/index/my-project /path/to/project --sample-seconds 3
+.bin/release/resident search .bin/index/my-project 'Where is the database connection opened?' --top-k 5
 ```
 
 The binary loads `../../model/multilingual-e5-small` relative to its executable directory, so `.bin/release/resident` uses the repository's `model/multilingual-e5-small` regardless of the working directory. Keep the binary in the build output directory. Relative CLI arguments still resolve from the working directory.
+
+Both commands take a single index path. `.bin/index/my-project` and `.bin/index/my-project.parquet` identify the same index file. `resident index` creates missing parent directories and saves the file, including for an empty source tree. `resident search` requires a saved index.
 
 Indexing uses the built-in tree filter, not `.gitignore`. The filter skips `.git`, `target`, `.bin`, and `node_modules`, does not follow symlinks, and limits files to 1 MiB and supported text extensions. Keep the source files at their indexed paths for search snippets.
 

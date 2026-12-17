@@ -12,6 +12,8 @@ use search_fixture::{fixture, index_and_reopen};
 use test_tree::{config, watchdog, write};
 use xy_ai_rag::TaskOptions;
 use std::process::Command;
+use std::fs::create_dir;
+use std::path::Path;
 #[test]
 fn cpu_indexes_searches_and_reopens() {
     watchdog(|scratch| {
@@ -92,6 +94,30 @@ fn changed_source_has_no_snippet_after_reopen() {
     });
 }
 #[test]
+fn cli_creates_a_searchable_index_for_an_empty_tree() {
+    watchdog(|scratch| {
+        create_dir(scratch.join("empty")).unwrap();
+        run_cli(scratch, &["index", "output/empty.parquet", "empty"]);
+        assert!(scratch.join("output/empty.parquet").is_file());
+        let results = run_cli(scratch, &["search", "output/empty", "anything"]);
+        assert!(! results.lines().any(| line | line.starts_with("1\t")), "{results}");
+    });
+}
+fn run_cli(cwd: &Path, args: &[&str]) -> String {
+    let output = Command::new(env!("CARGO_BIN_EXE_resident"))
+        .current_dir(cwd)
+        .args(args)
+        .args(["--devices", "cpu"])
+        .output()
+        .expect("run resident CLI");
+    assert!(
+        output.status.success(), "resident {args:?} failed: {}\n{}\n{}", output.status,
+        String::from_utf8_lossy(& output.stdout), String::from_utf8_lossy(& output
+        .stderr),
+    );
+    String::from_utf8(output.stdout).expect("UTF-8 CLI output")
+}
+#[test]
 fn cli_indexes_and_searches_from_another_working_directory() {
     watchdog(|scratch| {
         let root = scratch.join("sources");
@@ -99,23 +125,13 @@ fn cli_indexes_and_searches_from_another_working_directory() {
         write(&root, "rust.md", format!("{text}\n"));
         write(&root, ".gitignore", "rust.md\n");
         write(&root, ".git/hidden.md", "Private repository metadata.\n");
-        let run = |args: &[&str]| {
-            let output = Command::new(env!("CARGO_BIN_EXE_resident"))
-                .current_dir(scratch)
-                .args(args)
-                .args(["--devices", "cpu"])
-                .output()
-                .expect("run resident CLI");
-            assert!(
-                output.status.success(), "resident {args:?} failed: {}\n{}\n{}", output
-                .status, String::from_utf8_lossy(& output.stdout),
-                String::from_utf8_lossy(& output.stderr),
-            );
-            String::from_utf8(output.stdout).expect("UTF-8 CLI output")
-        };
-        run(&["index", "index", "docs", "sources"]);
-        let results = run(
-            &["search", "index", "docs", "Which language uses ownership?"],
+        let index_file = scratch.join("output/index/docs.parquet");
+        assert!(! scratch.join("output").exists());
+        run_cli(scratch, &["index", "output/index/docs", "sources"]);
+        assert!(index_file.is_file());
+        let results = run_cli(
+            scratch,
+            &["search", index_file.to_str().unwrap(), "Which language uses ownership?"],
         );
         assert!(results.contains("rust.md:1-2"), "{results}");
         assert!(results.contains(text), "{results}");

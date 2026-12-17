@@ -38,6 +38,7 @@ use std::string::ToString;
 use std::time::Instant;
 use tokenizers::Tokenizer;
 use crate::a::task_options::TaskOptions;
+use std::sync::atomic::Ordering::SeqCst;
 impl Resident {
     /// Writes passage embeddings using one precision wish for the ingest tasks.
     /// The wish does not change chunking, device placement, or the document storage format.
@@ -142,6 +143,9 @@ impl Resident {
                     other => other,
                 },
             );
+        }
+        if store.store.file.is_none() {
+            store.store.change_seq.fetch_max(1, SeqCst);
         }
         report.files_seen = report.files_indexed + report.files_skipped;
         report.elapsed = started.elapsed();
