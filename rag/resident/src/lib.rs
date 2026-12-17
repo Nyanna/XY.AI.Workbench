@@ -32,3 +32,4 @@ pub use crate::r::impl_resident_index_tree::a::index_report::IndexReport;
 pub use crate::r::impl_resident_search::a::search_hit::SearchHit;
 pub use crate::r::impl_resident_stats::a::op_class::OpClass;
 pub use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
+pub use crate::r::impl_resident_index_tree::a::index_progress::IndexProgress;

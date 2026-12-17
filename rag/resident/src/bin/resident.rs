@@ -1,4 +1,3 @@
-use std::array::from_fn;
 use std::env::{args as env_args, current_exe};
 use std::error::Error;
 use std::io::{Error as IoError, Result as IoResult};
@@ -11,14 +10,18 @@ use std::thread::scope;
 use std::time::{Duration, Instant};
 use xy_ai_rag::DeviceClass::{Cpu, Gpu};
 use xy_ai_rag::DeviceSelection::{CpuOnly, Dual, GpuOnly};
-use xy_ai_rag::OpClass::{Embedding, IndexWrite};
-use xy_ai_rag::{
-    DeviceStats, IndexReport, Precision, Resident, ResidentConfig, ResidentError,
-    TaskOptions,
-};
 use std::ffi::OsStr;
 use std::path::{absolute, PathBuf};
-const USAGE: &str = "Usage:\n  resident index <index_path> <root> [--devices cpu|gpu|dual] [--sample-seconds N] [--precision <0..255>]\n  resident search <index_path> <query> [--top-k N] [--devices cpu|gpu|dual] [--repeat N] [--precision <0..255>]\n\n<index_path> can be relative or absolute; .parquet is optional.\n--repeat runs the same query on one open Resident (default: 1).";
+#[path = "resident/index_status.rs"]
+mod index_status;
+use index_status::estimate_seconds;
+use std::sync::Mutex;
+use xy_ai_rag::IndexProgress;
+use xy_ai_rag::OpClass::Embedding;
+use xy_ai_rag::{
+    DeviceStats, Precision, Resident, ResidentConfig, ResidentError, TaskOptions,
+};
+const USAGE: &str = "Usage:\n  resident index <index_path> <root> [--devices cpu|gpu|dual] [--sample-seconds N] [--precision <0..255>]\n  resident search <index_path> <query> [--top-k N] [--devices cpu|gpu|dual] [--repeat N] [--precision <0..255>]\n\n<index_path> can be relative or absolute; .parquet is optional.\n--sample-seconds sets the index status interval (default: 5).\n--repeat runs the same query on one open Resident (default: 1).";
 fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
@@ -51,7 +54,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     let mut top_k = 5;
     let mut repeat = 1;
     let mut options = TaskOptions::default();
-    let mut sample = None;
+    let mut sample = Duration::from_secs(5);
     while let Some(flag) = args.next() {
         match flag.as_str() {
             "--devices" => {
@@ -67,7 +70,7 @@ fn run() -> Result<(), Box<dyn Error>> {
                 };
             }
             "--sample-seconds" if indexing => {
-                sample = Some(Duration::from_secs(positive(&mut args, &flag)? as u64));
+                sample = Duration::from_secs(positive(&mut args, &flag)? as u64);
             }
             "--top-k" if !indexing => top_k = positive(&mut args, &flag)?,
             "--repeat" if !indexing => {
@@ -97,15 +100,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     let resident = Resident::open(config)?;
     println!("Open elapsed: {:.3} ms", started.elapsed().as_secs_f64() * 1_000.0);
     if indexing {
-        let report = index_tree(&resident, &name, Path::new(&input), sample, options)?;
-        let secs = report.elapsed.as_secs_f64();
-        println!("IndexReport: {report:?}");
-        if secs > 0.0 {
-            println!("Ingest throughput: {:.2} chunks/s", report.chunks as f64 / secs);
-        }
-        let started = Instant::now();
-        resident.save(&name)?;
-        println!("Save elapsed: {:.3} ms", started.elapsed().as_secs_f64() * 1_000.0);
+        index_and_save(&resident, &name, Path::new(&input), sample, options)?;
     } else {
         println!("Query: {input:?}");
         for attempt in 1..=repeat {
@@ -141,52 +136,87 @@ fn index_location(input: &str) -> IoResult<(PathBuf, String)> {
     let dir = absolute_path.parent().ok_or_else(invalid_path)?;
     Ok((dir.to_path_buf(), name.to_owned()))
 }
-fn index_tree(
+fn index_and_save(
     resident: &Resident,
     name: &str,
     root: &Path,
-    sample: Option<Duration>,
+    interval: Duration,
     options: TaskOptions,
-) -> Result<IndexReport, ResidentError> {
-    let Some(interval) = sample else {
-        return resident.index_tree(name, root, options);
-    };
-    let (done, stop) = channel::<()>();
+) -> Result<(), ResidentError> {
+    let state = Mutex::new(Some(IndexProgress::default()));
     let start = Instant::now();
     scope(|scope| {
+        let (done, stop) = channel::<()>();
+        let state = &state;
         scope
             .spawn(move || {
                 let mut last_time = 0.0;
-                let mut last = [0; 3];
-                loop {
-                    let done = stop.recv_timeout(interval) != Err(Timeout);
+                let mut last_writes = 0;
+                let mut last_embeddings = [0_u64; 2];
+                while let Err(Timeout) = stop.recv_timeout(interval) {
                     let time = start.elapsed().as_secs_f64();
-                    let mut totals = [0; 3];
+                    let progress = *state.lock().unwrap();
+                    let Some(progress) = progress else {
+                        println!("Index status {time:.1}s: saving index; ETA unknown");
+                        continue;
+                    };
+                    let mut embeddings = [0_u64; 2];
                     for (device, op, count) in resident.stats().ops {
                         match (device, op) {
-                            (Cpu, Embedding) => totals[0] += count,
-                            (Gpu(_), Embedding) => {
-                                totals[1] += count;
-                            }
-                            (_, IndexWrite) => totals[2] += count,
+                            (Cpu, Embedding) => embeddings[0] += count,
+                            (Gpu(_), Embedding) => embeddings[1] += count,
                             _ => {}
                         }
                     }
-                    let [cpu, gpu, writes] = from_fn(|i| { totals[i] - last[i] });
+                    let cpu = embeddings[0].saturating_sub(last_embeddings[0]);
+                    let gpu = embeddings[1].saturating_sub(last_embeddings[1]);
+                    let writes = progress.chunks_written.saturating_sub(last_writes);
+                    let rate = writes as f64 / (time - last_time);
+                    let average = progress.chunks_written as f64 / time;
+                    let eta = estimate_seconds(progress, average)
+                        .map_or_else(
+                            || "unknown".to_owned(),
+                            |secs| format!("~{:.0}s", secs.ceil()),
+                        );
+                    let files = progress
+                        .files_total
+                        .map_or_else(
+                            || "discovering file candidates".to_owned(),
+                            |total| {
+                                format!(
+                                    "files prepared {}/{total}", progress.files_prepared
+                                )
+                            },
+                        );
                     println!(
-                        "Ingest {last_time:.3}..{time:.3}s: embedding CPU +{cpu}, GPU +{gpu}; writes +{writes} ({:.2} chunks/s)",
-                        writes as f64 / (time - last_time)
+                        "Index status {time:.1}s: {files}; {} chunks written; {rate:.2} chunks/s (avg {average:.2}); ETA {eta}; embedding CPU +{cpu}, GPU +{gpu}",
+                        progress.chunks_written,
                     );
-                    if done {
-                        break;
-                    }
                     last_time = time;
-                    last = totals;
+                    last_writes = progress.chunks_written;
+                    last_embeddings = embeddings;
                 }
             });
-        let result = resident.index_tree(name, root, options);
+        let report = resident
+            .index_tree_with_progress(
+                name,
+                root,
+                options,
+                |progress| {
+                    *state.lock().unwrap() = Some(progress);
+                },
+            )?;
+        *state.lock().unwrap() = None;
+        let secs = report.elapsed.as_secs_f64();
+        println!("IndexReport: {report:?}");
+        if secs > 0.0 {
+            println!("Ingest throughput: {:.2} chunks/s", report.chunks as f64 / secs);
+        }
+        let started = Instant::now();
+        resident.save(name)?;
         drop(done);
-        result
+        println!("Save elapsed: {:.3} ms", started.elapsed().as_secs_f64() * 1_000.0);
+        Ok(())
     })
 }
 fn print_stats(stats: DeviceStats) {

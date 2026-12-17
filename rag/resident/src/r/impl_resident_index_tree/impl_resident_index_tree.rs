@@ -14,7 +14,6 @@ use crate::a::source_file::SourceFile;
 use crate::a::tokenizer_file_name::TOKENIZER_FILE_NAME;
 use crate::a::tree_filter::TreeFilter;
 use crate::e::resident_descriptor::resident_descriptor;
-use crate::b::visit_tree::visit_tree::visit_tree;
 use crate::a::resident_error::ResidentError::Config;
 use crate::a::resident_error::ResidentError::Index as ResidentErrorIndex;
 use crate::a::resident_error::ResidentError::Io;
@@ -39,6 +38,11 @@ use std::time::Instant;
 use tokenizers::Tokenizer;
 use crate::a::task_options::TaskOptions;
 use std::sync::atomic::Ordering::SeqCst;
+use crate::b::visit_tree::b::impl_tree_walker_directory::read_source;
+use crate::b::visit_tree::visit_tree::visit_source_paths;
+use crate::r::impl_resident_index_tree::a::index_progress::IndexProgress;
+use std::ops::FnMut;
+use std::vec::Vec;
 impl Resident {
     /// Writes passage embeddings using one precision wish for the ingest tasks.
     /// The wish does not change chunking, device placement, or the document storage format.
@@ -47,6 +51,16 @@ impl Resident {
         index: &str,
         root: &Path,
         options: TaskOptions,
+    ) -> Result<IndexReport, ResidentError> {
+        self.index_tree_with_progress(index, root, options, |_| {})
+    }
+    /// Reports candidate discovery, chunk preparation and confirmed overlay writes.
+    pub fn index_tree_with_progress(
+        &self,
+        index: &str,
+        root: &Path,
+        options: TaskOptions,
+        mut observe: impl FnMut(IndexProgress),
     ) -> Result<IndexReport, ResidentError> {
         let started = Instant::now();
         let store = self
@@ -80,55 +94,84 @@ impl Resident {
         cfg.max_tokens = cfg.max_tokens.min(descriptor.max_seq_len);
         let chunker = Chunker::with_prefix(&tokenizer, cfg, &descriptor.passage_prefix)
             .map_err(Config)?;
-        let mut report = IndexReport::default();
-        let mut batches = IngestBatches::new(&self.core, store, options.precision);
-        let result = visit_tree(
-                root,
-                &self.config.filter,
-                |file, text| {
-                    let chunks = chunker
-                        .split(&text)
-                        .map_err(|error| {
-                            Task(format!("{}: {error}", file.abs_path.display()))
-                        })?;
-                    if chunks.is_empty() {
-                        report.files_skipped += 1;
-                        return Ok(());
-                    }
-                    batches.admit_file()?;
-                    for chunk in chunks {
-                        let range_error = |_| {
-                            ResidentErrorIndex(
-                                format!(
-                                    "{}: chunk location exceeds metadata limits", file.abs_path
-                                    .display()
-                                ),
-                            )
-                        };
-                        let meta = ChunkMeta {
-                            path: file.rel_path.clone(),
-                            root: root_name.to_owned(),
-                            byte_start: chunk.byte_range.start as u64,
-                            byte_end: chunk.byte_range.end as u64,
-                            line_start: u32::try_from(chunk.line_range.start)
-                                .map_err(range_error)?,
-                            line_end: u32::try_from(chunk.line_range.end)
-                                .map_err(range_error)?,
-                            chunk: u32::try_from(chunk.index).map_err(range_error)?,
-                            file_len: file.len,
-                            mtime_secs: file.mtime_secs,
-                            mtime_nanos: Some(file.mtime_nanos),
-                        };
-                        batches.push(text[chunk.byte_range].to_owned(), &meta)?;
-                        report.chunks += 1;
-                    }
-                    report.files_indexed += 1;
-                    Ok(())
-                },
-            )
-            .map(|skipped| report.files_skipped += skipped);
+        let filter = &self.config.filter;
+        let mut paths = Vec::new();
+        let skipped = visit_source_paths(
+            root,
+            filter,
+            |abs, rel| {
+                paths.push((abs, rel.to_path_buf()));
+                Ok(())
+            },
+        )?;
+        let mut report = IndexReport {
+            files_skipped: skipped,
+            ..IndexReport::default()
+        };
+        let mut batches = IngestBatches::new(
+            &self.core,
+            store,
+            options.precision,
+            &mut observe,
+        );
+        batches.progress.files_total = Some(paths.len());
+        (batches.observe)(batches.progress);
+        let result = (|| {
+            for (abs, rel) in paths {
+                let prepared = read_source(abs, &rel, filter)
+                    .map(|(file, text)| {
+                        chunker
+                            .split(&text)
+                            .map_err(|error| Task(
+                                format!("{}: {error}", file.abs_path.display()),
+                            ))
+                            .map(|chunks| (file, text, chunks))
+                    })
+                    .transpose()?;
+                let chunk_count = prepared
+                    .as_ref()
+                    .map_or(0, |(_, _, chunks)| chunks.len());
+                batches.progress.files_prepared += 1;
+                batches.progress.chunks_prepared += chunk_count;
+                (batches.observe)(batches.progress);
+                let Some((file, text, chunks)) = prepared.filter(|_| chunk_count != 0)
+                else {
+                    report.files_skipped += 1;
+                    continue;
+                };
+                batches.admit_file()?;
+                for chunk in chunks {
+                    let range_error = |_| {
+                        ResidentErrorIndex(
+                            format!(
+                                "{}: chunk location exceeds metadata limits", file.abs_path
+                                .display()
+                            ),
+                        )
+                    };
+                    let meta = ChunkMeta {
+                        path: file.rel_path.clone(),
+                        root: root_name.to_owned(),
+                        byte_start: chunk.byte_range.start as u64,
+                        byte_end: chunk.byte_range.end as u64,
+                        line_start: u32::try_from(chunk.line_range.start)
+                            .map_err(range_error)?,
+                        line_end: u32::try_from(chunk.line_range.end)
+                            .map_err(range_error)?,
+                        chunk: u32::try_from(chunk.index).map_err(range_error)?,
+                        file_len: file.len,
+                        mtime_secs: file.mtime_secs,
+                        mtime_nanos: Some(file.mtime_nanos),
+                    };
+                    batches.push(text[chunk.byte_range].to_owned(), &meta)?;
+                    report.chunks += 1;
+                }
+                report.files_indexed += 1;
+            }
+            Ok(())
+        })();
         let drained = batches.drain();
-        report.entries_written = batches.entries_written;
+        report.entries_written = batches.progress.chunks_written;
         if let Err(error) = result.and(drained) {
             return Err(
                 match error {

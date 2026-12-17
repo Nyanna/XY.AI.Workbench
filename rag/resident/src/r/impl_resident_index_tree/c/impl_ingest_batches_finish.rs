@@ -16,13 +16,16 @@ use std::ops::Index;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-
 impl<'a> IngestBatches<'a> {
-    pub(crate) fn finish(&mut self, (id, kind, task): PendingWrite) -> Result<(), ResidentError> {
+    pub(crate) fn finish(
+        &mut self,
+        (id, kind, task): PendingWrite,
+    ) -> Result<(), ResidentError> {
         self.in_flight.remove(&id);
         match self.core.finish(kind, &task)? {
             EntryRefs(refs) if refs.len() == 1 && refs[0] == id => {
-                self.entries_written += 1;
+                self.progress.chunks_written += 1;
+                (self.observe)(self.progress);
                 Ok(())
             }
             EntryRefs(refs) => {

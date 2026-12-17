@@ -43,14 +43,31 @@ pub(crate) fn index_and_reopen(
             .unwrap_or_else(|error| panic!("cannot open {devices:?}: {error}"))
     };
     let resident = open(config.clone());
+    let mut snapshots = Vec::new();
     let report = resident
-        .index_tree("docs", root, TaskOptions::default())
+        .index_tree_with_progress(
+            "docs",
+            root,
+            TaskOptions::default(),
+            |progress| {
+                snapshots.push(progress);
+            },
+        )
         .expect("index fixture");
     assert_eq!(report.files_indexed, 5, "{report:?}");
     assert!(report.files_skipped >= 3, "{report:?}");
     assert_eq!(report.files_seen, 8, "{report:?}");
     assert_eq!(report.chunks, 5, "{report:?}");
     assert_eq!(report.entries_written, report.chunks, "{report:?}");
+    let initial = snapshots.first().unwrap();
+    assert_eq!(initial.files_total, Some(report.files_seen));
+    assert_eq!(initial.files_prepared, 0);
+    assert_eq!(initial.chunks_written, 0);
+    let final_progress = snapshots.last().unwrap();
+    assert_eq!(final_progress.files_prepared, report.files_seen);
+    assert_eq!(final_progress.chunks_prepared, report.chunks);
+    assert_eq!(final_progress.chunks_written, report.entries_written);
+    assert!(snapshots.iter().all(| p | p.chunks_written <= p.chunks_prepared));
     let before = top_hits(&resident, root);
     check_stats(&resident.stats());
     resident.save("docs").expect("save index");

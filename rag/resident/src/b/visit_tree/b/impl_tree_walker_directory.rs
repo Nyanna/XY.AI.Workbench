@@ -24,8 +24,7 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
-
-impl<F: FnMut(SourceFile, String) -> Result<(), ResidentError>> TreeWalker<'_, F> {
+impl<F: FnMut(PathBuf, &Path) -> Result<(), ResidentError>> TreeWalker<'_, F> {
     pub(crate) fn directory(
         &mut self,
         entries: ReadDir,
@@ -93,8 +92,18 @@ impl<F: FnMut(SourceFile, String) -> Result<(), ResidentError>> TreeWalker<'_, F
                     Err(_) => self.skipped += 1,
                 }
             } else if is_file {
-                if let Some((source, text)) = read_source(abs, &rel, self.filter) {
-                    (self.visit)(source, text)?;
+                if self.filter.extensions.is_empty()
+                    || rel
+                        .extension()
+                        .and_then(|ext| ext.to_str())
+                        .is_some_and(|ext| {
+                            self.filter
+                                .extensions
+                                .iter()
+                                .any(|allowed| ext.eq_ignore_ascii_case(allowed))
+                        })
+                {
+                    (self.visit)(abs, &rel)?;
                 } else {
                     self.skipped += 1;
                 }
@@ -105,20 +114,12 @@ impl<F: FnMut(SourceFile, String) -> Result<(), ResidentError>> TreeWalker<'_, F
         Ok(())
     }
 }
-
 pub(crate) const BINARY_PROBE_BYTES: usize = 8 * 1024;
-
 pub(crate) fn read_source(
     abs_path: PathBuf,
     rel: &Path,
     filter: &TreeFilter,
 ) -> Option<(SourceFile, String)> {
-    if !filter.extensions.is_empty() {
-        let ext = rel.extension()?.to_str()?;
-        if !filter.extensions.iter().any(|allowed| ext.eq_ignore_ascii_case(allowed)) {
-            return None;
-        }
-    }
     let rel_path = rel
         .components()
         .map(|part| part.as_os_str().to_str())
