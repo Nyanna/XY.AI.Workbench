@@ -22,6 +22,7 @@ use xy_ai_rag::DeviceSelection::Dual;
 use xy_ai_rag::DeviceSelection::GpuOnly;
 use xy_ai_rag::ResidentError::Model;
 use xy_ai_rag::ResidentError::ShutDown;
+use xy_ai_rag::TaskOptions;
 #[test]
 fn all_public_types_are_reachable() {
     let report = IndexReport {
@@ -54,11 +55,7 @@ fn all_public_types_are_reachable() {
         overlap_tokens: 16,
     };
     assert_eq!(chunking.overlap_tokens, 16);
-    for selection in [
-        CpuOnly,
-        GpuOnly,
-        Dual,
-    ] {
+    for selection in [CpuOnly, GpuOnly, Dual] {
         let mut config = ResidentConfig::new("m", "i");
         config.devices = selection;
         assert_eq!(config.devices, selection);
@@ -68,7 +65,7 @@ fn all_public_types_are_reachable() {
 fn precision_is_a_level_between_fastest_and_most_precise() {
     assert_eq!(Precision::FASTEST.level(), 0);
     assert_eq!(Precision::MOST_PRECISE.level(), u8::MAX);
-    assert_eq!(Precision::default(), Precision::MOST_PRECISE);
+    assert_eq!(TaskOptions::default().precision, Precision::FASTEST);
     assert_eq!(Precision::new(42).level(), 42);
     assert!(Precision::FASTEST < Precision::new(1));
 }
@@ -79,9 +76,14 @@ fn search_takes_a_precision_wish() {
         &str,
         &str,
         usize,
-        Precision,
+        TaskOptions,
     ) -> Result<Vec<SearchHit>, ResidentError> = Resident::search;
-    let index_tree: fn(&Resident, &str, &Path) -> Result<IndexReport, ResidentError> = Resident::index_tree;
+    let index_tree: fn(
+        &Resident,
+        &str,
+        &Path,
+        TaskOptions,
+    ) -> Result<IndexReport, ResidentError> = Resident::index_tree;
     let _ = (search, index_tree);
 }
 #[test]
@@ -117,9 +119,7 @@ fn open_with_missing_model_dir_fails() {
         temp_dir().join("resident-index"),
     );
     match Resident::open(config) {
-        Err(Model(text)) => {
-            assert!(text.contains("/nonexistent/model"), "{text}")
-        }
+        Err(Model(text)) => assert!(text.contains("/nonexistent/model"), "{text}"),
         Err(other) => panic!("unexpected error: {other}"),
         Ok(_) => panic!("open must fail"),
     }

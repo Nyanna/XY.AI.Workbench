@@ -44,6 +44,7 @@ pub(crate) mod impl_address_map_add;
 pub(crate) mod impl_address_map_epoch;
 pub(crate) mod impl_address_map_get;
 pub(crate) mod impl_address_map_is_empty;
+pub(crate) mod encoder_profiles;
 pub(crate) mod impl_address_map_len;
 pub(crate) mod impl_address_map_lookup;
 pub(crate) mod impl_address_map_remove;

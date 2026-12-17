@@ -18,18 +18,26 @@ use std::option::Option::None;
 use std::result::Result::Ok;
 use std::thread::scope;
 use std::vec::Vec;
-
+use crate::a::task_options::TaskOptions;
 #[test]
 fn dual_finishes_parallel_embeddings() {
     let config = core_config("core-dual", Dual);
-    let core = ResidentCore::open(&config).unwrap_or_else(|e| panic!("open failed: {e}"));
+    let core = ResidentCore::open(&config)
+        .unwrap_or_else(|e| panic!("open failed: {e}"));
     let results: Vec<_> = scope(|s| {
         let handles: Vec<_> = (0..32)
             .map(|i| {
                 let core = &core;
                 s.spawn(move || {
-                    let text = format!("Passage number {i} talks about topic {}.", i * 7);
-                    core.embed(vec![text], Passage, None)
+                    let text = format!(
+                        "Passage number {i} talks about topic {}.", i * 7
+                    );
+                    core.embed(
+                        vec![text],
+                        Passage,
+                        None,
+                        TaskOptions::default().precision,
+                    )
                 })
             })
             .collect();

@@ -13,3 +13,4 @@ pub(crate) mod impl_index_manager_new;
 pub(crate) mod impl_slot_class_custom;
 pub(crate) mod impl_subengine_handle_with_abort;
 pub(crate) mod register_gpu_encoders;
+pub(crate) mod gpu_encoder_profiles;

@@ -27,7 +27,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
-
 impl<'a> IngestBatches<'a> {
     pub(crate) fn push(
         &mut self,
@@ -49,6 +48,7 @@ impl<'a> IngestBatches<'a> {
         let task = Embed {
             texts: vec![text],
             mode: Passage,
+            precision: self.precision,
             model: self.core.model.clone(),
             target: Some(IndexWriteRequest {
                 index: self.store.id.clone(),

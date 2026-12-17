@@ -5,7 +5,6 @@ use crate::a::selection_error::SelectionError;
 use crate::q::cpu_handle_factory_with_scoring::a::build_cpu_handle::b::impl_cpu_scoring_calibration_new::a::impl_profile_selector_new::tests::prof::prof;
 use std::default::Default;
 use std::ops::Fn;
-
 #[test]
 fn picks_closest_and_ties_to_more_precise() {
     let s = ProfileSelector::new();
@@ -17,6 +16,7 @@ fn picks_closest_and_ties_to_more_precise() {
     assert_eq!(level(0), 0);
     assert_eq!(level(255), 255);
     assert_eq!(
-        s.select(Precision::default(), & ps).unwrap().position, Precision::MOST_PRECISE
+        s.select(Precision::MOST_PRECISE, & ps).unwrap().position,
+        Precision::MOST_PRECISE
     );
 }

@@ -38,7 +38,7 @@ use std::ops::Sub;
 use std::option::Option::None;
 use std::vec::Vec;
 use tokenizers::Tokenizer;
-
+use crate::a::task_options::TaskOptions;
 #[test]
 fn distinct_chunks_from_one_file_keep_their_vector_and_metadata() {
     let tmp = TempIngest::new();
@@ -74,7 +74,7 @@ fn distinct_chunks_from_one_file_keep_their_vector_and_metadata() {
         .unwrap();
     assert_eq!(chunks.len(), 2);
     let resident = Resident::open(cfg).unwrap();
-    let report = resident.index_tree("docs", &root).unwrap();
+    let report = resident.index_tree("docs", &root, TaskOptions::default()).unwrap();
     assert_eq!((report.chunks, report.entries_written), (2, 2));
     assert_eq!(
         resident.stats().ops.iter().find(| (_, op, _) | * op == OpClass::Embedding)
@@ -86,7 +86,12 @@ fn distinct_chunks_from_one_file_keep_their_vector_and_metadata() {
             let text = &text[chunk.byte_range.clone()];
             let Embeddings(mut rows) = resident
                 .core
-                .embed(vec![text.to_owned()], Passage, None)
+                .embed(
+                    vec![text.to_owned()],
+                    Passage,
+                    None,
+                    TaskOptions::default().precision,
+                )
                 .unwrap() else {
                 panic!("expected a passage embedding");
             };

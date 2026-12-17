@@ -10,7 +10,7 @@ use std::option::Option;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-
+use crate::h::encoder_profiles::EncoderProfiles;
 /// Runner of the GPU encoder resource: Embedding batches are encoded, pooled and normalized on
 /// the device; Pooling and L2Normalization act on the already pooled rows. Outputs of steps with
 /// `materialize == false` stay in the workspace.
@@ -19,6 +19,7 @@ pub(crate) struct GpuEncodeRunner {
     pub(crate) closer: StepCloser,
     /// Encoder registrations of the sub-engine per compute dtype; the first is the fallback.
     pub(crate) encoders: Vec<(DTypeD, ModelId)>,
+    pub(crate) profiles: Option<EncoderProfiles>,
     /// Row width for Pooling and L2Normalization steps without one.
     pub(crate) dimension: usize,
     /// Launched Embedding batches by the task of their seed step.

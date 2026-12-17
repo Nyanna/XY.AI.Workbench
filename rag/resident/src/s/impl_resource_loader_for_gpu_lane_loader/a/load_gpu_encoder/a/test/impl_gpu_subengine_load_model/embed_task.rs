@@ -7,11 +7,15 @@ use crate::c::resident_task::ResidentTask::Embed;
 use std::iter::Iterator;
 use std::option::Option;
 use std::string::ToString;
-
-pub(crate) fn embed_task(texts: &[&str], target: Option<IndexWriteRequest>) -> ResidentTask {
+use crate::a::task_options::TaskOptions;
+pub(crate) fn embed_task(
+    texts: &[&str],
+    target: Option<IndexWriteRequest>,
+) -> ResidentTask {
     Embed {
         texts: texts.iter().map(|t| t.to_string()).collect(),
         mode: Passage,
+        precision: TaskOptions::default().precision,
         model: e5_model(),
         target,
     }

@@ -9,12 +9,17 @@ use crate::f::task::Task;
 use crate::a::task_result_kind::TaskResultKind;
 use futures::stream::FuturesUnordered;
 use std::collections::HashSet;
-
+use crate::a::precision::Precision;
 impl<'a> IngestBatches<'a> {
-    pub(crate) fn new(core: &'a ResidentCore, store: &'a IndexStore) -> Self {
+    pub(crate) fn new(
+        core: &'a ResidentCore,
+        store: &'a IndexStore,
+        precision: Precision,
+    ) -> Self {
         Self {
             core,
             store,
+            precision,
             in_flight: HashSet::new(),
             pending: FuturesUnordered::new(),
             entries_written: 0,

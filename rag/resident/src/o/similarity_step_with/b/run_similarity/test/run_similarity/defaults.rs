@@ -3,12 +3,11 @@ use crate::d::scope::Scope;
 use crate::a::scoring::Scoring;
 use crate::e::similarity_params::SimilarityParams;
 use crate::o::similarity_step_with::b::run_similarity::run_similarity::tests::params_similarity::paramsSimilarity;
-
 #[test]
 fn defaults() {
     let p = paramsSimilarity();
     assert_eq!(p.top_k, 10);
     assert_eq!(p.scoring, Scoring::Cosine);
-    assert_eq!(p.precision, Precision::MOST_PRECISE);
+    assert_eq!(p.precision, Precision::FASTEST);
     assert_eq!(p.scope, Scope::All);
 }

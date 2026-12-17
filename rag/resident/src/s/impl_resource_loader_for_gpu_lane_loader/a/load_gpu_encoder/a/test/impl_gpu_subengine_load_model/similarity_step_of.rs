@@ -17,7 +17,6 @@ use crate::c::resident_task::ResidentTask::Search;
 use crate::f::step_output::StepOutput::Ram;
 use std::convert::Into;
 use std::default::Default;
-
 /// Similarity step of task `id` that scores `query` against index `docs`.
 pub(crate) fn similarity_step_of(
     scoring: Scoring,
@@ -30,12 +29,7 @@ pub(crate) fn similarity_step_of(
         model: e5_model(),
         top_k: 5,
         scoring,
-        precision: Precision::default(),
+        precision: Precision::MOST_PRECISE,
     };
-    single_step(
-        &task,
-        TaskId(id),
-        Similarity,
-        Data(Ram(Floats(query.to_vec()))),
-    )
+    single_step(&task, TaskId(id), Similarity, Data(Ram(Floats(query.to_vec()))))
 }

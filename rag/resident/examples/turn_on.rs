@@ -13,7 +13,8 @@ use std::sync::mpsc;
 use xy_ai_rag::OpClass;
 use xy_ai_rag::IndexReport;
 use xy_ai_rag::ResidentError;
-const USAGE: &str = "Usage:\n  turn_on index <index_dir> <name> <root> [--devices cpu|gpu|dual] [--sample-seconds N]\n  turn_on search <index_dir> <name> <query> [--top-k N] [--devices cpu|gpu|dual] [--repeat N] [--precision <0..255>]\n\n--repeat runs the same query on one open Resident (default: 1).";
+use xy_ai_rag::TaskOptions;
+const USAGE: &str = "Usage:\n  turn_on index <index_dir> <name> <root> [--devices cpu|gpu|dual] [--sample-seconds N] [--precision <0..255>]\n  turn_on search <index_dir> <name> <query> [--top-k N] [--devices cpu|gpu|dual] [--repeat N] [--precision <0..255>]\n\n--repeat runs the same query on one open Resident (default: 1).";
 fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
@@ -41,7 +42,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     let mut config = ResidentConfig::new("./model/multilingual-e5-small", index_dir);
     let mut top_k = 5;
     let mut repeat = 1;
-    let mut precision = Precision::MOST_PRECISE;
+    let mut options = TaskOptions::default();
     let mut sample = None;
     while let Some(flag) = args.next() {
         match flag.as_str() {
@@ -64,7 +65,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             "--repeat" if !indexing => {
                 repeat = positive(&mut args, &flag)?;
             }
-            "--precision" if !indexing => {
+            "--precision" => {
                 let value = required(&mut args, "--precision value")?;
                 let level = value
                     .parse::<u8>()
@@ -75,7 +76,7 @@ fn run() -> Result<(), Box<dyn Error>> {
                             ),
                         )
                     })?;
-                precision = Precision::new(level);
+                options.precision = Precision::new(level);
             }
             _ => return Err(invalid(format!("unexpected argument: {flag}")).into()),
         }
@@ -88,7 +89,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     let resident = Resident::open(config)?;
     println!("Open elapsed: {:.3} ms", started.elapsed().as_secs_f64() * 1_000.0);
     if indexing {
-        let report = index_tree(&resident, &name, Path::new(&input), sample)?;
+        let report = index_tree(&resident, &name, Path::new(&input), sample, options)?;
         let secs = report.elapsed.as_secs_f64();
         println!("IndexReport: {report:?}");
         if secs > 0.0 {
@@ -101,7 +102,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         println!("Query: {input:?}");
         for attempt in 1..=repeat {
             let started = Instant::now();
-            let hits = resident.search(&name, &input, top_k, precision)?;
+            let hits = resident.search(&name, &input, top_k, options)?;
             println!(
                 "Search {attempt} elapsed: {:.3} ms", started.elapsed().as_secs_f64() *
                 1_000.0
@@ -125,9 +126,10 @@ fn index_tree(
     name: &str,
     root: &Path,
     sample: Option<Duration>,
+    options: TaskOptions,
 ) -> Result<IndexReport, ResidentError> {
     let Some(interval) = sample else {
-        return resident.index_tree(name, root);
+        return resident.index_tree(name, root, options);
     };
     let (done, stop) = mpsc::channel::<()>();
     let start = Instant::now();
@@ -165,7 +167,7 @@ fn index_tree(
                     last = totals;
                 }
             });
-        let result = resident.index_tree(name, root);
+        let result = resident.index_tree(name, root, options);
         drop(done);
         result
     })

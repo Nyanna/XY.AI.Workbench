@@ -39,7 +39,6 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
-
 #[test]
 fn search_ranks_the_matching_entry_first() {
     let (engine, store, counters, dir) = cpu_engine("cpu-handle-search");
@@ -60,6 +59,7 @@ fn search_ranks_the_matching_entry_first() {
     let query = Embed {
         texts: vec!["which programming language is built for memory safety?".into()],
         mode: Query,
+        precision: Precision::MOST_PRECISE,
         model: e5_model(),
         target: None,
     };
@@ -73,7 +73,7 @@ fn search_ranks_the_matching_entry_first() {
         model: e5_model(),
         top_k: 2,
         scoring: Cosine,
-        precision: Precision::default(),
+        precision: Precision::MOST_PRECISE,
     };
     let found = wait_output(engine.enqueue(search, TaskParams::default()).unwrap());
     let Ok(Ram(HitList(hits))) = &found else {

@@ -178,6 +178,8 @@ pub(crate) mod ids_are_unique_and_ascending;
 pub(crate) mod impl_index_rig_index_rig_device_rows;
 #[path = "impl_gpu_subengine_load_model/impl_index_rig_index_rig_write_on_gpu.rs"]
 pub(crate) mod impl_index_rig_index_rig_write_on_gpu;
+#[path = "impl_gpu_subengine_load_model/mixed_precision_tasks_use_distinct_gpu_encoders.rs"]
+mod mixed_precision_tasks_use_distinct_gpu_encoders;
 #[path = "impl_gpu_subengine_load_model/impl_index_rig_index_rig_write_step.rs"]
 pub(crate) mod impl_index_rig_index_rig_write_step;
 #[path = "impl_gpu_subengine_load_model/impl_score_rig_run_scoring.rs"]

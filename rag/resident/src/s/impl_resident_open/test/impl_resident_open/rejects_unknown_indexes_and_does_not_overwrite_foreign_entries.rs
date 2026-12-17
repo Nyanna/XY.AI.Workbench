@@ -22,7 +22,7 @@ use std::fs::create_dir;
 use std::fs::write;
 use std::ops::Deref;
 use std::result::Result::Err;
-
+use crate::a::task_options::TaskOptions;
 #[test]
 fn rejects_unknown_indexes_and_does_not_overwrite_foreign_entries() {
     let tmp = TempIngest::new();
@@ -32,7 +32,8 @@ fn rejects_unknown_indexes_and_does_not_overwrite_foreign_entries() {
     write(root.join("a.txt"), "some text").unwrap();
     let resident = Resident::open(tmp.config()).unwrap();
     assert!(
-        matches!(resident.index_tree("unknown", & root), Err(ResidentError::Config(_)))
+        matches!(resident.index_tree("unknown", & root, TaskOptions::default()),
+        Err(ResidentError::Config(_)))
     );
     let store = &resident.core.store("docs").unwrap().store;
     let id = entry_id_for("docs", "a.txt", 0);
@@ -42,7 +43,7 @@ fn rejects_unknown_indexes_and_does_not_overwrite_foreign_entries() {
     }
         .encode();
     store.upsert(id, &vec![0; resident.core.dimension * 2], &foreign).unwrap();
-    let result = resident.index_tree("docs", &root);
+    let result = resident.index_tree("docs", &root, TaskOptions::default());
     let index = resident.core.store("docs").unwrap().index();
     let preceding = index.read(entry_id_for("docs", "0.txt", 0));
     assert!(! preceding.vector.is_empty());

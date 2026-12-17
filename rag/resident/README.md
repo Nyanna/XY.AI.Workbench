@@ -35,11 +35,13 @@ Target environment: GTX 1660 SUPER (SM 7.5), CUDA 13.3, kernels compiled via JIT
 - **Stamp:** version marker of an entry. Index and mirror stay in sync by comparing stamps.
 - **Precision:** a task states a wish between 0 (fast) and 1 (precise). Each subengine picks the closest of its own profiles. Profiles come from a one-time calibration per machine (Pareto front of runtime and deviation).
 
-## Scoring calibration
+## Task precision and calibration
 
-Resident checks the scoring cache per device and model at startup. If the cache cannot be used, the first activation blocks while the scorer runs bounded calibration and saves the result. There is no separate calibration command. The first search that activates an uncached scorer can therefore include calibration time. A scorer that is never activated is not measured. Records live under `xy-ai-resident` in `$XDG_CACHE_HOME` or `$HOME/.cache`, outside the index format.
+A task has one precision wish from 0 to 255. Both `Resident::search` and `Resident::index_tree` take `TaskOptions`. `TaskOptions::default()` sets the wish to `Precision::FASTEST` (`0`); callers can set `precision` explicitly. A search passes that same wish to query encoding and similarity scoring. Ingest passes it to document encoding. The `turn_on` example accepts `--precision` for both commands. The scale is relative, not a datatype, a latency guarantee, or an accuracy level comparable between devices.
 
-`turn_on search --precision` accepts a level from 0 to 255 and defaults to 255. This is a relative performance–precision wish, not a datatype or an error guarantee. The executing subengine selects among its own eligible measured kernels. CPU cosine scoring can compare ordinary and compensated FP32 accumulation. The current CUDA dense scorer measures its FP16-document, FP32-accumulation kernel as a single resource; it does not manufacture another profile. Queue routing, storage, and encoding are unchanged.
+Each executing subengine selects from the measured Pareto profiles for that resource, model and device. Encoder calibration includes the forward pass and fused pooling and normalization. CPU encoding currently has one registered FP32 path; CUDA encoding measures FP32 and hardware-supported FP16. CPU cosine scoring measures ordinary and compensated FP32 accumulation; CUDA dense scoring has one FP16-document, FP32-accumulation path. Only eligible measured configurations become profiles. Tokenization, ranking, and format conversion do not gain artificial alternatives.
+
+Cache checks at startup use metadata. A missing or incompatible entry triggers bounded, blocking calibration the first time that resource loads. A usable record is reused. Records live under `xy-ai-resident` in `$XDG_CACHE_HOME` or `$HOME/.cache`, outside the index format. The wish does not change queue admission, device selection, chunking, or document storage.
 
 ## Future
 

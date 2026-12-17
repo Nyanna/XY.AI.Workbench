@@ -63,7 +63,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::vec::Vec;
-
 #[test]
 fn similarity_ranks_every_candidate() {
     let dir = scratch_dirScratchDir("score-runner-similarity");
@@ -86,7 +85,7 @@ fn similarity_ranks_every_candidate() {
         model: e5_model(),
         top_k: 1,
         scoring,
-        precision: Precision::default(),
+        precision: Precision::MOST_PRECISE,
     };
     let input = || Data(Ram(Floats(query.clone())));
     let (dot, dot_task) = single_step(

@@ -33,19 +33,27 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::string::ToString;
-
 #[test]
 fn gpu_only_keeps_encoder_and_scorer_off_the_cpu() {
     let config = core_config("core-gpu-only", GpuOnly);
-    let core = ResidentCore::open(&config).unwrap_or_else(|e| panic!("open failed: {e}"));
+    let core = ResidentCore::open(&config)
+        .unwrap_or_else(|e| panic!("open failed: {e}"));
     let (passages, request, ids) = passage_write();
-    let written = core.embed(passages, Passage, Some(request));
-    assert!(matches!(&written, Ok(TaskResult::EntryRefs(refs)) if *refs == ids), "{written:?}");
-    let query = vec!["which programming language is built for memory safety?".to_string()];
-    let Ok(Embeddings(rows)) = core.embed(query, Query, None) else {
+    let written = core.embed(passages, Passage, Some(request), Precision::MOST_PRECISE);
+    assert!(
+        matches!(& written, Ok(TaskResult::EntryRefs(refs)) if * refs == ids),
+        "{written:?}"
+    );
+    let query = vec![
+        "which programming language is built for memory safety?".to_string()
+    ];
+    let Ok(Embeddings(rows)) = core.embed(query, Query, None, Precision::MOST_PRECISE)
+    else {
         panic!("the query embedding must succeed");
     };
-    let hits = core.similarity(rows[0].clone(), "docs", 2, Precision::default()).unwrap();
+    let hits = core
+        .similarity(rows[0].clone(), "docs", 2, Precision::MOST_PRECISE)
+        .unwrap();
     assert_eq!(hits.len(), 2);
     assert_eq!(hits[0].id, ids[1], "{hits:?}");
     let ops = core.stats().ops;
@@ -60,16 +68,11 @@ fn gpu_only_keeps_encoder_and_scorer_off_the_cpu() {
     assert_eq!(count(gpu, Similarity), 1, "{ops:?}");
     assert!(count(gpu, IndexWrite) > 0, "{ops:?}");
     assert!(count(DeviceClass::Cpu, OpClass::Tokenization) > 0, "{ops:?}");
-    let off_cpu = [
-        Embedding,
-        Pooling,
-        L2Normalization,
-        Similarity,
-        TopK,
-        IndexWrite,
-    ];
+    let off_cpu = [Embedding, Pooling, L2Normalization, Similarity, TopK, IndexWrite];
     for class in off_cpu {
-        assert_eq!(count(DeviceClass::Cpu, class), 0, "{class:?} ran on the CPU: {ops:?}");
+        assert_eq!(
+            count(DeviceClass::Cpu, class), 0, "{class:?} ran on the CPU: {ops:?}"
+        );
     }
     assert!(core.shutdown().is_ok());
     let _ = remove_dir_all(&config.index_dir);

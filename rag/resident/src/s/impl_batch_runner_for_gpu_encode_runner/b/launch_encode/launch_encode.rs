@@ -60,9 +60,13 @@ use std::string::String;
 use std::string::ToString;
 use std::time::Instant;
 use std::vec::Vec;
-
-/// Leases the encoder of the batch without blocking, enqueues forward pass and pooling of every
-/// token batch on the encoder's stream and orders `lane` behind that work.
+use crate::a::d_type_d::DTypeD::F32;
+use crate::s::impl_batch_runner_for_gpu_encode_runner::b::launch_encode::a::gpu_encoder_work::{
+    gpu_encode_group, gpu_encoder_lease,
+};
+use crate::s::impl_batch_runner_for_gpu_encode_runner::b::launch_encode::a::encoder_sub_batch::encoder_sub_batch;
+use log::debug;
+/// Dispatches already-claimed rows to the selected encoders without changing their task spans.
 pub(crate) fn launch_encode(
     runner: &GpuEncodeRunner,
     lane: &Lane,
@@ -73,63 +77,131 @@ pub(crate) fn launch_encode(
         .batches
         .as_ref()
         .ok_or_else(|| "Embedding batch without token batches".to_string())?;
-    let model = gpu_encoder_for(&runner.encoders, seed.step.node.operation.config.dtype)
-        .ok_or_else(|| "no GPU encoder is registered".to_string())?;
-    let request = runner
-        .sub
-        .request_model(model, seed.step.node.task_id.0, Instant::now())
-        .map_err(|e| format!("encoder {model}: {e:?}"))?;
-    let lease = match request {
-        Ready(lease) => lease,
-        Started(ticket) => {
-            drop(ticket);
-            return Err(format!("encoder {model} is not loaded"));
+    let mut choices = Vec::with_capacity(batch.tasks.len());
+    let mut work = Vec::new();
+    let mut assignments = Vec::new();
+    for (step, span) in batch.tasks.iter().zip(&batch.spans) {
+        let config = &step.step.node.operation.config;
+        let wish = config.precision;
+        let (dtype, selected, fallback) = if let Some(profiles) = &runner.profiles {
+            let level = wish
+                .ok_or_else(|| "Embedding expects a task precision wish".to_string())?;
+            match profiles.select(level) {
+                Ok(selection) => (selection.0, Some(selection), None),
+                Err(reason) => (F32, None, Some(reason)),
+            }
+        } else {
+            let model = gpu_encoder_for(&runner.encoders, config.dtype)
+                .ok_or_else(|| "no GPU encoder is registered".to_string())?;
+            let dtype = runner
+                .encoders
+                .iter()
+                .find(|(_, id)| id == model)
+                .map(|(dtype, _)| *dtype)
+                .ok_or_else(|| "unknown GPU encoder registration".to_string())?;
+            (dtype, None, Some("encoder calibration is not configured".into()))
+        };
+        if assignments.len() != span.first_row {
+            return Err("non-contiguous GPU encoder task spans".into());
         }
-        Loading => return Err(format!("encoder {model} is still loading")),
-        Backoff { .. } => {
-            return Err(format!("encoder {model} failed to load"));
+        assignments.resize(assignments.len() + span.rows, dtype);
+        if !work.contains(&dtype) {
+            work.push(dtype);
         }
-        Unavailable => return Err(format!("encoder {model} is unavailable")),
-    };
-    let encoder = &lease.handle.encoder;
-    if encoder.projection.is_some() {
-        return Err(format!("encoder {model}: projection layers do not run on the GPU"));
+        choices.push((wish, dtype, selected, fallback));
     }
+    if groups
+        .iter()
+        .flat_map(|group| &group.positions)
+        .any(|&position| position as usize >= assignments.len())
+    {
+        return Err("GPU encoder row is outside the task spans".into());
+    }
+    let leases = work
+        .iter()
+        .map(|dtype| {
+            let model = runner
+                .encoders
+                .iter()
+                .find(|(registered, _)| registered == dtype)
+                .map(|(_, model)| model)
+                .ok_or_else(|| {
+                    format!("measured GPU encoder {dtype:?} is not registered")
+                })?;
+            let lease = gpu_encoder_lease(&runner.sub, model, seed.step.node.task_id.0)?;
+            if runner.profiles.is_some()
+                && lease.handle.encoder.model.compute_dtype() != *dtype
+            {
+                lease.release(Instant::now());
+                return Err(format!("GPU encoder {model} does not compute in {dtype:?}"));
+            }
+            Ok(lease)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
     let mut pooled = Vec::with_capacity(groups.len());
-    for group in groups {
-        let hidden = encoder
-            .model
-            .forward_hidden(
-                &group.input_ids,
-                &group.attention_mask,
-                group.rows,
-                group.seq_len,
-            )
-            .map_err(|e| format!("encoder {model}: {e:?}"))?;
-        let rows = pool_on_device(&hidden, &group.attention_mask, &encoder.pool_norm)?;
-        pooled.push((group.positions.clone(), rows));
+    for (&dtype, lease) in work.iter().zip(&leases) {
+        for group in groups {
+            if work.len() == 1 {
+                pooled
+                    .push((
+                        group.positions.clone(),
+                        gpu_encode_group(&lease.handle, group)?,
+                    ));
+            } else {
+                let selected = encoder_sub_batch(group, &assignments, dtype);
+                if selected.rows != 0 {
+                    let rows = gpu_encode_group(&lease.handle, &selected)?;
+                    pooled.push((selected.positions, rows));
+                }
+            }
+        }
+    }
+    if leases.len() > 1 {
+        for lease in &leases {
+            lease.handle.encoder.model.device.synchronize().map_err(|e| e.to_string())?;
+        }
     }
     let staged = stage_outputs(
         runner.workspace.as_deref(),
         batch,
         &pooled,
-        encoder.pool_norm.dim,
+        runner.dimension,
     )?;
-    if let Err(e) = order_after_candle(&encoder.model.device, lane) {
-        if let Some(workspace) = runner.workspace.as_deref() {
-            for handle in staged.regions.iter().flatten() {
-                workspace.release(*handle);
+    for lease in &leases {
+        if let Err(e) = order_after_candle(&lease.handle.encoder.model.device, lane) {
+            if let Some(workspace) = runner.workspace.as_deref() {
+                for handle in staged.regions.iter().flatten() {
+                    workspace.release(*handle);
+                }
             }
+            return Err(e);
         }
-        return Err(e);
+    }
+    let device = runner.closer.device;
+    for (wish, dtype, selected, fallback) in choices {
+        let requested = wish
+            .map_or_else(
+                || "unspecified".to_string(),
+                |level| level.level().to_string(),
+            );
+        if let Some((_, position, status, count)) = selected {
+            debug!(
+                "device={device:?} stage=embedding requested={} position={} profiles={count} status={status:?} compute={dtype:?}",
+                requested, position.level()
+            );
+        } else if let Some(reason) = fallback {
+            debug!(
+                "device={device:?} stage=embedding requested={} status=uncalibrated reason={reason} compute={dtype:?}",
+                requested
+            );
+        }
     }
     Ok(PendingEncode {
         groups: pooled,
-        lease,
+        leases,
         staged,
     })
 }
-
 /// Enqueues the copy of `rows` rows of the contiguous F32 `[n, dim]` tensor, starting at row
 /// `first`, to the device address `dst` on the tensor's stream.
 pub(crate) fn copy_rows_to_device(
@@ -157,7 +229,6 @@ pub(crate) fn copy_rows_to_device(
     unsafe { memcpy_dtod_async(dst, src, rows * width, stream.cu_stream()) }
         .map_err(|e| e.to_string())
 }
-
 /// Enqueues, after the pooling of `groups`, the copy of the rows of every task that keeps its
 /// output on the device into a workspace region of its own. Without a workspace every task
 /// materializes.
@@ -167,7 +238,10 @@ pub(crate) fn stage_outputs(
     groups: &[(Vec<u32>, LibTensor)],
     dim: usize,
 ) -> Result<StagedOutputs, String> {
-    let none = || StagedOutputs { regions: vec![None; batch.tasks.len()], ordered: None };
+    let none = || StagedOutputs {
+        regions: vec![None; batch.tasks.len()],
+        ordered: None,
+    };
     let Some(workspace) = workspace else {
         return Ok(none());
     };
@@ -182,15 +256,22 @@ pub(crate) fn stage_outputs(
             regions.push(None);
             continue;
         }
-        let staged = workspace.allocate_rows(span.rows, dim).and_then(|handle| {
-            match copy_rows_to_device(&ordered, span.first_row, span.rows, workspace.base + handle.offset()) {
-                Ok(()) => Ok(handle),
-                Err(e) => {
-                    workspace.release(handle);
-                    Err(e)
+        let staged = workspace
+            .allocate_rows(span.rows, dim)
+            .and_then(|handle| {
+                match copy_rows_to_device(
+                    &ordered,
+                    span.first_row,
+                    span.rows,
+                    workspace.base + handle.offset(),
+                ) {
+                    Ok(()) => Ok(handle),
+                    Err(e) => {
+                        workspace.release(handle);
+                        Err(e)
+                    }
                 }
-            }
-        });
+            });
         match staged {
             Ok(handle) => regions.push(Some(handle)),
             Err(e) => {
@@ -201,5 +282,8 @@ pub(crate) fn stage_outputs(
             }
         }
     }
-    Ok(StagedOutputs { regions, ordered: Some(ordered) })
+    Ok(StagedOutputs {
+        regions,
+        ordered: Some(ordered),
+    })
 }

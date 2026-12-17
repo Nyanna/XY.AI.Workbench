@@ -1,6 +1,7 @@
 use std::path::Path;
 use xy_ai_rag::{DeviceStats, Precision, Resident, ResidentConfig, SearchHit};
 use crate::test_tree::write;
+use xy_ai_rag::TaskOptions;
 const BREAD: &str = "Sauerteigbrot backen\nMehl, Wasser und Sauerteigstarter mischen. Den Teig gehen lassen und im heißen Ofen backen.\n";
 const HTTP: &str = "// Ein TCP-Listener nimmt Verbindungen entgegen.\n// HTTP-Anfrage parsen: Methode, Pfad und Kopfzeilen aus dem Datenstrom lesen.\n";
 const QUERIES: [(&str, &str, &str); 2] = [
@@ -42,7 +43,9 @@ pub(crate) fn index_and_reopen(
             .unwrap_or_else(|error| panic!("cannot open {devices:?}: {error}"))
     };
     let resident = open(config.clone());
-    let report = resident.index_tree("docs", root).expect("index fixture");
+    let report = resident
+        .index_tree("docs", root, TaskOptions::default())
+        .expect("index fixture");
     assert_eq!(report.files_indexed, 5, "{report:?}");
     assert!(report.files_skipped >= 3, "{report:?}");
     assert_eq!(report.files_seen, 8, "{report:?}");
@@ -71,7 +74,14 @@ fn top_hits(resident: &Resident, root: &Path) -> [SearchHit; 2] {
     QUERIES
         .map(|(query, relative, text)| {
             let hits = resident
-                .search("docs", query, 3, Precision::MOST_PRECISE)
+                .search(
+                    "docs",
+                    query,
+                    3,
+                    TaskOptions {
+                        precision: Precision::MOST_PRECISE,
+                    },
+                )
                 .expect("search fixture");
             assert_eq!(hits.len(), 3, "{query}: {hits:?}");
             assert!(hits[0].score > hits[1].score, "{query}: {hits:?}");

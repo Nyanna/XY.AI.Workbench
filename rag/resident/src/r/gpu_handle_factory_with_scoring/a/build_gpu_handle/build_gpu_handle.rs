@@ -1,116 +1,68 @@
 use crate::a::abort_step::AbortStep;
 use crate::a::batch_limit::BatchLimit;
-use crate::f::batch_runner::BatchRunner;
-use crate::e::cuda_backend::CudaBackend;
-use crate::a::d_type_d::DTypeD;
+use crate::a::batch_limit::BatchLimit::{Tasks, Tokens};
+use crate::a::d_type_d::DTypeD::{F16, F32};
 use crate::a::device_class::DeviceClass;
-use crate::b::device_counters::DeviceCounters;
 use crate::a::device_kind::DeviceKind;
-use crate::l::engine_step::EngineStep;
-use crate::n::engine_wiring::EngineWiring;
-use crate::i::feed_factory::FeedFactory;
-use crate::h::feed_step::FeedStep;
-use crate::f::finished_lane::FinishedLane;
-use crate::g::finished_router::FinishedRouter;
-use crate::f::gpu_backend_backend::GpuBackendBackend;
-use crate::g::gpu_completion::GpuCompletion;
-use crate::e::gpu_config::GpuConfig;
-use crate::q::gpu_device_manager::GpuDeviceManager;
-use crate::f::gpu_device_manager_config::GpuDeviceManagerConfig;
-use crate::q::gpu_encode_runner::GpuEncodeRunner;
-use crate::f::gpu_error::GpuError;
-use crate::p::gpu_index_write_runner::GpuIndexWriteRunner;
-use crate::q::gpu_lane_loader::GpuLaneLoader;
-use crate::h::gpu_lane_resource::GpuLaneResource;
-use crate::h::gpu_score_calibration::GpuScoreCalibration;
-use crate::p::gpu_score_runner::GpuScoreRunner;
-use crate::j::gpu_setup::GpuSetup;
-use crate::i::gpu_shared::GpuShared;
-use crate::p::gpu_subengine::GpuSubengine;
-use crate::h::gpu_workspace::GpuWorkspace;
-use crate::d::index::Index;
-use crate::a::index_id::IndexId;
-use crate::f::index_manager::IndexManager;
-use crate::o::index_memory::IndexMemory;
-use crate::b::index_spec::IndexSpec;
-use crate::g::index_store::IndexStore;
-use crate::e::init_starter::InitStarter;
-use crate::b::inner_resource::InnerResource;
-use crate::a::lifecycle_config::LifecycleConfig;
-use crate::b::lifecycle_error::LifecycleError;
-use crate::d::load_ticket::LoadTicket;
-use crate::c::model_descriptor::ModelDescriptor;
+use crate::a::execution_environment::ExecutionEnvironment::Any;
+use crate::a::gpu_subengine_name::gpu_subengine_name;
+use crate::a::memory_class::MemoryClass::Vram;
 use crate::a::model_id::ModelId;
-use crate::c::notification_topology::NotificationTopology;
-use crate::h::op_meta::OpMeta;
-use crate::g::operation_descriptor::OperationDescriptor;
-use crate::a::operation_kind::OperationKind;
-use crate::f::operation_params::OperationParams;
-use crate::e::pending_encode::PendingEncode;
-use crate::c::precision_profile::PrecisionProfile;
 use crate::a::pull_filter::PullFilter;
-use crate::d::queue::Queue;
 use crate::a::queue_kind::QueueKind;
-use crate::m::resident_step::ResidentStep;
-use crate::c::resident_task::ResidentTask;
-use crate::b::resident_task_error::ResidentTaskError;
-use crate::c::resource_struct::Resource;
+use crate::a::queue_kind::QueueKind::Shared;
 use crate::a::resource_key::ResourceKey;
+use crate::a::resource_kind::ResourceKind::{Encoder, Index as ResourceKindIndex, Scorer};
+use crate::a::slot_class::SlotClass;
+use crate::b::index_spec::IndexSpec;
+use crate::b::resident_task_error::ResidentTaskError;
+use crate::b::subengine_notifier::SubengineNotifier;
+use crate::c::resident_task::ResidentTask;
+use crate::d::load_ticket::LoadTicket;
 use crate::d::resource_registry::ResourceRegistry;
+use crate::e::cuda_backend::CudaBackend;
+use crate::e::init_starter::InitStarter;
 use crate::e::resource_requirements::ResourceRequirements;
+use crate::f::batch_runner::BatchRunner;
+use crate::f::cpu_resource_key::cpu_resource_key;
+use crate::f::finished_lane::FinishedLane;
+use crate::f::gpu_backend_backend::GpuBackendBackend;
+use crate::f::gpu_device_manager_config::GpuDeviceManagerConfig;
+use crate::f::index_manager::IndexManager;
 use crate::f::resource_resolver::ResourceResolver;
 use crate::f::resource_slot::ResourceSlot;
-use crate::a::slot_class::SlotClass;
-use crate::c::slot_error::SlotError;
-use crate::n::step_closer::StepCloser;
 use crate::f::step_output::StepOutput;
 use crate::f::subengine::Subengine;
-use crate::j::subengine_handle::SubengineHandle;
+use crate::g::finished_router::FinishedRouter;
+use crate::g::index_store::IndexStore;
 use crate::g::subengine_loop::SubengineLoop;
-use crate::b::subengine_notifier::SubengineNotifier;
-use crate::a::task_id::TaskId;
-use crate::i::write_plan_registry::WritePlanRegistry;
-use crate::f::cpu_resource_key::cpu_resource_key;
-use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::b::gpu_index_write_runner_for::gpu_index_write_runner_for::gpu_index_write_runner_for;
+use crate::h::feed_step::FeedStep;
+use crate::h::gpu_lane_resource::GpuLaneResource;
+use crate::h::op_meta::OpMeta;
+use crate::i::feed_factory::FeedFactory;
+use crate::j::gpu_setup::GpuSetup;
+use crate::j::subengine_handle::SubengineHandle;
+use crate::m::resident_step::ResidentStep;
+use crate::n::engine_wiring::EngineWiring;
+use crate::n::step_closer::StepCloser;
+use crate::p::gpu_subengine::GpuSubengine;
+use crate::q::gpu_device_manager::GpuDeviceManager;
+use crate::q::gpu_encode_runner::GpuEncodeRunner;
+use crate::q::gpu_lane_loader::GpuLaneLoader;
+use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_encoder_profiles::gpu_encoder_profiles;
 use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_op_accepted::gpu_op_accepted;
 use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_score_runner_for::gpu_score_runner_for::gpu_score_runner_for;
 use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_scoring_calibration::gpu_scoring_calibration::gpu_scoring_calibration;
 use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_shared_for::gpu_shared_for::gpu_shared_for;
-use crate::a::gpu_subengine_name::gpu_subengine_name;
-use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::b::gpu_workspace_for::gpu_workspace_for;
 use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::register_gpu_encoders::register_gpu_encoders::register_gpu_encoders;
-use crate::a::batch_limit::BatchLimit::Tasks;
-use crate::a::batch_limit::BatchLimit::Tokens;
-use crate::a::execution_environment::ExecutionEnvironment::Any;
-use crate::a::memory_class::MemoryClass::Vram;
-use crate::a::queue_kind::QueueKind::Shared;
-use crate::a::resource_kind::ResourceKind::Encoder;
-use crate::a::resource_kind::ResourceKind::Index as ResourceKindIndex;
-use crate::a::resource_kind::ResourceKind::Scorer;
+use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::b::gpu_index_write_runner_for::gpu_index_write_runner_for::gpu_index_write_runner_for;
+use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::b::gpu_workspace_for::gpu_workspace_for;
 use log::warn;
-use std::boxed::Box;
-use std::clone::Clone;
-use std::cmp::Ord;
-use std::cmp::PartialEq;
-use std::collections::HashMap;
-use std::collections::HashSet;
-use std::convert::Into;
-use std::convert::TryFrom;
-use std::iter::Iterator;
-use std::ops::Fn;
-use std::ops::FnMut;
-use std::option::Option::Some;
-use std::option::Option;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
-use std::result::Result::Err;
-use std::result::Result::Ok;
-use std::result::Result;
-use std::string::String;
-use std::sync::Arc;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::thread::Builder;
 use std::time::Instant;
-use std::vec::Vec;
 
 pub(crate) fn build_gpu_handle(
     cfg: GpuSetup,
@@ -126,7 +78,15 @@ pub(crate) fn build_gpu_handle(
     ).map_err(|e| format!("{name}: {e:?}"))?);
     let sub = devices.subengine(cfg.ordinal).ok_or_else(|| format!("{name} is not usable"))?;
     sub.activate().map_err(|e| format!("{name}: arena reservation: {e}"))?;
-    let encoders = register_gpu_encoders(&sub, &cfg.model, &cfg.descriptor, &cfg.encoder_dtypes)?;
+    let mut dtypes = cfg.encoder_dtypes.clone();
+    if scoring_cache.is_some() && dtypes.is_empty() {
+        if sub.compute_dtype() == F16 { dtypes.push(F16); }
+        dtypes.push(F32);
+    }
+    let encoders = register_gpu_encoders(&sub, &cfg.model, &cfg.descriptor, &dtypes)?;
+    let encoder_profiles = scoring_cache.as_ref().map(|directory| {
+        gpu_encoder_profiles(directory.with_file_name("gpu-encoder"), &sub, Arc::clone(&cfg.descriptor), dtypes.contains(&F16))
+    }).transpose()?;
     let dimension = cfg.descriptor.dimension;
     for store in &cfg.indexes {
         attach_gpu_index(&sub, store, dimension, cfg.segment_rows)?;
@@ -181,6 +141,7 @@ pub(crate) fn build_gpu_handle(
         load_first,
         Arc::new(GpuEncodeRunner {
             sub: Arc::clone(&sub), closer: closer.clone(), encoders, dimension,
+            profiles: encoder_profiles,
             pending: Mutex::new(HashMap::new()), workspace: Some(Arc::clone(&workspace)),
         }),
     )?;

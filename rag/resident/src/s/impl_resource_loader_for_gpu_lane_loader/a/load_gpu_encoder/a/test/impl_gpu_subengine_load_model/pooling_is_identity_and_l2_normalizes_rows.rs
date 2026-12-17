@@ -38,40 +38,49 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::vec::Vec;
-
 #[test]
 fn pooling_is_identity_and_l2_normalizes_rows() {
     let data = embed_task(&["a", "b"], None);
     let floats = |values: Vec<f32>| Data(Ram(Floats(values)));
     let rows = vec![3.0, 4.0, 0.0, 0.0];
     let (pool, pool_task) = single_step(&data, TaskId(1), Pooling, floats(rows.clone()));
-    let (norm, norm_task) =
-        single_step(&data, TaskId(2), L2Normalization, floats(rows.clone()));
-    let (ragged, ragged_task) =
-        single_step(&data, TaskId(3), L2Normalization, floats(vec![1.0; 3]));
+    let (norm, norm_task) = single_step(
+        &data,
+        TaskId(2),
+        L2Normalization,
+        floats(rows.clone()),
+    );
+    let (ragged, ragged_task) = single_step(
+        &data,
+        TaskId(3),
+        L2Normalization,
+        floats(vec![1.0; 3]),
+    );
     let (wrong, wrong_task) = single_step(
         &data,
         TaskId(4),
         Tokenization,
         Data(Ram(TextList(vec!["a".into()]))),
     );
-    let runner = EncodeRunner { sub: e5_subengine(), closer: test_closer(), dimension: 2 };
+    let runner = EncodeRunner {
+        sub: e5_subengine(),
+        closer: test_closer(),
+        dimension: 2,
+        profiles: None,
+    };
     let mut lane = test_lane();
     for step in [pool, norm, ragged, wrong] {
         runner.run(&mut lane, &mut exec_batch(vec![step], Some(0)));
     }
-    assert_eq!(task_output(&pool_task), Ok(Floats(rows)));
-    assert_eq!(task_output(&norm_task), Ok(Floats(vec![0.6, 0.8, 0.0, 0.0])));
-    assert!(matches!(task_output(&ragged_task), Err(ResidentTaskError::Contract(_))));
-    assert!(matches!(
-        task_output(&wrong_task),
-        Err(ResidentTaskError::Op { kind: Tokenization, device: DeviceKind::Cpu, .. })
-    ));
+    assert_eq!(task_output(& pool_task), Ok(Floats(rows)));
+    assert_eq!(task_output(& norm_task), Ok(Floats(vec![0.6, 0.8, 0.0, 0.0])));
+    assert!(matches!(task_output(& ragged_task), Err(ResidentTaskError::Contract(_))));
+    assert!(
+        matches!(task_output(& wrong_task), Err(ResidentTaskError::Op { kind :
+        Tokenization, device : DeviceKind::Cpu, .. }))
+    );
     assert_eq!(
-        runner.closer.counters.snapshot().ops,
-        vec![
-            (DeviceClass::Cpu, OpClass::Pooling, 1),
-            (DeviceClass::Cpu, OpClass::L2Normalization, 1),
-        ]
+        runner.closer.counters.snapshot().ops, vec![(DeviceClass::Cpu, OpClass::Pooling,
+        1), (DeviceClass::Cpu, OpClass::L2Normalization, 1),]
     );
 }

@@ -18,11 +18,15 @@ use std::ops::Index;
 use std::ops::Mul;
 use std::result::Result::Ok;
 use std::sync::Arc;
-
 #[test]
 fn embedding_of_a_passage_is_a_unit_vector() {
     let sub = e5_subengine();
-    let runner = EncodeRunner { sub: Arc::clone(&sub), closer: test_closer(), dimension: 384 };
+    let runner = EncodeRunner {
+        sub: Arc::clone(&sub),
+        closer: test_closer(),
+        dimension: 384,
+        profiles: None,
+    };
     let outputs = embed_rows(&runner, &sub, &[&["passage: Hallo"]]);
     let Ok(Floats(vector)) = &outputs[0] else {
         panic!("embedding must succeed: {:?}", outputs[0]);
@@ -32,7 +36,7 @@ fn embedding_of_a_passage_is_a_unit_vector() {
     let norm = vector.iter().map(|v| v * v).sum::<f32>().sqrt();
     assert!((norm - 1.0).abs() <= 1e-4, "norm {norm}");
     assert_eq!(
-        runner.closer.counters.snapshot().ops,
-        vec![(DeviceClass::Cpu, OpClass::Embedding, 1)]
+        runner.closer.counters.snapshot().ops, vec![(DeviceClass::Cpu,
+        OpClass::Embedding, 1)]
     );
 }

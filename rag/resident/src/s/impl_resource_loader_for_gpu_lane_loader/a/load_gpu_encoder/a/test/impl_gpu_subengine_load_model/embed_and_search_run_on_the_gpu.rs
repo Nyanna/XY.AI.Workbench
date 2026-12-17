@@ -56,7 +56,6 @@ use std::ops::Mul;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
-
 #[test]
 fn embed_and_search_run_on_the_gpu() {
     let (engine, store, counters, dir) = gpu_engine("gpu-handle-search");
@@ -85,6 +84,7 @@ fn embed_and_search_run_on_the_gpu() {
     let query = Embed {
         texts: vec!["which programming language is built for memory safety?".into()],
         mode: Query,
+        precision: Precision::MOST_PRECISE,
         model: e5_model(),
         target: None,
     };
@@ -100,7 +100,7 @@ fn embed_and_search_run_on_the_gpu() {
         model: e5_model(),
         top_k: 2,
         scoring: Cosine,
-        precision: Precision::default(),
+        precision: Precision::MOST_PRECISE,
     };
     let found = wait_output(engine.enqueue(search, TaskParams::default()).unwrap());
     let hits = match &found {
@@ -126,14 +126,7 @@ fn embed_and_search_run_on_the_gpu() {
     assert_eq!(count(gpu, TopK), 1, "{ops:?}");
     assert!(count(gpu, IndexWrite) > 0, "{ops:?}");
     assert!(count(DeviceClass::Cpu, OpClass::Tokenization) > 0, "{ops:?}");
-    let off_cpu = [
-        Embedding,
-        Pooling,
-        L2Normalization,
-        Similarity,
-        TopK,
-        IndexWrite,
-    ];
+    let off_cpu = [Embedding, Pooling, L2Normalization, Similarity, TopK, IndexWrite];
     for class in off_cpu {
         assert_eq!(
             count(DeviceClass::Cpu, class), 0, "{class:?} ran on the CPU: {ops:?}"

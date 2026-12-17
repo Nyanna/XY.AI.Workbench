@@ -431,9 +431,10 @@ pub(crate) mod gpu_subengine_name;
 pub(crate) mod l2_normalize_rows;
 pub(crate) mod lock;
 pub(crate) mod logical_cores;
-#[cfg(not (target_os = "linux"))]
+#[cfg(not(target_os = "linux"))]
 pub(crate) mod lower_priority_background_pool;
 pub(crate) mod outside;
+pub(crate) mod task_options;
 pub(crate) mod padded_len;
 pub(crate) mod panic_payload_text;
 pub(crate) mod panic_reason;

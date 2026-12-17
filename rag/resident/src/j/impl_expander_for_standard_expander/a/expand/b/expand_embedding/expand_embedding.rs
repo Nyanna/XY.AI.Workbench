@@ -72,6 +72,7 @@ pub(crate) fn expand_embedding(
                 OperationConfig {
                     prefix: Some(prefix.clone()),
                     max_seq_len: Some(descriptor.max_seq_len),
+                    precision: Some(task.precision),
                     ..OperationConfig::default()
                 },
             ),
@@ -83,6 +84,7 @@ pub(crate) fn expand_embedding(
                 params(Encoder, encoder_env, None).with_dimension(descriptor.dimension),
                 OperationConfig {
                     dtype: Some(descriptor.storage_dtype),
+                    precision: Some(task.precision),
                     ..OperationConfig::default()
                 },
             ),
@@ -95,6 +97,7 @@ pub(crate) fn expand_embedding(
                     params(Encoder, encoder_env, None),
                     OperationConfig {
                         pooling: Some(descriptor.pooling),
+                        precision: Some(task.precision),
                         ..OperationConfig::default()
                     },
                 ),
@@ -106,7 +109,10 @@ pub(crate) fn expand_embedding(
                 planExpander(
                     L2Normalization,
                     params(Encoder, encoder_env, None),
-                    OperationConfig::default(),
+                    OperationConfig {
+                        precision: Some(task.precision),
+                        ..OperationConfig::default()
+                    },
                 ),
             );
     }
@@ -116,7 +122,10 @@ pub(crate) fn expand_embedding(
                 planExpander(
                     IndexWrite,
                     params(Index, encoder_env, Some(index)),
-                    OperationConfig::default(),
+                    OperationConfig {
+                        precision: Some(task.precision),
+                        ..OperationConfig::default()
+                    },
                 ),
             );
     }

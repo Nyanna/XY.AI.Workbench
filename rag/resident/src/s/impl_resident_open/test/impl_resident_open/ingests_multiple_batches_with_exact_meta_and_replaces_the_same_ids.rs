@@ -33,7 +33,7 @@ use std::mem::drop;
 use std::option::Option::Some;
 use std::time::UNIX_EPOCH;
 use tokenizers::Tokenizer;
-
+use crate::a::task_options::TaskOptions;
 #[test]
 fn ingests_multiple_batches_with_exact_meta_and_replaces_the_same_ids() {
     let tmp = TempIngest::new();
@@ -61,7 +61,7 @@ fn ingests_multiple_batches_with_exact_meta_and_replaces_the_same_ids() {
     let index = resident.core.store("docs").unwrap().index();
     let snapshot = cfg.index_dir.join("docs.parquet");
     for run in 1..=2 {
-        let report = resident.index_tree("docs", &root).unwrap();
+        let report = resident.index_tree("docs", &root, TaskOptions::default()).unwrap();
         assert_eq!(
             (report.files_seen, report.files_indexed, report.files_skipped), (5, 3, 2)
         );

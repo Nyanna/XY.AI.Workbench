@@ -14,7 +14,6 @@ use std::collections::HashMap;
 use std::option::Option::None;
 use std::sync::Arc;
 use std::sync::Mutex;
-
 pub(crate) fn gpu_runner(sub: &Arc<GpuSubengine>) -> GpuEncodeRunner {
     let mut closer = test_closer();
     closer.device = Gpu(0);
@@ -25,5 +24,6 @@ pub(crate) fn gpu_runner(sub: &Arc<GpuSubengine>) -> GpuEncodeRunner {
         dimension: 384,
         pending: Mutex::new(HashMap::new()),
         workspace: None,
+        profiles: None,
     }
 }

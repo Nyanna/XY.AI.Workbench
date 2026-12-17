@@ -8,13 +8,16 @@ use crate::a::device_selection::DeviceSelection::CpuOnly;
 use std::default::Default;
 use std::fs::remove_dir_all;
 use std::result::Result::Err;
-
 #[test]
 fn similarity_on_an_unknown_index_fails() {
     let config = core_config("core-unknown-index", CpuOnly);
-    let core = ResidentCore::open(&config).unwrap_or_else(|e| panic!("open failed: {e}"));
-    let result = core.similarity(vec![0.0; 384], "missing", 1, Precision::default());
-    assert!(matches!(&result, Err(ResidentError::Index(text)) if text.contains("missing")), "{result:?}");
+    let core = ResidentCore::open(&config)
+        .unwrap_or_else(|e| panic!("open failed: {e}"));
+    let result = core.similarity(vec![0.0; 384], "missing", 1, Precision::MOST_PRECISE);
+    assert!(
+        matches!(& result, Err(ResidentError::Index(text)) if text.contains("missing")),
+        "{result:?}"
+    );
     assert!(matches!(core.save("missing"), Err(ResidentError::Index(_))));
     assert!(core.shutdown().is_ok());
     let _ = remove_dir_all(&config.index_dir);

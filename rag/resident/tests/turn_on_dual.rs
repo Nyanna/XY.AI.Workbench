@@ -4,6 +4,7 @@ mod test_tree;
 use xy_ai_rag::{DeviceSelection, Precision, Resident};
 use test_tree::{config, watchdog, write};
 use xy_ai_rag::OpClass::Similarity;
+use xy_ai_rag::TaskOptions;
 #[test]
 fn dual_indexes_and_searches_a_small_corpus() {
     watchdog(|scratch| {
@@ -27,7 +28,9 @@ fn dual_indexes_and_searches_a_small_corpus() {
         }
         let config = config(&scratch.join("index"), Dual);
         let resident = Resident::open(config).expect("open dual resident");
-        let report = resident.index_tree("docs", &root).expect("index corpus");
+        let report = resident
+            .index_tree("docs", &root, TaskOptions::default())
+            .expect("index corpus");
         assert_eq!(report.files_seen, documents.len(), "{report:?}");
         assert_eq!(report.files_indexed, documents.len(), "{report:?}");
         assert_eq!(report.files_skipped, 0, "{report:?}");
@@ -38,7 +41,9 @@ fn dual_indexes_and_searches_a_small_corpus() {
                 "docs",
                 "How do I parse an HTTP request?",
                 documents.len(),
-                Precision::MOST_PRECISE,
+                TaskOptions {
+                    precision: Precision::MOST_PRECISE,
+                },
             )
             .expect("search dual index");
         assert_eq!(hits.len(), documents.len(), "{hits:?}");

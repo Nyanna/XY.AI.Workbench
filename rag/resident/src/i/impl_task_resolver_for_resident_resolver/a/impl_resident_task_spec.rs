@@ -20,16 +20,16 @@ use crate::g::task_spec::TaskSpec::Similarity;
 use std::clone::Clone;
 use std::default::Default;
 use std::option::Option::None;
-
 impl ResidentTask {
     pub(crate) fn spec(&self) -> TaskSpec {
         match self {
-            Embed { texts, mode, model, target } => {
+            Embed { texts, mode, model, target, precision } => {
                 Embedding {
                     task: EmbeddingTask {
                         input: Many(texts.clone()),
                         model: model.clone(),
                         mode: *mode,
+                        precision: *precision,
                         target: None,
                         extensions: Extensions::default(),
                     },

@@ -19,7 +19,7 @@ use std::clone::Clone;
 use std::fs::create_dir;
 use std::fs::write;
 use std::result::Result::Err;
-
+use crate::a::task_options::TaskOptions;
 #[test]
 fn a_failed_batch_does_not_persist_the_overlay() {
     let tmp = TempIngest::new();
@@ -28,12 +28,15 @@ fn a_failed_batch_does_not_persist_the_overlay() {
     write(root.join("a.txt"), "some text").unwrap();
     let config = tmp.config();
     let resident = Resident::open(config.clone()).unwrap();
-    assert_eq!(resident.index_tree("docs", & root).unwrap().entries_written, 1);
+    assert_eq!(
+        resident.index_tree("docs", & root, TaskOptions::default()).unwrap()
+        .entries_written, 1
+    );
     let index = resident.core.store("docs").unwrap().index();
     let before = index.stamps();
     resident.core.engine.shutdown().unwrap();
     write(root.join("b.txt"), "more text").unwrap();
-    let failure = resident.index_tree("docs", &root);
+    let failure = resident.index_tree("docs", &root, TaskOptions::default());
     assert!(
         matches!(& failure, Err(ResidentError::Task(message)) if message
         .contains("overlay")), "{failure:?}"

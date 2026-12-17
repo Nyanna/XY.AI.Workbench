@@ -37,7 +37,6 @@ use crate::d::ram_data::RamData::Floats;
 use std::iter::Iterator;
 use std::option::Option::Some;
 use std::result::Result::Ok;
-
 #[test]
 fn gpu_rows_match_the_cpu_runner_and_keep_their_task() {
     let tasks: [&[&str]; 2] = [
@@ -52,14 +51,19 @@ fn gpu_rows_match_the_cpu_runner_and_keep_their_task() {
     let (steps, gpu_tasks, pad) = token_steps(&tasks);
     let mut batch = exec_batch(steps, Some(pad));
     let (_backend, mut lane) = gpu_laneGpuLane();
-    assert_eq!(runner.run(&mut lane, &mut batch), Launch::Pending);
+    assert_eq!(runner.run(& mut lane, & mut batch), Launch::Pending);
     lane.record_event().unwrap().wait().unwrap();
     runner.collect(&mut lane, batch, Ok(()));
-
-    let cpu = EncodeRunner { sub: e5_subengine(), closer: test_closer(), dimension: 384 };
+    let cpu = EncodeRunner {
+        sub: e5_subengine(),
+        closer: test_closer(),
+        dimension: 384,
+        profiles: None,
+    };
     let (steps, cpu_tasks, pad) = token_steps(&tasks);
-    assert_eq!(cpu.run(&mut test_lane(), &mut exec_batch(steps, Some(pad))), Launch::Finished);
-
+    assert_eq!(
+        cpu.run(& mut test_lane(), & mut exec_batch(steps, Some(pad))), Launch::Finished
+    );
     let mut rows = 0;
     for (gpu, cpu) in gpu_tasks.iter().zip(&cpu_tasks) {
         let (Ok(Floats(g)), Ok(Floats(c))) = (task_output(gpu), task_output(cpu)) else {
@@ -74,8 +78,8 @@ fn gpu_rows_match_the_cpu_runner_and_keep_their_task() {
     }
     assert_eq!(rows, 3);
     assert_eq!(
-        runner.closer.counters.snapshot().ops,
-        vec![(DeviceClass::Gpu(0), OpClass::Embedding, 2)]
+        runner.closer.counters.snapshot().ops, vec![(DeviceClass::Gpu(0),
+        OpClass::Embedding, 2)]
     );
     assert!(runner.pending.lock().unwrap().is_empty());
 }

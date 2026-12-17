@@ -35,7 +35,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-
 /// Reads and checks the Similarity step of a scorer resource on `device`. `default_index` is the
 /// index the step scores when its requirements name none.
 pub(crate) fn similarity_request<'a>(
@@ -50,11 +49,8 @@ pub(crate) fn similarity_request<'a>(
             op_error(device, kind, "the scorer resource runs Similarity and TopK only"),
         );
     }
-    let Some(Ram(Floats(query))) = step_input(&step.step.node.input)
-    else {
-        return Err(
-            Contract("Similarity expects a query vector".to_string()),
-        );
+    let Some(Ram(Floats(query))) = step_input(&step.step.node.input) else {
+        return Err(Contract("Similarity expects a query vector".to_string()));
     };
     if let Some(dim) = op.descriptor.params.dimension.filter(|d| *d != query.len()) {
         return Err(
@@ -69,7 +65,11 @@ pub(crate) fn similarity_request<'a>(
         None => Scoring::default(),
         Some(name) => {
             parse_scoring(name)
-                .ok_or_else(|| op_error(device, kind, format!("unknown scoring {name:?}")))?
+                .ok_or_else(|| op_error(
+                    device,
+                    kind,
+                    format!("unknown scoring {name:?}"),
+                ))?
         }
     };
     let params = SimilarityParams {
@@ -83,7 +83,10 @@ pub(crate) fn similarity_request<'a>(
         top_k: usize::MAX,
         scope: op.config.scope.clone().unwrap_or(All),
         scoring,
-        precision: op.config.precision.unwrap_or_default(),
+        precision: op
+            .config
+            .precision
+            .ok_or_else(|| Contract("Similarity expects a task precision wish".into()))?,
         extensions: Extensions::default(),
     };
     Ok(SimilarityRequest { query, params })

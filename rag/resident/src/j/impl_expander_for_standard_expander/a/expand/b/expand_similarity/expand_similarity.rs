@@ -43,7 +43,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-
 pub(crate) fn expand_similarity(
     spec: &SimilaritySpec,
     models: &ModelDescriptors,
@@ -76,30 +75,31 @@ pub(crate) fn expand_similarity(
     match &spec.scorer {
         Vector(scoring) => {
             let chain = vec![
-                planExpander(OperationKind::Similarity, params(ResourceKind::Scorer,
-                Any, Some(& index)).with_dimension(descriptor
-                .dimension), OperationConfig { scorer : Some(format!("{scoring:?}")),
-                scope : Some(scope), dtype : Some(descriptor.storage_dtype), precision :
-                Some(spec.params.precision), ..OperationConfig::default() },),
-                planExpander(OperationKind::TopK, params(ResourceKind::Scorer,
-                Any, Some(& index)).with_top_k(top_k),
-                OperationConfig::default(),),
+                planExpander(OperationKind::Similarity, params(ResourceKind::Scorer, Any,
+                Some(& index)).with_dimension(descriptor.dimension), OperationConfig {
+                scorer : Some(format!("{scoring:?}")), scope : Some(scope), dtype :
+                Some(descriptor.storage_dtype), precision : Some(spec.params.precision),
+                ..OperationConfig::default() },), planExpander(OperationKind::TopK,
+                params(ResourceKind::Scorer, Any, Some(& index)).with_top_k(top_k),
+                OperationConfig { precision : Some(spec.params.precision),
+                ..OperationConfig::default() },),
             ];
             Ok(("similarity", chain))
         }
         CrossEncoder(name) => {
             let chain = vec![
-                planExpander(Tokenization, params(Tokenizer,
-                CpuOnly, Some(& index),), OperationConfig {
-                max_seq_len : Some(descriptor.max_seq_len), scope : Some(scope.clone()),
+                planExpander(Tokenization, params(Tokenizer, CpuOnly, Some(& index),),
+                OperationConfig { max_seq_len : Some(descriptor.max_seq_len), scope :
+                Some(scope.clone()), precision : Some(spec.params.precision),
                 ..OperationConfig::default() },), planExpander(OperationKind::Inference,
-                params(ResourceKind::CrossEncoder, Any, None),
-                OperationConfig { scorer : Some(name.clone()), dtype : Some(descriptor
-                .storage_dtype), ..OperationConfig::default() },),
+                params(ResourceKind::CrossEncoder, Any, None), OperationConfig { scorer :
+                Some(name.clone()), dtype : Some(descriptor.storage_dtype), precision :
+                Some(spec.params.precision), ..OperationConfig::default() },),
                 planExpander(OperationKind::Similarity,
-                params(ResourceKind::CrossEncoder, Any, Some(&
-                index)).with_top_k(top_k), OperationConfig { scorer : Some(name.clone()),
-                scope : Some(scope), ..OperationConfig::default() },),
+                params(ResourceKind::CrossEncoder, Any, Some(& index)).with_top_k(top_k),
+                OperationConfig { scorer : Some(name.clone()), scope : Some(scope),
+                precision : Some(spec.params.precision), ..OperationConfig::default()
+                },),
             ];
             Ok(("similarity/cross-encoder", chain))
         }

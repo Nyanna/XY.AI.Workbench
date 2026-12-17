@@ -1,6 +1,5 @@
 use crate::b::hit_result::HitResult;
 use crate::g::index_store::IndexStore;
-use crate::a::precision::Precision;
 use crate::q::resident::Resident;
 use crate::p::resident_core::resident_core::ResidentCore;
 use crate::a::resident_error::ResidentError;
@@ -10,18 +9,18 @@ use std::convert::AsRef;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-
+use crate::a::task_options::TaskOptions;
 impl Resident {
     /// Searches an open index and returns up to `top_k` hits, highest score first.
-    /// Each sub-engine uses the calibrated scoring profile closest to `precision`.
+    /// The task-wide `precision` wish applies to query encoding and similarity scoring.
     pub fn search(
         &self,
         index: &str,
         query: &str,
         top_k: usize,
-        precision: Precision,
+        options: TaskOptions,
     ) -> Result<Vec<SearchHit>, ResidentError> {
-        let hits = self.core.search_vector(query, index, top_k, precision)?;
+        let hits = self.core.search_vector(query, index, top_k, options.precision)?;
         if hits.is_empty() {
             return Ok(Vec::new());
         }

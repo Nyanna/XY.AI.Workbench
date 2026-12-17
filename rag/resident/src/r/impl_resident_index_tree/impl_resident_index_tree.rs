@@ -37,14 +37,15 @@ use std::result::Result;
 use std::string::ToString;
 use std::time::Instant;
 use tokenizers::Tokenizer;
-
+use crate::a::task_options::TaskOptions;
 impl Resident {
-    /// Writes passage embeddings to an open index. Reported writes are in the overlay until
-    /// `save` or `shutdown`. An observed task failure stops new submissions but does not roll back writes.
+    /// Writes passage embeddings using one precision wish for the ingest tasks.
+    /// The wish does not change chunking, device placement, or the document storage format.
     pub fn index_tree(
         &self,
         index: &str,
         root: &Path,
+        options: TaskOptions,
     ) -> Result<IndexReport, ResidentError> {
         let started = Instant::now();
         let store = self
@@ -63,9 +64,7 @@ impl Resident {
         let root_name = root_path
             .to_str()
             .ok_or_else(|| {
-                Config(
-                    format!("index root is not UTF-8: {}", root_path.display()),
-                )
+                Config(format!("index root is not UTF-8: {}", root_path.display()))
             })?;
         let descriptor = resident_descriptor(&self.config.model_dir)?;
         let tokenizer_path = self.config.model_dir.join(TOKENIZER_FILE_NAME);
@@ -81,7 +80,7 @@ impl Resident {
         let chunker = Chunker::with_prefix(&tokenizer, cfg, &descriptor.passage_prefix)
             .map_err(Config)?;
         let mut report = IndexReport::default();
-        let mut batches = IngestBatches::new(&self.core, store);
+        let mut batches = IngestBatches::new(&self.core, store, options.precision);
         let result = visit_tree(
                 root,
                 &self.config.filter,
@@ -89,9 +88,7 @@ impl Resident {
                     let chunks = chunker
                         .split(&text)
                         .map_err(|error| {
-                            Task(
-                                format!("{}: {error}", file.abs_path.display()),
-                            )
+                            Task(format!("{}: {error}", file.abs_path.display()))
                         })?;
                     if chunks.is_empty() {
                         report.files_skipped += 1;

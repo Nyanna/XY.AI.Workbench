@@ -11,17 +11,29 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-
+use crate::a::precision::Precision;
 impl ResidentCore {
-    pub(crate) fn embed_query(&self, query_text: &str) -> Result<Vec<f32>, ResidentError> {
-        match self.embed(vec![query_text.to_owned()], Query, None)? {
-            Embeddings(mut rows) if rows.len() == 1 && rows[0].len() == self.dimension => {
+    pub(crate) fn embed_query(
+        &self,
+        query_text: &str,
+        precision: Precision,
+    ) -> Result<Vec<f32>, ResidentError> {
+        match self.embed(vec![query_text.to_owned()], Query, None, precision)? {
+            Embeddings(
+                mut rows,
+            ) if rows.len() == 1 && rows[0].len() == self.dimension => {
                 Ok(rows.swap_remove(0))
             }
-            _ => Err(Task(format!(
-                "a query embedding must yield exactly one vector of dimension {}",
-                self.dimension,
-            ))),
+            _ => {
+                Err(
+                    Task(
+                        format!(
+                            "a query embedding must yield exactly one vector of dimension {}",
+                            self.dimension,
+                        ),
+                    ),
+                )
+            }
         }
     }
 }

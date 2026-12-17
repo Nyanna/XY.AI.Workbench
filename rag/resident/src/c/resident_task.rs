@@ -9,7 +9,6 @@ use std::cmp::PartialEq;
 use std::option::Option;
 use std::string::String;
 use std::vec::Vec;
-
 /// Task data of the resident engine.
 ///
 /// Operation I/O contract. `rows` comes from the input (texts, token sequences, write-plan
@@ -37,6 +36,7 @@ pub(crate) enum ResidentTask {
         mode: EmbeddingMode,
         model: ModelId,
         target: Option<IndexWriteRequest>,
+        precision: Precision,
     },
     Search {
         query: Vec<f32>,
@@ -44,7 +44,7 @@ pub(crate) enum ResidentTask {
         model: ModelId,
         top_k: usize,
         scoring: Scoring,
-        /// Wish for the scoring steps; each sub-engine picks its closest calibrated profile.
+        /// Task-wide wish; each executing subengine selects from its own calibrated profiles.
         precision: Precision,
     },
 }

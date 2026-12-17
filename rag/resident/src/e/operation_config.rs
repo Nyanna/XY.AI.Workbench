@@ -7,7 +7,6 @@ use std::cmp::PartialEq;
 use std::default::Default;
 use std::option::Option;
 use std::string::String;
-
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct OperationConfig {
     pub(crate) scorer: Option<String>,
@@ -16,6 +15,6 @@ pub(crate) struct OperationConfig {
     pub(crate) max_seq_len: Option<usize>,
     pub(crate) dtype: Option<DTypeD>,
     pub(crate) scope: Option<Scope>,
-    /// Precision wish of the task for scoring steps.
+    /// The task-wide precision wish, independent of placement.
     pub(crate) precision: Option<Precision>,
 }

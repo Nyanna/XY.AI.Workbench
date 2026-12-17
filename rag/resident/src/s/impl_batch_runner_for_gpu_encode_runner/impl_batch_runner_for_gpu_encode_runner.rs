@@ -59,8 +59,45 @@ use std::string::String;
 use std::string::ToString;
 use std::time::Instant;
 use std::vec::Vec;
-
+use crate::s::impl_batch_runner_for_gpu_encode_runner::b::launch_encode::a::gpu_encoder_work::{
+    gpu_encode_group, gpu_encoder_lease,
+};
+use log::warn;
+use std::sync::Arc;
 impl BatchRunner<ResidentStep> for GpuEncodeRunner {
+    fn activate(&self) -> Result<(), String> {
+        if let Some(profiles) = &self.profiles {
+            let sub = Arc::clone(&self.sub);
+            let models = self.encoders.clone();
+            if let Err(error) = profiles
+                .activate(move |dtype, batch| {
+                    let model = models
+                        .iter()
+                        .find(|(registered, _)| *registered == dtype)
+                        .map(|(_, model)| model)
+                        .ok_or_else(|| {
+                            format!("GPU encoder {dtype:?} is not registered")
+                        })?;
+                    let lease = gpu_encoder_lease(&sub, model, 0)?;
+                    if lease.handle.encoder.model.compute_dtype() != dtype {
+                        lease.release(Instant::now());
+                        return Err(
+                            format!("GPU encoder {model} does not compute in {dtype:?}"),
+                        );
+                    }
+                    let result = gpu_encode_group(&lease.handle, batch)
+                        .and_then(|rows| {
+                            rows.tensor.to_vec2::<f32>().map_err(|e| e.to_string())
+                        });
+                    lease.release(Instant::now());
+                    result
+                })
+            {
+                warn!("{:?} encoder calibration failed: {error}", self.closer.device);
+            }
+        }
+        Ok(())
+    }
     fn collect(
         &self,
         _lane: &mut Lane,
@@ -94,20 +131,24 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
             }
             (Some(pending), Err(e)) => {
                 release(&pending.staged);
-                pending.lease.release(Instant::now());
+                for lease in pending.leases {
+                    lease.release(Instant::now());
+                }
                 tasks.iter().map(|_| Err(fail(e.cause.clone()))).collect()
             }
             (Some(pending), Ok(())) => {
                 let total = spans.iter().map(|span| span.rows).sum();
-                let dim = pending.lease.handle.encoder.pool_norm.dim;
+                let dim = self.dimension;
                 let rows = if pending.staged.regions.iter().any(Option::is_none) {
                     catch_unwind(AssertUnwindSafe(|| pooled_rows(&pending, total)))
                         .unwrap_or_else(|payload| Err(panic_reason(payload.as_ref())))
                 } else {
                     Ok(Vec::new())
                 };
-                let PendingEncode { lease, staged, .. } = pending;
-                lease.release(Instant::now());
+                let PendingEncode { leases, staged, .. } = pending;
+                for lease in leases {
+                    lease.release(Instant::now());
+                }
                 let missing = fail("row was not encoded".into());
                 tasks
                     .iter()
@@ -144,7 +185,6 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
             self.closer.close_output(&mut step, outcome);
         }
     }
-
     fn discard(&self, batch: &ExecBatch<ResidentStep>) {
         let Some(key) = batch.tasks.first().map(|step| step.step.node.task_id) else {
             return
@@ -155,10 +195,11 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
                     workspace.release(*handle);
                 }
             }
-            pending.lease.release(Instant::now());
+            for lease in pending.leases {
+                lease.release(Instant::now());
+            }
         }
     }
-
     fn run(&self, lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
         let Some(seed) = batch.tasks.first() else {
             return Finished;
@@ -183,11 +224,7 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
                 Pending
             }
             Err(reason) => {
-                let error = op_error(
-                    self.closer.device,
-                    Embedding,
-                    reason,
-                );
+                let error = op_error(self.closer.device, Embedding, reason);
                 for mut step in take(&mut batch.tasks) {
                     self.closer.close(&mut step, Err(error.clone()));
                 }
@@ -196,18 +233,24 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
         }
     }
 }
-
 /// Host copy of the pooled rows of a completed batch; `result[p]` is concatenated row `p`.
-fn pooled_rows(pending: &PendingEncode, total: usize) -> Result<Vec<Option<Vec<f32>>>, String> {
+fn pooled_rows(
+    pending: &PendingEncode,
+    total: usize,
+) -> Result<Vec<Option<Vec<f32>>>, String> {
     let mut rows = vec![None; total];
     for (positions, tensor) in &pending.groups {
         let values: Vec<Vec<f32>> = tensor.tensor.to_vec2().map_err(|e| e.to_string())?;
         if values.len() != positions.len() {
-            return Err(format!("{} pooled rows for {} positions", values.len(), positions.len()));
+            return Err(
+                format!("{} pooled rows for {} positions", values.len(), positions.len()),
+            );
         }
         for (position, row) in positions.iter().zip(values) {
             let Some(slot) = rows.get_mut(*position as usize) else {
-                return Err(format!("row position {position} is outside of {total} rows"));
+                return Err(
+                    format!("row position {position} is outside of {total} rows"),
+                );
             };
             *slot = Some(row);
         }
