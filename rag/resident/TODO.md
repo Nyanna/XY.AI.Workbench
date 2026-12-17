@@ -1,4 +1,3 @@
-Autoapprove system beep bei Pass, mit actionbar symbol default aus
 Cleanup:
 - Methoden nur von tests und nicht im code aufgerufen werden bereinigen
 

@@ -294,8 +294,11 @@ public class AutoApprovePanel extends ViewPart {
   private void onDecision(Decision decision) {
     Entry entry = toEntry(decision);
     display.asyncExec(() -> {
-      if (!console.isDisposed())
-        append(entry);
+      if (console.isDisposed())
+        return;
+      append(entry);
+      if (approver.isEnabled() && decision.followUp() == null)
+        display.beep();
     });
   }
 
