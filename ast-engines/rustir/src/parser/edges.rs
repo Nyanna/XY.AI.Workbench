@@ -2,6 +2,8 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use crate::error::RustirResult;
 use crate::ir::Project;
+use crate::ir::ObjectKind::Macro;
+use crate::parser::dependencies::macro_calls;
 use crate::error::RustirError::{NotFound, Parse};
 use std::fs::read_to_string;
 pub fn load_edges(project: &mut Project, file: &Path) -> RustirResult<()> {
@@ -13,6 +15,17 @@ pub fn load_edges(project: &mut Project, file: &Path) -> RustirResult<()> {
     for (owner, mut dependencies) in edges.dependencies {
         dependencies.retain(|name| !is_module(project, name));
         if let Some(object) = project.objects.get(&owner) {
+            let is_macro = |name: &str| {
+                project.objects.get(name).is_some_and(|target| target.kind == Macro)
+            };
+            if object.dependencies.iter().any(|name| is_macro(name)) {
+                dependencies
+                    .extend(
+                        macro_calls(&object.body)
+                            .into_iter()
+                            .filter(|name| name != &owner && is_macro(name)),
+                    );
+            }
             for path in &object.dependencies {
                 if project.objects.variant_import(path).is_some() {
                     dependencies.push(path.clone());

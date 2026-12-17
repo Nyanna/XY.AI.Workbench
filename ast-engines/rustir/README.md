@@ -13,11 +13,13 @@ The IR holds no original source files or original module structure. Everything t
 ## CLI
 
 - `parse`: parse a project and report on its IR. Takes an optional edges file.
-- `render`: parse and write a crate to an output directory. Takes an optional edges file and a sources-only mode that replaces `src/` without rewriting `Cargo.toml`.
+- `render`: parse and write a crate to an output directory. Takes an optional edges file and a sources-only mode that replaces generated sources without rewriting `Cargo.toml`.
 - `render --fold-below <lines>`: objects shorter than this with exactly one user are merged into that user (default 10, `0` disables merging). Methods and impl blocks are never merged.
 - Exact flags are defined in `src/cli/args.rs`.
 
 `render` writes `test-only-objects.txt` in the output directory. It lists IR objects reached only through test code, one per line, grouped and sorted by their generated source paths. Names are sorted within each file, and objects without a generated file are listed last. Test-only reachability is computed before module folding; the sort uses the final layout. It excludes test objects themselves, unreferenced objects, and objects also reachable from non-test code, including the binary entry point and non-test root exports. The report is overwritten on every successful render, including in sources-only mode, and is empty when there are no matches.
+
+Cargo targets under `src/bin/` are separate consumers, not IR objects. A full render does not copy them. Sources-only rendering replaces the target's `src/bin/` with an unchanged copy from the input crate, or removes it if the input has none. For an in-place render, `src/bin/` stays in place. The existing target manifest must use the library name expected by the copied binaries. The `src/main.rs` entry point retains its existing handling.
 
 The output directory must be empty or previously generated. A foreign non-empty directory is refused.
 

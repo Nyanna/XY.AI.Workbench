@@ -83,6 +83,8 @@ pub struct Project {
     pub manifest: Manifest,
     pub root_exports: Vec<RootExport>,
     pub binary_entry: Option<String>,
+    /// Location of separate Cargo binaries, which are not part of the object graph.
+    pub cargo_bin_dir: Option<PathBuf>,
 }
 impl Project {
     pub fn new(root: PathBuf) -> Self {
@@ -99,6 +101,7 @@ impl Project {
             manifest: Manifest::default(),
             root_exports: Vec::new(),
             binary_entry: None,
+            cargo_bin_dir: None,
         }
     }
     pub fn is_exported(&self, name: &str) -> bool {

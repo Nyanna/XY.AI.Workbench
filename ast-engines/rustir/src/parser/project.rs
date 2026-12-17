@@ -38,7 +38,11 @@ pub fn parse_project(root: &Path) -> RustirResult<Project> {
         }
     };
     let main = source.join("main.rs");
-    let (parsed, lib) = load_sources(root, lib)?;
+    project.cargo_bin_dir = manifest_root
+        .join("Cargo.toml")
+        .is_file()
+        .then(|| source.join("bin"));
+    let (parsed, lib) = load_sources(root, lib, project.cargo_bin_dir.as_deref())?;
     let mut declared = Vec::new();
     for (file, (_, ast)) in &parsed {
         declarations(
@@ -148,8 +152,12 @@ fn manifest_root(root: &Path) -> PathBuf {
 fn load_sources(
     root: &Path,
     lib: Option<PathBuf>,
+    bin_dir: Option<&Path>,
 ) -> RustirResult<(Sources, Option<PathBuf>)> {
     let mut files = source_files(root)?;
+    if let Some(bin_dir) = bin_dir {
+        files.retain(|file| !file.starts_with(bin_dir));
+    }
     let lib = if let Some(lib) = lib {
         if !lib.is_file() {
             return Err(NotFound(lib));

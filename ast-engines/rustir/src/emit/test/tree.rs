@@ -10,8 +10,7 @@ use std::fs::{create_dir_all, read_dir, read_to_string, remove_dir_all, write};
 const BETA: &str = "//\n//\n//\n//\n//\n//\n//\n//\n//\nstruct Beta;";
 const BETA_FILE: &str = "//\n//\n//\n//\n//\n//\n//\n//\n//\npub(crate) struct Beta;\n";
 fn scratch(name: &str) -> PathBuf {
-    let dir = temp_dir()
-        .join(format!("rustir-emit-{name}-{}", std::process::id()));
+    let dir = temp_dir().join(format!("rustir-emit-{name}-{}", std::process::id()));
     let _ = remove_dir_all(&dir);
     dir
 }
@@ -73,8 +72,7 @@ fn hosted_tests_land_in_their_own_file_below_the_test_folder_of_their_module() {
     assert!(
         module.ends_with("\n#[cfg(test)]\n#[path = \"test/alpha.rs\"]\nmod tests;\n")
     );
-    let declarations = read_to_string(dir.join("src/a/alpha/test/alpha.rs"))
-        .unwrap();
+    let declarations = read_to_string(dir.join("src/a/alpha/test/alpha.rs")).unwrap();
     assert_eq!(
         declarations, "#[path = \"alpha/alpha_works.rs\"]\npub(crate) mod alpha_works;\n"
     );
@@ -159,18 +157,8 @@ fn method_visibility_follows_the_incoming_edges() {
                 "impl Foo {\n    fn unused() {}\n}",
                 &["impl Foo"],
             ),
-            (
-                "run",
-                Function,
-                "pub fn run() { Foo::make(); }",
-                &["impl Foo::make"],
-            ),
-            (
-                "walk",
-                Function,
-                "pub fn walk() { Foo::make(); }",
-                &["impl Foo::make"],
-            ),
+            ("run", Function, "pub fn run() { Foo::make(); }", &["impl Foo::make"]),
+            ("walk", Function, "pub fn walk() { Foo::make(); }", &["impl Foo::make"]),
         ],
         &[("impl Foo::make", "impl Foo"), ("impl Foo::unused", "impl Foo")],
     );
@@ -191,12 +179,7 @@ fn trait_impl_members_are_rendered_as_one_block() {
     let project = with_objects(
         &[
             ("Foo", Struct, "struct Foo;", &[]),
-            (
-                "Tr",
-                Trait,
-                "trait Tr {\n    fn a(&self);\n    fn b(&self);\n}",
-                &[],
-            ),
+            ("Tr", Trait, "trait Tr {\n    fn a(&self);\n    fn b(&self);\n}", &[]),
             ("impl Tr for Foo", Impl, "impl Tr for Foo {}", &["Foo", "Tr"]),
             (
                 "impl Tr for Foo::a",
@@ -238,8 +221,7 @@ fn root_files_are_written() {
     assert!(lib.contains("pub mod a;\n"));
     assert!(! lib.contains("pub use"));
     assert_eq!(
-        read_to_string(dir.join("src/main.rs")).unwrap(),
-        "use demo::a::main_::main;\n"
+        read_to_string(dir.join("src/main.rs")).unwrap(), "use demo::a::main_::main;\n"
     );
     let manifest = read_to_string(dir.join("Cargo.toml")).unwrap();
     assert!(manifest.contains("name = \"demo\"") && manifest.contains("[[bin]]"));
@@ -304,12 +286,10 @@ fn missing_export_targets_are_reported_before_replacing_sources() {
             gate: None,
         });
     assert!(
-        matches!(write_sources(& project, & dir, FOLD_BELOW_LINES),
-        Err(InvalidExport { .. }))
+        matches!(write_sources(& project, & dir, FOLD_BELOW_LINES), Err(InvalidExport {
+        .. }))
     );
-    assert_eq!(
-        read_to_string(dir.join("src/lib.rs")).unwrap(), "fn original() {}\n"
-    );
+    assert_eq!(read_to_string(dir.join("src/lib.rs")).unwrap(), "fn original() {}\n");
 }
 #[test]
 fn sources_only_replaces_src_and_keeps_everything_else() {
@@ -318,13 +298,15 @@ fn sources_only_replaces_src_and_keeps_everything_else() {
     write(dir.join("Cargo.toml"), "[package]\nname = \"mine\"\n").unwrap();
     write(dir.join("notes.txt"), "keep").unwrap();
     write(dir.join("src/stale.rs"), "").unwrap();
+    create_dir_all(dir.join("src/bin")).unwrap();
+    write(dir.join("src/bin/stale.rs"), "").unwrap();
     write_sources(&sample(), &dir, FOLD_BELOW_LINES).unwrap();
     assert_eq!(
-        read_to_string(dir.join("Cargo.toml")).unwrap(),
-        "[package]\nname = \"mine\"\n"
+        read_to_string(dir.join("Cargo.toml")).unwrap(), "[package]\nname = \"mine\"\n"
     );
     assert_eq!(read_to_string(dir.join("notes.txt")).unwrap(), "keep");
     assert!(! dir.join("src/stale.rs").exists());
+    assert!(! dir.join("src/bin").exists());
     assert!(
         dir.join("src/a/alpha/alpha.rs").is_file() && dir.join("src/lib.rs").is_file()
     );

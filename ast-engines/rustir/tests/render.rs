@@ -152,6 +152,100 @@ fn local_enum_variant_imports_survive_rendering_with_and_without_edges() {
     }
 }
 #[test]
+fn rendering_keeps_cargo_bins_out_of_the_library() {
+    let project = fresh("bin-consumer");
+    write_fixture(
+        &project,
+        "Cargo.toml",
+        "[package]\nname = \"bin-consumer\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+    );
+    write_fixture(&project, "src/lib.rs", "pub fn value() -> u8 { 7 }");
+    let main = "mod helper; fn main() { assert_eq!(helper::value(), 7); }";
+    let helper = "pub fn value() -> u8 { bin_consumer::value() }";
+    write_fixture(&project, "src/bin/client/main.rs", main);
+    write_fixture(&project, "src/bin/client/helper.rs", helper);
+    write_fixture(&project, "edges.tsv", "main\tvalue\nvalue\t\n");
+    let edges = project.join("edges.tsv");
+    let output = project.join("rendered");
+    render(&project, &output, Some(&edges));
+    assert!(! output.join("src/bin").exists());
+    assert!(! output.join("src/main.rs").exists());
+    let target = fresh("bin-sources-only");
+    let manifest = read_to_string(project.join("Cargo.toml")).unwrap();
+    write_fixture(&target, "Cargo.toml", &manifest);
+    write_fixture(&target, "src/bin/stale.rs", "fn main() {}");
+    write_fixture(&project, "src/bin/client/data.txt", "asset\n");
+    let path = project.to_str().unwrap();
+    let source = project.join("src");
+    let result = rustir(
+        &[
+            "render",
+            source.to_str().unwrap(),
+            "--out",
+            target.to_str().unwrap(),
+            "--sources-only",
+            "--edges",
+            edges.to_str().unwrap(),
+        ],
+    );
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(& result.stderr));
+    assert!(! target.join("src/bin/stale.rs").exists());
+    assert_eq!(read_to_string(target.join("Cargo.toml")).unwrap(), manifest);
+    for (name, contents) in [
+        ("main.rs", main),
+        ("helper.rs", helper),
+        ("data.txt", "asset\n"),
+    ] {
+        assert_eq!(
+            read_to_string(target.join("src/bin/client").join(name)).unwrap(), contents
+        );
+    }
+    let run = cargo(&["run", "--quiet", "--bin", "client"], &target);
+    assert!(run.status.success(), "{}", String::from_utf8_lossy(& run.stderr));
+    let result = rustir(
+        &[
+            "render",
+            path,
+            "--out",
+            path,
+            "--sources-only",
+            "--edges",
+            edges.to_str().unwrap(),
+        ],
+    );
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(& result.stderr));
+    assert_eq!(read_to_string(project.join("src/bin/client/main.rs")).unwrap(), main);
+    assert_eq!(
+        read_to_string(project.join("src/bin/client/helper.rs")).unwrap(), helper
+    );
+    let run = cargo(&["run", "--quiet", "--bin", "client"], &project);
+    assert!(run.status.success(), "{}", String::from_utf8_lossy(& run.stderr));
+}
+#[test]
+fn nested_macro_calls_survive_missing_compiler_edges() {
+    let project = fresh("macro-edges");
+    write_fixture(
+        &project,
+        "Cargo.toml",
+        "[package]\nname = \"macro-edges\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+    );
+    write_fixture(
+        &project,
+        "src/lib.rs",
+        "macro_rules! piece { () => { \"edge\" } }\npub const TEXT: &str = concat!(piece!(), \"s\");\n",
+    );
+    write_fixture(&project, "edges.tsv", "TEXT\t\n");
+    let output = fresh("macro-rendered").join("crate");
+    render(&project, &output, Some(&project.join("edges.tsv")));
+    write_fixture(
+        &output,
+        "tests/consumer.rs",
+        "#[test] fn text() { assert_eq!(macro_edges::TEXT, \"edges\"); }",
+    );
+    let result = cargo(&["test", "--quiet"], &output);
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(& result.stderr));
+}
+#[test]
 fn replacing_sources_preserves_the_facade_for_cargo_consumers() {
     let fixture = fresh("facade");
     let manifest = "[package]\nname = \"facade-fixture\"\nversion = \"0.1.0\"\nedition = \"2021\"\n[lib]\nname = \"facade_api\"\npath = \"src/lib.rs\"\n";

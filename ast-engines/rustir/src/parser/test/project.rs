@@ -284,6 +284,22 @@ fn the_configured_library_root_is_read_without_collecting_consumers() {
     assert_eq!(project.binary_entry, None);
 }
 #[test]
+fn cargo_bin_targets_are_not_library_objects() {
+    let dir = scratch("bin-consumers");
+    write_fixture(&dir, "Cargo.toml", "[package]\nname = \"demo\"\n");
+    write_fixture(&dir, "src/lib.rs", "mod inner; pub use inner::run;");
+    write_fixture(&dir, "src/inner.rs", "pub fn run() {}");
+    write_fixture(&dir, "src/bin/demo.rs", "fn main() { run(); } fn run() {}");
+    write_fixture(&dir, "src/bin/other/main.rs", "mod helper; fn main() {}");
+    write_fixture(&dir, "src/bin/other/helper.rs", "fn helper() {}");
+    for input in [dir.clone(), dir.join("src")] {
+        let project = parse_project(&input).unwrap();
+        assert_eq!(project.objects.len(), 1);
+        assert!(project.objects.contains("run"));
+        assert_eq!(project.binary_entry, None);
+    }
+}
+#[test]
 fn a_source_directory_input_preserves_its_library_reexports() {
     let dir = scratch("source-directory-facade");
     write_fixture(&dir, "Cargo.toml", "[lib]\npath = \"src/lib.rs\"\n");
@@ -309,10 +325,14 @@ fn imports_from_the_package_library_are_internal() {
         "Cargo.toml",
         "[package]\nname = \"demo-app\"\n[lib]\nname = \"demo_api\"\npath = \"src/lib.rs\"\n[dependencies]\nother-dep = \"1\"\n",
     );
-    write_fixture(&dir, "src/lib.rs", "pub struct Value;");
     write_fixture(
         &dir,
-        "src/bin/demo.rs",
+        "src/lib.rs",
+        "extern crate self as demo_api; mod consumer; pub struct Value;",
+    );
+    write_fixture(
+        &dir,
+        "src/consumer.rs",
         "use demo_api::Value;
          fn from_library(_: Value, _: ::demo_api::Value, _: other_dep::External) {}",
     );

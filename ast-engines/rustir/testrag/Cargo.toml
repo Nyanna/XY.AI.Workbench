@@ -6,7 +6,7 @@ description = "Rendered output of the rag resident module"
 publish = false
 
 [lib]
-name = "testrag"
+name = "xy_ai_rag"
 path = "src/lib.rs"
 
 [dependencies]

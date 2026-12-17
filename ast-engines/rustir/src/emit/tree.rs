@@ -13,8 +13,14 @@ use crate::ir::{dependents, test_only_dependencies, ObjectKind, Project};
 use crate::emit::assemble::assemble;
 use crate::error::RustirError::{NotFound, TargetNotEmpty};
 use crate::ir::ObjectKind::Macro;
-use std::fs::{create_dir_all, read_dir, read_to_string, remove_dir_all, write};
-pub fn write_crate(project: &Project, target: &Path, fold_below: usize) -> RustirResult<()> {
+use std::fs::{
+    copy, create_dir_all, read_dir, read_to_string, remove_dir_all, remove_file, write,
+};
+pub fn write_crate(
+    project: &Project,
+    target: &Path,
+    fold_below: usize,
+) -> RustirResult<()> {
     validate_exports(project)?;
     prepare_target(target)?;
     let package = package_name(project);
@@ -27,18 +33,60 @@ pub fn write_crate(project: &Project, target: &Path, fold_below: usize) -> Rusti
     write(target.join("test-only-objects.txt"), report)?;
     Ok(())
 }
-pub fn write_sources(project: &Project, target: &Path, fold_below: usize) -> RustirResult<()> {
+pub fn write_sources(
+    project: &Project,
+    target: &Path,
+    fold_below: usize,
+) -> RustirResult<()> {
     validate_exports(project)?;
     let manifest = target.join("Cargo.toml");
     if !manifest.is_file() {
         return Err(NotFound(manifest));
     }
     let src = target.join("src");
+    let target_bin = src.join("bin");
+    let source_bin = project
+        .cargo_bin_dir
+        .as_deref()
+        .filter(|path| path.is_dir())
+        .map(|path| path.canonicalize())
+        .transpose()?;
+    let keep_bin = source_bin
+        .as_ref()
+        .is_some_and(|source| {
+            target_bin.canonicalize().is_ok_and(|target| target == *source)
+        });
     if src.is_dir() {
-        remove_dir_all(&src)?;
+        for entry in read_dir(&src)? {
+            let entry = entry?;
+            if keep_bin && entry.file_name() == "bin" {
+                continue;
+            }
+            if entry.file_type()?.is_dir() {
+                remove_dir_all(entry.path())?;
+            } else {
+                remove_file(entry.path())?;
+            }
+        }
     }
     let (_, report) = write_modules(project, &src, fold_below)?;
+    if let Some(source) = source_bin.filter(|_| !keep_bin) {
+        copy_bin_tree(&source, &target_bin)?;
+    }
     write(target.join("test-only-objects.txt"), report)?;
+    Ok(())
+}
+fn copy_bin_tree(source: &Path, target: &Path) -> RustirResult<()> {
+    create_dir_all(target)?;
+    for entry in read_dir(source)? {
+        let entry = entry?;
+        let path = target.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copy_bin_tree(&entry.path(), &path)?;
+        } else {
+            copy(entry.path(), path)?;
+        }
+    }
     Ok(())
 }
 fn validate_exports(project: &Project) -> RustirResult<()> {

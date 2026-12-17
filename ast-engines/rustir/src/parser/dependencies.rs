@@ -3,7 +3,7 @@ use proc_macro2::TokenStream;
 use syn::visit::Visit;
 use syn::Item;
 use syn::{ExprMethodCall, ImplItem, ItemImpl};
-use proc_macro2::TokenTree::{Group, Ident, Literal};
+use proc_macro2::TokenTree::{Group, Ident, Literal, Punct};
 use syn::{Macro, PatIdent, Path, parse_file};
 use syn::visit::{visit_expr_method_call, visit_pat_ident, visit_path};
 #[derive(Default)]
@@ -124,6 +124,34 @@ pub fn usage(body: &str) -> Option<Usage> {
     let mut collector = NameCollector::default();
     collector.visit_file(&file);
     Some(collector.finish())
+}
+pub fn macro_calls(body: &str) -> BTreeSet<String> {
+    let mut calls = BTreeSet::new();
+    if let Ok(tokens) = body.parse() {
+        scan_macro_calls(tokens, &mut calls);
+    }
+    calls
+}
+fn scan_macro_calls(tokens: TokenStream, calls: &mut BTreeSet<String>) {
+    let tokens: Vec<_> = tokens.into_iter().collect();
+    for (index, token) in tokens.iter().enumerate() {
+        if let Group(group) = token {
+            scan_macro_calls(group.stream(), calls);
+        }
+        let [Ident(name), Punct(bang), Group(_), ..] = &tokens[index..] else {
+            continue;
+        };
+        let prefix = &tokens[..index];
+        let qualified = matches!(
+            prefix, [.., Punct(a), Punct(b)] if a.as_char() == ':' && b.as_char() == ':'
+        );
+        let metavariable = matches!(
+            prefix, [.., Punct(dollar)] if dollar.as_char() == '$'
+        );
+        if bang.as_char() == '!' && !qualified && !metavariable {
+            calls.insert(name.to_string());
+        }
+    }
 }
 #[cfg(test)]
 #[path = "test/dependencies.rs"]
