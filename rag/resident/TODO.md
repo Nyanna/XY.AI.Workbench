@@ -1,9 +1,3 @@
-
-- IR qualifizierungen reduzieren -> müsste Resident korrigieren
-- Rendernamen ändern
-	- tests heißen wie das modul das sie einbindet plus test postfix
-	- keine fast lehren zwischenmodule
-
 - profiling läuft wohl nicht der profile, schnelle profilierung probieren
 - step 10b ausführen und prüfen
 	- indizierung optimieren mit weniger genauigkeit
