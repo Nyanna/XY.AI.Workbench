@@ -54,7 +54,7 @@ public class Elements {
 		public static final PrefixBlock TOKEN_STATS = new PrefixBlock(ProtocolParser.TOKEN_STATS, false);
 		public static final PrefixBlock SYSTEM_INIT = new PrefixBlock(ProtocolParser.SYSTEM_INIT, false);
 		public static final LinePrefixSection RESULT = new LinePrefixSection(AIAnswer.RESULT, false,
-				of(THINKING, THINKING_META, Basics.PARAGRAPH), of(NONE));
+				of(Basics.LINE_COMMENT, THINKING, THINKING_META, Basics.PARAGRAPH), of(NONE));
 		public static final AbstractNode[] ALL = of(THINKING_META, THINKING, TEXT, REASONING_TOKEN,
 				TOKEN_STATS, SYSTEM_INIT, RESULT);
 	}
