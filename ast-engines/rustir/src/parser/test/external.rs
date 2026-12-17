@@ -7,6 +7,7 @@ fn objects(source: &str) -> BTreeMap<String, ExternalObject> {
         &file,
         &BTreeSet::new(),
         &["local".into()].into(),
+        None,
         &mut objects,
     );
     objects

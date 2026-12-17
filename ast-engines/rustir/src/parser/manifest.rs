@@ -23,6 +23,9 @@ pub fn scan_manifest(text: &str) -> Manifest {
             manifest.dependencies.push_str(line);
             manifest.dependencies.push('\n');
         } else if section == "lib" {
+            if let Some(name) = quoted_value(trimmed, "name") {
+                manifest.lib_name = Some(name);
+            }
             if let Some(path) = quoted_value(trimmed, "path") {
                 manifest.lib_path = Some(path.into());
             }

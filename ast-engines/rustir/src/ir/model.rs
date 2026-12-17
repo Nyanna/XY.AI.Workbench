@@ -1,7 +1,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use crate::ir::ObjectTable;
-use self::ObjectKind::{Const, Enum, Function, Impl, Macro, Static, Struct, Trait, TypeAlias, Union};
+use self::ObjectKind::{
+    Const, Enum, Function, Impl, Macro, Static, Struct, Trait, TypeAlias, Union,
+};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Module {
     pub name: String,
@@ -56,6 +58,7 @@ pub struct ExternalObject {
 pub struct Manifest {
     pub package: Option<String>,
     pub edition: Option<String>,
+    pub lib_name: Option<String>,
     pub lib_path: Option<PathBuf>,
     pub dependencies: String,
     pub dependency_crates: BTreeSet<String>,

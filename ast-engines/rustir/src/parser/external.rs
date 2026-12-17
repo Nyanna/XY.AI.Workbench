@@ -20,11 +20,13 @@ pub fn collect_external_objects(
     file: &File,
     dependency_crates: &BTreeSet<String>,
     local_roots: &BTreeSet<String>,
+    own_library: Option<&str>,
     objects: &mut BTreeMap<String, ExternalObject>,
 ) {
     let mut collector = ExternalObjects {
         dependency_crates,
         local_roots,
+        own_library,
         scopes: Vec::new(),
         objects,
     };
@@ -34,6 +36,7 @@ type Scope = BTreeMap<String, Option<String>>;
 struct ExternalObjects<'a> {
     dependency_crates: &'a BTreeSet<String>,
     local_roots: &'a BTreeSet<String>,
+    own_library: Option<&'a str>,
     scopes: Vec<Scope>,
     objects: &'a mut BTreeMap<String, ExternalObject>,
 }
@@ -47,6 +50,9 @@ impl ExternalObjects<'_> {
         self.scopes = parent;
     }
     fn is_external_root(&self, root: &str, absolute: bool) -> bool {
+        if self.own_library == Some(root) {
+            return false;
+        }
         absolute || self.dependency_crates.contains(root)
             || matches!(root, "std" | "core" | "alloc")
             || (!self.local_roots.contains(root)
@@ -133,7 +139,9 @@ impl ExternalObjects<'_> {
                         .rename
                         .as_ref()
                         .map_or_else(|| root.clone(), |(_, alias)| alias.to_string());
-                    scope.insert(name, (root != "self").then_some(root));
+                    let external = root != "self"
+                        && self.own_library != Some(root.as_str());
+                    scope.insert(name, external.then_some(root));
                 }
                 other => {
                     if let Some((name, kind)) = describe(other) {

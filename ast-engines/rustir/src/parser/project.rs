@@ -18,11 +18,17 @@ pub fn parse_project(root: &Path) -> RustirResult<Project> {
         return Err(NotFound(root.to_path_buf()));
     }
     let mut project = Project::new(root.to_path_buf());
-    project.manifest = read_manifest(root)?;
+    let manifest_root = manifest_root(root);
+    project.manifest = read_manifest(&manifest_root)?;
+    let source = if manifest_root == root {
+        root.join("src")
+    } else {
+        root.to_path_buf()
+    };
     let lib = match &project.manifest.lib_path {
-        Some(path) => Some(root.join(path)),
+        Some(path) => Some(manifest_root.join(path)),
         None => {
-            Some(root.join("src/lib.rs"))
+            Some(source.join("lib.rs"))
                 .filter(|path| path.is_file())
                 .or_else(|| {
                     let path = root.join("lib.rs");
@@ -31,7 +37,7 @@ pub fn parse_project(root: &Path) -> RustirResult<Project> {
                 })
         }
     };
-    let main = root.join("src/main.rs");
+    let main = source.join("main.rs");
     let (parsed, lib) = load_sources(root, lib)?;
     let mut declared = Vec::new();
     for (file, (_, ast)) in &parsed {
@@ -51,16 +57,29 @@ pub fn parse_project(root: &Path) -> RustirResult<Project> {
         collect_items(file, text, &ast.items, &mut collected);
     }
     project.qualifiers = take(&mut collected.modules);
-    if let Some(package) = &project.manifest.package {
-        project.qualifiers.insert(package.replace('-', "_"));
+    let package_crate = project
+        .manifest
+        .package
+        .as_ref()
+        .map(|name| name.replace('-', "_"));
+    if let Some(name) = &package_crate {
+        project.qualifiers.insert(name.clone());
     } else if let Some(name) = root_module(root) {
         project.qualifiers.insert(name);
     }
+    let own_library = project
+        .manifest
+        .lib_name
+        .as_deref()
+        .or(package_crate.as_deref())
+        .filter(|_| lib.is_some());
+    project.qualifiers.extend(own_library.map(str::to_owned));
     for (_, ast) in parsed.values() {
         collect_external_objects(
             ast,
             &project.manifest.dependency_crates,
             &project.qualifiers,
+            own_library,
             &mut project.external_objects,
         );
     }
@@ -111,6 +130,20 @@ pub fn parse_project(root: &Path) -> RustirResult<Project> {
     link_members(&mut project.objects, &collected.members);
     project.objects.resolve_dependencies();
     Ok(project)
+}
+fn manifest_root(root: &Path) -> PathBuf {
+    if !root.join("Cargo.toml").is_file() {
+        let source = root.canonicalize().ok();
+        if let Some(parent) = source
+            .as_deref()
+            .filter(|path| path.ends_with("src"))
+            .and_then(Path::parent)
+            .filter(|path| path.join("Cargo.toml").is_file())
+        {
+            return parent.to_path_buf();
+        }
+    }
+    root.to_path_buf()
 }
 fn load_sources(
     root: &Path,

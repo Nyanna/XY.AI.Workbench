@@ -302,6 +302,32 @@ fn a_source_directory_input_preserves_its_library_reexports() {
     assert_eq!(export.gate.as_deref(), Some("unix"));
 }
 #[test]
+fn imports_from_the_package_library_are_internal() {
+    let dir = scratch("library-imports");
+    write_fixture(
+        &dir,
+        "Cargo.toml",
+        "[package]\nname = \"demo-app\"\n[lib]\nname = \"demo_api\"\npath = \"src/lib.rs\"\n[dependencies]\nother-dep = \"1\"\n",
+    );
+    write_fixture(&dir, "src/lib.rs", "pub struct Value;");
+    write_fixture(
+        &dir,
+        "src/bin/demo.rs",
+        "use demo_api::Value;
+         fn from_library(_: Value, _: ::demo_api::Value, _: other_dep::External) {}",
+    );
+    for input in [&dir, &dir.join("src")] {
+        let project = parse_project(input).unwrap();
+        assert_eq!(project.manifest.lib_name.as_deref(), Some("demo_api"));
+        assert!(project.qualifiers.contains("demo_api"));
+        assert_eq!(project.root_exports[0].target, "Value");
+        assert!(! project.external_objects.contains_key("Value"));
+        assert_eq!(project.external_objects["External"].path, "other_dep::External");
+        let user = project.objects.get("from_library").unwrap();
+        assert!(user.dependencies.iter().any(| name | name == "Value"));
+    }
+}
+#[test]
 fn gates_are_recorded_per_object() {
     let dir = scratch("gates");
     write_fixture(&dir, "a.rs", "#[cfg(unix)] mod m { pub fn f() {} }\npub fn g() {}");
