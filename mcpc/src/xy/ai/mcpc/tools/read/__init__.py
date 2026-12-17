@@ -29,15 +29,19 @@ class ReadError(Exception):
 class ReadItem:
     """One file (optionally sliced to a range) to read.
 
+    A negative limit selects a suffix. An explicit start can narrow that suffix.
+
     Attributes:
         path: Absolute path to file (must exist and be readable).
         min_line: Range start as line number, inclusive, 1-based. Mutually exclusive with
                   min_char and start.
-        max_line: Range end as line number, inclusive, 1-based. Mutually exclusive with
+        max_line: Range end as line number, inclusive, 1-based, or a negative count of
+                  lines to read from the end of the file. Mutually exclusive with
                   max_char and end.
         min_char: Range start as character offset, inclusive, 0-based. Mutually exclusive with
                   min_line and start.
-        max_char: Range end as character offset, exclusive, 0-based. Mutually exclusive with
+        max_char: Range end as character offset, exclusive, 0-based, or a negative count
+                  of characters to read from the end of the file. Mutually exclusive with
                   max_line and end.
         start: Range start as unique substring marker (inclusive). Mutually exclusive with
                min_line and min_char. Marker must occur exactly once in file.
@@ -135,6 +139,8 @@ def _read_one(item: ReadItem) -> ReadResult:
         region_start = item.min_char
     else:
         region_start = 0
+    tail_start = None
+    region_end = len(text)
     if item.end is not None:
         end_count = text.count(item.end)
         if end_count == 0:
@@ -143,11 +149,17 @@ def _read_one(item: ReadItem) -> ReadResult:
             raise ReadError(f'End marker is ambiguous – found {end_count} occurrences in file.')
         region_end = text.index(item.end) + len(item.end)
     elif item.max_line is not None:
-        region_end = line_end_offset(item.max_line)
+        if item.max_line < 0:
+            tail_start = line_start_offset(total_lines + item.max_line + 1)
+        else:
+            region_end = line_end_offset(item.max_line)
     elif item.max_char is not None:
-        region_end = item.max_char
-    else:
-        region_end = len(text)
+        if item.max_char < 0:
+            tail_start = max(0, len(text) + item.max_char)
+        else:
+            region_end = item.max_char
+    if tail_start is not None:
+        region_start = max(region_start, tail_start)
     if region_end < region_start:
         raise ReadError('Resolved end position must not lie before the resolved start position.')
     is_full_file = item.min_line is None and item.max_line is None and (
@@ -155,7 +167,9 @@ def _read_one(item: ReadItem) -> ReadResult:
             item.max_char is None) and (
                 item.start is None) and (
                     item.end is None)
-    if not is_full_file and len(text) and (region_end - region_start > 0.7 * len(text)):
+    if tail_start is not None:
+        is_full_file = region_start == 0
+    elif not is_full_file and len(text) and (region_end - region_start > 0.7 * len(text)):
         region_start = 0
         region_end = len(text)
         is_full_file = True
@@ -233,16 +247,14 @@ class ReadTool(ToolDefinition):
             'minimum': 1},
         'max_line': {
             'type': 'integer',
-                    'description': 'Range end: line number, inclusive, 1-based. Excludes end and max_char.',
-                    'minimum': 1},
+                    'description': 'Inclusive 1-based end line, or a negative count of lines from the file end (e.g. -10 reads the last 10 lines). Excludes end and max_char.'},
         'min_char': {
             'type': 'integer',
             'description': 'Range start: character offset, inclusive, 0-based. Excludes min_line.',
             'minimum': 0},
         'max_char': {
             'type': 'integer',
-            'description': 'Range end: character offset, exclusive, 0-based. Excludes max_line.',
-            'minimum': 0},
+            'description': 'Exclusive 0-based end offset, or a negative count of characters from the file end. Excludes end and max_line.'},
         'start': {
             'type': 'string',
             'description': 'Range start: unique marker substring, inclusive. Excludes min_line and min_char.'},
