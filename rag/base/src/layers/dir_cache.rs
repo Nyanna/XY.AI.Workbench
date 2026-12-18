@@ -24,10 +24,8 @@ use std::sync::{Mutex, OnceLock};
 use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering::Relaxed;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
-
 use glob::{Pattern, PatternError};
 use lru::LruCache;
-
 /// Entries are re-checked against the filesystem at most this often;
 /// within this window a cache hit is trusted without any I/O.
 const STALE_AFTER: Duration = Duration::from_secs(5);
@@ -63,10 +61,7 @@ pub struct PathFilter {
 impl PathFilter {
     /// Builds a filter from glob pattern lists (already comma-split by
     /// the caller, e.g. the CLI).
-    pub fn new(
-        include: &[String],
-        exclude: &[String],
-    ) -> Result<Self, PatternError> {
+    pub fn new(include: &[String], exclude: &[String]) -> Result<Self, PatternError> {
         let compile = |pats: &[String]| -> Result<Vec<Pattern>, PatternError> {
             pats.iter().map(|p| Pattern::new(p)).collect()
         };
@@ -114,19 +109,15 @@ impl PathFilter {
         }
     }
 }
-/// Process-wide root + filter, installed once from the CLI and applied
-/// transparently by every [`DirCache::list`] call. A layer that needs a
-/// different scope can bypass this via [`DirCache::list_with_filter`].
-struct GlobalFilterConfig {
+struct FilterConfig {
     root: PathBuf,
     filter: PathFilter,
 }
-static GLOBAL_FILTER: OnceLock<GlobalFilterConfig> = OnceLock::new();
-/// Installs the process-wide include/exclude filter, relative to `root`.
-/// Intended to be called once at startup, before any query runs; later
-/// calls are ignored.
+static GLOBAL_FILTER: OnceLock<FilterConfig> = OnceLock::new();
+/// Installs the default include/exclude filter, relative to `root`.
+/// Intended to be called once at startup; later calls are ignored.
 pub fn configure_global_filter(root: PathBuf, filter: PathFilter) {
-    let _ = GLOBAL_FILTER.set(GlobalFilterConfig { root, filter });
+    let _ = GLOBAL_FILTER.set(FilterConfig { root, filter });
 }
 struct CacheEntry {
     mtime: SystemTime,
@@ -135,6 +126,7 @@ struct CacheEntry {
 }
 /// Bounded, mtime-validated in-memory cache of single-directory listings.
 pub struct DirCache {
+    filter: Option<FilterConfig>,
     inner: Mutex<LruCache<PathBuf, CacheEntry>>,
     /// Number of `list()` calls that could not be served from a fresh
     /// cache hit (cumulative since construction).
@@ -165,12 +157,17 @@ impl DirCacheStats {
 impl DirCache {
     pub fn new(capacity: usize) -> Self {
         Self {
+            filter: None,
             inner: Mutex::new(
                 LruCache::new(NonZeroUsize::new(capacity).expect("capacity must be > 0")),
             ),
             misses: AtomicU64::new(0),
             update_nanos: AtomicU64::new(0),
         }
+    }
+    pub(crate) fn with_filter(mut self, root: PathBuf, filter: PathFilter) -> Self {
+        self.filter = Some(FilterConfig { root, filter });
+        self
     }
     /// Cumulative miss/timing counters snapshot, see [`DirCacheStats`].
     pub fn stats(&self) -> DirCacheStats {
@@ -187,15 +184,16 @@ impl DirCache {
     /// Any path beyond the fresh-hit check counts as a cache miss, and
     /// the time it takes (including stat retrieval) is accumulated.
     pub fn list(&self, dir: &Path) -> IoResult<DirListing> {
-        self.list_global(dir, true)
+        self.list_filtered(dir, true)
     }
     pub(crate) fn list_revalidated(&self, dir: &Path) -> IoResult<DirListing> {
-        self.list_global(dir, false)
+        self.list_filtered(dir, false)
     }
-    fn list_global(&self, dir: &Path, allow_fresh: bool) -> IoResult<DirListing> {
+    fn list_filtered(&self, dir: &Path, allow_fresh: bool) -> IoResult<DirListing> {
         let listing = self.list_unfiltered(dir, allow_fresh)?;
+        let config = self.filter.as_ref().or_else(|| GLOBAL_FILTER.get());
         Ok(
-            match GLOBAL_FILTER.get() {
+            match config {
                 Some(cfg) if !cfg.filter.is_empty() => {
                     cfg.filter.apply(&listing, dir, &cfg.root)
                 }
@@ -245,8 +243,7 @@ impl DirCache {
                 );
             Ok(listing)
         })();
-        self.update_nanos
-            .fetch_add(start.elapsed().as_nanos() as u64, Relaxed);
+        self.update_nanos.fetch_add(start.elapsed().as_nanos() as u64, Relaxed);
         result
     }
     /// Returns the cached listing if it was checked recently enough to

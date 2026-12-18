@@ -16,7 +16,6 @@ use std::sync::{Arc, OnceLock, RwLock};
 use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering::Relaxed;
 use std::time::{Duration, Instant};
-
 use async_trait::async_trait;
 use futures::StreamExt;
 use futures::stream::FuturesUnordered;
@@ -24,7 +23,6 @@ use rayon::prelude::*;
 use serde_json::Value::{Object, String as JsonString};
 use serde_json::{json, Map};
 use tokio::select;
-
 use crate::core::layer::{Layer, LayerContext, LayerStage, LayerStatus};
 use crate::core::layer::LayerStage::Generate;
 use crate::core::persistence::LayerStorage;
@@ -34,13 +32,13 @@ use crate::layers::corpus_files::{
     collect_files, confirmed_removed, FileEntry, MAX_FILE_SIZE,
 };
 use crate::layers::dir_cache::DirCache;
-
 use super::index::{delete_entry, load_all, now_ns, store_entry, IndexEntry};
 use super::normalize::{normalize, normalize_bytes};
-use super::signature::{file_trigrams, query_trigrams, DEFAULT_PRUNE_MIN_COUNT, DEFAULT_PRUNE_RATIO};
+use super::signature::{
+    file_trigrams, query_trigrams, DEFAULT_PRUNE_MIN_COUNT, DEFAULT_PRUNE_RATIO,
+};
 use super::trie::{matches_at_least, CellMask, CompactTrie, QueryMask, TrieParams};
 use super::vocab::Vocab;
-
 const DIR_CACHE_CAPACITY: usize = 4096;
 const MAX_RUNTIME: Duration = Duration::from_secs(60);
 const START_CUTOFF_RATIO: f64 = 0.9;
@@ -189,9 +187,12 @@ pub struct TrigramLayer {
 }
 impl TrigramLayer {
     pub fn new() -> Self {
+        Self::with_cache(DirCache::new(DIR_CACHE_CAPACITY))
+    }
+    pub(crate) fn with_cache(cache: DirCache) -> Self {
         let params = TrieParams::new(16, 0, 4).expect("valid default trie params");
         Self {
-            cache: Arc::new(DirCache::new(DIR_CACHE_CAPACITY)),
+            cache: Arc::new(cache),
             params,
             cfg: Config::default(),
             state: OnceLock::new(),
@@ -369,11 +370,7 @@ impl Layer for TrigramLayer {
                             .spawn(move || search_file(&mirror, &abs, &needle))
                             .await
                             .unwrap_or_default();
-                        search_nanos
-                            .fetch_add(
-                                t0.elapsed().as_nanos() as u64,
-                                Relaxed,
-                            );
+                        search_nanos.fetch_add(t0.elapsed().as_nanos() as u64, Relaxed);
                         (rel, hits)
                     });
             }

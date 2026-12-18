@@ -3,6 +3,20 @@ use clap::Parser;
 use serde_yaml::{from_str, Value};
 use tempfile::tempdir;
 use super::{run, Cli};
+#[test]
+fn server_mode_uses_the_default_port() {
+    let cli = Cli::try_parse_from(["xyrag", "--server"]).unwrap();
+    assert!(cli.server);
+    assert_eq!(cli.port, 7143);
+    assert!(cli.query.is_empty());
+}
+#[test]
+fn server_port_can_be_overridden() {
+    let cli = Cli::try_parse_from(["xyrag", "--server", "--port", "8080"]).unwrap();
+    assert_eq!(cli.port, 8080);
+    assert!(Cli::try_parse_from(["xyrag", "--server", "--port", "65536"]).is_err());
+    assert!(Cli::try_parse_from(["xyrag", "--port", "8080"]).is_err());
+}
 fn status<'a>(output: &'a Value, id: &str) -> Option<&'a Value> {
     output["layers"]
         .as_sequence()

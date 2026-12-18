@@ -48,6 +48,10 @@ impl ResidentLayer {
             workers: None,
         })
     }
+    pub(crate) fn with_cache(mut self, cache: DirCache) -> Self {
+        self.cache = Arc::new(cache);
+        self
+    }
 }
 impl Default for ResidentLayer {
     fn default() -> Self {

@@ -20,7 +20,6 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering::Relaxed;
 use std::time::{Duration, Instant};
-
 use async_trait::async_trait;
 use futures::StreamExt;
 use futures::stream::FuturesUnordered;
@@ -28,13 +27,11 @@ use regex::Regex;
 use serde_json::Value::{Object, String as JsonString};
 use serde_json::{json, Map};
 use tokio::select;
-
 use crate::core::layer::{Layer, LayerContext, LayerStage, LayerStatus};
 use crate::core::layer::LayerStage::Generate;
 use crate::core::query::Query;
 use crate::core::result::{ResultEntry, ResultSet};
 use crate::layers::dir_cache::DirCache;
-
 /// Max number of directory listings kept in memory at once.
 const DIR_CACHE_CAPACITY: usize = 4096;
 /// Max number of line matches written back per query.
@@ -217,9 +214,10 @@ pub struct GrepLayer {
 }
 impl GrepLayer {
     pub fn new() -> Self {
-        Self {
-            cache: DirCache::new(DIR_CACHE_CAPACITY),
-        }
+        Self::with_cache(DirCache::new(DIR_CACHE_CAPACITY))
+    }
+    pub(crate) fn with_cache(cache: DirCache) -> Self {
+        Self { cache }
     }
 }
 impl Default for GrepLayer {
@@ -304,11 +302,7 @@ impl Layer for GrepLayer {
                             .spawn(move || search_file(&abs_path, &rel_path, &tokens))
                             .await
                             .unwrap_or_default();
-                        search_nanos
-                            .fetch_add(
-                                t0.elapsed().as_nanos() as u64,
-                                Relaxed,
-                            );
+                        search_nanos.fetch_add(t0.elapsed().as_nanos() as u64, Relaxed);
                         hits
                     });
             }

@@ -1,1 +1,2 @@
 - Server Modus mit REST (OpenAPI)
+- Logfile im temp systemfolder

@@ -1,0 +1,1 @@
+`xyrag --server` startet den HTTP-Server auf Port **7143**. Mit `xyrag --server --port 8080` lässt sich der Port ändern.

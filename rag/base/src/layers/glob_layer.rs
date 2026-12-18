@@ -10,18 +10,15 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
-
 use async_trait::async_trait;
 use glob::Pattern;
 use serde_json::Value::String as JsonString;
 use serde_json::{json, Map};
-
 use crate::core::layer::{Layer, LayerContext, LayerStage, LayerStatus};
 use crate::core::layer::LayerStage::Generate;
 use crate::core::query::Query;
 use crate::core::result::{ResultEntry, ResultSet};
 use crate::layers::dir_cache::DirCache;
-
 /// Max number of directory listings kept in memory at once.
 const DIR_CACHE_CAPACITY: usize = 4096;
 /// Max number of matches written back per query.
@@ -103,9 +100,10 @@ pub struct GlobLayer {
 }
 impl GlobLayer {
     pub fn new() -> Self {
-        Self {
-            cache: DirCache::new(DIR_CACHE_CAPACITY),
-        }
+        Self::with_cache(DirCache::new(DIR_CACHE_CAPACITY))
+    }
+    pub(crate) fn with_cache(cache: DirCache) -> Self {
+        Self { cache }
     }
 }
 impl Default for GlobLayer {
