@@ -1,10 +1,9 @@
 //! Weakly typed, dynamic query object of the RAG engine.
 use std::env::current_dir;
 use std::path::{MAIN_SEPARATOR, Path, PathBuf};
-
+use anyhow::{anyhow, Result};
 use serde_json::{Map, Value};
 use serde_json::Value::{Number, String as JsonString};
-
 fn default_document_root() -> PathBuf {
     current_dir().unwrap_or_else(|_| PathBuf::from("."))
 }
@@ -67,9 +66,7 @@ impl Query {
                     document_root.join(&dir_path)
                 };
                 let prefix = match search_root.strip_prefix(&document_root) {
-                    Ok(rel) => {
-                        rel.to_string_lossy().replace(MAIN_SEPARATOR, "/")
-                    }
+                    Ok(rel) => rel.to_string_lossy().replace(MAIN_SEPARATOR, "/"),
                     Err(_) => dir.trim_matches('/').to_string(),
                 };
                 (search_root, prefix)
@@ -93,6 +90,18 @@ impl Query {
             JsonString(s) => s.parse::<usize>().ok(),
             _ => None,
         }
+    }
+    /// Validates the shared precision preference, if supplied by the query.
+    pub fn precision(&self) -> Result<Option<u8>> {
+        let level = match self.get("precision") {
+            None => return Ok(None),
+            Some(Number(n)) => n.as_u64().and_then(|value| u8::try_from(value).ok()),
+            Some(JsonString(s)) => s.parse::<u8>().ok(),
+            _ => None,
+        };
+        level
+            .map(Some)
+            .ok_or_else(|| anyhow!("precision must be an integer from 0 to 255"))
     }
     /// Full copy of the fields for free analysis by layers.
     pub fn inspect(&self) -> Map<String, Value> {

@@ -1,10 +1,18 @@
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::{Path, PathBuf, MAIN_SEPARATOR};
 use std::sync::{Arc, Mutex};
 use anyhow::{anyhow, ensure, Context, Result};
 use async_trait::async_trait;
-use resident::{FileIndexConfig, FileIndexer, LineHit};
+use resident::DeviceSelection::Dual;
+use resident::{
+    ChunkingConfig, FileIndexConfig, FileIndexer, LineHit, Precision, TaskOptions,
+};
+use serde_json::Value::{Array, Null, Object};
 use serde_json::{json, Map, Value};
+use super::backend::{Backend, ResidentBackend, NORMALIZER_ID};
+use super::mirror::Prepared::{NoText, Ready};
+use super::mirror::{read_original, Mirror};
+use crate::core::layer::LayerStage::Generate;
 use crate::core::layer::{Layer, LayerContext, LayerStage, LayerStatus};
 use crate::core::persistence::LayerStorage;
 use crate::core::query::Query;
@@ -14,12 +22,6 @@ use crate::layers::corpus_files::{
 };
 use crate::layers::dir_cache::{DirCache, PathFilter};
 use crate::layers::trigram::normalize::normalize;
-use super::backend::{Backend, NORMALIZER_ID};
-use super::mirror::{read_original, Mirror};
-use super::mirror::Prepared::{NoText, Ready};
-use crate::core::layer::LayerStage::Generate;
-use serde_json::Value::{Array, Null, Object};
-use std::path::MAIN_SEPARATOR;
 /// Opt-in retrieval over a query-scoped view of per-source Resident indexes.
 pub struct ResidentLayer {
     cache: Arc<DirCache>,
@@ -27,12 +29,31 @@ pub struct ResidentLayer {
     indexer: Arc<Mutex<Option<Arc<FileIndexer>>>>,
 }
 impl ResidentLayer {
-    pub fn new(config: FileIndexConfig) -> Self {
+    /// Constructs an unloaded layer. `config.model_dir` must be absolute; devices are fixed to dual.
+    pub fn new(mut config: FileIndexConfig) -> Self {
+        config.devices = Dual;
         Self {
             cache: Arc::new(DirCache::new(4096)),
             config,
             indexer: Arc::default(),
         }
+    }
+    /// Overrides the model directory while keeping the default chunking and RAG's file size limit.
+    pub fn for_model(model_dir: PathBuf) -> Self {
+        Self::new(FileIndexConfig {
+            model_dir,
+            devices: Dual,
+            chunking: ChunkingConfig::default(),
+            max_file_bytes: MAX_FILE_SIZE,
+            workers: None,
+        })
+    }
+}
+impl Default for ResidentLayer {
+    fn default() -> Self {
+        let model_dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../resident/model/multilingual-e5-small");
+        Self::for_model(model_dir)
     }
 }
 #[async_trait]
@@ -43,6 +64,9 @@ impl Layer for ResidentLayer {
     fn stage(&self) -> LayerStage {
         Generate
     }
+    fn applies(&self, query: &Query) -> bool {
+        query.has("semanticQuery")
+    }
     async fn run(
         &self,
         query: &Query,
@@ -50,8 +74,9 @@ impl Layer for ResidentLayer {
         ctx: &LayerContext,
     ) -> LayerStatus {
         let mut status = LayerStatus::new(self.id(), self.stage());
-        let Some(text) = query.get_str("query").filter(|text| !text.trim().is_empty())
-        else {
+        let Some(text) = query
+            .get_str("semanticQuery")
+            .filter(|text| !text.trim().is_empty()) else {
             status.skipped = true;
             return status;
         };
@@ -62,6 +87,16 @@ impl Layer for ResidentLayer {
         let storage = Arc::clone(&ctx.storage);
         let indexer = Arc::clone(&self.indexer);
         let config = self.config.clone();
+        let mut options = TaskOptions::default();
+        match query.precision() {
+            Ok(Some(level)) => options.precision = Precision::new(level),
+            Ok(None) => {}
+            Err(error) => {
+                status.skipped = true;
+                status.detail.insert("error".into(), json!(error.to_string()));
+                return status;
+            }
+        }
         let result = ctx
             .cpu
             .spawn(move || {
@@ -77,18 +112,29 @@ impl Layer for ResidentLayer {
                             .map_err(|_| {
                                 anyhow!("Resident initialization lock poisoned")
                             })?;
-                        if let Some(indexer) = &*slot {
-                            return Ok(Arc::clone(indexer));
-                        }
-                        let indexer = Arc::new(
-                            FileIndexer::open_with_text_normalizer(
-                                config,
-                                NORMALIZER_ID,
-                                normalize,
-                            )?,
-                        );
-                        *slot = Some(Arc::clone(&indexer));
-                        Ok(indexer)
+                        let indexer = if let Some(indexer) = &*slot {
+                            Arc::clone(indexer)
+                        } else {
+                            ensure!(
+                                config.model_dir.is_absolute(),
+                                "Resident model path must be absolute"
+                            );
+                            let indexer = Arc::new(
+                                FileIndexer::open_with_text_normalizer(
+                                    config,
+                                    NORMALIZER_ID,
+                                    normalize,
+                                )?,
+                            );
+                            *slot = Some(Arc::clone(&indexer));
+                            indexer
+                        };
+                        Ok(
+                            Arc::new(ResidentBackend {
+                                indexer,
+                                options,
+                            }),
+                        )
                     },
                 )
             })

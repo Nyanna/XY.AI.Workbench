@@ -2,6 +2,7 @@ use std::fs::remove_file;
 use resident::FileIndexOutcome::Indexed;
 use std::ops::Range;
 use std::path::Path;
+use std::sync::Arc;
 use anyhow::Result;
 use resident::{FileIndex, FileIndexRequest, FileIndexer, LineHit, TaskOptions};
 pub(super) const NORMALIZER_ID: &str = "rag.trigram.v1";
@@ -26,10 +27,14 @@ pub(super) trait Backend {
         top_k: usize,
     ) -> Result<Vec<LineHit>>;
 }
-impl Backend for FileIndexer {
+pub(super) struct ResidentBackend {
+    pub(super) indexer: Arc<FileIndexer>,
+    pub(super) options: TaskOptions,
+}
+impl Backend for ResidentBackend {
     type Index = FileIndex;
     fn open(&self, path: &Path) -> Result<FileIndex> {
-        Ok(self.open_file_index(path)?)
+        Ok(self.indexer.open_file_index(path)?)
     }
     fn publish(
         &self,
@@ -41,18 +46,18 @@ impl Backend for FileIndexer {
             document_root: mirror.parent().expect("mirror has a parent"),
             relative_path: Path::new(mirror.file_name().expect("mirror has a filename")),
         };
-        let options = TaskOptions::default();
         let result = match delta {
             Some(delta) => {
-                self.update_normalized_file(
-                    request,
-                    parquet,
-                    &delta.remove,
-                    &delta.add,
-                    options,
-                )?
+                self.indexer
+                    .update_normalized_file(
+                        request,
+                        parquet,
+                        &delta.remove,
+                        &delta.add,
+                        self.options,
+                    )?
             }
-            None => self.index_normalized_file(request, options)?,
+            None => self.indexer.index_normalized_file(request, self.options)?,
         };
         let Indexed(result) = result else { return Ok(false) };
         if let Err(error) = result.write_parquet(parquet) {
@@ -68,6 +73,6 @@ impl Backend for FileIndexer {
         top_k: usize,
     ) -> Result<Vec<LineHit>> {
         let view = FileIndex::compose("rag.resident", indexes)?;
-        Ok(self.search(&view, query, top_k, TaskOptions::default())?)
+        Ok(self.indexer.search(&view, query, top_k, self.options)?)
     }
 }

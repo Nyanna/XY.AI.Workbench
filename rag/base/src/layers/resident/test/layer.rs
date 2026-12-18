@@ -1,12 +1,12 @@
-use std::fs::{copy, create_dir, metadata, read, read_to_string, remove_file, write, File};
+use std::fs::{
+    copy, create_dir, metadata, read, read_to_string, remove_file, write, File,
+};
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering::Relaxed;
 use std::time::Duration;
-
 use resident::ChunkingConfig;
 use resident::DeviceSelection::CpuOnly;
 use tempfile::{tempdir, TempDir};
-
 use crate::core::engine::Engine;
 use crate::core::engine::ExecutionMode::Sequential;
 use crate::core::persistence::PersistenceManager;
@@ -14,9 +14,7 @@ use crate::core::registry::LayerRegistry;
 use crate::layers::merge_layer::MergeLayer;
 use crate::layers::resident::backend::Delta;
 use crate::layers::trigram::TrigramLayer;
-
 use super::*;
-
 #[derive(Default)]
 struct Fake {
     updates: Mutex<Vec<(PathBuf, Option<Delta>)>>,
@@ -234,19 +232,20 @@ async fn cpu_layer_merges_with_trigram_and_reads_updated_original_lines() {
     create_dir(&content).unwrap();
     let document = content.join("document.txt");
     write(&document, "CaféCamel\nAdditional evidence\n").unwrap();
-    let layer = Arc::new(
-        ResidentLayer::new(FileIndexConfig {
-            model_dir: Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../resident/model/multilingual-e5-small"),
-            devices: CpuOnly,
-            chunking: ChunkingConfig {
-                max_tokens: 32,
-                overlap_tokens: 0,
-            },
-            max_file_bytes: MAX_FILE_SIZE,
-            workers: Some(2),
-        }),
-    );
+    let mut layer = ResidentLayer::new(FileIndexConfig {
+        model_dir: Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../resident/model/multilingual-e5-small"),
+        devices: CpuOnly,
+        chunking: ChunkingConfig {
+            max_tokens: 32,
+            overlap_tokens: 0,
+        },
+        max_file_bytes: MAX_FILE_SIZE,
+        workers: Some(2),
+    });
+    assert_eq!(layer.config.devices, Dual);
+    layer.config.devices = CpuOnly;
+    let layer = Arc::new(layer);
     let mut registry = LayerRegistry::new();
     registry.register(layer.clone()).unwrap();
     registry.register(Arc::new(TrigramLayer::new())).unwrap();
@@ -258,7 +257,7 @@ async fn cpu_layer_merges_with_trigram_and_reads_updated_original_lines() {
     query.set("query", json!("CaféCamel"));
     let (lexical, _) = engine.run_query(query.clone()).await.unwrap();
     assert!(lexical.entries() [0].get("ResidentScore").is_none());
-    query.set("resident", json!(true));
+    query.set("semanticQuery", json!("What evidence is available?"));
     let (first, statuses) = engine.run_query(query.clone()).await.unwrap();
     let status = statuses.iter().find(|status| status.layer_id == "resident").unwrap();
     assert_eq!(status.detail.get("indexes_refreshed"), Some(& json!(1)), "{status:?}");
@@ -276,7 +275,10 @@ async fn cpu_layer_merges_with_trigram_and_reads_updated_original_lines() {
         .set_modified(original + Duration::from_secs(2))
         .unwrap();
     layer.cache.expire(&content);
+    let indexer = layer.indexer.lock().unwrap().as_ref().unwrap().clone();
+    query.set("precision", json!("64"));
     let (updated, statuses) = engine.run_query(query).await.unwrap();
+    assert!(Arc::ptr_eq(& indexer, layer.indexer.lock().unwrap().as_ref().unwrap()));
     let status = statuses.iter().find(|status| status.layer_id == "resident").unwrap();
     assert_eq!(status.detail.get("indexes_refreshed"), Some(& json!(1)), "{status:?}");
     assert_eq!(
