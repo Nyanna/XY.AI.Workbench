@@ -1,16 +1,16 @@
 use std::fs::write as write_file;
-use xy_ai_rag::DeviceSelection::CpuOnly;
-use xy_ai_rag::OpClass::Embedding;
-use xy_ai_rag::OpClass::Similarity;
-use xy_ai_rag::OpClass::Tokenization;
+use xy_ai_resident::DeviceSelection::CpuOnly;
+use xy_ai_resident::OpClass::Embedding;
+use xy_ai_resident::OpClass::Similarity;
+use xy_ai_resident::OpClass::Tokenization;
 #[path = "turn_on_support/search_fixture.rs"]
 mod search_fixture;
 #[path = "turn_on_support/test_tree.rs"]
 mod test_tree;
-use xy_ai_rag::{DeviceClass, DeviceSelection, OpClass, Precision, Resident};
+use xy_ai_resident::{DeviceClass, DeviceSelection, OpClass, Precision, Resident};
 use search_fixture::{fixture, index_and_reopen};
 use test_tree::{config, watchdog, write};
-use xy_ai_rag::TaskOptions;
+use xy_ai_resident::TaskOptions;
 use std::process::Command;
 use std::fs::create_dir;
 use std::path::Path;

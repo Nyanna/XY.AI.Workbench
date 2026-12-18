@@ -56,7 +56,6 @@ use std::ops::Mul;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
-
 #[test]
 fn embed_and_search_run_on_the_gpu() {
     let (engine, store, counters, dir) = gpu_engine("gpu-handle-search");

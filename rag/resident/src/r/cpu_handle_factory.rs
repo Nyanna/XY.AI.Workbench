@@ -8,12 +8,12 @@ use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::f::step_output::StepOutput;
 use crate::j::subengine_handle::SubengineHandle;
-use crate::q::cpu_handle_factory_with_scoring::cpu_handle_factory_with_scoring::cpu_handle_factory_with_scoring;
 use std::option::Option::None;
-
+use crate::q::cpu_handle_factory_with_scoring::a::build_cpu_handle::build_cpu_handle::build_cpu_handle;
+use std::boxed::Box;
 pub(crate) fn cpu_handle_factory(
     cfg: CpuSetup,
     deps: CpuDeps,
 ) -> HandleFactory<ResidentTask, StepOutput, ResidentTaskError, ResidentStep, (), ()> {
-    cpu_handle_factory_with_scoring(cfg, deps, None)
+    Box::new(move |wiring| build_cpu_handle(cfg, deps, wiring, None))
 }

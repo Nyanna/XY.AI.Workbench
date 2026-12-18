@@ -1,11 +1,11 @@
-use xy_ai_rag::DeviceSelection::CpuOnly;
-use xy_ai_rag::ResidentError::Model;
+use xy_ai_resident::DeviceSelection::CpuOnly;
+use xy_ai_resident::ResidentError::Model;
 #[path = "turn_on_support/test_tree.rs"]
 mod test_tree;
 use std::io::ErrorKind;
-use xy_ai_rag::{DeviceSelection, Precision, Resident, ResidentError};
+use xy_ai_resident::{DeviceSelection, Precision, Resident, ResidentError};
 use test_tree::{config, watchdog, write};
-use xy_ai_rag::TaskOptions;
+use xy_ai_resident::TaskOptions;
 #[test]
 fn missing_model_returns_model_error() {
     watchdog(|scratch| {

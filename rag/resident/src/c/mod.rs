@@ -52,6 +52,7 @@ pub(crate) mod module_loader;
 pub(crate) mod node_queue;
 pub(crate) mod notification_topology;
 pub(crate) mod parquet_decoder;
+pub(crate) mod passage_chunking;
 pub(crate) mod pending_slot;
 pub(crate) mod placement;
 pub(crate) mod plan_error;

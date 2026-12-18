@@ -8,17 +8,17 @@ use std::sync::mpsc::channel;
 use std::sync::mpsc::RecvTimeoutError::Timeout;
 use std::thread::scope;
 use std::time::{Duration, Instant};
-use xy_ai_rag::DeviceClass::{Cpu, Gpu};
-use xy_ai_rag::DeviceSelection::{CpuOnly, Dual, GpuOnly};
+use xy_ai_resident::DeviceClass::{Cpu, Gpu};
+use xy_ai_resident::DeviceSelection::{CpuOnly, Dual, GpuOnly};
 use std::ffi::OsStr;
 use std::path::{absolute, PathBuf};
 #[path = "resident/index_status.rs"]
 mod index_status;
 use index_status::estimate_seconds;
 use std::sync::Mutex;
-use xy_ai_rag::IndexProgress;
-use xy_ai_rag::OpClass::Embedding;
-use xy_ai_rag::{
+use xy_ai_resident::IndexProgress;
+use xy_ai_resident::OpClass::Embedding;
+use xy_ai_resident::{
     DeviceStats, Precision, Resident, ResidentConfig, ResidentError, TaskOptions,
 };
 const USAGE: &str = "Usage:\n  resident index <index_path> <root> [--devices cpu|gpu|dual] [--precision <0..255>]\n  resident search <index_path> <query> [--top-k N] [--devices cpu|gpu|dual] [--repeat N] [--precision <0..255>]\n\n<index_path> can be relative or absolute; .parquet is optional.\n--repeat runs the same query on one open Resident (default: 1).";
@@ -57,7 +57,9 @@ fn run() -> Result<(), Box<dyn Error>> {
     while let Some(flag) = args.next() {
         match flag.as_str() {
             "--devices" => {
-                config.devices = match requiredArgument(&mut args, "--devices value")?.as_str() {
+                config.devices = match requiredArgument(&mut args, "--devices value")?
+                    .as_str()
+                {
                     "cpu" => CpuOnly,
                     "gpu" => GpuOnly,
                     "dual" => Dual,
@@ -221,7 +223,10 @@ fn print_stats(stats: DeviceStats) {
         println!("{device:<10} {:<20} {count:>12}", format!("{op:?}"));
     }
 }
-fn requiredArgument(args: &mut impl Iterator<Item = String>, name: &str) -> IoResult<String> {
+fn requiredArgument(
+    args: &mut impl Iterator<Item = String>,
+    name: &str,
+) -> IoResult<String> {
     args.next().ok_or_else(|| invalid(format!("missing {name}")))
 }
 fn positive(args: &mut impl Iterator<Item = String>, flag: &str) -> IoResult<usize> {

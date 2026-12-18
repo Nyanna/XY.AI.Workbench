@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::thread;
 use std::time::Duration;
-use xy_ai_rag::{DeviceSelection, ResidentConfig};
+use xy_ai_resident::{DeviceSelection, ResidentConfig};
 use std::env::temp_dir;
 use std::fs::create_dir;
 use std::fs::create_dir_all;
@@ -17,9 +17,7 @@ use std::sync::mpsc::RecvTimeoutError::Disconnected;
 use std::sync::mpsc::RecvTimeoutError::Timeout;
 use std::sync::mpsc::channel;
 use std::thread::spawn;
-
 struct TempTree(PathBuf);
-
 impl TempTree {
     fn new() -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
@@ -34,17 +32,14 @@ impl TempTree {
         }
     }
 }
-
 impl Drop for TempTree {
     fn drop(&mut self) {
         let _ = remove_dir_all(&self.0);
     }
 }
-
 pub(crate) fn model_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("model/multilingual-e5-small")
 }
-
 pub(crate) fn config(index_dir: &Path, devices: DeviceSelection) -> ResidentConfig {
     let mut config = ResidentConfig::new(model_dir(), index_dir);
     config.devices = devices;
@@ -52,14 +47,12 @@ pub(crate) fn config(index_dir: &Path, devices: DeviceSelection) -> ResidentConf
     config.indexes.push("docs".to_owned());
     config
 }
-
 pub(crate) fn write(root: &Path, relative: &str, content: impl AsRef<[u8]>) -> PathBuf {
     let path = root.join(relative);
     create_dir_all(path.parent().unwrap()).unwrap();
     write_file(&path, content).unwrap();
     path
 }
-
 pub(crate) fn watchdog(test: impl FnOnce(&Path) + Send + 'static) {
     let tree = TempTree::new();
     let path = tree.0.clone();

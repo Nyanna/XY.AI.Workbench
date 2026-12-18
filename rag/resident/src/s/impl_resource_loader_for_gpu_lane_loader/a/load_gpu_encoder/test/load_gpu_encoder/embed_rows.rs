@@ -35,7 +35,6 @@ use std::string::String;
 use std::string::ToString;
 use std::time::Instant;
 use std::vec::Vec;
-
 /// Runs one Embedding step per entry of `tasks` (already prefixed texts) as one batch and
 /// returns the task outputs in order.
 pub(crate) fn embed_rows(

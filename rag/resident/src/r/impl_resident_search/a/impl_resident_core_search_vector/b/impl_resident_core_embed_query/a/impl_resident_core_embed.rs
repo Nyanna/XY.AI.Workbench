@@ -14,7 +14,6 @@ use std::option::Option;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
-
 impl ResidentCore {
     pub(crate) fn embed(
         &self,

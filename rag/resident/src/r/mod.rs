@@ -18,6 +18,7 @@ pub(crate) mod impl_gpu_subengine_new;
 pub(crate) mod impl_gpu_subengine_request_model;
 pub(crate) mod impl_residency_backend_for_index_operations;
 pub(crate) mod impl_resident_discarded_search_hits;
+pub(crate) mod impl_resident_index_file;
 pub(crate) mod impl_resident_index_tree;
 pub(crate) mod impl_resident_save;
 pub(crate) mod impl_resident_search;

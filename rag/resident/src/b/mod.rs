@@ -196,7 +196,7 @@ pub(crate) mod derive_extensions;
 pub(crate) mod derive_params;
 #[cfg(target_arch = "x86_64")]
 pub(crate) mod detect_cpu_features_capability;
-#[cfg(not (target_arch = "x86_64"))]
+#[cfg(not(target_arch = "x86_64"))]
 pub(crate) mod detect_cpu_features_capability_detection;
 pub(crate) mod encode_segment_table;
 pub(crate) mod encoding_failed;

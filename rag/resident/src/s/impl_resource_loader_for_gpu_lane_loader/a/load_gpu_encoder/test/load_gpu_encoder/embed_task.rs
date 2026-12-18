@@ -10,7 +10,6 @@ use std::default::Default;
 use std::iter::Iterator;
 use std::option::Option;
 use std::string::ToString;
-
 pub(crate) fn embed_task(
     texts: &[&str],
     target: Option<IndexWriteRequest>,

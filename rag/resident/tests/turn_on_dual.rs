@@ -1,10 +1,10 @@
-use xy_ai_rag::DeviceSelection::Dual;
+use xy_ai_resident::DeviceSelection::Dual;
 #[path = "turn_on_support/test_tree.rs"]
 mod test_tree;
-use xy_ai_rag::{DeviceSelection, Precision, Resident};
+use xy_ai_resident::{DeviceSelection, Precision, Resident};
 use test_tree::{config, watchdog, write};
-use xy_ai_rag::OpClass::Similarity;
-use xy_ai_rag::TaskOptions;
+use xy_ai_resident::OpClass::Similarity;
+use xy_ai_resident::TaskOptions;
 #[test]
 fn dual_indexes_and_searches_a_small_corpus() {
     watchdog(|scratch| {

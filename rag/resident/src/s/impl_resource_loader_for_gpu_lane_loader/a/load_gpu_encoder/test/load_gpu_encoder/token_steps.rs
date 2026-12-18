@@ -29,10 +29,11 @@ use std::string::String;
 use std::string::ToString;
 use std::time::Instant;
 use std::vec::Vec;
-
 /// One Embedding step per entry of `tasks` (already prefixed texts), tokenized by the e5 CPU
 /// tokenizer; returns the steps, their task handles and the pad token id.
-pub(crate) fn token_steps(tasks: &[&[&str]]) -> (Vec<ResidentStep>, Vec<ResidentTaskHandle>, u32) {
+pub(crate) fn token_steps(
+    tasks: &[&[&str]],
+) -> (Vec<ResidentStep>, Vec<ResidentTaskHandle>, u32) {
     let sub = e5_subengine();
     let lane = test_lane();
     let ctx = CpuContext::new(&sub, &lane);

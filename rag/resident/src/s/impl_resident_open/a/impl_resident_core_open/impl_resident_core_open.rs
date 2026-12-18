@@ -62,7 +62,6 @@ use std::env::temp_dir;
 use std::env::var_os;
 use std::option::Option::None;
 use std::option::Option::Some;
-use std::path::Path;
 use std::path::PathBuf;
 use std::process;
 use std::result::Result::Err;
@@ -73,7 +72,8 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering;
 use std::vec::Vec;
-
+use crate::a::device_selection::DeviceSelection;
+use std::option::Option;
 impl ResidentCore {
     /// Opens the indexes and starts the engine on the selected devices. A GPU selection without a
     /// usable GPU fails with `ResidentError::Device`; there is no fallback to the CPU.
@@ -88,10 +88,30 @@ impl ResidentCore {
             indexes
                 .push(Arc::new(IndexStore::open(&cfg.index_dir, &name, &descriptor)?));
         }
+        Self::start(descriptor, cfg.devices, cfg.workers, gpus, indexes)
+    }
+    pub(crate) fn open_without_indexes(
+        descriptor: ModelDescriptor,
+        devices: DeviceSelection,
+        workers: Option<usize>,
+    ) -> Result<ResidentCore, ResidentError> {
+        let gpus = match devices {
+            CpuOnly => Vec::new(),
+            GpuOnly | Dual => gpu_ordinals()?,
+        };
+        Self::start(descriptor, devices, workers, gpus, Vec::new())
+    }
+    fn start(
+        descriptor: ModelDescriptor,
+        devices: DeviceSelection,
+        workers: Option<usize>,
+        gpus: Vec<u32>,
+        indexes: Vec<Arc<IndexStore>>,
+    ) -> Result<ResidentCore, ResidentError> {
         let counters = Arc::new(DeviceCounters::new());
         let plans = WritePlanRegistry::new();
         let late = ResidentLateSink::new();
-        let cpu_encodes = cfg.devices != GpuOnly;
+        let cpu_encodes = devices != GpuOnly;
         let mut cpu = resident_cpu_setup(
             &descriptor,
             cpu_encodes,
@@ -99,11 +119,11 @@ impl ResidentCore {
             plans.clone(),
             Arc::clone(&counters),
         );
-        if cfg.devices == Dual {
+        if devices == Dual {
             cpu.token_budget = 1024;
         }
-        let cpu_scoring_cache = (cpu_encodes && !indexes.is_empty())
-            .then(|| calibration_root(&cfg.index_dir).join("cpu-cosine"));
+        let calibration_dir = calibration_root();
+        let cpu_scoring_cache = calibration_dir.join("cpu-cosine");
         let deps = CpuDeps {
             models: Arc::new(ModelRegistry::with_builtin()),
             registrations: Arc::new(QueueRegistrations::new()),
@@ -135,24 +155,21 @@ impl ResidentCore {
                 plans.clone(),
                 Arc::clone(&counters),
             );
-            let scoring_cache = (!indexes.is_empty())
-                .then(|| calibration_root(&cfg.index_dir).join("gpu-dense"));
+            let scoring_cache = calibration_dir.join("gpu-dense");
             builder = builder
                 .handle_with(
                     gpu_subengine_name(ordinal),
                     gpu_handle_factory_with_scoring(gpu, scoring_cache),
                 );
         }
-        if let Some(workers) = cfg.workers {
+        if let Some(workers) = workers {
             let workers = workers.max(1);
             builder = builder
                 .workers(PoolConfig {
                     min_workers: workers,
                     max_workers: Some(workers),
                 });
-        } else if matches!(
-            cfg.devices, CpuOnly | Dual
-        ) {
+        } else if matches!(devices, CpuOnly | Dual) {
             builder = builder.workers(PoolConfig::for_cpu_work());
         }
         let engine = builder
@@ -178,22 +195,16 @@ impl ResidentCore {
         })
     }
 }
-
 pub(crate) static NEXT_WORK_DIR: AtomicU64 = AtomicU64::new(0);
-
 pub(crate) type ResidentLateSink = LateSink<ResidentTask, ResidentTaskError>;
-
-pub(crate) fn calibration_root(index_dir: &Path) -> PathBuf {
+pub(crate) fn calibration_root() -> PathBuf {
     var_os("XDG_CACHE_HOME")
         .filter(|dir| !dir.is_empty())
         .map(PathBuf::from)
-        .or_else(|| {
-            var_os("HOME").map(|dir| PathBuf::from(dir).join(".cache"))
-        })
-        .unwrap_or_else(|| index_dir.to_path_buf())
+        .or_else(|| { var_os("HOME").map(|dir| PathBuf::from(dir).join(".cache")) })
+        .unwrap_or_else(temp_dir)
         .join("xy-ai-resident")
 }
-
 /// CPU sub-engine setup of the resident engine; without `encode` the CPU only tokenizes, and
 /// `indexes` are the indexes it writes and scores.
 pub(crate) fn resident_cpu_setup(
@@ -218,7 +229,6 @@ pub(crate) fn resident_cpu_setup(
         counters,
     }
 }
-
 /// GPU sub-engine setup of device `ordinal` with 128 MiB of VRAM index segments (about 170k
 /// half-precision rows of the e5-small dimension) and 32 MiB of workspace.
 pub(crate) fn resident_gpu_setup(

@@ -9,7 +9,6 @@ use std::cmp::PartialEq;
 use std::option::Option;
 use std::string::String;
 use std::vec::Vec;
-
 /// Task data of the resident engine.
 ///
 /// Operation I/O contract. `rows` comes from the input (texts, token sequences, write-plan

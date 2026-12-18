@@ -9,12 +9,11 @@ use crate::f::step_output::StepOutput;
 use crate::j::subengine_handle::SubengineHandle;
 use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::build_gpu_handle::build_gpu_handle;
 use std::boxed::Box;
-use std::option::Option;
 use std::path::PathBuf;
-
+use std::option::Option::Some;
 pub(crate) fn gpu_handle_factory_with_scoring(
     cfg: GpuSetup,
-    scoring_cache: Option<PathBuf>,
+    scoring_cache: PathBuf,
 ) -> HandleFactory<ResidentTask, StepOutput, ResidentTaskError, ResidentStep, (), ()> {
-    Box::new(move |wiring| build_gpu_handle(cfg, wiring, scoring_cache))
+    Box::new(move |wiring| build_gpu_handle(cfg, wiring, Some(scoring_cache)))
 }

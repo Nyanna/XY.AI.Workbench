@@ -4,7 +4,6 @@ use std::clone::Clone;
 use std::cmp::PartialEq;
 use std::string::String;
 use std::vec::Vec;
-
 #[non_exhaustive]
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum RamData {

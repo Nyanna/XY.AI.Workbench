@@ -1,6 +1,5 @@
 use crate::a::chunk_chunk::ChunkChunk;
 use crate::a::chunk_meta::ChunkMeta;
-use crate::b::chunker::Chunker;
 use crate::a::chunking_config::ChunkingConfig;
 use crate::e::entry_store::EntryStore;
 use crate::r::impl_resident_index_tree::a::index_progress::IndexProgress;
@@ -15,7 +14,6 @@ use crate::b::resident_config::ResidentConfig;
 use crate::p::resident_core::resident_core::ResidentCore;
 use crate::a::resident_error::ResidentError;
 use crate::a::source_file::SourceFile;
-use crate::a::tokenizer_file_name::TOKENIZER_FILE_NAME;
 use crate::b::task_options::TaskOptions;
 use crate::a::tree_filter::TreeFilter;
 use crate::b::read_source::read_source;
@@ -49,8 +47,8 @@ use std::string::ToString;
 use std::sync::atomic::Ordering::SeqCst;
 use std::time::Instant;
 use std::vec::Vec;
-use tokenizers::Tokenizer;
-
+use crate::c::loaded_tokenizer::LoadedTokenizer;
+use crate::c::passage_chunking::{chunk_tokenizer, passage_chunker};
 impl Resident {
     /// Reports candidate discovery, chunk preparation and confirmed overlay writes.
     pub fn index_tree_with_progress(
@@ -80,18 +78,10 @@ impl Resident {
                 Config(format!("index root is not UTF-8: {}", root_path.display()))
             })?;
         let descriptor = resident_descriptor(&self.config.model_dir)?;
-        let tokenizer_path = self.config.model_dir.join(TOKENIZER_FILE_NAME);
-        let model_error = |error| Model(
-            format!("{}: {error}", tokenizer_path.display()),
-        );
-        let mut tokenizer = Tokenizer::from_file(&tokenizer_path)
-            .map_err(|error| model_error(error.to_string()))?;
-        tokenizer.with_padding(None);
-        tokenizer.with_truncation(None).map_err(|error| model_error(error.to_string()))?;
-        let mut cfg = self.config.chunking;
-        cfg.max_tokens = cfg.max_tokens.min(descriptor.max_seq_len);
-        let chunker = Chunker::with_prefix(&tokenizer, cfg, &descriptor.passage_prefix)
-            .map_err(Config)?;
+        let loaded = LoadedTokenizer::from_descriptor(&descriptor)
+            .map_err(|error| Model(format!("cannot load tokenizer: {error}")))?;
+        let tokenizer = chunk_tokenizer(loaded)?;
+        let chunker = passage_chunker(&tokenizer, self.config.chunking, &descriptor)?;
         let filter = &self.config.filter;
         let mut paths = Vec::new();
         let mut bytes_total = 0;

@@ -12,7 +12,6 @@ use std::string::String;
 use std::string::ToString;
 use std::time::Instant;
 use std::vec::Vec;
-
 /// Token ids per text: `prefix` before the normalized text, at most `max_seq_len` ids (the
 /// tokenizer's limit if `None`), a special last token kept.
 pub(crate) fn tokenize_texts(
@@ -33,7 +32,13 @@ pub(crate) fn tokenize_texts(
                 .tokenizer()
                 .encode(format!("{prefix}{normalized}"), true)
                 .map_err(|e| e.to_string())?;
-            Ok(cut(encoding.get_ids().to_vec(), encoding.get_special_tokens_mask(), limit))
+            Ok(
+                cut(
+                    encoding.get_ids().to_vec(),
+                    encoding.get_special_tokens_mask(),
+                    limit,
+                ),
+            )
         })
         .collect();
     lease.release(Instant::now());

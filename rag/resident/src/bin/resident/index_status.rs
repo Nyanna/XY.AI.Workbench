@@ -1,4 +1,4 @@
-use xy_ai_rag::IndexProgress;
+use xy_ai_resident::IndexProgress;
 pub(super) fn estimate_seconds(
     progress: IndexProgress,
     elapsed_seconds: f64,

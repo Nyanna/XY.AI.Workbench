@@ -1,17 +1,19 @@
-use xy_ai_rag::DeviceSelection::GpuOnly;
-use xy_ai_rag::OpClass::Embedding;
-use xy_ai_rag::OpClass::L2Normalization;
-use xy_ai_rag::OpClass::Pooling;
-use xy_ai_rag::OpClass::Similarity;
+use xy_ai_resident::DeviceSelection::GpuOnly;
+use xy_ai_resident::OpClass::Embedding;
+use xy_ai_resident::OpClass::L2Normalization;
+use xy_ai_resident::OpClass::Pooling;
+use xy_ai_resident::OpClass::Similarity;
 #[path = "turn_on_support/test_tree.rs"]
 mod test_tree;
-use xy_ai_rag::{DeviceClass, DeviceSelection, DeviceStats, OpClass, Precision, Resident};
+use xy_ai_resident::{
+    DeviceClass, DeviceSelection, DeviceStats, OpClass, Precision, Resident,
+};
 use test_tree::{config, watchdog, write};
 use std::env::{current_exe, var_os};
 use std::fs::{metadata, read, read_dir};
 use std::path::PathBuf;
 use std::process::Command;
-use xy_ai_rag::TaskOptions;
+use xy_ai_resident::TaskOptions;
 #[test]
 fn gpu_indexes_and_searches_without_cpu_fallback() {
     const CACHE_ENV: &str = "RESIDENT_TEST_GPU_CACHE";

@@ -28,7 +28,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
-
 impl<'a> IngestBatches<'a> {
     pub(crate) fn push(
         &mut self,

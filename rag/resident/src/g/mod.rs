@@ -18,6 +18,7 @@ pub(crate) mod gpu_lane_factory;
 pub(crate) mod index_entry;
 pub(crate) mod index_residency;
 pub(crate) mod index_store;
+pub(crate) mod open_entry_store;
 pub(crate) mod iteration_outcome;
 pub(crate) mod kernel_register;
 pub(crate) mod lane_pool;

@@ -39,7 +39,6 @@ use std::ops::Index;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
-
 #[test]
 fn search_ranks_the_matching_entry_first() {
     let (engine, store, counters, dir) = cpu_engine("cpu-handle-search");

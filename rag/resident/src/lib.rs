@@ -1,5 +1,4 @@
 #![allow(unused_imports)]
-
 pub(crate) mod a;
 pub(crate) mod b;
 pub(crate) mod c;
@@ -20,7 +19,6 @@ pub(crate) mod q;
 #[macro_use]
 pub(crate) mod r;
 pub(crate) mod s;
-
 pub use crate::a::chunking_config::ChunkingConfig;
 pub use crate::a::device_class::DeviceClass;
 pub use crate::a::device_selection::DeviceSelection;
@@ -30,6 +28,10 @@ pub use crate::a::resident_error::ResidentError;
 pub use crate::a::tree_filter::TreeFilter;
 pub use crate::b::resident_config::ResidentConfig;
 pub use crate::q::resident::Resident;
+pub use crate::r::impl_resident_index_file::file_index_result::FileIndexResult;
+pub use crate::r::impl_resident_index_file::file_indexer::{
+    FileIndexConfig, FileIndexOutcome, FileIndexRequest, FileIndexer,
+};
 pub use crate::r::impl_resident_index_tree::a::index_report::IndexReport;
 pub use crate::r::impl_resident_search::a::search_hit::SearchHit;
 pub use crate::r::impl_resident_stats::a::op_class::OpClass;

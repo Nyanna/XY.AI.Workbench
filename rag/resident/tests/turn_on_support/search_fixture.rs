@@ -1,7 +1,7 @@
 use std::path::Path;
-use xy_ai_rag::{DeviceStats, Precision, Resident, ResidentConfig, SearchHit};
+use xy_ai_resident::{DeviceStats, Precision, Resident, ResidentConfig, SearchHit};
 use crate::test_tree::write;
-use xy_ai_rag::TaskOptions;
+use xy_ai_resident::TaskOptions;
 const BREAD: &str = "Sauerteigbrot backen\nMehl, Wasser und Sauerteigstarter mischen. Den Teig gehen lassen und im heißen Ofen backen.\n";
 const HTTP: &str = "// Ein TCP-Listener nimmt Verbindungen entgegen.\n// HTTP-Anfrage parsen: Methode, Pfad und Kopfzeilen aus dem Datenstrom lesen.\n";
 const TOMATOES: &str = "Tomaten im Garten pflanzen, regelmäßig gießen und mit Stäben stützen.\n";

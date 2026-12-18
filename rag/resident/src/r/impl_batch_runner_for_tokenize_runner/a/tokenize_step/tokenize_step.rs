@@ -27,7 +27,6 @@ use std::option::Option::Some;
 use std::result::Result::Err;
 use std::result::Result;
 use std::string::ToString;
-
 /// Tokenization: `TextList` to `TokenSequences`.
 pub(crate) fn tokenize_step(
     ctx: &CpuContext<'_>,
@@ -38,9 +37,13 @@ pub(crate) fn tokenize_step(
     if kind != Tokenization {
         return Err(cpu_op_error(kind, "the tokenizer resource only runs Tokenization"));
     }
-    let model = op.descriptor.params.requirements.model.as_ref().ok_or_else(|| {
-        Contract("Tokenization step without a model".to_string())
-    })?;
+    let model = op
+        .descriptor
+        .params
+        .requirements
+        .model
+        .as_ref()
+        .ok_or_else(|| { Contract("Tokenization step without a model".to_string()) })?;
     let Some(Ram(TextList(texts))) = step_input(&step.step.node.input) else {
         return Err(Contract("Tokenization expects a text list".to_string()));
     };

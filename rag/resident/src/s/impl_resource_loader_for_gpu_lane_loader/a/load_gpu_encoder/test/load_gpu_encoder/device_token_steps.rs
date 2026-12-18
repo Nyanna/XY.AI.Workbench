@@ -29,7 +29,6 @@ use std::string::String;
 use std::string::ToString;
 use std::time::Instant;
 use std::vec::Vec;
-
 /// Like `token_steps`, with the steps' `materialize` flag chosen by the caller.
 pub(crate) fn device_token_steps(
     tasks: &[&[&str]],

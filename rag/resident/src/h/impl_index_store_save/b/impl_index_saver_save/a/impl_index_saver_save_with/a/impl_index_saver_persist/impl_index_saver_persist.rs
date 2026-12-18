@@ -58,51 +58,51 @@ use std::string::ToString;
 use std::sync::Arc;
 use std::vec::Vec;
 use tracing::warn;
-
 impl IndexSaver {
     pub(crate) fn persist(
         &self,
         snapshot: &Snapshot,
         sync_dir: &dyn Fn(&Path) -> IoResult<()>,
     ) -> Result<SaveOutcome, String> {
-        let config = &self.config;
-        if config.row_group_rows == 0 {
-            return Err("row_group_rows must be at least 1".to_owned());
-        }
-        let schema: SchemaRef = Arc::new(
-            config.header.column_schema().map_err(|e| e.to_string())?,
-        );
-        validateIndex(snapshot, &config.header)?;
-        let props = writer_properties(config, snapshot, &schema)?;
-        let tmp = temp_pathIndex(&config.path)?;
-        let (rows, row_groups) = match write_tempIndex(
-            &tmp,
-            &schema,
-            props,
-            config,
-            snapshot,
-        ) {
-            Ok(done) => done,
-            Err(cause) => {
-                remove_temp(&tmp);
-                return Err(cause);
-            }
-        };
-        if let Err(e) = rename(&tmp, &config.path) {
-            remove_temp(&tmp);
-            return Err(format!("rename failed: {e}"));
-        }
-        sync_dir(parent_dir(&config.path))
-            .map_err(|e| format!("directory fsync failed: {e}"))?;
-        Ok(Written {
-            rows,
-            row_groups,
-        })
+        persist_snapshot(&self.config, snapshot, sync_dir)
     }
 }
-
 pub(crate) const BATCH_ROWSIndexSave: usize = 4096;
-
+pub(crate) fn persist_snapshot(
+    config: &SaveConfig,
+    snapshot: &Snapshot,
+    sync_dir: &dyn Fn(&Path) -> IoResult<()>,
+) -> Result<SaveOutcome, String> {
+    if config.row_group_rows == 0 {
+        return Err("row_group_rows must be at least 1".to_owned());
+    }
+    let schema: SchemaRef = Arc::new(
+        config.header.column_schema().map_err(|e| e.to_string())?,
+    );
+    validateIndex(snapshot, &config.header)?;
+    let props = writer_properties(config, snapshot, &schema)?;
+    let tmp = temp_pathIndex(&config.path)?;
+    let (rows, row_groups) = match write_tempIndex(
+        &tmp,
+        &schema,
+        props,
+        config,
+        snapshot,
+    ) {
+        Ok(done) => done,
+        Err(cause) => {
+            remove_temp(&tmp);
+            return Err(cause);
+        }
+    };
+    if let Err(e) = rename(&tmp, &config.path) {
+        remove_temp(&tmp);
+        return Err(format!("rename failed: {e}"));
+    }
+    sync_dir(parent_dir(&config.path))
+        .map_err(|e| format!("directory fsync failed: {e}"))?;
+    Ok(Written { rows, row_groups })
+}
 pub(crate) fn build_batch(
     schema: &SchemaRef,
     chunk: &[SnapshotEntry],
@@ -146,14 +146,12 @@ pub(crate) fn build_batch(
     RecordBatch::try_new(schema.clone(), columns)
         .map_err(|e| format!("cannot build batch: {e}"))
 }
-
 pub(crate) fn parent_dir(path: &Path) -> &Path {
     match path.parent() {
         Some(dir) if !dir.as_os_str().is_empty() => dir,
         _ => Path::new("."),
     }
 }
-
 pub(crate) fn remove_temp(tmp: &Path) {
     match remove_file(tmp) {
         Ok(()) => {}
@@ -163,7 +161,6 @@ pub(crate) fn remove_temp(tmp: &Path) {
         }
     }
 }
-
 pub(crate) fn temp_pathIndex(path: &Path) -> Result<PathBuf, String> {
     let name = path
         .file_name()
@@ -172,7 +169,6 @@ pub(crate) fn temp_pathIndex(path: &Path) -> Result<PathBuf, String> {
     tmp_name.push(".tmp");
     Ok(path.with_file_name(tmp_name))
 }
-
 pub(crate) fn validateIndex(
     snapshot: &Snapshot,
     header: &IndexHeader,
@@ -212,7 +208,6 @@ pub(crate) fn validateIndex(
     }
     Ok(())
 }
-
 pub(crate) fn write_tempIndex(
     tmp: &Path,
     schema: &SchemaRef,
@@ -239,7 +234,6 @@ pub(crate) fn write_tempIndex(
     file.sync_all().map_err(|e| format!("fsync failed: {e}"))?;
     Ok((snapshot.entries.len() as u64, metadata.num_row_groups()))
 }
-
 pub(crate) fn writer_properties(
     config: &SaveConfig,
     snapshot: &Snapshot,
