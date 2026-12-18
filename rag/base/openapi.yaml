@@ -1,0 +1,179 @@
+openapi: 3.1.0
+info:
+  title: RAG API
+  version: "0.1.0"
+  description: |
+    HTTP contract for the xyrag layered retrieval engine. Each request carries
+    the query and options for one run. Paths refer to the server filesystem;
+    deployments must authorize access to document roots and model directories.
+servers:
+  - url: http://localhost:8080/v1
+paths:
+  /query:
+    post:
+      operationId: runQuery
+      summary: Run a retrieval query and return results with layer diagnostics.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QueryRequest"
+            example:
+              json:
+                query: index
+                directory: src
+              query:
+                - semanticQuery=How does indexing work?
+              include:
+                - "*.rs"
+              maxResults: 20
+      responses:
+        "200":
+          description: Query results and layer statuses, including skipped or aborted layers.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueryResponse"
+        "400":
+          description: Invalid request or query options.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: The engine could not complete the request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    QueryRequest:
+      type: object
+      additionalProperties: false
+      description: |
+        Fields from `json` are applied first. `query` entries then override
+        those fields in order. Top-level `maxResults` and `precision`, when
+        supplied, override the corresponding merged query fields.
+      properties:
+        query:
+          type: array
+          description: Positional CLI arguments. Split each entry at the first equals sign and keep its value as a string.
+          items:
+            type: string
+            pattern: '='
+        json:
+          type: object
+          additionalProperties: true
+          description: |
+            Query fields from `--json`, sent as a JSON object. `query` enables
+            lexical search, `semanticQuery` enables Resident search, and
+            `directory` selects a search directory (absolute or relative to
+            `root`). `maxResults` and `precision` accept integers or decimal
+            strings. Additional layer-specific fields are preserved.
+        root:
+          type: string
+          description: RAG root directory (`--root`). Defaults to the server's working directory. Persistent data lives under `.xyrag` in that directory.
+        mode:
+          type: string
+          enum: [sequential, parallel]
+          default: parallel
+          description: Layer execution mode (`--mode`).
+        include:
+          type: array
+          description: >
+            Include glob patterns (`--include`), one per array item. When
+            non-empty, only matching names or paths are kept; exclude patterns are ignored.
+          items:
+            type: string
+        exclude:
+          type: array
+          description: Exclude glob patterns (`--exclude`), one per array item. Used only when no include patterns are supplied.
+          items:
+            type: string
+        maxResults:
+          type: integer
+          format: uint64
+          minimum: 0
+          maximum: 18446744073709551615
+          description: Per-layer limit (`--max-results`). Layers that use the limit default to 50 when no limit is supplied in either form.
+        residentModel:
+          type: string
+          description: Resident model directory (`--resident-model`). Defaults to the `multilingual-e5-small` model directory. Setting this option alone does not enable Resident search.
+        precision:
+          type: integer
+          minimum: 0
+          maximum: 255
+          description: Shared precision preference (`--precision`), from 0 (fastest) to 255 (most precise).
+    QueryResponse:
+      type: object
+      required: [results, layers]
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResultEntry"
+        layers:
+          type: array
+          items:
+            $ref: "#/components/schemas/LayerStatus"
+    ResultEntry:
+      type: object
+      description: Result with fields contributed by the active layers.
+      required: [id]
+      additionalProperties: true
+      properties:
+        id:
+          type: string
+        File:
+          type: string
+        Directory:
+          type: string
+        Files:
+          type: string
+        Subdirectories:
+          type: string
+        fileCount:
+          type: integer
+          minimum: 0
+        directoryCount:
+          type: integer
+          minimum: 0
+        Lines:
+          type: object
+          description: Matched text keyed by one-based line number encoded as a JSON string.
+          propertyNames:
+            pattern: '^[1-9][0-9]*$'
+          additionalProperties:
+            type: string
+        ResidentScore:
+          type: number
+    LayerStatus:
+      type: object
+      required: [layer_id, stage, ran, skipped, aborted, contributions, detail]
+      properties:
+        layer_id:
+          type: string
+        stage:
+          type: string
+          enum: [generate, enrich, postprocess]
+        ran:
+          type: boolean
+        skipped:
+          type: boolean
+        aborted:
+          type: boolean
+        contributions:
+          type: integer
+          minimum: 0
+        detail:
+          type: object
+          additionalProperties: true
+          description: Layer-specific diagnostics.
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string

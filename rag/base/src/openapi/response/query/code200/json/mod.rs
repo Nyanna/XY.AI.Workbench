@@ -1,0 +1,9 @@
+#![allow(non_snake_case, dead_code, unused)]
+pub mod LayerStatus;
+pub mod LayersList;
+pub mod LinesDict;
+pub mod QueryResponse;
+pub mod QueryResponseCode200Json;
+pub mod ResultEntry;
+pub mod ResultsList;
+pub mod StageEnum;
