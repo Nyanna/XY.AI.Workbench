@@ -27,6 +27,7 @@ from xy.ai.mcpc.tools.tool_usage import register as register_tool_usage_tool
 from xy.ai.mcpc.tools.tool_call import register as register_tool_call_tool
 from xy.ai.mcpc.tools.ask_user import register_ask_user_tool
 from xy.ai.mcpc.tools.file_stats import register_file_stats_tool
+from xy.ai.mcpc.tools.rag import register_rag_tool
 '#: Tool-set alias grouping the function-registry discovery/usage/exec tools.'
 TOOLS_ALIAS = 'tools'
 _TOOLS_ALIAS_MEMBERS = ('tool_search', 'tool_usage', 'tool_call')
@@ -58,6 +59,7 @@ def register_tools(registry: ToolRegistry, environment: AppEnvironment) -> None:
     register_openalex_tools(registry, environment)
     register_agent_tools(registry, environment)
     register_search_tool(registry, functions)
+    register_rag_tool(registry, functions)
     register_tool_search_tool(registry, functions)
     register_tool_usage_tool(registry, functions)
     register_tool_call_tool(registry, functions)
