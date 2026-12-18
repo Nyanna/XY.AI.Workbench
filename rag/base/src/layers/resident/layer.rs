@@ -1,6 +1,8 @@
 use std::collections::BTreeMap;
+use std::fmt::Arguments;
 use std::path::{Path, PathBuf, MAIN_SEPARATOR};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 use anyhow::{anyhow, ensure, Context, Result};
 use async_trait::async_trait;
 use resident::DeviceSelection::Dual;
@@ -22,11 +24,14 @@ use crate::layers::corpus_files::{
 };
 use crate::layers::dir_cache::{DirCache, PathFilter};
 use crate::layers::trigram::normalize::normalize;
+pub(crate) type ResidentProgress = Arc<dyn Fn(Arguments<'_>) + Send + Sync>;
+const PROGRESS_INTERVAL: Duration = Duration::from_secs(5);
 /// Opt-in retrieval over a query-scoped view of per-source Resident indexes.
 pub struct ResidentLayer {
     cache: Arc<DirCache>,
     config: FileIndexConfig,
     indexer: Arc<Mutex<Option<Arc<FileIndexer>>>>,
+    progress: Option<ResidentProgress>,
 }
 impl ResidentLayer {
     /// Constructs an unloaded layer. `config.model_dir` must be absolute; devices are fixed to dual.
@@ -36,6 +41,7 @@ impl ResidentLayer {
             cache: Arc::new(DirCache::new(4096)),
             config,
             indexer: Arc::default(),
+            progress: None,
         }
     }
     /// Overrides the model directory while keeping the default chunking and RAG's file size limit.
@@ -50,6 +56,10 @@ impl ResidentLayer {
     }
     pub(crate) fn with_cache(mut self, cache: DirCache) -> Self {
         self.cache = Arc::new(cache);
+        self
+    }
+    pub(crate) fn with_progress(mut self, progress: Option<ResidentProgress>) -> Self {
+        self.progress = progress;
         self
     }
 }
@@ -91,6 +101,7 @@ impl Layer for ResidentLayer {
         let storage = Arc::clone(&ctx.storage);
         let indexer = Arc::clone(&self.indexer);
         let config = self.config.clone();
+        let progress = self.progress.clone();
         let mut options = TaskOptions::default();
         match query.precision() {
             Ok(Some(level)) => options.precision = Precision::new(level),
@@ -110,6 +121,11 @@ impl Layer for ResidentLayer {
                     &storage,
                     &text,
                     top_k,
+                    |message| {
+                        if let Some(report) = &progress {
+                            report(message);
+                        }
+                    },
                     || {
                         let mut slot = indexer
                             .lock()
@@ -123,12 +139,18 @@ impl Layer for ResidentLayer {
                                 config.model_dir.is_absolute(),
                                 "Resident model path must be absolute"
                             );
+                            let indexer = FileIndexer::open_with_text_normalizer(
+                                config,
+                                NORMALIZER_ID,
+                                normalize,
+                            )?;
                             let indexer = Arc::new(
-                                FileIndexer::open_with_text_normalizer(
-                                    config,
-                                    NORMALIZER_ID,
-                                    normalize,
-                                )?,
+                                match progress.clone() {
+                                    Some(report) => {
+                                        indexer.with_embedding_progress(embedding_progress(report))
+                                    }
+                                    None => indexer,
+                                },
                             );
                             *slot = Some(Arc::clone(&indexer));
                             indexer
@@ -159,6 +181,18 @@ impl Layer for ResidentLayer {
         status
     }
 }
+fn embedding_progress(report: ResidentProgress) -> impl Fn(usize) + Send + Sync {
+    let state = Mutex::new((0, None::<Instant>));
+    move |batch_size| {
+        if let Ok(mut state) = state.lock() {
+            state.0 += batch_size;
+            if state.1.is_none_or(|last| last.elapsed() >= PROGRESS_INTERVAL) {
+                report(format_args!("Resident: chunks_embedded_total={}", state.0));
+                state.1 = Some(Instant::now());
+            }
+        }
+    }
+}
 struct Retrieval {
     results: Vec<Map<String, Value>>,
     detail: Map<String, Value>,
@@ -169,8 +203,10 @@ fn retrieve<B: Backend>(
     storage: &LayerStorage,
     text: &str,
     top_k: usize,
+    mut report: impl FnMut(Arguments<'_>),
     open_backend: impl FnOnce() -> Result<Arc<B>>,
 ) -> Result<Retrieval> {
+    report(format_args!("Resident: discovering files"));
     let (root, scope, prefix) = search_scope(query)?;
     let filter = PathFilter::new(
         &patterns(query, "include")?,
@@ -195,6 +231,8 @@ fn retrieve<B: Backend>(
                     )
         });
     candidates.sort_unstable_by(|a, b| a.rel.cmp(&b.rel));
+    let files_total = candidates.len();
+    report(format_args!("Resident: selected files={files_total}"));
     let mut detail = Map::new();
     detail.insert("root".into(), json!(scope));
     detail.insert("files_selected".into(), json!(candidates.len()));
@@ -208,10 +246,12 @@ fn retrieve<B: Backend>(
     let backend = if candidates.is_empty() || top_k == 0 {
         None
     } else {
+        report(format_args!("Resident: opening indexer"));
         match open_backend() {
             Ok(backend) => Some(backend),
             Err(error) => {
-                unavailable = candidates.len();
+                unavailable = files_total;
+                report(format_args!("Resident: could not open indexer: {error:#}"));
                 detail
                     .insert(
                         "error".into(),
@@ -224,7 +264,9 @@ fn retrieve<B: Backend>(
     {
         let mirror = Mirror::lock(storage, &root)?;
         if let Some(backend) = &backend {
-            for file in candidates {
+            report(format_args!("Resident: preparing indexes files={files_total}"));
+            let mut last_report = Instant::now();
+            for (position, file) in candidates.into_iter().enumerate() {
                 match mirror.prepare(&file, backend.as_ref()) {
                     Ok(NoText) => no_text += 1,
                     Ok(Ready { index, refreshed: changed }) => {
@@ -236,6 +278,16 @@ fn retrieve<B: Backend>(
                         unavailable += 1;
                         diagnose(&mut diagnostics, format!("{}: {error:#}", file.rel));
                     }
+                }
+                let processed = position + 1;
+                if processed == files_total || last_report.elapsed() >= PROGRESS_INTERVAL
+                {
+                    report(
+                        format_args!(
+                            "Resident: files_processed={processed}/{files_total} indexes_refreshed={refreshed} unavailable={unavailable}"
+                        ),
+                    );
+                    last_report = Instant::now();
                 }
             }
         }
@@ -253,6 +305,7 @@ fn retrieve<B: Backend>(
     detail.insert("indexes_unavailable".into(), json!(unavailable));
     detail.insert("files_without_text".into(), json!(no_text));
     if let Some(backend) = backend.filter(|_| !indexes.is_empty()) {
+        report(format_args!("Resident: searching indexes={}", indexes.len()));
         match backend.search(indexes, text, top_k) {
             Ok(hits) => results = original_lines(&selected, hits, &mut diagnostics),
             Err(error) => {
@@ -267,6 +320,7 @@ fn retrieve<B: Backend>(
     if !diagnostics.is_empty() {
         detail.insert("diagnostics".into(), json!(diagnostics));
     }
+    report(format_args!("Resident: finished results={}", results.len()));
     Ok(Retrieval { results, detail })
 }
 fn search_scope(query: &Query) -> Result<(PathBuf, PathBuf, String)> {

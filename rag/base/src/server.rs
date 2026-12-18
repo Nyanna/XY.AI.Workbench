@@ -1,10 +1,16 @@
 use std::collections::HashMap;
-use std::io::Result as IoResult;
-use std::net::{Ipv4Addr, TcpListener};
-use std::path::PathBuf;
+use std::env::temp_dir;
+use std::fmt::Arguments;
+use std::fs::File;
+use std::io::{stdout, Error as IoError, Result as IoResult, Write};
+use std::net::{Ipv4Addr, SocketAddr, TcpListener};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 use anyhow::{anyhow, ensure, Result};
 use serde::Deserialize;
 use serde_json::{from_str, from_value, json, Map, Value};
+use tempfile::Builder;
 use tokio::runtime::Runtime;
 use crate::core::engine::ExecutionMode;
 use crate::core::query::Query;
@@ -14,7 +20,7 @@ use crate::openapi::request::query::post::json::QueryRequest::QueryRequest;
 use crate::openapi::response::query::code200::json::QueryResponse::QueryResponse as QueryBody;
 use crate::openapi::response::query::QueryResponse::QueryResponse;
 use crate::openapi::QueryServer::QueryServer;
-use crate::retrieval::{execute, prepare_query};
+use crate::retrieval::{execute_with_progress, prepare_query};
 #[derive(Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 struct QueryInput {
@@ -75,6 +81,53 @@ fn bad_request(message: &str) -> QueryResponse {
 }
 struct Server {
     runtime: Runtime,
+    log: Arc<ServerLog>,
+}
+impl Server {
+    fn new(address: SocketAddr, log_dir: &Path) -> IoResult<(Self, PathBuf)> {
+        let runtime = Runtime::new()?;
+        let (log, path) = Builder::new()
+            .prefix("xyrag-server-")
+            .suffix(".log")
+            .tempfile_in(log_dir)
+            .map_err(|error| {
+                IoError::new(
+                    error.kind(),
+                    format!(
+                        "Could not create server log in {}: {error}", log_dir.display()
+                    ),
+                )
+            })?
+            .keep()?;
+        let log = Arc::new(ServerLog(Mutex::new(log)));
+        log.write(
+            format_args!("Listening on {address}; server log: {path:?}"),
+            stdout(),
+        )?;
+        Ok((Self { runtime, log }, path))
+    }
+}
+struct ServerLog(Mutex<File>);
+impl ServerLog {
+    fn record(&self, message: Arguments<'_>) {
+        if let Err(error) = self.write(message, stdout()) {
+            eprintln!("Could not write to server log: {error}");
+        }
+    }
+    fn write(&self, message: Arguments<'_>, mut mirror: impl Write) -> IoResult<()> {
+        let timestamp = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_millis();
+        let line = format!("timestamp_ms={timestamp} {message}\n");
+        let mut file = self
+            .0
+            .lock()
+            .map_err(|_| IoError::other("Server log lock poisoned"))?;
+        file.write_all(line.as_bytes())?;
+        let _ = mirror.write_all(line.as_bytes()).and_then(|_| mirror.flush());
+        Ok(())
+    }
 }
 impl QueryServer for Server {
     fn runQuery(&self, request: QueryRequest) -> QueryResponse {
@@ -82,22 +135,25 @@ impl QueryServer for Server {
             Ok(input) => input,
             Err(error) => return bad_request(&error.to_string()),
         };
+        let log = Arc::clone(&self.log);
+        let progress = Arc::new(move |message: Arguments<'_>| log.record(message));
         let result = self
             .runtime
             .block_on(
-                execute(
+                execute_with_progress(
                     input.query,
                     input.mode,
                     input.root.as_deref(),
                     input.resident_model.as_deref(),
                     input.filter,
+                    Some(progress),
                 ),
             );
         let mut response = QueryResponse::new();
         match result {
             Ok(output) => response.setCode200(QueryBody::new(output)),
             Err(error) => {
-                eprintln!("Query execution failed: {error:#}");
+                self.log.record(format_args!("Query execution failed: {error:#}"));
                 response
                     .setCode500(
                         Error::new(json!({ "message" : "Query execution failed" })),
@@ -113,27 +169,35 @@ impl QueryServer for Server {
         _query_params: &HashMap<String, String>,
         body: &str,
     ) -> (u16, Option<String>, String) {
-        if !method.eq_ignore_ascii_case("POST") || path != "/query" {
-            return (
-                404,
-                Some("text/plain".to_owned()),
-                format!("not found: {method} {path}"),
-            );
-        }
-        let response = match from_str::<Value>(body) {
-            Ok(node) if node.is_object() => self.runQuery(QueryRequest::new(node)),
-            _ => bad_request("Request body must be a JSON object"),
+        let started = Instant::now();
+        let is_query = method.eq_ignore_ascii_case("POST") && path == "/query";
+        let result = if is_query {
+            let response = match from_str::<Value>(body) {
+                Ok(node) if node.is_object() => self.runQuery(QueryRequest::new(node)),
+                _ => bad_request("Request body must be a JSON object"),
+            };
+            let status = response
+                .status_code()
+                .and_then(|code| code.parse().ok())
+                .unwrap_or(500);
+            (status, response.content_type().map(str::to_owned), response.body())
+        } else {
+            (404, Some("text/plain".to_owned()), format!("not found: {method} {path}"))
         };
-        let status = response
-            .status_code()
-            .and_then(|code| code.parse().ok())
-            .unwrap_or(500);
-        (status, response.content_type().map(str::to_owned), response.body())
+        let route = if is_query { "POST /query" } else { "Unmatched request" };
+        self.log
+            .record(
+                format_args!(
+                    "{route} status={} elapsed_ms={}", result.0, started.elapsed()
+                    .as_millis()
+                ),
+            );
+        result
     }
 }
 pub fn start(port: u16) -> IoResult<()> {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, port))?;
-    let server = Server { runtime: Runtime::new()? };
+    let (server, _) = Server::new(listener.local_addr()?, &temp_dir())?;
     for stream in listener.incoming() {
         server.handle_connection(stream?);
     }

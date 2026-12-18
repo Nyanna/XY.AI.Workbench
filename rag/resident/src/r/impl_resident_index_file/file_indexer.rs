@@ -72,6 +72,7 @@ pub struct FileIndexer {
     max_file_bytes: u64,
     devices: DeviceSelection,
     workers: Option<usize>,
+    embedding_progress: Option<Box<dyn Fn(usize) + Send + Sync>>,
 }
 struct ExtraNormalizer<F>(F);
 impl<F: Fn(&str) -> String + Send + Sync> TextNormalizer for ExtraNormalizer<F> {
@@ -82,6 +83,14 @@ impl<F: Fn(&str) -> String + Send + Sync> TextNormalizer for ExtraNormalizer<F> 
 impl FileIndexer {
     pub fn open(config: FileIndexConfig) -> Result<Self, ResidentError> {
         Self::start(config, "identity", None)
+    }
+    /// Reports the number of passages embedded in each completed batch.
+    pub fn with_embedding_progress(
+        mut self,
+        report: impl Fn(usize) + Send + Sync + 'static,
+    ) -> Self {
+        self.embedding_progress = Some(Box::new(report));
+        self
     }
     /// Installs the same extra normalizer for passages and queries. It receives text without
     /// model prefixes. For files it must preserve the number and order of lines. Change `id`
@@ -141,6 +150,7 @@ impl FileIndexer {
             max_file_bytes: config.max_file_bytes,
             devices: config.devices,
             workers: config.workers,
+            embedding_progress: None,
         })
     }
     /// Reads only the requested source and returns a complete, unpublished index.
@@ -278,6 +288,9 @@ impl FileIndexer {
                     .collect();
                 let result = self.core.embed(texts, Passage, None, options.precision)?;
                 let rows = checked_rows(result, batch.len(), self.header.dimension)?;
+                if let Some(report) = &self.embedding_progress {
+                    report(batch.len());
+                }
                 for (chunk, values) in batch.iter().zip(rows) {
                     let lines = (chunk.line_range.start
                         + line_offset)..(chunk.line_range.end + line_offset);

@@ -3,6 +3,7 @@ use std::fs::{
 };
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering::Relaxed;
+use std::sync::Mutex;
 use std::time::Duration;
 use resident::ChunkingConfig;
 use resident::DeviceSelection::CpuOnly;
@@ -117,6 +118,7 @@ impl Fixture {
                 &self.store,
                 text,
                 20,
+                |_| {},
                 || Ok(self.backend.clone()),
             )
             .unwrap()
@@ -219,6 +221,7 @@ fn does_not_initialize_backend_for_empty_view_and_rejects_outside_scope() {
         &fixture.store,
         "test",
         10,
+        |_| {},
         || panic!("empty view"),
     );
     let outcome = outcome.unwrap();
@@ -247,7 +250,18 @@ async fn cpu_layer_merges_with_trigram_and_reads_updated_original_lines() {
     });
     assert_eq!(layer.config.devices, Dual);
     layer.config.devices = CpuOnly;
-    let layer = Arc::new(layer);
+    let messages = Arc::new(Mutex::new(Vec::new()));
+    let progress = messages.clone();
+    let layer = Arc::new(
+        layer
+            .with_progress(
+                Some(
+                    Arc::new(move |message| {
+                        progress.lock().unwrap().push(message.to_string());
+                    }),
+                ),
+            ),
+    );
     let mut registry = LayerRegistry::new();
     registry.register(layer.clone()).unwrap();
     registry.register(Arc::new(TrigramLayer::new())).unwrap();
@@ -259,8 +273,25 @@ async fn cpu_layer_merges_with_trigram_and_reads_updated_original_lines() {
     query.set("query", json!("CaféCamel"));
     let (lexical, _) = engine.run_query(query.clone()).await.unwrap();
     assert!(lexical.entries() [0].get("ResidentScore").is_none());
+    assert!(messages.lock().unwrap().is_empty());
     query.set("semanticQuery", json!("What evidence is available?"));
     let (first, statuses) = engine.run_query(query.clone()).await.unwrap();
+    {
+        let messages = messages.lock().unwrap();
+        let embedded = messages
+            .iter()
+            .position(|line| line.starts_with("Resident: chunks_embedded_total="))
+            .unwrap();
+        let prepared = messages
+            .iter()
+            .position(|line| line.starts_with("Resident: files_processed=1/1"))
+            .unwrap();
+        let finished = messages
+            .iter()
+            .position(|line| line == "Resident: finished results=1")
+            .unwrap();
+        assert!(embedded < prepared && prepared < finished);
+    }
     let status = statuses.iter().find(|status| status.layer_id == "resident").unwrap();
     assert_eq!(status.detail.get("indexes_refreshed"), Some(& json!(1)), "{status:?}");
     assert_eq!(first.len(), 1);
@@ -287,19 +318,20 @@ async fn cpu_layer_merges_with_trigram_and_reads_updated_original_lines() {
         "Changed evidence" })
     );
 }
-
-async fn semantic_results(engine: &Engine, query: &Query) -> (ResultSet, Map<String, Value>) {
+async fn semantic_results(
+    engine: &Engine,
+    query: &Query,
+) -> (ResultSet, Map<String, Value>) {
     let (results, statuses) = engine.run_query(query.clone()).await.unwrap();
     let detail = statuses
         .into_iter()
         .find(|status| status.layer_id == "resident")
         .unwrap()
         .detail;
-    assert!(!detail.contains_key("error"), "{detail:?}");
+    assert!(! detail.contains_key("error"), "{detail:?}");
     assert_eq!(detail["indexes_unavailable"], 0, "{detail:?}");
     (results, detail)
 }
-
 #[tokio::test]
 async fn cpu_file_indexes_follow_corpus_changes_and_return_original_lines() {
     let root = tempdir().unwrap();
@@ -328,12 +360,8 @@ async fn cpu_file_indexes_follow_corpus_changes_and_return_original_lines() {
     let spare_index = artifact("left/spare.txt");
     let motor_index = artifact("right/motor.txt");
     let snapshot = |path: &Path| {
-        (
-            metadata(path).unwrap().modified().unwrap(),
-            read(path).unwrap(),
-        )
+        (metadata(path).unwrap().modified().unwrap(), read(path).unwrap())
     };
-
     let mut layer = ResidentLayer::new(FileIndexConfig {
         model_dir: Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../resident/model/multilingual-e5-small"),
@@ -364,25 +392,19 @@ async fn cpu_file_indexes_follow_corpus_changes_and_return_original_lines() {
     let (result, detail) = semantic_results(&engine, &scoped).await;
     assert_eq!(detail["indexes_refreshed"], 1);
     assert!(fruit_index.is_file());
-    assert!(!spare_index.exists() && !motor_index.exists());
+    assert!(! spare_index.exists() && ! motor_index.exists());
     let original = lines
         .iter()
         .enumerate()
         .map(|(i, line)| ((i + 1).to_string(), json!(line)))
         .collect::<Map<_, _>>();
     assert_eq!(result.len(), 1);
-    assert_eq!(
-        result.entries()[0].get("File"),
-        Some(json!("left/fruit.txt"))
-    );
-    assert_eq!(result.entries()[0].get("Lines"), Some(Object(original)));
-
+    assert_eq!(result.entries() [0].get("File"), Some(json!("left/fruit.txt")));
+    assert_eq!(result.entries() [0].get("Lines"), Some(Object(original)));
     let indexer = layer.indexer.lock().unwrap().as_ref().unwrap().clone();
     let old = indexer.open_file_index(&fruit_index).unwrap();
     let hits = |index| {
-        indexer
-            .search(index, "Mango", 50, TaskOptions::default())
-            .unwrap()
+        indexer.search(index, "Mango", 50, TaskOptions::default()).unwrap()
     };
     let old_count = hits(&old).len();
     assert!(old_count > 1);
@@ -396,11 +418,10 @@ async fn cpu_file_indexes_follow_corpus_changes_and_return_original_lines() {
     for request in [&query, &scoped] {
         let (_, detail) = semantic_results(&engine, request).await;
         assert_eq!(detail["indexes_refreshed"], 0);
-        assert_eq!(snapshot(&fruit_index), fruit_before);
-        assert_eq!(snapshot(&spare_index), spare_before);
-        assert_eq!(snapshot(&motor_index), motor_before);
+        assert_eq!(snapshot(& fruit_index), fruit_before);
+        assert_eq!(snapshot(& spare_index), spare_before);
+        assert_eq!(snapshot(& motor_index), motor_before);
     }
-
     let directory_mtime = metadata(&left).unwrap().modified().unwrap();
     let modified = metadata(&document).unwrap().modified().unwrap();
     write(&document, "Frische Mango aus Übersee").unwrap();
@@ -408,39 +429,32 @@ async fn cpu_file_indexes_follow_corpus_changes_and_return_original_lines() {
         .unwrap()
         .set_modified(modified + Duration::from_secs(2))
         .unwrap();
-    assert_eq!(
-        metadata(&left).unwrap().modified().unwrap(),
-        directory_mtime
-    );
+    assert_eq!(metadata(& left).unwrap().modified().unwrap(), directory_mtime);
     let (result, detail) = semantic_results(&engine, &query).await;
     assert_eq!(detail["indexes_refreshed"], 1);
-    assert_ne!(snapshot(&fruit_index).1, fruit_before.1);
-    assert_eq!(snapshot(&spare_index), spare_before);
-    assert_eq!(snapshot(&motor_index), motor_before);
+    assert_ne!(snapshot(& fruit_index).1, fruit_before.1);
+    assert_eq!(snapshot(& spare_index), spare_before);
+    assert_eq!(snapshot(& motor_index), motor_before);
     let entries = result.entries();
     let fruit = entries
         .iter()
         .find(|entry| entry.get("File") == Some(json!("left/fruit.txt")))
         .unwrap();
-    assert_eq!(
-        fruit.get("Lines"),
-        Some(json!({"1": "Frische Mango aus Übersee"}))
-    );
+    assert_eq!(fruit.get("Lines"), Some(json!({ "1" : "Frische Mango aus Übersee" })));
     let new = indexer.open_file_index(&fruit_index).unwrap();
     let new_hits = hits(&new);
     assert_eq!(new_hits.len(), 1);
     assert_eq!(new_hits[0].line_range, 1..2);
-    assert_eq!(hits(&old).len(), old_count);
-
+    assert_eq!(hits(& old).len(), old_count);
     remove_file(&removed).unwrap();
     let (result, detail) = semantic_results(&engine, &query).await;
     assert_eq!(detail["indexes_refreshed"], 0);
     assert_eq!(detail["indexes_used"], 2);
     assert_eq!(result.len(), 2);
-    assert!(result
-        .entries()
-        .iter()
-        .all(|entry| entry.get("File") != Some(json!("left/spare.txt"))));
-    assert!(!spare_index.exists());
-    assert_eq!(snapshot(&motor_index), motor_before);
+    assert!(
+        result.entries().iter().all(| entry | entry.get("File") !=
+        Some(json!("left/spare.txt")))
+    );
+    assert!(! spare_index.exists());
+    assert_eq!(snapshot(& motor_index), motor_before);
 }

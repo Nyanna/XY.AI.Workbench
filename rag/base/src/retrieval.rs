@@ -1,11 +1,9 @@
 use std::path::{absolute, Path};
 use std::sync::Arc;
-
 use anyhow::{anyhow, Context, Result};
 use serde_json::Value::{Object, String as JsonString};
 use serde_json::{json, Map, Value};
 use tokio::task::spawn_blocking;
-
 use crate::core::engine::{Engine, ExecutionMode};
 use crate::core::layer::LayerStage::{Enrich, Generate, Postprocess};
 use crate::core::layer::LayerStatus;
@@ -16,9 +14,8 @@ use crate::layers::dir_cache::{DirCache, PathFilter};
 use crate::layers::glob_layer::GlobLayer;
 use crate::layers::grep_layer::GrepLayer;
 use crate::layers::merge_layer::MergeLayer;
-use crate::layers::resident::ResidentLayer;
+use crate::layers::resident::{ResidentLayer, ResidentProgress};
 use crate::layers::trigram::TrigramLayer;
-
 pub fn prepare_query(
     args: &[String],
     mut fields: Map<String, Value>,
@@ -41,56 +38,84 @@ pub fn prepare_query(
     query.precision()?;
     Ok(query)
 }
-
-fn build_default_registry(resident: ResidentLayer, root: &Path, filter: &PathFilter) -> LayerRegistry {
+fn build_default_registry(
+    resident: ResidentLayer,
+    root: &Path,
+    filter: &PathFilter,
+) -> LayerRegistry {
     let cache = || DirCache::new(4096).with_filter(root.to_path_buf(), filter.clone());
     let mut registry = LayerRegistry::new();
-    registry.register(Arc::new(GlobLayer::with_cache(cache()))).expect("failed to register GlobLayer");
-    registry.register(Arc::new(GrepLayer::with_cache(cache()))).expect("failed to register GrepLayer");
-    registry.register(Arc::new(TrigramLayer::with_cache(cache()))).expect("failed to register TrigramLayer");
-    registry.register(Arc::new(resident.with_cache(cache()))).expect("failed to register ResidentLayer");
-    registry.register(Arc::new(MergeLayer::new())).expect("failed to register MergeLayer");
+    registry
+        .register(Arc::new(GlobLayer::with_cache(cache())))
+        .expect("failed to register GlobLayer");
+    registry
+        .register(Arc::new(GrepLayer::with_cache(cache())))
+        .expect("failed to register GrepLayer");
+    registry
+        .register(Arc::new(TrigramLayer::with_cache(cache())))
+        .expect("failed to register TrigramLayer");
+    registry
+        .register(Arc::new(resident.with_cache(cache())))
+        .expect("failed to register ResidentLayer");
+    registry
+        .register(Arc::new(MergeLayer::new()))
+        .expect("failed to register MergeLayer");
     registry
 }
-
 fn status_to_json(s: &LayerStatus) -> Value {
     let stage = match s.stage {
         Generate => "generate",
         Enrich => "enrich",
         Postprocess => "postprocess",
     };
-    json!({
-        "layer_id": s.layer_id,
-        "stage": stage,
-        "ran": s.ran,
-        "skipped": s.skipped,
-        "aborted": s.aborted,
-        "contributions": s.contributions,
-        "detail": s.detail,
-    })
+    json!(
+        { "layer_id" : s.layer_id, "stage" : stage, "ran" : s.ran, "skipped" : s.skipped,
+        "aborted" : s.aborted, "contributions" : s.contributions, "detail" : s.detail, }
+    )
 }
-
 pub async fn execute(
-    mut query: Query,
+    query: Query,
     mode: ExecutionMode,
     root: Option<&Path>,
     resident_model: Option<&Path>,
     filter: PathFilter,
 ) -> Result<Value> {
+    execute_with_progress(query, mode, root, resident_model, filter, None).await
+}
+pub(crate) async fn execute_with_progress(
+    mut query: Query,
+    mode: ExecutionMode,
+    root: Option<&Path>,
+    resident_model: Option<&Path>,
+    filter: PathFilter,
+    progress: Option<ResidentProgress>,
+) -> Result<Value> {
     let resident = match resident_model {
-        Some(model) => ResidentLayer::for_model(absolute(model).context("Resolving Resident model directory")?),
+        Some(model) => {
+            ResidentLayer::for_model(
+                absolute(model).context("Resolving Resident model directory")?,
+            )
+        }
         None => ResidentLayer::default(),
     };
     let persistence = PersistenceManager::new(root)?;
     query.set_document_root(persistence.root.clone());
-    let registry = build_default_registry(resident, &persistence.root, &filter);
+    let registry = build_default_registry(
+        resident.with_progress(progress),
+        &persistence.root,
+        &filter,
+    );
     let mut engine = Engine::new(registry, persistence, mode);
     engine.start_background();
     let result = engine.run_query(query).await;
     engine.shutdown(result.is_err()).await;
     spawn_blocking(move || drop(engine)).await?;
     let (result_set, statuses) = result?;
-    let results: Vec<_> = result_set.entries().iter().map(|e| Object(e.to_dict())).collect();
+    let results: Vec<_> = result_set
+        .entries()
+        .iter()
+        .map(|e| Object(e.to_dict()))
+        .collect();
     let layers: Vec<_> = statuses.iter().map(status_to_json).collect();
-    Ok(json!({ "results": results, "layers": layers }))
+    Ok(json!({ "results" : results, "layers" : layers }))
 }
