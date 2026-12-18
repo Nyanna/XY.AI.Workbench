@@ -54,6 +54,10 @@ public class ActiveEditorListener extends PartListener2Adapter implements IPartL
     editorListener.addTextEditorObserver(obs);
   }
 
+  public void removeTextEditorObserver(Consumer<ITextEditor> obs) {
+    editorListener.removeTextEditorObserver(obs);
+  }
+
   private void checkInitBindings() {
     if (initialized)
       return;

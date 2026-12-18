@@ -8,7 +8,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-
 import org.eclipse.egit.ui.internal.commit.DiffDocument;
 import org.eclipse.egit.ui.internal.commit.DiffRegionFormatter;
 import org.eclipse.egit.ui.internal.commit.DiffViewer;
@@ -32,134 +31,176 @@ import org.eclipse.ui.IActionBars;
 import org.eclipse.ui.ISharedImages;
 import org.eclipse.ui.editors.text.EditorsUI;
 import org.eclipse.ui.part.ViewPart;
-
 import xy.ai.conscious.core.LOG;
 import xy.ai.workbench.Activator;
 import xy.ai.workbench.ActiveEditorListener;
 import xy.ai.workbench.view.ActionManager;
 import xy.ai.workbench.view.ActionManager.ActionDescription;
+import java.util.function.Consumer;
+import org.eclipse.jface.action.Action;
+import org.eclipse.jface.action.IAction;
+import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.texteditor.ITextEditor;
 
 public class DiffPanel extends ViewPart {
-	public static final String ID = "xy.ai.workbench.view.diff.DiffPanel";
+  public static final String ID = "xy.ai.workbench.view.diff.DiffPanel";
+  private static final String DISABLED_MESSAGE = "Incremental diffs and snapshots are disabled";
+  private static volatile DiffPanel enabledInstance;
+  private Label statusLabel;
+  @SuppressWarnings("restriction")
+  private DiffViewer diffViewer;
+  private final ActionManager act = new ActionManager();
+  private ActionDescription syncAction;
+  private final Consumer<ITextEditor> editorObserver = editor -> onEditorChange();
 
-	public static DiffPanel INSTANCE;
+  @SuppressWarnings("restriction")
+  @Override
+  public void createPartControl(Composite parent) {
+    parent.setLayout(new GridLayout(1, false));
+    statusLabel = new Label(parent, SWT.NONE);
+    statusLabel.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+    statusLabel.setText(DISABLED_MESSAGE);
+    Composite diffSection = new Composite(parent, SWT.NONE);
+    diffSection.setLayout(new FillLayout());
+    diffViewer = new DiffViewer(parent, null, SWT.V_SCROLL | SWT.H_SCROLL);
+    diffViewer.getControl().setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
+    diffViewer.setDocument(new Document());
+    makeActions();
+    IActionBars bars = getViewSite().getActionBars();
+    bars.getToolBarManager().add(createEnableAction());
+    act.fillLocalToolBar(bars.getToolBarManager());
+    bars.updateActionBars();
+    Activator.getDefault().editorListener.addTextEditorObserver(editorObserver);
+  }
 
-	private Label statusLabel;
-	@SuppressWarnings("restriction")
-	private DiffViewer diffViewer;
+  public static DiffPanel getEnabledInstance() {
+    return enabledInstance;
+  }
 
-	private ActionManager act = new ActionManager();
-	private ActionDescription syncAction;
+  private Action createEnableAction() {
+    Action action = new Action("Incremental Diffs and Snapshots", IAction.AS_CHECK_BOX) {
 
-	@SuppressWarnings("restriction")
-	@Override
-	public void createPartControl(Composite parent) {
-		INSTANCE = this;
-		Activator.getDefault().editorListener.addTextEditorObserver(e -> onEditorChange());
-		parent.setLayout(new GridLayout(1, false));
+      @Override
+      public void run() {
+        setFeatureEnabled(isChecked());
+      }
+    };
+    action.setToolTipText("Toggle incremental diffs and snapshot creation");
+    action.setImageDescriptor(PlatformUI.getWorkbench().getSharedImages().getImageDescriptor(ISharedImages.IMG_OBJ_FILE));
+    action.setChecked(false);
+    return action;
+  }
 
-		statusLabel = new Label(parent, SWT.NONE);
-		statusLabel.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-		statusLabel.setText("Empty");
+  @SuppressWarnings("restriction")
+  private void setFeatureEnabled(boolean enabled) {
+    syncAction.setEnabled(enabled);
+    if (enabled) {
+      enabledInstance = this;
+      statusLabel.setText("Empty");
+      showLatestDiff();
+    } else {
+      if (enabledInstance == this)
+        enabledInstance = null;
+      statusLabel.setText(DISABLED_MESSAGE);
+      diffViewer.unconfigure();
+      diffViewer.setDocument(new Document());
+    }
+  }
 
-		Composite diffSection = new Composite(parent, SWT.NONE);
-		diffSection.setLayout(new FillLayout());
-		diffViewer = new DiffViewer(parent, null, SWT.V_SCROLL | SWT.H_SCROLL);
-		diffViewer.getControl().setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
-		diffViewer.setDocument(new Document("Empty"));
+  private void makeActions() {
+    syncAction = act.create().toolbar().text("Sync", "Automatically show the latest diff on editor change").image(ISharedImages.IMG_ELCL_SYNCED).runnable(() -> {
+      if (syncAction.isChecked())
+        onEditorChange();
+    });
+    syncAction.done();
+    syncAction.setChecked(false);
+    syncAction.setEnabled(false);
+  }
 
-		makeActions();
-		IActionBars bars = getViewSite().getActionBars();
-		act.fillLocalToolBar(bars.getToolBarManager());
-		bars.updateActionBars();
-	}
+  public void onEditorChange() {
+    if (this == enabledInstance && syncAction.isChecked())
+      showLatestDiff();
+  }
 
-	private void makeActions() {
-		syncAction = act.create().toolbar().text("Sync", "Automatically show the latest diff on editor change")
-				.image(ISharedImages.IMG_ELCL_SYNCED).runnable(() -> {
-					if (syncAction.isChecked())
-						onEditorChange();
-				});
-		syncAction.done();
-		syncAction.setChecked(false);
-	}
+  private void showLatestDiff() {
+    ActiveEditorListener editLst = Activator.getDefault().editorListener;
+    Path path = editLst.resolveProjectPath();
+    if (path == null)
+      return;
+    File projectPath = path.toFile();
+    try {
+      OpSnapshotter snap = new OpSnapshotter(projectPath);
+      SnapshotResult result = snap.findLatest();
+      if (result != null)
+        onSnapshot(result, snap.getRepository());
+    } catch (IOException e) {
+      LOG.error(e.getMessage(), e);
+    }
+  }
 
-	public void onEditorChange() {
-		if (syncAction != null && !syncAction.isChecked())
-			return;
-		ActiveEditorListener editLst = Activator.getDefault().editorListener;
-		Path path = editLst.resolveProjectPath();
-		if (path == null)
-			return;
-		File projectPath = path.toFile();
-		try {
-			OpSnapshotter snap = new OpSnapshotter(projectPath);
-			SnapshotResult result = snap.findLatest();
-			if (result != null)
-				onSnapshot(result, snap.getRepository());
-		} catch (IOException e) {
-			LOG.error(e.getMessage(), e);
-		}
-	}
+  @SuppressWarnings("restriction")
+  public void onSnapshot(SnapshotResult result, Repository repo) {
+    if (this != enabledInstance || diffViewer.getControl().isDisposed() || !result.created())
+      return;
+    try {
+      statusLabel.setText(result.chain() + " / " + result.ref());
+      DiffDocument document = new DiffDocument();
+      try (DiffRegionFormatter formatter = new Formatter(document);
+        RevWalk walk = new RevWalk(repo)) {
+        formatter.setRepository(repo);
+        RevCommit oldC = walk.parseCommit(result.parent());
+        RevCommit newC = walk.parseCommit(result.commit());
+        formatter.format(oldC.getTree(), newC.getTree());
+        formatter.flush();
+        document.connect(formatter);
+      }
+      diffViewer.unconfigure();
+      diffViewer.configure(new DiffViewer.Configuration(EditorsUI.getPreferenceStore()));
+      diffViewer.setDocument(document);
+    } catch (IOException e) {
+      diffViewer.setDocument(new Document("Error loading diff: " + e.getMessage()));
+    }
+  }
 
-	@SuppressWarnings("restriction")
-	public void onSnapshot(SnapshotResult result, Repository repo) {
-		if (diffViewer == null || diffViewer.getControl().isDisposed() || !result.created())
-			return;
-		try {
-			statusLabel.setText(result.chain() + " / " + result.ref());
+  @Override
+  public void dispose() {
+    if (enabledInstance == this)
+      enabledInstance = null;
+    Activator.getDefault().editorListener.removeTextEditorObserver(editorObserver);
+    super.dispose();
+  }
 
-			DiffDocument document = new DiffDocument();
-			try (DiffRegionFormatter formatter = new Formatter(document); RevWalk walk = new RevWalk(repo)) {
-				formatter.setRepository(repo);
-				RevCommit oldC = walk.parseCommit(result.parent());
-				RevCommit newC = walk.parseCommit(result.commit());
-				formatter.format(oldC.getTree(), newC.getTree());
-				formatter.flush();
-				document.connect(formatter);
-			}
+  @Override
+  public void setFocus() {
+    diffViewer.getControl().setFocus();
+  }
 
-			diffViewer.unconfigure();
-			diffViewer.configure(new DiffViewer.Configuration(EditorsUI.getPreferenceStore()));
-			diffViewer.setDocument(document);
+  @SuppressWarnings("restriction")
+  private class Formatter extends DiffRegionFormatter {
 
-		} catch (IOException e) {
-			diffViewer.setDocument(new Document("Error loading diff: " + e.getMessage()));
-		}
-	}
+    private Formatter(IDocument document) {
+      super(document);
+    }
 
-	@Override
-	public void setFocus() {
-		diffViewer.getControl().setFocus();
-	}
+    @Override
+    public void format(FileHeader h, RawText a, RawText b, DiffDriver d) throws IOException {
+      Predicate<? super String> pre = l -> !l.startsWith("--- ") && !l.startsWith("+++ ");
+      String fil = new String(h.getBuffer(), StandardCharsets.UTF_8).lines().filter(pre).collect(Collectors.joining("\n", "", "\n"));
+      byte[] headerLines = fil.getBytes(StandardCharsets.UTF_8);
+      super.format(new FileHeader(headerLines, h.toEditList(), h.getPatchType()), a, b, d);
+    }
 
-	@SuppressWarnings("restriction")
-	private class Formatter extends DiffRegionFormatter {
-		private Formatter(IDocument document) {
-			super(document);
-		}
+    @Override
+    protected void writeHunkHeader(int aStartLine, int aEndLine, int bStartLine, int bEndLine, String funcName) {
+    }
 
-		@Override
-		public void format(FileHeader h, RawText a, RawText b, DiffDriver d) throws IOException {
-			Predicate<? super String> pre = l -> !l.startsWith("--- ") && !l.startsWith("+++ ");
-			String fil = new String(h.getBuffer(), StandardCharsets.UTF_8).lines().filter(pre)
-					.collect(Collectors.joining("\n", "", "\n"));
-			byte[] headerLines = fil.getBytes(StandardCharsets.UTF_8);
-			super.format(new FileHeader(headerLines, h.toEditList(), h.getPatchType()), a, b, d);
-		}
+    @Override
+    protected void formatGitDiffFirstHeaderLine(ByteArrayOutputStream o, ChangeType type, String oldPath, String newPath) throws IOException {
+      o.write((String.format("%-20s", oldPath) + "\n\n").getBytes());
+    }
 
-		@Override
-		protected void writeHunkHeader(int aStartLine, int aEndLine, int bStartLine, int bEndLine, String funcName) {
-		}
-
-		@Override
-		protected void formatGitDiffFirstHeaderLine(ByteArrayOutputStream o, ChangeType type, String oldPath,
-				String newPath) throws IOException {
-			o.write((String.format("%-20s", oldPath) + "\n\n").getBytes());
-		}
-
-		@Override
-		protected void formatIndexLine(OutputStream o, DiffEntry ent) throws IOException {
-		}
-	}
+    @Override
+    protected void formatIndexLine(OutputStream o, DiffEntry ent) throws IOException {
+    }
+  }
 }

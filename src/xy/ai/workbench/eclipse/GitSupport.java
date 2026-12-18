@@ -13,15 +13,20 @@ import xy.ai.workbench.view.diff.SnapshotResult;
 public class GitSupport implements IGitSupport {
 
   public void triggerSnapshotIfNeeded(IExecutor exec, IModelRequest req) {
+    DiffPanel panel = DiffPanel.getEnabledInstance();
+    if (panel == null)
+      return;
     Prompt prompt = req.getPrompt();
     Command cmd = prompt.arg.command;
     String opId = extractYamlId(prompt.arg.yaml);
     boolean revertToolResultDeny = cmd instanceof AnswerCommand ac && ac.action() == AnswerCommand.Action.Deny && ac.blockType() == AnswerCommand.BlockType.Result;
     exec.schedule("Workbench-Snapshot", mon -> {
+      if (panel != DiffPanel.getEnabledInstance())
+        return;
       OpSnapshotter snap = new OpSnapshotter(prompt.arg.project.toFile());
       SnapshotResult result = revertToolResultDeny ? snap.revertLast(opId) : snap.snapshot(opId);
-      if (result != null && DiffPanel.INSTANCE != null)
-        exec.asyncExec(() -> DiffPanel.INSTANCE.onSnapshot(result, snap.getRepository()));
+      if (result != null)
+        exec.asyncExec(() -> panel.onSnapshot(result, snap.getRepository()));
     });
   }
 

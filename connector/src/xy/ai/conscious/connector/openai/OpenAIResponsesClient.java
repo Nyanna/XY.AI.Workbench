@@ -14,6 +14,7 @@ import xy.ai.conscious.connector.openapi.openai.BatchesResponsesClientImpl;
 import xy.ai.conscious.connector.openapi.openai.request.responses.post.json.AllOfBody;
 import xy.ai.conscious.connector.openapi.openai.responses.Responses;
 import xy.ai.conscious.api.IExecutor.IProgress;
+import java.util.ArrayDeque;
 
 /**
  * Responses client that authenticates with a bearer token and, if requested, consumes the
@@ -63,7 +64,7 @@ class OpenAIResponsesClient extends BatchesResponsesClientImpl {
   private static JsonNode fold(Stream<String> lines, IProgress progress) {
     ArrayNode items = MAPPER.createArrayNode();
     JsonNode finalResponse = null;
-    Long lastMessageNanos = null;
+    StreamRate streamRate = progress == null ? null : new StreamRate();
     for (var it = lines.iterator(); it.hasNext(); ) {
       String line = it.next();
       if (!line.startsWith("data:"))
@@ -80,9 +81,9 @@ class OpenAIResponsesClient extends BatchesResponsesClientImpl {
       }
       String type = event.path("type").asText();
       if (progress != null && !type.isBlank()) {
-        long elapsedNanos = lastMessageNanos == null ? 0 : messageNanos - lastMessageNanos;
-        lastMessageNanos = messageNanos;
-        progress.setTaskName(streamTaskName(type, event, data, elapsedNanos));
+        int characters = data.codePointCount(0, data.length());
+        String rate = streamRate.add(messageNanos, characters);
+        progress.setTaskName(streamTaskName(type, event, data, characters, rate));
       }
       switch(type) {
         case "response.output_item.done":
@@ -113,7 +114,7 @@ class OpenAIResponsesClient extends BatchesResponsesClientImpl {
     return result;
   }
 
-  private static String streamTaskName(String type, JsonNode event, String data, long elapsedNanos) {
+  private static String streamTaskName(String type, JsonNode event, String data, int characters, String rate) {
     String detail = switch(type) {
       case "response.output_text.delta", "response.refusal.delta", "response.reasoning_summary_text.delta" ->
         event.path("delta").asText("");
@@ -128,11 +129,48 @@ class OpenAIResponsesClient extends BatchesResponsesClientImpl {
         "";
     };
     detail = detail.replaceAll("[\\p{Cc}\\p{Zl}\\p{Zp}]+", " ").strip();
-    int characters = data.codePointCount(0, data.length());
-    String rate = elapsedNanos > 0 ? Long.toString(Math.round(characters * 1_000_000_000.0 / elapsedNanos)) : "–";
     String label = "OpenAI: [" + streamMessageHash(data) + " " + characters + "c " + rate + "c/s] " + type + (detail.isEmpty() ? "" : " — " + detail);
     int maxLength = 120;
     return label.codePointCount(0, label.length()) > maxLength ? label.substring(0, label.offsetByCodePoints(0, maxLength - 1)) + "…" : label;
+  }
+
+  private static class StreamRate {
+    private static final long WINDOW_NANOS = 5_000_000_000L;
+    private static final long WARMUP_NANOS = 500_000_000L;
+    private static final double DECAY_PER_NANO = Math.log(2) / 2_000_000_000L;
+
+    private record Sample(long nanos, int characters) {
+    }
+    private final ArrayDeque<Sample> samples = new ArrayDeque<>();
+    private long firstNanos;
+    private long lastNanos;
+    private double weightedCharacters;
+
+    private String add(long now, int characters) {
+      if (samples.isEmpty())
+        firstNanos = now;
+      else
+        weightedCharacters *= weight(now - lastNanos);
+      lastNanos = now;
+      while (!samples.isEmpty() && now - samples.peekFirst().nanos() >= WINDOW_NANOS) {
+        Sample expired = samples.removeFirst();
+        weightedCharacters -= expired.characters() * weight(now - expired.nanos());
+      }
+      if (samples.isEmpty())
+        weightedCharacters = 0;
+      samples.addLast(new Sample(now, characters));
+      weightedCharacters += characters;
+      long duration = Math.min(now - firstNanos, WINDOW_NANOS);
+      if (duration < WARMUP_NANOS)
+        return "–";
+      // Normalize by the integral of the same exponential weight over the observed window.
+      double weightedSeconds = -Math.expm1(-duration * DECAY_PER_NANO) / DECAY_PER_NANO / 1_000_000_000.0;
+      return Long.toString(Math.round(weightedCharacters / weightedSeconds));
+    }
+
+    private static double weight(long ageNanos) {
+      return Math.exp(-ageNanos * DECAY_PER_NANO);
+    }
   }
 
   private static String streamMessageHash(String data) {
