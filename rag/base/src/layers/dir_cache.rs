@@ -76,7 +76,7 @@ impl PathFilter {
     fn matches_any(pats: &[Pattern], name: &str, rel: &str, abs: &str) -> bool {
         pats.iter().any(|p| p.matches(name) || p.matches(rel) || p.matches(abs))
     }
-    fn keep(&self, name: &str, rel: &str, abs: &str) -> bool {
+    pub(crate) fn keep(&self, name: &str, rel: &str, abs: &str) -> bool {
         if !self.include.is_empty() {
             return Self::matches_any(&self.include, name, rel, abs);
         }
@@ -243,44 +243,67 @@ impl DirCache {
         let entry = guard.get_mut(key)?;
         (entry.last_checked.elapsed() < STALE_AFTER).then(|| entry.listing.clone())
     }
-    /// Returns the cached listing if its stored mtime still matches the
-    /// filesystem's current mtime, refreshing the last-checked stamp.
     fn revalidated_hit(&self, key: &PathBuf, mtime: SystemTime) -> Option<DirListing> {
-        let mut guard = self.inner.lock().unwrap();
-        let entry = guard.get_mut(key)?;
-        if entry.mtime != mtime {
+        let mut listing = {
+            let mut cache = self.inner.lock().unwrap();
+            let entry = cache.get(key)?;
+            if entry.mtime != mtime {
+                return None;
+            }
+            entry.listing.clone()
+        };
+        for file in &mut listing.files {
+            let meta = std::fs::symlink_metadata(key.join(&file.name)).ok()?;
+            *file = file_info(file.name.clone(), &meta)?;
+        }
+        if std::fs::metadata(key).ok()?.modified().ok()? != mtime {
             return None;
         }
-        entry.last_checked = Instant::now();
-        Some(entry.listing.clone())
+        self.inner
+            .lock()
+            .unwrap()
+            .put(
+                key.clone(),
+                CacheEntry {
+                    mtime,
+                    last_checked: Instant::now(),
+                    listing: listing.clone(),
+                },
+            );
+        Some(listing)
     }
 }
 fn read_dir_listing(dir: &Path) -> std::io::Result<DirListing> {
     let mut listing = DirListing::default();
     for entry in std::fs::read_dir(dir)? {
         let entry = entry?;
-        let name = entry.file_name().to_string_lossy().into_owned();
+        let Ok(name) = entry.file_name().into_string() else { continue };
         if name.starts_with('.') {
             continue;
         }
         let meta = entry.metadata()?;
         if meta.is_dir() {
             listing.dirs.push(name);
-        } else {
-            let mtime_ns = meta
-                .modified()
-                .ok()
-                .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-                .map(|d| d.as_nanos() as u64)
-                .unwrap_or(0);
-            listing
-                .files
-                .push(FileInfo {
-                    name,
-                    mtime_ns,
-                    size: meta.len(),
-                });
+        } else if let Some(file) = file_info(name, &meta) {
+            listing.files.push(file);
         }
     }
     Ok(listing)
 }
+fn file_info(name: String, meta: &std::fs::Metadata) -> Option<FileInfo> {
+    meta.is_file()
+        .then(|| FileInfo {
+            name,
+            mtime_ns: modified_ns(meta),
+            size: meta.len(),
+        })
+}
+pub(crate) fn modified_ns(meta: &std::fs::Metadata) -> u64 {
+    meta.modified()
+        .ok()
+        .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+        .map_or(0, |time| time.as_nanos() as u64)
+}
+#[cfg(test)]
+#[path = "test/dir_cache.rs"]
+mod tests;

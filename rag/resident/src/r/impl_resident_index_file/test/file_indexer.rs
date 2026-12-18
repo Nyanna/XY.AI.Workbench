@@ -17,6 +17,11 @@ use std::sync::{Arc, Mutex};
 use crate::r::impl_resident_index_file::file_index::FileIndex;
 use std::fs::read;
 use crate::a::device_selection::DeviceSelection::GpuOnly;
+use super::{merge_ranges, push_entry};
+use crate::a::shared_bytes::SharedBytes;
+use crate::a::snapshot_token::SnapshotToken;
+use crate::d::snapshot::Snapshot;
+use crate::r::impl_resident_index_file::file_index_result::FileIndexResult;
 #[test]
 fn incomplete_embedding_results_are_rejected() {
     assert!(checked_rows(TaskResult::Embeddings(vec![vec![1.0; 2]]), 2, 2).is_err());
@@ -176,6 +181,129 @@ fn cpu_file_index_uses_preprocessed_passages_and_original_lines() {
         read_dir(& dir.0).unwrap().filter_map(Result::ok).filter(| entry | entry.path()
         .extension().is_some_and(| ext | ext == "parquet")).count(), 1
     );
+    indexer.shutdown().unwrap();
+}
+#[test]
+fn normalized_delta_replaces_intersections_and_preserves_unaffected_vectors() {
+    fn shared_on_query_workers<T: Send + Sync>() {}
+    shared_on_query_workers::<FileIndexer>();
+    let scratch = Scratch::new();
+    let request = FileIndexRequest {
+        document_root: &scratch.0,
+        relative_path: Path::new("mirror.txt"),
+    };
+    let mirror = scratch.0.join(request.relative_path);
+    let index = scratch.0.join("stable.parquet");
+    let options = TaskOptions::default();
+    let indexer = FileIndexer::open_with_text_normalizer(
+            FileIndexConfig {
+                model_dir: Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join("model/multilingual-e5-small"),
+                devices: CpuOnly,
+                chunking: ChunkingConfig {
+                    max_tokens: 18,
+                    overlap_tokens: 0,
+                },
+                max_file_bytes: 32 * 1024,
+                workers: Some(2),
+            },
+            "mirror.v1",
+            |_| panic!("a normalized file must not run the query hook"),
+        )
+        .unwrap();
+    let old_text = "first\nold\nthird\nfourth\nold\nsixth\nseventh\n";
+    write(&mirror, old_text).unwrap();
+    let old = indexer.read_source(request).unwrap().unwrap();
+    let mut entries = Vec::new();
+    let marks = [1..3, 2..3, 2..3, 1..2, 3..5, 5..6, 6..8];
+    for (n, lines) in marks.iter().enumerate() {
+        let vector = SharedBytes(vec![n as u8; indexer.header.vector_bytes()].into());
+        push_entry(&mut entries, &old, lines.clone(), &old.line_offsets(), vector)
+            .unwrap();
+    }
+    let baseline = FileIndexResult {
+        header: indexer.header.clone(),
+        snapshot: Snapshot {
+            token: SnapshotToken(0),
+            max_stamp: entries.len() as u64,
+            entries,
+        },
+    };
+    baseline.write_parquet(&index).unwrap();
+    let read = |path| {
+        let store = open_entry_store(path, &indexer.header, true).unwrap();
+        store
+            .stamps()
+            .into_iter()
+            .map(|(id, _)| {
+                let payload = store.read(id);
+                let meta = ChunkMeta::decode(&payload.meta).unwrap();
+                (meta.line_start as usize..meta.line_end as usize, payload.vector)
+            })
+            .collect::<Vec<_>>()
+    };
+    let before = read(&index);
+    let long = "edited ".repeat(50);
+    let updated = format!("first\n{long}\nthird\nfourth\nchanged\nsixth\nseventh\n");
+    write(&mirror, &updated).unwrap();
+    let Indexed(result) = indexer
+        .update_normalized_file(
+            request,
+            &index,
+            &[5..6, 2..3, 2..3],
+            &[2..3, 2..3, 5..6],
+            options,
+        )
+        .unwrap() else { panic!("expected delta result") };
+    assert_eq!(read(& index), before, "embedding must not publish the staged index");
+    result.write_parquet(&index).unwrap();
+    let rows = read(&index);
+    for n in [3, 4, 6] {
+        assert!(rows.contains(& before[n]));
+    }
+    for n in [0, 1, 2, 5] {
+        assert!(! rows.iter().any(| (_, vector) | vector == & before[n].1));
+    }
+    assert!(rows.iter().filter(| (range, _) | range.contains(& 2)).count() > 1);
+    assert!(
+        rows.iter().any(| (range, vector) | range.contains(& 1) && vector != & before[3]
+        .1)
+    );
+    assert!(rows.iter().any(| (range, _) | range.contains(& 5)));
+    assert_eq!(merge_ranges(vec![5..6, 2..3, 1..3, 3..4]), [1..4, 5..6]);
+    let inserted = updated.replace("seventh\n", "inserted\nseventh\n");
+    write(&mirror, inserted).unwrap();
+    let Indexed(result) = indexer
+        .update_normalized_file(request, &index, &[7..8], &[7..9], options)
+        .unwrap() else { panic!("expected insertion result") };
+    result.write_parquet(&index).unwrap();
+    let rows = read(&index);
+    assert!(rows.contains(& before[4]));
+    assert!(! rows.contains(& before[6]));
+    assert!((6..9).all(| line | rows.iter().any(| (range, _) | range.contains(& line))));
+    write(&mirror, updated.replace("seventh\n", "")).unwrap();
+    let Indexed(result) = indexer
+        .update_normalized_file(request, &index, &[7..9], &[], options)
+        .unwrap() else { panic!("expected deletion result") };
+    result.write_parquet(&index).unwrap();
+    let rows = read(&index);
+    assert!(rows.iter().all(| (range, _) | range.end <= 7));
+    assert!(rows.iter().any(| (range, _) | range.contains(& 6)));
+    assert!(rows.contains(& before[4]));
+    let absent = scratch.0.join("missing.parquet");
+    for corrupt in [false, true] {
+        if corrupt {
+            write(&absent, "broken parquet").unwrap();
+        }
+        let Indexed(result) = indexer
+            .update_normalized_file(request, &absent, &[], &[2..3], options)
+            .unwrap() else { panic!("expected full rebuild") };
+        result.write_parquet(&absent).unwrap();
+        let rows = read(&absent);
+        assert!(
+            (1..= 6).all(| line | rows.iter().any(| (range, _) | range.contains(& line)))
+        );
+    }
     indexer.shutdown().unwrap();
 }
 #[test]

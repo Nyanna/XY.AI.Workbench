@@ -1,9 +1,9 @@
-use crate::a::chunk_chunk::ChunkChunk;
 use crate::a::chunk_meta::ChunkMeta;
 use crate::a::file_mtime::file_mtime;
 use crate::a::resident_error::ResidentError;
 use std::fs::{canonicalize, metadata, File};
 use std::io::Read;
+use std::ops::Range;
 use std::path::Path;
 use std::path::Component::Normal;
 use crate::a::resident_error::ResidentError::{Config, Index, Io, Task};
@@ -103,23 +103,19 @@ impl FileSource {
         )
     }
     pub(super) fn line_offsets(&self) -> Vec<usize> {
-        let mut offsets = vec![0];
-        offsets.extend(self.text.match_indices('\n').map(|(byte, _)| byte + 1));
-        if offsets.last() != Some(&self.text.len()) {
-            offsets.push(self.text.len());
-        }
-        offsets
+        line_offsets(&self.text)
     }
     pub(super) fn chunk_meta(
         &self,
-        chunk: &ChunkChunk,
+        lines: Range<usize>,
+        chunk: usize,
         offsets: &[usize],
     ) -> Result<ChunkMeta, ResidentError> {
         let bad_range = || Index(
-            format!("invalid original line interval for {}", self.path),
+            format!("invalid source line interval for {}", self.path),
         );
-        let start = chunk.line_range.start.checked_sub(1).ok_or_else(bad_range)?;
-        let end = chunk.line_range.end.checked_sub(1).ok_or_else(bad_range)?;
+        let start = lines.start.checked_sub(1).ok_or_else(bad_range)?;
+        let end = lines.end.checked_sub(1).ok_or_else(bad_range)?;
         if start >= end {
             return Err(bad_range());
         }
@@ -130,14 +126,25 @@ impl FileSource {
             root: self.root.clone(),
             byte_start,
             byte_end,
-            line_start: u32::try_from(chunk.line_range.start).map_err(|_| bad_range())?,
-            line_end: u32::try_from(chunk.line_range.end).map_err(|_| bad_range())?,
-            chunk: u32::try_from(chunk.index).map_err(|_| bad_range())?,
+            line_start: u32::try_from(lines.start).map_err(|_| bad_range())?,
+            line_end: u32::try_from(lines.end).map_err(|_| bad_range())?,
+            chunk: u32::try_from(chunk).map_err(|_| bad_range())?,
             file_len: self.text.len() as u64,
             mtime_secs: self.mtime.0,
             mtime_nanos: Some(self.mtime.1),
         })
     }
+    pub(super) fn matches(&self, meta: &ChunkMeta) -> bool {
+        meta.path == self.path && meta.root == self.root
+    }
+}
+pub(super) fn line_offsets(text: &str) -> Vec<usize> {
+    let mut offsets = vec![0];
+    offsets.extend(text.match_indices('\n').map(|(byte, _)| byte + 1));
+    if offsets.last() != Some(&text.len()) {
+        offsets.push(text.len());
+    }
+    offsets
 }
 #[cfg(test)]
 #[path = "test/file_source.rs"]

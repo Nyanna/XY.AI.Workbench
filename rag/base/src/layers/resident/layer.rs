@@ -1,0 +1,331 @@
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use anyhow::{anyhow, ensure, Context, Result};
+use async_trait::async_trait;
+use resident::{FileIndexConfig, FileIndexer, LineHit};
+use serde_json::{json, Map, Value};
+use crate::core::layer::{Layer, LayerContext, LayerStage, LayerStatus};
+use crate::core::persistence::LayerStorage;
+use crate::core::query::Query;
+use crate::core::result::{ResultEntry, ResultSet};
+use crate::layers::corpus_files::{
+    collect_files, visible_relative, FileEntry, MAX_FILE_SIZE,
+};
+use crate::layers::dir_cache::{DirCache, PathFilter};
+use crate::layers::trigram::normalize::normalize;
+use super::backend::{Backend, NORMALIZER_ID};
+use super::mirror::{read_original, Mirror};
+use super::mirror::Prepared::{NoText, Ready};
+use crate::core::layer::LayerStage::Generate;
+use serde_json::Value::{Array, Null, Object};
+use std::path::MAIN_SEPARATOR;
+/// Opt-in retrieval over a query-scoped view of per-source Resident indexes.
+pub struct ResidentLayer {
+    cache: Arc<DirCache>,
+    config: FileIndexConfig,
+    indexer: Arc<Mutex<Option<Arc<FileIndexer>>>>,
+}
+impl ResidentLayer {
+    pub fn new(config: FileIndexConfig) -> Self {
+        Self {
+            cache: Arc::new(DirCache::new(4096)),
+            config,
+            indexer: Arc::default(),
+        }
+    }
+}
+#[async_trait]
+impl Layer for ResidentLayer {
+    fn id(&self) -> &str {
+        "resident"
+    }
+    fn stage(&self) -> LayerStage {
+        Generate
+    }
+    async fn run(
+        &self,
+        query: &Query,
+        result_set: &ResultSet,
+        ctx: &LayerContext,
+    ) -> LayerStatus {
+        let mut status = LayerStatus::new(self.id(), self.stage());
+        let Some(text) = query.get_str("query").filter(|text| !text.trim().is_empty())
+        else {
+            status.skipped = true;
+            return status;
+        };
+        let top_k = query.get_usize("maxResults").unwrap_or(50);
+        let query = query.clone();
+        let text = text.to_owned();
+        let cache = Arc::clone(&self.cache);
+        let storage = Arc::clone(&ctx.storage);
+        let indexer = Arc::clone(&self.indexer);
+        let config = self.config.clone();
+        let result = ctx
+            .cpu
+            .spawn(move || {
+                retrieve(
+                    &query,
+                    &cache,
+                    &storage,
+                    &text,
+                    top_k,
+                    || {
+                        let mut slot = indexer
+                            .lock()
+                            .map_err(|_| {
+                                anyhow!("Resident initialization lock poisoned")
+                            })?;
+                        if let Some(indexer) = &*slot {
+                            return Ok(Arc::clone(indexer));
+                        }
+                        let indexer = Arc::new(
+                            FileIndexer::open_with_text_normalizer(
+                                config,
+                                NORMALIZER_ID,
+                                normalize,
+                            )?,
+                        );
+                        *slot = Some(Arc::clone(&indexer));
+                        Ok(indexer)
+                    },
+                )
+            })
+            .await;
+        status.ran = true;
+        match result {
+            Ok(Ok(run)) => {
+                for fields in run.results {
+                    result_set.add(ResultEntry::new(None, fields));
+                    status.contributions += 1;
+                }
+                status.detail = run.detail;
+            }
+            Ok(Err(error)) | Err(error) => {
+                status.detail.insert("error".into(), json!(format!("{error:#}")));
+            }
+        }
+        status
+    }
+}
+struct Retrieval {
+    results: Vec<Map<String, Value>>,
+    detail: Map<String, Value>,
+}
+fn retrieve<B: Backend>(
+    query: &Query,
+    cache: &DirCache,
+    storage: &LayerStorage,
+    text: &str,
+    top_k: usize,
+    open_backend: impl FnOnce() -> Result<Arc<B>>,
+) -> Result<Retrieval> {
+    let (root, scope, prefix) = search_scope(query)?;
+    let filter = PathFilter::new(
+        &patterns(query, "include")?,
+        &patterns(query, "exclude")?,
+    )?;
+    let mut candidates = collect_files(cache, &query.directory(), &prefix);
+    for file in &mut candidates {
+        file.abs = root.join(&file.rel);
+    }
+    candidates
+        .retain(|file| {
+            file.size <= MAX_FILE_SIZE
+                && filter
+                    .keep(
+                        file
+                            .abs
+                            .file_name()
+                            .and_then(|name| name.to_str())
+                            .unwrap_or_default(),
+                        &file.rel,
+                        &file.abs.to_string_lossy(),
+                    )
+        });
+    candidates.sort_unstable_by(|a, b| a.rel.cmp(&b.rel));
+    let mut detail = Map::new();
+    detail.insert("root".into(), json!(scope));
+    detail.insert("files_selected".into(), json!(candidates.len()));
+    let mut results = Vec::new();
+    let mut diagnostics = Vec::new();
+    let mut selected = Vec::new();
+    let mut indexes = Vec::new();
+    let mut refreshed = 0;
+    let mut unavailable = 0;
+    let mut no_text = 0;
+    let backend = if candidates.is_empty() || top_k == 0 {
+        None
+    } else {
+        match open_backend() {
+            Ok(backend) => Some(backend),
+            Err(error) => {
+                unavailable = candidates.len();
+                detail
+                    .insert(
+                        "error".into(),
+                        json!(format!("opening Resident: {error:#}")),
+                    );
+                None
+            }
+        }
+    };
+    {
+        let mirror = Mirror::lock(storage, &root)?;
+        if let Some(backend) = &backend {
+            for file in candidates {
+                match mirror.prepare(&file, backend.as_ref()) {
+                    Ok(NoText) => no_text += 1,
+                    Ok(Ready { index, refreshed: changed }) => {
+                        refreshed += usize::from(changed);
+                        selected.push(file);
+                        indexes.push(index);
+                    }
+                    Err(error) => {
+                        unavailable += 1;
+                        diagnose(&mut diagnostics, format!("{}: {error:#}", file.rel));
+                    }
+                }
+            }
+        }
+        if let Err(error) = mirror.prune(Path::new(&prefix)) {
+            diagnose(&mut diagnostics, format!("{error:#}"));
+        }
+    }
+    if unavailable > 0 && selected.is_empty() && no_text == 0 {
+        detail
+            .entry("error")
+            .or_insert_with(|| json!("no selected file index was available"));
+    }
+    detail.insert("indexes_used".into(), json!(selected.len()));
+    detail.insert("indexes_refreshed".into(), json!(refreshed));
+    detail.insert("indexes_unavailable".into(), json!(unavailable));
+    detail.insert("files_without_text".into(), json!(no_text));
+    if let Some(backend) = backend.filter(|_| !indexes.is_empty()) {
+        match backend.search(indexes, text, top_k) {
+            Ok(hits) => results = original_lines(&selected, hits, &mut diagnostics),
+            Err(error) => {
+                detail
+                    .insert(
+                        "error".into(),
+                        json!(format!("Resident search: {error:#}")),
+                    );
+            }
+        }
+    }
+    if !diagnostics.is_empty() {
+        detail.insert("diagnostics".into(), json!(diagnostics));
+    }
+    Ok(Retrieval { results, detail })
+}
+fn search_scope(query: &Query) -> Result<(PathBuf, PathBuf, String)> {
+    let root = query.document_root().canonicalize().context("resolving document root")?;
+    let scope = query.directory().canonicalize().context("resolving query directory")?;
+    let prefix = scope
+        .strip_prefix(&root)
+        .context("query directory is outside the document root")?;
+    ensure!(
+        scope.is_dir() && visible_relative(prefix),
+        "query directory is not a visible corpus directory"
+    );
+    let prefix = prefix
+        .to_str()
+        .context("query scope is not UTF-8")?
+        .replace(MAIN_SEPARATOR, "/");
+    Ok((root, scope, prefix))
+}
+fn patterns(query: &Query, field: &str) -> Result<Vec<String>> {
+    let mut patterns = Vec::new();
+    let mut add = |value: &Value| -> Result<()> {
+        let text = value
+            .as_str()
+            .ok_or_else(|| anyhow!("{field} must contain glob strings"))?;
+        patterns
+            .extend(
+                text
+                    .split(',')
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(str::to_owned),
+            );
+        Ok(())
+    };
+    match query.get(field) {
+        None | Some(Null) => {}
+        Some(Array(values)) => {
+            for value in values {
+                add(value)?;
+            }
+        }
+        Some(value) => add(value)?,
+    }
+    Ok(patterns)
+}
+fn original_lines(
+    files: &[FileEntry],
+    hits: Vec<LineHit>,
+    diagnostics: &mut Vec<String>,
+) -> Vec<Map<String, Value>> {
+    let mut by_file = BTreeMap::<usize, Vec<LineHit>>::new();
+    for hit in hits {
+        if hit.source < files.len() {
+            by_file.entry(hit.source).or_default().push(hit);
+        } else {
+            diagnose(diagnostics, "Resident returned an unknown file ordinal".into());
+        }
+    }
+    let mut results = Vec::new();
+    for (ordinal, hits) in by_file {
+        let file = &files[ordinal];
+        let text = match read_original(&file.abs) {
+            Ok(text) => text,
+            Err(error) => {
+                diagnose(
+                    diagnostics,
+                    format!("reading original {}: {error:#}", file.rel),
+                );
+                continue;
+            }
+        };
+        let lines: Vec<_> = text.lines().collect();
+        let mut evidence = Map::new();
+        let mut score: Option<f32> = None;
+        for hit in hits {
+            let range = hit.line_range;
+            if range.start == 0 || range.is_empty() || range.end > lines.len() + 1 {
+                diagnose(
+                    diagnostics,
+                    format!("{}: unavailable original lines {range:?}", file.rel),
+                );
+                continue;
+            }
+            for number in range {
+                evidence
+                    .entry(number.to_string())
+                    .or_insert_with(|| json!(lines[number - 1]));
+            }
+            if hit.score.is_finite() {
+                score = Some(score.map_or(hit.score, |score| score.max(hit.score)));
+            }
+        }
+        if !evidence.is_empty() {
+            let mut fields = Map::new();
+            fields.insert("File".into(), json!(file.rel));
+            fields.insert("Lines".into(), Object(evidence));
+            if let Some(score) = score {
+                fields.insert("ResidentScore".into(), json!(score));
+            }
+            results.push(fields);
+        }
+    }
+    results
+}
+fn diagnose(diagnostics: &mut Vec<String>, message: String) {
+    if diagnostics.len() < 16 {
+        diagnostics.push(message);
+    }
+}
+#[cfg(test)]
+#[path = "test/layer.rs"]
+mod tests;

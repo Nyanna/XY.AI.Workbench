@@ -29,10 +29,16 @@ glob = "0.3"
 lru = "0.12"
 regex = "1"
 unicode-normalization = "0.1"
+resident = { package = "xy-ai-resident", path = "../resident" }
+
+[patch.crates-io]
+candle-kernels = { path = "../resident/third_party/candle-kernels" }
+candle-transformers = { path = "../resident/third_party/candle-transformers" }
 
 [dev-dependencies]
 proptest = "1"
 criterion = "0.5"
+tempfile = "3"
 
 
 [[bench]]

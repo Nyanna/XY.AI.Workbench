@@ -31,8 +31,10 @@ use super::vocab::Vocab;
 use super::{
     normalize, signature::DEFAULT_PRUNE_MIN_COUNT, signature::DEFAULT_PRUNE_RATIO,
 };
+use crate::layers::corpus_files::{
+    collect_files, confirmed_removed, FileEntry, MAX_FILE_SIZE,
+};
 const DIR_CACHE_CAPACITY: usize = 4096;
-const MAX_FILE_SIZE: u64 = 5 * 1024 * 1024;
 const MAX_RUNTIME: Duration = Duration::from_secs(60);
 const START_CUTOFF_RATIO: f64 = 0.9;
 /// Default fraction of query trigrams a file must contain to be searched.
@@ -65,47 +67,6 @@ struct Candidate {
     rel_path: String,
     abs_path: PathBuf,
     mirror_path: PathBuf,
-}
-fn join_rel(prefix: &str, name: &str) -> String {
-    if prefix.is_empty() { name.to_string() } else { format!("{prefix}/{name}") }
-}
-/// A file discovered during traversal, with the mtime/size the
-/// directory cache already read (so no second `fs::metadata` call is
-/// needed to decide staleness or enforce the size cap).
-struct FileEntry {
-    rel: String,
-    abs: PathBuf,
-    mtime_ns: u64,
-    size: u64,
-}
-/// All regular files below `root`, traversed via `cache`.
-///
-/// Descends into subdirectories in parallel via rayon, so the traversal
-/// itself uses every core of the pool it is called from (intended to run
-/// inside a [`crate::core::executor::CpuExecutor::spawn`] closure).
-fn collect_files(cache: &DirCache, root: &Path, rel_prefix: &str) -> Vec<FileEntry> {
-    let Ok(listing) = cache.list(root) else { return Vec::new() };
-    let mut out: Vec<FileEntry> = listing
-        .files
-        .iter()
-        .map(|f| FileEntry {
-            rel: join_rel(rel_prefix, &f.name),
-            abs: root.join(&f.name),
-            mtime_ns: f.mtime_ns,
-            size: f.size,
-        })
-        .collect();
-    let nested: Vec<Vec<FileEntry>> = listing
-        .dirs
-        .par_iter()
-        .map(|name| {
-            let sub_root = root.join(name);
-            let sub_prefix = join_rel(rel_prefix, name);
-            collect_files(cache, &sub_root, &sub_prefix)
-        })
-        .collect();
-    out.extend(nested.into_iter().flatten());
-    out
 }
 /// (Re-)indexes one file: normalise, mirror, build + persist signature.
 /// Returns the file's expanded mask, or `None` on an I/O error. Runs on
@@ -162,17 +123,17 @@ fn reindex(
         );
     Some(mask)
 }
-/// Removes index entries whose files no longer exist on disk.
+/// Removes index entries whose files are confirmed absent within the search scope.
 fn prune_deleted(state: &SharedState, document_root: &Path, prefix: &str) {
     let rels: Vec<String> = {
         let idx = state.index.read().unwrap();
         idx.keys()
-            .filter(|r| prefix.is_empty() || r.starts_with(prefix))
+            .filter(|rel| Path::new(rel).starts_with(Path::new(prefix)))
             .cloned()
             .collect()
     };
     for rel in rels {
-        if !document_root.join(&rel).exists() {
+        if confirmed_removed(&document_root.join(&rel)) {
             let _ = index::delete_entry(&state.storage, &rel);
             state.index.write().unwrap().remove(&rel);
         }
@@ -481,3 +442,6 @@ impl Layer for TrigramLayer {
         status
     }
 }
+#[cfg(test)]
+#[path = "test/layer.rs"]
+mod tests;

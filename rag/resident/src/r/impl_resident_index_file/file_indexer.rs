@@ -35,6 +35,9 @@ use crate::r::impl_resident_index_file::file_indexer::FileIndexOutcome::{
 };
 use std::borrow::Cow;
 use std::borrow::Cow::Owned;
+use std::ops::Range;
+use crate::d::index::Index as IndexAccess;
+use crate::r::impl_resident_index_file::file_source::line_offsets;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use tokenizers::Tokenizer;
@@ -140,20 +143,13 @@ impl FileIndexer {
             workers: config.workers,
         })
     }
-    /// Reads only the requested source and waits for every embedding before returning a result.
-    /// Does not write an index to disk.
+    /// Reads only the requested source and returns a complete, unpublished index.
     pub fn index_file(
         &self,
         request: FileIndexRequest<'_>,
         options: TaskOptions,
     ) -> Result<FileIndexOutcome, ResidentError> {
-        let Some(source) = FileSource::read(
-            request.document_root,
-            request.relative_path,
-            self.max_file_bytes,
-        )? else {
-            return Ok(NoText);
-        };
+        let Some(source) = self.read_source(request)? else { return Ok(NoText) };
         let normalized = self.normalize(&source.text)?;
         if normalized.bytes().filter(|&b| b == b'\n').count()
             != source.text.bytes().filter(|&b| b == b'\n').count()
@@ -167,45 +163,144 @@ impl FileIndexer {
                 ),
             );
         }
-        let chunker = passage_chunker(&self.tokenizer, self.chunking, &self.descriptor)?;
-        let chunks = chunker.split(&normalized).map_err(Task)?;
-        if chunks.is_empty() {
-            return Ok(NoText);
-        }
-        let count = u32::try_from(chunks.len())
-            .map_err(|_| Index("too many chunks in one file".to_owned()))?;
+        self.full_index(&source, &normalized, options)
+    }
+    /// Indexes a physical text mirror already processed by the configured extra normalizer.
+    /// Model-specific processing still runs; the extra hook is used for queries only on this path.
+    pub fn index_normalized_file(
+        &self,
+        request: FileIndexRequest<'_>,
+        options: TaskOptions,
+    ) -> Result<FileIndexOutcome, ResidentError> {
+        let Some(source) = self.read_source(request)? else { return Ok(NoText) };
+        self.full_index(&source, &source.text, options)
+    }
+    /// Stages an update from a caller-verified baseline. Ranges are one-based and half-open.
+    /// For shifted lines the caller must invalidate both suffixes starting at the first shift.
+    /// A missing, incompatible, or unreadable baseline falls back to full indexing.
+    /// The caller decides when to publish the result, normally at the same Parquet path.
+    pub fn update_normalized_file(
+        &self,
+        request: FileIndexRequest<'_>,
+        parquet: &Path,
+        remove: &[Range<usize>],
+        add: &[Range<usize>],
+        options: TaskOptions,
+    ) -> Result<FileIndexOutcome, ResidentError> {
+        let Some(source) = self.read_source(request)? else { return Ok(NoText) };
         let offsets = source.line_offsets();
-        let batch_rows = (EMBED_TOKEN_BUDGET / self.chunking.max_tokens).max(1);
-        let mut entries = Vec::with_capacity(chunks.len());
-        for batch in chunks.chunks(batch_rows) {
-            let texts = batch
-                .iter()
-                .map(|chunk| normalized[chunk.byte_range.clone()].to_owned())
-                .collect();
-            let result = self.core.embed(texts, Passage, None, options.precision)?;
-            let rows = checked_rows(result, batch.len(), self.header.dimension)?;
-            for (chunk, values) in batch.iter().zip(rows) {
-                let meta = source.chunk_meta(chunk, &offsets)?;
-                let reference = SourceRef::from_meta(&meta.encode())
-                    .map_err(|error| Index(
-                        format!("cannot encode chunk metadata: {error}"),
-                    ))?;
-                let vector = encode_vector(self.header.storage_dtype, &values)?;
-                let local = u64::from(meta.chunk) + 1;
-                entries
-                    .push(SnapshotEntry {
-                        id: EntryId(local),
-                        stamp: Stamp(local),
-                        data: EntryData::new(SharedBytes(vector.into()), reference),
-                    });
+        let end = offsets.len();
+        if remove.iter().any(|r| r.start == 0 || r.is_empty())
+            || add.iter().any(|r| r.start == 0 || r.is_empty() || r.end > end)
+        {
+            return Err(Config("invalid file index delta line ranges".into()));
+        }
+        let Ok(baseline) = self.open_file_index(parquet) else {
+            return self.full_index(&source, &source.text, options);
+        };
+        let mut ranges = add.to_vec();
+        let mut entries = Vec::new();
+        let stamps = baseline.stamps();
+        if stamps.is_empty() {
+            return self.full_index(&source, &source.text, options);
+        }
+        for (id, _) in stamps {
+            let payload = baseline.read(id);
+            let Ok(meta) = ChunkMeta::decode(&payload.meta) else {
+                return self.full_index(&source, &source.text, options);
+            };
+            let lines = meta.line_start as usize..meta.line_end as usize;
+            if !source.matches(&meta) || lines.start == 0 || lines.is_empty()
+                || payload.vector.len() != self.header.vector_bytes()
+            {
+                return self.full_index(&source, &source.text, options);
             }
+            if remove.iter().any(|old| lines.start < old.end && old.start < lines.end) {
+                let remaining = lines.start..lines.end.min(end);
+                if !remaining.is_empty() {
+                    ranges.push(remaining);
+                }
+            } else if lines.end <= end {
+                push_entry(&mut entries, &source, lines, &offsets, payload.vector)?;
+            } else {
+                return self.full_index(&source, &source.text, options);
+            }
+        }
+        self.embed_ranges(
+            &source,
+            &source.text,
+            &offsets,
+            merge_ranges(ranges),
+            entries,
+            options,
+        )
+    }
+    fn read_source(
+        &self,
+        request: FileIndexRequest<'_>,
+    ) -> Result<Option<FileSource>, ResidentError> {
+        FileSource::read(
+            request.document_root,
+            request.relative_path,
+            self.max_file_bytes,
+        )
+    }
+    fn full_index(
+        &self,
+        source: &FileSource,
+        text: &str,
+        options: TaskOptions,
+    ) -> Result<FileIndexOutcome, ResidentError> {
+        let offsets = line_offsets(text);
+        let ranges = (offsets.len() > 1).then(|| 1..offsets.len());
+        self.embed_ranges(source, text, &offsets, ranges, Vec::new(), options)
+    }
+    fn embed_ranges(
+        &self,
+        source: &FileSource,
+        text: &str,
+        offsets: &[usize],
+        ranges: impl IntoIterator<Item = Range<usize>>,
+        mut entries: Vec<SnapshotEntry>,
+        options: TaskOptions,
+    ) -> Result<FileIndexOutcome, ResidentError> {
+        let chunker = passage_chunker(&self.tokenizer, self.chunking, &self.descriptor)?;
+        let source_offsets = source.line_offsets();
+        let batch_rows = (EMBED_TOKEN_BUDGET / self.chunking.max_tokens).max(1);
+        for range in ranges {
+            let line_offset = range.start - 1;
+            let slice = &text[offsets[line_offset]..offsets[range.end - 1]];
+            let chunks = chunker.split(slice).map_err(Task)?;
+            for batch in chunks.chunks(batch_rows) {
+                let texts = batch
+                    .iter()
+                    .map(|chunk| slice[chunk.byte_range.clone()].to_owned())
+                    .collect();
+                let result = self.core.embed(texts, Passage, None, options.precision)?;
+                let rows = checked_rows(result, batch.len(), self.header.dimension)?;
+                for (chunk, values) in batch.iter().zip(rows) {
+                    let lines = (chunk.line_range.start
+                        + line_offset)..(chunk.line_range.end + line_offset);
+                    let vector = encode_vector(self.header.storage_dtype, &values)?;
+                    push_entry(
+                        &mut entries,
+                        source,
+                        lines,
+                        &source_offsets,
+                        SharedBytes(vector.into()),
+                    )?;
+                }
+            }
+        }
+        if entries.is_empty() {
+            return Ok(NoText);
         }
         Ok(
             Indexed(FileIndexResult {
                 header: self.header.clone(),
                 snapshot: Snapshot {
                     token: SnapshotToken(0),
-                    max_stamp: u64::from(count),
+                    max_stamp: entries.len() as u64,
                     entries,
                 },
             }),
@@ -280,6 +375,38 @@ impl FileIndexer {
     }
 }
 const EMBED_TOKEN_BUDGET: usize = 1024;
+fn push_entry(
+    entries: &mut Vec<SnapshotEntry>,
+    source: &FileSource,
+    lines: Range<usize>,
+    offsets: &[usize],
+    vector: SharedBytes,
+) -> Result<(), ResidentError> {
+    let local = u32::try_from(entries.len() + 1)
+        .map_err(|_| Index("too many chunks in one file".into()))? as u64;
+    let meta = source.chunk_meta(lines, entries.len(), offsets)?;
+    let reference = SourceRef::from_meta(&meta.encode())
+        .map_err(|error| Index(format!("cannot encode chunk metadata: {error}")))?;
+    entries
+        .push(SnapshotEntry {
+            id: EntryId(local),
+            stamp: Stamp(local),
+            data: EntryData::new(vector, reference),
+        });
+    Ok(())
+}
+fn merge_ranges(mut ranges: Vec<Range<usize>>) -> Vec<Range<usize>> {
+    ranges.sort_unstable_by_key(|r| r.start);
+    let mut merged: Vec<Range<usize>> = Vec::new();
+    for range in ranges {
+        if let Some(last) = merged.last_mut().filter(|last| range.start <= last.end) {
+            last.end = last.end.max(range.end);
+        } else {
+            merged.push(range);
+        }
+    }
+    merged
+}
 fn checked_rows(
     result: TaskResult,
     count: usize,
