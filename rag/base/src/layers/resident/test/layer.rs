@@ -126,13 +126,15 @@ impl Fixture {
     }
     fn rewrite(&self, rel: &str, text: &[u8]) {
         let path = self.root.path().join(rel);
+        let parent = path.parent().unwrap();
+        let directory_mtime = metadata(parent).unwrap().modified().unwrap();
         let modified = metadata(&path).unwrap().modified().unwrap();
         write(&path, text).unwrap();
         File::open(&path)
             .unwrap()
             .set_modified(modified + Duration::from_secs(2))
             .unwrap();
-        self.cache.expire(path.parent().unwrap());
+        assert_eq!(metadata(parent).unwrap().modified().unwrap(), directory_mtime);
     }
 }
 #[test]
@@ -274,7 +276,6 @@ async fn cpu_layer_merges_with_trigram_and_reads_updated_original_lines() {
         .unwrap()
         .set_modified(original + Duration::from_secs(2))
         .unwrap();
-    layer.cache.expire(&content);
     let indexer = layer.indexer.lock().unwrap().as_ref().unwrap().clone();
     query.set("precision", json!("64"));
     let (updated, statuses) = engine.run_query(query).await.unwrap();
@@ -285,4 +286,161 @@ async fn cpu_layer_merges_with_trigram_and_reads_updated_original_lines() {
         updated.entries() [0].get("Lines").unwrap(), json!({ "1" : "CaféCamel", "2" :
         "Changed evidence" })
     );
+}
+
+async fn semantic_results(engine: &Engine, query: &Query) -> (ResultSet, Map<String, Value>) {
+    let (results, statuses) = engine.run_query(query.clone()).await.unwrap();
+    let detail = statuses
+        .into_iter()
+        .find(|status| status.layer_id == "resident")
+        .unwrap()
+        .detail;
+    assert!(!detail.contains_key("error"), "{detail:?}");
+    assert_eq!(detail["indexes_unavailable"], 0, "{detail:?}");
+    (results, detail)
+}
+
+#[tokio::test]
+async fn cpu_file_indexes_follow_corpus_changes_and_return_original_lines() {
+    let root = tempdir().unwrap();
+    let content = root.path().join("content");
+    let left = content.join("left");
+    let right = content.join("right");
+    create_dir(&content).unwrap();
+    create_dir(&left).unwrap();
+    create_dir(&right).unwrap();
+    let document = left.join("fruit.txt");
+    let removed = left.join("spare.txt");
+    let untouched = right.join("motor.txt");
+    let mut lines = vec!["CaféCamel und Straße: reife Mango", ""];
+    lines.extend(["A ripe mango is a tropical fruit with sweet yellow flesh."; 12]);
+    lines.push("Mango wächst in den Tropen");
+    write(&document, lines.join("\r\n")).unwrap();
+    write(&removed, "A spare fruit basket").unwrap();
+    write(&untouched, "The crankshaft is made of steel").unwrap();
+    let artifact = |rel: &str| {
+        root.path()
+            .join(".xyrag/layers/resident/mirror")
+            .join(rel)
+            .join(".index.parquet")
+    };
+    let fruit_index = artifact("left/fruit.txt");
+    let spare_index = artifact("left/spare.txt");
+    let motor_index = artifact("right/motor.txt");
+    let snapshot = |path: &Path| {
+        (
+            metadata(path).unwrap().modified().unwrap(),
+            read(path).unwrap(),
+        )
+    };
+
+    let mut layer = ResidentLayer::new(FileIndexConfig {
+        model_dir: Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../resident/model/multilingual-e5-small"),
+        devices: CpuOnly,
+        chunking: ChunkingConfig {
+            max_tokens: 32,
+            overlap_tokens: 0,
+        },
+        max_file_bytes: MAX_FILE_SIZE,
+        workers: Some(2),
+    });
+    layer.config.devices = CpuOnly;
+    let layer = Arc::new(layer);
+    let mut registry = LayerRegistry::new();
+    registry.register(layer.clone()).unwrap();
+    let engine = Engine::new(
+        registry,
+        PersistenceManager::new(Some(root.path())).unwrap(),
+        Sequential,
+    );
+    let mut query = Query::new();
+    query.set_document_root(&content);
+    query.set("semanticQuery", json!("Mango als tropische Frucht"));
+    let mut scoped = query.clone();
+    scoped.set("directory", json!("left"));
+    scoped.set("include", json!(["left/fruit.txt"]));
+    scoped.set("semanticQuery", json!("CaféCamel Straße und Mango"));
+    let (result, detail) = semantic_results(&engine, &scoped).await;
+    assert_eq!(detail["indexes_refreshed"], 1);
+    assert!(fruit_index.is_file());
+    assert!(!spare_index.exists() && !motor_index.exists());
+    let original = lines
+        .iter()
+        .enumerate()
+        .map(|(i, line)| ((i + 1).to_string(), json!(line)))
+        .collect::<Map<_, _>>();
+    assert_eq!(result.len(), 1);
+    assert_eq!(
+        result.entries()[0].get("File"),
+        Some(json!("left/fruit.txt"))
+    );
+    assert_eq!(result.entries()[0].get("Lines"), Some(Object(original)));
+
+    let indexer = layer.indexer.lock().unwrap().as_ref().unwrap().clone();
+    let old = indexer.open_file_index(&fruit_index).unwrap();
+    let hits = |index| {
+        indexer
+            .search(index, "Mango", 50, TaskOptions::default())
+            .unwrap()
+    };
+    let old_count = hits(&old).len();
+    assert!(old_count > 1);
+    let (result, detail) = semantic_results(&engine, &query).await;
+    assert_eq!(detail["indexes_refreshed"], 2);
+    assert_eq!(detail["indexes_used"], 3);
+    assert_eq!(result.len(), 3);
+    let fruit_before = snapshot(&fruit_index);
+    let spare_before = snapshot(&spare_index);
+    let motor_before = snapshot(&motor_index);
+    for request in [&query, &scoped] {
+        let (_, detail) = semantic_results(&engine, request).await;
+        assert_eq!(detail["indexes_refreshed"], 0);
+        assert_eq!(snapshot(&fruit_index), fruit_before);
+        assert_eq!(snapshot(&spare_index), spare_before);
+        assert_eq!(snapshot(&motor_index), motor_before);
+    }
+
+    let directory_mtime = metadata(&left).unwrap().modified().unwrap();
+    let modified = metadata(&document).unwrap().modified().unwrap();
+    write(&document, "Frische Mango aus Übersee").unwrap();
+    File::open(&document)
+        .unwrap()
+        .set_modified(modified + Duration::from_secs(2))
+        .unwrap();
+    assert_eq!(
+        metadata(&left).unwrap().modified().unwrap(),
+        directory_mtime
+    );
+    let (result, detail) = semantic_results(&engine, &query).await;
+    assert_eq!(detail["indexes_refreshed"], 1);
+    assert_ne!(snapshot(&fruit_index).1, fruit_before.1);
+    assert_eq!(snapshot(&spare_index), spare_before);
+    assert_eq!(snapshot(&motor_index), motor_before);
+    let entries = result.entries();
+    let fruit = entries
+        .iter()
+        .find(|entry| entry.get("File") == Some(json!("left/fruit.txt")))
+        .unwrap();
+    assert_eq!(
+        fruit.get("Lines"),
+        Some(json!({"1": "Frische Mango aus Übersee"}))
+    );
+    let new = indexer.open_file_index(&fruit_index).unwrap();
+    let new_hits = hits(&new);
+    assert_eq!(new_hits.len(), 1);
+    assert_eq!(new_hits[0].line_range, 1..2);
+    assert_eq!(hits(&old).len(), old_count);
+
+    remove_file(&removed).unwrap();
+    let (result, detail) = semantic_results(&engine, &query).await;
+    assert_eq!(detail["indexes_refreshed"], 0);
+    assert_eq!(detail["indexes_used"], 2);
+    assert_eq!(result.len(), 2);
+    assert!(result
+        .entries()
+        .iter()
+        .all(|entry| entry.get("File") != Some(json!("left/spare.txt"))));
+    assert!(!spare_index.exists());
+    assert_eq!(snapshot(&motor_index), motor_before);
 }

@@ -187,7 +187,13 @@ impl DirCache {
     /// Any path beyond the fresh-hit check counts as a cache miss, and
     /// the time it takes (including stat retrieval) is accumulated.
     pub fn list(&self, dir: &Path) -> IoResult<DirListing> {
-        let listing = self.list_unfiltered(dir)?;
+        self.list_global(dir, true)
+    }
+    pub(crate) fn list_revalidated(&self, dir: &Path) -> IoResult<DirListing> {
+        self.list_global(dir, false)
+    }
+    fn list_global(&self, dir: &Path, allow_fresh: bool) -> IoResult<DirListing> {
+        let listing = self.list_unfiltered(dir, allow_fresh)?;
         Ok(
             match GLOBAL_FILTER.get() {
                 Some(cfg) if !cfg.filter.is_empty() => {
@@ -206,15 +212,17 @@ impl DirCache {
         root: &Path,
         filter: &PathFilter,
     ) -> IoResult<DirListing> {
-        let listing = self.list_unfiltered(dir)?;
+        let listing = self.list_unfiltered(dir, true)?;
         Ok(if filter.is_empty() { listing } else { filter.apply(&listing, dir, root) })
     }
     /// Lists the direct children of `dir` straight from the cache,
     /// without applying any include/exclude filter.
-    fn list_unfiltered(&self, dir: &Path) -> IoResult<DirListing> {
+    fn list_unfiltered(&self, dir: &Path, allow_fresh: bool) -> IoResult<DirListing> {
         let key = dir.to_path_buf();
-        if let Some(listing) = self.fresh_hit(&key) {
-            return Ok(listing);
+        if allow_fresh {
+            if let Some(listing) = self.fresh_hit(&key) {
+                return Ok(listing);
+            }
         }
         self.misses.fetch_add(1, Relaxed);
         let start = Instant::now();

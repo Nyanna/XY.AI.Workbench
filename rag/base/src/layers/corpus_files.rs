@@ -18,7 +18,7 @@ pub(crate) fn collect_files(
     root: &Path,
     prefix: &str,
 ) -> Vec<FileEntry> {
-    let Ok(listing) = cache.list(root) else { return Vec::new() };
+    let Ok(listing) = cache.list_revalidated(root) else { return Vec::new() };
     let mut files: Vec<_> = listing
         .files
         .iter()

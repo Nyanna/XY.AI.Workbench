@@ -1,0 +1,1 @@
+- Server Modus mit REST (OpenAPI)

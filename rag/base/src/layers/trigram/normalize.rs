@@ -1,11 +1,11 @@
-//! Text normalisation (spec part A, section 4).
+//! Line-preserving text normalisation.
 //!
 //! Produces a line-faithful, normalised copy of a text: Unicode NFKD with
 //! combining marks dropped, every non-ASCII-alphanumeric reduced to a space
 //! (letters of other languages transliterated where NFKD yields ASCII, plus
 //! an explicit `ß -> ss`), CamelCase split then lowercased, and whitespace
 //! runs collapsed to a single space. Newlines are preserved so line N of the
-//! normalised text maps to line N of the original (decisions 9.3, 9.4, 9.7).
+//! normalised text maps to line N of the original.
 use std::str::from_utf8;
 
 use unicode_normalization::UnicodeNormalization;
@@ -13,7 +13,7 @@ use unicode_normalization::char::is_combining_mark;
 
 use self::NormalizeError::Binary;
 
-/// Error returned for inputs that must not be indexed (decision 9.7).
+/// Error returned for inputs that must not be indexed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NormalizeError {
     /// NUL byte or invalid UTF-8 - treated as a binary file.
@@ -64,7 +64,7 @@ pub fn normalize_bytes(bytes: &[u8]) -> Result<String, NormalizeError> {
     let text = from_utf8(bytes).map_err(|_| Binary)?;
     Ok(normalize(text))
 }
-/// Splits CamelCase boundaries and lowercases the result (decision 9.4):
+/// Splits CamelCase boundaries and lowercases the result:
 /// a space is inserted at `[a-z0-9][A-Z]` and at `[A-Z][A-Z][a-z]`.
 fn split_camel_case(chars: &[char]) -> String {
     let mut out = String::with_capacity(chars.len() + chars.len() / 4);

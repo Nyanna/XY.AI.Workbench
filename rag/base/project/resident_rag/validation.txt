@@ -1,0 +1,26 @@
+Resident retrieval validation
+=============================
+
+Run scripts/test-compact.sh at each project root. Both runners execute the
+architecture checker and use .bin for Cargo output. With RAYON_NUM_THREADS=2,
+the RAG suite includes the CPU model tests; the multi-file test also caps
+Resident at two workers. These tests require the local model at
+../resident/model/multilingual-e5-small relative to the RAG root.
+
+From the RAG root, run the Dual CLI smoke test separately:
+
+  CUDA_HOME=/usr/local/cuda-13.3 CUDA_PATH=/usr/local/cuda-13.3 \
+  CUDA_COMPUTE_CAP=75 CUDARC_CUDA_VERSION=13030 RAYON_NUM_THREADS=2 \
+  scripts/test-compact.sh --test resident_e2e -- --ignored
+
+On hosts with many logical cores, use taskset with a small subset of the
+allowed CPUs to bound the default CLI worker pool. The smoke test compares
+original lines and checks reuse across two CLI processes, not exact scores.
+Both model tests create and clean up their own temporary corpora.
+
+The semanticQuery field enables Resident. RAG selects files by subtree and
+query filters before indexing, revalidates file metadata before trusting the
+mirror, and publishes one Parquet file per indexed source. Indexing can block
+retrieval. A query uses one ordered view with one global top-k; its membership
+is fixed, but source files are not snapshotted. RAG reads the returned line
+ranges from the original documents, not from normalized text.

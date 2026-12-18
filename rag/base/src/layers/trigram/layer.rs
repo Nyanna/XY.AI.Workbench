@@ -1,4 +1,4 @@
-//! Trigram-gated text search layer (spec part A, sections 2-3).
+//! Trigram-gated text search layer.
 //!
 //! Each query runs a recursive walk below the search root (via
 //! [`DirCache`]). Per file, a trigram signature is kept current (re-indexed
@@ -46,7 +46,7 @@ const MAX_RUNTIME: Duration = Duration::from_secs(60);
 const START_CUTOFF_RATIO: f64 = 0.9;
 /// Default fraction of query trigrams a file must contain to be searched.
 const DEFAULT_MIN_MATCH_RATIO: f64 = 0.8;
-/// Tunable thresholds; defaults follow the spec.
+/// Tunable search and indexing thresholds.
 #[derive(Clone, Copy)]
 struct Config {
     min_match_ratio: f64,

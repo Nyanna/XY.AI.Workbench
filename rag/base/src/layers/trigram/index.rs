@@ -1,10 +1,10 @@
-//! Persistent per-file trigram index (spec part A, section 7).
+//! Persistent per-file trigram index.
 //!
 //! One entry per file stores its mtime and signature (a `CompactTrie`
 //! payload under shared `TrieParams`). Entries live in the layer's key/value
 //! storage under an `idx:` prefix; each is expanded to a `CellMask` in memory
 //! for matching. Staleness is driven by mtime and by the vocabulary creation
-//! timestamp (decision 9.6).
+//! timestamp.
 
 use std::collections::HashMap;
 use std::fs::Metadata;
