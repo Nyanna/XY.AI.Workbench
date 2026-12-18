@@ -1,6 +1,5 @@
 Cleanup:
 - Methoden nur von tests und nicht im code aufgerufen werden bereinigen
-- manuelles Codereview
 
 IR-Graph based Coding ideas:
 - IR datenbank als graph mit visualisierung
