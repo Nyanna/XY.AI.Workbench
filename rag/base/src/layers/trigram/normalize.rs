@@ -6,8 +6,13 @@
 //! an explicit `ß -> ss`), CamelCase split then lowercased, and whitespace
 //! runs collapsed to a single space. Newlines are preserved so line N of the
 //! normalised text maps to line N of the original (decisions 9.3, 9.4, 9.7).
-use unicode_normalization::char::is_combining_mark;
+use std::str::from_utf8;
+
 use unicode_normalization::UnicodeNormalization;
+use unicode_normalization::char::is_combining_mark;
+
+use self::NormalizeError::Binary;
+
 /// Error returned for inputs that must not be indexed (decision 9.7).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NormalizeError {
@@ -54,9 +59,9 @@ pub fn normalize(input: &str) -> String {
 /// Decodes raw file bytes and normalises them, rejecting binary content.
 pub fn normalize_bytes(bytes: &[u8]) -> Result<String, NormalizeError> {
     if bytes.contains(&0) {
-        return Err(NormalizeError::Binary);
+        return Err(Binary);
     }
-    let text = std::str::from_utf8(bytes).map_err(|_| NormalizeError::Binary)?;
+    let text = from_utf8(bytes).map_err(|_| Binary)?;
     Ok(normalize(text))
 }
 /// Splits CamelCase boundaries and lowercases the result (decision 9.4):

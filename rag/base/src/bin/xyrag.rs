@@ -1,14 +1,25 @@
 //! CLI entry point of the xy.ai.rag engine (on-demand, no daemon).
 use std::path::Path;
+use std::sync::Arc;
+
 use anyhow::{anyhow, Result};
 use clap::Parser;
-use serde_json::{json, Map, Value};
+use serde_json::Value::{Object, String as JsonString};
+use serde_json::{from_str, json, Map, Value};
+use serde_yaml::Value::{Mapping, Sequence};
+use serde_yaml::{to_string as to_yaml_string, to_value, Value as YamlValue};
 use xy_ai_rag::core::engine::{Engine, ExecutionMode};
+use xy_ai_rag::core::layer::LayerStage::{Enrich, Generate, Postprocess};
 use xy_ai_rag::core::layer::LayerStatus;
 use xy_ai_rag::core::persistence::PersistenceManager;
 use xy_ai_rag::core::query::Query;
 use xy_ai_rag::core::registry::LayerRegistry;
 use xy_ai_rag::layers::dir_cache::{configure_global_filter, PathFilter};
+use xy_ai_rag::layers::glob_layer::GlobLayer;
+use xy_ai_rag::layers::grep_layer::GrepLayer;
+use xy_ai_rag::layers::merge_layer::MergeLayer;
+use xy_ai_rag::layers::trigram::TrigramLayer;
+
 #[derive(Parser, Debug)]
 #[command(name = "xyrag", about = "xy.ai.rag - Layered Anytime Retrieval Engine")]
 struct Cli {
@@ -38,7 +49,7 @@ struct Cli {
 fn parse_query(args: &[String], json_query: Option<&str>) -> Result<Query> {
     let mut fields = Map::new();
     if let Some(j) = json_query {
-        if let Value::Object(m) = serde_json::from_str(j)? {
+        if let Object(m) = from_str(j)? {
             fields.extend(m);
         }
     }
@@ -48,7 +59,7 @@ fn parse_query(args: &[String], json_query: Option<&str>) -> Result<Query> {
             .ok_or_else(|| {
                 anyhow!("Invalid Query-Field (exspected key=value): {item}")
             })?;
-        fields.insert(key.to_string(), Value::String(value.to_string()));
+        fields.insert(key.to_string(), JsonString(value.to_string()));
     }
     Ok(Query::from_fields(fields))
 }
@@ -58,24 +69,24 @@ fn parse_query(args: &[String], json_query: Option<&str>) -> Result<Query> {
 fn build_default_registry() -> LayerRegistry {
     let mut registry = LayerRegistry::new();
     registry
-        .register(std::sync::Arc::new(xy_ai_rag::layers::glob_layer::GlobLayer::new()))
+        .register(Arc::new(GlobLayer::new()))
         .expect("failed to register GlobLayer");
     registry
-        .register(std::sync::Arc::new(xy_ai_rag::layers::grep_layer::GrepLayer::new()))
+        .register(Arc::new(GrepLayer::new()))
         .expect("failed to register GrepLayer");
     registry
-        .register(std::sync::Arc::new(xy_ai_rag::layers::trigram::TrigramLayer::new()))
+        .register(Arc::new(TrigramLayer::new()))
         .expect("failed to register TrigramLayer");
     registry
-        .register(std::sync::Arc::new(xy_ai_rag::layers::merge_layer::MergeLayer::new()))
+        .register(Arc::new(MergeLayer::new()))
         .expect("failed to register MergeLayer");
     registry
 }
 fn status_to_json(s: &LayerStatus) -> Value {
     let stage = match s.stage {
-        xy_ai_rag::core::layer::LayerStage::Generate => "generate",
-        xy_ai_rag::core::layer::LayerStage::Enrich => "enrich",
-        xy_ai_rag::core::layer::LayerStage::Postprocess => "postprocess",
+        Generate => "generate",
+        Enrich => "enrich",
+        Postprocess => "postprocess",
     };
     json!(
         { "layer_id" : s.layer_id, "stage" : stage, "ran" : s.ran, "skipped" : s.skipped,
@@ -84,24 +95,24 @@ fn status_to_json(s: &LayerStatus) -> Value {
 }
 /// Recursively rewrites `Lines` objects so their (numeric) string keys
 /// become real YAML integers, yielding `1: text` instead of `'1': text`.
-fn numeric_keys_for_lines(value: &mut serde_yaml::Value) {
+fn numeric_keys_for_lines(value: &mut YamlValue) {
     match value {
-        serde_yaml::Value::Sequence(items) => {
+        Sequence(items) => {
             for item in items {
                 numeric_keys_for_lines(item);
             }
         }
-        serde_yaml::Value::Mapping(map) => {
+        Mapping(map) => {
             for (key, val) in map.iter_mut() {
                 if key.as_str() == Some("Lines") {
-                    if let serde_yaml::Value::Mapping(lines) = val {
+                    if let Mapping(lines) = val {
                         let mut entries: Vec<
-                            (i64, serde_yaml::Value, serde_yaml::Value),
+                            (i64, YamlValue, YamlValue),
                         > = lines
                             .iter()
                             .filter_map(|(k, v)| {
                                 let n = k.as_str()?.parse::<i64>().ok()?;
-                                Some((n, serde_yaml::Value::from(n), v.clone()))
+                                Some((n, YamlValue::from(n), v.clone()))
                             })
                             .collect();
                         entries.sort_by_key(|(n, _, _)| *n);
@@ -137,12 +148,12 @@ async fn main() -> Result<()> {
     let results: Vec<Value> = result_set
         .entries()
         .iter()
-        .map(|e| Value::Object(e.to_dict()))
+        .map(|e| Object(e.to_dict()))
         .collect();
     let layers: Vec<Value> = statuses.iter().map(status_to_json).collect();
     let output = json!({ "results" : results, "layers" : layers });
-    let mut yaml_value = serde_yaml::to_value(&output)?;
+    let mut yaml_value = to_value(&output)?;
     numeric_keys_for_lines(&mut yaml_value);
-    println!("{}", serde_yaml::to_string(& yaml_value) ?.trim_end());
+    println!("{}", to_yaml_string(& yaml_value) ?.trim_end());
     Ok(())
 }

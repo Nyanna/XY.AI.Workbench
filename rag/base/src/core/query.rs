@@ -1,8 +1,12 @@
 //! Weakly typed, dynamic query object of the RAG engine.
-use std::path::{Path, PathBuf};
+use std::env::current_dir;
+use std::path::{MAIN_SEPARATOR, Path, PathBuf};
+
 use serde_json::{Map, Value};
+use serde_json::Value::{Number, String as JsonString};
+
 fn default_document_root() -> PathBuf {
-    std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."))
+    current_dir().unwrap_or_else(|_| PathBuf::from("."))
 }
 /// Dynamic, weakly typed query object.
 ///
@@ -64,7 +68,7 @@ impl Query {
                 };
                 let prefix = match search_root.strip_prefix(&document_root) {
                     Ok(rel) => {
-                        rel.to_string_lossy().replace(std::path::MAIN_SEPARATOR, "/")
+                        rel.to_string_lossy().replace(MAIN_SEPARATOR, "/")
                     }
                     Err(_) => dir.trim_matches('/').to_string(),
                 };
@@ -85,8 +89,8 @@ impl Query {
     /// both JSON numbers and numeric strings (as passed via the CLI).
     pub fn get_usize(&self, field: &str) -> Option<usize> {
         match self.fields.get(field)? {
-            Value::Number(n) => n.as_u64().map(|v| v as usize),
-            Value::String(s) => s.parse::<usize>().ok(),
+            Number(n) => n.as_u64().map(|v| v as usize),
+            JsonString(s) => s.parse::<usize>().ok(),
             _ => None,
         }
     }

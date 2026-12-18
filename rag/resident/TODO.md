@@ -1,4 +1,4 @@
-
+Nicht in trigramme zerlegen
 Cleanup:
 - Methoden nur von tests und nicht im code aufgerufen werden bereinigen
 

@@ -8,27 +8,29 @@
 //! when no explicit dependencies exist.
 
 use std::collections::{HashMap, HashSet};
-use std::fmt;
+use std::error::Error;
+use std::fmt::{Display, Formatter, Result as FmtResult};
 use std::sync::Arc;
 
 use crate::core::layer::{Layer, LayerStage};
+use crate::core::layer::LayerStage::{Enrich, Generate, Postprocess};
 
 #[derive(Debug)]
 pub struct CyclicDependencyError(pub String);
 
-impl fmt::Display for CyclicDependencyError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for CyclicDependencyError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> FmtResult {
         write!(f, "Cyclic dependency Layers: {}", self.0)
     }
 }
 
-impl std::error::Error for CyclicDependencyError {}
+impl Error for CyclicDependencyError {}
 
 fn stage_order(stage: LayerStage) -> u8 {
     match stage {
-        LayerStage::Generate => 0,
-        LayerStage::Enrich => 1,
-        LayerStage::Postprocess => 2,
+        Generate => 0,
+        Enrich => 1,
+        Postprocess => 2,
     }
 }
 

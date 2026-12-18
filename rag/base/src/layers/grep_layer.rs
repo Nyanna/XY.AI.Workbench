@@ -14,20 +14,27 @@
 //! search is started once 90% of the budget has elapsed, and any still
 //! running once the full budget elapses are abandoned.
 use std::collections::{HashMap, VecDeque};
-use std::fs;
+use std::fs::{metadata, read_to_string};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering::Relaxed;
 use std::time::{Duration, Instant};
+
 use async_trait::async_trait;
-use futures::stream::FuturesUnordered;
 use futures::StreamExt;
+use futures::stream::FuturesUnordered;
 use regex::Regex;
-use serde_json::{json, Map, Value};
+use serde_json::Value::{Object, String as JsonString};
+use serde_json::{json, Map};
+use tokio::select;
+
 use crate::core::layer::{Layer, LayerContext, LayerStage, LayerStatus};
+use crate::core::layer::LayerStage::Generate;
 use crate::core::query::Query;
 use crate::core::result::{ResultEntry, ResultSet};
 use crate::layers::dir_cache::DirCache;
+
 /// Max number of directory listings kept in memory at once.
 const DIR_CACHE_CAPACITY: usize = 4096;
 /// Max number of line matches written back per query.
@@ -155,14 +162,14 @@ fn build_excerpt(line: &str, spans: &[(usize, usize)]) -> String {
 /// Searches one file for all `tokens`, line by line; CPU-bound, runs on
 /// the shared rayon pool.
 fn search_file(path: &Path, rel_path: &str, tokens: &[CompiledToken]) -> Vec<LineMatch> {
-    let meta = match fs::metadata(path) {
+    let meta = match metadata(path) {
         Ok(m) => m,
         Err(_) => return Vec::new(),
     };
     if !meta.is_file() || meta.len() > MAX_FILE_SIZE {
         return Vec::new();
     }
-    let content = match fs::read_to_string(path) {
+    let content = match read_to_string(path) {
         Ok(c) => c,
         Err(_) => return Vec::new(),
     };
@@ -226,7 +233,7 @@ impl Layer for GrepLayer {
         "grep"
     }
     fn stage(&self) -> LayerStage {
-        LayerStage::Generate
+        Generate
     }
     fn applies(&self, query: &Query) -> bool {
         query.has("query")
@@ -300,7 +307,7 @@ impl Layer for GrepLayer {
                         search_nanos
                             .fetch_add(
                                 t0.elapsed().as_nanos() as u64,
-                                Ordering::Relaxed,
+                                Relaxed,
                             );
                         hits
                     });
@@ -313,7 +320,7 @@ impl Layer for GrepLayer {
                 aborted = true;
                 break;
             }
-            tokio::select! {
+            select! {
                 maybe_hits = pending.next() => { if let Some(hits) = maybe_hits {
                 all_hits.extend(hits); } } _ = tokio::time::sleep(deadline - now) => {
                 aborted = true; break; }
@@ -345,11 +352,11 @@ impl Layer for GrepLayer {
             lines.sort_by_key(|(ln, _)| *ln);
             let mut lines_obj = Map::new();
             for (ln, text) in lines {
-                lines_obj.insert(ln.to_string(), Value::String(text));
+                lines_obj.insert(ln.to_string(), JsonString(text));
             }
             let mut fields = Map::new();
-            fields.insert("File".into(), Value::String(rel));
-            fields.insert("Lines".into(), Value::Object(lines_obj));
+            fields.insert("File".into(), JsonString(rel));
+            fields.insert("Lines".into(), Object(lines_obj));
             result_set.add(ResultEntry::new(None, fields));
             status.contributions += 1;
         }
@@ -367,7 +374,7 @@ impl Layer for GrepLayer {
             .detail
             .insert(
                 "search_ms".into(),
-                json!(search_nanos.load(Ordering::Relaxed) as f64 / 1_000_000.0),
+                json!(search_nanos.load(Relaxed) as f64 / 1_000_000.0),
             );
         status
     }

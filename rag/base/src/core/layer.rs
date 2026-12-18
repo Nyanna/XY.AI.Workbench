@@ -143,13 +143,18 @@
 //! by changing the id.
 use std::collections::HashSet;
 use std::sync::Arc;
+
 use async_trait::async_trait;
 use serde_json::{Map, Value};
 use tokio_util::sync::CancellationToken;
+
 use crate::core::executor::CpuExecutor;
 use crate::core::persistence::{LayerStorage, SharedIndex};
 use crate::core::query::Query;
 use crate::core::result::ResultSet;
+
+use self::LayerStage::Enrich;
+
 /// Coarse topology hint for a layer; does not replace explicit `depends_on`.
 ///
 /// Classifies a layer's typical relationship to the shared `ResultSet`
@@ -268,7 +273,7 @@ pub trait Layer: Send + Sync {
     /// depend on stage ordering alone when explicit ordering matters (use
     /// `depends_on` for that).
     fn stage(&self) -> LayerStage {
-        LayerStage::Enrich
+        Enrich
     }
     /// IDs of other layers whose contribution to the *current query run*
     /// must be complete before this layer's `run` is invoked. Layers

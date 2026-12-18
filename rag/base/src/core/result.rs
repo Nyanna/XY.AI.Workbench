@@ -5,9 +5,12 @@
 //! summary. Aggregation across layers happens implicitly: layers read and
 //! write on shared field names (e.g. "path", "line", "span").
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicU64, Ordering};
+
 use serde_json::{Map, Value};
+use serde_json::Value::String as JsonString;
+
 static ID_COUNTER: AtomicU64 = AtomicU64::new(1);
 fn next_entry_id() -> String {
     format!("e{}", ID_COUNTER.fetch_add(1, Ordering::SeqCst))
@@ -50,7 +53,7 @@ impl ResultEntry {
     pub fn to_dict(&self) -> Map<String, Value> {
         let guard = self.inner.lock().unwrap();
         let mut out = Map::new();
-        out.insert("id".into(), Value::String(self.id.clone()));
+        out.insert("id".into(), JsonString(self.id.clone()));
         for (k, v) in guard.fields.iter() {
             out.insert(k.clone(), v.clone());
         }

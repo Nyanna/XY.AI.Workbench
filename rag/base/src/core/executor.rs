@@ -9,10 +9,12 @@
 //! once it completes, without occupying a tokio worker while the CPU work
 //! runs.
 
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::Arc;
 
 use anyhow::{anyhow, Result};
 use rayon::{ThreadPool, ThreadPoolBuilder};
+use tokio::sync::oneshot::channel;
 
 /// Shared handle to a process-wide rayon thread pool.
 ///
@@ -51,9 +53,9 @@ impl CpuExecutor {
         F: FnOnce() -> R + Send + 'static,
         R: Send + 'static,
     {
-        let (tx, rx) = tokio::sync::oneshot::channel();
+        let (tx, rx) = channel();
         self.pool.spawn(move || {
-            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f));
+            let result = catch_unwind(AssertUnwindSafe(f));
             let _ = tx.send(result);
         });
         match rx.await {

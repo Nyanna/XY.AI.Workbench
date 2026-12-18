@@ -16,13 +16,18 @@
 //! responsibility: this cache only ever resolves one directory level
 //! per call. Callers walk the tree iteratively (e.g. with an explicit
 //! stack), issuing one [`DirCache::list`] call per level.
+use std::fs::{metadata, read_dir, symlink_metadata, Metadata};
+use std::io::Result as IoResult;
 use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
-use std::time::{Duration, Instant, SystemTime};
-use glob::Pattern;
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering::Relaxed;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+use glob::{Pattern, PatternError};
 use lru::LruCache;
+
 /// Entries are re-checked against the filesystem at most this often;
 /// within this window a cache hit is trusted without any I/O.
 const STALE_AFTER: Duration = Duration::from_secs(5);
@@ -61,8 +66,8 @@ impl PathFilter {
     pub fn new(
         include: &[String],
         exclude: &[String],
-    ) -> Result<Self, glob::PatternError> {
-        let compile = |pats: &[String]| -> Result<Vec<Pattern>, glob::PatternError> {
+    ) -> Result<Self, PatternError> {
+        let compile = |pats: &[String]| -> Result<Vec<Pattern>, PatternError> {
             pats.iter().map(|p| Pattern::new(p)).collect()
         };
         Ok(Self {
@@ -170,8 +175,8 @@ impl DirCache {
     /// Cumulative miss/timing counters snapshot, see [`DirCacheStats`].
     pub fn stats(&self) -> DirCacheStats {
         DirCacheStats {
-            misses: self.misses.load(Ordering::Relaxed),
-            update_nanos: self.update_nanos.load(Ordering::Relaxed),
+            misses: self.misses.load(Relaxed),
+            update_nanos: self.update_nanos.load(Relaxed),
         }
     }
     /// Lists the direct children of the absolute path `dir`.
@@ -181,7 +186,7 @@ impl DirCache {
     /// rebuilds) the entry against the filesystem before returning it.
     /// Any path beyond the fresh-hit check counts as a cache miss, and
     /// the time it takes (including stat retrieval) is accumulated.
-    pub fn list(&self, dir: &Path) -> std::io::Result<DirListing> {
+    pub fn list(&self, dir: &Path) -> IoResult<DirListing> {
         let listing = self.list_unfiltered(dir)?;
         Ok(
             match GLOBAL_FILTER.get() {
@@ -200,21 +205,21 @@ impl DirCache {
         dir: &Path,
         root: &Path,
         filter: &PathFilter,
-    ) -> std::io::Result<DirListing> {
+    ) -> IoResult<DirListing> {
         let listing = self.list_unfiltered(dir)?;
         Ok(if filter.is_empty() { listing } else { filter.apply(&listing, dir, root) })
     }
     /// Lists the direct children of `dir` straight from the cache,
     /// without applying any include/exclude filter.
-    fn list_unfiltered(&self, dir: &Path) -> std::io::Result<DirListing> {
+    fn list_unfiltered(&self, dir: &Path) -> IoResult<DirListing> {
         let key = dir.to_path_buf();
         if let Some(listing) = self.fresh_hit(&key) {
             return Ok(listing);
         }
-        self.misses.fetch_add(1, Ordering::Relaxed);
+        self.misses.fetch_add(1, Relaxed);
         let start = Instant::now();
         let result = (|| {
-            let mtime = std::fs::metadata(dir)?.modified()?;
+            let mtime = metadata(dir)?.modified()?;
             if let Some(listing) = self.revalidated_hit(&key, mtime) {
                 return Ok(listing);
             }
@@ -233,7 +238,7 @@ impl DirCache {
             Ok(listing)
         })();
         self.update_nanos
-            .fetch_add(start.elapsed().as_nanos() as u64, Ordering::Relaxed);
+            .fetch_add(start.elapsed().as_nanos() as u64, Relaxed);
         result
     }
     /// Returns the cached listing if it was checked recently enough to
@@ -253,10 +258,10 @@ impl DirCache {
             entry.listing.clone()
         };
         for file in &mut listing.files {
-            let meta = std::fs::symlink_metadata(key.join(&file.name)).ok()?;
+            let meta = symlink_metadata(key.join(&file.name)).ok()?;
             *file = file_info(file.name.clone(), &meta)?;
         }
-        if std::fs::metadata(key).ok()?.modified().ok()? != mtime {
+        if metadata(key).ok()?.modified().ok()? != mtime {
             return None;
         }
         self.inner
@@ -273,9 +278,9 @@ impl DirCache {
         Some(listing)
     }
 }
-fn read_dir_listing(dir: &Path) -> std::io::Result<DirListing> {
+fn read_dir_listing(dir: &Path) -> IoResult<DirListing> {
     let mut listing = DirListing::default();
-    for entry in std::fs::read_dir(dir)? {
+    for entry in read_dir(dir)? {
         let entry = entry?;
         let Ok(name) = entry.file_name().into_string() else { continue };
         if name.starts_with('.') {
@@ -290,7 +295,7 @@ fn read_dir_listing(dir: &Path) -> std::io::Result<DirListing> {
     }
     Ok(listing)
 }
-fn file_info(name: String, meta: &std::fs::Metadata) -> Option<FileInfo> {
+fn file_info(name: String, meta: &Metadata) -> Option<FileInfo> {
     meta.is_file()
         .then(|| FileInfo {
             name,
@@ -298,10 +303,10 @@ fn file_info(name: String, meta: &std::fs::Metadata) -> Option<FileInfo> {
             size: meta.len(),
         })
 }
-pub(crate) fn modified_ns(meta: &std::fs::Metadata) -> u64 {
+pub(crate) fn modified_ns(meta: &Metadata) -> u64 {
     meta.modified()
         .ok()
-        .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+        .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
         .map_or(0, |time| time.as_nanos() as u64)
 }
 #[cfg(test)]

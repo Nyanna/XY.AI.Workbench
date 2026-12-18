@@ -7,11 +7,12 @@
 //! timestamp (decision 9.6).
 
 use std::collections::HashMap;
+use std::fs::Metadata;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
-use serde_json::json;
+use serde_json::{from_value, json};
 
 use crate::core::persistence::LayerStorage;
 
@@ -20,7 +21,7 @@ use super::trie::{CellMask, CompactTrie, TrieParams};
 const KEY_PREFIX: &str = "idx:";
 
 /// Modification time of a file as nanoseconds since the epoch.
-pub fn mtime_ns(meta: &std::fs::Metadata) -> u64 {
+pub fn mtime_ns(meta: &Metadata) -> u64 {
     meta.modified()
         .ok()
         .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
@@ -56,7 +57,7 @@ pub fn load_all(
     let mut out = HashMap::new();
     for key in storage.keys(KEY_PREFIX)? {
         let Some(value) = storage.get(&key)? else { continue };
-        let Ok(ef) = serde_json::from_value::<EntryFile>(value) else { continue };
+        let Ok(ef) = from_value::<EntryFile>(value) else { continue };
         let Ok(trie) = CompactTrie::from_payload(params, ef.payload, ef.bits) else {
             continue;
         };

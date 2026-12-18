@@ -6,25 +6,29 @@
 //! composite objects, ...), without the engine prescribing the structure
 //! of these units.
 use std::collections::HashMap;
+use std::env::current_dir;
+use std::fs::create_dir_all;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
+
 use anyhow::Result;
-use rusqlite::{params, Connection, OptionalExtension};
-use serde_json::Value;
+use rusqlite::{params, Connection, OptionalExtension, Result as SqlResult, Row};
+use serde_json::{from_str, to_string, Value};
+
 pub const PERSISTENCE_DIRNAME: &str = ".xyrag";
 /// Resolves the RAG root directory: explicit argument, or CWD.
 pub fn resolve_root(root: Option<&Path>) -> Result<PathBuf> {
     let base = match root {
         Some(p) => p.to_path_buf(),
-        None => std::env::current_dir()?,
+        None => current_dir()?,
     };
-    std::fs::create_dir_all(&base)?;
+    create_dir_all(&base)?;
     Ok(base)
 }
 /// Derives the persistence storage directory (`<root>/.xyrag`) from the RAG root.
 pub fn resolve_storagedir(root: &Path) -> Result<PathBuf> {
     let storagedir = root.join(PERSISTENCE_DIRNAME);
-    std::fs::create_dir_all(&storagedir)?;
+    create_dir_all(&storagedir)?;
     Ok(storagedir)
 }
 /// One row of the central file index.
@@ -45,7 +49,7 @@ pub struct FileRecord {
 pub struct SharedIndex {
     conn: Mutex<Connection>,
 }
-fn row_to_record(row: &rusqlite::Row<'_>) -> rusqlite::Result<FileRecord> {
+fn row_to_record(row: &Row<'_>) -> SqlResult<FileRecord> {
     Ok(FileRecord {
         path: row.get(0)?,
         hash: row.get(1)?,
@@ -72,7 +76,7 @@ impl SharedIndex {
         )?;
         Ok(Self { conn: Mutex::new(conn) })
     }
-    fn next_seq(conn: &Connection) -> rusqlite::Result<i64> {
+    fn next_seq(conn: &Connection) -> SqlResult<i64> {
         conn.execute(
             "INSERT INTO seq_counter(name, value) VALUES ('global', 1)
              ON CONFLICT(name) DO UPDATE SET value = value + 1",
@@ -133,7 +137,7 @@ impl SharedIndex {
              WHERE seq > ?1 ORDER BY seq ASC",
             )?;
         let rows = stmt.query_map(params![seq], row_to_record)?;
-        Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+        Ok(rows.collect::<SqlResult<Vec<_>>>()?)
     }
 }
 /// Abstracted persistence interface for a single layer.
@@ -170,7 +174,7 @@ impl LayerStorage {
     fn with_conn<T>(&self, f: impl FnOnce(&Connection) -> Result<T>) -> Result<T> {
         let mut guard = self.conn.lock().unwrap();
         if guard.is_none() {
-            std::fs::create_dir_all(&self.dir)?;
+            create_dir_all(&self.dir)?;
             let conn = Connection::open(&self.db_path)?;
             conn.execute_batch(
                 "PRAGMA journal_mode=WAL;
@@ -182,7 +186,7 @@ impl LayerStorage {
         f(guard.as_ref().unwrap())
     }
     pub fn put(&self, key: &str, value: &Value) -> Result<()> {
-        let json = serde_json::to_string(value)?;
+        let json = to_string(value)?;
         self.with_conn(|conn| {
             conn.execute(
                 "INSERT INTO cache(key, value) VALUES (?1, ?2)
@@ -203,7 +207,7 @@ impl LayerStorage {
                 .optional()?;
             Ok(
                 match raw {
-                    Some(s) => Some(serde_json::from_str(&s)?),
+                    Some(s) => Some(from_str(&s)?),
                     None => None,
                 },
             )
@@ -221,13 +225,13 @@ impl LayerStorage {
             let mut stmt = conn
                 .prepare("SELECT key FROM cache WHERE key LIKE ?1 ORDER BY key")?;
             let rows = stmt.query_map(params![pattern], |r| r.get(0))?;
-            Ok(rows.collect::<rusqlite::Result<Vec<String>>>()?)
+            Ok(rows.collect::<SqlResult<Vec<String>>>()?)
         })
     }
     /// Path for layer-owned sidecar files (e.g. vector sidecars). Creates
     /// the sidecar directory on first call.
     pub fn path_for(&self, name: &str) -> Result<PathBuf> {
-        std::fs::create_dir_all(&self.dir)?;
+        create_dir_all(&self.dir)?;
         Ok(self.dir.join(name))
     }
     pub fn get_cursor(&self) -> Result<i64> {

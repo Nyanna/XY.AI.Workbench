@@ -5,10 +5,13 @@
 //! the global control flow for background activity of the layers.
 use std::collections::HashMap;
 use std::sync::Arc;
+
 use anyhow::Result;
 use futures::future::join_all;
+use tokio::spawn;
 use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
+
 use crate::core::executor::CpuExecutor;
 use crate::core::layer::{BackgroundContext, Layer, LayerContext, LayerStatus};
 use crate::core::persistence::PersistenceManager;
@@ -16,6 +19,9 @@ use crate::core::query::Query;
 use crate::core::registry::LayerRegistry;
 use crate::core::result::ResultSet;
 use crate::core::topology::build_levels;
+
+use self::ExecutionMode::Parallel;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExecutionMode {
     Sequential,
@@ -84,7 +90,7 @@ impl Engine {
         let levels = build_levels(&layers)?;
         let mut statuses: Vec<LayerStatus> = Vec::new();
         for level in levels {
-            if self.mode == ExecutionMode::Parallel && level.len() > 1 {
+            if self.mode == Parallel && level.len() > 1 {
                 let futs = level
                     .iter()
                     .map(|layer| self.run_layer(layer.clone(), &query, &result_set));
@@ -134,7 +140,7 @@ impl Engine {
             let shared_index = self.persistence.shared_index.clone();
             let cpu = self.cpu.clone();
             let layer_clone = layer.clone();
-            let handle = tokio::spawn(async move {
+            let handle = spawn(async move {
                 let ctx = BackgroundContext {
                     storage,
                     shared_index,

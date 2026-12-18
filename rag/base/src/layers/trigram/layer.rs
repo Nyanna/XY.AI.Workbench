@@ -8,32 +8,39 @@
 //! the normalised query is then substring-matched line by line in the mirror,
 //! and hit line numbers map straight onto the original file. File searches
 //! run as executor tasks under a wall-clock budget (sections 3).
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::collections::VecDeque;
+use std::fs::{create_dir_all, read, read_to_string, write};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock, RwLock};
+use std::sync::atomic::AtomicU64;
+use std::sync::atomic::Ordering::Relaxed;
 use std::time::{Duration, Instant};
+
 use async_trait::async_trait;
-use futures::stream::FuturesUnordered;
 use futures::StreamExt;
+use futures::stream::FuturesUnordered;
 use rayon::prelude::*;
-use serde_json::{json, Map, Value};
+use serde_json::Value::{Object, String as JsonString};
+use serde_json::{json, Map};
+use tokio::select;
+
 use crate::core::layer::{Layer, LayerContext, LayerStage, LayerStatus};
+use crate::core::layer::LayerStage::Generate;
 use crate::core::persistence::LayerStorage;
 use crate::core::query::Query;
 use crate::core::result::{ResultEntry, ResultSet};
-use crate::layers::dir_cache::DirCache;
-use super::index::{self, IndexEntry};
-use super::signature;
-use super::trie::{matches_at_least, CellMask, CompactTrie, QueryMask, TrieParams};
-use super::vocab::Vocab;
-use super::{
-    normalize, signature::DEFAULT_PRUNE_MIN_COUNT, signature::DEFAULT_PRUNE_RATIO,
-};
 use crate::layers::corpus_files::{
     collect_files, confirmed_removed, FileEntry, MAX_FILE_SIZE,
 };
+use crate::layers::dir_cache::DirCache;
+
+use super::index::{delete_entry, load_all, now_ns, store_entry, IndexEntry};
+use super::normalize::{normalize, normalize_bytes};
+use super::signature::{file_trigrams, query_trigrams, DEFAULT_PRUNE_MIN_COUNT, DEFAULT_PRUNE_RATIO};
+use super::trie::{matches_at_least, CellMask, CompactTrie, QueryMask, TrieParams};
+use super::vocab::Vocab;
+
 const DIR_CACHE_CAPACITY: usize = 4096;
 const MAX_RUNTIME: Duration = Duration::from_secs(60);
 const START_CUTOFF_RATIO: f64 = 0.9;
@@ -58,7 +65,7 @@ impl Default for Config {
 /// State shared across queries; built once from the layer's storage.
 struct SharedState {
     vocab: RwLock<Vocab>,
-    index: RwLock<std::collections::HashMap<String, IndexEntry>>,
+    index: RwLock<HashMap<String, IndexEntry>>,
     mirror_dir: PathBuf,
     storage: Arc<LayerStorage>,
 }
@@ -86,16 +93,16 @@ fn reindex(
     signature_nanos: &AtomicU64,
 ) -> Option<CellMask> {
     let t0 = Instant::now();
-    let bytes = std::fs::read(abs).ok()?;
-    let norm = normalize::normalize_bytes(&bytes).unwrap_or_default();
+    let bytes = read(abs).ok()?;
+    let norm = normalize_bytes(&bytes).unwrap_or_default();
     let mirror = state.mirror_dir.join(rel);
     if let Some(parent) = mirror.parent() {
-        let _ = std::fs::create_dir_all(parent);
+        let _ = create_dir_all(parent);
     }
-    let _ = std::fs::write(&mirror, &norm);
-    norm_mirror_nanos.fetch_add(t0.elapsed().as_nanos() as u64, Ordering::Relaxed);
+    let _ = write(&mirror, &norm);
+    norm_mirror_nanos.fetch_add(t0.elapsed().as_nanos() as u64, Relaxed);
     let t1 = Instant::now();
-    let trigrams = signature::file_trigrams(&norm, cfg.prune_ratio, cfg.prune_min_count);
+    let trigrams = file_trigrams(&norm, cfg.prune_ratio, cfg.prune_min_count);
     let keys = {
         let mut v = state.vocab.write().unwrap();
         let (keys, changed) = v.intern_all(&trigrams).ok()?;
@@ -106,9 +113,9 @@ fn reindex(
     };
     let trie = CompactTrie::build(params, keys).ok()?;
     let mask = trie.expand();
-    signature_nanos.fetch_add(t1.elapsed().as_nanos() as u64, Ordering::Relaxed);
-    let indexed_at = index::now_ns();
-    let _ = index::store_entry(&state.storage, rel, mtime, indexed_at, &trie);
+    signature_nanos.fetch_add(t1.elapsed().as_nanos() as u64, Relaxed);
+    let indexed_at = now_ns();
+    let _ = store_entry(&state.storage, rel, mtime, indexed_at, &trie);
     state
         .index
         .write()
@@ -134,7 +141,7 @@ fn prune_deleted(state: &SharedState, document_root: &Path, prefix: &str) {
     };
     for rel in rels {
         if confirmed_removed(&document_root.join(&rel)) {
-            let _ = index::delete_entry(&state.storage, &rel);
+            let _ = delete_entry(&state.storage, &rel);
             state.index.write().unwrap().remove(&rel);
         }
     }
@@ -142,11 +149,11 @@ fn prune_deleted(state: &SharedState, document_root: &Path, prefix: &str) {
 /// Reads the mirror and original, returning `(line_no, original_text)` for
 /// every normalised line that contains `needle` (one entry per line).
 fn search_file(mirror: &Path, abs: &Path, needle: &str) -> Vec<(usize, String)> {
-    let norm = std::fs::read_to_string(mirror).unwrap_or_default();
+    let norm = read_to_string(mirror).unwrap_or_default();
     if norm.is_empty() {
         return Vec::new();
     }
-    let orig = std::fs::read_to_string(abs).unwrap_or_default();
+    let orig = read_to_string(abs).unwrap_or_default();
     let orig_lines: Vec<&str> = orig.split('\n').collect();
     let mut out = Vec::new();
     for (i, nline) in norm.split('\n').enumerate() {
@@ -204,7 +211,7 @@ impl TrigramLayer {
                     .path_for("mirror")
                     .unwrap_or_else(|_| PathBuf::from("mirror"));
                 let vocab = Vocab::load_or_new(&vocab_path, self.params);
-                let index = index::load_all(&storage, self.params).unwrap_or_default();
+                let index = load_all(&storage, self.params).unwrap_or_default();
                 Arc::new(SharedState {
                     vocab: RwLock::new(vocab),
                     index: RwLock::new(index),
@@ -226,7 +233,7 @@ impl Layer for TrigramLayer {
         "trigram"
     }
     fn stage(&self) -> LayerStage {
-        LayerStage::Generate
+        Generate
     }
     fn applies(&self, query: &Query) -> bool {
         query.has("query")
@@ -242,7 +249,7 @@ impl Layer for TrigramLayer {
             status.skipped = true;
             return status;
         };
-        let query_norm = normalize::normalize(text);
+        let query_norm = normalize(text);
         let needle = query_norm.replace('\n', " ");
         let needle = needle.trim().to_string();
         if needle.is_empty() {
@@ -302,7 +309,7 @@ impl Layer for TrigramLayer {
                 prune_deleted(&state_bg, &doc_root_bg, &prefix_bg);
                 let keys: Vec<u32> = {
                     let v = state_bg.vocab.read().unwrap();
-                    signature::query_trigrams(&query_norm_bg)
+                    query_trigrams(&query_norm_bg)
                         .iter()
                         .filter_map(|tg| v.lookup(tg))
                         .collect()
@@ -365,7 +372,7 @@ impl Layer for TrigramLayer {
                         search_nanos
                             .fetch_add(
                                 t0.elapsed().as_nanos() as u64,
-                                Ordering::Relaxed,
+                                Relaxed,
                             );
                         (rel, hits)
                     });
@@ -378,7 +385,7 @@ impl Layer for TrigramLayer {
                 aborted = true;
                 break;
             }
-            tokio::select! {
+            select! {
                 maybe = pending.next() => { if let Some(res) = maybe { results.push(res);
                 } } _ = tokio::time::sleep(deadline - now) => { aborted = true; break; }
             }
@@ -395,11 +402,11 @@ impl Layer for TrigramLayer {
             let mut lines_obj = Map::new();
             for (ln, text) in lines {
                 lines_obj
-                    .insert(ln.to_string(), Value::String(truncate_line_middle(&text)));
+                    .insert(ln.to_string(), JsonString(truncate_line_middle(&text)));
             }
             let mut fields = Map::new();
-            fields.insert("File".into(), Value::String(rel));
-            fields.insert("Lines".into(), Value::Object(lines_obj));
+            fields.insert("File".into(), JsonString(rel));
+            fields.insert("Lines".into(), Object(lines_obj));
             result_set.add(ResultEntry::new(None, fields));
             status.contributions += 1;
         }
@@ -416,13 +423,13 @@ impl Layer for TrigramLayer {
             .detail
             .insert(
                 "normalize_mirror_ms".into(),
-                json!(norm_mirror_nanos.load(Ordering::Relaxed) as f64 / 1_000_000.0),
+                json!(norm_mirror_nanos.load(Relaxed) as f64 / 1_000_000.0),
             );
         status
             .detail
             .insert(
                 "signature_ms".into(),
-                json!(signature_nanos.load(Ordering::Relaxed) as f64 / 1_000_000.0),
+                json!(signature_nanos.load(Relaxed) as f64 / 1_000_000.0),
             );
         status
             .detail
@@ -437,7 +444,7 @@ impl Layer for TrigramLayer {
             .detail
             .insert(
                 "search_ms".into(),
-                json!(search_nanos.load(Ordering::Relaxed) as f64 / 1_000_000.0),
+                json!(search_nanos.load(Relaxed) as f64 / 1_000_000.0),
             );
         status
     }

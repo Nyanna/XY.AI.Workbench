@@ -7,15 +7,21 @@
 //! document root as fallback (see [`Query::directory`]). Directory
 //! listings are served from a small LRU, mtime-validated in-memory cache
 //! so repeated sub-globs/queries don't re-read unchanged directories.
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
+
 use async_trait::async_trait;
 use glob::Pattern;
-use serde_json::{json, Map, Value};
+use serde_json::Value::String as JsonString;
+use serde_json::{json, Map};
+
 use crate::core::layer::{Layer, LayerContext, LayerStage, LayerStatus};
+use crate::core::layer::LayerStage::Generate;
 use crate::core::query::Query;
 use crate::core::result::{ResultEntry, ResultSet};
 use crate::layers::dir_cache::DirCache;
+
 /// Max number of directory listings kept in memory at once.
 const DIR_CACHE_CAPACITY: usize = 4096;
 /// Max number of matches written back per query.
@@ -113,7 +119,7 @@ impl Layer for GlobLayer {
         "glob"
     }
     fn stage(&self) -> LayerStage {
-        LayerStage::Generate
+        Generate
     }
     fn applies(&self, query: &Query) -> bool {
         query.has("query")
@@ -160,14 +166,14 @@ impl Layer for GlobLayer {
         hits.sort_by(|a, b| {
             a.0.cmp(&b.0).then(a.1.cmp(&b.1)).then(a.2.rel_path.cmp(&b.2.rel_path))
         });
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = HashSet::new();
         hits.retain(|(_, _, cand)| seen.insert(cand.rel_path.clone()));
         let max_results = query.get_usize("maxResults").unwrap_or(MAX_MATCHES);
         hits.truncate(max_results);
         for (_, _, cand) in &hits {
             let mut fields = Map::new();
             if cand.is_dir {
-                fields.insert("Directory".into(), Value::String(cand.rel_path.clone()));
+                fields.insert("Directory".into(), JsonString(cand.rel_path.clone()));
                 if let Ok(listing) = self.cache.list(&cand.abs_path) {
                     let file_names: Vec<String> = listing
                         .files
@@ -178,7 +184,7 @@ impl Layer for GlobLayer {
                         &file_names,
                         MAX_LIST_CHARS,
                     );
-                    fields.insert("Files".into(), Value::String(files_str));
+                    fields.insert("Files".into(), JsonString(files_str));
                     if files_truncated && !file_names.is_empty() {
                         fields.insert("fileCount".into(), json!(file_names.len()));
                     }
@@ -186,14 +192,14 @@ impl Layer for GlobLayer {
                         &listing.dirs,
                         MAX_LIST_CHARS,
                     );
-                    fields.insert("Subdirectories".into(), Value::String(dirs_str));
+                    fields.insert("Subdirectories".into(), JsonString(dirs_str));
                     if dirs_truncated && !listing.dirs.is_empty() {
                         fields
                             .insert("directoryCount".into(), json!(listing.dirs.len()));
                     }
                 }
             } else {
-                fields.insert("File".into(), Value::String(cand.rel_path.clone()));
+                fields.insert("File".into(), JsonString(cand.rel_path.clone()));
             }
             result_set.add(ResultEntry::new(None, fields));
             status.contributions += 1;

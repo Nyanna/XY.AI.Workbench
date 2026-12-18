@@ -7,12 +7,17 @@
 //! handled specially: for a line number present on both sides, the
 //! shorter text wins, giving excerpted lines precedence over full lines.
 //! Entries without a `File` field are left untouched.
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
+
 use async_trait::async_trait;
+use serde_json::Value::{Object, String as JsonString};
 use serde_json::{json, Map, Value};
+
 use crate::core::layer::{Layer, LayerContext, LayerStage, LayerStatus};
+use crate::core::layer::LayerStage::Postprocess;
 use crate::core::query::Query;
 use crate::core::result::ResultSet;
+
 /// Merges the two `Lines` objects of a duplicate pair.
 ///
 /// Both sides are expected in the `{ "line_no": text, ... }` shape produced
@@ -22,7 +27,7 @@ use crate::core::result::ResultSet;
 fn merge_lines(existing: Value, incoming: Value) -> Value {
     let mut by_line: BTreeMap<i64, String> = BTreeMap::new();
     for side in [existing, incoming] {
-        let Value::Object(entries) = side else { continue };
+        let Object(entries) = side else { continue };
         for (key, text) in entries {
             let (Ok(line_no), Some(text)) = (key.parse::<i64>(), text.as_str()) else {
                 continue;
@@ -37,8 +42,8 @@ fn merge_lines(existing: Value, incoming: Value) -> Value {
                 .or_insert_with(|| text.to_string());
         }
     }
-    Value::Object(
-        by_line.into_iter().map(|(n, t)| (n.to_string(), Value::String(t))).collect(),
+    Object(
+        by_line.into_iter().map(|(n, t)| (n.to_string(), JsonString(t))).collect(),
     )
 }
 /// Recursively merges `incoming` into `existing` for one field.
@@ -51,7 +56,7 @@ fn merge_value(key: &str, existing: Value, incoming: Value) -> Value {
         return merge_lines(existing, incoming);
     }
     match (existing, incoming) {
-        (Value::Object(mut a), Value::Object(b)) => {
+        (Object(mut a), Object(b)) => {
             for (k, v) in b {
                 let merged = match a.remove(&k) {
                     Some(ev) => merge_value(&k, ev, v),
@@ -59,7 +64,7 @@ fn merge_value(key: &str, existing: Value, incoming: Value) -> Value {
                 };
                 a.insert(k, merged);
             }
-            Value::Object(a)
+            Object(a)
         }
         (_, incoming) => incoming,
     }
@@ -90,7 +95,7 @@ impl Layer for MergeLayer {
         "merge"
     }
     fn stage(&self) -> LayerStage {
-        LayerStage::Postprocess
+        Postprocess
     }
     /// Always applies: it operates on whatever is already in the result
     /// set, independent of the query's own fields.
@@ -106,11 +111,11 @@ impl Layer for MergeLayer {
         let mut status = LayerStatus::new(self.id(), self.stage());
         let entries = result_set.entries();
         let mut order: Vec<String> = Vec::new();
-        let mut merged: std::collections::HashMap<String, Map<String, Value>> = std::collections::HashMap::new();
-        let mut primary_id: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+        let mut merged: HashMap<String, Map<String, Value>> = HashMap::new();
+        let mut primary_id: HashMap<String, String> = HashMap::new();
         let mut duplicate_ids: Vec<String> = Vec::new();
         for entry in &entries {
-            let Some(Value::String(file)) = entry.get("File") else {
+            let Some(JsonString(file)) = entry.get("File") else {
                 continue;
             };
             let mut fields = entry.to_dict();

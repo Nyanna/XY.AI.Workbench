@@ -1,12 +1,14 @@
 //! `use` declarations must not form alias chains: an alias must point at a direct path,
 //! never at another alias; paths must not run through alias modules (`lNNN`) and must not
 //! start at a bare module segment (`_N`).
-use regex::Regex;
 use std::collections::BTreeSet;
-use std::fs;
+use std::fs::{read_dir, read_to_string};
 use std::path::{Path, PathBuf};
+
+use regex::Regex;
+
 fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
-    let mut entries: Vec<_> = fs::read_dir(dir)
+    let mut entries: Vec<_> = read_dir(dir)
         .unwrap_or_else(|e| panic!("cannot read {}: {e}", dir.display()))
         .map(|e| e.unwrap().path())
         .collect();
@@ -95,7 +97,7 @@ fn no_alias_chains_in_use_paths() {
     assert!(! files.is_empty(), "no sources found under {}", root.display());
     let mut report = Vec::new();
     for file in &files {
-        let text = fs::read_to_string(file).unwrap();
+        let text = read_to_string(file).unwrap();
         for (line, message) in alias_chain_violations(&text) {
             let rel = file.strip_prefix(&root).unwrap_or(file);
             report.push(format!("{}:{line}: {message}", rel.display()));

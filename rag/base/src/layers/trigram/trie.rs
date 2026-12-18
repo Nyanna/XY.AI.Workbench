@@ -9,7 +9,12 @@
 //! Keys are quantised to *cells* (`cell = key >> quant_bits`); several keys may
 //! share a cell, which only ever produces false positives at query time.
 #![forbid(unsafe_code)]
-use std::fmt;
+use std::collections::{BTreeMap, BTreeSet};
+use std::error::Error as StdError;
+use std::fmt::{Display, Formatter, Result as FmtResult};
+
+use self::Error::{BadMagic, BadVersion, EmptySubgroup, InvalidParams, KeyOutOfRange, Overhang, Padding, Truncated};
+
 /// Errors raised by the trie; the decoder never panics on malformed input.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
@@ -30,22 +35,22 @@ pub enum Error {
     /// A key (or cell) was `>= 2^key_bits` (resp. out of the cell range).
     KeyOutOfRange,
 }
-impl fmt::Display for Error {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl Display for Error {
+    fn fmt(&self, f: &mut Formatter<'_>) -> FmtResult {
         let s = match self {
-            Error::InvalidParams => "invalid trie parameters",
-            Error::BadMagic => "bad container magic",
-            Error::BadVersion => "unsupported container version",
-            Error::Truncated => "truncated bitstream",
-            Error::Overhang => "unexpected trailing bits",
-            Error::Padding => "non-zero padding bit",
-            Error::EmptySubgroup => "empty child subgroup",
-            Error::KeyOutOfRange => "key out of range",
+            InvalidParams => "invalid trie parameters",
+            BadMagic => "bad container magic",
+            BadVersion => "unsupported container version",
+            Truncated => "truncated bitstream",
+            Overhang => "unexpected trailing bits",
+            Padding => "non-zero padding bit",
+            EmptySubgroup => "empty child subgroup",
+            KeyOutOfRange => "key out of range",
         };
         f.write_str(s)
     }
 }
-impl std::error::Error for Error {}
+impl StdError for Error {}
 /// Trie shape parameters; fixed per index.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TrieParams {
@@ -62,18 +67,18 @@ impl TrieParams {
     /// `b = key_bits - quant_bits`.
     pub fn new(key_bits: u8, quant_bits: u8, root_bits: u8) -> Result<Self, Error> {
         if key_bits == 0 || quant_bits > key_bits {
-            return Err(Error::InvalidParams);
+            return Err(InvalidParams);
         }
         let b = (key_bits - quant_bits) as u32;
         let r = root_bits as u32;
         if b == 0 || b > 24 {
-            return Err(Error::InvalidParams);
+            return Err(InvalidParams);
         }
         if r < 1 || r > b.min(8) {
-            return Err(Error::InvalidParams);
+            return Err(InvalidParams);
         }
         if !(b - r).is_multiple_of(2) {
-            return Err(Error::InvalidParams);
+            return Err(InvalidParams);
         }
         Ok(Self {
             key_bits,
@@ -106,7 +111,7 @@ impl TrieParams {
     #[inline]
     fn cell_of(&self, key: u32) -> Result<u64, Error> {
         if key as u64 > self.max_key() {
-            return Err(Error::KeyOutOfRange);
+            return Err(KeyOutOfRange);
         }
         Ok((key as u64) >> self.quant_bits)
     }
@@ -183,13 +188,13 @@ impl CompactTrie {
     /// Parses a self-describing container and validates its structure.
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, Error> {
         if bytes.len() < 12 {
-            return Err(Error::Truncated);
+            return Err(Truncated);
         }
         if &bytes[0..4] != b"GTRI" {
-            return Err(Error::BadMagic);
+            return Err(BadMagic);
         }
         if bytes[4] != 1 {
-            return Err(Error::BadVersion);
+            return Err(BadVersion);
         }
         let params = TrieParams::new(bytes[5], bytes[6], bytes[7])?;
         let payload_bits = u32::from_le_bytes([
@@ -237,11 +242,11 @@ impl CompactTrie {
         let payload_bits = self.payload_bits as usize;
         let total_bytes = payload_bits.div_ceil(8);
         if self.payload.len() < total_bytes {
-            return Err(Error::Truncated);
+            return Err(Truncated);
         }
         for i in payload_bits..total_bytes * 8 {
             if get_bit(&self.payload, i) {
-                return Err(Error::Padding);
+                return Err(Padding);
             }
         }
         let b = self.params.cell_bits();
@@ -252,7 +257,7 @@ impl CompactTrie {
         let mut is_root = true;
         while let Some((shift, prefix, nflags)) = stack.pop() {
             if pos + nflags > payload_bits {
-                return Err(Error::Truncated);
+                return Err(Truncated);
             }
             let mut set: Vec<usize> = Vec::new();
             for j in 0..nflags {
@@ -264,7 +269,7 @@ impl CompactTrie {
             if is_root {
                 is_root = false;
             } else if set.is_empty() {
-                return Err(Error::EmptySubgroup);
+                return Err(EmptySubgroup);
             }
             if shift == 0 {
                 for &k in &set {
@@ -278,7 +283,7 @@ impl CompactTrie {
             }
         }
         if pos != payload_bits {
-            return Err(Error::Overhang);
+            return Err(Overhang);
         }
         Ok(cells)
     }
@@ -378,12 +383,12 @@ impl QueryMask {
         params: TrieParams,
         keys: impl IntoIterator<Item = u32>,
     ) -> Result<Self, Error> {
-        let mut distinct_keys = std::collections::BTreeSet::new();
+        let mut distinct_keys = BTreeSet::new();
         for k in keys {
             params.cell_of(k)?;
             distinct_keys.insert(k);
         }
-        let mut words: std::collections::BTreeMap<usize, u64> = std::collections::BTreeMap::new();
+        let mut words: BTreeMap<usize, u64> = BTreeMap::new();
         for &k in &distinct_keys {
             let c = (k as u64) >> params.quant_bits;
             *words.entry((c / 64) as usize).or_insert(0) |= 1u64 << (c % 64);

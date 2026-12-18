@@ -7,12 +7,16 @@
 //! It also records a creation timestamp used to detect `TrieParams` changes
 //! (decision 9.6).
 use std::collections::{HashMap, HashSet};
+use std::fs::{create_dir_all, read, rename, File};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
+
 use anyhow::{anyhow, bail, Context, Result};
-use rkyv::{Archive, Deserialize as RkyvDeserialize, Serialize as RkyvSerialize};
+use rkyv::{check_archived_root, to_bytes, Archive, Deserialize as RkyvDeserialize, Infallible, Serialize as RkyvSerialize};
+
 use super::trie::TrieParams;
+
 fn now_ns() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -66,15 +70,15 @@ impl Vocab {
         }
     }
     fn try_load(path: &Path, params: TrieParams) -> Option<Self> {
-        let bytes = std::fs::read(path).ok()?;
-        let archived = rkyv::check_archived_root::<VocabFile>(&bytes).ok()?;
+        let bytes = read(path).ok()?;
+        let archived = check_archived_root::<VocabFile>(&bytes).ok()?;
         if archived.key_bits != params.key_bits
             || archived.quant_bits != params.quant_bits
             || archived.root_bits != params.root_bits
         {
             return None;
         }
-        let vf: VocabFile = archived.deserialize(&mut rkyv::Infallible).ok()?;
+        let vf: VocabFile = archived.deserialize(&mut Infallible).ok()?;
         let mut map = HashMap::with_capacity(vf.entries.len());
         let mut used = HashSet::with_capacity(vf.entries.len());
         for (tg, id) in vf.entries {
@@ -150,19 +154,19 @@ impl Vocab {
             rng_state: self.rng_state,
             entries,
         };
-        let bytes = rkyv::to_bytes::<_, 4096>(&vf)
+        let bytes = to_bytes::<_, 4096>(&vf)
             .map_err(|e| anyhow!("rkyv serialize: {e}"))?;
         if let Some(parent) = self.path.parent() {
-            std::fs::create_dir_all(parent)?;
+            create_dir_all(parent)?;
         }
         let tmp = self.path.with_extension("tmp");
         {
-            let mut f = std::fs::File::create(&tmp)
+            let mut f = File::create(&tmp)
                 .with_context(|| format!("creating {}", tmp.display()))?;
             f.write_all(&bytes)?;
             f.sync_all()?;
         }
-        std::fs::rename(&tmp, &self.path)?;
+        rename(&tmp, &self.path)?;
         Ok(())
     }
 }
