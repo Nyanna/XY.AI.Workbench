@@ -43,14 +43,14 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
-
+use std::sync::Arc;
 pub(crate) fn similarity_step_with(
-    store: &IndexStore,
+    store: &dyn Index,
     step: &ResidentStep,
     calibration: Option<&CpuScoringCalibration>,
 ) -> Result<RamData, ResidentTaskError> {
     let kind = step.step.node.operation.kind();
-    let request = similarity_request(step, Cpu, &store.id)?;
+    let request = similarity_request(step, Cpu, &store.id())?;
     let queries = [request.query.to_vec()];
     if calibration.is_some() && request.params.scoring != Cosine {
         return Err(
@@ -59,7 +59,7 @@ pub(crate) fn similarity_step_with(
     }
     let calibrated = calibration;
     let output = if let Some(calibration) = calibrated {
-        if !calibration.supports_layout(request.query.len(), store.index().dtype()) {
+        if !calibration.supports_layout(request.query.len(), store.dtype()) {
             return Err(
                 cpu_op_error(
                     kind,
@@ -71,7 +71,7 @@ pub(crate) fn similarity_step_with(
             .select(request.params.precision)
             .map_err(|error| cpu_op_error(kind, error))?;
         let result = run_similarity_with(
-            store,
+            &store,
             &queries,
             &request.params,
             |query, row| score_cpu_row(dispatch.kernel.as_ref(), query, row),
@@ -83,12 +83,12 @@ pub(crate) fn similarity_step_with(
             debug!(
                 "device=cpu stage=similarity requested={} position={} profiles={} status={:?} kernel={} storage={:?} accumulation=F32",
                 request.params.precision.level(), dispatch.position.level(), dispatch
-                .eligible, dispatch.status, dispatch.name, store.index().dtype()
+                .eligible, dispatch.status, dispatch.name, store.dtype()
             );
         }
         result
     } else {
-        run_similarity(store, &queries, &request.params)
+        run_similarity(&store, &queries, &request.params)
     }
         .map_err(|e| cpu_op_error(kind, e.to_string()))?;
     let hits = output.per_query.into_iter().next().unwrap_or_default();

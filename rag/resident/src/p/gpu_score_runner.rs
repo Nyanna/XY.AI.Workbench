@@ -15,11 +15,13 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
 use std::vec::Vec;
-
+use crate::a::index_id::IndexId;
+use crate::d::index::Index;
 /// Runner of a `scorer:<index>` resource of a GPU: Similarity scores a query against the VRAM
 /// mirror of `store` on the lane, TopK trims the ranked hits.
 pub(crate) struct GpuScoreRunner {
-    pub(crate) store: Arc<IndexStore>,
+    pub(crate) store: Arc<dyn Index>,
+    pub(crate) require_complete: bool,
     pub(crate) memory: Arc<IndexMemory>,
     pub(crate) kernels: Arc<KernelRegister>,
     pub(crate) workspace: Arc<GpuWorkspace>,

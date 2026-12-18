@@ -35,27 +35,28 @@ use std::mem::drop;
 use std::option::Option::None;
 use std::result::Result::Ok;
 use std::sync::Arc;
-
 #[test]
 fn top_k_keeps_the_best_hits_in_rank_order() {
     let dir = scratch_dirScratchDir("score-runner-top-k");
     let store = Arc::new(IndexStore::open(&dir, "docs", &e5_descriptor()).unwrap());
     let hits = vec![
-        (EntryId(3), 0.1),
-        (EntryId(4), f32::NAN),
-        (EntryId(2), 0.9),
-        (EntryId(1), 0.9),
+        (EntryId(3), 0.1), (EntryId(4), f32::NAN), (EntryId(2), 0.9), (EntryId(1), 0.9),
         (EntryId(5), 0.5),
     ];
     let input = Data(Ram(HitList(hits)));
     let (top, top_task) = single_step(&search_task(3), TaskId(1), TopK, input);
-    let runner = ScoreRunner { store: Arc::clone(&store), closer: test_closer() };
+    let runner = ScoreRunner {
+        store: store.clone(),
+        closer: test_closer(),
+    };
     runner.run(&mut test_lane(), &mut exec_batch(vec![top], None));
     assert_eq!(
-        task_output(&top_task),
-        Ok(HitList(vec![(EntryId(1), 0.9), (EntryId(2), 0.9), (EntryId(5), 0.5)]))
+        task_output(& top_task), Ok(HitList(vec![(EntryId(1), 0.9), (EntryId(2), 0.9),
+        (EntryId(5), 0.5)]))
     );
-    assert_eq!(runner.closer.counters.snapshot().ops, vec![(DeviceClass::Cpu, OpClass::TopK, 1)]);
+    assert_eq!(
+        runner.closer.counters.snapshot().ops, vec![(DeviceClass::Cpu, OpClass::TopK, 1)]
+    );
     drop(store);
     let _ = remove_dir_all(&dir);
 }

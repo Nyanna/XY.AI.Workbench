@@ -62,7 +62,6 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::vec::Vec;
-
 #[test]
 fn similarity_ranks_every_candidate() {
     let dir = scratch_dirScratchDir("score-runner-similarity");
@@ -115,7 +114,7 @@ fn similarity_ranks_every_candidate() {
     let mut wrong = wrong;
     wrong.step.node.operation.config.scorer = Some("Manhattan".into());
     let runner = ScoreRunner {
-        store: Arc::clone(&store),
+        store: store.clone(),
         closer: test_closer(),
     };
     runner.run(&mut test_lane(), &mut exec_batch(vec![dot, cosine, short, wrong], None));

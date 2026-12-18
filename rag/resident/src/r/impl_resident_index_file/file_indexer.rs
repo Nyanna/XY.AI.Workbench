@@ -1,3 +1,5 @@
+use crate::a::chunk_meta::ChunkMeta;
+use crate::r::impl_resident_index_file::file_index::{FileIndex, LineHit};
 use crate::a::chunking_config::ChunkingConfig;
 use crate::a::device_selection::DeviceSelection;
 use crate::a::embedding_mode::EmbeddingMode::Passage;
@@ -65,6 +67,8 @@ pub struct FileIndexer {
     preprocessor: TextPreprocessor,
     chunking: ChunkingConfig,
     max_file_bytes: u64,
+    devices: DeviceSelection,
+    workers: Option<usize>,
 }
 struct ExtraNormalizer<F>(F);
 impl<F: Fn(&str) -> String + Send + Sync> TextNormalizer for ExtraNormalizer<F> {
@@ -132,6 +136,8 @@ impl FileIndexer {
             preprocessor: TextPreprocessor { external },
             chunking,
             max_file_bytes: config.max_file_bytes,
+            devices: config.devices,
+            workers: config.workers,
         })
     }
     /// Reads only the requested source and waits for every embedding before returning a result.
@@ -218,6 +224,55 @@ impl FileIndexer {
     }
     fn normalize<'a>(&self, text: &'a str) -> Result<Cow<'a, str>, ResidentError> {
         self.preprocessor.apply(text).map_err(|error| Task(error.0))
+    }
+    /// Opens exactly this existing Parquet, checking the configured model and preprocessing.
+    pub fn open_file_index(&self, path: &Path) -> Result<FileIndex, ResidentError> {
+        FileIndex::open(path, &self.header)
+    }
+    /// Encodes the query once and searches the supplied ordinary index with one global top-k.
+    /// A pure search never saves the index or reads source snippets.
+    pub fn search(
+        &self,
+        index: &FileIndex,
+        query: &str,
+        top_k: usize,
+        options: TaskOptions,
+    ) -> Result<Vec<LineHit>, ResidentError> {
+        if index.header.as_ref().is_some_and(|header| header != &self.header) {
+            return Err(Index("incompatible file index header".into()));
+        }
+        if top_k == 0 || index.index.stamps().is_empty() {
+            return Ok(Vec::new());
+        }
+        let Some(vector) = self.embed_query(query, options)? else {
+            return Ok(Vec::new());
+        };
+        let core = ResidentCore::open_index(
+            self.descriptor.clone(),
+            self.devices,
+            self.workers,
+            Arc::clone(&index.index),
+        )?;
+        let index_name = index.index.id();
+        let hits = core.similarity(vector, &index_name.0, top_k, options.precision)?;
+        let mut resolved = Vec::with_capacity(hits.len());
+        for hit in hits {
+            let payload = index.index.read(hit.id);
+            let meta = ChunkMeta::decode(&payload.meta)
+                .map_err(|error| Index(
+                    format!("entry {:?}: invalid line metadata: {error}", hit.id),
+                ))?;
+            if meta.line_start == 0 || meta.line_end <= meta.line_start {
+                return Err(Index("invalid source line interval".into()));
+            }
+            resolved
+                .push(LineHit {
+                    source: (index.source)(hit.id)?,
+                    line_range: meta.line_start as usize..meta.line_end as usize,
+                    score: hit.score,
+                });
+        }
+        Ok(resolved)
     }
     /// Stops the engine. There are no stores to save.
     pub fn shutdown(self) -> Result<(), ResidentError> {

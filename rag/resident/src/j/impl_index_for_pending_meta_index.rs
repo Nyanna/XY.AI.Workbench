@@ -26,74 +26,82 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::vec::Vec;
-
+use crate::a::save_outcome::SaveOutcome;
+use crate::e::check_entry_owner::check_entry_owner;
+use crate::a::index_id::IndexId;
 impl Index for PendingMetaIndex {
-    fn access_methods(&self) -> &[AccessMethod] {
-        self.store.store.access_methods()
+    fn id(&self) -> IndexId {
+        self.store.id()
     }
-
-    fn byte_ranges(&self, first: EntryId, last: EntryId) -> Result<Vec<ByteRange>, IndexError> {
-        self.store.store.byte_ranges(first, last)
-    }
-
-    fn cell_entries(&self, cell: CellId) -> Result<Vec<EntryId>, IndexError> {
-        self.store.store.cell_entries(cell)
-    }
-
-    fn children(&self, node: NodeId) -> Result<Vec<NodeId>, IndexError> {
-        self.store.store.children(node)
-    }
-
-    fn delete(&self, id: EntryId) -> Result<Option<Stamp>, IndexError> {
-        self.store.store.delete(id)
-    }
-
     fn dtype(&self) -> DTypeD {
-        self.store.store.dtype()
+        self.store.dtype()
     }
-
+    fn access_methods(&self) -> &[AccessMethod] {
+        self.store.access_methods()
+    }
     fn read(&self, id: EntryId) -> PayloadIndex {
-        self.store.store.read(id)
+        self.store.read(id)
     }
-
-    fn root(&self) -> Result<NodeId, IndexError> {
-        self.store.store.root()
-    }
-
     fn stamp(&self, id: EntryId) -> Option<Stamp> {
-        self.store.store.stamp(id)
+        self.store.stamp(id)
     }
-
     fn stamps(&self) -> Vec<(EntryId, Stamp)> {
-        self.store.store.stamps()
+        self.store.stamps()
     }
-
     fn subscribe(&self) -> StampObserver {
-        self.store.store.subscribe()
+        self.store.subscribe()
     }
-
+    fn delete(&self, id: EntryId) -> Result<Option<Stamp>, IndexError> {
+        self.store.delete(id)
+    }
+    fn save(&self) -> Result<SaveOutcome, IndexError> {
+        self.store.save()
+    }
     fn summary(&self, node: NodeId) -> Result<SummaryIndex, IndexError> {
-        self.store.store.summary(node)
+        self.store.summary(node)
     }
-
+    fn children(&self, node: NodeId) -> Result<Vec<NodeId>, IndexError> {
+        self.store.children(node)
+    }
+    fn root(&self) -> Result<NodeId, IndexError> {
+        self.store.root()
+    }
+    fn cell_entries(&self, cell: CellId) -> Result<Vec<EntryId>, IndexError> {
+        self.store.cell_entries(cell)
+    }
+    fn byte_ranges(
+        &self,
+        first: EntryId,
+        last: EntryId,
+    ) -> Result<Vec<ByteRange>, IndexError> {
+        self.store.byte_ranges(first, last)
+    }
     fn write(&self, id: EntryId, payload: PayloadRef<'_>) -> Result<Stamp, IndexError> {
         let announced = lock(&self.metas).remove(&id);
-        let Some(meta) = announced else {
-            return self.store.store.write(id, payload);
+        let meta = match &announced {
+            Some(meta) => {
+                if let Err(error) = check_entry_owner(self.store.as_ref(), id, meta) {
+                    lock(&self.metas).insert(id, meta.clone());
+                    return Err(Backend(error.to_string()));
+                }
+                meta.encode()
+            }
+            None => self.store.read(id).meta.0.to_vec(),
         };
-        match self.store.upsert(id, payload.vector, &meta) {
-            Ok(stamp) => Ok(stamp),
-            Err(e) => {
+        let outcome = self
+            .store
+            .write(
+                id,
+                PayloadRef {
+                    vector: payload.vector,
+                    meta: &meta,
+                },
+            );
+        if outcome.is_err() {
+            if let Some(meta) = announced {
                 lock(&self.metas).insert(id, meta);
-                Err(Backend(e.to_string()))
             }
         }
-    }
-
-    fn write_many(
-        &self,
-        items: &[(EntryId, PayloadRef<'_>)],
-    ) -> Result<Vec<(EntryId, Stamp)>, IndexError> {
-        items.iter().map(|(id, payload)| Ok((*id, self.write(*id, *payload)?))).collect()
+        outcome
     }
 }

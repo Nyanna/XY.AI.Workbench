@@ -1,3 +1,6 @@
+pub(crate) mod index_candidates;
+pub(crate) mod impl_index_for_index_store;
+pub(crate) mod file_index_view;
 pub(crate) mod change_handle;
 pub(crate) mod cpu_backend;
 pub(crate) mod cpu_deps;

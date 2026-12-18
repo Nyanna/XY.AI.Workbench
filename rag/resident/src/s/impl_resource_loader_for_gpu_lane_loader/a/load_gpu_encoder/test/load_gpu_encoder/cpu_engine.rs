@@ -42,7 +42,6 @@ use std::clone::Clone;
 use std::convert::Into;
 use std::path::PathBuf;
 use std::sync::Arc;
-
 /// Started engine whose only sub-engine is the CPU handle, with the empty index `docs`.
 pub(crate) fn cpu_engine(
     tag: &str,
@@ -59,7 +58,7 @@ pub(crate) fn cpu_engine(
         model: e5_model(),
         setup: e5_setup(),
         encode: true,
-        indexes: vec![Arc::clone(& store)],
+        indexes: vec![store.clone()],
         plans: plans.clone(),
         counters: Arc::clone(&counters),
     };

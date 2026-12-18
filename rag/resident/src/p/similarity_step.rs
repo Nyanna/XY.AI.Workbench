@@ -8,8 +8,8 @@ use crate::b::resident_task_error::ResidentTaskError;
 use crate::o::similarity_step_with::similarity_step_with::similarity_step_with;
 use std::option::Option::None;
 use std::result::Result;
-
-/// Similarity: one query vector against every candidate of the store, in rank order.
+use crate::a::resident_error::ResidentError;
+use std::sync::Arc;
 pub(crate) fn similarity_step(
     store: &IndexStore,
     step: &ResidentStep,

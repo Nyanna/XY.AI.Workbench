@@ -26,27 +26,32 @@ use std::result::Result;
 use std::string::String;
 use std::sync::Arc;
 use std::sync::Mutex;
-
+use crate::d::index::Index;
 /// IndexWrite runner of `store` on `sub`; the index must be attached to `sub`. Registers the
 /// write kernel if needed.
 pub(crate) fn gpu_index_write_runner_for(
     sub: &GpuSubengine,
-    store: Arc<IndexStore>,
+    store: Arc<dyn Index>,
     workspace: Arc<GpuWorkspace>,
     plans: WritePlanRegistry,
     closer: StepCloser,
     dimension: usize,
 ) -> Result<GpuIndexWriteRunner, String> {
     let memory = lock(&sub.indexes)
-        .get(&store.id)
+        .get(&store.id())
         .cloned()
-        .ok_or_else(|| format!("index {} is not attached to the GPU", store.id))?;
+        .ok_or_else(|| format!("index {} is not attached to the GPU", store.id()))?;
     let kernels = Arc::clone(&sub.shared.kernels);
     if !lock(&kernels.sources).contains_key(WRITE_KERNEL_NAME) {
         register_write_kernel(&kernels).map_err(|e| format!("write kernel: {e:?}"))?;
     }
     let readback = Arc::new(arena_readback_for(sub)?);
-    let sync = IndexSync::new(Arc::clone(&memory.gpu), Arc::clone(&store), readback, SYNC_QUEUE);
+    let sync = IndexSync::new(
+        Arc::clone(&memory.gpu),
+        Arc::clone(&store),
+        readback,
+        SYNC_QUEUE,
+    );
     Ok(GpuIndexWriteRunner {
         store,
         memory,
@@ -59,6 +64,5 @@ pub(crate) fn gpu_index_write_runner_for(
         pending: Mutex::new(HashMap::new()),
     })
 }
-
 /// Announced kernel writes one synchronization pass handles at most.
 pub(crate) const SYNC_QUEUE: usize = 4096;

@@ -13,7 +13,6 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::sync::atomic::Ordering::SeqCst;
-
 /// Makes the entries of the index resident and published before they are scored. While no
 /// scoring is in flight (`idle`) the mirror is also brought up to date with the RAM index and
 /// the queued binds are applied; otherwise it is left as it is, because a running kernel reads it.
@@ -24,7 +23,7 @@ pub(crate) fn prepare_mirror(runner: &GpuScoreRunner, idle: bool) -> Result<(), 
     if idle && (!runner.watching.load(SeqCst) || ops.pending()) {
         let outcome = ops.reconcile().map_err(|e| format!("reconcile: {e}"))?;
         if outcome.is_none() {
-            return Err(format!("index {} no longer exists", runner.store.id));
+            return Err(format!("index {} no longer exists", runner.store.id()));
         }
         runner.watching.store(true, SeqCst);
     }

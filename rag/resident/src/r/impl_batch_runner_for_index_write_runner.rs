@@ -16,21 +16,29 @@ use crate::n::index_write_step::index_write_step::index_write_step;
 use crate::a::launch::Launch::Finished;
 use std::mem::take;
 use std::result::Result;
-
+use crate::n::index_write_step::index_write_step::index_write_step_for;
 impl BatchRunner<ResidentStep> for IndexWriteRunner {
     fn collect(
         &self,
         _lane: &mut Lane,
         _batch: ExecBatch<ResidentStep>,
         _result: Result<(), EventError>,
-    ) {
-    }
-
+    ) {}
     fn run(&self, _lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
         let steps = take(&mut batch.tasks);
-        self.closer.run_each(steps, |step| {
-            index_write_step(&self.store, &self.plans, self.dimension, step)
-        });
+        self.closer
+            .run_each(
+                steps,
+                |step| {
+                    index_write_step_for(
+                        &self.store.id(),
+                        self.store.as_ref(),
+                        &self.plans,
+                        self.dimension,
+                        step,
+                    )
+                },
+            );
         Finished
     }
 }

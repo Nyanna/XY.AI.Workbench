@@ -84,7 +84,7 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-
+use std::sync::Arc;
 /// Starts a Similarity step: the entries are made resident, the query is scored against every
 /// resident slot on `lane`. Contract errors are those of the CPU reference.
 pub(crate) fn launch_score(
@@ -94,24 +94,17 @@ pub(crate) fn launch_score(
 ) -> Result<ScoreLaunch, ResidentTaskError> {
     let device = runner.closer.device;
     let fail = |reason: String| op_error(device, Similarity, reason);
-    let request = similarity_request(step, device, &runner.store.id)?;
+    let request = similarity_request(step, device, &runner.store.id())?;
     let (query, params) = (request.query, request.params);
     if query.is_empty() {
-        return Err(
-            fail(
-                EmptyQueryVector {
-                    query: 0,
-                }
-                    .to_string(),
-            ),
-        );
+        return Err(fail(EmptyQueryVector { query: 0 }.to_string()));
     }
     let source = |reason: String| {
         fail(Source(SourceErrorSimilarity(reason)).to_string())
     };
-    if params.index != runner.store.id {
+    if params.index != runner.store.id() {
         return Err(
-            source(format!("index {} is not index {}", params.index, runner.store.id)),
+            source(format!("index {} is not index {}", params.index, runner.store.id())),
         );
     }
     if params.scope != All {
@@ -126,7 +119,7 @@ pub(crate) fn launch_score(
             }),
         );
     }
-    let index = runner.store.index();
+    let index = Arc::clone(&runner.store);
     let storage = index.dtype();
     let selection = if let Some(calibration) = &runner.calibration {
         if storage != DTypeD::F16 {
@@ -164,6 +157,13 @@ pub(crate) fn launch_score(
     let mut in_flight = lock(&runner.in_flight);
     prepare_mirror(runner, *in_flight == 0).map_err(&fail)?;
     let ring = resident_ring(&runner.memory.gpu, &index.stamps());
+    if runner.require_complete
+        && (ring.dropped != 0 || ring.entries.iter().any(|entry| entry.stale))
+    {
+        return Err(
+            fail(format!("incomplete index residency: {} missing rows", ring.dropped)),
+        );
+    }
     if ring.entries.is_empty() {
         return Ok(
             Settled(ScoredHitResult {
@@ -210,7 +210,6 @@ pub(crate) fn launch_score(
         }),
     )
 }
-
 /// Writes the slot ring and the query into a workspace region and launches `dense_dot` over the
 /// ring on `lane`. The region is released again if anything fails.
 pub(crate) fn enqueue_score(
@@ -275,10 +274,12 @@ pub(crate) fn enqueue_score(
     }
     launched
 }
-
 /// Slots of the entries of `stamps` (the RAM index) in the mirror of `gpu`; an entry the mirror
 /// does not hold counts as dropped, an entry whose slot holds an older stamp is marked stale.
-pub(crate) fn resident_ring(gpu: &GpuManager, stamps: &[(EntryId, Stamp)]) -> ResidentRing {
+pub(crate) fn resident_ring(
+    gpu: &GpuManager,
+    stamps: &[(EntryId, Stamp)],
+) -> ResidentRing {
     let mut entries = Vec::with_capacity(stamps.len());
     let mut dropped = 0;
     for &(entry, current) in stamps {

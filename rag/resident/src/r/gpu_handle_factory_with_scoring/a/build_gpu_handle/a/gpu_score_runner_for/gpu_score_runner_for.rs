@@ -29,27 +29,28 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
 use std::vec::Vec;
-
+use crate::d::index::Index;
 /// Scorer runner of `store` on `sub`; the index must be attached to `sub`. Registers the scoring
 /// kernels if needed.
 pub(crate) fn gpu_score_runner_for(
     sub: &GpuSubengine,
-    store: Arc<IndexStore>,
+    store: Arc<dyn Index>,
     workspace: Arc<GpuWorkspace>,
     closer: StepCloser,
     dimension: usize,
     profiles: Vec<PrecisionProfile>,
 ) -> Result<GpuScoreRunner, String> {
     let memory = lock(&sub.indexes)
-        .get(&store.id)
+        .get(&store.id())
         .cloned()
-        .ok_or_else(|| format!("index {} is not attached to the GPU", store.id))?;
+        .ok_or_else(|| format!("index {} is not attached to the GPU", store.id()))?;
     let kernels = Arc::clone(&sub.shared.kernels);
     if !lock(&kernels.sources).contains_key(KERNEL_DENSE_DOT) {
         register_gpu_kernels(&kernels).map_err(|e| format!("scoring kernels: {e:?}"))?;
     }
     Ok(GpuScoreRunner {
         store,
+        require_complete: false,
         memory,
         kernels,
         workspace,

@@ -54,7 +54,6 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::Arc;
-
 #[test]
 fn index_write_stores_vectors_and_meta() {
     let dir = scratch_dirScratchDir("index-write-runner");
@@ -74,16 +73,15 @@ fn index_write_stores_vectors_and_meta() {
     let plans = WritePlanRegistry::new();
     plans.insert(TaskId(4), &task, request);
     let runner = IndexWriteRunner {
-        store: Arc::clone(&store),
+        store: store.clone(),
         plans: plans.clone(),
         closer: test_closer(),
         dimension: descriptor.dimension,
     };
     runner.run(&mut test_lane(), &mut exec_batch(vec![step], None));
-
     assert_eq!(
-        task_output(&task),
-        Ok(RamData::HitList(vec![(first_id, 0.0), (second_id, 0.0)]))
+        task_output(& task), Ok(RamData::HitList(vec![(first_id, 0.0), (second_id,
+        0.0)]))
     );
     assert_eq!(plans.len(), 0);
     let index = store.index();
@@ -92,12 +90,14 @@ fn index_write_stores_vectors_and_meta() {
         .zip(rows.chunks(384))
     {
         let payload = index.read(id);
-        assert_eq!(decode_vector(index.dtype(), &payload.vector).unwrap(), row.to_vec());
-        assert_eq!(ChunkMeta::decode(&payload.meta), Ok(meta));
+        assert_eq!(
+            decode_vector(index.dtype(), & payload.vector).unwrap(), row.to_vec()
+        );
+        assert_eq!(ChunkMeta::decode(& payload.meta), Ok(meta));
     }
     assert_eq!(
-        runner.closer.counters.snapshot().ops,
-        vec![(DeviceClass::Cpu, OpClass::IndexWrite, 1)]
+        runner.closer.counters.snapshot().ops, vec![(DeviceClass::Cpu,
+        OpClass::IndexWrite, 1)]
     );
     drop(store);
     let _ = remove_dir_all(&dir);

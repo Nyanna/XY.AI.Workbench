@@ -10,12 +10,13 @@ use crate::i::write_plan_registry::WritePlanRegistry;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::Mutex;
-
+use crate::a::index_id::IndexId;
+use crate::d::index::Index;
 /// Runner of an `index:<index>` resource of a GPU. Rows that are still on the device are written
 /// by the write kernel into the VRAM index and synchronized into `store` by `sync`; rows in host
 /// memory go into `store` directly and reach VRAM through the mirror.
 pub(crate) struct GpuIndexWriteRunner {
-    pub(crate) store: Arc<IndexStore>,
+    pub(crate) store: Arc<dyn Index>,
     pub(crate) memory: Arc<IndexMemory>,
     pub(crate) sync: IndexSync,
     pub(crate) kernels: Arc<KernelRegister>,

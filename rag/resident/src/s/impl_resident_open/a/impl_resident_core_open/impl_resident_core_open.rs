@@ -1,113 +1,92 @@
-use crate::b::batch_info::BatchInfo;
 use crate::a::cpu_subengine_name::CPU_SUBENGINE_NAME;
-use crate::g::chain_input::ChainInput;
-use crate::i::cpu_deps::CpuDeps;
-use crate::j::cpu_setup::CpuSetup;
-use crate::a::d_type_d::DTypeD;
-use crate::b::device_counters::DeviceCounters;
-use crate::o::engine::Engine;
-use crate::q::engine_builder::EngineBuilder;
-use crate::l::engine_step::EngineStep;
-use crate::n::engine_wiring::EngineWiring;
-use crate::e::gpu_config::GpuConfig;
-use crate::j::gpu_setup::GpuSetup;
+use crate::a::device_selection::DeviceSelection;
+use crate::a::device_selection::DeviceSelection::{CpuOnly, Dual, GpuOnly};
+use crate::a::gpu_subengine_name::gpu_subengine_name;
 use crate::a::index_id::IndexId;
-use crate::g::index_store::IndexStore;
-use crate::l::late_sink::LateSink;
-use crate::c::model_descriptor::ModelDescriptor;
 use crate::a::model_id::ModelId;
-use crate::e::model_registry::ModelRegistry;
-use crate::d::model_setup::ModelSetup;
-use crate::b::normalization_params::NormalizationParams;
-use crate::h::op_meta::OpMeta;
-use crate::c::plan_error::PlanError;
-use crate::h::planned_operation::PlannedOperation;
 use crate::a::pool_config::PoolConfig;
-use crate::c::precision_profile::PrecisionProfile;
-use crate::h::queue_registrations::QueueRegistrations;
-use crate::b::resident_config::ResidentConfig;
-use crate::p::resident_core::resident_core::ResidentCore;
-use crate::s::impl_resident_open::a::impl_resident_core_open::a::resident_engine_builder::ResidentEngineBuilder;
 use crate::a::resident_error::ResidentError;
+use crate::a::resident_error::ResidentError::{Device, Engine as ResidentErrorEngine};
 use crate::a::resident_resolver::ResidentResolver;
-use crate::c::resident_task::ResidentTask;
+use crate::b::device_counters::DeviceCounters;
+use crate::b::engine_error::EngineError::Subengine;
+use crate::b::normalization_params::NormalizationParams;
+use crate::b::resident_config::ResidentConfig;
 use crate::b::resident_task_error::ResidentTaskError;
-use crate::m::resident_values::ResidentValues;
-use crate::f::step_output::StepOutput;
-use crate::i::step_payload::StepPayload;
-use crate::j::subengine_handle::SubengineHandle;
+use crate::c::model_descriptor::ModelDescriptor;
+use crate::c::resident_engine_error::resident_engine_error;
+use crate::c::resident_task::ResidentTask;
+use crate::d::index::Index;
+use crate::d::model_setup::ModelSetup;
+use crate::e::model_registry::ModelRegistry;
+use crate::e::resident_descriptor::resident_descriptor;
+use crate::g::index_store::IndexStore;
+use crate::h::queue_registrations::QueueRegistrations;
+use crate::i::cpu_deps::CpuDeps;
 use crate::i::write_plan_registry::WritePlanRegistry;
+use crate::j::cpu_setup::CpuSetup;
+use crate::j::gpu_setup::GpuSetup;
+use crate::l::late_sink::LateSink;
+use crate::m::resident_values::ResidentValues;
+use crate::p::resident_core::resident_core::ResidentCore;
 use crate::q::cpu_handle_factory_with_scoring::cpu_handle_factory_with_scoring::cpu_handle_factory_with_scoring;
 use crate::r::gpu_handle_factory_with_scoring::gpu_handle_factory_with_scoring::gpu_handle_factory_with_scoring;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::gpu_ordinals::gpu_ordinals;
-use crate::a::gpu_subengine_name::gpu_subengine_name;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::index_names::index_names;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::resident_batch_probe::resident_batch_probe;
-use crate::e::resident_descriptor::resident_descriptor;
-use crate::c::resident_engine_error::resident_engine_error;
+use crate::s::impl_resident_open::a::impl_resident_core_open::a::resident_engine_builder::ResidentEngineBuilder;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::resident_gpu_config::resident_gpu_config;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::resident_plan_error::resident_plan_error;
-use crate::a::device_selection::DeviceSelection::CpuOnly;
-use crate::a::device_selection::DeviceSelection::Dual;
-use crate::a::device_selection::DeviceSelection::GpuOnly;
-use crate::b::engine_error::EngineError::Subengine;
-use crate::a::resident_error::ResidentError::Device;
-use crate::a::resident_error::ResidentError::Engine as ResidentErrorEngine;
-use std::clone::Clone;
-use std::cmp::Ord;
-use std::cmp::PartialEq;
-use std::convert::From;
-use std::default::Default;
-use std::env::temp_dir;
-use std::env::var_os;
-use std::option::Option::None;
-use std::option::Option::Some;
+use std::env::{temp_dir, var_os};
 use std::path::PathBuf;
 use std::process;
-use std::result::Result::Err;
-use std::result::Result::Ok;
-use std::result::Result;
-use std::string::ToString;
 use std::sync::Arc;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
-use std::vec::Vec;
-use crate::a::device_selection::DeviceSelection;
-use std::option::Option;
+use std::sync::atomic::{AtomicU64, Ordering};
 impl ResidentCore {
-    /// Opens the indexes and starts the engine on the selected devices. A GPU selection without a
-    /// usable GPU fails with `ResidentError::Device`; there is no fallback to the CPU.
-    pub(crate) fn open(cfg: &ResidentConfig) -> Result<ResidentCore, ResidentError> {
+    pub(crate) fn open(cfg: &ResidentConfig) -> Result<Self, ResidentError> {
         let descriptor = resident_descriptor(&cfg.model_dir)?;
-        let gpus = match cfg.devices {
-            CpuOnly => Vec::new(),
-            GpuOnly | Dual => gpu_ordinals()?,
-        };
         let mut indexes = Vec::new();
         for name in index_names(&cfg.index_dir, &cfg.indexes)? {
             indexes
                 .push(Arc::new(IndexStore::open(&cfg.index_dir, &name, &descriptor)?));
         }
-        Self::start(descriptor, cfg.devices, cfg.workers, gpus, indexes)
+        Self::start(descriptor, cfg.devices, cfg.workers, indexes, None)
     }
     pub(crate) fn open_without_indexes(
         descriptor: ModelDescriptor,
         devices: DeviceSelection,
         workers: Option<usize>,
-    ) -> Result<ResidentCore, ResidentError> {
-        let gpus = match devices {
-            CpuOnly => Vec::new(),
-            GpuOnly | Dual => gpu_ordinals()?,
-        };
-        Self::start(descriptor, devices, workers, gpus, Vec::new())
+    ) -> Result<Self, ResidentError> {
+        Self::start(descriptor, devices, workers, Vec::new(), None)
+    }
+    /// Starts with the supplied ordinary index; no index directory is inspected.
+    pub(crate) fn open_index(
+        descriptor: ModelDescriptor,
+        devices: DeviceSelection,
+        workers: Option<usize>,
+        index: Arc<dyn Index>,
+    ) -> Result<Self, ResidentError> {
+        Self::start(descriptor, devices, workers, Vec::new(), Some(index))
     }
     fn start(
         descriptor: ModelDescriptor,
         devices: DeviceSelection,
         workers: Option<usize>,
-        gpus: Vec<u32>,
         indexes: Vec<Arc<IndexStore>>,
-    ) -> Result<ResidentCore, ResidentError> {
+        index: Option<Arc<dyn Index>>,
+    ) -> Result<Self, ResidentError> {
+        let gpus = match devices {
+            CpuOnly => Vec::new(),
+            GpuOnly | Dual => gpu_ordinals()?,
+        };
+        let require_complete = index.is_some();
+        let mut registered: Vec<Arc<dyn Index>> = indexes
+            .iter()
+            .map(|store| Arc::clone(store) as Arc<dyn Index>)
+            .collect();
+        if let Some(index) = index {
+            registered.push(index);
+        }
         let counters = Arc::new(DeviceCounters::new());
         let plans = WritePlanRegistry::new();
         let late = ResidentLateSink::new();
@@ -115,7 +94,7 @@ impl ResidentCore {
         let mut cpu = resident_cpu_setup(
             &descriptor,
             cpu_encodes,
-            if cpu_encodes { indexes.clone() } else { Vec::new() },
+            if cpu_encodes { registered.clone() } else { Vec::new() },
             plans.clone(),
             Arc::clone(&counters),
         );
@@ -123,7 +102,6 @@ impl ResidentCore {
             cpu.token_budget = 1024;
         }
         let calibration_dir = calibration_root();
-        let cpu_scoring_cache = calibration_dir.join("cpu-cosine");
         let deps = CpuDeps {
             models: Arc::new(ModelRegistry::with_builtin()),
             registrations: Arc::new(QueueRegistrations::new()),
@@ -139,27 +117,34 @@ impl ResidentCore {
             )
             .plan_error(resident_plan_error())
             .batch_probe(resident_batch_probe());
-        for store in &indexes {
-            builder = builder.index(store.id.clone(), store.index());
+        for index in &registered {
+            builder = builder.index(index.id(), Arc::clone(index));
         }
         builder = builder
             .handle_with(
                 CPU_SUBENGINE_NAME,
-                cpu_handle_factory_with_scoring(cpu, deps, cpu_scoring_cache),
+                cpu_handle_factory_with_scoring(
+                    cpu,
+                    deps,
+                    calibration_dir.join("cpu-cosine"),
+                ),
             );
         for ordinal in gpus {
-            let gpu = resident_gpu_setup(
+            let mut gpu = resident_gpu_setup(
                 ordinal,
                 &descriptor,
-                indexes.clone(),
+                registered.clone(),
                 plans.clone(),
                 Arc::clone(&counters),
             );
-            let scoring_cache = calibration_dir.join("gpu-dense");
+            gpu.require_complete = require_complete;
             builder = builder
                 .handle_with(
                     gpu_subengine_name(ordinal),
-                    gpu_handle_factory_with_scoring(gpu, scoring_cache),
+                    gpu_handle_factory_with_scoring(
+                        gpu,
+                        calibration_dir.join("gpu-dense"),
+                    ),
                 );
         }
         if let Some(workers) = workers {
@@ -174,7 +159,7 @@ impl ResidentCore {
         }
         let engine = builder
             .start()
-            .map_err(|e| match e {
+            .map_err(|error| match error {
                 Subengine { name, reason } if name != CPU_SUBENGINE_NAME => {
                     Device(format!("{name}: {reason}"))
                 }
@@ -182,10 +167,10 @@ impl ResidentCore {
             })?;
         if !late.bind(engine.sink()) {
             return Err(
-                ResidentErrorEngine("the step sink was already bound".to_string()),
+                ResidentErrorEngine("the step sink was already bound".to_owned()),
             );
         }
-        Ok(ResidentCore {
+        Ok(Self {
             engine,
             indexes,
             counters,
@@ -201,16 +186,14 @@ pub(crate) fn calibration_root() -> PathBuf {
     var_os("XDG_CACHE_HOME")
         .filter(|dir| !dir.is_empty())
         .map(PathBuf::from)
-        .or_else(|| { var_os("HOME").map(|dir| PathBuf::from(dir).join(".cache")) })
+        .or_else(|| var_os("HOME").map(|dir| PathBuf::from(dir).join(".cache")))
         .unwrap_or_else(temp_dir)
         .join("xy-ai-resident")
 }
-/// CPU sub-engine setup of the resident engine; without `encode` the CPU only tokenizes, and
-/// `indexes` are the indexes it writes and scores.
 pub(crate) fn resident_cpu_setup(
     descriptor: &ModelDescriptor,
     encode: bool,
-    indexes: Vec<Arc<IndexStore>>,
+    indexes: Vec<Arc<dyn Index>>,
     plans: WritePlanRegistry,
     counters: Arc<DeviceCounters>,
 ) -> CpuSetup {
@@ -229,12 +212,10 @@ pub(crate) fn resident_cpu_setup(
         counters,
     }
 }
-/// GPU sub-engine setup of device `ordinal` with 128 MiB of VRAM index segments (about 170k
-/// half-precision rows of the e5-small dimension) and 32 MiB of workspace.
 pub(crate) fn resident_gpu_setup(
     ordinal: u32,
     descriptor: &ModelDescriptor,
-    indexes: Vec<Arc<IndexStore>>,
+    indexes: Vec<Arc<dyn Index>>,
     plans: WritePlanRegistry,
     counters: Arc<DeviceCounters>,
 ) -> GpuSetup {
@@ -255,6 +236,7 @@ pub(crate) fn resident_gpu_setup(
         encoder_dtypes: Vec::new(),
         segment_rows: 4096,
         indexes,
+        require_complete: false,
         plans,
         counters,
         profiles: Vec::new(),

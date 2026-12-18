@@ -5,7 +5,6 @@ use crate::p::resident_core::a::resident_engine::ResidentEngine;
 use crate::i::write_plan_registry::WritePlanRegistry;
 use std::sync::Arc;
 use std::vec::Vec;
-
 /// Started resident engine with its open indexes. Dropping it shuts the engine down first and
 /// releases the indexes afterwards without saving them.
 pub(crate) struct ResidentCore {

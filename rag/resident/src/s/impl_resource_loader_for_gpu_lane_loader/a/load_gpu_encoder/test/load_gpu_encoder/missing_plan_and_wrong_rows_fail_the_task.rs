@@ -46,7 +46,6 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::sync::Arc;
-
 #[test]
 fn missing_plan_and_wrong_rows_fail_the_task() {
     let dir = scratch_dirScratchDir("index-write-runner-errors");
@@ -60,23 +59,27 @@ fn missing_plan_and_wrong_rows_fail_the_task() {
     };
     let data = embed_task(&["a", "b"], Some(request.clone()));
     let one_row = || Data(Ram(Floats(vec![0.5; 384])));
-    let (unplanned, unplanned_task) = single_step(&data, TaskId(1), IndexWrite, one_row());
+    let (unplanned, unplanned_task) = single_step(
+        &data,
+        TaskId(1),
+        IndexWrite,
+        one_row(),
+    );
     let (short, short_task) = single_step(&data, TaskId(2), IndexWrite, one_row());
     let plans = WritePlanRegistry::new();
     plans.insert(TaskId(2), &short_task, request);
     let runner = IndexWriteRunner {
-        store: Arc::clone(&store),
+        store: store.clone(),
         plans,
         closer: test_closer(),
         dimension: descriptor.dimension,
     };
     runner.run(&mut test_lane(), &mut exec_batch(vec![unplanned, short], None));
-
-    assert!(matches!(
-        task_output(&unplanned_task),
-        Err(ResidentTaskError::Op { kind: IndexWrite, device: DeviceKind::Cpu, .. })
-    ));
-    assert!(matches!(task_output(&short_task), Err(ResidentTaskError::Contract(_))));
+    assert!(
+        matches!(task_output(& unplanned_task), Err(ResidentTaskError::Op { kind :
+        IndexWrite, device : DeviceKind::Cpu, .. }))
+    );
+    assert!(matches!(task_output(& short_task), Err(ResidentTaskError::Contract(_))));
     assert!(store.index().stamps().is_empty());
     assert!(runner.closer.counters.snapshot().ops.is_empty());
     drop(store);

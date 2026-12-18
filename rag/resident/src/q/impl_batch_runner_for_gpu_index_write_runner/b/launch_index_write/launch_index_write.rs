@@ -45,7 +45,6 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-
 /// Starts the kernel writes of an IndexWrite step whose rows are in the workspace: one slot per
 /// write-plan entry is reserved in the VRAM index and written on `lane`. On failure the slots are
 /// given up; the input region is released by the caller.
@@ -68,21 +67,18 @@ pub(crate) fn launch_index_write(
         .plans
         .take(id)
         .ok_or_else(|| fail(format!("no write plan for task {}", id.0)))?;
-    if request.index != runner.store.id {
+    if request.index != runner.store.id() {
         return Err(
             Contract(
                 format!(
                     "the write plan targets index {}, the step writes index {}", request
-                    .index, runner.store.id
+                    .index, runner.store.id()
                 ),
             ),
         );
     }
     let dim = op.descriptor.params.dimension.unwrap_or(runner.dimension);
-    let rows = runner
-        .workspace
-        .rows_of(input, dim)
-        .map_err(Contract)?;
+    let rows = runner.workspace.rows_of(input, dim).map_err(Contract)?;
     if rows != request.entries.len() {
         return Err(
             Contract(
@@ -95,9 +91,7 @@ pub(crate) fn launch_index_write(
     for (entry, meta) in &request.entries {
         let meta = ChunkMeta::decode(meta)
             .map_err(|e| {
-                Contract(
-                    format!("entry {}: invalid meta: {e:?}", entry.0),
-                )
+                Contract(format!("entry {}: invalid meta: {e:?}", entry.0))
             })?;
         entries.push(*entry);
         metas.push(meta);

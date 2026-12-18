@@ -17,18 +17,25 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::vec::Vec;
-
 impl IndexSync {
     /// `capacity` bounds the announced writes between two passes.
     pub(crate) fn new(
         gpu: Arc<GpuManager>,
-        store: Arc<IndexStore>,
+        store: Arc<dyn Index>,
         readback: Arc<dyn DeviceReadback>,
         capacity: usize,
     ) -> IndexSync {
         let (writes, _hits, consumer) = channel(capacity, 1);
-        let metas = Arc::new(PendingMetaIndex { store, metas: Mutex::new(HashMap::new()) });
-        let slot = gpu.communication_slot(consumer, readback, Arc::clone(&metas) as Arc<dyn Index>);
+        let metas = Arc::new(PendingMetaIndex {
+            store,
+            metas: Mutex::new(HashMap::new()),
+        });
+        let slot = gpu
+            .communication_slot(
+                consumer,
+                readback,
+                Arc::clone(&metas) as Arc<dyn Index>,
+            );
         IndexSync {
             gpu,
             metas,

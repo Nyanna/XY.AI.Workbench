@@ -15,9 +15,9 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::ToString;
 use std::vec::Vec;
-
+use crate::a::resident_error::ResidentError::Index;
 impl ResidentCore {
-    /// The `top_k` entries of `index` closest to `vector` by cosine, in rank order.
+    /// The global `top_k` entries of `index` closest to `vector` by cosine.
     pub(crate) fn similarity(
         &self,
         vector: Vec<f32>,
@@ -25,10 +25,13 @@ impl ResidentCore {
         top_k: usize,
         precision: Precision,
     ) -> Result<Vec<HitResult>, ResidentError> {
-        let store = self.store(index)?;
+        let index = IndexId(index.to_owned());
+        if self.engine.index(&index).is_none() {
+            return Err(Index(format!("index {index} is not open")));
+        }
         let task = Search {
             query: vector,
-            index: store.id.clone(),
+            index,
             model: self.model.clone(),
             top_k,
             scoring: Cosine,

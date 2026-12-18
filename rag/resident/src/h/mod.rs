@@ -1,3 +1,4 @@
+pub(crate) mod impl_index_store_open_path;
 pub(crate) mod attached_index;
 pub(crate) mod collector_chain;
 pub(crate) mod cpu_lane_resource;

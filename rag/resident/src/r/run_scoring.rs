@@ -21,7 +21,6 @@ use crate::a::launch::Launch::Finished;
 use crate::a::operation_kind::OperationKind::TopK;
 use std::mem::take;
 use std::option::Option;
-
 pub(crate) fn run_scoring(
     runner: &ScoreRunner,
     batch: &mut ExecBatch<ResidentStep>,
@@ -34,7 +33,7 @@ pub(crate) fn run_scoring(
             steps,
             |step| match step.step.node.operation.kind() {
                 TopK => top_k_step(step),
-                _ => similarity_step_with(&runner.store, step, calibration),
+                _ => similarity_step_with(runner.store.as_ref(), step, calibration),
             },
         );
     Finished

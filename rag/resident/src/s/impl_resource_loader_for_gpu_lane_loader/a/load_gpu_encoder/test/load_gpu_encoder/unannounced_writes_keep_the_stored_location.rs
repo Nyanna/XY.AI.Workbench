@@ -24,23 +24,31 @@ use std::mem::drop;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::Mutex;
-
 #[test]
 fn unannounced_writes_keep_the_stored_location() {
     let dir = scratch_dirScratchDir("pending-meta-keep");
     let store = Arc::new(IndexStore::open(&dir, "docs", &e5_descriptor()).unwrap());
-    let index = PendingMetaIndex { store: Arc::clone(&store), metas: Mutex::new(HashMap::new()) };
+    let index = PendingMetaIndex {
+        store: store.clone(),
+        metas: Mutex::new(HashMap::new()),
+    };
     let (id, meta) = chunk_meta_for(1);
     let dtype = index.dtype();
     let first = encode_vector(dtype, &basis_vector(384, 0)).unwrap();
     let second = encode_vector(dtype, &basis_vector(384, 7)).unwrap();
     store.upsert(id, &first, &meta).unwrap();
-
-    index.write(id, PayloadRef { vector: &second, meta: b"ignored" }).unwrap();
-
+    index
+        .write(
+            id,
+            PayloadRef {
+                vector: &second,
+                meta: b"ignored",
+            },
+        )
+        .unwrap();
     let stored = store.index().read(id);
-    assert_eq!(&stored.vector[..], &second[..]);
-    assert_eq!(ChunkMeta::decode(&stored.meta), Ok(meta));
+    assert_eq!(& stored.vector[..], & second[..]);
+    assert_eq!(ChunkMeta::decode(& stored.meta), Ok(meta));
     drop(index);
     drop(store);
     let _ = remove_dir_all(&dir);

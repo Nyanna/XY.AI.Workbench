@@ -33,7 +33,6 @@ use std::clone::Clone;
 use std::path::Path;
 use std::sync::Arc;
 use std::vec::Vec;
-
 /// Index `docs` of `count` unit vectors stored as `dtype`, attached to GPU 0 with single-row
 /// slots.
 pub(crate) fn score_rig(tag: &str, count: usize, dtype: DTypeD) -> ScoreRig {
@@ -65,7 +64,7 @@ pub(crate) fn score_rig(tag: &str, count: usize, dtype: DTypeD) -> ScoreRig {
     closer.device = Gpu(0);
     let runner = gpu_score_runner_for(
             &sub,
-            Arc::clone(&store),
+            store.clone(),
             Arc::clone(&workspace),
             closer,
             384,

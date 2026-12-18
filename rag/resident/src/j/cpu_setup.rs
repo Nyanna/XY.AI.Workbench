@@ -5,7 +5,8 @@ use crate::d::model_setup::ModelSetup;
 use crate::i::write_plan_registry::WritePlanRegistry;
 use std::sync::Arc;
 use std::vec::Vec;
-
+use crate::a::index_id::IndexId;
+use crate::d::index::Index;
 /// Configuration of the resident CPU sub-engine handle.
 pub(crate) struct CpuSetup {
     /// Upper bound of rows × padded sequence length of one encoder batch.
@@ -17,7 +18,7 @@ pub(crate) struct CpuSetup {
     /// Whether the CPU encodes; off when a GPU encodes alone.
     pub(crate) encode: bool,
     /// Indexes the CPU writes and scores.
-    pub(crate) indexes: Vec<Arc<IndexStore>>,
+    pub(crate) indexes: Vec<Arc<dyn Index>>,
     pub(crate) plans: WritePlanRegistry,
     pub(crate) counters: Arc<DeviceCounters>,
 }

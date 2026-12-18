@@ -30,7 +30,6 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::vec::Vec;
-
 pub(crate) fn write_runs(
     runner: &GpuIndexWriteRunner,
     lane: &Lane,
@@ -43,7 +42,7 @@ pub(crate) fn write_runs(
         normalization: Normalization::None,
         dim,
     };
-    let dtype = runner.store.index().dtype();
+    let dtype = runner.store.dtype();
     let mut tickets = Vec::new();
     for run in kernel_runs(slots) {
         let rows = narrow_rows(view, run.clone())?;
@@ -63,17 +62,17 @@ pub(crate) fn write_runs(
     }
     Ok(tickets)
 }
-
 /// Maximal ranges of consecutive slots whose device addresses follow each other, so that one
 /// kernel launch can write each range.
 pub(crate) fn kernel_runs(slots: &[KernelSlot]) -> Vec<Range<usize>> {
     let mut runs: Vec<Range<usize>> = Vec::new();
     for (i, slot) in slots.iter().enumerate() {
-        let follows = i > 0 && {
-            let previous = &slots[i - 1].placement.reservation;
-            let len = previous.target.end - previous.target.start;
-            previous.addr.0 + len == slot.placement.reservation.addr.0
-        };
+        let follows = i > 0
+            && {
+                let previous = &slots[i - 1].placement.reservation;
+                let len = previous.target.end - previous.target.start;
+                previous.addr.0 + len == slot.placement.reservation.addr.0
+            };
         match runs.last_mut() {
             Some(run) if follows => run.end = i + 1,
             _ => runs.push(i..i + 1),
@@ -81,16 +80,20 @@ pub(crate) fn kernel_runs(slots: &[KernelSlot]) -> Vec<Range<usize>> {
     }
     runs
 }
-
 /// View of the rows `rows` of a `[n, dim]` tensor; shares the storage.
-pub(crate) fn narrow_rows(tensor: &LibTensor, rows: Range<usize>) -> Result<LibTensor, String> {
+pub(crate) fn narrow_rows(
+    tensor: &LibTensor,
+    rows: Range<usize>,
+) -> Result<LibTensor, String> {
     let view = tensor
         .tensor
         .narrow(0, rows.start, rows.end - rows.start)
         .map_err(|e| e.to_string())?;
-    Ok(LibTensor { tensor: view, borrowed: tensor.borrowed })
+    Ok(LibTensor {
+        tensor: view,
+        borrowed: tensor.borrowed,
+    })
 }
-
 /// Write target spanning a run of address-consecutive kernel slots; `None` for an empty run.
 pub(crate) fn run_reservation(run: &[KernelSlot]) -> Option<Reservation> {
     let (Some(first), Some(last)) = (run.first(), run.last()) else {

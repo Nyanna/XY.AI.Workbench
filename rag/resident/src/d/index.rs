@@ -22,8 +22,15 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-
+use crate::a::save_outcome::SaveOutcome;
+use crate::b::index_error::IndexError::Backend;
+use crate::a::index_id::IndexId;
+use std::any::type_name;
 pub(crate) trait Index: Send + Sync {
+    /// In-memory implementations may use their type name; named stores override it.
+    fn id(&self) -> IndexId {
+        IndexId(type_name::<Self>().to_owned())
+    }
     fn dtype(&self) -> DTypeD;
     fn access_methods(&self) -> &[AccessMethod];
     fn stamp(&self, id: EntryId) -> Option<Stamp>;
@@ -49,6 +56,10 @@ pub(crate) trait Index: Send + Sync {
     fn delete(&self, id: EntryId) -> Result<Option<Stamp>, IndexError>;
     /// Level signal; a new observer starts at the current max stamp.
     fn subscribe(&self) -> StampObserver;
+    /// Persists this index to its existing destinations; composites delegate to their children.
+    fn save(&self) -> Result<SaveOutcome, IndexError> {
+        Err(Backend("this index does not support persistence".into()))
+    }
     fn summary(&self, node: NodeId) -> Result<SummaryIndex, IndexError> {
         let _ = node;
         Err(Unsupported(Centroid))

@@ -62,11 +62,10 @@ use std::result::Result::Ok;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
-
 impl BatchRunner<ResidentStep> for GpuScoreRunner {
     fn activate(&self) -> Result<(), String> {
         if let Some(calibration) = &self.calibration {
-            if self.store.index().dtype() != DTypeD::F16 {
+            if self.store.dtype() != DTypeD::F16 {
                 return Ok(());
             }
             if let Err(error) = calibration.cache.activate(&calibration.measure) {
@@ -75,7 +74,6 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
         }
         Ok(())
     }
-
     fn collect(
         &self,
         _lane: &mut Lane,
@@ -89,13 +87,7 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
             let pending = lock(&self.pending).remove(&step.step.node.task_id);
             let outcome = match (pending, &result) {
                 (None, _) => {
-                    Err(
-                        op_error(
-                            device,
-                            Similarity,
-                            "the scoring was not launched",
-                        ),
-                    )
+                    Err(op_error(device, Similarity, "the scoring was not launched"))
                 }
                 (Some(pending), Err(e)) => {
                     completed += 1;
@@ -109,11 +101,7 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
                         )
                         .unwrap_or_else(|payload| {
                             Err(
-                                op_error(
-                                    device,
-                                    Similarity,
-                                    panic_reason(payload.as_ref()),
-                                ),
+                                op_error(device, Similarity, panic_reason(payload.as_ref())),
                             )
                         });
                     self.workspace.release(pending.region);
@@ -133,7 +121,6 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
             self.closer.close(&mut step, outcome.map(RamDataScoredHitResult));
         }
     }
-
     fn discard(&self, batch: &ExecBatch<ResidentStep>) {
         let mut completed = 0;
         for step in &batch.tasks {
@@ -148,7 +135,6 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
             close_gap(self);
         }
     }
-
     fn run(&self, lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
         let device = self.closer.device;
         let steps = take(&mut batch.tasks);
@@ -178,9 +164,7 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
                             launched_spans.push(span);
                             continue;
                         }
-                        Ok(Settled(result)) => {
-                            Ok(RamDataScoredHitResult(result))
-                        }
+                        Ok(Settled(result)) => Ok(RamDataScoredHitResult(result)),
                         Err(error) => Err(error),
                     }
                 }

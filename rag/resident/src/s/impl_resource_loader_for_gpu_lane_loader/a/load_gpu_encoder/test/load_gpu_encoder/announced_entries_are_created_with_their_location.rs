@@ -25,21 +25,29 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::sync::Mutex;
-
 #[test]
 fn announced_entries_are_created_with_their_location() {
     let dir = scratch_dirScratchDir("pending-meta-new");
     let store = Arc::new(IndexStore::open(&dir, "docs", &e5_descriptor()).unwrap());
-    let index = PendingMetaIndex { store: Arc::clone(&store), metas: Mutex::new(HashMap::new()) };
+    let index = PendingMetaIndex {
+        store: store.clone(),
+        metas: Mutex::new(HashMap::new()),
+    };
     let (id, meta) = chunk_meta_for(3);
     index.metas.lock().unwrap().insert(id, meta.clone());
     let vector = encode_vector(index.dtype(), &basis_vector(384, 2)).unwrap();
-
-    let stamp = index.write(id, PayloadRef { vector: &vector, meta: &[] }).unwrap();
-
+    let stamp = index
+        .write(
+            id,
+            PayloadRef {
+                vector: &vector,
+                meta: &[],
+            },
+        )
+        .unwrap();
     let stored = store.index().read(id);
-    assert_eq!(&stored.vector[..], &vector[..]);
-    assert_eq!(ChunkMeta::decode(&stored.meta), Ok(meta));
+    assert_eq!(& stored.vector[..], & vector[..]);
+    assert_eq!(ChunkMeta::decode(& stored.meta), Ok(meta));
     assert_eq!(store.index().stamp(id), Some(stamp));
     assert!(index.metas.lock().unwrap().is_empty());
     drop(index);

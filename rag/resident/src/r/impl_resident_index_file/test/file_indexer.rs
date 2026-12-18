@@ -14,6 +14,9 @@ use crate::{ChunkingConfig, DeviceSelection, Precision, ResidentError, TaskOptio
 use std::fs::{read_dir, write};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
+use crate::r::impl_resident_index_file::file_index::FileIndex;
+use std::fs::read;
+use crate::a::device_selection::DeviceSelection::GpuOnly;
 #[test]
 fn incomplete_embedding_results_are_rejected() {
     assert!(checked_rows(TaskResult::Embeddings(vec![vec![1.0; 2]]), 2, 2).is_err());
@@ -137,6 +140,25 @@ fn cpu_file_index_uses_preprocessed_passages_and_original_lines() {
     assert_eq!(TaskResult::Embeddings(vec![actual]), embedded_query);
     assert_ne!(embedded_query, embedded_passage);
     assert_eq!(* normalized_inputs.lock().unwrap(), [text, query.to_owned()]);
+    let files = vec![
+        indexer.open_file_index(& path).unwrap(), indexer.open_file_index(& path)
+        .unwrap()
+    ];
+    let view = FileIndex::compose("selected", files).unwrap();
+    let before_search = read(&path).unwrap();
+    let calls = normalized_inputs.lock().unwrap().len();
+    let hits = indexer.search(&view, query, result.chunk_count() * 2, options).unwrap();
+    assert_eq!(hits.len(), result.chunk_count() * 2);
+    assert!(hits.iter().any(| hit | hit.source == 0));
+    assert!(hits.iter().any(| hit | hit.source == 1));
+    assert!(
+        hits.iter().all(| hit | hit.line_range.start >= 1 && hit.line_range.end <= 5)
+    );
+    assert_eq!(normalized_inputs.lock().unwrap().len(), calls + 1);
+    assert_eq!(read(& path).unwrap(), before_search);
+    let empty = FileIndex::compose("empty", Vec::new()).unwrap();
+    assert!(indexer.search(& empty, query, 10, options).unwrap().is_empty());
+    assert_eq!(normalized_inputs.lock().unwrap().len(), calls + 1);
     for (name, bytes) in [
         ("empty.txt", &b""[..]),
         ("binary.txt", &b"valid\0suffix"[..]),
@@ -153,6 +175,69 @@ fn cpu_file_index_uses_preprocessed_passages_and_original_lines() {
     assert_eq!(
         read_dir(& dir.0).unwrap().filter_map(Result::ok).filter(| entry | entry.path()
         .extension().is_some_and(| ext | ext == "parquet")).count(), 1
+    );
+    indexer.shutdown().unwrap();
+}
+#[test]
+fn gpu_file_query_normalizes_once_and_searches_one_composed_index() {
+    let dir = Scratch::new();
+    let config = FileIndexConfig {
+        model_dir: Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("model/multilingual-e5-small"),
+        devices: GpuOnly,
+        chunking: ChunkingConfig {
+            max_tokens: 64,
+            overlap_tokens: 0,
+        },
+        max_file_bytes: 4096,
+        workers: Some(2),
+    };
+    let inputs = Arc::new(Mutex::new(Vec::new()));
+    let recorded = Arc::clone(&inputs);
+    let indexer = FileIndexer::open_with_text_normalizer(
+            config,
+            "gpu-test.v1",
+            move |text| {
+                recorded.lock().unwrap().push(text.to_owned());
+                extra_normalize(text)
+            },
+        )
+        .unwrap();
+    let texts = [
+        "Café by the river.\nA boat crosses the water.\n",
+        "Ein ruhiger Garten.\nBlumen wachsen im Sommer.\n",
+    ];
+    let options = TaskOptions {
+        precision: Precision::MOST_PRECISE,
+    };
+    let mut files = Vec::new();
+    for (ordinal, text) in texts.iter().enumerate() {
+        let source = format!("source-{ordinal}.txt");
+        let path = dir.0.join(format!("file-{ordinal}.parquet"));
+        write(dir.0.join(&source), text).unwrap();
+        let Indexed(result) = indexer
+            .index_file(
+                FileIndexRequest {
+                    document_root: &dir.0,
+                    relative_path: Path::new(&source),
+                },
+                options,
+            )
+            .unwrap() else {
+            panic!("expected a searchable file");
+        };
+        result.write_parquet(&path).unwrap();
+        files.push(indexer.open_file_index(&path).unwrap());
+    }
+    assert_eq!(inputs.lock().unwrap().len(), 2);
+    let index = FileIndex::compose("gpu-request", files).unwrap();
+    let hits = indexer.search(&index, "Café by the water", 10, options).unwrap();
+    assert_eq!(inputs.lock().unwrap().len(), 3);
+    assert!(hits.iter().any(| hit | hit.source == 0));
+    assert!(hits.iter().any(| hit | hit.source == 1));
+    assert!(
+        hits.iter().all(| hit | hit.score.is_finite() && hit.line_range.start >= 1 && hit
+        .line_range.end <= 4)
     );
     indexer.shutdown().unwrap();
 }

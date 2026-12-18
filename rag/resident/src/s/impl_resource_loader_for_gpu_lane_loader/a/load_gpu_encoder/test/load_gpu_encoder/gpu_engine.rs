@@ -50,7 +50,6 @@ use std::convert::Into;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::vec::Vec;
-
 /// Started engine with the GPU handle of device 0 and a CPU handle that only tokenizes, with the
 /// empty index `docs` on the GPU.
 pub(crate) fn gpu_engine(
@@ -85,7 +84,8 @@ pub(crate) fn gpu_engine(
         descriptor: Arc::new(descriptor.clone()),
         encoder_dtypes: Vec::new(),
         segment_rows: 64,
-        indexes: vec![Arc::clone(& store)],
+        require_complete: false,
+        indexes: vec![store.clone()],
         plans: plans.clone(),
         counters: Arc::clone(&counters),
         profiles: Vec::new(),

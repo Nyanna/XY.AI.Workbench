@@ -26,7 +26,6 @@ use crate::s::impl_resource_loader_for_gpu_lane_loader::a::load_gpu_encoder::loa
 use crate::a::device_class::DeviceClass::Gpu;
 use std::clone::Clone;
 use std::sync::Arc;
-
 /// Index `docs` of the e5 descriptor, attached to GPU 0 with single-row slots.
 pub(crate) fn index_rigIndexRig(tag: &str) -> IndexRigIndexRig {
     let (manager, sub) = gpu_arena_subengine(false);
@@ -47,13 +46,21 @@ pub(crate) fn index_rigIndexRig(tag: &str) -> IndexRigIndexRig {
     let mut closer = test_closer();
     closer.device = Gpu(0);
     let runner = gpu_index_write_runner_for(
-        &sub,
-        Arc::clone(&store),
-        Arc::clone(&workspace),
-        plans.clone(),
-        closer,
-        384,
-    )
-    .unwrap();
-    IndexRigIndexRig { runner, workspace, plans, store, sub, _manager: manager, dir }
+            &sub,
+            store.clone(),
+            Arc::clone(&workspace),
+            plans.clone(),
+            closer,
+            384,
+        )
+        .unwrap();
+    IndexRigIndexRig {
+        runner,
+        workspace,
+        plans,
+        store,
+        sub,
+        _manager: manager,
+        dir,
+    }
 }

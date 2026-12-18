@@ -9,7 +9,8 @@ use crate::i::write_plan_registry::WritePlanRegistry;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::vec::Vec;
-
+use crate::a::index_id::IndexId;
+use crate::d::index::Index;
 /// Configuration of the resident GPU sub-engine handle of one device.
 pub(crate) struct GpuSetup {
     pub(crate) ordinal: u32,
@@ -27,7 +28,8 @@ pub(crate) struct GpuSetup {
     /// Rows per VRAM segment of an index.
     pub(crate) segment_rows: u64,
     /// Indexes the GPU writes and scores.
-    pub(crate) indexes: Vec<Arc<IndexStore>>,
+    pub(crate) indexes: Vec<Arc<dyn Index>>,
+    pub(crate) require_complete: bool,
     pub(crate) plans: WritePlanRegistry,
     pub(crate) counters: Arc<DeviceCounters>,
     /// Calibrated scoring profiles of the device; without one, scoring uses the storage dtype.
