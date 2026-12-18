@@ -5,7 +5,7 @@ edition = "2021"
 description = "xy.ai.rag.resident - Resident Engine"
 
 [lib]
-name = "xy_ai_rag"
+name = "xy_ai_resident"
 path = "src/lib.rs"
 
 [dependencies]
