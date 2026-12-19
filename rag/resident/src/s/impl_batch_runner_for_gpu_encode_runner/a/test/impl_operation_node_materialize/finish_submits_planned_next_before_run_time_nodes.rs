@@ -36,7 +36,7 @@ fn finish_submits_planned_next_before_run_time_nodes() {
     let sink = RecordingSink::new(&fx.context);
     let report = payload.finish("out".to_string(), &sink).unwrap();
     assert_eq!(report.follow_ups, 2);
-    assert_eq!(* sink.open_at_submit.lock().unwrap(), vec![3, 3]);
+    assert_eq!(* sink.open_at_submit.lock().unwrap(), vec![2, 2]);
     assert_eq!(fx.context.open_operations(), 2);
     let items = sink.items.lock().unwrap();
     assert_eq!(items[0].0, Some(1));

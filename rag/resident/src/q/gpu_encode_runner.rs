@@ -5,7 +5,7 @@ use crate::h::gpu_workspace::GpuWorkspace;
 use crate::a::model_id::ModelId;
 use crate::e::pending_encode::PendingEncode;
 use crate::n::step_closer::StepCloser;
-use crate::a::task_id::TaskId;
+use crate::a::batch_id::BatchId;
 use std::collections::HashMap;
 use std::option::Option;
 use std::sync::Arc;
@@ -23,8 +23,7 @@ pub(crate) struct GpuEncodeRunner {
     pub(crate) profiles: Option<EncoderProfiles>,
     /// Row width for Pooling and L2Normalization steps without one.
     pub(crate) dimension: usize,
-    /// Launched Embedding batches by the task of their seed step.
-    pub(crate) pending: Mutex<HashMap<TaskId, PendingEncode>>,
+    pub(crate) pending: Mutex<HashMap<BatchId, PendingEncode>>,
     /// Without a workspace every output is materialized.
     pub(crate) workspace: Option<Arc<GpuWorkspace>>,
 }

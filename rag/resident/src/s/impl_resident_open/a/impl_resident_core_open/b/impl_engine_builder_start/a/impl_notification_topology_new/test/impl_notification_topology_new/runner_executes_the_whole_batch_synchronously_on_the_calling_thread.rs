@@ -34,11 +34,11 @@ fn runner_executes_the_whole_batch_synchronously_on_the_calling_thread() {
     let (_dir, sub, id) = attachedCpu(&rows);
     let runner = cpu_runner::<ScoreJob>(Arc::clone(&sub));
     let log: JobLog = Arc::new(Mutex::new(Vec::new()));
-    let mut batch = ExecBatch {
-        tasks: vec![job(1, & id, & log, Some("k")), job(2, & id, & log, Some("k"))],
-        spans: Vec::new(),
-        batches: None,
-    };
+    let mut batch = ExecBatch::new(
+        vec![job(1, &id, &log, Some("k")), job(2, &id, &log, Some("k"))],
+        Vec::new(),
+        None,
+    );
     let mut lane = cpu_laneCpu();
     assert_eq!(runner.run(& mut lane, & mut batch), Launch::Finished);
     assert!(batch.tasks.is_empty());

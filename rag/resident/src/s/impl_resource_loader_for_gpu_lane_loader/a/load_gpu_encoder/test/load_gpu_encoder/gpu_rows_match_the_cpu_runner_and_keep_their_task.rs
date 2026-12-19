@@ -86,3 +86,29 @@ fn gpu_rows_match_the_cpu_runner_and_keep_their_task() {
     );
     assert!(runner.pending.lock().unwrap().is_empty());
 }
+
+#[test]
+fn overlapping_gpu_batches_with_the_same_seed_task_id_complete_every_step() {
+    let (_manager, sub) = gpu_e5_subengine(true);
+    let runner = gpu_runner(&sub);
+    let (steps, first, pad) = token_steps(&[&["passage: one"], &["passage: two"]]);
+    let mut first_batch = exec_batch(steps, Some(pad));
+    let (steps, second, pad) = token_steps(&[&["passage: three", "passage: four"]]);
+    let mut second_batch = exec_batch(steps, Some(pad));
+    assert_eq!(first_batch.tasks[0].step.node.task_id, second_batch.tasks[0].step.node.task_id);
+
+    let (_backend, mut lane) = gpu_laneGpuLane();
+    assert_eq!(runner.run(&mut lane, &mut first_batch), Launch::Pending);
+    assert_eq!(runner.run(&mut lane, &mut second_batch), Launch::Pending);
+    lane.record_event().unwrap().wait().unwrap();
+    runner.collect(&mut lane, first_batch, Ok(()));
+    runner.collect(&mut lane, second_batch, Ok(()));
+
+    for (task, expected_rows) in first.iter().chain(&second).zip([1, 1, 2]) {
+        let Ok(Floats(values)) = task_output(task) else {
+            panic!("every step must publish its own batch output");
+        };
+        assert_eq!(values.len(), expected_rows * 384);
+    }
+    assert!(runner.pending.lock().unwrap().is_empty());
+}

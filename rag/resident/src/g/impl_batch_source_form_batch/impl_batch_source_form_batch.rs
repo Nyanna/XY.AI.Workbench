@@ -69,11 +69,7 @@ where
             Tasks(_) => None,
         };
         Formed {
-            batch: ExecBatch {
-                tasks: payloads,
-                spans,
-                batches,
-            },
+            batch: ExecBatch::new(payloads, spans, batches),
             claims,
             entries,
         }

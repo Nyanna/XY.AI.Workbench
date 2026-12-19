@@ -32,14 +32,7 @@ impl<P: CpuPayload> BatchRunner<P> for CpuRunnerCpu<P> {
     }
 
     fn run(&self, lane: &mut Lane, batch: &mut ExecBatch<P>) -> Launch {
-        let owned = replace(
-            batch,
-            ExecBatch {
-                tasks: Vec::new(),
-                spans: Vec::new(),
-                batches: None,
-            },
-        );
+        let owned = replace(batch, ExecBatch::new(Vec::new(), Vec::new(), None));
         let ctx = CpuContext::new(&self.sub, lane);
         P::execute_batch(owned, &ctx);
         Finished

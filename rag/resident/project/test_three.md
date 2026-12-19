@@ -4,9 +4,9 @@ arguments:
   # Independent RAG searches to run.
   items:
     - root: "/home/user/xyan/XY.Docs"
-      semantic_query: "wetter heute"
+      semantic_query: "wie implementiert man einen onlineshop für baugerüste?"
       include: ["**/*.md"]
-      max_results: 5
+      max_results: 3
 ```
 /call
-- was ist mit den Results limit?
+Performance Messung was dauer 2,2 sekudnen bei laufendem Server mit warmen index?

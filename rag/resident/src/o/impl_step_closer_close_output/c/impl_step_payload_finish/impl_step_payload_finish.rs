@@ -49,6 +49,8 @@ impl<M, O, I, T: Clone, D, E> StepPayload<M, O, I, T, D, E> {
         let has_next = next.is_some();
         let follow_ups = extra.len() + usize::from(has_next);
         self.context.register_follow_ups(follow_ups);
+        // A successor can finish as soon as the sink publishes it.
+        let task_finished = self.context.complete_operation();
         if let Some(next) = next {
             let remaining: Vec<_> = rest.collect();
             sink.submit(
@@ -64,7 +66,6 @@ impl<M, O, I, T: Clone, D, E> StepPayload<M, O, I, T, D, E> {
                 StepPayload::new(node, Arc::clone(&self.context), Vec::new()),
             );
         }
-        let task_finished = self.context.complete_operation();
         Ok(StepReport {
             follow_ups,
             task_finished,

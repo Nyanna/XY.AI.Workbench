@@ -110,10 +110,7 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
         batch: ExecBatch<ResidentStep>,
         result: Result<(), EventError>,
     ) {
-        let ExecBatch { tasks, spans, .. } = batch;
-        let Some(key) = tasks.first().map(|step| step.step.node.task_id) else {
-            return;
-        };
+        let ExecBatch { id, tasks, spans, .. } = batch;
         let device = self.closer.device;
         let workspace = self.workspace.as_deref();
         let fail = |reason: String| op_error(device, Embedding, reason);
@@ -124,7 +121,7 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
                 }
             }
         };
-        let pending = lock(&self.pending).remove(&key);
+        let pending = lock(&self.pending).remove(&id);
         let outcomes: Vec<Result<StepOutput, ResidentTaskError>> = match (
             pending,
             result,
@@ -193,10 +190,7 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
     }
 
     fn discard(&self, batch: &ExecBatch<ResidentStep>) {
-        let Some(key) = batch.tasks.first().map(|step| step.step.node.task_id) else {
-            return
-        };
-        if let Some(pending) = lock(&self.pending).remove(&key) {
+        if let Some(pending) = lock(&self.pending).remove(&batch.id) {
             if let Some(workspace) = self.workspace.as_deref() {
                 for handle in pending.staged.regions.iter().flatten() {
                     workspace.release(*handle);
@@ -222,13 +216,12 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
                 );
             return Finished;
         }
-        let key = seed.step.node.task_id;
         let view: &ExecBatch<ResidentStep> = batch;
         let launched = catch_unwind(AssertUnwindSafe(|| launch_encode(self, lane, view)))
             .unwrap_or_else(|payload| Err(panic_reason(payload.as_ref())));
         match launched {
             Ok(pending) => {
-                lock(&self.pending).insert(key, pending);
+                lock(&self.pending).insert(batch.id, pending);
                 Pending
             }
             Err(reason) => {

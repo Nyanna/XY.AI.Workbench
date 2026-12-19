@@ -29,5 +29,5 @@ pub(crate) fn exec_batch(steps: Vec<ResidentStep>, pad_token_id: Option<u32>) ->
         let config = BatchConfig { token_budget: 32, max_seq_len: 512, pad_token_id };
         build_batches(&sequences, &config).unwrap()
     });
-    ExecBatch { tasks: steps, spans, batches }
+    ExecBatch::new(steps, spans, batches)
 }
