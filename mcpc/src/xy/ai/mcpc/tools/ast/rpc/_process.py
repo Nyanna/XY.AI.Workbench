@@ -44,6 +44,10 @@ class RpcProcess(ABC):
         """Working directory for the subprocess; ``None`` inherits the caller's."""
         return None
 
+    def env(self) -> dict[str, str] | None:
+        """Environment for the subprocess; ``None`` inherits the caller's."""
+        return None
+
     def base_url(self) -> str:
         """URL of the (lazily started) engine's API root, e.g. ``http://127.0.0.1:8787``.
 
@@ -63,6 +67,7 @@ class RpcProcess(ABC):
             self._process = subprocess.Popen(
                 argv,
                 cwd=self.cwd(),
+                env=self.env(),
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.PIPE,
                 text=True)
