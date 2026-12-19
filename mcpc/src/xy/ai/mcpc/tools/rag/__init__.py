@@ -3,17 +3,16 @@ from dataclasses import dataclass
 from http.client import HTTPException
 from pathlib import Path
 from typing import Any
-from xy.ai.mcpc.tools._tool_helpers import batch_schema, handle_batch_tool
+from xy.ai.mcpc.tools._tool_helpers import batch_schema, handle_batch_tool, truncate_match_line
 from xy.ai.mcpc.tools.function_registry import FunctionRegistry
 from xy.ai.mcpc.tools.rag._process import RagProcess
-from xy.ai.mcpc.tools.results import BatchResult, ItemError, ItemResult, compact_asdict
+from xy.ai.mcpc.tools.results import BatchResult, ItemError, ItemResult
 from xy.ai.mcpc.tools.tool_context import ToolContext
 from xy.ai.mcpc.tools._mcpcignore import is_allowed
 from xy.ai.mcpc.tools.ast import core
 from xy.ai.mcpc.tools.tool_registry import ToolDefinition, ToolFeature, ToolRegistry, ToolResult
 __all__ = ['RagError', 'RagItem', 'RagResult', 'RagItemError', 'RagBatchResult', 'rag', 'register_rag_tool']
 _PROCESS = RagProcess()
-_MODES = ('parallel', 'sequential')
 
 class RagError(Exception):
     """A RAG search could not be completed."""
@@ -23,31 +22,33 @@ class RagItem:
     root: str
     query: str | None = None
     semantic_query: str | None = None
-    directory: str | None = None
     include: list[str] | None = None
     exclude: list[str] | None = None
     max_results: int | None = None
-    mode: str | None = None
     precision: int | None = None
+    diagnostics: bool = False
 
 @dataclass(frozen=True)
 class RagResult(ItemResult):
     item: RagItem
     results: list[dict[str, Any]]
-    layers: list[dict[str, Any]]
+    layers: list[dict[str, Any]] | None = None
 
     def key(self) -> dict[str, Any]:
-        return compact_asdict(self.item)
+        return {'root': self.item.root}
 
     def payload(self) -> dict[str, Any]:
-        return {'results': self.results, 'layers': self.layers}
+        payload = {'results': self.results}
+        if self.layers is not None:
+            payload['layers'] = self.layers
+        return payload
 
 @dataclass(frozen=True)
 class RagItemError(ItemError):
     item: RagItem
 
     def key(self) -> dict[str, Any]:
-        return compact_asdict(self.item)
+        return {'root': self.item.root}
 
     def payload(self) -> dict[str, Any]:
         return {}
@@ -64,8 +65,6 @@ def _request_fields(item: RagItem) -> dict[str, Any]:
             if not isinstance(text, str) or not text.strip():
                 raise RagError(f'{label!r} must be a non-empty string.')
             fields[key] = text
-    if item.mode is not None and item.mode not in _MODES:
-        raise RagError("'mode' must be 'parallel' or 'sequential'.")
     if item.max_results is not None and (type(item.max_results) is not int or item.max_results < 1):
         raise RagError("'max_results' must be a positive integer.")
     if item.precision is not None and (type(item.precision) is not int or not 0 <= item.precision <= 255):
@@ -73,14 +72,8 @@ def _request_fields(item: RagItem) -> dict[str, Any]:
     root = Path(item.root)
     if not root.is_absolute() or not root.is_dir():
         raise RagError("'root' must be the absolute path of an existing project directory.")
-    root = root.resolve()
-    if item.directory is not None:
-        directory = (root / item.directory).resolve()
-        if not directory.is_relative_to(root) or not directory.is_dir():
-            raise RagError("'directory' must be an existing directory within 'root'.")
-        fields['directory'] = directory.relative_to(root).as_posix()
-    request: dict[str, Any] = {'root': str(root), 'json': fields}
-    for key, value in (('include', item.include), ('exclude', item.exclude), ('maxResults', item.max_results), ('mode', item.mode), ('precision', item.precision)):
+    request: dict[str, Any] = {'root': str(root.resolve()), 'json': fields}
+    for key, value in (('include', item.include), ('exclude', item.exclude), ('maxResults', item.max_results), ('precision', item.precision)):
         if value is not None:
             request[key] = value
     return request
@@ -107,8 +100,19 @@ def _visible_results(root: Path, results: list[Any]) -> list[dict[str, Any]]:
         if not paths or not all((_visible_result_path(root, path) for path in paths)):
             continue
         '# Comma-joined child names are ambiguous and may include hidden paths.'
-        visible.append({key: value for key, value in result.items() if key not in (
-            'Files', 'Subdirectories', 'fileCount', 'directoryCount')})
+        entry = {
+            key: value for key,
+            value in result.items() if key not in (
+                'Files',
+                'Subdirectories',
+                'fileCount',
+                'directoryCount',
+                'ResidentScore')}
+        lines = entry.get('Lines')
+        if isinstance(lines, dict):
+            entry['Lines'] = {key: truncate_match_line(text)[0] if isinstance(
+                text, str) else text for key, text in lines.items()}
+        visible.append(entry)
     return visible
 
 def _group_match_lines(root: Path, result: dict[str, Any], *, with_lines: bool) -> dict[str, Any]:
@@ -175,22 +179,25 @@ def _search_one(item: RagItem, *, with_nodes: bool, with_lines: bool) -> RagResu
     for layer in layers:
         if not isinstance(layer, dict):
             raise RagError('xyrag returned an invalid layer status.')
+        layer_id = layer.get('layer_id', 'RAG layer')
         detail = layer.get('detail')
-        if isinstance(detail, dict) and detail.get('error'):
-            warnings.append(f'{layer.get('layer_id', 'RAG layer')}: {detail['error']}')
+        error = detail.get('error') if isinstance(detail, dict) else None
+        if error:
+            warnings.append(f'{layer_id}: {error}')
         elif layer.get('aborted'):
-            warnings.append(f'{layer.get('layer_id', 'RAG layer')} stopped before completing the search.')
+            warnings.append(f'{layer_id} stopped before completing the search.')
     root = Path(request_fields['root'])
     visible = _visible_results(root, results)
     if with_nodes:
         visible = [_group_match_lines(root, result, with_lines=with_lines) for result in visible]
-    return RagResult(item=item, results=visible, layers=layers, warnings=tuple(warnings))
+    return RagResult(item=item, results=visible, layers=layers if item.diagnostics else None, warnings=tuple(warnings))
 
 def rag(items: list[RagItem], *, with_nodes: bool=False, with_lines: bool=False) -> RagBatchResult:
     """Search projects lexically, semantically, or both. Limits apply per layer and item.
 
     Set ``with_nodes`` to group match lines by AST node ID and ``with_lines`` to
-    include line numbers in those groups.
+    include line numbers in those groups. Set ``diagnostics`` on an item to
+    include its layer statistics.
     """
     if not items:
         raise RagError("'items' must be a non-empty list.")
@@ -206,7 +213,7 @@ def rag(items: list[RagItem], *, with_nodes: bool=False, with_lines: bool=False)
 class RagTool(ToolDefinition):
     name = 'rag'
     title = 'Search a project lexically or semantically'
-    description = 'Run one or more independent searches within project directories. Use query for lexical search or semantic_query for natural-language search. Narrow the search with directory and include/exclude globs.'
+    description = 'Run one or more independent searches within project directories. Use query for lexical search or semantic_query for natural-language search. Narrow the search with include/exclude globs.'
     input_schema = batch_schema(
         {
             'root': {
@@ -218,9 +225,6 @@ class RagTool(ToolDefinition):
             'semantic_query': {
                 'type': 'string',
                         'description': 'Natural-language query for semantic search.'},
-            'directory': {
-                'type': 'string',
-                'description': 'Search directory within root, absolute or relative to root.'},
             'include': {
                 'type': 'array',
                 'items': {
@@ -235,15 +239,15 @@ class RagTool(ToolDefinition):
                 'type': 'integer',
                 'minimum': 1,
                 'description': 'Maximum results per search layer.'},
-            'mode': {
-                'type': 'string',
-                'enum': list(_MODES),
-                'description': 'Layer execution mode; defaults to parallel.'},
             'precision': {
                 'type': 'integer',
                 'minimum': 0,
                 'maximum': 255,
-                'description': 'Precision preference from 0 (fastest) to 255 (most precise).'}},
+                'description': 'Precision preference from 0 (fastest) to 255 (most precise).'},
+            'diagnostics': {
+                'type': 'boolean',
+                'default': False,
+                'description': 'Include search layer statistics in the result.'}},
         ['root'],
         'Independent RAG searches to run.')
 

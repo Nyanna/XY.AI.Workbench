@@ -209,6 +209,45 @@ fn filters_before_indexing_and_groups_overlapping_hits_from_original_lines() {
     assert_eq!(fixture.run("unmatched").detail["indexes_refreshed"], 0);
 }
 #[test]
+fn omits_lines_with_empty_mirror_text_from_overlapping_hits() {
+    let fixture = Fixture::new();
+    let rel = "notes.md";
+    let abs = fixture.root.path().join(rel);
+    let text = "CaféCamel\r\n\r\n \t\r\n---\r\n...\r\n## Straße\r\n---";
+    write(&abs, text).unwrap();
+    assert_eq!(fixture.run("CaféCamel").detail["indexes_used"], 1);
+    fixture.rewrite(rel, text.replacen("---", "Added after indexing", 1).as_bytes());
+    let mirror_dir = fixture.store.path_for("mirror").unwrap();
+    let files = [
+        FileEntry {
+            rel: rel.into(),
+            abs,
+            mtime_ns: 0,
+            size: text.len() as u64,
+        },
+    ];
+    let hit = |line_range, score| LineHit {
+        source: 0,
+        line_range,
+        score,
+    };
+    let mut diagnostics = Vec::new();
+    let results = original_lines(
+        &mirror_dir,
+        &files,
+        vec![hit(1..6, 0.5), hit(3..8, 0.75)],
+        &mut diagnostics,
+    );
+    assert_eq!(results.len(), 1);
+    assert_eq!(results[0] ["Lines"], json!({ "1" : "CaféCamel", "6" : "## Straße" }));
+    assert_eq!(results[0] ["ResidentScore"], 0.75);
+    assert!(
+        original_lines(& mirror_dir, & files, vec![hit(2..6, 1.0)], & mut diagnostics)
+        .is_empty()
+    );
+    assert!(diagnostics.is_empty());
+}
+#[test]
 fn failed_publication_excludes_stale_rows_and_forces_full_rebuild_on_retry() {
     let fixture = Fixture::new();
     write(fixture.root.path().join("a"), "old\nuntouched\n").unwrap();
@@ -410,7 +449,7 @@ async fn cpu_file_indexes_follow_corpus_changes_and_return_original_lines() {
     let document = left.join("fruit.txt");
     let removed = left.join("spare.txt");
     let untouched = right.join("motor.txt");
-    let mut lines = vec!["CaféCamel und Straße: reife Mango", ""];
+    let mut lines = vec!["CaféCamel und Straße: reife Mango", "", "---"];
     lines.extend(["A ripe mango is a tropical fruit with sweet yellow flesh."; 12]);
     lines.push("Mango wächst in den Tropen");
     write(&document, lines.join("\r\n")).unwrap();
@@ -462,6 +501,7 @@ async fn cpu_file_indexes_follow_corpus_changes_and_return_original_lines() {
     let original = lines
         .iter()
         .enumerate()
+        .filter(|(i, _)| !matches!(i, 1 | 2))
         .map(|(i, line)| ((i + 1).to_string(), json!(line)))
         .collect::<Map<_, _>>();
     assert_eq!(result.len(), 1);

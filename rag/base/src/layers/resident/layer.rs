@@ -18,7 +18,7 @@ use serde_json::{json, Map, Value};
 use super::backend::{Backend, ResidentBackend, NORMALIZER_ID};
 use super::mirror::Prepared::{NoText, Ready};
 use super::mirror::Started::{Settled, Waiting};
-use super::mirror::{read_original, Mirror, Prepared, Ticket};
+use super::mirror::{read_normalized, read_original, Mirror, Prepared, Ticket};
 use crate::core::layer::LayerStage::Generate;
 use crate::core::layer::{Layer, LayerContext, LayerStage, LayerStatus};
 use crate::core::persistence::LayerStorage;
@@ -257,7 +257,7 @@ fn retrieve<B: Backend>(
             }
         }
     };
-    {
+    let mirror_dir = {
         let mirror = Mirror::lock(storage, &root)?;
         if let Some(backend) = &backend {
             report(format_args!("Resident: preparing indexes files={files_total}"));
@@ -304,7 +304,8 @@ fn retrieve<B: Backend>(
         if let Err(error) = mirror.prune(Path::new(&prefix)) {
             diagnose(&mut tally.diagnostics, format!("{error:#}"));
         }
-    }
+        mirror.directory().to_owned()
+    };
     let Tally { selected, indexes, refreshed, unavailable, no_text, mut diagnostics } = tally;
     if unavailable > 0 && selected.is_empty() && no_text == 0 {
         detail
@@ -318,7 +319,9 @@ fn retrieve<B: Backend>(
     if let Some(backend) = backend.filter(|_| !indexes.is_empty()) {
         report(format_args!("Resident: searching indexes={}", indexes.len()));
         match backend.search(indexes, text, top_k) {
-            Ok(hits) => results = original_lines(&selected, hits, &mut diagnostics),
+            Ok(hits) => {
+                results = original_lines(&mirror_dir, &selected, hits, &mut diagnostics);
+            }
             Err(error) => {
                 detail
                     .insert(
@@ -432,6 +435,7 @@ fn patterns(query: &Query, field: &str) -> Result<Vec<String>> {
     Ok(patterns)
 }
 fn original_lines(
+    mirror_dir: &Path,
     files: &[FileEntry],
     hits: Vec<LineHit>,
     diagnostics: &mut Vec<String>,
@@ -447,6 +451,17 @@ fn original_lines(
     let mut results = Vec::new();
     for (ordinal, hits) in by_file {
         let file = &files[ordinal];
+        let mirror = match read_normalized(mirror_dir, &file.rel) {
+            Ok(text) => text,
+            Err(error) => {
+                diagnose(
+                    diagnostics,
+                    format!("reading indexed mirror {}: {error:#}", file.rel),
+                );
+                continue;
+            }
+        };
+        let normalized: Vec<_> = mirror.split('\n').collect();
         let text = match read_original(&file.abs) {
             Ok(text) => text,
             Err(error) => {
@@ -469,10 +484,19 @@ fn original_lines(
                 );
                 continue;
             }
+            if range.end > normalized.len() + 1 {
+                diagnose(
+                    diagnostics,
+                    format!("{}: unavailable indexed mirror lines {range:?}", file.rel),
+                );
+                continue;
+            }
             for number in range {
-                evidence
-                    .entry(number.to_string())
-                    .or_insert_with(|| json!(lines[number - 1]));
+                let line = lines[number - 1];
+                if normalized[number - 1].is_empty() || line.trim().is_empty() {
+                    continue;
+                }
+                evidence.entry(number.to_string()).or_insert_with(|| json!(line));
             }
             if hit.score.is_finite() {
                 score = Some(score.map_or(hit.score, |score| score.max(hit.score)));

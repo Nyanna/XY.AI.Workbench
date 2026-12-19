@@ -9,7 +9,7 @@ from xy.ai.mcpc.tools.tool_registry import ToolDefinition, ToolFeature, ToolRegi
 from xy.ai.mcpc.tools.tool_context import ToolContext
 from xy.ai.mcpc.tools.process import LaunchError, ProcessResult, run_process
 from xy.ai.mcpc.tools.function_registry import FunctionRegistry
-from xy.ai.mcpc.tools._tool_helpers import handle_batch_tool, batch_schema
+from xy.ai.mcpc.tools._tool_helpers import MATCH_LINE_LENGTH, batch_schema, handle_batch_tool, truncate_match_line
 from xy.ai.mcpc.tools._mcpcignore import is_allowed, is_excluded
 from xy.ai.mcpc.tools.results import BatchResult, ItemError, ItemResult
 import re
@@ -34,7 +34,6 @@ _INTENTS_WITH_LOCATION = ('locate_for_edit', 'retrieve_context', 'locate_error',
 _INTENTS = _INTENTS_WITHOUT_LOCATION + _INTENTS_WITH_LOCATION
 _DEFAULT_INTENT = 'survey'
 _MAX_LIMIT = 50
-_MAX_LINE_LENGTH = 300
 _MAX_ARGS_CHARS = 100000
 _FILE_ERROR_SUFFIXES = (': Permission denied', ': No such file or directory')
 
@@ -127,10 +126,8 @@ class SearchBatchResult(BatchResult[SearchResult, SearchItemError]):
     """
 
 def _make_line_match(lineno: int, text: str) -> SearchLineMatch:
-    if len(text) <= _MAX_LINE_LENGTH:
-        return SearchLineMatch(lineno=lineno, match=text)
-    half = _MAX_LINE_LENGTH // 2
-    return SearchLineMatch(lineno=lineno, match=f'{text[:half]}…{text[-half:]}', truncated=True)
+    match, truncated = truncate_match_line(text)
+    return SearchLineMatch(lineno=lineno, match=match, truncated=truncated)
 
 def _parse_search_stdout(stdout: str) -> list[SearchMatch]:
     """Parse 'path:line:content' stdout into :class:`SearchMatch` objects, grouped by file."""
@@ -400,7 +397,7 @@ def _search_one(item: SearchItem) -> SearchResult:
     shortened = sum((lm.truncated for m in matches for lm in m.matches))
     if shortened:
         warnings.append(
-            f'{shortened} match line(s) exceeded {_MAX_LINE_LENGTH} characters and were shortened in the middle.')
+            f'{shortened} match line(s) exceeded {MATCH_LINE_LENGTH} characters and were shortened in the middle.')
     return SearchResult(directory=item.directory, matches=matches, warnings=tuple(warnings))
 
 def _resolve_nodes(match: SearchMatch, roots: list[str]) -> SearchMatch:

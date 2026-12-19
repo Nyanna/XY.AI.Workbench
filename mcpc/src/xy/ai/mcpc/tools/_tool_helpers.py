@@ -10,9 +10,18 @@ __all__ = [
     'batch_tool_result',
     'serialize_batch_result',
     'batch_schema',
-    'resolve_script_source']
+    'resolve_script_source',
+    'MATCH_LINE_LENGTH',
+    'truncate_match_line']
+MATCH_LINE_LENGTH = 300
 T = TypeVar('T')
 ResultPayload = Callable[[Any], dict[str, Any]]
+
+def truncate_match_line(text: str) -> tuple[str, bool]:
+    if len(text) <= MATCH_LINE_LENGTH:
+        return (text, False)
+    half = MATCH_LINE_LENGTH // 2
+    return (f'{text[:half]}…{text[-half:]}', True)
 
 def resolve_script_source(source: str, base_dir: 'str | Path | None'=None) -> str:
     """Return script text, loading it from a file if *source* is just a file path.

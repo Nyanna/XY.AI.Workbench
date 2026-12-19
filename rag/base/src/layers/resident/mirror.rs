@@ -94,6 +94,9 @@ impl<'a> Mirror<'a> {
             _lock: lock,
         })
     }
+    pub(super) fn directory(&self) -> &Path {
+        &self.directory
+    }
     /// Brings the mirror up to date and enqueues the index publication.
     /// Files whose index is already current finish immediately.
     pub(super) fn start<B: Backend>(
@@ -285,6 +288,9 @@ fn read_source(path: &Path) -> Result<(Vec<u8>, Stamp)> {
         "source changed during read"
     );
     Ok((bytes, stamp))
+}
+pub(super) fn read_normalized(directory: &Path, relative: &str) -> IoResult<String> {
+    read_to_string(directory.join(relative).join(TEXT_NAME))
 }
 pub(super) fn read_original(path: &Path) -> Result<String> {
     let (bytes, _) = read_source(path)?;
