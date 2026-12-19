@@ -23,7 +23,14 @@ use std::ops::Deref;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
-
+use crate::g::chain_input::ChainInput::FileWrite;
+use crate::f::step_output::StepOutput::Ram;
+use crate::d::ram_data::RamData::FileIndex;
+use crate::c::file_index_status::FileIndexStatus;
+use crate::c::file_index_status::FileIndexStatus::{NoText, Indexed};
+use crate::d::index::Index;
+use crate::g::index_store::IndexStore;
+use crate::b::resident_task_error::ResidentTaskError::Index as IndexError;
 impl StepCloser {
     /// Like `close`, for outputs that may stay on the device.
     pub(crate) fn close_output(
@@ -36,7 +43,20 @@ impl StepCloser {
             Ok(output) => {
                 self.counters.add(self.device, kind, 1);
                 match step.step.finish(output, &*step.sink) {
-                    Ok(_) => return,
+                    Ok(report) => {
+                        if report.task_finished {
+                            if let FileWrite(_, batch) = &step.step.node.input {
+                                let result = file_write_status(
+                                        &batch.store,
+                                        batch.persist,
+                                        batch.embedded,
+                                    )
+                                    .map(|status| Ram(FileIndex(status)));
+                                let _ = step.step.node.task.complete(result);
+                            }
+                        }
+                        return;
+                    }
                     Err(e) => {
                         Contract(
                             format!("{kind:?} step could not continue its chain: {e:?}"),
@@ -61,4 +81,14 @@ impl StepCloser {
                 },
             );
     }
+}
+pub(crate) fn file_write_status(
+    store: &IndexStore,
+    persist: bool,
+    embedded: usize,
+) -> Result<FileIndexStatus, ResidentTaskError> {
+    if persist {
+        store.save().map_err(|error| IndexError(error.to_string()))?;
+    }
+    if store.stamps().is_empty() { Ok(NoText) } else { Ok(Indexed { embedded }) }
 }

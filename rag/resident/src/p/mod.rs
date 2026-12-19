@@ -1,3 +1,4 @@
+pub(crate) mod file_settings;
 pub(crate) mod calibrated_score_runner;
 pub(crate) mod gpu_index_write_runner;
 pub(crate) mod gpu_score_runner;

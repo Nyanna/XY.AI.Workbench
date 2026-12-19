@@ -1,7 +1,6 @@
 use std::io::Error;
 use std::path::PathBuf;
 use std::string::String;
-
 #[derive(Debug)]
 pub enum ResidentError {
     Config(String),
@@ -10,10 +9,10 @@ pub enum ResidentError {
     Engine(String),
     Device(String),
     Index(String),
+    IncompatibleFileIndex,
     Task(String),
     ShutDown,
 }
-
 #[cfg(test)]
 #[path = "test/resident_error.rs"]
 mod tests;

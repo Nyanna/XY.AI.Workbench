@@ -6,6 +6,7 @@ impl RamData {
     pub(crate) fn shape(&self) -> DataShape {
         match self {
             RamData::TextList(_) => DataShape::TextList,
+            RamData::FileIndex(_) => DataShape::FileIndex,
             RamData::TokenSequences(_) => DataShape::TokenSequences,
             RamData::Floats(_) => DataShape::Floats,
             RamData::HitList(_) => DataShape::HitList,

@@ -9,10 +9,7 @@ use crate::e::check_entry_owner::check_entry_owner;
 use crate::a::resident_error::ResidentError::Index;
 use std::convert::AsRef;
 use std::result::Result;
-
 impl IndexStore {
-    /// Creates or replaces an entry together with its location. `Index::write` on the store
-    /// only refreshes vectors and keeps the stored meta, so locations are set here.
     pub(crate) fn upsert(
         &self,
         id: EntryId,
@@ -20,8 +17,11 @@ impl IndexStore {
         meta: &ChunkMeta,
     ) -> Result<Stamp, ResidentError> {
         check_entry_owner(self.store.as_ref(), id, meta)?;
-        self.store
+        let stamp = self
+            .store
             .upsert(id, vector, &meta.encode())
-            .map_err(|e| Index(format!("entry {}: {e}", id.0)))
+            .map_err(|e| Index(format!("entry {}: {e}", id.0)))?;
+        self.save_after_change();
+        Ok(stamp)
     }
 }

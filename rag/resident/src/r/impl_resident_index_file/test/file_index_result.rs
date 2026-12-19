@@ -1,4 +1,4 @@
-use super::FileIndexResult;
+use super::SnapshotArtifact;
 use crate::a::d_type_d::DTypeD::F16;
 use crate::a::entry_id::EntryId;
 use crate::a::shared_bytes::SharedBytes;
@@ -47,7 +47,7 @@ fn snapshot_round_trips_at_the_exact_path_without_a_model() {
         stamp,
         data: EntryData::new(vector.clone(), source.clone()),
     };
-    let result = FileIndexResult {
+    let result = SnapshotArtifact {
         header: header.clone(),
         snapshot: Snapshot {
             token: SnapshotToken(0),

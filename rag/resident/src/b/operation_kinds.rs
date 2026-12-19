@@ -8,10 +8,11 @@ use crate::a::operation_kind::OperationKind::Pooling;
 use crate::a::operation_kind::OperationKind::Similarity;
 use crate::a::operation_kind::OperationKind::Tokenization;
 use crate::a::operation_kind::OperationKind::TopK;
-
+use crate::a::operation_kind::OperationKind::Chunking;
 /// Every operation kind, in declaration order.
-pub(crate) const OPERATION_KINDS: [OperationKind; 9] = [
+pub(crate) const OPERATION_KINDS: [OperationKind; 10] = [
     Tokenization,
+    Chunking,
     Embedding,
     Pooling,
     L2Normalization,

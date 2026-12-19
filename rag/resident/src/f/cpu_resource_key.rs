@@ -9,16 +9,19 @@ use crate::a::resource_kind::ResourceKind::Scorer;
 use crate::a::resource_kind::ResourceKind::Tokenizer;
 use std::option::Option::None;
 use std::option::Option;
-
 /// Key of the CPU resource serving `requirements`: `tok:<model>`, `enc:<model>`,
 /// `index:<index>` or `scorer:<index>`; `None` for requirements no CPU resource serves.
-pub(crate) fn cpu_resource_key(requirements: &ResourceRequirements) -> Option<ResourceKey> {
+pub(crate) fn cpu_resource_key(
+    requirements: &ResourceRequirements,
+) -> Option<ResourceKey> {
     let model = requirements.model.as_ref();
     let index = requirements.index.as_ref();
     match requirements.kind {
         Tokenizer | Normalizer => model.map(|m| format!("tok:{m}")),
         Encoder => model.map(|m| format!("enc:{m}")),
-        Index => index.map(|i| format!("index:{i}")),
+        Index => {
+            Some(index.map_or_else(|| "file-write".to_owned(), |i| format!("index:{i}")))
+        }
         Scorer => index.map(|i| format!("scorer:{i}")),
         _ => None,
     }

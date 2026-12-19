@@ -41,6 +41,7 @@ use crate::n::cpu_lane_loader::CpuLaneLoader;
 use crate::n::engine_wiring::EngineWiring;
 use crate::n::step_closer::StepCloser;
 use crate::o::encode_runner::EncodeRunner;
+use crate::o::file_write_runner::FileWriteRunner;
 use crate::o::index_write_runner::IndexWriteRunner;
 use crate::o::score_runner::ScoreRunner;
 use crate::o::tokenize_runner::TokenizeRunner;
@@ -95,6 +96,7 @@ pub(crate) fn build_cpu_handle(
     if cfg.encode {
         add_resource(for_model(Encoder), Tokens { token_budget: cfg.token_budget, max_seq_len: cfg.setup.descriptor.max_seq_len, pad_token_id: 0 }, Some(cfg.model.clone()), Arc::new(EncodeRunner { sub: Arc::clone(&sub), closer: closer.clone(), dimension, profiles: encoder_profiles }))?;
     }
+    add_resource(for_model(Index), Tasks(1), None, Arc::new(FileWriteRunner { closer: closer.clone() }))?;
     for index in &cfg.indexes {
         let for_index = |kind| for_model(kind).with_index(index.id());
         add_resource(for_index(Index), Tasks(1), None, Arc::new(IndexWriteRunner { store: Arc::clone(index), plans: cfg.plans.clone(), closer: closer.clone(), dimension }))?;

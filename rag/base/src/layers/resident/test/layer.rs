@@ -373,10 +373,10 @@ async fn cpu_layer_merges_with_trigram_and_reads_updated_original_lines() {
         .unwrap()
         .set_modified(original + Duration::from_secs(2))
         .unwrap();
-    let indexer = layer.indexer.lock().unwrap().as_ref().unwrap().clone();
+    let indexer = layer.resident.lock().unwrap().as_ref().unwrap().clone();
     query.set("precision", json!("64"));
     let (updated, statuses) = engine.run_query(query).await.unwrap();
-    assert!(Arc::ptr_eq(& indexer, layer.indexer.lock().unwrap().as_ref().unwrap()));
+    assert!(Arc::ptr_eq(& indexer, layer.resident.lock().unwrap().as_ref().unwrap()));
     let status = statuses.iter().find(|status| status.layer_id == "resident").unwrap();
     assert_eq!(status.detail.get("indexes_refreshed"), Some(& json!(1)), "{status:?}");
     assert_eq!(
@@ -467,10 +467,10 @@ async fn cpu_file_indexes_follow_corpus_changes_and_return_original_lines() {
     assert_eq!(result.len(), 1);
     assert_eq!(result.entries() [0].get("File"), Some(json!("left/fruit.txt")));
     assert_eq!(result.entries() [0].get("Lines"), Some(Object(original)));
-    let indexer = layer.indexer.lock().unwrap().as_ref().unwrap().clone();
+    let indexer = layer.resident.lock().unwrap().as_ref().unwrap().clone();
     let old = indexer.open_file_index(&fruit_index).unwrap();
     let hits = |index| {
-        indexer.search(index, "Mango", 50, TaskOptions::default()).unwrap()
+        indexer.search_file_index(index, "Mango", 50, TaskOptions::default()).unwrap()
     };
     let old_count = hits(&old).len();
     assert!(old_count > 1);

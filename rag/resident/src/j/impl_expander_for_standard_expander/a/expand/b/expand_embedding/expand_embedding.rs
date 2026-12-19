@@ -40,7 +40,8 @@ use std::option::Option;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-
+use crate::a::chunking_config::ChunkingConfig;
+use crate::a::operation_kind::OperationKind::Chunking;
 pub(crate) fn expand_embedding(
     task: &EmbeddingTask,
     target_index: Option<&IndexId>,
@@ -54,6 +55,14 @@ pub(crate) fn expand_embedding(
         Query => &descriptor.query_prefix,
         Passage => &descriptor.passage_prefix,
     };
+    let chunking = task
+        .extensions
+        .get::<ChunkingConfig>()
+        .copied()
+        .map(|mut cfg| {
+            cfg.max_tokens = cfg.max_tokens.min(descriptor.max_seq_len);
+            cfg
+        });
     let encoder_env = Any;
     let params = |
         resource_kind: ResourceKind,
@@ -69,11 +78,12 @@ pub(crate) fn expand_embedding(
     chain
         .push(
             planExpander(
-                Tokenization,
+                if chunking.is_some() { Chunking } else { Tokenization },
                 params(Tokenizer, CpuOnly, None),
                 OperationConfig {
                     prefix: Some(prefix.clone()),
                     max_seq_len: Some(descriptor.max_seq_len),
+                    chunking,
                     precision: Some(task.precision),
                     ..OperationConfig::default()
                 },
@@ -118,7 +128,19 @@ pub(crate) fn expand_embedding(
                 ),
             );
     }
-    if let Some(index) = target_index {
+    if chunking.is_some() {
+        chain
+            .push(
+                planExpander(
+                    IndexWrite,
+                    params(Index, CpuOnly, None),
+                    OperationConfig {
+                        precision: Some(task.precision),
+                        ..OperationConfig::default()
+                    },
+                ),
+            );
+    } else if let Some(index) = target_index {
         chain
             .push(
                 planExpander(

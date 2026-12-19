@@ -60,6 +60,9 @@ pub(crate) trait Index: Send + Sync {
     fn save(&self) -> Result<SaveOutcome, IndexError> {
         Err(Backend("this index does not support persistence".into()))
     }
+    fn set_lazy_persistence(&self, _enabled: bool) -> bool {
+        false
+    }
     fn summary(&self, node: NodeId) -> Result<SummaryIndex, IndexError> {
         let _ = node;
         Err(Unsupported(Centroid))

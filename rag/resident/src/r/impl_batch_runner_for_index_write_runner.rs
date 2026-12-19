@@ -17,6 +17,8 @@ use crate::a::launch::Launch::Finished;
 use std::mem::take;
 use std::result::Result;
 use crate::n::index_write_step::index_write_step::index_write_step_for;
+use crate::o::file_write_runner::FileWriteRunner;
+use crate::n::index_write_step::index_write_step::file_index_write_step;
 impl BatchRunner<ResidentStep> for IndexWriteRunner {
     fn collect(
         &self,
@@ -39,6 +41,18 @@ impl BatchRunner<ResidentStep> for IndexWriteRunner {
                     )
                 },
             );
+        Finished
+    }
+}
+impl BatchRunner<ResidentStep> for FileWriteRunner {
+    fn collect(
+        &self,
+        _lane: &mut Lane,
+        _batch: ExecBatch<ResidentStep>,
+        _result: Result<(), EventError>,
+    ) {}
+    fn run(&self, _lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
+        self.closer.run_each(take(&mut batch.tasks), file_index_write_step);
         Finished
     }
 }

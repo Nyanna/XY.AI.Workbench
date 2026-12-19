@@ -9,7 +9,6 @@ use std::iter::Iterator;
 use std::sync::PoisonError;
 use std::sync::atomic::Ordering::Relaxed;
 use std::vec::Vec;
-
 impl DeviceCounters {
     /// Non-zero counts, ascending by device and operation class.
     pub(crate) fn snapshot(&self) -> DeviceStats {
@@ -17,21 +16,24 @@ impl DeviceCounters {
         let mut ops: Vec<(DeviceClass, OpClass, u64)> = devices
             .iter()
             .flat_map(|(device, counts)| {
-                OPERATION_KINDS.into_iter().zip(counts).filter_map(move |(kind, count)| {
-                    let n = count.load(Relaxed);
-                    (n > 0).then(|| (*device, op_class_for(kind), n))
-                })
+                OPERATION_KINDS
+                    .into_iter()
+                    .zip(counts)
+                    .filter_map(move |(kind, count)| {
+                        let n = count.load(Relaxed);
+                        (n > 0).then(|| (*device, op_class_for(kind), n))
+                    })
             })
             .collect();
         ops.sort();
         DeviceStats { ops }
     }
 }
-
 /// Public class of an operation kind.
 pub(crate) fn op_class_for(kind: OperationKind) -> OpClass {
     match kind {
         OperationKind::Tokenization => OpClass::Tokenization,
+        OperationKind::Chunking => OpClass::Chunking,
         OperationKind::Embedding => OpClass::Embedding,
         OperationKind::Pooling => OpClass::Pooling,
         OperationKind::L2Normalization => OpClass::L2Normalization,

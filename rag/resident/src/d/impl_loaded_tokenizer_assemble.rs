@@ -19,7 +19,6 @@ use tokenizers::Tokenizer;
 use tokenizers::TruncationDirection::Right;
 use tokenizers::TruncationParams;
 use tokenizers::TruncationStrategy::LongestFirst;
-
 impl LoadedTokenizer {
     pub(crate) fn assemble(
         mut tokenizer: Tokenizer,
@@ -31,9 +30,7 @@ impl LoadedTokenizer {
         let normalization = normalization.unwrap_or_default();
         extend_normalizer(&mut tokenizer, &id, normalization)?;
         let (pad_token, pad_token_id) = find_pad_token(&tokenizer)
-            .ok_or_else(|| NoPadToken {
-                id: id.clone(),
-            })?;
+            .ok_or_else(|| NoPadToken { id: id.clone() })?;
         tokenizer.with_padding(None);
         if max_seq_len == 0 {
             return Err(Truncation {
@@ -56,6 +53,7 @@ impl LoadedTokenizer {
             })?;
         Ok(Self {
             tokenizer,
+            chunking_tokenizer: Default::default(),
             id,
             schema,
             max_seq_len,
@@ -65,9 +63,7 @@ impl LoadedTokenizer {
         })
     }
 }
-
 pub(crate) const PAD_TOKEN_CANDIDATES: [&str; 2] = ["<pad>", "[PAD]"];
-
 pub(crate) fn find_pad_token(tokenizer: &Tokenizer) -> Option<(String, u32)> {
     if let Some(padding) = tokenizer.get_padding() {
         return Some((padding.pad_token.clone(), padding.pad_id));

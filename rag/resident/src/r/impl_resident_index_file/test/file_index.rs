@@ -19,7 +19,7 @@ use crate::d::scope::Scope::All;
 use crate::d::snapshot::Snapshot;
 use crate::e::similarity_params::SimilarityParams;
 use crate::o::similarity_step_with::b::run_similarity::run_similarity::run_similarity;
-use crate::r::impl_resident_index_file::file_index_result::FileIndexResult;
+use crate::r::impl_resident_index_file::tests::SnapshotArtifact;
 use crate::r::impl_resident_index_file::tests::Scratch;
 use half::f16;
 use std::fs::{read, rename, write};
@@ -43,11 +43,15 @@ use crate::l::late_sink::LateSink;
 use crate::m::resident_values::ResidentValues;
 use crate::r::cpu_handle_factory::cpu_handle_factory;
 use crate::s::gpu_handle_factory::gpu_handle_factory;
-use crate::s::impl_resident_open::a::impl_resident_core_open::impl_resident_core_open::{resident_cpu_setup, resident_gpu_setup};
+use crate::s::impl_resident_open::a::impl_resident_core_open::impl_resident_core_open::{
+    resident_cpu_setup, resident_gpu_setup,
+};
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::resident_engine_builder::ResidentEngineBuilder;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::resident_plan_error::resident_plan_error;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::resident_batch_probe::resident_batch_probe;
 use crate::s::impl_resident_open::a::impl_resident_core_open::a::resident_gpu_config::resident_gpu_config;
+use crate::g::index_store::IndexStore;
+use std::time::{Duration, Instant};
 fn header(root: &Path) -> IndexHeader {
     let mut descriptor = ModelDescriptor::e5_small_default(root, F16);
     descriptor.dimension = 2;
@@ -62,7 +66,7 @@ fn header(root: &Path) -> IndexHeader {
 fn vector(values: &[f32]) -> Vec<u8> {
     values.iter().flat_map(|&value| f16::from_f32(value).to_le_bytes()).collect()
 }
-fn artifact(root: &Path, name: &str, values: &[[f32; 2]]) -> FileIndexResult {
+fn artifact(root: &Path, name: &str, values: &[[f32; 2]]) -> SnapshotArtifact {
     let entries = values
         .iter()
         .enumerate()
@@ -90,7 +94,7 @@ fn artifact(root: &Path, name: &str, values: &[[f32; 2]]) -> FileIndexResult {
             }
         })
         .collect();
-    FileIndexResult {
+    SnapshotArtifact {
         header: header(root),
         snapshot: Snapshot {
             token: SnapshotToken(0),
@@ -159,6 +163,46 @@ fn delegated_mutation_and_delete_persist_only_at_existing_child_paths() {
     assert!(deleted.index.stamps().is_empty());
     assert!(! dir.0.join("selected.parquet").exists());
     view.save().unwrap();
+}
+#[test]
+fn lazy_persistence_checks_elapsed_time_only_after_mutation() {
+    let scratch = Scratch::new();
+    let path = scratch.0.join("lazy.parquet");
+    let _ = open(&scratch.0, "lazy.parquet", &[[1.0, 0.0]]);
+    let store = Arc::new(IndexStore::open_path(&path, &header(&scratch.0)).unwrap());
+    let index = FileIndex::from_store(Arc::clone(&store));
+    let old = read(&path).unwrap();
+    let write = |first, second| {
+        let row = index.read(EntryId(1));
+        index
+            .write(
+                EntryId(1),
+                PayloadRef {
+                    vector: &vector(&[first, second]),
+                    meta: &row.meta,
+                },
+            )
+            .unwrap();
+    };
+    store.persistence.lock().last_save = Instant::now()
+        .checked_sub(Duration::from_secs(181));
+    write(0.0, 1.0);
+    assert_eq!(read(& path).unwrap(), old);
+    index.set_lazy_persistence(true).unwrap();
+    assert_eq!(read(& path).unwrap(), old);
+    write(0.5, 0.5);
+    let lazy = read(&path).unwrap();
+    assert_ne!(lazy, old);
+    write(0.25, 0.75);
+    assert_eq!(read(& path).unwrap(), lazy);
+    index.save().unwrap();
+    let explicit = read(&path).unwrap();
+    assert_ne!(explicit, lazy);
+    assert!(
+        store.persistence.lock().last_save.unwrap().elapsed() < Duration::from_secs(180)
+    );
+    write(0.75, 0.25);
+    assert_eq!(read(& path).unwrap(), explicit);
 }
 #[test]
 fn a_failed_child_save_is_reported_other_children_are_saved_and_retry_remains_possible() {

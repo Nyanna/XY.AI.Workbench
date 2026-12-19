@@ -26,6 +26,7 @@ use std::result::Result;
 use std::sync::Arc;
 use crate::g::open_entry_store::open_entry_store;
 use crate::c::save_config::INDEX_ROW_GROUP_ROWS;
+use crate::g::index_store::IndexPersistence;
 impl IndexStore {
     /// Opens `<dir>/<name>.parquet`, or starts an empty index that is written there on save.
     /// An existing file is verified and must carry the header of `descriptor`.
@@ -45,6 +46,7 @@ impl IndexStore {
         let path = dir.join(format!("{name}.parquet"));
         let header = IndexStore::header_for(descriptor)?;
         let store = open_entry_store(&path, &header, false)?;
+        let persistence = Mutex::new(IndexPersistence::for_path(&path));
         let saver = IndexSaver::new(
             SaveConfig {
                 path,
@@ -58,6 +60,7 @@ impl IndexStore {
             store,
             saver,
             ingest: Mutex::new(()),
+            persistence,
         })
     }
 }

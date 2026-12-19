@@ -28,14 +28,15 @@ pub use crate::a::resident_error::ResidentError;
 pub use crate::a::tree_filter::TreeFilter;
 pub use crate::b::resident_config::ResidentConfig;
 pub use crate::q::resident::Resident;
-pub use crate::r::impl_resident_index_file::file_index_result::FileIndexResult;
-pub use crate::r::impl_resident_index_file::file_indexer::{
-    FileIndexConfig, FileIndexOutcome, FileIndexRequest, FileIndexSubmission,
-    FileIndexer, PendingFileIndex,
-};
 pub use crate::r::impl_resident_index_tree::a::index_report::IndexReport;
 pub use crate::r::impl_resident_search::a::search_hit::SearchHit;
 pub use crate::r::impl_resident_stats::a::op_class::OpClass;
 pub use crate::r::impl_resident_stats::b::device_stats::DeviceStats;
 pub use crate::r::impl_resident_index_tree::a::index_progress::IndexProgress;
 pub use crate::r::impl_resident_index_file::file_index::{FileIndex, LineHit};
+pub use crate::c::file_index_status::FileIndexStatus;
+pub use crate::c::file_task::FileIndexDelta;
+pub use crate::p::file_settings::FileIndexConfig;
+pub use crate::r::impl_resident_index_file::resident_file_api::{
+    FileIndexRequest, FileIndexTicket,
+};

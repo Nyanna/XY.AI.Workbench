@@ -1,3 +1,4 @@
+pub(crate) mod file_write_batch;
 pub(crate) mod address_map;
 pub(crate) mod allocator_set;
 pub(crate) mod backend_factory;

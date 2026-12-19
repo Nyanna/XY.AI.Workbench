@@ -16,20 +16,28 @@ use crate::r::impl_batch_runner_for_tokenize_runner::a::tokenize_step::tokenize_
 use crate::a::launch::Launch::Finished;
 use std::mem::take;
 use std::result::Result;
-
+use crate::r::impl_resident_index_file::run_file_task::run_file_task;
 impl BatchRunner<ResidentStep> for TokenizeRunner {
     fn collect(
         &self,
         _lane: &mut Lane,
         _batch: ExecBatch<ResidentStep>,
         _result: Result<(), EventError>,
-    ) {
-    }
-
+    ) {}
     fn run(&self, lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
         let steps = take(&mut batch.tasks);
         let ctx = CpuContext::new(&self.sub, lane);
-        self.closer.run_each(steps, |step| tokenize_step(&ctx, step));
+        let (files, texts): (Vec<_>, Vec<_>) = steps
+            .into_iter()
+            .partition(|step| {
+                matches!(
+                    step.step.node.input, crate ::g::chain_input::ChainInput::File(_)
+                )
+            });
+        self.closer.run_each(texts, |step| tokenize_step(&ctx, step));
+        for step in files {
+            run_file_task(&self.closer, &ctx, step);
+        }
         Finished
     }
 }

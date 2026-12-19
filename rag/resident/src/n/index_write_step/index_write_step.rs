@@ -41,6 +41,7 @@ use std::string::ToString;
 use std::vec::Vec;
 use crate::a::payload_ref::PayloadRef;
 use crate::e::check_entry_owner::check_entry_owner;
+use crate::g::chain_input::ChainInput::FileWrite;
 pub(crate) fn index_write_step(
     store: &IndexStore,
     plans: &WritePlanRegistry,
@@ -75,11 +76,33 @@ pub(crate) fn index_write_step_for(
             ),
         );
     }
+    write_rows(index, request.entries, dimension, step)
+}
+pub(crate) fn file_index_write_step(
+    step: &ResidentStep,
+) -> Result<RamData, ResidentTaskError> {
+    let FileWrite(_, batch) = &step.step.node.input else {
+        return Err(Contract("IndexWrite expects a file write plan".into()));
+    };
+    write_rows(
+        batch.store.as_ref(),
+        batch.entries.clone(),
+        batch.store.store.header.dimension,
+        step,
+    )
+}
+fn write_rows(
+    index: &dyn Index,
+    plan: Vec<(EntryId, Vec<u8>)>,
+    dimension: usize,
+    step: &ResidentStep,
+) -> Result<RamData, ResidentTaskError> {
+    let op = &step.step.node.operation;
     let Some(Ram(Floats(values))) = step_input(&step.step.node.input) else {
         return Err(Contract("IndexWrite expects rows of floats".to_string()));
     };
     let dim = op.descriptor.params.dimension.unwrap_or(dimension);
-    let entries = request.entries.len();
+    let entries = plan.len();
     if dim == 0 || values.len() % dim != 0 || values.len() / dim != entries {
         return Err(
             Contract(
@@ -90,7 +113,7 @@ pub(crate) fn index_write_step_for(
         );
     }
     let mut hits = Vec::with_capacity(entries);
-    for ((entry, meta), row) in request.entries.iter().zip(values.chunks_exact(dim)) {
+    for ((entry, meta), row) in plan.iter().zip(values.chunks_exact(dim)) {
         let vector = encode_vector(index.dtype(), row)
             .map_err(|e| ResidentTaskErrorIndex(e.to_string()))?;
         let decoded = ChunkMeta::decode(meta)

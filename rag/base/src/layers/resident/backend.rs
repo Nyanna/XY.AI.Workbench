@@ -1,16 +1,18 @@
-use std::fs::remove_file;
-use resident::FileIndexOutcome::Indexed;
+use std::fs::{copy, remove_file, rename};
+use std::io::ErrorKind::NotFound;
+use resident::FileIndexStatus::{Indexed, NoText, RebuildRequired};
+use resident::ResidentError::IncompatibleFileIndex;
+use Submitted::Enqueued;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use anyhow::Result;
+use anyhow::{bail, Context, Result};
 use futures::future::LocalBoxFuture;
-use self::Submitted::{Enqueued, Finished};
-use resident::FileIndexSubmission::{Pending, Ready};
 use resident::{
-    FileIndex, FileIndexOutcome, FileIndexRequest, FileIndexer, LineHit,
-    PendingFileIndex, TaskOptions,
+    FileIndex, FileIndexDelta, FileIndexRequest, FileIndexStatus, FileIndexTicket,
+    LineHit, Resident, TaskOptions,
 };
+use tempfile::{Builder, TempPath};
 pub(super) const NORMALIZER_ID: &str = "rag.trigram.v1";
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(super) struct Delta {
@@ -25,14 +27,12 @@ pub(super) trait Backend {
     type Index;
     type Pending;
     fn open(&self, path: &Path) -> Result<Self::Index>;
-    /// Enqueues the publication without waiting for embeddings.
     fn submit(
         &self,
         mirror: &Path,
         parquet: &Path,
         delta: Option<&Delta>,
     ) -> Result<Submitted<Self::Pending>>;
-    /// Resolves to whether a Parquet was published.
     fn complete(&self, pending: Self::Pending) -> LocalBoxFuture<'static, Result<bool>>;
     fn search(
         &self,
@@ -42,26 +42,46 @@ pub(super) trait Backend {
     ) -> Result<Vec<LineHit>>;
 }
 pub(super) struct ResidentBackend {
-    pub(super) indexer: Arc<FileIndexer>,
+    pub(super) resident: Arc<Resident>,
     pub(super) options: TaskOptions,
+    pub(super) progress: Option<Arc<dyn Fn(usize) + Send + Sync>>,
 }
 pub(super) struct Publication {
-    pending: PendingFileIndex,
+    ticket: FileIndexTicket,
+    stage: Arc<TempPath>,
+    mirror: PathBuf,
     parquet: PathBuf,
+    incremental: bool,
 }
-fn write_outcome(outcome: FileIndexOutcome, parquet: &Path) -> Result<bool> {
-    let Indexed(result) = outcome else { return Ok(false) };
-    if let Err(error) = result.write_parquet(parquet) {
-        let _ = remove_file(parquet.with_file_name(".index.parquet.tmp"));
-        return Err(error.into());
-    }
-    Ok(true)
+fn submit_file(
+    resident: &Resident,
+    mirror: &Path,
+    stage: &Arc<TempPath>,
+    delta: Option<FileIndexDelta>,
+    options: TaskOptions,
+) -> Result<FileIndexTicket> {
+    Ok(
+        resident
+            .submit_file_index_with_guard(
+                FileIndexRequest {
+                    document_root: mirror.parent().context("mirror has no parent")?,
+                    relative_path: Path::new(
+                        mirror.file_name().context("mirror has no filename")?,
+                    ),
+                    index_path: stage,
+                    delta,
+                    persist: true,
+                },
+                options,
+                Arc::<TempPath>::clone(stage),
+            )?,
+    )
 }
 impl Backend for ResidentBackend {
     type Index = FileIndex;
     type Pending = Publication;
     fn open(&self, path: &Path) -> Result<FileIndex> {
-        Ok(self.indexer.open_file_index(path)?)
+        Ok(self.resident.open_file_index(path)?)
     }
     fn submit(
         &self,
@@ -69,43 +89,69 @@ impl Backend for ResidentBackend {
         parquet: &Path,
         delta: Option<&Delta>,
     ) -> Result<Submitted<Publication>> {
-        let request = FileIndexRequest {
-            document_root: mirror.parent().expect("mirror has a parent"),
-            relative_path: Path::new(mirror.file_name().expect("mirror has a filename")),
-        };
-        let submission = match delta {
-            Some(delta) => {
-                self.indexer
-                    .submit_normalized_update(
-                        request,
-                        parquet,
-                        &delta.remove,
-                        &delta.add,
-                        self.options,
-                    )?
+        let stage = Builder::new()
+            .prefix(".index-stage-")
+            .tempfile_in(parquet.parent().context("index has no parent")?)?
+            .into_temp_path();
+        let delta = if let Some(delta) = delta {
+            match copy(parquet, &stage) {
+                Ok(_) => {
+                    Some(FileIndexDelta {
+                        remove: delta.remove.clone(),
+                        add: delta.add.clone(),
+                    })
+                }
+                Err(error) if error.kind() == NotFound => {
+                    remove_file(&stage)?;
+                    None
+                }
+                Err(error) => return Err(error.into()),
             }
-            None => self.indexer.submit_normalized_file(request, self.options)?,
+        } else {
+            remove_file(&stage)?;
+            None
         };
-        match submission {
-            Ready(outcome) => write_outcome(outcome, parquet).map(Finished),
-            Pending(pending) => {
-                Ok(
-                    Enqueued(Publication {
-                        pending,
-                        parquet: parquet.to_owned(),
-                    }),
-                )
-            }
-        }
+        let stage = Arc::new(stage);
+        let incremental = delta.is_some();
+        let ticket = submit_file(&self.resident, mirror, &stage, delta, self.options)?;
+        Ok(
+            Enqueued(Publication {
+                ticket,
+                stage,
+                mirror: mirror.to_owned(),
+                parquet: parquet.to_owned(),
+                incremental,
+            }),
+        )
     }
     fn complete(
         &self,
         publication: Publication,
     ) -> LocalBoxFuture<'static, Result<bool>> {
-        let indexer = Arc::clone(&self.indexer);
+        let resident = Arc::clone(&self.resident);
+        let options = self.options;
+        let progress = self.progress.clone();
         Box::pin(async move {
-            let outcome = indexer.complete(publication.pending).await?;
-            write_outcome(outcome, &publication.parquet)
+            let Publication { ticket, stage, mirror, parquet, incremental } = publication;
+            let mut status = Resident::complete_file_index(ticket).await;
+            if incremental && matches!(status, Err(IncompatibleFileIndex)) {
+                remove_file(stage.as_ref())?;
+                status = Resident::complete_file_index(
+                        submit_file(&resident, &mirror, &stage, None, options)?,
+                    )
+                    .await;
+            }
+            match status? {
+                Indexed { embedded } => {
+                    rename(stage.as_ref(), &parquet)?;
+                    if let Some(report) = progress {
+                        report(embedded);
+                    }
+                    Ok(true)
+                }
+                NoText => Ok(false),
+                RebuildRequired => bail!("fresh staging index is incompatible"),
+            }
         })
     }
     fn search(
@@ -115,6 +161,6 @@ impl Backend for ResidentBackend {
         top_k: usize,
     ) -> Result<Vec<LineHit>> {
         let view = FileIndex::compose("rag.resident", indexes)?;
-        Ok(self.indexer.search(&view, query, top_k, self.options)?)
+        Ok(self.resident.search_file_index(&view, query, top_k, self.options)?)
     }
 }

@@ -9,6 +9,7 @@ use std::cmp::PartialEq;
 use std::option::Option;
 use std::string::String;
 use std::vec::Vec;
+use crate::c::file_task::FileTask;
 /// Task data of the resident engine.
 ///
 /// Operation I/O contract. `rows` comes from the input (texts, token sequences, write-plan
@@ -38,6 +39,7 @@ pub(crate) enum ResidentTask {
         target: Option<IndexWriteRequest>,
         precision: Precision,
     },
+    File { request: FileTask, model: ModelId, precision: Precision },
     Search {
         query: Vec<f32>,
         index: IndexId,

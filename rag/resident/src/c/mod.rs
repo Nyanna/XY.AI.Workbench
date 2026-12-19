@@ -1,3 +1,5 @@
+pub(crate) mod file_task;
+pub(crate) mod file_index_status;
 pub(crate) mod access_region;
 pub(crate) mod advice_slot;
 pub(crate) mod affinity;

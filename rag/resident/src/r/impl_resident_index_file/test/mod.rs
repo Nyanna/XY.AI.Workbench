@@ -1,3 +1,5 @@
+mod snapshot_artifact;
+pub(super) use snapshot_artifact::SnapshotArtifact;
 use std::fs::{create_dir, remove_dir_all};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};

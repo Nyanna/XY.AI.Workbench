@@ -35,7 +35,11 @@ impl Index for IndexStore {
         self.store.subscribe()
     }
     fn delete(&self, id: EntryId) -> Result<Option<Stamp>, IndexError> {
-        self.store.delete(id)
+        let stamp = self.store.delete(id)?;
+        if stamp.is_some() {
+            self.save_after_change();
+        }
+        Ok(stamp)
     }
     fn write(&self, id: EntryId, payload: PayloadRef<'_>) -> Result<Stamp, IndexError> {
         if payload.vector.len() != self.store.header.vector_bytes() {
@@ -43,9 +47,16 @@ impl Index for IndexStore {
                 Backend("vector length does not match the index dimension".into()),
             );
         }
-        self.store
+        let stamp = self
+            .store
             .upsert_with(id, payload.vector, Given(payload.meta))
-            .map_err(|e| Backend(e.to_string()))
+            .map_err(|error| Backend(error.to_string()))?;
+        self.save_after_change();
+        Ok(stamp)
+    }
+    fn set_lazy_persistence(&self, enabled: bool) -> bool {
+        self.persistence.lock().lazy = enabled;
+        true
     }
     fn save(&self) -> Result<SaveOutcome, IndexError> {
         IndexStore::save(self).map_err(|e| Backend(e.to_string()))

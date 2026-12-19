@@ -17,6 +17,7 @@ use std::option::Option::None;
 use std::option::Option::Some;
 use std::option::Option;
 use std::vec::Vec;
+use crate::g::chain_input::ChainInput::{File, FileWrite};
 /// Batch information of a step from its input. Tokenization rows are texts measured in
 /// characters (no tokens exist yet); Embedding rows are token sequences measured in tokens.
 /// `None` if the step is not batchable or its upstream output is not available.
@@ -28,7 +29,7 @@ pub(crate) fn batch_info_for(
     let output = match input {
         Data(output) => output,
         Upstream(handle) => handle.get()?,
-        TextPair(..) => return None,
+        TextPair(..) | File(_) | FileWrite(..) => return None,
     };
     let seq_lengths = match (op.kind(), output) {
         (Tokenization, Ram(TextList(texts))) => {

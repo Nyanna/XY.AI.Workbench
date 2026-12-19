@@ -49,6 +49,12 @@ To limit CPU contention between test workers and Rayon, run `RAYON_NUM_THREADS=2
 4. Free lanes pull matching ops, load the resources they need lazily, form batches, and run them.
 5. The result can be fetched via notify.
 
+## Staged file indexes
+
+Use `Resident::open_files` for normalized text mirrors and `submit_file_index` to enqueue one file at a time without waiting. The index path is both the optional delta baseline and the destination. For a replacement, copy the published Parquet to a staging path on the same filesystem and pass only the staging path to Resident. If `complete_file_index` reports `IncompatibleFileIndex`, discard the copy and submit a full build. When a persisting task succeeds, the caller can atomically rename the staged file into place.
+
+`IndexWrite` updates the store, not the Parquet file. A file task can request a save at completion. A caller can also save directly through a `FileIndex` handle; shutdown saves managed indexes after stopping the engine. An individual index can opt in to lazy persistence with `set_lazy_persistence`: a mutation may trigger a save more than 180 seconds after the last save. No timer is started.
+
 ## Core concepts
 
 - **Queue:** a lock-free linked list in age order. States: queued → claimed → done, or cancelled.

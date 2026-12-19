@@ -11,7 +11,7 @@ use futures::stream::{FuturesUnordered, StreamExt};
 use futures::FutureExt;
 use resident::DeviceSelection::Dual;
 use resident::{
-    ChunkingConfig, FileIndexConfig, FileIndexer, LineHit, Precision, TaskOptions,
+    ChunkingConfig, FileIndexConfig, Resident, LineHit, Precision, TaskOptions,
 };
 use serde_json::Value::{Array, Null, Object};
 use serde_json::{json, Map, Value};
@@ -35,7 +35,7 @@ const PROGRESS_INTERVAL: Duration = Duration::from_secs(5);
 pub struct ResidentLayer {
     cache: Arc<DirCache>,
     config: FileIndexConfig,
-    indexer: Arc<Mutex<Option<Arc<FileIndexer>>>>,
+    resident: Arc<Mutex<Option<Arc<Resident>>>>,
     progress: Option<ResidentProgress>,
 }
 impl ResidentLayer {
@@ -45,7 +45,7 @@ impl ResidentLayer {
         Self {
             cache: Arc::new(DirCache::new(4096)),
             config,
-            indexer: Arc::default(),
+            resident: Arc::default(),
             progress: None,
         }
     }
@@ -104,7 +104,7 @@ impl Layer for ResidentLayer {
         let text = text.to_owned();
         let cache = Arc::clone(&self.cache);
         let storage = Arc::clone(&ctx.storage);
-        let indexer = Arc::clone(&self.indexer);
+        let resident = Arc::clone(&self.resident);
         let config = self.config.clone();
         let progress = self.progress.clone();
         let mut options = TaskOptions::default();
@@ -132,38 +132,34 @@ impl Layer for ResidentLayer {
                         }
                     },
                     || {
-                        let mut slot = indexer
+                        let mut slot = resident
                             .lock()
                             .map_err(|_| {
                                 anyhow!("Resident initialization lock poisoned")
                             })?;
-                        let indexer = if let Some(indexer) = &*slot {
-                            Arc::clone(indexer)
+                        let resident = if let Some(resident) = &*slot {
+                            Arc::clone(resident)
                         } else {
                             ensure!(
                                 config.model_dir.is_absolute(),
                                 "Resident model path must be absolute"
                             );
-                            let indexer = FileIndexer::open_with_text_normalizer(
-                                config,
-                                NORMALIZER_ID,
-                                normalize,
-                            )?;
-                            let indexer = Arc::new(
-                                match progress.clone() {
-                                    Some(report) => {
-                                        indexer.with_embedding_progress(embedding_progress(report))
-                                    }
-                                    None => indexer,
-                                },
+                            let resident = Arc::new(
+                                Resident::open_files(config, NORMALIZER_ID, normalize)?,
                             );
-                            *slot = Some(Arc::clone(&indexer));
-                            indexer
+                            *slot = Some(Arc::clone(&resident));
+                            resident
                         };
                         Ok(
                             Arc::new(ResidentBackend {
-                                indexer,
+                                resident,
                                 options,
+                                progress: progress
+                                    .clone()
+                                    .map(|report| {
+                                        Arc::new(embedding_progress(report))
+                                            as Arc<dyn Fn(usize) + Send + Sync>
+                                    }),
                             }),
                         )
                     },
