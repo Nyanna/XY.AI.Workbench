@@ -82,6 +82,12 @@ impl PathFilter {
         }
         !Self::matches_any(&self.exclude, name, rel, abs)
     }
+    /// Directories are only pruned by `exclude`; `include` selects files, so
+    /// it must not hide directories that merely contain matching files.
+    pub(crate) fn keep_dir(&self, name: &str, rel: &str, abs: &str) -> bool {
+        Self::matches_any(&self.include, name, rel, abs)
+            || !Self::matches_any(&self.exclude, name, rel, abs)
+    }
     /// Filters a copy of `listing` whose entries live directly under
     /// `dir`; `rel`/`abs` paths are matched in addition to bare names.
     fn apply(&self, listing: &DirListing, dir: &Path, root: &Path) -> DirListing {
@@ -103,7 +109,7 @@ impl PathFilter {
             dirs: listing
                 .dirs
                 .iter()
-                .filter(|name| self.keep(name, &rel_of(name), &abs_of(name)))
+                .filter(|name| self.keep_dir(name, &rel_of(name), &abs_of(name)))
                 .cloned()
                 .collect(),
         }
