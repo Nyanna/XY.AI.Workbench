@@ -5,6 +5,10 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use anyhow::{anyhow, ensure, Context, Result};
 use async_trait::async_trait;
+use futures::executor::block_on;
+use futures::future::LocalBoxFuture;
+use futures::stream::{FuturesUnordered, StreamExt};
+use futures::FutureExt;
 use resident::DeviceSelection::Dual;
 use resident::{
     ChunkingConfig, FileIndexConfig, FileIndexer, LineHit, Precision, TaskOptions,
@@ -13,7 +17,8 @@ use serde_json::Value::{Array, Null, Object};
 use serde_json::{json, Map, Value};
 use super::backend::{Backend, ResidentBackend, NORMALIZER_ID};
 use super::mirror::Prepared::{NoText, Ready};
-use super::mirror::{read_original, Mirror};
+use super::mirror::Started::{Settled, Waiting};
+use super::mirror::{read_original, Mirror, Prepared, Ticket};
 use crate::core::layer::LayerStage::Generate;
 use crate::core::layer::{Layer, LayerContext, LayerStage, LayerStatus};
 use crate::core::persistence::LayerStorage;
@@ -237,12 +242,7 @@ fn retrieve<B: Backend>(
     detail.insert("root".into(), json!(scope));
     detail.insert("files_selected".into(), json!(candidates.len()));
     let mut results = Vec::new();
-    let mut diagnostics = Vec::new();
-    let mut selected = Vec::new();
-    let mut indexes = Vec::new();
-    let mut refreshed = 0;
-    let mut unavailable = 0;
-    let mut no_text = 0;
+    let mut tally = Tally::new();
     let backend = if candidates.is_empty() || top_k == 0 {
         None
     } else {
@@ -250,7 +250,7 @@ fn retrieve<B: Backend>(
         match open_backend() {
             Ok(backend) => Some(backend),
             Err(error) => {
-                unavailable = files_total;
+                tally.unavailable = files_total;
                 report(format_args!("Resident: could not open indexer: {error:#}"));
                 detail
                     .insert(
@@ -265,26 +265,40 @@ fn retrieve<B: Backend>(
         let mirror = Mirror::lock(storage, &root)?;
         if let Some(backend) = &backend {
             report(format_args!("Resident: preparing indexes files={files_total}"));
+            let backend = backend.as_ref();
             let mut last_report = Instant::now();
-            for (position, file) in candidates.into_iter().enumerate() {
-                match mirror.prepare(&file, backend.as_ref()) {
-                    Ok(NoText) => no_text += 1,
-                    Ok(Ready { index, refreshed: changed }) => {
-                        refreshed += usize::from(changed);
-                        selected.push(file);
-                        indexes.push(index);
+            let mut processed = 0;
+            let mut waiting = FuturesUnordered::new();
+            let mut files = candidates.into_iter();
+            loop {
+                let (file, prepared) = if let Some(done) = waiting
+                    .next()
+                    .now_or_never()
+                    .flatten()
+                {
+                    settle(&mirror, backend, done)
+                } else if let Some(file) = files.next() {
+                    match mirror.start(&file, backend) {
+                        Ok(Waiting(pending, ticket)) => {
+                            waiting.push(track(file, ticket, backend.complete(pending)));
+                            continue;
+                        }
+                        Ok(Settled(prepared)) => (file, Ok(prepared)),
+                        Err(error) => (file, Err(error)),
                     }
-                    Err(error) => {
-                        unavailable += 1;
-                        diagnose(&mut diagnostics, format!("{}: {error:#}", file.rel));
-                    }
-                }
-                let processed = position + 1;
+                } else if let Some(done) = block_on(waiting.next()) {
+                    settle(&mirror, backend, done)
+                } else {
+                    break;
+                };
+                tally.record(file, prepared);
+                processed += 1;
                 if processed == files_total || last_report.elapsed() >= PROGRESS_INTERVAL
                 {
                     report(
                         format_args!(
-                            "Resident: files_processed={processed}/{files_total} indexes_refreshed={refreshed} unavailable={unavailable}"
+                            "Resident: files_processed={processed}/{files_total} indexes_refreshed={} unavailable={}",
+                            tally.refreshed, tally.unavailable
                         ),
                     );
                     last_report = Instant::now();
@@ -292,9 +306,10 @@ fn retrieve<B: Backend>(
             }
         }
         if let Err(error) = mirror.prune(Path::new(&prefix)) {
-            diagnose(&mut diagnostics, format!("{error:#}"));
+            diagnose(&mut tally.diagnostics, format!("{error:#}"));
         }
     }
+    let Tally { selected, indexes, refreshed, unavailable, no_text, mut diagnostics } = tally;
     if unavailable > 0 && selected.is_empty() && no_text == 0 {
         detail
             .entry("error")
@@ -322,6 +337,60 @@ fn retrieve<B: Backend>(
     }
     report(format_args!("Resident: finished results={}", results.len()));
     Ok(Retrieval { results, detail })
+}
+type Completed = (FileEntry, Ticket, Result<bool>);
+fn track(
+    file: FileEntry,
+    ticket: Ticket,
+    done: LocalBoxFuture<'static, Result<bool>>,
+) -> LocalBoxFuture<'static, Completed> {
+    Box::pin(async move {
+        let published = done.await;
+        (file, ticket, published)
+    })
+}
+fn settle<B: Backend>(
+    mirror: &Mirror<'_>,
+    backend: &B,
+    (file, ticket, published): Completed,
+) -> (FileEntry, Result<Prepared<B::Index>>) {
+    let prepared = published
+        .and_then(|published| mirror.finish(ticket, published, backend));
+    (file, prepared)
+}
+struct Tally<I> {
+    selected: Vec<FileEntry>,
+    indexes: Vec<I>,
+    refreshed: usize,
+    unavailable: usize,
+    no_text: usize,
+    diagnostics: Vec<String>,
+}
+impl<I> Tally<I> {
+    fn new() -> Self {
+        Self {
+            selected: Vec::new(),
+            indexes: Vec::new(),
+            refreshed: 0,
+            unavailable: 0,
+            no_text: 0,
+            diagnostics: Vec::new(),
+        }
+    }
+    fn record(&mut self, file: FileEntry, prepared: Result<Prepared<I>>) {
+        match prepared {
+            Ok(NoText) => self.no_text += 1,
+            Ok(Ready { index, refreshed }) => {
+                self.refreshed += usize::from(refreshed);
+                self.selected.push(file);
+                self.indexes.push(index);
+            }
+            Err(error) => {
+                self.unavailable += 1;
+                diagnose(&mut self.diagnostics, format!("{}: {error:#}", file.rel));
+            }
+        }
+    }
 }
 fn search_scope(query: &Query) -> Result<(PathBuf, PathBuf, String)> {
     let root = query.document_root().canonicalize().context("resolving document root")?;

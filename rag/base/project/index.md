@@ -15,4 +15,5 @@ mod tests;
 
 Vordefinierte Tool Kommandos ("run_command")
 - "runTests": Führt einen Cargo Testlauf durch.
+- "buildRelease": Erstellt das Release Binary.
 - "read.Cargo.toml": Gibt den Inhalt der `Cargo.toml` wieder.

@@ -14,6 +14,8 @@ use std::option::Option;
 use std::result::Result;
 use std::string::String;
 use std::vec::Vec;
+use crate::a::task_result_kind::TaskResultKind;
+use crate::g::resident_task_handle::ResidentTaskHandle;
 impl ResidentCore {
     pub(crate) fn embed(
         &self,
@@ -30,6 +32,21 @@ impl ResidentCore {
             mode,
             model: self.model.clone(),
             target,
+            precision,
+        })
+    }
+    /// Enqueues an untargeted embedding task and returns without waiting for it.
+    pub(crate) fn submit_embed(
+        &self,
+        texts: Vec<String>,
+        mode: EmbeddingMode,
+        precision: Precision,
+    ) -> Result<(TaskResultKind, ResidentTaskHandle), ResidentError> {
+        self.enqueue(Embed {
+            texts,
+            mode,
+            model: self.model.clone(),
+            target: None,
             precision,
         })
     }

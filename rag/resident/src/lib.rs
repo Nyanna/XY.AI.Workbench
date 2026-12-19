@@ -30,7 +30,8 @@ pub use crate::b::resident_config::ResidentConfig;
 pub use crate::q::resident::Resident;
 pub use crate::r::impl_resident_index_file::file_index_result::FileIndexResult;
 pub use crate::r::impl_resident_index_file::file_indexer::{
-    FileIndexConfig, FileIndexOutcome, FileIndexRequest, FileIndexer,
+    FileIndexConfig, FileIndexOutcome, FileIndexRequest, FileIndexSubmission,
+    FileIndexer, PendingFileIndex,
 };
 pub use crate::r::impl_resident_index_tree::a::index_report::IndexReport;
 pub use crate::r::impl_resident_search::a::search_hit::SearchHit;

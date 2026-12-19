@@ -16,7 +16,9 @@ use crate::layers::corpus_files::{
 };
 use crate::layers::dir_cache::modified_ns;
 use crate::layers::trigram::normalize::normalize_bytes;
+use super::backend::Submitted::{Enqueued, Finished};
 use super::backend::{Backend, Delta, NORMALIZER_ID};
+use self::Started::{Settled, Waiting};
 const RECORD_PREFIX: &str = "idx:";
 const TEXT_NAME: &str = ".text";
 const INDEX_NAME: &str = ".index.parquet";
@@ -63,6 +65,17 @@ pub(super) enum Prepared<T> {
     NoText,
     Ready { index: T, refreshed: bool },
 }
+pub(super) enum Started<I, P> {
+    Settled(Prepared<I>),
+    Waiting(P, Ticket),
+}
+/// What `Mirror::finish` needs to record a publication that was started earlier.
+pub(super) struct Ticket {
+    key: String,
+    record: Record,
+    mirror: Stamp,
+    index_path: PathBuf,
+}
 impl<'a> Mirror<'a> {
     pub(super) fn lock(
         storage: &'a LayerStorage,
@@ -81,11 +94,13 @@ impl<'a> Mirror<'a> {
             _lock: lock,
         })
     }
-    pub(super) fn prepare<B: Backend>(
+    /// Brings the mirror up to date and enqueues the index publication.
+    /// Files whose index is already current finish immediately.
+    pub(super) fn start<B: Backend>(
         &self,
         file: &FileEntry,
         backend: &B,
-    ) -> Result<Prepared<B::Index>> {
+    ) -> Result<Started<B::Index, B::Pending>> {
         let rel = Path::new(&file.rel);
         ensure!(
             ! rel.as_os_str().is_empty() && visible_relative(rel), "invalid mirror path"
@@ -115,14 +130,14 @@ impl<'a> Mirror<'a> {
                     && parquet.mtime_ns >= mirror.mtime_ns => {
                     if current {
                         if let Ok(index) = backend.open(&index_path) {
-                            return Ok(Ready { index, refreshed: false });
+                            return Ok(Settled(Ready { index, refreshed: false }));
                         }
                     } else {
                         baseline = read_to_string(&text_path).ok();
                     }
                 }
                 NoText { mirror } if current && same_stamp(&text_path, mirror) => {
-                    return Ok(NoIndex);
+                    return Ok(Settled(NoIndex));
                 }
                 _ => {}
             }
@@ -130,7 +145,7 @@ impl<'a> Mirror<'a> {
         let (bytes, source) = read_source(&file.abs)?;
         let normalized = normalize_bytes(&bytes).unwrap_or_default();
         let delta = baseline.as_deref().map(|old| line_delta(old, &normalized));
-        let mut record = Record {
+        let record = Record {
             document_root: self.document_root.to_owned(),
             source,
             normalizer: NORMALIZER_ID.to_owned(),
@@ -140,25 +155,47 @@ impl<'a> Mirror<'a> {
         create_dir_all(&directory)?;
         write_mirror(&text_path, &normalized)?;
         let mirror = Stamp::read(&text_path)?;
-        let prepared = if !normalized.trim().is_empty()
-            && backend.publish(&text_path, &index_path, delta.as_ref())?
-        {
-            let parquet = Stamp::read(&index_path)?;
+        let ticket = Ticket {
+            key,
+            record,
+            mirror,
+            index_path,
+        };
+        if normalized.trim().is_empty() {
+            return self.finish(ticket, false, backend).map(Settled);
+        }
+        match backend.submit(&text_path, &ticket.index_path, delta.as_ref())? {
+            Finished(published) => self.finish(ticket, published, backend).map(Settled),
+            Enqueued(pending) => Ok(Waiting(pending, ticket)),
+        }
+    }
+    /// Records the outcome of a publication started with `start`.
+    pub(super) fn finish<B: Backend>(
+        &self,
+        mut ticket: Ticket,
+        published: bool,
+        backend: &B,
+    ) -> Result<Prepared<B::Index>> {
+        let prepared = if published {
+            let parquet = Stamp::read(&ticket.index_path)?;
             ensure!(
-                parquet.mtime_ns >= mirror.mtime_ns,
+                parquet.mtime_ns >= ticket.mirror.mtime_ns,
                 "published Parquet is older than its mirror"
             );
             let index = backend
-                .open(&index_path)
+                .open(&ticket.index_path)
                 .context("reopening published Parquet")?;
-            record.state = Indexed { mirror, parquet };
+            ticket.record.state = Indexed {
+                mirror: ticket.mirror,
+                parquet,
+            };
             Ready { index, refreshed: true }
         } else {
-            remove_file(&index_path)?;
-            record.state = NoText { mirror };
+            remove_file(&ticket.index_path)?;
+            ticket.record.state = NoText { mirror: ticket.mirror };
             NoIndex
         };
-        self.storage.put(&key, &to_value(record)?)?;
+        self.storage.put(&ticket.key, &to_value(ticket.record)?)?;
         Ok(prepared)
     }
     pub(super) fn prune(&self, prefix: &Path) -> Result<()> {

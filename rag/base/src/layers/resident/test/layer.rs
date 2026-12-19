@@ -1,7 +1,11 @@
 use std::fs::{
     copy, create_dir, metadata, read, read_to_string, remove_file, write, File,
 };
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, AtomicUsize};
+use std::sync::atomic::Ordering::SeqCst;
+use std::task::Poll::{Pending as NotReady, Ready as Resolved};
+use futures::future::{poll_fn, LocalBoxFuture};
+use futures::FutureExt;
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::Mutex;
 use std::time::Duration;
@@ -14,26 +18,38 @@ use crate::core::persistence::PersistenceManager;
 use crate::core::registry::LayerRegistry;
 use crate::layers::merge_layer::MergeLayer;
 use crate::layers::resident::backend::Delta;
+use crate::layers::resident::backend::Submitted;
+use crate::layers::resident::backend::Submitted::{Enqueued, Finished};
 use crate::layers::trigram::TrigramLayer;
 use super::*;
 #[derive(Default)]
 struct Fake {
     updates: Mutex<Vec<(PathBuf, Option<Delta>)>>,
     fail: AtomicBool,
+    deferred: AtomicBool,
+    shared: Arc<Deferred>,
+}
+#[derive(Default)]
+struct Deferred {
+    expect: AtomicUsize,
+    submitted: AtomicUsize,
+    completed: AtomicUsize,
+    events: Mutex<Vec<String>>,
 }
 impl Backend for Fake {
     type Index = String;
+    type Pending = (usize, PathBuf, PathBuf);
     fn open(&self, path: &Path) -> Result<String> {
         let text = read_to_string(path)?;
         ensure!(text != "corrupt", "invalid artifact");
         Ok(text)
     }
-    fn publish(
+    fn submit(
         &self,
         mirror: &Path,
         parquet: &Path,
         delta: Option<&Delta>,
-    ) -> Result<bool> {
+    ) -> Result<Submitted<(usize, PathBuf, PathBuf)>> {
         self.updates
             .lock()
             .unwrap()
@@ -46,8 +62,33 @@ impl Backend for Fake {
                     }),
             ));
         ensure!(! self.fail.load(Relaxed), "injected Parquet write failure");
+        if self.deferred.load(Relaxed) {
+            let ordinal = self.shared.submitted.fetch_add(1, SeqCst);
+            self.shared.events.lock().unwrap().push(format!("submit {ordinal}"));
+            return Ok(Enqueued((ordinal, mirror.to_owned(), parquet.to_owned())));
+        }
         copy(mirror, parquet)?;
-        Ok(true)
+        Ok(Finished(true))
+    }
+    fn complete(
+        &self,
+        pending: (usize, PathBuf, PathBuf),
+    ) -> LocalBoxFuture<'static, Result<bool>> {
+        let (ordinal, mirror, parquet) = pending;
+        let shared = Arc::clone(&self.shared);
+        poll_fn(move |cx| {
+                let expect = shared.expect.load(SeqCst);
+                let in_turn = shared.submitted.load(SeqCst) >= expect
+                    && shared.completed.load(SeqCst) == expect - 1 - ordinal;
+                if !in_turn {
+                    cx.waker().wake_by_ref();
+                    return NotReady;
+                }
+                shared.completed.fetch_add(1, SeqCst);
+                shared.events.lock().unwrap().push(format!("complete {ordinal}"));
+                Resolved(copy(&mirror, &parquet).map(|_| true).map_err(Into::into))
+            })
+            .boxed_local()
     }
     fn search(
         &self,
@@ -192,6 +233,31 @@ fn failed_publication_excludes_stale_rows_and_forces_full_rebuild_on_retry() {
     assert_eq!(updates[1].1, Some(Delta { remove : vec![1..2], add : vec![1..2] }));
     assert_eq!(updates[2].1, None);
     assert!(updates.iter().all(| (path, _) | * path == index));
+}
+#[test]
+fn enqueues_every_file_before_collecting_and_accepts_any_completion_order() {
+    let fixture = Fixture::new();
+    for name in ["a", "b", "c"] {
+        write(fixture.root.path().join(name), format!("{name} line\n")).unwrap();
+    }
+    fixture.backend.deferred.store(true, Relaxed);
+    fixture.backend.shared.expect.store(3, SeqCst);
+    let outcome = fixture.run("line");
+    assert_eq!(outcome.detail["indexes_used"], 3);
+    assert_eq!(outcome.detail["indexes_refreshed"], 3);
+    assert_eq!(outcome.detail["indexes_unavailable"], 0);
+    let events = fixture.backend.shared.events.lock().unwrap().clone();
+    assert_eq!(
+        events, ["submit 0", "submit 1", "submit 2", "complete 2", "complete 1",
+        "complete 0"]
+    );
+    let mut files: Vec<_> = outcome
+        .results
+        .iter()
+        .map(|fields| fields["File"].as_str().unwrap().to_owned())
+        .collect();
+    files.sort();
+    assert_eq!(files, ["a", "b", "c"]);
 }
 #[test]
 fn rebuilds_missing_and_corrupt_indexes_and_prunes_only_deleted_files() {

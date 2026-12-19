@@ -41,6 +41,12 @@ use crate::r::impl_resident_index_file::file_source::line_offsets;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use tokenizers::Tokenizer;
+use crate::a::task_result_kind::TaskResultKind;
+use crate::g::resident_task_handle::ResidentTaskHandle;
+use crate::r::impl_resident_index_file::file_indexer::FileIndexSubmission::{
+    Pending, Ready,
+};
+use futures::executor::block_on;
 /// Explicit configuration for an indexer with no persistent corpus stores.
 #[derive(Debug, Clone)]
 pub struct FileIndexConfig {
@@ -60,6 +66,23 @@ pub enum FileIndexOutcome {
     /// No searchable text (empty, blank, binary, non-UTF-8 or normalized to no chunks).
     NoText,
     Indexed(FileIndexResult),
+}
+/// Result of enqueueing a file: either already final or waiting for embedding tasks.
+pub enum FileIndexSubmission {
+    Ready(FileIndexOutcome),
+    Pending(PendingFileIndex),
+}
+/// Embedding tasks of one file that are enqueued but not yet collected.
+pub struct PendingFileIndex {
+    source: FileSource,
+    offsets: Vec<usize>,
+    entries: Vec<SnapshotEntry>,
+    groups: Vec<EmbedGroup>,
+}
+struct EmbedGroup {
+    kind: TaskResultKind,
+    task: ResidentTaskHandle,
+    lines: Vec<Range<usize>>,
 }
 /// Runs explicit embedding jobs without discovering sources or managing index files.
 pub struct FileIndexer {
@@ -173,7 +196,8 @@ impl FileIndexer {
                 ),
             );
         }
-        self.full_index(&source, &normalized, options)
+        let submission = self.submit_full(&source, &normalized, options)?;
+        self.wait(submission)
     }
     /// Indexes a physical text mirror already processed by the configured extra normalizer.
     /// Model-specific processing still runs; the extra hook is used for queries only on this path.
@@ -182,8 +206,19 @@ impl FileIndexer {
         request: FileIndexRequest<'_>,
         options: TaskOptions,
     ) -> Result<FileIndexOutcome, ResidentError> {
-        let Some(source) = self.read_source(request)? else { return Ok(NoText) };
-        self.full_index(&source, &source.text, options)
+        let submission = self.submit_normalized_file(request, options)?;
+        self.wait(submission)
+    }
+    /// Like `index_normalized_file`, but returns as soon as the embedding tasks are enqueued.
+    pub fn submit_normalized_file(
+        &self,
+        request: FileIndexRequest<'_>,
+        options: TaskOptions,
+    ) -> Result<FileIndexSubmission, ResidentError> {
+        let Some(source) = self.read_source(request)? else {
+            return Ok(Ready(NoText));
+        };
+        self.submit_full(&source, &source.text, options)
     }
     /// Stages an update from a caller-verified baseline. Ranges are one-based and half-open.
     /// For shifted lines the caller must invalidate both suffixes starting at the first shift.
@@ -197,7 +232,22 @@ impl FileIndexer {
         add: &[Range<usize>],
         options: TaskOptions,
     ) -> Result<FileIndexOutcome, ResidentError> {
-        let Some(source) = self.read_source(request)? else { return Ok(NoText) };
+        let submission = self
+            .submit_normalized_update(request, parquet, remove, add, options)?;
+        self.wait(submission)
+    }
+    /// Like `update_normalized_file`, but returns as soon as the embedding tasks are enqueued.
+    pub fn submit_normalized_update(
+        &self,
+        request: FileIndexRequest<'_>,
+        parquet: &Path,
+        remove: &[Range<usize>],
+        add: &[Range<usize>],
+        options: TaskOptions,
+    ) -> Result<FileIndexSubmission, ResidentError> {
+        let Some(source) = self.read_source(request)? else {
+            return Ok(Ready(NoText));
+        };
         let offsets = source.line_offsets();
         let end = offsets.len();
         if remove.iter().any(|r| r.start == 0 || r.is_empty())
@@ -206,24 +256,24 @@ impl FileIndexer {
             return Err(Config("invalid file index delta line ranges".into()));
         }
         let Ok(baseline) = self.open_file_index(parquet) else {
-            return self.full_index(&source, &source.text, options);
+            return self.submit_full(&source, &source.text, options);
         };
         let mut ranges = add.to_vec();
         let mut entries = Vec::new();
         let stamps = baseline.stamps();
         if stamps.is_empty() {
-            return self.full_index(&source, &source.text, options);
+            return self.submit_full(&source, &source.text, options);
         }
         for (id, _) in stamps {
             let payload = baseline.read(id);
             let Ok(meta) = ChunkMeta::decode(&payload.meta) else {
-                return self.full_index(&source, &source.text, options);
+                return self.submit_full(&source, &source.text, options);
             };
             let lines = meta.line_start as usize..meta.line_end as usize;
             if !source.matches(&meta) || lines.start == 0 || lines.is_empty()
                 || payload.vector.len() != self.header.vector_bytes()
             {
-                return self.full_index(&source, &source.text, options);
+                return self.submit_full(&source, &source.text, options);
             }
             if remove.iter().any(|old| lines.start < old.end && old.start < lines.end) {
                 let remaining = lines.start..lines.end.min(end);
@@ -233,10 +283,10 @@ impl FileIndexer {
             } else if lines.end <= end {
                 push_entry(&mut entries, &source, lines, &offsets, payload.vector)?;
             } else {
-                return self.full_index(&source, &source.text, options);
+                return self.submit_full(&source, &source.text, options);
             }
         }
-        self.embed_ranges(
+        self.submit_ranges(
             &source,
             &source.text,
             &offsets,
@@ -255,69 +305,110 @@ impl FileIndexer {
             self.max_file_bytes,
         )
     }
-    fn full_index(
+    fn submit_full(
         &self,
         source: &FileSource,
         text: &str,
         options: TaskOptions,
-    ) -> Result<FileIndexOutcome, ResidentError> {
+    ) -> Result<FileIndexSubmission, ResidentError> {
         let offsets = line_offsets(text);
         let ranges = (offsets.len() > 1).then(|| 1..offsets.len());
-        self.embed_ranges(source, text, &offsets, ranges, Vec::new(), options)
+        self.submit_ranges(source, text, &offsets, ranges, Vec::new(), options)
     }
-    fn embed_ranges(
+    fn wait(
+        &self,
+        submission: FileIndexSubmission,
+    ) -> Result<FileIndexOutcome, ResidentError> {
+        match submission {
+            Ready(outcome) => Ok(outcome),
+            Pending(pending) => block_on(self.complete(pending)),
+        }
+    }
+    fn submit_ranges(
         &self,
         source: &FileSource,
         text: &str,
         offsets: &[usize],
         ranges: impl IntoIterator<Item = Range<usize>>,
-        mut entries: Vec<SnapshotEntry>,
+        entries: Vec<SnapshotEntry>,
         options: TaskOptions,
-    ) -> Result<FileIndexOutcome, ResidentError> {
+    ) -> Result<FileIndexSubmission, ResidentError> {
         let chunker = passage_chunker(&self.tokenizer, self.chunking, &self.descriptor)?;
-        let source_offsets = source.line_offsets();
-        let batch_rows = (EMBED_TOKEN_BUDGET / self.chunking.max_tokens).max(1);
+        let group_rows = (EMBED_TOKEN_BUDGET / self.chunking.max_tokens).max(1);
+        let mut groups = Vec::new();
         for range in ranges {
             let line_offset = range.start - 1;
             let slice = &text[offsets[line_offset]..offsets[range.end - 1]];
             let chunks = chunker.split(slice).map_err(Task)?;
-            for batch in chunks.chunks(batch_rows) {
-                let texts = batch
+            for group in chunks.chunks(group_rows) {
+                let texts = group
                     .iter()
                     .map(|chunk| slice[chunk.byte_range.clone()].to_owned())
                     .collect();
-                let result = self.core.embed(texts, Passage, None, options.precision)?;
-                let rows = checked_rows(result, batch.len(), self.header.dimension)?;
-                if let Some(report) = &self.embedding_progress {
-                    report(batch.len());
-                }
-                for (chunk, values) in batch.iter().zip(rows) {
-                    let lines = (chunk.line_range.start
-                        + line_offset)..(chunk.line_range.end + line_offset);
-                    let vector = encode_vector(self.header.storage_dtype, &values)?;
-                    push_entry(
-                        &mut entries,
-                        source,
-                        lines,
-                        &source_offsets,
-                        SharedBytes(vector.into()),
-                    )?;
-                }
+                let (kind, task) = self
+                    .core
+                    .submit_embed(texts, Passage, options.precision)?;
+                let lines = group
+                    .iter()
+                    .map(|chunk| {
+                        (chunk.line_range.start
+                            + line_offset)..(chunk.line_range.end + line_offset)
+                    })
+                    .collect();
+                groups.push(EmbedGroup { kind, task, lines });
             }
         }
-        if entries.is_empty() {
-            return Ok(NoText);
+        if groups.is_empty() {
+            return Ok(Ready(self.outcome(entries)));
         }
         Ok(
-            Indexed(FileIndexResult {
-                header: self.header.clone(),
-                snapshot: Snapshot {
-                    token: SnapshotToken(0),
-                    max_stamp: entries.len() as u64,
-                    entries,
-                },
+            Pending(PendingFileIndex {
+                source: source.detached(),
+                offsets: source.line_offsets(),
+                entries,
+                groups,
             }),
         )
+    }
+    /// Awaits all embedding tasks of a submitted file and assembles its index.
+    /// Awaiting does not block the thread, so many files can be completed side by side.
+    pub async fn complete(
+        &self,
+        pending: PendingFileIndex,
+    ) -> Result<FileIndexOutcome, ResidentError> {
+        let PendingFileIndex { source, offsets, mut entries, groups } = pending;
+        for group in groups {
+            let count = group.lines.len();
+            let result = self.core.finish_async(group.kind, &group.task).await?;
+            let rows = checked_rows(result, count, self.header.dimension)?;
+            if let Some(report) = &self.embedding_progress {
+                report(count);
+            }
+            for (lines, values) in group.lines.into_iter().zip(rows) {
+                let vector = encode_vector(self.header.storage_dtype, &values)?;
+                push_entry(
+                    &mut entries,
+                    &source,
+                    lines,
+                    &offsets,
+                    SharedBytes(vector.into()),
+                )?;
+            }
+        }
+        Ok(self.outcome(entries))
+    }
+    fn outcome(&self, entries: Vec<SnapshotEntry>) -> FileIndexOutcome {
+        if entries.is_empty() {
+            return NoText;
+        }
+        Indexed(FileIndexResult {
+            header: self.header.clone(),
+            snapshot: Snapshot {
+                token: SnapshotToken(0),
+                max_stamp: entries.len() as u64,
+                entries,
+            },
+        })
     }
     pub(crate) fn embed_query(
         &self,

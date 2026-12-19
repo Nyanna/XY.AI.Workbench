@@ -22,6 +22,9 @@ use crate::a::shared_bytes::SharedBytes;
 use crate::a::snapshot_token::SnapshotToken;
 use crate::d::snapshot::Snapshot;
 use crate::r::impl_resident_index_file::file_index_result::FileIndexResult;
+use super::FileIndexSubmission::{Pending, Ready};
+use futures::executor::block_on;
+use futures::future::join_all;
 #[test]
 fn incomplete_embedding_results_are_rejected() {
     assert!(checked_rows(TaskResult::Embeddings(vec![vec![1.0; 2]]), 2, 2).is_err());
@@ -181,6 +184,69 @@ fn cpu_file_index_uses_preprocessed_passages_and_original_lines() {
         read_dir(& dir.0).unwrap().filter_map(Result::ok).filter(| entry | entry.path()
         .extension().is_some_and(| ext | ext == "parquet")).count(), 1
     );
+    indexer.shutdown().unwrap();
+}
+#[test]
+fn submitted_files_complete_in_any_order_with_the_blocking_result() {
+    let dir = Scratch::new();
+    let options = TaskOptions {
+        precision: Precision::MOST_PRECISE,
+    };
+    let config = FileIndexConfig {
+        model_dir: Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("model/multilingual-e5-small"),
+        devices: CpuOnly,
+        chunking: ChunkingConfig {
+            max_tokens: 18,
+            overlap_tokens: 0,
+        },
+        max_file_bytes: 64 * 1024,
+        workers: Some(2),
+    };
+    let indexer = FileIndexer::open(config).unwrap();
+    let names = ["a.txt", "b.txt", "c.txt"];
+    for (i, name) in names.iter().enumerate() {
+        write(dir.0.join(name), format!("file {i}\n").repeat(400 + i * 100)).unwrap();
+    }
+    let request = |name| FileIndexRequest {
+        document_root: &dir.0,
+        relative_path: Path::new(name),
+    };
+    let mut pending = Vec::new();
+    for name in names {
+        match indexer.submit_normalized_file(request(name), options).unwrap() {
+            Pending(file) => pending.push((name, file)),
+            Ready(_) => panic!("expected enqueued tasks"),
+        }
+    }
+    assert!(pending.iter().all(| (_, file) | file.groups.len() > 1));
+    pending.reverse();
+    let finished = block_on(
+        join_all(
+            pending
+                .into_iter()
+                .map(|(name, file)| {
+                    let indexer = &indexer;
+                    async move { (name, indexer.complete(file).await) }
+                }),
+        ),
+    );
+    assert_eq!(finished.len(), names.len());
+    for (name, outcome) in finished {
+        let Indexed(result) = outcome.unwrap() else {
+            panic!("expected a file index");
+        };
+        let Indexed(expected) = indexer
+            .index_normalized_file(request(name), options)
+            .unwrap() else {
+            panic!("expected a file index");
+        };
+        let (left, right) = (dir.0.join("left.parquet"), dir.0.join("right.parquet"));
+        result.write_parquet(&left).unwrap();
+        expected.write_parquet(&right).unwrap();
+        assert_eq!(result.chunk_count(), expected.chunk_count());
+        assert_eq!(read(& left).unwrap(), read(& right).unwrap());
+    }
     indexer.shutdown().unwrap();
 }
 #[test]

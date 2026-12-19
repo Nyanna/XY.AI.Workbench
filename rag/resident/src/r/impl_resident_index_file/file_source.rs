@@ -11,6 +11,7 @@ pub(super) struct FileSource {
     root: String,
     path: String,
     pub(super) text: String,
+    len: usize,
     mtime: (i64, u32),
 }
 impl FileSource {
@@ -97,6 +98,7 @@ impl FileSource {
             Some(Self {
                 root: root_name.to_owned(),
                 path: parts.join("/"),
+                len: text.len(),
                 text,
                 mtime,
             }),
@@ -104,6 +106,16 @@ impl FileSource {
     }
     pub(super) fn line_offsets(&self) -> Vec<usize> {
         line_offsets(&self.text)
+    }
+    /// Copy without the text; sufficient for `chunk_meta` and `matches`.
+    pub(super) fn detached(&self) -> Self {
+        Self {
+            root: self.root.clone(),
+            path: self.path.clone(),
+            text: String::new(),
+            len: self.len,
+            mtime: self.mtime,
+        }
     }
     pub(super) fn chunk_meta(
         &self,
@@ -129,7 +141,7 @@ impl FileSource {
             line_start: u32::try_from(lines.start).map_err(|_| bad_range())?,
             line_end: u32::try_from(lines.end).map_err(|_| bad_range())?,
             chunk: u32::try_from(chunk).map_err(|_| bad_range())?,
-            file_len: self.text.len() as u64,
+            file_len: self.len as u64,
             mtime_secs: self.mtime.0,
             mtime_nanos: Some(self.mtime.1),
         })
