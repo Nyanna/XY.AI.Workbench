@@ -25,7 +25,6 @@ fn semantic_query(root: &Path) -> Value {
     from_slice(&output.stdout).unwrap()
 }
 #[test]
-#[ignore = "requires CUDA and the local multilingual-e5-small model"]
 fn dual_cli_semantic_smoke_reuses_indexes_after_process_restart() {
     let root = tempdir().unwrap();
     create_dir(root.path().join("fruit")).unwrap();
