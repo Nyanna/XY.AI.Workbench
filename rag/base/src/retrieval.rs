@@ -16,6 +16,7 @@ use crate::layers::grep_layer::GrepLayer;
 use crate::layers::merge_layer::MergeLayer;
 use crate::layers::resident::{ResidentLayer, ResidentProgress};
 use crate::layers::trigram::TrigramLayer;
+use std::time::Instant;
 pub fn prepare_query(
     args: &[String],
     mut fields: Map<String, Value>,
@@ -90,6 +91,7 @@ pub(crate) async fn execute_with_progress(
     filter: PathFilter,
     progress: Option<ResidentProgress>,
 ) -> Result<Value> {
+    let started = Instant::now();
     let resident = match resident_model {
         Some(model) => {
             ResidentLayer::for_model(
@@ -101,21 +103,41 @@ pub(crate) async fn execute_with_progress(
     let persistence = PersistenceManager::new(root)?;
     query.set_document_root(persistence.root.clone());
     let registry = build_default_registry(
-        resident.with_progress(progress),
+        resident.with_progress(progress.clone()),
         &persistence.root,
         &filter,
     );
     let mut engine = Engine::new(registry, persistence, mode);
     engine.start_background();
+    let layers_started = Instant::now();
     let result = engine.run_query(query).await;
+    let shutdown_started = Instant::now();
     engine.shutdown(result.is_err()).await;
-    spawn_blocking(move || drop(engine)).await?;
-    let (result_set, statuses) = result?;
-    let results: Vec<_> = result_set
-        .entries()
-        .iter()
-        .map(|e| Object(e.to_dict()))
-        .collect();
-    let layers: Vec<_> = statuses.iter().map(status_to_json).collect();
-    Ok(json!({ "results" : results, "layers" : layers }))
+    let dropped = spawn_blocking(move || drop(engine)).await;
+    let output_started = Instant::now();
+    let output = (|| {
+        dropped?;
+        let (result_set, statuses) = result?;
+        let results: Vec<_> = result_set
+            .entries()
+            .iter()
+            .map(|e| Object(e.to_dict()))
+            .collect();
+        let layers: Vec<_> = statuses.iter().map(status_to_json).collect();
+        Ok(json!({ "results" : results, "layers" : layers }))
+    })();
+    if let Some(report) = progress {
+        let finished = Instant::now();
+        report(
+            format_args!(
+                "Retrieval timings: total_us={} setup_us={} layers_us={} shutdown_us={} output_us={}",
+                finished.duration_since(started).as_micros(), layers_started
+                .duration_since(started).as_micros(), shutdown_started
+                .duration_since(layers_started).as_micros(), output_started
+                .duration_since(shutdown_started).as_micros(), finished
+                .duration_since(output_started).as_micros()
+            ),
+        );
+    }
+    output
 }

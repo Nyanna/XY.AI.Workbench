@@ -11,6 +11,13 @@ use crate::openapi::request::query::post::json::QueryRequest::QueryRequest;
 use crate::openapi::QueryClient::QueryClient;
 use crate::openapi::QueryClientImpl::QueryClientImpl;
 use crate::openapi::QueryServer::QueryServer;
+fn timing_fields(line: &str) -> HashMap<&str, u128> {
+    line.split_whitespace()
+        .filter_map(|field| field.split_once('='))
+        .filter(|(key, _)| key.ends_with("_us"))
+        .map(|(key, value)| (key, value.parse().unwrap()))
+        .collect()
+}
 #[test]
 fn query_runs_over_http_with_independent_filters() {
     let root = tempdir().unwrap();
@@ -62,12 +69,16 @@ fn query_runs_over_http_with_independent_filters() {
     assert_eq!(path.extension().unwrap(), "log");
     let log = read_to_string(&path).unwrap();
     let lines: Vec<_> = log.lines().collect();
-    assert_eq!(lines.len(), 2);
+    assert_eq!(lines.len(), 4);
     assert!(lines[0].starts_with("timestamp_ms="));
     assert!(
         lines[0].ends_with(& format!("Listening on {address}; server log: {path:?}"))
     );
-    assert!(lines[1].contains("POST /query status=200 elapsed_ms="));
+    assert!(lines[1].contains("Retrieval timings: total_us="));
+    assert!(lines[2].contains("POST /query status=200 elapsed_ms="));
+    let timings = timing_fields(lines[2]);
+    let parts = timings["decode_us"] + timings["query_us"] + timings["encode_us"];
+    assert!((parts..= parts + 2).contains(& timings["elapsed_us"]));
     assert!(! log.contains("needle"));
 }
 #[test]
@@ -145,7 +156,18 @@ fn http_semantic_query_records_resident_progress_before_http_status() {
     let selected = log.find("Resident: selected files=1").unwrap();
     let failed = log.find("Resident: could not open indexer:").unwrap();
     let completed = log.find("POST /query status=200").unwrap();
-    assert!(selected < failed && failed < completed);
+    let resident = log.find("Resident timings: total_us=").unwrap();
+    let retrieval = log.find("Retrieval timings: total_us=").unwrap();
+    assert!(
+        selected < failed && failed < resident && resident < retrieval && retrieval <
+        completed
+    );
+    let timing_line = log[resident..].lines().next().unwrap();
+    let timings = timing_fields(timing_line);
+    assert_eq!(timings["search_us"], 0);
+    assert_eq!(timings["original_lines_us"], 0);
+    assert!(timings["total_us"] >= timings["discover_us"] + timings["open_indexer_us"]);
+    assert!(timing_line.contains("indexes_unavailable=1"));
 }
 #[test]
 fn start_reports_a_port_in_use() {

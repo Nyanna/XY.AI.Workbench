@@ -479,7 +479,12 @@ async fn cpu_file_indexes_follow_corpus_changes_and_return_original_lines() {
         workers: Some(2),
     });
     layer.config.devices = CpuOnly;
-    let layer = Arc::new(layer);
+    let log = Arc::new(Mutex::new(Vec::new()));
+    let messages = Arc::clone(&log);
+    let report: ResidentProgress = Arc::new(move |message| {
+        messages.lock().unwrap().push(message.to_string())
+    });
+    let layer = Arc::new(layer.with_progress(Some(report)));
     let mut registry = LayerRegistry::new();
     registry.register(layer.clone()).unwrap();
     let engine = Engine::new(
@@ -495,6 +500,25 @@ async fn cpu_file_indexes_follow_corpus_changes_and_return_original_lines() {
     scoped.set("include", json!(["left/fruit.txt"]));
     scoped.set("semanticQuery", json!("CaféCamel Straße und Mango"));
     let (result, detail) = semantic_results(&engine, &scoped).await;
+    {
+        let messages = log.lock().unwrap();
+        let timings = messages
+            .iter()
+            .find_map(|line| line.strip_prefix("Resident search timings: "))
+            .unwrap();
+        let phases: Vec<_> = timings
+            .split_whitespace()
+            .map(|field| {
+                let (phase, micros) = field.split_once('=').unwrap();
+                assert!(micros.parse::< u128 > ().is_ok());
+                phase
+            })
+            .collect();
+        assert_eq!(
+            phases, ["compose_view_us", "query_embedding_us", "search_init_us",
+            "similarity_us", "decode_hits_us", "search_shutdown_us"]
+        );
+    }
     assert_eq!(detail["indexes_refreshed"], 1);
     assert!(fruit_index.is_file());
     assert!(! spare_index.exists() && ! motor_index.exists());

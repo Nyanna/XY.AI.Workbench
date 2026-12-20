@@ -179,6 +179,17 @@ impl Resident {
         top_k: usize,
         options: TaskOptions,
     ) -> Result<Vec<LineHit>, ResidentError> {
+        self.search_file_index_with_timings(index, query, top_k, options, |_, _| {})
+    }
+    /// Reports wall time for each search phase that runs, including failed phases.
+    pub fn search_file_index_with_timings(
+        &self,
+        index: &FileIndex,
+        query: &str,
+        top_k: usize,
+        options: TaskOptions,
+        mut report: impl FnMut(&'static str, Duration),
+    ) -> Result<Vec<LineHit>, ResidentError> {
         let files = self.file_settings()?;
         if index
             .header
@@ -194,32 +205,55 @@ impl Resident {
         if query.trim().is_empty() {
             return Ok(Vec::new());
         }
-        let vector = self.core.embed_query(&query, options.precision)?;
+        let started = Instant::now();
+        let vector = self.core.embed_query(&query, options.precision);
+        report("query_embedding", started.elapsed());
+        let vector = vector?;
+        let started = Instant::now();
         let core = ResidentCore::open_index(
             files.descriptor.clone(),
             self.config.devices,
             self.config.workers,
             Arc::clone(&index.index),
-        )?;
+        );
+        report("search_init", started.elapsed());
+        let core = core?;
+        let started = Instant::now();
         let hits = core
-            .similarity(vector, &index.index.id().0, top_k, options.precision)?;
-        hits.into_iter()
-            .map(|hit| {
-                let payload = index.index.read(hit.id);
-                let meta = ChunkMeta::decode(&payload.meta)
-                    .map_err(|error| IndexError(
-                        format!("entry {:?}: invalid line metadata: {error}", hit.id),
-                    ))?;
-                if meta.line_start == 0 || meta.line_end <= meta.line_start {
-                    return Err(IndexError("invalid source line interval".into()));
-                }
-                Ok(LineHit {
-                    source: (index.source)(hit.id)?,
-                    line_range: meta.line_start as usize..meta.line_end as usize,
-                    score: hit.score,
-                })
-            })
-            .collect()
+            .similarity(vector, &index.index.id().0, top_k, options.precision);
+        report("similarity", started.elapsed());
+        let hits = hits
+            .and_then(|hits| {
+                let started = Instant::now();
+                let lines = hits
+                    .into_iter()
+                    .map(|hit| {
+                        let payload = index.index.read(hit.id);
+                        let meta = ChunkMeta::decode(&payload.meta)
+                            .map_err(|error| IndexError(
+                                format!(
+                                    "entry {:?}: invalid line metadata: {error}", hit.id
+                                ),
+                            ))?;
+                        if meta.line_start == 0 || meta.line_end <= meta.line_start {
+                            return Err(
+                                IndexError("invalid source line interval".into()),
+                            );
+                        }
+                        Ok(LineHit {
+                            source: (index.source)(hit.id)?,
+                            line_range: meta.line_start as usize..meta.line_end as usize,
+                            score: hit.score,
+                        })
+                    })
+                    .collect();
+                report("decode_hits", started.elapsed());
+                lines
+            });
+        let started = Instant::now();
+        drop(core);
+        report("search_shutdown", started.elapsed());
+        hits
     }
     fn file_settings(&self) -> Result<&FileSettings, ResidentError> {
         self.files
@@ -236,3 +270,4 @@ fn compatible_vector(current: &IndexHeader, expected: &IndexHeader) -> bool {
 #[cfg(test)]
 #[path = "test/resident_file_api.rs"]
 mod tests;
+use std::time::{Duration, Instant};

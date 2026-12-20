@@ -15,7 +15,7 @@ use resident::{
 };
 use serde_json::Value::{Array, Null, Object};
 use serde_json::{json, Map, Value};
-use super::backend::{Backend, ResidentBackend, NORMALIZER_ID};
+use super::backend::{Backend, ResidentBackend, ResidentProgress, NORMALIZER_ID};
 use super::mirror::Prepared::{NoText, Ready};
 use super::mirror::Started::{Settled, Waiting};
 use super::mirror::{read_normalized, read_original, Mirror, Prepared, Ticket};
@@ -29,7 +29,6 @@ use crate::layers::corpus_files::{
 };
 use crate::layers::dir_cache::{DirCache, PathFilter};
 use crate::layers::trigram::normalize::normalize;
-pub(crate) type ResidentProgress = Arc<dyn Fn(Arguments<'_>) + Send + Sync>;
 const PROGRESS_INTERVAL: Duration = Duration::from_secs(5);
 /// Opt-in retrieval over a query-scoped view of per-source Resident indexes.
 pub struct ResidentLayer {
@@ -154,6 +153,7 @@ impl Layer for ResidentLayer {
                             Arc::new(ResidentBackend {
                                 resident,
                                 options,
+                                search_progress: progress.clone(),
                                 progress: progress
                                     .clone()
                                     .map(|report| {
@@ -207,6 +207,7 @@ fn retrieve<B: Backend>(
     mut report: impl FnMut(Arguments<'_>),
     open_backend: impl FnOnce() -> Result<Arc<B>>,
 ) -> Result<Retrieval> {
+    let started = Instant::now();
     report(format_args!("Resident: discovering files"));
     let (root, scope, prefix) = search_scope(query)?;
     let filter = PathFilter::new(
@@ -239,6 +240,7 @@ fn retrieve<B: Backend>(
     detail.insert("files_selected".into(), json!(candidates.len()));
     let mut results = Vec::new();
     let mut tally = Tally::new();
+    let open_started = Instant::now();
     let backend = if candidates.is_empty() || top_k == 0 {
         None
     } else {
@@ -257,8 +259,10 @@ fn retrieve<B: Backend>(
             }
         }
     };
-    let mirror_dir = {
+    let lock_started = Instant::now();
+    let (mirror_dir, prepare_started, prune_started) = {
         let mirror = Mirror::lock(storage, &root)?;
+        let prepare_started = Instant::now();
         if let Some(backend) = &backend {
             report(format_args!("Resident: preparing indexes files={files_total}"));
             let backend = backend.as_ref();
@@ -301,11 +305,13 @@ fn retrieve<B: Backend>(
                 }
             }
         }
+        let prune_started = Instant::now();
         if let Err(error) = mirror.prune(Path::new(&prefix)) {
             diagnose(&mut tally.diagnostics, format!("{error:#}"));
         }
-        mirror.directory().to_owned()
+        (mirror.directory().to_owned(), prepare_started, prune_started)
     };
+    let prune_finished = Instant::now();
     let Tally { selected, indexes, refreshed, unavailable, no_text, mut diagnostics } = tally;
     if unavailable > 0 && selected.is_empty() && no_text == 0 {
         detail
@@ -316,11 +322,18 @@ fn retrieve<B: Backend>(
     detail.insert("indexes_refreshed".into(), json!(refreshed));
     detail.insert("indexes_unavailable".into(), json!(unavailable));
     detail.insert("files_without_text".into(), json!(no_text));
+    let mut search_us = 0;
+    let mut original_lines_us = 0;
     if let Some(backend) = backend.filter(|_| !indexes.is_empty()) {
         report(format_args!("Resident: searching indexes={}", indexes.len()));
-        match backend.search(indexes, text, top_k) {
+        let search_started = Instant::now();
+        let hits = backend.search(indexes, text, top_k);
+        search_us = search_started.elapsed().as_micros();
+        match hits {
             Ok(hits) => {
+                let lines_started = Instant::now();
                 results = original_lines(&mirror_dir, &selected, hits, &mut diagnostics);
+                original_lines_us = lines_started.elapsed().as_micros();
             }
             Err(error) => {
                 detail
@@ -334,6 +347,18 @@ fn retrieve<B: Backend>(
     if !diagnostics.is_empty() {
         detail.insert("diagnostics".into(), json!(diagnostics));
     }
+    let finished = Instant::now();
+    report(
+        format_args!(
+            "Resident timings: total_us={} discover_us={} open_indexer_us={} mirror_lock_us={} prepare_indexes_us={} prune_us={} search_us={search_us} original_lines_us={original_lines_us} files_selected={files_total} indexes_used={} indexes_refreshed={refreshed} indexes_unavailable={unavailable}",
+            finished.duration_since(started).as_micros(), open_started
+            .duration_since(started).as_micros(), lock_started
+            .duration_since(open_started).as_micros(), prepare_started
+            .duration_since(lock_started).as_micros(), prune_started
+            .duration_since(prepare_started).as_micros(), prune_finished
+            .duration_since(prune_started).as_micros(), selected.len()
+        ),
+    );
     report(format_args!("Resident: finished results={}", results.len()));
     Ok(Retrieval { results, detail })
 }

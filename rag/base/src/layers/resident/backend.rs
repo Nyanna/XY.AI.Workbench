@@ -13,7 +13,10 @@ use resident::{
     LineHit, Resident, TaskOptions,
 };
 use tempfile::{Builder, TempPath};
+use std::time::Instant;
+use std::fmt::Arguments;
 pub(super) const NORMALIZER_ID: &str = "rag.trigram.v1";
+pub(crate) type ResidentProgress = Arc<dyn Fn(Arguments<'_>) + Send + Sync>;
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(super) struct Delta {
     pub(super) remove: Vec<Range<usize>>,
@@ -44,6 +47,7 @@ pub(super) trait Backend {
 pub(super) struct ResidentBackend {
     pub(super) resident: Arc<Resident>,
     pub(super) options: TaskOptions,
+    pub(super) search_progress: Option<ResidentProgress>,
     pub(super) progress: Option<Arc<dyn Fn(usize) + Send + Sync>>,
 }
 pub(super) struct Publication {
@@ -160,7 +164,31 @@ impl Backend for ResidentBackend {
         query: &str,
         top_k: usize,
     ) -> Result<Vec<LineHit>> {
-        let view = FileIndex::compose("rag.resident", indexes)?;
-        Ok(self.resident.search_file_index(&view, query, top_k, self.options)?)
+        let Some(report) = &self.search_progress else {
+            let view = FileIndex::compose("rag.resident", indexes)?;
+            return Ok(
+                self.resident.search_file_index(&view, query, top_k, self.options)?,
+            );
+        };
+        let started = Instant::now();
+        let view = FileIndex::compose("rag.resident", indexes);
+        let mut phases = vec![
+            format!("compose_view_us={}", started.elapsed().as_micros())
+        ];
+        let result = view
+            .and_then(|view| {
+                self.resident
+                    .search_file_index_with_timings(
+                        &view,
+                        query,
+                        top_k,
+                        self.options,
+                        |phase, elapsed| {
+                            phases.push(format!("{phase}_us={}", elapsed.as_micros()));
+                        },
+                    )
+            });
+        report(format_args!("Resident search timings: {}", phases.join(" ")));
+        Ok(result?)
     }
 }

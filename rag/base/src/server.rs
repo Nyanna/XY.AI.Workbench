@@ -170,26 +170,47 @@ impl QueryServer for Server {
         body: &str,
     ) -> (u16, Option<String>, String) {
         let started = Instant::now();
-        let is_query = method.eq_ignore_ascii_case("POST") && path == "/query";
-        let result = if is_query {
-            let response = match from_str::<Value>(body) {
-                Ok(node) if node.is_object() => self.runQuery(QueryRequest::new(node)),
-                _ => bad_request("Request body must be a JSON object"),
-            };
-            let status = response
-                .status_code()
-                .and_then(|code| code.parse().ok())
-                .unwrap_or(500);
-            (status, response.content_type().map(str::to_owned), response.body())
-        } else {
-            (404, Some("text/plain".to_owned()), format!("not found: {method} {path}"))
+        if !method.eq_ignore_ascii_case("POST") || path != "/query" {
+            let result = (
+                404,
+                Some("text/plain".to_owned()),
+                format!("not found: {method} {path}"),
+            );
+            self.log
+                .record(
+                    format_args!(
+                        "Unmatched request status={} elapsed_ms={}", result.0, started
+                        .elapsed().as_millis()
+                    ),
+                );
+            return result;
+        }
+        let decoded = from_str::<Value>(body);
+        let query_started = Instant::now();
+        let response = match decoded {
+            Ok(node) if node.is_object() => self.runQuery(QueryRequest::new(node)),
+            _ => bad_request("Request body must be a JSON object"),
         };
-        let route = if is_query { "POST /query" } else { "Unmatched request" };
+        let encode_started = Instant::now();
+        let status = response
+            .status_code()
+            .and_then(|code| code.parse().ok())
+            .unwrap_or(500);
+        let result = (
+            status,
+            response.content_type().map(str::to_owned),
+            response.body(),
+        );
+        let finished = Instant::now();
+        let elapsed = finished.duration_since(started);
         self.log
             .record(
                 format_args!(
-                    "{route} status={} elapsed_ms={}", result.0, started.elapsed()
-                    .as_millis()
+                    "POST /query status={status} elapsed_ms={} elapsed_us={} decode_us={} query_us={} encode_us={}",
+                    elapsed.as_millis(), elapsed.as_micros(), query_started
+                    .duration_since(started).as_micros(), encode_started
+                    .duration_since(query_started).as_micros(), finished
+                    .duration_since(encode_started).as_micros()
                 ),
             );
         result
