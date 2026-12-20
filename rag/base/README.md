@@ -24,6 +24,7 @@ The engine does one thing: it returns well-tagged evidence about **where** somet
 | Lossless by reference | Full outputs stay cached. Reductions are views, never deletions. |
 
 The reasoning behind them:
+
 - Retrieval methods (lexical, sparse, dense, multi-vector, cross-encoder) are points on a continuum, not competing categories. They are therefore modeled as layers.
 - A retriever is a weaker model than the agent that uses it. It should widen and order the field of view, not replace judgment.
 - Cheap, deterministic, always-current layers come first. Expensive learned layers refine and extend them.
@@ -32,11 +33,13 @@ The reasoning behind them:
 ## 3. How it works
 
 **Layers** are independent signal producers. Each one has its own granularity and index format.
+
 - A layer decides whether it applies to a query.
 - A layer either **generates** candidates from the whole scope or **refines** candidates it is given.
 - A layer reports an explicit status for each call: ran, aborted or skipped. An empty result can therefore be told apart from "did not run".
 
 **Signals** are names attached to hits, and the engine knows no semantics for them. Meaning comes from combinations, which the agent interprets through each layer's status:
+
 - Text layers only: the passage states it literally.
 - A derived layer only (summary, generated question): an abstraction or paraphrase. It points to where reading pays off.
 - Both: the strongest evidence.
@@ -60,7 +63,8 @@ The catalogue is ordered by total cost (build plus query).
 | 7 | Word-level BM25 | Cheap build | Planned |
 | 8 | Symbol / AST index | Per language | Planned |
 | 9 | Formula structure | Specialized | Planned |
-| 10–12 | Learned sparse, static embeddings, dense bi-encoder | Encoder runs | Planned |
+| 10–11 | Learned sparse, static embeddings | Encoder runs | Planned |
+| 12 | Dense bi-encoder | Semantic search over embedded chunks | **Implemented** (`ResidentLayer`) |
 | 13 | Derived views (summaries, generated questions) | LLM call per unit | Planned |
 | 14–15 | Late interaction (exact MaxSim, sidecar token vectors) | Encoder run | Planned |
 | – | Post-processing: merge duplicates | – | **Implemented** (`MergeLayer`) |
@@ -70,6 +74,7 @@ Beyond the ranking, cross-encoders, LLM rerankers and the agent itself form the 
 ### Implemented today
 
 **Engine and framework** (`src/core`)
+
 - **Query**: a weakly typed field object. It carries the search text, directory, `maxResults` and similar fields, and layers read what they need.
 - **ResultSet**: a thread-safe container that all layers write into.
 - **Layer trait**: ID, stage, dependencies, applicability, `run` and optional background work.
@@ -82,6 +87,7 @@ Beyond the ranking, cross-encoders, LLM rerankers and the agent itself form the 
   - Each layer store has key/value data, sidecar file paths and a cursor.
 
 **Layers** (`src/layers`)
+
 - **Glob**: finds files and directories by pattern.
 - **Grep**: searches file contents with regular expressions. It rates search tokens by specificity and builds excerpts with marked matches.
 - **Trigram**: a gated text search. It normalizes text (Unicode, accents, case, CamelCase splitting) and builds a per-file trigram signature.
@@ -94,6 +100,27 @@ Beyond the ranking, cross-encoders, LLM rerankers and the agent itself form the 
 
 **CLI** (`xyrag`): runs on demand with no daemon. It takes arguments or JSON queries and prints results and layer status as JSON or YAML.
 
+#### Resident: semantic search
+
+[`ResidentLayer`](src/layers/resident/layer.rs) is an opt-in dense embedding search layer backed by the [Resident engine](../resident/README.md). A non-blank `semanticQuery` enables it; supplying `query` as well runs lexical search alongside it. Setting a model path alone does not enable Resident.
+
+- **Model:** The default is `multilingual-e5-small` in `../resident/model/multilingual-e5-small` relative to the build-time `rag/base` source directory. Use `--resident-model DIR` on the CLI or `residentModel` in an HTTP request to select a compatible local model directory. `--precision` / `precision` is an optional Resident task preference from 0 to 255, not a relevance threshold.
+- **Scope and indexing:** Resident indexes eligible text files in the requested `directory` under `root` (the whole root by default), subject to include/exclude filters and a 5 MiB file size limit. It builds missing indexes and refreshes changed files during the query. A normalized `.text` mirror and an `.index.parquet` index are stored per source file under `<root>/.xyrag/layers/resident/mirror/<relative-file>/`. Compatible indexes for unchanged files are reused across process restarts. The search uses only available indexes from the current scope and filters.
+- **Matches and scores:** `maxResults` (`--max-results`, default 50) limits the most similar chunks across the selected indexes before grouping by file. Each file result includes `File`, the original non-blank `Lines` covered by those chunks, and `ResidentScore` (the best finite score among those chunks, when available). Results are not ordered by `ResidentScore`.
+- **Diagnostics:** The `resident` layer's `detail` includes `indexes_used`, `indexes_refreshed`, and `indexes_unavailable`. See `detail.error` or `detail.diagnostics` for model, indexing, or search problems.
+
+CLI example:
+
+```
+xyrag --root /path/to/corpus --max-results 10 \
+  'semanticQuery=how failed requests are retried'
+```
+
+Equivalent JSON body for `POST /query`:
+
+```
+{"root":"/path/to/corpus","json":{"semanticQuery":"how failed requests are retried"},"maxResults":10}
+```
 
 ## 5. Why this is generic
 
