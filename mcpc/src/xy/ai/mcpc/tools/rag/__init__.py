@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from http.client import HTTPException
 from pathlib import Path
 from typing import Any
-from xy.ai.mcpc.tools._tool_helpers import batch_schema, handle_batch_tool, truncate_match_line
+from xy.ai.mcpc.tools._tool_helpers import batch_schema, format_match_line, handle_batch_tool
 from xy.ai.mcpc.tools.function_registry import FunctionRegistry
 from xy.ai.mcpc.tools.rag._process import RagProcess
 from xy.ai.mcpc.tools.results import BatchResult, ItemError, ItemResult
@@ -110,7 +110,7 @@ def _visible_results(root: Path, results: list[Any]) -> list[dict[str, Any]]:
                 'ResidentScore')}
         lines = entry.get('Lines')
         if isinstance(lines, dict):
-            entry['Lines'] = {key: truncate_match_line(text)[0] if isinstance(
+            entry['Lines'] = {key: format_match_line(text)[0] if isinstance(
                 text, str) else text for key, text in lines.items()}
         visible.append(entry)
     return visible

@@ -72,9 +72,10 @@ def test_rag_diagnostics_are_per_item_and_do_not_hide_warnings(registry: ToolReg
 
 @pytest.mark.parametrize('enabled_tools', [(), ('ast_read',), ('ast_read', 'read_file')], ids=['plain', 'nodes', 'nodes-with-line-numbers'])
 def test_rag_truncates_long_matches_in_the_middle(registry: ToolRegistry, tmp_path: Path, xyrag: Mock, enabled_tools: tuple[str, ...]) -> None:
-    head = '    return "'.ljust(150, 'a')
+    head = 'return "start \t end'.ljust(150, 'a')
+    raw_head = head.replace(' \t ', '   \t\t   ')
     tail = '"'.rjust(150, 'z')
-    long_line = f'{head}REMOVE THIS MIDDLE{tail}'
+    long_line = f'    {raw_head}REMOVE THIS MIDDLE{tail} \t'
     expected = f'{head}…{tail}'
     (tmp_path / 'sample.py').write_text(f'def sample():\n{long_line}\n', encoding='utf-8')
     xyrag.return_value = _response({'File': 'sample.py', 'Lines': {'2': long_line}})

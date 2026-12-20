@@ -4,6 +4,7 @@ from typing import Any, Callable, TypeVar
 from xy.ai.mcpc.tools.tool_registry import ToolResult
 from xy.ai.mcpc.tools.tool_context import ToolContext
 from xy.ai.mcpc.tools.results import BatchResult
+import re
 __all__ = [
     'require_items',
     'handle_batch_tool',
@@ -12,12 +13,14 @@ __all__ = [
     'batch_schema',
     'resolve_script_source',
     'MATCH_LINE_LENGTH',
-    'truncate_match_line']
+    'format_match_line']
 MATCH_LINE_LENGTH = 300
 T = TypeVar('T')
 ResultPayload = Callable[[Any], dict[str, Any]]
 
-def truncate_match_line(text: str) -> tuple[str, bool]:
+def format_match_line(text: str) -> tuple[str, bool]:
+    """Trim and collapse runs of spaces and tabs before truncating a match line."""
+    text = re.sub('([ \\t])\\1+', '\\1', text.strip())
     if len(text) <= MATCH_LINE_LENGTH:
         return (text, False)
     half = MATCH_LINE_LENGTH // 2

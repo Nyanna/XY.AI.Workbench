@@ -33,3 +33,12 @@ def test_read_file_enables_search_line_numbers_for_location_intents(registry: To
     [read_result] = _call(registry, session, 'read_file', [{'path': str(
         tmp_path / file_match['path']), 'min_line': lineno, 'max_line': lineno}])
     assert read_result['content'] == '  needle\n'
+
+def test_search_normalizes_match_whitespace_before_truncating(registry: ToolRegistry, tmp_path: Path) -> None:
+    path = tmp_path / 'sample.txt'
+    raw_match = ' \tneedle' + ' ' * 350 + '\t\t  haystack \t'
+    path.write_text(f'{raw_match}\n', encoding='utf-8')
+    session = Session(id='search-whitespace', enabled_tools={'search'})
+    item = {'directory': [str(tmp_path)], 'pattern': 'needle {350}', 'file_include_mask': ['*.txt']}
+    [result] = _call(registry, session, 'search', [item])
+    assert result['matches'] == [{'path': path.name, 'matches': ['needle \t haystack']}]

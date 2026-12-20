@@ -9,7 +9,7 @@ from xy.ai.mcpc.tools.tool_registry import ToolDefinition, ToolFeature, ToolRegi
 from xy.ai.mcpc.tools.tool_context import ToolContext
 from xy.ai.mcpc.tools.process import LaunchError, ProcessResult, run_process
 from xy.ai.mcpc.tools.function_registry import FunctionRegistry
-from xy.ai.mcpc.tools._tool_helpers import MATCH_LINE_LENGTH, batch_schema, handle_batch_tool, truncate_match_line
+from xy.ai.mcpc.tools._tool_helpers import MATCH_LINE_LENGTH, batch_schema, format_match_line, handle_batch_tool
 from xy.ai.mcpc.tools._mcpcignore import is_allowed, is_excluded
 from xy.ai.mcpc.tools.results import BatchResult, ItemError, ItemResult
 import re
@@ -126,7 +126,7 @@ class SearchBatchResult(BatchResult[SearchResult, SearchItemError]):
     """
 
 def _make_line_match(lineno: int, text: str) -> SearchLineMatch:
-    match, truncated = truncate_match_line(text)
+    match, truncated = format_match_line(text)
     return SearchLineMatch(lineno=lineno, match=match, truncated=truncated)
 
 def _parse_search_stdout(stdout: str) -> list[SearchMatch]:
@@ -147,7 +147,7 @@ def _parse_search_stdout(stdout: str) -> list[SearchMatch]:
         if key not in grouped:
             grouped[key] = []
             order.append(key)
-        grouped[key].append(_make_line_match(int(lineno_str), match.strip()))
+        grouped[key].append(_make_line_match(int(lineno_str), match))
     return [SearchMatch(directory=d, filename=f, matches=grouped[d, f]) for d, f in order]
 
 def _apply_limit(matches: list[SearchMatch], limit: int) -> tuple[list[SearchMatch], int]:
