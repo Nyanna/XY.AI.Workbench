@@ -17,7 +17,6 @@ use crate::e::lane::Lane;
 use crate::c::lane_error::LaneError;
 use crate::a::launch::Launch;
 use crate::r::impl_resident_stats::a::op_class::OpClass;
-use crate::e::pending_encode::PendingEncode;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::n::step_closer::StepCloser;
@@ -39,7 +38,7 @@ use std::iter::Iterator;
 use std::option::Option::None;
 use std::option::Option::Some;
 use std::result::Result::Ok;
-
+use std::sync::Arc;
 #[test]
 fn gpu_rows_match_the_cpu_runner_and_keep_their_task() {
     let tasks: [&[&str]; 2] = [
@@ -84,31 +83,39 @@ fn gpu_rows_match_the_cpu_runner_and_keep_their_task() {
         runner.closer.counters.snapshot().ops, vec![(DeviceClass::Gpu(0),
         OpClass::Embedding, 2)]
     );
-    assert!(runner.pending.lock().unwrap().is_empty());
 }
-
 #[test]
-fn overlapping_gpu_batches_with_the_same_seed_task_id_complete_every_step() {
+fn overlapping_gpu_batches_keep_outputs_on_their_operations() {
     let (_manager, sub) = gpu_e5_subengine(true);
     let runner = gpu_runner(&sub);
-    let (steps, first, pad) = token_steps(&[&["passage: one"], &["passage: two"]]);
+    let (steps, first, pad) = token_steps(
+        &[&["passage: one"], &["passage: two", "passage: three"]],
+    );
     let mut first_batch = exec_batch(steps, Some(pad));
-    let (steps, second, pad) = token_steps(&[&["passage: three", "passage: four"]]);
+    let (steps, second, pad) = token_steps(
+        &[&["passage: four", "passage: five", "passage: six"]],
+    );
     let mut second_batch = exec_batch(steps, Some(pad));
-    assert_eq!(first_batch.tasks[0].step.node.task_id, second_batch.tasks[0].step.node.task_id);
-
+    assert_eq!(
+        first_batch.tasks[0].step.node.task_id, second_batch.tasks[0].step.node.task_id
+    );
     let (_backend, mut lane) = gpu_laneGpuLane();
-    assert_eq!(runner.run(&mut lane, &mut first_batch), Launch::Pending);
-    assert_eq!(runner.run(&mut lane, &mut second_batch), Launch::Pending);
+    assert_eq!(runner.run(& mut lane, & mut first_batch), Launch::Pending);
+    assert_eq!(runner.run(& mut lane, & mut second_batch), Launch::Pending);
+    let first_output = &first_batch.tasks[0].embedding.as_ref().unwrap().output;
+    let next_output = &first_batch.tasks[1].embedding.as_ref().unwrap().output;
+    let second_output = &second_batch.tasks[0].embedding.as_ref().unwrap().output;
+    assert!(Arc::ptr_eq(first_output, next_output));
+    assert!(! Arc::ptr_eq(first_output, second_output));
+    assert!(first_output.host_rows.get().is_none());
     lane.record_event().unwrap().wait().unwrap();
-    runner.collect(&mut lane, first_batch, Ok(()));
+    first_batch.tasks.swap(0, 1);
     runner.collect(&mut lane, second_batch, Ok(()));
-
-    for (task, expected_rows) in first.iter().chain(&second).zip([1, 1, 2]) {
+    runner.collect(&mut lane, first_batch, Ok(()));
+    for (task, expected_rows) in first.iter().chain(&second).zip([1, 2, 3]) {
         let Ok(Floats(values)) = task_output(task) else {
-            panic!("every step must publish its own batch output");
+            panic!("every operation must publish its own output");
         };
         assert_eq!(values.len(), expected_rows * 384);
     }
-    assert!(runner.pending.lock().unwrap().is_empty());
 }

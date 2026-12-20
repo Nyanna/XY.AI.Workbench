@@ -17,21 +17,21 @@ use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::result::Result;
 use std::vec::Vec;
-
 impl<M, P> GpuLaneResource<M, P>
 where
     P: BatchPayload,
-    M: BatchMeta + HasResourceRequirements + Send + Sync + 'static, {
+    M: BatchMeta + HasResourceRequirements + Send + Sync + 'static,
+{
     /// Requires device synchronization. Returns the discarded payloads and returns the lane
     /// to its slot; claims become Abandoned and batch-owned resources are released.
     pub(crate) fn abort_in_flight(
         &self,
         finished: FinishedLane,
     ) -> Result<Vec<P>, FinishedLane> {
-        let Some(record) = lock(&self.in_flight).remove(&finished.tag) else {
+        let Some(mut record) = lock(&self.in_flight).remove(&finished.tag) else {
             return Err(finished);
         };
-        self.runner.discard(&record.batch);
+        self.runner.discard(&mut record.batch);
         let tasks = record.batch.tasks;
         self.abandon(record.slot, finished.lane, record.claims, record.lease);
         Ok(tasks)

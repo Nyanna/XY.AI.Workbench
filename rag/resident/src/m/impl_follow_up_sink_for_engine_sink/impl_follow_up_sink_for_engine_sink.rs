@@ -36,7 +36,6 @@ use std::option::Option;
 use std::result::Result::Err;
 use std::result::Result::Ok;
 use std::sync::Arc;
-
 impl<D, T, E, V, R, OE> FollowUpSink<OpMeta, EnginePayload<D, E>>
 for EngineSink<D, T, E, V, R, OE>
 where
@@ -45,7 +44,8 @@ where
     E: Clone + Send + Sync + 'static,
     V: From<EngineStep<D, E>> + Send + 'static,
     R: Send + 'static,
-    OE: Send + 'static, {
+    OE: Send + 'static,
+{
     fn submit(&self, placement: Option<OpMeta>, mut payload: EnginePayload<D, E>) {
         if payload.context().is_cancelled() {
             payload.abort();
@@ -67,9 +67,7 @@ where
                 match placed {
                     Ok(meta) => meta,
                     Err(e) => {
-                        warn!(
-                            "engine sink: step of task {task_id} not placeable: {e}"
-                        );
+                        warn!("engine sink: step of task {task_id} not placeable: {e}");
                         let error = (self.plan_error)(&e);
                         payload.fail(error, || self.withdraw(task_id));
                         return;
@@ -85,7 +83,7 @@ where
             return;
         };
         let sink: Arc<StepSink<D, E>> = me;
-        queue.push(meta, V::from(EngineStep { step: payload, sink }));
+        queue.push(meta, V::from(EngineStep::new(payload, sink)));
         self.topology.notify_push();
     }
 }

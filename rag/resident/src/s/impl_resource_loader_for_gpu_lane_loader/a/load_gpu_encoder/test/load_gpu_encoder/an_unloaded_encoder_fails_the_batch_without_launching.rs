@@ -14,7 +14,6 @@ use crate::d::load_ticket::LoadTicket;
 use crate::d::loaded_encoder::LoadedEncoder;
 use crate::a::model_id::ModelId;
 use crate::a::operation_kind::OperationKind;
-use crate::e::pending_encode::PendingEncode;
 use crate::d::ram_data::RamData;
 use crate::c::resident_task::ResidentTask;
 use crate::f::step_output::StepOutput;
@@ -32,7 +31,6 @@ use std::ops::Index;
 use std::option::Option::Some;
 use std::result::Result::Err;
 use std::time::Instant;
-
 #[test]
 fn an_unloaded_encoder_fails_the_batch_without_launching() {
     let (_manager, sub) = gpu_e5_subengine(false);
@@ -40,15 +38,15 @@ fn an_unloaded_encoder_fails_the_batch_without_launching() {
     let (steps, tasks, pad) = token_steps(&[&["passage: eins"]]);
     let mut batch = exec_batch(steps, Some(pad));
     let (_backend, mut lane) = gpu_laneGpuLane();
-    assert_eq!(runner.run(&mut lane, &mut batch), Launch::Finished);
+    assert_eq!(runner.run(& mut lane, & mut batch), Launch::Finished);
     let Err(Op { kind, device, reason }) = task_output(&tasks[0]) else {
         panic!("the batch must fail");
     };
     assert_eq!((kind, device), (OperationKind::Embedding, DeviceKind::Gpu));
     assert!(reason.contains("not loaded"), "{reason}");
-    assert!(runner.pending.lock().unwrap().is_empty());
-    assert!(matches!(
-        sub.request_model(&e5_model(), 9, Instant::now()).unwrap(),
-        InitRequest::Started(_)
-    ));
+    assert!(batch.tasks.is_empty());
+    assert!(
+        matches!(sub.request_model(& e5_model(), 9, Instant::now()).unwrap(),
+        InitRequest::Started(_))
+    );
 }

@@ -63,9 +63,9 @@ use cudarc::driver::result::device::{get, get_uuid};
 use cudarc::driver::sys::cuDriverGetVersion;
 use cudarc::driver::sys::cudaError_enum::CUDA_SUCCESS;
 use log::warn;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::thread::Builder;
 use std::time::Instant;
 
@@ -116,7 +116,7 @@ pub(crate) fn build_gpu_handle(
     let load_first = encoders.iter().map(|(_, model)| model.clone()).collect();
     add_resource(for_model(Encoder), Tokens { token_budget: cfg.token_budget, max_seq_len: cfg.descriptor.max_seq_len, pad_token_id: 0 }, load_first,
         Arc::new(GpuEncodeRunner { sub: Arc::clone(&sub), closer: closer.clone(), encoders, dimension, profiles: encoder_profiles,
-            pending: Mutex::new(HashMap::new()), workspace: Some(Arc::clone(&workspace)) }))?;
+            workspace: Some(Arc::clone(&workspace)) }))?;
     for index in &cfg.indexes {
         let for_index = |kind| for_model(kind).with_index(index.id());
         let writer = gpu_index_write_runner_for(&sub, Arc::clone(index), Arc::clone(&workspace), cfg.plans.clone(), closer.clone(), dimension)?;
@@ -156,10 +156,10 @@ pub(crate) fn gpu_aborted_router(registry: Arc<ResourceRegistry<GpuLaneResource<
     Arc::new(move |mut lane| {
         let _devices = &devices;
         for key in &keys {
-            let Some(resource) = registry.find(key) else { continue };
-            let Some(handle) = resource.inner.lock().handle.clone() else { continue };
+            let Some(resource) = registry.find(key) else { continue; };
+            let Some(handle) = resource.inner.lock().handle.clone() else { continue; };
             if !handle.owns_tag(lane.tag) { continue; }
-            match handle.abort_in_flight(lane) { Ok(tasks) => { for mut task in tasks { task.abort_step(); } return Ok(()); } Err(unknown) => lane = unknown }
+            match handle.abort_in_flight(lane) { Ok(tasks) => { for mut task in tasks { task.abort_step(); } return Ok(()); }, Err(unknown) => lane = unknown, }
         }
         Err(lane)
     })
@@ -185,8 +185,8 @@ pub(crate) fn gpu_finished_router(registry: Arc<ResourceRegistry<GpuLaneResource
     Arc::new(move |mut lane: FinishedLane| {
         let _devices = &devices;
         for key in &keys {
-            let Some(resource) = registry.find(key) else { continue };
-            let Some(handle) = resource.inner.lock().handle.clone() else { continue };
+            let Some(resource) = registry.find(key) else { continue; };
+            let Some(handle) = resource.inner.lock().handle.clone() else { continue; };
             if !handle.owns_tag(lane.tag) { continue; }
             match handle.on_finished(lane) { Ok(()) => return Ok(()), Err(unknown) => lane = unknown }
         }

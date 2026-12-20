@@ -31,7 +31,6 @@ use std::option::Option::Some;
 use std::option::Option;
 use std::sync::Arc;
 use std::vec::Vec;
-
 impl ValueBuilder<
     ResidentTask,
     StepOutput,
@@ -74,11 +73,10 @@ impl ValueBuilder<
                 node,
             })
             .collect();
-        let sink: Arc<StepSink<ResidentTask, ResidentTaskError>> = Arc::new(self.late.clone());
-        let step = EngineStep {
-            step: StepPayload::new(first, context, rest),
-            sink,
-        };
+        let sink: Arc<StepSink<ResidentTask, ResidentTaskError>> = Arc::new(
+            self.late.clone(),
+        );
+        let step = EngineStep::new(StepPayload::new(first, context, rest), sink);
         (step, batch)
     }
 }

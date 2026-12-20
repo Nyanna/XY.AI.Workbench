@@ -60,13 +60,21 @@ use std::string::String;
 use std::string::ToString;
 use std::time::Instant;
 use std::vec::Vec;
-
+use crate::e::pending_embedding::PendingEmbedding;
+use std::boxed::Box;
+use std::sync::Arc;
+use std::sync::OnceLock;
 /// Dispatches already-claimed rows to the selected encoders without changing their task spans.
 pub(crate) fn launch_encode(
     runner: &GpuEncodeRunner,
     lane: &Lane,
-    batch: &ExecBatch<ResidentStep>,
-) -> Result<PendingEncode, String> {
+    batch: &mut ExecBatch<ResidentStep>,
+) -> Result<(), String> {
+    if batch.tasks.len() != batch.spans.len()
+        || batch.tasks.iter().any(|step| step.embedding.is_some())
+    {
+        return Err("invalid GPU embedding operations".into());
+    }
     let seed = batch.tasks.first().ok_or_else(|| "empty batch".to_string())?;
     let groups = batch
         .batches
@@ -191,13 +199,29 @@ pub(crate) fn launch_encode(
             );
         }
     }
-    Ok(PendingEncode {
+    let output = Arc::new(PendingEncode {
         groups: pooled,
         leases,
-        staged,
-    })
+        _copy_source: staged.ordered,
+        total: batch.spans.iter().map(|span| span.rows).sum(),
+        host_rows: OnceLock::new(),
+    });
+    for ((step, &span), region) in batch
+        .tasks
+        .iter_mut()
+        .zip(&batch.spans)
+        .zip(staged.regions)
+    {
+        step.embedding = Some(
+            Box::new(PendingEmbedding {
+                output: Arc::clone(&output),
+                span,
+                region,
+            }),
+        );
+    }
+    Ok(())
 }
-
 /// Enqueues the copy of `rows` rows of the contiguous F32 `[n, dim]` tensor, starting at row
 /// `first`, to the device address `dst` on the tensor's stream.
 pub(crate) fn copy_rows_to_device(
@@ -225,8 +249,11 @@ pub(crate) fn copy_rows_to_device(
     unsafe { memcpy_dtod_async(dst, src, rows * width, stream.cu_stream()) }
         .map_err(|e| e.to_string())
 }
-
-pub(crate) fn encoder_sub_batch(batch: &Batch, assignments: &[DTypeD], compute: DTypeD) -> Batch {
+pub(crate) fn encoder_sub_batch(
+    batch: &Batch,
+    assignments: &[DTypeD],
+    compute: DTypeD,
+) -> Batch {
     let mut group = Batch {
         seq_len: batch.seq_len,
         rows: 0,
@@ -246,7 +273,6 @@ pub(crate) fn encoder_sub_batch(batch: &Batch, assignments: &[DTypeD], compute: 
     }
     group
 }
-
 /// Enqueues, after the pooling of `groups`, the copy of the rows of every task that keeps its
 /// output on the device into a workspace region of its own. Without a workspace every task
 /// materializes.

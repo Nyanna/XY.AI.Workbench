@@ -94,7 +94,7 @@ impl BatchRunner<ResidentStep> for GpuIndexWriteRunner {
             self.closer.close(&mut step, hits);
         }
     }
-    fn discard(&self, batch: &ExecBatch<ResidentStep>) {
+    fn discard(&self, batch: &mut ExecBatch<ResidentStep>) {
         for step in &batch.tasks {
             if let Some(pending) = lock(&self.pending).remove(&step.step.node.task_id) {
                 self.memory.gpu.abandon_kernel_slots(pending.slots);

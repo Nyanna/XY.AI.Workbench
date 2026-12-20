@@ -27,7 +27,6 @@ use crate::m::resident_step::ResidentStep;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
 use crate::a::row_span::RowSpan;
-use crate::c::staged_outputs::StagedOutputs;
 use crate::n::step_closer::StepCloser;
 use crate::f::step_output::StepOutput;
 use crate::i::step_payload::StepPayload;
@@ -39,7 +38,6 @@ use crate::o::embedding_outcome::embedding_outcome;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::gpu_encode_group::gpu_encode_group::gpu_encode_group;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::a::gpu_encoder_lease::gpu_encoder_lease;
 use crate::s::impl_batch_runner_for_gpu_encode_runner::b::launch_encode::launch_encode::launch_encode;
-use crate::a::lock::lock;
 use crate::c::op_error::op_error;
 use crate::a::panic_reason::panic_reason;
 use crate::a::launch::Launch::Finished;
@@ -66,9 +64,8 @@ use std::result::Result;
 use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
-use std::time::Instant;
 use std::vec::Vec;
-
+use std::time::Instant;
 impl BatchRunner<ResidentStep> for GpuEncodeRunner {
     fn activate(&self) -> Result<(), String> {
         if let Some(profiles) = &self.profiles {
@@ -103,105 +100,102 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
         }
         Ok(())
     }
-
     fn collect(
         &self,
         _lane: &mut Lane,
         batch: ExecBatch<ResidentStep>,
         result: Result<(), EventError>,
     ) {
-        let ExecBatch { id, tasks, spans, .. } = batch;
         let device = self.closer.device;
         let workspace = self.workspace.as_deref();
-        let fail = |reason: String| op_error(device, Embedding, reason);
-        let release = |staged: &StagedOutputs| {
-            if let Some(workspace) = workspace {
-                for handle in staged.regions.iter().flatten() {
-                    workspace.release(*handle);
+        let dim = self.dimension;
+        let missing = op_error(device, Embedding, "row was not encoded");
+        for mut step in batch.tasks {
+            let outcome = match (step.embedding.take(), &result) {
+                (None, _) => {
+                    Err(
+                        op_error(
+                            device,
+                            Embedding,
+                            "embedding operation has no GPU result",
+                        ),
+                    )
                 }
-            }
-        };
-        let pending = lock(&self.pending).remove(&id);
-        let outcomes: Vec<Result<StepOutput, ResidentTaskError>> = match (
-            pending,
-            result,
-        ) {
-            (None, _) => {
-                tasks
-                    .iter()
-                    .map(|_| Err(fail("the batch was not launched".into())))
-                    .collect()
-            }
-            (Some(pending), Err(e)) => {
-                release(&pending.staged);
-                for lease in pending.leases {
-                    lease.release(Instant::now());
+                (Some(binding), Err(error)) => {
+                    if let (Some(workspace), Some(region)) = (
+                        workspace,
+                        binding.region,
+                    ) {
+                        workspace.release(region);
+                    }
+                    Err(op_error(device, Embedding, error.cause.clone()))
                 }
-                tasks.iter().map(|_| Err(fail(e.cause.clone()))).collect()
-            }
-            (Some(pending), Ok(())) => {
-                let total = spans.iter().map(|span| span.rows).sum();
-                let dim = self.dimension;
-                let rows = if pending.staged.regions.iter().any(Option::is_none) {
-                    catch_unwind(AssertUnwindSafe(|| pooled_rows(&pending, total)))
-                        .unwrap_or_else(|payload| Err(panic_reason(payload.as_ref())))
-                } else {
-                    Ok(Vec::new())
-                };
-                let PendingEncode { leases, staged, .. } = pending;
-                for lease in leases {
-                    lease.release(Instant::now());
-                }
-                let missing = fail("row was not encoded".into());
-                tasks
-                    .iter()
-                    .zip(&spans)
-                    .zip(staged.regions)
-                    .map(|((step, span), region)| match (region, workspace) {
-                        (Some(handle), Some(workspace)) => {
+                (Some(binding), Ok(())) => {
+                    match (binding.region, workspace) {
+                        (Some(region), Some(workspace)) => {
                             device_embedding_outcome(
-                                step,
-                                *span,
-                                handle,
+                                &step,
+                                binding.span,
+                                region,
                                 dim,
                                 device,
                                 workspace,
                             )
                         }
                         (Some(_), None) => {
-                            Err(fail("a staged output has no workspace".into()))
+                            Err(
+                                op_error(
+                                    device,
+                                    Embedding,
+                                    "a staged output has no workspace",
+                                ),
+                            )
                         }
                         (None, _) => {
-                            match &rows {
+                            let output = &binding.output;
+                            let rows = output
+                                .host_rows
+                                .get_or_init(|| {
+                                    catch_unwind(
+                                            AssertUnwindSafe(|| pooled_rows(output, output.total)),
+                                        )
+                                        .unwrap_or_else(|payload| Err(
+                                            panic_reason(payload.as_ref()),
+                                        ))
+                                });
+                            match rows {
                                 Ok(rows) => {
-                                    embedding_outcome(step, *span, rows, dim, device, &missing)
+                                    embedding_outcome(
+                                            &step,
+                                            binding.span,
+                                            rows,
+                                            dim,
+                                            device,
+                                            &missing,
+                                        )
                                         .map(Ram)
                                 }
-                                Err(reason) => Err(fail(reason.clone())),
+                                Err(reason) => {
+                                    Err(op_error(device, Embedding, reason.clone()))
+                                }
                             }
                         }
-                    })
-                    .collect()
-            }
-        };
-        for (mut step, outcome) in tasks.into_iter().zip(outcomes) {
+                    }
+                }
+            };
             self.closer.close_output(&mut step, outcome);
         }
     }
-
-    fn discard(&self, batch: &ExecBatch<ResidentStep>) {
-        if let Some(pending) = lock(&self.pending).remove(&batch.id) {
-            if let Some(workspace) = self.workspace.as_deref() {
-                for handle in pending.staged.regions.iter().flatten() {
-                    workspace.release(*handle);
+    fn discard(&self, batch: &mut ExecBatch<ResidentStep>) {
+        let workspace = self.workspace.as_deref();
+        for step in &mut batch.tasks {
+            if let Some(binding) = step.embedding.take() {
+                if let (Some(workspace), Some(region)) = (workspace, binding.region) {
+                    workspace.release(region);
                 }
-            }
-            for lease in pending.leases {
-                lease.release(Instant::now());
             }
         }
     }
-
     fn run(&self, lane: &mut Lane, batch: &mut ExecBatch<ResidentStep>) -> Launch {
         let Some(seed) = batch.tasks.first() else {
             return Finished;
@@ -216,14 +210,12 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
                 );
             return Finished;
         }
-        let view: &ExecBatch<ResidentStep> = batch;
-        let launched = catch_unwind(AssertUnwindSafe(|| launch_encode(self, lane, view)))
+        let launched = catch_unwind(
+                AssertUnwindSafe(|| launch_encode(self, lane, batch)),
+            )
             .unwrap_or_else(|payload| Err(panic_reason(payload.as_ref())));
         match launched {
-            Ok(pending) => {
-                lock(&self.pending).insert(batch.id, pending);
-                Pending
-            }
+            Ok(()) => Pending,
             Err(reason) => {
                 let error = op_error(self.closer.device, Embedding, reason);
                 for mut step in take(&mut batch.tasks) {
@@ -234,7 +226,6 @@ impl BatchRunner<ResidentStep> for GpuEncodeRunner {
         }
     }
 }
-
 /// Host copy of the pooled rows of a completed batch; `result[p]` is concatenated row `p`.
 fn pooled_rows(
     pending: &PendingEncode,

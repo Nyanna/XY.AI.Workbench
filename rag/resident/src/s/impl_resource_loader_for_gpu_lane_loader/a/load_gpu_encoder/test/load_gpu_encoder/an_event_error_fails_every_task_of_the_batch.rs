@@ -16,7 +16,6 @@ use crate::c::lane_error::LaneError;
 use crate::a::launch::Launch;
 use crate::r::impl_resident_stats::a::op_class::OpClass;
 use crate::a::operation_kind::OperationKind;
-use crate::e::pending_encode::PendingEncode;
 use crate::d::ram_data::RamData;
 use crate::c::resident_task::ResidentTask;
 use crate::b::resident_task_error::ResidentTaskError;
@@ -34,28 +33,46 @@ use crate::a::device_handle::DeviceHandle::Gpu;
 use std::convert::Into;
 use std::option::Option::Some;
 use std::result::Result::Err;
-
 #[test]
 fn an_event_error_fails_every_task_of_the_batch() {
     let (_manager, sub) = gpu_e5_subengine(true);
     let runner = gpu_runner(&sub);
-    let (steps, tasks, pad) = token_steps(&[&["passage: eins"], &["passage: zwei", "passage: drei"]]);
+    let (steps, tasks, pad) = token_steps(
+        &[&["passage: eins"], &["passage: zwei", "passage: drei"]],
+    );
     let mut batch = exec_batch(steps, Some(pad));
     let (_backend, mut lane) = gpu_laneGpuLane();
-    assert_eq!(runner.run(&mut lane, &mut batch), Launch::Pending);
+    assert_eq!(runner.run(& mut lane, & mut batch), Launch::Pending);
     lane.record_event().unwrap().wait().unwrap();
-    let failure = EventError { device: Gpu(0), cause: "device lost".into() };
+    let failure = EventError {
+        device: Gpu(0),
+        cause: "device lost".into(),
+    };
     runner.collect(&mut lane, batch, Err(failure));
     for task in &tasks {
         assert_eq!(
-            task_output(task),
-            Err(ResidentTaskError::Op {
-                kind: OperationKind::Embedding,
-                device: DeviceKind::Gpu,
-                reason: "device lost".into(),
-            })
+            task_output(task), Err(ResidentTaskError::Op { kind :
+            OperationKind::Embedding, device : DeviceKind::Gpu, reason : "device lost"
+            .into(), })
         );
     }
     assert!(runner.closer.counters.snapshot().ops.is_empty());
-    assert!(runner.pending.lock().unwrap().is_empty());
+}
+#[test]
+fn a_missing_embedding_result_does_not_leave_the_operation_open() {
+    let (_manager, sub) = gpu_e5_subengine(true);
+    let runner = gpu_runner(&sub);
+    let (steps, tasks, pad) = token_steps(&[&["passage: one"], &["passage: two"]]);
+    let mut batch = exec_batch(steps, Some(pad));
+    let (_backend, mut lane) = gpu_laneGpuLane();
+    assert_eq!(runner.run(& mut lane, & mut batch), Launch::Pending);
+    lane.record_event().unwrap().wait().unwrap();
+    batch.tasks[0].embedding = None;
+    runner.collect(&mut lane, batch, Ok(()));
+    assert_eq!(
+        task_output(& tasks[0]), Err(ResidentTaskError::Op { kind :
+        OperationKind::Embedding, device : DeviceKind::Gpu, reason :
+        "embedding operation has no GPU result".into(), })
+    );
+    assert!(task_output(& tasks[1]).is_ok());
 }

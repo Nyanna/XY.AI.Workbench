@@ -30,7 +30,6 @@ use crate::a::name::Name;
 use crate::h::op_meta::OpMeta;
 use crate::e::operation_config::OperationConfig;
 use crate::g::operation_node::OperationNode;
-use crate::e::pending_encode::PendingEncode;
 use crate::h::planned_operation::PlannedOperation;
 use crate::a::precision::Precision;
 use crate::c::precision_profile::PrecisionProfile;
@@ -70,7 +69,6 @@ use std::option::Option::Some;
 use std::result::Result::Ok;
 use std::sync::Arc;
 use std::vec::Vec;
-
 #[test]
 fn mixed_precision_tasks_use_distinct_gpu_encoders() {
     let (_manager, sub) = gpu_e5_subengine(true);
@@ -117,8 +115,7 @@ fn mixed_precision_tasks_use_distinct_gpu_encoders() {
     let (_backend, mut lane) = gpu_laneGpuLane();
     assert_eq!(runner.run(& mut lane, & mut batch), Pending);
     {
-        let pending = runner.pending.lock().unwrap();
-        let dispatched = pending.values().next().unwrap();
+        let dispatched = &batch.tasks[0].embedding.as_ref().unwrap().output;
         let actual: Vec<_> = dispatched
             .leases
             .iter()

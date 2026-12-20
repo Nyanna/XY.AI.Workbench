@@ -26,7 +26,6 @@ use std::iter::IntoIterator;
 use std::iter::Iterator;
 use std::sync::Arc;
 use std::vec::Vec;
-
 /// The planned `kind` step of `data` as the only step of a claimed task; finishing it
 /// completes the task with the step's output.
 pub(crate) fn single_step(
@@ -44,6 +43,9 @@ pub(crate) fn single_step(
     assert!(task.claim().is_ok());
     let node = OperationNode::new(id, planned, input, true, task.clone());
     let sink: Arc<StepSink<ResidentTask, ResidentTaskError>> = Arc::new(LateSink::new());
-    let step = EngineStep { step: StepPayload::new(node, TaskContext::new(id, 3, 1), Vec::new()), sink };
+    let step = EngineStep::new(
+        StepPayload::new(node, TaskContext::new(id, 3, 1), Vec::new()),
+        sink,
+    );
     (step, task)
 }

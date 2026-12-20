@@ -45,6 +45,7 @@ pub(crate) mod normalizer_loader;
 pub(crate) mod operation_config;
 pub(crate) mod ops_queue;
 pub(crate) mod pending;
+pub(crate) mod pending_embedding;
 pub(crate) mod pending_encode;
 pub(crate) mod pending_score;
 pub(crate) mod readers;

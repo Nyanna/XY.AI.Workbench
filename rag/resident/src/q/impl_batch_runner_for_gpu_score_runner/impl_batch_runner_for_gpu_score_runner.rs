@@ -121,7 +121,7 @@ impl BatchRunner<ResidentStep> for GpuScoreRunner {
             self.closer.close(&mut step, outcome.map(RamDataScoredHitResult));
         }
     }
-    fn discard(&self, batch: &ExecBatch<ResidentStep>) {
+    fn discard(&self, batch: &mut ExecBatch<ResidentStep>) {
         let mut completed = 0;
         for step in &batch.tasks {
             if let Some(pending) = lock(&self.pending).remove(&step.step.node.task_id) {

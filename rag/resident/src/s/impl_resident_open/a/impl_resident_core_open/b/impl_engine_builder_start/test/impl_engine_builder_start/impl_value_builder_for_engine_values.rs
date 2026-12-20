@@ -33,7 +33,6 @@ use std::string::String;
 use std::string::ToString;
 use std::sync::Arc;
 use std::vec::Vec;
-
 impl ValueBuilder<TaskSpec, StepOutput, String, StepEngine> for EngineValues {
     fn build(
         &self,
@@ -44,11 +43,7 @@ impl ValueBuilder<TaskSpec, StepOutput, String, StepEngine> for EngineValues {
     ) -> (StepEngine, Option<BatchInfo>) {
         let id = steps[0].meta.task_id;
         let context = TaskContext::new(id, steps[0].meta.priority, 1);
-        let mut next_input = Some(
-            Data(
-                Ram(TextList(vec!["text".to_string(),])),
-            ),
-        );
+        let mut next_input = Some(Data(Ram(TextList(vec!["text".to_string(),]))));
         let mut nodes = Vec::new();
         for step in steps {
             let input = next_input.take().unwrap();
@@ -72,10 +67,7 @@ impl ValueBuilder<TaskSpec, StepOutput, String, StepEngine> for EngineValues {
             })
             .collect();
         let sink: Arc<StepSink<TaskSpec, String>> = Arc::new(self.late.clone());
-        let step = EngineStep {
-            step: StepPayload::new(first, context, rest),
-            sink,
-        };
+        let step = EngineStep::new(StepPayload::new(first, context, rest), sink);
         (step, None)
     }
 }
