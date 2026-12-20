@@ -143,18 +143,17 @@
 //! by changing the id.
 use std::collections::HashSet;
 use std::sync::Arc;
-
 use async_trait::async_trait;
 use serde_json::{Map, Value};
 use tokio_util::sync::CancellationToken;
-
 use crate::core::executor::CpuExecutor;
 use crate::core::persistence::{LayerStorage, SharedIndex};
 use crate::core::query::Query;
 use crate::core::result::ResultSet;
-
 use self::LayerStage::Enrich;
-
+use std::fmt::Arguments;
+use std::path::PathBuf;
+use crate::layers::dir_cache::{DirCache, PathFilter};
 /// Coarse topology hint for a layer; does not replace explicit `depends_on`.
 ///
 /// Classifies a layer's typical relationship to the shared `ResultSet`
@@ -229,6 +228,22 @@ pub struct LayerContext {
     /// [`CpuExecutor::spawn`] to offload work without blocking the async
     /// runtime.
     pub cpu: Arc<CpuExecutor>,
+    pub(crate) options: QueryOptions,
+}
+pub(crate) type QueryProgress = Arc<dyn Fn(Arguments<'_>) + Send + Sync>;
+#[derive(Clone, Default)]
+pub(crate) struct QueryOptions {
+    pub filter: Option<PathFilter>,
+    pub resident_model: Option<PathBuf>,
+    pub progress: Option<QueryProgress>,
+}
+impl LayerContext {
+    pub(crate) fn directory_cache(&self, cache: &Arc<DirCache>) -> Arc<DirCache> {
+        match &self.options.filter {
+            Some(filter) => Arc::new(cache.scoped(self.query.document_root(), filter)),
+            None => Arc::clone(cache),
+        }
+    }
 }
 /// Global context the engine hands to a layer's `background` call.
 ///

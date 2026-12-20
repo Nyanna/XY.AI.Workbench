@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::ffi::OsString;
 use std::fmt::Arguments;
 use std::path::{Path, PathBuf, MAIN_SEPARATOR};
 use std::sync::{Arc, Mutex};
@@ -30,12 +31,13 @@ use crate::layers::corpus_files::{
 use crate::layers::dir_cache::{DirCache, PathFilter};
 use crate::layers::trigram::normalize::normalize;
 const PROGRESS_INTERVAL: Duration = Duration::from_secs(5);
+type RuntimeSlot<T> = Arc<Mutex<Option<Arc<T>>>>;
+type RuntimeCache<T> = Mutex<BTreeMap<OsString, RuntimeSlot<T>>>;
 /// Opt-in retrieval over a query-scoped view of per-source Resident indexes.
 pub struct ResidentLayer {
     cache: Arc<DirCache>,
     config: FileIndexConfig,
-    resident: Arc<Mutex<Option<Arc<Resident>>>>,
-    progress: Option<ResidentProgress>,
+    runtimes: Arc<RuntimeCache<Resident>>,
 }
 impl ResidentLayer {
     /// Constructs an unloaded layer. `config.model_dir` must be absolute; devices are fixed to dual.
@@ -44,8 +46,7 @@ impl ResidentLayer {
         Self {
             cache: Arc::new(DirCache::new(4096)),
             config,
-            resident: Arc::default(),
-            progress: None,
+            runtimes: Arc::default(),
         }
     }
     /// Overrides the model directory while keeping the default chunking and RAG's file size limit.
@@ -57,14 +58,6 @@ impl ResidentLayer {
             max_file_bytes: MAX_FILE_SIZE,
             workers: None,
         })
-    }
-    pub(crate) fn with_cache(mut self, cache: DirCache) -> Self {
-        self.cache = Arc::new(cache);
-        self
-    }
-    pub(crate) fn with_progress(mut self, progress: Option<ResidentProgress>) -> Self {
-        self.progress = progress;
-        self
     }
 }
 impl Default for ResidentLayer {
@@ -101,11 +94,14 @@ impl Layer for ResidentLayer {
         let top_k = query.get_usize("maxResults").unwrap_or(50);
         let query = query.clone();
         let text = text.to_owned();
-        let cache = Arc::clone(&self.cache);
+        let cache = ctx.directory_cache(&self.cache);
         let storage = Arc::clone(&ctx.storage);
-        let resident = Arc::clone(&self.resident);
-        let config = self.config.clone();
-        let progress = self.progress.clone();
+        let runtimes = Arc::clone(&self.runtimes);
+        let mut config = self.config.clone();
+        if let Some(model_dir) = &ctx.options.resident_model {
+            config.model_dir.clone_from(model_dir);
+        }
+        let progress = ctx.options.progress.clone();
         let mut options = TaskOptions::default();
         match query.precision() {
             Ok(Some(level)) => options.precision = Precision::new(level),
@@ -131,24 +127,21 @@ impl Layer for ResidentLayer {
                         }
                     },
                     || {
-                        let mut slot = resident
-                            .lock()
-                            .map_err(|_| {
-                                anyhow!("Resident initialization lock poisoned")
-                            })?;
-                        let resident = if let Some(resident) = &*slot {
-                            Arc::clone(resident)
-                        } else {
-                            ensure!(
-                                config.model_dir.is_absolute(),
-                                "Resident model path must be absolute"
-                            );
-                            let resident = Arc::new(
-                                Resident::open_files(config, NORMALIZER_ID, normalize)?,
-                            );
-                            *slot = Some(Arc::clone(&resident));
-                            resident
-                        };
+                        ensure!(
+                            config.model_dir.is_absolute(),
+                            "Resident model path must be absolute"
+                        );
+                        let model_dir = config.model_dir.clone();
+                        let (resident, state) = runtime_for(
+                            &runtimes,
+                            &model_dir,
+                            || {
+                                Ok(Resident::open_files(config, NORMALIZER_ID, normalize)?)
+                            },
+                        )?;
+                        if let Some(report) = &progress {
+                            report(format_args!("Resident: runtime={state}"));
+                        }
                         Ok(
                             Arc::new(ResidentBackend {
                                 resident,
@@ -181,6 +174,27 @@ impl Layer for ResidentLayer {
         }
         status
     }
+}
+fn runtime_for<T>(
+    runtimes: &RuntimeCache<T>,
+    model_dir: &Path,
+    open: impl FnOnce() -> Result<T>,
+) -> Result<(Arc<T>, &'static str)> {
+    let slot = runtimes
+        .lock()
+        .map_err(|_| anyhow!("Resident runtime cache lock poisoned"))?
+        .entry(model_dir.as_os_str().to_owned())
+        .or_default()
+        .clone();
+    let mut resident = slot
+        .lock()
+        .map_err(|_| anyhow!("Resident initialization lock poisoned"))?;
+    if let Some(resident) = resident.as_ref() {
+        return Ok((Arc::clone(resident), "reused"));
+    }
+    let opened = Arc::new(open()?);
+    *resident = Some(Arc::clone(&opened));
+    Ok((opened, "initialized"))
 }
 fn embedding_progress(report: ResidentProgress) -> impl Fn(usize) + Send + Sync {
     let state = Mutex::new((0, None::<Instant>));

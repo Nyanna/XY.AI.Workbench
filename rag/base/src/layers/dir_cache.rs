@@ -175,6 +175,10 @@ impl DirCache {
         self.filter = Some(FilterConfig { root, filter });
         self
     }
+    pub(crate) fn scoped(&self, root: &Path, filter: &PathFilter) -> Self {
+        let capacity = self.inner.lock().unwrap().cap().get();
+        Self::new(capacity).with_filter(root.to_path_buf(), filter.clone())
+    }
     /// Cumulative miss/timing counters snapshot, see [`DirCacheStats`].
     pub fn stats(&self) -> DirCacheStats {
         DirCacheStats {

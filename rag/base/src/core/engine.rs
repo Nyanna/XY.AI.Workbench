@@ -5,23 +5,21 @@
 //! the global control flow for background activity of the layers.
 use std::collections::HashMap;
 use std::sync::Arc;
-
 use anyhow::Result;
 use futures::future::join_all;
 use tokio::spawn;
 use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
-
 use crate::core::executor::CpuExecutor;
-use crate::core::layer::{BackgroundContext, Layer, LayerContext, LayerStatus};
 use crate::core::persistence::PersistenceManager;
 use crate::core::query::Query;
 use crate::core::registry::LayerRegistry;
 use crate::core::result::ResultSet;
 use crate::core::topology::build_levels;
-
 use self::ExecutionMode::Parallel;
-
+use crate::core::layer::{
+    BackgroundContext, Layer, LayerContext, LayerStatus, QueryOptions,
+};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExecutionMode {
     Sequential,
@@ -47,60 +45,47 @@ impl ExecutionMode {
 /// Used both as a library (`Engine::run_query`) and instantiated on-demand
 /// by the CLI.
 pub struct Engine {
-    pub registry: LayerRegistry,
+    execution: QueryExecutor,
     pub persistence: Arc<PersistenceManager>,
     pub mode: ExecutionMode,
-    /// Shared rayon pool handed to every layer for CPU-bound work.
-    pub cpu: Arc<CpuExecutor>,
     cancel_tokens: HashMap<String, CancellationToken>,
     background_tasks: HashMap<String, JoinHandle<()>>,
 }
-impl Engine {
-    pub fn new(
-        registry: LayerRegistry,
-        persistence: PersistenceManager,
-        mode: ExecutionMode,
-    ) -> Self {
-        let cpu = Arc::new(
-            CpuExecutor::new().expect("failed to initialize CPU executor"),
-        );
+pub(crate) struct QueryExecutor {
+    registry: LayerRegistry,
+    cpu: Arc<CpuExecutor>,
+}
+impl QueryExecutor {
+    pub(crate) fn new(registry: LayerRegistry) -> Self {
         Self {
             registry,
-            persistence: Arc::new(persistence),
-            mode,
-            cpu,
-            cancel_tokens: HashMap::new(),
-            background_tasks: HashMap::new(),
+            cpu: Arc::new(CpuExecutor::new().expect("failed to initialize CPU executor")),
         }
     }
-    pub fn active_layers(&self, query: &Query) -> Vec<Arc<dyn Layer>> {
-        self.registry.iter().filter(|l| l.applies(query)).cloned().collect()
+    fn active_layers(&self, query: &Query) -> Vec<Arc<dyn Layer>> {
+        self.registry.iter().filter(|layer| layer.applies(query)).cloned().collect()
     }
-    /// Runs one query against all activated layers.
-    ///
-    /// The first executed layer implicitly creates the `ResultSet`, by
-    /// writing into the empty instance created here - even if it is itself
-    /// only an enrichment layer.
-    pub async fn run_query(
+    pub(crate) async fn run(
         &self,
         query: Query,
+        persistence: &PersistenceManager,
+        mode: ExecutionMode,
+        options: &QueryOptions,
     ) -> Result<(ResultSet, Vec<LayerStatus>)> {
         let result_set = ResultSet::new();
-        let layers = self.active_layers(&query);
-        let levels = build_levels(&layers)?;
-        let mut statuses: Vec<LayerStatus> = Vec::new();
+        let levels = build_levels(&self.active_layers(&query))?;
+        let mut statuses = Vec::new();
         for level in levels {
-            if self.mode == Parallel && level.len() > 1 {
-                let futs = level
-                    .iter()
-                    .map(|layer| self.run_layer(layer.clone(), &query, &result_set));
-                let results = join_all(futs).await;
-                for r in results {
-                    statuses.push(r?);
+            let run = |layer| {
+                self.run_layer(layer, &query, &result_set, persistence, options)
+            };
+            if mode == Parallel && level.len() > 1 {
+                for status in join_all(level.into_iter().map(run)).await {
+                    statuses.push(status?);
                 }
             } else {
                 for layer in level {
-                    statuses.push(self.run_layer(layer, &query, &result_set).await?);
+                    statuses.push(run(layer).await?);
                 }
             }
         }
@@ -111,22 +96,55 @@ impl Engine {
         layer: Arc<dyn Layer>,
         query: &Query,
         result_set: &ResultSet,
+        persistence: &PersistenceManager,
+        options: &QueryOptions,
     ) -> Result<LayerStatus> {
-        let storage = self.persistence.layer_storage(layer.id())?;
         let ctx = LayerContext {
             query: query.clone(),
-            storage,
-            shared_index: self.persistence.shared_index.clone(),
+            storage: persistence.layer_storage(layer.id())?,
+            shared_index: persistence.shared_index.clone(),
             cpu: self.cpu.clone(),
+            options: options.clone(),
         };
         Ok(layer.run(query, result_set, &ctx).await)
+    }
+}
+impl Engine {
+    pub fn new(
+        registry: LayerRegistry,
+        persistence: PersistenceManager,
+        mode: ExecutionMode,
+    ) -> Self {
+        Self {
+            execution: QueryExecutor::new(registry),
+            persistence: Arc::new(persistence),
+            mode,
+            cancel_tokens: HashMap::new(),
+            background_tasks: HashMap::new(),
+        }
+    }
+    pub fn active_layers(&self, query: &Query) -> Vec<Arc<dyn Layer>> {
+        self.execution.active_layers(query)
+    }
+    pub async fn run_query(
+        &self,
+        query: Query,
+    ) -> Result<(ResultSet, Vec<LayerStatus>)> {
+        self.run_query_with_options(query, &QueryOptions::default()).await
+    }
+    pub(crate) async fn run_query_with_options(
+        &self,
+        query: Query,
+        options: &QueryOptions,
+    ) -> Result<(ResultSet, Vec<LayerStatus>)> {
+        self.execution.run(query, &self.persistence, self.mode, options).await
     }
     /// Starts the background activity of every layer (once, globally).
     ///
     /// Each layer decides for itself, based on its own implementation,
     /// whether it actually becomes active; the default is no activity.
     pub fn start_background(&mut self) {
-        for layer in self.registry.all() {
+        for layer in self.execution.registry.all() {
             let id = layer.id().to_string();
             if self.background_tasks.contains_key(&id) {
                 continue;
@@ -138,7 +156,7 @@ impl Engine {
                 Err(_) => continue,
             };
             let shared_index = self.persistence.shared_index.clone();
-            let cpu = self.cpu.clone();
+            let cpu = self.execution.cpu.clone();
             let layer_clone = layer.clone();
             let handle = spawn(async move {
                 let ctx = BackgroundContext {

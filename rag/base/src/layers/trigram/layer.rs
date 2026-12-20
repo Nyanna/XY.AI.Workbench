@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::collections::VecDeque;
 use std::fs::{create_dir_all, read, read_to_string, write};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, OnceLock, RwLock};
+use std::sync::{Arc, RwLock};
 use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering::Relaxed;
 use std::time::{Duration, Instant};
@@ -60,7 +60,7 @@ impl Default for Config {
         }
     }
 }
-/// State shared across queries; built once from the layer's storage.
+/// Corpus state loaded from the current request's storage.
 struct SharedState {
     vocab: RwLock<Vocab>,
     index: RwLock<HashMap<String, IndexEntry>>,
@@ -183,7 +183,6 @@ pub struct TrigramLayer {
     cache: Arc<DirCache>,
     params: TrieParams,
     cfg: Config,
-    state: OnceLock<Arc<SharedState>>,
 }
 impl TrigramLayer {
     pub fn new() -> Self {
@@ -195,32 +194,24 @@ impl TrigramLayer {
             cache: Arc::new(cache),
             params,
             cfg: Config::default(),
-            state: OnceLock::new(),
         }
     }
-    /// Lazily builds the shared state from this run's storage (same storage
-    /// across runs). Best-effort: a failed load yields an empty index.
-    /// Returned as an `Arc` so it can be moved into executor closures.
     fn state(&self, ctx: &LayerContext) -> Arc<SharedState> {
-        self.state
-            .get_or_init(|| {
-                let storage = ctx.storage.clone();
-                let vocab_path = storage
-                    .path_for("vocab.bin")
-                    .unwrap_or_else(|_| PathBuf::from("vocab.bin"));
-                let mirror_dir = storage
-                    .path_for("mirror")
-                    .unwrap_or_else(|_| PathBuf::from("mirror"));
-                let vocab = Vocab::load_or_new(&vocab_path, self.params);
-                let index = load_all(&storage, self.params).unwrap_or_default();
-                Arc::new(SharedState {
-                    vocab: RwLock::new(vocab),
-                    index: RwLock::new(index),
-                    mirror_dir,
-                    storage,
-                })
-            })
-            .clone()
+        let storage = ctx.storage.clone();
+        let vocab_path = storage
+            .path_for("vocab.bin")
+            .unwrap_or_else(|_| PathBuf::from("vocab.bin"));
+        let mirror_dir = storage
+            .path_for("mirror")
+            .unwrap_or_else(|_| PathBuf::from("mirror"));
+        let vocab = Vocab::load_or_new(&vocab_path, self.params);
+        let index = load_all(&storage, self.params).unwrap_or_default();
+        Arc::new(SharedState {
+            vocab: RwLock::new(vocab),
+            index: RwLock::new(index),
+            mirror_dir,
+            storage,
+        })
     }
 }
 impl Default for TrigramLayer {
@@ -258,10 +249,11 @@ impl Layer for TrigramLayer {
             return status;
         }
         let state = self.state(ctx);
+        let cache = ctx.directory_cache(&self.cache);
         let (search_root, rel_prefix) = query.resolve_search_root();
-        let cache_stats_before = self.cache.stats();
+        let cache_stats_before = cache.stats();
         let document_root = query.document_root().to_path_buf();
-        let cache = Arc::clone(&self.cache);
+        let cache_bg = Arc::clone(&cache);
         let params = self.params;
         let cfg = self.cfg;
         let state_bg = Arc::clone(&state);
@@ -278,7 +270,7 @@ impl Layer for TrigramLayer {
             .spawn(move || {
                 let vocab_created = state_bg.vocab.read().unwrap().created_at();
                 let traversal_start = Instant::now();
-                let files = collect_files(&cache, &root_bg, &prefix_bg);
+                let files = collect_files(&cache_bg, &root_bg, &prefix_bg);
                 let traversal_ms = traversal_start.elapsed().as_secs_f64() * 1000.0;
                 let visited: Vec<FileEntry> = files
                     .into_par_iter()
@@ -410,7 +402,7 @@ impl Layer for TrigramLayer {
         status.ran = true;
         status.aborted = aborted;
         status.detail.insert("root".into(), json!(search_root.display().to_string()));
-        let cache_delta = self.cache.stats().delta(&cache_stats_before);
+        let cache_delta = cache.stats().delta(&cache_stats_before);
         status.detail.insert("dir_cache_misses".into(), json!(cache_delta.misses));
         status
             .detail

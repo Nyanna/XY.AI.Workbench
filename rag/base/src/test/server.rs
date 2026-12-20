@@ -82,6 +82,36 @@ fn query_runs_over_http_with_independent_filters() {
     assert!(! log.contains("needle"));
 }
 #[test]
+fn one_server_keeps_trigram_state_scoped_to_each_root() {
+    let first = tempdir().unwrap();
+    let second = tempdir().unwrap();
+    let log_dir = tempdir().unwrap();
+    write(first.path().join("shared.txt"), "first-only needle\n").unwrap();
+    write(second.path().join("shared.txt"), "second-only needle\n").unwrap();
+    let address = SocketAddr::from((Ipv4Addr::LOCALHOST, 0));
+    let (server, _) = Server::new(address, log_dir.path()).unwrap();
+    for (root, expected) in [
+        (first.path(), "first-only needle"),
+        (second.path(), "second-only needle"),
+        (first.path(), "first-only needle"),
+    ] {
+        let request = json!(
+            { "root" : root, "json" : { "query" : "needle" }, "include" : ["shared.txt"]
+            }
+        );
+        let (status, _, body) = server
+            .dispatch("POST", "/query", &HashMap::new(), &request.to_string());
+        assert_eq!(status, 200);
+        let body: Value = from_str(&body).unwrap();
+        assert_eq!(body["results"].as_array().unwrap().len(), 1);
+        assert_eq!(body["results"] [0] ["Lines"] ["1"], expected);
+        assert!(
+            body["layers"].as_array().unwrap().iter().any(| layer | layer["layer_id"] ==
+            "trigram" && layer["contributions"] == 1)
+        );
+    }
+}
+#[test]
 fn invalid_requests_return_bad_request_with_a_message() {
     let log_dir = tempdir().unwrap();
     let address = SocketAddr::from((Ipv4Addr::LOCALHOST, 0));

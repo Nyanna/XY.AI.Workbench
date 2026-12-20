@@ -14,6 +14,7 @@ use resident::DeviceSelection::CpuOnly;
 use tempfile::{tempdir, TempDir};
 use crate::core::engine::Engine;
 use crate::core::engine::ExecutionMode::Sequential;
+use crate::core::layer::QueryOptions;
 use crate::core::persistence::PersistenceManager;
 use crate::core::registry::LayerRegistry;
 use crate::layers::merge_layer::MergeLayer;
@@ -335,6 +336,26 @@ fn does_not_initialize_backend_for_empty_view_and_rejects_outside_scope() {
     fixture.query.set("directory", json!(".."));
     assert!(search_scope(& fixture.query).is_err());
 }
+#[test]
+fn failed_runtime_initialization_is_retryable_and_models_are_isolated() {
+    let cache = RuntimeCache::<u8>::default();
+    let first = Path::new("/first");
+    let second = Path::new("/second");
+    assert!(runtime_for(& cache, first, || Err(anyhow!("failed"))).is_err());
+    let (one, state) = runtime_for(&cache, first, || Ok(1)).unwrap();
+    assert_eq!(state, "initialized");
+    let (two, state) = runtime_for(&cache, second, || Ok(2)).unwrap();
+    assert_eq!(state, "initialized");
+    let (again, state) = runtime_for(
+            &cache,
+            first,
+            || panic!("unexpected initialization"),
+        )
+        .unwrap();
+    assert_eq!(state, "reused");
+    assert!(Arc::ptr_eq(& one, & again));
+    assert!(! Arc::ptr_eq(& one, & two));
+}
 #[tokio::test]
 async fn cpu_layer_merges_with_trigram_and_reads_updated_original_lines() {
     let root = tempdir().unwrap();
@@ -357,16 +378,15 @@ async fn cpu_layer_merges_with_trigram_and_reads_updated_original_lines() {
     layer.config.devices = CpuOnly;
     let messages = Arc::new(Mutex::new(Vec::new()));
     let progress = messages.clone();
-    let layer = Arc::new(
-        layer
-            .with_progress(
-                Some(
-                    Arc::new(move |message| {
-                        progress.lock().unwrap().push(message.to_string());
-                    }),
-                ),
-            ),
-    );
+    let layer = Arc::new(layer);
+    let options = QueryOptions {
+        progress: Some(
+            Arc::new(move |message| {
+                progress.lock().unwrap().push(message.to_string());
+            }),
+        ),
+        ..QueryOptions::default()
+    };
     let mut registry = LayerRegistry::new();
     registry.register(layer.clone()).unwrap();
     registry.register(Arc::new(TrigramLayer::new())).unwrap();
@@ -376,11 +396,17 @@ async fn cpu_layer_merges_with_trigram_and_reads_updated_original_lines() {
     let mut query = Query::new();
     query.set_document_root(&content);
     query.set("query", json!("CaféCamel"));
-    let (lexical, _) = engine.run_query(query.clone()).await.unwrap();
+    let (lexical, _) = engine
+        .run_query_with_options(query.clone(), &options)
+        .await
+        .unwrap();
     assert!(lexical.entries() [0].get("ResidentScore").is_none());
     assert!(messages.lock().unwrap().is_empty());
     query.set("semanticQuery", json!("What evidence is available?"));
-    let (first, statuses) = engine.run_query(query.clone()).await.unwrap();
+    let (first, statuses) = engine
+        .run_query_with_options(query.clone(), &options)
+        .await
+        .unwrap();
     {
         let messages = messages.lock().unwrap();
         let embedded = messages
@@ -412,10 +438,19 @@ async fn cpu_layer_merges_with_trigram_and_reads_updated_original_lines() {
         .unwrap()
         .set_modified(original + Duration::from_secs(2))
         .unwrap();
-    let indexer = layer.resident.lock().unwrap().as_ref().unwrap().clone();
+    assert!(
+        messages.lock().unwrap().iter().any(| line | line ==
+        "Resident: runtime=initialized")
+    );
+    messages.lock().unwrap().clear();
     query.set("precision", json!("64"));
-    let (updated, statuses) = engine.run_query(query).await.unwrap();
-    assert!(Arc::ptr_eq(& indexer, layer.resident.lock().unwrap().as_ref().unwrap()));
+    let (updated, statuses) = engine
+        .run_query_with_options(query, &options)
+        .await
+        .unwrap();
+    assert!(
+        messages.lock().unwrap().iter().any(| line | line == "Resident: runtime=reused")
+    );
     let status = statuses.iter().find(|status| status.layer_id == "resident").unwrap();
     assert_eq!(status.detail.get("indexes_refreshed"), Some(& json!(1)), "{status:?}");
     assert_eq!(
@@ -426,8 +461,12 @@ async fn cpu_layer_merges_with_trigram_and_reads_updated_original_lines() {
 async fn semantic_results(
     engine: &Engine,
     query: &Query,
+    options: &QueryOptions,
 ) -> (ResultSet, Map<String, Value>) {
-    let (results, statuses) = engine.run_query(query.clone()).await.unwrap();
+    let (results, statuses) = engine
+        .run_query_with_options(query.clone(), options)
+        .await
+        .unwrap();
     let detail = statuses
         .into_iter()
         .find(|status| status.layer_id == "resident")
@@ -484,7 +523,11 @@ async fn cpu_file_indexes_follow_corpus_changes_and_return_original_lines() {
     let report: ResidentProgress = Arc::new(move |message| {
         messages.lock().unwrap().push(message.to_string())
     });
-    let layer = Arc::new(layer.with_progress(Some(report)));
+    let layer = Arc::new(layer);
+    let options = QueryOptions {
+        progress: Some(report),
+        ..QueryOptions::default()
+    };
     let mut registry = LayerRegistry::new();
     registry.register(layer.clone()).unwrap();
     let engine = Engine::new(
@@ -499,7 +542,7 @@ async fn cpu_file_indexes_follow_corpus_changes_and_return_original_lines() {
     scoped.set("directory", json!("left"));
     scoped.set("include", json!(["left/fruit.txt"]));
     scoped.set("semanticQuery", json!("CaféCamel Straße und Mango"));
-    let (result, detail) = semantic_results(&engine, &scoped).await;
+    let (result, detail) = semantic_results(&engine, &scoped, &options).await;
     {
         let messages = log.lock().unwrap();
         let timings = messages
@@ -531,14 +574,21 @@ async fn cpu_file_indexes_follow_corpus_changes_and_return_original_lines() {
     assert_eq!(result.len(), 1);
     assert_eq!(result.entries() [0].get("File"), Some(json!("left/fruit.txt")));
     assert_eq!(result.entries() [0].get("Lines"), Some(Object(original)));
-    let indexer = layer.resident.lock().unwrap().as_ref().unwrap().clone();
+    let model = &layer.config.model_dir;
+    let (indexer, state) = runtime_for(
+            &layer.runtimes,
+            model,
+            || panic!("expected a cached runtime"),
+        )
+        .unwrap();
+    assert_eq!(state, "reused");
     let old = indexer.open_file_index(&fruit_index).unwrap();
     let hits = |index| {
         indexer.search_file_index(index, "Mango", 50, TaskOptions::default()).unwrap()
     };
     let old_count = hits(&old).len();
     assert!(old_count > 1);
-    let (result, detail) = semantic_results(&engine, &query).await;
+    let (result, detail) = semantic_results(&engine, &query, &options).await;
     assert_eq!(detail["indexes_refreshed"], 2);
     assert_eq!(detail["indexes_used"], 3);
     assert_eq!(result.len(), 3);
@@ -546,7 +596,7 @@ async fn cpu_file_indexes_follow_corpus_changes_and_return_original_lines() {
     let spare_before = snapshot(&spare_index);
     let motor_before = snapshot(&motor_index);
     for request in [&query, &scoped] {
-        let (_, detail) = semantic_results(&engine, request).await;
+        let (_, detail) = semantic_results(&engine, request, &options).await;
         assert_eq!(detail["indexes_refreshed"], 0);
         assert_eq!(snapshot(& fruit_index), fruit_before);
         assert_eq!(snapshot(& spare_index), spare_before);
@@ -560,7 +610,7 @@ async fn cpu_file_indexes_follow_corpus_changes_and_return_original_lines() {
         .set_modified(modified + Duration::from_secs(2))
         .unwrap();
     assert_eq!(metadata(& left).unwrap().modified().unwrap(), directory_mtime);
-    let (result, detail) = semantic_results(&engine, &query).await;
+    let (result, detail) = semantic_results(&engine, &query, &options).await;
     assert_eq!(detail["indexes_refreshed"], 1);
     assert_ne!(snapshot(& fruit_index).1, fruit_before.1);
     assert_eq!(snapshot(& spare_index), spare_before);
@@ -577,7 +627,7 @@ async fn cpu_file_indexes_follow_corpus_changes_and_return_original_lines() {
     assert_eq!(new_hits[0].line_range, 1..2);
     assert_eq!(hits(& old).len(), old_count);
     remove_file(&removed).unwrap();
-    let (result, detail) = semantic_results(&engine, &query).await;
+    let (result, detail) = semantic_results(&engine, &query, &options).await;
     assert_eq!(detail["indexes_refreshed"], 0);
     assert_eq!(detail["indexes_used"], 2);
     assert_eq!(result.len(), 2);

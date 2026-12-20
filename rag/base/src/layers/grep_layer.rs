@@ -210,14 +210,14 @@ fn search_file(path: &Path, rel_path: &str, tokens: &[CompiledToken]) -> Vec<Lin
 /// See the module documentation for the matching, ranking, time-budget
 /// and caching behavior.
 pub struct GrepLayer {
-    cache: DirCache,
+    cache: Arc<DirCache>,
 }
 impl GrepLayer {
     pub fn new() -> Self {
         Self::with_cache(DirCache::new(DIR_CACHE_CAPACITY))
     }
     pub(crate) fn with_cache(cache: DirCache) -> Self {
-        Self { cache }
+        Self { cache: Arc::new(cache) }
     }
 }
 impl Default for GrepLayer {
@@ -272,10 +272,11 @@ impl Layer for GrepLayer {
         }
         let tokens = Arc::new(compiled);
         let (search_root, rel_prefix) = query.resolve_search_root();
-        let cache_stats_before = self.cache.stats();
+        let cache = ctx.directory_cache(&self.cache);
+        let cache_stats_before = cache.stats();
         let traversal_start = Instant::now();
         let mut files = Vec::new();
-        collect_files(&self.cache, &search_root, &rel_prefix, &mut files);
+        collect_files(&cache, &search_root, &rel_prefix, &mut files);
         let traversal_ms = traversal_start.elapsed().as_secs_f64() * 1000.0;
         let files_searched = files.len();
         let search_nanos = Arc::new(AtomicU64::new(0));
@@ -357,7 +358,7 @@ impl Layer for GrepLayer {
         status.ran = true;
         status.aborted = aborted;
         status.detail.insert("root".into(), json!(search_root.display().to_string()));
-        let cache_delta = self.cache.stats().delta(&cache_stats_before);
+        let cache_delta = cache.stats().delta(&cache_stats_before);
         status.detail.insert("dir_cache_misses".into(), json!(cache_delta.misses));
         status
             .detail

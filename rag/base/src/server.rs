@@ -20,7 +20,7 @@ use crate::openapi::request::query::post::json::QueryRequest::QueryRequest;
 use crate::openapi::response::query::code200::json::QueryResponse::QueryResponse as QueryBody;
 use crate::openapi::response::query::QueryResponse::QueryResponse;
 use crate::openapi::QueryServer::QueryServer;
-use crate::retrieval::{execute_with_progress, prepare_query};
+use crate::retrieval::{prepare_query, Retrieval};
 #[derive(Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 struct QueryInput {
@@ -81,6 +81,7 @@ fn bad_request(message: &str) -> QueryResponse {
 }
 struct Server {
     runtime: Runtime,
+    retrieval: Retrieval,
     log: Arc<ServerLog>,
 }
 impl Server {
@@ -104,7 +105,14 @@ impl Server {
             format_args!("Listening on {address}; server log: {path:?}"),
             stdout(),
         )?;
-        Ok((Self { runtime, log }, path))
+        Ok((
+            Self {
+                runtime,
+                retrieval: Retrieval::new(),
+                log,
+            },
+            path,
+        ))
     }
 }
 struct ServerLog(Mutex<File>);
@@ -140,14 +148,16 @@ impl QueryServer for Server {
         let result = self
             .runtime
             .block_on(
-                execute_with_progress(
-                    input.query,
-                    input.mode,
-                    input.root.as_deref(),
-                    input.resident_model.as_deref(),
-                    input.filter,
-                    Some(progress),
-                ),
+                self
+                    .retrieval
+                    .execute_with_progress(
+                        input.query,
+                        input.mode,
+                        input.root.as_deref(),
+                        input.resident_model.as_deref(),
+                        input.filter,
+                        Some(progress),
+                    ),
             );
         let mut response = QueryResponse::new();
         match result {

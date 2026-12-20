@@ -19,6 +19,7 @@ use crate::core::layer::LayerStage::Generate;
 use crate::core::query::Query;
 use crate::core::result::{ResultEntry, ResultSet};
 use crate::layers::dir_cache::DirCache;
+use std::sync::Arc;
 /// Max number of directory listings kept in memory at once.
 const DIR_CACHE_CAPACITY: usize = 4096;
 /// Max number of matches written back per query.
@@ -96,14 +97,14 @@ fn truncate_join(names: &[String], limit: usize) -> (String, bool) {
 /// See the module documentation for the matching, ranking and caching
 /// behavior.
 pub struct GlobLayer {
-    cache: DirCache,
+    cache: Arc<DirCache>,
 }
 impl GlobLayer {
     pub fn new() -> Self {
         Self::with_cache(DirCache::new(DIR_CACHE_CAPACITY))
     }
     pub(crate) fn with_cache(cache: DirCache) -> Self {
-        Self { cache }
+        Self { cache: Arc::new(cache) }
     }
 }
 impl Default for GlobLayer {
@@ -126,7 +127,7 @@ impl Layer for GlobLayer {
         &self,
         query: &Query,
         result_set: &ResultSet,
-        _ctx: &LayerContext,
+        ctx: &LayerContext,
     ) -> LayerStatus {
         let mut status = LayerStatus::new(self.id(), self.stage());
         let text = match query.get_str("query") {
@@ -142,10 +143,11 @@ impl Layer for GlobLayer {
             return status;
         }
         let (search_root, rel_prefix) = query.resolve_search_root();
-        let cache_stats_before = self.cache.stats();
+        let cache = ctx.directory_cache(&self.cache);
+        let cache_stats_before = cache.stats();
         let traversal_start = Instant::now();
         let mut candidates = Vec::new();
-        walk(&self.cache, &search_root, &rel_prefix, &mut candidates);
+        walk(&cache, &search_root, &rel_prefix, &mut candidates);
         let traversal_ms = traversal_start.elapsed().as_secs_f64() * 1000.0;
         let mut hits: Vec<(usize, usize, Candidate)> = Vec::new();
         for token in &tokens {
@@ -172,7 +174,7 @@ impl Layer for GlobLayer {
             let mut fields = Map::new();
             if cand.is_dir {
                 fields.insert("Directory".into(), JsonString(cand.rel_path.clone()));
-                if let Ok(listing) = self.cache.list(&cand.abs_path) {
+                if let Ok(listing) = cache.list(&cand.abs_path) {
                     let file_names: Vec<String> = listing
                         .files
                         .iter()
@@ -204,7 +206,7 @@ impl Layer for GlobLayer {
         }
         status.ran = true;
         status.detail.insert("root".into(), json!(search_root.display().to_string()));
-        let cache_delta = self.cache.stats().delta(&cache_stats_before);
+        let cache_delta = cache.stats().delta(&cache_stats_before);
         status.detail.insert("dir_cache_misses".into(), json!(cache_delta.misses));
         status
             .detail

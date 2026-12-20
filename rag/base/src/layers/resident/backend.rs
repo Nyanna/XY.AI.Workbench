@@ -14,9 +14,9 @@ use resident::{
 };
 use tempfile::{Builder, TempPath};
 use std::time::Instant;
-use std::fmt::Arguments;
+use crate::core::layer::QueryProgress;
 pub(super) const NORMALIZER_ID: &str = "rag.trigram.v1";
-pub(crate) type ResidentProgress = Arc<dyn Fn(Arguments<'_>) + Send + Sync>;
+pub(crate) type ResidentProgress = QueryProgress;
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(super) struct Delta {
     pub(super) remove: Vec<Range<usize>>,

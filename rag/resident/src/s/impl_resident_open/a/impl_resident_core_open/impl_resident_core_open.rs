@@ -59,7 +59,7 @@ impl ResidentCore {
     ) -> Result<Self, ResidentError> {
         Self::start(descriptor, devices, workers, Vec::new(), None)
     }
-    /// Starts with the supplied ordinary index; no index directory is inspected.
+    /// Opens a scoring-only session over the supplied view.
     pub(crate) fn open_index(
         descriptor: ModelDescriptor,
         devices: DeviceSelection,
@@ -79,7 +79,7 @@ impl ResidentCore {
             CpuOnly => Vec::new(),
             GpuOnly | Dual => gpu_ordinals()?,
         };
-        let require_complete = index.is_some();
+        let scoring_only = index.is_some();
         let mut registered: Vec<Arc<dyn Index>> = indexes
             .iter()
             .map(|store| Arc::clone(store) as Arc<dyn Index>)
@@ -90,11 +90,11 @@ impl ResidentCore {
         let counters = Arc::new(DeviceCounters::new());
         let plans = WritePlanRegistry::new();
         let late = ResidentLateSink::new();
-        let cpu_encodes = devices != GpuOnly;
+        let cpu_scores = devices != GpuOnly;
         let mut cpu = resident_cpu_setup(
             &descriptor,
-            cpu_encodes,
-            if cpu_encodes { registered.clone() } else { Vec::new() },
+            cpu_scores && !scoring_only,
+            if cpu_scores { registered.clone() } else { Vec::new() },
             plans.clone(),
             Arc::clone(&counters),
         );
@@ -137,7 +137,8 @@ impl ResidentCore {
                 plans.clone(),
                 Arc::clone(&counters),
             );
-            gpu.require_complete = require_complete;
+            gpu.encode = !scoring_only;
+            gpu.require_complete = scoring_only;
             builder = builder
                 .handle_with(
                     gpu_subengine_name(ordinal),
@@ -233,6 +234,7 @@ pub(crate) fn resident_gpu_setup(
         token_budget: 4096,
         model: ModelId(descriptor.model_id.clone()),
         descriptor: Arc::new(descriptor.clone()),
+        encode: true,
         encoder_dtypes: Vec::new(),
         segment_rows: 4096,
         indexes,

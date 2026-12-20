@@ -21,6 +21,7 @@ pub(crate) struct GpuSetup {
     /// Upper bound of rows × padded sequence length of one encoder batch.
     pub(crate) token_budget: usize,
     pub(crate) model: ModelId,
+    pub(crate) encode: bool,
     pub(crate) descriptor: Arc<ModelDescriptor>,
     /// Compute dtypes with an encoder of their own; the first one serves steps without a dtype.
     /// Empty: the compute dtype of the device.

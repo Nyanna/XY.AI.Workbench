@@ -84,6 +84,7 @@ pub(crate) fn gpu_engine(
         descriptor: Arc::new(descriptor.clone()),
         encoder_dtypes: Vec::new(),
         segment_rows: 64,
+        encode: true,
         require_complete: false,
         indexes: vec![store.clone()],
         plans: plans.clone(),

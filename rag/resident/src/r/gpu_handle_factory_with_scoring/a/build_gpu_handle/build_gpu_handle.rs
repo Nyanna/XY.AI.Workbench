@@ -26,6 +26,7 @@ use crate::d::resource_registry::ResourceRegistry;
 use crate::e::cuda_backend::CudaBackend;
 use crate::e::init_starter::InitStarter;
 use crate::e::resource_requirements::ResourceRequirements;
+
 use crate::f::batch_runner::BatchRunner;
 use crate::f::cpu_resource_key::cpu_resource_key;
 use crate::f::finished_lane::FinishedLane;
@@ -53,6 +54,7 @@ use crate::q::gpu_device_manager::GpuDeviceManager;
 use crate::q::gpu_encode_runner::GpuEncodeRunner;
 use crate::q::gpu_lane_loader::GpuLaneLoader;
 use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_op_accepted::gpu_op_accepted;
+
 use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_score_runner_for::gpu_score_runner_for::gpu_score_runner_for;
 use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_scoring_calibration::gpu_scoring_calibration::gpu_scoring_calibration;
 use crate::r::gpu_handle_factory_with_scoring::a::build_gpu_handle::a::gpu_shared_for::gpu_shared_for::gpu_shared_for;
@@ -81,13 +83,18 @@ pub(crate) fn build_gpu_handle(
         GpuDeviceManagerConfig { devices: Some(vec![cfg.ordinal]), gpu: cfg.gpu.clone() }).map_err(|e| format!("{name}: {e:?}"))?);
     let sub = devices.subengine(cfg.ordinal).ok_or_else(|| format!("{name} is not usable"))?;
     sub.activate().map_err(|e| format!("{name}: arena reservation: {e}"))?;
-    let mut dtypes = cfg.encoder_dtypes.clone();
-    if scoring_cache.is_some() && dtypes.is_empty() {
-        if sub.compute_dtype() == F16 { dtypes.push(F16); }
-        dtypes.push(F32);
-    }
-    let encoders = register_gpu_encoders(&sub, &cfg.model, &cfg.descriptor, &dtypes)?;
-    let encoder_profiles = scoring_cache.as_ref().map(|directory| gpu_encoder_profiles(directory.with_file_name("gpu-encoder"), &sub, Arc::clone(&cfg.descriptor), dtypes.contains(&F16))).transpose()?;
+    let encoder = if cfg.encode {
+        let mut dtypes = cfg.encoder_dtypes.clone();
+        if scoring_cache.is_some() && dtypes.is_empty() {
+            if sub.compute_dtype() == F16 { dtypes.push(F16); }
+            dtypes.push(F32);
+        }
+        let encoders = register_gpu_encoders(&sub, &cfg.model, &cfg.descriptor, &dtypes)?;
+        let profiles = scoring_cache.as_ref().map(|directory| gpu_encoder_profiles(directory.with_file_name("gpu-encoder"), &sub, Arc::clone(&cfg.descriptor), dtypes.contains(&F16))).transpose()?;
+        Some((encoders, profiles))
+    } else {
+        None
+    };
     let dimension = cfg.descriptor.dimension;
     for index in &cfg.indexes { attach_gpu_index(&sub, index, dimension, cfg.segment_rows)?; }
     let workspace = Arc::new(gpu_workspace_for(&sub).map_err(|e| format!("{name}: {e}"))?);
@@ -113,10 +120,12 @@ pub(crate) fn build_gpu_handle(
         Ok(())
     };
     let for_model = |kind| ResourceRequirements::new(kind, Any).with_model(cfg.model.clone());
-    let load_first = encoders.iter().map(|(_, model)| model.clone()).collect();
-    add_resource(for_model(Encoder), Tokens { token_budget: cfg.token_budget, max_seq_len: cfg.descriptor.max_seq_len, pad_token_id: 0 }, load_first,
-        Arc::new(GpuEncodeRunner { sub: Arc::clone(&sub), closer: closer.clone(), encoders, dimension, profiles: encoder_profiles,
-            workspace: Some(Arc::clone(&workspace)) }))?;
+    if let Some((encoders, profiles)) = encoder {
+        let load_first = encoders.iter().map(|(_, model)| model.clone()).collect();
+        add_resource(for_model(Encoder), Tokens { token_budget: cfg.token_budget, max_seq_len: cfg.descriptor.max_seq_len, pad_token_id: 0 }, load_first,
+            Arc::new(GpuEncodeRunner { sub: Arc::clone(&sub), closer: closer.clone(), encoders, dimension, profiles,
+                workspace: Some(Arc::clone(&workspace)) }))?;
+    }
     for index in &cfg.indexes {
         let for_index = |kind| for_model(kind).with_index(index.id());
         let writer = gpu_index_write_runner_for(&sub, Arc::clone(index), Arc::clone(&workspace), cfg.plans.clone(), closer.clone(), dimension)?;
