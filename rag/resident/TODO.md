@@ -1,1 +1,1 @@
-- Performance Messung was dauer 2,2 sekudnen bei laufendem Server mit warmen index?
+- LRU für Indices
