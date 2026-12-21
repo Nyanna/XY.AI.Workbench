@@ -35,8 +35,6 @@ import org.eclipse.swt.widgets.MenuItem;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.ToolItem;
 import org.eclipse.ui.IActionBars;
-import org.eclipse.ui.ISharedImages;
-import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.plugin.AbstractUIPlugin;
 import org.eclipse.ui.views.contentoutline.ContentOutlinePage;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -49,6 +47,25 @@ import xy.ai.workbench.editor.mdast.MarkdownDocument;
 import xy.ai.workbench.editor.mdast.nodes.AbstractNode;
 import xy.ai.workbench.editor.mdast.nodes.Elements;
 import xy.ai.workbench.editor.mdast.nodes.Node;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.Arrays;
+import org.eclipse.core.resources.IResource;
+import org.eclipse.core.runtime.CoreException;
+import org.eclipse.jface.dialogs.MessageDialog;
+import org.eclipse.jface.text.ITextSelection;
+import org.eclipse.jface.text.TextUtilities;
+import org.eclipse.jface.viewers.IStructuredSelection;
+import org.eclipse.ui.IEditorInput;
+import org.eclipse.ui.IFileEditorInput;
+import org.eclipse.ui.IURIEditorInput;
+import org.eclipse.ui.ide.IDE;
+import org.eclipse.core.runtime.NullProgressMonitor;
+import org.eclipse.text.undo.DocumentUndoManagerRegistry;
 
 public class MarkdownOutlinePage extends ContentOutlinePage {
   private final AITextEditor editor;
@@ -75,20 +92,55 @@ public class MarkdownOutlinePage extends ContentOutlinePage {
       regexFilter.setPattern(patternText.getText());
       refresh();
     });
-    viewer = new TreeViewer(container, getTreeStyle());
+    viewer = new TreeViewer(container, (getTreeStyle() & ~SWT.SINGLE) | SWT.MULTI);
     viewer.getControl().setLayoutData(GridDataFactory.fillDefaults().grab(true, true).create());
     viewer.setContentProvider(new MarkdownNavigatorContentProvider());
     viewer.setLabelProvider(new MarkdownNavigatorLabelProvider());
     viewer.setFilters(nodeTypeFilter, regexFilter);
     refresh();
     viewer.addSelectionChangedListener(this::onOutlineSelection);
-    createCopyAction();
+    createContextMenu();
     createFilterAction();
   }
 
-  private void createCopyAction() {
-    ImageDescriptor image = PlatformUI.getWorkbench().getSharedImages().getImageDescriptor(ISharedImages.IMG_TOOL_COPY);
-    addDropDownAction("Copy", "Copy outline content to the clipboard", image, this::populateCopyMenu);
+  private void createContextMenu() {
+    var tree = viewer.getTree();
+    Menu menu = new Menu(tree);
+    MenuItem branch = addSubmenu(menu, "Branch", submenu -> populateFileMenu(submenu, true));
+    addSubmenu(menu, "Copy", this::populateCopyMenu);
+    MenuItem extract = addSubmenu(menu, "Extract", submenu -> populateFileMenu(submenu, false));
+    tree.addListener(SWT.MenuDetect, e -> {
+      if (e.detail == SWT.MENU_MOUSE) {
+        var item = tree.getItem(tree.toControl(e.x, e.y));
+        if (item != null && item.getData() instanceof NodeElement ne && !viewer.getStructuredSelection().toList().contains(ne))
+          viewer.setSelection(new StructuredSelection(ne));
+      }
+    });
+    menu.addListener(SWT.Show, e -> {
+      boolean canCreateFile = !viewer.getSelection().isEmpty() && sourcePath(editor.getEditorInput()) != null;
+      branch.setEnabled(canCreateFile);
+      extract.setEnabled(canCreateFile);
+    });
+    tree.setMenu(menu);
+    tree.addDisposeListener(e -> menu.dispose());
+  }
+
+  private static MenuItem addSubmenu(Menu parent, String label, Consumer<Menu> populate) {
+    MenuItem item = new MenuItem(parent, SWT.CASCADE);
+    item.setText(label);
+    Menu submenu = new Menu(item);
+    item.setMenu(submenu);
+    populate.accept(submenu);
+    return item;
+  }
+
+  private void populateFileMenu(Menu menu, boolean branch) {
+    MenuItem fromHere = new MenuItem(menu, SWT.PUSH);
+    fromHere.setText("from here");
+    fromHere.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> createOutlineFile(branch, true)));
+    MenuItem selection = new MenuItem(menu, SWT.PUSH);
+    selection.setText("selection");
+    selection.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> createOutlineFile(branch, false)));
   }
 
   private void populateCopyMenu(Menu menu) {
@@ -97,8 +149,166 @@ public class MarkdownOutlinePage extends ContentOutlinePage {
     selected.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> copySelectionToClipboard(false)));
     MenuItem selectedTexts = new MenuItem(menu, SWT.PUSH);
     selectedTexts.setText("Selected texts");
-    selectedTexts.setEnabled(isAlive(viewer) && !viewer.getSelection().isEmpty());
     selectedTexts.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> copySelectionToClipboard(true)));
+    menu.addListener(SWT.Show, e -> selectedTexts.setEnabled(!viewer.getSelection().isEmpty()));
+  }
+
+  private void createOutlineFile(boolean branch, boolean fromHere) {
+    IEditorInput input = editor.getEditorInput();
+    Path source = sourcePath(input);
+    if (source == null || viewer.getSelection().isEmpty())
+      return;
+    String title = branch ? "Branch" : "Extract";
+    var shell = container.getShell();
+    if (!editor.validateEditorInputState())
+      return;
+    if (!editor.isEditable()) {
+      MessageDialog.openError(shell, title, "The source file is read-only.");
+      return;
+    }
+    if (editor.isDirty()) {
+      if (!MessageDialog.openConfirm(shell, title, "Save pending edits to the source file before continuing?"))
+        return;
+      editor.doSave(new NullProgressMonitor());
+      if (editor.isDirty())
+        return;
+    }
+    if (!isAlive(viewer) || !input.equals(editor.getEditorInput()) || !(viewer.getInput() instanceof NodeElement root))
+      return;
+    var manager = editor.getUpdateManager();
+    IDocument document = root.doc();
+    if (document == null || document != manager.getDocument() || manager.hasPendingDocumentChanges()) {
+      MessageDialog.openError(shell, title, "The outline is not up to date. Please try again after it refreshes.");
+      return;
+    }
+    List<OffsetRange> ranges = selectionRanges(viewer.getSelection());
+    if (ranges.isEmpty())
+      return;
+    int start = ranges.get(0).start();
+    if (fromHere)
+      ranges = List.of(new OffsetRange(start, document.getLength()));
+    try {
+      String delimiter = TextUtilities.getDefaultLineDelimiter(document);
+      StringJoiner excerpts = new StringJoiner(delimiter + delimiter);
+      for (OffsetRange range : ranges) excerpts.add(document.get(range.start(), range.end() - range.start()));
+      String content = excerpts.toString();
+      if (branch)
+        content = branchInclude(source, document.get(0, start)) + delimiter + delimiter + content;
+      Path target = writeNewMarkdownFile(source, content);
+      // Do not remove anything until the new file has been written successfully.
+      removeRanges(document, ranges);
+      editor.doSave(new NullProgressMonitor());
+      if (editor.isDirty())
+        MessageDialog.openWarning(shell, title, "The new file was created at " + target + ", but the source changes could not be saved.");
+      openCreatedFile(input, target);
+    } catch (BadLocationException e) {
+      MessageDialog.openError(shell, title, "The outline no longer matches the document. Please select the outline entries again.");
+    } catch (IOException | CoreException e) {
+      MessageDialog.openError(shell, title, e.getMessage());
+    }
+  }
+
+  private static void removeRanges(IDocument document, List<OffsetRange> ranges) throws BadLocationException {
+    var undoManager = DocumentUndoManagerRegistry.getDocumentUndoManager(document);
+    if (undoManager != null)
+      undoManager.beginCompoundChange();
+    try {
+      // Remove from the end so earlier offsets do not shift.
+      for (int i = ranges.size() - 1; i >= 0; i--) {
+        OffsetRange range = ranges.get(i);
+        document.replace(range.start(), range.end() - range.start(), "");
+      }
+    } finally {
+      if (undoManager != null)
+        undoManager.endCompoundChange();
+    }
+  }
+
+  private static Path sourcePath(IEditorInput input) {
+    if (input instanceof IFileEditorInput fileInput && fileInput.getFile().getLocation() != null)
+      return fileInput.getFile().getLocation().toFile().toPath().toAbsolutePath().normalize();
+    if (input instanceof IURIEditorInput uriInput && "file".equalsIgnoreCase(uriInput.getURI().getScheme()))
+      return Path.of(uriInput.getURI()).toAbsolutePath().normalize();
+    return null;
+  }
+
+  private static String branchInclude(Path source, String documentPrefix) throws IOException {
+    String path = source.toString();
+    if (path.indexOf(')') >= 0 || path.indexOf('\n') >= 0 || path.indexOf('\r') >= 0)
+      throw new IOException("The source path cannot be represented in an include tag: " + path);
+    // The connector resolves the range against saved UTF-8 bytes, not editor offsets.
+    byte[] prefix = documentPrefix.getBytes(StandardCharsets.UTF_8);
+    byte[] saved;
+    try (var stream = Files.newInputStream(source)) {
+      saved = stream.readNBytes(prefix.length + 3);
+    }
+    int start = 0;
+    if (!matchesPrefix(prefix, saved, start))
+      // Some editor inputs hide a UTF-8 BOM from the document.
+      if (saved.length >= 3 && saved[0] == (byte) 0xef && saved[1] == (byte) 0xbb && saved[2] == (byte) 0xbf && matchesPrefix(prefix, saved, 3))
+        start = 3;
+      else
+        throw new IOException("The source prefix does not match the saved UTF-8 file. Save the source before branching.");
+    return "[include](" + path + ":" + start + "-" + (start + prefix.length) + ")";
+  }
+
+  private static boolean matchesPrefix(byte[] prefix, byte[] saved, int start) {
+    return prefix.length <= saved.length - start && Arrays.equals(prefix, 0, prefix.length, saved, start, start + prefix.length);
+  }
+
+  private static Path writeNewMarkdownFile(Path source, String content) throws IOException {
+    String filename = source.getFileName().toString();
+    int extension = filename.length() - 3;
+    String stem = extension >= 0 && filename.regionMatches(true, extension, ".md", 0, 3) ? filename.substring(0, extension) : filename;
+    for (int suffix = 1; ; suffix++) {
+      Path target = source.resolveSibling(stem + "." + suffix + ".md");
+      try {
+        return Files.writeString(target, content, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+      } catch (FileAlreadyExistsException e) {
+        // Try the next suffix without overwriting an existing file.
+      }
+    }
+  }
+
+  private void openCreatedFile(IEditorInput input, Path target) throws CoreException {
+    var page = editor.getSite().getPage();
+    if (input instanceof IFileEditorInput fileInput) {
+      var workspaceFile = fileInput.getFile().getParent().getFile(new org.eclipse.core.runtime.Path(target.getFileName().toString()));
+      var location = workspaceFile.getLocation();
+      if (location != null && target.equals(location.toFile().toPath().toAbsolutePath().normalize())) {
+        workspaceFile.refreshLocal(IResource.DEPTH_ZERO, null);
+        workspaceFile.setCharset(StandardCharsets.UTF_8.name(), null);
+        IDE.openEditor(page, workspaceFile, true);
+        return;
+      }
+    }
+    String editorId = IDE.getEditorDescriptor(target.getFileName().toString(), true, false).getId();
+    IDE.openEditor(page, target.toUri(), editorId, true);
+  }
+
+  private record OffsetRange(int start, int end) {
+  }
+
+  private static List<OffsetRange> selectionRanges(ISelection selection) {
+    if (!(selection instanceof IStructuredSelection structured))
+      return List.of();
+    List<OffsetRange> ranges = new ArrayList<>();
+    for (Object element : structured.toList()) {
+      if (element instanceof NodeElement ne)
+        ranges.add(new OffsetRange(ne.node().getOffset(), ne.node().getEndOffset()));
+    }
+    // Parent ranges already cover their children; merge overlaps and touching offsets.
+    ranges.sort(Comparator.comparingInt(OffsetRange::start));
+    List<OffsetRange> merged = new ArrayList<>();
+    for (OffsetRange next : ranges) {
+      int last = merged.size() - 1;
+      if (last >= 0 && next.start() <= merged.get(last).end()) {
+        OffsetRange current = merged.get(last);
+        merged.set(last, new OffsetRange(current.start(), Math.max(current.end(), next.end())));
+      } else
+        merged.add(next);
+    }
+    return merged;
   }
 
   private void copySelectionToClipboard(boolean textsOnly) {
@@ -335,8 +545,11 @@ public class MarkdownOutlinePage extends ContentOutlinePage {
   private void onOutlineSelection(SelectionChangedEvent event) {
     if (syncingFromEditor)
       return;
-    if (event.getSelection() instanceof StructuredSelection sel && sel.getFirstElement() instanceof NodeElement ne)
-      editor.selectAndRevealNode(ne.node());
+    List<OffsetRange> ranges = selectionRanges(event.getSelection());
+    if (!ranges.isEmpty()) {
+      OffsetRange first = ranges.get(0);
+      editor.selectAndReveal(first.start(), first.end() - first.start());
+    }
   }
 
   public void refresh() {
@@ -356,6 +569,10 @@ public class MarkdownOutlinePage extends ContentOutlinePage {
   public void selectNodeForOffset(int offset) {
     if (!isAlive(viewer) || !(viewer.getInput() instanceof NodeElement root))
       return;
+    // A queued caret event must not collapse an outline-driven text selection.
+    var provider = editor.getSelectionProvider();
+    if (provider != null && provider.getSelection() instanceof ITextSelection selection && selection.getLength() > 0)
+      return;
     MarkdownDocument ast = editor.getUpdateManager().getAst();
     if (ast == null || ast.getRoot() == null)
       return;
@@ -365,17 +582,15 @@ public class MarkdownOutlinePage extends ContentOutlinePage {
     NodeElement child = findNearestPresentAncestor(root, node);
     if (child == null)
       return;
-    var sel = viewer.getSelection();
-    if (sel instanceof StructuredSelection ssel && child.equals(ssel.getFirstElement()))
+    var selection = viewer.getStructuredSelection();
+    if (selection.size() == 1 && child.equals(selection.getFirstElement()))
       return;
-    Display.getDefault().asyncExec(() -> {
-      syncingFromEditor = true;
-      try {
-        viewer.setSelection(new StructuredSelection(child), true);
-      } finally {
-        syncingFromEditor = false;
-      }
-    });
+    syncingFromEditor = true;
+    try {
+      viewer.setSelection(new StructuredSelection(child), true);
+    } finally {
+      syncingFromEditor = false;
+    }
   }
 
   private NodeElement findNearestPresentAncestor(NodeElement root, Node node) {

@@ -89,6 +89,13 @@ public class EditorManager {
     return ast;
   }
 
+  /**
+   * Whether document edits are still waiting to be applied to the AST. Call on the UI thread.
+   */
+  public boolean hasPendingDocumentChanges() {
+    return !pending.isEmpty();
+  }
+
   public IDocument getDocument() {
     return doc;
   }
