@@ -34,8 +34,8 @@ def _suite_indent(lines: list[str], header_lineno: int) -> str:
         return line[:len(line) - len(line.lstrip())]
     return header_indent + '    '
 
-def comments_to_annotations(source: str) -> str:
-    """Rewrite ``#`` comments into standalone string-literal statements.
+def comments_to_annotations(source: str, *, docstring_end: tuple[int, int] | None=None) -> str:
+    """Rewrite comments into string literals, except the shebang and protected header lines.
 
     A comment on its own line becomes an equally-indented string literal; a
     trailing comment is lifted onto its own literal line in front of the
@@ -48,14 +48,15 @@ def comments_to_annotations(source: str) -> str:
     """
     if '#' not in source:
         return source
-    lines = source.splitlines(keepends=True)
+    lines = io.StringIO(source, newline='').readlines()
     replaces: dict[int, str] = {}
     strips: dict[int, int] = {}
     inserts: dict[int, list[str]] = {}
+    after: dict[int, str] = {}
     depth = 0
     logical_start: int | None = None
     try:
-        for tok in tokenize.generate_tokens(io.StringIO(source).readline):
+        for tok in tokenize.generate_tokens(io.StringIO(source, newline=None).readline):
             ttype = tok.type
             if ttype == tokenize.NEWLINE:
                 logical_start = None
@@ -64,6 +65,12 @@ def comments_to_annotations(source: str) -> str:
                 continue
             if ttype == tokenize.COMMENT:
                 lineno, col = tok.start
+                if tok.start == (1, 0) and tok.string.startswith('#!'):
+                    continue
+                if docstring_end is not None:
+                    end_line, end_col = docstring_end
+                    if lineno < end_line or (lineno == end_line and (not lines[lineno - 1][end_col:col].strip())):
+                        continue
                 prefix = lines[lineno - 1][:col]
                 standalone = prefix.strip() == ''
                 literal = _annotation_literal(tok.string)
@@ -78,7 +85,9 @@ def comments_to_annotations(source: str) -> str:
                         replaces[lineno] = f'{prefix}{literal}\n'
                 elif depth == 0 and (not standalone) and (logical_start is not None):
                     stmt_line = lines[logical_start - 1]
-                    if _is_continuation_header(stmt_line):
+                    if docstring_end is not None and logical_start <= docstring_end[0]:
+                        after[lineno] = f'{literal}\n'
+                    elif _is_continuation_header(stmt_line):
                         target_indent = _suite_indent(lines, lineno)
                         inserts.setdefault(lineno + 1, []).append(f'{target_indent}{literal}\n')
                     else:
@@ -109,4 +118,6 @@ def comments_to_annotations(source: str) -> str:
             out.append(line[:strips[i]].rstrip() + '\n')
         else:
             out.append(line)
+        if i in after:
+            out.append(after[i])
     return ''.join(out)
