@@ -19,6 +19,11 @@ public class IncludeProcessor<M> implements ISessionIncludeProcessor<M> {
     commands.execute(kind, arg, chain, call, out, recursiv);
   }
 
+  void includeLine(String line, List<Path> chain, SessionCallbacks<M> call, List<M> out, ISessionIncludeProcessor<M> recursiv) {
+    Matcher m = INCLUDE_TAG.matcher(line);
+    while (m.find()) include(m.group(1), m.group(2).strip(), chain, call, out, recursiv);
+  }
+
   @Override
   public void processText(String text, List<Path> chain, SessionCallbacks<M> call, List<M> out, ISessionIncludeProcessor<M> recursiv) {
     String[] lines = text == null ? new String[0] : text.split("\n", -1);
@@ -26,8 +31,7 @@ public class IncludeProcessor<M> implements ISessionIncludeProcessor<M> {
     for (String line : lines) {
       if (INCLUDE_LINE.matcher(line).matches()) {
         flush(buffer, call, out);
-        Matcher m = INCLUDE_TAG.matcher(line);
-        while (m.find()) include(m.group(1), m.group(2).strip(), chain, call, out, recursiv);
+        includeLine(line, chain, call, out, recursiv);
         continue;
       }
       if (buffer.length() > 0)

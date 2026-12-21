@@ -39,6 +39,6 @@ public class DirectoryIncludeCommand<M> extends AdapterIncludeCommand<M> {
     } catch (IOException e) {
       throw new IllegalStateException("Could not read include directory: " + directory, e);
     }
-    for (Path file : files) pathCommand.includePath(file.toString(), chain, call, out, recursiv);
+    for (Path file : files) pathCommand.includePath(file, null, chain, call, out, recursiv);
   }
 }

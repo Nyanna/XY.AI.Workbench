@@ -45,6 +45,13 @@ public interface SessionCallbacks<M> {
   }
 
   /**
+   * Content included from a file, not a result of a provider tool call.
+   */
+  default M includedFile(ToolResult result) {
+    return toolResult(result);
+  }
+
+  /**
    * Base for provider callbacks that replay a complete session.
    */
   abstract class Request<M> implements SessionCallbacks<M> {
@@ -62,6 +69,11 @@ public interface SessionCallbacks<M> {
       if (!openCalls.remove(result.id))
         throw new IllegalStateException("Tool result without matching call: " + (result.id == null || result.id.isBlank() ? "<missing id>" : result.id));
       return renderToolResult(result);
+    }
+
+    @Override
+    public final M includedFile(ToolResult result) {
+      return message(Role.User, SessionRenderer.toolResult(result));
     }
 
     protected M renderToolCall(ToolCall call) {

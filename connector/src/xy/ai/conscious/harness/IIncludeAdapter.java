@@ -1,6 +1,7 @@
 package xy.ai.conscious.harness;
 
 import java.util.List;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Resolves the non-generic include kinds ({@code contextprompt}, {@code files},
@@ -32,6 +33,21 @@ public interface IIncludeAdapter {
    * {@code [include file](path)}: the content of a single file, or {@code null}.
    */
   String file(String path);
+
+  /**
+   * Reads at most {@code length} bytes from the zero-based offset {@code start}.
+   * Returns an empty string at EOF, or {@code null} if the file cannot be resolved.
+   * Text-only adapters default to slicing the UTF-8 representation; adapters with
+   * access to the original bytes should slice those before decoding.
+   */
+  default String file(String path, long start, int length) {
+    String content = file(path);
+    if (content == null)
+      return null;
+    byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+    int offset = (int) Math.min(start, bytes.length);
+    return new String(bytes, offset, Math.min(length, bytes.length - offset), StandardCharsets.UTF_8);
+  }
 
   /**
    * {@code [include search](files)}: the files matched by the current search, as

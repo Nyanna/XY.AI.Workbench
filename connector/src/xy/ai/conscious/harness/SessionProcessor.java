@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Matcher;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -130,8 +129,7 @@ public class SessionProcessor<M> implements ISessionIncludeProcessor<M> {
         }
       if (IncludeProcessor.INCLUDE_LINE.matcher(line).matches()) {
         flush(buff, role, call, out);
-        Matcher m = IncludeProcessor.INCLUDE_TAG.matcher(line);
-        while (m.find()) includeProcessor.include(m.group(1), m.group(2).strip(), chain, call, out, recursiv);
+        includeProcessor.includeLine(line, chain, call, out, recursiv);
         i++;
         continue;
       }

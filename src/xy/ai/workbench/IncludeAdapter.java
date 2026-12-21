@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
-
 import org.eclipse.core.resources.IContainer;
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IResource;
@@ -31,10 +30,11 @@ import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
-
 import xy.ai.conscious.core.LOG;
 import xy.ai.conscious.harness.IIncludeAdapter;
 import xy.ai.workbench.eclipse.AbstractQueryListener;
+import java.io.EOFException;
+import java.nio.charset.Charset;
 
 public class IncludeAdapter implements IIncludeAdapter {
   public static final String CONTEXT_PROMPT_TXT = "context.prompt.txt";
@@ -87,6 +87,24 @@ public class IncludeAdapter implements IIncludeAdapter {
     try {
       return file.readString();
     } catch (CoreException e) {
+      LOG.error("Error on reading " + path, e);
+      return null;
+    }
+  }
+
+  @Override
+  public String file(String path, long start, int length) {
+    IFile file = resolveFile(path);
+    if (file == null)
+      return null;
+    try (InputStream is = file.getContents()) {
+      try {
+        is.skipNBytes(start);
+      } catch (EOFException e) {
+        return "";
+      }
+      return new String(is.readNBytes(length), Charset.forName(file.getCharset()));
+    } catch (IOException | CoreException e) {
       LOG.error("Error on reading " + path, e);
       return null;
     }

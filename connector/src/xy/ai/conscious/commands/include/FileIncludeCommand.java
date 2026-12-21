@@ -20,9 +20,11 @@ public class FileIncludeCommand<M> extends AdapterIncludeCommand<M> {
 
   @Override
   public void execute(String arg, List<Path> chain, SessionCallbacks<M> call, List<M> out, ISessionIncludeProcessor<M> recursiv) {
-    String path = IncludeArgs.path(arg);
-    String content = requireAdapter().file(path);
+    IncludeArgs.FileTarget target = IncludeArgs.fileTarget(arg);
+    IncludeArgs.ByteRange range = target.range();
+    IIncludeAdapter adapter = requireAdapter();
+    String content = range == null ? adapter.file(target.path()) : adapter.file(target.path(), range.start(), range.length());
     if (content != null)
-      out.add(call.toolResult(new ToolResult(path, content)));
+      out.add(call.includedFile(new ToolResult(target.path(), content)));
   }
 }
