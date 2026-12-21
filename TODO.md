@@ -1,6 +1,4 @@
 # TODO
-- Branch/Extract: Erstelle eine Unittest der die Stabilität der für den Cache Key verwendeten Session ID absichert
-
 - Das Resident IR rendering und replace plus rename und cargo test in eine Pipeline
 - IR, Weiter entwicklung von AST ist IR
   - größer ID space, gerichteter graph, referencen.
@@ -29,6 +27,7 @@
 - Weitere Tools für Research: Semantic Scholar, arXiv API Access
 - MCPC Ignore Dann Zusätzlich per Header für session
   - Dann Zusätzlich in session per tool call, ja tool call zur Veränderung
+  - oder einfach mit dem toolcall hinzufügen, das ist dann pro tool call
 - MCP Proxy für rustrover dynamisch anlegen können mit allen zielparametern wie script
   - direkt json als argumente übergeben
   - dynamischen schemavalidierung beim proxy

@@ -2,6 +2,7 @@ package xy.ai.conscious.harness;
 
 import java.util.List;
 import java.util.ArrayList;
+import java.nio.file.Path;
 
 /**
  * Connector callback set invoked by {@link SessionProcessor}, in document
@@ -18,6 +19,12 @@ public interface SessionCallbacks<M> {
    * Plain text turn: normal user input or ordinary agent text.
    */
   M message(Role role, String text);
+
+  /**
+   * Reports an untyped path include before its contents are processed.
+   */
+  default void restoreCache(Path source) {
+  }
 
   /**
    * A list of reasoning text entries (typically one) together with opaque,

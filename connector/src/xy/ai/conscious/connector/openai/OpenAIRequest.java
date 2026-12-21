@@ -4,16 +4,22 @@ import xy.ai.conscious.connector.openapi.openai.request.responses.post.json.AllO
 import xy.ai.conscious.model.AbstractModelRequest;
 
 public class OpenAIRequest extends AbstractModelRequest {
-	public AllOfBody request;
-	private final String id;
+  public AllOfBody request;
+  private final String id;
+  final String cacheKey;
 
-	public OpenAIRequest(AllOfBody request, String id) {
-		this.request = request;
-		this.id = id;
-	}
+  public OpenAIRequest(AllOfBody request, String id) {
+    this(request, id, null);
+  }
 
-	@Override
-	public String getID() {
-		return id;
-	}
+  OpenAIRequest(AllOfBody request, String id, String cacheKey) {
+    this.request = request;
+    this.id = id;
+    this.cacheKey = cacheKey;
+  }
+
+  @Override
+  public String getID() {
+    return id;
+  }
 }

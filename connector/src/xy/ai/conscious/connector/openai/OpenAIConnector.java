@@ -74,6 +74,7 @@ import xy.ai.conscious.harness.ToolResult;
 import xy.ai.conscious.connector.mcp.MCPCEndpoint;
 import xy.ai.conscious.api.ext.IMCPCLauncher;
 import xy.ai.conscious.connector.openai.OpenAIBearerResolver.ExpiredTokenException;
+import java.nio.file.Path;
 
 public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIResponse> {
   static final String BASE_URL = "https://api.openai.com/v1";
@@ -127,7 +128,6 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
     if (fc.systemPrompt != null && !fc.systemPrompt.isBlank())
       part.setInstructions(new AnyOfParam(TextNode.valueOf(fc.systemPrompt)));
     ModelResponseProperties modelProps = requestBody.getCreateModelResponsePropertiesAllOf().getModelResponseProperties();
-    modelProps.setPromptCacheKey(new AnyOfParam(TextNode.valueOf(prompt.sessionId())));
     if (!oauth) {
       modelProps.setSafetyIdentifier(new AnyOfParam(TextNode.valueOf(reqId)));
       // temperature or top_p, the API recommends altering only one of them
@@ -149,6 +149,8 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
     if (prompt.inputs != null && !prompt.inputs.isEmpty())
       for (ObjectNode item : sessionProcessor.process(prompt.inputs, prompt.arg.processorEnabled, callbacks)) input.add(item);
     callbacks.assertFullfilledTool();
+    String cacheKey = callbacks.cacheSource == null ? prompt.sessionId() : prompt.sessionIdForPath(callbacks.cacheSource.toString());
+    modelProps.setPromptCacheKey(new AnyOfParam(TextNode.valueOf(cacheKey)));
     if (input.size() > 0)
       part.setInput(new OneOfInput(input));
     if (fc.tools != null && !fc.tools.isEmpty()) {
@@ -157,7 +159,7 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
       appendTools(requestBody, fc.tools, oauth);
     }
     sub.worked();
-    return new OpenAIRequest(requestBody, reqId);
+    return new OpenAIRequest(requestBody, reqId, cacheKey);
   }
 
   private void appendTools(AllOfBody requestBody, List<String> tools, boolean oauth) {
@@ -194,13 +196,23 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
   private final class SessionRequestCallbacks extends SessionCallbacks.Request<ObjectNode> {
     private final boolean oauth;
     private String lastCallId;
+    private Path cacheSource;
+    private boolean hasInput;
 
     SessionRequestCallbacks(boolean oauth) {
       this.oauth = oauth;
     }
 
     @Override
+    public void restoreCache(Path source) {
+      // Before the first input item, later includes (including recursive ones) win.
+      if (!hasInput)
+        cacheSource = source;
+    }
+
+    @Override
     public ObjectNode message(Role role, String text) {
+      hasInput = true;
       ObjectNode node = mapper.createObjectNode();
       EasyInputMessage msg = new EasyInputMessage(node);
       msg.setType(TypeEnum.MESSAGE);
@@ -211,6 +223,7 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
 
     @Override
     protected ObjectNode renderToolCall(ToolCall call) {
+      hasInput = true;
       ObjectNode node = mapper.createObjectNode();
       FunctionToolCall ftc = new FunctionToolCall(node);
       ftc.setType(InputElementTypeEnum.FUNCTION_CALL);
@@ -224,6 +237,7 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
 
     @Override
     protected ObjectNode renderToolResult(ToolResult result) {
+      hasInput = true;
       ObjectNode node = mapper.createObjectNode();
       FunctionCallOutputItemParam out = new FunctionCallOutputItemParam(node);
       out.setType(OutputElementTypeEnum.FUNCTION_CALL_OUTPUT);
@@ -234,6 +248,7 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
 
     @Override
     public ObjectNode reasoning(Role role, List<String> texts, String meta) {
+      hasInput = true;
       if (meta != null && !meta.isBlank())
         try {
           JsonNode item = mapper.readTree(meta);
@@ -287,7 +302,8 @@ public class OpenAIConnector implements IAIConnector<OpenAIRequest, OpenAIRespon
   }
 
   private Responses send(OpenAIRequest req, String bearer, boolean oauth, IProgress mon) {
-    var client = new OpenAIResponsesClient(BASE_URL, bearer, oauth, req.getPrompt().sessionId(), mon);
+    String cacheKey = req.cacheKey == null ? req.getPrompt().sessionId() : req.cacheKey;
+    var client = new OpenAIResponsesClient(BASE_URL, bearer, oauth, cacheKey, mon);
     return client.createResponse(req.request);
   }
 

@@ -25,7 +25,9 @@ public class PathIncludeCommand<M> implements IIncludeCommand<M> {
     IncludeArgs.FileTarget target = IncludeArgs.fileTarget(arg);
     if (target.path().isBlank())
       throw new IllegalStateException("Include path must not be empty");
-    includePath(Paths.get(target.path()), target.range(), chain, call, out, recursiv);
+    Path source = Paths.get(target.path());
+    call.restoreCache(source.toAbsolutePath().normalize());
+    includePath(source, target.range(), chain, call, out, recursiv);
   }
 
   void includePath(Path target, IncludeArgs.ByteRange range, List<Path> chain, SessionCallbacks<M> call, List<M> out, ISessionIncludeProcessor<M> recursiv) {
