@@ -31,7 +31,6 @@
   - direkt json als argumente übergeben
   - dynamischen schemavalidierung beim proxy
   - mit cache für schemata pro connection
-- Autoapprover: Deepseek kann gleichzeitig mehrere Tool-Calls senden – als ein Block ausgeben mit nur einem Call-Kommando und zwei YAML-Blöcken - also umverpacken über ein container toolcall, dieser liefert ein aggregiertes Ergebnis
 
 ### SDK
 - Google SDK entfernen und gegen eigene SDK tauschen (spart 16mb)
