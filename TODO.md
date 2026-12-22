@@ -1,8 +1,5 @@
 # TODO
 - Call command id validieren
-- MCPC Ignore Dann Zusätzlich per Header für session
-  - Dann Zusätzlich in session per tool call, ja tool call zur Veränderung
-  - neues setting bei tools, bei claude initial mit in die MCPC session gegeben, bei anderen vom MCPCConnector Ausgelesen und in die MCPC Session aktualisiert. Mittels Request Param, semicolon separiert statt \n 
   
 - Das Resident IR rendering und replace plus rename und cargo test in eine Pipeline
 - IR, Weiter entwicklung von AST ist IR
