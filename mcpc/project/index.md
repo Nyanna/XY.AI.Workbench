@@ -7,4 +7,4 @@ Regeln:
 - Kommentare minimal halten; keine Referenzen auf Planelemente und Plannummern in Kommentaren.
 
 Vordefinierte Tool Kommandos ("run_command")
-- "runTests": Führt einen Cargo Testlauf durch.
+- "runTests": Führt einen pyTest Testlauf durch.

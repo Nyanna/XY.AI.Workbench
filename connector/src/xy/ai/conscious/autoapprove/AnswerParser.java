@@ -15,12 +15,13 @@ import xy.ai.conscious.connector.claudecode.YamlRenderer;
 import xy.ai.conscious.core.IEditorInterface;
 import xy.ai.conscious.harness.PromptInputHandler;
 import xy.ai.conscious.harness.Role;
-import xy.ai.conscious.harness.SessionAnswerBuilder;
 import xy.ai.conscious.harness.SessionCallbacks;
 import xy.ai.conscious.harness.SessionProcessor;
 import xy.ai.conscious.harness.ToolCall;
 import xy.ai.conscious.harness.ToolResult;
 import xy.ai.conscious.harness.PromptInputHandler.ParsedCommand;
+import java.util.StringJoiner;
+import xy.ai.conscious.harness.SessionRenderer;
 
 /**
  * Extracts tool calls and tool results from the rendered answer text.
@@ -139,26 +140,29 @@ public class AnswerParser {
   }
 
   private static String omitToolResult(String text, String id) {
-    SessionAnswerBuilder out = new SessionAnswerBuilder();
+    StringJoiner out = new StringJoiner("\n");
     boolean[] found = new boolean[1];
     try {
       PROCESSOR.process(text, true, null, new SessionCallbacks<Object>() {
 
         @Override
         public Object message(Role role, String text) {
-          out.text(text);
+          if (text != null && !text.isBlank())
+            out.add(SessionRenderer.text(text));
           return null;
         }
 
         @Override
         public Object reasoning(Role role, List<String> texts, String meta) {
-          out.reasoning(texts, meta);
+          boolean noText = texts == null || texts.stream().allMatch(t -> t == null || t.isBlank());
+          if (!noText || (meta != null && !meta.isBlank()))
+            out.add(SessionRenderer.reasoning(texts, meta));
           return null;
         }
 
         @Override
         public Object toolCall(ToolCall call) {
-          out.toolCall(call.id, call.name, call.arguments);
+          out.add(SessionRenderer.toolCall(call));
           return null;
         }
 
@@ -166,7 +170,7 @@ public class AnswerParser {
         public Object toolResult(ToolResult result) {
           boolean hit = id.equals(result.id);
           found[0] |= hit;
-          out.toolResult(hit ? omitted(result) : result);
+          out.add(SessionRenderer.toolResult(hit ? omitted(result) : result));
           return null;
         }
       });

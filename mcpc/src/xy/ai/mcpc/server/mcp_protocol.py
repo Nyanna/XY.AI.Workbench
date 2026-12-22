@@ -12,7 +12,7 @@ from xy.ai.mcpc.server import errors
 from xy.ai.mcpc.config import ServerConfig
 from xy.ai.mcpc.server.jsonrpc import JsonRpcRequest
 from xy.ai.mcpc.tools.tool_context import ToolContext
-from xy.ai.mcpc.tools.tool_registry import ToolRegistry, normalize_result, ToolResult, text_content, attach_message
+from xy.ai.mcpc.tools.tool_registry import Tool, ToolRegistry, normalize_result, ToolResult, text_content, attach_message
 from xy.ai.mcpc.server.session import Session
 from xy.ai.mcpc.tools.tool_context import AppEnvironment
 from xy.ai.mcpc.tools.ask_user import TOOLNAME_ASK_USER
@@ -109,6 +109,14 @@ class McpProtocol:
             result['nextCursor'] = _encode_cursor(start + page_size)
         return result
 
+    def _validate_tool_call(self, session: Session, name: str, arguments: dict[str, Any]) -> Tool:
+        tool = self.registry.get(name)
+        '# Errors in finding the tool are protocol errors (spec, tools/call).'
+        if tool is None or not self.registry.is_enabled(session, name):
+            raise errors.invalid_params(f'Unknown or unavailable tool: {name}', {'name': name})
+        _validate_arguments(tool.input_schema, arguments)
+        return tool
+
     def _handle_tools_call(self, session: Session, params: dict[str, Any], *, skip_control: bool=False) -> dict[str, Any]:
         name = params.get('name')
         if not isinstance(name, str) or not name:
@@ -118,11 +126,7 @@ class McpProtocol:
             arguments = {}
         if not isinstance(arguments, dict):
             raise errors.invalid_params('"arguments" must be an object')
-        tool = self.registry.get(name)
-        '# "Errors in finding the tool" are protocol errors (spec, tools/call).'
-        if tool is None or not self.registry.is_enabled(session, name):
-            raise errors.invalid_params(f'Unknown or unavailable tool: {name}', {'name': name})
-        _validate_arguments(tool.input_schema, arguments)
+        tool = self._validate_tool_call(session, name, arguments)
         control = self.environment.control_manager if self.environment else None
         request_hint: str | None = None
         force_result_review = False
@@ -138,14 +142,26 @@ class McpProtocol:
                     f'Rejected by User: {reason}' if reason else 'Rejected by User. No reason was given; Reconsider your approach based on the requirements.').to_dict()
             if decision.modified_arguments is not None:
                 arguments = decision.modified_arguments
+                _validate_arguments(tool.input_schema, arguments)
             force_result_review = decision.force_result_review
             if decision.approval_hint:
-                "# For ask_user, an approval hint *is* the human's answer"
+                "# For ask_user, an approval hint *is* the human's answer."
                 if name == TOOLNAME_ASK_USER:
                     return _ask_user_answer(decision.approval_hint)
                 request_hint = decision.approval_hint
-        context = ToolContext(session=session, arguments=arguments, registry=self.registry)
-        '# Tool execution errors are reported *inside* the result (isError=true)'
+        context = ToolContext(session=session,
+                              arguments=arguments,
+                              registry=self.registry,
+                              validate_tool_call=lambda child,
+                              args: self._validate_tool_call(session,
+                                                             child,
+                                                             args),
+                              dispatch_tool_call=lambda child,
+                              args: self._handle_tools_call(session,
+                                                            {'name': child,
+                                                             'arguments': args},
+                                                            skip_control=skip_control))
+        '# Tool execution errors are reported inside the result (isError=true).'
         try:
             with session.lock:
                 raw = tool.handler(context)
@@ -153,8 +169,7 @@ class McpProtocol:
         except errors.JsonRpcError:
             raise
         except KeyError as exc:
-            key = exc.args[0] if exc.args else exc
-            result = ToolResult.failure(f"Tool '{name}' failed: missing required property {key!r}")
+            result = ToolResult.failure(f"Tool '{name}' failed: missing required property {exc.args[0]!r}")
         except Exception as exc:
             '# noqa: BLE001 - surface as tool error result'
             result = ToolResult.failure(f"Tool '{name}' failed: {exc}")
@@ -180,8 +195,7 @@ class McpProtocol:
                 result.message = combined_hint
                 result_dict = result.to_dict()
             if combined_hint and name == TOOLNAME_ASK_USER:
-                '# Same exception as in the request phase: for ask_user the'
-                '# hint *is* the answer, not an independent side-channel field.'
+                '# Same exception as in the request phase: for ask_user the hint is the answer.'
                 return _ask_user_answer(combined_hint)
             if combined_hint and decision.modified_result is not None:
                 attach_message(result_dict, combined_hint)
